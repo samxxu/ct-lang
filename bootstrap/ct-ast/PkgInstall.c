@@ -333,6 +333,8 @@ struct semantics_ParseEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
+struct pkg_ct_LockBuffer;
+struct pkg_ct_RecBuffer;
 struct pkg_Pkg;
 struct pkg_PkgIndex;
 struct pkg_PkgMeta;
@@ -762,7 +764,7 @@ int ct_pkg_pkgo_fetch_git(struct pkg_Pkg * self, const char * url, const char * 
     if ((!store))     {
         return (-1);
     }
-    if (ct_pkg_pkgo_lock_reserve(self, (self->locklen + 1)) != 0)     {
+    if (ct_pkg_pkgo_lock_reserve((&self->lock), (self->lock.len + 1)) != 0)     {
         fprintf(stderr, "ctc: ct.lock is too large to merge\n");
         return (-1);
     }
@@ -771,26 +773,26 @@ int ct_pkg_pkgo_fetch_git(struct pkg_Pkg * self, const char * url, const char * 
         return (-1);
     }
     for (; ; )     {
-        w = snprintf((self->lock + self->locklen), (size_t)((self->lockcap - self->locklen)), "%s/%s %s git %s %s %s %s\n", publisher, mname, mver, lock_url, commit, nsroot, dig);
+        w = snprintf((self->lock.buf + self->lock.len), (size_t)((self->lock.cap - self->lock.len)), "%s/%s %s git %s %s %s %s\n", publisher, mname, mver, lock_url, commit, nsroot, dig);
         if (w < 0)         {
             return (-1);
         }
-        if (w < (self->lockcap - self->locklen))         {
+        if (w < (self->lock.cap - self->lock.len))         {
             break;
         }
-        if (ct_pkg_pkgo_lock_reserve(self, ((self->locklen + w) + 1)) != 0)         {
+        if (ct_pkg_pkgo_lock_reserve((&self->lock), ((self->lock.len + w) + 1)) != 0)         {
             fprintf(stderr, "ctc: ct.lock is too large to merge\n");
             return (-1);
         }
     }
-    self->locklen += w;
-    self->nlocks++;
-    if (ct_pkg_pkgo_recs_ensure(self, (self->nrecs + 1)) != 0)     {
+    self->lock.len += w;
+    self->lock.rows++;
+    if (ct_pkg_pkgo_recs_ensure((&self->recs), (self->recs.n + 1)) != 0)     {
         fprintf(stderr, "ctc: out of memory\n");
         return (-1);
     }
     {
-        rec = (&self->recs[self->nrecs++]);
+        rec = (&self->recs.buf[self->recs.n++]);
         rec->name = ct_pkg_pkg_pathf(self, "%s/%s", (publisher[0] ? publisher : "?"), mname);
         if ((!rec->name))         {
             return (-1);
@@ -1001,31 +1003,31 @@ int ct_pkg_pkgo_get_one(struct pkg_Pkg * self, const char * dir, const char * ra
     if ((!store))     {
         return (-1);
     }
-    if (ct_pkg_pkgo_lock_reserve(self, (self->locklen + 1)) != 0)     {
+    if (ct_pkg_pkgo_lock_reserve((&self->lock), (self->lock.len + 1)) != 0)     {
         fprintf(stderr, "ctc: ct.lock is too large to merge\n");
         return (-1);
     }
     for (; ; )     {
-        w = snprintf((self->lock + self->locklen), (size_t)((self->lockcap - self->locklen)), "%s/%s %s dir %s - %s %s\n", publisher, name, ver, dir, nsroot, dig);
+        w = snprintf((self->lock.buf + self->lock.len), (size_t)((self->lock.cap - self->lock.len)), "%s/%s %s dir %s - %s %s\n", publisher, name, ver, dir, nsroot, dig);
         if (w < 0)         {
             return (-1);
         }
-        if (w < (self->lockcap - self->locklen))         {
+        if (w < (self->lock.cap - self->lock.len))         {
             break;
         }
-        if (ct_pkg_pkgo_lock_reserve(self, ((self->locklen + w) + 1)) != 0)         {
+        if (ct_pkg_pkgo_lock_reserve((&self->lock), ((self->lock.len + w) + 1)) != 0)         {
             fprintf(stderr, "ctc: ct.lock is too large to merge\n");
             return (-1);
         }
     }
-    self->locklen += w;
-    self->nlocks++;
-    if (ct_pkg_pkgo_recs_ensure(self, (self->nrecs + 1)) != 0)     {
+    self->lock.len += w;
+    self->lock.rows++;
+    if (ct_pkg_pkgo_recs_ensure((&self->recs), (self->recs.n + 1)) != 0)     {
         fprintf(stderr, "ctc: out of memory\n");
         return (-1);
     }
     {
-        rec = (&self->recs[self->nrecs++]);
+        rec = (&self->recs.buf[self->recs.n++]);
         rec->name = ct_pkg_pkg_pathf(self, "%s/%s", (publisher[0] ? publisher : "?"), name);
         if ((!rec->name))         {
             return (-1);
@@ -1187,16 +1189,16 @@ int ct_pkg_pkgo_get(struct pkg_Pkg * self, const char * spec, const char * root)
     int ninst;
     int nreuse;
     (void)(self);
-    self->locklen = 0;
+    self->lock.len = 0;
     ct_Vec_char_p_clear(&self->seen);
-    self->nrecs = 0;
-    self->nlocks = 0;
+    self->recs.n = 0;
+    self->lock.rows = 0;
     self->check_requires = 1;
-    if (ct_pkg_pkgo_lock_reserve(self, 1) != 0)     {
+    if (ct_pkg_pkgo_lock_reserve((&self->lock), 1) != 0)     {
         fprintf(stderr, "ctc: out of memory\n");
         return 1;
     }
-    self->lock[0] = 0;
+    self->lock.buf[0] = 0;
     kept = (char *)(0);
     keptcap = 0;
     f = fopen("./ct.lock", "r");
@@ -1214,8 +1216,8 @@ int ct_pkg_pkgo_get(struct pkg_Pkg * self, const char * spec, const char * root)
     {
         int legacy = 0;
         int official = 0;
-        for (i = 0; i < self->nrecs; i++)         {
-            if (strcmp(self->recs[i].name, "ct/std") == 0)             {
+        for (i = 0; i < self->recs.n; i++)         {
+            if (strcmp(self->recs.buf[i].name, "ct/std") == 0)             {
                 official = 1;
             }
         }
@@ -1264,13 +1266,13 @@ int ct_pkg_pkgo_get(struct pkg_Pkg * self, const char * spec, const char * root)
         return 1;
     }
     klen = strlen(kept);
-    if (ct_pkg_pkgo_lock_reserve(self, ((self->locklen + (int)(klen)) + 1)) != 0)     {
+    if (ct_pkg_pkgo_lock_reserve((&self->lock), ((self->lock.len + (int)(klen)) + 1)) != 0)     {
         fprintf(stderr, "ctc: ct.lock is too large to merge\n");
         free(kept);
         return 1;
     }
-    memcpy((self->lock + self->locklen), kept, (klen + 1));
-    self->locklen += (int)(klen);
+    memcpy((self->lock.buf + self->lock.len), kept, (klen + 1));
+    self->lock.len += (int)(klen);
     free(kept);
     f = fopen("./ct.lock", "w");
     if ((!f))     {
@@ -1278,7 +1280,7 @@ int ct_pkg_pkgo_get(struct pkg_Pkg * self, const char * spec, const char * root)
         return 1;
     }
     fputs("# ct-lock 2\n", f);
-    fputs(self->lock, f);
+    fputs(self->lock.buf, f);
     if (fclose(f) != 0)     {
         fprintf(stderr, "ctc: cannot write 'ct.lock'\n");
         return 1;
@@ -1288,8 +1290,8 @@ int ct_pkg_pkgo_get(struct pkg_Pkg * self, const char * spec, const char * root)
     }
     ninst = 0;
     nreuse = 0;
-    for (i = 0; i < self->nrecs; i++)     {
-        if (strcmp(self->recs[i].action, "reused") == 0)         {
+    for (i = 0; i < self->recs.n; i++)     {
+        if (strcmp(self->recs.buf[i].action, "reused") == 0)         {
             nreuse++;
         }
         else         {
@@ -1298,22 +1300,22 @@ int ct_pkg_pkgo_get(struct pkg_Pkg * self, const char * spec, const char * root)
     }
     if (self->json)     {
         printf("{\"requested\":\"%s\",\"packages\":[", spec);
-        for (i = 0; i < self->nrecs; i++)         {
-            struct pkg_PkgRec * r = (&self->recs[i]);
+        for (i = 0; i < self->recs.n; i++)         {
+            struct pkg_PkgRec * r = (&self->recs.buf[i]);
             printf("%s{\"name\":\"%s\",\"version\":\"%s\",\"publisher\":\"%s\",""\"source\":\"%s\",\"url\":\"%s\",\"spec\":\"%s@%s\",""\"tag\":\"%s\",""\"commit\":\"%s\",\"store\":\"%s\",\"digest\":\"%s\",""\"action\":\"%s\"}", (i ? "," : ""), r->name, r->version, r->publisher, r->kind, r->url, r->url, r->version, r->tag, r->commit, r->store, r->digest, r->action);
         }
-        printf("],\"summary\":{\"packages\":%d,\"installed\":%d,\"reused\":%d}}\n", self->nrecs, ninst, nreuse);
+        printf("],\"summary\":{\"packages\":%d,\"installed\":%d,\"reused\":%d}}\n", self->recs.n, ninst, nreuse);
     }
     else     {
         if (self->quiet)         {
-            for (i = 0; i < self->nrecs; i++)             {
-                printf("%s %s %s@%s\n", self->recs[i].name, self->recs[i].version, self->recs[i].url, self->recs[i].version);
+            for (i = 0; i < self->recs.n; i++)             {
+                printf("%s %s %s@%s\n", self->recs.buf[i].name, self->recs.buf[i].version, self->recs.buf[i].url, self->recs.buf[i].version);
             }
         }
         else         {
             printf("requested  %s\n", spec);
-            for (i = 0; i < self->nrecs; i++)             {
-                struct pkg_PkgRec * r = (&self->recs[i]);
+            for (i = 0; i < self->recs.n; i++)             {
+                struct pkg_PkgRec * r = (&self->recs.buf[i]);
                 printf("resolved   %s %s\n", r->name, r->version);
                 printf("  source   %s@%s\n", r->url, r->version);
                 if (strcmp(r->tag, "-") != 0)                 {
@@ -1326,7 +1328,7 @@ int ct_pkg_pkgo_get(struct pkg_Pkg * self, const char * spec, const char * root)
                 printf("  digest   %s\n", r->digest);
                 printf("  action   %s\n", r->action);
             }
-            printf("%d package(s): %d installed, %d reused\n", self->nrecs, ninst, nreuse);
+            printf("%d package(s): %d installed, %d reused\n", self->recs.n, ninst, nreuse);
         }
     }
     return 0;

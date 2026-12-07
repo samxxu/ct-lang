@@ -390,7 +390,7 @@ pub int pkg_migrate(const char *prog);
         if (stat(store, &st) == 0) existed = 1;
         store = pkg_store_commit(cache, publisher, mname, mver, nsroot, dig);
         if (!store) return -1;
-        if (pkgo_lock_reserve(self, self->locklen + 1) != 0) {
+        if (pkgo_lock_reserve(&self->lock, self->lock.len + 1) != 0) {
             fprintf(stderr, "ctc: ct.lock is too large to merge\n");
             return -1;
         }
@@ -402,25 +402,25 @@ pub int pkg_migrate(const char *prog);
             return -1;
         }
         for (;;) {
-            w = snprintf(self->lock + self->locklen,
-                         (size_t)(self->lockcap - self->locklen),
+            w = snprintf(self->lock.buf + self->lock.len,
+                         (size_t)(self->lock.cap - self->lock.len),
                          "%s/%s %s git %s %s %s %s\n",
                          publisher, mname, mver, lock_url, commit, nsroot, dig);
             if (w < 0) return -1;
-            if (w < self->lockcap - self->locklen) break;
-            if (pkgo_lock_reserve(self, self->locklen + w + 1) != 0) {
+            if (w < self->lock.cap - self->lock.len) break;
+            if (pkgo_lock_reserve(&self->lock, self->lock.len + w + 1) != 0) {
                 fprintf(stderr, "ctc: ct.lock is too large to merge\n");
                 return -1;
             }
         }
-        self->locklen += w;
-        self->nlocks++;
-        if (pkgo_recs_ensure(self, self->nrecs + 1) != 0) {
+        self->lock.len += w;
+        self->lock.rows++;
+        if (pkgo_recs_ensure(&self->recs, self->recs.n + 1) != 0) {
             fprintf(stderr, "ctc: out of memory\n");
             return -1;
         }
         {
-            rec = &self->recs[self->nrecs++];
+            rec = &self->recs.buf[self->recs.n++];
             rec->name = pkg_pathf(self, "%s/%s",
                                   publisher[0] ? publisher : "?", mname);
             if (!rec->name) return -1;
@@ -610,29 +610,29 @@ pub int pkg_migrate(const char *prog);
         if (stat(store, &st) == 0) existed = 1;
         store = pkg_store_commit(dir, publisher, name, ver, nsroot, dig);
         if (!store) return -1;
-        if (pkgo_lock_reserve(self, self->locklen + 1) != 0) {
+        if (pkgo_lock_reserve(&self->lock, self->lock.len + 1) != 0) {
             fprintf(stderr, "ctc: ct.lock is too large to merge\n");
             return -1;
         }
         for (;;) {
-            w = snprintf(self->lock + self->locklen,
-                         (size_t)(self->lockcap - self->locklen),
+            w = snprintf(self->lock.buf + self->lock.len,
+                         (size_t)(self->lock.cap - self->lock.len),
                          "%s/%s %s dir %s - %s %s\n", publisher, name, ver, dir, nsroot, dig);
             if (w < 0) return -1;
-            if (w < self->lockcap - self->locklen) break;
-            if (pkgo_lock_reserve(self, self->locklen + w + 1) != 0) {
+            if (w < self->lock.cap - self->lock.len) break;
+            if (pkgo_lock_reserve(&self->lock, self->lock.len + w + 1) != 0) {
                 fprintf(stderr, "ctc: ct.lock is too large to merge\n");
                 return -1;
             }
         }
-        self->locklen += w;
-        self->nlocks++;
-        if (pkgo_recs_ensure(self, self->nrecs + 1) != 0) {
+        self->lock.len += w;
+        self->lock.rows++;
+        if (pkgo_recs_ensure(&self->recs, self->recs.n + 1) != 0) {
             fprintf(stderr, "ctc: out of memory\n");
             return -1;
         }
         {
-            rec = &self->recs[self->nrecs++];
+            rec = &self->recs.buf[self->recs.n++];
             rec->name = pkg_pathf(self, "%s/%s",
                                   publisher[0] ? publisher : "?", name);
             if (!rec->name) return -1;
@@ -765,16 +765,16 @@ pub int pkg_migrate(const char *prog);
         int i, ninst, nreuse;
         (void)self;
 
-        self->locklen = 0;
+        self->lock.len = 0;
         self->seen.clear();
-        self->nrecs = 0;
-        self->nlocks = 0;
+        self->recs.n = 0;
+        self->lock.rows = 0;
         self->check_requires = 1;
-        if (pkgo_lock_reserve(self, 1) != 0) {
+        if (pkgo_lock_reserve(&self->lock, 1) != 0) {
             fprintf(stderr, "ctc: out of memory\n");
             return 1;
         }
-        self->lock[0] = 0;
+        self->lock.buf[0] = 0;
         kept = (char *)0;
         keptcap = 0;
         /* S7: a pre-existing v1 lock cannot be merged into a store-backed run.
@@ -803,8 +803,8 @@ pub int pkg_migrate(const char *prog);
            migration. Refuse and ask for the stale row to be removed. */
         {
             int legacy = 0, official = 0;
-            for (i = 0; i < self->nrecs; i++)
-                if (strcmp(self->recs[i].name, "ct/std") == 0) official = 1;
+            for (i = 0; i < self->recs.n; i++)
+                if (strcmp(self->recs.buf[i].name, "ct/std") == 0) official = 1;
             f = fopen("./ct.lock", "r");
             if (f != NULL) {
                 char *line;
@@ -848,31 +848,31 @@ pub int pkg_migrate(const char *prog);
             return 1;
         }
         klen = strlen(kept);
-        if (pkgo_lock_reserve(self, self->locklen + (int)klen + 1) != 0) {
+        if (pkgo_lock_reserve(&self->lock, self->lock.len + (int)klen + 1) != 0) {
             fprintf(stderr, "ctc: ct.lock is too large to merge\n");
             free(kept);
             return 1;
         }
-        memcpy(self->lock + self->locklen, kept, klen + 1);
-        self->locklen += (int)klen;
+        memcpy(self->lock.buf + self->lock.len, kept, klen + 1);
+        self->lock.len += (int)klen;
         free(kept);
 
         f = fopen("./ct.lock", "w");
         if (!f) { fprintf(stderr, "ctc: cannot write 'ct.lock'\n"); return 1; }
         fputs("# ct-lock 2\n", f);
-        fputs(self->lock, f);
+        fputs(self->lock.buf, f);
         if (fclose(f) != 0) { fprintf(stderr, "ctc: cannot write 'ct.lock'\n"); return 1; }
         if (pkgo_remember_dep(self, spec) != 0) return 1;
         ninst = 0;
         nreuse = 0;
-        for (i = 0; i < self->nrecs; i++) {
-            if (strcmp(self->recs[i].action, "reused") == 0) nreuse++;
+        for (i = 0; i < self->recs.n; i++) {
+            if (strcmp(self->recs.buf[i].action, "reused") == 0) nreuse++;
             else ninst++;
         }
         if (self->json) {
             printf("{\"requested\":\"%s\",\"packages\":[", spec);
-            for (i = 0; i < self->nrecs; i++) {
-                struct PkgRec *r = &self->recs[i];
+            for (i = 0; i < self->recs.n; i++) {
+                struct PkgRec *r = &self->recs.buf[i];
                 printf("%s{\"name\":\"%s\",\"version\":\"%s\",\"publisher\":\"%s\","
                        "\"source\":\"%s\",\"url\":\"%s\",\"spec\":\"%s@%s\","
                        "\"tag\":\"%s\","
@@ -883,15 +883,15 @@ pub int pkg_migrate(const char *prog);
                        r->commit, r->store, r->digest, r->action);
             }
             printf("],\"summary\":{\"packages\":%d,\"installed\":%d,\"reused\":%d}}\n",
-                   self->nrecs, ninst, nreuse);
+                   self->recs.n, ninst, nreuse);
         } else if (self->quiet) {
-            for (i = 0; i < self->nrecs; i++)
-                printf("%s %s %s@%s\n", self->recs[i].name, self->recs[i].version,
-                       self->recs[i].url, self->recs[i].version);
+            for (i = 0; i < self->recs.n; i++)
+                printf("%s %s %s@%s\n", self->recs.buf[i].name, self->recs.buf[i].version,
+                       self->recs.buf[i].url, self->recs.buf[i].version);
         } else {
             printf("requested  %s\n", spec);
-            for (i = 0; i < self->nrecs; i++) {
-                struct PkgRec *r = &self->recs[i];
+            for (i = 0; i < self->recs.n; i++) {
+                struct PkgRec *r = &self->recs.buf[i];
                 printf("resolved   %s %s\n", r->name, r->version);
                 printf("  source   %s@%s\n", r->url, r->version);
                 if (strcmp(r->tag, "-") != 0) printf("  tag      %s\n", r->tag);
@@ -901,7 +901,7 @@ pub int pkg_migrate(const char *prog);
                 printf("  action   %s\n", r->action);
             }
             printf("%d package(s): %d installed, %d reused\n",
-                   self->nrecs, ninst, nreuse);
+                   self->recs.n, ninst, nreuse);
         }
         return 0;
     }

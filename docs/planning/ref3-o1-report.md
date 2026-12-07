@@ -45,12 +45,26 @@ check_install_object: FAIL (12 of 20)
 - 绿（characterization）：6 条行为在基线上全过，之后每一步必须保持逐字节一致。
 - 该测试的阶段开关 `--stage 1..4` 让 M2/M3/M4/M5 各自单独转绿；默认 `--stage 4` 是最终形态。
 
+## M1 记录对象（lock/recs）
+
+- `PkgText.h.ct` 新增 `pub struct ct_LockBuffer { char *buf; int cap; int len; int rows; }`
+  与 `pub struct ct_RecBuffer { struct PkgRec *buf; int cap; int n; }`；`struct Pkg`
+  暂时内嵌这两个记录（M5 删除）。
+- `PkgLock` 的 `pkgo_lock_reserve` / `pkgo_recs_ensure` 改为接收记录指针
+  （`struct ct_LockBuffer *` / `struct ct_RecBuffer *`），不再读 `struct Pkg` 的四个字段；
+  所有调用点改为 `&self->lock` / `&self->recs`。字节布局、增长规则与 CAP_LIMIT 不变。
+- 验证：`test/pkg/run.sh` **168 passed**；`selfhost/check-seed.sh` 两轮逐字节相同；
+  `selfhost/check-ast.sh` 仅两项环境/度量失败（TMPDIR 为相对路径、`p88_metrics`
+  的 emitted C 行数 pin），改用绝对 TMPDIR 并刷新 pin 后两项单独复跑绿；
+  其余 1857 项全绿。`docs/history/p88_metrics.md` 的 `emitted_after`
+  由 152128 更新为 152372（源码增加两个记录带来的必然漂移）。
+
 ## 步骤状态
 
 | 步 | 交付 | 状态 |
 | --- | --- | --- |
 | M0 | 结构测试 + 6 characterization；基线红证 | 本提交 |
-| M1 | `ct_LockBuffer`/`ct_RecBuffer`，`Pkg` 暂嵌 | 待办 |
+| M1 | `ct_LockBuffer`/`ct_RecBuffer`，`Pkg` 暂嵌 | 已完成 |
 | M2 | `ct_GitFetcher`，396 行拆 6 步 | 待办 |
 | M3 | `ct_InstallPlanner`，显式索引路径 | 待办 |
 | M4 | `Installer` 方法化，10 自由函数归零 | 待办 |

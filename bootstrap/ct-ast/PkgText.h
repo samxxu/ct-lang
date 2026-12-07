@@ -325,6 +325,8 @@ struct semantics_ParseEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
+struct pkg_ct_LockBuffer;
+struct pkg_ct_RecBuffer;
 struct pkg_Pkg;
 struct pkg_PkgIndex;
 struct pkg_PkgMeta;
@@ -355,16 +357,22 @@ struct pkg_PkgRec {
     const char * digest;
     const char * action;
 };
+struct pkg_ct_LockBuffer {
+    char * buf;
+    int cap;
+    int len;
+    int rows;
+};
+struct pkg_ct_RecBuffer {
+    struct pkg_PkgRec * buf;
+    int cap;
+    int n;
+};
 struct pkg_Pkg {
     struct Vec_char_p owned;
-    char * lock;
-    int lockcap;
-    int locklen;
-    int nlocks;
+    struct pkg_ct_LockBuffer lock;
+    struct pkg_ct_RecBuffer recs;
     struct Vec_char_p seen;
-    struct pkg_PkgRec * recs;
-    int reccap;
-    int nrecs;
     int quiet;
     int json;
     int force;

@@ -54,11 +54,11 @@ pub struct LockParsedRow {
     char dig[80];
 };
 
-pub int pkgo_lock_reserve(struct Pkg *self, int need);
+pub int pkgo_lock_reserve(struct ct_LockBuffer *lock, int need);
 pub int pkg_lockrows_ensure(struct LockRow **rows, int *cap, int need);
 pub int pkg_lockparsed_ensure(struct LockParsedRow **rows, int *cap, int need);
 pub int pkg_ptrrows_ensure(char ***rows, int *cap, int need);
-pub int pkgo_recs_ensure(struct Pkg *self, int need);
+pub int pkgo_recs_ensure(struct ct_RecBuffer *recs, int need);
 pub int pkg_verify_lock(const char *prog, struct LockRow **rows, int *nlock, int *cap);
 pub int pkg_lock_keep(char *dst, size_t cap);
 pub int pkg_update(const char *prog);
@@ -67,20 +67,20 @@ pub int pkg_verify(const char *prog, int strict);
 pub int pkg_verify_strict(void);
 pub int manifest_strict_default(void);
 
-    int pkgo_lock_reserve(struct Pkg *self, int need)
+    int pkgo_lock_reserve(struct ct_LockBuffer *lock, int need)
     {
         int cap;
         char *grown;
 
-        if (need <= self->lockcap) return 0;
-        cap = self->lockcap > 0 ? self->lockcap : MAX_LOCK;
+        if (need <= lock->cap) return 0;
+        cap = lock->cap > 0 ? lock->cap : MAX_LOCK;
         while (cap < need && cap < CAP_LIMIT) cap *= 2;
         if (cap > CAP_LIMIT) cap = CAP_LIMIT;
         if (need > cap) return -1;
-        grown = (char *)realloc(self->lock, (size_t)cap);
+        grown = (char *)realloc(lock->buf, (size_t)cap);
         if (!grown) return -1;
-        self->lock = grown;
-        self->lockcap = cap;
+        lock->buf = grown;
+        lock->cap = cap;
         return 0;
     }
 int pkg_lockrows_ensure(struct LockRow **rows, int *cap, int need)
@@ -131,20 +131,20 @@ int pkg_ptrrows_ensure(char ***rows, int *cap, int need)
     *cap = c;
     return 0;
 }
-    int pkgo_recs_ensure(struct Pkg *self, int need)
+    int pkgo_recs_ensure(struct ct_RecBuffer *recs, int need)
     {
         int c;
         struct PkgRec *grown;
-        if (need <= self->reccap) return 0;
-        c = self->reccap > 0 ? self->reccap : MAX_PKG_DEPS;
+        if (need <= recs->cap) return 0;
+        c = recs->cap > 0 ? recs->cap : MAX_PKG_DEPS;
         while (c < need && c < CAP_LIMIT) c *= 2;
         if (c > CAP_LIMIT) c = CAP_LIMIT;
         if (need > c) return -1;
-        grown = (struct PkgRec *)realloc(self->recs, (size_t)c * sizeof(*grown));
+        grown = (struct PkgRec *)realloc(recs->buf, (size_t)c * sizeof(*grown));
         if (!grown) return -1;
-        memset(grown + self->reccap, 0, (size_t)(c - self->reccap) * sizeof(*grown));
-        self->recs = grown;
-        self->reccap = c;
+        memset(grown + recs->cap, 0, (size_t)(c - recs->cap) * sizeof(*grown));
+        recs->buf = grown;
+        recs->cap = c;
         return 0;
     }
 int pkg_verify_lock(const char *prog, struct LockRow **rows, int *nlock, int *cap)

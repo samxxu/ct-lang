@@ -331,6 +331,8 @@ struct semantics_ParseEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
+struct pkg_ct_LockBuffer;
+struct pkg_ct_RecBuffer;
 struct pkg_Pkg;
 struct pkg_PkgIndex;
 struct pkg_PkgMeta;
@@ -347,11 +349,11 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-int ct_pkg_pkgo_lock_reserve(struct pkg_Pkg *, int);
+int ct_pkg_pkgo_lock_reserve(struct pkg_ct_LockBuffer *, int);
 int ct_pkg_pkg_lockrows_ensure(struct pkg_LockRow * *, int *, int);
 int ct_pkg_pkg_lockparsed_ensure(struct pkg_LockParsedRow * *, int *, int);
 int ct_pkg_pkg_ptrrows_ensure(char * * *, int *, int);
-int ct_pkg_pkgo_recs_ensure(struct pkg_Pkg *, int);
+int ct_pkg_pkgo_recs_ensure(struct pkg_ct_RecBuffer *, int);
 int ct_pkg_pkg_verify_lock(const char *, struct pkg_LockRow * *, int *, int *);
 int ct_pkg_pkg_lock_keep(char *, size_t);
 int ct_pkg_pkg_update(const char *);
@@ -361,13 +363,13 @@ int ct_pkg_pkg_verify_strict(void);
 int ct_pkg_manifest_strict_default(void);
 
 /* selfhost/ct-ast/pkg/PkgLock.h.ct:70 */
-int ct_pkg_pkgo_lock_reserve(struct pkg_Pkg * self, int need) {
+int ct_pkg_pkgo_lock_reserve(struct pkg_ct_LockBuffer * lock, int need) {
     int cap;
     char * grown;
-    if (need <= self->lockcap)     {
+    if (need <= lock->cap)     {
         return 0;
     }
-    cap = ((self->lockcap > 0) ? self->lockcap : MAX_LOCK);
+    cap = ((lock->cap > 0) ? lock->cap : MAX_LOCK);
     while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
@@ -377,12 +379,12 @@ int ct_pkg_pkgo_lock_reserve(struct pkg_Pkg * self, int need) {
     if (need > cap)     {
         return (-1);
     }
-    grown = (char *)(realloc(self->lock, (size_t)(cap)));
+    grown = (char *)(realloc(lock->buf, (size_t)(cap)));
     if ((!grown))     {
         return (-1);
     }
-    self->lock = grown;
-    self->lockcap = cap;
+    lock->buf = grown;
+    lock->cap = cap;
     return 0;
 }
 /* selfhost/ct-ast/pkg/PkgLock.h.ct:86 */
@@ -464,13 +466,13 @@ int ct_pkg_pkg_ptrrows_ensure(char * * * rows, int * cap, int need) {
     return 0;
 }
 /* selfhost/ct-ast/pkg/PkgLock.h.ct:134 */
-int ct_pkg_pkgo_recs_ensure(struct pkg_Pkg * self, int need) {
+int ct_pkg_pkgo_recs_ensure(struct pkg_ct_RecBuffer * recs, int need) {
     int c;
     struct pkg_PkgRec * grown;
-    if (need <= self->reccap)     {
+    if (need <= recs->cap)     {
         return 0;
     }
-    c = ((self->reccap > 0) ? self->reccap : MAX_PKG_DEPS);
+    c = ((recs->cap > 0) ? recs->cap : MAX_PKG_DEPS);
     while (((c < need) && (c < CAP_LIMIT)))     {
         c *= 2;
     }
@@ -480,13 +482,13 @@ int ct_pkg_pkgo_recs_ensure(struct pkg_Pkg * self, int need) {
     if (need > c)     {
         return (-1);
     }
-    grown = (struct pkg_PkgRec *)(realloc(self->recs, ((size_t)(c) * sizeof((*grown)))));
+    grown = (struct pkg_PkgRec *)(realloc(recs->buf, ((size_t)(c) * sizeof((*grown)))));
     if ((!grown))     {
         return (-1);
     }
-    memset((grown + self->reccap), 0, ((size_t)((c - self->reccap)) * sizeof((*grown))));
-    self->recs = grown;
-    self->reccap = c;
+    memset((grown + recs->cap), 0, ((size_t)((c - recs->cap)) * sizeof((*grown))));
+    recs->buf = grown;
+    recs->cap = c;
     return 0;
 }
 /* selfhost/ct-ast/pkg/PkgLock.h.ct:150 */

@@ -56,27 +56,39 @@ pub struct PkgRec {
     const char *action;
 };
 
+/* REF-3 O1 M1: the accumulated ct.lock text and the report row block are
+   records, not bare fields, so the Installer can own them once the free
+   functions become methods. `Pkg` embeds both until M5 removes them. The
+   byte layout and growth rules are unchanged: `buf` is the accumulated lock
+   text, `len` the bytes in use, `rows` the lock rows and report rows. */
+pub struct ct_LockBuffer {
+    char *buf;
+    int   cap;
+    int   len;
+    int   rows;
+};
+
+pub struct ct_RecBuffer {
+    struct PkgRec *buf;
+    int cap;
+    int n;
+};
+
 pub struct Pkg {
     /* S8b D2: one `Vec<char *>` replaces the registry's hand-written
        pointer/count/capacity triple. A block may move with realloc, so
        `owned_grow` rewrites its slot; `owned_free` releases every block and
        the buffer when the command returns, one owner for every return path. */
     Vec<char *> owned;
-    /* S1a-0 C2d: the accumulated ct.lock text grows from MAX_LOCK (the old
-       fixed 4096) to CAP_LIMIT; `locklen` is the bytes in use. */
-    char *lock;
-    int  lockcap;
-    int  locklen;
-    int  nlocks;
+    /* REF-3 O1 M1: the lock and report buffers are records now. */
+    struct ct_LockBuffer lock;
+    struct ct_RecBuffer  recs;
     /* SH-126 B1 S10: `seen` is a row block of identities. `Vec<char *>`
        replaces the hand-written pointer/count/capacity triple and its grow
        helper; the strings stay owned by the command-scope text pool (`owned`),
        the Vec only owns the pointer row. `recs` keeps its C row block until the
        next S10 slice. */
     Vec<char *> seen;
-    struct PkgRec *recs;
-    int  reccap;
-    int  nrecs;
     int  quiet;
     int  json;
     /* `ct install --force` downgrades a `requires` mismatch to a warning; the

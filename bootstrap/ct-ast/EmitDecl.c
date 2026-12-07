@@ -366,6 +366,8 @@ struct semantics_ParseEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
+struct pkg_ct_LockBuffer;
+struct pkg_ct_RecBuffer;
 struct pkg_Pkg;
 struct pkg_PkgIndex;
 struct pkg_PkgMeta;
