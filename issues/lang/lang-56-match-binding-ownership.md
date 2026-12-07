@@ -76,7 +76,7 @@ LANG-29 B3 写的是“`match` 绑定给 retain 副本；浅共享”。现在 S
 实现前 HEAD 即 `5dbef08ca`（父提交）。用 `bootstrap/ct-ast` 构建的基线编译器跑新夹具：
 
 ```console
-$ bash test/ast/l56_match_ownership.sh /tmp/l56-red/ct-ast; echo rc=$?
+$ bash test/ast/l56_match_ownership.sh /tmp/l56-dev/ct-ast; echo rc=$?
 FAIL l56: Vec_JsonNode binding is not a retained copy
 FAIL l56: Map_String_JsonNode binding is not a retained copy
 FAIL l56: Box_String binding is not a retained copy
@@ -95,3 +95,62 @@ rc=1
 ```
 
 红提交 `test(lang): LANG-56 红`（父 `5dbef08ca`）：只加 `test/ast/l56_match_payload/`、`test/ast/l56_match_ownership.sh`、`check-ast` 接线与本段证据，不含实现。
+
+### 6.2 实现（绿）
+
+- 红提交 `98952531e`（父 `5dbef08ca`）；实现提交 `fix(lang): LANG-56 统一 match 绑定 retain`（本提交）。
+- `selfhost/ct-ast/semantics/OwnershipPlanner.h.ct` `sb_decl`：arm 绑定（`aux == 3`）不再落入
+  `pay` / `cont` 的保守分支；`wrap = bind || …`，绑定无条件走该类型已有的 `<Inst>_retain`，
+  并登记进既有 adrop 账本，arm / 块尾统一 `<Inst>_release`。String / Vec / Map / Box /
+  Option/Result / 嵌套 ADT 同一实现，没有第二套 helper，也没有借用视图或 `match` 语法改动。
+- `bootstrap/` 由 `bash selfhost/gen-seed.sh` 重生成（`bootstrap/ct-ast/OwnershipPlanner.c`、
+  `bootstrap/MANIFEST.sha256`；未手改）；`check-seed` 两轮逐字节。
+- 文档：`docs/language-spec.md` §4.73「绑定语义」补一句——绑定是拥有副本，禁止手动
+  `release()`/`drop()`；要借用请用显式视图或后续 ADR。
+- 夹具：`test/ast/l56_match_payload/`（递归 JsonNode / Map / String / 嵌套 ADT / Box /
+  逃逸）与 `test/ast/l56_match_ownership.sh`（形状 + ASan/UBSan + `leaks` + 手动 release
+  与临时 subject 负例），接入 `selfhost/check-ast.sh`。
+
+### 6.3 绿证（同一工作树；未 push / 未改版本 / 未打 tag）
+
+```console
+$ bash test/ast/l56_match_ownership.sh <seed-ct-ast>
+l56: 18 passed, 0 failed
+OK l56
+
+$ bash selfhost/check-ast.sh
+== summary: 1856 passed, 0 failed, 7 skipped ==
+  ok    l29b1/adt-recursive
+  ok    l29b2/adt-methods
+  ok    l29b3/adt-payload-glue
+  ok    l29b4/map-binding
+  ok    l29b5/match-expression
+  ok    lang36/s1 owning aggregate container elements
+  ok    lang36/s2 declaration-initialiser guard
+  ok    lang51/export-layout (lang51: 49 passed, 0 failure(s))
+  ok    l56/match-payload-ownership
+
+$ bash selfhost/check-all.sh
+check-all: OK (10 hard gates green)
+
+$ bash selfhost/check-seed.sh
+check-seed: OK (122 .c + 124 .h, two rebuild rounds byte-identical, hand-edit negative red)
+
+$ bash selfhost/check-sanitizers.sh
+check-sanitizers: OK (712 checks, no sanitizer report)
+```
+
+其余门禁：`check-warnings: 747 ok, 0 failed`；`check-semantics: OK (24 assertions)`；
+`check-docs: OK (…, v1.3.5, 10 hard gates, …)`；goldens `33/33`；security `10 PASS,
+0 EXPECTED-FAIL`；pkg gate 7 OK。治理门禁 `g0` / `g6` / `g8` OK；`g1` 仍报
+`docs/planning/phase-id-ledger.md` 的 `v1-PH-4` 缺 `migrated` 行（既有台账问题，本分支
+未触碰该文件，非 LANG-56 引入）。
+
+### 6.4 边界
+
+- 临时 subject：绑定副本本身已 retain/release，不 UAF、不误释放；subject 临时量
+  （`_ct_matchN`）仍按既有行为不释放，因此该形态在 `leaks` 下会显示 subject 自身的
+  泄漏。这是本卡之前就存在的 subject 生命周期缺口（baseline 同样未释放），不在
+  LANG-56 的绑定契约内；夹具只锁定“不误释放 / 不 UAF”，未把该泄漏写成期望。
+- 未做：借用视图 / 逃逸分析 / 编译期诊断（issue §5 明确不做）；不改 `match` 语法；
+  不改版本号、不 push、不打 tag。

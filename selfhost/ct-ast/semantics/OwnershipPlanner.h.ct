@@ -985,7 +985,7 @@ pub int sb_decl(struct ct_OwnHost *self, int n, int ind)
         sb_mark_aggregate(self, n);
         return 0;
     }
-    if (pay) {
+    if (pay && !bind) {
         /* LANG-43: only a declaration that starts a fresh payload can own it.
            A bare handle copy aliases the source, and a non-zero aggregate
            initialiser may carry a place, so both stay on the conservative
@@ -1007,7 +1007,7 @@ pub int sb_decl(struct ct_OwnHost *self, int n, int ind)
             }
         }
     }
-    if (cont) {
+    if (cont && !bind) {
         /* LANG-44: a borrowed view is not this local's handle; a bare handle
            copy is rejected by the parser for containers, and a non-zero
            aggregate may alias, so both stay on the conservative side. The
@@ -1082,12 +1082,18 @@ pub int sb_decl(struct ct_OwnHost *self, int n, int ind)
         int wrap, ik;
         ik = (*ast::arena_node(self->arena, init)).kind;
         borrowed = ((*ast::arena_node(self->arena, n)).sflags & 2) ? 1 : 0;
-        wrap = !borrowed && !sb_rhs_fresh(self, init)
+        /* LANG-56: an arm binding is an owning copy of the subject's payload.
+           Every owning payload -- String, Vec, Map, Box, Option/Result, ADT --
+           takes its own reference here and the arm/block tail releases it, so
+           the helper pair is the same one the type already uses. The copy is
+           unconditional: an or-pattern's conditional initialiser is not a C
+           place, but it still aliases a live payload. */
+        wrap = bind || (!borrowed && !sb_rhs_fresh(self, init)
                && (sb_is_place(self, init)
                    || (ik == N_RAW
                        && self->text_place_p((*ast::arena_node(self->arena, init)).aux
                               ? ast::strpool_at( (int)(*ast::arena_node(self->arena, init)).num)
-                              : (*ast::arena_node(self->arena, init)).text)));
+                              : (*ast::arena_node(self->arena, init)).text))));
         fputs(" = ", (*self->out));
         if (wrap) fprintf((*self->out), "%s_retain(&", self->export_name(pfx));
         if (self->emit_expr(self->ctx, init) != 0) return -1;
