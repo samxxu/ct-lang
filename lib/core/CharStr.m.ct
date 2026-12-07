@@ -72,11 +72,11 @@ map trait CharStr for type char * {
     starts_with(s, prefix) -> ct_str_starts_with(s, prefix);
     ends_with(s, suffix) -> ct_str_ends_with(s, suffix);
     copy(s, out, cap) -> ct_str_copy(s, out, cap);
-    slice(s, start, end, out, cap) -> ct_str_slice(s, start, end, out, cap);
+    slice(s, start, end, out, cap) -> ct_str_slice_copy(s, start, end, out, cap);
     concat(s, other, out, cap) -> ct_str_concat(s, other, out, cap);
     lowercase(s, out, cap) -> ct_str_lower(s, out, cap);
     uppercase(s, out, cap) -> ct_str_upper(s, out, cap);
-    compare(s, other) -> ct_str_compare(s, other);
+    compare(s, other) -> ct_str_compare_cstr(s, other);
     span_of(s, accept) -> ct_str_span_of(s, accept);
     span_not_of(s, reject) -> ct_str_span_not_of(s, reject);
     find_any(s, accept) -> ct_str_find_any(s, accept);

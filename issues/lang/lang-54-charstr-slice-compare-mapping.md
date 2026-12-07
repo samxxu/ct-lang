@@ -6,7 +6,7 @@
 | 定性 | **核心映射不一致（build break）**，不是 std 的 shim 问题；不改语言语义、C ABI 或 `Str` / `String` 行为 |
 | 严重度 | **P1**：任何消费方在 ct 1.3.2 对 `char *` 调用 `.slice(...)` / `.compare(...)` 都会编译失败 |
 | 锚点 | std 侧 `tests/str` 遗留测试（std issue 0019）；std 在 ct v1.3.2 下 25/25，仅该测试暴露 |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **1.3.3（patch，2026-12-06 已排期）**；从 `v1.3.2` 单独切，独立于 REF-1，不阻塞执行方 |
 | 负责人 | DEV（映射 + 回归）；VERIFY（Linux/GCC、macOS/clang）；REV（映射数与 golden） |
 | 依据 | 外部报告（2026-12-06）；[`CharStr.m.ct`](../../lib/core/CharStr.m.ct#L75-L79)；[`Str.shim.h`](../../lib/core/Str.shim.h#L293-L307)；[`lang33_charstr.sh`](../../test/ast/lang33_charstr.sh#L286-L325) |
@@ -114,3 +114,9 @@ $ ct build -I . /tmp/charstr_repro.ct -o /tmp/charstr_repro
 - **发布门禁**：A1–A6 + `lang33_charstr.sh` 全绿 + `g6` / `check-docs` + Linux/GCC 与 macOS/clang 各一次。
 - **不做**：不 bump `CTC_VERSION` 到 1.4；不 tag/push；不动 `bootstrap/`；不改 std。
 - **发布顺序**：1.3.3 独立先发；REF-1 的 R6-2c、55 条 import、14 目录迁移仍按原排期，不被本 patch 阻塞。
+
+## 9 处置（2026-12-06）
+
+- A 方案：`slice -> ct_str_slice_copy`、`compare -> ct_str_compare_cstr`。
+- `lang33_charstr.sh` S7 覆盖 slice 三例、compare 三态；原始 repro `ct build`/运行 rc=0。
+- 发布 `1.3.3`；release 分支从 `v1.3.2` 单独切，主树 cherry-pick 映射与测试。
