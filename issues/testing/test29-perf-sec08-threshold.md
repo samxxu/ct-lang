@@ -7,7 +7,7 @@
 | 严重度 | **Low（P3）** |
 | 优先级 | **P3（v1.2.4）** |
 | 状态 | **deferred** |
-| 窗口 | **v1.2.4 阈值已交付（2.2×）**；**CI/nightly 样本延后**，触发条件见 §9 |
+| 窗口 | **v1.3.5（已排期，2026-12-07）**：补齐 CI/nightly 样本；**v1.2.4 阈值已交付（2.2×）** |
 | 锚点 | `600d3178`（2026-12-02）；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-18；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
 | 文件 | [perf-sec08.sh](../../test/security/perf-sec08.sh) |
 | 依据 | 现行倍率上限 2.5×；线性为 2.0×，收紧 10% 即 2.2×；近期实测 1.72–1.97× |

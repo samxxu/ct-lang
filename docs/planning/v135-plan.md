@@ -1,0 +1,56 @@
+# v1.3.5 · deferred 收口计划（维护 patch，不占 phase）
+
+| 项 | 值 |
+| --- | --- |
+| 版本 | `1.3.5`（PATCH） |
+| 状态 | **已排期（2026-12-07），未开工** |
+| 性质 | 维护 patch；不新增语言特性、不改 C ABI、不占 phase |
+| 范围 | DOC-116、TEST-28、TEST-29、TEST-30、PKG-16、TEST-22（硬件门控） |
+| 依据 | [roadmap](../roadmap.md) · [需求池](requirements-pool.md) · 各卡处置记录 |
+
+## 1 目标与边界
+
+- 收口当前 6 个 `deferred` 卡的残余项；已经交付的部分不再重做。
+- 每项独立红/绿证据，可单独 revert；不混 REF 重构提交。
+- **TEST-22 无真板不能伪造完成**：无板时保持 `deferred` 并转 `HW-1`，不计入 1.3.5 完成项。
+- **PKG-16 依赖 index 仓书面回复**：回复到位才转 `verified`；未到位则记录“未确认 + 日期”，保持 `deferred`。
+
+## 2 工作项
+
+| 卡 | 残余内容 | 交付物 | 前置 / 依赖 | 完成判据 |
+| --- | --- | --- | --- | --- |
+| [DOC-116](../../issues/docs/doc-116-english-full-retranslation.md) | 英文文档全文重译 | E1 中文定稿冻结 → E2 全文重译 → E3 锚点/链接/EN 断言 → E4 REV 签收 | 中文 README/spec/tutorial/guide 冻结 | 每份 `*.en.md` 结构对齐；`check-docs` EN 断言绿；REV 抽查通过 |
+| [TEST-28](../../issues/testing/test28-full-review-gates-conformance-goldens.md) | FR-09 静态 golden/负例诊断断言；FR-19 TSan/gates 进 CI | 扩大 golden、负例断言、TSan 夹具、`test/gates` 5 个负例进 CI | Linux/TSan/nightly 环境 | `check-ast.sh` 可复跑；`test/gates` 5/5 进 CI；TSan 夹具绿 |
+| [TEST-29](../../issues/testing/test29-perf-sec08-threshold.md) | 仅缺 CI/nightly 样本 | nightly 首次运行的中位与倍率记录 | GitHub Actions runner | CI 样本入卡；2.2× 连续多轮绿 |
+| [TEST-30](../../issues/testing/test30-codegen-quality-gates.md) | GCC 基线 + 跨机 Linux 行 | `test/codegen-baseline.tsv` 的 gcc 行；`test/codegen-cross-os.tsv` | Linux/GCC runner | 无 `NO-BASELINE`；G1–G4 稳定；跨机记录入库 |
+| [PKG-16](../../issues/packages/pkg-16-external-baseline-and-schedule.md) | C-1…C-3 书面确认 | 契约 §11/§12 回填 | index 仓书面回复 | 三项有工单/链接 + 日期；回填后转 `verified` |
+| [TEST-22](../../issues/testing/test22-dma-real-transfer-hardware-gated.md) | DMA 真板搬运 | 串口原始字节 + TCIF/错误路径证据 | STM32F4 真板 + USART2 对端 | 有板才做；无板保持 `deferred`，转 `HW-1` |
+
+## 3 顺序
+
+1. 先做所有者裁定：TEST-28 的 `test/errors` 口径、DOC-116 的中文文档冻结。
+2. 准备环境：Linux/GCC、TSan、nightly。
+3. 并行推进 TEST-28/29/30 与 PKG-16 对外索取；DOC-116 按 E1→E4 串行。
+4. TEST-22 只在真板到位时启动，否则不占完成项。
+5. 全量门禁通过后切 `1.3.5`。
+
+## 4 版本与并行
+
+- issues 修复可随时插入；若 hotfix 先用掉 `1.3.5`，本批顺延到下一个 patch 号。
+- `1.3.5` 不阻塞语言/重构工作，也不重开 REF-1/REF-2。
+- 文档与测试项不改变运行时行为；版本号只表示维护收口。
+
+## 5 非目标
+
+- 不新增语言特性、不改 C ABI、不做重构搬家。
+- 不为 TEST-22 伪造硬件证据；不为 PKG-16 代替 index 排期。
+- 不把英文镜像当 normative。
+
+## 6 风险
+
+| 风险 | 处置 |
+| --- | --- |
+| 中文文档未冻结，DOC-116 无法开工 | E1 未过则本项保持 `deferred`，不先改英文 |
+| CI/Linux/TSan 环境不可用 | 记录环境缺口，保持 `deferred`，不伪造数字 |
+| index 仓不回复 PKG-16 | 记录“未确认 + 预计日期”，不转 `verified` |
+| 无真板 | TEST-22 转 `HW-1`，不计入 1.3.5 完成 |

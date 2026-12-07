@@ -7,6 +7,7 @@
 | 严重度 | P2（不阻塞功能；但英文镜像必须与中文最终稿同步） |
 | 依据 | 所有者 2026-11-30：英文版先不管，中文定稿后直接全文重新翻译；[README 复核 2026-11-30](../../docs/reviews/2026-11-30-readme-review.md) §5 |
 | 状态 | deferred |
+| 窗口 | **v1.3.5（已排期，2026-12-07）**：E1–E4 在 v1.3.5 完成；中文未冻结则保持 deferred |
 | 负责人 | DEV（重译）；EDITOR（编排/签收）；REV（抽查） |
 | 触发 | 中文 README / language-spec / tutorial / guide 最终稿冻结后；作为文档收尾最后一步 |
 | 关联 | 取代 [DOC-111](doc-111-english-print-semantics-sync.md)；DOC-112/113/114/115 的英文项统一延到这里 |

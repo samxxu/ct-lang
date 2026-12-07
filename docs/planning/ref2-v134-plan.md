@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-2`（无 phase 号、不占 MINOR） |
-| 状态 | **W9–W12 完成（2026-12-07）；REF-2 完成；全量 DoD 绿；版本 1.3.4 仓库内交付，tag 待用户** |
+| 状态 | **W9–W12 完成（2026-12-07）；REF-2 完成；全量 DoD 绿；版本 1.3.4 已发布（tag `v1.3.4` → `dce379156`）** |
 | 性质 | REF-1 的续波：完成 D-045 §4 剩余的生成头收窄与真双实例；内部重构，不新增语言特性、不改 C ABI、不改用户可见行为 |
 | 目标 | `Symbols` 生成头外部函数 112 → ≤10；22 个全局 registry 归 host/session；74 个角色入口 / 1,565 处角色调用迁移（D-052 记「约 2,014」为规划近似值）；收口后回到全量 DoD |
 | 范围 | W9 ADR → W10 registry / 真双实例 → W11 角色入口迁移 → W12 收口 |
@@ -11,7 +11,7 @@
 | 交付物 | W9 ADR（D-054）与基线夹具、host/session 设计与真双实例构造、按表迁移的 74 入口、收口报告与工具口径 |
 | 任务清单 | §3（W9–W12） |
 | 退出判据 | E6-1…E6-4（§4） |
-| 版本 | **`1.3.4`（仓库内交付，2026-12-07）；tag/push 未做，待用户显式指令** |
+| 版本 | **`1.3.4`（已发布，2026-12-07，tag `v1.3.4` → `dce379156`）** |
 | 依据 | [D-052](../decisions/D-052.md) · [D-053](../decisions/D-053.md) · [D-054](../decisions/D-054.md) · [D-045](../decisions/D-045.md) §4 · [D-040](../decisions/D-040.md) D3 · [生成头收窄记录](../reviews/2026-12-07-ref1-opaque-externals.md) · [SH-126](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md) |
 | 前身 | [REF-1 卡](ref1-workstream.md) §2.1（W9–W12 与 E5-8 已于 2026-12-07 移出）· [REF-1 路线](selfhost-refactor-roadmap.md) |
 

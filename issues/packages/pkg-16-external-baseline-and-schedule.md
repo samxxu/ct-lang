@@ -8,6 +8,7 @@
 | 锚点 | v0.79.0（2026-11-20）；2026-12-07 按所有者边界重定界 |
 | 文件 | [契约 §11](../../docs/planning/ct-pkg-get-contract.md#L492-L504)、[评估](../../docs/reviews/2026-11-20-pkg-contract-proposal-eval.md) §5/§7 |
 | 状态 | deferred |
+| 窗口 | **v1.3.5（已排期，2026-12-07）**：C-1…C-3 对外索取与回填；书面确认到位才转 verified |
 | 处置证据 | **deferred（REQ，2026-11-22；2026-12-07 重定界：只保留契约面 3 项）**；触发：index 仓对 C-1…C-3 给出书面确认（工单/链接 + 日期） |
 | 负责人 | REQ（对外索取）；EDITOR（契约 §11/§12 回填） |
 | 关联 | [PKG-13](pkg-13-legacy-five-field-row-hard-error.md)、[PKG-14](pkg-14-ph83-index-verify-and-binary.md)、[D-014](../../docs/decisions/D-014.md) |
