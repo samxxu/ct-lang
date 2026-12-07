@@ -110,7 +110,7 @@ case "$cc_line" in
     *"clang version "*)
         compiler_id=clang
         compiler_ver="${cc_line#*clang version }"; compiler_ver="${compiler_ver%% *}" ;;
-    *"Free Software Foundation"*)
+    *"Free Software Foundation"*|*"gcc ("*|*"gcc version "*)
         compiler_id=gcc
         compiler_ver="$("$CC" -dumpversion 2>/dev/null || echo unknown)" ;;
     *)

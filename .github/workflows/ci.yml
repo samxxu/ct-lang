@@ -74,6 +74,11 @@ jobs:
         run: |
           CC=gcc bash selfhost/check-codegen-quality.sh --baseline \
             | tee /tmp/codegen-baseline-gcc.tsv
+      - name: upload GCC codegen baseline rows
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: codegen-baseline-gcc
+          path: /tmp/codegen-baseline-gcc.tsv
       - name: PKG-17 fixture steps (gate 7)
         run: |
           for s in index get build; do
