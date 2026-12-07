@@ -10,8 +10,8 @@
 > 有测试/源码证据的置 `done`（JSACCESS-1、INDEX-1、FUNCTOR-1、ADT-PATTERN-1、CI-1、
 > CI-2、CAP-1、STRICT-1、TYPE-1、CHARSTR-1、POINTERFREE-1、STRVIEW、MEM-2）；
 > `REQ-PKG-CSTD-1` 的 A 路已随 PKG-26 在 1.3.2 交付，只剩 C 路待锁 schema；
-> `REQ-ABI-2` 触发式；`REQ-VARARG-SLICE-1` 已排入 `v1-PH-4`（2026-12-07 开卡；S1 ADR 可立即开始，S2–S5 待 `1.3.6` P0 发布）。
-> 当前排期见 [roadmap](../roadmap.md) 的 `1.3.6` / `1.4.1` 行；REF-3 O0 并行、O1 让路 `v1.4.0`；REQ-ABI-2 等触发式项见各自条目。
+> `REQ-ABI-2` 触发式；`REQ-VARARG-SLICE-1` **已于 2026-12-07 rejected**（改回 `min(T,T)` + `min_all(T[])`）。
+> 当前排期见 [roadmap](../roadmap.md) 的 `1.3.6` / `1.3.7` 行；REF-3 O0 并行、O1 在 patch 收口后；REQ-ABI-2 等触发式项见各自条目。
 
 ## REQ-L1 — 自定义类型的 `[]` 下标语法
 
@@ -746,7 +746,7 @@ P-001（std 项目会话，2026-12-05）+ [PKG-26](../../issues/packages/pkg-26-
 | `what` | 允许静态/固有方法声明 `static T min(T[] all)`，调用点写 `Comparison<T>::min(a, b, c)`；编译器把所有实参构造成同类型栈数组/slice 后调用该方法。**不是 C `...`，也不是新的 `T...` 类型包。** |
 | `why` | `min`/`max` 等对称操作应挂在类型静态方法上，不应退回自由函数；当前 `T[]` 需要先声明数组，`T...` 又不存在且 C 变参不检查类型/个数。调用点 slice 糖兼顾类型安全与可用性。 |
 | `priority` | P2 |
-| `status` | `planned`（新语言特性；所有者 2026-12-07：**已排入 `v1-PH-4`，Phase 3 尾批 `1.3.6` 发布后开工**；不进 1.3.x patch） |
+| `status` | `rejected`（2026-12-07 所有者取消：多参数糖成本高；改为 `min(T,T)` + `min_all(T[])`，不做 `T...`） |
 | `owner` | REQ（需求/验收）；ARCH（语义/ADR）；DEV（实现）；REVIEW（复核） |
 | `last-touched` | 2026-12-07 |
 | `block` | 需先定 `T[]` 参数与调用点数组的生命周期、最多实参数、以及首批支持的类型（建议先限于可平凡复制 `T`） |
