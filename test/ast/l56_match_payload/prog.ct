@@ -1,0 +1,116 @@
+/* LANG-56: a `match` binding is an owning copy of the subject payload, for
+   every owning payload type and not only String. The arm's copy takes its own
+   reference (`Vec` / `Map` / `String` / `Box` / nested ADT all use the type's
+   existing retain helper) and the arm/block tail releases it, so the subject
+   tree survives, a binding that escapes the arm stays alive after the subject
+   is released, and a second `match` on the same subject still sees the tree.
+
+   `JArr` / `JObj` are the recursive `JsonNode` payloads from LANG-36 J7. */
+
+enum JsonNode {
+    JNull(),
+    JBool(int value),
+    JStr(String text),
+    JArr(Vec<JsonNode> items),
+    JObj(Map<String, JsonNode> fields),
+}
+
+enum Msg {
+    Text(String s),
+    Num(int n),
+}
+
+enum Wrap {
+    Empty(),
+    One(Msg m),
+}
+
+enum Holder {
+    NoBox(),
+    Boxed(Box<String> b),
+}
+
+JsonNode text(Str s)
+{
+    return JsonNode.JStr(s.to_string());
+}
+
+int main(void)
+{
+    /* recursive Vec payload: the arm's copy is retained and released, the
+       subject still owns its tree afterwards */
+    Vec<JsonNode> items;
+    items.push(text("a"));
+    items.push(text("b"));
+    JsonNode arr = JsonNode.JArr(items);
+    match (arr) {
+        JsonNode.JArr(bound) => { printf("vec len=%d\n", bound.len()); }
+        _ => { printf("vec bad\n"); }
+    }
+    match (arr) {
+        JsonNode.JArr(bound) => { printf("vec again=%d\n", bound.len()); }
+        _ => { printf("vec again bad\n"); }
+    }
+
+    /* recursive Map payload */
+    Map<String, JsonNode> fields;
+    Str key = "k";
+    fields.put(key, text("v"));
+    JsonNode obj = JsonNode.JObj(fields);
+    match (obj) {
+        JsonNode.JObj(bound) => { printf("map len=%d\n", bound.len()); }
+        _ => { printf("map bad\n"); }
+    }
+
+    /* String payload: the original retained-copy shape stays */
+    JsonNode str = text("hello");
+    match (str) {
+        JsonNode.JStr(bound) => { printf("str len=%d\n", bound.len); }
+        _ => { printf("str bad\n"); }
+    }
+
+    /* nested ADT payload: the same owning-payload contract */
+    Wrap w = Wrap.One(Msg.Text("nested".to_string()));
+    match (w) {
+        Wrap.One(bound) => {
+            match (bound) {
+                Msg.Text(s) => { printf("nested len=%d\n", s.len); }
+                _ => { printf("nested bad\n"); }
+            }
+        }
+        _ => { printf("nested bad\n"); }
+    }
+
+    /* Box payload: the built-in owning handle is not an exception */
+    String bs = "boxed".to_string();
+    Box<String> b = Box<String>::of(bs);
+    Holder h = Holder.Boxed(b);
+    b.release();
+    match (h) {
+        Holder.Boxed(bound) => {
+            String *sp = bound.at();
+            printf("box len=%d\n", sp->len());
+        }
+        _ => { printf("box bad\n"); }
+    }
+
+    /* a binding escapes its arm: the retained copy keeps the payload alive
+       after the subject's scope has released its own reference */
+    Vec<JsonNode> keep;
+    {
+        Vec<JsonNode> inner;
+        inner.push(text("esc"));
+        JsonNode owner = JsonNode.JArr(inner);
+        match (owner) {
+            JsonNode.JArr(bound) => {
+                keep = bound;
+                printf("escape bind=%d\n", bound.len());
+            }
+            _ => { printf("escape bad\n"); }
+        }
+    }
+    printf("escape keep=%d live=%d\n", keep.len(), ct_str_live_count());
+    keep.release();
+    printf("escape freed live=%d\n", ct_str_live_count());
+    return 0;
+}

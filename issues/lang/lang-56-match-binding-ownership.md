@@ -68,3 +68,30 @@ LANG-29 B3 写的是“`match` 绑定给 retain 副本；浅共享”。现在 S
 - **版本**：`1.3.6` patch；与 LANG-55 同批，但不互相阻塞。
 - **不做**：不引入借用视图/逃逸分析；不改 `match` 语法；不要求消费方手动管理绑定。
 - **若 owner 选借用语义**：LANG-56 转设计卡，LANG-55 仍按 1.3.6 先发。
+
+## 6 DEV 处置（分支 `issue/l56`；未 push / 未改版本 / 未打 tag）
+
+### 6.1 红证（baseline `5dbef08ca`）
+
+实现前 HEAD 即 `5dbef08ca`（父提交）。用 `bootstrap/ct-ast` 构建的基线编译器跑新夹具：
+
+```console
+$ bash test/ast/l56_match_ownership.sh /tmp/l56-red/ct-ast; echo rc=$?
+FAIL l56: Vec_JsonNode binding is not a retained copy
+FAIL l56: Map_String_JsonNode binding is not a retained copy
+FAIL l56: Box_String binding is not a retained copy
+FAIL l56: the arm tail is missing 'if (bound.h != 0) (void)ct_Vec_JsonNode_release(&bound);'
+FAIL l56: the arm tail is missing 'if (bound.h != 0) (void)ct_Map_String_JsonNode_release(&bound);'
+FAIL l56: the arm tail is missing 'ct_Box_String_release(&bound);'
+FAIL l56: the ownership trace differs:
+FAIL l56: the sanitized fixture exited 134
+    ==ERROR: AddressSanitizer: heap-use-after-free ... in ct_Vec_JsonNode_len
+    freed by thread T0 here: ... in ct_Vec_JsonNode_release
+FAIL l56: a manual release of a binding aborted or freed the subject tree
+    ==ERROR: AddressSanitizer: heap-use-after-free ... in ct_Vec_JsonNode_release
+FAIL l56: the temporary-subject fixture did not build or is not a retained copy
+l56: 8 passed, 10 failed
+rc=1
+```
+
+红提交 `test(lang): LANG-56 红`（父 `5dbef08ca`）：只加 `test/ast/l56_match_payload/`、`test/ast/l56_match_ownership.sh`、`check-ast` 接线与本段证据，不含实现。

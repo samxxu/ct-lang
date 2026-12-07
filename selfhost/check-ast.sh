@@ -927,12 +927,22 @@ else
     bad "l29b3/adt-payload-glue" "$(cat "$work/l29b3.out" "$work/l29b3.err" | head -8)"
 fi
 
+
 # LANG-55 P0: a pub owning ADT's retain/release prototypes are external in the
 # public header; a consumer that triggers release links and runs.
 if bash test/ast/lang55_adt_export_link.sh "$work/ct-ast" >"$work/lang55.out" 2>"$work/lang55.err"; then
     ok "lang55/adt-export-link"
 else
     bad "lang55/adt-export-link" "$(cat "$work/lang55.out" "$work/lang55.err" | head -8)"
+
+# LANG-56: every owning `match` payload binding (String / Vec / Map / Box /
+# nested ADT) is a retained copy released at the arm tail, not only String.
+# The recursive JsonNode fixture runs under ASan/UBSan; the probe pins the
+# binding-escape, manual-release and temporary-subject cases.
+if bash test/ast/l56_match_ownership.sh "$work/ct-ast" >"$work/l56.out" 2>"$work/l56.err"; then
+    ok "l56/match-payload-ownership"
+else
+    bad "l56/match-payload-ownership" "$(cat "$work/l56.out" "$work/l56.err" | head -8)"
 fi
 
 # LANG-29 S3 (B2): an enum ADT takes inherent methods (`impl N { … }`, no

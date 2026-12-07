@@ -1,0 +1,9 @@
+vec len=2
+vec again=2
+map len=1
+str len=5
+nested len=6
+box len=5
+escape bind=1
+escape keep=1 live=7
+escape freed live=6
