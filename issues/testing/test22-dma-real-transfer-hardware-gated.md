@@ -7,7 +7,7 @@
 | 严重度 | Medium |
 | 状态 | deferred |
 | 窗口 | **v1.3.5（已排期，2026-12-07）**：T22-S 用 Renode 做软件模拟；T22-H 仍归 HW-1，无板不伪造 |
-| 处置证据 | **deferred**（真板门控；触发：STM32F4 真板到位，或 REQ-HW-020 参考工程先落地；owner DEV） |
+| 处置证据 | **T22-S 通过（Renode 软件模拟，2026-12-07，见文末）；T22-H 保持 deferred**（真板门控；触发：STM32F4 真板到位，或 REQ-HW-020 参考工程先落地；owner DEV） |
 | 承诺出处 | [v0-PH-67 卡](../../docs/phases/v0-PH-67/card.md) R4 / E67-4 |
 
 ## 现状
@@ -94,8 +94,8 @@ DIR（bit 6）；置 EN 后 DMA 实际走 peripheral→memory，USART2 收不到
 
 ```console
 FAIL t22s: the USART2 bytes differ from expected.out (mode=podman)
---- .../test/hardware/t22s/expected.out
-+++ .../.temp/t22s/out/uart.txt
+--- /Users/samxx/dsh-ws/ct-lang/.temp/wt-t22s/test/hardware/t22s/expected.out	2026-12-07 17:11:04
++++ /Users/samxx/dsh-ws/ct-lang/.temp/wt-t22s/.temp/t22s/out/uart.txt	2026-12-07 17:13:54
 @@ -1,3 +1,2 @@
  pre
 -DMA
@@ -104,12 +104,71 @@ FAIL t22s: the USART2 bytes differ from expected.out (mode=podman)
 0000000    p   r   e  \n   p   o   s   t  \n
 0000011
 --- renode tail ---
-[INFO] stm32f4: Machine started.
-[WARNING] rcc: Unhandled write to offset 0x4. Unhandled bits: [29] when writing value 0x7005410. Tags: RESERVED (0x0).
-[WARNING] dma1: Unhandled write to offset 0xA0. Unhandled bits: [27] when writing value 0x8000410. Tags: RESERVED (0x4).
-[INFO] stm32f4: Machine paused.
-[INFO] stm32f4: Disposed.
+[10:13:48.3901] [INFO] sysbus: Loading block of 8 bytes length at 0x800046A.
+[10:13:48.4231] [INFO] cpu: Guessing VectorTableOffset value to be 0x8000000.
+[10:13:48.4271] [INFO] cpu: Setting initial values: PC = 0x800018B, SP = 0x20020000.
+[10:13:48.4279] [INFO] stm32f4: Machine started.
+[10:13:48.4396] [WARNING] rcc: Unhandled write to offset 0x4. Unhandled bits: [29] when writing value 0x7005410. Tags: RESERVED (0x0).
+[10:13:48.4423] [WARNING] dma1: Unhandled write to offset 0xA0. Unhandled bits: [27] when writing value 0x8000410. Tags: RESERVED (0x4).
+[10:13:56.5777] [INFO] stm32f4: Machine paused.
+[10:13:56.5952] [INFO] stm32f4: Disposed.
 ```
 
 这是软件模拟下的红：Renode 执行了 DMA 引擎，但方向位缺失使字节没有写进
 `USART2_DR`，所以 `DMA` 缺失；不是真板失败。
+
+## 处置（2026-12-07，DEV · T22-S 通过）
+
+**结论：T22-S 通过；T22-H 保持 `deferred`/HW-1，未伪造真板证据。**
+
+- 红证提交：`43828e941`（夹具，`S6CR` 缺 DIR）。
+- 绿证提交：本提交（`test(hardware): T22-S 绿 …`）。
+- 修复点：`test/baremetal-renode/dma.c` 的 `S6CR` 补 DIR（bit 6）；
+  `dma_setup_tx()` 仍保持 EN=0（PH-67 寄存器契约不变），
+  `dma_start_tx()` 是唯一置 EN 的地方，`dma_tx_busy()` 读 NDTR。
+- 夹具：`test/hardware/t22s/` 的 `prog.ct` 先 `uart_puts("pre\n")`，
+  DMA 搬固定 4 字节 `DMA\n`，NDTR 归零后 `uart_puts("post\n")`；
+  `run.sh` 用 `cmp` 逐字节比对 `expected.out`，产物写 `.temp/t22s/`。
+
+绿证（本机 macOS + podman 内的 Linux portable Renode 1.17.0；CI 用同一
+Linux 版直接跑）：
+
+```console
+$ RENODE_MODE=podman RENODE_LINUX_DIR=… sh test/hardware/t22s/run.sh <ct-ast>
+OK t22s (DMA1 Stream6 -> USART2, 13 bytes)
+$ echo $?
+0
+
+$ od -c .temp/t22s/out/uart.txt
+0000000    p   r   e  \n   D   M   A  \n   p   o   s   t  \n
+0000015
+
+$ grep -E 'dma1|Machine started' .temp/t22s/renode.log
+[10:14:39.5477] [INFO] stm32f4: Machine started.
+[10:14:39.5628] [WARNING] dma1: Unhandled write to offset 0xA0. Unhandled bits: [27] when writing value 0x8000450. Tags: RESERVED (0x4).
+[10:14:47.6897] [INFO] stm32f4: Machine paused.
+
+# 旧寄存器探针仍绿（EN 保持 0，不声称搬运）
+$ sh test/ast/p67_dma.sh <ct-ast>
+OK p67/dma (DMA1 Stream6 descriptor registers)
+```
+
+`dma1` 的 `bit 27` 警告正是平台把 CHSEL 标成 RESERVED：**T22-S 不能证明
+通道复用正确**，这一点和真实 USART2 对端、TCIF、DMA 错误路径一起仍归
+T22-H/HW-1；无板不写成已验证。
+
+回归（同机，`RENODE_MODE=podman`）：
+
+```console
+$ bash selfhost/check-ast.sh
+  ok    t22s_dma_uart (Renode: DMA1 Stream6 -> USART2 bytes)
+== summary: 1846 passed, 0 failed, 6 skipped ==
+```
+
+CI 接线：`selfhost/check-ast.sh` 新增 `t22s_dma_uart`（0 绿 / 1 红 /
+77 skip）；`.github/workflows/ci.yml` 的 `ubuntu-gcc`（Renode 已装）在
+hard gates 后断言该行必须是 `ok`（skip 即失败），并用 `if: always()`
+上传 `.temp/t22s/out/uart.txt`、`renode.log`、`ct.log`、`cc.log`。
+本地无 Linux 版时按 `test/hardware/t22s/README.md` 用 podman 或 CI。
+
+范围：版本保持 `1.3.4`；不改 C ABI、不改诊断文本、不手改 bootstrap。

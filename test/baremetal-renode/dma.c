@@ -1,6 +1,8 @@
-/* DMA1 Stream6 is USART2_TX on the STM32F4 (channel 4). This programs the
-   descriptor and reads it back; it deliberately leaves EN clear so no bytes
-   are moved (the real transfer is hardware-gated, see the issue). */
+/* DMA1 Stream6 is USART2_TX on the STM32F4 (channel 4). dma_setup_tx programs
+   the descriptor (EN stays clear, the PH-67 register contract); dma_start_tx
+   sets EN and lets the stream copy the buffer into USART2_DR. TEST-22/T22-S
+   proves that copy on Renode's STM32F4 platform; CHSEL, a real USART2 peer and
+   TCIF/error paths remain TEST-22/T22-H on a physical board. */
 typedef unsigned int u32;
 
 #define RCC_AHB1ENR (*(volatile u32 *)0x40023830)
@@ -21,11 +23,12 @@ int dma_setup_tx(const void *buf, unsigned int len)
     S6M0AR = (u32)buf;
     S6FCR = 0;
     /* DIR = memory->peripheral, MINC = memory increment, CHSEL = 4. */
-    S6CR = (1u << 4) | (1u << 10) | (4u << 25);
+    S6CR = (1u << 4) | (1u << 6) | (1u << 10) | (4u << 25);
     if (S6PAR != USART2_DR) return 0;
     if (S6M0AR != (u32)buf) return 0;
     if (S6NDTR != len) return 0;
-    if ((S6CR & ((1u << 4) | (1u << 10))) != ((1u << 4) | (1u << 10))) return 0;
+    if ((S6CR & ((1u << 4) | (1u << 6) | (1u << 10)))
+        != ((1u << 4) | (1u << 6) | (1u << 10))) return 0;
     return 1;
 }
 
