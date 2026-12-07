@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1654 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=151970 io_cap=4096
+     emitted_before=49115 emitted_after=151977 io_cap=4096
      (W6 fn cap `emit_impls` 532→193 + `emit_impls_trait_rows` 207 /
       `emit_impls_inherent_rows` 149 后复测：发射 C 138517 -> 138542
       （+25：两个 static 阶段头/尾）；79 用户语料逐字节、25 goldens 与
@@ -616,6 +616,10 @@
      (PKG-27 裸名回落 `CT_REGISTRY` 后复测：`pkgo_get_spec` 删除裸名硬错
       分支，`pkgo_get_git` 对裸名把 publisher 钉成 `ct`（一个 else-if 分支）；
       编译器自身发射 C 151969 -> 151970（+1 行），79 用户语料、25 goldens、
+      seed 两轮与切片清单（76）不变)
+     (PKG-28 `c-boundary` 进入已知键集合后复测：`pkgo_read_manifest` 增加
+      一个值校验分支（合法值 `strict` / `allow` 静默，未知值报固定诊断）；
+      编译器自身发射 C 151970 -> 151977（+7 行），79 用户语料、25 goldens、
       seed 两轮与切片清单（76）不变)
      -->
 
