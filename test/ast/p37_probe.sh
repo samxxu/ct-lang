@@ -14,7 +14,7 @@ for name in p37_sig_return p37_sig_param p37_sig_arity; do
     out="$tmp/$name"
     mkdir -p "$out"
     build_err="$tmp/$name.build.err"
-    "$CT" build --emit-c "$src" -o "$out" >/dev/null 2>"$build_err"
+    "$CT" build --diag-codes --emit-c "$src" -o "$out" >/dev/null 2>"$build_err"
     rc=$?
     if [ "$rc" -eq 0 ]; then
         echo "FAIL $name build: expected non-zero, got 0" >&2
@@ -34,7 +34,7 @@ for name in p37_sig_return p37_sig_param p37_sig_arity; do
     fi
 
     compile_err="$tmp/$name.compile.err"
-    "$CT" compile "$src" -o "$tmp/$name.c" >/dev/null 2>"$compile_err"
+    "$CT" compile --diag-codes "$src" -o "$tmp/$name.c" >/dev/null 2>"$compile_err"
     rc=$?
     if [ "$rc" -ne 0 ]; then
         echo "FAIL $name compile: expected 0, got $rc" >&2
@@ -51,7 +51,7 @@ for name in p37_sig_return p37_sig_param p37_sig_arity; do
     fi
 
     check_err="$tmp/$name.check.err"
-    "$CT" check "$src" >/dev/null 2>"$check_err"
+    "$CT" check --diag-codes "$src" >/dev/null 2>"$check_err"
     rc=$?
     if [ "$rc" -ne 1 ]; then
         echo "FAIL $name check: expected 1, got $rc" >&2
