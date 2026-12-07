@@ -95,7 +95,8 @@ Comparison<int>::max(a, b);
 - 泛型静态方法：`Type<Args>::name(args)`；
 - 非泛型静态方法：`Type.name(args)`，不是 `Type::name(args)`；
 - `static` 只能进固有 `impl`，不能进 trait/带 `use` 的 impl；
-- 多参数不要用无类型 `...`；固定 2 个用 `min(a,b)`，更多用 `min_all(Vec<T>)` 或明确的 `min3(a,b,c)`；
+- **`static T min(T ...)` 不可行/不建议**：CT 的 `...` 是 C 变参，不是 typed pack；静态方法必须在 `...` 前有具名参数（`static T min(T first, ...)` 才过语法），尾段的类型与个数都不检查；
+- 固定 2 个用 `min(T a, T b)`，3 个用 `min3(T a, T b, T c)`，更多用 `min_all(Vec<T>)`；不要用 `T ...` 伪装类型安全；
 - `Comparison<T> {}` 是**无状态静态命名空间**，不是 `int unused` 假对象；不得借它绕过 OO 对象判据。
 
 ### 纯函数/工厂的处理
