@@ -109,7 +109,13 @@ E5-8 在本文件重编为 E6-1…E6-4，REF-1 的 E5-1…E5-7 不变。
   → `29 behaviour type(s)` rc=0；5 个真实夹具用 `symbols_new` 两次并断言
   `a != b`、`regs` 不别名、A 加一行 B 仍为 0；`--externals`（seed）
   `Symbols 112 (cap 10)` rc=1（D-052 登记例外，未重生成 seed）；
-  `test/ref1/run.sh` 159 passed；`check_ref2_w10.py` rc=0。
+  `test/ref1/run.sh` 159 passed；`check_ref2_w10.py` rc=0；
+  `check-sanitizers.sh` rc=0；J-7 3/3；goldens 25/25（`CT_C_BOUNDARY=allow`）。
+- **门禁**：`check-all` 9/10 绿；**gate 13（seed）红仅因冻结 seed 早于 W10
+  源码**（`check-seed` 在 red 提交树 rc=0；W10 HEAD 仅 round 1 的 243 个
+  source-vs-seed 差异，manifest / round 2 / 手改负例全绿），按 §0
+  「不重钉 seed，发版时统一重钉」留待 W12；源码生成头 90，seed 门禁仍报 112，
+  二者不得混写。
 - **未做**：未迁移 74 个角色入口（W11）；未改 `--externals` cap；
   未重生成 `bootstrap/`；未 bump/tag/push。
 
