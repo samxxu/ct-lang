@@ -3,7 +3,7 @@
  *
  * SH-126 B1 component move. This is the zero-dependency base of the Pkg
  * split: the command-scope owned strings (`Vec<char *>`), the grow-retry
- * text builders, and the two records `struct Pkg` is built from. Every other
+ * text builders, and the two buffer records. Every other
  * Pkg component imports this unit; nothing here imports a Pkg component, so
  * the dependency edge points one way and no import cycle can form.
  *
@@ -74,32 +74,17 @@ pub struct ct_RecBuffer {
     int n;
 };
 
+/* REF-3 O1 M5: `Pkg` is the command-scope text arena plus the two start-up
+   identity strings. The lock/report buffers, the walk state and the command
+   modes all live in `struct PkgInstall` (the Installer); the planner and the
+   git fetcher own their own records. Keeping this struct at three fields is
+   the point of the objectification, not an accident. */
 pub struct Pkg {
     /* S8b D2: one `Vec<char *>` replaces the registry's hand-written
        pointer/count/capacity triple. A block may move with realloc, so
        `owned_grow` rewrites its slot; `owned_free` releases every block and
        the buffer when the command returns, one owner for every return path. */
     Vec<char *> owned;
-    /* REF-3 O1 M1: the lock and report buffers are records now. */
-    struct ct_LockBuffer lock;
-    struct ct_RecBuffer  recs;
-    int  quiet;
-    int  json;
-    /* `ct install --force` downgrades a `requires` mismatch to a warning; the
-       default is to refuse, so an incompatible package cannot be wired in. */
-    int  force;
-    /* PKG-23: `ct get --refresh` discards the cached git checkout before the
-       clone, so a damaged `.git` is recoverable without hand-editing $HOME. */
-    int  refresh;
-    /* `ct get` enforces `requires` while it walks the spec (M2); this stays a
-       `get` mode rather than a property of `get_one` itself. */
-    int  check_requires;
-    /* The optional index: `--index <path>` wins over `CT_INDEX`. Nothing is
-       built in -- a package name only resolves through an index the user named.
-       S1a-0 C2k: the path is an exact-size string owned by the command scope,
-       so a deep index location is no longer refused at 512 bytes. */
-    char *index;
-    int  have_index;
     const char *prog;
     const char *version;
 };

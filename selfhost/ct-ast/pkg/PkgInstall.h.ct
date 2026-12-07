@@ -1,10 +1,13 @@
 /*
- * PkgInstall.h.ct - SH-126 B1 Pkg component (mechanical move).
+ * PkgInstall.h.ct - the Installer: one `ct get` / `ct install` / `ct migrate`
+ * run, its report rows and the two collaborators it drives.
  *
- * Bodies are byte-identical to the ones Pkg.h.ct held; the header line
- * only loses `static` and gains an exported `pub` prototype, plus a
- * `pub` on a moved record type. Imports point only at the layers this
- * component is allowed to depend on.
+ * REF-3 O1 replaced the ten `pkgo_*(struct Pkg *self, ...)` free functions
+ * with methods of `struct PkgInstall` and split the 396-line fetch into
+ * `ct_GitFetcher` (six steps) and `ct_InstallPlanner` (classification plus the
+ * walk's seen/depth state). The records are `ct_*` on purpose: the unit keeps
+ * one main type, and no import edge or unit was added. The C ABI stays in
+ * Pkg.h.ct; this unit only owns the object the ABI constructs.
  */
 #include <stdio.h>
 #include <stdlib.h>

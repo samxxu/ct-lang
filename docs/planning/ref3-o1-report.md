@@ -113,6 +113,80 @@ check_install_object: FAIL (12 of 20)
   通过，两个探针（pkg_layout / dogfood）按新形状更新后单独复跑绿；
   `p88_metrics` 的 `emitted_after` 153066 → 153129。
 
+## M5 清空壳/字段
+
+- `struct Pkg` 只剩 `owned` / `prog` / `version` 三个字段；`lock`/`recs`/`quiet`/
+  `json`/`force`/`refresh`/`check_requires`/`index`/`have_index` 删除。
+  连同 M1 的记录化（lockcap/locklen/nlocks/reccap/nrecs）、M2 的
+  giterr/giterrcap、M3 的 seen，共移除 17 个字段。
+- `PkgInstall { int unused; }` 空壳在 M4 已变为真实字段，M5 不再保留任何
+  占位；`PkgInstall.h.ct` 的自由函数 **0**、方法 **30**，全仓自由函数
+  **2,530 → 2,520**。
+- 设计文档 §6 的 `free_fn_check` 尚未落库（`tools/gates/free_fn_check.py`
+  不存在），因此本轮不计它的门禁；`test/ref3/check_install_object.py`
+  的 `--stage 3/4` 用结构断言把“单元内自由函数 10 → 0”固定住。
+- 附带更新历史审计文档里一个因 `PkgText.h.ct` 缩短而失效的行锚
+  （`docs/reviews/2026-11-17-pkg-index-audit.md`），指向 `seen_add` 的现位置。
+
+## 最终结果
+
+### 对象化状态
+
+| 对象 | 落名 | 状态 |
+| --- | --- | --- |
+| `Installer` | `pub struct PkgInstall` + `impl PkgInstallOps` | 完成：`init`/`dispose`/`commit`/`lock_append`/`report_append` + 10 个原自由函数方法 |
+| `GitFetcher` | `pub struct ct_GitFetcher` + `impl GitFetcherOps` | 完成：396 行拆 `fetch`(79) / `ensure_cache`(104) / `sync`(112) / `pick_tag` / `checkout` / `resolve_commit` |
+| `InstallPlanner` | `pub struct ct_InstallPlanner` + `impl PlannerOps` | 完成：`classify`/`split`/`resolve`/`seen_add`/`depth_ok`/`range_ok`/`index_path` |
+| `Pkg` | `owned`/`prog`/`version` | 完成：3 字段 |
+
+### 不变量落点
+
+- I1/I2：唯一写 lock/rec 的 `lock_append`/`report_append`，只由 `commit` 在
+  store 提交成功后调用；`fetch` 不写 store/lock。
+- I3：`ct_InstallPlanner.seen_add` 在依赖递归前写完整身份。
+- I4：`get()` 重置 lock/report/seen；`--index` 由 per-instance planner 持有。
+- I5：`dispose()` 释放 `lock.buf`/`report.buf`/`seen`；文本仍由 arena 统一释放。
+- I6/I7：`force`/`check_requires`/`quiet`/`json`/`refresh` 只在 Installer/
+  GitFetcher 内；`requires` 在 `commit` 前检查。
+- G1–G9：`ct_GitFetcher` 的校验/缓存/来源/err 清理/commit 非空/refresh/digest/
+  depth/identity 全部保留在拆分后的步骤里；digest pin 检查在 `commit` 中、
+  `pkg_store_commit` 之前。
+
+### 红/绿
+
+| 步 | 提交 | 结构测试 | 行为/回归 |
+| --- | --- | --- | --- |
+| M0 | `9ca5970a8` | 基线红：12/20 FAIL（10 自由函数、396 行、空壳、20 字段） | 6 条 characterization 绿 |
+| M1 | `61872431a` | — | pkg 168、seed 两轮、check-ast 1857 |
+| M2 | `6df7d3f03` | `--stage 1` OK (12) | pkg 168、seed 两轮 |
+| M3 | `20a351c3d` | `--stage 2` OK (15) | pkg 168、seed 两轮 |
+| M4 | `491ab61e6` | `--stage 3` OK (20) | pkg 168、seed 两轮、check-ast 1857（两探针更新后绿） |
+| M5 | 本提交 | `--stage 4` OK (22) | pkg 168、seed 两轮、check-all 10 道硬门全绿 |
+
+### 门禁（M5）
+
+```console
+$ bash selfhost/check-all.sh
+check-all: OK (10 hard gates green)
+# 内含：L0、pkg 168、AST 1857、warnings、semantics、docs、goldens、
+# seed 两轮、security 10 PASS、lib contract
+$ G7_SANITIZERS=1 bash tools/check.sh g7
+g7: OK (secret scan 0 hits; check-warnings green, sanitizers green)
+$ bash tools/check.sh g0/g1/g2/g4/g5/g6/g8/g9
+全部 OK
+$ python3 test/ref3/check_install_object.py
+check_install_object: OK (22 checks)
+```
+
+`check-sanitizers: OK (712 checks, no sanitizer report)`。
+
+### 未完成/边界
+
+- `free_fn_check`（含 `g1-free`）未落库，故不在本轮门禁里；见 M5 段。
+- 设计文档的 M0 “396 行”按函数体计（基线 `pkgo_fetch_git` 47–442），与 O0-b
+  表格一致；当前拆出的最大步骤 `sync` 112 行。
+- 历史评审文档只修改了失效行锚，未改其审计结论。
+
 ## 步骤状态
 
 | 步 | 交付 | 状态 |
@@ -122,4 +196,4 @@ check_install_object: FAIL (12 of 20)
 | M2 | `ct_GitFetcher`，396 行拆 6 步 | 已完成 |
 | M3 | `ct_InstallPlanner`，显式索引路径 | 已完成 |
 | M4 | `Installer` 方法化，10 自由函数归零 | 已完成 |
-| M5 | 清空壳/字段，`Pkg` 只剩 3 个 | 待办 |
+| M5 | 清空壳/字段，`Pkg` 只剩 3 个 | 已完成 |

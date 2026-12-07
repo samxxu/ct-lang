@@ -7,14 +7,15 @@
  *     PkgText  <-  PkgMeta  <-  PkgStore  <-  PkgLock / PkgGit
  *                                                <-  PkgInstall  <-  Pkg
  *
- * `PkgText` owns the shared state (`struct Pkg` + `g_pkg`) and the owned text
- * pool; this unit is the composition root: argv parsing, the `ct_pkg_*` /
- * `ct_index_*` entry points, and the index verify/refresh commands. The
- * former `trait PkgOps` + `impl PkgOps for Pkg` namespace is gone: the
- * emitter makes each impl's vtable `static` and an instance's vptr
- * initialisers can only name vtables its own unit can see, so one struct's
- * impls cannot be spread across units. Each former method is now a free
- * `pkgo_<name>(struct Pkg *self, ...)` -- a rename only.
+ * `PkgText` owns the owned text pool (`struct Pkg` + `g_pkg`); this unit is
+ * the composition root: argv parsing, the `ct_pkg_*` / `ct_index_*` entry
+ * points, and the index verify/refresh commands. SH-126 B1 removed the old
+ * `trait PkgOps` + `impl PkgOps for Pkg` namespace because those helpers
+ * span units. REF-3 O1 then objectified the one component that is one run
+ * object: `ct_pkg_get`/`ct_pkg_install`/`ct_pkg_migrate` construct a
+ * `struct PkgInstall`, call its methods, and `dispose()` it before the arena
+ * is freed. The remaining components still expose `pkgo_<name>` free
+ * functions over `struct Pkg *`.
  *
  * Macros do not cross units, so the two caps this unit still reads are
  * mirrored here; frontend/sym/Limits.h.ct is authoritative and

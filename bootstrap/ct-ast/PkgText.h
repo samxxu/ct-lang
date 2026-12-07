@@ -374,15 +374,6 @@ struct pkg_ct_RecBuffer {
 };
 struct pkg_Pkg {
     struct Vec_char_p owned;
-    struct pkg_ct_LockBuffer lock;
-    struct pkg_ct_RecBuffer recs;
-    int quiet;
-    int json;
-    int force;
-    int refresh;
-    int check_requires;
-    char * index;
-    int have_index;
     const char * prog;
     const char * version;
 };

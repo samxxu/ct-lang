@@ -460,7 +460,7 @@ ctc: package 'libx' is required twice: acme/libx and acme/libx
 
 #### 传递依赖冲突
 
-- `get` 递归解析 `dep`，但 `seen[]` 只按**包名**记，不按版本：同名第二次出现时直接 `return 0`，不落 store、不写 lock（[PkgText.h.ct:372-377](../../selfhost/ct-ast/pkg/PkgText.h.ct#L372-L377)）。
+- `get` 递归解析 `dep`，但 `seen[]` 只按**包名**记，不按版本：同名第二次出现时直接 `return 0`，不落 store、不写 lock（[PkgInstall.h.ct:571-582](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L571-L582)）。
 - S5b 用例：`liba` 精确依赖 `libx 0.1.0`，`libb` 精确依赖 `libx 0.2.0`，`app` 同时依赖 `liba` 和 `libb`。`ct get ./app` 成功，lock 只有：
 
 ```text
@@ -945,7 +945,7 @@ std/std 0.3.2 git https://github.com/ct-pkg/std a3f12172... . sha256:95fc010f...
 | `ct build` 从 lock 补根 | [PkgInstall.h.ct:904-947](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L904-L947) |
 | `dep` 逐行解析、16 条上限 | [PkgStore.h.ct:116-120](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L116-L120) |
 | `requires` 只约束编译器 | [PkgInstall.h.ct:384-392](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L384-L392) |
-| 递归 `seen` 按裸名 first-win | [PkgText.h.ct:372-377](../../selfhost/ct-ast/pkg/PkgText.h.ct#L372-L377) |
+| 递归 `seen` 按裸名 first-win | [PkgInstall.h.ct:571-582](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L571-L582) |
 | lock 合并按裸名去重 | [PkgInstall.h.ct:535-541](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L535-L541) |
 | install 只查 `.h.ct`/`.ct`（FSG-02） | [PkgStore.h.ct:440-451](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L440-L451) |
 | import 解析 `.h.ct`/`.m.ct` | [Module.h.ct:2410-2447](../../selfhost/ct-ast/build/Module.h.ct#L2410-L2447) |
