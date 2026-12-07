@@ -124,13 +124,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -144,6 +145,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -523,8 +528,10 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_field(void *self,
     int nins;
     struct symbols_StructInst * ins;
     if ((((((*ct_ast_arena_node(_self->e->wire.arena, recv)).kind == N_MCALL) && ((*ct_ast_arena_node(_self->e->wire.arena, recv)).aux == 9)) && (strcmp((*ct_ast_arena_node(_self->e->wire.arena, recv)).text2, "get") == 0)) && (strncmp((*ct_ast_arena_node(_self->e->wire.arena, recv)).text, "struct Map_", 11) == 0)))     {
-        inst = ct_symbols_ct_inst_find(((*ct_ast_arena_node(_self->e->wire.arena, recv)).text + 7));
-        ins = ct_symbols_ct_insts((&nins));
+        struct symbols_AdtTable * _ct_tmp45 = ct_symbols_sym_adt_of(_self->e->wire.sym);
+        inst = _ct_tmp45->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp45->regs->inst, ((*ct_ast_arena_node(_self->e->wire.arena, recv)).text + 7));
+        struct symbols_AdtTable * _ct_tmp46 = ct_symbols_sym_adt_of(_self->e->wire.sym);
+        ins = _ct_tmp46->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp46->regs->inst, (&nins));
         if ((((((inst >= 0) && ins) && (inst < nins)) && (ins[inst].nargs == 2)) && (strchr(ins[inst].ctype[1], '*') != 0)))         {
             return ct_diag_ct_sem_error(srcpos, "optional chain on a map lookup requires a value-typed V; got pointer value type; use a map of values or guard the inner pointer", ct_grammar_ps_path());
         }
@@ -637,8 +644,9 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_subscript(void *s
     (*ct_ast_arena_node(_self->e->wire.arena, m)).line = srcpos.line;
     (*ct_ast_arena_node(_self->e->wire.arena, m)).num = srcpos.col;
     (*ct_ast_arena_node(_self->e->wire.arena, m)).text4 = rty;
-    if (((strncmp(base, "struct Map_", 11) == 0) && ((inst = ct_symbols_ct_inst_find((base + 7))) >= 0)))     {
-        ins = ct_symbols_ct_insts((&nins));
+    if (((strncmp(base, "struct Map_", 11) == 0) && ((inst = ct_symbols_sym_adt_of(_self->e->wire.sym)->regs->inst.__symbols_instops_vptr->ct_inst_find(&ct_symbols_sym_adt_of(_self->e->wire.sym)->regs->inst, (base + 7))) >= 0)))     {
+        struct symbols_AdtTable * _ct_tmp47 = ct_symbols_sym_adt_of(_self->e->wire.sym);
+        ins = _ct_tmp47->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp47->regs->inst, (&nins));
         if ((((!ins) || (inst >= nins)) || (ins[inst].nargs != 2)))         {
             return ct_grammar_ps_fail(_self->e->wire.sup, "cannot resolve the Map value type");
         }

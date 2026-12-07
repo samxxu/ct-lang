@@ -52,13 +52,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -72,6 +73,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -348,9 +353,9 @@ const char * ct_emit_sb_prefix(int);
 int ct_emit_sb_text_has_word(const char *, const char *);
 int ct_emit_sb_text_place_p(const char *);
 int ct_emit_sb_view_ret(const char *);
-int ct_emit_unit_has_adt(int, int);
+int ct_emit_unit_has_adt(struct symbols_Symbols *, int, int);
 int ct_emit_init_has_elem_groups(const char *);
-const char * ct_emit_elem_ret_ctype(int, const char *);
+const char * ct_emit_elem_ret_ctype(struct symbols_Symbols *, int, const char *);
 
 /* selfhost/ct-ast/emit/EmitterText.h.ct:57 */
 int ct_emit_dims_depth(const char * dims) {
@@ -480,10 +485,11 @@ int ct_emit_sb_view_ret(const char * t) {
     return 0;
 }
 /* selfhost/ct-ast/emit/EmitterText.h.ct:168 */
-int ct_emit_unit_has_adt(int u, int pub_only) {
+int ct_emit_unit_has_adt(struct symbols_Symbols * sym, int u, int pub_only) {
     int i;
     int n;
-    struct symbols_Adt * adts = ct_symbols_ct_adts((&n));
+    struct symbols_AdtTable * _ct_tmp90 = ct_symbols_sym_adt_of(sym);
+    struct symbols_Adt * adts = _ct_tmp90->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp90->regs->adt, (&n));
     for (i = 0; (adts && (i < n)); i++)     {
         if (adts[i].owner != u)         {
             continue;
@@ -527,7 +533,7 @@ int ct_emit_init_has_elem_groups(const char * t) {
     return 0;
 }
 /* selfhost/ct-ast/emit/EmitterText.h.ct:215 */
-const char * ct_emit_elem_ret_ctype(int inst, const char * text) {
+const char * ct_emit_elem_ret_ctype(struct symbols_Symbols * sym, int inst, const char * text) {
     const char * cur;
     int ti;
     int tn;
@@ -535,12 +541,14 @@ const char * ct_emit_elem_ret_ctype(int inst, const char * text) {
     int j;
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
-    ins = ct_symbols_ct_insts((&k));
+    struct symbols_AdtTable * _ct_tmp91 = ct_symbols_sym_adt_of(sym);
+    ins = _ct_tmp91->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp91->regs->inst, (&k));
     if ((((!ins) || (inst < 0)) || (inst >= k)))     {
         return (const char *)(0);
     }
     ti = ins[inst].tmpl_row;
-    tps = ct_symbols_ct_tmpls((&tn));
+    struct symbols_AdtTable * _ct_tmp92 = ct_symbols_sym_adt_of(sym);
+    tps = _ct_tmp92->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp92->regs->tmpl, (&tn));
     cur = (text ? text : "");
     if (((ti >= 0) && tps))     {
         for (j = 0; j < tps[ti].ntparams; j++)         {
@@ -561,7 +569,7 @@ const char * ct_emit_elem_ret_ctype(int inst, const char * text) {
         if ((!res))         {
             return (const char *)(0);
         }
-        if (ct_symbols_ct_inst_resolve(cur, res, TEXT_LIMIT) != 0)         {
+        if (ct_symbols_sym_adt_of(sym)->regs->inst.__symbols_instops_vptr->ct_inst_resolve(&ct_symbols_sym_adt_of(sym)->regs->inst, cur, res, TEXT_LIMIT) != 0)         {
             free(res);
             return (const char *)(0);
         }

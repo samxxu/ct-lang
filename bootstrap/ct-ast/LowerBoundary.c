@@ -39,13 +39,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -59,6 +60,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -334,14 +339,14 @@ int ct_build_lower_boundary_emit_on(void);
 void ct_build_lower_boundary_set_switch(int);
 void ct_build_lower_boundary_default_build(void);
 void ct_build_lower_boundary_disable_bodies(void);
-int ct_build_lower_boundary_build_unit(void *, int, int);
+int ct_build_lower_boundary_build_unit(void *, int, int, void *);
 void ct_build_lower_boundary_report_printed(void);
 void ct_build_lower_boundary_plan_reset(void);
 void ct_build_lower_boundary_plan_set_live(int *, int);
 void ct_build_lower_boundary_plan_set_builtin_headers(int *, const char * *, int);
 void ct_build_lower_boundary_plan_set_abi(int, int *, int);
 int ct_build_lower_boundary_tir_shadow_on(void);
-int ct_build_lower_boundary_tir_shadow_unit(void *, int);
+int ct_build_lower_boundary_tir_shadow_unit(void *, int, void *);
 int ct_build_lower_boundary_verifier_errors(void);
 int ct_build_lower_boundary_tgraph_builtin_live(void *, int, int *, int, void *, void *, int *);
 
@@ -366,8 +371,8 @@ void ct_build_lower_boundary_disable_bodies(void) {
     ct_lir_ct_lower_entry_disable_bodies();
 }
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:57 */
-int ct_build_lower_boundary_build_unit(void * up, int mod_unit, int tmp_base) {
-    return ct_lir_ct_lower_entry_build_unit(up, mod_unit, tmp_base);
+int ct_build_lower_boundary_build_unit(void * up, int mod_unit, int tmp_base, void * symp) {
+    return ct_lir_ct_lower_entry_build_unit(up, mod_unit, tmp_base, symp);
 }
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:63 */
 void ct_build_lower_boundary_report_printed(void) {
@@ -394,8 +399,8 @@ int ct_build_lower_boundary_tir_shadow_on(void) {
     return ct_lir_ct_lower_entry_tir_shadow_on();
 }
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:101 */
-int ct_build_lower_boundary_tir_shadow_unit(void * up, int mod_unit) {
-    return ct_lir_ct_lower_entry_tir_shadow_unit(up, mod_unit);
+int ct_build_lower_boundary_tir_shadow_unit(void * up, int mod_unit, void * symp) {
+    return ct_lir_ct_lower_entry_tir_shadow_unit(up, mod_unit, symp);
 }
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:107 */
 int ct_build_lower_boundary_verifier_errors(void) {

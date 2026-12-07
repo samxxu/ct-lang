@@ -86,13 +86,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -106,6 +107,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -798,257 +803,257 @@ int ct_emit_emit_type_decl(struct emit_Emitter * self, int n, int ind, int with_
     if (((((nk == N_GLOBAL) && (self->view.cur_unit < 0)) && self->view.self_trim) && (n < self->view.user_node_start)))     {
         fputs("/*@ct-lib*/\n", self->env.out);
     }
-    struct ast_NodeKind _ct_match40 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
-    if (_ct_match40.tag == 0)     {
+    struct ast_NodeKind _ct_match135 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
+    if (_ct_match135.tag == 0)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 1)     {
+    else if (_ct_match135.tag == 1)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 2)     {
+    else if (_ct_match135.tag == 2)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 3)     {
+    else if (_ct_match135.tag == 3)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 4)     {
+    else if (_ct_match135.tag == 4)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 5)     {
+    else if (_ct_match135.tag == 5)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 6)     {
+    else if (_ct_match135.tag == 6)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 7)     {
+    else if (_ct_match135.tag == 7)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 8)     {
+    else if (_ct_match135.tag == 8)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 9)     {
+    else if (_ct_match135.tag == 9)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 10)     {
+    else if (_ct_match135.tag == 10)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 11)     {
+    else if (_ct_match135.tag == 11)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 12)     {
+    else if (_ct_match135.tag == 12)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 13)     {
+    else if (_ct_match135.tag == 13)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 14)     {
+    else if (_ct_match135.tag == 14)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 15)     {
+    else if (_ct_match135.tag == 15)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 16)     {
+    else if (_ct_match135.tag == 16)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 17)     {
+    else if (_ct_match135.tag == 17)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 18)     {
+    else if (_ct_match135.tag == 18)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 19)     {
+    else if (_ct_match135.tag == 19)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 20)     {
+    else if (_ct_match135.tag == 20)     {
         return ct_emit_em_decl_struct(self, n, ind, with_semi, N_STRUCT);
     }
-    else if (_ct_match40.tag == 21)     {
+    else if (_ct_match135.tag == 21)     {
         return ct_emit_em_decl_typedef(self, n, ind, with_semi, N_TYPEDEF);
     }
-    else if (_ct_match40.tag == 22)     {
+    else if (_ct_match135.tag == 22)     {
         return ct_emit_em_decl_global(self, n, ind, with_semi, N_GLOBAL);
     }
-    else if (_ct_match40.tag == 23)     {
+    else if (_ct_match135.tag == 23)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 24)     {
+    else if (_ct_match135.tag == 24)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 25)     {
+    else if (_ct_match135.tag == 25)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 26)     {
+    else if (_ct_match135.tag == 26)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 27)     {
+    else if (_ct_match135.tag == 27)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 28)     {
+    else if (_ct_match135.tag == 28)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 29)     {
+    else if (_ct_match135.tag == 29)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 30)     {
+    else if (_ct_match135.tag == 30)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 31)     {
+    else if (_ct_match135.tag == 31)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 32)     {
+    else if (_ct_match135.tag == 32)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 33)     {
+    else if (_ct_match135.tag == 33)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 34)     {
+    else if (_ct_match135.tag == 34)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 35)     {
+    else if (_ct_match135.tag == 35)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 36)     {
+    else if (_ct_match135.tag == 36)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 37)     {
+    else if (_ct_match135.tag == 37)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 38)     {
+    else if (_ct_match135.tag == 38)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 39)     {
+    else if (_ct_match135.tag == 39)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 40)     {
+    else if (_ct_match135.tag == 40)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 41)     {
+    else if (_ct_match135.tag == 41)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 42)     {
+    else if (_ct_match135.tag == 42)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 43)     {
+    else if (_ct_match135.tag == 43)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 44)     {
+    else if (_ct_match135.tag == 44)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 45)     {
+    else if (_ct_match135.tag == 45)     {
         if (((*ct_ast_arena_node(self->env.arena, n)).aux & 2))         {
             return ct_emit_em_decl_enum_adt(self, n, ind, with_semi, N_ENUM);
         }
         return ct_emit_em_decl_enum(self, n, ind, with_semi, N_ENUM);
     }
-    else if (_ct_match40.tag == 46)     {
+    else if (_ct_match135.tag == 46)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 47)     {
+    else if (_ct_match135.tag == 47)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 48)     {
+    else if (_ct_match135.tag == 48)     {
         return ct_emit_em_decl_union(self, n, ind, with_semi, N_UNION);
     }
-    else if (_ct_match40.tag == 49)     {
+    else if (_ct_match135.tag == 49)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 50)     {
+    else if (_ct_match135.tag == 50)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 51)     {
+    else if (_ct_match135.tag == 51)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 52)     {
+    else if (_ct_match135.tag == 52)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 53)     {
+    else if (_ct_match135.tag == 53)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 54)     {
+    else if (_ct_match135.tag == 54)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 55)     {
+    else if (_ct_match135.tag == 55)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 56)     {
+    else if (_ct_match135.tag == 56)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 57)     {
+    else if (_ct_match135.tag == 57)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 58)     {
+    else if (_ct_match135.tag == 58)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 59)     {
+    else if (_ct_match135.tag == 59)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 60)     {
+    else if (_ct_match135.tag == 60)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 61)     {
+    else if (_ct_match135.tag == 61)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 62)     {
+    else if (_ct_match135.tag == 62)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 63)     {
+    else if (_ct_match135.tag == 63)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 64)     {
+    else if (_ct_match135.tag == 64)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 65)     {
+    else if (_ct_match135.tag == 65)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 66)     {
+    else if (_ct_match135.tag == 66)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 67)     {
+    else if (_ct_match135.tag == 67)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 68)     {
+    else if (_ct_match135.tag == 68)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 69)     {
+    else if (_ct_match135.tag == 69)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 70)     {
+    else if (_ct_match135.tag == 70)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 71)     {
+    else if (_ct_match135.tag == 71)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 72)     {
+    else if (_ct_match135.tag == 72)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 73)     {
+    else if (_ct_match135.tag == 73)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 74)     {
+    else if (_ct_match135.tag == 74)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 75)     {
+    else if (_ct_match135.tag == 75)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 76)     {
+    else if (_ct_match135.tag == 76)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 77)     {
+    else if (_ct_match135.tag == 77)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 78)     {
+    else if (_ct_match135.tag == 78)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 79)     {
+    else if (_ct_match135.tag == 79)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 80)     {
+    else if (_ct_match135.tag == 80)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 81)     {
+    else if (_ct_match135.tag == 81)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
-    else if (_ct_match40.tag == 82)     {
+    else if (_ct_match135.tag == 82)     {
         return self->__emit_emitops_vptr->fail_from(self, n, "unknown declaration node");
     }
     else     {
@@ -1284,7 +1289,8 @@ static __attribute__((unused)) int ct_emit_impls_inherent_rows(struct emit_Emitt
             struct symbols_Adt * adts;
             int nadts;
             int type_adt = ((-2) - si);
-            adts = ct_symbols_ct_adts((&nadts));
+            struct symbols_AdtTable * _ct_tmp136 = ct_symbols_sym_adt_of(self->env.sym);
+            adts = _ct_tmp136->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp136->regs->adt, (&nadts));
             if (((!adts) || (type_adt >= nadts)))             {
                 return self->__emit_emitops_vptr->fail_from(self, n, "the ADT row is missing");
             }
@@ -1528,7 +1534,8 @@ int ct_emit_emit_impls(struct emit_Emitter * self, int prog) {
                 }
             }
             if ((ct_symbols_sym_adt_struct_at(self->env.sym, si)->is_inst && (self->view.cur_unit >= 0)))             {
-                int hi = ct_symbols_ct_inst_find(ct_symbols_sym_adt_struct_at(self->env.sym, si)->name);
+                struct symbols_AdtTable * _ct_tmp137 = ct_symbols_sym_adt_of(self->env.sym);
+                int hi = _ct_tmp137->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp137->regs->inst, ct_symbols_sym_adt_struct_at(self->env.sym, si)->name);
                 if (((hi < 0) || (!ct_emit_inst_visible_in_unit(self, hi))))                 {
                     host_hidden = 1;
                 }
@@ -1576,7 +1583,8 @@ int ct_emit_emit_impls(struct emit_Emitter * self, int prog) {
                     if ((!base))                     {
                         return self->__emit_emitops_vptr->fail(self, "out of memory");
                     }
-                    ci = ct_symbols_ct_inst_find(base);
+                    struct symbols_AdtTable * _ct_tmp138 = ct_symbols_sym_adt_of(self->env.sym);
+                    ci = _ct_tmp138->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp138->regs->inst, base);
                     if (((ci < 0) || (!ct_emit_inst_visible_in_unit(self, ci))))                     {
                         continue;
                     }
@@ -1624,7 +1632,8 @@ int ct_emit_adt_emit_instance(struct emit_Emitter * self, int adi) {
     int n_inst;
     int n;
     struct symbols_Adt * adts;
-    adts = ct_symbols_ct_adts((&n));
+    struct symbols_AdtTable * _ct_tmp139 = ct_symbols_sym_adt_of(self->env.sym);
+    adts = _ct_tmp139->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp139->regs->adt, (&n));
     if ((((!adts) || (adi < 0)) || (adi >= n)))     {
         return 0;
     }
@@ -1635,7 +1644,8 @@ int ct_emit_adt_emit_instance(struct emit_Emitter * self, int adi) {
         return 0;
     }
     n_inst = 0;
-    (void)(ct_symbols_ct_insts((&n_inst)));
+    struct symbols_AdtTable * _ct_tmp140 = ct_symbols_sym_adt_of(self->env.sym);
+    _ct_tmp140->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp140->regs->inst, (&n_inst));
     if (((ct_emit_ensure_adt_layout_state(n) != 0) || (ct_emit_ensure_inst_layout_state(n_inst) != 0)))     {
         return self->__emit_emitops_vptr->fail(self, "out of memory");
     }
@@ -1651,7 +1661,8 @@ int ct_emit_adt_emit_instance(struct emit_Emitter * self, int adi) {
     if (ct_emit_preemit_adt_payload(self, adi) != 0)     {
         return (-1);
     }
-    adts = ct_symbols_ct_adts((&n));
+    struct symbols_AdtTable * _ct_tmp141 = ct_symbols_sym_adt_of(self->env.sym);
+    adts = _ct_tmp141->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp141->regs->adt, (&n));
     if (((!adts) || (adi >= n)))     {
         return (-1);
     }
@@ -1664,7 +1675,8 @@ int ct_emit_adt_layout_closure(struct emit_Emitter * self, int adi, int depth) {
     int f;
     int nadts;
     struct symbols_Adt * adts;
-    adts = ct_symbols_ct_adts((&nadts));
+    struct symbols_AdtTable * _ct_tmp142 = ct_symbols_sym_adt_of(self->env.sym);
+    adts = _ct_tmp142->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp142->regs->adt, (&nadts));
     if ((((!adts) || (adi < 0)) || (adi >= nadts)))     {
         return 0;
     }
@@ -1718,7 +1730,7 @@ int ct_emit_elem_plain_owner(struct emit_Emitter * self, const char * ctype) {
         return (-1);
     }
     base = (ctype + 7);
-    if (ct_symbols_ct_inst_find(base) >= 0)     {
+    if (ct_symbols_sym_adt_of(self->env.sym)->regs->inst.__symbols_instops_vptr->ct_inst_find(&ct_symbols_sym_adt_of(self->env.sym)->regs->inst, base) >= 0)     {
         return (-1);
     }
     si = ct_symbols_sym_adt_find_struct(self->env.sym, base);
@@ -1957,7 +1969,8 @@ int ct_emit_emit_adt_decl(struct emit_Emitter * self, int n, int ind, int with_s
     int is_typedef;
     (void)(with_semi);
     adi = ((int)((*ct_ast_arena_node(self->env.arena, n)).num) - 1);
-    adts = ct_symbols_ct_adts((&nadts));
+    struct symbols_AdtTable * _ct_tmp143 = ct_symbols_sym_adt_of(self->env.sym);
+    adts = _ct_tmp143->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp143->regs->adt, (&nadts));
     if ((((!adts) || (adi < 0)) || (adi >= nadts)))     {
         return self->__emit_emitops_vptr->fail_from(self, n, "the ADT row is missing");
     }
@@ -1965,7 +1978,8 @@ int ct_emit_emit_adt_decl(struct emit_Emitter * self, int n, int ind, int with_s
         return 0;
     }
     n_inst = 0;
-    (void)(ct_symbols_ct_insts((&n_inst)));
+    struct symbols_AdtTable * _ct_tmp144 = ct_symbols_sym_adt_of(self->env.sym);
+    _ct_tmp144->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp144->regs->inst, (&n_inst));
     if (((ct_emit_ensure_adt_layout_state(nadts) != 0) || (ct_emit_ensure_inst_layout_state(n_inst) != 0)))     {
         return self->__emit_emitops_vptr->fail(self, "out of memory");
     }
@@ -1993,7 +2007,8 @@ int ct_emit_emit_adt_layout_body(struct emit_Emitter * self, int adi, int n, con
     int has_payload;
     struct symbols_Adt * adts;
     int nadts;
-    adts = ct_symbols_ct_adts((&nadts));
+    struct symbols_AdtTable * _ct_tmp145 = ct_symbols_sym_adt_of(self->env.sym);
+    adts = _ct_tmp145->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp145->regs->adt, (&nadts));
     if ((((!adts) || (adi < 0)) || (adi >= nadts)))     {
         return self->__emit_emitops_vptr->fail(self, "the ADT row is missing");
     }
@@ -2357,12 +2372,14 @@ int ct_emit_inst_elem_foreign(struct emit_Emitter * self, int ii) {
     struct grammar_Expr * ex;
     const char * e1;
     const char * e2;
-    ins = ct_symbols_ct_insts((&n));
-    tps = ct_symbols_ct_tmpls((&tn));
+    struct symbols_AdtTable * _ct_tmp146 = ct_symbols_sym_adt_of(self->env.sym);
+    ins = _ct_tmp146->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp146->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp147 = ct_symbols_sym_adt_of(self->env.sym);
+    tps = _ct_tmp147->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp147->regs->tmpl, (&tn));
     if (((((!ins) || (!tps)) || (ii < 0)) || (ii >= n)))     {
         return 0;
     }
-    if (ct_emit_inst_is_builtin_Box(ins[ii].name))     {
+    if (ct_emit_inst_is_builtin_Box(self->env.sym, ins[ii].name))     {
         return 1;
     }
     if ((((((strcmp(ins[ii].tmpl, "Vec") != 0) && (strcmp(ins[ii].tmpl, "Map") != 0)) && (strcmp(ins[ii].tmpl, "MapEntry") != 0)) && (strcmp(ins[ii].tmpl, "Option") != 0)) && (strcmp(ins[ii].tmpl, "Result") != 0)))     {
@@ -2395,7 +2412,8 @@ int ct_emit_inst_emit_one(struct emit_Emitter * self, int ii) {
     int v;
     int n;
     struct symbols_StructInst * insts;
-    insts = ct_symbols_ct_insts((&n));
+    struct symbols_AdtTable * _ct_tmp148 = ct_symbols_sym_adt_of(self->env.sym);
+    insts = _ct_tmp148->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp148->regs->inst, (&n));
     if ((((!insts) || (ii < 0)) || (ii >= n)))     {
         return 0;
     }
@@ -2403,9 +2421,11 @@ int ct_emit_inst_emit_one(struct emit_Emitter * self, int ii) {
         return 0;
     }
     {
-        int adi = ct_symbols_ct_adt_find(insts[ii].name);
+        struct symbols_AdtTable * _ct_tmp149 = ct_symbols_sym_adt_of(self->env.sym);
+        int adi = _ct_tmp149->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp149->regs->adt, insts[ii].name);
         int nadts = 0;
-        struct symbols_Adt * adts = ct_symbols_ct_adts((&nadts));
+        struct symbols_AdtTable * _ct_tmp150 = ct_symbols_sym_adt_of(self->env.sym);
+        struct symbols_Adt * adts = _ct_tmp150->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp150->regs->adt, (&nadts));
         if ((((adts && (adi >= 0)) && (adi < nadts)) && (adts[adi].tmpl >= 0)))         {
             insts[ii].emitted = 1;
             return ct_emit_adt_emit_instance(self, adi);
@@ -2423,7 +2443,7 @@ int ct_emit_inst_emit_one(struct emit_Emitter * self, int ii) {
             const char * ft = ct_symbols_sym_adt_struct_field_at(self->env.sym, ti, j)->type;
             if (strchr(ft, '<'))             {
                 char * res = (char *)(malloc(TEXT_LIMIT));
-                if ((res && (ct_symbols_ct_inst_resolve(ft, res, TEXT_LIMIT) == 0)))                 {
+                if ((res && (ct_symbols_sym_adt_of(self->env.sym)->regs->inst.__symbols_instops_vptr->ct_inst_resolve(&ct_symbols_sym_adt_of(self->env.sym)->regs->inst, ft, res, TEXT_LIMIT) == 0)))                 {
                     const char * pooled = ct_source_ct_intern(res);
                     if (pooled)                     {
                         ft = pooled;
@@ -2458,7 +2478,8 @@ int ct_emit_inst_layout_closure(struct emit_Emitter * self, int ii, int depth) {
     int j;
     int n;
     struct symbols_StructInst * ins;
-    ins = ct_symbols_ct_insts((&n));
+    struct symbols_AdtTable * _ct_tmp151 = ct_symbols_sym_adt_of(self->env.sym);
+    ins = _ct_tmp151->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp151->regs->inst, (&n));
     if (((((!ins) || (ii < 0)) || (ii >= n)) || (ii >= MAX_LAYOUT_INSTS)))     {
         return 0;
     }
@@ -2499,7 +2520,8 @@ int ct_emit_inst_visible_in_unit(struct emit_Emitter * self, int ii) {
     if (self->view.cur_unit < 0)     {
         return 1;
     }
-    ins = ct_symbols_ct_insts((&n));
+    struct symbols_AdtTable * _ct_tmp152 = ct_symbols_sym_adt_of(self->env.sym);
+    ins = _ct_tmp152->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp152->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return 0;
     }
@@ -2508,7 +2530,8 @@ int ct_emit_inst_visible_in_unit(struct emit_Emitter * self, int ii) {
     }
     else     {
         tmpl = ins[ii].tmpl_row;
-        tps = ct_symbols_ct_tmpls((&tn));
+        struct symbols_AdtTable * _ct_tmp153 = ct_symbols_sym_adt_of(self->env.sym);
+        tps = _ct_tmp153->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp153->regs->tmpl, (&tn));
         if ((!(((((tps && (tmpl >= 0)) && tps[tmpl].is_pub) && (tps[tmpl].owner >= 0)) && self->view.units[tps[tmpl].owner].is_hdr) && (!ct_emit_inst_elem_foreign(self, ii)))))         {
             return (ins[ii].owner == self->view.cur_unit);
         }
@@ -2557,8 +2580,10 @@ int ct_emit_preemit_adt_payload(struct emit_Emitter * self, int adi) {
     int nadts;
     struct symbols_Adt * adts;
     struct symbols_StructInst * ins;
-    adts = ct_symbols_ct_adts((&nadts));
-    ins = ct_symbols_ct_insts((&n));
+    struct symbols_AdtTable * _ct_tmp154 = ct_symbols_sym_adt_of(self->env.sym);
+    adts = _ct_tmp154->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp154->regs->adt, (&nadts));
+    struct symbols_AdtTable * _ct_tmp155 = ct_symbols_sym_adt_of(self->env.sym);
+    ins = _ct_tmp155->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp155->regs->inst, (&n));
     if (((((!adts) || (!ins)) || (adi < 0)) || (adi >= nadts)))     {
         return 0;
     }
@@ -2572,14 +2597,15 @@ int ct_emit_preemit_adt_payload(struct emit_Emitter * self, int adi) {
         for (f = 0; f < adts[adi].variants[v].nfields; f++)         {
             const char * ft = adts[adi].variants[v].fields[f].type;
             if (((ft && (!strchr(ft, '*'))) && (!strchr(ft, '['))))             {
-                int dep = ct_symbols_ct_adt_from_type(ft);
+                int dep = ct_symbols_ct_adt_from_type(self->env.sym, ft);
                 if ((((((dep >= 0) && (dep != adi)) && (dep < nadts)) && (adts[dep].tmpl >= 0)) && (!adts[dep].emitted)))                 {
                     if (ct_emit_adt_emit_instance(self, dep) != 0)                     {
                         return (-1);
                     }
                 }
             }
-            adts = ct_symbols_ct_adts((&nadts));
+            struct symbols_AdtTable * _ct_tmp156 = ct_symbols_sym_adt_of(self->env.sym);
+            adts = _ct_tmp156->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp156->regs->adt, (&nadts));
             for (i = 0; i < n; i++)             {
                 if ((!ct_emit_type_needs_layout(adts[adi].variants[v].fields[f].type, ins[i].name)))                 {
                     continue;
@@ -2598,7 +2624,8 @@ int ct_emit_preemit_insts_for(struct emit_Emitter * self, const char * type) {
     int n;
     struct symbols_StructInst * insts;
     const char * pat;
-    insts = ct_symbols_ct_insts((&n));
+    struct symbols_AdtTable * _ct_tmp157 = ct_symbols_sym_adt_of(self->env.sym);
+    insts = _ct_tmp157->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp157->regs->inst, (&n));
     if ((!insts))     {
         return 0;
     }
@@ -2635,8 +2662,10 @@ int ct_emit_shell_owned_here(struct emit_Emitter * self, int ii) {
     int already;
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
-    ins = ct_symbols_ct_insts((&n));
-    tps = ct_symbols_ct_tmpls((&tn));
+    struct symbols_AdtTable * _ct_tmp158 = ct_symbols_sym_adt_of(self->env.sym);
+    ins = _ct_tmp158->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp158->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp159 = ct_symbols_sym_adt_of(self->env.sym);
+    tps = _ct_tmp159->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp159->regs->tmpl, (&tn));
     if (((((!ins) || (!tps)) || (ii < 0)) || (ii >= n)))     {
         return 0;
     }
@@ -2662,7 +2691,8 @@ int ct_emit_shell_preemit(struct emit_Emitter * self, int ii, int depth) {
     int j;
     int n;
     struct symbols_StructInst * ins;
-    ins = ct_symbols_ct_insts((&n));
+    struct symbols_AdtTable * _ct_tmp160 = ct_symbols_sym_adt_of(self->env.sym);
+    ins = _ct_tmp160->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp160->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return 0;
     }
@@ -2682,7 +2712,7 @@ int ct_emit_shell_preemit(struct emit_Emitter * self, int ii, int depth) {
     ti = ct_symbols_sym_adt_find_struct(self->env.sym, ins[ii].name);
     if (ti >= 0)     {
         for (j = 0; j < ct_symbols_sym_adt_struct_at(self->env.sym, ti)->nfields; j++)         {
-            int dep = ct_emit_type_inst_index(ct_symbols_sym_adt_struct_field_at(self->env.sym, ti, j)->type);
+            int dep = ct_emit_type_inst_index(self->env.sym, ct_symbols_sym_adt_struct_field_at(self->env.sym, ti, j)->type);
             if (((dep >= 0) && (ct_emit_shell_preemit(self, dep, (depth + 1)) != 0)))             {
                 return (-1);
             }
@@ -2703,11 +2733,11 @@ int ct_emit_type_layout_closure(struct emit_Emitter * self, const char * type, i
     if (((((!type) || (!type[0])) || strchr(type, '*')) || strchr(type, '(')))     {
         return 0;
     }
-    ai = ct_symbols_ct_adt_from_type(type);
+    ai = ct_symbols_ct_adt_from_type(self->env.sym, type);
     if (ai >= 0)     {
         return ct_emit_adt_layout_closure(self, ai, depth);
     }
-    ii = ct_emit_type_inst_index(type);
+    ii = ct_emit_type_inst_index(self->env.sym, type);
     if (ii >= 0)     {
         return ct_emit_inst_layout_closure(self, ii, depth);
     }
@@ -2735,7 +2765,8 @@ static __attribute__((unused)) int ct_emit_inherent_proto_one(struct emit_Emitte
         struct symbols_Adt * adts;
         int adts_n;
         adi = ((-2) - si);
-        adts = ct_symbols_ct_adts((&adts_n));
+        struct symbols_AdtTable * _ct_tmp161 = ct_symbols_sym_adt_of(self->env.sym);
+        adts = _ct_tmp161->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp161->regs->adt, (&adts_n));
         if ((((!adts) || (adi < 0)) || (adi >= adts_n)))         {
             return 0;
         }

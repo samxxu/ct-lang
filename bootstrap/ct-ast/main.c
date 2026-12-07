@@ -7,8 +7,10 @@
 #include "Module.h"
 #include "Unit.h"
 #include "Parser.h"
+#include "ParseUnit.h"
 #include "Symbols.h"
 #include "TypeCheck.h"
+#include "TraitSlot.h"
 #include "ParseEntry.h"
 #include "Arena.h"
 #include "Cache.h"
@@ -53,13 +55,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -73,6 +76,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -347,7 +354,7 @@ static __attribute__((unused)) int ct_main_eq(const char *, const char *);
 static __attribute__((unused)) const char * ct_main_last_slash(const char *);
 int main(int, char * *);
 
-/* selfhost/ct-ast/main.ct:38 */
+/* selfhost/ct-ast/main.ct:40 */
 static __attribute__((unused)) int ct_main_eq(const char * a, const char * b) {
     if (((a == 0) || (b == 0)))     {
         return 0;
@@ -358,7 +365,7 @@ static __attribute__((unused)) int ct_main_eq(const char * a, const char * b) {
     }
     return ((*a) == (*b));
 }
-/* selfhost/ct-ast/main.ct:48 */
+/* selfhost/ct-ast/main.ct:50 */
 static __attribute__((unused)) const char * ct_main_last_slash(const char * s) {
     const char * r = 0;
     while ((*s) != 0)     {
@@ -369,7 +376,7 @@ static __attribute__((unused)) const char * ct_main_last_slash(const char * s) {
     }
     return r;
 }
-/* selfhost/ct-ast/main.ct:64 */
+/* selfhost/ct-ast/main.ct:66 */
 int main(int argc, char * * argv) {
     const char * base;
     struct ast_Arena * arena;
@@ -384,7 +391,11 @@ int main(int argc, char * * argv) {
     lex = ct_lex_lexer_get();
     cache = ct_build_cache_get();
     cache->version = CTC_VERSION;
-    sym = ct_symbols_symbols_get();
+    sym = ct_symbols_symbols_new();
+    if ((!sym))     {
+        fprintf(stderr, "ctc: out of memory\n");
+        return 1;
+    }
     mem = ct_semantics_memory_get();
     ct_semantics_mem_set_arena(mem, arena);
     ct_semantics_mem_set_sym(mem, sym);
@@ -400,7 +411,9 @@ int main(int argc, char * * argv) {
     m->opts.std_explicit = 0;
     m->opts.version = CTC_VERSION;
     p = ct_grammar_parse_get();
+    ct_grammar_parse_entry_set_sym((void *)(sym));
     ct_grammar_ct_parse_bind(arena, lex, sym, (&m->program.build_mode), (&m->opts.check_mode));
+    ct_semantics_ct_trait_slot_set_sym(sym);
     ct_semantics_ct_parse_entry_bind(mem, ty);
     ty->maps = (&p->tables.maps);
     ty->nmaps = (&p->tables.nmaps);

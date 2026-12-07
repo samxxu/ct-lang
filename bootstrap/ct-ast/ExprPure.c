@@ -47,13 +47,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -67,6 +68,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -344,7 +349,7 @@ int ct_grammar_closure_capture_index(struct symbols_Closure *, const char *);
 void ct_grammar_bind_conv_key(const char *, char *, int);
 const char * ct_grammar_bind_conv_key_text(const char *);
 int ct_grammar_bind_conv_on(void);
-int ct_grammar_expr_is_builtin_Box_type(const char *);
+int ct_grammar_expr_is_builtin_Box_type(struct symbols_Symbols *, const char *);
 int ct_grammar_bplus_space(int);
 int ct_grammar_bplus_id(int);
 const char * ct_grammar_bplus_lit_type_text(const char *, int, int *);
@@ -477,14 +482,13 @@ int ct_grammar_bind_conv_on(void) {
     return (!(v && (strcmp(v, "0") == 0)));
 }
 /* selfhost/ct-ast/grammar/ExprPure.h.ct:143 */
-int ct_grammar_expr_is_builtin_Box_type(const char * type) {
+int ct_grammar_expr_is_builtin_Box_type(struct symbols_Symbols * sym, const char * type) {
     const char * base;
     int inst;
     int ti;
     int tn;
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
-    struct symbols_Symbols * sym;
     if (((!type) || (!type[0])))     {
         return 0;
     }
@@ -492,31 +496,33 @@ int ct_grammar_expr_is_builtin_Box_type(const char * type) {
     if (strncmp(base, "struct ", 7) == 0)     {
         base += 7;
     }
-    inst = ct_symbols_ct_inst_find(base);
+    struct symbols_AdtTable * _ct_tmp26 = ct_symbols_sym_adt_of(sym);
+    inst = _ct_tmp26->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp26->regs->inst, base);
     if (inst < 0)     {
         return 0;
     }
-    ins = ct_symbols_ct_insts((&tn));
+    struct symbols_AdtTable * _ct_tmp27 = ct_symbols_sym_adt_of(sym);
+    ins = _ct_tmp27->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp27->regs->inst, (&tn));
     if ((!ins))     {
         return 0;
     }
     ti = ins[inst].tmpl_row;
-    tps = ct_symbols_ct_tmpls((&tn));
+    struct symbols_AdtTable * _ct_tmp28 = ct_symbols_sym_adt_of(sym);
+    tps = _ct_tmp28->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp28->regs->tmpl, (&tn));
     if (((ti < 0) || (!tps)))     {
         return 0;
     }
-    sym = ct_symbols_symbols_get();
-    return ((((sym != 0) && (ti < ct_symbols_sym_adt_of(sym)->builtin_tmpl_hi)) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
+    return (((ti < ct_symbols_sym_adt_of(sym)->builtin_tmpl_hi) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:171 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:169 */
 int ct_grammar_bplus_space(int c) {
     return ((((c == ' ') || (c == '\t')) || (c == '\n')) || (c == '\r'));
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:176 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:174 */
 int ct_grammar_bplus_id(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:182 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:180 */
 const char * ct_grammar_bplus_lit_type_text(const char * s, int n, int * is_zero) {
     int i;
     int j;

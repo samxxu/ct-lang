@@ -140,13 +140,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -160,6 +161,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -587,7 +592,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_classify(void *self, co
     (*si_out) = (-1);
     (*is_ptr_out) = ptr;
     result = PAT_K_OTHER;
-    adt = ct_symbols_ct_adt_from_type(b);
+    adt = ct_symbols_ct_adt_from_type(_self->e->wire.sym, b);
     if (adt < 0)     {
         res = ct_symbols_sym_type_resolve_text(_self->e->wire.sym, b);
         if ((res && res[0]))         {
@@ -605,7 +610,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_classify(void *self, co
                     }
                 }
             }
-            adt = ct_symbols_ct_adt_from_type(r);
+            adt = ct_symbols_ct_adt_from_type(_self->e->wire.sym, r);
             if (adt < 0)             {
                 si = ct_symbols_sym_adt_find_struct(_self->e->wire.sym, r);
             }
@@ -897,7 +902,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_parse_atom(void *self, 
         if (_self->e->wire.ex->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->e->wire.ex->slices.type_parse, (&gtb)) != 0)         {
             return (-1);
         }
-        adt_override = ct_symbols_ct_adt_from_type(gtb);
+        adt_override = ct_symbols_ct_adt_from_type(_self->e->wire.sym, gtb);
         if (adt_override < 0)         {
             const char * lt = strchr(gtb, '<');
             if (lt)             {
@@ -905,13 +910,15 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_parse_atom(void *self, 
                 if ((!gtb))                 {
                     return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
                 }
-                adt_override = ct_symbols_ct_adt_find(gtb);
+                struct symbols_AdtTable * _ct_tmp211 = ct_symbols_sym_adt_of(_self->e->wire.sym);
+                adt_override = _ct_tmp211->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp211->regs->adt, gtb);
             }
         }
         if (adt_override < 0)         {
             return ct_diag_ct_sem_error(ct_source_pos_new(line, col), ct_source_ct_scratch_fmt("'%s' is not an ADT", gtb), ct_grammar_ps_path());
         }
-        adts2 = ct_symbols_ct_adts((&nadts2));
+        struct symbols_AdtTable * _ct_tmp212 = ct_symbols_sym_adt_of(_self->e->wire.sym);
+        adts2 = _ct_tmp212->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp212->regs->adt, (&nadts2));
         if (((!adts2) || (adt_override >= nadts2)))         {
             return ct_grammar_ps_fail(_self->e->wire.sup, "the ADT row is missing");
         }
@@ -979,7 +986,8 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_parse_top(void *self) {
         struct symbols_Adt * adts;
         int nadts;
         const char * ctag;
-        adts = ct_symbols_ct_adts((&nadts));
+        struct symbols_AdtTable * _ct_tmp213 = ct_symbols_sym_adt_of(_self->e->wire.sym);
+        adts = _ct_tmp213->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp213->regs->adt, (&nadts));
         ctag = ct_source_ct_internf("struct %s", adts[grammar_g_pat.adt].full);
         if ((!ctag))         {
             return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
@@ -1207,7 +1215,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_parse_match(void *self) {
     if (ct_pm_subject(_self->e, tybuf, (&is_ptr), (&subject)) != 0)     {
         return (-1);
     }
-    adt = ct_symbols_ct_adt_from_type(subject);
+    adt = ct_symbols_ct_adt_from_type(_self->e->wire.sym, subject);
     kind = _self->e->slices.match->__grammar_stmtmatch_vptr->pat_classify(_self->e->slices.match, subject, (&adt), (&si), (&ptr));
     if ((((((kind != PAT_K_OTHER) && (kind != PAT_K_PTR)) && is_ptr) && (adt < 0)) && (kind != PAT_K_STRUCT)))     {
         kind = PAT_K_PTR;
@@ -1574,7 +1582,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_parse_match_expr(void *self
     if (ct_pme_subject(_self->e, tybuf, (&is_ptr), (&tname)) != 0)     {
         return (-1);
     }
-    adt = ct_symbols_ct_adt_from_type(tname);
+    adt = ct_symbols_ct_adt_from_type(_self->e->wire.sym, tname);
     if (adt < 0)     {
         snprintf(msg, sizeof(msg), "match needs an ADT value, but '%s' is not an ADT", tybuf);
         return ct_diag_ct_sem_error(ct_source_pos_new(line, col), msg, ct_grammar_ps_path());
@@ -2442,7 +2450,7 @@ static __attribute__((unused)) int ct_ppa_variant(struct grammar_ct_StmtMatch * 
         int nadts;
         if (kind != PAT_K_ADT)         {
             int other;
-            other = ct_symbols_ct_adt_from_type(bname);
+            other = ct_symbols_ct_adt_from_type(self->e->wire.sym, bname);
             if (other < 0)             {
                 snprintf(msgbuf, sizeof(msgbuf), "match arm names '%s', which is not an ADT", bname);
             }
@@ -2458,13 +2466,14 @@ static __attribute__((unused)) int ct_ppa_variant(struct grammar_ct_StmtMatch * 
             if ((!rn))             {
                 rn = bname;
             }
-            other = ct_symbols_ct_adt_from_type(rn);
+            other = ct_symbols_ct_adt_from_type(self->e->wire.sym, rn);
             if (other < 0)             {
                 snprintf(msgbuf, sizeof(msgbuf), "match arm names '%s', which is not an ADT", bname);
                 return ct_diag_ct_sem_error(ct_source_pos_new(line, col), msgbuf, ct_grammar_ps_path());
             }
             if (other != adt)             {
-                adts = ct_symbols_ct_adts((&nadts));
+                struct symbols_AdtTable * _ct_tmp214 = ct_symbols_sym_adt_of(self->e->wire.sym);
+                adts = _ct_tmp214->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp214->regs->adt, (&nadts));
                 if (((((((adts && (other >= 0)) && (other < nadts)) && (adt >= 0)) && (adt < nadts)) && adts[other].is_template) && (adts[adt].tmpl == other)))                 {
                     other = adt;
                 }
@@ -2475,7 +2484,8 @@ static __attribute__((unused)) int ct_ppa_variant(struct grammar_ct_StmtMatch * 
                 }
             }
             if (other != adt)             {
-                adts = ct_symbols_ct_adts((&nadts));
+                struct symbols_AdtTable * _ct_tmp215 = ct_symbols_sym_adt_of(self->e->wire.sym);
+                adts = _ct_tmp215->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp215->regs->adt, (&nadts));
                 snprintf(msgbuf, sizeof(msgbuf), "match arm names ADT '%s', but the subject is '%s'", adts[other].name, adts[adt].name);
                 return ct_diag_ct_sem_error(ct_source_pos_new(line, col), msgbuf, ct_grammar_ps_path());
             }
@@ -2488,13 +2498,16 @@ static __attribute__((unused)) int ct_ppa_variant(struct grammar_ct_StmtMatch * 
         if ((!vname))         {
             return ct_grammar_ps_fail(self->e->wire.sup, "out of memory");
         }
-        v = ct_symbols_ct_adt_variant(adt, vname);
+        struct symbols_AdtTable * _ct_tmp216 = ct_symbols_sym_adt_of(self->e->wire.sym);
+        v = _ct_tmp216->regs->adt.__symbols_adtops_vptr->ct_adt_variant(&_ct_tmp216->regs->adt, adt, vname);
         if (v < 0)         {
-            adts = ct_symbols_ct_adts((&nadts));
+            struct symbols_AdtTable * _ct_tmp217 = ct_symbols_sym_adt_of(self->e->wire.sym);
+            adts = _ct_tmp217->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp217->regs->adt, (&nadts));
             snprintf(msgbuf, sizeof(msgbuf), "unknown variant '%s' of ADT '%s'", vname, adts[adt].name);
             return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&self->e->wire.stream)), ((ct_lex_ts_tokstart((&self->e->wire.stream)) - ct_lex_ts_lstart((&self->e->wire.stream))) + 1)), msgbuf, ct_grammar_ps_path());
         }
-        adts = ct_symbols_ct_adts((&nadts));
+        struct symbols_AdtTable * _ct_tmp218 = ct_symbols_sym_adt_of(self->e->wire.sym);
+        adts = _ct_tmp218->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp218->regs->adt, (&nadts));
         ct_grammar_ps_lex_next(self->e->wire.sup);
         if ((!((ct_lex_ts_peek((&self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->e->wire.stream), "("))))         {
             return ct_grammar_ps_fail(self->e->wire.sup, "expected '(' after a variant name");
@@ -2804,7 +2817,8 @@ static __attribute__((unused)) int ct_pm_alloc_cover(struct grammar_Stmt * self,
     int i;
     if (adt >= 0)     {
         int nv;
-        (*adts) = ct_symbols_ct_adts(nadts);
+        struct symbols_AdtTable * _ct_tmp219 = ct_symbols_sym_adt_of(self->wire.sym);
+        (*adts) = _ct_tmp219->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp219->regs->adt, nadts);
         nv = (((*adts)[adt].nvariants > 0) ? (*adts)[adt].nvariants : 1);
         (*covered) = (int *)(calloc((size_t)((2 * nv)), sizeof((*(*covered)))));
         if ((!(*covered)))         {

@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "Intern.h"
+#include "Symbols.h"
 #include "TModule.h"
 #include "LModule.h"
 
@@ -48,13 +49,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -68,6 +70,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -428,6 +434,7 @@ struct lir_LowerSession {
     struct lir_LowerWalk walk;
     struct lir_LowerTables tables;
     struct lir_LowerHooks hooks;
+    struct symbols_Symbols * sym;
 };
 struct Vec_lir__ct__hoist__ref ct_Vec_lir__ct__hoist__ref_from(struct lir_ct_hoist_ref * items, int n);
 int ct_Vec_lir__ct__hoist__ref_len(void *self);

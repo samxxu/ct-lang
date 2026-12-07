@@ -73,13 +73,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -93,6 +94,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -510,53 +515,53 @@ int ct_semantics_tc_expr_type(struct semantics_TypeCheck * self, int n, char * o
         }
         return ct_semantics_tc_fail(self, "a template print is a statement and does not produce a value");
     }
-    struct ast_NodeKind _ct_match27 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    if (_ct_match27.tag == 81)     {
+    struct ast_NodeKind _ct_match97 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    if (_ct_match97.tag == 81)     {
         return ct_tc_expr_adtctor(self, n, out, cap);
     }
-    else if (_ct_match27.tag == 10)     {
+    else if (_ct_match97.tag == 10)     {
         return ct_tc_expr_var(self, n, out, cap);
     }
-    else if (_ct_match27.tag == 26)     {
+    else if (_ct_match97.tag == 26)     {
         return ct_tc_expr_index(self, n, out, cap);
     }
-    else if (_ct_match27.tag == 27)     {
+    else if (_ct_match97.tag == 27)     {
         return ct_tc_expr_addr(self, n, out, cap);
     }
-    else if (_ct_match27.tag == 30)     {
+    else if (_ct_match97.tag == 30)     {
         return ct_tc_expr_mcall(self, n, out, cap);
     }
-    else if (_ct_match27.tag == 7)     {
+    else if (_ct_match97.tag == 7)     {
         return ct_tc_expr_call(self, n, out, cap);
     }
-    else if (1 && (((_ct_match27.tag == 24)) || ((_ct_match27.tag == 25))))     {
+    else if (1 && (((_ct_match97.tag == 24)) || ((_ct_match97.tag == 25))))     {
         return ct_tc_expr_member_or_arrow(self, n, out, cap);
     }
-    else if (_ct_match27.tag == 34)     {
+    else if (_ct_match97.tag == 34)     {
         return ct_tc_expr_box(self, n, out, cap);
     }
-    else if (_ct_match27.tag == 77)     {
+    else if (_ct_match97.tag == 77)     {
         return ct_tc_expr_newobj(self, n, out, cap);
     }
-    else if (_ct_match27.tag == 8)     {
+    else if (_ct_match97.tag == 8)     {
         return ct_tc_expr_num(self, n, out, cap);
     }
-    else if (_ct_match27.tag == 54)     {
+    else if (_ct_match97.tag == 54)     {
         return ct_tc_expr_fnum(self, n, out, cap);
     }
-    else if (_ct_match27.tag == 9)     {
+    else if (_ct_match97.tag == 9)     {
         return ct_tc_expr_str(self, n, out, cap);
     }
-    else if (1 && (((_ct_match27.tag == 35)) || ((_ct_match27.tag == 51)) || ((_ct_match27.tag == 53))))     {
+    else if (1 && (((_ct_match97.tag == 35)) || ((_ct_match97.tag == 51)) || ((_ct_match97.tag == 53))))     {
         return ct_tc_expr_cast(self, n, out, cap);
     }
-    else if (1 && (((_ct_match27.tag == 36)) || ((_ct_match27.tag == 47))))     {
+    else if (1 && (((_ct_match97.tag == 36)) || ((_ct_match97.tag == 47))))     {
         return ct_tc_expr_sizeof(self, n, out, cap);
     }
-    else if (1 && (((_ct_match27.tag == 63)) || ((_ct_match27.tag == 64))))     {
+    else if (1 && (((_ct_match97.tag == 63)) || ((_ct_match97.tag == 64))))     {
         return ct_tc_expr_into(self, n, out, cap);
     }
-    else if (_ct_match27.tag == 78)     {
+    else if (_ct_match97.tag == 78)     {
         return ct_tc_expr_match(self, n, out, cap);
     }
     else     {
@@ -567,38 +572,38 @@ int ct_semantics_tc_expr_type(struct semantics_TypeCheck * self, int n, char * o
 int ct_semantics_tc_expr_ctype(struct semantics_TypeCheck * self, int n, char * out, int cap) {
     int k;
     k = (*ct_ast_arena_node(self->arena, n)).kind;
-    struct ast_NodeKind _ct_match28 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    if (_ct_match28.tag == 0)     {
+    struct ast_NodeKind _ct_match98 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    if (_ct_match98.tag == 0)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 1)     {
+    else if (_ct_match98.tag == 1)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 2)     {
+    else if (_ct_match98.tag == 2)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 3)     {
+    else if (_ct_match98.tag == 3)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 4)     {
+    else if (_ct_match98.tag == 4)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 5)     {
+    else if (_ct_match98.tag == 5)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 6)     {
+    else if (_ct_match98.tag == 6)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 7)     {
+    else if (_ct_match98.tag == 7)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 8)     {
+    else if (_ct_match98.tag == 8)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 9)     {
+    else if (_ct_match98.tag == 9)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 10)     {
+    else if (_ct_match98.tag == 10)     {
         int vi = ct_symbols_sym_scope_find_var(self->sym, (*ct_ast_arena_node(self->arena, n)).text2);
         int w;
         if (vi < 0)         {
@@ -610,52 +615,52 @@ int ct_semantics_tc_expr_ctype(struct semantics_TypeCheck * self, int n, char * 
         }
         return 0;
     }
-    else if (_ct_match28.tag == 11)     {
+    else if (_ct_match98.tag == 11)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 12)     {
+    else if (_ct_match98.tag == 12)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 13)     {
+    else if (_ct_match98.tag == 13)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 14)     {
+    else if (_ct_match98.tag == 14)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 15)     {
+    else if (_ct_match98.tag == 15)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 16)     {
+    else if (_ct_match98.tag == 16)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 17)     {
+    else if (_ct_match98.tag == 17)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 18)     {
+    else if (_ct_match98.tag == 18)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 19)     {
+    else if (_ct_match98.tag == 19)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 20)     {
+    else if (_ct_match98.tag == 20)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 21)     {
+    else if (_ct_match98.tag == 21)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 22)     {
+    else if (_ct_match98.tag == 22)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 23)     {
+    else if (_ct_match98.tag == 23)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 24)     {
+    else if (_ct_match98.tag == 24)     {
         return ct_ctype_member(self, n, out, cap, 0);
     }
-    else if (_ct_match28.tag == 25)     {
+    else if (_ct_match98.tag == 25)     {
         return ct_ctype_member(self, n, out, cap, 1);
     }
-    else if (_ct_match28.tag == 26)     {
+    else if (_ct_match98.tag == 26)     {
         char * br;
         char * close;
         if (ct_semantics_tc_expr_ctype(self, (*ct_ast_arena_node(self->arena, n)).a, out, cap) != 0)         {
@@ -679,7 +684,7 @@ int ct_semantics_tc_expr_ctype(struct semantics_TypeCheck * self, int n, char * 
         memmove(br, (br + 1), (strlen((br + 1)) + 1));
         return 0;
     }
-    else if (_ct_match28.tag == 27)     {
+    else if (_ct_match98.tag == 27)     {
         int n2;
         if (ct_semantics_tc_expr_ctype(self, (*ct_ast_arena_node(self->arena, n)).a, out, cap) != 0)         {
             return (-1);
@@ -693,169 +698,169 @@ int ct_semantics_tc_expr_ctype(struct semantics_TypeCheck * self, int n, char * 
         out[(n2 + 2)] = 0;
         return 0;
     }
-    else if (_ct_match28.tag == 28)     {
+    else if (_ct_match98.tag == 28)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 29)     {
+    else if (_ct_match98.tag == 29)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 30)     {
+    else if (_ct_match98.tag == 30)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 31)     {
+    else if (_ct_match98.tag == 31)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 32)     {
+    else if (_ct_match98.tag == 32)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 33)     {
+    else if (_ct_match98.tag == 33)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 34)     {
+    else if (_ct_match98.tag == 34)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 35)     {
+    else if (_ct_match98.tag == 35)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 36)     {
+    else if (_ct_match98.tag == 36)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 37)     {
+    else if (_ct_match98.tag == 37)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 38)     {
+    else if (_ct_match98.tag == 38)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 39)     {
+    else if (_ct_match98.tag == 39)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 40)     {
+    else if (_ct_match98.tag == 40)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 41)     {
+    else if (_ct_match98.tag == 41)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 42)     {
+    else if (_ct_match98.tag == 42)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 43)     {
+    else if (_ct_match98.tag == 43)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 44)     {
+    else if (_ct_match98.tag == 44)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 45)     {
+    else if (_ct_match98.tag == 45)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 46)     {
+    else if (_ct_match98.tag == 46)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 47)     {
+    else if (_ct_match98.tag == 47)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 48)     {
+    else if (_ct_match98.tag == 48)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 49)     {
+    else if (_ct_match98.tag == 49)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 50)     {
+    else if (_ct_match98.tag == 50)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 51)     {
+    else if (_ct_match98.tag == 51)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 52)     {
+    else if (_ct_match98.tag == 52)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 53)     {
+    else if (_ct_match98.tag == 53)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 54)     {
+    else if (_ct_match98.tag == 54)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 55)     {
+    else if (_ct_match98.tag == 55)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 56)     {
+    else if (_ct_match98.tag == 56)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 57)     {
+    else if (_ct_match98.tag == 57)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 58)     {
+    else if (_ct_match98.tag == 58)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 59)     {
+    else if (_ct_match98.tag == 59)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 60)     {
+    else if (_ct_match98.tag == 60)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 61)     {
+    else if (_ct_match98.tag == 61)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 62)     {
+    else if (_ct_match98.tag == 62)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 63)     {
+    else if (_ct_match98.tag == 63)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 64)     {
+    else if (_ct_match98.tag == 64)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 65)     {
+    else if (_ct_match98.tag == 65)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 66)     {
+    else if (_ct_match98.tag == 66)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 67)     {
+    else if (_ct_match98.tag == 67)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 68)     {
+    else if (_ct_match98.tag == 68)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 69)     {
+    else if (_ct_match98.tag == 69)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 70)     {
+    else if (_ct_match98.tag == 70)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 71)     {
+    else if (_ct_match98.tag == 71)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 72)     {
+    else if (_ct_match98.tag == 72)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 73)     {
+    else if (_ct_match98.tag == 73)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 74)     {
+    else if (_ct_match98.tag == 74)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 75)     {
+    else if (_ct_match98.tag == 75)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 76)     {
+    else if (_ct_match98.tag == 76)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 77)     {
+    else if (_ct_match98.tag == 77)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 78)     {
+    else if (_ct_match98.tag == 78)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 79)     {
+    else if (_ct_match98.tag == 79)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 80)     {
+    else if (_ct_match98.tag == 80)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 81)     {
+    else if (_ct_match98.tag == 81)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
-    else if (_ct_match28.tag == 82)     {
+    else if (_ct_match98.tag == 82)     {
         return ct_semantics_tc_expr_type(self, n, out, cap);
     }
     else     {
@@ -917,254 +922,254 @@ int ct_semantics_tc_expr_ctype_text(struct semantics_TypeCheck * self, int n, co
 /* selfhost/ct-ast/semantics/TypeInfer.h.ct:425 */
 static __attribute__((unused)) int ct_tc_mb_addr_ok(struct semantics_TypeCheck * self, int n) {
     int nk = (*ct_ast_arena_node(self->arena, n)).kind;
-    struct ast_NodeKind _ct_match29 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
-    if (_ct_match29.tag == 10)     {
+    struct ast_NodeKind _ct_match99 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
+    if (_ct_match99.tag == 10)     {
         return 1;
     }
-    else if (_ct_match29.tag == 24)     {
+    else if (_ct_match99.tag == 24)     {
         return 1;
     }
-    else if (_ct_match29.tag == 25)     {
+    else if (_ct_match99.tag == 25)     {
         return 1;
     }
-    else if (_ct_match29.tag == 26)     {
+    else if (_ct_match99.tag == 26)     {
         return 1;
     }
-    else if (_ct_match29.tag == 28)     {
+    else if (_ct_match99.tag == 28)     {
         return 1;
     }
-    else if (_ct_match29.tag == 0)     {
+    else if (_ct_match99.tag == 0)     {
         return 0;
     }
-    else if (_ct_match29.tag == 1)     {
+    else if (_ct_match99.tag == 1)     {
         return 0;
     }
-    else if (_ct_match29.tag == 2)     {
+    else if (_ct_match99.tag == 2)     {
         return 0;
     }
-    else if (_ct_match29.tag == 3)     {
+    else if (_ct_match99.tag == 3)     {
         return 0;
     }
-    else if (_ct_match29.tag == 4)     {
+    else if (_ct_match99.tag == 4)     {
         return 0;
     }
-    else if (_ct_match29.tag == 5)     {
+    else if (_ct_match99.tag == 5)     {
         return 0;
     }
-    else if (_ct_match29.tag == 6)     {
+    else if (_ct_match99.tag == 6)     {
         return 0;
     }
-    else if (_ct_match29.tag == 7)     {
+    else if (_ct_match99.tag == 7)     {
         return 0;
     }
-    else if (_ct_match29.tag == 8)     {
+    else if (_ct_match99.tag == 8)     {
         return 0;
     }
-    else if (_ct_match29.tag == 9)     {
+    else if (_ct_match99.tag == 9)     {
         return 0;
     }
-    else if (_ct_match29.tag == 11)     {
+    else if (_ct_match99.tag == 11)     {
         return 0;
     }
-    else if (_ct_match29.tag == 12)     {
+    else if (_ct_match99.tag == 12)     {
         return 0;
     }
-    else if (_ct_match29.tag == 13)     {
+    else if (_ct_match99.tag == 13)     {
         return 0;
     }
-    else if (_ct_match29.tag == 14)     {
+    else if (_ct_match99.tag == 14)     {
         return 0;
     }
-    else if (_ct_match29.tag == 15)     {
+    else if (_ct_match99.tag == 15)     {
         return 0;
     }
-    else if (_ct_match29.tag == 16)     {
+    else if (_ct_match99.tag == 16)     {
         return 0;
     }
-    else if (_ct_match29.tag == 17)     {
+    else if (_ct_match99.tag == 17)     {
         return 0;
     }
-    else if (_ct_match29.tag == 18)     {
+    else if (_ct_match99.tag == 18)     {
         return 0;
     }
-    else if (_ct_match29.tag == 19)     {
+    else if (_ct_match99.tag == 19)     {
         return 0;
     }
-    else if (_ct_match29.tag == 20)     {
+    else if (_ct_match99.tag == 20)     {
         return 0;
     }
-    else if (_ct_match29.tag == 21)     {
+    else if (_ct_match99.tag == 21)     {
         return 0;
     }
-    else if (_ct_match29.tag == 22)     {
+    else if (_ct_match99.tag == 22)     {
         return 0;
     }
-    else if (_ct_match29.tag == 23)     {
+    else if (_ct_match99.tag == 23)     {
         return 0;
     }
-    else if (_ct_match29.tag == 27)     {
+    else if (_ct_match99.tag == 27)     {
         return 0;
     }
-    else if (_ct_match29.tag == 29)     {
+    else if (_ct_match99.tag == 29)     {
         return 0;
     }
-    else if (_ct_match29.tag == 30)     {
+    else if (_ct_match99.tag == 30)     {
         return 0;
     }
-    else if (_ct_match29.tag == 31)     {
+    else if (_ct_match99.tag == 31)     {
         return 0;
     }
-    else if (_ct_match29.tag == 32)     {
+    else if (_ct_match99.tag == 32)     {
         return 0;
     }
-    else if (_ct_match29.tag == 33)     {
+    else if (_ct_match99.tag == 33)     {
         return 0;
     }
-    else if (_ct_match29.tag == 34)     {
+    else if (_ct_match99.tag == 34)     {
         return 0;
     }
-    else if (_ct_match29.tag == 35)     {
+    else if (_ct_match99.tag == 35)     {
         return 0;
     }
-    else if (_ct_match29.tag == 36)     {
+    else if (_ct_match99.tag == 36)     {
         return 0;
     }
-    else if (_ct_match29.tag == 37)     {
+    else if (_ct_match99.tag == 37)     {
         return 0;
     }
-    else if (_ct_match29.tag == 38)     {
+    else if (_ct_match99.tag == 38)     {
         return 0;
     }
-    else if (_ct_match29.tag == 39)     {
+    else if (_ct_match99.tag == 39)     {
         return 0;
     }
-    else if (_ct_match29.tag == 40)     {
+    else if (_ct_match99.tag == 40)     {
         return 0;
     }
-    else if (_ct_match29.tag == 41)     {
+    else if (_ct_match99.tag == 41)     {
         return 0;
     }
-    else if (_ct_match29.tag == 42)     {
+    else if (_ct_match99.tag == 42)     {
         return 0;
     }
-    else if (_ct_match29.tag == 43)     {
+    else if (_ct_match99.tag == 43)     {
         return 0;
     }
-    else if (_ct_match29.tag == 44)     {
+    else if (_ct_match99.tag == 44)     {
         return 0;
     }
-    else if (_ct_match29.tag == 45)     {
+    else if (_ct_match99.tag == 45)     {
         return 0;
     }
-    else if (_ct_match29.tag == 46)     {
+    else if (_ct_match99.tag == 46)     {
         return 0;
     }
-    else if (_ct_match29.tag == 47)     {
+    else if (_ct_match99.tag == 47)     {
         return 0;
     }
-    else if (_ct_match29.tag == 48)     {
+    else if (_ct_match99.tag == 48)     {
         return 0;
     }
-    else if (_ct_match29.tag == 49)     {
+    else if (_ct_match99.tag == 49)     {
         return 0;
     }
-    else if (_ct_match29.tag == 50)     {
+    else if (_ct_match99.tag == 50)     {
         return 0;
     }
-    else if (_ct_match29.tag == 51)     {
+    else if (_ct_match99.tag == 51)     {
         return 0;
     }
-    else if (_ct_match29.tag == 52)     {
+    else if (_ct_match99.tag == 52)     {
         return 0;
     }
-    else if (_ct_match29.tag == 53)     {
+    else if (_ct_match99.tag == 53)     {
         return 0;
     }
-    else if (_ct_match29.tag == 54)     {
+    else if (_ct_match99.tag == 54)     {
         return 0;
     }
-    else if (_ct_match29.tag == 55)     {
+    else if (_ct_match99.tag == 55)     {
         return 0;
     }
-    else if (_ct_match29.tag == 56)     {
+    else if (_ct_match99.tag == 56)     {
         return 0;
     }
-    else if (_ct_match29.tag == 57)     {
+    else if (_ct_match99.tag == 57)     {
         return 0;
     }
-    else if (_ct_match29.tag == 58)     {
+    else if (_ct_match99.tag == 58)     {
         return 0;
     }
-    else if (_ct_match29.tag == 59)     {
+    else if (_ct_match99.tag == 59)     {
         return 0;
     }
-    else if (_ct_match29.tag == 60)     {
+    else if (_ct_match99.tag == 60)     {
         return 0;
     }
-    else if (_ct_match29.tag == 61)     {
+    else if (_ct_match99.tag == 61)     {
         return 0;
     }
-    else if (_ct_match29.tag == 62)     {
+    else if (_ct_match99.tag == 62)     {
         return 0;
     }
-    else if (_ct_match29.tag == 63)     {
+    else if (_ct_match99.tag == 63)     {
         return 0;
     }
-    else if (_ct_match29.tag == 64)     {
+    else if (_ct_match99.tag == 64)     {
         return 0;
     }
-    else if (_ct_match29.tag == 65)     {
+    else if (_ct_match99.tag == 65)     {
         return 0;
     }
-    else if (_ct_match29.tag == 66)     {
+    else if (_ct_match99.tag == 66)     {
         return 0;
     }
-    else if (_ct_match29.tag == 67)     {
+    else if (_ct_match99.tag == 67)     {
         return 0;
     }
-    else if (_ct_match29.tag == 68)     {
+    else if (_ct_match99.tag == 68)     {
         return 0;
     }
-    else if (_ct_match29.tag == 69)     {
+    else if (_ct_match99.tag == 69)     {
         return 0;
     }
-    else if (_ct_match29.tag == 70)     {
+    else if (_ct_match99.tag == 70)     {
         return 0;
     }
-    else if (_ct_match29.tag == 71)     {
+    else if (_ct_match99.tag == 71)     {
         return 0;
     }
-    else if (_ct_match29.tag == 72)     {
+    else if (_ct_match99.tag == 72)     {
         return 0;
     }
-    else if (_ct_match29.tag == 73)     {
+    else if (_ct_match99.tag == 73)     {
         return 0;
     }
-    else if (_ct_match29.tag == 74)     {
+    else if (_ct_match99.tag == 74)     {
         return 0;
     }
-    else if (_ct_match29.tag == 75)     {
+    else if (_ct_match99.tag == 75)     {
         return 0;
     }
-    else if (_ct_match29.tag == 76)     {
+    else if (_ct_match99.tag == 76)     {
         return 0;
     }
-    else if (_ct_match29.tag == 77)     {
+    else if (_ct_match99.tag == 77)     {
         return 0;
     }
-    else if (_ct_match29.tag == 78)     {
+    else if (_ct_match99.tag == 78)     {
         return 0;
     }
-    else if (_ct_match29.tag == 79)     {
+    else if (_ct_match99.tag == 79)     {
         return 0;
     }
-    else if (_ct_match29.tag == 80)     {
+    else if (_ct_match99.tag == 80)     {
         return 0;
     }
-    else if (_ct_match29.tag == 81)     {
+    else if (_ct_match99.tag == 81)     {
         return 0;
     }
-    else if (_ct_match29.tag == 82)     {
+    else if (_ct_match99.tag == 82)     {
         return 0;
     }
     else     {
@@ -1174,254 +1179,254 @@ static __attribute__((unused)) int ct_tc_mb_addr_ok(struct semantics_TypeCheck *
 /* selfhost/ct-ast/semantics/TypeInfer.h.ct:518 */
 static __attribute__((unused)) int ct_tc_mb_iface_array_ok(struct semantics_TypeCheck * self, int n) {
     int nk = (*ct_ast_arena_node(self->arena, n)).kind;
-    struct ast_NodeKind _ct_match30 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
-    if (_ct_match30.tag == 10)     {
+    struct ast_NodeKind _ct_match100 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
+    if (_ct_match100.tag == 10)     {
         return 1;
     }
-    else if (_ct_match30.tag == 0)     {
+    else if (_ct_match100.tag == 0)     {
         return 0;
     }
-    else if (_ct_match30.tag == 1)     {
+    else if (_ct_match100.tag == 1)     {
         return 0;
     }
-    else if (_ct_match30.tag == 2)     {
+    else if (_ct_match100.tag == 2)     {
         return 0;
     }
-    else if (_ct_match30.tag == 3)     {
+    else if (_ct_match100.tag == 3)     {
         return 0;
     }
-    else if (_ct_match30.tag == 4)     {
+    else if (_ct_match100.tag == 4)     {
         return 0;
     }
-    else if (_ct_match30.tag == 5)     {
+    else if (_ct_match100.tag == 5)     {
         return 0;
     }
-    else if (_ct_match30.tag == 6)     {
+    else if (_ct_match100.tag == 6)     {
         return 0;
     }
-    else if (_ct_match30.tag == 7)     {
+    else if (_ct_match100.tag == 7)     {
         return 0;
     }
-    else if (_ct_match30.tag == 8)     {
+    else if (_ct_match100.tag == 8)     {
         return 0;
     }
-    else if (_ct_match30.tag == 9)     {
+    else if (_ct_match100.tag == 9)     {
         return 0;
     }
-    else if (_ct_match30.tag == 11)     {
+    else if (_ct_match100.tag == 11)     {
         return 0;
     }
-    else if (_ct_match30.tag == 12)     {
+    else if (_ct_match100.tag == 12)     {
         return 0;
     }
-    else if (_ct_match30.tag == 13)     {
+    else if (_ct_match100.tag == 13)     {
         return 0;
     }
-    else if (_ct_match30.tag == 14)     {
+    else if (_ct_match100.tag == 14)     {
         return 0;
     }
-    else if (_ct_match30.tag == 15)     {
+    else if (_ct_match100.tag == 15)     {
         return 0;
     }
-    else if (_ct_match30.tag == 16)     {
+    else if (_ct_match100.tag == 16)     {
         return 0;
     }
-    else if (_ct_match30.tag == 17)     {
+    else if (_ct_match100.tag == 17)     {
         return 0;
     }
-    else if (_ct_match30.tag == 18)     {
+    else if (_ct_match100.tag == 18)     {
         return 0;
     }
-    else if (_ct_match30.tag == 19)     {
+    else if (_ct_match100.tag == 19)     {
         return 0;
     }
-    else if (_ct_match30.tag == 20)     {
+    else if (_ct_match100.tag == 20)     {
         return 0;
     }
-    else if (_ct_match30.tag == 21)     {
+    else if (_ct_match100.tag == 21)     {
         return 0;
     }
-    else if (_ct_match30.tag == 22)     {
+    else if (_ct_match100.tag == 22)     {
         return 0;
     }
-    else if (_ct_match30.tag == 23)     {
+    else if (_ct_match100.tag == 23)     {
         return 0;
     }
-    else if (_ct_match30.tag == 24)     {
+    else if (_ct_match100.tag == 24)     {
         return 0;
     }
-    else if (_ct_match30.tag == 25)     {
+    else if (_ct_match100.tag == 25)     {
         return 0;
     }
-    else if (_ct_match30.tag == 26)     {
+    else if (_ct_match100.tag == 26)     {
         return 0;
     }
-    else if (_ct_match30.tag == 27)     {
+    else if (_ct_match100.tag == 27)     {
         return 0;
     }
-    else if (_ct_match30.tag == 28)     {
+    else if (_ct_match100.tag == 28)     {
         return 0;
     }
-    else if (_ct_match30.tag == 29)     {
+    else if (_ct_match100.tag == 29)     {
         return 0;
     }
-    else if (_ct_match30.tag == 30)     {
+    else if (_ct_match100.tag == 30)     {
         return 0;
     }
-    else if (_ct_match30.tag == 31)     {
+    else if (_ct_match100.tag == 31)     {
         return 0;
     }
-    else if (_ct_match30.tag == 32)     {
+    else if (_ct_match100.tag == 32)     {
         return 0;
     }
-    else if (_ct_match30.tag == 33)     {
+    else if (_ct_match100.tag == 33)     {
         return 0;
     }
-    else if (_ct_match30.tag == 34)     {
+    else if (_ct_match100.tag == 34)     {
         return 0;
     }
-    else if (_ct_match30.tag == 35)     {
+    else if (_ct_match100.tag == 35)     {
         return 0;
     }
-    else if (_ct_match30.tag == 36)     {
+    else if (_ct_match100.tag == 36)     {
         return 0;
     }
-    else if (_ct_match30.tag == 37)     {
+    else if (_ct_match100.tag == 37)     {
         return 0;
     }
-    else if (_ct_match30.tag == 38)     {
+    else if (_ct_match100.tag == 38)     {
         return 0;
     }
-    else if (_ct_match30.tag == 39)     {
+    else if (_ct_match100.tag == 39)     {
         return 0;
     }
-    else if (_ct_match30.tag == 40)     {
+    else if (_ct_match100.tag == 40)     {
         return 0;
     }
-    else if (_ct_match30.tag == 41)     {
+    else if (_ct_match100.tag == 41)     {
         return 0;
     }
-    else if (_ct_match30.tag == 42)     {
+    else if (_ct_match100.tag == 42)     {
         return 0;
     }
-    else if (_ct_match30.tag == 43)     {
+    else if (_ct_match100.tag == 43)     {
         return 0;
     }
-    else if (_ct_match30.tag == 44)     {
+    else if (_ct_match100.tag == 44)     {
         return 0;
     }
-    else if (_ct_match30.tag == 45)     {
+    else if (_ct_match100.tag == 45)     {
         return 0;
     }
-    else if (_ct_match30.tag == 46)     {
+    else if (_ct_match100.tag == 46)     {
         return 0;
     }
-    else if (_ct_match30.tag == 47)     {
+    else if (_ct_match100.tag == 47)     {
         return 0;
     }
-    else if (_ct_match30.tag == 48)     {
+    else if (_ct_match100.tag == 48)     {
         return 0;
     }
-    else if (_ct_match30.tag == 49)     {
+    else if (_ct_match100.tag == 49)     {
         return 0;
     }
-    else if (_ct_match30.tag == 50)     {
+    else if (_ct_match100.tag == 50)     {
         return 0;
     }
-    else if (_ct_match30.tag == 51)     {
+    else if (_ct_match100.tag == 51)     {
         return 0;
     }
-    else if (_ct_match30.tag == 52)     {
+    else if (_ct_match100.tag == 52)     {
         return 0;
     }
-    else if (_ct_match30.tag == 53)     {
+    else if (_ct_match100.tag == 53)     {
         return 0;
     }
-    else if (_ct_match30.tag == 54)     {
+    else if (_ct_match100.tag == 54)     {
         return 0;
     }
-    else if (_ct_match30.tag == 55)     {
+    else if (_ct_match100.tag == 55)     {
         return 0;
     }
-    else if (_ct_match30.tag == 56)     {
+    else if (_ct_match100.tag == 56)     {
         return 0;
     }
-    else if (_ct_match30.tag == 57)     {
+    else if (_ct_match100.tag == 57)     {
         return 0;
     }
-    else if (_ct_match30.tag == 58)     {
+    else if (_ct_match100.tag == 58)     {
         return 0;
     }
-    else if (_ct_match30.tag == 59)     {
+    else if (_ct_match100.tag == 59)     {
         return 0;
     }
-    else if (_ct_match30.tag == 60)     {
+    else if (_ct_match100.tag == 60)     {
         return 0;
     }
-    else if (_ct_match30.tag == 61)     {
+    else if (_ct_match100.tag == 61)     {
         return 0;
     }
-    else if (_ct_match30.tag == 62)     {
+    else if (_ct_match100.tag == 62)     {
         return 0;
     }
-    else if (_ct_match30.tag == 63)     {
+    else if (_ct_match100.tag == 63)     {
         return 0;
     }
-    else if (_ct_match30.tag == 64)     {
+    else if (_ct_match100.tag == 64)     {
         return 0;
     }
-    else if (_ct_match30.tag == 65)     {
+    else if (_ct_match100.tag == 65)     {
         return 0;
     }
-    else if (_ct_match30.tag == 66)     {
+    else if (_ct_match100.tag == 66)     {
         return 0;
     }
-    else if (_ct_match30.tag == 67)     {
+    else if (_ct_match100.tag == 67)     {
         return 0;
     }
-    else if (_ct_match30.tag == 68)     {
+    else if (_ct_match100.tag == 68)     {
         return 0;
     }
-    else if (_ct_match30.tag == 69)     {
+    else if (_ct_match100.tag == 69)     {
         return 0;
     }
-    else if (_ct_match30.tag == 70)     {
+    else if (_ct_match100.tag == 70)     {
         return 0;
     }
-    else if (_ct_match30.tag == 71)     {
+    else if (_ct_match100.tag == 71)     {
         return 0;
     }
-    else if (_ct_match30.tag == 72)     {
+    else if (_ct_match100.tag == 72)     {
         return 0;
     }
-    else if (_ct_match30.tag == 73)     {
+    else if (_ct_match100.tag == 73)     {
         return 0;
     }
-    else if (_ct_match30.tag == 74)     {
+    else if (_ct_match100.tag == 74)     {
         return 0;
     }
-    else if (_ct_match30.tag == 75)     {
+    else if (_ct_match100.tag == 75)     {
         return 0;
     }
-    else if (_ct_match30.tag == 76)     {
+    else if (_ct_match100.tag == 76)     {
         return 0;
     }
-    else if (_ct_match30.tag == 77)     {
+    else if (_ct_match100.tag == 77)     {
         return 0;
     }
-    else if (_ct_match30.tag == 78)     {
+    else if (_ct_match100.tag == 78)     {
         return 0;
     }
-    else if (_ct_match30.tag == 79)     {
+    else if (_ct_match100.tag == 79)     {
         return 0;
     }
-    else if (_ct_match30.tag == 80)     {
+    else if (_ct_match100.tag == 80)     {
         return 0;
     }
-    else if (_ct_match30.tag == 81)     {
+    else if (_ct_match100.tag == 81)     {
         return 0;
     }
-    else if (_ct_match30.tag == 82)     {
+    else if (_ct_match100.tag == 82)     {
         return 0;
     }
     else     {
@@ -1453,8 +1458,8 @@ int ct_semantics_tc_maybe_box(struct semantics_TypeCheck * self, int n, const ch
     nk = (*ct_ast_arena_node(self->arena, n)).kind;
     mptr = 0;
     iname = "";
-    struct ast_NodeKind _ct_match31 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
-    if (_ct_match31.tag == 34)     {
+    struct ast_NodeKind _ct_match101 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
+    if (_ct_match101.tag == 34)     {
         if (strcmp((*ct_ast_arena_node(self->arena, n)).text, trait) != 0)         {
             return ct_semantics_tc_fail(self, "interface type mismatch");
         }
@@ -1469,174 +1474,174 @@ int ct_semantics_tc_maybe_box(struct semantics_TypeCheck * self, int n, const ch
         (*ct_ast_arena_node(self->arena, bnode)).a = n;
         return bnode;
     }
-    else if (_ct_match31.tag == 10)     {
+    else if (_ct_match101.tag == 10)     {
         iname = (*ct_ast_arena_node(self->arena, n)).text2;
     }
-    else if (_ct_match31.tag == 27)     {
+    else if (_ct_match101.tag == 27)     {
         if ((*ct_ast_arena_node(self->arena, (*ct_ast_arena_node(self->arena, n)).a)).kind == N_VAR)         {
             iname = (*ct_ast_arena_node(self->arena, (*ct_ast_arena_node(self->arena, n)).a)).text2;
             mptr = 1;
         }
     }
-    else if (_ct_match31.tag == 0)     {
+    else if (_ct_match101.tag == 0)     {
     }
-    else if (_ct_match31.tag == 1)     {
+    else if (_ct_match101.tag == 1)     {
     }
-    else if (_ct_match31.tag == 2)     {
+    else if (_ct_match101.tag == 2)     {
     }
-    else if (_ct_match31.tag == 3)     {
+    else if (_ct_match101.tag == 3)     {
     }
-    else if (_ct_match31.tag == 4)     {
+    else if (_ct_match101.tag == 4)     {
     }
-    else if (_ct_match31.tag == 5)     {
+    else if (_ct_match101.tag == 5)     {
     }
-    else if (_ct_match31.tag == 6)     {
+    else if (_ct_match101.tag == 6)     {
     }
-    else if (_ct_match31.tag == 7)     {
+    else if (_ct_match101.tag == 7)     {
     }
-    else if (_ct_match31.tag == 8)     {
+    else if (_ct_match101.tag == 8)     {
     }
-    else if (_ct_match31.tag == 9)     {
+    else if (_ct_match101.tag == 9)     {
     }
-    else if (_ct_match31.tag == 11)     {
+    else if (_ct_match101.tag == 11)     {
     }
-    else if (_ct_match31.tag == 12)     {
+    else if (_ct_match101.tag == 12)     {
     }
-    else if (_ct_match31.tag == 13)     {
+    else if (_ct_match101.tag == 13)     {
     }
-    else if (_ct_match31.tag == 14)     {
+    else if (_ct_match101.tag == 14)     {
     }
-    else if (_ct_match31.tag == 15)     {
+    else if (_ct_match101.tag == 15)     {
     }
-    else if (_ct_match31.tag == 16)     {
+    else if (_ct_match101.tag == 16)     {
     }
-    else if (_ct_match31.tag == 17)     {
+    else if (_ct_match101.tag == 17)     {
     }
-    else if (_ct_match31.tag == 18)     {
+    else if (_ct_match101.tag == 18)     {
     }
-    else if (_ct_match31.tag == 19)     {
+    else if (_ct_match101.tag == 19)     {
     }
-    else if (_ct_match31.tag == 20)     {
+    else if (_ct_match101.tag == 20)     {
     }
-    else if (_ct_match31.tag == 21)     {
+    else if (_ct_match101.tag == 21)     {
     }
-    else if (_ct_match31.tag == 22)     {
+    else if (_ct_match101.tag == 22)     {
     }
-    else if (_ct_match31.tag == 23)     {
+    else if (_ct_match101.tag == 23)     {
     }
-    else if (_ct_match31.tag == 24)     {
+    else if (_ct_match101.tag == 24)     {
     }
-    else if (_ct_match31.tag == 25)     {
+    else if (_ct_match101.tag == 25)     {
     }
-    else if (_ct_match31.tag == 26)     {
+    else if (_ct_match101.tag == 26)     {
     }
-    else if (_ct_match31.tag == 28)     {
+    else if (_ct_match101.tag == 28)     {
     }
-    else if (_ct_match31.tag == 29)     {
+    else if (_ct_match101.tag == 29)     {
     }
-    else if (_ct_match31.tag == 30)     {
+    else if (_ct_match101.tag == 30)     {
     }
-    else if (_ct_match31.tag == 31)     {
+    else if (_ct_match101.tag == 31)     {
     }
-    else if (_ct_match31.tag == 32)     {
+    else if (_ct_match101.tag == 32)     {
     }
-    else if (_ct_match31.tag == 33)     {
+    else if (_ct_match101.tag == 33)     {
     }
-    else if (_ct_match31.tag == 35)     {
+    else if (_ct_match101.tag == 35)     {
     }
-    else if (_ct_match31.tag == 36)     {
+    else if (_ct_match101.tag == 36)     {
     }
-    else if (_ct_match31.tag == 37)     {
+    else if (_ct_match101.tag == 37)     {
     }
-    else if (_ct_match31.tag == 38)     {
+    else if (_ct_match101.tag == 38)     {
     }
-    else if (_ct_match31.tag == 39)     {
+    else if (_ct_match101.tag == 39)     {
     }
-    else if (_ct_match31.tag == 40)     {
+    else if (_ct_match101.tag == 40)     {
     }
-    else if (_ct_match31.tag == 41)     {
+    else if (_ct_match101.tag == 41)     {
     }
-    else if (_ct_match31.tag == 42)     {
+    else if (_ct_match101.tag == 42)     {
     }
-    else if (_ct_match31.tag == 43)     {
+    else if (_ct_match101.tag == 43)     {
     }
-    else if (_ct_match31.tag == 44)     {
+    else if (_ct_match101.tag == 44)     {
     }
-    else if (_ct_match31.tag == 45)     {
+    else if (_ct_match101.tag == 45)     {
     }
-    else if (_ct_match31.tag == 46)     {
+    else if (_ct_match101.tag == 46)     {
     }
-    else if (_ct_match31.tag == 47)     {
+    else if (_ct_match101.tag == 47)     {
     }
-    else if (_ct_match31.tag == 48)     {
+    else if (_ct_match101.tag == 48)     {
     }
-    else if (_ct_match31.tag == 49)     {
+    else if (_ct_match101.tag == 49)     {
     }
-    else if (_ct_match31.tag == 50)     {
+    else if (_ct_match101.tag == 50)     {
     }
-    else if (_ct_match31.tag == 51)     {
+    else if (_ct_match101.tag == 51)     {
     }
-    else if (_ct_match31.tag == 52)     {
+    else if (_ct_match101.tag == 52)     {
     }
-    else if (_ct_match31.tag == 53)     {
+    else if (_ct_match101.tag == 53)     {
     }
-    else if (_ct_match31.tag == 54)     {
+    else if (_ct_match101.tag == 54)     {
     }
-    else if (_ct_match31.tag == 55)     {
+    else if (_ct_match101.tag == 55)     {
     }
-    else if (_ct_match31.tag == 56)     {
+    else if (_ct_match101.tag == 56)     {
     }
-    else if (_ct_match31.tag == 57)     {
+    else if (_ct_match101.tag == 57)     {
     }
-    else if (_ct_match31.tag == 58)     {
+    else if (_ct_match101.tag == 58)     {
     }
-    else if (_ct_match31.tag == 59)     {
+    else if (_ct_match101.tag == 59)     {
     }
-    else if (_ct_match31.tag == 60)     {
+    else if (_ct_match101.tag == 60)     {
     }
-    else if (_ct_match31.tag == 61)     {
+    else if (_ct_match101.tag == 61)     {
     }
-    else if (_ct_match31.tag == 62)     {
+    else if (_ct_match101.tag == 62)     {
     }
-    else if (_ct_match31.tag == 63)     {
+    else if (_ct_match101.tag == 63)     {
     }
-    else if (_ct_match31.tag == 64)     {
+    else if (_ct_match101.tag == 64)     {
     }
-    else if (_ct_match31.tag == 65)     {
+    else if (_ct_match101.tag == 65)     {
     }
-    else if (_ct_match31.tag == 66)     {
+    else if (_ct_match101.tag == 66)     {
     }
-    else if (_ct_match31.tag == 67)     {
+    else if (_ct_match101.tag == 67)     {
     }
-    else if (_ct_match31.tag == 68)     {
+    else if (_ct_match101.tag == 68)     {
     }
-    else if (_ct_match31.tag == 69)     {
+    else if (_ct_match101.tag == 69)     {
     }
-    else if (_ct_match31.tag == 70)     {
+    else if (_ct_match101.tag == 70)     {
     }
-    else if (_ct_match31.tag == 71)     {
+    else if (_ct_match101.tag == 71)     {
     }
-    else if (_ct_match31.tag == 72)     {
+    else if (_ct_match101.tag == 72)     {
     }
-    else if (_ct_match31.tag == 73)     {
+    else if (_ct_match101.tag == 73)     {
     }
-    else if (_ct_match31.tag == 74)     {
+    else if (_ct_match101.tag == 74)     {
     }
-    else if (_ct_match31.tag == 75)     {
+    else if (_ct_match101.tag == 75)     {
     }
-    else if (_ct_match31.tag == 76)     {
+    else if (_ct_match101.tag == 76)     {
     }
-    else if (_ct_match31.tag == 77)     {
+    else if (_ct_match101.tag == 77)     {
     }
-    else if (_ct_match31.tag == 78)     {
+    else if (_ct_match101.tag == 78)     {
     }
-    else if (_ct_match31.tag == 79)     {
+    else if (_ct_match101.tag == 79)     {
     }
-    else if (_ct_match31.tag == 80)     {
+    else if (_ct_match101.tag == 80)     {
     }
-    else if (_ct_match31.tag == 81)     {
+    else if (_ct_match101.tag == 81)     {
     }
-    else if (_ct_match31.tag == 82)     {
+    else if (_ct_match101.tag == 82)     {
     }
     else     {
     }
@@ -1753,7 +1758,8 @@ const char * ct_semantics_tc_inst_method_ret_text(struct semantics_TypeCheck * s
         return (const char *)(0);
     }
     base = (ibase + 7);
-    inst = ct_symbols_ct_inst_find(base);
+    struct symbols_AdtTable * _ct_tmp102 = ct_symbols_sym_adt_of(self->sym);
+    inst = _ct_tmp102->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp102->regs->inst, base);
     if (inst < 0)     {
         int ni2;
         int mi2;
@@ -1793,12 +1799,13 @@ const char * ct_semantics_tc_inst_method_ret_text(struct semantics_TypeCheck * s
         return (const char *)(0);
     }
     m = (-1);
-    im = ct_symbols_ct_impls((&nimpls));
+    struct symbols_AdtTable * _ct_tmp103 = ct_symbols_sym_adt_of(self->sym);
+    im = _ct_tmp103->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp103->regs->impl, (&nimpls));
     for (ii = 0; ((im && (ii < nimpls)) && (m < 0)); ii++)     {
         if (im[ii].use[0])         {
             continue;
         }
-        if ((!ct_symbols_ct_impl_matches(ii, inst)))         {
+        if ((!ct_symbols_sym_adt_of(self->sym)->regs->impl.__symbols_implops_vptr->ct_impl_matches(&ct_symbols_sym_adt_of(self->sym)->regs->impl, ii, inst)))         {
             continue;
         }
         for (ni = (*ct_ast_arena_node(self->arena, im[ii].node)).a; ni >= 0; ni = (*ct_ast_arena_node(self->arena, ni)).next)         {
@@ -1812,9 +1819,11 @@ const char * ct_semantics_tc_inst_method_ret_text(struct semantics_TypeCheck * s
         return (const char *)(0);
     }
     ret = (*ct_ast_arena_node(self->arena, m)).text;
-    ins = ct_symbols_ct_insts((&k));
+    struct symbols_AdtTable * _ct_tmp104 = ct_symbols_sym_adt_of(self->sym);
+    ins = _ct_tmp104->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp104->regs->inst, (&k));
     ti = ins[inst].tmpl_row;
-    tp = ct_symbols_ct_tmpls((&tn));
+    struct symbols_AdtTable * _ct_tmp105 = ct_symbols_sym_adt_of(self->sym);
+    tp = _ct_tmp105->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp105->regs->tmpl, (&tn));
     if (((ti >= 0) && tp))     {
         for (j = 0; j < tp[ti].ntparams; j++)         {
             if (j >= ins[inst].nargs)             {

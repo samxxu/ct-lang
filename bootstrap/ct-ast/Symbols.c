@@ -65,13 +65,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -85,6 +86,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -453,23 +458,6 @@ struct symbols_MethOps_iface {
     const struct symbols_MethOps_vtbl *vt;
 };
 
-struct symbols_StructOps_vtbl {
-    int (*find_struct)(void *, const char *);
-    int (*sindex_build)(void *);
-    void (*sindex_put)(void *, int);
-    void (*sindex_drop)(void *);
-    int (*add_struct)(void *, const char *);
-    struct symbols_StructDef * (*struct_at)(void *, int);
-    struct symbols_Field * (*struct_field_at)(void *, int, int);
-    int (*ensure_struct_capacity)(void *, int);
-    int (*ensure_struct_field_capacity)(void *, int, int);
-    int (*add_struct_inst)(void *, const char *);
-};
-struct symbols_StructOps_iface {
-    void *self;
-    const struct symbols_StructOps_vtbl *vt;
-};
-
 struct symbols_FnOps_vtbl {
     int (*find_func)(void *, const char *);
     int (*resolve_func)(void *, const char *);
@@ -510,10 +498,14 @@ static const struct symbols_TypeOps_vtbl ct_symbols_TypeTable_symbols_TypeOps_vt
 static const struct symbols_NameOps_vtbl ct_symbols_BareTable_symbols_NameOps_vtable __attribute__((unused));
 static const struct symbols_TraitOps_vtbl ct_symbols_AliasTable_symbols_TraitOps_vtable __attribute__((unused));
 static const struct symbols_MethOps_vtbl ct_symbols_ImportAliasTable_symbols_MethOps_vtable __attribute__((unused));
-static const struct symbols_StructOps_vtbl ct_symbols_AdtTable_symbols_StructOps_vtable __attribute__((unused));
+const struct symbols_StructOps_vtbl ct_symbols_AdtTable_symbols_StructOps_vtable;
 static const struct symbols_FnOps_vtbl ct_symbols_FnRegistry_symbols_FnOps_vtable __attribute__((unused));
 static const struct symbols_CNameOps_vtbl ct_symbols_CNameTable_symbols_CNameOps_vtable __attribute__((unused));
 static const struct symbols_TypeAliasOps_vtbl ct_symbols_Symbols_symbols_TypeAliasOps_vtable __attribute__((unused));
+const struct symbols_TmplOps_vtbl ct_symbols_TmplReg_symbols_TmplOps_vtable;
+const struct symbols_InstOps_vtbl ct_symbols_InstReg_symbols_InstOps_vtable;
+const struct symbols_ImplOps_vtbl ct_symbols_ImplReg_symbols_ImplOps_vtable;
+const struct symbols_AdtOps_vtbl ct_symbols_AdtReg_symbols_AdtOps_vtable;
 
 struct symbols_FnParam {
     const char * type;
@@ -569,6 +561,7 @@ struct symbols_Symbols {
     struct symbols_AdtTable adt;
     struct symbols_FnRegistry fns;
     struct symbols_CNameTable cnames;
+    struct symbols_Registries registries;
     const struct symbols_TypeAliasOps_vtbl *__symbols_typealiasops_vptr;
 };
 static __attribute__((unused)) unsigned ct_type_index_hash(const char *);
@@ -587,30 +580,8 @@ static __attribute__((unused)) struct symbols_Field * ct_field_rows_at(struct sy
 static __attribute__((unused)) int ct_field_rows_push(struct symbols_FieldSet *, struct symbols_Field);
 static __attribute__((unused)) struct symbols_StructDef * ct_struct_rows_at(struct symbols_StructTable *, int);
 static __attribute__((unused)) int ct_struct_rows_push(struct symbols_StructTable *, struct symbols_StructDef);
-struct symbols_StructTmpl * ct_symbols_ct_tmpls(int *);
-struct symbols_StructInst * ct_symbols_ct_insts(int *);
-struct symbols_StructImpl * ct_symbols_ct_impls(int *);
-int ct_symbols_ct_impl_find(const char *, int, int, char * *, const char *);
-int ct_symbols_ct_impl_add(const char *, int, char * *, int, char * *, const char *, int, int, int);
-int ct_symbols_ct_impl_matches(int, int);
-int ct_symbols_ct_method_bind(int, int, char * *, char * *, int);
-int ct_symbols_ct_tmpl_find(const char *, int);
-int ct_symbols_ct_tmpl_add(const char *, const char *, int, char * *, char * *, int, int, const char *, int);
-int ct_symbols_ct_inst_find(const char *);
 int ct_symbols_ct_struct_mixed_vis(struct symbols_Symbols *, int);
-int ct_symbols_ct_inst_add(const char *, const char *, int, char * *, char * *, int, int, struct source_Pos);
-int ct_symbols_ct_inst_resolve(const char *, char *, int);
-struct symbols_Adt * ct_symbols_ct_adts(int *);
-int ct_symbols_ct_adt_find(const char *);
-int ct_symbols_ct_adt_from_type(const char *);
-int ct_symbols_ct_adt_add(const char *, const char *, int, int, const char *, int);
-int ct_symbols_ct_adt_add_variant(int, const char *, const char *, struct source_Pos);
-int ct_symbols_ct_adt_add_field(int, int, const char *, const char *);
-int ct_symbols_ct_adt_variant(int, const char *);
-int ct_symbols_ct_adt_has_variant(int, const char *);
-int ct_symbols_ct_adt_set_template(int, int);
-int ct_symbols_ct_adt_add_tparam(int, const char *);
-int ct_symbols_ct_adt_inst_add(int, const char *, int, char * *);
+int ct_symbols_ct_adt_from_type(struct symbols_Symbols *, const char *);
 struct symbols_Scope * ct_symbols_sym_scope_of(struct symbols_Symbols *);
 struct symbols_ParseCtx * ct_symbols_sym_ctx_of(struct symbols_Symbols *);
 struct symbols_TypeTable * ct_symbols_sym_types_of(struct symbols_Symbols *);
@@ -620,7 +591,8 @@ struct symbols_ImportAliasTable * ct_symbols_sym_imports_of(struct symbols_Symbo
 struct symbols_AdtTable * ct_symbols_sym_adt_of(struct symbols_Symbols *);
 struct symbols_FnRegistry * ct_symbols_sym_fns_of(struct symbols_Symbols *);
 struct symbols_CNameTable * ct_symbols_sym_cnames_of(struct symbols_Symbols *);
-struct symbols_Symbols * ct_symbols_symbols_get(void);
+struct symbols_Symbols * ct_symbols_symbols_new(void);
+
 int ct_symbols_sym_fn_find(struct symbols_Symbols *, const char *);
 int ct_symbols_sym_fn_ensure_capacity(struct symbols_Symbols *, int);
 struct symbols_Fn * ct_symbols_sym_fn_at(struct symbols_Symbols *, int);
@@ -709,21 +681,22 @@ const char * ct_symbols_sym_adt_method_trait_amb_text(struct symbols_Symbols *, 
 static __attribute__((unused)) struct symbols_FnParam * ct_sym_fn_param_row(struct symbols_Symbols *, int, int);
 static __attribute__((unused)) struct symbols_Var * ct_sym_scope_var_row(struct symbols_Symbols *, const char *);
 static __attribute__((unused)) const char * ct_sym_adt_recv_key(struct symbols_Symbols *, const char *);
-static __attribute__((unused)) int ct_tmpls_grow(int);
-static __attribute__((unused)) int ct_insts_grow(int);
-static __attribute__((unused)) int ct_impls_grow(int);
+
+static __attribute__((unused)) int ct_tmpl_reg_grow(struct symbols_TmplReg *, int);
+static __attribute__((unused)) int ct_inst_reg_grow(struct symbols_InstReg *, int);
+static __attribute__((unused)) int ct_impl_reg_grow(struct symbols_ImplReg *, int);
 static __attribute__((unused)) int ct_impl_tparam(struct symbols_StructImpl *, const char *);
-static __attribute__((unused)) int ct_impl_match(int, const char *, const char *, const char *, char * *, int *, int);
-static __attribute__((unused)) int ct_adt_ensure(int);
-static __attribute__((unused)) int ct_adt_ensure_variants(int, int);
-static __attribute__((unused)) int ct_adt_ensure_fields(int, int, int);
+static __attribute__((unused)) int ct_impl_match(struct symbols_Symbols *, int, const char *, const char *, const char *, char * *, int *, int);
+static __attribute__((unused)) int ct_adt_reg_ensure(struct symbols_AdtReg *, int);
+static __attribute__((unused)) int ct_adt_reg_ensure_variants(struct symbols_AdtReg *, int, int);
+static __attribute__((unused)) int ct_adt_reg_ensure_fields(struct symbols_AdtReg *, int, int, int);
 const char * ct_symbols_MethodSig_type_at(struct symbols_MethodSig *, int k);
 int ct_symbols_MethodSig_ann_at(struct symbols_MethodSig *, int k);
 int ct_symbols_MethodSig_has_params(struct symbols_MethodSig *);
 void ct_symbols_MethodSig_set_param(struct symbols_MethodSig *, int k, const char * type, int ann);
 struct symbols_Field * ct_symbols_StructDef_field_at(struct symbols_StructDef *, int i);
 struct symbols_Field * ct_symbols_StructTmpl_field_at(struct symbols_StructTmpl *, int i);
-static __attribute__((unused)) struct symbols_Symbols symbols_g_symbols = { .__symbols_typealiasops_vptr = &ct_symbols_Symbols_symbols_TypeAliasOps_vtable,
+static __attribute__((unused)) __attribute__((unused)) struct symbols_Symbols symbols_g_symbols_template = { .__symbols_typealiasops_vptr = &ct_symbols_Symbols_symbols_TypeAliasOps_vtable,
         .scope.__symbols_scopecoreops_vptr = &ct_symbols_Scope_symbols_ScopeCoreOps_vtable,
         .ctx.__symbols_declops_vptr = &ct_symbols_ParseCtx_symbols_DeclOps_vtable,
         .types.__symbols_typeops_vptr = &ct_symbols_TypeTable_symbols_TypeOps_vtable,
@@ -732,21 +705,14 @@ static __attribute__((unused)) struct symbols_Symbols symbols_g_symbols = { .__s
         .imports.__symbols_methops_vptr = &ct_symbols_ImportAliasTable_symbols_MethOps_vtable,
         .adt.__symbols_structops_vptr = &ct_symbols_AdtTable_symbols_StructOps_vtable,
         .fns.__symbols_fnops_vptr = &ct_symbols_FnRegistry_symbols_FnOps_vtable,
-        .cnames.__symbols_cnameops_vptr = &ct_symbols_CNameTable_symbols_CNameOps_vtable };
-static struct symbols_StructTmpl * symbols_g_tmpls;
-static int symbols_g_ntmpls;
-static int symbols_g_tmplscap;
-static struct symbols_StructInst * symbols_g_insts;
-static int symbols_g_ninsts;
-static int symbols_g_instscap;
-static struct symbols_StructImpl * symbols_g_impls;
-static int symbols_g_nimpls;
-static int symbols_g_implscap;
-static struct symbols_Adt * symbols_g_adts;
-static int symbols_g_nadts;
-static int symbols_g_adtcap;
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1642 */
-static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_grow(void *self) {
+        .cnames.__symbols_cnameops_vptr = &ct_symbols_CNameTable_symbols_CNameOps_vtable,
+         };
+static __attribute__((unused)) __attribute__((unused)) struct symbols_TmplReg symbols_g_tmpl_reg_template = { .__symbols_tmplops_vptr = &ct_symbols_TmplReg_symbols_TmplOps_vtable };
+static __attribute__((unused)) __attribute__((unused)) struct symbols_InstReg symbols_g_inst_reg_template = { .__symbols_instops_vptr = &ct_symbols_InstReg_symbols_InstOps_vtable };
+static __attribute__((unused)) __attribute__((unused)) struct symbols_ImplReg symbols_g_impl_reg_template = { .__symbols_implops_vptr = &ct_symbols_ImplReg_symbols_ImplOps_vtable };
+static __attribute__((unused)) __attribute__((unused)) struct symbols_AdtReg symbols_g_adt_reg_template = { .__symbols_adtops_vptr = &ct_symbols_AdtReg_symbols_AdtOps_vtable };
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1728 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_grow(void *self) {
     struct symbols_Scope *_self = self;
     if ((!_self->owner->fns.ftab))     {
         _self->owner->fns.ftab = (struct symbols_FnTable *)(calloc(1, sizeof(struct symbols_FnTable)));
@@ -817,8 +783,8 @@ static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_grow(vo
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1697 */
-static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_ensure_var_capacity(void *self, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1783 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_ensure_var_capacity(void *self, int need) {
     struct symbols_Scope *_self = self;
     struct symbols_Var z;
     if (need <= 0)     {
@@ -842,8 +808,8 @@ static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_ensure_
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1712 */
-static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_ensure_scope_capacity(void *self, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1798 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_ensure_scope_capacity(void *self, int need) {
     struct symbols_Scope *_self = self;
     if (need <= 0)     {
         return 0;
@@ -865,8 +831,8 @@ static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_ensure_
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1725 */
-static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_ensure_closure_capacity(void *self, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1811 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_ensure_closure_capacity(void *self, int need) {
     struct symbols_Scope *_self = self;
     int cap;
     struct symbols_Closure * grown;
@@ -894,8 +860,8 @@ static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_ensure_
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1743 */
-static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_push_scope(void *self) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1829 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_push_scope(void *self) {
     struct symbols_Scope *_self = self;
     (void)(_self);
     if (_self->__symbols_scopecoreops_vptr->ensure_scope_capacity(_self, (_self->owner->scope.nscope + 1)) != 0)     {
@@ -906,8 +872,8 @@ static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_push_sc
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1751 */
-static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_pop_scope(void *self) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1837 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_pop_scope(void *self) {
     struct symbols_Scope *_self = self;
     (void)(_self);
     if (_self->owner->scope.nscope <= 0)     {
@@ -918,8 +884,8 @@ static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_pop_sco
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1760 */
-static __attribute__((unused)) struct symbols_Var * ct_symbols_Scope_symbols_ScopeCoreOps_var_at(void *self, int i) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1846 */
+static __attribute__((unused)) __attribute__((unused)) struct symbols_Var * ct_symbols_Scope_symbols_ScopeCoreOps_var_at(void *self, int i) {
     struct symbols_Scope *_self = self;
     if (((!_self->owner->scope.vtab) || (i < 0)))     {
         return (struct symbols_Var *)(0);
@@ -927,8 +893,8 @@ static __attribute__((unused)) struct symbols_Var * ct_symbols_Scope_symbols_Sco
     return ct_var_rows_at(_self->owner->scope.vtab, i);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1767 */
-static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_scope_at(void *self, int i) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1853 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_scope_at(void *self, int i) {
     struct symbols_Scope *_self = self;
     int * p;
     if (((!_self->owner->scope.sstack) || (i < 0)))     {
@@ -938,8 +904,8 @@ static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_scope_a
     return (p ? (*p) : 0);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1774 */
-static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_closure_new(void *self, const char * owner) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1860 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_closure_new(void *self, const char * owner) {
     struct symbols_Scope *_self = self;
     struct symbols_Closure * c;
     int i;
@@ -968,8 +934,8 @@ static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_closure
     return _self->owner->scope.nclosure++;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1802 */
-static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_declare_var(void *self, const char * name, const char * type) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1888 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_declare_var(void *self, const char * name, const char * type) {
     struct symbols_Scope *_self = self;
     int i;
     struct symbols_Var * r;
@@ -1051,8 +1017,8 @@ static const struct symbols_ScopeCoreOps_vtbl ct_symbols_Scope_symbols_ScopeCore
     .declare_var = ct_symbols_Scope_symbols_ScopeCoreOps_declare_var
 };
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1865 */
-static __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_declare_global(void *self, const char * name, const char * type, const char * cname, const char * ns, int imported) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1951 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_declare_global(void *self, const char * name, const char * type, const char * cname, const char * ns, int imported) {
     struct symbols_ParseCtx *_self = self;
     int i;
     int k;
@@ -1128,8 +1094,8 @@ static __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_declare_g
     return i;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1929 */
-static __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_declare_const(void *self, const char * name, const char * cname, const char * ns, int imported) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2015 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_declare_const(void *self, const char * name, const char * cname, const char * ns, int imported) {
     struct symbols_ParseCtx *_self = self;
     int i;
     (void)(_self);
@@ -1141,18 +1107,18 @@ static __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_declare_c
     return i;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1938 */
-static __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_is_const_name(void *self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2024 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_is_const_name(void *self, const char * name) {
     struct symbols_ParseCtx *_self = self;
     struct symbols_Var * v;
     v = ct_sym_scope_var_row(_self->owner, name);
     return (v ? v->is_const : 0);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1944 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2030 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1954 */
-static __attribute__((unused)) const char * ct_symbols_ParseCtx_symbols_DeclOps_var_cname_text(void *self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2040 */
+static __attribute__((unused)) __attribute__((unused)) const char * ct_symbols_ParseCtx_symbols_DeclOps_var_cname_text(void *self, const char * name) {
     struct symbols_ParseCtx *_self = self;
     struct symbols_Var * v;
     v = ct_sym_scope_var_row(_self->owner, name);
@@ -1162,16 +1128,16 @@ static __attribute__((unused)) const char * ct_symbols_ParseCtx_symbols_DeclOps_
     return v->cname;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1961 */
-static __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_var_ambiguous(void *self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2047 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_var_ambiguous(void *self, const char * name) {
     struct symbols_ParseCtx *_self = self;
     struct symbols_Var * v;
     v = ct_sym_scope_var_row(_self->owner, name);
     return (v ? v->ambiguous : 0);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1967 */
-static __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_find_var(void *self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2053 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_find_var(void *self, const char * name) {
     struct symbols_ParseCtx *_self = self;
     int i;
     (void)(_self);
@@ -1183,8 +1149,8 @@ static __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_find_var(
     return (-1);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1975 */
-static __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_var_type(void *self, const char * name, char * out, int cap) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2061 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_var_type(void *self, const char * name, char * out, int cap) {
     struct symbols_ParseCtx *_self = self;
     struct symbols_Var * v;
     int w;
@@ -1199,8 +1165,8 @@ static __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_var_type(
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1985 */
-static __attribute__((unused)) const char * ct_symbols_ParseCtx_symbols_DeclOps_var_type_text(void *self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2071 */
+static __attribute__((unused)) __attribute__((unused)) const char * ct_symbols_ParseCtx_symbols_DeclOps_var_type_text(void *self, const char * name) {
     struct symbols_ParseCtx *_self = self;
     struct symbols_Var * v;
     v = ct_sym_scope_var_row(_self->owner, name);
@@ -1210,8 +1176,8 @@ static __attribute__((unused)) const char * ct_symbols_ParseCtx_symbols_DeclOps_
     return v->type;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1994 */
-static __attribute__((unused)) const char * ct_symbols_ParseCtx_symbols_DeclOps_find_qualified_global(void *self, const char * qual, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2080 */
+static __attribute__((unused)) __attribute__((unused)) const char * ct_symbols_ParseCtx_symbols_DeclOps_find_qualified_global(void *self, const char * qual, const char * name) {
     struct symbols_ParseCtx *_self = self;
     int i;
     (void)(_self);
@@ -1235,8 +1201,8 @@ static const struct symbols_DeclOps_vtbl ct_symbols_ParseCtx_symbols_DeclOps_vta
     .find_qualified_global = ct_symbols_ParseCtx_symbols_DeclOps_find_qualified_global
 };
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2007 */
-static __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_find_type(void *self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2093 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_find_type(void *self, const char * name) {
     struct symbols_TypeTable *_self = self;
     unsigned mask;
     unsigned h;
@@ -1267,8 +1233,8 @@ static __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_find_typ
     return (-1);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2029 */
-static __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_tindex_build(void *self) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2115 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_tindex_build(void *self) {
     struct symbols_TypeTable *_self = self;
     int cap;
     int i;
@@ -1289,8 +1255,8 @@ static __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_tindex_b
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2044 */
-static __attribute__((unused)) void ct_symbols_TypeTable_symbols_TypeOps_tindex_put(void *self, int ti) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2130 */
+static __attribute__((unused)) __attribute__((unused)) void ct_symbols_TypeTable_symbols_TypeOps_tindex_put(void *self, int ti) {
     struct symbols_TypeTable *_self = self;
     unsigned mask;
     unsigned h;
@@ -1313,16 +1279,16 @@ static __attribute__((unused)) void ct_symbols_TypeTable_symbols_TypeOps_tindex_
     }
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2060 */
-static __attribute__((unused)) void ct_symbols_TypeTable_symbols_TypeOps_tindex_drop(void *self) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2146 */
+static __attribute__((unused)) __attribute__((unused)) void ct_symbols_TypeTable_symbols_TypeOps_tindex_drop(void *self) {
     struct symbols_TypeTable *_self = self;
     free(_self->owner->types.tindex);
     _self->owner->types.tindex = 0;
     _self->owner->types.tindexcap = 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2066 */
-static __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_add_type(void *self, const char * name, int kind) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2152 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_add_type(void *self, const char * name, int kind) {
     struct symbols_TypeTable *_self = self;
     int i;
     (void)(_self);
@@ -1368,8 +1334,8 @@ static __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_add_type
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2107 */
-static __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_set_type_target(void *self, const char * name, const char * target) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2193 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_set_type_target(void *self, const char * name, const char * target) {
     struct symbols_TypeTable *_self = self;
     int i;
     i = _self->__symbols_typeops_vptr->find_type(_self, name);
@@ -1383,10 +1349,10 @@ static __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_set_type
     return 1;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2116 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2202 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2124 */
-static __attribute__((unused)) const char * ct_symbols_TypeTable_symbols_TypeOps_type_target_text(void *self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2210 */
+static __attribute__((unused)) __attribute__((unused)) const char * ct_symbols_TypeTable_symbols_TypeOps_type_target_text(void *self, const char * name) {
     struct symbols_TypeTable *_self = self;
     int i;
     i = _self->__symbols_typeops_vptr->find_type(_self, name);
@@ -1396,8 +1362,8 @@ static __attribute__((unused)) const char * ct_symbols_TypeTable_symbols_TypeOps
     return _self->owner->types.types[i].target;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2135 */
-static __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_ensure_type_capacity(void *self, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2221 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_ensure_type_capacity(void *self, int need) {
     struct symbols_TypeTable *_self = self;
     if (ct_sym_rows_ensure((void * *)((&_self->owner->types.types)), (&_self->owner->types.typecap), need, (int)(sizeof((*_self->owner->types.types))), MAX_TYPES) != 0)     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
@@ -1405,8 +1371,8 @@ static __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_ensure_t
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2145 */
-static __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_ensure_ginst_capacity(void *self, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2231 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_ensure_ginst_capacity(void *self, int need) {
     struct symbols_TypeTable *_self = self;
     int cap;
     struct symbols_GenericInst * grown;
@@ -1446,8 +1412,8 @@ static const struct symbols_TypeOps_vtbl ct_symbols_TypeTable_symbols_TypeOps_vt
     .ensure_ginst_capacity = ct_symbols_TypeTable_symbols_TypeOps_ensure_ginst_capacity
 };
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2169 */
-static __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_add_bare_type(void *self, const char * name, const char * full) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2255 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_add_bare_type(void *self, const char * name, const char * full) {
     struct symbols_BareTable *_self = self;
     int i;
     (void)(_self);
@@ -1477,8 +1443,8 @@ static __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_add_bare
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2191 */
-static __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_ensure_bare_capacity(void *self, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2277 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_ensure_bare_capacity(void *self, int need) {
     struct symbols_BareTable *_self = self;
     if (ct_sym_rows_ensure((void * *)((&_self->owner->bares.bares)), (&_self->owner->bares.tbcap), need, (int)(sizeof((*_self->owner->bares.bares))), MAX_EXPORTED_TYPES) != 0)     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
@@ -1486,8 +1452,8 @@ static __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_ensure_b
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2200 */
-static __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_resolve_type(void *self, const char * name, char * out, int cap) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2286 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_resolve_type(void *self, const char * name, char * out, int cap) {
     struct symbols_BareTable *_self = self;
     int w;
     int i;
@@ -1535,8 +1501,8 @@ static __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_resolve_
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2240 */
-static __attribute__((unused)) const char * ct_symbols_BareTable_symbols_NameOps_resolve_type_text(void *self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2326 */
+static __attribute__((unused)) __attribute__((unused)) const char * ct_symbols_BareTable_symbols_NameOps_resolve_type_text(void *self, const char * name) {
     struct symbols_BareTable *_self = self;
     int i;
     (void)(_self);
@@ -1569,8 +1535,8 @@ static __attribute__((unused)) const char * ct_symbols_BareTable_symbols_NameOps
     return ct_source_ct_intern(name);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2267 */
-static __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_ns_decl_name(void *self, const char * name, char * out, int cap) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2353 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_ns_decl_name(void *self, const char * name, char * out, int cap) {
     struct symbols_BareTable *_self = self;
     int w;
     (void)(_self);
@@ -1581,8 +1547,8 @@ static __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_ns_decl_
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2275 */
-static __attribute__((unused)) const char * ct_symbols_BareTable_symbols_NameOps_ns_decl_text(void *self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2361 */
+static __attribute__((unused)) __attribute__((unused)) const char * ct_symbols_BareTable_symbols_NameOps_ns_decl_text(void *self, const char * name) {
     struct symbols_BareTable *_self = self;
     if ((!name))     {
         name = "";
@@ -1593,8 +1559,8 @@ static __attribute__((unused)) const char * ct_symbols_BareTable_symbols_NameOps
     return ct_source_ct_intern_join(_self->owner->scope.ns, name);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2284 */
-static __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_add_alias(void *self, const char * name, const char * full) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2370 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_add_alias(void *self, const char * name, const char * full) {
     struct symbols_BareTable *_self = self;
     int i;
     (void)(_self);
@@ -1622,8 +1588,8 @@ static __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_add_alia
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2305 */
-static __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_ensure_alias_capacity(void *self, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2391 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_ensure_alias_capacity(void *self, int need) {
     struct symbols_BareTable *_self = self;
     if (ct_sym_rows_ensure((void * *)((&_self->owner->imports.aliases)), (&_self->owner->imports.aliascap), need, (int)(sizeof((*_self->owner->imports.aliases))), MAX_IMPORT_ALIASES) != 0)     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
@@ -1631,8 +1597,8 @@ static __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_ensure_a
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2312 */
-static __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_ensure_type_alias_capacity(void *self, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2398 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_ensure_type_alias_capacity(void *self, int need) {
     struct symbols_BareTable *_self = self;
     if (ct_sym_rows_ensure((void * *)((&_self->owner->aliases.taliases)), (&_self->owner->aliases.taliascap), need, (int)(sizeof((*_self->owner->aliases.taliases))), MAX_TYPE_ALIASES) != 0)     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
@@ -1640,8 +1606,8 @@ static __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_ensure_t
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2319 */
-static __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_ensure_global_type_alias_capacity(void *self, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2405 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_ensure_global_type_alias_capacity(void *self, int need) {
     struct symbols_BareTable *_self = self;
     if (ct_sym_rows_ensure((void * *)((&_self->owner->aliases.gtaliases)), (&_self->owner->aliases.gtaliascap), need, (int)(sizeof((*_self->owner->aliases.gtaliases))), MAX_GLOBAL_TYPE_ALIASES) != 0)     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
@@ -1662,8 +1628,8 @@ static const struct symbols_NameOps_vtbl ct_symbols_BareTable_symbols_NameOps_vt
     .ensure_global_type_alias_capacity = ct_symbols_BareTable_symbols_NameOps_ensure_global_type_alias_capacity
 };
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2329 */
-static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_find_trait(void *self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2415 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_find_trait(void *self, const char * name) {
     struct symbols_AliasTable *_self = self;
     int i;
     (void)(_self);
@@ -1675,8 +1641,8 @@ static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_find_t
     return (-1);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2337 */
-static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_add_trait(void *self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2423 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_add_trait(void *self, const char * name) {
     struct symbols_AliasTable *_self = self;
     int i;
     (void)(_self);
@@ -1706,8 +1672,8 @@ static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_add_tr
     return (_self->owner->adt.ntraits - 1);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2363 */
-static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_ensure_trait_table_capacity(void *self, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2449 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_ensure_trait_table_capacity(void *self, int need) {
     struct symbols_AliasTable *_self = self;
     int cap;
     struct symbols_Trait * grown;
@@ -1735,8 +1701,8 @@ static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_ensure
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2385 */
-static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_ensure_trait_capacity(void *self, int ti, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2471 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_ensure_trait_capacity(void *self, int ti, int need) {
     struct symbols_AliasTable *_self = self;
     int cap;
     struct symbols_MethodSig * grown;
@@ -1767,8 +1733,8 @@ static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_ensure
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2411 */
-static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_ensure_meth_param_capacity(void *self, int ti, int mi, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2497 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_ensure_meth_param_capacity(void *self, int ti, int mi, int need) {
     struct symbols_AliasTable *_self = self;
     struct symbols_MethParam p;
     struct symbols_MethParamSet * set;
@@ -1801,14 +1767,14 @@ static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_ensure
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2434 */
-static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_ensure_tmpl_field_capacity(void *self, int ti, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2520 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_ensure_tmpl_field_capacity(void *self, int ti, int need) {
     struct symbols_AliasTable *_self = self;
     int n;
     struct symbols_StructTmpl * t;
     struct symbols_Field z;
     (void)(_self);
-    t = ct_symbols_ct_tmpls((&n));
+    t = _self->owner->registries.tmpl.__symbols_tmplops_vptr->ct_tmpls(&_self->owner->registries.tmpl, (&n));
     if ((((!t) || (ti < 0)) || (ti >= n)))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "template table out of range");
     }
@@ -1833,8 +1799,8 @@ static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_ensure
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2454 */
-static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_trait_inst(void *self, const char * tname, int nargs, char * * args, char * * cargs, int owner) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2540 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_trait_inst(void *self, const char * tname, int nargs, char * * args, char * * cargs, int owner) {
     struct symbols_AliasTable *_self = self;
     const char * enc;
     int ti;
@@ -1987,8 +1953,8 @@ static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_trait_
     return ni;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2605 */
-static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_impl_use_concrete(void *self, const char * use, int nargs, char * * args, char * * cargs, int owner, char * out, int cap) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2691 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_impl_use_concrete(void *self, const char * use, int nargs, char * * args, char * * cargs, int owner, char * out, int cap) {
     struct symbols_AliasTable *_self = self;
     const char * tname;
     const char * enc;
@@ -2041,8 +2007,8 @@ static const struct symbols_TraitOps_vtbl ct_symbols_AliasTable_symbols_TraitOps
     .impl_use_concrete = ct_symbols_AliasTable_symbols_TraitOps_impl_use_concrete
 };
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2643 */
-static __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_add_meth_ann(void *self, const char * host, const char * name, const int * pann, int nparams, int variadic) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2729 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_add_meth_ann(void *self, const char * host, const char * name, const int * pann, int nparams, int variadic) {
     struct symbols_ImportAliasTable *_self = self;
     char key[160];
     int i;
@@ -2085,8 +2051,8 @@ static __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_a
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2679 */
-static __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_meth_variadic(void *self, const char * host, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2765 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_meth_variadic(void *self, const char * host, const char * name) {
     struct symbols_ImportAliasTable *_self = self;
     char key[160];
     int i;
@@ -2105,8 +2071,8 @@ static __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_m
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2698 */
-static __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_find_meth_ann(void *self, const char * host, const char * name, int * pann, int cap) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2784 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_find_meth_ann(void *self, const char * host, const char * name, int * pann, int cap) {
     struct symbols_ImportAliasTable *_self = self;
     char key[160];
     int i;
@@ -2130,8 +2096,8 @@ static __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_f
     return (-1);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2724 */
-static __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_ensure_meth_ann_capacity(void *self, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2810 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_ensure_meth_ann_capacity(void *self, int need) {
     struct symbols_ImportAliasTable *_self = self;
     int cap;
     struct symbols_MethAnn * grown;
@@ -2158,8 +2124,8 @@ static __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_e
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2742 */
-static __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_ensure_meth_ann_param_capacity(void *self, int mi, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2828 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_ensure_meth_ann_param_capacity(void *self, int mi, int need) {
     struct symbols_ImportAliasTable *_self = self;
     int cap;
     char * anns;
@@ -2189,8 +2155,8 @@ static __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_e
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2762 */
-static __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_method_trait(void *self, const char * stype, const char * method, char * tout, int tcap) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2848 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_method_trait(void *self, const char * stype, const char * method, char * tout, int tcap) {
     struct symbols_ImportAliasTable *_self = self;
     const char * key;
     int s;
@@ -2224,8 +2190,8 @@ static __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_m
     return (-1);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2788 */
-static __attribute__((unused)) const char * ct_symbols_ImportAliasTable_symbols_MethOps_method_trait_text(void *self, const char * stype, const char * method) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2874 */
+static __attribute__((unused)) __attribute__((unused)) const char * ct_symbols_ImportAliasTable_symbols_MethOps_method_trait_text(void *self, const char * stype, const char * method) {
     struct symbols_ImportAliasTable *_self = self;
     const char * key;
     int s;
@@ -2254,8 +2220,8 @@ static __attribute__((unused)) const char * ct_symbols_ImportAliasTable_symbols_
     return (const char *)(0);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2807 */
-static __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_method_trait_amb(void *self, const char * stype, const char * method, const char * first, char * other, int ocap) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2893 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_method_trait_amb(void *self, const char * stype, const char * method, const char * first, char * other, int ocap) {
     struct symbols_ImportAliasTable *_self = self;
     const char * o;
     int w;
@@ -2270,8 +2236,8 @@ static __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_m
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2824 */
-static __attribute__((unused)) const char * ct_symbols_ImportAliasTable_symbols_MethOps_method_trait_amb_text(void *self, const char * stype, const char * method, const char * first) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2910 */
+static __attribute__((unused)) __attribute__((unused)) const char * ct_symbols_ImportAliasTable_symbols_MethOps_method_trait_amb_text(void *self, const char * stype, const char * method, const char * first) {
     struct symbols_ImportAliasTable *_self = self;
     const char * key;
     int s;
@@ -2315,8 +2281,8 @@ static const struct symbols_MethOps_vtbl ct_symbols_ImportAliasTable_symbols_Met
     .method_trait_amb_text = ct_symbols_ImportAliasTable_symbols_MethOps_method_trait_amb_text
 };
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2848 */
-static __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_find_struct(void *self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2934 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_find_struct(void *self, const char * name) {
     struct symbols_AdtTable *_self = self;
     unsigned mask;
     unsigned h;
@@ -2347,8 +2313,8 @@ static __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_find_st
     return (-1);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2870 */
-static __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_sindex_build(void *self) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2956 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_sindex_build(void *self) {
     struct symbols_AdtTable *_self = self;
     int cap;
     int i;
@@ -2369,8 +2335,8 @@ static __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_sindex_
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2885 */
-static __attribute__((unused)) void ct_symbols_AdtTable_symbols_StructOps_sindex_put(void *self, int si) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2971 */
+static __attribute__((unused)) __attribute__((unused)) void ct_symbols_AdtTable_symbols_StructOps_sindex_put(void *self, int si) {
     struct symbols_AdtTable *_self = self;
     unsigned mask;
     unsigned h;
@@ -2393,16 +2359,16 @@ static __attribute__((unused)) void ct_symbols_AdtTable_symbols_StructOps_sindex
     }
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2901 */
-static __attribute__((unused)) void ct_symbols_AdtTable_symbols_StructOps_sindex_drop(void *self) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2987 */
+static __attribute__((unused)) __attribute__((unused)) void ct_symbols_AdtTable_symbols_StructOps_sindex_drop(void *self) {
     struct symbols_AdtTable *_self = self;
     free(_self->owner->adt.sindex);
     _self->owner->adt.sindex = 0;
     _self->owner->adt.sindexcap = 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2907 */
-static __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_add_struct(void *self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:2993 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_add_struct(void *self, const char * name) {
     struct symbols_AdtTable *_self = self;
     int i;
     struct symbols_StructDef * r;
@@ -2454,8 +2420,8 @@ static __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_add_str
     return (_self->owner->adt.nstructs - 1);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2946 */
-static __attribute__((unused)) struct symbols_StructDef * ct_symbols_AdtTable_symbols_StructOps_struct_at(void *self, int i) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3032 */
+static __attribute__((unused)) __attribute__((unused)) struct symbols_StructDef * ct_symbols_AdtTable_symbols_StructOps_struct_at(void *self, int i) {
     struct symbols_AdtTable *_self = self;
     if (((!_self->owner->adt.stab) || (i < 0)))     {
         return (struct symbols_StructDef *)(0);
@@ -2463,8 +2429,8 @@ static __attribute__((unused)) struct symbols_StructDef * ct_symbols_AdtTable_sy
     return ct_struct_rows_at(_self->owner->adt.stab, i);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2953 */
-static __attribute__((unused)) struct symbols_Field * ct_symbols_AdtTable_symbols_StructOps_struct_field_at(void *self, int si, int fi) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3039 */
+static __attribute__((unused)) __attribute__((unused)) struct symbols_Field * ct_symbols_AdtTable_symbols_StructOps_struct_field_at(void *self, int si, int fi) {
     struct symbols_AdtTable *_self = self;
     struct symbols_StructDef * r;
     if (((si < 0) || (si >= _self->owner->adt.nstructs)))     {
@@ -2477,8 +2443,8 @@ static __attribute__((unused)) struct symbols_Field * ct_symbols_AdtTable_symbol
     return ct_field_rows_at(r->fset, fi);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2967 */
-static __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_ensure_struct_capacity(void *self, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3053 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_ensure_struct_capacity(void *self, int need) {
     struct symbols_AdtTable *_self = self;
     struct symbols_StructDef z;
     if (need <= 0)     {
@@ -2502,8 +2468,8 @@ static __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_ensure_
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:2985 */
-static __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_ensure_struct_field_capacity(void *self, int si, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3071 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_ensure_struct_field_capacity(void *self, int si, int need) {
     struct symbols_AdtTable *_self = self;
     struct symbols_StructDef * r;
     struct symbols_Field z;
@@ -2535,8 +2501,8 @@ static __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_ensure_
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3004 */
-static __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_add_struct_inst(void *self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3090 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_add_struct_inst(void *self, const char * name) {
     struct symbols_AdtTable *_self = self;
     int i;
     struct symbols_StructDef * r;
@@ -2560,7 +2526,7 @@ static __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_add_str
     return i;
 }
 
-static const struct symbols_StructOps_vtbl ct_symbols_AdtTable_symbols_StructOps_vtable __attribute__((unused)) = {
+const struct symbols_StructOps_vtbl ct_symbols_AdtTable_symbols_StructOps_vtable = {
     .find_struct = ct_symbols_AdtTable_symbols_StructOps_find_struct,
     .sindex_build = ct_symbols_AdtTable_symbols_StructOps_sindex_build,
     .sindex_put = ct_symbols_AdtTable_symbols_StructOps_sindex_put,
@@ -2573,8 +2539,8 @@ static const struct symbols_StructOps_vtbl ct_symbols_AdtTable_symbols_StructOps
     .add_struct_inst = ct_symbols_AdtTable_symbols_StructOps_add_struct_inst
 };
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3024 */
-static __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_find_func(void *self, const char * cname) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3110 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_find_func(void *self, const char * cname) {
     struct symbols_FnRegistry *_self = self;
     int i;
     (void)(_self);
@@ -2586,8 +2552,8 @@ static __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_find_func
     return (-1);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3036 */
-static __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_resolve_func(void *self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3122 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_resolve_func(void *self, const char * name) {
     struct symbols_FnRegistry *_self = self;
     const char * full;
     int i;
@@ -2622,8 +2588,8 @@ static __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_resolve_f
     return (-1);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3069 */
-static __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_ensure_fn_capacity(void *self, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3155 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_ensure_fn_capacity(void *self, int need) {
     struct symbols_FnRegistry *_self = self;
     struct symbols_Fn z;
     if (need <= 0)     {
@@ -2649,8 +2615,8 @@ static __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_ensure_fn
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3087 */
-static __attribute__((unused)) struct symbols_Fn * ct_symbols_FnRegistry_symbols_FnOps_fn_at(void *self, int i) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3173 */
+static __attribute__((unused)) __attribute__((unused)) struct symbols_Fn * ct_symbols_FnRegistry_symbols_FnOps_fn_at(void *self, int i) {
     struct symbols_FnRegistry *_self = self;
     if (((!_self->owner->fns.ftab) || (i < 0)))     {
         return (struct symbols_Fn *)(0);
@@ -2658,32 +2624,32 @@ static __attribute__((unused)) struct symbols_Fn * ct_symbols_FnRegistry_symbols
     return ct_fn_rows_at(_self->owner->fns.ftab, i);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3094 */
-static __attribute__((unused)) const char * ct_symbols_FnRegistry_symbols_FnOps_fn_ptype(void *self, int fi, int k) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3180 */
+static __attribute__((unused)) __attribute__((unused)) const char * ct_symbols_FnRegistry_symbols_FnOps_fn_ptype(void *self, int fi, int k) {
     struct symbols_FnRegistry *_self = self;
     struct symbols_FnParam * p;
     p = ct_sym_fn_param_row(_self->owner, fi, k);
     return (p ? p->type : "");
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3100 */
-static __attribute__((unused)) const char * ct_symbols_FnRegistry_symbols_FnOps_fn_pdim(void *self, int fi, int k) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3186 */
+static __attribute__((unused)) __attribute__((unused)) const char * ct_symbols_FnRegistry_symbols_FnOps_fn_pdim(void *self, int fi, int k) {
     struct symbols_FnRegistry *_self = self;
     struct symbols_FnParam * p;
     p = ct_sym_fn_param_row(_self->owner, fi, k);
     return (p ? p->dim : "");
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3106 */
-static __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_fn_pann(void *self, int fi, int k) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3192 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_fn_pann(void *self, int fi, int k) {
     struct symbols_FnRegistry *_self = self;
     struct symbols_FnParam * p;
     p = ct_sym_fn_param_row(_self->owner, fi, k);
     return (p ? (int)((unsigned char)(p->ann)) : 0);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3114 */
-static __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_fn_set_param(void *self, int fi, int k, const char * type, const char * dim, int ann) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3200 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_fn_set_param(void *self, int fi, int k, const char * type, const char * dim, int ann) {
     struct symbols_FnRegistry *_self = self;
     struct symbols_Fn * r;
     struct symbols_FnParam * p;
@@ -2704,8 +2670,8 @@ static __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_fn_set_pa
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3132 */
-static __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_fn_copy_row(void *self, int dst, int src) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3218 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_fn_copy_row(void *self, int dst, int src) {
     struct symbols_FnRegistry *_self = self;
     struct symbols_Fn * s;
     struct symbols_Fn * d;
@@ -2728,8 +2694,8 @@ static __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_fn_copy_r
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3151 */
-static __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_ensure_fn_param_capacity(void *self, int fi, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3237 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_ensure_fn_param_capacity(void *self, int fi, int need) {
     struct symbols_FnRegistry *_self = self;
     struct symbols_Fn * r;
     struct symbols_FnParam p;
@@ -2774,15 +2740,15 @@ static const struct symbols_FnOps_vtbl ct_symbols_FnRegistry_symbols_FnOps_vtabl
     .ensure_fn_param_capacity = ct_symbols_FnRegistry_symbols_FnOps_ensure_fn_param_capacity
 };
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3173 */
-static __attribute__((unused)) int ct_symbols_CNameTable_symbols_CNameOps_reserved_name(void *self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3259 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_CNameTable_symbols_CNameOps_reserved_name(void *self, const char * name) {
     struct symbols_CNameTable *_self = self;
     (void)(_self);
     return (name && (!strncmp(name, "__ct_", 5)));
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3181 */
-static __attribute__((unused)) const char * ct_symbols_CNameTable_symbols_CNameOps_unit_name(void *self) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3267 */
+static __attribute__((unused)) __attribute__((unused)) const char * ct_symbols_CNameTable_symbols_CNameOps_unit_name(void *self) {
     struct symbols_CNameTable *_self = self;
     const char * slash;
     (void)(_self);
@@ -2793,23 +2759,23 @@ static __attribute__((unused)) const char * ct_symbols_CNameTable_symbols_CNameO
     return (slash ? (slash + 1) : _self->owner->scope.path);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3191 */
-static __attribute__((unused)) int ct_symbols_CNameTable_symbols_CNameOps_fail(void *self, const char * msg) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3277 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_CNameTable_symbols_CNameOps_fail(void *self, const char * msg) {
     struct symbols_CNameTable *_self = self;
     (void)(_self);
     _self->owner->scope.errmsg = ct_source_ct_internf("%s", msg);
     return (-1);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3197 */
-static __attribute__((unused)) const char * ct_symbols_CNameTable_symbols_CNameOps_last_error(void *self) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3283 */
+static __attribute__((unused)) __attribute__((unused)) const char * ct_symbols_CNameTable_symbols_CNameOps_last_error(void *self) {
     struct symbols_CNameTable *_self = self;
     (void)(_self);
     return (_self->owner->scope.errmsg ? _self->owner->scope.errmsg : "");
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3205 */
-static __attribute__((unused)) const char * ct_symbols_CNameTable_symbols_CNameOps_cname_src(void *self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3291 */
+static __attribute__((unused)) __attribute__((unused)) const char * ct_symbols_CNameTable_symbols_CNameOps_cname_src(void *self, const char * name) {
     struct symbols_CNameTable *_self = self;
     if ((!name))     {
         name = "";
@@ -2820,8 +2786,8 @@ static __attribute__((unused)) const char * ct_symbols_CNameTable_symbols_CNameO
     return ct_source_ct_internf("%s::%s", _self->owner->scope.ns_src, name);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3211 */
-static __attribute__((unused)) int ct_symbols_CNameTable_symbols_CNameOps_ensure_cname_capacity(void *self, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3297 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_CNameTable_symbols_CNameOps_ensure_cname_capacity(void *self, int need) {
     struct symbols_CNameTable *_self = self;
     int cap;
     struct symbols_CNameRow * grown;
@@ -2848,8 +2814,8 @@ static __attribute__((unused)) int ct_symbols_CNameTable_symbols_CNameOps_ensure
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3231 */
-static __attribute__((unused)) void ct_symbols_CNameTable_symbols_CNameOps_cname_index_put(void *self, int ci) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3317 */
+static __attribute__((unused)) __attribute__((unused)) void ct_symbols_CNameTable_symbols_CNameOps_cname_index_put(void *self, int ci) {
     struct symbols_CNameTable *_self = self;
     unsigned mask;
     unsigned h;
@@ -2872,8 +2838,8 @@ static __attribute__((unused)) void ct_symbols_CNameTable_symbols_CNameOps_cname
     }
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3247 */
-static __attribute__((unused)) int ct_symbols_CNameTable_symbols_CNameOps_cname_reindex(void *self) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3333 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_CNameTable_symbols_CNameOps_cname_reindex(void *self) {
     struct symbols_CNameTable *_self = self;
     int cap;
     int i;
@@ -2894,8 +2860,8 @@ static __attribute__((unused)) int ct_symbols_CNameTable_symbols_CNameOps_cname_
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3267 */
-static __attribute__((unused)) int ct_symbols_CNameTable_symbols_CNameOps_cname_claim(void *self, const char * cname, const char * src, const char * file, int line, int space, int linkage) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3353 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_CNameTable_symbols_CNameOps_cname_claim(void *self, const char * cname, const char * src, const char * file, int line, int space, int linkage) {
     struct symbols_CNameTable *_self = self;
     unsigned mask;
     unsigned h;
@@ -2964,8 +2930,8 @@ static __attribute__((unused)) int ct_symbols_CNameTable_symbols_CNameOps_cname_
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3314 */
-static __attribute__((unused)) void ct_symbols_CNameTable_symbols_CNameOps_cname_reset(void *self) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3400 */
+static __attribute__((unused)) __attribute__((unused)) void ct_symbols_CNameTable_symbols_CNameOps_cname_reset(void *self) {
     struct symbols_CNameTable *_self = self;
     free(_self->owner->cnames.cindex);
     _self->owner->cnames.cindex = 0;
@@ -2989,8 +2955,8 @@ static const struct symbols_CNameOps_vtbl ct_symbols_CNameTable_symbols_CNameOps
     .cname_reset = ct_symbols_CNameTable_symbols_CNameOps_cname_reset
 };
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3327 */
-static __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_find_type_alias(void *self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3413 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_find_type_alias(void *self, const char * name) {
     struct symbols_Symbols *_self = self;
     int i;
     for (i = 0; i < _self->aliases.ntalias; i++)     {
@@ -3001,8 +2967,8 @@ static __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_find_
     return (-1);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3338 */
-static __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_begin_type_alias(void *self, const char * name, const char * path, int line, int is_pub, int owner) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3424 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_begin_type_alias(void *self, const char * name, const char * path, int line, int is_pub, int owner) {
     struct symbols_Symbols *_self = self;
     int i;
     if (_self->types.__symbols_typeops_vptr->find_type(&_self->types, name) >= 0)     {
@@ -3101,8 +3067,8 @@ static __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_begin
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3423 */
-static __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_finish_type_alias(void *self, const char * target) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3509 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_finish_type_alias(void *self, const char * target) {
     struct symbols_Symbols *_self = self;
     int i;
     int g;
@@ -3133,16 +3099,16 @@ static __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_finis
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3445 */
-static __attribute__((unused)) void ct_symbols_Symbols_symbols_TypeAliasOps_abort_type_alias(void *self) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3531 */
+static __attribute__((unused)) __attribute__((unused)) void ct_symbols_Symbols_symbols_TypeAliasOps_abort_type_alias(void *self) {
     struct symbols_Symbols *_self = self;
     if (_self->aliases.ntachain > 0)     {
         _self->aliases.ntachain--;
     }
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3453 */
-static __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_add_forward_type_alias(void *self, const char * name, const char * path, int line, int owner) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3539 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_add_forward_type_alias(void *self, const char * name, const char * path, int line, int owner) {
     struct symbols_Symbols *_self = self;
     int i;
     if (_self->__symbols_typealiasops_vptr->find_type_alias(_self, name) >= 0)     {
@@ -3171,8 +3137,8 @@ static __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_add_f
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3476 */
-static __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_add_visible_type_alias(void *self, const char * name, const char * target, const char * path, int line, int owner) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3562 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_add_visible_type_alias(void *self, const char * name, const char * target, const char * path, int line, int owner) {
     struct symbols_Symbols *_self = self;
     int i;
     for (i = 0; i < _self->aliases.ntalias; i++)     {
@@ -3215,8 +3181,8 @@ static __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_add_v
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3510 */
-static __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_find_global_type_alias(void *self, const char * name, char * path, int cap, int * line) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3596 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_find_global_type_alias(void *self, const char * name, char * path, int cap, int * line) {
     struct symbols_Symbols *_self = self;
     int i;
     for (i = 0; i < _self->aliases.ngtalias; i++)     {
@@ -3233,8 +3199,8 @@ static __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_find_
     return (-1);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3530 */
-static __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_expand_type_alias_text(void *self, const char * name, const char * * out) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3616 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_expand_type_alias_text(void *self, const char * name, const char * * out) {
     struct symbols_Symbols *_self = self;
     int i;
     int k;
@@ -3297,8 +3263,8 @@ static __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_expan
     return k;
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3583 */
-static __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_expand_type_text_text(void *self, const char * text, const char * * out) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3669 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_expand_type_text_text(void *self, const char * text, const char * * out) {
     struct symbols_Symbols *_self = self;
     int i = 0;
     int after_tag = 0;
@@ -3376,8 +3342,8 @@ static __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_expan
         return _self->cnames.__symbols_cnameops_vptr->fail(&_self->cnames, "out of memory");
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3640 */
-static __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_resolve_exported_type_aliases(void *self, int owner) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3726 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_Symbols_symbols_TypeAliasOps_resolve_exported_type_aliases(void *self, int owner) {
     struct symbols_Symbols *_self = self;
     int i;
     const char * out;
@@ -3419,6 +3385,883 @@ static const struct symbols_TypeAliasOps_vtbl ct_symbols_Symbols_symbols_TypeAli
     .expand_type_alias_text = ct_symbols_Symbols_symbols_TypeAliasOps_expand_type_alias_text,
     .expand_type_text_text = ct_symbols_Symbols_symbols_TypeAliasOps_expand_type_text_text,
     .resolve_exported_type_aliases = ct_symbols_Symbols_symbols_TypeAliasOps_resolve_exported_type_aliases
+};
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3968 */
+static __attribute__((unused)) __attribute__((unused)) struct symbols_StructTmpl * ct_symbols_TmplReg_symbols_TmplOps_ct_tmpls(void *self, int * n) {
+    struct symbols_TmplReg *_self = self;
+    if ((!_self->rows))     {
+        _self->rows = calloc(MAX_STRUCT_TPLS, sizeof((*_self->rows)));
+        if (_self->rows)         {
+            _self->cap = MAX_STRUCT_TPLS;
+        }
+    }
+    if ((!_self->rows))     {
+        if (n)         {
+            (*n) = 0;
+        }
+        return _self->rows;
+    }
+    if (n)     {
+        (*n) = _self->nrows;
+    }
+    return _self->rows;
+}
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3982 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_TmplReg_symbols_TmplOps_ct_tmpl_find(void *self, const char * name, int unit) {
+    struct symbols_TmplReg *_self = self;
+    int i;
+    int n;
+    int b;
+    int ntb;
+    struct symbols_Symbols * sym = _self->owner;
+    struct symbols_StructTmpl * t;
+    if (((!name) || (!name[0])))     {
+        return (-1);
+    }
+    t = _self->__symbols_tmplops_vptr->ct_tmpls(_self, (&n));
+    if (((!t) || (!sym)))     {
+        return (-1);
+    }
+    for (i = (n - 1); i >= 0; i--)     {
+        if ((((t[i].owner == unit) && (i >= sym->adt.builtin_tmpl_hi)) && (strcmp(t[i].name, name) == 0)))         {
+            return i;
+        }
+    }
+    if (unit >= 0)     {
+        ntb = sym->bares.ntb;
+        for (b = (ntb - 1); b >= 0; b--)         {
+            if (((!sym->bares.bares[b].name) || (strcmp(sym->bares.bares[b].name, name) != 0)))             {
+                continue;
+            }
+            for (i = (n - 1); i >= 0; i--)             {
+                if (((t[i].full && sym->bares.bares[b].full) && (strcmp(t[i].full, sym->bares.bares[b].full) == 0)))                 {
+                    return i;
+                }
+            }
+        }
+    }
+    for (i = (n - 1); i >= 0; i--)     {
+        if (((i < sym->adt.builtin_tmpl_hi) && (strcmp(t[i].name, name) == 0)))         {
+            return i;
+        }
+    }
+    if (unit < 0)     {
+        for (i = (n - 1); i >= 0; i--)         {
+            if (strcmp(t[i].name, name) == 0)             {
+                return i;
+            }
+        }
+    }
+    for (i = (n - 1); i >= 0; i--)     {
+        if (((!t[i].shadow) && (strcmp(t[i].name, name) == 0)))         {
+            return i;
+        }
+    }
+    return (-1);
+}
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4027 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_TmplReg_symbols_TmplOps_ct_tmpl_add(void *self, const char * name, const char * full, int ntprm, char * * tparams, char * * bounds, int is_pub, int owner, const char * path, int line) {
+    struct symbols_TmplReg *_self = self;
+    int i;
+    int n;
+    int k;
+    int shadow;
+    struct symbols_Symbols * sym = _self->owner;
+    struct symbols_StructTmpl * t;
+    t = _self->__symbols_tmplops_vptr->ct_tmpls(_self, (&n));
+    for (i = (n - 1); (t && (i >= 0)); i--)     {
+        if ((((t[i].owner == owner) && (i >= (sym ? sym->adt.builtin_tmpl_hi : 0))) && (strcmp(t[i].name, name) == 0)))         {
+            return i;
+        }
+    }
+    i = _self->__symbols_tmplops_vptr->ct_tmpl_find(_self, name, owner);
+    shadow = 0;
+    if (i >= 0)     {
+        if (((sym && (i < sym->adt.builtin_tmpl_hi)) && ((strcmp(name, "Option") == 0) || (strcmp(name, "Result") == 0))))         {
+            shadow = 1;
+        }
+        else         {
+            return i;
+        }
+    }
+    if (((ntprm < 0) || (ntprm > CAP_LIMIT)))     {
+        return (-1);
+    }
+    if (ct_tmpl_reg_grow(_self, (_self->nrows + 1)) != 0)     {
+        return (-1);
+    }
+    t = _self->__symbols_tmplops_vptr->ct_tmpls(_self, (&n));
+    if ((!t))     {
+        return (-1);
+    }
+    n = _self->nrows;
+    t[n].name = ct_source_ct_intern(name);
+    if ((!t[n].name))     {
+        return (-1);
+    }
+    t[n].full = ct_source_ct_intern(full);
+    if ((!t[n].full))     {
+        return (-1);
+    }
+    t[n].ntparams = ntprm;
+    t[n].tparam = ct_symbols_ct_rows_reserve(t[n].tparam, t[n].tcap, ntprm, (&t[n].tcap));
+    if (((ntprm > 0) && ((!t[n].tparam) || (t[n].tcap < ntprm))))     {
+        return (-1);
+    }
+    t[n].bound = ct_symbols_ct_rows_reserve(t[n].bound, t[n].bcap, ntprm, (&t[n].bcap));
+    if (((ntprm > 0) && ((!t[n].bound) || (t[n].bcap < ntprm))))     {
+        return (-1);
+    }
+    for (k = 0; k < ntprm; k++)     {
+        snprintf(t[n].tparam[k], MAX_TEXT, "%s", ((tparams && tparams[k]) ? tparams[k] : ""));
+        snprintf(t[n].bound[k], MAX_TEXT, "%s", ((bounds && bounds[k]) ? bounds[k] : ""));
+    }
+    t[n].nfields = 0;
+    t[n].nuse = 0;
+    t[n].uses_drop = 0;
+    t[n].uses_handback = 0;
+    t[n].is_pub = is_pub;
+    t[n].owner = owner;
+    t[n].is_adt = 0;
+    t[n].adt = (-1);
+    t[n].shadow = shadow;
+    t[n].cbase = t[n].name;
+    if (shadow)     {
+        t[n].cbase = ct_source_ct_internf("ct_adt_%s", ((full && full[0]) ? full : name));
+        if ((!t[n].cbase))         {
+            return (-1);
+        }
+    }
+    snprintf(t[n].path, 1024, "%s", path);
+    t[n].line = line;
+    _self->nrows++;
+    return n;
+}
+
+const struct symbols_TmplOps_vtbl ct_symbols_TmplReg_symbols_TmplOps_vtable = {
+    .ct_tmpls = ct_symbols_TmplReg_symbols_TmplOps_ct_tmpls,
+    .ct_tmpl_find = ct_symbols_TmplReg_symbols_TmplOps_ct_tmpl_find,
+    .ct_tmpl_add = ct_symbols_TmplReg_symbols_TmplOps_ct_tmpl_add
+};
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4101 */
+static __attribute__((unused)) __attribute__((unused)) struct symbols_StructInst * ct_symbols_InstReg_symbols_InstOps_ct_insts(void *self, int * n) {
+    struct symbols_InstReg *_self = self;
+    if ((!_self->rows))     {
+        _self->rows = calloc(MAX_STRUCT_INSTS, sizeof((*_self->rows)));
+        if (_self->rows)         {
+            _self->cap = MAX_STRUCT_INSTS;
+        }
+    }
+    if ((!_self->rows))     {
+        if (n)         {
+            (*n) = 0;
+        }
+        return _self->rows;
+    }
+    if (n)     {
+        (*n) = _self->nrows;
+    }
+    return _self->rows;
+}
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4115 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_InstReg_symbols_InstOps_ct_inst_find(void *self, const char * name) {
+    struct symbols_InstReg *_self = self;
+    int i;
+    int n;
+    struct symbols_StructInst * t = _self->__symbols_instops_vptr->ct_insts(_self, (&n));
+    for (i = 0; i < n; i++)     {
+        if (strcmp(t[i].name, name) == 0)         {
+            return i;
+        }
+    }
+    return (-1);
+}
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4125 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_InstReg_symbols_InstOps_ct_inst_add(void *self, const char * name, const char * tmpl, int nargs, char * * args, char * * cargs, int owner, int carried, struct source_Pos srcpos) {
+    struct symbols_InstReg *_self = self;
+    int i;
+    int n;
+    int k;
+    int row;
+    struct symbols_StructInst * t;
+    if (((nargs < 0) || (nargs > CAP_LIMIT)))     {
+        return (-1);
+    }
+    row = _self->owner->registries.tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_self->owner->registries.tmpl, tmpl, owner);
+    i = _self->__symbols_instops_vptr->ct_inst_find(_self, name);
+    t = _self->__symbols_instops_vptr->ct_insts(_self, (&n));
+    if (i >= 0)     {
+        if (t[i].nargs != nargs)         {
+            return (-2);
+        }
+        for (k = 0; k < nargs; k++)         {
+            if (((((!t[i].carg[k]) || (!args)) || (!args[k])) || (strcmp(t[i].carg[k], args[k]) != 0)))             {
+                return (-2);
+            }
+        }
+        if (((t[i].tmpl_row < 0) && (row >= 0)))         {
+            t[i].tmpl_row = row;
+        }
+        if ((carried && (!t[i].carried)))         {
+            t[i].carried = 1;
+        }
+        return i;
+    }
+    if (ct_inst_reg_grow(_self, (_self->nrows + 1)) != 0)     {
+        return (-1);
+    }
+    t = _self->__symbols_instops_vptr->ct_insts(_self, (&n));
+    if ((!t))     {
+        return (-1);
+    }
+    n = _self->nrows;
+    t[n].name = ct_source_ct_intern(name);
+    if ((!t[n].name))     {
+        return (-1);
+    }
+    t[n].tmpl = ct_source_ct_intern(tmpl);
+    if ((!t[n].tmpl))     {
+        return (-1);
+    }
+    t[n].tmpl_row = row;
+    t[n].nargs = nargs;
+    t[n].carg = ct_symbols_ct_rows_reserve(t[n].carg, t[n].acap, nargs, (&t[n].acap));
+    if (((nargs > 0) && ((!t[n].carg) || (t[n].acap < nargs))))     {
+        return (-1);
+    }
+    t[n].ctype = ct_symbols_ct_rows_reserve(t[n].ctype, t[n].ccap, nargs, (&t[n].ccap));
+    if (((nargs > 0) && ((!t[n].ctype) || (t[n].ccap < nargs))))     {
+        return (-1);
+    }
+    for (k = 0; k < nargs; k++)     {
+        if (ct_symbols_ct_row_set(t[n].carg, k, ((args && args[k]) ? args[k] : "")) != 0)         {
+            return (-1);
+        }
+        if (ct_symbols_ct_row_set(t[n].ctype, k, ((cargs && cargs[k]) ? cargs[k] : "")) != 0)         {
+            return (-1);
+        }
+    }
+    t[n].owner = owner;
+    t[n].carried = carried;
+    t[n].line = srcpos.line;
+    t[n].col = srcpos.col;
+    t[n].layout_owner = (-1);
+    _self->nrows++;
+    return n;
+}
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4179 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_InstReg_symbols_InstOps_ct_inst_resolve(void *self, const char * in, char * out, int cap) {
+    struct symbols_InstReg *_self = self;
+    const char * name;
+    const char * tail;
+    const char * enc;
+    const char * cc;
+    char * * args = 0;
+    int acap = 0;
+    int need;
+    int nargs;
+    int found;
+    int k;
+    int j;
+    int nins;
+    int ok;
+    struct symbols_StructInst * ins;
+    need = ct_symbols_ct_inst_arg_count(in);
+    if (need <= 0)     {
+        return (-1);
+    }
+    args = ct_symbols_ct_rows_reserve(0, 0, need, (&acap));
+    if (((!args) || (acap < need)))     {
+        return (-1);
+    }
+    if (ct_symbols_ct_inst_split(in, (&name), (&nargs), args, acap, (&tail)) != 0)     {
+        return (-1);
+    }
+    if (nargs <= 0)     {
+        return (-1);
+    }
+    enc = ct_symbols_ct_inst_encode_text(name, nargs, args);
+    if ((!enc))     {
+        return (-1);
+    }
+    found = _self->__symbols_instops_vptr->ct_inst_find(_self, enc);
+    if (found < 0)     {
+        int sti;
+        int stn;
+        struct symbols_StructTmpl * stps = _self->owner->registries.tmpl.__symbols_tmplops_vptr->ct_tmpls(&_self->owner->registries.tmpl, (&stn));
+        for (sti = (stn - 1); (stps && (sti >= 0)); sti--)         {
+            const char * senc;
+            if ((((!stps[sti].shadow) || (!stps[sti].cbase)) || (strcmp(stps[sti].name, name) != 0)))             {
+                continue;
+            }
+            senc = ct_symbols_ct_inst_encode_text(stps[sti].cbase, nargs, args);
+            if ((!senc))             {
+                continue;
+            }
+            found = _self->__symbols_instops_vptr->ct_inst_find(_self, senc);
+            if (found >= 0)             {
+                enc = senc;
+                break;
+            }
+        }
+    }
+    if (found < 0)     {
+        ins = _self->__symbols_instops_vptr->ct_insts(_self, (&nins));
+        for (k = 0; (ins && (k < nins)); k++)         {
+            if (((strcmp(ins[k].tmpl, name) != 0) || (ins[k].nargs != nargs)))             {
+                continue;
+            }
+            ok = 1;
+            for (j = 0; j < nargs; j++)             {
+                cc = (ins[k].ctype[j] ? ct_symbols_ct_type_canon_text(ins[k].ctype[j]) : 0);
+                if (((((!ins[k].ctype[j]) || (!args[j])) || (!cc)) || (strcmp(cc, args[j]) != 0)))                 {
+                    ok = 0;
+                    break;
+                }
+            }
+            if ((!ok))             {
+                continue;
+            }
+            found = k;
+            break;
+        }
+        if (found >= 0)         {
+            k = snprintf(out, (size_t)(cap), "struct %s%s", ins[found].name, tail);
+            if (((k < 0) || (k >= cap)))             {
+                return (-1);
+            }
+            return 0;
+        }
+    }
+    if (found < 0)     {
+        return (-1);
+    }
+    k = snprintf(out, (size_t)(cap), "struct %s%s", enc, tail);
+    if (((k < 0) || (k >= cap)))     {
+        return (-1);
+    }
+    return 0;
+}
+
+const struct symbols_InstOps_vtbl ct_symbols_InstReg_symbols_InstOps_vtable = {
+    .ct_insts = ct_symbols_InstReg_symbols_InstOps_ct_insts,
+    .ct_inst_find = ct_symbols_InstReg_symbols_InstOps_ct_inst_find,
+    .ct_inst_add = ct_symbols_InstReg_symbols_InstOps_ct_inst_add,
+    .ct_inst_resolve = ct_symbols_InstReg_symbols_InstOps_ct_inst_resolve
+};
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4313 */
+static __attribute__((unused)) __attribute__((unused)) struct symbols_StructImpl * ct_symbols_ImplReg_symbols_ImplOps_ct_impls(void *self, int * n) {
+    struct symbols_ImplReg *_self = self;
+    if ((!_self->rows))     {
+        _self->rows = calloc(MAX_STRUCT_IMPLS, sizeof((*_self->rows)));
+        if (_self->rows)         {
+            _self->cap = MAX_STRUCT_IMPLS;
+        }
+    }
+    if ((!_self->rows))     {
+        if (n)         {
+            (*n) = 0;
+        }
+        return _self->rows;
+    }
+    if (n)     {
+        (*n) = _self->nrows;
+    }
+    return _self->rows;
+}
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4327 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_ImplReg_symbols_ImplOps_ct_impl_find(void *self, const char * tmpl, int tmpl_row, int nargs, char * * pats, const char * use) {
+    struct symbols_ImplReg *_self = self;
+    int i;
+    int n;
+    int k;
+    int ok;
+    struct symbols_StructImpl * t = _self->__symbols_implops_vptr->ct_impls(_self, (&n));
+    for (i = 0; i < n; i++)     {
+        if (strcmp(t[i].tmpl, tmpl) != 0)         {
+            continue;
+        }
+        if (t[i].tmpl_row != tmpl_row)         {
+            continue;
+        }
+        if (t[i].nargs != nargs)         {
+            continue;
+        }
+        ok = 1;
+        for (k = 0; k < nargs; k++)         {
+            if (((((!t[i].pat[k]) || (!pats)) || (!pats[k])) || (strcmp(t[i].pat[k], pats[k]) != 0)))             {
+                ok = 0;
+                break;
+            }
+        }
+        if ((!ok))         {
+            continue;
+        }
+        if (strcmp(t[i].use, use) != 0)         {
+            continue;
+        }
+        return i;
+    }
+    return (-1);
+}
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4351 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_ImplReg_symbols_ImplOps_ct_impl_add(void *self, const char * tmpl, int ntprm, char * * tparams, int nargs, char * * pats, const char * use, int node, int owner, int line) {
+    struct symbols_ImplReg *_self = self;
+    int i;
+    int n;
+    int k;
+    int row;
+    struct symbols_StructImpl * t;
+    if (((((ntprm < 0) || (ntprm > CAP_LIMIT)) || (nargs < 0)) || (nargs > CAP_LIMIT)))     {
+        return (-1);
+    }
+    row = _self->owner->registries.tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_self->owner->registries.tmpl, tmpl, owner);
+    i = _self->__symbols_implops_vptr->ct_impl_find(_self, tmpl, row, nargs, pats, use);
+    if (i >= 0)     {
+        return i;
+    }
+    if (ct_impl_reg_grow(_self, (_self->nrows + 1)) != 0)     {
+        return (-1);
+    }
+    t = _self->__symbols_implops_vptr->ct_impls(_self, (&n));
+    if ((!t))     {
+        return (-1);
+    }
+    n = _self->nrows;
+    t[n].tmpl = ct_source_ct_intern(tmpl);
+    if ((!t[n].tmpl))     {
+        return (-1);
+    }
+    t[n].tmpl_row = row;
+    t[n].ntparams = ntprm;
+    t[n].tparam = ct_symbols_ct_rows_reserve(t[n].tparam, t[n].tcap, ntprm, (&t[n].tcap));
+    if (((ntprm > 0) && ((!t[n].tparam) || (t[n].tcap < ntprm))))     {
+        return (-1);
+    }
+    t[n].nargs = nargs;
+    t[n].pat = ct_symbols_ct_rows_reserve(t[n].pat, t[n].pcap, nargs, (&t[n].pcap));
+    if (((nargs > 0) && ((!t[n].pat) || (t[n].pcap < nargs))))     {
+        return (-1);
+    }
+    for (k = 0; k < ntprm; k++)     {
+        snprintf(t[n].tparam[k], MAX_TEXT, "%s", ((tparams && tparams[k]) ? tparams[k] : ""));
+    }
+    for (k = 0; k < nargs; k++)     {
+        snprintf(t[n].pat[k], MAX_TEXT, "%s", ((pats && pats[k]) ? pats[k] : ""));
+    }
+    t[n].use = ct_source_ct_intern(use);
+    if ((!t[n].use))     {
+        return (-1);
+    }
+    t[n].node = node;
+    t[n].owner = owner;
+    t[n].line = line;
+    _self->nrows++;
+    return n;
+}
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4394 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_ImplReg_symbols_ImplOps_ct_impl_matches(void *self, int ii, int inst) {
+    struct symbols_ImplReg *_self = self;
+    int k;
+    int n;
+    int nins;
+    int nt;
+    int * set;
+    char * * vals = 0;
+    int vcap = 0;
+    struct symbols_StructImpl * t = _self->__symbols_implops_vptr->ct_impls(_self, (&n));
+    struct symbols_StructInst * ins = _self->owner->registries.inst.__symbols_instops_vptr->ct_insts(&_self->owner->registries.inst, (&nins));
+    if (((((((!t) || (!ins)) || (ii < 0)) || (ii >= n)) || (inst < 0)) || (inst >= nins)))     {
+        return 0;
+    }
+    if (strcmp(t[ii].tmpl, ins[inst].tmpl) != 0)     {
+        return 0;
+    }
+    if (t[ii].tmpl_row != ins[inst].tmpl_row)     {
+        return 0;
+    }
+    if (t[ii].nargs != ins[inst].nargs)     {
+        return 0;
+    }
+    nt = t[ii].ntparams;
+    set = 0;
+    if (nt > 0)     {
+        vals = ct_symbols_ct_rows_reserve(0, 0, nt, (&vcap));
+        set = (int *)(calloc((size_t)(nt), sizeof((*set))));
+        if ((((!vals) || (vcap < nt)) || (!set)))         {
+            return 0;
+        }
+    }
+    for (k = 0; k < ins[inst].nargs; k++)     {
+        if ((!ct_impl_match(_self->owner, ii, t[ii].pat[k], ins[inst].carg[k], ins[inst].ctype[k], vals, set, 0)))         {
+            return 0;
+        }
+    }
+    for (k = 0; k < nt; k++)     {
+        if ((!set[k]))         {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4429 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_ImplReg_symbols_ImplOps_ct_method_bind(void *self, int ii, int inst, char * * names, char * * values, int cap) {
+    struct symbols_ImplReg *_self = self;
+    int k;
+    int n;
+    int nins;
+    int nt;
+    int bound;
+    int * set;
+    char * * vals = 0;
+    int vcap = 0;
+    struct symbols_StructImpl * t = _self->__symbols_implops_vptr->ct_impls(_self, (&n));
+    struct symbols_StructInst * ins = _self->owner->registries.inst.__symbols_instops_vptr->ct_insts(&_self->owner->registries.inst, (&nins));
+    if (((((((!t) || (!ins)) || (ii < 0)) || (ii >= n)) || (inst < 0)) || (inst >= nins)))     {
+        return (-1);
+    }
+    if (cap < 0)     {
+        return (-1);
+    }
+    if ((!_self->__symbols_implops_vptr->ct_impl_matches(_self, ii, inst)))     {
+        return (-1);
+    }
+    nt = t[ii].ntparams;
+    if (nt > cap)     {
+        return (-1);
+    }
+    if (nt > 0)     {
+        vals = ct_symbols_ct_rows_reserve(0, 0, nt, (&vcap));
+        set = (int *)(calloc((size_t)(nt), sizeof((*set))));
+        if ((((!vals) || (vcap < nt)) || (!set)))         {
+            return (-1);
+        }
+    }
+    for (k = 0; k < ins[inst].nargs; k++)     {
+        ct_impl_match(_self->owner, ii, t[ii].pat[k], ins[inst].carg[k], ins[inst].ctype[k], vals, set, 0);
+    }
+    bound = 0;
+    for (k = 0; k < nt; k++)     {
+        if ((!set[k]))         {
+            continue;
+        }
+        if (((((!names) || (!names[k])) || (!values)) || (!values[k])))         {
+            continue;
+        }
+        snprintf(names[k], MAX_TEXT, "%s", t[ii].tparam[k]);
+        snprintf(values[k], MAX_TEXT, "%s", vals[k]);
+        bound++;
+    }
+    return bound;
+}
+
+const struct symbols_ImplOps_vtbl ct_symbols_ImplReg_symbols_ImplOps_vtable = {
+    .ct_impls = ct_symbols_ImplReg_symbols_ImplOps_ct_impls,
+    .ct_impl_find = ct_symbols_ImplReg_symbols_ImplOps_ct_impl_find,
+    .ct_impl_add = ct_symbols_ImplReg_symbols_ImplOps_ct_impl_add,
+    .ct_impl_matches = ct_symbols_ImplReg_symbols_ImplOps_ct_impl_matches,
+    .ct_method_bind = ct_symbols_ImplReg_symbols_ImplOps_ct_method_bind
+};
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4539 */
+static __attribute__((unused)) __attribute__((unused)) struct symbols_Adt * ct_symbols_AdtReg_symbols_AdtOps_ct_adts(void *self, int * n) {
+    struct symbols_AdtReg *_self = self;
+    if (((!_self->rows) && (ct_adt_reg_ensure(_self, MAX_ADTS) != 0)))     {
+        if (n)         {
+            (*n) = 0;
+        }
+        return 0;
+    }
+    if (n)     {
+        (*n) = _self->nrows;
+    }
+    return _self->rows;
+}
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4551 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AdtReg_symbols_AdtOps_ct_adt_find(void *self, const char * name) {
+    struct symbols_AdtReg *_self = self;
+    int i;
+    int n;
+    struct symbols_Adt * a = _self->__symbols_adtops_vptr->ct_adts(_self, (&n));
+    if (((!name) || (!name[0])))     {
+        return (-1);
+    }
+    for (i = 0; (a && (i < n)); i++)     {
+        if (strcmp(a[i].full, name) == 0)         {
+            return i;
+        }
+    }
+    for (i = 0; (a && (i < n)); i++)     {
+        if (strcmp(a[i].name, name) == 0)         {
+            return i;
+        }
+    }
+    return (-1);
+}
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4564 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AdtReg_symbols_AdtOps_ct_adt_add(void *self, const char * name, const char * full, int is_pub, int owner, const char * path, int line) {
+    struct symbols_AdtReg *_self = self;
+    int i;
+    int n;
+    struct symbols_Adt * a = _self->__symbols_adtops_vptr->ct_adts(_self, (&n));
+    if (_self->__symbols_adtops_vptr->ct_adt_find(_self, full) >= 0)     {
+        return (-2);
+    }
+    if (((!a) || (ct_adt_reg_ensure(_self, (n + 1)) != 0)))     {
+        return (-1);
+    }
+    a = _self->rows;
+    i = n;
+    a[i].name = ct_source_ct_intern((name ? name : ""));
+    if ((!a[i].name))     {
+        return (-1);
+    }
+    a[i].full = ct_source_ct_intern((full ? full : ""));
+    if ((!a[i].full))     {
+        return (-1);
+    }
+    a[i].nvariants = 0;
+    a[i].vcap = 0;
+    a[i].variants = 0;
+    a[i].is_pub = is_pub;
+    a[i].owner = owner;
+    snprintf(a[i].path, 1024, "%s", (path ? path : ""));
+    a[i].line = line;
+    a[i].is_template = 0;
+    a[i].ntparams = 0;
+    a[i].tparams = 0;
+    a[i].tcap = 0;
+    a[i].tmpl = (-1);
+    a[i].emitted = 0;
+    _self->nrows++;
+    return i;
+}
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4595 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AdtReg_symbols_AdtOps_ct_adt_variant(void *self, int adt, const char * name) {
+    struct symbols_AdtReg *_self = self;
+    int n;
+    int v;
+    struct symbols_Adt * a = _self->__symbols_adtops_vptr->ct_adts(_self, (&n));
+    if ((((!a) || (adt < 0)) || (adt >= n)))     {
+        return (-1);
+    }
+    for (v = 0; v < a[adt].nvariants; v++)     {
+        if (strcmp(a[adt].variants[v].name, name) == 0)         {
+            return v;
+        }
+    }
+    return (-1);
+}
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4606 */
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4611 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AdtReg_symbols_AdtOps_ct_adt_add_variant(void *self, int adt, const char * name, const char * cname, struct source_Pos srcpos) {
+    struct symbols_AdtReg *_self = self;
+    int n;
+    int v;
+    struct symbols_Adt * a = _self->__symbols_adtops_vptr->ct_adts(_self, (&n));
+    if ((((!a) || (adt < 0)) || (adt >= n)))     {
+        return (-1);
+    }
+    if (ct_adt_reg_ensure_variants(_self, adt, (a[adt].nvariants + 1)) != 0)     {
+        return (-1);
+    }
+    a = _self->rows;
+    v = a[adt].nvariants;
+    a[adt].variants[v].name = ct_source_ct_intern((name ? name : ""));
+    if ((!a[adt].variants[v].name))     {
+        return (-1);
+    }
+    a[adt].variants[v].cname = ct_source_ct_intern((cname ? cname : ""));
+    if ((!a[adt].variants[v].cname))     {
+        return (-1);
+    }
+    a[adt].variants[v].nfields = 0;
+    a[adt].variants[v].fcap = 0;
+    a[adt].variants[v].fields = 0;
+    a[adt].variants[v].line = srcpos.line;
+    a[adt].variants[v].col = srcpos.col;
+    a[adt].nvariants++;
+    return v;
+}
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4634 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AdtReg_symbols_AdtOps_ct_adt_add_field(void *self, int adt, int v, const char * name, const char * type) {
+    struct symbols_AdtReg *_self = self;
+    int n;
+    int f;
+    struct symbols_Adt * a = _self->__symbols_adtops_vptr->ct_adts(_self, (&n));
+    if ((((!a) || (adt < 0)) || (adt >= n)))     {
+        return (-1);
+    }
+    if (((v < 0) || (v >= a[adt].nvariants)))     {
+        return (-1);
+    }
+    if (ct_adt_reg_ensure_fields(_self, adt, v, (a[adt].variants[v].nfields + 1)) != 0)     {
+        return (-1);
+    }
+    a = _self->rows;
+    f = a[adt].variants[v].nfields;
+    a[adt].variants[v].fields[f].name = ct_source_ct_intern((name ? name : ""));
+    if ((!a[adt].variants[v].fields[f].name))     {
+        return (-1);
+    }
+    a[adt].variants[v].fields[f].type = ct_source_ct_intern((type ? type : ""));
+    if ((!a[adt].variants[v].fields[f].type))     {
+        return (-1);
+    }
+    a[adt].variants[v].nfields++;
+    return f;
+}
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4657 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AdtReg_symbols_AdtOps_ct_adt_set_template(void *self, int adt, int ntparams) {
+    struct symbols_AdtReg *_self = self;
+    int n;
+    struct symbols_Adt * a = _self->__symbols_adtops_vptr->ct_adts(_self, (&n));
+    if ((((!a) || (adt < 0)) || (adt >= n)))     {
+        return (-1);
+    }
+    if (((ntparams < 0) || (ntparams > CAP_LIMIT)))     {
+        return (-1);
+    }
+    a[adt].is_template = 1;
+    a[adt].ntparams = ntparams;
+    return 0;
+}
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4669 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AdtReg_symbols_AdtOps_ct_adt_add_tparam(void *self, int adt, const char * name) {
+    struct symbols_AdtReg *_self = self;
+    int n;
+    int k;
+    struct symbols_Adt * a = _self->__symbols_adtops_vptr->ct_adts(_self, (&n));
+    const char * * grown;
+    if ((((!a) || (adt < 0)) || (adt >= n)))     {
+        return (-1);
+    }
+    if (((a[adt].ntparams < 0) || (a[adt].ntparams >= CAP_LIMIT)))     {
+        return (-1);
+    }
+    if ((a[adt].ntparams + 1) > a[adt].tcap)     {
+        int cap = ((a[adt].tcap > 0) ? a[adt].tcap : 2);
+        while (((cap < (a[adt].ntparams + 1)) && (cap < CAP_LIMIT)))         {
+            cap *= 2;
+        }
+        if (cap > CAP_LIMIT)         {
+            cap = CAP_LIMIT;
+        }
+        if ((a[adt].ntparams + 1) > cap)         {
+            return (-1);
+        }
+        grown = (const char * *)(realloc(a[adt].tparams, ((size_t)(cap) * sizeof((*grown)))));
+        if ((!grown))         {
+            return (-1);
+        }
+        a = _self->rows;
+        a[adt].tparams = grown;
+        a[adt].tcap = cap;
+    }
+    a = _self->rows;
+    k = a[adt].ntparams;
+    a[adt].tparams[k] = ct_source_ct_intern((name ? name : ""));
+    if ((!a[adt].tparams[k]))     {
+        return (-1);
+    }
+    a[adt].ntparams = (k + 1);
+    return k;
+}
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4700 */
+static __attribute__((unused)) __attribute__((unused)) int ct_symbols_AdtReg_symbols_AdtOps_ct_adt_inst_add(void *self, int tmpl, const char * full, int nargs, char * * cargs) {
+    struct symbols_AdtReg *_self = self;
+    int n;
+    int v;
+    int f;
+    int k;
+    int arow;
+    int vrow;
+    struct symbols_Adt * a = _self->__symbols_adtops_vptr->ct_adts(_self, (&n));
+    int ti;
+    const char * sub;
+    if ((((((!a) || (tmpl < 0)) || (tmpl >= n)) || (!full)) || (!full[0])))     {
+        return (-1);
+    }
+    ti = _self->__symbols_adtops_vptr->ct_adt_find(_self, full);
+    if (ti >= 0)     {
+        return ti;
+    }
+    if ((!a[tmpl].is_template))     {
+        return (-1);
+    }
+    if (nargs != a[tmpl].ntparams)     {
+        return (-1);
+    }
+    arow = _self->__symbols_adtops_vptr->ct_adt_add(_self, full, full, a[tmpl].is_pub, a[tmpl].owner, a[tmpl].path, a[tmpl].line);
+    if (arow < 0)     {
+        return arow;
+    }
+    a = _self->rows;
+    a[arow].tmpl = tmpl;
+    for (v = 0; v < a[tmpl].nvariants; v++)     {
+        vrow = _self->__symbols_adtops_vptr->ct_adt_add_variant(_self, arow, a[tmpl].variants[v].name, a[tmpl].variants[v].cname, ct_source_pos_new(a[tmpl].variants[v].line, a[tmpl].variants[v].col));
+        if (vrow < 0)         {
+            return (-1);
+        }
+        a = _self->rows;
+        for (f = 0; f < a[tmpl].variants[v].nfields; f++)         {
+            sub = a[tmpl].variants[v].fields[f].type;
+            for (k = 0; k < nargs; k++)             {
+                sub = ct_symbols_ct_generic_subst_text(sub, a[tmpl].tparams[k], ((cargs && cargs[k]) ? cargs[k] : ""));
+                if ((!sub))                 {
+                    return (-1);
+                }
+            }
+            if ((sub && strchr(sub, '<')))             {
+                char * rbuf = ct_source_ct_scratch_alloc(CAP_LIMIT);
+                if ((rbuf && (_self->owner->registries.inst.__symbols_instops_vptr->ct_inst_resolve(&_self->owner->registries.inst, sub, rbuf, CAP_LIMIT) == 0)))                 {
+                    const char * pooled = ct_source_ct_intern(rbuf);
+                    if ((!pooled))                     {
+                        return (-1);
+                    }
+                    sub = pooled;
+                }
+            }
+            if (_self->__symbols_adtops_vptr->ct_adt_add_field(_self, arow, vrow, a[tmpl].variants[v].fields[f].name, sub) < 0)             {
+                return (-1);
+            }
+            a = _self->rows;
+        }
+    }
+    return arow;
+}
+
+const struct symbols_AdtOps_vtbl ct_symbols_AdtReg_symbols_AdtOps_vtable = {
+    .ct_adts = ct_symbols_AdtReg_symbols_AdtOps_ct_adts,
+    .ct_adt_find = ct_symbols_AdtReg_symbols_AdtOps_ct_adt_find,
+    .ct_adt_add = ct_symbols_AdtReg_symbols_AdtOps_ct_adt_add,
+    .ct_adt_variant = ct_symbols_AdtReg_symbols_AdtOps_ct_adt_variant,
+    .ct_adt_add_variant = ct_symbols_AdtReg_symbols_AdtOps_ct_adt_add_variant,
+    .ct_adt_add_field = ct_symbols_AdtReg_symbols_AdtOps_ct_adt_add_field,
+    .ct_adt_set_template = ct_symbols_AdtReg_symbols_AdtOps_ct_adt_set_template,
+    .ct_adt_add_tparam = ct_symbols_AdtReg_symbols_AdtOps_ct_adt_add_tparam,
+    .ct_adt_inst_add = ct_symbols_AdtReg_symbols_AdtOps_ct_adt_inst_add
 };
 
 /* selfhost/ct-ast/symbols/Symbols.h.ct:405 */
@@ -3473,7 +4316,7 @@ struct symbols_Field * ct_symbols_StructDef_field_at(struct symbols_StructDef *s
     return ct_field_rows_at(_self->fset, i);
 }
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:987 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1045 */
 struct symbols_Field * ct_symbols_StructTmpl_field_at(struct symbols_StructTmpl *self, int i) {
     struct symbols_StructTmpl *_self = self;
     if (((!_self->fset) || (i < 0)))     {
@@ -3483,7 +4326,7 @@ struct symbols_Field * ct_symbols_StructTmpl_field_at(struct symbols_StructTmpl 
 }
 
 /* selfhost/ct-ast/symbols/Symbols.h.ct:29 */
-static __attribute__((unused)) __attribute__((unused)) unsigned ct_type_index_hash(const char * s) {
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) unsigned ct_type_index_hash(const char * s) {
     unsigned h;
     h = 2166136261U;
     while ((s && (*s)))     {
@@ -3493,14 +4336,14 @@ static __attribute__((unused)) __attribute__((unused)) unsigned ct_type_index_ha
     return h;
 }
 /* selfhost/ct-ast/symbols/Symbols.h.ct:580 */
-static __attribute__((unused)) __attribute__((unused)) struct symbols_FnParam * ct_fnparam_rows_at(struct symbols_FnParamSet * t, int i) {
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) struct symbols_FnParam * ct_fnparam_rows_at(struct symbols_FnParamSet * t, int i) {
     if ((((!t) || (i < 0)) || (i >= t->nrows)))     {
         return (struct symbols_FnParam *)(0);
     }
     return (&t->rows[i]);
 }
 /* selfhost/ct-ast/symbols/Symbols.h.ct:586 */
-static __attribute__((unused)) __attribute__((unused)) int ct_fnparam_rows_push(struct symbols_FnParamSet * t, struct symbols_FnParam v) {
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) int ct_fnparam_rows_push(struct symbols_FnParamSet * t, struct symbols_FnParam v) {
     if ((!t))     {
         return 0;
     }
@@ -3511,14 +4354,14 @@ static __attribute__((unused)) __attribute__((unused)) int ct_fnparam_rows_push(
     return 1;
 }
 /* selfhost/ct-ast/symbols/Symbols.h.ct:595 */
-static __attribute__((unused)) __attribute__((unused)) struct symbols_Fn * ct_fn_rows_at(struct symbols_FnTable * t, int i) {
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) struct symbols_Fn * ct_fn_rows_at(struct symbols_FnTable * t, int i) {
     if ((((!t) || (i < 0)) || (i >= t->nrows)))     {
         return (struct symbols_Fn *)(0);
     }
     return (&t->rows[i]);
 }
 /* selfhost/ct-ast/symbols/Symbols.h.ct:601 */
-static __attribute__((unused)) __attribute__((unused)) int ct_fn_rows_push(struct symbols_FnTable * t, struct symbols_Fn v) {
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) int ct_fn_rows_push(struct symbols_FnTable * t, struct symbols_Fn v) {
     if ((!t))     {
         return 0;
     }
@@ -3529,14 +4372,14 @@ static __attribute__((unused)) __attribute__((unused)) int ct_fn_rows_push(struc
     return 1;
 }
 /* selfhost/ct-ast/symbols/Symbols.h.ct:610 */
-static __attribute__((unused)) __attribute__((unused)) struct symbols_Var * ct_var_rows_at(struct symbols_VarTable * t, int i) {
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) struct symbols_Var * ct_var_rows_at(struct symbols_VarTable * t, int i) {
     if ((((!t) || (i < 0)) || (i >= t->nrows)))     {
         return (struct symbols_Var *)(0);
     }
     return (&t->rows[i]);
 }
 /* selfhost/ct-ast/symbols/Symbols.h.ct:616 */
-static __attribute__((unused)) __attribute__((unused)) int ct_var_rows_push(struct symbols_VarTable * t, struct symbols_Var v) {
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) int ct_var_rows_push(struct symbols_VarTable * t, struct symbols_Var v) {
     if ((!t))     {
         return 0;
     }
@@ -3547,14 +4390,14 @@ static __attribute__((unused)) __attribute__((unused)) int ct_var_rows_push(stru
     return 1;
 }
 /* selfhost/ct-ast/symbols/Symbols.h.ct:625 */
-static __attribute__((unused)) __attribute__((unused)) int * ct_scope_rows_at(struct symbols_ScopeStack * t, int i) {
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) int * ct_scope_rows_at(struct symbols_ScopeStack * t, int i) {
     if ((((!t) || (i < 0)) || (i >= t->nrows)))     {
         return (int *)(0);
     }
     return (&t->rows[i]);
 }
 /* selfhost/ct-ast/symbols/Symbols.h.ct:631 */
-static __attribute__((unused)) __attribute__((unused)) int ct_scope_rows_push(struct symbols_ScopeStack * t, int v) {
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) int ct_scope_rows_push(struct symbols_ScopeStack * t, int v) {
     if ((!t))     {
         return 0;
     }
@@ -3565,14 +4408,14 @@ static __attribute__((unused)) __attribute__((unused)) int ct_scope_rows_push(st
     return 1;
 }
 /* selfhost/ct-ast/symbols/Symbols.h.ct:640 */
-static __attribute__((unused)) __attribute__((unused)) struct symbols_MethParam * ct_methparam_rows_at(struct symbols_MethParamSet * t, int i) {
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) struct symbols_MethParam * ct_methparam_rows_at(struct symbols_MethParamSet * t, int i) {
     if ((((!t) || (i < 0)) || (i >= t->nrows)))     {
         return (struct symbols_MethParam *)(0);
     }
     return (&t->rows[i]);
 }
 /* selfhost/ct-ast/symbols/Symbols.h.ct:646 */
-static __attribute__((unused)) __attribute__((unused)) int ct_methparam_rows_push(struct symbols_MethParamSet * t, struct symbols_MethParam v) {
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) int ct_methparam_rows_push(struct symbols_MethParamSet * t, struct symbols_MethParam v) {
     if ((!t))     {
         return 0;
     }
@@ -3583,14 +4426,14 @@ static __attribute__((unused)) __attribute__((unused)) int ct_methparam_rows_pus
     return 1;
 }
 /* selfhost/ct-ast/symbols/Symbols.h.ct:655 */
-static __attribute__((unused)) __attribute__((unused)) struct symbols_Field * ct_field_rows_at(struct symbols_FieldSet * t, int i) {
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) struct symbols_Field * ct_field_rows_at(struct symbols_FieldSet * t, int i) {
     if ((((!t) || (i < 0)) || (i >= t->nrows)))     {
         return (struct symbols_Field *)(0);
     }
     return (&t->rows[i]);
 }
 /* selfhost/ct-ast/symbols/Symbols.h.ct:661 */
-static __attribute__((unused)) __attribute__((unused)) int ct_field_rows_push(struct symbols_FieldSet * t, struct symbols_Field v) {
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) int ct_field_rows_push(struct symbols_FieldSet * t, struct symbols_Field v) {
     if ((!t))     {
         return 0;
     }
@@ -3601,14 +4444,14 @@ static __attribute__((unused)) __attribute__((unused)) int ct_field_rows_push(st
     return 1;
 }
 /* selfhost/ct-ast/symbols/Symbols.h.ct:670 */
-static __attribute__((unused)) __attribute__((unused)) struct symbols_StructDef * ct_struct_rows_at(struct symbols_StructTable * t, int i) {
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) struct symbols_StructDef * ct_struct_rows_at(struct symbols_StructTable * t, int i) {
     if ((((!t) || (i < 0)) || (i >= t->nrows)))     {
         return (struct symbols_StructDef *)(0);
     }
     return (&t->rows[i]);
 }
 /* selfhost/ct-ast/symbols/Symbols.h.ct:676 */
-static __attribute__((unused)) __attribute__((unused)) int ct_struct_rows_push(struct symbols_StructTable * t, struct symbols_StructDef v) {
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) int ct_struct_rows_push(struct symbols_StructTable * t, struct symbols_StructDef v) {
     if ((!t))     {
         return 0;
     }
@@ -3618,44 +4461,44 @@ static __attribute__((unused)) __attribute__((unused)) int ct_struct_rows_push(s
     t->rows[t->nrows++] = v;
     return 1;
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1436 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1517 */
 struct symbols_Scope * ct_symbols_sym_scope_of(struct symbols_Symbols * self) {
     return (&self->scope);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1437 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1518 */
 struct symbols_ParseCtx * ct_symbols_sym_ctx_of(struct symbols_Symbols * self) {
     return (&self->ctx);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1438 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1519 */
 struct symbols_TypeTable * ct_symbols_sym_types_of(struct symbols_Symbols * self) {
     return (&self->types);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1439 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1520 */
 struct symbols_BareTable * ct_symbols_sym_bares_of(struct symbols_Symbols * self) {
     return (&self->bares);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1440 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1521 */
 struct symbols_AliasTable * ct_symbols_sym_aliases_of(struct symbols_Symbols * self) {
     return (&self->aliases);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1441 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1522 */
 struct symbols_ImportAliasTable * ct_symbols_sym_imports_of(struct symbols_Symbols * self) {
     return (&self->imports);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1442 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1523 */
 struct symbols_AdtTable * ct_symbols_sym_adt_of(struct symbols_Symbols * self) {
     return (&self->adt);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1443 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1524 */
 struct symbols_FnRegistry * ct_symbols_sym_fns_of(struct symbols_Symbols * self) {
     return (&self->fns);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1444 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1525 */
 struct symbols_CNameTable * ct_symbols_sym_cnames_of(struct symbols_Symbols * self) {
     return (&self->cnames);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1568 */
-static __attribute__((unused)) __attribute__((unused)) int ct_sym_rows_ensure(void * * rows, int * cap, int need, int size, int initial) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1654 */
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) int ct_sym_rows_ensure(void * * rows, int * cap, int need, int size, int initial) {
     int next;
     void * grown;
     if (need <= (*cap))     {
@@ -3680,8 +4523,8 @@ static __attribute__((unused)) __attribute__((unused)) int ct_sym_rows_ensure(vo
     (*cap) = next;
     return 0;
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1591 */
-static __attribute__((unused)) __attribute__((unused)) struct symbols_FnParam * ct_sym_fn_param_row(struct symbols_Symbols * self, int fi, int k) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1677 */
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) struct symbols_FnParam * ct_sym_fn_param_row(struct symbols_Symbols * self, int fi, int k) {
     struct symbols_Fn * r;
     r = self->fns.__symbols_fnops_vptr->fn_at(&self->fns, fi);
     if (((!r) || (!r->pset)))     {
@@ -3689,14 +4532,14 @@ static __attribute__((unused)) __attribute__((unused)) struct symbols_FnParam * 
     }
     return ct_fnparam_rows_at(r->pset, k);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1603 */
-static __attribute__((unused)) __attribute__((unused)) struct symbols_Var * ct_sym_scope_var_row(struct symbols_Symbols * self, const char * name) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1689 */
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) struct symbols_Var * ct_sym_scope_var_row(struct symbols_Symbols * self, const char * name) {
     int i;
     i = self->ctx.__symbols_declops_vptr->find_var(&self->ctx, name);
     return ((i >= 0) ? self->scope.__symbols_scopecoreops_vptr->var_at(&self->scope, i) : (struct symbols_Var *)(0));
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:1615 */
-static __attribute__((unused)) __attribute__((unused)) const char * ct_sym_adt_recv_key(struct symbols_Symbols * self, const char * stype) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:1701 */
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) const char * ct_sym_adt_recv_key(struct symbols_Symbols * self, const char * stype) {
     const char * base;
     size_t n;
     (void)(self);
@@ -3713,42 +4556,58 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_sym_adt_r
     }
     return ct_source_ct_intern_len(base, (int)(n));
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3666 */
-struct symbols_Symbols * ct_symbols_symbols_get(void) {
-    if ((!symbols_g_symbols.scope.owner))     {
-        symbols_g_symbols.scope.owner = (&symbols_g_symbols);
-        symbols_g_symbols.ctx.owner = (&symbols_g_symbols);
-        symbols_g_symbols.types.owner = (&symbols_g_symbols);
-        symbols_g_symbols.bares.owner = (&symbols_g_symbols);
-        symbols_g_symbols.aliases.owner = (&symbols_g_symbols);
-        symbols_g_symbols.imports.owner = (&symbols_g_symbols);
-        symbols_g_symbols.adt.owner = (&symbols_g_symbols);
-        symbols_g_symbols.fns.owner = (&symbols_g_symbols);
-        symbols_g_symbols.cnames.owner = (&symbols_g_symbols);
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3761 */
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3769 */
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3776 */
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3783 */
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3815 */
+struct symbols_Symbols * ct_symbols_symbols_new(void) {
+    struct symbols_Symbols * p = (struct symbols_Symbols *)(calloc(1, sizeof((*p))));
+    if ((!p))     {
+        return 0;
     }
-    if ((!symbols_g_symbols.ctx.ret_type))     {
-        symbols_g_symbols.ctx.ret_type = "";
+    (*p) = symbols_g_symbols_template;
+    p->scope.owner = p;
+    p->ctx.owner = p;
+    p->types.owner = p;
+    p->bares.owner = p;
+    p->aliases.owner = p;
+    p->imports.owner = p;
+    p->adt.owner = p;
+    p->fns.owner = p;
+    p->cnames.owner = p;
+    p->registries.tmpl = symbols_g_tmpl_reg_template;
+    p->registries.inst = symbols_g_inst_reg_template;
+    p->registries.impl = symbols_g_impl_reg_template;
+    p->registries.adt = symbols_g_adt_reg_template;
+    p->registries.tmpl.owner = p;
+    p->registries.inst.owner = p;
+    p->registries.impl.owner = p;
+    p->registries.adt.owner = p;
+    p->adt.regs = (&p->registries);
+    p->ctx.ret_type = "";
+    p->ctx.trait_default = "";
+    p->scope.ns_src = "";
+    if (p->scope.__symbols_scopecoreops_vptr->grow(&p->scope) != 0)     {
+        free(p);
+        return 0;
     }
-    if ((!symbols_g_symbols.ctx.trait_default))     {
-        symbols_g_symbols.ctx.trait_default = "";
-    }
-    if ((!symbols_g_symbols.scope.ns_src))     {
-        symbols_g_symbols.scope.ns_src = "";
-    }
-    if (symbols_g_symbols.scope.__symbols_scopecoreops_vptr->grow(&symbols_g_symbols.scope) != 0)     {
-        fprintf(stderr, "ctc: out of memory\n");
-        exit(1);
-    }
-    return (&symbols_g_symbols);
+    return p;
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3708 */
-static __attribute__((unused)) __attribute__((unused)) int ct_tmpls_grow(int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3849 */
+
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3913 */
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) int ct_tmpl_reg_grow(struct symbols_TmplReg * self, int need) {
     int cap;
     struct symbols_StructTmpl * grown;
-    if (need <= symbols_g_tmplscap)     {
+    if (need <= self->cap)     {
         return 0;
     }
-    cap = ((symbols_g_tmplscap > 0) ? symbols_g_tmplscap : MAX_STRUCT_TPLS);
+    cap = ((self->cap > 0) ? self->cap : MAX_STRUCT_TPLS);
     while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
@@ -3758,23 +4617,23 @@ static __attribute__((unused)) __attribute__((unused)) int ct_tmpls_grow(int nee
     if (need > cap)     {
         return (-1);
     }
-    grown = (struct symbols_StructTmpl *)(realloc(symbols_g_tmpls, ((size_t)(cap) * sizeof((*grown)))));
+    grown = (struct symbols_StructTmpl *)(realloc(self->rows, ((size_t)(cap) * sizeof((*grown)))));
     if ((!grown))     {
         return (-1);
     }
-    memset((grown + symbols_g_tmplscap), 0, ((size_t)((cap - symbols_g_tmplscap)) * sizeof((*grown))));
-    symbols_g_tmpls = grown;
-    symbols_g_tmplscap = cap;
+    memset((grown + self->cap), 0, ((size_t)((cap - self->cap)) * sizeof((*grown))));
+    self->rows = grown;
+    self->cap = cap;
     return 0;
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3726 */
-static __attribute__((unused)) __attribute__((unused)) int ct_insts_grow(int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3931 */
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) int ct_inst_reg_grow(struct symbols_InstReg * self, int need) {
     int cap;
     struct symbols_StructInst * grown;
-    if (need <= symbols_g_instscap)     {
+    if (need <= self->cap)     {
         return 0;
     }
-    cap = ((symbols_g_instscap > 0) ? symbols_g_instscap : MAX_STRUCT_INSTS);
+    cap = ((self->cap > 0) ? self->cap : MAX_STRUCT_INSTS);
     while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
@@ -3784,303 +4643,23 @@ static __attribute__((unused)) __attribute__((unused)) int ct_insts_grow(int nee
     if (need > cap)     {
         return (-1);
     }
-    grown = (struct symbols_StructInst *)(realloc(symbols_g_insts, ((size_t)(cap) * sizeof((*grown)))));
+    grown = (struct symbols_StructInst *)(realloc(self->rows, ((size_t)(cap) * sizeof((*grown)))));
     if ((!grown))     {
         return (-1);
     }
-    memset((grown + symbols_g_instscap), 0, ((size_t)((cap - symbols_g_instscap)) * sizeof((*grown))));
-    symbols_g_insts = grown;
-    symbols_g_instscap = cap;
+    memset((grown + self->cap), 0, ((size_t)((cap - self->cap)) * sizeof((*grown))));
+    self->rows = grown;
+    self->cap = cap;
     return 0;
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3744 */
-struct symbols_StructTmpl * ct_symbols_ct_tmpls(int * n) {
-    if ((!symbols_g_tmpls))     {
-        symbols_g_tmpls = calloc(MAX_STRUCT_TPLS, sizeof((*symbols_g_tmpls)));
-        if (symbols_g_tmpls)         {
-            symbols_g_tmplscap = MAX_STRUCT_TPLS;
-        }
-    }
-    if ((!symbols_g_tmpls))     {
-        if (n)         {
-            (*n) = 0;
-        }
-        return symbols_g_tmpls;
-    }
-    if (n)     {
-        (*n) = symbols_g_ntmpls;
-    }
-    return symbols_g_tmpls;
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3758 */
-struct symbols_StructInst * ct_symbols_ct_insts(int * n) {
-    if ((!symbols_g_insts))     {
-        symbols_g_insts = calloc(MAX_STRUCT_INSTS, sizeof((*symbols_g_insts)));
-        if (symbols_g_insts)         {
-            symbols_g_instscap = MAX_STRUCT_INSTS;
-        }
-    }
-    if ((!symbols_g_insts))     {
-        if (n)         {
-            (*n) = 0;
-        }
-        return symbols_g_insts;
-    }
-    if (n)     {
-        (*n) = symbols_g_ninsts;
-    }
-    return symbols_g_insts;
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3772 */
-int ct_symbols_ct_tmpl_find(const char * name, int unit) {
-    int i;
-    int n;
-    int b;
-    int ntb;
-    struct symbols_Symbols * sym;
-    struct symbols_StructTmpl * t;
-    if (((!name) || (!name[0])))     {
-        return (-1);
-    }
-    t = ct_symbols_ct_tmpls((&n));
-    sym = ct_symbols_symbols_get();
-    if (((!t) || (!sym)))     {
-        return (-1);
-    }
-    for (i = (n - 1); i >= 0; i--)     {
-        if ((((t[i].owner == unit) && (i >= sym->adt.builtin_tmpl_hi)) && (strcmp(t[i].name, name) == 0)))         {
-            return i;
-        }
-    }
-    if (unit >= 0)     {
-        ntb = sym->bares.ntb;
-        for (b = (ntb - 1); b >= 0; b--)         {
-            if (((!sym->bares.bares[b].name) || (strcmp(sym->bares.bares[b].name, name) != 0)))             {
-                continue;
-            }
-            for (i = (n - 1); i >= 0; i--)             {
-                if (((t[i].full && sym->bares.bares[b].full) && (strcmp(t[i].full, sym->bares.bares[b].full) == 0)))                 {
-                    return i;
-                }
-            }
-        }
-    }
-    for (i = (n - 1); i >= 0; i--)     {
-        if (((i < sym->adt.builtin_tmpl_hi) && (strcmp(t[i].name, name) == 0)))         {
-            return i;
-        }
-    }
-    if (unit < 0)     {
-        for (i = (n - 1); i >= 0; i--)         {
-            if (strcmp(t[i].name, name) == 0)             {
-                return i;
-            }
-        }
-    }
-    for (i = (n - 1); i >= 0; i--)     {
-        if (((!t[i].shadow) && (strcmp(t[i].name, name) == 0)))         {
-            return i;
-        }
-    }
-    return (-1);
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3818 */
-int ct_symbols_ct_tmpl_add(const char * name, const char * full, int ntprm, char * * tparams, char * * bounds, int is_pub, int owner, const char * path, int line) {
-    int i;
-    int n;
-    int k;
-    int shadow;
-    struct symbols_Symbols * sym;
-    struct symbols_StructTmpl * t;
-    sym = ct_symbols_symbols_get();
-    t = ct_symbols_ct_tmpls((&n));
-    for (i = (n - 1); (t && (i >= 0)); i--)     {
-        if ((((t[i].owner == owner) && (i >= (sym ? sym->adt.builtin_tmpl_hi : 0))) && (strcmp(t[i].name, name) == 0)))         {
-            return i;
-        }
-    }
-    i = ct_symbols_ct_tmpl_find(name, owner);
-    shadow = 0;
-    if (i >= 0)     {
-        if (((sym && (i < sym->adt.builtin_tmpl_hi)) && ((strcmp(name, "Option") == 0) || (strcmp(name, "Result") == 0))))         {
-            shadow = 1;
-        }
-        else         {
-            return i;
-        }
-    }
-    if (((ntprm < 0) || (ntprm > CAP_LIMIT)))     {
-        return (-1);
-    }
-    if (ct_tmpls_grow((symbols_g_ntmpls + 1)) != 0)     {
-        return (-1);
-    }
-    t = ct_symbols_ct_tmpls((&n));
-    if ((!t))     {
-        return (-1);
-    }
-    n = symbols_g_ntmpls;
-    t[n].name = ct_source_ct_intern(name);
-    if ((!t[n].name))     {
-        return (-1);
-    }
-    t[n].full = ct_source_ct_intern(full);
-    if ((!t[n].full))     {
-        return (-1);
-    }
-    t[n].ntparams = ntprm;
-    t[n].tparam = ct_symbols_ct_rows_reserve(t[n].tparam, t[n].tcap, ntprm, (&t[n].tcap));
-    if (((ntprm > 0) && ((!t[n].tparam) || (t[n].tcap < ntprm))))     {
-        return (-1);
-    }
-    t[n].bound = ct_symbols_ct_rows_reserve(t[n].bound, t[n].bcap, ntprm, (&t[n].bcap));
-    if (((ntprm > 0) && ((!t[n].bound) || (t[n].bcap < ntprm))))     {
-        return (-1);
-    }
-    for (k = 0; k < ntprm; k++)     {
-        snprintf(t[n].tparam[k], MAX_TEXT, "%s", ((tparams && tparams[k]) ? tparams[k] : ""));
-        snprintf(t[n].bound[k], MAX_TEXT, "%s", ((bounds && bounds[k]) ? bounds[k] : ""));
-    }
-    t[n].nfields = 0;
-    t[n].nuse = 0;
-    t[n].uses_drop = 0;
-    t[n].uses_handback = 0;
-    t[n].is_pub = is_pub;
-    t[n].owner = owner;
-    t[n].is_adt = 0;
-    t[n].adt = (-1);
-    t[n].shadow = shadow;
-    t[n].cbase = t[n].name;
-    if (shadow)     {
-        t[n].cbase = ct_source_ct_internf("ct_adt_%s", ((full && full[0]) ? full : name));
-        if ((!t[n].cbase))         {
-            return (-1);
-        }
-    }
-    snprintf(t[n].path, 1024, "%s", path);
-    t[n].line = line;
-    symbols_g_ntmpls++;
-    return n;
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3891 */
-int ct_symbols_ct_inst_find(const char * name) {
-    int i;
-    int n;
-    struct symbols_StructInst * t = ct_symbols_ct_insts((&n));
-    for (i = 0; i < n; i++)     {
-        if (strcmp(t[i].name, name) == 0)         {
-            return i;
-        }
-    }
-    return (-1);
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3905 */
-int ct_symbols_ct_struct_mixed_vis(struct symbols_Symbols * sym, int si) {
-    int fi;
-    int has_pub = 0;
-    int has_priv = 0;
-    struct symbols_StructDef * sd;
-    if ((((!sym) || (si < 0)) || (si >= sym->adt.nstructs)))     {
-        return 0;
-    }
-    sd = ct_symbols_sym_adt_struct_at(sym, si);
-    if ((!sd))     {
-        return 0;
-    }
-    for (fi = 0; fi < sd->nfields; fi++)     {
-        struct symbols_Field * f = ct_symbols_sym_adt_struct_field_at(sym, si, fi);
-        if ((!f))         {
-            continue;
-        }
-        if (f->is_pub)         {
-            has_pub = 1;
-        }
-        else         {
-            has_priv = 1;
-        }
-    }
-    return (has_pub && has_priv);
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3922 */
-int ct_symbols_ct_inst_add(const char * name, const char * tmpl, int nargs, char * * args, char * * cargs, int owner, int carried, struct source_Pos srcpos) {
-    int i;
-    int n;
-    int k;
-    int row;
-    struct symbols_StructInst * t;
-    if (((nargs < 0) || (nargs > CAP_LIMIT)))     {
-        return (-1);
-    }
-    row = ct_symbols_ct_tmpl_find(tmpl, owner);
-    i = ct_symbols_ct_inst_find(name);
-    t = ct_symbols_ct_insts((&n));
-    if (i >= 0)     {
-        if (t[i].nargs != nargs)         {
-            return (-2);
-        }
-        for (k = 0; k < nargs; k++)         {
-            if (((((!t[i].carg[k]) || (!args)) || (!args[k])) || (strcmp(t[i].carg[k], args[k]) != 0)))             {
-                return (-2);
-            }
-        }
-        if (((t[i].tmpl_row < 0) && (row >= 0)))         {
-            t[i].tmpl_row = row;
-        }
-        if ((carried && (!t[i].carried)))         {
-            t[i].carried = 1;
-        }
-        return i;
-    }
-    if (ct_insts_grow((symbols_g_ninsts + 1)) != 0)     {
-        return (-1);
-    }
-    t = ct_symbols_ct_insts((&n));
-    if ((!t))     {
-        return (-1);
-    }
-    n = symbols_g_ninsts;
-    t[n].name = ct_source_ct_intern(name);
-    if ((!t[n].name))     {
-        return (-1);
-    }
-    t[n].tmpl = ct_source_ct_intern(tmpl);
-    if ((!t[n].tmpl))     {
-        return (-1);
-    }
-    t[n].tmpl_row = row;
-    t[n].nargs = nargs;
-    t[n].carg = ct_symbols_ct_rows_reserve(t[n].carg, t[n].acap, nargs, (&t[n].acap));
-    if (((nargs > 0) && ((!t[n].carg) || (t[n].acap < nargs))))     {
-        return (-1);
-    }
-    t[n].ctype = ct_symbols_ct_rows_reserve(t[n].ctype, t[n].ccap, nargs, (&t[n].ccap));
-    if (((nargs > 0) && ((!t[n].ctype) || (t[n].ccap < nargs))))     {
-        return (-1);
-    }
-    for (k = 0; k < nargs; k++)     {
-        if (ct_symbols_ct_row_set(t[n].carg, k, ((args && args[k]) ? args[k] : "")) != 0)         {
-            return (-1);
-        }
-        if (ct_symbols_ct_row_set(t[n].ctype, k, ((cargs && cargs[k]) ? cargs[k] : "")) != 0)         {
-            return (-1);
-        }
-    }
-    t[n].owner = owner;
-    t[n].carried = carried;
-    t[n].line = srcpos.line;
-    t[n].col = srcpos.col;
-    t[n].layout_owner = (-1);
-    symbols_g_ninsts++;
-    return n;
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3979 */
-static __attribute__((unused)) __attribute__((unused)) int ct_impls_grow(int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:3949 */
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) int ct_impl_reg_grow(struct symbols_ImplReg * self, int need) {
     int cap;
     struct symbols_StructImpl * grown;
-    if (need <= symbols_g_implscap)     {
+    if (need <= self->cap)     {
         return 0;
     }
-    cap = ((symbols_g_implscap > 0) ? symbols_g_implscap : MAX_STRUCT_IMPLS);
+    cap = ((self->cap > 0) ? self->cap : MAX_STRUCT_IMPLS);
     while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
@@ -4090,124 +4669,17 @@ static __attribute__((unused)) __attribute__((unused)) int ct_impls_grow(int nee
     if (need > cap)     {
         return (-1);
     }
-    grown = (struct symbols_StructImpl *)(realloc(symbols_g_impls, ((size_t)(cap) * sizeof((*grown)))));
+    grown = (struct symbols_StructImpl *)(realloc(self->rows, ((size_t)(cap) * sizeof((*grown)))));
     if ((!grown))     {
         return (-1);
     }
-    memset((grown + symbols_g_implscap), 0, ((size_t)((cap - symbols_g_implscap)) * sizeof((*grown))));
-    symbols_g_impls = grown;
-    symbols_g_implscap = cap;
+    memset((grown + self->cap), 0, ((size_t)((cap - self->cap)) * sizeof((*grown))));
+    self->rows = grown;
+    self->cap = cap;
     return 0;
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:3997 */
-struct symbols_StructImpl * ct_symbols_ct_impls(int * n) {
-    if ((!symbols_g_impls))     {
-        symbols_g_impls = calloc(MAX_STRUCT_IMPLS, sizeof((*symbols_g_impls)));
-        if (symbols_g_impls)         {
-            symbols_g_implscap = MAX_STRUCT_IMPLS;
-        }
-    }
-    if ((!symbols_g_impls))     {
-        if (n)         {
-            (*n) = 0;
-        }
-        return symbols_g_impls;
-    }
-    if (n)     {
-        (*n) = symbols_g_nimpls;
-    }
-    return symbols_g_impls;
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4011 */
-int ct_symbols_ct_impl_find(const char * tmpl, int tmpl_row, int nargs, char * * pats, const char * use) {
-    int i;
-    int n;
-    int k;
-    int ok;
-    struct symbols_StructImpl * t = ct_symbols_ct_impls((&n));
-    for (i = 0; i < n; i++)     {
-        if (strcmp(t[i].tmpl, tmpl) != 0)         {
-            continue;
-        }
-        if (t[i].tmpl_row != tmpl_row)         {
-            continue;
-        }
-        if (t[i].nargs != nargs)         {
-            continue;
-        }
-        ok = 1;
-        for (k = 0; k < nargs; k++)         {
-            if (((((!t[i].pat[k]) || (!pats)) || (!pats[k])) || (strcmp(t[i].pat[k], pats[k]) != 0)))             {
-                ok = 0;
-                break;
-            }
-        }
-        if ((!ok))         {
-            continue;
-        }
-        if (strcmp(t[i].use, use) != 0)         {
-            continue;
-        }
-        return i;
-    }
-    return (-1);
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4034 */
-int ct_symbols_ct_impl_add(const char * tmpl, int ntprm, char * * tparams, int nargs, char * * pats, const char * use, int node, int owner, int line) {
-    int i;
-    int n;
-    int k;
-    int row;
-    struct symbols_StructImpl * t = ct_symbols_ct_impls((&n));
-    if (((((ntprm < 0) || (ntprm > CAP_LIMIT)) || (nargs < 0)) || (nargs > CAP_LIMIT)))     {
-        return (-1);
-    }
-    row = ct_symbols_ct_tmpl_find(tmpl, owner);
-    i = ct_symbols_ct_impl_find(tmpl, row, nargs, pats, use);
-    if (i >= 0)     {
-        return i;
-    }
-    if (ct_impls_grow((symbols_g_nimpls + 1)) != 0)     {
-        return (-1);
-    }
-    t = ct_symbols_ct_impls((&n));
-    if ((!t))     {
-        return (-1);
-    }
-    n = symbols_g_nimpls;
-    t[n].tmpl = ct_source_ct_intern(tmpl);
-    if ((!t[n].tmpl))     {
-        return (-1);
-    }
-    t[n].tmpl_row = row;
-    t[n].ntparams = ntprm;
-    t[n].tparam = ct_symbols_ct_rows_reserve(t[n].tparam, t[n].tcap, ntprm, (&t[n].tcap));
-    if (((ntprm > 0) && ((!t[n].tparam) || (t[n].tcap < ntprm))))     {
-        return (-1);
-    }
-    t[n].nargs = nargs;
-    t[n].pat = ct_symbols_ct_rows_reserve(t[n].pat, t[n].pcap, nargs, (&t[n].pcap));
-    if (((nargs > 0) && ((!t[n].pat) || (t[n].pcap < nargs))))     {
-        return (-1);
-    }
-    for (k = 0; k < ntprm; k++)     {
-        snprintf(t[n].tparam[k], MAX_TEXT, "%s", ((tparams && tparams[k]) ? tparams[k] : ""));
-    }
-    for (k = 0; k < nargs; k++)     {
-        snprintf(t[n].pat[k], MAX_TEXT, "%s", ((pats && pats[k]) ? pats[k] : ""));
-    }
-    t[n].use = ct_source_ct_intern(use);
-    if ((!t[n].use))     {
-        return (-1);
-    }
-    t[n].node = node;
-    t[n].owner = owner;
-    t[n].line = line;
-    symbols_g_nimpls++;
-    return n;
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4079 */
-static __attribute__((unused)) __attribute__((unused)) int ct_impl_tparam(struct symbols_StructImpl * t, const char * pat) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4258 */
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) int ct_impl_tparam(struct symbols_StructImpl * t, const char * pat) {
     int i;
     for (i = 0; i < t->ntparams; i++)     {
         if ((t->tparam[i] && (strcmp(pat, t->tparam[i]) == 0)))         {
@@ -4216,8 +4688,8 @@ static __attribute__((unused)) __attribute__((unused)) int ct_impl_tparam(struct
     }
     return (-1);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4090 */
-static __attribute__((unused)) __attribute__((unused)) int ct_impl_match(int ii, const char * pat, const char * arg, const char * cspell, char * * vals, int * set, int depth) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4269 */
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) int ct_impl_match(struct symbols_Symbols * sym, int ii, const char * pat, const char * arg, const char * cspell, char * * vals, int * set, int depth) {
     const char * name;
     const char * base;
     const char * cbase;
@@ -4229,7 +4701,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_impl_match(int ii,
     int k;
     int n;
     int ai;
-    struct symbols_StructImpl * t = ct_symbols_ct_impls((&n));
+    struct symbols_StructImpl * t = sym->registries.impl.__symbols_implops_vptr->ct_impls(&sym->registries.impl, (&n));
     if (((((!t) || (ii < 0)) || (ii >= n)) || (depth > 8)))     {
         return 0;
     }
@@ -4262,12 +4734,12 @@ static __attribute__((unused)) __attribute__((unused)) int ct_impl_match(int ii,
     if ((!cbase))     {
         return 0;
     }
-    ai = ct_symbols_ct_inst_find(cbase);
+    ai = sym->registries.inst.__symbols_instops_vptr->ct_inst_find(&sym->registries.inst, cbase);
     if (ai < 0)     {
         return 0;
     }
     {
-        struct symbols_StructInst * ins = ct_symbols_ct_insts((&k));
+        struct symbols_StructInst * ins = sym->registries.inst.__symbols_instops_vptr->ct_insts(&sym->registries.inst, (&k));
         if (((!ins) || (k <= ai)))         {
             return 0;
         }
@@ -4275,209 +4747,24 @@ static __attribute__((unused)) __attribute__((unused)) int ct_impl_match(int ii,
             return 0;
         }
         for (k = 0; k < na; k++)         {
-            if ((!ct_impl_match(ii, pargs[k], ins[ai].carg[k], ins[ai].ctype[k], vals, set, (depth + 1))))             {
+            if ((!ct_impl_match(sym, ii, pargs[k], ins[ai].carg[k], ins[ai].ctype[k], vals, set, (depth + 1))))             {
                 return 0;
             }
         }
     }
     return 1;
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4135 */
-int ct_symbols_ct_impl_matches(int ii, int inst) {
-    int k;
-    int n;
-    int nins;
-    int nt;
-    int * set;
-    char * * vals = 0;
-    int vcap = 0;
-    struct symbols_StructImpl * t = ct_symbols_ct_impls((&n));
-    struct symbols_StructInst * ins = ct_symbols_ct_insts((&nins));
-    if (((((((!t) || (!ins)) || (ii < 0)) || (ii >= n)) || (inst < 0)) || (inst >= nins)))     {
-        return 0;
-    }
-    if (strcmp(t[ii].tmpl, ins[inst].tmpl) != 0)     {
-        return 0;
-    }
-    if (t[ii].tmpl_row != ins[inst].tmpl_row)     {
-        return 0;
-    }
-    if (t[ii].nargs != ins[inst].nargs)     {
-        return 0;
-    }
-    nt = t[ii].ntparams;
-    set = 0;
-    if (nt > 0)     {
-        vals = ct_symbols_ct_rows_reserve(0, 0, nt, (&vcap));
-        set = (int *)(calloc((size_t)(nt), sizeof((*set))));
-        if ((((!vals) || (vcap < nt)) || (!set)))         {
-            return 0;
-        }
-    }
-    for (k = 0; k < ins[inst].nargs; k++)     {
-        if ((!ct_impl_match(ii, t[ii].pat[k], ins[inst].carg[k], ins[inst].ctype[k], vals, set, 0)))         {
-            return 0;
-        }
-    }
-    for (k = 0; k < nt; k++)     {
-        if ((!set[k]))         {
-            return 0;
-        }
-    }
-    return 1;
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4170 */
-int ct_symbols_ct_method_bind(int ii, int inst, char * * names, char * * values, int cap) {
-    int k;
-    int n;
-    int nins;
-    int nt;
-    int bound;
-    int * set;
-    char * * vals = 0;
-    int vcap = 0;
-    struct symbols_StructImpl * t = ct_symbols_ct_impls((&n));
-    struct symbols_StructInst * ins = ct_symbols_ct_insts((&nins));
-    if (((((((!t) || (!ins)) || (ii < 0)) || (ii >= n)) || (inst < 0)) || (inst >= nins)))     {
-        return (-1);
-    }
-    if (cap < 0)     {
-        return (-1);
-    }
-    if ((!ct_symbols_ct_impl_matches(ii, inst)))     {
-        return (-1);
-    }
-    nt = t[ii].ntparams;
-    if (nt > cap)     {
-        return (-1);
-    }
-    if (nt > 0)     {
-        vals = ct_symbols_ct_rows_reserve(0, 0, nt, (&vcap));
-        set = (int *)(calloc((size_t)(nt), sizeof((*set))));
-        if ((((!vals) || (vcap < nt)) || (!set)))         {
-            return (-1);
-        }
-    }
-    for (k = 0; k < ins[inst].nargs; k++)     {
-        ct_impl_match(ii, t[ii].pat[k], ins[inst].carg[k], ins[inst].ctype[k], vals, set, 0);
-    }
-    bound = 0;
-    for (k = 0; k < nt; k++)     {
-        if ((!set[k]))         {
-            continue;
-        }
-        if (((((!names) || (!names[k])) || (!values)) || (!values[k])))         {
-            continue;
-        }
-        snprintf(names[k], MAX_TEXT, "%s", t[ii].tparam[k]);
-        snprintf(values[k], MAX_TEXT, "%s", vals[k]);
-        bound++;
-    }
-    return bound;
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4205 */
-int ct_symbols_ct_inst_resolve(const char * in, char * out, int cap) {
-    const char * name;
-    const char * tail;
-    const char * enc;
-    const char * cc;
-    char * * args = 0;
-    int acap = 0;
-    int need;
-    int nargs;
-    int found;
-    int k;
-    int j;
-    int nins;
-    int ok;
-    struct symbols_StructInst * ins;
-    need = ct_symbols_ct_inst_arg_count(in);
-    if (need <= 0)     {
-        return (-1);
-    }
-    args = ct_symbols_ct_rows_reserve(0, 0, need, (&acap));
-    if (((!args) || (acap < need)))     {
-        return (-1);
-    }
-    if (ct_symbols_ct_inst_split(in, (&name), (&nargs), args, acap, (&tail)) != 0)     {
-        return (-1);
-    }
-    if (nargs <= 0)     {
-        return (-1);
-    }
-    enc = ct_symbols_ct_inst_encode_text(name, nargs, args);
-    if ((!enc))     {
-        return (-1);
-    }
-    found = ct_symbols_ct_inst_find(enc);
-    if (found < 0)     {
-        int sti;
-        int stn;
-        struct symbols_StructTmpl * stps = ct_symbols_ct_tmpls((&stn));
-        for (sti = (stn - 1); (stps && (sti >= 0)); sti--)         {
-            const char * senc;
-            if ((((!stps[sti].shadow) || (!stps[sti].cbase)) || (strcmp(stps[sti].name, name) != 0)))             {
-                continue;
-            }
-            senc = ct_symbols_ct_inst_encode_text(stps[sti].cbase, nargs, args);
-            if ((!senc))             {
-                continue;
-            }
-            found = ct_symbols_ct_inst_find(senc);
-            if (found >= 0)             {
-                enc = senc;
-                break;
-            }
-        }
-    }
-    if (found < 0)     {
-        ins = ct_symbols_ct_insts((&nins));
-        for (k = 0; (ins && (k < nins)); k++)         {
-            if (((strcmp(ins[k].tmpl, name) != 0) || (ins[k].nargs != nargs)))             {
-                continue;
-            }
-            ok = 1;
-            for (j = 0; j < nargs; j++)             {
-                cc = (ins[k].ctype[j] ? ct_symbols_ct_type_canon_text(ins[k].ctype[j]) : 0);
-                if (((((!ins[k].ctype[j]) || (!args[j])) || (!cc)) || (strcmp(cc, args[j]) != 0)))                 {
-                    ok = 0;
-                    break;
-                }
-            }
-            if ((!ok))             {
-                continue;
-            }
-            found = k;
-            break;
-        }
-        if (found >= 0)         {
-            k = snprintf(out, (size_t)(cap), "struct %s%s", ins[found].name, tail);
-            if (((k < 0) || (k >= cap)))             {
-                return (-1);
-            }
-            return 0;
-        }
-    }
-    if (found < 0)     {
-        return (-1);
-    }
-    k = snprintf(out, (size_t)(cap), "struct %s%s", enc, tail);
-    if (((k < 0) || (k >= cap)))     {
-        return (-1);
-    }
-    return 0;
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4290 */
-static __attribute__((unused)) __attribute__((unused)) int ct_adt_ensure(int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4467 */
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) int ct_adt_reg_ensure(struct symbols_AdtReg * self, int need) {
     int cap;
     struct symbols_Adt * p;
-    if (need <= symbols_g_adtcap)     {
+    if (need <= self->cap)     {
         return 0;
     }
     if (need > CAP_LIMIT)     {
         return (-1);
     }
-    cap = ((symbols_g_adtcap > 0) ? symbols_g_adtcap : MAX_ADTS);
+    cap = ((self->cap > 0) ? self->cap : MAX_ADTS);
     while (cap < need)     {
         if (cap > (CAP_LIMIT / 2))         {
             cap = CAP_LIMIT;
@@ -4485,41 +4772,29 @@ static __attribute__((unused)) __attribute__((unused)) int ct_adt_ensure(int nee
         }
         cap *= 2;
     }
-    p = realloc(symbols_g_adts, ((size_t)(cap) * sizeof((*symbols_g_adts))));
+    p = realloc(self->rows, ((size_t)(cap) * sizeof((*p))));
     if ((!p))     {
         return (-1);
     }
-    symbols_g_adts = p;
-    symbols_g_adtcap = cap;
+    memset((p + self->cap), 0, ((size_t)((cap - self->cap)) * sizeof((*p))));
+    self->rows = p;
+    self->cap = cap;
     return 0;
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4312 */
-struct symbols_Adt * ct_symbols_ct_adts(int * n) {
-    if (((!symbols_g_adts) && (ct_adt_ensure(MAX_ADTS) != 0)))     {
-        if (n)         {
-            (*n) = 0;
-        }
-        return 0;
-    }
-    if (n)     {
-        (*n) = symbols_g_nadts;
-    }
-    return symbols_g_adts;
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4324 */
-static __attribute__((unused)) __attribute__((unused)) int ct_adt_ensure_variants(int adt, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4490 */
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) int ct_adt_reg_ensure_variants(struct symbols_AdtReg * self, int adt, int need) {
     int cap;
     struct symbols_AdtVariant * p;
-    if ((((!symbols_g_adts) || (adt < 0)) || (adt >= symbols_g_nadts)))     {
+    if ((((!self->rows) || (adt < 0)) || (adt >= self->nrows)))     {
         return (-1);
     }
-    if (need <= symbols_g_adts[adt].vcap)     {
+    if (need <= self->rows[adt].vcap)     {
         return 0;
     }
     if (need > CAP_LIMIT)     {
         return (-1);
     }
-    cap = ((symbols_g_adts[adt].vcap > 0) ? symbols_g_adts[adt].vcap : MAX_ADT_VARIANTS);
+    cap = ((self->rows[adt].vcap > 0) ? self->rows[adt].vcap : MAX_ADT_VARIANTS);
     while (cap < need)     {
         if (cap > (CAP_LIMIT / 2))         {
             cap = CAP_LIMIT;
@@ -4527,31 +4802,31 @@ static __attribute__((unused)) __attribute__((unused)) int ct_adt_ensure_variant
         }
         cap *= 2;
     }
-    p = realloc(symbols_g_adts[adt].variants, ((size_t)(cap) * sizeof((*p))));
+    p = realloc(self->rows[adt].variants, ((size_t)(cap) * sizeof((*p))));
     if ((!p))     {
         return (-1);
     }
-    symbols_g_adts[adt].variants = p;
-    symbols_g_adts[adt].vcap = cap;
+    self->rows[adt].variants = p;
+    self->rows[adt].vcap = cap;
     return 0;
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4348 */
-static __attribute__((unused)) __attribute__((unused)) int ct_adt_ensure_fields(int adt, int v, int need) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4513 */
+static __attribute__((unused)) __attribute__((unused)) __attribute__((unused)) int ct_adt_reg_ensure_fields(struct symbols_AdtReg * self, int adt, int v, int need) {
     int cap;
     struct symbols_AdtField * p;
-    if ((((!symbols_g_adts) || (adt < 0)) || (adt >= symbols_g_nadts)))     {
+    if ((((!self->rows) || (adt < 0)) || (adt >= self->nrows)))     {
         return (-1);
     }
-    if (((v < 0) || (v >= symbols_g_adts[adt].nvariants)))     {
+    if (((v < 0) || (v >= self->rows[adt].nvariants)))     {
         return (-1);
     }
-    if (need <= symbols_g_adts[adt].variants[v].fcap)     {
+    if (need <= self->rows[adt].variants[v].fcap)     {
         return 0;
     }
     if (need > CAP_LIMIT)     {
         return (-1);
     }
-    cap = ((symbols_g_adts[adt].variants[v].fcap > 0) ? symbols_g_adts[adt].variants[v].fcap : MAX_ADT_FIELDS);
+    cap = ((self->rows[adt].variants[v].fcap > 0) ? self->rows[adt].variants[v].fcap : MAX_ADT_FIELDS);
     while (cap < need)     {
         if (cap > (CAP_LIMIT / 2))         {
             cap = CAP_LIMIT;
@@ -4559,269 +4834,47 @@ static __attribute__((unused)) __attribute__((unused)) int ct_adt_ensure_fields(
         }
         cap *= 2;
     }
-    p = realloc(symbols_g_adts[adt].variants[v].fields, ((size_t)(cap) * sizeof((*p))));
+    p = realloc(self->rows[adt].variants[v].fields, ((size_t)(cap) * sizeof((*p))));
     if ((!p))     {
         return (-1);
     }
-    symbols_g_adts[adt].variants[v].fields = p;
-    symbols_g_adts[adt].variants[v].fcap = cap;
+    self->rows[adt].variants[v].fields = p;
+    self->rows[adt].variants[v].fcap = cap;
     return 0;
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4375 */
-int ct_symbols_ct_adt_find(const char * name) {
-    int i;
-    int n;
-    struct symbols_Adt * a = ct_symbols_ct_adts((&n));
-    if (((!name) || (!name[0])))     {
-        return (-1);
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4757 */
+int ct_symbols_ct_struct_mixed_vis(struct symbols_Symbols * sym, int si) {
+    int fi;
+    int has_pub = 0;
+    int has_priv = 0;
+    struct symbols_StructDef * sd;
+    if ((((!sym) || (si < 0)) || (si >= sym->adt.nstructs)))     {
+        return 0;
     }
-    for (i = 0; (a && (i < n)); i++)     {
-        if (strcmp(a[i].full, name) == 0)         {
-            return i;
+    sd = ct_symbols_sym_adt_struct_at(sym, si);
+    if ((!sd))     {
+        return 0;
+    }
+    for (fi = 0; fi < sd->nfields; fi++)     {
+        struct symbols_Field * f = ct_symbols_sym_adt_struct_field_at(sym, si, fi);
+        if ((!f))         {
+            continue;
+        }
+        if (f->is_pub)         {
+            has_pub = 1;
+        }
+        else         {
+            has_priv = 1;
         }
     }
-    for (i = 0; (a && (i < n)); i++)     {
-        if (strcmp(a[i].name, name) == 0)         {
-            return i;
-        }
-    }
-    return (-1);
+    return (has_pub && has_priv);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4388 */
-int ct_symbols_ct_adt_add(const char * name, const char * full, int is_pub, int owner, const char * path, int line) {
-    int i;
-    int n;
-    struct symbols_Adt * a = ct_symbols_ct_adts((&n));
-    if (ct_symbols_ct_adt_find(full) >= 0)     {
-        return (-2);
-    }
-    if (((!a) || (ct_adt_ensure((n + 1)) != 0)))     {
-        return (-1);
-    }
-    a = symbols_g_adts;
-    i = n;
-    a[i].name = ct_source_ct_intern((name ? name : ""));
-    if ((!a[i].name))     {
-        return (-1);
-    }
-    a[i].full = ct_source_ct_intern((full ? full : ""));
-    if ((!a[i].full))     {
-        return (-1);
-    }
-    a[i].nvariants = 0;
-    a[i].vcap = 0;
-    a[i].variants = 0;
-    a[i].is_pub = is_pub;
-    a[i].owner = owner;
-    snprintf(a[i].path, 1024, "%s", (path ? path : ""));
-    a[i].line = line;
-    a[i].is_template = 0;
-    a[i].ntparams = 0;
-    a[i].tparams = 0;
-    a[i].tcap = 0;
-    a[i].tmpl = (-1);
-    a[i].emitted = 0;
-    symbols_g_nadts++;
-    return i;
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4419 */
-int ct_symbols_ct_adt_variant(int adt, const char * name) {
-    int n;
-    int v;
-    struct symbols_Adt * a = ct_symbols_ct_adts((&n));
-    if ((((!a) || (adt < 0)) || (adt >= n)))     {
-        return (-1);
-    }
-    for (v = 0; v < a[adt].nvariants; v++)     {
-        if (strcmp(a[adt].variants[v].name, name) == 0)         {
-            return v;
-        }
-    }
-    return (-1);
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4430 */
-int ct_symbols_ct_adt_has_variant(int adt, const char * name) {
-    return ((ct_symbols_ct_adt_variant(adt, name) >= 0) ? 1 : 0);
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4435 */
-int ct_symbols_ct_adt_add_variant(int adt, const char * name, const char * cname, struct source_Pos srcpos) {
-    int n;
-    int v;
-    struct symbols_Adt * a = ct_symbols_ct_adts((&n));
-    if ((((!a) || (adt < 0)) || (adt >= n)))     {
-        return (-1);
-    }
-    if (ct_adt_ensure_variants(adt, (a[adt].nvariants + 1)) != 0)     {
-        return (-1);
-    }
-    a = symbols_g_adts;
-    v = a[adt].nvariants;
-    a[adt].variants[v].name = ct_source_ct_intern((name ? name : ""));
-    if ((!a[adt].variants[v].name))     {
-        return (-1);
-    }
-    a[adt].variants[v].cname = ct_source_ct_intern((cname ? cname : ""));
-    if ((!a[adt].variants[v].cname))     {
-        return (-1);
-    }
-    a[adt].variants[v].nfields = 0;
-    a[adt].variants[v].fcap = 0;
-    a[adt].variants[v].fields = 0;
-    a[adt].variants[v].line = srcpos.line;
-    a[adt].variants[v].col = srcpos.col;
-    a[adt].nvariants++;
-    return v;
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4457 */
-int ct_symbols_ct_adt_add_field(int adt, int v, const char * name, const char * type) {
-    int n;
-    int f;
-    struct symbols_Adt * a = ct_symbols_ct_adts((&n));
-    if ((((!a) || (adt < 0)) || (adt >= n)))     {
-        return (-1);
-    }
-    if (((v < 0) || (v >= a[adt].nvariants)))     {
-        return (-1);
-    }
-    if (ct_adt_ensure_fields(adt, v, (a[adt].variants[v].nfields + 1)) != 0)     {
-        return (-1);
-    }
-    a = symbols_g_adts;
-    f = a[adt].variants[v].nfields;
-    a[adt].variants[v].fields[f].name = ct_source_ct_intern((name ? name : ""));
-    if ((!a[adt].variants[v].fields[f].name))     {
-        return (-1);
-    }
-    a[adt].variants[v].fields[f].type = ct_source_ct_intern((type ? type : ""));
-    if ((!a[adt].variants[v].fields[f].type))     {
-        return (-1);
-    }
-    a[adt].variants[v].nfields++;
-    return f;
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4479 */
-int ct_symbols_ct_adt_set_template(int adt, int ntparams) {
-    int n;
-    struct symbols_Adt * a = ct_symbols_ct_adts((&n));
-    if ((((!a) || (adt < 0)) || (adt >= n)))     {
-        return (-1);
-    }
-    if (((ntparams < 0) || (ntparams > CAP_LIMIT)))     {
-        return (-1);
-    }
-    a[adt].is_template = 1;
-    a[adt].ntparams = ntparams;
-    return 0;
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4491 */
-int ct_symbols_ct_adt_add_tparam(int adt, const char * name) {
-    int n;
-    int k;
-    struct symbols_Adt * a = ct_symbols_ct_adts((&n));
-    const char * * grown;
-    if ((((!a) || (adt < 0)) || (adt >= n)))     {
-        return (-1);
-    }
-    if (((a[adt].ntparams < 0) || (a[adt].ntparams >= CAP_LIMIT)))     {
-        return (-1);
-    }
-    if ((a[adt].ntparams + 1) > a[adt].tcap)     {
-        int cap = ((a[adt].tcap > 0) ? a[adt].tcap : 2);
-        while (((cap < (a[adt].ntparams + 1)) && (cap < CAP_LIMIT)))         {
-            cap *= 2;
-        }
-        if (cap > CAP_LIMIT)         {
-            cap = CAP_LIMIT;
-        }
-        if ((a[adt].ntparams + 1) > cap)         {
-            return (-1);
-        }
-        grown = (const char * *)(realloc(a[adt].tparams, ((size_t)(cap) * sizeof((*grown)))));
-        if ((!grown))         {
-            return (-1);
-        }
-        a = symbols_g_adts;
-        a[adt].tparams = grown;
-        a[adt].tcap = cap;
-    }
-    a = symbols_g_adts;
-    k = a[adt].ntparams;
-    a[adt].tparams[k] = ct_source_ct_intern((name ? name : ""));
-    if ((!a[adt].tparams[k]))     {
-        return (-1);
-    }
-    a[adt].ntparams = (k + 1);
-    return k;
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4522 */
-int ct_symbols_ct_adt_inst_add(int tmpl, const char * full, int nargs, char * * cargs) {
-    int n;
-    int v;
-    int f;
-    int k;
-    int arow;
-    int vrow;
-    struct symbols_Adt * a = ct_symbols_ct_adts((&n));
-    int ti;
-    const char * sub;
-    if ((((((!a) || (tmpl < 0)) || (tmpl >= n)) || (!full)) || (!full[0])))     {
-        return (-1);
-    }
-    ti = ct_symbols_ct_adt_find(full);
-    if (ti >= 0)     {
-        return ti;
-    }
-    if ((!a[tmpl].is_template))     {
-        return (-1);
-    }
-    if (nargs != a[tmpl].ntparams)     {
-        return (-1);
-    }
-    arow = ct_symbols_ct_adt_add(full, full, a[tmpl].is_pub, a[tmpl].owner, a[tmpl].path, a[tmpl].line);
-    if (arow < 0)     {
-        return arow;
-    }
-    a = symbols_g_adts;
-    a[arow].tmpl = tmpl;
-    for (v = 0; v < a[tmpl].nvariants; v++)     {
-        vrow = ct_symbols_ct_adt_add_variant(arow, a[tmpl].variants[v].name, a[tmpl].variants[v].cname, ct_source_pos_new(a[tmpl].variants[v].line, a[tmpl].variants[v].col));
-        if (vrow < 0)         {
-            return (-1);
-        }
-        a = symbols_g_adts;
-        for (f = 0; f < a[tmpl].variants[v].nfields; f++)         {
-            sub = a[tmpl].variants[v].fields[f].type;
-            for (k = 0; k < nargs; k++)             {
-                sub = ct_symbols_ct_generic_subst_text(sub, a[tmpl].tparams[k], ((cargs && cargs[k]) ? cargs[k] : ""));
-                if ((!sub))                 {
-                    return (-1);
-                }
-            }
-            if ((sub && strchr(sub, '<')))             {
-                char * rbuf = ct_source_ct_scratch_alloc(CAP_LIMIT);
-                if ((rbuf && (ct_symbols_ct_inst_resolve(sub, rbuf, CAP_LIMIT) == 0)))                 {
-                    const char * pooled = ct_source_ct_intern(rbuf);
-                    if ((!pooled))                     {
-                        return (-1);
-                    }
-                    sub = pooled;
-                }
-            }
-            if (ct_symbols_ct_adt_add_field(arow, vrow, a[tmpl].variants[v].fields[f].name, sub) < 0)             {
-                return (-1);
-            }
-            a = symbols_g_adts;
-        }
-    }
-    return arow;
-}
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4573 */
-int ct_symbols_ct_adt_from_type(const char * spelling) {
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4774 */
+int ct_symbols_ct_adt_from_type(struct symbols_Symbols * sym, const char * spelling) {
     const char * raw;
     const char * base;
     const char * tgt;
     const char * rn;
-    struct symbols_Symbols * sym;
     int a;
     if (((!spelling) || (!spelling[0])))     {
         return (-1);
@@ -4830,16 +4883,15 @@ int ct_symbols_ct_adt_from_type(const char * spelling) {
     if (((!raw) || (!raw[0])))     {
         return (-1);
     }
-    a = ct_symbols_ct_adt_find(raw);
+    a = sym->registries.adt.__symbols_adtops_vptr->ct_adt_find(&sym->registries.adt, raw);
     if (a >= 0)     {
         return a;
     }
-    sym = ct_symbols_symbols_get();
     rn = sym->bares.__symbols_nameops_vptr->resolve_type_text(&sym->bares, raw);
     if (((rn && rn[0]) && (strcmp(rn, raw) != 0)))     {
         base = ct_symbols_adt_strip_type_text(rn);
         if (base)         {
-            a = ct_symbols_ct_adt_find(base);
+            a = sym->registries.adt.__symbols_adtops_vptr->ct_adt_find(&sym->registries.adt, base);
             if (a >= 0)             {
                 return a;
             }
@@ -4849,7 +4901,7 @@ int ct_symbols_ct_adt_from_type(const char * spelling) {
     if (tgt)     {
         base = ct_symbols_adt_strip_type_text(tgt);
         if (base)         {
-            a = ct_symbols_ct_adt_find(base);
+            a = sym->registries.adt.__symbols_adtops_vptr->ct_adt_find(&sym->registries.adt, base);
             if (a >= 0)             {
                 return a;
             }
@@ -4860,7 +4912,7 @@ int ct_symbols_ct_adt_from_type(const char * spelling) {
         if (tgt)         {
             base = ct_symbols_adt_strip_type_text(tgt);
             if (base)             {
-                a = ct_symbols_ct_adt_find(base);
+                a = sym->registries.adt.__symbols_adtops_vptr->ct_adt_find(&sym->registries.adt, base);
                 if (a >= 0)                 {
                     return a;
                 }
@@ -4869,339 +4921,339 @@ int ct_symbols_ct_adt_from_type(const char * spelling) {
     }
     return (-1);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4621 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4820 */
 int ct_symbols_sym_type_find(struct symbols_Symbols * self, const char * name) {
     return self->types.__symbols_typeops_vptr->find_type(&self->types, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4626 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4825 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4631 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4830 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4636 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4835 */
 void ct_symbols_sym_type_index_drop(struct symbols_Symbols * self) {
     self->types.__symbols_typeops_vptr->tindex_drop(&self->types);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4641 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4840 */
 int ct_symbols_sym_type_add(struct symbols_Symbols * self, const char * name, int kind) {
     return self->types.__symbols_typeops_vptr->add_type(&self->types, name, kind);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4646 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4845 */
 int ct_symbols_sym_type_set_target(struct symbols_Symbols * self, const char * name, const char * target) {
     return self->types.__symbols_typeops_vptr->set_type_target(&self->types, name, target);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4651 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4850 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4656 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4855 */
 const char * ct_symbols_sym_type_target_text(struct symbols_Symbols * self, const char * name) {
     return self->types.__symbols_typeops_vptr->type_target_text(&self->types, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4661 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4860 */
 int ct_symbols_sym_type_add_bare(struct symbols_Symbols * self, const char * name, const char * full) {
     return self->bares.__symbols_nameops_vptr->add_bare_type(&self->bares, name, full);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4666 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4865 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4671 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4870 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4676 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4875 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4681 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4880 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4686 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4885 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4691 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4890 */
 int ct_symbols_sym_type_add_alias(struct symbols_Symbols * self, const char * name, const char * full) {
     return self->bares.__symbols_nameops_vptr->add_alias(&self->bares, name, full);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4696 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4895 */
 int ct_symbols_sym_type_ns_decl_name(struct symbols_Symbols * self, const char * name, char * out, int cap) {
     return self->bares.__symbols_nameops_vptr->ns_decl_name(&self->bares, name, out, cap);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4701 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4900 */
 const char * ct_symbols_sym_type_ns_decl_text(struct symbols_Symbols * self, const char * name) {
     return self->bares.__symbols_nameops_vptr->ns_decl_text(&self->bares, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4706 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4905 */
 int ct_symbols_sym_type_resolve(struct symbols_Symbols * self, const char * name, char * out, int cap) {
     return self->bares.__symbols_nameops_vptr->resolve_type(&self->bares, name, out, cap);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4711 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4910 */
 const char * ct_symbols_sym_type_resolve_text(struct symbols_Symbols * self, const char * name) {
     return self->bares.__symbols_nameops_vptr->resolve_type_text(&self->bares, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4719 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4918 */
 int ct_symbols_sym_alias_find(struct symbols_Symbols * self, const char * name) {
     return self->__symbols_typealiasops_vptr->find_type_alias(self, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4724 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4923 */
 int ct_symbols_sym_alias_begin(struct symbols_Symbols * self, const char * name, const char * path, int line, int is_pub, int owner) {
     return self->__symbols_typealiasops_vptr->begin_type_alias(self, name, path, line, is_pub, owner);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4730 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4929 */
 int ct_symbols_sym_alias_finish(struct symbols_Symbols * self, const char * target) {
     return self->__symbols_typealiasops_vptr->finish_type_alias(self, target);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4735 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4934 */
 void ct_symbols_sym_alias_abort(struct symbols_Symbols * self) {
     self->__symbols_typealiasops_vptr->abort_type_alias(self);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4740 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4939 */
 int ct_symbols_sym_alias_add_forward(struct symbols_Symbols * self, const char * name, const char * path, int line, int owner) {
     return self->__symbols_typealiasops_vptr->add_forward_type_alias(self, name, path, line, owner);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4746 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4945 */
 int ct_symbols_sym_alias_add_visible(struct symbols_Symbols * self, const char * name, const char * target, const char * path, int line, int owner) {
     return self->__symbols_typealiasops_vptr->add_visible_type_alias(self, name, target, path, line, owner);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4753 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4952 */
 int ct_symbols_sym_alias_find_global(struct symbols_Symbols * self, const char * name, char * path, int cap, int * line) {
     return self->__symbols_typealiasops_vptr->find_global_type_alias(self, name, path, cap, line);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4759 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4958 */
 int ct_symbols_sym_alias_expand_text(struct symbols_Symbols * self, const char * name, const char * * out) {
     return self->__symbols_typealiasops_vptr->expand_type_alias_text(self, name, out);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4765 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4964 */
 int ct_symbols_sym_alias_resolve_exported(struct symbols_Symbols * self, int owner) {
     return self->__symbols_typealiasops_vptr->resolve_exported_type_aliases(self, owner);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4772 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4971 */
 int ct_symbols_sym_fn_find(struct symbols_Symbols * self, const char * cname) {
     return self->fns.__symbols_fnops_vptr->find_func(&self->fns, cname);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4777 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4976 */
 int ct_symbols_sym_fn_ensure_capacity(struct symbols_Symbols * self, int need) {
     return self->fns.__symbols_fnops_vptr->ensure_fn_capacity(&self->fns, need);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4782 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4981 */
 struct symbols_Fn * ct_symbols_sym_fn_at(struct symbols_Symbols * self, int i) {
     return self->fns.__symbols_fnops_vptr->fn_at(&self->fns, i);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4787 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4986 */
 const char * ct_symbols_sym_fn_ptype(struct symbols_Symbols * self, int fi, int k) {
     return self->fns.__symbols_fnops_vptr->fn_ptype(&self->fns, fi, k);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4792 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4991 */
 const char * ct_symbols_sym_fn_pdim(struct symbols_Symbols * self, int fi, int k) {
     return self->fns.__symbols_fnops_vptr->fn_pdim(&self->fns, fi, k);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4797 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:4996 */
 int ct_symbols_sym_fn_pann(struct symbols_Symbols * self, int fi, int k) {
     return self->fns.__symbols_fnops_vptr->fn_pann(&self->fns, fi, k);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4802 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5001 */
 int ct_symbols_sym_fn_set_param(struct symbols_Symbols * self, int fi, int k, const char * type, const char * dim, int ann) {
     return self->fns.__symbols_fnops_vptr->fn_set_param(&self->fns, fi, k, type, dim, ann);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4807 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5006 */
 int ct_symbols_sym_fn_copy_row(struct symbols_Symbols * self, int dst, int src) {
     return self->fns.__symbols_fnops_vptr->fn_copy_row(&self->fns, dst, src);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4812 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5011 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4817 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5016 */
 int ct_symbols_sym_fn_resolve(struct symbols_Symbols * self, const char * name) {
     return self->fns.__symbols_fnops_vptr->resolve_func(&self->fns, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4822 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5021 */
 int ct_symbols_sym_fn_ensure_inst_capacity(struct symbols_Symbols * self, int need) {
     return self->types.__symbols_typeops_vptr->ensure_ginst_capacity(&self->types, need);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4829 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5028 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4834 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5033 */
 int ct_symbols_sym_scope_declare_var(struct symbols_Symbols * self, const char * name, const char * type) {
     return self->scope.__symbols_scopecoreops_vptr->declare_var(&self->scope, name, type);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4839 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5038 */
 int ct_symbols_sym_scope_declare_global(struct symbols_Symbols * self, const char * name, const char * type, const char * cname, const char * ns, int imported) {
     return self->ctx.__symbols_declops_vptr->declare_global(&self->ctx, name, type, cname, ns, imported);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4844 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5043 */
 int ct_symbols_sym_scope_declare_const(struct symbols_Symbols * self, const char * name, const char * cname, const char * ns, int imported) {
     return self->ctx.__symbols_declops_vptr->declare_const(&self->ctx, name, cname, ns, imported);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4849 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5048 */
 int ct_symbols_sym_scope_is_const_name(struct symbols_Symbols * self, const char * name) {
     return self->ctx.__symbols_declops_vptr->is_const_name(&self->ctx, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4854 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5053 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4859 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5058 */
 const char * ct_symbols_sym_scope_var_cname_text(struct symbols_Symbols * self, const char * name) {
     return self->ctx.__symbols_declops_vptr->var_cname_text(&self->ctx, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4864 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5063 */
 int ct_symbols_sym_scope_var_ambiguous(struct symbols_Symbols * self, const char * name) {
     return self->ctx.__symbols_declops_vptr->var_ambiguous(&self->ctx, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4869 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5068 */
 const char * ct_symbols_sym_scope_find_qualified(struct symbols_Symbols * self, const char * qual, const char * name) {
     return self->ctx.__symbols_declops_vptr->find_qualified_global(&self->ctx, qual, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4874 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5073 */
 int ct_symbols_sym_scope_find_var(struct symbols_Symbols * self, const char * name) {
     return self->ctx.__symbols_declops_vptr->find_var(&self->ctx, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4879 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5078 */
 int ct_symbols_sym_scope_var_type(struct symbols_Symbols * self, const char * name, char * out, int cap) {
     return self->ctx.__symbols_declops_vptr->var_type(&self->ctx, name, out, cap);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4884 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5083 */
 const char * ct_symbols_sym_scope_var_type_text(struct symbols_Symbols * self, const char * name) {
     return self->ctx.__symbols_declops_vptr->var_type_text(&self->ctx, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4889 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5088 */
 struct symbols_Var * ct_symbols_sym_scope_var_at(struct symbols_Symbols * self, int i) {
     return self->scope.__symbols_scopecoreops_vptr->var_at(&self->scope, i);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4894 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5093 */
 int ct_symbols_sym_scope_at(struct symbols_Symbols * self, int i) {
     return self->scope.__symbols_scopecoreops_vptr->scope_at(&self->scope, i);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4899 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5098 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4904 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5103 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4909 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5108 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4914 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5113 */
 int ct_symbols_sym_scope_push(struct symbols_Symbols * self) {
     return self->scope.__symbols_scopecoreops_vptr->push_scope(&self->scope);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4919 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5118 */
 int ct_symbols_sym_scope_pop(struct symbols_Symbols * self) {
     return self->scope.__symbols_scopecoreops_vptr->pop_scope(&self->scope);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4924 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5123 */
 int ct_symbols_sym_scope_closure_new(struct symbols_Symbols * self, const char * owner) {
     return self->scope.__symbols_scopecoreops_vptr->closure_new(&self->scope, owner);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4929 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5128 */
 const char * ct_symbols_sym_scope_unit_name(struct symbols_Symbols * self) {
     return self->cnames.__symbols_cnameops_vptr->unit_name(&self->cnames);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4934 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5133 */
 int ct_symbols_sym_scope_reserved_name(struct symbols_Symbols * self, const char * name) {
     return self->cnames.__symbols_cnameops_vptr->reserved_name(&self->cnames, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4939 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5138 */
 const char * ct_symbols_sym_scope_cname_src(struct symbols_Symbols * self, const char * name) {
     return self->cnames.__symbols_cnameops_vptr->cname_src(&self->cnames, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4944 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5143 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4949 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5148 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4954 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5153 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4959 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5158 */
 int ct_symbols_sym_scope_cname_claim(struct symbols_Symbols * self, const char * cname, const char * src, const char * file, int line, int space, int linkage) {
     return self->cnames.__symbols_cnameops_vptr->cname_claim(&self->cnames, cname, src, file, line, space, linkage);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4964 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5163 */
 void ct_symbols_sym_scope_cname_reset(struct symbols_Symbols * self) {
     self->cnames.__symbols_cnameops_vptr->cname_reset(&self->cnames);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4969 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5168 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4974 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5173 */
 const char * ct_symbols_sym_scope_last_error(struct symbols_Symbols * self) {
     return self->cnames.__symbols_cnameops_vptr->last_error(&self->cnames);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4981 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5180 */
 int ct_symbols_sym_adt_add_meth_ann(struct symbols_Symbols * self, const char * host, const char * name, const int * pann, int nparams, int variadic) {
     return self->imports.__symbols_methops_vptr->add_meth_ann(&self->imports, host, name, pann, nparams, variadic);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4986 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5185 */
 int ct_symbols_sym_adt_meth_variadic(struct symbols_Symbols * self, const char * host, const char * name) {
     return self->imports.__symbols_methops_vptr->meth_variadic(&self->imports, host, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4991 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5190 */
 int ct_symbols_sym_adt_find_meth_ann(struct symbols_Symbols * self, const char * host, const char * name, int * pann, int cap) {
     return self->imports.__symbols_methops_vptr->find_meth_ann(&self->imports, host, name, pann, cap);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:4996 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5195 */
 int ct_symbols_sym_adt_find_struct(struct symbols_Symbols * self, const char * name) {
     return self->adt.__symbols_structops_vptr->find_struct(&self->adt, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5001 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5200 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5006 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5205 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5011 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5210 */
 void ct_symbols_sym_adt_index_drop(struct symbols_Symbols * self) {
     self->adt.__symbols_structops_vptr->sindex_drop(&self->adt);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5016 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5215 */
 int ct_symbols_sym_adt_add_struct(struct symbols_Symbols * self, const char * name) {
     return self->adt.__symbols_structops_vptr->add_struct(&self->adt, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5021 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5220 */
 struct symbols_StructDef * ct_symbols_sym_adt_struct_at(struct symbols_Symbols * self, int i) {
     return self->adt.__symbols_structops_vptr->struct_at(&self->adt, i);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5026 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5225 */
 struct symbols_Field * ct_symbols_sym_adt_struct_field_at(struct symbols_Symbols * self, int si, int fi) {
     return self->adt.__symbols_structops_vptr->struct_field_at(&self->adt, si, fi);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5031 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5230 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5036 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5235 */
 int ct_symbols_sym_adt_ensure_struct_field_capacity(struct symbols_Symbols * self, int si, int need) {
     return self->adt.__symbols_structops_vptr->ensure_struct_field_capacity(&self->adt, si, need);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5041 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5240 */
 int ct_symbols_sym_adt_ensure_tmpl_field_capacity(struct symbols_Symbols * self, int ti, int need) {
     return self->aliases.__symbols_traitops_vptr->ensure_tmpl_field_capacity(&self->aliases, ti, need);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5046 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5245 */
 int ct_symbols_sym_adt_add_struct_inst(struct symbols_Symbols * self, const char * name) {
     return self->adt.__symbols_structops_vptr->add_struct_inst(&self->adt, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5051 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5250 */
 int ct_symbols_sym_adt_find_trait(struct symbols_Symbols * self, const char * name) {
     return self->aliases.__symbols_traitops_vptr->find_trait(&self->aliases, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5056 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5255 */
 int ct_symbols_sym_adt_add_trait(struct symbols_Symbols * self, const char * name) {
     return self->aliases.__symbols_traitops_vptr->add_trait(&self->aliases, name);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5061 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5260 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5066 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5265 */
 int ct_symbols_sym_adt_ensure_trait_capacity(struct symbols_Symbols * self, int ti, int need) {
     return self->aliases.__symbols_traitops_vptr->ensure_trait_capacity(&self->aliases, ti, need);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5071 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5270 */
 int ct_symbols_sym_adt_ensure_meth_param_capacity(struct symbols_Symbols * self, int ti, int mi, int need) {
     return self->aliases.__symbols_traitops_vptr->ensure_meth_param_capacity(&self->aliases, ti, mi, need);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5076 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5275 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5081 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5280 */
 
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5086 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5285 */
 int ct_symbols_sym_adt_trait_inst(struct symbols_Symbols * self, const char * tname, int nargs, char * * args, char * * cargs, int owner) {
     return self->aliases.__symbols_traitops_vptr->trait_inst(&self->aliases, tname, nargs, args, cargs, owner);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5091 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5290 */
 int ct_symbols_sym_adt_impl_use_concrete(struct symbols_Symbols * self, const char * use, int nargs, char * * args, char * * cargs, int owner, char * out, int cap) {
     return self->aliases.__symbols_traitops_vptr->impl_use_concrete(&self->aliases, use, nargs, args, cargs, owner, out, cap);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5096 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5295 */
 int ct_symbols_sym_adt_method_trait(struct symbols_Symbols * self, const char * stype, const char * method, char * tout, int tcap) {
     return self->imports.__symbols_methops_vptr->method_trait(&self->imports, stype, method, tout, tcap);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5101 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5300 */
 const char * ct_symbols_sym_adt_method_trait_text(struct symbols_Symbols * self, const char * stype, const char * method) {
     return self->imports.__symbols_methops_vptr->method_trait_text(&self->imports, stype, method);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5106 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5305 */
 int ct_symbols_sym_adt_method_trait_amb(struct symbols_Symbols * self, const char * stype, const char * method, const char * first, char * other, int ocap) {
     return self->imports.__symbols_methops_vptr->method_trait_amb(&self->imports, stype, method, first, other, ocap);
 }
-/* selfhost/ct-ast/symbols/Symbols.h.ct:5111 */
+/* selfhost/ct-ast/symbols/Symbols.h.ct:5310 */
 const char * ct_symbols_sym_adt_method_trait_amb_text(struct symbols_Symbols * self, const char * stype, const char * method, const char * first) {
     return self->imports.__symbols_methops_vptr->method_trait_amb_text(&self->imports, stype, method, first);
 }

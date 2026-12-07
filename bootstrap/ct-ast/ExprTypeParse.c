@@ -136,13 +136,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -156,6 +157,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -637,8 +642,10 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type(voi
     if (strcmp(tname, "box") == 0)     {
         return ct_grammar_ps_fail(_self->e->wire.sup, "'box<T>' is no longer supported; write 'Box<T>'");
     }
-    ti2 = ct_symbols_ct_tmpl_find(tname, _self->e->modes.cur_unit);
-    tp = ct_symbols_ct_tmpls((&tn));
+    struct symbols_AdtTable * _ct_tmp79 = ct_symbols_sym_adt_of(_self->e->wire.sym);
+    ti2 = _ct_tmp79->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_ct_tmp79->regs->tmpl, tname, _self->e->modes.cur_unit);
+    struct symbols_AdtTable * _ct_tmp80 = ct_symbols_sym_adt_of(_self->e->wire.sym);
+    tp = _ct_tmp80->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp80->regs->tmpl, (&tn));
     if (((!tp) || (ti2 < 0)))     {
         return ct_grammar_ps_fail(_self->e->wire.sup, "internal: template row vanished");
     }
@@ -1155,7 +1162,7 @@ static __attribute__((unused)) int ct_tp_type_word(struct grammar_Expr * self, c
     if (ct_lex_ts_tok_is((&self->wire.stream), "struct"))     {
         const char * sname;
         ct_grammar_ps_lex_next(self->wire.sup);
-        if (((ct_lex_ts_peek((&self->wire.stream)) == T_ID) && (ct_symbols_ct_tmpl_find(ct_lex_ts_tok_cstr((&self->wire.stream)), self->modes.cur_unit) >= 0)))         {
+        if (((ct_lex_ts_peek((&self->wire.stream)) == T_ID) && (ct_symbols_sym_adt_of(self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_sym_adt_of(self->wire.sym)->regs->tmpl, ct_lex_ts_tok_cstr((&self->wire.stream)), self->modes.cur_unit) >= 0)))         {
             if (self->slices.type_parse->__grammar_exprtypeparse_vptr->parse_inst_type(self->slices.type_parse, out, cap) != 0)             {
                 return (-1);
             }
@@ -1473,7 +1480,7 @@ static __attribute__((unused)) int ct_tp_qualified(struct grammar_Expr * self, c
                         if (strcmp(resq, "box") == 0)                         {
                             return ct_grammar_ps_fail(self->wire.sup, "'box<T>' is no longer supported; write 'Box<T>'");
                         }
-                        if (ct_symbols_ct_tmpl_find(resq, self->modes.cur_unit) >= 0)                         {
+                        if (ct_symbols_sym_adt_of(self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_sym_adt_of(self->wire.sym)->regs->tmpl, resq, self->modes.cur_unit) >= 0)                         {
                             grammar_g_expr_inst_override = ct_source_ct_intern(resq);
                             if ((!grammar_g_expr_inst_override))                             {
                                 return ct_grammar_ps_fail(self->wire.sup, "out of memory");
@@ -1496,23 +1503,23 @@ static __attribute__((unused)) int ct_tp_qualified(struct grammar_Expr * self, c
             if (qti < 0)             {
                 return ct_grammar_ps_fail(self->wire.sup, "unknown qualified type name");
             }
-            int _ct_match23 __attribute__((unused)) = (ct_symbols_sym_types_of(self->wire.sym)->types[qti].kind);
-            if (1 && (_ct_match23 == 1))             {
+            int _ct_match81 __attribute__((unused)) = (ct_symbols_sym_types_of(self->wire.sym)->types[qti].kind);
+            if (1 && (_ct_match81 == 1))             {
                 if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, (&n), "struct") != 0)                 {
                     return (-1);
                 }
             }
-            else if (1 && (_ct_match23 == 5))             {
+            else if (1 && (_ct_match81 == 5))             {
                 if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, (&n), "enum") != 0)                 {
                     return (-1);
                 }
             }
-            else if (1 && (_ct_match23 == 6))             {
+            else if (1 && (_ct_match81 == 6))             {
                 if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, (&n), "union") != 0)                 {
                     return (-1);
                 }
             }
-            else if (1 && (_ct_match23 == 7))             {
+            else if (1 && (_ct_match81 == 7))             {
                 if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, (&n), "struct") != 0)                 {
                     return (-1);
                 }
@@ -1582,7 +1589,7 @@ static __attribute__((unused)) int ct_tp_ident_bare(struct grammar_Expr * self, 
         if ((!bclosed))         {
             return 0;
         }
-        if (ct_symbols_ct_tmpl_find("Box", self->modes.cur_unit) < 0)         {
+        if (ct_symbols_sym_adt_of(self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_sym_adt_of(self->wire.sym)->regs->tmpl, "Box", self->modes.cur_unit) < 0)         {
             return 0;
         }
         if (self->slices.type_parse->__grammar_exprtypeparse_vptr->parse_inst_type(self->slices.type_parse, out, cap) != 0)         {
@@ -1592,7 +1599,7 @@ static __attribute__((unused)) int ct_tp_ident_bare(struct grammar_Expr * self, 
         (*np) = n;
         return 1;
     }
-    if (ct_symbols_ct_tmpl_find(ct_lex_ts_tok_cstr((&self->wire.stream)), self->modes.cur_unit) >= 0)     {
+    if (ct_symbols_sym_adt_of(self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_sym_adt_of(self->wire.sym)->regs->tmpl, ct_lex_ts_tok_cstr((&self->wire.stream)), self->modes.cur_unit) >= 0)     {
         if (self->slices.type_parse->__grammar_exprtypeparse_vptr->parse_inst_type(self->slices.type_parse, out, cap) != 0)         {
             return (-1);
         }
@@ -1668,8 +1675,8 @@ static __attribute__((unused)) int ct_tp_ident_bare(struct grammar_Expr * self, 
         }
         return 0;
     }
-    int _ct_match24 __attribute__((unused)) = (ct_symbols_sym_types_of(self->wire.sym)->types[ti].kind);
-    if (1 && (_ct_match24 == 1))     {
+    int _ct_match82 __attribute__((unused)) = (ct_symbols_sym_types_of(self->wire.sym)->types[ti].kind);
+    if (1 && (_ct_match82 == 1))     {
         if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, (&n), "struct") != 0)         {
             return (-1);
         }
@@ -1678,7 +1685,7 @@ static __attribute__((unused)) int ct_tp_ident_bare(struct grammar_Expr * self, 
             return ct_grammar_ps_fail(self->wire.sup, "out of memory");
         }
     }
-    else if (1 && (_ct_match24 == 5))     {
+    else if (1 && (_ct_match82 == 5))     {
         if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, (&n), "enum") != 0)         {
             return (-1);
         }
@@ -1687,7 +1694,7 @@ static __attribute__((unused)) int ct_tp_ident_bare(struct grammar_Expr * self, 
             return ct_grammar_ps_fail(self->wire.sup, "out of memory");
         }
     }
-    else if (1 && (_ct_match24 == 6))     {
+    else if (1 && (_ct_match82 == 6))     {
         if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, (&n), "union") != 0)         {
             return (-1);
         }
@@ -1696,7 +1703,7 @@ static __attribute__((unused)) int ct_tp_ident_bare(struct grammar_Expr * self, 
             return ct_grammar_ps_fail(self->wire.sup, "out of memory");
         }
     }
-    else if (1 && (_ct_match24 == 7))     {
+    else if (1 && (_ct_match82 == 7))     {
         if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, (&n), "struct") != 0)         {
             return (-1);
         }
@@ -1705,7 +1712,7 @@ static __attribute__((unused)) int ct_tp_ident_bare(struct grammar_Expr * self, 
             return ct_grammar_ps_fail(self->wire.sup, "out of memory");
         }
     }
-    else if (1 && (_ct_match24 == 3))     {
+    else if (1 && (_ct_match82 == 3))     {
         int sti = ct_symbols_sym_adt_find_trait(self->wire.sym, rname);
         ct_grammar_expr_type_spelling(self->slices.type_parse)->saw_trait = 1;
         if (((sti >= 0) && ct_symbols_sym_adt_of(self->wire.sym)->traits[sti].is_static))         {

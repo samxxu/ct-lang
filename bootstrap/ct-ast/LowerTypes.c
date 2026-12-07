@@ -70,13 +70,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -90,6 +91,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -854,7 +859,7 @@ int ct_lir_lw_decl_param_ref(struct lir_LowerSession * w, int decl, int idx) {
 }
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:440 */
 int ct_lir_lw_method_param_ref(struct lir_LowerSession * w, struct tir_ct_texpr * t, int idx) {
-    struct symbols_Symbols * sym = ct_symbols_symbols_get();
+    struct symbols_Symbols * sym = (struct symbols_Symbols *)(w->sym);
     (void)(w);
     if ((((t->target_kind == RT_VIRTUAL) && t->target_key) && t->text))     {
         char tn[256];
@@ -1116,7 +1121,7 @@ int ct_lir_lw_assign_brace(struct lir_LowerSession * w, int lhs_te) {
     }
     memcpy(base, bt, (size_t)(n));
     base[n] = 0;
-    if (ct_symbols_ct_inst_find(base) >= 0)     {
+    if (ct_symbols_sym_adt_of(w->sym)->regs->inst.__symbols_instops_vptr->ct_inst_find(&ct_symbols_sym_adt_of(w->sym)->regs->inst, base) >= 0)     {
         return 0;
     }
     return 1;

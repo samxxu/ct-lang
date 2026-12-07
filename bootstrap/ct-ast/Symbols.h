@@ -50,13 +50,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -70,6 +71,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -355,6 +360,79 @@ struct symbols_TypeAliasOps_iface {
     void *self;
     const struct symbols_TypeAliasOps_vtbl *vt;
 };
+
+struct symbols_StructOps_vtbl {
+    int (*find_struct)(void *, const char *);
+    int (*sindex_build)(void *);
+    void (*sindex_put)(void *, int);
+    void (*sindex_drop)(void *);
+    int (*add_struct)(void *, const char *);
+    struct symbols_StructDef * (*struct_at)(void *, int);
+    struct symbols_Field * (*struct_field_at)(void *, int, int);
+    int (*ensure_struct_capacity)(void *, int);
+    int (*ensure_struct_field_capacity)(void *, int, int);
+    int (*add_struct_inst)(void *, const char *);
+};
+struct symbols_StructOps_iface {
+    void *self;
+    const struct symbols_StructOps_vtbl *vt;
+};
+
+struct symbols_TmplOps_vtbl {
+    struct symbols_StructTmpl * (*ct_tmpls)(void *, int *);
+    int (*ct_tmpl_find)(void *, const char *, int);
+    int (*ct_tmpl_add)(void *, const char *, const char *, int, char * *, char * *, int, int, const char *, int);
+};
+struct symbols_TmplOps_iface {
+    void *self;
+    const struct symbols_TmplOps_vtbl *vt;
+};
+
+struct symbols_InstOps_vtbl {
+    struct symbols_StructInst * (*ct_insts)(void *, int *);
+    int (*ct_inst_find)(void *, const char *);
+    int (*ct_inst_add)(void *, const char *, const char *, int, char * *, char * *, int, int, struct source_Pos);
+    int (*ct_inst_resolve)(void *, const char *, char *, int);
+};
+struct symbols_InstOps_iface {
+    void *self;
+    const struct symbols_InstOps_vtbl *vt;
+};
+
+struct symbols_ImplOps_vtbl {
+    struct symbols_StructImpl * (*ct_impls)(void *, int *);
+    int (*ct_impl_find)(void *, const char *, int, int, char * *, const char *);
+    int (*ct_impl_add)(void *, const char *, int, char * *, int, char * *, const char *, int, int, int);
+    int (*ct_impl_matches)(void *, int, int);
+    int (*ct_method_bind)(void *, int, int, char * *, char * *, int);
+};
+struct symbols_ImplOps_iface {
+    void *self;
+    const struct symbols_ImplOps_vtbl *vt;
+};
+
+struct symbols_AdtOps_vtbl {
+    struct symbols_Adt * (*ct_adts)(void *, int *);
+    int (*ct_adt_find)(void *, const char *);
+    int (*ct_adt_add)(void *, const char *, const char *, int, int, const char *, int);
+    int (*ct_adt_add_variant)(void *, int, const char *, const char *, struct source_Pos);
+    int (*ct_adt_add_field)(void *, int, int, const char *, const char *);
+    int (*ct_adt_variant)(void *, int, const char *);
+    int (*ct_adt_has_variant)(void *, int, const char *);
+    int (*ct_adt_set_template)(void *, int, int);
+    int (*ct_adt_add_tparam)(void *, int, const char *);
+    int (*ct_adt_inst_add)(void *, int, const char *, int, char * *);
+};
+struct symbols_AdtOps_iface {
+    void *self;
+    const struct symbols_AdtOps_vtbl *vt;
+};
+
+extern const struct symbols_StructOps_vtbl ct_symbols_AdtTable_symbols_StructOps_vtable;
+extern const struct symbols_TmplOps_vtbl ct_symbols_TmplReg_symbols_TmplOps_vtable;
+extern const struct symbols_InstOps_vtbl ct_symbols_InstReg_symbols_InstOps_vtable;
+extern const struct symbols_ImplOps_vtbl ct_symbols_ImplReg_symbols_ImplOps_vtable;
+extern const struct symbols_AdtOps_vtbl ct_symbols_AdtReg_symbols_AdtOps_vtable;
 
 struct symbols_TypeAlias {
     const char * name;
@@ -694,6 +772,7 @@ struct symbols_AdtTable {
     int methcap;
     int nmeth;
     int builtin_tmpl_hi;
+    struct symbols_Registries * regs;
     const struct symbols_StructOps_vtbl *__symbols_structops_vptr;
 };
 struct symbols_FnRegistry {
@@ -716,30 +795,42 @@ struct symbols_CNameTable {
     int cindexcap;
     const struct symbols_CNameOps_vtbl *__symbols_cnameops_vptr;
 };
-struct symbols_StructTmpl * ct_symbols_ct_tmpls(int *);
-struct symbols_StructInst * ct_symbols_ct_insts(int *);
-struct symbols_StructImpl * ct_symbols_ct_impls(int *);
-int ct_symbols_ct_impl_find(const char *, int, int, char * *, const char *);
-int ct_symbols_ct_impl_add(const char *, int, char * *, int, char * *, const char *, int, int, int);
-int ct_symbols_ct_impl_matches(int, int);
-int ct_symbols_ct_method_bind(int, int, char * *, char * *, int);
-int ct_symbols_ct_tmpl_find(const char *, int);
-int ct_symbols_ct_tmpl_add(const char *, const char *, int, char * *, char * *, int, int, const char *, int);
-int ct_symbols_ct_inst_find(const char *);
+struct symbols_TmplReg {
+    struct symbols_Symbols * owner;
+    struct symbols_StructTmpl * rows;
+    int nrows;
+    int cap;
+    const struct symbols_TmplOps_vtbl *__symbols_tmplops_vptr;
+};
+struct symbols_InstReg {
+    struct symbols_Symbols * owner;
+    struct symbols_StructInst * rows;
+    int nrows;
+    int cap;
+    const struct symbols_InstOps_vtbl *__symbols_instops_vptr;
+};
+struct symbols_ImplReg {
+    struct symbols_Symbols * owner;
+    struct symbols_StructImpl * rows;
+    int nrows;
+    int cap;
+    const struct symbols_ImplOps_vtbl *__symbols_implops_vptr;
+};
+struct symbols_AdtReg {
+    struct symbols_Symbols * owner;
+    struct symbols_Adt * rows;
+    int nrows;
+    int cap;
+    const struct symbols_AdtOps_vtbl *__symbols_adtops_vptr;
+};
+struct symbols_Registries {
+    struct symbols_TmplReg tmpl;
+    struct symbols_InstReg inst;
+    struct symbols_ImplReg impl;
+    struct symbols_AdtReg adt;
+};
 int ct_symbols_ct_struct_mixed_vis(struct symbols_Symbols *, int);
-int ct_symbols_ct_inst_add(const char *, const char *, int, char * *, char * *, int, int, struct source_Pos);
-int ct_symbols_ct_inst_resolve(const char *, char *, int);
-struct symbols_Adt * ct_symbols_ct_adts(int *);
-int ct_symbols_ct_adt_find(const char *);
-int ct_symbols_ct_adt_from_type(const char *);
-int ct_symbols_ct_adt_add(const char *, const char *, int, int, const char *, int);
-int ct_symbols_ct_adt_add_variant(int, const char *, const char *, struct source_Pos);
-int ct_symbols_ct_adt_add_field(int, int, const char *, const char *);
-int ct_symbols_ct_adt_variant(int, const char *);
-int ct_symbols_ct_adt_has_variant(int, const char *);
-int ct_symbols_ct_adt_set_template(int, int);
-int ct_symbols_ct_adt_add_tparam(int, const char *);
-int ct_symbols_ct_adt_inst_add(int, const char *, int, char * *);
+int ct_symbols_ct_adt_from_type(struct symbols_Symbols *, const char *);
 struct symbols_Scope * ct_symbols_sym_scope_of(struct symbols_Symbols *);
 struct symbols_ParseCtx * ct_symbols_sym_ctx_of(struct symbols_Symbols *);
 struct symbols_TypeTable * ct_symbols_sym_types_of(struct symbols_Symbols *);
@@ -749,7 +840,7 @@ struct symbols_ImportAliasTable * ct_symbols_sym_imports_of(struct symbols_Symbo
 struct symbols_AdtTable * ct_symbols_sym_adt_of(struct symbols_Symbols *);
 struct symbols_FnRegistry * ct_symbols_sym_fns_of(struct symbols_Symbols *);
 struct symbols_CNameTable * ct_symbols_sym_cnames_of(struct symbols_Symbols *);
-struct symbols_Symbols * ct_symbols_symbols_get(void);
+struct symbols_Symbols * ct_symbols_symbols_new(void);
 int ct_symbols_sym_fn_find(struct symbols_Symbols *, const char *);
 int ct_symbols_sym_fn_ensure_capacity(struct symbols_Symbols *, int);
 struct symbols_Fn * ct_symbols_sym_fn_at(struct symbols_Symbols *, int);

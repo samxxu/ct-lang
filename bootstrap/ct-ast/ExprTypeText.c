@@ -48,13 +48,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -68,6 +69,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -343,7 +348,7 @@ int ct_grammar_arg_class_text(const char *, const char *, const char * *, const 
 const char * ct_grammar_tbase_text(const char *);
 const char * ct_grammar_tnorm_text(const char *);
 int ct_grammar_id_char(int);
-int ct_grammar_inst_impl_score(int);
+int ct_grammar_inst_impl_score(struct symbols_Symbols *, int);
 int ct_grammar_plist_next(const char *, int *, char *, int);
 const char * ct_grammar_plist_next_text(const char *, int *);
 int ct_grammar_qual_at(const char *, int);
@@ -512,14 +517,15 @@ int ct_grammar_id_char(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
 /* selfhost/ct-ast/grammar/ExprTypeText.h.ct:184 */
-int ct_grammar_inst_impl_score(int ii) {
+int ct_grammar_inst_impl_score(struct symbols_Symbols * sym, int ii) {
     int i;
     int j;
     int s;
     int tp;
     struct symbols_StructImpl * im;
     int nimpls;
-    im = ct_symbols_ct_impls((&nimpls));
+    struct symbols_AdtTable * _ct_tmp25 = ct_symbols_sym_adt_of(sym);
+    im = _ct_tmp25->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp25->regs->impl, (&nimpls));
     if ((((!im) || (ii < 0)) || (ii >= nimpls)))     {
         return 0;
     }

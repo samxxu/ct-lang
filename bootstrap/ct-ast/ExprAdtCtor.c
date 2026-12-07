@@ -59,13 +59,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -79,6 +80,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -372,7 +377,7 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprAdt_adt_ctor_ahead(void *self) 
     if ((!rn))     {
         return 0;
     }
-    if (ct_symbols_ct_adt_from_type(rn) < 0)     {
+    if (ct_symbols_ct_adt_from_type(_self->e->wire.sym, rn) < 0)     {
         return 0;
     }
     p = ((ct_lex_ts_src((&_self->e->wire.stream)) + ct_lex_ts_tokstart((&_self->e->wire.stream))) + ct_lex_ts_text_len((&_self->e->wire.stream)));
@@ -465,7 +470,7 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprAdt_parse_adt_ctor(void *self) 
         return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
     ct_grammar_ps_lex_next(_self->e->wire.sup);
-    adt = ct_symbols_ct_adt_from_type(rn);
+    adt = ct_symbols_ct_adt_from_type(_self->e->wire.sym, rn);
     if (adt < 0)     {
         const char * lt = strchr(rn, '<');
         if (lt)         {
@@ -473,19 +478,23 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprAdt_parse_adt_ctor(void *self) 
             if ((!rn))             {
                 return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
             }
-            adt = ct_symbols_ct_adt_find(rn);
+            struct symbols_AdtTable * _ct_tmp29 = ct_symbols_sym_adt_of(_self->e->wire.sym);
+            adt = _ct_tmp29->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp29->regs->adt, rn);
         }
     }
     if (adt < 0)     {
         return ct_diag_ct_sem_error(ct_source_pos_new(tline, tcol), ct_source_ct_scratch_fmt("'%s' is not an ADT", rn), ct_grammar_ps_path());
     }
-    v = ct_symbols_ct_adt_variant(adt, vname);
+    struct symbols_AdtTable * _ct_tmp30 = ct_symbols_sym_adt_of(_self->e->wire.sym);
+    v = _ct_tmp30->regs->adt.__symbols_adtops_vptr->ct_adt_variant(&_ct_tmp30->regs->adt, adt, vname);
     if (v < 0)     {
-        adts = ct_symbols_ct_adts((&nadts));
+        struct symbols_AdtTable * _ct_tmp31 = ct_symbols_sym_adt_of(_self->e->wire.sym);
+        adts = _ct_tmp31->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp31->regs->adt, (&nadts));
         return ct_diag_ct_sem_error(ct_source_pos_new(vline, vcol), ct_source_ct_scratch_fmt("unknown variant '%s' of ADT '%s'", vname, adts[adt].name), ct_grammar_ps_path());
     }
     if ((!((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), "("))))     {
-        adts = ct_symbols_ct_adts((&nadts));
+        struct symbols_AdtTable * _ct_tmp32 = ct_symbols_sym_adt_of(_self->e->wire.sym);
+        adts = _ct_tmp32->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp32->regs->adt, (&nadts));
         return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), ct_source_ct_scratch_fmt("expected '(' after '%s.%s'", adts[adt].name, vname), ct_grammar_ps_path());
     }
     args = _self->e->__grammar_exprops_vptr->parse_args(_self->e);
@@ -495,7 +504,8 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprAdt_parse_adt_ctor(void *self) 
     if (args == 0)     {
         args = (-1);
     }
-    adts = ct_symbols_ct_adts((&nadts));
+    struct symbols_AdtTable * _ct_tmp33 = ct_symbols_sym_adt_of(_self->e->wire.sym);
+    adts = _ct_tmp33->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp33->regs->adt, (&nadts));
     nfields = adts[adt].variants[v].nfields;
     nargs = 0;
     for (a = args; a > 0; a = (*ct_ast_arena_node(_self->e->wire.arena, a)).next)     {
@@ -646,7 +656,7 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_Box_member_deref(void *self
     if (((strncmp(p, "struct Box_", 11) != 0) || (strchr(p, '<') != 0)))     {
         return 0;
     }
-    if ((!ct_grammar_expr_is_builtin_Box_type(p)))     {
+    if ((!ct_grammar_expr_is_builtin_Box_type(_self->e->wire.sym, p)))     {
         return 0;
     }
     in_layer = ct_grammar_ps_mem_in_layer_file("Vec.h.ct");
@@ -734,7 +744,7 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_new_ahead(void *self) {
                         res = 1;
                     }
                     else                     {
-                        if (ct_symbols_ct_tmpl_find(ct_lex_ts_tok_cstr((&_self->e->wire.stream)), _self->e->modes.cur_unit) >= 0)                         {
+                        if (ct_symbols_sym_adt_of(_self->e->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_sym_adt_of(_self->e->wire.sym)->regs->tmpl, ct_lex_ts_tok_cstr((&_self->e->wire.stream)), _self->e->modes.cur_unit) >= 0)                         {
                             res = 1;
                         }
                         else                         {
@@ -812,7 +822,7 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_parse_new_expr(void *self) 
     if (((strcmp(base, "String") == 0) || (strcmp(base, "Str") == 0)))     {
         return ct_diag_ct_sem_error(ct_source_pos_new(nline, ncol), "'new String' / 'new Str' is not supported; use the literal, 'to_string()' or 'as_str()'", ct_grammar_ps_path());
     }
-    if (ct_symbols_ct_tmpl_find("Box", _self->e->modes.cur_unit) < 0)     {
+    if (ct_symbols_sym_adt_of(_self->e->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_sym_adt_of(_self->e->wire.sym)->regs->tmpl, "Box", _self->e->modes.cur_unit) < 0)     {
         return ct_grammar_ps_fail(_self->e->wire.sup, "the built-in `Box` layer is missing (set CT_CORE_DIR, or the legacy CT_STD_DIR)");
     }
     if ((!((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), "{"))))     {

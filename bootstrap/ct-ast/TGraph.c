@@ -66,13 +66,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -86,6 +87,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -369,7 +374,7 @@ static __attribute__((unused)) int ct_tg_slot_type(struct tir_ct_layers *, int, 
 static __attribute__((unused)) int ct_tg_slot_fn(struct symbols_Symbols *, struct program_Unit *, int, const char *);
 static __attribute__((unused)) int ct_tg_scan_node(struct tir_ct_layers *, struct tir_TGraph *, struct ast_Arena *, struct symbols_Symbols *, struct program_Unit *, int, int);
 static __attribute__((unused)) int ct_tg_layer_needs(struct tir_ct_layers *, struct tir_TGraph *);
-static __attribute__((unused)) int ct_tg_instances(struct tir_ct_layers *, struct tir_TGraph *, int *, int);
+static __attribute__((unused)) int ct_tg_instances(struct tir_ct_layers *, struct tir_TGraph *, struct symbols_Symbols *, int *, int);
 static __attribute__((unused)) int ct_tg_reach(struct tir_ct_layers *, struct tir_TGraph *, int *);
 int ct_tir_tgraph_builtin_live(struct program_Unit *, int, int *, int, struct ast_Arena *, struct symbols_Symbols *, int *);
 
@@ -749,11 +754,12 @@ static __attribute__((unused)) int ct_tg_layer_needs(struct tir_ct_layers * l, s
     return 0;
 }
 /* selfhost/ct-ast/tir/TGraph.h.ct:407 */
-static __attribute__((unused)) int ct_tg_instances(struct tir_ct_layers * l, struct tir_TGraph * g, int * is_builtin, int nunits) {
+static __attribute__((unused)) int ct_tg_instances(struct tir_ct_layers * l, struct tir_TGraph * g, struct symbols_Symbols * sym, int * is_builtin, int nunits) {
     struct symbols_StructInst * ins;
     int n;
     int i;
-    ins = ct_symbols_ct_insts((&n));
+    struct symbols_AdtTable * _ct_tmp261 = ct_symbols_sym_adt_of(sym);
+    ins = _ct_tmp261->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp261->regs->inst, (&n));
     for (i = 0; ((i < n) && ins); i++)     {
         int owner;
         int from;
@@ -928,7 +934,7 @@ int ct_tir_tgraph_builtin_live(struct program_Unit * units, int nunits, int * bu
         rc = ct_tg_layer_needs((&l), (&g));
     }
     if (rc == 0)     {
-        rc = ct_tg_instances((&l), (&g), is_builtin, nunits);
+        rc = ct_tg_instances((&l), (&g), sym, is_builtin, nunits);
     }
     if (rc == 0)     {
         rc = ct_tg_reach((&l), (&g), live);

@@ -56,13 +56,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -76,6 +77,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -389,16 +394,19 @@ static __attribute__((unused)) int ct_bc_cycle_is_builtin_Box(struct symbols_Sym
     if (strncmp(b, "struct ", 7) == 0)     {
         b += 7;
     }
-    inst = ct_symbols_ct_inst_find(b);
+    struct symbols_AdtTable * _ct_tmp195 = ct_symbols_sym_adt_of(sym);
+    inst = _ct_tmp195->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp195->regs->inst, b);
     if (inst < 0)     {
         return 0;
     }
-    ins = ct_symbols_ct_insts((&tn));
+    struct symbols_AdtTable * _ct_tmp196 = ct_symbols_sym_adt_of(sym);
+    ins = _ct_tmp196->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp196->regs->inst, (&tn));
     if ((!ins))     {
         return 0;
     }
     ti = ins[inst].tmpl_row;
-    tps = ct_symbols_ct_tmpls((&tn));
+    struct symbols_AdtTable * _ct_tmp197 = ct_symbols_sym_adt_of(sym);
+    tps = _ct_tmp197->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp197->regs->tmpl, (&tn));
     if (((ti < 0) || (!tps)))     {
         return 0;
     }
@@ -612,8 +620,10 @@ int ct_semantics_build_checks_tag_forward_ptrs(struct program_Program * prog, vo
     int i;
     int k;
     int nadt;
-    struct symbols_StructInst * ins = ct_symbols_ct_insts((&n));
-    struct symbols_Adt * adts = ct_symbols_ct_adts((&nadt));
+    struct symbols_AdtTable * _ct_tmp198 = ct_symbols_sym_adt_of(sym);
+    struct symbols_StructInst * ins = _ct_tmp198->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp198->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp199 = ct_symbols_sym_adt_of(sym);
+    struct symbols_Adt * adts = _ct_tmp199->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp199->regs->adt, (&nadt));
     for (i = 0; (ins && (i < n)); i++)     {
         int si;
         for (k = 0; k < ins[i].nargs; k++)         {
@@ -665,34 +675,37 @@ int ct_semantics_build_checks_tag_forward_ptrs(struct program_Program * prog, vo
 /* selfhost/ct-ast/semantics/BuildChecks.h.ct:301 */
 int ct_semantics_build_checks_inst_count(void * symp) {
     int n;
-    (void)(symp);
-    struct symbols_StructInst * ins = ct_symbols_ct_insts((&n));
+    struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
+    struct symbols_AdtTable * _ct_tmp200 = ct_symbols_sym_adt_of(sym);
+    struct symbols_StructInst * ins = _ct_tmp200->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp200->regs->inst, (&n));
     if ((!ins))     {
         return 0;
     }
     return n;
 }
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:312 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:311 */
 int ct_semantics_build_checks_layout_owner(void * symp, int ii) {
     int n;
-    (void)(symp);
-    struct symbols_StructInst * ins = ct_symbols_ct_insts((&n));
+    struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
+    struct symbols_AdtTable * _ct_tmp201 = ct_symbols_sym_adt_of(sym);
+    struct symbols_StructInst * ins = _ct_tmp201->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp201->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return (-1);
     }
     return ins[ii].layout_owner;
 }
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:323 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:321 */
 void ct_semantics_build_checks_layout_owner_set(void * symp, int ii, int owner) {
     int n;
-    (void)(symp);
-    struct symbols_StructInst * ins = ct_symbols_ct_insts((&n));
+    struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
+    struct symbols_AdtTable * _ct_tmp202 = ct_symbols_sym_adt_of(sym);
+    struct symbols_StructInst * ins = _ct_tmp202->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp202->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return;
     }
     ins[ii].layout_owner = owner;
 }
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:334 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:331 */
 int ct_semantics_build_checks_struct_header_form(struct program_Program * prog, void * symp, int si) {
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
     struct symbols_StructDef * sd;
@@ -713,7 +726,7 @@ int ct_semantics_build_checks_struct_header_form(struct program_Program * prog, 
     }
     return 1;
 }
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:350 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:347 */
 int ct_semantics_build_checks_inst_header_form(struct program_Program * prog, void * symp, int ii) {
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
     int n;
@@ -722,8 +735,10 @@ int ct_semantics_build_checks_inst_header_form(struct program_Program * prog, vo
     int si;
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
-    ins = ct_symbols_ct_insts((&n));
-    tps = ct_symbols_ct_tmpls((&tn));
+    struct symbols_AdtTable * _ct_tmp203 = ct_symbols_sym_adt_of(sym);
+    ins = _ct_tmp203->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp203->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp204 = ct_symbols_sym_adt_of(sym);
+    tps = _ct_tmp204->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp204->regs->tmpl, (&tn));
     if (((((!ins) || (!tps)) || (ii < 0)) || (ii >= n)))     {
         return 2;
     }
@@ -743,7 +758,7 @@ int ct_semantics_build_checks_inst_header_form(struct program_Program * prog, vo
     }
     return 1;
 }
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:371 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:368 */
 int ct_semantics_build_checks_check_drop_visibility(struct program_Program * prog, void * symp, void * arenap) {
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
     struct ast_Arena * arena = (struct ast_Arena *)(arenap);
@@ -802,7 +817,7 @@ int ct_semantics_build_checks_check_drop_visibility(struct program_Program * pro
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:422 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:419 */
 static __attribute__((unused)) int ct_bc_is_builtin_unit(int * bunit, int nbuiltin, int u) {
     int i;
     for (i = 0; i < nbuiltin; i++)     {
@@ -812,7 +827,7 @@ static __attribute__((unused)) int ct_bc_is_builtin_unit(int * bunit, int nbuilt
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:434 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:431 */
 int ct_semantics_build_checks_lib_scan(struct program_Program * prog, struct program_RunOptions * opts, void * symp, void * arenap, int * bunit, int nbuiltin, int root_u) {
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
     struct ast_Arena * arena = (struct ast_Arena *)(arenap);
@@ -937,7 +952,7 @@ int ct_semantics_build_checks_lib_scan(struct program_Program * prog, struct pro
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:564 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:561 */
 int ct_semantics_build_checks_cycle_check(struct program_Program * prog, void * symp, struct program_RunOptions * opts, const char * path) {
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
     int nrows;
@@ -1082,7 +1097,7 @@ int ct_semantics_build_checks_cycle_check(struct program_Program * prog, void * 
     free(len);
     return rc;
 }
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:669 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:666 */
 void ct_semantics_build_checks_arena_reset(void * arenap) {
     if (arenap)     {
         ct_ast_arena_truncate((struct ast_Arena *)(arenap), 0);

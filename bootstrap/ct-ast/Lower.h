@@ -18,6 +18,7 @@
 #include "TBuilder.h"
 #include "LModule.h"
 #include "LowerSession.h"
+#include "Symbols.h"
 #include "LowerStmt.h"
 #include "LowerExpr.h"
 #include "CleanupPlanner.h"
@@ -60,13 +61,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -80,6 +82,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -358,8 +364,8 @@ void ct_lir_ct_lir_default_compile(void);
 void ct_lir_ct_lir_disable_bodies(void);
 int ct_lir_ct_lir_forced(void);
 int ct_lir_ct_lir_quiet_fallback(void);
-int ct_lir_ct_lir_build_program(int, const char *, const char *, const char *, int, int);
-int ct_lir_ct_lir_build_unit(void *, int, int);
+int ct_lir_ct_lir_build_program(int, const char *, const char *, const char *, int, int, void *);
+int ct_lir_ct_lir_build_unit(void *, int, int, void *);
 int ct_lir_ct_lir_ready(void);
 void ct_lir_ct_lir_report_printed(void);
 void ct_lir_ct_lir_free(void);

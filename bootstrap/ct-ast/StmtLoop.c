@@ -126,13 +126,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -146,6 +147,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -643,9 +648,11 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_foreach(void *self) {
         aux = 3;
         elem = ct_symbols_sym_scope_var_at(_self->e->wire.sym, vi)->slice_elem;
     }
-    inst = ct_symbols_ct_inst_find(iname);
+    struct symbols_AdtTable * _ct_tmp220 = ct_symbols_sym_adt_of(_self->e->wire.sym);
+    inst = _ct_tmp220->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp220->regs->inst, iname);
     if (inst >= 0)     {
-        struct symbols_StructInst * ins = ct_symbols_ct_insts((&nargs));
+        struct symbols_AdtTable * _ct_tmp221 = ct_symbols_sym_adt_of(_self->e->wire.sym);
+        struct symbols_StructInst * ins = _ct_tmp221->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp221->regs->inst, (&nargs));
         if (strcmp(ins[inst].tmpl, "Vec") == 0)         {
             aux = 1;
             elem = ins[inst].ctype[0];
@@ -879,7 +886,7 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_range_init(void *self, 
     col = ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1);
     is_vec = 0;
     if ((!(*ct_ast_arena_node(_self->e->wire.arena, n)).text3[0]))     {
-        is_vec = ct_grammar_range_vec_target_text(type, (&elemtype), (&iname));
+        is_vec = ct_grammar_range_vec_target_text(_self->e->wire.sym, type, (&elemtype), (&iname));
         if ((!is_vec))         {
             return ct_diag_ct_sem_error(ct_source_pos_new(line, col), "a range initializer declares an array", ct_grammar_ps_path());
         }
@@ -1120,15 +1127,17 @@ static __attribute__((unused)) int ct_pf_foreach_container_elem(struct grammar_S
     int nd;
     int kk;
     const char * enc;
-    struct symbols_StructInst * ins = ct_symbols_ct_insts((&nargs));
+    struct symbols_AdtTable * _ct_tmp222 = ct_symbols_sym_adt_of(self->wire.sym);
+    struct symbols_StructInst * ins = _ct_tmp222->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp222->regs->inst, (&nargs));
     for (kk = 0; kk < ((aux == 1) ? 1 : 2); kk++)     {
         const char * tag = ins[inst].ctype[kk];
         int mt = (-1);
         if (((strncmp(tag, "struct ", 7) == 0) && (strchr(tag, '*') == 0)))         {
             tag += 7;
-            mt = ct_symbols_ct_inst_find(tag);
+            struct symbols_AdtTable * _ct_tmp223 = ct_symbols_sym_adt_of(self->wire.sym);
+            mt = _ct_tmp223->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp223->regs->inst, tag);
         }
-        if (((mt >= 0) && (strcmp(ct_symbols_ct_insts((&nd))[mt].tmpl, "MapEntry") == 0)))         {
+        if (((mt >= 0) && (strcmp(ct_symbols_sym_adt_of(self->wire.sym)->regs->inst.__symbols_instops_vptr->ct_insts(&ct_symbols_sym_adt_of(self->wire.sym)->regs->inst, (&nd))[mt].tmpl, "MapEntry") == 0)))         {
             return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)", ins[inst].ctype[kk]), ct_grammar_ps_path());
         }
     }

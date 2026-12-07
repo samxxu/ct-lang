@@ -66,13 +66,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -86,6 +87,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -846,9 +851,11 @@ static __attribute__((unused)) int ct_opaque_value_type(struct grammar_ParseSupp
         return 0;
     }
     b = ct_opaque_type_base(type);
-    jj = ct_symbols_ct_inst_find(b);
+    struct symbols_AdtTable * _ct_tmp22 = ct_symbols_sym_adt_of(self->wire.sym);
+    jj = _ct_tmp22->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp22->regs->inst, b);
     if (jj >= 0)     {
-        ins = ct_symbols_ct_insts((&n));
+        struct symbols_AdtTable * _ct_tmp23 = ct_symbols_sym_adt_of(self->wire.sym);
+        ins = _ct_tmp23->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp23->regs->inst, (&n));
         if ((!ins))         {
             return 0;
         }
@@ -858,7 +865,8 @@ static __attribute__((unused)) int ct_opaque_value_type(struct grammar_ParseSupp
             }
         }
         tmpl = ins[jj].tmpl_row;
-        tps = ct_symbols_ct_tmpls((&tn));
+        struct symbols_AdtTable * _ct_tmp24 = ct_symbols_sym_adt_of(self->wire.sym);
+        tps = _ct_tmp24->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp24->regs->tmpl, (&tn));
         if (((((!tps) || (tmpl < 0)) || (tmpl >= tn)) || (!tps[tmpl].is_pub)))         {
             return 0;
         }

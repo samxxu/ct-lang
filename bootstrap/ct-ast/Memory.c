@@ -49,13 +49,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -69,6 +70,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -436,17 +441,17 @@ static int ct_semantics_Memory_semantics_MemoryOps_expr_mentions(void *self, int
         return 0;
     }
     k = (*ct_ast_arena_node(_self->arena, e)).kind;
-    struct ast_NodeKind _ct_match41 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    if (_ct_match41.tag == 10)     {
+    struct ast_NodeKind _ct_match192 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    if (_ct_match192.tag == 10)     {
         return (strcmp((*ct_ast_arena_node(_self->arena, e)).text2, name) == 0);
     }
-    else if (1 && (((_ct_match41.tag == 24)) || ((_ct_match41.tag == 25))))     {
+    else if (1 && (((_ct_match192.tag == 24)) || ((_ct_match192.tag == 25))))     {
         if (strcmp((*ct_ast_arena_node(_self->arena, e)).text2, name) == 0)         {
             return 1;
         }
         return _self->__semantics_memoryops_vptr->expr_mentions(_self, (*ct_ast_arena_node(_self->arena, e)).a, name);
     }
-    else if (_ct_match41.tag == 7)     {
+    else if (_ct_match192.tag == 7)     {
         if (strcmp((*ct_ast_arena_node(_self->arena, e)).text2, name) == 0)         {
             return 1;
         }
@@ -484,17 +489,17 @@ static int ct_semantics_Memory_semantics_MemoryOps_expr_returns(void *self, int 
         return 0;
     }
     k = (*ct_ast_arena_node(_self->arena, e)).kind;
-    struct ast_NodeKind _ct_match42 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    if (_ct_match42.tag == 10)     {
+    struct ast_NodeKind _ct_match193 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    if (_ct_match193.tag == 10)     {
         return (strcmp((*ct_ast_arena_node(_self->arena, e)).text2, name) == 0);
     }
-    else if (1 && (((_ct_match42.tag == 24)) || ((_ct_match42.tag == 25))))     {
+    else if (1 && (((_ct_match193.tag == 24)) || ((_ct_match193.tag == 25))))     {
         return 0;
     }
-    else if (_ct_match42.tag == 26)     {
+    else if (_ct_match193.tag == 26)     {
         return _self->__semantics_memoryops_vptr->expr_returns(_self, (*ct_ast_arena_node(_self->arena, e)).a, name);
     }
-    else if (_ct_match42.tag == 7)     {
+    else if (_ct_match193.tag == 7)     {
         for (p = (*ct_ast_arena_node(_self->arena, e)).a; p >= 0; p = (*ct_ast_arena_node(_self->arena, p)).next)         {
             if (_self->__semantics_memoryops_vptr->expr_returns(_self, p, name))             {
                 return 1;
@@ -622,11 +627,11 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_assign(void *self, int n
     bv = (-1);
     if (lhs >= 0)     {
         k = (*ct_ast_arena_node(_self->arena, lhs)).kind;
-        struct ast_NodeKind _ct_match43 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-        if (_ct_match43.tag == 10)         {
+        struct ast_NodeKind _ct_match194 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+        if (_ct_match194.tag == 10)         {
             bv = ct_symbols_sym_scope_find_var(_self->sym, (*ct_ast_arena_node(_self->arena, lhs)).text2);
         }
-        else if (1 && (((_ct_match43.tag == 24)) || ((_ct_match43.tag == 25))))         {
+        else if (1 && (((_ct_match194.tag == 24)) || ((_ct_match194.tag == 25))))         {
             int b = (*ct_ast_arena_node(_self->arena, lhs)).a;
             if (((b >= 0) && ((*ct_ast_arena_node(_self->arena, b)).kind == N_VAR)))             {
                 bv = ct_symbols_sym_scope_find_var(_self->sym, (*ct_ast_arena_node(_self->arena, b)).text2);

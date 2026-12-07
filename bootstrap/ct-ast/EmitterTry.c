@@ -46,13 +46,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -66,6 +67,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -381,8 +386,10 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
     if (si < 0)     {
         return 0;
     }
-    inst = ct_symbols_ct_inst_find(base);
-    ins = ct_symbols_ct_insts((&ninst));
+    struct symbols_AdtTable * _ct_tmp113 = ct_symbols_sym_adt_of(_self->env.sym);
+    inst = _ct_tmp113->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp113->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp114 = ct_symbols_sym_adt_of(_self->env.sym);
+    ins = _ct_tmp114->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp114->regs->inst, (&ninst));
     for (n = 0; n < ct_ast_arena_nnode(_self->env.arena); n++)     {
         if ((*ct_ast_arena_node(_self->env.arena, n)).kind != N_IMPL)         {
             continue;
@@ -451,11 +458,13 @@ const char * ct_emit_emit_try_result_tag(struct emit_Emitter * self, const char 
             return (const char *)(0);
         }
     }
-    inst = ct_symbols_ct_inst_find(buf);
+    struct symbols_AdtTable * _ct_tmp115 = ct_symbols_sym_adt_of(self->env.sym);
+    inst = _ct_tmp115->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp115->regs->inst, buf);
     if (inst < 0)     {
         return (const char *)(0);
     }
-    ins = ct_symbols_ct_insts((&ninst));
+    struct symbols_AdtTable * _ct_tmp116 = ct_symbols_sym_adt_of(self->env.sym);
+    ins = _ct_tmp116->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp116->regs->inst, (&ninst));
     if (((!ins) || (inst >= ninst)))     {
         return (const char *)(0);
     }
@@ -472,7 +481,8 @@ int ct_emit_emit_try_result_cols(struct emit_Emitter * self, int inst, char * va
     int ninst;
     struct symbols_StructInst * ins;
     (void)(self);
-    ins = ct_symbols_ct_insts((&ninst));
+    struct symbols_AdtTable * _ct_tmp117 = ct_symbols_sym_adt_of(self->env.sym);
+    ins = _ct_tmp117->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp117->regs->inst, (&ninst));
     if ((((!ins) || (inst < 0)) || (inst >= ninst)))     {
         return 0;
     }

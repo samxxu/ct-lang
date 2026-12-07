@@ -145,13 +145,14 @@ struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
 struct symbols_Symbols;
-struct symbols_GenericInst;
+struct symbols_Registries;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
 struct symbols_StructImpl;
+struct symbols_Adt;
+struct symbols_GenericInst;
 struct symbols_AdtField;
 struct symbols_AdtVariant;
-struct symbols_Adt;
 struct symbols_TypeRow;
 struct symbols_CNameRow;
 struct symbols_AliasRow;
@@ -165,6 +166,10 @@ struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
+struct symbols_TmplReg;
+struct symbols_InstReg;
+struct symbols_ImplReg;
+struct symbols_AdtReg;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -2464,7 +2469,7 @@ static __attribute__((unused)) int ct_module_br_load_inputs(struct build_Module 
             if ((ct_build_lower_boundary_on() && (!self->program.unit_table.units[r->u].is_map)))             {
                 continue;
             }
-            if (ct_build_lower_boundary_tir_shadow_unit((void *)((&self->program.unit_table.units[r->u])), r->u) != 0)             {
+            if (ct_build_lower_boundary_tir_shadow_unit((void *)((&self->program.unit_table.units[r->u])), r->u, (void *)(self->ctx.sym)) != 0)             {
                 r->rc = 1;
                 return 1;
             }
@@ -2911,7 +2916,7 @@ static __attribute__((unused)) int ct_module_br_emit(struct build_Module * self,
         }
         if ((ct_build_lower_boundary_on() && ct_build_lower_boundary_emit_on()))         {
             int verr = ct_build_lower_boundary_verifier_errors();
-            if (ct_build_lower_boundary_build_unit((void *)((&self->program.unit_table.units[r->u])), r->u, ct_build_emit_boundary_ntmp()) != 0)             {
+            if (ct_build_lower_boundary_build_unit((void *)((&self->program.unit_table.units[r->u])), r->u, ct_build_emit_boundary_ntmp(), (void *)(self->ctx.sym)) != 0)             {
                 if (((ct_build_lower_boundary_verifier_errors() > verr) && (!getenv("CT_LIR_STRICT"))))                 {
                     ct_build_lower_boundary_set_switch(0);
                 }
