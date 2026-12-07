@@ -29,17 +29,17 @@
 - P2-4 严格告警、P2-5 大函数、P2-6 reserved identifier、P2-8 `lstat` 特性宏、P2-9 `snprintf` 截断：保留，按 REF-3/独立 issue 处理；
 - 不把 94 条告警直接变成 94 个 issue。
 
-## 3 处置建议
+## 3 处置（已落库）
 
-**建议接受并立 5 条 issue：**
+**已立 5 条 issue：**
 
-- SH-138：P1-1 Driver `insrc`
-- SH-139：P1-2 Parser `ensure_rels`
-- SH-140：P1-3 Symbols `vals`/`set`
-- SH-141：P1-4 `hoist_scan` `chain`
-- SH-142：P1-5 `tmpname`（可标 P2）
+- [SH-138](../../issues/selfhost/sh138-driver-insrc-error-leak.md)：P1-1 Driver `insrc`
+- [SH-139](../../issues/selfhost/sh139-parser-ensure-rels-realloc.md)：P1-2 Parser `ensure_rels`
+- [SH-140](../../issues/selfhost/sh140-symbols-impl-match-leak.md)：P1-3 Symbols `vals`/`set`
+- [SH-141](../../issues/selfhost/sh141-hoist-chain-leak.md)：P1-4 `hoist_scan` `chain`
+- [SH-142](../../issues/selfhost/sh142-pkg-tmpname-leak.md)：P1-5 `tmpname`（P2）
 
-**排期建议：** 不塞进 REF-3；作为独立 `v1.3.8` 资源路径修复合集，
+**排期：** 不塞进 REF-3；作为独立 [`v1.3.8` 资源路径修复合集](../planning/v138-plan.md)，
 先修 P1-3（普通路径泄漏）与 P1-2（悬空指针），再 P1-1/P1-4/P1-5。
 每条独立提交、独立回退；不需要语言特性 phase。
 
