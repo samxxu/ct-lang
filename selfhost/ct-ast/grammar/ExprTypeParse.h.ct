@@ -851,14 +851,18 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
                      lex::ts_text_len(&self->wire.stream), lex::ts_text_ptr(&self->wire.stream)));
         }
     }
+    struct AliasExport *w11_alias_export_1 = symbols::sym_aliases(self->wire.sym);
+    
     /* A visible type alias expands before any name resolution: the
        alias is a compile-time synonym, so the type spelling (and
        therefore the host key) is the underlying one. */
-    if (symbols::sym_alias_find(self->wire.sym, lex::ts_tok_cstr(&self->wire.stream)) >= 0) {
+    if (w11_alias_export_1->find_type_alias(lex::ts_tok_cstr(&self->wire.stream)) >= 0) {
         const char *etext;
         struct CNameTable *w11_cnames_25 = symbols::sym_cnames(self->wire.sym);
+        struct AliasExport *w11_alias_export_2 = symbols::sym_aliases(self->wire.sym);
         
-        if (symbols::sym_alias_expand_text(self->wire.sym, lex::ts_tok_cstr(&self->wire.stream), &etext) != 0)
+        
+        if (w11_alias_export_2->expand_type_alias_text(lex::ts_tok_cstr(&self->wire.stream), &etext) != 0)
             return ps_fail(self->wire.sup, w11_cnames_25->last_error());
         if (self->slices.type_parse->type_append(out, cap, &n, etext) != 0) return -1;
         ps_lex_next(self->wire.sup);
@@ -889,7 +893,9 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
         {
             char apath[1024];
             int aline = 0;
-            if (symbols::sym_alias_find_global(self->wire.sym, lex::ts_tok_cstr(&self->wire.stream), apath,
+            struct AliasExport *w11_alias_export_3 = symbols::sym_aliases(self->wire.sym);
+            
+            if (w11_alias_export_3->find_global_type_alias(lex::ts_tok_cstr(&self->wire.stream), apath,
                                                   sizeof apath, &aline) == 0) {
                 return ps_fail(self->wire.sup, source::ct_internf(
                          "type alias '%s' is declared in %s:%d but this unit does not import it",

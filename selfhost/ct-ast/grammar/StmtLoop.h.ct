@@ -408,7 +408,9 @@ impl StmtLoop for ct_StmtLoop {
                    only when it fits the diagnostic row, otherwise leave the
                    bare name for the checks below. */
                 const char *ex;
-                if (symbols::sym_alias_expand_text(self->e->wire.sym, t, &ex) == 0)
+                struct AliasExport *w11_alias_export_4 = symbols::sym_aliases(self->e->wire.sym);
+                
+                if (w11_alias_export_4->expand_type_alias_text(t, &ex) == 0)
                     t = ex;
             }
             /* `[` is a backstop here: the two checks above already reject
@@ -615,7 +617,9 @@ impl StmtLoop for ct_StmtLoop {
         for (q = elem; *q; q++)
             if (!((*q >= 'a' && *q <= 'z') || (*q >= 'A' && *q <= 'Z')
                   || (*q >= '0' && *q <= '9') || *q == '_')) bare = 0;
-        if (bare && symbols::sym_alias_expand_text(self->e->wire.sym, elem, &ex) == 0
+                  struct AliasExport *w11_alias_export_5 = symbols::sym_aliases(self->e->wire.sym);
+                  
+        if (bare && w11_alias_export_5->expand_type_alias_text(elem, &ex) == 0
             && strchr(ex, '[')) {
             struct Scope *w11_scope_85 = symbols::sym_scope(self->e->wire.sym);
             

@@ -1116,9 +1116,9 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
         symbols::sym_adt_of(self->sym)->nstruct_inst = 0;
         symbols::sym_bares(self->sym)->ntb = 0;
         symbols::sym_imports_of(self->sym)->nalias = 0;
-        symbols::sym_aliases_of(self->sym)->ntalias = 0;
-        symbols::sym_aliases_of(self->sym)->ntachain = 0;
-        symbols::sym_aliases_of(self->sym)->alias_decl = 0;
+        symbols::sym_aliases(self->sym)->table->ntalias = 0;
+        symbols::sym_aliases(self->sym)->table->ntachain = 0;
+        symbols::sym_aliases(self->sym)->table->alias_decl = 0;
         symbols::sym_ctx(self->sym)->self_mode = 0;
         self->p->scratch.nparams = 0;
         self->p->tables.ncalls = 0;

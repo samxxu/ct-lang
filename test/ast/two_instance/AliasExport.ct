@@ -1,0 +1,26 @@
+/* TWO-INSTANCE: AliasExport
+   TWO-INSTANCE-REAL: AliasExport
+   Invariant: two hosts own disjoint alias exports and alias tables; declaring
+   an alias through one host's AliasExport leaves the other host's table at
+   zero.  D-054 W11 B4 (TypeAliasOps moved off `Symbols`). */
+import symbols::Symbols;
+int main(void)
+{
+    struct Symbols *a = symbols::symbols_new();
+    struct Symbols *b = symbols::symbols_new();
+    struct AliasExport *ea;
+    struct AliasExport *eb;
+    if (!a || !b) return 1;
+    if (symbols::sym_adt(a)->regs == symbols::sym_adt(b)->regs) return 1;
+    ea = symbols::sym_aliases(a);
+    eb = symbols::sym_aliases(b);
+    if (!ea || !eb) return 1;
+    if (ea == eb) return 1;
+    if (ea->table == eb->table) return 1;
+    if (ea->table->ntalias != 0 || eb->table->ntalias != 0) return 1;
+    if (ea->begin_type_alias("TwoInstanceAlias", "fixture.ct", 1, 1, 0) != 0)
+        return 1;
+    if (ea->table->ntalias == 0) return 1;
+    if (eb->table->ntalias != 0) return 1;
+    return 0;
+}

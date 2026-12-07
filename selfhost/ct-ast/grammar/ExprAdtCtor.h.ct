@@ -337,6 +337,8 @@ impl ExprNew for ct_ExprAdtCtor {
        the malformed `new { ... }`) enters the construction path. */
     int new_ahead(void)
     {
+    struct AliasExport *w11_alias_export_18 = symbols::sym_aliases(self->e->wire.sym);
+    
         int save_tok, save_line, save_bol, save_srcline, res, save_start, save_lstart;
         long save_num;
         size_t save_pos;
@@ -370,7 +372,7 @@ impl ExprNew for ct_ExprAdtCtor {
             res = 1;
         } else if (symbols::sym_adt_of(self->e->wire.sym)->regs->tmpl.ct_tmpl_find(lex::ts_tok_cstr(&self->e->wire.stream), self->e->modes.cur_unit) >= 0) {
             res = 1;
-        } else if (symbols::sym_alias_find(self->e->wire.sym, lex::ts_tok_cstr(&self->e->wire.stream)) >= 0) {
+        } else if (w11_alias_export_18->find_type_alias(lex::ts_tok_cstr(&self->e->wire.stream)) >= 0) {
             res = 1;
         } else {
         struct BareTable *w11_bares_53 = symbols::sym_bares(self->e->wire.sym);

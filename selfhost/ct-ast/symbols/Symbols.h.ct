@@ -1374,6 +1374,15 @@ pub struct AliasTable {
     int  alias_decl;
 } use TraitOps;
 
+/* D-054 W11 B4: the alias-export session. `TypeAliasOps` moves off the
+   `Symbols` host to this owner-pointer record, so the host keeps zero
+   methods; `sym_aliases(sym)` publishes both the alias table (`->table`,
+   `TraitOps`) and the nine type-alias operations. */
+pub struct AliasExport {
+    struct Symbols *owner;
+    struct AliasTable *table;
+} use TypeAliasOps;
+
 /* `import a::b::C as D;` brings one exported name in under `D` for this unit
    only (the table resets per unit); `alias_full` is the mangled C name.
    S1a-0 C1/C2n-1: the rows grow on demand from 24; each entry names an
@@ -1504,12 +1513,13 @@ struct Symbols {
     struct TypeTable types;
     struct BareTable bares;
     struct AliasTable aliases;
+    struct AliasExport alias_export;
     struct ImportAliasTable imports;
     struct AdtTable adt;
     struct FnRegistry fns;
     struct CNameTable cnames;
     struct Registries registries;
-} use TypeAliasOps;
+};
 
 /* R4-1: the table entries. A consumer takes one table pointer and reads its
    row records; the singleton's storage layout stays in this unit, so the
@@ -1518,7 +1528,7 @@ pub struct Scope *sym_scope(struct Symbols *self) { return &self->scope; }
 pub struct ParseCtx *sym_ctx(struct Symbols *self) { return &self->ctx; }
 pub struct TypeTable *sym_types(struct Symbols *self) { return &self->types; }
 pub struct BareTable *sym_bares(struct Symbols *self) { return &self->bares; }
-pub struct AliasTable *sym_aliases_of(struct Symbols *self) { return &self->aliases; }
+pub struct AliasExport *sym_aliases(struct Symbols *self) { return &self->alias_export; }
 pub struct ImportAliasTable *sym_imports_of(struct Symbols *self) { return &self->imports; }
 pub struct AdtTable *sym_adt_of(struct Symbols *self) { return &self->adt; }
 pub struct FnRegistry *sym_fns(struct Symbols *self) { return &self->fns; }
@@ -1570,15 +1580,15 @@ static int sym_type_ensure_global_alias_capacity(struct Symbols *self, int need)
 /* R4-1: the type-alias narrow entries (the `sym_type_*` family's counterpart).
    `TypeAliasOps` stays the one implementation; `struct Symbols` is opaque, so
    these are the only alias surface a consumer outside this unit can reach. */
-pub int sym_alias_find(struct Symbols *self, const char *name);
-pub int sym_alias_begin(struct Symbols *self, const char *name, const char *path, int line, int is_pub, int owner);
-pub int sym_alias_finish(struct Symbols *self, const char *target);
-pub void sym_alias_abort(struct Symbols *self);
-pub int sym_alias_add_forward(struct Symbols *self, const char *name, const char *path, int line, int owner);
-pub int sym_alias_add_visible(struct Symbols *self, const char *name, const char *target, const char *path, int line, int owner);
-pub int sym_alias_find_global(struct Symbols *self, const char *name, char *path, int cap, int *line);
-pub int sym_alias_expand_text(struct Symbols *self, const char *name, const char **out);
-pub int sym_alias_resolve_exported(struct Symbols *self, int owner);
+
+
+
+
+
+
+
+
+
 
 
 /* SH-126 B3: the scope-role narrow entries (same shape as the other
@@ -2164,11 +2174,11 @@ impl TypeOps for TypeTable {
         /* A finished alias already owns this spelling; the two would disagree
            about what the name means, so the later declaration is the error. A
            forward row is only the pre-scan's placeholder and does not clash. */
-        i = self->owner->find_type_alias(name);
+        i = self->owner->alias_export.find_type_alias(name);
         if (i < 0 && self->owner->scope.ns && self->owner->scope.ns[0]) {
             size_t nl = strlen(self->owner->scope.ns);
             if (strncmp(name, self->owner->scope.ns, nl) == 0)
-                i = self->owner->find_type_alias(name + nl);
+                i = self->owner->alias_export.find_type_alias(name + nl);
         }
         if (i >= 0 && !self->owner->aliases.taliases[i].forward)
             return self->owner->cnames.fail(source::ct_internf(
@@ -3409,12 +3419,12 @@ impl CNameOps for CNameTable {
     }
 }
 
-impl TypeAliasOps for Symbols {
+impl TypeAliasOps for AliasExport {
     int find_type_alias(const char *name)
     {
         int i;
-        for (i = 0; i < self->aliases.ntalias; i++)
-            if (strcmp(self->aliases.taliases[i].name, name) == 0) return i;
+        for (i = 0; i < self->owner->aliases.ntalias; i++)
+            if (strcmp(self->owner->aliases.taliases[i].name, name) == 0) return i;
         return -1;
     }
 
@@ -3427,82 +3437,82 @@ impl TypeAliasOps for Symbols {
         /* The pre-scan runs before any declaration is parsed, so a type that
            appears above the alias was not known then. Check it here, where the
            declaration order is finally known. */
-        if (self->types.find_type(name) >= 0)
-            return self->cnames.fail(source::ct_internf(
+        if (self->owner->types.find_type(name) >= 0)
+            return self->owner->cnames.fail(source::ct_internf(
                 "type alias '%s' conflicts with an existing type", name));
         /* Declarations inside a namespace are stored under the mangled spelling
            (`lib_Thing`), so a trait or typedef declared above is a conflict even
            though the alias keeps its bare name. */
-        if (self->scope.ns && self->scope.ns[0]) {
-            const char *qn = source::ct_intern_join(self->scope.ns, name);
-            if (!qn) return self->cnames.fail("out of memory");
-            if (self->types.find_type(qn) >= 0)
-                return self->cnames.fail(source::ct_internf(
+        if (self->owner->scope.ns && self->owner->scope.ns[0]) {
+            const char *qn = source::ct_intern_join(self->owner->scope.ns, name);
+            if (!qn) return self->owner->cnames.fail("out of memory");
+            if (self->owner->types.find_type(qn) >= 0)
+                return self->owner->cnames.fail(source::ct_internf(
                     "type alias '%s' conflicts with an existing type", name));
         }
         i = self->find_type_alias(name);
         if (i >= 0) {
-            if (self->aliases.taliases[i].owner == owner) {
-                if (!self->aliases.taliases[i].forward)
-                    return self->cnames.fail(source::ct_internf(
+            if (self->owner->aliases.taliases[i].owner == owner) {
+                if (!self->owner->aliases.taliases[i].forward)
+                    return self->owner->cnames.fail(source::ct_internf(
                         "duplicate type alias '%s' (first at %s:%d)",
-                        name, self->aliases.taliases[i].path, self->aliases.taliases[i].line));
-                self->aliases.taliases[i].line = line;
-                self->aliases.taliases[i].is_pub = is_pub;
-                self->aliases.taliases[i].path = source::ct_intern(path);
-        if (!self->aliases.taliases[i].path) return self->cnames.fail("out of memory");
-                self->aliases.taliases[i].forward = 0;
-                self->aliases.taliases[i].resolving = 1;
-                if (self->aliases.ntachain >= MAX_ALIAS_CHAIN)
-                    return self->cnames.fail("type alias expansion is too deep");
-                self->aliases.tachain[self->aliases.ntachain] = source::ct_intern(name);
-                if (!self->aliases.tachain[self->aliases.ntachain]) return self->cnames.fail("out of memory");
-                self->aliases.ntachain++;
+                        name, self->owner->aliases.taliases[i].path, self->owner->aliases.taliases[i].line));
+                self->owner->aliases.taliases[i].line = line;
+                self->owner->aliases.taliases[i].is_pub = is_pub;
+                self->owner->aliases.taliases[i].path = source::ct_intern(path);
+        if (!self->owner->aliases.taliases[i].path) return self->owner->cnames.fail("out of memory");
+                self->owner->aliases.taliases[i].forward = 0;
+                self->owner->aliases.taliases[i].resolving = 1;
+                if (self->owner->aliases.ntachain >= MAX_ALIAS_CHAIN)
+                    return self->owner->cnames.fail("type alias expansion is too deep");
+                self->owner->aliases.tachain[self->owner->aliases.ntachain] = source::ct_intern(name);
+                if (!self->owner->aliases.tachain[self->owner->aliases.ntachain]) return self->owner->cnames.fail("out of memory");
+                self->owner->aliases.ntachain++;
                 return 0;
             }
             /* An imported row is just a synonym registered for this unit. A
                local declaration of the same name shadows it in place: the
                local target is what the rest of this unit sees from here on. */
-            memset(&self->aliases.taliases[i], 0, sizeof(self->aliases.taliases[i]));
-            self->aliases.taliases[i].name = source::ct_intern(name);
-            if (!self->aliases.taliases[i].name) return self->cnames.fail("out of memory");
-            self->aliases.taliases[i].path = source::ct_intern(path);
-        if (!self->aliases.taliases[i].path) return self->cnames.fail("out of memory");
-            self->aliases.taliases[i].line = line;
-            self->aliases.taliases[i].is_pub = is_pub;
-            self->aliases.taliases[i].owner = owner;
-            self->aliases.taliases[i].resolving = 1;
-            if (self->aliases.ntachain >= MAX_ALIAS_CHAIN)
-                return self->cnames.fail("type alias expansion is too deep");
-            self->aliases.tachain[self->aliases.ntachain] = source::ct_intern(name);
-            if (!self->aliases.tachain[self->aliases.ntachain]) return self->cnames.fail("out of memory");
-            self->aliases.ntachain++;
+            memset(&self->owner->aliases.taliases[i], 0, sizeof(self->owner->aliases.taliases[i]));
+            self->owner->aliases.taliases[i].name = source::ct_intern(name);
+            if (!self->owner->aliases.taliases[i].name) return self->owner->cnames.fail("out of memory");
+            self->owner->aliases.taliases[i].path = source::ct_intern(path);
+        if (!self->owner->aliases.taliases[i].path) return self->owner->cnames.fail("out of memory");
+            self->owner->aliases.taliases[i].line = line;
+            self->owner->aliases.taliases[i].is_pub = is_pub;
+            self->owner->aliases.taliases[i].owner = owner;
+            self->owner->aliases.taliases[i].resolving = 1;
+            if (self->owner->aliases.ntachain >= MAX_ALIAS_CHAIN)
+                return self->owner->cnames.fail("type alias expansion is too deep");
+            self->owner->aliases.tachain[self->owner->aliases.ntachain] = source::ct_intern(name);
+            if (!self->owner->aliases.tachain[self->owner->aliases.ntachain]) return self->owner->cnames.fail("out of memory");
+            self->owner->aliases.ntachain++;
             return 0;
         }
-        if (self->types.find_type(name) >= 0)
-            return self->cnames.fail(source::ct_internf(
+        if (self->owner->types.find_type(name) >= 0)
+            return self->owner->cnames.fail(source::ct_internf(
                 "type alias '%s' conflicts with an existing type", name));
-        for (i = 0; i < self->imports.nalias; i++)
-            if (strcmp(self->imports.aliases[i].name, name) == 0)
-                return self->cnames.fail(source::ct_internf(
+        for (i = 0; i < self->owner->imports.nalias; i++)
+            if (strcmp(self->owner->imports.aliases[i].name, name) == 0)
+                return self->owner->cnames.fail(source::ct_internf(
                     "type alias '%s' conflicts with an existing type", name));
-        if (self->bares.ensure_type_alias_capacity(self->aliases.ntalias + 1) != 0) return -1;
-        i = self->aliases.ntalias;
-        self->aliases.ntalias++;
-        memset(&self->aliases.taliases[i], 0, sizeof(self->aliases.taliases[i]));
-        self->aliases.taliases[i].name = source::ct_intern(name);
-        if (!self->aliases.taliases[i].name) return self->cnames.fail("out of memory");
-        self->aliases.taliases[i].path = source::ct_intern(path);
-        if (!self->aliases.taliases[i].path) return self->cnames.fail("out of memory");
-        self->aliases.taliases[i].line = line;
-        self->aliases.taliases[i].is_pub = is_pub;
-        self->aliases.taliases[i].owner = owner;
-        self->aliases.taliases[i].resolving = 1;
-        if (self->aliases.ntachain >= MAX_ALIAS_CHAIN)
-            return self->cnames.fail("type alias expansion is too deep");
-        self->aliases.tachain[self->aliases.ntachain] = source::ct_intern(name);
-        if (!self->aliases.tachain[self->aliases.ntachain]) return self->cnames.fail("out of memory");
-        self->aliases.ntachain++;
+        if (self->owner->bares.ensure_type_alias_capacity(self->owner->aliases.ntalias + 1) != 0) return -1;
+        i = self->owner->aliases.ntalias;
+        self->owner->aliases.ntalias++;
+        memset(&self->owner->aliases.taliases[i], 0, sizeof(self->owner->aliases.taliases[i]));
+        self->owner->aliases.taliases[i].name = source::ct_intern(name);
+        if (!self->owner->aliases.taliases[i].name) return self->owner->cnames.fail("out of memory");
+        self->owner->aliases.taliases[i].path = source::ct_intern(path);
+        if (!self->owner->aliases.taliases[i].path) return self->owner->cnames.fail("out of memory");
+        self->owner->aliases.taliases[i].line = line;
+        self->owner->aliases.taliases[i].is_pub = is_pub;
+        self->owner->aliases.taliases[i].owner = owner;
+        self->owner->aliases.taliases[i].resolving = 1;
+        if (self->owner->aliases.ntachain >= MAX_ALIAS_CHAIN)
+            return self->owner->cnames.fail("type alias expansion is too deep");
+        self->owner->aliases.tachain[self->owner->aliases.ntachain] = source::ct_intern(name);
+        if (!self->owner->aliases.tachain[self->owner->aliases.ntachain]) return self->owner->cnames.fail("out of memory");
+        self->owner->aliases.ntachain++;
         return 0;
     }
 
@@ -3510,27 +3520,27 @@ impl TypeAliasOps for Symbols {
     {
         int i, g;
         const char *tgt;
-        if (self->aliases.ntachain <= 0) return self->cnames.fail("internal: type alias declaration is not open");
-        i = self->find_type_alias(self->aliases.tachain[self->aliases.ntachain - 1]);
-        if (i < 0) return self->cnames.fail("internal: type alias declaration is not open");
+        if (self->owner->aliases.ntachain <= 0) return self->owner->cnames.fail("internal: type alias declaration is not open");
+        i = self->find_type_alias(self->owner->aliases.tachain[self->owner->aliases.ntachain - 1]);
+        if (i < 0) return self->owner->cnames.fail("internal: type alias declaration is not open");
         tgt = source::ct_intern(target);
-        if (!tgt) return self->cnames.fail("out of memory");
-        self->aliases.taliases[i].target = tgt;
-        self->aliases.taliases[i].forward = 0;
-        self->aliases.taliases[i].resolving = 0;
-        if (self->bares.ensure_global_type_alias_capacity(self->aliases.ngtalias + 1) != 0) return -1;
-        g = self->aliases.ngtalias;
-        self->aliases.ngtalias++;
-        self->aliases.gtaliases[g] = self->aliases.taliases[i];
-        self->aliases.gtaliases[g].forward = 0;
-        self->aliases.gtaliases[g].resolving = 0;
-        self->aliases.ntachain--;
+        if (!tgt) return self->owner->cnames.fail("out of memory");
+        self->owner->aliases.taliases[i].target = tgt;
+        self->owner->aliases.taliases[i].forward = 0;
+        self->owner->aliases.taliases[i].resolving = 0;
+        if (self->owner->bares.ensure_global_type_alias_capacity(self->owner->aliases.ngtalias + 1) != 0) return -1;
+        g = self->owner->aliases.ngtalias;
+        self->owner->aliases.ngtalias++;
+        self->owner->aliases.gtaliases[g] = self->owner->aliases.taliases[i];
+        self->owner->aliases.gtaliases[g].forward = 0;
+        self->owner->aliases.gtaliases[g].resolving = 0;
+        self->owner->aliases.ntachain--;
         return 0;
     }
 
     void abort_type_alias(void)
     {
-        if (self->aliases.ntachain > 0) self->aliases.ntachain--;
+        if (self->owner->aliases.ntachain > 0) self->owner->aliases.ntachain--;
     }
 
     /* A name found by the module layer's top-level pre-scan. It only exists so a
@@ -3540,18 +3550,18 @@ impl TypeAliasOps for Symbols {
     {
         int i;
         if (self->find_type_alias(name) >= 0) return 0;
-        if (self->types.find_type(name) >= 0) return 0;
-        if (self->bares.ensure_type_alias_capacity(self->aliases.ntalias + 1) != 0) return -1;
-        i = self->aliases.ntalias;
-        self->aliases.ntalias++;
-        memset(&self->aliases.taliases[i], 0, sizeof(self->aliases.taliases[i]));
-        self->aliases.taliases[i].name = source::ct_intern(name);
-        if (!self->aliases.taliases[i].name) return self->cnames.fail("out of memory");
-        self->aliases.taliases[i].path = source::ct_intern(path);
-        if (!self->aliases.taliases[i].path) return self->cnames.fail("out of memory");
-        self->aliases.taliases[i].line = line;
-        self->aliases.taliases[i].owner = owner;
-        self->aliases.taliases[i].forward = 1;
+        if (self->owner->types.find_type(name) >= 0) return 0;
+        if (self->owner->bares.ensure_type_alias_capacity(self->owner->aliases.ntalias + 1) != 0) return -1;
+        i = self->owner->aliases.ntalias;
+        self->owner->aliases.ntalias++;
+        memset(&self->owner->aliases.taliases[i], 0, sizeof(self->owner->aliases.taliases[i]));
+        self->owner->aliases.taliases[i].name = source::ct_intern(name);
+        if (!self->owner->aliases.taliases[i].name) return self->owner->cnames.fail("out of memory");
+        self->owner->aliases.taliases[i].path = source::ct_intern(path);
+        if (!self->owner->aliases.taliases[i].path) return self->owner->cnames.fail("out of memory");
+        self->owner->aliases.taliases[i].line = line;
+        self->owner->aliases.taliases[i].owner = owner;
+        self->owner->aliases.taliases[i].forward = 1;
         return 0;
     }
 
@@ -3563,46 +3573,46 @@ impl TypeAliasOps for Symbols {
                                int line, int owner)
     {
         int i;
-        for (i = 0; i < self->aliases.ntalias; i++) {
-            if (strcmp(self->aliases.taliases[i].name, name) != 0) continue;
-            if (self->aliases.taliases[i].target
-                && strcmp(self->aliases.taliases[i].target, target) == 0) return 0;
-            return self->cnames.fail(source::ct_internf(
+        for (i = 0; i < self->owner->aliases.ntalias; i++) {
+            if (strcmp(self->owner->aliases.taliases[i].name, name) != 0) continue;
+            if (self->owner->aliases.taliases[i].target
+                && strcmp(self->owner->aliases.taliases[i].target, target) == 0) return 0;
+            return self->owner->cnames.fail(source::ct_internf(
                 "type alias '%s' is exported by both %s and %s",
-                name, self->aliases.taliases[i].path, path));
+                name, self->owner->aliases.taliases[i].path, path));
         }
-        if (self->types.find_type(name) >= 0)
-            return self->cnames.fail(source::ct_internf(
+        if (self->owner->types.find_type(name) >= 0)
+            return self->owner->cnames.fail(source::ct_internf(
                 "type alias '%s' conflicts with an existing type", name));
-        for (i = 0; i < self->imports.nalias; i++)
-            if (strcmp(self->imports.aliases[i].name, name) == 0)
-                return self->cnames.fail(source::ct_internf(
+        for (i = 0; i < self->owner->imports.nalias; i++)
+            if (strcmp(self->owner->imports.aliases[i].name, name) == 0)
+                return self->owner->cnames.fail(source::ct_internf(
                     "type alias '%s' conflicts with an existing type", name));
-        if (self->bares.ensure_type_alias_capacity(self->aliases.ntalias + 1) != 0) return -1;
-        i = self->aliases.ntalias;
-        self->aliases.ntalias++;
-        memset(&self->aliases.taliases[i], 0, sizeof(self->aliases.taliases[i]));
-        self->aliases.taliases[i].name = source::ct_intern(name);
-        if (!self->aliases.taliases[i].name) return self->cnames.fail("out of memory");
-        self->aliases.taliases[i].target = source::ct_intern(target);
-        if (!self->aliases.taliases[i].target) return self->cnames.fail("out of memory");
-        self->aliases.taliases[i].path = source::ct_intern(path);
-        if (!self->aliases.taliases[i].path) return self->cnames.fail("out of memory");
-        self->aliases.taliases[i].line = line;
-        self->aliases.taliases[i].owner = owner;
+        if (self->owner->bares.ensure_type_alias_capacity(self->owner->aliases.ntalias + 1) != 0) return -1;
+        i = self->owner->aliases.ntalias;
+        self->owner->aliases.ntalias++;
+        memset(&self->owner->aliases.taliases[i], 0, sizeof(self->owner->aliases.taliases[i]));
+        self->owner->aliases.taliases[i].name = source::ct_intern(name);
+        if (!self->owner->aliases.taliases[i].name) return self->owner->cnames.fail("out of memory");
+        self->owner->aliases.taliases[i].target = source::ct_intern(target);
+        if (!self->owner->aliases.taliases[i].target) return self->owner->cnames.fail("out of memory");
+        self->owner->aliases.taliases[i].path = source::ct_intern(path);
+        if (!self->owner->aliases.taliases[i].path) return self->owner->cnames.fail("out of memory");
+        self->owner->aliases.taliases[i].line = line;
+        self->owner->aliases.taliases[i].owner = owner;
         return 0;
     }
 
     int find_global_type_alias(const char *name, char *path, int cap, int *line)
     {
         int i;
-        for (i = 0; i < self->aliases.ngtalias; i++) {
-            if (strcmp(self->aliases.gtaliases[i].name, name) != 0) continue;
+        for (i = 0; i < self->owner->aliases.ngtalias; i++) {
+            if (strcmp(self->owner->aliases.gtaliases[i].name, name) != 0) continue;
             /* a private alias of another unit is not a name this unit could
                ever import, so it stays an opaque C spelling */
-            if (!self->aliases.gtaliases[i].is_pub) continue;
-            snprintf(path, (size_t)cap, "%s", self->aliases.gtaliases[i].path);
-            *line = self->aliases.gtaliases[i].line;
+            if (!self->owner->aliases.gtaliases[i].is_pub) continue;
+            snprintf(path, (size_t)cap, "%s", self->owner->aliases.gtaliases[i].path);
+            *line = self->owner->aliases.gtaliases[i].line;
             return 0;
         }
         return -1;
@@ -3620,43 +3630,43 @@ impl TypeAliasOps for Symbols {
         i = self->find_type_alias(name);
         if (i < 0) {
             pooled = source::ct_intern(name);
-            if (!pooled) return self->cnames.fail("out of memory");
+            if (!pooled) return self->owner->cnames.fail("out of memory");
             *out = pooled;
             return 0;
         }
-        if (self->aliases.taliases[i].forward) {
-            if (!self->aliases.alias_decl)
-                return self->cnames.fail(source::ct_internf(
+        if (self->owner->aliases.taliases[i].forward) {
+            if (!self->owner->aliases.alias_decl)
+                return self->owner->cnames.fail(source::ct_internf(
                     "type alias '%s' must be declared before it is used", name));
             pooled = source::ct_intern(name);
-            if (!pooled) return self->cnames.fail("out of memory");
+            if (!pooled) return self->owner->cnames.fail("out of memory");
             *out = pooled;
             return 0;
         }
-        for (k = 0; k < self->aliases.ntachain; k++) {
+        for (k = 0; k < self->owner->aliases.ntachain; k++) {
             const char *cyc;
-            if (strcmp(self->aliases.tachain[k], name) != 0) continue;
+            if (strcmp(self->owner->aliases.tachain[k], name) != 0) continue;
             cyc = source::ct_scratch_fmt("type alias cycle: ");
             if (!cyc) return -1;
-            for (; k < self->aliases.ntachain; k++) {
-                cyc = source::ct_scratch_fmt("%s'%s' -> ", cyc, self->aliases.tachain[k]);
+            for (; k < self->owner->aliases.ntachain; k++) {
+                cyc = source::ct_scratch_fmt("%s'%s' -> ", cyc, self->owner->aliases.tachain[k]);
                 if (!cyc) return -1;
             }
             cyc = source::ct_scratch_fmt("%s'%s'", cyc, name);
             if (!cyc) return -1;
-            return self->cnames.fail(cyc);
+            return self->owner->cnames.fail(cyc);
         }
-        if (self->aliases.ntachain >= MAX_ALIAS_CHAIN)
-            return self->cnames.fail("type alias expansion is too deep");
-        self->aliases.tachain[self->aliases.ntachain] = source::ct_intern(name);
-        if (!self->aliases.tachain[self->aliases.ntachain]) return self->cnames.fail("out of memory");
-        self->aliases.ntachain++;
-        if (!self->aliases.taliases[i].target || !self->aliases.taliases[i].target[0]) {
-            self->aliases.ntachain--;
-            return self->cnames.fail("type alias has no target");
+        if (self->owner->aliases.ntachain >= MAX_ALIAS_CHAIN)
+            return self->owner->cnames.fail("type alias expansion is too deep");
+        self->owner->aliases.tachain[self->owner->aliases.ntachain] = source::ct_intern(name);
+        if (!self->owner->aliases.tachain[self->owner->aliases.ntachain]) return self->owner->cnames.fail("out of memory");
+        self->owner->aliases.ntachain++;
+        if (!self->owner->aliases.taliases[i].target || !self->owner->aliases.taliases[i].target[0]) {
+            self->owner->aliases.ntachain--;
+            return self->owner->cnames.fail("type alias has no target");
         }
-        k = self->expand_type_text_text(self->aliases.taliases[i].target, out);
-        self->aliases.ntachain--;
+        k = self->expand_type_text_text(self->owner->aliases.taliases[i].target, out);
+        self->owner->aliases.ntachain--;
         return k;
     }
 
@@ -3673,7 +3683,7 @@ impl TypeAliasOps for Symbols {
         int cap = 0;
         const char *pooled;
         if (source::ct_text_init(&buf, &cap, 64) != 0)
-            return self->cnames.fail("out of memory");
+            return self->owner->cnames.fail("out of memory");
         while (text[i]) {
             unsigned char c = (unsigned char)text[i];
             if (isalpha(c) || c == '_') {
@@ -3709,15 +3719,15 @@ impl TypeAliasOps for Symbols {
         }
         pooled = source::ct_intern(buf);
         source::ct_text_free(&buf, &cap);
-        if (!pooled) return self->cnames.fail("out of memory");
+        if (!pooled) return self->owner->cnames.fail("out of memory");
         *out = pooled;
         return 0;
         toolong:
         source::ct_text_free(&buf, &cap);
-        return self->cnames.fail("type alias is too long");
+        return self->owner->cnames.fail("type alias is too long");
         oom:
         source::ct_text_free(&buf, &cap);
-        return self->cnames.fail("out of memory");
+        return self->owner->cnames.fail("out of memory");
     }
 
     /* At the end of a unit every local alias exists, so its exported target can
@@ -3727,19 +3737,19 @@ impl TypeAliasOps for Symbols {
     {
         int i;
         const char *out;
-        for (i = 0; i < self->aliases.ngtalias; i++) {
-            if (self->aliases.gtaliases[i].owner != owner) continue;
-            if (!self->aliases.gtaliases[i].target) continue;
-            if (self->expand_type_text_text(self->aliases.gtaliases[i].target, &out) != 0)
+        for (i = 0; i < self->owner->aliases.ngtalias; i++) {
+            if (self->owner->aliases.gtaliases[i].owner != owner) continue;
+            if (!self->owner->aliases.gtaliases[i].target) continue;
+            if (self->expand_type_text_text(self->owner->aliases.gtaliases[i].target, &out) != 0)
                 return -1;
-            self->aliases.gtaliases[i].target = out;
+            self->owner->aliases.gtaliases[i].target = out;
         }
-        for (i = 0; i < self->aliases.ntalias; i++) {
-            if (self->aliases.taliases[i].owner != owner) continue;
-            if (!self->aliases.taliases[i].target) continue;
-            if (self->expand_type_text_text(self->aliases.taliases[i].target, &out) != 0)
+        for (i = 0; i < self->owner->aliases.ntalias; i++) {
+            if (self->owner->aliases.taliases[i].owner != owner) continue;
+            if (!self->owner->aliases.taliases[i].target) continue;
+            if (self->expand_type_text_text(self->owner->aliases.taliases[i].target, &out) != 0)
                 return -1;
-            self->aliases.taliases[i].target = out;
+            self->owner->aliases.taliases[i].target = out;
         }
         return 0;
     }
@@ -3823,6 +3833,8 @@ pub struct Symbols *symbols_new(void)
     p->types.owner = p;
     p->bares.owner = p;
     p->aliases.owner = p;
+    p->alias_export.owner = p;
+    p->alias_export.table = &p->aliases;
     p->imports.owner = p;
     p->adt.owner = p;
     p->fns.owner = p;
@@ -4860,57 +4872,6 @@ int sym_type_ensure_global_alias_capacity(struct Symbols *self, int need)
 /* R4-1: the type-alias narrow entries. `TypeAliasOps` stays the one
    implementation; these four-family entries are the only alias surface a
    consumer outside this unit can reach now that `struct Symbols` is opaque. */
-int sym_alias_find(struct Symbols *self, const char *name)
-{
-    return self->find_type_alias(name);
-}
-
-int sym_alias_begin(struct Symbols *self, const char *name, const char *path,
-                    int line, int is_pub, int owner)
-{
-    return self->begin_type_alias(name, path, line, is_pub, owner);
-}
-
-int sym_alias_finish(struct Symbols *self, const char *target)
-{
-    return self->finish_type_alias(target);
-}
-
-void sym_alias_abort(struct Symbols *self)
-{
-    self->abort_type_alias();
-}
-
-int sym_alias_add_forward(struct Symbols *self, const char *name,
-                          const char *path, int line, int owner)
-{
-    return self->add_forward_type_alias(name, path, line, owner);
-}
-
-int sym_alias_add_visible(struct Symbols *self, const char *name,
-                          const char *target, const char *path, int line,
-                          int owner)
-{
-    return self->add_visible_type_alias(name, target, path, line, owner);
-}
-
-int sym_alias_find_global(struct Symbols *self, const char *name, char *path,
-                          int cap, int *line)
-{
-    return self->find_global_type_alias(name, path, cap, line);
-}
-
-int sym_alias_expand_text(struct Symbols *self, const char *name,
-                          const char **out)
-{
-    return self->expand_type_alias_text(name, out);
-}
-
-int sym_alias_resolve_exported(struct Symbols *self, int owner)
-{
-    return self->resolve_exported_type_aliases(owner);
-}
-
 /* SH-126 B3: sym_fn_* entry bodies; each forwards to the owning method. */
 
 int sym_fn_ensure_param_capacity(struct Symbols *self, int fi, int need)

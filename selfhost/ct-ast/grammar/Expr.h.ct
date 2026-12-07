@@ -4222,6 +4222,8 @@ static int pp_struct_static(struct Expr *self, int id_line, int id_col)
                                              lex::ts_text_len(&self->wire.stream));
         if (!sres2) return ps_fail(self->wire.sup, "out of memory");
         if (symbols::sym_adt_find_struct(self->wire.sym, sres2) < 0) {
+        struct AliasExport *w11_alias_export_9 = symbols::sym_aliases(self->wire.sym);
+        
         struct BareTable *w11_bares_26 = symbols::sym_bares(self->wire.sym);
         struct TypeTable *w11_types_27 = symbols::sym_types(self->wire.sym);
         
@@ -4230,7 +4232,7 @@ static int pp_struct_static(struct Expr *self, int id_line, int id_col)
             if (symbols::sym_adt_find_struct(self->wire.sym, sqn2) >= 0)
                 sres2 = sqn2;
             else if (w11_types_27->find_type(sqn2) >= 0
-                     || symbols::sym_alias_find(self->wire.sym, sqn2) >= 0
+                     || w11_alias_export_9->find_type_alias(sqn2) >= 0
                      || symbols::sym_adt_find_trait(self->wire.sym, sqn2) >= 0)
                 sres2_is_type = 1;
         }
@@ -5300,6 +5302,8 @@ static int pp_name_value(struct Expr *self, int n, int id_line, int id_col)
                                               gsrc + gw0, gb - gw0 + 1);
                                     if (!gtp) return ps_fail(self->wire.sup, "out of memory");
                                     struct TypeTable *w11_types_30 = symbols::sym_types(self->wire.sym);
+                                    struct AliasExport *w11_alias_export_10 = symbols::sym_aliases(self->wire.sym);
+                                    
                                     
                                     if ((gtp1 > gtp0
                                          && gtp1 - gtp0 == (int)strlen(gtp)
@@ -5318,7 +5322,7 @@ static int pp_name_value(struct Expr *self, int n, int id_line, int id_col)
                                         || w11_types_30->find_type(gtp) >= 0
                                         || symbols::sym_adt_find_struct(self->wire.sym, gtp) >= 0
                                         || symbols::sym_adt_find_trait(self->wire.sym, gtp) >= 0
-                                        || symbols::sym_alias_find(self->wire.sym, gtp) >= 0)
+                                        || w11_alias_export_10->find_type_alias(gtp) >= 0)
                                         ghint = 1;
                                 }
                             }

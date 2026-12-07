@@ -126,6 +126,7 @@ symbols	AdtReg	session
 symbols	AdtField	row
 symbols	AdtTable	row
 symbols	AdtVariant	row
+symbols	AliasExport	session
 symbols	AliasRow	row
 symbols	AliasTable	row
 symbols	BareTable	row

@@ -173,9 +173,9 @@ void parse_entry_reset_run(void)
     symbols::sym_scope(g_pe_sym)->ns = "";
     symbols::sym_scope(g_pe_sym)->ns_src = "";
     symbols::sym_imports_of(g_pe_sym)->nalias = 0;
-    symbols::sym_aliases_of(g_pe_sym)->ntalias = 0;
-    symbols::sym_aliases_of(g_pe_sym)->ntachain = 0;
-    symbols::sym_aliases_of(g_pe_sym)->alias_decl = 0;
+    symbols::sym_aliases(g_pe_sym)->table->ntalias = 0;
+    symbols::sym_aliases(g_pe_sym)->table->ntachain = 0;
+    symbols::sym_aliases(g_pe_sym)->table->alias_decl = 0;
     g_pe_parse->tables.ns_decl = "";
     lex::ts_set_line(&g_pe_stream, 1);
     lex::ts_set_tokline(&g_pe_stream, 1);
@@ -310,9 +310,9 @@ int parse_entry_begin_unit(struct Program *prog, int u, const char *path, int c_
     symbols::sym_scope(g_pe_sym)->ns = "";
     symbols::sym_scope(g_pe_sym)->ns_src = "";
     symbols::sym_imports_of(g_pe_sym)->nalias = 0;
-    symbols::sym_aliases_of(g_pe_sym)->ntalias = 0;
-    symbols::sym_aliases_of(g_pe_sym)->ntachain = 0;
-    symbols::sym_aliases_of(g_pe_sym)->alias_decl = 0;
+    symbols::sym_aliases(g_pe_sym)->table->ntalias = 0;
+    symbols::sym_aliases(g_pe_sym)->table->ntachain = 0;
+    symbols::sym_aliases(g_pe_sym)->table->alias_decl = 0;
     g_pe_parse->tables.ns_decl = "";
     symbols::sym_ctx(g_pe_sym)->self_mode = 0;
     symbols::sym_ctx(g_pe_sym)->ret_type = "";
@@ -508,17 +508,19 @@ int parse_entry_visible_aliases(struct Program *prog, int u,
     int i;
 
     parse_entry_init();
-    for (i = 0; i < symbols::sym_aliases_of(g_pe_sym)->ngtalias; i++) {
-        int owner = symbols::sym_aliases_of(g_pe_sym)->gtaliases[i].owner;
+    for (i = 0; i < symbols::sym_aliases(g_pe_sym)->table->ngtalias; i++) {
+        int owner = symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].owner;
         if (owner < 0 || owner == u) continue;
-        if (!symbols::sym_aliases_of(g_pe_sym)->gtaliases[i].is_pub) continue;
+        if (!symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].is_pub) continue;
         if (!reaches(env, u, owner)) continue;
         struct CNameTable *w11_cnames_198 = symbols::sym_cnames(g_pe_sym);
+        struct AliasExport *w11_alias_export_6 = symbols::sym_aliases(g_pe_sym);
         
-        if (symbols::sym_alias_add_visible(g_pe_sym, symbols::sym_aliases_of(g_pe_sym)->gtaliases[i].name,
-                                              symbols::sym_aliases_of(g_pe_sym)->gtaliases[i].target,
-                                              symbols::sym_aliases_of(g_pe_sym)->gtaliases[i].path,
-                                              symbols::sym_aliases_of(g_pe_sym)->gtaliases[i].line,
+        
+        if (w11_alias_export_6->add_visible_type_alias(symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].name,
+                                              symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].target,
+                                              symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].path,
+                                              symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].line,
                                               owner) != 0)
             return ct_parse_fail_driver(w11_cnames_198->last_error());
     }
@@ -604,8 +606,10 @@ int parse_entry_scan_forward_aliases(const char *path, int owner)
             && ((prev[0] >= 'a' && prev[0] <= 'z') || (prev[0] >= 'A' && prev[0] <= 'Z')
                 || prev[0] == '_')) {
                 struct CNameTable *w11_cnames_199 = symbols::sym_cnames(g_pe_sym);
+                struct AliasExport *w11_alias_export_7 = symbols::sym_aliases(g_pe_sym);
                 
-            if (symbols::sym_alias_add_forward(g_pe_sym, prev, path, prev2_line, owner) != 0)
+                
+            if (w11_alias_export_7->add_forward_type_alias(prev, path, prev2_line, owner) != 0)
                 return ct_parse_fail_driver(w11_cnames_199->last_error());
         }
         prev2 = prev;
@@ -678,10 +682,12 @@ int parse_entry_finish_unit(struct Program *out_program, int u)
     un->node_end = ast::arena_nnode(g_pe_arena);
     if (un->prog < 0) return -1;
     struct CNameTable *w11_cnames_200 = symbols::sym_cnames(g_pe_sym);
+    struct AliasExport *w11_alias_export_8 = symbols::sym_aliases(g_pe_sym);
+    
     
     /* Every local alias now exists: rewrite the exported targets in terms of
        the underlying spelling so an importer never depends on a private one. */
-    if (symbols::sym_alias_resolve_exported(g_pe_sym, u) != 0)
+    if (w11_alias_export_8->resolve_exported_type_aliases(u) != 0)
         return ct_parse_fail_driver(w11_cnames_200->last_error());
     un->fn_end = symbols::sym_fns(g_pe_sym)->nfunc;
     un->tr_end = symbols::sym_adt_of(g_pe_sym)->ntraits;

@@ -1213,27 +1213,35 @@ impl ParseDeclOps for ct_ParseDecl {
         if (!(lex::ts_peek(&self->p->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->p->wire.stream, "=")))
             return ps_fail(self->p->wire.sup, "expected '=' in a type alias declaration");
             struct CNameTable *w11_cnames_328 = symbols::sym_cnames(self->p->wire.sym);
+            struct AliasExport *w11_alias_export_11 = symbols::sym_aliases(self->p->wire.sym);
             
-        if (symbols::sym_alias_begin(self->p->wire.sym, name, ps_path(), line, is_pub,
+            
+        if (w11_alias_export_11->begin_type_alias(name, ps_path(), line, is_pub,
                                         self->p->scratch.cur_unit) != 0)
             return ps_fail(self->p->wire.sup, w11_cnames_328->last_error());
         ps_lex_next(self->p->wire.sup);                       /* consume `=` */
-        symbols::sym_aliases_of(self->p->wire.sym)->alias_decl++;
+        symbols::sym_aliases(self->p->wire.sym)->table->alias_decl++;
         expr_type_spelling(self->p->wire.ex->slices.type_parse)->saw_atomic = 0;
         if (self->p->wire.ex->slices.type_parse->parse_type_text(&target) != 0) {
-            symbols::sym_aliases_of(self->p->wire.sym)->alias_decl--;
-            symbols::sym_alias_abort(self->p->wire.sym);
+            symbols::sym_aliases(self->p->wire.sym)->table->alias_decl--;
+            struct AliasExport *w11_alias_export_12 = symbols::sym_aliases(self->p->wire.sym);
+            
+            w11_alias_export_12->abort_type_alias();
             return -1;
         }
         if (expr_type_spelling(self->p->wire.ex->slices.type_parse)->saw_atomic) {
-            symbols::sym_aliases_of(self->p->wire.sym)->alias_decl--;
-            symbols::sym_alias_abort(self->p->wire.sym);
+            symbols::sym_aliases(self->p->wire.sym)->table->alias_decl--;
+            struct AliasExport *w11_alias_export_13 = symbols::sym_aliases(self->p->wire.sym);
+            
+            w11_alias_export_13->abort_type_alias();
             return diag::ct_sem_error(source::pos_new(line, col),
                 "an atomic value cannot be a typedef target", ps_path());
         }
-        symbols::sym_aliases_of(self->p->wire.sym)->alias_decl--;
+        symbols::sym_aliases(self->p->wire.sym)->table->alias_decl--;
         if (expr_type_spelling(self->p->wire.ex->slices.type_parse)->saw_trait) {
-            symbols::sym_alias_abort(self->p->wire.sym);
+        struct AliasExport *w11_alias_export_14 = symbols::sym_aliases(self->p->wire.sym);
+        
+            w11_alias_export_14->abort_type_alias();
             {
                 char msg[512];
                 snprintf(msg, sizeof msg, "type alias '%s' cannot name a trait", name);
@@ -1241,16 +1249,22 @@ impl ParseDeclOps for ct_ParseDecl {
             }
         }
         if (!target[0]) {
-            symbols::sym_alias_abort(self->p->wire.sym);
+        struct AliasExport *w11_alias_export_15 = symbols::sym_aliases(self->p->wire.sym);
+        
+            w11_alias_export_15->abort_type_alias();
             return ps_fail(self->p->wire.sup, "expected a type after '=' in a type alias declaration");
         }
         if (ps_expect(self->p->wire.sup, ";") != 0) {
-            symbols::sym_alias_abort(self->p->wire.sym);
+        struct AliasExport *w11_alias_export_16 = symbols::sym_aliases(self->p->wire.sym);
+        
+            w11_alias_export_16->abort_type_alias();
             return -1;
         }
         struct CNameTable *w11_cnames_329 = symbols::sym_cnames(self->p->wire.sym);
+        struct AliasExport *w11_alias_export_17 = symbols::sym_aliases(self->p->wire.sym);
         
-        if (symbols::sym_alias_finish(self->p->wire.sym, target) != 0)
+        
+        if (w11_alias_export_17->finish_type_alias(target) != 0)
             return ps_fail(self->p->wire.sup, w11_cnames_329->last_error());
         return NO_NODE;
     }
