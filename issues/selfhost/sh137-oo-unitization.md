@@ -55,6 +55,8 @@ P2；REF-2 维护工作流，不占 phase、不 bump。Owner：ARCH（对象边�
   3. 明确登记为“纯函数/纯表”的合理例外；
 - 行数只作触发条件，不作为完成判据；拆分后仍要满足对象判据 1–6。
 
+> `min(a,b,c) → T[]` 的调用点糖已单独立 [REQ-VARARG-SLICE-1](../../docs/planning/requirements-pool.md#req-vararg-slice-1--静态方法调用点的-slice-变参糖)；本条只记录当前 `T[]`/固定 arity/静态方法口径，不把 `T...` 当现状。
+
 ## 自由函数允许表（2026-12-07 修订）
 
 **默认禁止自由函数。** 只有以下位置可以保留：

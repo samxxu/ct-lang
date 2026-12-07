@@ -730,3 +730,57 @@ v0-PH-52 的 D52-6 指向本条。
 ### 来源
 
 P-001（std 项目会话，2026-12-05）+ [PKG-26](../../issues/packages/pkg-26-c-standard-contract.md) + 本仓路径核验（`Module.h.ct:5016-5021`、`PkgMeta.h.ct:120-129`、`PkgInstall.h.ct:1114-1118`）。
+
+## REQ-VARARG-SLICE-1 — 静态方法调用点的 slice 变参糖
+
+| 字段 | 值 |
+| --- | --- |
+| `id` | `REQ-VARARG-SLICE-1` |
+| `what` | 允许静态/固有方法声明 `static T min(T[] all)`，调用点写 `Comparison<T>::min(a, b, c)`；编译器把所有实参构造成同类型栈数组/slice 后调用该方法。**不是 C `...`，也不是新的 `T...` 类型包。** |
+| `why` | `min`/`max` 等对称操作应挂在类型静态方法上，不应退回自由函数；当前 `T[]` 需要先声明数组，`T...` 又不存在且 C 变参不检查类型/个数。调用点 slice 糖兼顾类型安全与可用性。 |
+| `priority` | P2 |
+| `status` | `proposed`（新语言特性；未排期，不属 REF-2 重构范围） |
+| `owner` | REQ（需求/验收）；ARCH（语义/ADR）；DEV（实现）；REVIEW（复核） |
+| `last-touched` | 2026-12-07 |
+| `block` | 需先定 `T[]` 参数与调用点数组的生命周期、最多实参数、以及首批支持的类型（建议先限于可平凡复制 `T`） |
+
+### 语义
+
+```ct
+impl<T> Comparison<T> {
+    static T min(T[] all);
+}
+
+Comparison<int>::min(a, b, c);
+```
+
+降级为：
+
+```ct
+int __args[] = { a, b, c };
+Comparison<int>::min(__args);
+```
+
+- 实参按源码顺序求值；
+- 所有实参必须能转换为同一个 `T`；
+- 至少 1 个实参；0 个报错；
+- 生成的数组生命周期覆盖调用；
+- 不经过 `va_list`，不改变 C ABI；
+- 现有 `min(T[] all)` 的显式 slice 调用保持可用。
+
+### 不做什么
+
+- 不实现 `T ...` typed pack；
+- 不复用 C `...`；
+- 不改变函数指针/动态 trait 方法；
+- 不支持 C ABI 导出方法；
+- 首版不支持带 `Drop`/`own` 的 `T`（避免栈数组元素所有权/清理歧义）；
+- 不为 `min` 单独开特例；所有静态/固有方法走同一规则。
+
+### 验收
+
+- 正例：`Comparison<int>::min(a,b,c)` 生成数组并调用；`min(a,b)`、`min(a)` 合法；
+- 负例：0 实参、混合类型、目标不是 `T[]` 参数、动态 trait 方法、C ABI 导出，均有定位错误；
+- `Comparison<int>::min(values)`（显式 slice）不回归；
+- 生成 C 行为可用；`check-ast` / goldens / docs 绿；
+- 语义/限制写进 spec 与 tutorial 后再标 accepted。
