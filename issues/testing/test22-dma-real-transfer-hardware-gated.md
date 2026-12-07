@@ -82,3 +82,34 @@ $ grep -n 'CreateFileBackend' test/baremetal-renode/run.sh
 
 三处 `CreateFileBackend` 都只把 **USART2** 写到文件，run.sh 里没有任何 DMA 数据流断言——
 「DMA 真搬运」在这一层确实无从验证，defer 的边界即在此。
+
+## 红证（2026-12-07，DEV · T22-S）
+
+先落 `test/hardware/t22s/` 夹具与 `dma_start_tx()`，`dma.c` 的 `S6CR` 仍旧缺
+DIR（bit 6）；置 EN 后 DMA 实际走 peripheral→memory，USART2 收不到 `DMA`：
+
+- baseline: `1eadf6515`（本夹具提交的父提交，实现前）
+- 命令: `RENODE_MODE=podman RENODE_LINUX_DIR=… sh test/hardware/t22s/run.sh <ct-ast>`
+- 退出码: `1`
+
+```console
+FAIL t22s: the USART2 bytes differ from expected.out (mode=podman)
+--- .../test/hardware/t22s/expected.out
++++ .../.temp/t22s/out/uart.txt
+@@ -1,3 +1,2 @@
+ pre
+-DMA
+ post
+--- uart bytes ---
+0000000    p   r   e  \n   p   o   s   t  \n
+0000011
+--- renode tail ---
+[INFO] stm32f4: Machine started.
+[WARNING] rcc: Unhandled write to offset 0x4. Unhandled bits: [29] when writing value 0x7005410. Tags: RESERVED (0x0).
+[WARNING] dma1: Unhandled write to offset 0xA0. Unhandled bits: [27] when writing value 0x8000410. Tags: RESERVED (0x4).
+[INFO] stm32f4: Machine paused.
+[INFO] stm32f4: Disposed.
+```
+
+这是软件模拟下的红：Renode 执行了 DMA 引擎，但方向位缺失使字节没有写进
+`USART2_DR`，所以 `DMA` 缺失；不是真板失败。

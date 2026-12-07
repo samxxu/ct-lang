@@ -1,0 +1,30 @@
+/* TEST-22 / T22-S: DMA1 Stream6 -> USART2_TX on Renode's STM32F4 model.
+   "pre\n" and "post\n" go through uart_puts; only "DMA\n" comes from the DMA
+   stream, so the expected bytes prove the copy actually happened. This is
+   software simulation only: channel selection (CHSEL), a real USART2 peer,
+   TCIF and the error paths stay TEST-22/T22-H on a physical board. */
+#include "board.h"
+#include "clock.h"
+#include "dma.h"
+
+int main(void)
+{
+    clock_init_168();
+    uart_puts("pre\n");
+    if (dma_setup_tx("DMA\n", 4) == 0) {
+        return 1;
+    }
+    if (dma_start_tx() == 0) {
+        return 1;
+    }
+    /* Bounded wait: Renode completes the copy synchronously, so green returns
+       at once. On the red side (DIR missing) the engine never touches USART2,
+       so the bound keeps "post" printing and the byte diff isolates the DMA
+       payload instead of hanging the probe. */
+    int spins = 0;
+    while (dma_tx_busy() != 0 && spins < 1000000) {
+        spins = spins + 1;
+    }
+    uart_puts("post\n");
+    return 0;
+}

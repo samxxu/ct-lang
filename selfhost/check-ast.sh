@@ -1484,6 +1484,20 @@ else
     bad "PH-67-R4 DMA" "$(sed -n '1,6p' "$work/p67dma.out")"
 fi
 
+# TEST-22 / T22-S: the register probe above still never starts a transfer. The
+# Renode STM32F4 model does execute DMA memory->peripheral copies, so this probe
+# starts Stream6 and compares the USART2 file against the fixed bytes. It is
+# software simulation, not board evidence: CHSEL, a real USART2 peer, TCIF and
+# the error paths remain TEST-22/T22-H (HW-1). A missing Renode skips (77) here;
+# the ubuntu-gcc workflow separately asserts that the "ok" line is present.
+sh test/hardware/t22s/run.sh "$work/ct-ast" >"$work/t22s.out" 2>"$work/t22s.err"
+t22s=$?
+case "$t22s" in
+    0) ok "t22s_dma_uart (Renode: DMA1 Stream6 -> USART2 bytes)" ;;
+    77) skip "t22s_dma_uart" "$(sed -n '1p' "$work/t22s.err")" ;;
+    *) bad "t22s_dma_uart" "$(sed -n '1,14p' "$work/t22s.err")" ;;
+esac
+
 sh test/ast/p67_gdb.sh "$work/ct-ast" >"$work/p67gdb.out" 2>&1
 case $? in
     0) ok "PH-67-R5 GDB (breakpoint main)" ;;

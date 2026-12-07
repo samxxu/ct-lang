@@ -68,6 +68,29 @@ jobs:
         run: |
           set -o pipefail
           bash selfhost/check-all.sh 2>&1 | tee /tmp/check-all.log
+      # TEST-22 / T22-S: Renode is installed above, so the DMA->USART2 probe
+      # must run here, not skip. A skip would leave the byte-transfer contract
+      # unproven on the only Linux/GCC job that has Renode; fail on it.
+      - name: T22-S DMA->USART2 ran (Renode, not skipped)
+        run: |
+          grep -q '^  ok    t22s_dma_uart' /tmp/check-all.log || {
+            echo "::error::t22s_dma_uart did not run green in check-all"
+            grep -n 't22s_dma_uart' /tmp/check-all.log || true
+            exit 1
+          }
+      # Keep the judged artefact (the exact USART2 bytes) and the emulator log
+      # even when a later step fails, so a red run can be diagnosed offline.
+      - name: upload T22-S UART bytes and Renode log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: t22s-renode
+          path: |
+            .temp/t22s/out/uart.txt
+            .temp/t22s/renode.log
+            .temp/t22s/ct.log
+            .temp/t22s/cc.log
+          if-no-files-found: warn
       # TEST-30: this is the one GCC host CI provides. `--baseline` only
       # prints the rows (it never edits the file); a maintainer reviews them
       # and appends the accepted rows to test/codegen-baseline.tsv, so a

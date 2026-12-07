@@ -28,3 +28,14 @@ int dma_setup_tx(const void *buf, unsigned int len)
     if ((S6CR & ((1u << 4) | (1u << 10))) != ((1u << 4) | (1u << 10))) return 0;
     return 1;
 }
+
+int dma_start_tx(void)
+{
+    S6CR = S6CR | 1u; /* EN: start the stream (direction comes from S6CR). */
+    return 1;
+}
+
+int dma_tx_busy(void)
+{
+    return (int)(S6NDTR != 0);
+}
