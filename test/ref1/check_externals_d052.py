@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""check_externals_d052.py - the registered D-052 112 exception.
+"""check_externals_d052.py - the D-045 generated-header target 6/5/10.
 
-`bootstrap/ct-ast` is the frozen seed; it is regenerated only at a release
-tag (D-022). D-052 registered Symbols 112 as the only-down baseline until the
-seed is regenerated, so `--externals` exits 1 on purpose. This fixture keeps
-that exception explicit: the three counts must be exactly 6/5/112 and the
-failure must be the Symbols cap line, not a missing/changed header.
+`bootstrap/ct-ast` is the frozen seed; W11 re-pins it after the session
+migration. D-052 registered Symbols 112 as the older only-down exception;
+after the W11 re-pin the header is at the ten-facade target and the command
+exits 0. This fixture keeps the three counts explicit: exactly 6/5/10 and no
+missing/changed header.
 """
 
 import os
@@ -22,18 +22,18 @@ def main():
                        cwd=ROOT, text=True, capture_output=True)
     out = r.stdout + r.stderr
     fails = []
-    for name, count in (("Lexer", 6), ("Arena", 5), ("Symbols", 112)):
+    for name, count in (("Lexer", 6), ("Arena", 5), ("Symbols", 10)):
         if not re.search(r"%s\s+externals\s+%d\b" % (name, count), out):
             fails.append("%s %d not in --externals output" % (name, count))
-    if r.returncode != 1:
-        fails.append("--externals rc=%d, want 1 (D-052 exception)" % r.returncode)
-    if "Symbols header externals 112 > 10" not in out:
-        fails.append("the failure is not the registered Symbols 112 cap line")
+    if r.returncode != 0:
+        fails.append("--externals rc=%d, want 0 (D-045 target)" % r.returncode)
+    if "FAIL" in out:
+        fails.append("--externals still reports a failure")
     if fails:
         for f in fails:
             print("check_externals_d052: FAIL: " + f, file=sys.stderr)
         return 1
-    print("check_externals_d052: OK (D-052: 6/5/112, Symbols cap is the registered exception)")
+    print("check_externals_d052: OK (D-045: 6/5/10, Symbols at the ten-facade cap)")
     return 0
 
 

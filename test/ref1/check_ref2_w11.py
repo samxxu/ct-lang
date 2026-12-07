@@ -184,10 +184,13 @@ def selftest():
             "\n{\n    return symbols::sym_type_find(s, \"x\");\n}\n")
         if not check(work, "B1")[0]:
             fails.append("retired-entry call did not turn red")
-        # 3. require-all before B6 (record methods still pub)
+        # 3. --require-all rejects a torn tree (re-publish B1's first entry)
         fresh()
+        mutate(slc.SYMBOLS, "/* D-054 W10: the real host constructor.",
+               "pub int sym_type_find(struct Symbols *self, const char *name);\n"
+               "/* D-054 W10: the real host constructor.")
         if not check(work, None, True)[0]:
-            fails.append("--require-all on the unmigrated tree stayed green")
+            fails.append("--require-all on a torn tree stayed green")
     except RuntimeError as exc:
         fails.append(str(exc))
     finally:

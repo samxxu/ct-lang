@@ -35,7 +35,9 @@ LINKS = {"scope": "Scope", "ctx": "ParseCtx", "types": "TypeTable",
          "fns": "FnRegistry", "cnames": "CNameTable",
          # D-054 W10: the four build-wide registries are host-owned, so the
          # composition gains one link to the Registries block.
-         "registries": "Registries"}
+         "registries": "Registries",
+         # D-054 W11 B4: the alias-export session (TypeAliasOps host).
+         "alias_export": "AliasExport"}
 # D-054 W10 records: their own rows/nrows/cap fields are not part of the R4-1
 # 60-field preservation set; each one carries the standard owner back-pointer.
 W10_RECORDS = ["TmplReg", "InstReg", "ImplReg", "AdtReg"]

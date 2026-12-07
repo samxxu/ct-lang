@@ -596,9 +596,8 @@ section_r62d() {
     # D-045 §4: the generated header's external functions are the G1 target,
     # not the trait method surface.  The fixture counts bootstrap/ct-ast (gate
     # 13 keeps it byte-identical to `build --emit-c`).
-    # D-052: the frozen seed stays at 112 until the seed is regenerated, so
-    # this is the registered only-down exception, not a regression.
-    run "generated-header externals Lexer/Arena/Symbols (D-052 exception)" \
+    # D-045 §4: after the W11 seed re-pin the header is at the 6/5/10 target.
+    run "generated-header externals Lexer/Arena/Symbols (6/5/10)" \
         python3 test/ref1/check_externals_d052.py
     run "exports narrow face <=3" \
         python3 tools/module_check.py --exports --max 3

@@ -15,10 +15,10 @@ What it asserts:
      methods; `types.tsv` carries the four `session` rows;
   3. the five real two-instance fixtures carry the marker, call
      `symbols_new` twice, read `regs`, and assert independent state;
-  4. `module_check --two-instance` is green at 29 behaviour types;
-  5. `module_check --externals` still reports the frozen seed's 112
-     (`rc=1`, D-052 exception) -- W10 does not regenerate `bootstrap/`;
-     the emitted source header is not counted here, only the seed gate;
+  4. `module_check --two-instance` is green at 30 behaviour types (29 after
+     W10 + the W11 `AliasExport` session);
+  5. `module_check --externals` reports the D-045 target 10 (`rc=0`) after
+     the W11 seed re-pin;
   6. `sym_layout_check --check` stays green and `CTC_VERSION` stays 1.3.3.
 
 `--selftest` mutates the source text in memory and requires the negatives to
@@ -40,7 +40,7 @@ TYPES = "selfhost/types.tsv"
 MAIN = "selfhost/ct-ast/main.ct"
 FIXTURES = "test/ast/two_instance"
 RECORDS = ("TmplReg", "InstReg", "ImplReg", "AdtReg")
-BEHAVIOUR = 29
+BEHAVIOUR = 30
 
 
 def read(path):
@@ -161,10 +161,10 @@ def check_commands():
     r = run([sys.executable, "tools/module_check.py", "--externals",
              "--leaves", "Lexer,Arena,Symbols"])
     out = r.stdout + r.stderr
-    if "Symbols  externals 112 (cap 10)" not in out:
-        failures.append("--externals: seed Symbols 112 line missing")
-    if r.returncode != 1:
-        failures.append("--externals rc=%d, want 1 (D-052 exception)" % r.returncode)
+    if "Symbols  externals  10 (cap 10)" not in out:
+        failures.append("--externals: seed Symbols 10 line missing")
+    if r.returncode != 0:
+        failures.append("--externals rc=%d, want 0 (D-045 target)" % r.returncode)
 
     r = run([sys.executable, "tools/sym_layout_check.py", "--check"])
     if r.returncode != 0:
@@ -230,7 +230,7 @@ def main():
         for f in failures:
             print("check_ref2_w10: FAIL: " + f, file=sys.stderr)
         return 1
-    print("check_ref2_w10: OK (W10 registries + real symbols_new + 29 fixtures)")
+    print("check_ref2_w10: OK (W10 registries + real symbols_new + 30 fixtures)")
     return 0
 
 

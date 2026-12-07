@@ -18,11 +18,10 @@ What it asserts:
      6 / 10 / 1,565 / 2,014 and the `sym_layout_check` / `--externals` /
      `--two-instance` criteria;
   4. the plan and roadmap say W9 is done and W10-W12 are not started;
-  5. the live baseline still matches: --externals Lexer 6 / Arena 5 /
-     Symbols 112 (rc=1, D-052 registered exception), --two-instance 25 (rc=0),
-     --opaque 6/1/9 (rc=0), sym_layout --check rc=0;
-  6. the generated header has exactly the 112 names and the 74+22+6+10 split,
-     including the two `ct_*` names D-052 folded into the 74;
+  5. the live numbers after W11: --externals Lexer 6 / Arena 5 / Symbols 10
+     (rc=0, the D-045 target), --two-instance 30 (rc=0), --opaque 6/1/0
+     (rc=0), sym_layout --check rc=0;
+  6. the generated header publishes exactly the ten W11 facades;
   7. version stays 1.3.3 (no bump) and no forbidden release token appears.
 
 `--selftest` mutates the ADR/plan text in memory and requires four negatives
@@ -179,27 +178,27 @@ def check_baseline():
              "--leaves", "Lexer,Arena,Symbols"])
     ev["externals_rc"] = r.returncode
     out = r.stdout + r.stderr
-    for name, count in (("Lexer", 6), ("Arena", 5), ("Symbols", 112)):
+    for name, count in (("Lexer", 6), ("Arena", 5), ("Symbols", 10)):
         pat = re.compile(r"%s\s+externals\s+%d\b" % (name, count))
         if not pat.search(out):
             failures.append("--externals: %s %d not in output" % (name, count))
-    if r.returncode != 1:
-        failures.append("--externals rc is %d, want 1 (D-052 exception)"
+    if r.returncode != 0:
+        failures.append("--externals rc is %d, want 0 (D-045 target)"
                         % r.returncode)
-    if "Symbols  externals 112 (cap 10)" not in out:
-        failures.append("--externals: Symbols 112 (cap 10) line missing")
+    if "Symbols  externals  10 (cap 10)" not in out:
+        failures.append("--externals: Symbols 10 (cap 10) line missing")
 
     r = run([sys.executable, "tools/module_check.py", "--two-instance"])
     ev["two_instance_rc"] = r.returncode
-    if r.returncode != 0 or "29 behaviour type(s)" not in r.stdout:
-        failures.append("--two-instance not green at 29: rc=%d out=%r"
+    if r.returncode != 0 or "30 behaviour type(s)" not in r.stdout:
+        failures.append("--two-instance not green at 30: rc=%d out=%r"
                         % (r.returncode, r.stdout.strip()))
 
     r = run([sys.executable, "tools/module_check.py", "--opaque",
              "--leaves", "Lexer,Arena,Symbols"])
     ev["opaque_rc"] = r.returncode
     out = r.stdout + r.stderr
-    for name, count in (("Lexer", 6), ("Arena", 1), ("Symbols", 9)):
+    for name, count in (("Lexer", 6), ("Arena", 1), ("Symbols", 0)):
         if not re.search(r"%s\s+methods\s+%d\b" % (name, count), out):
             failures.append("--opaque: %s %d not in output" % (name, count))
     if r.returncode != 0:
@@ -207,7 +206,7 @@ def check_baseline():
 
     r = run([sys.executable, "tools/sym_layout_check.py", "--check"])
     ev["sym_layout_rc"] = r.returncode
-    if r.returncode != 0 or "4 group(s) narrowed" not in r.stdout:
+    if r.returncode != 0 or "10 facade(s)" not in r.stdout:
         failures.append("sym_layout --check not green: rc=%d out=%r"
                         % (r.returncode, r.stdout.strip()))
 
@@ -219,16 +218,21 @@ def check_baseline():
 
 
 def check_header():
-    """The 112 names and the 74/22/6/10 split, read through module_check."""
+    """After W11 the generated header publishes exactly the ten facades."""
     failures = []
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import module_check as mc  # noqa: E402
 
     names = mc.header_externals(
         os.path.join(ROOT, "bootstrap", "ct-ast", "Symbols.h"))
-    if len(names) != 112:
-        failures.append("header declares %d externals, want 112" % len(names))
-        return failures
+    want = ["ct_symbols_sym_scope", "ct_symbols_sym_ctx",
+            "ct_symbols_sym_types", "ct_symbols_sym_bares",
+            "ct_symbols_sym_aliases", "ct_symbols_sym_imports",
+            "ct_symbols_sym_adt", "ct_symbols_sym_fns",
+            "ct_symbols_sym_cnames", "ct_symbols_symbols_new"]
+    if sorted(names) != sorted(want):
+        failures.append("header externals are %r, want the ten facades"
+                        % names)
     role = [n for n in names if n.startswith("ct_symbols_sym_")
             and not n.endswith("_of")]
     accessor = [n for n in names if n.startswith("ct_symbols_sym_")
@@ -239,26 +243,10 @@ def check_header():
          "ct_symbols_StructTmpl"))]
     singleton = [n for n in names if n == "ct_symbols_symbols_get"]
     if (len(role), len(accessor), len(ct), len(record), len(singleton)) != (
-            72, 9, 24, 6, 1):
-        failures.append("header split is %r, want 72/9/24/6/1"
-                        % (len(role), len(accessor), len(ct),
-                           len(record), len(singleton)))
-    groups = {g: 0 for g in ("type", "fn", "scope", "adt", "alias")}
-    for n in role:
-        for g in groups:
-            if n.startswith("ct_symbols_sym_" + g + "_"):
-                groups[g] += 1
-    if groups != {"type": 11, "fn": 10, "scope": 21, "adt": 21, "alias": 9}:
-        failures.append("role groups are %r, want 11/10/21/21/9" % groups)
-    for n in ROLE_CT:
-        if n not in ct:
-            failures.append("role-group ct_* %s missing" % n)
-    if len(role) + len(ROLE_CT) != 74:
-        failures.append("74 role entries arithmetic broken")
-    if len(ct) - len(ROLE_CT) != 22:
-        failures.append("22 registry entries arithmetic broken")
-    if len(accessor) + len(singleton) != 10:
-        failures.append("10 accessor/singleton arithmetic broken")
+            9, 0, 0, 0, 0):
+        failures.append("header still publishes retired faces: %r"
+                        % (len(role), len(accessor), len(ct), len(record),
+                           len(singleton)))
     return failures
 
 
@@ -305,12 +293,12 @@ def main():
         "ADR: D-054 accepted, 10 facades, 112/74/22/6/10 frozen",
         "plan/roadmap: W9 完成, W10-W12 未开工",
         "version: 1.3.3 (no bump)",
-        "baseline: externals rc=%s 6/5/112; two-instance rc=%s 29; "
-        "opaque rc=%s 6/1/9; sym_layout rc=%s; baseline ancestor rc=%s"
+        "baseline: externals rc=%s 6/5/10; two-instance rc=%s 30; "
+        "opaque rc=%s 6/1/0; sym_layout rc=%s; baseline ancestor rc=%s"
         % (ev.get("externals_rc"), ev.get("two_instance_rc"),
            ev.get("opaque_rc"), ev.get("sym_layout_rc"),
            ev.get("baseline_ancestor_rc")),
-        "header: 112 = 74 role + 22 registry + 6 record + 10 accessor",
+        "header: 10 = 9 session facade + symbols_new",
     ):
         print("check_ref2_w9: " + line)
     for failure in failures:
