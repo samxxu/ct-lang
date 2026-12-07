@@ -364,6 +364,17 @@ struct MethParamSet {
 static struct MethParam *methparam_rows_at(struct MethParamSet *t, int i);
 static int methparam_rows_push(struct MethParamSet *t, struct MethParam v);
 
+/* D-054 W11 B6: the MethodSig row readers used to be `pub` inherent methods,
+   which the emitter publishes as header functions.  As a `pub` trait they are
+   vtable methods instead, so they stay callable across units without adding a
+   single header declaration. */
+pub trait MethodSigOps {
+    const char *type_at(int k);
+    int  ann_at(int k);
+    int  has_params(void);
+    void set_param(int k, const char *type, int ann);
+}
+
 pub struct MethodSig {
     const char *name;
     const char *ret;
@@ -396,13 +407,13 @@ pub struct MethodSig {
     int  body;
     int  pnode;
     int  line;
-}
+} use MethodSigOps;
 
-impl MethodSig {
+impl MethodSigOps for MethodSig {
     /* SH-123 S1c2: the parameter columns. Each answers the zero value the old
        parallel rows answered for a missing position ("" / 0), so every caller
        keeps its in-range contract. */
-    pub const char *type_at(int k)
+    const char *type_at(int k)
     {
         struct MethParam *p;
         if (!self->pset || k < 0) return "";
@@ -410,7 +421,7 @@ impl MethodSig {
         return p ? p->type : "";
     }
 
-    pub int ann_at(int k)
+    int ann_at(int k)
     {
         struct MethParam *p;
         if (!self->pset || k < 0) return 0;
@@ -422,7 +433,7 @@ impl MethodSig {
        asked whether a parameter block exists; a live `nparams > 0` row always
        fills position 0, so this answers the same question without exposing
        the opaque set. */
-    pub int has_params(void)
+    int has_params(void)
     {
         return self->pset != 0;
     }
@@ -431,7 +442,7 @@ impl MethodSig {
        `ensure_meth_param_capacity` first (that is where the CAP_LIMIT / OOM
        failure lives), so this only spells the pair; a position outside the
        rows is a no-op, the same way the old in-range writes were. */
-    pub void set_param(int k, const char *type, int ann)
+    void set_param(int k, const char *type, int ann)
     {
         struct MethParam *p;
         if (!self->pset || k < 0) return;
@@ -495,6 +506,12 @@ pub struct Field {
     int  is_bitfield;
 }
 
+/* D-054 W11 B6: the field-row reader shared by StructDef and StructTmpl.
+   A `pub` trait keeps `field_at` out of the generated header as a function. */
+pub trait FieldRowOps {
+    struct Field *field_at(int i);
+}
+
 /* S8b R7: the field rows of one struct or template, kept behind an opaque
    pointer (only `StructDef` / `StructTmpl` sees it). The rows grow through
    `Vec`, whose buffer is owned by this handle, so a moved struct row moves the
@@ -547,13 +564,13 @@ pub struct StructDef {
        template owner's unit to decide whether the element's definition reaches
        the unit that would otherwise write the instance methods. */
     int  owner;
-}
+} use FieldRowOps;
 
-impl StructDef {
+impl FieldRowOps for StructDef {
     /* S8b R7: the field row named by index. 0 for an index with no row, the
        value the old out-of-range pointer read could not promise; every caller
        stays inside `nfields`. */
-    pub struct Field *field_at(int i)
+    struct Field *field_at(int i)
     {
         if (!self->fset || i < 0) return (struct Field *)0;
         return field_rows_at(self->fset, i);
@@ -1039,18 +1056,25 @@ pub struct StructTmpl {
     const char *cbase;
     char path[1024];
     int  line;
-}
+} use FieldRowOps;
 
-impl StructTmpl {
+impl FieldRowOps for StructTmpl {
     /* S8b R7: the field row named by index, the same reader `StructDef`
        carries. 0 for an index with no row; every caller stays inside
        `nfields`. */
-    pub struct Field *field_at(int i)
+    struct Field *field_at(int i)
     {
         if (!self->fset || i < 0) return (struct Field *)0;
         return field_rows_at(self->fset, i);
     }
 }
+
+/* D-054 W11 B6: zeroed row templates.  A trait-using struct gets a vptr, and
+   the emitter initialises a scalar static global with it; row builders copy
+   the template instead of `memset`, so a heap row is dispatchable. */
+static struct MethodSig g_msig_template;
+static struct StructDef g_structdef_template;
+static struct StructTmpl g_structtmpl_template;
 
 pub struct StructInst {
     const char *name;           /* the encoded C tag, `Stack_int` */
@@ -2495,8 +2519,11 @@ impl TraitOps for AliasTable {
         grown = (struct MethodSig *)realloc(self->owner->adt.traits[ti].m,
                                            (size_t)cap * sizeof(*grown));
         if (!grown) return self->owner->cnames.fail("out of memory");
-        memset(grown + self->owner->adt.traits[ti].mcap, 0,
-               (size_t)(cap - self->owner->adt.traits[ti].mcap) * sizeof(*grown));
+        {
+            int ri;
+            for (ri = self->owner->adt.traits[ti].mcap; ri < cap; ri++)
+                grown[ri] = g_msig_template;
+        }
         self->owner->adt.traits[ti].m = grown;
         self->owner->adt.traits[ti].mcap = cap;
         return 0;
@@ -3073,7 +3100,7 @@ impl StructOps for AdtTable {
             if (!self->owner->adt.stab) return self->owner->cnames.fail("out of memory");
         }
         while (self->owner->adt.stab->nrows < need) {
-            memset(&z, 0, sizeof(z));
+            z = g_structdef_template;
             if (struct_rows_push(self->owner->adt.stab, z) == 0) return self->owner->cnames.fail("out of memory");
         }
         return 0;
@@ -3988,7 +4015,7 @@ void sym_host_free(struct Symbols *p)
 
 static int tmpl_reg_grow(struct TmplReg *self, int need)
 {
-    int cap;
+    int cap, i;
     struct StructTmpl *grown;
 
     if (need <= self->cap) return 0;
@@ -3998,7 +4025,7 @@ static int tmpl_reg_grow(struct TmplReg *self, int need)
     if (need > cap) return -1;
     grown = (struct StructTmpl *)realloc(self->rows, (size_t)cap * sizeof(*grown));
     if (!grown) return -1;
-    memset(grown + self->cap, 0, (size_t)(cap - self->cap) * sizeof(*grown));
+    for (i = self->cap; i < cap; i++) grown[i] = g_structtmpl_template;
     self->rows = grown;
     self->cap = cap;
     return 0;
@@ -4044,8 +4071,16 @@ impl TmplOps for TmplReg {
     struct StructTmpl *ct_tmpls(int *n)
     {
         if (!self->rows) {
+            int ri;
             self->rows = calloc(MAX_STRUCT_TPLS, sizeof(*self->rows));
-            if (self->rows) self->cap = MAX_STRUCT_TPLS;
+            if (self->rows) {
+                self->cap = MAX_STRUCT_TPLS;
+                /* D-054 W11 B6: rows are dispatched as `FieldRowOps`, so the
+                   initial block must carry the vptr, not only `tmpl_reg_grow`'s
+                   new slots. */
+                for (ri = 0; ri < MAX_STRUCT_TPLS; ri++)
+                    self->rows[ri] = g_structtmpl_template;
+            }
         }
         if (!self->rows) {
             if (n) *n = 0;

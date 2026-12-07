@@ -111,9 +111,12 @@ def check(root, expect=None, require_all=False):
     if externals > BASELINE:
         fails.append("published externals %d > W10 baseline %d"
                      % (externals, BASELINE))
-    expected = BASELINE - sum(len(slc.BATCHES[i][1])
-                              for i in range(len(slc.BATCHES))
-                              if state[slc.BATCHES[i][0]]["st"] == "complete")
+    expected = (BASELINE
+                - sum(len(slc.BATCHES[i][1]) for i in range(len(slc.BATCHES))
+                      if state[slc.BATCHES[i][0]]["st"] == "complete")
+                - (len(slc.RECORD_METHODS) + 1 - pub_records))
+    # RECORD_METHODS lists five names; `field_at` is declared twice (StructDef
+    # and StructTmpl), so six methods leave the header in B6.
     # Each complete batch removes exactly its role entries.
     if externals != expected:
         fails.append("published externals %d, expected %d for the completed "
