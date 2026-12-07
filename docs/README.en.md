@@ -2,7 +2,7 @@
 
 > English · [中文](README.md)
 
-> **Current version v1.3.6.** All phase cards live under [phases/](phases/), one card per
+> **Current version v1.3.7.** All phase cards live under [phases/](phases/), one card per
 > directory (`docs/phases/v<M>-PH-<n>/card.md`, PN-1); `design/` keeps only plans, reviews
 > and mapping records, `history/design/` is a historical snapshot; review reports and the
 > other historical records are under [history（中文）](history/README.md). See
