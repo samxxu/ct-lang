@@ -3,10 +3,10 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3`（无 phase 号、不占 MINOR、不 bump） |
-| 状态 | **规划中（未开工）**；O0 设计/基线可并行 `v1.3.6`；O0 签字后才开 O1；O1 在 `v1.3.7` 收口后 |
+| 状态 | **O0 已排期（2026-12-08～2026-12-10）**；O0 签字后才开 O1；O1 在 O0 后 |
 | 性质 | selfhost 结构重构；不新增语言特性、不改 C ABI/诊断/用户可见行为 |
 | 依据 | [OO 单元评审 2026-12-07](../reviews/2026-12-07-oo-unit-decomposition-review.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) |
-| 前置 | REF-2 已完成（v1.3.4）；当前版本 1.3.5；O1 让路 `v1.3.7` |
+| 前置 | REF-2 已完成（v1.3.4）；当前版本 1.3.7；O1 需 O0 签字 |
 | 完成判据 | 样板对象化 + 600 行 trait 复核 + 自由函数门槛 + 全量 DoD |
 
 ## 1 范围
@@ -19,26 +19,23 @@
 - 全局 `g_*` → 对象字段/注入；
 - 先低风险样板，后核心高耦合。
 
-## 2 排期（建议）
+## 2 排期（2026-12-08 起）
 
-| 阶段 | 内容 | 前置 | 验收 |
-| --- | --- | --- | --- |
-| O0 | 设计/基线：重扫 32/16；列 >600 行 trait；冻结样板对象边界；`free_fn_check` 规格 | 无 | 审计表 + ARCH 设计；不改代码 |
-| O1 | `PkgInstall` → `Installer` / `GitFetcher` / `InstallPlanner` | O0 | 对象有状态/不变量；396 行 fetch 拆步骤；C ABI 薄壳不变 |
-| O2 | `RuntimeAmalgam` → `AmalgamWriter` | O1 | 空壳收进对象；逐字节 |
-| O3 | `EmitEntry` / `EmitDecl` / `EmitShell` → writer 对象 | O2 | 空壳/`g_plan` 清除；逐字节 |
-| O4 | `TBuilder` → 对象方法 + 子 builder | O3 | `tb_*` 自由函数族清零或薄适配 |
-| O5 | `Expr` / `Parser` / `Stmt` 子对象 | O4 | 对象边界 + 窄 trait；行为不变 |
-| O6 | `EmitWriters` / `Module` | O5 | 递归簇收敛；cycle 0；逐字节 |
+| 阶段 | 日期 | 交付 | 负责 | 验收 |
+| --- | --- | --- | --- | --- |
+| O0-a | 2026-12-08 | 重扫基线：>1000 / >2000 文件、>600 行 trait、自由函数家族、`g_*`、import cycle；输出 `ref3-o0-audit.md` | ARCH/REQ | 每项有 `file:line`/计数/命令；不改代码 |
+| O0-b | 2026-12-09 | `PkgInstall` 对象边界设计：`Installer` / `GitFetcher` / `InstallPlanner` 的状态、不变量、协作者、接口；`free_fn_check` 规格 | ARCH | 设计签收；能回答“为什么不是文件切分” |
+| O0-c | 2026-12-10 | O0 评审与签字：确认 O1 范围、回退边界、验收；确认 600 行 trait 与自由函数例外表 | REV/EDITOR | O0 签字；未签不得开 O1 |
+| O1 | O0 后 | `PkgInstall` 对象化样板 | DEV | 对象有状态/不变量；C ABI 薄壳不变；逐字节 |
 
-每阶段独立提交、独立回退；不按行数硬切，按对象/状态/协作者拆。
+**O0 不改代码、不 bump、不打 tag。** O1 的开工条件是 O0-c 签字，不是日期自动到期。
 
 ## 3 障碍
 
 | # | 障碍 | 处理 |
 | --- | --- | --- |
-| B1 | 具体对象设计未定 | O0 先 ARCH 设计，未签不开 O1 |
-| B2 | 600 行 trait 只有规则、无检查 | 先做扫描/审计，后决定是否入门禁 |
+| B1 | 具体对象设计未定 | O0-b 先出 `PkgInstall` 边界，O0-c 签字后才开 O1 |
+| B2 | 600 行 trait 只有规则、无检查 | O0-a 先扫描/审计，O0-c 决定是否入门禁 |
 | B3 | 自由函数判定会误伤纯函数/C ABI | 例外表 + `ct-free: pure/factory/ffi/entry/test` 标记 |
 | B4 | 递归簇会形成 import cycle | 先画协作者图；`WriterContext`/`ParseEnv` 收敛 |
 | B5 | `g_plan` 仍可能复发 | 对象字段/注入；禁止新增文件级全局 |
