@@ -10,7 +10,7 @@
 | 状态 | **open** |
 | 提出 | REVIEW，2026-12-08 |
 | owner | ARCH 定契约；DEV 做 emitter/adapter；VERIFY 做 C 消费者夹具 |
-| next | 先定 A（不透明句柄 + 自由函数 wrapper）为默认；不直接导出 Ct vtable。非 1.3.x patch，排入下一 MINOR/phase 设计 |
+| next | 先定 A（不透明句柄 + 自由函数 wrapper）为默认；wrapper 由 emitter/`--lib` 自动生成，不手建 adapter 源文件；不直接导出 Ct vtable。非 1.3.x patch，排入下一 MINOR/phase 设计 |
 
 ## 1. 问题
 
@@ -33,7 +33,7 @@ impl Step for Counter {
 - 方法可能依赖 vtable 分派；
 - Ct 不承诺跨版本 vtable 槽 ABI（[§4.57](../../docs/language-spec.md#457-c-abi-静态库ct-build---libphase-39仅-ct-ast) / vtable 说明）。
 
-因此 C 消费者看不到 `step`，只能看到手写的自由函数。现在缺的是**官方、可生成、可测试的 adapter 规则**，而不是一个临时 wrapper。
+因此 C 消费者看不到 `step`，只能看到自由函数。现在缺的是**官方、自动生成、可测试的 adapter 规则**；不应要求包作者再维护一个手写的 adapter 文件。
 
 ## 2. 建议契约
 
@@ -49,20 +49,36 @@ int  counter_step(struct Counter *self, int n);
 void counter_free(struct Counter *self);
 ```
 
-Ct 侧由根 `.h.ct` 的 adapter 实现：
+Ct 侧由 `--lib` 的 ABI pass 从 trait/impl 自动生成 wrapper；包作者不写 adapter 文件：
 
 ```ct
-pub struct Counter;
+// 只在源 trait 上显式标记；具体语法由 ARCH 定
+pub c_abi trait Step {
+    int step(int n);
+}
 
-pub int counter_step(struct Counter *self, int n)
+pub struct Counter { int n; }
+impl Step for Counter { ... }
+```
+
+生成的 C 侧：
+
+```c
+struct Counter;                         /* 不透明 */
+int Counter_step(struct Counter *self, int n);   /* 生成的 .abi.h 声明 */
+```
+
+```c
+int Counter_step(struct Counter *self, int n)     /* 生成的 .c 定义 */
 {
-    return self->step(n);
+    return Counter_step_impl(self, n);
 }
 ```
 
 规则：
 
-- adapter 必须是根 `.h.ct` 的 `pub` 函数；
+- 只有显式标记/显式清单的 trait/方法进入 ABI；
+- wrapper 由 emitter 生成，不新增手写 `.h.ct` adapter；
 - 参数/返回只能使用 C ABI 支持的类型；
 - receiver 用 `struct X *` 显式传入；
 - trait/vtable/`_iface` 不出现在 `.abi.h`；
@@ -112,22 +128,28 @@ struct step_vtbl {
 - 明确 C 侧只看到不透明 `struct X;` + 自由函数；
 - 明确不能导出泛型方法/接口值/`Box<T>` 等。
 
-### S2 手工 adapter 先行
+### S2 emitter/`--lib` 自动生成（必需）
 
-不新增语法、不改 emitter 的情况下，先允许并测试：
+不新增手写 adapter 文件；`ct build --lib` 的 ABI pass 负责：
 
-- 根 `.h.ct` 的 `pub` wrapper 调用对象的 trait 方法；
-- C 消费者 include `.abi.h`，链接，运行；
-- C 侧不能看到 `_vtbl`/`_iface`。
+- 扫描显式导出的 trait/impl；
+- 为每个可导出方法生成 C 自由函数定义；
+- 把声明写进 `.abi.h`，把定义写进本次构建的生成 `.c`（或编译器-owned 的 ABI 目标文件）；
+- 只对显式候选生效，不自动导出所有 trait 方法，不扩大现有 `.abi.h` 面。
 
-### S3 emitter/`--lib` 的受控生成（可选）
+显式候选的载体二选一，由 ARCH 定：
 
-只有在 S1/S2 稳定后，才考虑：
+1. 源级标记（如 `pub c_abi trait` / `c_abi` 方法标记）；
+2. 包清单的显式导出清单（`ct.pkg` 的 ABI 列表），不新增语言语法。
 
-- 明确标记的 trait/方法（例如 `c_abi`）自动生成 wrapper；
-- 只对根 `.h.ct` 的显式导出候选生效；
-- 不自动导出所有 trait 方法，不扩大现有 `.abi.h` 面；
-- 生成命名规则与 ABI/version 规则先定，再实现。
+手工 wrapper 只允许作为临时探针，不作为交付形态。
+
+### S3 多实现与命名规则
+
+- 单实现：`<Type>_<method>`；
+- 多实现：生成 B 的 opaque dispatch handle，或为每个实现生成明确后缀的 wrapper；不把 vtable 暴露给 C；
+- 重名/重载/泛型实例冲突在 ABI pass 前硬错；
+- wrapper 命名、可见性、版本号和 `.abi.h` 顺序由 ARCH 定规则。
 
 ### S4 测试
 
@@ -142,7 +164,7 @@ struct step_vtbl {
 
 | # | 判据 |
 | --- | --- |
-| A1 | 根 `.h.ct` 的 `pub` wrapper 可被 C 消费者调用；C 只看到不透明句柄与自由函数 |
+| A1 | 显式标记的 trait 方法可由 `--lib` 自动生成 wrapper；C 消费者只看到不透明句柄与自由函数，包作者不写 adapter 源文件 |
 | A2 | `.abi.h` 不出现 `_iface` / `_vtbl` / 内部 vtable 槽 |
 | A3 | receiver 的创建/销毁/空指针/失败语义在头文件文档中明确 |
 | A4 | 泛型方法、接口值、`Box<T>` 等不能进入导出面，给出稳定诊断 |
@@ -154,7 +176,7 @@ struct step_vtbl {
 
 - 不把 Ct trait/vtable 直接作为 C ABI；
 - 不承诺 vtable 槽跨版本稳定；
-- 不自动导出所有 trait 方法；
+- 不自动导出所有 trait 方法；不要求包作者新增手写 adapter 单元；
 - 不做泛型 C ABI；
 - 不在本 issue 中改现有 Ct 语义或现有 `.abi.h` 面；
 - 不把 thin wrapper 与对象内部重构混为一个提交。
