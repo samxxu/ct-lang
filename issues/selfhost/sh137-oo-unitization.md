@@ -8,7 +8,7 @@ opened: 2026-12-07
 confirmed-by: REVIEW-oo-unit-2026-12-07
 ---
 
-# SH-137 · OO 单元化（REF-2）
+# SH-137 · OO 单元化（REF-3）
 
 ## 来源
 
@@ -41,7 +41,7 @@ confirmed-by: REVIEW-oo-unit-2026-12-07
 
 ## 范围
 
-P2；REF-2 维护工作流，不占 phase、不 bump。Owner：ARCH（对象边界）、DEV（实现）、REV（复核）。
+P2；REF-3 维护工作流，不占 phase、不 bump。Owner：ARCH（对象边界）、DEV（实现）、REV（复核）。
 
 ## 600 行 trait 阈值（所有者 2026-12-07）
 
