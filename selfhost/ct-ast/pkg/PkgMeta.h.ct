@@ -690,6 +690,7 @@ int sha_hex_ok(const char *s)
                          || (kl == 7 && (strncmp(ls, "licence", 7) == 0
                                          || strncmp(ls, "license", 7) == 0))
                          || (kl == 5 && strncmp(ls, "leaks", 5) == 0)
+                         || (kl == 10 && strncmp(ls, "c-boundary", 10) == 0)
                          || (kl == 9 && strncmp(ls, "namespace", 9) == 0)
                          || (kl == 6 && strncmp(ls, "source", 6) == 0)
                          || (kl == 7 && strncmp(ls, "website", 7) == 0)
