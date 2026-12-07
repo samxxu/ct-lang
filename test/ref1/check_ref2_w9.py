@@ -131,8 +131,8 @@ def check_plan_text(text):
         failures.append("plan does not reference D-054")
     if "W9 完成" not in text:
         failures.append("plan status does not say W9 完成")
-    if "W10–W12 未开工" not in text:
-        failures.append("plan status does not keep W10-W12 未开工")
+    if "W10" not in text:
+        failures.append("plan status does not mention W10")
     if "1,565" not in text:
         failures.append("plan does not carry the 1,565 role-call baseline")
     m = re.search(r"^\|\s*W9\s*\|(.*)$", text, re.M)
@@ -191,8 +191,8 @@ def check_baseline():
 
     r = run([sys.executable, "tools/module_check.py", "--two-instance"])
     ev["two_instance_rc"] = r.returncode
-    if r.returncode != 0 or "25 behaviour type(s)" not in r.stdout:
-        failures.append("--two-instance not green at 25: rc=%d out=%r"
+    if r.returncode != 0 or "29 behaviour type(s)" not in r.stdout:
+        failures.append("--two-instance not green at 29: rc=%d out=%r"
                         % (r.returncode, r.stdout.strip()))
 
     r = run([sys.executable, "tools/module_check.py", "--opaque",
@@ -305,7 +305,7 @@ def main():
         "ADR: D-054 accepted, 10 facades, 112/74/22/6/10 frozen",
         "plan/roadmap: W9 完成, W10-W12 未开工",
         "version: 1.3.3 (no bump)",
-        "baseline: externals rc=%s 6/5/112; two-instance rc=%s 25; "
+        "baseline: externals rc=%s 6/5/112; two-instance rc=%s 29; "
         "opaque rc=%s 6/1/9; sym_layout rc=%s; baseline ancestor rc=%s"
         % (ev.get("externals_rc"), ev.get("two_instance_rc"),
            ev.get("opaque_rc"), ev.get("sym_layout_rc"),

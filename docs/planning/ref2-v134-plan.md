@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-2`（无 phase 号、不占 MINOR） |
-| 状态 | **W9 完成（2026-12-07，D-054 accepted）；W10–W12 未开工** |
+| 状态 | **W9 完成（2026-12-07，D-054 accepted）；W10 完成（2026-12-07）；W11–W12 未开工** |
 | 性质 | REF-1 的续波：完成 D-045 §4 剩余的生成头收窄与真双实例；内部重构，不新增语言特性、不改 C ABI、不改用户可见行为 |
 | 目标 | `Symbols` 生成头外部函数 112 → ≤10；22 个全局 registry 归 host/session；74 个角色入口 / 1,565 处角色调用迁移（D-052 记「约 2,014」为规划近似值）；收口后回到全量 DoD |
 | 范围 | W9 ADR → W10 registry / 真双实例 → W11 角色入口迁移 → W12 收口 |
@@ -15,8 +15,8 @@
 | 依据 | [D-052](../decisions/D-052.md) · [D-053](../decisions/D-053.md) · [D-054](../decisions/D-054.md) · [D-045](../decisions/D-045.md) §4 · [D-040](../decisions/D-040.md) D3 · [生成头收窄记录](../reviews/2026-12-07-ref1-opaque-externals.md) · [SH-126](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md) |
 | 前身 | [REF-1 卡](ref1-workstream.md) §2.1（W9–W12 与 E5-8 已于 2026-12-07 移出）· [REF-1 路线](selfhost-refactor-roadmap.md) |
 
-> **状态口径**：W9 只完成 ADR 与基线（[D-054](../decisions/D-054.md)，2026-12-07）；
-> W10–W12 未开工，不声称已交付。`v1.3.4` 不是预留号，不写入任何版本落点。
+> **状态口径**：W9 完成 ADR 与基线（[D-054](../decisions/D-054.md)，2026-12-07）；
+> W10 完成 registry 归 host 与真 `symbols_new`（2026-12-07）；W11–W12 未开工，不声称已交付。`v1.3.4` 不是预留号，不写入任何版本落点。
 > REF-1 的完成口径见 [REF-1 卡](ref1-workstream.md)、
 > [D-052](../decisions/D-052.md) 与 [D-053](../decisions/D-053.md)。
 
@@ -62,7 +62,7 @@ E5-8 在本文件重编为 E6-1…E6-4，REF-1 的 E5-1…E5-7 不变。
 | 波 | 交付 | 验收（摘要） | 体力 | no-test / 红证 |
 | --- | --- | --- | --- | --- |
 | W9 | **完成（2026-12-07）**：替代 SH-126 B3 的设计 ADR [D-054](../decisions/D-054.md)：表句柄/会话取代“每方法一个 `pub` 入口”；冻结回滚边界、112 基线、10 facade 映射与 1,565 调用点清单 | D-054 accepted；`test/ref1/check_ref2_w9.py` rc=0（112/25/`sym_layout` 与 10 facade 在案）；W10 的 registry 所有权写清；W9 未改源码/版本 | S | `no-test: 纯文档 ADR + 基线夹具，无可执行行为（T-7 例外，ARCH/EDITOR 记录式 2026-12-07 签；REVIEW 自然人在线待）` |
-| W10 | 22 个全局 ADT/模板/实例 registry → host/session；`*_new` 真双实例构造 | 两实例可并存且状态不别名；`--two-instance` 升级为构造+独立状态断言；单实例回归不变；`--externals` 由 112 降到 90（22 registry + `symbols_get`↔`symbols_new` 净 0） | M | 先红：`--two-instance` 只证明同址/两声明；绿：两个独立实例 + 负例（同址/只构造一个红） |
+| W10 | **完成（2026-12-07）**：22 个全局 registry → `Symbols.registries`（`TmplReg`/`InstReg`/`ImplReg`/`AdtReg` 四个 ≤10 方法记录）；`symbols_new` + 内部 `sym_host_free`（不新增头文件入口）；299 处 registry 调用改走 `sym_adt_of(sym)->regs`；10 处外部 `symbols_get` 线程化后删除旧槽位 | `--two-instance` 29 行（新增 4 个 registry 夹具）；5 个真实夹具两实例并存且行表不别名；`--externals` 冻结 seed 仍 112（D-052），源码生成头 90（22 registry 移除 + `symbols_new` 净 0）；REF-1 159 passed | M | `test(ref2): W10 红`（基线 `95466bc55`）+ 实现提交；负例（同址/只构造一个）在 `module_check --selftest` 红 |
 | W11 | 74 个角色入口按表迁移（scope/type/fn/adt/alias…，B1–B6）＋ 6 个零调用记录方法去 `pub`；1,565 处角色调用 / 40 单元 | 每表红/绿、可单独 revert；旧 9 个 `sym_*_of` 由 9 个 session facade 同批替换；`--externals` Symbols 由 90 单调降到 **10**（E6-3） | M（按表切 S） | 每表先红（旧入口未迁/计数不降），再绿（调用点清零/计数下降）；不得整批重写 |
 | W12 | 工具/夹具/D-045/J-1/REF-1/REF-2 收口；全量 DoD；`--externals` cap 10 + 只降不升基线 | `--externals` 6/5/10；`--two-instance` 真构造；check-all / seed 两轮 / goldens / J-7 / REF-1 / pkg / sanitizer 全绿 | M | 按 W10/W11 的红证继承；收口只贴复跑输出 |
 
@@ -94,6 +94,32 @@ E5-8 在本文件重编为 E6-1…E6-4，REF-1 的 E5-1…E5-7 不变。
   不写「10 已达成」；W10 的 `--two-instance` 真构造与 registry 实现仍未开工。
 - **W9 的红证**：`check_ref2_w9.py` 在 ADR 缺失/字段不全/基线不符/出现禁用版本串时变红
   （`--selftest` 内存变异 4 例），正常树 rc=0。
+
+### 3.3 W10 记录（2026-12-07，完成）
+
+- **交付**：`Symbols.registries` 持有 `TmplReg`/`InstReg`/`ImplReg`/`AdtReg`
+  （各 3/4/5/10 方法）；22 个 `ct_*` 自由函数撤掉，299 处调用改走
+  `sym_adt_of(sym)->regs-><table>.<method>`；`regs` 为 `AdtTable` 的非拥有字段
+  而非方法（Ct 禁止对临时量 `sym_adt_of(sym)` 调用方法；字段访问不新增
+  头文件函数，`StructOps` 仍 10 方法）；`symbols_new` 复制零模板的
+  vptr 后绑定 owner，内部 `sym_host_free` 释放各表；10 处外部 `symbols_get`
+  线程化（TBuilder/Lower/ParseUnit/ExprPure/TraitSlot/EmitterQuery），
+  旧 `g_symbols`/`g_tmpls`/`g_insts`/`g_impls`/`g_adts` 与 cap 清零。
+- **证据**（HEAD 实现提交复跑）：`python3 tools/module_check.py --two-instance`
+  → `29 behaviour type(s)` rc=0；5 个真实夹具用 `symbols_new` 两次并断言
+  `a != b`、`regs` 不别名、A 加一行 B 仍为 0；`--externals`（seed）
+  `Symbols 112 (cap 10)` rc=1（D-052 登记例外，未重生成 seed）；
+  `test/ref1/run.sh` 159 passed；`check_ref2_w10.py` rc=0。
+- **未做**：未迁移 74 个角色入口（W11）；未改 `--externals` cap；
+  未重生成 `bootstrap/`；未 bump/tag/push。
+
+### 3.4 W10 红证
+
+- `test(ref2): W10 红` 提交加 `test/ref1/check_ref2_w10.py`、5 个真实夹具与
+  `--two-instance` 的 real 检查；基线 `95466bc55` 上红：`--two-instance`
+  仍 25、`symbols_get`/`g_tmpls` 仍在、types.tsv 无 4 个 session 行。
+- 原始输出与 rc 见该提交正文；实现提交 `refactor(ref2): W10 绿` 后同一
+  命令 rc=0。
 
 ## 4 退出判据
 

@@ -202,12 +202,17 @@ def tbuilder_s10(texts):
                      code, re.S):
         errs.append("`struct TBuilder` must carry a `struct BuildContext` field")
     # and tb_build fills it from the three collaborators
-    for getter, field in (("arena_get", "arena"), ("symbols_get", "sym"),
-                          ("type_get", "ty")):
+    for getter, field in (("arena_get", "arena"), ("type_get", "ty")):
         if not re.search(r"->ctx\.%s\s*=\s*[^;]*\b%s\s*\(\s*\)"
                          % (field, getter), code):
             errs.append("tb_build must initialise `ctx.%s` from `%s()`"
                         % (field, getter))
+    # D-054 W10: the symbol host is threaded into `tb_build`; the old
+    # zero-argument singleton pull is gone, and either form proves the context
+    # is filled (the selftest's `no_init` mutation still catches a missing fill).
+    if not (re.search(r"->ctx\.sym\s*=\s*[^;]*\bsymbols_get\s*\(\s*\)", code)
+            or re.search(r"->ctx\.sym\s*=\s*\bsym\b", code)):
+        errs.append("tb_build must initialise `ctx.sym` from the threaded host")
     if not re.search(r"->ctx\.", code):
         errs.append("TBuilder no longer reads its context through `->ctx.`")
     return errs

@@ -1070,6 +1070,8 @@ CONSTRUCT_RE = re.compile(
     r"^[^/\n]*=\s*[^;]*\b\w*(?:new|get|create|bind|make|init|session|token_stream)\s*\(",
     re.M)
 ASSERT_RE = re.compile(r"\b(?:if|assert)\s*\(")
+REAL_RE = re.compile(r"TWO-INSTANCE-REAL:\s*([A-Za-z_]\w*)")
+NEW_RE = re.compile(r"\bsymbols_new\s*\(")
 
 
 def check_two_instance(root, fixture_dir=TWO_INSTANCE_DIR):
@@ -1102,6 +1104,23 @@ def check_two_instance(root, fixture_dir=TWO_INSTANCE_DIR):
         if ("TWO-INSTANCE: " + name) not in text:
             errors.append("%s: missing `TWO-INSTANCE: %s` marker"
                           % (rel, name))
+        real = REAL_RE.search(text)
+        if real:
+            if real.group(1) != name:
+                errors.append("%s: TWO-INSTANCE-REAL names %s, expected %s"
+                              % (rel, real.group(1), name))
+            if len(NEW_RE.findall(text)) < 2:
+                errors.append("%s: real fixture does not construct two "
+                              "symbols_new hosts" % rel)
+            if "symbols_get" in text:
+                errors.append("%s: real fixture still uses symbols_get"
+                              % rel)
+            if "regs" not in text:
+                errors.append("%s: real fixture does not read a host's "
+                              "registry block" % rel)
+            if "!=" not in text:
+                errors.append("%s: real fixture has no independent-state "
+                              "assertion" % rel)
         decl = re.compile(r"\bstruct\s+%s\s*\*?\s*[A-Za-z_]\w*\s*[=;]"
                           % re.escape(name))
         count = len(CONSTRUCT_RE.findall(text)) + len(decl.findall(text))
@@ -1475,6 +1494,56 @@ def selftest():
         if not any("Lexer" in e and ("two constructions" in e or "assertion" in e)
                    for e in errors):
             fails.append("two-instance single construction: expected red")
+
+    # D-054 W10: the real-construction marker must reject the old singleton
+    # shape (two symbols_get calls alias) and a single host.
+    real_green = (
+        "/* TWO-INSTANCE: TokenStream\n"
+        "   TWO-INSTANCE-REAL: TokenStream */\n"
+        "static int one(void)\n"
+        "{\n"
+        "    struct H *a = symbols_new();\n"
+        "    struct H *b = symbols_new();\n"
+        "    if (a == b) return 1;\n"
+        "    if (a->regs == b->regs) return 1;\n"
+        "    if (a->n != b->n) return 1;\n"
+        "    return 0;\n"
+        "}\n")
+    with tempfile.TemporaryDirectory() as root:
+        write_two_tree(root, {"TokenStream.ct": real_green})
+        errors, _ = check_two_instance(root, "test/ast/two_instance")
+        if any("TokenStream" in e for e in errors):
+            fails.append("two-instance real green: expected green")
+    real_alias = (
+        "/* TWO-INSTANCE: TokenStream\n"
+        "   TWO-INSTANCE-REAL: TokenStream */\n"
+        "static int one(void)\n"
+        "{\n"
+        "    struct H *a = symbols_get();\n"
+        "    struct H *b = symbols_get();\n"
+        "    if (a != b) return 1;\n"
+        "    if (a->regs != b->regs) return 1;\n"
+        "    return 0;\n"
+        "}\n")
+    with tempfile.TemporaryDirectory() as root:
+        write_two_tree(root, {"TokenStream.ct": real_alias})
+        errors, _ = check_two_instance(root, "test/ast/two_instance")
+        if not any("TokenStream" in e and "symbols_new" in e for e in errors):
+            fails.append("two-instance real alias: expected red")
+    real_one = (
+        "/* TWO-INSTANCE: TokenStream\n"
+        "   TWO-INSTANCE-REAL: TokenStream */\n"
+        "static int one(void)\n"
+        "{\n"
+        "    struct H *a = symbols_new();\n"
+        "    if (!a) return 1;\n"
+        "    return 0;\n"
+        "}\n")
+    with tempfile.TemporaryDirectory() as root:
+        write_two_tree(root, {"TokenStream.ct": real_one})
+        errors, _ = check_two_instance(root, "test/ast/two_instance")
+        if not any("TokenStream" in e and "two symbols_new" in e for e in errors):
+            fails.append("two-instance real single host: expected red")
 
     # 7. generated-header externals (D-045): the header's declarations are
     # counted, a function-pointer struct field is not an entry, and the cap is

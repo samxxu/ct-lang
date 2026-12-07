@@ -32,7 +32,13 @@ TABLES = ["Scope", "ParseCtx", "TypeTable", "BareTable", "AliasTable",
 LINKS = {"scope": "Scope", "ctx": "ParseCtx", "types": "TypeTable",
          "bares": "BareTable", "aliases": "AliasTable",
          "imports": "ImportAliasTable", "adt": "AdtTable",
-         "fns": "FnRegistry", "cnames": "CNameTable"}
+         "fns": "FnRegistry", "cnames": "CNameTable",
+         # D-054 W10: the four build-wide registries are host-owned, so the
+         # composition gains one link to the Registries block.
+         "registries": "Registries"}
+# D-054 W10 records: their own rows/nrows/cap fields are not part of the R4-1
+# 60-field preservation set; each one carries the standard owner back-pointer.
+W10_RECORDS = ["TmplReg", "InstReg", "ImplReg", "AdtReg"]
 
 ORIGINAL_FIELDS = [
     "ftab", "nfunc", "atomic_used", "nfunc_base", "ginsts", "nginsts",
@@ -138,9 +144,18 @@ def main():
     # is not a baseline leaf field, so it is checked as one per record rather
     # than as part of the 60-field preservation set.
     n_owner = have.count("owner")
-    if n_owner != len(TABLES):
+    for name in W10_RECORDS:
+        unit, fields = find_struct(units, name)
+        if unit is None:
+            fails.append("%s is not declared in the tree" % name)
+            continue
+        for f in ("owner", "rows", "nrows", "cap"):
+            if f not in fields:
+                fails.append("%s is missing `%s`" % (name, f))
+        n_owner += fields.count("owner")
+    if n_owner != len(TABLES) + len(W10_RECORDS):
         fails.append("%d `owner` back-pointers, expected %d"
-                     % (n_owner, len(TABLES)))
+                     % (n_owner, len(TABLES) + len(W10_RECORDS)))
     dup = sorted({n for n in have if have.count(n) > 1 and n != "owner"})
     if dup:
         fails.append("fields declared more than once: %s" % " ".join(dup))
@@ -148,7 +163,7 @@ def main():
     if missing:
         fails.append("%d original Symbols fields are gone: %s"
                      % (len(missing), " ".join(missing)))
-    extra = [n for n in have if n not in ORIGINAL_FIELDS and n != "owner"]
+    extra = [n for n in have if n not in ORIGINAL_FIELDS and n not in ("owner", "regs")]
     if extra:
         fails.append("%d fields were not in the baseline Symbols: %s"
                      % (len(extra), " ".join(extra)))

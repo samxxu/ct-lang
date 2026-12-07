@@ -8,7 +8,7 @@ real construction and non-aliasing state.
 
 What it asserts:
 
-  1. the source has `symbols_new` and `symbols_free`, no `symbols_get`, no
+  1. the source has `symbols_new` and the unit-local `sym_host_free`, no `symbols_get`, no
      file-level `g_tmpls` / `g_insts` / `g_impls` / `g_adts`, and `Symbols`
      owns a `Registries` field;
   2. the four records exist with a `use` trait and each trait has <=10
@@ -60,7 +60,7 @@ def check_source_text(text):
             failures.append("source missing %s" % (label or needle))
 
     need("pub struct Symbols *symbols_new(void)", "symbols_new declaration")
-    need("pub void symbols_free(struct Symbols *self)", "symbols_free declaration")
+    need("void sym_host_free(struct Symbols *self)", "internal host free declaration")
     need("struct Registries registries;", "Symbols.registries field")
     need("pub struct Registries {", "Registries record")
     for name in RECORDS:
