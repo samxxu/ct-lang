@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 版本 | `1.3.5`（PATCH） |
-| 状态 | **已排期（2026-12-07），PKG-16 与 DOC-116 已完成；其余未开工** |
+| 状态 | **✅ 完成（2026-12-07，tag `v1.3.5` → `a00547302`；GitHub Release 资产齐全）**；T22-H 真板仍归 HW-1 |
 | 性质 | 维护 patch；不新增语言特性、不改 C ABI、不占 phase |
 | 范围 | DOC-116、TEST-28、TEST-29、TEST-30、PKG-16、TEST-22（硬件门控） |
 | 依据 | [roadmap](../roadmap.md) · [需求池](requirements-pool.md) · 各卡处置记录 |
