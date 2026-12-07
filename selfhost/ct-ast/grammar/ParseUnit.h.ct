@@ -148,7 +148,6 @@ void parse_entry_reset_run(void)
 {
     parse_entry_init();
     struct CNameTable *w11_cnames_184 = symbols::sym_cnames(g_pe_sym);
-    
     w11_cnames_184->cname_reset();
     symbols::sym_scope(g_pe_sym)->cur_unit = 0;
     symbols::sym_scope(g_pe_sym)->cur_unit_is_hdr = g_pe_parse->state.unit_is_hdr;
@@ -158,10 +157,8 @@ void parse_entry_reset_run(void)
     symbols::sym_scope(g_pe_sym)->nscope = 0;
     symbols::sym_types(g_pe_sym)->ntype = 0;
     struct TypeTable *w11_types_17 = symbols::sym_types(g_pe_sym);
-    
     w11_types_17->tindex_drop();
     struct AdtTable *w11_adt_62 = symbols::sym_adt(g_pe_sym);
-    
     w11_adt_62->sindex_drop();
     symbols::sym_adt(g_pe_sym)->ntraits = 0;
     symbols::sym_adt(g_pe_sym)->nstructs = 0;
@@ -370,7 +367,6 @@ int parse_entry_dep_exports(struct Program *prog, int u)
             if (!gcn) return ct_parse_fail_driver("out of memory");
             struct ParseCtx *w11_ctx_185 = symbols::sym_ctx(g_pe_sym);
             struct CNameTable *w11_cnames_186 = symbols::sym_cnames(g_pe_sym);
-            
             if (w11_ctx_185->declare_global(gname, (*ast::arena_node(g_pe_arena, gn)).text,
                                           gcn, gns, 1) < 0)
                 return ct_parse_fail_driver(w11_cnames_186->last_error());
@@ -378,19 +374,13 @@ int parse_entry_dep_exports(struct Program *prog, int u)
                subscript checker still sees `table[0]` as one element. */
             if ((*ast::arena_node(g_pe_arena, gn)).text3[0]) {
             struct ParseCtx *w11_ctx_187 = symbols::sym_ctx(g_pe_sym);
-            
                 int vi = w11_ctx_187->find_var(gname);
                 if (vi >= 0) {
                 struct Scope *w11_scope_188 = symbols::sym_scope(g_pe_sym);
-                
                     w11_scope_188->var_at(vi)->is_array = 1;
-                    struct Scope *w11_scope_189 = symbols::sym_scope(g_pe_sym);
-                    
-                    w11_scope_189->var_at(vi)->dims =
+                    w11_scope_188->var_at(vi)->dims =
                         source::ct_intern((*ast::arena_node(g_pe_arena, gn)).text3);
-                        struct Scope *w11_scope_190 = symbols::sym_scope(g_pe_sym);
-                        
-                    if (!w11_scope_190->var_at(vi)->dims)
+                    if (!w11_scope_188->var_at(vi)->dims)
                         return ct_parse_fail_driver("out of memory");
                 }
             }
@@ -425,15 +415,11 @@ int parse_entry_dep_exports(struct Program *prog, int u)
                 if (!ccn) return ct_parse_fail_driver("out of memory");
                 struct ParseCtx *w11_ctx_191 = symbols::sym_ctx(g_pe_sym);
                 struct CNameTable *w11_cnames_192 = symbols::sym_cnames(g_pe_sym);
-                
                 if (w11_ctx_191->declare_const(cmn, ccn, cns, 1) < 0)
                     return ct_parse_fail_driver(w11_cnames_192->last_error());
-                    struct ParseCtx *w11_ctx_193 = symbols::sym_ctx(g_pe_sym);
-                    struct CNameTable *w11_cnames_194 = symbols::sym_cnames(g_pe_sym);
-                    
-                if (w11_ctx_193->declare_const(cmn, ccn,
+                if (w11_ctx_191->declare_const(cmn, ccn,
                                              (*ast::arena_node(g_pe_arena, gn)).text, 1) < 0)
-                    return ct_parse_fail_driver(w11_cnames_194->last_error());
+                    return ct_parse_fail_driver(w11_cnames_192->last_error());
             }
         }
         /* Exported types of the dependency, reachable by their bare name
@@ -455,8 +441,6 @@ int parse_entry_dep_exports(struct Program *prog, int u)
             if (pl > 0 && strncmp(full, prog->unit_table.units[dn].nsprefix, pl) == 0) bare = full + pl;
             struct BareTable *w11_bares_18 = symbols::sym_bares(g_pe_sym);
             struct CNameTable *w11_cnames_195 = symbols::sym_cnames(g_pe_sym);
-            
-            
             if (w11_bares_18->add_bare_type(bare, full) != 0)
                 return ct_parse_fail_driver(w11_cnames_195->last_error());
             /* Phase 84 fix (F2): a `pub typedef enum Tag { … } Alias;`
@@ -472,8 +456,6 @@ int parse_entry_dep_exports(struct Program *prog, int u)
                 adi = (int)(*ast::arena_node(g_pe_arena, gn)).num - 1;
                 struct BareTable *w11_bares_19 = symbols::sym_bares(g_pe_sym);
                 struct CNameTable *w11_cnames_196 = symbols::sym_cnames(g_pe_sym);
-                
-                
                 if (adts && adi >= 0 && adi < nadts
                     && w11_bares_19->add_bare_type(adts[adi].name, adts[adi].full) != 0)
                     return ct_parse_fail_driver(w11_cnames_196->last_error());
@@ -490,8 +472,6 @@ int parse_entry_dep_exports(struct Program *prog, int u)
             if (pl > 0 && strncmp(full, prog->unit_table.units[dn].nsprefix, pl) == 0) bare = full + pl;
             struct BareTable *w11_bares_20 = symbols::sym_bares(g_pe_sym);
             struct CNameTable *w11_cnames_197 = symbols::sym_cnames(g_pe_sym);
-            
-            
             if (w11_bares_20->add_bare_type(bare, full) != 0)
                 return ct_parse_fail_driver(w11_cnames_197->last_error());
         }
@@ -517,8 +497,6 @@ int parse_entry_visible_aliases(struct Program *prog, int u,
         if (!reaches(env, u, owner)) continue;
         struct CNameTable *w11_cnames_198 = symbols::sym_cnames(g_pe_sym);
         struct AliasExport *w11_alias_export_6 = symbols::sym_aliases(g_pe_sym);
-        
-        
         if (w11_alias_export_6->add_visible_type_alias(symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].name,
                                               symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].target,
                                               symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].path,
@@ -609,8 +587,6 @@ int parse_entry_scan_forward_aliases(const char *path, int owner)
                 || prev[0] == '_')) {
                 struct CNameTable *w11_cnames_199 = symbols::sym_cnames(g_pe_sym);
                 struct AliasExport *w11_alias_export_7 = symbols::sym_aliases(g_pe_sym);
-                
-                
             if (w11_alias_export_7->add_forward_type_alias(prev, path, prev2_line, owner) != 0)
                 return ct_parse_fail_driver(w11_cnames_199->last_error());
         }
@@ -685,8 +661,6 @@ int parse_entry_finish_unit(struct Program *out_program, int u)
     if (un->prog < 0) return -1;
     struct CNameTable *w11_cnames_200 = symbols::sym_cnames(g_pe_sym);
     struct AliasExport *w11_alias_export_8 = symbols::sym_aliases(g_pe_sym);
-    
-    
     /* Every local alias now exists: rewrite the exported targets in terms of
        the underlying spelling so an importer never depends on a private one. */
     if (w11_alias_export_8->resolve_exported_type_aliases(u) != 0)

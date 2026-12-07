@@ -273,23 +273,18 @@ impl ExprOptional for ct_ExprOptional {
             if (!base) return ps_fail(self->e->wire.sup, "out of memory");
         }
         struct AdtTable *w11_adt_36 = symbols::sym_adt(self->e->wire.sym);
-        
         si = w11_adt_36->find_struct(base);
         if (si < 0) return ps_fail(self->e->wire.sup, "the '?.' receiver is not a struct pointer");
         fi = -1;
-        struct AdtTable *w11_adt_37 = symbols::sym_adt(self->e->wire.sym);
-        
-        for (i = 0; i < w11_adt_37->struct_at(si)->nfields; i++)
-            if (strcmp(w11_adt_37->struct_field_at(si, i)->name, fname) == 0) {
+        for (i = 0; i < w11_adt_36->struct_at(si)->nfields; i++)
+            if (strcmp(w11_adt_36->struct_field_at(si, i)->name, fname) == 0) {
                 fi = i;
                 break;
             }
         if (fi < 0)
             return ps_fail(self->e->wire.sup, source::ct_scratch_fmt(
                 "type '%s' has no field '%s'", base, fname));
-                struct AdtTable *w11_adt_38 = symbols::sym_adt(self->e->wire.sym);
-                
-        fty = self->e->slices.static_type->ctype_expand_text(w11_adt_38->struct_field_at(si, fi)->type, 0);
+        fty = self->e->slices.static_type->ctype_expand_text(w11_adt_36->struct_field_at(si, fi)->type, 0);
         if (!fty)
             return ps_fail(self->e->wire.sup, "cannot resolve the optional field type");
         if (self->e->slices.optional->opt_result_ok(fty, 0, srcpos) != 0) return -1;
@@ -395,7 +390,6 @@ impl ExprTraitInst for ct_ExprOptional {
                                                           lex::ts_text_len(&self->e->wire.stream));
             if (!tok) return ps_fail(self->e->wire.sup, "out of memory");
             struct BareTable *w11_bares_8 = symbols::sym_bares(self->e->wire.sym);
-            
             tname = w11_bares_8->resolve_type_text(tok);
         }
         if (!tname) return ps_fail(self->e->wire.sup, "out of memory");
@@ -497,7 +491,6 @@ impl ExprTraitInst for ct_ExprOptional {
         
         ni = w11_aliases_40->trait_inst(tname, nargs, carg, ctype, self->e->modes.cur_unit);
         struct CNameTable *w11_cnames_90 = symbols::sym_cnames(self->e->wire.sym);
-        
         if (ni < 0) return ps_fail(self->e->wire.sup, w11_cnames_90->last_error());
         canon = trait_inst_spell(tname, nargs, carg);
         if (!canon) return ps_fail(self->e->wire.sup, "out of memory");

@@ -77,7 +77,6 @@ const char *default_missing_field_text(struct Arena *arena, int n,
             if ((*ast::arena_node(arena, r)).kind == N_VAR && strcmp((*ast::arena_node(arena, r)).text2, "self") == 0) {
                 int fi, found = 0;
                 struct AdtTable *w11_adt_511 = symbols::sym_adt(sym);
-                
                 for (fi = 0; fi < w11_adt_511->struct_at(si)->nfields; fi++)
                     if (strcmp(w11_adt_511->struct_field_at(si, fi)->name, (*ast::arena_node(arena, n)).text2) == 0) found = 1;
                 if (!found) return (*ast::arena_node(arena, n)).text2;

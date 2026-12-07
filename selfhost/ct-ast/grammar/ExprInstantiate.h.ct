@@ -167,16 +167,12 @@ impl ExprInstantiate for ct_ExprInstantiate {
             seq++;
         }
         struct TypeTable *w11_types_75 = symbols::sym_types(self->e->wire.sym);
-        
         if (w11_types_75->ensure_ginst_capacity(symbols::sym_fns(self->e->wire.sym)->nginsts + 1) != 0) return -1;
         struct FnRegistry *w11_fns_76 = symbols::sym_fns(self->e->wire.sym);
-        
         if (w11_fns_76->ensure_fn_capacity(symbols::sym_fns(self->e->wire.sym)->nfunc + 1) != 0)
             return ps_fail(self->e->wire.sup, source::ct_scratch_fmt(
                 "too many functions (limit %d, whole program)", CAP_LIMIT));
-                struct FnRegistry *w11_fns_77 = symbols::sym_fns(self->e->wire.sym);
-                
-        tmpl = w11_fns_77->fn_at(gfi);
+        tmpl = w11_fns_76->fn_at(gfi);
         if (!tmpl) return ps_fail(self->e->wire.sup, "function table out of range");
         /* `<name>__ct<N>`; a user function may already hold the spelling, so a
            numeric suffix is retried a bounded number of times (R6). Another
@@ -189,7 +185,6 @@ impl ExprInstantiate for ct_ExprInstantiate {
                 cname = source::ct_internf("%s__ct%d_%d", tmpl->cname, seq, suffix);
             if (!cname) return ps_fail(self->e->wire.sup, "out of memory");
             struct FnRegistry *w11_fns_78 = symbols::sym_fns(self->e->wire.sym);
-            
             fi = w11_fns_78->find_func(cname);
             taken = (fi >= 0);
             for (i = 0; taken && i < symbols::sym_fns(self->e->wire.sym)->nginsts; i++)
@@ -200,16 +195,12 @@ impl ExprInstantiate for ct_ExprInstantiate {
         if (taken) return ps_fail(self->e->wire.sup, "cannot name a generic instance uniquely");
         ni = symbols::sym_fns(self->e->wire.sym)->nfunc;
         symbols::sym_fns(self->e->wire.sym)->nfunc++;
-        struct FnRegistry *w11_fns_79 = symbols::sym_fns(self->e->wire.sym);
-        
         /* S8b R5: the row clone copies the scalars and deep-copies the
            parameter rows into the instance's own block, so the substitution
            below cannot write into the template's rows. `tmpl` stays valid:
            growing a row's parameter block never moves the function table. */
-        if (w11_fns_79->fn_copy_row(ni, gfi) != 0) return -1;
-        struct FnRegistry *w11_fns_80 = symbols::sym_fns(self->e->wire.sym);
-        
-        inst = w11_fns_80->fn_at(ni);
+        if (w11_fns_76->fn_copy_row(ni, gfi) != 0) return -1;
+        inst = w11_fns_76->fn_at(ni);
         if (!inst) return ps_fail(self->e->wire.sup, "function table out of range");
         inst->cname = cname;
         inst->name = inst->cname;
@@ -227,16 +218,12 @@ impl ExprInstantiate for ct_ExprInstantiate {
         inst->ret = itxt;
         for (k = 0; k < tmpl->nparams; k++) {
         struct FnRegistry *w11_fns_81 = symbols::sym_fns(self->e->wire.sym);
-        
             const char *sub = symbols::ct_generic_subst_text(
                                   w11_fns_81->fn_ptype(gfi, k), tmpl->tparam, targ);
             if (!sub) return ps_fail(self->e->wire.sup, "out of memory");
-            struct FnRegistry *w11_fns_82 = symbols::sym_fns(self->e->wire.sym);
             struct CNameTable *w11_cnames_269 = symbols::sym_cnames(self->e->wire.sym);
-            
-            
-            if (w11_fns_82->fn_set_param(ni, k, sub, w11_fns_82->fn_pdim(gfi, k),
-                                        w11_fns_82->fn_pann(gfi, k)) != 0)
+            if (w11_fns_81->fn_set_param(ni, k, sub, w11_fns_81->fn_pdim(gfi, k),
+                                        w11_fns_81->fn_pann(gfi, k)) != 0)
                 return ps_fail(self->e->wire.sup, w11_cnames_269->last_error());
         }
         inst->nparams = tmpl->nparams;
@@ -266,19 +253,12 @@ impl ExprInstantiate for ct_ExprInstantiate {
         base = p;
         if (strchr(base, '*') != 0) return 0;
         struct AdtTable *w11_adt_108 = symbols::sym_adt(self->e->wire.sym);
-        
         si = w11_adt_108->find_struct(base);
         if (si < 0) return 0;
-        struct AdtTable *w11_adt_109 = symbols::sym_adt(self->e->wire.sym);
-        
-        if (w11_adt_109->struct_at(si)->is_template) return 0;
-        struct AdtTable *w11_adt_110 = symbols::sym_adt(self->e->wire.sym);
-        
-        if (w11_adt_110->struct_at(si)->nuse > 0) return 1;
-        struct AdtTable *w11_adt_111 = symbols::sym_adt(self->e->wire.sym);
-        
-        for (fi = 0; fi < w11_adt_111->struct_at(si)->nfields; fi++)
-            if (self->e->slices.instantiate->container_vptr_type(w11_adt_111->struct_field_at(si, fi)->type,
+        if (w11_adt_108->struct_at(si)->is_template) return 0;
+        if (w11_adt_108->struct_at(si)->nuse > 0) return 1;
+        for (fi = 0; fi < w11_adt_108->struct_at(si)->nfields; fi++)
+            if (self->e->slices.instantiate->container_vptr_type(w11_adt_108->struct_field_at(si, fi)->type,
                                           depth + 1))
                 return 1;
         return 0;
@@ -381,7 +361,6 @@ impl ExprInstantiate for ct_ExprInstantiate {
         }
         adts = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&nadt);
         struct AdtTable *w11_adt_112 = symbols::sym_adt(self->e->wire.sym);
-        
         ai = w11_adt_112->adt_from_type(ctype);
         if (ai >= 0) {
             if (adts && ai < nadt && adts[ai].owner >= 0 && adts[ai].owner != owner)
@@ -389,14 +368,10 @@ impl ExprInstantiate for ct_ExprInstantiate {
             return 0;
         }
         if (strncmp(ctype, "struct ", 7) != 0) return 0;
-        struct AdtTable *w11_adt_113 = symbols::sym_adt(self->e->wire.sym);
-        
-        ai = w11_adt_113->find_struct(base);
+        ai = w11_adt_112->find_struct(base);
         if (ai < 0) return 0;
-        struct AdtTable *w11_adt_114 = symbols::sym_adt(self->e->wire.sym);
-        
-        return w11_adt_114->struct_at(ai)->owner >= 0
-               && w11_adt_114->struct_at(ai)->owner != owner;
+        return w11_adt_112->struct_at(ai)->owner >= 0
+               && w11_adt_112->struct_at(ai)->owner != owner;
     }
 
     int container_elem_foreign(const char *ctype, int container_tmpl)
@@ -422,7 +397,6 @@ impl ExprInstantiate for ct_ExprInstantiate {
         if (strncmp(ctype, "struct ", 7) != 0) return 0;
         base = ctype + 7;
         struct AdtTable *w11_adt_116 = symbols::sym_adt(self->e->wire.sym);
-        
         /* LANG-36 S1c: a concrete ADT stores its layout in the unit that
            declared it (or that unit's header). An element from another unit
            moves to the naming unit, exactly like a plain struct; the template
@@ -522,11 +496,8 @@ impl ExprInstantiate for ct_ExprInstantiate {
            collide and only cc notices, after the layouts have been merged. */
         {
         struct AdtTable *w11_adt_117 = symbols::sym_adt(self->e->wire.sym);
-        
             int cx = w11_adt_117->find_struct(enc);
-            struct AdtTable *w11_adt_118 = symbols::sym_adt(self->e->wire.sym);
-            
-            if (cx >= 0 && !w11_adt_118->struct_at(cx)->is_inst) {
+            if (cx >= 0 && !w11_adt_117->struct_at(cx)->is_inst) {
                 return ps_fail(self->e->wire.sup, source::ct_internf(
                          "the instance name '%s' collides with a declared struct", enc));
             }
@@ -575,16 +546,11 @@ impl ExprInstantiate for ct_ExprInstantiate {
                          "cannot instantiate generic ADT '%s'", tname));
         }
         struct AdtTable *w11_adt_119 = symbols::sym_adt(self->e->wire.sym);
-        
         si2 = w11_adt_119->add_struct_inst(enc);
         struct CNameTable *w11_cnames_270 = symbols::sym_cnames(self->e->wire.sym);
-        
         if (si2 < 0) return ps_fail(self->e->wire.sup, w11_cnames_270->last_error());
-        struct AdtTable *w11_adt_120 = symbols::sym_adt(self->e->wire.sym);
-        
-        if (w11_adt_120->struct_at(si2)->nfields == 0) {
+        if (w11_adt_119->struct_at(si2)->nfields == 0) {
         struct AdtTable *w11_adt_121 = symbols::sym_adt(self->e->wire.sym);
-        
             if (w11_adt_121->ensure_struct_field_capacity(si2, tp[ti2].nfields) != 0)
                 return -1;
             for (fi2 = 0; fi2 < tp[ti2].nfields; fi2++) {
@@ -597,54 +563,29 @@ impl ExprInstantiate for ct_ExprInstantiate {
                     if (!sub2) return ps_fail(self->e->wire.sup, "out of memory");
                 }
                 struct AdtTable *w11_adt_122 = symbols::sym_adt(self->e->wire.sym);
-                
                 w11_adt_122->struct_field_at(si2, fi2)->name =
                     tp[ti2].field_at(fi2)->name;
-                    struct AdtTable *w11_adt_123 = symbols::sym_adt(self->e->wire.sym);
-                    
-                w11_adt_123->struct_field_at(si2, fi2)->type = sub2;
-                struct AdtTable *w11_adt_124 = symbols::sym_adt(self->e->wire.sym);
-                
-                w11_adt_124->struct_field_at(si2, fi2)->dims =
+                w11_adt_122->struct_field_at(si2, fi2)->type = sub2;
+                w11_adt_122->struct_field_at(si2, fi2)->dims =
                     tp[ti2].field_at(fi2)->dims;
-                    struct AdtTable *w11_adt_125 = symbols::sym_adt(self->e->wire.sym);
-                    
-                w11_adt_125->struct_field_at(si2, fi2)->is_bitfield =
+                w11_adt_122->struct_field_at(si2, fi2)->is_bitfield =
                     tp[ti2].field_at(fi2)->is_bitfield;
-                    struct AdtTable *w11_adt_126 = symbols::sym_adt(self->e->wire.sym);
-                    
-                w11_adt_126->struct_field_at(si2, fi2)->is_pub =
+                w11_adt_122->struct_field_at(si2, fi2)->is_pub =
                     tp[ti2].field_at(fi2)->is_pub;
                 if (self->e->slices.instantiate->inst_register_nested(sub2, depth + 1) != 0) return -1;
             }
-            struct AdtTable *w11_adt_127 = symbols::sym_adt(self->e->wire.sym);
-            
-            w11_adt_127->struct_at(si2)->nfields = tp[ti2].nfields;
-            struct AdtTable *w11_adt_128 = symbols::sym_adt(self->e->wire.sym);
-            
+            w11_adt_121->struct_at(si2)->nfields = tp[ti2].nfields;
             for (fi2 = 0; fi2 < tp[ti2].nuse; fi2++)
-                w11_adt_128->struct_at(si2)->use[fi2] = tp[ti2].use[fi2];
-                struct AdtTable *w11_adt_129 = symbols::sym_adt(self->e->wire.sym);
-                
-            w11_adt_129->struct_at(si2)->nuse = tp[ti2].nuse;
+                w11_adt_121->struct_at(si2)->use[fi2] = tp[ti2].use[fi2];
+            w11_adt_121->struct_at(si2)->nuse = tp[ti2].nuse;
         }
-        struct AdtTable *w11_adt_130 = symbols::sym_adt(self->e->wire.sym);
-        
-        w11_adt_130->struct_at(si2)->defined = 1;
-        struct AdtTable *w11_adt_131 = symbols::sym_adt(self->e->wire.sym);
-        
-        w11_adt_131->struct_at(si2)->is_pub = tp[ti2].is_pub;
-        struct AdtTable *w11_adt_132 = symbols::sym_adt(self->e->wire.sym);
-        
-        w11_adt_132->struct_at(si2)->declared_here = carried2;
-        struct AdtTable *w11_adt_133 = symbols::sym_adt(self->e->wire.sym);
-        
+        w11_adt_119->struct_at(si2)->defined = 1;
+        w11_adt_119->struct_at(si2)->is_pub = tp[ti2].is_pub;
+        w11_adt_119->struct_at(si2)->declared_here = carried2;
         /* P36 S2a2: the built-in `Drop`/`Handback` flags copy with the template;
            the glue loop skips templates and reads these flags on instances. */
-        w11_adt_133->struct_at(si2)->uses_drop = tp[ti2].uses_drop;
-        struct AdtTable *w11_adt_134 = symbols::sym_adt(self->e->wire.sym);
-        
-        w11_adt_134->struct_at(si2)->uses_handback = tp[ti2].uses_handback;
+        w11_adt_119->struct_at(si2)->uses_drop = tp[ti2].uses_drop;
+        w11_adt_119->struct_at(si2)->uses_handback = tp[ti2].uses_handback;
         /* a `use` clause on a template impl adopts the trait for every matching
            instance, whichever was written first */
         {
@@ -663,7 +604,6 @@ impl ExprInstantiate for ct_ExprInstantiate {
                     if (!cuse) return ps_fail(self->e->wire.sup, "out of memory");
                     if (is_builtin) {
                     struct AdtTable *w11_adt_136 = symbols::sym_adt(self->e->wire.sym);
-                    
                         if (strcmp(im3[ii3].use, "Drop") == 0)
                             w11_adt_136->struct_at(si2)->has_drop_impl = 1;
                         /* Handback has no vptr either; the flag is read by the

@@ -141,7 +141,6 @@ static int mem2_fn_params(struct Arena *ar, struct Symbols *sym, int fi)
     int body;
     if (fi < 0 || fi >= symbols::sym_fns(sym)->nfunc) return -1;
     struct FnRegistry *w11_fns_32 = symbols::sym_fns(sym);
-    
     body = w11_fns_32->fn_at(fi)->body;
     if (body < 0 || body >= ast::arena_nnode(ar)) return -1;
     if ((*ast::arena_node(ar, body)).kind != 3) return -1;
@@ -174,11 +173,9 @@ static int mem2_lhs_escapes(struct Arena *ar, struct Symbols *sym, int lhs)
     k = (*ast::arena_node(ar, lhs)).kind;
     if (k == N_VAR) {
     struct ParseCtx *w11_ctx_91 = symbols::sym_ctx(sym);
-    
         vi = w11_ctx_91->find_var((*ast::arena_node(ar, lhs)).text2);
         if (vi < 0) return 0;
         struct Scope *w11_scope_92 = symbols::sym_scope(sym);
-        
         return w11_scope_92->var_at(vi)->is_global || w11_scope_92->var_at(vi)->is_static;
     }
     return k == N_ARROW || k == N_MEMBER || k == N_INDEX || k == N_DEREF;
@@ -199,11 +196,9 @@ static int mem2_receiver_is_container(struct Arena *ar, struct Symbols *sym, int
     if (recv < 0 || recv >= ast::arena_nnode(ar)) return 0;
     if ((*ast::arena_node(ar, recv)).kind != N_VAR) return 0;
     struct ParseCtx *w11_ctx_93 = symbols::sym_ctx(sym);
-    
     vi = w11_ctx_93->find_var((*ast::arena_node(ar, recv)).text2);
     if (vi < 0) return 0;
     struct Scope *w11_scope_94 = symbols::sym_scope(sym);
-    
     return symbols::ct_is_container_type(w11_scope_94->var_at(vi)->type);
 }
 
@@ -267,7 +262,6 @@ pub int mem2_scan_function(struct Arena *ar, struct Symbols *sym, int fi,
                and stay outside the summary (baseline §5 P5). */
             if ((*ast::arena_node(ar, n)).aux != 0) continue;
             struct FnRegistry *w11_fns_33 = symbols::sym_fns(sym);
-            
             callee = w11_fns_33->find_func((*ast::arena_node(ar, n)).text2);
             if (callee < 0) continue;
             if (mem2_add_call(fi, callee, (int)(*ast::arena_node(ar, n)).line) != 0) return -1;
@@ -345,18 +339,14 @@ pub int mem2_finish_unit(struct Arena *ar, struct Symbols *sym,
         if (w11_fns_34->fn_at(callee)->ntparams > 0) continue;         /* template: pass */
         cparams = mem2_fn_params(ar, sym, callee);
         if (cparams < 0) continue;
-        struct FnRegistry *w11_fns_35 = symbols::sym_fns(sym);
-        
-        for (j = 0; j < w11_fns_35->fn_at(callee)->nparams; j++) {
+        for (j = 0; j < w11_fns_34->fn_at(callee)->nparams; j++) {
             p = mem2_param_node(ar, cparams, j);
             if (p < 0) continue;
             if ((*ast::arena_node(ar, p)).num == 0 && (*ast::arena_node(ar, p)).sflags == 0) continue;
             struct FnRegistry *w11_fns_36 = symbols::sym_fns(sym);
-            
             if ((int)(unsigned char)w11_fns_36->fn_pann(callee, j) == 1) continue;
-            struct FnRegistry *w11_fns_37 = symbols::sym_fns(sym);
              /* borrow */
-            ptype = w11_fns_37->fn_ptype(callee, j);
+            ptype = w11_fns_36->fn_ptype(callee, j);
             if (!ptype || strchr(ptype, '*') == 0) continue;
             /* Opaque C pointers and function-pointer parameters are passed:
                the first is the C-boundary / closure-environment form (the
@@ -371,11 +361,9 @@ pub int mem2_finish_unit(struct Arena *ar, struct Symbols *sym,
             pname = (*ast::arena_node(ar, p)).text2;
             wline = (*ast::arena_node(ar, p)).num;
             if (wline == 0) wline = (*ast::arena_node(ar, p)).sflags;
-            struct FnRegistry *w11_fns_38 = symbols::sym_fns(sym);
-            
             snprintf(msg, sizeof msg,
                      "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'",
-                     w11_fns_38->fn_at(callee)->name, pname ? pname : "?", wline);
+                     w11_fns_36->fn_at(callee)->name, pname ? pname : "?", wline);
             if (check_mode) {
                 diag::ct_sem_error(source::pos_new(mem2_calls[c].line, 1), msg, path);
                 errors++;

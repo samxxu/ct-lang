@@ -361,7 +361,6 @@ pub int emit_link_externs(struct Emitter *self, int prog, int u)
                 const char *tname = lir::lmod_plan_row_text(r);
                 if (node < 0 || node >= symbols::sym_adt(self->env.sym)->nstructs) continue;
                 struct AdtTable *w11_adt_520 = symbols::sym_adt(self->env.sym);
-                
                 fprintf(self->env.out, "extern const struct %s_vtbl %s;\n",
                         tname, ct_export_join(
                             w11_adt_520->struct_at(node)->name,
@@ -384,7 +383,6 @@ pub int vtable_exported(struct Emitter *self, int si, const char *tname)
         t = w11_aliases_521->find_trait(tname);
         if (t < 0 || !symbols::sym_adt(self->env.sym)->traits[t].is_pub) return 0;
         struct AdtTable *w11_adt_522 = symbols::sym_adt(self->env.sym);
-        
         return decl_is_pub(self, N_STRUCT, w11_adt_522->struct_at(si)->name);
     }
 
@@ -614,7 +612,6 @@ static int emit_impls_trait_rows(struct Emitter *self)
             const char *owner;
             mret = (*ast::arena_node(self->env.arena, m)).text3[0] ? (*ast::arena_node(self->env.arena, m)).text3 : (*ast::arena_node(self->env.arena, m)).text;
             struct AdtTable *w11_adt_524 = symbols::sym_adt(self->env.sym);
-            
             /* the parser keys an impl closure by `<Struct>_<Trait>_<method>`,
                the same spelling the definition below takes */
             owner = source::ct_internf("%s_%s_%s",
@@ -656,10 +653,8 @@ static int emit_impls_trait_rows(struct Emitter *self)
                 if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0)
                     fputs("__attribute__((unused)) ", self->env.out);
             }
-            struct AdtTable *w11_adt_525 = symbols::sym_adt(self->env.sym);
-            
             fprintf(self->env.out, "%s(void *self",
-                    ct_export_join3(w11_adt_525->struct_at(si)->name,
+                    ct_export_join3(w11_adt_524->struct_at(si)->name,
                                     tname, mslot));
             k = (*ast::arena_node(self->env.arena, m)).a;
             while (k > 0) {
@@ -717,7 +712,6 @@ static int emit_impls_trait_rows(struct Emitter *self)
                 int last = 0;
                 if (body_hook) {
                 struct AdtTable *w11_adt_526 = symbols::sym_adt(self->env.sym);
-                
                     /* D-034 (I2): the seam key is the emitted symbol, so
                        a duplicate trait name carries its slot suffix here
                        too (the closure key above stays the plain one). */
@@ -757,7 +751,6 @@ static int emit_impls_trait_rows(struct Emitter *self)
             }
         if (strcmp(tname, "Drop") != 0 && strcmp(tname, "Handback") != 0) {
         struct AdtTable *w11_adt_527 = symbols::sym_adt(self->env.sym);
-        
             /* a trait nothing dispatches leaves the table unreferenced; an
                exported one is reachable from the consumer unit instead */
             if (vtable_exported(self, si, tname))
@@ -776,7 +769,6 @@ static int emit_impls_trait_rows(struct Emitter *self)
                 if (!vsl) return self->fail("out of memory");
                 if (u > 0) fputs(",\n", self->env.out);
                 struct AdtTable *w11_adt_528 = symbols::sym_adt(self->env.sym);
-                
                 fprintf(self->env.out, "    .%s = %s", vsl,
                         ct_export_join3(w11_adt_528->struct_at(si)->name,
                                         tname, vsl));
@@ -791,7 +783,6 @@ static int emit_impls_trait_rows(struct Emitter *self)
                     if (!dsl) return self->fail("out of memory");
                     if (u > 0) fputs(",\n", self->env.out);
                     struct AdtTable *w11_adt_529 = symbols::sym_adt(self->env.sym);
-                    
                     fprintf(self->env.out, "    .%s = %s", dsl,
                             ct_export_join3(w11_adt_529->struct_at(si)->name,
                                             tname, dsl));
@@ -841,7 +832,6 @@ static int emit_impls_inherent_rows(struct Emitter *self)
             type_pub = adts[type_adt].is_pub;
         } else {
         struct AdtTable *w11_adt_530 = symbols::sym_adt(self->env.sym);
-        
             tag = w11_adt_530->struct_at(si)->name;
             type_pub = decl_is_pub(self, N_STRUCT, tag);
         }
@@ -978,14 +968,10 @@ pub int emit_impls(struct Emitter *self, int prog)
             if (lir::lmod_plan_row_aux(r) != 3) continue;
             n = lir::lmod_plan_row_node(r);
             struct AdtTable *w11_adt_531 = symbols::sym_adt(self->env.sym);
-            
             si = w11_adt_531->find_struct((*ast::arena_node(self->env.arena, n)).text2);
             if (si < 0) continue;
-            struct AdtTable *w11_adt_532 = symbols::sym_adt(self->env.sym);
-            
-            for (ui = 0; ui < w11_adt_532->struct_at(si)->nuse; ui++) {
+            for (ui = 0; ui < w11_adt_531->struct_at(si)->nuse; ui++) {
             struct AdtTable *w11_adt_533 = symbols::sym_adt(self->env.sym);
-            
                 tname = w11_adt_533->struct_at(si)->use[ui];
                 struct AliasTable *w11_aliases_534 = symbols::sym_aliases(self->env.sym)->table;
                 
@@ -1000,30 +986,22 @@ pub int emit_impls(struct Emitter *self, int prog)
                            struct half. Build it run-scoped. */
                         const char *emsg;
                         struct AdtTable *w11_adt_535 = symbols::sym_adt(self->env.sym);
-                        
                         emsg = source::ct_scratch_fmt(
                                  "trait method '%s' is not implemented for struct '%s'",
                                  symbols::sym_adt(self->env.sym)->traits[ti].m[dm].name, w11_adt_535->struct_at(si)->name);
                         return self->fail_from(n, emsg);
                     }
                     struct TypeTable *w11_types_62 = symbols::sym_types(self->env.sym);
-                    struct AdtTable *w11_adt_536 = symbols::sym_adt(self->env.sym);
-                    
-                    
-                type_index = w11_types_62->find_type(w11_adt_536->struct_at(si)->name);
-                struct AdtTable *w11_adt_537 = symbols::sym_adt(self->env.sym);
-                
+                type_index = w11_types_62->find_type(w11_adt_533->struct_at(si)->name);
                 if (type_index >= 0 && symbols::sym_types(self->env.sym)->types[type_index].kind == 1)
-                    stype = source::ct_scratch_fmt("struct %s", w11_adt_537->struct_at(si)->name);
+                    stype = source::ct_scratch_fmt("struct %s", w11_adt_533->struct_at(si)->name);
                 else
                     stype = source::ct_scratch_dup(w11_adt_533->struct_at(si)->name);
                 for (dm = 0; dm < symbols::sym_adt(self->env.sym)->traits[ti].nm; dm++)
                     if (emit_default_method(self, si, stype, ti, dm, n) != 0) return -1;
-                    struct AdtTable *w11_adt_538 = symbols::sym_adt(self->env.sym);
-                    
                 if (vtable_exported(self, si, tname))
                     fprintf(self->env.out, "const struct %s_vtbl %s = {\n",
-                            tname, ct_export_join(w11_adt_538->struct_at(si)->name,
+                            tname, ct_export_join(w11_adt_533->struct_at(si)->name,
                                                   tname, "_vtable"));
                 else
                     fprintf(self->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n",
@@ -1034,7 +1012,6 @@ pub int emit_impls(struct Emitter *self, int prog)
                     if (!asl) return self->fail("out of memory");
                     if (dm > 0) fputs(",\n", self->env.out);
                     struct AdtTable *w11_adt_539 = symbols::sym_adt(self->env.sym);
-                    
                     fprintf(self->env.out, "    .%s = %s", asl,
                             ct_export_join3(w11_adt_539->struct_at(si)->name,
                                             tname, asl));
@@ -1058,29 +1035,20 @@ pub int emit_impls(struct Emitter *self, int prog)
             int has = 0, fi, used = 0, legacy, host_hidden = 0;
             const char *sname;
             struct AdtTable *w11_adt_540 = symbols::sym_adt(self->env.sym);
-            
             if (!w11_adt_540->struct_at(si)->uses_drop) continue;
-            struct AdtTable *w11_adt_541 = symbols::sym_adt(self->env.sym);
-            
             /* P36 S2a2: a template row (`struct Box<T>`) has no concrete C type,
                so no glue is emitted for it; instances carry the flag instead. */
-            if (w11_adt_541->struct_at(si)->is_template) continue;
-            struct AdtTable *w11_adt_542 = symbols::sym_adt(self->env.sym);
-            
-            legacy = (self->view.cur_unit < 0 || w11_adt_542->struct_at(si)->owner < 0
-                      || w11_adt_542->struct_at(si)->is_inst);
+            if (w11_adt_540->struct_at(si)->is_template) continue;
+            legacy = (self->view.cur_unit < 0 || w11_adt_540->struct_at(si)->owner < 0
+                      || w11_adt_540->struct_at(si)->is_inst);
             if (!legacy) {
             struct AdtTable *w11_adt_543 = symbols::sym_adt(self->env.sym);
-            
                 if (w11_adt_543->struct_at(si)->owner != self->view.cur_unit) continue;
-                struct AdtTable *w11_adt_544 = symbols::sym_adt(self->env.sym);
-                
                 /* an explicit impl owns the body; an impl elsewhere is L48-2
                    and the module layer already refused the build */
-                if (w11_adt_544->struct_at(si)->has_drop_impl) continue;
+                if (w11_adt_543->struct_at(si)->has_drop_impl) continue;
             } else {
             struct AdtTable *w11_adt_545 = symbols::sym_adt(self->env.sym);
-            
                 has = w11_adt_545->struct_at(si)->has_drop_impl;
                 if (!has)
                     for (n = (*ast::arena_node(self->env.arena, prog)).a; n >= 0; n = (*ast::arena_node(self->env.arena, n)).next)
@@ -1089,23 +1057,18 @@ pub int emit_impls(struct Emitter *self, int prog)
                             && strcmp((*ast::arena_node(self->env.arena, n)).text2, "Drop") == 0) has = 1;
                 if (has) continue;
             }
-            struct AdtTable *w11_adt_546 = symbols::sym_adt(self->env.sym);
-            
             /* LANG-27: in build mode every unit carries a static copy of each
                instance's glue (the legacy shape, E48-4). Only the copy in a unit
                that can see the instance's own definition may read its fields;
                elsewhere the host struct is incomplete, so the copy stays an
                empty `(void)_self;` body. Plain structs keep the owner filter
                above and are always visible where their body is written. */
-            if (w11_adt_546->struct_at(si)->is_inst && self->view.cur_unit >= 0) {
+            if (w11_adt_540->struct_at(si)->is_inst && self->view.cur_unit >= 0) {
             struct AdtTable *w11_adt_547 = symbols::sym_adt(self->env.sym);
-            
                 int hi = symbols::sym_adt(self->env.sym)->regs->inst.ct_inst_find(w11_adt_547->struct_at(si)->name);
                 if (hi < 0 || !inst_visible_in_unit(self, hi)) host_hidden = 1;
             }
-            struct AdtTable *w11_adt_548 = symbols::sym_adt(self->env.sym);
-            
-            sname = w11_adt_548->struct_at(si)->name;
+            sname = w11_adt_540->struct_at(si)->name;
             if (legacy)
                 fprintf(self->env.out,
                         "static void __attribute__((unused)) ct_%s_Drop_drop(void *self) {\n",
@@ -1118,11 +1081,9 @@ pub int emit_impls(struct Emitter *self, int prog)
                 continue;
             }
             struct AdtTable *w11_adt_549 = symbols::sym_adt(self->env.sym);
-            
             for (fi = 0; fi < w11_adt_549->struct_at(si)->nfields; fi++) {
                 const char *base;
                 struct AdtTable *w11_adt_550 = symbols::sym_adt(self->env.sym);
-                
                 const char *ft = w11_adt_550->struct_field_at(si, fi)->type;
                 int stars = 0;
                 const char *q;
@@ -1137,13 +1098,9 @@ pub int emit_impls(struct Emitter *self, int prog)
                 }
                 for (q = ft; *q; q++)
                     if (*q == '*') stars++;
-                    struct AdtTable *w11_adt_551 = symbols::sym_adt(self->env.sym);
-                    
                 /* a pointer array has no single child object; leave it to the
                    explicit Drop body */
-                if (stars > 0 && w11_adt_551->struct_field_at(si, fi)->dims[0]) continue;
-                struct AdtTable *w11_adt_552 = symbols::sym_adt(self->env.sym);
-                
+                if (stars > 0 && w11_adt_550->struct_field_at(si, fi)->dims[0]) continue;
                 /* LANG-27: a by-value built-in container releases its elements
                    through its own `release()` (the per-instance helper keeps
                    the `h == 0` guard for zero handles). A container row does
@@ -1152,7 +1109,7 @@ pub int emit_impls(struct Emitter *self, int prog)
                    An explicit `impl Drop` already skipped this whole body, so
                    the author still owns it. An array of containers has no
                    single handle and stays with the explicit Drop body. */
-                if (stars == 0 && !w11_adt_552->struct_field_at(si, fi)->dims[0]
+                if (stars == 0 && !w11_adt_550->struct_field_at(si, fi)->dims[0]
                     && symbols::ct_is_container_type(ft)) {
                     const char *cn = strncmp(ft, "struct ", 7) == 0 ? ft + 7 : ft;
                     bl = strlen(cn);
@@ -1164,7 +1121,6 @@ pub int emit_impls(struct Emitter *self, int prog)
                     ci = symbols::sym_adt(self->env.sym)->regs->inst.ct_inst_find(base);
                     if (ci < 0 || !inst_visible_in_unit(self, ci)) continue;
                     struct AdtTable *w11_adt_553 = symbols::sym_adt(self->env.sym);
-                    
                     fprintf(self->env.out,
                             "    if (_self->%s.h != 0) (void)%s_release(&_self->%s);\n",
                             w11_adt_553->struct_field_at(si, fi)->name,
@@ -1178,15 +1134,10 @@ pub int emit_impls(struct Emitter *self, int prog)
                 while (bl > 0 && (ft[bl - 1] == '*' || ft[bl - 1] == ' ')) bl--;
                 base = source::ct_intern_len(ft, (int)bl);
                 if (!base) return self->fail("out of memory");
-                struct AdtTable *w11_adt_554 = symbols::sym_adt(self->env.sym);
-                
-                ci = w11_adt_554->find_struct(base);
-                struct AdtTable *w11_adt_555 = symbols::sym_adt(self->env.sym);
-                
-                if (ci < 0 || !w11_adt_555->struct_at(ci)->uses_drop) continue;
+                ci = w11_adt_550->find_struct(base);
+                if (ci < 0 || !w11_adt_550->struct_at(ci)->uses_drop) continue;
                 if (stars == 1) {
                 struct AdtTable *w11_adt_556 = symbols::sym_adt(self->env.sym);
-                
                     fprintf(self->env.out, "    if (_self->%s) ct_%s_Drop_drop(_self->%s);\n",
                             w11_adt_556->struct_field_at(si, fi)->name,
                             w11_adt_556->struct_at(ci)->name,
@@ -1194,7 +1145,6 @@ pub int emit_impls(struct Emitter *self, int prog)
                     used = 1;
                 } else if (stars == 0) {
                 struct AdtTable *w11_adt_557 = symbols::sym_adt(self->env.sym);
-                
                     fprintf(self->env.out, "    ct_%s_Drop_drop(&_self->%s);\n",
                             w11_adt_557->struct_at(ci)->name, w11_adt_557->struct_field_at(si, fi)->name);
                     used = 1;
@@ -1265,11 +1215,8 @@ pub int closure_owned(struct Emitter *self, const char *owner, const char *cname
 
     if (strcmp(owner, cname) == 0) return 1;
     struct FnRegistry *w11_fns_161 = symbols::sym_fns(self->env.sym);
-    
     fi = w11_fns_161->find_func(owner);
-    struct FnRegistry *w11_fns_162 = symbols::sym_fns(self->env.sym);
-    
-    if (fi >= 0 && strcmp(w11_fns_162->fn_at(fi)->cname, cname) == 0) return 1;
+    if (fi >= 0 && strcmp(w11_fns_161->fn_at(fi)->cname, cname) == 0) return 1;
     /* A closure inside a namespaced function records the short name, while the
        function is written under its mangled C spelling (`ns_apply`). Without
        this branch the lookup misses and the products are silently dropped,
@@ -1292,12 +1239,9 @@ pub int elem_plain_owner(struct Emitter *self, const char *ctype)
     base = ctype + 7;
     if (symbols::sym_adt(self->env.sym)->regs->inst.ct_inst_find(base) >= 0) return -1;
     struct AdtTable *w11_adt_558 = symbols::sym_adt(self->env.sym);
-    
     si = w11_adt_558->find_struct(base);
     if (si < 0) return -1;
-    struct AdtTable *w11_adt_559 = symbols::sym_adt(self->env.sym);
-    
-    return w11_adt_559->struct_at(si)->owner;
+    return w11_adt_558->struct_at(si)->owner;
 }
 
 /* PH-88: one node kind; the dispatcher read `kind` once. */
@@ -1388,7 +1332,6 @@ pub int em_decl_global(struct Emitter *self, int n, int ind, int with_semi, int 
         fputs(" = { ", self->env.out);
         if (self->gen.init->emit_vptr_items("", (*ast::arena_node(self->env.arena, n)).text) != 0) return -1;
         struct AdtTable *w11_adt_560 = symbols::sym_adt(self->env.sym);
-        
         if (self->gen.init->emit_field_vptrs(w11_adt_560->find_struct(strncmp((*ast::arena_node(self->env.arena, n)).text, "struct ", 7) == 0
                     ? (*ast::arena_node(self->env.arena, n)).text + 7 : (*ast::arena_node(self->env.arena, n)).text),
                 self->gen.init->type_has_vptr((*ast::arena_node(self->env.arena, n)).text), 0) != 0) return -1;
@@ -1409,13 +1352,10 @@ pub int em_decl_struct(struct Emitter *self, int n, int ind, int with_semi, int 
 
     int si, u;
     struct AdtTable *w11_adt_561 = symbols::sym_adt(self->env.sym);
-    
     /* Phase 29: a template emits nothing; its instances have their own
        rows and their own writer (`emit_struct_insts`). */
     si = w11_adt_561->find_struct((*ast::arena_node(self->env.arena, n)).text2);
-    struct AdtTable *w11_adt_562 = symbols::sym_adt(self->env.sym);
-    
-    if (si >= 0 && w11_adt_562->struct_at(si)->is_template) return 0;
+    if (si >= 0 && w11_adt_561->struct_at(si)->is_template) return 0;
     /* Phase 29: a field of an instance type needs that instance's
        definition first (`struct Bag { Vec<int> items; }`). */
     for (u = (*ast::arena_node(self->env.arena, n)).a; u >= 0; u = (*ast::arena_node(self->env.arena, u)).next) {
@@ -1445,14 +1385,11 @@ pub int em_decl_struct(struct Emitter *self, int n, int ind, int with_semi, int 
         fputs(";\n", self->env.out);
     }
     struct AdtTable *w11_adt_563 = symbols::sym_adt(self->env.sym);
-    
     si = w11_adt_563->find_struct((*ast::arena_node(self->env.arena, n)).text2);
     if (si >= 0) {
     struct AdtTable *w11_adt_564 = symbols::sym_adt(self->env.sym);
-    
         for (u = 0; u < w11_adt_564->struct_at(si)->nuse; u++) {
         struct AdtTable *w11_adt_565 = symbols::sym_adt(self->env.sym);
-        
             const char *use = w11_adt_565->struct_at(si)->use[u];
             size_t ul = strlen(use);
             char *low = source::ct_scratch_alloc((int)ul + 1);
@@ -1749,7 +1686,6 @@ pub int emit_default_method(struct Emitter *e, int si, const char *stype, int ti
     fld = default_missing_field_text(e->env.arena, sig->body, e->env.sym, si);
     if (fld) {
     struct AdtTable *w11_adt_566 = symbols::sym_adt(e->env.sym);
-    
         /* S1a-0 C2n-3: five symbols, each up to 159 bytes; the old 512-byte
            row could still cut the tail. */
         msg = source::ct_scratch_fmt(
@@ -1763,7 +1699,6 @@ pub int emit_default_method(struct Emitter *e, int si, const char *stype, int ti
         if (!dslot) return e->fail("out of memory");
         fprintf(e->env.out, "static %s ", sig->ret);
         struct AdtTable *w11_adt_567 = symbols::sym_adt(e->env.sym);
-        
         fprintf(e->env.out, "%s(void *self",
                 ct_export_join3(w11_adt_567->struct_at(si)->name,
                                 symbols::sym_adt(e->env.sym)->traits[ti].name, dslot));
@@ -1955,20 +1890,15 @@ pub int inst_emit_one(struct Emitter *self, int ii)
         }
     }
     struct AdtTable *w11_adt_568 = symbols::sym_adt(self->env.sym);
-    
     ti = w11_adt_568->find_struct(insts[ii].name);
     if (ti < 0) return 0;
     insts[ii].emitted = 1;
-    struct AdtTable *w11_adt_569 = symbols::sym_adt(self->env.sym);
-    
-    fprintf(self->env.out, "struct %s {\n", w11_adt_569->struct_at(ti)->name);
+    fprintf(self->env.out, "struct %s {\n", w11_adt_568->struct_at(ti)->name);
     struct AdtTable *w11_adt_570 = symbols::sym_adt(self->env.sym);
-    
     for (j = 0; j < w11_adt_570->struct_at(ti)->nfields; j++) {
         fputs("    ", self->env.out);
         {
         struct AdtTable *w11_adt_571 = symbols::sym_adt(self->env.sym);
-        
             const char *ft = w11_adt_571->struct_field_at(ti, j)->type;
             if (strchr(ft, '<')) {
                 char *res = (char *)malloc(TEXT_LIMIT);
@@ -1978,18 +1908,13 @@ pub int inst_emit_one(struct Emitter *self, int ii)
                 }
                 free(res);
             }
-            struct AdtTable *w11_adt_572 = symbols::sym_adt(self->env.sym);
-            
             fprintf(self->env.out, "%s %s%s;\n", ft,
-                    w11_adt_572->struct_field_at(ti, j)->name,
-                    w11_adt_572->struct_field_at(ti, j)->dims);
+                    w11_adt_571->struct_field_at(ti, j)->name,
+                    w11_adt_571->struct_field_at(ti, j)->dims);
         }
     }
-    struct AdtTable *w11_adt_573 = symbols::sym_adt(self->env.sym);
-    
-    for (v = 0; v < w11_adt_573->struct_at(ti)->nuse; v++) {
+    for (v = 0; v < w11_adt_570->struct_at(ti)->nuse; v++) {
     struct AdtTable *w11_adt_574 = symbols::sym_adt(self->env.sym);
-    
         const char *use = w11_adt_574->struct_at(ti)->use[v];
         size_t ul = strlen(use);
         char *low = source::ct_scratch_alloc((int)ul + 1);
@@ -2024,11 +1949,9 @@ pub int inst_layout_closure(struct Emitter *self, int ii, int depth)
             ins[ii].name));
     g_inst_layout_state[ii] = 1;
     struct AdtTable *w11_adt_575 = symbols::sym_adt(self->env.sym);
-    
     ti = w11_adt_575->find_struct(ins[ii].name);
     if (ti >= 0) {
     struct AdtTable *w11_adt_576 = symbols::sym_adt(self->env.sym);
-    
         for (j = 0; j < w11_adt_576->struct_at(ti)->nfields; j++)
             if (type_layout_closure(self, w11_adt_576->struct_field_at(ti, j)->type,
                                     depth + 1) != 0)
@@ -2109,7 +2032,6 @@ pub int preemit_adt_payload(struct Emitter *self, int adi)
             const char *ft = adts[adi].variants[v].fields[f].type;
             if (ft && !strchr(ft, '*') && !strchr(ft, '[')) {
             struct AdtTable *w11_adt_577 = symbols::sym_adt(self->env.sym);
-            
                 int dep = w11_adt_577->adt_from_type(ft);
                 if (dep >= 0 && dep != adi && dep < nadts
                     && adts[dep].tmpl >= 0 && !adts[dep].emitted)
@@ -2203,14 +2125,11 @@ pub int shell_preemit(struct Emitter *self, int ii, int depth)
             ins[ii].name));
     self->hoist.shell_emit_state[ii] = 1;
     struct AdtTable *w11_adt_578 = symbols::sym_adt(self->env.sym);
-    
     ti = w11_adt_578->find_struct(ins[ii].name);
     if (ti >= 0) {
     struct AdtTable *w11_adt_579 = symbols::sym_adt(self->env.sym);
-    
         for (j = 0; j < w11_adt_579->struct_at(ti)->nfields; j++) {
         struct AdtTable *w11_adt_580 = symbols::sym_adt(self->env.sym);
-        
             int dep = type_inst_index(self->env.sym, w11_adt_580->struct_field_at(ti, j)->type);
             if (dep >= 0 && shell_preemit(self, dep, depth + 1) != 0) return -1;
         }
@@ -2228,7 +2147,6 @@ pub int type_layout_closure(struct Emitter *self, const char *type, int depth)
 
     if (!type || !type[0] || strchr(type, '*') || strchr(type, '(')) return 0;
     struct AdtTable *w11_adt_581 = symbols::sym_adt(self->env.sym);
-    
     ai = w11_adt_581->adt_from_type(type);
     if (ai >= 0) return adt_layout_closure(self, ai, depth);
     ii = type_inst_index(self->env.sym, type);
@@ -2260,7 +2178,6 @@ static int emit_inherent_proto_one(struct Emitter *self, int n)
     } else {
         if (si < 0 || si >= symbols::sym_adt(self->env.sym)->nstructs) return 0;
         struct AdtTable *w11_adt_582 = symbols::sym_adt(self->env.sym);
-        
         tagp = w11_adt_582->struct_at(si)->name;
     }
     for (m = (*ast::arena_node(self->env.arena, n)).a; m >= 0; m = (*ast::arena_node(self->env.arena, m)).next) {

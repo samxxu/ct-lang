@@ -161,18 +161,13 @@ pub const char *ctype_var(struct Expr *self, int n, int *array_depth, int depth)
     int i;
     (void)depth;
     struct ParseCtx *w11_ctx_55 = symbols::sym_ctx(self->wire.sym);
-    
     i = w11_ctx_55->find_var((*ast::arena_node(self->wire.arena, n)).text2);
     if (i < 0) return (const char *)0;
     struct Scope *w11_scope_56 = symbols::sym_scope(self->wire.sym);
-    
     ty = self->slices.static_type->ctype_expand_text(w11_scope_56->var_at(i)->type, 0);
     if (!ty) return (const char *)0;
-    struct Scope *w11_scope_57 = symbols::sym_scope(self->wire.sym);
-    
-    if (w11_scope_57->var_at(i)->is_array) {
+    if (w11_scope_56->var_at(i)->is_array) {
     struct Scope *w11_scope_58 = symbols::sym_scope(self->wire.sym);
-    
         for (dim = w11_scope_58->var_at(i)->dims; *dim; dim++)
             if (*dim == '[') (*array_depth)++;
     }
@@ -276,23 +271,15 @@ pub const char *ctype_member_or_arrow(struct Expr *self, int n, int *array_depth
     ty = tmp;
     if (strncmp(ty, "struct ", 7) == 0) ty += 7;
     struct AdtTable *w11_adt_23 = symbols::sym_adt(self->wire.sym);
-    
     si = w11_adt_23->find_struct(ty);
     if (si < 0) return (const char *)0;
-    struct AdtTable *w11_adt_24 = symbols::sym_adt(self->wire.sym);
-    
-    for (i = 0; i < w11_adt_24->struct_at(si)->nfields; i++) {
+    for (i = 0; i < w11_adt_23->struct_at(si)->nfields; i++) {
     struct AdtTable *w11_adt_25 = symbols::sym_adt(self->wire.sym);
-    
         if (strcmp(w11_adt_25->struct_field_at(si, i)->name,
                    (*ast::arena_node(self->wire.arena, n)).text2) != 0) continue;
-                   struct AdtTable *w11_adt_26 = symbols::sym_adt(self->wire.sym);
-                   
-        f = self->slices.static_type->ctype_expand_text(w11_adt_26->struct_field_at(si, i)->type, 0);
+        f = self->slices.static_type->ctype_expand_text(w11_adt_25->struct_field_at(si, i)->type, 0);
         if (!f) return (const char *)0;
-        struct AdtTable *w11_adt_27 = symbols::sym_adt(self->wire.sym);
-        
-        for (ty = w11_adt_27->struct_field_at(si, i)->dims; *ty; ty++)
+        for (ty = w11_adt_25->struct_field_at(si, i)->dims; *ty; ty++)
             if (*ty == '[') (*array_depth)++;
         return f;
     }
@@ -326,24 +313,18 @@ pub const char *ctype_call(struct Expr *self, int n, int *array_depth, int depth
         return self->slices.static_type->fnptr_ret_text(tmp);
     }
     struct FnRegistry *w11_fns_22 = symbols::sym_fns(self->wire.sym);
-    
     i = w11_fns_22->resolve_func((*ast::arena_node(self->wire.arena, n)).text2);
     if (i >= 0) {
     struct FnRegistry *w11_fns_23 = symbols::sym_fns(self->wire.sym);
-    
         if (!w11_fns_23->fn_at(i)->ret[0] || strcmp(w11_fns_23->fn_at(i)->ret, "void") == 0)
             return (const char *)0;
-            struct FnRegistry *w11_fns_24 = symbols::sym_fns(self->wire.sym);
-            
-        return self->slices.static_type->ctype_expand_text(w11_fns_24->fn_at(i)->ret, 0);
+        return self->slices.static_type->ctype_expand_text(w11_fns_23->fn_at(i)->ret, 0);
     }
     struct ParseCtx *w11_ctx_59 = symbols::sym_ctx(self->wire.sym);
-    
     /* `fp()` on a function-pointer variable (a plain name). */
     i = w11_ctx_59->find_var((*ast::arena_node(self->wire.arena, n)).text2);
     if (i < 0) return (const char *)0;
     struct Scope *w11_scope_60 = symbols::sym_scope(self->wire.sym);
-    
     tmp = self->slices.static_type->ctype_expand_text(w11_scope_60->var_at(i)->type, 0);
     if (!tmp) return (const char *)0;
     return self->slices.static_type->fnptr_ret_text(tmp);
@@ -600,7 +581,6 @@ impl ExprStaticType for ct_ExprStaticType {
                 const char *tok = source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream),
                                                               lex::ts_text_len(&self->e->wire.stream));
                                                               struct ParseCtx *w11_ctx_61 = symbols::sym_ctx(self->e->wire.sym);
-                                                              
                 const char *cn = tok ? w11_ctx_61->var_cname_text(tok) : (const char *)0;
                 if (cn)
                     dim = source::ct_internf("[%s]", cn);
@@ -692,7 +672,6 @@ impl ExprStaticType for ct_ExprStaticType {
         if (lex::ts_peek(&self->e->wire.stream) == T_ID) {
         struct BareTable *w11_bares_4 = symbols::sym_bares(self->e->wire.sym);
         struct TypeTable *w11_types_5 = symbols::sym_types(self->e->wire.sym);
-        
             const char *rtn;
             /* DOC-87 Stage 2: `core::Vec v;` in a statement position. The
                declaration lookahead reads one name, so walk an `ns::` prefix to
@@ -792,8 +771,6 @@ impl ExprStaticType for ct_ExprStaticType {
                 }
                 struct FnRegistry *w11_fns_25 = symbols::sym_fns(self->e->wire.sym);
                 struct ParseCtx *w11_ctx_62 = symbols::sym_ctx(self->e->wire.sym);
-                
-                
                 if (!caps && w11_ctx_62->find_var(lex::ts_tok_cstr(&self->e->wire.stream)) < 0
                     && w11_fns_25->find_func(lex::ts_tok_cstr(&self->e->wire.stream)) < 0) {
                     ps_lex_next(self->e->wire.sup);
@@ -887,23 +864,14 @@ impl ExprStaticType for ct_ExprStaticType {
         base = source::ct_intern_len(base, (int)n);
         if (!base) return 0;
         struct AdtTable *w11_adt_29 = symbols::sym_adt(self->e->wire.sym);
-        
         s = w11_adt_29->find_struct(base);
         if (s < 0) return 0;
-        struct AdtTable *w11_adt_30 = symbols::sym_adt(self->e->wire.sym);
-        
-        for (fi = 0; fi < w11_adt_30->struct_at(s)->nfields; fi++) {
+        for (fi = 0; fi < w11_adt_29->struct_at(s)->nfields; fi++) {
         struct AdtTable *w11_adt_31 = symbols::sym_adt(self->e->wire.sym);
-        
             if (strcmp(w11_adt_31->struct_field_at(s, fi)->name, field) != 0) continue;
-            struct AdtTable *w11_adt_32 = symbols::sym_adt(self->e->wire.sym);
-            
-            if (strstr(w11_adt_32->struct_field_at(s, fi)->type, "(*")) return 1;
+            if (strstr(w11_adt_31->struct_field_at(s, fi)->type, "(*")) return 1;
             struct TypeTable *w11_types_6 = symbols::sym_types(self->e->wire.sym);
-            struct AdtTable *w11_adt_33 = symbols::sym_adt(self->e->wire.sym);
-            
-            
-            ti = w11_types_6->find_type(w11_adt_33->struct_field_at(s, fi)->type);
+            ti = w11_types_6->find_type(w11_adt_31->struct_field_at(s, fi)->type);
             return (ti >= 0 && symbols::sym_types(self->e->wire.sym)->types[ti].kind == 4);
         }
         return 0;
@@ -923,7 +891,6 @@ impl ExprStaticType for ct_ExprStaticType {
             return ast::strpool_at( (int)(*ast::arena_node(self->e->wire.arena, n)).num)[0] == '\'';
         }
         struct ParseCtx *w11_ctx_63 = symbols::sym_ctx(self->e->wire.sym);
-        
         if (k == N_VAR) return w11_ctx_63->is_const_name((*ast::arena_node(self->e->wire.arena, n)).text2);
         if (k == N_UNARY)
             return ((*ast::arena_node(self->e->wire.arena, n)).aux == U_NEG || (*ast::arena_node(self->e->wire.arena, n)).aux == U_NOT
@@ -963,7 +930,6 @@ impl ExprStaticType for ct_ExprStaticType {
             }
         }
         struct TypeTable *w11_types_7 = symbols::sym_types(self->e->wire.sym);
-        
         if (bare && (target = w11_types_7->type_target_text(name)) != 0)
             return self->e->slices.static_type->ctype_expand_text(target, depth + 1);
         return name;
@@ -1188,11 +1154,8 @@ impl ExprStaticType for ct_ExprStaticType {
         if (r != 2) return r;
         if (strncmp(fb, "struct", 6) != 0 || strncmp(ab, "struct", 6) != 0) return 2;
         struct AdtTable *w11_adt_34 = symbols::sym_adt(self->e->wire.sym);
-        
         fs = w11_adt_34->find_struct(fb + 6);
-        struct AdtTable *w11_adt_35 = symbols::sym_adt(self->e->wire.sym);
-        
-        as = w11_adt_35->find_struct(ab + 6);
+        as = w11_adt_34->find_struct(ab + 6);
         if (fs < 0 || as < 0) return -1;
         return fs == as ? 0 : 1;
     }
@@ -1205,7 +1168,6 @@ impl ExprStaticType for ct_ExprStaticType {
     const char *expr_fnptr_sig(int e)
     {
     struct FnRegistry *w11_fns_28 = symbols::sym_fns(self->e->wire.sym);
-    
         int k, vi, fi, i, n;
         const char *name;
         char *buf;
@@ -1222,7 +1184,6 @@ impl ExprStaticType for ct_ExprStaticType {
             /* a bare function name is emitted as an N_RAW carrying its C name */
             name = (*ast::arena_node(self->e->wire.arena, e)).text;
             struct FnRegistry *w11_fns_26 = symbols::sym_fns(self->e->wire.sym);
-            
             fi = w11_fns_26->find_func(name);
             if (fi < 0) return (const char *)0;
             goto named_func;
@@ -1230,37 +1191,28 @@ impl ExprStaticType for ct_ExprStaticType {
         if (k != N_VAR) return (const char *)0;
         name = (*ast::arena_node(self->e->wire.arena, e)).text2;
         struct ParseCtx *w11_ctx_64 = symbols::sym_ctx(self->e->wire.sym);
-        
         vi = w11_ctx_64->find_var(name);
         if (vi >= 0) {
         struct Scope *w11_scope_65 = symbols::sym_scope(self->e->wire.sym);
-        
             if (w11_scope_65->var_at(vi)->is_closure) return (const char *)0;
-            struct Scope *w11_scope_66 = symbols::sym_scope(self->e->wire.sym);
-            
-            if (w11_scope_66->var_at(vi)->type
-                && strstr(w11_scope_66->var_at(vi)->type, "(*)"))
-                return w11_scope_66->var_at(vi)->type;
+            if (w11_scope_65->var_at(vi)->type
+                && strstr(w11_scope_65->var_at(vi)->type, "(*)"))
+                return w11_scope_65->var_at(vi)->type;
             return (const char *)0;
         }
-        struct FnRegistry *w11_fns_27 = symbols::sym_fns(self->e->wire.sym);
-        
-        fi = w11_fns_27->find_func(name);
+        fi = w11_fns_28->find_func(name);
         if (fi < 0) return (const char *)0;
     named_func:
         if (w11_fns_28->fn_at(fi)->variadic) return (const char *)0;
         n = w11_fns_28->fn_at(fi)->nparams;
         for (i = 0; i < n; i++) {
         struct FnRegistry *w11_fns_29 = symbols::sym_fns(self->e->wire.sym);
-        
             /* pann 1 is `borrow`: it changes no C signature, so the address of
                such a function is still spellable. Only `ref` / `out` add the
                pointer the C function-pointer type cannot express. */
             if (w11_fns_29->fn_pann(fi, i) == 2
                 || w11_fns_29->fn_pann(fi, i) == 3) return (const char *)0;
-                struct FnRegistry *w11_fns_30 = symbols::sym_fns(self->e->wire.sym);
-                
-            if (w11_fns_30->fn_pdim(fi, i) && w11_fns_30->fn_pdim(fi, i)[0])
+            if (w11_fns_29->fn_pdim(fi, i) && w11_fns_29->fn_pdim(fi, i)[0])
                 return (const char *)0;
         }
         if (source::ct_text_init(&buf, &cap, 64) != 0) return (const char *)0;
@@ -1270,7 +1222,6 @@ impl ExprStaticType for ct_ExprStaticType {
         for (i = 0; i < n; i++) {
             if (i > 0 && source::ct_text_cat(&buf, &cap, ", ") != 0) goto fail;
             struct FnRegistry *w11_fns_31 = symbols::sym_fns(self->e->wire.sym);
-            
             if (source::ct_text_cat(&buf, &cap,
                                       w11_fns_31->fn_ptype(fi, i)) != 0)
                 goto fail;

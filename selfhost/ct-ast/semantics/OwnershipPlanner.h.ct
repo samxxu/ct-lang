@@ -686,7 +686,6 @@ pub int adt_own_kind(struct ct_OwnHost *self, const char *type, int depth)
     if (base && (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0)) return 1;
     if (base && self->is_builtin_box(base)) return 1;
     struct AdtTable *w11_adt_313 = symbols::sym_adt(self->sym);
-    
     ai = w11_adt_313->adt_from_type(type);
     if (ai >= 0 && adt_owns(self, ai, depth + 1)) return 1;
     return 0;
@@ -814,7 +813,6 @@ pub int sb_assign(struct ct_OwnHost *self, int n, int ind)
        the old). A container local still releases explicitly (unchanged). */
     if (!kind) {
     struct AdtTable *w11_adt_314 = symbols::sym_adt(self->sym);
-    
         ai = w11_adt_314->adt_from_type(t);
         if (ai < 0 || !adt_owns(self, ai, 0)) return 0;
     }
@@ -943,7 +941,6 @@ pub int sb_decl(struct ct_OwnHost *self, int n, int ind)
     tp = (*ast::arena_node(self->arena, n)).text;
     kind = symbols::ct_is_string_value_type(tp);
     struct AdtTable *w11_adt_315 = symbols::sym_adt(self->sym);
-    
     /* LANG-29 S2 / B3: an ADT local is an owning binding; a match binding
        (aux 3) owns its payload copy for every owning payload type, including
        the containers and Box that an ordinary local still releases explicitly. */
@@ -962,10 +959,8 @@ pub int sb_decl(struct ct_OwnHost *self, int n, int ind)
     cborrow = 0;
     if (cont) {
     struct ParseCtx *w11_ctx_363 = symbols::sym_ctx(self->sym);
-    
         int vi = w11_ctx_363->find_var((*ast::arena_node(self->arena, n)).text2);
         struct Scope *w11_scope_364 = symbols::sym_scope(self->sym);
-        
         cborrow = ((*ast::arena_node(self->arena, n)).sflags & 2) != 0
                   || (vi >= 0 && w11_scope_364->var_at(vi)->cview);
     }
@@ -1120,15 +1115,11 @@ pub const char *sb_expr_type_text(struct ct_OwnHost *self, int n)
             return sb_norm_text(self, sb_local_at(i)->type);
         }
         struct ParseCtx *w11_ctx_365 = symbols::sym_ctx(self->sym);
-        
         i = w11_ctx_365->find_var((*ast::arena_node(self->arena, n)).text2);
         if (i >= 0) {
         struct Scope *w11_scope_366 = symbols::sym_scope(self->sym);
-        
             if (sb_is_tparam(self, w11_scope_366->var_at(i)->type)) own_state()->hitparam = 1;
-            struct Scope *w11_scope_367 = symbols::sym_scope(self->sym);
-            
-            return sb_norm_text(self, w11_scope_367->var_at(i)->type);
+            return sb_norm_text(self, w11_scope_366->var_at(i)->type);
         }
         return (const char *)0;
     }
@@ -1140,28 +1131,21 @@ pub const char *sb_expr_type_text(struct ct_OwnHost *self, int n)
         is_ptr = (k == N_ARROW);
         if (!semantics::tc_concrete_struct_text(self->ty, t, &sname, &is_ptr)) return (const char *)0;
         struct AdtTable *w11_adt_316 = symbols::sym_adt(self->sym);
-        
         si = w11_adt_316->find_struct(sname);
         if (si < 0) return (const char *)0;
-        struct AdtTable *w11_adt_317 = symbols::sym_adt(self->sym);
-        
-        for (fi = 0; fi < w11_adt_317->struct_at(si)->nfields; fi++)
-            if (strcmp(w11_adt_317->struct_field_at(si, fi)->name,
+        for (fi = 0; fi < w11_adt_316->struct_at(si)->nfields; fi++)
+            if (strcmp(w11_adt_316->struct_field_at(si, fi)->name,
                        (*ast::arena_node(self->arena, n)).text2) == 0) {
                        struct AdtTable *w11_adt_318 = symbols::sym_adt(self->sym);
-                       
                 if (w11_adt_318->struct_field_at(si, fi)->dims[0]) return (const char *)0;
-                struct AdtTable *w11_adt_319 = symbols::sym_adt(self->sym);
-                
                 /* an instance row carries substituted field types; the
                    template row keeps `T` / `V`, which is how a container
                    element assignment is recognised */
-                if (w11_adt_319->struct_at(si)->is_inst) {
+                if (w11_adt_318->struct_at(si)->is_inst) {
                     int i2, nt;
                     struct StructInst *ins2 = symbols::sym_adt(self->sym)->regs->inst.ct_insts(&nt);
                     int k2 = -1;
                     struct AdtTable *w11_adt_320 = symbols::sym_adt(self->sym);
-                    
                     if (ins2)
                         k2 = symbols::sym_adt(self->sym)->regs->inst.ct_inst_find(w11_adt_320->struct_at(si)->name);
                     if (k2 >= 0) {
@@ -1177,9 +1161,7 @@ pub const char *sb_expr_type_text(struct ct_OwnHost *self, int n)
                         (void)i2;
                     }
                 }
-                struct AdtTable *w11_adt_321 = symbols::sym_adt(self->sym);
-                
-                return sb_norm_text(self, w11_adt_321->struct_field_at(si, fi)->type);
+                return sb_norm_text(self, w11_adt_318->struct_field_at(si, fi)->type);
             }
         return (const char *)0;
     }
@@ -1265,10 +1247,8 @@ pub int sb_field_key(struct ct_OwnHost *self, int lhs, const char **base,
         return 1;
     }
     struct ParseCtx *w11_ctx_368 = symbols::sym_ctx(self->sym);
-    
     vi = w11_ctx_368->find_var(*base);
     struct Scope *w11_scope_369 = symbols::sym_scope(self->sym);
-    
     if (vi >= 0 && w11_scope_369->var_at(vi)->is_global) {
         *owner = -1;
         return 1;
@@ -1441,7 +1421,6 @@ pub const char *sb_life_prefix_text(struct ct_OwnHost *self, const char *type)
     base = adt_base_type_text(self, type);
     if (sb_life_prefix_base(self, base)) return base;
     struct AdtTable *w11_adt_322 = symbols::sym_adt(self->sym);
-    
     ai = w11_adt_322->adt_from_type(type);
     if (ai < 0 || !adt_owns(self, ai, 0)) return 0;
     adts = symbols::sym_adt(self->sym)->regs->adt.ct_adts(&n);
@@ -1590,24 +1569,16 @@ pub void sb_mark_aggregate(struct ct_OwnHost *self, int decl)
     if (strncmp(txt, "struct ", 7) == 0) txt += 7;
     while (*txt == ' ') txt++;
     struct AdtTable *w11_adt_323 = symbols::sym_adt(self->sym);
-    
     si = w11_adt_323->find_struct(txt);
     if (si < 0) return;
     owner = sb_local_len() - 1;
     if (owner < 0) return;
-    struct AdtTable *w11_adt_324 = symbols::sym_adt(self->sym);
-    
-    for (fi = 0; fi < w11_adt_324->struct_at(si)->nfields; fi++) {
+    for (fi = 0; fi < w11_adt_323->struct_at(si)->nfields; fi++) {
     struct AdtTable *w11_adt_325 = symbols::sym_adt(self->sym);
-    
         if (w11_adt_325->struct_field_at(si, fi)->dims[0]) continue;
-        struct AdtTable *w11_adt_326 = symbols::sym_adt(self->sym);
-        
-        if (!symbols::ct_is_string_value_type(w11_adt_326->struct_field_at(si, fi)->type))
+        if (!symbols::ct_is_string_value_type(w11_adt_325->struct_field_at(si, fi)->type))
             continue;
-            struct AdtTable *w11_adt_327 = symbols::sym_adt(self->sym);
-            
-        sb_field_mark(self, sb_local_at(owner)->name, w11_adt_327->struct_field_at(si, fi)->name, owner);
+        sb_field_mark(self, sb_local_at(owner)->name, w11_adt_325->struct_field_at(si, fi)->name, owner);
     }
 }
 pub const char *sb_norm_own_type_text(struct ct_OwnHost *self, const char *t)
@@ -1617,7 +1588,6 @@ pub const char *sb_norm_own_type_text(struct ct_OwnHost *self, const char *t)
     (void)self;
     if (strncmp(t, "struct ", 7) == 0) return t;
     struct AdtTable *w11_adt_328 = symbols::sym_adt(self->sym);
-    
     ai = w11_adt_328->adt_from_type(t);
     if (ai < 0) return t;
     adts = symbols::sym_adt(self->sym)->regs->adt.ct_adts(&n);
@@ -1654,14 +1624,11 @@ pub int sb_owning_struct_type(struct ct_OwnHost *self, const char *type)
     if (!semantics::tc_concrete_struct_text(self->ty, t, &sname, &is_ptr)) return 0;
     if (is_ptr) return 0;
     struct AdtTable *w11_adt_329 = symbols::sym_adt(self->sym);
-    
     si = w11_adt_329->find_struct(sname);
     if (si < 0) return 0;
-    struct AdtTable *w11_adt_330 = symbols::sym_adt(self->sym);
-    
-    for (fi = 0; fi < w11_adt_330->struct_at(si)->nfields; fi++)
-        if (!w11_adt_330->struct_field_at(si, fi)->dims[0]
-            && symbols::ct_is_string_value_type(w11_adt_330->struct_field_at(si, fi)->type))
+    for (fi = 0; fi < w11_adt_329->struct_at(si)->nfields; fi++)
+        if (!w11_adt_329->struct_field_at(si, fi)->dims[0]
+            && symbols::ct_is_string_value_type(w11_adt_329->struct_field_at(si, fi)->type))
             return 1;
     return 0;
 }
@@ -1709,7 +1676,6 @@ pub int sb_push_params(struct ct_OwnHost *self, int first, int anon)
             }
             if ((*ast::arena_node(self->arena, p)).aux != 2 && (*ast::arena_node(self->arena, p)).aux != 3) {
             struct AdtTable *w11_adt_331 = symbols::sym_adt(self->sym);
-            
                 /* LANG-29 S2 / B3: a by-value ADT parameter owns a reference
                    for the duration of the body, exactly like a String one. */
                 ai2 = strchr((*ast::arena_node(self->arena, p)).text, '*')
@@ -1961,12 +1927,10 @@ static int sb_ret_place_unsafe(struct ct_OwnHost *self, int n)
             return own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNSAFE(), 0, 0);
         }
         struct ParseCtx *w11_ctx_370 = symbols::sym_ctx(self->sym);
-        
         vi = w11_ctx_370->find_var((*ast::arena_node(self->arena, n)).text2);
         if (vi < 0)   /* not a tracked variable: leave it alone */
             return own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNTRACKED(), 0, 0);
             struct Scope *w11_scope_371 = symbols::sym_scope(self->sym);
-            
         if (w11_scope_371->var_at(vi)->is_fnparam
             || w11_scope_371->var_at(vi)->is_param
             || w11_scope_371->var_at(vi)->is_global
@@ -2008,7 +1972,6 @@ pub int sb_value_type_owns(struct ct_OwnHost *self, const char *type)
        them exactly like a `String` handle. */
     if (sb_payload_autodrop_type(self, type)) return 1;
     struct AdtTable *w11_adt_332 = symbols::sym_adt(self->sym);
-    
     ai = w11_adt_332->adt_from_type(type);
     return ai >= 0 && adt_owns(self, ai, 0);
 }

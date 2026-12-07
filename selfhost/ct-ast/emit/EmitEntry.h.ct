@@ -295,16 +295,13 @@ static int ee_struct_header_form(struct ct_EmitCtx *self, int si)
     int u;
     if (si < 0 || si >= symbols::sym_adt(self->sym)->nstructs) return 2;
     struct AdtTable *w11_adt_583 = symbols::sym_adt(self->sym);
-    
     sd = w11_adt_583->struct_at(si);
     if (!sd || sd->is_template) return 2;
     u = sd->owner;
     if (!sd->is_pub || u < 0 || u >= self->program->unit_table.nunits
         || !self->program->unit_table.units[u].is_hdr)
         return 2;
-        struct AdtTable *w11_adt_584 = symbols::sym_adt(self->sym);
-        
-    if (w11_adt_584->struct_mixed_vis(si)) return 0;
+    if (w11_adt_583->struct_mixed_vis(si)) return 0;
     return 1;
 }
 
@@ -359,12 +356,9 @@ static int ct_type_uses_layer(struct ct_EmitCtx *self, const char *type, int lu,
         return 0;
     }
     struct AdtTable *w11_adt_585 = symbols::sym_adt(self->sym);
-    
     si = w11_adt_585->find_struct(b);
     if (si < 0) return 0;
-    struct AdtTable *w11_adt_586 = symbols::sym_adt(self->sym);
-    
-    sd = w11_adt_586->struct_at(si);
+    sd = w11_adt_585->struct_at(si);
     return sd && sd->owner == lu;
 }
 
@@ -704,7 +698,6 @@ static int ct_inst_layout_owner_rec(struct ct_EmitCtx *self, int ii, int depth)
             int ai, na = 0;
             struct Adt *adts;
             struct AdtTable *w11_adt_587 = symbols::sym_adt(self->sym);
-            
             /* LANG-36 J7 / LANG-51: an ADT payload (`JsonNode`) is a plain
                by-value layout too; its declaring unit is the owner candidate
                when that unit is a header, and a plain `.ct` ADT leaves the
@@ -726,19 +719,14 @@ static int ct_inst_layout_owner_rec(struct ct_EmitCtx *self, int ii, int depth)
                 }
                 continue;
             }
-            struct AdtTable *w11_adt_588 = symbols::sym_adt(self->sym);
-            
-            si = w11_adt_588->find_struct(base);
+            si = w11_adt_587->find_struct(base);
             if (si < 0) continue;
-            struct AdtTable *w11_adt_589 = symbols::sym_adt(self->sym);
                       /* scalar / typedef / unknown */
-            sd = w11_adt_589->struct_at(si);
-            struct AdtTable *w11_adt_590 = symbols::sym_adt(self->sym);
-            
+            sd = w11_adt_587->struct_at(si);
             /* LANG-51: an opaque (mixed visibility) exported type has no
                complete layout in any header, so an instance that embeds it by
                value has no owner. */
-            if (sd && sd->is_pub && w11_adt_590->struct_mixed_vis(si)
+            if (sd && sd->is_pub && w11_adt_587->struct_mixed_vis(si)
                 && sd->owner >= 0 && sd->owner < self->program->unit_table.nunits
                 && self->program->unit_table.units[sd->owner].is_hdr)
                 return -1;
@@ -757,11 +745,9 @@ static int ct_inst_layout_owner_rec(struct ct_EmitCtx *self, int ii, int depth)
         return (owner < self->program->unit_table.nunits && self->program->unit_table.units[owner].is_hdr) ? owner : -1;
     if (stre != 0) {
     struct AdtTable *w11_adt_591 = symbols::sym_adt(self->sym);
-    
         int si_s = w11_adt_591->find_struct(stre == 2 ? "U16String" : "String");
         if (si_s >= 0) {
         struct AdtTable *w11_adt_592 = symbols::sym_adt(self->sym);
-        
             int so = w11_adt_592->struct_at(si_s)->owner;
             if (so >= 0 && so < self->program->unit_table.nunits && self->program->unit_table.units[so].is_hdr) return so;
         }
@@ -825,14 +811,11 @@ static int ct_plan_hdr_insts(struct ct_EmitCtx *self, int unit, int ii, int dept
     if (g_plan_hdr_state[ii] == 1) return 0;
     g_plan_hdr_state[ii] = 1;
     struct AdtTable *w11_adt_593 = symbols::sym_adt(self->sym);
-    
     ti = w11_adt_593->find_struct(ins[ii].name);
     if (ti >= 0) {
     struct AdtTable *w11_adt_594 = symbols::sym_adt(self->sym);
-    
         for (fi = 0; fi < w11_adt_594->struct_at(ti)->nfields; fi++) {
         struct AdtTable *w11_adt_595 = symbols::sym_adt(self->sym);
-        
             int dep = type_inst_index(self->sym,
                 w11_adt_595->struct_field_at(ti, fi)->type);
             if (dep >= 0 && ct_plan_hdr_insts(self, unit, dep, depth + 1) != 0)
@@ -883,19 +866,14 @@ static int ct_shell_plan_add_header_insts(struct ct_EmitCtx *self, int unit, int
     int si, fi, n2;
     struct StructInst *ins;
     struct AdtTable *w11_adt_596 = symbols::sym_adt(self->sym);
-    
-
     si = w11_adt_596->find_struct((*ast::arena_node(self->arena, n)).text2);
     if (si < 0) return 0;
     if (ee_struct_header_form(self, si) != 1) return 0;
     ins = symbols::sym_adt(self->sym)->regs->inst.ct_insts(&n2);
     if (!ins) return 0;
     if (ct_plan_hdr_state(self, unit, n2) != 0) return 1;
-    struct AdtTable *w11_adt_597 = symbols::sym_adt(self->sym);
-    
-    for (fi = 0; fi < w11_adt_597->struct_at(si)->nfields; fi++) {
+    for (fi = 0; fi < w11_adt_596->struct_at(si)->nfields; fi++) {
     struct AdtTable *w11_adt_598 = symbols::sym_adt(self->sym);
-    
         int ii = type_inst_index(self->sym,
             w11_adt_598->struct_field_at(si, fi)->type);
         if (ii < 0) continue;
@@ -955,7 +933,6 @@ static int ct_adt_own_kind(struct ct_EmitCtx *self, const char *type, int depth)
                  || strncmp(base, "Map_", 4) == 0)) return 1;
     if (base && inst_is_builtin_Box(self->sym, base)) return 1;
     struct AdtTable *w11_adt_599 = symbols::sym_adt(self->sym);
-    
     ai = w11_adt_599->adt_from_type(type);
     if (ai >= 0 && ct_adt_owns(self, ai, depth + 1)) return 1;
     return 0;
@@ -997,7 +974,6 @@ static const char *ct_spell_life_prefix(struct ct_EmitCtx *self, const char *typ
                  || inst_is_builtin_Box(self->sym, base)))
         return base;
         struct AdtTable *w11_adt_600 = symbols::sym_adt(self->sym);
-        
     ai = w11_adt_600->adt_from_type(type);
     if (ai < 0 || !ct_adt_owns(self, ai, 0)) return 0;
     adts = symbols::sym_adt(self->sym)->regs->adt.ct_adts(&n);
@@ -1024,12 +1000,9 @@ static int ct_elem_plain_owner(struct ct_EmitCtx *self, const char *ctype)
     base = ctype + 7;
     if (symbols::sym_adt(self->sym)->regs->inst.ct_inst_find(base) >= 0) return -1;
     struct AdtTable *w11_adt_601 = symbols::sym_adt(self->sym);
-    
     si = w11_adt_601->find_struct(base);
     if (si < 0) return -1;
-    struct AdtTable *w11_adt_602 = symbols::sym_adt(self->sym);
-    
-    return w11_adt_602->struct_at(si)->owner;
+    return w11_adt_601->struct_at(si)->owner;
 }
 
 /* 1 when instance `ii`'s element (or Map value) belongs to another unit, so
@@ -1267,19 +1240,16 @@ static int ct_spell_plan_add_abi(struct ct_EmitCtx *self)
         int fi = self->abi_exports[i];
         if (fi < 0) continue;
         struct FnRegistry *w11_fns_163 = symbols::sym_fns(self->sym);
-        
         nrow = lir::lmod_spell_add(LSP_FUNC, self->lib_root, fi, -1,
                                             w11_fns_163->fn_at(fi)->nparams, 0,
                                             w11_fns_163->fn_at(fi)->cname,
                                             w11_fns_163->fn_at(fi)->ret, 0);
         if (nrow < 0) return 1;
-        struct FnRegistry *w11_fns_164 = symbols::sym_fns(self->sym);
-        
-        for (j = 0; j < w11_fns_164->fn_at(fi)->nparams; j++)
+        for (j = 0; j < w11_fns_163->fn_at(fi)->nparams; j++)
             if (lir::lmod_spell_add(LSP_PARAM, self->lib_root, fi,
                                              nrow,
-                                             w11_fns_164->fn_pann(fi, j), 0,
-                                             w11_fns_164->fn_ptype(fi, j),
+                                             w11_fns_163->fn_pann(fi, j), 0,
+                                             w11_fns_163->fn_ptype(fi, j),
                                              0, 0) < 0)
                 return 1;
     }
@@ -1434,7 +1404,6 @@ static int ct_shell_plan_add_inprots(struct ct_EmitCtx *self, int prog, int unit
         } else {
             if (si < 0 || si >= symbols::sym_adt(self->sym)->nstructs) continue;
             struct AdtTable *w11_adt_603 = symbols::sym_adt(self->sym);
-            
             if (!ct_decl_is_pub(self, N_STRUCT, w11_adt_603->struct_at(si)->name))
                 continue;
         }
@@ -1464,7 +1433,6 @@ static int ct_shell_plan_add_protos(struct ct_EmitCtx *self, int unit)
                                                     0) != 0)
             return 1;
             struct FnRegistry *w11_fns_165 = symbols::sym_fns(self->sym);
-            
         if (unit >= 0 && w11_fns_165->fn_at(i)->is_pub
             && !w11_fns_165->fn_at(i)->is_static)
             if (lir::lmod_plan_shell_add_stage(LPS_PROTO, unit, i, 0,
@@ -1490,7 +1458,6 @@ static int ct_vtable_exported(struct ct_EmitCtx *self, int si, const char *tname
     t = w11_aliases_604->find_trait(tname);
     if (t < 0 || !symbols::sym_adt(self->sym)->traits[t].is_pub) return 0;
     struct AdtTable *w11_adt_605 = symbols::sym_adt(self->sym);
-    
     return ct_decl_is_pub(self, N_STRUCT, w11_adt_605->struct_at(si)->name);
 }
 
@@ -1574,13 +1541,9 @@ static int ct_shell_plan_add_surface(struct ct_EmitCtx *self, int prog, int unit
     for (i = 0; i < symbols::sym_adt(self->sym)->nstructs; i++) {
         int ti;
         struct AdtTable *w11_adt_608 = symbols::sym_adt(self->sym);
-        
         if (w11_adt_608->struct_at(i)->is_template) continue;
         struct TypeTable *w11_types_63 = symbols::sym_types(self->sym);
-        struct AdtTable *w11_adt_609 = symbols::sym_adt(self->sym);
-        
-        
-        ti = w11_types_63->find_type(w11_adt_609->struct_at(i)->name);
+        ti = w11_types_63->find_type(w11_adt_608->struct_at(i)->name);
         if (ti < 0) continue;
         if (symbols::sym_types(self->sym)->types[ti].kind != 1 && symbols::sym_types(self->sym)->types[ti].kind != 6)
             continue;
@@ -1635,14 +1598,10 @@ static int ct_shell_plan_add_surface(struct ct_EmitCtx *self, int prog, int unit
         if ((*ast::arena_node(self->arena, n)).kind != N_STRUCT
             || !(*ast::arena_node(self->arena, n)).text2[0]) continue;
             struct AdtTable *w11_adt_610 = symbols::sym_adt(self->sym);
-            
         si = w11_adt_610->find_struct((*ast::arena_node(self->arena, n)).text2);
         if (si < 0) continue;
-        struct AdtTable *w11_adt_611 = symbols::sym_adt(self->sym);
-        
-        for (i = 0; i < w11_adt_611->struct_at(si)->nuse; i++) {
+        for (i = 0; i < w11_adt_610->struct_at(si)->nuse; i++) {
         struct AdtTable *w11_adt_612 = symbols::sym_adt(self->sym);
-        
             tname = w11_adt_612->struct_at(si)->use[i];
             if (!ct_adoption_default_only(self, si, tname)) continue;
             if (lir::lmod_plan_shell_add_stage(
@@ -1656,18 +1615,14 @@ static int ct_shell_plan_add_surface(struct ct_EmitCtx *self, int prog, int unit
     for (si = 0; si < symbols::sym_adt(self->sym)->nstructs; si++) {
         int owner, legacy, kind;
         struct AdtTable *w11_adt_613 = symbols::sym_adt(self->sym);
-        
         if (!w11_adt_613->struct_at(si)->uses_drop
             || w11_adt_613->struct_at(si)->is_template) continue;
-            struct AdtTable *w11_adt_614 = symbols::sym_adt(self->sym);
-            
-        owner = w11_adt_614->struct_at(si)->owner;
+        owner = w11_adt_613->struct_at(si)->owner;
         legacy = (unit < 0 || owner < 0);
         if (unit < 0) {
             kind = 0;
         } else if (legacy) {
         struct AdtTable *w11_adt_615 = symbols::sym_adt(self->sym);
-        
             /* LANG-51: an instance's recursive Drop glue is still a static
                helper, but its prototype must precede the host struct's glue
                (`Holder { Option<int> v; } use Drop` reads it). The old writer
@@ -1675,7 +1630,6 @@ static int ct_shell_plan_add_surface(struct ct_EmitCtx *self, int prog, int unit
             kind = w11_adt_615->struct_at(si)->is_inst ? 0 : 1;
         } else if (owner == unit) {
         struct AdtTable *w11_adt_616 = symbols::sym_adt(self->sym);
-        
             if (w11_adt_616->struct_at(si)->has_drop_impl
                 && !ct_unit_has_drop_impl(self, unit, si)) continue;
             kind = 2;
@@ -1698,7 +1652,6 @@ static int ct_shell_plan_add_surface(struct ct_EmitCtx *self, int prog, int unit
             return 1;
     }
     struct AdtTable *w11_adt_617 = symbols::sym_adt(self->sym);
-    
     for (si = 0; si < symbols::sym_adt(self->sym)->nstructs; si++)
         if (w11_adt_617->struct_at(si)->has_handback_impl)
             if (lir::lmod_plan_shell_add_stage(LPS_HANDBAK, unit, si,
@@ -1723,14 +1676,10 @@ static int ct_shell_plan_add_surface(struct ct_EmitCtx *self, int prog, int unit
             if ((*ast::arena_node(self->arena, n)).kind != N_STRUCT
                 || !(*ast::arena_node(self->arena, n)).text2[0]) continue;
                 struct AdtTable *w11_adt_618 = symbols::sym_adt(self->sym);
-                
             si = w11_adt_618->find_struct((*ast::arena_node(self->arena, n)).text2);
             if (si < 0) continue;
-            struct AdtTable *w11_adt_619 = symbols::sym_adt(self->sym);
-            
-            for (i = 0; i < w11_adt_619->struct_at(si)->nuse; i++) {
+            for (i = 0; i < w11_adt_618->struct_at(si)->nuse; i++) {
             struct AdtTable *w11_adt_620 = symbols::sym_adt(self->sym);
-            
                 tname = w11_adt_620->struct_at(si)->use[i];
                 if (!ct_adoption_default_only(self, si, tname)) continue;
                 if (!ct_vtable_exported(self, si, tname)) continue;
@@ -1784,7 +1733,6 @@ static int ct_shell_plan_add_surface(struct ct_EmitCtx *self, int prog, int unit
     for (i = 0; i < symbols::sym_fns(self->sym)->nginsts; i++) {
         if (unit >= 0 && symbols::sym_fns(self->sym)->ginsts[i].owner != unit) continue;
         struct FnRegistry *w11_fns_166 = symbols::sym_fns(self->sym);
-        
         if (w11_fns_166->fn_at(symbols::sym_fns(self->sym)->ginsts[i].func)->body < 0) continue;
         if (lir::lmod_plan_shell_add_stage(LPS_GINIT, unit, i, 0, 0,
                                                     0) != 0)
@@ -1875,11 +1823,8 @@ static int ct_shell_plan_add_program(struct ct_EmitCtx *self, int prog, int unit
                 return 1;
         } else if (k == N_FUNC) {
         struct FnRegistry *w11_fns_167 = symbols::sym_fns(self->sym);
-        
             int cur = w11_fns_167->find_func((*ast::arena_node(ar, n)).text2);
-            struct FnRegistry *w11_fns_168 = symbols::sym_fns(self->sym);
-            
-            int aux = (cur >= 0 && w11_fns_168->fn_at(cur)->ntparams > 0) ? 1 : 0;
+            int aux = (cur >= 0 && w11_fns_167->fn_at(cur)->ntparams > 0) ? 1 : 0;
             if (lir::lmod_plan_shell_add(LPS_FUNC, unit,
                                                   n, aux, 0) != 0)
                 return 1;
@@ -1899,7 +1844,6 @@ static int ct_shell_plan_add_program(struct ct_EmitCtx *self, int prog, int unit
     }
     if (unit < 0) {
     struct AdtTable *w11_adt_621 = symbols::sym_adt(self->sym);
-    
         /* SH-120: compile mode merges the layer into one file, so the owning
            handle entry points are declared before the instance glue. CQ-7
            (SH-132): the inherent-method pass would declare the same pair
@@ -1910,9 +1854,7 @@ static int ct_shell_plan_add_program(struct ct_EmitCtx *self, int prog, int unit
                    "struct String ct_String_retain(struct String *);\n"
                    "void ct_String_release(struct String *);\n") != 0)
             return 1;
-            struct AdtTable *w11_adt_622 = symbols::sym_adt(self->sym);
-            
-        if (w11_adt_622->find_struct("U16String") >= 0
+        if (w11_adt_621->find_struct("U16String") >= 0
             && lir::lmod_plan_shell_add_stage(
                    LPS_STRPROTO, -1, 0, 0, 0,
                    "struct U16String ct_U16String_retain(struct U16String *);\n"
@@ -1931,23 +1873,12 @@ static int ct_shell_plan_add_program(struct ct_EmitCtx *self, int prog, int unit
         for (si = 0; si < symbols::sym_adt(self->sym)->nstructs; si++) {
             int has_body = 0;
             struct AdtTable *w11_adt_623 = symbols::sym_adt(self->sym);
-            
             if (!w11_adt_623->struct_at(si)->uses_drop) continue;
-            struct AdtTable *w11_adt_624 = symbols::sym_adt(self->sym);
-            
-            if (w11_adt_624->struct_at(si)->is_template) continue;
-            struct AdtTable *w11_adt_625 = symbols::sym_adt(self->sym);
-            
-            if (w11_adt_625->struct_at(si)->is_inst) continue;
-            struct AdtTable *w11_adt_626 = symbols::sym_adt(self->sym);
-            
-            if (!w11_adt_626->struct_at(si)->is_pub) continue;
-            struct AdtTable *w11_adt_627 = symbols::sym_adt(self->sym);
-            
-            if (w11_adt_627->struct_at(si)->owner != unit) continue;
-            struct AdtTable *w11_adt_628 = symbols::sym_adt(self->sym);
-            
-            if (w11_adt_628->struct_at(si)->has_drop_impl) {
+            if (w11_adt_623->struct_at(si)->is_template) continue;
+            if (w11_adt_623->struct_at(si)->is_inst) continue;
+            if (!w11_adt_623->struct_at(si)->is_pub) continue;
+            if (w11_adt_623->struct_at(si)->owner != unit) continue;
+            if (w11_adt_623->struct_at(si)->has_drop_impl) {
                 for (n = (*ast::arena_node(ar, self->program->unit_table.units[unit].prog)).a; n >= 0;
                      n = (*ast::arena_node(ar, n)).next)
                     if ((*ast::arena_node(ar, n)).kind == N_IMPL && (*ast::arena_node(ar, n)).aux == si
@@ -2029,19 +1960,15 @@ static int ct_map_plan_build(struct ct_EmitCtx *self, int prog, int u)
                             (*ast::arena_node(self->arena, n)).text2, 0, 0, 0) != 0)
             return 1;
             struct AdtTable *w11_adt_629 = symbols::sym_adt(self->sym);
-            
         si = w11_adt_629->find_struct((*ast::arena_node(self->arena, n)).text2);
-        struct AdtTable *w11_adt_630 = symbols::sym_adt(self->sym);
-        
         if (si >= 0)
-            for (i = 0; i < w11_adt_630->struct_at(si)->nuse; i++)
+            for (i = 0; i < w11_adt_629->struct_at(si)->nuse; i++)
                 if (ct_map_plan_add(LMP_STRUCT_USE, u, parent, 0, 0, 0,
-                                    w11_adt_630->struct_at(si)->use[i],
+                                    w11_adt_629->struct_at(si)->use[i],
                                     0, 0, 0, 0) != 0)
                     return 1;
     }
     struct FnRegistry *w11_fns_169 = symbols::sym_fns(self->sym);
-    
     /* functions */
     for (i = fns; i < fne; i++)
         if (ct_map_plan_add(LMP_FUNC, u, -1, w11_fns_169->fn_at(i)->line, 0,
@@ -2064,7 +1991,6 @@ static int ct_map_plan_build(struct ct_EmitCtx *self, int prog, int u)
             for (i = (*ast::arena_node(self->arena, m)).a; i > 0;
                  i = (*ast::arena_node(self->arena, i)).next) count++;
                  struct AdtTable *w11_adt_631 = symbols::sym_adt(self->sym);
-                 
             if (ct_map_plan_add(LMP_IMPL, u, -1,
                                 (*ast::arena_node(self->arena, n)).line, count, 0,
                                 w11_adt_631->struct_at(si)->name, tname,
@@ -2177,17 +2103,14 @@ static int ct_model_plan_build(struct ct_EmitCtx *self, int prog)
                             (*ast::arena_node(self->arena, n)).text2, 0, 0, 0, 0) != 0)
             return 1;
             struct AdtTable *w11_adt_632 = symbols::sym_adt(self->sym);
-            
         si = w11_adt_632->find_struct((*ast::arena_node(self->arena, n)).text2);
-        struct AdtTable *w11_adt_633 = symbols::sym_adt(self->sym);
-        
         if (si >= 0)
-            for (i = 0; i < w11_adt_633->struct_at(si)->nfields; i++)
+            for (i = 0; i < w11_adt_632->struct_at(si)->nfields; i++)
                 if (ct_map_plan_add(LMP_MSTRUCT_FIELD, -1, parent, 0,
-                                    w11_adt_633->struct_field_at(si, i)->line,
-                                    w11_adt_633->struct_field_at(si, i)->col,
-                                    w11_adt_633->struct_field_at(si, i)->name,
-                                    w11_adt_633->struct_field_at(si, i)->type,
+                                    w11_adt_632->struct_field_at(si, i)->line,
+                                    w11_adt_632->struct_field_at(si, i)->col,
+                                    w11_adt_632->struct_field_at(si, i)->name,
+                                    w11_adt_632->struct_field_at(si, i)->type,
                                     0, 0, 0) != 0)
                     return 1;
     }
@@ -2224,25 +2147,20 @@ static int ct_model_plan_build(struct ct_EmitCtx *self, int prog)
     }
     for (i = 0; i < symbols::sym_fns(self->sym)->nfunc; i++) {
     struct FnRegistry *w11_fns_170 = symbols::sym_fns(self->sym);
-    
         if (strncmp(w11_fns_170->fn_at(i)->name, "str_", 4) == 0
             || strncmp(w11_fns_170->fn_at(i)->name, "vec_", 4) == 0
             || strncmp(w11_fns_170->fn_at(i)->name, "map_", 4) == 0
             || strncmp(w11_fns_170->fn_at(i)->name, "option_", 7) == 0
             || strncmp(w11_fns_170->fn_at(i)->name, "result_", 7) == 0) continue;
         parent = lir::lmod_map_plan_count();
-        struct FnRegistry *w11_fns_171 = symbols::sym_fns(self->sym);
-        
-        if (ct_map_plan_add(LMP_MFUNC, -1, -1, w11_fns_171->fn_at(i)->line,
-                            0, 0, w11_fns_171->fn_at(i)->name,
-                            w11_fns_171->fn_at(i)->cname,
-                            w11_fns_171->fn_at(i)->ret, 0, 0) != 0)
+        if (ct_map_plan_add(LMP_MFUNC, -1, -1, w11_fns_170->fn_at(i)->line,
+                            0, 0, w11_fns_170->fn_at(i)->name,
+                            w11_fns_170->fn_at(i)->cname,
+                            w11_fns_170->fn_at(i)->ret, 0, 0) != 0)
             return 1;
-            struct FnRegistry *w11_fns_172 = symbols::sym_fns(self->sym);
-            
-        for (j = 0; j < w11_fns_172->fn_at(i)->nparams; j++)
+        for (j = 0; j < w11_fns_170->fn_at(i)->nparams; j++)
             if (ct_map_plan_add(LMP_MFUNC_PARAM, -1, parent, 0, 0, 0,
-                                w11_fns_172->fn_ptype(i, j), 0, 0, 0, 0) != 0)
+                                w11_fns_170->fn_ptype(i, j), 0, 0, 0, 0) != 0)
                 return 1;
     }
     return 0;

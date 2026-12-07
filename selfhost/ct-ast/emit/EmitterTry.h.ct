@@ -120,7 +120,6 @@ impl EmitterTryOps for Emitter {
             }
         }
         struct AdtTable *w11_adt_413 = symbols::sym_adt(self->env.sym);
-        
         si = w11_adt_413->find_struct(base);
         if (si < 0) return 0;
         inst = symbols::sym_adt(self->env.sym)->regs->inst.ct_inst_find(base);
@@ -142,7 +141,6 @@ impl EmitterTryOps for Emitter {
                    parameters beyond the receiver */
                 if ((*ast::arena_node(self->env.arena, m)).a > 0 || (*ast::arena_node(self->env.arena, m)).c) continue;
                 struct AdtTable *w11_adt_414 = symbols::sym_adt(self->env.sym);
-                
                 /* an exported method is callable from another unit; a private
                    one only when its struct lives in this unit */
                 if (!((*ast::arena_node(self->env.arena, m)).d == 1 || self->view.cur_unit == -1
@@ -152,9 +150,7 @@ impl EmitterTryOps for Emitter {
                 return 0;
             }
         }
-        struct AdtTable *w11_adt_415 = symbols::sym_adt(self->env.sym);
-        
-        if (w11_adt_415->struct_at(si)->uses_drop)
+        if (w11_adt_413->struct_at(si)->uses_drop)
             fprintf(self->env.out, "ct_%s_Drop_drop(&%s.%s); ", base, tmp, field);
         return 0;
     }

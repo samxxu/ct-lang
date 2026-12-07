@@ -28,8 +28,6 @@ pub int var_scope(struct Symbols *sym, int vi)
 {
     int s;
     struct Scope *w11_scope_357 = symbols::sym_scope(sym);
-    
-
     for (s = symbols::sym_scope(sym)->nscope - 1; s >= 0; s--)
         if (w11_scope_357->scope_at(s) <= vi) return s;
     return -1;
@@ -39,7 +37,6 @@ pub int outlives(struct Symbols *sym, int target, int source)
 {
     if (target < 0 || source < 0) return 0;
     struct Scope *w11_scope_358 = symbols::sym_scope(sym);
-    
     if (w11_scope_358->var_at(target)->is_global || w11_scope_358->var_at(target)->is_static) return 1;
     return var_scope(sym, target) < var_scope(sym, source);
 }

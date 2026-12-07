@@ -564,18 +564,12 @@ static const char *tb_member_type(struct TBuilder *tb, const char *base, const c
     base = tb_peel_star(base);
     tag = tb_tag_of(base);
     struct AdtTable *w11_adt_1 = symbols::sym_adt(sym);
-    
     si = w11_adt_1->find_struct(tag);
     if (si < 0) return (const char *)0;
-    struct AdtTable *w11_adt_2 = symbols::sym_adt(sym);
-    
-    for (fi = 0; fi < w11_adt_2->struct_at(si)->nfields; fi++) {
+    for (fi = 0; fi < w11_adt_1->struct_at(si)->nfields; fi++) {
     struct AdtTable *w11_adt_3 = symbols::sym_adt(sym);
-    
         if (strcmp(w11_adt_3->struct_field_at(si, fi)->name, field) != 0) continue;
-        struct AdtTable *w11_adt_4 = symbols::sym_adt(sym);
-        
-        return w11_adt_4->struct_field_at(si, fi)->type;
+        return w11_adt_3->struct_field_at(si, fi)->type;
     }
     return (const char *)0;
 }
@@ -589,12 +583,9 @@ static const char *tb_call_ret(struct TBuilder *tb, const char *name)
     if (!name || !name[0]) return (const char *)0;
     sym = tb->ctx.sym;
     struct FnRegistry *w11_fns_3 = symbols::sym_fns(sym);
-    
     fi = w11_fns_3->find_func(name);
     if (fi < 0) return (const char *)0;
-    struct FnRegistry *w11_fns_4 = symbols::sym_fns(sym);
-    
-    return w11_fns_4->fn_at(fi)->ret;
+    return w11_fns_3->fn_at(fi)->ret;
 }
 
 /* The trait table's canonical spelling: the parser records a namespace-mangled
@@ -658,11 +649,9 @@ static int tb_type_of(struct TBuilder *tb, int n, int hint)
         vi = tb_find_var(tb, (*ast::arena_node(ar, n)).text2);
         if (vi > 0) return tir::tmod_body(tb->m)->vars[vi - 1].type;
         struct ParseCtx *w11_ctx_1 = symbols::sym_ctx(sym);
-        
         vi = w11_ctx_1->find_var((*ast::arena_node(ar, n)).text2);
         if (vi >= 0) {
         struct Scope *w11_scope_2 = symbols::sym_scope(sym);
-        
             sp = w11_scope_2->var_at(vi)->type;
             return tmod_type(tb->m, sp,
                              tb->in_template || tmod_spelling_free(sp));
@@ -1046,17 +1035,14 @@ static int tb_target_call(struct TBuilder *tb, int eid, int n)
     if (!name || !name[0])
         return tb_set_target(m, eid, RT_NONE, 0, BI_NONE, "");
         struct FnRegistry *w11_fns_5 = symbols::sym_fns(sym);
-        
     fi = w11_fns_5->find_func(name);
     if (fi >= 0) {
         const char *fn;
         struct FnRegistry *w11_fns_6 = symbols::sym_fns(sym);
-        
         fn = w11_fns_6->fn_at(fi)->name;
         decl = tb_find_decl(m, TD_FUNC, fn);
         if (decl <= 0) {
         struct FnRegistry *w11_fns_7 = symbols::sym_fns(sym);
-        
             fn = w11_fns_7->fn_at(fi)->cname;
             decl = tb_find_decl(m, TD_FUNC, fn);
         }
@@ -1125,7 +1111,6 @@ static int tb_target_mcall(struct TBuilder *tb, int eid, int n)
         decl = tb_find_decl(m, TD_FUNC, key);
         if (decl > 0) return tb_set_target(m, eid, RT_DIRECT, decl, BI_NONE, key);
         struct FnRegistry *w11_fns_8 = symbols::sym_fns(sym);
-        
         fid = w11_fns_8->find_func(key);
         if (fid >= 0) return tb_set_target(m, eid, RT_BUILTIN, 0, BI_CONTAINER, key);
         return tb_set_target(m, eid, RT_BUILTIN, 0, BI_EXTERNAL, key);
@@ -1178,15 +1163,11 @@ static int tb_target_var(struct TBuilder *tb, int eid, int n)
     vi = tb_find_var(tb, (*ast::arena_node(ar, n)).text2);
     if (vi > 0) return tb_set_target(m, eid, RT_VAR, vi, BI_NONE, "");
     struct ParseCtx *w11_ctx_3 = symbols::sym_ctx(sym);
-    
     vi = w11_ctx_3->find_var((*ast::arena_node(ar, n)).text2);
     if (vi >= 0) {
     struct Scope *w11_scope_4 = symbols::sym_scope(sym);
-    
         decl = tb_find_decl(m, TD_GLOBAL, w11_scope_4->var_at(vi)->name);
-        struct Scope *w11_scope_5 = symbols::sym_scope(sym);
-        
-        if (decl <= 0) decl = tb_find_decl(m, TD_GLOBAL, w11_scope_5->var_at(vi)->cname);
+        if (decl <= 0) decl = tb_find_decl(m, TD_GLOBAL, w11_scope_4->var_at(vi)->cname);
         if (decl > 0) return tb_set_target(m, eid, RT_DIRECT, decl, BI_NONE, "");
         return tb_set_target(m, eid, RT_BUILTIN, 0, BI_EXTERNAL,
                              (*ast::arena_node(ar, n)).text2);
@@ -1388,7 +1369,6 @@ static int tb_expr(struct TBuilder *tb, int n, int hint)
         struct Symbols *sym;
         sym = tb->ctx.sym;
         struct ParseCtx *w11_ctx_6 = symbols::sym_ctx(sym);
-        
         if (tb_find_var(tb, (*ast::arena_node(ar, n)).text2) <= 0
             && w11_ctx_6->find_var((*ast::arena_node(ar, n)).text2) >= 0)
             tk = TK_NAME_GLOBAL;
@@ -1399,7 +1379,6 @@ static int tb_expr(struct TBuilder *tb, int n, int hint)
         const char *nm;
         nm = (*ast::arena_node(ar, n)).text2;
         struct FnRegistry *w11_fns_9 = symbols::sym_fns(tb->ctx.sym);
-        
         if (nm && nm[0] && w11_fns_9->find_func(nm) < 0
             && tb_intrinsic_class(nm) != BI_EXTERNAL)
             tk = TK_INTRINSIC;
@@ -2241,11 +2220,8 @@ static int tb_func_decl(struct TBuilder *tb, int n, const char *name, int recv_t
     decl = tmod_new_decl(m, TD_FUNC, name, tb->file, source::pos_new(tb_line(tb, n), tb_col(tb, n)), tb->unit);
     if (decl < 0) return -1;
     struct FnRegistry *w11_fns_10 = symbols::sym_fns(sym);
-    
     fi = w11_fns_10->find_func((*ast::arena_node(ar, n)).text2);
-    struct FnRegistry *w11_fns_11 = symbols::sym_fns(sym);
-    
-    tmpl = (fi >= 0 && w11_fns_11->fn_at(fi)->ntparams > 0) ? 1 : 0;
+    tmpl = (fi >= 0 && w11_fns_10->fn_at(fi)->ntparams > 0) ? 1 : 0;
     if (tmod_spelling_free((*ast::arena_node(ar, n)).text)) tmpl = 1;
     if (recv_type > 0 && tmod_spelling_free(tmod_cspell(m, recv_type))) tmpl = 1;
     for (c = (*ast::arena_node(ar, n)).a; c > 0; c = (*ast::arena_node(ar, c)).next)
@@ -2276,15 +2252,11 @@ static int tb_func_decl(struct TBuilder *tb, int n, const char *name, int recv_t
         if (tmod_decl_add_param(m, decl, pt) != 0) return -1;
         if (tb_declare(tb, c, 1, 0) < 0) return -1;
     }
-    struct FnRegistry *w11_fns_12 = symbols::sym_fns(sym);
-    
-    tir::tmod_pools(m)->decls[decl - 1].cname = (fi >= 0 && w11_fns_12->fn_at(fi)->cname[0])
-                                ? source::ct_intern(w11_fns_12->fn_at(fi)->cname)
+    tir::tmod_pools(m)->decls[decl - 1].cname = (fi >= 0 && w11_fns_10->fn_at(fi)->cname[0])
+                                ? source::ct_intern(w11_fns_10->fn_at(fi)->cname)
                                 : source::ct_intern(name);
-                                struct FnRegistry *w11_fns_13 = symbols::sym_fns(sym);
-                                
     tir::tmod_pools(m)->decls[decl - 1].is_template = tmpl
-        || (fi >= 0 && w11_fns_13->fn_at(fi)->ntparams > 0);
+        || (fi >= 0 && w11_fns_10->fn_at(fi)->ntparams > 0);
     tir::tmod_pools(m)->decls[decl - 1].is_static = (*ast::arena_node(ar, n)).aux ? 1 : 0;
     tir::tmod_pools(m)->decls[decl - 1].is_inline = (*ast::arena_node(ar, n)).num ? 1 : 0;
     tir::tmod_pools(m)->decls[decl - 1].is_vararg = (*ast::arena_node(ar, n)).c ? 1 : 0;
@@ -2319,11 +2291,8 @@ static int tb_struct(struct TBuilder *tb, int n, int kind)
     decl = tmod_new_decl(m, kind, name, tb->file, source::pos_new(tb_line(tb, n), tb_col(tb, n)), tb->unit);
     if (decl < 0) return -1;
     struct AdtTable *w11_adt_8 = symbols::sym_adt(sym);
-    
     si = w11_adt_8->find_struct(name);
-    struct AdtTable *w11_adt_9 = symbols::sym_adt(sym);
-    
-    tmpl = (si >= 0 && w11_adt_9->struct_at(si)->is_template) ? 1 : 0;
+    tmpl = (si >= 0 && w11_adt_8->struct_at(si)->is_template) ? 1 : 0;
     for (c = (*ast::arena_node(ar, n)).a; c >= 0; c = (*ast::arena_node(ar, c)).next)
         if ((*ast::arena_node(ar, c)).kind == N_FIELD && tmod_spelling_free((*ast::arena_node(ar, c)).text))
             tmpl = 1;
@@ -2341,11 +2310,9 @@ static int tb_struct(struct TBuilder *tb, int n, int kind)
     }
     if (si >= 0) {
     struct AdtTable *w11_adt_10 = symbols::sym_adt(sym);
-    
         for (u = 0; u < w11_adt_10->struct_at(si)->nuse; u++) {
             int td;
             struct AdtTable *w11_adt_11 = symbols::sym_adt(sym);
-            
             td = tb_ensure_trait(tb, w11_adt_11->struct_at(si)->use[u]);
             if (td > 0) tmod_decl_add_trait(m, decl, td);
         }
@@ -2522,7 +2489,6 @@ static int tb_impl(struct TBuilder *tb, int n)
     trait = (*ast::arena_node(ar, n)).text2;
     recv = (*ast::arena_node(ar, n)).text;
     struct AdtTable *w11_adt_13 = symbols::sym_adt(sym);
-    
     if ((!recv || !recv[0]) && si >= 0 && si < symbols::sym_adt(sym)->nstructs)
         recv = source::ct_internf("struct %s", w11_adt_13->struct_at(si)->name);
     if (!recv) recv = "";
@@ -2577,7 +2543,6 @@ static int tb_impl(struct TBuilder *tb, int n)
             }
             tir::tmod_pools(m)->decls[mdecl - 1].is_method = 1;
             struct AdtTable *w11_adt_15 = symbols::sym_adt(sym);
-            
             tir::tmod_pools(m)->decls[mdecl - 1].cname = source::ct_internf("%s_%s%s%s%s",
                 w11_adt_15->struct_at(si)->name,
                 (trait && trait[0]) ? trait : "",
@@ -2671,11 +2636,8 @@ static int tb_instances(struct TBuilder *tb)
         g = &symbols::sym_fns(sym)->ginsts[i];
         if (g->func < 0 || g->func >= symbols::sym_fns(sym)->nfunc) continue;
         struct FnRegistry *w11_fns_14 = symbols::sym_fns(sym);
-        
         tmpl = tb_find_decl(m, TD_FUNC, w11_fns_14->fn_at(g->func)->name);
-        struct FnRegistry *w11_fns_15 = symbols::sym_fns(sym);
-        
-        if (tmpl <= 0) tmpl = tb_find_decl(m, TD_FUNC, w11_fns_15->fn_at(g->func)->cname);
+        if (tmpl <= 0) tmpl = tb_find_decl(m, TD_FUNC, w11_fns_14->fn_at(g->func)->cname);
         if (tmpl <= 0) continue;
         args[0] = tmod_type(m, g->targ, 1);
         if (args[0] <= 0) continue;
@@ -2757,7 +2719,6 @@ static int tb_record_structs(struct TBuilder *tb)
     sym = tb->ctx.sym;
     for (i = 0; i < symbols::sym_adt(sym)->nstructs; i++) {
     struct AdtTable *w11_adt_16 = symbols::sym_adt(sym);
-    
         sd = w11_adt_16->struct_at(i);
         if (!sd->name || !sd->name[0]) continue;
         if (tmod_find_struct(tb->m, sd->name) > 0) continue;

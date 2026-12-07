@@ -74,14 +74,11 @@ impl ExprAdt for ct_ExprAdtCtor {
 
         if (lex::ts_peek(&self->e->wire.stream) != T_ID) return 0;
         struct ParseCtx *w11_ctx_356 = symbols::sym_ctx(self->e->wire.sym);
-        
         if (w11_ctx_356->find_var(lex::ts_tok_cstr(&self->e->wire.stream)) >= 0) return 0;
         struct BareTable *w11_bares_52 = symbols::sym_bares(self->e->wire.sym);
-        
         rn = w11_bares_52->resolve_type_text(source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream), lex::ts_text_len(&self->e->wire.stream)));
         if (!rn) return 0;
         struct AdtTable *w11_adt_292 = symbols::sym_adt(self->e->wire.sym);
-        
         if (w11_adt_292->adt_from_type(rn) < 0) return 0;
         p = lex::ts_src(&self->e->wire.stream) + lex::ts_tokstart(&self->e->wire.stream) + lex::ts_text_len(&self->e->wire.stream);
         while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
@@ -147,7 +144,6 @@ impl ExprAdt for ct_ExprAdtCtor {
         if (!vname) return ps_fail(self->e->wire.sup, "out of memory");
         ps_lex_next(self->e->wire.sup);
         struct AdtTable *w11_adt_293 = symbols::sym_adt(self->e->wire.sym);
-        
         adt = w11_adt_293->adt_from_type(rn);
         if (adt < 0) {
             /* a symbolic template spelling (`Opt<T>`) has no instance row yet;
@@ -247,11 +243,8 @@ impl ExprAdt for ct_ExprAdtCtor {
             if (rc == 2) {
                 int fs, as;
                 struct AdtTable *w11_adt_294 = symbols::sym_adt(self->e->wire.sym);
-                
                 fs = w11_adt_294->find_struct(fb + 6);
-                struct AdtTable *w11_adt_295 = symbols::sym_adt(self->e->wire.sym);
-                
-                as = w11_adt_295->find_struct(ab + 6);
+                as = w11_adt_294->find_struct(ab + 6);
                 if (fs < 0 || as < 0 || fs == as) rc = 0;
             }
             if (rc != 1) continue;
@@ -346,7 +339,6 @@ impl ExprNew for ct_ExprAdtCtor {
     int new_ahead(void)
     {
     struct AliasExport *w11_alias_export_18 = symbols::sym_aliases(self->e->wire.sym);
-    
         int save_tok, save_line, save_bol, save_srcline, res, save_start, save_lstart;
         long save_num;
         size_t save_pos;
@@ -384,10 +376,8 @@ impl ExprNew for ct_ExprAdtCtor {
             res = 1;
         } else {
         struct BareTable *w11_bares_53 = symbols::sym_bares(self->e->wire.sym);
-        
             const char *rn = w11_bares_53->resolve_type_text(source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream), lex::ts_text_len(&self->e->wire.stream)));
             struct TypeTable *w11_types_54 = symbols::sym_types(self->e->wire.sym);
-            
             if (rn && w11_types_54->find_type(rn) >= 0)
                 res = 1;
         }
@@ -440,15 +430,12 @@ impl ExprNew for ct_ExprAdtCtor {
                 "'new' only accepts a plain named struct type; pointers, arrays and generic instances are not boxed",
                 ps_path());
                 struct AdtTable *w11_adt_296 = symbols::sym_adt(self->e->wire.sym);
-                
         si = w11_adt_296->find_struct(base);
         if (si < 0)
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' only accepts a named struct type declared in this program",
                 ps_path());
-                struct AdtTable *w11_adt_297 = symbols::sym_adt(self->e->wire.sym);
-                
-        if (w11_adt_297->struct_at(si)->is_template || w11_adt_297->struct_at(si)->is_inst)
+        if (w11_adt_296->struct_at(si)->is_template || w11_adt_296->struct_at(si)->is_inst)
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' only accepts a named non-generic struct type; instantiate the generic first and box the value",
                 ps_path());

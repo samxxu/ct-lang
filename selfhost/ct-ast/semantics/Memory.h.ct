@@ -133,20 +133,15 @@ impl MemoryOps for Memory {
         if (si < 0 || si >= symbols::sym_adt(self->sym)->nstructs) return 0;
         if (e < 0 || (*ast::arena_node(self->arena, e)).kind != N_CALL) return 0;
         struct FnRegistry *w11_fns_111 = symbols::sym_fns(self->sym);
-        
         fi = w11_fns_111->find_func((*ast::arena_node(self->arena, e)).text2);
-        struct FnRegistry *w11_fns_112 = symbols::sym_fns(self->sym);
-        
         if (fi < 0)
             for (i = 0; i < symbols::sym_fns(self->sym)->nfunc; i++)
-                if (strcmp(w11_fns_112->fn_at(i)->name, (*ast::arena_node(self->arena, e)).text2) == 0) {
+                if (strcmp(w11_fns_111->fn_at(i)->name, (*ast::arena_node(self->arena, e)).text2) == 0) {
                     fi = i;
                     break;
                 }
         if (fi < 0) return 0;
-        struct FnRegistry *w11_fns_113 = symbols::sym_fns(self->sym);
-        
-        ret = w11_fns_113->fn_at(fi)->ret;
+        ret = w11_fns_111->fn_at(fi)->ret;
         if (strncmp(ret, "struct ", 7) != 0) return 0;
         bl = strlen(ret);
         while (bl > 0 && ret[bl - 1] == ' ') bl--;
@@ -158,7 +153,6 @@ impl MemoryOps for Memory {
         if (strchr(rt, '*')) return 0;
         if (strncmp(rt, "struct ", 7) != 0) return 0;
         struct AdtTable *w11_adt_333 = symbols::sym_adt(self->sym);
-        
         return strcmp(rt + 7, w11_adt_333->struct_at(si)->name) == 0;
     }
 
@@ -258,53 +252,35 @@ impl MemoryOps for Memory {
                 if (strncmp(base, "struct ", 7) == 0) sname = base + 7;
                 else sname = base;
                 struct AdtTable *w11_adt_334 = symbols::sym_adt(self->sym);
-                
                 si = w11_adt_334->find_struct(sname);
                 if (!heap && si >= 0 && (*ast::arena_node(self->arena, e)).kind == N_CALL) {
                 struct FnRegistry *w11_fns_114 = symbols::sym_fns(self->sym);
-                
                     int fi = w11_fns_114->find_func((*ast::arena_node(self->arena, e)).text2);
-                    struct FnRegistry *w11_fns_115 = symbols::sym_fns(self->sym);
-                    
-                    if (fi >= 0 && w11_fns_115->fn_at(fi)->ret_owned)
-                        call_owned = mem_ret_same_struct(self, w11_fns_115->fn_at(fi)->ret, si);
+                    if (fi >= 0 && w11_fns_114->fn_at(fi)->ret_owned)
+                        call_owned = mem_ret_same_struct(self, w11_fns_114->fn_at(fi)->ret, si);
                 }
             }
         }
         struct ParseCtx *w11_ctx_372 = symbols::sym_ctx(self->sym);
-        
         vi = w11_ctx_372->find_var((*ast::arena_node(self->arena, n)).text2);
         if (vi >= 0 && si >= 0) {
         struct Scope *w11_scope_373 = symbols::sym_scope(self->sym);
-        
             w11_scope_373->var_at(vi)->st = si;
             if (heap || call_owned) {
             struct Scope *w11_scope_374 = symbols::sym_scope(self->sym);
-            
                 w11_scope_374->var_at(vi)->owned = 1;
-                struct Scope *w11_scope_375 = symbols::sym_scope(self->sym);
-                
-                w11_scope_375->var_at(vi)->own_line = (*ast::arena_node(self->arena, n)).line;
+                w11_scope_374->var_at(vi)->own_line = (*ast::arena_node(self->arena, n)).line;
             }
         }
         for (i = 0; i < symbols::sym_scope(self->sym)->nvar; i++) {
             if (i == vi) continue;
             struct Scope *w11_scope_376 = symbols::sym_scope(self->sym);
-            
             /* a borrow keeps its handback (SH-35) */
             if (w11_scope_376->var_at(i)->borrowed) continue;
-            struct Scope *w11_scope_377 = symbols::sym_scope(self->sym);
-            
-            if (!w11_scope_377->var_at(i)->owned && !w11_scope_377->var_at(i)->autodrop) continue;
-            struct Scope *w11_scope_378 = symbols::sym_scope(self->sym);
-            
-            if (!self->expr_mentions(e, w11_scope_378->var_at(i)->name)) continue;
-            struct Scope *w11_scope_379 = symbols::sym_scope(self->sym);
-            
-            w11_scope_379->var_at(i)->owned = 0;
-            struct Scope *w11_scope_380 = symbols::sym_scope(self->sym);
-            
-            if (self->expr_returns(e, w11_scope_380->var_at(i)->name)) w11_scope_380->var_at(i)->autodrop = 0;
+            if (!w11_scope_376->var_at(i)->owned && !w11_scope_376->var_at(i)->autodrop) continue;
+            if (!self->expr_mentions(e, w11_scope_376->var_at(i)->name)) continue;
+            w11_scope_376->var_at(i)->owned = 0;
+            if (self->expr_returns(e, w11_scope_376->var_at(i)->name)) w11_scope_376->var_at(i)->autodrop = 0;
         }
         return 0;
     }
@@ -315,7 +291,6 @@ impl MemoryOps for Memory {
         int i;
         (void)self;
         struct Scope *w11_scope_381 = symbols::sym_scope(self->sym);
-        
         for (i = from; i < to; i++)
             if (w11_scope_381->var_at(i)->owned && !w11_scope_381->var_at(i)->autodrop && !w11_scope_381->var_at(i)->path_warned)
                 if (self->warn_leak(i, 0) != 0) return -1;
@@ -336,13 +311,11 @@ impl MemoryOps for Memory {
             match ((NodeKind){ .tag = k }) {
                 NodeKind.NK_VAR() => {
                 struct ParseCtx *w11_ctx_382 = symbols::sym_ctx(self->sym);
-                
                     bv = w11_ctx_382->find_var((*ast::arena_node(self->arena, lhs)).text2);
                 }
                 NodeKind.NK_MEMBER() | NodeKind.NK_ARROW() => {
                     int b = (*ast::arena_node(self->arena, lhs)).a;
                     struct ParseCtx *w11_ctx_383 = symbols::sym_ctx(self->sym);
-                    
                     if (b >= 0 && (*ast::arena_node(self->arena, b)).kind == N_VAR)
                         bv = w11_ctx_383->find_var((*ast::arena_node(self->arena, b)).text2);
                 }
@@ -351,31 +324,21 @@ impl MemoryOps for Memory {
         }
         for (i = 0; i < symbols::sym_scope(self->sym)->nvar; i++) {
         struct Scope *w11_scope_384 = symbols::sym_scope(self->sym);
-        
             /* a borrow keeps its handback: its escape rules live in
                check_borrow_store, and the exit must still hand the object back
                (SH-35) */
             if (w11_scope_384->var_at(i)->borrowed) continue;
             if (i == bv) {
             struct Scope *w11_scope_385 = symbols::sym_scope(self->sym);
-            
                 if (w11_scope_385->var_at(i)->autodrop && lhs >= 0 && (*ast::arena_node(self->arena, lhs)).kind == N_VAR)
                     w11_scope_385->var_at(i)->autodrop = 0;
                 continue;
             }
-            struct Scope *w11_scope_386 = symbols::sym_scope(self->sym);
-            
-            if (!w11_scope_386->var_at(i)->owned && !w11_scope_386->var_at(i)->autodrop) continue;
-            struct Scope *w11_scope_387 = symbols::sym_scope(self->sym);
-            
-            if (!self->expr_mentions(lhs, w11_scope_387->var_at(i)->name)
-                && !self->expr_mentions(rhs, w11_scope_387->var_at(i)->name)) continue;
-                struct Scope *w11_scope_388 = symbols::sym_scope(self->sym);
-                
-            w11_scope_388->var_at(i)->owned = 0;
-            struct Scope *w11_scope_389 = symbols::sym_scope(self->sym);
-            
-            if (self->expr_returns(rhs, w11_scope_389->var_at(i)->name)) w11_scope_389->var_at(i)->autodrop = 0;
+            if (!w11_scope_384->var_at(i)->owned && !w11_scope_384->var_at(i)->autodrop) continue;
+            if (!self->expr_mentions(lhs, w11_scope_384->var_at(i)->name)
+                && !self->expr_mentions(rhs, w11_scope_384->var_at(i)->name)) continue;
+            w11_scope_384->var_at(i)->owned = 0;
+            if (self->expr_returns(rhs, w11_scope_384->var_at(i)->name)) w11_scope_384->var_at(i)->autodrop = 0;
         }
         return 0;
     }
@@ -391,44 +354,31 @@ impl MemoryOps for Memory {
         for (i = 0; i < symbols::sym_scope(self->sym)->nvar; i++) {
             int pos = 0;
             struct Scope *w11_scope_390 = symbols::sym_scope(self->sym);
-            
             if (w11_scope_390->var_at(i)->autodrop) {
             struct Scope *w11_scope_391 = symbols::sym_scope(self->sym);
-            
                 /* Only a real transfer cancels the exit call: `return b->n;`
                    reads a field and still has to release (SH-36); a returned
                    `p` moves the ownership to the caller, so it must not be
                    reported as a leak either (SH-41). */
                 if (ret >= 0 && self->expr_returns(ret, w11_scope_391->var_at(i)->name)) {
                 struct Scope *w11_scope_392 = symbols::sym_scope(self->sym);
-                
                     w11_scope_392->var_at(i)->autodrop = 0;
-                    struct Scope *w11_scope_393 = symbols::sym_scope(self->sym);
-                    
-                    w11_scope_393->var_at(i)->owned = 0;
+                    w11_scope_392->var_at(i)->owned = 0;
                 }
                 continue;
             }
-            struct Scope *w11_scope_394 = symbols::sym_scope(self->sym);
-            
-            if (!w11_scope_394->var_at(i)->owned) continue;
-            struct Scope *w11_scope_395 = symbols::sym_scope(self->sym);
-            
-            if (ret >= 0 && self->expr_returns(ret, w11_scope_395->var_at(i)->name)) pos = 1;
+            if (!w11_scope_390->var_at(i)->owned) continue;
+            if (ret >= 0 && self->expr_returns(ret, w11_scope_390->var_at(i)->name)) pos = 1;
             if (!conditional) {
                 if (pos) {
                 struct Scope *w11_scope_396 = symbols::sym_scope(self->sym);
-                
                     w11_scope_396->var_at(i)->owned = 0;
                     if (!self->leak.impl) self->leak.ret_owned = 1;
                 }
                 continue;
             }
-            struct Scope *w11_scope_397 = symbols::sym_scope(self->sym);
-            
-            if (!pos && !w11_scope_397->var_at(i)->path_warned) {
+            if (!pos && !w11_scope_390->var_at(i)->path_warned) {
             struct Scope *w11_scope_398 = symbols::sym_scope(self->sym);
-            
                 w11_scope_398->var_at(i)->path_warned = 1;
                 if (self->warn_leak(i, line) != 0) return -1;
             }
@@ -442,15 +392,11 @@ impl MemoryOps for Memory {
         (void)self;
         if (e < 0 || (*ast::arena_node(self->arena, e)).kind != N_VAR) return 0;
         struct ParseCtx *w11_ctx_399 = symbols::sym_ctx(self->sym);
-        
         vi = w11_ctx_399->find_var((*ast::arena_node(self->arena, e)).text2);
         if (vi < 0) return 0;
         struct Scope *w11_scope_400 = symbols::sym_scope(self->sym);
-        
         w11_scope_400->var_at(vi)->owned = 0;
-        struct Scope *w11_scope_401 = symbols::sym_scope(self->sym);
-        
-        w11_scope_401->var_at(vi)->autodrop = 0;
+        w11_scope_400->var_at(vi)->autodrop = 0;
         return 0;
     }
 
@@ -465,16 +411,12 @@ impl MemoryOps for Memory {
         kind = (path_line > 0) ? 2 : 0;
         struct Scope *w11_scope_402 = symbols::sym_scope(self->sym);
         struct AdtTable *w11_adt_335 = symbols::sym_adt(self->sym);
-        
-        
         if (w11_scope_402->var_at(vi)->st >= 0)
             tname = w11_adt_335->struct_at(w11_scope_402->var_at(vi)->st)->name;
         else
             tname = "";
-            struct Scope *w11_scope_403 = symbols::sym_scope(self->sym);
-            
-        if (diag::ct_leak_warn(kind, w11_scope_403->var_at(vi)->own_line, path_line, self->path,
-                         w11_scope_403->var_at(vi)->name, tname) != 0)
+        if (diag::ct_leak_warn(kind, w11_scope_402->var_at(vi)->own_line, path_line, self->path,
+                         w11_scope_402->var_at(vi)->name, tname) != 0)
             return self->fail("too many warnings");
         return 0;
     }
@@ -554,7 +496,6 @@ pub int mem_mark_owned(struct Memory *self, int n, int line)
         base = source::ct_intern_len(tp, (int)bl);
         if (!base) return self->fail("out of memory");
         struct AdtTable *w11_adt_336 = symbols::sym_adt(self->sym);
-        
         si = w11_adt_336->find_struct(base);
         /* D49-1d: a zero initializer owns nothing, so it neither needs an
            allocation nor enters the AutoDrop ledger; the release's `if (p)`
@@ -575,9 +516,7 @@ pub int mem_mark_owned(struct Memory *self, int n, int line)
             if (!msg) return self->fail("out of memory");
             return diag::ct_sem_error(source::pos_new(line, 1), msg, self->path);
         }
-        struct AdtTable *w11_adt_337 = symbols::sym_adt(self->sym);
-        
-        if (si < 0 || !w11_adt_337->struct_at(si)->uses_drop) {
+        if (si < 0 || !w11_adt_336->struct_at(si)->uses_drop) {
             msg = source::ct_internf(
                 "struct '%s' does not use trait 'Drop'", base);
             if (!msg) return self->fail("out of memory");
@@ -588,7 +527,6 @@ pub int mem_mark_owned(struct Memory *self, int n, int line)
             continue;
         }
         struct ParseCtx *w11_ctx_404 = symbols::sym_ctx(self->sym);
-        
         vi = w11_ctx_404->find_var(name);
         /* L49-2: a second `own` for the same identifier in the same scope
            would emit two C declarations and two releases for one object.
@@ -596,7 +534,6 @@ pub int mem_mark_owned(struct Memory *self, int n, int line)
            left alone. */
         if (vi >= 0) {
         struct Scope *w11_scope_405 = symbols::sym_scope(self->sym);
-        
             int sbase = symbols::sym_scope(self->sym)->nscope > 0
                         ? w11_scope_405->scope_at(symbols::sym_scope(self->sym)->nscope - 1) : 0;
             /* Any earlier same-scope row with this name is a C
@@ -604,7 +541,6 @@ pub int mem_mark_owned(struct Memory *self, int n, int line)
                L49-2 (a zero-initialised first binding counts too). */
             for (i = symbols::sym_scope(self->sym)->nvar - 1; i >= sbase; i--) {
             struct Scope *w11_scope_406 = symbols::sym_scope(self->sym);
-            
                 if (i == vi || strcmp(w11_scope_406->var_at(i)->name, name) != 0) continue;
                 msg = source::ct_internf(
                     "duplicate 'own' binding for '%s'", name);
@@ -613,7 +549,6 @@ pub int mem_mark_owned(struct Memory *self, int n, int line)
             }
         }
         struct Scope *w11_scope_407 = symbols::sym_scope(self->sym);
-        
         if (vi >= 0) w11_scope_407->var_at(vi)->autodrop = 1;
         if (self->own.nowner >= MAX_VARS) return self->fail("too many owned or borrowed declarations: the ledger holds at most 4096 entries in one unit; split the unit into smaller files");
         self->own.own_kind[self->own.nowner] = 0;
@@ -646,12 +581,9 @@ pub int mem_ret_same_struct(struct Memory *self, const char *ret, int si)
     rt = source::ct_intern_len(ret, (int)bl);
     if (!rt) return 0;
     struct AdtTable *w11_adt_338 = symbols::sym_adt(self->sym);
-    
     if (strncmp(rt, "struct ", 7) == 0)
         return strcmp(rt + 7, w11_adt_338->struct_at(si)->name) == 0;
-        struct AdtTable *w11_adt_339 = symbols::sym_adt(self->sym);
-        
-    return strcmp(rt, w11_adt_339->struct_at(si)->name) == 0;
+    return strcmp(rt, w11_adt_338->struct_at(si)->name) == 0;
 }
 
 /* The instance lives after the impls: its vptr initialisers need the vtable

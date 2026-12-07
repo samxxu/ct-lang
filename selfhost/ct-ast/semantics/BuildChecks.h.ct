@@ -68,7 +68,6 @@ pub struct BuildChecks {
 static const char *bc_cycle_file(struct Program *prog, struct Symbols *sym, const char *path, int si)
 {
     struct AdtTable *w11_adt_369 = symbols::sym_adt(sym);
-    
     int o = w11_adt_369->struct_at(si)->owner;
 
     if (o >= 0 && o < prog->unit_table.nunits && prog->unit_table.units[o].path && prog->unit_table.units[o].path[0])
@@ -113,30 +112,18 @@ static int bc_cycle_Box_target(struct Symbols *sym, int si, int fi)
     const char *ptype;
     int bx, pi, n, ti;
     struct AdtTable *w11_adt_370 = symbols::sym_adt(sym);
-    
-
     t = w11_adt_370->struct_field_at(si, fi)->type;
     if (strncmp(t, "struct Box_", 11) == 0) t += 7;
     else if (strncmp(t, "Box_", 4) != 0) return -1;
     if (!bc_cycle_is_builtin_Box(sym, t)) return -1;
-    struct AdtTable *w11_adt_371 = symbols::sym_adt(sym);
-    
-    bx = w11_adt_371->find_struct(t);
-    struct AdtTable *w11_adt_372 = symbols::sym_adt(sym);
-    
-    if (bx < 0 || !w11_adt_372->struct_at(bx)->is_inst) return -1;
-    struct AdtTable *w11_adt_373 = symbols::sym_adt(sym);
-    
-    for (pi = 0; pi < w11_adt_373->struct_at(bx)->nfields; pi++)
-        if (strcmp(w11_adt_373->struct_field_at(bx, pi)->name, "ptr") == 0) break;
-        struct AdtTable *w11_adt_374 = symbols::sym_adt(sym);
-        
-    if (pi >= w11_adt_374->struct_at(bx)->nfields) return -1;
-    struct AdtTable *w11_adt_375 = symbols::sym_adt(sym);
-    
+    bx = w11_adt_370->find_struct(t);
+    if (bx < 0 || !w11_adt_370->struct_at(bx)->is_inst) return -1;
+    for (pi = 0; pi < w11_adt_370->struct_at(bx)->nfields; pi++)
+        if (strcmp(w11_adt_370->struct_field_at(bx, pi)->name, "ptr") == 0) break;
+    if (pi >= w11_adt_370->struct_at(bx)->nfields) return -1;
     /* S1a-0 C2p-11: the payload type is already a pool text; trim it as a
        view instead of cutting it into a 160-byte row. */
-    t = w11_adt_375->struct_field_at(bx, pi)->type;
+    t = w11_adt_370->struct_field_at(bx, pi)->type;
     n = (int)strlen(t);
     while (n > 0 && (t[n - 1] == ' ' || t[n - 1] == '\t')) n--;
     if (n == 0 || t[n - 1] != '*') return -1;
@@ -147,16 +134,10 @@ static int bc_cycle_Box_target(struct Symbols *sym, int si, int fi)
     t = ptype;
     if (strncmp(t, "struct ", 7) == 0) t += 7;
     else if (strncmp(t, "union ", 6) == 0) t += 6;
-    struct AdtTable *w11_adt_376 = symbols::sym_adt(sym);
-    
-    ti = w11_adt_376->find_struct(t);
+    ti = w11_adt_370->find_struct(t);
     if (ti < 0) return -1;
-    struct AdtTable *w11_adt_377 = symbols::sym_adt(sym);
-    
-    if (!w11_adt_377->struct_at(ti)->defined) return -1;
-    struct AdtTable *w11_adt_378 = symbols::sym_adt(sym);
-    
-    if (w11_adt_378->struct_at(ti)->is_template || w11_adt_378->struct_at(ti)->is_inst) return -1;
+    if (!w11_adt_370->struct_at(ti)->defined) return -1;
+    if (w11_adt_370->struct_at(ti)->is_template || w11_adt_370->struct_at(ti)->is_inst) return -1;
     return ti;
 }
 
@@ -180,25 +161,19 @@ static int bc_cycle_emit(struct Symbols *sym, struct Program *prog,
     if (c >= 0) nodes[n++] = c;
     chain = "";
     struct AdtTable *w11_adt_379 = symbols::sym_adt(sym);
-    
     for (i = 0; i < n; i++)
         chain = program::prog_fmt("%s%s%s", chain, i ? " -> " : "",
                                           w11_adt_379->struct_at(nodes[i])->name);
-                                          struct AdtTable *w11_adt_380 = symbols::sym_adt(sym);
-                                          
     chain = program::prog_fmt("%s -> %s", chain,
-                                     w11_adt_380->struct_at(a)->name);
+                                     w11_adt_379->struct_at(a)->name);
     mark = -1;
-    struct AdtTable *w11_adt_381 = symbols::sym_adt(sym);
-    
     for (i = 0; i < n; i++)
-        if (w11_adt_381->struct_at(nodes[i])->allow_cycle) { mark = nodes[i]; break; }
+        if (w11_adt_379->struct_at(nodes[i])->allow_cycle) { mark = nodes[i]; break; }
     if (mark >= 0) {
         if (!opts->check_mode) return 0;
         msg = program::prog_fmt(
             "reference cycle suppressed by 'ct: allow-cycle': %s", chain);
             struct AdtTable *w11_adt_382 = symbols::sym_adt(sym);
-            
         return diagapi_sem_note(program::prog_pos(w11_adt_382->struct_at(mark)->line, w11_adt_382->struct_at(mark)->col), msg,
                                        bc_cycle_file(prog, sym, path, mark));
     }
@@ -206,9 +181,7 @@ static int bc_cycle_emit(struct Symbols *sym, struct Program *prog,
         "potential reference cycle: %s; instances may leak unless the cycle is broken by hand",
         chain);
     file = bc_cycle_file(prog, sym, path, a);
-    struct AdtTable *w11_adt_383 = symbols::sym_adt(sym);
-    
-    return diagapi_cycle_warn(program::prog_pos(w11_adt_383->struct_at(a)->line, w11_adt_383->struct_at(a)->col), msg, file);
+    return diagapi_cycle_warn(program::prog_pos(w11_adt_379->struct_at(a)->line, w11_adt_379->struct_at(a)->col), msg, file);
 }
 
 
@@ -224,7 +197,6 @@ static int bc_forward_struct_row(struct Program *prog, struct Symbols *sym, cons
 
     if (!base || !base[0]) return -1;
     struct AdtTable *w11_adt_384 = symbols::sym_adt(sym);
-    
     si = w11_adt_384->find_struct(base);
     if (si >= 0) return si;
     for (u = 0; u < prog->unit_table.nunits; u++) {
@@ -233,7 +205,6 @@ static int bc_forward_struct_row(struct Program *prog, struct Symbols *sym, cons
         qn = program::prog_intern_join(pfx, base);
         if (!qn) continue;
         struct AdtTable *w11_adt_385 = symbols::sym_adt(sym);
-        
         si = w11_adt_385->find_struct(qn);
         if (si < 0) continue;
         if (hit >= 0 && hit != si) return -1;   /* two namespaces match */
@@ -279,10 +250,8 @@ static const char *bc_forward_ptr_tag(struct Program *prog, struct Symbols *sym,
     si = bc_forward_struct_row(prog, sym, base);
     if (si < 0) return type;
     struct AdtTable *w11_adt_386 = symbols::sym_adt(sym);
-    
     name = w11_adt_386->struct_at(si)->name;
     struct TypeTable *w11_types_60 = symbols::sym_types(sym);
-    
     ti = w11_types_60->find_type(name);
     if (ti < 0 || symbols::sym_types(sym)->types[ti].kind != 1)
         return type;                    /* union / enum rows keep their keyword */
@@ -309,17 +278,12 @@ int build_checks_tag_forward_ptrs(struct Program *prog, void *symp)
             if (r && r != t) ins[i].ctype[k] = (char *)r;
         }
         struct AdtTable *w11_adt_387 = symbols::sym_adt(sym);
-        
         si = w11_adt_387->find_struct(ins[i].name);
-        struct AdtTable *w11_adt_388 = symbols::sym_adt(sym);
-        
-        if (si >= 0 && w11_adt_388->struct_at(si)->is_inst) {
+        if (si >= 0 && w11_adt_387->struct_at(si)->is_inst) {
         struct AdtTable *w11_adt_389 = symbols::sym_adt(sym);
-        
             int fi, nf = w11_adt_389->struct_at(si)->nfields;
             for (fi = 0; fi < nf; fi++) {
             struct AdtTable *w11_adt_390 = symbols::sym_adt(sym);
-            
                 struct Field *f = w11_adt_390->struct_field_at(si, fi);
                 const char *r;
                 if (!f || !f->type) continue;
@@ -381,15 +345,12 @@ int build_checks_struct_header_form(struct Program *prog, void *symp, int si)
     int u;
     if (si < 0 || si >= symbols::sym_adt(sym)->nstructs) return 2;
     struct AdtTable *w11_adt_391 = symbols::sym_adt(sym);
-    
     sd = w11_adt_391->struct_at(si);
     if (!sd || sd->is_template) return 2;
     u = sd->owner;
     if (!sd->is_pub || u < 0 || u >= prog->unit_table.nunits || !prog->unit_table.units[u].is_hdr)
         return 2;
-        struct AdtTable *w11_adt_392 = symbols::sym_adt(sym);
-        
-    if (w11_adt_392->struct_mixed_vis(si)) return 0;
+    if (w11_adt_391->struct_mixed_vis(si)) return 0;
     return 1;
 }
 
@@ -408,12 +369,9 @@ int build_checks_inst_header_form(struct Program *prog, void *symp, int ii)
     if (tps[tmpl].owner < 0 || tps[tmpl].owner >= prog->unit_table.nunits
         || !prog->unit_table.units[tps[tmpl].owner].is_hdr) return 2;
         struct AdtTable *w11_adt_393 = symbols::sym_adt(sym);
-        
     si = w11_adt_393->find_struct(ins[ii].name);
     if (si < 0) return 2;
-    struct AdtTable *w11_adt_394 = symbols::sym_adt(sym);
-    
-    if (w11_adt_394->struct_mixed_vis(si)) return 0;
+    if (w11_adt_393->struct_mixed_vis(si)) return 0;
     return 1;
 }
 
@@ -429,22 +387,13 @@ int build_checks_check_drop_visibility(struct Program *prog, void *symp,
 
     for (si = 0; si < symbols::sym_adt(sym)->nstructs; si++) {
     struct AdtTable *w11_adt_395 = symbols::sym_adt(sym);
-    
         if (!w11_adt_395->struct_at(si)->uses_drop) continue;
-        struct AdtTable *w11_adt_396 = symbols::sym_adt(sym);
-        
-        if (w11_adt_396->struct_at(si)->is_template || w11_adt_396->struct_at(si)->is_inst) continue;
-        struct AdtTable *w11_adt_397 = symbols::sym_adt(sym);
-        
-        if (!w11_adt_397->struct_at(si)->is_pub) continue;
-        struct AdtTable *w11_adt_398 = symbols::sym_adt(sym);
-        
-        u = w11_adt_398->struct_at(si)->owner;
+        if (w11_adt_395->struct_at(si)->is_template || w11_adt_395->struct_at(si)->is_inst) continue;
+        if (!w11_adt_395->struct_at(si)->is_pub) continue;
+        u = w11_adt_395->struct_at(si)->owner;
         if (u < 0 || u >= prog->unit_table.nunits) continue;
         if (!prog->unit_table.units[u].is_hdr) continue;
-        struct AdtTable *w11_adt_399 = symbols::sym_adt(sym);
-        
-        if (!w11_adt_399->struct_at(si)->has_drop_impl) continue;
+        if (!w11_adt_395->struct_at(si)->has_drop_impl) continue;
         found = 0;
         for (n = (*ast::arena_node(arena, prog->unit_table.units[u].prog)).a; n >= 0;
              n = (*ast::arena_node(arena, n)).next)
@@ -455,9 +404,7 @@ int build_checks_check_drop_visibility(struct Program *prog, void *symp,
                 break;
             }
         if (found) continue;
-        struct AdtTable *w11_adt_400 = symbols::sym_adt(sym);
-        
-        name = w11_adt_400->struct_at(si)->name;
+        name = w11_adt_395->struct_at(si)->name;
         line = 1;
         for (n = (*ast::arena_node(arena, prog->unit_table.units[u].prog)).a; n >= 0;
              n = (*ast::arena_node(arena, n)).next)
@@ -525,11 +472,9 @@ int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
         }
         for (fi = prog->unit_table.units[u].fn_start; fi < prog->unit_table.units[u].fn_end; fi++) {
         struct FnRegistry *w11_fns_120 = symbols::sym_fns(sym);
-        
             if (strcmp(w11_fns_120->fn_at(fi)->name, "main") == 0
                 && w11_fns_120->fn_at(fi)->body >= 0) {
                 struct FnRegistry *w11_fns_121 = symbols::sym_fns(sym);
-                
                 return diagapi_sem_error(program::prog_pos(w11_fns_121->fn_at(fi)->line, 1), "a --lib build cannot contain 'main'", prog->unit_table.units[u].path);
             }
         }
@@ -550,44 +495,32 @@ int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
         for (fi = prog->unit_table.units[u].fn_start; fi < prog->unit_table.units[u].fn_end; fi++) {
             int k, is_root_candidate;
             struct FnRegistry *w11_fns_122 = symbols::sym_fns(sym);
-            
             if (!w11_fns_122->fn_at(fi)->is_pub) continue;
-            struct FnRegistry *w11_fns_123 = symbols::sym_fns(sym);
-            
-            is_root_candidate = (u == root_u && w11_fns_123->fn_at(fi)->body >= 0);
+            is_root_candidate = (u == root_u && w11_fns_122->fn_at(fi)->body >= 0);
             if (!is_root_candidate) {
                 nonroot++;
                 continue;
             }
             count++;
-            struct FnRegistry *w11_fns_124 = symbols::sym_fns(sym);
-            
-            if (w11_fns_124->fn_at(fi)->ntparams > 0) {
+            if (w11_fns_122->fn_at(fi)->ntparams > 0) {
             struct FnRegistry *w11_fns_125 = symbols::sym_fns(sym);
-            
                 msg = program::prog_fmt(
                     "'%s' not exported: generic template has no external symbol",
                     w11_fns_125->fn_at(fi)->name);
-                    struct FnRegistry *w11_fns_126 = symbols::sym_fns(sym);
-                    
-                if (diagapi_type_warn(program::prog_pos(w11_fns_126->fn_at(fi)->line, 1), "", msg, root_path) != 0)
+                if (diagapi_type_warn(program::prog_pos(w11_fns_125->fn_at(fi)->line, 1), "", msg, root_path) != 0)
                     return 1;
                 continue;
             }
             bad = 0;
-            struct FnRegistry *w11_fns_127 = symbols::sym_fns(sym);
-            
             msg = program::prog_fmt("'%s' cannot be exported: ",
-                                           w11_fns_127->fn_at(fi)->name);
+                                           w11_fns_122->fn_at(fi)->name);
             {
             struct FnRegistry *w11_fns_128 = symbols::sym_fns(sym);
-            
                 /* S1a-0 C1: a function may carry more than 16 parameters,
                    so walk the return type and every parameter directly
                    instead of copying them into a 17-row stack buffer. */
                 for (k = -1; k < w11_fns_128->fn_at(fi)->nparams; k++) {
                 struct FnRegistry *w11_fns_129 = symbols::sym_fns(sym);
-                
                     const char *tp = k < 0 ? w11_fns_129->fn_at(fi)->ret
                                            : w11_fns_129->fn_ptype(fi, k);
                     const char *base = tp;
@@ -624,10 +557,8 @@ int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
                     }
                 }
             }
-            struct FnRegistry *w11_fns_130 = symbols::sym_fns(sym);
-            
             if (bad)
-                return diagapi_sem_error(program::prog_pos(w11_fns_130->fn_at(fi)->line, 1), msg, root_path);
+                return diagapi_sem_error(program::prog_pos(w11_fns_122->fn_at(fi)->line, 1), msg, root_path);
             if (opts->abi_n < 256) opts->abi_exports[opts->abi_n++] = fi;
         }
     }
@@ -677,18 +608,11 @@ int build_checks_cycle_check(struct Program *prog, void *symp,
         start[i] = adj_n;
         len[i] = 0;
         struct AdtTable *w11_adt_402 = symbols::sym_adt(sym);
-        
         if (!w11_adt_402->struct_at(i)->defined) continue;
-        struct AdtTable *w11_adt_403 = symbols::sym_adt(sym);
-        
-        if (w11_adt_403->struct_at(i)->is_template) continue;
-        struct AdtTable *w11_adt_404 = symbols::sym_adt(sym);
-        
-        if (w11_adt_404->struct_at(i)->is_inst) continue;
+        if (w11_adt_402->struct_at(i)->is_template) continue;
+        if (w11_adt_402->struct_at(i)->is_inst) continue;
         dropped = 0;
-        struct AdtTable *w11_adt_405 = symbols::sym_adt(sym);
-        
-        for (fi = 0; fi < w11_adt_405->struct_at(i)->nfields; fi++) {
+        for (fi = 0; fi < w11_adt_402->struct_at(i)->nfields; fi++) {
             k = bc_cycle_Box_target(sym, i, fi);
             if (k < 0) continue;
             for (j = 0; j < len[i]; j++)
@@ -699,16 +623,11 @@ int build_checks_cycle_check(struct Program *prog, void *symp,
                    once per row, not once per dropped edge. */
                 if (!dropped) {
                 struct AdtTable *w11_adt_406 = symbols::sym_adt(sym);
-                
                     const char *dmsg = program::prog_fmt(
                         "the direct-cycle analysis keeps at most %d Box<X> edges per struct; '%s' has more, so a cycle through an excess edge is not reported",
                         CYCLE_DEGREE, w11_adt_406->struct_at(i)->name);
-                        struct AdtTable *w11_adt_407 = symbols::sym_adt(sym);
-                        
-                    int dline = w11_adt_407->struct_at(i)->line;
-                    struct AdtTable *w11_adt_408 = symbols::sym_adt(sym);
-                    
-                    int dcol = w11_adt_408->struct_at(i)->col;
+                    int dline = w11_adt_406->struct_at(i)->line;
+                    int dcol = w11_adt_406->struct_at(i)->col;
                     if (dline < 1) dline = 1;
                     if (dcol < 1) dcol = 1;
                     if (diagapi_cycle_limit_warn(program::prog_pos(dline, dcol), dmsg, bc_cycle_file(prog, sym, path, i)) != 0)
@@ -735,14 +654,9 @@ int build_checks_cycle_check(struct Program *prog, void *symp,
     }
     for (a = 0; a < nrows && rc == 0; a++) {
     struct AdtTable *w11_adt_409 = symbols::sym_adt(sym);
-    
         if (!w11_adt_409->struct_at(a)->defined) continue;
-        struct AdtTable *w11_adt_410 = symbols::sym_adt(sym);
-        
-        if (w11_adt_410->struct_at(a)->is_template) continue;
-        struct AdtTable *w11_adt_411 = symbols::sym_adt(sym);
-        
-        if (w11_adt_411->struct_at(a)->is_inst) continue;
+        if (w11_adt_409->struct_at(a)->is_template) continue;
+        if (w11_adt_409->struct_at(a)->is_inst) continue;
         for (j = 0; j < len[a]; j++) {
             b = adj[start[a] + j];
             if (b == a) {

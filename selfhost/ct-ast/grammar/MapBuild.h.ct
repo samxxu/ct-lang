@@ -432,7 +432,6 @@ if (lex::ts_peek(&self->stream) == T_ID && lex::ts_tok_is(&self->stream, "instan
         break;
     }
     struct ParseCtx *w11_ctx_307 = symbols::sym_ctx(self->sym);
-    
     k = w11_ctx_307->find_var(inst);
     if (k < 0) {
         /* Nothing is synthesised: a typo would become a silent host. A
@@ -443,7 +442,6 @@ if (lex::ts_peek(&self->stream) == T_ID && lex::ts_tok_is(&self->stream, "instan
                  inst, inst));
     }
     struct Scope *w11_scope_308 = symbols::sym_scope(self->sym);
-    
     /* `Var.cname` is already a pool text (S1a-0 C2p-5), so the C
        spelling is copied by pointer, never cut by a caller row. */
     icn = w11_scope_308->var_at(k)->cname;
@@ -683,7 +681,6 @@ impl MapBuildOps for MapBuild {
                 for (k = 0; !ok && k < bb->nparams; k++)
                     if (strcmp(root, bb->params[k]) == 0) ok = 1;
                     struct ParseCtx *w11_ctx_309 = symbols::sym_ctx(self->sym);
-                    
                 if (!ok && w11_ctx_309->find_var(root) >= 0) ok = 1;
                 /* CT has no preprocessor: an ALL_CAPS name is a macro constant
                    (argcap, NULL, ...), accepted verbatim by the expression
@@ -774,7 +771,6 @@ impl MapBuildOps for MapBuild {
                     i++;
                 tok = source::ct_scratch_fmt("%.*s", (int)(s + i - start), start);
                 struct ParseCtx *w11_ctx_310 = symbols::sym_ctx(self->sym);
-                
                 cn = member ? (const char *)0 : w11_ctx_310->var_cname_text(tok);
                 if (cn) {
                     l = strlen(cn);
@@ -922,10 +918,8 @@ impl MapBuildOps for MapBuild {
            160 bytes (a `map trait T for type struct <2000-byte name>`), so they
            are pool texts. Only the recipe tail (`wname`/`callbuf`) and the
            diagnostic row stay caller-sized. */
-        const char *tname;
-        const char *rtrait;
-        const char *inst;
-        const char *icn;
+        const char *tname, *rtrait;
+        const char *inst, *icn;
         const char *prefix;
         const char *vt;
         const char *hostpath;
@@ -953,15 +947,12 @@ impl MapBuildOps for MapBuild {
             tname = source::ct_intern_len(lex::ts_text_ptr(&self->stream),
                                                  lex::ts_text_len(&self->stream));
             if (!tname) return ps_fail(self->sup, "out of memory");
-            struct BareTable *w11_bares_35 = symbols::sym_bares(self->sym);
-            
-            rtrait_t = w11_bares_35->resolve_type_text(tname);
+            rtrait_t = symbols::sym_bares(self->sym)->resolve_type_text(tname);
             if (!rtrait_t) return -1;
             rtrait = rtrait_t;
         }
-        struct AliasTable *w11_aliases_153 = symbols::sym_aliases(self->sym)->table;
         
-        ti = w11_aliases_153->find_trait(rtrait);
+        ti = symbols::sym_aliases(self->sym)->table->find_trait(rtrait);
         if (ti < 0) return ps_fail(self->sup, "map of an unknown trait");
         is_static = *self->unit_is_map;
         type_host = 0;

@@ -499,7 +499,6 @@ pub int lw_method_param_ref(struct LowerSession *w, struct ct_texpr *t, int idx)
         memcpy(host, t->target_key, (size_t)hl);
         host[hl] = 0;
         struct ImportAliasTable *w11_imports_312 = symbols::sym_imports(sym);
-        
         if (w11_imports_312->find_meth_ann(host, dot + 1, pann, 16) == 0 && idx < 16)
             return pann[idx] == 2 || pann[idx] == 3;
     }

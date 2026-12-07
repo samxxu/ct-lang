@@ -129,7 +129,6 @@ pub int bind_conv_struct_like(struct Expr *self, const char *t)
         return 1;
     if (strstr(t, "_iface") != 0) return 1;
     struct AdtTable *w11_adt_166 = symbols::sym_adt(self->wire.sym);
-    
     return w11_adt_166->find_struct(t) >= 0;
 }
 
@@ -155,7 +154,6 @@ pub const char *bind_conv_ibase_text(struct Expr *self, const char *stype, int *
     if (!base) return (const char *)0;
     if (strncmp(base, "struct ", 7) != 0 && strncmp(base, "union ", 6) != 0) {
     struct AdtTable *w11_adt_167 = symbols::sym_adt(self->wire.sym);
-    
         if (w11_adt_167->find_struct(base) < 0) return (const char *)0;
         base = source::ct_internf("struct %s", base);
         if (!base) return (const char *)0;
