@@ -3,9 +3,9 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3`（无 phase 号、不占 MINOR、不 bump） |
-| 状态 | **O0 已排期（2026-12-08～2026-12-10）**；O0 签字后才开 O1；O1 在 O0 后 |
+| 状态 | **O0-a/O0-b 已交付（2026-12-08）；O0-c 待签；O1 未开**（未签不得开 O1） |
 | 性质 | selfhost 结构重构；不新增语言特性、不改 C ABI/诊断/用户可见行为 |
-| 依据 | [OO 单元评审 2026-12-07](../reviews/2026-12-07-oo-unit-decomposition-review.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) |
+| 依据 | [OO 单元评审 2026-12-07](../reviews/2026-12-07-oo-unit-decomposition-review.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [O0-a 审计](ref3-o0-audit.md) · [O0-b 设计](ref3-o0-b-pkginstall-design.md) |
 | 前置 | REF-2 已完成（v1.3.4）；当前版本 1.3.7；O1 需 O0 签字 |
 | 完成判据 | 样板对象化 + 600 行 trait 复核 + 自由函数门槛 + 全量 DoD |
 
@@ -23,12 +23,12 @@
 
 | 阶段 | 日期 | 交付 | 负责 | 验收 |
 | --- | --- | --- | --- | --- |
-| O0-a | 2026-12-08 | 重扫基线：>1000 / >2000 文件、>600 行 trait、自由函数家族、`g_*`、import cycle；输出 `ref3-o0-audit.md` | ARCH/REQ | 每项有 `file:line`/计数/命令；不改代码 |
-| O0-b | 2026-12-09 | `PkgInstall` 对象边界设计：`Installer` / `GitFetcher` / `InstallPlanner` 的状态、不变量、协作者、接口；`free_fn_check` 规格 | ARCH | 设计签收；能回答“为什么不是文件切分” |
-| O0-c | 2026-12-10 | O0 评审与签字：确认 O1 范围、回退边界、验收；确认 600 行 trait 与自由函数例外表 | REV/EDITOR | O0 签字；未签不得开 O1 |
-| O1 | O0 后 | `PkgInstall` 对象化样板 | DEV | 对象有状态/不变量；C ABI 薄壳不变；逐字节 |
+| O0-a | 2026-12-08 | 重扫基线：>1000 / >2000 文件、>600 行 trait、自由函数家族、`g_*`、import cycle；输出 [审计](ref3-o0-audit.md) | ARCH/REQ | **已交付**：每项有命令/计数/`file:line`；未改代码 |
+| O0-b | 2026-12-08 | `PkgInstall` 对象边界设计：[设计](ref3-o0-b-pkginstall-design.md)；含 `free_fn_check` 规格 | ARCH | **已交付，待 O0-c 签收**；已回答“为什么不是文件切分” |
+| O0-c | 待定 | O0 评审与签字：确认 O1 范围（Q1–Q5）、回退边界、验收；确认 600 行 trait 与自由函数例外表 | REV/EDITOR | **未签**；未签不得开 O1 |
+| O1 | O0-c 后 | `PkgInstall` 对象化样板（M0–M5，见设计 §5） | DEV | 对象有状态/不变量；C ABI 薄壳不变；逐字节 |
 
-**O0 不改代码、不 bump、不打 tag。** O1 的开工条件是 O0-c 签字，不是日期自动到期。
+**O0 不改代码、不 bump、不打 tag。** O1 的开工条件是 O0-c 签字，不是日期自动到期；O0-a/O0-b 的交付不等于 O0 签字。
 
 ### 2.1 O1–O6 条件排期（provisional）
 
@@ -75,3 +75,22 @@ O0 设计可与 O1 准备并行，但 O1 之后按阶段串行。
 - 不按 600/1000 行直接切文件；
 - 不改用户语法、ABI、诊断；
 - 不 bump 版本、不打 tag。
+
+## 5 O0 交付证据（2026-12-08）
+
+| 项 | 证据 | 关键计数 |
+| --- | --- | --- |
+| O0-a | [ref3-o0-audit.md](ref3-o0-audit.md) + [g_* 全表](ref3-o0-audit-globals.tsv) | `>1000` 31、`>2000` 15、`>600` impl 8、自由函数 2,530 / 方法 365、`g_*` 112 处（109 名）、cycle 0、空壳 75 |
+| O0-b | [ref3-o0-b-pkginstall-design.md](ref3-o0-b-pkginstall-design.md) | `Installer`/`GitFetcher`/`InstallPlanner` 的状态、不变量、协作者、接口；M0–M5；`free_fn_check` 五类例外表 |
+| SH-137 | [O0-a 重扫证据](../../issues/selfhost/sh137-oo-unitization.md) | 32/16 旧计数已更正为 31/15；`g_plan` 双位置 |
+
+**O0-a 的结论**：文件级计数与 2026-12-07 评审持平（31/15），600 行 `impl` 8 条全在 `grammar`；结构债的主体是自由函数（87.4%）、`g_*` 112 处与空壳 75 个，行数规则抓不到。
+
+**O0-b 的结论**：`PkgInstall` 应按状态所有权拆成 3 个对象，而不是按 1,620 行切文件；文件切分已被 `SH-126 B1` 证伪（7 个单元后仍有 10 个自由函数与 396 行单函数）。
+
+## 6 O1 开工前提（未签不启）
+
+- O0-c 对设计 §7 的 Q1–Q5 给出签字；
+- Q1 决定 O1 是 M0–M4 一次收口，还是先 M0–M2；
+- M0 的红证必须在实现前提交（T-7），O1 的验收命令见设计 §5；
+- 600 行 trait 的例外表与 `free_fn_check` 的类别判定由 O0-c 定，不由 ARCH 代签。
