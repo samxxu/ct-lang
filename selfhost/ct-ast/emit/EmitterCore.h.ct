@@ -395,10 +395,14 @@ pub void emit_raw_c_text(struct Emitter *self, const char *t, int len)
             if (k >= 0 && (t[k] == '.' || (t[k] == '>' && k >= 1 && t[k - 1] == '-')))
                 member = 1;
             name = source::ct_intern_len(t + i, j - i);
-            fi = name ? symbols::sym_fn_find(self->env.sym, name) : -1;
+            struct FnRegistry *w11_fns_131 = symbols::sym_fns(self->env.sym);
+            
+            fi = name ? w11_fns_131->find_func(name) : -1;
+            struct FnRegistry *w11_fns_132 = symbols::sym_fns(self->env.sym);
+            
             if (!member && fi >= 0
-                && !symbols::sym_fn_at(self->env.sym, fi)->is_extern
-                && strcmp(symbols::sym_fn_at(self->env.sym, fi)->cname, "main") != 0)
+                && !w11_fns_132->fn_at(fi)->is_extern
+                && strcmp(w11_fns_132->fn_at(fi)->cname, "main") != 0)
                 fputs(ct_export_name(name), self->env.out);
             else
                 fwrite(t + i, 1, (size_t)(j - i), self->env.out);

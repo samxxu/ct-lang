@@ -315,8 +315,12 @@ static int tg_slot_fn(struct Symbols *sym, struct Unit *units, int unit,
     if (unit < 0) return 0;
     u = &units[unit];
     for (i = u->fn_start; i < u->fn_end; i++) {
-        if (symbols::sym_fn_at(sym, i)->name && strcmp(symbols::sym_fn_at(sym, i)->name, word) == 0) return 1;
-        if (symbols::sym_fn_at(sym, i)->cname && strcmp(symbols::sym_fn_at(sym, i)->cname, word) == 0) return 1;
+    struct FnRegistry *w11_fns_1 = symbols::sym_fns(sym);
+    
+        if (w11_fns_1->fn_at(i)->name && strcmp(w11_fns_1->fn_at(i)->name, word) == 0) return 1;
+        struct FnRegistry *w11_fns_2 = symbols::sym_fns(sym);
+        
+        if (w11_fns_2->fn_at(i)->cname && strcmp(w11_fns_2->fn_at(i)->cname, word) == 0) return 1;
     }
     return 0;
 }

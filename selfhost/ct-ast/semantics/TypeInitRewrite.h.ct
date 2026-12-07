@@ -446,11 +446,15 @@ pub int tc_rewrite_init_names(struct TypeCheck *self, const char *in, char *out,
             fn_hits = 0;
             fn_bad = 0;
             fn_cn = "";
-            for (fi = 0; fi < symbols::sym_fns_of(self->sym)->nfunc; fi++) {
-                if (strcmp(symbols::sym_fn_at(self->sym, fi)->name, id) != 0) continue;
+            for (fi = 0; fi < symbols::sym_fns(self->sym)->nfunc; fi++) {
+            struct FnRegistry *w11_fns_116 = symbols::sym_fns(self->sym);
+            
+                if (strcmp(w11_fns_116->fn_at(fi)->name, id) != 0) continue;
+                struct FnRegistry *w11_fns_117 = symbols::sym_fns(self->sym);
+                
                 if (fn_hits == 0)
-                    fn_cn = symbols::sym_fn_at(self->sym, fi)->cname;
-                else if (strcmp(fn_cn, symbols::sym_fn_at(self->sym, fi)->cname) != 0)
+                    fn_cn = w11_fns_117->fn_at(fi)->cname;
+                else if (strcmp(fn_cn, w11_fns_116->fn_at(fi)->cname) != 0)
                     fn_bad = 1;
                 fn_hits++;
             }

@@ -151,7 +151,7 @@ void parse_entry_reset_run(void)
     symbols::sym_scope_of(g_pe_sym)->cur_unit = 0;
     symbols::sym_scope_of(g_pe_sym)->cur_unit_is_hdr = g_pe_parse->state.unit_is_hdr;
     symbols::sym_scope_of(g_pe_sym)->ns_src = "";
-    symbols::sym_fns_of(g_pe_sym)->nfunc = 0;
+    symbols::sym_fns(g_pe_sym)->nfunc = 0;
     symbols::sym_scope_of(g_pe_sym)->nvar = 0;
     symbols::sym_scope_of(g_pe_sym)->nscope = 0;
     symbols::sym_types(g_pe_sym)->ntype = 0;
@@ -320,7 +320,7 @@ int parse_entry_begin_unit(struct Program *prog, int u, const char *path, int c_
     ps_set_path(path);
     symbols::sym_scope_of(g_pe_sym)->path = path;
     un = &prog->unit_table.units[u];
-    un->fn_start = symbols::sym_fns_of(g_pe_sym)->nfunc;
+    un->fn_start = symbols::sym_fns(g_pe_sym)->nfunc;
     un->tr_start = symbols::sym_adt_of(g_pe_sym)->ntraits;
     un->call_start = g_pe_parse->tables.ncalls;
     g_pe_parse->scratch.cur_unit = u;
@@ -652,7 +652,7 @@ int parse_entry_finish_unit(struct Program *out_program, int u)
        the underlying spelling so an importer never depends on a private one. */
     if (symbols::sym_alias_resolve_exported(g_pe_sym, u) != 0)
         return ct_parse_fail_driver(symbols::sym_scope_last_error(g_pe_sym));
-    un->fn_end = symbols::sym_fns_of(g_pe_sym)->nfunc;
+    un->fn_end = symbols::sym_fns(g_pe_sym)->nfunc;
     un->tr_end = symbols::sym_adt_of(g_pe_sym)->ntraits;
     un->call_end = g_pe_parse->tables.ncalls;
     un->ns = source::ct_intern(g_pe_parse->tables.ns_decl);
@@ -691,7 +691,7 @@ pub int parse_entry_atomic_used(void);
 int parse_entry_atomic_used(void)
 {
     parse_entry_init();
-    return symbols::sym_fns_of(g_pe_sym)->atomic_used;
+    return symbols::sym_fns(g_pe_sym)->atomic_used;
 }
 
 pub void parse_entry_set_builtin_tmpl_hi(int hi);
@@ -715,7 +715,7 @@ pub void parse_entry_mark_func_base(void);
 void parse_entry_mark_func_base(void)
 {
     parse_entry_init();
-    symbols::sym_fns_of(g_pe_sym)->nfunc_base = symbols::sym_fns_of(g_pe_sym)->nfunc;
+    symbols::sym_fns(g_pe_sym)->nfunc_base = symbols::sym_fns(g_pe_sym)->nfunc;
 }
 
 pub int parse_entry_report(void);

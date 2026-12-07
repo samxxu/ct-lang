@@ -748,7 +748,9 @@ pub int emit_generic_defs(struct Emitter *self, int u)
         if (lir::lmod_plan_row_kind(r) != LPS_GINIT) continue;
         if (lir::lmod_plan_row_unit(r) != u) continue;
         i = lir::lmod_plan_row_node(r);
-        t = symbols::sym_fn_at(self->env.sym, symbols::sym_fns_of(self->env.sym)->ginsts[i].func)->body;
+        struct FnRegistry *w11_fns_147 = symbols::sym_fns(self->env.sym);
+        
+        t = w11_fns_147->fn_at(symbols::sym_fns(self->env.sym)->ginsts[i].func)->body;
         if (t < 0) continue;
         self->gen.gtparam = symbols::ct_text_rows_reserve(self->gen.gtparam, self->gen.gtcap,
                                                             1, &self->gen.gtcap);
@@ -756,12 +758,14 @@ pub int emit_generic_defs(struct Emitter *self, int u)
                                                           1, &self->gen.gtacap);
         if (!self->gen.gtparam || self->gen.gtcap < 1 || !self->gen.gtarg || self->gen.gtacap < 1)
             return self->fail("out of memory");
+            struct FnRegistry *w11_fns_148 = symbols::sym_fns(self->env.sym);
+            
         /* S1a-0 C2p-6: `Func.tparam` / `GenericInst.targ` are pool texts, so
            the row is a reference and the whole 2000-byte argument survives. */
-        self->gen.gtparam[0] = symbols::sym_fn_at(self->env.sym, symbols::sym_fns_of(self->env.sym)->ginsts[i].func)->tparam;
-        self->gen.gtarg[0] = symbols::sym_fns_of(self->env.sym)->ginsts[i].targ;
+        self->gen.gtparam[0] = w11_fns_148->fn_at(symbols::sym_fns(self->env.sym)->ginsts[i].func)->tparam;
+        self->gen.gtarg[0] = symbols::sym_fns(self->env.sym)->ginsts[i].targ;
         self->gen.gtntparam = 1;
-        self->gen.gtname = source::ct_intern(symbols::sym_fns_of(self->env.sym)->ginsts[i].cname);
+        self->gen.gtname = source::ct_intern(symbols::sym_fns(self->env.sym)->ginsts[i].cname);
         if (!self->gen.gtname) return self->fail("out of memory");
         if (emit_node(self, t, 0) != 0) {
             self->gen.gtntparam = 0;
@@ -1023,7 +1027,7 @@ pub int emit_unit_body(struct Emitter *self, int u)
             fprintf(self->env.out, "%s\n", t);
         }
     }
-    if (symbols::sym_fns_of(self->env.sym)->atomic_used) {
+    if (symbols::sym_fns(self->env.sym)->atomic_used) {
         fputs(
 "/* C99: an atomic object is a plain object driven by the __atomic builtins. */\n"
 "#define _Atomic(T) T\n"
@@ -2106,7 +2110,9 @@ static int header_layout_check(struct Emitter *self, int u)
         if (lir::lmod_plan_row_unit(r) != u) continue;
         if (lir::lmod_plan_row_hdr(r) != 1) continue;
         fn = lir::lmod_plan_row_node(r);
-        f = symbols::sym_fn_at(self->env.sym, fn);
+        struct FnRegistry *w11_fns_149 = symbols::sym_fns(self->env.sym);
+        
+        f = w11_fns_149->fn_at(fn);
         if (!f) continue;
         leaf = "";
         if (header_type_opaque(self, f->ret, &leaf, 0)) {
@@ -2117,7 +2123,9 @@ static int header_layout_check(struct Emitter *self, int u)
                 leaf && leaf[0] ? leaf : "?"));
         }
         for (k = 0; k < f->nparams; k++) {
-            const char *pt = symbols::sym_fn_ptype(self->env.sym, fn, k);
+        struct FnRegistry *w11_fns_150 = symbols::sym_fns(self->env.sym);
+        
+            const char *pt = w11_fns_150->fn_ptype(fn, k);
             leaf = "";
             if (header_type_opaque(self, pt, &leaf, 0)) {
                 self->fails.failline = f->line;

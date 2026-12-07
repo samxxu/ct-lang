@@ -136,17 +136,23 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
     int cur, k, np, skip, r;
 
     if (out) *out = "";
-    if (fi >= 0) np = symbols::sym_fn_at(self->wire.sym, fi)->nparams;
+    struct FnRegistry *w11_fns_16 = symbols::sym_fns(self->wire.sym);
+    
+    if (fi >= 0) np = w11_fns_16->fn_at(fi)->nparams;
     else np = symbols::sym_adt_of(self->wire.sym)->traits[ti].m[mi].nparams;
     cur = args;
     k = 0;
     while (cur > 0 && k < np) {
         skip = 0;
-        if (fi >= 0) ft = symbols::sym_fn_ptype(self->wire.sym, fi, k);
+        struct FnRegistry *w11_fns_17 = symbols::sym_fns(self->wire.sym);
+        
+        if (fi >= 0) ft = w11_fns_17->fn_ptype(fi, k);
         else ft = symbols::sym_adt_of(self->wire.sym)->traits[ti].m[mi].type_at(k);
+        struct FnRegistry *w11_fns_18 = symbols::sym_fns(self->wire.sym);
+        
         /* an array parameter is a pointer in disguise: the dims sit in
            `pdim` (a function) or ride in the spelling (a trait method) */
-        if (fi >= 0 && (symbols::sym_fn_pdim(self->wire.sym, fi, k))[0]) skip = 1;
+        if (fi >= 0 && (w11_fns_18->fn_pdim(fi, k))[0]) skip = 1;
         if (!skip && strchr(ft, '[')) skip = 1;
         if (!skip) {
             const char *itr = "";

@@ -1780,16 +1780,18 @@ static int check_generic_bounds(struct Parser *self)
     char msg[512];
 
     base = diag::ct_diag_nsem();
-    for (i = 0; i < symbols::sym_fns_of(self->wire.sym)->nginsts; i++) {
-        int f = symbols::sym_fns_of(self->wire.sym)->ginsts[i].func;
+    for (i = 0; i < symbols::sym_fns(self->wire.sym)->nginsts; i++) {
+        int f = symbols::sym_fns(self->wire.sym)->ginsts[i].func;
         const char *targ;
         const char *tbase;
         size_t tl;
         int ok;
-        if (symbols::sym_fns_of(self->wire.sym)->ginsts[i].checked) continue;
-        symbols::sym_fns_of(self->wire.sym)->ginsts[i].checked = 1;
-        if (!symbols::sym_fn_at(self->wire.sym, f)->bound[0]) continue;
-        targ = symbols::sym_fns_of(self->wire.sym)->ginsts[i].targ ? symbols::sym_fns_of(self->wire.sym)->ginsts[i].targ : "";
+        if (symbols::sym_fns(self->wire.sym)->ginsts[i].checked) continue;
+        symbols::sym_fns(self->wire.sym)->ginsts[i].checked = 1;
+        struct FnRegistry *w11_fns_90 = symbols::sym_fns(self->wire.sym);
+        
+        if (!w11_fns_90->fn_at(f)->bound[0]) continue;
+        targ = symbols::sym_fns(self->wire.sym)->ginsts[i].targ ? symbols::sym_fns(self->wire.sym)->ginsts[i].targ : "";
         tl = strlen(targ);
         while (tl > 0 && (targ[tl - 1] == ' ' || targ[tl - 1] == '*')) tl--;
         targ = source::ct_intern_len(targ, (int)tl);
@@ -1799,22 +1801,30 @@ static int check_generic_bounds(struct Parser *self)
         else tbase = targ;
         si = symbols::sym_adt_find_struct(self->wire.sym, tbase);
         if (si < 0) {
+        struct FnRegistry *w11_fns_91 = symbols::sym_fns(self->wire.sym);
+        
             snprintf(msg, sizeof msg,
                      "type argument '%s' cannot satisfy trait '%s' (not a struct)",
-                     symbols::sym_fns_of(self->wire.sym)->ginsts[i].targ, symbols::sym_fn_at(self->wire.sym, f)->bound);
-            diag::ct_sem_error(source::pos_new(symbols::sym_fns_of(self->wire.sym)->ginsts[i].line, symbols::sym_fns_of(self->wire.sym)->ginsts[i].col),
+                     symbols::sym_fns(self->wire.sym)->ginsts[i].targ, w11_fns_91->fn_at(f)->bound);
+            diag::ct_sem_error(source::pos_new(symbols::sym_fns(self->wire.sym)->ginsts[i].line, symbols::sym_fns(self->wire.sym)->ginsts[i].col),
                                      msg, ps_path());
             continue;
         }
-        ok = impl_declares(self, si, symbols::sym_fn_at(self->wire.sym, f)->bound);
+        struct FnRegistry *w11_fns_92 = symbols::sym_fns(self->wire.sym);
+        
+        ok = impl_declares(self, si, w11_fns_92->fn_at(f)->bound);
+        struct FnRegistry *w11_fns_93 = symbols::sym_fns(self->wire.sym);
+        
         for (k = 0; !ok && k < symbols::sym_adt_struct_at(self->wire.sym, si)->nuse; k++)
-            if (strcmp(symbols::sym_adt_struct_at(self->wire.sym, si)->use[k], symbols::sym_fn_at(self->wire.sym, f)->bound) == 0)
+            if (strcmp(symbols::sym_adt_struct_at(self->wire.sym, si)->use[k], w11_fns_93->fn_at(f)->bound) == 0)
                 ok = 1;
         if (!ok) {
+        struct FnRegistry *w11_fns_94 = symbols::sym_fns(self->wire.sym);
+        
             snprintf(msg, sizeof msg,
                      "type argument '%s' does not implement trait '%s'",
-                     symbols::sym_adt_struct_at(self->wire.sym, si)->name, symbols::sym_fn_at(self->wire.sym, f)->bound);
-            diag::ct_sem_error(source::pos_new(symbols::sym_fns_of(self->wire.sym)->ginsts[i].line, symbols::sym_fns_of(self->wire.sym)->ginsts[i].col),
+                     symbols::sym_adt_struct_at(self->wire.sym, si)->name, w11_fns_94->fn_at(f)->bound);
+            diag::ct_sem_error(source::pos_new(symbols::sym_fns(self->wire.sym)->ginsts[i].line, symbols::sym_fns(self->wire.sym)->ginsts[i].col),
                                      msg, ps_path());
         }
     }
@@ -3048,12 +3058,20 @@ static int pfun_proto(struct Parser *self, int is_generic, const char *name, con
         ps_pop_scope(self->wire.sup);
         return -1;
     }
-    if (attr >= 0) symbols::sym_fn_at(self->wire.sym, fi)->attr = attr;
+    struct FnRegistry *w11_fns_95 = symbols::sym_fns(self->wire.sym);
+    
+    if (attr >= 0) w11_fns_95->fn_at(fi)->attr = attr;
+    struct FnRegistry *w11_fns_96 = symbols::sym_fns(self->wire.sym);
+    
     /* `extern` names a C library symbol: never mangled, even when the
        prototype is exported to the header */
-    if (is_extern && is_pub) symbols::sym_fn_at(self->wire.sym, fi)->is_pub = 1;
-    symbols::sym_fn_at(self->wire.sym, fi)->variadic = self->scratch.variadic;
-    symbols::sym_fn_at(self->wire.sym, fi)->line = func_line;
+    if (is_extern && is_pub) w11_fns_96->fn_at(fi)->is_pub = 1;
+    struct FnRegistry *w11_fns_97 = symbols::sym_fns(self->wire.sym);
+    
+    w11_fns_97->fn_at(fi)->variadic = self->scratch.variadic;
+    struct FnRegistry *w11_fns_98 = symbols::sym_fns(self->wire.sym);
+    
+    w11_fns_98->fn_at(fi)->line = func_line;
     ps_pop_scope(self->wire.sup);
     return 1;
 }
@@ -4021,28 +4039,52 @@ impl ParseOps for Parser {
             ps_pop_scope(self->wire.sup);
             return -1;
         }
-        if (attr >= 0) symbols::sym_fn_at(self->wire.sym, fi)->attr = attr;
-        symbols::sym_fn_at(self->wire.sym, fi)->ret_owned = ps_mem_ret_owned();
-        symbols::sym_fn_at(self->wire.sym, fi)->variadic = self->scratch.variadic;
-        symbols::sym_fn_at(self->wire.sym, fi)->line = func_line;
+        struct FnRegistry *w11_fns_99 = symbols::sym_fns(self->wire.sym);
+        
+        if (attr >= 0) w11_fns_99->fn_at(fi)->attr = attr;
+        struct FnRegistry *w11_fns_100 = symbols::sym_fns(self->wire.sym);
+        
+        w11_fns_100->fn_at(fi)->ret_owned = ps_mem_ret_owned();
+        struct FnRegistry *w11_fns_101 = symbols::sym_fns(self->wire.sym);
+        
+        w11_fns_101->fn_at(fi)->variadic = self->scratch.variadic;
+        struct FnRegistry *w11_fns_102 = symbols::sym_fns(self->wire.sym);
+        
+        w11_fns_102->fn_at(fi)->line = func_line;
         if (is_generic) {
-            symbols::sym_fn_at(self->wire.sym, fi)->ntparams = 1;
-            symbols::sym_fn_at(self->wire.sym, fi)->is_static = 1;   /* D26-4: instances stay in this unit */
-            symbols::sym_fn_at(self->wire.sym, fi)->tparam = source::ct_intern(tparam);
-            if (!symbols::sym_fn_at(self->wire.sym, fi)->tparam) return ps_fail(self->wire.sup, "out of memory");
-            symbols::sym_fn_at(self->wire.sym, fi)->bound = source::ct_intern(bound);
-            if (!symbols::sym_fn_at(self->wire.sym, fi)->bound) return ps_fail(self->wire.sup, "out of memory");
+        struct FnRegistry *w11_fns_103 = symbols::sym_fns(self->wire.sym);
+        
+            w11_fns_103->fn_at(fi)->ntparams = 1;
+            struct FnRegistry *w11_fns_104 = symbols::sym_fns(self->wire.sym);
+            
+            w11_fns_104->fn_at(fi)->is_static = 1;
+            struct FnRegistry *w11_fns_105 = symbols::sym_fns(self->wire.sym);
+               /* D26-4: instances stay in this unit */
+            w11_fns_105->fn_at(fi)->tparam = source::ct_intern(tparam);
+            struct FnRegistry *w11_fns_106 = symbols::sym_fns(self->wire.sym);
+            
+            if (!w11_fns_106->fn_at(fi)->tparam) return ps_fail(self->wire.sup, "out of memory");
+            struct FnRegistry *w11_fns_107 = symbols::sym_fns(self->wire.sym);
+            
+            w11_fns_107->fn_at(fi)->bound = source::ct_intern(bound);
+            struct FnRegistry *w11_fns_108 = symbols::sym_fns(self->wire.sym);
+            
+            if (!w11_fns_108->fn_at(fi)->bound) return ps_fail(self->wire.sup, "out of memory");
         }
         f = ps_new_node(self->wire.sup, N_FUNC);
         if (f < 0) {
             ps_pop_scope(self->wire.sup);
             return -1;
         }
-        symbols::sym_fn_at(self->wire.sym, fi)->body = f;
+        struct FnRegistry *w11_fns_109 = symbols::sym_fns(self->wire.sym);
+        
+        w11_fns_109->fn_at(fi)->body = f;
         (*ast::arena_node(self->wire.arena, f)).text = source::ct_intern(ret);
         if (!(*ast::arena_node(self->wire.arena, f)).text) return ps_fail(self->wire.sup, "out of memory");
+        struct FnRegistry *w11_fns_110 = symbols::sym_fns(self->wire.sym);
+        
         /* the C spelling only: `cur_func` and the map keep the short name */
-        (*ast::arena_node(self->wire.arena, f)).text2 = source::ct_intern(symbols::sym_fn_at(self->wire.sym, fi)->cname);
+        (*ast::arena_node(self->wire.arena, f)).text2 = source::ct_intern(w11_fns_110->fn_at(fi)->cname);
         if (!(*ast::arena_node(self->wire.arena, f)).text2) return ps_fail(self->wire.sup, "out of memory");
         (*ast::arena_node(self->wire.arena, f)).aux = is_generic ? 1 : is_static;
         (*ast::arena_node(self->wire.arena, f)).d = is_pub;

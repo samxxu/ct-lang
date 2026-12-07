@@ -1096,7 +1096,7 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
         symbols::sym_scope_of(self->sym)->cur_unit = 0;
         symbols::sym_scope_of(self->sym)->cur_unit_is_hdr = 0;
         symbols::sym_scope_of(self->sym)->ns_src = "";
-        symbols::sym_fns_of(self->sym)->nfunc = 0;
+        symbols::sym_fns(self->sym)->nfunc = 0;
         symbols::sym_scope_of(self->sym)->nvar = 0;
         symbols::sym_scope_of(self->sym)->nscope = 0;
         semantics::mem_set_nowner(self->mem, 0);
@@ -1147,7 +1147,7 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
         }
         /* P36 S4a2: the built-in layer's functions do not count against the
            user program's `MAX_FUNCS` budget. */
-        symbols::sym_fns_of(self->sym)->nfunc_base = symbols::sym_fns_of(self->sym)->nfunc;
+        symbols::sym_fns(self->sym)->nfunc_base = symbols::sym_fns(self->sym)->nfunc;
         /* PH-66 R3: calls recorded from here on belong to the product (the
            layer may be parsed but not spliced). */
         io_from = build::module_io_call_count(self->m);
@@ -1214,7 +1214,7 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
                The emitter reads this watermark to tag a layer function body
                for the compile-mode self-consumption trim. */
             emit::ct_emit_set_user_node_start(ast::arena_nnode(self->arena));
-            fn_start = symbols::sym_fns_of(self->sym)->nfunc;
+            fn_start = symbols::sym_fns(self->sym)->nfunc;
             prog = grammar::ct_parse_program();
             if (prog >= 0 && self->m->opts.freestanding) {
                 const char *iofn = build::module_io_first_name(self->m, io_from);
@@ -1279,7 +1279,7 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
             /* `compile` / `check` are always strict here; the `warn`/`off`
                levels belong to the multi-unit build path in `Module`. */
             if (grammar::mem2_finish_unit(self->arena, self->sym,
-                    fn_start, symbols::sym_fns_of(self->sym)->nfunc, 1, self->m->opts.types_level, in) != 0) {
+                    fn_start, symbols::sym_fns(self->sym)->nfunc, 1, self->m->opts.types_level, in) != 0) {
                 if (diag::ct_diag_nsem())
                     fprintf(stderr, "ctc: %d error(s) generated\n",
                             diag::ct_diag_nsem());

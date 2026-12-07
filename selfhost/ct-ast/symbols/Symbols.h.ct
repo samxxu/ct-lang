@@ -868,7 +868,7 @@ pub trait StructOps {
 }
 
 /* FnOps: hosted by `struct FnRegistry`, 10 methods. */
-trait FnOps {
+pub trait FnOps {
     int  find_func(const char *cname);
     /* The row a plain call names: the unit's own namespace first, then the
        root. Fails when the name is exported only from another namespace, which
@@ -1521,7 +1521,7 @@ pub struct BareTable *sym_bares(struct Symbols *self) { return &self->bares; }
 pub struct AliasTable *sym_aliases_of(struct Symbols *self) { return &self->aliases; }
 pub struct ImportAliasTable *sym_imports_of(struct Symbols *self) { return &self->imports; }
 pub struct AdtTable *sym_adt_of(struct Symbols *self) { return &self->adt; }
-pub struct FnRegistry *sym_fns_of(struct Symbols *self) { return &self->fns; }
+pub struct FnRegistry *sym_fns(struct Symbols *self) { return &self->fns; }
 pub struct CNameTable *sym_cnames_of(struct Symbols *self) { return &self->cnames; }
 
 /* D-054 W10: the real host constructor. Each call returns an independent
@@ -1532,17 +1532,17 @@ pub struct Symbols *symbols_new(void);
 void sym_host_free(struct Symbols *self);
 
 /* SH-126 B3: the function-role narrow entries (same shape as sym_type_*). */
-pub int sym_fn_find(struct Symbols *self, const char *cname);
-pub int sym_fn_ensure_capacity(struct Symbols *self, int need);
-pub struct Fn *sym_fn_at(struct Symbols *self, int i);
-pub const char *sym_fn_ptype(struct Symbols *self, int fi, int k);
-pub const char *sym_fn_pdim(struct Symbols *self, int fi, int k);
-pub int sym_fn_pann(struct Symbols *self, int fi, int k);
-pub int sym_fn_set_param(struct Symbols *self, int fi, int k, const char *type, const char *dim, int ann);
-pub int sym_fn_copy_row(struct Symbols *self, int dst, int src);
+
+
+
+
+
+
+
+
 static int sym_fn_ensure_param_capacity(struct Symbols *self, int fi, int need);
-pub int sym_fn_resolve(struct Symbols *self, const char *name);
-pub int sym_fn_ensure_inst_capacity(struct Symbols *self, int need);
+
+
 
 /* SH-126 B3: the type-role narrow entries. A consumer outside this unit asks
    through these functions instead of calling the trait method on the struct;
@@ -4913,59 +4913,9 @@ int sym_alias_resolve_exported(struct Symbols *self, int owner)
 
 /* SH-126 B3: sym_fn_* entry bodies; each forwards to the owning method. */
 
-int sym_fn_find(struct Symbols *self, const char *cname)
-{
-    return self->fns.find_func(cname);
-}
-
-int sym_fn_ensure_capacity(struct Symbols *self, int need)
-{
-    return self->fns.ensure_fn_capacity(need);
-}
-
-struct Fn *sym_fn_at(struct Symbols *self, int i)
-{
-    return self->fns.fn_at(i);
-}
-
-const char *sym_fn_ptype(struct Symbols *self, int fi, int k)
-{
-    return self->fns.fn_ptype(fi, k);
-}
-
-const char *sym_fn_pdim(struct Symbols *self, int fi, int k)
-{
-    return self->fns.fn_pdim(fi, k);
-}
-
-int sym_fn_pann(struct Symbols *self, int fi, int k)
-{
-    return self->fns.fn_pann(fi, k);
-}
-
-int sym_fn_set_param(struct Symbols *self, int fi, int k, const char *type, const char *dim, int ann)
-{
-    return self->fns.fn_set_param(fi, k, type, dim, ann);
-}
-
-int sym_fn_copy_row(struct Symbols *self, int dst, int src)
-{
-    return self->fns.fn_copy_row(dst, src);
-}
-
 int sym_fn_ensure_param_capacity(struct Symbols *self, int fi, int need)
 {
     return self->fns.ensure_fn_param_capacity(fi, need);
-}
-
-int sym_fn_resolve(struct Symbols *self, const char *name)
-{
-    return self->fns.resolve_func(name);
-}
-
-int sym_fn_ensure_inst_capacity(struct Symbols *self, int need)
-{
-    return self->types.ensure_ginst_capacity(need);
 }
 
 /* SH-126 B3: sym_scope_* entry bodies; each forwards to the owning method. */

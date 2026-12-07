@@ -307,11 +307,17 @@ pub const char *ctype_call(struct Expr *self, int n, int *array_depth, int depth
         if (!tmp || ad != 0) return (const char *)0;
         return self->slices.static_type->fnptr_ret_text(tmp);
     }
-    i = symbols::sym_fn_resolve(self->wire.sym, (*ast::arena_node(self->wire.arena, n)).text2);
+    struct FnRegistry *w11_fns_22 = symbols::sym_fns(self->wire.sym);
+    
+    i = w11_fns_22->resolve_func((*ast::arena_node(self->wire.arena, n)).text2);
     if (i >= 0) {
-        if (!symbols::sym_fn_at(self->wire.sym, i)->ret[0] || strcmp(symbols::sym_fn_at(self->wire.sym, i)->ret, "void") == 0)
+    struct FnRegistry *w11_fns_23 = symbols::sym_fns(self->wire.sym);
+    
+        if (!w11_fns_23->fn_at(i)->ret[0] || strcmp(w11_fns_23->fn_at(i)->ret, "void") == 0)
             return (const char *)0;
-        return self->slices.static_type->ctype_expand_text(symbols::sym_fn_at(self->wire.sym, i)->ret, 0);
+            struct FnRegistry *w11_fns_24 = symbols::sym_fns(self->wire.sym);
+            
+        return self->slices.static_type->ctype_expand_text(w11_fns_24->fn_at(i)->ret, 0);
     }
     /* `fp()` on a function-pointer variable (a plain name). */
     i = symbols::sym_scope_find_var(self->wire.sym, (*ast::arena_node(self->wire.arena, n)).text2);
@@ -758,8 +764,10 @@ impl ExprStaticType for ct_ExprStaticType {
                         break;
                     }
                 }
+                struct FnRegistry *w11_fns_25 = symbols::sym_fns(self->e->wire.sym);
+                
                 if (!caps && symbols::sym_scope_find_var(self->e->wire.sym, lex::ts_tok_cstr(&self->e->wire.stream)) < 0
-                    && symbols::sym_fn_find(self->e->wire.sym, lex::ts_tok_cstr(&self->e->wire.stream)) < 0) {
+                    && w11_fns_25->find_func(lex::ts_tok_cstr(&self->e->wire.stream)) < 0) {
                     ps_lex_next(self->e->wire.sup);
                     while (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "*"))
                         ps_lex_next(self->e->wire.sup);
@@ -1152,6 +1160,8 @@ impl ExprStaticType for ct_ExprStaticType {
        the checker must not guess. */
     const char *expr_fnptr_sig(int e)
     {
+    struct FnRegistry *w11_fns_28 = symbols::sym_fns(self->e->wire.sym);
+    
         int k, vi, fi, i, n;
         const char *name;
         char *buf;
@@ -1167,7 +1177,9 @@ impl ExprStaticType for ct_ExprStaticType {
         if (k == N_RAW) {
             /* a bare function name is emitted as an N_RAW carrying its C name */
             name = (*ast::arena_node(self->e->wire.arena, e)).text;
-            fi = symbols::sym_fn_find(self->e->wire.sym, name);
+            struct FnRegistry *w11_fns_26 = symbols::sym_fns(self->e->wire.sym);
+            
+            fi = w11_fns_26->find_func(name);
             if (fi < 0) return (const char *)0;
             goto named_func;
         }
@@ -1181,28 +1193,36 @@ impl ExprStaticType for ct_ExprStaticType {
                 return symbols::sym_scope_var_at(self->e->wire.sym, vi)->type;
             return (const char *)0;
         }
-        fi = symbols::sym_fn_find(self->e->wire.sym, name);
+        struct FnRegistry *w11_fns_27 = symbols::sym_fns(self->e->wire.sym);
+        
+        fi = w11_fns_27->find_func(name);
         if (fi < 0) return (const char *)0;
     named_func:
-        if (symbols::sym_fn_at(self->e->wire.sym, fi)->variadic) return (const char *)0;
-        n = symbols::sym_fn_at(self->e->wire.sym, fi)->nparams;
+        if (w11_fns_28->fn_at(fi)->variadic) return (const char *)0;
+        n = w11_fns_28->fn_at(fi)->nparams;
         for (i = 0; i < n; i++) {
+        struct FnRegistry *w11_fns_29 = symbols::sym_fns(self->e->wire.sym);
+        
             /* pann 1 is `borrow`: it changes no C signature, so the address of
                such a function is still spellable. Only `ref` / `out` add the
                pointer the C function-pointer type cannot express. */
-            if (symbols::sym_fn_pann(self->e->wire.sym, fi, i) == 2
-                || symbols::sym_fn_pann(self->e->wire.sym, fi, i) == 3) return (const char *)0;
-            if (symbols::sym_fn_pdim(self->e->wire.sym, fi, i) && symbols::sym_fn_pdim(self->e->wire.sym, fi, i)[0])
+            if (w11_fns_29->fn_pann(fi, i) == 2
+                || w11_fns_29->fn_pann(fi, i) == 3) return (const char *)0;
+                struct FnRegistry *w11_fns_30 = symbols::sym_fns(self->e->wire.sym);
+                
+            if (w11_fns_30->fn_pdim(fi, i) && w11_fns_30->fn_pdim(fi, i)[0])
                 return (const char *)0;
         }
         if (source::ct_text_init(&buf, &cap, 64) != 0) return (const char *)0;
-        if (source::ct_text_cat(&buf, &cap, symbols::sym_fn_at(self->e->wire.sym, fi)->ret) != 0)
+        if (source::ct_text_cat(&buf, &cap, w11_fns_28->fn_at(fi)->ret) != 0)
             goto fail;
         if (source::ct_text_cat(&buf, &cap, " (*)(") != 0) goto fail;
         for (i = 0; i < n; i++) {
             if (i > 0 && source::ct_text_cat(&buf, &cap, ", ") != 0) goto fail;
+            struct FnRegistry *w11_fns_31 = symbols::sym_fns(self->e->wire.sym);
+            
             if (source::ct_text_cat(&buf, &cap,
-                                      symbols::sym_fn_ptype(self->e->wire.sym, fi, i)) != 0)
+                                      w11_fns_31->fn_ptype(fi, i)) != 0)
                 goto fail;
         }
         if (n == 0 && source::ct_text_cat(&buf, &cap, "void") != 0) goto fail;

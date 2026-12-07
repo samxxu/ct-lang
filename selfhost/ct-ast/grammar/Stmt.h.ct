@@ -2017,7 +2017,9 @@ impl StmtOps for Stmt {
            (`time_t *t`); a name that already resolves to a variable or a
            function is an operand, which keeps `a * b;` an expression. */
         if (symbols::sym_scope_find_var(self->wire.sym, lex::ts_tok_cstr(&self->wire.stream)) >= 0) return 0;
-        if (symbols::sym_fn_find(self->wire.sym, lex::ts_tok_cstr(&self->wire.stream)) >= 0) return 0;
+        struct FnRegistry *w11_fns_39 = symbols::sym_fns(self->wire.sym);
+        
+        if (w11_fns_39->find_func(lex::ts_tok_cstr(&self->wire.stream)) >= 0) return 0;
         save_tok = lex::ts_peek(&self->wire.stream);
         save_num = lex::ts_toknum(&self->wire.stream);
         save_float = lex::ts_tokfloat(&self->wire.stream);

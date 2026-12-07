@@ -138,39 +138,59 @@ pub int emit_proto(struct Emitter *self, int i)
            the same tag as its body, so the self-consumption trim does not
            root every layer body through its own prototype. */
         if (self->view.cur_unit < 0 && self->view.self_trim
-            && i >= 0 && i < symbols::sym_fns_of(self->env.sym)->nfunc_base)
+            && i >= 0 && i < symbols::sym_fns(self->env.sym)->nfunc_base)
             fputs("/*@ct-lib*/\n", self->env.out);
+            struct FnRegistry *w11_fns_151 = symbols::sym_fns(self->env.sym);
+            
         /* a generic template is never a C symbol of its own (Phase 26) */
-        if (symbols::sym_fn_at(self->env.sym, i)->ntparams > 0) return 0;
+        if (w11_fns_151->fn_at(i)->ntparams > 0) return 0;
+        struct FnRegistry *w11_fns_152 = symbols::sym_fns(self->env.sym);
+        
         /* SH-131: every non-pub generated function is TU-local. `main` is the
            executable entry point and an `extern` declaration names a foreign
            symbol, so both keep external linkage. */
-        if (symbols::sym_fn_at(self->env.sym, i)->is_static
-            || (!symbols::sym_fn_at(self->env.sym, i)->is_pub
-                && !symbols::sym_fn_at(self->env.sym, i)->is_extern
-                && strcmp(symbols::sym_fn_at(self->env.sym, i)->cname, "main") != 0))
+        if (w11_fns_152->fn_at(i)->is_static
+            || (!w11_fns_152->fn_at(i)->is_pub
+                && !w11_fns_152->fn_at(i)->is_extern
+                && strcmp(w11_fns_152->fn_at(i)->cname, "main") != 0))
             fputs("static __attribute__((unused)) ", self->env.out);
-        fprintf(self->env.out, "%s %s(", symbols::sym_fn_at(self->env.sym, i)->ret,
-                symbols::sym_fn_at(self->env.sym, i)->is_extern
-                    ? symbols::sym_fn_at(self->env.sym, i)->cname
-                    : ct_export_name(symbols::sym_fn_at(self->env.sym, i)->cname));
-        if (symbols::sym_fn_at(self->env.sym, i)->nparams == 0) {
+            struct FnRegistry *w11_fns_153 = symbols::sym_fns(self->env.sym);
+            
+        fprintf(self->env.out, "%s %s(", w11_fns_153->fn_at(i)->ret,
+                w11_fns_153->fn_at(i)->is_extern
+                    ? w11_fns_153->fn_at(i)->cname
+                    : ct_export_name(w11_fns_153->fn_at(i)->cname));
+                    struct FnRegistry *w11_fns_154 = symbols::sym_fns(self->env.sym);
+                    
+        if (w11_fns_154->fn_at(i)->nparams == 0) {
             fputs("void", self->env.out);
         } else {
-            for (k = 0; k < symbols::sym_fn_at(self->env.sym, i)->nparams; k++) {
+        struct FnRegistry *w11_fns_155 = symbols::sym_fns(self->env.sym);
+        
+            for (k = 0; k < w11_fns_155->fn_at(i)->nparams; k++) {
                 if (k > 0) fputs(", ", self->env.out);
-                fputs(symbols::sym_fn_ptype(self->env.sym, i, k), self->env.out);
-                if (symbols::sym_fn_pann(self->env.sym, i, k) == 2
-                    || symbols::sym_fn_pann(self->env.sym, i, k) == 3)
+                struct FnRegistry *w11_fns_156 = symbols::sym_fns(self->env.sym);
+                
+                fputs(w11_fns_156->fn_ptype(i, k), self->env.out);
+                struct FnRegistry *w11_fns_157 = symbols::sym_fns(self->env.sym);
+                
+                if (w11_fns_157->fn_pann(i, k) == 2
+                    || w11_fns_157->fn_pann(i, k) == 3)
                     fputs(" *", self->env.out);
-                fputs(symbols::sym_fn_pdim(self->env.sym, i, k), self->env.out);
+                    struct FnRegistry *w11_fns_158 = symbols::sym_fns(self->env.sym);
+                    
+                fputs(w11_fns_158->fn_pdim(i, k), self->env.out);
             }
-            if (symbols::sym_fn_at(self->env.sym, i)->variadic) fputs(", ...", self->env.out);
+            struct FnRegistry *w11_fns_159 = symbols::sym_fns(self->env.sym);
+            
+            if (w11_fns_159->fn_at(i)->variadic) fputs(", ...", self->env.out);
         }
         fputs(")", self->env.out);
+        struct FnRegistry *w11_fns_160 = symbols::sym_fns(self->env.sym);
+        
         /* a GNU attribute rides after the parameter list, where the source had it */
-        if (symbols::sym_fn_at(self->env.sym, i)->attr >= 0)
-            fprintf(self->env.out, " %s", ast::strpool_at( symbols::sym_fn_at(self->env.sym, i)->attr));
+        if (w11_fns_160->fn_at(i)->attr >= 0)
+            fprintf(self->env.out, " %s", ast::strpool_at( w11_fns_160->fn_at(i)->attr));
         fputs(";\n", self->env.out);
         return 0;
     }

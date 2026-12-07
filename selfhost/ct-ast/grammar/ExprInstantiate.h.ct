@@ -159,18 +159,24 @@ impl ExprInstantiate for ct_ExprInstantiate {
         int i, k, ni, fi, suffix, taken, seq;
 
         seq = 1;
-        for (i = 0; i < symbols::sym_fns_of(self->e->wire.sym)->nginsts; i++) {
-            if (symbols::sym_fns_of(self->e->wire.sym)->ginsts[i].owner != self->e->modes.cur_unit) continue;
-            if (symbols::sym_fns_of(self->e->wire.sym)->ginsts[i].func == gfi
-                && strcmp(symbols::sym_fns_of(self->e->wire.sym)->ginsts[i].targ, targ) == 0)
+        for (i = 0; i < symbols::sym_fns(self->e->wire.sym)->nginsts; i++) {
+            if (symbols::sym_fns(self->e->wire.sym)->ginsts[i].owner != self->e->modes.cur_unit) continue;
+            if (symbols::sym_fns(self->e->wire.sym)->ginsts[i].func == gfi
+                && strcmp(symbols::sym_fns(self->e->wire.sym)->ginsts[i].targ, targ) == 0)
                 return i;
             seq++;
         }
-        if (symbols::sym_fn_ensure_inst_capacity(self->e->wire.sym, symbols::sym_fns_of(self->e->wire.sym)->nginsts + 1) != 0) return -1;
-        if (symbols::sym_fn_ensure_capacity(self->e->wire.sym, symbols::sym_fns_of(self->e->wire.sym)->nfunc + 1) != 0)
+        struct TypeTable *w11_types_75 = symbols::sym_types(self->e->wire.sym);
+        
+        if (w11_types_75->ensure_ginst_capacity(symbols::sym_fns(self->e->wire.sym)->nginsts + 1) != 0) return -1;
+        struct FnRegistry *w11_fns_76 = symbols::sym_fns(self->e->wire.sym);
+        
+        if (w11_fns_76->ensure_fn_capacity(symbols::sym_fns(self->e->wire.sym)->nfunc + 1) != 0)
             return ps_fail(self->e->wire.sup, source::ct_scratch_fmt(
                 "too many functions (limit %d, whole program)", CAP_LIMIT));
-        tmpl = symbols::sym_fn_at(self->e->wire.sym, gfi);
+                struct FnRegistry *w11_fns_77 = symbols::sym_fns(self->e->wire.sym);
+                
+        tmpl = w11_fns_77->fn_at(gfi);
         if (!tmpl) return ps_fail(self->e->wire.sup, "function table out of range");
         /* `<name>__ct<N>`; a user function may already hold the spelling, so a
            numeric suffix is retried a bounded number of times (R6). Another
@@ -182,22 +188,28 @@ impl ExprInstantiate for ct_ExprInstantiate {
             else
                 cname = source::ct_internf("%s__ct%d_%d", tmpl->cname, seq, suffix);
             if (!cname) return ps_fail(self->e->wire.sup, "out of memory");
-            fi = symbols::sym_fn_find(self->e->wire.sym, cname);
+            struct FnRegistry *w11_fns_78 = symbols::sym_fns(self->e->wire.sym);
+            
+            fi = w11_fns_78->find_func(cname);
             taken = (fi >= 0);
-            for (i = 0; taken && i < symbols::sym_fns_of(self->e->wire.sym)->nginsts; i++)
-                if (symbols::sym_fns_of(self->e->wire.sym)->ginsts[i].row == fi
-                    && symbols::sym_fns_of(self->e->wire.sym)->ginsts[i].owner != self->e->modes.cur_unit)
+            for (i = 0; taken && i < symbols::sym_fns(self->e->wire.sym)->nginsts; i++)
+                if (symbols::sym_fns(self->e->wire.sym)->ginsts[i].row == fi
+                    && symbols::sym_fns(self->e->wire.sym)->ginsts[i].owner != self->e->modes.cur_unit)
                     taken = 0;
         }
         if (taken) return ps_fail(self->e->wire.sup, "cannot name a generic instance uniquely");
-        ni = symbols::sym_fns_of(self->e->wire.sym)->nfunc;
-        symbols::sym_fns_of(self->e->wire.sym)->nfunc++;
+        ni = symbols::sym_fns(self->e->wire.sym)->nfunc;
+        symbols::sym_fns(self->e->wire.sym)->nfunc++;
+        struct FnRegistry *w11_fns_79 = symbols::sym_fns(self->e->wire.sym);
+        
         /* S8b R5: the row clone copies the scalars and deep-copies the
            parameter rows into the instance's own block, so the substitution
            below cannot write into the template's rows. `tmpl` stays valid:
            growing a row's parameter block never moves the function table. */
-        if (symbols::sym_fn_copy_row(self->e->wire.sym, ni, gfi) != 0) return -1;
-        inst = symbols::sym_fn_at(self->e->wire.sym, ni);
+        if (w11_fns_79->fn_copy_row(ni, gfi) != 0) return -1;
+        struct FnRegistry *w11_fns_80 = symbols::sym_fns(self->e->wire.sym);
+        
+        inst = w11_fns_80->fn_at(ni);
         if (!inst) return ps_fail(self->e->wire.sup, "function table out of range");
         inst->cname = cname;
         inst->name = inst->cname;
@@ -214,24 +226,28 @@ impl ExprInstantiate for ct_ExprInstantiate {
         if (!itxt) return ps_fail(self->e->wire.sup, "out of memory");
         inst->ret = itxt;
         for (k = 0; k < tmpl->nparams; k++) {
+        struct FnRegistry *w11_fns_81 = symbols::sym_fns(self->e->wire.sym);
+        
             const char *sub = symbols::ct_generic_subst_text(
-                                  symbols::sym_fn_ptype(self->e->wire.sym, gfi, k), tmpl->tparam, targ);
+                                  w11_fns_81->fn_ptype(gfi, k), tmpl->tparam, targ);
             if (!sub) return ps_fail(self->e->wire.sup, "out of memory");
-            if (symbols::sym_fn_set_param(self->e->wire.sym, ni, k, sub, symbols::sym_fn_pdim(self->e->wire.sym, gfi, k),
-                                        symbols::sym_fn_pann(self->e->wire.sym, gfi, k)) != 0)
+            struct FnRegistry *w11_fns_82 = symbols::sym_fns(self->e->wire.sym);
+            
+            if (w11_fns_82->fn_set_param(ni, k, sub, w11_fns_82->fn_pdim(gfi, k),
+                                        w11_fns_82->fn_pann(gfi, k)) != 0)
                 return ps_fail(self->e->wire.sup, symbols::sym_scope_last_error(self->e->wire.sym));
         }
         inst->nparams = tmpl->nparams;
-        i = symbols::sym_fns_of(self->e->wire.sym)->nginsts;
-        symbols::sym_fns_of(self->e->wire.sym)->ginsts[i].func = gfi;
-        symbols::sym_fns_of(self->e->wire.sym)->ginsts[i].row = ni;
-        symbols::sym_fns_of(self->e->wire.sym)->ginsts[i].owner = self->e->modes.cur_unit;
-        symbols::sym_fns_of(self->e->wire.sym)->ginsts[i].targ = source::ct_intern(targ);
-        if (!symbols::sym_fns_of(self->e->wire.sym)->ginsts[i].targ) return ps_fail(self->e->wire.sup, "out of memory");
-        symbols::sym_fns_of(self->e->wire.sym)->ginsts[i].cname = inst->cname;
-        symbols::sym_fns_of(self->e->wire.sym)->ginsts[i].line = srcpos.line;
-        symbols::sym_fns_of(self->e->wire.sym)->ginsts[i].col = srcpos.col;
-        symbols::sym_fns_of(self->e->wire.sym)->nginsts++;
+        i = symbols::sym_fns(self->e->wire.sym)->nginsts;
+        symbols::sym_fns(self->e->wire.sym)->ginsts[i].func = gfi;
+        symbols::sym_fns(self->e->wire.sym)->ginsts[i].row = ni;
+        symbols::sym_fns(self->e->wire.sym)->ginsts[i].owner = self->e->modes.cur_unit;
+        symbols::sym_fns(self->e->wire.sym)->ginsts[i].targ = source::ct_intern(targ);
+        if (!symbols::sym_fns(self->e->wire.sym)->ginsts[i].targ) return ps_fail(self->e->wire.sup, "out of memory");
+        symbols::sym_fns(self->e->wire.sym)->ginsts[i].cname = inst->cname;
+        symbols::sym_fns(self->e->wire.sym)->ginsts[i].line = srcpos.line;
+        symbols::sym_fns(self->e->wire.sym)->ginsts[i].col = srcpos.col;
+        symbols::sym_fns(self->e->wire.sym)->nginsts++;
         return i;
     }
 

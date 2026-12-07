@@ -139,8 +139,10 @@ static int mem2_param_node(struct Arena *ar, int params, int idx)
 static int mem2_fn_params(struct Arena *ar, struct Symbols *sym, int fi)
 {
     int body;
-    if (fi < 0 || fi >= symbols::sym_fns_of(sym)->nfunc) return -1;
-    body = symbols::sym_fn_at(sym, fi)->body;
+    if (fi < 0 || fi >= symbols::sym_fns(sym)->nfunc) return -1;
+    struct FnRegistry *w11_fns_32 = symbols::sym_fns(sym);
+    
+    body = w11_fns_32->fn_at(fi)->body;
     if (body < 0 || body >= ast::arena_nnode(ar)) return -1;
     if ((*ast::arena_node(ar, body)).kind != 3) return -1;
     return (*ast::arena_node(ar, body)).a;
@@ -256,7 +258,9 @@ pub int mem2_scan_function(struct Arena *ar, struct Symbols *sym, int fi,
             /* aux 0 is a resolved named call; 1/2 are calls through a pointer
                and stay outside the summary (baseline §5 P5). */
             if ((*ast::arena_node(ar, n)).aux != 0) continue;
-            callee = symbols::sym_fn_find(sym, (*ast::arena_node(ar, n)).text2);
+            struct FnRegistry *w11_fns_33 = symbols::sym_fns(sym);
+            
+            callee = w11_fns_33->find_func((*ast::arena_node(ar, n)).text2);
             if (callee < 0) continue;
             if (mem2_add_call(fi, callee, (int)(*ast::arena_node(ar, n)).line) != 0) return -1;
             pos = 0;
@@ -327,16 +331,24 @@ pub int mem2_finish_unit(struct Arena *ar, struct Symbols *sym,
         caller = mem2_calls[c].caller;
         if (callee < fn_start || callee >= fn_end) continue;   /* cross-unit: pass */
         if (caller < fn_start || caller >= fn_end) continue;
-        if (caller == callee) continue;                        /* recursion: pass */
-        if (symbols::sym_fn_at(sym, callee)->ntparams > 0) continue;         /* template: pass */
+        if (caller == callee) continue;
+        struct FnRegistry *w11_fns_34 = symbols::sym_fns(sym);
+                                /* recursion: pass */
+        if (w11_fns_34->fn_at(callee)->ntparams > 0) continue;         /* template: pass */
         cparams = mem2_fn_params(ar, sym, callee);
         if (cparams < 0) continue;
-        for (j = 0; j < symbols::sym_fn_at(sym, callee)->nparams; j++) {
+        struct FnRegistry *w11_fns_35 = symbols::sym_fns(sym);
+        
+        for (j = 0; j < w11_fns_35->fn_at(callee)->nparams; j++) {
             p = mem2_param_node(ar, cparams, j);
             if (p < 0) continue;
             if ((*ast::arena_node(ar, p)).num == 0 && (*ast::arena_node(ar, p)).sflags == 0) continue;
-            if ((int)(unsigned char)symbols::sym_fn_pann(sym, callee, j) == 1) continue; /* borrow */
-            ptype = symbols::sym_fn_ptype(sym, callee, j);
+            struct FnRegistry *w11_fns_36 = symbols::sym_fns(sym);
+            
+            if ((int)(unsigned char)w11_fns_36->fn_pann(callee, j) == 1) continue;
+            struct FnRegistry *w11_fns_37 = symbols::sym_fns(sym);
+             /* borrow */
+            ptype = w11_fns_37->fn_ptype(callee, j);
             if (!ptype || strchr(ptype, '*') == 0) continue;
             /* Opaque C pointers and function-pointer parameters are passed:
                the first is the C-boundary / closure-environment form (the
@@ -351,9 +363,11 @@ pub int mem2_finish_unit(struct Arena *ar, struct Symbols *sym,
             pname = (*ast::arena_node(ar, p)).text2;
             wline = (*ast::arena_node(ar, p)).num;
             if (wline == 0) wline = (*ast::arena_node(ar, p)).sflags;
+            struct FnRegistry *w11_fns_38 = symbols::sym_fns(sym);
+            
             snprintf(msg, sizeof msg,
                      "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'",
-                     symbols::sym_fn_at(sym, callee)->name, pname ? pname : "?", wline);
+                     w11_fns_38->fn_at(callee)->name, pname ? pname : "?", wline);
             if (check_mode) {
                 diag::ct_sem_error(source::pos_new(mem2_calls[c].line, 1), msg, path);
                 errors++;

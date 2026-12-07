@@ -383,7 +383,9 @@ impl ExprClosure for ct_ExprClosure {
         const char *ft;
 
         e8 = "the compiler cannot see whether the callee keeps the environment; the environment dies with this frame";
-        if (fi >= 0) np = symbols::sym_fn_at(self->e->wire.sym, fi)->nparams;
+        struct FnRegistry *w11_fns_19 = symbols::sym_fns(self->e->wire.sym);
+        
+        if (fi >= 0) np = w11_fns_19->fn_at(fi)->nparams;
         else np = 0;
         cur = args;
         pos = 0;
@@ -391,10 +393,14 @@ impl ExprClosure for ct_ExprClosure {
             if (self->e->slices.closure->arg_is_closure(cur)) {
                 ok = 0;
                 ft = "";
-                if (fi >= 0 && pos < np) ft = symbols::sym_fn_ptype(self->e->wire.sym, fi, pos);
+                struct FnRegistry *w11_fns_20 = symbols::sym_fns(self->e->wire.sym);
+                
+                if (fi >= 0 && pos < np) ft = w11_fns_20->fn_ptype(fi, pos);
+                struct FnRegistry *w11_fns_21 = symbols::sym_fns(self->e->wire.sym);
+                
                 if (fi >= 0 && pos + 1 < np)
                     ok = self->e->slices.closure->formal_is_env_fn(ft)
-                         && self->e->slices.closure->type_is_void_ptr(symbols::sym_fn_ptype(self->e->wire.sym, fi, pos + 1));
+                         && self->e->slices.closure->type_is_void_ptr(w11_fns_21->fn_ptype(fi, pos + 1));
                 if (!ok) {
                     if (self->e->slices.closure->type_is_fnptr(ft) && !self->e->slices.closure->formal_is_env_fn(ft)) {
                         diag::ct_sem_error(srcpos,

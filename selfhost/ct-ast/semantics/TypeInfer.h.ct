@@ -1027,9 +1027,13 @@ static int tc_expr_mcall(struct TypeCheck *self, int n, char *out, int cap)
 static int tc_expr_call(struct TypeCheck *self, int n, char *out, int cap)
 {
     int i;
-            i = symbols::sym_fn_find(self->sym, (*ast::arena_node(self->arena, n)).text2);
+    struct FnRegistry *w11_fns_118 = symbols::sym_fns(self->sym);
+    
+            i = w11_fns_118->find_func((*ast::arena_node(self->arena, n)).text2);
             if (i < 0) return -1;
-            if (snprintf(out, (size_t)cap, "%s", symbols::sym_fn_at(self->sym, i)->ret) >= cap) return -1;
+            struct FnRegistry *w11_fns_119 = symbols::sym_fns(self->sym);
+            
+            if (snprintf(out, (size_t)cap, "%s", w11_fns_119->fn_at(i)->ret) >= cap) return -1;
             return 0;
 }
 

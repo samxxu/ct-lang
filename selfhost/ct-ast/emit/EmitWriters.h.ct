@@ -998,7 +998,9 @@ pub int hoist_scan(struct Emitter *self, int n, int top)
                     root = (*ast::arena_node(self->env.arena, root)).a;
                 if (root < 0 || (*ast::arena_node(self->env.arena, root)).text3[0]) break;
                 if ((*ast::arena_node(self->env.arena, root)).kind == N_CALL) {
-                    ok = symbols::sym_fn_find(self->env.sym, (*ast::arena_node(self->env.arena, root)).text2) >= 0;
+                struct FnRegistry *w11_fns_133 = symbols::sym_fns(self->env.sym);
+                
+                    ok = w11_fns_133->find_func((*ast::arena_node(self->env.arena, root)).text2) >= 0;
                     /* a call through a function pointer: the parser left the
                        result type on the node, so it can be named */
                     if (!ok && (*ast::arena_node(self->env.arena, root)).text[0]
@@ -1138,11 +1140,15 @@ pub int emit_hoists(struct Emitter *self, int ind)
             /* an owning argument temporary already ran in the statement list */
             if (((*ast::arena_node(self->env.arena, hn)).sflags & 32) != 0) continue;
             hd = 0;
+            struct FnRegistry *w11_fns_134 = symbols::sym_fns(self->env.sym);
+            
             f = ((*ast::arena_node(self->env.arena, self->hoist.hoist_calls[i])).kind == N_CALL)
-                    ? symbols::sym_fn_find(self->env.sym, (*ast::arena_node(self->env.arena, self->hoist.hoist_calls[i])).text2)
+                    ? w11_fns_134->find_func((*ast::arena_node(self->env.arena, self->hoist.hoist_calls[i])).text2)
                     : -1;
             if (f >= 0) {
-                hty = source::ct_intern(symbols::sym_fn_at(self->env.sym, f)->ret);
+            struct FnRegistry *w11_fns_135 = symbols::sym_fns(self->env.sym);
+            
+                hty = source::ct_intern(w11_fns_135->fn_at(f)->ret);
             } else if ((*ast::arena_node(self->env.arena, self->hoist.hoist_calls[i])).kind == N_CALL
                      && (*ast::arena_node(self->env.arena, self->hoist.hoist_calls[i])).text[0]) {
                 hty = source::ct_intern((*ast::arena_node(self->env.arena, self->hoist.hoist_calls[i])).text);
@@ -3191,18 +3197,26 @@ pub int em_expr_call(struct Emitter *self, int n, int nk)
         fprintf(self->env.out, "%s(", self->alloc.alloc_f);
     } else {
         const char *callee = (*ast::arena_node(self->env.arena, n)).text2;
-        int cfi = symbols::sym_fn_find(self->env.sym, callee);
+        struct FnRegistry *w11_fns_136 = symbols::sym_fns(self->env.sym);
+        
+        int cfi = w11_fns_136->find_func(callee);
+        struct FnRegistry *w11_fns_137 = symbols::sym_fns(self->env.sym);
+        
         if (cfi >= 0
-            && !symbols::sym_fn_at(self->env.sym, cfi)->is_extern
-            && strcmp(symbols::sym_fn_at(self->env.sym, cfi)->cname, "main") != 0)
+            && !w11_fns_137->fn_at(cfi)->is_extern
+            && strcmp(w11_fns_137->fn_at(cfi)->cname, "main") != 0)
             callee = ct_export_name(callee);
         fprintf(self->env.out, "%s(", callee);
     }
     c = (*ast::arena_node(self->env.arena, n)).a;
+    struct FnRegistry *w11_fns_138 = symbols::sym_fns(self->env.sym);
+    
     fi = (*ast::arena_node(self->env.arena, n)).aux == 0
-             ? symbols::sym_fn_find(self->env.sym, (*ast::arena_node(self->env.arena, n)).text2) : -1;
+             ? w11_fns_138->find_func((*ast::arena_node(self->env.arena, n)).text2) : -1;
     ai = 0;
     while (c >= 0) {
+    struct FnRegistry *w11_fns_139 = symbols::sym_fns(self->env.sym);
+    
         int cv;
         /* S5: an inline literal is two C arguments, the trampoline and
            the address of its stack environment (D21-14). R03: a declared
@@ -3214,12 +3228,14 @@ pub int em_expr_call(struct Emitter *self, int n, int nk)
             if (emit_closure_arg(self, c) != 0) return -1;
         } else if (cv >= 0) {
             fprintf(self->env.out, "_ct_cl_tramp_%d, &_ct_cl_env_v_%d", cv, cv);
-        } else if (fi >= 0 && ai < symbols::sym_fn_at(self->env.sym, fi)->nparams
-                   && (symbols::sym_fn_pann(self->env.sym, fi, ai) == 2
-                       || symbols::sym_fn_pann(self->env.sym, fi, ai) == 3)) {
+        } else if (fi >= 0 && ai < w11_fns_139->fn_at(fi)->nparams
+                   && (w11_fns_139->fn_pann(fi, ai) == 2
+                       || w11_fns_139->fn_pann(fi, ai) == 3)) {
             if (emit_ref_arg(self, c) != 0) return -1;
-        } else if (fi >= 0 && ai < symbols::sym_fn_at(self->env.sym, fi)->nparams) {
-            if (emit_value_for(self, symbols::sym_fn_ptype(self->env.sym, fi, ai), c) != 0)
+        } else if (fi >= 0 && ai < w11_fns_139->fn_at(fi)->nparams) {
+        struct FnRegistry *w11_fns_140 = symbols::sym_fns(self->env.sym);
+        
+            if (emit_value_for(self, w11_fns_140->fn_ptype(fi, ai), c) != 0)
                 return -1;
         } else if (symbols::sym_ctx_of(self->env.sym)->self_mode && ai == 1
                    && (*ast::arena_node(self->env.arena, n)).aux == 0
@@ -4679,14 +4695,18 @@ pub int em_expr_var(struct Emitter *self, int n, int nk)
         fputs((*ast::arena_node(self->env.arena, n)).text3, self->env.out);
     } else {
         const char *vn = (*ast::arena_node(self->env.arena, n)).text2;
-        int vfi = symbols::sym_fn_find(self->env.sym, vn);
+        struct FnRegistry *w11_fns_141 = symbols::sym_fns(self->env.sym);
+        
+        int vfi = w11_fns_141->find_func(vn);
+        struct FnRegistry *w11_fns_142 = symbols::sym_fns(self->env.sym);
+        
         /* a bare function name in value position (a function pointer
            initialiser, an argument) must spell the same prefixed symbol the
            call and the definition use. A local/global variable that shadows
            the name is not the function. */
         if (vfi >= 0
-            && !symbols::sym_fn_at(self->env.sym, vfi)->is_extern
-            && strcmp(symbols::sym_fn_at(self->env.sym, vfi)->cname, "main") != 0
+            && !w11_fns_142->fn_at(vfi)->is_extern
+            && strcmp(w11_fns_142->fn_at(vfi)->cname, "main") != 0
             && symbols::sym_scope_var_type_text(self->env.sym, vn) == 0)
             vn = ct_export_name(vn);
         fputs(vn, self->env.out);
@@ -5769,15 +5789,16 @@ pub int em_node_func(struct Emitter *self, int n, int ind, int nk)
        is layer text, so tag it for the self-consumption trim. User bodies and
        the compiler-written glue stay untagged roots. */
     if (self->view.cur_unit < 0 && self->view.self_trim) {
+    struct FnRegistry *w11_fns_143 = symbols::sym_fns(self->env.sym);
+    
         /* Two origins: a node parsed before the input watermark, or a row
            the layer registered in the symbol table (`nfunc_base` is the
            layer's function count). Inherent methods are rewritten into fresh
            bodies after parsing, so their node id is past the watermark while
            the symbol row still names the layer. */
-        int lfi = symbols::sym_fn_find(self->env.sym,
-                                             (*ast::arena_node(self->env.arena, n)).text2);
+        int lfi = w11_fns_143->find_func((*ast::arena_node(self->env.arena, n)).text2);
         if ((self->view.user_node_start >= 0 && n < self->view.user_node_start)
-            || (lfi >= 0 && lfi < symbols::sym_fns_of(self->env.sym)->nfunc_base))
+            || (lfi >= 0 && lfi < symbols::sym_fns(self->env.sym)->nfunc_base))
             fputs("/*@ct-lib*/\n", self->env.out);
     }
 
@@ -5793,11 +5814,15 @@ pub int em_node_func(struct Emitter *self, int n, int ind, int nk)
        repeats only the signature must both stay external; read the row, not
        the definition node. `main` stays external. */
     {
-        int dfi = symbols::sym_fn_find(self->env.sym, (*ast::arena_node(self->env.arena, n)).text2);
+    struct FnRegistry *w11_fns_144 = symbols::sym_fns(self->env.sym);
+    
+        int dfi = w11_fns_144->find_func((*ast::arena_node(self->env.arena, n)).text2);
         int dstatic = (*ast::arena_node(self->env.arena, n)).aux;
         if (dfi >= 0) {
-            if (!symbols::sym_fn_at(self->env.sym, dfi)->is_pub
-                && !symbols::sym_fn_at(self->env.sym, dfi)->is_extern
+        struct FnRegistry *w11_fns_145 = symbols::sym_fns(self->env.sym);
+        
+            if (!w11_fns_145->fn_at(dfi)->is_pub
+                && !w11_fns_145->fn_at(dfi)->is_extern
                 && strcmp((*ast::arena_node(self->env.arena, n)).text2, "main") != 0)
                 dstatic = 1;
         } else if ((*ast::arena_node(self->env.arena, n)).d == 0
@@ -5817,7 +5842,9 @@ pub int em_node_func(struct Emitter *self, int n, int ind, int nk)
         for (ai = 0; ai < an; ai++) {
             int fi = lir::lmod_plan_abi_export(ai);
             if (fi < 0) continue;
-            if (strcmp(symbols::sym_fn_at(self->env.sym, fi)->cname,
+            struct FnRegistry *w11_fns_146 = symbols::sym_fns(self->env.sym);
+            
+            if (strcmp(w11_fns_146->fn_at(fi)->cname,
                        (*ast::arena_node(self->env.arena, n)).text2) == 0) {
                 fputs("__attribute__((visibility(\"default\"))) ", self->env.out);
                 break;

@@ -181,7 +181,7 @@ pub trait ExprInstantiate {
     int  inst_register_nested(const char *spell, int depth);
 
     /* Phase 26: register (or reuse) the instance of template `gfi` for the
-       concrete type spelling `targ`; returns its index in `symbols::sym_fns_of(sym)->ginsts`. */
+       concrete type spelling `targ`; returns its index in `symbols::sym_fns(sym)->ginsts`. */
     int  generic_instance(int gfi, const char *targ, struct Pos srcpos);
 
     /* Phase 29: the method node `impl<T> Name<Args>` declares for the receiver

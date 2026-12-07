@@ -1581,25 +1581,35 @@ pub int ps_add_func(struct ParseSupport *self, const char *name, const char *ret
     if (symbols::sym_scope_of(self->wire.sym)->ns && symbols::sym_scope_of(self->wire.sym)->ns[0]) {
         cname = source::ct_intern_join(symbols::sym_scope_of(self->wire.sym)->ns, name);
         if (!cname) return ps_fail(self, "out of memory");
-        i = symbols::sym_fn_find(self->wire.sym, cname);
+        struct FnRegistry *w11_fns_83 = symbols::sym_fns(self->wire.sym);
+        
+        i = w11_fns_83->find_func(cname);
     }
-    if (i < 0 && !is_pub) i = symbols::sym_fn_find(self->wire.sym, name);
+    struct FnRegistry *w11_fns_84 = symbols::sym_fns(self->wire.sym);
+    
+    if (i < 0 && !is_pub) i = w11_fns_84->find_func(name);
     pub_now = is_pub;
-    if (i >= 0 && symbols::sym_fn_at(self->wire.sym, i)->is_pub) pub_now = 1;
+    struct FnRegistry *w11_fns_85 = symbols::sym_fns(self->wire.sym);
+    
+    if (i >= 0 && w11_fns_85->fn_at(i)->is_pub) pub_now = 1;
     fresh = 0;
     if (i < 0) {
-        if (symbols::sym_fn_ensure_capacity(self->wire.sym, symbols::sym_fns_of(self->wire.sym)->nfunc + 1) != 0)
+    struct FnRegistry *w11_fns_86 = symbols::sym_fns(self->wire.sym);
+    
+        if (w11_fns_86->ensure_fn_capacity(symbols::sym_fns(self->wire.sym)->nfunc + 1) != 0)
             return ps_fail(self, source::ct_scratch_fmt(
                 "too many functions (limit %d, whole program)", CAP_LIMIT));
-        i = symbols::sym_fns_of(self->wire.sym)->nfunc;
-        symbols::sym_fns_of(self->wire.sym)->nfunc++;
+        i = symbols::sym_fns(self->wire.sym)->nfunc;
+        symbols::sym_fns(self->wire.sym)->nfunc++;
         fresh = 1;
     }
+    struct FnRegistry *w11_fns_87 = symbols::sym_fns(self->wire.sym);
+    
     /* S8b R5: the row is fetched once. Every later grow in this function
        touches the row's own parameter block, never the function table, so
        the pointer stays valid (no `&row.vec` is taken across a table
        growth). */
-    fn = symbols::sym_fn_at(self->wire.sym, i);
+    fn = w11_fns_87->fn_at(i);
     if (!fn) return ps_fail(self, "function table out of range");
     if (fresh) {
         fn->name = source::ct_intern(name);
@@ -1650,12 +1660,14 @@ pub int ps_add_func(struct ParseSupport *self, const char *name, const char *ret
         const char *pdm = source::ct_intern((*ast::arena_node(self->wire.arena, p)).text3);
         int ann = (int)(*ast::arena_node(self->wire.arena, p)).aux;
         if (!pty || !pdm) return ps_fail(self, "out of memory");
+        struct FnRegistry *w11_fns_88 = symbols::sym_fns(self->wire.sym);
+        
         /* Phase 78 S2a: `ref` / `out` is part of the C signature (the
            emitter spells `T *`), so a prototype and its definition must
            agree; silently taking the last one would emit two conflicting
            C declarations. */
         if (!fresh && k < prev_nparams
-            && symbols::sym_fn_pann(self->wire.sym, i, k) != (char)ann)
+            && w11_fns_88->fn_pann(i, k) != (char)ann)
             return ps_fail(self, source::ct_scratch_fmt(
                 "redeclaration of '%s' changes the ref/out annotation of parameter %d",
                 name, k + 1));
@@ -1666,7 +1678,9 @@ pub int ps_add_func(struct ParseSupport *self, const char *name, const char *ret
                       ast::strpool_at( (*ast::arena_node(self->wire.arena, p)).attr));
             if (!pdm) return ps_fail(self, "out of memory");
         }
-        if (symbols::sym_fn_set_param(self->wire.sym, i, k, pty, pdm, ann) != 0)
+        struct FnRegistry *w11_fns_89 = symbols::sym_fns(self->wire.sym);
+        
+        if (w11_fns_89->fn_set_param(i, k, pty, pdm, ann) != 0)
             return ps_fail(self, symbols::sym_scope_last_error(self->wire.sym));
         k++;
         p = (*ast::arena_node(self->wire.arena, p)).next;

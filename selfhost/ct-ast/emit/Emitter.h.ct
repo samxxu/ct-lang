@@ -980,7 +980,7 @@ impl EmitOps for Emitter {
             fprintf(self->env.out, "extern void *%s(__SIZE_TYPE__);\n", self->alloc.alloc_m);
             fprintf(self->env.out, "extern void %s(void *);\n", self->alloc.alloc_f);
         }
-        if (symbols::sym_fns_of(self->env.sym)->atomic_used) {
+        if (symbols::sym_fns(self->env.sym)->atomic_used) {
         fputs(
 "/* C99: an atomic object is a plain object driven by the __atomic builtins. */\n"
 "#define _Atomic(T) T\n"

@@ -460,9 +460,13 @@ int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
             return diagapi_sem_error(program::prog_pos(1, 1), msg, root_path);
         }
         for (fi = prog->unit_table.units[u].fn_start; fi < prog->unit_table.units[u].fn_end; fi++) {
-            if (strcmp(symbols::sym_fn_at(sym, fi)->name, "main") == 0
-                && symbols::sym_fn_at(sym, fi)->body >= 0) {
-                return diagapi_sem_error(program::prog_pos(symbols::sym_fn_at(sym, fi)->line, 1), "a --lib build cannot contain 'main'", prog->unit_table.units[u].path);
+        struct FnRegistry *w11_fns_120 = symbols::sym_fns(sym);
+        
+            if (strcmp(w11_fns_120->fn_at(fi)->name, "main") == 0
+                && w11_fns_120->fn_at(fi)->body >= 0) {
+                struct FnRegistry *w11_fns_121 = symbols::sym_fns(sym);
+                
+                return diagapi_sem_error(program::prog_pos(w11_fns_121->fn_at(fi)->line, 1), "a --lib build cannot contain 'main'", prog->unit_table.units[u].path);
             }
         }
         for (gi = (*ast::arena_node(arena, prog->unit_table.units[u].prog)).a; gi >= 0;
@@ -481,31 +485,47 @@ int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
         if (bc_is_builtin_unit(bunit, nbuiltin, u)) continue;
         for (fi = prog->unit_table.units[u].fn_start; fi < prog->unit_table.units[u].fn_end; fi++) {
             int k, is_root_candidate;
-            if (!symbols::sym_fn_at(sym, fi)->is_pub) continue;
-            is_root_candidate = (u == root_u && symbols::sym_fn_at(sym, fi)->body >= 0);
+            struct FnRegistry *w11_fns_122 = symbols::sym_fns(sym);
+            
+            if (!w11_fns_122->fn_at(fi)->is_pub) continue;
+            struct FnRegistry *w11_fns_123 = symbols::sym_fns(sym);
+            
+            is_root_candidate = (u == root_u && w11_fns_123->fn_at(fi)->body >= 0);
             if (!is_root_candidate) {
                 nonroot++;
                 continue;
             }
             count++;
-            if (symbols::sym_fn_at(sym, fi)->ntparams > 0) {
+            struct FnRegistry *w11_fns_124 = symbols::sym_fns(sym);
+            
+            if (w11_fns_124->fn_at(fi)->ntparams > 0) {
+            struct FnRegistry *w11_fns_125 = symbols::sym_fns(sym);
+            
                 msg = program::prog_fmt(
                     "'%s' not exported: generic template has no external symbol",
-                    symbols::sym_fn_at(sym, fi)->name);
-                if (diagapi_type_warn(program::prog_pos(symbols::sym_fn_at(sym, fi)->line, 1), "", msg, root_path) != 0)
+                    w11_fns_125->fn_at(fi)->name);
+                    struct FnRegistry *w11_fns_126 = symbols::sym_fns(sym);
+                    
+                if (diagapi_type_warn(program::prog_pos(w11_fns_126->fn_at(fi)->line, 1), "", msg, root_path) != 0)
                     return 1;
                 continue;
             }
             bad = 0;
+            struct FnRegistry *w11_fns_127 = symbols::sym_fns(sym);
+            
             msg = program::prog_fmt("'%s' cannot be exported: ",
-                                           symbols::sym_fn_at(sym, fi)->name);
+                                           w11_fns_127->fn_at(fi)->name);
             {
+            struct FnRegistry *w11_fns_128 = symbols::sym_fns(sym);
+            
                 /* S1a-0 C1: a function may carry more than 16 parameters,
                    so walk the return type and every parameter directly
                    instead of copying them into a 17-row stack buffer. */
-                for (k = -1; k < symbols::sym_fn_at(sym, fi)->nparams; k++) {
-                    const char *tp = k < 0 ? symbols::sym_fn_at(sym, fi)->ret
-                                           : symbols::sym_fn_ptype(sym, fi, k);
+                for (k = -1; k < w11_fns_128->fn_at(fi)->nparams; k++) {
+                struct FnRegistry *w11_fns_129 = symbols::sym_fns(sym);
+                
+                    const char *tp = k < 0 ? w11_fns_129->fn_at(fi)->ret
+                                           : w11_fns_129->fn_ptype(fi, k);
                     const char *base = tp;
                     if (strncmp(base, "struct ", 7) == 0) base += 7;
                     else if (strncmp(base, "union ", 6) == 0) base += 6;
@@ -538,8 +558,10 @@ int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
                     }
                 }
             }
+            struct FnRegistry *w11_fns_130 = symbols::sym_fns(sym);
+            
             if (bad)
-                return diagapi_sem_error(program::prog_pos(symbols::sym_fn_at(sym, fi)->line, 1), msg, root_path);
+                return diagapi_sem_error(program::prog_pos(w11_fns_130->fn_at(fi)->line, 1), msg, root_path);
             if (opts->abi_n < 256) opts->abi_exports[opts->abi_n++] = fi;
         }
     }
