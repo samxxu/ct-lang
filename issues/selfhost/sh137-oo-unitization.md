@@ -54,3 +54,54 @@ P2；REF-2 维护工作流，不占 phase、不 bump。Owner：ARCH（对象边�
   2. 保留单文件但拆成多个窄 trait；
   3. 明确登记为“纯函数/纯表”的合理例外；
 - 行数只作触发条件，不作为完成判据；拆分后仍要满足对象判据 1–6。
+
+## 自由函数允许表（2026-12-07 修订）
+
+**默认禁止自由函数。** 只有以下位置可以保留：
+
+| 类别 | 允许 | 约束 |
+| --- | --- | --- |
+| C ABI / `main` | 是 | 薄壳：参数转换 + 一次对象调用；标 `ffi`/`entry` |
+| C 回调 / 生成 dispatch | 是 | 只做分发，不承载业务 |
+| 测试入口 / 生成代码 | 是 | 不计入生产对象统计 |
+| 纯函数、工厂、算子 | **否** | 改为 `impl` 方法、`map trait` 或静态方法 |
+
+### `min` / `max` 的形式
+
+不要：
+
+```ct
+min(a, b);
+```
+
+要：
+
+```ct
+pub struct Comparison<T> {}   /* static-only 命名空间，不实例化 */
+
+impl<T> Comparison<T> {
+    static T min(T a, T b);
+    static T max(T a, T b);
+}
+```
+
+调用：
+
+```ct
+Comparison<int>::min(a, b);
+Comparison<int>::max(a, b);
+```
+
+- 泛型静态方法：`Type<Args>::name(args)`；
+- 非泛型静态方法：`Type.name(args)`，不是 `Type::name(args)`；
+- `static` 只能进固有 `impl`，不能进 trait/带 `use` 的 impl；
+- 多参数不要用无类型 `...`；固定 2 个用 `min(a,b)`，更多用 `min_all(Vec<T>)` 或明确的 `min3(a,b,c)`；
+- `Comparison<T> {}` 是**无状态静态命名空间**，不是 `int unused` 假对象；不得借它绕过 OO 对象判据。
+
+### 纯函数/工厂的处理
+
+- `clamp` → `map trait IntOps for type int` 的实例方法，或 `Comparison<T>` 静态方法；
+- `str_compare` → `Str.compare` 方法；
+- `hash_bytes` → `Bytes` / `Str` 的 `hash()` 方法；
+- `vec_new` → `Vec<T>::new()` 静态方法；
+- 不允许再以“纯函数”为理由保留自由函数。
