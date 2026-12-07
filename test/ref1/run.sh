@@ -631,7 +631,7 @@ section_ref2w11() {
     # D-054 W11 retires the 74 role entries and the nine `sym_*_of`
     # accessors batch by batch.  The expectation moves with the green
     # commit: B1..B5 use --expect, B6 closes with --require-all.
-    run "REF-2 W11 batch B5" python3 test/ref1/check_ref2_w11.py --expect B5
+    run "REF-2 W11 closeout" python3 test/ref1/check_ref2_w11.py --require-all
     run "REF-2 W11 fixture selftest" python3 test/ref1/check_ref2_w11.py --selftest
     run "symbols session facades" python3 tools/sym_layout_check.py --check
     run "symbols session facades selftest" python3 tools/sym_layout_check.py --selftest
