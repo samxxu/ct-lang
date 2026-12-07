@@ -2199,7 +2199,8 @@ ct build bin.ct -o bin && ./bin
 | `ct <in.ct> -o <out.c>` | Specify the output path |
 | `ct check <in.ct>` | Run only the restricted semantic checks without writing `.c` (single-file units only; `import` is not accepted): call-site arity / argument types / trait method ambiguity / impl signature drift (plus existing leak / borrow findings) are reported as `error:`, any finding exits `1`, clean exits `0` |
 | `ct build <in.ct>… [-o <exe>]` | Multi-file build: generated `.c` goes into `.ctbuild/` by default, then the C compiler produces the executable (`-o` is the file name, default `a.out`) |
-| `ct build --emit-c … -o <dir>` | Emit C only: one `.c`/`.h` per unit, `-o` is the output directory, and the suggested `cc` line is printed; has an incremental cache |
+| `ct build --emit-c … -o <dir>` | Emit C only: the user TUs plus one `ct_runtime.c/.h`, `-o` is the output directory, and the suggested `cc` line is printed; has an incremental cache |
+| `ct build --emit-c=single … -o <dir>` | Emit one `.c` only: user code first, the `lib/core` runtime section after it, and every user function carries a `/* file.ct:NN */` marker |
 | `ct build … --runtime-checks` | Check for a null vtable before interface dispatch and abort with `file:line` if null; off by default, and the artefact is unchanged when off |
 | `ct build … --outdir <dir>` | Change the intermediate artefact directory in the default form (default `.ctbuild/`) |
 | `ct build … --cc <path>` / `--cflags <s>` / `--ldflags <s>` | Pass through the C compiler and compile/link arguments (repeatable, also space-separated); flag values are spliced into the command verbatim as shell fragments, **do not pass untrusted content** |

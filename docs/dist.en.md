@@ -24,14 +24,20 @@ Release.
 ## 1. Artefacts
 
 ```text
-ct-linux-x64.tar.gz           # contains ct, the ctc -> ct symlink, LICENSE, LICENSE.EXCEPTION and lib/core/**
+ct-linux-x64.tar.gz           # ct, the ctc -> ct symlink, LICENSE, LICENSE.EXCEPTION, built-in layer lib/core/**
 ct-linux-x64.tar.gz.sha256    # `<hex>  ct-linux-x64.tar.gz`; `sha256sum -c` verifies it
 ```
 
-The two licence files travel with the binary (`LICENSE` is GPL-3.0-or-later, `LICENSE.EXCEPTION` is
-the output exception), so redistributing `ct` does not require fetching them from the repository
-(PKG-17/FR-22). The built-in layer `lib/core/**` has one line per file; its file count equals
-`find lib/core -type f | wc -l` in the repository (currently 13).
+`ct` is a self-contained Linux x86-64 static ELF; the built-in layer (`Vec` / `Map` / `Str` /
+`String` / `Option` / `Result` / `Box`) lands as `lib/core/**` with the package, and its file count
+equals `find lib/core -type f | wc -l` in the repository (currently 13). `LICENSE`
+(GPL-3.0-or-later) and `LICENSE.EXCEPTION` (the output exception) also sit in the tarball root, so
+a user redistributing `ct` does not have to fetch the licence text from the repository
+(PKG-17/FR-22). At start-up the binary resolves the adjacent `lib/core` by **its own location**
+(`/proc/self/exe` on Linux): when `CT_CORE_DIR` is unset it exports that directory as the built-in
+layer path, while an explicit setting still wins. Unpacking to any directory therefore works
+without depending on the cwd or on a source tree. `ctc` is a compatibility symlink to the same
+binary, and `ctc -v` still prints `ctc v…`.
 
 ```console
 $ tar -tzf dist/ct-linux-x64.tar.gz
@@ -40,10 +46,23 @@ ctc
 LICENSE
 LICENSE.EXCEPTION
 lib/core/Box.h.ct
-...
-$ tar -xzf dist/ct-linux-x64.tar.gz -C /tmp/ct-dist
-$ /tmp/ct-dist/ct -v
+lib/core/CharStr.m.ct
+lib/core/Option.h.ct
+lib/core/README.en.md
+lib/core/README.md
+lib/core/Result.h.ct
+lib/core/Str.h.ct
+lib/core/Str.shim.h
+lib/core/String.h.ct
+lib/core/Vec.h.ct
+lib/core/ct.pkg
+lib/core/utf16/U16Str.h.ct
+lib/core/utf16/U16String.h.ct
+$ mkdir -p /tmp/ct-dist && tar -xzf dist/ct-linux-x64.tar.gz -C /tmp/ct-dist
+$ cd /tmp && env -u CT_CORE_DIR -u CT_STD_DIR /tmp/ct-dist/ct -v
 ct v1.3.4
+$ env -u CT_CORE_DIR -u CT_STD_DIR /tmp/ct-dist/ctc -v
+ctc v1.3.4
 ```
 
 The version string comes from `CTC_VERSION` in `selfhost/ct-ast/main.ct` (currently `1.3.4`) and
@@ -51,12 +70,15 @@ changes with the release; the `v1.3.4` in the examples is only the current value
 contract. **The concrete hex of `.sha256` is not written into the document**:
 `selfhost/make-dist.sh` regenerates it on every release, and the final
 `dist/ct-linux-x64.tar.gz.sha256` plus the Release asset are authoritative; this document gives
-only the `<hex>` placeholder and the verification method, and does not copy a digest that would
-go stale.
+only the `<hex>` placeholder and the verification method, and does not copy a digest that would go
+stale.
 
-The install shape follows the single-entry convention: put `ct` into `~/.local/bin`; `ctc` is a
-compatibility alias for the same binary (`ln -s ct ctc`; the tarball already contains a
-symlink). It is **not** a multi-file runtime and has no dynamic dependencies.
+Install shape: `ct` and `lib/core` are adjacent and relative to each other, so keep the whole
+unpacked directory in one place (for example `~/.local/share/ct/`, then link `ct`/`ctc` into
+`~/.local/bin`); copying only the `ct` file means the adjacent `lib/core` cannot be found and the
+old behaviour returns (the built-in layer resolves only when the cwd has `lib/core`), so
+out-of-the-box operation is no longer guaranteed. It is **not** a dynamically linked runtime: it
+has no external dependencies beyond the `cc` used to build the program.
 
 Stable URLs (after release):
 
@@ -146,6 +168,32 @@ artefact is missing or cannot run on Linux. The regular `check-ast` wiring does 
 `--require` and reports `skip` (77) on CI without a `dist/`, so "no artefact" is never recorded
 as success.
 
+The install surface (a build **outside the repository** after unpacking) is covered separately by
+`selfhost/check-dist-install.sh`. It requires Linux x86-64 (CI or an amd64 Linux container) and
+exits 77 elsewhere without faking success:
+
+```console
+$ sh selfhost/check-dist-install.sh --require
+ok   the tarball carries only ct, ctc, LICENSE, LICENSE.EXCEPTION and lib/core/**
+ok   the tarball carries a non-empty LICENSE
+ok   the tarball carries a non-empty LICENSE.EXCEPTION
+ok   lib/core file count matches the repository (13)
+ok   lib/core paths match the repository file for file
+ok   sha256sum -c accepts the artefact
+ok   sha256 matches <hex>
+ok   unpacked ctc is the ct symlink
+ok   unpacked ct is a static ELF 64-bit x86-64
+ok   repo-external ./ct -v = 'ct v1.3.4' (CT_CORE_DIR/CT_STD_DIR unset)
+ok   repo-external ./ctc -v = 'ctc v1.3.4' (CT_CORE_DIR/CT_STD_DIR unset)
+ok   repo-external ./ct build greeter.ct succeeds
+ok   repo-external ./g prints the two greeter lines
+check-dist-install: OK (version 1.3.4, artefact dist/ct-linux-x64.tar.gz)
+```
+
+CI's `distribution artefact smoke` step calls this script (`--require`) right after producing the
+package, covering the whole chain of "unpack into a temporary directory, unset the environment
+variables, cwd outside the source tree".
+
 ## 5. Known boundaries
 
 | Item | Current state |
@@ -153,6 +201,7 @@ as success.
 | Platform | Only `linux-x64` is shipped (the minimal artefact of item 6 of D-014); macOS / Windows artefacts are outside the v0-PH-83 scope |
 | Built-in layer | `lib/core/**` ships with the artefact; `ct` looks only for a sibling `lib/core`, with no install manifest or multi-prefix search. An explicit `CT_CORE_DIR` does **not** have to be named `lib/core` (SH-125 F2: the layer is identified by where the lookup found it, not by the directory name); a missing directory is still a hard error |
 | Reproducible | No bit-for-bit reproduction: tar mtime/uid are not normalised, and the zig version affects the artefact too; a release pins that one artefact by `.sha256` |
+| Generated-C determinism | On one machine, two `--emit-c` runs are byte-identical after path normalisation (TEST-30 G3 hard gate); across machines only one different-system comparison is recorded at release time (`test/codegen-cross-os.tsv`) and it does not block a release |
 | Revocation | There is no signing/pin infrastructure (item 6 of D-014); only sha256 + a stable URL |
 | Upload | This card does not push and does not tag; the artefact is generated and verified in the local `dist/`, and the upload is performed by the release action |
 

@@ -44,6 +44,16 @@
 `--ldflags`, can still bypass the file boundary (D65-8). N-5…N-7 are therefore **author
 obligations**, not compiler guarantees.
 
+**The const contract for read-only views (LANG-47, v1.2.6).** `Str` is a borrowed read-only UTF-8
+view, so in the generated C `struct Str.ptr` is `const char *` while the owner `String`'s `ptr`
+stays `char *`. A shim must not recover a writable pointer from a `Str`: read-only entries always
+take `const char *` + length (N-7), and writing bytes requires an explicit `char *out` + capacity
+(O-1), with the caller supplying the owner or an independent copy. The layout and calling
+convention of `Str` / `String` are unchanged (16 bytes on LP64), but `ct_str_view` and the
+generated read-only prototypes carry `const`, which is a source/header-level incompatibility:
+translation units built against an old header must all be rebuilt, and old `.o` files must not be
+reused.
+
 **Internal-layer manifest exception (D-032).** `selfhost/ct-ast/ct.pkg` and `lib/core/ct.pkg`
 each write `c-boundary = allow`, resolved as "the package root covers the subtree": the scope of
 one manifest is the whole subtree from its directory down to the root the unit belongs to, so

@@ -13,16 +13,20 @@
 > Related specifications: [language-spec.md](language-spec.en.md) (`.h.ct` / `.m.ct` /
 > variadics / function pointers / containers), [package-guide](package-guide.en.md). This document
 > adds no language feature; it records only spellings that work today.
+>
+> **Baseline shape for the C boundary**: the complete shim (`.shim.h` + `.shim.c` + `.m.ct`) is
+> given once, in [§2](#2-variadic-c-functions-three-curl_setopt_-shims); escape-layer snippets in
+> the other sections no longer repeat `<...>` or `#include`, and when C declarations are needed go
+> back to the shim in §2 or include them yourself in a package with `--c-boundary=allow`. The
+> normative definition of the strict boundary is in
+> [language-spec §4.66](language-spec.en.md).
 
 ## 1 Heterogeneous values: `union` + `int tag` + `Map<char *, struct JsonRef>`
 
 **When to use it**: JSON nodes, parameter tables, a DSL's `Value` — the same slot may hold an
 integer, a float or a string; tell them apart with a tag and put the value in a `union`.
 
-```c
-#include <stdio.h>
-#include <string.h>
-
+```ct
 union JsonValue {
     int i;
     double d;
@@ -66,6 +70,9 @@ int main(void)
   comes from.
 - Initialise an empty map with `= {}`, or write `obj.h = 0;`; `put` on a `Map` allocates the header
   only when `h == 0`.
+- `printf` gets `<stdio.h>` added by the compiler for a direct call, and **needs no `#include`**
+  ([§4.67](language-spec.en.md)); this snippet is directly `ct build`-able under the strict
+  boundary.
 
 **Common mistakes**
 
@@ -74,7 +81,8 @@ int main(void)
 2. Using a stack local `char key[16]` as the key; after the function returns the map is full of
    dangling keys.
 3. Assuming `obj.release()` frees `v.s`; it releases element by element only for **element types
-   that have a `release` method**.
+   that have the `__ct_elem_release` protocol** (containers, `String`, `Box`, `use Drop` and so
+   on); a bare `struct JsonRef` has no such protocol and `v.s` is still yours.
 
 **Negative example (expected red)**
 
@@ -84,8 +92,7 @@ struct JsonRef *p = m.get("k");
 ```
 
 ```text
-error: incompatible pointer types initializing 'struct JsonRef *'
-       with an expression of type 'struct JsonRef **'
+error: initializer: expected 'struct JsonRef *', got 'struct JsonRef * *'
 ```
 
 Fix: use `struct JsonRef` as the value (the spelling in this document), or write
@@ -107,6 +114,7 @@ Three shims with concrete types pin the types down.
 int curl_setopt_long(CURL *h, int opt, long v);
 int curl_setopt_str(CURL *h, int opt, char *v);
 int curl_setopt_ptr(CURL *h, int opt, void *v);
+int curl_logf(char *fmt, ...);
 
 #endif
 ```
@@ -114,6 +122,8 @@ int curl_setopt_ptr(CURL *h, int opt, void *v);
 ```c
 /* curl.shim.c */
 #include "curl.shim.h"
+#include <stdarg.h>
+#include <stdio.h>
 
 int curl_setopt_long(CURL *h, int opt, long v)
 {
@@ -129,11 +139,21 @@ int curl_setopt_ptr(CURL *h, int opt, void *v)
 {
     return (int)curl_easy_setopt(h, (CURLoption)opt, v);
 }
+
+int curl_logf(char *fmt, ...)
+{
+    va_list ap;
+    int n;
+
+    va_start(ap, fmt);
+    n = vfprintf(stderr, fmt, ap);
+    va_end(ap);
+    return n;
+}
 ```
 
 ```c
 /* curl.m.ct —— 只写 recipe；shim 头由编译器自动 include 进消费者 .c */
-#include <stdio.h>
 
 namespace curl;
 
@@ -154,7 +174,6 @@ map trait Easy for namespace curl {
 
 ```c
 /* main.ct —— 必须走 ct build；.m.ct 不能被 ct compile 直接编译 */
-#include <stdio.h>
 
 import curl::curl;
 
@@ -188,7 +207,6 @@ parameter C requires (`self`), and the vtable slot is spelled
 `ret (*)(void *, <named...>, ...)`:
 
 ```c
-#include <stdarg.h>
 
 struct Log { int base; }
 
@@ -228,7 +246,7 @@ impl Log {
 
 ```c
 pub trait Bad { int m(char *fmt, ...); }
-map trait Bad for namespace lib { m(..., fmt) -> fprintf(stderr, ..., fmt); }
+map trait Bad for namespace lib { m(..., fmt) -> printf(..., fmt); }
 ```
 
 ```text
@@ -259,7 +277,6 @@ int calc_run(struct Calc *c, int a, int b)
 
 ```c
 /* main.ct */
-#include <stdio.h>
 
 import lib::callback;
 
@@ -277,9 +294,11 @@ int main(void)
 
 - `pub typedef` enters the dependent units' generated `.h` just like `pub struct` / `pub trait`;
   consumers write the bare names `Calc` / `BinOp`, and the compiler resolves them to the C names in
-  the namespace.
-- The function-pointer type itself is emitted in the same shape as the source, and the typedef name
-  does not take part in mangling internally; cross-unit ABI compatibility relies on **every unit
+  the namespace. `pub` **functions** differ: the call site must carry the namespace, written
+  `lib::calc_run(...)`; a bare `calc_run(...)` reports that a namespace qualification is required.
+- The function-pointer type itself is emitted in the same shape as the source, but the generated C
+  name carries the namespace prefix (`BinOp` → `lib_BinOp`, `Calc` → `struct lib_Calc`); the Ct side
+  still writes the bare names `Calc` / `BinOp`. Cross-unit ABI compatibility relies on **every unit
   declaring with the same `.h.ct`** — do not write one typedef with a different spelling in each of
   two units.
 - Points to watch at the binding boundary:
@@ -308,8 +327,12 @@ c.op = (int x, int y) => x + y;
 ```
 
 ```text
-error: a closure cannot be stored in a field, an element or a container
+error: this closure is a binding, not a value (inline it or use a struct + trait)
 ```
+
+For a callback, write a named function, or change it to a `struct` + `trait` following the `note:`
+hint.
+
 
 ## 4 The four semantics of `foreach` over a `Vec`
 
@@ -317,7 +340,6 @@ error: a closure cannot be stored in a field, an element or a container
 whether `item` and `i` really are slots inside the container.
 
 ```c
-#include <stdio.h>
 
 int main(void)
 {
@@ -367,17 +389,19 @@ foreach (xs) {
 error: the foreach index 'i' is read-only
 ```
 
-## 5 `own` and `Vec<char>`: why a factory handle needs a hand-written `release`
+## 5 `own` and `Vec<char>`: a factory handle can be released automatically too
 
 **When to use it**: you need a heap object that is released automatically, or you want to build a
-string with `Vec<char>`. `own` accepts only a direct `malloc` / `calloc` initialiser; a factory
-return value must be released by hand.
+string with `Vec<char>`. `own` has three common initialisers: `malloc(...)`, `calloc(...)`, and a
+**factory call returning `struct X *`**; all three generate the same AutoDrop (`Drop` + `free` +
+nulling). `own T *p = 0;` is a legal empty initialiser and registers no AutoDrop.
 
-```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+> This section uses `malloc` / `free` / `memcpy`, which belong to the C boundary: declare the C
+> prototypes in a shim as in §2, or include them in a package with `--c-boundary=allow`; only the
+> Ct side is shown below and the `#include`s are not repeated.
 
+```ct
+/* C declarations: see the shim in §2 or an allow package */
 struct Buf {
     char *data;
     int len;
@@ -405,8 +429,8 @@ static struct Buf *buf_new(int n)
 static void buf_release(struct Buf *b)
 {
     if (b == 0) return;
-    free(b->data);          /* drop 负责的部分 */
-    free(b);                /* 句柄本身 */
+    free(b->data);          /* the part Drop is responsible for */
+    free(b);                /* the handle itself */
 }
 
 int main(void)
@@ -415,28 +439,37 @@ int main(void)
     a->data = malloc(8);
     a->len = 5;
     memcpy(a->data, "hello", 5);
-    /* 块尾自动 delete：Buf_Drop_drop + free(a) */
+    /* automatic at block end: Buf_Drop_drop(a) + free(a) */
 
-    struct Buf *b = buf_new(8);   /* 工厂返回值：不能写 own */
+    own struct Buf *b = buf_new(8);   /* factory call: legal, the same AutoDrop is generated */
     b->data[0] = 'x';
     b->len = 1;
-    buf_release(b);               /* 所以必须手写 release */
+    /* automatic at block end: Buf_Drop_drop(b) + free(b) */
+
+    struct Buf *raw = buf_new(8);     /* bare handle: no AutoDrop */
+    raw->len = 2;
+    buf_release(raw);                 /* without own, write the Drop fields + free the handle by hand */
 
     printf("%d\n", a->len);
     return 0;
 }
 ```
 
-- `own T *p = malloc(...)` / `calloc(...)` is the only entry to `own`; `own T *p = factory();`
-  reports `'own' requires a malloc or calloc initialiser`.
-- A handle returned by a factory has no AutoDrop: the end of the block will not `free` it for you,
-  so `release` must be hand-written, spelling out the fields `Drop` is responsible for and the
-  release of the handle itself.
+- `own T *p = malloc(...)` / `calloc(...)` / `factory()` are all legal provided the factory returns
+  `struct T *`; all three initialisers enter the AutoDrop ledger.
+- `own` still rejects **ordinary variables / other expressions**: `own struct Buf *o = b;` (`b` is a
+  variable) reports
+  `'own' requires a malloc, calloc or factory call returning 'struct Buf *'`. A factory returning
+  `void *` or another type (an allocator such as `arena_take`, for example) is also out of scope.
+- A bare handle without `own` has no AutoDrop: the end of the block will not `free` it for you, so
+  release must be hand-written like `buf_release`, spelling out the fields `Drop` is responsible
+  for and the release of the handle itself.
 - `Vec<char>` is not a string: it has no `reserve`, no bulk append and no `c_str`; `get` returns a
-  **copy by value**, and there is no guarantee of a trailing `\0`. When building one you must supply
-  the last step yourself:
+  **copy by value**, and there is no guarantee of a trailing `\0`. When building one you must
+  supply the last step yourself:
 
-```c
+```ct
+/* C declarations: see the shim in §2 or an allow package */
 Vec<char> v = {};
 char *s;
 int k;
@@ -456,20 +489,20 @@ free(s);
 
 **Common mistakes**
 
-1. `own struct Buf *b = buf_new(8);` — a factory return value is not a `malloc` / `calloc`
-   initialiser.
+1. `own struct Buf *o = b;` — the initialiser is an ordinary variable, not a `malloc` / `calloc` /
+   factory call.
 2. `char *p = v.data;` — a `Vec`'s layout is `{ ct_buf *h; }`, with no `data`.
 3. Passing a `Vec<char>` to C as a `Str` when there is no trailing `\0`.
 
 **Negative example (expected red)**
 
-```c
+```ct
 struct Buf *b = buf_new(8);
 own struct Buf *o = b;
 ```
 
 ```text
-error: 'own' requires a malloc or calloc initialiser
+error: 'own' requires a malloc, calloc or factory call returning 'struct Buf *'
 ```
 
 ## 6 Nullable lookups: `Map.get` returns 0 for a missing key
@@ -478,7 +511,6 @@ error: 'own' requires a malloc or calloc initialiser
 a null pointer, not with a sentinel return value.
 
 ```c
-#include <stdio.h>
 
 int main(void)
 {
@@ -545,8 +577,6 @@ pointers. Since Phase 41 Ct provides the `atomic T` modifier and three built-in 
 calls and are not taken over.
 
 ```ct
-#include <stdio.h>
-
 int main(void)
 {
     atomic int hits = 0;
@@ -696,7 +726,6 @@ static inline char *http_response_body(struct HttpResponse r) { return r.body; }
 ```c
 namespace http;
 
-#include "http.shim.h"
 
 pub type CRequest = struct HttpRequest;
 pub type CResponse = struct HttpResponse;
@@ -738,7 +767,6 @@ map trait ResponseView for type CResponse {
 //@ct-requires: ct-ast
 import http::http;
 
-#include <stdio.h>
 
 int main(void)
 {

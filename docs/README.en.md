@@ -186,7 +186,7 @@ Directory-level notes: [../selfhost/README.md（中文）](../selfhost/README.md
    and [history/（中文）](history/README.md).
 4. **Hard-gate count**: the hard-gate count written in `README.md`, this page and
    [glossary.md（中文）](glossary.md) must equal the number `selfhost/check-all.sh` actually runs
-   (currently 8 hard gates).
+   (currently 10 hard gates).
 5. **Phase status**: the status line of `docs/design/phase*.md` (done / in progress / planned)
    must agree with the brief phase table in [roadmap.md（中文）](roadmap.md)
    (✅ / 🟨 / ⬜); detailed evidence is in [history/phase-log.md（中文）](history/phase-log.md).

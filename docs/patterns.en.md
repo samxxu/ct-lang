@@ -33,7 +33,10 @@
 ## 1. A runnable verification
 
 Under `test/patterns/` each pattern is a single-file program; the "design patterns" section of
-`selfhost/check-ast.sh` compiles it, builds it with zero warnings, runs it and compares its output:
+`selfhost/check-ast.sh` compiles it, builds it, runs it and compares its output. The probe asserts
+only "the generated C compiles + the output matches"; it does not inspect `ct`'s leak warnings.
+`factory_method` uses `malloc` to create its product, currently needs `--c-boundary=allow`, and may
+carry two leak warnings, but those are not part of the failure condition.
 
 | Pattern | File | Mechanisms used |
 | --- | --- | --- |
@@ -43,6 +46,66 @@ Under `test/patterns/` each pattern is a single-file program; the "design patter
 | Composite | [composite/prog.ct](../test/patterns/composite/prog.ct) | interface-array field + recursive calls |
 | Factory Method | [factory_method/prog.ct](../test/patterns/factory_method/prog.ct) | a factory function returning an interface + heap-object boxing |
 | Template Method | [template_method/prog.ct](../test/patterns/template_method/prog.ct) | a free function holding the skeleton, steps extracted into a trait |
+
+**An interface value is a borrow view**: `T x = obj;` emits `(void *)&obj`, and the interface value
+does not own `obj`. Storing a local object in an interface container that outlives it (a field, a
+global, an array in an earlier stack frame) leaves a dangling view in the container; `ct` has no
+compile-time diagnostic and does no runtime check either. When registering an Observer across
+frames, put the container and the observer in one heap object and release them through the same
+handle:
+
+```ct
+trait Observer {
+    void update(int v);
+}
+
+struct Log { int n; } use Observer;
+struct Adder { int n; } use Observer;
+
+impl Observer for Log { void update(int v) { self->n = self->n + v; } }
+impl Observer for Adder { void update(int v) { self->n = self->n + v * 2; } }
+
+struct Subject {
+    Observer obs[4];
+    int n;
+};
+
+struct Bundle {                 /* Subject and the observers share one lifetime */
+    Log l;
+    Adder a;
+    Subject s;
+};
+
+static void notify(Subject *s, int v)
+{
+    int i;
+
+    for (i = 0; i < s->n; i++) s->obs[i].update(v);
+}
+
+int main(void)
+{
+    Box<Bundle> b = new Bundle { .l = { 0 }, .a = { 0 }, .s = { .n = 0 } };
+
+    b.s.obs[b.s.n] = b.l;       /* the interface value points into b's payload; no extra allocation */
+    b.s.n = b.s.n + 1;
+    b.s.obs[b.s.n] = b.a;
+    b.s.n = b.s.n + 1;
+
+    notify(&b.s, 5);
+    printf("%d %d %d\n", b.l.n, b.a.n, b.s.n);   /* 5 10 2 */
+
+    b.release();                /* one release reclaims the container and both observers */
+    return 0;
+}
+```
+
+- `Bundle` puts `Subject` and the two observers in one `Box` payload: the interface array points at
+  fields in the same block, and `b.release()` reclaims everything at once, so "the container is
+  alive but the object has already returned" cannot happen.
+- The probe version in `test/patterns/observer` uses stack objects in the same `main` frame (strict,
+  zero warnings) and verifies the interface-array mechanism; use the heap-object shape above for
+  cross-function registration.
 
 Run: `bash selfhost/check-ast.sh` (patterns only: look for `pattern/<name>` in the output). A single
 program can also be built directly with `ct compile prog.ct -o prog.c && cc prog.c -o prog`.
@@ -171,14 +234,14 @@ compile-time error:
 ```ct
 enum Node {
     Num(int v),
-    Add(Node *l, Node *r),
+    Add(Box<Node> l, Box<Node> r),
 }
 
 int eval(Node *n)
 {
     match (n) {
         Node.Num(v) => { return v; }
-        Node.Add(l, r) => { return eval(l) + eval(r); }
+        Node.Add(l, r) => { return eval(l.at()) + eval(r.at()); }
     }
 }
 ```
@@ -189,10 +252,10 @@ The mechanical correspondence:
 | --- | --- |
 | The `int kind;` field | Delete it; the variant decides the tag |
 | `enum OldKind { K_NUM, K_ADD }` | `enum Node { Num(...), Add(...) }` |
-| Flattened payload fields (`v` / `l` / `r`) | Each variant's own payload (`Num(int v)`, `Add(Node *l, Node *r)`) |
+| Flattened payload fields (`v` / `l` / `r`) | Each variant's own payload (`Num(int v)`, `Add(Box<Node> l, Box<Node> r)`) |
 | `case K_NUM:` + `n->v` | `Node.Num(v) => { … v … }` |
 | `default:` / a trailing `return 0` | Add the missing variant, or write an explicit `_ => { … }` |
-| `n->kind` reads the tag | `match (n)` (`match (n)` reads `.tag` directly when the value is `n`) |
+| `n->kind` reads the tag | `match (n)`: reads `n->tag` when `n` is a `Node *`, and `n.tag` when it is a `Node` value |
 
 Two engineering constraints:
 

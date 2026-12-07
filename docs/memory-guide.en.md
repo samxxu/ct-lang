@@ -6,7 +6,7 @@
 > the Chinese text wins.
 >
 > **New code should read this first**: [guide-for-c-programmers](guide-for-c-programmers.en.md)
-> (the v0.84 handle layer: `String` / `Str` / `Box<T>` / `Vec<T>` / ADT). This document keeps the
+> (the v1.2 handle layer: `String` / `Str` / `Box<T>` / `Vec<T>` / ADT). This document keeps the
 > pointer-layer model of `own` / `borrow` / `Drop` and mainly targets the escape layer, old code
 > and custom allocators.
 >
@@ -17,6 +17,13 @@
 > [§4.79](language-spec.en.md)); keyed access on an interface value uses `s[k]` / `s[k] = v`
 > (I2, [§4.80](language-spec.en.md)). These three belong to the handle layer and the syntax
 > layer; this document still covers only the pointer layer of `own` / `borrow` / `Drop`.
+>
+> **Code shape**: the examples here are pointer-layer `own` / `borrow` / `Drop` code. For the full
+> shim shape see [bindings-and-patterns §2](bindings-and-patterns.en.md#2-variadic-c-functions-three-curl_setopt_-shims);
+> this document keeps `#include <stdlib.h>` only at its first appearance in §2, and the remaining
+> snippets omit C headers, to be completed with `ct build --c-boundary=allow` (or a package's
+> `c-boundary = allow`). The normative definition of the strict boundary is in
+> [§4.66](language-spec.en.md).
 >
 > **Applies to**: the current mainline **ct-ast** (`selfhost/ct-ast/main.ct`; the version is shown
 > by `ct -v` and not pinned here). The frozen L2 serves only as a regression reference; wherever
@@ -96,6 +103,8 @@ int main(void)
 
 - **Multiple `own`s are released in reverse declaration order**: those created first depend on
   those created later, and the order is correct.
+- **`own` accepts `malloc` / `calloc`, or a factory call returning that `struct X *`**; all three
+  generate the same AutoDrop (`Drop` + `free` + nulling), see §7.2.
 - **`own` only accepts `malloc` / `calloc` initialisers** (see the factory exception in §6).
 
 > **The current state of exit release** (since v0.16.0, fixed by
@@ -106,7 +115,10 @@ int main(void)
 > int f(void) {
 >     own Box *b = malloc(sizeof(struct Box));
 >     b->n = 1;
->     return b->n;          /* 生成物：if (b) { Box_Drop_drop(b); free(b); b = 0; }  return b->n; */
+>     /* generated: int __ct_ret = b->n;
+>        if (b) { Box_Drop_drop(b); free(b); b = 0; }
+>        return __ct_ret; */
+>     return b->n;
 > }
 > ```
 >
@@ -119,7 +131,7 @@ int main(void)
 | Constraint | Message on violation |
 | --- | --- |
 | Must be a **struct pointer** | `struct 'int' does not use trait 'Drop'` (a non-struct type has no `Drop` implementation) |
-| Must be initialised by `malloc` / `calloc` | `'own' requires a malloc or calloc initialiser` |
+| The initialiser is `malloc` / `calloc` or a factory call returning that `struct X *`; the empty initialiser `= 0` is also legal (and registers no AutoDrop) | `'own' requires a malloc, calloc or factory call returning 'struct X *'` |
 | The struct must `use Drop` | — |
 | Only **inside a function body** | `'own' is only allowed inside a function body` |
 | The array shape is not supported | `'own' does not support arrays` |
@@ -247,12 +259,17 @@ int handle(void)
 }
 ```
 
-**The compiler does not warn.** The escape analysis recognises only the two shapes `q = p;` and
-`return p;`, **argument passing is not among them**; and the specification states explicitly that
-`ct-ast does no cross-procedure reachability` — the compiler does no interprocedural analysis and
-does not know what `store` does inside.
+**Ct reports an error instead of staying silent.** `ct build` reports `E-MEM-001` at the call
+site, in the form:
+`call to 'store': parameter 'r' is stored outside the call (write at line <N>); declare the parameter 'borrow'`.
+To let a parameter escape for real, write `borrow` explicitly on `store`'s parameter and spell it
+out in the contract; otherwise the compiler does not allow a callee to write it into a global /
+field / container. This check is a **one-level summary within the same unit** (direct writes plus
+one-hop call propagation): cross-unit, function pointers and deeper hand-offs can still slip
+through, so lifetime contracts are still a human decision.
 
-> **A same-level assignment is caught; hiding it inside a callee is not.**
+> **A same-level assignment is caught by escape analysis; hiding it inside a callee is now caught
+> one level deep by `E-MEM-001`, but deeper hand-offs still need the contract.**
 
 ### 5.3 Long-lived objects: create them up front, only borrow
 
@@ -319,7 +336,7 @@ mechanisms: traits, `Drop` and pooling:
 
 | Shape | Memory policy | Does the factory keep the pointer | Caller contract |
 | --- | --- | --- | --- |
-| **Handover** | Allocate on demand, discard after use | No | `delete` (**cannot `own`**, see 7.2) |
+| **Handover** | Allocate on demand, discard after use | No | `own` or `delete` |
 | **Shared** | Pooled reuse, held long-term | Yes | **Borrow, never free** |
 | **Bounded** | Keep N, still create beyond that, reclaim when pressure falls | Yes | **Borrow, never free** |
 
@@ -344,22 +361,20 @@ struct Conn *conn_open(const char *host)
 
 int main(void)
 {
-    struct Conn *c = conn_open("a.b.c");
-    /* … 用 … */
-    delete c;                    /* → if (c) { Conn_Drop_drop(c); free(c); } */
-    return 0;
+    own struct Conn *c = conn_open("a.b.c");
+    /* … use … */
+    return 0;                    /* exit: Conn_Drop_drop(c) + free(c) + null */
 }
 ```
 
-> ⚠️ **`own` cannot be used here**: `own Conn *c = conn_open(...)` reports
-> `'own' requires a malloc or calloc initialiser` — the initialiser must be a `malloc` / `calloc`
-> call, and a function return value is not accepted. The caller of a handover factory **can only
-> `delete`**.
-> This limitation is exactly where "`borrow`'s initialiser may be any expression" in the `borrow`
-> proposal comes from (§15).
+> `own Conn *c = conn_open(...)` is now **legal**: the initialiser is a factory call returning
+> `struct Conn *`, and it generates AutoDrop exactly like `malloc` / `calloc`. To release early,
+> `delete c;`.
+> The precondition for `own` is still factory semantics — only a **handover** factory's return
+> value can be taken over; shared / bounded factories are always borrowed and never released.
 
 Rule: **the factory creates it and hands it over, after which the factory no longer holds the
-pointer** → it is an ordinary object, `delete`d by the caller.
+pointer** → it is an ordinary object, owned or deleted by the caller.
 
 ### 7.3 Shared factory: the caller does nothing
 
@@ -502,8 +517,9 @@ The principle: a bump pointer, allocation is one addition; **nothing is freed in
 the lifetime boundary is reached the whole block is reset to zero. "Should this be deleted?" is not
 solved under an arena; the **question disappears**.
 
-> ⚠️ The real risk today: `own` hard-requires a `malloc` / `calloc` initialiser, so an arena object
-> **can neither be `own`ed nor `delete`d**. The code `delete` generates is just `free(p)` — calling
+> ⚠️ The real risk today: `own` accepts only `malloc` / `calloc` or a factory call returning that
+> `struct X *`, and `arena_take` returns `void *`, so an arena object **can neither be `own`ed nor
+> `delete`d**. The code `delete` generates is just `free(p)` — calling
 > it on an arena pointer frees memory that was never `malloc`ed, **and crashes immediately**. The
 > current compiler cannot recognise "this pointer comes from an arena"; only naming distinguishes
 > them.
@@ -517,18 +533,18 @@ Two limitations of an arena; do not overuse it:
 ## 9. Decision table: pick the right one at a glance
 
 ```text
-这个对象从哪来？
-├─ 借来的（参数 / 全局 / 共享工厂 *_get）
-│   └────────────────────→ 什么都不做，绝不 delete
-├─ 移交型工厂（*_open / *_create / *_make）
-│   └────────────────────→ delete（不能 own）
-└─ 我 malloc 的
-    ├─ 生命周期有明确边界（一次请求 / 一帧 / 一个连接）？
-    │   └─ 是 ───────────→ Arena（待官方库；现阶段用静态池或 own）
-    └─ 否（独占单个对象）
-        ├─ 能撑到块出口吗？
-        │   └─ 能 ───────→ 块内 own（零手写）
-        └─ 需要提前释放 ──→ delete（会自动置空）
+Where does this object come from?
+├─ Borrowed (parameter / global / shared factory *_get)
+│   └────────────────────→ do nothing, never delete
+├─ Handover factory (*_open / *_create / *_make)
+│   └────────────────────→ delete (cannot own)
+└─ malloc'd by me
+    ├─ Is the lifetime a clear boundary (one request / one frame / one connection)?
+    │   └─ yes ───────────→ Arena (official library pending; for now a static pool or own)
+    └─ no (a single exclusive object)
+        ├─ Can it survive until the end of the block?
+        │   └─ yes ───────→ own inside the block (nothing hand-written)
+        └─ needs early release ──→ delete (nulls it automatically)
 ```
 
 One more **self-check before freeing**:
@@ -546,10 +562,10 @@ One more **self-check before freeing**:
 | The `}` is not at the start of a line | Compile error `auto-drop requires …` | Put `}` on its own line |
 | Using `own` inside a `switch` body | Compile error | Move it outside the switch, or use `delete` |
 | **A `goto` jumping out of scope** | **No release, silent leak** | Do not use `goto` to jump over an `own` declaration |
-| **A callee storing the pointer in a global** | **Dangling pointer, no warning** | Do not write such functions; or the caller switches to a manual `delete` |
+| **A callee storing the pointer in a global** | The call site reports `E-MEM-001`; the object can still dangle | Mark the parameter `borrow` and spell out the contract, or do not write such a function |
 | `delete` on a borrowed pointer | double free | Mark the parameter `borrow` |
 | `delete` on an object returned by a shared factory | double free / corrupting the pool | Tell `*_get` and `*_open` apart by name |
-| `own` on a factory return value | Compile error `requires a malloc or calloc initialiser` | Use `delete` |
+| `own` on a **shared** factory return value | Scope exit wrongly releases a shared object (double free / corrupting the pool) | Tell transfer and borrow apart by name; only borrow from a shared factory, never `own` |
 | **A factory cache that only grows** | **Memory grows monotonically, the compiler cannot find it** | A cache must have a limit + eviction |
 | `delete` on an arena pointer | **Immediate crash** | Only `reset` an arena, never `delete` |
 | Ignoring leak warnings | A real leak | The warning is conservative; do not expect it to guess |
@@ -557,8 +573,8 @@ One more **self-check before freeing**:
 **The two most dangerous**:
 
 - **`goto`** — the silent failure that shares its origin with `own`
-- **A callee storing into a global** — the only **unprotected** source of dangling pointers, because
-  the compiler does no interprocedural analysis
+- **A callee storing into a global** — `E-MEM-001` covers only a one-level summary within the
+  same unit; cross-unit / deeper hand-offs are still unprotected
 
 ## 11. How to use leak warnings
 
@@ -652,8 +668,10 @@ decision items D1–D6). The one-sentence version:
   `<S>_Handback_handback(p); p = 0;`, **without `free`**, fully symmetric with `own`
 - **`Handback` is implemented on the borrowed object** (not on the factory): at scope exit the
   compiler only has the object pointer, and the hand-back action must be reachable from that pointer
-- **It does not eliminate all dangling pointers**: interprocedural escapes such as `store(r)` are
-  still invisible; `goto` is still a silent failure
+- **It does not eliminate all dangling pointers**: `store(r)` is now blocked by `E-MEM-001`
+  (the parameter must be marked `borrow`), but that is only a one-level summary within the same
+  unit; cross-unit, function pointers and deeper hand-offs can still slip through, and `goto`
+  remains a silent failure
 - **Known limitations**: `impl Handback for S` must be in the same unit as the borrow point
   (`borrow` and the implementation do not cross units yet), and a borrowed handle cannot be
   reassigned, nor stored in a `static` local or a global

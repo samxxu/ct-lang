@@ -210,7 +210,8 @@ points:
 | --- | --- |
 | `ct-ast file.ct -o file.c` | Single-file compilation (does not resolve `import`) |
 | `ct build main.ct -o prog` | Multi-file build; `import` takes effect, then `cc` is invoked |
-| `ct build --emit-c main.ct -o dir` | Multi-file build that writes only the generated `.c` / `.h` |
+| `ct build --emit-c main.ct -o dir` | Multi-file build that writes only the generated C: the user `.c`/`.h` plus one `ct_runtime.c`/`ct_runtime.h` |
+| `ct build --emit-c=single main.ct -o dir` | Single-file C: user code first, the `lib/core` runtime section after it; every user function carries a `/* file.ct:NN */` trace marker |
 | `ct build --check-level=off\|warn\|error main.ct -o prog` | Runs B's `--types` check during the build (v0-PH-85 / SH-115 / v1-PH-1 S3): **defaults to `error`**, reports and blocks without writing artifacts; explicit `warn` reports findings as `warning:`, continues the build and writes artifacts (output byte-identical to `off`); `off` is the silent escape hatch |
 
 **Build wiring for the B check (v0-PH-85, D2 = B+)**: `ct build --check-level=…` connects the
@@ -240,8 +241,8 @@ corresponding unit.
 ```
 import / namespace / pub / extern
 trait / struct / union / enum / typedef
-impl（trait impl、固有 impl）、泛型 struct / impl / 函数
-函数定义、全局变量声明、static 断言、raw C 文本
+impl (trait impl, inherent impl), generic struct / impl / function
+function definitions, global variable declarations, static assertions, raw C text
 ```
 
 **Ordering rules** (P1):
@@ -3251,8 +3252,15 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   reporting `generic struct '<Name>' takes <n> type arguments, <m> given`. A `>>` in a type
   position is automatically split into two closing brackets (`Box<Box<int>>` is legal). Only
   **reachable** instances are emitted: only instances appearing in source are generated; one
-  instance has a single definition in the whole build, published to generated headers by the
-  **template's unit**, with other units only referencing it.
+  instance has a single definition in the whole build, published by the **owner unit that can
+  supply the complete layout**. When a header cannot supply the complete layout it may only hold
+  `struct X;` (the tag) and must not hold a definition with incomplete fields (D-037). Since
+  `1.3.0` (LANG-51), the owner header emits the complete layout before exporting the struct
+  (`MapEntry` before `Map`, inner instances before outer ones); the instance's layout, element
+  glue and method definitions are emitted once in the owner unit, and method prototypes are
+  published by the owner header. Non-closable and recursive shapes are a hard error at the Ct
+  stage (fixed text in §4.11.2) and no longer reach `cc`; pointer fields need only a forward
+  declaration and are unaffected.
 - **Inherent methods**: `impl<T> Name<Args> { … }` adds methods to an instance, emitted as
   `<Instance>_<method>`, with the call site using **static dispatch**
   (`v.push(3)` → `Vec_int_push(&v, 3)`), generating no vtable and no boxing; one instance may have
@@ -3326,13 +3334,44 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   `Option`'s methods are `is_some` / `is_none` / `unwrap_or` / `unwrap` / `set` / `clear` /
   `release`; `Result`'s are `is_ok` / `is_err` / `unwrap_or` / `unwrap_err_or` / `unwrap` /
   `unwrap_err` / `set_ok` / `set_err` / `release`. `unwrap` / `unwrap_err` `abort` on the error
-  side rather than returning a zero value. When the argument is a struct in the consuming unit,
-  `Option<X>` / `Result<X, …>` layouts and methods are emitted completely in the consumer (owner)
-  unit; the layer header may only carry `struct X;` (tag) for that instance and must not contain a
-  definition with incomplete fields (D-037). A unit that needs the instance by value must obtain
-  the complete layout from the owner header; otherwise it may only use a pointer, and by-value use
-  is a hard Ct error. Scalar-argument instances are still defined completely in the layer headers. Payloads are copied by value and `release` is a no-op; automatic
-  release and pattern matching belong to later phases (D34-8 / T34-1).
+  side rather than returning a zero value; a successful read returns a retained copy of the
+  payload by value, and the caller's value remains valid after the `Option` / `Result` is
+  released. When the argument is a struct in the consuming unit, the layout and methods of
+  `Option<X>` / `Result<X, …>` are emitted completely by the **owner unit that can supply the
+  complete layout** (the only unit holding the non-built-in plain-struct argument); the owner
+  header publishes the layout and prototypes, while the layer header holds only a tag for that
+  instance and must not hold a definition with incomplete fields (D-037). A unit that needs the
+  instance by value obtains the complete layout from the owner header; otherwise it may only use
+  a pointer, and by-value use is a hard error at the Ct stage. Instances whose arguments are all
+  scalars / pointers / built-in core types are still defined completely in the layer headers
+  (ownership rules are in §4.11.2).
+  **Automatic release of value payloads (LANG-43 / D34-8 tier 3)**: an `Option` / `Result`
+  payload holds its own reference through the element protocol (the `T` retain/release pair;
+  `String`, user ADTs and container instances all apply). An `Option` / `Result` **value** local
+  calls its own `release()` automatically at scope exit, releasing the payload and zeroing it, so
+  glue in an explicit `impl Drop` host and a second release after `release()` are both no-ops and
+  never double-release. `clear()` releases the payload once (`has` set to 0); `set` / `set_ok` /
+  `set_err` first release the old payload and then **move** the argument's reference into the
+  payload (the caller must not release that argument afterwards); the `ok` / `err` factories
+  retain the new payload. A host's `Drop` glue calls `Drop_drop` unconditionally on `uses_drop`
+  fields, and the zeroing discipline makes none / released payloads safe. Shapes that hand the
+  value on (assign to a field, pass by value, take its address, store in a global, return a view)
+  conservatively **do not auto-release** (a missed release is better than a wrong one, spec
+  §682-683); the payload copy from `unwrap` is retained per D-013. **Non-zero literal aggregate
+  initialisation** (`Option<String> o = { 1, x };` /
+  `Result<String,int> r = { 1, x, 0 };`) conservatively **does not register** automatic release
+  (it may alias, so it is treated as a missed release). When an aggregate initialiser writes a
+  method-call payload directly (such as `{ 1, s.to_string() }`): **an automatic-storage, local,
+  non-array, non-`static` flat position list** goes through the structured channel (LANG-45 S1b) —
+  zero-initialise as `{0}`, then evaluate and write field by field in source order; an owning
+  field's RHS is copied and retained once when it is a named place, moved directly when it is a
+  fresh call result, and `unwrap()` retains only once inside its own body (no extra retain outside
+  the target field). When the list contains `?`, a conditional or comma expression, a nested /
+  array / designated aggregate, a compound temporary, file scope / `static` / `new`, a container
+  or interface / struct field, or the receiver itself is a call result (such as
+  `s.to_string().to_string()`), the front end still rejects it with `E-TYPE-002` and gives a safe
+  rewrite suggestion (rewrite as a flat position initialiser, or `{0}` followed by field
+  assignments); these shapes never send a source-level dot call to C.
 - **`Map` keys**: only `int` / `long` / `char *` / `Str` are accepted; other types are hard errors
   at the type argument (L29-8 / L47-1, with the text listing the four key classes). `int` /
   `long` compare key bytes, `char *` goes through `strcmp` (**borrowing** the caller's pointer),
@@ -3348,6 +3387,17 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   count is not decremented twice. `Vec.get` / `Map.get` return a zero value / null pointer when
   out of range or missing, and `set` out of range is a no-op. `Map` iterates in **insertion
   order**, a duplicate key changes the value in place, and `remove` shifts later entries left.
+- **Automatic release of local handles (LANG-44 / D34-8 tier 4)**: a by-value local
+  `Vec` / `Map` / `Box` handle calls its own `release()` automatically at scope exit (declared as
+  `{ 0 }` when it has no initialiser, and releasing an empty handle is a no-op), so the end of a
+  block containing `Vec<String> v; v.push(…)` does not leak elements. **Handing a handle on means
+  no release**: when the handle is assigned to a field or global, passed by value, addressed, or
+  carried away as a view / closure, the compiler conservatively does **not** inject a scope-exit
+  release (spec §682-683: a missed release is better than a wrong one; a second container
+  `release` is `abort`). Borrow views obtained from `get` / `entry` / `foreach item` have no
+  reference of their own and are never registered. A handle released explicitly is no longer
+  released automatically. Local containers inside generic instance bodies keep the old shape (no
+  conservative release).
 - **`has` / `at` (Phase 50, D50-1/2/3)**: `Vec<T>::has(i) -> int` and `Vec<T>::at(i) -> T *`,
   `Map<K,V>::has(k) -> int` (with three key implementations for `int` / `char *` / `Str`). `has`
   only tests existence (whether `at` is non-`0` agrees with it); `at` returns a **borrowed
@@ -3457,6 +3507,12 @@ struct ServerConfig copy = live into { .port = 9090; };  /* 左值：直接改 l
 
 `get` returns a pointer (`0` on a miss); the subscript sugar `v[i]` / `m[k]` yields the element
 value, with a zero value on out-of-range / missing key.
+
+`Map::entry(i)` returns a **borrowed view** of the `i`-th entry's `MapEntry<K,V>` in **insertion
+order** (`O(1)`; invalid after the container is modified or `release`d, and must not be
+`release`d); an out-of-range index or an empty `Map` returns a zero entry and does not abort. It
+differs from the keyed `get(k)` / `at(k)`; on the `Vec` side the counterparts are `get(i)` for a
+value and `at(i)` for a pointer.
 
 **Aggregate elements (LANG-36)**: when `T` / `K` / `V` is a by-value aggregate carrying owning
 fields, the container still instantiates and works:
@@ -3673,7 +3729,8 @@ fields, the container still instantiates and works:
 - **`Str`**: the borrowed view is built into `lib/core/Str.h.ct` (since SH-120); the
   `impl Str { String to_string() / String concat(Str) }` that allocates an owning `String`
   is in `lib/core/String.h.ct`, avoiding a reverse `Str -> String` edge. Layout
-  `{ char *ptr; int len; }`, with `len` as the contract (embedded `\0` is preserved; no
+  `{ const char *ptr; int len; }` (since LANG-47 `ptr` is `const char *`; field offsets and the
+  16-byte LP64 layout are unchanged), with `len` as the contract (embedded `\0` is preserved; no
   trailing-NUL dependence). API: `str_slice(s, start, n)` / `str_compare(a, b)` (`Str.h.ct`);
   methods `to_string()` (independent copy), `concat(Str)` (new owning `String`, one malloc,
   empty / `\0` / refs semantics byte-identical to the old free function), `retain()`
@@ -3699,7 +3756,9 @@ fields, the container still instantiates and works:
 
 - **Entry point**: `ct build --lib [-o <archive>] [--outdir <dir>] <root.h.ct>`; `--lib` is allowed
   only with `build`, is mutually exclusive with `--emit-c`, and under `compile` / `check` reports
-  a usage error.
+  a usage error. Under `build`, `--emit-c` has two values: the default `multi` (user translation
+  units plus `ct_runtime.c/.h`) and `--emit-c=single` (one file, with user code first and the
+  runtime section after it); an illegal value exits non-zero and lists the two shapes.
 - **Export surface**: only functions defined in the root `.h.ct` unit and marked `pub`. Signatures
   allow only built-in scalars, `void`, pointers (including named struct pointers / function
   pointers), and array parameters (decaying to pointers); by-value struct/union, trait/interface
@@ -4213,8 +4272,14 @@ parse("ab", n);  /* 调用点不写 out */
 > (§4.51.1).
 
 - **Types**: `String` is an owning handle (`char *ptr` + `int len`, 16 bytes on LP64), `Str` is a
-  borrowed view with the same layout (no Drop); `U16String` / `U16Str` are the UTF-16 pair
-  (`uint16_t *ptr` + `int len`). All four handles (`String` / `Str` / `U16String` / `U16Str`)
+  borrowed view with the same layout (`const char *ptr` + `int len`, no Drop); `U16String` /
+  `U16Str` are the UTF-16 pair (`uint16_t *ptr` + `int len`). Since LANG-47, `Str.ptr` is
+  `const char *` while the owner's `String.ptr` stays `char *`; every `String -> Str` view is
+  narrowed explicitly through `ct_str_view(const char *, int)`, and a read-only `Str` parameter /
+  return value is likewise `const` in the generated C. The layout and calling convention are
+  unchanged, but the prototype change is a **source/header-level incompatibility**: translation
+  units built against an old header must all be rebuilt, and old `.o` files must not be reused.
+  All four handles (`String` / `Str` / `U16String` / `U16Str`)
   are preceded by an 8-byte header `struct ct_str_hdr { int refs; int aux; }`: `ptr - 8` is the
   header; `refs = -1` means immortal (literals / empty strings), and `release` returns
   immediately on its first line. The refcount is an ordinary `int`, non-atomic and not
@@ -4235,7 +4300,7 @@ parse("ab", n);  /* 调用点不写 out */
 - **Methods**: UTF-8 uses code-point subscripts + byte APIs: `len` (byte count), `char_len`
   (code-point count), `byte_at(i)` (O(1)), `codepoint_at(i)` (O(n)), `get(i)`, `s[i]`,
   `char_at(i)`, `byte_slice(start,n)`, `byte_index_of(_from)`, `slice`, `as_str`, `to_string`,
-  `cstr`, and, since v1.3, the zero-allocation stdout data exits `print` / `println` and the
+  `cstr`, and, since v1-PH-2 S8c, the zero-allocation stdout data exits `print` / `println` and the
   format exit `printf` (§4.78;
   `String` forwards under the same names). UTF-16 uses only a JS core subset, uniformly
   snake_case: `len` (code-unit count), `char_code_at`, `char_at`, `get` / `at` / `u[i]`,
@@ -5398,44 +5463,105 @@ container `v[i]` / `m[k]` remain read-only per §4.51 / §4.53. Sample:
 
 ## 4.81 Host Mappings in the Built-in Layer and `CharStr` (LANG-33 / D-036, ct-ast Only)
 
-The built-in layer may carry one `.m.ct` type-host mapping unit, `core::CharStr`, which gives
-`char *` a set of zero-cost methods. Its loading and visibility follow the layer's provenance
-root (the directory `find_builtin` resolved), not import reachability.
+> **Status: v1.2.** The semantic authority is [D-036（中文）](decisions/D-036.md); the
+> implementation slice for this window is [LANG-33（中文）](../issues/lang/lang-33-charstr-into-core.md)
+> S1–S3. `core` is still not a reserved word (§4.51.1).
 
-- **Loading**: `ct build` and `ct check` (through the build path) use nine fixed slots: the eight
-  `.h.ct` units plus `CharStr.m.ct`; a missing file is skipped. `ct compile` keeps eight slots and
-  never takes part in a single translation unit, so zero-import `char *` methods are promised for
-  `ct build` / `ct check` only.
-- **`import core::<Unit>`**: the importer directory and `-I` roots keep precedence; only when both
-  miss does the layer root answer, and only for a unit it has already loaded (an idempotent
-  import). A file present but not loaded is D036-2; a freestanding import is D036-3.
-- **Visibility and activation**: the mapping is visible to every unit, but its prologue and
-  `-I <layer>` reach a consumer only when that consumer resolved one of its bindings. An unused
-  mapping leaves the generated C, cc line and `--emit-map` byte-identical.
-- **Same host trait**: when the layer and a package bind the same host type and method, the layer
-  wins without an ambiguity error; loading the package unit prints one raw
-  `ctc: warning: ...`. The qualified form `std::str::CharStr::<m>(...)` still selects that trait.
-- **Methods**: `length()` is kept and `len()` is added; both return the NUL length (NULL -> 0).
-  The existing methods keep their signatures and semantics (zero allocation, -1 on a short
-  buffer, -1 when missing, boolean 0/1). Since LANG-52, `print()` / `println()` are the **data
-  channel**: they expand to `fputs(s, stdout)` / `fprintf(stdout, "%s\n", s)`, so `%` and NUL are
-  data (the first NUL still truncates); `printf(...)` is the **format channel** and maps directly
-  to C `printf` (`%` interpreted, no automatic newline).
-- **One C base**: `Str`, `String` and `CharStr` share `lib/core/Str.shim.h`: the data channel is
-  `fwrite` / `fputc` (`char *` uses `fputs` / `fprintf`), the one format kernel is `ct_str_emit`
-  (`Str` / `String.printf`), and `ct_str_emit_raw` serves templates. `ct_str_emit_cstr` /
-  `ct_str_write_cstr` are deleted. The remaining shared primitives are `ct_str_len` /
-  `ct_str_find_n` / `ct_str_compare_n`; the other `ct_str_*` functions are mechanical renames of
-  the std 0.20.0 recipes of the same name. There is no `CharStr.shim.h`: `CharStr.m.ct`'s prologue
-  includes `Str.shim.h` directly, so std's `CharStr.shim.h` and this base can appear in the same
-  TU.
-- **Comparison**: `compare` / `str_compare` use unsigned bytes and return -1 / 0 / 1.
-- **Freestanding**: no layer is loaded; a `core::` import is D036-3 and a `char *` method with no
-  candidate is D036-6.
+Besides its eight `.h.ct` units, the built-in layer (§4.51.1) may carry **one** `.m.ct` host
+mapping unit. In this window it is `core::CharStr`, which gives `char *` a set of zero-cost
+methods. Its loading and visibility follow the **provenance of the layer root** (the directory
+`find_builtin` actually resolved), not import reachability.
 
-Not included: a `CharStr` host type, implicit `char * <-> Str` conversion, `Map<char *>` key
-semantics, wide characters, or vtable / ABI. Variadic methods and template literals are in
-§4.82 / §4.83.
+**Loading.** `ct build` and `ct check` (when taking the build path) load nine fixed slots: the
+first eight are the `.h.ct` units for `Vec` / `Option` / `Result` / `Str` / `String` / `U16Str` /
+`U16String` / `Box`, and the ninth is `CharStr.m.ct`; a missing file is skipped. `ct compile`
+still has eight slots: `.m.ct` takes no part in a single TU, so **zero-import `char *` methods are
+promised only for `ct build` / `ct check`**; compile mode keeps
+`no method '<m>' for type 'char *'`, pinned by a negative case (D-036 U4). The layer being absent
+altogether is not an error; the layer being present while `Str.h.ct` declares
+`#include "Str.shim.h"` and that file is missing is a hard error (D036-5).
+
+**`import core::<Unit>`.** Resolution order is still the importer directory → `-I` roots; only
+when neither hits and `rel` starts with `core/` does it try the layer root, eating the `core/`
+segment (`core::CharStr` → `<root>/CharStr.m.ct`, `core::utf16::U16Str` →
+`<root>/utf16/U16Str.h.ct`). A layer-root hit **accepts only an already-loaded unit**: a hit is
+an idempotent import that creates no second unit, changes no generated C and does not touch
+`--emit-map`; a file that exists but is not in the load set (or does not exist) reports D036-2.
+Under `--freestanding`, the import line reports D036-3 directly.
+
+**Visibility and activation.** The built-in mapping is visible to calls from any unit (provenance,
+not an import edge). Only when a unit **actually resolves** one of its bindings does that consumer
+get a prologue (`#include "Str.shim.h"`) and `-I <layer root>` added to the cc line; with no
+resolution there is no prologue, no `-I`, no `--emit-map` entry, and the generated C, cc line,
+cache key and artifact set are byte-identical to a build without the mapping. The ninth slot's
+liveness is recorded as "a consumer has used it".
+
+**Same-named host trait.** When one call hits both the built-in mapping and a package mapping
+(same host type key and method name), the built-in mapping wins and no `ambiguous type-host map`
+is reported; after loading, the package unit prints one
+`ctc: warning: 'std::str::CharStr' has moved into the built-in layer 'core'; ...` (raw stderr,
+not counted as a semantic warning, and does not turn `ct check` red). The qualified form
+`std::str::CharStr::<m>(...)` still selects only that trait's map and is the migration escape
+hatch; core registers no `std::str::CharStr` alias. A same-name conflict between two non-built-in
+packages remains the existing ambiguity.
+
+**The `CharStr` method set.** `length()` is kept; `len()` is added (the core canonical spelling,
+consistent with `Str` / `Vec` / `Map`). Both return the byte count up to the NUL terminator
+(`NULL` → 0). Existing method signatures and semantics are unchanged (zero allocation, -1 on a
+short buffer, -1 when missing, boolean 0/1). Since LANG-52:
+`print()` / `println()` are the **data channel**, mapping to `fputs(s, stdout)` /
+`fprintf(stdout, "%s\n", s)` respectively, with `%` and NUL treated as data (the first NUL still
+truncates); `printf(...)` is the **format channel**, mapping directly to C `printf`, with `%`
+interpreted as C and no automatic newline.
+
+**One C base.** `Str` / `String` / `CharStr` share `lib/core/Str.shim.h`: the data channel is
+`fwrite` / `fputc` (`char *` uses `fputs` / `fprintf`), the single format kernel is `ct_str_emit`
+(`Str` / `String.printf`), and the template raw-byte adapter is `ct_str_emit_raw`; the remaining
+shared primitives are `ct_str_len` / `ct_str_find_n` / `ct_str_compare_n`. `ct_str_emit_cstr` /
+`ct_str_write_cstr` are deleted. The other `ct_str_*` functions are mechanical renames of the
+std 0.20.0 recipes of the same name.
+**No `CharStr.shim.h` is built**: `CharStr.m.ct`'s prologue includes `Str.shim.h` directly, so
+std's `CharStr.shim.h` and this base can appear in the same TU. The D-036 rename rationale is that
+`static inline` has no exported symbol and no ABI, while keeping the old prefix would let the two
+shims redefine functions of the same name during the migration window.
+
+**Byte semantics (split by channel since LANG-52).**
+
+| Call | Bytes written |
+| --- | --- |
+| `Str s = "a\0b"; s.print()` | 3 bytes (`fwrite`; the data channel preserves NUL) |
+| `char *c = "a\0b"; c.print()` | 1 byte (`fputs`, truncated at the first NUL) |
+| `Str s = "a\0b"; s.printf()` | 1 byte (the format channel's NUL view truncates) |
+| `println()` on any family | the corresponding data output plus exactly one `'\n'` (empty input writes only the newline) |
+
+The data channel does not interpret `%`; the format channel interprets `"100%%"` → `100%` under C
+`printf`, does not check arguments and leaves responsibility to the caller; when a `Str` /
+`String.printf` receiver is ≥ 32 KB the whole string is written as raw bytes and `%` is not
+parsed. See §4.78 for details.
+
+**Comparison.** `CharStr.compare` / the free function `str_compare` return -1 / 0 / 1 by
+`unsigned char` byte order (the C `strcmp` contract). The old std recipe compared as `char`,
+which gave the opposite sign for bytes ≥ 0x80 on signed-`char` platforms; this is the **only
+permitted semantic correction** in this window (D-036 U3). `compare_ignore_case` uses a hard-coded
+ASCII fold instead of `strcasecmp` and depends on no POSIX feature macro.
+
+**`--freestanding`.** The built-in layer is not loaded; a `core::` import reports D036-3, and a
+`char *` method with no candidate reports D036-6 (not a crash, not a silent empty). Other layer
+type names keep the existing unknown-type diagnostic.
+
+**Diagnostics (local labels; no new `E-` registry codes).**
+
+| Label | Trigger |
+| --- | --- |
+| D036-2 | `core::<Unit>` exists under the layer root but is not in the load set, or the layer root has no such unit |
+| D036-3 | a `core::` import under freestanding |
+| D036-4 | migration period: a package mapping has the same name as the built-in mapping, one raw stderr warning at load |
+| D036-5 | a built-in layer member includes a missing `<base>.shim.h` from its own directory |
+| D036-6 | a `char *` method has no candidate under freestanding |
+
+**Not implemented.** A `CharStr` host type (it is still `char *`), implicit `char * ↔ Str`
+conversion, `Map<char *>` key semantics, wide characters, or vtable / ABI (a static mapping has no
+vtable). Variadic methods and template literals are in §4.82 / §4.83.
 
 ## 4.82 Template Literals: the only entry is `.format()` (LANG-32 / LANG-37 / D-035, ct-ast Only)
 
@@ -5524,18 +5650,21 @@ expression whose result is an owning `String`:
   `.format()` also pulls the `String` / `Str` layer and the shim into the product.
 
 **Write exits (pure writes, no parsing).** `.format()` only produces a value; to write a stream
-use `Str` / `String` `print_to(out)` / `println_to(out)`:
+use `Str` / `String` / `CharStr` `print_to(out)` / `println_to(out)`:
 
 ```ct
 pub void print_to(void *out)      /* full ptr/len bytes; no % and no brace parsing */
 pub void println_to(void *out)    /* same + one '\n' */
+/* core::CharStr (char *): same signature; NUL-terminated, maps to fputs / fprintf */
 ```
 
 - The parameter is **`void *`** (not `FILE *`): on the strict C boundary the `FILE` type name is
   not visible, while `void *` is legal on both sides; selfhost passes a `FILE *` through C's
   implicit conversion at zero cost.
-- The kernel is `ct_str_write(out, p, n, newline)` in `Str.shim.h` (`fwrite` plus an optional
-  `fputc`); `out == NULL` returns immediately (no crash); errors are ignored like `print`.
+- `Str` / `String` `print_to` / `println_to` use `ct_str_write(out, p, n, newline)` in
+  `Str.shim.h` (`fwrite` plus an optional `fputc`); `core::CharStr` maps directly to
+  `fputs((s) ? (s) : "", (FILE *)out)` / `fprintf((FILE *)out, "%s\n", ...)`; `out == NULL`
+  returns immediately (no crash); errors are ignored like `print`.
 - The standard-stream handles are `ct_str_stdout()` / `ct_str_stderr()` (returning `void *`),
   available under strict without an include.
 - `println` / `println_to` write **data**: `%` / `%n` in a `.format()` result stay literal.
