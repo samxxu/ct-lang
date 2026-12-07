@@ -1824,8 +1824,8 @@ static int check_generic_bounds(struct Parser *self)
 static int check_struct_bounds(struct Parser *self)
 {
     int i, k, k2, base, n, ntm;
-    struct StructInst *ins = symbols::ct_insts(&n);
-    struct StructTmpl *tp = symbols::ct_tmpls(&ntm);
+    struct StructInst *ins = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_insts(&n);
+    struct StructTmpl *tp = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpls(&ntm);
     char msg[512];
 
     base = diag::ct_diag_nsem();
@@ -1861,7 +1861,7 @@ static int check_struct_bounds(struct Parser *self)
                    emitter only misses the per-instance vtable, which this
                    check never needs. */
                 if (!ok) {
-                    int ii = symbols::ct_inst_find(tbase);
+                    int ii = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_inst_find(tbase);
                     int sj = ii >= 0 ? symbols::sym_adt_find_struct(self->wire.sym, ins[ii].tmpl) : -1;
                     if (sj >= 0) ok = impl_declares(self, sj, tp[ti].bound[k]);
                 }
@@ -2334,8 +2334,8 @@ static int ped_early_tmpl(struct Parser *self, const char *name, const char *qna
     /* v1-PH-2 S6b: `Option` / `Result` may shadow the built-in generic struct
        of the same name in this unit; every other visible template of that
        name is still a hard conflict. */
-    tbx_e = symbols::ct_tmpl_find(name, self->scratch.cur_unit);
-    tps_e = symbols::ct_tmpls(&tn_e);
+    tbx_e = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(name, self->scratch.cur_unit);
+    tps_e = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpls(&tn_e);
     shadowable_e = tbx_e >= 0 && tbx_e < symbols::sym_adt_of(self->wire.sym)->builtin_tmpl_hi
                    && (strcmp(name, "Option") == 0
                        || strcmp(name, "Result") == 0);
@@ -2349,11 +2349,11 @@ static int ped_early_tmpl(struct Parser *self, const char *name, const char *qna
                 "generic ADT '%s' conflicts with an existing generic type of the same name",
                 name),
             ps_path());
-    early_ti = symbols::ct_tmpl_add(name, qname, nt, tparam, bound,
+    early_ti = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_add(name, qname, nt, tparam, bound,
                                           is_pub, self->scratch.cur_unit,
                                           ps_path(), tline);
     if (early_ti < 0) return ps_fail(self->wire.sup, "out of memory");
-    tps_e = symbols::ct_tmpls(&tn_e);
+    tps_e = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpls(&tn_e);
     if (!tps_e) return ps_fail(self->wire.sup, "out of memory");
     tps_e[early_ti].is_adt = 1;
     tps_e[early_ti].adt = -1;
@@ -2486,14 +2486,14 @@ static int ped_adt_variants(struct Parser *self, int adt, const char *name, int 
         int v, fld, seen;
         struct Adt *adts;
         int nadts;
-        v = symbols::ct_adt_add_variant(adt, (*ast::arena_node(self->wire.arena, tn)).text,
+        v = symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adt_add_variant(adt, (*ast::arena_node(self->wire.arena, tn)).text,
                 (*ast::arena_node(self->wire.arena, tn)).text, source::pos_new((*ast::arena_node(self->wire.arena, tn)).line, (*ast::arena_node(self->wire.arena, tn)).num));
         if (v < 0)
             return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->wire.arena, tn)).line, (*ast::arena_node(self->wire.arena, tn)).num),
                 source::ct_scratch_fmt(
                     "too many variants for ADT '%s' (limit 65536)", name),
                 ps_path());
-        adts = symbols::ct_adts(&nadts);
+        adts = symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adts(&nadts);
         for (fld = (*ast::arena_node(self->wire.arena, tn)).a; fld >= 0;
              fld = (*ast::arena_node(self->wire.arena, fld)).next) {
             for (seen = 0; seen < adts[adt].variants[v].nfields; seen++)
@@ -2504,7 +2504,7 @@ static int ped_adt_variants(struct Parser *self, int adt, const char *name, int 
                             "duplicate payload field '%s'",
                             (*ast::arena_node(self->wire.arena, fld)).text2),
                         ps_path());
-            if (symbols::ct_adt_add_field(adt, v, (*ast::arena_node(self->wire.arena, fld)).text2,
+            if (symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adt_add_field(adt, v, (*ast::arena_node(self->wire.arena, fld)).text2,
                     (*ast::arena_node(self->wire.arena, fld)).text) < 0)
                 return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->wire.arena, fld)).line, (*ast::arena_node(self->wire.arena, fld)).num),
                     source::ct_scratch_fmt(
@@ -2535,18 +2535,18 @@ static int ped_adt_template(struct Parser *self, int adt, const char *name, cons
     int ti5, tn5, pi5;
     struct StructTmpl *tps5;
 
-    if (symbols::ct_adt_set_template(adt, 0) != 0)
+    if (symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adt_set_template(adt, 0) != 0)
         return ps_fail(self->wire.sup, "out of memory");
     for (pi5 = 0; pi5 < nt; pi5++)
-        if (symbols::ct_adt_add_tparam(adt, tparam[pi5]) < 0)
+        if (symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adt_add_tparam(adt, tparam[pi5]) < 0)
             return ps_fail(self->wire.sup, "out of memory");
     /* The row was registered before the body when the pre-scan
        saw an ADT; only its ADT index was unknown. A declaration
        the scan missed still gets its row here. */
     if (early_ti < 0) {
-        int tbx_l = symbols::ct_tmpl_find(name, self->scratch.cur_unit);
+        int tbx_l = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(name, self->scratch.cur_unit);
         int tn_l;
-        struct StructTmpl *tps_l = symbols::ct_tmpls(&tn_l);
+        struct StructTmpl *tps_l = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpls(&tn_l);
         int shadowable_l = tbx_l >= 0
             && tbx_l < symbols::sym_adt_of(self->wire.sym)->builtin_tmpl_hi
             && (strcmp(name, "Option") == 0
@@ -2563,14 +2563,14 @@ static int ped_adt_template(struct Parser *self, int adt, const char *name, cons
                 ps_path());
     }
     if (early_ti < 0) {
-        ti5 = symbols::ct_tmpl_add(name, qname, nt, tparam, bound,
+        ti5 = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_add(name, qname, nt, tparam, bound,
                                          is_pub, self->scratch.cur_unit,
                                          ps_path(), tline);
         if (ti5 < 0) return ps_fail(self->wire.sup, "out of memory");
     } else {
         ti5 = early_ti;
     }
-    tps5 = symbols::ct_tmpls(&tn5);
+    tps5 = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpls(&tn5);
     if (!tps5) return ps_fail(self->wire.sup, "out of memory");
     tps5[ti5].is_adt = 1;
     tps5[ti5].adt = adt;
@@ -2832,8 +2832,8 @@ static int pim_inherent(struct Parser *self, const char *tname, int impl_line,
        negative for an ADT (see parse_impl_inherent); `-2 - adt` keeps template
        impls (-1) distinct. */
     {
-        int adi_inh = symbols::ct_adt_find(rinh);
-        if (adi_inh < 0) adi_inh = symbols::ct_adt_find(tname);
+        int adi_inh = symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adt_find(rinh);
+        if (adi_inh < 0) adi_inh = symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adt_find(tname);
         if (adi_inh >= 0) {
             *node_out = self->parse_impl_inherent(rinh, -2 - adi_inh, impl_line);
             return 1;
@@ -3465,9 +3465,9 @@ static int pii_self_type(struct Parser *self, const char *tmpl, int nargs, char 
 
 expr_type_spelling(self->wire.ex->slices.type_parse)->in_generic_bound = "";
 {
-    int tbi = symbols::ct_tmpl_find(tmpl, self->scratch.cur_unit);
+    int tbi = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(tmpl, self->scratch.cur_unit);
     int tbn, kb;
-    struct StructTmpl *tps = symbols::ct_tmpls(&tbn);
+    struct StructTmpl *tps = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpls(&tbn);
     (void)tbn;
     if (tbi >= 0 && tps && tps[tbi].ntparams > 0 && tn[0][0]) {
         for (kb = 0; kb < nargs; kb++)
@@ -3493,13 +3493,13 @@ expr_type_spelling(self->wire.ex->slices.type_parse)->in_generic_bound = "";
    name the template's variants. The emitted C still spells the
    receiver `void *` and casts, exactly like the bounded-struct path. */
 {
-    int tbi2 = symbols::ct_tmpl_find(tmpl, self->scratch.cur_unit);
+    int tbi2 = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(tmpl, self->scratch.cur_unit);
     int tbn2;
-    struct StructTmpl *tps2 = symbols::ct_tmpls(&tbn2);
+    struct StructTmpl *tps2 = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpls(&tbn2);
     (void)tbn2;
     if (tbi2 >= 0 && tps2 && tps2[tbi2].is_adt) {
         int adn2;
-        struct Adt *ad2 = symbols::ct_adts(&adn2);
+        struct Adt *ad2 = symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adts(&adn2);
         int ai2 = tps2[tbi2].adt;
         if (!ad2 || ai2 < 0 || ai2 >= adn2)
             return ps_fail(self->wire.sup, "the ADT row is missing");
@@ -3526,7 +3526,7 @@ if (!(*ast::arena_node(self->wire.arena, node)).text2) return ps_fail(self->wire
 (*ast::arena_node(self->wire.arena, node)).text3 = source::ct_intern(ps_path());
 if (!(*ast::arena_node(self->wire.arena, node)).text3) return ps_fail(self->wire.sup, "out of memory");
 (*ast::arena_node(self->wire.arena, node)).aux = -1;   /* no struct row: this is a template */
-(*ast::arena_node(self->wire.arena, node)).num = symbols::ct_impl_add(tmpl, nt, tn,
+(*ast::arena_node(self->wire.arena, node)).num = symbols::sym_adt_of(self->wire.sym)->regs->impl.ct_impl_add(tmpl, nt, tn,
                                                          nargs, pat, use,
                                                          node, self->scratch.cur_unit, line);
 if ((*ast::arena_node(self->wire.arena, node)).num < 0) return ps_fail(self->wire.sup, "out of memory");
@@ -3539,9 +3539,9 @@ if (use[0] && (*ast::arena_node(self->wire.arena, node)).num >= 0) {
     int is_builtin = (strcmp(use, "Drop") == 0 || strcmp(use, "Handback") == 0)
                      && symbols::sym_adt_find_trait(self->wire.sym, use) < 0;
     int ii2, nins2;
-    struct StructInst *ins2 = symbols::ct_insts(&nins2);
+    struct StructInst *ins2 = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_insts(&nins2);
     for (ii2 = 0; ii2 < nins2; ii2++)
-        if (symbols::ct_impl_matches((*ast::arena_node(self->wire.arena, node)).num, ii2)) {
+        if (symbols::sym_adt_of(self->wire.sym)->regs->impl.ct_impl_matches((*ast::arena_node(self->wire.arena, node)).num, ii2)) {
             if (is_builtin) {
                 if (strcmp(use, "Drop") == 0) {
                     int si_d = symbols::sym_adt_find_struct(self->wire.sym, ins2[ii2].name);
@@ -4545,15 +4545,15 @@ impl ParseOps for Parser {
             struct StructTmpl *tps;
 
             di = symbols::sym_adt_find_struct(self->wire.sym, qname);
-            ti4 = symbols::ct_tmpl_add(name, qname, nt, tparam, bound,
+            ti4 = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_add(name, qname, nt, tparam, bound,
                               self->state.decl_pub, self->scratch.cur_unit, ps_path(),
                               struct_line);
             if (ti4 < 0) return ps_fail(self->wire.sup, "out of memory");
-            tps = symbols::ct_tmpls(&tn4);
+            tps = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpls(&tn4);
             if (di >= 0 && tps) {
                 if (symbols::sym_adt_ensure_tmpl_field_capacity(self->wire.sym, ti4,
                         symbols::sym_adt_struct_at(self->wire.sym, di)->nfields) != 0) return -1;
-                tps = symbols::ct_tmpls(&tn4);
+                tps = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpls(&tn4);
                 tps[ti4].nfields = symbols::sym_adt_struct_at(self->wire.sym, di)->nfields;
                 for (fi4 = 0; fi4 < tps[ti4].nfields; fi4++) {
                     tps[ti4].field_at(fi4)->name = symbols::sym_adt_struct_field_at(self->wire.sym, di, fi4)->name;
@@ -4766,7 +4766,7 @@ impl ParseOps for Parser {
             if (!all_payload)
                 return diag::ct_sem_error(source::pos_new(first_nopay_line, first_nopay_col),
                     "every variant of an ADT must carry a payload list", ps_path());
-            adt = symbols::ct_adt_add(name, qname, is_pub, self->scratch.cur_unit,
+            adt = symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adt_add(name, qname, is_pub, self->scratch.cur_unit,
                                             ps_path(), tline);
             if (adt == -2)
                 return diag::ct_sem_error(source::pos_new(tline, tcol),
@@ -4846,7 +4846,7 @@ impl ParseOps for Parser {
             if (((*ast::arena_node(self->wire.arena, t)).aux & 2) && (*ast::arena_node(self->wire.arena, t)).num > 0) {
                 struct Adt *adts;
                 int nadts, adi;
-                adts = symbols::ct_adts(&nadts);
+                adts = symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adts(&nadts);
                 adi = (int)(*ast::arena_node(self->wire.arena, t)).num - 1;
                 if (adts && adi >= 0 && adi < nadts) adts[adi].is_pub = is_pub;
             }
@@ -4863,7 +4863,7 @@ impl ParseOps for Parser {
                 struct Adt *adts;
                 int nadts, adi;
                 const char *tgt;
-                adts = symbols::ct_adts(&nadts);
+                adts = symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adts(&nadts);
                 adi = (int)(*ast::arena_node(self->wire.arena, t)).num - 1;
                 if (adts && adi >= 0 && adi < nadts) {
                     /* F1: the alias names the same sum type as the tag; the
@@ -5433,7 +5433,7 @@ impl ParseOps for Parser {
         if (adt >= 0) {
             struct Adt *adts;
             int nadts;
-            adts = symbols::ct_adts(&nadts);
+            adts = symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adts(&nadts);
             if (!adts || adt >= nadts)
                 return ps_fail(self->wire.sup, "the ADT row is missing");
             stype = source::ct_internf("struct %s", adts[adt].full);
@@ -5683,12 +5683,12 @@ impl ParseOps for Parser {
                 } else {
                     /* v1-PH-2 S6: a generic ADT template has no struct row;
                        its ADT row carries the `pub` flag. */
-                    int tbi3 = symbols::ct_tmpl_find(tmpl, self->scratch.cur_unit);
+                    int tbi3 = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(tmpl, self->scratch.cur_unit);
                     int tbn3;
-                    struct StructTmpl *tps3 = symbols::ct_tmpls(&tbn3);
+                    struct StructTmpl *tps3 = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpls(&tbn3);
                     if (tbi3 >= 0 && tps3 && tps3[tbi3].is_adt) {
                         int adn3;
-                        struct Adt *ad3 = symbols::ct_adts(&adn3);
+                        struct Adt *ad3 = symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adts(&adn3);
                         int ai3 = tps3[tbi3].adt;
                         if (ad3 && ai3 >= 0 && ai3 < adn3) {
                             tpub = ad3[ai3].is_pub;

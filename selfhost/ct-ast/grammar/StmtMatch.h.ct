@@ -767,7 +767,7 @@ if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->w
 
     if (kind != PAT_K_ADT) {
         int other;
-        other = symbols::ct_adt_from_type(bname);
+        other = symbols::ct_adt_from_type(self->e->wire.sym, bname);
         if (other < 0)
             snprintf(msgbuf, sizeof msgbuf,
                      "match arm names '%s', which is not an ADT", bname);
@@ -782,7 +782,7 @@ if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->w
         int other;
         rn = symbols::sym_type_resolve_text(self->e->wire.sym, bname);
         if (!rn) rn = bname;
-        other = symbols::ct_adt_from_type(rn);
+        other = symbols::ct_adt_from_type(self->e->wire.sym, rn);
         if (other < 0) {
             snprintf(msgbuf, sizeof msgbuf,
                      "match arm names '%s', which is not an ADT", bname);
@@ -790,7 +790,7 @@ if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->w
                                             ps_path());
         }
         if (other != adt) {
-            adts = symbols::ct_adts(&nadts);
+            adts = symbols::sym_adt_of(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
             /* v1-PH-2 S6: `Opt.Some(v)` names the template while the
                subject is `Opt<int>`. The pattern is about the same
                declared sum type, so it reads the subject's concrete
@@ -808,7 +808,7 @@ if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->w
             }
         }
         if (other != adt) {
-            adts = symbols::ct_adts(&nadts);
+            adts = symbols::sym_adt_of(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
             snprintf(msgbuf, sizeof msgbuf,
                      "match arm names ADT '%s', but the subject is '%s'",
                      adts[other].name, adts[adt].name);
@@ -822,16 +822,16 @@ if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->w
     vname = source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream),
                                          lex::ts_text_len(&self->e->wire.stream));
     if (!vname) return ps_fail(self->e->wire.sup, "out of memory");
-    v = symbols::ct_adt_variant(adt, vname);
+    v = symbols::sym_adt_of(self->e->wire.sym)->regs->adt.ct_adt_variant(adt, vname);
     if (v < 0) {
-        adts = symbols::ct_adts(&nadts);
+        adts = symbols::sym_adt_of(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
         snprintf(msgbuf, sizeof msgbuf, "unknown variant '%s' of ADT '%s'",
                  vname, adts[adt].name);
         return diag::ct_sem_error(
             source::pos_new(lex::ts_line(&self->e->wire.stream), lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1), msgbuf,
             ps_path());
     }
-    adts = symbols::ct_adts(&nadts);
+    adts = symbols::sym_adt_of(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
     ps_lex_next(self->e->wire.sup);
     if (!(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "(")))
         return ps_fail(self->e->wire.sup, "expected '(' after a variant name");
@@ -1112,7 +1112,7 @@ static int pm_alloc_cover(struct Stmt *self, int adt, struct Adt **adts, int *na
     int i;
     if (adt >= 0) {
         int nv;
-        *adts = symbols::ct_adts(nadts);
+        *adts = symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adts(nadts);
         nv = (*adts)[adt].nvariants > 0 ? (*adts)[adt].nvariants : 1;
         *covered = (int *)calloc((size_t)(2 * nv), sizeof(**covered));
         if (!*covered) return ps_fail(self->wire.sup, "out of memory");
@@ -1422,7 +1422,7 @@ impl StmtMatch for ct_StmtMatch {
         *is_ptr_out = ptr;
         result = PAT_K_OTHER;
         /* an ADT tag is `struct T` too, so try the whole spelling first */
-        adt = symbols::ct_adt_from_type(b);
+        adt = symbols::ct_adt_from_type(self->e->wire.sym, b);
         if (adt < 0) {
             res = symbols::sym_type_resolve_text(self->e->wire.sym, b);
             if (res && res[0]) {
@@ -1430,7 +1430,7 @@ impl StmtMatch for ct_StmtMatch {
                 if (strncmp(r, "struct ", 7) == 0) r += 7;
                 else if (strncmp(r, "union ", 6) == 0) r += 6;
                 else if (strncmp(r, "enum ", 5) == 0) r += 5;
-                adt = symbols::ct_adt_from_type(r);
+                adt = symbols::ct_adt_from_type(self->e->wire.sym, r);
                 if (adt < 0) si = symbols::sym_adt_find_struct(self->e->wire.sym, r);
             }
         }
@@ -1661,20 +1661,20 @@ impl StmtMatch for ct_StmtMatch {
             int nadts2;
             struct Adt *adts2;
             if (self->e->wire.ex->slices.type_parse->parse_type_text(&gtb) != 0) return -1;
-            adt_override = symbols::ct_adt_from_type(gtb);
+            adt_override = symbols::ct_adt_from_type(self->e->wire.sym, gtb);
             if (adt_override < 0) {
                 const char *lt = strchr(gtb, '<');
                 if (lt) {
                     gtb = source::ct_intern_len(gtb, (int)(lt - gtb));
                     if (!gtb) return ps_fail(self->e->wire.sup, "out of memory");
-                    adt_override = symbols::ct_adt_find(gtb);
+                    adt_override = symbols::sym_adt_of(self->e->wire.sym)->regs->adt.ct_adt_find(gtb);
                 }
             }
             if (adt_override < 0)
                 return diag::ct_sem_error(source::pos_new(line, col),
                     source::ct_scratch_fmt("'%s' is not an ADT", gtb),
                     ps_path());
-            adts2 = symbols::ct_adts(&nadts2);
+            adts2 = symbols::sym_adt_of(self->e->wire.sym)->regs->adt.ct_adts(&nadts2);
             if (!adts2 || adt_override >= nadts2)
                 return ps_fail(self->e->wire.sup, "the ADT row is missing");
             bname = adts2[adt_override].full;
@@ -1726,7 +1726,7 @@ impl StmtMatch for ct_StmtMatch {
             struct Adt *adts;
             int nadts;
             const char *ctag;
-            adts = symbols::ct_adts(&nadts);
+            adts = symbols::sym_adt_of(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
             ctag = source::ct_internf("struct %s", adts[g_pat.adt].full);
             if (!ctag) return ps_fail(self->e->wire.sup, "out of memory");
             /* a root binder declares the subject as a C value, so the stored
@@ -1884,7 +1884,7 @@ impl StmtMatch for ct_StmtMatch {
             return diag::ct_sem_error(source::pos_new(line, col),
                 "cannot determine the type of the match subject", ps_path());
         if (pm_subject(self->e, tybuf, &is_ptr, &subject) != 0) return -1;
-        adt = symbols::ct_adt_from_type(subject);
+        adt = symbols::ct_adt_from_type(self->e->wire.sym, subject);
         kind = self->e->slices.match->pat_classify(subject, &adt, &si, &ptr);
         if (kind != PAT_K_OTHER && kind != PAT_K_PTR
             && is_ptr && adt < 0 && kind != PAT_K_STRUCT) {
@@ -2177,7 +2177,7 @@ impl StmtMatch for ct_StmtMatch {
             return diag::ct_sem_error(source::pos_new(line, col),
                 "cannot determine the type of the match subject", ps_path());
         if (pme_subject(self->e, tybuf, &is_ptr, &tname) != 0) return -1;
-        adt = symbols::ct_adt_from_type(tname);
+        adt = symbols::ct_adt_from_type(self->e->wire.sym, tname);
         if (adt < 0) {
             snprintf(msg, sizeof msg, "match needs an ADT value, but '%s' is not an ADT",
                      tybuf);

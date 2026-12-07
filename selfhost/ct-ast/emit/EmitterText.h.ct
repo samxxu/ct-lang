@@ -47,9 +47,9 @@ pub const char *sb_prefix(int kind);
 pub int sb_text_has_word(const char *txt, const char *w);
 pub int sb_text_place_p(const char *e);
 pub int sb_view_ret(const char *t);
-pub int unit_has_adt(int u, int pub_only);
+pub int unit_has_adt(struct Symbols *sym, int u, int pub_only);
 pub int init_has_elem_groups(const char *t);
-pub const char *elem_ret_ctype(int inst, const char *text);
+pub const char *elem_ret_ctype(struct Symbols *sym, int inst, const char *text);
 
 /* Number of array dimensions in a declarator suffix (`[2][3]` is 2). A trait
    object needs one vptr slot per element; more than one dimension leaves no
@@ -165,10 +165,10 @@ int sb_view_ret(const char *t)
 
    `unit_has_adt` decides the `<stddef.h>` include: only the unit that writes the
    layout also writes the `_Static_assert`s, and only those need `offsetof`. */
-int unit_has_adt(int u, int pub_only)
+int unit_has_adt(struct Symbols *sym, int u, int pub_only)
 {
     int i, n;
-    struct Adt *adts = symbols::ct_adts(&n);
+    struct Adt *adts = symbols::sym_adt_of(sym)->regs->adt.ct_adts(&n);
 
     for (i = 0; adts && i < n; i++) {
         if (adts[i].owner != u) continue;
@@ -212,17 +212,17 @@ int init_has_elem_groups(const char *t)
    NULL is OOM or an over-long spelling. The substitution and resolve helpers
    keep their own formal cap, so the two working rows below are exactly as
    long as those helpers can answer. */
-const char *elem_ret_ctype(int inst, const char *text)
+const char *elem_ret_ctype(struct Symbols *sym, int inst, const char *text)
 {
     const char *cur;
     int ti, tn, k, j;
     struct StructInst *ins;
     struct StructTmpl *tps;
 
-    ins = symbols::ct_insts(&k);
+    ins = symbols::sym_adt_of(sym)->regs->inst.ct_insts(&k);
     if (!ins || inst < 0 || inst >= k) return (const char *)0;
     ti = ins[inst].tmpl_row;
-    tps = symbols::ct_tmpls(&tn);
+    tps = symbols::sym_adt_of(sym)->regs->tmpl.ct_tmpls(&tn);
     /* S1a-0 C2p-8: substitution and instance resolution run on pool texts, so
        a 2000-byte declared return type is not refused by a 160-byte row. */
     cur = text ? text : "";
@@ -240,7 +240,7 @@ const char *elem_ret_ctype(int inst, const char *text)
         char *res = (char *)malloc(TEXT_LIMIT);
         const char *pooled;
         if (!res) return (const char *)0;
-        if (symbols::ct_inst_resolve(cur, res, TEXT_LIMIT) != 0) {
+        if (symbols::sym_adt_of(sym)->regs->inst.ct_inst_resolve(cur, res, TEXT_LIMIT) != 0) {
             free(res);
             return (const char *)0;
         }

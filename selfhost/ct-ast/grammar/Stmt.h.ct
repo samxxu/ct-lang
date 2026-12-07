@@ -1320,7 +1320,7 @@ static int pdn_bind_local(struct Stmt *self, int n, const char *name, const char
                follows the same rule for an owning ADT local (`Msg m = v.get(0)`). */
             if ((*ast::arena_node(self->wire.arena, n)).text3[0] == 0
                 && (symbols::ct_is_string_value_type(typebuf)
-                    || symbols::ct_adt_from_type(typebuf) >= 0)
+                    || symbols::ct_adt_from_type(self->wire.sym, typebuf) >= 0)
                 && grammar::expr_borrow_root(self->wire.ex,
                                                      (*ast::arena_node(self->wire.arena, n)).a))
                 (*ast::arena_node(self->wire.arena, n)).sflags |= 2;
@@ -1398,7 +1398,7 @@ static int pdn_brace_init(struct Stmt *self, int n, const char *typebuf)
                     char *raw;
                     char *fixed;
                     int off, k, fixedcap;
-                    if (range_vec_target_text(typebuf, &elemtype, &iname)) {
+                    if (range_vec_target_text(self->wire.sym, typebuf, &elemtype, &iname)) {
                         /* Phase 31 S11a: `Vec<T> v = {…}` lowers to `from(…, n)`.
                            Handled before the raw capture so the element list
                            stays a structured expression chain. A `static`
@@ -1411,7 +1411,7 @@ static int pdn_brace_init(struct Stmt *self, int n, const char *typebuf)
                                 ps_path());
                         e = parse_vec_brace_init(self, elemtype, iname);
                         if (e < 0) return -1;
-                    } else if (map_brace_target_text(typebuf, &entrytype, &mapname,
+                    } else if (map_brace_target_text(self->wire.sym, typebuf, &entrytype, &mapname,
                                                      &ktype, &vtype)) {
                         /* Phase 31 S14a: `Map<K, V> m = {k: v, …}` lowers to
                            `Map_<enc>_from((MapEntry_<enc>[]){ … }, n)`. A
@@ -1832,7 +1832,7 @@ static int pes_plain_assign(struct Stmt *self, int e, int scol)
        handle assignment, whichever place the target names. LANG-29 S2 /
        B3 repeats it for an owning ADT target. */
     if ((symbols::ct_is_string_value_type(tt)
-         || symbols::ct_adt_from_type(tt) >= 0)
+         || symbols::ct_adt_from_type(self->wire.sym, tt) >= 0)
         && grammar::expr_borrow_root(self->wire.ex, rhs))
         (*ast::arena_node(self->wire.arena, n)).sflags |= 2;
     /* SH-106: rebinding a `Str` / `U16Str` local follows its new
@@ -1904,7 +1904,7 @@ impl StmtOps for Stmt {
            declaration once `Box` resolves as a user type. */
         if (lex::ts_tok_is(&self->wire.stream, "box")
             || (lex::ts_tok_is(&self->wire.stream, "Box")
-                && symbols::ct_tmpl_find("Box", -1) >= 0))
+                && symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find("Box", -1) >= 0))
             return self->wire.ex->slices.static_type->tok_is_type_name();
         /* an alignment or atomic specifier may open a block-scope declaration */
         if (lex::ts_tok_is(&self->wire.stream, "_Alignas")) return 1;
@@ -1969,9 +1969,9 @@ impl StmtOps for Stmt {
                    `(` after the chain is the qualified value/call form. A
                    generic type continues with `<`. */
                 if (*p == '<'
-                    && (symbols::ct_tmpl_find(qn, -1) >= 0
+                    && (symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(qn, -1) >= 0
                         || (strncmp(qn, "core_", 5) == 0
-                            && (symbols::ct_tmpl_find(qn + 5, -1) >= 0
+                            && (symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(qn + 5, -1) >= 0
                                 || strcmp(qn + 5, "box") == 0))))
                     return 1;
                 if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
@@ -1984,7 +1984,7 @@ impl StmtOps for Stmt {
                 if (strncmp(qn, "core_", 5) == 0
                     && (rn = symbols::sym_type_resolve_text(self->wire.sym, qn + 5)) != 0
                     && (symbols::sym_type_find(self->wire.sym, rn) >= 0
-                        || symbols::ct_tmpl_find(qn + 5, -1) >= 0)) return 1;
+                        || symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(qn + 5, -1) >= 0)) return 1;
                 /* SH-120: `core::utf16::U16String` / `U16Str` in a statement
                    position maps to the bare built-in spelling. */
                 if (strncmp(qn, "core_utf16_", 11) == 0

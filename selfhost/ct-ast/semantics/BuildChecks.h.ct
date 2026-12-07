@@ -94,12 +94,12 @@ static int bc_cycle_is_builtin_Box(struct Symbols *sym, const char *name)
     if (!sym) return 0;
     if (!b || !b[0]) return 0;
     if (strncmp(b, "struct ", 7) == 0) b += 7;
-    inst = symbols::ct_inst_find(b);
+    inst = symbols::sym_adt_of(sym)->regs->inst.ct_inst_find(b);
     if (inst < 0) return 0;
-    ins = symbols::ct_insts(&tn);
+    ins = symbols::sym_adt_of(sym)->regs->inst.ct_insts(&tn);
     if (!ins) return 0;
     ti = ins[inst].tmpl_row;
-    tps = symbols::ct_tmpls(&tn);
+    tps = symbols::sym_adt_of(sym)->regs->tmpl.ct_tmpls(&tn);
     if (ti < 0 || !tps) return 0;
     return ti < symbols::sym_adt_of(sym)->builtin_tmpl_hi
         && tps[ti].name != 0 && strcmp(tps[ti].name, "Box") == 0;
@@ -260,8 +260,8 @@ int build_checks_tag_forward_ptrs(struct Program *prog, void *symp)
 {
     struct Symbols *sym = (struct Symbols *)symp;
     int n, i, k, nadt;
-    struct StructInst *ins = symbols::ct_insts(&n);
-    struct Adt *adts = symbols::ct_adts(&nadt);
+    struct StructInst *ins = symbols::sym_adt_of(sym)->regs->inst.ct_insts(&n);
+    struct Adt *adts = symbols::sym_adt_of(sym)->regs->adt.ct_adts(&nadt);
 
     for (i = 0; ins && i < n; i++) {
         int si;
@@ -301,9 +301,8 @@ pub int build_checks_inst_count(void *symp);
 int build_checks_inst_count(void *symp)
 {
     int n;
-
-    (void)symp;
-    struct StructInst *ins = symbols::ct_insts(&n);
+    struct Symbols *sym = (struct Symbols *)symp;
+    struct StructInst *ins = symbols::sym_adt_of(sym)->regs->inst.ct_insts(&n);
     if (!ins) return 0;
     return n;
 }
@@ -312,9 +311,8 @@ pub int build_checks_layout_owner(void *symp, int ii);
 int build_checks_layout_owner(void *symp, int ii)
 {
     int n;
-
-    (void)symp;
-    struct StructInst *ins = symbols::ct_insts(&n);
+    struct Symbols *sym = (struct Symbols *)symp;
+    struct StructInst *ins = symbols::sym_adt_of(sym)->regs->inst.ct_insts(&n);
     if (!ins || ii < 0 || ii >= n) return -1;
     return ins[ii].layout_owner;
 }
@@ -323,9 +321,8 @@ pub void build_checks_layout_owner_set(void *symp, int ii, int owner);
 void build_checks_layout_owner_set(void *symp, int ii, int owner)
 {
     int n;
-
-    (void)symp;
-    struct StructInst *ins = symbols::ct_insts(&n);
+    struct Symbols *sym = (struct Symbols *)symp;
+    struct StructInst *ins = symbols::sym_adt_of(sym)->regs->inst.ct_insts(&n);
     if (!ins || ii < 0 || ii >= n) return;
     ins[ii].layout_owner = owner;
 }
@@ -353,8 +350,8 @@ int build_checks_inst_header_form(struct Program *prog, void *symp, int ii)
     int n, tn, tmpl, si;
     struct StructInst *ins;
     struct StructTmpl *tps;
-    ins = symbols::ct_insts(&n);
-    tps = symbols::ct_tmpls(&tn);
+    ins = symbols::sym_adt_of(sym)->regs->inst.ct_insts(&n);
+    tps = symbols::sym_adt_of(sym)->regs->tmpl.ct_tmpls(&tn);
     if (!ins || !tps || ii < 0 || ii >= n) return 2;
     tmpl = ins[ii].tmpl_row;
     if (tmpl < 0 || tmpl >= tn || !tps[tmpl].is_pub) return 2;

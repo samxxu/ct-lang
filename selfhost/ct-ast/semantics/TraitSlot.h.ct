@@ -24,6 +24,17 @@ import symbols::SymbolsTypeText;
 #define N_METHOD 29
 
 namespace semantics;
+/* D-054 W10: the host the slot-name lookups read. Bound once from the
+   composition root; the slot helpers are parse-session helpers, not a
+   process-level registry. */
+static struct Symbols *g_trait_slot_sym;
+
+pub void ct_trait_slot_set_sym(struct Symbols *sym);
+void ct_trait_slot_set_sym(struct Symbols *sym)
+{
+    g_trait_slot_sym = sym;
+}
+
 /* A stateless unit: the type exists only because a unit file is
    named after its main type. Nothing instantiates it. */
 pub struct TraitSlot {
@@ -139,7 +150,7 @@ fail:
 /* D-034 (I2) / A2: 1 when the trait declares `name` more than once. */
 static int trait_slot_dup(int ti, int mi)
 {
-    struct Symbols *sym = symbols::symbols_get();
+    struct Symbols *sym = g_trait_slot_sym;
     const char *name;
     int j;
 
@@ -158,7 +169,7 @@ static int trait_slot_dup(int ti, int mi)
 /* The `$<enc(parameters)>` tail of a duplicate-named slot, "" otherwise. */
 const char *ct_trait_slot_suffix(int ti, int mi)
 {
-    struct Symbols *sym = symbols::symbols_get();
+    struct Symbols *sym = g_trait_slot_sym;
     struct MethodSig *m;
     char *buf = 0;
     int cap = 0, k;
@@ -183,7 +194,7 @@ fail:
 
 const char *ct_trait_slot_text(int ti, int mi)
 {
-    struct Symbols *sym = symbols::symbols_get();
+    struct Symbols *sym = g_trait_slot_sym;
     const char *suf;
 
     if (!sym || ti < 0 || ti >= symbols::sym_adt_of(sym)->ntraits) return "";
@@ -200,7 +211,7 @@ const char *ct_trait_slot_text(int ti, int mi)
    signature the trait does not match still lands on the slot it did before. */
 const char *ct_trait_impl_slot_text(int ti, struct Arena *ar, int mnode)
 {
-    struct Symbols *sym = symbols::symbols_get();
+    struct Symbols *sym = g_trait_slot_sym;
     const char *name;
     int first = -1, pick = -1, cand, k, np = 0, pk;
     const char *txt[64];

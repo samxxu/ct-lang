@@ -686,7 +686,7 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
                                          ps_path());
                 return (const char *)0;
             }
-            oi = symbols::ct_inst_find(otag);
+            oi = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_inst_find(otag);
             oval = self->e->slices.types->result_cols_text(oi, &oerr);
             if (!oval) {
                 diag::ct_sem_error(source::pos_new(line, col), "'?' needs a Result operand",
@@ -706,7 +706,7 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
                         ps_path());
                     return (const char *)0;
                 }
-                oi = symbols::ct_inst_find(rtag);
+                oi = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_inst_find(rtag);
                 rval = self->e->slices.types->result_cols_text(oi, &rerr);
                 if (!rval) {
                     diag::ct_sem_error(source::pos_new(line, col),
@@ -828,9 +828,9 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
 
     if (strncmp(ibase, "struct ", 7) != 0) return 0;
     base = ibase + 7;
-    inst = symbols::ct_inst_find(base);
+    inst = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_inst_find(base);
     if (inst < 0) return 0;
-    im = symbols::ct_impls(&nimpls);
+    im = symbols::sym_adt_of(self->e->wire.sym)->regs->impl.ct_impls(&nimpls);
     found = -1;
     foundm = -1;
     {
@@ -843,8 +843,8 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
         for (ii = 0; im && ii < nimpls; ii++) {
             int score;
             if (im[ii].use[0]) continue;
-            if (!symbols::ct_impl_matches(ii, inst)) continue;
-            score = inst_impl_score(ii);
+            if (!symbols::sym_adt_of(self->e->wire.sym)->regs->impl.ct_impl_matches(ii, inst)) continue;
+            score = inst_impl_score(self->e->wire.sym, ii);
             for (m = (*ast::arena_node(self->e->wire.arena, im[ii].node)).a; m >= 0;
                  m = (*ast::arena_node(self->e->wire.arena, m)).next)
                 if (strcmp((*ast::arena_node(self->e->wire.arena, m)).text2, fname) == 0) {
@@ -901,7 +901,7 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
         bv = symbols::ct_rows_reserve(bv, bvcap, bnt, &bvcap);
         if (!bn || bcap < bnt || !bv || bvcap < bnt) return 0;
     }
-    if (symbols::ct_method_bind(found, inst, bn, bv, bnt) < 0)
+    if (symbols::sym_adt_of(self->e->wire.sym)->regs->impl.ct_method_bind(found, inst, bn, bv, bnt) < 0)
         return 0;
     ai = args;
     k = 0;
@@ -1135,9 +1135,9 @@ impl ExprTry for ct_ExprTypes {
             return (const char *)0;
         buf = source::ct_intern_len(buf, (int)n);
         if (!buf) return (const char *)0;
-        inst = symbols::ct_inst_find(buf);
+        inst = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_inst_find(buf);
         if (inst < 0) return (const char *)0;
-        ins = symbols::ct_insts(&ninst);
+        ins = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_insts(&ninst);
         if (!ins || inst >= ninst) return (const char *)0;
         if (strcmp(ins[inst].tmpl, "Result") != 0 || ins[inst].nargs != 2)
             return (const char *)0;
@@ -1166,7 +1166,7 @@ impl ExprTry for ct_ExprTypes {
 
         (void)self->e;
         if (err) *err = "";
-        ins = symbols::ct_insts(&ninst);
+        ins = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_insts(&ninst);
         if (!ins || inst < 0 || inst >= ninst) return (const char *)0;
         if (strcmp(ins[inst].tmpl, "Result") != 0 || ins[inst].nargs != 2)
             return (const char *)0;

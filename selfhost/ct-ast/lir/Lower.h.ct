@@ -63,6 +63,7 @@ import tir::TModuleTypes::TModule as TModule;
 import tir::TBuilder;
 import lir::LModule;
 import lir::LowerSession;
+import symbols::Symbols;
 import lir::LowerStmt;
 import lir::LowerExpr;
 import lir::CleanupPlanner;
@@ -316,8 +317,9 @@ pub void ct_lir_disable_bodies(void);
 pub int ct_lir_forced(void);
 pub int ct_lir_quiet_fallback(void);
 pub int ct_lir_build_program(int prog, const char *path, const char *base,
-                             const char *ns, int is_hdr, int is_map);
-pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base);
+                             const char *ns, int is_hdr, int is_map,
+                             void *symp);
+pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base, void *symp);
 pub int ct_lir_ready(void);
 /* After a unit is emitted: how many bodies the seam actually took. A body
    whose `temp_start` did not match the emitter's counter stayed on the AST
@@ -1043,13 +1045,18 @@ static int lw_cb_match_arm(struct LowerSession *w, int arm_tsid, int match_temp,
 /* The lowering session is owned by the LModule it lowered: the body seam
    later reads it back from the same module, and two sessions (two builds in
    one process) own disjoint row tables instead of a file-scope object. */
-static struct LowerSession *lw_session_take(struct LModule *l)
+static struct LowerSession *lw_session_take(struct LModule *l, void *symp)
 {
+    struct Symbols *sym = (struct Symbols *)symp;
     struct LowerSession *w = (struct LowerSession *)l->lower;
 
-    if (w) return w;
+    if (w) {
+        w->sym = sym;
+        return w;
+    }
     w = lir::lw_session_new();
     if (!w) return 0;
+    w->sym = sym;
     w->hooks.cb_expr = lw_cb_expr;
     w->hooks.cb_block_stmt = lw_cb_block_stmt;
     w->hooks.cb_match_arm = lw_cb_match_arm;
@@ -1058,8 +1065,10 @@ static struct LowerSession *lw_session_take(struct LModule *l)
 }
 
 pub int ct_lir_build_program(int prog, const char *path, const char *base,
-                             const char *ns, int is_hdr, int is_map)
+                             const char *ns, int is_hdr, int is_map,
+                             void *symp)
 {
+    struct Symbols *sym = (struct Symbols *)symp;
     struct LowerSession *w;
     struct LModule *l = lmod_get();
     struct TModule *m;
@@ -1069,7 +1078,7 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
     if (!ct_lir_on()) return 0;
     lir::lw_session_free((struct LowerSession *)l->lower);
     lmod_reset(l);
-    w = lw_session_take(l);
+    w = lw_session_take(l, (void *)sym);
     if (!w) return 1;
     /* the reset clears `enabled`; the switch is on (just checked) and the
        body seam reads this flag when the emitter asks for a body. */
@@ -1095,7 +1104,7 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
         int quiet = ct_lir_quiet_fallback();
         int trc;
         tir::ct_verifier_set_quiet(quiet);
-        trc = tir::ct_tir_build_program(prog, path, base, ns, is_hdr, is_map);
+        trc = tir::ct_tir_build_program(prog, path, base, ns, is_hdr, is_map, (void *)sym);
         tir::ct_verifier_set_quiet(0);
         if (trc != 0) return quiet ? 2 : 1;
     }
@@ -1156,8 +1165,9 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
    for the failing unit. `tmp_base` is the emitter's module-wide `_ct_*N`
    counter at this unit's start; the lowerer resumes from it so a body can be
    printed when both walkers agree on the numbering. */
-pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base)
+pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
 {
+    struct Symbols *sym = (struct Symbols *)symp;
     struct LowerSession *w;
     struct LModule *l = lmod_get();
     struct TModule *m;
@@ -1167,7 +1177,7 @@ pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base)
     if (!ct_lir_on()) return 0;
     lir::lw_session_free((struct LowerSession *)l->lower);
     lmod_reset(l);
-    w = lw_session_take(l);
+    w = lw_session_take(l, (void *)sym);
     if (!w) return 1;
     /* the reset clears `enabled`; the switch is on (just checked) and the
        body seam reads this flag when the emitter asks for a body. */
@@ -1185,7 +1195,7 @@ pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base)
     w->loops.loopcap = 0;
     tir::tmod_mark(m, &mark);
     start = mark.ndecls;
-    if (tir::ct_tir_build_unit(up, mod_unit) != 0) return 1;
+    if (tir::ct_tir_build_unit(up, mod_unit, (void *)sym) != 0) return 1;
     unit = tir::tmod_pools(m)->nunits;
     w->cursor.unit = unit;
     {

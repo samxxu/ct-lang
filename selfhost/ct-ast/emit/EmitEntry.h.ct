@@ -317,7 +317,7 @@ static int ct_shell_inc(int unit, int pos, const char *line)
 static int ct_unit_has_adt(struct ct_EmitCtx *self, int u, int pub_only)
 {
     int i, n;
-    struct Adt *adts = symbols::ct_adts(&n);
+    struct Adt *adts = symbols::sym_adt_of(self->sym)->regs->adt.ct_adts(&n);
 
     (void)self;
 
@@ -343,10 +343,10 @@ static int ct_type_uses_layer(struct ct_EmitCtx *self, const char *type, int lu,
     if (!type || !type[0] || depth > 16) return 0;
     if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
     b = ct_layout_base(type);
-    jj = symbols::ct_inst_find(b);
+    jj = symbols::sym_adt_of(self->sym)->regs->inst.ct_inst_find(b);
     if (jj >= 0) {
-        ins = symbols::ct_insts(&n);
-        tps = symbols::ct_tmpls(&tn);
+        ins = symbols::sym_adt_of(self->sym)->regs->inst.ct_insts(&n);
+        tps = symbols::sym_adt_of(self->sym)->regs->tmpl.ct_tmpls(&tn);
         if (!ins || !tps) return 0;
         tmpl = ins[jj].tmpl_row;
         if (tmpl >= 0 && tmpl < tn && tps[tmpl].owner == lu) return 1;
@@ -369,8 +369,8 @@ static int ct_unit_needs_layer(struct ct_EmitCtx *self, int unit, int lu)
     struct StructInst *ins;
     struct StructTmpl *tps;
 
-    ins = symbols::ct_insts(&n);
-    tps = symbols::ct_tmpls(&tn);
+    ins = symbols::sym_adt_of(self->sym)->regs->inst.ct_insts(&n);
+    tps = symbols::sym_adt_of(self->sym)->regs->tmpl.ct_tmpls(&tn);
     if (!ins || !tps) return 0;
     for (i = 0; i < n; i++) {
         if (ins[i].layout_owner != unit && ins[i].owner != unit) continue;
@@ -413,7 +413,7 @@ static int ct_inst_dead_layer(struct ct_EmitCtx *self, int ii)
     struct StructInst *ins;
 
     if (!self->program->computed_live) return 0;
-    ins = symbols::ct_insts(&n);
+    ins = symbols::sym_adt_of(self->sym)->regs->inst.ct_insts(&n);
     if (!ins || ii < 0 || ii >= n) return 0;
     if (ins[ii].owner < 0 || !ct_unit_is_builtin(self, ins[ii].owner)) return 0;
     for (bi = 0; bi < ee_layer_count(self); bi++)
@@ -623,9 +623,9 @@ static int ct_type_string_value(struct ct_EmitCtx *self, const char *type, int d
     b = ct_layout_base(type);
     if (strcmp(b, "String") == 0) return 1;
     if (strcmp(b, "U16String") == 0) return 2;
-    jj = symbols::ct_inst_find(b);
+    jj = symbols::sym_adt_of(self->sym)->regs->inst.ct_inst_find(b);
     if (jj < 0) return 0;
-    ins = symbols::ct_insts(&n);
+    ins = symbols::sym_adt_of(self->sym)->regs->inst.ct_insts(&n);
     if (!ins) return 0;
     rank = 0;
     for (k = 0; k < ins[jj].nargs; k++) {
@@ -652,8 +652,8 @@ static int ct_inst_layout_owner_rec(struct ct_EmitCtx *self, int ii, int depth)
     struct StructInst *ins;
     struct StructTmpl *tps;
 
-    ins = symbols::ct_insts(&n);
-    tps = symbols::ct_tmpls(&tn);
+    ins = symbols::sym_adt_of(self->sym)->regs->inst.ct_insts(&n);
+    tps = symbols::sym_adt_of(self->sym)->regs->tmpl.ct_tmpls(&tn);
     if (!ins || !tps || ii < 0 || ii >= n || depth > 32) return -1;
     tmpl = ins[ii].tmpl_row;
     if (tmpl < 0 || tmpl >= tn || tps[tmpl].owner < 0) return -1;
@@ -666,7 +666,7 @@ static int ct_inst_layout_owner_rec(struct ct_EmitCtx *self, int ii, int depth)
         return -1;
     /* Box is documented as not an ABI type (§4.71): its per-instance helpers
        stay with the unit that named it. */
-    if (inst_is_builtin_Box(ins[ii].name)) return -1;
+    if (inst_is_builtin_Box(self->sym, ins[ii].name)) return -1;
     for (k = 0; k < ins[ii].nargs; k++) {
         const char *ct = ins[ii].ctype[k];
         const char *base;
@@ -687,7 +687,7 @@ static int ct_inst_layout_owner_rec(struct ct_EmitCtx *self, int ii, int depth)
             }
         }
         base = ct_layout_base(ct);
-        jj = symbols::ct_inst_find(base);
+        jj = symbols::sym_adt_of(self->sym)->regs->inst.ct_inst_find(base);
         if (jj == ii) return -1;
         if (jj >= 0) {
             o = ct_inst_layout_owner_rec(self, jj, depth + 1);
@@ -701,8 +701,8 @@ static int ct_inst_layout_owner_rec(struct ct_EmitCtx *self, int ii, int depth)
                instance on the legacy per-naming-unit path. Check the ADT row
                before the struct table: an ADT may also own a synthetic struct
                row whose `owner` is not the declaring unit. */
-            ai = symbols::ct_adt_from_type(ct);
-            adts = symbols::ct_adts(&na);
+            ai = symbols::ct_adt_from_type(self->sym, ct);
+            adts = symbols::sym_adt_of(self->sym)->regs->adt.ct_adts(&na);
             if (adts && ai >= 0 && ai < na && adts[ai].tmpl < 0
                 && !adts[ai].is_template && adts[ai].owner >= 0) {
                 o = adts[ai].owner;
@@ -799,7 +799,7 @@ static int ct_plan_hdr_insts(struct ct_EmitCtx *self, int unit, int ii, int dept
     int n, ti, fi;
     struct StructInst *ins;
 
-    ins = symbols::ct_insts(&n);
+    ins = symbols::sym_adt_of(self->sym)->regs->inst.ct_insts(&n);
     if (!ins || ii < 0 || ii >= n) return 0;
     if (depth > 32) return 1;
     if (g_plan_hdr_state[ii] == 2) return 0;
@@ -808,7 +808,7 @@ static int ct_plan_hdr_insts(struct ct_EmitCtx *self, int unit, int ii, int dept
     ti = symbols::sym_adt_find_struct(self->sym, ins[ii].name);
     if (ti >= 0) {
         for (fi = 0; fi < symbols::sym_adt_struct_at(self->sym, ti)->nfields; fi++) {
-            int dep = type_inst_index(
+            int dep = type_inst_index(self->sym,
                 symbols::sym_adt_struct_field_at(self->sym, ti, fi)->type);
             if (dep >= 0 && ct_plan_hdr_insts(self, unit, dep, depth + 1) != 0)
                 return 1;
@@ -827,7 +827,7 @@ static int ct_plan_hdr_insts(struct ct_EmitCtx *self, int unit, int ii, int dept
             if (!ct || !ct[0]) continue;
             if (strchr(ct, '*') || strchr(ct, '[') || strchr(ct, '(')) continue;
             b = ct_layout_base(ct);
-            jj = symbols::ct_inst_find(b);
+            jj = symbols::sym_adt_of(self->sym)->regs->inst.ct_inst_find(b);
             if (jj >= 0 && jj != ii
                 && ct_plan_hdr_insts(self, unit, jj, depth + 1) != 0)
                 return 1;
@@ -838,7 +838,9 @@ static int ct_plan_hdr_insts(struct ct_EmitCtx *self, int unit, int ii, int dept
     if (strcmp(ins[ii].tmpl, "Map") == 0 && ins[ii].nargs > 1) {
         const char *enc = symbols::ct_inst_encode_text(
                               "MapEntry", ins[ii].nargs, ins[ii].carg);
-        int mi = enc ? symbols::ct_inst_find(enc) : -1;
+        int mi = -1;
+        if (enc)
+            mi = symbols::sym_adt_of(self->sym)->regs->inst.ct_inst_find(enc);
         if (mi >= 0 && mi != ii && ct_plan_hdr_insts(self, unit, mi, depth + 1) != 0)
             return 1;
     }
@@ -859,11 +861,11 @@ static int ct_shell_plan_add_header_insts(struct ct_EmitCtx *self, int unit, int
     si = symbols::sym_adt_find_struct(self->sym, (*ast::arena_node(self->arena, n)).text2);
     if (si < 0) return 0;
     if (ee_struct_header_form(self, si) != 1) return 0;
-    ins = symbols::ct_insts(&n2);
+    ins = symbols::sym_adt_of(self->sym)->regs->inst.ct_insts(&n2);
     if (!ins) return 0;
     if (ct_plan_hdr_state(self, unit, n2) != 0) return 1;
     for (fi = 0; fi < symbols::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
-        int ii = type_inst_index(
+        int ii = type_inst_index(self->sym,
             symbols::sym_adt_struct_field_at(self->sym, si, fi)->type);
         if (ii < 0) continue;
         if (ct_plan_hdr_insts(self, unit, ii, 0) != 0) return 1;
@@ -875,7 +877,7 @@ static int ct_shell_plan_add_header_insts(struct ct_EmitCtx *self, int unit, int
    here as well. These predicates are the module layer's copy of the ones in
    `EmitDecl` / `EmitExpr`; they answer "which row does this product write",
    which is exactly the decision the plan carries. */
-static const char *ct_norm_type_text(const char *type)
+static const char *ct_norm_type_text(struct Symbols *sym, const char *type)
 {
     char *res;
     const char *pooled;
@@ -884,7 +886,7 @@ static const char *ct_norm_type_text(const char *type)
     if (!strchr(type, '<')) return type;
     res = (char *)malloc(CAP_LIMIT);
     if (!res) return type;
-    if (symbols::ct_inst_resolve(type, res, CAP_LIMIT) != 0) {
+    if (symbols::sym_adt_of(sym)->regs->inst.ct_inst_resolve(type, res, CAP_LIMIT) != 0) {
         free(res);
         return type;
     }
@@ -917,11 +919,11 @@ static int ct_adt_own_kind(struct ct_EmitCtx *self, const char *type, int depth)
     if (!type || !type[0] || depth > 16) return 0;
     if (strchr(type, '*') || strchr(type, '[')) return 0;
     if (symbols::ct_is_string_value_type(type)) return 1;
-    base = ct_base_type_text(ct_norm_type_text(type));
+    base = ct_base_type_text(ct_norm_type_text(self->sym, type));
     if (base && (strncmp(base, "Vec_", 4) == 0
                  || strncmp(base, "Map_", 4) == 0)) return 1;
-    if (base && inst_is_builtin_Box(base)) return 1;
-    ai = symbols::ct_adt_from_type(type);
+    if (base && inst_is_builtin_Box(self->sym, base)) return 1;
+    ai = symbols::ct_adt_from_type(self->sym, type);
     if (ai >= 0 && ct_adt_owns(self, ai, depth + 1)) return 1;
     return 0;
 }
@@ -929,7 +931,7 @@ static int ct_adt_own_kind(struct ct_EmitCtx *self, const char *type, int depth)
 static int ct_adt_owns(struct ct_EmitCtx *self, int adi, int depth)
 {
     int v, f, n;
-    struct Adt *adts = symbols::ct_adts(&n);
+    struct Adt *adts = symbols::sym_adt_of(self->sym)->regs->adt.ct_adts(&n);
 
     (void)self;
     if (!adts || adi < 0 || adi >= n || depth > 16) return 0;
@@ -954,25 +956,25 @@ static const char *ct_spell_life_prefix(struct ct_EmitCtx *self, const char *typ
     if (!type || !type[0] || strchr(type, '*')) return 0;
     k = symbols::ct_is_string_value_type(type);
     if (k) return k == 2 ? "U16String" : "String";
-    base = ct_base_type_text(ct_norm_type_text(type));
+    base = ct_base_type_text(ct_norm_type_text(self->sym, type));
     if (base && (strncmp(base, "Vec_", 4) == 0
                  || strncmp(base, "Map_", 4) == 0
                  || strncmp(base, "Option_", 7) == 0
                  || strncmp(base, "Result_", 7) == 0
-                 || inst_is_builtin_Box(base)))
+                 || inst_is_builtin_Box(self->sym, base)))
         return base;
-    ai = symbols::ct_adt_from_type(type);
+    ai = symbols::ct_adt_from_type(self->sym, type);
     if (ai < 0 || !ct_adt_owns(self, ai, 0)) return 0;
-    adts = symbols::ct_adts(&n);
+    adts = symbols::sym_adt_of(self->sym)->regs->adt.ct_adts(&n);
     if (!adts || ai >= n) return 0;
     return adts[ai].full;
 }
 
 /* D-033 / Q-7: the release shape of one owning field: 1 when the old writer
    took the `Vec_` / `Map_` handle branch (`if ((lv).h != 0) ...`), else 0. */
-static int ct_spell_container_release(const char *type)
+static int ct_spell_container_release(struct Symbols *sym, const char *type)
 {
-    const char *base = ct_base_type_text(ct_norm_type_text(type));
+    const char *base = ct_base_type_text(ct_norm_type_text(sym, type));
 
     return base && (strncmp(base, "Vec_", 4) == 0
                     || strncmp(base, "Map_", 4) == 0);
@@ -985,7 +987,7 @@ static int ct_elem_plain_owner(struct ct_EmitCtx *self, const char *ctype)
 
     if (strncmp(ctype, "struct ", 7) != 0) return -1;
     base = ctype + 7;
-    if (symbols::ct_inst_find(base) >= 0) return -1;
+    if (symbols::sym_adt_of(self->sym)->regs->inst.ct_inst_find(base) >= 0) return -1;
     si = symbols::sym_adt_find_struct(self->sym, base);
     if (si < 0) return -1;
     return symbols::sym_adt_struct_at(self->sym, si)->owner;
@@ -1001,10 +1003,10 @@ static int ct_inst_elem_foreign(struct ct_EmitCtx *self, int ii)
     struct StructTmpl *tps;
     const char *e1, *e2;
 
-    ins = symbols::ct_insts(&n);
-    tps = symbols::ct_tmpls(&tn);
+    ins = symbols::sym_adt_of(self->sym)->regs->inst.ct_insts(&n);
+    tps = symbols::sym_adt_of(self->sym)->regs->tmpl.ct_tmpls(&tn);
     if (!ins || !tps || ii < 0 || ii >= n) return 0;
-    if (inst_is_builtin_Box(ins[ii].name)) return 1;
+    if (inst_is_builtin_Box(self->sym, ins[ii].name)) return 1;
     if (strcmp(ins[ii].tmpl, "Vec") != 0 && strcmp(ins[ii].tmpl, "Map") != 0
         && strcmp(ins[ii].tmpl, "MapEntry") != 0
         && strcmp(ins[ii].tmpl, "Option") != 0 && strcmp(ins[ii].tmpl, "Result") != 0)
@@ -1031,10 +1033,10 @@ static int ct_inst_touched(struct ct_EmitCtx *self, int u, int ii)
 
     (void)self;
     if (u < 0) return 1;
-    im = symbols::ct_impls(&n);
+    im = symbols::sym_adt_of(self->sym)->regs->impl.ct_impls(&n);
     for (k = 0; im && k < n; k++) {
         if (im[k].owner != u) continue;
-        if (symbols::ct_impl_matches(k, ii)) return 1;
+        if (symbols::sym_adt_of(self->sym)->regs->impl.ct_impl_matches(k, ii)) return 1;
     }
     return 0;
 }
@@ -1046,7 +1048,7 @@ static int ct_inst_writes_helpers(struct ct_EmitCtx *self, int u, int ii)
     int n;
     struct StructInst *ins;
 
-    ins = symbols::ct_insts(&n);
+    ins = symbols::sym_adt_of(self->sym)->regs->inst.ct_insts(&n);
     if (!ins || ii < 0 || ii >= n) return 0;
     /* LANG-51: a complete-layout instance's helpers live with its layout
        owner, so exactly one `.c` defines them and the owner header can
@@ -1067,9 +1069,9 @@ static int ct_shell_plan_add_glue(struct ct_EmitCtx *self, int unit, int is_head
     struct StructTmpl *tps;
     struct StructImpl *im;
 
-    im = symbols::ct_impls(&n);
-    ins = symbols::ct_insts(&ninst);
-    tps = symbols::ct_tmpls(&tn);
+    im = symbols::sym_adt_of(self->sym)->regs->impl.ct_impls(&n);
+    ins = symbols::sym_adt_of(self->sym)->regs->inst.ct_insts(&ninst);
+    tps = symbols::sym_adt_of(self->sym)->regs->tmpl.ct_tmpls(&tn);
     (void)ninst2;
     if (!ins || !tps) return 0;
     for (i = 0; i < ninst; i++) {
@@ -1111,7 +1113,7 @@ static int ct_shell_plan_add_glue(struct ct_EmitCtx *self, int unit, int is_head
                    template's unit. */
                 if (tmpl < 0) continue;
                 for (i = 0; i < ninst; i++) {
-                    if (!symbols::ct_impl_matches(ki, i)) continue;
+                    if (!symbols::sym_adt_of(self->sym)->regs->impl.ct_impl_matches(ki, i)) continue;
                     if (ct_inst_dead_layer(self, i)) continue;
                     /* LANG-51: the layout owner publishes the method
                        prototypes for the instances its header carries. */
@@ -1130,7 +1132,7 @@ static int ct_shell_plan_add_glue(struct ct_EmitCtx *self, int unit, int is_head
                 continue;
             }
             for (i = 0; i < ninst; i++) {
-                if (!symbols::ct_impl_matches(ki, i)) continue;
+                if (!symbols::sym_adt_of(self->sym)->regs->impl.ct_impl_matches(ki, i)) continue;
                 if (ct_inst_dead_layer(self, i)) continue;
                 if (ins[i].layout_owner >= 0) {
                     if (unit >= 0 && ins[i].layout_owner != unit) continue;
@@ -1160,7 +1162,7 @@ static int ct_shell_plan_add_glue(struct ct_EmitCtx *self, int unit, int is_head
     /* PH-81: the per-instance Box helpers are written by the unit that named
        the instance. */
     for (i = 0; i < ninst; i++) {
-        if (!inst_is_builtin_Box(ins[i].name)) continue;
+        if (!inst_is_builtin_Box(self->sym, ins[i].name)) continue;
         if (unit >= 0 && ins[i].owner != unit) continue;
         if (lir::lmod_plan_shell_add_stage(
                 LPS_BOXPROTO, unit, i, 0, 0, 0) != 0)
@@ -1172,7 +1174,7 @@ static int ct_shell_plan_add_glue(struct ct_EmitCtx *self, int unit, int is_head
     /* LANG-29 S2 / B3: the per-ADT retain / release definitions. */
     {
         int adi, nadts;
-        struct Adt *adts = symbols::ct_adts(&nadts);
+        struct Adt *adts = symbols::sym_adt_of(self->sym)->regs->adt.ct_adts(&nadts);
         for (adi = 0; adts && adi < nadts; adi++) {
             int defrow, v, f;
             if (unit >= 0 && adts[adi].owner != unit) continue;
@@ -1204,7 +1206,7 @@ static int ct_shell_plan_add_glue(struct ct_EmitCtx *self, int unit, int is_head
                     if (!pfx) continue;
                     if (lir::lmod_spell_add(
                             LSP_ADTFIELD, unit, adi, varrow, f,
-                            ct_spell_container_release(ft),
+                            ct_spell_container_release(self->sym, ft),
                             adts[adi].variants[v].fields[f].name, pfx, 0) < 0)
                         return 1;
                 }
@@ -1374,7 +1376,7 @@ static int ct_decl_is_pub(struct ct_EmitCtx *self, int kind, const char *name)
 static int ct_shell_plan_add_inprots(struct ct_EmitCtx *self, int prog, int unit)
 {
     int n, si, adi, nadts;
-    struct Adt *adts = symbols::ct_adts(&nadts);
+    struct Adt *adts = symbols::sym_adt_of(self->sym)->regs->adt.ct_adts(&nadts);
 
     for (n = (prog >= 0) ? (*ast::arena_node(self->arena, prog)).a : -1; n >= 0;
          n = (*ast::arena_node(self->arena, n)).next) {

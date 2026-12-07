@@ -452,7 +452,7 @@ static int tp_type_word(struct Expr *self, char *out, int cap, int *n)
                     ps_lex_next(self->wire.sup);
                     /* Phase 29: `struct Stack<int>` is the same type as
                        `Stack<int>`; the instance reader owns the spelling. */
-                    if (lex::ts_peek(&self->wire.stream) == T_ID && symbols::ct_tmpl_find(lex::ts_tok_cstr(&self->wire.stream), self->modes.cur_unit) >= 0) {
+                    if (lex::ts_peek(&self->wire.stream) == T_ID && symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(lex::ts_tok_cstr(&self->wire.stream), self->modes.cur_unit) >= 0) {
                         if (self->slices.type_parse->parse_inst_type(out, cap) != 0) return -1;
                         *n = (int)strlen(out);
                         return 0;
@@ -718,7 +718,7 @@ static int tp_qualified(struct Expr *self, char *out, int cap, int *np)
                        deprecated alias as the root spelling. */
                     if (strcmp(resq, "box") == 0)
                         return ps_fail(self->wire.sup, "'box<T>' is no longer supported; write 'Box<T>'");
-                    if (symbols::ct_tmpl_find(resq, self->modes.cur_unit) >= 0) {
+                    if (symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(resq, self->modes.cur_unit) >= 0) {
                         g_expr_inst_override = source::ct_intern(resq);
                         if (!g_expr_inst_override)
                             return ps_fail(self->wire.sup, "out of memory");
@@ -808,7 +808,7 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
             }
         }
         if (!bclosed) return 0;
-        if (symbols::ct_tmpl_find("Box", self->modes.cur_unit) < 0) return 0;
+        if (symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find("Box", self->modes.cur_unit) < 0) return 0;
         if (self->slices.type_parse->parse_inst_type(out, cap) != 0) return -1;
         n = (int)strlen(out);
         *np = n;
@@ -816,7 +816,7 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
     }
     /* Phase 29: `Name<arg[, arg]>` names one monomorphised instance
        of a generic struct; the reader lives in `parse_inst_type`. */
-    if (symbols::ct_tmpl_find(lex::ts_tok_cstr(&self->wire.stream), self->modes.cur_unit) >= 0) {
+    if (symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(lex::ts_tok_cstr(&self->wire.stream), self->modes.cur_unit) >= 0) {
         if (self->slices.type_parse->parse_inst_type(out, cap) != 0) return -1;
         n = (int)strlen(out);
         *np = n;
@@ -1183,8 +1183,8 @@ impl ExprTypeParse for ct_ExprTypeParse {
         if (!tname[0]) return ps_fail(self->e->wire.sup, "expected a generic type name");
         if (strcmp(tname, "box") == 0)
             return ps_fail(self->e->wire.sup, "'box<T>' is no longer supported; write 'Box<T>'");
-        ti2 = symbols::ct_tmpl_find(tname, self->e->modes.cur_unit);
-        tp = symbols::ct_tmpls(&tn);
+        ti2 = symbols::sym_adt_of(self->e->wire.sym)->regs->tmpl.ct_tmpl_find(tname, self->e->modes.cur_unit);
+        tp = symbols::sym_adt_of(self->e->wire.sym)->regs->tmpl.ct_tmpls(&tn);
         if (!tp || ti2 < 0) return ps_fail(self->e->wire.sup, "internal: template row vanished");
         nt2 = tp[ti2].ntparams;
         if (lex::ts_peek(&self->e->wire.stream) != T_PUNCT || !lex::ts_tok_is(&self->e->wire.stream, "<")) {

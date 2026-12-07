@@ -2294,7 +2294,7 @@ int module_br_load_inputs(struct Module *self, struct BuildRun *r)
                    the shadow. */
                 if (lower_boundary_on() && !self->program.unit_table.units[r->u].is_map)
                     continue;
-                if (lower_boundary_tir_shadow_unit((void *)&self->program.unit_table.units[r->u], r->u) != 0)
+                if (lower_boundary_tir_shadow_unit((void *)&self->program.unit_table.units[r->u], r->u, (void *)self->ctx.sym) != 0)
                     { r->rc = 1; return 1; }
             }
         }
@@ -2677,7 +2677,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
         if (lower_boundary_on() && lower_boundary_emit_on()) {
             int verr = lower_boundary_verifier_errors();
             if (lower_boundary_build_unit((void *)&self->program.unit_table.units[r->u], r->u,
-                    emit_boundary_ntmp()) != 0) {
+                    emit_boundary_ntmp(), (void *)self->ctx.sym) != 0) {
                 /* S8: the TIR/LIR verifier and the emitter still own
                    different diagnostics. A program the AST path rejects
                    with a richer message (an unknown method receiver, a

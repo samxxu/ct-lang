@@ -814,7 +814,7 @@ pub const char *tc_inst_method_ret_text(struct TypeCheck *self, const char *ibas
 
         if (strncmp(ibase, "struct ", 7) != 0) return (const char *)0;
         base = ibase + 7;
-        inst = symbols::ct_inst_find(base);
+        inst = symbols::sym_adt_of(self->sym)->regs->inst.ct_inst_find(base);
         if (inst < 0) {
             int ni2, mi2;
             for (ni2 = 0; ni2 < ast::arena_nnode(self->arena); ni2++) {
@@ -837,10 +837,10 @@ pub const char *tc_inst_method_ret_text(struct TypeCheck *self, const char *ibas
             return (const char *)0;
         }
         m = -1;
-        im = symbols::ct_impls(&nimpls);
+        im = symbols::sym_adt_of(self->sym)->regs->impl.ct_impls(&nimpls);
         for (ii = 0; im && ii < nimpls && m < 0; ii++) {
             if (im[ii].use[0]) continue;
-            if (!symbols::ct_impl_matches(ii, inst)) continue;
+            if (!symbols::sym_adt_of(self->sym)->regs->impl.ct_impl_matches(ii, inst)) continue;
             for (ni = (*ast::arena_node(self->arena, im[ii].node)).a; ni >= 0;
                  ni = (*ast::arena_node(self->arena, ni)).next)
                 if (strcmp((*ast::arena_node(self->arena, ni)).text2, fname) == 0) {
@@ -850,9 +850,9 @@ pub const char *tc_inst_method_ret_text(struct TypeCheck *self, const char *ibas
         }
         if (m < 0 || !(*ast::arena_node(self->arena, m)).text[0]) return (const char *)0;
         ret = (*ast::arena_node(self->arena, m)).text;
-        ins = symbols::ct_insts(&k);
+        ins = symbols::sym_adt_of(self->sym)->regs->inst.ct_insts(&k);
         ti = ins[inst].tmpl_row;
-        tp = symbols::ct_tmpls(&tn);
+        tp = symbols::sym_adt_of(self->sym)->regs->tmpl.ct_tmpls(&tn);
         if (ti >= 0 && tp) {
             for (j = 0; j < tp[ti].ntparams; j++) {
                 if (j >= ins[inst].nargs) break;

@@ -53,10 +53,10 @@ void lower_boundary_disable_bodies(void)
     lir::ct_lower_entry_disable_bodies();
 }
 
-pub int lower_boundary_build_unit(void *up, int mod_unit, int tmp_base);
-int lower_boundary_build_unit(void *up, int mod_unit, int tmp_base)
+pub int lower_boundary_build_unit(void *up, int mod_unit, int tmp_base, void *symp);
+int lower_boundary_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
 {
-    return lir::ct_lower_entry_build_unit(up, mod_unit, tmp_base);
+    return lir::ct_lower_entry_build_unit(up, mod_unit, tmp_base, symp);
 }
 
 pub void lower_boundary_report_printed(void);
@@ -97,10 +97,10 @@ int lower_boundary_tir_shadow_on(void)
     return lir::ct_lower_entry_tir_shadow_on();
 }
 
-pub int lower_boundary_tir_shadow_unit(void *up, int mod_unit);
-int lower_boundary_tir_shadow_unit(void *up, int mod_unit)
+pub int lower_boundary_tir_shadow_unit(void *up, int mod_unit, void *symp);
+int lower_boundary_tir_shadow_unit(void *up, int mod_unit, void *symp)
 {
-    return lir::ct_lower_entry_tir_shadow_unit(up, mod_unit);
+    return lir::ct_lower_entry_tir_shadow_unit(up, mod_unit, symp);
 }
 
 pub int lower_boundary_verifier_errors(void);

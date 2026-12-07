@@ -27,6 +27,7 @@
 #include <string.h>
 
 import source::Intern;
+import symbols::Symbols;
 import tir::TModule;
 import lir::LModule;
 
@@ -179,6 +180,10 @@ pub struct LowerSession {
     struct LowerWalk walk;
     struct LowerTables tables;
     struct LowerHooks hooks;
+    /* D-054 W10: the host this run's registry lookups read. Bound by
+       `lw_session_take` at the lowering entry; the run never reads a process
+       singleton for the template/instance/impl/ADT rows. */
+    struct Symbols *sym;
 }
 
 pub struct LowerSession *lw_session_new(void);

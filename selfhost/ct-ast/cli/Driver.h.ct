@@ -1140,7 +1140,7 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
            multi-file build (which never enter this path). */
         {
             int btn;
-            symbols::ct_tmpls(&btn);
+            symbols::sym_adt_of(self->sym)->regs->tmpl.ct_tmpls(&btn);
             symbols::sym_adt_of(self->sym)->builtin_tmpl_hi = btn;
         }
         /* P36 S4a2: the built-in layer's functions do not count against the
@@ -1329,7 +1329,8 @@ static int cmd_emit(struct Driver *self, struct Command *cmd)
             int lrc = lir::ct_lir_build_program(prog, in,
                                                          self->p->state.c_base, "",
                                                          self->p->state.unit_is_hdr,
-                                                         self->p->scratch.unit_is_map);
+                                                         self->p->scratch.unit_is_map,
+                                                         (void *)self->sym);
             if (lrc == 2 && lir::ct_lir_quiet_fallback()) {
                 /* The defaulted LIR path could not prove this program (a
                    verifier finding on a shape the AST writer accepts). Stay on
@@ -1342,7 +1343,8 @@ static int cmd_emit(struct Driver *self, struct Command *cmd)
         } else if (tir::ct_tir_shadow_on()
                    && tir::ct_tir_shadow_program(prog, in, self->p->state.c_base,
                                                           "", self->p->state.unit_is_hdr,
-                                                          self->p->scratch.unit_is_map) != 0) {
+                                                          self->p->scratch.unit_is_map,
+                                                          (void *)self->sym) != 0) {
             return 1;
         }
         /* LANG-53 S2 / E3-10: the compile-mode single C product is the one
@@ -1381,7 +1383,7 @@ static int cmd_emit(struct Driver *self, struct Command *cmd)
             if (mask & 1) fputs("#include <stdio.h>\n", self->out);
             if (mask & 2) fputs("#include <wchar.h>\n", self->out);
             /* Phase 84: an ADT layout carries offsetof-based assertions. */
-            symbols::ct_adts(&adn);
+            symbols::sym_adt_of(self->sym)->regs->adt.ct_adts(&adn);
             if (adn > 0) fputs("#include <stddef.h>\n", self->out);
         }
         if (self->m->opts.line_mode) fprintf(self->out, "#line 1 \"%s\"\n",

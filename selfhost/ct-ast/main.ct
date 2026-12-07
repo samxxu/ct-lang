@@ -21,8 +21,10 @@ import program::MapTable;
 import build::Module;
 import program::Unit;
 import grammar::Parser;
+import grammar::ParseUnit;
 import symbols::Symbols;
 import semantics::TypeCheck;
+import semantics::TraitSlot;
 import semantics::ParseEntry;
 import ast::Arena;
 import build::Cache;
@@ -84,7 +86,11 @@ int main(int argc, char **argv)
     cache = build::cache_get();
     cache->version = CTC_VERSION;
     /* the symbol tables live in symbols; point the object at its singleton */
-    sym = symbols::symbols_get();
+    sym = symbols::symbols_new();
+    if (!sym) {
+        fprintf(stderr, "ctc: out of memory\n");
+        return 1;
+    }
     /* the memory analysis (backend::mem) reads both through the driver */
     mem = semantics::memory_get();
     semantics::mem_set_arena(mem, arena);
@@ -108,9 +114,11 @@ int main(int argc, char **argv)
     /* the parser (grammar) reads the same collaborators; bind it once
        they are all in place so its own support object is wired too */
     p = grammar::parse_get();
+    grammar::parse_entry_set_sym((void *)sym);
     grammar::ct_parse_bind(arena, lex, sym, &m->program.build_mode, &m->opts.check_mode);
     /* R6-revdep-2: the parse-time semantics implementation is injected once;
        grammar owns the entry ABI and no longer imports semantics. */
+    semantics::ct_trait_slot_set_sym(sym);
     semantics::ct_parse_entry_bind(mem, ty);
     /* S1a-0 C1: the map table grows while parsing, so both the type pass and
        the emitter hold the parser's slot rather than a snapshot pointer. */

@@ -453,7 +453,7 @@ pub int lw_decl_param_ref(struct LowerSession *w, int decl, int idx)
 }
 pub int lw_method_param_ref(struct LowerSession *w, struct ct_texpr *t, int idx)
 {
-    struct Symbols *sym = symbols::symbols_get();
+    struct Symbols *sym = (struct Symbols *)w->sym;
     (void)w;
     if (t->target_kind == RT_VIRTUAL && t->target_key && t->text) {
         char tn[256];
@@ -639,7 +639,7 @@ pub int lw_assign_brace(struct LowerSession *w, int lhs_te)
     if (n <= 0 || n >= (int)sizeof(base)) return 0;
     memcpy(base, bt, (size_t)n);
     base[n] = 0;
-    if (symbols::ct_inst_find(base) >= 0) return 0;
+    if (symbols::sym_adt_of(w->sym)->regs->inst.ct_inst_find(base) >= 0) return 0;
     return 1;
 }
 /* The release spelling of an owning kind: `String` / `U16String` / ADT tag. */

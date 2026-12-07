@@ -257,7 +257,7 @@ static int pf_foreach_container_elem(struct Stmt *self, int aux, int inst,
 {
     int nargs, nd, kk;
     const char *enc;
-    struct StructInst *ins = symbols::ct_insts(&nargs);
+    struct StructInst *ins = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_insts(&nargs);
 
     for (kk = 0; kk < (aux == 1 ? 1 : 2); kk++) {
         /* Judged by the instance tag the argument resolved to, not by the
@@ -269,10 +269,10 @@ static int pf_foreach_container_elem(struct Stmt *self, int aux, int inst,
         int mt = -1;
         if (strncmp(tag, "struct ", 7) == 0 && strchr(tag, '*') == 0) {
             tag += 7;
-            mt = symbols::ct_inst_find(tag);
+            mt = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_inst_find(tag);
         }
         if (mt >= 0
-            && strcmp(symbols::ct_insts(&nd)[mt].tmpl, "MapEntry") == 0) {
+            && strcmp(symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_insts(&nd)[mt].tmpl, "MapEntry") == 0) {
             return diag::ct_sem_error(srcpos,
                 source::ct_scratch_fmt(
                      "foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)",
@@ -519,9 +519,9 @@ impl StmtLoop for ct_StmtLoop {
             aux = 3;
             elem = symbols::sym_scope_var_at(self->e->wire.sym, vi)->slice_elem;
         }
-        inst = symbols::ct_inst_find(iname);
+        inst = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_inst_find(iname);
         if (inst >= 0) {
-            struct StructInst *ins = symbols::ct_insts(&nargs);
+            struct StructInst *ins = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_insts(&nargs);
             if (strcmp(ins[inst].tmpl, "Vec") == 0) {
                 aux = 1;
                 elem = ins[inst].ctype[0];
@@ -759,7 +759,7 @@ impl StmtLoop for ct_StmtLoop {
         is_vec = 0;
         /* L24-5: an array declarator, or (P29-1) a by-value `Vec<T>` */
         if (!(*ast::arena_node(self->e->wire.arena, n)).text3[0]) {
-            is_vec = range_vec_target_text(type, &elemtype, &iname);
+            is_vec = range_vec_target_text(self->e->wire.sym, type, &elemtype, &iname);
             if (!is_vec)
                 return diag::ct_sem_error(source::pos_new(line, col),
                                                 "a range initializer declares an array", ps_path());

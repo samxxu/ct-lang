@@ -242,8 +242,8 @@ impl ExprOptional for ct_ExprOptional {
             && (*ast::arena_node(self->e->wire.arena, recv)).aux == 9
             && strcmp((*ast::arena_node(self->e->wire.arena, recv)).text2, "get") == 0
             && strncmp((*ast::arena_node(self->e->wire.arena, recv)).text, "struct Map_", 11) == 0) {
-            inst = symbols::ct_inst_find((*ast::arena_node(self->e->wire.arena, recv)).text + 7);
-            ins = symbols::ct_insts(&nins);
+            inst = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_inst_find((*ast::arena_node(self->e->wire.arena, recv)).text + 7);
+            ins = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_insts(&nins);
             if (inst >= 0 && ins && inst < nins && ins[inst].nargs == 2
                 && strchr(ins[inst].ctype[1], '*') != 0)
                 return diag::ct_sem_error(srcpos,
@@ -332,8 +332,8 @@ impl ExprOptional for ct_ExprOptional {
         (*ast::arena_node(self->e->wire.arena, m)).num = srcpos.col;
         (*ast::arena_node(self->e->wire.arena, m)).text4 = rty;
         if (strncmp(base, "struct Map_", 11) == 0
-            && (inst = symbols::ct_inst_find(base + 7)) >= 0) {
-            ins = symbols::ct_insts(&nins);
+            && (inst = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_inst_find(base + 7)) >= 0) {
+            ins = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_insts(&nins);
             if (!ins || inst >= nins || ins[inst].nargs != 2)
                 return ps_fail(self->e->wire.sup, "cannot resolve the Map value type");
             rty2 = source::ct_internf("%s *", ins[inst].ctype[1]);

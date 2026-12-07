@@ -663,14 +663,14 @@ static int opaque_value_type(struct ParseSupport *self, const char *type,
     if (!type || !type[0] || depth > 16) return 0;
     if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
     b = opaque_type_base(type);
-    jj = symbols::ct_inst_find(b);
+    jj = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_inst_find(b);
     if (jj >= 0) {
-        ins = symbols::ct_insts(&n);
+        ins = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_insts(&n);
         if (!ins) return 0;
         for (k = 0; k < ins[jj].nargs; k++)
             if (opaque_value_type(self, ins[jj].ctype[k], depth + 1, name)) return 1;
         tmpl = ins[jj].tmpl_row;
-        tps = symbols::ct_tmpls(&tn);
+        tps = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpls(&tn);
         if (!tps || tmpl < 0 || tmpl >= tn || !tps[tmpl].is_pub) return 0;
         si = symbols::sym_adt_find_struct(self->wire.sym, ins[jj].name);
         if (si < 0) return 0;

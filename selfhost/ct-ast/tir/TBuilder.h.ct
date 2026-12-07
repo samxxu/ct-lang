@@ -2320,8 +2320,8 @@ static int tb_enum(struct TBuilder *tb, int n)
     if (adt) {
         int adi, nad, v;
         struct Adt *adts;
-        adts = symbols::ct_adts(&nad);
-        adi = symbols::ct_adt_find(name);
+        adts = symbols::sym_adt_of(tb->ctx.sym)->regs->adt.ct_adts(&nad);
+        adi = symbols::sym_adt_of(tb->ctx.sym)->regs->adt.ct_adt_find(name);
         for (v = 0; adts && adi >= 0 && v < adts[adi].nvariants; v++) {
             if (tmod_new_member(m, decl, adts[adi].variants[v].name,
                                 tyid, v, (*ast::arena_node(ar, n)).line) < 0) return -1;
@@ -2613,7 +2613,7 @@ static int tb_instances(struct TBuilder *tb)
         if (args[0] <= 0) continue;
         if (tb_add_inst(tb, tmpl, args, 1) < 0) return -1;
     }
-    sins = symbols::ct_insts(&nins);
+    sins = symbols::sym_adt_of(tb->ctx.sym)->regs->inst.ct_insts(&nins);
     for (i = 0; i < nins; i++) {
         tmpl = tb_find_decl(m, TD_STRUCT, sins[i].tmpl);
         if (tmpl <= 0) continue;
@@ -2713,7 +2713,7 @@ static int tb_record_adts(struct TBuilder *tb)
     struct Adt *adts;
     int n, i, j, arow, vrow;
 
-    adts = symbols::ct_adts(&n);
+    adts = symbols::sym_adt_of(tb->ctx.sym)->regs->adt.ct_adts(&n);
     for (i = 0; adts && i < n; i++) {
         if (!adts[i].name || !adts[i].name[0]) continue;
         if (tmod_find_adt(tb->m, adts[i].name) > 0) continue;
@@ -2735,8 +2735,9 @@ static int tb_record_adts(struct TBuilder *tb)
 
 static int tb_build(int prog, const char *path, const char *base, const char *ns,
                     int is_hdr, int is_map, int mod_unit, int ndep,
-                    const char *dep)
+                    const char *dep, void *symp)
 {
+    struct Symbols *sym = (struct Symbols *)symp;
     struct TBuilder *tb;
     struct TModule *m;
     struct ct_tmark mark;
@@ -2749,7 +2750,7 @@ static int tb_build(int prog, const char *path, const char *base, const char *ns
     tb = &g_tb;
     memset(tb, 0, sizeof(struct TBuilder));
     tb->ctx.arena = ast::arena_get();
-    tb->ctx.sym = symbols::symbols_get();
+    tb->ctx.sym = sym;
     tb->ctx.ty = semantics::type_get();
     tb->m = m;
     tb->mod_unit = mod_unit;
@@ -2810,34 +2811,36 @@ pub int ct_tir_shadow_on(void)
 
 /* Compile mode: one unit, no import rows. */
 pub int ct_tir_build_program(int prog, const char *path, const char *base,
-                             const char *ns, int is_hdr, int is_map)
+                             const char *ns, int is_hdr, int is_map,
+                             void *symp)
 {
     return tb_build(prog, path, base, ns, is_hdr, is_map, -1, 0,
-                    (const char *)0);
+                    (const char *)0, symp);
 }
 
 pub int ct_tir_shadow_program(int prog, const char *path, const char *base,
-                              const char *ns, int is_hdr, int is_map)
+                              const char *ns, int is_hdr, int is_map,
+                              void *symp)
 {
     if (!ct_tir_shadow_on()) return 0;
-    return ct_tir_build_program(prog, path, base, ns, is_hdr, is_map);
+    return ct_tir_build_program(prog, path, base, ns, is_hdr, is_map, symp);
 }
 
 /* Build mode: `up` is the module layer's `struct Unit *`. Its dependency rows
    are the explicit import roots; `mod_unit` filters the trait table to the
    rows the unit declared. */
-pub int ct_tir_build_unit(void *up, int mod_unit);
-pub int ct_tir_build_unit(void *up, int mod_unit)
+pub int ct_tir_build_unit(void *up, int mod_unit, void *symp);
+pub int ct_tir_build_unit(void *up, int mod_unit, void *symp)
 {
     struct Unit *u;
 
     u = (struct Unit *)up;
     if (!u) return 0;
     return tb_build(u->prog, u->path, u->base, u->ns, u->is_hdr, u->is_map,
-                    mod_unit, u->ndep, u->dep);
+                    mod_unit, u->ndep, u->dep, symp);
 }
 
-pub int ct_tir_shadow_unit(void *up, int mod_unit)
+pub int ct_tir_shadow_unit(void *up, int mod_unit, void *symp)
 {
     struct Unit *u;
 
@@ -2845,5 +2848,5 @@ pub int ct_tir_shadow_unit(void *up, int mod_unit)
     u = (struct Unit *)up;
     if (!u) return 0;
     return tb_build(u->prog, u->path, u->base, u->ns, u->is_hdr, u->is_map,
-                    mod_unit, u->ndep, u->dep);
+                    mod_unit, u->ndep, u->dep, symp);
 }

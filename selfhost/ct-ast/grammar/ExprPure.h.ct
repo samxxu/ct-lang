@@ -44,7 +44,7 @@ pub void bind_conv_key(const char *in, char *out, int cap);
    conversion; the pool form compares the whole type. */
 pub const char *bind_conv_key_text(const char *in);
 pub int bind_conv_on(void);
-pub int expr_is_builtin_Box_type(const char *type);
+pub int expr_is_builtin_Box_type(struct Symbols *sym, const char *type);
 pub int bplus_space(int c);
 pub int bplus_id(int c);
 pub const char *bplus_lit_type_text(const char *s, int n, int *is_zero);
@@ -140,31 +140,29 @@ pub int bind_conv_on(void)
     return !(v && strcmp(v, "0") == 0);
 }
 
-pub int expr_is_builtin_Box_type(const char *type)
+pub int expr_is_builtin_Box_type(struct Symbols *sym, const char *type)
 {
     const char *base;
     int inst, ti, tn;
     struct StructInst *ins;
     struct StructTmpl *tps;
-    struct Symbols *sym;
 
     if (!type || !type[0]) return 0;
     base = type;
     if (strncmp(base, "struct ", 7) == 0) base += 7;
-    inst = symbols::ct_inst_find(base);
+    inst = symbols::sym_adt_of(sym)->regs->inst.ct_inst_find(base);
     if (inst < 0) return 0;
-    ins = symbols::ct_insts(&tn);
+    ins = symbols::sym_adt_of(sym)->regs->inst.ct_insts(&tn);
     if (!ins) return 0;
     ti = ins[inst].tmpl_row;
-    tps = symbols::ct_tmpls(&tn);
+    tps = symbols::sym_adt_of(sym)->regs->tmpl.ct_tmpls(&tn);
     if (ti < 0 || !tps) return 0;
     /* SH-125 F2: the template row's provenance is `builtin_tmpl_hi` (rows below
        it were created while the layer was parsed), so a relocated layer keeps
        its identity without a `lib/core/Box.h.ct` spelling. The name check keeps
        the predicate about `Box` itself: other layer templates are built-in too
        but are not this handle. */
-    sym = symbols::symbols_get();
-    return sym != 0 && ti < symbols::sym_adt_of(sym)->builtin_tmpl_hi
+    return ti < symbols::sym_adt_of(sym)->builtin_tmpl_hi
         && tps[ti].name != 0 && strcmp(tps[ti].name, "Box") == 0;
 }
 

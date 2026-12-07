@@ -405,12 +405,12 @@ static int tg_layer_needs(struct ct_layers *l, struct TGraph *g)
 /* Instance edges: the registry already records which unit asked for which
    template (contract §3.4 `instantiate`). */
 static int tg_instances(struct ct_layers *l, struct TGraph *g,
-                        int *is_builtin, int nunits)
+                        struct Symbols *sym, int *is_builtin, int nunits)
 {
     struct StructInst *ins;
     int n, i;
 
-    ins = symbols::ct_insts(&n);
+    ins = symbols::sym_adt_of(sym)->regs->inst.ct_insts(&n);
     for (i = 0; i < n && ins; i++) {
         int owner, from, s;
 
@@ -543,7 +543,7 @@ pub int tgraph_builtin_live(struct Unit *units, int nunits,
             rc = tg_scan_node(&l, &g, arena, sym, units, u, n);
     }
     if (rc == 0) rc = tg_layer_needs(&l, &g);
-    if (rc == 0) rc = tg_instances(&l, &g, is_builtin, nunits);
+    if (rc == 0) rc = tg_instances(&l, &g, sym, is_builtin, nunits);
     if (rc == 0) rc = tg_reach(&l, &g, live);
     if (rc != 0) {
         for (i = 0; i < l.n; i++) live[i] = 1;

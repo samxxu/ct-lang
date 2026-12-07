@@ -153,10 +153,10 @@ static const char *ci_subst_type(struct Expr *self, const char *bty, int row,
     pt = type;
     if (row < 0) return pt;
     base = (strncmp(bty, "struct ", 7) == 0) ? bty + 7 : bty;
-    inst = symbols::ct_inst_find(base);
+    inst = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_inst_find(base);
     if (inst < 0) return pt;
-    im = symbols::ct_impls(&nimpls);
-    ins = symbols::ct_insts(&nins);
+    im = symbols::sym_adt_of(self->wire.sym)->regs->impl.ct_impls(&nimpls);
+    ins = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_insts(&nins);
     if (!im || !ins || row >= nimpls || inst >= nins) return pt;
     for (j = 0; j < im[row].ntparams; j++) {
         if (!im[row].tparam[j]) continue;
@@ -215,13 +215,13 @@ static int ci_collect(struct Expr *self, const char *bty, const char *name,
     if (!bty || !name) return 0;
     if (strncmp(bty, "struct ", 7) != 0) return 0;
     base = bty + 7;
-    inst = symbols::ct_inst_find(base);
+    inst = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_inst_find(base);
     if (inst >= 0) {
-        im = symbols::ct_impls(&nimpls);
+        im = symbols::sym_adt_of(self->wire.sym)->regs->impl.ct_impls(&nimpls);
         for (ii = 0; im && ii < nimpls; ii++) {
             int declares = 0;
             if (im[ii].use[0]) continue;
-            if (!symbols::ct_impl_matches(ii, inst)) continue;
+            if (!symbols::sym_adt_of(self->wire.sym)->regs->impl.ct_impl_matches(ii, inst)) continue;
             for (m = (*ast::arena_node(self->wire.arena, im[ii].node)).a; m >= 0;
                  m = (*ast::arena_node(self->wire.arena, m)).next)
                 if ((*ast::arena_node(self->wire.arena, m)).kind == N_METHOD
@@ -231,8 +231,8 @@ static int ci_collect(struct Expr *self, const char *bty, const char *name,
                     break;
                 }
             if (!declares) continue;
-            if (inst_impl_score(ii) > bestscore) {
-                bestscore = inst_impl_score(ii);
+            if (inst_impl_score(self->wire.sym, ii) > bestscore) {
+                bestscore = inst_impl_score(self->wire.sym, ii);
                 best = ii;
             }
         }
@@ -514,13 +514,13 @@ static int ckf_is_adt(struct Expr *self, const char *base)
 
     ti = symbols::sym_type_find(self->wire.sym, base);
     if (ti >= 0 && symbols::sym_types_of(self->wire.sym)->types[ti].kind == 7) return 1;
-    ii = symbols::ct_inst_find(base);
+    ii = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_inst_find(base);
     if (ii < 0) return 0;
-    ins = symbols::ct_insts(&ni);
+    ins = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_insts(&ni);
     if (!ins || ii >= ni) return 0;
     tr = ins[ii].tmpl_row;
-    if (tr < 0) tr = symbols::ct_tmpl_find(ins[ii].tmpl, self->modes.cur_unit);
-    tps = symbols::ct_tmpls(&nti);
+    if (tr < 0) tr = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(ins[ii].tmpl, self->modes.cur_unit);
+    tps = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpls(&nti);
     return tps && tr >= 0 && tr < nti && tps[tr].is_adt;
 }
 
@@ -592,9 +592,9 @@ impl ExprSubscript for ct_ExprSubscript {
 
         (void)self->e;
         base = (strncmp(bty, "struct ", 7) == 0) ? bty + 7 : bty;
-        inst = symbols::ct_inst_find(base);
+        inst = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_inst_find(base);
         if (inst >= 0) {
-            ins = symbols::ct_insts(&n);
+            ins = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_insts(&n);
             if (ins && inst < n && ins[inst].nargs > 0) {
                 if (ins[inst].nargs > 1)
                     return source::ct_internf("%s<%s, %s>", ins[inst].tmpl,

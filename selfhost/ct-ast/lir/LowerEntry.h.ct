@@ -68,10 +68,10 @@ void ct_lower_entry_disable_bodies(void)
 }
 
 /* Build and verify one unit's LIR slice; `up` is the Unit row. */
-pub int ct_lower_entry_build_unit(void *up, int mod_unit, int tmp_base);
-int ct_lower_entry_build_unit(void *up, int mod_unit, int tmp_base)
+pub int ct_lower_entry_build_unit(void *up, int mod_unit, int tmp_base, void *symp);
+int ct_lower_entry_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
 {
-    return ct_lir_build_unit(up, mod_unit, tmp_base);
+    return ct_lir_build_unit(up, mod_unit, tmp_base, symp);
 }
 
 pub void ct_lower_entry_report_printed(void);
@@ -118,10 +118,10 @@ int ct_lower_entry_tir_shadow_on(void)
     return tir::ct_tir_shadow_on();
 }
 
-pub int ct_lower_entry_tir_shadow_unit(void *up, int mod_unit);
-int ct_lower_entry_tir_shadow_unit(void *up, int mod_unit)
+pub int ct_lower_entry_tir_shadow_unit(void *up, int mod_unit, void *symp);
+int ct_lower_entry_tir_shadow_unit(void *up, int mod_unit, void *symp)
 {
-    return tir::ct_tir_shadow_unit(up, mod_unit);
+    return tir::ct_tir_shadow_unit(up, mod_unit, symp);
 }
 
 pub int ct_lower_entry_verifier_errors(void);

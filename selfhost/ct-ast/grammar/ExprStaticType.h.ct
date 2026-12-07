@@ -187,7 +187,10 @@ pub const char *ctype_try(struct Expr *self, int n, int *array_depth, int depth)
     if (!tmp || ad != 0) return (const char *)0;
     qtag = self->slices.types->result_tag_text(tmp);
     if (!qtag) return (const char *)0;
-    qval = self->slices.types->result_cols_text(symbols::ct_inst_find(qtag), &qerr);
+    {
+        int qrow = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_inst_find(qtag);
+        qval = self->slices.types->result_cols_text(qrow, &qerr);
+    }
     if (!qval) return (const char *)0;
     return qval;
 }
@@ -681,7 +684,7 @@ impl ExprStaticType for ct_ExprStaticType {
                field). Recognise only a balanced `<...>` after the name, so
                `Box < 3` / `box < 3` stay comparisons. */
             if ((lex::ts_tok_is(&self->e->wire.stream, "Box") || lex::ts_tok_is(&self->e->wire.stream, "box"))
-                && symbols::ct_tmpl_find("Box", self->e->modes.cur_unit) >= 0) {
+                && symbols::sym_adt_of(self->e->wire.sym)->regs->tmpl.ct_tmpl_find("Box", self->e->modes.cur_unit) >= 0) {
                 size_t p2 = lex::ts_pos(&self->e->wire.stream);
                 int d2 = 0;
                 int closed = 0;

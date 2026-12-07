@@ -1264,8 +1264,8 @@ static int bind_conv_explicit_to(struct Expr *self, int recv, const char *target
         int oti, otn;
         struct StructTmpl *otp;
         aa[0] = (char *)target;
-        oti = symbols::ct_tmpl_find("Option", self->modes.cur_unit);
-        otp = symbols::ct_tmpls(&otn);
+        oti = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find("Option", self->modes.cur_unit);
+        otp = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpls(&otn);
         if (oti >= 0 && otp && otp[oti].shadow && otp[oti].cbase)
             obase = otp[oti].cbase;
         enc = symbols::ct_inst_encode_text(obase, 1, aa);
@@ -1323,7 +1323,7 @@ static int argtemp_adt_owns(struct Expr *self, int ai, int depth)
     int n, v, f;
 
     if (ai < 0 || depth > 4) return 0;
-    adts = symbols::ct_adts(&n);
+    adts = symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adts(&n);
     if (!adts || ai >= n) return 0;
     for (v = 0; v < adts[ai].nvariants; v++)
         for (f = 0; f < adts[ai].variants[v].nfields; f++) {
@@ -1334,7 +1334,7 @@ static int argtemp_adt_owns(struct Expr *self, int ai, int depth)
                        || strstr(ft, "Option_") || strstr(ft, "Result_")
                        || strstr(ft, "Box_")))
                 return 1;
-            dep = symbols::ct_adt_from_type(ft);
+            dep = symbols::ct_adt_from_type(self->wire.sym, ft);
             if (dep >= 0 && dep != ai && argtemp_adt_owns(self, dep, depth + 1))
                 return 1;
         }
@@ -1350,7 +1350,7 @@ static int argtemp_formal_owns(struct Expr *self, const char *ft)
 
     if (!ft || !ft[0] || strchr(ft, '*')) return 0;
     if (symbols::ct_is_string_value_type(ft)) return 1;
-    ai = symbols::ct_adt_from_type(ft);
+    ai = symbols::ct_adt_from_type(self->wire.sym, ft);
     return ai >= 0 && argtemp_adt_owns(self, ai, 0);
 }
 
@@ -1394,9 +1394,9 @@ static const char *argtemp_c_type(struct Expr *self, const char *ft)
     k = symbols::ct_is_string_value_type(ft);
     if (k == 1) return source::ct_intern("struct String");
     if (k == 2) return source::ct_intern("struct U16String");
-    ai = symbols::ct_adt_from_type(ft);
+    ai = symbols::ct_adt_from_type(self->wire.sym, ft);
     if (ai >= 0) {
-        adts = symbols::ct_adts(&n);
+        adts = symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adts(&n);
         if (adts && ai < n)
             return source::ct_internf("struct %s", adts[ai].full);
     }
@@ -4028,9 +4028,9 @@ static int pp_dollar(struct Expr *self)
 static int pp_tmpl_static(struct Expr *self, int id_line, int id_col)
 {
     int args;
-    if ((symbols::ct_tmpl_find(lex::ts_tok_cstr(&self->wire.stream), self->modes.cur_unit) >= 0
+    if ((symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(lex::ts_tok_cstr(&self->wire.stream), self->modes.cur_unit) >= 0
          || (lex::ts_tok_is(&self->wire.stream, "box")
-             && symbols::ct_tmpl_find("Box", self->modes.cur_unit) >= 0))
+             && symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find("Box", self->modes.cur_unit) >= 0))
         && self->slices.instantiate->static_call_ahead()) {
         const char *ibase;
         const char *sm;
@@ -5288,9 +5288,9 @@ static int pp_ident(struct Expr *self)
 
     id_line = lex::ts_line(&self->wire.stream);
     id_col = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
-    if ((symbols::ct_tmpl_find(lex::ts_tok_cstr(&self->wire.stream), self->modes.cur_unit) >= 0
+    if ((symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(lex::ts_tok_cstr(&self->wire.stream), self->modes.cur_unit) >= 0
          || (lex::ts_tok_is(&self->wire.stream, "box")
-             && symbols::ct_tmpl_find("Box", self->modes.cur_unit) >= 0))
+             && symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find("Box", self->modes.cur_unit) >= 0))
         && self->slices.instantiate->static_call_ahead())
         return pp_tmpl_static(self, id_line, id_col);
     {

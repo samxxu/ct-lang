@@ -296,7 +296,7 @@ static int oh_life_needs_handle_guard(const char *prefix)
 
 static int oh_is_builtin_box(const char *name)
 {
-    return inst_is_builtin_Box(name);
+    return inst_is_builtin_Box(g_own_host.sym, name);
 }
 
 pub struct ct_OwnHost *own_host(void);
@@ -1761,7 +1761,7 @@ pub int emit_type_name_dims(struct Emitter *self, const char *type, const char *
             /* An instance spelling that reached the emitter without a template
                substitution (a field of a monomorphised struct, say). */
             char *ibuf = (char *)malloc(TEXT_LIMIT);
-            if (ibuf && symbols::ct_inst_resolve(type, ibuf, TEXT_LIMIT) == 0) {
+            if (ibuf && symbols::sym_adt_of(self->env.sym)->regs->inst.ct_inst_resolve(type, ibuf, TEXT_LIMIT) == 0) {
                 const char *pooled = source::ct_intern(ibuf);
                 if (pooled) type = pooled;
             }
@@ -2780,15 +2780,15 @@ pub int adt_row_for_emit(struct Emitter *self, const char *tag)
             tag = base;
         }
     }
-    a = symbols::ct_adt_find(tag);
-    adts = symbols::ct_adts(&n);
+    a = symbols::sym_adt_of(self->env.sym)->regs->adt.ct_adt_find(tag);
+    adts = symbols::sym_adt_of(self->env.sym)->regs->adt.ct_adts(&n);
     if (!adts || a < 0 || a >= n) return a;
     if (!adts[a].is_template) return a;
     if (!self->gen.ginst[0]) return a;
-    ii = symbols::ct_inst_find(self->gen.ginst);
-    ins = symbols::ct_insts(&nn);
+    ii = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_inst_find(self->gen.ginst);
+    ins = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_insts(&nn);
     if (ii < 0 || !ins) return a;
-    b = symbols::ct_adt_find(ins[ii].name);
+    b = symbols::sym_adt_of(self->env.sym)->regs->adt.ct_adt_find(ins[ii].name);
     if (b >= 0 && b < n) return b;
     return a;
 }
@@ -2907,7 +2907,7 @@ pub int em_expr_adtctor(struct Emitter *self, int n, int nk)
     struct Adt *adts2;
     int nadts2;
     adi2 = adt_row_for_emit(self, (*ast::arena_node(self->env.arena, n)).text);
-    adts2 = symbols::ct_adts(&nadts2);
+    adts2 = symbols::sym_adt_of(self->env.sym)->regs->adt.ct_adts(&nadts2);
     if (!adts2 || adi2 < 0 || adi2 >= nadts2)
         return self->fail_from(n, "the ADT row is missing");
     v2 = (int)(*ast::arena_node(self->env.arena, n)).num;
@@ -3735,7 +3735,7 @@ si = symbols::sym_adt_find_struct(self->env.sym, base);
 if (si < 0) {
     /* LANG-29 S3 / B2: an enum ADT is not in the struct table, but its
        inherent methods are named by the ADT's C tag (`<tag>_<method>`). */
-    int adi = symbols::ct_adt_from_type((*ast::arena_node(self->env.arena, n)).text);
+    int adi = symbols::ct_adt_from_type(self->env.sym, (*ast::arena_node(self->env.arena, n)).text);
     struct Adt *adts;
     int nadts;
     if (adi < 0) {
@@ -3743,7 +3743,7 @@ if (si < 0) {
                  "no method '%s' for type '%s'",
                  (*ast::arena_node(self->env.arena, n)).text2, (*ast::arena_node(self->env.arena, n)).text));
     }
-    adts = symbols::ct_adts(&nadts);
+    adts = symbols::sym_adt_of(self->env.sym)->regs->adt.ct_adts(&nadts);
     if (!adts || adi >= nadts)
         return self->fail_from(n, "the ADT row is missing");
     fprintf(self->env.out, "%s(", ct_export_join(adts[adi].full,
@@ -3800,7 +3800,7 @@ base = (*ast::arena_node(self->env.arena, n)).text;
 if (strncmp(base, "struct ", 7) == 0) base += 7;
 si = symbols::sym_adt_find_struct(self->env.sym, base);
 if (si < 0) {
-    int adi = symbols::ct_adt_from_type((*ast::arena_node(self->env.arena, n)).text);
+    int adi = symbols::ct_adt_from_type(self->env.sym, (*ast::arena_node(self->env.arena, n)).text);
     struct Adt *adts;
     int nadts;
     if (adi < 0) {
@@ -3808,7 +3808,7 @@ if (si < 0) {
                  "no static method '%s' for type '%s'",
                  (*ast::arena_node(self->env.arena, n)).text2, (*ast::arena_node(self->env.arena, n)).text));
     }
-    adts = symbols::ct_adts(&nadts);
+    adts = symbols::sym_adt_of(self->env.sym)->regs->adt.ct_adts(&nadts);
     if (!adts || adi >= nadts)
         return self->fail_from(n, "the ADT row is missing");
     fprintf(self->env.out, "%s(", ct_export_join(adts[adi].full,
@@ -4397,7 +4397,7 @@ pub int em_expr_try(struct Emitter *self, int n, int nk)
     oval = source::ct_scratch_alloc(TEXT_LIMIT);
     oerr = source::ct_scratch_alloc(TEXT_LIMIT);
     if (!otag
-        || !emit_try_result_cols(self, symbols::ct_inst_find(otag),
+        || !emit_try_result_cols(self, symbols::sym_adt_of(self->env.sym)->regs->inst.ct_inst_find(otag),
                                   oval, TEXT_LIMIT, oerr, TEXT_LIMIT))
         return self->fail_from(n, "'?' needs a Result operand");
     if (!self->fails.cur_ret[0])
@@ -4418,7 +4418,7 @@ pub int em_expr_try(struct Emitter *self, int n, int nk)
         rval = source::ct_scratch_alloc(TEXT_LIMIT);
         rerr = source::ct_scratch_alloc(TEXT_LIMIT);
         if (!rtag
-            || !emit_try_result_cols(self, symbols::ct_inst_find(rtag),
+            || !emit_try_result_cols(self, symbols::sym_adt_of(self->env.sym)->regs->inst.ct_inst_find(rtag),
                                       rval, TEXT_LIMIT, rerr, TEXT_LIMIT))
             return self->fail_from(n,
                 "postfix '?' needs a function returning Result");
@@ -4524,7 +4524,7 @@ pub int em_try_stmts(struct Emitter *self, int n, int ind,
     oval = source::ct_scratch_alloc(TEXT_LIMIT);
     oerr = source::ct_scratch_alloc(TEXT_LIMIT);
     if (!otag
-        || !emit_try_result_cols(self, symbols::ct_inst_find(otag),
+        || !emit_try_result_cols(self, symbols::sym_adt_of(self->env.sym)->regs->inst.ct_inst_find(otag),
                                   oval, TEXT_LIMIT, oerr, TEXT_LIMIT))
         return self->fail_from(n, "'?' needs a Result operand");
     if (!self->fails.cur_ret[0])
@@ -4543,7 +4543,7 @@ pub int em_try_stmts(struct Emitter *self, int n, int ind,
         rval = source::ct_scratch_alloc(TEXT_LIMIT);
         rerr = source::ct_scratch_alloc(TEXT_LIMIT);
         if (!rtag
-            || !emit_try_result_cols(self, symbols::ct_inst_find(rtag),
+            || !emit_try_result_cols(self, symbols::sym_adt_of(self->env.sym)->regs->inst.ct_inst_find(rtag),
                                       rval, TEXT_LIMIT, rerr, TEXT_LIMIT))
             return self->fail_from(n,
                 "postfix '?' needs a function returning Result");
@@ -6010,7 +6010,7 @@ pub int em_node_match(struct Emitter *self, int n, int ind, int nk)
     struct Adt *adts;
     int nadts;
 
-    adts = symbols::ct_adts(&nadts);
+    adts = symbols::sym_adt_of(self->env.sym)->regs->adt.ct_adts(&nadts);
     tagi = -1;
     nonadt = (*ast::arena_node(self->env.arena, n)).aux & 4;
     if (!nonadt) {
@@ -7304,7 +7304,7 @@ pub int match_expr_emit_at(struct Emitter *self, int n, int ind,
 
     if (((*ast::arena_node(self->env.arena, n)).sflags & 8) == 0)
         return self->fail_from(n, "a statement match is not an expression");
-    adts = symbols::ct_adts(&nadts);
+    adts = symbols::sym_adt_of(self->env.sym)->regs->adt.ct_adts(&nadts);
     tagi = adt_row_for_emit(self, (*ast::arena_node(self->env.arena, n)).text);
     if (!adts || tagi < 0 || tagi >= nadts)
         return self->fail_from(n, "the ADT row is missing");

@@ -42,7 +42,7 @@ pub int arg_class_text(const char *formal, const char *actual, const char **fb, 
 pub const char *tbase_text(const char *k);
 pub const char *tnorm_text(const char *in);
 pub int id_char(int c);
-pub int inst_impl_score(int ii);
+pub int inst_impl_score(struct Symbols *sym, int ii);
 pub int plist_next(const char *p, int *pos, char *out, int cap);
 /* S1a-0 C2p-10: the same comma-separated item as an interned text, so a
    2000-byte function-pointer parameter type is kept whole. */
@@ -181,12 +181,12 @@ int id_char(int c)
    the layer, so a concrete key block (`Map<char *,V>`, `Map<Str,V>`,
    `Map<String,V>`) declared later must win; the count of concrete pattern
    positions is that specificity. */
-int inst_impl_score(int ii)
+int inst_impl_score(struct Symbols *sym, int ii)
 {
     int i, j, s, tp;
     struct StructImpl *im;
     int nimpls;
-    im = symbols::ct_impls(&nimpls);
+    im = symbols::sym_adt_of(sym)->regs->impl.ct_impls(&nimpls);
     if (!im || ii < 0 || ii >= nimpls) return 0;
     s = 0;
     for (i = 0; i < im[ii].nargs; i++) {

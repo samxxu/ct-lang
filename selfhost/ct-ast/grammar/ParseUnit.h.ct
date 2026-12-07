@@ -86,6 +86,13 @@ static int g_pe_inited;
    parser block, so the loader keeps its own base and restores it; the entry
    exposes the slice by index instead of the table pointer. */
 
+pub void parse_entry_set_sym(void *symp);
+void parse_entry_set_sym(void *symp)
+{
+    g_pe_sym = (struct Symbols *)symp;
+    g_pe_inited = 0;
+}
+
 pub void parse_entry_init(void);
 void parse_entry_init(void)
 {
@@ -93,7 +100,6 @@ void parse_entry_init(void)
     g_pe_arena = ast::arena_get();
     g_pe_lex = lex::lexer_get();
     g_pe_stream = lex::token_stream(g_pe_lex);
-    g_pe_sym = symbols::symbols_get();
     g_pe_parse = parse_get();
     g_pe_sup = parse_support_get();
     g_pe_inited = 1;
@@ -435,7 +441,7 @@ int parse_entry_dep_exports(struct Program *prog, int u)
                 && (*ast::arena_node(g_pe_arena, gn)).num > 0) {
                 struct Adt *adts;
                 int nadts, adi;
-                adts = symbols::ct_adts(&nadts);
+                adts = symbols::sym_adt_of(g_pe_sym)->regs->adt.ct_adts(&nadts);
                 adi = (int)(*ast::arena_node(g_pe_arena, gn)).num - 1;
                 if (adts && adi >= 0 && adi < nadts
                     && symbols::sym_type_add_bare(g_pe_sym, adts[adi].name, adts[adi].full) != 0)
@@ -693,7 +699,7 @@ int parse_entry_builtin_tmpl_hi(void)
     int n;
 
     parse_entry_init();
-    symbols::ct_tmpls(&n);
+    symbols::sym_adt_of(g_pe_sym)->regs->tmpl.ct_tmpls(&n);
     return n;
 }
 
