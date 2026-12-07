@@ -618,9 +618,9 @@ section_ref2w9() {
 section_ref2w10() {
     echo "== REF-2 W10: host-owned registries + real symbols_new =="
     # The 22 process-level registries moved into Symbols.registries; the real
-    # constructor is exercised by the five two-instance fixtures.  The frozen
-    # seed header still reports 112 (D-052 exception), so --externals stays
-    # rc=1 in this wave; W10 does not regenerate bootstrap/.
+    # constructor is exercised by the two-instance REAL fixtures.  W10 kept the
+    # then-frozen seed at 112 (D-052 exception) without regenerating
+    # bootstrap/; W11 re-pinned it and W12 removed the exception.
     run "REF-2 W10 registries/real hosts" python3 test/ref1/check_ref2_w10.py
     run "REF-2 W10 fixture selftest" python3 test/ref1/check_ref2_w10.py --selftest
 }
@@ -634,6 +634,16 @@ section_ref2w11() {
     run "REF-2 W11 fixture selftest" python3 test/ref1/check_ref2_w11.py --selftest
     run "symbols session facades" python3 tools/sym_layout_check.py --check
     run "symbols session facades selftest" python3 tools/sym_layout_check.py --selftest
+}
+
+section_ref2w12() {
+    echo "== REF-2 W12: D-052 exception removal + full DoD closeout =="
+    # W12 removes the D-052 exception: the generated header is at 6/5/10 and
+    # the only-down baseline pins it. The same fixture re-runs the full DoD
+    # command set (14 modules / 0 cycles / direct reads 0 / 12-12 / 250) and
+    # the release-doc/version assertions.
+    run "REF-2 W12 closeout" python3 test/ref1/check_ref2_w12.py
+    run "REF-2 W12 fixture selftest" python3 test/ref1/check_ref2_w12.py --selftest
 }
 
 section_r6fn() {
@@ -682,6 +692,11 @@ section_r6fn() {
         python3 test/ref1/check_fn_cap.py --cap 250 parse mapb_
     run "parse_impl_inst <=250 (pii_* helpers)" \
         python3 test/ref1/check_fn_cap.py --cap 250 parse_impl_inst pii_
+    # W12: the full-tree terminal judge, not a pinned list. `parse_record_def`
+    # was the last 251-line body; its use-clause split lands in the W12 green
+    # commit. A new >250 function anywhere makes this red.
+    run "all functions <=250 (full tree)" \
+        python3 tools/fn_size.py --all --max 250
 }
 
 section_r6cycle() {
@@ -845,6 +860,7 @@ run_section() {
         R2-W9) section_ref2w9 ;;
         R2-W10) section_ref2w10 ;;
         R2-W11) section_ref2w11 ;;
+        R2-W12) section_ref2w12 ;;
         all)
             section_r11
             section_r12
@@ -886,9 +902,10 @@ run_section() {
             section_ref2w9
             section_ref2w10
             section_ref2w11
+            section_ref2w12
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-cycle|R6-tree|R6-fn|R6-DOD|R6-4a|R6-types|R6-revdep|R6-2c|R6-2d|R2-W9|R2-W11]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-cycle|R6-tree|R6-fn|R6-DOD|R6-4a|R6-types|R6-revdep|R6-2c|R6-2d|R2-W9|R2-W11|R2-W12]\n' "$0" >&2
             exit 2
             ;;
     esac

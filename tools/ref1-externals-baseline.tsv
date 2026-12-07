@@ -1,0 +1,11 @@
+# D-045 / D-052 W12 generated-header externals ratchet.
+#
+# The cap is the absolute D-045 target (Lexer 6 / Arena 5 / Symbols 10); this
+# file is the only-down baseline that keeps a leaf from growing back after a
+# drop. A count above its row is red; a count below its row is red too (lower
+# the row in the same commit, then the next rise is red against the new value).
+# History: Symbols 112 (D-052 exception) -> 90 (W10) -> 10 (W11); the exception
+# was removed at W12 when the header reached the cap.
+Lexer	6
+Arena	5
+Symbols	10
