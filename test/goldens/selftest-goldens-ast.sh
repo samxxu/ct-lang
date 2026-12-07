@@ -12,6 +12,7 @@ gate="$root/selfhost/check-goldens-ast.sh"
 work="$(mktemp -d "${TMPDIR:-/tmp}/ct-ast-goldens-selftest.XXXXXX")" || exit 1
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 fail=0
+total=$(ls "$root"/test/cases/*.ct | wc -l | tr -d ' ')
 
 run() { # dir expected-rc label pattern
     dir=$1; want=$2; label=$3; pattern=$4
@@ -40,7 +41,7 @@ copy_goldens() {
 
 # 0) the untouched tree is green.
 copy_goldens
-run "$work/gold" 0 "clean" "check-goldens-ast: 25/25"
+run "$work/gold" 0 "clean" "check-goldens-ast: $total/$total"
 
 # 1) a changed golden is red.
 copy_goldens
@@ -61,7 +62,7 @@ run "$work/gold" 1 "extra-golden" "golden has no test/cases"
 copy_goldens
 sed -E 's/v[0-9]+\.[0-9]+\.[0-9]+/v9.9.9/g' "$work/gold/03_passthrough.c" >"$work/gold/03_passthrough.c.tmp" &&
     mv "$work/gold/03_passthrough.c.tmp" "$work/gold/03_passthrough.c"
-run "$work/gold" 0 "version-normalised" "check-goldens-ast: 25/25"
+run "$work/gold" 0 "version-normalised" "check-goldens-ast: $total/$total"
 
 if [ "$fail" -eq 0 ]; then
     echo "OK goldens-ast/selftest (changed/missing/extra red, clean/version-normalised green)"

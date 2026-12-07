@@ -26,4 +26,4 @@ bash selfhost/check-goldens-ast.sh /path/to/ct-ast
 bash test/goldens/selftest-goldens-ast.sh /path/to/ct-ast   # 负例
 ```
 
-判据：25/25 字节一致（banner 归一化后）；缺失 / 多出 golden、编译失败、字节不符均退出 1。
+判据：35/35 字节一致（banner 归一化后）；缺失 / 多出 golden、编译失败、字节不符均退出 1。
