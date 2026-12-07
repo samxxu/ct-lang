@@ -22,7 +22,7 @@ What it asserts:
      (rc=0, the D-045 target), --two-instance 30 (rc=0), --opaque 6/1/0
      (rc=0), sym_layout --check rc=0;
   6. the generated header publishes exactly the ten W11 facades;
-  7. version stays 1.3.3 (no bump) and no forbidden release token appears.
+  7. the W12 closeout moved the version to 1.3.4 and no forbidden release token appears.
 
 `--selftest` mutates the ADR/plan text in memory and requires four negatives
 to turn red; it does not touch the tree.
@@ -128,8 +128,8 @@ def check_plan_text(text):
     failures = []
     if "D-054" not in text:
         failures.append("plan does not reference D-054")
-    if "W9 完成" not in text:
-        failures.append("plan status does not say W9 完成")
+    if "W9 完成" not in text and "W9–W12 完成" not in text:
+        failures.append("plan status does not say W9 完成 / W9–W12 完成")
     if "W10" not in text:
         failures.append("plan status does not mention W10")
     if "1,565" not in text:
@@ -152,8 +152,8 @@ def check_roadmap_text(text):
     failures = []
     if "D-054" not in text:
         failures.append("roadmap does not link D-054")
-    if "W9 完成" not in text:
-        failures.append("roadmap does not say W9 完成")
+    if "W9 完成" not in text and "W9–W12" not in text:
+        failures.append("roadmap does not say W9 完成 / W9–W12")
     return failures
 
 
@@ -163,8 +163,8 @@ def check_version():
     m = re.search(r'#define\s+CTC_VERSION\s+"([^"]+)"', text)
     if not m:
         failures.append("CTC_VERSION not found in %s" % MAIN)
-    elif m.group(1) != "1.3.3":
-        failures.append("CTC_VERSION is %s, want 1.3.3 (W9 is doc-only)"
+    elif m.group(1) != "1.3.4":
+        failures.append("CTC_VERSION is %s, want 1.3.4 (W12 closeout)"
                         % m.group(1))
     return failures
 
@@ -291,8 +291,8 @@ def main():
 
     for line in (
         "ADR: D-054 accepted, 10 facades, 112/74/22/6/10 frozen",
-        "plan/roadmap: W9 完成, W10-W12 未开工",
-        "version: 1.3.3 (no bump)",
+        "plan/roadmap: W9–W12 完成, REF-2 收口",
+        "version: 1.3.4 (W12 closeout)",
         "baseline: externals rc=%s 6/5/10; two-instance rc=%s 30; "
         "opaque rc=%s 6/1/0; sym_layout rc=%s; baseline ancestor rc=%s"
         % (ev.get("externals_rc"), ev.get("two_instance_rc"),

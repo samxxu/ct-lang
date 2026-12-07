@@ -19,7 +19,7 @@ What it asserts:
      W10 + the W11 `AliasExport` session);
   5. `module_check --externals` reports the D-045 target 10 (`rc=0`) after
      the W11 seed re-pin;
-  6. `sym_layout_check --check` stays green and `CTC_VERSION` stays 1.3.3.
+  6. `sym_layout_check --check` stays green; W12 moved `CTC_VERSION` to 1.3.4.
 
 `--selftest` mutates the source text in memory and requires the negatives to
 turn red; it does not touch the tree.
@@ -144,8 +144,8 @@ def check_version():
     m = re.search(r'#define\s+CTC_VERSION\s+"([^"]+)"', text)
     if not m:
         failures.append("CTC_VERSION not found")
-    elif m.group(1) != "1.3.3":
-        failures.append("CTC_VERSION is %s, want 1.3.3" % m.group(1))
+    elif m.group(1) != "1.3.4":
+        failures.append("CTC_VERSION is %s, want 1.3.4" % m.group(1))
     return failures
 
 

@@ -46,6 +46,7 @@ python3 tools/module_check.py --two-instance
 python3 tools/module_check.py --limits --fields 12 --methods 12
 python3 tools/module_check.py --exports --max 3
 python3 tools/module_check.py --opaque --leaves Lexer,Arena,Symbols
+python3 tools/module_check.py --externals --leaves Lexer,Arena,Symbols
 python3 tools/module_check.py --selftest
 ```
 
@@ -83,10 +84,11 @@ python3 tools/module_check.py --selftest
 > `kind=row` 按 [D-048](../decisions/D-048.md) §5 豁免。**不设 108 硬门，也不把 284 当
 > 「只降不升」棘轮**：把超限类型拆成真实子记录会让行数增加，这是允许的；为凑数合并/预造
 > 空壳才是失败。清单文件为 `selfhost/types.tsv`。
-| `--two-instance` | 每个 value/session/host 类型有 `test/ast/two_instance/<type>.ct` 夹具：`TWO-INSTANCE: <Type>` 标记、两个实例/句柄声明（或构造调用）、一条不变量断言；`row` 类型免 | 夹具齐全 |
+| `--two-instance` | 每个 value/session/host 类型有 `test/ast/two_instance/<type>.ct` 夹具：`TWO-INSTANCE: <Type>` 标记、两个实例/句柄声明（或构造调用）、一条不变量断言；`row` 类型免。W12 起 `Symbols`/`TmplReg`/`InstReg`/`ImplReg`/`AdtReg`/`AliasExport` 还必须是真构造夹具（`TWO-INSTANCE-REAL` + 两次 `symbols_new` + 不别名断言） | 30 行，6 个真构造 |
 | `--limits` | 行为类型字段/方法数 ≤ 阈值；`kind=row` 免字段限制，方法仍受限；超限报 `path:line type: field 13 > 12` | 12/12 |
 | `--exports` | 读 `module.toml exports`：条目是 facade 类型/trait、单个 `pub` 方法或 `prefix_*` 窄 `pub` 函数族，每模块 ≤3；第一条类型 facade 的方法 ≤10 | 3 / 10 |
-| `--opaque` | 指定叶子的字段可见性 = 0，生成头不出现字段定义；方法面（impl + `use` trait 原型）`Lexer` ≤6 / `Arena` ≤5 / `Symbols` ≤10 | 叶子清单 |
+| `--opaque` | 指定叶子的字段可见性 = 0，生成头不出现字段定义；方法面（impl + `use` trait 原型）`Lexer` ≤6 / `Arena` ≤5 / `Symbols` ≤10 | 6 / 1 / 0（W12） |
+| `--externals` | 生成头自由函数声明数：cap `Lexer` 6 / `Arena` 5 / `Symbols` 10；`tools/ref1-externals-baseline.tsv` 保存只降不升基线（高于 cap/基线红；低于基线未下调也红） | 6 / 5 / 10 |
 
 > **W2 注（2026-12-05，D-045；2026-12-07 更新）**：`--opaque` 的“对外方法 ≤6/≤5”是
 > **G1 完整形态**；W2/P1 的机械判据只判字段可见性 = 0（生成头只有 tag）。R6-2d 已把
@@ -94,13 +96,21 @@ python3 tools/module_check.py --selftest
 > `ArenaOps` 收到 5 个方法；`Lexer` 6/6、`Symbols` 9/10。**生成头外部函数**
 > （`Lexer` 43 / `Arena` 16 / `Symbols` 202）仍是 D-045 §4 的 W3 规模调用点迁移债，
 > 不因 `--opaque` 绿而写成“6/5 全部达成”。见 [D-045](../decisions/D-045.md)。
+> **W12（2026-12-07）已结清**：`--externals` 6/5/10、`--opaque` 6/1/0，两命令同时 rc=0。
 >
 > **W2 注（双实例）**：R6-2d 实现了 `--two-instance`：25 个 value/session/host 类型
 > 全部有夹具，检查标记、两个实例/句柄声明与不变量断言。singleton host（`lexer_get` /
 > `arena_get` / `symbols_get` 等）的夹具只能取同一 process handle 的两个指针，**真正的
-> 双实例构造仍是设计债**；`TokenStream`/`Diag` 夹具是真双会话。W2 的
+> 双实例构造仍是设计债**（W12 已由 `symbols_new` 结清 6 个夹具，见下注）；`TokenStream`/`Diag` 夹具是真双会话。W2 的
 > `Pos`/`Span`/`LineIndex`/`SourceFile`/`NodeRef`/`TokenStream` 断言仍在
 > `test/ref1/w2_*.ct`（`sh test/ref1/run.sh` 覆盖）。
+>
+> **W12 注（2026-12-07）**：REF-2 W10–W12 把 `--two-instance` 升到 **30** 行；其中
+> `Symbols`、`TmplReg`、`InstReg`、`ImplReg`、`AdtReg`、`AliasExport` 六个夹具构造
+> 两个独立 `symbols_new` host 并断言 `regs`/表不别名，命令强制要求
+> `TWO-INSTANCE-REAL:` 标记。其余 singleton host 仍是 `*_get` 句柄，不扩写。
+> 同时 `--externals` 改为 cap + `tools/ref1-externals-baseline.tsv` 只降不升，
+> D-052 例外移除。证据见 [W12 报告](ref2-w12-report.md)。
 
 ### 2.4 负例（`--selftest` 必须可跑）
 
@@ -114,6 +124,8 @@ python3 tools/module_check.py --selftest
 | 6 | `Lexer` 有 1 个 `pub` 字段；生成头含字段 | 红 |
 | 7 | 行为类型缺双实例夹具 / 只有一次构造 / 无断言 | 红 |
 | 8 | 叶子 `use` 的 trait 有 7 个方法（cap 6） | 红 |
+| 9 | 生成头 6 条声明而 cap/baseline 为 5；或 actual 4 而 baseline 仍为 5 | 前者红；后者红（要求同提交下调基线） |
+| 10 | 真构造 host（`Symbols` 等 6 类）缺 `TWO-INSTANCE-REAL` | 红 |
 
 ### 2.5 现状（W0 基线）
 
@@ -328,8 +340,11 @@ python3 tools/fn_size.py --check && python3 tools/fn_size.py --selftest
 
 - `module_check.py` / `direct_read_check.py` / `fn_size.py --all --prefix --json` 已由 R1-5 实现；
   R6-2d（2026-12-07）补齐 `--opaque` 方法计数、`--exports` 的 facade/函数族口径与
-  `--two-instance`。`--two-instance` 的 singleton host 仍只能取两个句柄，真双实例构造是
-  设计债，见 §2.3 的 W2 注。
+  `--two-instance`。W12（2026-12-07）再补 `--externals` 的 cap + 只降不升基线，
+  并把 `--two-instance` 升到 30 行 / 6 个真构造夹具；D-052 例外移除。
+  其余 singleton host（`Lexer`/`Expr`/`Parser`/`Emitter` 等）仍只能取两个 `*_get` 句柄，
+  真双实例的范围只按 §2.3 的 W12 注（6 个夹具）判定。
 - `types.tsv` 与 14 个 `module.toml` 是 W1 的交付物，不由本 spec 预造。
 - 代码行 86,477 是发布树口径；D1 的 86,422 已过时，J-4 重钉后由 VERIFY 复算并在 W1 报告里贴原值。
-- REF-1 归 `v1-PH-3` 第三阶段，版本保持 1.3.2；不涉及 1.4.0/1.5.0，见 [REF-1 工作流](ref1-workstream.md)。
+- REF-1 归 `v1-PH-3` 第三阶段；REF-2 收口版本为 **1.3.4**（维护工作流，不占 phase，不涉及
+  1.4.0/1.5.0），见 [REF-2 计划](ref2-v134-plan.md) 与 [W12 报告](ref2-w12-report.md)。

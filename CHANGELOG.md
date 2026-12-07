@@ -2,6 +2,26 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.3.4（2026-12-07，仓库内交付；tag 待用户执行）
+
+> patch：REF-2 / v1.3.4 尾波收口（W9–W12）。维护性重构，不新增语言特性、不改 C ABI、不改用户可见行为。
+
+- **REF-2 W9**：[D-054](docs/decisions/D-054.md) 表句柄/会话设计替代 SH-126 B3 的逐方法 `pub` 入口；
+  冻结 112 基线、10 facade 映射、回滚边界。
+- **REF-2 W10**：22 个进程级 registry 归 `Symbols.registries`（`TmplReg`/`InstReg`/`ImplReg`/`AdtReg`）；
+  真 `symbols_new` host 构造与内部 `sym_host_free`；10 处外部 `symbols_get` 线程化后删除。
+- **REF-2 W11**：74 个角色入口按 B1–B6 迁到 9 个 session facade；6 个零调用记录方法去 `pub`；
+  `Symbols` 生成头外部函数 90→10（`--opaque` 方法面 9→0）。
+- **REF-2 W12**：`--externals` 改为 cap 10 + `tools/ref1-externals-baseline.tsv` 只降不升
+  （6/5/10，D-052 例外移除）；`--two-instance` 30 行、6 个真 `symbols_new` 构造夹具
+  （D-053 的 25 行夹具例外移除）；`parse_record_def` 251→227；`--types` 333 行真实清单。
+- **全量 DoD**：14 模块 / 0 环 / 0 反向 import / 四类直读 0 / 类型 ≤12 / 函数 ≤250；
+  `check-all` 10 道、seed 两轮逐字节、goldens、J-7 3/3、REF-1 全绿、pkg、security、sanitizer。
+- **版本落点**：`CTC_VERSION` 与 README / docs / install.sh / AGENTS.md / test/cases banner /
+  `bootstrap/`（`gen-seed.sh` 生成）同步到 `1.3.4`。
+- **未做**：tag、push；待用户显式指令。
+- **不做**：不新增用户语法、不改 `--lib` 契约面、不做宿主不透明化。
+
 ## v1.3.3（2026-12-06）
 
 > patch：LANG-54 core `CharStr` 的 `slice` / `compare` 映射修复。
