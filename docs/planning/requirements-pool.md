@@ -9,9 +9,9 @@
 > **2026-12-07 重排**：`v1-PH-2` 已结项，原挂该 phase 的 `planned` 条目逐条复核：
 > 有测试/源码证据的置 `done`（JSACCESS-1、INDEX-1、FUNCTOR-1、ADT-PATTERN-1、CI-1、
 > CI-2、CAP-1、STRICT-1、TYPE-1、CHARSTR-1、POINTERFREE-1、STRVIEW）；无逐条证据的
-> 退回 `open`（MEM-2）；`REQ-PKG-CSTD-1` 排 1.3.7 A 路；`REQ-ABI-2` 触发式、
-> `REQ-VARARG-SLICE-1` 不进 patch。当前排期见 [roadmap](../roadmap.md) 的
-> `1.3.6` / `1.3.7` 行。
+> 退回 `open`（MEM-2）；`REQ-PKG-CSTD-1` 的 A 路已随 PKG-26 在 1.3.2 交付，
+> 只剩 C 路待锁 schema；`REQ-ABI-2` 触发式、`REQ-VARARG-SLICE-1` 不进 patch。
+> 当前排期见 [roadmap](../roadmap.md) 的 `1.3.6` / `1.3.7` 行。
 
 ## REQ-L1 — 自定义类型的 `[]` 下标语法
 
@@ -710,7 +710,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 当包内 C 代码（`.m.ct` / `.shim.h`）需要 C11 或更高标准时，工具链必须能自动识别或从包声明中获知，并让消费方的 `ct build` / `ct install` 得到同一标准；显式选择与包需求冲突时必须诊断，不得静默降级。 |
 | `why` | P-001（2026-12-05，std 项目会话）：包内 `_Atomic` 在默认 `-std=c99` 下被严格编译器拒绝；清单无标准键，`ct build` 也不消费包元数据。当前自动升 C11 只覆盖 Ct 原子单元（`atomic_used`），不覆盖包内 C 代码。 |
 | `priority` | **P2**（影响 C11 包的可消费性与可复现；不阻塞 REF-1 主线） |
-| `status` | **open**（A 路排 **1.3.7**；C 路清单键 + 传播待 build 消费包元数据与锁字段定案） |
+| `status` | **open**（A 路已随 [PKG-26](../../issues/packages/pkg-26-c-standard-contract.md) 在 `1.3.2` 交付；剩余只有 C 路：清单键 + `ct build` 消费包元数据，待锁 schema 定案，暂不排版本） |
 | `owner` | REQ（口径）；ARCH（键与传递规则）；DEV（检测/传播）；VERIFY（夹具与冲突用例）；EDITOR（签收） |
 | `last-touched` | 2026-12-05 |
 | `block` | C 路依赖“build 消费已解析包元数据”与锁 schema；未定前只做 A 路检测与 B 路包侧 guard |
