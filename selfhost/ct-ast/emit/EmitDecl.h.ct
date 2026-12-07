@@ -1581,7 +1581,7 @@ pub int emit_adt_layout_body(struct Emitter *self, int adi, int n,
        the element glue and every copy site see it before its definition. A pub
        ADT publishes it from the header; a private one keeps it static. */
     if (semantics::adt_owns(own_host(), adi, 0)) {
-        int link = adts[adi].is_pub && !lir::lmod_plan_shell_header() ? 0 : 1;
+        int link = adts[adi].is_pub ? 0 : 1;
         fputs(link ? "static " : "", self->env.out);
         fprintf(self->env.out, "struct %s %s_retain(struct %s *);\n", tag,
                 ct_export_name(tag), tag);

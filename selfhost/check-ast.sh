@@ -927,6 +927,14 @@ else
     bad "l29b3/adt-payload-glue" "$(cat "$work/l29b3.out" "$work/l29b3.err" | head -8)"
 fi
 
+# LANG-55 P0: a pub owning ADT's retain/release prototypes are external in the
+# public header; a consumer that triggers release links and runs.
+if bash test/ast/lang55_adt_export_link.sh "$work/ct-ast" >"$work/lang55.out" 2>"$work/lang55.err"; then
+    ok "lang55/adt-export-link"
+else
+    bad "lang55/adt-export-link" "$(cat "$work/lang55.out" "$work/lang55.err" | head -8)"
+fi
+
 # LANG-29 S3 (B2): an enum ADT takes inherent methods (`impl N { … }`, no
 # trait), a custom subscript (`n[k]` / `n[k] = v`) and multi-level chains
 # rooted at one. The positive fixture is 301_adt_methods; the probe pins the
