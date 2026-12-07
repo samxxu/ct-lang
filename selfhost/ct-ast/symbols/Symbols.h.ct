@@ -4504,7 +4504,7 @@ impl ImplOps for ImplReg {
        argument both times. */
     int ct_impl_matches(int ii, int inst)
     {
-        int k, n, nins, nt, *set;
+        int k, n, nins, nt, rc, *set;
         char **vals = 0;
         int vcap = 0;
         struct StructImpl *t = self->ct_impls(&n);
@@ -4519,18 +4519,25 @@ impl ImplOps for ImplReg {
         if (t[ii].nargs != ins[inst].nargs) return 0;
         nt = t[ii].ntparams;
         set = 0;
+        rc = 0;
         if (nt > 0) {
             vals = ct_rows_reserve(0, 0, nt, &vcap);
             set = (int *)calloc((size_t)nt, sizeof(*set));
-            if (!vals || vcap < nt || !set) return 0;
+            if (!vals || vcap < nt || !set) goto done;
         }
         for (k = 0; k < ins[inst].nargs; k++)
             if (!impl_match(self->owner, ii, t[ii].pat[k], ins[inst].carg[k],
                             ins[inst].ctype[k], vals, set, 0))
-                return 0;
+                goto done;
         for (k = 0; k < nt; k++)
-            if (!set[k]) return 0;
-        return 1;
+            if (!set[k]) goto done;
+        rc = 1;
+    done:
+        /* SH-140: both temporaries belong to this call, including the rows
+           `ct_rows_reserve` already allocated when it stops short of `nt`. */
+        sym_free_char_rows(vals, vcap);
+        free(set);
+        return rc;
     }
 
     /* Phase 32 S6 / 33 S5: the same pattern walk as `ct_impl_matches`, but it also
@@ -4539,7 +4546,7 @@ impl ImplOps for ImplReg {
        with at least `cap` entries and receive one pair per bound parameter. */
     int ct_method_bind(int ii, int inst, char **names, char **values, int cap)
     {
-        int k, n, nins, nt, bound, *set;
+        int k, n, nins, nt, bound, rc, *set;
         char **vals = 0;
         int vcap = 0;
         struct StructImpl *t = self->ct_impls(&n);
@@ -4550,10 +4557,12 @@ impl ImplOps for ImplReg {
         if (!self->ct_impl_matches(ii, inst)) return -1;
         nt = t[ii].ntparams;
         if (nt > cap) return -1;
+        set = 0;
+        rc = -1;
         if (nt > 0) {
             vals = ct_rows_reserve(0, 0, nt, &vcap);
             set = (int *)calloc((size_t)nt, sizeof(*set));
-            if (!vals || vcap < nt || !set) return -1;
+            if (!vals || vcap < nt || !set) goto done;
         }
         for (k = 0; k < ins[inst].nargs; k++)
             impl_match(self->owner, ii, t[ii].pat[k], ins[inst].carg[k],
@@ -4566,7 +4575,13 @@ impl ImplOps for ImplReg {
             snprintf(values[k], MAX_TEXT, "%s", vals[k]);
             bound++;
         }
-        return bound;
+        rc = bound;
+    done:
+        /* SH-140: same ownership as `ct_impl_matches`; `names`/`values` are
+           the caller's rows and stay untouched. */
+        sym_free_char_rows(vals, vcap);
+        free(set);
+        return rc;
     }
 }
 

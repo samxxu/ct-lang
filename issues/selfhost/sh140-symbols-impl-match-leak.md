@@ -62,3 +62,30 @@ rc=1
 ```
 
 （编译器由冻结 seed `bootstrap/ct-ast` 构建，未使用工作树当前产物。）
+
+## 处置（DEV，2026-12-08）
+
+`fixed` 主张：`ct_impl_matches` 与 `ct_method_bind` 的所有出口统一经
+`sym_free_char_rows(vals, vcap)` + `free(set)` 释放临时行；`vcap` 是
+`ct_rows_reserve` 实际给出的行数，部分分配时也能把已分配行逐行释放。
+匹配结果、绑定结果与诊断文本不变（`set` 仍以 `calloc` 清零，`vals` 行仍由
+`impl_match` 写入）。
+
+改动：`selfhost/ct-ast/symbols/Symbols.h.ct`；按发布流程重生成
+`bootstrap/ct-ast/Symbols.c` 与 `bootstrap/MANIFEST.sha256`。
+
+绿证：
+
+```console
+$ sh test/ast/sh140_impl_match_leak.sh .temp/build/ct-ast-sh140
+ok   sh140: no vals/set leak attributed to ct_impl_matches / ct_method_bind (leaks)
+rc=0
+$ bash test/ast/l29b2_methods.sh .temp/build/ct-ast-sh140
+l29b2: 16 passed, 0 failed
+OK l29b2
+$ bash test/ast/l29b3_glue.sh .temp/build/ct-ast-sh140
+l29b3: 14 passed, 0 failed
+OK l29b3
+$ bash selfhost/check-seed.sh
+check-seed: OK (122 .c + 124 .h, two rebuild rounds byte-identical, hand-edit negative red)
+```
