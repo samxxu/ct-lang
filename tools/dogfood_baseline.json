@@ -117,7 +117,7 @@
     "snprintf": 30,
     "switch": 0,
     "vec": 5,
-    "vec_op": 18
+    "vec_op": 11
   },
   "program": {
     "array_field": 3,

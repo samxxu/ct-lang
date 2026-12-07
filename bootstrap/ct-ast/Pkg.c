@@ -351,11 +351,11 @@ struct pkg_PkgLock;
 struct pkg_LockRow;
 struct pkg_LockParsedRow;
 struct pkg_PkgGit;
-struct pkg_PkgInstall;
 struct pkg_ct_Cache;
 struct pkg_ct_Fetched;
 struct pkg_ct_GitFetcher;
 struct pkg_ct_InstallPlanner;
+struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
@@ -1353,25 +1353,29 @@ int ct_pkg_ct_pkg_lock_roots(const char * prog, int locked, char * * * roots, in
 }
 /* selfhost/ct-ast/pkg/Pkg.h.ct:1155 */
 int ct_pkg_ct_pkg_get(int argc, char * * argv, const char * prog, const char * version) {
+    struct pkg_PkgInstall inst = { .__pkg_pkginstallops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallOps_vtable,
+        .plan.__pkg_plannerops_vptr = &ct_pkg_ct_InstallPlanner_pkg_PlannerOps_vtable,
+        .git.__pkg_gitfetcherops_vptr = &ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_vtable };
     int rc;
-    pkg_g_pkg.prog = prog;
-    pkg_g_pkg.version = version;
-    pkg_g_pkg.index = 0;
-    pkg_g_pkg.have_index = 0;
-    rc = ct_pkg_pkgo_get_main((&pkg_g_pkg), argc, argv);
+    inst.__pkg_pkginstallops_vptr->init(&inst, (&pkg_g_pkg), prog, version);
+    rc = inst.__pkg_pkginstallops_vptr->get_main(&inst, argc, argv);
+    inst.__pkg_pkginstallops_vptr->dispose(&inst);
     ct_pkg_pkgo_owned_free((&pkg_g_pkg));
     return rc;
 }
-/* selfhost/ct-ast/pkg/Pkg.h.ct:1172 */
+/* selfhost/ct-ast/pkg/Pkg.h.ct:1170 */
 int ct_pkg_ct_pkg_install(int argc, char * * argv, const char * prog, const char * version) {
+    struct pkg_PkgInstall inst = { .__pkg_pkginstallops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallOps_vtable,
+        .plan.__pkg_plannerops_vptr = &ct_pkg_ct_InstallPlanner_pkg_PlannerOps_vtable,
+        .git.__pkg_gitfetcherops_vptr = &ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_vtable };
     int rc;
-    pkg_g_pkg.prog = prog;
-    pkg_g_pkg.version = version;
-    rc = ct_pkg_pkgo_install_main((&pkg_g_pkg), argc, argv);
+    inst.__pkg_pkginstallops_vptr->init(&inst, (&pkg_g_pkg), prog, version);
+    rc = inst.__pkg_pkginstallops_vptr->install_main(&inst, argc, argv);
+    inst.__pkg_pkginstallops_vptr->dispose(&inst);
     ct_pkg_pkgo_owned_free((&pkg_g_pkg));
     return rc;
 }
-/* selfhost/ct-ast/pkg/Pkg.h.ct:1184 */
+/* selfhost/ct-ast/pkg/Pkg.h.ct:1183 */
 int ct_pkg_ct_pkg_update(int argc, char * * argv, const char * prog, const char * version) {
     int ai;
     pkg_g_pkg.prog = prog;
@@ -1398,7 +1402,7 @@ int ct_pkg_ct_pkg_update(int argc, char * * argv, const char * prog, const char 
     ct_pkg_pkgo_owned_free((&pkg_g_pkg));
     return ai;
 }
-/* selfhost/ct-ast/pkg/Pkg.h.ct:1214 */
+/* selfhost/ct-ast/pkg/Pkg.h.ct:1213 */
 int ct_pkg_ct_pkg_verify(int argc, char * * argv, const char * prog, const char * version) {
     int ai;
     int strict = 0;
@@ -1433,11 +1437,13 @@ int ct_pkg_ct_pkg_verify(int argc, char * * argv, const char * prog, const char 
     ct_pkg_pkgo_owned_free((&pkg_g_pkg));
     return ai;
 }
-/* selfhost/ct-ast/pkg/Pkg.h.ct:1249 */
+/* selfhost/ct-ast/pkg/Pkg.h.ct:1248 */
 int ct_pkg_ct_pkg_migrate(int argc, char * * argv, const char * prog, const char * version) {
+    struct pkg_PkgInstall inst = { .__pkg_pkginstallops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallOps_vtable,
+        .plan.__pkg_plannerops_vptr = &ct_pkg_ct_InstallPlanner_pkg_PlannerOps_vtable,
+        .git.__pkg_gitfetcherops_vptr = &ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_vtable };
     int ai;
-    pkg_g_pkg.prog = prog;
-    pkg_g_pkg.version = version;
+    inst.__pkg_pkginstallops_vptr->init(&inst, (&pkg_g_pkg), prog, version);
     for (ai = 0; ai < argc; ai++)     {
         if (((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0)))         {
             printf("usage: %s migrate\n", prog);
@@ -1455,7 +1461,8 @@ int ct_pkg_ct_pkg_migrate(int argc, char * * argv, const char * prog, const char
         fprintf(stderr, "ctc: unexpected argument '%s'\n", argv[ai]);
         return 1;
     }
-    ai = ct_pkg_pkg_migrate(prog);
+    ai = inst.__pkg_pkginstallops_vptr->migrate(&inst, prog);
+    inst.__pkg_pkginstallops_vptr->dispose(&inst);
     ct_pkg_pkgo_owned_free((&pkg_g_pkg));
     return ai;
 }

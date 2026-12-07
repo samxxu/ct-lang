@@ -348,11 +348,11 @@ struct pkg_PkgLock;
 struct pkg_LockRow;
 struct pkg_LockParsedRow;
 struct pkg_PkgGit;
-struct pkg_PkgInstall;
 struct pkg_ct_Cache;
 struct pkg_ct_Fetched;
 struct pkg_ct_GitFetcher;
 struct pkg_ct_InstallPlanner;
+struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 struct pkg_GitFetcherOps_vtbl {
@@ -384,12 +384,32 @@ struct pkg_PlannerOps_iface {
     const struct pkg_PlannerOps_vtbl *vt;
 };
 
+struct pkg_PkgInstallOps_vtbl {
+    int (*init)(void *, struct pkg_Pkg *, const char *, const char *);
+    int (*dispose)(void *);
+    int (*get_main)(void *, int, char * *);
+    int (*install_main)(void *, int, char * *);
+    int (*get)(void *, const char *, const char *);
+    int (*install)(void *, const char *);
+    int (*migrate)(void *, const char *);
+    int (*get_spec)(void *, const char *, const char *, int);
+    int (*get_git)(void *, const char *, const char *, int);
+    int (*get_one)(void *, const char *, const char *, int);
+    int (*remember_dep)(void *, const char *);
+    int (*fetch_git)(void *, const char *, const char *, const char *, const char *, const char *, const char *, int);
+    int (*commit)(void *, const char *, const char *, const char *, const char *, const char *, const char *, const char *, const char *, const char *, const char *);
+    int (*lock_append)(void *, const char *, const char *, const char *, const char *, const char *, const char *, const char *, const char *);
+    int (*report_append)(void *, const char *, const char *, const char *, const char *, const char *, const char *, const char *, const char *, const char *, int);
+};
+struct pkg_PkgInstallOps_iface {
+    void *self;
+    const struct pkg_PkgInstallOps_vtbl *vt;
+};
+
 extern const struct pkg_GitFetcherOps_vtbl ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_vtable;
 extern const struct pkg_PlannerOps_vtbl ct_pkg_ct_InstallPlanner_pkg_PlannerOps_vtable;
+extern const struct pkg_PkgInstallOps_vtbl ct_pkg_PkgInstall_pkg_PkgInstallOps_vtable;
 
-struct pkg_PkgInstall {
-    int unused;
-};
 struct pkg_ct_Cache {
     char * root;
     int root_cap;
@@ -431,15 +451,18 @@ struct pkg_ct_InstallPlanner {
     int depth_max;
     const struct pkg_PlannerOps_vtbl *__pkg_plannerops_vptr;
 };
-int ct_pkg_pkgo_fetch_git(struct pkg_Pkg *, const char *, const char *, const char *, const char *, const char *, const char *, int);
-int ct_pkg_pkgo_get_git(struct pkg_Pkg *, const char *, const char *, int);
-int ct_pkg_pkgo_get_spec(struct pkg_Pkg *, const char *, const char *, int);
-int ct_pkg_pkgo_get_one(struct pkg_Pkg *, const char *, const char *, int);
-int ct_pkg_pkgo_remember_dep(struct pkg_Pkg *, const char *);
-int ct_pkg_pkgo_get(struct pkg_Pkg *, const char *, const char *);
-int ct_pkg_pkgo_install(struct pkg_Pkg *, const char *);
-int ct_pkg_pkgo_get_main(struct pkg_Pkg *, int, char * *);
-int ct_pkg_pkgo_install_main(struct pkg_Pkg *, int, char * *);
-int ct_pkg_pkg_migrate(const char *);
+struct pkg_PkgInstall {
+    struct pkg_Pkg * arena;
+    struct pkg_ct_LockBuffer lock;
+    struct pkg_ct_RecBuffer report;
+    struct pkg_ct_InstallPlanner plan;
+    struct pkg_ct_GitFetcher git;
+    int force;
+    int check_requires;
+    int quiet;
+    int json;
+    int inited;
+    const struct pkg_PkgInstallOps_vtbl *__pkg_pkginstallops_vptr;
+};
 
 #endif

@@ -1154,16 +1154,14 @@ int ct_pkg_lock_roots(const char *prog, int locked, char ***roots, int *nroots,
 pub int ct_pkg_get(int argc, char **argv, const char *prog, const char *version);
 int ct_pkg_get(int argc, char **argv, const char *prog, const char *version)
 {
+    struct PkgInstall inst;
     int rc;
 
-    g_pkg.prog = prog;
-    g_pkg.version = version;
-    /* S1a-0 C2k: `index` is command-scoped text, so clear the slot before the
-       next call (the same process may dispatch more than one command). */
-    g_pkg.index = 0;
-    g_pkg.have_index = 0;
-    rc = pkgo_get_main(&g_pkg, argc, argv);
-    /* S1a-0 C2e: the command is over; release every dynamic text it grew. */
+    inst.init(&g_pkg, prog, version);
+    rc = inst.get_main(argc, argv);
+    /* I5: the Installer releases its lock/report/seen rows; the arena then
+       releases every dynamic string the command grew. */
+    inst.dispose();
     pkgo_owned_free(&g_pkg);
     return rc;
 }
@@ -1171,11 +1169,12 @@ int ct_pkg_get(int argc, char **argv, const char *prog, const char *version)
 pub int ct_pkg_install(int argc, char **argv, const char *prog, const char *version);
 int ct_pkg_install(int argc, char **argv, const char *prog, const char *version)
 {
+    struct PkgInstall inst;
     int rc;
 
-    g_pkg.prog = prog;
-    g_pkg.version = version;
-    rc = pkgo_install_main(&g_pkg, argc, argv);
+    inst.init(&g_pkg, prog, version);
+    rc = inst.install_main(argc, argv);
+    inst.dispose();
     pkgo_owned_free(&g_pkg);
     return rc;
 }
@@ -1248,10 +1247,10 @@ int ct_pkg_verify(int argc, char **argv, const char *prog, const char *version)
 pub int ct_pkg_migrate(int argc, char **argv, const char *prog, const char *version);
 int ct_pkg_migrate(int argc, char **argv, const char *prog, const char *version)
 {
+    struct PkgInstall inst;
     int ai;
 
-    g_pkg.prog = prog;
-    g_pkg.version = version;
+    inst.init(&g_pkg, prog, version);
     for (ai = 0; ai < argc; ai++) {
         if (strcmp(argv[ai], "-h") == 0 || strcmp(argv[ai], "--help") == 0) {
             printf("usage: %s migrate\n", prog);
@@ -1269,7 +1268,8 @@ int ct_pkg_migrate(int argc, char **argv, const char *prog, const char *version)
         fprintf(stderr, "ctc: unexpected argument '%s'\n", argv[ai]);
         return 1;
     }
-    ai = pkg_migrate(prog);
+    ai = inst.migrate(prog);
+    inst.dispose();
     pkgo_owned_free(&g_pkg);
     return ai;
 }

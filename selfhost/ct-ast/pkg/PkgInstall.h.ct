@@ -25,21 +25,8 @@ import pkg::PkgGit;
 #define TEXT_LIMIT     65536
 
 namespace pkg;
-/* A unit file is named after its main type; nothing instantiates it. */
-pub struct PkgInstall {
-    int unused;
-}
 
-pub int pkgo_fetch_git(struct Pkg *self, const char *url, const char *name, const char *cache_pub, const char *range, const char *pin_tag, const char *expect_sha, int depth);
-pub int pkgo_get_git(struct Pkg *self, const char *spec, const char *range, int depth);
-pub int pkgo_get_spec(struct Pkg *self, const char *spec, const char *base, int depth);
-pub int pkgo_get_one(struct Pkg *self, const char *dir, const char *range, int depth);
-pub int pkgo_remember_dep(struct Pkg *self, const char *spec);
-pub int pkgo_get(struct Pkg *self, const char *spec, const char *root);
-pub int pkgo_install(struct Pkg *self, const char *prog);
-pub int pkgo_get_main(struct Pkg *self, int argc, char **argv);
-pub int pkgo_install_main(struct Pkg *self, int argc, char **argv);
-pub int pkg_migrate(const char *prog);
+
 
 /* REF-3 O1 M2: git retrieval is its own record. The old 396-line
    `pkgo_fetch_git` walked validation, cache paths, clone/fetch, tag choice,
@@ -528,9 +515,6 @@ pub struct ct_InstallPlanner {
     int   depth_max;
 } use PlannerOps;
 
-/* One walk per command; the file-scope record mirrors `g_pkg`. */
-static struct ct_InstallPlanner g_plan;
-
 impl PlannerOps for ct_InstallPlanner {
     int init(struct Pkg *arena, const char *index, int have_index)
     {
@@ -618,27 +602,221 @@ impl PlannerOps for ct_InstallPlanner {
     }
 }
 
-    int pkgo_fetch_git(struct Pkg *self, const char *url, const char *name, const char *cache_pub,
+/* REF-3 O1 M4: the Installer. One command constructs one instance; it owns
+   the lock buffer, the report rows, the planner and the git fetcher, and the
+   ten former `pkgo_*(struct Pkg *)` free functions are methods here. `Pkg`
+   is only the command-scope text arena plus the two start-up identity strings
+   (M5 removes the fields this record took over). */
+pub trait PkgInstallOps {
+    int init(struct Pkg *arena, const char *prog, const char *version);
+    int dispose(void);
+    int get_main(int argc, char **argv);
+    int install_main(int argc, char **argv);
+    int get(const char *spec, const char *root);
+    int install(const char *prog);
+    int migrate(const char *prog);
+    int get_spec(const char *spec, const char *base, int depth);
+    int get_git(const char *spec, const char *range, int depth);
+    int get_one(const char *dir, const char *range, int depth);
+    int remember_dep(const char *spec);
+    int fetch_git(const char *url, const char *name, const char *cache_pub,
                   const char *range, const char *pin_tag, const char *expect_sha,
-                  int depth)
+                  int depth);
+    int commit(const char *kind, const char *src, const char *publisher,
+               const char *name, const char *version, const char *nsroot,
+               const char *url, const char *tag, const char *commit_col,
+               const char *expect_sha);
+    int lock_append(const char *publisher, const char *name, const char *version,
+                    const char *kind, const char *source,
+                    const char *commit_col, const char *nsroot, const char *dig);
+    int report_append(const char *publisher, const char *name, const char *version,
+                      const char *kind, const char *url, const char *store,
+                      const char *tag, const char *commit_col, const char *dig,
+                      int existed);
+}
+
+pub struct PkgInstall {
+    struct Pkg *arena;
+    struct ct_LockBuffer lock;
+    struct ct_RecBuffer  report;
+    struct ct_InstallPlanner plan;
+    struct ct_GitFetcher git;
+    int force;
+    int check_requires;
+    int quiet;
+    int json;
+    int inited;
+} use PkgInstallOps;
+
+impl PkgInstallOps for PkgInstall {
+    int init(struct Pkg *arena, const char *prog, const char *version)
     {
-        struct ct_GitFetcher fetcher;
-        struct ct_Fetched fetched;
-        char *lock_url;
-        int lock_urlcap, i, w, existed;
+        self->arena = arena;
+        self->lock.buf = 0;
+        self->lock.cap = 0;
+        self->lock.len = 0;
+        self->lock.rows = 0;
+        self->report.buf = 0;
+        self->report.cap = 0;
+        self->report.n = 0;
+        self->force = 0;
+        self->check_requires = 0;
+        self->quiet = 0;
+        self->json = 0;
+        self->inited = 1;
+        self->git.init(arena, 0);
+        self->plan.init(arena, 0, 0);
+        arena->prog = prog;
+        arena->version = version;
+        return 0;
+    }
+
+    /* I5: the Installer owns its lock text, report row block and seen row; the
+       arena still owns every dynamic string, so `pkgo_owned_free` must follow
+       this call. */
+    int dispose(void)
+    {
+        if (self->lock.buf) free(self->lock.buf);
+        self->lock.buf = 0;
+        self->lock.cap = 0;
+        self->lock.len = 0;
+        self->lock.rows = 0;
+        if (self->report.buf) free(self->report.buf);
+        self->report.buf = 0;
+        self->report.cap = 0;
+        self->report.n = 0;
+        if (self->plan.seen.len() > 0) self->plan.seen.release();
+        self->inited = 0;
+        return 0;
+    }
+
+    /* I1/I2: one successful commit produces exactly one lock row and one
+       report row; both appenders are the only writers, and they run only after
+       `pkg_store_commit` succeeded (G7 checks the pinned digest first). */
+    int commit(const char *kind, const char *src, const char *publisher,
+               const char *name, const char *version, const char *nsroot,
+               const char *url, const char *tag, const char *commit_col,
+               const char *expect_sha)
+    {
         char dig[80];
-        char *store;
+        char *store, *lock_url;
+        int lock_urlcap, existed;
         struct stat st;
-        struct PkgRec *rec;
 
         lock_url = 0;
         lock_urlcap = 0;
-        fetcher.init(self, self->refresh);
-        if (fetcher.fetch(&fetched, url, name, cache_pub, range, pin_tag, depth) != 0)
+        if (pkgo_dir_digest(self->arena, src, dig, sizeof dig) != 0) {
+            fprintf(stderr, "ctc: cannot hash '%s'\n", src);
+            return -1;
+        }
+        if (expect_sha && expect_sha[0] && strcmp(dig, expect_sha) != 0) {
+            fprintf(stderr, "ctc: '%s' does not match the pinned digest "
+                            "(source %s, expected %s)\n",
+                    name, dig, expect_sha);
+            return -1;
+        }
+        existed = 0;
+        store = pkg_store_dir(publisher, name, version);
+        if (!store) return -1;
+        if (stat(store, &st) == 0) existed = 1;
+        store = pkg_store_commit(src, publisher, name, version, nsroot, dig);
+        if (!store) return -1;
+        /* SEC-19b: a `https://user:token@host/…` locator must not reach
+           ct.lock in the clear; the report keeps the spelling the user saw. */
+        if (strcmp(kind, "git") == 0) {
+            if (pkgo_scrub(self->arena, url, &lock_url, &lock_urlcap) != 0) {
+                fprintf(stderr, "ctc: cannot redact the git url for ct.lock\n");
+                return -1;
+            }
+            if (self->lock_append(publisher, name, version, kind, lock_url,
+                                  commit_col, nsroot, dig) != 0)
+                return -1;
+        } else if (self->lock_append(publisher, name, version, kind, url,
+                                     commit_col, nsroot, dig) != 0) {
+            return -1;
+        }
+        if (self->report_append(publisher, name, version, kind, url, store,
+                                tag, commit_col, dig, existed) != 0)
+            return -1;
+        return 0;
+    }
+
+    int lock_append(const char *publisher, const char *name,
+                    const char *version, const char *kind, const char *source,
+                    const char *commit_col, const char *nsroot, const char *dig)
+    {
+        int w;
+
+        if (pkgo_lock_reserve(&self->lock, self->lock.len + 1) != 0) {
+            fprintf(stderr, "ctc: ct.lock is too large to merge\n");
+            return -1;
+        }
+        for (;;) {
+            w = snprintf(self->lock.buf + self->lock.len,
+                         (size_t)(self->lock.cap - self->lock.len),
+                         "%s/%s %s %s %s %s %s %s\n",
+                         publisher, name, version, kind, source, commit_col,
+                         nsroot, dig);
+            if (w < 0) return -1;
+            if (w < self->lock.cap - self->lock.len) break;
+            if (pkgo_lock_reserve(&self->lock, self->lock.len + w + 1) != 0) {
+                fprintf(stderr, "ctc: ct.lock is too large to merge\n");
+                return -1;
+            }
+        }
+        self->lock.len += w;
+        self->lock.rows++;
+        return 0;
+    }
+
+    int report_append(const char *publisher, const char *name,
+                      const char *version, const char *kind, const char *url,
+                      const char *store, const char *tag,
+                      const char *commit_col, const char *dig, int existed)
+    {
+        struct PkgRec *rec;
+
+        if (pkgo_recs_ensure(&self->report, self->report.n + 1) != 0) {
+            fprintf(stderr, "ctc: out of memory\n");
+            return -1;
+        }
+        rec = &self->report.buf[self->report.n++];
+        rec->name = pkg_pathf(self->arena, "%s/%s",
+                              publisher[0] ? publisher : "?", name);
+        if (!rec->name) return -1;
+        rec->version = version;
+        rec->publisher = publisher;
+        rec->kind = kind;
+        rec->url = pkgo_text_dup(self->arena, url);
+        if (rec->url == 0) return -1;
+        rec->store = pkgo_text_dup(self->arena, store);
+        if (rec->store == 0) return -1;
+        rec->tag = tag;
+        if (strcmp(kind, "git") == 0) {
+            rec->commit = pkgo_text_dup(self->arena, commit_col);
+            if (rec->commit == 0) return -1;
+        } else {
+            rec->commit = "-";
+        }
+        rec->digest = pkgo_text_dup(self->arena, dig);
+        if (rec->digest == 0) return -1;
+        rec->action = existed ? "reused" : "installed";
+        return 0;
+    }
+
+
+    int fetch_git(const char *url, const char *name, const char *cache_pub,
+                  const char *range, const char *pin_tag, const char *expect_sha,
+                  int depth)
+    {
+        struct ct_Fetched fetched;
+        int i;
+
+        if (self->git.fetch(&fetched, url, name, cache_pub, range, pin_tag, depth) != 0)
             return -1;
         /* I3: the full identity goes into `seen` before the dependency walk; a
            duplicate returns success without fetching or storing again. */
-        i = g_plan.seen_add(fetched.publisher, fetched.name);
+        i = self->plan.seen_add(fetched.publisher, fetched.name);
         if (i < 0) {
             fprintf(stderr, "ctc: out of memory\n");
             return -1;
@@ -662,85 +840,23 @@ impl PlannerOps for ct_InstallPlanner {
             }
         }
         for (i = 0; i < fetched.deps.n; i++)
-            if (pkgo_get_spec(self, fetched.deps.spec[i], fetched.cache, depth + 1) != 0)
+            if (self->get_spec( fetched.deps.spec[i], fetched.cache, depth + 1) != 0)
                 return -1;
         pkg_deps_free(&fetched.deps);
-        if (pkgo_dir_digest(self, fetched.cache, dig, sizeof dig) != 0) {
-            fprintf(stderr, "ctc: cannot hash '%s'\n", fetched.cache);
-            return -1;
-        }
-        /* G7: a digest mismatching the index pin fails before the store. */
-        if (expect_sha && expect_sha[0] && strcmp(dig, expect_sha) != 0) {
-            fprintf(stderr, "ctc: '%s' does not match the pinned digest "
-                            "(source %s, expected %s)\n",
-                    fetched.name, dig, expect_sha);
-            return -1;
-        }
-        existed = 0;
-        store = pkg_store_dir(fetched.publisher, fetched.name, fetched.version);
-        if (!store) return -1;
-        if (stat(store, &st) == 0) existed = 1;
-        store = pkg_store_commit(fetched.cache, fetched.publisher, fetched.name,
-                                 fetched.version, fetched.nsroot, dig);
-        if (!store) return -1;
-        /* I2: the store commit already succeeded; only now may the lock gain a
-           row, so a failed fetch leaves ct.lock byte-identical. */
-        if (pkgo_lock_reserve(&self->lock, self->lock.len + 1) != 0) {
-            fprintf(stderr, "ctc: ct.lock is too large to merge\n");
-            return -1;
-        }
-        /* SEC-19b: a `https://user:token@host/…` locator must not be written to
-           ct.lock in the clear. The same `scrub` the git diagnostics use removes
-           the userinfo; the rewrite is never longer than the input. */
-        if (pkgo_scrub(self, url, &lock_url, &lock_urlcap) != 0) {
-            fprintf(stderr, "ctc: cannot redact the git url for ct.lock\n");
-            return -1;
-        }
-        for (;;) {
-            w = snprintf(self->lock.buf + self->lock.len,
-                         (size_t)(self->lock.cap - self->lock.len),
-                         "%s/%s %s git %s %s %s %s\n",
-                         fetched.publisher, fetched.name, fetched.version,
-                         lock_url, fetched.commit, fetched.nsroot, dig);
-            if (w < 0) return -1;
-            if (w < self->lock.cap - self->lock.len) break;
-            if (pkgo_lock_reserve(&self->lock, self->lock.len + w + 1) != 0) {
-                fprintf(stderr, "ctc: ct.lock is too large to merge\n");
-                return -1;
-            }
-        }
-        self->lock.len += w;
-        self->lock.rows++;
-        if (pkgo_recs_ensure(&self->recs, self->recs.n + 1) != 0) {
-            fprintf(stderr, "ctc: out of memory\n");
-            return -1;
-        }
-        rec = &self->recs.buf[self->recs.n++];
-        rec->name = pkg_pathf(self, "%s/%s",
-                              fetched.publisher[0] ? fetched.publisher : "?",
-                              fetched.name);
-        if (!rec->name) return -1;
-        rec->version = fetched.version;
-        rec->publisher = fetched.publisher;
-        rec->kind = "git";
-        rec->url = pkgo_text_dup(self, url);
-        if (rec->url == 0) return -1;
-        rec->store = pkgo_text_dup(self, store);
-        if (rec->store == 0) return -1;
-        rec->tag = fetched.tag;
-        rec->commit = pkgo_text_dup(self, fetched.commit);
-        if (rec->commit == 0) return -1;
-        rec->digest = pkgo_text_dup(self, dig);
-        if (rec->digest == 0) return -1;
-        rec->action = existed ? "reused" : "installed";
-        return 0;
+        return self->commit("git", fetched.cache, fetched.publisher, fetched.name,
+                            fetched.version, fetched.nsroot, url, fetched.tag,
+                            fetched.commit, expect_sha);
     }
-    int pkgo_get_git(struct Pkg *self, const char *spec, const char *range, int depth)
+    int get_git(const char *spec, const char *range, int depth)
     {
+        struct Pkg *arena;
+
+        arena = self->arena;
+
         char *url;
         int urlcap;
-        char *name = pkgo_row(self);
-        char *publisher = pkgo_row(self);
+        char *name = pkgo_row(arena);
+        char *publisher = pkgo_row(arena);
         const char *slash;
 
         if (!name || !publisher) return -1;
@@ -759,24 +875,28 @@ impl PlannerOps for ct_InstallPlanner {
         }
         url = 0;
         urlcap = 0;
-        if (pkgo_git_url(self, spec, &url, &urlcap) != 0) {
+        if (pkgo_git_url(arena, spec, &url, &urlcap) != 0) {
             fprintf(stderr, "ctc: cannot resolve a git url for '%s'\n", spec);
             return -1;
         }
-        if (pkgo_git_name(self, spec, name, TEXT_LIMIT) != 0) {
+        if (pkgo_git_name(arena, spec, name, TEXT_LIMIT) != 0) {
             fprintf(stderr, "ctc: cannot derive a package name from '%s'\n", spec);
             return -1;
         }
-        return pkgo_fetch_git(self, url, name, publisher, range, NULL, NULL, depth);
+        return self->fetch_git( url, name, publisher, range, NULL, NULL, depth);
     }
-    int pkgo_get_spec(struct Pkg *self, const char *spec, const char *base, int depth)
+    int get_spec(const char *spec, const char *base, int depth)
     {
+        struct Pkg *arena;
+
+        arena = self->arena;
+
         char *path, *range, *full;
         char *url;
         int urlcap;
-        char *tag = pkgo_row(self);
+        char *tag = pkgo_row(arena);
         char sha[80];
-        char *pub = pkgo_row(self);
+        char *pub = pkgo_row(arena);
         const char *ix;
         int kind, rc;
 
@@ -786,17 +906,17 @@ impl PlannerOps for ct_InstallPlanner {
         range = 0;
         full = 0;
         if (!tag || !pub) return -1;
-        kind = g_plan.classify(spec, &path, &range);
+        kind = self->plan.classify(spec, &path, &range);
         if (kind < 0) return -1;
         if (kind == CT_SPEC_INDEX) {
             const char *leaf = strrchr(path, '/') + 1;
-            ix = g_plan.index_path();
+            ix = self->plan.index_path();
             if (ix && ix[0]) {
                 rc = pkg_index_lookup(ix, path, range, &url, &urlcap,
                                       tag, TEXT_LIMIT, sha, sizeof sha,
                                       pub, TEXT_LIMIT);
                 if (rc == 0)
-                    return pkgo_fetch_git(self, url, leaf, pub, range, tag, sha, depth);
+                    return self->fetch_git( url, leaf, pub, range, tag, sha, depth);
                 if (rc == -1) return -1;
                 fprintf(stderr, "ctc: package '%s' is not in the index\n", path);
                 return -1;
@@ -812,29 +932,30 @@ impl PlannerOps for ct_InstallPlanner {
             return -1;
         }
         if (kind == CT_SPEC_URL || kind == CT_SPEC_OFFICIAL)
-            return pkgo_get_git(self, path, range, depth);
-        if (g_plan.resolve(path, base, &full) != 0) return -1;
-        return pkgo_get_one(self, full, range, depth);
+            return self->get_git( path, range, depth);
+        if (self->plan.resolve(path, base, &full) != 0) return -1;
+        return self->get_one( full, range, depth);
     }
-    int pkgo_get_one(struct Pkg *self, const char *dir, const char *range, int depth)
+    int get_one(const char *dir, const char *range, int depth)
     {
+        struct Pkg *arena;
+
+        arena = self->arena;
+
         const char *name, *ver;
         struct DepList deps;
-        char dig[80];
         const char *publisher;
-        char *nsroot, *store;
-        int i, w, existed;
-        struct stat st;
-        struct PkgRec *rec;
+        char *nsroot;
+        int i;
 
         deps.spec = 0;
         deps.n = 0;
         deps.cap = 0;
-        if (!g_plan.depth_ok(depth)) {
+        if (!self->plan.depth_ok(depth)) {
             fprintf(stderr, "ctc: dependency chain is too deep at '%s'\n", dir);
             return -1;
         }
-        if (pkgo_read_manifest(self, dir, &name, &ver, &deps) != 0) {
+        if (pkgo_read_manifest(arena, dir, &name, &ver, &deps) != 0) {
             fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", dir);
             return -1;
         }
@@ -847,13 +968,13 @@ impl PlannerOps for ct_InstallPlanner {
            i.e. after `get_spec` had already written every dependency into the
            shared store, so a refused get left a partial install behind. */
         if (pkg_identity_check(dir, publisher, name, nsroot) != 0) return -1;
-        if (!g_plan.range_ok(range, ver)) {
+        if (!self->plan.range_ok(range, ver)) {
             fprintf(stderr, "ctc: %s %s does not satisfy '%s'\n", name, ver, range);
             return -1;
         }
         /* PKG-25: record the full identity; a leaf name would make two
            publishers share one `seen` entry. */
-        i = g_plan.seen_add(publisher, name);
+        i = self->plan.seen_add(publisher, name);
         if (i < 0) {
             fprintf(stderr, "ctc: out of memory\n");
             return -1;
@@ -881,76 +1002,32 @@ impl PlannerOps for ct_InstallPlanner {
         }
 
         for (i = 0; i < deps.n; i++)
-            if (pkgo_get_spec(self, deps.spec[i], dir, depth + 1) != 0)
+            if (self->get_spec( deps.spec[i], dir, depth + 1) != 0)
                 return -1;
         pkg_deps_free(&deps);
 
-        if (pkgo_dir_digest(self, dir, dig, sizeof dig) != 0) {
-            fprintf(stderr, "ctc: cannot hash '%s'\n", dir);
-            return -1;
-        }
-        existed = 0;
-        store = pkg_store_dir(publisher, name, ver);
-        if (!store) return -1;
-        if (stat(store, &st) == 0) existed = 1;
-        store = pkg_store_commit(dir, publisher, name, ver, nsroot, dig);
-        if (!store) return -1;
-        if (pkgo_lock_reserve(&self->lock, self->lock.len + 1) != 0) {
-            fprintf(stderr, "ctc: ct.lock is too large to merge\n");
-            return -1;
-        }
-        for (;;) {
-            w = snprintf(self->lock.buf + self->lock.len,
-                         (size_t)(self->lock.cap - self->lock.len),
-                         "%s/%s %s dir %s - %s %s\n", publisher, name, ver, dir, nsroot, dig);
-            if (w < 0) return -1;
-            if (w < self->lock.cap - self->lock.len) break;
-            if (pkgo_lock_reserve(&self->lock, self->lock.len + w + 1) != 0) {
-                fprintf(stderr, "ctc: ct.lock is too large to merge\n");
-                return -1;
-            }
-        }
-        self->lock.len += w;
-        self->lock.rows++;
-        if (pkgo_recs_ensure(&self->recs, self->recs.n + 1) != 0) {
-            fprintf(stderr, "ctc: out of memory\n");
-            return -1;
-        }
-        {
-            rec = &self->recs.buf[self->recs.n++];
-            rec->name = pkg_pathf(self, "%s/%s",
-                                  publisher[0] ? publisher : "?", name);
-            if (!rec->name) return -1;
-            rec->version = ver;
-            rec->publisher = publisher;
-            rec->kind = "dir";
-            rec->url = pkgo_text_dup(self, dir);
-            if (rec->url == 0) return -1;
-            rec->store = pkgo_text_dup(self, store);
-            if (rec->store == 0) return -1;
-            rec->tag = "-";
-            rec->commit = "-";
-            rec->digest = pkgo_text_dup(self, dig);
-            if (rec->digest == 0) return -1;
-            rec->action = existed ? "reused" : "installed";
-        }
-        return 0;
+        return self->commit("dir", dir, publisher, name, ver, nsroot, dir, "-",
+                            "-", 0);
     }
-    int pkgo_remember_dep(struct Pkg *self, const char *spec)
+    int remember_dep(const char *spec)
     {
+        struct Pkg *arena;
+
+        arena = self->arena;
+
         /* S1a-0 C2d: the manifest is read at its own size (the old MAX_LOCK
            scratch truncated / rejected one over 4096); the formal bound is
            still enforced so a runaway file is a named error. */
         char *buf;
-        char *newname = pkgo_row(self);
-        char *cn = pkgo_row(self);
+        char *newname = pkgo_row(arena);
+        char *cn = pkgo_row(arena);
         char *cur;
         char *p, *end;
         long sz;
         size_t n, sl;
         int found, have_name;
         FILE *f;
-        (void)self;
+        (void)arena;
 
         if (!newname || !cn) return -1;
         f = fopen("./ct.pkg", "r");
@@ -982,7 +1059,7 @@ impl PlannerOps for ct_InstallPlanner {
         }
         buf[n] = 0;
         sl = strlen(spec);
-        have_name = (pkgo_dep_name(self, spec, newname, TEXT_LIMIT) == 0);
+        have_name = (pkgo_dep_name(arena, spec, newname, TEXT_LIMIT) == 0);
         found = 0;
         p = buf;
         end = buf + n;
@@ -1010,13 +1087,13 @@ impl PlannerOps for ct_InstallPlanner {
             if (have_name) {
                 /* S1a-0 C2j: compare the same package spelled differently at
                    the spec's length, not a 512-byte truncation. */
-                cur = pkgo_text_dupn(self, v, vl);
+                cur = pkgo_text_dupn(arena, v, vl);
                 if (!cur) {
                     free(buf);
                     fprintf(stderr, "ctc: out of memory\n");
                     return -1;
                 }
-                if (pkgo_dep_name(self, cur, cn, TEXT_LIMIT) == 0 && strcmp(cn, newname) == 0) {
+                if (pkgo_dep_name(arena, cur, cn, TEXT_LIMIT) == 0 && strcmp(cn, newname) == 0) {
                     found = 1;
                     break;
                 }
@@ -1040,19 +1117,23 @@ impl PlannerOps for ct_InstallPlanner {
         free(buf);
         return 0;
     }
-    int pkgo_get(struct Pkg *self, const char *spec, const char *root)
+    int get(const char *spec, const char *root)
     {
+        struct Pkg *arena;
+
+        arena = self->arena;
+
         FILE *f;
         char *kept;
         size_t keptcap;
         char head[64];
         size_t klen;
         int i, ninst, nreuse;
-        (void)self;
+        (void)arena;
 
         self->lock.len = 0;
-        g_plan.init(self, self->index, self->have_index);
-        self->recs.n = 0;
+        self->plan.init(arena, self->plan.index, self->plan.have_index);
+        self->report.n = 0;
         self->lock.rows = 0;
         self->check_requires = 1;
         if (pkgo_lock_reserve(&self->lock, 1) != 0) {
@@ -1081,22 +1162,22 @@ impl PlannerOps for ct_InstallPlanner {
            so a failed `get` leaves the previous lock byte-identical instead of
            writing half of a new one. `--force` downgrades the mismatch to a
            warning, exactly as `ct install` does. */
-        if (pkgo_get_spec(self, spec, root, 0) != 0) return 1;
+        if (self->get_spec( spec, root, 0) != 0) return 1;
         /* A lock still spelling the legacy `std/std` identity must not gain a
            fresh `ct/std` row beside it: one package under two identities is
            rejected by the build reader, and this build has no automatic
            migration. Refuse and ask for the stale row to be removed. */
         {
             int legacy = 0, official = 0;
-            for (i = 0; i < self->recs.n; i++)
-                if (strcmp(self->recs.buf[i].name, "ct/std") == 0) official = 1;
+            for (i = 0; i < self->report.n; i++)
+                if (strcmp(self->report.buf[i].name, "ct/std") == 0) official = 1;
             f = fopen("./ct.lock", "r");
             if (f != NULL) {
                 char *line;
                 int linecap, fr;
                 line = 0;
                 linecap = 0;
-                while ((fr = pkgo_text_fgets(self, &line, &linecap, f)) == 1)
+                while ((fr = pkgo_text_fgets(arena, &line, &linecap, f)) == 1)
                     if (strncmp(line, "std/std ", 8) == 0) legacy = 1;
                 fclose(f);
             }
@@ -1128,7 +1209,7 @@ impl PlannerOps for ct_InstallPlanner {
                 return 1;
             }
         }
-        if (pkg_lock_keep(self, &g_plan.seen, kept, keptcap) != 0) {
+        if (pkg_lock_keep(arena, &self->plan.seen, kept, keptcap) != 0) {
             free(kept);
             return 1;
         }
@@ -1147,17 +1228,17 @@ impl PlannerOps for ct_InstallPlanner {
         fputs("# ct-lock 2\n", f);
         fputs(self->lock.buf, f);
         if (fclose(f) != 0) { fprintf(stderr, "ctc: cannot write 'ct.lock'\n"); return 1; }
-        if (pkgo_remember_dep(self, spec) != 0) return 1;
+        if (self->remember_dep( spec) != 0) return 1;
         ninst = 0;
         nreuse = 0;
-        for (i = 0; i < self->recs.n; i++) {
-            if (strcmp(self->recs.buf[i].action, "reused") == 0) nreuse++;
+        for (i = 0; i < self->report.n; i++) {
+            if (strcmp(self->report.buf[i].action, "reused") == 0) nreuse++;
             else ninst++;
         }
         if (self->json) {
             printf("{\"requested\":\"%s\",\"packages\":[", spec);
-            for (i = 0; i < self->recs.n; i++) {
-                struct PkgRec *r = &self->recs.buf[i];
+            for (i = 0; i < self->report.n; i++) {
+                struct PkgRec *r = &self->report.buf[i];
                 printf("%s{\"name\":\"%s\",\"version\":\"%s\",\"publisher\":\"%s\","
                        "\"source\":\"%s\",\"url\":\"%s\",\"spec\":\"%s@%s\","
                        "\"tag\":\"%s\","
@@ -1168,15 +1249,15 @@ impl PlannerOps for ct_InstallPlanner {
                        r->commit, r->store, r->digest, r->action);
             }
             printf("],\"summary\":{\"packages\":%d,\"installed\":%d,\"reused\":%d}}\n",
-                   self->recs.n, ninst, nreuse);
+                   self->report.n, ninst, nreuse);
         } else if (self->quiet) {
-            for (i = 0; i < self->recs.n; i++)
-                printf("%s %s %s@%s\n", self->recs.buf[i].name, self->recs.buf[i].version,
-                       self->recs.buf[i].url, self->recs.buf[i].version);
+            for (i = 0; i < self->report.n; i++)
+                printf("%s %s %s@%s\n", self->report.buf[i].name, self->report.buf[i].version,
+                       self->report.buf[i].url, self->report.buf[i].version);
         } else {
             printf("requested  %s\n", spec);
-            for (i = 0; i < self->recs.n; i++) {
-                struct PkgRec *r = &self->recs.buf[i];
+            for (i = 0; i < self->report.n; i++) {
+                struct PkgRec *r = &self->report.buf[i];
                 printf("resolved   %s %s\n", r->name, r->version);
                 printf("  source   %s@%s\n", r->url, r->version);
                 if (strcmp(r->tag, "-") != 0) printf("  tag      %s\n", r->tag);
@@ -1186,12 +1267,16 @@ impl PlannerOps for ct_InstallPlanner {
                 printf("  action   %s\n", r->action);
             }
             printf("%d package(s): %d installed, %d reused\n",
-                   self->recs.n, ninst, nreuse);
+                   self->report.n, ninst, nreuse);
         }
         return 0;
     }
-    int pkgo_install(struct Pkg *self, const char *prog)
+    int install(const char *prog)
     {
+        struct Pkg *arena;
+
+        arena = self->arena;
+
         FILE *f;
         DIR *d;
         struct dirent *e;
@@ -1204,14 +1289,14 @@ impl PlannerOps for ct_InstallPlanner {
         char *allcf, *alldf, *qcf, *qlf;
         int allcfcap, alldfcap, qcfcap, qlfcap;
         char *dpath, *drange;
-        char *dname = pkgo_row(self);
+        char *dname = pkgo_row(arena);
         char *iline;
         int ilinecap;
-        char *imp = pkgo_row(self);
+        char *imp = pkgo_row(arena);
         char *rel, *cand;
         int nlock, lockcap, i, j, rc, units, seen;
         size_t nl;
-        (void)self;
+        (void)arena;
 
         iline = 0;
         ilinecap = 0;
@@ -1240,7 +1325,7 @@ impl PlannerOps for ct_InstallPlanner {
             return 1;
         }
         fclose(f);
-        if (pkgo_read_manifest(self, ".", &pname, &pver, &pdeps) != 0) {
+        if (pkgo_read_manifest(arena, ".", &pname, &pver, &pdeps) != 0) {
             fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
             return 1;
         }
@@ -1249,8 +1334,8 @@ impl PlannerOps for ct_InstallPlanner {
         for (i = 0; i < pdeps.n; i++) {
             char *spec;
             spec = pdeps.spec[i];
-            if (pkgo_split_spec(self, spec, &dpath, &drange) != 0
-                || pkgo_dep_name(self, spec, dname, TEXT_LIMIT) != 0) {
+            if (pkgo_split_spec(arena, spec, &dpath, &drange) != 0
+                || pkgo_dep_name(arena, spec, dname, TEXT_LIMIT) != 0) {
                 fprintf(stderr, "ctc: bad dependency '%s'\n", spec);
                 rc = 1;
                 continue;
@@ -1260,7 +1345,7 @@ impl PlannerOps for ct_InstallPlanner {
                 const char *ls = strrchr(lrows[j].name, '/');
                 if ((strcmp(lrows[j].name, dname) == 0
                      || (ls != NULL && strcmp(ls + 1, dname) == 0))
-                    && pkgo_range_match(self, drange, lrows[j].ver))
+                    && pkgo_range_match(arena, drange, lrows[j].ver))
                     seen = 1;
             }
             if (!seen) {
@@ -1277,9 +1362,9 @@ impl PlannerOps for ct_InstallPlanner {
             vdir = pkg_store_pkgdir(lrows[i].name, lrows[i].ver);
             if (!vdir) return 1;
             if (strcmp(lrows[i].ns, ".") == 0)
-                lrows[i].ipath = pkgo_text_dup(self, vdir);
+                lrows[i].ipath = pkgo_text_dup(arena, vdir);
             else
-                lrows[i].ipath = pkg_pathf(self, "%s/%s", vdir, lrows[i].ns);
+                lrows[i].ipath = pkg_pathf(arena, "%s/%s", vdir, lrows[i].ns);
             if (!lrows[i].ipath) return 1;
             if (pkg_read_meta(vdir, &cf, &lf, &rq) != 0) {
                 fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n",
@@ -1293,8 +1378,8 @@ impl PlannerOps for ct_InstallPlanner {
                 }
                 fprintf(stderr, "ctc: continuing despite the requires mismatch (--force)\n");
             }
-            if (pkgo_append_words(self, &allcf, &allcfcap, cf) != 0
-                || pkgo_append_words(self, &alldf, &alldfcap, lf) != 0) {
+            if (pkgo_append_words(arena, &allcf, &allcfcap, cf) != 0
+                || pkgo_append_words(arena, &alldf, &alldfcap, lf) != 0) {
                 fprintf(stderr, "ctc: package flags are too long\n");
                 return 1;
             }
@@ -1313,7 +1398,7 @@ impl PlannerOps for ct_InstallPlanner {
                 if (nl <= 3 || strcmp(e->d_name + nl - 3, ".ct") != 0) continue;
                 f = fopen(e->d_name, "r");
                 if (f == NULL) continue;
-                while (pkgo_text_fgets(self, &iline, &ilinecap, f) == 1) {
+                while (pkgo_text_fgets(arena, &iline, &ilinecap, f) == 1) {
                     char *p = iline, *q = imp;
                     while (*p == ' ' || *p == '\t') p++;
                     if (strncmp(p, "import", 6) != 0) continue;
@@ -1330,7 +1415,7 @@ impl PlannerOps for ct_InstallPlanner {
                     /* S1a-0 C2k: `rel` is an exact-size copy of the import,
                        and every candidate is a `pkg_pathf` string, so the
                        store prefix may be longer than 512 bytes. */
-                    rel = pkgo_text_dup(self, imp);
+                    rel = pkgo_text_dup(arena, imp);
                     if (!rel) { rc = 1; continue; }
                     {
                         char *r = rel;
@@ -1345,17 +1430,17 @@ impl PlannerOps for ct_InstallPlanner {
                         *r = 0;
                     }
                     seen = 0;
-                    cand = pkg_pathf(self, "%s.h.ct", rel);
+                    cand = pkg_pathf(arena, "%s.h.ct", rel);
                     if (cand && stat(cand, &st) == 0 && S_ISREG(st.st_mode)) seen = 1;
                     if (!seen) {
-                        cand = pkg_pathf(self, "%s.ct", rel);
+                        cand = pkg_pathf(arena, "%s.ct", rel);
                         if (cand && stat(cand, &st) == 0 && S_ISREG(st.st_mode)) seen = 1;
                     }
                     for (j = 0; !seen && j < nlock; j++) {
-                        cand = pkg_pathf(self, "%s/%s.h.ct", lrows[j].ipath, rel);
+                        cand = pkg_pathf(arena, "%s/%s.h.ct", lrows[j].ipath, rel);
                         if (cand && stat(cand, &st) == 0 && S_ISREG(st.st_mode)) seen = 1;
                         if (!seen) {
-                            cand = pkg_pathf(self, "%s/%s.ct", lrows[j].ipath, rel);
+                            cand = pkg_pathf(arena, "%s/%s.ct", lrows[j].ipath, rel);
                             if (cand && stat(cand, &st) == 0 && S_ISREG(st.st_mode)) seen = 1;
                         }
                     }
@@ -1374,7 +1459,7 @@ impl PlannerOps for ct_InstallPlanner {
         /* F03 / SEC-02: quote the package flags before anything is printed, so
            a refusal never leaves half a command on stdout. */
         if (allcf != 0 && allcf[0]) {
-            rc = pkgo_sh_quote_flags(self, allcf, &qcf, &qcfcap);
+            rc = pkgo_sh_quote_flags(arena, allcf, &qcf, &qcfcap);
             if (rc == -2) {
                 fprintf(stderr, "ctc: package cflags contain a shell metacharacter; refusing to print a build command\n");
                 return 1;
@@ -1382,7 +1467,7 @@ impl PlannerOps for ct_InstallPlanner {
             if (rc != 0) return 1;
         }
         if (alldf != 0 && alldf[0]) {
-            rc = pkgo_sh_quote_flags(self, alldf, &qlf, &qlfcap);
+            rc = pkgo_sh_quote_flags(arena, alldf, &qlf, &qlfcap);
             if (rc == -2) {
                 fprintf(stderr, "ctc: package ldflags contain a shell metacharacter; refusing to print a build command\n");
                 return 1;
@@ -1414,16 +1499,20 @@ impl PlannerOps for ct_InstallPlanner {
         printf("# lock-format: v2\n");
         return 0;
     }
-    int pkgo_get_main(struct Pkg *self, int argc, char **argv)
+    int get_main(int argc, char **argv)
     {
+        struct Pkg *arena;
+
+        arena = self->arena;
+
         const char *spec;
         int i;
-        (void)self;
+        (void)arena;
 
         spec = NULL;
         for (i = 0; i < argc; i++) {
             if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
-                printf("usage: %s get [--index <path>] [--force] [--refresh] [-q|--quiet] [--json] <spec>[@<range>]\n", self->prog);
+                printf("usage: %s get [--index <path>] [--force] [--refresh] [-q|--quiet] [--json] <spec>[@<range>]\n", arena->prog);
                 printf("  spec: a local directory (. or / or file://) or a git package\n"
                        "        (a <publisher>/<name> via CT_INDEX, or an https URL;\n"
                        "        a bare name has no resolver in this build)\n");
@@ -1434,7 +1523,7 @@ impl PlannerOps for ct_InstallPlanner {
                 return 0;
             }
             if (strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--version") == 0) {
-                printf("%s v%s\n", self->prog, self->version);
+                printf("%s v%s\n", arena->prog, arena->version);
                 return 0;
             }
             if (strcmp(argv[i], "--index") == 0) {
@@ -1443,9 +1532,9 @@ impl PlannerOps for ct_InstallPlanner {
                     return 1;
                 }
                 i++;
-                self->index = pkgo_text_dup(self, argv[i]);
-                if (!self->index) return 1;
-                self->have_index = 1;
+                self->plan.index = pkgo_text_dup(arena, argv[i]);
+                if (!self->plan.index) return 1;
+                self->plan.have_index = 1;
                 continue;
             }
             if (strcmp(argv[i], "--force") == 0) {
@@ -1453,7 +1542,7 @@ impl PlannerOps for ct_InstallPlanner {
                 continue;
             }
             if (strcmp(argv[i], "--refresh") == 0) {
-                self->refresh = 1;
+                self->git.refresh = 1;
                 continue;
             }
             if (strcmp(argv[i], "-q") == 0 || strcmp(argv[i], "--quiet") == 0) {
@@ -1471,23 +1560,27 @@ impl PlannerOps for ct_InstallPlanner {
             spec = argv[i];
         }
         if (!spec) {
-            fprintf(stderr, "usage: %s get [--index <path>] [--force] <spec>[@<range>]\n", self->prog);
+            fprintf(stderr, "usage: %s get [--index <path>] [--force] <spec>[@<range>]\n", arena->prog);
             return 1;
         }
-        return pkgo_get(self, spec, ".");
+        return self->get( spec, ".");
     }
-    int pkgo_install_main(struct Pkg *self, int argc, char **argv)
+    int install_main(int argc, char **argv)
     {
+        struct Pkg *arena;
+
+        arena = self->arena;
+
         int ai;
         char *cdir, *cpath;
         char *cline;
         int clinecap;
-        char *cname = pkgo_row(self);
-        char *cpub = pkgo_row(self);
-        char *cver = pkgo_row(self);
-        char *cns = pkgo_row(self);
-        char *ckey = pkgo_row(self);
-        char *cval = pkgo_row(self);
+        char *cname = pkgo_row(arena);
+        char *cpub = pkgo_row(arena);
+        char *cver = pkgo_row(arena);
+        char *cns = pkgo_row(arena);
+        char *ckey = pkgo_row(arena);
+        char *cval = pkgo_row(arena);
         char *cp, *ck, *cv, *cq;
         /* S1a-0 C2k: the walk queue holds one exact-size owned path per entry;
            it still grows from 32 slots, there is no 512-byte field any more. */
@@ -1498,7 +1591,7 @@ impl PlannerOps for ct_InstallPlanner {
         struct dirent *ce;
         struct stat cst;
         FILE *cf;
-        (void)self;
+        (void)arena;
 
         cline = 0;
         clinecap = 0;
@@ -1512,13 +1605,13 @@ impl PlannerOps for ct_InstallPlanner {
         if (argc > 1 && strcmp(argv[0], "check") == 0) {
             for (ai = 2; ai < argc; ai++) {
                 if (strcmp(argv[ai], "-h") == 0 || strcmp(argv[ai], "--help") == 0) {
-                    printf("usage: %s pkg check <dir>\n", self->prog);
+                    printf("usage: %s pkg check <dir>\n", arena->prog);
                     printf("  read-only: PK-1 ct.pkg, PK-2 name/publisher/version/ns-root,\n");
                     printf("  PK-5 ns-root shape, PK-8 no absolute -I in the package tree\n");
                     return 0;
                 }
                 if (strcmp(argv[ai], "-v") == 0 || strcmp(argv[ai], "--version") == 0) {
-                    printf("%s v%s\n", self->prog, self->version);
+                    printf("%s v%s\n", arena->prog, arena->version);
                     return 0;
                 }
                 if (argv[ai][0] == '-') {
@@ -1527,10 +1620,10 @@ impl PlannerOps for ct_InstallPlanner {
                 }
             }
             if (argc != 2) {
-                fprintf(stderr, "usage: %s pkg check <dir>\n", self->prog);
+                fprintf(stderr, "usage: %s pkg check <dir>\n", arena->prog);
                 return 1;
             }
-            cpath = pkg_pathf(self, "%s/ct.pkg", argv[1]);
+            cpath = pkg_pathf(arena, "%s/ct.pkg", argv[1]);
             if (!cpath) return 1;
             cf = fopen(cpath, "r");
             if (cf == NULL) {
@@ -1538,7 +1631,7 @@ impl PlannerOps for ct_InstallPlanner {
                 return 1;
             }
             cname[0] = 0; cpub[0] = 0; cver[0] = 0; cns[0] = 0;
-            while (pkgo_text_fgets(self, &cline, &clinecap, cf) == 1) {
+            while (pkgo_text_fgets(arena, &cline, &clinecap, cf) == 1) {
                 cp = cline;
                 while (*cp == ' ' || *cp == '\t') cp++;
                 if (*cp == '#' || *cp == '\n' || *cp == '\r' || *cp == 0) continue;
@@ -1580,7 +1673,7 @@ impl PlannerOps for ct_InstallPlanner {
                 fprintf(stderr, "ctc: ns-root '%s' must be a relative path without '..'\n", cns);
                 return 1;
             }
-            cdir = pkg_pathf(self, "%s/%s", argv[1], cns);
+            cdir = pkg_pathf(arena, "%s/%s", argv[1], cns);
             if (!cdir) return 1;
             if (stat(cdir, &cst) != 0 || !S_ISDIR(cst.st_mode)) {
                 fprintf(stderr, "ctc: ns-root '%s' of '%s/%s' is not a directory\n", cdir, cpub, cname);
@@ -1592,7 +1685,7 @@ impl PlannerOps for ct_InstallPlanner {
                 fprintf(stderr, "ctc: out of memory\n");
                 return 1;
             }
-            cqueue[cqt] = pkgo_text_dup(self, argv[1]);
+            cqueue[cqt] = pkgo_text_dup(arena, argv[1]);
             if (!cqueue[cqt]) return 1;
             cqt++;
             while (cqh < cqt && !cfound) {
@@ -1605,7 +1698,7 @@ impl PlannerOps for ct_InstallPlanner {
                             || strcmp(ce->d_name, "issues") == 0
                             || strcmp(ce->d_name, "battle") == 0
                             || strcmp(ce->d_name, "test") == 0) continue;
-                        cpath = pkg_pathf(self, "%s/%s", cqueue[cqh], ce->d_name);
+                        cpath = pkg_pathf(arena, "%s/%s", cqueue[cqh], ce->d_name);
                         if (!cpath) continue;
                         if (stat(cpath, &cst) != 0) continue;
                         if (S_ISDIR(cst.st_mode)) {
@@ -1613,7 +1706,7 @@ impl PlannerOps for ct_InstallPlanner {
                                 fprintf(stderr, "ctc: out of memory\n");
                                 return 1;
                             }
-                            cqueue[cqt] = pkgo_text_dup(self, cpath);
+                            cqueue[cqt] = pkgo_text_dup(arena, cpath);
                             if (!cqueue[cqt]) return 1;
                             cqt++;
                             continue;
@@ -1624,7 +1717,7 @@ impl PlannerOps for ct_InstallPlanner {
                             continue;
                         cf = fopen(cpath, "r");
                         if (cf == NULL) continue;
-                        while (pkgo_text_fgets(self, &cline, &clinecap, cf) == 1) {
+                        while (pkgo_text_fgets(arena, &cline, &clinecap, cf) == 1) {
                             for (cp = cline; (cp = strstr(cp, "-I")) != NULL; cp += 2) {
                                 if (cp != cline && cp[-1] != ' ' && cp[-1] != '\t'
                                     && cp[-1] != '"' && cp[-1] != '\'') continue;
@@ -1651,7 +1744,7 @@ impl PlannerOps for ct_InstallPlanner {
 
         for (ai = 0; ai < argc; ai++) {
             if (strcmp(argv[ai], "-h") == 0 || strcmp(argv[ai], "--help") == 0) {
-                printf("usage: %s install [--force]\n", self->prog);
+                printf("usage: %s install [--force]\n", arena->prog);
                 printf("  verify the store against ct.lock and print the suggested build command\n");
                 printf("  --force  install even when a package 'requires' this compiler version\n");
                 return 0;
@@ -1661,7 +1754,7 @@ impl PlannerOps for ct_InstallPlanner {
                 continue;
             }
             if (strcmp(argv[ai], "-v") == 0 || strcmp(argv[ai], "--version") == 0) {
-                printf("%s v%s\n", self->prog, self->version);
+                printf("%s v%s\n", arena->prog, arena->version);
                 return 0;
             }
             if (argv[ai][0] == '-') {
@@ -1671,10 +1764,14 @@ impl PlannerOps for ct_InstallPlanner {
             fprintf(stderr, "ctc: unexpected argument '%s'\n", argv[ai]);
             return 1;
         }
-        return pkgo_install(self, self->prog);
+        return self->install( arena->prog);
     }
-int pkg_migrate(const char *prog)
+int migrate(const char *prog)
 {
+        struct Pkg *arena;
+
+        arena = self->arena;
+
     FILE *f;
     char *line;
     int linecap, fr;
@@ -1688,7 +1785,7 @@ int pkg_migrate(const char *prog)
     const char *publisher;
     char *nsroot, *src, *store;
     char dig[80], cdig[80];
-    char *name = pkgo_row(&g_pkg);
+    char *name = pkgo_row(arena);
     char ver[32], typ[16], commit[64];
     struct stat st;
 
@@ -1728,7 +1825,7 @@ int pkg_migrate(const char *prog)
     }
     nrow = 0;
     rc = 0;
-    while ((fr = pkgo_text_fgets(&g_pkg, &line, &linecap, f)) == 1) {
+    while ((fr = pkgo_text_fgets(arena, &line, &linecap, f)) == 1) {
         char *tok[12];
         char *p;
         int ntok, w;
@@ -1754,7 +1851,7 @@ int pkg_migrate(const char *prog)
         commit[0] = 0;
         if (strcmp(typ, "git") == 0) snprintf(commit, sizeof commit, "%s", tok[3]);
         snprintf(dig, sizeof dig, "%s", tok[ntok - 1]);
-        src = pkg_pathf(&g_pkg, "./vendor/%s", name);
+        src = pkg_pathf(arena, "./vendor/%s", name);
         if (!src) {
             rc = 1;
             continue;
@@ -1764,7 +1861,7 @@ int pkg_migrate(const char *prog)
             rc = 1;
             continue;
         }
-        if (pkgo_read_manifest(&g_pkg, src, &mname, &mver, &deps) != 0) {
+        if (pkgo_read_manifest(arena, src, &mname, &mver, &deps) != 0) {
             pkg_deps_free(&deps);
             fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", src);
             rc = 1;
@@ -1782,7 +1879,7 @@ int pkg_migrate(const char *prog)
             rc = 1;
             continue;
         }
-        if (pkgo_dir_digest(&g_pkg, src, cdig, sizeof cdig) != 0
+        if (pkgo_dir_digest(arena, src, cdig, sizeof cdig) != 0
             || strcmp(cdig, dig) != 0) {
             fprintf(stderr, "ctc: '%s' does not match ct.lock\n", name);
             rc = 1;
@@ -1902,4 +1999,5 @@ int pkg_migrate(const char *prog)
     (void)i;
     (void)prog;
     return 0;
+}
 }
