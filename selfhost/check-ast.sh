@@ -5384,6 +5384,17 @@ for f in test/ast/errors/*.ct; do
     fi
 done
 
+# TEST-28 FR-09: the positioned regex above proves *a* diagnostic; it does not
+# pin which one. The probe re-runs the same corpus with `--diag-codes` and
+# compares the appended code (and, for key diagnostics, the wording) against
+# test/ast/errors/diag-codes.tsv, so a diagnostic-code drift is red instead of
+# an invisible message change.
+if sh test/ast/test28_diag_codes.sh "$work/ct-ast" >"$work/t28codes.out" 2>&1; then
+    ok "TEST-28 diag codes ($(tail -1 "$work/t28codes.out"))"
+else
+    bad "TEST-28 diag codes" "$(head -8 "$work/t28codes.out")"
+fi
+
 # SH-124: a cast target is classified after the type reader -- scalar, pointer,
 # enum and function-pointer typedefs stay legal; struct/union/array/function and
 # unknown targets are refused at the cast's `(` in compile, check and
