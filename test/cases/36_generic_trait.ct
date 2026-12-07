@@ -37,6 +37,9 @@ int main(void)
     Countdown c = { .cur = 2 };
     Pair<int> p = { .v = 9 };
 
-    printf("%d %d %d\n", step<Countdown>(c), step<Pair<int>>(p), c.next());
+    int a = step<Countdown>(c);
+    int b = step<Pair<int>>(p);
+    int d = c.next();
+    printf("%d %d %d\n", a, b, d);
     return 0;
 }

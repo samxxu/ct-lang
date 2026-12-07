@@ -11,7 +11,10 @@ int main(void)
     v.push(4);
     v.push(5);
     v.set(0, 40);
-    printf("vec %d %d %d\n", v.len(), v.get(0), v.pop());
+    int vlen = v.len();
+    int vget = v.get(0);
+    int vpop = v.pop();
+    printf("vec %d %d %d\n", vlen, vget, vpop);
     m.h = 0;
     m.put(1, 10);
     m.put(2, 20);

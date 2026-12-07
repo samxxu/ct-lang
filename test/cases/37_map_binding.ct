@@ -37,7 +37,10 @@ int main(void)
     uart2.fd = 7;
     a = uart1;
     b = uart2;
-    printf("%d %d %d %d\n", a.send("xx", 2), b.send("xxx", 3),
-           uart1.sent, uart2.sent);
+    int ar = a.send("xx", 2);
+    int br = b.send("xxx", 3);
+    int s1 = uart1.sent;
+    int s2 = uart2.sent;
+    printf("%d %d %d %d\n", ar, br, s1, s2);
     return 0;
 }
