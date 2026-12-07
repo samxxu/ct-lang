@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-2`（无 phase 号、不占 MINOR） |
-| 状态 | **W9 完成（2026-12-07，D-054 accepted）；W10 完成（2026-12-07）；W11–W12 未开工** |
+| 状态 | **W9 完成（2026-12-07，D-054 accepted）；W10 完成（2026-12-07）；W11 完成（2026-12-07）；W12 未开工** |
 | 性质 | REF-1 的续波：完成 D-045 §4 剩余的生成头收窄与真双实例；内部重构，不新增语言特性、不改 C ABI、不改用户可见行为 |
 | 目标 | `Symbols` 生成头外部函数 112 → ≤10；22 个全局 registry 归 host/session；74 个角色入口 / 1,565 处角色调用迁移（D-052 记「约 2,014」为规划近似值）；收口后回到全量 DoD |
 | 范围 | W9 ADR → W10 registry / 真双实例 → W11 角色入口迁移 → W12 收口 |
@@ -16,7 +16,8 @@
 | 前身 | [REF-1 卡](ref1-workstream.md) §2.1（W9–W12 与 E5-8 已于 2026-12-07 移出）· [REF-1 路线](selfhost-refactor-roadmap.md) |
 
 > **状态口径**：W9 完成 ADR 与基线（[D-054](../decisions/D-054.md)，2026-12-07）；
-> W10 完成 registry 归 host 与真 `symbols_new`（2026-12-07）；W11–W12 未开工，不声称已交付。`v1.3.4` 不是预留号，不写入任何版本落点。
+> W10 完成 registry 归 host 与真 `symbols_new`（2026-12-07）；W11 完成 74 入口→9 session
+> facade 与 6 记录方法收口（2026-12-07，`--externals` 90→10）；W12 未开工。`v1.3.4` 不是预留号，不写入任何版本落点。
 > REF-1 的完成口径见 [REF-1 卡](ref1-workstream.md)、
 > [D-052](../decisions/D-052.md) 与 [D-053](../decisions/D-053.md)。
 
@@ -63,7 +64,7 @@ E5-8 在本文件重编为 E6-1…E6-4，REF-1 的 E5-1…E5-7 不变。
 | --- | --- | --- | --- | --- |
 | W9 | **完成（2026-12-07）**：替代 SH-126 B3 的设计 ADR [D-054](../decisions/D-054.md)：表句柄/会话取代“每方法一个 `pub` 入口”；冻结回滚边界、112 基线、10 facade 映射与 1,565 调用点清单 | D-054 accepted；`test/ref1/check_ref2_w9.py` rc=0（112/25/`sym_layout` 与 10 facade 在案）；W10 的 registry 所有权写清；W9 未改源码/版本 | S | `no-test: 纯文档 ADR + 基线夹具，无可执行行为（T-7 例外，ARCH/EDITOR 记录式 2026-12-07 签；REVIEW 自然人在线待）` |
 | W10 | **完成（2026-12-07）**：22 个全局 registry → `Symbols.registries`（`TmplReg`/`InstReg`/`ImplReg`/`AdtReg` 四个 ≤10 方法记录）；`symbols_new` + 内部 `sym_host_free`（不新增头文件入口）；299 处 registry 调用改走 `sym_adt_of(sym)->regs`；10 处外部 `symbols_get` 线程化后删除旧槽位 | `--two-instance` 29 行（新增 4 个 registry 夹具）；5 个真实夹具两实例并存且行表不别名；`--externals` W10 后 90（D-052 基线由 112 下调为 90；只降不升）（22 registry 移除 + `symbols_new` 净 0）；REF-1 159 passed | M | `test(ref2): W10 红`（基线 `95466bc55`）+ 实现提交；负例（同址/只构造一个）在 `module_check --selftest` 红 |
-| W11 | 74 个角色入口按表迁移（scope/type/fn/adt/alias…，B1–B6）＋ 6 个零调用记录方法去 `pub`；1,565 处角色调用 / 40 单元 | 每表红/绿、可单独 revert；旧 9 个 `sym_*_of` 由 9 个 session facade 同批替换；`--externals` Symbols 由 90 单调降到 **10**（E6-3） | M（按表切 S） | 每表先红（旧入口未迁/计数不降），再绿（调用点清零/计数下降）；不得整批重写 |
+| W11 | **完成（2026-12-07）**：74 个角色入口按表迁移（scope/type/fn/adt/alias…，B1–B6）＋ 6 个零调用记录方法去 `pub`；1,565 处角色调用 / 40 单元 | 每表红/绿、可单独 revert；旧 9 个 `sym_*_of` 由 9 个 session facade 同批替换；`--externals` Symbols 由 90 单调降到 **10**（E6-3） | M（按表切 S） | 每表先红（旧入口未迁/计数不降），再绿（调用点清零/计数下降）；不得整批重写 |
 | W12 | 工具/夹具/D-045/J-1/REF-1/REF-2 收口；全量 DoD；`--externals` cap 10 + 只降不升基线 | `--externals` 6/5/10；`--two-instance` 真构造；check-all / seed 两轮 / goldens / J-7 / REF-1 / pkg / sanitizer 全绿 | M | 按 W10/W11 的红证继承；收口只贴复跑输出 |
 
 ### 3.1 波内切分原则
@@ -126,6 +127,29 @@ E5-8 在本文件重编为 E6-1…E6-4，REF-1 的 E5-1…E5-7 不变。
   仍 25、`symbols_get`/`g_tmpls` 仍在、types.tsv 无 4 个 session 行。
 - 原始输出与 rc 见该提交正文；实现提交 `refactor(ref2): W10 绿` 后同一
   命令 rc=0。
+
+### 3.5 W11 记录（2026-12-07，完成）
+
+- **交付**：B1–B5 按表撤掉 74 个角色入口（B1 type/bares 11、B2 fn 10、
+  B3 scope 21、B4 alias 9、B5 adt+ct_* 23），调用点改为
+  `struct <Session> *h = symbols::sym_<session>(sym); h->method(...)`；
+  9 个旧 `sym_*_of` 同批换成 9 个 session facade；B6 把 6 个记录方法
+  改为 `pub trait`（`MethodSigOps`/`FieldRowOps`）并把 `TypeAliasOps`
+  移到 `AliasExport`（B4）。
+- **计数**：`--externals` Symbols 90 → B1 79 → B2 69 → B3 48 → B4 39 →
+  B5 16 → B6 **10**（E6-3 达成）；`--opaque` Symbols methods 9 → 0；
+  `--two-instance` 29 → 30（新增 `AliasExport` 夹具）。
+- **工具/夹具**：`tools/sym_layout_check.py` 改为 session facade 口径
+  （按批 pending/complete/torn、已退休入口 0 调用、消费者不读 host 字段，
+  5 条 selftest 负例）；新增 `test/ref1/check_ref2_w11.py`（`--expect`/
+  `--require-all`）；W9/W10/D-052 夹具按 10/30 更新；
+  `check_symbols_methods` 的 `StructOps` 上限按 D-050 取 12。
+- **红证**：每批 `test(ref2): W11 B<n> 红` 是 `refactor(ref2): W11 B<n> 绿`
+  的父提交，红证为 `check_ref2_w11.py --expect B<n>` 的失败输出。
+- **门禁**：seed 重钉两轮逐字节、`--externals` 6/5/10 rc=0、goldens 25/25、
+  REF-1 全绿、check-all 10。
+- **未做**：W12 的工具 cap/只降不升基线、D-045/J-1/REF-1/REF-2 收口文档；
+  版本仍 1.3.3，未 bump/tag/push。
 
 ## 4 退出判据
 
