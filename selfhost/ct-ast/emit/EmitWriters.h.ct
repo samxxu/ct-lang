@@ -1068,7 +1068,11 @@ pub int hoist_scan(struct Emitter *self, int n, int top)
                         return -1;
                     }
                     (*ast::arena_node(self->env.arena, chain[i])).text3 = source::ct_internf("_ct_tmp%d", self->into.ntmp);
-                    if (!(*ast::arena_node(self->env.arena, chain[i])).text3) return self->fail("out of memory");
+                    if (!(*ast::arena_node(self->env.arena, chain[i])).text3) {
+                        /* SH-141: this exit owns `chain` as well. */
+                        free(chain);
+                        return self->fail("out of memory");
+                    }
                     self->into.ntmp++;
                     self->hoist.hoist_calls[self->hoist.nhoist] = chain[i];
                     self->hoist.nhoist++;

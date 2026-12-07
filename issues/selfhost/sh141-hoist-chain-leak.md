@@ -55,3 +55,28 @@ FAIL sh141: hoist_scan leaks chain when ct_internf fails
   - the ct_internf null check is not a block; no cleanup is possible before the return
 rc=1
 ```
+
+## 处置（DEV，2026-12-08）
+
+`fixed` 主张：`hoist_scan` 的 `ct_internf("_ct_tmp%d")` 空返回分支在返回
+前 `free(chain)`，与 `ensure_hoist_capacity` 失败、成功路径一致。正常
+hoist 输出与临时名编号不变。
+
+改动：`selfhost/ct-ast/emit/EmitWriters.h.ct`；重生成
+`bootstrap/ct-ast/EmitWriters.c` 与 `bootstrap/MANIFEST.sha256`。
+
+绿证：
+
+```console
+$ sh test/ast/sh141_hoist_chain_oom.sh
+ok   sh141: hoist_scan frees chain on the ct_internf failure path
+rc=0
+$ bash selfhost/check-goldens-ast.sh .temp/build/ct-ast-sh141-wrap
+check-goldens-ast: 33/33
+check-emit-goldens: 4/4
+$ bash selfhost/check-seed.sh
+check-seed: OK (122 .c + 124 .h, two rebuild rounds byte-identical, hand-edit negative red)
+```
+
+同一探针用修前源码（`SH141_SRC` 指向 `5b81e0a0d` 的 `EmitWriters.h.ct`）
+仍红，红/绿对应同一断言。
