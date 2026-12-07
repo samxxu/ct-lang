@@ -1,0 +1,43 @@
+// 29: generics — a template is monomorphised per argument; a user generic
+// struct gets one ordinary C layout and one static method set per instance.
+
+T larger<T>(T a, T b)
+{
+    if (a > b) {
+        return a;
+    }
+    return b;
+}
+
+struct Pair<T> {
+    T a;
+    T b;
+}
+
+impl<T> Pair<T> {
+    T big()
+    {
+        if (self->a > self->b) {
+            return self->a;
+        }
+        return self->b;
+    }
+    T sum()
+    {
+        return self->a + self->b;
+    }
+}
+
+int main(void)
+{
+    Pair<int> p;
+    Pair<double> q;
+
+    p.a = 3;
+    p.b = 9;
+    q.a = 1.5;
+    q.b = 2.5;
+    printf("%d %d %d\n", larger<int>(3, 9), p.big(), p.sum());
+    printf("%.2f %.2f %.2f\n", larger<double>(2.5, 1.75), q.big(), q.sum());
+    return 0;
+}

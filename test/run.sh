@@ -46,7 +46,7 @@ for f in test/cases/*.ct; do
     fi
     n=$((n+1))
 done
-[ "$n" -eq 25 ] && ok "all 25 test/cases compile and pass cc" || bad "test/cases" "$n/25"
+[ "$n" -eq 35 ] && ok "all 35 test/cases compile and pass cc" || bad "test/cases" "$n/35"
 
 echo "== end-to-end example =="
 if "$TMP/ct" build examples/01_greeter/greeter.ct -o "$TMP/greet" >"$TMP/greet.log" 2>&1 \

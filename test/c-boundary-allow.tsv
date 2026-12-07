@@ -135,6 +135,7 @@ test/cases/17_heap.ct	C heap interop (malloc/free/qsort/... are the behaviour un
 test/cases/17_heap.ct	C heap interop corpus case (malloc/free)
 test/cases/25_rvalue_receiver.ct	C heap interop (malloc/free/qsort/... are the behaviour under test)
 test/cases/25_rvalue_receiver.ct	C heap interop corpus case (malloc/free)
+test/cases/33_own_drop.ct	C heap interop (malloc/free are the ownership behaviour under test)
 test/ir/lir/c7_autodrop_model.ct	C heap interop (malloc/free/qsort/... are the behaviour under test)
 test/hardware/t22s/prog.ct	board C ABI interop (DMA/USART register names and the board headers are the fixture subject)
 test/modules/autodrop/prog.ct	C heap interop (malloc/free/qsort/... are the behaviour under test)

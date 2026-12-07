@@ -1,0 +1,33 @@
+// 34: `loop(n)`, `loop(a..b)`, `foreach` over a `Vec`, with `break` and
+// `continue`; `i` is the index and `item` the value copy.
+
+int main(void)
+{
+    Vec<int> v;
+    int sum = 0;
+
+    v.h = 0;
+    v.push(1);
+    v.push(2);
+    v.push(3);
+    v.push(4);
+    loop(3) {
+        printf("n%d ", i);
+    }
+    printf("\n");
+    loop(2..5) {
+        printf("r%d ", i);
+    }
+    printf("\n");
+    foreach (v) {
+        if (item == 2) {
+            continue;
+        }
+        if (item == 4) {
+            break;
+        }
+        sum = sum + item;
+    }
+    printf("sum %d len %d\n", sum, v.len());
+    return 0;
+}

@@ -1,0 +1,31 @@
+// 31: closures — a literal fills the `(fn, env)` pair, capture happens at the
+// creation point, and a loop snapshot keeps that round's counter.
+
+static int fold(int (*fn)(void *env, int acc, int x), void *env, int n)
+{
+    int acc = 0;
+
+    loop(n) {
+        acc = fn(env, acc, i + 1);
+    }
+    return acc;
+}
+
+int main(void)
+{
+    int factor = 3;
+    int limit = 1;
+    int (*mul)(int acc, int x) = (int acc, int x) => acc + x * factor;
+    int (*cap)(int acc, int x) = (int acc, int x) => acc + x + limit;
+
+    limit = 100;
+    printf("mul %d\n", fold(mul, 3));
+    printf("cap %d\n", fold(cap, 3));
+    printf("lit %d\n", fold((int acc, int x) => acc + x, 3));
+    loop(3) {
+        int (*snap)(int x) = (int x) => x + i * 10;
+
+        printf("snap %d\n", snap(1));
+    }
+    return 0;
+}

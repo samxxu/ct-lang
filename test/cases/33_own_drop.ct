@@ -1,0 +1,33 @@
+// 33: `own` + `Drop` — delete releases explicitly, and an owner that leaves
+// its scope is dropped at the closing brace.
+
+#include <stdlib.h>
+
+struct Res {
+    int id;
+} use Drop;
+
+impl Drop for Res {
+    void drop() {
+        printf("drop %d\n", self->id);
+    }
+}
+
+static void scope(void)
+{
+    own Res *b = malloc(sizeof(struct Res));
+
+    b->id = 2;
+    printf("scope\n");
+}
+
+int main(void)
+{
+    own Res *a = malloc(sizeof(struct Res));
+
+    a->id = 1;
+    delete a;
+    scope();
+    printf("done\n");
+    return 0;
+}
