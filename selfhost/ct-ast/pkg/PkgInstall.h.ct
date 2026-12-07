@@ -455,6 +455,12 @@ pub int pkg_migrate(const char *prog);
             if (pl == 0) return -1;
             memcpy(publisher, spec, pl);
             publisher[pl] = 0;
+        } else if (!slash && !strstr(spec, "://") && !strstr(spec, "@")) {
+            /* PKG-27: a bare name resolves through CT_REGISTRY (default
+               https://github.com/ct-pkg). Official packages are stored under
+               the `ct` publisher, so the cache key and the official-identity
+               check use `ct` instead of an empty publisher. */
+            memcpy(publisher, "ct", 3);
         }
         url = 0;
         urlcap = 0;
@@ -487,19 +493,6 @@ pub int pkg_migrate(const char *prog);
         if (pkgo_split_spec(self, spec, &path, &range) != 0) return -1;
         ix = self->have_index ? self->index : getenv("CT_INDEX");
         if (pkgo_is_git_ref(self, path)) {
-            if (strchr(path, '/') == NULL && strstr(path, "://") == NULL) {
-                /* No built-in official pins: a bare name has no resolver. */
-                fprintf(stderr,
-                    "ctc: cannot resolve package '%s'\n"
-                    "  this build does not resolve external packages by name;\n"
-                    "  name a git URL, a local directory, or a publisher-qualified\n"
-                    "  package with an explicit index:\n"
-                    "       ct get https://<host>/<publisher>/%s\n"
-                    "       ct get ./path-to-%s\n"
-                    "       ct get --index <file> <publisher>/%s\n",
-                    path, path, path, path);
-                return -1;
-            }
             if (strchr(path, '/') != NULL && strstr(path, "://") == NULL) {
                 const char *leaf = strrchr(path, '/') + 1;
                 if (ix && ix[0]) {

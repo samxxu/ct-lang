@@ -838,6 +838,11 @@ int ct_pkg_pkgo_get_git(struct pkg_Pkg * self, const char * spec, const char * r
         memcpy(publisher, spec, pl);
         publisher[pl] = 0;
     }
+    else     {
+        if ((((!slash) && (!strstr(spec, "://"))) && (!strstr(spec, "@"))))         {
+            memcpy(publisher, "ct", 3);
+        }
+    }
     url = 0;
     urlcap = 0;
     if (ct_pkg_pkgo_git_url(self, spec, (&url), (&urlcap)) != 0)     {
@@ -850,7 +855,7 @@ int ct_pkg_pkgo_get_git(struct pkg_Pkg * self, const char * spec, const char * r
     }
     return ct_pkg_pkgo_fetch_git(self, url, name, publisher, range, NULL, NULL, depth);
 }
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:471 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:477 */
 int ct_pkg_pkgo_get_spec(struct pkg_Pkg * self, const char * spec, const char * base, int depth) {
     char * path;
     char * range;
@@ -873,10 +878,6 @@ int ct_pkg_pkgo_get_spec(struct pkg_Pkg * self, const char * spec, const char * 
     }
     ix = (self->have_index ? self->index : getenv("CT_INDEX"));
     if (ct_pkg_pkgo_is_git_ref(self, path))     {
-        if (((strchr(path, '/') == NULL) && (strstr(path, "://") == NULL)))         {
-            fprintf(stderr, "ctc: cannot resolve package '%s'\n""  this build does not resolve external packages by name;\n""  name a git URL, a local directory, or a publisher-qualified\n""  package with an explicit index:\n""       ct get https://<host>/<publisher>/%s\n""       ct get ./path-to-%s\n""       ct get --index <file> <publisher>/%s\n", path, path, path, path);
-            return (-1);
-        }
         if (((strchr(path, '/') != NULL) && (strstr(path, "://") == NULL)))         {
             const char * leaf = (strrchr(path, '/') + 1);
             if ((ix && ix[0]))             {
@@ -911,7 +912,7 @@ int ct_pkg_pkgo_get_spec(struct pkg_Pkg * self, const char * spec, const char * 
     }
     return ct_pkg_pkgo_get_one(self, full, range, depth);
 }
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:537 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:530 */
 int ct_pkg_pkgo_get_one(struct pkg_Pkg * self, const char * dir, const char * range, int depth) {
     const char * name;
     const char * ver;
@@ -1050,7 +1051,7 @@ int ct_pkg_pkgo_get_one(struct pkg_Pkg * self, const char * dir, const char * ra
     }
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:661 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:654 */
 int ct_pkg_pkgo_remember_dep(struct pkg_Pkg * self, const char * spec) {
     char * buf;
     char * newname = ct_pkg_pkgo_row(self);
@@ -1175,7 +1176,7 @@ int ct_pkg_pkgo_remember_dep(struct pkg_Pkg * self, const char * spec) {
     free(buf);
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:765 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:758 */
 int ct_pkg_pkgo_get(struct pkg_Pkg * self, const char * spec, const char * root) {
     FILE * f;
     char * kept;
@@ -1330,7 +1331,7 @@ int ct_pkg_pkgo_get(struct pkg_Pkg * self, const char * spec, const char * root)
     }
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:915 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:908 */
 int ct_pkg_pkgo_install(struct pkg_Pkg * self, const char * prog) {
     FILE * f;
     DIR * d;
@@ -1604,7 +1605,7 @@ int ct_pkg_pkgo_install(struct pkg_Pkg * self, const char * prog) {
     printf("# lock-format: v2\n");
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1139 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1132 */
 int ct_pkg_pkgo_get_main(struct pkg_Pkg * self, int argc, char * * argv) {
     const char * spec;
     int i;
@@ -1665,7 +1666,7 @@ int ct_pkg_pkgo_get_main(struct pkg_Pkg * self, int argc, char * * argv) {
     }
     return ct_pkg_pkgo_get(self, spec, ".");
 }
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1201 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1194 */
 int ct_pkg_pkgo_install_main(struct pkg_Pkg * self, int argc, char * * argv) {
     int ai;
     char * cdir;
@@ -1926,7 +1927,7 @@ int ct_pkg_pkgo_install_main(struct pkg_Pkg * self, int argc, char * * argv) {
     }
     return ct_pkg_pkgo_install(self, self->prog);
 }
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1398 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1391 */
 int ct_pkg_pkg_migrate(const char * prog) {
     FILE * f;
     char * line;

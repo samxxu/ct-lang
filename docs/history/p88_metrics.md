@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1654 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=151969 io_cap=4096
+     emitted_before=49115 emitted_after=151970 io_cap=4096
      (W6 fn cap `emit_impls` 532→193 + `emit_impls_trait_rows` 207 /
       `emit_impls_inherent_rows` 149 后复测：发射 C 138517 -> 138542
       （+25：两个 static 阶段头/尾）；79 用户语料逐字节、25 goldens 与
@@ -613,6 +613,10 @@
       `program/BuildApi`，`ParseBoundary` 迁入 `semantics`；编译器自身
       发射 C 151261 -> 151293（+32：跨模块调用行与单元 banner 路径；R6-2d 后为 151283，头部 pin 已更新），
       79 用户语料、25 goldens、seed 两轮与 J-7 不变，切片清单仍为 76)
+     (PKG-27 裸名回落 `CT_REGISTRY` 后复测：`pkgo_get_spec` 删除裸名硬错
+      分支，`pkgo_get_git` 对裸名把 publisher 钉成 `ct`（一个 else-if 分支）；
+      编译器自身发射 C 151969 -> 151970（+1 行），79 用户语料、25 goldens、
+      seed 两轮与切片清单（76）不变)
      -->
 
 ## 1 切片清单
