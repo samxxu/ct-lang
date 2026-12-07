@@ -257,7 +257,11 @@ impl DriverOps for Driver {
             if (insrc && !layer_wanted(insrc, bi)) continue;
             prog = -1;
             rr = build::module_find_builtin(self->m, in, base, &cand);
-            if (rr == -2) return -2;
+            /* SH-138: every error exit owns `insrc` too. */
+            if (rr == -2) {
+                if (insrc) free(insrc);
+                return -2;
+            }
             if (rr == 0) {
                 savepath = self->m->path;
                 self->m->path = cand;
@@ -269,6 +273,7 @@ impl DriverOps for Driver {
                     semantics::mem_set_path(self->mem, savepath);
                     grammar::ct_parse_set_path(savepath);
                     symbols::sym_scope(self->sym)->path = savepath;
+                    if (insrc) free(insrc);
                     return -1;
                 }
                 /* v1-PH-2 S9: the built-in layer's units keep their system
@@ -368,6 +373,7 @@ impl DriverOps for Driver {
                             char *exp = (char *)malloc(need + 1);
                             if (!exp) {
                                 free(shimbuf);
+                                if (insrc) free(insrc);
                                 return -1;
                             }
                             used = 0;
@@ -424,6 +430,7 @@ impl DriverOps for Driver {
                 if (prog < 0) {
                     fprintf(stderr, "ctc: the built-in layer failed to parse: %s\n", cand);
                     grammar::ct_parse_report();
+                    if (insrc) free(insrc);
                     return -1;
                 }
             }

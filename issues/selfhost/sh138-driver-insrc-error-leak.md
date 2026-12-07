@@ -60,3 +60,26 @@ STACK OF 1 INSTANCE OF 'ROOT LEAK: <malloc in ct_cli_Driver_cli_DriverOps_load_b
     1 (688K) ROOT LEAK: <malloc in ... load_builtin ...> [704512]
 rc=1
 ```
+
+## 处置（DEV，2026-12-08）
+
+`fixed` 主张：`load_builtin` 的四个错误出口都在返回前释放 `insrc`：
+`module_find_builtin` 的 `-2`、`read_file` 失败、shim 展开 `exp` 分配
+失败、层解析失败；正常出口原有的释放保持不变。正常路径行为（拼接顺序、
+诊断文本、返回值）不变。
+
+改动：`selfhost/ct-ast/cli/Driver.h.ct`；重生成
+`bootstrap/ct-ast/Driver.c` 与 `bootstrap/MANIFEST.sha256`。
+
+绿证：
+
+```console
+$ sh test/ast/sh138_insrc_error_leak.sh .temp/build/ct-ast-sh138
+ok   sh138: no load_builtin allocation leaks on the -2 exit (leaks)
+rc=0
+$ bash selfhost/check-seed.sh
+check-seed: OK (122 .c + 124 .h, two rebuild rounds byte-identical, hand-edit negative red)
+```
+
+`read_file` / shim / parse 三个出口为同一模式（`if (insrc) free(insrc);`），
+由源码逐出口核对；运行探针覆盖普通路径上最易触发的 `-2` 出口。
