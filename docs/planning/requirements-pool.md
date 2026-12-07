@@ -5,6 +5,13 @@
 > **状态词**：`open` / `planned` / `in-phase` / `dormant` / `rejected` / `done`（P-4）。
 > **纪律**：条目只写「做什么、为什么、优先级」，不写实现方案；实现方案在
 > `docs/design/phase*-draft.md`，排期在 `docs/roadmap.md`。
+>
+> **2026-12-07 重排**：`v1-PH-2` 已结项，原挂该 phase 的 `planned` 条目逐条复核：
+> 有测试/源码证据的置 `done`（JSACCESS-1、INDEX-1、FUNCTOR-1、ADT-PATTERN-1、CI-1、
+> CI-2、CAP-1、STRICT-1、TYPE-1、CHARSTR-1、POINTERFREE-1、STRVIEW）；无逐条证据的
+> 退回 `open`（MEM-2）；`REQ-PKG-CSTD-1` 排 1.3.7 A 路；`REQ-ABI-2` 触发式、
+> `REQ-VARARG-SLICE-1` 不进 patch。当前排期见 [roadmap](../roadmap.md) 的
+> `1.3.6` / `1.3.7` 行。
 
 ## REQ-L1 — 自定义类型的 `[]` 下标语法
 
@@ -76,10 +83,10 @@ L4 走契约，L7/L10/L8 拒绝或后置；本池只登记 L1。
 | `what` | 自定义下标的协议匹配从「方法名 + 参数个数」扩展到「方法名 + 参数类型」：同一类型可并存 `get(char *)` 与 `get(int)`，`v["k"]` 与 `v[0]` 各选其版；无匹配时编译期硬错并列出候选签名。 |
 | `why` | 「JS 风格访问」长期目标（`doc["a"]["b"]`、`doc[0]["k"]`）的组成部分。v0-PH-52 的方案 A 只覆盖单层字符串键；实测 `v[0]` 会展开成 `get(0)` 并静默返回空（v0-PH-52 D52-6）。用户 2026-11-15 明确：等语言特性更新完成后要完整实现该目标，**不得砍掉**。 |
 | `priority` | `P1` |
-| `status` | `planned`（`v1-PH-2` S2） |
+| `status` | `done`（`v1-PH-2` S2，2026-11-28 结项；证据：`test/ast/i2_index_*`、`172_vec_subscript_index_ptr`） |
 | `owner` | REQ（待指派） |
-| `last-touched` | 2026-11-25 |
-| `block` | 无（已排 `v1-PH-2` S2；须先于 `REQ-INDEX-1`） |
+| `last-touched` | 2026-12-07 |
+| `block` | 无（已交付，随 `v1-PH-2` 结项） |
 
 ### 验收判据（实现后生效）
 
@@ -110,10 +117,10 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 用户类型在固有 `impl` 中声明 `V get(K)` / `void set(K, V)`（或借用形态 `V *get(K)`）后，`x[k]` 读、`x[k] = v` 写、`*x[k] = v` 借写三种形态都由编译器静态展开为方法调用；同类型可并存不同参数类型的 `get`，实参类型决定选哪一版；`+=` / `++` / `&x[k]` 要么明确支持、要么明确硬错。语言只规定「协议」，不规定缺失/越界语义（由包用 `NULL` 或 `Option<V>` 表达）。 |
 | `why` | v0-PH-52 交付的方案 A 只按「名 + 参数个数 + 非 static」匹配，于是 `char *get(char*)` 存在时 `x[0]` 会静默展开成 `get(0)` 并返回空（D52-6）。下游 ct-json 的 `doc[0]["k"]`、rill-dsl 的容器下标都卡在这一层，今天只能提供 `get_idx(i)` 过渡方法，把容器的调用习惯泄漏进上层 DSL。用户 2026-11-15 拍板「方向是必须支持」。 |
 | `priority` | `P1` |
-| `status` | `planned`（`v1-PH-2` S2） |
+| `status` | `done`（`v1-PH-2` S2，2026-11-28 结项；证据：`test/ast/i2_index_read/write/i2_index_explicit`） |
 | `owner` | REQ（待指派） |
-| `last-touched` | 2026-11-25 |
-| `block` | 无（`v1-PH-2` S2；`REQ-JSACCESS-1` 先落地）；实现于 LIR |
+| `last-touched` | 2026-12-07 |
+| `block` | 无（已交付，随 `v1-PH-2` 结项） |
 
 ### 验收判据（实现后生效）
 
@@ -167,7 +174,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 把 `<BASE>_ABI_HASH` 的折叠对象从「导出函数名」改为「返回类型 + 函数名 + 参数类型」。 |
 | `why` | 现状只哈希名字（[Emitter.h.ct:5321-5329](../../selfhost/ct-ast/emit/Emitter.h.ct#L5321-L5329)），签名变化不可见；改为签名后，返回类型 / 参数类型 / 参数个数 / `const` 变化都能改变哈希值。改动约 10 行 + 1 个 golden。**仅当需要下游用 `#if` 做编译期 pin 时才做**，否则以 `REQ-ABI-1` 的「重新生成 + 归一化 diff」为准。 |
 | `priority` | `P2` |
-| `status` | `open` |
+| `status` | `open`（触发式；**不排 1.3.6 / 1.3.7**，等下游 `#if` pin 需求出现再做） |
 | `owner` | REQ（待指派） |
 | `last-touched` | 2026-11-14 |
 | `block` | 触发式：出现下游 `#if` 编译期 pin 需求才做；`v1-PH-2` 不排 stage |
@@ -235,12 +242,12 @@ v0-PH-52 的 D52-6 指向本条。
 | **证据锚点** | [language-spec.md:2206-2207](../language-spec.md#453-可选类型检查-ct-check---typesphase-32)（「`ct build` / `ct compile` 不进入这些判定」）；`check-goldens.sh`（已随 L1/L2 退役）（逐字节 golden）；`check-archive.sh`（已随 L1/L2 退役）（归档 oracle 逐字节 compare）；已知假阳性 `examples/18_generic_string_table/generic_string_table.ct:103`（由 `docs/phases/v0-PH-45/card.md` S1 先修）。 |
 | **影响** | 461 语料 rc 与 `test/cases/*.expected.c` 全量重生成；`check-archive` 的 ratchet 口径变化；仓库方法论从「opt-in 检查」改为「默认严格」。 |
 | **建议做法** | 等 `docs/phases/v0-PH-45/card.md` S1 落地、`--types` 在 40 个 example 上干净后，再按「CLI / 严重级 / golden 重生成 / 语料平价」拆 3–5 个切片评估；不在 43 / 45 内夹带。**同一要求另有一半已被覆盖**：默认路径不得以 rc=0 写出 `cc` 拒收的 C、`--types` 判得出的错必须与默认路径同判据——这是对 v0-PH-43 收口（`v0.43.0`）复查后确认的既有事实，`err:` 分支已硬错；剩余面是普通赋值 / `return` / 容器的全量判定。见 `docs/phases/v0-PH-45/card.md` §0.3。 |
-| **当前判定** | **已排 `v1-PH-2` S7**；先取得 FP=0 证据，再分切片推进。 |
+| **当前判定** | **已交付**（`v1-PH-2` S7，2026-11-28 结项）：普通 build 的 `types_level` 默认 1，`--check-level=off` 仍可逃生。 |
 | `priority` | `P2` |
-| `status` | `planned`（`v1-PH-2` S7） |
+| `status` | `done`（`v1-PH-2` S7；证据 `Module.h.ct:2100-2105` 默认 `types_level=1`） |
 | `owner` | REQ（待指派） |
-| `last-touched` | 2026-11-25 |
-| `block` | 依赖 `--types` 在 40 个 example 上的 FP=0 证据；默认策略需用户单独签字；不依赖 IR。**证据基线**见 [s7-evidence-baseline](s7-evidence-baseline.md)（2026-11-26：`--types` 新增 0 条，11 个非零文件全是既有 check 诊断） |
+| `last-touched` | 2026-12-07 |
+| `block` | 无（已交付） |
 
 ## REQ-MEM-1 — 基于 CFG 的所有权 / 资源数据流分析
 
@@ -269,12 +276,12 @@ v0-PH-52 的 D52-6 指向本条。
 | **最小可行形态** | 单元内、**一层调用**的写入摘要：被调函数若把某个形参写入全局 / 字段 / 容器，则该形参必须标 `borrow`，否则调用点硬错；函数指针与递归走保守放行；不做跨单元、不做完整生命周期。量级 300–600 行 + 夹具。 |
 | **为什么不进 43 / 45** | v0-PH-43 只判 `return err:` 载荷可赋值；v0-PH-45 只做闭包 `return` 跳过与指针基类型 / 层数判据。二者都不引入「写入摘要」这一新判定族，也不需要新符号表；硬塞会把两个小相扩成类型系统相。 |
 | **建议做法** | 等 43 / 44 / 45 收口后单独立项；先只做单元内一层摘要，跨单元与完整 lifetime 继续留在池里。 |
-| **当前判定** | **已排 `v1-PH-2` S7**（单元内一层写入摘要）。 |
+| **当前判定** | `v1-PH-2` S7 已结项，但池内未留逐条写入摘要证据；2026-12-07 复核列为待确认。 |
 | `priority` | `P2` |
-| `status` | `planned`（`v1-PH-2` S7） |
+| `status` | `open`（原挂 `v1-PH-2` S7；结项未留逐条证据，复核后置 `done` 或重排） |
 | `owner` | REQ（待指派） |
-| `last-touched` | 2026-11-25 |
-| `block` | 无（用 S1 的清理 CFG 做单元内一层写入摘要；跨单元不做）。**用例矩阵**见 [s7-evidence-baseline](s7-evidence-baseline.md) §5（P1–P6 / N1–N6 / D1–D2） |
+| `last-touched` | 2026-12-07 |
+| `block` | 需按 [s7-evidence-baseline](s7-evidence-baseline.md) §5 矩阵复跑，确认是否已交付 |
 
 ## REQ-CI-1 — `nightly.yml` 缺 TSan job，与脚本 / 卡片口径不一致
 
@@ -285,12 +292,12 @@ v0-PH-52 的 D52-6 指向本条。
 | **证据锚点** | [nightly.yml:12-33](../../.github/workflows/nightly.yml#L12-L33)（仅 sanitizers + fuzz）；[check-tsan.sh:6-7](../../selfhost/check-tsan.sh#L6-L7)（「The nightly workflow runs it on Linux」）；[phase41-draft.md:240](../phases/v0-PH-41/card.md#L240)、[phase41-draft.md:324](../phases/v0-PH-41/card.md#L324)（R7「nightly Linux job」）。 |
 | **影响** | TSan 实际未在 CI 执行；文档与 CI 事实不一致，读者会误以为并发回归有人守。 |
 | **建议做法** | 二选一：① 在 `nightly.yml` 增加 ubuntu + `-fsanitize=thread` 的 tsan job；② 把脚本与 v0-PH-41 卡改成「TSan 仅本地手动跑」。**本轮只记录，不动 CI / 不动脚本 / 不改卡。** |
-| **当前判定** | **已排 `v1-PH-2` S0**；默认补 TSan job（另一选项为改口径），待所有者确认。 |
+| **当前判定** | **已交付**（`v1-PH-2` S0）：`nightly.yml` 有独立 `tsan` job。 |
 | `priority` | `P1` |
-| `status` | `planned`（`v1-PH-2` S0；纯 CI 不 bump） |
+| `status` | `done`（`v1-PH-2` S0；证据 `.github/workflows/nightly.yml` 的 `tsan` job） |
 | `owner` | REQ（待指派） |
-| `last-touched` | 2026-11-25 |
-| `block` | 默认补 TSan job（另一选项为改口径）；需所有者确认；不占版本位 |
+| `last-touched` | 2026-12-07 |
+| `block` | 无（已交付） |
 
 ## REQ-CI-2 — ASAN 默认配置看不到栈上悬垂（`detect_stack_use_after_return`）
 
@@ -301,12 +308,12 @@ v0-PH-52 的 D52-6 指向本条。
 | **证据锚点** | [check-sanitizers.sh:14-24](../../selfhost/check-sanitizers.sh#L14-L24)（Leak 关闭说明，无栈逃逸选项）；[language-spec.md:1497-1498](../language-spec.md#440-borrow-与-handbackphase-5-续仅-ct-ast)（borrow 逃逸未覆盖）。 |
 | **影响** | 「CI 有 ASAN」不等于「栈悬垂有人管」；提案最担心的那类悬垂目前只有手工开选项才可见。 |
 | **建议做法** | 先在 nightly 加一个独立 job / 步骤，固定 `ASAN_OPTIONS=detect_stack_use_after_return=1:detect_leaks=0` 跑现有语料，评估噪声与耗时；稳定后再决定是否并入 `check-sanitizers.sh`。 |
-| **当前判定** | **已排 `v1-PH-2` S0**（nightly 独立 job）；先测噪声，不占硬门禁。 |
+| **当前判定** | **已交付**（`v1-PH-2` S0）：`check-sanitizers.sh` 已固定 `detect_stack_use_after_return=1`。 |
 | `priority` | `P2` |
-| `status` | `planned`（`v1-PH-2` S0；纯 CI 不 bump） |
+| `status` | `done`（`v1-PH-2` S0；证据 `selfhost/check-sanitizers.sh:42`） |
 | `owner` | REQ（待指派） |
-| `last-touched` | 2026-11-25 |
-| `block` | 先测噪声，nightly 独立 job；不占版本位 |
+| `last-touched` | 2026-12-07 |
+| `block` | 无（已交付） |
 
 ## REQ-FUNCTOR-1 — 函子签名糖 `(A,B) => R`
 
@@ -316,10 +323,10 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 为函数/方法参数提供 `(A,B) => R` 的签名糖，等价于现有的函数指针或闭包类型；只做签名书写，不新增调用语义与运行期机制。 |
 | `why` | 指针退场 S4 的最后一档：v0-PH-75 已让闭包进方法实参，但回调签名仍要写完整函数指针类型；S4 因此从 v0 推迟，并在 v1.1 排期文本里失去承接（“v1.1+ Wave 2”）。2026-11-25 所有者裁定并入 `v1-PH-2`。 |
 | `priority` | `P2` |
-| `status` | `planned`（`v1-PH-2` S3） |
+| `status` | `done`（`v1-PH-2` S3，2026-11-28 结项；证据 `test/ast/p3_functor.sh`、`p3_functor_header/`） |
 | `owner` | REQ（待指派） |
-| `last-touched` | 2026-11-25 |
-| `block` | 无；须先出 ADR（与 trait/闭包关系、类型语法、ABI、IDE 展开）；独立于 ADT/检查器，在 LIR 上实施 |
+| `last-touched` | 2026-12-07 |
+| `block` | 无（已交付，随 `v1-PH-2` 结项） |
 
 ## REQ-ADT-PATTERN-1 — ADT 模式扩展（字面量 / 嵌套 / 结构体 / or / 守卫 / 泛型 ADT）
 
@@ -329,10 +336,10 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 在 v0-PH-84 最小 ADT 与 LANG-29 B1–B5 之上，扩展 `match` 模式：字面量模式、嵌套模式、结构体模式、or 模式、守卫，以及泛型 ADT（`enum Option<T>` / `Result<T,E>`）。 |
 | `why` | 这些形态从 v0-PH-84 起就是明确非目标（D3-A），LANG-21 / LANG-29 也再次登记为“v1.1+ 增量提案”；v1.1 只补了递归布局、ADT 方法/下标、payload retain、`map binding` 与表达式 `match`，模式文法与泛型 ADT 仍是欠账。 |
 | `priority` | `P2` |
-| `status` | `planned`（`v1-PH-2` S4–S6） |
+| `status` | `done`（`v1-PH-2` S4–S6，2026-11-28 结项；证据 `test/ast/303_adt_literal_pattern` … `307_adt_guard`） |
 | `owner` | REQ（待指派） |
-| `last-touched` | 2026-11-25 |
-| `block` | 无；顺序固定为 S4 字面量/嵌套/结构体 → S5 or/守卫 → S6 泛型 ADT；泛型 ADT 最后做，需复核布局与 `Box`/`Vec` 互操作 |
+| `last-touched` | 2026-12-07 |
+| `block` | 无（已交付，随 `v1-PH-2` 结项） |
 
 ## REQ-CAP-1 — 容量上限动态化（L0 遗留）
 
@@ -342,10 +349,10 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 把 L0 留下的“固定上限 + 越界硬报错”全部收到形式上限：49 个 `Limits.h.ct` 常量 + 8 个单元内本地常量 + 14 处硬编码；计数类动态倍增到 `CAP_LIMIT=65536`，文本/路径按需到 `TEXT_LIMIT=65536`，arena 到 `NODE_LIMIT=16777216`；只保留深度/错误恢复保护。 |
 | `why` | L0 的固定上限（如 `MAX_METHODS` 64、`MAX_TEXT` 160）会挡住新增方法与长文本，是编译器实现债、不是语言规则；S1a-0 已把计数表改为初始值 + 倍增到形式上限，文本按需到 `TEXT_LIMIT`。策略见 [capacity-limits](capacity-limits.md)。 |
 | `priority` | `P1` |
-| `status` | `planned`（`v1-PH-2` S1a-0） |
+| `status` | `done`（`v1-PH-2` S1a-0，2026-11-26 C1–C4 收口；证据 [capacity-limits](capacity-limits.md)） |
 | `owner` | REQ（待指派） |
-| `last-touched` | 2026-11-25 |
-| `block` | 无；ADT 形态与泛型元数（C3）同批收到形式上限，spec §7 / stable-subset 与实现同一提交 |
+| `last-touched` | 2026-12-07 |
+| `block` | 无（已交付） |
 
 ## REQ-DOGFOOD-1 — selfhost 源码狗粮化（用最新特性压缩 .ct）
 
@@ -394,10 +401,10 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 把 C 边界默认从“Ct 仓四目录 allow、外部 strict”改为**全局 strict**：`selfhost/`、`lib/core/` 迁到 `.m.ct` / shim 边界并零 allow；`examples/`、`test/` 能迁则迁，C 互操作用例显式 allow；manifest 无 `c-boundary` 键改为 strict，`ct migrate` 为旧包写 `c-boundary = allow`；CLI `--c-boundary=allow` 保留。 |
 | `why` | v0-PH-65 的四目录豁免是 pre-1.0 临时安排；selfhost 已不再以 L2 语法为基础，不应直接 `#include` C 库；spec 的“不再自称 C 超集”不等于“Ct 仓永久 allow”。2026-11-25 所有者裁定：这是 V1 欠账，不是 v1.2 新增的颠覆性变更。 |
 | `priority` | `P1` |
-| `status` | `planned`（`v1-PH-2` S9） |
+| `status` | `done`（`v1-PH-2` S9，2026-11-28 结项；证据 `ModuleBoundary.h.ct:59-60`：manifest 无键即 strict） |
 | `owner` | REQ（待指派） |
-| `last-touched` | 2026-11-25 |
-| `block` | 无；依赖 S1 的 LIR（迁移在 LIR 上）与 S7 的类型检查证据。**现数输入**见 [strict-include-audit](strict-include-audit.md)（2026-11-26：819 文件 / 1,078 行，M1–M5） |
+| `last-touched` | 2026-12-07 |
+| `block` | 无（已交付；`selfhost/ct-ast` 与 `lib/core` 各一处显式 allow，见 D-032） |
 
 ## REQ-PRINT-1 — `Str` / `String` 的直接打印入口
 
@@ -452,10 +459,10 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 让日常 `.ct` 代码不再直接写指针：堆单对象、多返回、数组传递、字符串、回调五类场景各有值类型/句柄入口；指针、`own`、`defer`、`errdefer` 保留为逃生通道，不被禁止。 |
 | `why` | 五类日常用途仍要求用户直接管指针与生命周期，和 Ct 的句柄/值类型方向不一致；希望把悬垂与泄漏路径收窄到可文档化、可机检的借用视图契约。 |
 | `priority` | P1 |
-| `status` | `planned`（主体已交付；P-1.3 迁移 lint 已于 2026-11-28 落库） |
+| `status` | `done`（主体与 P-1.3 迁移 lint 均已交付；外部 5 项归 std 包，不占本仓版本） |
 | `owner` | REQ（待指派） |
-| `last-touched` | 2026-11-25 |
-| `block` | 本仓段 J-6 已 29 通过 / 0 缺失 / 0 部分；P-1.3 迁移 lint 三档 dry-run 已落库；外部 5 项归 std 包 |
+| `last-touched` | 2026-12-07 |
+| `block` | 无（本仓段 J-6 已 29 通过 / 0 缺失 / 0 部分） |
 
 > 方向与契约见 [pointer-free-v2](../proposals/pointer-free-v2.md)，裁定见 [D-011](../decisions/D-011.md)，
 > phase 排期见 [pointer-free-phase-plan](pointer-free-phase-plan.md)。实现方案不在本池展开。
@@ -516,10 +523,10 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 让内置层支持 `.m.ct` 宿主映射单元（自动加载 + `core::` import 可解析），把 `std::str::CharStr` 的 trait 与 shim 迁入 `lib/core`，使 `char *` 与 `Str`/`String` 一样零 import 可用；迁移期 core 优先，std 随后删除。 |
 | `why` | `char *` 原语是核心能力，却是外部包提供，而派生类型 `Str`/`String` 在内置层——分层顺序反了，且同一能力有两份实现、两套名字。 |
 | `priority` | P1 |
-| `status` | `planned`（所有者 2026-11-29：**就在 1.2 中实现**，不排后；先搬 core，std 的删除随后同批发布） |
+| `status` | `done`（v1.2 窗口交付；[LANG-33](../../issues/lang/lang-33-charstr-into-core.md) `verified`，`lib/core/CharStr.m.ct` 已入内置层） |
 | `owner` | ARCH（ADR `D-036` 起草）；EDITOR（ADR 签收）；DEV（编译器 + 搬迁）；REV（复核）；STD（std 0.21.0 删除）；REQ（排期 + 验收） |
-| `last-touched` | 2026-11-29 |
-| `block` | 需 ADR `D-036`；两项实测阻碍（内置层 `.m.ct` 不自动加载、`import core::X` 不可解析）必须先修；std 删除必须与本项同批发布，避免中间态歧义 |
+| `last-touched` | 2026-12-07 |
+| `block` | 无（已交付；std 侧删除已随 LANG-33 落地） |
 
 > 详细范围、判据与排期见 [LANG-33](../../issues/lang/lang-33-charstr-into-core.md)。
 > 本项进入 v1.2 窗口是所有者对冻结窗口的显式追加（先例：I2 同样在 1.2.0 提交后追加）。
@@ -532,7 +539,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | trait 方法接收 `Str` 参数时，调用点应能直接传 `String` 与字符串字面量，编译器自动插入零拷贝视图转换；不再需要每处手写 `.as_str()`。 |
 | `why` | 当前实测硬错（安装版 `ct v1.2.0`）：`p.greet(jerry)` → `error: type mismatch: 'greet' argument 1: expected 'struct Str', got 'struct String'`；`p.greet("Jerry")` → `error: type mismatch: 'greet' argument 1: expected 'struct Str', got 'char *'`。所有者 2026-11-30 反馈：「这里还要将 string 转换成 STR，这不是给人显得很麻烦嘛？」`String→Str` 是零拷贝视图（直接取 ptr/len），字面量编译期已知 ptr/len，隐式插入的开销为零。 |
 | `priority` | P1 |
-| `status` | `proposed`（ARCH 2026-11-30 评估完成：能做，限零拷贝方向；分配方向待 D34-8） |
+| `status` | `done`（[LANG-40](../../issues/lang/lang-40-string-str-implicit-view.md) `verified`，v1.2.0 交付；零拷贝方向已落地） |
 | `owner` | REQ（立案）→ ARCH（可行性评估 ✅）→ DEV → REV |
 | `last-touched` | 2026-11-30 |
 | `block` | **已转施工卡 [LANG-40](../../issues/lang/lang-40-string-str-implicit-view.md)，窗口 v1.2.0（tag 前）**——所有者 2026-11-30 裁定「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」，评估报告 §4 的「v1.3 首批」窗口建议随之作废；零拷贝方向仅实参位强制，分配方向待 [LANG-41](../../issues/lang/lang-41-arg-temp-owner-release.md) 开门后再议；README §4.1 已加注释 `// as_str() 是零拷贝借用视图` 缓解观感 |
@@ -703,7 +710,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 当包内 C 代码（`.m.ct` / `.shim.h`）需要 C11 或更高标准时，工具链必须能自动识别或从包声明中获知，并让消费方的 `ct build` / `ct install` 得到同一标准；显式选择与包需求冲突时必须诊断，不得静默降级。 |
 | `why` | P-001（2026-12-05，std 项目会话）：包内 `_Atomic` 在默认 `-std=c99` 下被严格编译器拒绝；清单无标准键，`ct build` 也不消费包元数据。当前自动升 C11 只覆盖 Ct 原子单元（`atomic_used`），不覆盖包内 C 代码。 |
 | `priority` | **P2**（影响 C11 包的可消费性与可复现；不阻塞 REF-1 主线） |
-| `status` | **open**（A 路检测可 patch；C 路清单键 + 传播待 build 消费包元数据与锁字段定案） |
+| `status` | **open**（A 路排 **1.3.7**；C 路清单键 + 传播待 build 消费包元数据与锁字段定案） |
 | `owner` | REQ（口径）；ARCH（键与传递规则）；DEV（检测/传播）；VERIFY（夹具与冲突用例）；EDITOR（签收） |
 | `last-touched` | 2026-12-05 |
 | `block` | C 路依赖“build 消费已解析包元数据”与锁 schema；未定前只做 A 路检测与 B 路包侧 guard |
@@ -739,7 +746,7 @@ P-001（std 项目会话，2026-12-05）+ [PKG-26](../../issues/packages/pkg-26-
 | `what` | 允许静态/固有方法声明 `static T min(T[] all)`，调用点写 `Comparison<T>::min(a, b, c)`；编译器把所有实参构造成同类型栈数组/slice 后调用该方法。**不是 C `...`，也不是新的 `T...` 类型包。** |
 | `why` | `min`/`max` 等对称操作应挂在类型静态方法上，不应退回自由函数；当前 `T[]` 需要先声明数组，`T...` 又不存在且 C 变参不检查类型/个数。调用点 slice 糖兼顾类型安全与可用性。 |
 | `priority` | P2 |
-| `status` | `proposed`（新语言特性；未排期，不属 REF-2 重构范围） |
+| `status` | `proposed`（新语言特性；**不进 1.3.x patch**，候选 1.4 / phase 提案） |
 | `owner` | REQ（需求/验收）；ARCH（语义/ADR）；DEV（实现）；REVIEW（复核） |
 | `last-touched` | 2026-12-07 |
 | `block` | 需先定 `T[]` 参数与调用点数组的生命周期、最多实参数、以及首批支持的类型（建议先限于可平凡复制 `T`） |

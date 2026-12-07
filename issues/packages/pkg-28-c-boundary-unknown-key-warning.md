@@ -2,6 +2,8 @@
 id: PKG-28
 title: "ct get 对合法 c-boundary 键报 unknown key warning"
 status: open
+window: 1.3.6（2026-12-07 排期；与 LANG-55/56/57 同批，独立可 revert）
+owner: DEV（known-key 修复 + selftest）；VERIFY（正负例）
 area: packages
 severity: P2
 opened: 2026-12-07
@@ -54,7 +56,7 @@ requested  https://github.com/ct-pkg/concurrency
 - 复现命令不再出现 `has unknown key 'c-boundary'`；
 - 非法键仍 warning；
 - `test/pkg` 与 `check-ast` 相关包夹具绿；
-- 不动版本号、不打 tag。
+- 本卡不自带 bump/tag；随 `1.3.6` patch 发布。
 
 ## 范围
 
