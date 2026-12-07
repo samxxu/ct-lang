@@ -61,3 +61,31 @@ requested  https://github.com/ct-pkg/concurrency
 ## 范围
 
 P2；纯解析器白名单修复，不涉及包语义。
+
+## 5 处置（DEV，2026-12-07）
+
+**修复提交：`b88c06f67`**
+
+- `PkgMeta.h.ct` 的 known-key 白名单加入
+  `kl == 10 && strncmp(ls, "c-boundary", 10) == 0`；
+- `test/pkg/run.sh` 的 unknown-key 夹具同时放入 `c-boundary = allow` 与
+  `frobnicate = yes`：
+  - 不允许出现 `unknown key 'c-boundary'`；
+  - 仍必须出现 `unknown key 'frobnicate'`。
+
+### 验证
+
+源码构建的 ct：
+
+```text
+$ CT_HOME=<tmp> ct get ../pkg
+rc=0
+ctc: warning: ... has unknown key 'frobnicate'
+```
+
+`c-boundary` 不再告警，非法键仍告警。
+
+注：`test/pkg/run.sh` 使用冻结 seed 构建 ct；该修复要等 v1.3.6 发版重建 seed 后
+才会进入完整 pkg 回归。当前源码构建已验证。
+
+状态仍为 `open`，待 REV 复核；未 bump、未打 tag。
