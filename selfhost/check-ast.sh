@@ -1192,6 +1192,17 @@ else
     bad "lang51/export-layout" "$(cat "$work/lang51.out" "$work/lang51.err" | head -20)"
 fi
 
+# LANG-55 / P0: an exported ADT's retain / release glue keeps external linkage
+# in its public header. A consumer of a non-recursive enum, a recursive
+# JsonNode (`Vec` / `Map` payloads) and two nested exported headers builds,
+# links and runs; each instance is still defined once; the ABI surface stays
+# tag-only.
+if bash test/ast/lang55_export_glue.sh "$work/ct-ast" >"$work/lang55.out" 2>"$work/lang55.err"; then
+    ok "lang55/export-glue ($(tail -1 "$work/lang55.out"))"
+else
+    bad "lang55/export-glue" "$(cat "$work/lang55.out" "$work/lang55.err" | head -20)"
+fi
+
 # LANG-8: `5.foo()` keeps C's float lexing; the diagnostic names it instead of
 # the generic `unexpected token`, and `5 . foo()` still reaches method lookup.
 if bash test/ast/lang8_float_dot.sh "$work/ct-ast" >"$work/lang8.out" 2>"$work/lang8.err"; then
