@@ -10,7 +10,7 @@
 | 状态 | **open** |
 | 提出 | REVIEW，2026-12-08 |
 | owner | ARCH 定契约；DEV 做 emitter/adapter；VERIFY 做 C 消费者夹具 |
-| next | 先定 A（不透明句柄 + 自由函数 wrapper）为默认；wrapper 由 emitter/`--lib` 自动生成，不手建 adapter 源文件；不直接导出 Ct vtable。非 1.3.x patch，排入下一 MINOR/phase 设计 |
+| next | 已敲定：`pub` 与 `ABI` 分离；`ABI` 标在方法定义上；一个项目生成一个 `.abi.h` + 一个 `.abi.c`。不手建 adapter 源文件；不直接导出 Ct vtable。非 1.3.x patch，排入下一 MINOR/phase 设计 |
 
 ## 1. 问题
 
@@ -49,17 +49,30 @@ int  counter_step(struct Counter *self, int n);
 void counter_free(struct Counter *self);
 ```
 
-Ct 侧由 `--lib` 的 ABI pass 从 trait/impl 自动生成 wrapper；包作者不写 adapter 文件：
+Ct 侧由 `--lib` 的 ABI pass 从 **方法定义** 自动生成 wrapper；包作者不写 adapter 文件：
 
 ```ct
-// 只在源 trait 上显式标记；具体语法由 ARCH 定
-pub c_abi trait Step {
+pub trait Step {
     int step(int n);
 }
 
 pub struct Counter { int n; }
-impl Step for Counter { ... }
+
+impl Step for Counter {
+    ABI int step(int n)
+    {
+        return self.n + n;
+    }
+}
 ```
+
+设计已敲定：
+
+- `pub` 只表示 Ct 单元/模块可见性，不再兼任 C ABI 导出；
+- `ABI` 是独立关键字，只标在**方法定义**上，不标 impl 块；
+- `ABI` 与 `pub` 可以同时出现，但语义互不替代；
+- `ABI` 方法所属的 receiver 类型来自 impl，因此 wrapper 有明确类型；
+- 一个项目只生成一个公共 `.abi.h` 和一个 ABI `.c`。
 
 生成的 C 侧：
 
@@ -77,9 +90,10 @@ int Counter_step(struct Counter *self, int n)     /* 生成的 .c 定义 */
 
 规则：
 
-- 只有显式标记/显式清单的 trait/方法进入 ABI；
+- 只有带 `ABI` 的方法进入 ABI；`pub` 不再自动导出；
 - wrapper 由 emitter 生成，不新增手写 `.h.ct` adapter；
 - 参数/返回只能使用 C ABI 支持的类型；
+- 一个项目汇集为一个 `.abi.h` + 一个 `.abi.c`；
 - receiver 用 `struct X *` 显式传入；
 - trait/vtable/`_iface` 不出现在 `.abi.h`；
 - 生命周期/释放函数必须成对出现在 C 接口；
@@ -132,17 +146,40 @@ struct step_vtbl {
 
 不新增手写 adapter 文件；`ct build --lib` 的 ABI pass 负责：
 
-- 扫描显式导出的 trait/impl；
-- 为每个可导出方法生成 C 自由函数定义；
-- 把声明写进 `.abi.h`，把定义写进本次构建的生成 `.c`（或编译器-owned 的 ABI 目标文件）；
-- 只对显式候选生效，不自动导出所有 trait 方法，不扩大现有 `.abi.h` 面。
-
-显式候选的载体二选一，由 ARCH 定：
-
-1. 源级标记（如 `pub c_abi trait` / `c_abi` 方法标记）；
-2. 包清单的显式导出清单（`ct.pkg` 的 ABI 列表），不新增语言语法。
+- 扫描所有带 `ABI` 的方法定义；
+- 在方法所属 impl 的生成单元里发出一个内部 bridge 符号（用于 ABI C 文件调用）；
+- 把所有 wrapper 声明汇总到一个项目的 `.abi.h`；
+- 把所有 wrapper 定义生成到一个项目的 `.abi.c`；
+- 只对 `ABI` 方法生效，不自动导出所有 trait 方法，不扩大现有 `.abi.h` 面；
+- `pub` 不影响 ABI，`ABI` 不自动获得 Ct 的 `pub` 可见性。
 
 手工 wrapper 只允许作为临时探针，不作为交付形态。
+
+### S2.1 单 ABI C 文件的可见性前提
+
+一个项目的所有 wrapper 放进一个 `.abi.c`，wrapper 仍要能调用方法实现。  
+ABI pass 必须为每个 `ABI` 方法在**定义单元**发出一个内部 bridge：
+
+```c
+/* 定义单元生成，hidden/内部链接 */
+int Counter_step_bridge(struct Counter *self, int n);
+```
+
+```c
+/* 唯一的项目 ABI C */
+int Counter_step(struct Counter *self, int n)
+{
+    return Counter_step_bridge(self, n);
+}
+```
+
+规则：
+
+- bridge 可以由 ABI pass 生成，不需要作者手写；
+- bridge 使用 hidden visibility / 内部链接，不进 `.abi.h`；
+- 不能要求把 trait 方法改成 `pub` 才能生成 bridge；
+- 如果实现单元只能提供 static 方法，bridge 必须与它在同一个 C 单元生成；
+- 不能为了单 ABI C 文件而把整个项目拼成一个 translation unit；那会重新引入 static/宏/顺序问题。
 
 ### S3 多实现与命名规则
 
@@ -164,8 +201,9 @@ struct step_vtbl {
 
 | # | 判据 |
 | --- | --- |
-| A1 | 显式标记的 trait 方法可由 `--lib` 自动生成 wrapper；C 消费者只看到不透明句柄与自由函数，包作者不写 adapter 源文件 |
-| A2 | `.abi.h` 不出现 `_iface` / `_vtbl` / 内部 vtable 槽 |
+| A1 | 带 `ABI` 的方法定义可由 `--lib` 自动生成 wrapper；C 消费者只看到不透明句柄与自由函数，包作者不写 adapter 源文件 |
+| A2 | 一个项目只生成一个 `.abi.h` 和一个 `.abi.c`；`.abi.h` 不出现 `_iface` / `_vtbl` / 内部 vtable 槽 |
+| A2.1 | `pub` 不再自动导出 C ABI；`ABI` 方法即使不是 `pub` 也能生成 bridge/wrapper |
 | A3 | receiver 的创建/销毁/空指针/失败语义在头文件文档中明确 |
 | A4 | 泛型方法、接口值、`Box<T>` 等不能进入导出面，给出稳定诊断 |
 | A5 | 多实现可用 B 的单一 dispatch，不需要 C 看到 vtable |
@@ -179,7 +217,8 @@ struct step_vtbl {
 - 不自动导出所有 trait 方法；不要求包作者新增手写 adapter 单元；
 - 不做泛型 C ABI；
 - 不在本 issue 中改现有 Ct 语义或现有 `.abi.h` 面；
-- 不把 thin wrapper 与对象内部重构混为一个提交。
+- 不把 thin wrapper 与对象内部重构混为一个提交；
+- 不为了“单 ABI C 文件”把整个项目拼成一个 C translation unit。
 
 ## 6. 关联
 
