@@ -1,0 +1,30 @@
+# TEST-28 FR-09: pinned diagnostic codes for the bare negatives.
+# Columns: <fixture-stem> <TAB> <code> [<TAB> <message-substring>].
+# A row with a message keeps the key wording asserted with grep -Fq.
+closure_escape_return	E-PARSE-014	a closure cannot escape through 'return'
+foreach_scope	E-PARSE-004	use of an undeclared variable
+generic_closure_escape	E-PARSE-014	a closure cannot escape through 'return'
+iface_mismatch	W-TYPE-002	interface type mismatch
+index_chain3_bin	E-LOWER-001	a method call on a temporary is only allowed at the start of a statement or of an assignment
+loop_range_chained	E-PARSE-001	unexpected token
+mem2_n1_write_global	E-MEM-001	call to 'put': parameter 'c' is stored outside the call (write at line 6); declare the parameter 'borrow'
+mem2_n2_write_field	E-MEM-001	call to 'put': parameter 'c' is stored outside the call (write at line 5); declare the parameter 'borrow'
+mem2_n3_write_container	E-MEM-001	call to 'keep': parameter 'c' is stored outside the call (write at line 5); declare the parameter 'borrow'
+mem2_n4_one_level	E-MEM-001	call to 'sink': parameter 'c' is stored outside the call (write at line 6); declare the parameter 'borrow'
+mem2_n5_conditional	E-MEM-001	call to 'put': parameter 'c' is stored outside the call (write at line 5); declare the parameter 'borrow'
+missing_semi	E-PARSE-001	unexpected token
+ns_static_unknown_type	E-PARSE-004	use of an undeclared variable
+p38_defer_break	E-PARSE-006	a defer block cannot transfer control
+p38_defer_continue	E-PARSE-006	a defer block cannot transfer control
+p38_defer_control	E-PARSE-006	a defer block cannot transfer control
+p38_defer_nested	E-PARSE-006	a defer block cannot transfer control
+p38_goto_active	E-PARSE-012	a goto cannot cross a block with defer
+p38_goto_cross	E-PARSE-012	a goto cannot cross a block with defer
+p38_goto_in	E-PARSE-012	a goto cannot cross a block with defer
+p38_goto_sibling	E-PARSE-012	a goto cannot cross a block with defer
+range_index_outside	E-PARSE-001	unexpected token
+range_init_overflow	E-PARSE-023	a range bound is out of range
+range_vec_index_scope	E-PARSE-001	unexpected token
+struct_arg_from_charptr	W-TYPE-002	type mismatch: 'take' argument 1: expected 'struct S', got 'char *'
+struct_arg_wrong_struct	W-TYPE-002	type mismatch: 'take' argument 1: expected 'struct A', got 'struct B'
+undeclared_var	E-PARSE-004	use of an undeclared variable
