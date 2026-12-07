@@ -139,7 +139,7 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
     struct FnRegistry *w11_fns_16 = symbols::sym_fns(self->wire.sym);
     
     if (fi >= 0) np = w11_fns_16->fn_at(fi)->nparams;
-    else np = symbols::sym_adt_of(self->wire.sym)->traits[ti].m[mi].nparams;
+    else np = symbols::sym_adt(self->wire.sym)->traits[ti].m[mi].nparams;
     cur = args;
     k = 0;
     while (cur > 0 && k < np) {
@@ -147,7 +147,7 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
         struct FnRegistry *w11_fns_17 = symbols::sym_fns(self->wire.sym);
         
         if (fi >= 0) ft = w11_fns_17->fn_ptype(fi, k);
-        else ft = symbols::sym_adt_of(self->wire.sym)->traits[ti].m[mi].type_at(k);
+        else ft = symbols::sym_adt(self->wire.sym)->traits[ti].m[mi].type_at(k);
         struct FnRegistry *w11_fns_18 = symbols::sym_fns(self->wire.sym);
         
         /* an array parameter is a pointer in disguise: the dims sit in
@@ -180,8 +180,12 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
             for (q = at; *q; q++) if (*q == '*') adp++;
             r = arg_class_text(ft, at, &fb, &ab);
             if (r == 2) {
-                int fs = symbols::sym_adt_find_struct(self->wire.sym, fb + 6);
-                int as = symbols::sym_adt_find_struct(self->wire.sym, ab + 6);
+            struct AdtTable *w11_adt_17 = symbols::sym_adt(self->wire.sym);
+            
+                int fs = w11_adt_17->find_struct(fb + 6);
+                struct AdtTable *w11_adt_18 = symbols::sym_adt(self->wire.sym);
+                
+                int as = w11_adt_18->find_struct(ab + 6);
                 r = (fs < 0 || as < 0) ? -1 : ((fs != as) ? 2 : 0);
             }
             if (r == 2) {
@@ -239,13 +243,15 @@ impl ExprCallCheck for ct_ExprCallCheck {
     int map_arity(struct Pos srcpos, const char *trait, const char *method, int got)
     {
         int ti, mi, want;
-        ti = symbols::sym_adt_find_trait(self->e->wire.sym, trait);
+        struct AliasTable *w11_aliases_19 = symbols::sym_aliases(self->e->wire.sym)->table;
+        
+        ti = w11_aliases_19->find_trait(trait);
         if (ti < 0) return 0;
-        for (mi = 0; mi < symbols::sym_adt_of(self->e->wire.sym)->traits[ti].nm; mi++)
-            if (strcmp(symbols::sym_adt_of(self->e->wire.sym)->traits[ti].m[mi].name, method) == 0) break;
-        if (mi >= symbols::sym_adt_of(self->e->wire.sym)->traits[ti].nm) return 0;
-        want = symbols::sym_adt_of(self->e->wire.sym)->traits[ti].m[mi].nparams;
-        if (symbols::sym_adt_of(self->e->wire.sym)->traits[ti].m[mi].variadic && got >= want) return 0;
+        for (mi = 0; mi < symbols::sym_adt(self->e->wire.sym)->traits[ti].nm; mi++)
+            if (strcmp(symbols::sym_adt(self->e->wire.sym)->traits[ti].m[mi].name, method) == 0) break;
+        if (mi >= symbols::sym_adt(self->e->wire.sym)->traits[ti].nm) return 0;
+        want = symbols::sym_adt(self->e->wire.sym)->traits[ti].m[mi].nparams;
+        if (symbols::sym_adt(self->e->wire.sym)->traits[ti].m[mi].variadic && got >= want) return 0;
         return self->e->slices.call_check->arity_check(srcpos, method, got, want);
     }
 

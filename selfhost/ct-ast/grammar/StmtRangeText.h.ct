@@ -107,8 +107,8 @@ int map_brace_target_text(struct Symbols *sym, const char *type, const char **en
     if (strncmp(type, "struct ", 7) != 0) return 0;
     base = type + 7;
     if (strpbrk(base, " *[(")) return 0;
-    ins = symbols::sym_adt_of(sym)->regs->inst.ct_insts(0);
-    ii = symbols::sym_adt_of(sym)->regs->inst.ct_inst_find(base);
+    ins = symbols::sym_adt(sym)->regs->inst.ct_insts(0);
+    ii = symbols::sym_adt(sym)->regs->inst.ct_inst_find(base);
     if (!ins || ii < 0) return 0;
     if (strcmp(ins[ii].tmpl, "Map") != 0 || ins[ii].nargs != 2) return 0;
     if (strncmp(ins[ii].name, "Map_", 4) != 0) return 0;
@@ -129,8 +129,8 @@ int map_brace_target(struct Symbols *sym, const char *type, char *entry, int eca
     if (strncmp(type, "struct ", 7) != 0) return 0;
     base = type + 7;
     if (strpbrk(base, " *[(")) return 0;
-    ins = symbols::sym_adt_of(sym)->regs->inst.ct_insts(0);
-    ii = symbols::sym_adt_of(sym)->regs->inst.ct_inst_find(base);
+    ins = symbols::sym_adt(sym)->regs->inst.ct_insts(0);
+    ii = symbols::sym_adt(sym)->regs->inst.ct_inst_find(base);
     if (!ins || ii < 0) return 0;
     if (strcmp(ins[ii].tmpl, "Map") != 0 || ins[ii].nargs != 2) return 0;
     if (strncmp(ins[ii].name, "Map_", 4) != 0) return 0;
@@ -209,8 +209,8 @@ int range_vec_target_text(struct Symbols *sym, const char *type, const char **el
     if (strncmp(type, "struct ", 7) != 0) return 0;
     base = type + 7;
     if (strpbrk(base, " *[(")) return 0;
-    ins = symbols::sym_adt_of(sym)->regs->inst.ct_insts(0);
-    ii = symbols::sym_adt_of(sym)->regs->inst.ct_inst_find(base);
+    ins = symbols::sym_adt(sym)->regs->inst.ct_insts(0);
+    ii = symbols::sym_adt(sym)->regs->inst.ct_inst_find(base);
     if (!ins || ii < 0) return 0;
     if (strcmp(ins[ii].tmpl, "Vec") != 0 || ins[ii].nargs != 1) return 0;
     if (elem) *elem = ins[ii].ctype[0];

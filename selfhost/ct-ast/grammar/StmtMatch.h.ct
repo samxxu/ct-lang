@@ -769,7 +769,9 @@ if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->w
 
     if (kind != PAT_K_ADT) {
         int other;
-        other = symbols::ct_adt_from_type(self->e->wire.sym, bname);
+        struct AdtTable *w11_adt_298 = symbols::sym_adt(self->e->wire.sym);
+        
+        other = w11_adt_298->adt_from_type(bname);
         if (other < 0)
             snprintf(msgbuf, sizeof msgbuf,
                      "match arm names '%s', which is not an ADT", bname);
@@ -786,7 +788,9 @@ if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->w
         
         rn = w11_bares_56->resolve_type_text(bname);
         if (!rn) rn = bname;
-        other = symbols::ct_adt_from_type(self->e->wire.sym, rn);
+        struct AdtTable *w11_adt_299 = symbols::sym_adt(self->e->wire.sym);
+        
+        other = w11_adt_299->adt_from_type(rn);
         if (other < 0) {
             snprintf(msgbuf, sizeof msgbuf,
                      "match arm names '%s', which is not an ADT", bname);
@@ -794,7 +798,7 @@ if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->w
                                             ps_path());
         }
         if (other != adt) {
-            adts = symbols::sym_adt_of(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
+            adts = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
             /* v1-PH-2 S6: `Opt.Some(v)` names the template while the
                subject is `Opt<int>`. The pattern is about the same
                declared sum type, so it reads the subject's concrete
@@ -812,7 +816,7 @@ if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->w
             }
         }
         if (other != adt) {
-            adts = symbols::sym_adt_of(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
+            adts = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
             snprintf(msgbuf, sizeof msgbuf,
                      "match arm names ADT '%s', but the subject is '%s'",
                      adts[other].name, adts[adt].name);
@@ -826,16 +830,16 @@ if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->w
     vname = source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream),
                                          lex::ts_text_len(&self->e->wire.stream));
     if (!vname) return ps_fail(self->e->wire.sup, "out of memory");
-    v = symbols::sym_adt_of(self->e->wire.sym)->regs->adt.ct_adt_variant(adt, vname);
+    v = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adt_variant(adt, vname);
     if (v < 0) {
-        adts = symbols::sym_adt_of(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
+        adts = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
         snprintf(msgbuf, sizeof msgbuf, "unknown variant '%s' of ADT '%s'",
                  vname, adts[adt].name);
         return diag::ct_sem_error(
             source::pos_new(lex::ts_line(&self->e->wire.stream), lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1), msgbuf,
             ps_path());
     }
-    adts = symbols::sym_adt_of(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
+    adts = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
     ps_lex_next(self->e->wire.sup);
     if (!(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "(")))
         return ps_fail(self->e->wire.sup, "expected '(' after a variant name");
@@ -933,7 +937,9 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
 
             if (kind != PAT_K_STRUCT) {
                 int other;
-                other = symbols::sym_adt_find_struct(self->e->wire.sym, bname);
+                struct AdtTable *w11_adt_300 = symbols::sym_adt(self->e->wire.sym);
+                
+                other = w11_adt_300->find_struct(bname);
                 if (other < 0)
                     snprintf(msgbuf, sizeof msgbuf,
                              "struct pattern names '%s', which is not a declared struct",
@@ -944,7 +950,9 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
                              bname, type);
                 return diag::ct_sem_error(source::pos_new(line, col), msgbuf, ps_path());
             }
-            sd = symbols::sym_adt_struct_at(self->e->wire.sym, si);
+            struct AdtTable *w11_adt_301 = symbols::sym_adt(self->e->wire.sym);
+            
+            sd = w11_adt_301->struct_at(si);
             if (strcmp(bname, sd->name) != 0 && strcmp(bname, g_pat.cbase) != 0) {
                 /* an alias spelling (`typedef struct Point P`) is legal too */
                 const char *rr;
@@ -1118,7 +1126,7 @@ static int pm_alloc_cover(struct Stmt *self, int adt, struct Adt **adts, int *na
     int i;
     if (adt >= 0) {
         int nv;
-        *adts = symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adts(nadts);
+        *adts = symbols::sym_adt(self->wire.sym)->regs->adt.ct_adts(nadts);
         nv = (*adts)[adt].nvariants > 0 ? (*adts)[adt].nvariants : 1;
         *covered = (int *)calloc((size_t)(2 * nv), sizeof(**covered));
         if (!*covered) return ps_fail(self->wire.sup, "out of memory");
@@ -1427,8 +1435,10 @@ impl StmtMatch for ct_StmtMatch {
         *si_out = -1;
         *is_ptr_out = ptr;
         result = PAT_K_OTHER;
+        struct AdtTable *w11_adt_302 = symbols::sym_adt(self->e->wire.sym);
+        
         /* an ADT tag is `struct T` too, so try the whole spelling first */
-        adt = symbols::ct_adt_from_type(self->e->wire.sym, b);
+        adt = w11_adt_302->adt_from_type(b);
         if (adt < 0) {
         struct BareTable *w11_bares_58 = symbols::sym_bares(self->e->wire.sym);
         
@@ -1438,26 +1448,36 @@ impl StmtMatch for ct_StmtMatch {
                 if (strncmp(r, "struct ", 7) == 0) r += 7;
                 else if (strncmp(r, "union ", 6) == 0) r += 6;
                 else if (strncmp(r, "enum ", 5) == 0) r += 5;
-                adt = symbols::ct_adt_from_type(self->e->wire.sym, r);
-                if (adt < 0) si = symbols::sym_adt_find_struct(self->e->wire.sym, r);
+                struct AdtTable *w11_adt_303 = symbols::sym_adt(self->e->wire.sym);
+                
+                adt = w11_adt_303->adt_from_type(r);
+                struct AdtTable *w11_adt_304 = symbols::sym_adt(self->e->wire.sym);
+                
+                if (adt < 0) si = w11_adt_304->find_struct(r);
             }
         }
         if (adt < 0 && si < 0) {
             if (strncmp(b, "struct ", 7) == 0) {
                 const char *base = b + 7;
-                si = symbols::sym_adt_find_struct(self->e->wire.sym, base);
+                struct AdtTable *w11_adt_305 = symbols::sym_adt(self->e->wire.sym);
+                
+                si = w11_adt_305->find_struct(base);
                 if (si < 0) {
                 struct BareTable *w11_bares_59 = symbols::sym_bares(self->e->wire.sym);
                 
                     const char *rr = w11_bares_59->resolve_type_text(base);
+                    struct AdtTable *w11_adt_306 = symbols::sym_adt(self->e->wire.sym);
+                    
                     if (rr && strncmp(rr, "struct ", 7) == 0)
-                        si = symbols::sym_adt_find_struct(self->e->wire.sym, rr + 7);
+                        si = w11_adt_306->find_struct(rr + 7);
                 }
                 g_pat.cbase = source::ct_intern(base);
             } else if (strncmp(b, "union ", 6) == 0 || strncmp(b, "enum ", 5) == 0) {
                 g_pat.cbase = source::ct_intern(b);
             } else {
-                si = symbols::sym_adt_find_struct(self->e->wire.sym, b);
+            struct AdtTable *w11_adt_307 = symbols::sym_adt(self->e->wire.sym);
+            
+                si = w11_adt_307->find_struct(b);
                 g_pat.cbase = source::ct_intern(b);
             }
         } else {
@@ -1671,20 +1691,22 @@ impl StmtMatch for ct_StmtMatch {
             int nadts2;
             struct Adt *adts2;
             if (self->e->wire.ex->slices.type_parse->parse_type_text(&gtb) != 0) return -1;
-            adt_override = symbols::ct_adt_from_type(self->e->wire.sym, gtb);
+            struct AdtTable *w11_adt_308 = symbols::sym_adt(self->e->wire.sym);
+            
+            adt_override = w11_adt_308->adt_from_type(gtb);
             if (adt_override < 0) {
                 const char *lt = strchr(gtb, '<');
                 if (lt) {
                     gtb = source::ct_intern_len(gtb, (int)(lt - gtb));
                     if (!gtb) return ps_fail(self->e->wire.sup, "out of memory");
-                    adt_override = symbols::sym_adt_of(self->e->wire.sym)->regs->adt.ct_adt_find(gtb);
+                    adt_override = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adt_find(gtb);
                 }
             }
             if (adt_override < 0)
                 return diag::ct_sem_error(source::pos_new(line, col),
                     source::ct_scratch_fmt("'%s' is not an ADT", gtb),
                     ps_path());
-            adts2 = symbols::sym_adt_of(self->e->wire.sym)->regs->adt.ct_adts(&nadts2);
+            adts2 = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&nadts2);
             if (!adts2 || adt_override >= nadts2)
                 return ps_fail(self->e->wire.sup, "the ADT row is missing");
             bname = adts2[adt_override].full;
@@ -1736,7 +1758,7 @@ impl StmtMatch for ct_StmtMatch {
             struct Adt *adts;
             int nadts;
             const char *ctag;
-            adts = symbols::sym_adt_of(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
+            adts = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
             ctag = source::ct_internf("struct %s", adts[g_pat.adt].full);
             if (!ctag) return ps_fail(self->e->wire.sup, "out of memory");
             /* a root binder declares the subject as a C value, so the stored
@@ -1902,7 +1924,9 @@ impl StmtMatch for ct_StmtMatch {
             return diag::ct_sem_error(source::pos_new(line, col),
                 "cannot determine the type of the match subject", ps_path());
         if (pm_subject(self->e, tybuf, &is_ptr, &subject) != 0) return -1;
-        adt = symbols::ct_adt_from_type(self->e->wire.sym, subject);
+        struct AdtTable *w11_adt_309 = symbols::sym_adt(self->e->wire.sym);
+        
+        adt = w11_adt_309->adt_from_type(subject);
         kind = self->e->slices.match->pat_classify(subject, &adt, &si, &ptr);
         if (kind != PAT_K_OTHER && kind != PAT_K_PTR
             && is_ptr && adt < 0 && kind != PAT_K_STRUCT) {
@@ -2195,7 +2219,9 @@ impl StmtMatch for ct_StmtMatch {
             return diag::ct_sem_error(source::pos_new(line, col),
                 "cannot determine the type of the match subject", ps_path());
         if (pme_subject(self->e, tybuf, &is_ptr, &tname) != 0) return -1;
-        adt = symbols::ct_adt_from_type(self->e->wire.sym, tname);
+        struct AdtTable *w11_adt_310 = symbols::sym_adt(self->e->wire.sym);
+        
+        adt = w11_adt_310->adt_from_type(tname);
         if (adt < 0) {
             snprintf(msg, sizeof msg, "match needs an ADT value, but '%s' is not an ADT",
                      tybuf);

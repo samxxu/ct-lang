@@ -362,13 +362,21 @@ static int ref_member_flags(struct Expr *self, int n, int *is_bit, int *is_const
     else
         base = source::ct_intern_len(t, (int)bl);
     if (!base) return 0;
-    si = symbols::sym_adt_find_struct(self->wire.sym, base);
+    struct AdtTable *w11_adt_63 = symbols::sym_adt(self->wire.sym);
+    
+    si = w11_adt_63->find_struct(base);
     if (si < 0) return 0;
-    for (fi = 0; fi < symbols::sym_adt_struct_at(self->wire.sym, si)->nfields; fi++)
-        if (strcmp(symbols::sym_adt_struct_field_at(self->wire.sym, si, fi)->name,
+    struct AdtTable *w11_adt_64 = symbols::sym_adt(self->wire.sym);
+    
+    for (fi = 0; fi < w11_adt_64->struct_at(si)->nfields; fi++)
+        if (strcmp(w11_adt_64->struct_field_at(si, fi)->name,
                    (*ast::arena_node(self->wire.arena, n)).text2) == 0) {
-            *is_bit = symbols::sym_adt_struct_field_at(self->wire.sym, si, fi)->is_bitfield;
-            *is_const = ref_type_is_const_value(symbols::sym_adt_struct_field_at(self->wire.sym, si, fi)->type);
+                   struct AdtTable *w11_adt_65 = symbols::sym_adt(self->wire.sym);
+                   
+            *is_bit = w11_adt_65->struct_field_at(si, fi)->is_bitfield;
+            struct AdtTable *w11_adt_66 = symbols::sym_adt(self->wire.sym);
+            
+            *is_const = ref_type_is_const_value(w11_adt_66->struct_field_at(si, fi)->type);
             return 1;
         }
     return 0;
@@ -462,8 +470,12 @@ static int type_is_owning(struct Expr *self, const char *type)
     if (!base) return 0;
     if (strncmp(base, "struct ", 7) == 0) base += 7;
     else if (strncmp(base, "union ", 6) == 0) base += 6;
-    si = symbols::sym_adt_find_struct(self->wire.sym, base);
-    return si >= 0 && symbols::sym_adt_struct_at(self->wire.sym, si)->uses_drop;
+    struct AdtTable *w11_adt_67 = symbols::sym_adt(self->wire.sym);
+    
+    si = w11_adt_67->find_struct(base);
+    struct AdtTable *w11_adt_68 = symbols::sym_adt(self->wire.sym);
+    
+    return si >= 0 && w11_adt_68->struct_at(si)->uses_drop;
 }
 
 /* P-3.5 (SH-117): a by-value `String` / `Str` / `U16String` / `U16Str` handle
@@ -756,13 +768,15 @@ static int member_recv_check(struct Expr *self, int recv, const char *fname,
 
     if (self_recv) return 0;
     if (ps_expr_type_text(self->wire.sup, recv, &frty) != 0) return 0;
+    struct AliasTable *w11_aliases_69 = symbols::sym_aliases(self->wire.sym)->table;
+    
     /* `struct Vec_Show__iface` also ends in `_iface` (a container of an
        interface element), so the suffix alone is not an interface value; and
        an interface value keeps one real field, `.self`. */
     if (!symbols::ct_is_container_type(frty)
         && strcmp(fname, "self") != 0
         && ps_iface_ref_type_text(self->wire.sup, frty, &ifn, &ifp)
-        && symbols::sym_adt_find_trait(self->wire.sym, ifn) >= 0)
+        && w11_aliases_69->find_trait(ifn) >= 0)
         return diag::ct_sem_error(srcpos,
             source::ct_scratch_fmt(
                 "'.' cannot access field '%s': '%s' is an interface value; "
@@ -1141,7 +1155,9 @@ static int tmpl_emit_placeholder(struct Expr *self, int blk, int *tail,
         if (fmt) return tmpl_fmt_item(self, blk, tail, e, -1, TMPL_FMT_STR, srcpos);
         r = tmpl_placeholder_raw(self, e, srcpos);
     } else if (strcmp(key, "String") == 0) {
-        if (symbols::sym_adt_find_struct(self->wire.sym, "String") < 0) {
+    struct AdtTable *w11_adt_70 = symbols::sym_adt(self->wire.sym);
+    
+        if (w11_adt_70->find_struct("String") < 0) {
             diag::ct_sem_error(srcpos,
                 "a template literal needs the built-in 'Str' view; it is not available in a freestanding build",
                 ps_path());
@@ -1288,8 +1304,8 @@ static int bind_conv_explicit_to(struct Expr *self, int recv, const char *target
         int oti, otn;
         struct StructTmpl *otp;
         aa[0] = (char *)target;
-        oti = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find("Option", self->modes.cur_unit);
-        otp = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpls(&otn);
+        oti = symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_find("Option", self->modes.cur_unit);
+        otp = symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpls(&otn);
         if (oti >= 0 && otp && otp[oti].shadow && otp[oti].cbase)
             obase = otp[oti].cbase;
         enc = symbols::ct_inst_encode_text(obase, 1, aa);
@@ -1347,7 +1363,7 @@ static int argtemp_adt_owns(struct Expr *self, int ai, int depth)
     int n, v, f;
 
     if (ai < 0 || depth > 4) return 0;
-    adts = symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adts(&n);
+    adts = symbols::sym_adt(self->wire.sym)->regs->adt.ct_adts(&n);
     if (!adts || ai >= n) return 0;
     for (v = 0; v < adts[ai].nvariants; v++)
         for (f = 0; f < adts[ai].variants[v].nfields; f++) {
@@ -1358,7 +1374,9 @@ static int argtemp_adt_owns(struct Expr *self, int ai, int depth)
                        || strstr(ft, "Option_") || strstr(ft, "Result_")
                        || strstr(ft, "Box_")))
                 return 1;
-            dep = symbols::ct_adt_from_type(self->wire.sym, ft);
+                struct AdtTable *w11_adt_71 = symbols::sym_adt(self->wire.sym);
+                
+            dep = w11_adt_71->adt_from_type(ft);
             if (dep >= 0 && dep != ai && argtemp_adt_owns(self, dep, depth + 1))
                 return 1;
         }
@@ -1374,7 +1392,9 @@ static int argtemp_formal_owns(struct Expr *self, const char *ft)
 
     if (!ft || !ft[0] || strchr(ft, '*')) return 0;
     if (symbols::ct_is_string_value_type(ft)) return 1;
-    ai = symbols::ct_adt_from_type(self->wire.sym, ft);
+    struct AdtTable *w11_adt_72 = symbols::sym_adt(self->wire.sym);
+    
+    ai = w11_adt_72->adt_from_type(ft);
     return ai >= 0 && argtemp_adt_owns(self, ai, 0);
 }
 
@@ -1418,9 +1438,11 @@ static const char *argtemp_c_type(struct Expr *self, const char *ft)
     k = symbols::ct_is_string_value_type(ft);
     if (k == 1) return source::ct_intern("struct String");
     if (k == 2) return source::ct_intern("struct U16String");
-    ai = symbols::ct_adt_from_type(self->wire.sym, ft);
+    struct AdtTable *w11_adt_73 = symbols::sym_adt(self->wire.sym);
+    
+    ai = w11_adt_73->adt_from_type(ft);
     if (ai >= 0) {
-        adts = symbols::sym_adt_of(self->wire.sym)->regs->adt.ct_adts(&n);
+        adts = symbols::sym_adt(self->wire.sym)->regs->adt.ct_adts(&n);
         if (adts && ai < n)
             return source::ct_internf("struct %s", adts[ai].full);
     }
@@ -1507,10 +1529,10 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
             }
         }
         1 if a >= 0 && b >= 0 => {
-            np = symbols::sym_adt_of(self->wire.sym)->traits[a].m[b].nparams;
+            np = symbols::sym_adt(self->wire.sym)->traits[a].m[b].nparams;
             for (k = 0; k < np && k < 16; k++) {
-                fts[k] = symbols::sym_adt_of(self->wire.sym)->traits[a].m[b].type_at(k);
-                anns[k] = symbols::sym_adt_of(self->wire.sym)->traits[a].m[b].ann_at(k);
+                fts[k] = symbols::sym_adt(self->wire.sym)->traits[a].m[b].type_at(k);
+                anns[k] = symbols::sym_adt(self->wire.sym)->traits[a].m[b].ann_at(k);
             }
         }
         2 => {
@@ -1538,7 +1560,7 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
     struct FnRegistry *w11_fns_44 = symbols::sym_fns(self->wire.sym);
     
     if (kind == 0) ret = w11_fns_44->fn_at(a)->ret;
-    else if (kind == 1) ret = symbols::sym_adt_of(self->wire.sym)->traits[a].m[b].ret;
+    else if (kind == 1) ret = symbols::sym_adt(self->wire.sym)->traits[a].m[b].ret;
     else if (retin) ret = retin;
     prev = -1;
     cur = args;
@@ -1559,9 +1581,11 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
             ak = bind_conv_key_text(at);
             fk = bind_conv_key_text(ft);
             if (!ak || !fk) return ps_fail(self->wire.sup, "out of memory");
+            struct AliasTable *w11_aliases_74 = symbols::sym_aliases(self->wire.sym)->table;
+            
             if (strcmp(ak, fk) != 0
                 && !(ps_iface_ref_type_text(self->wire.sup, ft, &itr, &ip)
-                     && symbols::sym_adt_find_trait(self->wire.sym, itr) >= 0)
+                     && w11_aliases_74->find_trait(itr) >= 0)
                 && !symbols::ct_is_string_value_type(at)
                 && !symbols::ct_is_string_value_type(ft)
                 && !symbols::ct_is_container_type(at)
@@ -1742,10 +1766,10 @@ static int strview_rewrite(struct Expr *self, int args, int kind, int a, int b, 
             anns[k] = (int)(unsigned char)w11_fns_47->fn_pann(a, k);
         }
     } else if (kind == 1 && a >= 0 && b >= 0) {
-        np = symbols::sym_adt_of(self->wire.sym)->traits[a].m[b].nparams;
+        np = symbols::sym_adt(self->wire.sym)->traits[a].m[b].nparams;
         for (k = 0; k < np && k < 16; k++) {
-            fts[k] = symbols::sym_adt_of(self->wire.sym)->traits[a].m[b].type_at(k);
-            anns[k] = symbols::sym_adt_of(self->wire.sym)->traits[a].m[b].ann_at(k);
+            fts[k] = symbols::sym_adt(self->wire.sym)->traits[a].m[b].type_at(k);
+            anns[k] = symbols::sym_adt(self->wire.sym)->traits[a].m[b].ann_at(k);
         }
     } else if (kind == 2) {
         for (pi = a; pi > 0 && np < 16; pi = (*ast::arena_node(self->wire.arena, pi)).next) {
@@ -2060,9 +2084,11 @@ static int cast_target_verdict(struct Expr *self, const char *t)
                     cur = target;
                     continue;
                 }
+                struct AdtTable *w11_adt_75 = symbols::sym_adt(self->wire.sym);
+                
                 /* an untagged enum or an opaque typedef keeps its own name;
                    a `typedef struct {...} Alias` also has a struct row */
-                if (symbols::sym_adt_find_struct(self->wire.sym, core) >= 0) return 1;
+                if (w11_adt_75->find_struct(core) >= 0) return 1;
                 return 0;
             }
             return 2;
@@ -2918,10 +2944,16 @@ impl ExprOps for Expr {
         st = source::ct_intern_len(st, tlen);
         if (!st) return 0;
         if (strncmp(st, "struct ", 7) == 0) st += 7;
-        si = symbols::sym_adt_find_struct(self->wire.sym, st);
-        if (si < 0 || !symbols::sym_adt_struct_at(self->wire.sym, si)->defined) return 0;
-        for (fi = 0; fi < symbols::sym_adt_struct_at(self->wire.sym, si)->nfields; fi++)
-            if (strcmp(symbols::sym_adt_struct_field_at(self->wire.sym, si, fi)->name, fname) == 0)
+        struct AdtTable *w11_adt_76 = symbols::sym_adt(self->wire.sym);
+        
+        si = w11_adt_76->find_struct(st);
+        struct AdtTable *w11_adt_77 = symbols::sym_adt(self->wire.sym);
+        
+        if (si < 0 || !w11_adt_77->struct_at(si)->defined) return 0;
+        struct AdtTable *w11_adt_78 = symbols::sym_adt(self->wire.sym);
+        
+        for (fi = 0; fi < w11_adt_78->struct_at(si)->nfields; fi++)
+            if (strcmp(w11_adt_78->struct_field_at(si, fi)->name, fname) == 0)
                 return 0;
         diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
             "no member '%s' on the 'into' receiver", fname), ps_path());
@@ -3511,10 +3543,12 @@ impl ExprOps for Expr {
             char *tq = 0;
             int tqcap = 0, st = -1;
             if (source::ct_text_fmt(&tq, 64, "%s_%s", qpath, seg[nseg - 1]) == 0) {
-                st = symbols::sym_adt_find_trait(self->wire.sym, tq);
+            struct AliasTable *w11_aliases_79 = symbols::sym_aliases(self->wire.sym)->table;
+            
+                st = w11_aliases_79->find_trait(tq);
                 source::ct_text_free(&tq, &tqcap);
             }
-            if (st >= 0 && symbols::sym_adt_of(self->wire.sym)->traits[st].is_static) {
+            if (st >= 0 && symbols::sym_adt(self->wire.sym)->traits[st].is_static) {
                 qpath[0] = 0;
                 for (i = 0; i < nseg - 1; i++) {
                     if (i > 0 && source::ct_text_cat(&qpath, &qcap, "::") != 0) {
@@ -3526,7 +3560,7 @@ impl ExprOps for Expr {
                         goto done;
                     }
                 }
-                name = symbols::sym_adt_of(self->wire.sym)->traits[st].name;
+                name = symbols::sym_adt(self->wire.sym)->traits[st].name;
                 *form = 3;
                 rc = 0;
                 goto done;
@@ -3574,16 +3608,22 @@ impl ExprOps for Expr {
                 struct BareTable *w11_bares_24 = symbols::sym_bares(self->wire.sym);
                 
                     const char *tn = w11_bares_24->resolve_type_text(seg[0]);
-                    if (tn) st = symbols::sym_adt_find_trait(self->wire.sym, tn);
-                    if (st < 0) st = symbols::sym_adt_find_trait(self->wire.sym, seg[0]);
+                    struct AliasTable *w11_aliases_80 = symbols::sym_aliases(self->wire.sym)->table;
+                    
+                    if (tn) st = w11_aliases_80->find_trait(tn);
+                    struct AliasTable *w11_aliases_81 = symbols::sym_aliases(self->wire.sym)->table;
+                    
+                    if (st < 0) st = w11_aliases_81->find_trait(seg[0]);
                 } else if (source::ct_text_fmt(&tq, 64, "%s", qpath) == 0) {
-                    st = symbols::sym_adt_find_trait(self->wire.sym, tq);
+                struct AliasTable *w11_aliases_82 = symbols::sym_aliases(self->wire.sym)->table;
+                
+                    st = w11_aliases_82->find_trait(tq);
                     source::ct_text_free(&tq, &tqcap);
                 }
-                if (st >= 0 && symbols::sym_adt_of(self->wire.sym)->traits[st].is_static) {
+                if (st >= 0 && symbols::sym_adt(self->wire.sym)->traits[st].is_static) {
                     int mi2, okm = 0;
-                    for (mi2 = 0; mi2 < symbols::sym_adt_of(self->wire.sym)->traits[st].nm; mi2++)
-                        if (strcmp(symbols::sym_adt_of(self->wire.sym)->traits[st].m[mi2].name, seg[nseg - 1]) == 0)
+                    for (mi2 = 0; mi2 < symbols::sym_adt(self->wire.sym)->traits[st].nm; mi2++)
+                        if (strcmp(symbols::sym_adt(self->wire.sym)->traits[st].m[mi2].name, seg[nseg - 1]) == 0)
                             okm = 1;
                     if (okm) {
                         qpath[0] = 0;
@@ -3597,7 +3637,7 @@ impl ExprOps for Expr {
                                 goto done;
                             }
                         }
-                        name = symbols::sym_adt_of(self->wire.sym)->traits[st].name;
+                        name = symbols::sym_adt(self->wire.sym)->traits[st].name;
                         cname = seg[nseg - 1];
                         *form = 5;
                         rc = 0;
@@ -3672,11 +3712,15 @@ impl ExprOps for Expr {
         struct BareTable *w11_bares_25 = symbols::sym_bares(self->wire.sym);
         
             const char *tn = w11_bares_25->resolve_type_text(seg[0]);
-            if (nseg >= 2 && tn && symbols::sym_adt_find_trait(self->wire.sym, tn) >= 0) {
+            struct AliasTable *w11_aliases_83 = symbols::sym_aliases(self->wire.sym)->table;
+            
+            if (nseg >= 2 && tn && w11_aliases_83->find_trait(tn) >= 0) {
+            struct AliasTable *w11_aliases_84 = symbols::sym_aliases(self->wire.sym)->table;
+            
                 /* A static trait has no iface to box, so `Trait::host` is always the
                    wrong shape; name the form that works at the site. */
-                int st = symbols::sym_adt_find_trait(self->wire.sym, tn);
-                if (st >= 0 && symbols::sym_adt_of(self->wire.sym)->traits[st].is_static) {
+                int st = w11_aliases_84->find_trait(tn);
+                if (st >= 0 && symbols::sym_adt(self->wire.sym)->traits[st].is_static) {
                     if (source::ct_text_reset(&cand, &ccap, 160) != 0) {
                         rc = ps_fail(self->wire.sup, "out of memory");
                         goto done;
@@ -4049,12 +4093,18 @@ static int pp_offsetof(struct Expr *self)
     while (bl > 0 && (bp[bl - 1] == ' ' || bp[bl - 1] == '*')) bl--;
     bp = source::ct_intern_len(bp, (int)bl);
     if (!bp) return ps_fail(self->wire.sup, "out of memory");
-    si = symbols::sym_adt_find_struct(self->wire.sym, bp);
+    struct AdtTable *w11_adt_85 = symbols::sym_adt(self->wire.sym);
+    
+    si = w11_adt_85->find_struct(bp);
     if (si < 0) return ps_fail(self->wire.sup, "offsetof needs a struct type");
+    struct AdtTable *w11_adt_86 = symbols::sym_adt(self->wire.sym);
+    
     /* a forward declaration has no field list yet: leave it to C */
-    known = !symbols::sym_adt_struct_at(self->wire.sym, si)->defined;
-    for (fi = 0; fi < symbols::sym_adt_struct_at(self->wire.sym, si)->nfields; fi++)
-        if (strcmp(symbols::sym_adt_struct_field_at(self->wire.sym, si, fi)->name, fname) == 0) known = 1;
+    known = !w11_adt_86->struct_at(si)->defined;
+    struct AdtTable *w11_adt_87 = symbols::sym_adt(self->wire.sym);
+    
+    for (fi = 0; fi < w11_adt_87->struct_at(si)->nfields; fi++)
+        if (strcmp(w11_adt_87->struct_field_at(si, fi)->name, fname) == 0) known = 1;
     if (!known) {
         return ps_fail(self->wire.sup, source::ct_internf(
             "%s '%s' has no field '%s'", kw, bp, fname));
@@ -4114,9 +4164,9 @@ static int pp_dollar(struct Expr *self)
 static int pp_tmpl_static(struct Expr *self, int id_line, int id_col)
 {
     int args;
-    if ((symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(lex::ts_tok_cstr(&self->wire.stream), self->modes.cur_unit) >= 0
+    if ((symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_find(lex::ts_tok_cstr(&self->wire.stream), self->modes.cur_unit) >= 0
          || (lex::ts_tok_is(&self->wire.stream, "box")
-             && symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find("Box", self->modes.cur_unit) >= 0))
+             && symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_find("Box", self->modes.cur_unit) >= 0))
         && self->slices.instantiate->static_call_ahead()) {
         const char *ibase;
         const char *sm;
@@ -4175,7 +4225,9 @@ static int pp_tmpl_static(struct Expr *self, int id_line, int id_col)
                     swant++;
                 sgot = arg_count(self->wire.arena, args)
                        + self->slices.closure->closure_arg_count(args);
-                if (symbols::sym_adt_meth_variadic(self->wire.sym, ibase, sm) && sgot > swant) {
+                       struct ImportAliasTable *w11_imports_88 = symbols::sym_imports(self->wire.sym);
+                       
+                if (w11_imports_88->meth_variadic(ibase, sm) && sgot > swant) {
                     if (vararg_closure_tail(self, args, swant,
                                             source::pos_new(id_line, id_col)) != 0)
                         return -1;
@@ -4221,7 +4273,11 @@ static int pp_struct_static(struct Expr *self, int id_line, int id_col)
         sres2 = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
                                              lex::ts_text_len(&self->wire.stream));
         if (!sres2) return ps_fail(self->wire.sup, "out of memory");
-        if (symbols::sym_adt_find_struct(self->wire.sym, sres2) < 0) {
+        struct AdtTable *w11_adt_89 = symbols::sym_adt(self->wire.sym);
+        
+        if (w11_adt_89->find_struct(sres2) < 0) {
+        struct AliasTable *w11_aliases_91 = symbols::sym_aliases(self->wire.sym)->table;
+        
         struct AliasExport *w11_alias_export_9 = symbols::sym_aliases(self->wire.sym);
         
         struct BareTable *w11_bares_26 = symbols::sym_bares(self->wire.sym);
@@ -4229,14 +4285,18 @@ static int pp_struct_static(struct Expr *self, int id_line, int id_col)
         
             sqn2 = w11_bares_26->resolve_type_text(sres2);
             if (!sqn2) return ps_fail(self->wire.sup, "out of memory");
-            if (symbols::sym_adt_find_struct(self->wire.sym, sqn2) >= 0)
+            struct AdtTable *w11_adt_90 = symbols::sym_adt(self->wire.sym);
+            
+            if (w11_adt_90->find_struct(sqn2) >= 0)
                 sres2 = sqn2;
             else if (w11_types_27->find_type(sqn2) >= 0
                      || w11_alias_export_9->find_type_alias(sqn2) >= 0
-                     || symbols::sym_adt_find_trait(self->wire.sym, sqn2) >= 0)
+                     || w11_aliases_91->find_trait(sqn2) >= 0)
                 sres2_is_type = 1;
         }
-        if (symbols::sym_adt_find_struct(self->wire.sym, sres2) >= 0) {
+        struct AdtTable *w11_adt_92 = symbols::sym_adt(self->wire.sym);
+        
+        if (w11_adt_92->find_struct(sres2) >= 0) {
         int sp2, sbol2, stok2, sline2, stokline2, sstart2, slstart2;
         long snum2;
         int sfloat2, strunc2;
@@ -4295,7 +4355,9 @@ static int pp_struct_static(struct Expr *self, int id_line, int id_col)
                             swant++;
                         sgot = arg_count(self->wire.arena, args)
                                + self->slices.closure->closure_arg_count(args);
-                        if (symbols::sym_adt_meth_variadic(self->wire.sym, sibase, sm2)
+                               struct ImportAliasTable *w11_imports_93 = symbols::sym_imports(self->wire.sym);
+                               
+                        if (w11_imports_93->meth_variadic(sibase, sm2)
                             && sgot > swant) {
                             if (vararg_closure_tail(self, args, swant,
                                                     source::pos_new(id_line, id_col)) != 0)
@@ -4420,11 +4482,13 @@ static int pp_qual_trait_ns(struct Expr *self, int n, const char *qv,
        method's own parameters. */
     {
         int ti3, mi3;
-        ti3 = symbols::sym_adt_find_trait(self->wire.sym, (*ast::arena_node(self->wire.arena, n)).text2);
+        struct AliasTable *w11_aliases_94 = symbols::sym_aliases(self->wire.sym)->table;
+        
+        ti3 = w11_aliases_94->find_trait((*ast::arena_node(self->wire.arena, n)).text2);
         if (ti3 >= 0) {
-            for (mi3 = 0; mi3 < symbols::sym_adt_of(self->wire.sym)->traits[ti3].nm; mi3++)
-                if (strcmp(symbols::sym_adt_of(self->wire.sym)->traits[ti3].m[mi3].name, mname) == 0) break;
-            if (mi3 < symbols::sym_adt_of(self->wire.sym)->traits[ti3].nm) {
+            for (mi3 = 0; mi3 < symbols::sym_adt(self->wire.sym)->traits[ti3].nm; mi3++)
+                if (strcmp(symbols::sym_adt(self->wire.sym)->traits[ti3].m[mi3].name, mname) == 0) break;
+            if (mi3 < symbols::sym_adt(self->wire.sym)->traits[ti3].nm) {
                 if (self->slices.closure->map_closure_check(source::pos_new(id_line, id_col), args,
                                             ti3, mi3) != 0)
                     return -1;
@@ -4480,11 +4544,13 @@ static int pp_qual_elided(struct Expr *self, int n, const char *qc,
        against it, receiver-free like the form above. */
     {
         int ti3, mi3;
-        ti3 = symbols::sym_adt_find_trait(self->wire.sym, (*ast::arena_node(self->wire.arena, n)).text2);
+        struct AliasTable *w11_aliases_95 = symbols::sym_aliases(self->wire.sym)->table;
+        
+        ti3 = w11_aliases_95->find_trait((*ast::arena_node(self->wire.arena, n)).text2);
         if (ti3 >= 0) {
-            for (mi3 = 0; mi3 < symbols::sym_adt_of(self->wire.sym)->traits[ti3].nm; mi3++)
-                if (strcmp(symbols::sym_adt_of(self->wire.sym)->traits[ti3].m[mi3].name, qc) == 0) break;
-            if (mi3 < symbols::sym_adt_of(self->wire.sym)->traits[ti3].nm) {
+            for (mi3 = 0; mi3 < symbols::sym_adt(self->wire.sym)->traits[ti3].nm; mi3++)
+                if (strcmp(symbols::sym_adt(self->wire.sym)->traits[ti3].m[mi3].name, qc) == 0) break;
+            if (mi3 < symbols::sym_adt(self->wire.sym)->traits[ti3].nm) {
                 if (self->slices.closure->map_closure_check(source::pos_new(id_line, id_col), args,
                                             ti3, mi3) != 0)
                     return -1;
@@ -4557,15 +4623,17 @@ static int pp_qual_recv(struct Expr *self, int n, const char *qc,
        the method's parameters, never the receiver. */
     {
         int ti3, mi3;
-        ti3 = symbols::sym_adt_find_trait(self->wire.sym, (*ast::arena_node(self->wire.arena, n)).text2);
+        struct AliasTable *w11_aliases_96 = symbols::sym_aliases(self->wire.sym)->table;
+        
+        ti3 = w11_aliases_96->find_trait((*ast::arena_node(self->wire.arena, n)).text2);
         if (ti3 >= 0) {
-            for (mi3 = 0; mi3 < symbols::sym_adt_of(self->wire.sym)->traits[ti3].nm; mi3++)
-                if (strcmp(symbols::sym_adt_of(self->wire.sym)->traits[ti3].m[mi3].name, qc) == 0) break;
-            if (mi3 < symbols::sym_adt_of(self->wire.sym)->traits[ti3].nm) {
-                if (!(symbols::sym_adt_of(self->wire.sym)->traits[ti3].m[mi3].variadic
-                      && got >= symbols::sym_adt_of(self->wire.sym)->traits[ti3].m[mi3].nparams)
+            for (mi3 = 0; mi3 < symbols::sym_adt(self->wire.sym)->traits[ti3].nm; mi3++)
+                if (strcmp(symbols::sym_adt(self->wire.sym)->traits[ti3].m[mi3].name, qc) == 0) break;
+            if (mi3 < symbols::sym_adt(self->wire.sym)->traits[ti3].nm) {
+                if (!(symbols::sym_adt(self->wire.sym)->traits[ti3].m[mi3].variadic
+                      && got >= symbols::sym_adt(self->wire.sym)->traits[ti3].m[mi3].nparams)
                     && self->slices.call_check->arity_check(source::pos_new(id_line, id_col), qc, got,
-                                         symbols::sym_adt_of(self->wire.sym)->traits[ti3].m[mi3].nparams) != 0)
+                                         symbols::sym_adt(self->wire.sym)->traits[ti3].m[mi3].nparams) != 0)
                     return -1;
                 /* 25.1: the receiver stays apart, so the
                    remaining actuals are compared with the
@@ -4588,7 +4656,7 @@ static int pp_qual_recv(struct Expr *self, int n, const char *qc,
                    the same literal / top-level-const rule
                    applies. */
                 if (self->slices.call_check->recv_mut_check(args, rtype,
-                                         symbols::sym_adt_of(self->wire.sym)->traits[ti3].m[mi3].is_mut,
+                                         symbols::sym_adt(self->wire.sym)->traits[ti3].m[mi3].is_mut,
                                          source::pos_new(id_line, id_col), qc) != 0)
                     return -1;
             }
@@ -5303,6 +5371,9 @@ static int pp_name_value(struct Expr *self, int n, int id_line, int id_col)
                                     if (!gtp) return ps_fail(self->wire.sup, "out of memory");
                                     struct TypeTable *w11_types_30 = symbols::sym_types(self->wire.sym);
                                     struct AliasExport *w11_alias_export_10 = symbols::sym_aliases(self->wire.sym);
+                                    struct AdtTable *w11_adt_97 = symbols::sym_adt(self->wire.sym);
+                                    struct AliasTable *w11_aliases_98 = symbols::sym_aliases(self->wire.sym)->table;
+                                    
                                     
                                     
                                     if ((gtp1 > gtp0
@@ -5320,8 +5391,8 @@ static int pp_name_value(struct Expr *self, int n, int id_line, int id_col)
                                         || strcmp(gtp, "unsigned") == 0
                                         || strcmp(gtp, "_Bool") == 0
                                         || w11_types_30->find_type(gtp) >= 0
-                                        || symbols::sym_adt_find_struct(self->wire.sym, gtp) >= 0
-                                        || symbols::sym_adt_find_trait(self->wire.sym, gtp) >= 0
+                                        || w11_adt_97->find_struct(gtp) >= 0
+                                        || w11_aliases_98->find_trait(gtp) >= 0
                                         || w11_alias_export_10->find_type_alias(gtp) >= 0)
                                         ghint = 1;
                                 }
@@ -5452,9 +5523,9 @@ static int pp_ident(struct Expr *self)
 
     id_line = lex::ts_line(&self->wire.stream);
     id_col = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
-    if ((symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(lex::ts_tok_cstr(&self->wire.stream), self->modes.cur_unit) >= 0
+    if ((symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_find(lex::ts_tok_cstr(&self->wire.stream), self->modes.cur_unit) >= 0
          || (lex::ts_tok_is(&self->wire.stream, "box")
-             && symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find("Box", self->modes.cur_unit) >= 0))
+             && symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_find("Box", self->modes.cur_unit) >= 0))
         && self->slices.instantiate->static_call_ahead())
         return pp_tmpl_static(self, id_line, id_col);
     {
@@ -5764,6 +5835,8 @@ static int pf_subscript(struct Expr *self, int n)
     int sugar = 0;
     bty = self->slices.static_type->static_ctype_text(n, &bd, 0);
     known = bty != 0;
+    struct AdtTable *w11_adt_99 = symbols::sym_adt(self->wire.sym);
+    
     /* PH-80: a built-in struct reached through a bare name can
        still be spelled `String` / `Str` at this point (the
        canonical `struct ` prefix is added by `parse_type` only
@@ -5771,7 +5844,7 @@ static int pf_subscript(struct Expr *self, int n)
        user-type subscript protocol below sees the struct. */
     if (known && bd == 0 && strchr(bty, '*') == 0
         && strncmp(bty, "struct ", 7) != 0
-        && symbols::sym_adt_find_struct(self->wire.sym, bty) >= 0) {
+        && w11_adt_99->find_struct(bty) >= 0) {
         bty = source::ct_internf("struct %s", bty);
         if (!bty) return ps_fail(self->wire.sup, "out of memory");
     }
@@ -6189,11 +6262,13 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
                 ps_path());
             return -1;
         }
+        struct AdtTable *w11_adt_100 = symbols::sym_adt(self->wire.sym);
+        
         /* The sink allocates a `String` and the appends grow
            it, so both the `Str` view and the owning `String`
            layer must be loaded. */
-        if (symbols::sym_adt_find_struct(self->wire.sym, "Str") < 0
-            || symbols::sym_adt_find_struct(self->wire.sym, "String") < 0) {
+        if (w11_adt_100->find_struct("Str") < 0
+            || w11_adt_100->find_struct("String") < 0) {
             diag::ct_sem_error(source::pos_new(tline, tcol),
                 "format() needs the built-in 'Str' / 'String' layer; it is not available in a freestanding build",
                 ps_path());
@@ -6221,9 +6296,11 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
        D-036 binds one, so the NUL-terminated byte count of
        `"a\0b".print()` does not move. */
     r2str = 0;
+    struct AdtTable *w11_adt_101 = symbols::sym_adt(self->wire.sym);
+    
     if (!arrow && r2_plain_literal(self, n)
         && !r2_charptr_candidate(self, fname)
-        && symbols::sym_adt_find_struct(self->wire.sym, "Str") >= 0) {
+        && w11_adt_101->find_struct("Str") >= 0) {
         if (self->slices.types->lit_coerce("Str", n) != 0) return -1;
         r2str = 1;
         /* D-035 D1.2: `Str` is available but declares no such
@@ -6326,23 +6403,25 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
        generated call is unchanged. */
     if ((*ast::arena_node(self->wire.arena, m)).kind == N_MCALL
         && (*ast::arena_node(self->wire.arena, m)).text[0]) {
-        int t = symbols::sym_adt_find_trait(self->wire.sym, (*ast::arena_node(self->wire.arena, m)).text);
+        struct AliasTable *w11_aliases_102 = symbols::sym_aliases(self->wire.sym)->table;
+        
+        int t = w11_aliases_102->find_trait((*ast::arena_node(self->wire.arena, m)).text);
         if (t >= 0) {
             int mi;
-            for (mi = 0; mi < symbols::sym_adt_of(self->wire.sym)->traits[t].nm; mi++)
-                if (strcmp(symbols::sym_adt_of(self->wire.sym)->traits[t].m[mi].name, fname) == 0) break;
+            for (mi = 0; mi < symbols::sym_adt(self->wire.sym)->traits[t].nm; mi++)
+                if (strcmp(symbols::sym_adt(self->wire.sym)->traits[t].m[mi].name, fname) == 0) break;
             /* LANG-32 S3 / D-035 D3.5: a dynamic variadic method's
                tail is unchecked; D035-8 refuses a closure there,
                D035-W1 announces the tail once per callee. A
                `.m.ct` static recipe keeps its own L25 rules. */
-            if (mi < symbols::sym_adt_of(self->wire.sym)->traits[t].nm
-                && !symbols::sym_adt_of(self->wire.sym)->traits[t].is_static
-                && symbols::sym_adt_of(self->wire.sym)->traits[t].m[mi].variadic) {
+            if (mi < symbols::sym_adt(self->wire.sym)->traits[t].nm
+                && !symbols::sym_adt(self->wire.sym)->traits[t].is_static
+                && symbols::sym_adt(self->wire.sym)->traits[t].m[mi].variadic) {
                 int vgot = arg_count(self->wire.arena, args)
                            + self->slices.closure->closure_arg_count(args);
-                if (vgot > symbols::sym_adt_of(self->wire.sym)->traits[t].m[mi].nparams) {
+                if (vgot > symbols::sym_adt(self->wire.sym)->traits[t].m[mi].nparams) {
                     if (vararg_closure_tail(self, args,
-                            symbols::sym_adt_of(self->wire.sym)->traits[t].m[mi].nparams,
+                            symbols::sym_adt(self->wire.sym)->traits[t].m[mi].nparams,
                             source::pos_new(mline, mcol)) != 0)
                         return -1;
                     vararg_warn(self, fname);
@@ -6350,7 +6429,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
             }
             /* a static recipe must still agree on the count: the
                surplus is only legal when the recipe forwards it */
-            if (mi < symbols::sym_adt_of(self->wire.sym)->traits[t].nm
+            if (mi < symbols::sym_adt(self->wire.sym)->traits[t].nm
                 && self->slices.call_check->map_arity(source::pos_new(mline, mcol), (*ast::arena_node(self->wire.arena, m)).text,
                                    fname, arg_count(self->wire.arena, args)
                                          + self->slices.closure->closure_arg_count(args)) != 0)
@@ -6360,9 +6439,9 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
                its own expansion and is exempt. */
             {
                 int ca;
-                int pair_ok = (mi < symbols::sym_adt_of(self->wire.sym)->traits[t].nm
-                               && symbols::sym_adt_of(self->wire.sym)->traits[t].m[mi].nparams == 2
-                               && strstr(symbols::sym_adt_of(self->wire.sym)->traits[t].m[mi].type_at(1), "void *"));
+                int pair_ok = (mi < symbols::sym_adt(self->wire.sym)->traits[t].nm
+                               && symbols::sym_adt(self->wire.sym)->traits[t].m[mi].nparams == 2
+                               && strstr(symbols::sym_adt(self->wire.sym)->traits[t].m[mi].type_at(1), "void *"));
                 for (ca = args; ca >= 0; ca = (*ast::arena_node(self->wire.arena, ca)).next) {
                     int is_cl = 0, clnode = -1;
                     if ((*ast::arena_node(self->wire.arena, ca)).kind == N_CLOSURE) {
@@ -6378,10 +6457,10 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
                     }
                     if (!is_cl) continue;
                     if (clnode >= 0 && pair_ok
-                        && mi < symbols::sym_adt_of(self->wire.sym)->traits[t].nm) {
+                        && mi < symbols::sym_adt(self->wire.sym)->traits[t].nm) {
                         if (closure_match(self,
                                 (int)(*ast::arena_node(self->wire.arena, clnode)).num,
-                                symbols::sym_adt_of(self->wire.sym)->traits[t].m[mi].type_at(0), 1, 1) != 0)
+                                symbols::sym_adt(self->wire.sym)->traits[t].m[mi].type_at(0), 1, 1) != 0)
                             return -1;
                         continue;
                     }
@@ -6393,8 +6472,8 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
             }
             /* LANG-26 / D-020 §6.1: a trait method's convertible
                `out` actual gets the same temporary + write-back. */
-            if (!symbols::sym_adt_of(self->wire.sym)->traits[t].is_static
-                && mi < symbols::sym_adt_of(self->wire.sym)->traits[t].nm
+            if (!symbols::sym_adt(self->wire.sym)->traits[t].is_static
+                && mi < symbols::sym_adt(self->wire.sym)->traits[t].nm
                 && self->slices.closure->closure_arg_count(args) == 0) {
                 int na = bind_outconv_rewrite(self, m, args, 1, t, mi,
                                               "", source::pos_new(mline, mcol), (const char *)0);
@@ -6406,8 +6485,8 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
                method, same rules as a function call. LANG-40 runs
                the view binding first so a `Str` formal accepts a
                `String` place / string literal. */
-            if (!symbols::sym_adt_of(self->wire.sym)->traits[t].is_static
-                && mi < symbols::sym_adt_of(self->wire.sym)->traits[t].nm) {
+            if (!symbols::sym_adt(self->wire.sym)->traits[t].is_static
+                && mi < symbols::sym_adt(self->wire.sym)->traits[t].nm) {
                 if (args > 0) {
                     int na = strview_rewrite(self, args, 1, t, mi,
                                              source::pos_new(mline, mcol));
@@ -6420,14 +6499,14 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
             }
             /* Phase 78 S2b: a trait method's ref/out actuals obey
                the same place/owning rules as a free function. */
-            if (!symbols::sym_adt_of(self->wire.sym)->traits[t].is_static
-                && mi < symbols::sym_adt_of(self->wire.sym)->traits[t].nm) {
+            if (!symbols::sym_adt(self->wire.sym)->traits[t].is_static
+                && mi < symbols::sym_adt(self->wire.sym)->traits[t].nm) {
                 int ma = args;
                 int mai = 0;
-                while (ma > 0 && mai < symbols::sym_adt_of(self->wire.sym)->traits[t].m[mi].nparams) {
+                while (ma > 0 && mai < symbols::sym_adt(self->wire.sym)->traits[t].m[mi].nparams) {
                     if (check_refout_arg(self, ma,
-                            symbols::sym_adt_of(self->wire.sym)->traits[t].m[mi].ann_at(mai),
-                            symbols::sym_adt_of(self->wire.sym)->traits[t].m[mi].type_at(mai)) != 0)
+                            symbols::sym_adt(self->wire.sym)->traits[t].m[mi].ann_at(mai),
+                            symbols::sym_adt(self->wire.sym)->traits[t].m[mi].type_at(mai)) != 0)
                         return -1;
                     ma = (*ast::arena_node(self->wire.arena, ma)).next;
                     mai++;
@@ -6442,9 +6521,11 @@ static int pf_call_generic(struct Expr *self, int m, const char *fname, int *arg
 {
     int args = *args_in;
     int bt, bmi = -1, bi2, bgot;
-    bt = symbols::sym_adt_find_trait(self->wire.sym, expr_type_spelling(self->slices.type_parse)->in_generic_bound);
-    for (bi2 = 0; bt >= 0 && bi2 < symbols::sym_adt_of(self->wire.sym)->traits[bt].nm; bi2++)
-        if (strcmp(symbols::sym_adt_of(self->wire.sym)->traits[bt].m[bi2].name, fname) == 0) {
+    struct AliasTable *w11_aliases_103 = symbols::sym_aliases(self->wire.sym)->table;
+    
+    bt = w11_aliases_103->find_trait(expr_type_spelling(self->slices.type_parse)->in_generic_bound);
+    for (bi2 = 0; bt >= 0 && bi2 < symbols::sym_adt(self->wire.sym)->traits[bt].nm; bi2++)
+        if (strcmp(symbols::sym_adt(self->wire.sym)->traits[bt].m[bi2].name, fname) == 0) {
             bmi = bi2;
             break;
         }
@@ -6458,17 +6539,17 @@ static int pf_call_generic(struct Expr *self, int m, const char *fname, int *arg
     /* LANG-32 S3 / D-035 D3.5: a bounded trait method
        follows the dynamic-trait rule (`self` is also
        the receiver here). */
-    if (symbols::sym_adt_of(self->wire.sym)->traits[bt].m[bmi].variadic
-        && bgot >= symbols::sym_adt_of(self->wire.sym)->traits[bt].m[bmi].nparams) {
-        if (bgot > symbols::sym_adt_of(self->wire.sym)->traits[bt].m[bmi].nparams) {
+    if (symbols::sym_adt(self->wire.sym)->traits[bt].m[bmi].variadic
+        && bgot >= symbols::sym_adt(self->wire.sym)->traits[bt].m[bmi].nparams) {
+        if (bgot > symbols::sym_adt(self->wire.sym)->traits[bt].m[bmi].nparams) {
             if (vararg_closure_tail(self, args,
-                    symbols::sym_adt_of(self->wire.sym)->traits[bt].m[bmi].nparams,
+                    symbols::sym_adt(self->wire.sym)->traits[bt].m[bmi].nparams,
                     source::pos_new(mline, mcol)) != 0)
                 return -1;
             vararg_warn(self, fname);
         }
     } else if (self->slices.call_check->arity_check(source::pos_new(mline, mcol), fname, bgot,
-                          symbols::sym_adt_of(self->wire.sym)->traits[bt].m[bmi].nparams) != 0) {
+                          symbols::sym_adt(self->wire.sym)->traits[bt].m[bmi].nparams) != 0) {
         return -1;
     }
     /* LANG-26 / D-020 §6.1: the constrained call is
@@ -6497,10 +6578,10 @@ static int pf_call_generic(struct Expr *self, int m, const char *fname, int *arg
     {
         int ba = args;
         int bai = 0;
-        while (ba > 0 && bai < symbols::sym_adt_of(self->wire.sym)->traits[bt].m[bmi].nparams) {
+        while (ba > 0 && bai < symbols::sym_adt(self->wire.sym)->traits[bt].m[bmi].nparams) {
             if (check_refout_arg(self, ba,
-                    symbols::sym_adt_of(self->wire.sym)->traits[bt].m[bmi].ann_at(bai),
-                    symbols::sym_adt_of(self->wire.sym)->traits[bt].m[bmi].type_at(bai)) != 0)
+                    symbols::sym_adt(self->wire.sym)->traits[bt].m[bmi].ann_at(bai),
+                    symbols::sym_adt(self->wire.sym)->traits[bt].m[bmi].type_at(bai)) != 0)
                 return -1;
             ba = (*ast::arena_node(self->wire.arena, ba)).next;
             bai++;
@@ -6590,7 +6671,9 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                     {
                         int got = arg_count(self->wire.arena, args)
                                   + self->slices.closure->closure_arg_count(args);
-                        if (symbols::sym_adt_meth_variadic(self->wire.sym, ibase, fname)
+                                  struct ImportAliasTable *w11_imports_104 = symbols::sym_imports(self->wire.sym);
+                                  
+                        if (w11_imports_104->meth_variadic(ibase, fname)
                             && got >= want) {
                             if (got > want) {
                                 if (vararg_closure_tail(self, args, want,
@@ -6737,21 +6820,25 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
 
 static int pf_call_trait(struct Expr *self, int m, const char *fname, const char *rtype, const char *ibase, int piface, int mline, int mcol, int arrow)
 {
+    struct ImportAliasTable *w11_imports_106 = symbols::sym_imports(self->wire.sym);
+    
     const char *trname;
     const char *trtext;
     if (ps_is_iface_type_text(self->wire.sup, ibase, &trname)) {
-        int t = symbols::sym_adt_find_trait(self->wire.sym, trname);
+    struct AliasTable *w11_aliases_105 = symbols::sym_aliases(self->wire.sym)->table;
+    
+        int t = w11_aliases_105->find_trait(trname);
         int mi, ok = 0;
         if (t >= 0) {
-            for (mi = 0; mi < symbols::sym_adt_of(self->wire.sym)->traits[t].nm; mi++)
-                if (strcmp(symbols::sym_adt_of(self->wire.sym)->traits[t].m[mi].name, fname) == 0) ok = 1;
+            for (mi = 0; mi < symbols::sym_adt(self->wire.sym)->traits[t].nm; mi++)
+                if (strcmp(symbols::sym_adt(self->wire.sym)->traits[t].m[mi].name, fname) == 0) ok = 1;
         }
         if (ok) {
             (*ast::arena_node(self->wire.arena, m)).aux = piface ? 4 : 3;
             (*ast::arena_node(self->wire.arena, m)).text = trname;
             if (!(*ast::arena_node(self->wire.arena, m)).text) return ps_fail(self->wire.sup, "out of memory");
         }
-    } else if ((trtext = symbols::sym_adt_method_trait_text(self->wire.sym, rtype, fname)) != 0) {
+    } else if ((trtext = w11_imports_106->method_trait_text(rtype, fname)) != 0) {
         const char *tr2;
         /* PH-51 D51-1: the same pointer-receiver defect on
            the trait dispatch path; an interface pointer
@@ -6924,6 +7011,8 @@ static int pf_call_static(struct Expr *self, int n, int m, const char *fname, in
                                    "...") != 0;
                     if (!seen) want = want2;
                     seen = 1;
+                    struct AliasTable *w11_aliases_107 = symbols::sym_aliases(self->wire.sym)->table;
+                    
                     /* 25.1: the signature is needed
                        for the closure check even when
                        the closure itself makes the
@@ -6933,13 +7022,13 @@ static int pf_call_static(struct Expr *self, int n, int m, const char *fname, in
                        different signatures, so every
                        arity-fitting candidate is asked;
                        one accepting is enough. */
-                    tt = symbols::sym_adt_find_trait(self->wire.sym, hm[mi2].trait);
+                    tt = w11_aliases_107->find_trait(hm[mi2].trait);
                     tm = -1;
                     if (tt >= 0) {
-                        for (tm = 0; tm < symbols::sym_adt_of(self->wire.sym)->traits[tt].nm; tm++)
-                            if (strcmp(symbols::sym_adt_of(self->wire.sym)->traits[tt].m[tm].name,
+                        for (tm = 0; tm < symbols::sym_adt(self->wire.sym)->traits[tt].nm; tm++)
+                            if (strcmp(symbols::sym_adt(self->wire.sym)->traits[tt].m[tm].name,
                                        fname) == 0) break;
-                        if (tm >= symbols::sym_adt_of(self->wire.sym)->traits[tt].nm) tm = -1;
+                        if (tm >= symbols::sym_adt(self->wire.sym)->traits[tt].nm) tm = -1;
                     }
                     if (tt >= 0 && tm >= 0 && pt < 0) {
                         pt = tt;
@@ -6950,7 +7039,7 @@ static int pf_call_static(struct Expr *self, int n, int m, const char *fname, in
                     if (!arity_ok) continue;
                     afits = 1;
                     if (tt >= 0 && tm >= 0) {
-                        if (symbols::sym_adt_of(self->wire.sym)->traits[tt].m[tm].is_mut)
+                        if (symbols::sym_adt(self->wire.sym)->traits[tt].m[tm].is_mut)
                             mut_any++;
                         else mut_plain++;
                     }

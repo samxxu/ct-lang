@@ -781,7 +781,7 @@ pub trait NameOps {
 }
 
 /* TraitOps: hosted by `struct AliasTable`, 8 methods. */
-trait TraitOps {
+pub trait TraitOps {
     int  find_trait(const char *name);
     int  add_trait(const char *name);
     /* S1a-0 C1: grow the trait table itself (not the per-trait method block). */
@@ -813,7 +813,7 @@ trait TraitOps {
 }
 
 /* MethOps: hosted by `struct ImportAliasTable`, 9 methods. */
-trait MethOps {
+pub trait MethOps {
     /* Phase 78 S2b: remember / look up an inherent method's ref/out
        annotations. Both sides normalise the host spelling (struct/union tag
        prefix and generic arguments are dropped). */
@@ -865,6 +865,9 @@ pub trait StructOps {
     /* Phase 29: a monomorphised generic struct. Its own cap does not eat the
        MAX_STRUCTS budget the plain declarations rely on. */
     int  add_struct_inst(const char *name);
+    /* D-054 W11 B5: the two ADT queries that used to be `ct_*` role entries. */
+    int  struct_mixed_vis(int si);
+    int  adt_from_type(const char *spelling);
 }
 
 /* FnOps: hosted by `struct FnRegistry`, 10 methods. */
@@ -1118,7 +1121,7 @@ pub struct StructImpl {
    Such an exported type cannot carry a complete layout while hiding a field,
    so its header form is a tag and only pointer use is legal. All-`pub` and
    all-private rows (the `Box` / `Option` / `String` shape) are complete. */
-pub int ct_struct_mixed_vis(struct Symbols *sym, int si);
+
 /* Phase 29 §2.2: the canonical spelling of one type argument (trim, collapse
    whitespace, glue `*` to the previous token) and the encoded instance name. */
 /* Phase 29 L29-9/L29-11: 1 when `type` is a by-value built-in container
@@ -1195,7 +1198,7 @@ pub struct Adt {
    `T *`, a typedef alias (`Alias`, `lib_Alias`) or a namespaced tag. The
    alias row records its target (`struct <tag>`) in the type table, so one
    spelling rule serves the parser, the type pass and the emitter. */
-pub int ct_adt_from_type(struct Symbols *sym, const char *spelling);
+
 /* Create the row for `full`; returns its index, -1 on a cap overflow, -2 when a
    row with that spelling already exists (the caller reports the duplicate). */
 /* The variant row of `adt` named `name`; -1 when the variant does not exist. */
@@ -1425,8 +1428,8 @@ pub struct AdtTable {
     int  builtin_tmpl_hi;
     /* D-054 W10: non-owning handle to the host's registry block. A field, not
        a trait method: the language forbids a method call on a temporary
-       (`sym_adt_of(sym)->regs()`), and every consumer reaches it through
-       `sym_adt_of(sym)`. The host owns the block. */
+       (`sym_adt(sym)->regs()`), and every consumer reaches it through
+       `sym_adt(sym)`. The host owns the block. */
     struct Registries *regs;
 } use StructOps;
 
@@ -1471,7 +1474,7 @@ pub struct CNameTable {
    `Registries` block; the four records below own their row tables and caps, so
    two hosts never share a template/instance/impl/ADT row. `AdtTable.regs` is
    the non-owning handle consumers read (a field, not a method: Ct forbids a
-   method call on the temporary `sym_adt_of(sym)`). */
+   method call on the temporary `sym_adt(sym)`). */
 pub struct TmplReg {
     struct Symbols *owner;
     struct StructTmpl *rows;
@@ -1529,8 +1532,8 @@ pub struct ParseCtx *sym_ctx(struct Symbols *self) { return &self->ctx; }
 pub struct TypeTable *sym_types(struct Symbols *self) { return &self->types; }
 pub struct BareTable *sym_bares(struct Symbols *self) { return &self->bares; }
 pub struct AliasExport *sym_aliases(struct Symbols *self) { return &self->alias_export; }
-pub struct ImportAliasTable *sym_imports_of(struct Symbols *self) { return &self->imports; }
-pub struct AdtTable *sym_adt_of(struct Symbols *self) { return &self->adt; }
+pub struct ImportAliasTable *sym_imports(struct Symbols *self) { return &self->imports; }
+pub struct AdtTable *sym_adt(struct Symbols *self) { return &self->adt; }
 pub struct FnRegistry *sym_fns(struct Symbols *self) { return &self->fns; }
 pub struct CNameTable *sym_cnames(struct Symbols *self) { return &self->cnames; }
 
@@ -1627,33 +1630,33 @@ static int sym_scope_fail(struct Symbols *self, const char *msg);
 
 /* SH-126 B3: the adt-role narrow entries (same shape as the other
    groups; the trait method stays the one implementation). */
-pub int sym_adt_add_meth_ann(struct Symbols *self, const char *host, const char *name, const int *pann, int nparams, int variadic);
-pub int sym_adt_meth_variadic(struct Symbols *self, const char *host, const char *name);
-pub int sym_adt_find_meth_ann(struct Symbols *self, const char *host, const char *name, int *pann, int cap);
-pub int sym_adt_find_struct(struct Symbols *self, const char *name);
+
+
+
+
 static int sym_adt_index_build(struct Symbols *self);
 static void sym_adt_index_put(struct Symbols *self, int si);
-pub void sym_adt_index_drop(struct Symbols *self);
-pub int sym_adt_add_struct(struct Symbols *self, const char *name);
-pub struct StructDef *sym_adt_struct_at(struct Symbols *self, int i);
-pub struct Field *sym_adt_struct_field_at(struct Symbols *self, int si, int fi);
+
+
+
+
 static int sym_adt_ensure_struct_capacity(struct Symbols *self, int need);
-pub int sym_adt_ensure_struct_field_capacity(struct Symbols *self, int si, int need);
-pub int sym_adt_ensure_tmpl_field_capacity(struct Symbols *self, int ti, int need);
-pub int sym_adt_add_struct_inst(struct Symbols *self, const char *name);
-pub int sym_adt_find_trait(struct Symbols *self, const char *name);
-pub int sym_adt_add_trait(struct Symbols *self, const char *name);
+
+
+
+
+
 static int sym_adt_ensure_trait_table_capacity(struct Symbols *self, int need);
-pub int sym_adt_ensure_trait_capacity(struct Symbols *self, int ti, int need);
-pub int sym_adt_ensure_meth_param_capacity(struct Symbols *self, int ti, int mi, int need);
+
+
 static int sym_adt_ensure_meth_ann_capacity(struct Symbols *self, int need);
 static int sym_adt_ensure_meth_ann_param_capacity(struct Symbols *self, int mi, int need);
-pub int sym_adt_trait_inst(struct Symbols *self, const char *tname, int nargs, char **args, char **cargs, int owner);
-pub int sym_adt_impl_use_concrete(struct Symbols *self, const char *use, int nargs, char **args, char **cargs, int owner, char *out, int cap);
-pub int sym_adt_method_trait(struct Symbols *self, const char *stype, const char *method, char *tout, int tcap);
-pub const char *sym_adt_method_trait_text(struct Symbols *self, const char *stype, const char *method);
-pub int sym_adt_method_trait_amb(struct Symbols *self, const char *stype, const char *method, const char *first, char *other, int ocap);
-pub const char *sym_adt_method_trait_amb_text(struct Symbols *self, const char *stype, const char *method, const char *first);
+
+
+
+
+
+
 
 
 /* SH-126 B3 S10: one row-block grower for the type role. The five tables
@@ -3111,6 +3114,67 @@ impl StructOps for AdtTable {
         r->is_inst = 1;
         self->owner->adt.nstruct_inst++;
         return i;
+    }
+
+    /* D-054 W11 B5: moved from the `ct_*` role entries. */
+    int struct_mixed_vis(int si)
+    {
+        int fi, has_pub = 0, has_priv = 0;
+        struct StructDef *sd;
+
+        if (si < 0 || si >= self->owner->adt.nstructs) return 0;
+        sd = self->struct_at(si);
+        if (!sd) return 0;
+        for (fi = 0; fi < sd->nfields; fi++) {
+            struct Field *f = self->struct_field_at(si, fi);
+            if (!f) continue;
+            if (f->is_pub) has_pub = 1;
+            else has_priv = 1;
+        }
+        return has_pub && has_priv;
+    }
+
+    int adt_from_type(const char *spelling)
+    {
+        const char *raw;
+        const char *base;
+        const char *tgt;
+        const char *rn;
+        int a;
+
+        if (!spelling || !spelling[0]) return -1;
+        raw = adt_strip_type_text(spelling);
+        if (!raw || !raw[0]) return -1;
+        a = self->owner->registries.adt.ct_adt_find(raw);
+        if (a >= 0) return a;
+        rn = self->owner->bares.resolve_type_text(raw);
+        if (rn && rn[0] && strcmp(rn, raw) != 0) {
+            base = adt_strip_type_text(rn);
+            if (base) {
+                a = self->owner->registries.adt.ct_adt_find(base);
+                if (a >= 0) return a;
+            }
+        }
+        /* a typedef alias records `struct <tag>` as its target (F1) */
+        tgt = self->owner->types.type_target_text(raw);
+        if (tgt) {
+            base = adt_strip_type_text(tgt);
+            if (base) {
+                a = self->owner->registries.adt.ct_adt_find(base);
+                if (a >= 0) return a;
+            }
+        }
+        if (rn && rn[0] && strcmp(rn, raw) != 0) {
+            tgt = self->owner->types.type_target_text(rn);
+            if (tgt) {
+                base = adt_strip_type_text(tgt);
+                if (base) {
+                    a = self->owner->registries.adt.ct_adt_find(base);
+                    if (a >= 0) return a;
+                }
+            }
+        }
+        return -1;
     }
 }
 
@@ -4762,69 +4826,6 @@ impl AdtOps for AdtReg {
     }
 }
 
-/* LANG-51 / D-037: the declaration-time form classifier. A `pub` struct that
-   mixes visible and hidden fields cannot print a complete layout, so its
-   exported form is a tag. A row with no fields (a forward declaration) is not
-   mixed; an all-private row keeps the old complete-layout behaviour. */
-int ct_struct_mixed_vis(struct Symbols *sym, int si)
-{
-    int fi, has_pub = 0, has_priv = 0;
-    struct StructDef *sd;
-
-    if (!sym || si < 0 || si >= sym->adt.nstructs) return 0;
-    sd = sym_adt_struct_at(sym, si);
-    if (!sd) return 0;
-    for (fi = 0; fi < sd->nfields; fi++) {
-        struct Field *f = sym_adt_struct_field_at(sym, si, fi);
-        if (!f) continue;
-        if (f->is_pub) has_pub = 1;
-        else has_priv = 1;
-    }
-    return has_pub && has_priv;
-}
-
-int ct_adt_from_type(struct Symbols *sym, const char *spelling)
-{
-    const char *raw;
-    const char *base;
-    const char *tgt;
-    const char *rn;
-    int a;
-
-    if (!spelling || !spelling[0]) return -1;
-    raw = adt_strip_type_text(spelling);
-    if (!raw || !raw[0]) return -1;
-    a = sym->registries.adt.ct_adt_find(raw);
-    if (a >= 0) return a;
-    rn = sym->bares.resolve_type_text(raw);
-    if (rn && rn[0] && strcmp(rn, raw) != 0) {
-        base = adt_strip_type_text(rn);
-        if (base) {
-            a = sym->registries.adt.ct_adt_find(base);
-            if (a >= 0) return a;
-        }
-    }
-    /* a typedef alias records `struct <tag>` as its target (F1) */
-    tgt = sym->types.type_target_text(raw);
-    if (tgt) {
-        base = adt_strip_type_text(tgt);
-        if (base) {
-            a = sym->registries.adt.ct_adt_find(base);
-            if (a >= 0) return a;
-        }
-    }
-    if (rn && rn[0] && strcmp(rn, raw) != 0) {
-        tgt = sym->types.type_target_text(rn);
-        if (tgt) {
-            base = adt_strip_type_text(tgt);
-            if (base) {
-                a = sym->registries.adt.ct_adt_find(base);
-                if (a >= 0) return a;
-            }
-        }
-    }
-    return -1;
-}
 
 /* SH-126 B3: sym_type_* entry bodies. Each one forwards to the trait method that
    owns the implementation; the entries exist to narrow the cross-unit surface. */
@@ -4928,26 +4929,6 @@ int sym_scope_fail(struct Symbols *self, const char *msg)
 
 /* SH-126 B3: sym_adt_* entry bodies; each forwards to the owning method. */
 
-int sym_adt_add_meth_ann(struct Symbols *self, const char *host, const char *name, const int *pann, int nparams, int variadic)
-{
-    return self->imports.add_meth_ann(host, name, pann, nparams, variadic);
-}
-
-int sym_adt_meth_variadic(struct Symbols *self, const char *host, const char *name)
-{
-    return self->imports.meth_variadic(host, name);
-}
-
-int sym_adt_find_meth_ann(struct Symbols *self, const char *host, const char *name, int *pann, int cap)
-{
-    return self->imports.find_meth_ann(host, name, pann, cap);
-}
-
-int sym_adt_find_struct(struct Symbols *self, const char *name)
-{
-    return self->adt.find_struct(name);
-}
-
 int sym_adt_index_build(struct Symbols *self)
 {
     return self->adt.sindex_build();
@@ -4958,69 +4939,14 @@ void sym_adt_index_put(struct Symbols *self, int si)
     self->adt.sindex_put(si);
 }
 
-void sym_adt_index_drop(struct Symbols *self)
-{
-    self->adt.sindex_drop();
-}
-
-int sym_adt_add_struct(struct Symbols *self, const char *name)
-{
-    return self->adt.add_struct(name);
-}
-
-struct StructDef *sym_adt_struct_at(struct Symbols *self, int i)
-{
-    return self->adt.struct_at(i);
-}
-
-struct Field *sym_adt_struct_field_at(struct Symbols *self, int si, int fi)
-{
-    return self->adt.struct_field_at(si, fi);
-}
-
 int sym_adt_ensure_struct_capacity(struct Symbols *self, int need)
 {
     return self->adt.ensure_struct_capacity(need);
 }
 
-int sym_adt_ensure_struct_field_capacity(struct Symbols *self, int si, int need)
-{
-    return self->adt.ensure_struct_field_capacity(si, need);
-}
-
-int sym_adt_ensure_tmpl_field_capacity(struct Symbols *self, int ti, int need)
-{
-    return self->aliases.ensure_tmpl_field_capacity(ti, need);
-}
-
-int sym_adt_add_struct_inst(struct Symbols *self, const char *name)
-{
-    return self->adt.add_struct_inst(name);
-}
-
-int sym_adt_find_trait(struct Symbols *self, const char *name)
-{
-    return self->aliases.find_trait(name);
-}
-
-int sym_adt_add_trait(struct Symbols *self, const char *name)
-{
-    return self->aliases.add_trait(name);
-}
-
 int sym_adt_ensure_trait_table_capacity(struct Symbols *self, int need)
 {
     return self->aliases.ensure_trait_table_capacity(need);
-}
-
-int sym_adt_ensure_trait_capacity(struct Symbols *self, int ti, int need)
-{
-    return self->aliases.ensure_trait_capacity(ti, need);
-}
-
-int sym_adt_ensure_meth_param_capacity(struct Symbols *self, int ti, int mi, int need)
-{
-    return self->aliases.ensure_meth_param_capacity(ti, mi, need);
 }
 
 int sym_adt_ensure_meth_ann_capacity(struct Symbols *self, int need)
@@ -5033,32 +4959,3 @@ int sym_adt_ensure_meth_ann_param_capacity(struct Symbols *self, int mi, int nee
     return self->imports.ensure_meth_ann_param_capacity(mi, need);
 }
 
-int sym_adt_trait_inst(struct Symbols *self, const char *tname, int nargs, char **args, char **cargs, int owner)
-{
-    return self->aliases.trait_inst(tname, nargs, args, cargs, owner);
-}
-
-int sym_adt_impl_use_concrete(struct Symbols *self, const char *use, int nargs, char **args, char **cargs, int owner, char *out, int cap)
-{
-    return self->aliases.impl_use_concrete(use, nargs, args, cargs, owner, out, cap);
-}
-
-int sym_adt_method_trait(struct Symbols *self, const char *stype, const char *method, char *tout, int tcap)
-{
-    return self->imports.method_trait(stype, method, tout, tcap);
-}
-
-const char *sym_adt_method_trait_text(struct Symbols *self, const char *stype, const char *method)
-{
-    return self->imports.method_trait_text(stype, method);
-}
-
-int sym_adt_method_trait_amb(struct Symbols *self, const char *stype, const char *method, const char *first, char *other, int ocap)
-{
-    return self->imports.method_trait_amb(stype, method, first, other, ocap);
-}
-
-const char *sym_adt_method_trait_amb_text(struct Symbols *self, const char *stype, const char *method, const char *first)
-{
-    return self->imports.method_trait_amb_text(stype, method, first);
-}

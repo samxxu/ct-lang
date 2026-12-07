@@ -55,10 +55,18 @@ pub int tc_type_has_array_init(struct TypeCheck *self, const char *type)
         base = type;
         if (strncmp(base, "struct ", 7) == 0) base += 7;
         while (*base == ' ') base++;
-        si = symbols::sym_adt_find_struct(self->sym, base);
-        for (fi = 0; si >= 0 && fi < symbols::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
-            const char *ft = symbols::sym_adt_struct_field_at(self->sym, si, fi)->type;
-            if (!symbols::sym_adt_struct_field_at(self->sym, si, fi)->dims[0]) continue;
+        struct AdtTable *w11_adt_340 = symbols::sym_adt(self->sym);
+        
+        si = w11_adt_340->find_struct(base);
+        struct AdtTable *w11_adt_341 = symbols::sym_adt(self->sym);
+        
+        for (fi = 0; si >= 0 && fi < w11_adt_341->struct_at(si)->nfields; fi++) {
+        struct AdtTable *w11_adt_342 = symbols::sym_adt(self->sym);
+        
+            const char *ft = w11_adt_342->struct_field_at(si, fi)->type;
+            struct AdtTable *w11_adt_343 = symbols::sym_adt(self->sym);
+            
+            if (!w11_adt_343->struct_field_at(si, fi)->dims[0]) continue;
             if (strchr(ft, '*') != 0) continue;
             if (tc_needs_init(self, ft)) return 1;
         }
@@ -82,11 +90,19 @@ pub int tc_needs_init(struct TypeCheck *self, const char *type)
         tb = source::ct_intern_len(base, (int)tl);
         if (!tb) return 0;
         if (strchr(tb, '*') != 0) return 0;
-        si = symbols::sym_adt_find_struct(self->sym, tb);
+        struct AdtTable *w11_adt_344 = symbols::sym_adt(self->sym);
+        
+        si = w11_adt_344->find_struct(tb);
         if (si < 0) return 0;
-        if (symbols::sym_adt_struct_at(self->sym, si)->nuse > 0) return 1;
-        for (fi = 0; fi < symbols::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
-            const char *ft = symbols::sym_adt_struct_field_at(self->sym, si, fi)->type;
+        struct AdtTable *w11_adt_345 = symbols::sym_adt(self->sym);
+        
+        if (w11_adt_345->struct_at(si)->nuse > 0) return 1;
+        struct AdtTable *w11_adt_346 = symbols::sym_adt(self->sym);
+        
+        for (fi = 0; fi < w11_adt_346->struct_at(si)->nfields; fi++) {
+        struct AdtTable *w11_adt_347 = symbols::sym_adt(self->sym);
+        
+            const char *ft = w11_adt_347->struct_field_at(si, fi)->type;
             if (strchr(ft, '*') != 0) continue;
             if (tc_needs_init(self, ft)) return 1;
         }
@@ -131,15 +147,23 @@ pub int tc_init_item_text(struct TypeCheck *self, const char *stype, const char 
         /* the field must be an interface (value or pointer) of a known struct */
         if (ok && strncmp(base, "struct ", 7) == 0) base += 7;
         while (ok && *base == ' ') base++;
-        si = ok ? symbols::sym_adt_find_struct(self->sym, base) : -1;
+        struct AdtTable *w11_adt_348 = symbols::sym_adt(self->sym);
+        
+        si = ok ? w11_adt_348->find_struct(base) : -1;
         if (si < 0) ok = 0;
         fi = -1;
-        for (u = 0; ok && u < symbols::sym_adt_struct_at(self->sym, si)->nfields; u++)
-            if (strcmp(symbols::sym_adt_struct_field_at(self->sym, si, u)->name, fname) == 0) fi = u;
-        if (ok && (fi < 0 || symbols::sym_adt_struct_field_at(self->sym, si, fi)->dims[0])) ok = 0;
+        struct AdtTable *w11_adt_349 = symbols::sym_adt(self->sym);
+        
+        for (u = 0; ok && u < w11_adt_349->struct_at(si)->nfields; u++)
+            if (strcmp(w11_adt_349->struct_field_at(si, u)->name, fname) == 0) fi = u;
+            struct AdtTable *w11_adt_350 = symbols::sym_adt(self->sym);
+            
+        if (ok && (fi < 0 || w11_adt_350->struct_field_at(si, fi)->dims[0])) ok = 0;
         is_ptr = 0;
         if (ok) {
-            ftype = symbols::sym_adt_struct_field_at(self->sym, si, fi)->type;
+        struct AdtTable *w11_adt_351 = symbols::sym_adt(self->sym);
+        
+            ftype = w11_adt_351->struct_field_at(si, fi)->type;
             if (!tc_iface_ref_type_text(self, ftype, &tname, &is_ptr)) ok = 0;
         }
 
@@ -178,9 +202,13 @@ pub int tc_init_item_text(struct TypeCheck *self, const char *stype, const char 
         if (ok && !tc_concrete_struct_text(self, vtype, &sname, &vptr)) ok = 0;
         if (ok && srcptr && vptr) ok = 0;     /* `&p` on a struct pointer is not an interface-box source */
         found = 0;
-        si = ok ? symbols::sym_adt_find_struct(self->sym, sname) : -1;
-        for (u = 0; ok && si >= 0 && u < symbols::sym_adt_struct_at(self->sym, si)->nuse; u++)
-            if (strcmp(symbols::sym_adt_struct_at(self->sym, si)->use[u], tname) == 0) found = 1;
+        struct AdtTable *w11_adt_352 = symbols::sym_adt(self->sym);
+        
+        si = ok ? w11_adt_352->find_struct(sname) : -1;
+        struct AdtTable *w11_adt_353 = symbols::sym_adt(self->sym);
+        
+        for (u = 0; ok && si >= 0 && u < w11_adt_353->struct_at(si)->nuse; u++)
+            if (strcmp(w11_adt_353->struct_at(si)->use[u], tname) == 0) found = 1;
         if (ok && !found) ok = 0;
 
         if (!ok) {

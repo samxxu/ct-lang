@@ -168,7 +168,7 @@ int sb_view_ret(const char *t)
 int unit_has_adt(struct Symbols *sym, int u, int pub_only)
 {
     int i, n;
-    struct Adt *adts = symbols::sym_adt_of(sym)->regs->adt.ct_adts(&n);
+    struct Adt *adts = symbols::sym_adt(sym)->regs->adt.ct_adts(&n);
 
     for (i = 0; adts && i < n; i++) {
         if (adts[i].owner != u) continue;
@@ -219,10 +219,10 @@ const char *elem_ret_ctype(struct Symbols *sym, int inst, const char *text)
     struct StructInst *ins;
     struct StructTmpl *tps;
 
-    ins = symbols::sym_adt_of(sym)->regs->inst.ct_insts(&k);
+    ins = symbols::sym_adt(sym)->regs->inst.ct_insts(&k);
     if (!ins || inst < 0 || inst >= k) return (const char *)0;
     ti = ins[inst].tmpl_row;
-    tps = symbols::sym_adt_of(sym)->regs->tmpl.ct_tmpls(&tn);
+    tps = symbols::sym_adt(sym)->regs->tmpl.ct_tmpls(&tn);
     /* S1a-0 C2p-8: substitution and instance resolution run on pool texts, so
        a 2000-byte declared return type is not refused by a 160-byte row. */
     cur = text ? text : "";
@@ -240,7 +240,7 @@ const char *elem_ret_ctype(struct Symbols *sym, int inst, const char *text)
         char *res = (char *)malloc(TEXT_LIMIT);
         const char *pooled;
         if (!res) return (const char *)0;
-        if (symbols::sym_adt_of(sym)->regs->inst.ct_inst_resolve(cur, res, TEXT_LIMIT) != 0) {
+        if (symbols::sym_adt(sym)->regs->inst.ct_inst_resolve(cur, res, TEXT_LIMIT) != 0) {
             free(res);
             return (const char *)0;
         }

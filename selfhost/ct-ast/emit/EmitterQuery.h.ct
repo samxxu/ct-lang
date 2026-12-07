@@ -76,8 +76,10 @@ const char *default_missing_field_text(struct Arena *arena, int n,
             int r = (*ast::arena_node(arena, n)).a;
             if ((*ast::arena_node(arena, r)).kind == N_VAR && strcmp((*ast::arena_node(arena, r)).text2, "self") == 0) {
                 int fi, found = 0;
-                for (fi = 0; fi < symbols::sym_adt_struct_at(sym, si)->nfields; fi++)
-                    if (strcmp(symbols::sym_adt_struct_field_at(sym, si, fi)->name, (*ast::arena_node(arena, n)).text2) == 0) found = 1;
+                struct AdtTable *w11_adt_511 = symbols::sym_adt(sym);
+                
+                for (fi = 0; fi < w11_adt_511->struct_at(si)->nfields; fi++)
+                    if (strcmp(w11_adt_511->struct_field_at(si, fi)->name, (*ast::arena_node(arena, n)).text2) == 0) found = 1;
                 if (!found) return (*ast::arena_node(arena, n)).text2;
             }
         }
@@ -106,7 +108,7 @@ pub int map_param_index(struct MapBind *b, const char *name)
 
 pub void trait_qual_name(struct Symbols *sym, int ti, char *out, int cap)
 {
-    snprintf(out, (size_t)cap, "%s", symbols::sym_adt_of(sym)->traits[ti].name);
+    snprintf(out, (size_t)cap, "%s", symbols::sym_adt(sym)->traits[ti].name);
 }
 
 pub int inst_is_builtin_Box(struct Symbols *sym, const char *name)
@@ -118,17 +120,17 @@ pub int inst_is_builtin_Box(struct Symbols *sym, const char *name)
 
     if (!b || !b[0]) return 0;
     if (strncmp(b, "struct ", 7) == 0) b += 7;
-    inst = symbols::sym_adt_of(sym)->regs->inst.ct_inst_find(b);
+    inst = symbols::sym_adt(sym)->regs->inst.ct_inst_find(b);
     if (inst < 0) return 0;
-    ins = symbols::sym_adt_of(sym)->regs->inst.ct_insts(&tn);
+    ins = symbols::sym_adt(sym)->regs->inst.ct_insts(&tn);
     if (!ins) return 0;
     ti = ins[inst].tmpl_row;
-    tps = symbols::sym_adt_of(sym)->regs->tmpl.ct_tmpls(&tn);
+    tps = symbols::sym_adt(sym)->regs->tmpl.ct_tmpls(&tn);
     if (ti < 0 || !tps) return 0;
     /* SH-125 F2: provenance (`builtin_tmpl_hi`), not the layer's directory
        spelling, says whether this is the built-in Box template; the name check
        keeps the predicate about `Box` and not every built-in template. */
-    return ti < symbols::sym_adt_of(sym)->builtin_tmpl_hi
+    return ti < symbols::sym_adt(sym)->builtin_tmpl_hi
         && tps[ti].name != 0 && strcmp(tps[ti].name, "Box") == 0;
 }
 
@@ -171,7 +173,7 @@ pub int type_inst_index(struct Symbols *sym, const char *type)
     int i, n;
     struct StructInst *ins;
 
-    ins = symbols::sym_adt_of(sym)->regs->inst.ct_insts(&n);
+    ins = symbols::sym_adt(sym)->regs->inst.ct_insts(&n);
     if (!ins) return -1;
     for (i = 0; i < n; i++)
         if (type_needs_layout(type, ins[i].name)) return i;

@@ -11,7 +11,7 @@ int main(void)
     int ta, tb;
     if (!a || !b) return 1;
     if (a == b) return 1;
-    if (symbols::sym_adt_of(a)->regs == symbols::sym_adt_of(b)->regs) return 1;
+    if (symbols::sym_adt(a)->regs == symbols::sym_adt(b)->regs) return 1;
     struct TypeTable *w11_types_64 = symbols::sym_types(a);
     
     if (w11_types_64->add_type("TwoInstanceOnly", 1) != 0) return 1;

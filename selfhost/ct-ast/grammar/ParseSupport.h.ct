@@ -663,27 +663,37 @@ static int opaque_value_type(struct ParseSupport *self, const char *type,
     if (!type || !type[0] || depth > 16) return 0;
     if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
     b = opaque_type_base(type);
-    jj = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_inst_find(b);
+    jj = symbols::sym_adt(self->wire.sym)->regs->inst.ct_inst_find(b);
     if (jj >= 0) {
-        ins = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_insts(&n);
+        ins = symbols::sym_adt(self->wire.sym)->regs->inst.ct_insts(&n);
         if (!ins) return 0;
         for (k = 0; k < ins[jj].nargs; k++)
             if (opaque_value_type(self, ins[jj].ctype[k], depth + 1, name)) return 1;
         tmpl = ins[jj].tmpl_row;
-        tps = symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpls(&tn);
+        tps = symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpls(&tn);
         if (!tps || tmpl < 0 || tmpl >= tn || !tps[tmpl].is_pub) return 0;
-        si = symbols::sym_adt_find_struct(self->wire.sym, ins[jj].name);
+        struct AdtTable *w11_adt_137 = symbols::sym_adt(self->wire.sym);
+        
+        si = w11_adt_137->find_struct(ins[jj].name);
         if (si < 0) return 0;
-        if (!symbols::ct_struct_mixed_vis(self->wire.sym, si)) return 0;
+        struct AdtTable *w11_adt_138 = symbols::sym_adt(self->wire.sym);
+        
+        if (!w11_adt_138->struct_mixed_vis(si)) return 0;
         if (tps[tmpl].owner != symbols::sym_scope(self->wire.sym)->cur_unit) return 1;
         if (!symbols::sym_scope(self->wire.sym)->cur_unit_is_hdr) return 0;
         *name = ins[jj].name;
         return 1;
     }
-    si = symbols::sym_adt_find_struct(self->wire.sym, b);
+    struct AdtTable *w11_adt_139 = symbols::sym_adt(self->wire.sym);
+    
+    si = w11_adt_139->find_struct(b);
     if (si < 0) return 0;
-    if (!symbols::ct_struct_mixed_vis(self->wire.sym, si)) return 0;
-    sd = symbols::sym_adt_struct_at(self->wire.sym, si);
+    struct AdtTable *w11_adt_140 = symbols::sym_adt(self->wire.sym);
+    
+    if (!w11_adt_140->struct_mixed_vis(si)) return 0;
+    struct AdtTable *w11_adt_141 = symbols::sym_adt(self->wire.sym);
+    
+    sd = w11_adt_141->struct_at(si);
     if (!sd || !sd->is_pub) return 0;
     if (sd->owner != symbols::sym_scope(self->wire.sym)->cur_unit) {
         *name = sd->name;
@@ -1827,7 +1837,9 @@ pub int ps_add_struct(struct ParseSupport *self, const char *name)
     if (!strncmp(name, "__ct_", 5))
         return ps_fail(self, "identifier '__ct_' is reserved for the compiler");
     symbols::sym_scope(self->wire.sym)->errmsg = "";
-    i = symbols::sym_adt_add_struct(self->wire.sym, name);
+    struct AdtTable *w11_adt_142 = symbols::sym_adt(self->wire.sym);
+    
+    i = w11_adt_142->add_struct(name);
     if (i < 0) {
     struct CNameTable *w11_cnames_301 = symbols::sym_cnames(self->wire.sym);
     
@@ -1843,7 +1855,9 @@ pub int ps_add_trait(struct ParseSupport *self, const char *name)
     int i;
     if (!strncmp(name, "__ct_", 5))
         return ps_fail(self, "identifier '__ct_' is reserved for the compiler");
-    i = symbols::sym_adt_add_trait(self->wire.sym, name);
+        struct AliasTable *w11_aliases_143 = symbols::sym_aliases(self->wire.sym)->table;
+        
+    i = w11_aliases_143->add_trait(name);
     struct CNameTable *w11_cnames_302 = symbols::sym_cnames(self->wire.sym);
     
     if (i < 0) return ps_fail(self, w11_cnames_302->last_error());
@@ -1854,7 +1868,9 @@ pub int ps_method_trait(struct ParseSupport *self, const char *stype, const char
 {
     const char *why;
     symbols::sym_scope(self->wire.sym)->errmsg = "";
-    if (symbols::sym_adt_method_trait(self->wire.sym, stype, method, tout, (int)tcap) != 0) {
+    struct ImportAliasTable *w11_imports_144 = symbols::sym_imports(self->wire.sym);
+    
+    if (w11_imports_144->method_trait(stype, method, tout, (int)tcap) != 0) {
     struct CNameTable *w11_cnames_303 = symbols::sym_cnames(self->wire.sym);
     
         why = w11_cnames_303->last_error();
@@ -1866,14 +1882,18 @@ pub int ps_method_trait(struct ParseSupport *self, const char *stype, const char
 
 pub const char * ps_method_trait_amb_text(struct ParseSupport *self, const char *stype, const char *method, const char *first)
 {
-    return symbols::sym_adt_method_trait_amb_text(self->wire.sym, stype, method, first);
+    struct ImportAliasTable *w11_imports_145 = symbols::sym_imports(self->wire.sym);
+    
+    return w11_imports_145->method_trait_amb_text(stype, method, first);
 }
 
 pub int ps_method_trait_amb(struct ParseSupport *self, const char *stype, const char *method, const char *first, char *other, int ocap)
 {
     const char *why;
     symbols::sym_scope(self->wire.sym)->errmsg = "";
-    if (symbols::sym_adt_method_trait_amb(self->wire.sym, stype, method, first, other, (int)ocap) != 0) {
+    struct ImportAliasTable *w11_imports_146 = symbols::sym_imports(self->wire.sym);
+    
+    if (w11_imports_146->method_trait_amb(stype, method, first, other, (int)ocap) != 0) {
     struct CNameTable *w11_cnames_304 = symbols::sym_cnames(self->wire.sym);
     
         why = w11_cnames_304->last_error();
@@ -1960,16 +1980,28 @@ pub int ps_adopt_use(struct ParseSupport *self, const char *name, const char *tr
 {
     int si, k;
     if (!self->wire.sym || !trait[0]) return 0;
-    si = symbols::sym_adt_find_struct(self->wire.sym, name);
+    struct AdtTable *w11_adt_147 = symbols::sym_adt(self->wire.sym);
+    
+    si = w11_adt_147->find_struct(name);
     if (si < 0) return 0;
-    for (k = 0; k < symbols::sym_adt_struct_at(self->wire.sym, si)->nuse; k++)
-        if (strcmp(symbols::sym_adt_struct_at(self->wire.sym, si)->use[k], trait) == 0) return 0;
-    if (symbols::sym_adt_struct_at(self->wire.sym, si)->nuse >= 64) return 0;
-    symbols::sym_adt_struct_at(self->wire.sym, si)->use[symbols::sym_adt_struct_at(self->wire.sym, si)->nuse] =
+    struct AdtTable *w11_adt_148 = symbols::sym_adt(self->wire.sym);
+    
+    for (k = 0; k < w11_adt_148->struct_at(si)->nuse; k++)
+        if (strcmp(w11_adt_148->struct_at(si)->use[k], trait) == 0) return 0;
+        struct AdtTable *w11_adt_149 = symbols::sym_adt(self->wire.sym);
+        
+    if (w11_adt_149->struct_at(si)->nuse >= 64) return 0;
+    struct AdtTable *w11_adt_150 = symbols::sym_adt(self->wire.sym);
+    
+    w11_adt_150->struct_at(si)->use[w11_adt_150->struct_at(si)->nuse] =
         source::ct_intern(trait);
-    if (!symbols::sym_adt_struct_at(self->wire.sym, si)->use[symbols::sym_adt_struct_at(self->wire.sym, si)->nuse])
+        struct AdtTable *w11_adt_151 = symbols::sym_adt(self->wire.sym);
+        
+    if (!w11_adt_151->struct_at(si)->use[w11_adt_151->struct_at(si)->nuse])
         return ps_fail(self, "out of memory");
-    symbols::sym_adt_struct_at(self->wire.sym, si)->nuse++;
+        struct AdtTable *w11_adt_152 = symbols::sym_adt(self->wire.sym);
+        
+    w11_adt_152->struct_at(si)->nuse++;
     return 0;
 }
 

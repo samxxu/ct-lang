@@ -563,11 +563,19 @@ static const char *tb_member_type(struct TBuilder *tb, const char *base, const c
        both forms may present a pointer base. */
     base = tb_peel_star(base);
     tag = tb_tag_of(base);
-    si = symbols::sym_adt_find_struct(sym, tag);
+    struct AdtTable *w11_adt_1 = symbols::sym_adt(sym);
+    
+    si = w11_adt_1->find_struct(tag);
     if (si < 0) return (const char *)0;
-    for (fi = 0; fi < symbols::sym_adt_struct_at(sym, si)->nfields; fi++) {
-        if (strcmp(symbols::sym_adt_struct_field_at(sym, si, fi)->name, field) != 0) continue;
-        return symbols::sym_adt_struct_field_at(sym, si, fi)->type;
+    struct AdtTable *w11_adt_2 = symbols::sym_adt(sym);
+    
+    for (fi = 0; fi < w11_adt_2->struct_at(si)->nfields; fi++) {
+    struct AdtTable *w11_adt_3 = symbols::sym_adt(sym);
+    
+        if (strcmp(w11_adt_3->struct_field_at(si, fi)->name, field) != 0) continue;
+        struct AdtTable *w11_adt_4 = symbols::sym_adt(sym);
+        
+        return w11_adt_4->struct_field_at(si, fi)->type;
     }
     return (const char *)0;
 }
@@ -596,9 +604,11 @@ static const char *tb_trait_canon(struct TBuilder *tb, const char *name)
     int ti;
 
     if (!name || !name[0]) return name;
-    ti = symbols::sym_adt_find_trait(tb->ctx.sym, name);
+    struct AliasTable *w11_aliases_5 = symbols::sym_aliases(tb->ctx.sym)->table;
+    
+    ti = w11_aliases_5->find_trait(name);
     if (ti < 0) return name;
-    return symbols::sym_adt_of(tb->ctx.sym)->traits[ti].name;
+    return symbols::sym_adt(tb->ctx.sym)->traits[ti].name;
 }
 
 /* A trait method's return type, or 0. */
@@ -610,9 +620,11 @@ static const char *tb_trait_ret(struct TBuilder *tb, const char *trait, const ch
     if (slot) *slot = -1;
     if (!trait || !method) return (const char *)0;
     sym = tb->ctx.sym;
-    ti = symbols::sym_adt_find_trait(sym, trait);
+    struct AliasTable *w11_aliases_6 = symbols::sym_aliases(sym)->table;
+    
+    ti = w11_aliases_6->find_trait(trait);
     if (ti < 0) return (const char *)0;
-    for (mi = 0; mi < symbols::sym_adt_of(sym)->traits[ti].nm; mi++) {
+    for (mi = 0; mi < symbols::sym_adt(sym)->traits[ti].nm; mi++) {
         /* D-034 (I2): the parser records the chosen slot, which for a
            duplicate name carries its key suffix; a unique name is the bare
            method spelling, exactly as before. */
@@ -620,7 +632,7 @@ static const char *tb_trait_ret(struct TBuilder *tb, const char *trait, const ch
         if (!sl) continue;
         if (strcmp(sl, method) != 0) continue;
         if (slot) *slot = mi;
-        return symbols::sym_adt_of(sym)->traits[ti].m[mi].ret;
+        return symbols::sym_adt(sym)->traits[ti].m[mi].ret;
     }
     return (const char *)0;
 }
@@ -1118,9 +1130,11 @@ static int tb_target_mcall(struct TBuilder *tb, int eid, int n)
         if (fid >= 0) return tb_set_target(m, eid, RT_BUILTIN, 0, BI_CONTAINER, key);
         return tb_set_target(m, eid, RT_BUILTIN, 0, BI_EXTERNAL, key);
     }
+    struct AliasTable *w11_aliases_7 = symbols::sym_aliases(sym)->table;
+    
     /* dynamic dispatch: the parser recorded the trait name in `text`; the
        slot is `text2` plus the D-034 key suffix the subscript resolved. */
-    ti = trait ? symbols::sym_adt_find_trait(sym, trait) : -1;
+    ti = trait ? w11_aliases_7->find_trait(trait) : -1;
     if (ti >= 0) {
         const char *vslot = method;
         slot = -1;
@@ -2304,8 +2318,12 @@ static int tb_struct(struct TBuilder *tb, int n, int kind)
     name = (*ast::arena_node(ar, n)).text2;
     decl = tmod_new_decl(m, kind, name, tb->file, source::pos_new(tb_line(tb, n), tb_col(tb, n)), tb->unit);
     if (decl < 0) return -1;
-    si = symbols::sym_adt_find_struct(sym, name);
-    tmpl = (si >= 0 && symbols::sym_adt_struct_at(sym, si)->is_template) ? 1 : 0;
+    struct AdtTable *w11_adt_8 = symbols::sym_adt(sym);
+    
+    si = w11_adt_8->find_struct(name);
+    struct AdtTable *w11_adt_9 = symbols::sym_adt(sym);
+    
+    tmpl = (si >= 0 && w11_adt_9->struct_at(si)->is_template) ? 1 : 0;
     for (c = (*ast::arena_node(ar, n)).a; c >= 0; c = (*ast::arena_node(ar, c)).next)
         if ((*ast::arena_node(ar, c)).kind == N_FIELD && tmod_spelling_free((*ast::arena_node(ar, c)).text))
             tmpl = 1;
@@ -2322,9 +2340,13 @@ static int tb_struct(struct TBuilder *tb, int n, int kind)
                             (*ast::arena_node(ar, c)).line) < 0) return -1;
     }
     if (si >= 0) {
-        for (u = 0; u < symbols::sym_adt_struct_at(sym, si)->nuse; u++) {
+    struct AdtTable *w11_adt_10 = symbols::sym_adt(sym);
+    
+        for (u = 0; u < w11_adt_10->struct_at(si)->nuse; u++) {
             int td;
-            td = tb_ensure_trait(tb, symbols::sym_adt_struct_at(sym, si)->use[u]);
+            struct AdtTable *w11_adt_11 = symbols::sym_adt(sym);
+            
+            td = tb_ensure_trait(tb, w11_adt_11->struct_at(si)->use[u]);
             if (td > 0) tmod_decl_add_trait(m, decl, td);
         }
     }
@@ -2354,8 +2376,8 @@ static int tb_enum(struct TBuilder *tb, int n)
     if (adt) {
         int adi, nad, v;
         struct Adt *adts;
-        adts = symbols::sym_adt_of(tb->ctx.sym)->regs->adt.ct_adts(&nad);
-        adi = symbols::sym_adt_of(tb->ctx.sym)->regs->adt.ct_adt_find(name);
+        adts = symbols::sym_adt(tb->ctx.sym)->regs->adt.ct_adts(&nad);
+        adi = symbols::sym_adt(tb->ctx.sym)->regs->adt.ct_adt_find(name);
         for (v = 0; adts && adi >= 0 && v < adts[adi].nvariants; v++) {
             if (tmod_new_member(m, decl, adts[adi].variants[v].name,
                                 tyid, v, (*ast::arena_node(ar, n)).line) < 0) return -1;
@@ -2420,7 +2442,7 @@ static int tb_trait(struct TBuilder *tb, int ti)
 
     sym = tb->ctx.sym;
     m = tb->m;
-    tr = &symbols::sym_adt_of(sym)->traits[ti];
+    tr = &symbols::sym_adt(sym)->traits[ti];
     decl = tmod_new_decl(m, TD_TRAIT, tr->name, tb->file, source::pos_new(tr->line, 0), tb->unit);
     if (decl < 0) return -1;
     for (mi = 0; mi < tr->nm; mi++) {
@@ -2440,10 +2462,12 @@ static int tb_trait(struct TBuilder *tb, int ti)
 static int tb_ensure_trait(struct TBuilder *tb, const char *name)
 {
     int ti, decl;
+    struct AliasTable *w11_aliases_12 = symbols::sym_aliases(tb->ctx.sym)->table;
+    
 
-    ti = symbols::sym_adt_find_trait(tb->ctx.sym, name);
+    ti = w11_aliases_12->find_trait(name);
     if (ti < 0) return 0;
-    decl = tb_find_decl(tb->m, TD_TRAIT, symbols::sym_adt_of(tb->ctx.sym)->traits[ti].name);
+    decl = tb_find_decl(tb->m, TD_TRAIT, symbols::sym_adt(tb->ctx.sym)->traits[ti].name);
     if (decl > 0) return decl;
     return tb_trait(tb, ti);
 }
@@ -2497,8 +2521,10 @@ static int tb_impl(struct TBuilder *tb, int n)
     si = (*ast::arena_node(ar, n)).aux;
     trait = (*ast::arena_node(ar, n)).text2;
     recv = (*ast::arena_node(ar, n)).text;
-    if ((!recv || !recv[0]) && si >= 0 && si < symbols::sym_adt_of(sym)->nstructs)
-        recv = source::ct_internf("struct %s", symbols::sym_adt_struct_at(sym, si)->name);
+    struct AdtTable *w11_adt_13 = symbols::sym_adt(sym);
+    
+    if ((!recv || !recv[0]) && si >= 0 && si < symbols::sym_adt(sym)->nstructs)
+        recv = source::ct_internf("struct %s", w11_adt_13->struct_at(si)->name);
     if (!recv) recv = "";
     decl = tmod_new_decl(m, TD_IMPL, source::ct_internf("impl %s for %s",
                          trait ? trait : "", recv), tb->file, source::pos_new(tb_line(tb, n), tb_col(tb, n)), tb->unit);
@@ -2530,7 +2556,7 @@ static int tb_impl(struct TBuilder *tb, int n)
            the same method on one struct, so the TIR key alone is ambiguous.
            `cname` is the exact seam key the emitter can pass back. */
         if (impl_tmpl) tir::tmod_pools(m)->decls[mdecl - 1].is_template = 1;
-        if (si >= 0 && si < symbols::sym_adt_of(sym)->nstructs) {
+        if (si >= 0 && si < symbols::sym_adt(sym)->nstructs) {
             /* D-034 (I2): a trait may declare the same method name twice (two
                indexed `get`s); the slot spelling then carries its key suffix,
                so the seam key must be the slot the emitter writes. A unique
@@ -2539,7 +2565,9 @@ static int tb_impl(struct TBuilder *tb, int n)
                                : tb_overload_suffix(tb, n, c);
             const char *mname2 = (*ast::arena_node(ar, c)).text2 ? (*ast::arena_node(ar, c)).text2 : "";
             if (trait && trait[0]) {
-                int ti_l = symbols::sym_adt_find_trait(sym, trait);
+            struct AliasTable *w11_aliases_14 = symbols::sym_aliases(sym)->table;
+            
+                int ti_l = w11_aliases_14->find_trait(trait);
                 if (ti_l >= 0) {
                     const char *sl = semantics::ct_trait_impl_slot_text(
                                          ti_l, ar, c);
@@ -2548,8 +2576,10 @@ static int tb_impl(struct TBuilder *tb, int n)
                 }
             }
             tir::tmod_pools(m)->decls[mdecl - 1].is_method = 1;
+            struct AdtTable *w11_adt_15 = symbols::sym_adt(sym);
+            
             tir::tmod_pools(m)->decls[mdecl - 1].cname = source::ct_internf("%s_%s%s%s%s",
-                symbols::sym_adt_struct_at(sym, si)->name,
+                w11_adt_15->struct_at(si)->name,
                 (trait && trait[0]) ? trait : "",
                 (trait && trait[0]) ? "_" : "",
                 mname2,
@@ -2651,7 +2681,7 @@ static int tb_instances(struct TBuilder *tb)
         if (args[0] <= 0) continue;
         if (tb_add_inst(tb, tmpl, args, 1) < 0) return -1;
     }
-    sins = symbols::sym_adt_of(tb->ctx.sym)->regs->inst.ct_insts(&nins);
+    sins = symbols::sym_adt(tb->ctx.sym)->regs->inst.ct_insts(&nins);
     for (i = 0; i < nins; i++) {
         tmpl = tb_find_decl(m, TD_STRUCT, sins[i].tmpl);
         if (tmpl <= 0) continue;
@@ -2725,8 +2755,10 @@ static int tb_record_structs(struct TBuilder *tb)
     int i, j, srow;
 
     sym = tb->ctx.sym;
-    for (i = 0; i < symbols::sym_adt_of(sym)->nstructs; i++) {
-        sd = symbols::sym_adt_struct_at(sym, i);
+    for (i = 0; i < symbols::sym_adt(sym)->nstructs; i++) {
+    struct AdtTable *w11_adt_16 = symbols::sym_adt(sym);
+    
+        sd = w11_adt_16->struct_at(i);
         if (!sd->name || !sd->name[0]) continue;
         if (tmod_find_struct(tb->m, sd->name) > 0) continue;
         srow = tmod_new_struct(tb->m, sd->name, sd->is_inst);
@@ -2751,7 +2783,7 @@ static int tb_record_adts(struct TBuilder *tb)
     struct Adt *adts;
     int n, i, j, arow, vrow;
 
-    adts = symbols::sym_adt_of(tb->ctx.sym)->regs->adt.ct_adts(&n);
+    adts = symbols::sym_adt(tb->ctx.sym)->regs->adt.ct_adts(&n);
     for (i = 0; adts && i < n; i++) {
         if (!adts[i].name || !adts[i].name[0]) continue;
         if (tmod_find_adt(tb->m, adts[i].name) > 0) continue;

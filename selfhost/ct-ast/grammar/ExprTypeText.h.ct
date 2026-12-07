@@ -186,7 +186,7 @@ int inst_impl_score(struct Symbols *sym, int ii)
     int i, j, s, tp;
     struct StructImpl *im;
     int nimpls;
-    im = symbols::sym_adt_of(sym)->regs->impl.ct_impls(&nimpls);
+    im = symbols::sym_adt(sym)->regs->impl.ct_impls(&nimpls);
     if (!im || ii < 0 || ii >= nimpls) return 0;
     s = 0;
     for (i = 0; i < im[ii].nargs; i++) {

@@ -1110,12 +1110,14 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
         struct TypeTable *w11_types_61 = symbols::sym_types(self->sym);
         
         w11_types_61->tindex_drop();
-        symbols::sym_adt_index_drop(self->sym);
-        symbols::sym_adt_of(self->sym)->ntraits = 0;
-        symbols::sym_adt_of(self->sym)->nstructs = 0;
-        symbols::sym_adt_of(self->sym)->nstruct_inst = 0;
+        struct AdtTable *w11_adt_412 = symbols::sym_adt(self->sym);
+        
+        w11_adt_412->sindex_drop();
+        symbols::sym_adt(self->sym)->ntraits = 0;
+        symbols::sym_adt(self->sym)->nstructs = 0;
+        symbols::sym_adt(self->sym)->nstruct_inst = 0;
         symbols::sym_bares(self->sym)->ntb = 0;
-        symbols::sym_imports_of(self->sym)->nalias = 0;
+        symbols::sym_imports(self->sym)->nalias = 0;
         symbols::sym_aliases(self->sym)->table->ntalias = 0;
         symbols::sym_aliases(self->sym)->table->ntachain = 0;
         symbols::sym_aliases(self->sym)->table->alias_decl = 0;
@@ -1127,7 +1129,7 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
            `Map`, which lives in `Vec.h.ct`) must see the built-in rows while
            the layer is parsed; the ceiling is replaced with the real count
            right after the loop. */
-        symbols::sym_adt_of(self->sym)->builtin_tmpl_hi = 65536;
+        symbols::sym_adt(self->sym)->builtin_tmpl_hi = 65536;
         /* Phase 29: the built-in container layer is parsed first so `Vec` /
            `Map` need neither an import nor an `-I`; its nodes are spliced in
            front of the input's below. A missing layer is not an error. */
@@ -1144,8 +1146,8 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
            multi-file build (which never enter this path). */
         {
             int btn;
-            symbols::sym_adt_of(self->sym)->regs->tmpl.ct_tmpls(&btn);
-            symbols::sym_adt_of(self->sym)->builtin_tmpl_hi = btn;
+            symbols::sym_adt(self->sym)->regs->tmpl.ct_tmpls(&btn);
+            symbols::sym_adt(self->sym)->builtin_tmpl_hi = btn;
         }
         /* P36 S4a2: the built-in layer's functions do not count against the
            user program's `MAX_FUNCS` budget. */
@@ -1387,7 +1389,7 @@ static int cmd_emit(struct Driver *self, struct Command *cmd)
             if (mask & 1) fputs("#include <stdio.h>\n", self->out);
             if (mask & 2) fputs("#include <wchar.h>\n", self->out);
             /* Phase 84: an ADT layout carries offsetof-based assertions. */
-            symbols::sym_adt_of(self->sym)->regs->adt.ct_adts(&adn);
+            symbols::sym_adt(self->sym)->regs->adt.ct_adts(&adn);
             if (adn > 0) fputs("#include <stddef.h>\n", self->out);
         }
         if (self->m->opts.line_mode) fprintf(self->out, "#line 1 \"%s\"\n",

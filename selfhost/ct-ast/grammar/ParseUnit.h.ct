@@ -160,10 +160,12 @@ void parse_entry_reset_run(void)
     struct TypeTable *w11_types_17 = symbols::sym_types(g_pe_sym);
     
     w11_types_17->tindex_drop();
-    symbols::sym_adt_index_drop(g_pe_sym);
-    symbols::sym_adt_of(g_pe_sym)->ntraits = 0;
-    symbols::sym_adt_of(g_pe_sym)->nstructs = 0;
-    symbols::sym_adt_of(g_pe_sym)->nstruct_inst = 0;
+    struct AdtTable *w11_adt_62 = symbols::sym_adt(g_pe_sym);
+    
+    w11_adt_62->sindex_drop();
+    symbols::sym_adt(g_pe_sym)->ntraits = 0;
+    symbols::sym_adt(g_pe_sym)->nstructs = 0;
+    symbols::sym_adt(g_pe_sym)->nstruct_inst = 0;
     symbols::sym_bares(g_pe_sym)->ntb = 0;
     g_pe_parse->tables.nrels = 0;
     g_pe_parse->state.scan_only = 0;
@@ -172,7 +174,7 @@ void parse_entry_reset_run(void)
     symbols::sym_ctx(g_pe_sym)->ret_type = "";
     symbols::sym_scope(g_pe_sym)->ns = "";
     symbols::sym_scope(g_pe_sym)->ns_src = "";
-    symbols::sym_imports_of(g_pe_sym)->nalias = 0;
+    symbols::sym_imports(g_pe_sym)->nalias = 0;
     symbols::sym_aliases(g_pe_sym)->table->ntalias = 0;
     symbols::sym_aliases(g_pe_sym)->table->ntachain = 0;
     symbols::sym_aliases(g_pe_sym)->table->alias_decl = 0;
@@ -309,7 +311,7 @@ int parse_entry_begin_unit(struct Program *prog, int u, const char *path, int c_
     ps_mem_set_ret_owned(0);
     symbols::sym_scope(g_pe_sym)->ns = "";
     symbols::sym_scope(g_pe_sym)->ns_src = "";
-    symbols::sym_imports_of(g_pe_sym)->nalias = 0;
+    symbols::sym_imports(g_pe_sym)->nalias = 0;
     symbols::sym_aliases(g_pe_sym)->table->ntalias = 0;
     symbols::sym_aliases(g_pe_sym)->table->ntachain = 0;
     symbols::sym_aliases(g_pe_sym)->table->alias_decl = 0;
@@ -323,7 +325,7 @@ int parse_entry_begin_unit(struct Program *prog, int u, const char *path, int c_
     symbols::sym_scope(g_pe_sym)->path = path;
     un = &prog->unit_table.units[u];
     un->fn_start = symbols::sym_fns(g_pe_sym)->nfunc;
-    un->tr_start = symbols::sym_adt_of(g_pe_sym)->ntraits;
+    un->tr_start = symbols::sym_adt(g_pe_sym)->ntraits;
     un->call_start = g_pe_parse->tables.ncalls;
     g_pe_parse->scratch.cur_unit = u;
     symbols::sym_scope(g_pe_sym)->cur_unit = u;
@@ -466,7 +468,7 @@ int parse_entry_dep_exports(struct Program *prog, int u)
                 && (*ast::arena_node(g_pe_arena, gn)).num > 0) {
                 struct Adt *adts;
                 int nadts, adi;
-                adts = symbols::sym_adt_of(g_pe_sym)->regs->adt.ct_adts(&nadts);
+                adts = symbols::sym_adt(g_pe_sym)->regs->adt.ct_adts(&nadts);
                 adi = (int)(*ast::arena_node(g_pe_arena, gn)).num - 1;
                 struct BareTable *w11_bares_19 = symbols::sym_bares(g_pe_sym);
                 struct CNameTable *w11_cnames_196 = symbols::sym_cnames(g_pe_sym);
@@ -481,8 +483,8 @@ int parse_entry_dep_exports(struct Program *prog, int u)
             const char *full;
             const char *bare;
             size_t pl;
-            if (!symbols::sym_adt_of(g_pe_sym)->traits[gn].is_pub) continue;
-            full = symbols::sym_adt_of(g_pe_sym)->traits[gn].name;
+            if (!symbols::sym_adt(g_pe_sym)->traits[gn].is_pub) continue;
+            full = symbols::sym_adt(g_pe_sym)->traits[gn].name;
             bare = full;
             pl = strlen(prog->unit_table.units[dn].nsprefix);
             if (pl > 0 && strncmp(full, prog->unit_table.units[dn].nsprefix, pl) == 0) bare = full + pl;
@@ -690,7 +692,7 @@ int parse_entry_finish_unit(struct Program *out_program, int u)
     if (w11_alias_export_8->resolve_exported_type_aliases(u) != 0)
         return ct_parse_fail_driver(w11_cnames_200->last_error());
     un->fn_end = symbols::sym_fns(g_pe_sym)->nfunc;
-    un->tr_end = symbols::sym_adt_of(g_pe_sym)->ntraits;
+    un->tr_end = symbols::sym_adt(g_pe_sym)->ntraits;
     un->call_end = g_pe_parse->tables.ncalls;
     un->ns = source::ct_intern(g_pe_parse->tables.ns_decl);
     if (!un->ns) return ct_parse_fail_driver("out of memory");
@@ -735,7 +737,7 @@ pub void parse_entry_set_builtin_tmpl_hi(int hi);
 void parse_entry_set_builtin_tmpl_hi(int hi)
 {
     parse_entry_init();
-    symbols::sym_adt_of(g_pe_sym)->builtin_tmpl_hi = hi;
+    symbols::sym_adt(g_pe_sym)->builtin_tmpl_hi = hi;
 }
 
 pub int parse_entry_builtin_tmpl_hi(void);
@@ -744,7 +746,7 @@ int parse_entry_builtin_tmpl_hi(void)
     int n;
 
     parse_entry_init();
-    symbols::sym_adt_of(g_pe_sym)->regs->tmpl.ct_tmpls(&n);
+    symbols::sym_adt(g_pe_sym)->regs->tmpl.ct_tmpls(&n);
     return n;
 }
 

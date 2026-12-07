@@ -242,7 +242,9 @@ pub int Box_emit_copy_at(struct Emitter *self, const char *ctype, const char *ds
         fprintf(self->env.out, "    *(%s) = %s_retain(%s);\n", dst, ct_export_name(base), src);
         return 0;
     }
-    si = symbols::sym_adt_find_struct(self->env.sym, base);
+    struct AdtTable *w11_adt_455 = symbols::sym_adt(self->env.sym);
+    
+    si = w11_adt_455->find_struct(base);
     if (si < 0) {
         fprintf(self->env.out, "    *(%s) = *(%s);\n", dst, src);
         return 0;
@@ -255,10 +257,18 @@ pub int Box_emit_copy_at(struct Emitter *self, const char *ctype, const char *ds
         source::ct_text_free(&nd, &ndcap);
         return -1;
     }
-    for (fi = 0; fi < symbols::sym_adt_struct_at(self->env.sym, si)->nfields; fi++) {
-        const char *ft = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->type;
-        const char *dims = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->dims;
-        const char *fn = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->name;
+    struct AdtTable *w11_adt_456 = symbols::sym_adt(self->env.sym);
+    
+    for (fi = 0; fi < w11_adt_456->struct_at(si)->nfields; fi++) {
+    struct AdtTable *w11_adt_457 = symbols::sym_adt(self->env.sym);
+    
+        const char *ft = w11_adt_457->struct_field_at(si, fi)->type;
+        struct AdtTable *w11_adt_458 = symbols::sym_adt(self->env.sym);
+        
+        const char *dims = w11_adt_458->struct_field_at(si, fi)->dims;
+        struct AdtTable *w11_adt_459 = symbols::sym_adt(self->env.sym);
+        
+        const char *fn = w11_adt_459->struct_field_at(si, fi)->name;
         int rc;
         if (dims[0]) continue;          /* arrays are the explicit Drop body's */
         if (!Box_type_owns(self, ft, depth + 1)) continue;
@@ -307,19 +317,31 @@ pub int Box_emit_release_at(struct Emitter *self, const char *ctype, const char 
         fprintf(self->env.out, "    %s_release(%s);\n", ct_export_name(base), expr);
         return 0;
     }
-    si = symbols::sym_adt_find_struct(self->env.sym, base);
+    struct AdtTable *w11_adt_460 = symbols::sym_adt(self->env.sym);
+    
+    si = w11_adt_460->find_struct(base);
     if (si < 0) return 0;
-    if (!symbols::sym_adt_struct_at(self->env.sym, si)->is_inst && symbols::sym_adt_struct_at(self->env.sym, si)->has_drop_impl) {
+    struct AdtTable *w11_adt_461 = symbols::sym_adt(self->env.sym);
+    
+    if (!w11_adt_461->struct_at(si)->is_inst && w11_adt_461->struct_at(si)->has_drop_impl) {
         fprintf(self->env.out, "    ct_%s_Drop_drop(%s);\n", base, expr);
         return 0;
     }
     /* S1a-0 C2p-8: the nested field expression is generated text whose depth
        is the payload's, so it is built in a growable block, not a row. */
     if (source::ct_text_init(&at, &acap, 64) != 0) return -1;
-    for (fi = 0; fi < symbols::sym_adt_struct_at(self->env.sym, si)->nfields; fi++) {
-        const char *ft = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->type;
-        const char *dims = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->dims;
-        const char *fn = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->name;
+    struct AdtTable *w11_adt_462 = symbols::sym_adt(self->env.sym);
+    
+    for (fi = 0; fi < w11_adt_462->struct_at(si)->nfields; fi++) {
+    struct AdtTable *w11_adt_463 = symbols::sym_adt(self->env.sym);
+    
+        const char *ft = w11_adt_463->struct_field_at(si, fi)->type;
+        struct AdtTable *w11_adt_464 = symbols::sym_adt(self->env.sym);
+        
+        const char *dims = w11_adt_464->struct_field_at(si, fi)->dims;
+        struct AdtTable *w11_adt_465 = symbols::sym_adt(self->env.sym);
+        
+        const char *fn = w11_adt_465->struct_field_at(si, fi)->name;
         if (dims[0]) {
             /* one dimension of owning elements; a multi-dimensional array is
                left to the explicit Drop body (the same rule the Drop glue
@@ -360,6 +382,8 @@ pub int Box_emit_release_at(struct Emitter *self, const char *ctype, const char 
 
 pub int Box_type_owns(struct Emitter *self, const char *ctype, int depth)
 {
+    struct AdtTable *w11_adt_468 = symbols::sym_adt(self->env.sym);
+    
     const char *base;
     const char *b;
     int si, fi;
@@ -378,16 +402,26 @@ pub int Box_type_owns(struct Emitter *self, const char *ctype, int depth)
         || strncmp(base, "Result_", 7) == 0)
         return 1;
     if (inst_is_builtin_Box(self->env.sym, base)) return 1;
-    si = symbols::sym_adt_find_struct(self->env.sym, base);
+    struct AdtTable *w11_adt_466 = symbols::sym_adt(self->env.sym);
+    
+    si = w11_adt_466->find_struct(base);
     if (si < 0) return 0;
-    if (symbols::sym_adt_struct_at(self->env.sym, si)->is_inst) {
+    struct AdtTable *w11_adt_467 = symbols::sym_adt(self->env.sym);
+    
+    if (w11_adt_467->struct_at(si)->is_inst) {
         /* a user generic instance: judge its concrete fields */
-    } else if (symbols::sym_adt_struct_at(self->env.sym, si)->has_drop_impl) {
+    } else if (w11_adt_468->struct_at(si)->has_drop_impl) {
         return 1;
     }
-    for (fi = 0; fi < symbols::sym_adt_struct_at(self->env.sym, si)->nfields; fi++) {
-        const char *ft = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->type;
-        const char *dims = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->dims;
+    struct AdtTable *w11_adt_469 = symbols::sym_adt(self->env.sym);
+    
+    for (fi = 0; fi < w11_adt_469->struct_at(si)->nfields; fi++) {
+    struct AdtTable *w11_adt_470 = symbols::sym_adt(self->env.sym);
+    
+        const char *ft = w11_adt_470->struct_field_at(si, fi)->type;
+        struct AdtTable *w11_adt_471 = symbols::sym_adt(self->env.sym);
+        
+        const char *dims = w11_adt_471->struct_field_at(si, fi)->dims;
         if (dims[0]) {
             if (Box_type_owns(self, ft, depth + 1)) return 1;
         } else if (Box_type_owns(self, ft, depth + 1)) {
@@ -411,16 +445,26 @@ pub int elem_type_owns(struct Emitter *self, const char *ctype, int depth)
     if (strchr(ctype, '*') || strchr(ctype, '[')) return 0;
     if (symbols::ct_is_string_value_type(ctype)) return 1;
     if (symbols::ct_is_container_type(ctype)) return 1;
-    ai = symbols::ct_adt_from_type(self->env.sym, ctype);
+    struct AdtTable *w11_adt_472 = symbols::sym_adt(self->env.sym);
+    
+    ai = w11_adt_472->adt_from_type(ctype);
     if (ai >= 0) return semantics::adt_owns(own_host(), ai, depth);
     base = ctype;
     if (strncmp(base, "struct ", 7) == 0) base += 7;
     if (inst_is_builtin_Box(self->env.sym, base)) return 1;
-    si = symbols::sym_adt_find_struct(self->env.sym, base);
+    struct AdtTable *w11_adt_473 = symbols::sym_adt(self->env.sym);
+    
+    si = w11_adt_473->find_struct(base);
     if (si < 0) return 0;
-    for (fi = 0; fi < symbols::sym_adt_struct_at(self->env.sym, si)->nfields; fi++) {
-        const char *ft = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->type;
-        if (symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->dims[0]) continue;
+    struct AdtTable *w11_adt_474 = symbols::sym_adt(self->env.sym);
+    
+    for (fi = 0; fi < w11_adt_474->struct_at(si)->nfields; fi++) {
+    struct AdtTable *w11_adt_475 = symbols::sym_adt(self->env.sym);
+    
+        const char *ft = w11_adt_475->struct_field_at(si, fi)->type;
+        struct AdtTable *w11_adt_476 = symbols::sym_adt(self->env.sym);
+        
+        if (w11_adt_476->struct_field_at(si, fi)->dims[0]) continue;
         if (elem_type_owns(self, ft, depth + 1)) return 1;
     }
     return 0;
@@ -437,7 +481,9 @@ pub int elem_field_owns(struct Emitter *self, const char *elem)
     if (strchr(elem, '*') || strchr(elem, '[')) return 0;
     if (symbols::ct_is_string_value_type(elem)) return 0;
     if (symbols::ct_is_container_type(elem)) return 0;
-    if (symbols::ct_adt_from_type(self->env.sym, elem) >= 0) return 0;
+    struct AdtTable *w11_adt_477 = symbols::sym_adt(self->env.sym);
+    
+    if (w11_adt_477->adt_from_type(elem) >= 0) return 0;
     base = elem;
     if (strncmp(base, "struct ", 7) == 0) base += 7;
     if (inst_is_builtin_Box(self->env.sym, base)) return 0;
@@ -458,7 +504,9 @@ pub int elem_has_protocol(struct Emitter *self, const char *elem)
     /* LANG-29 S2 / B3: an ADT element carries the compiler-written
        `T_retain` / `T_release` pair, so the container glue binds to it. */
     {
-        int adi = symbols::ct_adt_from_type(self->env.sym, elem);
+    struct AdtTable *w11_adt_478 = symbols::sym_adt(self->env.sym);
+    
+        int adi = w11_adt_478->adt_from_type(elem);
         if (adi >= 0) return semantics::adt_owns(own_host(), adi, 0);
     }
     if (strncmp(elem, "struct ", 7) != 0) return 0;
@@ -467,14 +515,14 @@ pub int elem_has_protocol(struct Emitter *self, const char *elem)
     base = elem + 7;
     want = source::ct_internf("struct %s", base);
     if (!want) return 0;
-    im = symbols::sym_adt_of(self->env.sym)->regs->impl.ct_impls(&n);
-    inst = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_inst_find(base);
+    im = symbols::sym_adt(self->env.sym)->regs->impl.ct_impls(&n);
+    inst = symbols::sym_adt(self->env.sym)->regs->inst.ct_inst_find(base);
     if (inst >= 0) {
         got_r = 0;
         got_rel = 0;
         for (k = 0; im && k < n; k++) {
             if (im[k].use[0]) continue;
-            if (!symbols::sym_adt_of(self->env.sym)->regs->impl.ct_impl_matches(k, inst)) continue;
+            if (!symbols::sym_adt(self->env.sym)->regs->impl.ct_impl_matches(k, inst)) continue;
             for (m = (*ast::arena_node(self->env.arena, im[k].node)).a; m >= 0;
                  m = (*ast::arena_node(self->env.arena, m)).next) {
                 if (strcmp((*ast::arena_node(self->env.arena, m)).text2, "release") == 0) got_rel = 1;
@@ -488,10 +536,12 @@ pub int elem_has_protocol(struct Emitter *self, const char *elem)
         }
         return 0;
     }
+    struct AdtTable *w11_adt_479 = symbols::sym_adt(self->env.sym);
+    
     /* Plain struct: inherent impls are N_IMPL nodes in the arena (they are not
        registered in the global ct_impls table, which only holds generic
        impls). Walk the arena for N_IMPL nodes whose aux is this struct row. */
-    si = symbols::sym_adt_find_struct(self->env.sym, base);
+    si = w11_adt_479->find_struct(base);
     if (si < 0) return 0;
     got_r = 0;
     got_rel = 0;
@@ -552,13 +602,23 @@ static int elem_emit_life_at(struct Emitter *self, const char *ctype, const char
                 retain ? "retain" : "release", expr);
         return 0;
     }
-    si = symbols::sym_adt_find_struct(self->env.sym, base);
+    struct AdtTable *w11_adt_480 = symbols::sym_adt(self->env.sym);
+    
+    si = w11_adt_480->find_struct(base);
     if (si < 0) return 0;
     if (source::ct_text_init(&at, &acap, 64) != 0) return -1;
-    for (fi = 0; fi < symbols::sym_adt_struct_at(self->env.sym, si)->nfields; fi++) {
-        const char *ft = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->type;
-        const char *fn = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->name;
-        if (symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->dims[0]) continue;
+    struct AdtTable *w11_adt_481 = symbols::sym_adt(self->env.sym);
+    
+    for (fi = 0; fi < w11_adt_481->struct_at(si)->nfields; fi++) {
+    struct AdtTable *w11_adt_482 = symbols::sym_adt(self->env.sym);
+    
+        const char *ft = w11_adt_482->struct_field_at(si, fi)->type;
+        struct AdtTable *w11_adt_483 = symbols::sym_adt(self->env.sym);
+        
+        const char *fn = w11_adt_483->struct_field_at(si, fi)->name;
+        struct AdtTable *w11_adt_484 = symbols::sym_adt(self->env.sym);
+        
+        if (w11_adt_484->struct_field_at(si, fi)->dims[0]) continue;
         if (!elem_type_owns(self, ft, depth + 1)) continue;
         if (source::ct_text_reset(&at, &acap, 64) != 0
             || source::ct_text_printf(&at, &acap, "&((%s)->%s)", expr, fn) != 0) {
@@ -580,7 +640,7 @@ pub int emit_Box_helpers(struct Emitter *self, int u)
     struct StructInst *ins;
     int n;
 
-    ins = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_insts(&n);
+    ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&n);
     if (!ins) return 0;
     nr = lir::lmod_plan_row_count();
     for (r = 0; r < nr; r++) {
@@ -645,7 +705,7 @@ pub int emit_Box_protos(struct Emitter *self, int u)
     int nr, r, n;
     struct StructInst *ins;
 
-    ins = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_insts(&n);
+    ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&n);
     if (!ins) return 0;
     nr = lir::lmod_plan_row_count();
     for (r = 0; r < nr; r++) {
@@ -920,7 +980,7 @@ pub int emit_struct_impls(struct Emitter *self, int u, int header)
             /* the pub template's exported method prototypes */
             {
                 int m, nimpls;
-                struct StructImpl *im = symbols::sym_adt_of(self->env.sym)->regs->impl.ct_impls(&nimpls);
+                struct StructImpl *im = symbols::sym_adt(self->env.sym)->regs->impl.ct_impls(&nimpls);
                 if (!im || ki < 0 || ki >= nimpls) continue;
                 for (m = (*ast::arena_node(self->env.arena, im[ki].node)).a; m >= 0;
                      m = (*ast::arena_node(self->env.arena, m)).next)
@@ -1093,10 +1153,13 @@ pub int emit_unit_body(struct Emitter *self, int u)
                    header, so its full layout is defined here, in the one
                    `.c` that owns it. */
                 if ((lir::lmod_plan_row_aux(r) & 1) && self->view.units[u].is_hdr) {
-                    int si_b = symbols::sym_adt_find_struct(
-                                   self->env.sym, (*ast::arena_node(self->env.arena, lir::lmod_plan_row_node(r))).text2);
+                struct AdtTable *w11_adt_485 = symbols::sym_adt(self->env.sym);
+                
+                    int si_b = w11_adt_485->find_struct((*ast::arena_node(self->env.arena, lir::lmod_plan_row_node(r))).text2);
+                                   struct AdtTable *w11_adt_486 = symbols::sym_adt(self->env.sym);
+                                   
                     if (!(si_b >= 0
-                          && symbols::ct_struct_mixed_vis(self->env.sym, si_b)))
+                          && w11_adt_486->struct_mixed_vis(si_b)))
                         continue;
                 }
                 if (emit_type_decl(self, lir::lmod_plan_row_node(r), 0, 1) != 0)
@@ -1188,9 +1251,9 @@ static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, i
     int exported;
     int statik;
 
-    ins = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_insts(&ninsts);
-    tps = symbols::sym_adt_of(self->env.sym)->regs->tmpl.ct_tmpls(&ntmpls);
-    im = symbols::sym_adt_of(self->env.sym)->regs->impl.ct_impls(&nimpls);
+    ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&ninsts);
+    tps = symbols::sym_adt(self->env.sym)->regs->tmpl.ct_tmpls(&ntmpls);
+    im = symbols::sym_adt(self->env.sym)->regs->impl.ct_impls(&nimpls);
     (void)nimpls;
     (void)ntmpls;
     iname = ins[ii].name;
@@ -1209,14 +1272,16 @@ static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, i
         exported = 0;
     }
     {
-        struct StructImpl *impls = symbols::sym_adt_of(self->env.sym)->regs->impl.ct_impls(&nimpls);
+        struct StructImpl *impls = symbols::sym_adt(self->env.sym)->regs->impl.ct_impls(&nimpls);
         tname = impls[ki].use;
     }
     /* Phase 35 S5a: a template impl's `use Iter<T>` is spelled per instance.
        S1a-0 C2p-8: a formal-limit scratch block, so a 2000-byte trait
        argument is not cut at the old 160-byte caller row. */
     cuse = source::ct_scratch_alloc(TEXT_LIMIT);
-    if (symbols::sym_adt_impl_use_concrete(self->env.sym, tname, ins[ii].nargs,
+    struct AliasTable *w11_aliases_487 = symbols::sym_aliases(self->env.sym)->table;
+    
+    if (w11_aliases_487->impl_use_concrete(tname, ins[ii].nargs,
                              ins[ii].carg, ins[ii].ctype, -1,
                              (char *)cuse, TEXT_LIMIT) != 0)
         return -1;
@@ -1237,7 +1302,9 @@ static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, i
            with its key suffix; a unique name is the bare method and keeps the
            symbol byte-identical. */
         const char *tslot = (*ast::arena_node(self->env.arena, m)).text2;
-        int ti_e = symbols::sym_adt_find_trait(self->env.sym, tname);
+        struct AliasTable *w11_aliases_488 = symbols::sym_aliases(self->env.sym)->table;
+        
+        int ti_e = w11_aliases_488->find_trait(tname);
         if (ti_e >= 0) {
             const char *sl = semantics::ct_trait_impl_slot_text(
                                  ti_e, self->env.arena, m);
@@ -1382,27 +1449,33 @@ pub int impl_emit_one(struct Emitter *self, int ki, int ii)
     struct StructImpl *im;
     struct StructInst *ins;
 
-    im = symbols::sym_adt_of(self->env.sym)->regs->impl.ct_impls(&nimpls);
-    ins = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_insts(&ninsts);
+    im = symbols::sym_adt(self->env.sym)->regs->impl.ct_impls(&nimpls);
+    ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&ninsts);
     if (!im || !ins || ki < 0 || ki >= nimpls || ii < 0 || ii >= ninsts) return 0;
     for (m = (*ast::arena_node(self->env.arena, im[ki].node)).a; m >= 0; m = (*ast::arena_node(self->env.arena, m)).next)
         if (impl_emit_method(self, ki, ii, m, 0) != 0) return -1;
     if (im[ki].use[0]) {
         int first = 1;
+        struct AliasTable *w11_aliases_489 = symbols::sym_aliases(self->env.sym)->table;
+        
         int builtin = (strcmp(im[ki].use, "Drop") == 0 || strcmp(im[ki].use, "Handback") == 0)
-                      && symbols::sym_adt_find_trait(self->env.sym, im[ki].use) < 0;
+                      && w11_aliases_489->find_trait(im[ki].use) < 0;
         /* P36 S1a: the built-in `Drop`/`Handback` have no vptr, no vtable and
            no vtable type, so a generic impl of them emits only the methods. */
         if (!builtin) {
             cuse = source::ct_scratch_alloc(TEXT_LIMIT);
-            if (symbols::sym_adt_impl_use_concrete(self->env.sym, im[ki].use, ins[ii].nargs,
+            struct AliasTable *w11_aliases_490 = symbols::sym_aliases(self->env.sym)->table;
+            
+            if (w11_aliases_490->impl_use_concrete(im[ki].use, ins[ii].nargs,
                                      ins[ii].carg, ins[ii].ctype, -1,
                                      (char *)cuse, TEXT_LIMIT) != 0)
                 return -1;
             fprintf(self->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n",
                     cuse, ct_export_join(ins[ii].name, cuse, "_vtable"));
             for (m = (*ast::arena_node(self->env.arena, im[ki].node)).a; m >= 0; m = (*ast::arena_node(self->env.arena, m)).next) {
-                int ti_e = symbols::sym_adt_find_trait(self->env.sym, cuse);
+            struct AliasTable *w11_aliases_491 = symbols::sym_aliases(self->env.sym)->table;
+            
+                int ti_e = w11_aliases_491->find_trait(cuse);
                 const char *vsl = (*ast::arena_node(self->env.arena, m)).text2;
                 if (ti_e >= 0) {
                     const char *sl = semantics::ct_trait_impl_slot_text(
@@ -1428,8 +1501,8 @@ pub void impl_inst_bind(struct Emitter *self, int ki, int ii)
     struct StructImpl *im;
     struct StructInst *ins;
 
-    im = symbols::sym_adt_of(self->env.sym)->regs->impl.ct_impls(&n);
-    ins = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_insts(&nins);
+    im = symbols::sym_adt(self->env.sym)->regs->impl.ct_impls(&n);
+    ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&nins);
     self->gen.gtntparam = 0;
     self->gen.ginst = "";
     if (!im || !ins || ki < 0 || ki >= n || ii < 0 || ii >= nins) return;
@@ -1470,12 +1543,12 @@ pub int impl_method_shadowed(struct Emitter *self, int ki, int ii, const char *f
     int k, m, nimpls;
     struct StructImpl *im;
 
-    im = symbols::sym_adt_of(self->env.sym)->regs->impl.ct_impls(&nimpls);
+    im = symbols::sym_adt(self->env.sym)->regs->impl.ct_impls(&nimpls);
     if (!im) return 0;
     for (k = 0; k < nimpls; k++) {
         if (k == ki) continue;
         if (im[k].use[0]) continue;
-        if (!symbols::sym_adt_of(self->env.sym)->regs->impl.ct_impl_matches(k, ii)) continue;
+        if (!symbols::sym_adt(self->env.sym)->regs->impl.ct_impl_matches(k, ii)) continue;
         /* Earlier blocks shadow only when they are at least as specific; a
            later block shadows only when it is strictly more specific. This
            lets the concrete `Map<String,V>` key block own the name no matter
@@ -1535,7 +1608,7 @@ pub int inst_emit_elem_helpers(struct Emitter *self, int ii)
     const char *elem;
     const char *elem2;
 
-    ins = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_insts(&n);
+    ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&n);
     if (!ins || ii < 0 || ii >= n) return 0;
     elem = (const char *)0;
     elem2 = (const char *)0;
@@ -1561,7 +1634,9 @@ pub int inst_emit_elem_method_protos(struct Emitter *self, const char *elem)
     if (symbols::ct_is_container_type(elem)) return 0;
     if (strncmp(elem, "struct ", 7) != 0) return 0;
     base = elem + 7;
-    si = symbols::sym_adt_find_struct(self->env.sym, base);
+    struct AdtTable *w11_adt_492 = symbols::sym_adt(self->env.sym);
+    
+    si = w11_adt_492->find_struct(base);
     if (si < 0) return 0;
     want = source::ct_internf("struct %s", base);
     if (!want) return -1;
@@ -1612,7 +1687,7 @@ pub int inst_emit_elem_protos(struct Emitter *self, int ii)
     const char *elem;
     const char *elem2;
 
-    ins = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_insts(&n);
+    ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&n);
     if (!ins || ii < 0 || ii >= n) return 0;
     elem = (const char *)0;
     elem2 = (const char *)0;
@@ -1647,10 +1722,10 @@ pub int inst_touched_by_unit(struct Emitter *self, int u, int ii)
 
     (void)self;
     if (u < 0) return 1;
-    im = symbols::sym_adt_of(self->env.sym)->regs->impl.ct_impls(&n);
+    im = symbols::sym_adt(self->env.sym)->regs->impl.ct_impls(&n);
     for (k = 0; im && k < n; k++) {
         if (im[k].owner != u) continue;
-        if (symbols::sym_adt_of(self->env.sym)->regs->impl.ct_impl_matches(k, ii)) return 1;
+        if (symbols::sym_adt(self->env.sym)->regs->impl.ct_impl_matches(k, ii)) return 1;
     }
     return 0;
 }
@@ -1660,7 +1735,7 @@ pub int inst_writes_helpers(struct Emitter *self, int u, int ii)
     int n;
     struct StructInst *ins;
 
-    ins = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_insts(&n);
+    ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&n);
     if (!ins || ii < 0 || ii >= n) return 0;
     if (!inst_elem_foreign(self, ii)) return inst_touched_by_unit(self, u, ii);
     if (u < 0) return 1;
@@ -1712,8 +1787,8 @@ static int header_inst_available(struct Emitter *self, int u, int ii)
     struct StructTmpl *tps;
 
     if (u < 0) return 0;
-    ins = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_insts(&n);
-    tps = symbols::sym_adt_of(self->env.sym)->regs->tmpl.ct_tmpls(&tn);
+    ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&n);
+    tps = symbols::sym_adt(self->env.sym)->regs->tmpl.ct_tmpls(&tn);
     if (!ins || !tps || ii < 0 || ii >= n) return 0;
     tmpl = ins[ii].tmpl_row;
     if (tmpl < 0 || tmpl >= tn) return 0;
@@ -1796,27 +1871,37 @@ static int header_type_opaque(struct Emitter *self, const char *type,
     if (strncmp(b, "struct ", 7) == 0) b += 7;
     else if (strncmp(b, "union ", 6) == 0) b += 6;
     else if (strncmp(b, "enum ", 5) == 0) b += 5;
-    jj = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_inst_find(b);
+    jj = symbols::sym_adt(self->env.sym)->regs->inst.ct_inst_find(b);
     if (jj >= 0) {
-        ins = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_insts(&nins);
+        ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&nins);
         if (!ins) return 0;
         for (k = 0; k < ins[jj].nargs; k++)
             if (header_type_opaque(self, ins[jj].ctype[k], name, depth + 1)) return 1;
         tmpl = ins[jj].tmpl_row;
-        tps = symbols::sym_adt_of(self->env.sym)->regs->tmpl.ct_tmpls(&tn);
+        tps = symbols::sym_adt(self->env.sym)->regs->tmpl.ct_tmpls(&tn);
         if (!tps || tmpl < 0 || tmpl >= tn || !tps[tmpl].is_pub) return 0;
         if (tps[tmpl].owner < 0 || tps[tmpl].owner >= *self->view.nunits
             || !self->view.units[tps[tmpl].owner].is_hdr) return 0;
-        si = symbols::sym_adt_find_struct(self->env.sym, ins[jj].name);
+            struct AdtTable *w11_adt_493 = symbols::sym_adt(self->env.sym);
+            
+        si = w11_adt_493->find_struct(ins[jj].name);
         if (si < 0) return 0;
-        if (!symbols::ct_struct_mixed_vis(self->env.sym, si)) return 0;
+        struct AdtTable *w11_adt_494 = symbols::sym_adt(self->env.sym);
+        
+        if (!w11_adt_494->struct_mixed_vis(si)) return 0;
         *name = ins[jj].name;
         return 1;
     }
-    si = symbols::sym_adt_find_struct(self->env.sym, b);
+    struct AdtTable *w11_adt_495 = symbols::sym_adt(self->env.sym);
+    
+    si = w11_adt_495->find_struct(b);
     if (si < 0) return 0;
-    if (!symbols::ct_struct_mixed_vis(self->env.sym, si)) return 0;
-    sd = symbols::sym_adt_struct_at(self->env.sym, si);
+    struct AdtTable *w11_adt_496 = symbols::sym_adt(self->env.sym);
+    
+    if (!w11_adt_496->struct_mixed_vis(si)) return 0;
+    struct AdtTable *w11_adt_497 = symbols::sym_adt(self->env.sym);
+    
+    sd = w11_adt_497->struct_at(si);
     if (!sd || !sd->is_pub) return 0;
     if (sd->owner < 0 || sd->owner >= *self->view.nunits
         || !self->view.units[sd->owner].is_hdr) return 0;
@@ -1838,13 +1923,17 @@ static int header_elem_struct(struct Emitter *self, int owner, const char *name)
     const char *qn;
 
     if (!name || !name[0]) return -1;
-    si = symbols::sym_adt_find_struct(self->env.sym, name);
+    struct AdtTable *w11_adt_498 = symbols::sym_adt(self->env.sym);
+    
+    si = w11_adt_498->find_struct(name);
     if (si >= 0) return si;
     if (owner < 0 || owner >= *self->view.nunits) return -1;
     if (!self->view.units[owner].nsprefix || !self->view.units[owner].nsprefix[0]) return -1;
     qn = source::ct_intern_join(self->view.units[owner].nsprefix, name);
     if (!qn) return -1;
-    return symbols::sym_adt_find_struct(self->env.sym, qn);
+    struct AdtTable *w11_adt_499 = symbols::sym_adt(self->env.sym);
+    
+    return w11_adt_499->find_struct(qn);
 }
 
 /* LANG-51 F2: the diagnostic spelling of an instance whose arguments include
@@ -1861,7 +1950,7 @@ static const char *header_inst_display_at(struct Emitter *self, int ii, int dept
     int n, k, nargs, changed, tagged;
     const char *enc;
 
-    ins = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_insts(&n);
+    ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&n);
     if (!ins || ii < 0 || ii >= n) return (const char *)0;
     if (depth > 16) return ins[ii].name;
     nargs = ins[ii].nargs;
@@ -1885,7 +1974,7 @@ static const char *header_inst_display_at(struct Emitter *self, int ii, int dept
         else if (strncmp(b, "enum ", 5) == 0) { b += 5; tagged = 1; }
         while (*b == ' ' || *b == '\t') b++;
         /* a by-value instance argument contributes its own display spelling */
-        jj = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_inst_find(b);
+        jj = symbols::sym_adt(self->env.sym)->regs->inst.ct_inst_find(b);
         if (jj >= 0 && jj != ii) {
             const char *iname = header_inst_display_at(self, jj, depth + 1);
             const char *sp;
@@ -1901,7 +1990,9 @@ static const char *header_inst_display_at(struct Emitter *self, int ii, int dept
         si = header_elem_struct(self, ins[ii].owner, b);
         if (si < 0) continue;
         {
-            struct StructDef *sd = symbols::sym_adt_struct_at(self->env.sym, si);
+        struct AdtTable *w11_adt_500 = symbols::sym_adt(self->env.sym);
+        
+            struct StructDef *sd = w11_adt_500->struct_at(si);
             const char *sp;
             if (!sd || !sd->name || !sd->name[0]) continue;
             sp = source::ct_internf("struct %s", sd->name);
@@ -1938,7 +2029,7 @@ static int header_inst_forward(struct Emitter *self, int ii, int depth)
     int n, k;
     struct StructInst *ins;
 
-    ins = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_insts(&n);
+    ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&n);
     if (!ins || ii < 0 || ii >= n || depth > 16) return 0;
     for (k = 0; k < ins[ii].nargs; k++) {
         const char *ct = ins[ii].ctype[k];
@@ -1955,7 +2046,7 @@ static int header_inst_forward(struct Emitter *self, int ii, int depth)
         else if (strncmp(b, "union ", 6) == 0) { b += 6; tagged = 1; }
         else if (strncmp(b, "enum ", 5) == 0) { b += 5; tagged = 1; }
         while (*b == ' ' || *b == '\t') b++;
-        jj = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_inst_find(b);
+        jj = symbols::sym_adt(self->env.sym)->regs->inst.ct_inst_find(b);
         if (jj >= 0) {
             if (jj != ii && header_inst_forward(self, jj, depth + 1)) return 1;
             continue;
@@ -1977,7 +2068,7 @@ static int header_elem_cycle(struct Emitter *self, int root_si, int ii, int dept
     struct StructInst *ins;
 
     if (depth > 16) return 0;
-    ins = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_insts(&ninst);
+    ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&ninst);
     if (!ins || ii < 0 || ii >= ninst) return 0;
     for (k = 0; k < ins[ii].nargs; k++) {
         const char *ct = ins[ii].ctype[k];
@@ -1988,7 +2079,7 @@ static int header_elem_cycle(struct Emitter *self, int root_si, int ii, int dept
         b = ct;
         while (*b == ' ' || *b == '\t') b++;
         if (strncmp(b, "struct ", 7) == 0) b += 7;
-        jj = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_inst_find(b);
+        jj = symbols::sym_adt(self->env.sym)->regs->inst.ct_inst_find(b);
         if (jj >= 0) {
             if (header_elem_cycle(self, root_si, jj, depth + 1)) return 1;
             continue;
@@ -1996,9 +2087,13 @@ static int header_elem_cycle(struct Emitter *self, int root_si, int ii, int dept
         si = header_elem_struct(self, ins[ii].owner, b);
         if (si < 0) continue;
         if (si == root_si) return 1;
-        for (fi = 0; fi < symbols::sym_adt_struct_at(self->env.sym, si)->nfields; fi++) {
+        struct AdtTable *w11_adt_501 = symbols::sym_adt(self->env.sym);
+        
+        for (fi = 0; fi < w11_adt_501->struct_at(si)->nfields; fi++) {
+        struct AdtTable *w11_adt_502 = symbols::sym_adt(self->env.sym);
+        
             int dep = type_inst_index(self->env.sym,
-                symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->type);
+                w11_adt_502->struct_field_at(si, fi)->type);
             if (dep >= 0 && header_elem_cycle(self, root_si, dep, depth + 1))
                 return 1;
         }
@@ -2016,7 +2111,7 @@ static int header_layout_check(struct Emitter *self, int u)
 {
     int nr = lir::lmod_plan_row_count(), r;
     int ninst = 0;
-    struct StructInst *ins = symbols::sym_adt_of(self->env.sym)->regs->inst.ct_insts(&ninst);
+    struct StructInst *ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&ninst);
 
     for (r = 0; r < nr; r++) {
         int si, fi;
@@ -2027,17 +2122,27 @@ static int header_layout_check(struct Emitter *self, int u)
         nnode = lir::lmod_plan_row_node(r);
         if (nnode < 0 || nnode >= ast::arena_nnode(self->env.arena)) continue;
         if ((*ast::arena_node(self->env.arena, nnode)).kind != N_STRUCT) continue;
-        si = symbols::sym_adt_find_struct(self->env.sym, (*ast::arena_node(self->env.arena, nnode)).text2);
+        struct AdtTable *w11_adt_503 = symbols::sym_adt(self->env.sym);
+        
+        si = w11_adt_503->find_struct((*ast::arena_node(self->env.arena, nnode)).text2);
         if (si < 0) continue;
-        if (symbols::sym_adt_struct_at(self->env.sym, si)->is_template) continue;
+        struct AdtTable *w11_adt_504 = symbols::sym_adt(self->env.sym);
+        
+        if (w11_adt_504->struct_at(si)->is_template) continue;
+        struct AdtTable *w11_adt_505 = symbols::sym_adt(self->env.sym);
+        
         /* an opaque type has no exported field list at all */
-        if (symbols::ct_struct_mixed_vis(self->env.sym, si)) continue;
-        for (fi = 0; fi < symbols::sym_adt_struct_at(self->env.sym, si)->nfields; fi++) {
+        if (w11_adt_505->struct_mixed_vis(si)) continue;
+        struct AdtTable *w11_adt_506 = symbols::sym_adt(self->env.sym);
+        
+        for (fi = 0; fi < w11_adt_506->struct_at(si)->nfields; fi++) {
             struct Field *f;
             const char *msg;
             const char *leaf;
             int ii, lo;
-            f = symbols::sym_adt_struct_field_at(self->env.sym, si, fi);
+            struct AdtTable *w11_adt_507 = symbols::sym_adt(self->env.sym);
+            
+            f = w11_adt_507->struct_field_at(si, fi);
             if (!f || !f->type || !f->type[0]) continue;
             leaf = "";
             if (header_type_opaque(self, f->type, &leaf, 0)) {
@@ -2190,10 +2295,13 @@ pub int write_unit_header_body(struct Emitter *self, int u, const char *guard)
                 /* LANG-51 / D-037: a mixed-visibility exported type is opaque;
                    its header form is the tag `emit_struct_fwd` already wrote. */
                 {
-                    int si_h = symbols::sym_adt_find_struct(
-                                   self->env.sym, (*ast::arena_node(self->env.arena, lir::lmod_plan_row_node(r))).text2);
+                struct AdtTable *w11_adt_508 = symbols::sym_adt(self->env.sym);
+                
+                    int si_h = w11_adt_508->find_struct((*ast::arena_node(self->env.arena, lir::lmod_plan_row_node(r))).text2);
+                                   struct AdtTable *w11_adt_509 = symbols::sym_adt(self->env.sym);
+                                   
                     if (si_h >= 0
-                        && symbols::ct_struct_mixed_vis(self->env.sym, si_h))
+                        && w11_adt_509->struct_mixed_vis(si_h))
                         continue;
                 }
                 if (emit_type_decl(self, lir::lmod_plan_row_node(r), 0, 1) != 0)
@@ -2216,8 +2324,10 @@ pub int write_unit_header_body(struct Emitter *self, int u, const char *guard)
         int nr = lir::lmod_plan_row_count(), r;
         for (r = 0; r < nr; r++) {
             if (lir::lmod_plan_row_kind(r) != LPS_DROP || lir::lmod_plan_row_unit(r) != u) continue;
+            struct AdtTable *w11_adt_510 = symbols::sym_adt(self->env.sym);
+            
             fprintf(self->env.out, "void ct_%s_Drop_drop(void *);\n",
-                    symbols::sym_adt_struct_at(self->env.sym, lir::lmod_plan_row_node(r))->name);
+                    w11_adt_510->struct_at(lir::lmod_plan_row_node(r))->name);
         }
     }
 

@@ -257,7 +257,7 @@ static int pf_foreach_container_elem(struct Stmt *self, int aux, int inst,
 {
     int nargs, nd, kk;
     const char *enc;
-    struct StructInst *ins = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_insts(&nargs);
+    struct StructInst *ins = symbols::sym_adt(self->wire.sym)->regs->inst.ct_insts(&nargs);
 
     for (kk = 0; kk < (aux == 1 ? 1 : 2); kk++) {
         /* Judged by the instance tag the argument resolved to, not by the
@@ -269,10 +269,10 @@ static int pf_foreach_container_elem(struct Stmt *self, int aux, int inst,
         int mt = -1;
         if (strncmp(tag, "struct ", 7) == 0 && strchr(tag, '*') == 0) {
             tag += 7;
-            mt = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_inst_find(tag);
+            mt = symbols::sym_adt(self->wire.sym)->regs->inst.ct_inst_find(tag);
         }
         if (mt >= 0
-            && strcmp(symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_insts(&nd)[mt].tmpl, "MapEntry") == 0) {
+            && strcmp(symbols::sym_adt(self->wire.sym)->regs->inst.ct_insts(&nd)[mt].tmpl, "MapEntry") == 0) {
             return diag::ct_sem_error(srcpos,
                 source::ct_scratch_fmt(
                      "foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)",
@@ -535,9 +535,9 @@ impl StmtLoop for ct_StmtLoop {
             
             elem = w11_scope_73->var_at(vi)->slice_elem;
         }
-        inst = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_inst_find(iname);
+        inst = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(iname);
         if (inst >= 0) {
-            struct StructInst *ins = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_insts(&nargs);
+            struct StructInst *ins = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_insts(&nargs);
             if (strcmp(ins[inst].tmpl, "Vec") == 0) {
                 aux = 1;
                 elem = ins[inst].ctype[0];

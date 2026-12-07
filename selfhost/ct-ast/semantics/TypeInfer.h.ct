@@ -181,7 +181,9 @@ pub int tc_concrete_struct_text(struct TypeCheck *self, const char *type, const 
         while (n > 0 && b[n - 1] == ' ') n--;
         base = source::ct_intern_len(b, (int)n);
         if (!base) return 0;
-        if (symbols::sym_adt_find_struct(self->sym, base) < 0) return 0;
+        struct AdtTable *w11_adt_354 = symbols::sym_adt(self->sym);
+        
+        if (w11_adt_354->find_struct(base) < 0) return 0;
         *sout = base;
         return 1;
     }
@@ -620,8 +622,10 @@ pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr)
         (void)self;
 
         {
-            int st = symbols::sym_adt_find_trait(self->sym, trait);
-            if (st >= 0 && symbols::sym_adt_of(self->sym)->traits[st].is_static)
+        struct AliasTable *w11_aliases_355 = symbols::sym_aliases(self->sym)->table;
+        
+            int st = w11_aliases_355->find_trait(trait);
+            if (st >= 0 && symbols::sym_adt(self->sym)->traits[st].is_static)
                 return tc_fail(self, "a static trait has no interface value");
         }
         nk = (*ast::arena_node(self->arena, n)).kind;
@@ -781,13 +785,19 @@ pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr)
             sname = source::ct_intern_len(base, (int)bn);
             if (!sname) return tc_fail(self, "out of memory");
         }
-        if (symbols::sym_adt_find_struct(self->sym, sname) < 0)
+        struct AdtTable *w11_adt_356 = symbols::sym_adt(self->sym);
+        
+        if (w11_adt_356->find_struct(sname) < 0)
             return tc_fail(self, "cannot box this expression");
-        si = symbols::sym_adt_find_struct(self->sym, sname);
+            struct AdtTable *w11_adt_357 = symbols::sym_adt(self->sym);
+            
+        si = w11_adt_357->find_struct(sname);
         if (si < 0) return tc_fail(self, "cannot box an unknown struct");
         found = 0;
-        for (u = 0; u < symbols::sym_adt_struct_at(self->sym, si)->nuse; u++)
-            if (strcmp(symbols::sym_adt_struct_at(self->sym, si)->use[u], trait) == 0) found = 1;
+        struct AdtTable *w11_adt_358 = symbols::sym_adt(self->sym);
+        
+        for (u = 0; u < w11_adt_358->struct_at(si)->nuse; u++)
+            if (strcmp(w11_adt_358->struct_at(si)->use[u], trait) == 0) found = 1;
         if (!found) return tc_fail(self, "the struct does not use this trait");
         /* A non-pointer interface box takes the operand's address. Only an addressable
            operand may be boxed; a struct-valued call is an rvalue, and
@@ -818,7 +828,7 @@ pub const char *tc_inst_method_ret_text(struct TypeCheck *self, const char *ibas
 
         if (strncmp(ibase, "struct ", 7) != 0) return (const char *)0;
         base = ibase + 7;
-        inst = symbols::sym_adt_of(self->sym)->regs->inst.ct_inst_find(base);
+        inst = symbols::sym_adt(self->sym)->regs->inst.ct_inst_find(base);
         if (inst < 0) {
             int ni2, mi2;
             for (ni2 = 0; ni2 < ast::arena_nnode(self->arena); ni2++) {
@@ -833,18 +843,20 @@ pub const char *tc_inst_method_ret_text(struct TypeCheck *self, const char *ibas
                 if (!(*ast::arena_node(self->arena, mi2)).text[0]) return (const char *)0;
                 ret = (*ast::arena_node(self->arena, mi2)).text;
                 if (strcmp(ret, "void") == 0) return (const char *)0;
+                struct AdtTable *w11_adt_359 = symbols::sym_adt(self->sym);
+                
                 if (!strchr(ret, ' ') && !strchr(ret, '*')
-                    && symbols::sym_adt_find_struct(self->sym, ret) >= 0)
+                    && w11_adt_359->find_struct(ret) >= 0)
                     return source::ct_internf("struct %s", ret);
                 return ret;
             }
             return (const char *)0;
         }
         m = -1;
-        im = symbols::sym_adt_of(self->sym)->regs->impl.ct_impls(&nimpls);
+        im = symbols::sym_adt(self->sym)->regs->impl.ct_impls(&nimpls);
         for (ii = 0; im && ii < nimpls && m < 0; ii++) {
             if (im[ii].use[0]) continue;
-            if (!symbols::sym_adt_of(self->sym)->regs->impl.ct_impl_matches(ii, inst)) continue;
+            if (!symbols::sym_adt(self->sym)->regs->impl.ct_impl_matches(ii, inst)) continue;
             for (ni = (*ast::arena_node(self->arena, im[ii].node)).a; ni >= 0;
                  ni = (*ast::arena_node(self->arena, ni)).next)
                 if (strcmp((*ast::arena_node(self->arena, ni)).text2, fname) == 0) {
@@ -854,9 +866,9 @@ pub const char *tc_inst_method_ret_text(struct TypeCheck *self, const char *ibas
         }
         if (m < 0 || !(*ast::arena_node(self->arena, m)).text[0]) return (const char *)0;
         ret = (*ast::arena_node(self->arena, m)).text;
-        ins = symbols::sym_adt_of(self->sym)->regs->inst.ct_insts(&k);
+        ins = symbols::sym_adt(self->sym)->regs->inst.ct_insts(&k);
         ti = ins[inst].tmpl_row;
-        tp = symbols::sym_adt_of(self->sym)->regs->tmpl.ct_tmpls(&tn);
+        tp = symbols::sym_adt(self->sym)->regs->tmpl.ct_tmpls(&tn);
         if (ti >= 0 && tp) {
             for (j = 0; j < tp[ti].ntparams; j++) {
                 if (j >= ins[inst].nargs) break;
@@ -945,14 +957,16 @@ static int tc_expr_mcall(struct TypeCheck *self, int n, char *out, int cap)
                method signature. `aux == 5` names the trait directly; `aux == 6`
                is a type host and the receiver's static type finds it. */
             if ((*ast::arena_node(self->arena, n)).aux == 5) {
-                int ti = symbols::sym_adt_find_trait(self->sym, (*ast::arena_node(self->arena, n)).text);
+            struct AliasTable *w11_aliases_360 = symbols::sym_aliases(self->sym)->table;
+            
+                int ti = w11_aliases_360->find_trait((*ast::arena_node(self->arena, n)).text);
                 int mi;
                 if (ti < 0) return -1;
-                for (mi = 0; mi < symbols::sym_adt_of(self->sym)->traits[ti].nm; mi++)
-                    if (strcmp(symbols::sym_adt_of(self->sym)->traits[ti].m[mi].name,
+                for (mi = 0; mi < symbols::sym_adt(self->sym)->traits[ti].nm; mi++)
+                    if (strcmp(symbols::sym_adt(self->sym)->traits[ti].m[mi].name,
                                (*ast::arena_node(self->arena, n)).text2) == 0) {
                         if (snprintf(out, (size_t)cap, "%s",
-                                     symbols::sym_adt_of(self->sym)->traits[ti].m[mi].ret) >= cap) return -1;
+                                     symbols::sym_adt(self->sym)->traits[ti].m[mi].ret) >= cap) return -1;
                         return 0;
                     }
                 return -1;
@@ -993,7 +1007,7 @@ static int tc_expr_mcall(struct TypeCheck *self, int n, char *out, int cap)
                             if (!(*ast::arena_node(self->arena, n)).text3[0]
                                 && (*self->maps)[i].b[j].shadowed) break;
                             if (snprintf(out, (size_t)cap, "%s",
-                                         symbols::sym_adt_of(self->sym)->traits[(*self->maps)[i].b[j].ti]
+                                         symbols::sym_adt(self->sym)->traits[(*self->maps)[i].b[j].ti]
                                              .m[(*self->maps)[i].b[j].mi].ret) >= cap) return -1;
                             return 0;
                         }
@@ -1007,14 +1021,16 @@ static int tc_expr_mcall(struct TypeCheck *self, int n, char *out, int cap)
                and the boxing decision reported `cannot infer the type to box`
                even though both sides name the same interface. */
             if ((*ast::arena_node(self->arena, n)).aux == 3 || (*ast::arena_node(self->arena, n)).aux == 4) {
-                int ti = symbols::sym_adt_find_trait(self->sym, (*ast::arena_node(self->arena, n)).text);
+            struct AliasTable *w11_aliases_361 = symbols::sym_aliases(self->sym)->table;
+            
+                int ti = w11_aliases_361->find_trait((*ast::arena_node(self->arena, n)).text);
                 int mi;
                 if (ti < 0) return -1;
-                for (mi = 0; mi < symbols::sym_adt_of(self->sym)->traits[ti].nm; mi++)
-                    if (strcmp(symbols::sym_adt_of(self->sym)->traits[ti].m[mi].name,
+                for (mi = 0; mi < symbols::sym_adt(self->sym)->traits[ti].nm; mi++)
+                    if (strcmp(symbols::sym_adt(self->sym)->traits[ti].m[mi].name,
                                (*ast::arena_node(self->arena, n)).text2) == 0) {
                         if (snprintf(out, (size_t)cap, "%s",
-                                     symbols::sym_adt_of(self->sym)->traits[ti].m[mi].ret) >= cap) return -1;
+                                     symbols::sym_adt(self->sym)->traits[ti].m[mi].ret) >= cap) return -1;
                         return 0;
                     }
                 return -1;
@@ -1059,24 +1075,32 @@ static int tc_expr_member_or_arrow(struct TypeCheck *self, int n, char *out, int
             if (tc_expr_type_text(self, (*ast::arena_node(self->arena, n)).a, &rt) != 0) return -1;
             is_ptr = ((*ast::arena_node(self->arena, n)).kind == N_ARROW);
             if (!tc_concrete_struct_text(self, rt, &sname, &is_ptr)) return -1;
-            si = symbols::sym_adt_find_struct(self->sym, sname);
+            struct AdtTable *w11_adt_362 = symbols::sym_adt(self->sym);
+            
+            si = w11_adt_362->find_struct(sname);
             if (si < 0) return -1;
-            for (fi = 0; fi < symbols::sym_adt_struct_at(self->sym, si)->nfields; fi++)
-                if (strcmp(symbols::sym_adt_struct_field_at(self->sym, si, fi)->name, (*ast::arena_node(self->arena, n)).text2) == 0) {
+            struct AdtTable *w11_adt_363 = symbols::sym_adt(self->sym);
+            
+            for (fi = 0; fi < w11_adt_363->struct_at(si)->nfields; fi++)
+                if (strcmp(w11_adt_363->struct_field_at(si, fi)->name, (*ast::arena_node(self->arena, n)).text2) == 0) {
+                struct AdtTable *w11_adt_364 = symbols::sym_adt(self->sym);
+                
                     /* an array field decays to a pointer to its element, the
                        same way an array variable does at the call site -- but
                        only a one-dimensional array has a single element type
                        to name. `char names[2][8]` decays to `char (*)[8]`,
                        which no host spells, so it stays unknown instead of
                        silently becoming `char *`. */
-                    const char *dims = symbols::sym_adt_struct_field_at(self->sym, si, fi)->dims;
+                    const char *dims = w11_adt_364->struct_field_at(si, fi)->dims;
                     int nb = 0;
                     const char *dp;
                     for (dp = dims; *dp; dp++)
                         if (*dp == '[') nb++;
                     if (nb > 1) return -1;
+                    struct AdtTable *w11_adt_365 = symbols::sym_adt(self->sym);
+                    
                     if (snprintf(out, (size_t)cap, "%s%s",
-                                 symbols::sym_adt_struct_field_at(self->sym, si, fi)->type,
+                                 w11_adt_365->struct_field_at(si, fi)->type,
                                  nb == 1 ? " *" : "") >= cap)
                         return -1;
                     return 0;
@@ -1206,14 +1230,20 @@ static int ctype_member(struct TypeCheck *self, int n, char *out, int cap, int i
 
     if (tc_expr_type_text(self, (*ast::arena_node(self->arena, n)).a, &rt) != 0) return -1;
     if (!tc_concrete_struct_text(self, rt, &sname, &is_ptr)) return -1;
-    si = symbols::sym_adt_find_struct(self->sym, sname);
+    struct AdtTable *w11_adt_366 = symbols::sym_adt(self->sym);
+    
+    si = w11_adt_366->find_struct(sname);
     if (si < 0) return -1;
-    for (fi = 0; fi < symbols::sym_adt_struct_at(self->sym, si)->nfields; fi++)
-        if (strcmp(symbols::sym_adt_struct_field_at(self->sym, si, fi)->name,
+    struct AdtTable *w11_adt_367 = symbols::sym_adt(self->sym);
+    
+    for (fi = 0; fi < w11_adt_367->struct_at(si)->nfields; fi++)
+        if (strcmp(w11_adt_367->struct_field_at(si, fi)->name,
                    (*ast::arena_node(self->arena, n)).text2) == 0) {
+                   struct AdtTable *w11_adt_368 = symbols::sym_adt(self->sym);
+                   
             w = snprintf(out, (size_t)cap, "%s%s",
-                         symbols::sym_adt_struct_field_at(self->sym, si, fi)->type,
-                         symbols::sym_adt_struct_field_at(self->sym, si, fi)->dims);
+                         w11_adt_368->struct_field_at(si, fi)->type,
+                         w11_adt_368->struct_field_at(si, fi)->dims);
             if (w < 0 || w >= cap) return -1;
             return 0;
         }

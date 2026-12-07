@@ -463,10 +463,12 @@ pub int lw_method_param_ref(struct LowerSession *w, struct ct_texpr *t, int idx)
             tl++;
         }
         tn[tl < (int)sizeof(tn) ? tl : (int)sizeof(tn) - 1] = 0;
-        ti = symbols::sym_adt_find_trait(sym, tn);
+        struct AliasTable *w11_aliases_311 = symbols::sym_aliases(sym)->table;
+        
+        ti = w11_aliases_311->find_trait(tn);
         if (ti >= 0) {
-            for (mi = 0; mi < symbols::sym_adt_of(sym)->traits[ti].nm; mi++) {
-                struct MethodSig *ms = &symbols::sym_adt_of(sym)->traits[ti].m[mi];
+            for (mi = 0; mi < symbols::sym_adt(sym)->traits[ti].nm; mi++) {
+                struct MethodSig *ms = &symbols::sym_adt(sym)->traits[ti].m[mi];
                 /* D-034 (I2): a duplicate trait name spells its slot with a
                    key suffix; a unique name is the bare method. */
                 const char *sl = semantics::ct_trait_slot_text(ti, mi);
@@ -496,7 +498,9 @@ pub int lw_method_param_ref(struct LowerSession *w, struct ct_texpr *t, int idx)
         if (hl > (int)sizeof(host) - 1) hl = (int)sizeof(host) - 1;
         memcpy(host, t->target_key, (size_t)hl);
         host[hl] = 0;
-        if (symbols::sym_adt_find_meth_ann(sym, host, dot + 1, pann, 16) == 0 && idx < 16)
+        struct ImportAliasTable *w11_imports_312 = symbols::sym_imports(sym);
+        
+        if (w11_imports_312->find_meth_ann(host, dot + 1, pann, 16) == 0 && idx < 16)
             return pann[idx] == 2 || pann[idx] == 3;
     }
     return 0;
@@ -639,7 +643,7 @@ pub int lw_assign_brace(struct LowerSession *w, int lhs_te)
     if (n <= 0 || n >= (int)sizeof(base)) return 0;
     memcpy(base, bt, (size_t)n);
     base[n] = 0;
-    if (symbols::sym_adt_of(w->sym)->regs->inst.ct_inst_find(base) >= 0) return 0;
+    if (symbols::sym_adt(w->sym)->regs->inst.ct_inst_find(base) >= 0) return 0;
     return 1;
 }
 /* The release spelling of an owning kind: `String` / `U16String` / ADT tag. */

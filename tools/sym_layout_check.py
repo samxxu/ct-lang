@@ -151,13 +151,27 @@ def proto_map(text):
     return {m.group(2): (m.group(1).strip(), m.group(3)) for m in FREE_PROTO_RE.finditer(text)}
 
 
+MASK_RE = re.compile(
+    r"""/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""", re.S)
+
+
+def mask_code(text):
+    """Blank comments and string/char literals, keeping offsets."""
+    out = list(text)
+    for m in MASK_RE.finditer(text):
+        for k in range(m.start(), m.end()):
+            if out[k] != "\n":
+                out[k] = " "
+    return "".join(out)
+
+
 def consumer_calls(root):
     calls = {}
     for path in units(root):
         if os.path.abspath(path) == os.path.abspath(os.path.join(root, SYMBOLS)):
             continue
         rel = os.path.relpath(path, root)
-        for m in CALL_RE.finditer(open(path, encoding="utf-8").read()):
+        for m in CALL_RE.finditer(mask_code(open(path, encoding="utf-8").read())):
             calls.setdefault(m.group(1), []).append(rel)
     return calls
 
@@ -253,15 +267,20 @@ def check(root):
         if os.path.abspath(path) == os.path.abspath(os.path.join(root, SYMBOLS)):
             continue
         rel = os.path.relpath(path, root)
-        for m in HOST_FIELD_RE.finditer(open(path, encoding="utf-8").read()):
+        for m in HOST_FIELD_RE.finditer(
+                mask_code(open(path, encoding="utf-8").read())):
             errors.append("%s: host field read `%s` (consumers go through a "
                           "session method)" % (rel, m.group(0)))
 
-    # B6: once every batch is complete, no `pub` on the six record methods.
-    if not pending:
-        for m in IMPL_PUB_RE.finditer(text):
-            if m.group(1) in RECORD_METHODS:
-                errors.append("record method %s is still `pub` (B6)" % m.group(1))
+    # B6: the six zero-call record methods lose `pub` in the last batch.  So
+    # long as any is still `pub`, B6 is pending (the closeout check in
+    # check_ref2_w11 --require-all demands zero).
+    b6_pending = False
+    for m in IMPL_PUB_RE.finditer(text):
+        if m.group(1) in RECORD_METHODS:
+            b6_pending = True
+    if b6_pending:
+        pending.append("B6")
 
     return errors, pending, complete
 

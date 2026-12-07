@@ -175,8 +175,12 @@ pub int closure_match(struct Expr *self, int ci, const char *host, int skip_env,
         int fs, as;
         r = arg_class_text(item, c->ptype[i], &fb, &ab);
         if (r == 2) {
-            fs = symbols::sym_adt_find_struct(self->wire.sym, fb + 6);
-            as = symbols::sym_adt_find_struct(self->wire.sym, ab + 6);
+        struct AdtTable *w11_adt_154 = symbols::sym_adt(self->wire.sym);
+        
+            fs = w11_adt_154->find_struct(fb + 6);
+            struct AdtTable *w11_adt_155 = symbols::sym_adt(self->wire.sym);
+            
+            as = w11_adt_155->find_struct(ab + 6);
             r = (fs < 0 || as < 0) ? -1 : (fs != as);
         }
         if (r == 1)
@@ -377,7 +381,9 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
     if (!base) return ps_fail(self->e->wire.sup, "out of memory");
     if (!base[0] || strchr(base, '*') || strchr(base, '[') || strchr(base, '('))
         return 0;
-    si = symbols::sym_adt_find_struct(self->e->wire.sym, base);
+        struct AdtTable *w11_adt_156 = symbols::sym_adt(self->e->wire.sym);
+        
+    si = w11_adt_156->find_struct(base);
     if (si < 0) return 0;
     n = (int)strlen(raw);
     if (n < 2 || raw[0] != '{' || raw[n - 1] != '}') return 0;
@@ -386,6 +392,8 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
     i = 1;
     while (i < n - 1 && bplus_space(raw[i])) i++;
     designated = (i < n - 1 && raw[i] == '.') ? 1 : 0;
+    struct AdtTable *w11_adt_157 = symbols::sym_adt(self->e->wire.sym);
+    
     /* F06 / SEC-17 (O3): a handle owns a private header, so a brace list
        cannot write it -- not by designator (`{ .ptr = buf, .len = 4 }`) and
        not positionally either. `{0}` stays legal as the empty value, and
@@ -393,7 +401,7 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
     if (strcmp(base, "String") == 0
         || strncmp(base, "Vec_", 4) == 0
         || strncmp(base, "Map_", 4) == 0
-        || symbols::sym_adt_struct_at(self->e->wire.sym, si)->has_drop_impl) {
+        || w11_adt_157->struct_at(si)->has_drop_impl) {
         int only_zero = 1;
         for (k = 1; k < n - 1; k++) {
             if (!bplus_space(raw[k]) && raw[k] != '0') {
@@ -452,10 +460,14 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
             while (k < e0 && bplus_space(raw[k])) k++;
             if (fn > 0 && k < e0 && raw[k] == '=') {
                 k++;
-                for (fi = 0; fi < symbols::sym_adt_struct_at(self->e->wire.sym, si)->nfields; fi++)
-                    if (strcmp(symbols::sym_adt_struct_field_at(self->e->wire.sym, si, fi)->name, fname) == 0)
+                struct AdtTable *w11_adt_158 = symbols::sym_adt(self->e->wire.sym);
+                
+                for (fi = 0; fi < w11_adt_158->struct_at(si)->nfields; fi++)
+                    if (strcmp(w11_adt_158->struct_field_at(si, fi)->name, fname) == 0)
                         break;
-                if (fi >= symbols::sym_adt_struct_at(self->e->wire.sym, si)->nfields) fi = -1;
+                        struct AdtTable *w11_adt_159 = symbols::sym_adt(self->e->wire.sym);
+                        
+                if (fi >= w11_adt_159->struct_at(si)->nfields) fi = -1;
                 vstart = k;
             }
         } else if (!designated && s0 < e0) {
@@ -463,8 +475,12 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
             vstart = s0;
         }
         pos++;
-        if (fi < 0 || fi >= symbols::sym_adt_struct_at(self->e->wire.sym, si)->nfields) continue;
-        if (symbols::sym_adt_struct_field_at(self->e->wire.sym, si, fi)->dims[0]) continue;
+        struct AdtTable *w11_adt_160 = symbols::sym_adt(self->e->wire.sym);
+        
+        if (fi < 0 || fi >= w11_adt_160->struct_at(si)->nfields) continue;
+        struct AdtTable *w11_adt_161 = symbols::sym_adt(self->e->wire.sym);
+        
+        if (w11_adt_161->struct_field_at(si, fi)->dims[0]) continue;
         while (vstart < e0 && bplus_space(raw[vstart])) vstart++;
         while (e0 > vstart && bplus_space(raw[e0 - 1])) e0--;
         if (vstart >= e0) continue;
@@ -487,7 +503,9 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
            performs (PH-80 / `lit_coerce`); SH-115's brace walk missed
            both and reported the legal p80_retain / p81_box fixtures. */
         {
-            const char *fp = symbols::sym_adt_struct_field_at(self->e->wire.sym, si, fi)->type;
+        struct AdtTable *w11_adt_162 = symbols::sym_adt(self->e->wire.sym);
+        
+            const char *fp = w11_adt_162->struct_field_at(si, fi)->type;
             size_t fl;
             if (is_zero) continue;
             while (*fp == ' ' || *fp == '\t') fp++;
@@ -499,7 +517,9 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
                     || (fl == 3 && strncmp(fp, "Str", 3) == 0)))
                 continue;
         }
-        if (ck_assignable(self, symbols::sym_adt_struct_field_at(self->e->wire.sym, si, fi)->type,
+        struct AdtTable *w11_adt_163 = symbols::sym_adt(self->e->wire.sym);
+        
+        if (ck_assignable(self, w11_adt_163->struct_field_at(si, fi)->type,
                                  actual, is_zero, 1) != 0)
             return -1;
     }
@@ -686,7 +706,7 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
                                          ps_path());
                 return (const char *)0;
             }
-            oi = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_inst_find(otag);
+            oi = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(otag);
             oval = self->e->slices.types->result_cols_text(oi, &oerr);
             if (!oval) {
                 diag::ct_sem_error(source::pos_new(line, col), "'?' needs a Result operand",
@@ -706,7 +726,7 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
                         ps_path());
                     return (const char *)0;
                 }
-                oi = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_inst_find(rtag);
+                oi = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(rtag);
                 rval = self->e->slices.types->result_cols_text(oi, &rerr);
                 if (!rval) {
                     diag::ct_sem_error(source::pos_new(line, col),
@@ -782,9 +802,13 @@ static int ck_assignable(struct ct_ExprTypes *self, const char *formal, const ch
     r = arg_class_text(formal, actual, &fb, &ab);
     if (r == -1) return 0;
     if (r == 2) {
+    struct AdtTable *w11_adt_164 = symbols::sym_adt(self->e->wire.sym);
+    
         /* different struct spellings; the same row passes like `r == 0` */
-        int fs = symbols::sym_adt_find_struct(self->e->wire.sym, fb + 6);
-        int as = symbols::sym_adt_find_struct(self->e->wire.sym, ab + 6);
+        int fs = w11_adt_164->find_struct(fb + 6);
+        struct AdtTable *w11_adt_165 = symbols::sym_adt(self->e->wire.sym);
+        
+        int as = w11_adt_165->find_struct(ab + 6);
         if (fs < 0 || as < 0 || fs == as) return 0;
     } else if (r != 1) {
         return 0;
@@ -828,9 +852,9 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
 
     if (strncmp(ibase, "struct ", 7) != 0) return 0;
     base = ibase + 7;
-    inst = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_inst_find(base);
+    inst = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(base);
     if (inst < 0) return 0;
-    im = symbols::sym_adt_of(self->e->wire.sym)->regs->impl.ct_impls(&nimpls);
+    im = symbols::sym_adt(self->e->wire.sym)->regs->impl.ct_impls(&nimpls);
     found = -1;
     foundm = -1;
     {
@@ -843,7 +867,7 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
         for (ii = 0; im && ii < nimpls; ii++) {
             int score;
             if (im[ii].use[0]) continue;
-            if (!symbols::sym_adt_of(self->e->wire.sym)->regs->impl.ct_impl_matches(ii, inst)) continue;
+            if (!symbols::sym_adt(self->e->wire.sym)->regs->impl.ct_impl_matches(ii, inst)) continue;
             score = inst_impl_score(self->e->wire.sym, ii);
             for (m = (*ast::arena_node(self->e->wire.arena, im[ii].node)).a; m >= 0;
                  m = (*ast::arena_node(self->e->wire.arena, m)).next)
@@ -905,7 +929,7 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
         bv = symbols::ct_rows_reserve(bv, bvcap, bnt, &bvcap);
         if (!bn || bcap < bnt || !bv || bvcap < bnt) return 0;
     }
-    if (symbols::sym_adt_of(self->e->wire.sym)->regs->impl.ct_method_bind(found, inst, bn, bv, bnt) < 0)
+    if (symbols::sym_adt(self->e->wire.sym)->regs->impl.ct_method_bind(found, inst, bn, bv, bnt) < 0)
         return 0;
     ai = args;
     k = 0;
@@ -1143,9 +1167,9 @@ impl ExprTry for ct_ExprTypes {
             return (const char *)0;
         buf = source::ct_intern_len(buf, (int)n);
         if (!buf) return (const char *)0;
-        inst = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_inst_find(buf);
+        inst = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(buf);
         if (inst < 0) return (const char *)0;
-        ins = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_insts(&ninst);
+        ins = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_insts(&ninst);
         if (!ins || inst >= ninst) return (const char *)0;
         if (strcmp(ins[inst].tmpl, "Result") != 0 || ins[inst].nargs != 2)
             return (const char *)0;
@@ -1153,7 +1177,7 @@ impl ExprTry for ct_ExprTypes {
            user `enum Result<T, E>` shadowing it has a tag+union layout, so it
            is not a `?` operand and the emitter reports its own diagnostic. */
         if (ins[inst].tmpl_row < 0
-            || ins[inst].tmpl_row >= symbols::sym_adt_of(self->e->wire.sym)->builtin_tmpl_hi)
+            || ins[inst].tmpl_row >= symbols::sym_adt(self->e->wire.sym)->builtin_tmpl_hi)
             return (const char *)0;
         return buf;
     }
@@ -1174,12 +1198,12 @@ impl ExprTry for ct_ExprTypes {
 
         (void)self->e;
         if (err) *err = "";
-        ins = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_insts(&ninst);
+        ins = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_insts(&ninst);
         if (!ins || inst < 0 || inst >= ninst) return (const char *)0;
         if (strcmp(ins[inst].tmpl, "Result") != 0 || ins[inst].nargs != 2)
             return (const char *)0;
         if (ins[inst].tmpl_row < 0
-            || ins[inst].tmpl_row >= symbols::sym_adt_of(self->e->wire.sym)->builtin_tmpl_hi)
+            || ins[inst].tmpl_row >= symbols::sym_adt(self->e->wire.sym)->builtin_tmpl_hi)
             return (const char *)0;
         if (err) *err = ins[inst].carg[1];
         return ins[inst].ctype[0];

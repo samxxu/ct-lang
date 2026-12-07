@@ -227,14 +227,24 @@ static int agg_struct_index(struct Stmt *self, const char *typebuf)
     if (strcmp(base, "String") == 0 || strncmp(base, "Vec_", 4) == 0
         || strncmp(base, "Map_", 4) == 0)
         return -1;
-    si = symbols::sym_adt_find_struct(self->wire.sym, base);
+        struct AdtTable *w11_adt_41 = symbols::sym_adt(self->wire.sym);
+        
+    si = w11_adt_41->find_struct(base);
     if (si < 0) return -1;
-    if (symbols::sym_adt_struct_at(self->wire.sym, si)->has_drop_impl) return -1;
-    if (symbols::sym_adt_struct_at(self->wire.sym, si)->nfields <= 0) return -1;
-    for (fi = 0; fi < symbols::sym_adt_struct_at(self->wire.sym, si)->nfields; fi++) {
+    struct AdtTable *w11_adt_42 = symbols::sym_adt(self->wire.sym);
+    
+    if (w11_adt_42->struct_at(si)->has_drop_impl) return -1;
+    struct AdtTable *w11_adt_43 = symbols::sym_adt(self->wire.sym);
+    
+    if (w11_adt_43->struct_at(si)->nfields <= 0) return -1;
+    struct AdtTable *w11_adt_44 = symbols::sym_adt(self->wire.sym);
+    
+    for (fi = 0; fi < w11_adt_44->struct_at(si)->nfields; fi++) {
         const char *iface;
+        struct AdtTable *w11_adt_45 = symbols::sym_adt(self->wire.sym);
+        
 
-        ft = symbols::sym_adt_struct_field_at(self->wire.sym, si, fi)->type;
+        ft = w11_adt_45->struct_field_at(si, fi)->type;
         if (!ft || !ft[0]) return -1;
         if (strchr(ft, '[') || strstr(ft, "Vec_") || strstr(ft, "Map_")
             || strchr(ft, '*') || strchr(ft, '('))
@@ -245,7 +255,9 @@ static int agg_struct_index(struct Stmt *self, const char *typebuf)
            a value copy with its own ownership rules; both stay on the legacy
            path (E-TYPE-002) until this channel grows the matching support. */
         if (ps_is_iface_type_text(self->wire.sup, ft, &iface)) return -1;
-        if (symbols::sym_adt_find_struct(self->wire.sym, ft) >= 0) return -1;
+        struct AdtTable *w11_adt_46 = symbols::sym_adt(self->wire.sym);
+        
+        if (w11_adt_46->find_struct(ft) >= 0) return -1;
     }
     return si;
 }
@@ -294,7 +306,9 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
                 "in this form; use a flat positional list on an automatic local, "
                 "or assign each field after `{0}`",
                 ps_path());
-        if (count >= symbols::sym_adt_struct_at(self->wire.sym, si)->nfields)
+                struct AdtTable *w11_adt_47 = symbols::sym_adt(self->wire.sym);
+                
+        if (count >= w11_adt_47->struct_at(si)->nfields)
             return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
                 "too many items in the aggregate initializer",
                 ps_path());
@@ -328,7 +342,9 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
                     "when the receiver is itself a call result; bind it first",
                     ps_path());
         }
-        ft = symbols::sym_adt_struct_field_at(self->wire.sym, si, count)->type;
+        struct AdtTable *w11_adt_48 = symbols::sym_adt(self->wire.sym);
+        
+        ft = w11_adt_48->struct_field_at(si, count)->type;
         if (self->wire.ex->slices.types->lit_coerce(ft, e) != 0) return -1;
         if (!self->decl.static_decl) {
             e = self->wire.ex->slices.call_check->binding_convert(e, ft, source::pos_new(eline, ecol));
@@ -348,8 +364,10 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
         m = ps_new_node(self->wire.sup, N_MEMBER);
         if (m < 0) return -1;
         (*ast::arena_node(self->wire.arena, m)).a = v;
+        struct AdtTable *w11_adt_49 = symbols::sym_adt(self->wire.sym);
+        
         (*ast::arena_node(self->wire.arena, m)).text2 =
-            source::ct_intern(symbols::sym_adt_struct_field_at(self->wire.sym, si, count)->name);
+            source::ct_intern(w11_adt_49->struct_field_at(si, count)->name);
         if (!(*ast::arena_node(self->wire.arena, m)).text2)
             return ps_fail(self->wire.sup, "out of memory");
         (*ast::arena_node(self->wire.arena, m)).line = eline;
@@ -741,7 +759,9 @@ static int mark_borrow(struct Stmt *self, int n, struct Pos srcpos)
             base = source::ct_intern_len(tp, (int)bl);
         }
         if (!base) return ps_fail(self->wire.sup, "out of memory");
-        si = symbols::sym_adt_find_struct(self->wire.sym, base);
+        struct AdtTable *w11_adt_50 = symbols::sym_adt(self->wire.sym);
+        
+        si = w11_adt_50->find_struct(base);
         if (si < 0 || (*ast::arena_node(self->wire.arena, d)).a < 0)
             return diag::ct_sem_error(srcpos,
                                    "'borrow' requires an initialiser of struct pointer type",
@@ -768,10 +788,14 @@ static int mark_borrow(struct Stmt *self, int n, struct Pos srcpos)
                                        ps_path());
             }
         }
-        if (!symbols::sym_adt_struct_at(self->wire.sym, si)->uses_handback)
+        struct AdtTable *w11_adt_51 = symbols::sym_adt(self->wire.sym);
+        
+        if (!w11_adt_51->struct_at(si)->uses_handback)
             return diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
                 "struct '%s' does not use trait 'Handback'", base), ps_path());
-        if (!symbols::sym_adt_struct_at(self->wire.sym, si)->has_handback_impl) {
+                struct AdtTable *w11_adt_52 = symbols::sym_adt(self->wire.sym);
+                
+        if (!w11_adt_52->struct_at(si)->has_handback_impl) {
             /* the impl table is per unit (design E-B), so a cross-unit impl is
                not visible here; the message says "in this unit" rather than
                claiming the impl does not exist (SH-38 / SH-39) */
@@ -1320,11 +1344,15 @@ static int stmt_owning_struct(struct Stmt *self, const char *typebuf)
     b = typebuf;
     if (strncmp(b, "struct ", 7) == 0) b += 7;
     while (*b == ' ') b++;
-    si = symbols::sym_adt_find_struct(self->wire.sym, b);
+    struct AdtTable *w11_adt_53 = symbols::sym_adt(self->wire.sym);
+    
+    si = w11_adt_53->find_struct(b);
     if (si < 0) return 0;
-    for (fi = 0; fi < symbols::sym_adt_struct_at(self->wire.sym, si)->nfields; fi++)
-        if (!symbols::sym_adt_struct_field_at(self->wire.sym, si, fi)->dims[0]
-            && symbols::ct_is_string_value_type(symbols::sym_adt_struct_field_at(self->wire.sym, si, fi)->type))
+    struct AdtTable *w11_adt_54 = symbols::sym_adt(self->wire.sym);
+    
+    for (fi = 0; fi < w11_adt_54->struct_at(si)->nfields; fi++)
+        if (!w11_adt_54->struct_field_at(si, fi)->dims[0]
+            && symbols::ct_is_string_value_type(w11_adt_54->struct_field_at(si, fi)->type))
             return 1;
     return 0;
 }
@@ -1396,6 +1424,8 @@ static int pdn_bind_local(struct Stmt *self, int n, const char *name, const char
                 && (symbols::ct_is_string_value_type(typebuf)
                     || stmt_owning_struct(self, typebuf)))
                 self->slices.control->f_string_local = 1;
+                struct AdtTable *w11_adt_55 = symbols::sym_adt(self->wire.sym);
+                
             /* PH-80 SH-102 (D-013 §3): a `String` / `U16String` local bound to a
                borrowed view stays a view (no retain, no scope release); the
                emitter reads this bit instead of re-deriving the provenance from
@@ -1403,7 +1433,7 @@ static int pdn_bind_local(struct Stmt *self, int n, const char *name, const char
                follows the same rule for an owning ADT local (`Msg m = v.get(0)`). */
             if ((*ast::arena_node(self->wire.arena, n)).text3[0] == 0
                 && (symbols::ct_is_string_value_type(typebuf)
-                    || symbols::ct_adt_from_type(self->wire.sym, typebuf) >= 0)
+                    || w11_adt_55->adt_from_type(typebuf) >= 0)
                 && grammar::expr_borrow_root(self->wire.ex,
                                                      (*ast::arena_node(self->wire.arena, n)).a))
                 (*ast::arena_node(self->wire.arena, n)).sflags |= 2;
@@ -1445,12 +1475,14 @@ static int pdn_bind_local(struct Stmt *self, int n, const char *name, const char
             if ((*ast::arena_node(self->wire.arena, n)).a >= 0) {
                 const char *tr;
                 int ip = 0;
+                struct AliasTable *w11_aliases_56 = symbols::sym_aliases(self->wire.sym)->table;
+                
                 /* A container instance whose type argument is an interface
                    value is spelled `struct Vec_Show__iface`: the `_iface` tail
                    alone must not turn the declaration into an interface slot,
                    so the name has to be a declared trait. */
                 if (ps_iface_ref_type_text(self->wire.sup, typebuf, &tr, &ip)
-                    && symbols::sym_adt_find_trait(self->wire.sym, tr) >= 0) {
+                    && w11_aliases_56->find_trait(tr) >= 0) {
                     if (ps_expr_is_slice(self->wire.sup, (*ast::arena_node(self->wire.arena, n)).a))
                         return diag::ct_sem_error(source::pos_new(iline, icol),
                             source::ct_scratch_fmt(
@@ -1883,11 +1915,13 @@ static int pes_plain_assign(struct Stmt *self, int e, int scol)
     self->wire.ex->slices.closure->into_ok = 0;
     expr_call_site(self->wire.ex->slices.call_check)->fnval_ok = 0;
     if (rhs < 0) return -1;
+    struct AliasTable *w11_aliases_57 = symbols::sym_aliases(self->wire.sym)->table;
+    
     /* LANG-46: an interface target boxes the source object by address.
        When the source is an automatic-storage local and the slot
        outlives the frame, the interface value borrows a dead object. */
     if (tt[0] && ps_iface_ref_type_text(self->wire.sup, tt, &tr, &ip)
-        && symbols::sym_adt_find_trait(self->wire.sym, tr) >= 0
+        && w11_aliases_57->find_trait(tr) >= 0
         && ps_iface_escape_warn(self->wire.sup, e, k, rhs, source::pos_new(rline, rcol)) != 0)
         return -1;
     /* D-029: assigning a function / function pointer to a function
@@ -1930,8 +1964,10 @@ static int pes_plain_assign(struct Stmt *self, int e, int scol)
             if (grammar::chk_assignable(tt, out, is_zero, 2) != 0) return -1;
         }
     }
+    struct AliasTable *w11_aliases_58 = symbols::sym_aliases(self->wire.sym)->table;
+    
     if (ps_iface_ref_type_text(self->wire.sup, tt, &tr, &ip)
-        && symbols::sym_adt_find_trait(self->wire.sym, tr) >= 0) {
+        && w11_aliases_58->find_trait(tr) >= 0) {
         if (ps_expr_is_slice(self->wire.sup, rhs))
             return diag::ct_sem_error(source::pos_new(rline, rcol),
                 source::ct_scratch_fmt(
@@ -1971,11 +2007,13 @@ static int pes_plain_assign(struct Stmt *self, int e, int scol)
         grammar::expr_view_bind(self->wire.ex,
                                         (*ast::arena_node(self->wire.arena, e)).text2, rhs);
     }
+    struct AdtTable *w11_adt_59 = symbols::sym_adt(self->wire.sym);
+    
     /* PH-80 SH-102 (D-013 §3): the same provenance fact for a string
        handle assignment, whichever place the target names. LANG-29 S2 /
        B3 repeats it for an owning ADT target. */
     if ((symbols::ct_is_string_value_type(tt)
-         || symbols::ct_adt_from_type(self->wire.sym, tt) >= 0)
+         || w11_adt_59->adt_from_type(tt) >= 0)
         && grammar::expr_borrow_root(self->wire.ex, rhs))
         (*ast::arena_node(self->wire.arena, n)).sflags |= 2;
     /* SH-106: rebinding a `Str` / `U16Str` local follows its new
@@ -2047,7 +2085,7 @@ impl StmtOps for Stmt {
            declaration once `Box` resolves as a user type. */
         if (lex::ts_tok_is(&self->wire.stream, "box")
             || (lex::ts_tok_is(&self->wire.stream, "Box")
-                && symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find("Box", -1) >= 0))
+                && symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_find("Box", -1) >= 0))
             return self->wire.ex->slices.static_type->tok_is_type_name();
         /* an alignment or atomic specifier may open a block-scope declaration */
         if (lex::ts_tok_is(&self->wire.stream, "_Alignas")) return 1;
@@ -2112,9 +2150,9 @@ impl StmtOps for Stmt {
                    `(` after the chain is the qualified value/call form. A
                    generic type continues with `<`. */
                 if (*p == '<'
-                    && (symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(qn, -1) >= 0
+                    && (symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_find(qn, -1) >= 0
                         || (strncmp(qn, "core_", 5) == 0
-                            && (symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(qn + 5, -1) >= 0
+                            && (symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_find(qn + 5, -1) >= 0
                                 || strcmp(qn + 5, "box") == 0))))
                     return 1;
                 if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
@@ -2133,7 +2171,7 @@ impl StmtOps for Stmt {
                 if (strncmp(qn, "core_", 5) == 0
                     && (rn = w11_bares_11->resolve_type_text(qn + 5)) != 0
                     && (w11_types_12->find_type(rn) >= 0
-                        || symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(qn + 5, -1) >= 0)) return 1;
+                        || symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_find(qn + 5, -1) >= 0)) return 1;
                         struct BareTable *w11_bares_13 = symbols::sym_bares(self->wire.sym);
                         struct TypeTable *w11_types_14 = symbols::sym_types(self->wire.sym);
                         
@@ -3825,8 +3863,12 @@ pub int stmt_ps_delete(struct Stmt *self)
             while (dl > 0 && (dp[dl - 1] == '*' || dp[dl - 1] == ' ')) dl = dl - 1;
             (*ast::arena_node(self->wire.arena, s)).text = source::ct_intern_len(dp, (int)dl);
             if (!(*ast::arena_node(self->wire.arena, s)).text) return ps_fail(self->wire.sup, "out of memory");
-            si = symbols::sym_adt_find_struct(self->wire.sym, (*ast::arena_node(self->wire.arena, s)).text);
-            if (si < 0 || !symbols::sym_adt_struct_at(self->wire.sym, si)->uses_drop) {
+            struct AdtTable *w11_adt_60 = symbols::sym_adt(self->wire.sym);
+            
+            si = w11_adt_60->find_struct((*ast::arena_node(self->wire.arena, s)).text);
+            struct AdtTable *w11_adt_61 = symbols::sym_adt(self->wire.sym);
+            
+            if (si < 0 || !w11_adt_61->struct_at(si)->uses_drop) {
                 (*ast::arena_node(self->wire.arena, s)).text = source::ct_intern("");
                 if (!(*ast::arena_node(self->wire.arena, s)).text) return ps_fail(self->wire.sup, "out of memory");
             }

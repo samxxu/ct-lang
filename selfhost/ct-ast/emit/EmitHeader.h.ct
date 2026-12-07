@@ -104,12 +104,14 @@ pub struct EmitHeader {
 pub int adoption_default_only(struct Emitter *e, int si, const char *tname)
 {
     int ti, mi;
-    ti = symbols::sym_adt_find_trait(e->env.sym, tname);
+    struct AliasTable *w11_aliases_512 = symbols::sym_aliases(e->env.sym)->table;
+    
+    ti = w11_aliases_512->find_trait(tname);
     if (ti < 0) return 0;
     if (impl_exists_anywhere(e->env.arena, si, tname)) return 0;
-    if (symbols::sym_adt_of(e->env.sym)->traits[ti].nm == 0) return 0;
-    for (mi = 0; mi < symbols::sym_adt_of(e->env.sym)->traits[ti].nm; mi++)
-        if (symbols::sym_adt_of(e->env.sym)->traits[ti].m[mi].body < 0) return 0;
+    if (symbols::sym_adt(e->env.sym)->traits[ti].nm == 0) return 0;
+    for (mi = 0; mi < symbols::sym_adt(e->env.sym)->traits[ti].nm; mi++)
+        if (symbols::sym_adt(e->env.sym)->traits[ti].m[mi].body < 0) return 0;
     return 1;
 }
 
@@ -211,39 +213,49 @@ pub int emit_vtable_fwd(struct Emitter *self, int prog)
             kind = lir::lmod_plan_row_kind(r);
             si = lir::lmod_plan_row_node(r);
             if (kind == LPS_VTBLFWD) {
-                if (si < 0 || si >= symbols::sym_adt_of(self->env.sym)->nstructs) continue;
+            struct AdtTable *w11_adt_514 = symbols::sym_adt(self->env.sym);
+            
+                if (si < 0 || si >= symbols::sym_adt(self->env.sym)->nstructs) continue;
                 tname = lir::lmod_plan_row_text(r);
+                struct AdtTable *w11_adt_513 = symbols::sym_adt(self->env.sym);
+                
                 if (lir::lmod_plan_row_aux(r))
                     fprintf(self->env.out, "const struct %s_vtbl %s;\n",
-                            tname, ct_export_join(symbols::sym_adt_struct_at(self->env.sym, si)->name,
+                            tname, ct_export_join(w11_adt_513->struct_at(si)->name,
                                                   tname, "_vtable"));
                 else
                     fprintf(self->env.out, "static const struct %s_vtbl %s __attribute__((unused));\n",
-                            tname, ct_export_join(symbols::sym_adt_struct_at(self->env.sym, si)->name,
+                            tname, ct_export_join(w11_adt_514->struct_at(si)->name,
                                                   tname, "_vtable"));
             } else if (kind == LPS_DROPPROTO) {
-                if (si < 0 || si >= symbols::sym_adt_of(self->env.sym)->nstructs) continue;
+            struct AdtTable *w11_adt_516 = symbols::sym_adt(self->env.sym);
+            
+                if (si < 0 || si >= symbols::sym_adt(self->env.sym)->nstructs) continue;
                 /* LANG-53 S2: in compile mode the Drop prototype is layer /
                    glue text; tag it so an unreached Drop body is trimmed with
                    it instead of being rooted by its own declaration. */
                 if (self->view.cur_unit < 0 && self->view.self_trim)
                     fputs("/*@ct-lib*/\n", self->env.out);
+                    struct AdtTable *w11_adt_515 = symbols::sym_adt(self->env.sym);
+                    
                 if (lir::lmod_plan_row_aux(r) == 2)
                     fprintf(self->env.out, "void ct_%s_Drop_drop(void *self);\n",
-                            symbols::sym_adt_struct_at(self->env.sym, si)->name);
+                            w11_adt_515->struct_at(si)->name);
                 else if (lir::lmod_plan_row_aux(r) == 3)
                     fprintf(self->env.out, "extern void ct_%s_Drop_drop(void *self);\n",
-                            symbols::sym_adt_struct_at(self->env.sym, si)->name);
+                            w11_adt_516->struct_at(si)->name);
                 else
                     fprintf(self->env.out, "static void __attribute__((unused)) ct_%s_Drop_drop(void *self);\n",
-                            symbols::sym_adt_struct_at(self->env.sym, si)->name);
+                            w11_adt_516->struct_at(si)->name);
             } else if (kind == LPS_HANDBAK) {
-                if (si < 0 || si >= symbols::sym_adt_of(self->env.sym)->nstructs) continue;
+                if (si < 0 || si >= symbols::sym_adt(self->env.sym)->nstructs) continue;
+                struct AdtTable *w11_adt_517 = symbols::sym_adt(self->env.sym);
+                
                 fprintf(self->env.out, "static void __attribute__((unused)) ct_%s_Handback_handback(void *self);\n",
-                        symbols::sym_adt_struct_at(self->env.sym, si)->name);
+                        w11_adt_517->struct_at(si)->name);
             }
         }
-        if (symbols::sym_adt_of(self->env.sym)->nstructs) fputs("\n", self->env.out);
+        if (symbols::sym_adt(self->env.sym)->nstructs) fputs("\n", self->env.out);
         return 0;
     }
 
@@ -255,15 +267,19 @@ pub int emit_struct_fwd(struct Emitter *self)
 
         /* S8 closeout: the forward declarations are module-selected rows. */
         for (r = 0; r < nr; r++) {
+        struct AdtTable *w11_adt_519 = symbols::sym_adt(self->env.sym);
+        
             int si;
             if (lir::lmod_plan_row_kind(r) != LPS_STRUCTFWD) continue;
             if (lir::lmod_plan_row_unit(r) != u) continue;
             si = lir::lmod_plan_row_node(r);
-            if (si < 0 || si >= symbols::sym_adt_of(self->env.sym)->nstructs) continue;
+            if (si < 0 || si >= symbols::sym_adt(self->env.sym)->nstructs) continue;
+            struct AdtTable *w11_adt_518 = symbols::sym_adt(self->env.sym);
+            
             if (lir::lmod_plan_row_aux(r))
-                fprintf(self->env.out, "union %s;\n", symbols::sym_adt_struct_at(self->env.sym, si)->name);
+                fprintf(self->env.out, "union %s;\n", w11_adt_518->struct_at(si)->name);
             else
-                fprintf(self->env.out, "struct %s;\n", symbols::sym_adt_struct_at(self->env.sym, si)->name);
+                fprintf(self->env.out, "struct %s;\n", w11_adt_519->struct_at(si)->name);
         }
         return 0;
     }

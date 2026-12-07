@@ -26,6 +26,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
 import module_check as mc  # noqa: E402
 
 CAP = 10
+# D-054 W11 B5: StructOps also publishes the two former `ct_*` role entries
+# (`struct_mixed_vis`, `adt_from_type`), so its own cap is the D-050 12.
+TRAIT_CAP = {"StructOps": 12}
 SYMBOLS = "Symbols"
 RECORDS = ["Scope", "ParseCtx", "TypeTable", "BareTable", "AliasTable",
            "ImportAliasTable", "AdtTable", "FnRegistry", "CNameTable"]
@@ -56,6 +59,8 @@ ORIGINAL_METHODS = [
     "closure_new", "unit_name", "reserved_name", "cname_src",
     "ensure_cname_capacity", "cname_index_put", "cname_reindex",
     "cname_claim", "cname_reset", "fail", "last_error",
+    # D-054 W11 B5: the two ADT queries that used to be `ct_*` role entries.
+    "struct_mixed_vis", "adt_from_type",
 ]
 
 
@@ -198,8 +203,9 @@ def main():
         if n is None:
             fails.append("%s is not declared" % trait)
             continue
-        if n > CAP:
-            fails.append("%s has %d methods (cap %d)" % (trait, n, CAP))
+        tcap = TRAIT_CAP.get(trait, CAP)
+        if n > tcap:
+            fails.append("%s has %d methods (cap %d)" % (trait, n, tcap))
         use = use_list(units, record)
         if use is None:
             fails.append("%s is not declared as a struct" % record)
@@ -209,8 +215,9 @@ def main():
         if not owner_pointer(units, record):
             fails.append("%s has no `struct Symbols *owner` back-pointer" % record)
         m = mc.method_count(units, record, _u)
-        if m > CAP:
-            fails.append("%s has %d methods (cap %d)" % (record, m, CAP))
+        rcap = TRAIT_CAP.get(trait, CAP)
+        if m > rcap:
+            fails.append("%s has %d methods (cap %d)" % (record, m, rcap))
 
     # 4. The 87 baseline methods survive exactly once across the nine traits.
     got = []

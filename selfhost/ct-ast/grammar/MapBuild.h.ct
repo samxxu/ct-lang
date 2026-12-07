@@ -480,7 +480,7 @@ if (lex::ts_peek(&self->stream) == T_ID && lex::ts_tok_is(&self->stream, "instan
     }
     inst = hostpath;
     icn = hostcn;
-    if (is_static && strcmp(symbols::sym_adt_of(self->sym)->traits[ti].ns, icn) != 0)
+    if (is_static && strcmp(symbols::sym_adt(self->sym)->traits[ti].ns, icn) != 0)
         return diag::ct_sem_error(source::pos_new(line, col),
             "a static trait for a namespace host must be declared in that namespace",
             ps_path());
@@ -532,17 +532,17 @@ for (i = 0; i < m->nb; i++) {
                      "duplicate binding for method '%s'", m->b[i].method));
         }
 }
-for (k = 0; k < symbols::sym_adt_of(self->sym)->traits[ti].nm; k++) {
+for (k = 0; k < symbols::sym_adt(self->sym)->traits[ti].nm; k++) {
     bound = 0;
     for (i = 0; i < m->nb; i++)
-        if (strcmp(m->b[i].method, symbols::sym_adt_of(self->sym)->traits[ti].m[k].name) == 0) {
+        if (strcmp(m->b[i].method, symbols::sym_adt(self->sym)->traits[ti].m[k].name) == 0) {
             bound = 1;
             break;
         }
     if (!bound) {
         return ps_fail(self->sup, source::ct_scratch_fmt(
                  "trait method '%s' is not bound by the map",
-                 symbols::sym_adt_of(self->sym)->traits[ti].m[k].name));
+                 symbols::sym_adt(self->sym)->traits[ti].m[k].name));
     }
 }
     return 0;
@@ -959,7 +959,9 @@ impl MapBuildOps for MapBuild {
             if (!rtrait_t) return -1;
             rtrait = rtrait_t;
         }
-        ti = symbols::sym_adt_find_trait(self->sym, rtrait);
+        struct AliasTable *w11_aliases_153 = symbols::sym_aliases(self->sym)->table;
+        
+        ti = w11_aliases_153->find_trait(rtrait);
         if (ti < 0) return ps_fail(self->sup, "map of an unknown trait");
         is_static = *self->unit_is_map;
         type_host = 0;
@@ -1044,8 +1046,8 @@ impl MapBuildOps for MapBuild {
                                                       lex::ts_text_len(&self->stream));
             if (!b->method) return ps_fail(self->sup, "out of memory");
             mi = -1;
-            for (k = 0; k < symbols::sym_adt_of(self->sym)->traits[ti].nm; k++)
-                if (strcmp(symbols::sym_adt_of(self->sym)->traits[ti].m[k].name, b->method) == 0) { mi = k; break; }
+            for (k = 0; k < symbols::sym_adt(self->sym)->traits[ti].nm; k++)
+                if (strcmp(symbols::sym_adt(self->sym)->traits[ti].m[k].name, b->method) == 0) { mi = k; break; }
             if (mi < 0) {
                 return ps_fail(self->sup, source::ct_scratch_fmt(
                          "'%s' is not a method of trait '%s'", b->method, rtrait));
@@ -1085,22 +1087,22 @@ impl MapBuildOps for MapBuild {
             b->recv = type_host ? 1 : 0;
             if (type_host && np == 0)
                 return ps_fail(self->sup, "a type host needs at least one binding parameter");
-            want = symbols::sym_adt_of(self->sym)->traits[ti].m[mi].nparams + (type_host ? 1 : 0);
+            want = symbols::sym_adt(self->sym)->traits[ti].m[mi].nparams + (type_host ? 1 : 0);
             if (np != want) {
                 if (type_host)
                     return ps_fail(self->sup, source::ct_scratch_fmt(
                              "a type host binding has %d parameters but method '%s' takes %d",
-                             np, b->method, symbols::sym_adt_of(self->sym)->traits[ti].m[mi].nparams));
+                             np, b->method, symbols::sym_adt(self->sym)->traits[ti].m[mi].nparams));
                 return ps_fail(self->sup, source::ct_scratch_fmt(
                              "map binding for '%s' takes %d parameter(s), the trait declares %d",
-                             b->method, np, symbols::sym_adt_of(self->sym)->traits[ti].m[mi].nparams));
+                             b->method, np, symbols::sym_adt(self->sym)->traits[ti].m[mi].nparams));
             }
             /* the tail marker and the signature must agree: without `...` the
                recipe would drop the extra actuals silently, and a fixed method
                has no slot to receive them */
-            if (b->variadic && !symbols::sym_adt_of(self->sym)->traits[ti].m[mi].variadic)
+            if (b->variadic && !symbols::sym_adt(self->sym)->traits[ti].m[mi].variadic)
                 return ps_fail(self->sup, "this binding forwards '...' but the trait method is not variadic");
-            if (!b->variadic && symbols::sym_adt_of(self->sym)->traits[ti].m[mi].variadic)
+            if (!b->variadic && symbols::sym_adt(self->sym)->traits[ti].m[mi].variadic)
                 return ps_fail(self->sup, "a variadic trait method must forward '...' in its binding");
             if (!(lex::ts_peek(&self->stream) == T_PUNCT && lex::ts_tok_is(&self->stream, "->")))
                 return ps_fail(self->sup, "expected '->'");

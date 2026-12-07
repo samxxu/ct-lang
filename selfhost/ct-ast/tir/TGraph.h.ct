@@ -414,7 +414,7 @@ static int tg_instances(struct ct_layers *l, struct TGraph *g,
     struct StructInst *ins;
     int n, i;
 
-    ins = symbols::sym_adt_of(sym)->regs->inst.ct_insts(&n);
+    ins = symbols::sym_adt(sym)->regs->inst.ct_insts(&n);
     for (i = 0; i < n && ins; i++) {
         int owner, from, s;
 
