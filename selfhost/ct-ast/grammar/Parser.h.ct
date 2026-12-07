@@ -1280,7 +1280,7 @@ impl ParseDeclOps for ct_ParseDecl {
        never depends on a fixed 32-row table. */
     int ensure_rels(int need)
     {
-        int cap;
+        int cap, i;
         const char **grown;
         int *lines;
         (void)self;
@@ -1289,18 +1289,34 @@ impl ParseDeclOps for ct_ParseDecl {
         while (cap < need && cap < CAP_LIMIT) cap *= 2;
         if (cap > CAP_LIMIT) cap = CAP_LIMIT;
         if (need > cap) return ps_fail(self->p->wire.sup, "out of memory");
-        grown = (const char **)realloc(self->p->tables.rels, (size_t)cap * sizeof(*grown));
-        if (!grown) return ps_fail(self->p->wire.sup, "out of memory");
+        /* SH-139: build both replacement blocks first. `realloc` on the live
+           tables would move/free the old blocks before the second allocation is
+           known to succeed; an OOM in that second call then left `rels`
+           dangling and lost the grown block. A fresh `malloc` keeps both old
+           tables valid, so either failure frees only the new block. */
+        grown = (const char **)malloc((size_t)cap * sizeof(*grown));
+        lines = (int *)0;
+        if (!grown) goto oom;
+        for (i = 0; i < self->p->scratch.relcap; i++)
+            grown[i] = self->p->tables.rels[i];
+        lines = (int *)malloc((size_t)cap * sizeof(*lines));
+        if (!lines) goto oom;
+        for (i = 0; i < self->p->scratch.relcap; i++)
+            lines[i] = self->p->state.rel_line[i];
         memset(grown + self->p->scratch.relcap, 0,
                (size_t)(cap - self->p->scratch.relcap) * sizeof(*grown));
-        lines = (int *)realloc(self->p->state.rel_line, (size_t)cap * sizeof(*lines));
-        if (!lines) return ps_fail(self->p->wire.sup, "out of memory");
         memset(lines + self->p->scratch.relcap, 0,
                (size_t)(cap - self->p->scratch.relcap) * sizeof(*lines));
+        free(self->p->tables.rels);
+        free(self->p->state.rel_line);
         self->p->tables.rels = grown;
         self->p->state.rel_line = lines;
         self->p->scratch.relcap = cap;
         return 0;
+    oom:
+        free(grown);
+        free(lines);
+        return ps_fail(self->p->wire.sup, "out of memory");
     }
 
     int skip_import(void)
