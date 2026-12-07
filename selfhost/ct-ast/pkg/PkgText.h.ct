@@ -97,12 +97,6 @@ pub struct Pkg {
     /* PKG-23: `ct get --refresh` discards the cached git checkout before the
        clone, so a damaged `.git` is recoverable without hand-editing $HOME. */
     int  refresh;
-    /* PKG-23: where git_run sends stderr for the current operation. Empty
-       keeps the old `2>/dev/null`; fetch_git sets it so a failure can be
-       classified. The file is removed after it has been read. S1a-0 C2e: the
-       path grows with the cache root instead of the old MAX_PKG_CMD field. */
-    char *giterr;
-    int  giterrcap;
     /* `ct get` enforces `requires` while it walks the spec (M2); this stays a
        `get` mode rather than a property of `get_one` itself. */
     int  check_requires;

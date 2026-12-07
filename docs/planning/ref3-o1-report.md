@@ -59,13 +59,27 @@ check_install_object: FAIL (12 of 20)
   其余 1857 项全绿。`docs/history/p88_metrics.md` 的 `emitted_after`
   由 152128 更新为 152372（源码增加两个记录带来的必然漂移）。
 
+## M2 `ct_GitFetcher`（396 → 6 步）
+
+- 新增 `ct_Cache` / `ct_Fetched` 记录、`GitFetcherOps` trait 与
+  `pub struct ct_GitFetcher`（`arena` / `err_path` / `refresh` / `available`）。
+- 396 行 `pkgo_fetch_git` 拆为 `fetch`（79 行）编排 + `ensure_cache`（104）/
+  `sync`（112）/ `pick_tag` / `checkout` / `resolve_commit`，每步 ≤120 行；
+  `fetch` 只到 `ct_Fetched`，不写 store/lock（G7 之后的记账仍在调用方）。
+- `giterr`/`giterrcap` 从 `Pkg` 移入 `ct_GitFetcher`；`PkgGit` 的
+  `pkgo_git_run` / `pkgo_git_pick_tag` 改为显式接收 stderr 路径（内部签名，
+  不改 `ct_pkg_*` C ABI）。`refresh` 仍是命令模式，由调用方传入 `init`。
+- 验证：`test/pkg/run.sh` **168 passed**；`check_install_object --stage 1`
+  **OK (12 checks)**（含 6 条 behavior）；`check-seed.sh` 两轮逐字节相同；
+  `p88_metrics` 的 `emitted_after` 152372 → 152848 并复跑绿。
+
 ## 步骤状态
 
 | 步 | 交付 | 状态 |
 | --- | --- | --- |
 | M0 | 结构测试 + 6 characterization；基线红证 | 本提交 |
 | M1 | `ct_LockBuffer`/`ct_RecBuffer`，`Pkg` 暂嵌 | 已完成 |
-| M2 | `ct_GitFetcher`，396 行拆 6 步 | 待办 |
+| M2 | `ct_GitFetcher`，396 行拆 6 步 | 已完成 |
 | M3 | `ct_InstallPlanner`，显式索引路径 | 待办 |
 | M4 | `Installer` 方法化，10 自由函数归零 | 待办 |
 | M5 | 清空壳/字段，`Pkg` 只剩 3 个 | 待办 |

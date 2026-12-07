@@ -127,19 +127,19 @@ def spans(src):
         body_end = matching_brace(code, body_start)
         if body_end < 0:
             continue
-        inner = code[body_start:body_end]
-        base_line = code.count("\n", 0, body_start)
+        inner_start = body_start + 1
+        inner = code[inner_start:body_end]
         # Methods are the first-brace-deep function headers inside the impl.
         for fm in re.finditer(r"^[ \t]*(?:static[ \t]+)?(?:int|void|char[ \t]*\*|struct[ \t]+\w+[ \t]*\*)[ \t]+(\w+)[ \t]*\([^;{]*\)\s*\{", inner, re.M):
             # depth inside the impl body at this match
             pre = inner[: fm.start()]
             if pre.count("{") - pre.count("}") != 0:
                 continue
-            ob = body_start + fm.start() + fm.group(0).rfind("{")
+            ob = inner_start + fm.start() + fm.group(0).rfind("{")
             cb = matching_brace(code, ob)
             start_line = code.count("\n", 0, ob) + 1
             end_line = code.count("\n", 0, cb) + 1
-            funcs.append(("method", owner, trait, fm.group(1), start_line, ob, cb, end_line, body_start + fm.start(), ob))
+            funcs.append(("method", owner, trait, fm.group(1), start_line, ob, cb, end_line, inner_start + fm.start(), ob))
     for m in re.finditer(r"^[ \t]*(?:pub[ \t]+)?(?:static[ \t]+)?(?:int|void|char[ \t]*\*|struct[ \t]+\w+[ \t]*\*)[ \t]+(\w+)[ \t]*\([^;{]*\)\s*\{", code, re.M):
         pre = code[: m.start()]
         if pre.count("{") - pre.count("}") != 0:

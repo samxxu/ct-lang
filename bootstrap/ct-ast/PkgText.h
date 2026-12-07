@@ -340,6 +340,9 @@ struct pkg_LockRow;
 struct pkg_LockParsedRow;
 struct pkg_PkgGit;
 struct pkg_PkgInstall;
+struct pkg_ct_Cache;
+struct pkg_ct_Fetched;
+struct pkg_ct_GitFetcher;
 struct cli_Command;
 struct cli_Driver;
 struct pkg_PkgText {
@@ -377,8 +380,6 @@ struct pkg_Pkg {
     int json;
     int force;
     int refresh;
-    char * giterr;
-    int giterrcap;
     int check_requires;
     char * index;
     int have_index;

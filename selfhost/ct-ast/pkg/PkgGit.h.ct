@@ -29,9 +29,9 @@ pub int pkgo_scrub(struct Pkg *self, const char *in, char **out, int *cap);
 pub int pkgo_git_avail(struct Pkg *self);
 pub int pkgo_sh_quote(struct Pkg *self, const char *s, char **out, int *cap);
 pub int pkgo_sh_quote_flags(struct Pkg *self, const char *s, char **out, int *cap);
-pub int pkgo_git_run(struct Pkg *self, const char *cmd, const char *outfile);
+pub int pkgo_git_run(struct Pkg *self, const char *errfile, const char *cmd, const char *outfile);
 pub int pkgo_read_line_of(struct Pkg *self, const char *path, char **buf, int *cap);
-pub int pkgo_git_pick_tag(struct Pkg *self, const char *cache, const char *range, char *tag, size_t tcap);
+pub int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cache, const char *range, char *tag, size_t tcap);
 
     int pkgo_git_diag(struct Pkg *self, const char *errfile, const char *cache,
                             const char *spec)
@@ -259,7 +259,7 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *cache, const char *range
         }
         return 0;
     }
-    int pkgo_git_run(struct Pkg *self, const char *cmd, const char *outfile)
+    int pkgo_git_run(struct Pkg *self, const char *errfile, const char *cmd, const char *outfile)
     {
         char *full, *qo, *qe;
         int fullcap, qocap, qecap;
@@ -304,7 +304,7 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *cache, const char *range
            caller removes it after reading. No capture keeps the old shape.
            S1a-0 C2e: `full`, `qo` and `qe` are `self`-owned text, so a quoted
            cache path that expands past the old 2048 bytes still composes. */
-        ef = self->giterr;
+        ef = errfile;
         if (ef != 0 && ef[0] != 0) {
             if (pkgo_sh_quote(self, ef, &qe, &qecap) != 0) return -1;
         }
@@ -364,7 +364,7 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *cache, const char *range
         (*buf)[n] = 0;
         return 0;
     }
-    int pkgo_git_pick_tag(struct Pkg *self, const char *cache, const char *range, char *tag, size_t tcap)
+    int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cache, const char *range, char *tag, size_t tcap)
     {
         char *q1, *cmd, *out, *root, *line;
         int q1cap, cmdcap, outcap, rootcap, linecap;
@@ -390,7 +390,7 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *cache, const char *range
         want_latest = (!range || !range[0] || strcmp(range, "*") == 0);
         if (pkgo_sh_quote(self, cache, &q1, &q1cap) != 0) return -1;
         if (pkg_text_printf(self, &cmd, &cmdcap, "git -C %s tag -l", q1) != 0) return -1;
-        if (pkgo_git_run(self, cmd, out) != 0) return -1;
+        if (pkgo_git_run(self, errfile, cmd, out) != 0) return -1;
 
         f = fopen(out, "r");
         if (!f) return -1;

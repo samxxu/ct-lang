@@ -348,8 +348,12 @@ struct pkg_LockRow;
 struct pkg_LockParsedRow;
 struct pkg_PkgGit;
 struct pkg_PkgInstall;
+struct pkg_ct_Cache;
+struct pkg_ct_Fetched;
+struct pkg_ct_GitFetcher;
 struct cli_Command;
 struct cli_Driver;
+const struct pkg_GitFetcherOps_vtbl ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_vtable;
 
 int ct_pkg_pkgo_fetch_git(struct pkg_Pkg *, const char *, const char *, const char *, const char *, const char *, const char *, int);
 int ct_pkg_pkgo_get_git(struct pkg_Pkg *, const char *, const char *, int);
@@ -361,95 +365,59 @@ int ct_pkg_pkgo_install(struct pkg_Pkg *, const char *);
 int ct_pkg_pkgo_get_main(struct pkg_Pkg *, int, char * *);
 int ct_pkg_pkgo_install_main(struct pkg_Pkg *, int, char * *);
 int ct_pkg_pkg_migrate(const char *);
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:107 */
+static int ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_init(void *self, struct pkg_Pkg * arena, int refresh) {
+    struct pkg_ct_GitFetcher *_self = self;
+    _self->arena = arena;
+    _self->err_path = 0;
+    _self->err_cap = 0;
+    _self->refresh = refresh;
+    _self->available = ct_pkg_pkgo_git_avail(arena);
+    return 0;
+}
 
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:44 */
-int ct_pkg_pkgo_fetch_git(struct pkg_Pkg * self, const char * url, const char * name, const char * cache_pub, const char * range, const char * pin_tag, const char * expect_sha, int depth) {
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:119 */
+static int ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_ensure_cache(void *self, struct pkg_ct_Cache * c, const char * url, const char * name, const char * cache_pub, const char * range, const char * pin_tag, int depth) {
+    struct pkg_ct_GitFetcher *_self = self;
+    struct pkg_Pkg * self_arena;
     char * hdir;
-    char * root;
-    char * cache;
-    char * gitdir;
-    char * out;
-    char * q1;
-    char * q2;
-    char * cmd;
     char * diag_spec;
-    char * sdiag;
-    char * surl;
-    char * commit;
-    char * lock_url;
     int hdircap;
-    int rootcap;
-    int cachecap;
-    int gitdircap;
-    int outcap;
-    int q1cap;
-    int q2cap;
-    int cmdcap;
     int diag_speccap;
-    int sdiagcap;
-    int surlcap;
-    int commitcap;
-    int lock_urlcap;
-    const char * mname;
-    const char * mver;
-    struct pkg_DepList deps;
-    const char * tag;
-    char dig[80];
-    const char * publisher;
-    char * nsroot;
-    char * store;
-    const char * home;
     struct stat st;
-    int i;
-    int w;
-    int rc;
-    int fresh;
-    int existed;
-    int orc;
-    struct pkg_PkgRec * rec;
+    const char * home;
+    self_arena = _self->arena;
     hdir = 0;
     hdircap = 0;
-    root = 0;
-    rootcap = 0;
-    cache = 0;
-    cachecap = 0;
-    gitdir = 0;
-    gitdircap = 0;
-    out = 0;
-    outcap = 0;
-    q1 = 0;
-    q1cap = 0;
-    q2 = 0;
-    q2cap = 0;
-    cmd = 0;
-    cmdcap = 0;
     diag_spec = 0;
     diag_speccap = 0;
-    sdiag = 0;
-    sdiagcap = 0;
-    surl = 0;
-    surlcap = 0;
-    commit = 0;
-    commitcap = 0;
-    lock_url = 0;
-    lock_urlcap = 0;
-    if (self->giterr != 0)     {
-        self->giterr[0] = 0;
+    c->root = 0;
+    c->root_cap = 0;
+    c->cache = 0;
+    c->cache_cap = 0;
+    c->gitdir = 0;
+    c->gitdir_cap = 0;
+    c->out = 0;
+    c->out_cap = 0;
+    c->surl = 0;
+    c->surl_cap = 0;
+    c->sdiag = 0;
+    c->sdiag_cap = 0;
+    c->fresh = 0;
+    if (_self->err_path != 0)     {
+        _self->err_path[0] = 0;
     }
     if (ct_pkg_pkg_url_validate(url) != 0)     {
         return (-1);
     }
-    if (ct_pkg_pkgo_scrub(self, url, (&surl), (&surlcap)) != 0)     {
+    if (ct_pkg_pkgo_scrub(self_arena, url, (&c->surl), (&c->surl_cap)) != 0)     {
         return (-1);
     }
-    deps.spec = 0;
-    deps.n = 0;
-    deps.cap = 0;
     if (depth > MAX_PKG_DEPTH)     {
         fprintf(stderr, "ctc: dependency chain is too deep at '%s'\n", name);
         return (-1);
     }
-    if ((!ct_pkg_pkgo_git_avail(self)))     {
+    if ((!_self->available))     {
         fprintf(stderr, "ctc: git is required for '%s' but was not found; ""install git or use a local directory source\n", name);
         return (-1);
     }
@@ -458,10 +426,10 @@ int ct_pkg_pkgo_fetch_git(struct pkg_Pkg * self, const char * url, const char * 
         fprintf(stderr, "ctc: cannot locate the package cache (HOME is unset)\n");
         return (-1);
     }
-    if (ct_pkg_pkg_text_printf(self, (&hdir), (&hdircap), "%s/.cache", home) != 0)     {
+    if (ct_pkg_pkg_text_printf(self_arena, (&hdir), (&hdircap), "%s/.cache", home) != 0)     {
         return (-1);
     }
-    if (ct_pkg_pkg_text_printf(self, (&root), (&rootcap), "%s/.cache/ct-pkg", home) != 0)     {
+    if (ct_pkg_pkg_text_printf(self_arena, (&c->root), (&c->root_cap), "%s/.cache/ct-pkg", home) != 0)     {
         return (-1);
     }
     if ((cache_pub && cache_pub[0]))     {
@@ -469,37 +437,37 @@ int ct_pkg_pkgo_fetch_git(struct pkg_Pkg * self, const char * url, const char * 
         int pdircap;
         pdir = 0;
         pdircap = 0;
-        if (((ct_pkg_pkgo_ensure_dir(self, hdir) != 0) || (ct_pkg_pkgo_ensure_dir(self, root) != 0)))         {
-            fprintf(stderr, "ctc: cannot create the package cache '%s'\n", root);
+        if (((ct_pkg_pkgo_ensure_dir(self_arena, hdir) != 0) || (ct_pkg_pkgo_ensure_dir(self_arena, c->root) != 0)))         {
+            fprintf(stderr, "ctc: cannot create the package cache '%s'\n", c->root);
             return (-1);
         }
-        if (ct_pkg_pkg_text_printf(self, (&pdir), (&pdircap), "%s/%s", root, cache_pub) != 0)         {
+        if (ct_pkg_pkg_text_printf(self_arena, (&pdir), (&pdircap), "%s/%s", c->root, cache_pub) != 0)         {
             return (-1);
         }
-        if (ct_pkg_pkgo_ensure_dir(self, pdir) != 0)         {
+        if (ct_pkg_pkgo_ensure_dir(self_arena, pdir) != 0)         {
             fprintf(stderr, "ctc: cannot create the package cache '%s'\n", pdir);
             return (-1);
         }
-        if (ct_pkg_pkg_text_printf(self, (&cache), (&cachecap), "%s/%s", pdir, name) != 0)         {
+        if (ct_pkg_pkg_text_printf(self_arena, (&c->cache), (&c->cache_cap), "%s/%s", pdir, name) != 0)         {
             return (-1);
         }
     }
     else     {
-        if (ct_pkg_pkg_text_printf(self, (&cache), (&cachecap), "%s/%s", root, name) != 0)         {
+        if (ct_pkg_pkg_text_printf(self_arena, (&c->cache), (&c->cache_cap), "%s/%s", c->root, name) != 0)         {
             return (-1);
         }
     }
-    if (ct_pkg_pkg_text_printf(self, (&gitdir), (&gitdircap), "%s/.git", cache) != 0)     {
+    if (ct_pkg_pkg_text_printf(self_arena, (&c->gitdir), (&c->gitdir_cap), "%s/.git", c->cache) != 0)     {
         return (-1);
     }
-    if (ct_pkg_pkg_text_printf(self, (&out), (&outcap), "%s/.ct-pkg.out", root) != 0)     {
+    if (ct_pkg_pkg_text_printf(self_arena, (&c->out), (&c->out_cap), "%s/.ct-pkg.out", c->root) != 0)     {
         return (-1);
     }
-    if (((ct_pkg_pkgo_ensure_dir(self, hdir) != 0) || (ct_pkg_pkgo_ensure_dir(self, root) != 0)))     {
-        fprintf(stderr, "ctc: cannot create the package cache '%s'\n", root);
+    if (((ct_pkg_pkgo_ensure_dir(self_arena, hdir) != 0) || (ct_pkg_pkgo_ensure_dir(self_arena, c->root) != 0)))     {
+        fprintf(stderr, "ctc: cannot create the package cache '%s'\n", c->root);
         return (-1);
     }
-    if (ct_pkg_pkg_text_printf(self, (&self->giterr), (&self->giterrcap), "%s/.ct-pkg.err", root) != 0)     {
+    if (ct_pkg_pkg_text_printf(self_arena, (&_self->err_path), (&_self->err_cap), "%s/.ct-pkg.err", c->root) != 0)     {
         return (-1);
     }
     if ((cache_pub && cache_pub[0]))     {
@@ -509,71 +477,94 @@ int ct_pkg_pkgo_fetch_git(struct pkg_Pkg * self, const char * url, const char * 
             vt = (vt + 1);
         }
         if (vt[0] != 0)         {
-            if (ct_pkg_pkg_text_printf(self, (&diag_spec), (&diag_speccap), "%s/%s@%s", cache_pub, name, vt) != 0)             {
+            if (ct_pkg_pkg_text_printf(self_arena, (&diag_spec), (&diag_speccap), "%s/%s@%s", cache_pub, name, vt) != 0)             {
                 return (-1);
             }
         }
         else         {
-            if (ct_pkg_pkg_text_printf(self, (&diag_spec), (&diag_speccap), "%s/%s", cache_pub, name) != 0)             {
+            if (ct_pkg_pkg_text_printf(self_arena, (&diag_spec), (&diag_speccap), "%s/%s", cache_pub, name) != 0)             {
                 return (-1);
             }
         }
     }
     else     {
-        if (ct_pkg_pkg_text_printf(self, (&diag_spec), (&diag_speccap), "%s", url) != 0)         {
+        if (ct_pkg_pkg_text_printf(self_arena, (&diag_spec), (&diag_speccap), "%s", url) != 0)         {
             return (-1);
         }
     }
-    if (ct_pkg_pkgo_scrub(self, diag_spec, (&sdiag), (&sdiagcap)) != 0)     {
+    if (ct_pkg_pkgo_scrub(self_arena, diag_spec, (&c->sdiag), (&c->sdiag_cap)) != 0)     {
         return (-1);
     }
-    fresh = 0;
-    if (stat(gitdir, (&st)) != 0)     {
-        fresh = 1;
+    if (stat(c->gitdir, (&st)) != 0)     {
+        c->fresh = 1;
     }
     else     {
         if ((!S_ISDIR(st.st_mode)))         {
-            fresh = 1;
+            c->fresh = 1;
         }
     }
-    if (self->refresh)     {
-        if (stat(cache, (&st)) == 0)         {
-            if (ct_pkg_pkgo_sh_quote(self, cache, (&q2), (&q2cap)) != 0)             {
+    (void)(range);
+    return 0;
+}
+
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:238 */
+static int ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_sync(void *self, struct pkg_ct_Cache * c, const char * url, const char * name, const char * cache_pub) {
+    struct pkg_ct_GitFetcher *_self = self;
+    struct pkg_Pkg * self_arena;
+    char * q1;
+    char * q2;
+    char * cmd;
+    char * origin;
+    int q1cap;
+    int q2cap;
+    int cmdcap;
+    int origincap;
+    int orc;
+    struct stat st;
+    self_arena = _self->arena;
+    q1 = 0;
+    q1cap = 0;
+    q2 = 0;
+    q2cap = 0;
+    cmd = 0;
+    cmdcap = 0;
+    origin = 0;
+    origincap = 0;
+    orc = 0;
+    if (_self->refresh)     {
+        if (stat(c->cache, (&st)) == 0)         {
+            if (ct_pkg_pkgo_sh_quote(self_arena, c->cache, (&q2), (&q2cap)) != 0)             {
                 return (-1);
             }
-            if (((ct_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "rm -rf %s", q2) != 0)))             {
+            if (((ct_pkg_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "rm -rf %s", q2) != 0)))             {
                 return (-1);
             }
             if (system(cmd) != 0)             {
-                fprintf(stderr, "ctc: cannot refresh the package cache '%s'\n", cache);
+                fprintf(stderr, "ctc: cannot refresh the package cache '%s'\n", c->cache);
                 return (-1);
             }
         }
-        fresh = 1;
+        c->fresh = 1;
     }
-    if ((!fresh))     {
-        char * origin;
-        int origincap;
-        origin = 0;
-        origincap = 0;
-        if (ct_pkg_pkgo_sh_quote(self, cache, (&q2), (&q2cap)) != 0)         {
+    if ((!c->fresh))     {
+        if (ct_pkg_pkgo_sh_quote(self_arena, c->cache, (&q2), (&q2cap)) != 0)         {
             return (-1);
         }
-        if (((ct_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git -C %s config --get remote.origin.url", q2) != 0)))         {
+        if (((ct_pkg_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git -C %s config --get remote.origin.url", q2) != 0)))         {
             return (-1);
         }
-        orc = ct_pkg_pkgo_git_run(self, cmd, out);
+        orc = ct_pkg_pkgo_git_run(self_arena, _self->err_path, cmd, c->out);
         if (orc != 0)         {
-            fprintf(stderr, "ctc: cannot inspect the package cache '%s' ""(its .git is unreadable)\n", cache);
-            ct_pkg_pkgo_git_diag(self, self->giterr, cache, sdiag);
+            fprintf(stderr, "ctc: cannot inspect the package cache '%s' ""(its .git is unreadable)\n", c->cache);
+            ct_pkg_pkgo_git_diag(self_arena, _self->err_path, c->cache, c->sdiag);
             return (-1);
         }
-        remove(self->giterr);
-        if (ct_pkg_pkgo_read_line_of(self, out, (&origin), (&origincap)) != 0)         {
-            fprintf(stderr, "ctc: the package cache '%s' has no origin\n", cache);
+        remove(_self->err_path);
+        if (ct_pkg_pkgo_read_line_of(self_arena, c->out, (&origin), (&origincap)) != 0)         {
+            fprintf(stderr, "ctc: the package cache '%s' has no origin\n", c->cache);
             fprintf(stderr, "  cause: the package cache is incomplete\n");
-            fprintf(stderr, "  cache: %s\n", cache);
-            fprintf(stderr, "  next: rm -rf '%s' and retry, ""or run 'ct get --refresh %s'\n", cache, sdiag);
+            fprintf(stderr, "  cache: %s\n", c->cache);
+            fprintf(stderr, "  next: rm -rf '%s' and retry, ""or run 'ct get --refresh %s'\n", c->cache, c->sdiag);
             return (-1);
         }
         if (strcmp(origin, url) != 0)         {
@@ -581,134 +572,258 @@ int ct_pkg_pkgo_fetch_git(struct pkg_Pkg * self, const char * url, const char * 
             int oscap;
             os = 0;
             oscap = 0;
-            if (ct_pkg_pkgo_scrub(self, origin, (&os), (&oscap)) != 0)             {
+            if (ct_pkg_pkgo_scrub(self_arena, origin, (&os), (&oscap)) != 0)             {
                 return (-1);
             }
             fprintf(stderr, "ctc: cache for '%s/%s' has a different origin\n", ((cache_pub && cache_pub[0]) ? cache_pub : "?"), name);
-            fprintf(stderr, "  expected: %s\n", surl);
+            fprintf(stderr, "  expected: %s\n", c->surl);
             fprintf(stderr, "  recorded: %s\n", os);
-            fprintf(stderr, "  cache: %s\n", cache);
-            fprintf(stderr, "  next: rm -rf '%s' and retry, ""or run 'ct get --refresh %s'\n", cache, sdiag);
+            fprintf(stderr, "  cache: %s\n", c->cache);
+            fprintf(stderr, "  next: rm -rf '%s' and retry, ""or run 'ct get --refresh %s'\n", c->cache, c->sdiag);
             return (-1);
         }
     }
-    if (ct_pkg_pkgo_sh_quote(self, url, (&q1), (&q1cap)) != 0)     {
+    if (ct_pkg_pkgo_sh_quote(self_arena, url, (&q1), (&q1cap)) != 0)     {
         return (-1);
     }
-    if (ct_pkg_pkgo_sh_quote(self, cache, (&q2), (&q2cap)) != 0)     {
+    if (ct_pkg_pkgo_sh_quote(self_arena, c->cache, (&q2), (&q2cap)) != 0)     {
         return (-1);
     }
-    if (fresh)     {
-        if (((ct_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git clone --quiet -- %s %s", q1, q2) != 0)))         {
+    if (c->fresh)     {
+        if (((ct_pkg_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git clone --quiet -- %s %s", q1, q2) != 0)))         {
             return (-1);
         }
-        if (ct_pkg_pkgo_git_run(self, cmd, NULL) != 0)         {
-            fprintf(stderr, "ctc: git clone of '%s' failed\n", surl);
-            ct_pkg_pkgo_git_diag(self, self->giterr, cache, sdiag);
+        if (ct_pkg_pkgo_git_run(self_arena, _self->err_path, cmd, NULL) != 0)         {
+            fprintf(stderr, "ctc: git clone of '%s' failed\n", c->surl);
+            ct_pkg_pkgo_git_diag(self_arena, _self->err_path, c->cache, c->sdiag);
             return (-1);
         }
     }
     else     {
-        if (((ct_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git -C %s fetch --quiet --tags --force", q2) != 0)))         {
+        if (((ct_pkg_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git -C %s fetch --quiet --tags --force", q2) != 0)))         {
             return (-1);
         }
-        if (ct_pkg_pkgo_git_run(self, cmd, NULL) != 0)         {
-            fprintf(stderr, "ctc: git fetch of '%s' failed\n", surl);
-            ct_pkg_pkgo_git_diag(self, self->giterr, cache, sdiag);
+        if (ct_pkg_pkgo_git_run(self_arena, _self->err_path, cmd, NULL) != 0)         {
+            fprintf(stderr, "ctc: git fetch of '%s' failed\n", c->surl);
+            ct_pkg_pkgo_git_diag(self_arena, _self->err_path, c->cache, c->sdiag);
             return (-1);
         }
     }
-    remove(self->giterr);
+    remove(_self->err_path);
+    return 0;
+}
+
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:340 */
+static int ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_pick_tag(void *self, struct pkg_ct_Cache * c, const char * range, const char * name, char * tag, int cap) {
+    struct pkg_ct_GitFetcher *_self = self;
+    (void)(name);
+    return ct_pkg_pkgo_git_pick_tag(_self->arena, _self->err_path, c->cache, range, tag, (size_t)(cap));
+}
+
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:348 */
+static int ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_checkout(void *self, struct pkg_ct_Cache * c, const char * tag, int mode) {
+    struct pkg_ct_GitFetcher *_self = self;
+    struct pkg_Pkg * self_arena;
+    char * q1;
+    char * q2;
+    char * cmd;
+    int q1cap;
+    int q2cap;
+    int cmdcap;
+    self_arena = _self->arena;
+    q1 = 0;
+    q1cap = 0;
+    q2 = 0;
+    q2cap = 0;
+    cmd = 0;
+    cmdcap = 0;
+    if (ct_pkg_pkgo_sh_quote(self_arena, c->cache, (&q2), (&q2cap)) != 0)     {
+        return (-1);
+    }
+    if (mode == 0)     {
+        if (ct_pkg_pkgo_sh_quote(self_arena, tag, (&q1), (&q1cap)) != 0)         {
+            return (-1);
+        }
+        if (((ct_pkg_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git -C %s checkout --quiet --detach %s", q2, q1) != 0)))         {
+            return (-1);
+        }
+        if (ct_pkg_pkgo_git_run(self_arena, _self->err_path, cmd, NULL) != 0)         {
+            fprintf(stderr, "ctc: git checkout of '%s' failed\n", tag);
+            ct_pkg_pkgo_git_diag(self_arena, _self->err_path, c->cache, c->sdiag);
+            return (-1);
+        }
+    }
+    else     {
+        if ((!c->fresh))         {
+            if (((ct_pkg_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git -C %s reset --hard --quiet origin/HEAD", q2) != 0)))             {
+                return (-1);
+            }
+            ct_pkg_pkgo_git_run(self_arena, _self->err_path, cmd, NULL);
+        }
+    }
+    remove(_self->err_path);
+    return 0;
+}
+
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:384 */
+static int ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_resolve_commit(void *self, struct pkg_ct_Cache * c, const char * name, char * * commit, int * commitcap) {
+    struct pkg_ct_GitFetcher *_self = self;
+    struct pkg_Pkg * self_arena;
+    char * q2;
+    char * cmd;
+    int q2cap;
+    int cmdcap;
+    self_arena = _self->arena;
+    q2 = 0;
+    q2cap = 0;
+    cmd = 0;
+    cmdcap = 0;
+    if (ct_pkg_pkgo_sh_quote(self_arena, c->cache, (&q2), (&q2cap)) != 0)     {
+        return (-1);
+    }
+    if (((ct_pkg_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git -C %s rev-parse --verify HEAD", q2) != 0)))     {
+        return (-1);
+    }
+    if (ct_pkg_pkgo_git_run(self_arena, _self->err_path, cmd, c->out) != 0)     {
+        fprintf(stderr, "ctc: git cannot resolve a commit for '%s'\n", name);
+        ct_pkg_pkgo_git_diag(self_arena, _self->err_path, c->cache, c->sdiag);
+        return (-1);
+    }
+    remove(_self->err_path);
+    if ((((ct_pkg_pkgo_read_line_of(self_arena, c->out, commit, commitcap) != 0) || ((*commit) == 0)) || ((*commit)[0] == 0)))     {
+        fprintf(stderr, "ctc: git returned no commit for '%s'\n", name);
+        return (-1);
+    }
+    return 0;
+}
+
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:416 */
+static int ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_fetch(void *self, struct pkg_ct_Fetched * out, const char * url, const char * name, const char * cache_pub, const char * range, const char * pin_tag, int depth) {
+    struct pkg_ct_GitFetcher *_self = self;
+    struct pkg_Pkg * self_arena;
+    struct pkg_ct_Cache c;
+    const char * mname;
+    const char * mver;
+    const char * publisher;
+    char * nsroot;
+    char * commit;
+    char * picked;
+    int commitcap;
+    int rc;
+    const char * tag;
+    struct pkg_DepList deps;
+    self_arena = _self->arena;
+    commit = 0;
+    commitcap = 0;
+    picked = 0;
+    nsroot = 0;
+    deps.spec = 0;
+    deps.n = 0;
+    deps.cap = 0;
+    if (_self->__pkg_gitfetcherops_vptr->ensure_cache(_self, (&c), url, name, cache_pub, range, pin_tag, depth) != 0)     {
+        return (-1);
+    }
+    if (_self->__pkg_gitfetcherops_vptr->sync(_self, (&c), url, name, cache_pub) != 0)     {
+        return (-1);
+    }
     tag = "";
     if ((pin_tag && pin_tag[0]))     {
         tag = pin_tag;
         rc = 0;
     }
     else     {
-        char * picked = ct_pkg_pkgo_row(self);
+        picked = ct_pkg_pkgo_row(self_arena);
         if ((!picked))         {
             return (-1);
         }
-        rc = ct_pkg_pkgo_git_pick_tag(self, cache, range, picked, TEXT_LIMIT);
+        rc = _self->__pkg_gitfetcherops_vptr->pick_tag(_self, (&c), range, name, picked, TEXT_LIMIT);
         tag = picked;
     }
     if (rc == 0)     {
-        if (ct_pkg_pkgo_sh_quote(self, cache, (&q2), (&q2cap)) != 0)         {
+        if (_self->__pkg_gitfetcherops_vptr->checkout(_self, (&c), tag, 0) != 0)         {
             return (-1);
         }
-        if (ct_pkg_pkgo_sh_quote(self, tag, (&q1), (&q1cap)) != 0)         {
-            return (-1);
-        }
-        if (((ct_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git -C %s checkout --quiet --detach %s", q2, q1) != 0)))         {
-            return (-1);
-        }
-        if (ct_pkg_pkgo_git_run(self, cmd, NULL) != 0)         {
-            fprintf(stderr, "ctc: git checkout of '%s' failed\n", tag);
-            ct_pkg_pkgo_git_diag(self, self->giterr, cache, sdiag);
-            return (-1);
-        }
-        remove(self->giterr);
     }
     else     {
         if (rc == (-2))         {
-            if ((!fresh))             {
-                if (ct_pkg_pkgo_sh_quote(self, cache, (&q2), (&q2cap)) != 0)                 {
-                    return (-1);
-                }
-                if (((ct_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git -C %s reset --hard --quiet origin/HEAD", q2) != 0)))                 {
-                    return (-1);
-                }
-                ct_pkg_pkgo_git_run(self, cmd, NULL);
-                remove(self->giterr);
+            if (_self->__pkg_gitfetcherops_vptr->checkout(_self, (&c), tag, 1) != 0)             {
+                return (-1);
             }
         }
         else         {
-            remove(self->giterr);
+            remove(_self->err_path);
             fprintf(stderr, "ctc: no tag of '%s' satisfies '%s'\n", name, range);
             return (-1);
         }
     }
-    if (ct_pkg_pkgo_sh_quote(self, cache, (&q2), (&q2cap)) != 0)     {
+    if (_self->__pkg_gitfetcherops_vptr->resolve_commit(_self, (&c), name, (&commit), (&commitcap)) != 0)     {
         return (-1);
     }
-    if (((ct_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git -C %s rev-parse --verify HEAD", q2) != 0)))     {
-        return (-1);
-    }
-    if (ct_pkg_pkgo_git_run(self, cmd, out) != 0)     {
-        fprintf(stderr, "ctc: git cannot resolve a commit for '%s'\n", name);
-        ct_pkg_pkgo_git_diag(self, self->giterr, cache, sdiag);
-        return (-1);
-    }
-    remove(self->giterr);
-    if ((((ct_pkg_pkgo_read_line_of(self, out, (&commit), (&commitcap)) != 0) || (commit == 0)) || (commit[0] == 0)))     {
-        fprintf(stderr, "ctc: git returned no commit for '%s'\n", name);
-        return (-1);
-    }
-    if (ct_pkg_pkgo_read_manifest(self, cache, (&mname), (&mver), (&deps)) != 0)     {
-        fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", cache);
+    if (ct_pkg_pkgo_read_manifest(self_arena, c.cache, (&mname), (&mver), (&deps)) != 0)     {
+        fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", c.cache);
         return (-1);
     }
     if (strcmp(mname, name) != 0)     {
-        fprintf(stderr, "ctc: '%s/ct.pkg' names '%s', but the source is '%s'\n", cache, mname, name);
+        fprintf(stderr, "ctc: '%s/ct.pkg' names '%s', but the source is '%s'\n", c.cache, mname, name);
         return (-1);
     }
-    if ((!ct_pkg_pkgo_range_match(self, range, mver)))     {
+    if ((!ct_pkg_pkgo_range_match(self_arena, range, mver)))     {
         fprintf(stderr, "ctc: %s %s does not satisfy '%s'\n", mname, mver, range);
         return (-1);
     }
-    if (ct_pkg_pkg_read_identity(cache, (&publisher), (&nsroot)) != 0)     {
-        fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", cache);
+    if (ct_pkg_pkg_read_identity(c.cache, (&publisher), (&nsroot)) != 0)     {
+        fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", c.cache);
         return (-1);
     }
-    if (ct_pkg_pkg_identity_check(cache, publisher, mname, nsroot) != 0)     {
+    if (ct_pkg_pkg_identity_check(c.cache, publisher, mname, nsroot) != 0)     {
         return (-1);
     }
     if (((cache_pub && (strcmp(cache_pub, "ct") == 0)) && (strcmp(publisher, "ct") != 0)))     {
-        fprintf(stderr, "ctc: '%s/ct.pkg' declares publisher '%s', but the ""official identity is 'ct'\n", cache, publisher);
+        fprintf(stderr, "ctc: '%s/ct.pkg' declares publisher '%s', but the ""official identity is 'ct'\n", c.cache, publisher);
+        return (-1);
+    }
+    out->cache = c.cache;
+    out->commit = commit;
+    out->tag = (tag[0] ? tag : "-");
+    out->name = mname;
+    out->version = mver;
+    out->publisher = publisher;
+    out->nsroot = nsroot;
+    out->deps = deps;
+    return 0;
+}
+
+const struct pkg_GitFetcherOps_vtbl ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_vtable = {
+    .init = ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_init,
+    .ensure_cache = ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_ensure_cache,
+    .sync = ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_sync,
+    .pick_tag = ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_pick_tag,
+    .checkout = ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_checkout,
+    .resolve_commit = ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_resolve_commit,
+    .fetch = ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_fetch
+};
+
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:500 */
+int ct_pkg_pkgo_fetch_git(struct pkg_Pkg * self, const char * url, const char * name, const char * cache_pub, const char * range, const char * pin_tag, const char * expect_sha, int depth) {
+    struct pkg_ct_GitFetcher fetcher = { .__pkg_gitfetcherops_vptr = &ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_vtable };
+    struct pkg_ct_Fetched fetched;
+    char * lock_url;
+    int lock_urlcap;
+    int i;
+    int w;
+    int existed;
+    char dig[80];
+    char * store;
+    struct stat st;
+    struct pkg_PkgRec * rec;
+    lock_url = 0;
+    lock_urlcap = 0;
+    fetcher.__pkg_gitfetcherops_vptr->init(&fetcher, self, self->refresh);
+    if (fetcher.__pkg_gitfetcherops_vptr->fetch(&fetcher, (&fetched), url, name, cache_pub, range, pin_tag, depth) != 0)     {
         return (-1);
     }
     {
-        char * ident = ct_pkg_pkg_pathf(self, "%s/%s", publisher, mname);
+        char * ident = ct_pkg_pkg_pathf(self, "%s/%s", fetched.publisher, fetched.name);
         if ((!ident))         {
             return (-1);
         }
@@ -726,11 +841,11 @@ int ct_pkg_pkgo_fetch_git(struct pkg_Pkg * self, const char * url, const char * 
         const char * mreq;
         const char * mcf;
         const char * mlf;
-        if (ct_pkg_pkg_read_meta(cache, (&mcf), (&mlf), (&mreq)) != 0)         {
-            fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n", mname);
+        if (ct_pkg_pkg_read_meta(fetched.cache, (&mcf), (&mlf), (&mreq)) != 0)         {
+            fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n", fetched.name);
             return (-1);
         }
-        if (ct_pkg_pkg_check_requires(mname, mreq) != 0)         {
+        if (ct_pkg_pkg_check_requires(fetched.name, mreq) != 0)         {
             if ((!self->force))             {
                 fprintf(stderr, "ctc: use --force to get anyway\n");
                 return (-1);
@@ -738,29 +853,29 @@ int ct_pkg_pkgo_fetch_git(struct pkg_Pkg * self, const char * url, const char * 
             fprintf(stderr, "ctc: continuing despite the requires mismatch (--force)\n");
         }
     }
-    for (i = 0; i < deps.n; i++)     {
-        if (ct_pkg_pkgo_get_spec(self, deps.spec[i], cache, (depth + 1)) != 0)         {
+    for (i = 0; i < fetched.deps.n; i++)     {
+        if (ct_pkg_pkgo_get_spec(self, fetched.deps.spec[i], fetched.cache, (depth + 1)) != 0)         {
             return (-1);
         }
     }
-    ct_pkg_pkg_deps_free((&deps));
-    if (ct_pkg_pkgo_dir_digest(self, cache, dig, sizeof(dig)) != 0)     {
-        fprintf(stderr, "ctc: cannot hash '%s'\n", cache);
+    ct_pkg_pkg_deps_free((&fetched.deps));
+    if (ct_pkg_pkgo_dir_digest(self, fetched.cache, dig, sizeof(dig)) != 0)     {
+        fprintf(stderr, "ctc: cannot hash '%s'\n", fetched.cache);
         return (-1);
     }
     if (((expect_sha && expect_sha[0]) && (strcmp(dig, expect_sha) != 0)))     {
-        fprintf(stderr, "ctc: '%s' does not match the pinned digest ""(source %s, expected %s)\n", mname, dig, expect_sha);
+        fprintf(stderr, "ctc: '%s' does not match the pinned digest ""(source %s, expected %s)\n", fetched.name, dig, expect_sha);
         return (-1);
     }
     existed = 0;
-    store = ct_pkg_pkg_store_dir(publisher, mname, mver);
+    store = ct_pkg_pkg_store_dir(fetched.publisher, fetched.name, fetched.version);
     if ((!store))     {
         return (-1);
     }
     if (stat(store, (&st)) == 0)     {
         existed = 1;
     }
-    store = ct_pkg_pkg_store_commit(cache, publisher, mname, mver, nsroot, dig);
+    store = ct_pkg_pkg_store_commit(fetched.cache, fetched.publisher, fetched.name, fetched.version, fetched.nsroot, dig);
     if ((!store))     {
         return (-1);
     }
@@ -773,7 +888,7 @@ int ct_pkg_pkgo_fetch_git(struct pkg_Pkg * self, const char * url, const char * 
         return (-1);
     }
     for (; ; )     {
-        w = snprintf((self->lock.buf + self->lock.len), (size_t)((self->lock.cap - self->lock.len)), "%s/%s %s git %s %s %s %s\n", publisher, mname, mver, lock_url, commit, nsroot, dig);
+        w = snprintf((self->lock.buf + self->lock.len), (size_t)((self->lock.cap - self->lock.len)), "%s/%s %s git %s %s %s %s\n", fetched.publisher, fetched.name, fetched.version, lock_url, fetched.commit, fetched.nsroot, dig);
         if (w < 0)         {
             return (-1);
         }
@@ -791,37 +906,35 @@ int ct_pkg_pkgo_fetch_git(struct pkg_Pkg * self, const char * url, const char * 
         fprintf(stderr, "ctc: out of memory\n");
         return (-1);
     }
-    {
-        rec = (&self->recs.buf[self->recs.n++]);
-        rec->name = ct_pkg_pkg_pathf(self, "%s/%s", (publisher[0] ? publisher : "?"), mname);
-        if ((!rec->name))         {
-            return (-1);
-        }
-        rec->version = mver;
-        rec->publisher = publisher;
-        rec->kind = "git";
-        rec->url = ct_pkg_pkgo_text_dup(self, url);
-        if (rec->url == 0)         {
-            return (-1);
-        }
-        rec->store = ct_pkg_pkgo_text_dup(self, store);
-        if (rec->store == 0)         {
-            return (-1);
-        }
-        rec->tag = (tag[0] ? tag : "-");
-        rec->commit = ct_pkg_pkgo_text_dup(self, commit);
-        if (rec->commit == 0)         {
-            return (-1);
-        }
-        rec->digest = ct_pkg_pkgo_text_dup(self, dig);
-        if (rec->digest == 0)         {
-            return (-1);
-        }
-        rec->action = (existed ? "reused" : "installed");
+    rec = (&self->recs.buf[self->recs.n++]);
+    rec->name = ct_pkg_pkg_pathf(self, "%s/%s", (fetched.publisher[0] ? fetched.publisher : "?"), fetched.name);
+    if ((!rec->name))     {
+        return (-1);
     }
+    rec->version = fetched.version;
+    rec->publisher = fetched.publisher;
+    rec->kind = "git";
+    rec->url = ct_pkg_pkgo_text_dup(self, url);
+    if (rec->url == 0)     {
+        return (-1);
+    }
+    rec->store = ct_pkg_pkgo_text_dup(self, store);
+    if (rec->store == 0)     {
+        return (-1);
+    }
+    rec->tag = fetched.tag;
+    rec->commit = ct_pkg_pkgo_text_dup(self, fetched.commit);
+    if (rec->commit == 0)     {
+        return (-1);
+    }
+    rec->digest = ct_pkg_pkgo_text_dup(self, dig);
+    if (rec->digest == 0)     {
+        return (-1);
+    }
+    rec->action = (existed ? "reused" : "installed");
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:443 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:621 */
 int ct_pkg_pkgo_get_git(struct pkg_Pkg * self, const char * spec, const char * range, int depth) {
     char * url;
     int urlcap;
@@ -857,7 +970,7 @@ int ct_pkg_pkgo_get_git(struct pkg_Pkg * self, const char * spec, const char * r
     }
     return ct_pkg_pkgo_fetch_git(self, url, name, publisher, range, NULL, NULL, depth);
 }
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:477 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:655 */
 int ct_pkg_pkgo_get_spec(struct pkg_Pkg * self, const char * spec, const char * base, int depth) {
     char * path;
     char * range;
@@ -914,7 +1027,7 @@ int ct_pkg_pkgo_get_spec(struct pkg_Pkg * self, const char * spec, const char * 
     }
     return ct_pkg_pkgo_get_one(self, full, range, depth);
 }
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:530 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:708 */
 int ct_pkg_pkgo_get_one(struct pkg_Pkg * self, const char * dir, const char * range, int depth) {
     const char * name;
     const char * ver;
@@ -1053,7 +1166,7 @@ int ct_pkg_pkgo_get_one(struct pkg_Pkg * self, const char * dir, const char * ra
     }
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:654 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:832 */
 int ct_pkg_pkgo_remember_dep(struct pkg_Pkg * self, const char * spec) {
     char * buf;
     char * newname = ct_pkg_pkgo_row(self);
@@ -1178,7 +1291,7 @@ int ct_pkg_pkgo_remember_dep(struct pkg_Pkg * self, const char * spec) {
     free(buf);
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:758 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:936 */
 int ct_pkg_pkgo_get(struct pkg_Pkg * self, const char * spec, const char * root) {
     FILE * f;
     char * kept;
@@ -1333,7 +1446,7 @@ int ct_pkg_pkgo_get(struct pkg_Pkg * self, const char * spec, const char * root)
     }
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:908 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1086 */
 int ct_pkg_pkgo_install(struct pkg_Pkg * self, const char * prog) {
     FILE * f;
     DIR * d;
@@ -1607,7 +1720,7 @@ int ct_pkg_pkgo_install(struct pkg_Pkg * self, const char * prog) {
     printf("# lock-format: v2\n");
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1132 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1310 */
 int ct_pkg_pkgo_get_main(struct pkg_Pkg * self, int argc, char * * argv) {
     const char * spec;
     int i;
@@ -1668,7 +1781,7 @@ int ct_pkg_pkgo_get_main(struct pkg_Pkg * self, int argc, char * * argv) {
     }
     return ct_pkg_pkgo_get(self, spec, ".");
 }
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1194 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1372 */
 int ct_pkg_pkgo_install_main(struct pkg_Pkg * self, int argc, char * * argv) {
     int ai;
     char * cdir;
@@ -1929,7 +2042,7 @@ int ct_pkg_pkgo_install_main(struct pkg_Pkg * self, int argc, char * * argv) {
     }
     return ct_pkg_pkgo_install(self, self->prog);
 }
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1391 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1569 */
 int ct_pkg_pkg_migrate(const char * prog) {
     FILE * f;
     char * line;

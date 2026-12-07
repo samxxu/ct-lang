@@ -342,6 +342,9 @@ struct pkg_LockRow;
 struct pkg_LockParsedRow;
 struct pkg_PkgGit;
 struct pkg_PkgInstall;
+struct pkg_ct_Cache;
+struct pkg_ct_Fetched;
+struct pkg_ct_GitFetcher;
 struct cli_Command;
 struct cli_Driver;
 
@@ -350,9 +353,9 @@ int ct_pkg_pkgo_scrub(struct pkg_Pkg *, const char *, char * *, int *);
 int ct_pkg_pkgo_git_avail(struct pkg_Pkg *);
 int ct_pkg_pkgo_sh_quote(struct pkg_Pkg *, const char *, char * *, int *);
 int ct_pkg_pkgo_sh_quote_flags(struct pkg_Pkg *, const char *, char * *, int *);
-int ct_pkg_pkgo_git_run(struct pkg_Pkg *, const char *, const char *);
+int ct_pkg_pkgo_git_run(struct pkg_Pkg *, const char *, const char *, const char *);
 int ct_pkg_pkgo_read_line_of(struct pkg_Pkg *, const char *, char * *, int *);
-int ct_pkg_pkgo_git_pick_tag(struct pkg_Pkg *, const char *, const char *, char *, size_t);
+int ct_pkg_pkgo_git_pick_tag(struct pkg_Pkg *, const char *, const char *, const char *, char *, size_t);
 
 /* selfhost/ct-ast/pkg/PkgGit.h.ct:36 */
 int ct_pkg_pkgo_git_diag(struct pkg_Pkg * self, const char * errfile, const char * cache, const char * spec) {
@@ -563,7 +566,7 @@ int ct_pkg_pkgo_sh_quote_flags(struct pkg_Pkg * self, const char * s, char * * o
     return 0;
 }
 /* selfhost/ct-ast/pkg/PkgGit.h.ct:262 */
-int ct_pkg_pkgo_git_run(struct pkg_Pkg * self, const char * cmd, const char * outfile) {
+int ct_pkg_pkgo_git_run(struct pkg_Pkg * self, const char * errfile, const char * cmd, const char * outfile) {
     char * full;
     char * qo;
     char * qe;
@@ -613,7 +616,7 @@ int ct_pkg_pkgo_git_run(struct pkg_Pkg * self, const char * cmd, const char * ou
     else     {
         pre = "";
     }
-    ef = self->giterr;
+    ef = errfile;
     if (((ef != 0) && (ef[0] != 0)))     {
         if (ct_pkg_pkgo_sh_quote(self, ef, (&qe), (&qecap)) != 0)         {
             return (-1);
@@ -677,7 +680,7 @@ int ct_pkg_pkgo_read_line_of(struct pkg_Pkg * self, const char * path, char * * 
     return 0;
 }
 /* selfhost/ct-ast/pkg/PkgGit.h.ct:367 */
-int ct_pkg_pkgo_git_pick_tag(struct pkg_Pkg * self, const char * cache, const char * range, char * tag, size_t tcap) {
+int ct_pkg_pkgo_git_pick_tag(struct pkg_Pkg * self, const char * errfile, const char * cache, const char * range, char * tag, size_t tcap) {
     char * q1;
     char * cmd;
     char * out;
@@ -723,7 +726,7 @@ int ct_pkg_pkgo_git_pick_tag(struct pkg_Pkg * self, const char * cache, const ch
     if (ct_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git -C %s tag -l", q1) != 0)     {
         return (-1);
     }
-    if (ct_pkg_pkgo_git_run(self, cmd, out) != 0)     {
+    if (ct_pkg_pkgo_git_run(self, errfile, cmd, out) != 0)     {
         return (-1);
     }
     f = fopen(out, "r");

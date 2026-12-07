@@ -346,6 +346,9 @@ struct pkg_LockRow;
 struct pkg_LockParsedRow;
 struct pkg_PkgGit;
 struct pkg_PkgInstall;
+struct pkg_ct_Cache;
+struct pkg_ct_Fetched;
+struct pkg_ct_GitFetcher;
 struct cli_Command;
 struct cli_Driver;
 struct pkg_PkgGit {
@@ -356,8 +359,8 @@ int ct_pkg_pkgo_scrub(struct pkg_Pkg *, const char *, char * *, int *);
 int ct_pkg_pkgo_git_avail(struct pkg_Pkg *);
 int ct_pkg_pkgo_sh_quote(struct pkg_Pkg *, const char *, char * *, int *);
 int ct_pkg_pkgo_sh_quote_flags(struct pkg_Pkg *, const char *, char * *, int *);
-int ct_pkg_pkgo_git_run(struct pkg_Pkg *, const char *, const char *);
+int ct_pkg_pkgo_git_run(struct pkg_Pkg *, const char *, const char *, const char *);
 int ct_pkg_pkgo_read_line_of(struct pkg_Pkg *, const char *, char * *, int *);
-int ct_pkg_pkgo_git_pick_tag(struct pkg_Pkg *, const char *, const char *, char *, size_t);
+int ct_pkg_pkgo_git_pick_tag(struct pkg_Pkg *, const char *, const char *, const char *, char *, size_t);
 
 #endif

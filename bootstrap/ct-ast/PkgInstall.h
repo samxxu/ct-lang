@@ -349,10 +349,62 @@ struct pkg_LockRow;
 struct pkg_LockParsedRow;
 struct pkg_PkgGit;
 struct pkg_PkgInstall;
+struct pkg_ct_Cache;
+struct pkg_ct_Fetched;
+struct pkg_ct_GitFetcher;
 struct cli_Command;
 struct cli_Driver;
+struct pkg_GitFetcherOps_vtbl {
+    int (*init)(void *, struct pkg_Pkg *, int);
+    int (*fetch)(void *, struct pkg_ct_Fetched *, const char *, const char *, const char *, const char *, const char *, int);
+    int (*ensure_cache)(void *, struct pkg_ct_Cache *, const char *, const char *, const char *, const char *, const char *, int);
+    int (*sync)(void *, struct pkg_ct_Cache *, const char *, const char *, const char *);
+    int (*pick_tag)(void *, struct pkg_ct_Cache *, const char *, const char *, char *, int);
+    int (*checkout)(void *, struct pkg_ct_Cache *, const char *, int);
+    int (*resolve_commit)(void *, struct pkg_ct_Cache *, const char *, char * *, int *);
+};
+struct pkg_GitFetcherOps_iface {
+    void *self;
+    const struct pkg_GitFetcherOps_vtbl *vt;
+};
+
+extern const struct pkg_GitFetcherOps_vtbl ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_vtable;
+
 struct pkg_PkgInstall {
     int unused;
+};
+struct pkg_ct_Cache {
+    char * root;
+    int root_cap;
+    char * cache;
+    int cache_cap;
+    char * gitdir;
+    int gitdir_cap;
+    char * out;
+    int out_cap;
+    char * surl;
+    int surl_cap;
+    char * sdiag;
+    int sdiag_cap;
+    int fresh;
+};
+struct pkg_ct_Fetched {
+    char * cache;
+    char * commit;
+    const char * tag;
+    const char * name;
+    const char * version;
+    const char * publisher;
+    char * nsroot;
+    struct pkg_DepList deps;
+};
+struct pkg_ct_GitFetcher {
+    struct pkg_Pkg * arena;
+    char * err_path;
+    int err_cap;
+    int refresh;
+    int available;
+    const struct pkg_GitFetcherOps_vtbl *__pkg_gitfetcherops_vptr;
 };
 int ct_pkg_pkgo_fetch_git(struct pkg_Pkg *, const char *, const char *, const char *, const char *, const char *, const char *, int);
 int ct_pkg_pkgo_get_git(struct pkg_Pkg *, const char *, const char *, int);

@@ -41,65 +41,119 @@ pub int pkgo_get_main(struct Pkg *self, int argc, char **argv);
 pub int pkgo_install_main(struct Pkg *self, int argc, char **argv);
 pub int pkg_migrate(const char *prog);
 
-    int pkgo_fetch_git(struct Pkg *self, const char *url, const char *name, const char *cache_pub,
-                  const char *range, const char *pin_tag, const char *expect_sha,
-                  int depth)
-    {
-        char *hdir, *root, *cache, *gitdir, *out;
-        char *q1, *q2, *cmd, *diag_spec, *sdiag, *surl, *commit, *lock_url;
-        int hdircap, rootcap, cachecap, gitdircap, outcap;
-        int q1cap, q2cap, cmdcap, diag_speccap, sdiagcap, surlcap, commitcap, lock_urlcap;
-        const char *mname, *mver;
-        struct DepList deps;
-        const char *tag;
-        char dig[80];
-        const char *publisher;
-        char *nsroot, *store;
-        const char *home;
-        struct stat st;
-        int i, w, rc, fresh, existed, orc;
-        struct PkgRec *rec;
+/* REF-3 O1 M2: git retrieval is its own record. The old 396-line
+   `pkgo_fetch_git` walked validation, cache paths, clone/fetch, tag choice,
+   checkout, commit resolution, manifest and identity in one body. The record
+   keeps the per-fetch git state (`refresh`, the stderr capture path and the
+   one-time `git` availability probe) and exposes the six steps as methods:
+   `ensure_cache` -> `sync` -> `pick_tag` -> `checkout` -> `resolve_commit`,
+   orchestrated by `fetch`. `fetch` stops at `ct_Fetched`; the store, lock and
+   report rows stay with the Installer (M4), so G7/G2 bookkeeping is not in
+   this record. */
 
+pub struct ct_Cache {
+    char *root;
+    int   root_cap;
+    char *cache;
+    int   cache_cap;
+    char *gitdir;
+    int   gitdir_cap;
+    char *out;
+    int   out_cap;
+    char *surl;
+    int   surl_cap;
+    char *sdiag;
+    int   sdiag_cap;
+    int   fresh;
+};
+
+pub struct ct_Fetched {
+    char *cache;
+    char *commit;
+    const char *tag;
+    const char *name;
+    const char *version;
+    const char *publisher;
+    char *nsroot;
+    struct DepList deps;
+};
+
+pub trait GitFetcherOps {
+    int init(struct Pkg *arena, int refresh);
+    int fetch(struct ct_Fetched *out, const char *url, const char *name,
+              const char *cache_pub, const char *range, const char *pin_tag,
+              int depth);
+    int ensure_cache(struct ct_Cache *c, const char *url, const char *name,
+                     const char *cache_pub, const char *range,
+                     const char *pin_tag, int depth);
+    int sync(struct ct_Cache *c, const char *url, const char *name,
+             const char *cache_pub);
+    int pick_tag(struct ct_Cache *c, const char *range, const char *name,
+                 char *tag, int cap);
+    int checkout(struct ct_Cache *c, const char *tag, int mode);
+    int resolve_commit(struct ct_Cache *c, const char *name,
+                       char **commit, int *commitcap);
+}
+
+pub struct ct_GitFetcher {
+    struct Pkg *arena;
+    char *err_path;
+    int   err_cap;
+    int   refresh;
+    int   available;
+} use GitFetcherOps;
+
+impl GitFetcherOps for ct_GitFetcher {
+    int init(struct Pkg *arena, int refresh)
+    {
+        self->arena = arena;
+        self->err_path = 0;
+        self->err_cap = 0;
+        self->refresh = refresh;
+        /* G8: the availability probe is per fetch record, before any network
+           step; a missing git is a named error at the caller. */
+        self->available = pkgo_git_avail(arena);
+        return 0;
+    }
+
+    int ensure_cache(struct ct_Cache *c, const char *url, const char *name,
+                     const char *cache_pub, const char *range,
+                     const char *pin_tag, int depth)
+    {
+        struct Pkg *self_arena;
+        char *hdir, *diag_spec;
+        int hdircap, diag_speccap;
+        struct stat st;
+        const char *home;
+
+        self_arena = self->arena;
         hdir = 0;
         hdircap = 0;
-        root = 0;
-        rootcap = 0;
-        cache = 0;
-        cachecap = 0;
-        gitdir = 0;
-        gitdircap = 0;
-        out = 0;
-        outcap = 0;
-        q1 = 0;
-        q1cap = 0;
-        q2 = 0;
-        q2cap = 0;
-        cmd = 0;
-        cmdcap = 0;
         diag_spec = 0;
         diag_speccap = 0;
-        sdiag = 0;
-        sdiagcap = 0;
-        surl = 0;
-        surlcap = 0;
-        commit = 0;
-        commitcap = 0;
-        lock_url = 0;
-        lock_urlcap = 0;
-        if (self->giterr != 0) self->giterr[0] = 0;
+        c->root = 0;
+        c->root_cap = 0;
+        c->cache = 0;
+        c->cache_cap = 0;
+        c->gitdir = 0;
+        c->gitdir_cap = 0;
+        c->out = 0;
+        c->out_cap = 0;
+        c->surl = 0;
+        c->surl_cap = 0;
+        c->sdiag = 0;
+        c->sdiag_cap = 0;
+        c->fresh = 0;
+        if (self->err_path != 0) self->err_path[0] = 0;
         /* F07 / SEC-11: validate before the URL is quoted into a git argv; an
            option-shaped or scp-like URL never reaches the command line. */
         if (pkg_url_validate(url) != 0) return -1;
-        if (pkgo_scrub(self, url, &surl, &surlcap) != 0) return -1;
-
-        deps.spec = 0;
-        deps.n = 0;
-        deps.cap = 0;
+        if (pkgo_scrub(self_arena, url, &c->surl, &c->surl_cap) != 0) return -1;
         if (depth > MAX_PKG_DEPTH) {
             fprintf(stderr, "ctc: dependency chain is too deep at '%s'\n", name);
             return -1;
         }
-        if (!pkgo_git_avail(self)) {
+        if (!self->available) {
             fprintf(stderr, "ctc: git is required for '%s' but was not found; "
                             "install git or use a local directory source\n", name);
             return -1;
@@ -109,9 +163,10 @@ pub int pkg_migrate(const char *prog);
             fprintf(stderr, "ctc: cannot locate the package cache (HOME is unset)\n");
             return -1;
         }
-        if (pkg_text_printf(self, &hdir, &hdircap, "%s/.cache", home) != 0) return -1;
-        if (pkg_text_printf(self, &root, &rootcap, "%s/.cache/ct-pkg", home) != 0) return -1;
-        /* The cache key carries the publisher: two publishers may ship a
+        if (pkg_text_printf(self_arena, &hdir, &hdircap, "%s/.cache", home) != 0) return -1;
+        if (pkg_text_printf(self_arena, &c->root, &c->root_cap,
+                            "%s/.cache/ct-pkg", home) != 0) return -1;
+        /* G2: the cache key carries the publisher: two publishers may ship a
            package with the same name, and a bare-name cache silently reuses
            whichever one happened to be fetched first (PKG-5). */
         if (cache_pub && cache_pub[0]) {
@@ -119,32 +174,38 @@ pub int pkg_migrate(const char *prog);
             int pdircap;
             pdir = 0;
             pdircap = 0;
-            if (pkgo_ensure_dir(self, hdir) != 0 || pkgo_ensure_dir(self, root) != 0) {
-                fprintf(stderr, "ctc: cannot create the package cache '%s'\n", root);
+            if (pkgo_ensure_dir(self_arena, hdir) != 0
+                || pkgo_ensure_dir(self_arena, c->root) != 0) {
+                fprintf(stderr, "ctc: cannot create the package cache '%s'\n", c->root);
                 return -1;
             }
-            if (pkg_text_printf(self, &pdir, &pdircap, "%s/%s", root, cache_pub) != 0)
+            if (pkg_text_printf(self_arena, &pdir, &pdircap, "%s/%s", c->root, cache_pub) != 0)
                 return -1;
-            if (pkgo_ensure_dir(self, pdir) != 0) {
+            if (pkgo_ensure_dir(self_arena, pdir) != 0) {
                 fprintf(stderr, "ctc: cannot create the package cache '%s'\n", pdir);
                 return -1;
             }
-            if (pkg_text_printf(self, &cache, &cachecap, "%s/%s", pdir, name) != 0)
+            if (pkg_text_printf(self_arena, &c->cache, &c->cache_cap,
+                                "%s/%s", pdir, name) != 0)
                 return -1;
-        } else if (pkg_text_printf(self, &cache, &cachecap, "%s/%s", root, name) != 0) {
+        } else if (pkg_text_printf(self_arena, &c->cache, &c->cache_cap,
+                                   "%s/%s", c->root, name) != 0) {
             return -1;
         }
-        if (pkg_text_printf(self, &gitdir, &gitdircap, "%s/.git", cache) != 0) return -1;
-        if (pkg_text_printf(self, &out, &outcap, "%s/.ct-pkg.out", root) != 0) return -1;
-        if (pkgo_ensure_dir(self, hdir) != 0 || pkgo_ensure_dir(self, root) != 0) {
-            fprintf(stderr, "ctc: cannot create the package cache '%s'\n", root);
+        if (pkg_text_printf(self_arena, &c->gitdir, &c->gitdir_cap,
+                            "%s/.git", c->cache) != 0) return -1;
+        if (pkg_text_printf(self_arena, &c->out, &c->out_cap,
+                            "%s/.ct-pkg.out", c->root) != 0) return -1;
+        if (pkgo_ensure_dir(self_arena, hdir) != 0
+            || pkgo_ensure_dir(self_arena, c->root) != 0) {
+            fprintf(stderr, "ctc: cannot create the package cache '%s'\n", c->root);
             return -1;
         }
-        /* PKG-23: capture stderr under the shared cache root. The capture is
+        /* G4: capture stderr under the shared cache root. The capture is
            discarded on success and read+removed on failure, so a credential
            that git echoed never survives in the cache directory. */
-        if (pkg_text_printf(self, &self->giterr, &self->giterrcap,
-                            "%s/.ct-pkg.err", root) != 0)
+        if (pkg_text_printf(self_arena, &self->err_path, &self->err_cap,
+                            "%s/.ct-pkg.err", c->root) != 0)
             return -1;
         /* The explicit spelling the failure advice points at: a
            publisher-qualified name is most useful as `ct/std@0.20.0`; a URL or
@@ -154,61 +215,83 @@ pub int pkg_migrate(const char *prog);
             vt = (pin_tag && pin_tag[0]) ? pin_tag : "";
             if (vt[0] == 'v') vt = vt + 1;
             if (vt[0] != 0) {
-                if (pkg_text_printf(self, &diag_spec, &diag_speccap,
+                if (pkg_text_printf(self_arena, &diag_spec, &diag_speccap,
                                     "%s/%s@%s", cache_pub, name, vt) != 0)
                     return -1;
-            } else if (pkg_text_printf(self, &diag_spec, &diag_speccap,
+            } else if (pkg_text_printf(self_arena, &diag_spec, &diag_speccap,
                                        "%s/%s", cache_pub, name) != 0) {
                 return -1;
             }
-        } else if (pkg_text_printf(self, &diag_spec, &diag_speccap,
+        } else if (pkg_text_printf(self_arena, &diag_spec, &diag_speccap,
                                    "%s", url) != 0) {
             return -1;
         }
-        if (pkgo_scrub(self, diag_spec, &sdiag, &sdiagcap) != 0) return -1;
+        if (pkgo_scrub(self_arena, diag_spec, &c->sdiag, &c->sdiag_cap) != 0) return -1;
+        if (stat(c->gitdir, &st) != 0) c->fresh = 1;
+        else if (!S_ISDIR(st.st_mode)) c->fresh = 1;
+        /* G8's depth bound and the git probe ran before this point; the next
+           network-reaching step is `sync`. */
+        (void)range;
+        return 0;
+    }
 
-        fresh = 0;
-        if (stat(gitdir, &st) != 0) fresh = 1;
-        else if (!S_ISDIR(st.st_mode)) fresh = 1;
+    int sync(struct ct_Cache *c, const char *url, const char *name,
+             const char *cache_pub)
+    {
+        struct Pkg *self_arena;
+        char *q1, *q2, *cmd, *origin;
+        int q1cap, q2cap, cmdcap, origincap, orc;
+        struct stat st;
+
+        self_arena = self->arena;
+        q1 = 0;
+        q1cap = 0;
+        q2 = 0;
+        q2cap = 0;
+        cmd = 0;
+        cmdcap = 0;
+        origin = 0;
+        origincap = 0;
+        orc = 0;
         if (self->refresh) {
-            /* Remove the whole checkout, not just a valid `.git`: a partial
-               clone leaves a non-empty directory that a fresh clone refuses. */
-            if (stat(cache, &st) == 0) {
-                if (pkgo_sh_quote(self, cache, &q2, &q2cap) != 0) return -1;
-                if (pkgo_text_begin(self, &cmd, &cmdcap) != 0
-                    || pkg_text_printf(self, &cmd, &cmdcap, "rm -rf %s", q2) != 0)
+            /* G6: remove the whole checkout, not just a valid `.git`: a
+               partial clone leaves a non-empty directory a fresh clone
+               refuses. `fresh` never goes back to the reuse branch. */
+            if (stat(c->cache, &st) == 0) {
+                if (pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
+                if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
+                    || pkg_text_printf(self_arena, &cmd, &cmdcap,
+                                       "rm -rf %s", q2) != 0)
                     return -1;
                 if (system(cmd) != 0) {
-                    fprintf(stderr, "ctc: cannot refresh the package cache '%s'\n", cache);
+                    fprintf(stderr, "ctc: cannot refresh the package cache '%s'\n", c->cache);
                     return -1;
                 }
             }
-            fresh = 1;
+            c->fresh = 1;
         }
-        if (!fresh) {
-            char *origin;
-            int origincap;
-            origin = 0;
-            origincap = 0;
-            if (pkgo_sh_quote(self, cache, &q2, &q2cap) != 0) return -1;
-            if (pkgo_text_begin(self, &cmd, &cmdcap) != 0
-                || pkg_text_printf(self, &cmd, &cmdcap,
+        if (!c->fresh) {
+            /* G3: an existing `.git` must point at the same origin; silently
+               reusing another source would install the wrong tree. */
+            if (pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
+            if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
+                || pkg_text_printf(self_arena, &cmd, &cmdcap,
                                    "git -C %s config --get remote.origin.url", q2) != 0)
                 return -1;
-            orc = pkgo_git_run(self, cmd, out);
+            orc = pkgo_git_run(self_arena, self->err_path, cmd, c->out);
             if (orc != 0) {
                 fprintf(stderr, "ctc: cannot inspect the package cache '%s' "
-                                "(its .git is unreadable)\n", cache);
-                pkgo_git_diag(self, self->giterr, cache, sdiag);
+                                "(its .git is unreadable)\n", c->cache);
+                pkgo_git_diag(self_arena, self->err_path, c->cache, c->sdiag);
                 return -1;
             }
-            remove(self->giterr);
-            if (pkgo_read_line_of(self, out, &origin, &origincap) != 0) {
-                fprintf(stderr, "ctc: the package cache '%s' has no origin\n", cache);
+            remove(self->err_path);
+            if (pkgo_read_line_of(self_arena, c->out, &origin, &origincap) != 0) {
+                fprintf(stderr, "ctc: the package cache '%s' has no origin\n", c->cache);
                 fprintf(stderr, "  cause: the package cache is incomplete\n");
-                fprintf(stderr, "  cache: %s\n", cache);
+                fprintf(stderr, "  cache: %s\n", c->cache);
                 fprintf(stderr, "  next: rm -rf '%s' and retry, "
-                                "or run 'ct get --refresh %s'\n", cache, sdiag);
+                                "or run 'ct get --refresh %s'\n", c->cache, c->sdiag);
                 return -1;
             }
             if (strcmp(origin, url) != 0) {
@@ -216,130 +299,226 @@ pub int pkg_migrate(const char *prog);
                 int oscap;
                 os = 0;
                 oscap = 0;
-                if (pkgo_scrub(self, origin, &os, &oscap) != 0) return -1;
+                if (pkgo_scrub(self_arena, origin, &os, &oscap) != 0) return -1;
                 fprintf(stderr, "ctc: cache for '%s/%s' has a different origin\n",
                         cache_pub && cache_pub[0] ? cache_pub : "?", name);
-                fprintf(stderr, "  expected: %s\n", surl);
+                fprintf(stderr, "  expected: %s\n", c->surl);
                 fprintf(stderr, "  recorded: %s\n", os);
-                fprintf(stderr, "  cache: %s\n", cache);
+                fprintf(stderr, "  cache: %s\n", c->cache);
                 fprintf(stderr, "  next: rm -rf '%s' and retry, "
-                                "or run 'ct get --refresh %s'\n", cache, sdiag);
+                                "or run 'ct get --refresh %s'\n", c->cache, c->sdiag);
                 return -1;
             }
         }
-        if (pkgo_sh_quote(self, url, &q1, &q1cap) != 0) return -1;
-        if (pkgo_sh_quote(self, cache, &q2, &q2cap) != 0) return -1;
-        if (fresh) {
-            if (pkgo_text_begin(self, &cmd, &cmdcap) != 0
-                || pkg_text_printf(self, &cmd, &cmdcap,
+        if (pkgo_sh_quote(self_arena, url, &q1, &q1cap) != 0) return -1;
+        if (pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
+        if (c->fresh) {
+            if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
+                || pkg_text_printf(self_arena, &cmd, &cmdcap,
                                    "git clone --quiet -- %s %s", q1, q2) != 0)
                 return -1;
-            if (pkgo_git_run(self, cmd, NULL) != 0) {
-                fprintf(stderr, "ctc: git clone of '%s' failed\n", surl);
-                pkgo_git_diag(self, self->giterr, cache, sdiag);
+            if (pkgo_git_run(self_arena, self->err_path, cmd, NULL) != 0) {
+                fprintf(stderr, "ctc: git clone of '%s' failed\n", c->surl);
+                pkgo_git_diag(self_arena, self->err_path, c->cache, c->sdiag);
                 return -1;
             }
         } else {
-            if (pkgo_text_begin(self, &cmd, &cmdcap) != 0
-                || pkg_text_printf(self, &cmd, &cmdcap,
+            if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
+                || pkg_text_printf(self_arena, &cmd, &cmdcap,
                                    "git -C %s fetch --quiet --tags --force", q2) != 0)
                 return -1;
-            if (pkgo_git_run(self, cmd, NULL) != 0) {
-                fprintf(stderr, "ctc: git fetch of '%s' failed\n", surl);
-                pkgo_git_diag(self, self->giterr, cache, sdiag);
+            if (pkgo_git_run(self_arena, self->err_path, cmd, NULL) != 0) {
+                fprintf(stderr, "ctc: git fetch of '%s' failed\n", c->surl);
+                pkgo_git_diag(self_arena, self->err_path, c->cache, c->sdiag);
                 return -1;
             }
         }
-        remove(self->giterr);
+        remove(self->err_path);
+        return 0;
+    }
 
+    int pick_tag(struct ct_Cache *c, const char *range, const char *name,
+                 char *tag, int cap)
+    {
+        (void)name;
+        return pkgo_git_pick_tag(self->arena, self->err_path, c->cache,
+                                 range, tag, (size_t)cap);
+    }
+
+    int checkout(struct ct_Cache *c, const char *tag, int mode)
+    {
+        struct Pkg *self_arena;
+        char *q1, *q2, *cmd;
+        int q1cap, q2cap, cmdcap;
+
+        self_arena = self->arena;
+        q1 = 0;
+        q1cap = 0;
+        q2 = 0;
+        q2cap = 0;
+        cmd = 0;
+        cmdcap = 0;
+        if (pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
+        if (mode == 0) {
+            if (pkgo_sh_quote(self_arena, tag, &q1, &q1cap) != 0) return -1;
+            if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
+                || pkg_text_printf(self_arena, &cmd, &cmdcap,
+                                   "git -C %s checkout --quiet --detach %s", q2, q1) != 0)
+                return -1;
+            if (pkgo_git_run(self_arena, self->err_path, cmd, NULL) != 0) {
+                fprintf(stderr, "ctc: git checkout of '%s' failed\n", tag);
+                pkgo_git_diag(self_arena, self->err_path, c->cache, c->sdiag);
+                return -1;
+            }
+        } else if (!c->fresh) {
+            if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
+                || pkg_text_printf(self_arena, &cmd, &cmdcap,
+                                   "git -C %s reset --hard --quiet origin/HEAD", q2) != 0)
+                return -1;
+            pkgo_git_run(self_arena, self->err_path, cmd, NULL);
+        }
+        remove(self->err_path);
+        return 0;
+    }
+
+    int resolve_commit(struct ct_Cache *c, const char *name,
+                       char **commit, int *commitcap)
+    {
+        struct Pkg *self_arena;
+        char *q2, *cmd;
+        int q2cap, cmdcap;
+
+        self_arena = self->arena;
+        q2 = 0;
+        q2cap = 0;
+        cmd = 0;
+        cmdcap = 0;
+        if (pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
+        if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
+            || pkg_text_printf(self_arena, &cmd, &cmdcap,
+                               "git -C %s rev-parse --verify HEAD", q2) != 0)
+            return -1;
+        if (pkgo_git_run(self_arena, self->err_path, cmd, c->out) != 0) {
+            fprintf(stderr, "ctc: git cannot resolve a commit for '%s'\n", name);
+            pkgo_git_diag(self_arena, self->err_path, c->cache, c->sdiag);
+            return -1;
+        }
+        remove(self->err_path);
+        /* G5: an empty rev-parse answer may not become a lock row. */
+        if (pkgo_read_line_of(self_arena, c->out, commit, commitcap) != 0
+            || *commit == 0 || (*commit)[0] == 0) {
+            fprintf(stderr, "ctc: git returned no commit for '%s'\n", name);
+            return -1;
+        }
+        return 0;
+    }
+
+    int fetch(struct ct_Fetched *out, const char *url, const char *name,
+              const char *cache_pub, const char *range, const char *pin_tag,
+              int depth)
+    {
+        struct Pkg *self_arena;
+        struct ct_Cache c;
+        const char *mname, *mver;
+        const char *publisher;
+        char *nsroot, *commit, *picked;
+        int commitcap, rc;
+        const char *tag;
+        struct DepList deps;
+
+        self_arena = self->arena;
+        commit = 0;
+        commitcap = 0;
+        picked = 0;
+        nsroot = 0;
+        deps.spec = 0;
+        deps.n = 0;
+        deps.cap = 0;
+        if (self->ensure_cache(&c, url, name, cache_pub, range, pin_tag, depth) != 0)
+            return -1;
+        if (self->sync(&c, url, name, cache_pub) != 0) return -1;
         tag = "";
         if (pin_tag && pin_tag[0]) {
             tag = pin_tag;
             rc = 0;
         } else {
-            char *picked = pkgo_row(self);
+            picked = pkgo_row(self_arena);
             if (!picked) return -1;
-            rc = pkgo_git_pick_tag(self, cache, range, picked, TEXT_LIMIT);
+            rc = self->pick_tag(&c, range, name, picked, TEXT_LIMIT);
             tag = picked;
         }
         if (rc == 0) {
-            if (pkgo_sh_quote(self, cache, &q2, &q2cap) != 0) return -1;
-            if (pkgo_sh_quote(self, tag, &q1, &q1cap) != 0) return -1;
-            if (pkgo_text_begin(self, &cmd, &cmdcap) != 0
-                || pkg_text_printf(self, &cmd, &cmdcap,
-                                   "git -C %s checkout --quiet --detach %s", q2, q1) != 0)
-                return -1;
-            if (pkgo_git_run(self, cmd, NULL) != 0) {
-                fprintf(stderr, "ctc: git checkout of '%s' failed\n", tag);
-                pkgo_git_diag(self, self->giterr, cache, sdiag);
-                return -1;
-            }
-            remove(self->giterr);
+            if (self->checkout(&c, tag, 0) != 0) return -1;
         } else if (rc == -2) {
-            if (!fresh) {
-                if (pkgo_sh_quote(self, cache, &q2, &q2cap) != 0) return -1;
-                if (pkgo_text_begin(self, &cmd, &cmdcap) != 0
-                    || pkg_text_printf(self, &cmd, &cmdcap,
-                                       "git -C %s reset --hard --quiet origin/HEAD", q2) != 0)
-                    return -1;
-                pkgo_git_run(self, cmd, NULL);
-                remove(self->giterr);
-            }
+            if (self->checkout(&c, tag, 1) != 0) return -1;
         } else {
-            remove(self->giterr);
+            remove(self->err_path);
             fprintf(stderr, "ctc: no tag of '%s' satisfies '%s'\n", name, range);
             return -1;
         }
-
-        if (pkgo_sh_quote(self, cache, &q2, &q2cap) != 0) return -1;
-        if (pkgo_text_begin(self, &cmd, &cmdcap) != 0
-            || pkg_text_printf(self, &cmd, &cmdcap,
-                               "git -C %s rev-parse --verify HEAD", q2) != 0)
-            return -1;
-        if (pkgo_git_run(self, cmd, out) != 0) {
-            fprintf(stderr, "ctc: git cannot resolve a commit for '%s'\n", name);
-            pkgo_git_diag(self, self->giterr, cache, sdiag);
+        if (self->resolve_commit(&c, name, &commit, &commitcap) != 0) return -1;
+        if (pkgo_read_manifest(self_arena, c.cache, &mname, &mver, &deps) != 0) {
+            fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", c.cache);
             return -1;
         }
-        remove(self->giterr);
-        if (pkgo_read_line_of(self, out, &commit, &commitcap) != 0
-            || commit == 0 || commit[0] == 0) {
-            fprintf(stderr, "ctc: git returned no commit for '%s'\n", name);
-            return -1;
-        }
-
-        if (pkgo_read_manifest(self, cache, &mname, &mver, &deps) != 0) {
-            fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", cache);
-            return -1;
-        }
+        /* G9: the manifest name is the requested name, and the identity is
+           checked before any dependency is walked. */
         if (strcmp(mname, name) != 0) {
             fprintf(stderr, "ctc: '%s/ct.pkg' names '%s', but the source is '%s'\n",
-                    cache, mname, name);
+                    c.cache, mname, name);
             return -1;
         }
-        if (!pkgo_range_match(self, range, mver)) {
+        if (!pkgo_range_match(self_arena, range, mver)) {
             fprintf(stderr, "ctc: %s %s does not satisfy '%s'\n", mname, mver, range);
             return -1;
         }
-        if (pkg_read_identity(cache, &publisher, &nsroot) != 0) {
-            fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", cache);
+        if (pkg_read_identity(c.cache, &publisher, &nsroot) != 0) {
+            fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", c.cache);
             return -1;
         }
-        /* PKG-9: same early check as `get_one`; a git source with a missing
-           identity may not fetch/commit its dependencies either. */
-        if (pkg_identity_check(cache, publisher, mname, nsroot) != 0) return -1;
+        if (pkg_identity_check(c.cache, publisher, mname, nsroot) != 0) return -1;
         /* PH-77: the official identity is `ct`, so a `ct/<name>` source that
            declares a different publisher is a mis-tagged release, not a
            package we may store under a second identity. */
         if (cache_pub && strcmp(cache_pub, "ct") == 0 && strcmp(publisher, "ct") != 0) {
             fprintf(stderr, "ctc: '%s/ct.pkg' declares publisher '%s', but the "
-                            "official identity is 'ct'\n", cache, publisher);
+                            "official identity is 'ct'\n", c.cache, publisher);
             return -1;
         }
-        /* PKG-25: the identity is `<publisher>/<name>`, not the leaf name, so
-           `pkg_lock_keep` can tell demo/hello from acme/hello. */
+        out->cache = c.cache;
+        out->commit = commit;
+        out->tag = tag[0] ? tag : "-";
+        out->name = mname;
+        out->version = mver;
+        out->publisher = publisher;
+        out->nsroot = nsroot;
+        out->deps = deps;
+        return 0;
+    }
+}
+
+    int pkgo_fetch_git(struct Pkg *self, const char *url, const char *name, const char *cache_pub,
+                  const char *range, const char *pin_tag, const char *expect_sha,
+                  int depth)
+    {
+        struct ct_GitFetcher fetcher;
+        struct ct_Fetched fetched;
+        char *lock_url;
+        int lock_urlcap, i, w, existed;
+        char dig[80];
+        char *store;
+        struct stat st;
+        struct PkgRec *rec;
+
+        lock_url = 0;
+        lock_urlcap = 0;
+        fetcher.init(self, self->refresh);
+        if (fetcher.fetch(&fetched, url, name, cache_pub, range, pin_tag, depth) != 0)
+            return -1;
+        /* I3: the full identity goes into `seen` before the dependency walk; a
+           duplicate returns success without fetching or storing again. */
         {
-            char *ident = pkg_pathf(self, "%s/%s", publisher, mname);
+            char *ident = pkg_pathf(self, "%s/%s", fetched.publisher, fetched.name);
             if (!ident) return -1;
             for (i = 0; i < self->seen.len(); i++)
                 if (strcmp(self->seen.get(i), ident) == 0) return 0;
@@ -348,16 +527,16 @@ pub int pkg_migrate(const char *prog);
                 return -1;
             }
         }
-
-        /* M2: the same pre-copy check as `get_one`, so a git source whose
+        /* I7: the same pre-copy check as `get_one`, so a git source whose
            `requires` is unsatisfied never reaches the shared store. */
         if (self->check_requires) {
             const char *mreq, *mcf, *mlf;
-            if (pkg_read_meta(cache, &mcf, &mlf, &mreq) != 0) {
-                fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n", mname);
+            if (pkg_read_meta(fetched.cache, &mcf, &mlf, &mreq) != 0) {
+                fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n",
+                        fetched.name);
                 return -1;
             }
-            if (pkg_check_requires(mname, mreq) != 0) {
+            if (pkg_check_requires(fetched.name, mreq) != 0) {
                 if (!self->force) {
                     fprintf(stderr, "ctc: use --force to get anyway\n");
                     return -1;
@@ -365,31 +544,30 @@ pub int pkg_migrate(const char *prog);
                 fprintf(stderr, "ctc: continuing despite the requires mismatch (--force)\n");
             }
         }
-
-        for (i = 0; i < deps.n; i++)
-            if (pkgo_get_spec(self, deps.spec[i], cache, depth + 1) != 0)
+        for (i = 0; i < fetched.deps.n; i++)
+            if (pkgo_get_spec(self, fetched.deps.spec[i], fetched.cache, depth + 1) != 0)
                 return -1;
-        /* The list is walked once; free it before the store/lock bookkeeping so
-           the (possibly large) specs do not outlive their use. An error before
-           the walk aborts the run, which ends the process. */
-        pkg_deps_free(&deps);
-
-        if (pkgo_dir_digest(self, cache, dig, sizeof dig) != 0) {
-            fprintf(stderr, "ctc: cannot hash '%s'\n", cache);
+        pkg_deps_free(&fetched.deps);
+        if (pkgo_dir_digest(self, fetched.cache, dig, sizeof dig) != 0) {
+            fprintf(stderr, "ctc: cannot hash '%s'\n", fetched.cache);
             return -1;
         }
+        /* G7: a digest mismatching the index pin fails before the store. */
         if (expect_sha && expect_sha[0] && strcmp(dig, expect_sha) != 0) {
             fprintf(stderr, "ctc: '%s' does not match the pinned digest "
                             "(source %s, expected %s)\n",
-                    mname, dig, expect_sha);
+                    fetched.name, dig, expect_sha);
             return -1;
         }
         existed = 0;
-        store = pkg_store_dir(publisher, mname, mver);
+        store = pkg_store_dir(fetched.publisher, fetched.name, fetched.version);
         if (!store) return -1;
         if (stat(store, &st) == 0) existed = 1;
-        store = pkg_store_commit(cache, publisher, mname, mver, nsroot, dig);
+        store = pkg_store_commit(fetched.cache, fetched.publisher, fetched.name,
+                                 fetched.version, fetched.nsroot, dig);
         if (!store) return -1;
+        /* I2: the store commit already succeeded; only now may the lock gain a
+           row, so a failed fetch leaves ct.lock byte-identical. */
         if (pkgo_lock_reserve(&self->lock, self->lock.len + 1) != 0) {
             fprintf(stderr, "ctc: ct.lock is too large to merge\n");
             return -1;
@@ -405,7 +583,8 @@ pub int pkg_migrate(const char *prog);
             w = snprintf(self->lock.buf + self->lock.len,
                          (size_t)(self->lock.cap - self->lock.len),
                          "%s/%s %s git %s %s %s %s\n",
-                         publisher, mname, mver, lock_url, commit, nsroot, dig);
+                         fetched.publisher, fetched.name, fetched.version,
+                         lock_url, fetched.commit, fetched.nsroot, dig);
             if (w < 0) return -1;
             if (w < self->lock.cap - self->lock.len) break;
             if (pkgo_lock_reserve(&self->lock, self->lock.len + w + 1) != 0) {
@@ -419,25 +598,24 @@ pub int pkg_migrate(const char *prog);
             fprintf(stderr, "ctc: out of memory\n");
             return -1;
         }
-        {
-            rec = &self->recs.buf[self->recs.n++];
-            rec->name = pkg_pathf(self, "%s/%s",
-                                  publisher[0] ? publisher : "?", mname);
-            if (!rec->name) return -1;
-            rec->version = mver;
-            rec->publisher = publisher;
-            rec->kind = "git";
-            rec->url = pkgo_text_dup(self, url);
-            if (rec->url == 0) return -1;
-            rec->store = pkgo_text_dup(self, store);
-            if (rec->store == 0) return -1;
-            rec->tag = tag[0] ? tag : "-";
-            rec->commit = pkgo_text_dup(self, commit);
-            if (rec->commit == 0) return -1;
-            rec->digest = pkgo_text_dup(self, dig);
-            if (rec->digest == 0) return -1;
-            rec->action = existed ? "reused" : "installed";
-        }
+        rec = &self->recs.buf[self->recs.n++];
+        rec->name = pkg_pathf(self, "%s/%s",
+                              fetched.publisher[0] ? fetched.publisher : "?",
+                              fetched.name);
+        if (!rec->name) return -1;
+        rec->version = fetched.version;
+        rec->publisher = fetched.publisher;
+        rec->kind = "git";
+        rec->url = pkgo_text_dup(self, url);
+        if (rec->url == 0) return -1;
+        rec->store = pkgo_text_dup(self, store);
+        if (rec->store == 0) return -1;
+        rec->tag = fetched.tag;
+        rec->commit = pkgo_text_dup(self, fetched.commit);
+        if (rec->commit == 0) return -1;
+        rec->digest = pkgo_text_dup(self, dig);
+        if (rec->digest == 0) return -1;
+        rec->action = existed ? "reused" : "installed";
         return 0;
     }
     int pkgo_get_git(struct Pkg *self, const char *spec, const char *range, int depth)
