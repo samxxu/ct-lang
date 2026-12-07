@@ -2,6 +2,17 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.3.6（2026-12-08）
+
+> patch：1.3.6 缺陷批。
+
+- LANG-55 P0：导出 ADT 的 `retain`/`release` 胶水在公开头改为外部链接，消费者链接通过。
+- LANG-56 P1：`match` 的 String/Vec/Map/Box/嵌套 ADT 绑定统一 retain 副本，arm 尾 release。
+- LANG-57 P2：非 `pub` ADT 出现在导出面给固定 `E-TYPE-003`；`match (*ptr)`/字段链可推断，条件主语给 `E-TYPE-004`。
+- PKG-27 P1：`ct get std` 裸名回落 `CT_REGISTRY`。
+- PKG-28：包清单 `c-boundary` 不再误报 unknown key；非法值固定诊断。
+- 版本落点、seed 重生成、goldens 33/33。
+
 ## v1.3.5（2026-12-07）
 
 > patch：deferred 收口批（测试/文档，无运行时行为变更）。

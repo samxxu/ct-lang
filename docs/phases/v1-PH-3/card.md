@@ -13,7 +13,7 @@ version-minor: 3
 > 2. 2026-12-04 v1.3.0 以新的内容发布，本卡按**实际发布范围**复活：
 >    LANG-51（导出头 ABI 方向 C）、LANG-52 / D-039（字符串出口拆分）、DCE 批次。
 > 3. 2026-12-04 所有者决定：不新开 phase 4，把原 `v1.4.0` 的生成 C 清理批**全部并入本卡第二阶段**
->    （任务 S8–S12，patch `v1.3.1`）；[v1-PH-4](../v1-PH-4/card.md) 冻结为编号记录、暂不排期。
+>    （任务 S8–S12，patch `v1.3.1`）；[v1-PH-4](../../history/revoked/v1-PH-4.md) 冻结为编号记录、暂不排期。
 > **性质：第一阶段是破坏性 MINOR**（D-037 的 ABI 方向 C + LANG-52 的 `print/println` 语义拆分）；
 > **第二阶段是 patch**（`v1.3.1`），只清生成 C 自用面，不改用户语法、C ABI、诊断码或运行时行为。
 > **前置**：第一阶段 `v1.2.6` tag + D-037 / D-038 / D-039 accepted；第二阶段 `v1.3.0` 已发布 + D-038 授权自用面裁剪。
@@ -110,13 +110,13 @@ version-minor: 3
 | 2 | Q-7 剩余边界（函数体发射、`LPS_PROTO`/`LPS_DROP`、Drop 定义体、vtable/实例/Box 胶水、map/model JSON；`emit_plan_only` O1/O2） | v1.2.5 已完成主路径 | 另立 `SH-137`（纯架构，收益低于第二阶段） |
 | 3 | TEST-28 FR-09/FR-19、TEST-29 CI/nightly、TEST-30 GCC/Linux 基线 | `deferred`，有触发条件 | 按各卡 §8 触发，不占 `v1.3.1` |
 
-> 第二阶段完成后 `v1.3.x` 线收口；`v1.4.0` / [v1-PH-4](../v1-PH-4/card.md) 暂不排期，
+> 第二阶段完成后 `v1.3.x` 线收口；`v1.4.0` / [v1-PH-4](../../history/revoked/v1-PH-4.md) 暂不排期，
 > 仅保留编号与范围记录。
 
 ## 7 第二阶段（v1.3.1）：生成 C 清理批
 
 > 2026-12-04 所有者决定：原 `v1-PH-4` / `v1.4.0` 的生成 C 清理批**全部并入本卡第二阶段**；
-> phase 4 暂不排期，[v1-PH-4 卡](../v1-PH-4/card.md) 冻结为记录。第二阶段是 patch，
+> phase 4 暂不排期，[v1-PH-4 卡](../../history/revoked/v1-PH-4.md) 冻结为记录。第二阶段是 patch，
 > 不改用户语法、C ABI、诊断码与运行时行为；`--emit-c` 仍不是稳定 C ABI。
 
 | 任务 | 交付 | 验收 | 状态 |
@@ -153,4 +153,4 @@ version-minor: 3
 | 门禁 | `check-all: OK (10 hard gates green)`；`check-ast: 1845 passed, 0 failed, 6 skipped`；`check-docs` / `g0` / `g1` / `g2` / `g4` / `g6` / `g8` 绿 |
 | 边界 | `--emit-c` 仍不是稳定 C ABI（D-038）；`--lib` / `.abi.h` 契约面全量不变；不改用户语法/诊断码/运行时行为 |
 
-> `v1.3.x` 线到此收口；`v1.4.0` / [v1-PH-4](../v1-PH-4/card.md) 暂不排期，仅保留编号与范围记录。
+> `v1.3.x` 线到此收口；`v1.4.0` / [v1-PH-4](../../history/revoked/v1-PH-4.md) 暂不排期，仅保留编号与范围记录。

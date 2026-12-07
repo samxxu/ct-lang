@@ -15,7 +15,7 @@ window: W2
 | v1-PH-1 | v1-PH-1 | docs/design/v1-phase1-draft.md | docs/phases/v1-PH-1/card.md | v1.1.0 | migrated |
 | v1-PH-2 | v1-PH-2 | docs/design/v1-phase2-draft.md | docs/phases/v1-PH-2/card.md | v1.2.0 | migrated |
 | v1-PH-3 | v1-PH-3 | docs/design/v1-phase3-draft.md | docs/phases/v1-PH-3/card.md | v1.3.0 | migrated |
-| v1-PH-4 | v1-PH-4 | — | docs/phases/v1-PH-4/card.md | —（未发布） | revoked |
+| v1-PH-4 | v1-PH-4 | — | docs/history/revoked/v1-PH-4.md | —（未发布） | revoked |
 | v1-PH-5 | v1-PH-5 | — | docs/planning/ref1-workstream.md | —（撤销，不占版本） | revoked |
 | PH-8 | v0-PH-8 | docs/history/design/phase8.md | docs/phases/v0-PH-8/card.md | v0.8.0 | migrated |
 | PH-9 | v0-PH-9 | docs/history/design/phase9.md | docs/phases/v0-PH-9/card.md | v0.9.0 | migrated |
