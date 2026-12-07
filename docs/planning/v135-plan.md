@@ -3,14 +3,14 @@
 | 项 | 值 |
 | --- | --- |
 | 版本 | `1.3.5`（PATCH） |
-| 状态 | **已排期（2026-12-07），未开工** |
+| 状态 | **已排期（2026-12-07），PKG-16 已提前完成；其余未开工** |
 | 性质 | 维护 patch；不新增语言特性、不改 C ABI、不占 phase |
 | 范围 | DOC-116、TEST-28、TEST-29、TEST-30、PKG-16、TEST-22（硬件门控） |
 | 依据 | [roadmap](../roadmap.md) · [需求池](requirements-pool.md) · 各卡处置记录 |
 
 ## 1 目标与边界
 
-- 收口当前 6 个 `deferred` 卡的残余项；已经交付的部分不再重做。
+- 收口当前 6 个 `deferred` 卡：**PKG-16 已于 2026-12-07 提前完成（verified）**，其余 5 项按本计划执行。
 - 每项独立红/绿证据，可单独 revert；不混 REF 重构提交。
 - **TEST-22 无真板不能伪造完成**：无板时保持 `deferred` 并转 `HW-1`，不计入 1.3.5 完成项。
 - **PKG-16 依赖 index 仓书面回复**：回复到位才转 `verified`；未到位则记录“未确认 + 日期”，保持 `deferred`。
@@ -23,14 +23,14 @@
 | [TEST-28](../../issues/testing/test28-full-review-gates-conformance-goldens.md) | FR-09 静态 golden/负例诊断断言；FR-19 TSan/gates 进 CI | 扩大 golden、负例断言、TSan 夹具、`test/gates` 5 个负例进 CI | Linux/TSan/nightly 环境 | `check-ast.sh` 可复跑；`test/gates` 5/5 进 CI；TSan 夹具绿 |
 | [TEST-29](../../issues/testing/test29-perf-sec08-threshold.md) | 仅缺 CI/nightly 样本 | nightly 首次运行的中位与倍率记录 | GitHub Actions runner | CI 样本入卡；2.2× 连续多轮绿 |
 | [TEST-30](../../issues/testing/test30-codegen-quality-gates.md) | GCC 基线 + 跨机 Linux 行 | `test/codegen-baseline.tsv` 的 gcc 行；`test/codegen-cross-os.tsv` | Linux/GCC runner | 无 `NO-BASELINE`；G1–G4 稳定；跨机记录入库 |
-| [PKG-16](../../issues/packages/pkg-16-external-baseline-and-schedule.md) | C-1…C-3 书面确认 | 契约 §11/§12 回填 | index 仓书面回复 | 三项有工单/链接 + 日期；回填后转 `verified` |
+| [PKG-16](../../issues/packages/pkg-16-external-baseline-and-schedule.md) | ✅ **已完成（2026-12-07，提前）**：C-1…C-3 已书面确认 | 契约 §11/§12 已回填 | index 仓书面回复 | 已转 `verified` |
 | [TEST-22](../../issues/testing/test22-dma-real-transfer-hardware-gated.md) | DMA 真板搬运 | 串口原始字节 + TCIF/错误路径证据 | STM32F4 真板 + USART2 对端 | 有板才做；无板保持 `deferred`，转 `HW-1` |
 
 ## 3 顺序
 
 1. 先做所有者裁定：TEST-28 的 `test/errors` 口径、DOC-116 的中文文档冻结。
 2. 准备环境：Linux/GCC、TSan、nightly。
-3. 并行推进 TEST-28/29/30 与 PKG-16 对外索取；DOC-116 按 E1→E4 串行。
+3. 并行推进 TEST-28/29/30；DOC-116 按 E1→E4 串行；PKG-16 已完成，不再占工位。
 4. TEST-22 只在真板到位时启动，否则不占完成项。
 5. 全量门禁通过后切 `1.3.5`。
 
