@@ -2,6 +2,17 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.3.5（2026-12-07）
+
+> patch：deferred 收口批（测试/文档，无运行时行为变更）。
+
+- TEST-30：GCC 15 的 91 行生成 C 基线入库；GCC 版本识别修复。
+- TEST-29：nightly `perf-sec08` CI 样本入卡（2.04× / 2.02×）。
+- TEST-28：FR-09 静态 golden 25→35；365/365 负例诊断码断言；FR-19 六个 gates 夹具进 CI。
+- TEST-22：T22-S Renode DMA→USART2 软件模拟通过；T22-H 真板仍 deferred/HW-1。
+- DOC-116：24 份英文镜像全文同步，`check-docs` EN 断言绿。
+- PKG-16：index 契约书面确认，verified。
+
 ## v1.3.4（2026-12-07，仓库内交付；tag 待用户执行）
 
 > patch：REF-2 / v1.3.4 尾波收口（W9–W12）。维护性重构，不新增语言特性、不改 C ABI、不改用户可见行为。
