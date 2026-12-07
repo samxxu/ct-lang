@@ -8,7 +8,7 @@
 | 锚点 | `a00547302`（`ct v1.3.5`，2026-12-07） |
 | 文件 | [PkgInstall.h.ct:490](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L490)、[PkgMeta.h.ct:821](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L821) |
 | 契约 | [ct-pkg-get-contract.md:172](../../docs/planning/ct-pkg-get-contract.md#L172) |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 提出 | REVIEW，2026-12-07 |
 | owner | DEV |
 | next | P1；按 fix 进 `v1.3.6` PATCH；先补红证再改实现 |
