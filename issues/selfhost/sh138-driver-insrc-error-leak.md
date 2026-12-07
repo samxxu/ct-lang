@@ -43,3 +43,20 @@ P1-1；[2026-12-08 复核](../../docs/reviews/2026-12-08-bootstrap-c-quality-dis
 - 无新增 warning；
 - 正常构建与既有 `check-ast` 回归绿；
 - 不 bump 独立版本，随 `v1.3.8` 收口。
+
+## 红证（DEV，2026-12-08）
+
+`baseline: 673afbd58`（SH-139 修复后、SH-138 修复前）。
+
+探针 `test/ast/sh138_insrc_error_leak.sh` 用 `CT_CORE_DIR` 指向缺失目录
+触发 `module_find_builtin` 的 `-2` 出口，输入约 700 KiB 且含 `Vec`
+（保证层查找被走到）。修前 `insrc` 随错误返回泄漏：
+
+```console
+$ sh test/ast/sh138_insrc_error_leak.sh .temp/build/ct-ast-sh139
+FAIL sh138: insrc (the ~700 KiB input buffer) leaks on the -2 exit
+STACK OF 1 INSTANCE OF 'ROOT LEAK: <malloc in ct_cli_Driver_cli_DriverOps_load_builtin>':
+1   ct-ast ... ct_cli_Driver_cli_DriverOps_load_builtin + 224
+    1 (688K) ROOT LEAK: <malloc in ... load_builtin ...> [704512]
+rc=1
+```
