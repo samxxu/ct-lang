@@ -2,6 +2,7 @@
 id: SH-137
 title: "OO 单元化：空壳对象、自由函数宿主与过宽 trait 仍未对象化"
 status: open
+window: "O0 可随时开工（ARCH 设计/基线，不改代码）；不挂版本号、不 bump；O0 签字后才开 O1"
 area: selfhost
 severity: P2
 opened: 2026-12-07

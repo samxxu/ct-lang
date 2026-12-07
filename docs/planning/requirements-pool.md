@@ -8,9 +8,9 @@
 >
 > **2026-12-07 重排**：`v1-PH-2` 已结项，原挂该 phase 的 `planned` 条目逐条复核：
 > 有测试/源码证据的置 `done`（JSACCESS-1、INDEX-1、FUNCTOR-1、ADT-PATTERN-1、CI-1、
-> CI-2、CAP-1、STRICT-1、TYPE-1、CHARSTR-1、POINTERFREE-1、STRVIEW）；无逐条证据的
-> 退回 `open`（MEM-2）；`REQ-PKG-CSTD-1` 的 A 路已随 PKG-26 在 1.3.2 交付，
-> 只剩 C 路待锁 schema；`REQ-ABI-2` 触发式、`REQ-VARARG-SLICE-1` 不进 patch。
+> CI-2、CAP-1、STRICT-1、TYPE-1、CHARSTR-1、POINTERFREE-1、STRVIEW、MEM-2）；
+> `REQ-PKG-CSTD-1` 的 A 路已随 PKG-26 在 1.3.2 交付，只剩 C 路待锁 schema；
+> `REQ-ABI-2` 触发式、`REQ-VARARG-SLICE-1` 不进 patch，待所有者决定是否立 proposal。
 > 当前排期见 [roadmap](../roadmap.md) 的 `1.3.6` 行；REF-3、REQ-ABI-2 等维护/触发式项
 > 不挂版本号，见各自条目。
 
@@ -277,12 +277,12 @@ v0-PH-52 的 D52-6 指向本条。
 | **最小可行形态** | 单元内、**一层调用**的写入摘要：被调函数若把某个形参写入全局 / 字段 / 容器，则该形参必须标 `borrow`，否则调用点硬错；函数指针与递归走保守放行；不做跨单元、不做完整生命周期。量级 300–600 行 + 夹具。 |
 | **为什么不进 43 / 45** | v0-PH-43 只判 `return err:` 载荷可赋值；v0-PH-45 只做闭包 `return` 跳过与指针基类型 / 层数判据。二者都不引入「写入摘要」这一新判定族，也不需要新符号表；硬塞会把两个小相扩成类型系统相。 |
 | **建议做法** | 等 43 / 44 / 45 收口后单独立项；先只做单元内一层摘要，跨单元与完整 lifetime 继续留在池里。 |
-| **当前判定** | `v1-PH-2` S7 已结项，但池内未留逐条写入摘要证据；2026-12-07 复核列为待确认。 |
+| **当前判定** | **已交付**（`v1-PH-2` S7-c）：单元内一层写入摘要在 `Module.h.ct:2261-2275` 接入，`ct check` 恒严格、build 跟随 `--check-level`。 |
 | `priority` | `P2` |
-| `status` | `open`（原挂 `v1-PH-2` S7；结项未留逐条证据，复核后置 `done` 或重排） |
+| `status` | `done`（`v1-PH-2` S7-c；证据 `Module.h.ct:2261`、`test/ast/s7_mem2_probe.sh`、`315_mem2_literal` … `318_mem2_fnptr`） |
 | `owner` | REQ（待指派） |
 | `last-touched` | 2026-12-07 |
-| `block` | 需按 [s7-evidence-baseline](s7-evidence-baseline.md) §5 矩阵复跑，确认是否已交付 |
+| `block` | 无（已交付；内置层与泛型模板按设计不在本档） |
 
 ## REQ-CI-1 — `nightly.yml` 缺 TSan job，与脚本 / 卡片口径不一致
 
@@ -747,7 +747,7 @@ P-001（std 项目会话，2026-12-05）+ [PKG-26](../../issues/packages/pkg-26-
 | `what` | 允许静态/固有方法声明 `static T min(T[] all)`，调用点写 `Comparison<T>::min(a, b, c)`；编译器把所有实参构造成同类型栈数组/slice 后调用该方法。**不是 C `...`，也不是新的 `T...` 类型包。** |
 | `why` | `min`/`max` 等对称操作应挂在类型静态方法上，不应退回自由函数；当前 `T[]` 需要先声明数组，`T...` 又不存在且 C 变参不检查类型/个数。调用点 slice 糖兼顾类型安全与可用性。 |
 | `priority` | P2 |
-| `status` | `proposed`（新语言特性；**不进 1.3.x patch**，候选 1.4 / phase 提案） |
+| `status` | `proposed`（新语言特性；**不进 1.3.x patch**；待所有者决定：立 proposal 走语言特性通道，或转 `dormant`） |
 | `owner` | REQ（需求/验收）；ARCH（语义/ADR）；DEV（实现）；REVIEW（复核） |
 | `last-touched` | 2026-12-07 |
 | `block` | 需先定 `T[]` 参数与调用点数组的生命周期、最多实参数、以及首批支持的类型（建议先限于可平凡复制 `T`） |
