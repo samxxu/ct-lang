@@ -120,3 +120,34 @@ pub enum JsonNode {
 - **顺序**：P0 独立先做；LANG-56 的 P1 语义统一不阻塞本卡。
 - **影响**：LANG-28 当初否决“递归 ADT 存储”的前提（B1/B3 未落地）已不成立；P0 修好后，递归 ADT 可直接承载 JSON 树，不需要 arena、下标池、Box 字段或指针绕行。
 - **不做**：不改 ct-json 包；不重命名现有 helper；不顺手改 match 语义。
+
+## 7 处置（DEV，2026-12-07）
+
+**修复提交：`a6030ead4`**
+
+根因：`emit/EmitDecl.h.ct` 的 `emit_adt_layout_body()` 用
+`adts[adi].is_pub && !lir::lmod_plan_shell_header()` 决定原型链接性；公开头里
+`lmod_plan_shell_header()` 为真，导致 `pub` ADT 的 `retain/release` 原型仍发
+`static`，而属主单元的定义是外部链接。改为只按 `adts[adi].is_pub` 判定：
+
+```ct
+link = adts[adi].is_pub ? 0 : 1
+```
+
+### 红/绿
+
+- 红：`ct v1.3.5` 对 issue §3 非递归 repro 构建 rc=1，
+  `.ctbuild/x.h` 有 `static void ct_V_release(...)`，链接
+  `Undefined symbols: _ct_V_release`。
+- 绿：修复后同 repro rc=0，程序输出 `take=3`；
+  头文件为 `struct V ct_V_retain(...)` / `void ct_V_release(...)`。
+- 回归：`l29b1_recursive` 13 passed，`l29b3_glue` 14 passed。
+
+### 新增夹具
+
+`test/ast/lang55_adt_export_link.sh`，并接入 `selfhost/check-ast.sh`：
+
+- 公开头不得出现 `static ... ct_V_retain/release` 原型；
+- 消费者能链接并运行，输出 `take=3`。
+
+状态仍为 `open`，待 REV 复核 A1–A8；未改版本、未打 tag。
