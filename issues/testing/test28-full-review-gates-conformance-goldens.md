@@ -158,3 +158,17 @@ L0 历史证据，理由在 `retired.tsv`），不是静默跳过。
 
 FR-03 与 FR-08 的已交付部分有独立证据（硬门禁、驱动、更名、SH-128 修复）；FR-09/19
 未完成，按上方触发条件延后。本卡整体 **`deferred`**，不是 `verified`。
+
+## 9 2026-12-07 环境复核：FR-19 的障碍已清除
+
+| 项 | 实测 | 结论 |
+| --- | --- | --- |
+| `test/gates/*_test.sh` | `.github/workflows/ci.yml` 的 governance 步骤跑 `for t in test/gates/*_test.sh`；当前 6 个 fixture 全在 CI | gates 接入已完成 |
+| nightly TSan | `.github/workflows/nightly.yml` 有 `tsan` job，`bash selfhost/check-tsan.sh` | 已有 CI 调用点 |
+| 本机 TSan | `bash selfhost/check-tsan.sh` → `check-tsan: 2 passed, 0 failed` | 环境可用，不再是阻塞 |
+| static goldens | `test/goldens/ast` 当前 **26** 个（报告基线 25） | 数量仍不足，属 FR-09 |
+
+**结论：FR-19 的 gates/TSan 接入已完成；TEST-28 剩余的真正工作是 FR-09 的
+golden 扩大与 365 个裸负例诊断码断言，不是缺 Linux/TSan 环境。**
+
+因此 v1.3.5 不应再把“环境不可用”列为 TEST-28 障碍；下一项按 FR-09 单独排。

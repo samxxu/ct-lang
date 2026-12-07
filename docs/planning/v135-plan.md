@@ -20,7 +20,7 @@
 | 卡 | 残余内容 | 交付物 | 前置 / 依赖 | 完成判据 |
 | --- | --- | --- | --- | --- |
 | [DOC-116](../../issues/docs/doc-116-english-full-retranslation.md) | 英文文档全文重译 | E1 中文定稿冻结（**已完成**，见 [冻结清单](zh-doc-freeze-v135.md)）→ E2 全文重译 → E3 锚点/链接/EN 断言 → E4 REV 签收 | E1 已满足；E2 可开工 | 每份 `*.en.md` 结构对齐；`check-docs` EN 断言绿；REV 抽查通过 |
-| [TEST-28](../../issues/testing/test28-full-review-gates-conformance-goldens.md) | FR-09 静态 golden/负例诊断断言；FR-19 TSan/gates 进 CI | 扩大 golden、负例断言、TSan 夹具、`test/gates` 5 个负例进 CI | Linux/TSan/nightly 环境 | `check-ast.sh` 可复跑；`test/gates` 5/5 进 CI；TSan 夹具绿 |
+| [TEST-28](../../issues/testing/test28-full-review-gates-conformance-goldens.md) | **FR-19 已完成/已核**（6 个 gate fixture 全进 CI；nightly TSan；本机 TSan 2/2）；余 **FR-09** 静态 golden 扩大 + 裸负例诊断码断言 | FR-09 的 golden/负例批次 | FR-09 无需新环境；`check-ast.sh` 可复跑 | goldens 扩到目标集合；365 裸负例至少加诊断码断言；`check-ast` 绿 |
 | [TEST-29](../../issues/testing/test29-perf-sec08-threshold.md) | **完成（2026-12-07）**：nightly `47782593954` 样本入卡（2.04× / 2.02×） | nightly 样本 | GitHub Actions runner | `verified` |
 | [TEST-30](../../issues/testing/test30-codegen-quality-gates.md) | **完成（2026-12-07）**：GCC 基线 91 行已入库；跨机 Linux 行按非阻断提示 | `test/codegen-baseline.tsv` gcc 行 | Linux/GCC runner | 无 `NO-BASELINE`；`verified` |
 | [PKG-16](../../issues/packages/pkg-16-external-baseline-and-schedule.md) | ✅ **已完成（2026-12-07，提前）**：C-1…C-3 已书面确认 | 契约 §11/§12 已回填 | index 仓书面回复 | 已转 `verified` |
