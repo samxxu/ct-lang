@@ -19,13 +19,15 @@
 - 全局 `g_*` → 对象字段/注入；
 - 先低风险样板，后核心高耦合。
 
+> 源码队列见 [selfhost 单写者队列](selfhost-writer-queue.md)。
+
 ## 2 排期（2026-12-08 起）
 
 | 阶段 | 日期 | 交付 | 负责 | 验收 |
 | --- | --- | --- | --- | --- |
 | O0-a | 2026-12-08 | 重扫基线：>1000 / >2000 文件、>600 行 trait、自由函数家族、`g_*`、import cycle；输出 [审计](ref3-o0-audit.md) | ARCH/REQ | **已交付**：每项有命令/计数/`file:line`；未改代码 |
 | O0-b | 2026-12-08 | `PkgInstall` 对象边界设计：[设计](ref3-o0-b-pkginstall-design.md)；含 `free_fn_check` 规格 | ARCH | **已交付，待 O0-c 签收**；已回答“为什么不是文件切分” |
-| O0-c | 待定 | O0 评审与签字：确认 O1 范围（Q1–Q5）、回退边界、验收；确认 600 行 trait 与自由函数例外表 | REV/EDITOR | **未签**；未签不得开 O1 |
+| O0-c | 2026-12-10 | O0 评审与签字：确认 O1 范围（Q1–Q5）、回退边界、验收；确认 600 行 trait 与自由函数例外表 | REV/EDITOR | **未签**；未签不得开 O1 |
 | O1 | O0-c 后 | `PkgInstall` 对象化样板（M0–M5，见设计 §5） | DEV | 对象有状态/不变量；C ABI 薄壳不变；逐字节 |
 
 **O0 不改代码、不 bump、不打 tag。** O1 的开工条件是 O0-c 签字，不是日期自动到期；O0-a/O0-b 的交付不等于 O0 签字。
@@ -37,7 +39,7 @@
 
 | 阶段 | 目标窗口 | 工作日 | 交付/闸门 |
 | --- | --- | --- | --- |
-| O1 | 2026-12-11 ～ 12-17 | 5 | `PkgInstall` → `Installer`/`GitFetcher`/`InstallPlanner`；C ABI 薄壳不变 |
+| O1 | 2026-12-22 ～ 12-29 | 5 | `PkgInstall` → `Installer`/`GitFetcher`/`InstallPlanner`；C ABI 薄壳不变；**让路 v1.4.0** |
 | O2 | 2026-12-18 ～ 12-22 | 3 | `RuntimeAmalgam` → `AmalgamWriter`；逐字节 |
 | O3 | 2026-12-23 ～ 12-31 | 7 | `EmitEntry`/`EmitDecl`/`EmitShell` → writer 对象；清 `g_plan` |
 | O4 | 2027-01-04 ～ 01-08 | 5 | `TBuilder` → 对象方法 + 子 builder；`tb_*` 清零/薄适配 |

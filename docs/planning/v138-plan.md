@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 版本 | `1.3.8`（PATCH） |
-| 状态 | **已排期（2026-12-08）** |
+| 状态 | **已排期（2026-12-08 ～ 12-10）；单写者队列第 1 位** |
 | 性质 | 资源/错误路径修复；不改语言语义、不改 C ABI |
 | 来源 | [bootstrap C 质量评审](../../docs/reviews/2026-12-05-bootstrap-c-quality-review.md) · [复核处置](../../docs/reviews/2026-12-08-bootstrap-c-quality-disposition.md) |
 | 范围 | SH-138 / SH-139 / SH-140 / SH-141 / SH-142 |
