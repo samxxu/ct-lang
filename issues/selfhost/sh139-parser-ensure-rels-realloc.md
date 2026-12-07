@@ -43,3 +43,24 @@ P1-2；[2026-12-08 复核](../../docs/reviews/2026-12-08-bootstrap-c-quality-dis
 - OOM 注入负例（或可证明的分配失败路径）不产生悬空/泄漏；
 - 既有 parser/import 回归绿；
 - 不直接改 `bootstrap/**`。
+
+## 红证（DEV，2026-12-08）
+
+`baseline: 60eb95786`（SH-140 修复后、SH-139 修复前）。
+
+`ensure_rels` 只在 OOM 触发，没有可移植的分配失败注入；按 issue
+「或可证明的分配失败路径」用静态所有权形状探针
+`test/ast/sh139_ensure_rels_realloc.sh` 断言修前形状不成立：
+
+```console
+$ sh test/ast/sh139_ensure_rels_realloc.sh
+FAIL sh139: ensure_rels ownership shape is unsafe
+  - ensure_rels still calls realloc on a live table; an OOM in the second growth
+    leaves the first table moved/freed and the new block lost
+  - both replacement blocks must be fresh mallocs (rels and rel_line)
+  - the grown rels block is not freed when the rel_line allocation fails
+  - the lines block is not freed on a later failure path
+  - the old rels block is never released after the new block is ready
+  - the old rel_line block is never released after the new block is ready
+rc=1
+```
