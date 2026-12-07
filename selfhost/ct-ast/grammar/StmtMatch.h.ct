@@ -435,7 +435,9 @@ static int pat_cond_bind_ok(struct Symbols *sym, const char *type)
     const char *r;
 
     if (pat_int_base(type)) return 1;
-    r = symbols::sym_type_resolve_text(sym, type);
+    struct BareTable *w11_bares_55 = symbols::sym_bares(sym);
+    
+    r = w11_bares_55->resolve_type_text(type);
     if (r && pat_int_base(r)) return 1;
     return 0;
 }
@@ -780,7 +782,9 @@ if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->w
     {
         const char *rn;
         int other;
-        rn = symbols::sym_type_resolve_text(self->e->wire.sym, bname);
+        struct BareTable *w11_bares_56 = symbols::sym_bares(self->e->wire.sym);
+        
+        rn = w11_bares_56->resolve_type_text(bname);
         if (!rn) rn = bname;
         other = symbols::ct_adt_from_type(self->e->wire.sym, rn);
         if (other < 0) {
@@ -944,7 +948,9 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
             if (strcmp(bname, sd->name) != 0 && strcmp(bname, g_pat.cbase) != 0) {
                 /* an alias spelling (`typedef struct Point P`) is legal too */
                 const char *rr;
-                rr = symbols::sym_type_resolve_text(self->e->wire.sym, bname);
+                struct BareTable *w11_bares_57 = symbols::sym_bares(self->e->wire.sym);
+                
+                rr = w11_bares_57->resolve_type_text(bname);
                 if (!rr) rr = bname;
                 if (strncmp(rr, "struct ", 7) == 0) rr += 7;
                 /* S8b D3: `rr` is already NUL-terminated (a pool text or the
@@ -1424,7 +1430,9 @@ impl StmtMatch for ct_StmtMatch {
         /* an ADT tag is `struct T` too, so try the whole spelling first */
         adt = symbols::ct_adt_from_type(self->e->wire.sym, b);
         if (adt < 0) {
-            res = symbols::sym_type_resolve_text(self->e->wire.sym, b);
+        struct BareTable *w11_bares_58 = symbols::sym_bares(self->e->wire.sym);
+        
+            res = w11_bares_58->resolve_type_text(b);
             if (res && res[0]) {
                 const char *r = res;
                 if (strncmp(r, "struct ", 7) == 0) r += 7;
@@ -1439,7 +1447,9 @@ impl StmtMatch for ct_StmtMatch {
                 const char *base = b + 7;
                 si = symbols::sym_adt_find_struct(self->e->wire.sym, base);
                 if (si < 0) {
-                    const char *rr = symbols::sym_type_resolve_text(self->e->wire.sym, base);
+                struct BareTable *w11_bares_59 = symbols::sym_bares(self->e->wire.sym);
+                
+                    const char *rr = w11_bares_59->resolve_type_text(base);
                     if (rr && strncmp(rr, "struct ", 7) == 0)
                         si = symbols::sym_adt_find_struct(self->e->wire.sym, rr + 7);
                 }

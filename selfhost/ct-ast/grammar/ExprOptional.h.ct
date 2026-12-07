@@ -388,7 +388,9 @@ impl ExprTraitInst for ct_ExprOptional {
             const char *tok = source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream),
                                                           lex::ts_text_len(&self->e->wire.stream));
             if (!tok) return ps_fail(self->e->wire.sup, "out of memory");
-            tname = symbols::sym_type_resolve_text(self->e->wire.sym, tok);
+            struct BareTable *w11_bares_8 = symbols::sym_bares(self->e->wire.sym);
+            
+            tname = w11_bares_8->resolve_type_text(tok);
         }
         if (!tname) return ps_fail(self->e->wire.sup, "out of memory");
         sti = symbols::sym_adt_find_trait(self->e->wire.sym, tname);

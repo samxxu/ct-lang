@@ -746,7 +746,7 @@ trait DeclOps {
 }
 
 /* TypeOps: hosted by `struct TypeTable`, 10 methods. */
-trait TypeOps {
+pub trait TypeOps {
     int  find_type(const char *name);
     int  tindex_build(void);
     void tindex_put(int ti);
@@ -762,7 +762,7 @@ trait TypeOps {
 }
 
 /* NameOps: hosted by `struct BareTable`, 10 methods. */
-trait NameOps {
+pub trait NameOps {
     int  add_bare_type(const char *name, const char *full);
     int  ensure_bare_capacity(int need);
     int  resolve_type(const char *name, char *out, int cap);
@@ -1516,8 +1516,8 @@ struct Symbols {
    generated header carries the records but never `struct Symbols`. */
 pub struct Scope *sym_scope_of(struct Symbols *self) { return &self->scope; }
 pub struct ParseCtx *sym_ctx_of(struct Symbols *self) { return &self->ctx; }
-pub struct TypeTable *sym_types_of(struct Symbols *self) { return &self->types; }
-pub struct BareTable *sym_bares_of(struct Symbols *self) { return &self->bares; }
+pub struct TypeTable *sym_types(struct Symbols *self) { return &self->types; }
+pub struct BareTable *sym_bares(struct Symbols *self) { return &self->bares; }
 pub struct AliasTable *sym_aliases_of(struct Symbols *self) { return &self->aliases; }
 pub struct ImportAliasTable *sym_imports_of(struct Symbols *self) { return &self->imports; }
 pub struct AdtTable *sym_adt_of(struct Symbols *self) { return &self->adt; }
@@ -1547,25 +1547,25 @@ pub int sym_fn_ensure_inst_capacity(struct Symbols *self, int need);
 /* SH-126 B3: the type-role narrow entries. A consumer outside this unit asks
    through these functions instead of calling the trait method on the struct;
    the trait method stays the one implementation (see tools/sym_layout_check.py). */
-pub int sym_type_find(struct Symbols *self, const char *name);
+
 static int sym_type_index_build(struct Symbols *self);
 static void sym_type_index_put(struct Symbols *self, int ti);
-pub void sym_type_index_drop(struct Symbols *self);
-pub int sym_type_add(struct Symbols *self, const char *name, int kind);
-pub int sym_type_set_target(struct Symbols *self, const char *name, const char *target);
+
+
+
 static int sym_type_target_of(struct Symbols *self, const char *name, char *out, int cap);
-pub const char *sym_type_target_text(struct Symbols *self, const char *name);
-pub int sym_type_add_bare(struct Symbols *self, const char *name, const char *full);
+
+
 static int sym_type_ensure_capacity(struct Symbols *self, int need);
 static int sym_type_ensure_bare_capacity(struct Symbols *self, int need);
 static int sym_type_ensure_alias_capacity(struct Symbols *self, int need);
 static int sym_type_ensure_type_alias_capacity(struct Symbols *self, int need);
 static int sym_type_ensure_global_alias_capacity(struct Symbols *self, int need);
-pub int sym_type_add_alias(struct Symbols *self, const char *name, const char *full);
-pub int sym_type_ns_decl_name(struct Symbols *self, const char *name, char *out, int cap);
-pub const char *sym_type_ns_decl_text(struct Symbols *self, const char *name);
-pub int sym_type_resolve(struct Symbols *self, const char *name, char *out, int cap);
-pub const char *sym_type_resolve_text(struct Symbols *self, const char *name);
+
+
+
+
+
 
 /* R4-1: the type-alias narrow entries (the `sym_type_*` family's counterpart).
    `TypeAliasOps` stays the one implementation; `struct Symbols` is opaque, so
@@ -4817,11 +4817,6 @@ int ct_adt_from_type(struct Symbols *sym, const char *spelling)
 /* SH-126 B3: sym_type_* entry bodies. Each one forwards to the trait method that
    owns the implementation; the entries exist to narrow the cross-unit surface. */
 
-int sym_type_find(struct Symbols *self, const char *name)
-{
-    return self->types.find_type(name);
-}
-
 int sym_type_index_build(struct Symbols *self)
 {
     return self->types.tindex_build();
@@ -4832,34 +4827,9 @@ void sym_type_index_put(struct Symbols *self, int ti)
     self->types.tindex_put(ti);
 }
 
-void sym_type_index_drop(struct Symbols *self)
-{
-    self->types.tindex_drop();
-}
-
-int sym_type_add(struct Symbols *self, const char *name, int kind)
-{
-    return self->types.add_type(name, kind);
-}
-
-int sym_type_set_target(struct Symbols *self, const char *name, const char *target)
-{
-    return self->types.set_type_target(name, target);
-}
-
 int sym_type_target_of(struct Symbols *self, const char *name, char *out, int cap)
 {
     return self->types.type_target_of(name, out, cap);
-}
-
-const char *sym_type_target_text(struct Symbols *self, const char *name)
-{
-    return self->types.type_target_text(name);
-}
-
-int sym_type_add_bare(struct Symbols *self, const char *name, const char *full)
-{
-    return self->bares.add_bare_type(name, full);
 }
 
 int sym_type_ensure_capacity(struct Symbols *self, int need)
@@ -4885,31 +4855,6 @@ int sym_type_ensure_type_alias_capacity(struct Symbols *self, int need)
 int sym_type_ensure_global_alias_capacity(struct Symbols *self, int need)
 {
     return self->bares.ensure_global_type_alias_capacity(need);
-}
-
-int sym_type_add_alias(struct Symbols *self, const char *name, const char *full)
-{
-    return self->bares.add_alias(name, full);
-}
-
-int sym_type_ns_decl_name(struct Symbols *self, const char *name, char *out, int cap)
-{
-    return self->bares.ns_decl_name(name, out, cap);
-}
-
-const char *sym_type_ns_decl_text(struct Symbols *self, const char *name)
-{
-    return self->bares.ns_decl_text(name);
-}
-
-int sym_type_resolve(struct Symbols *self, const char *name, char *out, int cap)
-{
-    return self->bares.resolve_type(name, out, cap);
-}
-
-const char *sym_type_resolve_text(struct Symbols *self, const char *name)
-{
-    return self->bares.resolve_type_text(name);
 }
 
 /* R4-1: the type-alias narrow entries. `TypeAliasOps` stays the one

@@ -511,9 +511,11 @@ static int ckf_is_adt(struct Expr *self, const char *base)
     int ti, ii, ni, nti, tr;
     struct StructInst *ins;
     struct StructTmpl *tps;
+    struct TypeTable *w11_types_36 = symbols::sym_types(self->wire.sym);
+    
 
-    ti = symbols::sym_type_find(self->wire.sym, base);
-    if (ti >= 0 && symbols::sym_types_of(self->wire.sym)->types[ti].kind == 7) return 1;
+    ti = w11_types_36->find_type(base);
+    if (ti >= 0 && symbols::sym_types(self->wire.sym)->types[ti].kind == 7) return 1;
     ii = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_inst_find(base);
     if (ii < 0) return 0;
     ins = symbols::sym_adt_of(self->wire.sym)->regs->inst.ct_insts(&ni);

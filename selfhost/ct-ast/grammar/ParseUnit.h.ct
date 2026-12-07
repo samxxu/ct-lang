@@ -154,13 +154,15 @@ void parse_entry_reset_run(void)
     symbols::sym_fns_of(g_pe_sym)->nfunc = 0;
     symbols::sym_scope_of(g_pe_sym)->nvar = 0;
     symbols::sym_scope_of(g_pe_sym)->nscope = 0;
-    symbols::sym_types_of(g_pe_sym)->ntype = 0;
-    symbols::sym_type_index_drop(g_pe_sym);
+    symbols::sym_types(g_pe_sym)->ntype = 0;
+    struct TypeTable *w11_types_17 = symbols::sym_types(g_pe_sym);
+    
+    w11_types_17->tindex_drop();
     symbols::sym_adt_index_drop(g_pe_sym);
     symbols::sym_adt_of(g_pe_sym)->ntraits = 0;
     symbols::sym_adt_of(g_pe_sym)->nstructs = 0;
     symbols::sym_adt_of(g_pe_sym)->nstruct_inst = 0;
-    symbols::sym_bares_of(g_pe_sym)->ntb = 0;
+    symbols::sym_bares(g_pe_sym)->ntb = 0;
     g_pe_parse->tables.nrels = 0;
     g_pe_parse->state.scan_only = 0;
     g_pe_parse->scratch.nparams = 0;
@@ -297,7 +299,7 @@ int parse_entry_begin_unit(struct Program *prog, int u, const char *path, int c_
     symbols::sym_scope_of(g_pe_sym)->nscope = 0;
     /* the bare-name table for exported types is rebuilt from this unit's
        direct dependencies below */
-    symbols::sym_bares_of(g_pe_sym)->ntb = 0;
+    symbols::sym_bares(g_pe_sym)->ntb = 0;
     ps_mem_set_nowner(0);
     ps_mem_set_leak_active(0);
     ps_mem_set_leak_frame(-1);
@@ -430,7 +432,9 @@ int parse_entry_dep_exports(struct Program *prog, int u)
             bare = full;
             pl = strlen(prog->unit_table.units[dn].nsprefix);
             if (pl > 0 && strncmp(full, prog->unit_table.units[dn].nsprefix, pl) == 0) bare = full + pl;
-            if (symbols::sym_type_add_bare(g_pe_sym, bare, full) != 0)
+            struct BareTable *w11_bares_18 = symbols::sym_bares(g_pe_sym);
+            
+            if (w11_bares_18->add_bare_type(bare, full) != 0)
                 return ct_parse_fail_driver(symbols::sym_scope_last_error(g_pe_sym));
             /* Phase 84 fix (F2): a `pub typedef enum Tag { … } Alias;`
                publishes `lib_Alias` as the declaration's name, but the
@@ -443,8 +447,10 @@ int parse_entry_dep_exports(struct Program *prog, int u)
                 int nadts, adi;
                 adts = symbols::sym_adt_of(g_pe_sym)->regs->adt.ct_adts(&nadts);
                 adi = (int)(*ast::arena_node(g_pe_arena, gn)).num - 1;
+                struct BareTable *w11_bares_19 = symbols::sym_bares(g_pe_sym);
+                
                 if (adts && adi >= 0 && adi < nadts
-                    && symbols::sym_type_add_bare(g_pe_sym, adts[adi].name, adts[adi].full) != 0)
+                    && w11_bares_19->add_bare_type(adts[adi].name, adts[adi].full) != 0)
                     return ct_parse_fail_driver(symbols::sym_scope_last_error(g_pe_sym));
             }
         }
@@ -457,7 +463,9 @@ int parse_entry_dep_exports(struct Program *prog, int u)
             bare = full;
             pl = strlen(prog->unit_table.units[dn].nsprefix);
             if (pl > 0 && strncmp(full, prog->unit_table.units[dn].nsprefix, pl) == 0) bare = full + pl;
-            if (symbols::sym_type_add_bare(g_pe_sym, bare, full) != 0)
+            struct BareTable *w11_bares_20 = symbols::sym_bares(g_pe_sym);
+            
+            if (w11_bares_20->add_bare_type(bare, full) != 0)
                 return ct_parse_fail_driver(symbols::sym_scope_last_error(g_pe_sym));
         }
     }

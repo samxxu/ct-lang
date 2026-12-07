@@ -1104,13 +1104,15 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
         semantics::mem_set_leak_frame(self->mem, -1);
         semantics::mem_set_leak_impl(self->mem, 0);
         semantics::mem_set_ret_owned(self->mem, 0);
-        symbols::sym_types_of(self->sym)->ntype = 0;
-        symbols::sym_type_index_drop(self->sym);
+        symbols::sym_types(self->sym)->ntype = 0;
+        struct TypeTable *w11_types_61 = symbols::sym_types(self->sym);
+        
+        w11_types_61->tindex_drop();
         symbols::sym_adt_index_drop(self->sym);
         symbols::sym_adt_of(self->sym)->ntraits = 0;
         symbols::sym_adt_of(self->sym)->nstructs = 0;
         symbols::sym_adt_of(self->sym)->nstruct_inst = 0;
-        symbols::sym_bares_of(self->sym)->ntb = 0;
+        symbols::sym_bares(self->sym)->ntb = 0;
         symbols::sym_imports_of(self->sym)->nalias = 0;
         symbols::sym_aliases_of(self->sym)->ntalias = 0;
         symbols::sym_aliases_of(self->sym)->ntachain = 0;

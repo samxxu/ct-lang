@@ -974,8 +974,10 @@ pub int emit_impls(struct Emitter *self, int prog)
                                  symbols::sym_adt_of(self->env.sym)->traits[ti].m[dm].name, symbols::sym_adt_struct_at(self->env.sym, si)->name);
                         return self->fail_from(n, emsg);
                     }
-                type_index = symbols::sym_type_find(self->env.sym, symbols::sym_adt_struct_at(self->env.sym, si)->name);
-                if (type_index >= 0 && symbols::sym_types_of(self->env.sym)->types[type_index].kind == 1)
+                    struct TypeTable *w11_types_62 = symbols::sym_types(self->env.sym);
+                    
+                type_index = w11_types_62->find_type(symbols::sym_adt_struct_at(self->env.sym, si)->name);
+                if (type_index >= 0 && symbols::sym_types(self->env.sym)->types[type_index].kind == 1)
                     stype = source::ct_scratch_fmt("struct %s", symbols::sym_adt_struct_at(self->env.sym, si)->name);
                 else
                     stype = source::ct_scratch_dup(symbols::sym_adt_struct_at(self->env.sym, si)->name);

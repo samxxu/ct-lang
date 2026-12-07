@@ -170,7 +170,9 @@ static const char *type_resolve_name(struct Expr *self, const char *name)
             return (const char *)0;
         return source::ct_intern(buf);
     }
-    return symbols::sym_type_resolve_text(self->wire.sym, name);
+    struct BareTable *w11_bares_1 = symbols::sym_bares(self->wire.sym);
+    
+    return w11_bares_1->resolve_type_text(name);
 }
 
 /* S1a-0 C2p-3: intern the current token first, then resolve it. Keeping
@@ -733,12 +735,14 @@ static int tp_qualified(struct Expr *self, char *out, int cap, int *np)
                 if (!rname)
                     return ps_fail(self->wire.sup, "unknown qualified type name");
             }
-            qti = symbols::sym_type_find(self->wire.sym, rname);
+            struct TypeTable *w11_types_2 = symbols::sym_types(self->wire.sym);
+            
+            qti = w11_types_2->find_type(rname);
             if (qti < 0) return ps_fail(self->wire.sup, "unknown qualified type name");
             /* TypeRow.kind: 1 struct tag, 5 enum tag, 6 union tag,
                7 ADT tag. S8B-REM-1 R8 / D4: same subject, four
                arms; the keyword is the only per-kind effect. */
-            match (symbols::sym_types_of(self->wire.sym)->types[qti].kind) {
+            match (symbols::sym_types(self->wire.sym)->types[qti].kind) {
                 1 => {
                     if (self->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
                 }
@@ -755,7 +759,7 @@ static int tp_qualified(struct Expr *self, char *out, int cap, int *np)
                 _ => { }
             }
             if (self->slices.type_parse->type_append(out, cap, &n, rname) != 0) return -1;
-            ps_add_type(self->wire.sup, rname, symbols::sym_types_of(self->wire.sym)->types[qti].kind);
+            ps_add_type(self->wire.sup, rname, symbols::sym_types(self->wire.sym)->types[qti].kind);
             *np = n;
             return 1;
         }
@@ -873,7 +877,9 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
     if (n > 0 && lex::ts_text_len(&self->wire.stream) >= MAX_TEXT) return 0;
     rname = type_resolve_token(self);
     if (!rname) return -1;
-    ti = symbols::sym_type_find(self->wire.sym, rname);
+    struct TypeTable *w11_types_3 = symbols::sym_types(self->wire.sym);
+    
+    ti = w11_types_3->find_type(rname);
     if (ti < 0) {
         /* A declared-but-not-imported alias must not fall through to
            the opaque C spelling: the name means something in this
@@ -931,7 +937,7 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
        6 union, 7 ADT. S8B-REM-1 R8 / D4: same subject, five arms.
        The 1/5/6/7 arms fall through to the shared tail below; the
        trait arm writes its iface and continues. */
-    match (symbols::sym_types_of(self->wire.sym)->types[ti].kind) {
+    match (symbols::sym_types(self->wire.sym)->types[ti].kind) {
         1 => {
             if (self->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
             expr_type_spelling(self->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", rname);

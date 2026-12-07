@@ -1742,7 +1742,9 @@ pub int ps_attr_pool(struct ParseSupport *self, int *out)
 
 pub int ps_add_type(struct ParseSupport *self, const char *name, int kind)
 {
-    if (symbols::sym_type_add(self->wire.sym, name, kind) != 0)
+    struct TypeTable *w11_types_31 = symbols::sym_types(self->wire.sym);
+    
+    if (w11_types_31->add_type(name, kind) != 0)
         return ps_fail(self, symbols::sym_scope_last_error(self->wire.sym));
     return 0;
 }
@@ -1822,21 +1824,27 @@ pub int ps_amb_warn(struct ParseSupport *self, struct Pos srcpos, const char *me
 
 pub const char * ps_ns_decl_text(struct ParseSupport *self, const char *name)
 {
-    const char *q = symbols::sym_type_ns_decl_text(self->wire.sym, name);
+    struct BareTable *w11_bares_32 = symbols::sym_bares(self->wire.sym);
+    
+    const char *q = w11_bares_32->ns_decl_text(name);
     if (!q) ps_fail(self, "out of memory");
     return q;
 }
 
 pub int ps_ns_decl_name(struct ParseSupport *self, const char *name, char *out, int cap)
 {
-    if (symbols::sym_type_ns_decl_name(self->wire.sym, name, out, (int)cap) != 0)
+    struct BareTable *w11_bares_33 = symbols::sym_bares(self->wire.sym);
+    
+    if (w11_bares_33->ns_decl_name(name, out, (int)cap) != 0)
         return ps_fail(self, symbols::sym_scope_last_error(self->wire.sym));
     return 0;
 }
 
 pub int ps_resolve_type(struct ParseSupport *self, const char *name, char *out, int cap)
 {
-    if (symbols::sym_type_resolve(self->wire.sym, name, out, (int)cap) != 0)
+    struct BareTable *w11_bares_34 = symbols::sym_bares(self->wire.sym);
+    
+    if (w11_bares_34->resolve_type(name, out, (int)cap) != 0)
         return ps_fail(self, symbols::sym_scope_last_error(self->wire.sym));
     return 0;
 }

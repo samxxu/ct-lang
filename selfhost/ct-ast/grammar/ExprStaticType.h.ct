@@ -658,6 +658,9 @@ impl ExprStaticType for ct_ExprStaticType {
         save_text_ptr = lex::ts_text_ptr(&self->e->wire.stream); save_text_len = lex::ts_text_len(&self->e->wire.stream);
         res = 0;
         if (lex::ts_peek(&self->e->wire.stream) == T_ID) {
+        struct BareTable *w11_bares_4 = symbols::sym_bares(self->e->wire.sym);
+        struct TypeTable *w11_types_5 = symbols::sym_types(self->e->wire.sym);
+        
             const char *rtn;
             /* DOC-87 Stage 2: `core::Vec v;` in a statement position. The
                declaration lookahead reads one name, so walk an `ns::` prefix to
@@ -735,8 +738,8 @@ impl ExprStaticType for ct_ExprStaticType {
                only holds its mangled spelling */
             if (self->e->slices.type_parse->is_type_word(lex::ts_tok_cstr(&self->e->wire.stream))) {
                 res = 1;
-            } else if ((rtn = symbols::sym_type_resolve_text(self->e->wire.sym, source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream), lex::ts_text_len(&self->e->wire.stream)))) != 0
-                       && symbols::sym_type_find(self->e->wire.sym, rtn) >= 0) {
+            } else if ((rtn = w11_bares_4->resolve_type_text(source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream), lex::ts_text_len(&self->e->wire.stream)))) != 0
+                       && w11_types_5->find_type(rtn) >= 0) {
                 res = 1;
             } else {
                 /* A type name only a header declares (`time_t`), used in a cast
@@ -852,8 +855,10 @@ impl ExprStaticType for ct_ExprStaticType {
         for (fi = 0; fi < symbols::sym_adt_struct_at(self->e->wire.sym, s)->nfields; fi++) {
             if (strcmp(symbols::sym_adt_struct_field_at(self->e->wire.sym, s, fi)->name, field) != 0) continue;
             if (strstr(symbols::sym_adt_struct_field_at(self->e->wire.sym, s, fi)->type, "(*")) return 1;
-            ti = symbols::sym_type_find(self->e->wire.sym, symbols::sym_adt_struct_field_at(self->e->wire.sym, s, fi)->type);
-            return (ti >= 0 && symbols::sym_types_of(self->e->wire.sym)->types[ti].kind == 4);
+            struct TypeTable *w11_types_6 = symbols::sym_types(self->e->wire.sym);
+            
+            ti = w11_types_6->find_type(symbols::sym_adt_struct_field_at(self->e->wire.sym, s, fi)->type);
+            return (ti >= 0 && symbols::sym_types(self->e->wire.sym)->types[ti].kind == 4);
         }
         return 0;
     }
@@ -909,7 +914,9 @@ impl ExprStaticType for ct_ExprStaticType {
                 break;
             }
         }
-        if (bare && (target = symbols::sym_type_target_text(self->e->wire.sym, name)) != 0)
+        struct TypeTable *w11_types_7 = symbols::sym_types(self->e->wire.sym);
+        
+        if (bare && (target = w11_types_7->type_target_text(name)) != 0)
             return self->e->slices.static_type->ctype_expand_text(target, depth + 1);
         return name;
     }

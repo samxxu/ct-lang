@@ -1976,26 +1976,39 @@ impl StmtOps for Stmt {
                     return 1;
                 if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
                       || *p == '_' || *p == '*')) return 0;
-                if ((rn = symbols::sym_type_resolve_text(self->wire.sym, qn)) != 0
-                    && symbols::sym_type_find(self->wire.sym, rn) >= 0) return 1;
+                      struct BareTable *w11_bares_9 = symbols::sym_bares(self->wire.sym);
+                      struct TypeTable *w11_types_10 = symbols::sym_types(self->wire.sym);
+                      
+                if ((rn = w11_bares_9->resolve_type_text(qn)) != 0
+                    && w11_types_10->find_type(rn) >= 0) return 1;
+                    struct BareTable *w11_bares_11 = symbols::sym_bares(self->wire.sym);
+                    struct TypeTable *w11_types_12 = symbols::sym_types(self->wire.sym);
+                    
                 /* DOC-87 Stage 2: `core::String` / `core::Vec` — the built-in
                    layer's source namespace maps to the root spelling during the
                    compatibility window (no C/ABI churn). */
                 if (strncmp(qn, "core_", 5) == 0
-                    && (rn = symbols::sym_type_resolve_text(self->wire.sym, qn + 5)) != 0
-                    && (symbols::sym_type_find(self->wire.sym, rn) >= 0
+                    && (rn = w11_bares_11->resolve_type_text(qn + 5)) != 0
+                    && (w11_types_12->find_type(rn) >= 0
                         || symbols::sym_adt_of(self->wire.sym)->regs->tmpl.ct_tmpl_find(qn + 5, -1) >= 0)) return 1;
+                        struct BareTable *w11_bares_13 = symbols::sym_bares(self->wire.sym);
+                        struct TypeTable *w11_types_14 = symbols::sym_types(self->wire.sym);
+                        
                 /* SH-120: `core::utf16::U16String` / `U16Str` in a statement
                    position maps to the bare built-in spelling. */
                 if (strncmp(qn, "core_utf16_", 11) == 0
-                    && (rn = symbols::sym_type_resolve_text(self->wire.sym, qn + 11)) != 0
-                    && symbols::sym_type_find(self->wire.sym, rn) >= 0) return 1;
+                    && (rn = w11_bares_13->resolve_type_text(qn + 11)) != 0
+                    && w11_types_14->find_type(rn) >= 0) return 1;
             }
         }
         if (self->wire.ex->slices.type_parse->is_type_word(lex::ts_tok_cstr(&self->wire.stream))) return 1;
-        rn = symbols::sym_type_resolve_text(self->wire.sym, source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream), lex::ts_text_len(&self->wire.stream)));
+        struct BareTable *w11_bares_15 = symbols::sym_bares(self->wire.sym);
+        
+        rn = w11_bares_15->resolve_type_text(source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream), lex::ts_text_len(&self->wire.stream)));
         if (!rn) return 0;
-        if (symbols::sym_type_find(self->wire.sym, rn) >= 0) return 1;
+        struct TypeTable *w11_types_16 = symbols::sym_types(self->wire.sym);
+        
+        if (w11_types_16->find_type(rn) >= 0) return 1;
         for (i = 0; kw[i]; i++)
             if (lex::ts_tok_is(&self->wire.stream, kw[i])) return 0;
         /* A type name this unit never saw -- a typedef from a header, such as

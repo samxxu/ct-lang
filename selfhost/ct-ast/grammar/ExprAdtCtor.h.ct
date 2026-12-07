@@ -74,7 +74,9 @@ impl ExprAdt for ct_ExprAdtCtor {
 
         if (lex::ts_peek(&self->e->wire.stream) != T_ID) return 0;
         if (symbols::sym_scope_find_var(self->e->wire.sym, lex::ts_tok_cstr(&self->e->wire.stream)) >= 0) return 0;
-        rn = symbols::sym_type_resolve_text(self->e->wire.sym, source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream), lex::ts_text_len(&self->e->wire.stream)));
+        struct BareTable *w11_bares_52 = symbols::sym_bares(self->e->wire.sym);
+        
+        rn = w11_bares_52->resolve_type_text(source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream), lex::ts_text_len(&self->e->wire.stream)));
         if (!rn) return 0;
         if (symbols::ct_adt_from_type(self->e->wire.sym, rn) < 0) return 0;
         p = lex::ts_src(&self->e->wire.stream) + lex::ts_tokstart(&self->e->wire.stream) + lex::ts_text_len(&self->e->wire.stream);
@@ -369,8 +371,12 @@ impl ExprNew for ct_ExprAdtCtor {
         } else if (symbols::sym_alias_find(self->e->wire.sym, lex::ts_tok_cstr(&self->e->wire.stream)) >= 0) {
             res = 1;
         } else {
-            const char *rn = symbols::sym_type_resolve_text(self->e->wire.sym, source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream), lex::ts_text_len(&self->e->wire.stream)));
-            if (rn && symbols::sym_type_find(self->e->wire.sym, rn) >= 0)
+        struct BareTable *w11_bares_53 = symbols::sym_bares(self->e->wire.sym);
+        
+            const char *rn = w11_bares_53->resolve_type_text(source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream), lex::ts_text_len(&self->e->wire.stream)));
+            struct TypeTable *w11_types_54 = symbols::sym_types(self->e->wire.sym);
+            
+            if (rn && w11_types_54->find_type(rn) >= 0)
                 res = 1;
         }
         lex::ts_set_tok(&self->e->wire.stream, save_tok);

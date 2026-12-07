@@ -12,9 +12,15 @@ int main(void)
     if (!a || !b) return 1;
     if (a == b) return 1;
     if (symbols::sym_adt_of(a)->regs == symbols::sym_adt_of(b)->regs) return 1;
-    if (symbols::sym_type_add(a, "TwoInstanceOnly", 1) != 0) return 1;
-    ta = symbols::sym_type_find(a, "TwoInstanceOnly");
-    tb = symbols::sym_type_find(b, "TwoInstanceOnly");
+    struct TypeTable *w11_types_64 = symbols::sym_types(a);
+    
+    if (w11_types_64->add_type("TwoInstanceOnly", 1) != 0) return 1;
+    struct TypeTable *w11_types_65 = symbols::sym_types(a);
+    
+    ta = w11_types_65->find_type("TwoInstanceOnly");
+    struct TypeTable *w11_types_66 = symbols::sym_types(b);
+    
+    tb = w11_types_66->find_type("TwoInstanceOnly");
     if (ta < 0 || tb >= 0) return 1;
     return 0;
 }

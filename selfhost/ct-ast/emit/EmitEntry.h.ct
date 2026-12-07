@@ -1519,13 +1519,15 @@ static int ct_shell_plan_add_surface(struct ct_EmitCtx *self, int prog, int unit
     for (i = 0; i < symbols::sym_adt_of(self->sym)->nstructs; i++) {
         int ti;
         if (symbols::sym_adt_struct_at(self->sym, i)->is_template) continue;
-        ti = symbols::sym_type_find(self->sym, symbols::sym_adt_struct_at(self->sym, i)->name);
+        struct TypeTable *w11_types_63 = symbols::sym_types(self->sym);
+        
+        ti = w11_types_63->find_type(symbols::sym_adt_struct_at(self->sym, i)->name);
         if (ti < 0) continue;
-        if (symbols::sym_types_of(self->sym)->types[ti].kind != 1 && symbols::sym_types_of(self->sym)->types[ti].kind != 6)
+        if (symbols::sym_types(self->sym)->types[ti].kind != 1 && symbols::sym_types(self->sym)->types[ti].kind != 6)
             continue;
         if (lir::lmod_plan_shell_add_stage(
                 LPS_STRUCTFWD, unit, i,
-                symbols::sym_types_of(self->sym)->types[ti].kind == 6 ? 1 : 0, 0, 0) != 0)
+                symbols::sym_types(self->sym)->types[ti].kind == 6 ? 1 : 0, 0, 0) != 0)
             return 1;
     }
     /* trait vtables: compile mode prints all; a unit's `.c` the private ones

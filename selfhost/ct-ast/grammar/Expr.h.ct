@@ -1989,15 +1989,19 @@ static int cast_target_verdict(struct Expr *self, const char *t)
             if (self->slices.instantiate->in_generic_tparam[i]
                 && strcmp(self->slices.instantiate->in_generic_tparam[i], core) == 0)
                 return 0;
-        ti = symbols::sym_type_find(self->wire.sym, core);
+                struct TypeTable *w11_types_21 = symbols::sym_types(self->wire.sym);
+                
+        ti = w11_types_21->find_type(core);
         if (ti >= 0) {
-            kind = symbols::sym_types_of(self->wire.sym)->types[ti].kind;
+            kind = symbols::sym_types(self->wire.sym)->types[ti].kind;
             /* 4 = function-pointer typedef, 5 = enum tag */
             if (kind == 4 || kind == 5) return 0;
             /* 1 = struct tag, 3 = trait iface, 6 = union tag, 7 = ADT */
             if (kind == 1 || kind == 3 || kind == 6 || kind == 7) return 1;
             if (kind == 2) {
-                target = symbols::sym_type_target_text(self->wire.sym, core);
+            struct TypeTable *w11_types_22 = symbols::sym_types(self->wire.sym);
+            
+                target = w11_types_22->type_target_text(core);
                 if (target && target[0]) {
                     cur = target;
                     continue;
@@ -3465,12 +3469,14 @@ impl ExprOps for Expr {
             }
             fi = symbols::sym_fn_find(self->wire.sym, cand);
             if (fi < 0 && nseg == 2) {
+            struct BareTable *w11_bares_23 = symbols::sym_bares(self->wire.sym);
+            
                 /* A lone segment may be a type: its C name is `<prefix><Type>`,
                    so the namespace prefix is everything up to its last '_'.
                    When the spelling carries no '_' the prefix is empty and the
                    bare function name is retried -- that is how an imported
                    namespace-less unit (`plain::twice`) resolves. */
-                const char *tn = symbols::sym_type_resolve_text(self->wire.sym, seg[0]);
+                const char *tn = w11_bares_23->resolve_type_text(seg[0]);
                 const char *us = tn ? strrchr(tn, '_') : (const char *)0;
                 int plen = us ? (int)(us - tn + 1) : 0;
                 if (source::ct_text_reset(&cand, &ccap, 160) != 0
@@ -3491,7 +3497,9 @@ impl ExprOps for Expr {
                 char *tq = 0;
                 int tqcap = 0, st = -1;
                 if (nseg == 2) {
-                    const char *tn = symbols::sym_type_resolve_text(self->wire.sym, seg[0]);
+                struct BareTable *w11_bares_24 = symbols::sym_bares(self->wire.sym);
+                
+                    const char *tn = w11_bares_24->resolve_type_text(seg[0]);
                     if (tn) st = symbols::sym_adt_find_trait(self->wire.sym, tn);
                     if (st < 0) st = symbols::sym_adt_find_trait(self->wire.sym, seg[0]);
                 } else if (source::ct_text_fmt(&tq, 64, "%s", qpath) == 0) {
@@ -3585,7 +3593,9 @@ impl ExprOps for Expr {
            trait qualifier takes this form; a struct or typedef stays a
            (rejected) qualified variable. */
         {
-            const char *tn = symbols::sym_type_resolve_text(self->wire.sym, seg[0]);
+        struct BareTable *w11_bares_25 = symbols::sym_bares(self->wire.sym);
+        
+            const char *tn = w11_bares_25->resolve_type_text(seg[0]);
             if (nseg >= 2 && tn && symbols::sym_adt_find_trait(self->wire.sym, tn) >= 0) {
                 /* A static trait has no iface to box, so `Trait::host` is always the
                    wrong shape; name the form that works at the site. */
@@ -4136,11 +4146,14 @@ static int pp_struct_static(struct Expr *self, int id_line, int id_col)
                                              lex::ts_text_len(&self->wire.stream));
         if (!sres2) return ps_fail(self->wire.sup, "out of memory");
         if (symbols::sym_adt_find_struct(self->wire.sym, sres2) < 0) {
-            sqn2 = symbols::sym_type_resolve_text(self->wire.sym, sres2);
+        struct BareTable *w11_bares_26 = symbols::sym_bares(self->wire.sym);
+        struct TypeTable *w11_types_27 = symbols::sym_types(self->wire.sym);
+        
+            sqn2 = w11_bares_26->resolve_type_text(sres2);
             if (!sqn2) return ps_fail(self->wire.sup, "out of memory");
             if (symbols::sym_adt_find_struct(self->wire.sym, sqn2) >= 0)
                 sres2 = sqn2;
-            else if (symbols::sym_type_find(self->wire.sym, sqn2) >= 0
+            else if (w11_types_27->find_type(sqn2) >= 0
                      || symbols::sym_alias_find(self->wire.sym, sqn2) >= 0
                      || symbols::sym_adt_find_trait(self->wire.sym, sqn2) >= 0)
                 sres2_is_type = 1;
@@ -4567,10 +4580,14 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
         if (!qc) {
             const char *etn;
             int eti;
-            etn = symbols::sym_type_resolve_text(self->wire.sym, qv);
+            struct BareTable *w11_bares_28 = symbols::sym_bares(self->wire.sym);
+            
+            etn = w11_bares_28->resolve_type_text(qv);
+            struct TypeTable *w11_types_29 = symbols::sym_types(self->wire.sym);
+            
             if (etn
-                && (eti = symbols::sym_type_find(self->wire.sym, etn)) >= 0
-                && symbols::sym_types_of(self->wire.sym)->types[eti].kind == 5) {
+                && (eti = w11_types_29->find_type(etn)) >= 0
+                && symbols::sym_types(self->wire.sym)->types[eti].kind == 5) {
                 return ps_fail(self->wire.sup, source::ct_internf(
                          "'%s' has no member '%s'",
                          qv, (*ast::arena_node(self->wire.arena, n)).text2));
@@ -5149,6 +5166,8 @@ static int pp_name_value(struct Expr *self, int n, int id_line, int id_col)
                                     gtp = source::ct_intern_len(
                                               gsrc + gw0, gb - gw0 + 1);
                                     if (!gtp) return ps_fail(self->wire.sup, "out of memory");
+                                    struct TypeTable *w11_types_30 = symbols::sym_types(self->wire.sym);
+                                    
                                     if ((gtp1 > gtp0
                                          && gtp1 - gtp0 == (int)strlen(gtp)
                                          && strncmp(gsrc + gtp0, gtp,
@@ -5163,7 +5182,7 @@ static int pp_name_value(struct Expr *self, int n, int id_line, int id_col)
                                         || strcmp(gtp, "signed") == 0
                                         || strcmp(gtp, "unsigned") == 0
                                         || strcmp(gtp, "_Bool") == 0
-                                        || symbols::sym_type_find(self->wire.sym, gtp) >= 0
+                                        || w11_types_30->find_type(gtp) >= 0
                                         || symbols::sym_adt_find_struct(self->wire.sym, gtp) >= 0
                                         || symbols::sym_adt_find_trait(self->wire.sym, gtp) >= 0
                                         || symbols::sym_alias_find(self->wire.sym, gtp) >= 0)

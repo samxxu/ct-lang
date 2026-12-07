@@ -945,7 +945,9 @@ impl MapBuildOps for MapBuild {
             tname = source::ct_intern_len(lex::ts_text_ptr(&self->stream),
                                                  lex::ts_text_len(&self->stream));
             if (!tname) return ps_fail(self->sup, "out of memory");
-            rtrait_t = symbols::sym_type_resolve_text(self->sym, tname);
+            struct BareTable *w11_bares_35 = symbols::sym_bares(self->sym);
+            
+            rtrait_t = w11_bares_35->resolve_type_text(tname);
             if (!rtrait_t) return -1;
             rtrait = rtrait_t;
         }

@@ -1404,12 +1404,16 @@ impl ParseDeclOps for ct_ParseDecl {
                 cn = source::ct_intern(full);
             }
             if (!cn) { rc = ps_fail(self->p->wire.sup, "out of memory"); goto done; }
-            if (symbols::sym_type_find(self->p->wire.sym, cn) < 0 && symbols::sym_adt_find_trait(self->p->wire.sym, cn) < 0
+            struct TypeTable *w11_types_37 = symbols::sym_types(self->p->wire.sym);
+            
+            if (w11_types_37->find_type(cn) < 0 && symbols::sym_adt_find_trait(self->p->wire.sym, cn) < 0
                 && symbols::sym_adt_find_struct(self->p->wire.sym, cn) < 0) {
                 if (has_as) { rc = ps_fail(self->p->wire.sup, "the imported unit does not export that name"); goto done; }
                 goto done;                       /* a unit with no such type: no alias */
             }
-            if (symbols::sym_type_add_alias(self->p->wire.sym, alias, cn) != 0) {
+            struct BareTable *w11_bares_38 = symbols::sym_bares(self->p->wire.sym);
+            
+            if (w11_bares_38->add_alias(alias, cn) != 0) {
                 rc = ps_fail(self->p->wire.sup, symbols::sym_scope_last_error(self->p->wire.sym));
                 goto done;
             }
@@ -2820,7 +2824,9 @@ static int pim_inherent(struct Parser *self, const char *tname, int impl_line,
     *node_out = NO_NODE;
     if (lex::ts_peek(&self->wire.stream) != T_PUNCT
         || !lex::ts_tok_is(&self->wire.stream, "{")) return 0;
-    rinh = symbols::sym_type_resolve_text(self->wire.sym, tname);
+        struct BareTable *w11_bares_39 = symbols::sym_bares(self->wire.sym);
+        
+    rinh = w11_bares_39->resolve_type_text(tname);
     if (!rinh) { *node_out = -1; return 1; }
     si_inh = symbols::sym_adt_find_struct(self->wire.sym, rinh);
     if (si_inh >= 0) {
@@ -2959,7 +2965,9 @@ static int pfun_tparams(struct Parser *self, char **tparam_out, const char **bou
                                                lex::ts_text_len(&self->wire.stream));
             if (!raw) return ps_fail(self->wire.sup, "out of memory");
             ps_lex_next(self->wire.sup);
-            bound = symbols::sym_type_resolve_text(self->wire.sym, raw);
+            struct BareTable *w11_bares_40 = symbols::sym_bares(self->wire.sym);
+            
+            bound = w11_bares_40->resolve_type_text(raw);
             if (!bound) return ps_fail(self->wire.sup, "out of memory");
             bi = symbols::sym_adt_find_trait(self->wire.sym, bound);
             if (bi < 0 && strcmp(bound, "Drop") != 0 && strcmp(bound, "Handback") != 0)
@@ -3313,7 +3321,9 @@ static int pii_use_clause(struct Parser *self, const char **use, int *ti,
             *use = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
                                                lex::ts_text_len(&self->wire.stream));
             if (!*use) return ps_fail(self->wire.sup, "out of memory");
-            ruse = symbols::sym_type_resolve_text(self->wire.sym, (*use));
+            struct BareTable *w11_bares_41 = symbols::sym_bares(self->wire.sym);
+            
+            ruse = w11_bares_41->resolve_type_text((*use));
             if (!ruse) return -1;
             *use = ruse;
             *ti = symbols::sym_adt_find_trait(self->wire.sym, (*use));
@@ -4641,12 +4651,14 @@ impl ParseOps for Parser {
             qname = ps_ns_decl_text(self->wire.sup, name);
             if (!qname) return ps_fail(self->wire.sup, "out of memory");
             if (ps_claim_type_name(self->wire.sup, name, qname, 1) != 0) return -1;
-            ti = symbols::sym_type_find(self->wire.sym, qname);
-            if (ti >= 0 && symbols::sym_types_of(self->wire.sym)->types[ti].kind == 5)
+            struct TypeTable *w11_types_42 = symbols::sym_types(self->wire.sym);
+            
+            ti = w11_types_42->find_type(qname);
+            if (ti >= 0 && symbols::sym_types(self->wire.sym)->types[ti].kind == 5)
                 return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
                     source::ct_scratch_fmt("duplicate enum '%s'", name),
                     ps_path());
-            if (ti >= 0 && symbols::sym_types_of(self->wire.sym)->types[ti].kind == 7)
+            if (ti >= 0 && symbols::sym_types(self->wire.sym)->types[ti].kind == 7)
                 return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
                     source::ct_scratch_fmt("duplicate ADT '%s'", name),
                     ps_path());
@@ -4753,11 +4765,13 @@ impl ParseOps for Parser {
         if (!(*ast::arena_node(self->wire.arena, s)).text3) return ps_fail(self->wire.sup, "out of memory");
         (*ast::arena_node(self->wire.arena, s)).d = is_pub;
         if (name[0]) {
+        struct TypeTable *w11_types_43 = symbols::sym_types(self->wire.sym);
+        
             /* the pre-scan and the real member list must agree; if they ever
                do not, the parsed form wins and the table follows it */
-            ti = symbols::sym_type_find(self->wire.sym, qname);
-            if (ti >= 0 && symbols::sym_types_of(self->wire.sym)->types[ti].kind != (is_adt ? 7 : 5))
-                symbols::sym_types_of(self->wire.sym)->types[ti].kind = is_adt ? 7 : 5;
+            ti = w11_types_43->find_type(qname);
+            if (ti >= 0 && symbols::sym_types(self->wire.sym)->types[ti].kind != (is_adt ? 7 : 5))
+                symbols::sym_types(self->wire.sym)->types[ti].kind = is_adt ? 7 : 5;
         }
         if (is_adt) {
             if (has_value)
@@ -4871,7 +4885,9 @@ impl ParseOps for Parser {
                        with the alias resolve back to the ADT row. */
                     tgt = source::ct_internf("struct %s", adts[adi].full);
                     if (!tgt) return ps_fail(self->wire.sup, "out of memory");
-                    symbols::sym_type_set_target(self->wire.sym, qname, tgt);
+                    struct TypeTable *w11_types_44 = symbols::sym_types(self->wire.sym);
+                    
+                    w11_types_44->set_type_target(qname, tgt);
                 }
             }
             return t;
@@ -5006,9 +5022,11 @@ impl ParseOps for Parser {
            abstract declarator `int (*)(int, int)`, so a field of that alias
            would otherwise look like an opaque typedef (D-2) */
         if (ps_add_type(self->wire.sup, qname, strstr(typebuf, "(*") ? 4 : 2) != 0) return -1;
+        struct TypeTable *w11_types_45 = symbols::sym_types(self->wire.sym);
+        
         /* V29-4: keep the spelling so an alias used as a subscript base or a
            callee resolves to its real type, not to the alias name. */
-        symbols::sym_type_set_target(self->wire.sym, qname, typebuf);
+        w11_types_45->set_type_target(qname, typebuf);
         return t;
     }
 
@@ -5058,7 +5076,7 @@ impl ParseOps for Parser {
             }
         }
         save_ntraits = symbols::sym_adt_of(self->wire.sym)->ntraits;
-        save_ntype = symbols::sym_types_of(self->wire.sym)->ntype;
+        save_ntype = symbols::sym_types(self->wire.sym)->ntype;
         save_nnode = ast::arena_nnode(self->wire.arena);
         qname = ps_ns_decl_text(self->wire.sup, name);
         if (!qname) return ps_fail(self->wire.sup, "out of memory");
@@ -5159,7 +5177,7 @@ impl ParseOps for Parser {
            no dispatch row and no type entry. */
         if (discard) {
             symbols::sym_adt_of(self->wire.sym)->ntraits = save_ntraits;
-            symbols::sym_types_of(self->wire.sym)->ntype = save_ntype;
+            symbols::sym_types(self->wire.sym)->ntype = save_ntype;
             /* no node from a discarded declaration may survive: literal ids
                and instance tags are arena indices, so a stray N_PARAM would
                shift every later unit's generated C. */
@@ -5202,10 +5220,12 @@ impl ParseOps for Parser {
         if (!tname) return ps_fail(self->wire.sup, "out of memory");
         ps_lex_next(self->wire.sup);
         if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "<")) {
+        struct BareTable *w11_bares_46 = symbols::sym_bares(self->wire.sym);
+        
             /* S1a-0 C2p-3: the receiver spelling is a pool text, so a
                2000-byte struct/trait name survives the resolver. The encoded
                generic-trait name still uses the trait helper's own row. */
-            rtrait = symbols::sym_type_resolve_text(self->wire.sym, tname);
+            rtrait = w11_bares_46->resolve_type_text(tname);
             if (!rtrait) return -1;
             ti = symbols::sym_adt_find_trait(self->wire.sym, rtrait);
             if (ti < 0 || symbols::sym_adt_of(self->wire.sym)->traits[ti].ntparams == 0)
@@ -5220,7 +5240,9 @@ impl ParseOps for Parser {
                 if (!rtrait) return ps_fail(self->wire.sup, "out of memory");
             }
         } else {
-            rtrait = symbols::sym_type_resolve_text(self->wire.sym, tname);
+        struct BareTable *w11_bares_47 = symbols::sym_bares(self->wire.sym);
+        
+            rtrait = w11_bares_47->resolve_type_text(tname);
             if (!rtrait) return -1;
             ti = symbols::sym_adt_find_trait(self->wire.sym, rtrait);
         }
@@ -5247,7 +5269,9 @@ impl ParseOps for Parser {
         sname = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
                                              lex::ts_text_len(&self->wire.stream));
         if (!sname) return ps_fail(self->wire.sup, "out of memory");
-        rstruct = symbols::sym_type_resolve_text(self->wire.sym, sname);
+        struct BareTable *w11_bares_48 = symbols::sym_bares(self->wire.sym);
+        
+        rstruct = w11_bares_48->resolve_type_text(sname);
         if (!rstruct) return -1;
         /* the struct must exist (a forward declaration is enough); an undefined
            one is reported at the body's `{`, like L2, and the body is skipped so
@@ -5263,8 +5287,10 @@ impl ParseOps for Parser {
             if (ps_skip_body(self->wire.sup) != 0) return -1;
             return NO_NODE;
         }
-        type_index = symbols::sym_type_find(self->wire.sym, rstruct);
-        if (type_index >= 0 && symbols::sym_types_of(self->wire.sym)->types[type_index].kind == 1) {
+        struct TypeTable *w11_types_49 = symbols::sym_types(self->wire.sym);
+        
+        type_index = w11_types_49->find_type(rstruct);
+        if (type_index >= 0 && symbols::sym_types(self->wire.sym)->types[type_index].kind == 1) {
             stype = source::ct_internf("struct %s", rstruct);
             if (!stype) return ps_fail(self->wire.sup, "out of memory");
         } else {
@@ -5440,8 +5466,10 @@ impl ParseOps for Parser {
             if (!stype) return ps_fail(self->wire.sup, "out of memory");
             type_is_pub = adts[adt].is_pub;
         } else {
-            type_index = symbols::sym_type_find(self->wire.sym, rname);
-            if (type_index >= 0 && symbols::sym_types_of(self->wire.sym)->types[type_index].kind == 1) {
+        struct TypeTable *w11_types_50 = symbols::sym_types(self->wire.sym);
+        
+            type_index = w11_types_50->find_type(rname);
+            if (type_index >= 0 && symbols::sym_types(self->wire.sym)->types[type_index].kind == 1) {
                 stype = source::ct_internf("struct %s", rname);
                 if (!stype) return ps_fail(self->wire.sup, "out of memory");
             } else {
@@ -6503,7 +6531,9 @@ pub int parser_parse_use_list(struct Parser *self, int sindex)
     if (sindex < 0) return ps_fail(self->wire.sup, "unknown struct in 'use'");
     for (;;) {
         if (lex::ts_peek(&self->wire.stream) != T_ID) return ps_fail(self->wire.sup, "expected a trait name");
-        tname = symbols::sym_type_resolve_text(self->wire.sym, source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream), lex::ts_text_len(&self->wire.stream)));
+        struct BareTable *w11_bares_51 = symbols::sym_bares(self->wire.sym);
+        
+        tname = w11_bares_51->resolve_type_text(source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream), lex::ts_text_len(&self->wire.stream)));
         if (!tname) return ps_fail(self->wire.sup, "out of memory");
         uti = symbols::sym_adt_find_trait(self->wire.sym, tname);
         if (uti >= 0 && symbols::sym_adt_of(self->wire.sym)->traits[uti].is_static)

@@ -245,8 +245,10 @@ static const char *bc_forward_ptr_tag(struct Program *prog, struct Symbols *sym,
     si = bc_forward_struct_row(prog, sym, base);
     if (si < 0) return type;
     name = symbols::sym_adt_struct_at(sym, si)->name;
-    ti = symbols::sym_type_find(sym, name);
-    if (ti < 0 || symbols::sym_types_of(sym)->types[ti].kind != 1)
+    struct TypeTable *w11_types_60 = symbols::sym_types(sym);
+    
+    ti = w11_types_60->find_type(name);
+    if (ti < 0 || symbols::sym_types(sym)->types[ti].kind != 1)
         return type;                    /* union / enum rows keep their keyword */
     return program::prog_fmt("struct %s %s", name, rest);
 }
