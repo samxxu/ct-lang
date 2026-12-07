@@ -3636,6 +3636,46 @@ pub int parser_parse_anon_member(struct Parser *self);
 pub int parser_parse_field_def(struct Parser *self);
 pub int parser_parse_use_list(struct Parser *self, int sindex);
 
+/* `struct S { ... } use T, U;`: the named traits join the struct's use list
+   and must already be defined.  The union form has no vptr to append, so it
+   rejects `use` outright.  The W12 split moves this tail out of
+   `parse_record_def`, which keeps the record parser under the W6 250-line
+   cap without changing a diagnostic or the emitted C. */
+static int parser_record_use_clause(struct Parser *self, int is_union,
+                                    const char *name, const char *qname,
+                                    int brace_line, int brace_col)
+{
+    if (is_union && lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "use"))
+        return ps_fail(self->wire.sup, "a union cannot use a trait");
+    if (!is_union && lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "use")) {
+        ps_lex_next(self->wire.sup);
+        struct AdtTable *w11_adt_203 = symbols::sym_adt(self->wire.sym);
+        if (qname[0] && parser_parse_use_list(self, w11_adt_203->find_struct(qname)) != 0) return -1;
+        /* every trait named in `use` must already be defined (the built-in
+           Drop never joins the list); L2 reports the first miss at the
+           struct's '{', so the remembered position is what is used here */
+        if (qname[0]) {
+            int si3, ui3;
+            struct AdtTable *w11_adt_204 = symbols::sym_adt(self->wire.sym);
+            si3 = w11_adt_204->find_struct(qname);
+            if (si3 >= 0) {
+            struct AdtTable *w11_adt_205 = symbols::sym_adt(self->wire.sym);
+                for (ui3 = 0; ui3 < w11_adt_205->struct_at(si3)->nuse; ui3++) {
+                struct AliasTable *w11_aliases_206 = symbols::sym_aliases(self->wire.sym)->table;
+                struct AdtTable *w11_adt_207 = symbols::sym_adt(self->wire.sym);
+                    if (w11_aliases_206->find_trait(w11_adt_207->struct_at(si3)->use[ui3]) < 0)
+                        return diag::ct_sem_error(source::pos_new(brace_line, brace_col),
+                            source::ct_scratch_fmt(
+                                "struct '%s' uses undefined trait '%s'",
+                                name, w11_adt_207->struct_at(si3)->use[ui3]),
+                            ps_path());
+                }
+            }
+        }
+    }
+    return 0;
+}
+
 impl ParseOps for Parser {
 
     /* Phase 33 S6: read one impl-pattern argument without `parse_type`. A bare
@@ -4575,34 +4615,10 @@ impl ParseOps for Parser {
         self->state.cur_record = "";
         self->wire.ex->slices.instantiate->in_generic_tparam = 0;
         self->wire.ex->slices.instantiate->in_generic_ntparam = 0;
-        if (is_union && lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "use"))
-            return ps_fail(self->wire.sup, "a union cannot use a trait");
-        if (!is_union && lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "use")) {
-            ps_lex_next(self->wire.sup);
-            struct AdtTable *w11_adt_203 = symbols::sym_adt(self->wire.sym);
-            if (qname[0] && parser_parse_use_list(self, w11_adt_203->find_struct(qname)) != 0) return -1;
-            /* every trait named in `use` must already be defined (the built-in
-               Drop never joins the list); L2 reports the first miss at the
-               struct's '{', so the remembered position is what is used here */
-            if (qname[0]) {
-                int si3, ui3;
-                struct AdtTable *w11_adt_204 = symbols::sym_adt(self->wire.sym);
-                si3 = w11_adt_204->find_struct(qname);
-                if (si3 >= 0) {
-                struct AdtTable *w11_adt_205 = symbols::sym_adt(self->wire.sym);
-                    for (ui3 = 0; ui3 < w11_adt_205->struct_at(si3)->nuse; ui3++) {
-                    struct AliasTable *w11_aliases_206 = symbols::sym_aliases(self->wire.sym)->table;
-                    struct AdtTable *w11_adt_207 = symbols::sym_adt(self->wire.sym);
-                        if (w11_aliases_206->find_trait(w11_adt_207->struct_at(si3)->use[ui3]) < 0)
-                            return diag::ct_sem_error(source::pos_new(brace_line, brace_col),
-                                source::ct_scratch_fmt(
-                                    "struct '%s' uses undefined trait '%s'",
-                                    name, w11_adt_207->struct_at(si3)->use[ui3]),
-                                ps_path());
-                    }
-                }
-            }
-        }
+        if (parser_record_use_clause(self, is_union, name, qname,
+                                     brace_line, brace_col) != 0)
+            return -1;
+
         if (qname[0]) {
         struct AdtTable *w11_adt_208 = symbols::sym_adt(self->wire.sym);
             int di = w11_adt_208->find_struct(qname);

@@ -39,6 +39,8 @@ Commands:
     python3 tools/module_check.py --externals --leaves Lexer,Arena,Symbols
                                     # generated-header external functions
                                     # (D-045; counts bootstrap/ct-ast/<leaf>.h)
+                                    # cap + tools/ref1-externals-baseline.tsv
+                                    # only-down ratchet (D-052 W12)
     python3 tools/module_check.py --exports --max 3 --facade-max 10
                                     # module.toml exports: facade/family count
     python3 tools/module_check.py --two-instance [--fixture-dir DIR]
@@ -736,6 +738,11 @@ def check_opaque(root, leaves, caps=None):
 
 
 DEFAULT_EXTERNALS_CAPS = {"Lexer": 6, "Arena": 5, "Symbols": 10}
+# D-052 W12: the exception is gone; the only-down baseline lives beside the
+# other REF-1 ratchets. A row is a ceiling and a floor at once: growing over
+# it is red, and a drop below it is red until the row is lowered in the same
+# commit (so the *next* rise is red against the new value).
+EXTERNALS_BASELINE = os.path.join("tools", "ref1-externals-baseline.tsv")
 # A generated header writes one declaration per line; a field of function
 # pointer type has `(*` before the name and is data, not an entry.
 HEADER_DECL_RE = re.compile(
@@ -767,13 +774,17 @@ def header_externals(path):
     return names
 
 
-def check_externals(headers_dir, leaves, caps=None):
+def check_externals(headers_dir, leaves, caps=None, baselines=None):
     """D-045: each opaque leaf's generated header carries <= its cap entries.
 
     The count is the generated header, not the `--opaque` method surface: a
     leaf can have six trait methods and still export forty free accessors.
+    D-052 W12 adds the only-down baseline: the cap is the D-045 target and the
+    baseline is the frozen actual value; a rise over either is red, and a
+    drop below the baseline is red until the baseline itself is lowered.
     """
     caps = DEFAULT_EXTERNALS_CAPS if caps is None else caps
+    baselines = {} if baselines is None else baselines
     errors = []
     counts = {}
     for leaf in leaves:
@@ -788,7 +799,33 @@ def check_externals(headers_dir, leaves, caps=None):
         if cap is not None and len(names) > cap:
             errors.append("%s header externals %d > %d"
                           % (leaf, len(names), cap))
+        base = baselines.get(leaf)
+        if base is not None:
+            if len(names) > base:
+                errors.append("%s header externals %d > baseline %d "
+                              "(D-052 only-down)" % (leaf, len(names), base))
+            elif len(names) < base:
+                errors.append("%s header externals %d < baseline %d: lower "
+                              "the baseline to %d in the same commit "
+                              "(D-052 only-down)"
+                              % (leaf, len(names), base, len(names)))
     return errors, counts
+
+
+def load_externals_baseline(path):
+    """Rows `<leaf> <count>`; `#` comments and blank lines are skipped."""
+    rows = {}
+    with open(path, encoding="utf-8") as fh:
+        for lineno, raw in enumerate(fh, 1):
+            line = raw.split("#", 1)[0].strip()
+            if not line:
+                continue
+            parts = line.split()
+            if len(parts) != 2 or not parts[1].isdigit():
+                raise ConfigError("%s:%d: expected `<leaf> <count>`"
+                                  % (path, lineno))
+            rows[parts[0]] = int(parts[1])
+    return rows
 
 
 TYPES_TSV = os.path.join("selfhost", "types.tsv")
@@ -1072,6 +1109,11 @@ CONSTRUCT_RE = re.compile(
 ASSERT_RE = re.compile(r"\b(?:if|assert)\s*\(")
 REAL_RE = re.compile(r"TWO-INSTANCE-REAL:\s*([A-Za-z_]\w*)")
 NEW_RE = re.compile(r"\bsymbols_new\s*\(")
+# D-053 W12: the Symbols host and the five sessions it owns are the types whose
+# two-instance proof is a *construction* (two `symbols_new` hosts), not two
+# aliases of one singleton. Their fixtures must carry the REAL marker.
+REAL_REQUIRED = frozenset(("Symbols", "TmplReg", "InstReg", "ImplReg",
+                           "AdtReg", "AliasExport"))
 
 
 def check_two_instance(root, fixture_dir=TWO_INSTANCE_DIR):
@@ -1105,6 +1147,10 @@ def check_two_instance(root, fixture_dir=TWO_INSTANCE_DIR):
             errors.append("%s: missing `TWO-INSTANCE: %s` marker"
                           % (rel, name))
         real = REAL_RE.search(text)
+        if name in REAL_REQUIRED and real is None:
+            errors.append("%s: missing `TWO-INSTANCE-REAL: %s` marker (D-053 "
+                          "W12: the host must construct two instances)"
+                          % (rel, name))
         if real:
             if real.group(1) != name:
                 errors.append("%s: TWO-INSTANCE-REAL names %s, expected %s"
@@ -1455,12 +1501,12 @@ def selftest():
     # 7. --two-instance: every value/session/host type has a fixture that
     # constructs two instances/handles and asserts one invariant; a row type
     # needs none.  A missing fixture, one construction, or no assertion is red.
-    def write_two_tree(root, fixtures):
+    def write_two_tree(root, fixtures, types=None):
         os.makedirs(os.path.join(root, "selfhost"), exist_ok=True)
         with open(os.path.join(root, TYPES_TSV), "w", encoding="utf-8") as fh:
-            fh.write("lex\tTokenStream\tsession\n"
-                     "lex\tLexer\thost\n"
-                     "program\tRow\trow\n")
+            fh.write(types or ("lex\tTokenStream\tsession\n"
+                               "lex\tLexer\thost\n"
+                               "program\tRow\trow\n"))
         d = os.path.join(root, "test", "ast", "two_instance")
         os.makedirs(d, exist_ok=True)
         for name, text in fixtures.items():
@@ -1545,6 +1591,25 @@ def selftest():
         if not any("TokenStream" in e and "two symbols_new" in e for e in errors):
             fails.append("two-instance real single host: expected red")
 
+    # D-053 W12: a required real host without the marker is red even when its
+    # fixture otherwise looks like two constructions.
+    no_real = (
+        "/* TWO-INSTANCE: Symbols */\n"
+        "static int one(void)\n"
+        "{\n"
+        "    struct Symbols *a = symbols_new();\n"
+        "    struct Symbols *b = symbols_new();\n"
+        "    if (!a || !b || a->regs == b->regs) return 1;\n"
+        "    return 0;\n"
+        "}\n")
+    with tempfile.TemporaryDirectory() as root:
+        write_two_tree(root, {"Symbols.ct": no_real},
+                       types="symbols\tSymbols\thost\n")
+        errors, _ = check_two_instance(root, "test/ast/two_instance")
+        if not any("Symbols" in e and "TWO-INSTANCE-REAL" in e
+                   for e in errors):
+            fails.append("two-instance missing real marker: expected red")
+
     # 7. generated-header externals (D-045): the header's declarations are
     # counted, a function-pointer struct field is not an entry, and the cap is
     # red over and green at it.
@@ -1576,6 +1641,22 @@ def selftest():
         errors, _ = check_externals(hdir, ["Arena"], {})
         if not any("generated header for Arena is missing" in e for e in errors):
             fails.append("externals missing header: expected red")
+        # D-052 W12: the only-down baseline is a ceiling *and* a floor.
+        errors, _ = check_externals(hdir, ["Lexer"], {"Lexer": 5},
+                                    {"Lexer": 5})
+        if errors:
+            fails.append("externals at baseline: expected green, got %s"
+                         % errors[0])
+        errors, _ = check_externals(hdir, ["Lexer"], {"Lexer": 5},
+                                    {"Lexer": 4})
+        if not any("Lexer header externals 5 > baseline 4" in e
+                   for e in errors):
+            fails.append("externals over baseline: expected red")
+        errors, _ = check_externals(hdir, ["Lexer"], {"Lexer": 5},
+                                    {"Lexer": 6})
+        if not any("Lexer header externals 5 < baseline 6" in e
+                   for e in errors):
+            fails.append("externals stale baseline: expected red")
 
     if fails:
         for f in fails:
@@ -1584,7 +1665,8 @@ def selftest():
     print("module_check: selftest ok (legacy dir, undeclared import, cycle "
           "pin, types.tsv real list/kind/mutual inclusion, empty-shell "
           "negatives, 13-field row exemption, missing --type red, opaque "
-          "leaf, exports cap, header externals cap)")
+          "leaf, exports cap, header externals cap/baseline, two-instance "
+          "real marker)")
     return 0
 
 
@@ -1608,6 +1690,7 @@ def main(argv=None):
     ap.add_argument("--type", action="append", default=[])
     ap.add_argument("--opaque", action="store_true")
     ap.add_argument("--externals", action="store_true")
+    ap.add_argument("--externals-baseline", default=EXTERNALS_BASELINE)
     ap.add_argument("--headers", default="")
     ap.add_argument("--leaves", default="")
     ap.add_argument("--exports", action="store_true")
@@ -1686,17 +1769,32 @@ def main(argv=None):
         headers = args.headers or os.path.join(args.root, "bootstrap", "ct-ast")
         caps = {leaf: DEFAULT_EXTERNALS_CAPS[leaf] for leaf in leaves
                 if leaf in DEFAULT_EXTERNALS_CAPS}
-        errors, counts = check_externals(headers, leaves, caps or None)
+        try:
+            baselines = load_externals_baseline(args.externals_baseline)
+        except FileNotFoundError:
+            print("module_check: externals baseline missing: %s"
+                  % args.externals_baseline, file=sys.stderr)
+            return 2
+        except ConfigError as exc:
+            print("module_check: " + str(exc), file=sys.stderr)
+            return 2
+        errors, counts = check_externals(headers, leaves, caps or None,
+                                         baselines)
         if args.json:
             emit_json(tool=TOOL, mode="externals", headers=headers,
-                      counts=counts, violations=errors)
+                      counts=counts, baselines=baselines, violations=errors)
         else:
             for leaf in leaves:
                 cap = DEFAULT_EXTERNALS_CAPS.get(leaf)
+                base = baselines.get(leaf)
+                suffix = ""
+                if cap is not None:
+                    suffix += " (cap %d)" % cap
+                if base is not None:
+                    suffix += " baseline %d" % base
                 if leaf in counts:
                     print("module_check: %-8s externals %3d%s"
-                          % (leaf, counts[leaf],
-                             "" if cap is None else " (cap %d)" % cap))
+                          % (leaf, counts[leaf], suffix))
         for e in errors:
             print("module_check: FAIL: " + e, file=sys.stderr)
         return 1 if errors else 0
