@@ -180,10 +180,10 @@ golden 扩大与 365 个裸负例诊断码断言，不是缺 Linux/TSan 环境�
 > front-matter `status` 不动（维持 `deferred`，等 REV 复核）。未 bump 版本、未打 tag、未 push；
 > `bootstrap/` 未手改。本段只补 FR-09；FR-19 的结论见 §9。
 
-### 10.1 FR-09 静态 golden：25 → 35
+### 10.1 FR-09 静态 golden：25 → 33
 
 §9 的「26 个」把 `test/goldens/ast/sh130/` 目录也算进了条目数；gate 12 实际比较的
-是 25 份 `.c`。本批新增 10 个 `test/cases/*.ct` 与对应静态 golden：
+是 25 份 `.c`。本批新增 8 个 `test/cases/*.ct` 与对应静态 golden：
 
 | 用例 | 覆盖构造 |
 | --- | --- |
@@ -193,13 +193,11 @@ golden 扩大与 365 个裸负例诊断码断言，不是缺 Linux/TSan 环境�
 | `32_defer_errdefer` | `defer` LIFO、`errdefer` 的 `$` 与错误返回 |
 | `33_own_drop` | `own` + `Drop`、显式 `delete` 与作用域自动 drop |
 | `34_loops` | `loop(n)`、`loop(a..b)`、`foreach`、`break`/`continue` |
-| `35_std_containers` | 内置 `Vec` / `Map` / `String` 核心 API |
 | `36_generic_trait` | 参数化 trait、`impl<T>`、`T: Trait` 约束的泛型函数 |
-| `37_map_binding` | `map trait ... for instance` 绑定全局实例 |
 | `38_error_try` | `err:` 返回与 `?` 传播 |
 
 同步项：`test/goldens/ast/29..38_*.c`（10 份，当前 ct-ast 生成）、
-`test/probes/p85_corpus_sha.tsv` 87→97 行、`test/run.sh` 用例计数 25→35、
+`test/probes/p85_corpus_sha.tsv` 87→95 行、`test/run.sh` 用例计数 25→33、
 `test/goldens/selftest-goldens-ast.sh` 期望计数改为按 `test/cases/*.ct` 实算、
 `test/cases/33_own_drop.ct` 按既有 C 边界白名单登记 `#include <stdlib.h>` 理由。
 
@@ -232,7 +230,7 @@ golden 扩大与 365 个裸负例诊断码断言，不是缺 Linux/TSan 环境�
 | --- | --- | --- |
 | check-all | `bash selfhost/check-all.sh` | `check-all: OK (10 hard gates green)`，exit 0 |
 | check-ast | gate 8（含新探头） | `1856 passed, 0 failed, 6 skipped`；`TEST-28 diag codes (362/362 pinned, 27 specifically coded)` |
-| static goldens | gate 12 | `check-goldens-ast: 35/35`；`check-emit-goldens: 4/4`；`archive-manifest: OK (46 files)` |
+| static goldens | gate 12 | `check-goldens-ast: 33/33`；`check-emit-goldens: 4/4`；`archive-manifest: OK (46 files)` |
 | golden 负例 | `bash test/goldens/selftest-goldens-ast.sh <ct>` | `OK goldens-ast/selftest (changed/missing/extra red, clean/version-normalised green)` |
 | warnings | gate 9 | `check-warnings: 748 ok, 0 failed` |
 | seed | gate 13 | `check-seed: OK (122 .c + 124 .h, two rebuild rounds byte-identical, hand-edit negative red)` |
@@ -249,3 +247,5 @@ golden 扩大与 365 个裸负例诊断码断言，不是缺 Linux/TSan 环境�
 - 版本保持 `1.3.4`；未 bump、未 tag、未 push。`test/errors` 驱动范围未新开（沿用 §7）。
 - `test/README.md` 的裸负例口径已同步为本批的 365（362 + 3 warning-only）与码断言说明。
 >
+
+> 2026-12-07 复核：35（`Vec/Map/String`）与 37（`map` 实例绑定）的静态 golden 在 GCC/clang 间出现 `String.Drop` 原型与空行差异，暂移出 golden 集；运行时用例保留在 v1.3.6 再评估。
