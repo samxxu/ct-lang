@@ -9,6 +9,9 @@
 | 方案 | [2026-12-05-bootstrap-c-quality-review-plan.md](2026-12-05-bootstrap-c-quality-review-plan.md) |
 | 结论 | **有条件接受**：没有复现 P0；发现 **5 个 P1 资源/错误路径问题**、若干 P2 可维护性/可移植性问题。运行质量在最小夹具上正常，但覆盖面不足，不能据此宣称“嵌入式生成质量已证明”。 |
 
+
+> **2026-12-08 处置**：已复核当前 `1.3.7`，5 个 P1 全部仍存在；逐条证据见 [disposition](2026-12-08-bootstrap-c-quality-disposition.md)。
+
 ## 0. 结论摘要
 
 ### 0.1 做对了什么
