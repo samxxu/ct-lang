@@ -12,3 +12,4 @@ selfhost/ct-ast/grammar/StmtScope.h.ct	2	0	2	var_scope,outlives
 selfhost/ct-ast/semantics/Memory.h.ct	2	0	2	mem_own_reserve,mem_mark_owned	mem_expr_alloc,mem_ret_same_struct
 selfhost/ct-ast/semantics/TypeCheck.h.ct	2	0	2	tc_new_node,tc_last_error	tc_fail
 selfhost/ct-ast/ast/Arena.h.ct	3	0	3	arena_nnode,arena_truncate,arena_alloc	
+selfhost/ct-ast/ast/NodeRef.h.ct	3	0	3	noderef_new,noderef_index,noderef_kind	
