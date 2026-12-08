@@ -511,21 +511,34 @@ def check_units(only, verbose):
 # ---------------------------------------------------------------------------
 
 def doc_span(lines, decl_idx):
-    """Start line of the comment block directly above line index `decl_idx`."""
+    """Start line of the comment blocks directly above line index `decl_idx`.
+
+    Adjacent blocks belong to the same doc comment (the inventory's
+    `leading_comments` concatenates them); moving only the last one would
+    leave the earlier text behind and split the documentation.
+    """
     j = decl_idx - 1
-    if j < 0 or not lines[j].strip():
-        return None
-    if lines[j].strip().startswith("//"):
-        while j > 0 and lines[j - 1].strip().startswith("//"):
+    start = None
+    while j >= 0:
+        s = lines[j].strip()
+        if not s:
+            break
+        if s.startswith("//"):
+            while j > 0 and lines[j - 1].strip().startswith("//"):
+                j -= 1
+            start = j
             j -= 1
-        return j
-    if lines[j].strip().endswith("*/"):
-        while j >= 0:
-            if "/*" in lines[j]:
-                return j
+            continue
+        if s.endswith("*/") or s.startswith("*") or s.startswith("/*"):
+            while j >= 0 and "/*" not in lines[j]:
+                j -= 1
+            if j < 0:
+                break
+            start = j
             j -= 1
-        return None
-    return None
+            continue
+        break
+    return start
 
 
 def leading_doc_text(lines, decl_idx):
