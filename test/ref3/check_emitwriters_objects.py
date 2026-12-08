@@ -51,6 +51,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 UNIT = os.path.join(ROOT, "selfhost", "ct-ast")
 EMIT = os.path.join(UNIT, "emit", "EmitWriters.h.ct")
+MODULE = os.path.join(UNIT, "build", "Module.h.ct")
 
 FAILS = []
 PASSES = 0
@@ -341,6 +342,67 @@ EXPECTED_FREE = set(
 
 FREE_TAGS = ("entry", "pure", "callback")
 
+
+# O6 S2 targets: the `Module` free-function hosts. Same shape as stage 1:
+# (struct, trait, slices field, methods). `br_status_code` stays free (it is a
+# pure status decoder and tools/b4_layout_check pins it as `kind == "free"`).
+MODULE_OBJECTS = [
+    ("ct_ModulePaths", "ModulePathOps", "paths", [
+        "pkgroot_note_builtin", "pkgroot_under", "pkgroot_manifest_at",
+        "pkgroot_parent", "pkgroot_cwd", "pkgroot_core",
+        "builtin_provenance_root", "pkgroot_for", "src_validate",
+        "ct_shim_ambiguity", "ct_map_row_live", "ct_unit_shadow_skip",
+        "module_c_boundary_for", "module_leaks_for", "module_cycle_check",
+        "module_io_header_mask_tail", "module_io_first_line",
+        "module_io_call_count", "module_io_first_name"]),
+    ("ct_ModuleScan", "ModuleScanOps", "scan", [
+        "module_lib_scan", "module_find_builtin", "module_is_builtin_unit",
+        "module_base_name", "module_path_dir", "module_resolve_import",
+        "module_scan_forward_type_aliases", "module_src_declares_Box",
+        "module_src_wants_Box", "module_inputs_want_Box"]),
+    ("ct_ModuleLayout", "ModuleLayoutOps", "layout", [
+        "module_assign_layout_owners", "module_inst_layout_owner",
+        "module_struct_header_form", "module_inst_header_form",
+        "module_check_drop_visibility", "module_check_ns_dir",
+        "module_keep_digest", "module_cache_key_of"]),
+    ("ct_ModuleUnits", "ModuleUnitsOps", "units", [
+        "mod_emit_bind", "mod_lu_register", "mod_lu_shadow_warn",
+        "mod_ensure_unit_capacity", "mod_ensure_incdir_capacity",
+        "mod_ensure_unit_dep_capacity", "mod_io_header_mask",
+        "mod_builtin_slot", "mod_builtin_live_for", "mod_write_unit_header",
+        "mod_emit_unit", "ct_pkg_ns_clash", "mod_visible_alias_reaches"]),
+    ("ct_ModuleCc", "ModuleCcOps", "cc", [
+        "module_cc_options", "module_cc_options_free", "module_br_cstd"]),
+    ("ct_ModuleOptions", "ModuleOptionsOps", "options", [
+        "module_br_options", "br_opt_switch", "br_opt_arg", "br_opt_one",
+        "module_br_file_ok"]),
+    ("ct_ModuleBuild", "ModuleBuildOps", "build", [
+        "module_br_lib", "module_br_amalgam"]),
+    ("ct_ModuleLoad", "ModuleLoadOps", "load", [
+        "module_br_prepare", "module_br_load_builtin",
+        "module_br_load_inputs", "module_br_emit", "module_br_cache"]),
+    ("ct_ModuleFinish", "ModuleFinishOps", "finish", [
+        "module_br_trim_builtin", "module_br_copy_shim",
+        "module_br_ar_objects", "module_br_finish"]),
+]
+
+MODULE_FACADES = set([
+    "module_c_boundary_for", "module_cycle_check", "module_find_builtin",
+    "module_io_call_count", "module_io_first_line", "module_io_first_name",
+    "module_io_header_mask_tail", "module_leaks_for", "module_path_dir",
+    "module_scan_forward_type_aliases"])
+
+# The C ABI entries and the one singleton accessor stay free; the old
+# file-level state is gone.
+MODULE_FREE = MODULE_FACADES | set([
+    "ct_module_bind", "ct_module_free_flags", "ct_module_io_mask",
+    "module_get", "br_status_code"])
+
+MODULE_GLOBALS_GONE = [
+    "g_module_legacy_env_warned", "g_module_legacy_path_warned",
+    "g_pkgroot_cwd", "g_pkgroot_core", "g_pkgroot_builtin", "g_units",
+]
+
 BUF_METHODS = ["eb_int", "eb_put", "eb_row", "eb_rows", "eb_str"]
 
 
@@ -506,6 +568,96 @@ def scan_stage1():
         ok("every writer impl block is <=600 lines")
 
     # 8. the recursion stays in one unit: no import cycle in the compiler tree.
+    import_cycle()
+
+
+def scan_stage2():
+    print("== stage 2: Module free-function hosts ==")
+    p = MODULE
+    if not os.path.isfile(p):
+        bad("build/Module.h.ct exists")
+        return
+    ok("build/Module.h.ct exists")
+    src = read(p)
+    code = blank(src)
+
+    m = re.search(r"pub\s+struct\s+ct_ModuleSlices\s*\{(.*?)\n\}", code, re.S)
+    if not m:
+        bad("ct_ModuleSlices is declared")
+    else:
+        ok("ct_ModuleSlices is declared")
+        body = m.group(1)
+        missing = [field for (_, _, field, _) in MODULE_OBJECTS
+                   if not re.search(r"struct\s+ct_Module\w+\s*\*\s*%s\s*;"
+                                    % re.escape(field), body)]
+        if missing:
+            bad("ct_ModuleSlices names every Module writer", ", ".join(missing))
+        else:
+            ok("ct_ModuleSlices names every Module writer (%d)"
+               % len(MODULE_OBJECTS))
+    if re.search(r"static\s+struct\s+ct_ModuleSlices\s+g_mslices\s*;", code):
+        ok("the Module composition record is one unit singleton")
+    else:
+        bad("the Module composition record is one unit singleton")
+
+    defs = free_functions(code)
+    for struct, trait, field, methods in MODULE_OBJECTS:
+        sm = re.search(r"pub\s+struct\s+%s\s*\{(.*?)\}\s*use\s+([^;]+);"
+                       % re.escape(struct), code, re.S)
+        if not sm:
+            bad("%s is declared with `use %s`" % (struct, trait))
+            continue
+        if not re.search(r"void\s*\*\s*m\s*;", sm.group(1)):
+            bad("%s carries the Module back-pointer" % struct)
+        if trait not in sm.group(2):
+            bad("%s uses %s" % (struct, trait))
+            continue
+        names = trait_methods(code, trait)
+        if names is None:
+            bad("%s is declared" % trait)
+            continue
+        if len(names) > 64:
+            bad("%s stays under MAX_METHODS 64" % trait, str(len(names)))
+        missing = [n for n in methods if n not in names]
+        if missing:
+            bad("%s declares its %d methods" % (trait, len(methods)),
+                ", ".join(missing[:6]))
+        else:
+            ok("%s declares its %d methods" % (trait, len(methods)))
+        still_free = [n for n in methods if n in defs]
+        if still_free:
+            bad("%s methods are no longer free functions" % struct,
+                ", ".join(still_free[:6]))
+        else:
+            ok("%s methods are no longer free functions" % struct)
+
+    got = set(defs)
+    extra = sorted(got - MODULE_FREE)
+    missing = sorted(MODULE_FREE - got)
+    if extra:
+        bad("Module free-function residue is only the documented entries",
+            ", ".join(extra[:8]))
+    elif missing:
+        bad("Module free-function residue keeps its documented entries",
+            ", ".join(missing[:8]))
+    else:
+        ok("Module free-function residue is %d entries" % len(MODULE_FREE))
+
+    hits = []
+    for name in MODULE_GLOBALS_GONE:
+        if re.search(r"\b%s\b" % re.escape(name), code):
+            hits.append(name)
+    if hits:
+        bad("the old Module file-level state is gone", ", ".join(hits))
+    else:
+        ok("the old Module file-level state is gone (6 globals)")
+
+    over = ["%s=%d" % (name, lines) for lines, name in impl_spans(code)
+            if lines > 600 and name.endswith("Ops")]
+    if over:
+        bad("every Module writer impl block is <=600 lines", ", ".join(over[:3]))
+    else:
+        ok("every Module writer impl block is <=600 lines")
     import_cycle()
 
 
@@ -679,6 +831,8 @@ def behaviour(work, env):
 
 def structure(stage):
     scan_stage1()
+    if stage >= 2:
+        scan_stage2()
 
 
 def main(argv):
