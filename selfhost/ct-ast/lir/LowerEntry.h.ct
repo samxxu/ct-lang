@@ -11,7 +11,7 @@
  *
  * The lowerer's own units stay where they were; this entry only narrows the
  * build-facing seam.  The plan metadata is still the LModule plan the emitter
- * binds (S3's EmitEntry reads it directly, which is an emit-side consumer of
+ * binds (S3's EntryWriter reads it directly, which is an emit-side consumer of
  * lir and not a build edge).
  *
  * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).

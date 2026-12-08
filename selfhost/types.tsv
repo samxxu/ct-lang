@@ -275,8 +275,7 @@ emit	EmitAlloc	row
 emit	EmitBuf	row
 emit	EmitClosure	row
 emit	DeclWriter	row
-emit	EmitEntry	row
-emit	ct_EmitCtx	session
+emit	EntryWriter	value
 emit	EmitEnv	row
 emit	EmitFail	row
 emit	EmitGeneric	row

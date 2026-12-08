@@ -5,7 +5,7 @@ R5-2 (roadmap §3 W5) splits the two emitter/lowering hosts:
 
   * `Emitter`      -> <=12 fields / <=15 methods, with the field state in
                       `Emit*` records; the writer surface becomes free
-                      functions per writer (`EmitExpr`/`EmitDecl`/...).
+                      functions per writer (`EmitExpr`/`DeclWriter`/...).
   * `LowerSession` -> <=12 fields, with the cursor/loop/flag/walk/table/hook
                       state in `Lower*` records.
 

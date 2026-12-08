@@ -217,8 +217,8 @@ GS = {  # unit file -> short name used in messages
     "emit/EmitterCore.h.ct": "EmitterCore",
     "emit/ShellWriter.h.ct": "ShellWriter",
     "emit/EmitShell.h.ct": "EmitShell",
-    "emit/EmitDecl.h.ct": "EmitDecl",
-    "emit/EmitEntry.h.ct": "EmitEntry",
+    "emit/DeclWriter.h.ct": "DeclWriter",
+    "emit/EntryWriter.h.ct": "EntryWriter",
     "emit/Emitter.h.ct": "Emitter",
     "lir/LModule.h.ct": "LModule",
     "lir/LModuleTypes.h.ct": "LModuleTypes",
@@ -263,7 +263,7 @@ def scan_stage1():
     else:
         bad("lmod_reset preserves the plan across the per-unit reset")
 
-    for name in ("emit/Emitter.h.ct", "emit/EmitEntry.h.ct",
+    for name in ("emit/Emitter.h.ct", "emit/EntryWriter.h.ct",
                  "build/EmitBoundary.h.ct"):
         src = code_of(name) or ""
         if "bind_plan" in src:

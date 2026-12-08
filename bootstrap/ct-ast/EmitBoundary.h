@@ -8,7 +8,7 @@
 #include <stdio.h>
 
 #include "Program.h"
-#include "EmitEntry.h"
+#include "EntryWriter.h"
 
 #include "ct_runtime.h"
 
@@ -319,8 +319,7 @@ struct lir_LowerStmt;
 struct lir_LirExpect;
 struct lir_LowerConfig;
 struct emit_LirPrint;
-struct emit_EmitEntry;
-struct emit_ct_EmitCtx;
+struct emit_EntryWriter;
 struct build_EmitBoundary;
 struct lir_LowerEntry;
 struct build_LowerBoundary;

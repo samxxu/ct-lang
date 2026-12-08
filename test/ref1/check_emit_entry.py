@@ -36,7 +36,7 @@ import re
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-ENTRY = os.path.join(ROOT, "selfhost", "ct-ast", "emit", "EmitEntry.h.ct")
+ENTRY = os.path.join(ROOT, "selfhost", "ct-ast", "emit", "EntryWriter.h.ct")
 BOUNDARY = os.path.join(ROOT, "selfhost", "ct-ast", "build", "EmitBoundary.h.ct")
 MODULE = os.path.join(ROOT, "selfhost", "ct-ast", "build", "Module.h.ct")
 LOWER_ENTRY = os.path.join(ROOT, "selfhost", "ct-ast", "lir", "LowerEntry.h.ct")
@@ -48,35 +48,36 @@ EMIT_CEILING = 0
 LIR_CEILING = 0
 SYMBOLS_CEILING = 0
 
+# REF-3 O3 M4: the entry is an object. These are its method names; the C-product
+# signatures are unchanged and `build/EmitBoundary` owns the bound writer.
 ENTRY_POINTS = [
-    "ct_emit_entry_bind",
-    "ct_emit_entry_plan_reset",
-    "ct_emit_entry_plan_program",
-    "ct_emit_entry_plan_abi",
-    "ct_emit_entry_plan_map",
-    "ct_emit_entry_plan_model",
-    "ct_emit_entry_unit_needs_layer",
-    "ct_emit_entry_unit_dead_builtin",
-    "ct_emit_entry_inst_layout_owner",
-    "ct_emit_entry_program",
-    "ct_emit_entry_header",
-    "ct_emit_entry_map",
-    "ct_emit_entry_model",
-    "ct_emit_entry_unit",
-    "ct_emit_entry_unit_header",
-    "ct_emit_entry_last_error",
-    "ct_emit_entry_error_line",
-    "ct_emit_entry_error_col",
-    "ct_emit_entry_set_path",
-    "ct_emit_entry_bind_units",
-    "ct_emit_entry_bind_io_mask",
-    "ct_emit_entry_clear_builtins",
-    "ct_emit_entry_add_builtin",
-    "ct_emit_entry_no_write",
-    "ct_emit_entry_ntmp",
-    "ct_emit_entry_set_user_trim",
-    "ct_emit_entry_bind_plan",
-    "ct_emit_entry_set_lir_body_hook",
+    "bind",
+    "plan_reset",
+    "plan_program",
+    "plan_abi",
+    "plan_map",
+    "plan_model",
+    "unit_needs_layer",
+    "unit_dead_builtin",
+    "inst_layout_owner",
+    "program",
+    "header",
+    "map",
+    "model",
+    "unit",
+    "unit_header",
+    "last_error",
+    "error_line",
+    "error_col",
+    "set_path",
+    "bind_units",
+    "bind_io_mask",
+    "clear_builtins",
+    "add_builtin",
+    "no_write",
+    "ntmp",
+    "set_user_trim",
+    "set_lir_body_hook",
 ]
 BOUNDARY_POINTS = [
     "emit_boundary_bind",
@@ -88,7 +89,6 @@ BOUNDARY_POINTS = [
     "emit_boundary_unit_needs_layer",
     "emit_boundary_unit_dead_builtin",
     "emit_boundary_inst_layout_owner",
-    "emit_boundary_bind_plan",
     "emit_boundary_program",
     "emit_boundary_header",
     "emit_boundary_map",
@@ -206,7 +206,7 @@ def main(argv):
         return 2
 
     fails = []
-    for path, label in ((ENTRY, "emit/EmitEntry.h.ct"),
+    for path, label in ((ENTRY, "emit/EntryWriter.h.ct"),
                         (BOUNDARY, "build/EmitBoundary.h.ct"),
                         (LOWER_ENTRY, "lir/LowerEntry.h.ct"),
                         (LOWER_BOUNDARY, "build/LowerBoundary.h.ct"),
@@ -216,10 +216,10 @@ def main(argv):
 
     if os.path.isfile(ENTRY):
         entry = read(ENTRY)
-        if not re.search(r"\bpub\s+struct\s+EmitEntry\b", entry):
-            fails.append("EmitEntry has no public struct EmitEntry")
-        if not re.search(r"\bstruct\s+ct_EmitCtx\s*\{", entry):
-            fails.append("EmitEntry has no ct_EmitCtx plan context")
+        if not re.search(r"\bpub\s+struct\s+EntryWriter\b", entry):
+            fails.append("EntryWriter has no public struct EntryWriter")
+        if re.search(r"\bct_EmitCtx\b", re.sub(r"/\*.*?\*/", "", entry, flags=re.S)):
+            fails.append("EntryWriter still has a ct_EmitCtx plan context")
         for fn in ENTRY_POINTS:
             if not re.search(r"\b%s\s*\(" % fn, entry):
                 fails.append("EmitEntry has no %s()" % fn)
@@ -230,14 +230,14 @@ def main(argv):
                     "import grammar::ParseUnit",
                     "import semantics::CheckEntry"):
             if imp not in entry:
-                fails.append("EmitEntry is missing `%s`" % imp)
+                fails.append("EntryWriter is missing `%s`" % imp)
         # The entry owns the plan and may not depend on build.
         if re.search(r"\bimport\s+build::|\bstruct\s+Module\b", entry):
-            fails.append("EmitEntry depends on build (must be a leaf entry)")
+            fails.append("EntryWriter depends on build (must be a leaf entry)")
         # Pure data at the boundary: no build/module type in a public signature.
         for line in public_lines(entry):
             if re.search(r"\bstruct\s+Module\b|\bstruct\s+Emitter\b", line):
-                fails.append("EmitEntry public surface leaks a session: %s"
+                fails.append("EntryWriter public surface leaks a session: %s"
                              % line.strip())
 
     if os.path.isfile(BOUNDARY):
@@ -247,8 +247,8 @@ def main(argv):
         for fn in BOUNDARY_POINTS:
             if not re.search(r"\b%s\s*\(" % fn, boundary):
                 fails.append("EmitBoundary has no %s()" % fn)
-        if "import emit::EmitEntry" not in boundary:
-            fails.append("EmitBoundary does not import emit::EmitEntry")
+        if "import emit::EntryWriter" not in boundary:
+            fails.append("EmitBoundary does not import emit::EntryWriter")
         if re.search(r"\bimport\s+build::Module\b|\bstruct\s+Module\b", boundary):
             fails.append("EmitBoundary may not take a `Module` (pure-data edge)")
 
