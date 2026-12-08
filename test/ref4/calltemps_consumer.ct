@@ -1,0 +1,23 @@
+import ast::CallTemps;
+
+/* REF-4 R4-2: a cross-unit consumer of the seven `CallTemps` entry points.
+   If deleting the source declarations weakens the export surface, this unit
+   either fails to see the prototypes or links against a `static` definition. */
+int main(void)
+{
+    struct ct_ArgTemp *a;
+    struct ct_OutConv *o;
+
+    ast::calltemps_set_nargtemp(3);
+    if (ast::calltemps_nargtemp() != 3) return 1;
+    ast::calltemps_set_noutconv(2);
+    if (ast::calltemps_noutconv() != 2) return 2;
+    a = ast::calltemps_argtemp_at(0);
+    if (!a) return 3;
+    o = ast::calltemps_outconv_at(0);
+    if (!o) return 4;
+    ast::calltemps_reset();
+    if (ast::calltemps_nargtemp() != 0) return 5;
+    if (ast::calltemps_noutconv() != 0) return 6;
+    return 0;
+}
