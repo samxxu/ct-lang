@@ -82,68 +82,6 @@ pub struct TokenStream {
     int cbufcap;
 }
 
-pub struct TokenStream token_stream(struct Lexer *l);
-pub void ts_next(struct TokenStream *ts);
-pub int  ts_peek(struct TokenStream *ts);
-pub void ts_mark(struct TokenStream *ts);
-pub int  ts_reset(struct TokenStream *ts);
-pub int  ts_tok_is(struct TokenStream *ts, const char *s);
-pub int  ts_expect(struct TokenStream *ts, int kind, const char *text);
-pub void ts_span(struct TokenStream *ts, struct Span *out);
-pub int  ts_line(struct TokenStream *ts);
-pub int  ts_col(struct TokenStream *ts);
-pub int  ts_trunc(struct TokenStream *ts);
-pub void ts_clear_trunc(struct TokenStream *ts);
-pub void ts_set_tok(struct TokenStream *ts, int kind);
-
-/* D-045: the token/cursor reads the grammar used to spell as `lex_*`. */
-pub long ts_toknum(struct TokenStream *ts);
-pub int  ts_tokfloat(struct TokenStream *ts);
-pub int  ts_tokovf(struct TokenStream *ts);
-pub int  ts_tokstart(struct TokenStream *ts);
-pub int  ts_lstart(struct TokenStream *ts);
-pub int  ts_bol(struct TokenStream *ts);
-pub int  ts_cur_line(struct TokenStream *ts);
-pub const char *ts_src(struct TokenStream *ts);
-pub int  ts_srclen(struct TokenStream *ts);
-pub int  ts_pos(struct TokenStream *ts);
-pub const char *ts_text_ptr(struct TokenStream *ts);
-pub int  ts_text_len(struct TokenStream *ts);
-pub const char *ts_suffix_ptr(struct TokenStream *ts);
-pub int  ts_suffix_len(struct TokenStream *ts);
-pub struct TokView ts_tokstr(struct TokenStream *ts);
-pub int  ts_tok_prefix(struct TokenStream *ts, const char *s);
-pub int  ts_tok_copy(struct TokenStream *ts, char *out, int cap);
-pub const char *ts_tok_cstr(struct TokenStream *ts);
-pub int  ts_tok_first(struct TokenStream *ts);
-
-/* The session's snapshot/restore and the raw-scan operations.  `save`/`load`
-   replace a hand-written group of fifteen setters; `reset_cursor` is the
-   "start from byte zero" state the import scanner and driver need. */
-/* One-field setters the parser's lookahead/rewind code still spells; the
-   session owns the state, so a field write stays inside this unit. */
-pub void ts_set_pos(struct TokenStream *ts, int v);
-pub void ts_set_line(struct TokenStream *ts, int v);
-pub void ts_set_bol(struct TokenStream *ts, int v);
-pub void ts_set_tokstart(struct TokenStream *ts, int v);
-pub void ts_set_lstart(struct TokenStream *ts, int v);
-pub void ts_set_tokline(struct TokenStream *ts, int v);
-pub void ts_set_toknum(struct TokenStream *ts, long v);
-pub void ts_set_tokfloat(struct TokenStream *ts, int v);
-pub void ts_set_toktrunc(struct TokenStream *ts, int v);
-pub void ts_set_tokovf(struct TokenStream *ts, int v);
-pub void ts_set_tokstr_ptr(struct TokenStream *ts, const char *v);
-pub void ts_set_tokstr_len(struct TokenStream *ts, int v);
-pub void ts_set_toksuffix_ptr(struct TokenStream *ts, const char *v);
-pub void ts_set_toksuffix_len(struct TokenStream *ts, int v);
-pub void ts_set_src(struct TokenStream *ts, const char *v);
-pub void ts_set_srclen(struct TokenStream *ts, int v);
-pub void ts_save(struct TokenStream *ts, struct ct_LexView *out);
-pub void ts_load(struct TokenStream *ts, const struct ct_LexView *in);
-pub void ts_reset_cursor(struct TokenStream *ts);
-pub void ts_skip_byte(struct TokenStream *ts);
-pub void ts_rebind_source(struct TokenStream *ts, const char *src, int len);
-
 pub struct TokenStream token_stream(struct Lexer *l)
 {
     struct TokenStream ts;
@@ -331,6 +269,7 @@ pub void ts_set_tok(struct TokenStream *ts, int kind)
     lex::lex_patch(ts->lex, &v);
 }
 
+/* D-045: the token/cursor reads the grammar used to spell as `lex_*`. */
 pub long ts_toknum(struct TokenStream *ts)
 {
     if (!ts || !ts->lex) return 0;
@@ -494,6 +433,11 @@ pub int ts_tok_first(struct TokenStream *ts)
     return (unsigned char)v->text_ptr[0];
 }
 
+/* The session's snapshot/restore and the raw-scan operations.  `save`/`load`
+   replace a hand-written group of fifteen setters; `reset_cursor` is the
+   "start from byte zero" state the import scanner and driver need. */
+/* One-field setters the parser's lookahead/rewind code still spells; the
+   session owns the state, so a field write stays inside this unit. */
 pub void ts_set_pos(struct TokenStream *ts, int v)
 {
     struct ct_LexView s;
