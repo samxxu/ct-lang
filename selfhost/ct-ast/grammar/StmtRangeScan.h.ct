@@ -27,11 +27,6 @@ pub struct StmtRangeScan {
     int unused;
 }
 
-pub void range_spelling(struct TokenStream *ts, char *out, int cap);
-pub const char *range_spelling_text(struct TokenStream *ts);
-pub int range_bound_value(struct TokenStream *ts, long *out, char *spell, int cap);
-pub int range_bound_value_text(struct TokenStream *ts, long *out, const char **spell);
-
 pub void range_spelling(struct TokenStream *ts, char *out, int cap)
 {
     int i = 0;

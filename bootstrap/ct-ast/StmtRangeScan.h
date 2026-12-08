@@ -357,7 +357,7 @@ struct grammar_StmtRangeScan {
 };
 void ct_grammar_range_spelling(struct lex_TokenStream *, char *, int);
 const char * ct_grammar_range_spelling_text(struct lex_TokenStream *);
-int ct_grammar_range_bound_value(struct lex_TokenStream *, long *, char *, int);
 int ct_grammar_range_bound_value_text(struct lex_TokenStream *, long *, const char * *);
+int ct_grammar_range_bound_value(struct lex_TokenStream *, long *, char *, int);
 
 #endif

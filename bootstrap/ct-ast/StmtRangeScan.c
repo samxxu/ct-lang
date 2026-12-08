@@ -351,10 +351,10 @@ struct cli_Driver;
 
 void ct_grammar_range_spelling(struct lex_TokenStream *, char *, int);
 const char * ct_grammar_range_spelling_text(struct lex_TokenStream *);
-int ct_grammar_range_bound_value(struct lex_TokenStream *, long *, char *, int);
 int ct_grammar_range_bound_value_text(struct lex_TokenStream *, long *, const char * *);
+int ct_grammar_range_bound_value(struct lex_TokenStream *, long *, char *, int);
 
-/* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:35 */
+/* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:30 */
 void ct_grammar_range_spelling(struct lex_TokenStream * ts, char * out, int cap) {
     int i = 0;
     if (ct_lex_ts_peek(ts) == T_NUM)     {
@@ -375,7 +375,7 @@ void ct_grammar_range_spelling(struct lex_TokenStream * ts, char * out, int cap)
         snprintf(out, (size_t)(cap), "%s", "end of file");
     }
 }
-/* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:58 */
+/* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:53 */
 const char * ct_grammar_range_spelling_text(struct lex_TokenStream * ts) {
     const char * t;
     if (ct_lex_ts_peek(ts) == T_NUM)     {
@@ -398,7 +398,7 @@ const char * ct_grammar_range_spelling_text(struct lex_TokenStream * ts) {
     }
     return t;
 }
-/* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:74 */
+/* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:69 */
 int ct_grammar_range_bound_value_text(struct lex_TokenStream * ts, long * out, const char * * spell) {
     const char * text;
     const char * p;
@@ -447,7 +447,7 @@ int ct_grammar_range_bound_value_text(struct lex_TokenStream * ts, long * out, c
     (*out) = v;
     return 0;
 }
-/* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:108 */
+/* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:103 */
 int ct_grammar_range_bound_value(struct lex_TokenStream * ts, long * out, char * spell, int cap) {
     const char * t = "";
     int rc = ct_grammar_range_bound_value_text(ts, out, (&t));
