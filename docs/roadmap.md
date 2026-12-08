@@ -107,15 +107,48 @@
 | `v1-PH-4` | v1.4.0：**trait 成员方法的 C ABI adapter**（不透明句柄 + 自由函数，不暴露 vtable） | ✅ **完成（2026-12-08）**：S0 D-055 + REVIEW 签收；S1 spec/package-guide；S2 标记/hidden bridge/`.abi.c`；S3 `ct_<Trait>Obj` tag dispatch；S4 `abi_adapter.sh` 51 项 + C 消费者；S5 seed/版本 1.4.0/门禁；E4-1…E4-8 见卡 §7 | v1.4.0 | [卡](phases/v1-PH-4/card.md) · [D-055](decisions/D-055.md) · [LANG-58](../issues/lang/lang-58-trait-c-abi-adapter.md) |
 | `REF-1` | **REF-1 selfhost 重构（W0–W6）**：14 模块 / 类型节点 / 叶子不透明 / 颗粒度棘轮 / 四类直读归零；G1 后尾波 W9–W12 已移出 REF-2 | ✅ **完成（带登记例外，2026-12-07，用户选 A）**：G1 交付（2026-12-06）+ R6-2c 完成 + R6-2d 完成；**D-052/D-053 例外已由 REF-2 W12 清偿（2026-12-07）**：Symbols 10、真双实例 30/6、全量 DoD 绿；完成时版本 1.3.3（历史） | —（不 bump） | [工作流](planning/ref1-workstream.md) · [路线](planning/selfhost-refactor-roadmap.md) · [D-040](decisions/D-040.md) · [D-045](decisions/D-045.md) · [D-052](decisions/D-052.md) · [D-053](decisions/D-053.md) · [R6-2c REV](reviews/2026-12-07-ref1-completion-rev.md) |
 | `REF-2` | **v1.3.4 尾波（原 REF-1 W9–W12）**：W9 ADR（D-054）替代 SH-126 B3、W10 22 registry→host/session + 真双实例、W11 74 入口 / 1,565 调用迁移、W12 收口；维护工作流，不新增 phase | ✅ **完成（2026-12-07）**：W9–W12 全交付；D-052 例外移除（Symbols 10 + 只降不升基线）、D-053 真双实例（30/6）；`--externals` 6/5/10、`--two-instance` 30、`--opaque` 6/1/0、14 模块/0 环/直读 0/类型 12/函数 250 全绿 | `v1.3.4`（已发布，tag → `dce379156`） | [REF-2 计划](planning/ref2-v134-plan.md) · [D-054](decisions/D-054.md) · [D-052](decisions/D-052.md) · [D-053](decisions/D-053.md) · [D-045](decisions/D-045.md) |
-| `REF-3` | **OO 单元化**：空壳对象/自由函数宿主/过宽 trait → 对象；先低风险样板；不占 phase、不 bump | ✅ **O1 完成（2026-12-08）**：`PkgInstall` 对象化 M0–M5；`PkgInstall` 10 自由函数 → 0，396 行 fetch → 6 步（≤120 行），`Pkg` 20 → 3 字段；pkg 168 / seed 两轮 / check-all 全绿，lock/报表字节不变 | —（不 bump） | [O1 报告](planning/ref3-o1-report.md) · [O0-b 设计](planning/ref3-o0-b-pkginstall-design.md) · [O0-a 审计](planning/ref3-o0-audit.md) · [计划](planning/ref3-oo-unitization.md) · [SH-137](../issues/selfhost/sh137-oo-unitization.md) |
-| `QUEUE` | **selfhost 单写者队列**：`v1.3.8` → `v1.4.0` → REF-3 O1 → REF-4；同一窗口只一个写者 | 🟨 生效（2026-12-08） | — | [队列](planning/selfhost-writer-queue.md) |
-| `REF-4` | **`pub` 声明去重**：`pub` 定义即契约；只删同文件同签名声明；static 按调用图保留前向声明；不占 phase、不 bump | 🟨 **已排期（2026-12-08）**：R4-0/R4-1 只读先做；源码修改等 REF-3 O1 后 | —（不 bump） | [计划](planning/ref4-pub-declaration-elision.md) · [提案](proposals/ct-pub-declaration-elision.md) |
+| `REF-3` | **OO 单元化**：空壳对象/自由函数宿主/过宽 trait → 对象；先低风险样板；不占 phase、不 bump | ✅ **O1 完成（2026-12-08）**；**O2–O6 已排期**（O2 设计 2027-01-04 起、实现 01-06 起；O3–O6 见排期表） | —（不 bump） | [O1 报告](planning/ref3-o1-report.md) · [O0-b 设计](planning/ref3-o0-b-pkginstall-design.md) · [O0-a 审计](planning/ref3-o0-audit.md) · [计划](planning/ref3-oo-unitization.md) · [SH-137](../issues/selfhost/sh137-oo-unitization.md) |
+| `QUEUE` | **selfhost 单写者队列**：REF-4 → REF-3 O2–O6；同一窗口只一个写者 | 🟨 生效（2026-12-08 排） | — | [队列](planning/selfhost-writer-queue.md) |
+| `REF-4` | **`pub` 声明去重**：`pub` 定义即契约；只删同文件同签名声明；static 按调用图保留前向声明；不占 phase、不 bump | 🟨 **已排期（2026-12-08 排）**：R4-0/R4-1 只读（12-08～12-10）→ R4-2（12-11 起）→ R4-5（2027-01-05 收口） | —（不 bump） | [计划](planning/ref4-pub-declaration-elision.md) · [提案](proposals/ct-pub-declaration-elision.md) |
+| `THREAD-1` | **多线程语言支撑**：只做 move/原子/函数指针+context 契约与探针；线程实现归包 | 🟨 **已排期（2026-12-09 ～ 12-18）**；源码缺口按单写者队列插入 | —（不 bump） | [计划](planning/thread-language-support.md) |
+| `CQ-1` | **生成 C 品位项软门禁**：可读性/前奏/行宽报告 + 只降不升基线；不阻断构建 | 🟨 **已排期（2026-12-09 ～ 12-23；CQ3 12-24）** | —（不 bump） | [计划](planning/generated-c-soft-gates.md) |
+| `JSON-P4` | **JSON 存储 P-4 判据**：外部交接给 JSON 包/Jason 组；Ct 不排期 | ⬜ 外部（2026-12-08 交接） | — | [交接](planning/json-p4-handoff.md) |
 | `HW-1` | **真板 pilot**（REQ-HW-020：真实板卡 + 厂商 HAL + RTOS；含 [TEST-22](../issues/testing/test22-dma-real-transfer-hardware-gated.md) DMA 真实搬运） | ⬜ 外部依赖（无硬件，不阻塞开发） | — | [需求](planning/hardware-readiness-requirements.md) · [TEST-22](../issues/testing/test22-dma-real-transfer-hardware-gated.md) |
 | `HW-2` | **第二厂商真板**（nRF52840 / RP2040 的烧录、调试与电气验证） | ⬜ 外部依赖（无硬件，不阻塞开发） | — | [v0-PH-67 卡](phases/v0-PH-67/card.md) · [TEST-21](../issues/testing/test21-baremetal-renode-stm32f4.md) |
 
 > 硬件类工作统一排在最后（`HW-*`）：无真机时不阻塞、不伪造；模拟器侧能力已在
 > v0-PH-64 / v0-PH-67 交付。TEST-22 归入 `HW-1`。phase-ID 迁移（`v0-PH-*`）是横切任务，
 > 不占 phase 号，见 [blockers](planning/phase-migration-blockers.md)。
+
+## 当前执行排期（2026-12-08 排）
+
+> 依据 [selfhost 单写者队列](planning/selfhost-writer-queue.md)：同一窗口只一个写源码工作流；
+> 只读清单/设计可并行。上一项未收口，下一项不以日期开工。
+
+| 窗口 | 工作流 | 写源码 | 交付 / 闸门 |
+| --- | --- | --- | --- |
+| 2026-12-08 ～ 12-10 | REF-4 R4-0 / R4-1 | 否 | `pub` 声明清单 + S2 验证；R4-1 不过则 R4-2 停工 |
+| 2026-12-11 ～ 12-16 | REF-4 R4-2 | 是 | `CallTemps` 样板；生成 `.h` 仍有 7 原型；跨 unit 绿 |
+| 2026-12-17 ～ 12-18 | REF-4 R4-3 | 是 | `TBuilder` static 样板；互递归/前向引用保留 |
+| 2026-12-21 ～ 12-31 | REF-4 R4-4 | 是 | 按 unit 分批；每批独立提交/回退 |
+| 2027-01-04 ～ 01-05 | REF-4 R4-5 + REF-3 O2 设计 | 是 / 否 | REF-4 收口（seed/check-ast/goldens、无 ABI 变化）；O2 边界设计并行 |
+| 2027-01-06 ～ 01-08 | REF-3 O2 | 是 | `RuntimeAmalgam` → `AmalgamWriter`；逐字节 |
+| 2027-01-11 ～ 01-20 | REF-3 O3 | 是 | `EmitEntry`/`EmitDecl`/`EmitShell` → writer；清 `g_plan` |
+| 2027-01-21 ～ 01-27 | REF-3 O4 | 是 | `TBuilder` → 对象方法 + 子 builder |
+| 2027-01-28 ～ 02-10 | REF-3 O5 | 是 | `Expr`/`Parser`/`Stmt`；内含 3 片 |
+| 2027-02-11 ～ 02-24 | REF-3 O6 | 是 | `EmitWriters`/`Module`；内含 2 片 |
+
+**不进日期排期（阻塞 / 触发式）**：
+
+| 项 | 状态 | 唤醒条件 |
+| --- | --- | --- |
+| [REQ-UNITPARITY-1](planning/requirements-pool.md)（P0） | planned，阻塞 | `battle/unit-parity-1` EDITOR 判决；判决后 3 个工作日内出施工卡 |
+| [REQ-PKG-CSTD-1](planning/requirements-pool.md) C 路 | open，阻塞 | `ct build` 消费包元数据 + 锁 schema 定案 |
+| [REQ-PKG-1](planning/requirements-pool.md) | planned，外部 | ct-pkg 侧 shell `check` 可调用 |
+| [REQ-STD-COVER-1](planning/requirements-pool.md) | planned，外部 | CTPKG 评估结论 |
+| [REQ-ABI-2](planning/requirements-pool.md) | open，触发式 | 下游出现 `#if` 编译期 pin 需求 |
+| [REQ-MEM-1](planning/requirements-pool.md) | dormant | 复评触发 |
+| TEST-22 / HW-1 / HW-2 | deferred | 真板到位 |
 
 > **REF-1（维护工作流，完成（带登记例外）2026-12-07；不占 phase、不 bump；不写「全量 DoD 全绿」/「重构完成」）**：selfhost 重构（14 模块 / 类型-单元 / 叶子不透明 / 颗粒度棘轮）。
 > [路线](planning/selfhost-refactor-roadmap.md) · [方案](planning/selfhost-refactor-plan.md) · [判决](../battle/selfhost-refactor-1/verdict.md) ·
