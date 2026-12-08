@@ -761,7 +761,7 @@ void ct_lex_lex_next(struct lex_Lexer * l) {
 struct lex_Lexer * ct_lex_lexer_get(void) {
     return (&lex_g_lexer);
 }
-/* selfhost/ct-ast/lex/Lexer.h.ct:591 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:586 */
 void ct_lex_lex_init(struct lex_Lexer * l, const char * src, int len) {
     l->cursor.src = src;
     l->cursor.srclen = len;
@@ -782,15 +782,15 @@ void ct_lex_lex_init(struct lex_Lexer * l, const char * src, int len) {
     l->token.toksuffix.len = 0;
     ct_lex_lex_next(l);
 }
-/* selfhost/ct-ast/lex/Lexer.h.ct:613 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:608 */
 int ct_lex_lex_peek(struct lex_Lexer * l) {
     return l->token.tok;
 }
-/* selfhost/ct-ast/lex/Lexer.h.ct:618 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:613 */
 const struct lex_ct_LexView * ct_lex_lex_view(struct lex_Lexer * l) {
     return (&l->view);
 }
-/* selfhost/ct-ast/lex/Lexer.h.ct:623 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:618 */
 void ct_lex_lex_patch(struct lex_Lexer * l, const struct lex_ct_LexView * in) {
     l->cursor.src = in->src;
     l->cursor.srclen = in->srclen;

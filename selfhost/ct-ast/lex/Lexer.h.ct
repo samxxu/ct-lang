@@ -580,11 +580,6 @@ struct Lexer *lexer_get(void)
  * for `peek`; the lifecycle entries are `lexer_get` / `lex_init` / `lex_next`.
  * ------------------------------------------------------------------------- */
 
-pub void lex_init(struct Lexer *l, const char *src, int len);
-pub int  lex_peek(struct Lexer *l);
-pub const struct ct_LexView *lex_view(struct Lexer *l);
-pub void lex_patch(struct Lexer *l, const struct ct_LexView *in);
-
 /* Reset the cursor over a new borrowed buffer. `len` excludes the final NUL
    the caller must provide. The token is read once so a caller may immediately
    peek. */
