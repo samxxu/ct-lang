@@ -25,12 +25,6 @@ pub struct LineIndex {
     int  len;      /* text length the index was built from */
 }
 
-pub void line_index_init(struct LineIndex *ix);
-pub void line_index_free(struct LineIndex *ix);
-pub int line_index_build(struct LineIndex *ix, const char *text, int len);
-pub void line_index_pos(struct LineIndex *ix, int offset, struct Pos *out);
-pub int line_index_offset(struct LineIndex *ix, int ln, int cl);
-
 pub void line_index_init(struct LineIndex *ix)
 {
     ix->starts = 0;
