@@ -20,15 +20,29 @@ import ast::Arena;
 import source::Pos;
 
 namespace grammar;
+/* REF-3 O5b: the old 1,364-line `impl StmtOps for Stmt` is three narrow
+   traits. `StmtOps` keeps the entry/dispatch stage; the one-form-per-method
+   statements and the declaration/expression-statement nodes get their own
+   tables. No block exceeds the 600-line signal. */
 pub trait StmtOps {
     int  is_decl_start(void);
 
     int  parse_block(void);
 
     int  parse_stmt(void);
+}
+
+pub trait StmtFormOps {
+    /* SH-126 B3: one statement form per method; `parse_stmt` is dispatch only. */
+    int  ps_if(void);
+    int  ps_while(void);
+    int  ps_for(void);
+    int  ps_switch(void);
 
     int  parse_branch(void);
+}
 
+pub trait StmtDeclNodeOps {
     int  parse_decl_node(void);
 
     /* PH-80: refuse a raw `String.ptr` / `Str.ptr` write (immutability). */
@@ -37,12 +51,6 @@ pub trait StmtOps {
     int  parse_expr_stmt_node(void);
 
     int  closure_global_init(int e, const char *name, struct Pos srcpos);
-
-    /* SH-126 B3: one statement form per method; `parse_stmt` is dispatch only. */
-    int  ps_if(void);
-    int  ps_while(void);
-    int  ps_for(void);
-    int  ps_switch(void);
 }
 
 pub trait StmtUninit {
@@ -368,4 +376,4 @@ pub struct Stmt {
     struct ct_StmtDecl decl;
     /* R3-3: the six family hosts; the field count stays at the cap. */
     struct ct_StmtSlices slices;
-} use StmtOps;
+} use StmtOps, StmtFormOps, StmtDeclNodeOps;

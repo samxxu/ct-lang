@@ -2728,7 +2728,6 @@ impl StmtSpecialAttrOps for ct_StmtSpecial {
 }
 
 impl StmtOps for Stmt {
-
     /* Does the current token start a declaration? A short name has to be
        resolved first: the type table only holds the mangled spelling, so
        `Arena *p` would otherwise look like an expression statement. */
@@ -3228,15 +3227,9 @@ impl StmtOps for Stmt {
         if (ps_expect(self->wire.sup, ";") != 0) return -1;
         return s;
     }
+}
 
-
-
-
-
-
-
-
-
+impl StmtFormOps for Stmt {
     int ps_if(void)
     {
             int s, e, c;
@@ -3568,6 +3561,9 @@ impl StmtOps for Stmt {
        be defined later in the same function (D-5). */
     /* Labels are function-scoped, so an unresolved `goto` is judged here, when
        the whole body has been seen; the complaint points at the `goto` line. */
+}
+
+impl StmtDeclNodeOps for Stmt {
     /* `<type> name[dims] [= expr] (, name[dims] [= expr])*` without the trailing
        semicolon. Several declarators share the type and come back as an N_DECLS
        wrapper, so every consumer still sees one statement node. */
