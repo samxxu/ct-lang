@@ -5,7 +5,7 @@ version-minor: 4
 
 # v1-PH-4 — v1.4.0：trait 成员方法的 C ABI adapter
 
-> **状态：实施中（2026-12-08）；S0 契约/ADR 与 S1 文档已完成，S0 待 REVIEW 签收；签收前不写代码，S2 未开工。**
+> **状态：S0–S5 已完成（2026-12-08）；等待 REVIEW 签收与所有者打 tag。** S0 已获 REVIEW 签收（`678436fc3`），S1 文档、S2–S4 适配器/测试、S5 版本 1.4.0/seed/全量门禁均已交付；本卡未自动打 tag。
 > **性质**：C ABI 能力扩展；不把 Ct vtable 暴露给 C，不做泛型 C ABI。
 > **范围**：只做 [LANG-58](../../../issues/lang/lang-58-trait-c-abi-adapter.md)；不并入其他需求。
 > **版本位**：`1.4.0`（`MINOR = 4`）恢复使用；1.4.0 不跳过、不复用为其他特性。
@@ -43,10 +43,10 @@ version-minor: 4
 | --- | --- | --- | --- |
 | S0 | ADR：`ABI` 标记形式（上下文标记/属性/清单）、`pub` 兼容、单根/项目模型、构造/销毁/失败、命名与冲突 | ADR 签收；明确 1.4.0 additive；`check-docs` 绿 | 完成（[D-055](../../decisions/D-055.md)；ARCH/EDITOR，待 REVIEW 签收） |
 | S1 | spec §4.57 / package-guide：A/B 示例、不可导出类型、迁移边界 | 文档示例可编译；与 ADR 一致 | 完成（spec §4.57.1 + package-guide §5.2；E4-8 运行验收待 S2+） |
-| S2 | parser/ABI pass：只识别显式 ABI 方法；定义单元 hidden bridge；生成项目 `.abi.c` | 单实现 C 消费者编译/链接/运行 | 待开工 |
-| S3 | 多实现 B：opaque dispatch handle；不暴露 vtable | 两个实现经同一入口；C 不依赖具体类型 | 待开工 |
-| S4 | 测试：单/多实现、static trait、泛型/接口/Box 负例、无 vtable 断言、既有 `--lib` 回归 | 正负例全绿；golden 仅新增 fixture 变化 | 待开工 |
-| S5 | 收口：`.abi.h` 顺序/hash、seed、全量门禁、`v1.4.0` | check-all/seed/goldens/pkg 绿；REVIEW 签收 | 待开工 |
+| S2 | parser/ABI pass：只识别显式 ABI 方法；定义单元 hidden bridge；生成项目 `.abi.c` | 单实现 C 消费者编译/链接/运行 | 完成（§7 S2；51 项夹具中的 A 组、C 消费者 12） |
+| S3 | 多实现 B：opaque dispatch handle；不暴露 vtable | 两个实现经同一入口；C 不依赖具体类型 | 完成（§7 S3；B 组 12/15，`.abi.h` 无 `_vtbl/_iface`） |
+| S4 | 测试：单/多实现、static trait、泛型/接口/Box 负例、无 vtable 断言、既有 `--lib` 回归 | 正负例全绿；golden 仅新增 fixture 变化 | 完成（§7 S4；`abi_adapter.sh` 51 项、`lib_contract.sh` 27 项、p39 golden 不变） |
+| S5 | 收口：`.abi.h` 顺序/hash、seed、全量门禁、`v1.4.0` | check-all/seed/goldens/pkg 绿；REVIEW 签收 | 完成（§7 S5；seed 两轮、check-all 1860/0、pkg 168、security 10、sanitizer 712） |
 
 > S1 只验收文档形状与 ADR 一致性；`ABI` 目标语法在 S2 落地前不可构建，E4-8 的
 > “可从 C 编译运行”由 S4/S5 验收。S2 的开门条件是 **S0 获 REVIEW 签收**（`v1.3.8`
@@ -93,3 +93,126 @@ version-minor: 4
 | 门禁 | `tools/check.sh g6` → `g6: OK (422 issues; open=2 verified=401 rejected=15 deferred=1 superseded=3)` |
 | 门禁 | `tools/check.sh g4` → `check-docs: OK (6021 relative links in 641 files, 2547 fragment(s) in 1140 Markdown files, ... 126/126 outline entr(ies), ...)`；`design window: ok`；`matrix: OK` |
 | 边界 | SH-137、LANG-58 状态未改；未写 parser/ABI pass；S2 未开工；S2 开门条件见 §2 注与 D-055 §8 |
+
+## 7 S2–S5 交付记录（2026-12-08）
+
+> 基线：S2 开工提交 `678436fc3`（S0 REVIEW 签收；`v1.3.8` seed）。
+> S2–S4 的红证用该提交的 1.3.8 编译器重跑；绿证用 S5 seed 构建的 1.4.0
+> 编译器（`sh selfhost/seed-ct.sh build ./.temp/ct-seed`）。所有临时产物在
+> `.temp/`，未入库。
+
+### S2 parser / ABI pass / hidden bridge / `.abi.c`
+
+**交付**：`ABI` 上下文标记（`Parser.h.ct`，`pim_abi_marker_ahead` 只前瞻、
+不消费；`ABI f()` 仍是返回类型 `ABI` 的普通方法，`ABI ABI f()` 才是标记）；
+`program/AbiPlan.h.ct` 的 ABI 行；`semantics/BuildChecks.h.ct` 的扫描与 D8
+拒绝；定义单元的 hidden bridge（`EmitDecl.h.ct`）；项目级
+`<root-base>.abi.c`（`EmitHeader.h.ct` + `EmitBoundary` + `Module` 编译/归档）。
+`.abi.h` 保持既有排序 + FNV-1a + `ABI_VERSION 1`；无 `ABI` 方法的项目逐字节不变。
+
+**红证**（`baseline: 678436fc3`，1.3.8 编译器）：
+
+```console
+$ sh test/ast/abi_adapter.sh ./.temp/ct-138
+== A: single implementation ==
+FAIL abi-adapter: a: --lib builds
+  lib/x.h.ct:13:16: error: unexpected token
+...
+FAIL abi-adapter: neg iface: trait value
+  lib/x.h.ct:24:32: error: unknown type name 'ABI'
+abi-adapter: FAIL (1 passed, 15 failed)
+```
+
+**绿证**：
+
+```console
+$ sh test/ast/abi_adapter.sh ./.temp/ct-seed
+ok   a: C consumer runs (12)
+...
+abi-adapter: OK (51 checks)
+$ sh test/ast/lib_contract.sh ./.temp/ct-seed
+lib-contract: OK (27 checks)
+$ diff -u test/modules/p39_lib/lib.expected.abi.h .../lib.abi.h   # 无输出
+```
+
+**C 证据**：A 夹具 `.abi.h` 只有 `struct Counter;` 与
+`ct_Counter_new/free/step` 原型；`nm -g` 的归档面里有 wrapper 与 hidden
+bridge（`ct_abi_bridge_Counter_Step_step`），但 `.abi.h` 不含 bridge 名；
+消费者 `cc -Wall -Wextra` 链接 `libx.a` 后运行输出 `12`。
+
+### S3 多实现 B：不透明 tag dispatch
+
+**交付**：`EmitHeader.h.ct` 的 `abi_build_groups`（≥2 个参与 impl；
+方法交集；签名一致才进入交集；按 C 名排序）；`.abi.h` 只前置声明
+`struct ct_<Trait>Obj;`；`.abi.c` 内定义 `{ int tag; void *self; }`，
+工厂只分配 wrapper，`free(0)` no-op；dispatch 调 A wrapper，不生成/不读
+vtable。
+
+**绿证**：
+
+```console
+$ sh test/ast/abi_adapter.sh ./.temp/ct-seed
+ok   b: struct ct_StepObj; declared
+ok   b: ct_StepObj layout is private to .abi.c
+ok   b: .abi.c has no vtable
+ok   b: C consumer runs (12 15)
+```
+
+**C 证据**：B 消费者只包含 `x.abi.h`，不依赖 `Counter`/`Other` 的布局；
+`ct_StepObj_step(a,5)` 得 12、`ct_StepObj_step(b,5)` 得 15；`grep -E
+'_vtbl|_iface|__vptr' x.abi.h` 零命中。
+
+### S4 测试与既有面回归
+
+**交付**：`test/ast/abi_adapter/` 五个夹具（a/b/only/pub/xunit）及
+`test/ast/abi_adapter.sh`（A、B、ABI-pub 复用、跨单元 bridge、C
+消费者编译/链接/运行、10 条 D8 负例、无产物断言）；`check-ast.sh` 已接入。
+既有 `--lib` 契约（TEST-32）与 `p39` `.abi.h` golden 逐字节不变。
+
+**绿证**：
+
+```console
+$ sh test/ast/abi_adapter.sh ./.temp/ct-seed
+abi-adapter: OK (51 checks)
+$ sh test/ast/lib_contract.sh ./.temp/ct-seed
+lib-contract: OK (27 checks)
+$ CT_C_BOUNDARY=allow bash selfhost/check-goldens-ast.sh ./.temp/ct-seed
+check-goldens-ast: 33/33
+```
+
+**负例**（同一脚本）：`trait value`、`Box<T>`、`by-value struct`、
+`std type`、`own`、`variadic method`、`generic impl`、ADT receiver、
+`Drop` 标记、`duplicate 'ABI'`；每条都断言退出非零且未写
+`.abi.h`/`.abi.c`/`.a`。
+
+### S5 收口
+
+- `.abi.h`：全导出符号（pub 自由函数 ∪ A wrapper ∪ B 工厂/方法/free）按
+  C 名 `strcmp` 升序；FNV-1a 对既有导出沿用 1.3.8 的「去 `ct_` 前缀名字」
+  口径，故无 ABI 项目 hash 不变；`ABI_VERSION` 保持 1；header 无
+  `_vtbl/_iface/__vptr`。
+- 版本：`CTC_VERSION` 1.4.0、README/README.en/docs README/AGENTS/install.sh/
+  dist 文档同步；`CHANGELOG.md` 新增 v1.4.0；本卡与 roadmap 更新；tag 不自动打
+  （按用户要求）。
+- seed：`bootstrap/ct-ast` 从 1.4.0 编译器重生成；`check-seed` 两轮逐字节。
+- 门禁原始输出：
+
+| 门禁 | 命令 | 结果 |
+| --- | --- | --- |
+| G0/G1/G2/G4/G6/G8/G9 | `bash tools/check.sh gN` | 全 `OK`（g1 12 张 active card；g4 `v1.4.0`、6021 links；g6 422 issues；g8 PN-2） |
+| check-ast | `bash selfhost/check-ast.sh` | `1860 passed, 0 failed, 7 skipped`（最终轮） |
+| warnings | `bash selfhost/check-warnings.sh` | `748 ok, 0 failed` |
+| goldens | `CT_C_BOUNDARY=allow bash selfhost/check-goldens-ast.sh ./.temp/ct-final` | `33/33`；`check-emit-goldens: 4/4` |
+| pkg | `bash test/pkg/run.sh` | `168 passed, 0 failed` |
+| security | `bash test/security/run.sh` | `10 PASS, 0 EXPECTED-FAIL` |
+| sanitizer | `bash selfhost/check-sanitizers.sh` | `712 checks, no sanitizer report` |
+| codegen | `bash selfhost/check-codegen-quality.sh ./.temp/ct-final` | `OK (15 corpus)`；portability 42/42 |
+| emit size | `bash selfhost/check-emit-size.sh ./.temp/ct-final` | `OK (37 checks)` |
+| dogfood | `python3 tools/dogfood_metrics.py --check` | `OK (16 domains)` |
+| seed | `bash selfhost/check-seed.sh` | 两轮逐字节，`123 .c + 125 .h` |
+| ABI 夹具 | `bash test/ast/abi_adapter.sh ./.temp/ct-final` | `OK (51 checks)` |
+| lib 契约 | `bash test/ast/lib_contract.sh ./.temp/ct-final` | `OK (27 checks)` |
+
+> `check-ast` 的最终轮在 `/tmp` 临时目录下运行：`CT_HARNESS_TEMP_ALLOW=1`
+> 的临时夹具分支要求路径不在仓库内（`.temp/` 会被判为仓库内），
+> 与 CI 的默认 `/tmp` 行为一致。

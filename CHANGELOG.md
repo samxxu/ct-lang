@@ -2,6 +2,32 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.4.0（2026-12-08）
+
+> minor：trait 成员方法的 C ABI adapter（v1-PH-4，LANG-58）。additive：既有
+> `pub` 导出面、既有 `.abi.h` 声明与 `ABI_VERSION` 不变。
+
+- 新语法：impl 方法定义首 token 可写 `ABI`（上下文标记，非保留字）；`ABI char *f()`
+  是标记，`ABI f()` 仍按返回类型 `ABI` 的普通方法解析；重复标记、泛型 impl、
+  `Drop`/`Handback`/`index` 给固定诊断。
+- A 形态：`trait impl` / 固有 impl 的显式 `ABI` 方法生成 `ct_<Type>_<method>`
+  不透明句柄 + 自由函数；定义单元生成 hidden bridge `ct_abi_bridge_*`，直接调用
+  具体方法符号，不经过 vtable；`ABI pub` 复用既有 `pub` 符号（default visibility），
+  不生成 bridge/wrapper。
+- B 形态：同一 trait ≥2 个参与 impl 时生成 `ct_<Trait>Obj` + tag dispatch
+  （`from_<Type>` / `<method>` / `free`）；布局只在 `.abi.c` 内，`.abi.h` 只有
+  前置声明，不暴露 vtable。
+- 产物：项目级一个 `<root-base>.abi.h` + 至多一个 `<root-base>.abi.c`；导出集为
+  「`pub` 自由函数 ∪ `ABI` 方法」；`.abi.h` 继续按 C 符号名排序、FNV-1a hash、
+  `ABI_VERSION 1`；无 `ABI` 方法时产物与 hash 逐字节不变。
+- 拒绝：泛型方法/impl/receiver、接口值、`Box<T>`、按值 struct/union/ADT、
+  `Vec`/`Map`/`Option`/`Result`/`Str`/`String`/`U16*`、`own`、变参、函数指针返回，
+  均带 `文件:行:列`，且在写任何 `.abi.h`/`.abi.c`/`.a` 之前失败。
+- 测试：`test/ast/abi_adapter.sh`（A/B、ABI-pub、跨单元、C 消费者编译/链接/运行、
+  10 条负例）；既有 `--lib` 契约与 `p39` `.abi.h` golden 不变。
+- 版本落点、seed 重生成、goldens、check-all/pkg/security/sanitizer 见收口记录；
+  本版不自动打 tag。
+
 ## v1.3.8（2026-12-08）
 
 > patch：bootstrap C 资源路径修复合集。

@@ -226,3 +226,30 @@ int Counter_step(struct Counter *self, int n)
 - [SH-137 OO 单元化](../selfhost/sh137-oo-unitization.md)：区分“C ABI 薄壳”与内部自由函数债务；
 - [LANG-51](lang-51-exported-header-generic-layout.md)：导出头的布局/不透明规则；
 - [REQ-ABI-2](../../docs/planning/requirements-pool.md)：ABI 哈希只折叠名字，不是签名；本 issue 不依赖哈希做契约。
+
+## 处置（DEV，2026-12-08）
+
+> 主张已修复；状态字段留给 REV 复核后改 `verified`。
+
+| 判据 | 结果 |
+| --- | --- |
+| A1 显式 ABI 方法 → 不透明句柄 + 自由函数 | `ABI` 标记已由 `Parser.h.ct` 识别（`ABI f()` 仍是返回类型 `ABI` 的普通方法）；A 夹具 `.abi.h` 只有 `struct Counter;` 与 `ct_Counter_new/free/step` |
+| A2 一个项目一个 `.abi.h` / `.abi.c` | `--lib` 产物 `<root-base>.abi.h` + 至多一个 `<root-base>.abi.c`；无 ABI 方法时产物集合不变 |
+| A3 `pub` 既有行为不变 | `test/ast/lib_contract.sh` 27 项绿；`test/modules/p39_lib/lib.expected.abi.h` 逐字节不变 |
+| A4 泛型/接口/Box 稳定诊断 | `test/ast/abi_adapter.sh` 10 条负例，含 `trait value`、`Box<T>`、`by-value struct`、`std type`、`own`、`variadic method`、`generic impl`、ADT receiver；均在写产物前失败 |
+| A5 多实现 B 单一 dispatch | B 夹具 C 消费者输出 `12 15`；`.abi.h` 无 `_vtbl/_iface/__vptr`；`.abi.c` 内 `struct ct_StepObj { int tag; void *self; }` |
+| A6 既有 `--lib` 面不变 | `lib_contract.sh` 与 p39 golden 同上；无 ABI 项目 `ABI_HASH` 不变 |
+| A7 文档示例可编译运行 | spec §4.57.1 / package-guide §5.2 / D-055 示例名已对齐实际 `ct_` 前缀；A/B 夹具的 C 消费者由 `cc -Wall -Wextra` 编译、链接、运行 |
+
+证据：
+
+```console
+$ sh test/ast/abi_adapter.sh ./.temp/ct-seed
+abi-adapter: OK (51 checks)
+$ sh test/ast/lib_contract.sh ./.temp/ct-seed
+lib-contract: OK (27 checks)
+$ bash selfhost/check-seed.sh
+check-seed: OK (123 .c + 125 .h, two rebuild rounds byte-identical, hand-edit negative red)
+```
+
+实现提交见 v1-PH-4 卡的 S2–S5 记录；`v1.4.0` tag 未自动打。

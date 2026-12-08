@@ -315,29 +315,29 @@ impl Step for Counter {
 
 ```c
 struct Counter;                                  /* 不透明 */
-struct Counter *Counter_new(int n);
-void Counter_free(struct Counter *self);
-int  Counter_step(struct Counter *self, int n);
+struct Counter *ct_Counter_new(int n);
+void ct_Counter_free(struct Counter *self);
+int  ct_Counter_step(struct Counter *self, int n);
 ```
 
 C 消费者：
 
 ```c
-struct Counter *c = Counter_new(7);
+struct Counter *c = ct_Counter_new(7);
 if (!c) return 1;
-int r = Counter_step(c, 5);
-Counter_free(c);
+int r = ct_Counter_step(c, 5);
+ct_Counter_free(c);
 ```
 
 规则：
 
-- 实例方法名 `<Type>_<method>`，receiver 是 `struct <Type> *self` 第一参数；静态方法
+- 实例方法名 `ct_<Type>_<method>`（沿用 §5 的 `ct_` 前缀），receiver 是 `struct <Type> *self` 第一参数；静态方法
   无 receiver。重载与撞名是硬错，不自动加后缀。
 - 参数/返回只允许 §5 的 C ABI 类型；泛型方法/impl、trait/接口值、`Box<T>`、按值
   struct、`Vec`/`Map`/`Option`/`Result`/`Str`/`String`、`own`、变参、ADT/泛型 receiver
   一律拒绝，错误带位置。
-- **构造/销毁不由编译器合成**：上面的 `Counter_new` / `Counter_free` 是作者标了 `ABI`
-  的静态方法（推荐方法名 `new` / `free`）。构造失败返回 `NULL`；析构必须接受 `NULL`。
+- **构造/销毁不由编译器合成**：上面的 `ct_Counter_new` / `ct_Counter_free` 是作者标了 `ABI`
+  的静态方法（推荐方法名 `new` / `free`，生成的 C 名带 `ct_` 前缀）。构造失败返回 `NULL`；析构必须接受 `NULL`。
   wrapper 不拥有 receiver；`self == NULL` 是调用方违约（未定义行为），wrapper 不做
   隐式检查，也没有错误通道。
 - bridge 在定义单元生成，hidden、只在 `.abi.c` 里声明；公共 wrapper/B 函数定义带
@@ -350,15 +350,15 @@ Counter_free(c);
 **B：多实现。** 同一个 trait 有 ≥2 个参与 impl 时，额外生成不透明 `StepObj` 分派：
 
 ```c
-struct StepObj;
-struct StepObj *StepObj_from_Counter(struct Counter *self);
-struct StepObj *StepObj_from_Other(struct Other *self);
-int  StepObj_step(struct StepObj *self, int n);
-void StepObj_free(struct StepObj *self);
+struct ct_StepObj;
+struct ct_StepObj *ct_StepObj_from_Counter(struct Counter *self);
+struct ct_StepObj *ct_StepObj_from_Other(struct Other *self);
+int  ct_StepObj_step(struct ct_StepObj *self, int n);
+void ct_StepObj_free(struct ct_StepObj *self);
 ```
 
-C 侧只依赖 `StepObj`，不依赖具体类型或 vtable；factory 只包装、不拥有底层对象，
-`StepObj_free` 只释放 wrapper。底层对象仍用 A 的 `Counter_free` / `Other_free` 释放。
+C 侧只依赖 `ct_StepObj`，不依赖具体类型或 vtable；factory 只包装、不拥有底层对象，
+`ct_StepObj_free` 只释放 wrapper。底层对象仍用 A 的 `ct_Counter_free` / `ct_Other_free` 释放。
 B 只在多实现且方法被每个参与 impl 都标 `ABI` 时出现；单实现不生成 B。
 
 **迁移边界。** 既有包不需要改源码；不写 `ABI` 时生成面不变。要给 C 增加方法出口，

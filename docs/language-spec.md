@@ -3033,12 +3033,12 @@ impl Step for Counter {
 
 ```c
 struct Counter;                                  /* 不透明，不暴露布局 */
-struct Counter *Counter_new(int n);
-void Counter_free(struct Counter *self);
-int  Counter_step(struct Counter *self, int n);
+struct Counter *ct_Counter_new(int n);
+void ct_Counter_free(struct Counter *self);
+int  ct_Counter_step(struct Counter *self, int n);
 ```
 
-`ABI` 实例方法的 C 名是 `<Type>_<method>`，receiver 是显式
+`ABI` 实例方法的 C 名是 `ct_<Type>_<method>`（沿用 §4.57 的 `ct_` 前缀），receiver 是显式
 `struct <Type> *self` 第一参数；静态方法没有 receiver。名字使用该类型的 C 侧
 tag/命名空间拼写。重载方法、与既有 `pub` 导出或其它生成名撞车都是硬错，不自动加后缀。
 
@@ -3053,16 +3053,16 @@ wrapper 不做隐式空指针检查。wrapper 没有错误通道；失败用返�
 不透明 `StepObj` 分派；单实现不生成。B 只暴露所有参与 impl 都标了 `ABI` 的方法交集：
 
 ```c
-struct StepObj;
-struct StepObj *StepObj_from_Counter(struct Counter *self);
-struct StepObj *StepObj_from_Other(struct Other *self);
-int  StepObj_step(struct StepObj *self, int n);
-void StepObj_free(struct StepObj *self);
+struct ct_StepObj;
+struct ct_StepObj *ct_StepObj_from_Counter(struct Counter *self);
+struct ct_StepObj *ct_StepObj_from_Other(struct Other *self);
+int  ct_StepObj_step(struct ct_StepObj *self, int n);
+void ct_StepObj_free(struct ct_StepObj *self);
 ```
 
-`StepObj` 的定义只在 `.abi.c` 内（`{ int tag; void *self; }` 一类），C 看不到布局；
-`StepObj_step` 按 tag 调用对应 A wrapper，**不生成或暴露 vtable**。factory 只分配
-wrapper、不拥有 `self`，失败返回 `NULL`；`StepObj_free` 只释放 wrapper，不释放底层对象；
+`ct_StepObj` 的定义只在 `.abi.c` 内（`{ int tag; void *self; }` 一类），C 看不到布局；
+`ct_StepObj_step` 按 tag 调用对应 A wrapper，**不生成或暴露 vtable**。factory 只分配
+wrapper、不拥有 `self`，失败返回 `NULL`；`ct_StepObj_free` 只释放 wrapper，不释放底层对象；
 底层对象的创建/销毁仍由 A 的生命周期函数负责。
 
 **不可导出。** `ABI` 方法的参数/返回必须满足 §4.57 的 C ABI 白名单。以下一律硬错，
@@ -3081,8 +3081,8 @@ trait/接口值；`Box<T>`；按值 struct/union/ADT；`Vec`/`Map`/`Option`/`Res
 FNV-1a `<BASE>_ABI_HASH`、排序后的 `struct X;` 前向声明、排序后的原型；不得出现
 `_iface` / `_vtbl` / `__vptr`。`.abi.c` 的定义与 `.abi.h` 同序，bridge 声明按 bridge 名
 排序；公共 wrapper/B 函数定义带 default visibility（该文件以 `-fvisibility=hidden`
-编译）。hash 只覆盖导出 C 符号名，不覆盖签名、bridge 或路径；没有 `ABI` 方法的既有项目
-符号集合与 hash 不变。`ABI_VERSION` 在 `1.4.0` 保持 1；改变头格式时才升版本。
+编译）。hash 只覆盖导出符号名（沿用 v0-PH-39 的既有口径：折叠的是去掉统一 `ct_` 前缀后的名字），
+不覆盖签名、bridge 或路径；没有 `ABI` 方法的既有项目符号集合与 hash 不变。`ABI_VERSION` 在 `1.4.0` 保持 1；改变头格式时才升版本。
 
 **迁移边界。** `1.4.0` 无需迁移既有源码：不写 `ABI` 的项目生成面不变。要暴露方法给 C，
 在 impl 方法上加 `ABI` 即可，不需要改成 `pub`，也不需要改 `.h.ct`。既有手写 adapter 可以

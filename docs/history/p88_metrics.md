@@ -6,9 +6,9 @@
 > 探针：`p88_emit`（切片清单 + 变异自测 + 66 语料逐字节）、`p88_fixpoint`（2/3 轮）、
 > `p88_metrics`（本文数字复算）。原始输出见 [test/probes/p88_evidence.txt](../../test/probes/p88_evidence.txt)。
 
-<!-- p88-metrics: emitter_before=8876 emitter_after=1654 total_slices=76 expr_slices=34
+<!-- p88-metrics: emitter_before=8876 emitter_after=1663 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=153182 io_cap=4096
+     emitted_before=49115 emitted_after=155101 io_cap=4096
      (W6 fn cap `emit_impls` 532→193 + `emit_impls_trait_rows` 207 /
       `emit_impls_inherent_rows` 149 后复测：发射 C 138517 -> 138542
       （+25：两个 static 阶段头/尾）；79 用户语料逐字节、25 goldens 与
@@ -1319,4 +1319,12 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `parser_record_use_clause`（不进 `ParseOps`，避免方法数 12→13）。
   只改编译器自身源码，发射 C **151961 → 151969**（+8：函数定义/调用与注释）；
   用户语料、25 goldens、 `test/cases` 发射 C 与 seed 两轮逐字节不变，
+  切片清单仍为 76。
+
+
+- **v1-PH-4（v1.4.0，trait C ABI adapter）后的 live 校准**：`Emitter.h.ct`
+  新增 `ct_emit_abi_source` 入口（1654 → 1663，+9）；ABI plan 行、hidden
+  bridge、`.abi.c` wrapper / `ct_<Trait>Obj` tag dispatch 与 `.abi.h` 合并排序
+  使发射 C **151969 → 153182 → 155101**（本阶段 +1919，含新 `program/AbiPlan`
+  单元与两个 writer 单元的分支）。无 `ABI` 方法时 `.abi.h` 与发射 C 逐字节不变；
   切片清单仍为 76。

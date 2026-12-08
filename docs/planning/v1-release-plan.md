@@ -37,7 +37,7 @@ v1.3.0 发布后留有生成 C 自用面的三个边界。2026-12-04 所有者�
 - `--lib` + `.abi.h` 契约面仍全量，不在本批裁剪；`--emit-c` 仍不是稳定 C ABI。
 - 发布记录：tag `v1.3.1` → `2d444630f`；`CTC_VERSION` 1.3.1；E3-9…E3-15 通过；
   REV 复核见 [2026-12-04-lang53-rev](../reviews/2026-12-04-lang53-rev.md)。
-- `v1.4.0` / [v1-PH-4](../phases/v1-PH-4/card.md) **已开卡（2026-12-08）**：trait C ABI adapter；S0 先行，S2 等 `v1.3.8` 收口。
+- `v1.4.0` / [v1-PH-4](../phases/v1-PH-4/card.md) **已完成（2026-12-08，待 tag）**：trait C ABI adapter；S0 签收 → S1 文档 → S2–S4 适配器/测试 → S5 seed、版本与门禁。
 
 ## 0.3 v1.3.2（已发布，2026-12-06）：phase 3 PATCH
 
