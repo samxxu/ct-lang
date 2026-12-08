@@ -397,11 +397,11 @@ struct semantics_Memory {
     const char * errmsg;
     const struct semantics_MemoryOps_vtbl *__semantics_memoryops_vptr;
 };
-int ct_semantics_mem_own_reserve(struct semantics_Memory *, int);
-int ct_semantics_mem_mark_owned(struct semantics_Memory *, int, int);
 int ct_semantics_mem_expr_alloc(struct semantics_Memory *, int);
 int ct_semantics_mem_ret_same_struct(struct semantics_Memory *, const char *, int);
 struct semantics_Memory * ct_semantics_memory_get(void);
+int ct_semantics_mem_own_reserve(struct semantics_Memory *, int);
+int ct_semantics_mem_mark_owned(struct semantics_Memory *, int, int);
 const char * ct_semantics_mem_path(struct semantics_Memory *);
 void ct_semantics_mem_set_path(struct semantics_Memory *, const char *);
 void * ct_semantics_mem_arena(struct semantics_Memory *);

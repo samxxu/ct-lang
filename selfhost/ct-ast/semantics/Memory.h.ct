@@ -97,11 +97,6 @@ pub struct Memory {
     const char *errmsg;         /* S1a-0 C2p: pool text, no 160-byte cut */
 } use MemoryOps;
 
-/* R6-types (D-050): four decision helpers do not need the vtable, so they are
-   free `mem_*` entries. The remaining MemoryOps surface is 12 methods; the
-   callers below pass `self` explicitly, exactly as the accessors do. */
-pub int mem_own_reserve(struct Memory *self, int n);
-pub int mem_mark_owned(struct Memory *self, int n, int line);
 pub int mem_expr_alloc(struct Memory *self, int e);
 pub int mem_ret_same_struct(struct Memory *self, const char *ret, int si);
 
@@ -451,6 +446,9 @@ impl MemoryOps for Memory {
     }
 }
 
+/* R6-types (D-050): four decision helpers do not need the vtable, so they are
+   free `mem_*` entries. The remaining MemoryOps surface is 12 methods; the
+   callers below pass `self` explicitly, exactly as the accessors do. */
 pub int mem_own_reserve(struct Memory *self, int n)
 {
     int cap;
