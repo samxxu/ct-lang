@@ -2133,9 +2133,7 @@ static int tmpl_expand_fmt_finish(struct Expr *self, int blk, struct Pos srcpos)
    and do not dispatch through the vtable; they become expr_parse_* free
    functions. ExprOps keeps 11 methods. */
 pub int expr_parse_bitor(struct Expr *self);
-pub int expr_parse_bxor(struct Expr *self);
 pub int expr_parse_bitand(struct Expr *self);
-pub int expr_parse_shift(struct Expr *self);
 pub int expr_parse_cmp(struct Expr *self);
 pub int expr_parse_add(struct Expr *self);
 pub int expr_parse_mul(struct Expr *self);

@@ -386,13 +386,13 @@ void ct_grammar_expr_view_bind(struct grammar_Expr *, const char *, int);
 void ct_grammar_expr_iter_push(struct grammar_Expr *, const char *);
 void ct_grammar_expr_iter_pop(struct grammar_Expr *);
 int ct_grammar_expr_parse_bitor(struct grammar_Expr *);
-int ct_grammar_expr_parse_bxor(struct grammar_Expr *);
 int ct_grammar_expr_parse_bitand(struct grammar_Expr *);
-int ct_grammar_expr_parse_shift(struct grammar_Expr *);
 int ct_grammar_expr_parse_cmp(struct grammar_Expr *);
 int ct_grammar_expr_parse_add(struct grammar_Expr *);
 int ct_grammar_expr_parse_mul(struct grammar_Expr *);
 void ct_grammar_ct_expr_bind(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
+int ct_grammar_expr_parse_bxor(struct grammar_Expr *);
+int ct_grammar_expr_parse_shift(struct grammar_Expr *);
 struct grammar_Expr * ct_grammar_expr_get(void);
 
 #endif
