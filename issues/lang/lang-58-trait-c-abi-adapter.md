@@ -7,7 +7,7 @@
 | 严重度 | **P2**（不影响现有 C ABI；影响 trait API 的 C 消费与库设计） |
 | 锚点 | `77c6a3ff8`（2026-12-08） |
 | 依据 | [language-spec §4.57](../../docs/language-spec.md#457-c-abi-静态库ct-build---libphase-39仅-ct-ast)、[package-guide §5](../../docs/package-guide.md#5-c-abi-静态库ct-build---lib)、[c-interop-semantics-matrix](../../docs/c-interop-semantics-matrix.md) |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 提出 | REVIEW，2026-12-08 |
 | owner | ARCH 定契约；DEV 做 emitter/adapter；VERIFY 做 C 消费者夹具 |
 | window | **v1-PH-4 / v1.4.0（已开卡，2026-12-08）**：S0 契约/ADR 先行；S2 等 `v1.3.8` 收口 |
