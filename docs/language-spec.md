@@ -102,6 +102,7 @@
 - [4.55 泛型 trait（Phase 35，仅 ct-ast）](#455-泛型-traitphase-35仅-ct-ast)
 - [4.56 `Drop` 与长度前缀字符串 `Str`（Phase 36，仅 ct-ast）](#456-drop-与长度前缀字符串-strphase-36仅-ct-ast)
 - [4.57 C ABI 静态库（`ct build --lib`，Phase 39，仅 ct-ast）](#457-c-abi-静态库ct-build---libphase-39仅-ct-ast)
+- [4.57.1 trait 方法的 C ABI 适配（v1.4.0）](#4571-trait-方法的-c-abi-适配v140)
 - [4.58 `errdefer`、`err:` 错误出口与尾随声明（Phase 40，仅 ct-ast）](#458-errdefererr-错误出口与尾随声明phase-40仅-ct-ast)
 - [4.59 `atomic` 原子修饰符与 `ct_atomic_*`（Phase 41，仅 ct-ast）](#459-atomic-原子修饰符与-ct_atomic_phase-41仅-ct-ast)
 - [4.60 `impl` 方法可见性：方法级 `pub`，默认私有（Phase 42，仅 ct-ast）](#460-impl-方法可见性方法级-pub默认私有phase-42仅-ct-ast)
@@ -2966,6 +2967,128 @@ struct ServerConfig copy = live into { .port = 9090; };  /* 左值：直接改 l
 - **产物**：`<outdir>/<base>.abi.h` 含 banner、`<BASE>_ABI_VERSION 1`、导出名排序后的 FNV-1a `<BASE>_ABI_HASH`、导出签名用到的 `struct X;` 前置声明与 C 符号原型；`-o` 指定归档，缺省 `<outdir>/lib<base>.a`。ABI 头不出现 `_iface` / `_vtbl` / `Vec_` / `Map_` / `Str_`。
 - **可见性**：`--lib` 下非 `pub` 顶层函数/全局发 `static`；根导出定义前恰一个 `__attribute__((visibility("default")))`；中间对象以 `-fvisibility=hidden` 编译。
 - **契约边界**：归档 `nm -g` 面可能大于导出面（内建 `Str_*`、vtable 等内部符号）；**只有 `.abi.h` 的声明是 ABI**。归档确定性由 `ar rcsD` / `ZERO_AR_DATE=1 ar rcs` 回退保证。
+
+### 4.57.1 trait 方法的 C ABI 适配（v1.4.0）
+
+> 本节是 §4.57 的 **additive** 扩展：既有 `pub` 导出面、既有 `.abi.h` 声明与
+> `ABI_VERSION` 不变；未写 `ABI` 的项目生成面不变。完整决策与实现边界见
+> [D-055](decisions/D-055.md)。
+
+**标记形式。** `ABI` 只写在 **impl 方法定义** 的第一个 token：trait impl 与固有 impl
+都可以；`pub` / `static` 仍按既有顺序跟在 `ABI` 之后。`ABI` 不是保留字：它只在方法头
+位置、且后续 token 能组成 `<type> <name> (` 时才是标记；解析器先按普通方法解析，失败
+后才回退为标记。因此返回类型恰好叫 `ABI` 的既有方法（`ABI f()`）仍按普通方法解析；
+要标记它必须写 `ABI ABI f()`。trait 声明、impl 块头、自由函数、字段、形参、局部声明、
+`Drop` / `Handback` / `index` 方法、泛型方法/泛型 impl 都不得写 `ABI`。
+
+**与 `pub` 的关系。** `pub` 的既有行为不变：根 `.h.ct` 的 C 兼容 `pub` 自由函数仍自动
+进入 `.abi.h`，固有 `pub` 方法仍进单元 `.h`，被 import 单元的 `pub` 仍只汇总警告。
+`ABI` 是独立出口，不授予 Ct 的 `pub` 可见性。固有方法允许 `ABI pub` 同时出现：`pub`
+已给出 `<Type>_<method>` 符号，ABI pass 复用它并把它加进 `.abi.h`，不再生成同名
+wrapper。trait impl 仍不能写 `pub`（L42-2）。**`pub` 不再兼任 C ABI 导出**是未来 MAJOR
+的方向，不在 `1.4.0` 实施。
+
+**产物。** 一个项目至多一个公共 `<root-base>.abi.h` 和一个中间
+`<root-base>.abi.c`。只有存在需要 wrapper 的 `ABI` 方法或 B 分派时才写 `.abi.c`；
+只有 `ABI pub` 方法或没有 `ABI` 方法时不写，保持既有产物集合不变。ABI pass 扫描本次
+构建加载的用户单元（不含内置层）中的 `ABI` 方法；不要求方法在根单元。L39-2/3/4/5 的
+既有硬错不变；“至少一个导出”扩为「`pub` 自由函数 ∪ `ABI` 方法」。`.abi.c` 不是公共头，
+不要求安装，不允许手改。
+
+**A：单实现。** Ct（v1.4.0 目标语法；在 S2 实现落地前不可构建）：
+
+```ct
+pub trait Step {
+    int step(int n);
+}
+
+pub struct Counter {
+    int n;
+}
+
+impl Counter {
+    ABI static struct Counter *new(int n)
+    {
+        struct Counter *p = malloc(sizeof(struct Counter));
+        if (!p) return 0;
+        p->n = n;
+        return p;
+    }
+
+    ABI static void free(struct Counter *p)
+    {
+        free(p);
+    }
+}
+
+impl Step for Counter {
+    ABI int step(int n)
+    {
+        return self.n + n;
+    }
+}
+```
+
+生成的 C 面：
+
+```c
+struct Counter;                                  /* 不透明，不暴露布局 */
+struct Counter *Counter_new(int n);
+void Counter_free(struct Counter *self);
+int  Counter_step(struct Counter *self, int n);
+```
+
+`ABI` 实例方法的 C 名是 `<Type>_<method>`，receiver 是显式
+`struct <Type> *self` 第一参数；静态方法没有 receiver。名字使用该类型的 C 侧
+tag/命名空间拼写。重载方法、与既有 `pub` 导出或其它生成名撞车都是硬错，不自动加后缀。
+
+**生命周期。** ABI pass 不合成构造/析构，也不替作者分配对象。上面的 `Counter_new` /
+`Counter_free` 来自作者标了 `ABI` 的静态方法（推荐方法名 `new` / `free`），不是编译器
+生成。构造失败返回 `NULL`；析构必须接受 `NULL` 且为 no-op。wrapper 不分配、不 retain、
+不 release receiver，`self` 是借用；`self == NULL` 是调用方违反前置条件（未定义行为），
+wrapper 不做隐式空指针检查。wrapper 没有错误通道；失败用返回值/`out` 参数/哨兵表达。
+没有公开构造入口的类型仍可导出方法，但 C 只能使用从其它导出函数取得的对象。
+
+**B：多实现。** 同一个 trait 有 ≥2 个参与 impl（每个至少一个 `ABI` 方法）时，额外生成
+不透明 `StepObj` 分派；单实现不生成。B 只暴露所有参与 impl 都标了 `ABI` 的方法交集：
+
+```c
+struct StepObj;
+struct StepObj *StepObj_from_Counter(struct Counter *self);
+struct StepObj *StepObj_from_Other(struct Other *self);
+int  StepObj_step(struct StepObj *self, int n);
+void StepObj_free(struct StepObj *self);
+```
+
+`StepObj` 的定义只在 `.abi.c` 内（`{ int tag; void *self; }` 一类），C 看不到布局；
+`StepObj_step` 按 tag 调用对应 A wrapper，**不生成或暴露 vtable**。factory 只分配
+wrapper、不拥有 `self`，失败返回 `NULL`；`StepObj_free` 只释放 wrapper，不释放底层对象；
+底层对象的创建/销毁仍由 A 的生命周期函数负责。
+
+**不可导出。** `ABI` 方法的参数/返回必须满足 §4.57 的 C ABI 白名单。以下一律硬错，
+不进入 `.abi.h`/`.abi.c`，且错误带 `文件:行:列`：泛型方法、泛型 impl、泛型 receiver；
+trait/接口值；`Box<T>`；按值 struct/union/ADT；`Vec`/`Map`/`Option`/`Result`/`Str`/
+`String`/`U16Str`/`U16String`；`own`；变参方法；函数指针返回；ADT/泛型 receiver。
+诊断文本形状为 `'<name>' cannot be ABI-exported: <reason>`（receiver/重载/撞名各有
+专用文本，见 [D-055](decisions/D-055.md) §2 D8）；诊断码在 S2 实现时登记，ADR 不预先
+编造未实现的码。
+
+**bridge 与 `.abi.h`。** 每个非 `pub` 的 `ABI` 方法在定义单元生成 hidden bridge
+`ct_abi_bridge_<Type>_<trait>_<method>`（固有方法省略 trait 段），external linkage +
+`visibility("hidden")`；bridge 直接调用具体方法（不经过 vtable），只出现在 `.abi.c` 的
+`extern` 声明里，不写进任何公共头。`ABI pub` 方法复用既有符号，不生成 bridge。
+`.abi.h` 只含：banner、guard、`<BASE>_ABI_VERSION 1`、按 C 符号名升序的
+FNV-1a `<BASE>_ABI_HASH`、排序后的 `struct X;` 前向声明、排序后的原型；不得出现
+`_iface` / `_vtbl` / `__vptr`。`.abi.c` 的定义与 `.abi.h` 同序，bridge 声明按 bridge 名
+排序；公共 wrapper/B 函数定义带 default visibility（该文件以 `-fvisibility=hidden`
+编译）。hash 只覆盖导出 C 符号名，不覆盖签名、bridge 或路径；没有 `ABI` 方法的既有项目
+符号集合与 hash 不变。`ABI_VERSION` 在 `1.4.0` 保持 1；改变头格式时才升版本。
+
+**迁移边界。** `1.4.0` 无需迁移既有源码：不写 `ABI` 的项目生成面不变。要暴露方法给 C，
+在 impl 方法上加 `ABI` 即可，不需要改成 `pub`，也不需要改 `.h.ct`。既有手写 adapter 可以
+保留；与生成名撞车时按硬错改名或删除。既有 `.abi.h` 消费者看到的原声明与
+`ABI_VERSION` 不变；`ABI_HASH` 只在该项目新增 `ABI` 方法时变化。`ABI` 是新语法，旧
+编译器会在方法头报错，这是版本边界，不提供兼容层。
 
 ## 4.58 `errdefer`、`err:` 错误出口与尾随声明（Phase 40，仅 ct-ast）
 
