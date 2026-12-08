@@ -594,16 +594,16 @@ def apply_unit(unit):
         nd, nf = inv.parse(write_tmp)
     finally:
         os.unlink(write_tmp)
-    for name in {r[3] for r in removed}:
+    kept_names = {k[3] for k in kept}
+    for name in {r[3] for r in removed} - kept_names:
         if [d for d in nd if d["name"] == name]:
             raise SystemExit("%s: %s still declared after apply" % (unit, name))
-    for name in {k[3] for k in kept}:
+        if not [d for d in nf if d["name"] == name and d["pub"]]:
+            raise SystemExit("%s: %s lost its pub definition" % (unit, name))
+    for name in kept_names:
         if not [d for d in nd if d["name"] == name]:
             raise SystemExit("%s: kept forward declaration for %s disappeared"
                              % (unit, name))
-    for name in {r[3] for r in removed}:
-        if not [d for d in nf if d["name"] == name and d["pub"]]:
-            raise SystemExit("%s: %s lost its pub definition" % (unit, name))
     with open(path, "w", encoding="utf-8", errors="surrogateescape") as f:
         f.write(new)
     print("apply %s: removed %d declaration(s), kept %d forward reference(s), "
