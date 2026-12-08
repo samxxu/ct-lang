@@ -26,6 +26,10 @@
 字段含义：`cls` 见上表；`def_file:def_line` 是同签名定义；`sig_match` 是否同签名；
 `attr` 声明是否带 `__attribute__`；`doc` 声明正上方是否紧贴注释块。
 
+> R4-4 实测修正：786 条 `dup_pub`（R4-2 已删 `CallTemps` 7 条）中 254 条承载
+> 定义前调用、自递归或跨 unit 门面签名，不可删；实际删除 532 条 + 3 条
+> `dup_pub_sigdiff`。见 [R4-4/R4-5 执行报告](ref4-r4-r5-execution.md) §1。
+
 ## 1 扫描范围与排除项
 
 - 对象：`selfhost/ct-ast/**/*.ct` 中**顶层、以 `pub` 开头、以 `;` 结尾、声明的是函数**的语句；

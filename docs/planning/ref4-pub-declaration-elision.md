@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-4`（无 phase 号、不占 MINOR、不 bump） |
-| 状态 | **R4-0 → R4-3 完成（2026-12-08）；R4-4 未开工** |
+| 状态 | **R4-0 → R4-5 完成（2026-12-08）** |
 | 性质 | 源文件卫生重构；不改语言语义、C ABI、生成 `.h`/`.c` 分离模型 |
 | 依据 | [提案](../proposals/ct-pub-declaration-elision.md) |
 | 前置 | `v1.3.8` 资源路径修复合集收口后，才允许 R4-2 之后的源码修改 |
@@ -26,8 +26,8 @@
 | R4-1 | S2 验证：multi-file `.h` 导出来源、跨 unit 符号表、属性/文档、`.abi.h`/ABI hash/声明顺序 | ARCH/VERIFY | 验证报告；S2 不过则 R4-2 停工 |
 | R4-2 | `CallTemps.h.ct` 样板：删 7 个重复 `pub` 声明，保留定义 | DEV | 生成 `.h` 仍有 7 个原型；跨 unit 调用绿 |
 | R4-3 | `TBuilder` static 样板：按调用图判断 `tb_type_of` / `tb_expr` / `tb_stmt` / `tb_block` | DEV | 只删冗余 forward；互递归/前向引用保留 |
-| R4-4 | 按 unit 分批清理 `pub` 声明 | DEV | 每批独立提交/回退；goldens/ABI 不变 |
-| R4-5 | 收口：seed、全量门禁、文档 | DEV/REV | check-seed/check-ast/goldens 绿；无 ABI 变化 |
+| R4-4 | 按 unit 分批清理 `pub` 声明 | DEV | 每批独立提交/回退；goldens/ABI 不变；**完成**（535 删 / 254 留） |
+| R4-5 | 收口：seed、全量门禁、文档 | DEV/REV | check-seed/check-ast/goldens 绿；无 ABI 变化；**完成** |
 
 > 源码队列见 [selfhost 单写者队列](selfhost-writer-queue.md)。
 
@@ -75,8 +75,8 @@ R4-2 起每个 unit 一批，独立提交、独立回退。
 | R4-1 | 完成（S2 通过） | `1f4492d6c` | `test/ref4/s2_probe.sh` 20 项绿 |
 | R4-2 | 完成 | 红 `8b04d0c9d` / 绿 `ea96bf4c4` | `.h` 仍 7 原型；跨 unit 消费 8 项绿 |
 | R4-3 | 完成 | 红 `23f04b47f` / 绿 `de9066d03` | 4 个 static forward 按调用图最小 |
-| R4-4 | **未开工** | — | 793 条 `dup_pub` 候选；约束见 R4-0/R4-1 报告 |
-| R4-5 | 未开始 | — | 待 R4-4 收口 |
+| R4-4 | 完成 | 40 批红/绿（80 提交） | 删 535 条（532 `dup_pub` + 3 `dup_pub_sigdiff`）；254 条按调用图/门面保留；40 个 unit 有删除 |
+| R4-5 | 完成 | 收口文档提交 | check-seed 两轮、check-all 10、sanitizer、REF-4 探针全绿；无 ABI/语义变化，版本仍 `1.4.0` |
 
 报告：[R4-0 清单](ref4-r0-inventory.md) · [R4-1 S2 验证](ref4-r1-s2-verification.md) ·
-[R4-2/R4-3 执行](ref4-r2-r3-execution.md)。
+[R4-2/R4-3 执行](ref4-r2-r3-execution.md) · [R4-4/R4-5 执行](ref4-r4-r5-execution.md)。
