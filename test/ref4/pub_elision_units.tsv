@@ -22,3 +22,4 @@ selfhost/ct-ast/source/LineIndex.h.ct	5	0	5	line_index_init,line_index_free,line
 selfhost/ct-ast/tir/TBuilder.h.ct	2	3	5	ct_tir_shadow_on,ct_tir_shadow_unit,ct_tir_shadow_program,ct_tir_build_program,ct_tir_build_unit	
 selfhost/ct-ast/diag/Diag.h.ct	6	0	6	diag_session_new,diag_session_free,diag_session_reset,diag_session_sem_error,diag_session_nsem,diag_session_nwarn	
 selfhost/ct-ast/source/SourceFile.h.ct	6	0	6	source_file_new,source_file_free,source_file_pos,source_file_offset,source_file_span,source_file_slice	
+selfhost/ct-ast/build/RuntimeAmalgam.h.ct	7	0	7	ct_amalgam_header,ct_amalgam_source,ct_amalgam_single,ct_amalgam_merge_header_to,ct_amalgam_merge_source_to	ct_amalgam_free
