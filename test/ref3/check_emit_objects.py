@@ -378,6 +378,31 @@ def scan_stage3():
     else:
         ok("every DeclWriter impl block is <=600 lines")
 
+    # REF-3 O3 M3: the writer owns its process-lifetime state. The three
+    # file-scope globals the unit used to keep must be fields of the object.
+    m = re.search(r"pub\s+struct\s+DeclWriter\s*\{(.*?)\n\}", code, re.S)
+    if not m:
+        bad("DeclWriter is declared as a struct")
+    else:
+        body = m.group(1)
+        missing = [f for f in ("ctx", "life_proto_seen", "nlife_proto",
+                               "adt_layout_state", "adt_layout_cap",
+                               "inst_layout_state", "inst_layout_cap")
+                   if not re.search(r"\b%s\b" % f, body)]
+        if missing:
+            bad("DeclWriter carries ctx + its dedupe/layout state",
+                "missing " + ", ".join(missing))
+        else:
+            ok("DeclWriter carries ctx + its dedupe/layout state")
+    stale = [g for g in ("g_life_proto_seen", "g_nlife_proto",
+                         "g_adt_layout_state", "g_inst_layout_state")
+             if re.search(r"\b%s\b" % g, code)]
+    if stale:
+        bad("the DeclWriter state globals are gone",
+            ", ".join(stale))
+    else:
+        ok("the DeclWriter state globals are gone")
+
 
 def scan_stage4():
     print("== stage 4: EntryWriter ==")
@@ -410,6 +435,27 @@ def scan_stage4():
         bad("every EntryWriter impl block is <=600 lines", ", ".join(over[:3]))
     else:
         ok("every EntryWriter impl block is <=600 lines")
+
+    # REF-3 O3 M4: the planning context is a field set on the object, not the
+    # file-scope `ct_EmitCtx g_ee` it used to be.
+    m = re.search(r"pub\s+struct\s+EntryWriter\s*\{(.*?)\n\}", code, re.S)
+    if not m:
+        bad("EntryWriter is declared as a struct")
+    else:
+        body = m.group(1)
+        missing = [f for f in ("program", "sym", "arena", "lay_units",
+                               "lay_lives", "nlay", "emit_layout", "lib_root",
+                               "abi_n", "abi_exports")
+                   if not re.search(r"\b%s\b" % f, body)]
+        if missing:
+            bad("EntryWriter carries the bound planning context",
+                "missing " + ", ".join(missing))
+        else:
+            ok("EntryWriter carries the bound planning context")
+    if re.search(r"\bg_ee\b", code):
+        bad("the entry planning context global `g_ee` is gone")
+    else:
+        ok("the entry planning context global `g_ee` is gone")
 
 
 def structure(stage):
