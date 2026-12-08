@@ -351,19 +351,19 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
+const char * ct_grammar_bind_conv_key_text(const char *);
 int ct_grammar_arg_count(struct ast_Arena *, int);
 int ct_grammar_slice_range_ahead(struct lex_TokenStream *);
 int ct_grammar_is_range_index(struct ast_Arena *, int);
 int ct_grammar_closure_capture_index(struct symbols_Closure *, const char *);
 void ct_grammar_bind_conv_key(const char *, char *, int);
-const char * ct_grammar_bind_conv_key_text(const char *);
 int ct_grammar_bind_conv_on(void);
 int ct_grammar_expr_is_builtin_Box_type(struct symbols_Symbols *, const char *);
 int ct_grammar_bplus_space(int);
 int ct_grammar_bplus_id(int);
 const char * ct_grammar_bplus_lit_type_text(const char *, int, int *);
 
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:52 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:42 */
 int ct_grammar_arg_count(struct ast_Arena * a, int first) {
     int c = 0;
     while (first > 0)     {
@@ -372,7 +372,7 @@ int ct_grammar_arg_count(struct ast_Arena * a, int first) {
     }
     return c;
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:62 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:52 */
 int ct_grammar_slice_range_ahead(struct lex_TokenStream * ts) {
     int p = (ct_lex_ts_tokstart(ts) + 1);
     int depth = 0;
@@ -443,11 +443,11 @@ int ct_grammar_slice_range_ahead(struct lex_TokenStream * ts) {
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:101 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:91 */
 int ct_grammar_is_range_index(struct ast_Arena * a, int n) {
     return (((n >= 0) && ((*ct_ast_arena_node(a, n)).kind == N_VAR)) && (strcmp((*ct_ast_arena_node(a, n)).text2, "$") == 0));
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:106 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:96 */
 int ct_grammar_closure_capture_index(struct symbols_Closure * c, const char * name) {
     int i;
     for (i = 0; i < c->ncap; i++)     {
@@ -457,7 +457,7 @@ int ct_grammar_closure_capture_index(struct symbols_Closure * c, const char * na
     }
     return (-1);
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:115 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:105 */
 void ct_grammar_bind_conv_key(const char * in, char * out, int cap) {
     const char * k = ct_grammar_bind_conv_key_text(in);
     if ((!k))     {
@@ -468,7 +468,7 @@ void ct_grammar_bind_conv_key(const char * in, char * out, int cap) {
     }
     snprintf(out, (size_t)(cap), "%s", k);
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:126 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:116 */
 const char * ct_grammar_bind_conv_key_text(const char * in) {
     const char * k = ct_symbols_type_key_text_low(in);
     if ((!k))     {
@@ -485,12 +485,12 @@ const char * ct_grammar_bind_conv_key_text(const char * in) {
     }
     return k;
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:137 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:127 */
 int ct_grammar_bind_conv_on(void) {
     const char * v = getenv("CT_BINDING_CONVERSION");
     return (!(v && (strcmp(v, "0") == 0)));
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:143 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:133 */
 int ct_grammar_expr_is_builtin_Box_type(struct symbols_Symbols * sym, const char * type) {
     const char * base;
     int inst;
@@ -523,15 +523,15 @@ int ct_grammar_expr_is_builtin_Box_type(struct symbols_Symbols * sym, const char
     }
     return (((ti < ct_symbols_sym_adt(sym)->builtin_tmpl_hi) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:169 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:159 */
 int ct_grammar_bplus_space(int c) {
     return ((((c == ' ') || (c == '\t')) || (c == '\n')) || (c == '\r'));
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:174 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:164 */
 int ct_grammar_bplus_id(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:180 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:170 */
 const char * ct_grammar_bplus_lit_type_text(const char * s, int n, int * is_zero) {
     int i;
     int j;

@@ -34,20 +34,10 @@ pub struct ExprPure {
     int unused;
 }
 
-pub int arg_count(struct Arena *a, int first);
-pub int slice_range_ahead(struct TokenStream *ts);
-pub int is_range_index(struct Arena *a, int n);
-pub int closure_capture_index(struct Closure *c, const char *name);
-pub void bind_conv_key(const char *in, char *out, int cap);
 /* S1a-0 C2p-5: the full-length conversion key as a pool text. Comparing the
    `char[160]` rows cut two spellings that agree for 159 bytes into one
    conversion; the pool form compares the whole type. */
 pub const char *bind_conv_key_text(const char *in);
-pub int bind_conv_on(void);
-pub int expr_is_builtin_Box_type(struct Symbols *sym, const char *type);
-pub int bplus_space(int c);
-pub int bplus_id(int c);
-pub const char *bplus_lit_type_text(const char *s, int n, int *is_zero);
 
 pub int arg_count(struct Arena *a, int first)
 {

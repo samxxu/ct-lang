@@ -357,12 +357,12 @@ struct cli_Driver;
 struct grammar_ExprPure {
     int unused;
 };
+const char * ct_grammar_bind_conv_key_text(const char *);
 int ct_grammar_arg_count(struct ast_Arena *, int);
 int ct_grammar_slice_range_ahead(struct lex_TokenStream *);
 int ct_grammar_is_range_index(struct ast_Arena *, int);
 int ct_grammar_closure_capture_index(struct symbols_Closure *, const char *);
 void ct_grammar_bind_conv_key(const char *, char *, int);
-const char * ct_grammar_bind_conv_key_text(const char *);
 int ct_grammar_bind_conv_on(void);
 int ct_grammar_expr_is_builtin_Box_type(struct symbols_Symbols *, const char *);
 int ct_grammar_bplus_space(int);
