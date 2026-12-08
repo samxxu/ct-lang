@@ -144,7 +144,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -273,7 +272,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -414,15 +412,23 @@ struct cli_Driver;
 struct grammar_MapBuildOps_vtbl {
     int (*check_call)(void *, char *, const char *);
     int (*rewrite_globals)(void *, const char *, const char * *);
-    int (*parse)(void *, int);
-    int (*parse_binding)(void *, struct source_Pos, int);
 };
 struct grammar_MapBuildOps_iface {
     void *self;
     const struct grammar_MapBuildOps_vtbl *vt;
 };
 
+struct grammar_MapBuildParseOps_vtbl {
+    int (*parse_binding)(void *, struct source_Pos, int);
+    int (*parse)(void *, int);
+};
+struct grammar_MapBuildParseOps_iface {
+    void *self;
+    const struct grammar_MapBuildParseOps_vtbl *vt;
+};
+
 extern const struct grammar_MapBuildOps_vtbl ct_grammar_MapBuild_grammar_MapBuildOps_vtable;
+extern const struct grammar_MapBuildParseOps_vtbl ct_grammar_MapBuild_grammar_MapBuildParseOps_vtable;
 
 struct grammar_MapBuild {
     struct lex_Lexer * lex;
@@ -435,6 +441,7 @@ struct grammar_MapBuild {
     int * mapcap;
     int * unit_is_map;
     const struct grammar_MapBuildOps_vtbl *__grammar_mapbuildops_vptr;
+    const struct grammar_MapBuildParseOps_vtbl *__grammar_mapbuildparseops_vptr;
 };
 void ct_grammar_ct_mapbuild_bind(void *, void *, void *, void *, int *, int *, int *);
 struct grammar_MapBuild * ct_grammar_mapbuild_get(void);

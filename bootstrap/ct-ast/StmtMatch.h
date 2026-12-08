@@ -152,7 +152,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -281,7 +280,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -419,11 +417,10 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+extern const struct grammar_StmtMatchPatternOps_vtbl ct_grammar_ct_StmtMatch_grammar_StmtMatchPatternOps_vtable;
 extern const struct grammar_StmtMatch_vtbl ct_grammar_ct_StmtMatch_grammar_StmtMatch_vtable;
+extern const struct grammar_StmtMatchExprOps_vtbl ct_grammar_ct_StmtMatch_grammar_StmtMatchExprOps_vtable;
 
-struct grammar_StmtMatch {
-    int unused;
-};
 const char * ct_grammar_match_expr_type_key_text(const char *);
 struct grammar_ct_StmtMatch * ct_grammar_stmt_match_host(void);
 

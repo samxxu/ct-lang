@@ -147,7 +147,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -276,7 +275,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -1410,11 +1408,13 @@ int ct_pkg_ct_pkg_lock_roots(const char * prog, int locked, char * * * roots, in
 /* selfhost/ct-ast/pkg/Pkg.h.ct:1156 */
 int ct_pkg_ct_pkg_get(int argc, char * * argv, const char * prog, const char * version) {
     struct pkg_PkgInstall inst = { .__pkg_pkginstallops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallOps_vtable,
+        .__pkg_pkginstallfetchops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_vtable,
+        .__pkg_pkginstallmainops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallMainOps_vtable,
         .plan.__pkg_plannerops_vptr = &ct_pkg_ct_InstallPlanner_pkg_PlannerOps_vtable,
         .git.__pkg_gitfetcherops_vptr = &ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_vtable };
     int rc;
     inst.__pkg_pkginstallops_vptr->init(&inst, (&pkg_g_pkg), prog, version);
-    rc = inst.__pkg_pkginstallops_vptr->get_main(&inst, argc, argv);
+    rc = inst.__pkg_pkginstallmainops_vptr->get_main(&inst, argc, argv);
     inst.__pkg_pkginstallops_vptr->dispose(&inst);
     ct_pkg_pkgo_owned_free((&pkg_g_pkg));
     return rc;
@@ -1422,11 +1422,13 @@ int ct_pkg_ct_pkg_get(int argc, char * * argv, const char * prog, const char * v
 /* selfhost/ct-ast/pkg/Pkg.h.ct:1171 */
 int ct_pkg_ct_pkg_install(int argc, char * * argv, const char * prog, const char * version) {
     struct pkg_PkgInstall inst = { .__pkg_pkginstallops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallOps_vtable,
+        .__pkg_pkginstallfetchops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_vtable,
+        .__pkg_pkginstallmainops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallMainOps_vtable,
         .plan.__pkg_plannerops_vptr = &ct_pkg_ct_InstallPlanner_pkg_PlannerOps_vtable,
         .git.__pkg_gitfetcherops_vptr = &ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_vtable };
     int rc;
     inst.__pkg_pkginstallops_vptr->init(&inst, (&pkg_g_pkg), prog, version);
-    rc = inst.__pkg_pkginstallops_vptr->install_main(&inst, argc, argv);
+    rc = inst.__pkg_pkginstallmainops_vptr->install_main(&inst, argc, argv);
     inst.__pkg_pkginstallops_vptr->dispose(&inst);
     ct_pkg_pkgo_owned_free((&pkg_g_pkg));
     return rc;
@@ -1496,6 +1498,8 @@ int ct_pkg_ct_pkg_verify(int argc, char * * argv, const char * prog, const char 
 /* selfhost/ct-ast/pkg/Pkg.h.ct:1249 */
 int ct_pkg_ct_pkg_migrate(int argc, char * * argv, const char * prog, const char * version) {
     struct pkg_PkgInstall inst = { .__pkg_pkginstallops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallOps_vtable,
+        .__pkg_pkginstallfetchops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_vtable,
+        .__pkg_pkginstallmainops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallMainOps_vtable,
         .plan.__pkg_plannerops_vptr = &ct_pkg_ct_InstallPlanner_pkg_PlannerOps_vtable,
         .git.__pkg_gitfetcherops_vptr = &ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_vtable };
     int ai;
@@ -1517,7 +1521,7 @@ int ct_pkg_ct_pkg_migrate(int argc, char * * argv, const char * prog, const char
         fprintf(stderr, "ctc: unexpected argument '%s'\n", argv[ai]);
         return 1;
     }
-    ai = inst.__pkg_pkginstallops_vptr->migrate(&inst, prog);
+    ai = inst.__pkg_pkginstallmainops_vptr->migrate(&inst, prog);
     inst.__pkg_pkginstallops_vptr->dispose(&inst);
     ct_pkg_pkgo_owned_free((&pkg_g_pkg));
     return ai;

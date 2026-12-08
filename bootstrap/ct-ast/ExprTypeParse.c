@@ -226,7 +226,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -355,7 +354,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -821,7 +819,7 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type(voi
     if ((!enc))     {
         return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    if (_self->e->slices.instantiate->__grammar_exprinstantiate_vptr->inst_make(_self->e->slices.instantiate, tname, nargs, carg, ctype, (&enc), 0, ct_source_pos_new(pline, pcol)) != 0)     {
+    if (_self->e->slices.instantiate->__grammar_exprinstantiatecallops_vptr->inst_make(_self->e->slices.instantiate, tname, nargs, carg, ctype, (&enc), 0, ct_source_pos_new(pline, pcol)) != 0)     {
         return (-1);
     }
     ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag = ct_source_ct_internf("struct %s", enc);

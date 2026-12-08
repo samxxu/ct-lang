@@ -138,7 +138,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -267,7 +266,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -456,7 +454,7 @@ const char * ct_emit_ct_export_join(const char * a, const char * b, const char *
 const char * ct_emit_ct_export_join3(const char * a, const char * b, const char * c) {
     return ct_emit_ct_export_name(ct_source_ct_scratch_fmt("%s_%s_%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
 }
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:333 */
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:338 */
 int ct_emit_emit_user_marker(struct emit_Emitter * self, int n) {
     int bi;
     int isb;
@@ -481,7 +479,7 @@ int ct_emit_emit_user_marker(struct emit_Emitter * self, int n) {
     fprintf(self->env.out, "/* %s:%d */\n", ct_source_ct_stable_path(self->env.path), (*ct_ast_arena_node(self->env.arena, n)).line);
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:356 */
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:361 */
 void ct_emit_emit_raw_c_text(struct emit_Emitter * self, const char * t, int len) {
     int i = 0;
     while (i < len)     {

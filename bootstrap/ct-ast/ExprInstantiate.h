@@ -160,7 +160,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -289,7 +288,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -428,10 +426,8 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 extern const struct grammar_ExprInstantiate_vtbl ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiate_vtable;
+extern const struct grammar_ExprInstantiateCallOps_vtbl ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiateCallOps_vtable;
 
-struct grammar_ExprInstantiate {
-    int unused;
-};
 int ct_grammar_expr_generic_param(struct grammar_Expr *, const char *);
 struct grammar_ct_ExprInstantiate * ct_grammar_expr_instantiate_host(void);
 

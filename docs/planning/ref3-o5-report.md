@@ -167,9 +167,10 @@ check_grammar_objects: OK (4 checks)
 1. **facade 宽 impl 未拆**：`ExprOps` 1,630、`ParseOps` 2,331、
    `ParseDeclOps` 716、`StmtOps` 1,364 仍是单块；本片只把自由函数宿主
    对象化，方法级拆分留 O5b/O6。夹具对这四个 facade 显式 skip。
+   **O5b 已收口（2026-12-09）**：[O5b 报告](ref3-o5b-o6s3-report.md)。
 2. **卫星空壳未动**：`ExprStaticType`、`ExprTypes`、`StmtMatch` 等 9+6 个
    `int unused` 单元仍是文件级命名空间；它们已在 O5 之外登记，未在本片
-   改成对象。
+   改成对象。**O5b 已收口（2026-12-09）**：[O5b 报告](ref3-o5b-o6s3-report.md)。
 3. `g_expr`/`g_parse`/`g_stmt` 三个 root 单例保留（facade 实例，不是
    scratch）；`g_maps` 仍是 Parser 拥有的 heap 块。
 4. 子对象用 `struct <Host> *` 回指共享 cursor/arena/symbols，而不是

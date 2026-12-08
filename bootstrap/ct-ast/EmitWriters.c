@@ -261,7 +261,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -390,7 +389,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -6243,11 +6241,11 @@ static int ct_emit_ct_EmitFunc_emit_EmitFuncOps_em_node_func(void *self, int n, 
             fputs("static __attribute__((unused)) ", ct_host->env.out);
         }
     }
-    if ((((ct_host->abi.abi_mode && (*ct_host->abi.abi_mode)) && (ct_host->view.cur_unit == ct_lir_lmod_plan_abi_root())) && ((*ct_ast_arena_node(ct_host->env.arena, n)).d == 1)))     {
+    if ((((ct_host->abi.abi_mode && (*ct_host->abi.abi_mode)) && (ct_host->view.cur_unit == ct_host->env.plan->__lir_lmoduleplanops_vptr->abi_root(ct_host->env.plan))) && ((*ct_ast_arena_node(ct_host->env.arena, n)).d == 1)))     {
         int ai;
-        int an = ct_lir_lmod_plan_abi_n();
+        int an = ct_host->env.plan->__lir_lmoduleplanops_vptr->abi_n(ct_host->env.plan);
         for (ai = 0; ai < an; ai++)         {
-            int fi = ct_lir_lmod_plan_abi_export(ai);
+            int fi = ct_host->env.plan->__lir_lmoduleplanops_vptr->abi_export(ct_host->env.plan, ai);
             if (fi < 0)             {
                 continue;
             }

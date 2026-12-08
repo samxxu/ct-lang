@@ -144,7 +144,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -273,7 +272,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -443,28 +441,44 @@ struct pkg_PlannerOps_iface {
 struct pkg_PkgInstallOps_vtbl {
     int (*init)(void *, struct pkg_Pkg *, const char *, const char *);
     int (*dispose)(void *);
-    int (*get_main)(void *, int, char * *);
-    int (*install_main)(void *, int, char * *);
-    int (*get)(void *, const char *, const char *);
-    int (*install)(void *, const char *);
-    int (*migrate)(void *, const char *);
     int (*get_spec)(void *, const char *, const char *, int);
-    int (*get_git)(void *, const char *, const char *, int);
     int (*get_one)(void *, const char *, const char *, int);
-    int (*remember_dep)(void *, const char *);
     int (*fetch_git)(void *, const char *, const char *, const char *, const char *, const char *, const char *, int);
     int (*commit)(void *, const char *, const char *, const char *, const char *, const char *, const char *, const char *, const char *, const char *, const char *);
     int (*lock_append)(void *, const char *, const char *, const char *, const char *, const char *, const char *, const char *, const char *);
     int (*report_append)(void *, const char *, const char *, const char *, const char *, const char *, const char *, const char *, const char *, const char *, int);
+    int (*get_git)(void *, const char *, const char *, int);
 };
 struct pkg_PkgInstallOps_iface {
     void *self;
     const struct pkg_PkgInstallOps_vtbl *vt;
 };
 
+struct pkg_PkgInstallFetchOps_vtbl {
+    int (*remember_dep)(void *, const char *);
+    int (*get)(void *, const char *, const char *);
+    int (*install)(void *, const char *);
+};
+struct pkg_PkgInstallFetchOps_iface {
+    void *self;
+    const struct pkg_PkgInstallFetchOps_vtbl *vt;
+};
+
+struct pkg_PkgInstallMainOps_vtbl {
+    int (*migrate)(void *, const char *);
+    int (*get_main)(void *, int, char * *);
+    int (*install_main)(void *, int, char * *);
+};
+struct pkg_PkgInstallMainOps_iface {
+    void *self;
+    const struct pkg_PkgInstallMainOps_vtbl *vt;
+};
+
 extern const struct pkg_GitFetcherOps_vtbl ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_vtable;
 extern const struct pkg_PlannerOps_vtbl ct_pkg_ct_InstallPlanner_pkg_PlannerOps_vtable;
 extern const struct pkg_PkgInstallOps_vtbl ct_pkg_PkgInstall_pkg_PkgInstallOps_vtable;
+extern const struct pkg_PkgInstallFetchOps_vtbl ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_vtable;
+extern const struct pkg_PkgInstallMainOps_vtbl ct_pkg_PkgInstall_pkg_PkgInstallMainOps_vtable;
 
 struct pkg_ct_Cache {
     char * root;
@@ -519,6 +533,8 @@ struct pkg_PkgInstall {
     int json;
     int inited;
     const struct pkg_PkgInstallOps_vtbl *__pkg_pkginstallops_vptr;
+    const struct pkg_PkgInstallFetchOps_vtbl *__pkg_pkginstallfetchops_vptr;
+    const struct pkg_PkgInstallMainOps_vtbl *__pkg_pkginstallmainops_vptr;
 };
 
 #endif

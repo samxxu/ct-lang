@@ -218,7 +218,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -347,7 +346,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -570,7 +568,7 @@ int ct_grammar_bind_conv_inherent_text(struct grammar_Expr * self, const char * 
     if ((!ibase))     {
         return (-1);
     }
-    m = self->slices.instantiate->__grammar_exprinstantiate_vptr->inst_inherent_method(self->slices.instantiate, ibase, method);
+    m = self->slices.instantiate->__grammar_exprinstantiatecallops_vptr->inst_inherent_method(self->slices.instantiate, ibase, method);
     if (m == (-2))     {
         return (-2);
     }

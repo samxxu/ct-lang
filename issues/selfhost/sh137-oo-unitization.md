@@ -138,3 +138,42 @@ Comparison<int>::max(a, b);
 - 迁移 M0–M5，每步一个提交、可单独回滚；O1 的 C ABI 薄壳与逐字节判据不变；
 - `free_fn_check` 规格：`ct-free: pure/factory/ffi/entry/test` 五类例外表、机检/人检分工、计数棘轮与 5 条负例；
 - **O0-c 未签，O1 未开**；本设计不冻结 600 行例外表（Q1–Q5 见设计 §7）。
+
+## 处置（DEV，2026-12-09）
+
+**主张已修复**；状态字段不由 DEV 改，等 REV 复核。基线 `9c2ac94ae`，分支
+`issue/ref3fin`（不 push、不 bump、不 tag）。收口报告：
+[ref3-o5b-o6s3-report.md](../../docs/planning/ref3-o5b-o6s3-report.md)。
+
+| 项 | 结果 |
+| --- | --- |
+| 空壳 | 15 个 `{ int unused; }` 占位删除，由 companion `ct_<Unit>` 锚定；`unit-name-lint` 增 companion 规则 + selftest 正例 |
+| 600 行 trait | 全树 **0** 个 >600 块（4 facade + 7 宽 impl 拆成 37 个窄 trait）；表见 [ref3-sh137-600-table.tsv](../../docs/planning/ref3-sh137-600-table.tsv) |
+| 自由函数门槛 | `tools/gates/free_fn_check.py` 落库、挂 `tools/check.sh g1`（`g1-free`）；基线 104 单元 / 1,818 未标；5 条负例 `--selftest` |
+| cycle | 135 单元 / 962 边 / **0 环** |
+| 对象判据 | 17 个新窄 trait + `LModulePlanOps` 均按 1–6 落在对象上；无新增单元/`g_*`/import 环 |
+| 逐字节 | 12 产物 sha256、诊断 transcript、S4 运行输出与基线一致 |
+
+命令与原始输出：
+
+```console
+$ python3 test/ref3/check_600_lines.py
+check_600_lines: OK (every trait/impl block <= 600 lines)
+$ python3 test/ref3/check_satellites.py
+check_satellites: OK (63 checks)
+$ python3 test/ref3/check_types_inventory.py
+check_types_inventory: OK (379 row(s))
+$ python3 test/ref3/check_grammar_objects.py
+check_grammar_objects: OK (95 checks)
+$ python3 test/ref3/check_emitwriters_objects.py --stage 3
+check_emitwriters_objects: OK (101 checks)
+$ python3 tools/gates/free_fn_check.py --selftest
+free_fn_check selftest: ok (5 negative(s) red, 1 positive green)
+$ bash tools/check.sh g1
+free_fn_check: OK (105 unit(s), 1818 legacy free function(s), 67 tagged exception(s))
+```
+
+剩余（不阻塞本条 fixed 主张）：10 个同类 `{ int unused; }` 锚保留（角色 trait
+由别的对象实现，需先给 lint 加“纯函数单元”例外）；`EmitterCore` 14 主类型与
+`AbiPlan` 双类型是既有 unit-name 债，已 pin；REF-1 `sh94_slice_audit.py` 表在
+O5/O6 之后过期（非门禁），登记给 REF-1。

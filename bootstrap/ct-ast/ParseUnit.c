@@ -153,7 +153,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -282,7 +281,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -1024,7 +1022,7 @@ int ct_grammar_parse_entry_elem_foreign(const char * type, int tmpl) {
     struct grammar_Expr * ex;
     ct_grammar_parse_entry_init();
     ex = ct_grammar_expr_get();
-    return ex->slices.instantiate->__grammar_exprinstantiate_vptr->container_elem_foreign(ex->slices.instantiate, type, tmpl);
+    return ex->slices.instantiate->__grammar_exprinstantiatecallops_vptr->container_elem_foreign(ex->slices.instantiate, type, tmpl);
 }
 /* selfhost/ct-ast/grammar/ParseUnit.h.ct:704 */
 int ct_grammar_parse_entry_atomic_used(void) {

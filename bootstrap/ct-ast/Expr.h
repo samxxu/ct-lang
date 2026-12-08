@@ -166,7 +166,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -295,7 +294,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -624,7 +622,11 @@ extern const struct grammar_ExprCallOps_vtbl ct_grammar_ct_ExprPostfix_grammar_E
 extern const struct grammar_ExprMemberOps_vtbl ct_grammar_ct_ExprPostfix_grammar_ExprMemberOps_vtable;
 extern const struct grammar_ExprPostfixTailOps_vtbl ct_grammar_ct_ExprPostfix_grammar_ExprPostfixTailOps_vtable;
 extern const struct grammar_ExprChainOps_vtbl ct_grammar_ct_ExprChain_grammar_ExprChainOps_vtable;
-extern const struct grammar_ExprOps_vtbl ct_grammar_Expr_grammar_ExprOps_vtable;
+extern const struct grammar_ExprTemplateExpandOps_vtbl ct_grammar_Expr_grammar_ExprTemplateExpandOps_vtable;
+extern const struct grammar_ExprParseOps_vtbl ct_grammar_Expr_grammar_ExprParseOps_vtable;
+extern const struct grammar_ExprIntoOps_vtbl ct_grammar_Expr_grammar_ExprIntoOps_vtable;
+extern const struct grammar_ExprPostfixParseOps_vtbl ct_grammar_Expr_grammar_ExprPostfixParseOps_vtable;
+extern const struct grammar_ExprQualArgsOps_vtbl ct_grammar_Expr_grammar_ExprQualArgsOps_vtable;
 
 struct grammar_ct_ExprTemplate {
     struct grammar_Expr * e;

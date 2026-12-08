@@ -142,7 +142,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -271,7 +270,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -409,42 +407,55 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
-struct grammar_ExprOps_vtbl {
-    int (*container_index_check)(void *, int);
+struct grammar_ExprTemplateExpandOps_vtbl {
+    int (*template_expand)(void *, int);
+};
+struct grammar_ExprTemplateExpandOps_iface {
+    void *self;
+    const struct grammar_ExprTemplateExpandOps_vtbl *vt;
+};
+
+struct grammar_ExprParseOps_vtbl {
     int (*parse_expr)(void *);
     int (*parse_expr_inner)(void *);
-    int (*template_expand)(void *, int);
+};
+struct grammar_ExprParseOps_iface {
+    void *self;
+    const struct grammar_ExprParseOps_vtbl *vt;
+};
+
+struct grammar_ExprIntoOps_vtbl {
     int (*into_tail)(void *, int, int);
     int (*into_block)(void *, int, const char *, struct source_Pos);
     int (*into_member_check)(void *, int, const char *, struct source_Pos);
+};
+struct grammar_ExprIntoOps_iface {
+    void *self;
+    const struct grammar_ExprIntoOps_vtbl *vt;
+};
+
+struct grammar_ExprPostfixParseOps_vtbl {
     int (*parse_unary)(void *);
     int (*parse_postfix)(void *);
     int (*parse_primary)(void *);
+    int (*container_index_check)(void *, int);
+};
+struct grammar_ExprPostfixParseOps_iface {
+    void *self;
+    const struct grammar_ExprPostfixParseOps_vtbl *vt;
+};
+
+struct grammar_ExprQualArgsOps_vtbl {
     int (*parse_args)(void *);
     int (*parse_qual_path)(void *, const char *, const char * *, const char * *, const char * *, int *);
 };
-struct grammar_ExprOps_iface {
+struct grammar_ExprQualArgsOps_iface {
     void *self;
-    const struct grammar_ExprOps_vtbl *vt;
+    const struct grammar_ExprQualArgsOps_vtbl *vt;
 };
 
 struct grammar_ExprStaticType_vtbl {
-    int (*static_ctype)(void *, int, char *, int, int *, int);
-    const char * (*static_ctype_text)(void *, int, int *, int);
     const char * (*ctype_expand_text)(void *, const char *, int);
-    const char * (*fnptr_ret_text)(void *, const char *);
-    const char * (*expr_fnptr_sig)(void *, int);
-    int (*fnptr_sig_check)(void *, const char *, int, struct source_Pos);
-    const char * (*peel_ptr_text)(void *, const char *);
-    int (*ctype_expand)(void *, const char *, char *, int, int);
-    int (*fnptr_ret)(void *, const char *, char *, int);
-    int (*peel_ptr)(void *, const char *, char *, int);
-    int (*container_init_check)(void *, const char *);
-    int (*container_global_init_check)(void *, const char *);
-    int (*container_subscript_kind)(void *, int);
-    int (*container_write_check)(void *, int);
-    int (*container_addr_check)(void *, int);
-    int (*brace_arg_ok)(void *, const char *, const char *);
     int (*parse_array_dims)(void *, int);
     int (*next_is_type_name)(void *);
     int (*tok_is_type_name)(void *);
@@ -455,6 +466,35 @@ struct grammar_ExprStaticType_vtbl {
 struct grammar_ExprStaticType_iface {
     void *self;
     const struct grammar_ExprStaticType_vtbl *vt;
+};
+
+struct grammar_ExprStaticTypeCtypeOps_vtbl {
+    int (*ctype_expand)(void *, const char *, char *, int, int);
+    int (*fnptr_ret)(void *, const char *, char *, int);
+    int (*peel_ptr)(void *, const char *, char *, int);
+    int (*static_ctype)(void *, int, char *, int, int *, int);
+    int (*container_init_check)(void *, const char *);
+    int (*container_global_init_check)(void *, const char *);
+    int (*container_subscript_kind)(void *, int);
+    int (*container_write_check)(void *, int);
+    int (*container_addr_check)(void *, int);
+    int (*brace_arg_ok)(void *, const char *, const char *);
+    const char * (*static_ctype_text)(void *, int, int *, int);
+    const char * (*fnptr_ret_text)(void *, const char *);
+    const char * (*expr_fnptr_sig)(void *, int);
+    const char * (*peel_ptr_text)(void *, const char *);
+};
+struct grammar_ExprStaticTypeCtypeOps_iface {
+    void *self;
+    const struct grammar_ExprStaticTypeCtypeOps_vtbl *vt;
+};
+
+struct grammar_ExprStaticTypeFnptrOps_vtbl {
+    int (*fnptr_sig_check)(void *, const char *, int, struct source_Pos);
+};
+struct grammar_ExprStaticTypeFnptrOps_iface {
+    void *self;
+    const struct grammar_ExprStaticTypeFnptrOps_vtbl *vt;
 };
 
 struct grammar_ExprTypeParse_vtbl {
@@ -472,15 +512,9 @@ struct grammar_ExprTypeParse_iface {
 };
 
 struct grammar_ExprInstantiate_vtbl {
-    int (*inst_make)(void *, const char *, int, char * *, char * *, const char * *, int, struct source_Pos);
-    int (*inst_register_nested)(void *, const char *, int);
     int (*generic_instance)(void *, int, const char *, struct source_Pos);
-    int (*inst_inherent_method)(void *, const char *, const char *);
-    int (*inst_static_method)(void *, const char *, const char *);
-    int (*static_call_ahead)(void *);
     int (*inst_subst_type)(void *, const char *, const char *, char *, int);
     const char * (*inst_subst_type_text)(void *, const char *, const char *);
-    int (*container_elem_foreign)(void *, const char *, int);
     int (*inst_arg_foreign)(void *, int, const char *, int);
     int (*container_vptr_type)(void *, const char *, int);
     int (*container_iface_ptr)(void *, const char *);
@@ -488,6 +522,19 @@ struct grammar_ExprInstantiate_vtbl {
 struct grammar_ExprInstantiate_iface {
     void *self;
     const struct grammar_ExprInstantiate_vtbl *vt;
+};
+
+struct grammar_ExprInstantiateCallOps_vtbl {
+    int (*container_elem_foreign)(void *, const char *, int);
+    int (*inst_make)(void *, const char *, int, char * *, char * *, const char * *, int, struct source_Pos);
+    int (*inst_register_nested)(void *, const char *, int);
+    int (*inst_inherent_method)(void *, const char *, const char *);
+    int (*inst_static_method)(void *, const char *, const char *);
+    int (*static_call_ahead)(void *);
+};
+struct grammar_ExprInstantiateCallOps_iface {
+    void *self;
+    const struct grammar_ExprInstantiateCallOps_vtbl *vt;
 };
 
 struct grammar_ExprClosure_vtbl {
@@ -615,6 +662,8 @@ struct grammar_ct_ExprStaticType {
     struct grammar_Expr * e;
     struct grammar_ct_ChkPos pos;
     const struct grammar_ExprStaticType_vtbl *__grammar_exprstatictype_vptr;
+    const struct grammar_ExprStaticTypeCtypeOps_vtbl *__grammar_exprstatictypectypeops_vptr;
+    const struct grammar_ExprStaticTypeFnptrOps_vtbl *__grammar_exprstatictypefnptrops_vptr;
 };
 struct grammar_ct_ExprTypeParse {
     struct grammar_Expr * e;
@@ -627,6 +676,7 @@ struct grammar_ct_ExprInstantiate {
     char * * in_generic_tparam;
     int in_generic_ntparam;
     const struct grammar_ExprInstantiate_vtbl *__grammar_exprinstantiate_vptr;
+    const struct grammar_ExprInstantiateCallOps_vtbl *__grammar_exprinstantiatecallops_vptr;
 };
 struct grammar_ct_ExprCallCheck {
     struct grammar_Expr * e;
@@ -724,7 +774,11 @@ struct grammar_Expr {
     struct grammar_ct_ExprModes modes;
     struct grammar_PrecedenceChain prec;
     struct grammar_ct_ExprSlices slices;
-    const struct grammar_ExprOps_vtbl *__grammar_exprops_vptr;
+    const struct grammar_ExprTemplateExpandOps_vtbl *__grammar_exprtemplateexpandops_vptr;
+    const struct grammar_ExprParseOps_vtbl *__grammar_exprparseops_vptr;
+    const struct grammar_ExprIntoOps_vtbl *__grammar_exprintoops_vptr;
+    const struct grammar_ExprPostfixParseOps_vtbl *__grammar_exprpostfixparseops_vptr;
+    const struct grammar_ExprQualArgsOps_vtbl *__grammar_exprqualargsops_vptr;
 };
 struct grammar_TypeSpelling * ct_grammar_expr_type_spelling(struct grammar_ct_ExprTypeParse *);
 struct grammar_CallSite * ct_grammar_expr_call_site(struct grammar_ct_ExprCallCheck *);

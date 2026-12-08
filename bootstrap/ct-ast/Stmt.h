@@ -159,7 +159,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -288,7 +287,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -526,6 +524,8 @@ extern const struct grammar_StmtAssignBodyOps_vtbl ct_grammar_ct_StmtAssign_gram
 extern const struct grammar_StmtSpecialOps_vtbl ct_grammar_ct_StmtSpecial_grammar_StmtSpecialOps_vtable;
 extern const struct grammar_StmtSpecialAttrOps_vtbl ct_grammar_ct_StmtSpecial_grammar_StmtSpecialAttrOps_vtable;
 extern const struct grammar_StmtOps_vtbl ct_grammar_Stmt_grammar_StmtOps_vtable;
+extern const struct grammar_StmtFormOps_vtbl ct_grammar_Stmt_grammar_StmtFormOps_vtable;
+extern const struct grammar_StmtDeclNodeOps_vtbl ct_grammar_Stmt_grammar_StmtDeclNodeOps_vtable;
 
 struct grammar_ct_StmtAgg {
     struct grammar_Stmt * e;

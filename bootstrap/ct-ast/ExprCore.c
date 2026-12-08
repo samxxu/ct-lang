@@ -138,7 +138,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -267,7 +266,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -410,15 +408,15 @@ struct grammar_TypeSpelling * ct_grammar_expr_type_spelling(struct grammar_ct_Ex
 struct grammar_CallSite * ct_grammar_expr_call_site(struct grammar_ct_ExprCallCheck *);
 struct grammar_PrecedenceChain * ct_grammar_expr_prec(struct grammar_Expr *);
 
-/* selfhost/ct-ast/grammar/ExprCore.h.ct:646 */
+/* selfhost/ct-ast/grammar/ExprCore.h.ct:662 */
 struct grammar_TypeSpelling * ct_grammar_expr_type_spelling(struct grammar_ct_ExprTypeParse * self) {
     return (&self->spelling);
 }
-/* selfhost/ct-ast/grammar/ExprCore.h.ct:651 */
+/* selfhost/ct-ast/grammar/ExprCore.h.ct:667 */
 struct grammar_CallSite * ct_grammar_expr_call_site(struct grammar_ct_ExprCallCheck * self) {
     return (&self->site);
 }
-/* selfhost/ct-ast/grammar/ExprCore.h.ct:656 */
+/* selfhost/ct-ast/grammar/ExprCore.h.ct:672 */
 struct grammar_PrecedenceChain * ct_grammar_expr_prec(struct grammar_Expr * self) {
     return (&self->prec);
 }

@@ -153,7 +153,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -282,7 +281,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -523,16 +521,6 @@ struct grammar_ParseFieldOps_iface {
 struct grammar_ParseOps_vtbl {
     int (*parse_program)(void *);
     int (*parse_func)(void *, int, int, int);
-    int (*parse_params)(void *);
-    int (*parse_record_def)(void *, int);
-    int (*record_line_allows_cycle)(void *, int);
-    int (*parse_enum_def)(void *, int, int);
-    int (*parse_typedef)(void *, int);
-    int (*parse_record_body)(void *, int, int);
-    int (*parse_trait)(void *, int);
-    int (*parse_impl)(void *, int);
-    int (*parse_impl_inst)(void *, const char *, int);
-    int (*parse_impl_inherent)(void *, const char *, int, int);
     int (*parse_pat_arg)(void *, char *, int, int, int *, int *, int *, int *);
 };
 struct grammar_ParseOps_iface {
@@ -540,21 +528,80 @@ struct grammar_ParseOps_iface {
     const struct grammar_ParseOps_vtbl *vt;
 };
 
+struct grammar_ParseParamsOps_vtbl {
+    int (*parse_params)(void *);
+    int (*parse_record_body)(void *, int, int);
+    int (*record_line_allows_cycle)(void *, int);
+};
+struct grammar_ParseParamsOps_iface {
+    void *self;
+    const struct grammar_ParseParamsOps_vtbl *vt;
+};
+
+struct grammar_ParseRecordDeclOps_vtbl {
+    int (*parse_record_def)(void *, int);
+    int (*parse_enum_def)(void *, int, int);
+};
+struct grammar_ParseRecordDeclOps_iface {
+    void *self;
+    const struct grammar_ParseRecordDeclOps_vtbl *vt;
+};
+
+struct grammar_ParseTypedefOps_vtbl {
+    int (*parse_typedef)(void *, int);
+    int (*parse_trait)(void *, int);
+};
+struct grammar_ParseTypedefOps_iface {
+    void *self;
+    const struct grammar_ParseTypedefOps_vtbl *vt;
+};
+
+struct grammar_ParseImplDeclOps_vtbl {
+    int (*parse_impl)(void *, int);
+    int (*parse_impl_inherent)(void *, const char *, int, int);
+};
+struct grammar_ParseImplDeclOps_iface {
+    void *self;
+    const struct grammar_ParseImplDeclOps_vtbl *vt;
+};
+
+struct grammar_ParseImplInstOps_vtbl {
+    int (*parse_impl_inst)(void *, const char *, int);
+};
+struct grammar_ParseImplInstOps_iface {
+    void *self;
+    const struct grammar_ParseImplInstOps_vtbl *vt;
+};
+
 struct grammar_ParseDeclOps_vtbl {
+    int (*skip_import)(void *);
+    int (*top_decl)(void *, int);
+    int (*parse_namespace)(void *, int);
+};
+struct grammar_ParseDeclOps_iface {
+    void *self;
+    const struct grammar_ParseDeclOps_vtbl *vt;
+};
+
+struct grammar_ParseDeclAheadOps_vtbl {
     int (*struct_def_ahead)(void *);
     int (*type_alias_ahead)(void *);
     int (*parse_type_alias)(void *, int);
     int (*append_node)(void *, int, int);
     int (*ensure_rels)(void *, int);
-    int (*skip_import)(void *);
-    int (*top_decl)(void *, int);
-    int (*parse_namespace)(void *, int);
+};
+struct grammar_ParseDeclAheadOps_iface {
+    void *self;
+    const struct grammar_ParseDeclAheadOps_vtbl *vt;
+};
+
+struct grammar_ParseDeclDropOps_vtbl {
     int (*drop_release_scan)(void *, int);
     int (*drop_release_walk)(void *, int, char *, int *);
 };
-struct grammar_ParseDeclOps_iface {
+struct grammar_ParseDeclDropOps_iface {
     void *self;
-    const struct grammar_ParseDeclOps_vtbl *vt;
+    const struct grammar_ParseDeclDropOps_vtbl *vt;
 };
 
 struct grammar_ParseTopOps_vtbl {
@@ -575,7 +622,9 @@ struct grammar_ParseTopOwnOps_iface {
 
 extern const struct grammar_ParseTopOps_vtbl ct_grammar_ct_ParseDecl_grammar_ParseTopOps_vtable;
 extern const struct grammar_ParseTopOwnOps_vtbl ct_grammar_ct_ParseDecl_grammar_ParseTopOwnOps_vtable;
+extern const struct grammar_ParseDeclAheadOps_vtbl ct_grammar_ct_ParseDecl_grammar_ParseDeclAheadOps_vtable;
 extern const struct grammar_ParseDeclOps_vtbl ct_grammar_ct_ParseDecl_grammar_ParseDeclOps_vtable;
+extern const struct grammar_ParseDeclDropOps_vtbl ct_grammar_ct_ParseDecl_grammar_ParseDeclDropOps_vtable;
 extern const struct grammar_ParseTraitOps_vtbl ct_grammar_ct_ParseTrait_grammar_ParseTraitOps_vtable;
 extern const struct grammar_ParseGenericOps_vtbl ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_vtable;
 extern const struct grammar_ParseEnumOps_vtbl ct_grammar_ct_ParseEnum_grammar_ParseEnumOps_vtable;
@@ -584,6 +633,11 @@ extern const struct grammar_ParseFuncOps_vtbl ct_grammar_ct_ParseImpl_grammar_Pa
 extern const struct grammar_ParseBodyOps_vtbl ct_grammar_ct_ParseBody_grammar_ParseBodyOps_vtable;
 extern const struct grammar_ParseFieldOps_vtbl ct_grammar_ct_ParseBody_grammar_ParseFieldOps_vtable;
 extern const struct grammar_ParseOps_vtbl ct_grammar_Parser_grammar_ParseOps_vtable;
+extern const struct grammar_ParseParamsOps_vtbl ct_grammar_Parser_grammar_ParseParamsOps_vtable;
+extern const struct grammar_ParseRecordDeclOps_vtbl ct_grammar_Parser_grammar_ParseRecordDeclOps_vtable;
+extern const struct grammar_ParseTypedefOps_vtbl ct_grammar_Parser_grammar_ParseTypedefOps_vtable;
+extern const struct grammar_ParseImplDeclOps_vtbl ct_grammar_Parser_grammar_ParseImplDeclOps_vtable;
+extern const struct grammar_ParseImplInstOps_vtbl ct_grammar_Parser_grammar_ParseImplInstOps_vtable;
 
 struct grammar_ct_ParseTrait {
     struct grammar_Parser * p;
@@ -693,10 +747,17 @@ struct grammar_Parser {
     struct grammar_ct_ParseDecl * decl;
     struct grammar_ct_ParseSlices slices;
     const struct grammar_ParseOps_vtbl *__grammar_parseops_vptr;
+    const struct grammar_ParseParamsOps_vtbl *__grammar_parseparamsops_vptr;
+    const struct grammar_ParseRecordDeclOps_vtbl *__grammar_parserecorddeclops_vptr;
+    const struct grammar_ParseTypedefOps_vtbl *__grammar_parsetypedefops_vptr;
+    const struct grammar_ParseImplDeclOps_vtbl *__grammar_parseimpldeclops_vptr;
+    const struct grammar_ParseImplInstOps_vtbl *__grammar_parseimplinstops_vptr;
 };
 struct grammar_ct_ParseDecl {
     struct grammar_Parser * p;
     const struct grammar_ParseDeclOps_vtbl *__grammar_parsedeclops_vptr;
+    const struct grammar_ParseDeclAheadOps_vtbl *__grammar_parsedeclaheadops_vptr;
+    const struct grammar_ParseDeclDropOps_vtbl *__grammar_parsedecldropops_vptr;
     const struct grammar_ParseTopOps_vtbl *__grammar_parsetopops_vptr;
     const struct grammar_ParseTopOwnOps_vtbl *__grammar_parsetopownops_vptr;
 };

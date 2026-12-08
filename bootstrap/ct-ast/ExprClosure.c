@@ -221,7 +221,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -350,7 +349,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -847,7 +845,7 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_parse_closure(void *sel
     else     {
         save_assign = _self->e->slices.types->assign_ok;
         _self->e->slices.types->assign_ok = 1;
-        body = _self->e->__grammar_exprops_vptr->parse_expr(_self->e);
+        body = _self->e->__grammar_exprparseops_vptr->parse_expr(_self->e);
         _self->e->slices.types->assign_ok = save_assign;
     }
     _self->e->slices.types->try_ban--;

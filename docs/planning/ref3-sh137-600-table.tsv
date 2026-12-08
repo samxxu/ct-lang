@@ -1,0 +1,20 @@
+# SH-137 600-line trait/impl table (owner rule 2026-12-07).
+# Columns: unit<TAB>block<TAB>lines-before<TAB>lines-after<TAB>disposition.
+# "before" is baseline 9c2ac94ae; "after" is the O5b/S3 split. Every `after`
+# is <=600 and the review disposition is (b): narrow traits on the same object.
+grammar/Expr.h.ct	ExprOps	1630	0	split into 5 narrow traits
+grammar/Expr.h.ct	ExprTemplateExpandOps	0	376	kept (<=600)
+grammar/Expr.h.ct	ExprParseOps	0	214	kept (<=600)
+grammar/Expr.h.ct	ExprIntoOps	0	171	kept (<=600)
+grammar/Expr.h.ct	ExprPostfixParseOps	0	468	kept (<=600)
+grammar/Expr.h.ct	ExprQualArgsOps	0	405	kept (<=600)
+grammar/Parser.h.ct	ParseOps	2331	497	split into 6 narrow traits
+grammar/Parser.h.ct	ParseDeclOps	716	423	split into 3 narrow traits
+grammar/Stmt.h.ct	StmtOps	1364	501	split into 3 narrow traits
+pkg/PkgInstall.h.ct	PkgInstallOps	1352	362	split into 3 narrow traits
+grammar/StmtMatch.h.ct	StmtMatch	1028	349	split into 3 narrow traits
+build/AmalgamWriter.h.ct	AmalgamTrimOps	819	402	split into 3 narrow traits
+build/AmalgamWriter.h.ct	AmalgamWriterOps	791	199	split into 3 narrow traits
+grammar/ExprStaticType.h.ct	ExprStaticType	786	446	split into 3 narrow traits
+grammar/ExprInstantiate.h.ct	ExprInstantiate	735	224	split into 2 narrow traits
+grammar/MapBuild.h.ct	MapBuildOps	615	247	split into 2 narrow traits

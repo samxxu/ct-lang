@@ -152,7 +152,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -281,7 +280,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -421,9 +419,6 @@ struct cli_Command;
 struct cli_Driver;
 extern const struct grammar_StmtSwitch_vtbl ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_vtable;
 
-struct grammar_StmtSwitch {
-    int unused;
-};
 int ct_grammar_map_fold_num(struct grammar_Stmt *, int, long *);
 int ct_grammar_ensure_label_capacity(struct grammar_Stmt *, int);
 int ct_grammar_ensure_goto_capacity(struct grammar_Stmt *, int);

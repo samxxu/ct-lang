@@ -150,7 +150,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -279,7 +278,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -1385,8 +1383,8 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
     }
     {
         int btn;
-        struct symbols_AdtTable * _ct_tmp339 = ct_symbols_sym_adt(self->sym);
-        _ct_tmp339->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp339->regs->tmpl, (&btn));
+        struct symbols_AdtTable * _ct_tmp344 = ct_symbols_sym_adt(self->sym);
+        _ct_tmp344->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp344->regs->tmpl, (&btn));
         ct_symbols_sym_adt(self->sym)->builtin_tmpl_hi = btn;
     }
     ct_symbols_sym_fns(self->sym)->nfunc_base = ct_symbols_sym_fns(self->sym)->nfunc;
@@ -1584,8 +1582,8 @@ static __attribute__((unused)) int ct_cmd_emit(struct cli_Driver * self, struct 
         if ((mask & 2))         {
             fputs("#include <wchar.h>\n", self->out);
         }
-        struct symbols_AdtTable * _ct_tmp340 = ct_symbols_sym_adt(self->sym);
-        _ct_tmp340->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp340->regs->adt, (&adn));
+        struct symbols_AdtTable * _ct_tmp345 = ct_symbols_sym_adt(self->sym);
+        _ct_tmp345->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp345->regs->adt, (&adn));
         if (adn > 0)         {
             fputs("#include <stddef.h>\n", self->out);
         }

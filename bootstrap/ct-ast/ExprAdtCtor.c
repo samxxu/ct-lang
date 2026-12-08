@@ -149,7 +149,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -278,7 +277,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -564,7 +562,7 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprAdt_parse_adt_ctor(void *self) 
         adts = _ct_tmp32->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp32->regs->adt, (&nadts));
         return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), ct_source_ct_scratch_fmt("expected '(' after '%s.%s'", adts[adt].name, vname), ct_grammar_ps_path());
     }
-    args = _self->e->__grammar_exprops_vptr->parse_args(_self->e);
+    args = _self->e->__grammar_exprqualargsops_vptr->parse_args(_self->e);
     if (args < 0)     {
         return (-1);
     }
@@ -928,7 +926,7 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_parse_new_expr(void *self) 
         char * cc[1];
         aa[0] = (char *)(tbuf);
         cc[0] = (char *)(tbuf);
-        if (_self->e->slices.instantiate->__grammar_exprinstantiate_vptr->inst_make(_self->e->slices.instantiate, "Box", 1, aa, cc, (&enc), 0, ct_source_pos_new(nline, ncol)) != 0)         {
+        if (_self->e->slices.instantiate->__grammar_exprinstantiatecallops_vptr->inst_make(_self->e->slices.instantiate, "Box", 1, aa, cc, (&enc), 0, ct_source_pos_new(nline, ncol)) != 0)         {
             free(fixed);
             return (-1);
         }

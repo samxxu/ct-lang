@@ -214,6 +214,7 @@ check_emitwriters_objects: OK (82 checks)
    注入，getter 仍是 `LModule` 上的自由访问器。逐点改成
    `plan->row_count()` 需要给 writer 注入 `LModulePlan *` 并重写 264 个调用
    点，属 O6 S3；本片按任务卡“若在范围则做，否则记录”记为未做。
+   **O6 S3 已收口（2026-12-09）**：[S3 报告](ref3-o5b-o6s3-report.md)。
 3. **跨单元 facade 保留**：S1 的 13 个 + S2 的 10 个（`Driver.h.ct`）
    调用点未改，避免把 O6 扩成跨 7 个单元的接口迁移；facade 全部显式
    `ct-free: entry`，不是漏网自由函数。

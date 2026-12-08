@@ -130,7 +130,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -259,7 +258,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -397,6 +395,34 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct lir_LModulePlanOps_vtbl {
+    int (*shell_add_stage)(void *, int, int, int, int, int, const char *);
+    void (*set_shell)(void *, int, int);
+    int (*shell_u)(void *);
+    int (*shell_header)(void *);
+    void (*set_live)(void *, int *, int);
+    void (*set_builtin_headers)(void *, int *, const char * *, int);
+    void (*shell_reset)(void *);
+    int (*shell_add)(void *, int, int, int, int, const char *);
+    int (*row_count)(void *);
+    int (*row_kind)(void *, int);
+    int (*row_unit)(void *, int);
+    int (*row_node)(void *, int);
+    int (*row_aux)(void *, int);
+    int (*row_hdr)(void *, int);
+    const char * (*row_text)(void *, int);
+    void (*set_prog)(void *, int);
+    int (*prog)(void *);
+    void (*set_abi)(void *, int, int *, int);
+    int (*abi_root)(void *);
+    int (*abi_n)(void *);
+    int (*abi_export)(void *, int);
+};
+struct lir_LModulePlanOps_iface {
+    void *self;
+    const struct lir_LModulePlanOps_vtbl *vt;
+};
+
 struct lir_LModuleTypes {
     int unused;
 };
@@ -572,6 +598,7 @@ struct lir_LModulePlan {
     int abi_root;
     int abi_n;
     int abi_exports[256];
+    const struct lir_LModulePlanOps_vtbl *__lir_lmoduleplanops_vptr;
 };
 struct lir_LModule {
     struct lir_ct_lfunc * funcs;

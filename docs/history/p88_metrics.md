@@ -6,9 +6,9 @@
 > 探针：`p88_emit`（切片清单 + 变异自测 + 66 语料逐字节）、`p88_fixpoint`（2/3 轮）、
 > `p88_metrics`（本文数字复算）。原始输出见 [test/probes/p88_evidence.txt](../../test/probes/p88_evidence.txt)。
 
-<!-- p88-metrics: emitter_before=8876 emitter_after=1735 total_slices=76 expr_slices=34
+<!-- p88-metrics: emitter_before=8876 emitter_after=1737 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=164863 io_cap=4096
+     emitted_before=49115 emitted_after=164818 io_cap=4096
      (W6 fn cap `emit_impls` 532→193 + `emit_impls_trait_rows` 207 /
       `emit_impls_inherent_rows` 149 后复测：发射 C 138517 -> 138542
       （+25：两个 static 阶段头/尾）；79 用户语料逐字节、25 goldens 与
@@ -1356,3 +1356,12 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   对象 vtable、方法转发与注入）；`Emitter.h.ct` 1735 不变。用户语料逐字节
   （12 产物 sha256、L31-14 诊断 transcript）、自举与 seed 两轮不变，切片清单
   仍为 76。
+
+- **REF-3 O5b / O6 S3（facade 窄 trait + plan 逐点化）后的 live 校准**：4 个
+  facade 拆成 17 个窄 trait、7 个宽 impl 拆成 20 个窄 trait；`LModulePlan` 的
+  21 个访问器改为方法，262 个调用点改为经注入指针调用（`EmitEnv.plan` /
+  `WriterContext.plan` / `EntryWriter.plan`）。发射 C **164863 → 164818**
+  （-45：plan 方法转发取代自由访问器；窄 trait 的 vtable 行数已计入 S1/S2），
+  `Emitter.h.ct` **1735 → 1737**（+1 import、+1 `env.plan` 注入）。用户语料
+  逐字节（12 产物 sha256、L31-14 诊断 transcript）、自举与 seed 两轮不变，
+  切片清单仍为 76。

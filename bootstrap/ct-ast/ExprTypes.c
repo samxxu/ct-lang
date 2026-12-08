@@ -220,7 +220,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -349,7 +348,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -523,7 +521,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprTypes_grammar_ExprTypes_sli
     if (((((*ct_ast_arena_node(_self->e->wire.arena, n)).kind == N_SLICE_RANGE) || ((*ct_ast_arena_node(_self->e->wire.arena, n)).kind == N_SLICE_INDEX)) || ((*ct_ast_arena_node(_self->e->wire.arena, n)).kind == N_SLICE_GET)))     {
         return n;
     }
-    t = _self->e->slices.static_type->__grammar_exprstatictype_vptr->static_ctype_text(_self->e->slices.static_type, n, (&d), 0);
+    t = _self->e->slices.static_type->__grammar_exprstatictypectypeops_vptr->static_ctype_text(_self->e->slices.static_type, n, (&d), 0);
     if (((!t) || (d != 1)))     {
         return n;
     }
@@ -913,7 +911,7 @@ int ct_grammar_str_handle_value(struct grammar_Expr * self, int e, char * base, 
 /* selfhost/ct-ast/grammar/ExprTypes.h.ct:234 */
 const char * ct_grammar_chk_type_static_text(struct grammar_Expr * self, int n) {
     int ad;
-    const char * t = self->slices.static_type->__grammar_exprstatictype_vptr->static_ctype_text(self->slices.static_type, n, (&ad), 0);
+    const char * t = self->slices.static_type->__grammar_exprstatictypectypeops_vptr->static_ctype_text(self->slices.static_type, n, (&ad), 0);
     if (((!t) || (ad != 0)))     {
         return (const char *)(0);
     }
@@ -1550,7 +1548,7 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_ck_type_t
                 int oi;
                 int line = (*ct_ast_arena_node(self->e->wire.arena, n)).line;
                 int col = (int)((*ct_ast_arena_node(self->e->wire.arena, n)).num);
-                opty = self->e->slices.static_type->__grammar_exprstatictype_vptr->static_ctype_text(self->e->slices.static_type, (*ct_ast_arena_node(self->e->wire.arena, n)).a, (&ad), 0);
+                opty = self->e->slices.static_type->__grammar_exprstatictypectypeops_vptr->static_ctype_text(self->e->slices.static_type, (*ct_ast_arena_node(self->e->wire.arena, n)).a, (&ad), 0);
                 if (((!opty) || (ad != 0)))                 {
                     ct_diag_ct_sem_error(ct_source_pos_new(line, col), "'?' needs a Result operand", ct_grammar_ps_path());
                     return (const char *)(0);

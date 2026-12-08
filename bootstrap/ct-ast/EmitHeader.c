@@ -184,7 +184,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -313,7 +312,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -554,27 +552,27 @@ int ct_emit_emit_proto(struct emit_Emitter * self, int i) {
 }
 /* selfhost/ct-ast/emit/EmitHeader.h.ct:175 */
 int ct_emit_emit_vtable_fwd(struct emit_Emitter * self, int prog) {
-    int nr = ct_lir_lmod_plan_row_count();
+    int nr = self->env.plan->__lir_lmoduleplanops_vptr->row_count(self->env.plan);
     int r;
-    int u = ct_lir_lmod_plan_shell_u();
+    int u = self->env.plan->__lir_lmoduleplanops_vptr->shell_u(self->env.plan);
     (void)(prog);
     (void)(self);
     for (r = 0; r < nr; r++)     {
         int kind;
         int si;
         const char * tname;
-        if (ct_lir_lmod_plan_row_unit(r) != u)         {
+        if (self->env.plan->__lir_lmoduleplanops_vptr->row_unit(self->env.plan, r) != u)         {
             continue;
         }
-        kind = ct_lir_lmod_plan_row_kind(r);
-        si = ct_lir_lmod_plan_row_node(r);
+        kind = self->env.plan->__lir_lmoduleplanops_vptr->row_kind(self->env.plan, r);
+        si = self->env.plan->__lir_lmoduleplanops_vptr->row_node(self->env.plan, r);
         if (kind == LPS_VTBLFWD)         {
             struct symbols_AdtTable * w11_adt_514 = ct_symbols_sym_adt(self->env.sym);
             if (((si < 0) || (si >= ct_symbols_sym_adt(self->env.sym)->nstructs)))             {
                 continue;
             }
-            tname = ct_lir_lmod_plan_row_text(r);
-            if (ct_lir_lmod_plan_row_aux(r))             {
+            tname = self->env.plan->__lir_lmoduleplanops_vptr->row_text(self->env.plan, r);
+            if (self->env.plan->__lir_lmoduleplanops_vptr->row_aux(self->env.plan, r))             {
                 fprintf(self->env.out, "const struct %s_vtbl %s;\n", tname, ct_emit_ct_export_join(w11_adt_514->__symbols_structops_vptr->struct_at(w11_adt_514, si)->name, tname, "_vtable"));
             }
             else             {
@@ -590,11 +588,11 @@ int ct_emit_emit_vtable_fwd(struct emit_Emitter * self, int prog) {
                 if (((self->view.cur_unit < 0) && self->view.self_trim))                 {
                     fputs("/*@ct-lib*/\n", self->env.out);
                 }
-                if (ct_lir_lmod_plan_row_aux(r) == 2)                 {
+                if (self->env.plan->__lir_lmoduleplanops_vptr->row_aux(self->env.plan, r) == 2)                 {
                     fprintf(self->env.out, "void ct_%s_Drop_drop(void *self);\n", w11_adt_516->__symbols_structops_vptr->struct_at(w11_adt_516, si)->name);
                 }
                 else                 {
-                    if (ct_lir_lmod_plan_row_aux(r) == 3)                     {
+                    if (self->env.plan->__lir_lmoduleplanops_vptr->row_aux(self->env.plan, r) == 3)                     {
                         fprintf(self->env.out, "extern void ct_%s_Drop_drop(void *self);\n", w11_adt_516->__symbols_structops_vptr->struct_at(w11_adt_516, si)->name);
                     }
                     else                     {
@@ -620,24 +618,24 @@ int ct_emit_emit_vtable_fwd(struct emit_Emitter * self, int prog) {
 }
 /* selfhost/ct-ast/emit/EmitHeader.h.ct:230 */
 int ct_emit_emit_struct_fwd(struct emit_Emitter * self) {
-    int nr = ct_lir_lmod_plan_row_count();
+    int nr = self->env.plan->__lir_lmoduleplanops_vptr->row_count(self->env.plan);
     int r;
-    int u = ct_lir_lmod_plan_shell_u();
+    int u = self->env.plan->__lir_lmoduleplanops_vptr->shell_u(self->env.plan);
     (void)(self);
     for (r = 0; r < nr; r++)     {
         struct symbols_AdtTable * w11_adt_519 = ct_symbols_sym_adt(self->env.sym);
         int si;
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_STRUCTFWD)         {
+        if (self->env.plan->__lir_lmoduleplanops_vptr->row_kind(self->env.plan, r) != LPS_STRUCTFWD)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != u)         {
+        if (self->env.plan->__lir_lmoduleplanops_vptr->row_unit(self->env.plan, r) != u)         {
             continue;
         }
-        si = ct_lir_lmod_plan_row_node(r);
+        si = self->env.plan->__lir_lmoduleplanops_vptr->row_node(self->env.plan, r);
         if (((si < 0) || (si >= ct_symbols_sym_adt(self->env.sym)->nstructs)))         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_aux(r))         {
+        if (self->env.plan->__lir_lmoduleplanops_vptr->row_aux(self->env.plan, r))         {
             fprintf(self->env.out, "union %s;\n", w11_adt_519->__symbols_structops_vptr->struct_at(w11_adt_519, si)->name);
         }
         else         {
@@ -1380,7 +1378,7 @@ int ct_emit_write_abi_header(struct emit_Emitter * self, const char * path) {
     FILE * f;
     struct lir_LSpellRow * fr;
     (void)(self);
-    root = ct_lir_lmod_plan_abi_root();
+    root = self->env.plan->__lir_lmoduleplanops_vptr->abi_root(self->env.plan);
     nr = ct_lir_lmod_spell_count();
     if (root < 0)     {
         return self->__emit_emitops_vptr->fail(self, "cannot spell the ABI header");
@@ -1736,7 +1734,7 @@ int ct_emit_write_abi_source(struct emit_Emitter * self, const char * path) {
     if ((!need))     {
         return 1;
     }
-    root = ct_lir_lmod_plan_abi_root();
+    root = self->env.plan->__lir_lmoduleplanops_vptr->abi_root(self->env.plan);
     if (((root < 0) || (root >= (*self->view.nunits))))     {
         return self->__emit_emitops_vptr->fail(self, "bad ABI root unit");
     }

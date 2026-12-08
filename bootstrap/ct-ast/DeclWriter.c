@@ -177,7 +177,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -306,7 +305,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -1320,7 +1318,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclTypeOps_emit_adt_
         }
     }
     if (ct_semantics_adt_owns(ct_emit_own_host(), adi, 0))     {
-        int link = ((adts[adi].is_pub && (ct_lir_lmod_plan_shell_u() >= 0)) ? 0 : 1);
+        int link = ((adts[adi].is_pub && (_self->ctx->plan->__lir_lmoduleplanops_vptr->shell_u(_self->ctx->plan) >= 0)) ? 0 : 1);
         fputs((link ? "static " : ""), _self->ctx->host->env.out);
         fprintf(_self->ctx->host->env.out, "struct %s %s_retain(struct %s *);\n", tag, ct_emit_ct_export_name(tag), tag);
         fputs((link ? "static " : ""), _self->ctx->host->env.out);
@@ -1394,25 +1392,25 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_decl_i
 /* selfhost/ct-ast/emit/DeclWriter.h.ct:875 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_trait_decls(void *self) {
     struct emit_DeclWriter *_self = self;
-    int nr = ct_lir_lmod_plan_row_count();
+    int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
-    int u = ct_lir_lmod_plan_shell_u();
-    int hdr = ct_lir_lmod_plan_shell_header();
+    int u = _self->ctx->plan->__lir_lmoduleplanops_vptr->shell_u(_self->ctx->plan);
+    int hdr = _self->ctx->plan->__lir_lmoduleplanops_vptr->shell_header(_self->ctx->plan);
     (void)(_self);
     for (r = 0; r < nr; r++)     {
         int t;
         int m;
         int k;
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_TRAITDECL)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_TRAITDECL)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != u)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_hdr(r) != hdr)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_hdr(_self->ctx->plan, r) != hdr)         {
             continue;
         }
-        t = ct_lir_lmod_plan_row_node(r);
+        t = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
         if (((t < 0) || (t >= ct_symbols_sym_adt(_self->ctx->host->env.sym)->ntraits)))         {
             continue;
         }
@@ -1446,18 +1444,18 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_m
     struct emit_DeclWriter *_self = self;
     int j;
     int k;
-    int nr = ct_lir_lmod_plan_row_count();
+    int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
     (void)(_self);
     for (r = 0; r < nr; r++)     {
         int i;
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_MAPDEF)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_MAPDEF)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != u)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)         {
             continue;
         }
-        i = ct_lir_lmod_plan_row_node(r);
+        i = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
         if (((i < 0) || (i >= (*_self->ctx->host->maps.nmaps))))         {
             continue;
         }
@@ -1500,7 +1498,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_m
             fputs("}\n", _self->ctx->host->env.out);
         }
         if ((*_self->ctx->host->maps.maps)[i].nb > 0)         {
-            if (ct_lir_lmod_plan_row_aux(r))             {
+            if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r))             {
                 fprintf(_self->ctx->host->env.out, "const struct %s_vtbl %s = {\n", (*_self->ctx->host->maps.maps)[i].trait, (*_self->ctx->host->maps.maps)[i].vtable);
             }
             else             {
@@ -1528,7 +1526,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_m
 /* selfhost/ct-ast/emit/DeclWriter.h.ct:985 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_link_externs(void *self, int prog, int u) {
     struct emit_DeclWriter *_self = self;
-    int nr = ct_lir_lmod_plan_row_count();
+    int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
     int any;
     (void)(prog);
@@ -1536,21 +1534,21 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_l
     any = 0;
     for (r = 0; r < nr; r++)     {
         int node;
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_LINKEXTERN)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_LINKEXTERN)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != u)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)         {
             continue;
         }
-        node = ct_lir_lmod_plan_row_node(r);
-        if (ct_lir_lmod_plan_row_aux(r))         {
+        node = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r))         {
             if (((node < 0) || (node >= (*_self->ctx->host->maps.nmaps))))             {
                 continue;
             }
             fprintf(_self->ctx->host->env.out, "extern const struct %s_vtbl %s;\n", (*_self->ctx->host->maps.maps)[node].trait, (*_self->ctx->host->maps.maps)[node].vtable);
         }
         else         {
-            const char * tname = ct_lir_lmod_plan_row_text(r);
+            const char * tname = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_text(_self->ctx->plan, r);
             if (((node < 0) || (node >= ct_symbols_sym_adt(_self->ctx->host->env.sym)->nstructs)))             {
                 continue;
             }
@@ -1587,16 +1585,16 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_vtable
 /* selfhost/ct-ast/emit/DeclWriter.h.ct:1047 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_inherent_protos(void *self, int u) {
     struct emit_DeclWriter *_self = self;
-    int nr = ct_lir_lmod_plan_row_count();
+    int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
     for (r = 0; r < nr; r++)     {
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_INPROTO)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_INPROTO)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != u)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)         {
             continue;
         }
-        if (_self->__emit_decltypeops_vptr->emit_inherent_proto_one(_self, ct_lir_lmod_plan_row_node(r)) != 0)         {
+        if (_self->__emit_decltypeops_vptr->emit_inherent_proto_one(_self, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r)) != 0)         {
             return (-1);
         }
     }
@@ -1606,7 +1604,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_i
 /* selfhost/ct-ast/emit/DeclWriter.h.ct:1060 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_unit_init(void *self, int prog) {
     struct emit_DeclWriter *_self = self;
-    int nr = ct_lir_lmod_plan_row_count();
+    int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
     int any;
     (void)(prog);
@@ -1616,10 +1614,10 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_u
     }
     any = 0;
     for (r = 0; r < nr; r++)     {
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_UNITINIT)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_UNITINIT)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != ct_lir_lmod_plan_shell_u())         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != _self->ctx->plan->__lir_lmoduleplanops_vptr->shell_u(_self->ctx->plan))         {
             continue;
         }
         any = 1;
@@ -1635,13 +1633,13 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_u
         const char * cnt;
         const char * recv;
         size_t ci;
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_UNITINIT)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_UNITINIT)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != ct_lir_lmod_plan_shell_u())         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != _self->ctx->plan->__lir_lmoduleplanops_vptr->shell_u(_self->ctx->plan))         {
             continue;
         }
-        n = ct_lir_lmod_plan_row_node(r);
+        n = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
         if ((!(*ct_ast_arena_node(_self->ctx->host->env.arena, n)).text3[0]))         {
             if ((ct_semantics_tc_type_has_array_init(_self->ctx->host->env.ty, (*ct_ast_arena_node(_self->ctx->host->env.arena, n)).text) && (_self->ctx->host->gen.init->__emit_initops_vptr->emit_vptr_stmts(_self->ctx->host->gen.init, (*ct_ast_arena_node(_self->ctx->host->env.arena, n)).text2, (*ct_ast_arena_node(_self->ctx->host->env.arena, n)).text, 2) != 0)))             {
                 return (-1);
@@ -1689,7 +1687,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
     int body;
     int dm;
     const char * mslot;
-    int nr = ct_lir_lmod_plan_row_count();
+    int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
     for (r = 0; r < nr; r++)     {
         int si;
@@ -1697,16 +1695,16 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
         const char * tname;
         const char * sname;
         const char * mret;
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_IMPLDEF)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_IMPLDEF)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != ct_lir_lmod_plan_shell_u())         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != _self->ctx->plan->__lir_lmoduleplanops_vptr->shell_u(_self->ctx->plan))         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_aux(r) != 1)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r) != 1)         {
             continue;
         }
-        n = ct_lir_lmod_plan_row_node(r);
+        n = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
         si = (*ct_ast_arena_node(_self->ctx->host->env.arena, n)).aux;
         tname = (*ct_ast_arena_node(_self->ctx->host->env.arena, n)).text2;
         ti = (-1);
@@ -1892,7 +1890,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
     int m;
     int k;
     int body;
-    int nr = ct_lir_lmod_plan_row_count();
+    int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
     for (r = 0; r < nr; r++)     {
         int si;
@@ -1900,16 +1898,16 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
         const char * sname;
         const char * tag;
         const char * mret;
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_IMPLDEF)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_IMPLDEF)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != ct_lir_lmod_plan_shell_u())         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != _self->ctx->plan->__lir_lmoduleplanops_vptr->shell_u(_self->ctx->plan))         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_aux(r) != 2)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r) != 2)         {
             continue;
         }
-        n = ct_lir_lmod_plan_row_node(r);
+        n = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
         si = (*ct_ast_arena_node(_self->ctx->host->env.arena, n)).aux;
         sname = (*ct_ast_arena_node(_self->ctx->host->env.arena, n)).text;
         if (si <= (-2))         {
@@ -2049,7 +2047,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
     struct emit_DeclWriter *_self = self;
     int n;
     int dm;
-    int nr = ct_lir_lmod_plan_row_count();
+    int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
     (void)(_self);
     if (_self->__emit_declimplops_vptr->emit_impls_trait_rows(_self) != 0)     {
@@ -2065,16 +2063,16 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
         int type_index;
         const char * tname;
         const char * stype;
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_IMPLDEF)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_IMPLDEF)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != ct_lir_lmod_plan_shell_u())         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != _self->ctx->plan->__lir_lmoduleplanops_vptr->shell_u(_self->ctx->plan))         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_aux(r) != 3)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r) != 3)         {
             continue;
         }
-        n = ct_lir_lmod_plan_row_node(r);
+        n = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
         struct symbols_AdtTable * w11_adt_531 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
         si = w11_adt_531->__symbols_structops_vptr->find_struct(w11_adt_531, (*ct_ast_arena_node(_self->ctx->host->env.arena, n)).text2);
         if (si < 0)         {
@@ -2500,10 +2498,10 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_inst_elem
     e1 = ins[ii].ctype[0];
     e2 = ((((strcmp(ins[ii].tmpl, "Map") == 0) || (strcmp(ins[ii].tmpl, "MapEntry") == 0)) && (ins[ii].nargs > 1)) ? ins[ii].ctype[1] : 0);
     ex = ct_grammar_expr_get();
-    if (ex->slices.instantiate->__grammar_exprinstantiate_vptr->container_elem_foreign(ex->slices.instantiate, e1, tmpl))     {
+    if (ex->slices.instantiate->__grammar_exprinstantiatecallops_vptr->container_elem_foreign(ex->slices.instantiate, e1, tmpl))     {
         return 1;
     }
-    if (((e2 != 0) && ex->slices.instantiate->__grammar_exprinstantiate_vptr->container_elem_foreign(ex->slices.instantiate, e2, tmpl)))     {
+    if (((e2 != 0) && ex->slices.instantiate->__grammar_exprinstantiatecallops_vptr->container_elem_foreign(ex->slices.instantiate, e2, tmpl)))     {
         return 1;
     }
     o1 = _self->__emit_declinstops_vptr->elem_plain_owner(_self, e1);
@@ -2789,16 +2787,16 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_shell_own
         return 0;
     }
     already = (((tps[tmpl].is_pub && (tps[tmpl].owner >= 0)) && _self->ctx->host->view.units[tps[tmpl].owner].is_hdr) && (!_self->__emit_declinstops_vptr->inst_elem_foreign(_self, ii)));
-    if (((already && ct_lir_lmod_plan_shell_header()) && (tps[tmpl].owner == ct_lir_lmod_plan_shell_u())))     {
+    if (((already && _self->ctx->plan->__lir_lmoduleplanops_vptr->shell_header(_self->ctx->plan)) && (tps[tmpl].owner == _self->ctx->plan->__lir_lmoduleplanops_vptr->shell_u(_self->ctx->plan))))     {
         already = 0;
     }
     if (already)     {
         return 0;
     }
-    if (ct_lir_lmod_plan_shell_u() < 0)     {
+    if (_self->ctx->plan->__lir_lmoduleplanops_vptr->shell_u(_self->ctx->plan) < 0)     {
         return 1;
     }
-    return (ins[ii].owner == ct_lir_lmod_plan_shell_u());
+    return (ins[ii].owner == _self->ctx->plan->__lir_lmoduleplanops_vptr->shell_u(_self->ctx->plan));
 }
 
 /* selfhost/ct-ast/emit/DeclWriter.h.ct:2095 */

@@ -142,7 +142,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -271,7 +270,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -436,7 +434,7 @@ int ct_emit_dims_depth(const char * dims) {
 int ct_emit_hoist_ctype(int n, char * out, int cap, int * depth) {
     struct grammar_Expr * ex;
     ex = ct_grammar_expr_get();
-    return ex->slices.static_type->__grammar_exprstatictype_vptr->static_ctype(ex->slices.static_type, n, out, cap, depth, 0);
+    return ex->slices.static_type->__grammar_exprstatictypectypeops_vptr->static_ctype(ex->slices.static_type, n, out, cap, depth, 0);
 }
 /* selfhost/ct-ast/emit/EmitterText.h.ct:77 */
 const char * ct_emit_sb_prefix(int kind) {

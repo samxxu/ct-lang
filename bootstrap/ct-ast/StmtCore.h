@@ -138,7 +138,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -267,7 +266,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -409,19 +407,33 @@ struct grammar_StmtOps_vtbl {
     int (*is_decl_start)(void *);
     int (*parse_block)(void *);
     int (*parse_stmt)(void *);
-    int (*parse_branch)(void *);
-    int (*parse_decl_node)(void *);
-    int (*string_raw_write_check)(void *, int);
-    int (*parse_expr_stmt_node)(void *);
-    int (*closure_global_init)(void *, int, const char *, struct source_Pos);
-    int (*ps_if)(void *);
-    int (*ps_while)(void *);
-    int (*ps_for)(void *);
-    int (*ps_switch)(void *);
 };
 struct grammar_StmtOps_iface {
     void *self;
     const struct grammar_StmtOps_vtbl *vt;
+};
+
+struct grammar_StmtFormOps_vtbl {
+    int (*ps_if)(void *);
+    int (*ps_while)(void *);
+    int (*ps_for)(void *);
+    int (*ps_switch)(void *);
+    int (*parse_branch)(void *);
+};
+struct grammar_StmtFormOps_iface {
+    void *self;
+    const struct grammar_StmtFormOps_vtbl *vt;
+};
+
+struct grammar_StmtDeclNodeOps_vtbl {
+    int (*parse_decl_node)(void *);
+    int (*string_raw_write_check)(void *, int);
+    int (*parse_expr_stmt_node)(void *);
+    int (*closure_global_init)(void *, int, const char *, struct source_Pos);
+};
+struct grammar_StmtDeclNodeOps_iface {
+    void *self;
+    const struct grammar_StmtDeclNodeOps_vtbl *vt;
 };
 
 struct grammar_StmtUninit_vtbl {
@@ -480,19 +492,33 @@ struct grammar_StmtLoop_iface {
 struct grammar_StmtMatch_vtbl {
     int (*match_ahead)(void *);
     int (*parse_match)(void *);
-    int (*expr_match_ahead)(void *);
-    int (*parse_match_expr)(void *);
-    int (*pat_begin)(void *, int, const char *, int);
-    int (*pat_parse_top)(void *);
     int (*pat_commit)(void *);
-    int (*pat_classify)(void *, const char *, int *, int *, int *);
-    int (*pat_desc)(void *, int, const char *, const char *, long);
-    int (*pat_parse_one)(void *, const char *, const char *);
-    int (*pat_parse_atom)(void *, const char *, const char *);
 };
 struct grammar_StmtMatch_iface {
     void *self;
     const struct grammar_StmtMatch_vtbl *vt;
+};
+
+struct grammar_StmtMatchPatternOps_vtbl {
+    int (*pat_begin)(void *, int, const char *, int);
+    int (*pat_classify)(void *, const char *, int *, int *, int *);
+    int (*pat_desc)(void *, int, const char *, const char *, long);
+    int (*pat_parse_one)(void *, const char *, const char *);
+    int (*pat_parse_atom)(void *, const char *, const char *);
+    int (*pat_parse_top)(void *);
+};
+struct grammar_StmtMatchPatternOps_iface {
+    void *self;
+    const struct grammar_StmtMatchPatternOps_vtbl *vt;
+};
+
+struct grammar_StmtMatchExprOps_vtbl {
+    int (*expr_match_ahead)(void *);
+    int (*parse_match_expr)(void *);
+};
+struct grammar_StmtMatchExprOps_iface {
+    void *self;
+    const struct grammar_StmtMatchExprOps_vtbl *vt;
 };
 
 struct grammar_StmtDeferOps_vtbl {
@@ -576,6 +602,8 @@ struct grammar_ct_StmtMatch {
     int last_yield_col;
     int last_yield_count;
     const struct grammar_StmtMatch_vtbl *__grammar_stmtmatch_vptr;
+    const struct grammar_StmtMatchPatternOps_vtbl *__grammar_stmtmatchpatternops_vptr;
+    const struct grammar_StmtMatchExprOps_vtbl *__grammar_stmtmatchexprops_vptr;
 };
 struct grammar_ct_StmtDefer {
     struct grammar_Stmt * e;
@@ -630,6 +658,8 @@ struct grammar_Stmt {
     struct grammar_ct_StmtDecl decl;
     struct grammar_ct_StmtSlices slices;
     const struct grammar_StmtOps_vtbl *__grammar_stmtops_vptr;
+    const struct grammar_StmtFormOps_vtbl *__grammar_stmtformops_vptr;
+    const struct grammar_StmtDeclNodeOps_vtbl *__grammar_stmtdeclnodeops_vptr;
 };
 
 #endif

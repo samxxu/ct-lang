@@ -216,7 +216,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -345,7 +344,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -541,7 +539,7 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_loop(void *self) {
         return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), "loop needs a count expression", ct_grammar_ps_path());
     }
     _self->e->wire.ex->slices.types->assign_ok = 1;
-    cnt = _self->e->wire.ex->__grammar_exprops_vptr->parse_expr(_self->e->wire.ex);
+    cnt = _self->e->wire.ex->__grammar_exprparseops_vptr->parse_expr(_self->e->wire.ex);
     _self->e->wire.ex->slices.types->assign_ok = 0;
     if (cnt < 0)     {
         return (-1);
@@ -553,7 +551,7 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_loop(void *self) {
             return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), "a loop range needs both bounds", ct_grammar_ps_path());
         }
         _self->e->wire.ex->slices.types->assign_ok = 1;
-        hi = _self->e->wire.ex->__grammar_exprops_vptr->parse_expr(_self->e->wire.ex);
+        hi = _self->e->wire.ex->__grammar_exprparseops_vptr->parse_expr(_self->e->wire.ex);
         _self->e->wire.ex->slices.types->assign_ok = 0;
         if (hi < 0)         {
             return (-1);
@@ -685,7 +683,7 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_foreach(void *self) {
         return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), "foreach needs a collection expression", ct_grammar_ps_path());
     }
     _self->e->wire.ex->slices.types->assign_ok = 1;
-    c = _self->e->wire.ex->__grammar_exprops_vptr->parse_expr(_self->e->wire.ex);
+    c = _self->e->wire.ex->__grammar_exprparseops_vptr->parse_expr(_self->e->wire.ex);
     _self->e->wire.ex->slices.types->assign_ok = 0;
     if (c < 0)     {
         return (-1);
@@ -1013,7 +1011,7 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_range_init(void *self, 
         int save_range = _self->e->wire.ex->slices.types->range_ctx;
         _self->e->wire.ex->slices.types->dollar_ok = 1;
         _self->e->wire.ex->slices.types->range_ctx = 1;
-        elem = _self->e->wire.ex->__grammar_exprops_vptr->parse_expr(_self->e->wire.ex);
+        elem = _self->e->wire.ex->__grammar_exprparseops_vptr->parse_expr(_self->e->wire.ex);
         _self->e->wire.ex->slices.types->range_ctx = save_range;
     }
     _self->e->wire.ex->slices.types->dollar_ok = save_dollar;
@@ -1224,7 +1222,7 @@ static __attribute__((unused)) int ct_pf_foreach_container_elem(struct grammar_S
         }
     }
     if (aux == 2)     {
-        if (self->wire.ex->slices.instantiate->__grammar_exprinstantiate_vptr->inst_make(self->wire.ex->slices.instantiate, "MapEntry", 2, ins[inst].carg, ins[inst].ctype, (&enc), 0, ct_source_pos_new(0, 0)) != 0)         {
+        if (self->wire.ex->slices.instantiate->__grammar_exprinstantiatecallops_vptr->inst_make(self->wire.ex->slices.instantiate, "MapEntry", 2, ins[inst].carg, ins[inst].ctype, (&enc), 0, ct_source_pos_new(0, 0)) != 0)         {
             return (-1);
         }
         (*elem_out) = ct_source_ct_internf("struct %s", enc);

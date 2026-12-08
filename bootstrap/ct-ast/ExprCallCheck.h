@@ -157,7 +157,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -286,7 +285,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -428,9 +426,6 @@ extern const struct grammar_ExprCallCheck_vtbl ct_grammar_ct_ExprCallCheck_gramm
 extern const struct grammar_ExprRecvMut_vtbl ct_grammar_ct_ExprCallCheck_grammar_ExprRecvMut_vtable;
 extern const struct grammar_ExprBinding_vtbl ct_grammar_ct_ExprCallCheck_grammar_ExprBinding_vtable;
 
-struct grammar_ExprCallCheck {
-    int unused;
-};
 int ct_grammar_argtype_mismatch_text(struct grammar_Expr *, int, int, int, int, const char * *);
 struct grammar_ct_ExprCallCheck * ct_grammar_expr_call_check_host(void);
 

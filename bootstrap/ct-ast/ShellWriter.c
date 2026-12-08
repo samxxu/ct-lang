@@ -198,7 +198,6 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
@@ -327,7 +326,6 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -471,25 +469,25 @@ const struct emit_ShellHeaderWriteOps_vtbl ct_emit_ShellWriter_emit_ShellHeaderW
 const struct emit_ShellCellOps_vtbl ct_emit_ShellWriter_emit_ShellCellOps_vtable;
 const struct emit_ShellGlueOps_vtbl ct_emit_ShellWriter_emit_ShellGlueOps_vtable;
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:204 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:205 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_wfail(void *self, const char * msg) {
     struct emit_ShellWriter *_self = self;
     struct emit_Emitter * h = _self->ctx->host;
     return h->__emit_emitops_vptr->fail(h, msg);
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:210 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:211 */
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:216 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:217 */
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:222 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:223 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_winvariant_check(void *self, int n) {
     struct emit_ShellWriter *_self = self;
     struct emit_Emitter * h = _self->ctx->host;
     return h->__emit_emitinvariant_vptr->invariant_check(h, n);
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:228 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:229 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_init(void *self, struct emit_WriterContext * ctx, struct emit_DeclWriter * decl) {
     struct emit_ShellWriter *_self = self;
     _self->ctx = ctx;
@@ -497,27 +495,27 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:235 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:236 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_shell_inc_rows(void *self, int u, int pos) {
     struct emit_ShellWriter *_self = self;
-    int nr = ct_lir_lmod_plan_row_count();
+    int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
     for (r = 0; r < nr; r++)     {
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_INC)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_INC)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != u)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_aux(r) != pos)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r) != pos)         {
             continue;
         }
-        fprintf(_self->ctx->host->env.out, "%s\n", ct_lir_lmod_plan_row_text(r));
+        fprintf(_self->ctx->host->env.out, "%s\n", _self->ctx->plan->__lir_lmoduleplanops_vptr->row_text(_self->ctx->plan, r));
     }
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:247 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:248 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_write_unit_header(void *self, int u) {
     struct emit_ShellWriter *_self = self;
     if (_self->ctx->host->modes.no_write)     {
@@ -555,14 +553,14 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return rc;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:284 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:285 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_emit_unit_body(void *self, int u) {
     struct emit_ShellWriter *_self = self;
     char banner_path[4096];
     _self->ctx->host->gen.ginst = "";
     _self->ctx->host->gen.gtntparam = 0;
     _self->ctx->host->gen.cbody = 0;
-    ct_lir_lmod_plan_set_shell(u, 0);
+    _self->ctx->plan->__lir_lmoduleplanops_vptr->set_shell(_self->ctx->plan, u, 0);
     if (_self->__emit_shellwriterops_vptr->winvariant_check(_self, _self->ctx->host->view.units[u].prog) != 0)     {
         return (-1);
     }
@@ -593,14 +591,14 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         fprintf(_self->ctx->host->env.out, "#line 1 \"%s\"\n", ct_source_ct_stable_path(_self->ctx->host->env.path));
     }
     {
-        int nr = ct_lir_lmod_plan_row_count();
+        int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
         int r;
         for (r = 0; r < nr; r++)         {
             const char * t;
-            if (((ct_lir_lmod_plan_row_kind(r) != LPS_PP) || (ct_lir_lmod_plan_row_unit(r) != u)))             {
+            if (((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_PP) || (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)))             {
                 continue;
             }
-            t = ct_lir_lmod_plan_row_text(r);
+            t = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_text(_self->ctx->plan, r);
             if (((_self->ctx->host->modes.io_mask & 1) && (strcmp(t, "#include <stdio.h>") == 0)))             {
                 continue;
             }
@@ -626,27 +624,27 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         return (-1);
     }
     {
-        int nr = ct_lir_lmod_plan_row_count();
+        int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
         int r;
         for (r = 0; r < nr; r++)         {
-            if (ct_lir_lmod_plan_row_unit(r) != u)             {
+            if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)             {
                 continue;
             }
-            if (ct_lir_lmod_plan_row_kind(r) == LPS_RAW)             {
-                if (_self->__emit_shellwriterops_vptr->emit_raw_text(_self, ct_lir_lmod_plan_row_node(r)) != 0)                 {
+            if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_RAW)             {
+                if (_self->__emit_shellwriterops_vptr->emit_raw_text(_self, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r)) != 0)                 {
                     return (-1);
                 }
             }
             else             {
-                if (ct_lir_lmod_plan_row_kind(r) == LPS_TYPE)                 {
-                    if (((ct_lir_lmod_plan_row_aux(r) & 1) && _self->ctx->host->view.units[u].is_hdr))                     {
+                if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_TYPE)                 {
+                    if (((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r) & 1) && _self->ctx->host->view.units[u].is_hdr))                     {
                         struct symbols_AdtTable * w11_adt_485 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
-                        int si_b = w11_adt_485->__symbols_structops_vptr->find_struct(w11_adt_485, (*ct_ast_arena_node(_self->ctx->host->env.arena, ct_lir_lmod_plan_row_node(r))).text2);
+                        int si_b = w11_adt_485->__symbols_structops_vptr->find_struct(w11_adt_485, (*ct_ast_arena_node(_self->ctx->host->env.arena, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r))).text2);
                         if ((!((si_b >= 0) && w11_adt_485->__symbols_structops_vptr->struct_mixed_vis(w11_adt_485, si_b))))                         {
                             continue;
                         }
                     }
-                    if (_self->decl->__emit_decltypeops_vptr->emit_type_decl(_self->decl, ct_lir_lmod_plan_row_node(r), 0, 1) != 0)                     {
+                    if (_self->decl->__emit_decltypeops_vptr->emit_type_decl(_self->decl, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r), 0, 1) != 0)                     {
                         return (-1);
                     }
                 }
@@ -672,13 +670,13 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         return (-1);
     }
     {
-        int nr = ct_lir_lmod_plan_row_count();
+        int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
         int r;
         for (r = 0; r < nr; r++)         {
-            if ((((ct_lir_lmod_plan_row_kind(r) != LPS_PROTO) || (ct_lir_lmod_plan_row_unit(r) != u)) || (ct_lir_lmod_plan_row_hdr(r) != 0)))             {
+            if ((((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_PROTO) || (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)) || (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_hdr(_self->ctx->plan, r) != 0)))             {
                 continue;
             }
-            if (ct_emit_emit_proto(_self->ctx->host, ct_lir_lmod_plan_row_node(r)) != 0)             {
+            if (ct_emit_emit_proto(_self->ctx->host, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r)) != 0)             {
                 return (-1);
             }
         }
@@ -687,22 +685,22 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         return (-1);
     }
     {
-        int nr = ct_lir_lmod_plan_row_count();
+        int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
         int r;
         for (r = 0; r < nr; r++)         {
-            if (((ct_lir_lmod_plan_row_kind(r) == LPS_SASSERT) && (ct_lir_lmod_plan_row_unit(r) == u)))             {
-                if (ct_emit_emit_node(_self->ctx->host, ct_lir_lmod_plan_row_node(r), 0) != 0)                 {
+            if (((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_SASSERT) && (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) == u)))             {
+                if (ct_emit_emit_node(_self->ctx->host, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r), 0) != 0)                 {
                     return (-1);
                 }
             }
         }
     }
     {
-        int nr = ct_lir_lmod_plan_row_count();
+        int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
         int r;
         for (r = 0; r < nr; r++)         {
-            if ((((ct_lir_lmod_plan_row_kind(r) == LPS_GLOBAL) && (ct_lir_lmod_plan_row_unit(r) == u)) && (!(ct_lir_lmod_plan_row_aux(r) & 2))))             {
-                if (_self->decl->__emit_decltypeops_vptr->emit_type_decl(_self->decl, ct_lir_lmod_plan_row_node(r), 0, 1) != 0)                 {
+            if ((((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_GLOBAL) && (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) == u)) && (!(_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r) & 2))))             {
+                if (_self->decl->__emit_decltypeops_vptr->emit_type_decl(_self->decl, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r), 0, 1) != 0)                 {
                     return (-1);
                 }
             }
@@ -715,17 +713,17 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         return (-1);
     }
     {
-        int nr = ct_lir_lmod_plan_row_count();
+        int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
         int r;
         for (r = 0; r < nr; r++)         {
             int fn;
-            if (((ct_lir_lmod_plan_row_kind(r) != LPS_FUNC) || (ct_lir_lmod_plan_row_unit(r) != u)))             {
+            if (((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_FUNC) || (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)))             {
                 continue;
             }
-            if ((ct_lir_lmod_plan_row_aux(r) & 1))             {
+            if ((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r) & 1))             {
                 continue;
             }
-            fn = ct_lir_lmod_plan_row_node(r);
+            fn = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
             if (_self->decl->__emit_declemitops_vptr->emit_closures(_self->decl, (*ct_ast_arena_node(_self->ctx->host->env.arena, fn)).text2, (*ct_ast_arena_node(_self->ctx->host->env.arena, fn)).line) != 0)             {
                 return (-1);
             }
@@ -740,7 +738,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:500 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:501 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_emit_raw_text(void *self, int n) {
     struct emit_ShellWriter *_self = self;
     const char * text;
@@ -768,20 +766,20 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:523 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:524 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_emit_line_seen(void *self, const char * line) {
     struct emit_ShellWriter *_self = self;
-    int nr = ct_lir_lmod_plan_row_count();
+    int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
     for (r = 0; r < nr; r++)     {
-        if ((((ct_lir_lmod_plan_row_kind(r) == LPS_PP) && (ct_lir_lmod_plan_row_unit(r) == _self->ctx->host->view.cur_unit)) && (strcmp(ct_lir_lmod_plan_row_text(r), line) == 0)))         {
+        if ((((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_PP) && (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) == _self->ctx->host->view.cur_unit)) && (strcmp(_self->ctx->plan->__lir_lmoduleplanops_vptr->row_text(_self->ctx->plan, r), line) == 0)))         {
             return 1;
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:534 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:535 */
 static __attribute__((unused)) __attribute__((unused)) void ct_emit_ShellWriter_emit_ShellWriterOps_emit_slice_helpers(void *self) {
     struct emit_ShellWriter *_self = self;
     if (((!(_self->ctx->host->modes.io_mask & 1)) && (!_self->__emit_shellwriterops_vptr->emit_line_seen(_self, "#include <stdio.h>"))))     {
@@ -794,24 +792,24 @@ static __attribute__((unused)) __attribute__((unused)) void ct_emit_ShellWriter_
     fputs("static void __attribute__((unused)) _ct_slice_check(struct _ct_slice *s, int i) {\n""    if (i < 0 || i >= s->len) {\n""        fprintf(stderr, \"ct: slice index %d out of bounds (length %d)\\n\", i, s->len);\n""        exit(1);\n""    }\n""}\n""__attribute__((unused)) static void *_ct_slice_at(struct _ct_slice *s, int i, unsigned long esz) {\n""    _ct_slice_check(s, i);\n""    return (char *)s->ptr + (unsigned long)i * esz;\n""}\n""__attribute__((unused)) static void *_ct_slice_get(struct _ct_slice s, int i, unsigned long esz) {\n""    if (i < 0 || i >= s.len) return 0;\n""    return (char *)s.ptr + (unsigned long)i * esz;\n""}\n""__attribute__((unused)) static struct _ct_slice _ct_slice_range(void *p, int len, int lo, int hi, unsigned long esz, const char *where) {\n""    struct _ct_slice s;\n""    if (lo < 0 || hi < lo || hi > len) {\n""        fprintf(stderr, \"%s: slice construction out of bounds: [%d,%d) for length %d\\n\", where, lo, hi, len);\n""        exit(1);\n""    }\n""    s.ptr = (char *)p + (unsigned long)lo * esz;\n""    s.len = hi - lo;\n""    return s;\n""}\n\n", _self->ctx->host->env.out);
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:566 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:567 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_emit_string_literals(void *self, int prog) {
     struct emit_ShellWriter *_self = self;
-    int nr = ct_lir_lmod_plan_row_count();
+    int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
     int any = 0;
-    int u = ct_lir_lmod_plan_shell_u();
+    int u = _self->ctx->plan->__lir_lmoduleplanops_vptr->shell_u(_self->ctx->plan);
     (void)(prog);
     for (r = 0; r < nr; r++)     {
         int n;
         const char * lit;
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_STRLIT)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_STRLIT)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != u)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)         {
             continue;
         }
-        n = ct_lir_lmod_plan_row_node(r);
+        n = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
         lit = ct_ast_strpool_at((int)((*ct_ast_arena_node(_self->ctx->host->env.arena, n)).num));
         if ((!any))         {
             fputs("\n/* PH-80: immortal String literal headers */\n", _self->ctx->host->env.out);
@@ -825,7 +823,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:590 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:591 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_emit_map_prologues(void *self, int u) {
     struct emit_ShellWriter *_self = self;
     int nr = ct_lir_lmod_spell_count();
@@ -845,21 +843,21 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:606 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:607 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_emit_generic_defs(void *self, int u) {
     struct emit_ShellWriter *_self = self;
     int i;
     int t;
-    int nr = ct_lir_lmod_plan_row_count();
+    int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
     for (r = 0; r < nr; r++)     {
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_GINIT)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_GINIT)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != u)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)         {
             continue;
         }
-        i = ct_lir_lmod_plan_row_node(r);
+        i = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
         struct symbols_FnRegistry * w11_fns_147 = ct_symbols_sym_fns(_self->ctx->host->env.sym);
         t = w11_fns_147->__symbols_fnops_vptr->fn_at(w11_fns_147, ct_symbols_sym_fns(_self->ctx->host->env.sym)->ginsts[i].func)->body;
         if (t < 0)         {
@@ -903,7 +901,7 @@ const struct emit_ShellWriterOps_vtbl ct_emit_ShellWriter_emit_ShellWriterOps_vt
     .emit_generic_defs = ct_emit_ShellWriter_emit_ShellWriterOps_emit_generic_defs
 };
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:646 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:647 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_header_inst_available(void *self, int u, int ii) {
     struct emit_ShellWriter *_self = self;
     char * reach;
@@ -976,7 +974,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return reach[owner];
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:688 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:689 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_header_unit_reachable(void *self, int u, int o) {
     struct emit_ShellWriter *_self = self;
     char * reach;
@@ -1022,7 +1020,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return reach[o];
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:722 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:723 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_header_type_opaque(void *self, const char * type, const char * * name, int depth) {
     struct emit_ShellWriter *_self = self;
     const char * b;
@@ -1110,7 +1108,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 1;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:776 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:777 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_header_elem_struct(void *self, int owner, const char * name) {
     struct emit_ShellWriter *_self = self;
     int si;
@@ -1136,7 +1134,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return w11_adt_498->__symbols_structops_vptr->find_struct(w11_adt_498, qn);
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:796 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:797 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_header_npub_type(void *self, const char * type, const char * * leaf, int depth) {
     struct emit_ShellWriter *_self = self;
     const char * b;
@@ -1214,7 +1212,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 1;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:847 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:848 */
 static __attribute__((unused)) __attribute__((unused)) const char * ct_emit_ShellWriter_emit_ShellHeaderOps_header_inst_display_at(void *self, int ii, int depth) {
     struct emit_ShellWriter *_self = self;
     struct symbols_StructInst * ins;
@@ -1325,13 +1323,13 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_emit_Shel
     return (enc ? enc : ins[ii].name);
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:912 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:913 */
 static __attribute__((unused)) __attribute__((unused)) const char * ct_emit_ShellWriter_emit_ShellHeaderOps_header_inst_display(void *self, int ii) {
     struct emit_ShellWriter *_self = self;
     return _self->__emit_shellheaderops_vptr->header_inst_display_at(_self, ii, 0);
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:926 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:927 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_header_inst_forward(void *self, int ii, int depth) {
     struct emit_ShellWriter *_self = self;
     int n;
@@ -1397,7 +1395,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:964 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:965 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_header_elem_cycle(void *self, int root_si, int ii, int depth) {
     struct emit_ShellWriter *_self = self;
     int k;
@@ -1472,10 +1470,10 @@ const struct emit_ShellHeaderOps_vtbl ct_emit_ShellWriter_emit_ShellHeaderOps_vt
     .header_elem_cycle = ct_emit_ShellWriter_emit_ShellHeaderOps_header_elem_cycle
 };
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:1010 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:1011 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderWriteOps_header_layout_check(void *self, int u) {
     struct emit_ShellWriter *_self = self;
-    int nr = ct_lir_lmod_plan_row_count();
+    int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
     int ninst = 0;
     struct symbols_AdtTable * _ct_tmp177 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
@@ -1484,16 +1482,16 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         int si;
         int fi;
         int nnode;
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_TYPE)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_TYPE)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != u)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)         {
             continue;
         }
-        if ((!(ct_lir_lmod_plan_row_aux(r) & 1)))         {
+        if ((!(_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r) & 1)))         {
             continue;
         }
-        nnode = ct_lir_lmod_plan_row_node(r);
+        nnode = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
         if (((nnode < 0) || (nnode >= ct_ast_arena_nnode(_self->ctx->host->env.arena))))         {
             continue;
         }
@@ -1586,16 +1584,16 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         int k;
         struct symbols_Fn * f;
         const char * leaf;
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_PROTO)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_PROTO)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != u)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_hdr(r) != 1)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_hdr(_self->ctx->plan, r) != 1)         {
             continue;
         }
-        fn = ct_lir_lmod_plan_row_node(r);
+        fn = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
         struct symbols_FnRegistry * w11_fns_149 = ct_symbols_sym_fns(_self->ctx->host->env.sym);
         f = w11_fns_149->__symbols_fnops_vptr->fn_at(w11_fns_149, fn);
         if ((!f))         {
@@ -1633,16 +1631,16 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         const char * gtype;
         const char * gname;
         const char * leaf;
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_GLOBAL)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_GLOBAL)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != u)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)         {
             continue;
         }
-        if ((!(ct_lir_lmod_plan_row_aux(r) & 3)))         {
+        if ((!(_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r) & 3)))         {
             continue;
         }
-        gn = ct_lir_lmod_plan_row_node(r);
+        gn = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
         if (((gn < 0) || (gn >= ct_ast_arena_nnode(_self->ctx->host->env.arena))))         {
             continue;
         }
@@ -1661,11 +1659,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:1185 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:1186 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderWriteOps_write_unit_header_body(void *self, int u, const char * guard) {
     struct emit_ShellWriter *_self = self;
     char banner_path[4096];
-    ct_lir_lmod_plan_set_shell(u, 1);
+    _self->ctx->plan->__lir_lmoduleplanops_vptr->set_shell(_self->ctx->plan, u, 1);
     if (_self->__emit_shellheaderwriteops_vptr->header_layout_check(_self, u) != 0)     {
         return (-1);
     }
@@ -1690,33 +1688,33 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         return (-1);
     }
     {
-        int nr = ct_lir_lmod_plan_row_count();
+        int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
         int r;
         for (r = 0; r < nr; r++)         {
-            if (ct_lir_lmod_plan_row_unit(r) != u)             {
+            if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)             {
                 continue;
             }
-            if (((ct_lir_lmod_plan_row_kind(r) == LPS_INST) && (ct_lir_lmod_plan_row_hdr(r) == 1)))             {
-                if (_self->decl->__emit_declinstops_vptr->inst_emit_one(_self->decl, ct_lir_lmod_plan_row_node(r)) != 0)                 {
+            if (((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_INST) && (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_hdr(_self->ctx->plan, r) == 1)))             {
+                if (_self->decl->__emit_declinstops_vptr->inst_emit_one(_self->decl, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r)) != 0)                 {
                     return (-1);
                 }
             }
             else             {
-                if (((ct_lir_lmod_plan_row_kind(r) == LPS_TYPE) && (ct_lir_lmod_plan_row_aux(r) & 1)))                 {
+                if (((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_TYPE) && (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r) & 1)))                 {
                     {
                         struct symbols_AdtTable * w11_adt_508 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
-                        int si_h = w11_adt_508->__symbols_structops_vptr->find_struct(w11_adt_508, (*ct_ast_arena_node(_self->ctx->host->env.arena, ct_lir_lmod_plan_row_node(r))).text2);
+                        int si_h = w11_adt_508->__symbols_structops_vptr->find_struct(w11_adt_508, (*ct_ast_arena_node(_self->ctx->host->env.arena, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r))).text2);
                         if (((si_h >= 0) && w11_adt_508->__symbols_structops_vptr->struct_mixed_vis(w11_adt_508, si_h)))                         {
                             continue;
                         }
                     }
-                    if (_self->decl->__emit_decltypeops_vptr->emit_type_decl(_self->decl, ct_lir_lmod_plan_row_node(r), 0, 1) != 0)                     {
+                    if (_self->decl->__emit_decltypeops_vptr->emit_type_decl(_self->decl, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r), 0, 1) != 0)                     {
                         return (-1);
                     }
                 }
                 else                 {
-                    if (((ct_lir_lmod_plan_row_kind(r) == LPS_GLOBAL) && (ct_lir_lmod_plan_row_aux(r) & 3)))                     {
-                        if (_self->decl->__emit_declsurfaceops_vptr->emit_global_extern(_self->decl, ct_lir_lmod_plan_row_node(r)) != 0)                         {
+                    if (((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_GLOBAL) && (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r) & 3)))                     {
+                        if (_self->decl->__emit_declsurfaceops_vptr->emit_global_extern(_self->decl, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r)) != 0)                         {
                             return (-1);
                         }
                     }
@@ -1725,14 +1723,14 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         }
     }
     {
-        int nr = ct_lir_lmod_plan_row_count();
+        int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
         int r;
         for (r = 0; r < nr; r++)         {
-            if (((ct_lir_lmod_plan_row_kind(r) != LPS_DROP) || (ct_lir_lmod_plan_row_unit(r) != u)))             {
+            if (((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_DROP) || (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)))             {
                 continue;
             }
             struct symbols_AdtTable * w11_adt_510 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
-            fprintf(_self->ctx->host->env.out, "void ct_%s_Drop_drop(void *);\n", w11_adt_510->__symbols_structops_vptr->struct_at(w11_adt_510, ct_lir_lmod_plan_row_node(r))->name);
+            fprintf(_self->ctx->host->env.out, "void ct_%s_Drop_drop(void *);\n", w11_adt_510->__symbols_structops_vptr->struct_at(w11_adt_510, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r))->name);
         }
     }
     if (_self->__emit_shellglueops_vptr->emit_struct_insts(_self, u, 1) != 0)     {
@@ -1742,13 +1740,13 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         return (-1);
     }
     {
-        int nr = ct_lir_lmod_plan_row_count();
+        int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
         int r;
         for (r = 0; r < nr; r++)         {
-            if ((((ct_lir_lmod_plan_row_kind(r) != LPS_PROTO) || (ct_lir_lmod_plan_row_unit(r) != u)) || (ct_lir_lmod_plan_row_hdr(r) != 1)))             {
+            if ((((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_PROTO) || (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)) || (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_hdr(_self->ctx->plan, r) != 1)))             {
                 continue;
             }
-            if (ct_emit_emit_proto(_self->ctx->host, ct_lir_lmod_plan_row_node(r)) != 0)             {
+            if (ct_emit_emit_proto(_self->ctx->host, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r)) != 0)             {
                 return (-1);
             }
         }
@@ -1765,7 +1763,7 @@ const struct emit_ShellHeaderWriteOps_vtbl ct_emit_ShellWriter_emit_ShellHeaderW
     .write_unit_header_body = ct_emit_ShellWriter_emit_ShellHeaderWriteOps_write_unit_header_body
 };
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:1290 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:1291 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_Box_emit_copy_at(void *self, const char * ctype, const char * dst, const char * src, int depth) {
     struct emit_ShellWriter *_self = self;
     const char * base;
@@ -1849,7 +1847,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:1372 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:1373 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_Box_emit_release_at(void *self, const char * ctype, const char * expr, int depth) {
     struct emit_ShellWriter *_self = self;
     const char * base;
@@ -1929,7 +1927,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:1448 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:1449 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_Box_type_owns(void *self, const char * ctype, int depth) {
     struct emit_ShellWriter *_self = self;
     struct symbols_AdtTable * w11_adt_468 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
@@ -1999,7 +1997,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:1494 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:1495 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_elem_type_owns(void *self, const char * ctype, int depth) {
     struct emit_ShellWriter *_self = self;
     const char * base;
@@ -2047,7 +2045,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:1523 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:1524 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_elem_field_owns(void *self, const char * elem) {
     struct emit_ShellWriter *_self = self;
     const char * base;
@@ -2077,7 +2075,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return _self->__emit_shellcellops_vptr->elem_type_owns(_self, elem, 0);
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:1542 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:1543 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_elem_has_protocol(void *self, const char * elem) {
     struct emit_ShellWriter *_self = self;
     const char * base;
@@ -2171,7 +2169,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:1616 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:1617 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_elem_emit_life_at(void *self, const char * ctype, const char * expr, int retain, int depth) {
     struct emit_ShellWriter *_self = self;
     const char * pfx;
@@ -2235,7 +2233,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:1667 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:1668 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_emit_Box_helpers(void *self, int u) {
     struct emit_ShellWriter *_self = self;
     int nr;
@@ -2247,17 +2245,17 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     if ((!ins))     {
         return 0;
     }
-    nr = ct_lir_lmod_plan_row_count();
+    nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     for (r = 0; r < nr; r++)     {
         int i;
         const char * ctype;
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_BOXHELP)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_BOXHELP)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != u)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)         {
             continue;
         }
-        i = ct_lir_lmod_plan_row_node(r);
+        i = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
         if (((i < 0) || (i >= n)))         {
             continue;
         }
@@ -2295,7 +2293,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:1732 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:1733 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_emit_Box_protos(void *self, int u) {
     struct emit_ShellWriter *_self = self;
     int nr;
@@ -2307,16 +2305,16 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     if ((!ins))     {
         return 0;
     }
-    nr = ct_lir_lmod_plan_row_count();
+    nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     for (r = 0; r < nr; r++)     {
         int i;
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_BOXPROTO)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_BOXPROTO)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != u)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)         {
             continue;
         }
-        i = ct_lir_lmod_plan_row_node(r);
+        i = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
         if (((i < 0) || (i >= n)))         {
             continue;
         }
@@ -2327,10 +2325,10 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:1758 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:1759 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_emit_adt_life_defs(void *self, int u) {
     struct emit_ShellWriter *_self = self;
-    int nrow = ct_lir_lmod_plan_row_count();
+    int nrow = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int nr = ct_lir_lmod_spell_count();
     int sr;
     int r;
@@ -2340,13 +2338,13 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         struct lir_LSpellRow * d;
         int adi;
         int def = (-1);
-        if (ct_lir_lmod_plan_row_kind(sr) != LPS_ADTLIFE)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, sr) != LPS_ADTLIFE)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(sr) != u)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, sr) != u)         {
             continue;
         }
-        adi = ct_lir_lmod_plan_row_node(sr);
+        adi = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, sr);
         for (r = 0; r < nr; r++)         {
             struct lir_LSpellRow * c = ct_lir_lmod_spell_row(r);
             if ((((!c) || (c->kind != LSP_ADTDEF)) || (c->unit != u)))             {
@@ -2417,32 +2415,32 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:1829 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:1830 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_emit_struct_impls(void *self, int u, int header) {
     struct emit_ShellWriter *_self = self;
-    int nr = ct_lir_lmod_plan_row_count();
+    int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
     if ((!header))     {
         for (r = 0; r < nr; r++)         {
-            if (ct_lir_lmod_plan_row_kind(r) != LPS_STRPROTO)             {
+            if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_STRPROTO)             {
                 continue;
             }
-            if (ct_lir_lmod_plan_row_unit(r) != u)             {
+            if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)             {
                 continue;
             }
-            if (ct_lir_lmod_plan_row_aux(r) != 1)             {
+            if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r) != 1)             {
                 continue;
             }
-            fputs(ct_lir_lmod_plan_row_text(r), _self->ctx->host->env.out);
+            fputs(_self->ctx->plan->__lir_lmoduleplanops_vptr->row_text(_self->ctx->plan, r), _self->ctx->host->env.out);
         }
         for (r = 0; r < nr; r++)         {
-            if (ct_lir_lmod_plan_row_kind(r) != LPS_INSTPROTO)             {
+            if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_INSTPROTO)             {
                 continue;
             }
-            if (ct_lir_lmod_plan_row_unit(r) != u)             {
+            if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)             {
                 continue;
             }
-            if (_self->__emit_shellglueops_vptr->inst_emit_elem_protos(_self, ct_lir_lmod_plan_row_node(r)) != 0)             {
+            if (_self->__emit_shellglueops_vptr->inst_emit_elem_protos(_self, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r)) != 0)             {
                 return (-1);
             }
         }
@@ -2450,17 +2448,17 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     for (r = 0; r < nr; r++)     {
         int ki;
         int ii;
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_IMPL)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_IMPL)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != u)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_hdr(r) != header)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_hdr(_self->ctx->plan, r) != header)         {
             continue;
         }
-        ki = ct_lir_lmod_plan_row_node(r);
-        ii = ct_lir_lmod_plan_row_aux(r);
+        ki = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
+        ii = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r);
         if (header)         {
             {
                 int m;
@@ -2485,13 +2483,13 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     }
     if ((!header))     {
         for (r = 0; r < nr; r++)         {
-            if (ct_lir_lmod_plan_row_kind(r) != LPS_INSTHELP)             {
+            if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_INSTHELP)             {
                 continue;
             }
-            if (ct_lir_lmod_plan_row_unit(r) != u)             {
+            if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)             {
                 continue;
             }
-            if (_self->__emit_shellglueops_vptr->inst_emit_elem_helpers(_self, ct_lir_lmod_plan_row_node(r)) != 0)             {
+            if (_self->__emit_shellglueops_vptr->inst_emit_elem_helpers(_self, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r)) != 0)             {
                 return (-1);
             }
         }
@@ -2513,29 +2511,29 @@ const struct emit_ShellCellOps_vtbl ct_emit_ShellWriter_emit_ShellCellOps_vtable
     .emit_struct_impls = ct_emit_ShellWriter_emit_ShellCellOps_emit_struct_impls
 };
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:1882 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:1883 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_emit_struct_insts(void *self, int u, int header) {
     struct emit_ShellWriter *_self = self;
-    int nr = ct_lir_lmod_plan_row_count();
+    int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
     for (r = 0; r < nr; r++)     {
-        if (ct_lir_lmod_plan_row_kind(r) != LPS_INST)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) != LPS_INST)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_unit(r) != u)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)         {
             continue;
         }
-        if (ct_lir_lmod_plan_row_hdr(r) != header)         {
+        if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_hdr(_self->ctx->plan, r) != header)         {
             continue;
         }
-        if (_self->decl->__emit_declinstops_vptr->inst_emit_one(_self->decl, ct_lir_lmod_plan_row_node(r)) != 0)         {
+        if (_self->decl->__emit_declinstops_vptr->inst_emit_one(_self->decl, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r)) != 0)         {
             return (-1);
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:1895 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:1896 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_elem_has_life(void *self, const char * elem) {
     struct emit_ShellWriter *_self = self;
     if (_self->__emit_shellcellops_vptr->elem_has_protocol(_self, elem))     {
@@ -2544,7 +2542,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return _self->__emit_shellcellops_vptr->elem_field_owns(_self, elem);
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:1900 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:1901 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_emit_method_inner(void *self, int ki, int ii, int m, int header) {
     struct emit_ShellWriter *_self = self;
     int k;
@@ -2733,7 +2731,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2090 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2091 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_emit_method(void *self, int ki, int ii, int m, int header) {
     struct emit_ShellWriter *_self = self;
     const char * sginst = _self->ctx->host->gen.ginst;
@@ -2748,7 +2746,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return rc;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2105 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2106 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_emit_one(void *self, int ki, int ii) {
     struct emit_ShellWriter *_self = self;
     int m;
@@ -2803,7 +2801,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2157 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2158 */
 static __attribute__((unused)) __attribute__((unused)) void ct_emit_ShellWriter_emit_ShellGlueOps_impl_inst_bind(void *self, int ki, int ii) {
     struct emit_ShellWriter *_self = self;
     int k;
@@ -2856,7 +2854,7 @@ static __attribute__((unused)) __attribute__((unused)) void ct_emit_ShellWriter_
     }
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2199 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2200 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_method_shadowed(void *self, int ki, int ii, const char * fname) {
     struct emit_ShellWriter *_self = self;
     int k;
@@ -2897,7 +2895,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2228 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2229 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_emit_elem_pair(void *self, const char * iname, const char * suffix, const char * elem) {
     struct emit_ShellWriter *_self = self;
     int handle;
@@ -2949,7 +2947,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2261 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2262 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_inst_emit_elem_helpers(void *self, int ii) {
     struct emit_ShellWriter *_self = self;
     int n;
@@ -2994,7 +2992,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2284 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2285 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_inst_emit_elem_method_protos(void *self, const char * elem) {
     struct emit_ShellWriter *_self = self;
     const char * base;
@@ -3047,7 +3045,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2324 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2325 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_emit_elem_protos(void *self, const char * iname, const char * suffix, const char * elem) {
     struct emit_ShellWriter *_self = self;
     if ((_self->__emit_shellglueops_vptr->elem_has_life(_self, elem) && (_self->__emit_shellglueops_vptr->inst_emit_elem_method_protos(_self, elem) != 0)))     {
@@ -3058,7 +3056,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2336 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2337 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_inst_emit_elem_protos(void *self, int ii) {
     struct emit_ShellWriter *_self = self;
     int n;
@@ -3106,9 +3104,9 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2370 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2371 */
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2384 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2385 */
 
 const struct emit_ShellGlueOps_vtbl ct_emit_ShellWriter_emit_ShellGlueOps_vtable = {
     .emit_struct_insts = ct_emit_ShellWriter_emit_ShellGlueOps_emit_struct_insts,
