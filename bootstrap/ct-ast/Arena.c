@@ -439,19 +439,19 @@ struct ast_Node * ct_ast_arena_node(struct ast_Arena * a, int i) {
     }
     return (&a->nodes[i]);
 }
-/* selfhost/ct-ast/ast/Arena.h.ct:287 */
+/* selfhost/ct-ast/ast/Arena.h.ct:284 */
 int ct_ast_arena_nnode(struct ast_Arena * a) {
     return a->nnode;
 }
-/* selfhost/ct-ast/ast/Arena.h.ct:288 */
+/* selfhost/ct-ast/ast/Arena.h.ct:285 */
 void ct_ast_arena_truncate(struct ast_Arena * a, int nnode) {
     a->nnode = nnode;
 }
-/* selfhost/ct-ast/ast/Arena.h.ct:289 */
+/* selfhost/ct-ast/ast/Arena.h.ct:286 */
 int ct_ast_arena_alloc(struct ast_Arena * a, int kind, int line) {
     return a->__ast_arenaops_vptr->alloc(a, kind, line);
 }
-/* selfhost/ct-ast/ast/Arena.h.ct:296 */
+/* selfhost/ct-ast/ast/Arena.h.ct:293 */
 struct ast_Arena * ct_ast_arena_get(void) {
     return (&ast_g_arena);
 }

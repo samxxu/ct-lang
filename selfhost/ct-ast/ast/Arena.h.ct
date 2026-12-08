@@ -277,13 +277,10 @@ struct Node *arena_node(struct Arena *a, int i)
  * change (and, with `struct Arena` no longer exported, does) without editing a
  * consumer. `str_*` keep the ArenaOps protocol; these are the free wrappers.
  * ------------------------------------------------------------------------- */
+
 /* D-045: the node count (the "len" entry) and the per-unit truncate.  The
    old `arena_reset` (nnode = 0) and `arena_set_nnode` (one rollback) are the
    same operation with different targets, so one entry serves both. */
-pub int arena_nnode(struct Arena *a);
-pub void arena_truncate(struct Arena *a, int nnode);
-pub int arena_alloc(struct Arena *a, int kind, int line);
-
 pub int arena_nnode(struct Arena *a) { return a->nnode; }
 pub void arena_truncate(struct Arena *a, int nnode) { a->nnode = nnode; }
 pub int arena_alloc(struct Arena *a, int kind, int line) { return a->alloc(kind, line); }
