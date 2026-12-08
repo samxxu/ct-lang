@@ -97,7 +97,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 9 | [StmtMatch.h.ct](../../selfhost/ct-ast/grammar/StmtMatch.h.ct) | 2,269 | match 语句/表达式、模式原子、绑定提交 | **拆（P2）** | `MatchPattern`（`pat_parse_*`）、`MatchParse`（`parse_match*`）、`MatchBind` |
 | 10 | [RuntimeAmalgam.h.ct](../../selfhost/ct-ast/build/AmalgamWriter.h.ct) | 2,268 | 把逐单元 C 拼成 `--emit-c` 产物 | **不拆（P3）** | 单一职责；只可抽“文件清单/片段拼接”纯函数 |
 | 11 | [EmitShell.h.ct](../../selfhost/ct-ast/emit/ShellWriter.h.ct) | 2,221 | unit 体/头、实例与 ADT glue、布局校验 | **拆（P2）** | `ShellUnitBody`、`ShellHeader`、`ShellGlue`、`ShellLayoutCheck`；LANG-51 区段单独成单元 |
-| 12 | [EmitDecl.h.ct](../../selfhost/ct-ast/emit/EmitDecl.h.ct) | 2,162 | 全局/trait/vtable/impl/Drop/实例壳/声明切片 | **拆（P2）** | `DeclTraits`（vtable）、`DeclImpls`（`emit_impls`）、`DeclGlobals`、`DeclMaps`、`DeclInstanceShell` |
+| 12 | [DeclWriter.h.ct](../../selfhost/ct-ast/emit/DeclWriter.h.ct) | 2,162 | 全局/trait/vtable/impl/Drop/实例壳/声明切片 | **拆（P2）** | `DeclTraits`（vtable）、`DeclImpls`（`emit_impls`）、`DeclGlobals`、`DeclMaps`、`DeclInstanceShell` |
 | 13 | [OwnershipPlanner.h.ct](../../selfhost/ct-ast/semantics/OwnershipPlanner.h.ct) | 1,900 | 所有权状态、赋值/声明/返回判定 | **拆（P2）** | `OwnState`、`OwnAssign`、`OwnDecl`、`OwnRelease` |
 | 14 | [LowerStmt.h.ct](../../selfhost/ct-ast/lir/LowerStmt.h.ct) | 1,668 | 语句派发、块、per-kind 切片、hoist | **缓拆（P3）** | 已按 SH-126 拆过；只把 `lw_stmt_decl`/`lw_stmt_ret` 再切片 |
 | 15 | [PkgInstall.h.ct](../../selfhost/ct-ast/pkg/PkgInstall.h.ct) | 1,627 | 安装主流程、拉取、记录、迁移 | **拆（P2）** | `PkgInstallMain`、`PkgFetch`、`PkgRecord`、`PkgMigrate` |
@@ -161,7 +161,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 612 | 218 | [ExprTypeParse.h.ct:439-1050](../../selfhost/ct-ast/grammar/ExprTypeParse.h.ct#L439-L1050) | `parse_type` | ① 前置 `decl_prefix` 早退；② functor `=>` 特判；③ 主 `for (;;)` 读类型原子/限定名/泛型；④ 函数指针声明符；⑤ 收尾校验。按 ①–⑤ 抽 `pt_*` |
 | 563 | 165 | [Stmt.h.ct:2729-3291](../../selfhost/ct-ast/grammar/Stmt.h.ct#L2729-L3291) | `parse_decl_node` | ① 属性/类型/切片括号；② `for (;;)` 多声明符；③ 初始化器（含 LANG-45 结构化聚合）；④ 尾随属性与登记。**LANG-45 的 `parse_struct_agg_init` 通道必须保持单入口** |
 | 541 | 172 | [Lower.h.ct:2349-2889](../../selfhost/ct-ast/lir/Lower.h.ct) | `lw_pw_stmt` | 按 `LS_*` 语句 kind 切片，迁入 `LowerStmt` |
-| 520 | 156 | [EmitDecl.h.ct:600-1119](../../selfhost/ct-ast/emit/EmitDecl.h.ct#L600-L1119) | `emit_impls` | ① trait impl 槽体；② 固有/ADT 方法；③ 默认槽填充；④ Drop/实例壳 glue。LANG-51 区段单独成 `emit_instance_shell` |
+| 520 | 156 | [DeclWriter.h.ct](../../selfhost/ct-ast/emit/DeclWriter.h.ct#L600-L1119) | `emit_impls` | ① trait impl 槽体；② 固有/ADT 方法；③ 默认槽填充；④ Drop/实例壳 glue。LANG-51 区段单独成 `emit_instance_shell` |
 | 500 | 170 | [Parser.h.ct:5482-5981](../../selfhost/ct-ast/grammar/Parser.h.ct#L5482-L5981) | `parse_impl_inst` | ① 模板名/`<参数>`；② `use` 列表；③ 节点登记；④ `while` 方法体；⑤ `}` 与 Drop 检查 |
 | 494 | 133 | [Parser.h.ct:2247-2740](../../selfhost/ct-ast/grammar/Parser.h.ct#L2247-L2740) | `parse_func` | ① 返回类型/切片返回；② 函数名与 SEC-22 检查；③ 泛型参数；④ 形参；⑤ 属性/原型/函数体 |
 | 481 | 159 | [StmtMatch.h.ct:924-1404](../../selfhost/ct-ast/grammar/StmtMatch.h.ct#L924-L1404) | `pat_parse_atom` | 按模式形态：`_`、字面量、`Opt<T>.Some`、路径/`.成员`、`{…}`、binder；每种一个 `pat_atom_*` |
@@ -227,7 +227,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 18 | `EmitExpr` | [EmitterCore.h.ct:173](../../selfhost/ct-ast/emit/EmitterCore.h.ct) | [EmitExpr.h.ct:336](../../selfhost/ct-ast/emit/EmitWriters.h.ct) |
 | 17 | `ExprStaticType` | [ExprCore.h.ct:76](../../selfhost/ct-ast/grammar/ExprCore.h.ct#L76) | [ExprStaticType.h.ct:465](../../selfhost/ct-ast/grammar/ExprStaticType.h.ct#L465) |
 | 15 | `MemoryOps` | [Memory.h.ct:33](../../selfhost/ct-ast/semantics/Memory.h.ct#L33) | [Memory.h.ct:96](../../selfhost/ct-ast/semantics/Memory.h.ct#L96) |
-| 15 | `EmitDecl` | [EmitterCore.h.ct:133](../../selfhost/ct-ast/emit/EmitterCore.h.ct) | [EmitDecl.h.ct:177](../../selfhost/ct-ast/emit/EmitDecl.h.ct#L177) |
+| 15 | `EmitDecl` | [EmitterCore.h.ct:133](../../selfhost/ct-ast/emit/EmitterCore.h.ct) | [DeclWriter.h.ct](../../selfhost/ct-ast/emit/DeclWriter.h.ct) |
 | 13 | `StmtDeferOps` | [StmtCore.h.ct:161](../../selfhost/ct-ast/grammar/StmtCore.h.ct#L161) | [StmtDefer.h.ct:100](../../selfhost/ct-ast/grammar/StmtDefer.h.ct#L100) |
 
 前 7 个 trait 合计 291 个方法，占全部 trait 方法的 **52.8%**。

@@ -67,9 +67,9 @@ pub int emit_node(struct Emitter *self, int n, int ind);
 | [Stmt.h.ct:1933](../../selfhost/ct-ast/grammar/Stmt.h.ct#L1933) | 3,964 | 56 | `impl StmtOps for Stmt` + 自由 helper | 语句子对象仍需细分 |
 | [TBuilder.h.ct:341](../../selfhost/ct-ast/tir/TBuilder.h.ct#L341) | 2,883 | 56 | 有真实 `TBuilder` 状态，但 56 个函数以 `tb_*` 自由函数为主 | 有状态对象没有对象化行为 |
 | [RuntimeAmalgam.h.ct:76](../../selfhost/ct-ast/build/AmalgamWriter.h.ct#L76) | 2,536 | 72 | `struct RuntimeAmalgam { int unused; }`，自由函数 | 空壳对象 |
-| [EmitEntry.h.ct:136](../../selfhost/ct-ast/emit/EmitEntry.h.ct#L136) | 2,377 | 78 | `struct EmitEntry { int unused; }`，自由函数 | 空壳对象 |
+| [EntryWriter.h.ct](../../selfhost/ct-ast/emit/EntryWriter.h.ct) | 2,377 | 78 | `struct EmitEntry { int unused; }`，自由函数 | 空壳对象 |
 | [EmitShell.h.ct:110](../../selfhost/ct-ast/emit/ShellWriter.h.ct) | 2,271 | 43 | `int unused` + 全局 `g_plan` | 空壳对象 + 全局状态 |
-| [EmitDecl.h.ct:118](../../selfhost/ct-ast/emit/EmitDecl.h.ct#L118) | 2,225 | 45 | `int unused`，自由函数 | 空壳对象 |
+| [DeclWriter.h.ct](../../selfhost/ct-ast/emit/DeclWriter.h.ct) | 2,225 | 45 | `int unused`，自由函数 | 空壳对象 |
 | [ParseSupport.h.ct](../../selfhost/ct-ast/grammar/ParseSupport.h.ct) | 2,236 | 125 | `SupportOps` + 大量自由 helper | 支持层仍是函数集合 |
 | [PkgInstall.h.ct:29](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L29) | 1,627 | 10 | `struct PkgInstall { int unused; }` + `pkgo_*` 自由函数 | 空壳对象，且单函数 396 行 |
 
