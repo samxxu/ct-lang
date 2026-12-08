@@ -16,10 +16,6 @@ pub struct NodeRef {
     int index;
 }
 
-pub struct NodeRef noderef_new(struct Arena *a, int index);
-pub int noderef_index(struct NodeRef r);
-pub int noderef_kind(struct NodeRef r);
-
 pub struct NodeRef noderef_new(struct Arena *a, int index)
 {
     struct NodeRef r;
