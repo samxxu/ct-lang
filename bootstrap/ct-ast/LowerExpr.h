@@ -365,11 +365,11 @@ struct lir_ct_cond_text {
     int cap;
 };
 int ct_lir_lw_expr(struct lir_LowerSession *, int);
-int ct_lir_lw_hoist_scan(struct lir_LowerSession *, int, int);
 void ct_lir_lw_conds_init(struct lir_ct_cond_text *);
 int ct_lir_lw_conds_append(struct lir_ct_cond_text *, const char *);
 const char * ct_lir_lw_conds_take(struct lir_ct_cond_text *);
 void ct_lir_lw_conds_free(struct lir_ct_cond_text *);
+int ct_lir_lw_hoist_scan(struct lir_LowerSession *, int, int);
 const char * ct_lir_lw_export_c_name(const char *);
 const char * ct_lir_lw_rewrite_raw(struct lir_LowerSession *, const char *);
 

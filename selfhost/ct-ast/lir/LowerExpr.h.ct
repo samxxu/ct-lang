@@ -170,7 +170,6 @@ static int lw_eb_call_generic(struct LowerSession *w, struct ct_texpr *t);
 static int lw_eb_emit_mcall(struct LowerSession *w, struct ct_texpr *t, int nmcap);
 static int lw_eb_call(struct LowerSession *w, struct ct_texpr *t);
 
-pub int lw_hoist_scan(struct LowerSession *w, int teid, int top);
 static int lw_hoist_scan_body(struct LowerSession *w, int teid, int top);
 static int lw_hoist_type(struct LowerSession *w, int teid);
 /* S10: the match-condition text used to be three loose locals
