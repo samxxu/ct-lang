@@ -6,3 +6,4 @@ selfhost/ct-ast/build/UnitGraph.h.ct	1	0	1	unitgraph_reaches	unitgraph_cache_ord
 selfhost/ct-ast/lir/LowerExpr.h.ct	1	0	1	lw_hoist_scan	lw_expr,lw_conds_init,lw_conds_append,lw_conds_take,lw_conds_free
 selfhost/ct-ast/symbols/Symbols.h.ct	1	0	1	symbols_new	
 selfhost/ct-ast/build/Module.h.ct	2	0	2	module_find_builtin,module_is_builtin_unit	module_io_first_line,module_io_call_count
+selfhost/ct-ast/emit/EmitterMapText.h.ct	2	0	2	map_path_base,map_is_ident	map_repeatable
