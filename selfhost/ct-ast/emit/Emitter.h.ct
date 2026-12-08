@@ -53,7 +53,6 @@ import emit::EmitHeader;
 import emit::EmitDecl;
 import emit::EmitShell;
 import lir::LModule;
-import lir::LModuleTypes::LModulePlan as LModulePlan;
 
 /* S8 shell plan row kinds (mirror of backend/lir/LModule.h.ct; a macro does
    not cross a unit, tools/limits_sync.py does not check these). */
@@ -1475,16 +1474,11 @@ void ct_emit_bind_flags(int *freestanding, char *alloc_map, int *slice_used)
     g_slice_used = slice_used;
 }
 
-pub void ct_emit_bind_plan(struct LModulePlan *plan);
 void ct_emit_bind_layout(int *emit_layout)
 {
     g_emit.modes.emit_layout = emit_layout;
 }
 pub void ct_emit_bind_io_mask(int mask);
-void ct_emit_bind_plan(struct LModulePlan *plan)
-{
-    g_plan = plan;
-}
 
 
 /* `--alloc A[,B[,C[,D]]]` is parsed at emission time, not at bind time: the

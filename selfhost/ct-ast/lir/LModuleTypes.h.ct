@@ -185,6 +185,53 @@ pub struct ct_lscope {
     int ccap;
 }
 
+/* REF-3 O3: the module-level plan is owned by the `LModule` object, not a
+   file-scope `g_plan`. It is process-scoped and deliberately survives
+   `lmod_reset` (which clears the per-unit lowering tables); the reset copies
+   it back. */
+pub struct LModulePlan {
+    int nbuiltin;
+    int live[8];
+    int ready;
+    /* the live built-in headers this run prints (contract §6: the emitter
+       consumes the include list, it does not decide it). `bunit` is the
+       header's module unit, so the emitter can skip its own. */
+    int bunit[8];
+    const char *bhead[8];
+    int nbhead;
+    /* S8 shell: which writer is running, kept as module metadata instead of a
+       cross-unit global. `shell_u` is the unit whose product is being written
+       (-1 in compile mode) and `shell_header` says whether the writer is the
+       `.h` (1) or the `.c` (0). The type / instance-glue writers read it to
+       place each generic shell exactly once. */
+    int shell_u;
+    int shell_header;
+    /* S8 shell contract: the ordered rows for the compile-mode program and
+       every unit's `.c` / `.h`. `prog` is the compile-mode program root. */
+    int prog;
+    /* The row table is `struct ct_lshellrow *`; the field is `void *` so the
+       plan's public shape does not leak a forward declaration of that internal
+       row into every generated unit header. */
+    void *srows;
+    int nsrows;
+    int srowcap;
+    /* S8 closeout: the map / model JSON records (`struct LMapRow *`). One
+       table for both writers; each writer resets it before its own run. */
+    void *mrows;
+    int nmrows;
+    int mrowcap;
+    /* D-033 / Q-7: the spelling rows (`struct LSpellRow *`); the module layer
+       writes them, the ABI / ADT-life / map-prologue writers read them. */
+    void *sprows;
+    int nsprows;
+    int spcap;
+    /* S8 ABI contract: the export set is selected by the module layer (the
+       driver's ABI checks); the ABI writer only renders it. */
+    int abi_root;
+    int abi_n;
+    int abi_exports[256];
+}
+
 pub struct LModule {
     struct ct_lfunc *funcs;
     int nfuncs;
@@ -238,6 +285,9 @@ pub struct LModule {
        lowerer allocates it and the body seam reads it back here, so a run
        owns its session instead of sharing a file-scope `g_lower`. */
     void *lower;
+    /* REF-3 O3: module-level plan data owned by this object. It outlives
+       `lmod_reset` (see the comment on LModulePlan). */
+    struct LModulePlan plan;
 }
 
 pub struct LMapRow {
@@ -266,46 +316,4 @@ pub struct LSpellRow {
     const char *t3;
 }
 
-pub struct LModulePlan {
-    int nbuiltin;
-    int live[8];
-    int ready;
-    /* the live built-in headers this run prints (contract §6: the emitter
-       consumes the include list, it does not decide it). `bunit` is the
-       header's module unit, so the emitter can skip its own. */
-    int bunit[8];
-    const char *bhead[8];
-    int nbhead;
-    /* S8 shell: which writer is running, kept as module metadata instead of a
-       cross-unit global. `shell_u` is the unit whose product is being written
-       (-1 in compile mode) and `shell_header` says whether the writer is the
-       `.h` (1) or the `.c` (0). The type / instance-glue writers read it to
-       place each generic shell exactly once. */
-    int shell_u;
-    int shell_header;
-    /* S8 shell contract: the ordered rows for the compile-mode program and
-       every unit's `.c` / `.h`. `prog` is the compile-mode program root. */
-    int prog;
-    /* The row table is `struct ct_lshellrow *`; the field is `void *` so the
-       plan's public shape does not leak a forward declaration of that internal
-       row into every generated unit header. */
-    void *srows;
-    int nsrows;
-    int srowcap;
-    /* S8 closeout: the map / model JSON records (`struct LMapRow *`). One
-       table for both writers; each writer resets it before its own run. */
-    void *mrows;
-    int nmrows;
-    int mrowcap;
-    /* D-033 / Q-7: the spelling rows (`struct LSpellRow *`); the module layer
-       writes them, the ABI / ADT-life / map-prologue writers read them. */
-    void *sprows;
-    int nsprows;
-    int spcap;
-    /* S8 ABI contract: the export set is selected by the module layer (the
-       driver's ABI checks); the ABI writer only renders it. */
-    int abi_root;
-    int abi_n;
-    int abi_exports[256];
-}
 

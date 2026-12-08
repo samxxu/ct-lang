@@ -349,32 +349,31 @@ struct ct_lshellrow {
    per-unit lowering tables). */
 
 static struct LModule g_lir;
-static struct LModulePlan g_plan;
 
 pub int lmod_plan_shell_add_stage(int kind, int unit, int node, int aux,
                                   int hdr, const char *text);
 
 pub struct LModulePlan *lmod_plan_get(void)
 {
-    return &g_plan;
+    return &g_lir.plan;
 }
 
 /* S8 shell: the writer identity is a plan fact, so a child emit unit can read
    it without a unit-scope global and without importing the host. */
 pub void lmod_plan_set_shell(int u, int header)
 {
-    g_plan.shell_u = u;
-    g_plan.shell_header = header;
+    g_lir.plan.shell_u = u;
+    g_lir.plan.shell_header = header;
 }
 
 pub int lmod_plan_shell_u(void)
 {
-    return g_plan.shell_u;
+    return g_lir.plan.shell_u;
 }
 
 pub int lmod_plan_shell_header(void)
 {
-    return g_plan.shell_header;
+    return g_lir.plan.shell_header;
 }
 
 pub void lmod_plan_set_live(int *live, int n)
@@ -382,10 +381,10 @@ pub void lmod_plan_set_live(int *live, int n)
     int i;
 
     if (n > 8) n = 8;
-    g_plan.nbuiltin = n;
-    for (i = 0; i < 8; i++) g_plan.live[i] = 1;
-    for (i = 0; i < n; i++) g_plan.live[i] = (live && !live[i]) ? 0 : 1;
-    g_plan.ready = 1;
+    g_lir.plan.nbuiltin = n;
+    for (i = 0; i < 8; i++) g_lir.plan.live[i] = 1;
+    for (i = 0; i < n; i++) g_lir.plan.live[i] = (live && !live[i]) ? 0 : 1;
+    g_lir.plan.ready = 1;
 }
 
 pub void lmod_plan_set_builtin_headers(int *bunit, const char **bhead, int n)
@@ -393,10 +392,10 @@ pub void lmod_plan_set_builtin_headers(int *bunit, const char **bhead, int n)
     int i;
 
     if (n > 8) n = 8;
-    g_plan.nbhead = n;
+    g_lir.plan.nbhead = n;
     for (i = 0; i < n; i++) {
-        g_plan.bunit[i] = bunit ? bunit[i] : -1;
-        g_plan.bhead[i] = bhead ? bhead[i] : "";
+        g_lir.plan.bunit[i] = bunit ? bunit[i] : -1;
+        g_lir.plan.bhead[i] = bhead ? bhead[i] : "";
     }
 }
 
@@ -433,7 +432,12 @@ pub struct LModule *lmod_get(void)
    future build-mode call that reuses the pool. */
 pub void lmod_reset(struct LModule *self)
 {
+    struct LModulePlan plan;
+
     if (!self) return;
+    /* REF-3 O3: the plan is an object field but survives the per-unit reset
+       (S8 contract): save it before the memset and put it back after. */
+    plan = self->plan;
     free(self->funcs);
     free(self->types);
     free(self->exprs);
@@ -446,6 +450,7 @@ pub void lmod_reset(struct LModule *self)
     free(self->decls);
     free(self->headers);
     memset(self, 0, (size_t)sizeof(*self));
+    self->plan = plan;
     self->free_sym = "free";
 }
 
@@ -454,8 +459,8 @@ pub void lmod_reset(struct LModule *self)
 /* ------------------------------------------------------------------------- */
 pub void lmod_plan_shell_reset(void)
 {
-    g_plan.nsrows = 0;
-    g_plan.prog = 0;
+    g_lir.plan.nsrows = 0;
+    g_lir.plan.prog = 0;
 }
 
 pub int lmod_plan_shell_add(int kind, int unit, int node, int aux,
@@ -469,29 +474,29 @@ pub int lmod_plan_shell_add_stage(int kind, int unit, int node, int aux,
 {
     struct ct_lshellrow *r;
 
-    if (lir_reserve(&g_plan.srows, &g_plan.srowcap,
-                    g_plan.nsrows + 1, (int)sizeof(struct ct_lshellrow)) != 0)
+    if (lir_reserve(&g_lir.plan.srows, &g_lir.plan.srowcap,
+                    g_lir.plan.nsrows + 1, (int)sizeof(struct ct_lshellrow)) != 0)
         return -1;
-    r = ((struct ct_lshellrow *)g_plan.srows) + g_plan.nsrows;
+    r = ((struct ct_lshellrow *)g_lir.plan.srows) + g_lir.plan.nsrows;
     r->kind = kind;
     r->unit = unit;
     r->node = node;
     r->aux = aux;
     r->hdr = hdr;
     r->text = text ? source::ct_intern(text) : "";
-    g_plan.nsrows++;
+    g_lir.plan.nsrows++;
     return 0;
 }
 
 pub int lmod_plan_row_count(void)
 {
-    return g_plan.nsrows;
+    return g_lir.plan.nsrows;
 }
 
 static struct ct_lshellrow *lmod_row(int i)
 {
-    if (i < 0 || i >= g_plan.nsrows) return 0;
-    return ((struct ct_lshellrow *)g_plan.srows) + i;
+    if (i < 0 || i >= g_lir.plan.nsrows) return 0;
+    return ((struct ct_lshellrow *)g_lir.plan.srows) + i;
 }
 
 pub int lmod_plan_row_kind(int i)
@@ -536,7 +541,7 @@ pub const char *lmod_plan_row_text(int i)
 /* ------------------------------------------------------------------------- */
 pub void lmod_map_plan_reset(void)
 {
-    g_plan.nmrows = 0;
+    g_lir.plan.nmrows = 0;
 }
 
 pub int lmod_map_plan_add(int kind, int unit, int parent, int line, int a,
@@ -545,10 +550,10 @@ pub int lmod_map_plan_add(int kind, int unit, int parent, int line, int a,
 {
     struct LMapRow *r;
 
-    if (lir_reserve(&g_plan.mrows, &g_plan.mrowcap, g_plan.nmrows + 1,
+    if (lir_reserve(&g_lir.plan.mrows, &g_lir.plan.mrowcap, g_lir.plan.nmrows + 1,
                     (int)sizeof(struct LMapRow)) != 0)
         return -1;
-    r = ((struct LMapRow *)g_plan.mrows) + g_plan.nmrows;
+    r = ((struct LMapRow *)g_lir.plan.mrows) + g_lir.plan.nmrows;
     r->kind = kind;
     r->unit = unit;
     r->parent = parent;
@@ -560,19 +565,19 @@ pub int lmod_map_plan_add(int kind, int unit, int parent, int line, int a,
     r->t3 = (t3 && t3[0]) ? source::ct_intern(t3) : "";
     r->t4 = (t4 && t4[0]) ? source::ct_intern(t4) : "";
     r->t5 = (t5 && t5[0]) ? source::ct_intern(t5) : "";
-    g_plan.nmrows++;
+    g_lir.plan.nmrows++;
     return 0;
 }
 
 pub int lmod_map_plan_count(void)
 {
-    return g_plan.nmrows;
+    return g_lir.plan.nmrows;
 }
 
 pub struct LMapRow *lmod_map_plan_row(int i)
 {
-    if (i < 0 || i >= g_plan.nmrows) return (struct LMapRow *)0;
-    return ((struct LMapRow *)g_plan.mrows) + i;
+    if (i < 0 || i >= g_lir.plan.nmrows) return (struct LMapRow *)0;
+    return ((struct LMapRow *)g_lir.plan.mrows) + i;
 }
 
 /* D-033 / Q-7: the spelling rows: reset / append (returns the row index) /
@@ -583,7 +588,7 @@ pub struct LMapRow *lmod_map_plan_row(int i)
 /* ------------------------------------------------------------------------- */
 pub void lmod_spell_reset(void)
 {
-    g_plan.nsprows = 0;
+    g_lir.plan.nsprows = 0;
 }
 
 pub int lmod_spell_add(int kind, int unit, int node, int parent, int a, int b,
@@ -592,11 +597,11 @@ pub int lmod_spell_add(int kind, int unit, int node, int parent, int a, int b,
     struct LSpellRow *r;
     int i;
 
-    if (lir_reserve(&g_plan.sprows, &g_plan.spcap, g_plan.nsprows + 1,
+    if (lir_reserve(&g_lir.plan.sprows, &g_lir.plan.spcap, g_lir.plan.nsprows + 1,
                     (int)sizeof(struct LSpellRow)) != 0)
         return -1;
-    i = g_plan.nsprows;
-    r = ((struct LSpellRow *)g_plan.sprows) + i;
+    i = g_lir.plan.nsprows;
+    r = ((struct LSpellRow *)g_lir.plan.sprows) + i;
     r->kind = kind;
     r->unit = unit;
     r->node = node;
@@ -608,29 +613,29 @@ pub int lmod_spell_add(int kind, int unit, int node, int parent, int a, int b,
     r->t1 = (t1 && t1[0]) ? source::ct_intern(t1) : "";
     r->t2 = (t2 && t2[0]) ? source::ct_intern(t2) : "";
     r->t3 = (t3 && t3[0]) ? source::ct_intern(t3) : "";
-    g_plan.nsprows++;
+    g_lir.plan.nsprows++;
     return i;
 }
 
 pub int lmod_spell_count(void)
 {
-    return g_plan.nsprows;
+    return g_lir.plan.nsprows;
 }
 
 pub struct LSpellRow *lmod_spell_row(int i)
 {
-    if (i < 0 || i >= g_plan.nsprows) return (struct LSpellRow *)0;
-    return ((struct LSpellRow *)g_plan.sprows) + i;
+    if (i < 0 || i >= g_lir.plan.nsprows) return (struct LSpellRow *)0;
+    return ((struct LSpellRow *)g_lir.plan.sprows) + i;
 }
 
 pub void lmod_plan_set_prog(int prog)
 {
-    g_plan.prog = prog;
+    g_lir.plan.prog = prog;
 }
 
 pub int lmod_plan_prog(void)
 {
-    return g_plan.prog;
+    return g_lir.plan.prog;
 }
 
 pub void lmod_plan_set_abi(int root, int *exports, int n)
@@ -639,26 +644,26 @@ pub void lmod_plan_set_abi(int root, int *exports, int n)
 
     if (n < 0) n = 0;
     if (n > 256) n = 256;
-    g_plan.abi_root = root;
-    g_plan.abi_n = n;
+    g_lir.plan.abi_root = root;
+    g_lir.plan.abi_n = n;
     for (i = 0; i < n; i++)
-        g_plan.abi_exports[i] = exports ? exports[i] : 0;
+        g_lir.plan.abi_exports[i] = exports ? exports[i] : 0;
 }
 
 pub int lmod_plan_abi_root(void)
 {
-    return g_plan.abi_root;
+    return g_lir.plan.abi_root;
 }
 
 pub int lmod_plan_abi_n(void)
 {
-    return g_plan.abi_n;
+    return g_lir.plan.abi_n;
 }
 
 pub int lmod_plan_abi_export(int i)
 {
-    if (i < 0 || i >= g_plan.abi_n) return -1;
-    return g_plan.abi_exports[i];
+    if (i < 0 || i >= g_lir.plan.abi_n) return -1;
+    return g_lir.plan.abi_exports[i];
 }
 
 static int lir_type_kind(const char *s)

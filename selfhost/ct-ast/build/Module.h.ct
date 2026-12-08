@@ -2717,7 +2717,6 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
         }
         lower_boundary_plan_set_builtin_headers(bu, bh, nb);
     }
-    emit_boundary_bind_plan();
     /* LANG-53 S3: bind the user-unit trim for an `--emit-c` product. It
        only makes the emitter bracket raw text with the keep tags; the
        pruning itself happens in `br_amalgam`, after the products exist. */

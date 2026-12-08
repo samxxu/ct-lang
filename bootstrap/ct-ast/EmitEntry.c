@@ -262,10 +262,10 @@ struct lir_ct_lparam;
 struct lir_ct_lfunc;
 struct lir_ct_lcleanup;
 struct lir_ct_lscope;
+struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
-struct lir_LModulePlan;
 struct lir_ct_lshellrow;
 struct emit_EmitHeader;
 struct semantics_TraitSlot;
@@ -532,7 +532,6 @@ void ct_emit_ct_emit_entry_add_builtin(int);
 int ct_emit_ct_emit_entry_no_write(void);
 int ct_emit_ct_emit_entry_ntmp(void);
 void ct_emit_ct_emit_entry_set_user_trim(int);
-void ct_emit_ct_emit_entry_bind_plan(void);
 void ct_emit_ct_emit_entry_set_lir_body_hook(void);
 static struct emit_ct_EmitCtx emit_g_ee;
 static int * emit_g_plan_hdr_state;
@@ -2948,10 +2947,6 @@ void ct_emit_ct_emit_entry_set_user_trim(int on) {
     ct_emit_ct_emit_set_user_trim(on);
 }
 /* selfhost/ct-ast/emit/EmitEntry.h.ct:2362 */
-void ct_emit_ct_emit_entry_bind_plan(void) {
-    ct_emit_ct_emit_bind_plan(ct_lir_lmod_plan_get());
-}
-/* selfhost/ct-ast/emit/EmitEntry.h.ct:2368 */
 void ct_emit_ct_emit_entry_set_lir_body_hook(void) {
     ct_emit_ct_emit_set_body_hook(ct_ee_lir_body);
 }

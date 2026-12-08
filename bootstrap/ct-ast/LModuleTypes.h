@@ -171,10 +171,10 @@ struct lir_ct_lparam;
 struct lir_ct_lfunc;
 struct lir_ct_lcleanup;
 struct lir_ct_lscope;
+struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
-struct lir_LModulePlan;
 struct lir_ct_lshellrow;
 struct emit_EmitHeader;
 struct semantics_TraitSlot;
@@ -497,6 +497,29 @@ struct lir_ct_lscope {
     int ncleanups;
     int ccap;
 };
+struct lir_LModulePlan {
+    int nbuiltin;
+    int live[8];
+    int ready;
+    int bunit[8];
+    const char * bhead[8];
+    int nbhead;
+    int shell_u;
+    int shell_header;
+    int prog;
+    void * srows;
+    int nsrows;
+    int srowcap;
+    void * mrows;
+    int nmrows;
+    int mrowcap;
+    void * sprows;
+    int nsprows;
+    int spcap;
+    int abi_root;
+    int abi_n;
+    int abi_exports[256];
+};
 struct lir_LModule {
     struct lir_ct_lfunc * funcs;
     int nfuncs;
@@ -546,6 +569,7 @@ struct lir_LModule {
     int stat_fallback;
     int stat_printed;
     void * lower;
+    struct lir_LModulePlan plan;
 };
 struct lir_LMapRow {
     int kind;
@@ -570,29 +594,6 @@ struct lir_LSpellRow {
     const char * t1;
     const char * t2;
     const char * t3;
-};
-struct lir_LModulePlan {
-    int nbuiltin;
-    int live[8];
-    int ready;
-    int bunit[8];
-    const char * bhead[8];
-    int nbhead;
-    int shell_u;
-    int shell_header;
-    int prog;
-    void * srows;
-    int nsrows;
-    int srowcap;
-    void * mrows;
-    int nmrows;
-    int mrowcap;
-    void * sprows;
-    int nsprows;
-    int spcap;
-    int abi_root;
-    int abi_n;
-    int abi_exports[256];
 };
 
 #endif

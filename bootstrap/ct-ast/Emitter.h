@@ -33,7 +33,6 @@
 #include "EmitDecl.h"
 #include "EmitShell.h"
 #include "LModule.h"
-#include "LModuleTypes.h"
 #include "EmitWriters.h"
 
 #include "ct_runtime.h"
@@ -202,10 +201,10 @@ struct lir_ct_lparam;
 struct lir_ct_lfunc;
 struct lir_ct_lcleanup;
 struct lir_ct_lscope;
+struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
-struct lir_LModulePlan;
 struct lir_ct_lshellrow;
 struct emit_EmitHeader;
 struct semantics_TraitSlot;
@@ -383,7 +382,6 @@ int ct_emit_ct_emit_abi_source(const char *);
 void ct_emit_ct_emit_bind_units(void *);
 void ct_emit_ct_emit_bind_layout(int *);
 void ct_emit_ct_emit_bind_flags(int *, char *, int *);
-void ct_emit_ct_emit_bind_plan(struct lir_LModulePlan *);
 void ct_emit_ct_emit_bind_io_mask(int);
 void ct_emit_ct_emit_bind_parse(int *, void *, int *);
 int ct_emit_ct_emit_ntmp(void);

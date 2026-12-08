@@ -111,10 +111,6 @@ pub struct EmitShell {
     int unused;
 }
 
-/* S8 emitter contract: built-in liveness is an input, not a decision. The
-   plan is filled by the module layer from the semantic dependency graph and
-   bound once per run; the emitter only reads `plan->live`. */
-pub struct LModulePlan *g_plan;
 /* PH-64 / P-7.2: the `slice` runtime helpers are emitted once, when the
    parser reports the slice runtime was used. Bound by the module layer; the
    shell only reads it. */
