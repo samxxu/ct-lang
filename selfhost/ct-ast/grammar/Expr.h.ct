@@ -5747,7 +5747,7 @@ impl ExprChainOps for ct_ExprChain {
     }
 }
 
-impl ExprOps for Expr {
+impl ExprTemplateExpandOps for Expr {
     /* LANG-32 S2 / D-035 D2: rewrite a template carrier into the statement
        block D2.7 specifies. The scan runs on the *source* spelling of the
        literal (escapes stay pairs, `{{` / `}}` unescape to one brace), so a
@@ -6122,6 +6122,9 @@ impl ExprOps for Expr {
        the C compiler does the arithmetic (D-6). A lone name is the caller's
        business -- a `case` label accepts one (a macro or a global), while an
        enum initialiser only accepts a declared constant or a macro. */
+}
+
+impl ExprParseOps for Expr {
     /* F10 / SEC-07: every recursive expression form (parentheses, calls,
        subscripts, casts) re-enters through the wrapper, so the cap covers the
        whole grammar rather than one production. */
@@ -6334,7 +6337,9 @@ impl ExprOps for Expr {
         }
         return self->into_tail(left, into_allow);
     }
+}
 
+impl ExprIntoOps for Expr {
     /* Phase 30 S1/S2/S12: `into` is contextual -- it is only a keyword when an
        expression is directly followed by `into {`. The receiver is the whole
        expression parsed so far, so `a + b into { … }` reaches L30-2 instead of
@@ -6504,7 +6509,9 @@ impl ExprOps for Expr {
             "no member '%s' on the 'into' receiver", fname), ps_path());
         return -1;
     }
+}
 
+impl ExprPostfixParseOps for Expr {
     /* `|`, `^`, `&` are three separate levels in C, and `<<` / `>>` bind
        tighter than the comparisons but looser than `+` / `-`. */
 
@@ -6971,7 +6978,9 @@ impl ExprOps for Expr {
             return self->slices.atom->pp_into_self();
         return ps_fail(self->wire.sup, "expected an expression");
     }
+}
 
+impl ExprQualArgsOps for Expr {
     /* Consume the rest of a `Qual::name` path -- the cursor sits on its first
        '::'. Returns the last segment in `*name_out`, the qualifier in
        underscore form (`a_b`, no trailing separator) in `*qpath_out`, and,
@@ -7375,7 +7384,6 @@ impl ExprOps for Expr {
         expr_call_site(self->slices.call_check)->narg_pos = base;   /* pop: siblings reuse the same slots */
         return first;
     }
-
 }
 
 /* LANG-24: only the built-in `lib/core/Box.h.ct` template auto-dereferences

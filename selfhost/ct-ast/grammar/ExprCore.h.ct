@@ -24,26 +24,25 @@ import grammar::CallSite;
 import grammar::PrecedenceChain;
 
 namespace grammar;
-/* `cur_func` and the call table stay the parser's (the driver reads them back),
-   so this object points at them; `calls` points into storage that unit owns. */
-pub trait ExprOps {
-    /* Phase 29 V29-4: a `Vec` / `Map` handle is a two-field struct in C, so the
-       subscript and brace-initializer spellings C would reject (`struct Vec_int`
-       is not an array, `{ "k": 1 }` is not an aggregate) are refused here with a
-       position instead of being emitted. */
-    int  container_index_check(int base);
-
-    int  parse_expr(void);
-    /* F10 / SEC-07: the unguarded body; `parse_expr` wraps it with the depth
-       cap, and recursive forms call `parse_expr` so every level counts. */
-    int  parse_expr_inner(void);
-
+/* REF-3 O5b: the old 1,630-line `impl ExprOps for Expr` is five narrow
+   traits, split by parser role. `Expr` `use`s all five; the method set and
+   every call site stay the same, so this is a boundary change only. */
+pub trait ExprTemplateExpandOps {
     /* LANG-32 S2 (D-035 D2): rewrite a template carrier (`N_BLOCK` marked with
        `_ct_template_print`) into the statement block that prints each literal
        segment and each placeholder; the statement layer calls this once per
        expression statement. */
     int  template_expand(int tn);
+}
 
+pub trait ExprParseOps {
+    int  parse_expr(void);
+    /* F10 / SEC-07: the unguarded body; `parse_expr` wraps it with the depth
+       cap, and recursive forms call `parse_expr` so every level counts. */
+    int  parse_expr_inner(void);
+}
+
+pub trait ExprIntoOps {
     /* Phase 30: consume `into { … }` (and any postfix suffix after it). The
        caller sets `into_ok` for the positions the card allows; anywhere else a
        block here is L30-1. */
@@ -52,20 +51,23 @@ pub trait ExprOps {
     int  into_block(int recv, const char *type, struct Pos srcpos);
 
     int  into_member_check(int base, const char *fname, struct Pos srcpos);
+}
 
-
-
-
-
-
-
-
+pub trait ExprPostfixParseOps {
     int  parse_unary(void);
 
     int  parse_postfix(void);
 
     int  parse_primary(void);
 
+    /* Phase 29 V29-4: a `Vec` / `Map` handle is a two-field struct in C, so the
+       subscript and brace-initializer spellings C would reject (`struct Vec_int`
+       is not an array, `{ "k": 1 }` is not an aggregate) are refused here with a
+       position instead of being emitted. */
+    int  container_index_check(int base);
+}
+
+pub trait ExprQualArgsOps {
     int  parse_args(void);
 
     int  parse_qual_path(const char *first, const char **name_out,
@@ -638,7 +640,7 @@ pub struct Expr {
     /* R3-1: the nine family hosts. `Expr` holds the composition pointer,
        so the field count stays at the W3 cap (20 fields). */
     struct ct_ExprSlices slices;
-} use ExprOps;
+} use ExprTemplateExpandOps, ExprParseOps, ExprIntoOps, ExprPostfixParseOps, ExprQualArgsOps;
 
 /* R4-4: the three grammar records. A consumer asks for the record instead of
    reaching a host field, so `parse_type` / call checking / `parse_expr` each
