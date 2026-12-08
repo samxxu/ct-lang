@@ -99,6 +99,26 @@ pub Str ct_str_view(const char *p, int len)
 
 
 impl Str {
+    /* CORE-STR / SH-150: the two typed factories. Both BORROW the caller's
+       bytes -- no allocation, no copy, no retain -- and answer `{ptr=0,len=0}`
+       for a NULL source (and, for `from_bytes`, for `len < 0`). The returned
+       view must not outlive the source: a view of a local buffer or of a
+       `String` payload dies with that owner. Bind the owner for as long as the
+       `Str` is read, or take an owning copy with `to_string()`.
+
+       `from_char_str` scans to the first NUL (`ct_str_len`); `from_bytes`
+       reads exactly `len` bytes, so an embedded `\0` is data. Neither writes
+       through `ptr`, which stays `const char *`. */
+    pub static Str from_char_str(const char *p) {
+        if (p == 0) return ct_str_view(0, 0);
+        return ct_str_view(p, ct_str_len(p));
+    }
+
+    pub static Str from_bytes(const char *p, int len) {
+        if (p == 0 || len < 0) return ct_str_view(0, 0);
+        return ct_str_view(p, len);
+    }
+
     pub int len() {
         return self->len;
     }

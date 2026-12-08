@@ -61,6 +61,7 @@ pub trait CharStr {
     void print_to(void *out);
     void println_to(void *out);
     void printf(...);
+    Str to_str();
 }
 
 map trait CharStr for type char * {
@@ -103,4 +104,8 @@ map trait CharStr for type char * {
     println_to(s, out) -> fprintf((FILE *)out, "%s\n", (s) ? (s) : "");
     /* The one formatting exit; the caller owns the format string. */
     printf(s, ...) -> printf((s) ? (s) : "", ...);
+    /* CORE-STR / SH-150: `char *` -> borrowed `Str`, the same zero-copy
+       factory as `Str.from_char_str` (NULL answers the empty view). The
+       receiver must outlive the view; take `to_string()` for an owning copy. */
+    to_str(s) -> ct_Str_from_char_str(s);
 }
