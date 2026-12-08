@@ -46,7 +46,7 @@ EXPR = os.path.join(CT, "grammar", "Expr.h.ct")
 MODULE = os.path.join(CT, "build", "Module.h.ct")
 EMIT_EXPR = os.path.join(CT, "emit", "EmitWriters.h.ct")
 EMIT_SHELL = os.path.join(CT, "emit", "ShellWriter.h.ct")
-EMIT_DECL = os.path.join(CT, "emit", "EmitDecl.h.ct")
+EMIT_DECL = os.path.join(CT, "emit", "DeclWriter.h.ct")
 EMIT_HOST = os.path.join(CT, "emit", "Emitter.h.ct")
 EMIT_HEADER = os.path.join(CT, "emit", "EmitHeader.h.ct")
 # SH-126 B4: the ownership state and its narrow entry now live in the

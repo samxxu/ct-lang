@@ -274,7 +274,7 @@ emit	EmitAbi	row
 emit	EmitAlloc	row
 emit	EmitBuf	row
 emit	EmitClosure	row
-emit	EmitDecl	row
+emit	DeclWriter	row
 emit	EmitEntry	row
 emit	ct_EmitCtx	session
 emit	EmitEnv	row

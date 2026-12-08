@@ -2284,7 +2284,7 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
             if (root_text && root_len > 0)
                 if (self->calls->add_calls(root_text, root_len) != 0) { rc = -1; goto done; }
             /* A slot's call site may live in another user file than its table
-               definition (Driver -> EmitDecl); scan every user file, not just the
+               definition (Driver -> DeclWriter); scan every user file, not just the
                one being trimmed. */
             for (f = 0; f < nroot_files; f++) {
                 struct ct_amal_buf rt;

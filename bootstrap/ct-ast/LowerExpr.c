@@ -277,7 +277,7 @@ struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
-struct emit_EmitDecl;
+struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;

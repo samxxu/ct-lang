@@ -81,7 +81,7 @@ pub const char *ct_export_join3(const char *a, const char *b, const char *c)
 }
 /* The emitter entry surface: the program / unit writers, the error helpers
    and the `fail` pair. The body writer, the declaration writer and the shell
-   writers moved to `EmitExpr` / `EmitDecl` / `EmitShell` in the v1-PH-2 S8
+   writers moved to `EmitExpr` / `DeclWriter` / `ShellWriter` in the v1-PH-2 S8
    tail; the vptr / initialiser writer lives on a sub-object (`Init.h.ct`),
    which keeps this trait clear of the method ceiling; `last_error` is not a
    method -- the driver reads the message through `ct_emit_last_error`. */
@@ -109,7 +109,7 @@ pub trait EmitOps {
 
 /* S8 D5: the declaration / trait / impl-surface writers, including the type
    declaration kind slices and the concrete `impl` body writer. Bodies live in
-   `EmitDecl.h.ct`. */
+   `DeclWriter.h.ct`. */
 
 /* S8 D6: expression spelling / condition / indentation and the kind
    dispatchers. Bodies live in `EmitExpr.h.ct`; the kind slices they dispatch

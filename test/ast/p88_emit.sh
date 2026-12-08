@@ -44,9 +44,9 @@ import glob, os, re, sys
 
 root = sys.argv[1]
 # v1-PH-2 S8 tail: the five dispatchers live in EmitExpr (expr/node/inline/
-# field) and EmitDecl (type decl) after the D5/D6 pure move; the host keeps
+# field) and DeclWriter (type decl) after the D5/D6 pure move; the host keeps
 # the entry points. The inventory reads all three units as one program.
-UNITS = ["Emitter.h.ct", "EmitWriters.h.ct", "EmitDecl.h.ct"]
+UNITS = ["Emitter.h.ct", "EmitWriters.h.ct", "DeclWriter.h.ct"]
 src = "\n".join(open(os.path.join(root, "selfhost/ct-ast/emit", u),
                      encoding="utf-8").read() for u in UNITS)
 arena = open(os.path.join(root, "selfhost/ct-ast/ast/Arena.h.ct"), encoding="utf-8").read()

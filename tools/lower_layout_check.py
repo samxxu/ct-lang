@@ -181,7 +181,7 @@ OWNERSHIP_PRIVATE = [
 OWNERSHIP_IMPORTERS = [
     os.path.join("selfhost", "ct-ast", "emit", "EmitWriters.h.ct"),
     os.path.join("selfhost", "ct-ast", "emit", "ShellWriter.h.ct"),
-    os.path.join("selfhost", "ct-ast", "emit", "EmitDecl.h.ct"),
+    os.path.join("selfhost", "ct-ast", "emit", "DeclWriter.h.ct"),
     os.path.join("selfhost", "ct-ast", "emit", "Emitter.h.ct"),
 ]
 

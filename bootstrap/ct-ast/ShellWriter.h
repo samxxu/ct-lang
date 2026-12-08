@@ -30,7 +30,7 @@
 #include "EmitterTry.h"
 #include "EmitInvariant.h"
 #include "EmitHeader.h"
-#include "EmitDecl.h"
+#include "DeclWriter.h"
 #include "LModule.h"
 #include "LModuleTypes.h"
 #include "EmitWriters.h"
@@ -214,7 +214,7 @@ struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
-struct emit_EmitDecl;
+struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
@@ -383,7 +383,7 @@ struct emit_ShellWriterOps_vtbl {
     int (*wfail_from)(void *, int, const char *);
     int (*wfail_from_col)(void *, int, int, const char *);
     int (*winvariant_check)(void *, int);
-    int (*init)(void *, struct emit_WriterContext *);
+    int (*init)(void *, struct emit_WriterContext *, struct emit_DeclWriter *);
     int (*shell_inc_rows)(void *, int, int);
     int (*write_unit_header)(void *, int);
     int (*emit_unit_body)(void *, int);
@@ -471,6 +471,7 @@ extern const struct emit_ShellGlueOps_vtbl ct_emit_ShellWriter_emit_ShellGlueOps
 
 struct emit_ShellWriter {
     struct emit_WriterContext * ctx;
+    struct emit_DeclWriter * decl;
     const struct emit_ShellWriterOps_vtbl *__emit_shellwriterops_vptr;
     const struct emit_ShellHeaderOps_vtbl *__emit_shellheaderops_vptr;
     const struct emit_ShellHeaderWriteOps_vtbl *__emit_shellheaderwriteops_vptr;

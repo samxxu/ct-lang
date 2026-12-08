@@ -1,6 +1,6 @@
 # REF-1 W6d: one module directory, one declaration (D-040 D2).
 module = "emit"
-owns = ["EmitDecl.h.ct", "EmitEntry.h.ct", "EmitHeader.h.ct", "EmitInvariant.h.ct", "ShellWriter.h.ct", "EmitWriters.h.ct", "Emitter.h.ct", "EmitterCore.h.ct", "EmitterMapText.h.ct", "EmitterQuery.h.ct", "EmitterText.h.ct", "EmitterTry.h.ct", "Init.h.ct", "LirPrint.h.ct"]
-types = ["EmitBuf", "EmitDecl", "EmitHeader", "EmitInvariant", "ShellWriter", "WriterContext", "EmitWriters", "Emitter", "EmitterMapText", "EmitterQuery", "EmitterText", "EmitterTry", "Init", "LirPrint", "EmitEnv", "EmitUnitView", "EmitModes", "EmitAlloc", "EmitAbi", "EmitParseScratch", "EmitHoistScratch", "EmitIntoScratch", "EmitFail", "EmitGeneric", "EmitClosure", "EmitMapScratch", "EmitEntry", "ct_EmitCtx"]
+owns = ["DeclWriter.h.ct", "EmitEntry.h.ct", "EmitHeader.h.ct", "EmitInvariant.h.ct", "ShellWriter.h.ct", "EmitWriters.h.ct", "Emitter.h.ct", "EmitterCore.h.ct", "EmitterMapText.h.ct", "EmitterQuery.h.ct", "EmitterText.h.ct", "EmitterTry.h.ct", "Init.h.ct", "LirPrint.h.ct"]
+types = ["EmitBuf", "DeclWriter", "EmitHeader", "EmitInvariant", "ShellWriter", "WriterContext", "EmitWriters", "Emitter", "EmitterMapText", "EmitterQuery", "EmitterText", "EmitterTry", "Init", "LirPrint", "EmitEnv", "EmitUnitView", "EmitModes", "EmitAlloc", "EmitAbi", "EmitParseScratch", "EmitHoistScratch", "EmitIntoScratch", "EmitFail", "EmitGeneric", "EmitClosure", "EmitMapScratch", "EmitEntry", "ct_EmitCtx"]
 exports = ["EmitEntry", "Emitter", "Init"]
 deps = ["ast", "grammar", "lex", "lir", "program", "semantics", "source", "symbols", "tir"]

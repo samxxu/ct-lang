@@ -4,7 +4,7 @@
  * After the D4-D6 and shell moves this unit only owns the program entry
  * (`emit_program`), the single-unit entry (`emit_unit`), the error helpers and
  * the `ct_emit_*` bindings the driver calls. The writers themselves live in
- * `EmitHeader` (header / map / ABI), `EmitDecl` (declarations and concrete
+ * `EmitHeader` (header / map / ABI), `DeclWriter` (declarations and concrete
  * impls), `EmitExpr` (the body writer and kind slices) and `ShellWriter` (the
  * per-unit `.c` / `.h` shell and instance / ADT / Box glue).
  *
@@ -50,7 +50,7 @@ import source::Sh;
 import emit::EmitterTry;
 import emit::EmitInvariant;
 import emit::EmitHeader;
-import emit::EmitDecl;
+import emit::DeclWriter;
 import emit::ShellWriter;
 import lir::LModule;
 
@@ -953,7 +953,6 @@ impl EmitOps for Emitter {
     {
         if (self->modes.no_write) return 0;
         (void)self;
-        emit::emit_life_proto_reset();
 
         self->fails.errmsg = "";
         self->fails.failline = 0;
@@ -967,9 +966,12 @@ impl EmitOps for Emitter {
         {
             struct WriterContext ctx;
             struct ShellWriter sw;
+            struct DeclWriter dw;
 
             shell_ctx_init(&ctx, self, -1, 0);
-            sw.init(&ctx);
+            dw.init(&ctx);
+            dw.emit_life_proto_reset();
+            sw.init(&ctx, &dw);
         /* compile mode is one file: the parser's prefix is this file's */
         self->gen.gprefix = symbols::sym_scope(self->env.sym)->ns;
         {
@@ -1040,7 +1042,7 @@ impl EmitOps for Emitter {
     if (g_slice_used && *g_slice_used) sw.emit_slice_helpers();
 
         if (emit_struct_fwd(self) != 0) return -1;
-        if (emit_trait_decls(self) != 0) return -1;
+        if (dw.emit_trait_decls() != 0) return -1;
         if (emit_vtable_fwd(self, prog) != 0) return -1;
 
         /* Types first, then every prototype, then the globals: a file-scope
@@ -1053,7 +1055,7 @@ impl EmitOps for Emitter {
                 if (lir::lmod_plan_row_kind(r) == LPS_RAW) {
                     if (sw.emit_raw_text(lir::lmod_plan_row_node(r)) != 0) return -1;
                 } else if (lir::lmod_plan_row_kind(r) == LPS_TYPE) {
-                    if (emit_type_decl(self, lir::lmod_plan_row_node(r), 0, 1) != 0) return -1;
+                    if (dw.emit_type_decl(lir::lmod_plan_row_node(r), 0, 1) != 0) return -1;
                 }
             }
         }
@@ -1074,12 +1076,12 @@ impl EmitOps for Emitter {
                 /* CQ-7: record the pair so the instance forward pass and the
                    inherent-method pass print no second copy in this TU. */
                 if (strstr(t, "ct_String_retain")) {
-                    emit_life_proto_once("String_retain");
-                    emit_life_proto_once("String_release");
+                    dw.emit_life_proto_once("String_retain");
+                    dw.emit_life_proto_once("String_release");
                 }
                 if (strstr(t, "ct_U16String_retain")) {
-                    emit_life_proto_once("U16String_retain");
-                    emit_life_proto_once("U16String_release");
+                    dw.emit_life_proto_once("U16String_retain");
+                    dw.emit_life_proto_once("U16String_release");
                 }
                 /* LANG-53 S2: the handle entry points are layer text. An
                    untagged prototype would root retain/release and defeat the
@@ -1114,7 +1116,7 @@ impl EmitOps for Emitter {
                     return -1;
             }
         }
-        if (emit_inherent_protos(self, -1) != 0) return -1;
+        if (dw.emit_inherent_protos(-1) != 0) return -1;
 
         /* A file-scope `_Static_assert` lands here: after every type, so an
            assertion about a struct or enum declared above it still resolves. */
@@ -1130,13 +1132,13 @@ impl EmitOps for Emitter {
             for (r = 0; r < nr; r++)
                 if (lir::lmod_plan_row_kind(r) == LPS_GLOBAL && lir::lmod_plan_row_unit(r) == -1
                     && !(lir::lmod_plan_row_aux(r) & 2))
-                    if (emit_type_decl(self, lir::lmod_plan_row_node(r), 0, 1) != 0)
+                    if (dw.emit_type_decl(lir::lmod_plan_row_node(r), 0, 1) != 0)
                         return -1;
         }
 
-        if (emit_impls(self, prog) != 0) return -1;
+        if (dw.emit_impls(prog) != 0) return -1;
 
-        if (emit_maps(self, -1) != 0) return -1;
+        if (dw.emit_maps(-1) != 0) return -1;
 
         {
             int nr = lir::lmod_plan_row_count(), r;
@@ -1146,14 +1148,14 @@ impl EmitOps for Emitter {
                 /* a generic template has no C body of its own (Phase 26) */
                 if (lir::lmod_plan_row_aux(r) & 1) continue;
                 fn = lir::lmod_plan_row_node(r);
-                if (emit_closures(self, (*ast::arena_node(self->env.arena, fn)).text2,
+                if (dw.emit_closures((*ast::arena_node(self->env.arena, fn)).text2,
                                   (*ast::arena_node(self->env.arena, fn)).line) != 0)
                     return -1;
                 if (emit_node(self, fn, 0) != 0) return -1;
             }
         }
         if (sw.emit_generic_defs(-1) != 0) return -1;
-        if (emit_unit_init(self, prog) != 0) return -1;
+        if (dw.emit_unit_init(prog) != 0) return -1;
         return 0;
         }
     }
@@ -1301,7 +1303,6 @@ impl EmitOps for Emitter {
     int emit_unit(int u)
     {
         if (self->modes.no_write) return 0;
-        emit::emit_life_proto_reset();
         char *path;
         FILE *f;
         int rc;
@@ -1320,9 +1321,12 @@ impl EmitOps for Emitter {
         {
             struct WriterContext ctx;
             struct ShellWriter w;
+            struct DeclWriter dw;
 
             shell_ctx_init(&ctx, self, u, 0);
-            w.init(&ctx);
+            dw.init(&ctx);
+            dw.emit_life_proto_reset();
+            w.init(&ctx, &dw);
             rc = w.emit_unit_body(u);
         }
         if (fclose(f) != 0 && rc == 0) rc = self->fail("cannot write the output file");
@@ -1666,9 +1670,11 @@ int ct_emit_unit_header(int u)
 {
     struct WriterContext ctx;
     struct ShellWriter w;
+    struct DeclWriter dw;
 
     shell_ctx_init(&ctx, &g_emit, -1, 1);
-    w.init(&ctx);
+    dw.init(&ctx);
+    w.init(&ctx, &dw);
     return w.write_unit_header(u);
 }
 

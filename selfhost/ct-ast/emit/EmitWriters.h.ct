@@ -5,7 +5,7 @@
  * writer) so the host stays at the W5 method ceiling. The expression writer,
  * the hoist pass, the initialiser writer and the ownership-planner host call
  * one another; as free functions in separate units they would need an import
- * cycle. This unit owns that one recursive cluster. `EmitDecl` and
+ * cycle. This unit owns that one recursive cluster. `DeclWriter` and
  * `EmitHeader` stay separate writers and import it.
  *
  * The contract is the host surface (`Emitter` <= 12 fields, <= 15 methods),
