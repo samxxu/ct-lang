@@ -53,3 +53,27 @@ char_str.to_str()                      // 等价于 Str.from_char_str(char_str)
 - 不复制数据；
 - 不改 `String`/`CharStr` 既有语义；
 - 不处理 STD 包版本。
+
+## 红证（DEV，test 提交，先于实现）
+
+`baseline: 7393010c4`（v1.4.0；本 test 提交是实现提交的父提交）。
+
+```console
+$ sh selfhost/seed-ct.sh build /tmp/core-str/ct-ast
+$ TMPDIR=/tmp/core-str bash test/ast/core_str_factories.sh /tmp/core-str/ct-ast
+== A/B: factories and normalisation ==
+FAIL core-str: char-str build: .../char-str/prog.ct:3:39: error: 'Str' has no static method 'from_char_str'
+FAIL core-str: null-empty build: .../null-empty/prog.ct:3:33: error: 'Str' has no static method 'from_char_str'
+FAIL core-str: bytes-nul build: .../bytes-nul/prog.ct:3:38: error: 'Str' has no static method 'from_bytes'
+...
+FAIL core-str: borrow-mutate build: .../borrow-mutate/prog.ct:4:1: error: no method 'to_str' for type 'char *'
+...
+FAIL core-str: asan-escape emit: .../asan-escape/prog.ct:4:34: error: 'Str' has no static method 'from_char_str'
+
+core-str: FAIL (3 passed, 13 failed, 0 skipped)
+$ echo exit=$?
+exit=1
+```
+
+三条先绿的断言是 SH-106 既有的逃逸 lint 守卫（工厂落地前就应成立），不是本卡的交付；
+其余 13 条在 `7393010c4` 全红：三个入口不存在，且 `char *` 没有 `to_str`。
