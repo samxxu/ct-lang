@@ -19,3 +19,4 @@ selfhost/ct-ast/grammar/StmtRangeScan.h.ct	4	0	4	range_spelling,range_spelling_t
 selfhost/ct-ast/lex/Lexer.h.ct	4	0	4	lex_init,lex_peek,lex_view,lex_patch	
 selfhost/ct-ast/ast/StrPool.h.ct	5	0	5	strpool_get,strpool_begin,strpool_put,strpool_end,strpool_at	
 selfhost/ct-ast/source/LineIndex.h.ct	5	0	5	line_index_init,line_index_free,line_index_build,line_index_pos,line_index_offset	
+selfhost/ct-ast/tir/TBuilder.h.ct	2	3	5	ct_tir_shadow_on,ct_tir_shadow_unit,ct_tir_shadow_program,ct_tir_build_program,ct_tir_build_unit	
