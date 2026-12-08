@@ -347,7 +347,7 @@ struct cli_Driver;
 
 int ct_build_cc_compose(struct build_CcOptions *, char * *, int *);
 
-/* selfhost/ct-ast/build/CcCommand.h.ct:61 */
+/* selfhost/ct-ast/build/CcCommand.h.ct:59 */
 int ct_build_cc_compose(struct build_CcOptions * o, char * * cmd, int * cap) {
     int i;
     int rc;

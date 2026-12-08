@@ -56,8 +56,6 @@ pub struct CcOptions {
    Exit: 0 ok, 1 the line is too long / out of memory, 2 a `--cflags` /
    `--ldflags` token carries shell structure (the caller's pinned diagnostic
    was already printed by `ct_cmd_flags`). */
-pub int cc_compose(struct CcOptions *o, char **cmd, int *cap);
-
 pub int cc_compose(struct CcOptions *o, char **cmd, int *cap)
 {
     int i;
