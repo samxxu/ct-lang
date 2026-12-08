@@ -16,3 +16,4 @@ selfhost/ct-ast/ast/NodeRef.h.ct	3	0	3	noderef_new,noderef_index,noderef_kind
 selfhost/ct-ast/lir/LowerStmt.h.ct	3	0	3	lw_block_new,lw_block_finish,lw_match_arm_block	lw_block_stmt
 selfhost/ct-ast/tir/Verifier.h.ct	3	0	3	ct_verifier_run,ct_verifier_errors,ct_verifier_set_quiet	
 selfhost/ct-ast/grammar/StmtRangeScan.h.ct	4	0	4	range_spelling,range_spelling_text,range_bound_value,range_bound_value_text	
+selfhost/ct-ast/lex/Lexer.h.ct	4	0	4	lex_init,lex_peek,lex_view,lex_patch	
