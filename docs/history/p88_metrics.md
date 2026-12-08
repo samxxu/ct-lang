@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1654 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=153129 io_cap=4096
+     emitted_before=49115 emitted_after=153182 io_cap=4096
      (W6 fn cap `emit_impls` 532→193 + `emit_impls_trait_rows` 207 /
       `emit_impls_inherent_rows` 149 后复测：发射 C 138517 -> 138542
       （+25：两个 static 阶段头/尾）；79 用户语料逐字节、25 goldens 与
@@ -621,6 +621,12 @@
       一个值校验分支（合法值 `strict` / `allow` 静默，未知值报固定诊断）；
       编译器自身发射 C 151970 -> 151977（+7 行），79 用户语料、25 goldens、
       seed 两轮与切片清单（76）不变)
+     (v1.3.8 资源路径修复合集 SH-140/SH-139/SH-138/SH-141 后复测：
+      `Symbols` 的 impl 匹配/绑定收成单一 done 出口、`Parser::ensure_rels`
+      改为先建两张新表、`Driver::load_builtin` 四个错误出口释放 insrc、
+      `hoist_scan` 的 ct_internf 失败释放 chain；编译器自身发射 C
+      153129 -> 153182（+53 行：free 调用、oom 标签与分支）；79 用户语料、
+      25 goldens、seed 两轮与切片清单（76）不变；SH-142 复核不成立、不改代码)
      -->
 
 ## 1 切片清单
