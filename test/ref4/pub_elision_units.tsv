@@ -17,3 +17,4 @@ selfhost/ct-ast/lir/LowerStmt.h.ct	3	0	3	lw_block_new,lw_block_finish,lw_match_a
 selfhost/ct-ast/tir/Verifier.h.ct	3	0	3	ct_verifier_run,ct_verifier_errors,ct_verifier_set_quiet	
 selfhost/ct-ast/grammar/StmtRangeScan.h.ct	4	0	4	range_spelling,range_spelling_text,range_bound_value,range_bound_value_text	
 selfhost/ct-ast/lex/Lexer.h.ct	4	0	4	lex_init,lex_peek,lex_view,lex_patch	
+selfhost/ct-ast/ast/StrPool.h.ct	5	0	5	strpool_get,strpool_begin,strpool_put,strpool_end,strpool_at	
