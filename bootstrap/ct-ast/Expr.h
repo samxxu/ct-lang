@@ -156,6 +156,12 @@ struct grammar_ct_ExprSubscript;
 struct grammar_ct_ExprOptional;
 struct grammar_ct_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
+struct grammar_ct_ExprTemplate;
+struct grammar_ct_ExprConvert;
+struct grammar_ct_ExprScan;
+struct grammar_ct_ExprAtom;
+struct grammar_ct_ExprPostfix;
+struct grammar_ct_ExprChain;
 struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
@@ -260,6 +266,11 @@ struct grammar_ct_StmtSwitch;
 struct grammar_ct_StmtLoop;
 struct grammar_ct_StmtMatch;
 struct grammar_ct_StmtDefer;
+struct grammar_ct_StmtAgg;
+struct grammar_ct_StmtOwn;
+struct grammar_ct_StmtBrace;
+struct grammar_ct_StmtAssign;
+struct grammar_ct_StmtSpecial;
 struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
@@ -268,12 +279,18 @@ struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
+struct grammar_Parser;
+struct grammar_ct_ParseTrait;
+struct grammar_ct_ParseGeneric;
+struct grammar_ct_ParseEnum;
+struct grammar_ct_ParseImpl;
+struct grammar_ct_ParseBody;
 struct grammar_ct_ParseTables;
 struct grammar_ct_ParseState;
 struct grammar_ct_ParseDecl;
 struct grammar_ct_ParserWire;
 struct grammar_ct_ParserScratch;
-struct grammar_Parser;
+struct grammar_ct_ParseSlices;
 struct grammar_ParseUnit;
 struct grammar_ct_ParseUnitOpts;
 struct semantics_ParseBoundary;
@@ -386,20 +403,267 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct grammar_ExprTemplateOps_vtbl {
+    int (*tmpl_is_carrier)(void *, int);
+    int (*tmpl_bad)(void *, struct source_Pos, const char *);
+    char * (*tmpl_flat_text)(void *, int);
+    int (*tmpl_str_node)(void *, const char *, int, struct source_Pos);
+    int (*tmpl_seg_len)(void *, int, struct source_Pos);
+    int (*tmpl_member)(void *, int, const char *, struct source_Pos);
+    int (*tmpl_raw_call)(void *, int, int, int, struct source_Pos);
+    int (*tmpl_placeholder_raw)(void *, int, struct source_Pos);
+    int (*tmpl_printf)(void *, int, const char *, const char *, struct source_Pos);
+    int (*tmpl_append)(void *, int, int *, int);
+    int (*tmpl_flush_seg)(void *, int, int *, char *, struct source_Pos, int);
+    int (*tmpl_flush_newline)(void *, int, int *, struct source_Pos);
+    int (*tmpl_fmt_item)(void *, int, int *, int, int, int, struct source_Pos);
+    int (*tmpl_alloc_call)(void *, int, struct source_Pos);
+    int (*tmpl_emit_placeholder)(void *, int, int *, int, const char *, struct source_Pos, int);
+    int (*tmpl_expand_fmt_finish)(void *, int, struct source_Pos);
+};
+struct grammar_ExprTemplateOps_iface {
+    void *self;
+    const struct grammar_ExprTemplateOps_vtbl *vt;
+};
+
+struct grammar_ExprConvertOps_vtbl {
+    int (*bind_conv_explicit)(void *, int, const char *, struct source_Pos);
+    int (*bind_conv_explicit_to)(void *, int, const char *, struct source_Pos);
+    int (*argtemp_adt_owns)(void *, int, int);
+    int (*argtemp_formal_owns)(void *, const char *);
+    int (*argtemp_fresh)(void *, int);
+    const char * (*argtemp_c_type)(void *, const char *);
+    int (*argtemp_record)(void *, int, int, const char *, const char *, struct source_Pos);
+    int (*bind_outconv_rewrite)(void *, int, int, int, int, int, const char *, struct source_Pos, const char *);
+    int (*str_formal_present)(void *, int);
+    int (*strview_place)(void *, int);
+    int (*strview_rewrite)(void *, int, int, int, int, struct source_Pos);
+    int (*bind_conv_arith)(void *, int, int, struct source_Pos);
+};
+struct grammar_ExprConvertOps_iface {
+    void *self;
+    const struct grammar_ExprConvertOps_vtbl *vt;
+};
+
+struct grammar_ExprConvertArgOps_vtbl {
+    int (*ensure_arg_capacity)(void *, int);
+};
+struct grammar_ExprConvertArgOps_iface {
+    void *self;
+    const struct grammar_ExprConvertArgOps_vtbl *vt;
+};
+
+struct grammar_ExprScanOps_vtbl {
+    int (*closure_ahead)(void *);
+    int (*container_sugar_kind)(void *, int);
+    int (*ref_member_flags)(void *, int, int *, int *);
+    int (*ref_arg_place)(void *, int);
+    int (*type_is_owning)(void *, const char *);
+    int (*check_refout_arg)(void *, int, int, const char *);
+    int (*view_source)(void *, int, int *);
+    void (*view_mark)(void *, const char *);
+    int (*view_use)(void *, const char *, struct source_Pos);
+    int (*iter_hit)(void *, const char *);
+    int (*record_io_call)(void *, const char *, int, int);
+    int (*r2_plain_literal)(void *, int);
+    int (*r2_charptr_candidate)(void *, const char *);
+    void (*vararg_warn)(void *, const char *);
+    int (*vararg_closure_tail)(void *, int, int, struct source_Pos);
+    int (*member_recv_check)(void *, int, const char *, struct source_Pos);
+    int (*cast_target_verdict)(void *, const char *);
+};
+struct grammar_ExprScanOps_iface {
+    void *self;
+    const struct grammar_ExprScanOps_vtbl *vt;
+};
+
+struct grammar_ExprAtomOps_vtbl {
+    int (*pp_generic)(void *);
+    int (*pp_number)(void *);
+    int (*pp_string)(void *);
+    int (*pp_offsetof)(void *);
+    int (*pp_va_arg)(void *);
+    int (*pp_dollar)(void *);
+    int (*pp_tmpl_static)(void *, int, int);
+    int (*pp_struct_static)(void *, int, int);
+};
+struct grammar_ExprAtomOps_iface {
+    void *self;
+    const struct grammar_ExprAtomOps_vtbl *vt;
+};
+
+struct grammar_ExprAtomNameOps_vtbl {
+    int (*pp_qual_trait_ns)(void *, int, const char *, int, int);
+    int (*pp_qual_elided)(void *, int, const char *, const char *, int, int);
+    int (*pp_qual_recv)(void *, int, const char *, const char *, int, int);
+    int (*pp_qual)(void *, int, int, int, const char * *);
+    int (*pp_atomic)(void *, int, int, int, int);
+    int (*pp_call_template_guard)(void *, int);
+};
+struct grammar_ExprAtomNameOps_iface {
+    void *self;
+    const struct grammar_ExprAtomNameOps_vtbl *vt;
+};
+
+struct grammar_ExprAtomPathOps_vtbl {
+    int (*pp_call)(void *, int, const char *, int, int);
+    int (*pp_name_value)(void *, int, int, int);
+    int (*pp_paren)(void *);
+    int (*pp_into_self)(void *);
+};
+struct grammar_ExprAtomPathOps_iface {
+    void *self;
+    const struct grammar_ExprAtomPathOps_vtbl *vt;
+};
+
+struct grammar_ExprAtomQualOps_vtbl {
+    int (*pp_ident)(void *);
+};
+struct grammar_ExprAtomQualOps_iface {
+    void *self;
+    const struct grammar_ExprAtomQualOps_vtbl *vt;
+};
+
+struct grammar_ExprPostfixOps_vtbl {
+    int (*pf_dollar)(void *, int);
+    int (*pf_subscript)(void *, int);
+    int (*pf_subscript_sugar)(void *, int, const char *);
+    int (*pf_subscript_nested)(void *, int, const char *);
+    int (*pf_subscript_iface)(void *, int, const char *);
+    int (*pf_subscript_struct)(void *, int, const char *);
+};
+struct grammar_ExprPostfixOps_iface {
+    void *self;
+    const struct grammar_ExprPostfixOps_vtbl *vt;
+};
+
+struct grammar_ExprCallOps_vtbl {
+    int (*pf_member)(void *, int);
+    int (*pf_member_call)(void *, int, const char *, int, int, int);
+    int (*pf_call_generic)(void *, int, const char *, int *, int, int, int);
+};
+struct grammar_ExprCallOps_iface {
+    void *self;
+    const struct grammar_ExprCallOps_vtbl *vt;
+};
+
+struct grammar_ExprMemberOps_vtbl {
+    int (*pf_call_inherent)(void *, int, int, const char *, int *, const char *, int, int, int, int, int);
+    int (*pf_call_trait)(void *, int, const char *, const char *, const char *, int, int, int, int);
+    int (*pf_call_fnptr)(void *, int, int, const char *, int, int, int, int);
+    int (*pf_call_static)(void *, int, int, const char *, int, const char *, int, int);
+};
+struct grammar_ExprMemberOps_iface {
+    void *self;
+    const struct grammar_ExprMemberOps_vtbl *vt;
+};
+
+struct grammar_ExprPostfixTailOps_vtbl {
+    int (*pf_member_field)(void *, int, const char *, int, int, int);
+    int (*pf_callptr)(void *, int);
+};
+struct grammar_ExprPostfixTailOps_iface {
+    void *self;
+    const struct grammar_ExprPostfixTailOps_vtbl *vt;
+};
+
+struct grammar_ExprChainOps_vtbl {
+    int (*expr_parse_bxor)(void *);
+    int (*expr_parse_bitand)(void *);
+    int (*expr_parse_shift)(void *);
+    int (*expr_parse_cmp)(void *);
+    int (*expr_parse_add)(void *);
+    int (*expr_parse_mul)(void *);
+    int (*expr_parse_bitor)(void *);
+};
+struct grammar_ExprChainOps_iface {
+    void *self;
+    const struct grammar_ExprChainOps_vtbl *vt;
+};
+
+extern const struct grammar_ExprTemplateOps_vtbl ct_grammar_ct_ExprTemplate_grammar_ExprTemplateOps_vtable;
+extern const struct grammar_ExprConvertOps_vtbl ct_grammar_ct_ExprConvert_grammar_ExprConvertOps_vtable;
+extern const struct grammar_ExprConvertArgOps_vtbl ct_grammar_ct_ExprConvert_grammar_ExprConvertArgOps_vtable;
+extern const struct grammar_ExprScanOps_vtbl ct_grammar_ct_ExprScan_grammar_ExprScanOps_vtable;
+extern const struct grammar_ExprAtomOps_vtbl ct_grammar_ct_ExprAtom_grammar_ExprAtomOps_vtable;
+extern const struct grammar_ExprAtomNameOps_vtbl ct_grammar_ct_ExprAtom_grammar_ExprAtomNameOps_vtable;
+extern const struct grammar_ExprAtomPathOps_vtbl ct_grammar_ct_ExprAtom_grammar_ExprAtomPathOps_vtable;
+extern const struct grammar_ExprAtomQualOps_vtbl ct_grammar_ct_ExprAtom_grammar_ExprAtomQualOps_vtable;
+extern const struct grammar_ExprPostfixOps_vtbl ct_grammar_ct_ExprPostfix_grammar_ExprPostfixOps_vtable;
+extern const struct grammar_ExprCallOps_vtbl ct_grammar_ct_ExprPostfix_grammar_ExprCallOps_vtable;
+extern const struct grammar_ExprMemberOps_vtbl ct_grammar_ct_ExprPostfix_grammar_ExprMemberOps_vtable;
+extern const struct grammar_ExprPostfixTailOps_vtbl ct_grammar_ct_ExprPostfix_grammar_ExprPostfixTailOps_vtable;
+extern const struct grammar_ExprChainOps_vtbl ct_grammar_ct_ExprChain_grammar_ExprChainOps_vtable;
 extern const struct grammar_ExprOps_vtbl ct_grammar_Expr_grammar_ExprOps_vtable;
 
+struct grammar_ct_ExprTemplate {
+    struct grammar_Expr * e;
+    struct grammar_ct_ExprConvert * conv;
+    struct grammar_ct_ExprScan * scan;
+    struct grammar_ct_ExprAtom * atom;
+    struct grammar_ct_ExprPostfix * postfix;
+    struct grammar_ct_ExprChain * chain;
+    const struct grammar_ExprTemplateOps_vtbl *__grammar_exprtemplateops_vptr;
+};
+struct grammar_ct_ExprConvert {
+    struct grammar_Expr * e;
+    struct grammar_ct_ExprTemplate * tmpl;
+    struct grammar_ct_ExprScan * scan;
+    struct grammar_ct_ExprAtom * atom;
+    struct grammar_ct_ExprPostfix * postfix;
+    struct grammar_ct_ExprChain * chain;
+    const struct grammar_ExprConvertOps_vtbl *__grammar_exprconvertops_vptr;
+    const struct grammar_ExprConvertArgOps_vtbl *__grammar_exprconvertargops_vptr;
+};
+struct grammar_ct_ExprScan {
+    struct grammar_Expr * e;
+    const char * vararg_warned[64];
+    int nvararg_warned;
+    struct grammar_ct_ExprTemplate * tmpl;
+    struct grammar_ct_ExprConvert * conv;
+    struct grammar_ct_ExprAtom * atom;
+    struct grammar_ct_ExprPostfix * postfix;
+    struct grammar_ct_ExprChain * chain;
+    const struct grammar_ExprScanOps_vtbl *__grammar_exprscanops_vptr;
+};
+struct grammar_ct_ExprAtom {
+    struct grammar_Expr * e;
+    struct grammar_ct_ExprTemplate * tmpl;
+    struct grammar_ct_ExprConvert * conv;
+    struct grammar_ct_ExprScan * scan;
+    struct grammar_ct_ExprPostfix * postfix;
+    struct grammar_ct_ExprChain * chain;
+    const struct grammar_ExprAtomOps_vtbl *__grammar_expratomops_vptr;
+    const struct grammar_ExprAtomNameOps_vtbl *__grammar_expratomnameops_vptr;
+    const struct grammar_ExprAtomPathOps_vtbl *__grammar_expratompathops_vptr;
+    const struct grammar_ExprAtomQualOps_vtbl *__grammar_expratomqualops_vptr;
+};
+struct grammar_ct_ExprPostfix {
+    struct grammar_Expr * e;
+    struct grammar_ct_ExprTemplate * tmpl;
+    struct grammar_ct_ExprConvert * conv;
+    struct grammar_ct_ExprScan * scan;
+    struct grammar_ct_ExprAtom * atom;
+    struct grammar_ct_ExprChain * chain;
+    const struct grammar_ExprPostfixOps_vtbl *__grammar_exprpostfixops_vptr;
+    const struct grammar_ExprCallOps_vtbl *__grammar_exprcallops_vptr;
+    const struct grammar_ExprMemberOps_vtbl *__grammar_exprmemberops_vptr;
+    const struct grammar_ExprPostfixTailOps_vtbl *__grammar_exprpostfixtailops_vptr;
+};
+struct grammar_ct_ExprChain {
+    struct grammar_Expr * e;
+    struct grammar_ct_ExprTemplate * tmpl;
+    struct grammar_ct_ExprConvert * conv;
+    struct grammar_ct_ExprScan * scan;
+    struct grammar_ct_ExprAtom * atom;
+    struct grammar_ct_ExprPostfix * postfix;
+    const struct grammar_ExprChainOps_vtbl *__grammar_exprchainops_vptr;
+};
 int ct_grammar_expr_borrow_root(struct grammar_Expr *, int);
 void ct_grammar_expr_view_bind(struct grammar_Expr *, const char *, int);
 void ct_grammar_expr_iter_push(struct grammar_Expr *, const char *);
 void ct_grammar_expr_iter_pop(struct grammar_Expr *);
-int ct_grammar_expr_parse_bitor(struct grammar_Expr *);
-int ct_grammar_expr_parse_bitand(struct grammar_Expr *);
-int ct_grammar_expr_parse_cmp(struct grammar_Expr *);
-int ct_grammar_expr_parse_add(struct grammar_Expr *);
-int ct_grammar_expr_parse_mul(struct grammar_Expr *);
 void ct_grammar_ct_expr_bind(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-int ct_grammar_expr_parse_bxor(struct grammar_Expr *);
-int ct_grammar_expr_parse_shift(struct grammar_Expr *);
 struct grammar_Expr * ct_grammar_expr_get(void);
 
 #endif

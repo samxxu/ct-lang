@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1734 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=157051 io_cap=4096
+     emitted_before=49115 emitted_after=159932 io_cap=4096
      (W6 fn cap `emit_impls` 532→193 + `emit_impls_trait_rows` 207 /
       `emit_impls_inherent_rows` 149 后复测：发射 C 138517 -> 138542
       （+25：两个 static 阶段头/尾）；79 用户语料逐字节、25 goldens 与
@@ -632,6 +632,10 @@
       自身 C；发射 C 156188 -> 157051（+863 行：10 个 impl 的 thunk 与
       跨对象调用行）；79 用户语料、25 goldens、seed 两轮与切片清单（76）
       不变)
+     (REF-3 O5 `Expr`/`Parser`/`Stmt` 子对象化后复测：87 + 53 + 43 个
+      helper 改为 16 个子对象的窄 trait 方法，vtable/转发与对象注入进入
+      编译器自身 C；发射 C 157051 -> 159932（+2881 行）；79 用户语料、
+      25 goldens、seed 两轮与切片清单（76）不变)
      -->
 
 ## 1 切片清单

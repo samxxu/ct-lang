@@ -143,6 +143,12 @@ struct grammar_ct_ExprSubscript;
 struct grammar_ct_ExprOptional;
 struct grammar_ct_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
+struct grammar_ct_ExprTemplate;
+struct grammar_ct_ExprConvert;
+struct grammar_ct_ExprScan;
+struct grammar_ct_ExprAtom;
+struct grammar_ct_ExprPostfix;
+struct grammar_ct_ExprChain;
 struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
@@ -247,6 +253,11 @@ struct grammar_ct_StmtSwitch;
 struct grammar_ct_StmtLoop;
 struct grammar_ct_StmtMatch;
 struct grammar_ct_StmtDefer;
+struct grammar_ct_StmtAgg;
+struct grammar_ct_StmtOwn;
+struct grammar_ct_StmtBrace;
+struct grammar_ct_StmtAssign;
+struct grammar_ct_StmtSpecial;
 struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
@@ -255,12 +266,18 @@ struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
+struct grammar_Parser;
+struct grammar_ct_ParseTrait;
+struct grammar_ct_ParseGeneric;
+struct grammar_ct_ParseEnum;
+struct grammar_ct_ParseImpl;
+struct grammar_ct_ParseBody;
 struct grammar_ct_ParseTables;
 struct grammar_ct_ParseState;
 struct grammar_ct_ParseDecl;
 struct grammar_ct_ParserWire;
 struct grammar_ct_ParserScratch;
-struct grammar_Parser;
+struct grammar_ct_ParseSlices;
 struct grammar_ParseUnit;
 struct grammar_ct_ParseUnitOpts;
 struct semantics_ParseBoundary;
@@ -373,6 +390,106 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct grammar_ParseTraitOps_vtbl {
+    const char * (*trait_sig_text)(void *, int, int);
+    int (*trait_method_params_match)(void *, int, int, int, int);
+    int (*trait_method_dup)(void *, int, int, struct source_Pos);
+    int (*trait_index_marker)(void *, int, int, int, int);
+    int (*parse_trait_body)(void *, int, int, const char *);
+    int (*ptr_method)(void *, int, int);
+};
+struct grammar_ParseTraitOps_iface {
+    void *self;
+    const struct grammar_ParseTraitOps_vtbl *vt;
+};
+
+struct grammar_ParseGenericOps_vtbl {
+    int (*impl_declares)(void *, int, const char *);
+    int (*check_generic_bounds)(void *);
+    int (*check_struct_bounds)(void *);
+    int (*check_trait_bounds)(void *);
+    int (*tmpl_raw_scan)(void *, int);
+    int (*check_tmpl_value_positions)(void *);
+    int (*parse_trait_inst_args)(void *, char *, int);
+    int (*enum_adt_ahead)(void *);
+};
+struct grammar_ParseGenericOps_iface {
+    void *self;
+    const struct grammar_ParseGenericOps_vtbl *vt;
+};
+
+struct grammar_ParseEnumOps_vtbl {
+    int (*ped_early_tmpl)(void *, const char *, const char *, int, char * *, char * *, int, int, int, int, int *);
+    int (*ped_tparams)(void *, char * * *, char * * *, int *, int *, int *, int *, int *, int *);
+    int (*ped_payload)(void *, int, int *);
+    int (*ped_adt_variants)(void *, int, const char *, int);
+    int (*ped_adt_template)(void *, int, const char *, const char *, int, int, int, int, char * *, char * *, int);
+    int (*ped_enum_consts)(void *, int, const char *, int, const char *);
+};
+struct grammar_ParseEnumOps_iface {
+    void *self;
+    const struct grammar_ParseEnumOps_vtbl *vt;
+};
+
+struct grammar_ParseImplOps_vtbl {
+    int (*pim_sig_check)(void *, int, int, int, const char *, const char *, const char *, const char *, int, int, int *);
+    int (*pim_abi_marker_ahead)(void *);
+    int (*pim_method_node)(void *, int, int, int, int, const char *, const char *, int, int, int);
+    int (*pim_missing_check)(void *, int, int, const char *, int, int);
+    int (*pim_drop_scan)(void *, int, const char *);
+    int (*pim_inherent)(void *, const char *, int, int *);
+    int (*pim_dup_check)(void *, const char *, const char *, const char *, int, int);
+    int (*ptr_tparams)(void *, char * * *, char * * *, int *, int *, int *);
+    int (*pfun_tparams)(void *, char * *, const char * *, int *, const char * *);
+    int (*pfun_proto)(void *, int, const char *, const char *, int, int, int, int, int, int);
+};
+struct grammar_ParseImplOps_iface {
+    void *self;
+    const struct grammar_ParseImplOps_vtbl *vt;
+};
+
+struct grammar_ParseFuncOps_vtbl {
+    int (*pfun_global_var)(void *, const char *, const char *, int, int, int, int, int, int, int);
+    int (*pii_type_args)(void *, char * * *, int *, int *, char * *, int);
+    int (*pii_use_clause)(void *, const char * *, int *, char * *, int, int);
+    int (*pii_tparams)(void *, int, int *, char * * *, int *, const char * *, const char * *);
+    int (*pii_self_type)(void *, const char *, int, char * *, char * *, const char * *);
+    int (*pii_new_impl)(void *, const char *, const char *, int, char * *, int, char * *, int, int *);
+};
+struct grammar_ParseFuncOps_iface {
+    void *self;
+    const struct grammar_ParseFuncOps_vtbl *vt;
+};
+
+struct grammar_ParseBodyOps_vtbl {
+    int (*borrow_struct_of)(void *, const char *, int);
+    int (*check_borrow_param)(void *, int, struct source_Pos);
+    int (*raw_text_node)(void *);
+    int (*parser_record_use_clause)(void *, int, const char *, const char *, int, int);
+    int (*parser_out_index)(void *, const char *);
+    int (*parser_out_report)(void *, int, int);
+    int (*parser_out_scan)(void *, int, int *);
+    int (*parser_out_scan_chain)(void *, int, int *);
+    int (*parser_out_check_body)(void *, int, int, int);
+    int (*parser_record_body_ahead)(void *);
+    int (*parser_register_field)(void *, int);
+    int (*parser_ensure_pend_fields)(void *, int);
+    int (*parser_parse_anon_member)(void *);
+};
+struct grammar_ParseBodyOps_iface {
+    void *self;
+    const struct grammar_ParseBodyOps_vtbl *vt;
+};
+
+struct grammar_ParseFieldOps_vtbl {
+    int (*parser_parse_field_def)(void *);
+    int (*parser_parse_use_list)(void *, int);
+};
+struct grammar_ParseFieldOps_iface {
+    void *self;
+    const struct grammar_ParseFieldOps_vtbl *vt;
+};
+
 struct grammar_ParseOps_vtbl {
     int (*parse_program)(void *);
     int (*parse_func)(void *, int, int, int);
@@ -410,9 +527,76 @@ struct grammar_ParseDeclOps_iface {
     const struct grammar_ParseDeclOps_vtbl *vt;
 };
 
+struct grammar_ParseTopOps_vtbl {
+    int (*top_decl_map_guard)(void *);
+};
+struct grammar_ParseTopOps_iface {
+    void *self;
+    const struct grammar_ParseTopOps_vtbl *vt;
+};
+
+struct grammar_ParseTopOwnOps_vtbl {
+    int (*top_decl_own_guard)(void *);
+};
+struct grammar_ParseTopOwnOps_iface {
+    void *self;
+    const struct grammar_ParseTopOwnOps_vtbl *vt;
+};
+
+extern const struct grammar_ParseTopOps_vtbl ct_grammar_ct_ParseDecl_grammar_ParseTopOps_vtable;
+extern const struct grammar_ParseTopOwnOps_vtbl ct_grammar_ct_ParseDecl_grammar_ParseTopOwnOps_vtable;
 extern const struct grammar_ParseDeclOps_vtbl ct_grammar_ct_ParseDecl_grammar_ParseDeclOps_vtable;
+extern const struct grammar_ParseTraitOps_vtbl ct_grammar_ct_ParseTrait_grammar_ParseTraitOps_vtable;
+extern const struct grammar_ParseGenericOps_vtbl ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_vtable;
+extern const struct grammar_ParseEnumOps_vtbl ct_grammar_ct_ParseEnum_grammar_ParseEnumOps_vtable;
+extern const struct grammar_ParseImplOps_vtbl ct_grammar_ct_ParseImpl_grammar_ParseImplOps_vtable;
+extern const struct grammar_ParseFuncOps_vtbl ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_vtable;
+extern const struct grammar_ParseBodyOps_vtbl ct_grammar_ct_ParseBody_grammar_ParseBodyOps_vtable;
+extern const struct grammar_ParseFieldOps_vtbl ct_grammar_ct_ParseBody_grammar_ParseFieldOps_vtable;
 extern const struct grammar_ParseOps_vtbl ct_grammar_Parser_grammar_ParseOps_vtable;
 
+struct grammar_ct_ParseTrait {
+    struct grammar_Parser * p;
+    struct grammar_ct_ParseGeneric * gen;
+    struct grammar_ct_ParseEnum * en;
+    struct grammar_ct_ParseImpl * imp;
+    struct grammar_ct_ParseBody * body;
+    const struct grammar_ParseTraitOps_vtbl *__grammar_parsetraitops_vptr;
+};
+struct grammar_ct_ParseGeneric {
+    struct grammar_Parser * p;
+    struct grammar_ct_ParseTrait * tr;
+    struct grammar_ct_ParseEnum * en;
+    struct grammar_ct_ParseImpl * imp;
+    struct grammar_ct_ParseBody * body;
+    const struct grammar_ParseGenericOps_vtbl *__grammar_parsegenericops_vptr;
+};
+struct grammar_ct_ParseEnum {
+    struct grammar_Parser * p;
+    struct grammar_ct_ParseTrait * tr;
+    struct grammar_ct_ParseGeneric * gen;
+    struct grammar_ct_ParseImpl * imp;
+    struct grammar_ct_ParseBody * body;
+    const struct grammar_ParseEnumOps_vtbl *__grammar_parseenumops_vptr;
+};
+struct grammar_ct_ParseImpl {
+    struct grammar_Parser * p;
+    struct grammar_ct_ParseTrait * tr;
+    struct grammar_ct_ParseGeneric * gen;
+    struct grammar_ct_ParseEnum * en;
+    struct grammar_ct_ParseBody * body;
+    const struct grammar_ParseImplOps_vtbl *__grammar_parseimplops_vptr;
+    const struct grammar_ParseFuncOps_vtbl *__grammar_parsefuncops_vptr;
+};
+struct grammar_ct_ParseBody {
+    struct grammar_Parser * p;
+    struct grammar_ct_ParseTrait * tr;
+    struct grammar_ct_ParseGeneric * gen;
+    struct grammar_ct_ParseEnum * en;
+    struct grammar_ct_ParseImpl * imp;
+    const struct grammar_ParseBodyOps_vtbl *__grammar_parsebodyops_vptr;
+    const struct grammar_ParseFieldOps_vtbl *__grammar_parsefieldops_vptr;
+};
 struct grammar_ct_ParseTables {
     const char * * rels;
     int nrels;
@@ -464,25 +648,28 @@ struct grammar_ct_ParserScratch {
     struct symbols_Field * pend_fields;
     int npend;
 };
+struct grammar_ct_ParseSlices {
+    struct grammar_ct_ParseTrait * tr;
+    struct grammar_ct_ParseGeneric * gen;
+    struct grammar_ct_ParseEnum * en;
+    struct grammar_ct_ParseImpl * imp;
+    struct grammar_ct_ParseBody * body;
+};
 struct grammar_Parser {
     struct grammar_ct_ParserWire wire;
     struct grammar_ct_ParserScratch scratch;
     struct grammar_ct_ParseTables tables;
     struct grammar_ct_ParseState state;
     struct grammar_ct_ParseDecl * decl;
+    struct grammar_ct_ParseSlices slices;
     const struct grammar_ParseOps_vtbl *__grammar_parseops_vptr;
 };
 struct grammar_ct_ParseDecl {
     struct grammar_Parser * p;
     const struct grammar_ParseDeclOps_vtbl *__grammar_parsedeclops_vptr;
+    const struct grammar_ParseTopOps_vtbl *__grammar_parsetopops_vptr;
+    const struct grammar_ParseTopOwnOps_vtbl *__grammar_parsetopownops_vptr;
 };
-int ct_grammar_parser_out_scan(struct grammar_Parser *, int, int *);
-int ct_grammar_parser_out_scan_chain(struct grammar_Parser *, int, int *);
-int ct_grammar_parser_out_check_body(struct grammar_Parser *, int, int, int);
-int ct_grammar_parser_register_field(struct grammar_Parser *, int);
-int ct_grammar_parser_ensure_pend_fields(struct grammar_Parser *, int);
-int ct_grammar_parser_parse_field_def(struct grammar_Parser *);
-int ct_grammar_parser_parse_use_list(struct grammar_Parser *, int);
 void ct_grammar_ct_parse_bind(void *, void *, void *, void *, void *);
 struct grammar_Parser * ct_grammar_parse_get(void);
 void ct_grammar_ct_parse_set_path(const char *);
@@ -502,9 +689,5 @@ const char * ct_grammar_ct_parse_io_call_name(int);
 int ct_grammar_ct_parse_io_call_unit(int);
 int ct_grammar_ct_parse_io_call_known(int);
 int ct_grammar_ct_parse_io_call_line(int);
-int ct_grammar_parser_out_index(struct grammar_Parser *, const char *);
-int ct_grammar_parser_out_report(struct grammar_Parser *, int, int);
-int ct_grammar_parser_record_body_ahead(struct grammar_Parser *);
-int ct_grammar_parser_parse_anon_member(struct grammar_Parser *);
 
 #endif

@@ -149,6 +149,12 @@ struct grammar_ct_ExprSubscript;
 struct grammar_ct_ExprOptional;
 struct grammar_ct_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
+struct grammar_ct_ExprTemplate;
+struct grammar_ct_ExprConvert;
+struct grammar_ct_ExprScan;
+struct grammar_ct_ExprAtom;
+struct grammar_ct_ExprPostfix;
+struct grammar_ct_ExprChain;
 struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
@@ -253,6 +259,11 @@ struct grammar_ct_StmtSwitch;
 struct grammar_ct_StmtLoop;
 struct grammar_ct_StmtMatch;
 struct grammar_ct_StmtDefer;
+struct grammar_ct_StmtAgg;
+struct grammar_ct_StmtOwn;
+struct grammar_ct_StmtBrace;
+struct grammar_ct_StmtAssign;
+struct grammar_ct_StmtSpecial;
 struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
@@ -261,12 +272,18 @@ struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
+struct grammar_Parser;
+struct grammar_ct_ParseTrait;
+struct grammar_ct_ParseGeneric;
+struct grammar_ct_ParseEnum;
+struct grammar_ct_ParseImpl;
+struct grammar_ct_ParseBody;
 struct grammar_ct_ParseTables;
 struct grammar_ct_ParseState;
 struct grammar_ct_ParseDecl;
 struct grammar_ct_ParserWire;
 struct grammar_ct_ParserScratch;
-struct grammar_Parser;
+struct grammar_ct_ParseSlices;
 struct grammar_ParseUnit;
 struct grammar_ct_ParseUnitOpts;
 struct semantics_ParseBoundary;
@@ -379,21 +396,149 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct grammar_StmtAggOps_vtbl {
+    int (*agg_lookahead_has_method)(void *);
+    int (*agg_struct_index)(void *, const char *);
+    int (*parse_struct_agg_init)(void *, int, int);
+};
+struct grammar_StmtAggOps_iface {
+    void *self;
+    const struct grammar_StmtAggOps_vtbl *vt;
+};
+
+struct grammar_StmtOwnOps_vtbl {
+    int (*retire_before_return)(void *, int, int);
+    int (*retire_before_jump)(void *, int, int);
+    int (*return_reads_autodrop)(void *, int);
+    int (*closure_error)(void *, struct source_Pos, const char *);
+    int (*closure_var_index)(void *, int);
+    int (*closure_is_returned)(void *, int);
+    int (*check_closure_assign)(void *, int, int);
+    int (*check_closure_decl_init)(void *, int, const char *, int);
+    int (*check_borrow_delete)(void *, int);
+    int (*check_borrow_store)(void *, int);
+    int (*borrow_decl_ahead)(void *);
+    int (*mark_borrow)(void *, int, struct source_Pos);
+    int (*borrow_escape)(void *, int, int);
+    int (*str_escape_op)(void *, int, int, const char *, int, struct source_Pos, int, int);
+    int (*stmt_owning_struct)(void *, const char *);
+};
+struct grammar_StmtOwnOps_iface {
+    void *self;
+    const struct grammar_StmtOwnOps_vtbl *vt;
+};
+
+struct grammar_StmtBraceOps_vtbl {
+    int (*parse_vec_brace_init)(void *, const char *, const char *);
+    int (*map_decode_str_text)(void *, int, const char * *);
+    int (*map_dup_key)(void *, int *, int, int, const char * *, int *);
+    int (*parse_map_brace_init)(void *, const char *, const char *, const char *, const char *);
+};
+struct grammar_StmtBraceOps_iface {
+    void *self;
+    const struct grammar_StmtBraceOps_vtbl *vt;
+};
+
+struct grammar_StmtAssignOps_vtbl {
+    int (*pdn_bind_local)(void *, int, const char *, const char *, int, int, int, int);
+    int (*pdn_brace_init)(void *, int, const char *);
+    int (*pdn_slice_init)(void *, const char *, const char *, int, int);
+    int (*pes_matseq)(void *, long, int);
+    int (*pd_slice_head)(void *, const char * *, int *, int *, int *, int *, const char * *);
+    int (*pd_register_var)(void *, const char *, int, const char *, int);
+    int (*pes_compound)(void *, int, int);
+};
+struct grammar_StmtAssignOps_iface {
+    void *self;
+    const struct grammar_StmtAssignOps_vtbl *vt;
+};
+
+struct grammar_StmtAssignBodyOps_vtbl {
+    int (*pes_plain_assign)(void *, int, int);
+};
+struct grammar_StmtAssignBodyOps_iface {
+    void *self;
+    const struct grammar_StmtAssignBodyOps_vtbl *vt;
+};
+
+struct grammar_StmtSpecialOps_vtbl {
+    int (*stmt_ps_static_assert)(void *);
+    int (*stmt_ps_errdefer)(void *);
+    int (*stmt_ps_defer)(void *);
+    int (*stmt_ps_return)(void *);
+    int (*stmt_ps_delete)(void *);
+    int (*stmt_ps_break)(void *);
+    int (*stmt_ps_continue)(void *);
+    int (*stmt_ps_do)(void *);
+    int (*stmt_ps_borrow)(void *);
+    int (*stmt_ps_own)(void *);
+};
+struct grammar_StmtSpecialOps_iface {
+    void *self;
+    const struct grammar_StmtSpecialOps_vtbl *vt;
+};
+
+struct grammar_StmtSpecialAttrOps_vtbl {
+    int (*stmt_ps_attribute)(void *);
+    int (*stmt_ps_alignas)(void *);
+    int (*stmt_ps_static)(void *);
+};
+struct grammar_StmtSpecialAttrOps_iface {
+    void *self;
+    const struct grammar_StmtSpecialAttrOps_vtbl *vt;
+};
+
+extern const struct grammar_StmtAggOps_vtbl ct_grammar_ct_StmtAgg_grammar_StmtAggOps_vtable;
+extern const struct grammar_StmtOwnOps_vtbl ct_grammar_ct_StmtOwn_grammar_StmtOwnOps_vtable;
+extern const struct grammar_StmtBraceOps_vtbl ct_grammar_ct_StmtBrace_grammar_StmtBraceOps_vtable;
+extern const struct grammar_StmtAssignOps_vtbl ct_grammar_ct_StmtAssign_grammar_StmtAssignOps_vtable;
+extern const struct grammar_StmtAssignBodyOps_vtbl ct_grammar_ct_StmtAssign_grammar_StmtAssignBodyOps_vtable;
+extern const struct grammar_StmtSpecialOps_vtbl ct_grammar_ct_StmtSpecial_grammar_StmtSpecialOps_vtable;
+extern const struct grammar_StmtSpecialAttrOps_vtbl ct_grammar_ct_StmtSpecial_grammar_StmtSpecialAttrOps_vtable;
 extern const struct grammar_StmtOps_vtbl ct_grammar_Stmt_grammar_StmtOps_vtable;
 
-int ct_grammar_stmt_ps_static_assert(struct grammar_Stmt *);
-int ct_grammar_stmt_ps_errdefer(struct grammar_Stmt *);
-int ct_grammar_stmt_ps_defer(struct grammar_Stmt *);
-int ct_grammar_stmt_ps_return(struct grammar_Stmt *);
-int ct_grammar_stmt_ps_delete(struct grammar_Stmt *);
-int ct_grammar_stmt_ps_break(struct grammar_Stmt *);
-int ct_grammar_stmt_ps_continue(struct grammar_Stmt *);
-int ct_grammar_stmt_ps_do(struct grammar_Stmt *);
-int ct_grammar_stmt_ps_borrow(struct grammar_Stmt *);
-int ct_grammar_stmt_ps_own(struct grammar_Stmt *);
-int ct_grammar_stmt_ps_attribute(struct grammar_Stmt *);
-int ct_grammar_stmt_ps_alignas(struct grammar_Stmt *);
-int ct_grammar_stmt_ps_static(struct grammar_Stmt *);
+struct grammar_ct_StmtAgg {
+    struct grammar_Stmt * e;
+    struct grammar_ct_StmtOwn * own;
+    struct grammar_ct_StmtBrace * brace;
+    struct grammar_ct_StmtAssign * assign;
+    struct grammar_ct_StmtSpecial * special;
+    const struct grammar_StmtAggOps_vtbl *__grammar_stmtaggops_vptr;
+};
+struct grammar_ct_StmtOwn {
+    struct grammar_Stmt * e;
+    struct grammar_ct_StmtAgg * agg;
+    struct grammar_ct_StmtBrace * brace;
+    struct grammar_ct_StmtAssign * assign;
+    struct grammar_ct_StmtSpecial * special;
+    const struct grammar_StmtOwnOps_vtbl *__grammar_stmtownops_vptr;
+};
+struct grammar_ct_StmtBrace {
+    struct grammar_Stmt * e;
+    struct grammar_ct_StmtAgg * agg;
+    struct grammar_ct_StmtOwn * own;
+    struct grammar_ct_StmtAssign * assign;
+    struct grammar_ct_StmtSpecial * special;
+    const struct grammar_StmtBraceOps_vtbl *__grammar_stmtbraceops_vptr;
+};
+struct grammar_ct_StmtAssign {
+    struct grammar_Stmt * e;
+    struct grammar_ct_StmtAgg * agg;
+    struct grammar_ct_StmtOwn * own;
+    struct grammar_ct_StmtBrace * brace;
+    struct grammar_ct_StmtSpecial * special;
+    const struct grammar_StmtAssignOps_vtbl *__grammar_stmtassignops_vptr;
+    const struct grammar_StmtAssignBodyOps_vtbl *__grammar_stmtassignbodyops_vptr;
+};
+struct grammar_ct_StmtSpecial {
+    struct grammar_Stmt * e;
+    struct grammar_ct_StmtAgg * agg;
+    struct grammar_ct_StmtOwn * own;
+    struct grammar_ct_StmtBrace * brace;
+    struct grammar_ct_StmtAssign * assign;
+    const struct grammar_StmtSpecialOps_vtbl *__grammar_stmtspecialops_vptr;
+    const struct grammar_StmtSpecialAttrOps_vtbl *__grammar_stmtspecialattrops_vptr;
+};
 void ct_grammar_ct_stmt_bind(void *, void *, void *, void *, void *);
 struct grammar_Stmt * ct_grammar_stmt_get(void);
 

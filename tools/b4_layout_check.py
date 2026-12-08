@@ -195,10 +195,15 @@ def check(root):
             if not re.search(r"\b%s\s*\(" % name, helper_text):
                 errs.append("primary: no form helper calls `%s`" % name)
     for name in ALL:
-        defs = [f for f in fns.get(name, []) if f["kind"] == "free"]
+        defs = fns.get(name, [])
         if len(defs) != 1:
-            errs.append("primary: %s must have exactly one file-scope "
-                        "definition, found %d" % (name, len(defs)))
+            errs.append("primary: %s must have exactly one definition, found %d"
+                        % (name, len(defs)))
+        elif defs[0]["kind"] != "method":
+            # REF-3 O5: the form helpers are methods on ct_ExprAtom, not a
+            # file-scope namespace; the dispatch check above is unchanged.
+            errs.append("primary: %s must be a ct_ExprAtom method, found %s"
+                        % (name, defs[0]["kind"]))
     # A helper copied into another unit compiles (static per unit) but splits
     # the responsibility again; every unit under the tree is scanned.
     base = os.path.join(root, CT)
@@ -298,12 +303,14 @@ def module_errors(root):
 
 def fixture(root, snprintf_helper=None, drop=None, duplicate=None):
     """Write a minimal tree whose primary slice is clean, then optionally
-    inject one violation; the shape mirrors the real unit (method + statics)."""
+    inject one violation; the shape mirrors the real unit (REF-3 O5: the
+    form helpers are methods on ct_ExprAtom, not file-scope functions)."""
     path = os.path.join(root, EXPR)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    calls = "\n".join("        if (k == %d) return %s(self);" % (i, n)
+    calls = "\n".join("        if (k == %d) return self->atom->%s();" % (i, n)
                       for i, n in enumerate(HELPERS))
-    out = ["impl ExprOps for Expr {\n",
+    out = ["pub struct ct_ExprAtom {\n    struct Expr *e;\n} use ExprAtomOps;\n\n",
+           "impl ExprOps for Expr {\n",
            "    int parse_primary(void)\n",
            "    {\n",
            "        int k;\n",
@@ -311,32 +318,33 @@ def fixture(root, snprintf_helper=None, drop=None, duplicate=None):
            calls + "\n",
            "        return self->sup->fail(\"expected an expression\");\n",
            "    }\n",
-           "}\n"]
+           "}\n\n",
+           "impl ExprAtomOps for ct_ExprAtom {\n"]
     for i, name in enumerate(ALL):
         if name == drop:
             continue
         if name == snprintf_helper:
-            out.append("static int %s(struct Expr *self)\n{\n"
-                       "    char gmsg[160];\n"
-                       "    snprintf(gmsg, sizeof gmsg, \"x %%d\", 1);\n"
-                       "    return self->sup->fail(gmsg);\n}\n" % name)
+            out.append("    int %s()\n    {\n"
+                       "        char gmsg[160];\n"
+                       "        snprintf(gmsg, sizeof gmsg, \"x %%d\", 1);\n"
+                       "        return self->e->sup->fail(gmsg);\n    }\n" % name)
             continue
-        body = "    return self->sup->fail(\"out of memory\");\n"
+        body = "        return self->e->sup->fail(\"out of memory\");\n"
         if name == "pp_ident":
-            body = ("    if (k == 0) return pp_tmpl_static(self);\n"
-                    "    if (k == 1) return pp_struct_static(self);\n"
-                    "    if (k == 2) return pp_qual(self);\n"
-                    "    if (k == 3) return pp_call(self);\n"
-                    "    return pp_name_value(self);\n")
+            body = ("        if (k == 0) return self->pp_tmpl_static();\n"
+                    "        if (k == 1) return self->pp_struct_static();\n"
+                    "        if (k == 2) return self->pp_qual();\n"
+                    "        if (k == 3) return self->pp_call();\n"
+                    "        return self->pp_name_value();\n")
         if name == "pp_call":
-            body = "    return pp_atomic(self);\n"
+            body = "        return self->pp_atomic();\n"
         if i < 6:
-            body = ('    return self->sup->fail(source::ct_internf('
+            body = ('        return self->e->sup->fail(source::ct_internf('
                     '"message %d", 1));\n' % i)
-        out.append("static int %s(struct Expr *self)\n{\n%s}\n" % (name, body))
+        out.append("    int %s()\n    {\n%s    }\n" % (name, body))
         if name == duplicate:
-            out.append("static int %s(struct Expr *self)\n{\n"
-                       "    return 0;\n}\n" % name)
+            out.append("    int %s()\n    {\n        return 0;\n    }\n" % name)
+    out.append("}\n")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("".join(out))
 
