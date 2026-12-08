@@ -38,7 +38,6 @@ pub struct ExprTypeText {
 }
 
 pub int arg_class(const char *formal, const char *actual, char *fb, int fcap, char *ab, int acap);
-pub int arg_class_text(const char *formal, const char *actual, const char **fb, const char **ab);
 pub const char *tbase_text(const char *k);
 pub const char *tnorm_text(const char *in);
 pub int id_char(int c);

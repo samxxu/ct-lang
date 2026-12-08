@@ -359,7 +359,6 @@ struct grammar_ExprTypeText {
     int unused;
 };
 int ct_grammar_arg_class(const char *, const char *, char *, int, char *, int);
-int ct_grammar_arg_class_text(const char *, const char *, const char * *, const char * *);
 const char * ct_grammar_tbase_text(const char *);
 const char * ct_grammar_tnorm_text(const char *);
 int ct_grammar_id_char(int);
@@ -377,5 +376,6 @@ void ct_grammar_tnorm(const char *, char *, int);
 int ct_grammar_tnumeric(const char *);
 int ct_grammar_tscalar(const char *);
 int ct_grammar_tstars(const char *);
+int ct_grammar_arg_class_text(const char *, const char *, const char * *, const char * *);
 
 #endif
