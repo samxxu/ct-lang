@@ -382,9 +382,9 @@ struct tir_TBuilder {
     int failed;
 };
 int ct_tir_ct_tir_shadow_on(void);
-int ct_tir_ct_tir_shadow_unit(void *, int, void *);
-int ct_tir_ct_tir_shadow_program(int, const char *, const char *, const char *, int, int, void *);
 int ct_tir_ct_tir_build_program(int, const char *, const char *, const char *, int, int, void *);
+int ct_tir_ct_tir_shadow_program(int, const char *, const char *, const char *, int, int, void *);
 int ct_tir_ct_tir_build_unit(void *, int, void *);
+int ct_tir_ct_tir_shadow_unit(void *, int, void *);
 
 #endif

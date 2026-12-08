@@ -357,15 +357,6 @@ pub struct TBuilder {
 
 static struct TBuilder g_tb;
 
-pub int ct_tir_shadow_on(void);
-pub int ct_tir_shadow_unit(void *up, int mod_unit);
-pub int ct_tir_shadow_program(int prog, const char *path, const char *base,
-                              const char *ns, int is_hdr, int is_map);
-/* S1b-S2: the lowering builds TIR even when the shadow switch is off. The
-   entry point below always builds; the shadow one keeps its gate. */
-pub int ct_tir_build_program(int prog, const char *path, const char *base,
-                             const char *ns, int is_hdr, int is_map);
-
 /* ------------------------------------------------------------------------- */
 /* Small helpers                                                             */
 /* ------------------------------------------------------------------------- */
@@ -2838,6 +2829,8 @@ pub int ct_tir_shadow_on(void)
     return 0;
 }
 
+/* S1b-S2: the lowering builds TIR even when the shadow switch is off. The
+   entry point below always builds; the shadow one keeps its gate. */
 /* Compile mode: one unit, no import rows. */
 pub int ct_tir_build_program(int prog, const char *path, const char *base,
                              const char *ns, int is_hdr, int is_map,
@@ -2858,7 +2851,6 @@ pub int ct_tir_shadow_program(int prog, const char *path, const char *base,
 /* Build mode: `up` is the module layer's `struct Unit *`. Its dependency rows
    are the explicit import roots; `mod_unit` filters the trait table to the
    rows the unit declared. */
-pub int ct_tir_build_unit(void *up, int mod_unit, void *symp);
 pub int ct_tir_build_unit(void *up, int mod_unit, void *symp)
 {
     struct Unit *u;
