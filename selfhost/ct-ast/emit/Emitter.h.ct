@@ -1449,6 +1449,15 @@ void ct_emit_bind_tables(void *units, int *nunits, void *maps, int *nmaps,
 
 /* S1a-0 C1: the module layer's unit table grows; a realloc moves it, so the
    emitter (which holds it as a pointer) is re-pointed after every move. */
+/* v1-PH-4 S2: write the project-level `.abi.c` from the ABI plan rows. The
+   build boundary calls this once per `--lib` run, after the ABI plan rows are
+   filled; 0 = written, 1 = not needed, -1 = hard failure. */
+pub int ct_emit_abi_source(const char *path);
+int ct_emit_abi_source(const char *path)
+{
+    return write_abi_source(&g_emit, path);
+}
+
 pub void ct_emit_bind_units(void *units);
 void ct_emit_bind_units(void *units)
 {

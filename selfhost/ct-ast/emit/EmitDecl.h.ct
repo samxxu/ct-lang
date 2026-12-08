@@ -42,6 +42,7 @@ import emit::EmitterMapText;
 import emit::EmitterCore;
 import semantics::OwnershipPlanner;
 import emit::EmitHeader;
+import program::AbiPlan;
 import source::Sh;
 import lir::LModule;
 import lir::LModuleTypes::LModulePlan as LModulePlan;
@@ -866,6 +867,13 @@ static int emit_impls_inherent_rows(struct Emitter *self)
             if (!type_pub
                 || (*ast::arena_node(self->env.arena, m)).d != 1)
                 fputs("static __attribute__((unused)) ", self->env.out);
+            /* v1-PH-4 S2 / D-055 D2: an `ABI pub` inherent method reuses the
+               `pub` symbol, so that symbol carries default visibility even
+               though the lib objects are compiled with -fvisibility=hidden. */
+            if (self->abi.abi_mode && *self->abi.abi_mode
+                && ((*ast::arena_node(self->env.arena, m)).sflags & 2) != 0
+                && (*ast::arena_node(self->env.arena, m)).d == 1)
+                fputs("__attribute__((visibility(\"default\"))) ", self->env.out);
             fprintf(self->env.out, "%s %s(", mret,
                     ct_export_join(tag, (*ast::arena_node(self->env.arena, m)).text2, suf));
             if (!is_static)
@@ -944,6 +952,50 @@ static int emit_impls_inherent_rows(struct Emitter *self)
         }
     }
 
+    return 0;
+}
+
+
+/* v1-PH-4 S2 / D-055 D4: the hidden bridge of every non-pub `ABI` method is
+   written into the unit that defines the method, after the method bodies.
+   The bridge calls the concrete symbol directly (never a vtable) and is not
+   declared in any header; `.abi.c` carries the matching `extern`. */
+static int emit_abi_bridges(struct Emitter *self)
+{
+    int i, k;
+
+    if (!self->abi.abi_mode || !*self->abi.abi_mode) return 0;
+    for (i = 0; i < program::abi_plan_count(); i++) {
+        struct AbiMethod *m = program::abi_plan_at(i);
+        if (!m || m->is_pub || !m->bridge[0]) continue;
+        if (m->unit != self->view.cur_unit) continue;
+        fputs("__attribute__((visibility(\"hidden\"))) ", self->env.out);
+        fprintf(self->env.out, "%s %s(", m->ret, m->bridge);
+        if (m->nparams == 0 && m->is_static) fputs("void", self->env.out);
+        else {
+            if (!m->is_static)
+                fprintf(self->env.out, "struct %s *self", m->type);
+            for (k = 0; k < m->nparams; k++) {
+                if (k > 0 || !m->is_static) fputs(", ", self->env.out);
+                if (m->pann[k] == 2 || m->pann[k] == 3)
+                    fprintf(self->env.out, "%s *%s", m->ptype[k], m->pname[k]);
+                else if (emit_type_name_dims(self, m->ptype[k], m->pname[k],
+                                              m->pdim[k] ? m->pdim[k] : "") != 0)
+                    return -1;
+            }
+        }
+        fputs(") {\n    ", self->env.out);
+        if (strcmp(m->ret, "void") != 0) fputs("return ", self->env.out);
+        fprintf(self->env.out, "%s(", m->symbol);
+        if (!m->is_static) {
+            if (m->trait[0]) fputs("(void *)self", self->env.out);
+            else fputs("self", self->env.out);
+        }
+        for (k = 0; k < m->nparams; k++)
+            fprintf(self->env.out, "%s%s", (k > 0 || !m->is_static) ? ", " : "",
+                    m->pname[k]);
+        fputs(");\n}\n\n", self->env.out);
+    }
     return 0;
 }
 
@@ -1154,6 +1206,7 @@ pub int emit_impls(struct Emitter *self, int prog)
             fputs("}\n\n", self->env.out);
         }
         }
+        if (emit_abi_bridges(self) != 0) return -1;
         return 0;
     }
 

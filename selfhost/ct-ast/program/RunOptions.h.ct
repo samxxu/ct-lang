@@ -56,6 +56,7 @@ pub struct RunOptions {
     int  lib_root;              /* root unit index for --lib */
     int  model_unit;            /* entry unit for --emit-model/-map */
     int  abi_mode;              /* 1 while Emitter writes the ABI header */
+    int  abi_src_written;       /* v1-PH-4: the .abi.c of this --lib run was written */
     int  abi_exports[256];      /* root function indices in the export set */
     int  abi_n;
     int  runtime_checks;        /* --runtime-checks: guard null vtables in build */

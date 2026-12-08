@@ -1,0 +1,156 @@
+/*
+ * AbiPlan.h.ct - the v1-PH-4 S2 ABI-adapter plan rows.
+ *
+ * The `--lib` scan (`semantics/BuildChecks.h.ct`) validates every `ABI`
+ * method of the loaded user units and records one row here. The emitter reads
+ * the rows twice: the definition unit writes the hidden bridge (S2), and the
+ * project-level `.abi.c` writer emits the wrapper / `<Trait>Obj` dispatch.
+ * Keeping the rows in the `program` module avoids a `semantics -> lir` import
+ * (the plan would otherwise have to travel through the LModule plan).
+ *
+ * A row is a value object: all texts are interned pool pointers, so a row
+ * copy is a pointer copy and a per-unit symbol reset cannot dangle it.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdlib.h>
+#include <string.h>
+
+namespace program;
+
+/* A stateless unit: the type exists only because a unit file is named after
+   its main type. Nothing instantiates it; the rows live below. */
+pub struct AbiPlan {
+    int unused;
+}
+
+#define ABI_MAX_METHODS 256
+#define ABI_MAX_PARAMS  16
+
+/* One explicit `ABI` impl method, already validated. `symbol` is the concrete
+ * method C name (the bridge body calls it), `cname` the public wrapper or the
+ * reused `ABI pub` symbol, and `bridge` the hidden bridge name (empty for an
+ * `ABI pub` method, which needs no bridge). */
+pub struct AbiMethod {
+    const char *type;       /* receiver C tag, e.g. `lib_Counter` */
+    const char *trait;      /* trait C name; empty for an inherent impl */
+    const char *method;     /* source method name */
+    const char *symbol;     /* concrete method C symbol */
+    const char *cname;      /* public C name */
+    const char *bridge;     /* hidden bridge name, "" for ABI pub */
+    const char *ret;        /* C return type */
+    int nparams;
+    /* Parameter columns are one heap block per row (a fixed array field is
+       the C idiom the SH-126 dogfood ratchet forbids). */
+    const char **ptype;
+    const char **pname;
+    const char **pdim;
+    int *pann;
+    int unit;               /* definition unit index */
+    int line;               /* source line for diagnostics */
+    int is_static;
+    int is_pub;             /* 1 = `ABI pub` reuses the existing symbol */
+}
+
+/* File-scope rows: one run, one table. `abi_plan_reset` is idempotent and
+ * called by the `--lib` scan before it adds rows. */
+static struct AbiMethod *g_abi_rows;
+static int g_abi_n;
+
+pub void abi_plan_reset(void);
+void abi_plan_reset(void)
+{
+    if (!g_abi_rows) {
+        g_abi_rows = (struct AbiMethod *)calloc(ABI_MAX_METHODS,
+                                                sizeof(struct AbiMethod));
+        if (!g_abi_rows) return;
+    }
+    g_abi_n = 0;
+}
+
+pub int abi_plan_add(const char *type, const char *trait, const char *method,
+                     const char *symbol, const char *cname, const char *bridge,
+                     const char *ret, int nparams, int unit, int line,
+                     int is_static, int is_pub);
+int abi_plan_add(const char *type, const char *trait, const char *method,
+                 const char *symbol, const char *cname, const char *bridge,
+                 const char *ret, int nparams, int unit, int line,
+                 int is_static, int is_pub)
+{
+    struct AbiMethod *r;
+
+    if (!g_abi_rows || g_abi_n >= ABI_MAX_METHODS) return -1;
+    if (nparams < 0 || nparams > ABI_MAX_PARAMS) return -1;
+    r = &g_abi_rows[g_abi_n];
+    free(r->ptype);
+    free(r->pname);
+    free(r->pdim);
+    free(r->pann);
+    memset(r, 0, sizeof(*r));
+    r->ptype = (const char **)calloc(ABI_MAX_PARAMS, sizeof(*r->ptype));
+    r->pname = (const char **)calloc(ABI_MAX_PARAMS, sizeof(*r->pname));
+    r->pdim = (const char **)calloc(ABI_MAX_PARAMS, sizeof(*r->pdim));
+    r->pann = (int *)calloc(ABI_MAX_PARAMS, sizeof(*r->pann));
+    if (!r->ptype || !r->pname || !r->pdim || !r->pann) return -1;
+    r->type = type;
+    r->trait = trait;
+    r->method = method;
+    r->symbol = symbol;
+    r->cname = cname;
+    r->bridge = bridge;
+    r->ret = ret;
+    r->nparams = nparams;
+    r->unit = unit;
+    r->line = line;
+    r->is_static = is_static;
+    r->is_pub = is_pub;
+    return g_abi_n++;
+}
+
+pub int abi_plan_param(int row, int k, const char *type, const char *name,
+                       const char *dim, int ann);
+int abi_plan_param(int row, int k, const char *type, const char *name,
+                   const char *dim, int ann)
+{
+    struct AbiMethod *r;
+
+    if (!g_abi_rows || row < 0 || row >= g_abi_n) return -1;
+    if (k < 0 || k >= ABI_MAX_PARAMS) return -1;
+    r = &g_abi_rows[row];
+    r->ptype[k] = type;
+    r->pname[k] = name;
+    r->pdim[k] = dim;
+    r->pann[k] = ann;
+    return 0;
+}
+
+pub int abi_plan_count(void);
+int abi_plan_count(void)
+{
+    return g_abi_n;
+}
+
+pub struct AbiMethod *abi_plan_at(int i);
+struct AbiMethod *abi_plan_at(int i)
+{
+    if (!g_abi_rows || i < 0 || i >= g_abi_n) return (struct AbiMethod *)0;
+    return &g_abi_rows[i];
+}
+
+/* Release the table (the driver's one run owns it). */
+pub void abi_plan_free(void);
+void abi_plan_free(void)
+{
+    int i;
+    if (g_abi_rows) {
+        for (i = 0; i < g_abi_n; i++) {
+            free(g_abi_rows[i].ptype);
+            free(g_abi_rows[i].pname);
+            free(g_abi_rows[i].pdim);
+            free(g_abi_rows[i].pann);
+        }
+    }
+    free(g_abi_rows);
+    g_abi_rows = 0;
+    g_abi_n = 0;
+}

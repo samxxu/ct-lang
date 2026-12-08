@@ -2787,6 +2787,47 @@ static int pim_sig_check(struct Parser *self, int ti, int params, int meth_varia
     return 0;
 }
 
+/* v1-PH-4 S2 / D-055 D1: `ABI` is a contextual marker on an impl method
+   definition, never a reserved word. It is a marker only when the tokens
+   after it still spell `<type> <name> (`; the lookahead counts identifiers
+   before the first `(`, so `ABI f()` (return type `ABI`, method `f`) keeps
+   its old parse and `ABI char *f()` / `ABI int step(...)` become markers.
+   The token cursor is restored before returning; nothing is consumed. */
+static int pim_abi_marker_ahead(struct Parser *self)
+{
+    int nid = 0, depth = 0;
+
+    if (!(lex::ts_peek(&self->wire.stream) == T_ID
+          && lex::ts_tok_is(&self->wire.stream, "ABI")))
+        return 0;
+    lex::ts_mark(&self->wire.stream);
+    lex::ts_next(&self->wire.stream);
+    while (lex::ts_peek(&self->wire.stream) != T_EOF) {
+        int k = lex::ts_peek(&self->wire.stream);
+        if (k == T_PUNCT) {
+            if (lex::ts_tok_is(&self->wire.stream, "(")) {
+                if (depth == 0) break;
+                depth++;
+            } else if (lex::ts_tok_is(&self->wire.stream, "[")) {
+                depth++;
+            } else if (lex::ts_tok_is(&self->wire.stream, ")")
+                       || lex::ts_tok_is(&self->wire.stream, "]")) {
+                if (depth > 0) depth--;
+            } else if (depth == 0
+                       && (lex::ts_tok_is(&self->wire.stream, "{")
+                           || lex::ts_tok_is(&self->wire.stream, ";")
+                           || lex::ts_tok_is(&self->wire.stream, "="))) {
+                break;
+            }
+        } else if (k == T_ID && depth == 0) {
+            nid++;
+        }
+        lex::ts_next(&self->wire.stream);
+    }
+    lex::ts_reset(&self->wire.stream);
+    return nid >= 2;
+}
+
 /* R6-fn: build one N_METHOD node from the parsed signature and body. */
 static int pim_method_node(struct Parser *self, int ti, int tm_i, int si, int mline, const char *ret, const char *mname, int params, int body, int meth_variadic)
 {
@@ -5304,6 +5345,7 @@ impl ParseOps for Parser {
         int ti, si, node, mnode, params, body, tail, impl_line;
         int mline, mcol, tm_i, brace_line, brace_col;
         int meth_variadic;
+        int has_abi;
         const char *tname;
         const char *sname;
         const char *rtrait;
@@ -5438,6 +5480,20 @@ impl ParseOps for Parser {
         tail = -1;
         while (lex::ts_peek(&self->wire.stream) != T_EOF && !(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "}"))) {
             mline = lex::ts_line(&self->wire.stream);
+            /* v1-PH-4 S2 / D-055 D1: the `ABI` marker leads the method head.
+               `ABI ABI f()` is marker + return type `ABI`; a second marker
+               token in the same head is a hard error. */
+            has_abi = 0;
+            if (pim_abi_marker_ahead(self)) {
+                has_abi = 1;
+                ps_lex_next(self->wire.sup);
+                if (pim_abi_marker_ahead(self))
+                    return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
+                        "duplicate 'ABI' on one method", ps_path());
+                if (strcmp(rtrait, "Drop") == 0 || strcmp(rtrait, "Handback") == 0)
+                    return diag::ct_sem_error(source::pos_new(mline, 1),
+                        "an ABI marker is not allowed on this method", ps_path());
+            }
             /* V29-3: a vtable slot is a function pointer without a receiver, so
                `static` cannot fill it. Reading it as a return-type qualifier used
                to only warn about the signature and still ship the method in the
@@ -5484,7 +5540,8 @@ impl ParseOps for Parser {
             if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "index")) {
                 ps_pop_scope(self->wire.sup);
                 return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
-                    "the 'index' marker belongs to the trait declaration, not the impl",
+                    has_abi ? "an ABI marker is not allowed on this method"
+                            : "the 'index' marker belongs to the trait declaration, not the impl",
                     ps_path());
             }
             /* D-035 D3.1: a dynamic trait method may carry `...`; the vtable
@@ -5497,6 +5554,13 @@ impl ParseOps for Parser {
             if (pim_sig_check(self, ti, params, meth_variadic, ret, mname, rtrait, rstruct, mline, mcol, &tm_i) != 0) {
                 ps_pop_scope(self->wire.sup);
                 return -1;
+            }
+            if (has_abi && ti >= 0 && tm_i >= 0
+                && tm_i < symbols::sym_adt(self->wire.sym)->traits[ti].nm
+                && symbols::sym_adt(self->wire.sym)->traits[ti].m[tm_i].is_index) {
+                ps_pop_scope(self->wire.sup);
+                return diag::ct_sem_error(source::pos_new(mline, 1),
+                    "an ABI marker is not allowed on this method", ps_path());
             }
             symbols::sym_ctx(self->wire.sym)->ret_type = ret;
             struct AdtTable *w11_adt_265 = symbols::sym_adt(self->wire.sym);
@@ -5532,6 +5596,7 @@ impl ParseOps for Parser {
             ps_pop_scope(self->wire.sup);
             mnode = pim_method_node(self, ti, tm_i, si, mline, ret, mname, params, body, meth_variadic);
             if (mnode < 0) return -1;
+            if (has_abi) (*ast::arena_node(self->wire.arena, mnode)).sflags |= 2;
             if (tail < 0) (*ast::arena_node(self->wire.arena, node)).a = mnode;
             else (*ast::arena_node(self->wire.arena, tail)).next = mnode;
             tail = mnode;
@@ -5560,6 +5625,7 @@ impl ParseOps for Parser {
     {
         int node, mnode, params, body, tail, mline, is_static, is_pub;
         int meth_variadic;
+        int has_abi;
         const char *ret;
         const char *mname;
         const char *stype;
@@ -5570,6 +5636,7 @@ impl ParseOps for Parser {
            exactly like a plain struct's. */
         int adt = (si <= -2) ? (-2 - si) : -1;
         int type_is_pub = 0;
+        const char *adt_tag = "";
 
         if (adt >= 0) {
             struct Adt *adts;
@@ -5577,6 +5644,7 @@ impl ParseOps for Parser {
             adts = symbols::sym_adt(self->wire.sym)->regs->adt.ct_adts(&nadts);
             if (!adts || adt >= nadts)
                 return ps_fail(self->wire.sup, "the ADT row is missing");
+            adt_tag = adts[adt].full;
             stype = source::ct_internf("struct %s", adts[adt].full);
             if (!stype) return ps_fail(self->wire.sup, "out of memory");
             type_is_pub = adts[adt].is_pub;
@@ -5605,6 +5673,20 @@ impl ParseOps for Parser {
         tail = -1;
         while (lex::ts_peek(&self->wire.stream) != T_EOF && !(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "}"))) {
             mline = lex::ts_line(&self->wire.stream);
+            /* v1-PH-4 S2 / D-055 D1: the `ABI` marker leads an inherent method
+               too; `ABI static ...` is the documented lifecycle shape. */
+            has_abi = 0;
+            if (pim_abi_marker_ahead(self)) {
+                has_abi = 1;
+                ps_lex_next(self->wire.sup);
+                if (pim_abi_marker_ahead(self))
+                    return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
+                        "duplicate 'ABI' on one method", ps_path());
+                if (adt >= 0)
+                    return diag::ct_sem_error(source::pos_new(mline, 1),
+                        source::ct_internf("ABI receiver '%s' must be a non-generic struct",
+                                           adt_tag), ps_path());
+            }
             /* P29-2: a receiverless method (`static Counter make()`) is written
                as `<Struct>_<method>` and takes no `self`. Phase 42: a method
                is private by default; `pub`/`pub static` opt in. */
@@ -5728,6 +5810,7 @@ impl ParseOps for Parser {
             /* D-035 D3.4: definition/prototype emission reads the tail from
                this free `sflags` bit. */
             if (meth_variadic) (*ast::arena_node(self->wire.arena, mnode)).sflags |= 1;
+            if (has_abi) (*ast::arena_node(self->wire.arena, mnode)).sflags |= 2;
             if (tail < 0) (*ast::arena_node(self->wire.arena, node)).a = mnode;
             else (*ast::arena_node(self->wire.arena, tail)).next = mnode;
             tail = mnode;
@@ -5783,6 +5866,10 @@ impl ParseOps for Parser {
                && !(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "}"))) {
             mline = lex::ts_line(&self->wire.stream);
             ret = "";
+            /* v1-PH-4 S2 / D-055 D8: a generic impl never enters the C ABI. */
+            if (pim_abi_marker_ahead(self))
+                return diag::ct_sem_error(source::pos_new(mline, 1),
+                    "an ABI marker cannot belong to a generic impl", ps_path());
             /* P29-2: `static Vec<T> from(T *items, int n)` -- an inherent
                method with no receiver. It is emitted as `<Inst>_<method>` with
                no `self` parameter, so a container can be built from an array

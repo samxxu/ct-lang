@@ -33,6 +33,7 @@ import semantics::DiagApi;
 import symbols::Symbols::Adt as Adt;
 import symbols::Symbols::StructInst as StructInst;
 import symbols::Symbols::StructTmpl as StructTmpl;
+import program::AbiPlan;
 import program::BuildApi;
 import program::Program;
 import program::RunOptions;
@@ -427,6 +428,323 @@ int build_checks_check_drop_visibility(struct Program *prog, void *symp,
     return 0;
 }
 
+
+#define BCA_MAX_PARAMS 16
+
+static int bc_is_builtin_unit(int *bunit, int nbuiltin, int u);
+
+/* v1-PH-4 S2 / D-055: the ABI-adapter scan. It validates every explicit
+   `ABI` impl method of the loaded user units and records the plan rows the
+   emitter turns into hidden bridges, wrappers and the `<Trait>Obj` dispatch.
+   Errors are hard and are raised before any product is opened. */
+
+/* The `ct_` prefix rule of `emit::ct_export_name`, mirrored here because
+   semantics may not import emit (the dependency would cycle). */
+static int bca_needs_prefix(const char *s)
+{
+    if (!s || !s[0]) return 0;
+    if (strcmp(s, "main") == 0) return 0;
+    if (strncmp(s, "ct_", 3) == 0 || strncmp(s, "_ct_", 4) == 0
+        || strncmp(s, "__ct_", 5) == 0) return 0;
+    return 1;
+}
+
+static const char *bca_sym(const char *a, const char *b, const char *c)
+{
+    const char *j = source::ct_internf("%s_%s%s", a ? a : "", b ? b : "",
+                                       c ? c : "");
+    if (!j) return 0;
+    if (!bca_needs_prefix(j)) return j;
+    return source::ct_internf("ct_%s", j);
+}
+
+/* `name` followed by end/space/star/bracket: the layer types are prefixes
+   (`Str` vs `String`), so a bare strncmp would misclassify. */
+static int bca_name_boundary(const char *s, const char *name)
+{
+    size_t l = strlen(name);
+    if (!s || strncmp(s, name, l) != 0) return 0;
+    return s[l] == 0 || s[l] == ' ' || s[l] == '*' || s[l] == '['
+        || s[l] == ')';
+}
+
+/* The stable rejection reason of D-055 D8, or 0 when the spelling is inside
+   the C ABI white list. `tp` is the parser's C spelling (`struct X *`). */
+static const char *bca_type_reason(struct Symbols *sym, const char *tp)
+{
+    const char *base;
+    struct AliasTable *aliases;
+
+    if (!tp || !tp[0]) return "unknown type";
+    if (strncmp(tp, "own ", 4) == 0 || strstr(tp, " own ")) return "own";
+    base = tp;
+    if (strncmp(base, "struct ", 7) == 0) base += 7;
+    else if (strncmp(base, "union ", 6) == 0) base += 6;
+    if (strstr(base, "_iface")) return "trait value";
+    aliases = symbols::sym_aliases(sym)->table;
+    if (aliases && aliases->find_trait(base) >= 0) return "trait value";
+    if (strncmp(base, "Box_", 4) == 0 || strncmp(base, "Box<", 4) == 0
+        || strncmp(base, "struct Box_", 11) == 0) return "Box<T>";
+    if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
+        || strncmp(base, "Option_", 7) == 0
+        || strncmp(base, "Result_", 7) == 0) return "std type";
+    if (bca_name_boundary(base, "Str") || bca_name_boundary(base, "String")
+        || bca_name_boundary(base, "U16Str")
+        || bca_name_boundary(base, "U16String")) return "std type";
+    if ((strncmp(tp, "struct ", 7) == 0 || strncmp(tp, "union ", 6) == 0)
+        && strchr(tp, '*') == 0) return "by-value struct";
+    return 0;
+}
+
+/* The number of method rows of the block whose source name is `name`. */
+static int bca_method_count(struct Arena *arena, int impl_node, const char *name)
+{
+    int m, n = 0;
+
+    for (m = (*ast::arena_node(arena, impl_node)).a; m >= 0;
+         m = (*ast::arena_node(arena, m)).next)
+        if (strcmp((*ast::arena_node(arena, m)).text2, name) == 0) n++;
+    return n;
+}
+
+/* One ABI method. Returns 0/1; on an error the diagnostic is already raised
+   (the caller returns 1 immediately). */
+static int bca_one_method(struct Program *prog, struct Symbols *sym,
+                          struct Arena *arena, int u, int impl_node, int m,
+                          int si, int ti, const char *tag, const char *trait,
+                          int is_static, int is_pub)
+{
+    int k, p, nparams, row, dline, dcol;
+    int is_index = 0, overloaded = 0;
+    const char *mname, *mret, *symbol, *cname, *bridge, *reason;
+    const char *path = prog->unit_table.units[u].path;
+    struct AdtTable *adt_tab = symbols::sym_adt(sym);
+
+    (void)si;
+    mname = (*ast::arena_node(arena, m)).text2;
+    mret = (*ast::arena_node(arena, m)).text3[0]
+               ? (*ast::arena_node(arena, m)).text3
+               : (*ast::arena_node(arena, m)).text;
+    dline = (*ast::arena_node(arena, m)).line;
+    if (dline < 1) dline = 1;
+    dcol = 1;
+    if (((*ast::arena_node(arena, m)).sflags & 1) != 0)
+        return diagapi_sem_error(program::prog_pos(dline, dcol),
+            program::prog_fmt("'%s' cannot be ABI-exported: variadic method",
+                              mname), path);
+    if (ti >= 0) {
+        for (k = 0; k < adt_tab->traits[ti].nm; k++) {
+            if (strcmp(adt_tab->traits[ti].m[k].name, mname) != 0)
+                continue;
+            if (adt_tab->traits[ti].m[k].is_index) is_index = 1;
+            overloaded = overloaded + 1;
+        }
+        if (is_index)
+            return diagapi_sem_error(program::prog_pos(dline, dcol),
+                "an ABI marker is not allowed on this method", path);
+    } else {
+        overloaded = bca_method_count(arena, impl_node, mname);
+    }
+    if (overloaded > 1) {
+        symbol = bca_sym(tag, mname, "");
+        if (!symbol) return diagapi_sem_error(program::prog_pos(dline, dcol),
+            "out of memory", path);
+        return diagapi_sem_error(program::prog_pos(dline, dcol),
+            program::prog_fmt("ABI method '%s' is overloaded; ABI names must be unique",
+                              symbol), path);
+    }
+    reason = bca_type_reason(sym, mret);
+    if (reason)
+        return diagapi_sem_error(program::prog_pos(dline, dcol),
+            program::prog_fmt("'%s' cannot be ABI-exported: %s", mname, reason),
+            path);
+    nparams = 0;
+    for (p = (*ast::arena_node(arena, m)).a; p > 0;
+         p = (*ast::arena_node(arena, p)).next) nparams++;
+    if (nparams > BCA_MAX_PARAMS)
+        return diagapi_sem_error(program::prog_pos(dline, dcol),
+            program::prog_fmt("'%s' cannot be ABI-exported: too many parameters",
+                              mname), path);
+    for (p = (*ast::arena_node(arena, m)).a; p > 0;
+         p = (*ast::arena_node(arena, p)).next) {
+        int ann = (*ast::arena_node(arena, p)).aux;
+        reason = bca_type_reason(sym, (*ast::arena_node(arena, p)).text);
+        if (reason) {
+            dcol = 1;
+            return diagapi_sem_error(program::prog_pos(dline, dcol),
+                program::prog_fmt("'%s' cannot be ABI-exported: %s",
+                                  mname, reason), path);
+        }
+        if (ann == 2 || ann == 3) {
+            if ((*ast::arena_node(arena, p)).text3[0]
+                || strstr((*ast::arena_node(arena, p)).text, "(*)"))
+                return diagapi_sem_error(program::prog_pos(dline, dcol),
+                    program::prog_fmt("'%s' cannot be ABI-exported: by-ref array",
+                                      mname), path);
+        }
+    }
+    if (ti >= 0) {
+        if (strchr(trait, '<') != 0)
+            return diagapi_sem_error(program::prog_pos(dline, dcol),
+                "an ABI method cannot be generic", path);
+        symbol = bca_sym(tag, source::ct_internf("%s_%s", trait, mname), "");
+        cname = bca_sym(tag, mname, "");
+        bridge = source::ct_internf("ct_abi_bridge_%s_%s_%s", tag, trait, mname);
+        is_pub = 0;
+    } else if (is_pub) {
+        symbol = bca_sym(tag, mname, "");
+        cname = symbol;
+        bridge = "";
+    } else {
+        symbol = bca_sym(tag, mname, "");
+        cname = symbol;
+        bridge = source::ct_internf("ct_abi_bridge_%s_%s", tag, mname);
+    }
+    if (!symbol || !cname || !bridge)
+        return diagapi_sem_error(program::prog_pos(dline, dcol),
+                                 "out of memory", path);
+    row = program::abi_plan_add(tag, trait, mname, symbol, cname, bridge,
+                                mret, nparams, u, dline, is_static, is_pub);
+    if (row < 0)
+        return diagapi_sem_error(program::prog_pos(dline, dcol),
+            "too many ABI methods in one project", path);
+    k = 0;
+    for (p = (*ast::arena_node(arena, m)).a; p > 0;
+         p = (*ast::arena_node(arena, p)).next) {
+        if (program::abi_plan_param(row, k,
+                (*ast::arena_node(arena, p)).text,
+                (*ast::arena_node(arena, p)).text2,
+                (*ast::arena_node(arena, p)).text3,
+                (*ast::arena_node(arena, p)).aux) != 0)
+            return diagapi_sem_error(program::prog_pos(dline, dcol),
+                                     "out of memory", path);
+        k++;
+    }
+    return 0;
+}
+
+/* Scan every loaded user unit. `bunit` is the built-in layer's unit set. */
+static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
+                        struct Arena *arena, int *bunit, int nbuiltin,
+                        int *exports, int nexports)
+{
+    int u, n, m, si, ti, i, j;
+    const char *trait, *tag;
+    struct Adt *adts;
+    int nadts;
+    struct AdtTable *adt_tab = symbols::sym_adt(sym);
+    struct FnRegistry *fns = symbols::sym_fns(sym);
+
+    program::abi_plan_reset();
+    adts = adt_tab->regs->adt.ct_adts(&nadts);
+    for (u = 0; u < prog->unit_table.nunits; u++) {
+        if (bc_is_builtin_unit(bunit, nbuiltin, u)) continue;
+        for (n = (*ast::arena_node(arena,
+                     prog->unit_table.units[u].prog)).a; n >= 0;
+             n = (*ast::arena_node(arena, n)).next) {
+            if ((*ast::arena_node(arena, n)).kind != N_IMPL) continue;
+            si = (*ast::arena_node(arena, n)).aux;
+            trait = (*ast::arena_node(arena, n)).text2;
+            if (si == -1) continue;    /* generic: the parser refused `ABI` */
+            if (si <= -2) {
+                int adt = -2 - si;
+                if (!adts || adt < 0 || adt >= nadts) continue;
+                tag = adts[adt].full;
+                for (m = (*ast::arena_node(arena, n)).a; m >= 0;
+                     m = (*ast::arena_node(arena, m)).next) {
+                    if (((*ast::arena_node(arena, m)).sflags & 2) == 0) continue;
+                    return diagapi_sem_error(
+                        program::prog_pos((*ast::arena_node(arena, m)).line, 1),
+                        program::prog_fmt("ABI receiver '%s' must be a non-generic struct",
+                                          tag),
+                        prog->unit_table.units[u].path);
+                }
+                continue;
+            }
+            if (si < 0 || si >= adt_tab->nstructs) continue;
+            if (adt_tab->struct_at(si)->is_template
+                || adt_tab->struct_at(si)->is_inst) {
+                int any = 0;
+                for (m = (*ast::arena_node(arena, n)).a; m >= 0;
+                     m = (*ast::arena_node(arena, m)).next)
+                    if (((*ast::arena_node(arena, m)).sflags & 2) != 0) any = 1;
+                if (!any) continue;
+                return diagapi_sem_error(
+                    program::prog_pos((*ast::arena_node(arena, n)).line, 1),
+                    program::prog_fmt("ABI receiver '%s' must be a non-generic struct",
+                                      adt_tab->struct_at(si)->name),
+                    prog->unit_table.units[u].path);
+            }
+            tag = adt_tab->struct_at(si)->name;
+            ti = -1;
+            if (trait[0]) {
+                struct AliasTable *aliases = symbols::sym_aliases(sym)->table;
+                ti = aliases->find_trait(trait);
+                if (ti >= 0 && adt_tab->traits[ti].is_static) {
+                    for (m = (*ast::arena_node(arena, n)).a; m >= 0;
+                         m = (*ast::arena_node(arena, m)).next)
+                        if (((*ast::arena_node(arena, m)).sflags & 2) != 0)
+                            return diagapi_sem_error(
+                                program::prog_pos((*ast::arena_node(arena, m)).line, 1),
+                                "a static trait is mapping-only and cannot be ABI-exported",
+                                prog->unit_table.units[u].path);
+                }
+            }
+            for (m = (*ast::arena_node(arena, n)).a; m >= 0;
+                 m = (*ast::arena_node(arena, m)).next) {
+                int is_static, is_pub, rc;
+                if (((*ast::arena_node(arena, m)).sflags & 2) == 0) continue;
+                is_static = ((*ast::arena_node(arena, m)).c == 1);
+                is_pub = (*ast::arena_node(arena, m)).d;
+                rc = bca_one_method(prog, sym, arena, u, n, m, si, ti, tag,
+                                    trait, is_static, is_pub);
+                if (rc != 0) return 1;
+            }
+        }
+    }
+    /* Generated names must be unique and must not collide with an existing
+       function or with each other's bridge. */
+    for (i = 0; i < program::abi_plan_count(); i++) {
+        struct AbiMethod *a = program::abi_plan_at(i);
+        const char *apath = prog->unit_table.units[a->unit].path;
+        for (j = 0; j < program::abi_plan_count(); j++) {
+            struct AbiMethod *b = program::abi_plan_at(j);
+            if (i == j) continue;
+            if (strcmp(a->cname, b->cname) == 0 && j < i)
+                return diagapi_sem_error(program::prog_pos(a->line, 1),
+                    program::prog_fmt("ABI method '%s' is overloaded; ABI names must be unique",
+                                      a->cname), apath);
+            if (a->bridge[0] && strcmp(a->bridge, b->cname) == 0)
+                return diagapi_sem_error(program::prog_pos(a->line, 1),
+                    program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
+                                      a->bridge), apath);
+            if (a->bridge[0] && b->bridge[0] && strcmp(a->bridge, b->bridge) == 0
+                && j < i)
+                return diagapi_sem_error(program::prog_pos(a->line, 1),
+                    program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
+                                      a->bridge), apath);
+        }
+        for (j = 0; j < nexports; j++) {
+            if (strcmp(fns->fn_at(exports[j])->cname, a->cname) == 0)
+                return diagapi_sem_error(program::prog_pos(a->line, 1),
+                    program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
+                                      a->cname), apath);
+        }
+        for (j = 0; j < fns->nfunc; j++) {
+            const char *cn = fns->fn_at(j)->cname;
+            if (cn && strncmp(cn, "ct_abi_bridge_", 14) == 0)
+                return diagapi_sem_error(program::prog_pos(a->line, 1),
+                    program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
+                                      cn), apath);
+            if (cn && strcmp(cn, a->cname) == 0)
+                return diagapi_sem_error(program::prog_pos(a->line, 1),
+                    program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
+                                      a->cname), apath);
+        }
+    }
+    return 0;
+}
+
 /* The built-in layer's slot rows are a `build` type; this entry only needs
    the membership question, so Module passes the unit rows as data. */
 static int bc_is_builtin_unit(int *bunit, int nbuiltin, int u)
@@ -562,7 +880,13 @@ int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
             if (opts->abi_n < 256) opts->abi_exports[opts->abi_n++] = fi;
         }
     }
-    if (count == 0) {
+    /* v1-PH-4 S2: record and validate the explicit `ABI` methods of every
+       loaded user unit. The D3 minimum-export rule becomes
+       `pub free functions union ABI methods`. */
+    if (bca_scan_abi(prog, sym, arena, bunit, nbuiltin,
+                     opts->abi_exports, opts->abi_n) != 0)
+        return 1;
+    if (count == 0 && program::abi_plan_count() == 0) {
         msg = program::prog_fmt("no exported functions in '%s'", root_path);
         return diagapi_sem_error(program::prog_pos(1, 1), msg, root_path);
     }

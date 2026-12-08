@@ -56,6 +56,13 @@ int emit_boundary_plan_program(int prog, int unit, int is_header)
     return emit::ct_emit_entry_plan_program(prog, unit, is_header);
 }
 
+/* v1-PH-4 S2: the project-level `.abi.c`; 0 = written, 1 = not needed. */
+pub int emit_boundary_abi_source(const char *path);
+int emit_boundary_abi_source(const char *path)
+{
+    return emit::ct_emit_abi_source(path);
+}
+
 pub int emit_boundary_plan_abi(void);
 int emit_boundary_plan_abi(void)
 {

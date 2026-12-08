@@ -1976,6 +1976,7 @@ int module_br_options(struct Module *self, struct BuildRun *r, int argc, char **
     self->opts.lib_mode = 0;
     self->opts.lib_root = -1;
     self->opts.abi_mode = 0;
+    self->opts.abi_src_written = 0;
     self->opts.abi_n = 0;
     self->opts.runtime_checks = 0;
     self->opts.freestanding = 0;
@@ -2340,6 +2341,16 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
                                           self->program.unit_table.units[r->root_u].base);
             self->opts.abi_mode = 1;
             if (emit_boundary_header(hp) != 0) { r->rc = 1; return 1; }
+            /* v1-PH-4 S2: one project-level `.abi.c` for the wrapper / B
+               surface. Only an `ABI pub`-only project (or a project with no
+               ABI method) skips it, keeping the old product set. */
+            {
+                char *cp = program::prog_fmt("%s/%s.abi.c", self->program.outdir,
+                                             self->program.unit_table.units[r->root_u].base);
+                int cs = emit_boundary_abi_source(cp);
+                if (cs < 0) { r->rc = 1; return 1; }
+                self->opts.abi_src_written = (cs == 0);
+            }
             /* SH-79 facet 1: --lib used to return without writing the map
                or the model (the flags were accepted silently). */
             if (self->program.have_map
@@ -2430,6 +2441,64 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
                 }
                 code2 = br_status_code(st2);
                 if (code2 != 0) { r->rc = 1; return 1; }
+            }
+            /* v1-PH-4 S2: the project-level `.abi.c` is compiled like a unit
+               object (hidden default visibility); its wrappers/B entries carry
+               an explicit default attribute. */
+            if (self->opts.abi_src_written) {
+                char *src, *obj, *cmd;
+                int cmdcap, code3, st3;
+                const char *ccp = self->opts.cc;
+                const char *cstd = self->opts.std_flag ? self->opts.std_flag : "-std=c99";
+                if (!ccp || !ccp[0]) ccp = "cc";
+                src = program::prog_fmt("%s/%s.abi.c", self->program.outdir,
+                                        self->program.unit_table.units[r->root_u].base);
+                obj = program::prog_fmt("%s/%s.abi.o", self->program.outdir,
+                                        self->program.unit_table.units[r->root_u].base);
+                cmd = 0;
+                cmdcap = 0;
+                if (program::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
+                if (ct_cmd_token(&cmd, &cmdcap, ccp) != 0
+                    || ct_cmd_token(&cmd, &cmdcap, cstd) != 0
+                    || ct_cmd_token(&cmd, &cmdcap, "-fvisibility=hidden") != 0
+                    || ct_cmd_token(&cmd, &cmdcap, "-I") != 0
+                    || ct_cmd_token(&cmd, &cmdcap, self->program.outdir) != 0) {
+                    fprintf(stderr, "ctc: the cc command line is too long\n");
+                    program::prog_text_free(&cmd, &cmdcap);
+                    { r->rc = 1; return 1; }
+                }
+                {
+                    int kk;
+                    for (kk = 0; kk < self->program.unit_table.nunits; kk++) {
+                        if (!self->program.unit_table.units[kk].has_shim) continue;
+                        if (ct_unit_shadow_skip(self, kk)) continue;
+                        if (ct_cmd_token(&cmd, &cmdcap, "-I") != 0
+                            || ct_cmd_token(&cmd, &cmdcap,
+                                            self->program.unit_table.units[kk].shim_dir) != 0) {
+                            fprintf(stderr, "ctc: the cc command line is too long\n");
+                            program::prog_text_free(&cmd, &cmdcap);
+                            { r->rc = 1; return 1; }
+                        }
+                    }
+                }
+                if (ct_cmd_token(&cmd, &cmdcap, "-c") != 0
+                    || ct_cmd_token(&cmd, &cmdcap, src) != 0
+                    || ct_cmd_token(&cmd, &cmdcap, "-o") != 0
+                    || ct_cmd_token(&cmd, &cmdcap, obj) != 0) {
+                    fprintf(stderr, "ctc: the cc command line is too long\n");
+                    program::prog_text_free(&cmd, &cmdcap);
+                    { r->rc = 1; return 1; }
+                }
+                printf("%s\n", cmd);
+                fflush(stdout);
+                st3 = system(cmd);
+                program::prog_text_free(&cmd, &cmdcap);
+                if (st3 < 0) {
+                    fprintf(stderr, "ctc: cannot run '%s'\n", ccp);
+                    { r->rc = 1; return 1; }
+                }
+                code3 = br_status_code(st3);
+                if (code3 != 0) { r->rc = 1; return 1; }
             }
             /* R5: archive every object of this build. `ar rcsD` is the
                deterministic form; macOS ar has no -D, so fall back to
@@ -3257,6 +3326,14 @@ static int module_br_ar_objects(struct Module *self, char **cmd, int *cap)
         if (emit_boundary_unit_dead_builtin(u)) continue;
         obj = program::prog_fmt("%s/%s.o", self->program.outdir,
                                        self->program.unit_table.units[u].base);
+        if (ct_cmd_token(cmd, cap, obj) != 0) {
+            fprintf(stderr, "ctc: the ar command line is too long\n");
+            return 1;
+        }
+    }
+    if (self->opts.abi_src_written) {
+        char *obj = program::prog_fmt("%s/%s.abi.o", self->program.outdir,
+                                      self->program.unit_table.units[self->opts.lib_root].base);
         if (ct_cmd_token(cmd, cap, obj) != 0) {
             fprintf(stderr, "ctc: the ar command line is too long\n");
             return 1;
