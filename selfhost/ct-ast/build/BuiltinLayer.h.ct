@@ -43,20 +43,7 @@ static const char *const g_layer_files[9] = {
     "CharStr.m.ct"
 };
 
-pub void builtin_layer_init(struct BuiltinLayer *self);
-pub int  builtin_layer_add(struct BuiltinLayer *self, int unit);
-pub int  builtin_layer_count(struct BuiltinLayer *self);
-pub int  builtin_layer_unit(struct BuiltinLayer *self, int i);
-pub int  builtin_layer_slot(struct BuiltinLayer *self, int unit);
-pub int  builtin_layer_live(struct BuiltinLayer *self, int i);
-pub void builtin_layer_set_live(struct BuiltinLayer *self, int i, int live);
-pub int *builtin_layer_units(struct BuiltinLayer *self);
-pub int *builtin_layer_lives(struct BuiltinLayer *self);
 /* S10: the slot questions Module used to spell as a ternary ladder. */
-pub int  builtin_layer_slot_count(void);
-pub const char *builtin_layer_file(int slot);
-pub int  builtin_layer_is_box(int slot);
-
 pub int builtin_layer_slot_count(void)
 {
     return 9;

@@ -348,6 +348,9 @@ struct build_BuiltinLayer {
     int live[9];
     int n;
 };
+int ct_build_builtin_layer_slot_count(void);
+const char * ct_build_builtin_layer_file(int);
+int ct_build_builtin_layer_is_box(int);
 void ct_build_builtin_layer_init(struct build_BuiltinLayer *);
 int ct_build_builtin_layer_add(struct build_BuiltinLayer *, int);
 int ct_build_builtin_layer_count(struct build_BuiltinLayer *);
@@ -357,8 +360,5 @@ int ct_build_builtin_layer_live(struct build_BuiltinLayer *, int);
 void ct_build_builtin_layer_set_live(struct build_BuiltinLayer *, int, int);
 int * ct_build_builtin_layer_units(struct build_BuiltinLayer *);
 int * ct_build_builtin_layer_lives(struct build_BuiltinLayer *);
-int ct_build_builtin_layer_slot_count(void);
-const char * ct_build_builtin_layer_file(int);
-int ct_build_builtin_layer_is_box(int);
 
 #endif
