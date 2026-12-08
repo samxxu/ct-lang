@@ -354,10 +354,10 @@ struct cli_Driver;
 struct emit_EmitterQuery {
     int unused;
 };
+const char * ct_emit_default_missing_field_text(struct ast_Arena *, int, struct symbols_Symbols *, int);
 int ct_emit_sb_life_needs_handle_guard(const char *);
 int ct_emit_impl_writes(struct ast_Arena *, int, const char *);
 int ct_emit_impl_exists_anywhere(struct ast_Arena *, int, const char *);
-const char * ct_emit_default_missing_field_text(struct ast_Arena *, int, struct symbols_Symbols *, int);
 int ct_emit_map_param_index(struct program_MapBind *, const char *);
 void ct_emit_trait_qual_name(struct symbols_Symbols *, int, char *, int);
 int ct_emit_inst_is_builtin_Box(struct symbols_Symbols *, const char *);

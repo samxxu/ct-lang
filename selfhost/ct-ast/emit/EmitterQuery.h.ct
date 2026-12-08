@@ -31,20 +31,10 @@ pub struct EmitterQuery {
     int unused;
 }
 
-pub int sb_life_needs_handle_guard(const char *prefix);
-pub int impl_writes(struct Arena *arena, int node, const char *name);
-pub int impl_exists_anywhere(struct Arena *arena, int si, const char *tname);
 /* S1a-0 C2p-8: the missing field name as the pool text it already is, so a
    2000-byte field name is not cut before the diagnostic is formatted. */
 pub const char *default_missing_field_text(struct Arena *arena, int n,
                                            struct Symbols *sym, int si);
-pub int map_param_index(struct MapBind *b, const char *name);
-pub void trait_qual_name(struct Symbols *sym, int ti, char *out, int cap);
-pub int inst_is_builtin_Box(struct Symbols *sym, const char *name);
-pub int emit_impl_score(struct StructImpl *im, int ki);
-pub int type_needs_layout(const char *type, const char *name);
-pub int type_inst_index(struct Symbols *sym, const char *type);
-pub int materializable_ctype(const char *t);
 
 pub int sb_life_needs_handle_guard(const char *prefix)
 {
