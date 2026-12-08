@@ -547,8 +547,6 @@ static int tb_intrinsic_class(const char *name)
 /* ------------------------------------------------------------------------- */
 /* Type inference                                                            */
 /* ------------------------------------------------------------------------- */
-static int tb_type_of(struct TBuilder *tb, int n, int hint);
-
 /* The declared type of struct/union member `field` when `base` names one. */
 static const char *tb_member_type(struct TBuilder *tb, const char *base, const char *field, int arrow)
 {
