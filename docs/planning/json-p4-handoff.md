@@ -31,6 +31,12 @@ Ct 侧 B1（递归 ADT 布局）和 B3（retain/release 胶水）已满足；
 判据未出结论前，不要进入 parse/emit 实现；不要改 Ct 语言或编译器。
 ```
 
+## Ct 侧修复排期
+
+- v1.4.1：R1/R2/R3/R5，2026-12-09～12-20；
+- JSON 组在 12-21～12-23 复跑 P-4；
+- B 整树零泄漏前不进入 parse/emit。
+
 ## Ct 侧只做什么
 
 - 提供已完成的语言前置（递归 ADT、retain/release）；
