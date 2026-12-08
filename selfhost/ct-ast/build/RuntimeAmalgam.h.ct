@@ -76,33 +76,8 @@ struct ct_amal_merge {
 pub struct RuntimeAmalgam {
     int unused;
 };
-pub int ct_amalgam_header(const char *outpath, const char *banner,
-                          char **files, int nfiles,
-                          char **dropnames, int ndrop);
-pub int ct_amalgam_source(const char *outpath, const char *banner,
-                          char **files, int nfiles,
-                          char **dropnames, int ndrop);
-pub int ct_amalgam_single(const char *outpath, const char *banner,
-                          char **headers, int nheaders,
-                          char **sources, int nsources,
-                          char **runtime_headers, int nrheaders,
-                          char **runtime_sources, int nrsources,
-                          char **dropnames, int ndrop);
-pub int ct_amalgam_merge_header_to(struct ct_amal_buf *out, const char *banner,
-                                   char **files, int nfiles,
-                                   char **dropnames, int ndrop, int guard);
-pub int ct_amalgam_merge_source_to(struct ct_amal_merge *m, int runtime,
-                                   char **files, int nfiles,
-                                   char **dropnames, int ndrop,
-                                   int keep_line);
 pub void ct_amalgam_free(struct ct_amal_merge *m);
 
-pub int ct_amalgam_header(const char *outpath, const char *banner,
-                          char **files, int nfiles,
-                          char **dropnames, int ndrop);
-pub int ct_amalgam_source(const char *outpath, const char *banner,
-                          char **files, int nfiles,
-                          char **dropnames, int ndrop);
 static int amal_space(int c)
 {
     return c == ' ' || c == '\t' || c == '\r' || c == '\n';

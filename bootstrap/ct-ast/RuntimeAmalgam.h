@@ -352,12 +352,12 @@ struct cli_Driver;
 struct build_RuntimeAmalgam {
     int unused;
 };
+void ct_build_ct_amalgam_free(struct build_ct_amal_merge *);
+int ct_build_ct_amalgam_merge_header_to(struct build_ct_amal_buf *, const char *, char * *, int, char * *, int, int);
 int ct_build_ct_amalgam_header(const char *, const char *, char * *, int, char * *, int);
+int ct_build_ct_amalgam_merge_source_to(struct build_ct_amal_merge *, int, char * *, int, char * *, int, int);
 int ct_build_ct_amalgam_source(const char *, const char *, char * *, int, char * *, int);
 int ct_build_ct_amalgam_single(const char *, const char *, char * *, int, char * *, int, char * *, int, char * *, int, char * *, int);
-int ct_build_ct_amalgam_merge_header_to(struct build_ct_amal_buf *, const char *, char * *, int, char * *, int, int);
-int ct_build_ct_amalgam_merge_source_to(struct build_ct_amal_merge *, int, char * *, int, char * *, int, int);
-void ct_build_ct_amalgam_free(struct build_ct_amal_merge *);
 int ct_build_ct_amalgam_trim_runtime(const char *, char * *, int, const char *, int);
 int ct_build_ct_amalgam_trim_units(char * *, int, int *, char * *, int);
 int ct_build_ct_amalgam_trim_vtables(const char *, char * *, int);

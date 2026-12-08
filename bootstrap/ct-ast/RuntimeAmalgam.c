@@ -390,11 +390,6 @@ struct build_ct_tr_item {
     int marker_kind;
     char * name;
 };
-int ct_build_ct_amalgam_header(const char *, const char *, char * *, int, char * *, int);
-int ct_build_ct_amalgam_source(const char *, const char *, char * *, int, char * *, int);
-int ct_build_ct_amalgam_single(const char *, const char *, char * *, int, char * *, int, char * *, int, char * *, int, char * *, int);
-int ct_build_ct_amalgam_merge_header_to(struct build_ct_amal_buf *, const char *, char * *, int, char * *, int, int);
-int ct_build_ct_amalgam_merge_source_to(struct build_ct_amal_merge *, int, char * *, int, char * *, int, int);
 void ct_build_ct_amalgam_free(struct build_ct_amal_merge *);
 static __attribute__((unused)) int ct_amal_space(int);
 static __attribute__((unused)) int ct_amal_ident_start(int);
@@ -428,11 +423,16 @@ static __attribute__((unused)) int ct_decl_seen(struct build_ct_amal_list *, con
 static __attribute__((unused)) int ct_pp_seen(struct build_ct_amal_list *, const char *);
 static __attribute__((unused)) int ct_text_seen_norm(struct build_ct_amal_list *, const char *);
 static __attribute__((unused)) int ct_item_copy(const char *, int, int, char * *);
+int ct_build_ct_amalgam_merge_header_to(struct build_ct_amal_buf *, const char *, char * *, int, char * *, int, int);
+int ct_build_ct_amalgam_header(const char *, const char *, char * *, int, char * *, int);
 static __attribute__((unused)) int ct_merge_pp(struct build_ct_amal_merge *, const char *);
+int ct_build_ct_amalgam_merge_source_to(struct build_ct_amal_merge *, int, char * *, int, char * *, int, int);
+int ct_build_ct_amalgam_source(const char *, const char *, char * *, int, char * *, int);
 static __attribute__((unused)) void ct_put_types(struct build_ct_amal_buf *, struct build_ct_amal_list *);
 static __attribute__((unused)) int ct_uses_by_value(const char *, const char *);
 static __attribute__((unused)) int ct_list_has_tag(struct build_ct_amal_list *, const char *);
 static __attribute__((unused)) int ct_merge_single_header(struct build_ct_amal_merge *, char * *, int, char * *, int, char * *, int);
+int ct_build_ct_amalgam_single(const char *, const char *, char * *, int, char * *, int, char * *, int, char * *, int, char * *, int);
 static __attribute__((unused)) void ct_tr_names_free(struct build_ct_tr_names *);
 static __attribute__((unused)) int ct_tr_names_add(struct build_ct_tr_names *, const char *, int);
 static __attribute__((unused)) int ct_tr_names_has(struct build_ct_tr_names *, const char *);
@@ -464,19 +464,19 @@ int ct_build_ct_amalgam_trim_user(const char *);
 static __attribute__((unused)) int ct_tr_strip_tags(const char *, int, struct build_ct_amal_buf *);
 int ct_build_ct_amalgam_strip_tags(const char *);
 
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:106 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:81 */
 static __attribute__((unused)) int ct_amal_space(int c) {
     return ((((c == ' ') || (c == '\t')) || (c == '\r')) || (c == '\n'));
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:111 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:86 */
 static __attribute__((unused)) int ct_amal_ident_start(int c) {
     return ((((c >= 'A') && (c <= 'Z')) || ((c >= 'a') && (c <= 'z'))) || (c == '_'));
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:116 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:91 */
 static __attribute__((unused)) int ct_amal_ident(int c) {
     return ((ct_amal_ident_start(c) || ((c >= '0') && (c <= '9'))) || (c == '$'));
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:125 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:100 */
 static __attribute__((unused)) int ct_ab_need(struct build_ct_amal_buf * b, int need) {
     int cap;
     char * np;
@@ -499,7 +499,7 @@ static __attribute__((unused)) int ct_ab_need(struct build_ct_amal_buf * b, int 
     b->cap = cap;
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:144 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:119 */
 static __attribute__((unused)) int ct_ab_put(struct build_ct_amal_buf * b, const char * s, int n) {
     if (n <= 0)     {
         return 0;
@@ -514,28 +514,28 @@ static __attribute__((unused)) int ct_ab_put(struct build_ct_amal_buf * b, const
     b->p[b->len] = 0;
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:154 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:129 */
 static __attribute__((unused)) int ct_ab_cat(struct build_ct_amal_buf * b, const char * s) {
     if ((!s))     {
         return 0;
     }
     return ct_ab_put(b, s, (int)(strlen(s)));
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:160 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:135 */
 static __attribute__((unused)) int ct_ab_line(struct build_ct_amal_buf * b, const char * s) {
     if (ct_ab_cat(b, s) != 0)     {
         return (-1);
     }
     return ct_ab_put(b, "\n", 1);
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:166 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:141 */
 static __attribute__((unused)) void ct_ab_free(struct build_ct_amal_buf * b) {
     free(b->p);
     b->p = 0;
     b->len = 0;
     b->cap = 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:174 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:149 */
 static __attribute__((unused)) char * ct_amal_dup(const char * s) {
     size_t n;
     char * p;
@@ -550,7 +550,7 @@ static __attribute__((unused)) char * ct_amal_dup(const char * s) {
     memcpy(p, s, n);
     return p;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:187 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:162 */
 static __attribute__((unused)) int ct_al_add(struct build_ct_amal_list * l, const char * text, const char * name, int kind) {
     struct build_ct_amal_item * nv;
     int cap;
@@ -575,7 +575,7 @@ static __attribute__((unused)) int ct_al_add(struct build_ct_amal_list * l, cons
     l->n++;
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:213 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:188 */
 static __attribute__((unused)) void ct_al_free(struct build_ct_amal_list * l) {
     int i;
     for (i = 0; i < l->n; i++)     {
@@ -587,7 +587,7 @@ static __attribute__((unused)) void ct_al_free(struct build_ct_amal_list * l) {
     l->n = 0;
     l->cap = 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:227 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:202 */
 static __attribute__((unused)) int ct_read_all(const char * path, char * * out, int * outlen) {
     FILE * f;
     long n;
@@ -628,7 +628,7 @@ static __attribute__((unused)) int ct_read_all(const char * path, char * * out, 
     (*outlen) = (int)(n);
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:268 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:243 */
 static __attribute__((unused)) int ct_write_all(const char * path, const char * p, int n) {
     FILE * f;
     size_t put;
@@ -645,7 +645,7 @@ static __attribute__((unused)) int ct_write_all(const char * path, const char * 
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:283 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:258 */
 static __attribute__((unused)) int ct_norm_eq(const char * a, const char * b) {
     for (; ; )     {
         while (((*a) && ct_amal_space((unsigned char)((*a)))))         {
@@ -664,7 +664,7 @@ static __attribute__((unused)) int ct_norm_eq(const char * a, const char * b) {
         b++;
     }
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:295 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:270 */
 static __attribute__((unused)) int ct_contains(const char * hay, const char * needle) {
     size_t hn;
     size_t nn;
@@ -684,7 +684,7 @@ static __attribute__((unused)) int ct_contains(const char * hay, const char * ne
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:308 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:283 */
 static __attribute__((unused)) int ct_drop_name(char * * dropnames, int ndrop, const char * name) {
     int i;
     for (i = 0; i < ndrop; i++)     {
@@ -694,7 +694,7 @@ static __attribute__((unused)) int ct_drop_name(char * * dropnames, int ndrop, c
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:318 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:293 */
 static __attribute__((unused)) int ct_include_name(const char * line, char * name, int cap) {
     const char * q;
     const char * e;
@@ -729,7 +729,7 @@ static __attribute__((unused)) int ct_include_name(const char * line, char * nam
     name[n] = 0;
     return 1;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:343 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:318 */
 static __attribute__((unused)) int ct_pp_marker(const char * line) {
     const char * p;
     int digits = 0;
@@ -760,7 +760,7 @@ static __attribute__((unused)) int ct_pp_marker(const char * line) {
     }
     return (digits && ((*p) == ':'));
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:366 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:341 */
 static __attribute__((unused)) int ct_pp_guard(const char * line) {
     const char * p;
     p = line;
@@ -777,7 +777,7 @@ static __attribute__((unused)) int ct_pp_guard(const char * line) {
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:380 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:355 */
 static __attribute__((unused)) void ct_strip_attr(const char * s, char * out, int cap) {
     int o;
     int i;
@@ -816,7 +816,7 @@ static __attribute__((unused)) void ct_strip_attr(const char * s, char * out, in
     }
     out[o] = 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:413 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:388 */
 static __attribute__((unused)) int ct_is_keyword(const char * s) {
     static const char * const kw[] = {
         "static", "void", "int", "char", "long", "short", "unsigned",
@@ -831,7 +831,7 @@ static __attribute__((unused)) int ct_is_keyword(const char * s) {
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:424 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:399 */
 static __attribute__((unused)) int ct_item_name(const char * text, char * out, int cap) {
     char * line = ct_program_prog_alloc(4096);
     char * clean = ct_program_prog_alloc(4096);
@@ -976,7 +976,7 @@ static __attribute__((unused)) int ct_item_name(const char * text, char * out, i
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:537 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:512 */
 static __attribute__((unused)) int ct_text_is_forward(const char * text) {
     char * clean = ct_program_prog_alloc(4096);
     const char * p;
@@ -1001,7 +1001,7 @@ static __attribute__((unused)) int ct_text_is_forward(const char * text) {
     }
     return ((n > 0) && (p[(n - 1)] == ';'));
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:558 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:533 */
 static __attribute__((unused)) int ct_text_is_type(const char * text) {
     char * clean = ct_program_prog_alloc(4096);
     const char * p;
@@ -1026,7 +1026,7 @@ static __attribute__((unused)) int ct_text_is_type(const char * text) {
     }
     return (((n >= 2) && (p[(n - 1)] == ';')) && (p[(n - 2)] == '}'));
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:577 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:552 */
 static __attribute__((unused)) int ct_text_is_def(const char * text) {
     const char * p;
     const char * end;
@@ -1053,7 +1053,7 @@ static __attribute__((unused)) int ct_text_is_def(const char * text) {
     semi = strchr(p, ';');
     return (eq && ((!semi) || (eq < semi)));
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:604 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:579 */
 static __attribute__((unused)) int ct_seek_nl(const char * t, int len, int pos) {
     while (((pos < len) && (t[pos] != '\n')))     {
         pos++;
@@ -1063,7 +1063,7 @@ static __attribute__((unused)) int ct_seek_nl(const char * t, int len, int pos) 
     }
     return pos;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:615 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:590 */
 static __attribute__((unused)) int ct_next_item(const char * t, int len, int * pos, int * start, int * nlen) {
     int p;
     int s;
@@ -1220,7 +1220,7 @@ static __attribute__((unused)) int ct_next_item(const char * t, int len, int * p
     (*nlen) = (p - s);
     return 2;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:736 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:711 */
 static __attribute__((unused)) int ct_item_seen(struct build_ct_amal_list * l, const char * name) {
     int i;
     for (i = 0; i < l->n; i++)     {
@@ -1230,7 +1230,7 @@ static __attribute__((unused)) int ct_item_seen(struct build_ct_amal_list * l, c
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:745 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:720 */
 static __attribute__((unused)) int ct_decl_seen(struct build_ct_amal_list * l, const char * text) {
     int i;
     char * name = ct_program_prog_alloc(4096);
@@ -1246,7 +1246,7 @@ static __attribute__((unused)) int ct_decl_seen(struct build_ct_amal_list * l, c
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:760 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:735 */
 static __attribute__((unused)) int ct_pp_seen(struct build_ct_amal_list * l, const char * text) {
     int i;
     for (i = 0; i < l->n; i++)     {
@@ -1256,7 +1256,7 @@ static __attribute__((unused)) int ct_pp_seen(struct build_ct_amal_list * l, con
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:769 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:744 */
 static __attribute__((unused)) int ct_text_seen_norm(struct build_ct_amal_list * l, const char * text) {
     int i;
     for (i = 0; i < l->n; i++)     {
@@ -1266,7 +1266,7 @@ static __attribute__((unused)) int ct_text_seen_norm(struct build_ct_amal_list *
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:779 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:754 */
 static __attribute__((unused)) int ct_item_copy(const char * t, int start, int nlen, char * * out) {
     int n;
     char * p;
@@ -1283,7 +1283,7 @@ static __attribute__((unused)) int ct_item_copy(const char * t, int start, int n
     (*out) = p;
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:798 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:773 */
 int ct_build_ct_amalgam_merge_header_to(struct build_ct_amal_buf * out, const char * banner, char * * files, int nfiles, char * * dropnames, int ndrop, int guard) {
     struct build_ct_amal_list pp;
     struct build_ct_amal_list fwd;
@@ -1449,7 +1449,7 @@ int ct_build_ct_amalgam_merge_header_to(struct build_ct_amal_buf * out, const ch
         (void)(k);
         return rc;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:923 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:898 */
 int ct_build_ct_amalgam_header(const char * outpath, const char * banner, char * * files, int nfiles, char * * dropnames, int ndrop) {
     struct build_ct_amal_buf out;
     int rc;
@@ -1461,7 +1461,7 @@ int ct_build_ct_amalgam_header(const char * outpath, const char * banner, char *
     ct_ab_free((&out));
     return rc;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:944 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:919 */
 static __attribute__((unused)) int ct_merge_pp(struct build_ct_amal_merge * m, const char * text) {
     if ((!ct_pp_seen((&m->pp), text)))     {
         if (ct_al_add((&m->pp), text, "", 0) != 0)         {
@@ -1473,7 +1473,7 @@ static __attribute__((unused)) int ct_merge_pp(struct build_ct_amal_merge * m, c
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:953 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:928 */
 int ct_build_ct_amalgam_merge_source_to(struct build_ct_amal_merge * m, int runtime, char * * files, int nfiles, char * * dropnames, int ndrop, int keep_line) {
     int fi;
     int pos;
@@ -1627,7 +1627,7 @@ int ct_build_ct_amalgam_merge_source_to(struct build_ct_amal_merge * m, int runt
         ;
         return rc;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1104 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1079 */
 int ct_build_ct_amalgam_source(const char * outpath, const char * banner, char * * files, int nfiles, char * * dropnames, int ndrop) {
     struct build_ct_amal_merge m;
     struct build_ct_amal_buf out;
@@ -1653,14 +1653,14 @@ int ct_build_ct_amalgam_source(const char * outpath, const char * banner, char *
     ct_build_ct_amalgam_free((&m));
     return rc;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1138 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1113 */
 static __attribute__((unused)) void ct_put_types(struct build_ct_amal_buf * out, struct build_ct_amal_list * l) {
     int i;
     for (i = 0; i < l->n; i++)     {
         ct_ab_line(out, l->v[i].text);
     }
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1147 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1122 */
 static __attribute__((unused)) int ct_uses_by_value(const char * text, const char * tag) {
     int i;
     int n;
@@ -1706,7 +1706,7 @@ static __attribute__((unused)) int ct_uses_by_value(const char * text, const cha
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1174 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1149 */
 static __attribute__((unused)) int ct_list_has_tag(struct build_ct_amal_list * l, const char * tag) {
     int i;
     for (i = 0; i < l->n; i++)     {
@@ -1716,7 +1716,7 @@ static __attribute__((unused)) int ct_list_has_tag(struct build_ct_amal_list * l
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1188 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1163 */
 static __attribute__((unused)) int ct_merge_single_header(struct build_ct_amal_merge * m, char * * runtime_headers, int nrheaders, char * * headers, int nheaders, char * * dropnames, int ndrop) {
     struct build_ct_amal_list pp;
     struct build_ct_amal_list fwd;
@@ -1972,7 +1972,7 @@ static __attribute__((unused)) int ct_merge_single_header(struct build_ct_amal_m
         ct_al_free((&tail));
         return rc;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1395 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1370 */
 int ct_build_ct_amalgam_single(const char * outpath, const char * banner, char * * headers, int nheaders, char * * sources, int nsources, char * * runtime_headers, int nrheaders, char * * runtime_sources, int nrsources, char * * dropnames, int ndrop) {
     struct build_ct_amal_merge m;
     struct build_ct_amal_buf out;
@@ -2038,7 +2038,7 @@ int ct_build_ct_amalgam_single(const char * outpath, const char * banner, char *
     ct_build_ct_amalgam_free((&m));
     return rc;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1461 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1436 */
 void ct_build_ct_amalgam_free(struct build_ct_amal_merge * m) {
     ct_ab_free((&m->head));
     ct_ab_free((&m->user));
@@ -2051,7 +2051,7 @@ void ct_build_ct_amalgam_free(struct build_ct_amal_merge * m) {
     m->userrefs = 0;
     m->nuserrefs = 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1522 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1497 */
 static __attribute__((unused)) void ct_tr_names_free(struct build_ct_tr_names * s) {
     int i;
     for (i = 0; i < s->n; i++)     {
@@ -2062,7 +2062,7 @@ static __attribute__((unused)) void ct_tr_names_free(struct build_ct_tr_names * 
     s->n = 0;
     s->cap = 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1533 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1508 */
 static __attribute__((unused)) int ct_tr_names_add(struct build_ct_tr_names * s, const char * name, int len) {
     char * copy;
     char * * grown;
@@ -2094,7 +2094,7 @@ static __attribute__((unused)) int ct_tr_names_add(struct build_ct_tr_names * s,
     s->v[s->n++] = copy;
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1558 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1533 */
 static __attribute__((unused)) int ct_tr_names_has(struct build_ct_tr_names * s, const char * name) {
     int i;
     if (((!name) || (!name[0])))     {
@@ -2107,7 +2107,7 @@ static __attribute__((unused)) int ct_tr_names_has(struct build_ct_tr_names * s,
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1568 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1543 */
 static __attribute__((unused)) int ct_tr_names_has_len(struct build_ct_tr_names * s, const char * name, int len) {
     int i;
     if (((!name) || (len <= 0)))     {
@@ -2120,15 +2120,15 @@ static __attribute__((unused)) int ct_tr_names_has_len(struct build_ct_tr_names 
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1579 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1554 */
 static __attribute__((unused)) int ct_tr_is_ident_start(int c) {
     return ((((c >= 'A') && (c <= 'Z')) || ((c >= 'a') && (c <= 'z'))) || (c == '_'));
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1584 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1559 */
 static __attribute__((unused)) int ct_tr_is_ident(int c) {
     return ((ct_tr_is_ident_start(c) || ((c >= '0') && (c <= '9'))) || (c == '$'));
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1591 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1566 */
 static __attribute__((unused)) int ct_tr_names_add_idents(struct build_ct_tr_names * s, const char * t, int n) {
     int i;
     i = 0;
@@ -2149,7 +2149,7 @@ static __attribute__((unused)) int ct_tr_names_add_idents(struct build_ct_tr_nam
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1610 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1585 */
 static __attribute__((unused)) int ct_tr_names_add_vtable_idents(struct build_ct_tr_names * s, const char * t, int n) {
     int i;
     i = 0;
@@ -2172,7 +2172,7 @@ static __attribute__((unused)) int ct_tr_names_add_vtable_idents(struct build_ct
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1630 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1605 */
 static __attribute__((unused)) int ct_tr_names_add_calls(struct build_ct_tr_names * s, const char * t, int n) {
     int i;
     i = 0;
@@ -2212,7 +2212,7 @@ static __attribute__((unused)) int ct_tr_names_add_calls(struct build_ct_tr_name
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1656 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1631 */
 static __attribute__((unused)) int ct_tr_word_in(const char * t, int n, const char * name) {
     int nl;
     int i;
@@ -2234,7 +2234,7 @@ static __attribute__((unused)) int ct_tr_word_in(const char * t, int n, const ch
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1671 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1646 */
 static __attribute__((unused)) void ct_tr_items_free(struct build_ct_tr_item * v, int n) {
     int i;
     for (i = 0; i < n; i++)     {
@@ -2242,7 +2242,7 @@ static __attribute__((unused)) void ct_tr_items_free(struct build_ct_tr_item * v
     }
     free(v);
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1679 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1654 */
 static __attribute__((unused)) int ct_tr_parse(const char * src, int n, struct build_ct_tr_item * * out, int * nout) {
     struct build_ct_tr_item * v = 0;
     int cap = 0;
@@ -2297,7 +2297,7 @@ static __attribute__((unused)) int ct_tr_parse(const char * src, int n, struct b
     (*nout) = cnt;
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1747 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1722 */
 static __attribute__((unused)) int ct_tr_static_fn_form(const char * text, int len, const char * name) {
     int i = 0;
     int end;
@@ -2370,11 +2370,11 @@ static __attribute__((unused)) int ct_tr_static_fn_form(const char * text, int l
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1797 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1772 */
 static __attribute__((unused)) int ct_tr_static_fn_proto(const char * text, int len, const char * name) {
     return (ct_tr_static_fn_form(text, len, name) == 1);
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1805 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1780 */
 static __attribute__((unused)) int ct_tr_items_have_def(struct build_ct_tr_item * items, int cnt, const char * name) {
     int i;
     if (((!name) || (!name[0])))     {
@@ -2387,7 +2387,7 @@ static __attribute__((unused)) int ct_tr_items_have_def(struct build_ct_tr_item 
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1818 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1793 */
 static __attribute__((unused)) int ct_tr_vtable_bounds(const char * text, int len, const char * * open, const char * * close) {
     const char * eq = 0;
     const char * brace = 0;
@@ -2432,7 +2432,7 @@ static __attribute__((unused)) int ct_tr_vtable_bounds(const char * text, int le
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1843 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1818 */
 static __attribute__((unused)) int ct_tr_vtable_entry(const char * start, const char * end, const char * * slot, int * slot_len, const char * * value, int * value_len) {
     const char * dot = 0;
     const char * eq = 0;
@@ -2489,7 +2489,7 @@ static __attribute__((unused)) int ct_tr_vtable_entry(const char * start, const 
     (*value_len) = (int)((e - s));
     return 1;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1871 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1846 */
 static __attribute__((unused)) int ct_tr_vtable_values(const char * text, int len, struct build_ct_tr_names * calls, struct build_ct_tr_names * values) {
     const char * open;
     const char * close;
@@ -2546,7 +2546,7 @@ static __attribute__((unused)) int ct_tr_vtable_values(const char * text, int le
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1906 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1881 */
 static __attribute__((unused)) int ct_tr_vtable_pruned(const char * text, int len, struct build_ct_tr_names * calls) {
     const char * open;
     const char * close;
@@ -2604,7 +2604,7 @@ static __attribute__((unused)) int ct_tr_vtable_pruned(const char * text, int le
     }
     return (kept < total);
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1940 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1915 */
 static __attribute__((unused)) int ct_tr_vtable_rewrite(const char * text, int len, struct build_ct_tr_names * calls, struct build_ct_amal_buf * out) {
     const char * open;
     const char * close;
@@ -2682,7 +2682,7 @@ static __attribute__((unused)) int ct_tr_vtable_rewrite(const char * text, int l
     }
     return ct_ab_put(out, close, (int)(((text + len) - close)));
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1998 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:1973 */
 static __attribute__((unused)) int ct_tr_trim_core(const char * src, int n, char * * root_files, int nroot_files, const char * root_text, int root_len, int vt_only, struct build_ct_amal_buf * out, int mode) {
     struct build_ct_tr_item * items = 0;
     struct build_ct_tr_names roots;
@@ -3087,7 +3087,7 @@ static __attribute__((unused)) int ct_tr_trim_core(const char * src, int n, char
         ct_tr_items_free(items, cnt);
         return rc;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2281 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2256 */
 static __attribute__((unused)) int ct_tr_trim_file_rt(const char * path, char * * roots, int nroots, const char * root_text, int root_len, int * changed) {
     char * src = 0;
     int n = 0;
@@ -3111,11 +3111,11 @@ static __attribute__((unused)) int ct_tr_trim_file_rt(const char * path, char * 
     free(src);
     return rc;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2304 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2279 */
 int ct_build_ct_amalgam_trim_runtime(const char * path, char * * roots, int nroots, const char * root_text, int root_len) {
     return ct_tr_trim_file_rt(path, roots, nroots, root_text, root_len, 0);
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2330 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2305 */
 int ct_build_ct_amalgam_trim_units(char * * files, int nfiles, int * groups, char * * roots, int nroots) {
     char * * rf;
     int round;
@@ -3155,7 +3155,7 @@ int ct_build_ct_amalgam_trim_units(char * * files, int nfiles, int * groups, cha
     free(rf);
     return rc;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2362 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2337 */
 int ct_build_ct_amalgam_trim_vtables(const char * path, char * * roots, int nroots) {
     char * src = 0;
     int n = 0;
@@ -3188,7 +3188,7 @@ int ct_build_ct_amalgam_trim_vtables(const char * path, char * * roots, int nroo
     free(src);
     return rc;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2390 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2365 */
 int ct_build_ct_amalgam_trim_single(const char * path) {
     const char * marker = "/* ---- ct runtime (lib/core) ---- */";
     char * src = 0;
@@ -3247,7 +3247,7 @@ int ct_build_ct_amalgam_trim_single(const char * path) {
     free(src);
     return rc;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2445 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2420 */
 int ct_build_ct_amalgam_trim_compile(const char * path) {
     char * src = 0;
     int n = 0;
@@ -3265,7 +3265,7 @@ int ct_build_ct_amalgam_trim_compile(const char * path) {
     free(src);
     return rc;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2469 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2444 */
 int ct_build_ct_amalgam_trim_user(const char * path) {
     char * src = 0;
     int n = 0;
@@ -3283,7 +3283,7 @@ int ct_build_ct_amalgam_trim_user(const char * path) {
     free(src);
     return rc;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2493 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2468 */
 static __attribute__((unused)) int ct_tr_strip_tags(const char * src, int n, struct build_ct_amal_buf * out) {
     int i = 0;
     int prev = 0;
@@ -3313,7 +3313,7 @@ static __attribute__((unused)) int ct_tr_strip_tags(const char * src, int n, str
     }
     return 0;
 }
-/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2518 */
+/* selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2493 */
 int ct_build_ct_amalgam_strip_tags(const char * path) {
     char * src = 0;
     int n = 0;
