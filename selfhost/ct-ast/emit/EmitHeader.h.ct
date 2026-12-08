@@ -174,8 +174,8 @@ pub int emit_proto(struct Emitter *self, int i)
 
 pub int emit_vtable_fwd(struct Emitter *self, int prog)
     {
-        int nr = lir::lmod_plan_row_count(), r;
-        int u = lir::lmod_plan_shell_u();
+        int nr = self->env.plan->row_count(), r;
+        int u = self->env.plan->shell_u();
         (void)prog;
         (void)self;
 
@@ -184,14 +184,14 @@ pub int emit_vtable_fwd(struct Emitter *self, int prog)
         for (r = 0; r < nr; r++) {
             int kind, si;
             const char *tname;
-            if (lir::lmod_plan_row_unit(r) != u) continue;
-            kind = lir::lmod_plan_row_kind(r);
-            si = lir::lmod_plan_row_node(r);
+            if (self->env.plan->row_unit(r) != u) continue;
+            kind = self->env.plan->row_kind(r);
+            si = self->env.plan->row_node(r);
             if (kind == LPS_VTBLFWD) {
             struct AdtTable *w11_adt_514 = symbols::sym_adt(self->env.sym);
                 if (si < 0 || si >= symbols::sym_adt(self->env.sym)->nstructs) continue;
-                tname = lir::lmod_plan_row_text(r);
-                if (lir::lmod_plan_row_aux(r))
+                tname = self->env.plan->row_text(r);
+                if (self->env.plan->row_aux(r))
                     fprintf(self->env.out, "const struct %s_vtbl %s;\n",
                             tname, ct_export_join(w11_adt_514->struct_at(si)->name,
                                                   tname, "_vtable"));
@@ -207,10 +207,10 @@ pub int emit_vtable_fwd(struct Emitter *self, int prog)
                    it instead of being rooted by its own declaration. */
                 if (self->view.cur_unit < 0 && self->view.self_trim)
                     fputs("/*@ct-lib*/\n", self->env.out);
-                if (lir::lmod_plan_row_aux(r) == 2)
+                if (self->env.plan->row_aux(r) == 2)
                     fprintf(self->env.out, "void ct_%s_Drop_drop(void *self);\n",
                             w11_adt_516->struct_at(si)->name);
-                else if (lir::lmod_plan_row_aux(r) == 3)
+                else if (self->env.plan->row_aux(r) == 3)
                     fprintf(self->env.out, "extern void ct_%s_Drop_drop(void *self);\n",
                             w11_adt_516->struct_at(si)->name);
                 else
@@ -229,19 +229,19 @@ pub int emit_vtable_fwd(struct Emitter *self, int prog)
 
 pub int emit_struct_fwd(struct Emitter *self)
     {
-        int nr = lir::lmod_plan_row_count(), r;
-        int u = lir::lmod_plan_shell_u();
+        int nr = self->env.plan->row_count(), r;
+        int u = self->env.plan->shell_u();
         (void)self;
 
         /* S8 closeout: the forward declarations are module-selected rows. */
         for (r = 0; r < nr; r++) {
         struct AdtTable *w11_adt_519 = symbols::sym_adt(self->env.sym);
             int si;
-            if (lir::lmod_plan_row_kind(r) != LPS_STRUCTFWD) continue;
-            if (lir::lmod_plan_row_unit(r) != u) continue;
-            si = lir::lmod_plan_row_node(r);
+            if (self->env.plan->row_kind(r) != LPS_STRUCTFWD) continue;
+            if (self->env.plan->row_unit(r) != u) continue;
+            si = self->env.plan->row_node(r);
             if (si < 0 || si >= symbols::sym_adt(self->env.sym)->nstructs) continue;
-            if (lir::lmod_plan_row_aux(r))
+            if (self->env.plan->row_aux(r))
                 fprintf(self->env.out, "union %s;\n", w11_adt_519->struct_at(si)->name);
             else
                 fprintf(self->env.out, "struct %s;\n", w11_adt_519->struct_at(si)->name);
@@ -824,7 +824,7 @@ pub int write_abi_header(struct Emitter *self, const char *path)
         struct LSpellRow *fr;
 
         (void)self;
-        root = lir::lmod_plan_abi_root();
+        root = self->env.plan->abi_root();
         nr = lir::lmod_spell_count();
         if (root < 0) return self->fail("cannot spell the ABI header");
         ne = 0;
@@ -1053,7 +1053,7 @@ pub int write_abi_source(struct Emitter *self, const char *path)
         if (ng < 0) return self->fail("too many ABI methods or out of memory");
         if (ng > 0) need = 1;
         if (!need) return 1;
-        root = lir::lmod_plan_abi_root();
+        root = self->env.plan->abi_root();
         if (root < 0 || root >= *self->view.nunits) return self->fail("bad ABI root unit");
         header = source::ct_scratch_fmt("%s.abi.h", self->view.units[root].base);
         if (!header) return self->fail("out of memory");

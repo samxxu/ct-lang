@@ -189,6 +189,36 @@ pub struct ct_lscope {
    file-scope `g_plan`. It is process-scoped and deliberately survives
    `lmod_reset` (which clears the per-unit lowering tables); the reset copies
    it back. */
+/* REF-3 O6 S3: the plan is an object, so its readers/setters are methods.
+   The trait lives here with the layout; the bodies stay in LModule.h.ct
+   (the unit that owns `struct ct_lshellrow` and `lir_reserve`). Writers hold
+   an injected `struct LModulePlan *` and call `plan->row_count()` instead of
+   importing a free function from the host. */
+pub trait LModulePlanOps {
+    int  shell_add_stage(int kind, int unit, int node, int aux, int hdr,
+                         const char *text);
+    void set_shell(int u, int header);
+    int  shell_u(void);
+    int  shell_header(void);
+    void set_live(int *live, int n);
+    void set_builtin_headers(int *bunit, const char **bhead, int n);
+    void shell_reset(void);
+    int  shell_add(int kind, int unit, int node, int aux, const char *text);
+    int  row_count(void);
+    int  row_kind(int i);
+    int  row_unit(int i);
+    int  row_node(int i);
+    int  row_aux(int i);
+    int  row_hdr(int i);
+    const char *row_text(int i);
+    void set_prog(int prog);
+    int  prog(void);
+    void set_abi(int root, int *exports, int n);
+    int  abi_root(void);
+    int  abi_n(void);
+    int  abi_export(int i);
+}
+
 pub struct LModulePlan {
     int nbuiltin;
     int live[8];
@@ -230,7 +260,7 @@ pub struct LModulePlan {
     int abi_root;
     int abi_n;
     int abi_exports[256];
-}
+} use LModulePlanOps;
 
 pub struct LModule {
     struct ct_lfunc *funcs;

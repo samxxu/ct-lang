@@ -820,7 +820,7 @@ impl DeclTypeOps for DeclWriter {
            being written, so keying `static` off it made every exported consumer
            reference an internal symbol (`Undefined symbols`). */
         if (semantics::adt_owns(own_host(), adi, 0)) {
-            int link = (adts[adi].is_pub && lir::lmod_plan_shell_u() >= 0) ? 0 : 1;
+            int link = (adts[adi].is_pub && self->ctx->plan->shell_u() >= 0) ? 0 : 1;
             fputs(link ? "static " : "", self->ctx->host->env.out);
             fprintf(self->ctx->host->env.out, "struct %s %s_retain(struct %s *);\n", tag,
                     ct_export_name(tag), tag);
@@ -874,19 +874,19 @@ impl DeclSurfaceOps for DeclWriter {
 
     int emit_trait_decls()
         {
-            int nr = lir::lmod_plan_row_count(), r;
-            int u = lir::lmod_plan_shell_u();
-            int hdr = lir::lmod_plan_shell_header();
+            int nr = self->ctx->plan->row_count(), r;
+            int u = self->ctx->plan->shell_u();
+            int hdr = self->ctx->plan->shell_header();
             (void)self;
 
             /* S8 closeout: which traits a product declares (and their `.c` / `.h`
                split) is a module-selected row; this writer only spells it. */
             for (r = 0; r < nr; r++) {
                 int t, m, k;
-                if (lir::lmod_plan_row_kind(r) != LPS_TRAITDECL) continue;
-                if (lir::lmod_plan_row_unit(r) != u) continue;
-                if (lir::lmod_plan_row_hdr(r) != hdr) continue;
-                t = lir::lmod_plan_row_node(r);
+                if (self->ctx->plan->row_kind(r) != LPS_TRAITDECL) continue;
+                if (self->ctx->plan->row_unit(r) != u) continue;
+                if (self->ctx->plan->row_hdr(r) != hdr) continue;
+                t = self->ctx->plan->row_node(r);
                 if (t < 0 || t >= symbols::sym_adt(self->ctx->host->env.sym)->ntraits) continue;
                 fprintf(self->ctx->host->env.out, "struct %s_vtbl {\n", symbols::sym_adt(self->ctx->host->env.sym)->traits[t].name);
                 for (m = 0; m < symbols::sym_adt(self->ctx->host->env.sym)->traits[t].nm; m++) {
@@ -914,16 +914,16 @@ impl DeclSurfaceOps for DeclWriter {
     int emit_maps(int u)
         {
             int j, k;
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->ctx->plan->row_count(), r;
             (void)self;
 
             /* S8 closeout: which maps a product writes (and whether their vtable
                is exported) is a module-selected row. */
             for (r = 0; r < nr; r++) {
                 int i;
-                if (lir::lmod_plan_row_kind(r) != LPS_MAPDEF) continue;
-                if (lir::lmod_plan_row_unit(r) != u) continue;
-                i = lir::lmod_plan_row_node(r);
+                if (self->ctx->plan->row_kind(r) != LPS_MAPDEF) continue;
+                if (self->ctx->plan->row_unit(r) != u) continue;
+                i = self->ctx->plan->row_node(r);
                 if (i < 0 || i >= (*self->ctx->host->maps.nmaps)) continue;
                 for (j = 0; j < (*self->ctx->host->maps.maps)[i].nb; j++) {
                     struct MapBind *b;
@@ -959,7 +959,7 @@ impl DeclSurfaceOps for DeclWriter {
                 if ((*self->ctx->host->maps.maps)[i].nb > 0) {
                     /* an instance nothing boxes leaves its table unreferenced; a
                        mapped `pub` global is reachable from every importing unit */
-                    if (lir::lmod_plan_row_aux(r))
+                    if (self->ctx->plan->row_aux(r))
                         fprintf(self->ctx->host->env.out, "const struct %s_vtbl %s = {\n",
                                 (*self->ctx->host->maps.maps)[i].trait, (*self->ctx->host->maps.maps)[i].vtable);
                     else
@@ -984,7 +984,7 @@ impl DeclSurfaceOps for DeclWriter {
 
     int emit_link_externs(int prog, int u)
         {
-            int nr = lir::lmod_plan_row_count(), r, any;
+            int nr = self->ctx->plan->row_count(), r, any;
             (void)prog;
             (void)self;
 
@@ -992,16 +992,16 @@ impl DeclSurfaceOps for DeclWriter {
             any = 0;
             for (r = 0; r < nr; r++) {
                 int node;
-                if (lir::lmod_plan_row_kind(r) != LPS_LINKEXTERN) continue;
-                if (lir::lmod_plan_row_unit(r) != u) continue;
-                node = lir::lmod_plan_row_node(r);
-                if (lir::lmod_plan_row_aux(r)) {
+                if (self->ctx->plan->row_kind(r) != LPS_LINKEXTERN) continue;
+                if (self->ctx->plan->row_unit(r) != u) continue;
+                node = self->ctx->plan->row_node(r);
+                if (self->ctx->plan->row_aux(r)) {
                     /* a mapped instance's vtable (`text` is the trait) */
                     if (node < 0 || node >= (*self->ctx->host->maps.nmaps)) continue;
                     fprintf(self->ctx->host->env.out, "extern const struct %s_vtbl %s;\n",
                             (*self->ctx->host->maps.maps)[node].trait, (*self->ctx->host->maps.maps)[node].vtable);
                 } else {
-                    const char *tname = lir::lmod_plan_row_text(r);
+                    const char *tname = self->ctx->plan->row_text(r);
                     if (node < 0 || node >= symbols::sym_adt(self->ctx->host->env.sym)->nstructs) continue;
                     struct AdtTable *w11_adt_520 = symbols::sym_adt(self->ctx->host->env.sym);
                     fprintf(self->ctx->host->env.out, "extern const struct %s_vtbl %s;\n",
@@ -1046,12 +1046,12 @@ impl DeclSurfaceOps for DeclWriter {
 
     int emit_inherent_protos(int u)
         {
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->ctx->plan->row_count(), r;
 
             for (r = 0; r < nr; r++) {
-                if (lir::lmod_plan_row_kind(r) != LPS_INPROTO) continue;
-                if (lir::lmod_plan_row_unit(r) != u) continue;
-                if (self->emit_inherent_proto_one(lir::lmod_plan_row_node(r)) != 0)
+                if (self->ctx->plan->row_kind(r) != LPS_INPROTO) continue;
+                if (self->ctx->plan->row_unit(r) != u) continue;
+                if (self->emit_inherent_proto_one(self->ctx->plan->row_node(r)) != 0)
                     return -1;
             }
             return 0;
@@ -1059,7 +1059,7 @@ impl DeclSurfaceOps for DeclWriter {
 
     int emit_unit_init(int prog)
         {
-            int nr = lir::lmod_plan_row_count(), r, any;
+            int nr = self->ctx->plan->row_count(), r, any;
             (void)prog;
             (void)self;
 
@@ -1070,8 +1070,8 @@ impl DeclSurfaceOps for DeclWriter {
             /* S8 closeout: the globals needing the constructor are plan rows. */
             any = 0;
             for (r = 0; r < nr; r++) {
-                if (lir::lmod_plan_row_kind(r) != LPS_UNITINIT) continue;
-                if (lir::lmod_plan_row_unit(r) != lir::lmod_plan_shell_u()) continue;
+                if (self->ctx->plan->row_kind(r) != LPS_UNITINIT) continue;
+                if (self->ctx->plan->row_unit(r) != self->ctx->plan->shell_u()) continue;
                 any = 1;
             }
             if (!any) return 0;
@@ -1083,9 +1083,9 @@ impl DeclSurfaceOps for DeclWriter {
                 const char *cnt;
                 const char *recv;
                 size_t ci;
-                if (lir::lmod_plan_row_kind(r) != LPS_UNITINIT) continue;
-                if (lir::lmod_plan_row_unit(r) != lir::lmod_plan_shell_u()) continue;
-                n = lir::lmod_plan_row_node(r);
+                if (self->ctx->plan->row_kind(r) != LPS_UNITINIT) continue;
+                if (self->ctx->plan->row_unit(r) != self->ctx->plan->shell_u()) continue;
+                n = self->ctx->plan->row_node(r);
                 if (!(*ast::arena_node(self->ctx->host->env.arena, n)).text3[0]) {
                     /* a scalar object whose struct has array fields */
                     if (semantics::tc_type_has_array_init(self->ctx->host->env.ty, (*ast::arena_node(self->ctx->host->env.arena, n)).text)
@@ -1115,7 +1115,7 @@ impl DeclImplOps for DeclWriter {
     {
         int n, m, k, u, body, dm;
         const char *mslot;
-        int nr = lir::lmod_plan_row_count(), r;
+        int nr = self->ctx->plan->row_count(), r;
 
         /* S8 closeout: the impl rows a product writes are module-selected plan
            rows (aux 1 = trait impl, 2 = inherent/ADT, 3 = all-default struct
@@ -1125,10 +1125,10 @@ impl DeclImplOps for DeclWriter {
             const char *tname;
             const char *sname;
             const char *mret;
-            if (lir::lmod_plan_row_kind(r) != LPS_IMPLDEF) continue;
-            if (lir::lmod_plan_row_unit(r) != lir::lmod_plan_shell_u()) continue;
-            if (lir::lmod_plan_row_aux(r) != 1) continue;
-            n = lir::lmod_plan_row_node(r);
+            if (self->ctx->plan->row_kind(r) != LPS_IMPLDEF) continue;
+            if (self->ctx->plan->row_unit(r) != self->ctx->plan->shell_u()) continue;
+            if (self->ctx->plan->row_aux(r) != 1) continue;
+            n = self->ctx->plan->row_node(r);
             si = (*ast::arena_node(self->ctx->host->env.arena, n)).aux;
             tname = (*ast::arena_node(self->ctx->host->env.arena, n)).text2;
             ti = -1;
@@ -1328,7 +1328,7 @@ impl DeclImplOps for DeclWriter {
     int emit_impls_inherent_rows()
     {
         int n, m, k, body;
-        int nr = lir::lmod_plan_row_count(), r;
+        int nr = self->ctx->plan->row_count(), r;
 
         /* P34 S5a: non-generic inherent impl `impl Name { … }` (S4). The block
            has no trait and no vtable; its methods are plain C functions named
@@ -1341,10 +1341,10 @@ impl DeclImplOps for DeclWriter {
             const char *sname;
             const char *tag;
             const char *mret;
-            if (lir::lmod_plan_row_kind(r) != LPS_IMPLDEF) continue;
-            if (lir::lmod_plan_row_unit(r) != lir::lmod_plan_shell_u()) continue;
-            if (lir::lmod_plan_row_aux(r) != 2) continue;
-            n = lir::lmod_plan_row_node(r);
+            if (self->ctx->plan->row_kind(r) != LPS_IMPLDEF) continue;
+            if (self->ctx->plan->row_unit(r) != self->ctx->plan->shell_u()) continue;
+            if (self->ctx->plan->row_aux(r) != 2) continue;
+            n = self->ctx->plan->row_node(r);
             si = (*ast::arena_node(self->ctx->host->env.arena, n)).aux;
             sname = (*ast::arena_node(self->ctx->host->env.arena, n)).text;
             /* LANG-29 S3 / B2: an ADT impl has no struct row (`aux = -2 - adt`);
@@ -1486,7 +1486,7 @@ impl DeclImplOps for DeclWriter {
     int emit_impls(int prog)
         {
             int n, dm;
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->ctx->plan->row_count(), r;
             (void)self;
 
             if (self->emit_impls_trait_rows() != 0) return -1;
@@ -1499,10 +1499,10 @@ impl DeclImplOps for DeclWriter {
                 int si, ti, ui, type_index;
                 const char *tname;
                 const char *stype;
-                if (lir::lmod_plan_row_kind(r) != LPS_IMPLDEF) continue;
-                if (lir::lmod_plan_row_unit(r) != lir::lmod_plan_shell_u()) continue;
-                if (lir::lmod_plan_row_aux(r) != 3) continue;
-                n = lir::lmod_plan_row_node(r);
+                if (self->ctx->plan->row_kind(r) != LPS_IMPLDEF) continue;
+                if (self->ctx->plan->row_unit(r) != self->ctx->plan->shell_u()) continue;
+                if (self->ctx->plan->row_aux(r) != 3) continue;
+                n = self->ctx->plan->row_node(r);
                 struct AdtTable *w11_adt_531 = symbols::sym_adt(self->ctx->host->env.sym);
                 si = w11_adt_531->find_struct((*ast::arena_node(self->ctx->host->env.arena, n)).text2);
                 if (si < 0) continue;
@@ -2084,11 +2084,11 @@ impl DeclInstOps for DeclWriter {
                   && !self->inst_elem_foreign(ii);
         /* The owner's header is included before the types, except when it is the
            file being written now: that definition has not been reached yet. */
-        if (already && lir::lmod_plan_shell_header()
-            && tps[tmpl].owner == lir::lmod_plan_shell_u()) already = 0;
+        if (already && self->ctx->plan->shell_header()
+            && tps[tmpl].owner == self->ctx->plan->shell_u()) already = 0;
         if (already) return 0;
-        if (lir::lmod_plan_shell_u() < 0) return 1;
-        return ins[ii].owner == lir::lmod_plan_shell_u();
+        if (self->ctx->plan->shell_u() < 0) return 1;
+        return ins[ii].owner == self->ctx->plan->shell_u();
     }
 
     /* Emit `ii`'s shell after the shells its own by-value fields need. */

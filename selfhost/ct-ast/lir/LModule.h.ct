@@ -229,17 +229,9 @@ namespace lir;
 #define LX_GOTO             8
 
 
-
-
-
-
-
-
-
 /* A copy of the TIR cleanup table (contract §4.3): the verifier recomputes
    `exit(scope)` from these rows and compares it with the materialised
    statements, so it never trusts the lowerer's own walk. */
-
 
 
 /* Shell emission rows (S8 emitter contract, docs/design/tir-lir-contract.md
@@ -350,9 +342,6 @@ struct ct_lshellrow {
 
 static struct LModule g_lir;
 
-pub int lmod_plan_shell_add_stage(int kind, int unit, int node, int aux,
-                                  int hdr, const char *text);
-
 pub struct LModulePlan *lmod_plan_get(void)
 {
     return &g_lir.plan;
@@ -360,44 +349,7 @@ pub struct LModulePlan *lmod_plan_get(void)
 
 /* S8 shell: the writer identity is a plan fact, so a child emit unit can read
    it without a unit-scope global and without importing the host. */
-pub void lmod_plan_set_shell(int u, int header)
-{
-    g_lir.plan.shell_u = u;
-    g_lir.plan.shell_header = header;
-}
 
-pub int lmod_plan_shell_u(void)
-{
-    return g_lir.plan.shell_u;
-}
-
-pub int lmod_plan_shell_header(void)
-{
-    return g_lir.plan.shell_header;
-}
-
-pub void lmod_plan_set_live(int *live, int n)
-{
-    int i;
-
-    if (n > 8) n = 8;
-    g_lir.plan.nbuiltin = n;
-    for (i = 0; i < 8; i++) g_lir.plan.live[i] = 1;
-    for (i = 0; i < n; i++) g_lir.plan.live[i] = (live && !live[i]) ? 0 : 1;
-    g_lir.plan.ready = 1;
-}
-
-pub void lmod_plan_set_builtin_headers(int *bunit, const char **bhead, int n)
-{
-    int i;
-
-    if (n > 8) n = 8;
-    g_lir.plan.nbhead = n;
-    for (i = 0; i < n; i++) {
-        g_lir.plan.bunit[i] = bunit ? bunit[i] : -1;
-        g_lir.plan.bhead[i] = bhead ? bhead[i] : "";
-    }
-}
 
 pub void lmod_report_printed(struct LModule *self);
 
@@ -457,83 +409,167 @@ pub void lmod_reset(struct LModule *self)
 /* ------------------------------------------------------------------------- */
 /* Shell plan rows (S8 contract §6)                                          */
 /* ------------------------------------------------------------------------- */
-pub void lmod_plan_shell_reset(void)
+/* REF-3 O6 S3: the plan accessors are methods on the plan object. The
+   implementation stays in this unit because `ct_lshellrow` and `lir_reserve`
+   are local; writers call them through an injected pointer. */
+static struct ct_lshellrow *lmod_row(struct LModulePlan *self, int i);
+static struct ct_lshellrow *lmod_row(struct LModulePlan *self, int i)
 {
-    g_lir.plan.nsrows = 0;
-    g_lir.plan.prog = 0;
+    if (i < 0 || i >= self->nsrows) return 0;
+    return ((struct ct_lshellrow *)self->srows) + i;
 }
 
-pub int lmod_plan_shell_add(int kind, int unit, int node, int aux,
-                            const char *text)
-{
-    return lmod_plan_shell_add_stage(kind, unit, node, aux, 0, text);
-}
-
-pub int lmod_plan_shell_add_stage(int kind, int unit, int node, int aux,
+impl LModulePlanOps for LModulePlan {
+int shell_add_stage(int kind, int unit, int node, int aux,
                                   int hdr, const char *text)
 {
     struct ct_lshellrow *r;
 
-    if (lir_reserve(&g_lir.plan.srows, &g_lir.plan.srowcap,
-                    g_lir.plan.nsrows + 1, (int)sizeof(struct ct_lshellrow)) != 0)
+    if (lir_reserve(&self->srows, &self->srowcap,
+                    self->nsrows + 1, (int)sizeof(struct ct_lshellrow)) != 0)
         return -1;
-    r = ((struct ct_lshellrow *)g_lir.plan.srows) + g_lir.plan.nsrows;
+    r = ((struct ct_lshellrow *)self->srows) + self->nsrows;
     r->kind = kind;
     r->unit = unit;
     r->node = node;
     r->aux = aux;
     r->hdr = hdr;
     r->text = text ? source::ct_intern(text) : "";
-    g_lir.plan.nsrows++;
+    self->nsrows++;
     return 0;
 }
 
-pub int lmod_plan_row_count(void)
+void set_shell(int u, int header)
 {
-    return g_lir.plan.nsrows;
+    self->shell_u = u;
+    self->shell_header = header;
 }
 
-static struct ct_lshellrow *lmod_row(int i)
+int shell_u(void)
 {
-    if (i < 0 || i >= g_lir.plan.nsrows) return 0;
-    return ((struct ct_lshellrow *)g_lir.plan.srows) + i;
+    return self->shell_u;
 }
 
-pub int lmod_plan_row_kind(int i)
+int shell_header(void)
 {
-    struct ct_lshellrow *r = lmod_row(i);
+    return self->shell_header;
+}
+
+void set_live(int *live, int n)
+{
+    int i;
+
+    if (n > 8) n = 8;
+    self->nbuiltin = n;
+    for (i = 0; i < 8; i++) self->live[i] = 1;
+    for (i = 0; i < n; i++) self->live[i] = (live && !live[i]) ? 0 : 1;
+    self->ready = 1;
+}
+
+void set_builtin_headers(int *bunit, const char **bhead, int n)
+{
+    int i;
+
+    if (n > 8) n = 8;
+    self->nbhead = n;
+    for (i = 0; i < n; i++) {
+        self->bunit[i] = bunit ? bunit[i] : -1;
+        self->bhead[i] = bhead ? bhead[i] : "";
+    }
+}
+
+void shell_reset(void)
+{
+    self->nsrows = 0;
+    self->prog = 0;
+}
+
+int shell_add(int kind, int unit, int node, int aux,
+                            const char *text)
+{
+    return self->shell_add_stage(kind, unit, node, aux, 0, text);
+}
+
+int row_count(void)
+{
+    return self->nsrows;
+}
+
+int row_kind(int i)
+{
+    struct ct_lshellrow *r = lmod_row(self, i);
     return r ? r->kind : 0;
 }
 
-pub int lmod_plan_row_unit(int i)
+int row_unit(int i)
 {
-    struct ct_lshellrow *r = lmod_row(i);
+    struct ct_lshellrow *r = lmod_row(self, i);
     return r ? r->unit : -1;
 }
 
-pub int lmod_plan_row_node(int i)
+int row_node(int i)
 {
-    struct ct_lshellrow *r = lmod_row(i);
+    struct ct_lshellrow *r = lmod_row(self, i);
     return r ? r->node : 0;
 }
 
-pub int lmod_plan_row_aux(int i)
+int row_aux(int i)
 {
-    struct ct_lshellrow *r = lmod_row(i);
+    struct ct_lshellrow *r = lmod_row(self, i);
     return r ? r->aux : 0;
 }
 
-pub int lmod_plan_row_hdr(int i)
+int row_hdr(int i)
 {
-    struct ct_lshellrow *r = lmod_row(i);
+    struct ct_lshellrow *r = lmod_row(self, i);
     return r ? r->hdr : 0;
 }
 
-pub const char *lmod_plan_row_text(int i)
+const char *row_text(int i)
 {
-    struct ct_lshellrow *r = lmod_row(i);
+    struct ct_lshellrow *r = lmod_row(self, i);
     return r ? r->text : "";
 }
+
+void set_prog(int prog)
+{
+    self->prog = prog;
+}
+
+int prog(void)
+{
+    return self->prog;
+}
+
+void set_abi(int root, int *exports, int n)
+{
+    int i;
+
+    if (n < 0) n = 0;
+    if (n > 256) n = 256;
+    self->abi_root = root;
+    self->abi_n = n;
+    for (i = 0; i < n; i++)
+        self->abi_exports[i] = exports ? exports[i] : 0;
+}
+
+int abi_root(void)
+{
+    return self->abi_root;
+}
+
+int abi_n(void)
+{
+    return self->abi_n;
+}
+
+int abi_export(int i)
+{
+    if (i < 0 || i >= self->abi_n) return -1;
+    return self->abi_exports[i];
+}
+}
+
 
 /* S8 closeout: the map / model JSON rows. */
 /* ------------------------------------------------------------------------- */
@@ -628,43 +664,6 @@ pub struct LSpellRow *lmod_spell_row(int i)
     return ((struct LSpellRow *)g_lir.plan.sprows) + i;
 }
 
-pub void lmod_plan_set_prog(int prog)
-{
-    g_lir.plan.prog = prog;
-}
-
-pub int lmod_plan_prog(void)
-{
-    return g_lir.plan.prog;
-}
-
-pub void lmod_plan_set_abi(int root, int *exports, int n)
-{
-    int i;
-
-    if (n < 0) n = 0;
-    if (n > 256) n = 256;
-    g_lir.plan.abi_root = root;
-    g_lir.plan.abi_n = n;
-    for (i = 0; i < n; i++)
-        g_lir.plan.abi_exports[i] = exports ? exports[i] : 0;
-}
-
-pub int lmod_plan_abi_root(void)
-{
-    return g_lir.plan.abi_root;
-}
-
-pub int lmod_plan_abi_n(void)
-{
-    return g_lir.plan.abi_n;
-}
-
-pub int lmod_plan_abi_export(int i)
-{
-    if (i < 0 || i >= g_lir.plan.abi_n) return -1;
-    return g_lir.plan.abi_exports[i];
-}
 
 static int lir_type_kind(const char *s)
 {

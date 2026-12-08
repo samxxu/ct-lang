@@ -60,6 +60,7 @@ import emit::EmitInvariant;
 import emit::EmitHeader;
 import emit::DeclWriter;
 import lir::LModule;
+import lir::LModuleTypes::LModulePlan as LModulePlan;
 import lir::LModuleTypes::LSpellRow as LSpellRow;
 import emit::EmitWriters;
 import symbols::SymbolsTypeText;
@@ -233,13 +234,13 @@ impl ShellWriterOps for ShellWriter {
     }
 
     int shell_inc_rows( int u, int pos)     {
-        int nr = lir::lmod_plan_row_count(), r;
+        int nr = self->ctx->plan->row_count(), r;
 
         for (r = 0; r < nr; r++) {
-            if (lir::lmod_plan_row_kind(r) != LPS_INC) continue;
-            if (lir::lmod_plan_row_unit(r) != u) continue;
-            if (lir::lmod_plan_row_aux(r) != pos) continue;
-            fprintf(self->ctx->host->env.out, "%s\n", lir::lmod_plan_row_text(r));
+            if (self->ctx->plan->row_kind(r) != LPS_INC) continue;
+            if (self->ctx->plan->row_unit(r) != u) continue;
+            if (self->ctx->plan->row_aux(r) != pos) continue;
+            fprintf(self->ctx->host->env.out, "%s\n", self->ctx->plan->row_text(r));
         }
         return 0;
     }
@@ -291,7 +292,7 @@ impl ShellWriterOps for ShellWriter {
         self->ctx->host->gen.cbody = 0;
         /* LANG-29 S1 / B1: the type writer runs per unit; record which unit and
            which product so the ADT payload pre-emission places each shell once. */
-        lir::lmod_plan_set_shell(u, 0);
+        self->ctx->plan->set_shell(u, 0);
 
         /* SH-111: the same pre-emission assertion as compile mode, per unit. It
            runs before the banner, so a refusal leaves no half-written product. */
@@ -338,12 +339,12 @@ impl ShellWriterOps for ShellWriter {
                                             source::ct_stable_path(self->ctx->host->env.path));
 
         {
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->ctx->plan->row_count(), r;
             for (r = 0; r < nr; r++) {
                 const char *t;
-                if (lir::lmod_plan_row_kind(r) != LPS_PP
-                    || lir::lmod_plan_row_unit(r) != u) continue;
-                t = lir::lmod_plan_row_text(r);
+                if (self->ctx->plan->row_kind(r) != LPS_PP
+                    || self->ctx->plan->row_unit(r) != u) continue;
+                t = self->ctx->plan->row_text(r);
                 if ((self->ctx->host->modes.io_mask & 1)
                     && strcmp(t, "#include <stdio.h>") == 0) continue;
                 if ((self->ctx->host->modes.io_mask & 2)
@@ -405,25 +406,25 @@ impl ShellWriterOps for ShellWriter {
         if (emit_vtable_fwd(self->ctx->host, self->ctx->host->view.units[u].prog) != 0) return -1;
 
         {
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->ctx->plan->row_count(), r;
             for (r = 0; r < nr; r++) {
-                if (lir::lmod_plan_row_unit(r) != u) continue;
-                if (lir::lmod_plan_row_kind(r) == LPS_RAW) {
-                    if (self->emit_raw_text(lir::lmod_plan_row_node(r)) != 0) return -1;
-                } else if (lir::lmod_plan_row_kind(r) == LPS_TYPE) {
+                if (self->ctx->plan->row_unit(r) != u) continue;
+                if (self->ctx->plan->row_kind(r) == LPS_RAW) {
+                    if (self->emit_raw_text(self->ctx->plan->row_node(r)) != 0) return -1;
+                } else if (self->ctx->plan->row_kind(r) == LPS_TYPE) {
                     /* a `pub` type of a `.h.ct` unit is published by its header;
                        every other type is defined here. LANG-51: an opaque
                        (mixed-visibility) exported type is only a tag in the
                        header, so its full layout is defined here, in the one
                        `.c` that owns it. */
-                    if ((lir::lmod_plan_row_aux(r) & 1) && self->ctx->host->view.units[u].is_hdr) {
+                    if ((self->ctx->plan->row_aux(r) & 1) && self->ctx->host->view.units[u].is_hdr) {
                     struct AdtTable *w11_adt_485 = symbols::sym_adt(self->ctx->host->env.sym);
-                        int si_b = w11_adt_485->find_struct((*ast::arena_node(self->ctx->host->env.arena, lir::lmod_plan_row_node(r))).text2);
+                        int si_b = w11_adt_485->find_struct((*ast::arena_node(self->ctx->host->env.arena, self->ctx->plan->row_node(r))).text2);
                         if (!(si_b >= 0
                               && w11_adt_485->struct_mixed_vis(si_b)))
                             continue;
                     }
-                    if (self->decl->emit_type_decl(lir::lmod_plan_row_node(r), 0, 1) != 0)
+                    if (self->decl->emit_type_decl(self->ctx->plan->row_node(r), 0, 1) != 0)
                         return -1;
                 }
             }
@@ -443,12 +444,12 @@ impl ShellWriterOps for ShellWriter {
         if (self->emit_string_literals(self->ctx->host->view.units[u].prog) != 0) return -1;
 
         {
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->ctx->plan->row_count(), r;
             for (r = 0; r < nr; r++) {
-                if (lir::lmod_plan_row_kind(r) != LPS_PROTO
-                    || lir::lmod_plan_row_unit(r) != u
-                    || lir::lmod_plan_row_hdr(r) != 0) continue;
-                if (emit_proto(self->ctx->host, lir::lmod_plan_row_node(r)) != 0)
+                if (self->ctx->plan->row_kind(r) != LPS_PROTO
+                    || self->ctx->plan->row_unit(r) != u
+                    || self->ctx->plan->row_hdr(r) != 0) continue;
+                if (emit_proto(self->ctx->host, self->ctx->plan->row_node(r)) != 0)
                     return -1;
             }
         }
@@ -456,21 +457,21 @@ impl ShellWriterOps for ShellWriter {
 
         /* file-scope static assertions, after every type of this unit */
         {
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->ctx->plan->row_count(), r;
             for (r = 0; r < nr; r++)
-                if (lir::lmod_plan_row_kind(r) == LPS_SASSERT && lir::lmod_plan_row_unit(r) == u)
-                    if (emit_node(self->ctx->host, lir::lmod_plan_row_node(r), 0) != 0) return -1;
+                if (self->ctx->plan->row_kind(r) == LPS_SASSERT && self->ctx->plan->row_unit(r) == u)
+                    if (emit_node(self->ctx->host, self->ctx->plan->row_node(r), 0) != 0) return -1;
         }
 
         /* A `pub` global still needs its definition here (the header only
            declares it), and an `extern` global needs nothing at all. The
            initialiser may name a prototype emitted just above (D-6). */
         {
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->ctx->plan->row_count(), r;
             for (r = 0; r < nr; r++)
-                if (lir::lmod_plan_row_kind(r) == LPS_GLOBAL && lir::lmod_plan_row_unit(r) == u
-                    && !(lir::lmod_plan_row_aux(r) & 2))
-                    if (self->decl->emit_type_decl(lir::lmod_plan_row_node(r), 0, 1) != 0)
+                if (self->ctx->plan->row_kind(r) == LPS_GLOBAL && self->ctx->plan->row_unit(r) == u
+                    && !(self->ctx->plan->row_aux(r) & 2))
+                    if (self->decl->emit_type_decl(self->ctx->plan->row_node(r), 0, 1) != 0)
                         return -1;
         }
 
@@ -479,12 +480,12 @@ impl ShellWriterOps for ShellWriter {
         if (self->decl->emit_maps(u) != 0) return -1;
 
         {
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->ctx->plan->row_count(), r;
             for (r = 0; r < nr; r++) {
                 int fn;
-                if (lir::lmod_plan_row_kind(r) != LPS_FUNC || lir::lmod_plan_row_unit(r) != u) continue;
-                if (lir::lmod_plan_row_aux(r) & 1) continue;   /* a generic template */
-                fn = lir::lmod_plan_row_node(r);
+                if (self->ctx->plan->row_kind(r) != LPS_FUNC || self->ctx->plan->row_unit(r) != u) continue;
+                if (self->ctx->plan->row_aux(r) & 1) continue;   /* a generic template */
+                fn = self->ctx->plan->row_node(r);
                 /* the closure products of this function land above its definition */
                 if (self->decl->emit_closures((*ast::arena_node(self->ctx->host->env.arena, fn)).text2,
                                   (*ast::arena_node(self->ctx->host->env.arena, fn)).line) != 0)
@@ -521,12 +522,12 @@ impl ShellWriterOps for ShellWriter {
        driver's io mask or a unit prologue may have emitted them already. */
 
     int emit_line_seen( const char *line)     {
-        int nr = lir::lmod_plan_row_count(), r;
+        int nr = self->ctx->plan->row_count(), r;
 
         for (r = 0; r < nr; r++)
-            if (lir::lmod_plan_row_kind(r) == LPS_PP
-                && lir::lmod_plan_row_unit(r) == self->ctx->host->view.cur_unit
-                && strcmp(lir::lmod_plan_row_text(r), line) == 0)
+            if (self->ctx->plan->row_kind(r) == LPS_PP
+                && self->ctx->plan->row_unit(r) == self->ctx->host->view.cur_unit
+                && strcmp(self->ctx->plan->row_text(r), line) == 0)
                 return 1;
         return 0;
     }
@@ -564,17 +565,17 @@ impl ShellWriterOps for ShellWriter {
     }
 
     int emit_string_literals( int prog)     {
-        int nr = lir::lmod_plan_row_count(), r, any = 0;
-        int u = lir::lmod_plan_shell_u();
+        int nr = self->ctx->plan->row_count(), r, any = 0;
+        int u = self->ctx->plan->shell_u();
         (void)prog;
 
         /* S8 closeout: the literal table is a module-selected row set. */
         for (r = 0; r < nr; r++) {
             int n;
             const char *lit;
-            if (lir::lmod_plan_row_kind(r) != LPS_STRLIT) continue;
-            if (lir::lmod_plan_row_unit(r) != u) continue;
-            n = lir::lmod_plan_row_node(r);
+            if (self->ctx->plan->row_kind(r) != LPS_STRLIT) continue;
+            if (self->ctx->plan->row_unit(r) != u) continue;
+            n = self->ctx->plan->row_node(r);
             lit = ast::strpool_at( (int)(*ast::arena_node(self->ctx->host->env.arena, n)).num);
             if (!any) fputs("\n/* PH-80: immortal String literal headers */\n", self->ctx->host->env.out);
             fprintf(self->ctx->host->env.out,
@@ -605,12 +606,12 @@ impl ShellWriterOps for ShellWriter {
 
     int emit_generic_defs( int u)     {
         int i, t;
-        int nr = lir::lmod_plan_row_count(), r;
+        int nr = self->ctx->plan->row_count(), r;
         /* S8 closeout: which generic instances a product defines is a row. */
         for (r = 0; r < nr; r++) {
-            if (lir::lmod_plan_row_kind(r) != LPS_GINIT) continue;
-            if (lir::lmod_plan_row_unit(r) != u) continue;
-            i = lir::lmod_plan_row_node(r);
+            if (self->ctx->plan->row_kind(r) != LPS_GINIT) continue;
+            if (self->ctx->plan->row_unit(r) != u) continue;
+            i = self->ctx->plan->row_node(r);
             struct FnRegistry *w11_fns_147 = symbols::sym_fns(self->ctx->host->env.sym);
             t = w11_fns_147->fn_at(symbols::sym_fns(self->ctx->host->env.sym)->ginsts[i].func)->body;
             if (t < 0) continue;
@@ -1008,17 +1009,17 @@ impl ShellHeaderOps for ShellWriter {
 
 impl ShellHeaderWriteOps for ShellWriter {
     int header_layout_check( int u)     {
-        int nr = lir::lmod_plan_row_count(), r;
+        int nr = self->ctx->plan->row_count(), r;
         int ninst = 0;
         struct StructInst *ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&ninst);
 
         for (r = 0; r < nr; r++) {
             int si, fi;
             int nnode;
-            if (lir::lmod_plan_row_kind(r) != LPS_TYPE) continue;
-            if (lir::lmod_plan_row_unit(r) != u) continue;
-            if (!(lir::lmod_plan_row_aux(r) & 1)) continue;
-            nnode = lir::lmod_plan_row_node(r);
+            if (self->ctx->plan->row_kind(r) != LPS_TYPE) continue;
+            if (self->ctx->plan->row_unit(r) != u) continue;
+            if (!(self->ctx->plan->row_aux(r) & 1)) continue;
+            nnode = self->ctx->plan->row_node(r);
             if (nnode < 0 || nnode >= ast::arena_nnode(self->ctx->host->env.arena)) continue;
             if ((*ast::arena_node(self->ctx->host->env.arena, nnode)).kind != N_STRUCT) continue;
             struct AdtTable *w11_adt_503 = symbols::sym_adt(self->ctx->host->env.sym);
@@ -1112,10 +1113,10 @@ impl ShellHeaderWriteOps for ShellWriter {
             int fn, k;
             struct Fn *f;
             const char *leaf;
-            if (lir::lmod_plan_row_kind(r) != LPS_PROTO) continue;
-            if (lir::lmod_plan_row_unit(r) != u) continue;
-            if (lir::lmod_plan_row_hdr(r) != 1) continue;
-            fn = lir::lmod_plan_row_node(r);
+            if (self->ctx->plan->row_kind(r) != LPS_PROTO) continue;
+            if (self->ctx->plan->row_unit(r) != u) continue;
+            if (self->ctx->plan->row_hdr(r) != 1) continue;
+            fn = self->ctx->plan->row_node(r);
             struct FnRegistry *w11_fns_149 = symbols::sym_fns(self->ctx->host->env.sym);
             f = w11_fns_149->fn_at(fn);
             if (!f) continue;
@@ -1160,10 +1161,10 @@ impl ShellHeaderWriteOps for ShellWriter {
             const char *gtype;
             const char *gname;
             const char *leaf;
-            if (lir::lmod_plan_row_kind(r) != LPS_GLOBAL) continue;
-            if (lir::lmod_plan_row_unit(r) != u) continue;
-            if (!(lir::lmod_plan_row_aux(r) & 3)) continue;
-            gn = lir::lmod_plan_row_node(r);
+            if (self->ctx->plan->row_kind(r) != LPS_GLOBAL) continue;
+            if (self->ctx->plan->row_unit(r) != u) continue;
+            if (!(self->ctx->plan->row_aux(r) & 3)) continue;
+            gn = self->ctx->plan->row_node(r);
             if (gn < 0 || gn >= ast::arena_nnode(self->ctx->host->env.arena)) continue;
             if ((*ast::arena_node(self->ctx->host->env.arena, gn)).kind != N_GLOBAL) continue;
             gtype = (*ast::arena_node(self->ctx->host->env.arena, gn)).text;
@@ -1186,7 +1187,7 @@ impl ShellHeaderWriteOps for ShellWriter {
         char banner_path[4096];
         /* LANG-29 S1 / B1: this is the header writer; the instance shells a pub
            ADT needs may have to land in this header rather than the matching .c. */
-        lir::lmod_plan_set_shell(u, 1);
+        self->ctx->plan->set_shell(u, 1);
         /* LANG-50: refuse an exported by-value instance whose layout this header
            cannot carry, before any product line is written. */
         if (self->header_layout_check(u) != 0) return -1;
@@ -1216,32 +1217,32 @@ impl ShellHeaderWriteOps for ShellWriter {
         if (self->decl->emit_link_externs(self->ctx->host->view.units[u].prog, u) != 0) return -1;
 
         {
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->ctx->plan->row_count(), r;
             for (r = 0; r < nr; r++) {
-                if (lir::lmod_plan_row_unit(r) != u) continue;
+                if (self->ctx->plan->row_unit(r) != u) continue;
                 /* LANG-51: the complete-layout instance rows are interleaved with
                    the exported type rows, so a by-value field sees its instance
                    definition before the struct that embeds it. */
-                if (lir::lmod_plan_row_kind(r) == LPS_INST
-                    && lir::lmod_plan_row_hdr(r) == 1) {
-                    if (self->decl->inst_emit_one(lir::lmod_plan_row_node(r)) != 0)
+                if (self->ctx->plan->row_kind(r) == LPS_INST
+                    && self->ctx->plan->row_hdr(r) == 1) {
+                    if (self->decl->inst_emit_one(self->ctx->plan->row_node(r)) != 0)
                         return -1;
-                } else if (lir::lmod_plan_row_kind(r) == LPS_TYPE
-                           && (lir::lmod_plan_row_aux(r) & 1)) {
+                } else if (self->ctx->plan->row_kind(r) == LPS_TYPE
+                           && (self->ctx->plan->row_aux(r) & 1)) {
                     /* LANG-51 / D-037: a mixed-visibility exported type is opaque;
                        its header form is the tag `emit_struct_fwd` already wrote. */
                     {
                     struct AdtTable *w11_adt_508 = symbols::sym_adt(self->ctx->host->env.sym);
-                        int si_h = w11_adt_508->find_struct((*ast::arena_node(self->ctx->host->env.arena, lir::lmod_plan_row_node(r))).text2);
+                        int si_h = w11_adt_508->find_struct((*ast::arena_node(self->ctx->host->env.arena, self->ctx->plan->row_node(r))).text2);
                         if (si_h >= 0
                             && w11_adt_508->struct_mixed_vis(si_h))
                             continue;
                     }
-                    if (self->decl->emit_type_decl(lir::lmod_plan_row_node(r), 0, 1) != 0)
+                    if (self->decl->emit_type_decl(self->ctx->plan->row_node(r), 0, 1) != 0)
                         return -1;
-                } else if (lir::lmod_plan_row_kind(r) == LPS_GLOBAL
-                           && (lir::lmod_plan_row_aux(r) & 3)) {
-                    if (self->decl->emit_global_extern(lir::lmod_plan_row_node(r)) != 0)
+                } else if (self->ctx->plan->row_kind(r) == LPS_GLOBAL
+                           && (self->ctx->plan->row_aux(r) & 3)) {
+                    if (self->decl->emit_global_extern(self->ctx->plan->row_node(r)) != 0)
                         return -1;
                 }
             }
@@ -1254,12 +1255,12 @@ impl ShellHeaderWriteOps for ShellWriter {
            consumer's `delete` relies on; an impl written in another unit leaves
            the header silent, which is L48-2. */
         {
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->ctx->plan->row_count(), r;
             for (r = 0; r < nr; r++) {
-                if (lir::lmod_plan_row_kind(r) != LPS_DROP || lir::lmod_plan_row_unit(r) != u) continue;
+                if (self->ctx->plan->row_kind(r) != LPS_DROP || self->ctx->plan->row_unit(r) != u) continue;
                 struct AdtTable *w11_adt_510 = symbols::sym_adt(self->ctx->host->env.sym);
                 fprintf(self->ctx->host->env.out, "void ct_%s_Drop_drop(void *);\n",
-                        w11_adt_510->struct_at(lir::lmod_plan_row_node(r))->name);
+                        w11_adt_510->struct_at(self->ctx->plan->row_node(r))->name);
             }
         }
 
@@ -1269,12 +1270,12 @@ impl ShellHeaderWriteOps for ShellWriter {
         if (self->emit_struct_impls(u, 1) != 0) return -1;
 
         {
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->ctx->plan->row_count(), r;
             for (r = 0; r < nr; r++) {
-                if (lir::lmod_plan_row_kind(r) != LPS_PROTO
-                    || lir::lmod_plan_row_unit(r) != u
-                    || lir::lmod_plan_row_hdr(r) != 1) continue;
-                if (emit_proto(self->ctx->host, lir::lmod_plan_row_node(r)) != 0)
+                if (self->ctx->plan->row_kind(r) != LPS_PROTO
+                    || self->ctx->plan->row_unit(r) != u
+                    || self->ctx->plan->row_hdr(r) != 1) continue;
+                if (emit_proto(self->ctx->host, self->ctx->plan->row_node(r)) != 0)
                     return -1;
             }
         }
@@ -1671,13 +1672,13 @@ impl ShellCellOps for ShellWriter {
 
         ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&n);
         if (!ins) return 0;
-        nr = lir::lmod_plan_row_count();
+        nr = self->ctx->plan->row_count();
         for (r = 0; r < nr; r++) {
             int i;
             const char *ctype;
-            if (lir::lmod_plan_row_kind(r) != LPS_BOXHELP) continue;
-            if (lir::lmod_plan_row_unit(r) != u) continue;
-            i = lir::lmod_plan_row_node(r);
+            if (self->ctx->plan->row_kind(r) != LPS_BOXHELP) continue;
+            if (self->ctx->plan->row_unit(r) != u) continue;
+            i = self->ctx->plan->row_node(r);
             if (i < 0 || i >= n) continue;
             ctype = ins[i].ctype[0];
             fprintf(self->ctx->host->env.out,
@@ -1735,12 +1736,12 @@ impl ShellCellOps for ShellWriter {
 
         ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&n);
         if (!ins) return 0;
-        nr = lir::lmod_plan_row_count();
+        nr = self->ctx->plan->row_count();
         for (r = 0; r < nr; r++) {
             int i;
-            if (lir::lmod_plan_row_kind(r) != LPS_BOXPROTO) continue;
-            if (lir::lmod_plan_row_unit(r) != u) continue;
-            i = lir::lmod_plan_row_node(r);
+            if (self->ctx->plan->row_kind(r) != LPS_BOXPROTO) continue;
+            if (self->ctx->plan->row_unit(r) != u) continue;
+            i = self->ctx->plan->row_node(r);
             if (i < 0 || i >= n) continue;
             fprintf(self->ctx->host->env.out,
                     "static __attribute__((unused)) struct %s %s__new(%s *);\n",
@@ -1756,7 +1757,7 @@ impl ShellCellOps for ShellWriter {
     }
 
     int emit_adt_life_defs( int u)     {
-        int nrow = lir::lmod_plan_row_count();
+        int nrow = self->ctx->plan->row_count();
         int nr = lir::lmod_spell_count(), sr, r, j, f;
 
         /* D-033 / Q-7: the module layer spelled every retain / release body as
@@ -1766,9 +1767,9 @@ impl ShellCellOps for ShellWriter {
         for (sr = 0; sr < nrow; sr++) {
             struct LSpellRow *d;
             int adi, def = -1;
-            if (lir::lmod_plan_row_kind(sr) != LPS_ADTLIFE) continue;
-            if (lir::lmod_plan_row_unit(sr) != u) continue;
-            adi = lir::lmod_plan_row_node(sr);
+            if (self->ctx->plan->row_kind(sr) != LPS_ADTLIFE) continue;
+            if (self->ctx->plan->row_unit(sr) != u) continue;
+            adi = self->ctx->plan->row_node(sr);
             for (r = 0; r < nr; r++) {
                 struct LSpellRow *c = lir::lmod_spell_row(r);
                 if (!c || c->kind != LSP_ADTDEF || c->unit != u) continue;
@@ -1827,30 +1828,30 @@ impl ShellCellOps for ShellWriter {
     }
 
     int emit_struct_impls( int u, int header)     {
-        int nr = lir::lmod_plan_row_count(), r;
+        int nr = self->ctx->plan->row_count(), r;
 
         if (!header) {
             /* the compile-mode String entry declarations (module-selected) */
             for (r = 0; r < nr; r++) {
-                if (lir::lmod_plan_row_kind(r) != LPS_STRPROTO) continue;
-                if (lir::lmod_plan_row_unit(r) != u) continue;
-                if (lir::lmod_plan_row_aux(r) != 1) continue;
-                fputs(lir::lmod_plan_row_text(r), self->ctx->host->env.out);
+                if (self->ctx->plan->row_kind(r) != LPS_STRPROTO) continue;
+                if (self->ctx->plan->row_unit(r) != u) continue;
+                if (self->ctx->plan->row_aux(r) != 1) continue;
+                fputs(self->ctx->plan->row_text(r), self->ctx->host->env.out);
             }
             for (r = 0; r < nr; r++) {
-                if (lir::lmod_plan_row_kind(r) != LPS_INSTPROTO) continue;
-                if (lir::lmod_plan_row_unit(r) != u) continue;
-                if (self->inst_emit_elem_protos(lir::lmod_plan_row_node(r)) != 0)
+                if (self->ctx->plan->row_kind(r) != LPS_INSTPROTO) continue;
+                if (self->ctx->plan->row_unit(r) != u) continue;
+                if (self->inst_emit_elem_protos(self->ctx->plan->row_node(r)) != 0)
                     return -1;
             }
         }
         for (r = 0; r < nr; r++) {
             int ki, ii;
-            if (lir::lmod_plan_row_kind(r) != LPS_IMPL) continue;
-            if (lir::lmod_plan_row_unit(r) != u) continue;
-            if (lir::lmod_plan_row_hdr(r) != header) continue;
-            ki = lir::lmod_plan_row_node(r);
-            ii = lir::lmod_plan_row_aux(r);
+            if (self->ctx->plan->row_kind(r) != LPS_IMPL) continue;
+            if (self->ctx->plan->row_unit(r) != u) continue;
+            if (self->ctx->plan->row_hdr(r) != header) continue;
+            ki = self->ctx->plan->row_node(r);
+            ii = self->ctx->plan->row_aux(r);
             if (header) {
                 /* the pub template's exported method prototypes */
                 {
@@ -1867,9 +1868,9 @@ impl ShellCellOps for ShellWriter {
         }
         if (!header) {
             for (r = 0; r < nr; r++) {
-                if (lir::lmod_plan_row_kind(r) != LPS_INSTHELP) continue;
-                if (lir::lmod_plan_row_unit(r) != u) continue;
-                if (self->inst_emit_elem_helpers(lir::lmod_plan_row_node(r)) != 0)
+                if (self->ctx->plan->row_kind(r) != LPS_INSTHELP) continue;
+                if (self->ctx->plan->row_unit(r) != u) continue;
+                if (self->inst_emit_elem_helpers(self->ctx->plan->row_node(r)) != 0)
                     return -1;
             }
         }
@@ -1880,13 +1881,13 @@ impl ShellCellOps for ShellWriter {
 
 impl ShellGlueOps for ShellWriter {
     int emit_struct_insts( int u, int header)     {
-        int nr = lir::lmod_plan_row_count(), r;
+        int nr = self->ctx->plan->row_count(), r;
 
         for (r = 0; r < nr; r++) {
-            if (lir::lmod_plan_row_kind(r) != LPS_INST) continue;
-            if (lir::lmod_plan_row_unit(r) != u) continue;
-            if (lir::lmod_plan_row_hdr(r) != header) continue;
-            if (self->decl->inst_emit_one(lir::lmod_plan_row_node(r)) != 0)
+            if (self->ctx->plan->row_kind(r) != LPS_INST) continue;
+            if (self->ctx->plan->row_unit(r) != u) continue;
+            if (self->ctx->plan->row_hdr(r) != header) continue;
+            if (self->decl->inst_emit_one(self->ctx->plan->row_node(r)) != 0)
                 return -1;
         }
         return 0;

@@ -171,6 +171,11 @@ pub struct EmitEnv {
     FILE *out;
     const char *path;
     const char *version;
+    /* REF-3 O6 S3: the module plan is injected once by `ct_emit_bind`, so an
+       emitter method reads `self->env.plan->row_count()` instead of a
+       cross-unit free accessor. The field lives in the env record, not on
+       `Emitter`, so the W5 12-field ceiling is unchanged. */
+    struct LModulePlan *plan;
 }
 
 /* R5-2/view: one field group of the emitter state. */

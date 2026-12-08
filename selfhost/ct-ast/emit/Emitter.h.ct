@@ -53,6 +53,7 @@ import emit::EmitHeader;
 import emit::DeclWriter;
 import emit::ShellWriter;
 import lir::LModule;
+import lir::LModuleTypes::LModulePlan as LModulePlan;
 
 /* S8 shell plan row kinds (mirror of backend/lir/LModule.h.ct; a macro does
    not cross a unit, tools/limits_sync.py does not check these). */
@@ -958,7 +959,7 @@ impl EmitOps for Emitter {
         self->fails.failline = 0;
         self->fails.failcol = 0;
         self->view.cur_unit = -1;
-        lir::lmod_plan_set_shell(-1, 0);
+        self->env.plan->set_shell(-1, 0);
         /* SH-111: assert the lowering invariants before the first byte is
            written. A legal program cannot fail this; a failure means the
            parser/lowering built an AST the emitter's contract does not cover. */
@@ -975,12 +976,12 @@ impl EmitOps for Emitter {
         /* compile mode is one file: the parser's prefix is this file's */
         self->gen.gprefix = symbols::sym_scope(self->env.sym)->ns;
         {
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->env.plan->row_count(), r;
             for (r = 0; r < nr; r++) {
                 const char *t;
-                if (lir::lmod_plan_row_kind(r) != LPS_PP
-                    || lir::lmod_plan_row_unit(r) != -1) continue;
-                t = lir::lmod_plan_row_text(r);
+                if (self->env.plan->row_kind(r) != LPS_PP
+                    || self->env.plan->row_unit(r) != -1) continue;
+                t = self->env.plan->row_text(r);
                 if ((self->modes.io_mask & 1)
                     && strcmp(t, "#include <stdio.h>") == 0) continue;
                 if ((self->modes.io_mask & 2)
@@ -1049,13 +1050,13 @@ impl EmitOps for Emitter {
            initialiser may name a function of this unit (`int (*gp)(int) = plus;`)
            and C needs that declaration in scope (D-6). */
         {
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->env.plan->row_count(), r;
             for (r = 0; r < nr; r++) {
-                if (lir::lmod_plan_row_unit(r) != -1) continue;
-                if (lir::lmod_plan_row_kind(r) == LPS_RAW) {
-                    if (sw.emit_raw_text(lir::lmod_plan_row_node(r)) != 0) return -1;
-                } else if (lir::lmod_plan_row_kind(r) == LPS_TYPE) {
-                    if (dw.emit_type_decl(lir::lmod_plan_row_node(r), 0, 1) != 0) return -1;
+                if (self->env.plan->row_unit(r) != -1) continue;
+                if (self->env.plan->row_kind(r) == LPS_RAW) {
+                    if (sw.emit_raw_text(self->env.plan->row_node(r)) != 0) return -1;
+                } else if (self->env.plan->row_kind(r) == LPS_TYPE) {
+                    if (dw.emit_type_decl(self->env.plan->row_node(r), 0, 1) != 0) return -1;
                 }
             }
         }
@@ -1067,12 +1068,12 @@ impl EmitOps for Emitter {
            defined by the type pass above. (The same prototypes reappear with
            the unit bodies, exactly as the pre-SH-120 output did.) */
         {
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->env.plan->row_count(), r;
             for (r = 0; r < nr; r++) {
                 const char *t;
-                if (lir::lmod_plan_row_kind(r) != LPS_STRPROTO
-                    || lir::lmod_plan_row_unit(r) != -1) continue;
-                t = lir::lmod_plan_row_text(r);
+                if (self->env.plan->row_kind(r) != LPS_STRPROTO
+                    || self->env.plan->row_unit(r) != -1) continue;
+                t = self->env.plan->row_text(r);
                 /* CQ-7: record the pair so the instance forward pass and the
                    inherent-method pass print no second copy in this TU. */
                 if (strstr(t, "ct_String_retain")) {
@@ -1107,12 +1108,12 @@ impl EmitOps for Emitter {
            free function declared earlier in the unit, and C needs the prototype
            in scope at the call site. The module layer selected the rows. */
         {
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->env.plan->row_count(), r;
             for (r = 0; r < nr; r++) {
-                if (lir::lmod_plan_row_kind(r) != LPS_PROTO
-                    || lir::lmod_plan_row_unit(r) != -1
-                    || lir::lmod_plan_row_hdr(r) != 0) continue;
-                if (emit_proto(self, lir::lmod_plan_row_node(r)) != 0)
+                if (self->env.plan->row_kind(r) != LPS_PROTO
+                    || self->env.plan->row_unit(r) != -1
+                    || self->env.plan->row_hdr(r) != 0) continue;
+                if (emit_proto(self, self->env.plan->row_node(r)) != 0)
                     return -1;
             }
         }
@@ -1121,18 +1122,18 @@ impl EmitOps for Emitter {
         /* A file-scope `_Static_assert` lands here: after every type, so an
            assertion about a struct or enum declared above it still resolves. */
         {
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->env.plan->row_count(), r;
             for (r = 0; r < nr; r++)
-                if (lir::lmod_plan_row_kind(r) == LPS_SASSERT && lir::lmod_plan_row_unit(r) == -1)
-                    if (emit_node(self, lir::lmod_plan_row_node(r), 0) != 0) return -1;
+                if (self->env.plan->row_kind(r) == LPS_SASSERT && self->env.plan->row_unit(r) == -1)
+                    if (emit_node(self, self->env.plan->row_node(r), 0) != 0) return -1;
         }
 
         {
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->env.plan->row_count(), r;
             for (r = 0; r < nr; r++)
-                if (lir::lmod_plan_row_kind(r) == LPS_GLOBAL && lir::lmod_plan_row_unit(r) == -1
-                    && !(lir::lmod_plan_row_aux(r) & 2))
-                    if (dw.emit_type_decl(lir::lmod_plan_row_node(r), 0, 1) != 0)
+                if (self->env.plan->row_kind(r) == LPS_GLOBAL && self->env.plan->row_unit(r) == -1
+                    && !(self->env.plan->row_aux(r) & 2))
+                    if (dw.emit_type_decl(self->env.plan->row_node(r), 0, 1) != 0)
                         return -1;
         }
 
@@ -1141,13 +1142,13 @@ impl EmitOps for Emitter {
         if (dw.emit_maps(-1) != 0) return -1;
 
         {
-            int nr = lir::lmod_plan_row_count(), r;
+            int nr = self->env.plan->row_count(), r;
             for (r = 0; r < nr; r++) {
                 int fn;
-                if (lir::lmod_plan_row_kind(r) != LPS_FUNC || lir::lmod_plan_row_unit(r) != -1) continue;
+                if (self->env.plan->row_kind(r) != LPS_FUNC || self->env.plan->row_unit(r) != -1) continue;
                 /* a generic template has no C body of its own (Phase 26) */
-                if (lir::lmod_plan_row_aux(r) & 1) continue;
-                fn = lir::lmod_plan_row_node(r);
+                if (self->env.plan->row_aux(r) & 1) continue;
+                fn = self->env.plan->row_node(r);
                 if (dw.emit_closures((*ast::arena_node(self->env.arena, fn)).text2,
                                   (*ast::arena_node(self->env.arena, fn)).line) != 0)
                     return -1;
@@ -1426,6 +1427,7 @@ void ct_emit_bind(void *arena, void *sym, void *ty, void *lex,
     g_emit.env.ty = (struct TypeCheck *)ty;
     g_emit.env.lex = (struct Lexer *)lex;
     g_emit.env.version = version;
+    g_emit.env.plan = lir::lmod_plan_get();
     g_emit.abi.outdir = outdir;
     g_emit.abi.prog = prog;
     /* the vptr writer follows the emitter's output stream, which changes per

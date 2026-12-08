@@ -5781,13 +5781,13 @@ impl EmitFuncOps for ct_EmitFunc {
         /* Phase 39 R4: exactly one visibility attribute on each root
            export definition; non-exports stay hidden by the compiler flag. */
         if (ct_host->abi.abi_mode && *ct_host->abi.abi_mode
-            && ct_host->view.cur_unit == lir::lmod_plan_abi_root()
+            && ct_host->view.cur_unit == ct_host->env.plan->abi_root()
             && (*ast::arena_node(ct_host->env.arena, n)).d == 1) {
             /* S8 emitter contract: the export set (and therefore the symbol that
                carries default visibility) is plan data. */
-            int ai, an = lir::lmod_plan_abi_n();
+            int ai, an = ct_host->env.plan->abi_n();
             for (ai = 0; ai < an; ai++) {
-                int fi = lir::lmod_plan_abi_export(ai);
+                int fi = ct_host->env.plan->abi_export(ai);
                 if (fi < 0) continue;
                 struct FnRegistry *w11_fns_146 = symbols::sym_fns(ct_host->env.sym);
                 if (strcmp(w11_fns_146->fn_at(fi)->cname,

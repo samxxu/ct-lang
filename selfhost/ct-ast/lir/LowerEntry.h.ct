@@ -26,6 +26,7 @@ import tir::TGraph;
 import tir::Verifier;
 import lir::Lower;
 import lir::LModule;
+import lir::LModuleTypes::LModulePlan as LModulePlan;
 
 namespace lir;
 
@@ -85,26 +86,26 @@ void ct_lower_entry_report_printed(void)
 pub void ct_lower_entry_plan_reset(void);
 void ct_lower_entry_plan_reset(void)
 {
-    lmod_plan_shell_reset();
+    lmod_plan_get()->shell_reset();
     lmod_spell_reset();
 }
 
 pub void ct_lower_entry_plan_set_live(int *live, int n);
 void ct_lower_entry_plan_set_live(int *live, int n)
 {
-    lmod_plan_set_live(live, n);
+    lmod_plan_get()->set_live(live, n);
 }
 
 pub void ct_lower_entry_plan_set_builtin_headers(int *bunit, const char **bhead, int n);
 void ct_lower_entry_plan_set_builtin_headers(int *bunit, const char **bhead, int n)
 {
-    lmod_plan_set_builtin_headers(bunit, bhead, n);
+    lmod_plan_get()->set_builtin_headers(bunit, bhead, n);
 }
 
 pub void ct_lower_entry_plan_set_abi(int root, int *exports, int n);
 void ct_lower_entry_plan_set_abi(int root, int *exports, int n)
 {
-    lmod_plan_set_abi(root, exports, n);
+    lmod_plan_get()->set_abi(root, exports, n);
 }
 
 /* -- the TIR shadow seam (R6-2c S5) -------------------------------------- */
