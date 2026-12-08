@@ -2,28 +2,25 @@
 
 > 任何时刻只允许一个工作流修改 `selfhost/ct-ast/**`、`test/ast/**`、goldens 或 seed。
 > 只读审计/ADR/清单可以并行；源码修改必须按本队列串行。
-> `v1.3.6` / `v1.3.7` / `v1.3.8` / `v1.4.0` 均已发布或已交付；本队列从 `v1.4.1` 开始；REF-4 R4-4 顺延。
+> `v1.3.6` / `v1.3.7` / `v1.3.8` / `v1.4.0` 均已发布或已交付；本队列从 CORE-STR 开始；v1.4.1 顺延一天，REF-4 R4-4 顺延。
 
 | 顺序 | 窗口 | 工作流 | 写不写源码 | 说明 |
 | ---: | --- | --- | --- | --- |
-| 并行 | 2026-12-08 ～ 12-09 | REF-4 R4-0 | 不写 | `pub` 声明清单：文件、签名、有无同文件定义、属性/文档、ABI-only |
-| 并行 | 2026-12-09 ～ 12-10 | REF-4 R4-1 | 不写 | S2 验证（`.h` 导出来源、跨 unit 符号表、`.abi.h`/hash）；硬闸门 |
-| 并行 | 2026-12-09 ～ 12-20 | THREAD-1 | 部分 | T0/T2 文档；T1 测试；T3 源码只占 12-19～20 |
-| 并行 | 2026-12-09 ～ 12-24 | CQ-1 | 不写 selfhost | 只改 `tools/`/CI；不与源码窗口混批 |
-| 1 | 2026-12-09 ～ 12-20 | `v1.4.1` JSON P-4 fixes | 写 | SH-143 → SH-144 → SH-145；SH-147 12-19..20 |
-| 2 | 2026-12-21 ～ 12-23 | JSON P-4 rerun + G-22/SH-149 | 不写 Ct | P-4 外部；G-22 只读验证 |
+| 0 | 2026-12-09 | CORE-STR `Str` 工厂 | 写 core | `from_char_str` / `from_bytes` / `CharStr.to_str`；`ct_str_view` 收口 |
+| 1 | 2026-12-10 ～ 12-21 | `v1.4.1` JSON P-4 fixes | 写 selfhost | SH-143 → SH-144 → SH-145；SH-147 12-20..21 |
+| 并行 | 2026-12-09 ～ 12-20 | THREAD-1 | 部分 | T0/T2 文档；T1 测试；T3 源码条件项 |
+| 并行 | 2026-12-09 ～ 12-24 | CQ-1 | 不写 selfhost | 只改 `tools/`/CI |
+| 2 | 2026-12-22 ～ 12-24 | JSON P-4 rerun + G-22/SH-149 | 不写 Ct | P-4 外部；G-22 只读验证 |
 | 2b | 2026-12-24 | SH-146 / SH-148 / G-15 | 不写代码 | R4 设计、R6 口径、借用契约文档 |
-| 3 | 2026-12-21 ～ 12-31 | REF-4 R4-4 | 写 | 顺延；每批独立提交 |
-| 1 | 2026-12-11 ～ 12-16 | REF-4 R4-2 | 写 | `CallTemps.h.ct` 样板：删 7 个重复 `pub` 声明；生成 `.h` 仍有 7 原型 |
-| 2 | 2026-12-17 ～ 12-18 | REF-4 R4-3 | 写 | `TBuilder` static 样板；互递归/前向引用保留 |
-| 3 | 2026-12-21 ～ 12-31 | REF-4 R4-4 | 写 | 按 unit 分批清理；每批独立提交/回退 |
-| 4 | 2027-01-04 ～ 01-05 | REF-4 R4-5 | 写 | 收口：seed、check-ast、goldens；无 ABI 变化 |
+| 3 | 2026-12-22 ～ 12-31 | REF-4 R4-4 | 写 selfhost | 按 unit 分批；每批独立提交/回退 |
+| 4 | 2027-01-04 ～ 01-05 | REF-4 R4-5 | 写 selfhost | 收口：seed、check-ast、goldens；无 ABI 变化 |
 | 并行 | 2027-01-04 ～ 01-05 | REF-3 O2 设计 | 不写 | `AmalgamWriter` 边界/协作者/回退；设计签字才开 O2 |
-| 5 | 2027-01-06 ～ 01-08 | REF-3 O2 | 写 | `RuntimeAmalgam` → `AmalgamWriter`；逐字节 |
-| 6 | 2027-01-11 ～ 01-20 | REF-3 O3 | 写 | `EmitEntry`/`EmitDecl`/`EmitShell` → writer 对象；清 `g_plan` |
-| 7 | 2027-01-21 ～ 01-27 | REF-3 O4 | 写 | `TBuilder` → 对象方法 + 子 builder |
-| 8 | 2027-01-28 ～ 02-10 | REF-3 O5 | 写 | `Expr`/`Parser`/`Stmt`；内含 3 片，片间可回退 |
-| 9 | 2027-02-11 ～ 02-24 | REF-3 O6 | 写 | `EmitWriters`/`Module`；内含 2 片，片间可回退 |
+| 5 | 2027-01-06 ～ 01-08 | REF-3 O2 | 写 selfhost | `RuntimeAmalgam` → `AmalgamWriter`；逐字节 |
+| 6 | 2027-01-11 ～ 01-20 | REF-3 O3 | 写 selfhost | `EmitEntry`/`EmitDecl`/`EmitShell`；清 `g_plan` |
+| 7 | 2027-01-21 ～ 01-27 | REF-3 O4 | 写 selfhost | `TBuilder` → 对象方法 + 子 builder |
+| 8 | 2027-01-28 ～ 02-10 | REF-3 O5 | 写 selfhost | `Expr`/`Parser`/`Stmt`；内含 3 片 |
+| 9 | 2027-02-11 ～ 02-24 | REF-3 O6 | 写 selfhost | `EmitWriters`/`Module`；内含 2 片 |
+
 
 ## 规则
 
