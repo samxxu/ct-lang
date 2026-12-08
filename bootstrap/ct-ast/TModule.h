@@ -354,6 +354,7 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+int ct_tir_tmod_type(struct tir_TModule *, const char *, int);
 struct tir_TModule * ct_tir_tmod_get(void);
 struct tir_TirStats * ct_tir_tmod_stats(struct tir_TModule *);
 struct tir_TirFiles * ct_tir_tmod_files(struct tir_TModule *);
@@ -363,9 +364,10 @@ struct tir_TirAdt * ct_tir_tmod_adt(struct tir_TModule *);
 struct tir_TGraph * ct_tir_tmod_graph(struct tir_TModule *);
 void ct_tir_tmod_mark(struct tir_TModule *, struct tir_ct_tmark *);
 int ct_tir_tmod_file(struct tir_TModule *, const char *);
-int ct_tir_tmod_type(struct tir_TModule *, const char *, int);
 int ct_tir_tmod_type_void(struct tir_TModule *);
 const char * ct_tir_tmod_cspell(struct tir_TModule *, int);
+int ct_tir_tmod_has_free_param(struct tir_TModule *, int);
+int ct_tir_tmod_spelling_free(const char *);
 int ct_tir_tmod_new_unit(struct tir_TModule *, const char *, const char *, int, int);
 int ct_tir_tmod_unit_add_import(struct tir_TModule *, int, const char *);
 int ct_tir_tmod_unit_add_decl(struct tir_TModule *, int, int);
@@ -396,7 +398,5 @@ int ct_tir_tmod_add_root(struct tir_TModule *, int, int, const char *);
 int ct_tir_tmod_graph_node(struct tir_TModule *, int, int);
 int ct_tir_tmod_graph_edge(struct tir_TModule *, int, int, int, const char *, int);
 void ct_tir_tmod_report(struct tir_TModule *, const char *, double);
-int ct_tir_tmod_has_free_param(struct tir_TModule *, int);
-int ct_tir_tmod_spelling_free(const char *);
 
 #endif

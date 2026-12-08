@@ -331,60 +331,7 @@ static int tir_type_kind(const char *s, int free_param)
     return TY_PRIM;
 }
 
-pub struct TModule *tmod_get(void);
-pub struct TirStats *tmod_stats(struct TModule *self);
-pub struct TirFiles *tmod_files(struct TModule *self);
-pub struct TirPools *tmod_pools(struct TModule *self);
-pub struct TirBody *tmod_body(struct TModule *self);
-pub struct TirAdt *tmod_adt(struct TModule *self);
-pub struct TGraph *tmod_graph(struct TModule *self);
-pub void tmod_mark(struct TModule *self, struct ct_tmark *out);
-pub int tmod_file(struct TModule *self, const char *path);
 pub int tmod_type(struct TModule *self, const char *spelling, int in_template);
-pub int tmod_type_void(struct TModule *self);
-pub const char *tmod_cspell(struct TModule *self, int tid);
-pub int tmod_new_unit(struct TModule *self, const char *name, const char *ns,
-                      int kind, int prog);
-pub int tmod_unit_add_import(struct TModule *self, int unit, const char *name);
-pub int tmod_unit_add_decl(struct TModule *self, int unit, int decl);
-pub int tmod_new_decl(struct TModule *self, int kind, const char *name,
-                      int file, struct Pos srcpos, int unit);
-pub int tmod_decl_add_param(struct TModule *self, int decl, int type);
-pub int tmod_decl_add_trait(struct TModule *self, int decl, int trait);
-pub int tmod_new_expr(struct TModule *self, int kind, int file, struct Pos srcpos);
-pub int tmod_expr_add_kid(struct TModule *self, int expr, int kid);
-pub int tmod_new_stmt(struct TModule *self, int kind, int file, struct Pos srcpos,
-                      int scope);
-pub int tmod_stmt_add_kid(struct TModule *self, int stmt, int kid);
-pub int tmod_new_scope(struct TModule *self, int parent, int kind);
-pub int tmod_scope_add_var(struct TModule *self, int scope, const char *name,
-                           int type, int ownkind, int decl, int is_param);
-pub int tmod_scope_add_cleanup(struct TModule *self, int scope, int kind, int body,
-                               int on_error, int file, struct Pos srcpos);
-pub int tmod_new_inst(struct TModule *self, int tmpl, int unit);
-pub int tmod_inst_add_arg(struct TModule *self, int inst, int type);
-pub int tmod_inst_add_member(struct TModule *self, int inst, int member);
-pub int tmod_new_member(struct TModule *self, int owner, const char *name,
-                        int type, int value, int line);
-pub int tmod_member_count(struct TModule *self, int owner);
-pub int tmod_new_struct(struct TModule *self, const char *name, int is_inst);
-pub int tmod_struct_add_use(struct TModule *self, int srow, const char *use);
-pub int tmod_struct_add_field(struct TModule *self, int srow, const char *name,
-                              const char *type, const char *dims);
-pub int tmod_find_struct(struct TModule *self, const char *name);
-pub int tmod_new_adt(struct TModule *self, const char *name, const char *full);
-pub int tmod_adt_add_variant(struct TModule *self, int adt, const char *name,
-                             const char *cname);
-pub int tmod_adt_add_field(struct TModule *self, int adt, int variant,
-                           const char *name, const char *type);
-pub int tmod_find_adt(struct TModule *self, const char *name);
-pub int tmod_add_root(struct TModule *self, int kind, int unit, const char *name);
-pub int tmod_graph_node(struct TModule *self, int kind, int id);
-pub int tmod_graph_edge(struct TModule *self, int from, int to, int kind,
-                        const char *key, int approximate);
-pub void tmod_report(struct TModule *self, const char *unit, double ms);
-pub int tmod_has_free_param(struct TModule *self, int tid);
-pub int tmod_spelling_free(const char *s);
 
 pub struct TModule *tmod_get(void)
 {
