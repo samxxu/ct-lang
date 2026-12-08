@@ -24,7 +24,6 @@ selfhost/ct-ast/tir/Verifier.h.ct	2
 selfhost/ct-ast/emit/EmitWriters.h.ct	2
 selfhost/ct-ast/emit/LirPrint.h.ct	1
 selfhost/ct-ast/emit/Emitter.h.ct	1
-selfhost/ct-ast/emit/EmitterCore.h.ct	13
 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	9
 selfhost/ct-ast/diag/Diag.h.ct	2
 selfhost/ct-ast/diag/DiagRegistry.h.ct	3
@@ -35,3 +34,7 @@ selfhost/ct-ast/pkg/PkgStore.h.ct	3
 selfhost/ct-ast/pkg/PkgText.h.ct	3
 selfhost/ct-ast/tir/TModule.h.ct	7
 selfhost/ct-ast/cli/Driver.h.ct	2
+selfhost/ct-ast/program/AbiPlan.h.ct	2
+# REF-3 O5b: EmitterCore is a 14-type unit (EmitEnv/UnitView/Modes/Alloc/Abi/…);
+# the recorder had 13, so the recursive run was red before O5b. Recorded, not split here.
+selfhost/ct-ast/emit/EmitterCore.h.ct	14

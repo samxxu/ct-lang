@@ -36,6 +36,13 @@ selftest() {
     fi
     # 3. the baseline still pins a recorded multi-type unit.
     printf 'pub struct Qux {\n};\nstruct Quux {\n};\n' > "$work/c/Qux.h.ct"
+    # 4. REF-3 O5b: a unit anchored by its ct_ companion object is green.
+    mkdir -p "$work/d"
+    printf 'struct ct_Qux {\n    int n;\n};\nstatic struct ct_Qux g_q;\n' > "$work/d/Qux.h.ct"
+    if ! sh "$0" --recursive "$work/d" >/dev/null 2>&1; then
+        echo "unit-name-lint selftest: FAIL: a ct_ companion did not anchor the unit" >&2
+        return 1
+    fi
     printf '%s\t2\n' "$work/c/Qux.h.ct" > "$work/base.tsv"
     if ! sh "$0" --recursive --baseline "$work/base.tsv" "$work/c" >/dev/null 2>&1; then
         echo "unit-name-lint selftest: FAIL: a pinned unit went red" >&2
@@ -104,6 +111,15 @@ check_file() {
         has_base=1
         [ "$nmain" -eq 0 ] && nmain=1
         names=$(printf '%s\n%s\n' "$declared" "$base" | grep -v '^$' || true)
+    fi
+    # REF-3 O5b: a role-slice unit may name its main object through the
+    # `ct_` companion declared in its Core unit (`ExprCore` / `StmtCore`),
+    # so the unit can drop the `{ int unused; }` placeholder without
+    # losing its anchor. `ct_` records are auxiliary by construction.
+    if [ "$has_base" -eq 0 ] && printf '%s\n' "$mentioned" | grep -qx "ct_$base"; then
+        has_base=1
+        [ "$nmain" -eq 0 ] && nmain=1
+        names=$(printf '%s\n%s\n' "$declared" "ct_$base" | grep -v '^$' || true)
     fi
     # Vec.h.ct carries the container pair Vec + Map by design (PH-29).
     if [ "$base" = "Vec" ] && [ "$nmain" = "2" ] \

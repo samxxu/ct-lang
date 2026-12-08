@@ -121,16 +121,16 @@ import grammar::ExprInstantiate;
 #define CT_EXPR_CLOSURE_HINT "tier 1: trait Op { int call(int x); } struct A { int n; } use Op; impl Op for A { int call(int x) { return x + self->n; } }"
 
 namespace grammar;
-/* A stateless unit: the type exists only because a unit file is
-   named after its main type. Nothing instantiates it. */
+/* REF-3 O5b: no `int unused` placeholder. The unit's object is
+   `ct_ExprTypeParse` (layout in ExprCore.h.ct so sibling units
+   see it; the instance and the methods live here). no-state: the
+   placeholder carried no state; the role's state belongs to the
+   companion and the shared host, not to a second namespace type. */
 
 /* S1a-0 C2p-3: a `My::Type` redirect for the generic reader (`core::Vec`).
    The target spelling is a pool text now, so a long qualifier is not cut at
    the old 160-byte static row. NULL means "no redirect pending". */
 static const char *g_expr_inst_override = 0;
-pub struct ExprTypeParse {
-    int unused;
-}
 
 /* S1a-0 C2p-3: `<tname><a[, b]>` as one pool text. The old canon/raw rows
    were 160 bytes, so a long template name was cut before it could become an

@@ -35,11 +35,11 @@ import grammar::TypeChk;
 #define T_PUNCT 4
 
 namespace grammar;
-/* A stateless unit: the type exists only because a unit file is
-   named after its main type. Nothing instantiates it. */
-pub struct ExprAdtCtor {
-    int unused;
-}
+/* REF-3 O5b: no `int unused` placeholder. The unit's object is
+   `ct_ExprAdtCtor` (layout in ExprCore.h.ct so sibling units see it; the
+   instance and the methods live here). no-state: the placeholder
+   carried no state; the role's state belongs to the companion and
+   the shared host, not to a second namespace type. */
 
 
 /* R3-1: the one host instance. File scope so the emitter writes the
