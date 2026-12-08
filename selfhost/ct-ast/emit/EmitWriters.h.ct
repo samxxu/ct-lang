@@ -176,7 +176,6 @@ struct EmitBuf;
 
 /* R5-2: forward declarations of the writer surface this unit exports. */
 pub int emit_node(struct Emitter *self, int n, int ind);
-pub int emit_field(struct Emitter *self, int n, int ind);
 pub int emit_inline(struct Emitter *self, int n);
 pub int emit_expr(struct Emitter *self, int n);
 pub int emit_outconv(struct Emitter *self, int n);
@@ -187,17 +186,12 @@ pub int emit_format(struct Emitter *self, int n);
 pub int emit_format_stmts(struct Emitter *self, int n, int ind);
 pub int emit_argtemp_stmts(struct Emitter *self, int n, int ind);
 pub int argtemp_index(struct Emitter *self, int n);
-pub int emit_type_name(struct Emitter *self, const char *type, const char *name);
 pub int emit_type_name_dims(struct Emitter *self, const char *type, const char *name, const char *dims);
-pub int emit_ref_arg(struct Emitter *self, int n);
-pub int emit_value_for(struct Emitter *self, const char *want, int n);
-pub int emit_cond(struct Emitter *self, int n);
 pub int emit_indent(struct Emitter *self, int n);
 pub int expr_unstable(struct Emitter *self, int n);
 pub int hoist_rvalue(struct Emitter *self, int n);
 pub int hoist_scan(struct Emitter *self, int n, int top);
 pub int emit_hoists(struct Emitter *self, int ind);
-pub int hoist_expr(struct Emitter *self, int n, int ind);
 /* SH-131 A3: statement lowering of conditional expressions that carry a
    `.format()` sink or an owning argument temporary. */
 pub int cond_has_hoist(struct Emitter *self, int n);
@@ -208,12 +202,7 @@ static int lower_value_into(struct Emitter *self, int n, const char *dest, int i
 static int leaf_assign(struct Emitter *self, int n, const char *dest, int ind, int as_bool);
 static const char *cond_result_ctype(struct Emitter *self, int n);
 static int lower_cond_to_var(struct Emitter *self, int n, int ind);
-pub int emit_raw_init(struct Emitter *self, int raw, const char *type, const char *dims, int assign);
-pub int emit_range_init(struct Emitter *self, int n);
-pub int emit_brace_init(struct Emitter *self, int n);
-pub int emit_map_brace_init(struct Emitter *self, int n);
 pub int node_mentions(struct Emitter *self, int n, const char *name);
-pub int unit_has_drop_impl(struct Emitter *self, int u, int si);
 pub int drop_visible(struct Emitter *self, int si);
 
 /* A stateless unit: a unit file is named after its main type. Nothing
@@ -1596,14 +1585,6 @@ pub struct EmitBuf {
     int cap;
 };
 
-/* exported prototypes: a pub callee may be defined after its caller */
-pub int eb_put(struct EmitBuf *b, const char *s, int n);
-pub int adt_row_for_emit(struct Emitter *self, const char *tag);
-pub int closure_var_lookup(struct Emitter *self, const char *name);
-pub int eb_int(struct EmitBuf *b, int v);
-pub int eb_put(struct EmitBuf *b, const char *s, int n);
-pub int eb_row(struct EmitBuf *b, int arm, const char *p, const char *end, int k);
-pub int eb_rows(struct EmitBuf *b, int arm, const char *p, const char *end, int k);
 pub int eb_str(struct EmitBuf *b, const char *s);
 pub int em_expr_addr(struct Emitter *self, int n, int nk);
 pub int em_expr_adtctor(struct Emitter *self, int n, int nk);
@@ -1636,7 +1617,6 @@ pub int em_expr_slice_range(struct Emitter *self, int n, int nk);
 pub int em_expr_str(struct Emitter *self, int n, int nk);
 pub int em_expr_tern(struct Emitter *self, int n, int nk);
 pub int em_expr_try(struct Emitter *self, int n, int nk);
-pub int em_try_stmts(struct Emitter *self, int n, int ind, char *out, int cap);
 pub int em_expr_unary(struct Emitter *self, int n, int nk);
 pub int em_expr_vaarg(struct Emitter *self, int n, int nk);
 pub int em_expr_var(struct Emitter *self, int n, int nk);
@@ -1689,13 +1669,9 @@ pub int emit_match_arm(struct Emitter *self, int arm, int ind, int k, int ptr);
 pub int emit_match_arm_ext(struct Emitter *self, int arm, int ind, int k, int set_matched);
 pub int emit_recipe(struct Emitter *e, struct MapTable *m, struct MapBind *b, int recv, int args, int at);
 pub int emit_recipe_impl(struct Emitter *e, struct MapTable *m, struct MapBind *b, int recv, int args, int at, int *actual, int *half);
-pub int ensure_reach(struct Emitter *self, int need);
 pub int fail_unknown_statement(struct Emitter *self, int nk);
-pub int map_actual_slots(struct Emitter *e, int n);
 pub int map_actual_span(struct Emitter *e, int recv, int args, int type_host, int idx, int *half);
-pub const char *map_copy_brackets(struct Emitter *e, const char *s);
 pub int map_emit_actual(struct Emitter *e, int n, int half);
-pub const char *map_param_type_text(struct Emitter *e, struct MapTable *m, struct MapBind *b, int i);
 pub int map_subst_arg(struct Emitter *e, const char *s, struct MapTable *m, struct MapBind *b, int *actual, int *half);
 pub int map_visible(struct Emitter *e, int i);
 pub int match_bind_emit(struct Emitter *self, int arm, int ind, int k);
@@ -1713,10 +1689,6 @@ pub const char *path_base_ptr(const char *p);
    `sb_reset` returns the collected rows to empty. */
 
 
-
-/* LANG-43: the value payloads whose scope exit releases the payload through
-   the type's own `release` / element protocol. */
-pub const char *emit_overload_suffix(struct Emitter *self, int impl_node, int m);
 
 /* SH-124 defense in depth: the parser refuses a non-scalar cast target before
    an N_CAST node exists, but the emitter must never print `(struct X)(…)` even
@@ -2825,6 +2797,7 @@ pub int eb_int(struct EmitBuf *b, int v)
     return eb_str(b, source::ct_scratch_fmt("%d", v));
 }
 
+/* exported prototypes: a pub callee may be defined after its caller */
 pub int eb_put(struct EmitBuf *b, const char *s, int n)
 {
     int need, ncap;
@@ -7608,6 +7581,8 @@ pub const char *path_base_ptr(const char *p)
 
 
 
+/* LANG-43: the value payloads whose scope exit releases the payload through
+   the type's own `release` / element protocol. */
 pub const char *emit_overload_suffix(struct Emitter *self, int impl_node, int m)
 {
     char *buf = 0;
