@@ -307,9 +307,6 @@ pub enum OwnDecision {
 
 #define OWN_CTX_RETURN 1
 
-pub int own_decide(struct OwnershipPlanner *op, int node, int ctx);
-pub int own_move_index(struct OwnershipPlanner *op);
-
 /* R6-4a / D-047 §3.1: the single return-place decision table. The two
    representations feed it through adapters that only classify: the AST
    adapter `sb_ret_place_unsafe` and the LIR adapter `lw_ret_unsafe_place`.
@@ -375,86 +372,41 @@ pub int own_ret_place_decide(struct OwnPlaceKind k, int a, int b)
 
 /* exported / forward prototypes: a callee may be defined after its caller */
 static int sb_scalar_text(const char *t);
-pub int sb_begin(struct ct_OwnHost *self, const char *method, const char *recv);
-pub void sb_clear(struct ct_OwnHost *self);
-pub void sb_reset(struct ct_OwnHost *self);
-/* SH-126 B4 O3: the narrow block / pending / row entry `EmitExpr` calls.
-   The state stays in this unit; the printer never names a `StrRetain` field. */
-pub int sb_funcbody_take(struct ct_OwnHost *self);
-pub int sb_branch_hold_take(struct ct_OwnHost *self);
-pub int sb_mark_n(struct ct_OwnHost *self);
-pub int sb_mark_ln(struct ct_OwnHost *self);
-pub void sb_block_push_pending(struct ct_OwnHost *self, int save_sb, int save_l);
-pub void sb_block_push_kind(struct ct_OwnHost *self, int save_sb, int save_l,
-                            int bk);
-pub void sb_block_leave(struct ct_OwnHost *self, int save_sb, int save_l,
-                        int holdblk);
-pub void sb_block_leave_plain(struct ct_OwnHost *self, int save_sb, int save_l);
-pub void sb_loop_pending(struct ct_OwnHost *self, int v);
-pub void sb_switch_pending(struct ct_OwnHost *self, int v);
-pub int sb_branch_hold_next(struct ct_OwnHost *self);
-pub void sb_branch_hold(struct ct_OwnHost *self, int v);
-pub int sb_method_begin(struct ct_OwnHost *self, const char *text);
-pub int sb_live_count(struct ct_OwnHost *self);
-pub int sb_own_row(struct ct_OwnHost *self, int i);
-pub void sb_own_row_set(struct ct_OwnHost *self, int i, int v);
-pub int sb_adrop_row(struct ct_OwnHost *self, int i);
-pub const char *sb_ltype_row(struct ct_OwnHost *self, int i);
 static int sb_expr_is_zero(struct ct_OwnHost *self, int e);
-pub int sb_assign(struct ct_OwnHost *self, int n, int ind);
 pub int sb_container_view(const char *method);
 static int sb_raw_zero_init(struct ct_OwnHost *self, int init);
-pub int sb_decl(struct ct_OwnHost *self, int n, int ind);
 pub const char *sb_expr_type_text(struct ct_OwnHost *self, int n);
-pub int sb_field_find(struct ct_OwnHost *self, int owner, const char *base, const char *field);
-pub void sb_field_if_merge(struct ct_OwnHost *self, struct FldSnap *pre, struct FldSnap *thn, struct FldSnap *els);
 pub int sb_field_key(struct ct_OwnHost *self, int lhs, const char **base,
                         const char **field, int *owner);
 pub int sb_field_loop_unsafe(struct ct_OwnHost *self, int owner);
 pub void sb_field_mark(struct ct_OwnHost *self, const char *base, const char *field, int owner);
 pub void sb_field_merge(struct ct_OwnHost *self, int keep_depth, int keep_ln);
-pub void sb_field_restore(struct ct_OwnHost *self, struct FldSnap *s);
-pub void sb_field_snap(struct ct_OwnHost *self, struct FldSnap *s);
 pub int sb_field_state(struct ct_OwnHost *self, int owner, const char *base, const char *field, int *maybe);
 pub int sb_find(struct ct_OwnHost *self, const char *name);
 pub int sb_is_place(struct ct_OwnHost *self, int n);
 pub int sb_is_tparam(struct ct_OwnHost *self, const char *raw);
-pub int sb_jump_base(struct ct_OwnHost *self, int is_cont);
-pub int sb_jump_release(struct ct_OwnHost *self, int ind, int is_cont);
 pub int sb_lfind(struct ct_OwnHost *self, const char *name);
 pub const char *sb_life_prefix_text(struct ct_OwnHost *self, const char *type);
 pub int sb_payload_autodrop_type(struct ct_OwnHost *self, const char *type);
 pub int sb_container_autodrop_type(struct ct_OwnHost *self, const char *type);
 pub int sb_value_autodrop_type(struct ct_OwnHost *self, const char *type);
 pub void sb_autodrop_clear_name(struct ct_OwnHost *self, const char *name);
-pub void sb_own_clear_name(struct ct_OwnHost *self, const char *name);
 pub void sb_autodrop_mark_expr(struct ct_OwnHost *self, int expr);
-pub void sb_autodrop_arg(struct ct_OwnHost *self, int expr);
 pub void sb_lpush(struct ct_OwnHost *self, const char *name, const char *type);
 pub void sb_mark_aggregate(struct ct_OwnHost *self, int decl);
 pub const char *sb_norm_own_type_text(struct ct_OwnHost *self, const char *t);
 pub const char *sb_norm_text(struct ct_OwnHost *self, const char *in);
-pub int sb_owning_struct_type(struct ct_OwnHost *self, const char *type);
 pub int sb_path_is(const char *path, const char *base, const char *field);
 pub void sb_push(struct ct_OwnHost *self, const char *name, const char *type, int own);
-pub int sb_push_params(struct ct_OwnHost *self, int first, int anon);
 pub const char *sb_raw_text(struct ct_OwnHost *self, int n);
 pub int sb_release_from(struct ct_OwnHost *self, int base, int skip, int ind);
-pub int sb_ret_mentions(struct ct_OwnHost *self, int expr, const char *name);
 pub int sb_ret_move(struct ct_OwnHost *self, int e);
-pub int sb_ret_release(struct ct_OwnHost *self, int expr, int view, int skip, int ind);
-pub int sb_retain_params(struct ct_OwnHost *self, int ind);
 pub int sb_rhs_fresh(struct ct_OwnHost *self, int n);
 pub int sb_snap_find(struct FldSnap *s, int owner, const char *path);
-pub int sb_container_glue_body(struct ct_OwnHost *self);
 static int sb_rhs_place(struct ct_OwnHost *self, int n);
-pub int sb_struct_assign_check(struct ct_OwnHost *self, int n);
 pub int sb_struct_decl_check(struct ct_OwnHost *self, int n);
 static int sb_ret_place_unsafe(struct ct_OwnHost *self, int n);
-pub int sb_struct_return_check(struct ct_OwnHost *self, int n);
 pub int sb_value_type_owns(struct ct_OwnHost *self, const char *type);
-pub const char *adt_base_type_text(struct ct_OwnHost *self, const char *type);
-pub int adt_own_kind(struct ct_OwnHost *self, const char *type, int depth);
 pub int adt_owns(struct ct_OwnHost *self, int adi, int depth);
 pub const char *base_type_text(const char *type);
 pub const char *emit_gsub_type_text(struct ct_OwnHost *self, const char *type);
@@ -539,6 +491,8 @@ pub int own_move_index(struct OwnershipPlanner *op)
     return op->ret_move;
 }
 
+/* SH-126 B4 O3: the narrow block / pending / row entry `EmitExpr` calls.
+   The state stays in this unit; the printer never names a `StrRetain` field. */
 /* The block / pending / row entry. Bodies are the ones `EmitExpr` carried
    inline; only the receiver and the unit changed (SH-126 B4 O3, segment ①). */
 pub int sb_funcbody_take(struct ct_OwnHost *self)
