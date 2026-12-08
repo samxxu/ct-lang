@@ -18,12 +18,6 @@ pub struct StrPool {
     int  cap;
 }
 
-pub struct StrPool *strpool_get(void);
-pub int  strpool_begin(void);
-pub int  strpool_put(int c);
-pub void strpool_end(void);
-pub const char *strpool_at(int off);
-
 /* The one process-lifetime pool, matching the old `Arena` field's lifetime. */
 static struct StrPool g_strpool;
 
