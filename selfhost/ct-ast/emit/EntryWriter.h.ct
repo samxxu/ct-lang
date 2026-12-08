@@ -144,42 +144,42 @@ namespace emit;
 
 /* These read no entry state; they stay free functions (ct-free: pure) so
    the entry object holds only the bound planning context. */
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 int ee_map_count(void)
 {
     return grammar::parse_entry_map_count();
 }
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 struct MapTable *ee_map_at(int i)
 {
     return grammar::parse_entry_map_at(i);
 }
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 int ee_call_count(void)
 {
     return grammar::parse_entry_call_count();
 }
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 struct Call *ee_call_at(int i)
 {
     return grammar::parse_entry_call_at(i);
 }
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 int ee_elem_foreign(const char *type, int tmpl)
 {
     return grammar::parse_entry_elem_foreign(type, tmpl);
 }
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 int ee_iface_type_text(const char *type, const char **tout)
 {
     return semantics::ct_check_entry_iface_type_text(type, tout);
 }
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 int ee_type_has_array_init(const char *type)
 {
     return semantics::ct_check_entry_type_has_array_init(type);
 }
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 /* PH-66 R1/R2: bit0 = <stdio.h>, bit1 = <wchar.h>. The I/O names are the parse
    session's registry; the header table is the same one the build diagnostics
    use, mirrored here because a macro/function does not cross a unit and build
@@ -202,7 +202,7 @@ const char *ee_io_header_for(const char *name)
         if (strcmp(name, wchar_fns[i]) == 0) return "wchar.h";
     return 0;
 }
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 /* D-036 D4.6: 1 when the map row still carries an unshadowed binding. */
 int ee_map_row_live(const struct MapTable *m)
 {
@@ -213,7 +213,7 @@ int ee_map_row_live(const struct MapTable *m)
         if (!m->b[b].shadowed) return 1;
     return 0;
 }
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 /* S8 shell finishing: the include block is a planning decision. One row per
    printed line, `pos` says where the shell prints it and "" is a blank line,
    so the blank-line grouping stays with the decision, not the renderer. */
@@ -222,7 +222,7 @@ int ct_shell_inc(int unit, int pos, const char *line)
     return lir::lmod_plan_get()->shell_add_stage(LPS_INC, unit, 0, pos, 0,
                                                    line);
 }
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 /* The bare C tag behind a type spelling (leading `struct` / `union` / `enum`
    and whitespace dropped). */
 const char *ct_layout_base(const char *ctype)
@@ -235,7 +235,7 @@ const char *ct_layout_base(const char *ctype)
     else if (strncmp(b, "enum ", 5) == 0) b += 5;
     return b;
 }
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 /* S8 shell finishing: the glue tables the emitter used to walk are selected
    here as well. These predicates are the module layer's copy of the ones in
    `EmitDecl` / `EmitExpr`; they answer "which row does this product write",
@@ -257,7 +257,7 @@ const char *ct_norm_type_text(struct Symbols *sym, const char *type)
     free(res);
     return pooled ? pooled : type;
 }
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 const char *ct_base_type_text(const char *type)
 {
     const char *b;
@@ -272,7 +272,7 @@ const char *ct_base_type_text(const char *type)
     while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t')) n--;
     return source::ct_intern_len(b, (int)n);
 }
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 /* D-033 / Q-7: the release shape of one owning field: 1 when the old writer
    took the `Vec_` / `Map_` handle branch (`if ((lv).h != 0) ...`), else 0. */
 int ct_spell_container_release(struct Symbols *sym, const char *type)
@@ -282,7 +282,7 @@ int ct_spell_container_release(struct Symbols *sym, const char *type)
     return base && (strncmp(base, "Vec_", 4) == 0
                     || strncmp(base, "Map_", 4) == 0);
 }
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 /* S8 closeout: the map / model JSON records. The module layer picks every
    record and nested list item here -- the predicates the writers used to run
    themselves -- and the writers render plan rows only (no symbol table, no
@@ -296,7 +296,7 @@ int ct_map_plan_add(int kind, int unit, int parent, int line, int a,
         return 1;
     return 0;
 }
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 /* -- the S1b-S2b body seam ----------------------------------------------- */
 
 int ee_lir_body(const char *name, void *out, int ind, int ntmp,

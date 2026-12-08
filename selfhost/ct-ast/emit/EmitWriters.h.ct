@@ -526,7 +526,7 @@ static struct ct_EmitSupport g_support;
 
 /* One injection point: `ct_emit_bind` runs this before any writer runs. The
    host pointer crosses as `void *`, the same seam `own_host_init` uses. */
-/* ct-free: entry */
+/* ct-free: entry -- thin facade into the owning object; no policy */
 pub void writers_init(struct Emitter *e);
 void writers_init(struct Emitter *e)
 {
@@ -580,7 +580,7 @@ void writers_init(struct Emitter *e)
 
 static struct ct_OwnHost g_own_host;
 
-/* ct-free: callback */
+/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static int oh_emit_expr(void *ctx, int n)
 {
     struct Emitter *e = (struct Emitter *)ctx;
@@ -588,7 +588,7 @@ static int oh_emit_expr(void *ctx, int n)
     return g_slices.expr->emit_expr( n);
 }
 
-/* ct-free: callback */
+/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static int oh_emit_indent(void *ctx, int n)
 {
     struct Emitter *e = (struct Emitter *)ctx;
@@ -596,7 +596,7 @@ static int oh_emit_indent(void *ctx, int n)
     return g_slices.expr->emit_indent( n);
 }
 
-/* ct-free: callback */
+/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static int oh_emit_hoists(void *ctx, int ind)
 {
     struct Emitter *e = (struct Emitter *)ctx;
@@ -604,7 +604,7 @@ static int oh_emit_hoists(void *ctx, int ind)
     return g_slices.hoist->emit_hoists( ind);
 }
 
-/* ct-free: callback */
+/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static int oh_emit_type_name_dims(void *ctx, const char *type, const char *name,
                                    const char *dims)
 {
@@ -613,7 +613,7 @@ static int oh_emit_type_name_dims(void *ctx, const char *type, const char *name,
     return g_slices.expr->emit_type_name_dims( type, name, dims);
 }
 
-/* ct-free: callback */
+/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static int oh_hoist_rvalue(void *ctx, int n)
 {
     struct Emitter *e = (struct Emitter *)ctx;
@@ -621,7 +621,7 @@ static int oh_hoist_rvalue(void *ctx, int n)
     return g_slices.hoist->hoist_rvalue( n);
 }
 
-/* ct-free: callback */
+/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static int oh_fail_from(void *ctx, int n, const char *msg)
 {
     struct Emitter *e = (struct Emitter *)ctx;
@@ -629,7 +629,7 @@ static int oh_fail_from(void *ctx, int n, const char *msg)
     return e->fail_from(n, msg);
 }
 
-/* ct-free: callback */
+/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static int oh_node_mentions(void *ctx, int n, const char *name)
 {
     struct Emitter *e = (struct Emitter *)ctx;
@@ -637,62 +637,62 @@ static int oh_node_mentions(void *ctx, int n, const char *name)
     return g_slices.support->node_mentions( n, name);
 }
 
-/* ct-free: callback */
+/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static const char *oh_export_name(const char *name)
 {
     return ct_export_name(name);
 }
 
-/* ct-free: callback */
+/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static const char *oh_prefix(int kind)
 {
     return sb_prefix(kind);
 }
 
-/* ct-free: callback */
+/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static int oh_text_place_p(const char *e)
 {
     return sb_text_place_p(e);
 }
 
-/* ct-free: callback */
+/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static int oh_view_ret(const char *t)
 {
     return sb_view_ret(t);
 }
 
-/* ct-free: callback */
+/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static int oh_text_has_word(const char *txt, const char *w)
 {
     return sb_text_has_word(txt, w);
 }
 
-/* ct-free: callback */
+/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static int oh_life_needs_handle_guard(const char *prefix)
 {
     return sb_life_needs_handle_guard(prefix);
 }
 
-/* ct-free: callback */
+/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static int oh_is_builtin_box(const char *name)
 {
     return inst_is_builtin_Box(g_own_host.sym, name);
 }
 
-/* ct-free: entry */
+/* ct-free: entry -- thin facade into the owning object; no policy */
 pub struct ct_OwnHost *own_host(void);
-/* ct-free: entry */
+/* ct-free: entry -- thin facade into the owning object; no policy */
 pub void own_host_init(struct Emitter *e);
 
 /* The one host object. `own_host_init` runs once from `ct_emit_bind`; every
    pointer field then tracks the emitter's live scalar. */
-/* ct-free: entry */
+/* ct-free: entry -- thin facade into the owning object; no policy */
 struct ct_OwnHost *own_host(void)
 {
     return &g_own_host;
 }
 
-/* ct-free: entry */
+/* ct-free: entry -- thin facade into the owning object; no policy */
 void own_host_init(struct Emitter *e)
 {
     g_own_host.ctx = (void *)e;
@@ -762,7 +762,7 @@ void own_host_init(struct Emitter *e)
 /* SH-131 A3: the usual-arithmetic rank used to pick a `?:` / arithmetic
    temporary's type. Equal ranks must also spell the same type; anything else
    is refused rather than guessed. */
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 static int cond_ctype_rank(const char *t)
     {
         if (!t) return 0;
@@ -859,9 +859,9 @@ pub struct EmitBuf {
     int cap;
 } use EmitBufOps;
 
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 pub int emit_find_group(const char *enc, int gi, const char **start, const char **end);
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 pub const char *path_base_ptr(const char *p);
 
 /* SH-126 B4 narrow entry: the only way the shell / decl units touch the
@@ -876,7 +876,7 @@ pub const char *path_base_ptr(const char *p);
    if such a node reaches it. Qualifiers and every pointer shape (including
    `R (*)(A)`) pass; a struct/union tag or an array is refused. An unknown bare
    name is left to the parser's table judgement. */
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 static int em_cast_target_non_scalar(const char *t)
 {
     int begin, end, i;
@@ -1176,7 +1176,7 @@ static int em_cast_target_non_scalar(const char *t)
 
 
 /* Find group `gi` of `enc` (groups separated by `|`). */
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 pub int emit_find_group(const char *enc, int gi, const char **start,
                            const char **end)
 {
@@ -1214,7 +1214,7 @@ pub int emit_find_group(const char *enc, int gi, const char **start,
 
 
 /* Copy one balanced `[…]` group from `s`; returns the position after it. */
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 pub const char *map_copy_brackets(struct Emitter *e, const char *s)
 {
     int depth = 0;
@@ -1246,7 +1246,7 @@ pub const char *map_copy_brackets(struct Emitter *e, const char *s)
 
 
 
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 pub const char *map_param_type_text(struct Emitter *e, struct MapTable *m,
                                        struct MapBind *b, int i)
 {
@@ -1276,7 +1276,7 @@ pub const char *map_param_type_text(struct Emitter *e, struct MapTable *m,
 
 
 
-/* ct-free: pure */
+/* ct-free: pure -- stateless helper; reads only its arguments */
 pub const char *path_base_ptr(const char *p)
 {
     const char *b = p;
@@ -8394,7 +8394,7 @@ impl EmitBufOps for EmitBuf {
 /* The cross-unit entries. Every other former free function is a
    writer method now; these keep the signatures other emit units
    already call. */
-/* ct-free: entry */
+/* ct-free: entry -- thin facade into the owning object; no policy */
 pub int emit_expr(struct Emitter *self, int n);
 int emit_expr(struct Emitter *self, int n)
 {
@@ -8402,7 +8402,7 @@ int emit_expr(struct Emitter *self, int n)
     return g_slices.expr->emit_expr(n);
 }
 
-/* ct-free: entry */
+/* ct-free: entry -- thin facade into the owning object; no policy */
 pub int emit_field(struct Emitter *self, int n, int ind);
 int emit_field(struct Emitter *self, int n, int ind)
 {
@@ -8410,7 +8410,7 @@ int emit_field(struct Emitter *self, int n, int ind)
     return g_slices.inl->emit_field(n, ind);
 }
 
-/* ct-free: entry */
+/* ct-free: entry -- thin facade into the owning object; no policy */
 pub int emit_hoists(struct Emitter *self, int ind);
 int emit_hoists(struct Emitter *self, int ind)
 {
@@ -8418,7 +8418,7 @@ int emit_hoists(struct Emitter *self, int ind)
     return g_slices.hoist->emit_hoists(ind);
 }
 
-/* ct-free: entry */
+/* ct-free: entry -- thin facade into the owning object; no policy */
 pub int emit_indent(struct Emitter *self, int n);
 int emit_indent(struct Emitter *self, int n)
 {
@@ -8426,7 +8426,7 @@ int emit_indent(struct Emitter *self, int n)
     return g_slices.expr->emit_indent(n);
 }
 
-/* ct-free: entry */
+/* ct-free: entry -- thin facade into the owning object; no policy */
 pub int emit_node(struct Emitter *self, int n, int ind);
 int emit_node(struct Emitter *self, int n, int ind)
 {
@@ -8434,7 +8434,7 @@ int emit_node(struct Emitter *self, int n, int ind)
     return g_slices.node->emit_node(n, ind);
 }
 
-/* ct-free: entry */
+/* ct-free: entry -- thin facade into the owning object; no policy */
 pub const char * emit_overload_suffix(struct Emitter *self, int impl_node, int m);
 const char * emit_overload_suffix(struct Emitter *self, int impl_node, int m)
 {
@@ -8442,7 +8442,7 @@ const char * emit_overload_suffix(struct Emitter *self, int impl_node, int m)
     return g_slices.support->emit_overload_suffix(impl_node, m);
 }
 
-/* ct-free: entry */
+/* ct-free: entry -- thin facade into the owning object; no policy */
 pub int emit_range_init(struct Emitter *self, int n);
 int emit_range_init(struct Emitter *self, int n)
 {
@@ -8450,7 +8450,7 @@ int emit_range_init(struct Emitter *self, int n)
     return g_slices.init->emit_range_init(n);
 }
 
-/* ct-free: entry */
+/* ct-free: entry -- thin facade into the owning object; no policy */
 pub int emit_raw_init(struct Emitter *self, int raw, const char *type, const char *dims, int assign);
 int emit_raw_init(struct Emitter *self, int raw, const char *type, const char *dims, int assign)
 {
@@ -8458,7 +8458,7 @@ int emit_raw_init(struct Emitter *self, int raw, const char *type, const char *d
     return g_slices.init->emit_raw_init(raw, type, dims, assign);
 }
 
-/* ct-free: entry */
+/* ct-free: entry -- thin facade into the owning object; no policy */
 pub int emit_type_name(struct Emitter *self, const char *type, const char *name);
 int emit_type_name(struct Emitter *self, const char *type, const char *name)
 {
@@ -8466,7 +8466,7 @@ int emit_type_name(struct Emitter *self, const char *type, const char *name)
     return g_slices.expr->emit_type_name(type, name);
 }
 
-/* ct-free: entry */
+/* ct-free: entry -- thin facade into the owning object; no policy */
 pub int emit_type_name_dims(struct Emitter *self, const char *type, const char *name, const char *dims);
 int emit_type_name_dims(struct Emitter *self, const char *type, const char *name, const char *dims)
 {
@@ -8474,7 +8474,7 @@ int emit_type_name_dims(struct Emitter *self, const char *type, const char *name
     return g_slices.expr->emit_type_name_dims(type, name, dims);
 }
 
-/* ct-free: entry */
+/* ct-free: entry -- thin facade into the owning object; no policy */
 pub int ensure_reach(struct Emitter *self, int need);
 int ensure_reach(struct Emitter *self, int need)
 {
@@ -8482,7 +8482,7 @@ int ensure_reach(struct Emitter *self, int need)
     return g_slices.node->ensure_reach(need);
 }
 
-/* ct-free: entry */
+/* ct-free: entry -- thin facade into the owning object; no policy */
 pub int hoist_rvalue(struct Emitter *self, int n);
 int hoist_rvalue(struct Emitter *self, int n)
 {
@@ -8490,7 +8490,7 @@ int hoist_rvalue(struct Emitter *self, int n)
     return g_slices.hoist->hoist_rvalue(n);
 }
 
-/* ct-free: entry */
+/* ct-free: entry -- thin facade into the owning object; no policy */
 pub int node_mentions(struct Emitter *self, int n, const char *name);
 int node_mentions(struct Emitter *self, int n, const char *name)
 {

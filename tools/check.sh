@@ -70,6 +70,10 @@ g1() {
   gate=g1
   python3 "$root/tools/gates/phase_id.py" "$root"
   python3 "$root/tools/gates/phase_card.py" "$root" g1
+  # SH-137 / REF-3 O0-b section 6: the free-function threshold. The selftest
+  # carries the five negative fixtures; the baseline is a shrink-only ratchet.
+  python3 "$root/tools/gates/free_fn_check.py" --selftest >/dev/null
+  python3 "$root/tools/gates/free_fn_check.py" --root "$root"       --baseline "$root/tools/gates/ct-free-baseline.tsv"
 }
 
 g2() { gate=g2; python3 "$root/tools/gates/acc_map.py" "$root"; }
