@@ -123,17 +123,11 @@ import grammar::TypeChk;
 
 namespace grammar;
 
-/* R6-types (D-050): forward declarations for the parser_* free helpers, some
-   of which are called by functions that precede the impl block. */
-pub int parser_out_index(struct Parser *self, const char *nm);
-pub int parser_out_report(struct Parser *self, int mask, int line);
 pub int parser_out_scan(struct Parser *self, int n, int *mask);
 pub int parser_out_scan_chain(struct Parser *self, int n, int *mask);
 pub int parser_out_check_body(struct Parser *self, int body, int params, int line);
-pub int parser_record_body_ahead(struct Parser *self);
 pub int parser_register_field(struct Parser *self, int m);
 pub int parser_ensure_pend_fields(struct Parser *self, int need);
-pub int parser_parse_anon_member(struct Parser *self);
 pub int parser_parse_field_def(struct Parser *self);
 pub int parser_parse_use_list(struct Parser *self, int sindex);
 pub trait ParseOps {
@@ -3678,21 +3672,6 @@ if (use[0] && (*ast::arena_node(self->wire.arena, node)).num >= 0) {
     return 0;
 }
 
-/* R6-types (D-050): the out-parameter walk and the declaration-table
-   helpers are called from the parser methods; they do not dispatch through
-   the vtable and become parser_* free functions. ParseOps keeps 12. */
-pub int parser_out_index(struct Parser *self, const char *nm);
-pub int parser_out_report(struct Parser *self, int mask, int line);
-pub int parser_out_scan(struct Parser *self, int n, int *mask);
-pub int parser_out_scan_chain(struct Parser *self, int n, int *mask);
-pub int parser_out_check_body(struct Parser *self, int body, int params, int line);
-pub int parser_record_body_ahead(struct Parser *self);
-pub int parser_register_field(struct Parser *self, int m);
-pub int parser_ensure_pend_fields(struct Parser *self, int need);
-pub int parser_parse_anon_member(struct Parser *self);
-pub int parser_parse_field_def(struct Parser *self);
-pub int parser_parse_use_list(struct Parser *self, int sindex);
-
 /* `struct S { ... } use T, U;`: the named traits join the struct's use list
    and must already be defined.  The union form has no vptr to append, so it
    rejects `use` outright.  The W12 split moves this tail out of
@@ -6269,6 +6248,12 @@ int ct_parse_io_call_line(int i)
 }
 
 
+/* R6-types (D-050): forward declarations for the parser_* free helpers, some
+   of which are called by functions that precede the impl block. */
+
+/* R6-types (D-050): the out-parameter walk and the declaration-table
+   helpers are called from the parser methods; they do not dispatch through
+   the vtable and become parser_* free functions. ParseOps keeps 12. */
 pub int parser_out_index(struct Parser *self, const char *nm)
 {
     int i;

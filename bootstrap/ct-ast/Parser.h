@@ -469,15 +469,11 @@ struct grammar_ct_ParseDecl {
     struct grammar_Parser * p;
     const struct grammar_ParseDeclOps_vtbl *__grammar_parsedeclops_vptr;
 };
-int ct_grammar_parser_out_index(struct grammar_Parser *, const char *);
-int ct_grammar_parser_out_report(struct grammar_Parser *, int, int);
 int ct_grammar_parser_out_scan(struct grammar_Parser *, int, int *);
 int ct_grammar_parser_out_scan_chain(struct grammar_Parser *, int, int *);
 int ct_grammar_parser_out_check_body(struct grammar_Parser *, int, int, int);
-int ct_grammar_parser_record_body_ahead(struct grammar_Parser *);
 int ct_grammar_parser_register_field(struct grammar_Parser *, int);
 int ct_grammar_parser_ensure_pend_fields(struct grammar_Parser *, int);
-int ct_grammar_parser_parse_anon_member(struct grammar_Parser *);
 int ct_grammar_parser_parse_field_def(struct grammar_Parser *);
 int ct_grammar_parser_parse_use_list(struct grammar_Parser *, int);
 void ct_grammar_ct_parse_bind(void *, void *, void *, void *, void *);
@@ -499,5 +495,9 @@ const char * ct_grammar_ct_parse_io_call_name(int);
 int ct_grammar_ct_parse_io_call_unit(int);
 int ct_grammar_ct_parse_io_call_known(int);
 int ct_grammar_ct_parse_io_call_line(int);
+int ct_grammar_parser_out_index(struct grammar_Parser *, const char *);
+int ct_grammar_parser_out_report(struct grammar_Parser *, int, int);
+int ct_grammar_parser_record_body_ahead(struct grammar_Parser *);
+int ct_grammar_parser_parse_anon_member(struct grammar_Parser *);
 
 #endif
