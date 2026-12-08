@@ -203,6 +203,7 @@ check-goldens-ast: 33/33
 | 门禁 | 命令 | 结果 |
 | --- | --- | --- |
 | G0/G1/G2/G4/G6/G8/G9 | `bash tools/check.sh gN` | 全 `OK`（g1 12 张 active card；g4 `v1.4.0`、6021 links；g6 422 issues；g8 PN-2） |
+| check-all | `bash selfhost/check-all.sh` | `check-all: OK (10 hard gates green)` |
 | check-ast | `bash selfhost/check-ast.sh` | `1860 passed, 0 failed, 7 skipped`（最终轮） |
 | warnings | `bash selfhost/check-warnings.sh` | `748 ok, 0 failed` |
 | goldens | `CT_C_BOUNDARY=allow bash selfhost/check-goldens-ast.sh ./.temp/ct-final` | `33/33`；`check-emit-goldens: 4/4` |
