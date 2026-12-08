@@ -380,7 +380,7 @@ int ct_build_ct_amalgam_trim_single(const char *);
 int ct_build_ct_amalgam_trim_compile(const char *);
 int ct_build_ct_amalgam_trim_user(const char *);
 int ct_build_ct_amalgam_strip_tags(const char *);
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:527 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:530 */
 static void ct_build_ct_amal_buf_build_AmalgamBufOps_init(void *self) {
     struct build_ct_amal_buf *_self = self;
     _self->p = 0;
@@ -388,7 +388,7 @@ static void ct_build_ct_amal_buf_build_AmalgamBufOps_init(void *self) {
     _self->cap = 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:534 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:537 */
 static void ct_build_ct_amal_buf_build_AmalgamBufOps_dispose(void *self) {
     struct build_ct_amal_buf *_self = self;
     free(_self->p);
@@ -397,7 +397,7 @@ static void ct_build_ct_amal_buf_build_AmalgamBufOps_dispose(void *self) {
     _self->cap = 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:542 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:545 */
 static int ct_build_ct_amal_buf_build_AmalgamBufOps_reserve(void *self, int need) {
     struct build_ct_amal_buf *_self = self;
     int cap;
@@ -422,7 +422,7 @@ static int ct_build_ct_amal_buf_build_AmalgamBufOps_reserve(void *self, int need
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:561 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:564 */
 static int ct_build_ct_amal_buf_build_AmalgamBufOps_put(void *self, const char * s, int n) {
     struct build_ct_amal_buf *_self = self;
     if (n <= 0)     {
@@ -439,7 +439,7 @@ static int ct_build_ct_amal_buf_build_AmalgamBufOps_put(void *self, const char *
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:571 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:574 */
 static int ct_build_ct_amal_buf_build_AmalgamBufOps_cat(void *self, const char * s) {
     struct build_ct_amal_buf *_self = self;
     if ((!s))     {
@@ -448,7 +448,7 @@ static int ct_build_ct_amal_buf_build_AmalgamBufOps_cat(void *self, const char *
     return _self->__build_amalgambufops_vptr->put(_self, s, (int)(strlen(s)));
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:577 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:580 */
 static int ct_build_ct_amal_buf_build_AmalgamBufOps_line(void *self, const char * s) {
     struct build_ct_amal_buf *_self = self;
     if (_self->__build_amalgambufops_vptr->cat(_self, s) != 0)     {
@@ -457,7 +457,7 @@ static int ct_build_ct_amal_buf_build_AmalgamBufOps_line(void *self, const char 
     return _self->__build_amalgambufops_vptr->put(_self, "\n", 1);
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:584 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:587 */
 static int ct_build_ct_amal_buf_build_AmalgamBufOps_load(void *self, const char * path) {
     struct build_ct_amal_buf *_self = self;
     FILE * f;
@@ -501,7 +501,7 @@ static int ct_build_ct_amal_buf_build_AmalgamBufOps_load(void *self, const char 
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:611 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:614 */
 static int ct_build_ct_amal_buf_build_AmalgamBufOps_save(void *self, const char * path) {
     struct build_ct_amal_buf *_self = self;
     FILE * f;
@@ -522,7 +522,7 @@ static int ct_build_ct_amal_buf_build_AmalgamBufOps_save(void *self, const char 
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:630 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:633 */
 static int ct_build_ct_amal_buf_build_AmalgamBufOps_same(void *self, const char * src, int n) {
     struct build_ct_amal_buf *_self = self;
     if (_self->len != n)     {
@@ -546,7 +546,7 @@ const struct build_AmalgamBufOps_vtbl ct_build_ct_amal_buf_build_AmalgamBufOps_v
     .same = ct_build_ct_amal_buf_build_AmalgamBufOps_same
 };
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:672 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:675 */
 static void ct_build_ct_amal_list_build_AmalgamListOps_init(void *self) {
     struct build_ct_amal_list *_self = self;
     _self->v = 0;
@@ -554,7 +554,7 @@ static void ct_build_ct_amal_list_build_AmalgamListOps_init(void *self) {
     _self->cap = 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:679 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:682 */
 static void ct_build_ct_amal_list_build_AmalgamListOps_dispose(void *self) {
     struct build_ct_amal_list *_self = self;
     int i;
@@ -568,7 +568,7 @@ static void ct_build_ct_amal_list_build_AmalgamListOps_dispose(void *self) {
     _self->cap = 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:693 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:696 */
 static int ct_build_ct_amal_list_build_AmalgamListOps_add(void *self, const char * text, const char * name, int kind) {
     struct build_ct_amal_list *_self = self;
     struct build_ct_amal_item * nv;
@@ -595,7 +595,7 @@ static int ct_build_ct_amal_list_build_AmalgamListOps_add(void *self, const char
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:719 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:722 */
 static int ct_build_ct_amal_list_build_AmalgamListOps_has_name(void *self, const char * name) {
     struct build_ct_amal_list *_self = self;
     int i;
@@ -607,11 +607,14 @@ static int ct_build_ct_amal_list_build_AmalgamListOps_has_name(void *self, const
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:730 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:733 */
 static int ct_build_ct_amal_list_build_AmalgamListOps_decl_seen(void *self, const char * text) {
     struct build_ct_amal_list *_self = self;
     int i;
-    char name[4096];
+    char * name = ct_program_prog_alloc(4096);
+    if ((!name))     {
+        return 0;
+    }
     name[0] = 0;
     ct_item_name(text, name, 4096);
     for (i = 0; i < _self->n; i++)     {
@@ -625,7 +628,7 @@ static int ct_build_ct_amal_list_build_AmalgamListOps_decl_seen(void *self, cons
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:746 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:750 */
 static int ct_build_ct_amal_list_build_AmalgamListOps_has_text(void *self, const char * text) {
     struct build_ct_amal_list *_self = self;
     int i;
@@ -637,7 +640,7 @@ static int ct_build_ct_amal_list_build_AmalgamListOps_has_text(void *self, const
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:755 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:759 */
 static int ct_build_ct_amal_list_build_AmalgamListOps_has_tag(void *self, const char * tag) {
     struct build_ct_amal_list *_self = self;
     int i;
@@ -659,53 +662,64 @@ const struct build_AmalgamListOps_vtbl ct_build_ct_amal_list_build_AmalgamListOp
     .has_tag = ct_build_ct_amal_list_build_AmalgamListOps_has_tag
 };
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:829 */
-static void ct_build_AmalgamWriter_build_AmalgamWriterOps_init(void *self) {
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:844 */
+static int ct_build_AmalgamWriter_build_AmalgamWriterOps_init(void *self, struct build_ct_amal_buf * head, struct build_ct_amal_buf * user, struct build_ct_amal_buf * prelude, struct build_ct_amal_buf * rt, struct build_ct_amal_list * defs, struct build_ct_amal_list * decls, struct build_ct_amal_list * pp, char * * userrefs, int * nuserrefs) {
     struct build_AmalgamWriter *_self = self;
-    _self->m.head.__build_amalgambufops_vptr->init(&_self->m.head);
-    _self->m.user.__build_amalgambufops_vptr->init(&_self->m.user);
-    _self->m.prelude.__build_amalgambufops_vptr->init(&_self->m.prelude);
-    _self->m.rt.__build_amalgambufops_vptr->init(&_self->m.rt);
-    _self->m.defs.__build_amalgamlistops_vptr->init(&_self->m.defs);
-    _self->m.decls.__build_amalgamlistops_vptr->init(&_self->m.decls);
-    _self->m.pp.__build_amalgamlistops_vptr->init(&_self->m.pp);
-    _self->m.userrefs = 0;
-    _self->m.nuserrefs = 0;
+    _self->head = head;
+    _self->user = user;
+    _self->prelude = prelude;
+    _self->rt = rt;
+    _self->defs = defs;
+    _self->decls = decls;
+    _self->pp = pp;
+    _self->userrefs = userrefs;
+    _self->nuserrefs = nuserrefs;
+    _self->head->__build_amalgambufops_vptr->init(_self->head);
+    _self->user->__build_amalgambufops_vptr->init(_self->user);
+    _self->prelude->__build_amalgambufops_vptr->init(_self->prelude);
+    _self->rt->__build_amalgambufops_vptr->init(_self->rt);
+    _self->defs->__build_amalgamlistops_vptr->init(_self->defs);
+    _self->decls->__build_amalgamlistops_vptr->init(_self->decls);
+    _self->pp->__build_amalgamlistops_vptr->init(_self->pp);
+    (*_self->userrefs) = 0;
+    (*_self->nuserrefs) = 0;
     _self->inited = 1;
-}
-
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:843 */
-static void ct_build_AmalgamWriter_build_AmalgamWriterOps_dispose(void *self) {
-    struct build_AmalgamWriter *_self = self;
-    _self->m.head.__build_amalgambufops_vptr->dispose(&_self->m.head);
-    _self->m.user.__build_amalgambufops_vptr->dispose(&_self->m.user);
-    _self->m.prelude.__build_amalgambufops_vptr->dispose(&_self->m.prelude);
-    _self->m.rt.__build_amalgambufops_vptr->dispose(&_self->m.rt);
-    _self->m.defs.__build_amalgamlistops_vptr->dispose(&_self->m.defs);
-    _self->m.decls.__build_amalgamlistops_vptr->dispose(&_self->m.decls);
-    _self->m.pp.__build_amalgamlistops_vptr->dispose(&_self->m.pp);
-    free(_self->m.userrefs);
-    _self->m.userrefs = 0;
-    _self->m.nuserrefs = 0;
-    _self->inited = 0;
-}
-
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:859 */
-static int ct_build_AmalgamWriter_build_AmalgamWriterOps_adopt(void *self, struct build_ct_amal_merge * m) {
-    struct build_AmalgamWriter *_self = self;
-    _self->m = (*m);
-    _self->inited = 1;
-    return 0;
-}
-
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:866 */
-static int ct_build_AmalgamWriter_build_AmalgamWriterOps_release(void *self, struct build_ct_amal_merge * m) {
-    struct build_AmalgamWriter *_self = self;
-    (*m) = _self->m;
     return 0;
 }
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:872 */
+static void ct_build_AmalgamWriter_build_AmalgamWriterOps_dispose(void *self) {
+    struct build_AmalgamWriter *_self = self;
+    _self->head->__build_amalgambufops_vptr->dispose(_self->head);
+    _self->user->__build_amalgambufops_vptr->dispose(_self->user);
+    _self->prelude->__build_amalgambufops_vptr->dispose(_self->prelude);
+    _self->rt->__build_amalgambufops_vptr->dispose(_self->rt);
+    _self->defs->__build_amalgamlistops_vptr->dispose(_self->defs);
+    _self->decls->__build_amalgamlistops_vptr->dispose(_self->decls);
+    _self->pp->__build_amalgamlistops_vptr->dispose(_self->pp);
+    free((*_self->userrefs));
+    (*_self->userrefs) = 0;
+    (*_self->nuserrefs) = 0;
+    _self->inited = 0;
+}
+
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:890 */
+static int ct_build_AmalgamWriter_build_AmalgamWriterOps_adopt(void *self, struct build_ct_amal_merge * m) {
+    struct build_AmalgamWriter *_self = self;
+    _self->head = (&m->head);
+    _self->user = (&m->user);
+    _self->prelude = (&m->prelude);
+    _self->rt = (&m->rt);
+    _self->defs = (&m->defs);
+    _self->decls = (&m->decls);
+    _self->pp = (&m->pp);
+    _self->userrefs = (&m->userrefs);
+    _self->nuserrefs = (&m->nuserrefs);
+    _self->inited = 1;
+    return 0;
+}
+
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:905 */
 static int ct_build_AmalgamWriter_build_AmalgamWriterOps_contains(void *self, const char * hay, const char * needle) {
     struct build_AmalgamWriter *_self = self;
     (void)_self;
@@ -728,7 +742,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_contains(void *self, co
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:885 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:918 */
 static int ct_build_AmalgamWriter_build_AmalgamWriterOps_drop_name(void *self, char * * dropnames, int ndrop, const char * name) {
     struct build_AmalgamWriter *_self = self;
     (void)_self;
@@ -741,7 +755,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_drop_name(void *self, c
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:895 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:928 */
 static int ct_build_AmalgamWriter_build_AmalgamWriterOps_include_name(void *self, const char * line, char * name, int cap) {
     struct build_AmalgamWriter *_self = self;
     (void)_self;
@@ -779,7 +793,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_include_name(void *self
     return 1;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:920 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:953 */
 static int ct_build_AmalgamWriter_build_AmalgamWriterOps_pp_marker(void *self, const char * line) {
     struct build_AmalgamWriter *_self = self;
     (void)_self;
@@ -813,7 +827,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_pp_marker(void *self, c
     return (digits && ((*p) == ':'));
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:944 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:977 */
 static int ct_build_AmalgamWriter_build_AmalgamWriterOps_pp_guard(void *self, const char * line) {
     struct build_AmalgamWriter *_self = self;
     const char * p;
@@ -832,21 +846,21 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_pp_guard(void *self, co
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:959 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:992 */
 static int ct_build_AmalgamWriter_build_AmalgamWriterOps_merge_pp(void *self, const char * text) {
     struct build_AmalgamWriter *_self = self;
-    if ((!_self->m.pp.__build_amalgamlistops_vptr->has_text(&_self->m.pp, text)))     {
-        if (_self->m.pp.__build_amalgamlistops_vptr->add(&_self->m.pp, text, "", 0) != 0)         {
+    if ((!_self->pp->__build_amalgamlistops_vptr->has_text(_self->pp, text)))     {
+        if (_self->pp->__build_amalgamlistops_vptr->add(_self->pp, text, "", 0) != 0)         {
             return (-1);
         }
-        if (_self->m.head.__build_amalgambufops_vptr->line(&_self->m.head, text) != 0)         {
+        if (_self->head->__build_amalgambufops_vptr->line(_self->head, text) != 0)         {
             return (-1);
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:969 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1002 */
 static int ct_build_AmalgamWriter_build_AmalgamWriterOps_put_types(void *self, struct build_ct_amal_buf * out, struct build_ct_amal_list * l) {
     struct build_AmalgamWriter *_self = self;
     (void)_self;
@@ -857,14 +871,17 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_put_types(void *self, s
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:979 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1012 */
 static int ct_build_AmalgamWriter_build_AmalgamWriterOps_uses_by_value(void *self, const char * text, const char * tag) {
     struct build_AmalgamWriter *_self = self;
     (void)_self;
     int i;
     int n;
     int o;
-    char tok[256];
+    char * tok = ct_program_prog_alloc(256);
+    if ((!tok))     {
+        return 0;
+    }
     n = (int)(strlen(text));
     for (i = 0; (i + 7) < n; i++)     {
         const char * p = (text + i);
@@ -903,7 +920,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_uses_by_value(void *sel
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1009 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1043 */
 static int ct_build_AmalgamWriter_build_AmalgamWriterOps_merge_header_to(void *self, struct build_ct_amal_buf * out, const char * banner, char * * files, int nfiles, char * * dropnames, int ndrop, int guard) {
     struct build_AmalgamWriter *_self = self;
     struct build_ct_amal_list pp = { .__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
@@ -1067,7 +1084,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_merge_header_to(void *s
         return rc;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1129 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1163 */
 static int ct_build_AmalgamWriter_build_AmalgamWriterOps_header(void *self, const char * outpath, const char * banner, char * * files, int nfiles, char * * dropnames, int ndrop) {
     struct build_AmalgamWriter *_self = self;
     struct build_ct_amal_buf out = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
@@ -1081,7 +1098,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_header(void *self, cons
     return rc;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1147 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1181 */
 static int ct_build_AmalgamWriter_build_AmalgamWriterOps_merge_source_to(void *self, int runtime, char * * files, int nfiles, char * * dropnames, int ndrop, int keep_line) {
     struct build_AmalgamWriter *_self = self;
     int fi;
@@ -1114,13 +1131,13 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_merge_source_to(void *s
             if (kind == 1)             {
                 if (_self->__build_amalgamwriterops_vptr->pp_marker(_self, text))                 {
                     if (runtime)                     {
-                        if (_self->m.rt.__build_amalgambufops_vptr->line(&_self->m.rt, text) != 0)                         {
+                        if (_self->rt->__build_amalgambufops_vptr->line(_self->rt, text) != 0)                         {
                             free(text);
                             goto done;
                         }
                     }
                     else                     {
-                        if (_self->m.user.__build_amalgambufops_vptr->line(&_self->m.user, text) != 0)                         {
+                        if (_self->user->__build_amalgambufops_vptr->line(_self->user, text) != 0)                         {
                             free(text);
                             goto done;
                         }
@@ -1138,7 +1155,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_merge_source_to(void *s
                 }
                 if (strncmp(text, "#line", 5) == 0)                 {
                     if ((runtime && keep_line))                     {
-                        if (_self->m.head.__build_amalgambufops_vptr->line(&_self->m.head, text) != 0)                         {
+                        if (_self->head->__build_amalgambufops_vptr->line(_self->head, text) != 0)                         {
                             free(text);
                             goto done;
                         }
@@ -1155,14 +1172,14 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_merge_source_to(void *s
             }
             if (ct_text_is_type(text))             {
                 if (runtime)                 {
-                    if (_self->m.head.__build_amalgambufops_vptr->line(&_self->m.head, text) != 0)                     {
+                    if (_self->head->__build_amalgambufops_vptr->line(_self->head, text) != 0)                     {
                         free(text);
                         goto done;
                     }
                 }
                 else                 {
-                    if ((!_self->m.decls.__build_amalgamlistops_vptr->has_text(&_self->m.decls, text)))                     {
-                        if (((_self->m.decls.__build_amalgamlistops_vptr->add(&_self->m.decls, text, "", 0) != 0) || (_self->m.head.__build_amalgambufops_vptr->line(&_self->m.head, text) != 0)))                         {
+                    if ((!_self->decls->__build_amalgamlistops_vptr->has_text(_self->decls, text)))                     {
+                        if (((_self->decls->__build_amalgamlistops_vptr->add(_self->decls, text, "", 0) != 0) || (_self->head->__build_amalgambufops_vptr->line(_self->head, text) != 0)))                         {
                             free(text);
                             goto done;
                         }
@@ -1174,17 +1191,17 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_merge_source_to(void *s
             if ((!ct_text_is_def(text)))             {
                 name[0] = 0;
                 ct_item_name(text, name, 4096);
-                if ((runtime && (!_self->__build_amalgamwriterops_vptr->contains(_self, _self->m.userrefs, name))))                 {
-                    if ((!_self->m.decls.__build_amalgamlistops_vptr->decl_seen(&_self->m.decls, text)))                     {
-                        if (((_self->m.decls.__build_amalgamlistops_vptr->add(&_self->m.decls, text, name, 0) != 0) || (_self->m.prelude.__build_amalgambufops_vptr->line(&_self->m.prelude, text) != 0)))                         {
+                if ((runtime && (!_self->__build_amalgamwriterops_vptr->contains(_self, (*_self->userrefs), name))))                 {
+                    if ((!_self->decls->__build_amalgamlistops_vptr->decl_seen(_self->decls, text)))                     {
+                        if (((_self->decls->__build_amalgamlistops_vptr->add(_self->decls, text, name, 0) != 0) || (_self->prelude->__build_amalgambufops_vptr->line(_self->prelude, text) != 0)))                         {
                             free(text);
                             goto done;
                         }
                     }
                 }
                 else                 {
-                    if ((!_self->m.decls.__build_amalgamlistops_vptr->decl_seen(&_self->m.decls, text)))                     {
-                        if (((_self->m.decls.__build_amalgamlistops_vptr->add(&_self->m.decls, text, name, 0) != 0) || (_self->m.head.__build_amalgambufops_vptr->line(&_self->m.head, text) != 0)))                         {
+                    if ((!_self->decls->__build_amalgamlistops_vptr->decl_seen(_self->decls, text)))                     {
+                        if (((_self->decls->__build_amalgamlistops_vptr->add(_self->decls, text, name, 0) != 0) || (_self->head->__build_amalgambufops_vptr->line(_self->head, text) != 0)))                         {
                             free(text);
                             goto done;
                         }
@@ -1195,22 +1212,22 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_merge_source_to(void *s
             }
             name[0] = 0;
             ct_item_name(text, name, 4096);
-            if ((name[0] && _self->m.defs.__build_amalgamlistops_vptr->has_name(&_self->m.defs, name)))             {
+            if ((name[0] && _self->defs->__build_amalgamlistops_vptr->has_name(_self->defs, name)))             {
                 free(text);
                 continue;
             }
-            if ((name[0] && (_self->m.defs.__build_amalgamlistops_vptr->add(&_self->m.defs, text, name, 1) != 0)))             {
+            if ((name[0] && (_self->defs->__build_amalgamlistops_vptr->add(_self->defs, text, name, 1) != 0)))             {
                 free(text);
                 goto done;
             }
             if (runtime)             {
-                if (_self->m.rt.__build_amalgambufops_vptr->line(&_self->m.rt, text) != 0)                 {
+                if (_self->rt->__build_amalgambufops_vptr->line(_self->rt, text) != 0)                 {
                     free(text);
                     goto done;
                 }
             }
             else             {
-                if (_self->m.user.__build_amalgambufops_vptr->line(&_self->m.user, text) != 0)                 {
+                if (_self->user->__build_amalgambufops_vptr->line(_self->user, text) != 0)                 {
                     free(text);
                     goto done;
                 }
@@ -1226,7 +1243,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_merge_source_to(void *s
         return rc;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1285 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1319 */
 static int ct_build_AmalgamWriter_build_AmalgamWriterOps_source(void *self, const char * outpath, const char * banner, char * * files, int nfiles, char * * dropnames, int ndrop) {
     struct build_AmalgamWriter *_self = self;
     struct build_ct_amal_buf out = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
@@ -1240,7 +1257,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_source(void *self, cons
     }
     rc = _self->__build_amalgamwriterops_vptr->merge_source_to(_self, 1, files, nfiles, dropnames, ndrop, 1);
     if (rc == 0)     {
-        if ((((out.__build_amalgambufops_vptr->put(&out, (_self->m.head.p ? _self->m.head.p : ""), _self->m.head.len) != 0) || (out.__build_amalgambufops_vptr->put(&out, (_self->m.prelude.p ? _self->m.prelude.p : ""), _self->m.prelude.len) != 0)) || (out.__build_amalgambufops_vptr->put(&out, (_self->m.rt.p ? _self->m.rt.p : ""), _self->m.rt.len) != 0)))         {
+        if ((((out.__build_amalgambufops_vptr->put(&out, (_self->head->p ? _self->head->p : ""), _self->head->len) != 0) || (out.__build_amalgambufops_vptr->put(&out, (_self->prelude->p ? _self->prelude->p : ""), _self->prelude->len) != 0)) || (out.__build_amalgambufops_vptr->put(&out, (_self->rt->p ? _self->rt->p : ""), _self->rt->len) != 0)))         {
             rc = (-1);
         }
     }
@@ -1251,7 +1268,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_source(void *self, cons
     return rc;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1319 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1353 */
 static int ct_build_AmalgamWriter_build_AmalgamWriterOps_merge_single_header(void *self, char * * runtime_headers, int nrheaders, char * * headers, int nheaders, char * * dropnames, int ndrop) {
     struct build_AmalgamWriter *_self = self;
     struct build_ct_amal_list pp = { .__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
@@ -1347,7 +1364,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_merge_single_header(voi
                 }
                 else                 {
                     ct_item_name(text, name, 4096);
-                    if (((isrt && name[0]) && (!_self->__build_amalgamwriterops_vptr->contains(_self, _self->m.userrefs, name))))                     {
+                    if (((isrt && name[0]) && (!_self->__build_amalgamwriterops_vptr->contains(_self, (*_self->userrefs), name))))                     {
                         if ((!tail.__build_amalgamlistops_vptr->decl_seen(&tail, text)))                         {
                             if (tail.__build_amalgamlistops_vptr->add(&tail, text, name, 0) != 0)                             {
                                 free(text);
@@ -1378,14 +1395,14 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_merge_single_header(voi
         kept_plain.__build_amalgamlistops_vptr->init(&kept_plain);
         kept_inst.__build_amalgamlistops_vptr->init(&kept_inst);
         for (i = 0; i < rt_plain.n; i++)         {
-            if (_self->__build_amalgamwriterops_vptr->contains(_self, _self->m.userrefs, rt_plain.v[i].name))             {
+            if (_self->__build_amalgamwriterops_vptr->contains(_self, (*_self->userrefs), rt_plain.v[i].name))             {
                 if (keep.__build_amalgamlistops_vptr->add(&keep, "", rt_plain.v[i].name, 3) != 0)                 {
                     goto keepfail;
                 }
             }
         }
         for (i = 0; i < rt_inst.n; i++)         {
-            if (_self->__build_amalgamwriterops_vptr->contains(_self, _self->m.userrefs, rt_inst.v[i].name))             {
+            if (_self->__build_amalgamwriterops_vptr->contains(_self, (*_self->userrefs), rt_inst.v[i].name))             {
                 if (keep.__build_amalgamlistops_vptr->add(&keep, "", rt_inst.v[i].name, 3) != 0)                 {
                     goto keepfail;
                 }
@@ -1438,42 +1455,42 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_merge_single_header(voi
             }
         }
         for (i = 0; i < pp.n; i++)         {
-            if ((!_self->m.pp.__build_amalgamlistops_vptr->has_text(&_self->m.pp, pp.v[i].text)))             {
-                if (_self->m.pp.__build_amalgamlistops_vptr->add(&_self->m.pp, pp.v[i].text, "", 0) != 0)                 {
+            if ((!_self->pp->__build_amalgamlistops_vptr->has_text(_self->pp, pp.v[i].text)))             {
+                if (_self->pp->__build_amalgamlistops_vptr->add(_self->pp, pp.v[i].text, "", 0) != 0)                 {
                     goto keepfail;
                 }
-                if (_self->m.head.__build_amalgambufops_vptr->line(&_self->m.head, pp.v[i].text) != 0)                 {
+                if (_self->head->__build_amalgambufops_vptr->line(_self->head, pp.v[i].text) != 0)                 {
                     goto keepfail;
                 }
             }
         }
         if (fwd.n > 0)         {
-            _self->m.head.__build_amalgambufops_vptr->line(&_self->m.head, "");
+            _self->head->__build_amalgambufops_vptr->line(_self->head, "");
         }
         for (i = 0; i < fwd.n; i++)         {
-            _self->m.head.__build_amalgambufops_vptr->line(&_self->m.head, fwd.v[i].text);
-            if ((!_self->m.decls.__build_amalgamlistops_vptr->decl_seen(&_self->m.decls, fwd.v[i].text)))             {
-                if (_self->m.decls.__build_amalgamlistops_vptr->add(&_self->m.decls, fwd.v[i].text, fwd.v[i].name, 0) != 0)                 {
+            _self->head->__build_amalgambufops_vptr->line(_self->head, fwd.v[i].text);
+            if ((!_self->decls->__build_amalgamlistops_vptr->decl_seen(_self->decls, fwd.v[i].text)))             {
+                if (_self->decls->__build_amalgamlistops_vptr->add(_self->decls, fwd.v[i].text, fwd.v[i].name, 0) != 0)                 {
                     goto keepfail;
                 }
             }
         }
-        _self->__build_amalgamwriterops_vptr->put_types(_self, (&_self->m.head), (&kept_plain));
-        _self->__build_amalgamwriterops_vptr->put_types(_self, (&_self->m.head), (&kept_inst));
-        _self->__build_amalgamwriterops_vptr->put_types(_self, (&_self->m.head), (&u_plain));
-        _self->__build_amalgamwriterops_vptr->put_types(_self, (&_self->m.head), (&u_inst));
+        _self->__build_amalgamwriterops_vptr->put_types(_self, _self->head, (&kept_plain));
+        _self->__build_amalgamwriterops_vptr->put_types(_self, _self->head, (&kept_inst));
+        _self->__build_amalgamwriterops_vptr->put_types(_self, _self->head, (&u_plain));
+        _self->__build_amalgamwriterops_vptr->put_types(_self, _self->head, (&u_inst));
         for (i = 0; i < decls.n; i++)         {
-            _self->m.head.__build_amalgambufops_vptr->line(&_self->m.head, decls.v[i].text);
-            if ((!_self->m.decls.__build_amalgamlistops_vptr->decl_seen(&_self->m.decls, decls.v[i].text)))             {
-                if (_self->m.decls.__build_amalgamlistops_vptr->add(&_self->m.decls, decls.v[i].text, decls.v[i].name, 0) != 0)                 {
+            _self->head->__build_amalgambufops_vptr->line(_self->head, decls.v[i].text);
+            if ((!_self->decls->__build_amalgamlistops_vptr->decl_seen(_self->decls, decls.v[i].text)))             {
+                if (_self->decls->__build_amalgamlistops_vptr->add(_self->decls, decls.v[i].text, decls.v[i].name, 0) != 0)                 {
                     goto keepfail;
                 }
             }
         }
-        _self->__build_amalgamwriterops_vptr->put_types(_self, (&_self->m.prelude), (&tail));
+        _self->__build_amalgamwriterops_vptr->put_types(_self, _self->prelude, (&tail));
         for (i = 0; i < tail.n; i++)         {
-            if ((!_self->m.decls.__build_amalgamlistops_vptr->decl_seen(&_self->m.decls, tail.v[i].text)))             {
-                if (_self->m.decls.__build_amalgamlistops_vptr->add(&_self->m.decls, tail.v[i].text, tail.v[i].name, 0) != 0)                 {
+            if ((!_self->decls->__build_amalgamlistops_vptr->decl_seen(_self->decls, tail.v[i].text)))             {
+                if (_self->decls->__build_amalgamlistops_vptr->add(_self->decls, tail.v[i].text, tail.v[i].name, 0) != 0)                 {
                     goto keepfail;
                 }
             }
@@ -1504,7 +1521,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_merge_single_header(voi
         return rc;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1526 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1560 */
 static int ct_build_AmalgamWriter_build_AmalgamWriterOps_single(void *self, const char * outpath, const char * banner, char * * headers, int nheaders, char * * sources, int nsources, char * * runtime_headers, int nrheaders, char * * runtime_sources, int nrsources, char * * dropnames, int ndrop) {
     struct build_AmalgamWriter *_self = self;
     struct build_ct_amal_buf out = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
@@ -1545,8 +1562,8 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_single(void *self, cons
             }
         }
     }
-    _self->m.userrefs = refs.p;
-    _self->m.nuserrefs = refs.len;
+    (*_self->userrefs) = refs.p;
+    (*_self->nuserrefs) = refs.len;
     refs.p = 0;
     refs.len = 0;
     refs.cap = 0;
@@ -1558,7 +1575,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_single(void *self, cons
         rc = _self->__build_amalgamwriterops_vptr->merge_source_to(_self, 1, runtime_sources, nrsources, dropnames, ndrop, 0);
     }
     if (rc == 0)     {
-        if (((((((out.__build_amalgambufops_vptr->put(&out, (_self->m.head.p ? _self->m.head.p : ""), _self->m.head.len) != 0) || (out.__build_amalgambufops_vptr->put(&out, (_self->m.user.p ? _self->m.user.p : ""), _self->m.user.len) != 0)) || (out.__build_amalgambufops_vptr->line(&out, "") != 0)) || (out.__build_amalgambufops_vptr->line(&out, "/* ---- ct runtime (lib/core) ---- */") != 0)) || (out.__build_amalgambufops_vptr->put(&out, (_self->m.prelude.p ? _self->m.prelude.p : ""), _self->m.prelude.len) != 0)) || (out.__build_amalgambufops_vptr->put(&out, (_self->m.rt.p ? _self->m.rt.p : ""), _self->m.rt.len) != 0)))         {
+        if (((((((out.__build_amalgambufops_vptr->put(&out, (_self->head->p ? _self->head->p : ""), _self->head->len) != 0) || (out.__build_amalgambufops_vptr->put(&out, (_self->user->p ? _self->user->p : ""), _self->user->len) != 0)) || (out.__build_amalgambufops_vptr->line(&out, "") != 0)) || (out.__build_amalgambufops_vptr->line(&out, "/* ---- ct runtime (lib/core) ---- */") != 0)) || (out.__build_amalgambufops_vptr->put(&out, (_self->prelude->p ? _self->prelude->p : ""), _self->prelude->len) != 0)) || (out.__build_amalgambufops_vptr->put(&out, (_self->rt->p ? _self->rt->p : ""), _self->rt->len) != 0)))         {
             rc = (-1);
         }
     }
@@ -1574,7 +1591,6 @@ const struct build_AmalgamWriterOps_vtbl ct_build_AmalgamWriter_build_AmalgamWri
     .init = ct_build_AmalgamWriter_build_AmalgamWriterOps_init,
     .dispose = ct_build_AmalgamWriter_build_AmalgamWriterOps_dispose,
     .adopt = ct_build_AmalgamWriter_build_AmalgamWriterOps_adopt,
-    .release = ct_build_AmalgamWriter_build_AmalgamWriterOps_release,
     .contains = ct_build_AmalgamWriter_build_AmalgamWriterOps_contains,
     .drop_name = ct_build_AmalgamWriter_build_AmalgamWriterOps_drop_name,
     .include_name = ct_build_AmalgamWriter_build_AmalgamWriterOps_include_name,
@@ -1591,7 +1607,7 @@ const struct build_AmalgamWriterOps_vtbl ct_build_AmalgamWriter_build_AmalgamWri
     .single = ct_build_AmalgamWriter_build_AmalgamWriterOps_single
 };
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1761 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1831 */
 static void ct_build_ct_tr_names_build_TrNamesOps_init(void *self) {
     struct build_ct_tr_names *_self = self;
     _self->v = 0;
@@ -1599,7 +1615,7 @@ static void ct_build_ct_tr_names_build_TrNamesOps_init(void *self) {
     _self->cap = 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1768 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1838 */
 static void ct_build_ct_tr_names_build_TrNamesOps_dispose(void *self) {
     struct build_ct_tr_names *_self = self;
     int i;
@@ -1612,7 +1628,7 @@ static void ct_build_ct_tr_names_build_TrNamesOps_dispose(void *self) {
     _self->cap = 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1779 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1849 */
 static int ct_build_ct_tr_names_build_TrNamesOps_add(void *self, const char * name, int len) {
     struct build_ct_tr_names *_self = self;
     char * copy;
@@ -1646,7 +1662,7 @@ static int ct_build_ct_tr_names_build_TrNamesOps_add(void *self, const char * na
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1804 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1874 */
 static int ct_build_ct_tr_names_build_TrNamesOps_has(void *self, const char * name) {
     struct build_ct_tr_names *_self = self;
     int i;
@@ -1661,7 +1677,7 @@ static int ct_build_ct_tr_names_build_TrNamesOps_has(void *self, const char * na
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1814 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1884 */
 static int ct_build_ct_tr_names_build_TrNamesOps_has_len(void *self, const char * name, int len) {
     struct build_ct_tr_names *_self = self;
     int i;
@@ -1676,7 +1692,7 @@ static int ct_build_ct_tr_names_build_TrNamesOps_has_len(void *self, const char 
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1825 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1895 */
 static int ct_build_ct_tr_names_build_TrNamesOps_add_idents(void *self, const char * t, int n) {
     struct build_ct_tr_names *_self = self;
     int i;
@@ -1699,7 +1715,7 @@ static int ct_build_ct_tr_names_build_TrNamesOps_add_idents(void *self, const ch
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1842 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1912 */
 static int ct_build_ct_tr_names_build_TrNamesOps_add_vtable_idents(void *self, const char * t, int n) {
     struct build_ct_tr_names *_self = self;
     int i;
@@ -1724,7 +1740,7 @@ static int ct_build_ct_tr_names_build_TrNamesOps_add_vtable_idents(void *self, c
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1860 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1930 */
 static int ct_build_ct_tr_names_build_TrNamesOps_add_calls(void *self, const char * t, int n) {
     struct build_ct_tr_names *_self = self;
     int i;
@@ -1766,7 +1782,7 @@ static int ct_build_ct_tr_names_build_TrNamesOps_add_calls(void *self, const cha
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1885 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1955 */
 static int ct_build_ct_tr_names_build_TrNamesOps_word_in(void *self, const char * t, int n, const char * name) {
     struct build_ct_tr_names *_self = self;
     (void)_self;
@@ -1803,16 +1819,19 @@ const struct build_TrNamesOps_vtbl ct_build_ct_tr_names_build_TrNamesOps_vtable 
     .word_in = ct_build_ct_tr_names_build_TrNamesOps_word_in
 };
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1963 */
-static void ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_init(void *self) {
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2034 */
+static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_init(void *self, struct build_ct_tr_names * roots, struct build_ct_tr_names * calls, struct build_ct_tr_names * values) {
     struct build_ct_AmalgamTrim *_self = self;
     _self->src = 0;
     _self->n = 0;
     _self->items = 0;
     _self->cnt = 0;
-    _self->roots.__build_trnamesops_vptr->init(&_self->roots);
-    _self->calls.__build_trnamesops_vptr->init(&_self->calls);
-    _self->values.__build_trnamesops_vptr->init(&_self->values);
+    _self->roots = roots;
+    _self->calls = calls;
+    _self->values = values;
+    _self->roots->__build_trnamesops_vptr->init(_self->roots);
+    _self->calls->__build_trnamesops_vptr->init(_self->calls);
+    _self->values->__build_trnamesops_vptr->init(_self->values);
     _self->keep = 0;
     _self->lib = 0;
     _self->drop = 0;
@@ -1821,15 +1840,16 @@ static void ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_init(void *self) {
     _self->vt_changed = 0;
     _self->out = 0;
     _self->inited = 1;
+    return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1982 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2058 */
 static void ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_dispose(void *self) {
     struct build_ct_AmalgamTrim *_self = self;
     _self->__build_amalgamtrimops_vptr->items_free(_self);
-    _self->roots.__build_trnamesops_vptr->dispose(&_self->roots);
-    _self->calls.__build_trnamesops_vptr->dispose(&_self->calls);
-    _self->values.__build_trnamesops_vptr->dispose(&_self->values);
+    _self->roots->__build_trnamesops_vptr->dispose(_self->roots);
+    _self->calls->__build_trnamesops_vptr->dispose(_self->calls);
+    _self->values->__build_trnamesops_vptr->dispose(_self->values);
     if (_self->keep)     {
         free(_self->keep);
     }
@@ -1848,7 +1868,7 @@ static void ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_dispose(void *self) {
     _self->inited = 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2001 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2077 */
 static void ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_items_free(void *self) {
     struct build_ct_AmalgamTrim *_self = self;
     int i;
@@ -1860,7 +1880,7 @@ static void ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_items_free(void *self) 
     _self->cnt = 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2011 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2087 */
 static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_parse(void *self, const char * src, int n) {
     struct build_ct_AmalgamTrim *_self = self;
     struct build_ct_tr_item * v = 0;
@@ -1923,7 +1943,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_parse(void *self, const 
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2067 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2143 */
 static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const char * src, int n, char * * root_files, int nroot_files, const char * root_text, int root_len, int vt_only, struct build_ct_amal_buf * out, int mode) {
     struct build_ct_AmalgamTrim *_self = self;
     int i;
@@ -1933,9 +1953,9 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const ch
     int rc;
     int pending_lib = 0;
     _self->__build_amalgamtrimops_vptr->items_free(_self);
-    _self->roots.__build_trnamesops_vptr->dispose(&_self->roots);
-    _self->calls.__build_trnamesops_vptr->dispose(&_self->calls);
-    _self->values.__build_trnamesops_vptr->dispose(&_self->values);
+    _self->roots->__build_trnamesops_vptr->dispose(_self->roots);
+    _self->calls->__build_trnamesops_vptr->dispose(_self->calls);
+    _self->values->__build_trnamesops_vptr->dispose(_self->values);
     if (_self->keep)     {
         free(_self->keep);
     }
@@ -2023,14 +2043,14 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const ch
             continue;
         }
         if (_self->vt_only)         {
-            if (_self->roots.__build_trnamesops_vptr->add_vtable_idents(&_self->roots, t.p, t.len) != 0)             {
+            if (_self->roots->__build_trnamesops_vptr->add_vtable_idents(_self->roots, t.p, t.len) != 0)             {
                 t.__build_amalgambufops_vptr->dispose(&t);
                 rc = (-1);
                 goto done;
             }
         }
         else         {
-            if (_self->roots.__build_trnamesops_vptr->add_idents(&_self->roots, t.p, t.len) != 0)             {
+            if (_self->roots->__build_trnamesops_vptr->add_idents(_self->roots, t.p, t.len) != 0)             {
                 t.__build_amalgambufops_vptr->dispose(&t);
                 rc = (-1);
                 goto done;
@@ -2039,7 +2059,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const ch
         t.__build_amalgambufops_vptr->dispose(&t);
     }
     if ((root_text && (root_len > 0)))     {
-        if (_self->roots.__build_trnamesops_vptr->add_idents(&_self->roots, root_text, root_len) != 0)         {
+        if (_self->roots->__build_trnamesops_vptr->add_idents(_self->roots, root_text, root_len) != 0)         {
             rc = (-1);
             goto done;
         }
@@ -2054,7 +2074,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const ch
                 rc = (-1);
                 goto done;
             }
-            if (_self->roots.__build_trnamesops_vptr->add_idents(&_self->roots, t, _self->items[i].len) != 0)             {
+            if (_self->roots->__build_trnamesops_vptr->add_idents(_self->roots, t, _self->items[i].len) != 0)             {
                 free(t);
                 rc = (-1);
                 goto done;
@@ -2085,7 +2105,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const ch
                 rc = (-1);
                 goto done;
             }
-            if (_self->roots.__build_trnamesops_vptr->add_idents(&_self->roots, t, _self->items[i].len) != 0)             {
+            if (_self->roots->__build_trnamesops_vptr->add_idents(_self->roots, t, _self->items[i].len) != 0)             {
                 free(t);
                 rc = (-1);
                 goto done;
@@ -2109,12 +2129,12 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const ch
                 if (((((!_self->items[i].is_def) && _self->items[i].name[0]) && _self->__build_amalgamtrimops_vptr->static_fn_proto(_self, (src + _self->items[i].start), _self->items[i].len, _self->items[i].name)) && (!_self->__build_amalgamtrimops_vptr->items_have_def(_self, _self->items[i].name))))                 {
                     continue;
                 }
-                if ((((((_self->items[i].kind != 2) || _self->items[i].is_type) || _self->items[i].is_forward) || (!_self->items[i].name[0])) || _self->roots.__build_trnamesops_vptr->has(&_self->roots, _self->items[i].name)))                 {
+                if ((((((_self->items[i].kind != 2) || _self->items[i].is_type) || _self->items[i].is_forward) || (!_self->items[i].name[0])) || _self->roots->__build_trnamesops_vptr->has(_self->roots, _self->items[i].name)))                 {
                     if (ct_item_copy(src, _self->items[i].start, _self->items[i].len, (&t)) != 0)                     {
                         rc = (-1);
                         goto done;
                     }
-                    if (_self->roots.__build_trnamesops_vptr->add_idents(&_self->roots, t, _self->items[i].len) != 0)                     {
+                    if (_self->roots->__build_trnamesops_vptr->add_idents(_self->roots, t, _self->items[i].len) != 0)                     {
                         free(t);
                         rc = (-1);
                         goto done;
@@ -2126,9 +2146,9 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const ch
                 }
             }
         }
-        _self->calls.__build_trnamesops_vptr->dispose(&_self->calls);
+        _self->calls->__build_trnamesops_vptr->dispose(_self->calls);
         if ((root_text && (root_len > 0)))         {
-            if (_self->calls.__build_trnamesops_vptr->add_calls(&_self->calls, root_text, root_len) != 0)             {
+            if (_self->calls->__build_trnamesops_vptr->add_calls(_self->calls, root_text, root_len) != 0)             {
                 rc = (-1);
                 goto done;
             }
@@ -2143,7 +2163,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const ch
                 rt.__build_amalgambufops_vptr->dispose(&rt);
                 continue;
             }
-            if (_self->calls.__build_trnamesops_vptr->add_calls(&_self->calls, rt.p, rt.len) != 0)             {
+            if (_self->calls->__build_trnamesops_vptr->add_calls(_self->calls, rt.p, rt.len) != 0)             {
                 rt.__build_amalgambufops_vptr->dispose(&rt);
                 rc = (-1);
                 goto done;
@@ -2161,7 +2181,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const ch
                 rc = (-1);
                 goto done;
             }
-            if (_self->calls.__build_trnamesops_vptr->add_calls(&_self->calls, t, _self->items[i].len) != 0)             {
+            if (_self->calls->__build_trnamesops_vptr->add_calls(_self->calls, t, _self->items[i].len) != 0)             {
                 free(t);
                 rc = (-1);
                 goto done;
@@ -2174,7 +2194,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const ch
             if ((!_self->items[i].is_vtable))             {
                 continue;
             }
-            referenced = _self->roots.__build_trnamesops_vptr->has(&_self->roots, _self->items[i].name);
+            referenced = _self->roots->__build_trnamesops_vptr->has(_self->roots, _self->items[i].name);
             for (j = 0; ((j < _self->cnt) && (!referenced)); j++)             {
                 if ((((j == i) || _self->items[j].is_vtable) || (_self->items[j].kind != 2)))                 {
                     continue;
@@ -2182,7 +2202,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const ch
                 if (((!_self->vt_only) && (!_self->keep[j])))                 {
                     continue;
                 }
-                if (_self->roots.__build_trnamesops_vptr->word_in(&_self->roots, (src + _self->items[j].start), _self->items[j].len, _self->items[i].name))                 {
+                if (_self->roots->__build_trnamesops_vptr->word_in(_self->roots, (src + _self->items[j].start), _self->items[j].len, _self->items[i].name))                 {
                     referenced = 1;
                 }
             }
@@ -2199,20 +2219,20 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const ch
                 changed = 1;
                 _self->vt_changed = 1;
             }
-            if (_self->__build_amalgamtrimops_vptr->vtable_pruned(_self, (src + _self->items[i].start), _self->items[i].len, (&_self->calls)))             {
+            if (_self->__build_amalgamtrimops_vptr->vtable_pruned(_self, (src + _self->items[i].start), _self->items[i].len, _self->calls))             {
                 _self->vt_changed = 1;
             }
             if (_self->vt_only)             {
                 continue;
             }
-            _self->values.__build_trnamesops_vptr->dispose(&_self->values);
-            if (_self->__build_amalgamtrimops_vptr->vtable_values(_self, (src + _self->items[i].start), _self->items[i].len, (&_self->calls), (&_self->values)) != 0)             {
+            _self->values->__build_trnamesops_vptr->dispose(_self->values);
+            if (_self->__build_amalgamtrimops_vptr->vtable_values(_self, (src + _self->items[i].start), _self->items[i].len, _self->calls, _self->values) != 0)             {
                 rc = (-1);
                 goto done;
             }
-            for (j = 0; j < _self->values.n; j++)             {
-                if ((!_self->roots.__build_trnamesops_vptr->has(&_self->roots, _self->values.v[j])))                 {
-                    if (_self->roots.__build_trnamesops_vptr->add(&_self->roots, _self->values.v[j], (int)(strlen(_self->values.v[j]))) != 0)                     {
+            for (j = 0; j < _self->values->n; j++)             {
+                if ((!_self->roots->__build_trnamesops_vptr->has(_self->roots, _self->values->v[j])))                 {
+                    if (_self->roots->__build_trnamesops_vptr->add(_self->roots, _self->values->v[j], (int)(strlen(_self->values->v[j]))) != 0)                     {
                         rc = (-1);
                         goto done;
                     }
@@ -2258,7 +2278,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const ch
                         rc = (-1);
                         goto done;
                     }
-                    if (_self->__build_amalgamtrimops_vptr->vtable_rewrite(_self, t, _self->items[i].len, (&_self->calls), out) != 0)                     {
+                    if (_self->__build_amalgamtrimops_vptr->vtable_rewrite(_self, t, _self->items[i].len, _self->calls, out) != 0)                     {
                         free(t);
                         rc = (-1);
                         goto done;
@@ -2330,9 +2350,9 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const ch
     rc = 0;
     done:
         ;
-        _self->roots.__build_trnamesops_vptr->dispose(&_self->roots);
-        _self->calls.__build_trnamesops_vptr->dispose(&_self->calls);
-        _self->values.__build_trnamesops_vptr->dispose(&_self->values);
+        _self->roots->__build_trnamesops_vptr->dispose(_self->roots);
+        _self->calls->__build_trnamesops_vptr->dispose(_self->calls);
+        _self->values->__build_trnamesops_vptr->dispose(_self->values);
         if (_self->keep)         {
             free(_self->keep);
         }
@@ -2349,7 +2369,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const ch
         return rc;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2356 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2432 */
 static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_static_fn_form(void *self, const char * text, int len, const char * name) {
     struct build_ct_AmalgamTrim *_self = self;
     (void)_self;
@@ -2425,13 +2445,13 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_static_fn_form(void *sel
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2403 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2479 */
 static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_static_fn_proto(void *self, const char * text, int len, const char * name) {
     struct build_ct_AmalgamTrim *_self = self;
     return (_self->__build_amalgamtrimops_vptr->static_fn_form(_self, text, len, name) == 1);
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2408 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2484 */
 static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_items_have_def(void *self, const char * name) {
     struct build_ct_AmalgamTrim *_self = self;
     int i;
@@ -2446,7 +2466,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_items_have_def(void *sel
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2420 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2496 */
 static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable_bounds(void *self, const char * text, int len, const char * * open, const char * * close) {
     struct build_ct_AmalgamTrim *_self = self;
     (void)_self;
@@ -2494,7 +2514,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable_bounds(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2443 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2519 */
 static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable_entry(void *self, const char * start, const char * end, const char * * slot, int * slot_len, const char * * value, int * value_len) {
     struct build_ct_AmalgamTrim *_self = self;
     (void)_self;
@@ -2554,7 +2574,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable_entry(void *self,
     return 1;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2467 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2543 */
 static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable_values(void *self, const char * text, int len, struct build_ct_tr_names * calls, struct build_ct_tr_names * values) {
     struct build_ct_AmalgamTrim *_self = self;
     const char * open;
@@ -2613,7 +2633,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable_values(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2498 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2574 */
 static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable_pruned(void *self, const char * text, int len, struct build_ct_tr_names * calls) {
     struct build_ct_AmalgamTrim *_self = self;
     const char * open;
@@ -2673,7 +2693,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable_pruned(void *self
     return (kept < total);
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2531 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2607 */
 static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable_rewrite(void *self, const char * text, int len, struct build_ct_tr_names * calls, struct build_ct_amal_buf * out) {
     struct build_ct_AmalgamTrim *_self = self;
     const char * open;
@@ -2753,7 +2773,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable_rewrite(void *sel
     return out->__build_amalgambufops_vptr->put(out, close, (int)(((text + len) - close)));
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2572 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2648 */
 static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_trim_file(void *self, const char * path, char * * roots, int nroots, const char * root_text, int root_len, int * changed) {
     struct build_ct_AmalgamTrim *_self = self;
     struct build_ct_amal_buf src = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
@@ -2780,7 +2800,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_trim_file(void *self, co
     return rc;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2595 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2671 */
 static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_trim_units(void *self, char * * files, int nfiles, int * groups, char * * roots, int nroots) {
     struct build_ct_AmalgamTrim *_self = self;
     char * * rf;
@@ -2822,7 +2842,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_trim_units(void *self, c
     return rc;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2624 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2700 */
 static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_trim_vtables(void *self, const char * path, char * * roots, int nroots) {
     struct build_ct_AmalgamTrim *_self = self;
     struct build_ct_amal_buf src = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
@@ -2858,7 +2878,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_trim_vtables(void *self,
     return rc;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2651 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2727 */
 static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_trim_single(void *self, const char * path) {
     struct build_ct_AmalgamTrim *_self = self;
     const char * marker = "/* ---- ct runtime (lib/core) ---- */";
@@ -2920,7 +2940,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_trim_single(void *self, 
     return rc;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2700 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2776 */
 static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_trim_compile(void *self, const char * path) {
     struct build_ct_AmalgamTrim *_self = self;
     struct build_ct_amal_buf src = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
@@ -2941,7 +2961,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_trim_compile(void *self,
     return rc;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2717 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2793 */
 static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_trim_user(void *self, const char * path) {
     struct build_ct_AmalgamTrim *_self = self;
     struct build_ct_amal_buf src = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
@@ -2962,7 +2982,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_trim_user(void *self, co
     return rc;
 }
 
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2734 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2810 */
 static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_strip_tags(void *self, const char * path) {
     struct build_ct_AmalgamTrim *_self = self;
     (void)_self;
@@ -3138,8 +3158,8 @@ static __attribute__((unused)) int ct_is_keyword(const char * s) {
 }
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:161 */
 static __attribute__((unused)) int ct_item_name(const char * text, char * out, int cap) {
-    char line[4096];
-    char clean[4096];
+    char * line = ct_program_prog_alloc(4096);
+    char * clean = ct_program_prog_alloc(4096);
     const char * p;
     const char * lp;
     const char * paren;
@@ -3150,9 +3170,12 @@ static __attribute__((unused)) int ct_item_name(const char * text, char * out, i
     int n;
     int i;
     int o;
-    char tok[256];
+    char * tok = ct_program_prog_alloc(256);
     int tokcap;
     out[0] = 0;
+    if ((((!line) || (!clean)) || (!tok)))     {
+        return 0;
+    }
     p = text;
     while (((*p) && ct_amal_space((unsigned char)((*p)))))     {
         p++;
@@ -3278,11 +3301,14 @@ static __attribute__((unused)) int ct_item_name(const char * text, char * out, i
     }
     return 0;
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:274 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:275 */
 static __attribute__((unused)) int ct_text_is_forward(const char * text) {
-    char clean[4096];
+    char * clean = ct_program_prog_alloc(4096);
     const char * p;
     int n;
+    if ((!clean))     {
+        return 0;
+    }
     ct_strip_attr(text, clean, 4096);
     p = clean;
     while (((*p) && ct_amal_space((unsigned char)((*p)))))     {
@@ -3300,11 +3326,14 @@ static __attribute__((unused)) int ct_text_is_forward(const char * text) {
     }
     return ((n > 0) && (p[(n - 1)] == ';'));
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:295 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:297 */
 static __attribute__((unused)) int ct_text_is_type(const char * text) {
-    char clean[4096];
+    char * clean = ct_program_prog_alloc(4096);
     const char * p;
     int n;
+    if ((!clean))     {
+        return 0;
+    }
     ct_strip_attr(text, clean, 4096);
     p = clean;
     while (((*p) && ct_amal_space((unsigned char)((*p)))))     {
@@ -3322,7 +3351,7 @@ static __attribute__((unused)) int ct_text_is_type(const char * text) {
     }
     return (((n >= 2) && (p[(n - 1)] == ';')) && (p[(n - 2)] == '}'));
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:314 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:317 */
 static __attribute__((unused)) int ct_text_is_def(const char * text) {
     const char * p;
     const char * end;
@@ -3349,7 +3378,7 @@ static __attribute__((unused)) int ct_text_is_def(const char * text) {
     semi = strchr(p, ';');
     return (eq && ((!semi) || (eq < semi)));
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:341 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:344 */
 static __attribute__((unused)) int ct_seek_nl(const char * t, int len, int pos) {
     while (((pos < len) && (t[pos] != '\n')))     {
         pos++;
@@ -3359,7 +3388,7 @@ static __attribute__((unused)) int ct_seek_nl(const char * t, int len, int pos) 
     }
     return pos;
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:349 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:352 */
 static __attribute__((unused)) int ct_next_item(const char * t, int len, int * pos, int * start, int * nlen) {
     int p;
     int s;
@@ -3516,7 +3545,7 @@ static __attribute__((unused)) int ct_next_item(const char * t, int len, int * p
     (*nlen) = (p - s);
     return 2;
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:471 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:474 */
 static __attribute__((unused)) int ct_item_copy(const char * t, int start, int nlen, char * * out) {
     int n;
     char * p;
@@ -3533,188 +3562,178 @@ static __attribute__((unused)) int ct_item_copy(const char * t, int start, int n
     (*out) = p;
     return 0;
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:487 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:490 */
 static __attribute__((unused)) int ct_tr_is_ident_start(int c) {
     return ((((c >= 'A') && (c <= 'Z')) || ((c >= 'a') && (c <= 'z'))) || (c == '_'));
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:493 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:496 */
 static __attribute__((unused)) int ct_tr_is_ident(int c) {
     return ((ct_tr_is_ident_start(c) || ((c >= '0') && (c <= '9'))) || (c == '$'));
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1612 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1646 */
 int ct_build_ct_amalgam_merge_header_to(struct build_ct_amal_buf * out, const char * banner, char * * files, int nfiles, char * * dropnames, int ndrop, int guard) {
-    struct build_AmalgamWriter w = { .__build_amalgamwriterops_vptr = &ct_build_AmalgamWriter_build_AmalgamWriterOps_vtable,
-        .m.head.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.user.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.prelude.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.rt.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.defs.__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable,
-        .m.decls.__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable,
-        .m.pp.__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
+    struct build_ct_amal_buf head = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
+    struct build_ct_amal_buf user = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
+    struct build_ct_amal_buf prelude = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
+    struct build_ct_amal_buf rt = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
+    struct build_ct_amal_list defs = { .__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
+    struct build_ct_amal_list decls = { .__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
+    struct build_ct_amal_list pp = { .__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
+    struct build_AmalgamWriter w = { .__build_amalgamwriterops_vptr = &ct_build_AmalgamWriter_build_AmalgamWriterOps_vtable };
+    char * userrefs = 0;
+    int nuserrefs = 0;
     int rc;
-    w.__build_amalgamwriterops_vptr->init(&w);
+    w.__build_amalgamwriterops_vptr->init(&w, (&head), (&user), (&prelude), (&rt), (&defs), (&decls), (&pp), (&userrefs), (&nuserrefs));
     rc = w.__build_amalgamwriterops_vptr->merge_header_to(&w, out, banner, files, nfiles, dropnames, ndrop, guard);
     w.__build_amalgamwriterops_vptr->dispose(&w);
     return rc;
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1626 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1670 */
 int ct_build_ct_amalgam_header(const char * outpath, const char * banner, char * * files, int nfiles, char * * dropnames, int ndrop) {
-    struct build_AmalgamWriter w = { .__build_amalgamwriterops_vptr = &ct_build_AmalgamWriter_build_AmalgamWriterOps_vtable,
-        .m.head.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.user.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.prelude.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.rt.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.defs.__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable,
-        .m.decls.__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable,
-        .m.pp.__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
+    struct build_ct_amal_buf head = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
+    struct build_ct_amal_buf user = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
+    struct build_ct_amal_buf prelude = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
+    struct build_ct_amal_buf rt = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
+    struct build_ct_amal_list defs = { .__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
+    struct build_ct_amal_list decls = { .__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
+    struct build_ct_amal_list pp = { .__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
+    struct build_AmalgamWriter w = { .__build_amalgamwriterops_vptr = &ct_build_AmalgamWriter_build_AmalgamWriterOps_vtable };
+    char * userrefs = 0;
+    int nuserrefs = 0;
     int rc;
-    w.__build_amalgamwriterops_vptr->init(&w);
+    w.__build_amalgamwriterops_vptr->init(&w, (&head), (&user), (&prelude), (&rt), (&defs), (&decls), (&pp), (&userrefs), (&nuserrefs));
     rc = w.__build_amalgamwriterops_vptr->header(&w, outpath, banner, files, nfiles, dropnames, ndrop);
     w.__build_amalgamwriterops_vptr->dispose(&w);
     return rc;
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1640 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1694 */
 int ct_build_ct_amalgam_merge_source_to(struct build_ct_amal_merge * m, int runtime, char * * files, int nfiles, char * * dropnames, int ndrop, int keep_line) {
-    struct build_AmalgamWriter w = { .__build_amalgamwriterops_vptr = &ct_build_AmalgamWriter_build_AmalgamWriterOps_vtable,
-        .m.head.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.user.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.prelude.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.rt.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.defs.__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable,
-        .m.decls.__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable,
-        .m.pp.__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
-    int rc;
+    struct build_AmalgamWriter w = { .__build_amalgamwriterops_vptr = &ct_build_AmalgamWriter_build_AmalgamWriterOps_vtable };
     w.__build_amalgamwriterops_vptr->adopt(&w, m);
-    rc = w.__build_amalgamwriterops_vptr->merge_source_to(&w, runtime, files, nfiles, dropnames, ndrop, keep_line);
-    w.__build_amalgamwriterops_vptr->release(&w, m);
-    return rc;
+    return w.__build_amalgamwriterops_vptr->merge_source_to(&w, runtime, files, nfiles, dropnames, ndrop, keep_line);
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1655 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1706 */
 int ct_build_ct_amalgam_source(const char * outpath, const char * banner, char * * files, int nfiles, char * * dropnames, int ndrop) {
-    struct build_AmalgamWriter w = { .__build_amalgamwriterops_vptr = &ct_build_AmalgamWriter_build_AmalgamWriterOps_vtable,
-        .m.head.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.user.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.prelude.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.rt.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.defs.__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable,
-        .m.decls.__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable,
-        .m.pp.__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
+    struct build_ct_amal_buf head = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
+    struct build_ct_amal_buf user = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
+    struct build_ct_amal_buf prelude = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
+    struct build_ct_amal_buf rt = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
+    struct build_ct_amal_list defs = { .__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
+    struct build_ct_amal_list decls = { .__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
+    struct build_ct_amal_list pp = { .__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
+    struct build_AmalgamWriter w = { .__build_amalgamwriterops_vptr = &ct_build_AmalgamWriter_build_AmalgamWriterOps_vtable };
+    char * userrefs = 0;
+    int nuserrefs = 0;
     int rc;
-    w.__build_amalgamwriterops_vptr->init(&w);
+    w.__build_amalgamwriterops_vptr->init(&w, (&head), (&user), (&prelude), (&rt), (&defs), (&decls), (&pp), (&userrefs), (&nuserrefs));
     rc = w.__build_amalgamwriterops_vptr->source(&w, outpath, banner, files, nfiles, dropnames, ndrop);
     w.__build_amalgamwriterops_vptr->dispose(&w);
     return rc;
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1669 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1730 */
 int ct_build_ct_amalgam_single(const char * outpath, const char * banner, char * * headers, int nheaders, char * * sources, int nsources, char * * runtime_headers, int nrheaders, char * * runtime_sources, int nrsources, char * * dropnames, int ndrop) {
-    struct build_AmalgamWriter w = { .__build_amalgamwriterops_vptr = &ct_build_AmalgamWriter_build_AmalgamWriterOps_vtable,
-        .m.head.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.user.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.prelude.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.rt.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.defs.__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable,
-        .m.decls.__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable,
-        .m.pp.__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
+    struct build_ct_amal_buf head = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
+    struct build_ct_amal_buf user = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
+    struct build_ct_amal_buf prelude = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
+    struct build_ct_amal_buf rt = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
+    struct build_ct_amal_list defs = { .__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
+    struct build_ct_amal_list decls = { .__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
+    struct build_ct_amal_list pp = { .__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
+    struct build_AmalgamWriter w = { .__build_amalgamwriterops_vptr = &ct_build_AmalgamWriter_build_AmalgamWriterOps_vtable };
+    char * userrefs = 0;
+    int nuserrefs = 0;
     int rc;
-    w.__build_amalgamwriterops_vptr->init(&w);
+    w.__build_amalgamwriterops_vptr->init(&w, (&head), (&user), (&prelude), (&rt), (&defs), (&decls), (&pp), (&userrefs), (&nuserrefs));
     rc = w.__build_amalgamwriterops_vptr->single(&w, outpath, banner, headers, nheaders, sources, nsources, runtime_headers, nrheaders, runtime_sources, nrsources, dropnames, ndrop);
     w.__build_amalgamwriterops_vptr->dispose(&w);
     return rc;
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1688 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:1759 */
 void ct_build_ct_amalgam_free(struct build_ct_amal_merge * m) {
-    struct build_AmalgamWriter w = { .__build_amalgamwriterops_vptr = &ct_build_AmalgamWriter_build_AmalgamWriterOps_vtable,
-        .m.head.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.user.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.prelude.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.rt.__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable,
-        .m.defs.__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable,
-        .m.decls.__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable,
-        .m.pp.__build_amalgamlistops_vptr = &ct_build_ct_amal_list_build_AmalgamListOps_vtable };
+    struct build_AmalgamWriter w = { .__build_amalgamwriterops_vptr = &ct_build_AmalgamWriter_build_AmalgamWriterOps_vtable };
     w.__build_amalgamwriterops_vptr->adopt(&w, m);
     w.__build_amalgamwriterops_vptr->dispose(&w);
-    w.__build_amalgamwriterops_vptr->release(&w, m);
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2782 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2858 */
 int ct_build_ct_amalgam_trim_runtime(const char * path, char * * roots, int nroots, const char * root_text, int root_len) {
-    struct build_ct_AmalgamTrim t = { .__build_amalgamtrimops_vptr = &ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable,
-        .roots.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable,
-        .calls.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable,
-        .values.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names roots_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names calls_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names values_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_AmalgamTrim t = { .__build_amalgamtrimops_vptr = &ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable };
     int rc;
-    t.__build_amalgamtrimops_vptr->init(&t);
+    t.__build_amalgamtrimops_vptr->init(&t, (&roots_set), (&calls_set), (&values_set));
     rc = t.__build_amalgamtrimops_vptr->trim_file(&t, path, roots, nroots, root_text, root_len, 0);
     t.__build_amalgamtrimops_vptr->dispose(&t);
     return rc;
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2796 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2875 */
 int ct_build_ct_amalgam_trim_units(char * * files, int nfiles, int * groups, char * * roots, int nroots) {
-    struct build_ct_AmalgamTrim t = { .__build_amalgamtrimops_vptr = &ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable,
-        .roots.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable,
-        .calls.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable,
-        .values.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names roots_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names calls_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names values_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_AmalgamTrim t = { .__build_amalgamtrimops_vptr = &ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable };
     int rc;
-    t.__build_amalgamtrimops_vptr->init(&t);
+    t.__build_amalgamtrimops_vptr->init(&t, (&roots_set), (&calls_set), (&values_set));
     rc = t.__build_amalgamtrimops_vptr->trim_units(&t, files, nfiles, groups, roots, nroots);
     t.__build_amalgamtrimops_vptr->dispose(&t);
     return rc;
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2809 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2891 */
 int ct_build_ct_amalgam_trim_vtables(const char * path, char * * roots, int nroots) {
-    struct build_ct_AmalgamTrim t = { .__build_amalgamtrimops_vptr = &ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable,
-        .roots.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable,
-        .calls.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable,
-        .values.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names roots_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names calls_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names values_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_AmalgamTrim t = { .__build_amalgamtrimops_vptr = &ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable };
     int rc;
-    t.__build_amalgamtrimops_vptr->init(&t);
+    t.__build_amalgamtrimops_vptr->init(&t, (&roots_set), (&calls_set), (&values_set));
     rc = t.__build_amalgamtrimops_vptr->trim_vtables(&t, path, roots, nroots);
     t.__build_amalgamtrimops_vptr->dispose(&t);
     return rc;
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2821 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2906 */
 int ct_build_ct_amalgam_trim_single(const char * path) {
-    struct build_ct_AmalgamTrim t = { .__build_amalgamtrimops_vptr = &ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable,
-        .roots.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable,
-        .calls.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable,
-        .values.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names roots_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names calls_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names values_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_AmalgamTrim t = { .__build_amalgamtrimops_vptr = &ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable };
     int rc;
-    t.__build_amalgamtrimops_vptr->init(&t);
+    t.__build_amalgamtrimops_vptr->init(&t, (&roots_set), (&calls_set), (&values_set));
     rc = t.__build_amalgamtrimops_vptr->trim_single(&t, path);
     t.__build_amalgamtrimops_vptr->dispose(&t);
     return rc;
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2833 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2921 */
 int ct_build_ct_amalgam_trim_compile(const char * path) {
-    struct build_ct_AmalgamTrim t = { .__build_amalgamtrimops_vptr = &ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable,
-        .roots.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable,
-        .calls.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable,
-        .values.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names roots_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names calls_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names values_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_AmalgamTrim t = { .__build_amalgamtrimops_vptr = &ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable };
     int rc;
-    t.__build_amalgamtrimops_vptr->init(&t);
+    t.__build_amalgamtrimops_vptr->init(&t, (&roots_set), (&calls_set), (&values_set));
     rc = t.__build_amalgamtrimops_vptr->trim_compile(&t, path);
     t.__build_amalgamtrimops_vptr->dispose(&t);
     return rc;
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2845 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2936 */
 int ct_build_ct_amalgam_trim_user(const char * path) {
-    struct build_ct_AmalgamTrim t = { .__build_amalgamtrimops_vptr = &ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable,
-        .roots.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable,
-        .calls.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable,
-        .values.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names roots_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names calls_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names values_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_AmalgamTrim t = { .__build_amalgamtrimops_vptr = &ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable };
     int rc;
-    t.__build_amalgamtrimops_vptr->init(&t);
+    t.__build_amalgamtrimops_vptr->init(&t, (&roots_set), (&calls_set), (&values_set));
     rc = t.__build_amalgamtrimops_vptr->trim_user(&t, path);
     t.__build_amalgamtrimops_vptr->dispose(&t);
     return rc;
 }
-/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2857 */
+/* selfhost/ct-ast/build/AmalgamWriter.h.ct:2951 */
 int ct_build_ct_amalgam_strip_tags(const char * path) {
-    struct build_ct_AmalgamTrim t = { .__build_amalgamtrimops_vptr = &ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable,
-        .roots.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable,
-        .calls.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable,
-        .values.__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names roots_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names calls_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_tr_names values_set = { .__build_trnamesops_vptr = &ct_build_ct_tr_names_build_TrNamesOps_vtable };
+    struct build_ct_AmalgamTrim t = { .__build_amalgamtrimops_vptr = &ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_vtable };
     int rc;
-    t.__build_amalgamtrimops_vptr->init(&t);
+    t.__build_amalgamtrimops_vptr->init(&t, (&roots_set), (&calls_set), (&values_set));
     rc = t.__build_amalgamtrimops_vptr->strip_tags(&t, path);
     t.__build_amalgamtrimops_vptr->dispose(&t);
     return rc;

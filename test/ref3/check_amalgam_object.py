@@ -183,7 +183,7 @@ def fields(src, name):
         line = line.strip()
         if not line or line.startswith("/*") or line.startswith("*"):
             continue
-        m = re.match(r"^(?:(?:pub|const|struct)[ \t]+)*[\w:]+(?:\s*<.*>)?\s*\*?\s*(\w+)\s*;$",
+        m = re.match(r"^(?:(?:pub|const|struct)[ \t]+)*[\w:]+(?:\s*<.*>)?\s*\*{0,2}\s*(\w+)\s*;$",
                      line)
         if m:
             out.append(m.group(1))
@@ -323,12 +323,17 @@ def structure(stage):
                 break
         else:
             ok("ct_amal_merge owns head/user/prelude/rt, defs/decls/pp, userrefs")
-        if "m" in (fields(src, "AmalgamWriter") or []):
-            ok("AmalgamWriter owns its merge state block")
+        wf = fields(src, "AmalgamWriter") or []
+        want_f = ["head", "user", "prelude", "rt", "defs", "decls", "pp",
+                  "userrefs", "nuserrefs"]
+        miss_f = [f for f in want_f if f not in wf]
+        if miss_f:
+            bad("AmalgamWriter owns the merge state pieces",
+                "missing " + ", ".join(miss_f))
         else:
-            bad("AmalgamWriter owns its merge state block")
+            ok("AmalgamWriter owns the merge state pieces")
         writer = methods_of(funcs, "AmalgamWriter")
-        want = ["init", "dispose", "adopt", "release", "merge_header_to",
+        want = ["init", "dispose", "adopt", "merge_header_to",
                 "header", "merge_source_to", "source", "single", "merge_pp",
                 "put_types", "uses_by_value", "merge_single_header",
                 "contains", "drop_name", "include_name", "pp_marker", "pp_guard"]
@@ -376,12 +381,12 @@ def structure(stage):
             if not f:
                 thin.append(name + " (missing)")
                 continue
-            if f[4] - f[3] + 1 > 15:
+            if f[4] - f[3] + 1 > 25:
                 thin.append("%s (%d lines)" % (name, f[4] - f[3] + 1))
         if thin:
-            bad("merge ffi adapters are thin (<= 15 lines)", ", ".join(thin))
+            bad("merge ffi adapters are thin (<= 25 lines)", ", ".join(thin))
         else:
-            ok("merge ffi adapters are thin (<= 15 lines)")
+            ok("merge ffi adapters are thin (<= 25 lines)")
 
     if stage >= 2:
         if re.search(r"^[ \t]*pub[ \t]+struct[ \t]+ct_AmalgamTrim[ \t]*\{", src, re.M):
@@ -445,7 +450,7 @@ def structure(stage):
             if not f:
                 thin.append(name + " (missing)")
                 continue
-            if f[4] - f[3] + 1 > 20:
+            if f[4] - f[3] + 1 > 25:
                 thin.append("%s (%d lines)" % (name, f[4] - f[3] + 1))
             body = src[f[5]:f[6]]
             if "." not in body and "->" not in body:

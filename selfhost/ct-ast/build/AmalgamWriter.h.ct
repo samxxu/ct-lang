@@ -164,8 +164,8 @@ static int is_keyword(const char *s)
 /* ct-free: pure -- stateless byte scanner shared by writer and trim */
 static int item_name(const char *text, char *out, int cap)
 {
-    char line[4096];
-    char clean[4096];
+    char *line = program::prog_alloc(4096);
+    char *clean = program::prog_alloc(4096);
     const char *p;
     const char *lp;
     const char *paren;
@@ -174,10 +174,11 @@ static int item_name(const char *text, char *out, int cap)
     const char *last;
     const char *b;
     int n, i, o;
-    char tok[256];
+    char *tok = program::prog_alloc(256);
     int tokcap;
 
     out[0] = 0;
+    if (!line || !clean || !tok) return 0;
     p = text;
     while (*p && amal_space((unsigned char)*p)) p++;
     /* An anonymous aggregate definition: the name follows the last '}'. */
@@ -277,10 +278,11 @@ static int item_name(const char *text, char *out, int cap)
 /* ct-free: pure -- stateless byte scanner shared by writer and trim */
 static int text_is_forward(const char *text)
 {
-    char clean[4096];
+    char *clean = program::prog_alloc(4096);
     const char *p;
     int n;
 
+    if (!clean) return 0;
     strip_attr(text, clean, 4096);
     p = clean;
     while (*p && amal_space((unsigned char)*p)) p++;
@@ -298,10 +300,11 @@ static int text_is_forward(const char *text)
 /* ct-free: pure -- stateless byte scanner shared by writer and trim */
 static int text_is_type(const char *text)
 {
-    char clean[4096];
+    char *clean = program::prog_alloc(4096);
     const char *p;
     int n;
 
+    if (!clean) return 0;
     strip_attr(text, clean, 4096);
     p = clean;
     while (*p && amal_space((unsigned char)*p)) p++;
@@ -734,8 +737,9 @@ impl AmalgamListOps for ct_amal_list {
     int decl_seen(const char *text)
     {
         int i;
-        char name[4096];
+        char *name = program::prog_alloc(4096);
 
+        if (!name) return 0;
         name[0] = 0;
         item_name(text, name, 4096);
         for (i = 0; i < self->n; i++) {
@@ -792,10 +796,13 @@ pub struct ct_amal_merge {
 /* ------------------------------------------------------------------------- */
 
 pub trait AmalgamWriterOps {
-    void init(void);
+    int init(struct ct_amal_buf *head, struct ct_amal_buf *user,
+             struct ct_amal_buf *prelude, struct ct_amal_buf *rt,
+             struct ct_amal_list *defs, struct ct_amal_list *decls,
+             struct ct_amal_list *pp,
+             char **userrefs, int *nuserrefs);
     void dispose(void);
     int adopt(struct ct_amal_merge *m);
-    int release(struct ct_amal_merge *m);
     int merge_header_to(struct ct_amal_buf *out, const char *banner,
                         char **files, int nfiles,
                         char **dropnames, int ndrop, int guard);
@@ -825,51 +832,77 @@ pub trait AmalgamWriterOps {
 }
 
 pub struct AmalgamWriter {
-    struct ct_amal_merge m;
-    int inited;
+    struct ct_amal_buf  *head;
+    struct ct_amal_buf  *user;
+    struct ct_amal_buf  *prelude;
+    struct ct_amal_buf  *rt;
+    struct ct_amal_list *defs;
+    struct ct_amal_list *decls;
+    struct ct_amal_list *pp;
+    char               **userrefs;
+    int                 *nuserrefs;
+    int                  inited;
 } use AmalgamWriterOps;
 
 impl AmalgamWriterOps for AmalgamWriter {
-    void init(void)
+    int init(struct ct_amal_buf *head, struct ct_amal_buf *user,
+             struct ct_amal_buf *prelude, struct ct_amal_buf *rt,
+             struct ct_amal_list *defs, struct ct_amal_list *decls,
+             struct ct_amal_list *pp,
+             char **userrefs, int *nuserrefs)
     {
-        self->m.head.init();
-        self->m.user.init();
-        self->m.prelude.init();
-        self->m.rt.init();
-        self->m.defs.init();
-        self->m.decls.init();
-        self->m.pp.init();
-        self->m.userrefs = 0;
-        self->m.nuserrefs = 0;
-        self->inited = 1;
-    }
-
-    void dispose(void)
-    {
-        self->m.head.dispose();
-        self->m.user.dispose();
-        self->m.prelude.dispose();
-        self->m.rt.dispose();
-        self->m.defs.dispose();
-        self->m.decls.dispose();
-        self->m.pp.dispose();
-        free(self->m.userrefs);
-        self->m.userrefs = 0;
-        self->m.nuserrefs = 0;
-        self->inited = 0;
-    }
-
-    /* Take over a caller-owned state block (the `ct_amal_merge *` ABI). */
-    int adopt(struct ct_amal_merge *m)
-    {
-        self->m = *m;
+        self->head = head;
+        self->user = user;
+        self->prelude = prelude;
+        self->rt = rt;
+        self->defs = defs;
+        self->decls = decls;
+        self->pp = pp;
+        self->userrefs = userrefs;
+        self->nuserrefs = nuserrefs;
+        self->head->init();
+        self->user->init();
+        self->prelude->init();
+        self->rt->init();
+        self->defs->init();
+        self->decls->init();
+        self->pp->init();
+        *self->userrefs = 0;
+        *self->nuserrefs = 0;
         self->inited = 1;
         return 0;
     }
 
-    int release(struct ct_amal_merge *m)
+    void dispose(void)
     {
-        *m = self->m;
+        self->head->dispose();
+        self->user->dispose();
+        self->prelude->dispose();
+        self->rt->dispose();
+        self->defs->dispose();
+        self->decls->dispose();
+        self->pp->dispose();
+        free(*self->userrefs);
+        *self->userrefs = 0;
+        *self->nuserrefs = 0;
+        self->inited = 0;
+    }
+
+    /* Point the writer at a caller-owned state block (the `ct_amal_merge *`
+       ABI). The fields are mutated in place, so there is nothing to write
+       back: the caller's record is the state. */
+    int adopt(struct ct_amal_merge *m)
+    {
+        self->head = &m->head;
+        self->user = &m->user;
+        self->prelude = &m->prelude;
+        self->rt = &m->rt;
+        self->defs = &m->defs;
+        self->decls = &m->decls;
+        self->pp = &m->pp;
+        self->userrefs = &m->userrefs;
+        self->nuserrefs = &m->nuserrefs;
+        self->inited = 1;
         return 0;
     }
 
@@ -962,9 +995,9 @@ impl AmalgamWriterOps for AmalgamWriter {
        the first spelling of each. */
     int merge_pp(const char *text)
     {
-        if (!self->m.pp.has_text(text)) {
-            if (self->m.pp.add(text, "", 0) != 0) return -1;
-            if (self->m.head.line(text) != 0) return -1;
+        if (!self->pp->has_text(text)) {
+            if (self->pp->add(text, "", 0) != 0) return -1;
+            if (self->head->line(text) != 0) return -1;
         }
         return 0;
     }
@@ -983,8 +1016,9 @@ impl AmalgamWriterOps for AmalgamWriter {
     int uses_by_value(const char *text, const char *tag)
     {
         int i, n, o;
-        char tok[256];
+        char *tok = program::prog_alloc(256);
 
+        if (!tok) return 0;
         n = (int)strlen(text);
         for (i = 0; i + 7 < n; i++) {
             const char *p = text + i;
@@ -1172,12 +1206,12 @@ done:
                 if (kind == 1) {
                     if (self->pp_marker(text)) {
                         if (runtime) {
-                            if (self->m.rt.line(text) != 0) {
+                            if (self->rt->line(text) != 0) {
                                 free(text);
                                 goto done;
                             }
                         } else {
-                            if (self->m.user.line(text) != 0) {
+                            if (self->user->line(text) != 0) {
                                 free(text);
                                 goto done;
                             }
@@ -1196,7 +1230,7 @@ done:
                     }
                     if (strncmp(text, "#line", 5) == 0) {
                         if (runtime && keep_line) {
-                            if (self->m.head.line(text) != 0) {
+                            if (self->head->line(text) != 0) {
                                 free(text);
                                 goto done;
                             }
@@ -1216,14 +1250,14 @@ done:
                        section of the single product and at the point it appeared in
                        a runtime-only product. */
                     if (runtime) {
-                        if (self->m.head.line(text) != 0) {
+                        if (self->head->line(text) != 0) {
                             free(text);
                             goto done;
                         }
                     } else {
-                        if (!self->m.decls.has_text(text)) {
-                            if (self->m.decls.add(text, "", 0) != 0
-                                || self->m.head.line(text) != 0) {
+                        if (!self->decls->has_text(text)) {
+                            if (self->decls->add(text, "", 0) != 0
+                                || self->head->line(text) != 0) {
                                 free(text);
                                 goto done;
                             }
@@ -1235,19 +1269,19 @@ done:
                 if (!text_is_def(text)) {
                     name[0] = 0;
                     item_name(text, name, 4096);
-                    if (runtime && !self->contains(self->m.userrefs, name)) {
+                    if (runtime && !self->contains(*self->userrefs, name)) {
                         /* A runtime prototype the user code never calls stays with
                            the runtime bodies, so the user's section is short. */
-                        if (!self->m.decls.decl_seen(text)) {
-                            if (self->m.decls.add(text, name, 0) != 0
-                                || self->m.prelude.line(text) != 0) {
+                        if (!self->decls->decl_seen(text)) {
+                            if (self->decls->add(text, name, 0) != 0
+                                || self->prelude->line(text) != 0) {
                                 free(text);
                                 goto done;
                             }
                         }
-                    } else if (!self->m.decls.decl_seen(text)) {
-                        if (self->m.decls.add(text, name, 0) != 0
-                            || self->m.head.line(text) != 0) {
+                    } else if (!self->decls->decl_seen(text)) {
+                        if (self->decls->add(text, name, 0) != 0
+                            || self->head->line(text) != 0) {
                             free(text);
                             goto done;
                         }
@@ -1257,21 +1291,21 @@ done:
                 }
                 name[0] = 0;
                 item_name(text, name, 4096);
-                if (name[0] && self->m.defs.has_name(name)) {
+                if (name[0] && self->defs->has_name(name)) {
                     free(text);
                     continue;
                 }
-                if (name[0] && self->m.defs.add(text, name, 1) != 0) {
+                if (name[0] && self->defs->add(text, name, 1) != 0) {
                     free(text);
                     goto done;
                 }
                 if (runtime) {
-                    if (self->m.rt.line(text) != 0) {
+                    if (self->rt->line(text) != 0) {
                         free(text);
                         goto done;
                     }
                 } else {
-                    if (self->m.user.line(text) != 0) {
+                    if (self->user->line(text) != 0) {
                         free(text);
                         goto done;
                     }
@@ -1301,10 +1335,10 @@ done:
         }
         rc = self->merge_source_to(1, files, nfiles, dropnames, ndrop, 1);
         if (rc == 0) {
-            if (out.put(self->m.head.p ? self->m.head.p : "", self->m.head.len) != 0
-                || out.put(self->m.prelude.p ? self->m.prelude.p : "",
-                           self->m.prelude.len) != 0
-                || out.put(self->m.rt.p ? self->m.rt.p : "", self->m.rt.len) != 0)
+            if (out.put(self->head->p ? self->head->p : "", self->head->len) != 0
+                || out.put(self->prelude->p ? self->prelude->p : "",
+                           self->prelude->len) != 0
+                || out.put(self->rt->p ? self->rt->p : "", self->rt->len) != 0)
                 rc = -1;
         }
         if (rc == 0) rc = out.save(outpath);
@@ -1394,7 +1428,7 @@ done:
                 } else {
                     item_name(text, name, 4096);
                     if (isrt && name[0]
-                        && !self->contains(self->m.userrefs, name)) {
+                        && !self->contains(*self->userrefs, name)) {
                         if (!tail.decl_seen(text)) {
                             if (tail.add(text, name, 0) != 0) {
                                 free(text);
@@ -1423,11 +1457,11 @@ done:
             kept_plain.init();
             kept_inst.init();
             for (i = 0; i < rt_plain.n; i++)
-                if (self->contains(self->m.userrefs, rt_plain.v[i].name)) {
+                if (self->contains(*self->userrefs, rt_plain.v[i].name)) {
                     if (keep.add("", rt_plain.v[i].name, 3) != 0) goto keepfail;
                 }
             for (i = 0; i < rt_inst.n; i++)
-                if (self->contains(self->m.userrefs, rt_inst.v[i].name)) {
+                if (self->contains(*self->userrefs, rt_inst.v[i].name)) {
                     if (keep.add("", rt_inst.v[i].name, 3) != 0) goto keepfail;
                 }
             changed = 1;
@@ -1472,34 +1506,34 @@ done:
                     goto keepfail;
             }
             for (i = 0; i < pp.n; i++)
-                if (!self->m.pp.has_text(pp.v[i].text)) {
-                    if (self->m.pp.add(pp.v[i].text, "", 0) != 0) goto keepfail;
-                    if (self->m.head.line(pp.v[i].text) != 0) goto keepfail;
+                if (!self->pp->has_text(pp.v[i].text)) {
+                    if (self->pp->add(pp.v[i].text, "", 0) != 0) goto keepfail;
+                    if (self->head->line(pp.v[i].text) != 0) goto keepfail;
                 }
-            if (fwd.n > 0) self->m.head.line("");
+            if (fwd.n > 0) self->head->line("");
             for (i = 0; i < fwd.n; i++) {
-                self->m.head.line(fwd.v[i].text);
-                if (!self->m.decls.decl_seen(fwd.v[i].text)) {
-                    if (self->m.decls.add(fwd.v[i].text, fwd.v[i].name, 0) != 0)
+                self->head->line(fwd.v[i].text);
+                if (!self->decls->decl_seen(fwd.v[i].text)) {
+                    if (self->decls->add(fwd.v[i].text, fwd.v[i].name, 0) != 0)
                         goto keepfail;
                 }
             }
-            self->put_types(&self->m.head, &kept_plain);
-            self->put_types(&self->m.head, &kept_inst);
-            self->put_types(&self->m.head, &u_plain);
-            self->put_types(&self->m.head, &u_inst);
+            self->put_types(self->head, &kept_plain);
+            self->put_types(self->head, &kept_inst);
+            self->put_types(self->head, &u_plain);
+            self->put_types(self->head, &u_inst);
             for (i = 0; i < decls.n; i++) {
-                self->m.head.line(decls.v[i].text);
-                if (!self->m.decls.decl_seen(decls.v[i].text)) {
-                    if (self->m.decls.add(decls.v[i].text, decls.v[i].name, 0) != 0)
+                self->head->line(decls.v[i].text);
+                if (!self->decls->decl_seen(decls.v[i].text)) {
+                    if (self->decls->add(decls.v[i].text, decls.v[i].name, 0) != 0)
                         goto keepfail;
                 }
             }
             /* Tail types precede the runtime declarations and bodies. */
-            self->put_types(&self->m.prelude, &tail);
+            self->put_types(self->prelude, &tail);
             for (i = 0; i < tail.n; i++) {
-                if (!self->m.decls.decl_seen(tail.v[i].text)) {
-                    if (self->m.decls.add(tail.v[i].text, tail.v[i].name, 0) != 0)
+                if (!self->decls->decl_seen(tail.v[i].text)) {
+                    if (self->decls->add(tail.v[i].text, tail.v[i].name, 0) != 0)
                         goto keepfail;
                 }
             }
@@ -1570,8 +1604,8 @@ done:
                 }
             }
         }
-        self->m.userrefs = refs.p;
-        self->m.nuserrefs = refs.len;
+        *self->userrefs = refs.p;
+        *self->nuserrefs = refs.len;
         refs.p = 0;
         refs.len = 0;
         refs.cap = 0;
@@ -1583,16 +1617,16 @@ done:
             rc = self->merge_source_to(1, runtime_sources, nrsources,
                                        dropnames, ndrop, 0);
         if (rc == 0) {
-            if (out.put(self->m.head.p ? self->m.head.p : "",
-                        self->m.head.len) != 0
-                || out.put(self->m.user.p ? self->m.user.p : "",
-                           self->m.user.len) != 0
+            if (out.put(self->head->p ? self->head->p : "",
+                        self->head->len) != 0
+                || out.put(self->user->p ? self->user->p : "",
+                           self->user->len) != 0
                 || out.line("") != 0
                 || out.line("/* ---- ct runtime (lib/core) ---- */") != 0
-                || out.put(self->m.prelude.p ? self->m.prelude.p : "",
-                           self->m.prelude.len) != 0
-                || out.put(self->m.rt.p ? self->m.rt.p : "",
-                           self->m.rt.len) != 0)
+                || out.put(self->prelude->p ? self->prelude->p : "",
+                           self->prelude->len) != 0
+                || out.put(self->rt->p ? self->rt->p : "",
+                           self->rt->len) != 0)
                 rc = -1;
         }
         if (rc == 0) rc = out.save(outpath);
@@ -1617,10 +1651,20 @@ pub int ct_amalgam_merge_header_to(struct ct_amal_buf *out, const char *banner,
                                    char **files, int nfiles,
                                    char **dropnames, int ndrop, int guard)
 {
+    struct ct_amal_buf head;
+    struct ct_amal_buf user;
+    struct ct_amal_buf prelude;
+    struct ct_amal_buf rt;
+    struct ct_amal_list defs;
+    struct ct_amal_list decls;
+    struct ct_amal_list pp;
     struct AmalgamWriter w;
+    char *userrefs = 0;
+    int nuserrefs = 0;
     int rc;
 
-    w.init();
+    w.init(&head, &user, &prelude, &rt, &defs, &decls, &pp,
+           &userrefs, &nuserrefs);
     rc = w.merge_header_to(out, banner, files, nfiles, dropnames, ndrop, guard);
     w.dispose();
     return rc;
@@ -1631,10 +1675,20 @@ pub int ct_amalgam_header(const char *outpath, const char *banner,
                           char **files, int nfiles,
                           char **dropnames, int ndrop)
 {
+    struct ct_amal_buf head;
+    struct ct_amal_buf user;
+    struct ct_amal_buf prelude;
+    struct ct_amal_buf rt;
+    struct ct_amal_list defs;
+    struct ct_amal_list decls;
+    struct ct_amal_list pp;
     struct AmalgamWriter w;
+    char *userrefs = 0;
+    int nuserrefs = 0;
     int rc;
 
-    w.init();
+    w.init(&head, &user, &prelude, &rt, &defs, &decls, &pp,
+           &userrefs, &nuserrefs);
     rc = w.header(outpath, banner, files, nfiles, dropnames, ndrop);
     w.dispose();
     return rc;
@@ -1647,12 +1701,9 @@ pub int ct_amalgam_merge_source_to(struct ct_amal_merge *m, int runtime,
                                    int keep_line)
 {
     struct AmalgamWriter w;
-    int rc;
 
     w.adopt(m);
-    rc = w.merge_source_to(runtime, files, nfiles, dropnames, ndrop, keep_line);
-    w.release(m);
-    return rc;
+    return w.merge_source_to(runtime, files, nfiles, dropnames, ndrop, keep_line);
 }
 
 /* ct-free: ffi -- construct a writer and write the runtime source product */
@@ -1660,10 +1711,20 @@ pub int ct_amalgam_source(const char *outpath, const char *banner,
                           char **files, int nfiles,
                           char **dropnames, int ndrop)
 {
+    struct ct_amal_buf head;
+    struct ct_amal_buf user;
+    struct ct_amal_buf prelude;
+    struct ct_amal_buf rt;
+    struct ct_amal_list defs;
+    struct ct_amal_list decls;
+    struct ct_amal_list pp;
     struct AmalgamWriter w;
+    char *userrefs = 0;
+    int nuserrefs = 0;
     int rc;
 
-    w.init();
+    w.init(&head, &user, &prelude, &rt, &defs, &decls, &pp,
+           &userrefs, &nuserrefs);
     rc = w.source(outpath, banner, files, nfiles, dropnames, ndrop);
     w.dispose();
     return rc;
@@ -1677,10 +1738,20 @@ pub int ct_amalgam_single(const char *outpath, const char *banner,
                           char **runtime_sources, int nrsources,
                           char **dropnames, int ndrop)
 {
+    struct ct_amal_buf head;
+    struct ct_amal_buf user;
+    struct ct_amal_buf prelude;
+    struct ct_amal_buf rt;
+    struct ct_amal_list defs;
+    struct ct_amal_list decls;
+    struct ct_amal_list pp;
     struct AmalgamWriter w;
+    char *userrefs = 0;
+    int nuserrefs = 0;
     int rc;
 
-    w.init();
+    w.init(&head, &user, &prelude, &rt, &defs, &decls, &pp,
+           &userrefs, &nuserrefs);
     rc = w.single(outpath, banner, headers, nheaders,
                   sources, nsources, runtime_headers, nrheaders,
                   runtime_sources, nrsources, dropnames, ndrop);
@@ -1695,7 +1766,6 @@ pub void ct_amalgam_free(struct ct_amal_merge *m)
 
     w.adopt(m);
     w.dispose();
-    w.release(m);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -1913,7 +1983,8 @@ impl TrNamesOps for ct_tr_names {
 /* ------------------------------------------------------------------------- */
 
 pub trait AmalgamTrimOps {
-    void init(void);
+    int init(struct ct_tr_names *roots, struct ct_tr_names *calls,
+             struct ct_tr_names *values);
     void dispose(void);
     void items_free(void);
     int parse(const char *src, int n);
@@ -1950,9 +2021,9 @@ pub struct ct_AmalgamTrim {
     int n;
     struct ct_tr_item *items;
     int cnt;
-    struct ct_tr_names roots;
-    struct ct_tr_names calls;
-    struct ct_tr_names values;
+    struct ct_tr_names *roots;
+    struct ct_tr_names *calls;
+    struct ct_tr_names *values;
     int *keep;
     int *lib;
     int *drop;
@@ -1964,15 +2035,19 @@ pub struct ct_AmalgamTrim {
 } use AmalgamTrimOps;
 
 impl AmalgamTrimOps for ct_AmalgamTrim {
-    void init(void)
+    int init(struct ct_tr_names *roots, struct ct_tr_names *calls,
+             struct ct_tr_names *values)
     {
         self->src = 0;
         self->n = 0;
         self->items = 0;
         self->cnt = 0;
-        self->roots.init();
-        self->calls.init();
-        self->values.init();
+        self->roots = roots;
+        self->calls = calls;
+        self->values = values;
+        self->roots->init();
+        self->calls->init();
+        self->values->init();
         self->keep = 0;
         self->lib = 0;
         self->drop = 0;
@@ -1981,14 +2056,15 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
         self->vt_changed = 0;
         self->out = 0;
         self->inited = 1;
+        return 0;
     }
 
     void dispose(void)
     {
         self->items_free();
-        self->roots.dispose();
-        self->calls.dispose();
-        self->values.dispose();
+        self->roots->dispose();
+        self->calls->dispose();
+        self->values->dispose();
         if (self->keep) free(self->keep);
         if (self->lib) free(self->lib);
         if (self->drop) free(self->drop);
@@ -2076,9 +2152,9 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
         int i, j, f, changed, rc, pending_lib = 0;
 
         self->items_free();
-        self->roots.dispose();
-        self->calls.dispose();
-        self->values.dispose();
+        self->roots->dispose();
+        self->calls->dispose();
+        self->values->dispose();
         if (self->keep) free(self->keep);
         if (self->lib) free(self->lib);
         if (self->drop) free(self->drop);
@@ -2132,8 +2208,8 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
             t.init();
             if (t.load(root_files[f]) != 0) { t.dispose(); continue; }
             if (self->vt_only) {
-                if (self->roots.add_vtable_idents(t.p, t.len) != 0) { t.dispose(); rc = -1; goto done; }
-            } else if (self->roots.add_idents(t.p, t.len) != 0) {
+                if (self->roots->add_vtable_idents(t.p, t.len) != 0) { t.dispose(); rc = -1; goto done; }
+            } else if (self->roots->add_idents(t.p, t.len) != 0) {
                 t.dispose();
                 rc = -1;
                 goto done;
@@ -2141,7 +2217,7 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
             t.dispose();
         }
         if (root_text && root_len > 0)
-            if (self->roots.add_idents(root_text, root_len) != 0) { rc = -1; goto done; }
+            if (self->roots->add_idents(root_text, root_len) != 0) { rc = -1; goto done; }
         if (self->vt_only) {
             /* The vtable pass must not root itself: non-vtable items are the
              * reference set; a table is kept only when one of them names it. */
@@ -2149,7 +2225,7 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
                 char *t = 0;
                 if (self->items[i].is_vtable || self->items[i].kind != 2) continue;
                 if (item_copy(src, self->items[i].start, self->items[i].len, &t) != 0) { rc = -1; goto done; }
-                if (self->roots.add_idents(t, self->items[i].len) != 0) { free(t); rc = -1; goto done; }
+                if (self->roots->add_idents(t, self->items[i].len) != 0) { free(t); rc = -1; goto done; }
                 free(t);
             }
         }
@@ -2168,7 +2244,7 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
                 if (self->items[i].kind != 2) continue;
                 if (self->mode == 1 ? self->lib[i] != 0 : self->drop[i] != 0) continue;
                 if (item_copy(src, self->items[i].start, self->items[i].len, &t) != 0) { rc = -1; goto done; }
-                if (self->roots.add_idents(t, self->items[i].len) != 0) { free(t); rc = -1; goto done; }
+                if (self->roots->add_idents(t, self->items[i].len) != 0) { free(t); rc = -1; goto done; }
                 free(t);
                 self->keep[i] = 1;
             }
@@ -2194,9 +2270,9 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
                         && !self->items_have_def(self->items[i].name))
                         continue;
                     if (self->items[i].kind != 2 || self->items[i].is_type || self->items[i].is_forward
-                        || !self->items[i].name[0] || self->roots.has(self->items[i].name)) {
+                        || !self->items[i].name[0] || self->roots->has(self->items[i].name)) {
                         if (item_copy(src, self->items[i].start, self->items[i].len, &t) != 0) { rc = -1; goto done; }
-                        if (self->roots.add_idents(t, self->items[i].len) != 0) { free(t); rc = -1; goto done; }
+                        if (self->roots->add_idents(t, self->items[i].len) != 0) { free(t); rc = -1; goto done; }
                         free(t);
                         t = 0;
                         self->keep[i] = 1;
@@ -2204,9 +2280,9 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
                     }
                 }
             }
-            self->calls.dispose();
+            self->calls->dispose();
             if (root_text && root_len > 0)
-                if (self->calls.add_calls(root_text, root_len) != 0) { rc = -1; goto done; }
+                if (self->calls->add_calls(root_text, root_len) != 0) { rc = -1; goto done; }
             /* A slot's call site may live in another user file than its table
                definition (Driver -> EmitDecl); scan every user file, not just the
                one being trimmed. */
@@ -2216,14 +2292,14 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
                 if (!root_files[f]) continue;
                 rt.init();
                 if (rt.load(root_files[f]) != 0) { rt.dispose(); continue; }
-                if (self->calls.add_calls(rt.p, rt.len) != 0) { rt.dispose(); rc = -1; goto done; }
+                if (self->calls->add_calls(rt.p, rt.len) != 0) { rt.dispose(); rc = -1; goto done; }
                 rt.dispose();
             }
             for (i = 0; i < self->cnt; i++) {
                 if (self->items[i].is_vtable || self->items[i].kind != 2) continue;
                 if (!self->vt_only && !self->keep[i]) continue;
                 if (item_copy(src, self->items[i].start, self->items[i].len, &t) != 0) { rc = -1; goto done; }
-                if (self->calls.add_calls(t, self->items[i].len) != 0) { free(t); rc = -1; goto done; }
+                if (self->calls->add_calls(t, self->items[i].len) != 0) { free(t); rc = -1; goto done; }
                 free(t);
                 t = 0;
             }
@@ -2231,11 +2307,11 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
                 int referenced = 0;
 
                 if (!self->items[i].is_vtable) continue;
-                referenced = self->roots.has(self->items[i].name);
+                referenced = self->roots->has(self->items[i].name);
                 for (j = 0; j < self->cnt && !referenced; j++) {
                     if (j == i || self->items[j].is_vtable || self->items[j].kind != 2) continue;
                     if (!self->vt_only && !self->keep[j]) continue;
-                    if (self->roots.word_in(src + self->items[j].start, self->items[j].len, self->items[i].name))
+                    if (self->roots->word_in(src + self->items[j].start, self->items[j].len, self->items[i].name))
                         referenced = 1;
                 }
                 if (!referenced) {
@@ -2243,16 +2319,16 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
                     continue;
                 }
                 if (!self->keep[i]) { self->keep[i] = 1; changed = 1; self->vt_changed = 1; }
-                if (self->vtable_pruned(src + self->items[i].start, self->items[i].len, &self->calls))
+                if (self->vtable_pruned(src + self->items[i].start, self->items[i].len, self->calls))
                     self->vt_changed = 1;
                 if (self->vt_only) continue;
-                self->values.dispose();
-                if (self->vtable_values(src + self->items[i].start, self->items[i].len, &self->calls,
-                                     &self->values) != 0) { rc = -1; goto done; }
-                for (j = 0; j < self->values.n; j++)
-                    if (!self->roots.has(self->values.v[j])) {
-                        if (self->roots.add(self->values.v[j],
-                                         (int)strlen(self->values.v[j])) != 0) {
+                self->values->dispose();
+                if (self->vtable_values(src + self->items[i].start, self->items[i].len, self->calls,
+                                     self->values) != 0) { rc = -1; goto done; }
+                for (j = 0; j < self->values->n; j++)
+                    if (!self->roots->has(self->values->v[j])) {
+                        if (self->roots->add(self->values->v[j],
+                                         (int)strlen(self->values->v[j])) != 0) {
                             rc = -1;
                             goto done;
                         }
@@ -2296,7 +2372,7 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
                     if (self->mode == 0 && self->items[i].is_vtable && self->items[i].is_def) {
                         char *t = 0;
                         if (item_copy(src, start, self->items[i].len, &t) != 0) { rc = -1; goto done; }
-                        if (self->vtable_rewrite(t, self->items[i].len, &self->calls, out) != 0) { free(t); rc = -1; goto done; }
+                        if (self->vtable_rewrite(t, self->items[i].len, self->calls, out) != 0) { free(t); rc = -1; goto done; }
                         free(t);
                     } else if (self->vt_only && self->vt_changed && self->items[i].kind == 2
                                && self->items[i].is_def
@@ -2344,9 +2420,9 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
         }
         rc = 0;
     done:
-        self->roots.dispose();
-        self->calls.dispose();
-        self->values.dispose();
+        self->roots->dispose();
+        self->calls->dispose();
+        self->values->dispose();
         if (self->keep) free(self->keep);
         if (self->lib) free(self->lib);
         if (self->drop) free(self->drop);
@@ -2787,10 +2863,13 @@ pub int ct_amalgam_trim_runtime(const char *path,
                                 char **roots, int nroots,
                                 const char *root_text, int root_len)
 {
+    struct ct_tr_names roots_set;
+    struct ct_tr_names calls_set;
+    struct ct_tr_names values_set;
     struct ct_AmalgamTrim t;
     int rc;
 
-    t.init();
+    t.init(&roots_set, &calls_set, &values_set);
     rc = t.trim_file(path, roots, nroots, root_text, root_len, 0);
     t.dispose();
     return rc;
@@ -2800,10 +2879,13 @@ pub int ct_amalgam_trim_runtime(const char *path,
 pub int ct_amalgam_trim_units(char **files, int nfiles, int *groups,
                               char **roots, int nroots)
 {
+    struct ct_tr_names roots_set;
+    struct ct_tr_names calls_set;
+    struct ct_tr_names values_set;
     struct ct_AmalgamTrim t;
     int rc;
 
-    t.init();
+    t.init(&roots_set, &calls_set, &values_set);
     rc = t.trim_units(files, nfiles, groups, roots, nroots);
     t.dispose();
     return rc;
@@ -2812,10 +2894,13 @@ pub int ct_amalgam_trim_units(char **files, int nfiles, int *groups,
 /* ct-free: ffi -- construct a trimmer and prune the vtable items of one file */
 pub int ct_amalgam_trim_vtables(const char *path, char **roots, int nroots)
 {
+    struct ct_tr_names roots_set;
+    struct ct_tr_names calls_set;
+    struct ct_tr_names values_set;
     struct ct_AmalgamTrim t;
     int rc;
 
-    t.init();
+    t.init(&roots_set, &calls_set, &values_set);
     rc = t.trim_vtables(path, roots, nroots);
     t.dispose();
     return rc;
@@ -2824,10 +2909,13 @@ pub int ct_amalgam_trim_vtables(const char *path, char **roots, int nroots)
 /* ct-free: ffi -- construct a trimmer and prune a single-file product */
 pub int ct_amalgam_trim_single(const char *path)
 {
+    struct ct_tr_names roots_set;
+    struct ct_tr_names calls_set;
+    struct ct_tr_names values_set;
     struct ct_AmalgamTrim t;
     int rc;
 
-    t.init();
+    t.init(&roots_set, &calls_set, &values_set);
     rc = t.trim_single(path);
     t.dispose();
     return rc;
@@ -2836,10 +2924,13 @@ pub int ct_amalgam_trim_single(const char *path)
 /* ct-free: ffi -- construct a trimmer and prune the compile-mode product */
 pub int ct_amalgam_trim_compile(const char *path)
 {
+    struct ct_tr_names roots_set;
+    struct ct_tr_names calls_set;
+    struct ct_tr_names values_set;
     struct ct_AmalgamTrim t;
     int rc;
 
-    t.init();
+    t.init(&roots_set, &calls_set, &values_set);
     rc = t.trim_compile(path);
     t.dispose();
     return rc;
@@ -2848,10 +2939,13 @@ pub int ct_amalgam_trim_compile(const char *path)
 /* ct-free: ffi -- construct a trimmer and prune one user unit */
 pub int ct_amalgam_trim_user(const char *path)
 {
+    struct ct_tr_names roots_set;
+    struct ct_tr_names calls_set;
+    struct ct_tr_names values_set;
     struct ct_AmalgamTrim t;
     int rc;
 
-    t.init();
+    t.init(&roots_set, &calls_set, &values_set);
     rc = t.trim_user(path);
     t.dispose();
     return rc;
@@ -2860,10 +2954,13 @@ pub int ct_amalgam_trim_user(const char *path)
 /* ct-free: ffi -- construct a trimmer and drop the trim tags from a product */
 pub int ct_amalgam_strip_tags(const char *path)
 {
+    struct ct_tr_names roots_set;
+    struct ct_tr_names calls_set;
+    struct ct_tr_names values_set;
     struct ct_AmalgamTrim t;
     int rc;
 
-    t.init();
+    t.init(&roots_set, &calls_set, &values_set);
     rc = t.strip_tags(path);
     t.dispose();
     return rc;

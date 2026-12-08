@@ -25,10 +25,10 @@
 
 | 对象 | 落名 | 拥有的状态 | 不变量 |
 | --- | --- | --- | --- |
-| `AmalgamWriter` | `pub struct AmalgamWriter` + `impl AmalgamWriterOps` | `struct ct_amal_merge m`（4 输出段 + 3 去重表 + userrefs）、`inited` | 同一 name/text/pp 只写一次；段顺序 head→prelude→rt；`dispose` 后字段全零；`adopt/release` 只搬运指针，不复制文本 |
+| `AmalgamWriter` | `pub struct AmalgamWriter` + `impl AmalgamWriterOps` | 指向 4 输出段 + 3 去重表 + userrefs 的**指针**（状态块 `ct_amal_merge` 归 ABI 调用方或入口适配器的局部记录）、`inited` | 同一 name/text/pp 只写一次；段顺序 head→prelude→rt；`dispose` 后字段全零；`adopt` 只把指针指向调用方块，不复制文本 |
 | `AmalgamBuf` | `struct ct_amal_buf` + `impl AmalgamBufOps` | `p/len/cap` | 始终 NUL 结尾；`reserve` 只在不足时增长；`load` 读整个文件、`save` 写整个缓冲；`same` 逐字节比较 |
 | `AmalgamList` | `struct ct_amal_list` + `impl AmalgamListOps` | `v/n/cap` | 每项 `text`/`name` 各自拥有；`has_*` 按当前表内容回答；`dispose` 释放每个 item |
-| `ct_AmalgamTrim` | `pub struct ct_AmalgamTrim` + `impl AmalgamTrimOps` | `src/n`、`items/cnt`、`roots/calls/values`、`keep/lib/drop`、`out/vt_only/mode/vt_changed` | 一次 `run` 只处理一个源码文本；keep 集单调（除 vtable 判定）；任何失败路径释放本次临时表；`out` 由调用方拥有 |
+| `ct_AmalgamTrim` | `pub struct ct_AmalgamTrim` + `impl AmalgamTrimOps` | `src/n`、`items/cnt`、指向 `roots/calls/values` 的指针、`keep/lib/drop`、`out/vt_only/mode/vt_changed` | 一次 `run` 只处理一个源码文本；keep 集单调（除 vtable 判定）；任何失败路径释放本次临时表；`out` 由调用方拥有 |
 | `TrNames` | `struct ct_tr_names` + `impl TrNamesOps` | `v/n/cap`（名字集合） | 插入去重；`has_len` 与 `has` 同义；集合只增不减（除 `dispose`） |
 
 纯数据记录（无方法、无状态行为）：`ct_amal_item`（一个生成 C 顶层项）、
@@ -66,8 +66,10 @@ ct_amalgam_* (13 个 ffi 薄适配)
 间接调用；它们不持有状态，不属于“自由函数宿主”。这与 SH-137 的
 `pure`/`factory` 待签例外一致，O0-c 未签前由本报告显式登记并由 REV 复核。
 
-`item_name` / `text_is_forward` / `text_is_type` 的 `program::prog_alloc` 改为
-栈缓冲（4 KiB），使 pure 例外真实成立；行为（含 4 KiB 截断）逐字节不变。
+`item_name` / `text_is_forward` / `text_is_type` 的 4 KiB scratch 仍取自
+`program::prog_alloc`（与基线一致），不新增 C 风格固定缓冲，`dogfood` 的
+`fixed_buf`/`array_field` 棘轮不动；pure 指“无对象/文件级状态、无 I/O、
+确定性”，分配器 scratch 不改变这一判定。
 
 ## 5 出口与 C ABI
 

@@ -381,10 +381,9 @@ struct build_AmalgamListOps_iface {
 };
 
 struct build_AmalgamWriterOps_vtbl {
-    void (*init)(void *);
+    int (*init)(void *, struct build_ct_amal_buf *, struct build_ct_amal_buf *, struct build_ct_amal_buf *, struct build_ct_amal_buf *, struct build_ct_amal_list *, struct build_ct_amal_list *, struct build_ct_amal_list *, char * *, int *);
     void (*dispose)(void *);
     int (*adopt)(void *, struct build_ct_amal_merge *);
-    int (*release)(void *, struct build_ct_amal_merge *);
     int (*merge_header_to)(void *, struct build_ct_amal_buf *, const char *, char * *, int, char * *, int, int);
     int (*header)(void *, const char *, const char *, char * *, int, char * *, int);
     int (*merge_source_to)(void *, int, char * *, int, char * *, int, int);
@@ -422,7 +421,7 @@ struct build_TrNamesOps_iface {
 };
 
 struct build_AmalgamTrimOps_vtbl {
-    void (*init)(void *);
+    int (*init)(void *, struct build_ct_tr_names *, struct build_ct_tr_names *, struct build_ct_tr_names *);
     void (*dispose)(void *);
     void (*items_free)(void *);
     int (*parse)(void *, const char *, int);
@@ -485,7 +484,15 @@ struct build_ct_amal_merge {
     int nuserrefs;
 };
 struct build_AmalgamWriter {
-    struct build_ct_amal_merge m;
+    struct build_ct_amal_buf * head;
+    struct build_ct_amal_buf * user;
+    struct build_ct_amal_buf * prelude;
+    struct build_ct_amal_buf * rt;
+    struct build_ct_amal_list * defs;
+    struct build_ct_amal_list * decls;
+    struct build_ct_amal_list * pp;
+    char * * userrefs;
+    int * nuserrefs;
     int inited;
     const struct build_AmalgamWriterOps_vtbl *__build_amalgamwriterops_vptr;
 };
@@ -512,9 +519,9 @@ struct build_ct_AmalgamTrim {
     int n;
     struct build_ct_tr_item * items;
     int cnt;
-    struct build_ct_tr_names roots;
-    struct build_ct_tr_names calls;
-    struct build_ct_tr_names values;
+    struct build_ct_tr_names * roots;
+    struct build_ct_tr_names * calls;
+    struct build_ct_tr_names * values;
     int * keep;
     int * lib;
     int * drop;
