@@ -21,14 +21,6 @@ pub struct SourceFile {
     struct LineIndex lines;
 }
 
-pub struct SourceFile *source_file_new(const char *path, const char *text, int len);
-pub void source_file_free(struct SourceFile *f);
-pub void source_file_pos(struct SourceFile *f, int offset, struct Pos *out);
-pub int source_file_offset(struct SourceFile *f, int ln, int cl);
-pub void source_file_span(struct SourceFile *f, int start, int end, struct Span *out);
-pub const char *source_file_slice(struct SourceFile *f, int start, int end,
-                                  int *out_len);
-
 pub struct SourceFile *source_file_new(const char *path, const char *text, int len)
 {
     struct SourceFile *f;
