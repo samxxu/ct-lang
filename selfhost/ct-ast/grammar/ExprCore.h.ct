@@ -548,6 +548,17 @@ pub struct ct_ExprTypes {
 /* R3-1: the field composition. `Expr` keeps the cursor / table / mode
    fields every family reads; each family's own state lives on its host
    and this record points at the nine singleton hosts. */
+/* REF-3 O5: the expression grammar sub-objects. Each is declared in
+   Expr.h.ct and holds only collaborator pointers; the forward declarations
+   here keep the generated C tag qualified (`grammar_ct_Expr*`) when Expr
+   composes them. */
+pub struct ct_ExprTemplate;
+pub struct ct_ExprConvert;
+pub struct ct_ExprScan;
+pub struct ct_ExprAtom;
+pub struct ct_ExprPostfix;
+pub struct ct_ExprChain;
+
 pub struct ct_ExprSlices {
     struct ct_ExprStaticType *static_type;
     struct ct_ExprTypeParse *type_parse;
@@ -558,6 +569,13 @@ pub struct ct_ExprSlices {
     struct ct_ExprOptional *optional;
     struct ct_ExprAdtCtor *adt_ctor;
     struct ct_ExprTypes *types;
+    /* REF-3 O5: the free-function hosts of Expr.h.ct became real sub-objects. */
+    struct ct_ExprTemplate *tmpl;
+    struct ct_ExprConvert *conv;
+    struct ct_ExprScan *scan;
+    struct ct_ExprAtom *atom;
+    struct ct_ExprPostfix *postfix;
+    struct ct_ExprChain *chain;
 };
 
 /* R6-types (D-050): the former 16-field flat host splits into three real

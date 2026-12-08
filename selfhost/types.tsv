@@ -57,6 +57,12 @@ grammar	ExprTry	row
 grammar	ExprTypeParse	row
 grammar	ExprTypeText	row
 grammar	ExprTypes	row
+grammar	ct_ExprTemplate	host
+grammar	ct_ExprConvert	host
+grammar	ct_ExprScan	host
+grammar	ct_ExprAtom	host
+grammar	ct_ExprPostfix	host
+grammar	ct_ExprChain	session
 grammar	LabelRow	row
 grammar	MapBuild	session
 grammar	Mem2Writes	row
