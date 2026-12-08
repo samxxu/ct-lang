@@ -235,8 +235,6 @@ static int br_opt_one(struct Module *self, struct BuildRun *r, int argc, char **
 /* R6-2: the Module facade's stage helpers (W6 method cap). */
 static int module_base_name(struct Module *self, const char *path, char *out, int cap, int *is_hdr, int *is_map);
 pub int module_path_dir(struct Module *self, const char *path, char **out);
-pub int module_find_builtin(struct Module *self, const char *in, const char *base, char **out);
-pub int module_is_builtin_unit(struct Module *self, int u);
 static int module_resolve_import(struct Module *self, const char *from, const char *rel, char **out, int *is_hdr, int *is_map, int line);
 pub int module_scan_forward_type_aliases(struct Module *self, const char *path, int owner);
 static int module_assign_layout_owners(struct Module *self);

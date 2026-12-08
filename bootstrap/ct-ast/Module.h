@@ -419,8 +419,6 @@ struct build_Module {
     const struct build_ModuleOps_vtbl *__build_moduleops_vptr;
 };
 int ct_build_module_path_dir(struct build_Module *, const char *, char * *);
-int ct_build_module_find_builtin(struct build_Module *, const char *, const char *, char * *);
-int ct_build_module_is_builtin_unit(struct build_Module *, int);
 int ct_build_module_scan_forward_type_aliases(struct build_Module *, const char *, int);
 int ct_build_module_c_boundary_for(struct build_Module *, const char *);
 int ct_build_module_leaks_for(struct build_Module *, const char *);
@@ -429,6 +427,8 @@ int ct_build_module_io_header_mask_tail(struct build_Module *, int);
 int ct_build_module_io_first_line(struct build_Module *, int);
 int ct_build_module_io_call_count(struct build_Module *);
 const char * ct_build_module_io_first_name(struct build_Module *, int);
+int ct_build_module_find_builtin(struct build_Module *, const char *, const char *, char * *);
+int ct_build_module_is_builtin_unit(struct build_Module *, int);
 struct build_Module * ct_build_module_get(void);
 void ct_build_ct_module_free_flags(void);
 void ct_build_ct_module_bind(void *, void *, void *, void *, void *, void *, void *);
