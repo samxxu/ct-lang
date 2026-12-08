@@ -368,16 +368,16 @@ struct cli_Driver;
 struct emit_EmitHeader {
     int unused;
 };
-int ct_emit_emit_struct_fwd(struct emit_Emitter *);
+int ct_emit_adoption_default_only(struct emit_Emitter *, int, const char *);
 int ct_emit_emit_proto(struct emit_Emitter *, int);
 int ct_emit_emit_vtable_fwd(struct emit_Emitter *, int);
+int ct_emit_emit_struct_fwd(struct emit_Emitter *);
 int ct_emit_header_guard(struct emit_Emitter *, const char *, char * *);
-int ct_emit_write_map(struct emit_Emitter *, const char *, int, int);
-int ct_emit_write_model(struct emit_Emitter *, const char *, int);
 int ct_emit_emit_json_str(struct emit_Emitter *, FILE *, const char *);
-int ct_emit_write_header(struct emit_Emitter *, const char *);
+int ct_emit_write_model(struct emit_Emitter *, const char *, int);
+int ct_emit_write_map(struct emit_Emitter *, const char *, int, int);
 int ct_emit_write_abi_header(struct emit_Emitter *, const char *);
 int ct_emit_write_abi_source(struct emit_Emitter *, const char *);
-int ct_emit_adoption_default_only(struct emit_Emitter *, int, const char *);
+int ct_emit_write_header(struct emit_Emitter *, const char *);
 
 #endif

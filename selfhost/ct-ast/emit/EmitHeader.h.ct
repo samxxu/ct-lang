@@ -87,16 +87,6 @@ import lir::LModuleTypes::LSpellRow as LSpellRow;
 
 namespace emit;
 
-pub int emit_struct_fwd(struct Emitter *self);
-pub int emit_proto(struct Emitter *self, int i);
-pub int emit_vtable_fwd(struct Emitter *self, int prog);
-pub int header_guard(struct Emitter *self, const char *base, char **out);
-pub int write_map(struct Emitter *self, const char *dest, int prog, int u);
-pub int write_model(struct Emitter *self, const char *dest, int prog);
-pub int emit_json_str(struct Emitter *self, FILE *f, const char *s);
-pub int write_header(struct Emitter *self, const char *outc);
-pub int write_abi_header(struct Emitter *self, const char *path);
-pub int write_abi_source(struct Emitter *self, const char *path);
 /* A stateless unit: the type exists only because a unit file is
    named after its main type. Nothing instantiates it. */
 pub struct EmitHeader {

@@ -398,26 +398,26 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-int ct_emit_emit_struct_fwd(struct emit_Emitter *);
-int ct_emit_emit_proto(struct emit_Emitter *, int);
-int ct_emit_emit_vtable_fwd(struct emit_Emitter *, int);
-int ct_emit_header_guard(struct emit_Emitter *, const char *, char * *);
-int ct_emit_write_map(struct emit_Emitter *, const char *, int, int);
-int ct_emit_write_model(struct emit_Emitter *, const char *, int);
-int ct_emit_emit_json_str(struct emit_Emitter *, FILE *, const char *);
-int ct_emit_write_header(struct emit_Emitter *, const char *);
-int ct_emit_write_abi_header(struct emit_Emitter *, const char *);
-int ct_emit_write_abi_source(struct emit_Emitter *, const char *);
 int ct_emit_adoption_default_only(struct emit_Emitter *, int, const char *);
 static __attribute__((unused)) struct lir_LSpellRow * ct_abi_param_row(int, int);
+int ct_emit_emit_proto(struct emit_Emitter *, int);
+int ct_emit_emit_vtable_fwd(struct emit_Emitter *, int);
+int ct_emit_emit_struct_fwd(struct emit_Emitter *);
+int ct_emit_header_guard(struct emit_Emitter *, const char *, char * *);
+int ct_emit_emit_json_str(struct emit_Emitter *, FILE *, const char *);
+int ct_emit_write_model(struct emit_Emitter *, const char *, int);
+int ct_emit_write_map(struct emit_Emitter *, const char *, int, int);
 static __attribute__((unused)) void ct_abi_write_param(FILE *, const char *, const char *, const char *, int);
 static __attribute__((unused)) void ct_abi_write_sig(FILE *, struct program_AbiMethod *);
 static __attribute__((unused)) int ct_abi_fwd_add(const char *, const char * *, int *, int);
 static __attribute__((unused)) const char * ct_abi_obj_name(const char *);
 static __attribute__((unused)) int ct_abi_sig_same(struct program_AbiMethod *, struct program_AbiMethod *);
 static __attribute__((unused)) int ct_abi_build_groups(const char * *, const char * *, int *, const char * *, int *, const char * *, int *);
+int ct_emit_write_abi_header(struct emit_Emitter *, const char *);
+int ct_emit_write_abi_source(struct emit_Emitter *, const char *);
+int ct_emit_write_header(struct emit_Emitter *, const char *);
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:106 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:96 */
 int ct_emit_adoption_default_only(struct emit_Emitter * e, int si, const char * tname) {
     int ti;
     int mi;
@@ -439,7 +439,7 @@ int ct_emit_adoption_default_only(struct emit_Emitter * e, int si, const char * 
     }
     return 1;
 }
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:123 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:113 */
 static __attribute__((unused)) struct lir_LSpellRow * ct_abi_param_row(int funrow, int k) {
     int nr = ct_lir_lmod_spell_count();
     int i;
@@ -456,7 +456,7 @@ static __attribute__((unused)) struct lir_LSpellRow * ct_abi_param_row(int funro
     }
     return (struct lir_LSpellRow *)(0);
 }
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:136 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:126 */
 int ct_emit_emit_proto(struct emit_Emitter * self, int i) {
     int k;
     (void)(self);
@@ -498,7 +498,7 @@ int ct_emit_emit_proto(struct emit_Emitter * self, int i) {
     fputs(";\n", self->env.out);
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:185 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:175 */
 int ct_emit_emit_vtable_fwd(struct emit_Emitter * self, int prog) {
     int nr = ct_lir_lmod_plan_row_count();
     int r;
@@ -564,7 +564,7 @@ int ct_emit_emit_vtable_fwd(struct emit_Emitter * self, int prog) {
     }
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:240 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:230 */
 int ct_emit_emit_struct_fwd(struct emit_Emitter * self) {
     int nr = ct_lir_lmod_plan_row_count();
     int r;
@@ -592,7 +592,7 @@ int ct_emit_emit_struct_fwd(struct emit_Emitter * self) {
     }
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:262 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:252 */
 int ct_emit_header_guard(struct emit_Emitter * self, const char * base, char * * out) {
     size_t n;
     size_t i;
@@ -624,7 +624,7 @@ int ct_emit_header_guard(struct emit_Emitter * self, const char * base, char * *
     (*out) = buf;
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:289 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:279 */
 int ct_emit_emit_json_str(struct emit_Emitter * self, FILE * f, const char * s) {
     (void)(self);
     for (; (*s); s++)     {
@@ -653,7 +653,7 @@ int ct_emit_emit_json_str(struct emit_Emitter * self, FILE * f, const char * s) 
     }
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:309 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:299 */
 int ct_emit_write_model(struct emit_Emitter * self, const char * dest, int prog) {
     if (self->modes.no_write)     {
         return 0;
@@ -792,7 +792,7 @@ int ct_emit_write_model(struct emit_Emitter * self, const char * dest, int prog)
     }
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:419 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:409 */
 int ct_emit_write_map(struct emit_Emitter * self, const char * dest, int prog, int u) {
     if (self->modes.no_write)     {
         return 0;
@@ -1040,7 +1040,7 @@ int ct_emit_write_map(struct emit_Emitter * self, const char * dest, int prog, i
     }
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:637 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:627 */
 static __attribute__((unused)) void ct_abi_write_param(FILE * f, const char * tp, const char * name, const char * dim, int ann) {
     const char * star;
     if ((!tp))     {
@@ -1063,7 +1063,7 @@ static __attribute__((unused)) void ct_abi_write_param(FILE * f, const char * tp
     }
     fprintf(f, "%.*s(*%s%s)%s", (int)((star - tp)), tp, name, dim, (star + 3));
 }
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:659 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:649 */
 static __attribute__((unused)) void ct_abi_write_sig(FILE * f, struct program_AbiMethod * m) {
     int k;
     if ((!m->is_static))     {
@@ -1076,7 +1076,7 @@ static __attribute__((unused)) void ct_abi_write_sig(FILE * f, struct program_Ab
         ct_abi_write_param(f, m->ptype[k], m->pname[k], m->pdim[k], m->pann[k]);
     }
 }
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:672 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:662 */
 static __attribute__((unused)) int ct_abi_fwd_add(const char * tp, const char * * fwd, int * ns, int cap) {
     const char * nm;
     int q;
@@ -1124,7 +1124,7 @@ static __attribute__((unused)) int ct_abi_fwd_add(const char * tp, const char * 
     }
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:695 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:685 */
 static __attribute__((unused)) const char * ct_abi_obj_name(const char * trait) {
     const char * raw = ct_source_ct_internf("%sObj", (trait ? trait : ""));
     if ((!raw))     {
@@ -1132,7 +1132,7 @@ static __attribute__((unused)) const char * ct_abi_obj_name(const char * trait) 
     }
     return ct_emit_ct_export_name(raw);
 }
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:702 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:692 */
 static __attribute__((unused)) int ct_abi_sig_same(struct program_AbiMethod * a, struct program_AbiMethod * b) {
     int k;
     if (a->is_static != b->is_static)     {
@@ -1157,7 +1157,7 @@ static __attribute__((unused)) int ct_abi_sig_same(struct program_AbiMethod * a,
     }
     return 1;
 }
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:724 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:714 */
 static __attribute__((unused)) int ct_abi_build_groups(const char * * btrait, const char * * bobj, int * bntype, const char * * btypes, int * bnmeth, const char * * bmeth, int * bmrow) {
     int i;
     int j;
@@ -1299,7 +1299,7 @@ static __attribute__((unused)) int ct_abi_build_groups(const char * * btrait, co
     }
     return ng;
 }
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:816 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:806 */
 int ct_emit_write_abi_header(struct emit_Emitter * self, const char * path) {
     int i;
     int j;
@@ -1640,7 +1640,7 @@ int ct_emit_write_abi_header(struct emit_Emitter * self, const char * path) {
     }
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1040 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1030 */
 int ct_emit_write_abi_source(struct emit_Emitter * self, const char * path) {
     int i;
     int j;
@@ -1859,7 +1859,7 @@ int ct_emit_write_abi_source(struct emit_Emitter * self, const char * path) {
     }
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1194 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1184 */
 int ct_emit_write_header(struct emit_Emitter * self, const char * outc) {
     if (self->modes.no_write)     {
         return 0;
