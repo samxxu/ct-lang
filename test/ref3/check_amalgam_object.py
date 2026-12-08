@@ -135,7 +135,7 @@ def spans(src):
             continue
         inner = code[body_start + 1:body_end]
         for fm in re.finditer(
-                r"^[ \t]*(?:static[ \t]+)?(?:int|void|char[ \t]*\*|struct[ \t]+\w+[ \t]*\*)[ \t]+(\w+)[ \t]*\([^;{]*\)\s*\{",
+                r"^[ \t]*(?:static[ \t]+)?(?:int|void|char[ \t]*\*[ \t]*|struct[ \t]+\w+[ \t]*\*[ \t]*)[ \t]*(\w+)[ \t]*\([^;{]*\)\s*\{",
                 inner, re.M):
             pre = inner[: fm.start()]
             if pre.count("{") - pre.count("}") != 0:
@@ -147,7 +147,7 @@ def spans(src):
                           code.count("\n", 0, cb) + 1,
                           ob, cb, body_start + 1 + fm.start()))
     for m in re.finditer(
-            r"^[ \t]*(?:pub[ \t]+)?(?:static[ \t]+)?(?:int|void|char[ \t]*\*|struct[ \t]+\w+[ \t]*\*)[ \t]+(\w+)[ \t]*\([^;{]*\)\s*\{",
+            r"^[ \t]*(?:pub[ \t]+)?(?:static[ \t]+)?(?:int|void|char[ \t]*\*[ \t]*|struct[ \t]+\w+[ \t]*\*[ \t]*)[ \t]*(\w+)[ \t]*\([^;{]*\)\s*\{",
             code, re.M):
         pre = code[: m.start()]
         if pre.count("{") - pre.count("}") != 0:
