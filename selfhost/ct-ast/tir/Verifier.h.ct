@@ -96,18 +96,14 @@ pub struct Verifier {
     int errors;
 }
 
-pub int ct_verifier_run(struct TModule *m, int unit, struct ct_tmark *mark);
-pub int ct_verifier_errors(void);
+static struct Verifier g_verifier;
+static int g_verifier_quiet;
+
 /* v1-PH-2 S8: when the default LIR path cannot prove a program it may fall
    back to the AST body writer. The finding must not reach stderr in that
    case (check-ast byte-compares diagnostics against the AST oracle), so the
    caller silences the reporter and only reads the error count / return code.
    `CT_LIR_STRICT=1` and an explicit `--ir=on` keep the reporter on. */
-pub void ct_verifier_set_quiet(int quiet);
-
-static struct Verifier g_verifier;
-static int g_verifier_quiet;
-
 pub void ct_verifier_set_quiet(int quiet)
 {
     g_verifier_quiet = quiet ? 1 : 0;

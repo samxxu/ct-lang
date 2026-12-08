@@ -401,8 +401,6 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-int ct_tir_ct_verifier_run(struct tir_TModule *, int, struct tir_ct_tmark *);
-int ct_tir_ct_verifier_errors(void);
 void ct_tir_ct_verifier_set_quiet(int);
 static __attribute__((unused)) void ct_vfail(struct tir_TModule *, int, struct source_Pos, const char *, const char *);
 static __attribute__((unused)) int ct_v_decl_kind(struct tir_TModule *, int);
@@ -410,14 +408,16 @@ static __attribute__((unused)) int ct_v_check_types(struct tir_TModule *, struct
 static __attribute__((unused)) int ct_v_check_value_class(struct tir_TModule *, struct tir_ct_tmark *);
 static __attribute__((unused)) int ct_v_check_targets(struct tir_TModule *, struct tir_ct_tmark *);
 static __attribute__((unused)) int ct_v_check_instances(struct tir_TModule *, struct tir_ct_tmark *);
+int ct_tir_ct_verifier_errors(void);
+int ct_tir_ct_verifier_run(struct tir_TModule *, int, struct tir_ct_tmark *);
 static struct tir_Verifier tir_g_verifier;
 static int tir_g_verifier_quiet;
 
-/* selfhost/ct-ast/tir/Verifier.h.ct:111 */
+/* selfhost/ct-ast/tir/Verifier.h.ct:107 */
 void ct_tir_ct_verifier_set_quiet(int quiet) {
     tir_g_verifier_quiet = (quiet ? 1 : 0);
 }
-/* selfhost/ct-ast/tir/Verifier.h.ct:116 */
+/* selfhost/ct-ast/tir/Verifier.h.ct:112 */
 static __attribute__((unused)) void ct_vfail(struct tir_TModule * m, int file, struct source_Pos srcpos, const char * code, const char * msg) {
     const char * path;
     path = "?";
@@ -429,14 +429,14 @@ static __attribute__((unused)) void ct_vfail(struct tir_TModule * m, int file, s
     }
     tir_g_verifier.errors++;
 }
-/* selfhost/ct-ast/tir/Verifier.h.ct:128 */
+/* selfhost/ct-ast/tir/Verifier.h.ct:124 */
 static __attribute__((unused)) int ct_v_decl_kind(struct tir_TModule * m, int decl) {
     if (((decl <= 0) || (decl > ct_tir_tmod_pools(m)->ndecls)))     {
         return 0;
     }
     return ct_tir_tmod_pools(m)->decls[(decl - 1)].kind;
 }
-/* selfhost/ct-ast/tir/Verifier.h.ct:136 */
+/* selfhost/ct-ast/tir/Verifier.h.ct:132 */
 static __attribute__((unused)) int ct_v_check_types(struct tir_TModule * m, struct tir_ct_tmark * mark) {
     int i;
     for (i = mark->nexprs; i < ct_tir_tmod_pools(m)->nexprs; i++)     {
@@ -460,7 +460,7 @@ static __attribute__((unused)) int ct_v_check_types(struct tir_TModule * m, stru
     }
     return 0;
 }
-/* selfhost/ct-ast/tir/Verifier.h.ct:171 */
+/* selfhost/ct-ast/tir/Verifier.h.ct:167 */
 static __attribute__((unused)) int ct_v_check_value_class(struct tir_TModule * m, struct tir_ct_tmark * mark) {
     int i;
     int kid;
@@ -484,7 +484,7 @@ static __attribute__((unused)) int ct_v_check_value_class(struct tir_TModule * m
     }
     return 0;
 }
-/* selfhost/ct-ast/tir/Verifier.h.ct:194 */
+/* selfhost/ct-ast/tir/Verifier.h.ct:190 */
 static __attribute__((unused)) int ct_v_check_targets(struct tir_TModule * m, struct tir_ct_tmark * mark) {
     int i;
     for (i = mark->nexprs; i < ct_tir_tmod_pools(m)->nexprs; i++)     {
@@ -535,7 +535,7 @@ static __attribute__((unused)) int ct_v_check_targets(struct tir_TModule * m, st
     }
     return 0;
 }
-/* selfhost/ct-ast/tir/Verifier.h.ct:242 */
+/* selfhost/ct-ast/tir/Verifier.h.ct:238 */
 static __attribute__((unused)) int ct_v_check_instances(struct tir_TModule * m, struct tir_ct_tmark * mark) {
     int i;
     int rc;
@@ -562,11 +562,11 @@ static __attribute__((unused)) int ct_v_check_instances(struct tir_TModule * m, 
     }
     return 0;
 }
-/* selfhost/ct-ast/tir/Verifier.h.ct:272 */
+/* selfhost/ct-ast/tir/Verifier.h.ct:268 */
 int ct_tir_ct_verifier_errors(void) {
     return tir_g_verifier.errors;
 }
-/* selfhost/ct-ast/tir/Verifier.h.ct:279 */
+/* selfhost/ct-ast/tir/Verifier.h.ct:275 */
 int ct_tir_ct_verifier_run(struct tir_TModule * m, int unit, struct tir_ct_tmark * mark) {
     tir_g_verifier.errors = 0;
     (void)(unit);

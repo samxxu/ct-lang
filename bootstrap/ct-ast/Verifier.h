@@ -355,8 +355,8 @@ struct cli_Driver;
 struct tir_Verifier {
     int errors;
 };
-int ct_tir_ct_verifier_run(struct tir_TModule *, int, struct tir_ct_tmark *);
-int ct_tir_ct_verifier_errors(void);
 void ct_tir_ct_verifier_set_quiet(int);
+int ct_tir_ct_verifier_errors(void);
+int ct_tir_ct_verifier_run(struct tir_TModule *, int, struct tir_ct_tmark *);
 
 #endif
