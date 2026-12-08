@@ -1561,11 +1561,6 @@ pub struct AdtTable *sym_adt(struct Symbols *self) { return &self->adt; }
 pub struct FnRegistry *sym_fns(struct Symbols *self) { return &self->fns; }
 pub struct CNameTable *sym_cnames(struct Symbols *self) { return &self->cnames; }
 
-/* D-054 W10: the real host constructor. Each call returns an independent
-   `struct Symbols` and its own `Registries`; the old `symbols_get` singleton
-   slot is gone. `sym_host_free` is the matching release and stays unit-local
-   so the ten-facade header does not grow an eleventh entry. */
-pub struct Symbols *symbols_new(void);
 void sym_host_free(struct Symbols *self);
 
 /* SH-126 B3: the function-role narrow entries (same shape as sym_type_*). */
@@ -3913,6 +3908,10 @@ static void sym_free_registries(struct Symbols *p)
     free(ar->rows);
 }
 
+/* D-054 W10: the real host constructor. Each call returns an independent
+   `struct Symbols` and its own `Registries`; the old `symbols_get` singleton
+   slot is gone. `sym_host_free` is the matching release and stays unit-local
+   so the ten-facade header does not grow an eleventh entry. */
 pub struct Symbols *symbols_new(void)
 {
     struct Symbols *p = (struct Symbols *)calloc(1, sizeof(*p));
