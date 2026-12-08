@@ -1,7 +1,7 @@
 ---
 id: SH-142
 title: "Pkg index_refresh 的 tmpname 在错误/成功路径泄漏"
-status: open
+status: rejected
 area: selfhost
 severity: P2
 opened: 2026-12-08

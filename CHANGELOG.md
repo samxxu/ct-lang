@@ -2,6 +2,17 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.3.8（2026-12-08）
+
+> patch：bootstrap C 资源路径修复合集。
+
+- SH-140 Symbols `vals`/`set` impl 匹配失败泄漏。
+- SH-139 Parser `ensure_rels` 二次 realloc 悬空指针。
+- SH-138 Driver `load_builtin` 错误出口 `insrc` 泄漏。
+- SH-141 `hoist_scan` `chain` OOM 泄漏。
+- SH-142 `tmpname` 复核不成立，`rejected`（owned pool 已释放，单独 free 会双释放）。
+- 每项独立红/绿；check-all 10、seed 两轮、goldens 33/33、pkg 168。
+
 ## v1.3.7（2026-12-08）
 
 > patch：累积维护发布（内容与 v1.3.6 相同，按所有者要求单独成版）。

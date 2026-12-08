@@ -1,7 +1,7 @@
 ---
 id: SH-138
 title: "Driver::load_builtin 错误返回漏 insrc"
-status: open
+status: verified
 area: selfhost
 severity: P1
 opened: 2026-12-08

@@ -1,7 +1,7 @@
 ---
 id: SH-139
 title: "Parser::ensure_rels 二次 realloc 失败留下悬空指针"
-status: open
+status: verified
 area: selfhost
 severity: P1
 opened: 2026-12-08

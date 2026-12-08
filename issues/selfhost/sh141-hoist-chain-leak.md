@@ -1,7 +1,7 @@
 ---
 id: SH-141
 title: "hoist_scan 的 chain 在 ct_internf 失败时泄漏"
-status: open
+status: verified
 area: selfhost
 severity: P1
 opened: 2026-12-08

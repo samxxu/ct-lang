@@ -1,7 +1,7 @@
 ---
 id: SH-140
 title: "Symbols ct_impl_matches / ct_method_bind 在提前返回时泄漏 vals/set"
-status: open
+status: verified
 area: selfhost
 severity: P1
 opened: 2026-12-08

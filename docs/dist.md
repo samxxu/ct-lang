@@ -1,6 +1,6 @@
 # 分发产物：`ct-linux-x64.tar.gz`
 
-> 中文 · [English](dist.en.md) · 产物格式自 v0-PH-83 起 · **当前版本 1.3.7** · 契约 [§4.4](planning/ct-pkg-get-contract.md)、[D-014](decisions/D-014.md) 第 6 条
+> 中文 · [English](dist.en.md) · 产物格式自 v0-PH-83 起 · **当前版本 1.3.8** · 契约 [§4.4](planning/ct-pkg-get-contract.md)、[D-014](decisions/D-014.md) 第 6 条
 
 每个 MINOR 发布一份 Linux x64 产物，供 `ct-pkg/index` 的 CI 与不装源码的用户钉版本使用。
 产物**不入 git**（`dist/` 在 `.gitignore`）；发布时上传到 GitHub Release 的稳定 URL。
@@ -50,13 +50,13 @@ lib/core/utf16/U16Str.h.ct
 lib/core/utf16/U16String.h.ct
 $ mkdir -p /tmp/ct-dist && tar -xzf dist/ct-linux-x64.tar.gz -C /tmp/ct-dist
 $ cd /tmp && env -u CT_CORE_DIR -u CT_STD_DIR /tmp/ct-dist/ct -v
-ct v1.3.7
+ct v1.3.8
 $ env -u CT_CORE_DIR -u CT_STD_DIR /tmp/ct-dist/ctc -v
-ctc v1.3.7
+ctc v1.3.8
 ```
 
-版本串取 `selfhost/ct-ast/main.ct` 的 `CTC_VERSION`（当前 `1.3.7`），随发布版本变化；示例里的
-`v1.3.7` 只是当前值，不是固定契约。**`.sha256` 的具体 hex 不写进文档**：每次发布由
+版本串取 `selfhost/ct-ast/main.ct` 的 `CTC_VERSION`（当前 `1.3.8`），随发布版本变化；示例里的
+`v1.3.8` 只是当前值，不是固定契约。**`.sha256` 的具体 hex 不写进文档**：每次发布由
 `selfhost/make-dist.sh` 重新生成，以最终 `dist/ct-linux-x64.tar.gz.sha256` 与 Release 资产为准；
 本文只给 `<hex>` 占位与校验方法，不复制会过期的摘要。
 
@@ -120,7 +120,7 @@ $ curl -fsSL https://busybox.net/downloads/binaries/1.35.0-x86_64-linux-musl/bus
     -o .temp/ph83/linux/busybox
 
 $ sh selfhost/run-linux-binary.sh dist-ct/ct -v
-ct v1.3.7
+ct v1.3.8
 ```
 
 需要 `qemu-system-x86_64`、`cpio`、`gzip`；缺任一项时脚本退出 77（skip），不伪装成功。
@@ -136,7 +136,7 @@ ok   the tarball contains ct, ctc, 2 licences and 13 lib/core files
 ok   unpacked ct is executable
 ok   unpacked ctc is the ct symlink
 ok   ELF 64-bit x86-64 (...)
-ok   unpacked ct -v prints 'ct v1.3.7'
+ok   unpacked ct -v prints 'ct v1.3.8'
 p83_dist: OK
 ```
 
@@ -158,11 +158,11 @@ ok   sha256sum -c accepts the artefact
 ok   sha256 matches <hex>
 ok   unpacked ctc is the ct symlink
 ok   unpacked ct is a static ELF 64-bit x86-64
-ok   repo-external ./ct -v = 'ct v1.3.7' (CT_CORE_DIR/CT_STD_DIR unset)
-ok   repo-external ./ctc -v = 'ctc v1.3.7' (CT_CORE_DIR/CT_STD_DIR unset)
+ok   repo-external ./ct -v = 'ct v1.3.8' (CT_CORE_DIR/CT_STD_DIR unset)
+ok   repo-external ./ctc -v = 'ctc v1.3.8' (CT_CORE_DIR/CT_STD_DIR unset)
 ok   repo-external ./ct build greeter.ct succeeds
 ok   repo-external ./g prints the two greeter lines
-check-dist-install: OK (version 1.3.7, artefact dist/ct-linux-x64.tar.gz)
+check-dist-install: OK (version 1.3.8, artefact dist/ct-linux-x64.tar.gz)
 ```
 
 CI 的 `distribution artefact smoke` 步骤在出包后直接调用这个脚本（`--require`），
