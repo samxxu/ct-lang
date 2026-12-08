@@ -95,7 +95,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 7 | [Lower.h.ct](../../selfhost/ct-ast/lir/Lower.h.ct) | 3,096 | 降低会话、函数入口、`lw_pw_expr`/`lw_pw_stmt`、cleanup | **拆（P1）** | 把 `lw_pw_expr` 迁入 `LowerExpr`、`lw_pw_stmt` 迁入 `LowerStmt`；`Lower` 只留 session/函数/cleanup |
 | 8 | [TBuilder.h.ct](../../selfhost/ct-ast/tir/TBuilder.h.ct) | 2,827 | AST→TIR、表达式/语句/类型/子节点 | **拆（P2）** | `TBuildExpr`、`TBuildStmt`、`TBuildType`、`TBuildChildren` |
 | 9 | [StmtMatch.h.ct](../../selfhost/ct-ast/grammar/StmtMatch.h.ct) | 2,269 | match 语句/表达式、模式原子、绑定提交 | **拆（P2）** | `MatchPattern`（`pat_parse_*`）、`MatchParse`（`parse_match*`）、`MatchBind` |
-| 10 | [RuntimeAmalgam.h.ct](../../selfhost/ct-ast/build/RuntimeAmalgam.h.ct) | 2,268 | 把逐单元 C 拼成 `--emit-c` 产物 | **不拆（P3）** | 单一职责；只可抽“文件清单/片段拼接”纯函数 |
+| 10 | [RuntimeAmalgam.h.ct](../../selfhost/ct-ast/build/AmalgamWriter.h.ct) | 2,268 | 把逐单元 C 拼成 `--emit-c` 产物 | **不拆（P3）** | 单一职责；只可抽“文件清单/片段拼接”纯函数 |
 | 11 | [EmitShell.h.ct](../../selfhost/ct-ast/emit/EmitShell.h.ct) | 2,221 | unit 体/头、实例与 ADT glue、布局校验 | **拆（P2）** | `ShellUnitBody`、`ShellHeader`、`ShellGlue`、`ShellLayoutCheck`；LANG-51 区段单独成单元 |
 | 12 | [EmitDecl.h.ct](../../selfhost/ct-ast/emit/EmitDecl.h.ct) | 2,162 | 全局/trait/vtable/impl/Drop/实例壳/声明切片 | **拆（P2）** | `DeclTraits`（vtable）、`DeclImpls`（`emit_impls`）、`DeclGlobals`、`DeclMaps`、`DeclInstanceShell` |
 | 13 | [OwnershipPlanner.h.ct](../../selfhost/ct-ast/semantics/OwnershipPlanner.h.ct) | 1,900 | 所有权状态、赋值/声明/返回判定 | **拆（P2）** | `OwnState`、`OwnAssign`、`OwnDecl`、`OwnRelease` |

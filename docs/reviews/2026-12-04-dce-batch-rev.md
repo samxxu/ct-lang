@@ -66,11 +66,11 @@ check-emit-size: FAIL (27 passed, 10 failed)   # exit 1
 
 ## 3 SH-133：`--emit-c` 运行时 decl 级裁剪
 ### 3.1 实现位置与口径
-- 裁剪器在 [`RuntimeAmalgam.h.ct`](../../selfhost/ct-ast/build/RuntimeAmalgam.h.ct)：
-  `tr_trim_core`（[`L1849`](../../selfhost/ct-ast/build/RuntimeAmalgam.h.ct#L1849)）、
-  `ct_amalgam_trim_runtime`（[`L2072`](../../selfhost/ct-ast/build/RuntimeAmalgam.h.ct#L2072)）、
-  `ct_amalgam_trim_vtables`（[`L2130`](../../selfhost/ct-ast/build/RuntimeAmalgam.h.ct#L2130)）、
-  `ct_amalgam_trim_single`（[`L2158`](../../selfhost/ct-ast/build/RuntimeAmalgam.h.ct#L2158)）。
+- 裁剪器在 [`RuntimeAmalgam.h.ct`](../../selfhost/ct-ast/build/AmalgamWriter.h.ct)：
+  `tr_trim_core`（[`L1849`](../../selfhost/ct-ast/build/AmalgamWriter.h.ct#L1849)）、
+  `ct_amalgam_trim_runtime`（[`L2072`](../../selfhost/ct-ast/build/AmalgamWriter.h.ct#L2072)）、
+  `ct_amalgam_trim_vtables`（[`L2130`](../../selfhost/ct-ast/build/AmalgamWriter.h.ct#L2130)）、
+  `ct_amalgam_trim_single`（[`L2158`](../../selfhost/ct-ast/build/AmalgamWriter.h.ct#L2158)）。
 - 只由 `Module::br_amalgam` 调用（[`Module.h.ct:5524`](../../selfhost/ct-ast/build/Module.h.ct) 起）：
   `--emit-c` 写完合并产物后裁剪；`--lib` 在 `br_lib` 返回（[`Module.h.ct:5032`](../../selfhost/ct-ast/build/Module.h.ct)），
   普通 `ct build` 走另一条路径，compile 模式不进入。

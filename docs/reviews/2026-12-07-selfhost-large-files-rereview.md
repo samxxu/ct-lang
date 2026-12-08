@@ -44,7 +44,7 @@
 | 5 | [Module.h.ct](../../selfhost/ct-ast/build/Module.h.ct) | 4,050 | 78 | 217 | 65 |
 | 6 | [Stmt.h.ct](../../selfhost/ct-ast/grammar/Stmt.h.ct) | 3,964 | 56 | 249 | 116 |
 | 7 | [TBuilder.h.ct](../../selfhost/ct-ast/tir/TBuilder.h.ct) | 2,883 | 56 | 245 | 111 |
-| 8 | [RuntimeAmalgam.h.ct](../../selfhost/ct-ast/build/RuntimeAmalgam.h.ct) | 2,536 | 72 | 275 | 137 |
+| 8 | [RuntimeAmalgam.h.ct](../../selfhost/ct-ast/build/AmalgamWriter.h.ct) | 2,536 | 72 | 275 | 137 |
 | 9 | [LirPrint.h.ct](../../selfhost/ct-ast/emit/LirPrint.h.ct) | 2,477 | 45 | 92 | 47 |
 | 10 | [StmtMatch.h.ct](../../selfhost/ct-ast/grammar/StmtMatch.h.ct) | 2,392 | 39 | 241 | 80 |
 | 11 | [EmitEntry.h.ct](../../selfhost/ct-ast/emit/EmitEntry.h.ct) | 2,377 | 78 | 221 | 104 |
@@ -96,7 +96,7 @@
 
 | 体行 | 分支 | 类型 | 位置 | 名称 |
 | ---: | ---: | :---: | --- | --- |
-| 275 | 137 | 函数 | [RuntimeAmalgam.h.ct:2006](../../selfhost/ct-ast/build/RuntimeAmalgam.h.ct#L2006) | `tr_trim_core` |
+| 275 | 137 | 函数 | [RuntimeAmalgam.h.ct:2006](../../selfhost/ct-ast/build/AmalgamWriter.h.ct#L2006) | `tr_trim_core` |
 | 249 | 116 | 函数 | [Stmt.h.ct:3428](../../selfhost/ct-ast/grammar/Stmt.h.ct#L3428) | `stmt_ps_return` |
 | 249 | 69 | 方法 | [Parser.h.ct:5287](../../selfhost/ct-ast/grammar/Parser.h.ct#L5287) | `parse_impl` |
 | 248 | 85 | 方法 | [Expr.h.ct:2150](../../selfhost/ct-ast/grammar/Expr.h.ct#L2150) | `template_expand` |
@@ -134,7 +134,7 @@
 | 205 | 95 | 方法 | [Parser.h.ct:1449](../../selfhost/ct-ast/grammar/Parser.h.ct#L1449) | `top_decl` |
 | 205 | 17 | 函数 | [EmitWriters.h.ct:1872](../../selfhost/ct-ast/emit/EmitWriters.h.ct#L1872) | `emit_expr` |
 | 204 | 65 | 方法 | [Stmt.h.ct:3080](../../selfhost/ct-ast/grammar/Stmt.h.ct#L3080) | `parse_expr_stmt_node` |
-| 202 | 72 | 函数 | [RuntimeAmalgam.h.ct:1196](../../selfhost/ct-ast/build/RuntimeAmalgam.h.ct#L1196) | `merge_single_header` |
+| 202 | 72 | 函数 | [RuntimeAmalgam.h.ct:1196](../../selfhost/ct-ast/build/AmalgamWriter.h.ct#L1196) | `merge_single_header` |
 | 202 | 65 | 函数 | [EmitWriters.h.ct:6178](../../selfhost/ct-ast/emit/EmitWriters.h.ct#L6178) | `em_node_ret` |
 | 202 | 57 | 函数 | [EmitHeader.h.ct:418](../../selfhost/ct-ast/emit/EmitHeader.h.ct#L418) | `write_map` |
 
@@ -145,7 +145,7 @@
 | 分支 | 体行 | 位置 | 名称 |
 | ---: | ---: | --- | --- |
 | 139 | 234 | [Expr.h.ct:5104](../../selfhost/ct-ast/grammar/Expr.h.ct#L5104) | `pp_name_value` |
-| 137 | 275 | [RuntimeAmalgam.h.ct:2006](../../selfhost/ct-ast/build/RuntimeAmalgam.h.ct#L2006) | `tr_trim_core` |
+| 137 | 275 | [RuntimeAmalgam.h.ct:2006](../../selfhost/ct-ast/build/AmalgamWriter.h.ct#L2006) | `tr_trim_core` |
 | 131 | 161 | [MapBuild.h.ct:551](../../selfhost/ct-ast/grammar/MapBuild.h.ct#L551) | `check_call` |
 | 120 | 396 | [PkgInstall.h.ct:47](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L47) | `pkgo_fetch_git` |
 | 116 | 249 | [Stmt.h.ct:3428](../../selfhost/ct-ast/grammar/Stmt.h.ct#L3428) | `stmt_ps_return` |
