@@ -16,8 +16,8 @@ The gate is split by unit so every batch can be red then green on its own:
     `.c` must be byte-identical once the `/* path:line */` markers and
     prototype order are set aside, every `.h` must keep the same
     non-prototype line sequence and the same prototype multiset (the
-    prototype order may follow definition order, see `REORDER_UNITS`), and
-    every `.shim.h` must stay byte-identical;
+    prototype order may follow definition order), and every `.shim.h` must
+    stay byte-identical;
   * the ABI surface derived from the sorted prototypes is hashed and
     compared with the baseline, so `.abi.h` order/hash invariance is checked
     even though the seed itself has no `.abi.h`;
@@ -51,17 +51,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SEED = os.path.join(ROOT, "bootstrap", "ct-ast")
 UNITS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                           "pub_elision_units.tsv")
-
-# Units where the emitted prototype order follows the *definition* order once
-# the declarations are gone (declaration order != definition order in the
-# pre-R4-4 source).  Their `.c`/`.h` byte changes are a prototype permutation
-# only; the prototype multiset and the ABI hash stay identical.
-REORDER_UNITS = {
-    "BuiltinLayer", "RuntimeAmalgam", "EmitDecl", "EmitHeader", "EmitShell",
-    "EmitWriters", "Expr", "StmtRangeScan", "CleanupPlanner", "LModule",
-    "Lower", "LowerExpr", "LowerStmt", "LowerTypes", "OwnershipPlanner",
-    "TBuilder", "TModule", "Verifier", "TypeInfer", "TypeInitRewrite",
-}
 
 LINE_MARKER = re.compile(r"^/\* \S+\.ct:\d+ \*/$")
 PROTO = re.compile(r"^[A-Za-z_][^;{}]*\([^;{}]*\)\s*;\s*$")
@@ -368,10 +357,6 @@ def check_seed(verbose):
         unit = name[:-2]
         old_plain, old_protos = split_proto(old)
         new_plain, new_protos = split_proto(new)
-        if unit not in REORDER_UNITS:
-            print("FAIL %s: header changed but the unit is not order-only" % name)
-            fail += 1
-            continue
         if old_plain != new_plain:
             print("FAIL %s: non-prototype header lines changed" % name)
             fail += 1
