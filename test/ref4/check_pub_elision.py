@@ -193,6 +193,35 @@ def cross_unit_conflict(unit, name, ret, params):
                for rel, r, pp in all_signatures().get(name, []))
 
 
+def def_bodies(text):
+    """name -> (start, end) byte span of the top-level definition body."""
+    clean = inv.strip_comments_and_strings(text)
+    chunks = inv.top_level_chunks(clean)
+    out = {}
+    for idx, (start, end, chunk) in enumerate(chunks):
+        body = chunk.strip()
+        if not body.endswith("{"):
+            continue
+        name = inv.func_name(body[:-1].rstrip())
+        if not name:
+            continue
+        stop = chunks[idx + 1][0] if idx + 1 < len(chunks) else len(clean)
+        out.setdefault(name, (start, stop))
+    return out
+
+
+def self_call(clean, name, span, def_line):
+    """True when the definition body calls itself (needs a prior prototype)."""
+    if span is None:
+        return False
+    start, end = span
+    for m in re.compile(r"\b" + re.escape(name) + r"\s*\(").finditer(clean, start, end):
+        if clean.count("\n", 0, m.start()) + 1 == def_line:
+            continue
+        return True
+    return False
+
+
 def early_call(clean, name, skip, def_line):
     """First call to `name` that is not a declaration and precedes `def_line`."""
     pat = re.compile(r"\b" + re.escape(name) + r"\s*\(")
@@ -225,6 +254,7 @@ def plan_unit(unit):
     if not targets:
         raise SystemExit("%s: no redundant pub declaration found" % unit)
     forced = {n for n in os.environ.get("REF4_FORCE_KEEP", "").split(",") if n}
+    bodies = def_bodies(text)
     need = {}
     for start, end, line, name in targets:
         if name in need:
@@ -233,6 +263,7 @@ def plan_unit(unit):
         first = early_call(clean, name, skip, def_line)
         local = pub_def[name][0]
         need[name] = ((first is not None and first < def_line)
+                      or self_call(clean, name, bodies.get(name), def_line)
                       or cross_unit_conflict(unit, name, local["ret"],
                                              local["params"])
                       or name in forced)
