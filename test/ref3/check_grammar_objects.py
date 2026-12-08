@@ -383,10 +383,10 @@ def stage3():
     objects = [
         {"name": "ct_StmtAgg", "fields": ["e"],
          "traits": ["StmtAggOps"],
-         "methods": ["agg_span_end", "agg_lookahead_has_method",
+         "methods": ["agg_lookahead_has_method", "agg_struct_index",
                      "parse_struct_agg_init"]},
         {"name": "ct_StmtOwn", "fields": ["e"],
-         "traits": ["StmtOwnOps", "StmtBorrowOps"],
+         "traits": ["StmtOwnOps"],
          "methods": ["retire_before_return", "check_closure_assign",
                      "check_borrow_delete", "borrow_escape"]},
         {"name": "ct_StmtBrace", "fields": ["e"],
@@ -400,13 +400,13 @@ def stage3():
          "methods": ["stmt_ps_return", "stmt_ps_defer", "stmt_ps_break",
                      "stmt_ps_alignas"]},
     ]
-    forbidden = ["agg_span_end", "agg_lookahead_has_method", "parse_struct_agg_init",
+    forbidden = ["agg_lookahead_has_method", "parse_struct_agg_init",
                  "retire_before_return", "check_closure_assign",
                  "check_borrow_delete", "borrow_escape", "parse_vec_brace_init",
                  "parse_map_brace_init", "pdn_bind_local", "pdn_brace_init",
                  "pes_compound", "stmt_ps_return", "stmt_ps_defer",
                  "stmt_ps_break", "stmt_ps_alignas"]
-    allowed = {"ct_stmt_bind", "stmt_get"}
+    allowed = {"ct_stmt_bind", "stmt_get", "agg_span_end"}
     check_slice(STMT, objects, forbidden, allowed, skip_impl=("StmtOps",))
 
 

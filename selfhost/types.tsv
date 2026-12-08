@@ -86,6 +86,11 @@ grammar	StmtRangeText	row
 grammar	StmtScope	row
 grammar	StmtSwitch	row
 grammar	StmtUninit	row
+grammar	ct_StmtAgg	host
+grammar	ct_StmtOwn	host
+grammar	ct_StmtBrace	host
+grammar	ct_StmtAssign	host
+grammar	ct_StmtSpecial	host
 grammar	TypeChk	row
 grammar	TypeSpelling	row
 grammar	ct_ChkHost	row

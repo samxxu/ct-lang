@@ -296,6 +296,15 @@ pub struct ct_StmtDefer {
 /* R3-3: the field composition. `Stmt` keeps the cursor and the jump
    boundaries the statement dispatcher itself owns; each family's state
    lives on its host and this record points at the six singletons. */
+/* REF-3 O5: the statement helper-family sub-objects. Each is declared in
+   Stmt.h.ct and holds only collaborator pointers; the forward declarations
+   here keep the generated C tag qualified (`grammar_ct_Stmt*`). */
+pub struct ct_StmtAgg;
+pub struct ct_StmtOwn;
+pub struct ct_StmtBrace;
+pub struct ct_StmtAssign;
+pub struct ct_StmtSpecial;
+
 pub struct ct_StmtSlices {
     struct ct_StmtUninit *uninit;
     struct ct_StmtControl *control;
@@ -303,6 +312,12 @@ pub struct ct_StmtSlices {
     struct ct_StmtLoop *loop;
     struct ct_StmtMatch *match;
     struct ct_StmtDefer *defer;
+    /* REF-3 O5: the five free-function hosts became real sub-objects. */
+    struct ct_StmtAgg *agg;
+    struct ct_StmtOwn *own;
+    struct ct_StmtBrace *brace;
+    struct ct_StmtAssign *assign;
+    struct ct_StmtSpecial *special;
 };
 
 /* R6-types (D-050): the 15-field host splits into the collaborator wire, the
