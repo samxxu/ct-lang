@@ -364,19 +364,19 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
-int ct_lir_ct_lir_on(void);
-int ct_lir_ct_lir_mode(void);
-int ct_lir_ct_lir_emit_on(void);
+void ct_lir_ct_lir_report_printed(void);
 void ct_lir_ct_lir_set_switch(int);
 void ct_lir_ct_lir_default_build(void);
 void ct_lir_ct_lir_default_compile(void);
+int ct_lir_ct_lir_quiet_fallback(void);
 void ct_lir_ct_lir_disable_bodies(void);
 int ct_lir_ct_lir_forced(void);
-int ct_lir_ct_lir_quiet_fallback(void);
+int ct_lir_ct_lir_mode(void);
+int ct_lir_ct_lir_on(void);
+int ct_lir_ct_lir_emit_on(void);
+int ct_lir_ct_lir_ready(void);
 int ct_lir_ct_lir_build_program(int, const char *, const char *, const char *, int, int, void *);
 int ct_lir_ct_lir_build_unit(void *, int, int, void *);
-int ct_lir_ct_lir_ready(void);
-void ct_lir_ct_lir_report_printed(void);
 void ct_lir_ct_lir_free(void);
 
 #endif

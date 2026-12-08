@@ -307,20 +307,6 @@ static struct LowerConfig g_lir_config;
 /* S8 glue predicates (definitions near the owning-local model below; the
    expression lowerer earlier in this unit needs the declarations). */
 
-pub int ct_lir_on(void);
-pub int ct_lir_mode(void);
-pub int ct_lir_emit_on(void);
-pub void ct_lir_set_switch(int mode);
-pub void ct_lir_default_build(void);
-pub void ct_lir_default_compile(void);
-pub void ct_lir_disable_bodies(void);
-pub int ct_lir_forced(void);
-pub int ct_lir_quiet_fallback(void);
-pub int ct_lir_build_program(int prog, const char *path, const char *base,
-                             const char *ns, int is_hdr, int is_map,
-                             void *symp);
-pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base, void *symp);
-pub int ct_lir_ready(void);
 /* After a unit is emitted: how many bodies the seam actually took. A body
    whose `temp_start` did not match the emitter's counter stayed on the AST
    path even though it lowered, so a "ready" unit still needs this count. */
@@ -334,9 +320,6 @@ pub void ct_lir_report_printed(void)
     fprintf(stderr, "lir: bodies printed=%d skipped=%d\n", l->stat_printed,
             l->stat_fallback);
 }
-
-pub void ct_lir_free(void);
-pub void ct_lir_report_printed(void);
 
 /* ------------------------------------------------------------------------- */
 /* switch                                                                     */
