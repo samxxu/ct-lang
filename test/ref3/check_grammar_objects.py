@@ -316,11 +316,28 @@ def stage1():
 
 def stage2():
     print("== stage 2: Parser sub-objects ==")
+    code = blank(read(PARSER))
+    body, _ = struct_body(code, "ct_ParseSlices")
+    if body is None:
+        bad("ct_ParseSlices is declared")
+    else:
+        missing = [f for f in ("tr", "gen", "en", "imp", "body")
+                   if not has_field(body, f)]
+        if missing:
+            bad("ct_ParseSlices composes the five parser sub-objects",
+                "missing " + ", ".join(missing))
+        else:
+            ok("ct_ParseSlices composes the five parser sub-objects")
+    pbody, _ = struct_body(code, "Parser")
+    if pbody is None or not has_field(pbody, "slices"):
+        bad("Parser carries the ct_ParseSlices")
+    else:
+        ok("Parser carries the ct_ParseSlices")
     objects = [
         {"name": "ct_ParseTrait", "fields": ["p"],
          "traits": ["ParseTraitOps"],
          "methods": ["trait_sig_text", "trait_method_dup", "parse_trait_body",
-                     "trait_default_edges"]},
+                     "trait_index_marker"]},
         {"name": "ct_ParseGeneric", "fields": ["p"],
          "traits": ["ParseGenericOps"],
          "methods": ["check_generic_bounds", "check_struct_bounds",
@@ -335,12 +352,12 @@ def stage2():
          "methods": ["pim_sig_check", "pim_inherent", "pfun_proto",
                      "pii_new_impl"]},
         {"name": "ct_ParseBody", "fields": ["p"],
-         "traits": ["ParseBodyOps"],
+         "traits": ["ParseBodyOps", "ParseFieldOps"],
          "methods": ["parser_out_scan", "parser_register_field",
                      "parser_parse_field_def", "parser_parse_use_list"]},
     ]
     forbidden = ["trait_sig_text", "trait_method_dup", "parse_trait_body",
-                 "trait_default_edges", "check_generic_bounds",
+                 "check_generic_bounds",
                  "check_struct_bounds", "check_trait_bounds", "tmpl_raw_scan",
                  "check_tmpl_value_positions", "ped_tparams", "ped_adt_variants",
                  "ped_enum_consts", "pim_sig_check", "pim_inherent",
@@ -354,7 +371,8 @@ def stage2():
         "ct_parse_set_json", "ct_parse_lex_next", "ct_parse_last_error",
         "ct_parse_clear_error", "ct_parse_io_call_count", "ct_parse_io_call_name",
         "ct_parse_io_call_unit", "ct_parse_io_call_known", "ct_parse_io_call_line",
-        "parser_st_hook", "struct_name_text",
+        "parser_st_hook", "struct_name_text", "trait_default_edges",
+        "tmpl_raw_receiver", "pp_is",
     }
     check_slice(PARSER, objects, forbidden, allowed,
                 skip_impl=("ParseOps", "ParseDeclOps"))
