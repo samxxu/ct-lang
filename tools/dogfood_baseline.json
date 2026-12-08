@@ -104,7 +104,7 @@
     "match": 2,
     "snprintf": 12,
     "switch": 6,
-    "vec": 30,
+    "vec": 26,
     "vec_op": 70
   },
   "pkg": {

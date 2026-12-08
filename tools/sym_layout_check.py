@@ -308,9 +308,9 @@ def selftest():
 
         # 1. an eleventh facade / new free function
         fresh()
-        mutate(SYMBOLS, "pub struct Symbols *symbols_new(void);",
-               "pub struct Symbols *symbols_new(void);\n"
-               "pub int sym_bogus(struct Symbols *self);")
+        mutate(SYMBOLS, "pub struct Symbols *symbols_new(void)\n",
+               "pub int sym_bogus(struct Symbols *self);\n"
+               "pub struct Symbols *symbols_new(void)\n")
         count[0] += 1
         if not check(work)[0]:
             fails.append("extra pub free function did not turn red")
