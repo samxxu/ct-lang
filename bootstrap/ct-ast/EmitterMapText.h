@@ -353,11 +353,11 @@ struct cli_Driver;
 struct emit_EmitterMapText {
     int unused;
 };
-void ct_emit_map_path_base(const char *, char *, int);
 const char * ct_emit_map_bind_key_text(const char *);
 const char * ct_emit_map_clean_type_text(const char *);
 const char * ct_emit_map_recipe_callee_text(const char *);
-int ct_emit_map_is_ident(int);
 int ct_emit_map_repeatable(struct ast_Arena *, int);
+void ct_emit_map_path_base(const char *, char *, int);
+int ct_emit_map_is_ident(int);
 
 #endif

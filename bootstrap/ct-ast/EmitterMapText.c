@@ -355,14 +355,14 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-void ct_emit_map_path_base(const char *, char *, int);
 const char * ct_emit_map_bind_key_text(const char *);
 const char * ct_emit_map_clean_type_text(const char *);
 const char * ct_emit_map_recipe_callee_text(const char *);
-int ct_emit_map_is_ident(int);
 int ct_emit_map_repeatable(struct ast_Arena *, int);
+void ct_emit_map_path_base(const char *, char *, int);
+int ct_emit_map_is_ident(int);
 
-/* selfhost/ct-ast/emit/EmitterMapText.h.ct:47 */
+/* selfhost/ct-ast/emit/EmitterMapText.h.ct:45 */
 void ct_emit_map_path_base(const char * p, char * out, int cap) {
     const char * b = p;
     const char * q;
@@ -373,7 +373,7 @@ void ct_emit_map_path_base(const char * p, char * out, int cap) {
     }
     snprintf(out, (size_t)(cap), "%s", b);
 }
-/* selfhost/ct-ast/emit/EmitterMapText.h.ct:56 */
+/* selfhost/ct-ast/emit/EmitterMapText.h.ct:54 */
 const char * ct_emit_map_bind_key_text(const char * in) {
     const char * k = ct_semantics_type_key_text(in);
     if ((!k))     {
@@ -390,7 +390,7 @@ const char * ct_emit_map_bind_key_text(const char * in) {
     }
     return k;
 }
-/* selfhost/ct-ast/emit/EmitterMapText.h.ct:67 */
+/* selfhost/ct-ast/emit/EmitterMapText.h.ct:65 */
 const char * ct_emit_map_clean_type_text(const char * in) {
     size_t n = 0;
     if ((!in))     {
@@ -404,7 +404,7 @@ const char * ct_emit_map_clean_type_text(const char * in) {
     }
     return ct_source_ct_intern_len(in, (int)(n));
 }
-/* selfhost/ct-ast/emit/EmitterMapText.h.ct:77 */
+/* selfhost/ct-ast/emit/EmitterMapText.h.ct:75 */
 const char * ct_emit_map_recipe_callee_text(const char * call) {
     const char * b;
     size_t n = 0;
@@ -418,11 +418,11 @@ const char * ct_emit_map_recipe_callee_text(const char * call) {
     }
     return ct_source_ct_intern_len(b, (int)(n));
 }
-/* selfhost/ct-ast/emit/EmitterMapText.h.ct:92 */
+/* selfhost/ct-ast/emit/EmitterMapText.h.ct:90 */
 int ct_emit_map_is_ident(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
-/* selfhost/ct-ast/emit/EmitterMapText.h.ct:98 */
+/* selfhost/ct-ast/emit/EmitterMapText.h.ct:96 */
 int ct_emit_map_repeatable(struct ast_Arena * a, int n) {
     int k;
     if (n < 0)     {
