@@ -96,6 +96,9 @@ version-minor: 4
 
 ## 7 S2–S5 交付记录（2026-12-08）
 
+> 提交：红 `f01effa8c`（S4 夹具，baseline `678436fc3`）→ 实现 `89b346a0a`（S2/S3）→
+> 收口 `576fbe898`（v1.4.0 版本/seed/卡）。
+>
 > 基线：S2 开工提交 `678436fc3`（S0 REVIEW 签收；`v1.3.8` seed）。
 > S2–S4 的红证用该提交的 1.3.8 编译器重跑；绿证用 S5 seed 构建的 1.4.0
 > 编译器（`sh selfhost/seed-ct.sh build ./.temp/ct-seed`）。所有临时产物在
@@ -213,6 +216,10 @@ check-goldens-ast: 33/33
 | ABI 夹具 | `bash test/ast/abi_adapter.sh ./.temp/ct-final` | `OK (51 checks)` |
 | lib 契约 | `bash test/ast/lib_contract.sh ./.temp/ct-final` | `OK (27 checks)` |
 
+> 干净归档复核：`git archive 576fbe898 | tar -x -C /tmp/v140-clean` 后从
+> `bootstrap/ct-ast` 构建，`abi_adapter.sh` 51 项、`lib_contract.sh` 27 项、
+> `check-goldens-ast.sh` 33/33 全绿。
+>
 > `check-ast` 的最终轮在 `/tmp` 临时目录下运行：`CT_HARNESS_TEMP_ALLOW=1`
 > 的临时夹具分支要求路径不在仓库内（`.temp/` 会被判为仓库内），
 > 与 CI 的默认 `/tmp` 行为一致。
