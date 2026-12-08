@@ -696,78 +696,10 @@ static int opaque_value_type(struct ParseSupport *self, const char *type,
     return 1;
 }
 
-/* R6-types (D-050): the support entries are free ps_* functions now; the
-   ParseSupport host keeps no methods. These prototypes are the unit-local
-   surface the bodies below call. */
-pub int ps_opaque_value_check(struct ParseSupport *self, const char *type, struct Pos srcpos);
-pub int ps_decl_name_check(struct ParseSupport *self, const char *name);
-pub int ps_claim_type_name(struct ParseSupport *self, const char *name, const char *qname, int space);
-pub int ps_claim_value_name(struct ParseSupport *self, const char *name, const char *cname, int is_static);
-pub int ps_new_node(struct ParseSupport *self, int kind);
-pub void ps_note_slice(struct ParseSupport *self);
-pub int ps_expr_is_slice(struct ParseSupport *self, int n);
-pub int ps_str_handle_kind(struct ParseSupport *self, const char *t);
-pub int ps_str_escape_class(struct ParseSupport *self, int e);
 pub int ps_str_escape_class_at(struct ParseSupport *self, int e, int depth);
-pub int ps_str_store_warn(struct ParseSupport *self, int e, const char *type, struct Pos srcpos);
-pub int ps_allow_escape_marker(struct ParseSupport *self, int line);
-pub int ps_var_scope_index(struct ParseSupport *self, int vi);
 pub int ps_iface_src_local(struct ParseSupport *self, int e, int *vi);
-pub int ps_iface_dst_class(struct ParseSupport *self, int lhs, int lhs_kind, int vi);
-pub int ps_iface_escape_warn(struct ParseSupport *self, int lhs, int lhs_kind, int rhs, struct Pos srcpos);
-pub int ps_slice_brackets_ahead(struct ParseSupport *self, int *line, int *col);
 pub int ps_fail(struct ParseSupport *self, const char *msg);
-pub int ps_fail_at(struct ParseSupport *self, int line, const char *msg);
-pub int ps_fail_at_col(struct ParseSupport *self, struct Pos srcpos, const char *msg);
-pub int ps_fail_driver(struct ParseSupport *self, const char *msg);
-pub int ps_report(struct ParseSupport *self);
 pub void ps_lex_next(struct ParseSupport *self);
-pub int ps_accept(struct ParseSupport *self, const char *p);
-pub int ps_expect(struct ParseSupport *self, const char *p);
-pub int ps_push_scope(struct ParseSupport *self);
-pub int ps_pop_scope(struct ParseSupport *self);
-pub int ps_declare_var(struct ParseSupport *self, const char *name, const char *type);
-pub int ps_var_type(struct ParseSupport *self, const char *name, char *out, int cap);
-pub int ps_add_func(struct ParseSupport *self, const char *name, const char *ret, int is_static, int is_pub, int first_param, int line, int is_extern);
-pub int ps_attr_pool(struct ParseSupport *self, int *out);
-pub int ps_add_type(struct ParseSupport *self, const char *name, int kind);
-pub int ps_add_struct(struct ParseSupport *self, const char *name);
-pub int ps_add_trait(struct ParseSupport *self, const char *name);
-pub int ps_method_trait(struct ParseSupport *self, const char *stype, const char *method, char *tout, int tcap);
-pub const char * ps_method_trait_amb_text(struct ParseSupport *self, const char *stype, const char *method, const char *first);
-pub int ps_method_trait_amb(struct ParseSupport *self, const char *stype, const char *method, const char *first, char *other, int ocap);
-pub int ps_arity_warn(struct ParseSupport *self, struct Pos srcpos, const char *callee, const char *msg);
-pub int ps_type_warn(struct ParseSupport *self, struct Pos srcpos, const char *callee, const char *msg);
-pub int ps_amb_warn(struct ParseSupport *self, struct Pos srcpos, const char *method, const char *msg);
-pub const char * ps_ns_decl_text(struct ParseSupport *self, const char *name);
-pub int ps_ns_decl_name(struct ParseSupport *self, const char *name, char *out, int cap);
-pub int ps_resolve_type(struct ParseSupport *self, const char *name, char *out, int cap);
-pub int ps_is_iface_type(struct ParseSupport *self, const char *type, char *tout, int tcap);
-pub int ps_iface_ref_type(struct ParseSupport *self, const char *type, char *tout, int tcap, int *is_ptr);
-pub int ps_is_iface_type_text(struct ParseSupport *self, const char *type, const char **tout);
-pub int ps_iface_ref_type_text(struct ParseSupport *self, const char *type, const char **tout, int *is_ptr);
-pub int ps_adopt_use(struct ParseSupport *self, const char *name, const char *trait);
-pub int ps_expr_type(struct ParseSupport *self, int n, char *out, int cap);
-pub int ps_expr_ctype(struct ParseSupport *self, int n, char *out, int cap);
-pub int ps_expr_type_text(struct ParseSupport *self, int n, const char **out);
-pub int ps_expr_ctype_text(struct ParseSupport *self, int n, const char **out);
-pub int ps_maybe_box(struct ParseSupport *self, int n, const char *trait, int addr);
-pub int ps_rewrite_init_text(struct ParseSupport *self, const char *stype, const char *raw, char **out, int *ocap);
-pub int ps_skip_body(struct ParseSupport *self);
-pub int ps_ensure_raw(struct ParseSupport *self, int need);
-pub int ps_init_raw(struct ParseSupport *self, char **out);
-pub int ps_raw_method_call_n(struct ParseSupport *self, const char *s, int n);
-pub int ps_raw_method_call(struct ParseSupport *self, const char *s);
-pub int ps_skip_after_error(struct ParseSupport *self);
-pub int ps_mark_owned(struct ParseSupport *self, int n, int line);
-pub int ps_leak_decl(struct ParseSupport *self, int n);
-pub int ps_leak_scope(struct ParseSupport *self, int from, int to);
-pub int ps_leak_assign(struct ParseSupport *self, int n);
-pub int ps_leak_return(struct ParseSupport *self, int ret, int conditional, int line);
-pub int ps_leak_delete(struct ParseSupport *self, int e);
-pub const char * ps_last_error(struct ParseSupport *self);
-pub void ps_map_sig_begin(struct ParseSupport *self, int is_map);
-pub void ps_map_include(struct ParseSupport *self, const char *line);
 
 impl SupportOps for ParseSupport {
     /* The one host method kept on the type: `ps_note_slice` delegates here. */
@@ -1017,6 +949,9 @@ struct ParseSupport *parse_support_get(void)
 }
 
 
+/* R6-types (D-050): the support entries are free ps_* functions now; the
+   ParseSupport host keeps no methods. These prototypes are the unit-local
+   surface the bodies below call. */
 pub int ps_opaque_value_check(struct ParseSupport *self, const char *type, struct Pos srcpos)
 {
     const char *name = "";

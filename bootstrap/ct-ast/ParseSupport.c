@@ -434,6 +434,10 @@ static __attribute__((unused)) void ct_put_json_parse(FILE *, const char *);
 int ct_grammar_name_c_reserved(const char *);
 static __attribute__((unused)) const char * ct_opaque_type_base(const char *);
 static __attribute__((unused)) int ct_opaque_value_type(struct grammar_ParseSupport *, const char *, int, const char * *);
+int ct_grammar_ps_str_escape_class_at(struct grammar_ParseSupport *, int, int);
+int ct_grammar_ps_iface_src_local(struct grammar_ParseSupport *, int, int *);
+int ct_grammar_ps_fail(struct grammar_ParseSupport *, const char *);
+void ct_grammar_ps_lex_next(struct grammar_ParseSupport *);
 int ct_grammar_ps_opaque_value_check(struct grammar_ParseSupport *, const char *, struct source_Pos);
 int ct_grammar_ps_decl_name_check(struct grammar_ParseSupport *, const char *);
 int ct_grammar_ps_claim_type_name(struct grammar_ParseSupport *, const char *, const char *, int);
@@ -443,20 +447,16 @@ void ct_grammar_ps_note_slice(struct grammar_ParseSupport *);
 int ct_grammar_ps_expr_is_slice(struct grammar_ParseSupport *, int);
 int ct_grammar_ps_str_handle_kind(struct grammar_ParseSupport *, const char *);
 int ct_grammar_ps_str_escape_class(struct grammar_ParseSupport *, int);
-int ct_grammar_ps_str_escape_class_at(struct grammar_ParseSupport *, int, int);
 int ct_grammar_ps_str_store_warn(struct grammar_ParseSupport *, int, const char *, struct source_Pos);
 int ct_grammar_ps_allow_escape_marker(struct grammar_ParseSupport *, int);
 int ct_grammar_ps_var_scope_index(struct grammar_ParseSupport *, int);
-int ct_grammar_ps_iface_src_local(struct grammar_ParseSupport *, int, int *);
 int ct_grammar_ps_iface_dst_class(struct grammar_ParseSupport *, int, int, int);
 int ct_grammar_ps_iface_escape_warn(struct grammar_ParseSupport *, int, int, int, struct source_Pos);
 int ct_grammar_ps_slice_brackets_ahead(struct grammar_ParseSupport *, int *, int *);
-int ct_grammar_ps_fail(struct grammar_ParseSupport *, const char *);
 int ct_grammar_ps_fail_at(struct grammar_ParseSupport *, int, const char *);
 int ct_grammar_ps_fail_at_col(struct grammar_ParseSupport *, struct source_Pos, const char *);
 int ct_grammar_ps_fail_driver(struct grammar_ParseSupport *, const char *);
 int ct_grammar_ps_report(struct grammar_ParseSupport *);
-void ct_grammar_ps_lex_next(struct grammar_ParseSupport *);
 int ct_grammar_ps_accept(struct grammar_ParseSupport *, const char *);
 int ct_grammar_ps_expect(struct grammar_ParseSupport *, const char *);
 int ct_grammar_ps_push_scope(struct grammar_ParseSupport *);
@@ -506,7 +506,7 @@ void ct_grammar_ps_map_include(struct grammar_ParseSupport *, const char *);
 static const char * grammar_g_unit_path = "";
 static struct grammar_ct_PsSem * grammar_g_sem;
 static struct grammar_ParseSupport grammar_g_support = { .__grammar_supportops_vptr = &ct_grammar_ParseSupport_grammar_SupportOps_vtable };
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:767 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:699 */
 static void ct_grammar_ParseSupport_grammar_SupportOps_note_slice(void *self) {
     struct grammar_ParseSupport *_self = self;
     if (_self->flags.slice_used)     {
@@ -918,7 +918,7 @@ static __attribute__((unused)) int ct_opaque_value_type(struct grammar_ParseSupp
     (*name) = sd->name;
     return 1;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:985 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:917 */
 static __attribute__((unused)) void ct_put_json_parse(FILE * f, const char * s) {
     for (; (*s); s++)     {
         if ((((*s) == '"') || ((*s) == '\\')))         {
@@ -945,11 +945,11 @@ static __attribute__((unused)) void ct_put_json_parse(FILE * f, const char * s) 
         }
     }
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1007 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:939 */
 struct grammar_ParseSupport * ct_grammar_parse_support_get(void) {
     return (&grammar_g_support);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1013 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:948 */
 int ct_grammar_ps_opaque_value_check(struct grammar_ParseSupport * self, const char * type, struct source_Pos srcpos) {
     const char * name = "";
     if ((!ct_opaque_value_type(self, type, 0, (&name))))     {
@@ -957,7 +957,7 @@ int ct_grammar_ps_opaque_value_check(struct grammar_ParseSupport * self, const c
     }
     return ct_diag_ct_sem_error(ct_source_pos_new(((srcpos.line < 1) ? 1 : srcpos.line), ((srcpos.col < 1) ? 1 : srcpos.col)), ct_source_ct_scratch_fmt("opaque type '%s' cannot be used by value; use a pointer (D-037)", ((name && name[0]) ? name : "?")), ct_grammar_ps_path());
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1024 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:959 */
 int ct_grammar_ps_decl_name_check(struct grammar_ParseSupport * self, const char * name) {
     if (((!name) || (!name[0])))     {
         return 0;
@@ -977,7 +977,7 @@ int ct_grammar_ps_decl_name_check(struct grammar_ParseSupport * self, const char
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1045 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:980 */
 int ct_grammar_ps_claim_type_name(struct grammar_ParseSupport * self, const char * name, const char * qname, int space) {
     const char * src;
     if (((!qname) || (!qname[0])))     {
@@ -993,7 +993,7 @@ int ct_grammar_ps_claim_type_name(struct grammar_ParseSupport * self, const char
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1058 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:993 */
 int ct_grammar_ps_claim_value_name(struct grammar_ParseSupport * self, const char * name, const char * cname, int is_static) {
     const char * src;
     if (((!cname) || (!cname[0])))     {
@@ -1009,7 +1009,7 @@ int ct_grammar_ps_claim_value_name(struct grammar_ParseSupport * self, const cha
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1072 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1007 */
 int ct_grammar_ps_new_node(struct grammar_ParseSupport * self, int kind) {
     int n = ct_ast_arena_alloc(self->wire.arena, kind, ct_lex_ts_line((&self->wire.stream)));
     if (n < 0)     {
@@ -1017,11 +1017,11 @@ int ct_grammar_ps_new_node(struct grammar_ParseSupport * self, int kind) {
     }
     return n;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1079 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1014 */
 void ct_grammar_ps_note_slice(struct grammar_ParseSupport * self) {
     self->__grammar_supportops_vptr->note_slice(self);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1084 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1019 */
 int ct_grammar_ps_expr_is_slice(struct grammar_ParseSupport * self, int n) {
     int vi;
     const char * rt;
@@ -1044,7 +1044,7 @@ int ct_grammar_ps_expr_is_slice(struct grammar_ParseSupport * self, int n) {
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1104 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1039 */
 int ct_grammar_ps_str_handle_kind(struct grammar_ParseSupport * self, const char * t) {
     const char * b;
     (void)(self);
@@ -1083,11 +1083,11 @@ int ct_grammar_ps_str_handle_kind(struct grammar_ParseSupport * self, const char
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1125 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1060 */
 int ct_grammar_ps_str_escape_class(struct grammar_ParseSupport * self, int e) {
     return ct_grammar_ps_str_escape_class_at(self, e, 0);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1130 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1065 */
 int ct_grammar_ps_str_escape_class_at(struct grammar_ParseSupport * self, int e, int depth) {
     const char * et = "";
     int k;
@@ -1170,7 +1170,7 @@ int ct_grammar_ps_str_escape_class_at(struct grammar_ParseSupport * self, int e,
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1188 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1123 */
 int ct_grammar_ps_str_store_warn(struct grammar_ParseSupport * self, int e, const char * type, struct source_Pos srcpos) {
     char msg[MAX_TEXT * 2];
     int hk = ct_grammar_ps_str_handle_kind(self, type);
@@ -1183,7 +1183,7 @@ int ct_grammar_ps_str_store_warn(struct grammar_ParseSupport * self, int e, cons
     snprintf(msg, sizeof(msg), "storing a non-immortal '%s' view; the owner must outlive the container", ((hk == 4) ? "U16Str" : "Str"));
     return ct_diag_ct_str_warn(srcpos, msg, ct_grammar_ps_path());
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1201 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1136 */
 int ct_grammar_ps_allow_escape_marker(struct grammar_ParseSupport * self, int line) {
     const char * p = ct_lex_ts_src((&self->wire.stream));
     const char * end;
@@ -1215,7 +1215,7 @@ int ct_grammar_ps_allow_escape_marker(struct grammar_ParseSupport * self, int li
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1226 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1161 */
 int ct_grammar_ps_var_scope_index(struct grammar_ParseSupport * self, int vi) {
     int i;
     struct symbols_Scope * w11_scope_283 = ct_symbols_sym_scope(self->wire.sym);
@@ -1226,7 +1226,7 @@ int ct_grammar_ps_var_scope_index(struct grammar_ParseSupport * self, int vi) {
     }
     return (-1);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1235 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1170 */
 int ct_grammar_ps_iface_src_local(struct grammar_ParseSupport * self, int e, int * vi) {
     int k;
     (*vi) = (-1);
@@ -1266,7 +1266,7 @@ int ct_grammar_ps_iface_src_local(struct grammar_ParseSupport * self, int e, int
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1271 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1206 */
 int ct_grammar_ps_iface_dst_class(struct grammar_ParseSupport * self, int lhs, int lhs_kind, int vi) {
     int n = lhs;
     int src_scope;
@@ -1316,7 +1316,7 @@ int ct_grammar_ps_iface_dst_class(struct grammar_ParseSupport * self, int lhs, i
         return 0;
     }
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1315 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1250 */
 int ct_grammar_ps_iface_escape_warn(struct grammar_ParseSupport * self, int lhs, int lhs_kind, int rhs, struct source_Pos srcpos) {
     int vi;
     int cls;
@@ -1342,7 +1342,7 @@ int ct_grammar_ps_iface_escape_warn(struct grammar_ParseSupport * self, int lhs,
     }
     return ct_diag_ct_iface_warn(srcpos, ct_source_ct_scratch_fmt("interface value of the local '%s' is stored where it outlives this frame; an interface value only borrows the object, it does not own it", name), ct_grammar_ps_path());
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1341 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1276 */
 int ct_grammar_ps_slice_brackets_ahead(struct grammar_ParseSupport * self, int * line, int * col) {
     int sp;
     int sbol;
@@ -1388,7 +1388,7 @@ int ct_grammar_ps_slice_brackets_ahead(struct grammar_ParseSupport * self, int *
     ct_lex_ts_set_tokstr_len((&self->wire.stream), stext_len);
     return r;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1374 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1309 */
 int ct_grammar_ps_fail(struct grammar_ParseSupport * self, const char * msg) {
     if (((strcmp(msg, "unexpected token") == 0) && (ct_lex_ts_peek((&self->wire.stream)) == T_ID)))     {
         const char * src = ct_lex_ts_src((&self->wire.stream));
@@ -1429,7 +1429,7 @@ int ct_grammar_ps_fail(struct grammar_ParseSupport * self, const char * msg) {
     }
     return (-1);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1418 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1353 */
 int ct_grammar_ps_fail_at(struct grammar_ParseSupport * self, int line, const char * msg) {
     (void)(self);
     if (((!self->diag.errmsg) || (!self->diag.errmsg[0])))     {
@@ -1451,7 +1451,7 @@ int ct_grammar_ps_fail_at(struct grammar_ParseSupport * self, int line, const ch
     }
     return (-1);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1436 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1371 */
 int ct_grammar_ps_fail_at_col(struct grammar_ParseSupport * self, struct source_Pos srcpos, const char * msg) {
     (void)(self);
     if (srcpos.col < 1)     {
@@ -1476,7 +1476,7 @@ int ct_grammar_ps_fail_at_col(struct grammar_ParseSupport * self, struct source_
     }
     return (-1);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1455 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1390 */
 int ct_grammar_ps_fail_driver(struct grammar_ParseSupport * self, const char * msg) {
     (void)(self);
     if (((!self->diag.errmsg) || (!self->diag.errmsg[0])))     {
@@ -1492,7 +1492,7 @@ int ct_grammar_ps_fail_driver(struct grammar_ParseSupport * self, const char * m
     }
     return (-1);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1471 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1406 */
 int ct_grammar_ps_report(struct grammar_ParseSupport * self) {
     (void)(self);
     if (((!self->diag.errmsg) || (!self->diag.errmsg[0])))     {
@@ -1534,7 +1534,7 @@ int ct_grammar_ps_report(struct grammar_ParseSupport * self) {
     }
     return 1;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1505 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1440 */
 void ct_grammar_ps_lex_next(struct grammar_ParseSupport * self) {
     (void)(self);
     ct_lex_ts_next((&self->wire.stream));
@@ -1544,12 +1544,12 @@ void ct_grammar_ps_lex_next(struct grammar_ParseSupport * self) {
         ct_lex_ts_set_tok((&self->wire.stream), T_EOF);
     }
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1521 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1456 */
 int ct_grammar_ps_accept(struct grammar_ParseSupport * self, const char * p) {
     (void)(self);
     return ct_lex_ts_expect((&self->wire.stream), T_PUNCT, p);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1527 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1462 */
 int ct_grammar_ps_expect(struct grammar_ParseSupport * self, const char * p) {
     (void)(self);
     if (ct_grammar_ps_accept(self, p))     {
@@ -1557,7 +1557,7 @@ int ct_grammar_ps_expect(struct grammar_ParseSupport * self, const char * p) {
     }
     return ct_grammar_ps_fail(self, "unexpected token");
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1534 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1469 */
 int ct_grammar_ps_push_scope(struct grammar_ParseSupport * self) {
     if (ct_grammar_ps_mem_own_reserve((ct_symbols_sym_scope(self->wire.sym)->nscope + 1)) != 0)     {
         return ct_grammar_ps_fail(self, "too many nested scopes");
@@ -1570,7 +1570,7 @@ int ct_grammar_ps_push_scope(struct grammar_ParseSupport * self) {
     ct_grammar_ps_mem_set_own_base((ct_symbols_sym_scope(self->wire.sym)->nscope - 1), ct_grammar_ps_mem_nowner());
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1547 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1482 */
 int ct_grammar_ps_pop_scope(struct grammar_ParseSupport * self) {
     struct symbols_Scope * w11_scope_292 = ct_symbols_sym_scope(self->wire.sym);
     struct symbols_CNameTable * w11_cnames_293 = ct_symbols_sym_cnames(self->wire.sym);
@@ -1580,7 +1580,7 @@ int ct_grammar_ps_pop_scope(struct grammar_ParseSupport * self) {
     ct_grammar_ps_mem_set_nowner(ct_grammar_ps_mem_own_base(ct_symbols_sym_scope(self->wire.sym)->nscope));
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1556 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1491 */
 int ct_grammar_ps_declare_var(struct grammar_ParseSupport * self, const char * name, const char * type) {
     struct symbols_Scope * w11_scope_294 = ct_symbols_sym_scope(self->wire.sym);
     struct symbols_CNameTable * w11_cnames_295 = ct_symbols_sym_cnames(self->wire.sym);
@@ -1589,7 +1589,7 @@ int ct_grammar_ps_declare_var(struct grammar_ParseSupport * self, const char * n
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1565 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1500 */
 int ct_grammar_ps_var_type(struct grammar_ParseSupport * self, const char * name, char * out, int cap) {
     const char * why;
     ct_symbols_sym_scope(self->wire.sym)->errmsg = "";
@@ -1604,7 +1604,7 @@ int ct_grammar_ps_var_type(struct grammar_ParseSupport * self, const char * name
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1579 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1514 */
 int ct_grammar_ps_add_func(struct grammar_ParseSupport * self, const char * name, const char * ret, int is_static, int is_pub, int first_param, int line, int is_extern) {
     const char * cname;
     struct symbols_Fn * fn;
@@ -1721,7 +1721,7 @@ int ct_grammar_ps_add_func(struct grammar_ParseSupport * self, const char * name
     fn->nparams = k;
     return i;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1701 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1636 */
 int ct_grammar_ps_attr_pool(struct grammar_ParseSupport * self, int * out) {
     const char * tbuf;
     const char * prev;
@@ -1803,7 +1803,7 @@ int ct_grammar_ps_attr_pool(struct grammar_ParseSupport * self, int * out) {
     ct_ast_strpool_end();
     return got;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1766 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1701 */
 int ct_grammar_ps_add_type(struct grammar_ParseSupport * self, const char * name, int kind) {
     struct symbols_TypeTable * w11_types_31 = ct_symbols_sym_types(self->wire.sym);
     struct symbols_CNameTable * w11_cnames_300 = ct_symbols_sym_cnames(self->wire.sym);
@@ -1812,7 +1812,7 @@ int ct_grammar_ps_add_type(struct grammar_ParseSupport * self, const char * name
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1775 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1710 */
 int ct_grammar_ps_add_struct(struct grammar_ParseSupport * self, const char * name) {
     const char * why;
     int i;
@@ -1832,7 +1832,7 @@ int ct_grammar_ps_add_struct(struct grammar_ParseSupport * self, const char * na
     }
     return i;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1793 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1728 */
 int ct_grammar_ps_add_trait(struct grammar_ParseSupport * self, const char * name) {
     int i;
     if ((!strncmp(name, "__ct_", 5)))     {
@@ -1846,7 +1846,7 @@ int ct_grammar_ps_add_trait(struct grammar_ParseSupport * self, const char * nam
     }
     return i;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1806 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1741 */
 int ct_grammar_ps_method_trait(struct grammar_ParseSupport * self, const char * stype, const char * method, char * tout, int tcap) {
     const char * why;
     ct_symbols_sym_scope(self->wire.sym)->errmsg = "";
@@ -1861,12 +1861,12 @@ int ct_grammar_ps_method_trait(struct grammar_ParseSupport * self, const char * 
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1820 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1755 */
 const char * ct_grammar_ps_method_trait_amb_text(struct grammar_ParseSupport * self, const char * stype, const char * method, const char * first) {
     struct symbols_ImportAliasTable * w11_imports_145 = ct_symbols_sym_imports(self->wire.sym);
     return w11_imports_145->__symbols_methops_vptr->method_trait_amb_text(w11_imports_145, stype, method, first);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1826 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1761 */
 int ct_grammar_ps_method_trait_amb(struct grammar_ParseSupport * self, const char * stype, const char * method, const char * first, char * other, int ocap) {
     const char * why;
     ct_symbols_sym_scope(self->wire.sym)->errmsg = "";
@@ -1881,22 +1881,22 @@ int ct_grammar_ps_method_trait_amb(struct grammar_ParseSupport * self, const cha
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1840 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1775 */
 int ct_grammar_ps_arity_warn(struct grammar_ParseSupport * self, struct source_Pos srcpos, const char * callee, const char * msg) {
     (void)(self);
     return ct_diag_ct_arity_warn(srcpos, callee, msg, ct_grammar_ps_path());
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1846 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1781 */
 int ct_grammar_ps_type_warn(struct grammar_ParseSupport * self, struct source_Pos srcpos, const char * callee, const char * msg) {
     (void)(self);
     return ct_diag_ct_type_warn(srcpos, callee, msg, ct_grammar_ps_path());
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1852 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1787 */
 int ct_grammar_ps_amb_warn(struct grammar_ParseSupport * self, struct source_Pos srcpos, const char * method, const char * msg) {
     (void)(self);
     return ct_diag_ct_amb_warn(srcpos, method, msg, ct_grammar_ps_path());
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1858 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1793 */
 const char * ct_grammar_ps_ns_decl_text(struct grammar_ParseSupport * self, const char * name) {
     struct symbols_BareTable * w11_bares_32 = ct_symbols_sym_bares(self->wire.sym);
     const char * q = w11_bares_32->__symbols_nameops_vptr->ns_decl_text(w11_bares_32, name);
@@ -1905,7 +1905,7 @@ const char * ct_grammar_ps_ns_decl_text(struct grammar_ParseSupport * self, cons
     }
     return q;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1866 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1801 */
 int ct_grammar_ps_ns_decl_name(struct grammar_ParseSupport * self, const char * name, char * out, int cap) {
     struct symbols_BareTable * w11_bares_33 = ct_symbols_sym_bares(self->wire.sym);
     struct symbols_CNameTable * w11_cnames_305 = ct_symbols_sym_cnames(self->wire.sym);
@@ -1914,7 +1914,7 @@ int ct_grammar_ps_ns_decl_name(struct grammar_ParseSupport * self, const char * 
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1875 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1810 */
 int ct_grammar_ps_resolve_type(struct grammar_ParseSupport * self, const char * name, char * out, int cap) {
     struct symbols_BareTable * w11_bares_34 = ct_symbols_sym_bares(self->wire.sym);
     struct symbols_CNameTable * w11_cnames_306 = ct_symbols_sym_cnames(self->wire.sym);
@@ -1923,27 +1923,27 @@ int ct_grammar_ps_resolve_type(struct grammar_ParseSupport * self, const char * 
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1884 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1819 */
 int ct_grammar_ps_is_iface_type(struct grammar_ParseSupport * self, const char * type, char * tout, int tcap) {
     (void)(self);
     return ct_grammar_ps_tc_is_iface_type(type, tout, (int)(tcap));
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1890 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1825 */
 int ct_grammar_ps_iface_ref_type(struct grammar_ParseSupport * self, const char * type, char * tout, int tcap, int * is_ptr) {
     (void)(self);
     return ct_grammar_ps_tc_iface_ref_type(type, tout, (int)(tcap), is_ptr);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1896 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1831 */
 int ct_grammar_ps_is_iface_type_text(struct grammar_ParseSupport * self, const char * type, const char * * tout) {
     (void)(self);
     return ct_grammar_ps_tc_is_iface_type_text(type, tout);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1902 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1837 */
 int ct_grammar_ps_iface_ref_type_text(struct grammar_ParseSupport * self, const char * type, const char * * tout, int * is_ptr) {
     (void)(self);
     return ct_grammar_ps_tc_iface_ref_type_text(type, tout, is_ptr);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1908 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1843 */
 int ct_grammar_ps_adopt_use(struct grammar_ParseSupport * self, const char * name, const char * trait) {
     int si;
     int k;
@@ -1970,27 +1970,27 @@ int ct_grammar_ps_adopt_use(struct grammar_ParseSupport * self, const char * nam
     w11_adt_147->__symbols_structops_vptr->struct_at(w11_adt_147, si)->nuse++;
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1926 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1861 */
 int ct_grammar_ps_expr_type(struct grammar_ParseSupport * self, int n, char * out, int cap) {
     (void)(self);
     return ct_grammar_ps_tc_expr_type(n, out, (int)(cap));
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1932 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1867 */
 int ct_grammar_ps_expr_ctype(struct grammar_ParseSupport * self, int n, char * out, int cap) {
     (void)(self);
     return ct_grammar_ps_tc_expr_ctype(n, out, cap);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1938 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1873 */
 int ct_grammar_ps_expr_type_text(struct grammar_ParseSupport * self, int n, const char * * out) {
     (void)(self);
     return ct_grammar_ps_tc_expr_type_text(n, out);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1944 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1879 */
 int ct_grammar_ps_expr_ctype_text(struct grammar_ParseSupport * self, int n, const char * * out) {
     (void)(self);
     return ct_grammar_ps_tc_expr_ctype_text(n, out);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1950 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1885 */
 int ct_grammar_ps_maybe_box(struct grammar_ParseSupport * self, int n, const char * trait, int addr) {
     const char * why;
     int bnode;
@@ -2010,7 +2010,7 @@ int ct_grammar_ps_maybe_box(struct grammar_ParseSupport * self, int n, const cha
     }
     return bnode;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1978 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1913 */
 int ct_grammar_ps_rewrite_init_text(struct grammar_ParseSupport * self, const char * stype, const char * raw, char * * out, int * ocap) {
     const char * why;
     ct_grammar_ps_tc_clear_error();
@@ -2023,7 +2023,7 @@ int ct_grammar_ps_rewrite_init_text(struct grammar_ParseSupport * self, const ch
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1990 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1925 */
 int ct_grammar_ps_skip_body(struct grammar_ParseSupport * self) {
     int depth;
     (void)(self);
@@ -2048,7 +2048,7 @@ int ct_grammar_ps_skip_body(struct grammar_ParseSupport * self) {
     }
     return ct_grammar_ps_fail(self, "unterminated body");
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2012 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1947 */
 int ct_grammar_ps_ensure_raw(struct grammar_ParseSupport * self, int need) {
     int cap;
     char * grown;
@@ -2075,7 +2075,7 @@ int ct_grammar_ps_ensure_raw(struct grammar_ParseSupport * self, int need) {
     self->flags.rawcap = cap;
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2030 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:1965 */
 int ct_grammar_ps_init_raw(struct grammar_ParseSupport * self, char * * out) {
     int depth;
     int n;
@@ -2146,7 +2146,7 @@ int ct_grammar_ps_init_raw(struct grammar_ParseSupport * self, char * * out) {
     (*out) = self->flags.raw;
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2081 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2016 */
 int ct_grammar_ps_raw_method_call_n(struct grammar_ParseSupport * self, const char * s, int n) {
     int i;
     int quote;
@@ -2203,12 +2203,12 @@ int ct_grammar_ps_raw_method_call_n(struct grammar_ParseSupport * self, const ch
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2125 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2060 */
 int ct_grammar_ps_raw_method_call(struct grammar_ParseSupport * self, const char * s) {
     (void)(self);
     return ct_grammar_ps_raw_method_call_n(self, s, (int)(strlen(s)));
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2131 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2066 */
 int ct_grammar_ps_skip_after_error(struct grammar_ParseSupport * self) {
     (void)(self);
     while (ct_lex_ts_peek((&self->wire.stream)) != T_EOF)     {
@@ -2223,20 +2223,20 @@ int ct_grammar_ps_skip_after_error(struct grammar_ParseSupport * self) {
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2145 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2080 */
 int ct_grammar_ps_mark_owned(struct grammar_ParseSupport * self, int n, int line) {
     if (ct_grammar_ps_mem_mark_owned(n, line) != 0)     {
         return ct_grammar_ps_fail(self, ct_grammar_ps_mem_last_error());
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2152 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2087 */
 int ct_grammar_ps_leak_decl(struct grammar_ParseSupport * self, int n) {
     struct grammar_ct_PsLeakHooks * h = grammar_g_sem->leak;
     (void)(self);
     return h->leak_decl(h->env, n);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2159 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2094 */
 int ct_grammar_ps_leak_scope(struct grammar_ParseSupport * self, int from, int to) {
     struct grammar_ct_PsLeakHooks * h = grammar_g_sem->leak;
     if (h->leak_scope(h->env, from, to) != 0)     {
@@ -2244,37 +2244,37 @@ int ct_grammar_ps_leak_scope(struct grammar_ParseSupport * self, int from, int t
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2167 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2102 */
 int ct_grammar_ps_leak_assign(struct grammar_ParseSupport * self, int n) {
     struct grammar_ct_PsLeakHooks * h = grammar_g_sem->leak;
     (void)(self);
     return h->leak_assign(h->env, n);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2174 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2109 */
 int ct_grammar_ps_leak_return(struct grammar_ParseSupport * self, int ret, int conditional, int line) {
     if (ct_grammar_ps_mem_leak_return(ret, conditional, line) != 0)     {
         return ct_grammar_ps_fail(self, ct_grammar_ps_mem_last_error());
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2181 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2116 */
 int ct_grammar_ps_leak_delete(struct grammar_ParseSupport * self, int e) {
     (void)(self);
     return ct_grammar_ps_mem_leak_delete(e);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2187 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2122 */
 const char * ct_grammar_ps_last_error(struct grammar_ParseSupport * self) {
     (void)(self);
     return (self->diag.errmsg ? self->diag.errmsg : "");
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2193 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2128 */
 void ct_grammar_ps_map_sig_begin(struct grammar_ParseSupport * self, int is_map) {
     (void)(self);
     (void)(is_map);
     self->flags.map_sig = 0;
     ct_Vec_char_p_clear(&self->flags.map_headers);
 }
-/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2201 */
+/* selfhost/ct-ast/grammar/ParseSupport.h.ct:2136 */
 void ct_grammar_ps_map_include(struct grammar_ParseSupport * self, const char * line) {
     const char * p;
     const char * b;
