@@ -76,19 +76,6 @@ import lir::LModuleTypes::LModulePlan as LModulePlan;
 import emit::EmitWriters;
 namespace emit;
 
-pub int emit_type_decl(struct Emitter *self, int n, int ind, int with_semi);
-pub int emit_impls(struct Emitter *self, int prog);
-pub int emit_global_decl(struct Emitter *self, int n);
-pub int emit_global_extern(struct Emitter *self, int n);
-pub int decl_is_pub(struct Emitter *self, int kind, const char *name);
-pub int vtable_exported(struct Emitter *self, int si, const char *tname);
-pub int map_vtable_exported(struct Emitter *self, int i);
-pub int emit_link_externs(struct Emitter *self, int prog, int u);
-pub int emit_inherent_protos(struct Emitter *self, int u);
-pub int emit_trait_decls(struct Emitter *self);
-pub int emit_maps(struct Emitter *self, int u);
-pub int emit_unit_init(struct Emitter *self, int prog);
-
 /* SH-132 CQ-7: one owning handle's `retain` / `release` prototype must be
    printed once per translation unit. Compile mode has two writers that both
    declare it (the instance-element forward pass runs before the instance
@@ -159,11 +146,7 @@ pub int unit_init_needed(struct Emitter *e, int n)
     return 1;
 }
 
-/* exported prototypes: a pub callee may be defined after its caller */
-pub int adt_emit_instance(struct Emitter *self, int adi);
 pub int adt_layout_closure(struct Emitter *self, int adi, int depth);
-pub int closure_owned(struct Emitter *self, const char *owner, const char *cname);
-pub int elem_plain_owner(struct Emitter *self, const char *ctype);
 pub int em_decl_enum(struct Emitter *self, int n, int ind, int with_semi, int nk);
 pub int em_decl_enum_adt(struct Emitter *self, int n, int ind, int with_semi, int nk);
 pub int em_decl_global(struct Emitter *self, int n, int ind, int with_semi, int nk);
@@ -176,15 +159,10 @@ pub int emit_closures(struct Emitter *self, const char *owner, int restore_line)
 pub int emit_default_method(struct Emitter *e, int si, const char *stype, int ti, int mi, int at);
 pub int ensure_adt_layout_state(int need);
 pub int ensure_inst_layout_state(int need);
-pub int ensure_shell_emit_state(struct Emitter *self, int need);
-pub int inst_elem_foreign(struct Emitter *self, int ii);
-pub int inst_emit_one(struct Emitter *self, int ii);
-pub int inst_layout_closure(struct Emitter *self, int ii, int depth);
 pub int inst_visible_in_unit(struct Emitter *self, int ii);
 pub int preemit_adt_payload(struct Emitter *self, int adi);
 pub int preemit_insts_for(struct Emitter *self, const char *type);
 pub int sb_end_body(struct Emitter *self, int ind, int last);
-pub int shell_owned_here(struct Emitter *self, int ii);
 pub int shell_preemit(struct Emitter *self, int ii, int depth);
 pub int type_layout_closure(struct Emitter *self, const char *type, int depth);
 
@@ -1210,6 +1188,7 @@ pub int emit_impls(struct Emitter *self, int prog)
         return 0;
     }
 
+/* exported prototypes: a pub callee may be defined after its caller */
 pub int adt_emit_instance(struct Emitter *self, int adi)
 {
     int i, n_inst, n;
