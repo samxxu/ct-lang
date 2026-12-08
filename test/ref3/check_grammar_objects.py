@@ -41,6 +41,7 @@ EXPR = os.path.join(GRAMMAR, "Expr.h.ct")
 EXPR_CORE = os.path.join(GRAMMAR, "ExprCore.h.ct")
 PARSER = os.path.join(GRAMMAR, "Parser.h.ct")
 STMT = os.path.join(GRAMMAR, "Stmt.h.ct")
+STMT_CORE = os.path.join(GRAMMAR, "StmtCore.h.ct")
 
 FAILS = []
 PASSES = 0
@@ -254,8 +255,62 @@ def check_slice(path, objects, forbidden, allowed_free, max_impl=600, skip_impl=
         ok("every %s sub-object impl block is <=%d lines" % (base, max_impl))
 
 
+def check_facade_split(code, path, host, traits, wide=None, max_impl=600,
+                       use_code=None):
+    """REF-3 O5b: a former facade is split into narrow trait impls.
+
+    The wide trait either disappears (`wide`) or survives as one narrow group
+    (`ParseOps` / `ParseDeclOps` keep their fixture-pinned names). Every
+    declared trait must have an `impl <trait> for <host>` block, no block for
+    the host may exceed `max_impl`, and the host's `use` list must name them.
+    """
+    base = os.path.basename(path)
+    if wide and re.search(r"(?m)^impl\s+%s\s+for\s+%s\s*\{"
+                          % (re.escape(wide), re.escape(host)), code):
+        bad("%s no longer has a wide %s impl" % (base, wide))
+    else:
+        if wide:
+            ok("%s no longer has a wide %s impl" % (base, wide))
+    spans = []
+    pairs = match_braces(code)
+    for m in re.finditer(r"(?m)^impl\s+(\w+)\s+for\s+%s\s*\{"
+                         % re.escape(host), code):
+        close = pairs.get(m.end() - 1)
+        if close is None:
+            continue
+        spans.append((line_of(code, close) - line_of(code, m.start()) + 1,
+                      m.group(1)))
+    by_trait = {t: n for n, t in spans}
+    missing = [t for t in traits if t not in by_trait]
+    if missing:
+        bad("%s splits %s into narrow traits" % (base, host),
+            "missing impl for " + ", ".join(missing))
+    else:
+        ok("%s splits %s into %d narrow traits" % (base, host, len(traits)))
+    over = ["%s %d" % (t, n) for n, t in spans if n > max_impl]
+    if over:
+        bad("%s narrow impl blocks are <=%d lines" % (base, max_impl),
+            ", ".join(over[:4]))
+    else:
+        ok("%s narrow impl blocks are <=%d lines (%s)"
+           % (base, max_impl,
+              ", ".join("%s %d" % (t, n) for n, t in spans)))
+    body, uses = struct_body(use_code if use_code is not None else code, host)
+    if body is None:
+        bad("%s declares %s" % (base, host))
+        return
+    unnamed = [t for t in traits if (t + ",") not in uses and
+               (t + ";") not in uses and (" " + t + ",") not in uses]
+    if unnamed:
+        bad("%s `use` list names every narrow trait" % host,
+            "missing " + ", ".join(unnamed))
+    else:
+        ok("%s `use` list names every narrow trait" % host)
+
+
 def stage1():
     print("== stage 1: Expr sub-objects ==")
+    code = blank(read(EXPR))
     core = blank(read(EXPR_CORE))
     body, _ = struct_body(core, "ct_ExprSlices")
     if body is None:
@@ -306,7 +361,11 @@ def stage1():
         "cast_trim_lead", "cast_trim_tail", "cast_scalar_spelling",
         "cast_std_opaque",
     }
-    check_slice(EXPR, objects, forbidden, allowed, skip_impl=("ExprOps",))
+    check_slice(EXPR, objects, forbidden, allowed)
+    check_facade_split(code, EXPR, "Expr",
+                       ["ExprTemplateExpandOps", "ExprParseOps", "ExprIntoOps",
+                        "ExprPostfixParseOps", "ExprQualArgsOps"], wide="ExprOps",
+                       use_code=core)
     src = read(EXPR)
     if re.search(r"\bg_vararg_warned\b|\bg_nvararg_warned\b", src):
         bad("the vararg-warning scratch is no longer a file-scope global")
@@ -374,8 +433,13 @@ def stage2():
         "parser_st_hook", "struct_name_text", "trait_default_edges",
         "tmpl_raw_receiver", "pp_is",
     }
-    check_slice(PARSER, objects, forbidden, allowed,
-                skip_impl=("ParseOps", "ParseDeclOps"))
+    check_slice(PARSER, objects, forbidden, allowed)
+    check_facade_split(code, PARSER, "Parser",
+                       ["ParseOps", "ParseParamsOps", "ParseRecordDeclOps",
+                        "ParseTypedefOps", "ParseImplDeclOps",
+                        "ParseImplInstOps"])
+    check_facade_split(code, PARSER, "ct_ParseDecl",
+                       ["ParseDeclAheadOps", "ParseDeclOps", "ParseDeclDropOps"])
 
 
 def stage3():
@@ -407,7 +471,10 @@ def stage3():
                  "pes_compound", "stmt_ps_return", "stmt_ps_defer",
                  "stmt_ps_break", "stmt_ps_alignas"]
     allowed = {"ct_stmt_bind", "stmt_get", "agg_span_end"}
-    check_slice(STMT, objects, forbidden, allowed, skip_impl=("StmtOps",))
+    check_slice(STMT, objects, forbidden, allowed)
+    check_facade_split(blank(read(STMT)), STMT, "Stmt",
+                       ["StmtOps", "StmtFormOps", "StmtDeclNodeOps"],
+                       use_code=blank(read(STMT_CORE)))
 
 
 IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_:]+)\s*;", re.M)
