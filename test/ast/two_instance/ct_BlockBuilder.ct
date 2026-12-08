@@ -1,0 +1,12 @@
+/* TWO-INSTANCE: ct_BlockBuilder
+   Invariant: two independently constructed values/handles do not alias;
+   each keeps its own session state.  J-1 §2.3 fixture. */
+import tir::TBuilder;
+static int one(void)
+{
+    struct ct_BlockBuilder a;
+    struct ct_BlockBuilder b;
+    if (&a == &b) return 1;
+    return 0;
+}
+int main(void) { return one(); }

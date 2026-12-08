@@ -294,6 +294,11 @@ struct tir_TirAdt;
 struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
+struct tir_ct_TbState;
+struct tir_ct_TypeBuilder;
+struct tir_ct_ExprBuilder;
+struct tir_ct_StmtBuilder;
+struct tir_ct_BlockBuilder;
 struct tir_TBuilder;
 struct lir_ct_hoist_ref;
 struct lir_ct_hoist_slot;
@@ -362,13 +367,152 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct tir_TbStateOps_vtbl {
+    int (*reserve)(void *, void * *, int *, int, int);
+    int (*line)(void *, int);
+    int (*col)(void *, int);
+    int (*find_decl)(void *, int, const char *);
+    int (*find_unit)(void *, const char *);
+    int (*find_inst)(void *, int, int *, int);
+    int (*push_scope)(void *, int);
+    void (*pop_scope)(void *);
+    int (*find_var)(void *, const char *);
+};
+struct tir_TbStateOps_iface {
+    void *self;
+    const struct tir_TbStateOps_vtbl *vt;
+};
+
+struct tir_TypeBuilderOps_vtbl {
+    int (*type_of)(void *, int, int);
+    int (*vclass)(void *, int);
+    int (*expr_kind)(void *, int);
+    int (*own_of)(void *, int);
+    const char * (*member_type)(void *, const char *, const char *, int);
+    const char * (*call_ret)(void *, const char *);
+    const char * (*trait_canon)(void *, const char *);
+    const char * (*trait_ret)(void *, const char *, const char *, int *);
+};
+struct tir_TypeBuilderOps_iface {
+    void *self;
+    const struct tir_TypeBuilderOps_vtbl *vt;
+};
+
+struct tir_TypeAuxOps_vtbl {
+    int (*place_kind)(void *, int);
+    int (*owns)(void *, const char *);
+    const char * (*peel_star)(void *, const char *);
+    const char * (*tag_of)(void *, const char *);
+    int (*intrinsic_class)(void *, const char *);
+    int (*trait_decl)(void *, int);
+    int (*ensure_trait)(void *, const char *);
+};
+struct tir_TypeAuxOps_iface {
+    void *self;
+    const struct tir_TypeAuxOps_vtbl *vt;
+};
+
+struct tir_ExprTargetOps_vtbl {
+    int (*set_target)(void *, int, int, int, int, const char *);
+    int (*target_call)(void *, int, int);
+    int (*target_mcall)(void *, int, int);
+    int (*target_var)(void *, int, int);
+    int (*target)(void *, int, int);
+};
+struct tir_ExprTargetOps_iface {
+    void *self;
+    const struct tir_ExprTargetOps_vtbl *vt;
+};
+
+struct tir_ExprBuilderOps_vtbl {
+    int (*expr_kid)(void *, int, int);
+    int (*expr_children)(void *, int, int);
+    int (*expr)(void *, int, int);
+};
+struct tir_ExprBuilderOps_iface {
+    void *self;
+    const struct tir_ExprBuilderOps_vtbl *vt;
+};
+
+struct tir_StmtDeclOps_vtbl {
+    int (*declare)(void *, int, int, int);
+    int (*attr_delete)(void *, int, int *);
+    int (*stmt_decl)(void *, int);
+    int (*stmt_decls)(void *, int);
+    int (*stmt_defer)(void *, int);
+    int (*arm_bindings)(void *, int);
+};
+struct tir_StmtDeclOps_iface {
+    void *self;
+    const struct tir_StmtDeclOps_vtbl *vt;
+};
+
+struct tir_StmtBuilderOps_vtbl {
+    int (*stmt)(void *, int);
+    int (*stmt_if)(void *, int);
+    int (*stmt_for)(void *, int);
+    int (*stmt_loop)(void *, int);
+    int (*stmt_match_arm)(void *, int);
+};
+struct tir_StmtBuilderOps_iface {
+    void *self;
+    const struct tir_StmtBuilderOps_vtbl *vt;
+};
+
+struct tir_BlockBuilderOps_vtbl {
+    int (*block)(void *, int, int);
+};
+struct tir_BlockBuilderOps_iface {
+    void *self;
+    const struct tir_BlockBuilderOps_vtbl *vt;
+};
+
+struct tir_TBuilderOps_vtbl {
+    int (*build)(void *, int, const char *, const char *, const char *, int, int, int, int, const char *, void *);
+    int (*top_decl)(void *, int);
+    int (*instances)(void *);
+    int (*fault)(void *);
+    int (*record_structs)(void *);
+    int (*record_adts)(void *);
+};
+struct tir_TBuilderOps_iface {
+    void *self;
+    const struct tir_TBuilderOps_vtbl *vt;
+};
+
+struct tir_TBuilderDeclOps_vtbl {
+    int (*func_decl)(void *, int, const char *, int, int);
+    int (*struct_decl)(void *, int, int);
+    int (*enum_decl)(void *, int);
+    int (*typedef_decl)(void *, int);
+    int (*global_decl)(void *, int);
+    int (*impl_decl)(void *, int);
+    const char * (*overload_suffix)(void *, int, int);
+    int (*add_inst)(void *, int, int *, int);
+};
+struct tir_TBuilderDeclOps_iface {
+    void *self;
+    const struct tir_TBuilderDeclOps_vtbl *vt;
+};
+
+extern const struct tir_TbStateOps_vtbl ct_tir_ct_TbState_tir_TbStateOps_vtable;
+extern const struct tir_TypeBuilderOps_vtbl ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_vtable;
+extern const struct tir_TypeAuxOps_vtbl ct_tir_ct_TypeBuilder_tir_TypeAuxOps_vtable;
+extern const struct tir_ExprTargetOps_vtbl ct_tir_ct_ExprBuilder_tir_ExprTargetOps_vtable;
+extern const struct tir_ExprBuilderOps_vtbl ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_vtable;
+extern const struct tir_StmtDeclOps_vtbl ct_tir_ct_StmtBuilder_tir_StmtDeclOps_vtable;
+extern const struct tir_StmtBuilderOps_vtbl ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_vtable;
+extern const struct tir_BlockBuilderOps_vtbl ct_tir_ct_BlockBuilder_tir_BlockBuilderOps_vtable;
+extern const struct tir_TBuilderOps_vtbl ct_tir_TBuilder_tir_TBuilderOps_vtable;
+extern const struct tir_TBuilderDeclOps_vtbl ct_tir_TBuilder_tir_TBuilderDeclOps_vtable;
+
 struct tir_BuildContext {
     struct ast_Arena * arena;
     struct symbols_Symbols * sym;
     struct semantics_TypeCheck * ty;
 };
-struct tir_TBuilder {
-    struct tir_BuildContext ctx;
+struct tir_ct_TbState {
+    struct tir_BuildContext * ctx;
     struct tir_TModule * m;
     int unit;
     int file;
@@ -382,6 +526,42 @@ struct tir_TBuilder {
     int nstack;
     int stackcap;
     int failed;
+    const struct tir_TbStateOps_vtbl *__tir_tbstateops_vptr;
+};
+struct tir_ct_TypeBuilder {
+    struct tir_ct_TbState * st;
+    const struct tir_TypeBuilderOps_vtbl *__tir_typebuilderops_vptr;
+    const struct tir_TypeAuxOps_vtbl *__tir_typeauxops_vptr;
+};
+struct tir_ct_ExprBuilder {
+    struct tir_ct_TbState * st;
+    struct tir_ct_TypeBuilder * types;
+    struct tir_ct_StmtBuilder * stmts;
+    const struct tir_ExprTargetOps_vtbl *__tir_exprtargetops_vptr;
+    const struct tir_ExprBuilderOps_vtbl *__tir_exprbuilderops_vptr;
+};
+struct tir_ct_StmtBuilder {
+    struct tir_ct_TbState * st;
+    struct tir_ct_TypeBuilder * types;
+    struct tir_ct_ExprBuilder * exprs;
+    struct tir_ct_BlockBuilder * blocks;
+    const struct tir_StmtDeclOps_vtbl *__tir_stmtdeclops_vptr;
+    const struct tir_StmtBuilderOps_vtbl *__tir_stmtbuilderops_vptr;
+};
+struct tir_ct_BlockBuilder {
+    struct tir_ct_TbState * st;
+    struct tir_ct_StmtBuilder * stmts;
+    const struct tir_BlockBuilderOps_vtbl *__tir_blockbuilderops_vptr;
+};
+struct tir_TBuilder {
+    struct tir_BuildContext ctx;
+    struct tir_ct_TbState st;
+    struct tir_ct_TypeBuilder types;
+    struct tir_ct_ExprBuilder exprs;
+    struct tir_ct_StmtBuilder stmts;
+    struct tir_ct_BlockBuilder blocks;
+    const struct tir_TBuilderOps_vtbl *__tir_tbuilderops_vptr;
+    const struct tir_TBuilderDeclOps_vtbl *__tir_tbuilderdeclops_vptr;
 };
 int ct_tir_ct_tir_shadow_on(void);
 int ct_tir_ct_tir_build_program(int, const char *, const char *, const char *, int, int, void *);

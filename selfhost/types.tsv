@@ -190,7 +190,7 @@ semantics	sb_field_row	row
 semantics	sb_live_row	row
 semantics	sb_local_row	row
 tir	BuildContext	row
-tir	TBuilder	row
+tir	TBuilder	host
 tir	TExprKind	row
 tir	TGraph	row
 tir	TModule	row
@@ -202,6 +202,11 @@ tir	TirFiles	row
 tir	TirPools	row
 tir	TirStats	row
 tir	Verifier	row
+tir	ct_BlockBuilder	value
+tir	ct_ExprBuilder	value
+tir	ct_StmtBuilder	value
+tir	ct_TbState	session
+tir	ct_TypeBuilder	value
 tir	ct_layers	row
 tir	ct_lneed	row
 tir	ct_tadt	row
