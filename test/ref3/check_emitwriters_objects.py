@@ -35,6 +35,8 @@ Stages are cumulative:
   --stage 1   EmitWriters writer sub-objects (this file)
   --stage 2   Module free-function hosts -> Module sub-objects (added with the
               Module slice)
+  --stage 3   LModulePlan accessors are methods and every writer gets an
+              injected plan pointer (O6 S3)
 
 Exit: 0 green, 1 a check failed, 2 usage / build failure.
 """
@@ -829,15 +831,112 @@ def behaviour(work, env):
                 "rc=%d" % r.returncode)
 
 
+def scan_stage3():
+    """REF-3 O6 S3: the plan is an object injected into every writer."""
+    print("== stage 3: LModulePlan injection ==")
+    plan_types = os.path.join(UNIT, "lir", "LModuleTypes.h.ct")
+    plan_host = os.path.join(UNIT, "lir", "LModule.h.ct")
+    types = blank(read(plan_types))
+    host = blank(read(plan_host))
+    if not re.search(r"pub trait LModulePlanOps\s*\{", types):
+        bad("LModulePlanOps is declared with the plan layout")
+    else:
+        ok("LModulePlanOps is declared with the plan layout")
+    m = re.search(r"\n\}\s+use\s+([^;]*LModulePlanOps[^;]*);", types)
+    if not m:
+        bad("LModulePlan `use`s LModulePlanOps")
+    else:
+        ok("LModulePlan `use`s LModulePlanOps")
+    if not re.search(r"impl LModulePlanOps for LModulePlan\s*\{", host):
+        bad("LModule.h.ct implements LModulePlanOps for LModulePlan")
+    else:
+        ok("LModule.h.ct implements LModulePlanOps for LModulePlan")
+
+    # 21 accessors became methods; only the injection getter stays a function.
+    getters = re.findall(r"(?m)^pub\s+[^;{}]*?\blmod_plan_(\w+)\s*\(", host)
+    left = [g for g in getters if g != "get"]
+    if left:
+        bad("the lmod_plan_* accessors are gone", ", ".join(left[:6]))
+    else:
+        ok("the lmod_plan_* accessors are gone (only lmod_plan_get remains)")
+    methods = set(re.findall(r"(?m)^(?:int|void|const char\s*\*)\s*(\w+)\s*\(", host))
+    wanted = {"row_count", "row_kind", "row_unit", "row_node", "row_aux",
+              "row_hdr", "row_text", "set_shell", "shell_u", "shell_header",
+              "shell_add", "shell_add_stage", "shell_reset", "set_live",
+              "set_builtin_headers", "set_prog", "prog", "set_abi",
+              "abi_root", "abi_n", "abi_export"}
+    missing = sorted(wanted - methods)
+    if missing:
+        bad("the 21 accessors are impl methods", ", ".join(missing[:6]))
+    else:
+        ok("the 21 accessors are impl methods")
+
+    # The injection points: the plan pointer is bound once per object/context.
+    emcore = blank(read(os.path.join(UNIT, "emit", "EmitterCore.h.ct")))
+    emitter = blank(read(os.path.join(UNIT, "emit", "Emitter.h.ct")))
+    entry = blank(read(os.path.join(UNIT, "emit", "EntryWriter.h.ct")))
+    if not re.search(r"struct LModulePlan \*plan;", emcore):
+        bad("EmitEnv carries the injected plan")
+    else:
+        ok("EmitEnv carries the injected plan")
+    if "g_emit.env.plan = lir::lmod_plan_get();" not in emitter:
+        bad("ct_emit_bind injects the plan")
+    else:
+        ok("ct_emit_bind injects the plan")
+    if "ctx->plan = lir::lmod_plan_get();" not in emitter:
+        bad("shell_ctx_init injects the plan")
+    else:
+        ok("shell_ctx_init injects the plan")
+    if not re.search(r"struct LModulePlan \*plan;", entry):
+        bad("EntryWriter carries the injected plan")
+    else:
+        ok("EntryWriter carries the injected plan")
+    if "self->plan = lir::lmod_plan_get();" not in entry:
+        bad("EntryWriter.bind injects the plan")
+    else:
+        ok("EntryWriter.bind injects the plan")
+
+    # Call sites: the writers/renderers may only reach the plan through the
+    # injected pointer; the free accessor name must not come back.
+    units = ["emit/ShellWriter.h.ct", "emit/DeclWriter.h.ct",
+             "emit/EntryWriter.h.ct", "emit/Emitter.h.ct",
+             "emit/EmitHeader.h.ct", "emit/EmitWriters.h.ct",
+             "lir/LowerEntry.h.ct"]
+    calls = 0
+    allcode = []
+    for rel in units:
+        code = blank(read(os.path.join(UNIT, rel)))
+        allcode.append(code)
+        got = len(re.findall(r"(?:self->ctx->plan|self->env.plan|self->plan|"
+                             r"ct_host->env.plan|lmod_plan_get\(\))->"
+                             r"\w+\(", code))
+        calls += got
+        if not got:
+            bad("%s reaches the plan through the injected pointer" % rel)
+        else:
+            ok("%s reaches the plan through the injected pointer (%d)" % (rel, got))
+    if calls < 240:
+        bad("the 262 call points are plan-ized", "%d found" % calls)
+    else:
+        ok("the 262 call points are plan-ized (%d)" % calls)
+    if re.search(r"lir::lmod_plan_(?!get\()", "\n".join(allcode)):
+        bad("no free lmod_plan_* accessor call remains in the writers")
+    else:
+        ok("no free lmod_plan_* accessor call remains in the writers")
+
+
+
 def structure(stage):
     scan_stage1()
     if stage >= 2:
         scan_stage2()
+    if stage >= 3:
+        scan_stage3()
 
 
 def main(argv):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", type=int, choices=(1, 2), default=1)
+    ap.add_argument("--stage", type=int, choices=(1, 2, 3), default=1)
     ap.add_argument("--behaviour-only", action="store_true")
     ap.add_argument("--structure-only", action="store_true")
     a = ap.parse_args(argv)
