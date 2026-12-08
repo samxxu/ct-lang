@@ -1361,7 +1361,7 @@ static int pme_arm_asg(struct Stmt *self, int pushed, int body, int yexpr, int y
     return 0;
 }
 
-impl StmtMatch for ct_StmtMatch {
+impl StmtMatchPatternOps for ct_StmtMatch {
     int pat_begin(int adt, const char *subject_type, int is_ptr)
     {
         pat_groups_clear(g_pat.grp, g_pat.ngrp);
@@ -1762,7 +1762,9 @@ impl StmtMatch for ct_StmtMatch {
         if (g_pat.ngrp <= 0) return ps_fail(self->e->wire.sup, "expected a pattern");
         return 0;
     }
+}
 
+impl StmtMatch for ct_StmtMatch {
     /* Turn the recorded bindings into the N_BIND -> N_DECL/N_RAW chain and
        open the arm's scope. The caller parses the body and pops the scope. */
     int pat_commit(void)
@@ -2110,7 +2112,9 @@ impl StmtMatch for ct_StmtMatch {
         free(covered);
         return s;
     }
+}
 
+impl StmtMatchExprOps for ct_StmtMatch {
     int expr_match_ahead(void)
     {
         const char *p;

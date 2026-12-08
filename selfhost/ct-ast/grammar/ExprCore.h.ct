@@ -82,54 +82,29 @@ pub trait ExprStaticType {
        layer. A base whose type the tables cannot pin is left unresolved and is
        not judged (cc stays the last word); a resolved container spelling is
        always refused. */
-    int  static_ctype(int n, char *out, int cap, int *array_depth, int depth);
-
     /* S1a-0 C2p-10: the pool-text form. The `char*`+cap forms below stay as
        thin wrappers for the callers that still own a row; a caller that needs
        the whole 2000-byte spelling uses this form and gets NULL only when the
        shape cannot be pinned (never a cut copy). */
-    const char *static_ctype_text(int n, int *array_depth, int depth);
     const char *ctype_expand_text(const char *in, int depth);
-    const char *fnptr_ret_text(const char *ftype);
 
     /* D-029: the abstract `R (*)(A, B)` spelling an initializer / assignment
        right side names, or 0 when it is not decidable (a closure, a C name, an
        alias, a ref/out or variadic function). Used by the functor-sugar
        compatibility check; it never guesses. */
-    const char *expr_fnptr_sig(int e);
 
     /* D-029: when `formal` is a function-pointer type and `e` names a function
        or another function pointer, compare arity and return type. Emits a
        positioned diagnostic on a mismatch and returns -1; every undecidable
        shape returns 0. */
-    int fnptr_sig_check(const char *formal, int e, struct Pos srcpos);
-    const char *peel_ptr_text(const char *ty);
 
     /* `typedef` alias -> the spelling it was declared with (name lookup). */
-    int  ctype_expand(const char *in, char *out, int cap, int depth);
-
     /* `RET (*)(params)` -> RET, the abstract declarator the emitter splices. */
-    int  fnptr_ret(const char *ftype, char *out, int cap);
-
     /* one pointer layer only: `T **` -> `T *`, never `T`. */
-    int  peel_ptr(const char *ty, char *out, int cap);
-
-    int  container_init_check(const char *ctype);
-
-    int  container_global_init_check(const char *ctype);
-
     /* Phase 31 O3: the write forms a subscript has no lvalue for. The kind is
        1 for a `Vec`, 2 for a `Map`, 0 when the chain holds no subscript. */
-    int  container_subscript_kind(int n);
-
-    int  container_write_check(int n);
-
-    int  container_addr_check(int n);
-
     /* Phase 31 S16b: one Map literal key or value against its slot, using the
        19.2 coarse kernel. 0 compatible, 1 a confident mismatch, -1 undecidable. */
-    int  brace_arg_ok(const char *formal, const char *actual);
-
     int  parse_array_dims(int n);
 
     int  next_is_type_name(void);
@@ -141,6 +116,40 @@ pub trait ExprStaticType {
     int  fnptr_field(const char *stype, const char *field);
 
     int  const_ok(int n);
+}
+
+/* REF-3 SH-137: the ExprStaticType impl was over 600 lines; this is the
+   contiguous ExprStaticTypeCtypeOps group of the same object. */
+pub trait ExprStaticTypeCtypeOps {
+        int ctype_expand(const char *in, char *out, int cap, int depth);
+
+        int fnptr_ret(const char *ftype, char *out, int cap);
+
+        int peel_ptr(const char *ty, char *out, int cap);
+
+        int static_ctype(int n, char *out, int cap, int *array_depth, int depth);
+
+        int container_init_check(const char *ctype);
+
+        int container_global_init_check(const char *ctype);
+
+        int container_subscript_kind(int n);
+
+        int container_write_check(int n);
+
+        int container_addr_check(int n);
+
+        int brace_arg_ok(const char *formal, const char *actual);
+    const char *static_ctype_text(int n, int *array_depth, int depth);
+    const char *fnptr_ret_text(const char *ftype);
+    const char *expr_fnptr_sig(int e);
+    const char *peel_ptr_text(const char *ty);
+}
+
+/* REF-3 SH-137: the ExprStaticType impl was over 600 lines; this is the
+   contiguous ExprStaticTypeFnptrOps group of the same object. */
+pub trait ExprStaticTypeFnptrOps {
+        int fnptr_sig_check(const char *formal, int e, struct Pos srcpos);
 }
 
 
@@ -175,27 +184,16 @@ pub trait ExprInstantiate {
        register its struct layout. `depth` bounds nested instantiation; `line` /
        `col` are the first type argument's source position (0 when a nested
        registration has no argument list of its own). */
-    int  inst_make(const char *tname, int nargs, char **args, char **cargs,
-                   const char **enc_out, int depth, struct Pos srcpos);
-
     /* Phase 29: a substituted field spelling may itself name an instance
        (`MapEntry<K, V>`); register it so the emitter can print its layout. */
-    int  inst_register_nested(const char *spell, int depth);
-
     /* Phase 26: register (or reuse) the instance of template `gfi` for the
        concrete type spelling `targ`; returns its index in `symbols::sym_fns(sym)->ginsts`. */
     int  generic_instance(int gfi, const char *targ, struct Pos srcpos);
 
     /* Phase 29: the method node `impl<T> Name<Args>` declares for the receiver
        type `ibase` (a `struct <instance>` spelling), or -1. */
-    int  inst_inherent_method(const char *ibase, const char *fname);
-
     /* P29-2: the receiverless (static) method of an instance, and the
        lookahead that tells `Vec<int>::from(...)` from `Vec < 3`. */
-    int  inst_static_method(const char *ibase, const char *fname);
-
-    int  static_call_ahead(void);
-
     /* Phase 31: replace the template's type parameters in `spell` with the
        instance's concrete C arguments (`T` -> `struct Show_iface`). A spelling
        that mentions no parameter passes through unchanged. */
@@ -208,7 +206,6 @@ pub trait ExprInstantiate {
        owning instance) is declared in a unit other than the container template's
        own. The emitter uses it to move the instance's helpers and methods to the
        unit that named it. */
-    int  container_elem_foreign(const char *ctype, int container_tmpl);
     /* LANG-36 S1: 1 when a generic instance's own by-value type argument is
        written by another unit (or is an owning string / foreign ADT), so the
        instance body has to move to the unit that named it. */
@@ -223,6 +220,23 @@ pub trait ExprInstantiate {
        There is no boxing path from a concrete value into an interface-pointer
        slot, so such an element is refused and pointed at the value form. */
     int  container_iface_ptr(const char *ctype);
+}
+
+/* REF-3 SH-137: the ExprInstantiate impl was over 600 lines; this is the
+   contiguous ExprInstantiateCallOps group of the same object. */
+pub trait ExprInstantiateCallOps {
+        int container_elem_foreign(const char *ctype, int container_tmpl);
+
+        int inst_make(const char *tname, int nargs, char **args, char **cargs,
+                  const char **enc_out, int depth, struct Pos srcpos);
+
+        int inst_register_nested(const char *spell, int depth);
+
+        int inst_inherent_method(const char *ibase, const char *fname);
+
+        int inst_static_method(const char *ibase, const char *fname);
+
+        int static_call_ahead(void);
 }
 
 
@@ -413,7 +427,7 @@ pub struct ct_ExprStaticType {
        judgement; an AST node carries only its line. The value object lives in
        the semantics slice, so the storage is reached through entries. */
     struct ct_ChkPos pos;
-} use ExprStaticType;
+} use ExprStaticType, ExprStaticTypeCtypeOps, ExprStaticTypeFnptrOps;
 
 
 pub struct ct_ExprTypeParse {
@@ -439,7 +453,7 @@ pub struct ct_ExprInstantiate {
        expression and let `ct compile` emit `sizeof(T)`. */
     char **in_generic_tparam;
     int  in_generic_ntparam;
-} use ExprInstantiate;
+} use ExprInstantiate, ExprInstantiateCallOps;
 
 
 pub struct ct_ExprCallCheck {

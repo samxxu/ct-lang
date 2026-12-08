@@ -373,7 +373,9 @@ impl ExprInstantiate for ct_ExprInstantiate {
         return w11_adt_112->struct_at(ai)->owner >= 0
                && w11_adt_112->struct_at(ai)->owner != owner;
     }
+}
 
+impl ExprInstantiateCallOps for ct_ExprInstantiate {
     int container_elem_foreign(const char *ctype, int container_tmpl)
     {
         const char *base;

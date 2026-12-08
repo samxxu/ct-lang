@@ -803,21 +803,6 @@ pub trait AmalgamWriterOps {
              char **userrefs, int *nuserrefs);
     void dispose(void);
     int adopt(struct ct_amal_merge *m);
-    int merge_header_to(struct ct_amal_buf *out, const char *banner,
-                        char **files, int nfiles,
-                        char **dropnames, int ndrop, int guard);
-    int header(const char *outpath, const char *banner,
-               char **files, int nfiles, char **dropnames, int ndrop);
-    int merge_source_to(int runtime, char **files, int nfiles,
-                        char **dropnames, int ndrop, int keep_line);
-    int source(const char *outpath, const char *banner,
-               char **files, int nfiles, char **dropnames, int ndrop);
-    int single(const char *outpath, const char *banner,
-               char **headers, int nheaders,
-               char **sources, int nsources,
-               char **runtime_headers, int nrheaders,
-               char **runtime_sources, int nrsources,
-               char **dropnames, int ndrop);
     int merge_pp(const char *text);
     int contains(const char *hay, const char *needle);
     int drop_name(char **dropnames, int ndrop, const char *name);
@@ -826,9 +811,40 @@ pub trait AmalgamWriterOps {
     int pp_guard(const char *line);
     int put_types(struct ct_amal_buf *out, struct ct_amal_list *l);
     int uses_by_value(const char *text, const char *tag);
-    int merge_single_header(char **runtime_headers, int nrheaders,
+}
+
+/* REF-3 SH-137: the AmalgamWriterOps impl was over 600 lines; this is the
+   contiguous AmalgamWriterMergeOps group of the same object. */
+pub trait AmalgamWriterMergeOps {
+        int merge_header_to(struct ct_amal_buf *out, const char *banner,
+                        char **files, int nfiles,
+                        char **dropnames, int ndrop, int guard);
+
+        int header(const char *outpath, const char *banner,
+               char **files, int nfiles, char **dropnames, int ndrop);
+
+        int merge_source_to(int runtime,
+                        char **files, int nfiles,
+                        char **dropnames, int ndrop,
+                        int keep_line);
+
+        int source(const char *outpath, const char *banner,
+               char **files, int nfiles, char **dropnames, int ndrop);
+}
+
+/* REF-3 SH-137: the AmalgamWriterOps impl was over 600 lines; this is the
+   contiguous AmalgamWriterSingleOps group of the same object. */
+pub trait AmalgamWriterSingleOps {
+        int merge_single_header(char **runtime_headers, int nrheaders,
                             char **headers, int nheaders,
                             char **dropnames, int ndrop);
+
+        int single(const char *outpath, const char *banner,
+               char **headers, int nheaders,
+               char **sources, int nsources,
+               char **runtime_headers, int nrheaders,
+               char **runtime_sources, int nrsources,
+               char **dropnames, int ndrop);
 }
 
 pub struct AmalgamWriter {
@@ -842,7 +858,7 @@ pub struct AmalgamWriter {
     char               **userrefs;
     int                 *nuserrefs;
     int                  inited;
-} use AmalgamWriterOps;
+} use AmalgamWriterOps, AmalgamWriterMergeOps, AmalgamWriterSingleOps;
 
 impl AmalgamWriterOps for AmalgamWriter {
     int init(struct ct_amal_buf *head, struct ct_amal_buf *user,
@@ -1042,6 +1058,9 @@ impl AmalgamWriterOps for AmalgamWriter {
 
     /* --------------------------------------------------------------------- */
     /* Header merge                                                          */
+}
+
+impl AmalgamWriterMergeOps for AmalgamWriter {
     /* --------------------------------------------------------------------- */
 
     int merge_header_to(struct ct_amal_buf *out, const char *banner,
@@ -1349,7 +1368,9 @@ done:
     /* --------------------------------------------------------------------- */
     /* Single-file merge                                                     */
     /* --------------------------------------------------------------------- */
+}
 
+impl AmalgamWriterSingleOps for AmalgamWriter {
     /* Header section of the single-file shape. Runtime files come first so the
        type order is lib/core before the user's own types; a runtime type the user
        code never names moves to the tail (it is only needed by the runtime
@@ -1992,28 +2013,46 @@ pub trait AmalgamTrimOps {
             char **root_files, int nroot_files,
             const char *root_text, int root_len,
             int vt_only, struct ct_amal_buf *out, int mode);
-    int trim_file(const char *path, char **roots, int nroots,
+}
+
+/* REF-3 SH-137: the AmalgamTrimOps impl was over 600 lines; this is the
+   contiguous AmalgamTrimVtableOps group of the same object. */
+pub trait AmalgamTrimVtableOps {
+        int static_fn_form(const char *text, int len, const char *name);
+
+        int static_fn_proto(const char *text, int len, const char *name);
+
+        int items_have_def(const char *name);
+
+        int vtable_bounds(const char *text, int len, const char **open, const char **close);
+
+        int vtable_entry(const char *start, const char *end, const char **slot, int *slot_len, const char **value, int *value_len);
+
+        int vtable_values(const char *text, int len, struct ct_tr_names *calls, struct ct_tr_names *values);
+
+        int vtable_pruned(const char *text, int len, struct ct_tr_names *calls);
+
+        int vtable_rewrite(const char *text, int len, struct ct_tr_names *calls, struct ct_amal_buf *out);
+}
+
+/* REF-3 SH-137: the AmalgamTrimOps impl was over 600 lines; this is the
+   contiguous AmalgamTrimFileOps group of the same object. */
+pub trait AmalgamTrimFileOps {
+        int trim_file(const char *path, char **roots, int nroots,
                   const char *root_text, int root_len, int *changed);
-    int trim_units(char **files, int nfiles, int *groups,
+
+        int trim_units(char **files, int nfiles, int *groups,
                    char **roots, int nroots);
-    int trim_vtables(const char *path, char **roots, int nroots);
-    int trim_single(const char *path);
-    int trim_compile(const char *path);
-    int trim_user(const char *path);
-    int strip_tags(const char *path);
-    int static_fn_form(const char *text, int len, const char *name);
-    int static_fn_proto(const char *text, int len, const char *name);
-    int items_have_def(const char *name);
-    int vtable_bounds(const char *text, int len,
-                      const char **open, const char **close);
-    int vtable_entry(const char *start, const char *end,
-                     const char **slot, int *slot_len,
-                     const char **value, int *value_len);
-    int vtable_values(const char *text, int len,
-                      struct ct_tr_names *calls, struct ct_tr_names *values);
-    int vtable_pruned(const char *text, int len, struct ct_tr_names *calls);
-    int vtable_rewrite(const char *text, int len,
-                       struct ct_tr_names *calls, struct ct_amal_buf *out);
+
+        int trim_vtables(const char *path, char **roots, int nroots);
+
+        int trim_single(const char *path);
+
+        int trim_compile(const char *path);
+
+        int trim_user(const char *path);
+
+        int strip_tags(const char *path);
 }
 
 pub struct ct_AmalgamTrim {
@@ -2032,7 +2071,7 @@ pub struct ct_AmalgamTrim {
     int vt_changed;
     struct ct_amal_buf *out;
     int inited;
-} use AmalgamTrimOps;
+} use AmalgamTrimOps, AmalgamTrimVtableOps, AmalgamTrimFileOps;
 
 impl AmalgamTrimOps for ct_AmalgamTrim {
     int init(struct ct_tr_names *roots, struct ct_tr_names *calls,
@@ -2432,7 +2471,9 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
         self->items_free();
         return rc;
     }
+}
 
+impl AmalgamTrimVtableOps for ct_AmalgamTrim {
     int static_fn_form(const char *text, int len, const char *name)
     {
         int i = 0, end, paren = 0, brace = 0;
@@ -2648,7 +2689,9 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
         } else if (out->cat("\n") != 0) return -1;
         return out->put(close, (int)((text + len) - close));
     }
+}
 
+impl AmalgamTrimFileOps for ct_AmalgamTrim {
     int trim_file(const char *path, char **roots, int nroots,
                   const char *root_text, int root_len, int *changed)
     {

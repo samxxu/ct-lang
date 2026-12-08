@@ -612,16 +612,13 @@ impl PlannerOps for ct_InstallPlanner {
    (M5 removes the fields this record took over). */
 pub trait PkgInstallOps {
     int init(struct Pkg *arena, const char *prog, const char *version);
+
     int dispose(void);
-    int get_main(int argc, char **argv);
-    int install_main(int argc, char **argv);
-    int get(const char *spec, const char *root);
-    int install(const char *prog);
-    int migrate(const char *prog);
+
     int get_spec(const char *spec, const char *base, int depth);
-    int get_git(const char *spec, const char *range, int depth);
+
     int get_one(const char *dir, const char *range, int depth);
-    int remember_dep(const char *spec);
+
     int fetch_git(const char *url, const char *name, const char *cache_pub,
                   const char *range, const char *pin_tag, const char *expect_sha,
                   int depth);
@@ -636,6 +633,27 @@ pub trait PkgInstallOps {
                       const char *kind, const char *url, const char *store,
                       const char *tag, const char *commit_col, const char *dig,
                       int existed);
+        int get_git(const char *spec, const char *range, int depth);
+}
+
+/* REF-3 SH-137: the PkgInstallOps impl was over 600 lines; this is the
+   contiguous PkgInstallFetchOps group of the same object. */
+pub trait PkgInstallFetchOps {
+        int remember_dep(const char *spec);
+
+        int get(const char *spec, const char *root);
+
+        int install(const char *prog);
+}
+
+/* REF-3 SH-137: the PkgInstallOps impl was over 600 lines; this is the
+   contiguous PkgInstallMainOps group of the same object. */
+pub trait PkgInstallMainOps {
+        int migrate(const char *prog);
+
+        int get_main(int argc, char **argv);
+
+        int install_main(int argc, char **argv);
 }
 
 pub struct PkgInstall {
@@ -649,7 +667,7 @@ pub struct PkgInstall {
     int quiet;
     int json;
     int inited;
-} use PkgInstallOps;
+} use PkgInstallOps, PkgInstallFetchOps, PkgInstallMainOps;
 
 impl PkgInstallOps for PkgInstall {
     int init(struct Pkg *arena, const char *prog, const char *version)
@@ -1012,6 +1030,9 @@ impl PkgInstallOps for PkgInstall {
         return self->commit("dir", dir, publisher, name, ver, nsroot, dir, "-",
                             "-", 0);
     }
+}
+
+impl PkgInstallFetchOps for PkgInstall {
     int remember_dep(const char *spec)
     {
         struct Pkg *arena;
@@ -1502,6 +1523,9 @@ impl PkgInstallOps for PkgInstall {
         printf("# lock-format: v2\n");
         return 0;
     }
+}
+
+impl PkgInstallMainOps for PkgInstall {
     int get_main(int argc, char **argv)
     {
         struct Pkg *arena;

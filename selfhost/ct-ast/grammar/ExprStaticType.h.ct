@@ -934,7 +934,9 @@ impl ExprStaticType for ct_ExprStaticType {
             return self->e->slices.static_type->ctype_expand_text(target, depth + 1);
         return name;
     }
+}
 
+impl ExprStaticTypeCtypeOps for ct_ExprStaticType {
     int ctype_expand(const char *in, char *out, int cap, int depth)
     {
         const char *t = self->e->slices.static_type->ctype_expand_text(in, depth);
@@ -1235,7 +1237,9 @@ impl ExprStaticType for ct_ExprStaticType {
         source::ct_text_free(&buf, &cap);
         return (const char *)0;
     }
+}
 
+impl ExprStaticTypeFnptrOps for ct_ExprStaticType {
     /* D-029: the sugar is the same type as a hand-written function pointer, so
        a mismatch between the declared signature and a deducible actual is a
        positioned error. Only arity and return type are judged here; parameter

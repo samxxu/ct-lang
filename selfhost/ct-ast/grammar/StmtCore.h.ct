@@ -117,37 +117,46 @@ pub trait StmtLoop {
 
 pub trait StmtMatch {
     /* Phase 84: `match` is a statement, so its lookahead and reader live here. */
-    int  match_ahead(void);
 
-    int  parse_match(void);
 
     /* LANG-29 S4 / B5: the same `match` form in expression position. The
        expression layer cannot import this one (the edge would close a cycle),
        so `parse_unary` reaches both through the parser's `st_hook`. */
-    int  expr_match_ahead(void);
-
-    int  parse_match_expr(void);
-
     /* v1-PH-2 S4: the pattern grammar. `pat_begin` clears the scratch context
        for one arm (subject kind/type), `pat_parse_top` reads the pattern and
        records its bindings / tests, and `pat_commit` opens the arm scope and
        declares the bindings. The caller parses the arm body and pops. */
-    int  pat_begin(int adt, const char *subject_type, int is_ptr);
-
-    int  pat_parse_top(void);
-
-    int  pat_commit(void);
-
-    int  pat_classify(const char *type, int *adt_out, int *si_out, int *is_ptr_out);
-
-    int  pat_desc(int form, const char *text, const char *text2, long num);
-
-    int  pat_parse_one(const char *type, const char *path);
 
     /* v1-PH-2 S5: one atom of the pattern grammar. `pat_parse_one` wraps it
        with the `|` alternatives; recursion still goes through `pat_parse_one`
        so a nested or-pattern forks the current alternative set. */
-    int  pat_parse_atom(const char *type, const char *path);
+    int  match_ahead(void);
+    int  parse_match(void);
+    int  pat_commit(void);
+}
+
+/* REF-3 SH-137: the StmtMatch impl was over 600 lines; this is the
+   contiguous StmtMatchPatternOps group of the same object. */
+pub trait StmtMatchPatternOps {
+        int pat_begin(int adt, const char *subject_type, int is_ptr);
+
+        int pat_classify(const char *type, int *adt_out, int *si_out, int *is_ptr_out);
+
+        int pat_desc(int form, const char *text, const char *text2, long num);
+
+        int pat_parse_one(const char *type, const char *path);
+
+        int pat_parse_atom(const char *type, const char *path);
+
+        int pat_parse_top(void);
+}
+
+/* REF-3 SH-137: the StmtMatch impl was over 600 lines; this is the
+   contiguous StmtMatchExprOps group of the same object. */
+pub trait StmtMatchExprOps {
+        int expr_match_ahead(void);
+
+        int parse_match_expr(void);
 }
 
 
@@ -280,7 +289,7 @@ pub struct ct_StmtMatch {
     int  last_yield_line;
     int  last_yield_col;
     int  last_yield_count;
-} use StmtMatch;
+} use StmtMatch, StmtMatchPatternOps, StmtMatchExprOps;
 
 
 pub struct ct_StmtDefer {

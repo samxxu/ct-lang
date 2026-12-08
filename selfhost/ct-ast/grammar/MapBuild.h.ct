@@ -50,8 +50,14 @@ namespace grammar;
 pub trait MapBuildOps {
     int  check_call(char *b, const char *inst);
     int  rewrite_globals(const char *s, const char **out);
-    int  parse(int unit);
-    int  parse_binding(struct Pos srcpos, int unit);
+}
+
+/* REF-3 SH-137: the MapBuildOps impl was over 600 lines; this is the
+   contiguous MapBuildParseOps group of the same object. */
+pub trait MapBuildParseOps {
+        int parse_binding(struct Pos srcpos, int unit);
+
+        int parse(int unit);
 }
 
 /* The tables the mapper fills belong to the parser (they are part of the unit
@@ -70,7 +76,7 @@ pub struct MapBuild {
     int *nmaps;
     int *mapcap;
     int *unit_is_map;           /* points at the parser's per-unit flag */
-} use MapBuildOps;
+} use MapBuildOps, MapBuildParseOps;
 
 /* S1a-0 C1: grow the map table by doubling, zeroing the new rows. The block
    moves, so the new base is stored through the parser's slot rather than in a
@@ -792,7 +798,9 @@ impl MapBuildOps for MapBuild {
         if (!*out) return ps_fail(self->sup, "out of memory");
         return 0;
     }
+}
 
+impl MapBuildParseOps for MapBuild {
     /* LANG-29 S4 / B4: `map binding <Source> -> <Target> { from(x) -> call; }`.
        It is the compile-time (Source, Target) -> recipe registry behind the
        D-020 binding-site conversion. Like a static `map trait` it lives in a
