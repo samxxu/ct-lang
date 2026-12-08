@@ -2,11 +2,11 @@
 
 | 项 | 值 |
 | --- | --- |
-| 范围 | `emit/EmitWriters.h.ct`（7.6k 行递归簇）：180 个自由函数 → 19 个 `ct_Emit*` writer 子对象 + `EmitBuf` 文本缓冲对象；`emit/Emitter.h.ct` 只加一行注入 |
+| 范围 | S1：`emit/EmitWriters.h.ct`（7.6k 行递归簇）180 个自由函数 → 19 个 `ct_Emit*` writer 子对象 + `EmitBuf` 对象；S2：`build/Module.h.ct` 74 个自由函数 → 9 个 `ct_Module*` 子对象，6 个文件级 `g_*` 清除 |
 | 基线 | `8204c83f6`（v1.4.0，O5 收口） |
 | 分支 | `issue/ref3o6`（不 push） |
 | 性质 | 纯结构重构；不改用户语法、诊断、生成 C 字节、用户可见 C ABI |
-| 状态 | **S1 已交付（2026-12-09）；O6 的 Module 片与 plan 逐点化未开** |
+| 状态 | **S1/S2 已交付（2026-12-09）；264 处 `lmod_plan_*` 逐点化的 S3 未开** |
 | 验收 | `python3 test/ref3/check_emitwriters_objects.py`；`bash selfhost/check-all.sh`；`bash selfhost/check-seed.sh`；`bash selfhost/check-sanitizers.sh` |
 
 ## 1 问题
@@ -145,27 +145,81 @@ S3 `main.c`/`ct_runtime.c`/`ct_runtime.h`；S4 `greeter.c`/`Vec.c`/`String.c`/
 
 | sha | 内容 |
 | --- | --- |
-| `268c69483` | M0 红：`check_emitwriters_objects.py` + baseline 红证（28/31） |
-| 本提交 | S1：19 个 writer 子对象 + `EmitBuf` 对象；夹具转绿；既有探针换形 |
+| `268c69483` | S1 M0 红：`check_emitwriters_objects.py` + baseline 红证（28/31） |
+| `6f7c248b9` | S1：19 个 writer 子对象 + `EmitBuf` 对象；夹具转绿；既有探针换形 |
+| `d66bedecb` | S1 收口：seed 重生成、p88_metrics 1735/163241、报告 |
+| `b048ae443` | S2 M0 红：Module 子对象夹具（13/68） |
+| `ba87a27aa` | S2：9 个 `ct_Module*`、6 个 `g_*` 清除、自由函数 74→17 |
+| 本提交 | S2 收口：seed 重生成（221,961 行）、p88_metrics 164863、报告 |
 
 收口提交另含 `bootstrap/ct-ast` + `MANIFEST.sha256` 重生成（仍 123 `.c` +
 125 `.h`，两轮 byte-identical）。
 
-## 8 未完成 / 边界
+## 8 O6 S2 · Module 自由函数宿主对象化
 
-1. **O6 S2 · `Module` 未开**：`build/Module.h.ct` 仍是 74 个 `module_*`/
-   `br_*`/`pkgroot_*`/`mod_*` 自由函数宿主，7 个文件级 `g_*`
-   （`g_module`/`g_units`/`g_pkgroot_*`/`g_module_legacy_*`）。O6 计划片
-   2 的范围与验收见任务卡；本片不触碰。
-2. **264 处 `lmod_plan_*()` 逐点 plan 化未做**：O3 只做了 plan 的所有权与
+`build/Module.h.ct` 的 74 个文件级函数里，63 个 `module_*`/`mod_*`/`br_*`/
+`pkgroot_*` 是以 `struct Module *` 为宿主的自由函数；它们被 `impl ModuleOps`
+的 10 个用例方法调用。S2 按职责收进 9 个 `ct_Module*` 子对象，`Module`
+facade（`ModuleOps`）只保留用例方法并继续拥有 `build_main` 的阶段顺序。
+
+| 对象 | trait | 方法 | impl 行 | 职责 |
+| --- | --- | ---: | ---: | --- |
+| `ct_ModulePaths` | `ModulePathOps` | 19 | ~380 | `ct.pkg` 根、内建层 provenance、`src_validate`、C boundary/leaks/IO 行 |
+| `ct_ModuleScan` | `ModuleScanOps` | 10 | ~450 | import 闭包、`find_builtin`、unit 名/路径、Box 判定 |
+| `ct_ModuleLayout` | `ModuleLayoutOps` | 8 | ~190 | layout owner、header form、drop 可见性、cache key |
+| `ct_ModuleUnits` | `ModuleUnitsOps` | 12 | ~340 | unit 表增长、builtin slot、per-unit writer、命名冲突 |
+| `ct_ModuleCc` | `ModuleCcOps` | 3 | ~190 | `-I`/`-D` 选项文本与 C std |
+| `ct_ModuleOptions` | `ModuleOptionsOps` | 5 | ~410 | `br_options` 及其三个解析阶段 |
+| `ct_ModuleBuild` | `ModuleBuildOps` | 2 | ~470 | `br_lib` / `br_amalgam` |
+| `ct_ModuleLoad` | `ModuleLoadOps` | 5 | ~510 | prepare / load builtin / inputs / emit / cache |
+| `ct_ModuleFinish` | `ModuleFinishOps` | 4 | ~200 | trim builtin / shim / ar objects / finish |
+
+- 组合记录 `ct_ModuleSlices` 是单元内单例 `g_mslices`（9 个指针），
+  `module_slices_init` 在 `ct_module_bind` 首行注入；每个对象一个
+  `static struct ct_ModuleX g_<field>;`，与 S1 的 writer 记录同形。
+- 方法名去掉冗余的 `module_`/`mod_` facade 前缀（对象已带命名空间），
+  跨单元 facade 仍用旧名（`Driver.h.ct` 的 10 个调用点 0 改动）。
+- **6 个文件级 `g_*` 清除**：`g_module_legacy_env_warned`/
+  `g_module_legacy_path_warned` 归 `ct_ModuleScan` 的 `env_warned`/
+  `path_warned`；`g_pkgroot_cwd/core/builtin` 归 `ct_ModulePaths` 的
+  `cwd/core/builtin`；`g_units` 缓存块归 `ct_ModuleUnits.units`。
+  `g_module` 仍是 `Module` 单例（与 `g_lir`/`g_expr` 同口径），不是 scratch。
+- 自由函数 74 → **17**：10 个跨单元 facade、4 个 C ABI/单例入口
+  （`ct_module_bind`/`ct_module_free_flags`/`ct_module_io_mask`/
+  `module_get`）、`br_status_code` 纯解码器、`mod_visible_alias_reaches`
+  回调（`UnitGraph` 遍历把函数指针交给 `parse_boundary_visible_aliases`）、
+  `module_slices_init` 注入入口。除 `br_status_code`/回调外全部标
+  `ct-free: entry`。
+- `tools/b4_layout_check.py` 判据不变：`build_main` 仍按 8 个 `br_*` 阶段
+  分派，S10 的 `br_copy_shim`/`br_ar_objects` 各恰好一份，`br_status_code`
+  仍是 `kind == free`；`--check` 与 `--selftest` 均绿。
+
+同 baseline 逐字节（同一张 12 产物表与同一份诊断 transcript）：
+
+```console
+$ python3 test/ref3/check_emitwriters_objects.py --stage 2
+  ok    Module free-function residue is 17 entries
+  ok    the old Module file-level state is gone (6 globals)
+  ok    every Module writer impl block is <=600 lines
+  ok    generated products are byte-identical to baseline (12 files)
+  ok    diagnostic transcript is byte-identical to baseline
+check_emitwriters_objects: OK (82 checks)
+```
+
+## 9 未完成 / 边界
+
+2. **`lmod_plan_*()` 逐点 plan 化未做（O6 S3）**：任务卡口径 264 处，实测
+   262 处调用点（ShellWriter 114 / DeclWriter 48 / EntryWriter 44 /
+   Emitter 32 / EmitHeader 17 / LowerEntry 4 / EmitWriters 3）。O3 只做了 plan 的所有权与
    注入，getter 仍是 `LModule` 上的自由访问器。逐点改成
    `plan->row_count()` 需要给 writer 注入 `LModulePlan *` 并重写 264 个调用
-   点，属 O6 S2/S3；本片按任务卡“若在范围则做，否则记录”记为未做。
-3. **13 个跨单元 facade 保留**：`DeclWriter`/`ShellWriter`/`Emitter`/
-   `OwnershipPlanner` 共 100+ 调用点未改，避免把 O6 扩成跨 6 个单元的
-   接口迁移；facade 是显式 `ct-free: entry`，不是漏网自由函数。
-4. **组合记录是单元单例而非 `Emitter` 字段**：W5 夹具把 `Emitter` 钉在
-   ≤12 字段，O6 不改该契约；`g_slices` 与 O5 的 `ct_ExprSlices` 同形。
+   点，属 O6 S3；本片按任务卡“若在范围则做，否则记录”记为未做。
+3. **跨单元 facade 保留**：S1 的 13 个 + S2 的 10 个（`Driver.h.ct`）
+   调用点未改，避免把 O6 扩成跨 7 个单元的接口迁移；facade 全部显式
+   `ct-free: entry`，不是漏网自由函数。
+4. **组合记录是单元单例而非宿主字段**：W5 夹具把 `Emitter` 钉在 ≤12 字段，
+   Module 也保持既有 facade 形状；`g_slices`/`g_mslices` 与 O5 的
+   `ct_ExprSlices` 同形。
 5. **`p88_metrics` 仍只统计五个 kind 判别器的切片**：76 的清单口径未变；
    `em_expr_str`/`em_expr_var` 移到 `ct_EmitSupport` 后仍各只有一份。
 6. **`module_check --types` 仍红**：`selfhost/types.tsv` 在 O6 之前就缺

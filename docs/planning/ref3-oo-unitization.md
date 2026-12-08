@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3`（无 phase 号、不占 MINOR、不 bump） |
-| 状态 | **O0–O5 已交付（2026-12-09）；O6 S1 已交付，O6 的 Module 片与 plan 逐点化未开**（[O2 报告](ref3-o2-report.md) · [O3 报告](ref3-o3-report.md) · [O4 报告](ref3-o4-report.md) · [O5 报告](ref3-o5-report.md) · [O6 报告](ref3-o6-report.md)） |
+| 状态 | **O0–O5 已交付；O6 S1/S2 已交付，264 处 `lmod_plan_*` 逐点化（S3）未开**（[O2 报告](ref3-o2-report.md) · [O3 报告](ref3-o3-report.md) · [O4 报告](ref3-o4-report.md) · [O5 报告](ref3-o5-report.md) · [O6 报告](ref3-o6-report.md)） |
 | 性质 | selfhost 结构重构；不新增语言特性、不改 C ABI/诊断/用户可见行为 |
 | 依据 | [OO 单元评审 2026-12-07](../reviews/2026-12-07-oo-unit-decomposition-review.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [O0-a 审计](ref3-o0-audit.md) · [O0-b 设计](ref3-o0-b-pkginstall-design.md) |
 | 前置 | REF-2 已完成（v1.3.4）；当前版本 1.3.7；O1 需 O0 签字 |
@@ -45,7 +45,7 @@
 | O3 | 2026-12-23 ～ 12-31 | 7 | `EmitEntry`/`EmitDecl`/`EmitShell` → writer 对象；清 `g_plan`。**M0–M4 已交付**（`g_plan` 0、`ShellWriter`/`DeclWriter`/`EntryWriter`；自由函数 46→0、57 处 `Emitter *` 入口对象化）：[报告](ref3-o3-report.md) |
 | O4 | 2027-01-04 ～ 01-08 | 5 | `TBuilder` → 对象方法 + 子 builder；`tb_*` 清零/薄适配。**已交付**（`ct_TbState` + 4 个子 builder；`tb_*` 58→0、自由函数只剩 5 个 `ct_tir_*` ABI 入口）：[报告](ref3-o4-report.md) |
 | O5 | 2027-01-11 ～ 01-22 | 10 | `Expr`/`Parser`/`Stmt` 子对象；O5 内再拆 3 片。**已交付**（16 个子对象、29 个窄 trait；自由函数 226→52；facade 拆分留 O5b/O6）：[报告](ref3-o5-report.md) |
-| O6 | 2027-01-25 ～ 02-05 | 10 | `EmitWriters`/`Module`；O6 内再拆 2 片。**S1 已交付**（19 个 `ct_Emit*` writer 子对象 + `EmitBuf` 对象；自由函数 180→36；Module/plan 未开）：[报告](ref3-o6-report.md) |
+| O6 | 2027-01-25 ～ 02-05 | 10 | `EmitWriters`/`Module`；O6 内再拆 2 片。**S1/S2 已交付**（19 个 `ct_Emit*` + `EmitBuf`；9 个 `ct_Module*`、6 个 `g_*` 清除；自由函数 180→36 / 74→17；plan 逐点化未开）：[报告](ref3-o6-report.md) |
 
 **顺序约束：**
 
@@ -89,7 +89,7 @@ O0 设计可与 O1 准备并行，但 O1 之后按阶段串行。
 | O3 | [ref3-o3-report.md](ref3-o3-report.md) + [设计](ref3-o3-emit-design.md) | `g_plan` 2→0；`ShellWriter`/`DeclWriter`/`EntryWriter` + `WriterContext`；shell/decl 自由函数 46→0、entry 规划函数 69 方法化；12 产物 sha256、诊断逐字 |
 | O4 | [ref3-o4-report.md](ref3-o4-report.md) | `ct_TbState` 持状态 + 4 个子 builder；`tb_*` 58→0，自由函数只剩 5 个 `ct_tir_*`；10 个窄 trait，impl ≤600 行；12 产物 sha256、诊断逐字、import 0 环 |
 | O5 | [ref3-o5-report.md](ref3-o5-report.md) | Expr 6 / Parser 5 / Stmt 5 个子对象，29 个窄 trait；自由函数 226→52（定义口径 226→43）；新增 `ct_*Slices`；12 产物 sha256、诊断逐字、seed 两轮、import 0 环 |
-| O6 S1 | [ref3-o6-report.md](ref3-o6-report.md) | 19 个 `ct_Emit*` writer 子对象 + `EmitBuf` 对象；自由函数 180→36（36 个已标 `ct-free:` 的入口/回调/纯函数）；`g_oc_bypass_node` 归对象；12 产物 sha256、诊断逐字、seed 两轮、import 0 环 |
+| O6 S1/S2 | [ref3-o6-report.md](ref3-o6-report.md) | S1：19 个 `ct_Emit*` writer 子对象 + `EmitBuf`，自由函数 180→36，`g_oc_bypass_node` 归对象；S2：9 个 `ct_Module*` 子对象、自由函数 74→17、6 个 `g_*` 清除（`g_module_legacy_*`/`g_pkgroot_*`/`g_units`）；12 产物 sha256、诊断逐字、seed 两轮、import 0 环 |
 | SH-137 | [O0-a 重扫证据](../../issues/selfhost/sh137-oo-unitization.md) | 32/16 旧计数已更正为 31/15；`g_plan` 双位置 |
 
 **O0-a 的结论**：文件级计数与 2026-12-07 评审持平（31/15），600 行 `impl` 8 条全在 `grammar`；结构债的主体是自由函数（87.4%）、`g_*` 112 处与空壳 75 个，行数规则抓不到。

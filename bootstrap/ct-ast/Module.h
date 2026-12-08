@@ -388,6 +388,16 @@ struct lir_LowerEntry;
 struct build_LowerBoundary;
 struct build_BuildRun;
 struct build_Module;
+struct build_ct_ModulePaths;
+struct build_ct_ModuleScan;
+struct build_ct_ModuleLayout;
+struct build_ct_ModuleUnits;
+struct build_ct_ModuleCc;
+struct build_ct_ModuleOptions;
+struct build_ct_ModuleBuild;
+struct build_ct_ModuleLoad;
+struct build_ct_ModuleFinish;
+struct build_ct_ModuleSlices;
 struct semantics_ParseEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
@@ -413,6 +423,137 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct build_ModulePathOps_vtbl {
+    void (*pkgroot_note_builtin)(void *, const char *, const char *);
+    int (*pkgroot_under)(void *, const char *, const char *, size_t *);
+    int (*pkgroot_manifest_at)(void *, const char *);
+    char * (*pkgroot_parent)(void *, const char *);
+    const char * (*pkgroot_cwd)(void *);
+    const char * (*pkgroot_core)(void *);
+    const char * (*builtin_provenance_root)(void *);
+    int (*pkgroot_for)(void *, const char * *, int, const char *, char * *);
+    int (*src_validate)(void *, const char *, int, const char *);
+    int (*ct_shim_ambiguity)(void *, const struct program_Unit *, int);
+    int (*ct_map_row_live)(void *, const struct program_MapTable *);
+    int (*ct_unit_shadow_skip)(void *, int);
+    int (*c_boundary_for)(void *, const char *);
+    int (*leaks_for)(void *, const char *);
+    int (*cycle_check)(void *);
+    int (*io_header_mask_tail)(void *, int);
+    int (*io_first_line)(void *, int);
+    int (*io_call_count)(void *);
+    const char * (*io_first_name)(void *, int);
+};
+struct build_ModulePathOps_iface {
+    void *self;
+    const struct build_ModulePathOps_vtbl *vt;
+};
+
+struct build_ModuleScanOps_vtbl {
+    int (*lib_scan)(void *, int);
+    int (*find_builtin)(void *, const char *, const char *, char * *);
+    int (*is_builtin_unit)(void *, int);
+    int (*base_name)(void *, const char *, char *, int, int *, int *);
+    int (*path_dir)(void *, const char *, char * *);
+    int (*resolve_import)(void *, const char *, const char *, char * *, int *, int *, int);
+    int (*scan_forward_type_aliases)(void *, const char *, int);
+    int (*src_declares_Box)(void *, const char *);
+    int (*src_wants_Box)(void *, const char *);
+    int (*inputs_want_Box)(void *, const char * *, int);
+};
+struct build_ModuleScanOps_iface {
+    void *self;
+    const struct build_ModuleScanOps_vtbl *vt;
+};
+
+struct build_ModuleLayoutOps_vtbl {
+    int (*assign_layout_owners)(void *);
+    int (*inst_layout_owner)(void *, int);
+    int (*struct_header_form)(void *, int);
+    int (*inst_header_form)(void *, int);
+    int (*check_drop_visibility)(void *);
+    int (*check_ns_dir)(void *, int);
+    unsigned long (*keep_digest)(void *);
+    int (*cache_key_of)(void *, int, char * *);
+};
+struct build_ModuleLayoutOps_iface {
+    void *self;
+    const struct build_ModuleLayoutOps_vtbl *vt;
+};
+
+struct build_ModuleUnitsOps_vtbl {
+    void (*emit_bind)(void *);
+    int (*lu_register)(void *, const char *, int *, int *, int *);
+    void (*lu_shadow_warn)(void *, int);
+    int (*ensure_unit_capacity)(void *, int);
+    int (*ensure_incdir_capacity)(void *, int);
+    int (*ensure_unit_dep_capacity)(void *, int, int);
+    int (*io_header_mask)(void *, int);
+    int (*builtin_slot)(void *, int);
+    int (*builtin_live_for)(void *, int);
+    int (*write_unit_header)(void *, int);
+    int (*emit_unit)(void *, int);
+    int (*ct_pkg_ns_clash)(void *, char * *, char * *);
+};
+struct build_ModuleUnitsOps_iface {
+    void *self;
+    const struct build_ModuleUnitsOps_vtbl *vt;
+};
+
+struct build_ModuleCcOps_vtbl {
+    int (*cc_options)(void *, struct build_CcOptions *, int);
+    void (*cc_options_free)(void *, struct build_CcOptions *);
+    int (*br_cstd)(void *, struct build_CcOptions *);
+};
+struct build_ModuleCcOps_iface {
+    void *self;
+    const struct build_ModuleCcOps_vtbl *vt;
+};
+
+struct build_ModuleOptionsOps_vtbl {
+    int (*br_options)(void *, struct build_BuildRun *, int, char * *);
+    int (*br_opt_switch)(void *, struct build_BuildRun *, char * *);
+    int (*br_opt_arg)(void *, struct build_BuildRun *, int, char * *);
+    int (*br_opt_one)(void *, struct build_BuildRun *, int, char * *);
+    int (*br_file_ok)(void *, const char *);
+};
+struct build_ModuleOptionsOps_iface {
+    void *self;
+    const struct build_ModuleOptionsOps_vtbl *vt;
+};
+
+struct build_ModuleBuildOps_vtbl {
+    int (*br_lib)(void *, struct build_BuildRun *);
+    int (*br_amalgam)(void *, struct build_BuildRun *);
+};
+struct build_ModuleBuildOps_iface {
+    void *self;
+    const struct build_ModuleBuildOps_vtbl *vt;
+};
+
+struct build_ModuleLoadOps_vtbl {
+    int (*br_prepare)(void *, struct build_BuildRun *);
+    int (*br_load_builtin)(void *, struct build_BuildRun *);
+    int (*br_load_inputs)(void *, struct build_BuildRun *);
+    int (*br_emit)(void *, struct build_BuildRun *);
+    int (*br_cache)(void *, struct build_BuildRun *);
+};
+struct build_ModuleLoadOps_iface {
+    void *self;
+    const struct build_ModuleLoadOps_vtbl *vt;
+};
+
+struct build_ModuleFinishOps_vtbl {
+    int (*br_trim_builtin)(void *);
+    int (*br_copy_shim)(void *, int, int);
+    int (*br_ar_objects)(void *, char * *, int *);
+    int (*br_finish)(void *, struct build_BuildRun *);
+};
+struct build_ModuleFinishOps_iface {
+    void *self;
+    const struct build_ModuleFinishOps_vtbl *vt;
+};
+
 struct build_ModuleOps_vtbl {
     int (*fail)(void *, const char *);
     int (*fail_emit)(void *, const char *);
@@ -431,6 +572,15 @@ struct build_ModuleOps_iface {
 };
 
 extern const struct build_ModuleOps_vtbl ct_build_Module_build_ModuleOps_vtable;
+extern const struct build_ModulePathOps_vtbl ct_build_ct_ModulePaths_build_ModulePathOps_vtable;
+extern const struct build_ModuleScanOps_vtbl ct_build_ct_ModuleScan_build_ModuleScanOps_vtable;
+extern const struct build_ModuleLayoutOps_vtbl ct_build_ct_ModuleLayout_build_ModuleLayoutOps_vtable;
+extern const struct build_ModuleUnitsOps_vtbl ct_build_ct_ModuleUnits_build_ModuleUnitsOps_vtable;
+extern const struct build_ModuleCcOps_vtbl ct_build_ct_ModuleCc_build_ModuleCcOps_vtable;
+extern const struct build_ModuleOptionsOps_vtbl ct_build_ct_ModuleOptions_build_ModuleOptionsOps_vtable;
+extern const struct build_ModuleBuildOps_vtbl ct_build_ct_ModuleBuild_build_ModuleBuildOps_vtable;
+extern const struct build_ModuleLoadOps_vtbl ct_build_ct_ModuleLoad_build_ModuleLoadOps_vtable;
+extern const struct build_ModuleFinishOps_vtbl ct_build_ct_ModuleFinish_build_ModuleFinishOps_vtable;
 
 struct build_BuildRun {
     const char * * inputs;
@@ -453,6 +603,59 @@ struct build_BuildRun {
     int root_u;
     int rc;
 };
+struct build_ct_ModuleSlices {
+    struct build_ct_ModulePaths * paths;
+    struct build_ct_ModuleScan * scan;
+    struct build_ct_ModuleLayout * layout;
+    struct build_ct_ModuleUnits * units;
+    struct build_ct_ModuleCc * cc;
+    struct build_ct_ModuleOptions * options;
+    struct build_ct_ModuleBuild * build;
+    struct build_ct_ModuleLoad * load;
+    struct build_ct_ModuleFinish * finish;
+};
+struct build_ct_ModulePaths {
+    void * m;
+    char * cwd;
+    char * core;
+    char * builtin;
+    const struct build_ModulePathOps_vtbl *__build_modulepathops_vptr;
+};
+struct build_ct_ModuleScan {
+    void * m;
+    int env_warned;
+    int path_warned;
+    const struct build_ModuleScanOps_vtbl *__build_modulescanops_vptr;
+};
+struct build_ct_ModuleLayout {
+    void * m;
+    const struct build_ModuleLayoutOps_vtbl *__build_modulelayoutops_vptr;
+};
+struct build_ct_ModuleUnits {
+    void * m;
+    struct program_Unit * units;
+    const struct build_ModuleUnitsOps_vtbl *__build_moduleunitsops_vptr;
+};
+struct build_ct_ModuleCc {
+    void * m;
+    const struct build_ModuleCcOps_vtbl *__build_moduleccops_vptr;
+};
+struct build_ct_ModuleOptions {
+    void * m;
+    const struct build_ModuleOptionsOps_vtbl *__build_moduleoptionsops_vptr;
+};
+struct build_ct_ModuleBuild {
+    void * m;
+    const struct build_ModuleBuildOps_vtbl *__build_modulebuildops_vptr;
+};
+struct build_ct_ModuleLoad {
+    void * m;
+    const struct build_ModuleLoadOps_vtbl *__build_moduleloadops_vptr;
+};
+struct build_ct_ModuleFinish {
+    void * m;
+    const struct build_ModuleFinishOps_vtbl *__build_modulefinishops_vptr;
+};
 struct build_Module {
     const char * path;
     struct program_Program program;
@@ -462,20 +665,20 @@ struct build_Module {
     struct build_BuiltinLayer builtins;
     const struct build_ModuleOps_vtbl *__build_moduleops_vptr;
 };
-int ct_build_module_path_dir(struct build_Module *, const char *, char * *);
-int ct_build_module_scan_forward_type_aliases(struct build_Module *, const char *, int);
-int ct_build_module_c_boundary_for(struct build_Module *, const char *);
-int ct_build_module_leaks_for(struct build_Module *, const char *);
-int ct_build_module_cycle_check(struct build_Module *);
-int ct_build_module_io_header_mask_tail(struct build_Module *, int);
-int ct_build_module_io_first_line(struct build_Module *, int);
-int ct_build_module_io_call_count(struct build_Module *);
-const char * ct_build_module_io_first_name(struct build_Module *, int);
-int ct_build_module_find_builtin(struct build_Module *, const char *, const char *, char * *);
-int ct_build_module_is_builtin_unit(struct build_Module *, int);
+void ct_build_module_slices_init(struct build_Module *);
 struct build_Module * ct_build_module_get(void);
 void ct_build_ct_module_free_flags(void);
 void ct_build_ct_module_bind(void *, void *, void *, void *, void *, void *, void *);
 int ct_build_ct_module_io_mask(int);
+int ct_build_module_c_boundary_for(struct build_Module *, const char *);
+int ct_build_module_cycle_check(struct build_Module *);
+int ct_build_module_find_builtin(struct build_Module *, const char *, const char *, char * *);
+int ct_build_module_io_call_count(struct build_Module *);
+int ct_build_module_io_first_line(struct build_Module *, int);
+const char * ct_build_module_io_first_name(struct build_Module *, int);
+int ct_build_module_io_header_mask_tail(struct build_Module *, int);
+int ct_build_module_leaks_for(struct build_Module *, const char *);
+int ct_build_module_path_dir(struct build_Module *, const char *, char * *);
+int ct_build_module_scan_forward_type_aliases(struct build_Module *, const char *, int);
 
 #endif
