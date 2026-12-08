@@ -24,3 +24,4 @@ selfhost/ct-ast/diag/Diag.h.ct	6	0	6	diag_session_new,diag_session_free,diag_ses
 selfhost/ct-ast/source/SourceFile.h.ct	6	0	6	source_file_new,source_file_free,source_file_pos,source_file_offset,source_file_span,source_file_slice	
 selfhost/ct-ast/build/RuntimeAmalgam.h.ct	7	0	7	ct_amalgam_header,ct_amalgam_source,ct_amalgam_single,ct_amalgam_merge_header_to,ct_amalgam_merge_source_to	ct_amalgam_free
 selfhost/ct-ast/emit/EmitHeader.h.ct	10	0	10	emit_struct_fwd,emit_proto,emit_vtable_fwd,header_guard,write_map,write_model,emit_json_str,write_header,write_abi_header,write_abi_source	
+selfhost/ct-ast/emit/EmitterQuery.h.ct	10	0	10	sb_life_needs_handle_guard,impl_writes,impl_exists_anywhere,map_param_index,trait_qual_name,inst_is_builtin_Box,emit_impl_score,type_needs_layout,type_inst_index,materializable_ctype	
