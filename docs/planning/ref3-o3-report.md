@@ -87,19 +87,38 @@ sha256 与夹具表一致——红的是对象边界，不是产品差异。
 
 ## 6 门禁
 
-| 门禁 | 结果 |
+| 门禁（M2 最终树） | 结果 |
 | --- | --- |
-| `check-seed`（gate 13） | M1、M2 各自两轮重建逐字节 + 手改负例红 |
-| `check-goldens-ast`（gate 12） | 33/33 |
-| `check-ast`（gate 8） | 见 §7（M1 后完整跑过；M2 最终重跑） |
-| `test/ir/run.sh` | OK（17 checks；TIR/LIR self-host 逐字节） |
-| `test/ref3/check_emit_objects.py` | M2：18 checks OK（stage 2） |
-| `p88_metrics.sh` | 9 passed，0 failed（pin 已更新） |
+| `check-all.sh` | **OK（10 道硬门禁绿）** |
+| gate 1 `test/run.sh` | 4 passed, 0 failed |
+| gate 7 `test/pkg/run.sh` | 168 passed, 0 failed |
+| gate 8 `check-ast.sh` | **1860 passed, 0 failed, 7 skipped** |
+| gate 9 `check-warnings.sh` | 748 ok, 0 failed |
+| gate 10 `check-semantics.sh` | OK（24 assertions） |
+| gate 11 `test/docs/check-docs.py` | OK（6079 links；12 份历史 review 的旧路径链接改到新单元，去掉失效行锚） |
+| gate 12 `check-goldens-ast.sh` | 33/33（archive-manifest 46 files） |
+| gate 13 `check-seed.sh` | OK：123 `.c` + 125 `.h`，两轮重建逐字节，手改负例红 |
+| gate 14 `test/security/run.sh` | 10 PASS, 0 EXPECTED-FAIL |
+| gate 15 `test/ast/lib_contract.sh` | 27 checks |
+| `check-sanitizers.sh` | 712 checks，无 sanitizer 报告 |
+| `test/ir/run.sh` | OK（17 checks；TIR 130 units / LIR 123 units self-host 树逐字节） |
+| `test/ref3/check_emit_objects.py` | stage 2 18 checks；behaviour 4 checks |
+| `p88_metrics.sh` | 9 passed，0 failed（pin 1728 / 155995） |
+| `check-codegen-quality` / `check-emit-size` | OK（15 corpus；37 checks） |
 | `unit-name-lint` | 8 units，0 violation |
-| `module_check --check --recursive` | 0 cycle |
-| `test/docs/check-docs.py` | OK（12 份历史 review 的旧路径链接改到新单元，去掉失效行锚） |
+| `module_check --check --recursive` | 126 units / 14 modules / 0 cycle |
 
-## 7 未完成 / 边界
+## 7 提交
+
+| 提交 | 内容 |
+| --- | --- |
+| `d5a34613a` | O3 设计（对象边界、分片、Ct 约束） |
+| `212c43f7e` | M0 红：结构夹具 + 基线红证 |
+| `a137e7797` | M1：plan 归 `LModule` 字段，清 `g_plan` 双位置与死管道 |
+| `b0053b78c` | M2：`WriterContext` + `ShellWriter`，shell 自由函数 46→0 |
+| 本报告提交 | 报告、计划/roadmap 状态 |
+
+## 8 未完成 / 边界
 
 1. **M3 `DeclWriter` 未开**：`emit/EmitDecl.h.ct` 仍是 `int unused` 空壳 +
    57 个 `Emitter *` 自由函数；其 `g_life_proto_seen` / `g_adt_layout_state` /
