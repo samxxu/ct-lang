@@ -9,3 +9,4 @@ selfhost/ct-ast/build/Module.h.ct	2	0	2	module_find_builtin,module_is_builtin_un
 selfhost/ct-ast/emit/EmitterMapText.h.ct	2	0	2	map_path_base,map_is_ident	map_repeatable
 selfhost/ct-ast/grammar/Expr.h.ct	2	0	2	expr_parse_bxor,expr_parse_shift	expr_parse_bitor,expr_parse_bitand,expr_parse_cmp,expr_parse_add,expr_parse_mul
 selfhost/ct-ast/grammar/StmtScope.h.ct	2	0	2	var_scope,outlives	
+selfhost/ct-ast/semantics/Memory.h.ct	2	0	2	mem_own_reserve,mem_mark_owned	mem_expr_alloc,mem_ret_same_struct
