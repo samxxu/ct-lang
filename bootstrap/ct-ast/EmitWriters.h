@@ -220,6 +220,26 @@ struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
+struct emit_ct_EmitHoist;
+struct emit_ct_EmitCond;
+struct emit_ct_EmitInit;
+struct emit_ct_EmitExpr;
+struct emit_ct_EmitArgTemp;
+struct emit_ct_EmitInline;
+struct emit_ct_EmitExprKind;
+struct emit_ct_EmitCall;
+struct emit_ct_EmitCallTail;
+struct emit_ct_EmitTry;
+struct emit_ct_EmitStmtDecl;
+struct emit_ct_EmitFunc;
+struct emit_ct_EmitControl;
+struct emit_ct_EmitStmtMisc;
+struct emit_ct_EmitMatch;
+struct emit_ct_EmitRecipe;
+struct emit_ct_EmitClosure;
+struct emit_ct_EmitNode;
+struct emit_ct_EmitSupport;
+struct emit_ct_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct semantics_ct_OwnTable;
@@ -399,160 +419,452 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct emit_EmitHoistOps_vtbl {
+    int (*ensure_hoist_capacity)(void *, int);
+    int (*ensure_into_capacity)(void *, int);
+    int (*ensure_stmt_hoist_capacity)(void *, int);
+    int (*stmt_hoist_add)(void *, int);
+    int (*hoist_stmt_scan)(void *, int);
+    int (*expr_unstable)(void *, int);
+    int (*hoist_rvalue)(void *, int);
+    int (*hoist_scan)(void *, int, int);
+    int (*emit_hoists)(void *, int);
+    int (*hoist_expr)(void *, int, int);
+    int (*em_hoist_matches)(void *, int, int);
+};
+struct emit_EmitHoistOps_iface {
+    void *self;
+    const struct emit_EmitHoistOps_vtbl *vt;
+};
+
+struct emit_EmitCondOps_vtbl {
+    int (*cond_has_hoist)(void *, int);
+    int (*lower_conditionals)(void *, int, int);
+    const char * (*cond_result_ctype)(void *, int);
+    int (*leaf_assign)(void *, int, const char *, int, int);
+    int (*lower_bool_into)(void *, int, const char *, int);
+    int (*lower_value_into)(void *, int, const char *, int);
+    int (*lower_cond_node)(void *, int, int);
+    int (*lower_cond_to_var)(void *, int, int);
+};
+struct emit_EmitCondOps_iface {
+    void *self;
+    const struct emit_EmitCondOps_vtbl *vt;
+};
+
+struct emit_EmitInitOps_vtbl {
+    int (*sb_rewrite_init)(void *, const char *, int, int);
+    int (*emit_raw_init)(void *, int, const char *, const char *, int);
+    int (*emit_range_init)(void *, int);
+    int (*emit_brace_init)(void *, int);
+    int (*emit_map_brace_init)(void *, int);
+};
+struct emit_EmitInitOps_iface {
+    void *self;
+    const struct emit_EmitInitOps_vtbl *vt;
+};
+
+struct emit_EmitExprOps_vtbl {
+    int (*emit_type_name)(void *, const char *, const char *);
+    int (*emit_type_name_dims)(void *, const char *, const char *, const char *);
+    int (*emit_ref_arg)(void *, int);
+    int (*emit_value_for)(void *, const char *, int);
+    int (*emit_cond)(void *, int);
+    int (*emit_indent)(void *, int);
+    int (*emit_expr)(void *, int);
+    int (*emit_outconv)(void *, int);
+    int (*em_expr_slice_get)(void *, int, int);
+    int (*em_expr_slice_index)(void *, int, int);
+    int (*em_expr_slice_range)(void *, int, int);
+};
+struct emit_EmitExprOps_iface {
+    void *self;
+    const struct emit_EmitExprOps_vtbl *vt;
+};
+
+struct emit_EmitArgTempOps_vtbl {
+    int (*argtemp_index)(void *, int);
+    int (*emit_argtemp_decls)(void *, int);
+    int (*emit_argtemp_releases)(void *, int);
+    int (*emit_argtemp)(void *, int);
+    int (*emit_argtemp_stmts)(void *, int, int);
+    int (*emit_format_stmts)(void *, int, int);
+    int (*emit_format)(void *, int);
+};
+struct emit_EmitArgTempOps_iface {
+    void *self;
+    const struct emit_EmitArgTempOps_vtbl *vt;
+};
+
+struct emit_EmitInlineOps_vtbl {
+    int (*emit_field)(void *, int, int);
+    int (*emit_inline)(void *, int);
+    int (*em_field_field_union)(void *, int, int, int);
+    int (*em_field_fields)(void *, int, int, int);
+    int (*em_inline_assign)(void *, int, int);
+    int (*em_inline_bin_comma)(void *, int, int);
+    int (*em_inline_decl_field)(void *, int, int);
+    int (*em_inline_decls)(void *, int, int);
+    int (*em_inline_expr)(void *, int, int);
+    int (*em_inline_field_bitfield)(void *, int, int);
+    int (*em_inline_post)(void *, int, int);
+    int (*em_inline_try)(void *, int, int);
+};
+struct emit_EmitInlineOps_iface {
+    void *self;
+    const struct emit_EmitInlineOps_vtbl *vt;
+};
+
+struct emit_EmitExprKindOps_vtbl {
+    int (*em_expr_addr)(void *, int, int);
+    int (*em_expr_adtctor)(void *, int, int);
+    int (*em_expr_arrow)(void *, int, int);
+    int (*em_expr_assign)(void *, int, int);
+    int (*em_expr_bin)(void *, int, int);
+    int (*em_expr_bin_comma)(void *, int, int);
+    int (*em_expr_box)(void *, int, int);
+    int (*em_expr_cast)(void *, int, int);
+    int (*em_expr_compound)(void *, int, int);
+    int (*em_expr_deref)(void *, int, int);
+    int (*em_expr_fnum)(void *, int, int);
+    int (*em_expr_index)(void *, int, int);
+    int (*em_expr_into)(void *, int, int);
+    int (*em_expr_into_self)(void *, int, int);
+    int (*em_expr_member)(void *, int, int);
+    int (*em_expr_newobj)(void *, int, int);
+    int (*em_expr_num)(void *, int, int);
+    int (*em_expr_offsetof)(void *, int, int);
+    int (*em_expr_opt)(void *, int, int);
+    int (*em_expr_post)(void *, int, int);
+    int (*em_expr_pre)(void *, int, int);
+    int (*em_expr_raw)(void *, int, int);
+    int (*em_expr_sizeof)(void *, int, int);
+    int (*em_expr_tern)(void *, int, int);
+    int (*em_expr_unary)(void *, int, int);
+    int (*em_expr_vaarg)(void *, int, int);
+};
+struct emit_EmitExprKindOps_iface {
+    void *self;
+    const struct emit_EmitExprKindOps_vtbl *vt;
+};
+
+struct emit_EmitCallOps_vtbl {
+    int (*em_expr_call)(void *, int, int);
+    int (*em_expr_mcall)(void *, int, int);
+    void (*em_mc_own_args)(void *, int);
+    int (*em_mc_aux5)(void *, int);
+    int (*em_mc_aux12)(void *, int);
+    int (*em_mc_aux6)(void *, int);
+};
+struct emit_EmitCallOps_iface {
+    void *self;
+    const struct emit_EmitCallOps_vtbl *vt;
+};
+
+struct emit_EmitCallTailOps_vtbl {
+    int (*em_mc_aux7)(void *, int);
+    int (*em_mc_aux9)(void *, int);
+    int (*em_mc_aux11)(void *, int);
+    int (*em_mc_tail)(void *, int);
+};
+struct emit_EmitCallTailOps_iface {
+    void *self;
+    const struct emit_EmitCallTailOps_vtbl *vt;
+};
+
+struct emit_EmitTryOps_vtbl {
+    int (*em_expr_try)(void *, int, int);
+    int (*em_try_stmts)(void *, int, int, char *, int);
+};
+struct emit_EmitTryOps_iface {
+    void *self;
+    const struct emit_EmitTryOps_vtbl *vt;
+};
+
+struct emit_EmitStmtDeclOps_vtbl {
+    int (*em_node_decl)(void *, int, int, int);
+    int (*em_node_decls)(void *, int, int, int);
+    int (*emit_decl_chain)(void *, int, int);
+};
+struct emit_EmitStmtDeclOps_iface {
+    void *self;
+    const struct emit_EmitStmtDeclOps_vtbl *vt;
+};
+
+struct emit_EmitFuncOps_vtbl {
+    int (*em_node_func)(void *, int, int, int);
+    int (*em_node_ret)(void *, int, int, int);
+};
+struct emit_EmitFuncOps_iface {
+    void *self;
+    const struct emit_EmitFuncOps_vtbl *vt;
+};
+
+struct emit_EmitControlOps_vtbl {
+    int (*em_node_if)(void *, int, int, int);
+    int (*em_node_for)(void *, int, int, int);
+    int (*em_node_foreach)(void *, int, int, int);
+    int (*em_node_while)(void *, int, int, int);
+    int (*em_node_dowhile)(void *, int, int, int);
+    int (*em_node_loop)(void *, int, int, int);
+    int (*em_node_switch)(void *, int, int, int);
+};
+struct emit_EmitControlOps_iface {
+    void *self;
+    const struct emit_EmitControlOps_vtbl *vt;
+};
+
+struct emit_EmitStmtMiscOps_vtbl {
+    int (*em_node_block)(void *, int, int, int);
+    int (*em_node_break)(void *, int, int, int);
+    int (*em_node_cont)(void *, int, int, int);
+    int (*em_node_defer)(void *, int, int, int);
+    int (*em_node_defer_run)(void *, int, int, int);
+    int (*em_node_delete)(void *, int, int, int);
+    int (*em_node_empty)(void *, int, int, int);
+    int (*em_node_expr_matseq)(void *, int, int, int);
+    int (*em_node_expression_statement)(void *, int, int, int);
+    int (*em_node_goto)(void *, int, int, int);
+    int (*em_node_label)(void *, int, int, int);
+    int (*em_node_matseq)(void *, int, int, int);
+    int (*em_node_sassert)(void *, int, int, int);
+    int (*emit_cond_row)(void *, int, const char *, const char *, int, int, int *);
+    int (*emit_cond_rows)(void *, int, const char *, const char *, int, int *);
+};
+struct emit_EmitStmtMiscOps_iface {
+    void *self;
+    const struct emit_EmitStmtMiscOps_vtbl *vt;
+};
+
+struct emit_EmitMatchOps_vtbl {
+    int (*em_node_case)(void *, int, int, int);
+    int (*em_node_match)(void *, int, int, int);
+    int (*emit_arm_conds)(void *, int, int, int *);
+    int (*emit_match_arm)(void *, int, int, int, int);
+    int (*emit_match_arm_ext)(void *, int, int, int, int);
+    int (*match_bind_emit)(void *, int, int, int);
+    int (*match_bind_one)(void *, int, int, int, int);
+    int (*match_bind_text)(void *, int, int, int);
+    int (*match_expr_emit)(void *, int);
+    int (*match_expr_emit_at)(void *, int, int, char *, int);
+    int (*match_extended)(void *, int);
+};
+struct emit_EmitMatchOps_iface {
+    void *self;
+    const struct emit_EmitMatchOps_vtbl *vt;
+};
+
+struct emit_EmitRecipeOps_vtbl {
+    int (*emit_recipe)(void *, struct program_MapTable *, struct program_MapBind *, int, int, int);
+    int (*emit_recipe_impl)(void *, struct program_MapTable *, struct program_MapBind *, int, int, int, int *, int *);
+    int (*map_actual_slots)(void *, int);
+    int (*map_actual_span)(void *, int, int, int, int, int *);
+    int (*map_emit_actual)(void *, int, int);
+    int (*map_subst_arg)(void *, const char *, struct program_MapTable *, struct program_MapBind *, int *, int *);
+    int (*map_visible)(void *, int);
+};
+struct emit_EmitRecipeOps_iface {
+    void *self;
+    const struct emit_EmitRecipeOps_vtbl *vt;
+};
+
+struct emit_EmitClosureOps_vtbl {
+    int (*emit_closure_arg)(void *, int);
+    int (*emit_closure_decl)(void *, int);
+    int (*emit_closure_env)(void *, int);
+    int (*emit_closure_fn)(void *, int);
+    int (*emit_closure_values)(void *, int);
+};
+struct emit_EmitClosureOps_iface {
+    void *self;
+    const struct emit_EmitClosureOps_vtbl *vt;
+};
+
+struct emit_EmitNodeOps_vtbl {
+    int (*emit_node)(void *, int, int);
+    int (*ensure_reach)(void *, int);
+    int (*fail_unknown_statement)(void *, int);
+};
+struct emit_EmitNodeOps_iface {
+    void *self;
+    const struct emit_EmitNodeOps_vtbl *vt;
+};
+
+struct emit_EmitSupportOps_vtbl {
+    const char * (*emit_overload_suffix)(void *, int, int);
+    int (*node_mentions)(void *, int, const char *);
+    int (*unit_has_drop_impl)(void *, int, int);
+    int (*drop_visible)(void *, int);
+    int (*adt_row_for_emit)(void *, const char *);
+    int (*closure_var_lookup)(void *, const char *);
+    int (*em_expr_str)(void *, int, int);
+    int (*em_expr_var)(void *, int, int);
+};
+struct emit_EmitSupportOps_iface {
+    void *self;
+    const struct emit_EmitSupportOps_vtbl *vt;
+};
+
+struct emit_EmitBufOps_vtbl {
+    int (*eb_int)(void *, int);
+    int (*eb_put)(void *, const char *, int);
+    int (*eb_row)(void *, int, const char *, const char *, int);
+    int (*eb_rows)(void *, int, const char *, const char *, int);
+    int (*eb_str)(void *, const char *);
+};
+struct emit_EmitBufOps_iface {
+    void *self;
+    const struct emit_EmitBufOps_vtbl *vt;
+};
+
+extern const struct emit_EmitHoistOps_vtbl ct_emit_ct_EmitHoist_emit_EmitHoistOps_vtable;
+extern const struct emit_EmitCondOps_vtbl ct_emit_ct_EmitCond_emit_EmitCondOps_vtable;
+extern const struct emit_EmitInitOps_vtbl ct_emit_ct_EmitInit_emit_EmitInitOps_vtable;
+extern const struct emit_EmitExprOps_vtbl ct_emit_ct_EmitExpr_emit_EmitExprOps_vtable;
+extern const struct emit_EmitArgTempOps_vtbl ct_emit_ct_EmitArgTemp_emit_EmitArgTempOps_vtable;
+extern const struct emit_EmitInlineOps_vtbl ct_emit_ct_EmitInline_emit_EmitInlineOps_vtable;
+extern const struct emit_EmitExprKindOps_vtbl ct_emit_ct_EmitExprKind_emit_EmitExprKindOps_vtable;
+extern const struct emit_EmitCallOps_vtbl ct_emit_ct_EmitCall_emit_EmitCallOps_vtable;
+extern const struct emit_EmitCallTailOps_vtbl ct_emit_ct_EmitCallTail_emit_EmitCallTailOps_vtable;
+extern const struct emit_EmitTryOps_vtbl ct_emit_ct_EmitTry_emit_EmitTryOps_vtable;
+extern const struct emit_EmitStmtDeclOps_vtbl ct_emit_ct_EmitStmtDecl_emit_EmitStmtDeclOps_vtable;
+extern const struct emit_EmitFuncOps_vtbl ct_emit_ct_EmitFunc_emit_EmitFuncOps_vtable;
+extern const struct emit_EmitControlOps_vtbl ct_emit_ct_EmitControl_emit_EmitControlOps_vtable;
+extern const struct emit_EmitStmtMiscOps_vtbl ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_vtable;
+extern const struct emit_EmitMatchOps_vtbl ct_emit_ct_EmitMatch_emit_EmitMatchOps_vtable;
+extern const struct emit_EmitRecipeOps_vtbl ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_vtable;
+extern const struct emit_EmitClosureOps_vtbl ct_emit_ct_EmitClosure_emit_EmitClosureOps_vtable;
+extern const struct emit_EmitNodeOps_vtbl ct_emit_ct_EmitNode_emit_EmitNodeOps_vtable;
+extern const struct emit_EmitSupportOps_vtbl ct_emit_ct_EmitSupport_emit_EmitSupportOps_vtable;
+extern const struct emit_EmitBufOps_vtbl ct_emit_EmitBuf_emit_EmitBufOps_vtable;
+
 struct emit_EmitWriters {
     int unused;
+};
+struct emit_ct_EmitSlices {
+    struct emit_ct_EmitHoist * hoist;
+    struct emit_ct_EmitCond * cond;
+    struct emit_ct_EmitInit * init;
+    struct emit_ct_EmitExpr * expr;
+    struct emit_ct_EmitArgTemp * argtemp;
+    struct emit_ct_EmitInline * inl;
+    struct emit_ct_EmitExprKind * exprkind;
+    struct emit_ct_EmitCall * call;
+    struct emit_ct_EmitCallTail * calltail;
+    struct emit_ct_EmitTry * try;
+    struct emit_ct_EmitStmtDecl * stmtdecl;
+    struct emit_ct_EmitFunc * func;
+    struct emit_ct_EmitControl * control;
+    struct emit_ct_EmitStmtMisc * misc;
+    struct emit_ct_EmitMatch * match;
+    struct emit_ct_EmitRecipe * recipe;
+    struct emit_ct_EmitClosure * closure;
+    struct emit_ct_EmitNode * node;
+    struct emit_ct_EmitSupport * support;
+};
+struct emit_ct_EmitHoist {
+    void * e;
+    const struct emit_EmitHoistOps_vtbl *__emit_emithoistops_vptr;
+};
+struct emit_ct_EmitCond {
+    void * e;
+    const struct emit_EmitCondOps_vtbl *__emit_emitcondops_vptr;
+};
+struct emit_ct_EmitInit {
+    void * e;
+    const struct emit_EmitInitOps_vtbl *__emit_emitinitops_vptr;
+};
+struct emit_ct_EmitExpr {
+    void * e;
+    int bypass_node;
+    const struct emit_EmitExprOps_vtbl *__emit_emitexprops_vptr;
+};
+struct emit_ct_EmitArgTemp {
+    void * e;
+    const struct emit_EmitArgTempOps_vtbl *__emit_emitargtempops_vptr;
+};
+struct emit_ct_EmitInline {
+    void * e;
+    const struct emit_EmitInlineOps_vtbl *__emit_emitinlineops_vptr;
+};
+struct emit_ct_EmitExprKind {
+    void * e;
+    const struct emit_EmitExprKindOps_vtbl *__emit_emitexprkindops_vptr;
+};
+struct emit_ct_EmitCall {
+    void * e;
+    const struct emit_EmitCallOps_vtbl *__emit_emitcallops_vptr;
+};
+struct emit_ct_EmitCallTail {
+    void * e;
+    const struct emit_EmitCallTailOps_vtbl *__emit_emitcalltailops_vptr;
+};
+struct emit_ct_EmitTry {
+    void * e;
+    const struct emit_EmitTryOps_vtbl *__emit_emittryops_vptr;
+};
+struct emit_ct_EmitStmtDecl {
+    void * e;
+    const struct emit_EmitStmtDeclOps_vtbl *__emit_emitstmtdeclops_vptr;
+};
+struct emit_ct_EmitFunc {
+    void * e;
+    const struct emit_EmitFuncOps_vtbl *__emit_emitfuncops_vptr;
+};
+struct emit_ct_EmitControl {
+    void * e;
+    const struct emit_EmitControlOps_vtbl *__emit_emitcontrolops_vptr;
+};
+struct emit_ct_EmitStmtMisc {
+    void * e;
+    const struct emit_EmitStmtMiscOps_vtbl *__emit_emitstmtmiscops_vptr;
+};
+struct emit_ct_EmitMatch {
+    void * e;
+    const struct emit_EmitMatchOps_vtbl *__emit_emitmatchops_vptr;
+};
+struct emit_ct_EmitRecipe {
+    void * e;
+    const struct emit_EmitRecipeOps_vtbl *__emit_emitrecipeops_vptr;
+};
+struct emit_ct_EmitClosure {
+    void * e;
+    const struct emit_EmitClosureOps_vtbl *__emit_emitclosureops_vptr;
+};
+struct emit_ct_EmitNode {
+    void * e;
+    const struct emit_EmitNodeOps_vtbl *__emit_emitnodeops_vptr;
+};
+struct emit_ct_EmitSupport {
+    void * e;
+    const struct emit_EmitSupportOps_vtbl *__emit_emitsupportops_vptr;
 };
 extern int (*emit_g_body_hook)(const char *, void *, int, int, int *, int);
 struct emit_EmitBuf {
     char * p;
     int len;
     int cap;
+    const struct emit_EmitBufOps_vtbl *__emit_emitbufops_vptr;
 };
-int ct_emit_emit_node(struct emit_Emitter *, int, int);
-int ct_emit_emit_inline(struct emit_Emitter *, int);
-int ct_emit_emit_expr(struct emit_Emitter *, int);
-int ct_emit_emit_outconv(struct emit_Emitter *, int);
-int ct_emit_emit_argtemp(struct emit_Emitter *, int);
-int ct_emit_emit_argtemp_decls(struct emit_Emitter *, int);
-int ct_emit_emit_argtemp_releases(struct emit_Emitter *, int);
-int ct_emit_emit_format(struct emit_Emitter *, int);
-int ct_emit_emit_format_stmts(struct emit_Emitter *, int, int);
-int ct_emit_emit_argtemp_stmts(struct emit_Emitter *, int, int);
-int ct_emit_argtemp_index(struct emit_Emitter *, int);
-int ct_emit_emit_type_name_dims(struct emit_Emitter *, const char *, const char *, const char *);
-int ct_emit_emit_indent(struct emit_Emitter *, int);
-int ct_emit_expr_unstable(struct emit_Emitter *, int);
-int ct_emit_hoist_rvalue(struct emit_Emitter *, int);
-int ct_emit_hoist_scan(struct emit_Emitter *, int, int);
-int ct_emit_emit_hoists(struct emit_Emitter *, int);
-int ct_emit_cond_has_hoist(struct emit_Emitter *, int);
-int ct_emit_node_mentions(struct emit_Emitter *, int, const char *);
-int ct_emit_drop_visible(struct emit_Emitter *, int);
+void ct_emit_writers_init(struct emit_Emitter *);
 struct semantics_ct_OwnHost * ct_emit_own_host(void);
 void ct_emit_own_host_init(struct emit_Emitter *);
-int ct_emit_ensure_hoist_capacity(struct emit_Emitter *, int);
-int ct_emit_ensure_into_capacity(struct emit_Emitter *, int);
-int ct_emit_ensure_stmt_hoist_capacity(struct emit_Emitter *, int);
-int ct_emit_hoist_expr(struct emit_Emitter *, int, int);
-int ct_emit_sb_rewrite_init(struct emit_Emitter *, const char *, int, int);
-int ct_emit_emit_raw_init(struct emit_Emitter *, int, const char *, const char *, int);
-int ct_emit_emit_range_init(struct emit_Emitter *, int);
-int ct_emit_emit_brace_init(struct emit_Emitter *, int);
-int ct_emit_emit_map_brace_init(struct emit_Emitter *, int);
-int ct_emit_eb_str(struct emit_EmitBuf *, const char *);
-int ct_emit_em_expr_addr(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_adtctor(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_arrow(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_assign(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_bin(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_bin_comma(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_box(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_call(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_cast(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_compound(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_deref(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_fnum(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_index(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_into(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_into_self(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_mcall(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_member(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_newobj(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_num(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_offsetof(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_opt(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_post(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_pre(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_raw(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_sizeof(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_slice_get(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_slice_index(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_slice_range(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_str(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_tern(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_try(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_unary(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_vaarg(struct emit_Emitter *, int, int);
-int ct_emit_em_expr_var(struct emit_Emitter *, int, int);
-int ct_emit_em_field_field_union(struct emit_Emitter *, int, int, int);
-int ct_emit_em_field_fields(struct emit_Emitter *, int, int, int);
-int ct_emit_em_inline_assign(struct emit_Emitter *, int, int);
-int ct_emit_em_inline_bin_comma(struct emit_Emitter *, int, int);
-int ct_emit_em_inline_decl_field(struct emit_Emitter *, int, int);
-int ct_emit_em_inline_decls(struct emit_Emitter *, int, int);
-int ct_emit_em_inline_expr(struct emit_Emitter *, int, int);
-int ct_emit_em_inline_field_bitfield(struct emit_Emitter *, int, int);
-int ct_emit_em_inline_post(struct emit_Emitter *, int, int);
-int ct_emit_em_inline_try(struct emit_Emitter *, int, int);
-int ct_emit_em_node_block(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_break(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_case(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_cont(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_decl(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_decls(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_defer(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_defer_run(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_delete(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_dowhile(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_empty(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_expr_matseq(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_expression_statement(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_for(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_foreach(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_func(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_goto(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_if(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_label(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_loop(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_match(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_matseq(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_ret(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_sassert(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_switch(struct emit_Emitter *, int, int, int);
-int ct_emit_em_node_while(struct emit_Emitter *, int, int, int);
-int ct_emit_emit_arm_conds(struct emit_Emitter *, int, int, int *);
-int ct_emit_emit_closure_arg(struct emit_Emitter *, int);
-int ct_emit_emit_closure_decl(struct emit_Emitter *, int);
-int ct_emit_emit_closure_env(struct emit_Emitter *, int);
-int ct_emit_emit_closure_fn(struct emit_Emitter *, int);
-int ct_emit_emit_closure_values(struct emit_Emitter *, int);
-int ct_emit_emit_cond_row(struct emit_Emitter *, int, const char *, const char *, int, int, int *);
-int ct_emit_emit_cond_rows(struct emit_Emitter *, int, const char *, const char *, int, int *);
 int ct_emit_emit_find_group(const char *, int, const char * *, const char * *);
-int ct_emit_emit_match_arm(struct emit_Emitter *, int, int, int, int);
-int ct_emit_emit_match_arm_ext(struct emit_Emitter *, int, int, int, int);
-int ct_emit_emit_recipe(struct emit_Emitter *, struct program_MapTable *, struct program_MapBind *, int, int, int);
-int ct_emit_emit_recipe_impl(struct emit_Emitter *, struct program_MapTable *, struct program_MapBind *, int, int, int, int *, int *);
-int ct_emit_fail_unknown_statement(struct emit_Emitter *, int);
-int ct_emit_map_actual_span(struct emit_Emitter *, int, int, int, int, int *);
-int ct_emit_map_emit_actual(struct emit_Emitter *, int, int);
-int ct_emit_map_subst_arg(struct emit_Emitter *, const char *, struct program_MapTable *, struct program_MapBind *, int *, int *);
-int ct_emit_map_visible(struct emit_Emitter *, int);
-int ct_emit_match_bind_emit(struct emit_Emitter *, int, int, int);
-int ct_emit_match_bind_one(struct emit_Emitter *, int, int, int, int);
-int ct_emit_match_bind_text(struct emit_Emitter *, int, int, int);
-int ct_emit_match_expr_emit(struct emit_Emitter *, int);
-int ct_emit_match_expr_emit_at(struct emit_Emitter *, int, int, char *, int);
-int ct_emit_em_hoist_matches(struct emit_Emitter *, int, int);
-int ct_emit_match_extended(struct emit_Emitter *, int);
 const char * ct_emit_path_base_ptr(const char *);
-int ct_emit_emit_type_name(struct emit_Emitter *, const char *, const char *);
-int ct_emit_emit_ref_arg(struct emit_Emitter *, int);
-int ct_emit_emit_value_for(struct emit_Emitter *, const char *, int);
-int ct_emit_emit_cond(struct emit_Emitter *, int);
-int ct_emit_emit_field(struct emit_Emitter *, int, int);
-int ct_emit_adt_row_for_emit(struct emit_Emitter *, const char *);
-int ct_emit_closure_var_lookup(struct emit_Emitter *, const char *);
-int ct_emit_eb_int(struct emit_EmitBuf *, int);
-int ct_emit_eb_put(struct emit_EmitBuf *, const char *, int);
-int ct_emit_eb_row(struct emit_EmitBuf *, int, const char *, const char *, int);
-int ct_emit_eb_rows(struct emit_EmitBuf *, int, const char *, const char *, int);
-int ct_emit_em_try_stmts(struct emit_Emitter *, int, int, char *, int);
-int ct_emit_ensure_reach(struct emit_Emitter *, int);
-int ct_emit_map_actual_slots(struct emit_Emitter *, int);
 const char * ct_emit_map_copy_brackets(struct emit_Emitter *, const char *);
 const char * ct_emit_map_param_type_text(struct emit_Emitter *, struct program_MapTable *, struct program_MapBind *, int);
+int ct_emit_emit_expr(struct emit_Emitter *, int);
+int ct_emit_emit_field(struct emit_Emitter *, int, int);
+int ct_emit_emit_hoists(struct emit_Emitter *, int);
+int ct_emit_emit_indent(struct emit_Emitter *, int);
+int ct_emit_emit_node(struct emit_Emitter *, int, int);
 const char * ct_emit_emit_overload_suffix(struct emit_Emitter *, int, int);
-int ct_emit_unit_has_drop_impl(struct emit_Emitter *, int, int);
+int ct_emit_emit_range_init(struct emit_Emitter *, int);
+int ct_emit_emit_raw_init(struct emit_Emitter *, int, const char *, const char *, int);
+int ct_emit_emit_type_name(struct emit_Emitter *, const char *, const char *);
+int ct_emit_emit_type_name_dims(struct emit_Emitter *, const char *, const char *, const char *);
+int ct_emit_ensure_reach(struct emit_Emitter *, int);
+int ct_emit_hoist_rvalue(struct emit_Emitter *, int);
+int ct_emit_node_mentions(struct emit_Emitter *, int, const char *);
 
 #endif
