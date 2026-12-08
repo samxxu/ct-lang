@@ -133,8 +133,8 @@ S3 `main.c`/`ct_runtime.c`/`ct_runtime.h`；S4 `greeter.c`/`Vec.c`/`String.c`/
 - `test/ast/p88_emit.sh`：缺失 `N_NUM` 分支的变异正则从自由函数调用改为
   `g_slices.exprkind->em_expr_num(…)`；切片清单仍 76、95 语料逐字节。
 - `docs/history/p88_metrics.md`：`emitter_after` 1734→**1735**、
-  `emitted_after` 159932→**163241**（+3309：对象 vtable/转发/注入）；
-  `p88_metrics` 9/0。
+  `emitted_after` 159932→**164863**（S1 +3309 / S2 +1622：对象 vtable/
+  转发/注入）；`p88_metrics` 9/0。
 - `test/ast/test25_unit_emitter.c`：`em_expr_num` 不再导出，改为经
   `writers_init` + `emit_expr` 分派进入（N_NUM），3 个 harness 15/10/8
   项全过。
