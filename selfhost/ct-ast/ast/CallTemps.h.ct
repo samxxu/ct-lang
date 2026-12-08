@@ -57,14 +57,6 @@ pub struct CallTemps {
 
 static struct CallTemps g_calltemps;
 
-pub int  calltemps_nargtemp(void);
-pub void calltemps_set_nargtemp(int v);
-pub int  calltemps_noutconv(void);
-pub void calltemps_set_noutconv(int v);
-pub struct ct_ArgTemp *calltemps_argtemp_at(int i);
-pub struct ct_OutConv *calltemps_outconv_at(int i);
-pub void calltemps_reset(void);
-
 pub int calltemps_nargtemp(void)
 {
     return g_calltemps.nargtemp;

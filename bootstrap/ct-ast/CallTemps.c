@@ -350,37 +350,37 @@ struct ast_ct_OutConv * ct_ast_calltemps_outconv_at(int);
 void ct_ast_calltemps_reset(void);
 static struct ast_CallTemps ast_g_calltemps;
 
-/* selfhost/ct-ast/ast/CallTemps.h.ct:68 */
+/* selfhost/ct-ast/ast/CallTemps.h.ct:60 */
 int ct_ast_calltemps_nargtemp(void) {
     return ast_g_calltemps.nargtemp;
 }
-/* selfhost/ct-ast/ast/CallTemps.h.ct:73 */
+/* selfhost/ct-ast/ast/CallTemps.h.ct:65 */
 void ct_ast_calltemps_set_nargtemp(int v) {
     ast_g_calltemps.nargtemp = v;
 }
-/* selfhost/ct-ast/ast/CallTemps.h.ct:78 */
+/* selfhost/ct-ast/ast/CallTemps.h.ct:70 */
 int ct_ast_calltemps_noutconv(void) {
     return ast_g_calltemps.noutconv;
 }
-/* selfhost/ct-ast/ast/CallTemps.h.ct:83 */
+/* selfhost/ct-ast/ast/CallTemps.h.ct:75 */
 void ct_ast_calltemps_set_noutconv(int v) {
     ast_g_calltemps.noutconv = v;
 }
-/* selfhost/ct-ast/ast/CallTemps.h.ct:88 */
+/* selfhost/ct-ast/ast/CallTemps.h.ct:80 */
 struct ast_ct_ArgTemp * ct_ast_calltemps_argtemp_at(int i) {
     if (((i < 0) || (i >= 512)))     {
         return (struct ast_ct_ArgTemp *)(0);
     }
     return (&ast_g_calltemps.argtemp[i]);
 }
-/* selfhost/ct-ast/ast/CallTemps.h.ct:94 */
+/* selfhost/ct-ast/ast/CallTemps.h.ct:86 */
 struct ast_ct_OutConv * ct_ast_calltemps_outconv_at(int i) {
     if (((i < 0) || (i >= 32)))     {
         return (struct ast_ct_OutConv *)(0);
     }
     return (&ast_g_calltemps.outconv[i]);
 }
-/* selfhost/ct-ast/ast/CallTemps.h.ct:100 */
+/* selfhost/ct-ast/ast/CallTemps.h.ct:92 */
 void ct_ast_calltemps_reset(void) {
     ast_g_calltemps.noutconv = 0;
     ast_g_calltemps.nargtemp = 0;
