@@ -275,9 +275,11 @@ fi
 if python3 - "selfhost/ct-ast/emit/EmitWriters.h.ct" "$tmp/mut/EmitWriters.h.ct" <<'PY'
 import re, sys, os
 src = open(sys.argv[1], encoding="utf-8").read()
-pat = re.compile(r"            NodeKind\.NK_NUM\(\) => \{\n"
-                 r"                return em_expr_num\(self, n, N_NUM\);\n"
-                 r"            \}\n")
+# REF-3 O6: the arm now calls the `ct_EmitExprKind` method through the
+# writer composition record; the deletion still has to take the arm away.
+pat = re.compile(r"[ \t]*NodeKind\.NK_NUM\(\) => \{\n"
+                 r"[ \t]*return g_slices\.exprkind->em_expr_num\(\s*n, N_NUM\);\n"
+                 r"[ \t]*\}\n")
 if not pat.search(src):
     raise SystemExit("the N_NUM arm is missing")
 os.makedirs(os.path.dirname(sys.argv[2]), exist_ok=True)

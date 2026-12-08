@@ -6,9 +6,9 @@
 > 探针：`p88_emit`（切片清单 + 变异自测 + 66 语料逐字节）、`p88_fixpoint`（2/3 轮）、
 > `p88_metrics`（本文数字复算）。原始输出见 [test/probes/p88_evidence.txt](../../test/probes/p88_evidence.txt)。
 
-<!-- p88-metrics: emitter_before=8876 emitter_after=1734 total_slices=76 expr_slices=34
+<!-- p88-metrics: emitter_before=8876 emitter_after=1735 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=159932 io_cap=4096
+     emitted_before=49115 emitted_after=163241 io_cap=4096
      (W6 fn cap `emit_impls` 532→193 + `emit_impls_trait_rows` 207 /
       `emit_impls_inherent_rows` 149 后复测：发射 C 138517 -> 138542
       （+25：两个 static 阶段头/尾）；79 用户语料逐字节、25 goldens 与
@@ -1336,4 +1336,14 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   bridge、`.abi.c` wrapper / `ct_<Trait>Obj` tag dispatch 与 `.abi.h` 合并排序
   使发射 C **151969 → 153182 → 155101**（本阶段 +1919，含新 `program/AbiPlan`
   单元与两个 writer 单元的分支）。无 `ABI` 方法时 `.abi.h` 与发射 C 逐字节不变；
+  切片清单仍为 76。
+
+- **REF-3 O6 S1（EmitWriters writer 子对象化）后的 live 校准**：7.6k 行递归簇
+  的 150 个 `struct Emitter *` 自由函数收进 19 个 `ct_Emit*` 子对象（窄 trait +
+  `ct_EmitSlices` 单例组合记录），`g_oc_bypass_node` 归 `ct_EmitExpr`，
+  `EmitBuf` 持有 `EmitBufOps`；自由函数只剩 36 个已标 `ct-free:` 的跨单元
+  入口、`ct_OwnHost` 回调与纯分类器。只改编译器自身源码，发射 C
+  **159932 → 163241**（+3309：对象 vtable、方法转发与注入）；`Emitter.h.ct`
+  **1734 → 1735**（+1：`ct_emit_bind` 里的 `writers_init` 注入）。用户语料
+  逐字节（12 产物 sha256、L31-14 诊断 transcript）、自举与 seed 两轮不变，
   切片清单仍为 76。

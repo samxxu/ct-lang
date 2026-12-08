@@ -5,9 +5,10 @@
  * `emit_map_clean_type_text` and `emit_map_recipe_callee_text`
  * are the pool-text helpers the static-map path uses (SH-94 S1 moved them to
  * EmitterMapText; S1a-0 C2p-8 removed their fixed 160-byte output rows);
- * v1-PH-2 S8 tail moved `em_expr_num` to `EmitExpr.h.ct`; it is now a `pub`
- * free function (`ct_emit_em_expr_num` in the emitted C), so the harness
- * calls the exported symbol and links `EmitExpr.o` instead of including it.
+ * REF-3 O6 moved `em_expr_num` behind the `ct_EmitExprKind` writer object, so
+ * the harness enters through the exported `emit_expr` dispatcher (the same
+ * path a real expression takes) after `ct_emit_writers_init` injects the
+ * writer objects; `EmitWriters.o` is linked normally.
  * `Emitter.c` is still included for `emit_g_emit` (the L0 test/unit
  * recipe). The harness only touches the two fields each helper reads
  * (`arena`, `out`), never the build driver.
@@ -24,6 +25,8 @@
 #include "Arena.c"
 
 #include "Emitter.c"
+
+#include "EmitWriters.h"
 
 static int g_checks;
 static int g_failed;
@@ -73,9 +76,14 @@ int main(void)
     }
 
     /* ---- em_expr_num: value followed by the normalised suffix ---- */
+    /* REF-3 O6: `ct_emit_writers_init` is the injection point the writer
+       objects need; `emit_expr` then dispatches N_NUM (8, the
+       `EmitWriters.h.ct` define) to the `ct_EmitExprKind` slice. */
+    ct_emit_writers_init(&em);
+    nodes[0].kind = 8;              /* N_NUM */
     nodes[0].num = 42;
     nodes[0].text = "UL";
-    if (ct_emit_em_expr_num(&em, 0, 0) != 0) {
+    if (ct_emit_emit_expr(&em, 0) != 0) {
         printf("  FAIL em_expr_num returned non-zero\n");
         g_failed++;
     } else {

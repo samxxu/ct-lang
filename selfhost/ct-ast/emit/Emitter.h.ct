@@ -1444,6 +1444,7 @@ void ct_emit_bind(void *arena, void *sym, void *ty, void *lex,
     g_emit.view.self_trim = 0;
     g_emit.view.user_trim = 0;
     own_host_init(&g_emit);
+    writers_init(&g_emit);
     semantics::sb_clear(own_host());
 }
 

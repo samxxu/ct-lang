@@ -173,7 +173,8 @@ def free_functions(code):
     names = []
     for o, c, head in top_blocks(code):
         body = head.strip()
-        if re.match(r"(?:pub\s+)?(struct|union|enum|trait)\b", body):
+        if re.match(r"(?:pub\s+)?(struct|union|enum|trait)\b", body) \
+                and not re.search(r"\)\s*$", body):
             continue
         if re.search(r"\bimpl\b", body):
             continue
@@ -189,7 +190,7 @@ def trait_methods(code, trait):
     if not m:
         return None
     body = m.group(1)
-    return re.findall(r"(?m)^\s*(?:[A-Za-z_][\w ]*?\s+)?([A-Za-z_]\w*)\s*\(", body)
+    return re.findall(r"(?m)^\s*[\w\s\*]*?\b([A-Za-z_]\w*)\s*\(", body)
 
 
 def near_tag(src, name, tag):
@@ -255,7 +256,7 @@ OBJECTS = [
         "argtemp_index", "emit_argtemp_decls", "emit_argtemp_releases",
         "emit_argtemp", "emit_argtemp_stmts", "emit_format_stmts",
         "emit_format"]),
-    ("ct_EmitInline", "EmitInlineOps", "inline", [
+    ("ct_EmitInline", "EmitInlineOps", "inl", [
         "emit_field", "emit_inline", "em_field_field_union",
         "em_field_fields", "em_inline_assign", "em_inline_bin_comma",
         "em_inline_decl_field", "em_inline_decls", "em_inline_expr",
@@ -268,8 +269,8 @@ OBJECTS = [
         "em_expr_into", "em_expr_into_self", "em_expr_member",
         "em_expr_newobj", "em_expr_num", "em_expr_offsetof",
         "em_expr_opt", "em_expr_post", "em_expr_pre", "em_expr_raw",
-        "em_expr_sizeof", "em_expr_str", "em_expr_tern",
-        "em_expr_unary", "em_expr_vaarg", "em_expr_var"]),
+        "em_expr_sizeof", "em_expr_tern",
+        "em_expr_unary", "em_expr_vaarg"]),
     ("ct_EmitCall", "EmitCallOps", "call", [
         "em_expr_call", "em_expr_mcall", "em_mc_own_args",
         "em_mc_aux5", "em_mc_aux12", "em_mc_aux6"]),
@@ -306,8 +307,17 @@ OBJECTS = [
         "emit_node", "ensure_reach", "fail_unknown_statement"]),
     ("ct_EmitSupport", "EmitSupportOps", "support", [
         "emit_overload_suffix", "node_mentions", "unit_has_drop_impl",
-        "drop_visible", "adt_row_for_emit", "closure_var_lookup"]),
+        "drop_visible", "adt_row_for_emit", "closure_var_lookup",
+        "em_expr_str", "em_expr_var"]),
 ]
+
+# The cross-unit entries that stay free functions (thin facades the other emit
+# units already call); a method name may appear here.
+FACADES = set([
+    "emit_expr", "emit_field", "emit_hoists", "emit_indent", "emit_node",
+    "emit_overload_suffix", "emit_range_init", "emit_raw_init",
+    "emit_type_name", "emit_type_name_dims", "ensure_reach",
+    "hoist_rvalue", "node_mentions"])
 
 # The only free functions the unit may keep, after the writers above became
 # methods. Every one has a reason; the fixture checks the tag on the source.
@@ -319,7 +329,7 @@ EXPECTED_FREE = set(
      "oh_view_ret", "oh_text_has_word", "oh_life_needs_handle_guard",
      "oh_is_builtin_box",
      # the one host object and its injection entry
-     "own_host", "own_host_init",
+     "own_host", "own_host_init", "writers_init",
      # entries other emit units already call (thin facades in this unit)
      "emit_expr", "emit_field", "emit_hoists", "emit_indent", "emit_node",
      "emit_overload_suffix", "emit_range_init", "emit_raw_init",
@@ -396,7 +406,7 @@ def scan_stage1():
                 ", ".join(missing[:6]))
         else:
             ok("%s declares its %d methods" % (trait, len(methods)))
-        still_free = [n for n in methods if n in defs]
+        still_free = [n for n in methods if n in defs and n not in FACADES]
         if still_free:
             bad("%s methods are no longer free functions" % struct,
                 ", ".join(still_free[:6]))
@@ -439,7 +449,8 @@ def scan_stage1():
     for name in sorted(got):
         if name.startswith("oh_"):
             tag = "callback"
-        elif name in ("own_host", "own_host_init") or name in (
+        elif name in ("own_host", "own_host_init",
+                      "writers_init") or name in (
                 "emit_expr", "emit_field", "emit_hoists", "emit_indent",
                 "emit_node", "emit_overload_suffix", "emit_range_init",
                 "emit_raw_init", "emit_type_name", "emit_type_name_dims",

@@ -89,7 +89,7 @@ fi
 # J2: the two emit points now write `ct_str_alloc(`.
 if ( cd "$root" && grep -q 'const char \*lit = "ct_str_alloc("' \
         selfhost/ct-ast/lir/LowerTypes.h.ct ) \
-   && ( cd "$root" && grep -q 'fputs("ct_str_alloc(", self->env.out);' \
+   && ( cd "$root" && grep -qE 'fputs\("ct_str_alloc\(", [A-Za-z_][A-Za-z0-9_]*->env\.out\);' \
         selfhost/ct-ast/emit/EmitWriters.h.ct ); then
     ok "two emit points write ct_str_alloc("
 else
