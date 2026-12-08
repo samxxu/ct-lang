@@ -1,0 +1,3 @@
+# REF-4 R4-4 per-unit elision ledger (red batches append one row).
+# unit	dup_pub removed	dup_pub_sigdiff removed	declarations removed	removed names	kept forward references
+selfhost/ct-ast/build/CcCommand.h.ct	1	0	1	cc_compose	
