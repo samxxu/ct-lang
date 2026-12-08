@@ -1,0 +1,3 @@
+import impl;
+
+pub int answer(void) { return 0; }

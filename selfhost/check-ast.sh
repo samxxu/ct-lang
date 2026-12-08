@@ -1671,6 +1671,16 @@ else
     bad "PH-73-R2 abi" "$(sed -n '1,8p' "$work/p73abi.out")"
 fi
 
+# v1-PH-4 S4: the trait-method C ABI adapter (`--lib`): A/B fixtures, the
+# ABI-pub reuse, a cross-unit definition, and the D-055 D8 negative set. The
+# probe compiles, links and runs each C consumer against the archive.
+sh test/ast/abi_adapter.sh "$work/ct-ast" >"$work/abiadapter.out" 2>&1
+if [ $? -eq 0 ]; then
+    ok "v1-PH-4 S4 abi adapter (A/B, pub, cross-unit, negatives)"
+else
+    bad "v1-PH-4 S4 abi adapter" "$(tail -n 8 "$work/abiadapter.out" | tr '\n' ' ')"
+fi
+
 sh test/ast/p73_docs.sh "$work/ct-ast" >"$work/p73docs.out" 2>&1
 if [ $? -eq 0 ]; then
     ok "PH-73-R3 docs (field visibility)"

@@ -1,0 +1,32 @@
+/* v1-PH-4 S4 fixture: ABI methods are the only export set (no pub free function).
+   No project free function: the ABI method set is itself the export set. */
+
+pub trait Step {
+    int step(int n);
+}
+
+pub struct Counter {
+    int n;
+}
+
+impl Counter {
+    ABI static struct Counter *new(int n)
+    {
+        struct Counter *p = malloc(sizeof(struct Counter));
+        if (!p) return 0;
+        p->n = n;
+        return p;
+    }
+
+    ABI static void free(struct Counter *p)
+    {
+        free(p);
+    }
+}
+
+impl Step for Counter {
+    ABI int step(int n)
+    {
+        return self.n + n;
+    }
+}

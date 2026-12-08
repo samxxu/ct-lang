@@ -1,0 +1,19 @@
+/* v1-PH-4 S4 fixture: the ABI methods live in an imported unit, not the root.
+   Their bridges are written into this unit; `.abi.c` stays project-level. */
+
+pub struct C {
+    pub int n;
+}
+
+impl C {
+    ABI static struct C *new(int n)
+    {
+        /* A static pool keeps this fixture free of a heap-leak diagnostic
+           under `ct check --types` (p69/fp scans every import-bearing unit). */
+        static struct C one;
+        one.n = n;
+        return &one;
+    }
+    ABI static void free(struct C *p) { (void)p; }
+    ABI int get() { return self.n; }
+}

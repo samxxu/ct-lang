@@ -1,0 +1,44 @@
+/* v1-PH-4 S4 fixture B: two implementations of one trait, so the generated
+   surface adds the opaque `ct_StepObj` tag dispatch. */
+
+pub trait Step {
+    int step(int n);
+}
+
+pub struct Counter {
+    int n;
+}
+
+pub struct Other {
+    int n;
+}
+
+impl Counter {
+    ABI static struct Counter *new(int n)
+    {
+        struct Counter *p = malloc(sizeof(struct Counter));
+        if (!p) return 0;
+        p->n = n;
+        return p;
+    }
+    ABI static void free(struct Counter *p) { free(p); }
+}
+
+impl Step for Counter {
+    ABI int step(int n) { return self.n + n; }
+}
+
+impl Other {
+    ABI static struct Other *new(int n)
+    {
+        struct Other *p = malloc(sizeof(struct Other));
+        if (!p) return 0;
+        p->n = n;
+        return p;
+    }
+    ABI static void free(struct Other *p) { free(p); }
+}
+
+impl Step for Other {
+    ABI int step(int n) { return self.n * n; }
+}

@@ -1,0 +1,18 @@
+/* v1-PH-4 S4 fixture: `ABI pub` reuses the existing `<Type>_<method>` symbol
+   (no bridge, no wrapper, no `.abi.c`). */
+
+pub struct C {
+    pub int n;
+}
+
+impl C {
+    ABI pub static struct C *make(int n)
+    {
+        struct C *p = malloc(sizeof(struct C));
+        if (!p) return 0;
+        p->n = n;
+        return p;
+    }
+    ABI pub int get() { return self.n; }
+    pub static void free(struct C *p) { free(p); }
+}
