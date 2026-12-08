@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1735 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=163241 io_cap=4096
+     emitted_before=49115 emitted_after=164863 io_cap=4096
      (W6 fn cap `emit_impls` 532→193 + `emit_impls_trait_rows` 207 /
       `emit_impls_inherent_rows` 149 后复测：发射 C 138517 -> 138542
       （+25：两个 static 阶段头/尾）；79 用户语料逐字节、25 goldens 与
@@ -1347,3 +1347,12 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   **1734 → 1735**（+1：`ct_emit_bind` 里的 `writers_init` 注入）。用户语料
   逐字节（12 产物 sha256、L31-14 诊断 transcript）、自举与 seed 两轮不变，
   切片清单仍为 76。
+
+- **REF-3 O6 S2（Module 自由函数宿主对象化）后的 live 校准**：`build/Module.h.ct`
+  的 63 个 `module_*`/`mod_*`/`br_*`/`pkgroot_*` 自由函数收进 9 个 `ct_Module*`
+  子对象（窄 trait + `g_mslices` 单例组合记录），6 个文件级 `g_*`
+  （`g_module_legacy_*`、`g_pkgroot_*`、`g_units`）清除；自由函数只剩 17 个
+  跨单元 facade / C ABI 入口 / 纯回调。发射 C **163241 → 164863**（+1622：
+  对象 vtable、方法转发与注入）；`Emitter.h.ct` 1735 不变。用户语料逐字节
+  （12 产物 sha256、L31-14 诊断 transcript）、自举与 seed 两轮不变，切片清单
+  仍为 76。

@@ -347,43 +347,41 @@ FREE_TAGS = ("entry", "pure", "callback")
 # (struct, trait, slices field, methods). `br_status_code` stays free (it is a
 # pure status decoder and tools/b4_layout_check pins it as `kind == "free"`).
 MODULE_OBJECTS = [
+    # the method names drop the redundant `module_`/`mod_` facade prefix; the
+    # free facade keeps the old spelling for the cross-unit callers.
     ("ct_ModulePaths", "ModulePathOps", "paths", [
         "pkgroot_note_builtin", "pkgroot_under", "pkgroot_manifest_at",
         "pkgroot_parent", "pkgroot_cwd", "pkgroot_core",
         "builtin_provenance_root", "pkgroot_for", "src_validate",
         "ct_shim_ambiguity", "ct_map_row_live", "ct_unit_shadow_skip",
-        "module_c_boundary_for", "module_leaks_for", "module_cycle_check",
-        "module_io_header_mask_tail", "module_io_first_line",
-        "module_io_call_count", "module_io_first_name"]),
+        "c_boundary_for", "leaks_for", "cycle_check",
+        "io_header_mask_tail", "io_first_line", "io_call_count",
+        "io_first_name"]),
     ("ct_ModuleScan", "ModuleScanOps", "scan", [
-        "module_lib_scan", "module_find_builtin", "module_is_builtin_unit",
-        "module_base_name", "module_path_dir", "module_resolve_import",
-        "module_scan_forward_type_aliases", "module_src_declares_Box",
-        "module_src_wants_Box", "module_inputs_want_Box"]),
+        "lib_scan", "find_builtin", "is_builtin_unit", "base_name",
+        "path_dir", "resolve_import", "scan_forward_type_aliases",
+        "src_declares_Box", "src_wants_Box", "inputs_want_Box"]),
     ("ct_ModuleLayout", "ModuleLayoutOps", "layout", [
-        "module_assign_layout_owners", "module_inst_layout_owner",
-        "module_struct_header_form", "module_inst_header_form",
-        "module_check_drop_visibility", "module_check_ns_dir",
-        "module_keep_digest", "module_cache_key_of"]),
+        "assign_layout_owners", "inst_layout_owner", "struct_header_form",
+        "inst_header_form", "check_drop_visibility", "check_ns_dir",
+        "keep_digest", "cache_key_of"]),
     ("ct_ModuleUnits", "ModuleUnitsOps", "units", [
-        "mod_emit_bind", "mod_lu_register", "mod_lu_shadow_warn",
-        "mod_ensure_unit_capacity", "mod_ensure_incdir_capacity",
-        "mod_ensure_unit_dep_capacity", "mod_io_header_mask",
-        "mod_builtin_slot", "mod_builtin_live_for", "mod_write_unit_header",
-        "mod_emit_unit", "ct_pkg_ns_clash", "mod_visible_alias_reaches"]),
+        "emit_bind", "lu_register", "lu_shadow_warn", "ensure_unit_capacity",
+        "ensure_incdir_capacity", "ensure_unit_dep_capacity",
+        "io_header_mask", "builtin_slot", "builtin_live_for",
+        "write_unit_header", "emit_unit", "ct_pkg_ns_clash"]),
     ("ct_ModuleCc", "ModuleCcOps", "cc", [
-        "module_cc_options", "module_cc_options_free", "module_br_cstd"]),
+        "cc_options", "cc_options_free", "br_cstd"]),
     ("ct_ModuleOptions", "ModuleOptionsOps", "options", [
-        "module_br_options", "br_opt_switch", "br_opt_arg", "br_opt_one",
-        "module_br_file_ok"]),
+        "br_options", "br_opt_switch", "br_opt_arg", "br_opt_one",
+        "br_file_ok"]),
     ("ct_ModuleBuild", "ModuleBuildOps", "build", [
-        "module_br_lib", "module_br_amalgam"]),
+        "br_lib", "br_amalgam"]),
     ("ct_ModuleLoad", "ModuleLoadOps", "load", [
-        "module_br_prepare", "module_br_load_builtin",
-        "module_br_load_inputs", "module_br_emit", "module_br_cache"]),
+        "br_prepare", "br_load_builtin", "br_load_inputs", "br_emit",
+        "br_cache"]),
     ("ct_ModuleFinish", "ModuleFinishOps", "finish", [
-        "module_br_trim_builtin", "module_br_copy_shim",
-        "module_br_ar_objects", "module_br_finish"]),
+        "br_trim_builtin", "br_copy_shim", "br_ar_objects", "br_finish"]),
 ]
 
 MODULE_FACADES = set([
@@ -396,7 +394,8 @@ MODULE_FACADES = set([
 # file-level state is gone.
 MODULE_FREE = MODULE_FACADES | set([
     "ct_module_bind", "ct_module_free_flags", "ct_module_io_mask",
-    "module_get", "br_status_code"])
+    "module_get", "br_status_code", "mod_visible_alias_reaches",
+    "module_slices_init"])
 
 MODULE_GLOBALS_GONE = [
     "g_module_legacy_env_warned", "g_module_legacy_path_warned",
@@ -624,7 +623,8 @@ def scan_stage2():
                 ", ".join(missing[:6]))
         else:
             ok("%s declares its %d methods" % (trait, len(methods)))
-        still_free = [n for n in methods if n in defs]
+        still_free = [n for n in methods if n in defs
+                      and n not in MODULE_FACADES]
         if still_free:
             bad("%s methods are no longer free functions" % struct,
                 ", ".join(still_free[:6]))
