@@ -352,7 +352,7 @@ struct build_UnitGraph {
     struct program_Unit * units;
     int n;
 };
-int ct_build_unitgraph_reaches(struct build_UnitGraph *, int, int);
 int ct_build_unitgraph_cache_order(struct build_UnitGraph *, int, int *, int *, int *);
+int ct_build_unitgraph_reaches(struct build_UnitGraph *, int, int);
 
 #endif

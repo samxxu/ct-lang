@@ -26,7 +26,6 @@ pub struct UnitGraph {
     int n;
 };
 
-pub int unitgraph_reaches(struct UnitGraph *g, int from, int to);
 pub int unitgraph_cache_order(struct UnitGraph *g, int u, int *state, int *order,
                               int *n);
 

@@ -344,10 +344,10 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-int ct_build_unitgraph_reaches(struct build_UnitGraph *, int, int);
 int ct_build_unitgraph_cache_order(struct build_UnitGraph *, int, int *, int *, int *);
+int ct_build_unitgraph_reaches(struct build_UnitGraph *, int, int);
 
-/* selfhost/ct-ast/build/UnitGraph.h.ct:37 */
+/* selfhost/ct-ast/build/UnitGraph.h.ct:36 */
 int ct_build_unitgraph_reaches(struct build_UnitGraph * g, int from, int to) {
     char * reach;
     int d;
@@ -394,7 +394,7 @@ int ct_build_unitgraph_reaches(struct build_UnitGraph * g, int from, int to) {
     free(reach);
     return seen;
 }
-/* selfhost/ct-ast/build/UnitGraph.h.ct:73 */
+/* selfhost/ct-ast/build/UnitGraph.h.ct:72 */
 int ct_build_unitgraph_cache_order(struct build_UnitGraph * g, int u, int * state, int * order, int * n) {
     int k;
     if ((((!g) || (u < 0)) || (u >= g->n)))     {
