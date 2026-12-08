@@ -29,7 +29,7 @@ import build::UnitGraph;
 import build::BuiltinLayer;
 import program::RunOptions;
 import program::Program;
-import build::RuntimeAmalgam;
+import build::AmalgamWriter;
 import build::CcCommand;
 import program::MapTable;
 import build::Cache;
@@ -1053,7 +1053,7 @@ impl ModuleOps for Module {
        re-emits every built-in unit: its product depends on the whole program,
        not on its own source, and the keep set never enters a cache key.
 
-       The closure itself is RuntimeAmalgam's SH-133 pass (one rule for
+       The closure itself is AmalgamWriter's SH-133 pass (one rule for
        functions, methods, prototypes and vtable slots); the multi-unit fixed
        point there resolves cross-unit reaches such as
        `ct_String_println -> ct_str_view`. */

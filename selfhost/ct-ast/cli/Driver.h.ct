@@ -31,7 +31,7 @@ import semantics::Memory;
 import lex::Lexer;
 import lex::TokenStream;
 import build::Module;
-import build::RuntimeAmalgam;
+import build::AmalgamWriter;
 import grammar::Parser;
 import grammar::Mem2Writes;
 import symbols::Symbols;

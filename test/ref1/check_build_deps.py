@@ -5,7 +5,7 @@ S5 moved every symbols/ast/source/diag use out of `build/Module` but kept
 `build/module.toml` at 11 deps: the remaining build units still imported
 source/grammar/lex/symbols/ast/diag.  S6 finishes the cut:
 
-  * `Cache` / `CcCommand` / `RuntimeAmalgam` / `ModuleBoundary` reach the
+  * `Cache` / `CcCommand` / `AmalgamWriter` / `ModuleBoundary` reach the
     `source` helpers through `program/BuildApi.h.ct` instead;
   * `ParseBoundary` moves to `semantics/ParseBoundary.h.ct` (semantics owns
     the grammar/source deps) and Module calls it through the semantics dep;
@@ -34,7 +34,7 @@ ALLOWED = {"build"} | set(TARGET_DEPS)
 IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_]+)::", re.M)
 
 # The four units whose source use moved to program/BuildApi.
-API_UNITS = ["Cache.h.ct", "CcCommand.h.ct", "RuntimeAmalgam.h.ct",
+API_UNITS = ["Cache.h.ct", "CcCommand.h.ct", "AmalgamWriter.h.ct",
              "ModuleBoundary.h.ct"]
 # The unit that changes owner.
 MOVED = "ParseBoundary.h.ct"

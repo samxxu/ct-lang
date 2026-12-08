@@ -7,7 +7,7 @@ M0 of the O2 plan (`docs/planning/ref3-o2-amalgam-design.md`). Two jobs:
                 state (4 output sections, 3 write-once tables, userrefs),
                 `ct_amal_buf`/`ct_amal_list` are collaborator objects,
                 `ct_AmalgamTrim`/`ct_tr_names` own the SH-133 trim pass, the
-                empty `RuntimeAmalgam { int unused; }` shell is gone, and the
+                empty `RuntimeAmalgam { int unused; }` shell is gone (unit renamed), and the
                 13 `pub ct_amalgam_*` C ABI signatures are unchanged.  The
                 free-function residue must be exactly the 13 `ffi` adapters
                 plus the tagged `pure` text helpers (free_fn_check is not
@@ -47,7 +47,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-UNIT = os.path.join(ROOT, "selfhost", "ct-ast", "build", "RuntimeAmalgam.h.ct")
+UNIT = os.path.join(ROOT, "selfhost", "ct-ast", "build", "AmalgamWriter.h.ct")
 
 FAILS = []
 PASSES = 0
@@ -356,7 +356,7 @@ def structure(stage):
         else:
             ok("ct_amal_buf has its sink/file methods")
         lst = methods_of(funcs, "ct_amal_list")
-        for needed in ("add", "dispose", "has_name", "has_text", "has_pp",
+        for needed in ("add", "dispose", "has_name", "decl_seen", "has_text",
                        "has_tag"):
             if needed not in lst:
                 bad("ct_amal_list method `%s` exists" % needed)

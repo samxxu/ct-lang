@@ -145,9 +145,9 @@ def direct_reads(units, fields):
     selfread = re.compile(r"\bself\s*->\s*(%s)\b(?![.\w])" % names)
     hits = []
     for u in units:
-        # `build/RuntimeAmalgam.h.ct` names its merge context `m`; that `m` is
+        # `build/AmalgamWriter.h.ct` names its merge context `m`; that `m` is
         # a `ct_amal_merge` with a `decls` list of its own, not a TModule.
-        if u.rel.endswith(os.path.join("build", "RuntimeAmalgam.h.ct")):
+        if u.rel.endswith(os.path.join("build", "AmalgamWriter.h.ct")):
             continue
         for m in plain.finditer(u.code):
             hits.append("%s: m->%s" % (u.rel, m.group(1)))

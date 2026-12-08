@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 范围 | `selfhost/ct-ast/build/RuntimeAmalgam.h.ct`（2,511 行、73 个自由函数、1 个空壳） |
+| 范围 | `selfhost/ct-ast/build/RuntimeAmalgam.h.ct`（2,511 行、73 个自由函数、1 个空壳；O2 把单元更名为 `AmalgamWriter.h.ct`） |
 | 基线 | `a27df26cf`（v1.4.0） |
 | 性质 | 纯结构重构；不改用户语法、诊断、生成 C 的字节、用户可见 C ABI |
 | 依据 | [OO 单元评审 2026-12-07](../reviews/2026-12-07-oo-unit-decomposition-review.md) §4.7 · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [O0-a 审计](ref3-o0-audit.md) |

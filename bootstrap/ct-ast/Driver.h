@@ -18,7 +18,7 @@
 #include "Lexer.h"
 #include "TokenStream.h"
 #include "Module.h"
-#include "RuntimeAmalgam.h"
+#include "AmalgamWriter.h"
 #include "Parser.h"
 #include "Mem2Writes.h"
 #include "Symbols.h"
@@ -220,7 +220,7 @@ struct build_ct_amal_buf;
 struct build_ct_amal_item;
 struct build_ct_amal_list;
 struct build_ct_amal_merge;
-struct build_RuntimeAmalgam;
+struct build_AmalgamWriter;
 struct build_ct_tr_names;
 struct build_ct_tr_item;
 struct build_ModuleBoundary;

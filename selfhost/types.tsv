@@ -320,7 +320,7 @@ build	Module	host
 build	ModuleBoundary	row
 semantics	ParseBoundary	row
 program	RunOptions	row
-build	RuntimeAmalgam	row
+build	AmalgamWriter	value
 build	UnitGraph	row
 build	ct_amal_buf	row
 build	ct_amal_item	row
@@ -328,6 +328,7 @@ build	ct_amal_list	row
 build	ct_amal_merge	row
 build	ct_tr_item	row
 build	ct_tr_names	row
+build	ct_AmalgamTrim	value
 diag	Diag	host
 diag	DiagCodeRow	row
 diag	DiagRegistry	row

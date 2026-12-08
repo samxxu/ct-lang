@@ -17,7 +17,7 @@
 #include "BuiltinLayer.h"
 #include "RunOptions.h"
 #include "Program.h"
-#include "RuntimeAmalgam.h"
+#include "AmalgamWriter.h"
 #include "CcCommand.h"
 #include "MapTable.h"
 #include "Cache.h"
@@ -222,7 +222,7 @@ struct build_ct_amal_buf;
 struct build_ct_amal_item;
 struct build_ct_amal_list;
 struct build_ct_amal_merge;
-struct build_RuntimeAmalgam;
+struct build_AmalgamWriter;
 struct build_ct_tr_names;
 struct build_ct_tr_item;
 struct build_ModuleBoundary;
