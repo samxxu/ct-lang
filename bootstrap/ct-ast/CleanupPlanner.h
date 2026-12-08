@@ -358,20 +358,20 @@ struct cli_Driver;
 struct lir_CleanupPlanner {
     int unused;
 };
-int ct_lir_lw_active_for_return(struct lir_LowerSession *, int, int, struct source_Pos);
-int ct_lir_lw_add_cleanups_to_stmt(struct lir_LowerSession *, int, struct Vec_int *);
-int ct_lir_lw_add_cleanups_to_block(struct lir_LowerSession *, int, struct Vec_int *);
-int ct_lir_lw_tail_cleanups(struct lir_LowerSession *, int, int, int);
-int ct_lir_lw_jump_cleanups(struct lir_LowerSession *, int, int, int, struct source_Pos, struct Vec_int *);
-int ct_lir_lw_return_cleanups(struct lir_LowerSession *, int, int, struct source_Pos, struct Vec_int *);
-int ct_lir_lw_sb_release_stmt(struct lir_LowerSession *, int, int, int);
-int ct_lir_lw_sb_tail(struct lir_LowerSession *, int);
-int ct_lir_lw_block_within(struct lir_LowerSession *, int, int);
 int ct_lir_lw_lir_mentions(struct lir_LowerSession *, int, const char *);
 int ct_lir_lw_func_has_cleanup(struct lir_LowerSession *, int);
 int ct_lir_lw_push_loop(struct lir_LowerSession *, int);
 int ct_lir_lw_loop_id(struct lir_LowerSession *);
 int ct_lir_lw_push_break(struct lir_LowerSession *, int);
 int ct_lir_lw_break_id(struct lir_LowerSession *);
+int ct_lir_lw_add_cleanups_to_stmt(struct lir_LowerSession *, int, struct Vec_int *);
+int ct_lir_lw_add_cleanups_to_block(struct lir_LowerSession *, int, struct Vec_int *);
+int ct_lir_lw_tail_cleanups(struct lir_LowerSession *, int, int, int);
+int ct_lir_lw_block_within(struct lir_LowerSession *, int, int);
+int ct_lir_lw_sb_release_stmt(struct lir_LowerSession *, int, int, int);
+int ct_lir_lw_jump_cleanups(struct lir_LowerSession *, int, int, int, struct source_Pos, struct Vec_int *);
+int ct_lir_lw_return_cleanups(struct lir_LowerSession *, int, int, struct source_Pos, struct Vec_int *);
+int ct_lir_lw_active_for_return(struct lir_LowerSession *, int, int, struct source_Pos);
+int ct_lir_lw_sb_tail(struct lir_LowerSession *, int);
 
 #endif

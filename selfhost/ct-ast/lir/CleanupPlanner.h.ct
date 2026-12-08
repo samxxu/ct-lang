@@ -70,28 +70,12 @@ static int lw_chain(struct LowerSession *w, int scope, int stop_scope, int stop_
 static int lw_drop_base(struct LowerSession *w, struct ct_lcleanup *c, const char **base);
 static int lw_active(struct LowerSession *w, struct ct_lcleanup *c, struct Pos srcpos,
                      int all);
-pub int lw_active_for_return(struct LowerSession *w, int block, int ret_expr,
-                                struct Pos srcpos);
 static int lw_materialise(struct LowerSession *w, Vec<int> *chain, int edge,
                           struct Pos srcpos, int all, int parent_block,
                           Vec<int> *out);
-pub int lw_add_cleanups_to_stmt(struct LowerSession *w, int sid, Vec<int> *ids);
-pub int lw_add_cleanups_to_block(struct LowerSession *w, int blk, Vec<int> *ids);
 static int lw_add_tail_to_block(struct LowerSession *w, int blk, Vec<int> *ids);
-pub int lw_tail_cleanups(struct LowerSession *w, int blk, int scope, int skip_owned);
-pub int lw_jump_cleanups(struct LowerSession *w, int block, int edge, int is_cont,
-                            struct Pos srcpos, Vec<int> *ids);
-pub int lw_return_cleanups(struct LowerSession *w, int block, int edge, struct Pos srcpos, Vec<int> *ids);
-pub int lw_sb_release_stmt(struct LowerSession *w, int i, int kind, int ind_span);
-pub int lw_sb_tail(struct LowerSession *w, int blk);
-pub int lw_block_within(struct LowerSession *w, int blk, int cand);
 pub int lw_lir_mentions(struct LowerSession *w, int eid, const char *name);
 static int lw_lir_returns(struct LowerSession *w, int eid, const char *name);
-pub int lw_func_has_cleanup(struct LowerSession *w, int func_scope);
-pub int lw_push_loop(struct LowerSession *w, int block);
-pub int lw_loop_id(struct LowerSession *w);
-pub int lw_push_break(struct LowerSession *w, int block);
-pub int lw_break_id(struct LowerSession *w);
 
 pub int lw_func_has_cleanup(struct LowerSession *w, int func_scope)
 {
