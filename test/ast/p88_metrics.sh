@@ -61,7 +61,7 @@ fi
 # inventory counts the emit units, not just the host.
 slice_srcs="selfhost/ct-ast/emit/*.h.ct"
 count_slices() {
-    cat $slice_srcs | grep -E "^(static|pub) int $1" | grep -vc ';$'
+    cat $slice_srcs | grep -E "^[[:space:]]*(static |pub )?int $1" | grep -vc ';$'
 }
 actual_slices=$(( $(count_slices em_expr_) + $(count_slices em_node_) \
                  + $(count_slices em_decl_) + $(count_slices em_inline_) \

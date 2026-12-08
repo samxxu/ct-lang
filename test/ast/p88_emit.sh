@@ -214,7 +214,9 @@ for fn, want in EXPECT.items():
     if got != sorted(node_variants):
         problems.append("%s: match arms drifted from the NodeKind variants" % fn)
     for kind, text in arms:
-        called = set(re.findall(r"\b(em_[a-z0-9_]+)\(self", text))
+        # REF-3 O3: the declaration slices are methods now, so the call may be
+        # `em_decl_x(self, ...)` (EmitWriters) or `self->em_decl_x(...)`.
+        called = set(re.findall(r"(?:self->)?\b(em_[a-z0-9_]+)\(", text))
         if called:
             seen_helpers |= called
             want_kind = kind if kind in want else None
@@ -227,16 +229,16 @@ for fn, want in EXPECT.items():
         if len(arm) != 1:
             problems.append("%s: expected exactly one %s arm, found %d" % (fn, kind, len(arm)))
             continue
-        if helper + "(self" not in arm[0]:
+        if not re.search(re.escape(helper) + r"\(", arm[0]):
             problems.append("%s: %s arm does not call %s" % (fn, kind, helper))
         for extra in EXTRA_HELPERS.get(fn, {}).get(kind, []):
-            if extra + "(self" not in arm[0]:
+            if not re.search(re.escape(extra) + r"\(", arm[0]):
                 problems.append("%s: %s arm does not call %s" % (fn, kind, extra))
 
 for name in sorted(seen_helpers):
     # require a definition, not the exported prototype: the line ends with `)`
     # (a prototype ends with `;`), and the body brace follows it
-    m2 = re.search(r"^(?:static|pub) int " + re.escape(name) + r"\([^;]*\)$", src, re.M)
+    m2 = re.search(r"^[ \t]*(?:static |pub )?int " + re.escape(name) + r"\([^;]*\)$", src, re.M)
     if not m2:
         problems.append("slice %s is called but not defined" % name)
         continue
