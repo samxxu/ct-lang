@@ -126,14 +126,10 @@ pub struct LowerStmt {
 /* exported / forward prototypes: a callee may be defined after its caller */
 static int lw_one_stmt(struct LowerSession *w, int tsid, int block, int *out);
 pub int lw_block_stmt(struct LowerSession *w, int tsid, int kind, int parent);
-pub int lw_block_new(struct LowerSession *w, int tsid, int kind, int parent, int *loop);
-pub int lw_block_finish(struct LowerSession *w, int tsid, int blk, int kind);
 static int lw_fill_block(struct LowerSession *w, int tsid, int blk);
 static int lw_emit_hoists(struct LowerSession *w, int block);
 static int lw_hoist_for(struct LowerSession *w, int block, int teid, int top,
                         int temps);
-pub int lw_match_arm_block(struct LowerSession *w, int arm_tsid, int match_temp,
-                              int is_expr, int parent, int ext, int set_matched);
 static int lw_match_bind_stmt(struct LowerSession *w, const char *type, const char *name,
                               const char *path, int match_temp,
                               const char *conds);

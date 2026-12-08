@@ -361,8 +361,8 @@ struct lir_LowerStmt {
     int unused;
 };
 int ct_lir_lw_block_stmt(struct lir_LowerSession *, int, int, int);
+int ct_lir_lw_match_arm_block(struct lir_LowerSession *, int, int, int, int, int, int);
 int ct_lir_lw_block_new(struct lir_LowerSession *, int, int, int, int *);
 int ct_lir_lw_block_finish(struct lir_LowerSession *, int, int, int);
-int ct_lir_lw_match_arm_block(struct lir_LowerSession *, int, int, int, int, int, int);
 
 #endif
