@@ -117,58 +117,19 @@ static int lw_own_type_index(const char *b, int n)
     return 0;
 }
 
-/* exported / forward prototypes: a callee may be defined after its caller */
-pub void lw_abort(struct LowerSession *w, const char *why);
-pub int lw_scope_kind(struct LowerSession *w, int scope);
-pub int lw_scope_parent(struct LowerSession *w, int scope);
-pub int lw_type(struct LowerSession *w, int tir_type);
-pub void lw_low_text(const char *src, char *dst, int cap);
-pub struct ct_tstruct *lw_struct_row(struct LowerSession *w, const char *tag);
 pub int lw_vptr_items(struct LowerSession *w, const char *tag, const char *prefix,
                          char *buf, int cap, int *used, int depth);
 pub int lw_vptr_stmts(struct LowerSession *w, const char *tag, const char *recv,
                          char *buf, int cap, int *used, int depth);
 static int lw_struct_needs_init(struct LowerSession *w, const char *tag, int depth);
-pub const char *lw_result_tag(struct LowerSession *w, const char *sp);
-pub const char *lw_struct_field_type(struct LowerSession *w, const char *tag,
-                                        const char *field);
-pub struct ct_tadt *lw_adt_row(struct LowerSession *w, const char *name);
-pub int lw_type_needs_init(struct LowerSession *w, int tir_type);
-pub int lw_type_text(struct LowerSession *w, const char *spelling);
-pub int lw_decl_is_template(struct LowerSession *w, struct ct_tdecl *d);
-pub int lw_decl_param_ref(struct LowerSession *w, int decl, int idx);
-pub int lw_method_param_ref(struct LowerSession *w, struct ct_texpr *t, int idx);
-pub int lw_actual_ref(struct LowerSession *w, struct ct_texpr *t, int kid, int idx);
-pub int lw_name_is_ref(struct LowerSession *w, const char *name);
-pub int lw_is_name_kind(int k);
-pub int lw_is_string_value(const char *sp);
 pub int lw_adt_owns(struct LowerSession *w, const char *tag, int depth);
-pub int lw_own_kind(struct LowerSession *w, const char *sp);
-pub int lw_assign_brace(struct LowerSession *w, int lhs_te);
-pub const char *lw_own_prefix(struct LowerSession *w, const char *sp, int kind);
-pub int lw_spelling_tag(const char *sp, char *out, int cap);
-pub int lw_spelling_by_value(const char *sp);
-pub int lw_text_long(const char *t);
 static int lw_spelling_struct_row(struct LowerSession *w, const char *sp,
                                   struct ct_tstruct **out);
 static int lw_text_place(const char *e);
-pub const char *lw_rewrite_struct_init(struct LowerSession *w, const char *type,
-                                          const char *t, int len);
 pub int lw_spelling_glue(struct LowerSession *w, const char *sp, int depth);
 pub int lw_spelling_container(const char *sp);
-pub int lw_value_autodrop_local(const char *sp);
-pub int lw_struct_has_vptr_array_field(struct LowerSession *w, const char *sp);
-pub int lw_struct_has_owning_field(struct LowerSession *w, const char *sp);
-pub int lw_raw_has_place_item(const char *t);
-pub int lw_raw_adt_place_p(const char *t);
-pub int lw_spelling_is_trait(struct LowerSession *w, const char *sp);
-pub int lw_struct_has_any_owning_field(struct LowerSession *w, const char *sp);
-pub int lw_spelling_view(const char *sp);
 pub int lw_ret_is_fresh(struct LowerSession *w, int teid);
-pub int lw_tir_is_place(struct ct_texpr *t);
 static int lw_tir_rhs_place(struct LowerSession *w, struct ct_texpr *t);
-pub int lw_owning_struct_place(struct LowerSession *w, const char *sp, int te);
-pub int lw_internal_name(const char *n);
 static int lw_container_body(struct LowerSession *w);
 pub int lw_ret_unsafe_place(struct LowerSession *w, int te);
 
@@ -182,6 +143,8 @@ pub int lw_scope_parent(struct LowerSession *w, int scope)
     if (scope <= 0 || scope > tir::tmod_body(w->cursor.m)->nscopes) return 0;
     return tir::tmod_body(w->cursor.m)->scopes[scope - 1].parent;
 }
+
+/* exported / forward prototypes: a callee may be defined after its caller */
 pub void lw_abort(struct LowerSession *w, const char *why)
 {
     w->flags.aborted = 1;

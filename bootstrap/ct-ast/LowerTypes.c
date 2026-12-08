@@ -383,15 +383,24 @@ struct lir_ct_lw_own_type {
 };
 static __attribute__((unused)) int ct_lw_container_prefix(const char *);
 static __attribute__((unused)) int ct_lw_own_type_index(const char *, int);
-void ct_lir_lw_abort(struct lir_LowerSession *, const char *);
-int ct_lir_lw_scope_kind(struct lir_LowerSession *, int);
-int ct_lir_lw_scope_parent(struct lir_LowerSession *, int);
-int ct_lir_lw_type(struct lir_LowerSession *, int);
-void ct_lir_lw_low_text(const char *, char *, int);
-struct tir_ct_tstruct * ct_lir_lw_struct_row(struct lir_LowerSession *, const char *);
 int ct_lir_lw_vptr_items(struct lir_LowerSession *, const char *, const char *, char *, int, int *, int);
 int ct_lir_lw_vptr_stmts(struct lir_LowerSession *, const char *, const char *, char *, int, int *, int);
 static __attribute__((unused)) int ct_lw_struct_needs_init(struct lir_LowerSession *, const char *, int);
+int ct_lir_lw_adt_owns(struct lir_LowerSession *, const char *, int);
+static __attribute__((unused)) int ct_lw_spelling_struct_row(struct lir_LowerSession *, const char *, struct tir_ct_tstruct * *);
+static __attribute__((unused)) int ct_lw_text_place(const char *);
+int ct_lir_lw_spelling_glue(struct lir_LowerSession *, const char *, int);
+int ct_lir_lw_spelling_container(const char *);
+int ct_lir_lw_ret_is_fresh(struct lir_LowerSession *, int);
+static __attribute__((unused)) int ct_lw_tir_rhs_place(struct lir_LowerSession *, struct tir_ct_texpr *);
+static __attribute__((unused)) int ct_lw_container_body(struct lir_LowerSession *);
+int ct_lir_lw_ret_unsafe_place(struct lir_LowerSession *, int);
+int ct_lir_lw_scope_kind(struct lir_LowerSession *, int);
+int ct_lir_lw_scope_parent(struct lir_LowerSession *, int);
+void ct_lir_lw_abort(struct lir_LowerSession *, const char *);
+int ct_lir_lw_type(struct lir_LowerSession *, int);
+void ct_lir_lw_low_text(const char *, char *, int);
+struct tir_ct_tstruct * ct_lir_lw_struct_row(struct lir_LowerSession *, const char *);
 const char * ct_lir_lw_result_tag(struct lir_LowerSession *, const char *);
 const char * ct_lir_lw_struct_field_type(struct lir_LowerSession *, const char *, const char *);
 struct tir_ct_tadt * ct_lir_lw_adt_row(struct lir_LowerSession *, const char *);
@@ -404,18 +413,13 @@ int ct_lir_lw_actual_ref(struct lir_LowerSession *, struct tir_ct_texpr *, int, 
 int ct_lir_lw_name_is_ref(struct lir_LowerSession *, const char *);
 int ct_lir_lw_is_name_kind(int);
 int ct_lir_lw_is_string_value(const char *);
-int ct_lir_lw_adt_owns(struct lir_LowerSession *, const char *, int);
 int ct_lir_lw_own_kind(struct lir_LowerSession *, const char *);
 int ct_lir_lw_assign_brace(struct lir_LowerSession *, int);
 const char * ct_lir_lw_own_prefix(struct lir_LowerSession *, const char *, int);
 int ct_lir_lw_spelling_tag(const char *, char *, int);
 int ct_lir_lw_spelling_by_value(const char *);
 int ct_lir_lw_text_long(const char *);
-static __attribute__((unused)) int ct_lw_spelling_struct_row(struct lir_LowerSession *, const char *, struct tir_ct_tstruct * *);
-static __attribute__((unused)) int ct_lw_text_place(const char *);
 const char * ct_lir_lw_rewrite_struct_init(struct lir_LowerSession *, const char *, const char *, int);
-int ct_lir_lw_spelling_glue(struct lir_LowerSession *, const char *, int);
-int ct_lir_lw_spelling_container(const char *);
 int ct_lir_lw_value_autodrop_local(const char *);
 int ct_lir_lw_struct_has_vptr_array_field(struct lir_LowerSession *, const char *);
 int ct_lir_lw_struct_has_owning_field(struct lir_LowerSession *, const char *);
@@ -424,13 +428,9 @@ int ct_lir_lw_raw_adt_place_p(const char *);
 int ct_lir_lw_spelling_is_trait(struct lir_LowerSession *, const char *);
 int ct_lir_lw_struct_has_any_owning_field(struct lir_LowerSession *, const char *);
 int ct_lir_lw_spelling_view(const char *);
-int ct_lir_lw_ret_is_fresh(struct lir_LowerSession *, int);
 int ct_lir_lw_tir_is_place(struct tir_ct_texpr *);
-static __attribute__((unused)) int ct_lw_tir_rhs_place(struct lir_LowerSession *, struct tir_ct_texpr *);
 int ct_lir_lw_owning_struct_place(struct lir_LowerSession *, const char *, int);
 int ct_lir_lw_internal_name(const char *);
-static __attribute__((unused)) int ct_lw_container_body(struct lir_LowerSession *);
-int ct_lir_lw_ret_unsafe_place(struct lir_LowerSession *, int);
 static const struct lir_ct_lw_container_prefix lir_g_lw_container_prefixes[] = {
     { "Vec_" },
     { "Map_" },
@@ -469,32 +469,32 @@ static __attribute__((unused)) int ct_lw_own_type_index(const char * b, int n) {
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:164 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:125 */
 int ct_lir_lw_scope_kind(struct lir_LowerSession * w, int scope) {
     if (((scope <= 0) || (scope > ct_tir_tmod_body(w->cursor.m)->nscopes)))     {
         return 0;
     }
     return ct_tir_tmod_body(w->cursor.m)->scopes[(scope - 1)].kind;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:169 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:130 */
 int ct_lir_lw_scope_parent(struct lir_LowerSession * w, int scope) {
     if (((scope <= 0) || (scope > ct_tir_tmod_body(w->cursor.m)->nscopes)))     {
         return 0;
     }
     return ct_tir_tmod_body(w->cursor.m)->scopes[(scope - 1)].parent;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:174 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:137 */
 void ct_lir_lw_abort(struct lir_LowerSession * w, const char * why) {
     w->flags.aborted = 1;
     if (getenv("CT_LIR_DEBUG"))     {
         fprintf(stderr, "lir: abort at %s\n", why);
     }
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:179 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:142 */
 int ct_lir_lw_type(struct lir_LowerSession * w, int tir_type) {
     return ct_lir_lmod_type(w->cursor.l, ct_tir_tmod_cspell(w->cursor.m, tir_type));
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:183 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:146 */
 void ct_lir_lw_low_text(const char * src, char * dst, int cap) {
     int i;
     int n = 0;
@@ -512,7 +512,7 @@ void ct_lir_lw_low_text(const char * src, char * dst, int cap) {
     }
     dst[n] = 0;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:196 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:159 */
 struct tir_ct_tstruct * ct_lir_lw_struct_row(struct lir_LowerSession * w, const char * tag) {
     int id;
     if (((!tag) || (!tag[0])))     {
@@ -524,7 +524,7 @@ struct tir_ct_tstruct * ct_lir_lw_struct_row(struct lir_LowerSession * w, const 
     }
     return (&ct_tir_tmod_adt(w->cursor.m)->structs[(id - 1)]);
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:205 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:168 */
 int ct_lir_lw_vptr_items(struct lir_LowerSession * w, const char * tag, const char * prefix, char * buf, int cap, int * used, int depth) {
     struct tir_ct_tstruct * d;
     int i;
@@ -595,7 +595,7 @@ int ct_lir_lw_vptr_items(struct lir_LowerSession * w, const char * tag, const ch
     (*used) = u;
     return 0;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:255 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:218 */
 int ct_lir_lw_vptr_stmts(struct lir_LowerSession * w, const char * tag, const char * recv, char * buf, int cap, int * used, int depth) {
     struct tir_ct_tstruct * d;
     int i;
@@ -660,7 +660,7 @@ int ct_lir_lw_vptr_stmts(struct lir_LowerSession * w, const char * tag, const ch
     (*used) = u;
     return 0;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:298 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:261 */
 static __attribute__((unused)) int ct_lw_struct_needs_init(struct lir_LowerSession * w, const char * tag, int depth) {
     struct tir_ct_tstruct * d;
     int i;
@@ -708,7 +708,7 @@ static __attribute__((unused)) int ct_lw_struct_needs_init(struct lir_LowerSessi
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:327 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:290 */
 const char * ct_lir_lw_result_tag(struct lir_LowerSession * w, const char * sp) {
     char buf[512];
     int n;
@@ -742,7 +742,7 @@ const char * ct_lir_lw_result_tag(struct lir_LowerSession * w, const char * sp) 
     }
     return ct_source_ct_intern(buf);
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:351 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:314 */
 const char * ct_lir_lw_struct_field_type(struct lir_LowerSession * w, const char * tag, const char * field) {
     struct tir_ct_tstruct * row = ct_lir_lw_struct_row(w, tag);
     int i;
@@ -756,7 +756,7 @@ const char * ct_lir_lw_struct_field_type(struct lir_LowerSession * w, const char
     }
     return "";
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:363 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:326 */
 struct tir_ct_tadt * ct_lir_lw_adt_row(struct lir_LowerSession * w, const char * name) {
     int id;
     if (((!name) || (!name[0])))     {
@@ -768,7 +768,7 @@ struct tir_ct_tadt * ct_lir_lw_adt_row(struct lir_LowerSession * w, const char *
     }
     return (&ct_tir_tmod_adt(w->cursor.m)->adts[(id - 1)]);
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:372 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:335 */
 int ct_lir_lw_type_needs_init(struct lir_LowerSession * w, int tir_type) {
     const char * sp;
     const char * tag;
@@ -803,11 +803,11 @@ int ct_lir_lw_type_needs_init(struct lir_LowerSession * w, int tir_type) {
     buf[n] = 0;
     return ct_lw_struct_needs_init(w, buf, 0);
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:392 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:355 */
 int ct_lir_lw_type_text(struct lir_LowerSession * w, const char * spelling) {
     return ct_lir_lmod_type(w->cursor.l, (spelling ? spelling : "void"));
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:396 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:359 */
 int ct_lir_lw_decl_is_template(struct lir_LowerSession * w, struct tir_ct_tdecl * d) {
     int i;
     if (d->is_template)     {
@@ -835,7 +835,7 @@ int ct_lir_lw_decl_is_template(struct lir_LowerSession * w, struct tir_ct_tdecl 
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:419 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:382 */
 int ct_lir_lw_decl_param_ref(struct lir_LowerSession * w, int decl, int idx) {
     struct tir_ct_tdecl * d;
     struct tir_ct_tscope * sc;
@@ -866,7 +866,7 @@ int ct_lir_lw_decl_param_ref(struct lir_LowerSession * w, int decl, int idx) {
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:440 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:403 */
 int ct_lir_lw_method_param_ref(struct lir_LowerSession * w, struct tir_ct_texpr * t, int idx) {
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(w->sym);
     (void)(w);
@@ -927,7 +927,7 @@ int ct_lir_lw_method_param_ref(struct lir_LowerSession * w, struct tir_ct_texpr 
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:495 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:458 */
 int ct_lir_lw_actual_ref(struct lir_LowerSession * w, struct tir_ct_texpr * t, int kid, int idx) {
     struct lir_ct_lexpr * kk;
     size_t nl;
@@ -964,7 +964,7 @@ int ct_lir_lw_actual_ref(struct lir_LowerSession * w, struct tir_ct_texpr * t, i
     }
     return aref;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:522 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:485 */
 int ct_lir_lw_name_is_ref(struct lir_LowerSession * w, const char * name) {
     int i;
     if (((!name) || (!name[0])))     {
@@ -989,11 +989,11 @@ int ct_lir_lw_name_is_ref(struct lir_LowerSession * w, const char * name) {
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:541 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:504 */
 int ct_lir_lw_is_name_kind(int k) {
     return ((k == TK_NAME_LOCAL) || (k == TK_NAME_GLOBAL));
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:545 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:508 */
 int ct_lir_lw_is_string_value(const char * sp) {
     const char * b;
     size_t n;
@@ -1016,7 +1016,7 @@ int ct_lir_lw_is_string_value(const char * sp) {
     }
     return ct_lw_own_type_index(b, (int)(n));
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:561 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:524 */
 int ct_lir_lw_adt_owns(struct lir_LowerSession * w, const char * tag, int depth) {
     struct tir_ct_tadt * a = ct_lir_lw_adt_row(w, tag);
     int i;
@@ -1040,7 +1040,7 @@ int ct_lir_lw_adt_owns(struct lir_LowerSession * w, const char * tag, int depth)
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:578 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:541 */
 int ct_lir_lw_own_kind(struct lir_LowerSession * w, const char * sp) {
     int k = ct_lir_lw_is_string_value(sp);
     char buf[512];
@@ -1076,7 +1076,7 @@ int ct_lir_lw_own_kind(struct lir_LowerSession * w, const char * sp) {
     }
     return (ct_lir_lw_adt_owns(w, buf, 0) ? 3 : 0);
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:604 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:567 */
 int ct_lir_lw_assign_brace(struct lir_LowerSession * w, int lhs_te) {
     struct tir_ct_texpr * lt;
     const char * ltsp;
@@ -1137,7 +1137,7 @@ int ct_lir_lw_assign_brace(struct lir_LowerSession * w, int lhs_te) {
     }
     return 1;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:635 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:598 */
 const char * ct_lir_lw_own_prefix(struct lir_LowerSession * w, const char * sp, int kind) {
     if (((kind > 0) && lir_g_lw_own_types[(kind - 1)].prefix))     {
         return lir_g_lw_own_types[(kind - 1)].prefix;
@@ -1163,7 +1163,7 @@ const char * ct_lir_lw_own_prefix(struct lir_LowerSession * w, const char * sp, 
         return (a ? a->full : buf);
     }
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:654 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:617 */
 int ct_lir_lw_spelling_tag(const char * sp, char * out, int cap) {
     const char * b;
     int n;
@@ -1202,15 +1202,15 @@ int ct_lir_lw_spelling_tag(const char * sp, char * out, int cap) {
     out[n] = 0;
     return 0;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:677 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:640 */
 int ct_lir_lw_spelling_by_value(const char * sp) {
     return ((sp && sp[0]) && (strchr(sp, '*') == 0));
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:681 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:644 */
 int ct_lir_lw_text_long(const char * t) {
     return (t && (strlen(t) > (size_t)(LW_NAME_MAX)));
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:685 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:648 */
 static __attribute__((unused)) int ct_lw_spelling_struct_row(struct lir_LowerSession * w, const char * sp, struct tir_ct_tstruct * * out) {
     char tag[512];
     int id;
@@ -1225,7 +1225,7 @@ static __attribute__((unused)) int ct_lw_spelling_struct_row(struct lir_LowerSes
     (*out) = (&ct_tir_tmod_adt(w->cursor.m)->structs[(id - 1)]);
     return 1;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:700 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:663 */
 static __attribute__((unused)) int ct_lw_text_place(const char * e) {
     const char * p = e;
     int n;
@@ -1297,7 +1297,7 @@ static __attribute__((unused)) int ct_lw_text_place(const char * e) {
     }
     return ((*p) == 0);
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:749 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:712 */
 const char * ct_lir_lw_rewrite_struct_init(struct lir_LowerSession * w, const char * type, const char * t, int len) {
     struct tir_ct_tstruct * s;
     int starts[64];
@@ -1583,7 +1583,7 @@ const char * ct_lir_lw_rewrite_struct_init(struct lir_LowerSession * w, const ch
         return pooled;
     }
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:949 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:912 */
 int ct_lir_lw_spelling_glue(struct lir_LowerSession * w, const char * sp, int depth) {
     struct tir_ct_tstruct * s;
     int i;
@@ -1603,18 +1603,18 @@ int ct_lir_lw_spelling_glue(struct lir_LowerSession * w, const char * sp, int de
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:961 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:924 */
 int ct_lir_lw_spelling_container(const char * sp) {
     return ct_lw_container_prefix(sp);
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:965 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:928 */
 int ct_lir_lw_value_autodrop_local(const char * sp) {
     if (((!sp) || strchr(sp, '*')))     {
         return 0;
     }
     return (ct_lir_lw_spelling_container(sp) != 0);
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:972 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:935 */
 int ct_lir_lw_struct_has_vptr_array_field(struct lir_LowerSession * w, const char * sp) {
     struct tir_ct_tstruct * s;
     int i;
@@ -1628,7 +1628,7 @@ int ct_lir_lw_struct_has_vptr_array_field(struct lir_LowerSession * w, const cha
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:985 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:948 */
 int ct_lir_lw_struct_has_owning_field(struct lir_LowerSession * w, const char * sp) {
     struct tir_ct_tstruct * s;
     int i;
@@ -1642,7 +1642,7 @@ int ct_lir_lw_struct_has_owning_field(struct lir_LowerSession * w, const char * 
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:997 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:960 */
 int ct_lir_lw_raw_has_place_item(const char * t) {
     int p = 1;
     int len;
@@ -1704,7 +1704,7 @@ int ct_lir_lw_raw_has_place_item(const char * t) {
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:1038 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:1001 */
 int ct_lir_lw_raw_adt_place_p(const char * t) {
     const char * p = (t ? t : "");
     while ((p = strstr(p, "= (")) != 0)     {
@@ -1727,7 +1727,7 @@ int ct_lir_lw_raw_adt_place_p(const char * t) {
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:1055 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:1018 */
 int ct_lir_lw_spelling_is_trait(struct lir_LowerSession * w, const char * sp) {
     char tag[512];
     const char * b = sp;
@@ -1760,7 +1760,7 @@ int ct_lir_lw_spelling_is_trait(struct lir_LowerSession * w, const char * sp) {
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:1080 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:1043 */
 int ct_lir_lw_struct_has_any_owning_field(struct lir_LowerSession * w, const char * sp) {
     struct tir_ct_tstruct * s;
     int i;
@@ -1775,7 +1775,7 @@ int ct_lir_lw_struct_has_any_owning_field(struct lir_LowerSession * w, const cha
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:1095 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:1058 */
 int ct_lir_lw_spelling_view(const char * sp) {
     const char * b = sp;
     if ((!sp))     {
@@ -1786,7 +1786,7 @@ int ct_lir_lw_spelling_view(const char * sp) {
     }
     return ((strcmp(b, "Str") == 0) || (strcmp(b, "U16Str") == 0));
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:1102 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:1065 */
 int ct_lir_lw_ret_is_fresh(struct lir_LowerSession * w, int teid) {
     struct tir_ct_texpr * t;
     if (((teid <= 0) || (teid > ct_tir_tmod_pools(w->cursor.m)->nexprs)))     {
@@ -1827,7 +1827,7 @@ int ct_lir_lw_ret_is_fresh(struct lir_LowerSession * w, int teid) {
             return 0;
     }
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:1136 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:1099 */
 int ct_lir_lw_tir_is_place(struct tir_ct_texpr * t) {
     if ((!t))     {
         return 0;
@@ -1849,7 +1849,7 @@ int ct_lir_lw_tir_is_place(struct tir_ct_texpr * t) {
             return 0;
     }
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:1150 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:1113 */
 static __attribute__((unused)) int ct_lw_tir_rhs_place(struct lir_LowerSession * w, struct tir_ct_texpr * t) {
     if ((!t))     {
         return 0;
@@ -1878,7 +1878,7 @@ static __attribute__((unused)) int ct_lw_tir_rhs_place(struct lir_LowerSession *
             return ct_lir_lw_tir_is_place(t);
     }
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:1170 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:1133 */
 int ct_lir_lw_owning_struct_place(struct lir_LowerSession * w, const char * sp, int te) {
     if (ct_lw_container_body(w))     {
         return 0;
@@ -1891,11 +1891,11 @@ int ct_lir_lw_owning_struct_place(struct lir_LowerSession * w, const char * sp, 
     }
     return ct_lw_tir_rhs_place(w, (&ct_tir_tmod_pools(w->cursor.m)->exprs[(te - 1)]));
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:1178 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:1141 */
 int ct_lir_lw_internal_name(const char * n) {
     return (n && ((strncmp(n, "_ct_", 4) == 0) || (strncmp(n, "__ct_", 5) == 0)));
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:1182 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:1145 */
 static __attribute__((unused)) int ct_lw_container_body(struct lir_LowerSession * w) {
     struct lir_ct_lfunc * f;
     struct tir_ct_tdecl * d;
@@ -1917,7 +1917,7 @@ static __attribute__((unused)) int ct_lw_container_body(struct lir_LowerSession 
     }
     return ((strncmp(n, "Vec_", 4) == 0) || (strncmp(n, "Map_", 4) == 0));
 }
-/* selfhost/ct-ast/lir/LowerTypes.h.ct:1200 */
+/* selfhost/ct-ast/lir/LowerTypes.h.ct:1163 */
 int ct_lir_lw_ret_unsafe_place(struct lir_LowerSession * w, int te) {
     struct tir_ct_texpr * t;
     if (ct_lw_container_body(w))     {
