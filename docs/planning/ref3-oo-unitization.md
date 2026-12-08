@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3`（无 phase 号、不占 MINOR、不 bump） |
-| 状态 | **O0-a/O0-b 已交付（2026-12-08）；O0-c 待签；O1 未开**（未签不得开 O1） |
+| 状态 | **O0/O1/O2 已交付（2026-12-08）；O3–O6 未开**（O2 报告见 [O2 报告](ref3-o2-report.md)） |
 | 性质 | selfhost 结构重构；不新增语言特性、不改 C ABI/诊断/用户可见行为 |
 | 依据 | [OO 单元评审 2026-12-07](../reviews/2026-12-07-oo-unit-decomposition-review.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [O0-a 审计](ref3-o0-audit.md) · [O0-b 设计](ref3-o0-b-pkginstall-design.md) |
 | 前置 | REF-2 已完成（v1.3.4）；当前版本 1.3.7；O1 需 O0 签字 |
@@ -27,8 +27,9 @@
 | --- | --- | --- | --- | --- |
 | O0-a | 2026-12-08 | 重扫基线：>1000 / >2000 文件、>600 行 trait、自由函数家族、`g_*`、import cycle；输出 [审计](ref3-o0-audit.md) | ARCH/REQ | **已交付**：每项有命令/计数/`file:line`；未改代码 |
 | O0-b | 2026-12-08 | `PkgInstall` 对象边界设计：[设计](ref3-o0-b-pkginstall-design.md)；含 `free_fn_check` 规格 | ARCH | **已交付，待 O0-c 签收**；已回答“为什么不是文件切分” |
-| O0-c | 2026-12-10 | O0 评审与签字：确认 O1 范围（Q1–Q5）、回退边界、验收；确认 600 行 trait 与自由函数例外表 | REV/EDITOR | **未签**；未签不得开 O1 |
-| O1 | O0-c 后 | `PkgInstall` 对象化样板（M0–M5，见设计 §5） | DEV | 对象有状态/不变量；C ABI 薄壳不变；逐字节 |
+| O0-c | 2026-12-08 | O0 评审与签字：确认 O1 范围（Q1–Q5）、回退边界、验收；确认 600 行 trait 与自由函数例外表 | REV/EDITOR | **已签**（O1 基线 `7a65e7797`） |
+| O1 | O0-c 后 | `PkgInstall` 对象化样板（M0–M5，见设计 §5） | DEV | **已交付**：[O1 报告](ref3-o1-report.md) |
+| O2 | 2026-12-08 | `RuntimeAmalgam` → `AmalgamWriter`；裁剪侧 `ct_AmalgamTrim`；逐字节 | DEV | **已交付**：[O2 报告](ref3-o2-report.md) |
 
 **O0 不改代码、不 bump、不打 tag。** O1 的开工条件是 O0-c 签字，不是日期自动到期；O0-a/O0-b 的交付不等于 O0 签字。
 
@@ -40,7 +41,7 @@
 | 阶段 | 目标窗口 | 工作日 | 交付/闸门 |
 | --- | --- | --- | --- |
 | O1 | 2026-12-22 ～ 12-29 | 5 | `PkgInstall` → `Installer`/`GitFetcher`/`InstallPlanner`；C ABI 薄壳不变；**让路 v1.4.0** |
-| O2 | 2026-12-18 ～ 12-22 | 3 | `RuntimeAmalgam` → `AmalgamWriter`；逐字节 |
+| O2 | 2026-12-08 | 3 | `RuntimeAmalgam` → `AmalgamWriter`；逐字节；**已交付**：[O2 报告](ref3-o2-report.md) |
 | O3 | 2026-12-23 ～ 12-31 | 7 | `EmitEntry`/`EmitDecl`/`EmitShell` → writer 对象；清 `g_plan` |
 | O4 | 2027-01-04 ～ 01-08 | 5 | `TBuilder` → 对象方法 + 子 builder；`tb_*` 清零/薄适配 |
 | O5 | 2027-01-11 ～ 01-22 | 10 | `Expr`/`Parser`/`Stmt` 子对象；O5 内再拆 3 片 |
@@ -84,6 +85,7 @@ O0 设计可与 O1 准备并行，但 O1 之后按阶段串行。
 | --- | --- | --- |
 | O0-a | [ref3-o0-audit.md](ref3-o0-audit.md) + [g_* 全表](ref3-o0-audit-globals.tsv) | `>1000` 31、`>2000` 15、`>600` impl 8、自由函数 2,530 / 方法 365、`g_*` 112 处（109 名）、cycle 0、空壳 75 |
 | O0-b | [ref3-o0-b-pkginstall-design.md](ref3-o0-b-pkginstall-design.md) | `Installer`/`GitFetcher`/`InstallPlanner` 的状态、不变量、协作者、接口；M0–M5；`free_fn_check` 五类例外表 |
+| O2 | [ref3-o2-report.md](ref3-o2-report.md) + [设计](ref3-o2-amalgam-design.md) | `AmalgamWriter`/`ct_AmalgamTrim` 对象；自由函数 73→29；12 产物 sha256、33 goldens、seed 两轮 |
 | SH-137 | [O0-a 重扫证据](../../issues/selfhost/sh137-oo-unitization.md) | 32/16 旧计数已更正为 31/15；`g_plan` 双位置 |
 
 **O0-a 的结论**：文件级计数与 2026-12-07 评审持平（31/15），600 行 `impl` 8 条全在 `grammar`；结构债的主体是自由函数（87.4%）、`g_*` 112 处与空壳 75 个，行数规则抓不到。
