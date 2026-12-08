@@ -67,10 +67,7 @@ pub int  tc_init_item_text(const char *stype, const char *item, char *out, int c
 pub int  tc_rewrite_init_text(const char *stype, const char *raw, char **out, int *ocap);
 pub int  tc_rewrite_init_names(const char *in, char *out, int cap);
 
-/* The session-level helpers: one node factory and one error text. */
-pub int tc_new_node(struct TypeCheck *self, int kind);
 pub int tc_fail(struct TypeCheck *self, const char *msg);
-pub const char *tc_last_error(struct TypeCheck *self);
 
 /* SH-126 B2: the demoted methods are plain functions; the prototypes above
    let the component units and the one-session wiring see them. */
@@ -79,6 +76,7 @@ const char *type_key_text(const char *in)
     return symbols::type_key_text_low(in);
 }
 
+/* The session-level helpers: one node factory and one error text. */
 pub int tc_new_node(struct TypeCheck *self, int kind)
     {
         int n = ast::arena_alloc(self->arena, kind, lex::ts_line(&self->stream));

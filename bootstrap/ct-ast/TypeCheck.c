@@ -366,16 +366,16 @@ int ct_semantics_tc_needs_init(struct semantics_TypeCheck *, const char *);
 int ct_semantics_tc_init_item_text(struct semantics_TypeCheck *, const char *, const char *, char *, int);
 int ct_semantics_tc_rewrite_init_text(struct semantics_TypeCheck *, const char *, const char *, char * *, int *);
 int ct_semantics_tc_rewrite_init_names(struct semantics_TypeCheck *, const char *, char *, int);
-int ct_semantics_tc_new_node(struct semantics_TypeCheck *, int);
 int ct_semantics_tc_fail(struct semantics_TypeCheck *, const char *);
+int ct_semantics_tc_new_node(struct semantics_TypeCheck *, int);
 const char * ct_semantics_tc_last_error(struct semantics_TypeCheck *);
 static struct semantics_TypeCheck semantics_g_type;
 
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:77 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:74 */
 const char * ct_semantics_type_key_text(const char * in) {
     return ct_symbols_type_key_text_low(in);
 }
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:82 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:80 */
 int ct_semantics_tc_new_node(struct semantics_TypeCheck * self, int kind) {
     int n = ct_ast_arena_alloc(self->arena, kind, ct_lex_ts_line((&self->stream)));
     if (n < 0)     {
@@ -383,7 +383,7 @@ int ct_semantics_tc_new_node(struct semantics_TypeCheck * self, int kind) {
     }
     return n;
 }
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:90 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:88 */
 int ct_semantics_tc_fail(struct semantics_TypeCheck * self, const char * msg) {
     (void)(self);
     if (((!self->errmsg) || (!self->errmsg[0])))     {
@@ -391,12 +391,12 @@ int ct_semantics_tc_fail(struct semantics_TypeCheck * self, const char * msg) {
     }
     return (-1);
 }
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:99 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:97 */
 const char * ct_semantics_tc_last_error(struct semantics_TypeCheck * self) {
     (void)(self);
     return (self->errmsg ? self->errmsg : "");
 }
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:108 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:106 */
 struct semantics_TypeCheck * ct_semantics_type_get(void) {
     return (&semantics_g_type);
 }

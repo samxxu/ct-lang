@@ -378,8 +378,8 @@ int ct_semantics_tc_needs_init(struct semantics_TypeCheck *, const char *);
 int ct_semantics_tc_init_item_text(struct semantics_TypeCheck *, const char *, const char *, char *, int);
 int ct_semantics_tc_rewrite_init_text(struct semantics_TypeCheck *, const char *, const char *, char * *, int *);
 int ct_semantics_tc_rewrite_init_names(struct semantics_TypeCheck *, const char *, char *, int);
-int ct_semantics_tc_new_node(struct semantics_TypeCheck *, int);
 int ct_semantics_tc_fail(struct semantics_TypeCheck *, const char *);
+int ct_semantics_tc_new_node(struct semantics_TypeCheck *, int);
 const char * ct_semantics_tc_last_error(struct semantics_TypeCheck *);
 
 #endif
