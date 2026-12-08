@@ -21,9 +21,6 @@ pub struct StmtScope {
     int unused;
 }
 
-pub int var_scope(struct Symbols *sym, int vi);
-pub int outlives(struct Symbols *sym, int target, int source);
-
 pub int var_scope(struct Symbols *sym, int vi)
 {
     int s;

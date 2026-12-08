@@ -347,7 +347,7 @@ struct cli_Driver;
 int ct_grammar_var_scope(struct symbols_Symbols *, int);
 int ct_grammar_outlives(struct symbols_Symbols *, int, int);
 
-/* selfhost/ct-ast/grammar/StmtScope.h.ct:27 */
+/* selfhost/ct-ast/grammar/StmtScope.h.ct:24 */
 int ct_grammar_var_scope(struct symbols_Symbols * sym, int vi) {
     int s;
     struct symbols_Scope * w11_scope_357 = ct_symbols_sym_scope(sym);
@@ -358,7 +358,7 @@ int ct_grammar_var_scope(struct symbols_Symbols * sym, int vi) {
     }
     return (-1);
 }
-/* selfhost/ct-ast/grammar/StmtScope.h.ct:36 */
+/* selfhost/ct-ast/grammar/StmtScope.h.ct:33 */
 int ct_grammar_outlives(struct symbols_Symbols * sym, int target, int source) {
     if (((target < 0) || (source < 0)))     {
         return 0;
