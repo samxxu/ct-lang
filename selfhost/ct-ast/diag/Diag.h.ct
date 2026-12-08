@@ -965,14 +965,6 @@ static void  diag_reset(struct Diag *self)
 /* The instance lives after the impls: its vptr initialisers need the vtable
    forward declarations the emitter places with each impl. */
 static struct Diag g_diag;
-/* R4-3: the explicit-session surface. A session handle is opaque outside this
-   unit; the `ct_*` wrappers stay the default-session compatibility path. */
-pub struct Diag *diag_session_new(void);
-pub void diag_session_free(struct Diag *d);
-pub void diag_session_reset(struct Diag *d);
-pub int diag_session_sem_error(struct Diag *d, struct Pos srcpos, const char *msg, const char *path);
-pub int diag_session_nsem(struct Diag *d);
-pub int diag_session_nwarn(struct Diag *d);
 
 /* Only primitives cross the unit boundary; the path is passed per call because
    the driver may reset it (`build` re-points it at each unit). */
@@ -1221,6 +1213,8 @@ void ct_diag_reset(void)
     diag_reset(&g_diag);
 }
 
+/* R4-3: the explicit-session surface. A session handle is opaque outside this
+   unit; the `ct_*` wrappers stay the default-session compatibility path. */
 /* R4-3: the session family. `Diag` is no longer a class with an implicit
    receiver: the error state is an explicit session, so two of them can
    coexist. `diag_session_new` returns a zeroed store (the same initial state

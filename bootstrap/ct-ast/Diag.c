@@ -407,12 +407,6 @@ static __attribute__((unused)) void ct_diag_set_codes(struct diag_Diag *, int);
 static __attribute__((unused)) void ct_diag_set_strict(struct diag_Diag *, int);
 static __attribute__((unused)) void ct_diag_set_leaks_error(struct diag_Diag *, int);
 static __attribute__((unused)) void ct_diag_reset(struct diag_Diag *);
-struct diag_Diag * ct_diag_diag_session_new(void);
-void ct_diag_diag_session_free(struct diag_Diag *);
-void ct_diag_diag_session_reset(struct diag_Diag *);
-int ct_diag_diag_session_sem_error(struct diag_Diag *, struct source_Pos, const char *, const char *);
-int ct_diag_diag_session_nsem(struct diag_Diag *);
-int ct_diag_diag_session_nwarn(struct diag_Diag *);
 int ct_diag_ct_sem_error(struct source_Pos, const char *, const char *);
 int ct_diag_ct_sem_note(struct source_Pos, const char *, const char *);
 int ct_diag_ct_sig_warn(struct source_Pos, const char *, const char *, const char *, const char *, const char *);
@@ -446,6 +440,12 @@ int ct_diag_ct_type_class_warn(struct source_Pos, const char *, const char *, co
 void ct_diag_ct_diag_set_codes(int);
 int ct_diag_ct_type_fail(struct source_Pos, const char *, const char *);
 void ct_diag_ct_diag_reset(void);
+struct diag_Diag * ct_diag_diag_session_new(void);
+void ct_diag_diag_session_free(struct diag_Diag *);
+void ct_diag_diag_session_reset(struct diag_Diag *);
+int ct_diag_diag_session_sem_error(struct diag_Diag *, struct source_Pos, const char *, const char *);
+int ct_diag_diag_session_nsem(struct diag_Diag *);
+int ct_diag_diag_session_nwarn(struct diag_Diag *);
 static struct diag_Diag diag_g_diag;
 
 /* selfhost/ct-ast/diag/Diag.h.ct:106 */
@@ -1294,88 +1294,88 @@ static __attribute__((unused)) void ct_diag_reset(struct diag_Diag * self) {
     self->sig_errs = 0;
     self->leaks_error = 0;
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:980 */
+/* selfhost/ct-ast/diag/Diag.h.ct:972 */
 int ct_diag_ct_sem_error(struct source_Pos srcpos, const char * msg, const char * path) {
     return ct_diag_sem_error((&diag_g_diag), srcpos, msg, path);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:989 */
+/* selfhost/ct-ast/diag/Diag.h.ct:981 */
 int ct_diag_ct_sem_note(struct source_Pos srcpos, const char * msg, const char * path) {
     fprintf(stderr, "%s:%d:%d: note: %s\n", path, srcpos.line, srcpos.col, msg);
     return 0;
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:996 */
+/* selfhost/ct-ast/diag/Diag.h.ct:988 */
 int ct_diag_ct_sig_warn(struct source_Pos srcpos, const char * method, const char * trait, const char * stype, const char * msg, const char * path) {
     return ct_diag_record_sig_warn((&diag_g_diag), srcpos, method, trait, stype, msg, path);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1003 */
+/* selfhost/ct-ast/diag/Diag.h.ct:995 */
 int ct_diag_ct_arity_warn(struct source_Pos srcpos, const char * callee, const char * msg, const char * path) {
     return ct_diag_record_arity_warn((&diag_g_diag), srcpos, callee, msg, path);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1009 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1001 */
 int ct_diag_ct_type_warn(struct source_Pos srcpos, const char * callee, const char * msg, const char * path) {
     return ct_diag_record_type_warn((&diag_g_diag), srcpos, callee, msg, path);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1015 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1007 */
 int ct_diag_ct_amb_warn(struct source_Pos srcpos, const char * method, const char * msg, const char * path) {
     return ct_diag_record_amb_warn((&diag_g_diag), srcpos, method, msg, path);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1022 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1014 */
 int ct_diag_ct_recv_warn(struct source_Pos srcpos, const char * method, const char * msg, const char * path) {
     return ct_diag_record_recv_warn((&diag_g_diag), srcpos, method, msg, path);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1029 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1021 */
 int ct_diag_ct_loop_warn(struct source_Pos srcpos, const char * msg, const char * path) {
     return ct_diag_record_loop_warn((&diag_g_diag), srcpos, msg, path);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1036 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1028 */
 int ct_diag_ct_slice_warn(struct source_Pos srcpos, const char * msg, const char * path) {
     return ct_diag_record_slice_warn((&diag_g_diag), srcpos, msg, path);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1044 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1036 */
 int ct_diag_ct_name_warn(struct source_Pos srcpos, const char * msg, const char * path) {
     return ct_diag_record_name_warn((&diag_g_diag), srcpos, msg, path);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1050 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1042 */
 int ct_diag_ct_str_warn(struct source_Pos srcpos, const char * msg, const char * path) {
     return ct_diag_record_str_warn((&diag_g_diag), srcpos, msg, path);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1058 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1050 */
 int ct_diag_ct_iface_warn(struct source_Pos srcpos, const char * msg, const char * path) {
     return ct_diag_record_iface_warn((&diag_g_diag), srcpos, msg, path);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1065 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1057 */
 int ct_diag_ct_deprecated_warn(struct source_Pos srcpos, const char * msg, const char * path) {
     return ct_diag_record_deprecated((&diag_g_diag), srcpos, msg, path);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1071 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1063 */
 int ct_diag_ct_std_shadow_warn(struct source_Pos srcpos, const char * msg, const char * path) {
     return ct_diag_record_std_shadow((&diag_g_diag), srcpos, msg, path);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1077 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1069 */
 int ct_diag_ct_leak_warn(int kind, int line, int path_line, const char * file, const char * var, const char * tname) {
     return ct_diag_record_leak((&diag_g_diag), kind, line, path_line, file, var, tname);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1086 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1078 */
 int ct_diag_ct_borrow_warn(int line, const char * var, const char * path) {
     return ct_diag_record_leak((&diag_g_diag), 3, line, 0, path, var, "");
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1092 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1084 */
 int ct_diag_ct_diag_emit(int json, int to_stderr) {
     return ct_diag_emit((&diag_g_diag), json, to_stderr);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1098 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1090 */
 int ct_diag_ct_diag_nsem(void) {
     return ct_diag_nsem((&diag_g_diag));
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1106 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1098 */
 int ct_diag_ct_diag_nwarn(void) {
     return ct_diag_nwarn((&diag_g_diag));
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1114 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1106 */
 void ct_diag_ct_diag_set_leaks_error(int on) {
     ct_diag_set_leaks_error((&diag_g_diag), on);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1122 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1114 */
 int ct_diag_ct_diag_leaks_failed(void) {
     int i;
     if ((!diag_g_diag.leaks_error))     {
@@ -1389,63 +1389,63 @@ int ct_diag_ct_diag_leaks_failed(void) {
     }
     return 0;
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1136 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1128 */
 int ct_diag_ct_cycle_warn(struct source_Pos srcpos, const char * msg, const char * path) {
     return ct_diag_record_cycle((&diag_g_diag), srcpos, msg, path);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1144 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1136 */
 int ct_diag_ct_cycle_limit_warn(struct source_Pos srcpos, const char * msg, const char * path) {
     return ct_diag_record_cycle_limit((&diag_g_diag), srcpos, msg, path);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1150 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1142 */
 void ct_diag_ct_diag_set_strict(int on) {
     ct_diag_set_strict((&diag_g_diag), on);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1158 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1150 */
 void ct_diag_ct_diag_set_types_level(int on) {
     ct_diag_set_types_level((&diag_g_diag), on);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1168 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1160 */
 void ct_diag_ct_diag_set_types_class(int mask, int level) {
     ct_diag_set_types_class((&diag_g_diag), mask, level);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1174 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1166 */
 int ct_diag_ct_type_class_assign(void) {
     return ((diag_g_diag.types_class_level > 0) && ((diag_g_diag.types_class_mask & 1) != 0));
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1180 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1172 */
 int ct_diag_ct_type_class_return(void) {
     return ((diag_g_diag.types_class_level > 0) && ((diag_g_diag.types_class_mask & 2) != 0));
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1186 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1178 */
 int ct_diag_ct_type_class_container(void) {
     return ((diag_g_diag.types_class_level > 0) && ((diag_g_diag.types_class_mask & 4) != 0));
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1198 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1190 */
 int ct_diag_ct_type_class_warn(struct source_Pos srcpos, const char * callee, const char * msg, const char * path) {
     if (diag_g_diag.types_class_level == 2)     {
         return ct_diag_sem_error((&diag_g_diag), srcpos, msg, path);
     }
     return ct_diag_record_type_warn((&diag_g_diag), srcpos, callee, msg, path);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1207 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1199 */
 void ct_diag_ct_diag_set_codes(int on) {
     ct_diag_set_codes((&diag_g_diag), on);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1213 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1205 */
 int ct_diag_ct_type_fail(struct source_Pos srcpos, const char * msg, const char * path) {
     return ct_diag_type_fail((&diag_g_diag), srcpos, msg, path);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1219 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1211 */
 void ct_diag_ct_diag_reset(void) {
     ct_diag_reset((&diag_g_diag));
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1230 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1224 */
 struct diag_Diag * ct_diag_diag_session_new(void) {
     struct diag_Diag * d = (struct diag_Diag *)(calloc(1, sizeof((*d))));
     return d;
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1236 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1230 */
 void ct_diag_diag_session_free(struct diag_Diag * d) {
     if ((!d))     {
         return;
@@ -1454,21 +1454,21 @@ void ct_diag_diag_session_free(struct diag_Diag * d) {
     free(d->warns);
     free(d);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1244 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1238 */
 void ct_diag_diag_session_reset(struct diag_Diag * d) {
     if (d)     {
         ct_diag_reset(d);
     }
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1249 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1243 */
 int ct_diag_diag_session_sem_error(struct diag_Diag * d, struct source_Pos srcpos, const char * msg, const char * path) {
     return (d ? ct_diag_sem_error(d, srcpos, msg, path) : 0);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1255 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1249 */
 int ct_diag_diag_session_nsem(struct diag_Diag * d) {
     return (d ? ct_diag_nsem(d) : 0);
 }
-/* selfhost/ct-ast/diag/Diag.h.ct:1260 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1254 */
 int ct_diag_diag_session_nwarn(struct diag_Diag * d) {
     return (d ? ct_diag_nwarn(d) : 0);
 }

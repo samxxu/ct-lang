@@ -351,12 +351,6 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
-struct diag_Diag * ct_diag_diag_session_new(void);
-void ct_diag_diag_session_free(struct diag_Diag *);
-void ct_diag_diag_session_reset(struct diag_Diag *);
-int ct_diag_diag_session_sem_error(struct diag_Diag *, struct source_Pos, const char *, const char *);
-int ct_diag_diag_session_nsem(struct diag_Diag *);
-int ct_diag_diag_session_nwarn(struct diag_Diag *);
 int ct_diag_ct_sem_error(struct source_Pos, const char *, const char *);
 int ct_diag_ct_sem_note(struct source_Pos, const char *, const char *);
 int ct_diag_ct_sig_warn(struct source_Pos, const char *, const char *, const char *, const char *, const char *);
@@ -390,5 +384,11 @@ int ct_diag_ct_type_class_warn(struct source_Pos, const char *, const char *, co
 void ct_diag_ct_diag_set_codes(int);
 int ct_diag_ct_type_fail(struct source_Pos, const char *, const char *);
 void ct_diag_ct_diag_reset(void);
+struct diag_Diag * ct_diag_diag_session_new(void);
+void ct_diag_diag_session_free(struct diag_Diag *);
+void ct_diag_diag_session_reset(struct diag_Diag *);
+int ct_diag_diag_session_sem_error(struct diag_Diag *, struct source_Pos, const char *, const char *);
+int ct_diag_diag_session_nsem(struct diag_Diag *);
+int ct_diag_diag_session_nwarn(struct diag_Diag *);
 
 #endif
