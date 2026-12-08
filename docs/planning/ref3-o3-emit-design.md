@@ -30,7 +30,7 @@ O0-a 记录的三处结构债在本片叠在一起：
 | 对象 | 拥有的状态 | 不变量 | 协作者 | 主要接口 |
 | --- | --- | --- | --- | --- |
 | `WriterContext` | `host`、`plan`、`out`、`path`、`unit`、`header` | `out` 只在一次产品写入期间有效；`plan` 由构造方注入、writer 不改写；`host` 是只读回指 | `Emitter`、`LModulePlan` | 纯数据记录，无方法 |
-| `ShellWriter` | `ctx`（产品身份与输出 sink） | 一次 `write_unit_header`/`emit_unit_body` 只打开一个文件；`header` 与产品类别一致；`ctx.out` 与 `host->env.out` 在同一产品内一致 | `WriterContext`、`EmitDecl`（自由函数）、`EmitWriters`（自由函数）、`Emitter` 宿主状态 | `init`、`write_unit_header`、`emit_unit_body`、header / instance / Box / ADT 子 writer 方法 |
+| `ShellWriter` | `ctx`（产品身份与 sink 视图） | 一次 `write_unit_header` 只打开一个文件；`.c` 的打开/关闭仍归 `Emitter` facade，shell 只渲染；`header` 与产品类别一致；`ctx.out` 与 `host->env.out` 在同一产品内一致 | `WriterContext`、`EmitDecl`（自由函数）、`EmitWriters`（自由函数）、`Emitter` 宿主状态 | `init`、`write_unit_header`、`emit_unit_body`、header / instance / Box / ADT 子 writer 方法 |
 | `DeclWriter` | 声明 writer 的进程内复用状态：`life_proto` 去重表、ADT/实例 layout 状态 | 同一 `retain`/`release` 原型每产品只写一次；layout 状态按索引增长、不截断 | `WriterContext`、`ShellWriter` | `emit_type_decl`、`emit_impls`、`em_decl_*`、layout 方法 |
 | `EntryWriter` | 规划上下文（program/sym/arena/layer/ABI） | 绑定一次；plan 行由入口写、writer 只读 | `WriterContext`、`LModulePlan` | `bind`、`plan_program`、`plan_map`、`plan_model`、谓词 |
 
@@ -56,7 +56,7 @@ O0-a 记录的三处结构债在本片叠在一起：
 | --- | --- | --- | --- |
 | M0 | `test/ref3/check_emit_objects.py` + 基线红证 | 结构断言红、12 个产物哈希与基线一致 | 只删夹具 |
 | M1 | plan 归 `LModule` 字段；删发射侧 `g_plan` 与 `*_bind_plan` 管道 | stage 1 绿；`g_plan` 源码 0 命中 | 恢复 `g_plan` 双位置 |
-| M2 | `WriterContext` + `ShellWriter`（`EmitShell` 更名/空壳清除） | stage 2 绿；空壳 0；自由函数 0 | 恢复 `EmitShell.h.ct` |
+| M2 | `WriterContext` + `ShellWriter`（`EmitShell` 更名/空壳清除；`g_slice_used` 移交 facade 注入） | stage 2 绿；空壳 0；自由函数 0；5 个窄 trait impl 各 ≤600 行 | 恢复 `EmitShell.h.ct` |
 | M3 | `DeclWriter`（`EmitDecl` 空壳清除、状态归对象） | stage 3 绿 | 恢复 `EmitDecl` 自由函数 |
 | M4 | `EntryWriter`（`EmitEntry` 空壳清除、`ct_EmitCtx` 归对象） | stage 4 绿 | 恢复入口上下文 |
 

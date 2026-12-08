@@ -29,6 +29,7 @@ import symbols::Symbols;
 import semantics::TypeCheck;
 import ast::Arena;
 import source::Intern;
+import lir::LModuleTypes::LModulePlan as LModulePlan;
 
 namespace emit;
 /* SH-131 symbol hygiene: the C spelling of every generated function, method
@@ -96,12 +97,10 @@ pub trait EmitOps {
     int  fail_from_col(int n, int col, const char *msg);
 }
 
-/* S8 shell: the per-unit `.c` / `.h` writer entry point. Bodies live in
-   `EmitShell.h.ct` with the instance / ADT / Box glue they place; the host
-   only calls it from `emit_program` / the module layer. */
-pub trait EmitShell {
-    int  write_unit_header(int u);
-}
+/* REF-3 O3: the shell writer is an object (`ShellWriter` in
+   ShellWriter.h.ct), not an `Emitter` trait. The host builds the writer over
+   a `WriterContext` and calls its methods; the old `EmitShell` trait is gone
+   so the shell surface no longer widens `Emitter`. */
 
 /* S8 D4: the header / map / ABI writers. The trait lives here with the rest of
    the Emitter surface; the bodies are in `EmitHeader.h.ct` (pure move). The
@@ -307,7 +306,24 @@ pub struct Emitter {
     struct EmitGeneric gen;
     struct EmitClosure closure;
     struct EmitMapScratch maps;
-} use EmitOps, EmitShell, EmitterTryOps, EmitInvariant;
+} use EmitOps, EmitterTryOps, EmitInvariant;
+
+/* REF-3 O3: one product's writer context. It is the injection seam between
+   the `Emitter` facade and the child writers: the host pointer (collaborator
+   view of the emitter state), the module plan (injected, never rewritten by a
+   writer), the output sink / path / unit / header flag, and the parser's
+   slice-use flag. It is a plain data record with no vtable, so a writer that
+   embeds it by value adds no nested-vptr state. */
+pub struct WriterContext {
+    struct Emitter *host;
+    struct LModulePlan *plan;
+    FILE *out;
+    const char *path;
+    int unit;
+    int header;
+    int *slice_used;
+}
+
 
 /* SH-130: a `/* source.ct:NN *\/` line before a function the user wrote. Only
    an `--emit-c` product asks for it; a node outside the current unit's range

@@ -16,6 +16,7 @@
 #include "TypeCheck.h"
 #include "Arena.h"
 #include "Intern.h"
+#include "LModuleTypes.h"
 
 #include "ct_runtime.h"
 
@@ -142,35 +143,6 @@ struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_EmitterMapText;
-struct emit_EmitEnv;
-struct emit_EmitUnitView;
-struct emit_EmitModes;
-struct emit_EmitAlloc;
-struct emit_EmitAbi;
-struct emit_EmitParseScratch;
-struct emit_EmitHoistScratch;
-struct emit_EmitIntoScratch;
-struct emit_EmitFail;
-struct emit_EmitGeneric;
-struct emit_EmitClosure;
-struct emit_EmitMapScratch;
-struct emit_Emitter;
-struct semantics_TypeInfer;
-struct semantics_ct_OwnHost;
-struct semantics_OwnershipPlanner;
-struct semantics_FldSnap;
-struct semantics_sb_live_row;
-struct semantics_sb_block_row;
-struct semantics_sb_field_row;
-struct semantics_sb_local_row;
-struct semantics_StrRetain;
-struct Vec_semantics__sb__live__row;
-struct Vec_semantics__sb__block__row;
-struct Vec_semantics__sb__field__row;
-struct Vec_semantics__sb__local__row;
-struct emit_EmitterTry;
-struct program_AbiPlan;
-struct program_AbiMethod;
 struct lir_LModuleTypes;
 struct lir_ct_lspan;
 struct lir_ct_ltype;
@@ -187,6 +159,36 @@ struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
+struct emit_EmitEnv;
+struct emit_EmitUnitView;
+struct emit_EmitModes;
+struct emit_EmitAlloc;
+struct emit_EmitAbi;
+struct emit_EmitParseScratch;
+struct emit_EmitHoistScratch;
+struct emit_EmitIntoScratch;
+struct emit_EmitFail;
+struct emit_EmitGeneric;
+struct emit_EmitClosure;
+struct emit_EmitMapScratch;
+struct emit_Emitter;
+struct emit_WriterContext;
+struct semantics_TypeInfer;
+struct semantics_ct_OwnHost;
+struct semantics_OwnershipPlanner;
+struct semantics_FldSnap;
+struct semantics_sb_live_row;
+struct semantics_sb_block_row;
+struct semantics_sb_field_row;
+struct semantics_sb_local_row;
+struct semantics_StrRetain;
+struct Vec_semantics__sb__live__row;
+struct Vec_semantics__sb__block__row;
+struct Vec_semantics__sb__field__row;
+struct Vec_semantics__sb__local__row;
+struct emit_EmitterTry;
+struct program_AbiPlan;
+struct program_AbiMethod;
 struct lir_ct_lshellrow;
 struct emit_EmitHeader;
 struct semantics_TraitSlot;
@@ -194,6 +196,7 @@ struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_EmitDecl;
+struct emit_ShellWriter;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
@@ -368,14 +371,6 @@ struct emit_EmitOps_iface {
     const struct emit_EmitOps_vtbl *vt;
 };
 
-struct emit_EmitShell_vtbl {
-    int (*write_unit_header)(void *, int);
-};
-struct emit_EmitShell_iface {
-    void *self;
-    const struct emit_EmitShell_vtbl *vt;
-};
-
 struct emit_EmitInvariant_vtbl {
     int (*invariant_edge)(void *, int, int, int);
     int (*invariant_scan)(void *, int, int);
@@ -513,9 +508,17 @@ struct emit_Emitter {
     struct emit_EmitClosure closure;
     struct emit_EmitMapScratch maps;
     const struct emit_EmitOps_vtbl *__emit_emitops_vptr;
-    const struct emit_EmitShell_vtbl *__emit_emitshell_vptr;
     const struct emit_EmitterTryOps_vtbl *__emit_emittertryops_vptr;
     const struct emit_EmitInvariant_vtbl *__emit_emitinvariant_vptr;
+};
+struct emit_WriterContext {
+    struct emit_Emitter * host;
+    struct lir_LModulePlan * plan;
+    FILE * out;
+    const char * path;
+    int unit;
+    int header;
+    int * slice_used;
 };
 const char * ct_emit_ct_export_name(const char *);
 const char * ct_emit_ct_export_join(const char *, const char *, const char *);

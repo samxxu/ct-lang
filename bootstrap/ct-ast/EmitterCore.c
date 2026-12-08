@@ -10,6 +10,7 @@
 #include "TypeCheck.h"
 #include "Arena.h"
 #include "Intern.h"
+#include "LModuleTypes.h"
 #include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/emit/EmitterCore.h.ct"
@@ -137,35 +138,6 @@ struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_EmitterMapText;
-struct emit_EmitEnv;
-struct emit_EmitUnitView;
-struct emit_EmitModes;
-struct emit_EmitAlloc;
-struct emit_EmitAbi;
-struct emit_EmitParseScratch;
-struct emit_EmitHoistScratch;
-struct emit_EmitIntoScratch;
-struct emit_EmitFail;
-struct emit_EmitGeneric;
-struct emit_EmitClosure;
-struct emit_EmitMapScratch;
-struct emit_Emitter;
-struct semantics_TypeInfer;
-struct semantics_ct_OwnHost;
-struct semantics_OwnershipPlanner;
-struct semantics_FldSnap;
-struct semantics_sb_live_row;
-struct semantics_sb_block_row;
-struct semantics_sb_field_row;
-struct semantics_sb_local_row;
-struct semantics_StrRetain;
-struct Vec_semantics__sb__live__row;
-struct Vec_semantics__sb__block__row;
-struct Vec_semantics__sb__field__row;
-struct Vec_semantics__sb__local__row;
-struct emit_EmitterTry;
-struct program_AbiPlan;
-struct program_AbiMethod;
 struct lir_LModuleTypes;
 struct lir_ct_lspan;
 struct lir_ct_ltype;
@@ -182,6 +154,36 @@ struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
+struct emit_EmitEnv;
+struct emit_EmitUnitView;
+struct emit_EmitModes;
+struct emit_EmitAlloc;
+struct emit_EmitAbi;
+struct emit_EmitParseScratch;
+struct emit_EmitHoistScratch;
+struct emit_EmitIntoScratch;
+struct emit_EmitFail;
+struct emit_EmitGeneric;
+struct emit_EmitClosure;
+struct emit_EmitMapScratch;
+struct emit_Emitter;
+struct emit_WriterContext;
+struct semantics_TypeInfer;
+struct semantics_ct_OwnHost;
+struct semantics_OwnershipPlanner;
+struct semantics_FldSnap;
+struct semantics_sb_live_row;
+struct semantics_sb_block_row;
+struct semantics_sb_field_row;
+struct semantics_sb_local_row;
+struct semantics_StrRetain;
+struct Vec_semantics__sb__live__row;
+struct Vec_semantics__sb__block__row;
+struct Vec_semantics__sb__field__row;
+struct Vec_semantics__sb__local__row;
+struct emit_EmitterTry;
+struct program_AbiPlan;
+struct program_AbiMethod;
 struct lir_ct_lshellrow;
 struct emit_EmitHeader;
 struct semantics_TraitSlot;
@@ -189,6 +191,7 @@ struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_EmitDecl;
+struct emit_ShellWriter;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
@@ -360,7 +363,7 @@ int ct_emit_emit_try_result_cols(struct emit_Emitter *, int, char *, int, char *
 int ct_emit_emit_user_marker(struct emit_Emitter *, int);
 void ct_emit_emit_raw_c_text(struct emit_Emitter *, const char *, int);
 
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:39 */
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:40 */
 const char * ct_emit_ct_export_name(const char * name) {
     if (((!name) || (!name[0])))     {
         return name;
@@ -394,15 +397,15 @@ const char * ct_emit_ct_export_name(const char * name) {
     }
     return ct_source_ct_internf("ct_%s", name);
 }
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:69 */
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:70 */
 const char * ct_emit_ct_export_join(const char * a, const char * b, const char * c) {
     return ct_emit_ct_export_name(ct_source_ct_scratch_fmt("%s_%s%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
 }
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:76 */
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:77 */
 const char * ct_emit_ct_export_join3(const char * a, const char * b, const char * c) {
     return ct_emit_ct_export_name(ct_source_ct_scratch_fmt("%s_%s_%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
 }
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:317 */
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:333 */
 int ct_emit_emit_user_marker(struct emit_Emitter * self, int n) {
     int bi;
     int isb;
@@ -427,7 +430,7 @@ int ct_emit_emit_user_marker(struct emit_Emitter * self, int n) {
     fprintf(self->env.out, "/* %s:%d */\n", ct_source_ct_stable_path(self->env.path), (*ct_ast_arena_node(self->env.arena, n)).line);
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:340 */
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:356 */
 void ct_emit_emit_raw_c_text(struct emit_Emitter * self, const char * t, int len) {
     int i = 0;
     while (i < len)     {

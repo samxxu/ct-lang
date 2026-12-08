@@ -136,7 +136,7 @@
 | --- | --- | --- | --- | --- |
 | SEC-07 | [`Expr.h.ct:2909`](../../selfhost/ct-ast/grammar/Expr.h.ct#L2909)、[`Expr.h.ct:3184`](../../selfhost/ct-ast/grammar/Expr.h.ct#L3184) | 约 5000 层括号/一元/调用嵌套 → SIGSEGV（rc=139）；ASAN `stack-overflow in parse_unary/parse_postfix` | 不可信源文件使编译器崩溃（DoS） | 解析递归加统一深度上限并返回错误 |
 | SEC-08 | [`Symbols.h.ct:2021-2038`](../../selfhost/ct-ast/symbols/Symbols.h.ct#L2021-L2038) | 5 万链式 struct：54s / 164MB；规模翻倍约 4× | 单文件 CPU/时间 DoS | struct 名查找改哈希；`add_struct` 复用索引 |
-| SEC-09 | [`EmitShell.h.ct:1056-1057`](../../selfhost/ct-ast/emit/EmitShell.h.ct#L1056-L1057) | 目录名含 `*/` → 生成 C 首行注释被闭合，注入的函数编译后运行输出 `7` | 绕过 strict 向产物注入 C；CI 执行产物时可升 S1 | 路径转义（注释禁 `*/`）或只写 basename |
+| SEC-09 | [`EmitShell.h.ct:1056-1057`](../../selfhost/ct-ast/emit/ShellWriter.h.ct) | 目录名含 `*/` → 生成 C 首行注释被闭合，注入的函数编译后运行输出 `7` | 绕过 strict 向产物注入 C；CI 执行产物时可升 S1 | 路径转义（注释禁 `*/`）或只写 basename |
 | SEC-10 | [`PkgMeta.h.ct:773-773`](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L773-L773) | `copy_tree` 用 `stat` 跟随链接；包内 `leak -> ~/.ssh/id_rsa` 被复制进 0644 的 store | 包外任意可读文件被复制进 store | 改用 `lstat`，拒绝绝对/`..` 链接目标 |
 | SEC-12 | [`PkgMeta.h.ct:369-369`](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L369-L369) | `ct index verify` 对含 `--upload-pack` 的行返回 `OK (1 rows)` | 索引可携带注入载荷并通过校验 | `index_row_check` 同样校验 git-url |
 | SEC-13 | [`Module.h.ct:4576-4623`](../../selfhost/ct-ast/build/Module.h.ct) | `--emit-c` 打印 `cc … out/a b.c`（路径未引用） | 复制建议命令时参数/命令注入 | 打印行统一走 `ct_text_quote` |

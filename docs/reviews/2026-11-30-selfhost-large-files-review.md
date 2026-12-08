@@ -37,7 +37,7 @@
 | 9 | [`backend/tir/TBuilder.h.ct`](../../selfhost/ct-ast/tir/TBuilder.h.ct) | 2,827 | AST→TIR 构建、表达式/语句/decl | `TBuildExpr` / `TBuildStmt` / `TBuildDecl`；需要共享 builder 状态 | **中高**，1.5–3 周 |
 | 10 | [`frontend/parse/StmtMatch.h.ct`](../../selfhost/ct-ast/grammar/StmtMatch.h.ct) | 2,269 | match 模式读取、DNF、绑定校验、commit | `MatchPattern` / `MatchBind` / `MatchLower`；模式读与绑定检查可分开 | **中**，1–2 周 |
 | 11 | [`backend/emit/EmitDecl.h.ct`](../../selfhost/ct-ast/emit/EmitDecl.h.ct) | 2,090 | 全局声明、trait/vtable、map、link extern | `EmitVtable` / `EmitMap` / `EmitProto` / `EmitExtern` | **中**，1–1.5 周 |
-| 12 | [`backend/emit/EmitShell.h.ct`](../../selfhost/ct-ast/emit/EmitShell.h.ct) | 1,766 | unit 头、include、原型、shell 收尾 | `EmitIncludes` / `EmitProtos` / `EmitUnitShell` | **中**，1 周 |
+| 12 | [`backend/emit/EmitShell.h.ct`](../../selfhost/ct-ast/emit/ShellWriter.h.ct) | 1,766 | unit 头、include、原型、shell 收尾 | `EmitIncludes` / `EmitProtos` / `EmitUnitShell` | **中**，1 周 |
 | 13 | [`frontend/type/TypeCheck.h.ct`](../../selfhost/ct-ast/semantics/TypeCheck.h.ct) | 1,729 | 类型推断、接口类型、初始化重写、box | `TypeIface` / `TypeExpr` / `TypeInit`；拆 `TypeOps` | **高**，1.5–3 周 |
 | 14 | [`backend/emit/Emitter.h.ct`](../../selfhost/ct-ast/emit/Emitter.h.ct) | 1,610 | 发射器共享状态、类型/名字/生命周期工具 | **不建议为行数拆**；只可抽纯工具函数 | **低收益** |
 | 15 | [`tool/driver/Driver.h.ct`](../../selfhost/ct-ast/cli/Driver.h.ct) | 1,585 | CLI：compile/build/check/show、参数、输出 | `DriverCompile` / `DriverBuild` / `DriverCheck`；共享 `Driver` 状态 | **中**，1–2 周 |

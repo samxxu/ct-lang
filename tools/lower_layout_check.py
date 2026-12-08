@@ -180,7 +180,7 @@ OWNERSHIP_PRIVATE = [
 # units that call the planner's narrow entry or its spelling helpers
 OWNERSHIP_IMPORTERS = [
     os.path.join("selfhost", "ct-ast", "emit", "EmitWriters.h.ct"),
-    os.path.join("selfhost", "ct-ast", "emit", "EmitShell.h.ct"),
+    os.path.join("selfhost", "ct-ast", "emit", "ShellWriter.h.ct"),
     os.path.join("selfhost", "ct-ast", "emit", "EmitDecl.h.ct"),
     os.path.join("selfhost", "ct-ast", "emit", "Emitter.h.ct"),
 ]
@@ -1132,7 +1132,7 @@ def emit_fixture_files():
     importer = "import semantics::OwnershipPlanner;\n"
     return {"selfhost/ct-ast/semantics/OwnershipPlanner.h.ct": own,
             "selfhost/ct-ast/emit/EmitWriters.h.ct": emit_expr,
-            "selfhost/ct-ast/emit/EmitShell.h.ct": importer,
+            "selfhost/ct-ast/emit/ShellWriter.h.ct": importer,
             "selfhost/ct-ast/emit/EmitDecl.h.ct": importer,
             "selfhost/ct-ast/emit/Emitter.h.ct": importer}
 
@@ -1298,7 +1298,7 @@ def selftest():
                            "pub struct StrRetain { int n; };\n"
                            "pub struct EmitExpr {"), True)
     expect_own("an uninstalled planner import is red",
-               mutate_file("selfhost/ct-ast/emit/EmitShell.h.ct",
+               mutate_file("selfhost/ct-ast/emit/ShellWriter.h.ct",
                            "import semantics::OwnershipPlanner;\n", ""),
                True)
 

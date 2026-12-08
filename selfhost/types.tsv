@@ -287,7 +287,8 @@ emit	EmitInvariant	row
 emit	EmitMapScratch	row
 emit	EmitModes	row
 emit	EmitParseScratch	row
-emit	EmitShell	row
+emit	ShellWriter	value
+emit	WriterContext	row
 emit	EmitUnitView	row
 emit	EmitWriters	row
 emit	Emitter	host

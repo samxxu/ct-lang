@@ -48,7 +48,7 @@
 | 9 | [LirPrint.h.ct](../../selfhost/ct-ast/emit/LirPrint.h.ct) | 2,477 | 45 | 92 | 47 |
 | 10 | [StmtMatch.h.ct](../../selfhost/ct-ast/grammar/StmtMatch.h.ct) | 2,392 | 39 | 241 | 80 |
 | 11 | [EmitEntry.h.ct](../../selfhost/ct-ast/emit/EmitEntry.h.ct) | 2,377 | 78 | 221 | 104 |
-| 12 | [EmitShell.h.ct](../../selfhost/ct-ast/emit/EmitShell.h.ct) | 2,271 | 43 | 215 | 63 |
+| 12 | [EmitShell.h.ct](../../selfhost/ct-ast/emit/ShellWriter.h.ct) | 2,271 | 43 | 215 | 63 |
 | 13 | [ParseSupport.h.ct](../../selfhost/ct-ast/grammar/ParseSupport.h.ct) | 2,236 | 125 | 120 | 43 |
 | 14 | [EmitDecl.h.ct](../../selfhost/ct-ast/emit/EmitDecl.h.ct) | 2,225 | 45 | 211 | 68 |
 | 15 | [OwnershipPlanner.h.ct](../../selfhost/ct-ast/semantics/OwnershipPlanner.h.ct) | 2,008 | 88 | 170 | 76 |
@@ -125,7 +125,7 @@
 | 219 | 46 | 函数 | [Pkg.h.ct:501](../../selfhost/ct-ast/pkg/Pkg.h.ct#L501) | `pir_load_rows` |
 | 217 | 65 | 函数 | [Module.h.ct:2306](../../selfhost/ct-ast/build/Module.h.ct#L2306) | `module_br_lib` |
 | 215 | 111 | 函数 | [TBuilder.h.ct:632](../../selfhost/ct-ast/tir/TBuilder.h.ct#L632) | `tb_type_of` |
-| 215 | 63 | 函数 | [EmitShell.h.ct:970](../../selfhost/ct-ast/emit/EmitShell.h.ct#L970) | `emit_unit_body` |
+| 215 | 63 | 函数 | [EmitShell.h.ct:970](../../selfhost/ct-ast/emit/ShellWriter.h.ct) | `emit_unit_body` |
 | 211 | 61 | 函数 | [EmitDecl.h.ct:586](../../selfhost/ct-ast/emit/EmitDecl.h.ct#L586) | `emit_impls_trait_rows` |
 | 210 | 71 | 方法 | [Parser.h.ct:4914](../../selfhost/ct-ast/grammar/Parser.h.ct#L4914) | `parse_typedef` |
 | 208 | 68 | 函数 | [EmitDecl.h.ct:951](../../selfhost/ct-ast/emit/EmitDecl.h.ct#L951) | `emit_impls` |

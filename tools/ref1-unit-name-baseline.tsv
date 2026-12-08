@@ -21,7 +21,6 @@ selfhost/ct-ast/lir/LModuleTypes.h.ct	5
 selfhost/ct-ast/lir/Lower.h.ct	1
 selfhost/ct-ast/lir/LowerSession.h.ct	7
 selfhost/ct-ast/tir/Verifier.h.ct	2
-selfhost/ct-ast/emit/EmitShell.h.ct	2
 selfhost/ct-ast/emit/EmitWriters.h.ct	2
 selfhost/ct-ast/emit/LirPrint.h.ct	1
 selfhost/ct-ast/emit/Emitter.h.ct	1

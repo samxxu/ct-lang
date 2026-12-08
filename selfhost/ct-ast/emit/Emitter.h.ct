@@ -5,7 +5,7 @@
  * (`emit_program`), the single-unit entry (`emit_unit`), the error helpers and
  * the `ct_emit_*` bindings the driver calls. The writers themselves live in
  * `EmitHeader` (header / map / ABI), `EmitDecl` (declarations and concrete
- * impls), `EmitExpr` (the body writer and kind slices) and `EmitShell` (the
+ * impls), `EmitExpr` (the body writer and kind slices) and `ShellWriter` (the
  * per-unit `.c` / `.h` shell and instance / ADT / Box glue).
  *
  * Macros do not cross a unit boundary, so every emit unit carries its own
@@ -51,7 +51,7 @@ import emit::EmitterTry;
 import emit::EmitInvariant;
 import emit::EmitHeader;
 import emit::EmitDecl;
-import emit::EmitShell;
+import emit::ShellWriter;
 import lir::LModule;
 
 /* S8 shell plan row kinds (mirror of backend/lir/LModule.h.ct; a macro does
@@ -206,6 +206,11 @@ import lir::LModule;
 
 import emit::EmitWriters;
 namespace emit;
+
+/* PH-64 / P-7.2: the parser's slice-use flag. REF-3 O3 moves the declaration
+   out of the shell unit: the facade owns the binding and injects it into the
+   writer context; the shell no longer reads a cross-unit global. */
+static int *g_slice_used;
 
 /* PH-80 SH-102 (D-013 §3): the automatic retain / release bookkeeping for the
    two owning built-in string handles. It is a nested value rather than a dozen
@@ -959,6 +964,12 @@ impl EmitOps for Emitter {
            written. A legal program cannot fail this; a failure means the
            parser/lowering built an AST the emitter's contract does not cover. */
         if (self->invariant_check(prog) != 0) return -1;
+        {
+            struct WriterContext ctx;
+            struct ShellWriter sw;
+
+            shell_ctx_init(&ctx, self, -1, 0);
+            sw.init(&ctx);
         /* compile mode is one file: the parser's prefix is this file's */
         self->gen.gprefix = symbols::sym_scope(self->env.sym)->ns;
         {
@@ -1026,7 +1037,7 @@ impl EmitOps for Emitter {
         , self->env.out);
     }
 
-    if (g_slice_used && *g_slice_used) emit_slice_helpers(self);
+    if (g_slice_used && *g_slice_used) sw.emit_slice_helpers();
 
         if (emit_struct_fwd(self) != 0) return -1;
         if (emit_trait_decls(self) != 0) return -1;
@@ -1040,7 +1051,7 @@ impl EmitOps for Emitter {
             for (r = 0; r < nr; r++) {
                 if (lir::lmod_plan_row_unit(r) != -1) continue;
                 if (lir::lmod_plan_row_kind(r) == LPS_RAW) {
-                    if (emit_raw_text(self, lir::lmod_plan_row_node(r)) != 0) return -1;
+                    if (sw.emit_raw_text(lir::lmod_plan_row_node(r)) != 0) return -1;
                 } else if (lir::lmod_plan_row_kind(r) == LPS_TYPE) {
                     if (emit_type_decl(self, lir::lmod_plan_row_node(r), 0, 1) != 0) return -1;
                 }
@@ -1080,15 +1091,15 @@ impl EmitOps for Emitter {
         }
 
         /* Phase 29: compile mode is one unit, so every instance is its own. */
-        if (emit_struct_insts(self, -1, 0) != 0) return -1;
-        if (emit_Box_protos(self, -1) != 0) return -1;
-        if (emit_struct_impls(self, -1, 0) != 0) return -1;
-        if (emit_Box_helpers(self, -1) != 0) return -1;
+        if (sw.emit_struct_insts(-1, 0) != 0) return -1;
+        if (sw.emit_Box_protos(-1) != 0) return -1;
+        if (sw.emit_struct_impls(-1, 0) != 0) return -1;
+        if (sw.emit_Box_helpers(-1) != 0) return -1;
         /* LANG-29 S2 / B3: the per-ADT retain / release definitions. */
-        if (emit_adt_life_defs(self, -1) != 0) return -1;
+        if (sw.emit_adt_life_defs(-1) != 0) return -1;
         /* PH-80: the literal blocks need `struct ct_str_hdr` / `struct String`
            to be visible, which the two calls above guarantee. */
-        if (emit_string_literals(self, prog) != 0) return -1;
+        if (sw.emit_string_literals(prog) != 0) return -1;
 
         /* Prototypes come before the impl bodies: an impl method may call a
            free function declared earlier in the unit, and C needs the prototype
@@ -1141,9 +1152,10 @@ impl EmitOps for Emitter {
                 if (emit_node(self, fn, 0) != 0) return -1;
             }
         }
-        if (emit_generic_defs(self, -1) != 0) return -1;
+        if (sw.emit_generic_defs(-1) != 0) return -1;
         if (emit_unit_init(self, prog) != 0) return -1;
         return 0;
+        }
     }
 
     /* One prototype line for `symbols::sym_fn_at(self->env.sym, i)`. */
@@ -1305,7 +1317,14 @@ impl EmitOps for Emitter {
         self->env.out = f;
         self->env.path = self->view.units[u].path;
         self->view.cur_unit = u;
-        rc = emit_unit_body(self, u);
+        {
+            struct WriterContext ctx;
+            struct ShellWriter w;
+
+            shell_ctx_init(&ctx, self, u, 0);
+            w.init(&ctx);
+            rc = w.emit_unit_body(u);
+        }
         if (fclose(f) != 0 && rc == 0) rc = self->fail("cannot write the output file");
         return rc;
     }
@@ -1581,24 +1600,76 @@ void ct_emit_set_user_trim(int on)
     g_emit.view.user_trim = on;
 }
 
+/* PH-64: resolve `--alloc` once per run. REF-3 O3 moves this host-side
+   allocator binding out of the shell unit; it is a facade concern, not a
+   shell-rendering decision. */
+static void emit_sync_alloc(struct Emitter *e)
+{
+    const char *p;
+    int which;
+
+    e->alloc.alloc_m = "malloc";
+    e->alloc.alloc_f = "free";
+    e->alloc.alloc_r = "realloc";
+    e->alloc.alloc_c = "calloc";
+    if (!e->alloc.alloc_map || !e->alloc.alloc_map[0]) return;
+    p = e->alloc.alloc_map;
+    which = 0;
+    while (which < 4) {
+        const char *comma = strchr(p, ',');
+        size_t n = comma ? (size_t)(comma - p) : strlen(p);
+        if (n > 0) {
+            const char *tok = source::ct_intern_len(p, (int)n);
+            if (!tok) return;          /* OOM: keep the libc defaults */
+            if (which == 0) e->alloc.alloc_m = tok;
+            else if (which == 1) e->alloc.alloc_f = tok;
+            else if (which == 2) e->alloc.alloc_r = tok;
+            else e->alloc.alloc_c = tok;
+        }
+        if (!comma) break;
+        p = comma + 1;
+        which++;
+    }
+}
+
+/* REF-3 O3: build the per-product writer context. `unit` is -1 in compile
+   mode; `header` is 1 for the header writer. The plan is injected by pointer
+   (never owned by the writer). */
+static void shell_ctx_init(struct WriterContext *ctx, borrow struct Emitter *e,
+                           int unit, int header)
+{
+    ctx->host = e;
+    ctx->plan = lir::lmod_plan_get();
+    ctx->out = e->env.out;
+    ctx->path = e->env.path;
+    ctx->unit = unit;
+    ctx->header = header;
+    ctx->slice_used = g_slice_used;
+}
+
 pub int ct_emit_program(int prog);
 int ct_emit_program(int prog)
 {
-    sync_alloc(&g_emit);
+    emit_sync_alloc(&g_emit);
     return g_emit.emit_program(prog);
 }
 
 pub int ct_emit_unit(int u);
 int ct_emit_unit(int u)
 {
-    sync_alloc(&g_emit);
+    emit_sync_alloc(&g_emit);
     return g_emit.emit_unit(u);
 }
 
 pub int ct_emit_unit_header(int u);
 int ct_emit_unit_header(int u)
 {
-    return g_emit.write_unit_header(u);
+    struct WriterContext ctx;
+    struct ShellWriter w;
+
+    shell_ctx_init(&ctx, &g_emit, -1, 1);
+    w.init(&ctx);
+    return w.write_unit_header(u);
 }
 
 pub int ct_emit_header(const char *outc);

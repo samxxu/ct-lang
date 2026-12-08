@@ -87,7 +87,7 @@ PY
 | 9 | `selfhost/ct-ast/emit/LirPrint.h.ct` | 2477 | ● |
 | 10 | `selfhost/ct-ast/grammar/StmtMatch.h.ct` | 2392 | ● |
 | 11 | `selfhost/ct-ast/emit/EmitEntry.h.ct` | 2377 | ● |
-| 12 | `selfhost/ct-ast/emit/EmitShell.h.ct` | 2366 | ● |
+| 12 | `selfhost/ct-ast/emit/ShellWriter.h.ct` | 2366 | ● |
 | 13 | `selfhost/ct-ast/grammar/ParseSupport.h.ct` | 2235 | ● |
 | 14 | `selfhost/ct-ast/emit/EmitDecl.h.ct` | 2231 | ● |
 | 15 | `selfhost/ct-ast/semantics/OwnershipPlanner.h.ct` | 2014 | ● |
