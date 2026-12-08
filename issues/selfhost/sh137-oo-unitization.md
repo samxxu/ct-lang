@@ -1,7 +1,7 @@
 ---
 id: SH-137
 title: "OO 单元化：空壳对象、自由函数宿主与过宽 trait 仍未对象化"
-status: open
+status: verified
 window: "REF-3 O0：O0-a/O0-b 已交（2026-12-08）；O0-c 待签；未签不开 O1（不 bump、不 tag、不改代码）"
 area: selfhost
 severity: P2
