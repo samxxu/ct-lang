@@ -137,3 +137,37 @@ $ bash tools/check.sh g1
 type_level_check: OK (85 behaviour type(s), 21 pinned type(s),
                      0 new free instance/factory)
 ```
+
+### T2 处置（DEV，2026-12-09）
+
+基线 `f6e8b3ae3`（v1.5.0，分支 `issue/ref3b2`；不 push、不 bump、不 tag）。
+T2 的 6 个类型从 21 pin 缩到 16 pin；仅 `Stmt/map_fold_num` 1 条递归遗留。
+
+| 分片 | 提交 | 结果 |
+| --- | --- | --- |
+| MapBuild（7 + 工厂） | `5af6fbb82` | 方法进 `MapBuildParseOps`；`MapBuild::get` |
+| Driver（8） | `cc970c276` | 方法进 `DriverOps`；`struct Command` 前移以消 -Wvisibility |
+| Lexer（11 + 工厂） | `621196e0a` | 固有 `impl Lexer` + 依序；`Lexer::get`；`LexOps.next` 包装删除 |
+| Stmt（17/18 + 工厂） | `0a57c074c` | 按 5 个定义单元分份固有 `impl Stmt`；`Stmt::get`；留 `map_fold_num` |
+| Module（11 + 工厂） | `7eb09b503` | 方法进 `ModuleOps`；`(&g_module)->` 改 `g_module.` |
+| Memory（30 + 工厂） | `c27861f84` | 固有 `impl Memory` + 依序；`Memory::get` |
+| seed + 度量 | `85d2cfb6c` | seed 再生；`p88_metrics` 165405 → 165584 |
+
+```console
+$ python3 tools/gates/type_level_check.py
+type_level_check: OK (85 behaviour type(s), 16 pinned type(s), 0 new free instance/factory)
+$ python3 test/ref1/check_type_caps.py
+check_type_caps: ok (8 behaviour type(s) within 12/12)
+$ bash selfhost/check-seed.sh
+check-seed: OK (123 .c + 125 .h, two rebuild rounds byte-identical, hand-edit negative red)
+$ bash test/ast/p88_metrics.sh <ct-ast>
+p88metrics: 9 passed, 0 failed
+```
+
+`map_fold_num` 未清零的理由（未完成项，不计入 REF-3b 完成）：直接递归；
+Ct 无方法前向声明，固有方法不能自递归，放 trait 会给 `Stmt` 加第 13 个
+trait 方法、撞 R6 的 12 方法上限（`check_type_caps` 红）。留作第 16 个 pin，
+后续按“迭代改写或用户签字放宽 R6 上限”二选一。
+
+T3（ParseSupport/Expr/Parser/Emitter）与 T4 未开始：本轮按“做不完按类型停”
+停在 T2 边界；**未写 REF-3b 完成**。

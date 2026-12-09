@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3b`（REF-3 的类型级后续；不占 phase、不 bump） |
-| 状态 | **T0/T1 完成（2026-12-09）；T2 未开始** |
+| 状态 | **T0/T1/T2 完成（2026-12-09）；T2 留 1 条递归遗留；T3/T4 未开始** |
 | 性质 | 结构重构 + 门禁：把“unit 级对象化”推进到“type 级 API 契约” |
 | 基线 | `0aff40a2d`（`ct v1.4.1`） |
 | 依据 | [类型级审计](../reviews/2026-12-09-selfhost-type-oo-audit.md) · [REF-3](ref3-oo-unitization.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) |
@@ -102,6 +102,32 @@ T1 的 9 个类型清零，基线从 30 pin 缩到 21 pin：
 遗留（不属 T1 范围）：TokenStream 的 `cbuf` 仍无 `release`（审计 §5.2 的所有权后续）；
 5 个跨模块 TokenStream helper（`grammar/ExprPure`、`grammar/StmtRangeScan`）不在
 “同模块”门禁口径内，留给 T2/T3。
+
+### 2.3 T2 落地（2026-12-09）
+
+T2 的 6 个类型清零到 15 pin（T1 后 21 → T2 后 16；`Stmt` 留 1 条）：
+
+| 类型 | 落地形态 | 自由实例 | 工厂 |
+| --- | --- | ---: | --- |
+| `grammar/MapBuild` | 方法进已有 `pub trait MapBuildParseOps` + 其 impl | 7 → 0 | `mapbuild_get` → `MapBuild::get` |
+| `cli/Driver` | 方法进已有 `trait DriverOps` + 其 impl | 8 → 0 | — |
+| `lex/Lexer` | 固有 `impl Lexer`（`struct Lexer` 不导出布局，trait 方法需完整布局；固有方法只需原型），按依赖排序 | 11 → 0 | `lexer_get` → `Lexer::get` |
+| `grammar/Stmt` | 按定义单元分 5 份固有 `impl Stmt`（卫星单元已互相 import，不能把函数搬进 `Stmt.h.ct`，否则成环） | 18 → 1 | `stmt_get` → `Stmt::get` |
+| `build/Module` | 方法进已有 `pub trait ModuleOps` + 其 impl | 11 → 0 | `module_get` → `Module::get` |
+| `semantics/Memory` | 固有 `impl Memory`，按依赖排序（`expr_alloc` 先于 `mark_owned`） | 30 → 0 | `memory_get` → `Memory::get` |
+
+遗留 1 条（`Stmt`，故 T2 未完全清零）：
+
+- `map_fold_num`（`StmtSwitch.h.ct`）是直接递归；Ct 没有方法前向声明，
+  固有方法不能自递归，而放进 trait 会为 `Stmt` 增加 1 个 trait 方法 →
+  13 > 12，`test/ref1/check_type_caps.py` 红。
+- 处置选项：改写成显式栈的迭代版本（行为需逐字节回归），或经用户签字
+  调整 R6 的 12 方法上限后改 trait。本轮按“做不完按类型停”保留为第 16 个
+  pin（基线行仍是只缩不涨）。
+
+验证：`type_level_check` 16 pin；`test/ref1/check_type_caps.py` 8 类型
+12/12 绿；整树 `--emit-c` + `cc -Wall -Wextra` 零告警；两轮 fixpoint 字节
+一致；seed 再生后 gate 13 两轮字节一致；`p88_metrics` 9/9。
 
 ## 3. 排期（provisional）
 
