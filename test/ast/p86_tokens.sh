@@ -44,18 +44,18 @@ need "$lex" "pub struct TokView"
 need "$lex" "const char *ptr;"
 need "$lex" "TokView tokstr;"
 need "$lex" "TokView toksuffix;"
-need "$lex" "tokstr.ptr = l->cursor.src + start;"
-need "$lex" "toksuffix.ptr = l->cursor.src + start;"
+need "$lex" "tokstr.ptr = self->cursor.src + start;"
+need "$lex" "toksuffix.ptr = self->cursor.src + start;"
 # the view length is a byte count derived from the cursor, never a strlen/copy
-need "$lex" "l->token.tokstr.len = len;"
-need "$lex" "l->token.toksuffix.len = len;"
+need "$lex" "self->token.tokstr.len = len;"
+need "$lex" "self->token.toksuffix.len = len;"
 # a lifetime guard: the view has to stay inside [src, src + srclen]
-need "$lex" "lex_view_ok"
-need "$lex" "l->cursor.src + l->cursor.srclen"
+need "$lex" "view_ok"
+need "$lex" "self->cursor.src + self->cursor.srclen"
 # no NUL-dependent token operations may remain in the lexer itself
 reject "$lex" 'strcpy|strncpy|memcpy\(\s*&\s*l->tokstr|strdup'
-if grep -qF 'lex_tok_view(l' "$lex"; then ok; else bad "next() never sets the view"; fi
-if grep -qF 'lex_suffix(l' "$lex"; then ok; else bad "the integer suffix is not a view"; fi
+if grep -qF '(self)->tok_view(' "$lex"; then ok; else bad "next() never sets the view"; fi
+if grep -qF '(self)->suffix(' "$lex"; then ok; else bad "the integer suffix is not a view"; fi
 
 # ---- 2) the emitted compiler really contains the view ---------------------
 if [ -n "$EMITTED" ]; then
@@ -66,9 +66,9 @@ if [ -n "$EMITTED" ]; then
         # The shipped emitter parenthesises the sum; the seed carries that
         # spelling. The assertion is about the view pointing into `l->src`,
         # not about the parentheses.
-        need "$EMITTED/Lexer.c" "tokstr.ptr = (l->cursor.src + start)"
-        need "$EMITTED/Lexer.c" "toksuffix.ptr = (l->cursor.src + start)"
-        need "$EMITTED/Lexer.c" "lex_view_ok"
+        need "$EMITTED/Lexer.c" "tokstr.ptr = (_self->cursor.src + start)"
+        need "$EMITTED/Lexer.c" "toksuffix.ptr = (_self->cursor.src + start)"
+        need "$EMITTED/Lexer.c" "view_ok"
         # a token copy would need a copy call into the view
         reject "$EMITTED/Lexer.c" 'memcpy\(\s*&?(self->|l->)?tokstr'
     else
