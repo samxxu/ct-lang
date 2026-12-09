@@ -3493,6 +3493,8 @@ parse("ab", n);  /* 调用点不写 out */
   编译器按字段生成元素胶水；用户整结构拷贝 `b = a` 与 `N b = a` 仍是硬错 `E-LANG-001`，
   非局部整结构 `return`（形参 / 全局 / 字段 / 解引用 / 下标）同样硬错，条件 / 逗号右值
   （`c ? a : b`、`(a, b)`）按实际提供值的臂 / 末项判定；局部整结构 `return` 按 move。
+  直接 `return` 构造 ADT 时，作为载荷存入的局部 owning 容器按 **move**（D-056，v1.4.1）：
+  构造器不再 retain、返回值接管该容器；该容器在 `return` 后仍被使用属源码错误。
   D-013 §3 的自动半部自 v0.80.1（SH-102）起生效：按值传参在入口 `retain`、由被调方在所有
   出口 `release`；字段赋值与非局部 owning `return` `retain`；局部句柄 `return` 按 move；
   重新赋值先 `retain` 右值再 `release` 旧值；作用域结束释放 owning 局部。局部绑定若是借用
