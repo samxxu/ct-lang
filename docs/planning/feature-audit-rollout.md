@@ -5,6 +5,7 @@
 | 状态 | 计划（2026-12-10），待签收；不改代码 |
 | 清单 | [ct-feature-audit-register](ct-feature-audit-register.md)（F-01…F-53） |
 | 目标 | 每个 F-ID 都有正向夹具、审计项、H/W 负例、R 计数；缺口可机械发现 |
+| 规则 | [H/W/R 规则规格](feature-audit-rules.md) |
 | 挂靠 | G1（`g1-source-audit`），不新增门禁编号 |
 
 ## 1 每个 F-ID 的完成定义
