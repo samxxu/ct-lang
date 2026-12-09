@@ -1449,7 +1449,7 @@ impl EntryShellOps for EntryWriter {
     int ct_unit_init_needed(int n)
     {
         struct Arena *a = self->arena;
-        struct Init *init = init_get();
+        struct Init *init = Init::get();
         const char *lit;
         int k;
 

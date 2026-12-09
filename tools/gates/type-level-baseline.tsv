@@ -7,7 +7,6 @@ build	Module	host	11	1	10
 cli	Driver	session	8	0	4
 diag	Diag	host	34	1	0
 emit	Emitter	host	33	0	11
-emit	Init	session	0	1	9
 grammar	Expr	host	69	1	13
 grammar	MapBuild	session	7	1	4
 grammar	ParseSupport	host	82	1	1

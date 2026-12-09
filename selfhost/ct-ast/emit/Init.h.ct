@@ -6,7 +6,7 @@
  * designator to reach, so they need statements after the declaration. This
  * object owns every such write -- the designator items, the statement form,
  * and the per-field / per-array-element recursion. `Emitter` keeps the rest and
- * calls in through `init_get`.
+ * calls in through `Init::get`.
  *
  * The output stream belongs to `Emitter` and changes per unit, so this object
  * holds a pointer to that pointer, never a copy.
@@ -425,8 +425,10 @@ void ct_init_bind(void *sym, void **out)
     g_init.out = out;
 }
 
-pub struct Init *init_get(void);
-struct Init *init_get(void)
-{
-    return &g_init;
+/* REF-3b T1: the factory is a static method, not a free `init_get`. */
+impl Init {
+    pub static struct Init *get(void)
+    {
+        return &g_init;
+    }
 }
