@@ -3,7 +3,6 @@
 # Only shrinks: a new free instance/factory or a new empty behaviour type is red.
 # Regenerate: python3 tools/gates/type_level_check.py --write-baseline
 # baseline: 978197834
-ast	Arena	session	1	0	5
 build	Cache	value	0	1	6
 build	Module	host	11	1	10
 cli	Driver	session	8	0	4

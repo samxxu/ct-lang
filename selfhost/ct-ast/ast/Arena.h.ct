@@ -176,43 +176,6 @@ struct Arena {
    It starts all-zero and grows its pools on first use. */
 static struct Arena g_arena;
 
-/* Lazily give the pools their backing store. calloc keeps the zero-filled
-   semantics the static arrays had; a failure is reported as -1 (nodes) or a
-   skipped byte (strings) so the caller's existing diagnostics still fire.
-   D-045: these are storage helpers, not leaf entries. */
-static int arena_grow_nodes(struct Arena *self)
-{
-    int cap;
-    struct Node *grown;
-
-    if (self->nodes && self->nnode < self->nodecap) return 0;
-    if (self->nodecap > 0) {
-        cap = self->nodecap * 2;
-    } else {
-        const char *e = getenv("CT_ARENA_INIT");
-        /* SH-129: start at 1/64 of the old first block (MAX_NODES / 64 =
-           4096 nodes, ~384 KiB) and let the doubling walk up to
-           NODE_LIMIT. A one-line program used to allocate the whole
-           MAX_NODES block (~24 MiB); a large unit pays a handful of
-           geometric reallocs (50k structs: the same ~0.20s median before
-           and after). CT_ARENA_INIT still overrides the first capacity. */
-        cap = e && atoi(e) > 0 ? atoi(e) : MAX_NODES / 64;
-    }
-    if (cap < 8) cap = 8;
-    if (cap > NODE_LIMIT) {
-        if (self->nodecap >= NODE_LIMIT) return -1;
-        cap = NODE_LIMIT;
-    }
-    grown = (struct Node *)realloc(self->nodes, (size_t)cap * sizeof(*self->nodes));
-    if (!grown) return -1;
-    /* calloc used to zero every slot; realloc only preserves the old ones. */
-    memset((char *)grown + (size_t)self->nodecap * sizeof(*self->nodes), 0,
-           (size_t)(cap - self->nodecap) * sizeof(*self->nodes));
-    self->nodes = grown;
-    self->nodecap = cap;
-    return 0;
-}
-
 /* A fresh node with every child slot cleared and every text row on the
    interned empty string. The rows are pointers now: `text3` used to be
    left uninitialised (the parser wrote it before the emitter read it), but
@@ -222,6 +185,45 @@ static int arena_grow_nodes(struct Arena *self)
    D-057: the five methods below are the leaf's whole public face; the old
    ops trait and its free wrappers are gone from the source. */
 impl Arena {
+    /* Lazily give the pools their backing store. calloc keeps the zero-filled
+       semantics the static arrays had; a failure is reported as -1 (nodes) or
+       a skipped byte (strings) so the caller's existing diagnostics still
+       fire. D-045: a storage helper, not a leaf entry; it stays private to
+       the class (REF-3b T1 moves it from a file-scope free function to a
+       non-pub method). */
+    int grow_nodes(void)
+    {
+        int cap;
+        struct Node *grown;
+
+        if (self->nodes && self->nnode < self->nodecap) return 0;
+        if (self->nodecap > 0) {
+            cap = self->nodecap * 2;
+        } else {
+            const char *e = getenv("CT_ARENA_INIT");
+            /* SH-129: start at 1/64 of the old first block (MAX_NODES / 64 =
+               4096 nodes, ~384 KiB) and let the doubling walk up to
+               NODE_LIMIT. A one-line program used to allocate the whole
+               MAX_NODES block (~24 MiB); a large unit pays a handful of
+               geometric reallocs (50k structs: the same ~0.20s median before
+               and after). CT_ARENA_INIT still overrides the first capacity. */
+            cap = e && atoi(e) > 0 ? atoi(e) : MAX_NODES / 64;
+        }
+        if (cap < 8) cap = 8;
+        if (cap > NODE_LIMIT) {
+            if (self->nodecap >= NODE_LIMIT) return -1;
+            cap = NODE_LIMIT;
+        }
+        grown = (struct Node *)realloc(self->nodes, (size_t)cap * sizeof(*self->nodes));
+        if (!grown) return -1;
+        /* calloc used to zero every slot; realloc only preserves the old ones. */
+        memset((char *)grown + (size_t)self->nodecap * sizeof(*self->nodes), 0,
+               (size_t)(cap - self->nodecap) * sizeof(*self->nodes));
+        self->nodes = grown;
+        self->nodecap = cap;
+        return 0;
+    }
+
     pub static struct Arena *get(void)
     {
         return &g_arena;
@@ -232,7 +234,7 @@ impl Arena {
         int n;
         const char *empty;
         if (self->nnode >= NODE_LIMIT) return -1;
-        if (arena_grow_nodes(self) != 0) return -1;
+        if (self->grow_nodes() != 0) return -1;
         n = self->nnode;
         empty = source::ct_intern("");
         if (!empty) return -1;
