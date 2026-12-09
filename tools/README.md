@@ -7,6 +7,7 @@
 | `check.sh` | 治理门禁 G0–G9 与 `lint` 子命令的统一入口 | `bash tools/check.sh g0` … `g9`、`bash tools/check.sh lint` |
 | `migrate_lint.py` | **P-1.3 迁移 lint**：指针时代站点的三档 dry-run（可自动 / 需人工 / 语义需确认） | `python3 tools/migrate_lint.py` |
 | `check-feature-matrix.py` | S8c 特性矩阵一致性（`g4` 调用） | `python3 tools/check-feature-matrix.py --strict` |
+| `gates/type_level_check.py` | REF-3b 类型级 OO 门禁（`g1` 调用）：行为类型的方法/自由实例/自由工厂，基线只缩不涨 | `python3 tools/gates/type_level_check.py [--report]` |
 | `p85_inventory.py` | 语料清单 / sha256 pin（改动 `examples/**` 后重生成） | `python3 tools/p85_inventory.py …` |
 | `limits_sync.py` | 容量上限镜像一致性 | `python3 tools/limits_sync.py --check` |
 | `sh94_split_check.py` | SH-94 拆分的函数体多重集检查 | `python3 tools/sh94_split_check.py …` |

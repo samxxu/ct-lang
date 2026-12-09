@@ -1,0 +1,5 @@
+# REF-3b type-level exceptions: path<TAB>function<TAB>category<TAB>reason.
+# Categories: ffi | entry | callback | abi | generated | test.
+# A row exempts exactly (path, function); `ct-free: pure`/`factory` tags never
+# exempt (they are the "pure disguise" negative).  `.m.ct` units and `main.ct`
+# are exempt structurally and need no row here.

@@ -74,6 +74,12 @@ g1() {
   # carries the five negative fixtures; the baseline is a shrink-only ratchet.
   python3 "$root/tools/gates/free_fn_check.py" --selftest >/dev/null
   python3 "$root/tools/gates/free_fn_check.py" --root "$root"       --baseline "$root/tools/gates/ct-free-baseline.tsv"
+  # SH-152 / REF-3b T0: the type-level ratchet. The unit-level ratchet above
+  # cannot see a behaviour type whose whole API is still same-module free
+  # functions; this one freezes the 30 known behaviour types and makes a new
+  # free instance/factory red. The selftest carries the five REF-3b fixtures.
+  python3 "$root/tools/gates/type_level_check.py" --selftest >/dev/null
+  python3 "$root/tools/gates/type_level_check.py" --root "$root"       --baseline "$root/tools/gates/type-level-baseline.tsv"
 }
 
 g2() { gate=g2; python3 "$root/tools/gates/acc_map.py" "$root"; }
