@@ -41,7 +41,7 @@ if not m:
     print("the expr_type definition is missing", file=sys.stderr)
     sys.exit(1)
 body = m.group(1)
-body = re.sub(r'\(\*ast::arena_node\([^,]*?, n\)\)\.kind', 'self->arena->nodes[n].kind', body)
+body = re.sub(r'[A-Za-z_][\w.>-]*->node\(n\)->kind', 'self->arena->nodes[n].kind', body)
 if body.count("self->arena->nodes[n].kind") != 1:
     problems.append("the dispatch must read nodes[n].kind exactly once, found %d"
                     % body.count("self->arena->nodes[n].kind"))

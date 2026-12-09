@@ -202,7 +202,10 @@ def tbuilder_s10(texts):
                      code, re.S):
         errs.append("`struct TBuilder` must carry a `struct BuildContext` field")
     # and the root build method fills it from the three collaborators
-    for getter, field in (("arena_get", "arena"), ("type_get", "ty")):
+    # D-057: the arena entry is the static method `Arena::get()` now; the
+    # accessor name in the source is either spelling depending on the tree.
+    for getter, field in ((r"(?:arena_get|Arena::get)", "arena"),
+                          (r"type_get", "ty")):
         if not re.search(r"->ctx\.%s\s*=\s*[^;]*\b%s\s*\(\s*\)"
                          % (field, getter), code):
             errs.append("tb_build must initialise `ctx.%s` from `%s()`"
@@ -444,7 +447,7 @@ def selftest():
             code = code.replace("struct BuildContext ctx;", "int ctx;")
         elif kind == "zero_arg":
             code += ("\nstatic struct Arena *tb_arena(void)\n{\n"
-                     "    return ast::arena_get();\n}\n")
+                     "    return ast::Arena::get();\n}\n")
         elif kind == "no_init":
             # REF-3 O4: the root object fills its own context in `build`.
             code = code.replace("self->ctx.arena =", "/* no init */ (void)")
