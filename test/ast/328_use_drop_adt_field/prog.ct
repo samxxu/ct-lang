@@ -1,0 +1,87 @@
+/* SH-145 (P-4 R3): an ADT (enum) by-value field joins the automatic Drop
+   glue through the ADT's own release.
+
+   The glue classified each field as container (LANG-27), a `uses_drop`
+   struct (recursed), or "leave it to an explicit impl". A user ADT is
+   neither a container nor a `uses_drop` struct -- it has `<ADT>_release` --
+   so `struct Tree { J root; } use Drop` emitted an empty body and leaked the
+   payload. `ct_Tree_Drop_drop` now releases the field; a zero value (tag 0 /
+   zero payload) is absorbed by the ADT release's tag dispatch and the
+   containers' own zero guards.
+
+   Tree (direct ADT field), Grove (nested Drop host), Bag (container of ADT,
+   existing element glue), OptHolder (`Option<J>` instance glue) and Manual
+   (explicit impl owns its body) pin the classification. `Plain` has no
+   `use Drop`, so it must generate no glue at all.
+   License: MIT; see LICENSE.EXCEPTION */
+
+#include <stdlib.h>
+
+enum J {
+    JNull(),
+    JStr(String s),
+    JArr(Vec<J> items),
+}
+
+struct Tree { J root; } use Drop
+struct Grove { Tree tree; } use Drop
+struct Bag { Vec<J> items; } use Drop
+struct OptHolder { Option<J> maybe; } use Drop
+struct Manual { J root; } use Drop
+struct Plain { J root; }
+
+impl Drop for Manual {
+    void drop() { printf("manual drop\n"); }
+}
+
+int main(void)
+{
+    {
+        own struct Tree *t = calloc(1, sizeof(struct Tree));
+        t->root = J.JStr("root".to_string());
+        printf("tree before delete live=%d\n", ct_str_live_count());
+        delete t;
+    }
+    printf("after tree live=%d\n", ct_str_live_count());
+
+    {
+        /* the zero value (all bytes zero -> tag 0 / zero payload) must not
+           abort or double free on delete */
+        own struct Tree *z = calloc(1, sizeof(struct Tree));
+        delete z;
+    }
+    printf("after zero tree live=%d\n", ct_str_live_count());
+
+    {
+        own struct Grove *g = calloc(1, sizeof(struct Grove));
+        g->tree.root = J.JStr("grove".to_string());
+        delete g;
+    }
+    printf("after grove live=%d\n", ct_str_live_count());
+
+    {
+        own struct Bag *b = calloc(1, sizeof(struct Bag));
+        b->items.h = 0;
+        b->items.push(J.JStr("bag".to_string()));
+        delete b;
+    }
+    printf("after bag live=%d\n", ct_str_live_count());
+
+    {
+        own struct OptHolder *o = calloc(1, sizeof(struct OptHolder));
+        o->maybe.has = 1;
+        o->maybe.value = J.JStr("opt".to_string());
+        delete o;
+    }
+    printf("after option live=%d\n", ct_str_live_count());
+
+    {
+        own struct Manual *m = calloc(1, sizeof(struct Manual));
+        m->root = J.JNull();
+        delete m;
+    }
+    printf("after manual live=%d\n", ct_str_live_count());
+
+    printf("plain has no glue\n");
+    return 0;
+}

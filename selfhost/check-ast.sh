@@ -2026,6 +2026,11 @@ if sh test/ast/sh147_str_rvalue_receiver.sh "$work/ct-ast" >"$work/sh147.out" 2>
 else
     bad "SH-147 Str-return rvalue receiver" "$(cat "$work/sh147.out" "$work/sh147.err" | tail -n 8 | tr '\n' ' ')"
 fi
+if sh test/ast/sh145_adt_field_drop.sh "$work/ct-ast" >"$work/sh145.out" 2>"$work/sh145.err"; then
+    ok "SH-145 use-Drop ADT field cascade (shape, explicit/no-Drop negatives, leaks)"
+else
+    bad "SH-145 use-Drop ADT field cascade" "$(cat "$work/sh145.out" "$work/sh145.err" | tail -n 8 | tr '\n' ' ')"
+fi
 
 # Phase 82: leak guards (S82a–S82d, D-012). `leaks` warn/error, the direct
 # `Box<X>` field cycle (depth 3, dedup), its allow-cycle suppression/negatives,

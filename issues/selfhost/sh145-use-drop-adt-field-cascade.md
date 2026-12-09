@@ -32,3 +32,34 @@ window: "v1.4.1"
 - `delete t` 后 `leaks` 为 0；
 - `p_lang27_cascade` 字段形状断言全绿；
 - 负例：无 `use Drop` 不生成胶水；显式 `impl Drop` 不重复生成。
+
+## 红证（DEV，2026-12-09）
+
+`baseline: 55fa860a2`（SH-147 修复后、SH-145 修复前）。探针
+`test/ast/sh145_adt_field_drop.sh` + 夹具
+`test/ast/328_use_drop_adt_field`；基线由 seed 重建 `ct-ast`：
+
+```console
+$ sh test/ast/sh145_adt_field_drop.sh <baseline>/ct
+FAIL sh145: direct ADT field releases through the ADT glue
+  no 'ct_J_release(&_self->root);' in the glue
+FAIL sh145: Option<J> instance glue releases its ADT payload
+  no 'ct_J_release(&_self->value);' in the glue
+FAIL sh145: program output differs
+  -after tree live=0        +after tree live=1
+  -after zero tree live=0   +after zero tree live=1
+  -after grove live=0       +after grove live=2
+  -after option live=0      +after option live=3
+FAIL sh145: leaks --atExit found a leak
+  Process: 2 leaks for 64 total leaked bytes.
+  ROOT LEAK: <malloc in ct_str_alloc>
+ok   sh145: nested use-Drop host recurses
+ok   sh145: container of ADT keeps the LANG-27 element release
+ok   sh145: negative: explicit impl Drop owns its body
+ok   sh145: negative: no use Drop -> no glue
+rc=1
+```
+
+`ct_Tree_Drop_drop` / `ct_Option_J_Drop_drop` 的体只有
+`(void)_self;`：ADT 既不是内置容器、也不是 `uses_drop` struct，
+字段分类把两者都跳过。
