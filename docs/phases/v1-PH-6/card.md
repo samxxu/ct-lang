@@ -5,7 +5,7 @@ version-minor: 6
 
 # v1-PH-6 — v1.6.0：import alias + static type class
 
-> **状态：已开卡、未开工（2026-12-09）；REF-3b T4 收口后解冻。**
+> **状态：解冻（2026-12-10；REF-3b T4 已收口）；S0 开工。**
 > **性质**：新名称解析/类型系统能力（MINOR），不是 1.5.x patch。
 > **依据**：[LANG-59](../../../issues/lang/lang-59-import-alias-namespace-host.md) ·
 > [LANG-60](../../../issues/lang/lang-60-mapping-host-type.md) ·
