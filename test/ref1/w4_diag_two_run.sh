@@ -2,8 +2,8 @@
 # test/ref1/w4_diag_two_run.sh - build and run the R4-3 two-session fixture.
 #
 # The fixture is compiled by ct-ast built from the frozen seed, so the red
-# commit (old seed, no `diag_session_*` API) fails to build and the green
-# commit (seed re-pinned with the session API) runs it.
+# commit (no `Diag::new` object API) fails to build and the green commit
+# (seed re-pinned with the session API) runs it.
 set -u
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root" || exit 1

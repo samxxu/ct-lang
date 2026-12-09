@@ -5,7 +5,8 @@
    counters, and resetting one must leave the other alone. The default session
    (`ct_*` wrappers) stays untouched by a session call.
 
-   The session handle is opaque: only `diag_session_*` reads or writes it. */
+   The session handle is opaque: `Diag::new` constructs it and the `Diag`
+   methods read/write it (REF-3b T1 object API). */
 import diag::Diag;
 import source::Pos;
 
@@ -16,8 +17,8 @@ static int one(void)
     struct Pos p;
     int bad = 0;
 
-    a = diag::diag_session_new();
-    b = diag::diag_session_new();
+    a = diag::Diag::new();
+    b = diag::Diag::new();
     if (!a || !b) {
         printf("w4_diag: session allocation failed\n");
         return 1;
@@ -28,23 +29,23 @@ static int one(void)
     }
     p = source::pos_new(1, 1);
     /* two errors in A, one in B; the fixture's stderr is not compared */
-    diag::diag_session_sem_error(a, p, "first", "a.ct");
-    diag::diag_session_sem_error(a, p, "second", "a.ct");
-    diag::diag_session_sem_error(b, p, "only", "b.ct");
-    if (diag::diag_session_nsem(a) != 2) bad++;
-    if (diag::diag_session_nsem(b) != 1) bad++;
+    a->sem_error(p, "first", "a.ct");
+    a->sem_error(p, "second", "a.ct");
+    b->sem_error(p, "only", "b.ct");
+    if (a->sem_count() != 2) bad++;
+    if (b->sem_count() != 1) bad++;
     /* the default (ct_*) session is not a third alias of a or b */
     if (diag::ct_diag_nsem() != 0) bad++;
     /* resetting A clears A only */
-    diag::diag_session_reset(a);
-    if (diag::diag_session_nsem(a) != 0) bad++;
-    if (diag::diag_session_nsem(b) != 1) bad++;
+    a->reset();
+    if (a->sem_count() != 0) bad++;
+    if (b->sem_count() != 1) bad++;
     /* a warning recorded in B is B's, not A's */
-    diag::diag_session_sem_error(b, p, "third", "b.ct");
-    if (diag::diag_session_nsem(b) != 2) bad++;
-    if (diag::diag_session_nsem(a) != 0) bad++;
-    diag::diag_session_free(a);
-    diag::diag_session_free(b);
+    b->sem_error(p, "third", "b.ct");
+    if (b->sem_count() != 2) bad++;
+    if (a->sem_count() != 0) bad++;
+    a->release();
+    b->release();
     return bad;
 }
 

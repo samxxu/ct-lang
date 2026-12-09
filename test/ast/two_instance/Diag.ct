@@ -4,11 +4,11 @@
 import diag::Diag;
 static int one(void)
 {
-    struct Diag *a = diag::diag_session_new();
-    struct Diag *b = diag::diag_session_new();
+    struct Diag *a = diag::Diag::new();
+    struct Diag *b = diag::Diag::new();
     if (!a || !b || a == b) return 1;
-    diag::diag_session_free(a);
-    diag::diag_session_free(b);
+    a->release();
+    b->release();
     return 0;
 }
 int main(void) { return one(); }

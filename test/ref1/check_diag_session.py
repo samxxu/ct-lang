@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """check_diag_session.py - R4-3 fixture: the diagnostic error state is a session.
 
-R4-3 (roadmap §3 W4) turns `Diag`'s error state into an explicit session.  This
-fixture pins the shape the behaviour fixture (`w4_diag_two.ct`) relies on:
+R4-3 (roadmap §3 W4) turns `Diag`'s error state into an explicit session.
+REF-3b T1 then moved the session entries onto the `Diag` object: `Diag::new`
+is the static factory, `release` frees one session, and the readers/recorders
+are instance methods shared with the default `g_diag` session.  This fixture
+pins that shape (the behaviour fixture is `w4_diag_two.ct`):
 
-  * `diag_session_new` / `diag_session_free` exist as `pub` entries, so a
-    second error state can be constructed and released;
-  * every session entry takes the session handle as its first parameter
-    (`struct Diag *`), so reads and writes name their state instead of
-    reaching a file-scope singleton;
-  * the default session is reached only through the `ct_*` wrappers, which
-    pass `&g_diag` explicitly -- no `g_diag.<method>(` method call survives;
+  * `Diag::new` / `release` exist as `pub` entries, so a second error state
+    can be constructed and released;
+  * every session operation is an instance method on `Diag`;
+  * no `diag_session_*` free function survives;
+  * the default session reaches the same methods through `g_diag.<method>(`;
   * `struct Diag` stays opaque (`struct Diag`, no `pub`) and <= 15 fields.
 
 Exit: 0 pass, 1 a failed assertion.
@@ -27,13 +28,12 @@ import module_check as mc  # noqa: E402
 CAP = 15
 DIAG_PATHS = ["diag/Diag.h.ct"]
 ENTRIES = [
-    ("diag_session_new", "struct Diag *diag_session_new(void)"),
-    ("diag_session_free", "void diag_session_free(struct Diag *"),
-    ("diag_session_reset", "void diag_session_reset(struct Diag *"),
-    ("diag_session_sem_error",
-     "int diag_session_sem_error(struct Diag *"),
-    ("diag_session_nsem", "int diag_session_nsem(struct Diag *"),
-    ("diag_session_nwarn", "int diag_session_nwarn(struct Diag *"),
+    ("new", r"pub\s+static\s+struct\s+Diag\s*\*\s*new\s*\(\s*(?:void\s*)?\)"),
+    ("release", r"pub\s+void\s+release\s*\(\s*(?:void\s*)?\)"),
+    ("reset", r"pub\s+void\s+reset\s*\(\s*(?:void\s*)?\)"),
+    ("sem_error", r"pub\s+int\s+sem_error\s*\("),
+    ("sem_count", r"pub\s+int\s+sem_count\s*\(\s*(?:void\s*)?\)"),
+    ("warn_count", r"pub\s+int\s+warn_count\s*\(\s*(?:void\s*)?\)"),
 ]
 
 
@@ -83,35 +83,22 @@ def main():
             if len(fields) > CAP:
                 fails.append("struct Diag has %d fields (cap %d)"
                              % (len(fields), CAP))
-        for name, proto in ENTRIES:
-            if not re.search(r"^pub\s+.*\b%s\b" % re.escape(name), code, re.M):
-                fails.append("`pub` entry %s is missing" % name)
-            if proto.split("(")[0].strip().split()[-1] not in code:
-                pass
-        # `pub` prototypes must name the session pointer as the first argument
-        for name, _ in ENTRIES:
-            m = re.search(r"^pub\s+[^;]*\b%s\s*\(([^)]*)\)" % re.escape(name),
-                          code, re.M)
-            if m is None:
-                fails.append("%s has no `pub` prototype" % name)
-                continue
-            first = m.group(1).split(",")[0].strip()
-            if name == "diag_session_new":
-                continue
-            if first != "struct Diag *d" and not first.startswith("struct Diag *"):
-                fails.append("%s does not take `struct Diag *` first (%r)"
-                             % (name, first))
-        # the default session stays a caller argument, never implicit state
-        if re.search(r"\bg_diag\.\w+\s*\(", code):
-            fails.append("a `g_diag.<method>(` call still reaches the singleton")
+        for name, pat in ENTRIES:
+            if not re.search(pat, code, re.M):
+                fails.append("`pub` session entry %s is missing" % name)
+        if re.search(r"\bdiag_session_\w+\s*\(", code):
+            fails.append("a `diag_session_*` free function survives")
+        # The default session uses the same object methods.
+        if not re.search(r"\bg_diag\.\w+\s*\(", code):
+            fails.append("the `ct_*` wrappers no longer use `g_diag.<method>(`")
         if "} use DiagStore" in code:
             fails.append("`Diag` still implements the implicit `DiagStore` trait")
     if fails:
         for f in fails:
             print("check_diag_session: FAIL: %s" % f, file=sys.stderr)
         return 1
-    print("check_diag_session: ok (Diag opaque, %d entries take the session; "
-          "no implicit singleton method call)" % len(ENTRIES))
+    print("check_diag_session: ok (Diag opaque, %d object entries, no "
+          "diag_session_* free function)" % len(ENTRIES))
     return 0
 
 
