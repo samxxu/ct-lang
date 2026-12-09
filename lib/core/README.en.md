@@ -36,7 +36,7 @@ spelling inside the compatibility window (see the next section).
 Unit dependencies are one-way (acyclic): `Str` / `U16Str` are leaves (no import, no owning return
 type); `String → Str`; `U16String → String / Str / U16Str`. `Str.to_string` / `Str.concat` sit with
 `String` in `String.h.ct`; `U16Str.to_string` / `U16Str.to_utf8` and the cross-encoding
-`String.from_utf16` / `String.to_utf16` sit in `utf16/U16String.h.ct`. The compiler pre-resolves in
+`String::from_utf16` / `String.to_utf16` sit in `utf16/U16String.h.ct`. The compiler pre-resolves in
 the order `Vec, Option, Result, Str, String, U16Str, U16String, Box, CharStr.m.ct` and
 automatically includes each built-in unit's headers in the others; this order is the DAG's
 topological order. `CharStr.m.ct` has no `.shim.h` of its own: its prologue includes `Str.shim.h`

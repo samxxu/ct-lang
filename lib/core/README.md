@@ -28,7 +28,7 @@ std 0.21.0 删除，迁移期按 D-036 D4 由 core 胜出并给一条 warning。
 
 单元依赖是单向的（无环）：`Str` / `U16Str` 是叶子（不 import、不返回 owning 类型）；
 `String → Str`；`U16String → String / Str / U16Str`。`Str.to_string` / `Str.concat` 随 `String` 放在 `String.h.ct`；`U16Str.to_string` /
-`U16Str.to_utf8` 与跨编码的 `String.from_utf16` / `String.to_utf16` 放在
+`U16Str.to_utf8` 与跨编码的 `String::from_utf16` / `String.to_utf16` 放在
 `utf16/U16String.h.ct`。编译器按 `Vec, Option, Result, Str, String, U16Str, U16String,
 Box, CharStr.m.ct` 的顺序预解析并向内建单元自动包含彼此的头文件，这个顺序就是 DAG 的拓扑序。
 `CharStr.m.ct` 没有自己的 `.shim.h`：它的 prologue 直接 `#include "Str.shim.h"`，与 `Str`
