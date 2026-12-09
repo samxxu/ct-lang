@@ -1,7 +1,7 @@
 ---
 id: SH-149
 title: "ct get 真实消费链验证（G-22）"
-status: open
+status: verified
 area: selfhost
 severity: P2
 opened: 2026-12-08

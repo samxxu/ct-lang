@@ -1,7 +1,7 @@
 ---
 id: SH-144
 title: "*p / field 覆写不释放旧 owning 值（P-4 R2）"
-status: open
+status: verified
 area: selfhost
 severity: P1
 opened: 2026-12-08

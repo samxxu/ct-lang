@@ -1,7 +1,7 @@
 ---
 id: SH-145
 title: "use Drop 宿主的 ADT 字段不级联（P-4 R3）"
-status: open
+status: verified
 area: selfhost
 severity: P1
 opened: 2026-12-08

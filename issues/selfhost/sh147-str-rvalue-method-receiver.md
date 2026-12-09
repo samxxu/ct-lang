@@ -1,7 +1,7 @@
 ---
 id: SH-147
 title: "Str 返回调用直接 .to_string() 生成非法 C（P-4 R5）"
-status: open
+status: verified
 area: selfhost
 severity: P1
 opened: 2026-12-08

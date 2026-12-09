@@ -1,7 +1,7 @@
 ---
 id: SH-150
 title: "core Str 工厂：from_char_str / from_bytes / CharStr.to_str"
-status: open
+status: verified
 area: selfhost
 severity: P2
 opened: 2026-12-09

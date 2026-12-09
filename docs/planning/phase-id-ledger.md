@@ -6,6 +6,7 @@ window: W2
 > 版本列是 PN-2 的规范化映射 `v<M>.<n>.0`；已收口的历史 tag 保留原偏移，见 [version-legacy-offsets.tsv](version-legacy-offsets.tsv)，迁移不改任何版本号。
 > `battle/**`、历史 tag、历史提交信息与代码/测试字符串为原始证据，不在迁移范围（PN-5/PN-6）。
 > `v1-PH-5` 于 2026-12-05 撤销：REF-1 归 `v1-PH-3` 第三阶段维护工作流，不新增 phase、不 bump。
+> `v1-PH-5` 于 2026-12-09 按 [D-057](../decisions/D-057.md) §2.7 恢复为正式 phase（静态方法统一为 `::`，`v1.5.0`）；V-1 要求 `MINOR == n` 且相对上一 phase 恰好 +1，故恢复原号而非改用 `v1-PH-6`。这是对 PN-7 的登记偏离（所有者已确认），2026-12-05 的撤销记录保留在本行。
 > `v1-PH-4` 于 2026-12-08 恢复为正式 phase（trait C ABI adapter，`v1.4.0`）；原 vararg 糖取消记录保留在 `docs/history/revoked/v1-PH-4.md`。
 
 | 旧 ID | 新 ID | 旧路径 | 新路径 | 版本 | 状态 |
@@ -16,7 +17,7 @@ window: W2
 | v1-PH-2 | v1-PH-2 | docs/design/v1-phase2-draft.md | docs/phases/v1-PH-2/card.md | v1.2.0 | migrated |
 | v1-PH-3 | v1-PH-3 | docs/design/v1-phase3-draft.md | docs/phases/v1-PH-3/card.md | v1.3.0 | migrated |
 | v1-PH-4 | v1-PH-4 | — | docs/phases/v1-PH-4/card.md | v1.4.0 | migrated |
-| v1-PH-5 | v1-PH-5 | — | docs/planning/ref1-workstream.md | —（撤销，不占版本） | revoked |
+| v1-PH-5 | v1-PH-5 | — | docs/phases/v1-PH-5/card.md | v1.5.0 | migrated |
 | PH-8 | v0-PH-8 | docs/history/design/phase8.md | docs/phases/v0-PH-8/card.md | v0.8.0 | migrated |
 | PH-9 | v0-PH-9 | docs/history/design/phase9.md | docs/phases/v0-PH-9/card.md | v0.9.0 | migrated |
 | PH-10 | v0-PH-10 | docs/history/design/phase10.md | docs/phases/v0-PH-10/card.md | v0.10.0 | migrated |

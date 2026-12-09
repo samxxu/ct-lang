@@ -1,7 +1,7 @@
 ---
 id: SH-146
 title: "ADT retain/release 缺少 Ct 源码表面入口（P-4 R4）"
-status: open
+status: verified
 area: selfhost
 severity: P2
 opened: 2026-12-08
@@ -51,3 +51,8 @@ R4 是设计项，v1.4.1 不写代码。结论：
 
 未决（不在 v1.4.1）：显式 `.retain()` / `.release()` 是否值得暴露；
 留给 v1.4.x 设计项 / ADR。
+
+## 处置（2026-12-09，v1.4.1）
+
+- 文档/只读验证已随 v1.4.1 交付：`2cf21afa2`（v1.4.1 后续项文档化）、`cf03cdcad`（guide 文档化）。
+- 未改代码；契约/告警口径见 memory-guide / package-guide。

@@ -1,7 +1,7 @@
 ---
 id: SH-148
 title: "Map<String,V>.put(local_string.as_str()) 的借用告警口径（P-4 R6）"
-status: open
+status: verified
 area: selfhost
 severity: P3
 opened: 2026-12-08
@@ -66,3 +66,8 @@ warning: storing a non-immortal 'Str' view; the owner must outlive the container
   属 v1.4.x 告警策略，按“正负例覆盖 owner 生命周期”另立条目。
 
 验收：文档已固定唯一推荐写法；未改代码、未改测试、未降低检查。
+
+## 处置（2026-12-09，v1.4.1）
+
+- 文档/只读验证已随 v1.4.1 交付：`2cf21afa2`（v1.4.1 后续项文档化）、`cf03cdcad`（guide 文档化）。
+- 未改代码；契约/告警口径见 memory-guide / package-guide。

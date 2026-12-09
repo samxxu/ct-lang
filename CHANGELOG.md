@@ -2,6 +2,18 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.4.1（2026-12-09）
+
+> patch：JSON P-4 Ct 侧所有权修复合集。
+
+- SH-143：`return JArr(v)` 按 D-056 move，不 retain 局部容器。
+- SH-144：`*p` / 字段覆写释放旧 owning 值；零值/自赋值安全。
+- SH-145：`use Drop` 宿主的 ADT 字段级联 release（含 Option/Result/Vec）。
+- SH-147：`Str`/`String`/`U16Str`/`U16String` 返回调用直接 `.to_string()` 的接收者物化。
+- SH-150/CORE-STR：`Str.from_char_str`/`from_bytes`/`CharStr.to_str`；`ct_str_view` 退出公开面。
+- SH-146/148/149：R4/R6/G-15 契约文档与 `ct get` 链只读验证；不改代码。
+- P-4：本仓同形状探针全绿；JSON B 整树复跑仍由外部 JSON 仓执行。
+
 ## v1.4.0（2026-12-08）
 
 > minor：trait 成员方法的 C ABI adapter（v1-PH-4，LANG-58）。additive：既有

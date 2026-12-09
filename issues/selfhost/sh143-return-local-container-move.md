@@ -1,7 +1,7 @@
 ---
 id: SH-143
 title: "return 局部容器构造 ADT 时漏 release（P-4 R1）"
-status: open
+status: verified
 area: selfhost
 severity: P1
 opened: 2026-12-08
