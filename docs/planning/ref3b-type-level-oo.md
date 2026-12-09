@@ -9,6 +9,7 @@
 | 依据 | [类型级审计](../reviews/2026-12-09-selfhost-type-oo-audit.md) · [REF-3](ref3-oo-unitization.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) |
 | 目标 | 85 个行为类型全部有对象 API；22 个候选清零；自由函数只剩项目级 ABI/入口/回调/生成/测试例外 |
 | 不在范围 | 用户语法、C ABI、诊断码、发布版本、tag；不改数据 `row` 类型的设计 |
+| unit 级后续 | **REF-3c**：[unit 级自由函数收口](ref3c-free-function-closeout.md)（2026-12-10）。本契约只判 79 个行为类型；`row` 记录上的 1,425 条未标自由函数由 REF-3c 的 O7.0–O7.11 承接（[阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md)）。 |
 
 ## 0. 为什么要 REF-3b
 
@@ -201,6 +202,7 @@ T4 把剩余 12 pin 清零到 0 pin（`type-level-baseline.tsv` 只剩头）：
 - REF-3 的“完成”只按 unit 级口径成立；REF-3b 是**类型级追加验收**；
 - `SH-137` 的 unit 级修正不再作为“类型级完成”的证据；本计划对应新 issue `SH-152`；
 - 不把 REF-3b 并入 REF-3 的历史收口记录，避免改写已完成证据。
+- 类型级绿推不出 unit 级 0：`row` 记录上的 1,425 条不在本契约内，由 [REF-3c](ref3c-free-function-closeout.md) 的 O7 承接；REF-3c 不推翻本契约的结论，只要求在 kind 升级时按实测记录行为类型数（默认 79；若 O7.4 升 `LModule`/`TModule` 则为 81）。
 
 ## 5. 验收
 

@@ -811,3 +811,20 @@ Comparison<int>::min(__args);
 > 不做什么：不改 ADT 构造 `Type.Variant`、不改 `.abi.h` 导出面、不提供 `ct migrate`、
 > 不把 Arena 方法塞进 `.abi.h`。
 
+## REQ-FREE-FN-ZERO-1 — Ct 编译器 unit 级自由函数收口（untagged = 0）
+
+| 字段 | 值 |
+| --- | --- |
+| `id` | `REQ-FREE-FN-ZERO-1` |
+| `what` | 把 `selfhost/ct-ast` 的 95 个基线单元、1,425 条未标自由函数逐条处置为实例方法、静态方法/工厂或明确无状态 namespace；仅 `ffi`/`entry`/`callback`/`test` 可标 `ct-free:`，`pure`/`factory` 不得作为例外。出口是 `free_fn_check` 报 `0 legacy` **且** `pure=0`（含 O7.11 的 23 条 tagged-only 单元 `pure`），`type_level_check` 保持 `0 pinned / 0 new`。 |
+| `why` | REF-3 的 O0–O6 以“按子系统下降 + 不涨”为验收，O6 后没有 O7；`ct-free-baseline.tsv` 只是只缩不涨的棘轮，不逼归零。REF-3b 只覆盖 79 个行为类型，`row` 记录上的 1,425 条自由函数不在其判据内，所以类型级绿与 unit 级 1,425 并存。计划见 [REF-3c](ref3c-free-function-closeout.md)；历史口径见 [REF-3](ref3-oo-unitization.md) 与 [REF-3b](ref3b-type-level-oo.md)；开工判定见 [阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md)。 |
+| `priority` | `P2`（结构维护；不阻塞发布；所有者 2026-12-10 已确认全量 `untagged = 0` 口径） |
+| `status` | `planned`（[REF-3c](ref3c-free-function-closeout.md)；2026-12-10 审计判定：不可直接开工，O7.0 前置 + O7.1/4/5/6/7 需裁定） |
+| `owner` | REQ（口径/验收）；ARCH（对象边界/裁定）；DEV（O7.0–O7.11）；VERIFY（门禁/seed/goldens）；REV/EDITOR（签收） |
+| `last-touched` | `2026-12-10` |
+| `block` | 需先裁定 B2（`ParseSupport` 落点）、B3（`row→session` 政策）、B4（`Emitter`/`EntryWriter` 子对象）、B5（`Symbols` D-045 facade）；B1 的计数口径（`check_type_caps` 方法数失真，`ParseSupport` 读 2/真 84）与 B6 的 23 条 `pure` 归属（由 O7.11 承接）须在 O7.0 前置完成。 |
+
+> 出口口径与批次划分见 [REF-3c](ref3c-free-function-closeout.md) §2.2/§4.1；本条目只登记“做什么、为什么、优先级”，不重复实现方案。
+> 2026-12-10 审计新增 O7.0（前置）与 O7.11（tagged-only 单元 `pure` 收口）：这三个单元的 54 条 tagged 不在 1,425 baseline 内，其中 23 条 `pure` 是 `pure=0` 出口的必要补充。
+
+

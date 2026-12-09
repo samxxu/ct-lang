@@ -6,6 +6,7 @@
 | 状态 | **O0–O6 已交付；O5b / O6 S3 / SH-137 收口完成（2026-12-09）**（[O2 报告](ref3-o2-report.md) · [O3 报告](ref3-o3-report.md) · [O4 报告](ref3-o4-report.md) · [O5 报告](ref3-o5-report.md) · [O6 报告](ref3-o6-report.md) · [O5b/S3 收口报告](ref3-o5b-o6s3-report.md)） |
 | 性质 | selfhost 结构重构；不新增语言特性、不改 C ABI/诊断/用户可见行为 |
 | 类型级后续 | **REF-3b**：[类型级 OO 契约与门禁](ref3b-type-level-oo.md)（2026-12-09）。O0–O6 只证明 unit 级；类型级仍见 [2026-12-09 审计](../reviews/2026-12-09-selfhost-type-oo-audit.md) 的 22 个行为类型/406 自由实例/14 工厂。SH-137 的 verified 不再代表类型级完成。 |
+| unit 级后续（O7） | **REF-3c**：[unit 级自由函数收口](ref3c-free-function-closeout.md)。REF-3 到 O6 为止，剩余 95 个基线单元 / 1,425 条未标自由函数由 REF-3c 的 O7.0–O7.11 承接；2026-12-10 审计判定不可直接开工（[阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md)）。 |
 | 依据 | [OO 单元评审 2026-12-07](../reviews/2026-12-07-oo-unit-decomposition-review.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [O0-a 审计](ref3-o0-audit.md) · [O0-b 设计](ref3-o0-b-pkginstall-design.md) |
 | 前置 | REF-2 已完成（v1.3.4）；当前版本 1.3.7；O1 需 O0 签字 |
 | 完成判据 | 样板对象化 + 600 行 trait 复核 + 自由函数门槛 + 全量 DoD |
@@ -103,3 +104,13 @@ O0 设计可与 O1 准备并行，但 O1 之后按阶段串行。
 - Q1 决定 O1 是 M0–M4 一次收口，还是先 M0–M2；
 - M0 的红证必须在实现前提交（T-7），O1 的验收命令见设计 §5；
 - 600 行 trait 的例外表与 `free_fn_check` 的类别判定由 O0-c 定，不由 ARCH 代签。
+
+## 7 O7 承接（REF-3c，2026-12-10）
+
+REF-3 的阶段表到 O6 结束，**O6 之后没有 O7**——这是 [REF-3c](ref3c-free-function-closeout.md) 存在的原因，不是 REF-3 的遗漏。
+
+- 承接范围：`tools/gates/ct-free-baseline.tsv` 的 95 个基线单元、1,425 条未标自由函数 → `0 legacy`；另有 33 条 `pure` 中的 23 条（位于 `AmalgamWriter`/`Module`/`EmitWriters` 三个 tagged-only 单元）由 O7.11 收口，共同构成 `pure=0`；
+- 承接方式：O7.0（前置）→ O7.1–O7.10（按 subsystem 串行）→ O7.11（`AmalgamWriter`/`Module`/`EmitWriters` 的 `pure`）；
+- 开工判定：2026-12-10 审计判定不可直接开工，O7.1/O7.4/O7.5/O7.6/O7.7 需先裁定（[阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) §0/§8/§9）；
+- 边界：REF-3 的 O0–O6 证据不回改、不并表；REF-3c 不 bump、不打 tag、不改 C ABI。
+

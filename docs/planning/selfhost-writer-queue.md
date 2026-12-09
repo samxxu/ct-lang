@@ -1,8 +1,9 @@
-# selfhost 单写者队列（2026-12-08 排；2026-12-10 已关闭）
+# selfhost 单写者队列（2026-12-08 排；2026-12-10 重开登记 REF-3c 规划）
 
 > 任何时刻只允许一个工作流修改 `selfhost/ct-ast/**`、`test/ast/**`、goldens 或 seed。
 > 只读审计/ADR/清单可以并行；源码修改必须按本队列串行。
 > `v1.3.6` / `v1.3.7` / `v1.3.8` / `v1.4.0` 均已发布或已交付；本队列从 CORE-STR 开始；v1.4.1 顺延一天，REF-4 R4-4 顺延。
+> **2026-12-10 重开**：REF-3 O0–O6、REF-4 R4-0–R4-5 均已交付；本次只登记 [REF-3c](ref3c-free-function-closeout.md) 的 O7.0–O7.11 **规划窗口**（冻结，未启用），不改变任何在途工作流。
 
 | 顺序 | 窗口 | 工作流 | 写不写源码 | 说明 |
 | ---: | --- | --- | --- | --- |
@@ -14,12 +15,26 @@
 | 2b | 2026-12-24 | SH-146 / SH-148 / G-15 | 不写代码 | R4 设计、R6 口径、借用契约文档 |
 | 3 | 2026-12-22 ～ 12-31 | REF-4 R4-4 | 写 selfhost | 按 unit 分批；每批独立提交/回退 |
 | 4 | 2027-01-04 ～ 01-05 | REF-4 R4-5 | 写 selfhost | 收口：seed、check-ast、goldens；无 ABI 变化 |
-| 并行 | 2027-01-04 ～ 01-05 | REF-3 O2 设计 | 不写 | `AmalgamWriter` 边界/协作者/回退；设计签字才开 O2 |
-| 5 | 2027-01-06 ～ 01-08 | REF-3 O2 | 写 selfhost | `RuntimeAmalgam` → `AmalgamWriter`；逐字节 |
-| 6 | 2027-01-11 ～ 01-20 | REF-3 O3 | 写 selfhost | `EmitEntry`/`EmitDecl`/`EmitShell`；清 `g_plan` |
-| 7 | 2027-01-21 ～ 01-27 | REF-3 O4 | 写 selfhost | `TBuilder` → 对象方法 + 子 builder |
-| 8 | 2027-01-28 ～ 02-10 | REF-3 O5 | 写 selfhost | `Expr`/`Parser`/`Stmt`；内含 3 片 |
-| 9 | 2027-02-11 ～ 02-24 | REF-3 O6 | 写 selfhost | `EmitWriters`/`Module`；内含 2 片 |
+| 并行 | 已作废 | REF-3 O2 设计 | 不写 | **已作废**：REF-3 O0–O6 已交付（2026-12-09），不再单独排设计/实施窗口 |
+| 5 | 已交付 | REF-3 O2 | 写 selfhost | `RuntimeAmalgam` → `AmalgamWriter`；**已交付** |
+| 6 | 已交付 | REF-3 O3 | 写 selfhost | `EmitEntry`/`EmitDecl`/`EmitShell`；清 `g_plan`；**已交付** |
+| 7 | 已交付 | REF-3 O4 | 写 selfhost | `TBuilder` → 对象方法 + 子 builder；**已交付** |
+| 8 | 已交付 | REF-3 O5 | 写 selfhost | `Expr`/`Parser`/`Stmt`；内含 3 片；**已交付** |
+| 9 | 已交付 | REF-3 O6 | 写 selfhost | `EmitWriters`/`Module`；内含 2 片；**已交付** |
+| REF-3c.0 | 待定（O7.0 前置） | REF-3c O7.0 口径与裁定 | 不写 selfhost（改 `test/ref1/check_type_caps.py` 计数口径与 `tools/**`） | 9 项：B1/B2/B3/B4/B5/B6/B7/B9/B12；见 [REF-3c](ref3c-free-function-closeout.md) §2.4 |
+| REF-3c.1 | 冻结（需 B2/B7 裁定） | REF-3c O7.1 解析支撑与边界 | 写 selfhost | 178 条；`ParseSupport` 落点未定前不开窗 |
+| REF-3c.2 | 可开（O7.0 收口后） | REF-3c O7.2 所有权与类型推断 | 写 selfhost | 137 条；开工前补 B8 递归清单 |
+| REF-3c.3 | 冻结（需 B8 规则） | REF-3c O7.3 LIR 降级 | 写 selfhost | 236 条；递归面最大 |
+| REF-3c.4 | 冻结（需 B3/B10 裁定） | REF-3c O7.4 模块与 TIR | 写 selfhost | 116 条；`LModule`/`TModule` 默认不升 kind |
+| REF-3c.5 | 冻结（需 B4/B7 裁定） | REF-3c O7.5 发射与发射边界 | 写 selfhost | 150 条；`Emitter`/`EntryWriter` 子对象未定前不开窗 |
+| REF-3c.6 | 冻结（需 B5 裁定） | REF-3c O7.6 诊断、符号与源位置 | 写 selfhost | 134 条；D-045 十槽 facade |
+| REF-3c.7 | 冻结（需 A9 口径定稿） | REF-3c O7.7 grammar 其余 | 写 selfhost | 197 条；`Stmt` 既有红 |
+| REF-3c.8 | 冻结（需 B7 口径） | REF-3c O7.8 semantics 其余与 program | 写 selfhost | 87 条；`check_check_entry` 同 commit |
+| REF-3c.9 | 可开（O7.0 收口后） | REF-3c O7.9 pkg | 写 selfhost | 103 条 |
+| REF-3c.10 | 冻结（需 B7 口径） | REF-3c O7.10 build 其余、ast、cli、lex、main | 写 selfhost | 87 条；`lower_boundary_*` fixture |
+| REF-3c.11 | 冻结（需 B6 裁定） | REF-3c O7.11 tagged-only 单元 `pure` 收口 | 写 selfhost | 23 条 `pure`；三单元不在 1,425 内 |
+
+> REF-3c.0–REF-3c.11 是**规划登记**，不是排期承诺：所有行默认冻结，只有裁定通过且上一批收口后才启用；O7.1/O7.4/O7.5/O7.6/O7.7 在 [阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) 的 B2/B3/B4/B5 与 A9 口径定稿前不得开窗。
 
 
 ## 规则
@@ -27,21 +42,22 @@
 1. 同一窗口只开一个写源码工作流；其他工作流只做只读/文档。
 2. 上一项未收口，下一项不因日期自动开工。
 3. 每个写窗口结束都跑该工作流自己的验收；不等于全量发布。
-4. REF-3 / REF-4 不 bump、不打 tag；两者都不改 C ABI、用户语法、诊断。
+4. REF-3 / REF-3b / REF-3c / REF-4 不 bump、不打 tag；都不改 C ABI、用户语法、诊断。
 5. 任一阶段延期，后面整体顺延；不让后续阶段插队。
 
 ## 当前闸门
 
-- REF-4 R4-2 必须等 R4-1 通过；R4-1 不过则 R4-2 停工，先改 emitter/符号登记；
-- REF-4 R4-4 每批必须独立提交、可单独回退；
-- REF-3 O2 必须等 O2 设计签字，且排在 REF-4 R4-5 后；
-- REF-3 O3 之后每阶段必须等上一阶段收口证据，不以日期开工；
+- REF-4 R4-0–R4-5、REF-3 O0–O6 已交付：上表对应行只作历史记录，不再占用窗口；
+- REF-3c 的 O7.0 不写 selfhost（改 `test/ref1/check_type_caps.py` 计数口径与 `tools/**`），可与只读工作并行；但 9 项裁定结论必须落文档后，O7.x 才可申请窗口；
+- REF-3c O7.1 / O7.4 / O7.5 / O7.6 / O7.7 在 B2 / B3 / B4 / B5 与 A9 口径定稿前冻结；
+- REF-3c 每批的 seed 重钉（`gen-seed.sh` + MANIFEST）与 unit 同 commit；上一批收口证据（`free_fn_check` / `type_level_check` / `check-all` / seed / goldens / docs）齐全才开下一批；
 - 所有源码窗口单写者。
 
 ## 阻塞项（不进队列）
 
 | 项 | 状态 | 唤醒条件 |
 | --- | --- | --- |
+| REQ-FREE-FN-ZERO-1（P2，planned；REF-3c O7.0–O7.11） | 冻结 | B2/B3/B4/B5 裁定 + A9 计数口径定稿 + O7.0 完成；未裁定前 O7.1/4/5/6/7 不开窗 |
 | REQ-UNITPARITY-1（P0，planned） | 阻塞 | `battle/unit-parity-1` 出 EDITOR 判决；判决后 3 个工作日内出施工卡，再入队列 |
 | REQ-PKG-CSTD-1 C 路（open） | 阻塞 | `ct build` 消费包元数据 + 锁 schema 定案 |
 | REQ-PKG-1（planned） | 外部 | ct-pkg 侧可调用 shell `check` |
