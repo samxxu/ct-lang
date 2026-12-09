@@ -1,0 +1,43 @@
+$ python3 tools/migration_scan.py --dot --scope docs
+docs/bindings-and-patterns.en.md:186: curl::Easy.setopt_long(
+docs/bindings-and-patterns.en.md:187: curl::Easy.logf(
+docs/bindings-and-patterns.md:168: curl::Easy.setopt_long(
+docs/bindings-and-patterns.md:169: curl::Easy.logf(
+docs/glossary.md:62: libc::Env.get(
+docs/language-spec.en.md:861: host::Trait.method(
+docs/language-spec.en.md:2549: posix::Seek.set(
+docs/language-spec.en.md:4270: U16String.from_utf8(
+docs/language-spec.en.md:4293: U16String.from_utf8(
+docs/language-spec.en.md:4299: Str.from_char_str(
+docs/language-spec.en.md:4300: Str.from_bytes(
+docs/language-spec.en.md:4305: U16String.from_utf8(
+docs/language-spec.en.md:4305: String.from_utf16(
+docs/language-spec.md:729: host::Trait.method(
+docs/language-spec.md:2116: posix::Seek.set(
+docs/language-spec.md:3440: U16String.from_utf8(
+docs/language-spec.md:3458: U16String.from_utf8(
+docs/language-spec.md:3464: Str.from_char_str(
+docs/language-spec.md:3465: Str.from_bytes(
+docs/language-spec.md:3469: U16String.from_utf8(
+docs/language-spec.md:3470: U16String.from_utf16(
+docs/language-spec.md:3470: String.from_utf16(
+docs/tutorial.en.md:651: libc::Env.get(
+docs/tutorial.en.md:693: posix::Socket.err(
+docs/tutorial.en.md:1935: Counter.make(
+docs/tutorial.en.md:2902: U16String.from_utf8(
+docs/tutorial.en.md:2909: U16String.from_utf8(
+docs/tutorial.en.md:2920: U16String.from_utf8(
+docs/tutorial.md:585: libc::Env.get(
+docs/tutorial.md:624: posix::Socket.err(
+docs/tutorial.md:1729: Counter.make(
+docs/tutorial.md:2572: U16String.from_utf8(
+docs/tutorial.md:2579: U16String.from_utf8(
+docs/tutorial.md:2590: U16String.from_utf8(
+lib/core/README.en.md:107: U16String.from_utf8(
+lib/core/README.en.md:266: Str.from_char_str(
+lib/core/README.en.md:267: Str.from_bytes(
+lib/core/README.md:90: U16String.from_utf8(
+lib/core/README.md:210: Str.from_char_str(
+lib/core/README.md:211: Str.from_bytes(
+migration_scan: 40 finding(s)
+rc=1

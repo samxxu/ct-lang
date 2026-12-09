@@ -199,8 +199,17 @@ def scan_dot(scope):
 def scan_docs():
     findings = []
     for rel, path in doc_files():
+        # S5a owns the normative rewrite of §4.51 (the paragraph that still
+        # describes the old spelling); S2c only migrates the examples outside
+        # it, so the section is skipped rather than half-edited.
+        spec_section = rel.startswith("docs/language-spec") and rel.endswith(".md")
+        in_451 = False
         with open(path, encoding="utf-8", errors="replace") as fh:
             for lineno, line in enumerate(fh, 1):
+                if spec_section and line.startswith("## "):
+                    in_451 = line.startswith("## 4.51 ")
+                if in_451:
+                    continue
                 for pat in DOC_PATTERNS:
                     for m in pat.finditer(line):
                         findings.append("%s:%d: %s" % (rel, lineno,

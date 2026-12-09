@@ -368,6 +368,18 @@ else
 fi
 
 echo
+echo "== v1-PH-5 S2: the current-facing docs use the `::` static-call form =="
+# S2c closes the S2a/S2b scopes with `docs/*.md` + `lib/core/README(.en).md`
+# + `examples/*/README*.md`.  Frozen cards, proposals and history stay out by
+# path; §4.51 is S5a's normative rewrite and is skipped by the tool.
+if python3 tools/migration_scan.py --dot --scope docs; then
+    ok "docs use Type::name"
+else
+    bad "docs still use Type.name" \
+        "$(python3 tools/migration_scan.py --dot --scope docs | head -3 | tr '\n' ' ')"
+fi
+
+echo
 echo "== the AST compiler's own sources carry no raw blocks (17.3) =="
 # ct-ast is built by L2, which does not know `#ct-raw`; a marker line here
 # would break the bootstrap chain, so the marker is banned from this tree.
