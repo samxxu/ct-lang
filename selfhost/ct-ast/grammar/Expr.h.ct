@@ -7852,6 +7852,7 @@ void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, 
 
 
 pub struct Expr *expr_get(void);
+/* ct-free: factory -- the process-wide Expr session each parse binds once */
 struct Expr *expr_get(void)
 {
     return &g_expr;
@@ -7859,7 +7860,8 @@ struct Expr *expr_get(void)
 
 /* Phase 31 S23a: the borrowed-view provenance of an expression root. A chain
    of fields / derefs is followed to the value underneath, because a view of a
-   view is still borrowed. */
+   view is still borrowed.
+   * ct-free: pure -- read-only provenance walk, no side effects */
 int expr_borrow_root(struct Expr *self, int n)
 {
     while (n >= 0) {

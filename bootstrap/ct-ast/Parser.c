@@ -7784,7 +7784,7 @@ int ct_grammar_ct_parse_io_call_known(int i) {
     }
     return ct_grammar_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->io_known[i];
 }
-/* selfhost/ct-ast/grammar/Parser.h.ct:7097 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:7098 */
 int ct_grammar_ct_parse_io_call_line(int i) {
     if (((i < 0) || (i >= ct_grammar_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->nio)))     {
         return 0;

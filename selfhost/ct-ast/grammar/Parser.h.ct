@@ -7094,6 +7094,7 @@ int ct_parse_io_call_known(int i)
     return expr_call_site(g_parse.wire.ex->slices.call_check)->io_known[i];
 }
 
+/* ct-free: entry -- session accessor for the io-call line table */
 int ct_parse_io_call_line(int i)
 {
     if (i < 0 || i >= expr_call_site(g_parse.wire.ex->slices.call_check)->nio) return 0;
