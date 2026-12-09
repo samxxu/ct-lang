@@ -1335,10 +1335,19 @@ impl EntryShellOps for EntryWriter {
                 if (!adts || adi < 0 || adi >= nadts) continue;
                 if (!adts[adi].is_pub) continue;
             } else {
+                int m, has_pub = 0;
                 if (si < 0 || si >= symbols::sym_adt(self->sym)->nstructs) continue;
-                struct AdtTable *w11_adt_603 = symbols::sym_adt(self->sym);
-                if (!self->ct_decl_is_pub(N_STRUCT, w11_adt_603->struct_at(si)->name))
-                    continue;
+                /* v1-PH-5 S1b: select the block by its methods' `pub` bit,
+                   not by the struct's. A non-pub struct publishes exactly the
+                   prototypes its `pub` methods need, while the header still
+                   carries the tag and no layout. */
+                for (m = (*ast::arena_node(self->arena, n)).a; m >= 0;
+                     m = (*ast::arena_node(self->arena, m)).next)
+                    if ((*ast::arena_node(self->arena, m)).d == 1) {
+                        has_pub = 1;
+                        break;
+                    }
+                if (!has_pub) continue;
             }
             if (self->plan->shell_add_stage(LPS_INPROTO, unit, n,
                                                         0, 0, 0) != 0)

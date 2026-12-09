@@ -1337,7 +1337,7 @@ impl DeclImplOps for DeclWriter {
            `self.field` (N_MEMBER) is rewritten to `_self->field` by the
            self_mode-aware member emitter below. */
         for (r = 0; r < nr; r++) {
-            int si, type_pub;
+            int si;
             const char *sname;
             const char *tag;
             const char *mret;
@@ -1358,11 +1358,9 @@ impl DeclImplOps for DeclWriter {
                 if (!adts || type_adt >= nadts)
                     return self->dfail_from(n, "the ADT row is missing");
                 tag = adts[type_adt].full;
-                type_pub = adts[type_adt].is_pub;
             } else {
             struct AdtTable *w11_adt_530 = symbols::sym_adt(self->ctx->host->env.sym);
                 tag = w11_adt_530->struct_at(si)->name;
-                type_pub = self->decl_is_pub(N_STRUCT, tag);
             }
             for (m = (*ast::arena_node(self->ctx->host->env.arena, n)).a; m >= 0; m = (*ast::arena_node(self->ctx->host->env.arena, m)).next) {
                 const char *owner;
@@ -1381,8 +1379,10 @@ impl DeclImplOps for DeclWriter {
                 if (self->emit_closures(owner, (*ast::arena_node(self->ctx->host->env.arena, m)).line) != 0) return -1;
                 self->ctx->host->closure.nclvar = 0;
                 self->ctx->host->closure.closure_ci = 0;
-                /* P34 S5b: a `pub` struct publishes its methods, so they carry
-                   external linkage for importers; a private one stays static. */
+                /* P34 S5b: a `pub` method publishes itself, so it carries
+                   external linkage for importers; a private one stays static.
+                   v1-PH-5 S1b: the method's own bit decides, not the struct's,
+                   so a non-pub struct can publish tag + pointer prototypes. */
                 /* SH-130: a user inherent method carries the trace marker. */
                 emit_user_marker(self->ctx->host, m);
                 /* LANG-53 S2 / E3-10: an inherent method whose `impl` block
@@ -1392,8 +1392,7 @@ impl DeclImplOps for DeclWriter {
                 if (self->ctx->host->view.cur_unit < 0 && self->ctx->host->view.self_trim
                     && n < self->ctx->host->view.user_node_start)
                     fputs("/*@ct-lib*/\n", self->ctx->host->env.out);
-                if (!type_pub
-                    || (*ast::arena_node(self->ctx->host->env.arena, m)).d != 1)
+                if ((*ast::arena_node(self->ctx->host->env.arena, m)).d != 1)
                     fputs("static __attribute__((unused)) ", self->ctx->host->env.out);
                 /* v1-PH-4 S2 / D-055 D2: an `ABI pub` inherent method reuses the
                    `pub` symbol, so that symbol carries default visibility even

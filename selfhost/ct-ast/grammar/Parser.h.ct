@@ -6091,6 +6091,31 @@ impl ParseTypedefOps for Parser {
     }
 }
 
+/* v1-PH-5 S1b: 1 when `type` names the private struct `tag` by value. A
+   `pub` method on a non-pub struct is allowed only when the struct is named
+   by pointer (`struct X *`): the emitted header keeps the tag and pointer
+   prototypes, never the layout. */
+static int private_type_by_value(const char *type, const char *tag)
+{
+    const char *p = type;
+    int n;
+    if (!type || !type[0] || !tag || !tag[0]) return 0;
+    n = (int)strlen(tag);
+    while ((p = strstr(p, tag)) != 0) {
+        const char *q = p + n;
+        char c = *q;
+        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
+            || (c >= '0' && c <= '9') || c == '_') {
+            p = q;
+            continue;
+        }
+        while (*q == ' ') q++;
+        if (*q != '*') return 1;
+        p = q + 1;
+    }
+    return 0;
+}
+
 impl ParseImplDeclOps for Parser {
     /* `impl T for S { methods }` -- one N_IMPL node carrying N_METHOD children. */
     int parse_impl(int is_pub)
@@ -6460,7 +6485,12 @@ impl ParseImplDeclOps for Parser {
             } else if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "pub")) {
                 return ps_fail(self->wire.sup, "duplicate pub on one method");
             }
-            if (is_pub && (!self->state.unit_is_hdr || !type_is_pub))
+            /* v1-PH-5 S1b: a non-pub struct in a .h.ct unit may publish
+               `pub` methods; the pointer-only rule on their signatures is
+               enforced after the parameter list is read. An ADT and any
+               non-header unit keep the old requirement. */
+            if (is_pub && (!self->state.unit_is_hdr
+                           || (!type_is_pub && adt >= 0)))
                 return diag::ct_sem_error(source::pos_new(mline, 1),
                     adt >= 0
                         ? "a pub method needs a pub ADT in a .h.ct unit"
@@ -6490,6 +6520,25 @@ impl ParseImplDeclOps for Parser {
             if (params < 0) {
                 ps_pop_scope(self->wire.sup);
                 return -1;
+            }
+            /* v1-PH-5 S1b: the relaxed `pub` method on a non-pub struct may
+               only name that struct by pointer. A by-value return or
+               parameter would write the layout into the consumer header, so
+               it stays a hard error (the receiver is emitted as a pointer by
+               construction and is not in `params`). */
+            if (is_pub && !type_is_pub && adt < 0) {
+                int pv = private_type_by_value(ret, stype);
+                int pcur;
+                for (pcur = params; pcur > 0 && !pv;
+                     pcur = (*ast::arena_node(self->wire.arena, pcur)).next)
+                    pv = private_type_by_value((*ast::arena_node(self->wire.arena, pcur)).text, stype);
+                if (pv) {
+                    ps_pop_scope(self->wire.sup);
+                    return diag::ct_sem_error(source::pos_new(mline, 1),
+                        source::ct_scratch_fmt(
+                            "a pub method on a non-pub struct may only use a pointer ('%s *')",
+                            stype), ps_path());
+                }
             }
             /* D-035 D3.1: struct inherent methods may be variadic (including
                the zero-explicit-named form). */
