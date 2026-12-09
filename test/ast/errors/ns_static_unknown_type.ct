@@ -4,7 +4,7 @@
 
 int main(void)
 {
-    NoSuchType c = NoSuchType.make(1);
+    NoSuchType c = NoSuchType::make(1);
     printf("%d\n", (int)c);
     return 0;
 }

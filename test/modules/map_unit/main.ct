@@ -16,7 +16,7 @@ int main(void)
     strcpy(b, "abc");
     b.fillBytes('z', 3);
 
-    char *home = libc::Env.get("HOME");
+    char *home = libc::Env::get("HOME");
 
     printf("%d %d %d %d %s %s\n", n, l, c, r, b,
            home ? "env-ok" : "env-none");

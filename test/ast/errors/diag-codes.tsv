@@ -271,7 +271,7 @@ nested_pattern_repeat_mismatch	E-PARSE-999
 nested_pattern_wild	E-PARSE-999
 ns_host_direct	E-PARSE-999
 ns_host_no_map	E-PARSE-999
-ns_static_unknown_type	E-PARSE-004	use of an undeclared variable
+ns_static_unknown_type	E-PARSE-999	no function of that name in that namespace
 null_vtable_slot	E-PARSE-999
 offsetof_bad_field	E-PARSE-999
 offsetof_bad_type	E-PARSE-999

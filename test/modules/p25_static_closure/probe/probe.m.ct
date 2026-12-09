@@ -1,6 +1,6 @@
 /* Phase 25.2: a static recipe that takes a `(fn, env)` pair. `P` is a type
    host (`char *`) for the dot call and the `Trait::method(recv, ...)` form;
-   `Q` is a namespace host for `ns::Trait.method` and `ns::method`. The shim
+   `Q` is a namespace host for `ns::Trait::method` and `ns::method`. The shim
    consumes the callback synchronously (D25-6). */
 #include <string.h>
 

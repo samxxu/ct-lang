@@ -2942,7 +2942,7 @@ fi
 # Phase 25.1 + SH-60: a static map's method signature is enforced at the call
 # site in every form, not only by arity. `p25_static_argtype` binds one host per
 # form -- `P` is a type host (`aux == 6` and `Trait::method(recv, ...)`), `Q` a
-# namespace host (`ns::Trait.method` and `ns::method`). A compatible actual stays
+# namespace host (`ns::Trait::method` and `ns::method`). A compatible actual stays
 # silent; a confident mismatch is a hard error (SH-60): the recipe splices the
 # actual into the emitted call and `ct check` never sees an imported mapping
 # unit, so a warning would let the bad call reach C or the runtime.
@@ -2970,14 +2970,14 @@ else
     bad "p25_static_argtype_aux6" "$(head -5 "$work/p25a6.err" 2>/dev/null)"
 fi
 
-# qf == 3: `ns::Trait.method(...)`.
+# qf == 3: `ns::Trait::method(...)`.
 rm -rf "$work/p25q3"
 mkdir -p "$work/p25q3"
 if ! "$work/ct-ast" build --emit-c -I "$p25" "$p25/q3.ct" -o "$work/p25q3" \
         >"$work/p25q3.out" 2>"$work/p25q3.err" \
    && grep -qF "error: type mismatch: 'g' argument 1: expected 'char *', got 'int'" \
         "$work/p25q3.err"; then
-    ok "p25_static_argtype_q3 (ns::Trait.method compares its actual)"
+    ok "p25_static_argtype_q3 (ns::Trait::method compares its actual)"
 else
     bad "p25_static_argtype_q3" "$(head -5 "$work/p25q3.err" 2>/dev/null)"
 fi
@@ -3213,7 +3213,7 @@ else
     bad "p25_static_closure_q5" "$(cat "$work/p25c_q5.err" "$work/p25c_q5.cc" 2>/dev/null | head -5)"
 fi
 
-# qf == 3: `ns::Trait.method(...)`.
+# qf == 3: `ns::Trait::method(...)`.
 rm -rf "$work/p25c_q3"
 mkdir -p "$work/p25c_q3"
 if "$work/ct-ast" build --emit-c -I "$p25c" "$p25c/q3.ct" -o "$work/p25c_q3" \
@@ -3224,7 +3224,7 @@ if "$work/ct-ast" build --emit-c -I "$p25c" "$p25c/q3.ct" -o "$work/p25c_q3" \
    && "$CC" -Wall -Wextra -std=c99 -I "$p25ci" "$work/p25c_q3"/*.c \
         -o "$work/p25c_q3.bin" 2>"$work/p25c_q3.cc" \
    && [ "$("$work/p25c_q3.bin")" = "6" ]; then
-    ok "p25_static_closure_q3 (ns::Trait.method fills the pair)"
+    ok "p25_static_closure_q3 (ns::Trait::method fills the pair)"
 else
     bad "p25_static_closure_q3" "$(cat "$work/p25c_q3.err" "$work/p25c_q3.cc" 2>/dev/null | head -5)"
 fi

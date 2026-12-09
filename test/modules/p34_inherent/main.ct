@@ -7,7 +7,7 @@ import lib;
 
 int main(void)
 {
-    Counter c = Counter.make(5);
+    Counter c = Counter::make(5);
     c.inc();
     printf("%d\n", c.get());
     return 0;

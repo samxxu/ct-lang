@@ -143,7 +143,7 @@ int main(void)
     /* 8. U16String: by-value parameter and field assignment */
     {
         Str utf = "u16";
-        u = U16String.from_utf8(utf);
+        u = U16String::from_utf8(utf);
         h.utag = u;
         printf("u16 field refs=%d src=%d len=%d\n", h.utag.refs(), u.refs(),
                h.utag.len());

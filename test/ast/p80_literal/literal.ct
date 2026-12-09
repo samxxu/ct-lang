@@ -35,10 +35,10 @@ int main(void)
         /* A literal binds through a declared `Str`; a literal *argument* to a
            factory is not coerced in this phase (documented gap). */
         Str src = "ab";
-        u = U16String.from_utf8(src);
+        u = U16String::from_utf8(src);
     }
     u2 = u.to_utf16();
-    u3 = String.from_utf16(u.as_str());
+    u3 = String::from_utf16(u.as_str());
     enc8 = u.to_utf8();
     {
         String made_s = make();

@@ -8,12 +8,12 @@ int main(void)
     int first;
     int second;
 
-    lib::Io.clear();
+    lib::Io::clear();
     /* One call per statement: a C argument list has no evaluation order, and
        gcc evaluates right to left, which would swap the two `next()` results. */
-    err = lib::Io.err() == 0;
-    first = lib::Io.next();
-    second = lib::Io.next();
+    err = lib::Io::err() == 0;
+    first = lib::Io::next();
+    second = lib::Io::next();
     printf("%d %d %d\n", err, first, second);
     return 0;
 }
