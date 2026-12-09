@@ -262,13 +262,13 @@ impl StmtSwitch for ct_StmtSwitch {
                 /* PH-70-R3: duplicate `case` values/overlapping ranges are an
                    error under `ct check` (only foldable constants are judged). */
                 if (s >= 0 && self->e->wire.ex->modes.check_mode && *self->e->wire.ex->modes.check_mode == 2
-                    && self->e->wire.arena->node(s)->aux == 0) {
+                    && (*self->e->wire.arena->node(s)).aux == 0) {
                     long lo = 0;
                     long hi = 0;
-                    if (map_fold_num(self->e, self->e->wire.arena->node(s)->b, &lo)) {
+                    if (map_fold_num(self->e, (*self->e->wire.arena->node(s)).b, &lo)) {
                         hi = lo;
-                        if (self->e->wire.arena->node(s)->c >= 0
-                            && !map_fold_num(self->e, self->e->wire.arena->node(s)->c, &hi))
+                        if ((*self->e->wire.arena->node(s)).c >= 0
+                            && !map_fold_num(self->e, (*self->e->wire.arena->node(s)).c, &hi))
                             lo = hi + 1;
                         if (lo <= hi) {
                             int ci;
@@ -295,8 +295,8 @@ impl StmtSwitch for ct_StmtSwitch {
                 ps_pop_scope(self->e->wire.sup);
                 return -1;
             }
-            if (tail < 0) self->e->wire.arena->node(blk)->a = s;
-            else self->e->wire.arena->node(tail)->next = s;
+            if (tail < 0) (*self->e->wire.arena->node(blk)).a = s;
+            else (*self->e->wire.arena->node(tail)).next = s;
             tail = s;
         }
         }
@@ -328,13 +328,13 @@ impl StmtSwitch for ct_StmtSwitch {
         s = ps_new_node(self->e->wire.sup, N_CASE);
         if (s < 0) return -1;
         is_def = lex::ts_tok_is(&self->e->wire.stream, "default");
-        self->e->wire.arena->node(s)->aux = is_def;
+        (*self->e->wire.arena->node(s)).aux = is_def;
         ps_lex_next(self->e->wire.sup);
         if (!is_def) {
             val = self->e->slices.switch_->parse_case_value();
             if (val < 0) return -1;
-            self->e->wire.arena->node(s)->b = val;
-            self->e->wire.arena->node(s)->c = self->e->slices.switch_->case_hi;
+            (*self->e->wire.arena->node(s)).b = val;
+            (*self->e->wire.arena->node(s)).c = self->e->slices.switch_->case_hi;
         }
         if (ps_expect(self->e->wire.sup, ":") != 0) return -1;
         head = -1;
@@ -350,14 +350,14 @@ impl StmtSwitch for ct_StmtSwitch {
             c = self->e->parse_stmt();
             if (c < 0) return -1;
             if (tail < 0) head = c;
-            else self->e->wire.arena->node(tail)->next = c;
+            else (*self->e->wire.arena->node(tail)).next = c;
             tail = c;
         }
         if (head < 0
             && (lex::ts_peek(&self->e->wire.stream) == T_EOF
                 || (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "}"))))
             return ps_fail(self->e->wire.sup, "a case label needs a statement");
-        self->e->wire.arena->node(s)->a = head;
+        (*self->e->wire.arena->node(s)).a = head;
         return s;
     }
 
@@ -369,8 +369,8 @@ impl StmtSwitch for ct_StmtSwitch {
         self->e->slices.switch_->case_hi = -1;
         e = self->e->wire.ex->parse_expr();
         if (e < 0) return -1;
-        if (!self->e->wire.ex->slices.static_type->const_ok(e) && self->e->wire.arena->node(e)->kind != N_VAR
-            && self->e->wire.arena->node(e)->kind != N_RAW)
+        if (!self->e->wire.ex->slices.static_type->const_ok(e) && (*self->e->wire.arena->node(e)).kind != N_VAR
+            && (*self->e->wire.arena->node(e)).kind != N_RAW)
             return ps_fail(self->e->wire.sup, "a case label must be an integer constant");
         /* `case <low> ... <high>:` -- a GNU / C23 range. Both ends follow the
            same constant rule, and the high end waits in `case_hi`. */
@@ -378,8 +378,8 @@ impl StmtSwitch for ct_StmtSwitch {
         ps_lex_next(self->e->wire.sup);
         hi = self->e->wire.ex->parse_expr();
         if (hi < 0) return -1;
-        if (!self->e->wire.ex->slices.static_type->const_ok(hi) && self->e->wire.arena->node(hi)->kind != N_VAR
-            && self->e->wire.arena->node(hi)->kind != N_RAW)
+        if (!self->e->wire.ex->slices.static_type->const_ok(hi) && (*self->e->wire.arena->node(hi)).kind != N_VAR
+            && (*self->e->wire.arena->node(hi)).kind != N_RAW)
             return ps_fail(self->e->wire.sup, "a case label must be an integer constant");
         self->e->slices.switch_->case_hi = hi;
         return e;
@@ -457,8 +457,8 @@ impl StmtSwitch for ct_StmtSwitch {
             self->e->slices.control->labels[self->e->slices.control->nlabels].has[i] = 0;
         }
         self->e->slices.control->nlabels = self->e->slices.control->nlabels + 1;
-        self->e->wire.arena->node(s)->text2 = source::ct_intern(name);
-        if (!self->e->wire.arena->node(s)->text2) return ps_fail(self->e->wire.sup, "out of memory");
+        (*self->e->wire.arena->node(s)).text2 = source::ct_intern(name);
+        if (!(*self->e->wire.arena->node(s)).text2) return ps_fail(self->e->wire.sup, "out of memory");
         ps_lex_next(self->e->wire.sup);
         if (ps_expect(self->e->wire.sup, ":") != 0) return -1;
         head = -1;
@@ -474,11 +474,11 @@ impl StmtSwitch for ct_StmtSwitch {
             c = self->e->parse_stmt();
             if (c < 0) return -1;
             if (tail < 0) head = c;
-            else self->e->wire.arena->node(tail)->next = c;
+            else (*self->e->wire.arena->node(tail)).next = c;
             tail = c;
         }
         if (head < 0) return ps_fail(self->e->wire.sup, "a label needs a statement");
-        self->e->wire.arena->node(s)->a = head;
+        (*self->e->wire.arena->node(s)).a = head;
         return s;
     }
 
@@ -502,11 +502,11 @@ impl StmtSwitch for ct_StmtSwitch {
         name = source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream),
                                             lex::ts_text_len(&self->e->wire.stream));
         if (!name) return ps_fail(self->e->wire.sup, "out of memory");
-        self->e->wire.arena->node(s)->text2 = name;
-        if (!self->e->wire.arena->node(s)->text2) return ps_fail(self->e->wire.sup, "out of memory");
+        (*self->e->wire.arena->node(s)).text2 = name;
+        if (!(*self->e->wire.arena->node(s)).text2) return ps_fail(self->e->wire.sup, "out of memory");
         self->e->slices.control->gotos[self->e->slices.control->ngotos].name = name;
         if (!self->e->slices.control->gotos[self->e->slices.control->ngotos].name) return ps_fail(self->e->wire.sup, "out of memory");
-        self->e->slices.control->gotos[self->e->slices.control->ngotos].line = self->e->wire.arena->node(s)->line;
+        self->e->slices.control->gotos[self->e->slices.control->ngotos].line = (*self->e->wire.arena->node(s)).line;
         self->e->slices.control->gotos[self->e->slices.control->ngotos].depth = self->e->slices.defer->ndefer_blocks;
         for (i = 0; i < self->e->slices.defer->ndefer_blocks; i++) {
             self->e->slices.control->gotos[self->e->slices.control->ngotos].path[i] = self->e->slices.defer->defer_ids[i];

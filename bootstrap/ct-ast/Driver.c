@@ -707,15 +707,15 @@ static int ct_cli_Driver_cli_DriverOps_load_builtin(void *self, const char * in)
             head = prog;
         }
         else         {
-            int last = ct_ast_Arena_node(_self->arena, head)->a;
+            int last = (*ct_ast_Arena_node(_self->arena, head)).a;
             if (last < 0)             {
-                ct_ast_Arena_node(_self->arena, head)->a = ct_ast_Arena_node(_self->arena, prog)->a;
+                (*ct_ast_Arena_node(_self->arena, head)).a = (*ct_ast_Arena_node(_self->arena, prog)).a;
             }
             else             {
-                while (ct_ast_Arena_node(_self->arena, last)->next > 0)                 {
-                    last = ct_ast_Arena_node(_self->arena, last)->next;
+                while ((*ct_ast_Arena_node(_self->arena, last)).next > 0)                 {
+                    last = (*ct_ast_Arena_node(_self->arena, last)).next;
                 }
-                ct_ast_Arena_node(_self->arena, last)->next = ct_ast_Arena_node(_self->arena, prog)->a;
+                (*ct_ast_Arena_node(_self->arena, last)).next = (*ct_ast_Arena_node(_self->arena, prog)).a;
             }
         }
     }
@@ -1383,8 +1383,8 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
     }
     {
         int btn;
-        struct symbols_AdtTable * _ct_tmp346 = ct_symbols_sym_adt(self->sym);
-        _ct_tmp346->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp346->regs->tmpl, (&btn));
+        struct symbols_AdtTable * _ct_tmp345 = ct_symbols_sym_adt(self->sym);
+        _ct_tmp345->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp345->regs->tmpl, (&btn));
         ct_symbols_sym_adt(self->sym)->builtin_tmpl_hi = btn;
     }
     ct_symbols_sym_fns(self->sym)->nfunc_base = ct_symbols_sym_fns(self->sym)->nfunc;
@@ -1479,12 +1479,12 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
     }
     if (stdprog >= 0)     {
         int last;
-        last = ct_ast_Arena_node(self->arena, stdprog)->a;
+        last = (*ct_ast_Arena_node(self->arena, stdprog)).a;
         if (last > 0)         {
-            while (ct_ast_Arena_node(self->arena, last)->next > 0)             {
-                last = ct_ast_Arena_node(self->arena, last)->next;
+            while ((*ct_ast_Arena_node(self->arena, last)).next > 0)             {
+                last = (*ct_ast_Arena_node(self->arena, last)).next;
             }
-            ct_ast_Arena_node(self->arena, last)->next = ct_ast_Arena_node(self->arena, prog)->a;
+            (*ct_ast_Arena_node(self->arena, last)).next = (*ct_ast_Arena_node(self->arena, prog)).a;
             prog = stdprog;
         }
         else         {
@@ -1582,8 +1582,8 @@ static __attribute__((unused)) int ct_cmd_emit(struct cli_Driver * self, struct 
         if ((mask & 2))         {
             fputs("#include <wchar.h>\n", self->out);
         }
-        struct symbols_AdtTable * _ct_tmp347 = ct_symbols_sym_adt(self->sym);
-        _ct_tmp347->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp347->regs->adt, (&adn));
+        struct symbols_AdtTable * _ct_tmp346 = ct_symbols_sym_adt(self->sym);
+        _ct_tmp346->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp346->regs->adt, (&adn));
         if (adn > 0)         {
             fputs("#include <stddef.h>\n", self->out);
         }

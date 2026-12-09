@@ -155,14 +155,14 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
             int iip = 0;
             if (ps_iface_ref_type_text(self->wire.sup, ft, &itr, &iip)) skip = 1;
         }
-        if (!skip && self->wire.arena->node(cur)->kind == N_CAST) skip = 1;
+        if (!skip && (*self->wire.arena->node(cur)).kind == N_CAST) skip = 1;
         /* a closure actual fills `(fn, env)`: its own type is not a value
            type, and it consumes two formals (see the tail of the loop) */
         if (!skip && self->slices.closure->arg_is_closure(cur)) skip = 1;
         /* `0` is a null pointer constant: C accepts it wherever a pointer
            is expected, so a derived `int` is not a mismatch. */
-        if (!skip && self->wire.arena->node(cur)->kind == N_NUM
-            && self->wire.arena->node(cur)->num == 0
+        if (!skip && (*self->wire.arena->node(cur)).kind == N_NUM
+            && (*self->wire.arena->node(cur)).num == 0
             && strchr(ft, '*')) skip = 1;
         if (!skip && ps_expr_ctype_text(self->wire.sup, cur, &at) != 0) skip = 1;
         if (!skip && strchr(at, '[')) skip = 1;   /* a decayed array */
@@ -202,7 +202,7 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
         }
         if (self->slices.closure->arg_is_closure(cur)) k += 2;
         else k++;
-        cur = self->wire.arena->node(cur)->next;
+        cur = (*self->wire.arena->node(cur)).next;
     }
     return 0;
 }
@@ -334,14 +334,14 @@ impl ExprRecvMut for ct_ExprCallCheck {
 
         if (!is_mut) return 0;
         why = 0;
-        k = (recv >= 0) ? self->e->wire.arena->node(recv)->kind : -1;
+        k = (recv >= 0) ? (*self->e->wire.arena->node(recv)).kind : -1;
         if (k == N_STR || k == N_NUM || k == N_FNUM) why = 1;
         t = rtype ? rtype : "";
         while (*t == ' ' || *t == '\t') t++;
         if (!why && strncmp(t, "const ", 6) == 0) why = 2;
         if (!why && k == N_VAR) {
         struct ParseCtx *w11_ctx_7 = symbols::sym_ctx(self->e->wire.sym);
-            vi = w11_ctx_7->find_var(self->e->wire.arena->node(recv)->text2);
+            vi = w11_ctx_7->find_var((*self->e->wire.arena->node(recv)).text2);
             struct Scope *w11_scope_8 = symbols::sym_scope(self->e->wire.sym);
             if (vi >= 0 && strncmp(w11_scope_8->var_at(vi)->type, "const ", 6) == 0) why = 2;
         }

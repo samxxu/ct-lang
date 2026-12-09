@@ -491,10 +491,10 @@ int ct_grammar_map_brace_target_text(struct symbols_Symbols * sym, const char * 
     if (strpbrk(base, " *[("))     {
         return 0;
     }
+    struct symbols_AdtTable * _ct_tmp212 = ct_symbols_sym_adt(sym);
+    ins = _ct_tmp212->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp212->regs->inst, 0);
     struct symbols_AdtTable * _ct_tmp213 = ct_symbols_sym_adt(sym);
-    ins = _ct_tmp213->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp213->regs->inst, 0);
-    struct symbols_AdtTable * _ct_tmp214 = ct_symbols_sym_adt(sym);
-    ii = _ct_tmp214->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp214->regs->inst, base);
+    ii = _ct_tmp213->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp213->regs->inst, base);
     if (((!ins) || (ii < 0)))     {
         return 0;
     }
@@ -530,10 +530,10 @@ int ct_grammar_map_brace_target(struct symbols_Symbols * sym, const char * type,
     if (strpbrk(base, " *[("))     {
         return 0;
     }
+    struct symbols_AdtTable * _ct_tmp214 = ct_symbols_sym_adt(sym);
+    ins = _ct_tmp214->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp214->regs->inst, 0);
     struct symbols_AdtTable * _ct_tmp215 = ct_symbols_sym_adt(sym);
-    ins = _ct_tmp215->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp215->regs->inst, 0);
-    struct symbols_AdtTable * _ct_tmp216 = ct_symbols_sym_adt(sym);
-    ii = _ct_tmp216->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp216->regs->inst, base);
+    ii = _ct_tmp215->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp215->regs->inst, base);
     if (((!ins) || (ii < 0)))     {
         return 0;
     }
@@ -641,10 +641,10 @@ int ct_grammar_range_vec_target_text(struct symbols_Symbols * sym, const char * 
     if (strpbrk(base, " *[("))     {
         return 0;
     }
+    struct symbols_AdtTable * _ct_tmp216 = ct_symbols_sym_adt(sym);
+    ins = _ct_tmp216->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp216->regs->inst, 0);
     struct symbols_AdtTable * _ct_tmp217 = ct_symbols_sym_adt(sym);
-    ins = _ct_tmp217->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp217->regs->inst, 0);
-    struct symbols_AdtTable * _ct_tmp218 = ct_symbols_sym_adt(sym);
-    ii = _ct_tmp218->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp218->regs->inst, base);
+    ii = _ct_tmp217->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp217->regs->inst, base);
     if (((!ins) || (ii < 0)))     {
         return 0;
     }

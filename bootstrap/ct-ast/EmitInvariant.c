@@ -520,7 +520,7 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_edge(void *self, int hea
     (void)(_self);
     guard = 0;
     seen_release = 0;
-    for (c = head; c >= 0; c = ct_ast_Arena_node(_self->env.arena, c)->next)     {
+    for (c = head; c >= 0; c = (*ct_ast_Arena_node(_self->env.arena, c)).next)     {
         guard = (guard + 1);
         if (c >= ct_ast_Arena_nnode(_self->env.arena))         {
             return _self->__emit_emitops_vptr->fail_from(_self, at, "lowering invariant I1: a cleanup edge points outside the node pool");
@@ -528,7 +528,7 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_edge(void *self, int hea
         if (guard > 70000)         {
             return _self->__emit_emitops_vptr->fail_from(_self, at, "lowering invariant I1: a cleanup edge is cyclic");
         }
-        ck = ct_ast_Arena_node(_self->env.arena, c)->kind;
+        ck = (*ct_ast_Arena_node(_self->env.arena, c)).kind;
         if (ck == N_DELETE)         {
             seen_release = 1;
             continue;
@@ -539,16 +539,16 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_edge(void *self, int hea
         if (seen_release)         {
             return _self->__emit_emitops_vptr->fail_from(_self, at, "lowering invariant I2: a deferred body runs after a release on the same edge");
         }
-        if (((!err_exit) && (ct_ast_Arena_node(_self->env.arena, c)->aux == 1)))         {
+        if (((!err_exit) && ((*ct_ast_Arena_node(_self->env.arena, c)).aux == 1)))         {
             return _self->__emit_emitops_vptr->fail_from(_self, at, "lowering invariant I3: an errdefer body runs on a normal exit");
         }
-        if (((ct_ast_Arena_node(_self->env.arena, c)->a < 0) || (ct_ast_Arena_node(_self->env.arena, ct_ast_Arena_node(_self->env.arena, c)->a)->kind != N_BLOCK)))         {
+        if ((((*ct_ast_Arena_node(_self->env.arena, c)).a < 0) || ((*ct_ast_Arena_node(_self->env.arena, (*ct_ast_Arena_node(_self->env.arena, c)).a)).kind != N_BLOCK)))         {
             return _self->__emit_emitops_vptr->fail_from(_self, at, "lowering invariant I1: a deferred run has no block body");
         }
         {
             int bg;
-            for (bg = ct_ast_Arena_node(_self->env.arena, ct_ast_Arena_node(_self->env.arena, c)->a)->a; bg >= 0; bg = ct_ast_Arena_node(_self->env.arena, bg)->next)             {
-                int bk = ct_ast_Arena_node(_self->env.arena, bg)->kind;
+            for (bg = (*ct_ast_Arena_node(_self->env.arena, (*ct_ast_Arena_node(_self->env.arena, c)).a)).a; bg >= 0; bg = (*ct_ast_Arena_node(_self->env.arena, bg)).next)             {
+                int bk = (*ct_ast_Arena_node(_self->env.arena, bg)).kind;
                 if (((((bk == N_RET) || (bk == N_BREAK)) || (bk == N_CONT)) || (bk == N_GOTO)))                 {
                     return _self->__emit_emitops_vptr->fail_from(_self, at, "lowering invariant I1: control transfer inside a deferred body");
                 }
@@ -574,28 +574,28 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_scan(void *self, int n, 
         if (n >= ct_ast_Arena_nnode(_self->env.arena))         {
             return _self->__emit_emitops_vptr->fail(_self, "lowering invariant I1: a child index is outside the node pool");
         }
-        k = ct_ast_Arena_node(_self->env.arena, n)->kind;
+        k = (*ct_ast_Arena_node(_self->env.arena, n)).kind;
         if ((((k == N_RET) || (k == N_BREAK)) || (k == N_CONT)))         {
-            err_exit = (strcmp(ct_ast_Arena_node(_self->env.arena, n)->text2, "err") == 0);
-            if (_self->__emit_emitinvariant_vptr->invariant_edge(_self, ct_ast_Arena_node(_self->env.arena, n)->b, err_exit, n) != 0)             {
+            err_exit = (strcmp((*ct_ast_Arena_node(_self->env.arena, n)).text2, "err") == 0);
+            if (_self->__emit_emitinvariant_vptr->invariant_edge(_self, (*ct_ast_Arena_node(_self->env.arena, n)).b, err_exit, n) != 0)             {
                 return (-1);
             }
             if (k == N_RET)             {
-                if (((ct_ast_Arena_node(_self->env.arena, n)->aux == 1) && (!ct_ast_Arena_node(_self->env.arena, n)->text[0])))                 {
+                if ((((*ct_ast_Arena_node(_self->env.arena, n)).aux == 1) && (!(*ct_ast_Arena_node(_self->env.arena, n)).text[0])))                 {
                     return _self->__emit_emitops_vptr->fail_from(_self, n, "lowering invariant I4: a return marked for materialisation has no type");
                 }
-                if (_self->__emit_emitinvariant_vptr->invariant_scan(_self, ct_ast_Arena_node(_self->env.arena, n)->a, (depth + 1)) != 0)                 {
+                if (_self->__emit_emitinvariant_vptr->invariant_scan(_self, (*ct_ast_Arena_node(_self->env.arena, n)).a, (depth + 1)) != 0)                 {
                     return (-1);
                 }
             }
-            n = ct_ast_Arena_node(_self->env.arena, n)->next;
+            n = (*ct_ast_Arena_node(_self->env.arena, n)).next;
             continue;
         }
         if (k == N_GOTO)         {
-            if (ct_ast_Arena_node(_self->env.arena, n)->b >= 0)             {
+            if ((*ct_ast_Arena_node(_self->env.arena, n)).b >= 0)             {
                 return _self->__emit_emitops_vptr->fail_from(_self, n, "lowering invariant I1: a goto carries a cleanup edge");
             }
-            n = ct_ast_Arena_node(_self->env.arena, n)->next;
+            n = (*ct_ast_Arena_node(_self->env.arena, n)).next;
             continue;
         }
         if (k == N_TRY)         {
@@ -605,40 +605,40 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_scan(void *self, int n, 
             }
         }
         if ((((((((((k == N_STRUCT) || (k == N_FIELD)) || (k == N_FIELDS)) || (k == N_TYPEDEF)) || (k == N_GLOBAL)) || (k == N_PP)) || (k == N_ENUM)) || (k == N_ENUMVAL)) || (k == N_UNION)))         {
-            n = ct_ast_Arena_node(_self->env.arena, n)->next;
+            n = (*ct_ast_Arena_node(_self->env.arena, n)).next;
             continue;
         }
         if (k == N_IMPL)         {
-            if (_self->__emit_emitinvariant_vptr->invariant_scan(_self, ct_ast_Arena_node(_self->env.arena, n)->a, (depth + 1)) != 0)             {
+            if (_self->__emit_emitinvariant_vptr->invariant_scan(_self, (*ct_ast_Arena_node(_self->env.arena, n)).a, (depth + 1)) != 0)             {
                 return (-1);
             }
-            n = ct_ast_Arena_node(_self->env.arena, n)->next;
+            n = (*ct_ast_Arena_node(_self->env.arena, n)).next;
             continue;
         }
         if (k == N_FUNC)         {
-            if (_self->__emit_emitinvariant_vptr->invariant_scan(_self, ct_ast_Arena_node(_self->env.arena, n)->b, (depth + 1)) != 0)             {
+            if (_self->__emit_emitinvariant_vptr->invariant_scan(_self, (*ct_ast_Arena_node(_self->env.arena, n)).b, (depth + 1)) != 0)             {
                 return (-1);
             }
-            n = ct_ast_Arena_node(_self->env.arena, n)->next;
+            n = (*ct_ast_Arena_node(_self->env.arena, n)).next;
             continue;
         }
-        if (((k == N_DEFER_RUN) && (ct_ast_Arena_node(_self->env.arena, n)->aux == 1)))         {
+        if (((k == N_DEFER_RUN) && ((*ct_ast_Arena_node(_self->env.arena, n)).aux == 1)))         {
             return _self->__emit_emitops_vptr->fail_from(_self, n, "lowering invariant I3: an errdefer body reaches a normal block tail");
         }
-        if (_self->__emit_emitinvariant_vptr->invariant_scan(_self, ct_ast_Arena_node(_self->env.arena, n)->a, (depth + 1)) != 0)         {
+        if (_self->__emit_emitinvariant_vptr->invariant_scan(_self, (*ct_ast_Arena_node(_self->env.arena, n)).a, (depth + 1)) != 0)         {
             return (-1);
         }
-        if (_self->__emit_emitinvariant_vptr->invariant_scan(_self, ct_ast_Arena_node(_self->env.arena, n)->b, (depth + 1)) != 0)         {
+        if (_self->__emit_emitinvariant_vptr->invariant_scan(_self, (*ct_ast_Arena_node(_self->env.arena, n)).b, (depth + 1)) != 0)         {
             return (-1);
         }
-        if (_self->__emit_emitinvariant_vptr->invariant_scan(_self, ct_ast_Arena_node(_self->env.arena, n)->c, (depth + 1)) != 0)         {
+        if (_self->__emit_emitinvariant_vptr->invariant_scan(_self, (*ct_ast_Arena_node(_self->env.arena, n)).c, (depth + 1)) != 0)         {
             return (-1);
         }
-        if (_self->__emit_emitinvariant_vptr->invariant_scan(_self, ct_ast_Arena_node(_self->env.arena, n)->d, (depth + 1)) != 0)         {
+        if (_self->__emit_emitinvariant_vptr->invariant_scan(_self, (*ct_ast_Arena_node(_self->env.arena, n)).d, (depth + 1)) != 0)         {
             return (-1);
         }
-        if (((((((((((((((((((((((k == N_EXPR) || (k == N_ASSIGN)) || (k == N_DECL)) || (k == N_DECLS)) || (k == N_DELETE)) || (k == N_EMPTY)) || (k == N_SASSERT)) || (k == N_LABEL)) || (k == N_IF)) || (k == N_WHILE)) || (k == N_FOR)) || (k == N_LOOP)) || (k == N_FOREACH)) || (k == N_MATCH)) || (k == N_SWITCH)) || (k == N_CASE)) || (k == N_DOWHILE)) || (k == N_DEFER_RUN)) || (k == N_RAW)) || (k == N_BLOCK)) || (k == N_POST)) || ((k == N_BIN) && (ct_ast_Arena_node(_self->env.arena, n)->aux == B_COMMA))))         {
-            n = ct_ast_Arena_node(_self->env.arena, n)->next;
+        if (((((((((((((((((((((((k == N_EXPR) || (k == N_ASSIGN)) || (k == N_DECL)) || (k == N_DECLS)) || (k == N_DELETE)) || (k == N_EMPTY)) || (k == N_SASSERT)) || (k == N_LABEL)) || (k == N_IF)) || (k == N_WHILE)) || (k == N_FOR)) || (k == N_LOOP)) || (k == N_FOREACH)) || (k == N_MATCH)) || (k == N_SWITCH)) || (k == N_CASE)) || (k == N_DOWHILE)) || (k == N_DEFER_RUN)) || (k == N_RAW)) || (k == N_BLOCK)) || (k == N_POST)) || ((k == N_BIN) && ((*ct_ast_Arena_node(_self->env.arena, n)).aux == B_COMMA))))         {
+            n = (*ct_ast_Arena_node(_self->env.arena, n)).next;
             continue;
         }
         return 0;
@@ -669,8 +669,8 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_check(void *self, int pr
         nj = (-1);
         if ((((strcmp(fault, "cleanup-jump") == 0) || (strcmp(fault, "cleanup-cycle") == 0)) || (strcmp(fault, "cleanup-drop-first") == 0)))         {
             for (i = 0; i < ct_ast_Arena_nnode(_self->env.arena); i++)             {
-                int k = ct_ast_Arena_node(_self->env.arena, i)->kind;
-                if ((((j < 0) && (((k == N_RET) || (k == N_BREAK)) || (k == N_CONT))) && (ct_ast_Arena_node(_self->env.arena, i)->b >= 0)))                 {
+                int k = (*ct_ast_Arena_node(_self->env.arena, i)).kind;
+                if ((((j < 0) && (((k == N_RET) || (k == N_BREAK)) || (k == N_CONT))) && ((*ct_ast_Arena_node(_self->env.arena, i)).b >= 0)))                 {
                     j = i;
                 }
                 if (((del < 0) && (k == N_DELETE)))                 {
@@ -681,30 +681,30 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_check(void *self, int pr
                 }
             }
             if (j >= 0)             {
-                tail = ct_ast_Arena_node(_self->env.arena, j)->b;
-                while (ct_ast_Arena_node(_self->env.arena, tail)->next >= 0)                 {
-                    tail = ct_ast_Arena_node(_self->env.arena, tail)->next;
+                tail = (*ct_ast_Arena_node(_self->env.arena, j)).b;
+                while ((*ct_ast_Arena_node(_self->env.arena, tail)).next >= 0)                 {
+                    tail = (*ct_ast_Arena_node(_self->env.arena, tail)).next;
                 }
                 if (strcmp(fault, "cleanup-cycle") == 0)                 {
-                    ct_ast_Arena_node(_self->env.arena, ct_ast_Arena_node(_self->env.arena, j)->b)->next = ct_ast_Arena_node(_self->env.arena, j)->b;
+                    (*ct_ast_Arena_node(_self->env.arena, (*ct_ast_Arena_node(_self->env.arena, j)).b)).next = (*ct_ast_Arena_node(_self->env.arena, j)).b;
                 }
                 else                 {
                     if (strcmp(fault, "cleanup-jump") == 0)                     {
                         for (i = 0; i < ct_ast_Arena_nnode(_self->env.arena); i++)                         {
-                            if (((i != j) && (ct_ast_Arena_node(_self->env.arena, i)->kind == N_RET)))                             {
+                            if (((i != j) && ((*ct_ast_Arena_node(_self->env.arena, i)).kind == N_RET)))                             {
                                 r = i;
                                 break;
                             }
                         }
                         if (r >= 0)                         {
-                            ct_ast_Arena_node(_self->env.arena, tail)->next = r;
+                            (*ct_ast_Arena_node(_self->env.arena, tail)).next = r;
                         }
                     }
                     else                     {
                         if (((del >= 0) && (run >= 0)))                         {
-                            ct_ast_Arena_node(_self->env.arena, j)->b = del;
-                            ct_ast_Arena_node(_self->env.arena, del)->next = run;
-                            ct_ast_Arena_node(_self->env.arena, run)->next = (-1);
+                            (*ct_ast_Arena_node(_self->env.arena, j)).b = del;
+                            (*ct_ast_Arena_node(_self->env.arena, del)).next = run;
+                            (*ct_ast_Arena_node(_self->env.arena, run)).next = (-1);
                         }
                     }
                 }
@@ -713,40 +713,40 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_check(void *self, int pr
         else         {
             if (strcmp(fault, "errdefer-normal") == 0)             {
                 for (i = 0; i < ct_ast_Arena_nnode(_self->env.arena); i++)                 {
-                    int k = ct_ast_Arena_node(_self->env.arena, i)->kind;
-                    if ((((er < 0) && (k == N_DEFER_RUN)) && (ct_ast_Arena_node(_self->env.arena, i)->aux == 1)))                     {
+                    int k = (*ct_ast_Arena_node(_self->env.arena, i)).kind;
+                    if ((((er < 0) && (k == N_DEFER_RUN)) && ((*ct_ast_Arena_node(_self->env.arena, i)).aux == 1)))                     {
                         er = i;
                     }
-                    if (((k == N_RET) && (strcmp(ct_ast_Arena_node(_self->env.arena, i)->text2, "err") != 0)))                     {
+                    if (((k == N_RET) && (strcmp((*ct_ast_Arena_node(_self->env.arena, i)).text2, "err") != 0)))                     {
                         nj = i;
                     }
                 }
                 if (((er >= 0) && (nj >= 0)))                 {
-                    if (ct_ast_Arena_node(_self->env.arena, nj)->b < 0)                     {
-                        ct_ast_Arena_node(_self->env.arena, nj)->b = er;
+                    if ((*ct_ast_Arena_node(_self->env.arena, nj)).b < 0)                     {
+                        (*ct_ast_Arena_node(_self->env.arena, nj)).b = er;
                     }
                     else                     {
-                        tail = ct_ast_Arena_node(_self->env.arena, nj)->b;
-                        while (ct_ast_Arena_node(_self->env.arena, tail)->next >= 0)                         {
-                            tail = ct_ast_Arena_node(_self->env.arena, tail)->next;
+                        tail = (*ct_ast_Arena_node(_self->env.arena, nj)).b;
+                        while ((*ct_ast_Arena_node(_self->env.arena, tail)).next >= 0)                         {
+                            tail = (*ct_ast_Arena_node(_self->env.arena, tail)).next;
                         }
-                        ct_ast_Arena_node(_self->env.arena, tail)->next = er;
+                        (*ct_ast_Arena_node(_self->env.arena, tail)).next = er;
                     }
-                    ct_ast_Arena_node(_self->env.arena, er)->next = (-1);
+                    (*ct_ast_Arena_node(_self->env.arena, er)).next = (-1);
                 }
             }
         }
     }
-    for (i = ct_ast_Arena_node(_self->env.arena, prog)->a; i >= 0; i = ct_ast_Arena_node(_self->env.arena, i)->next)     {
-        if (ct_ast_Arena_node(_self->env.arena, i)->kind == N_FUNC)         {
-            if (_self->__emit_emitinvariant_vptr->invariant_scan(_self, ct_ast_Arena_node(_self->env.arena, i)->b, 0) != 0)             {
+    for (i = (*ct_ast_Arena_node(_self->env.arena, prog)).a; i >= 0; i = (*ct_ast_Arena_node(_self->env.arena, i)).next)     {
+        if ((*ct_ast_Arena_node(_self->env.arena, i)).kind == N_FUNC)         {
+            if (_self->__emit_emitinvariant_vptr->invariant_scan(_self, (*ct_ast_Arena_node(_self->env.arena, i)).b, 0) != 0)             {
                 return (-1);
             }
         }
         else         {
-            if (ct_ast_Arena_node(_self->env.arena, i)->kind == N_IMPL)             {
-                for (j = ct_ast_Arena_node(_self->env.arena, i)->a; j >= 0; j = ct_ast_Arena_node(_self->env.arena, j)->next)                 {
-                    if (((ct_ast_Arena_node(_self->env.arena, j)->kind == N_FUNC) && (_self->__emit_emitinvariant_vptr->invariant_scan(_self, ct_ast_Arena_node(_self->env.arena, j)->b, 0) != 0)))                     {
+            if ((*ct_ast_Arena_node(_self->env.arena, i)).kind == N_IMPL)             {
+                for (j = (*ct_ast_Arena_node(_self->env.arena, i)).a; j >= 0; j = (*ct_ast_Arena_node(_self->env.arena, j)).next)                 {
+                    if ((((*ct_ast_Arena_node(_self->env.arena, j)).kind == N_FUNC) && (_self->__emit_emitinvariant_vptr->invariant_scan(_self, (*ct_ast_Arena_node(_self->env.arena, j)).b, 0) != 0)))                     {
                         return (-1);
                     }
                 }
@@ -766,43 +766,43 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_temp_check(void *self) {
     (void)(_self);
     fault = getenv("CT_EMIT_INVARIANT_FAULT");
     if (((fault && (strcmp(fault, "temp-missing") == 0)) && (_self->hoist.nhoist > 0)))     {
-        ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[0])->text3 = ct_source_ct_intern("");
-        if ((!ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[0])->text3))         {
+        (*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[0])).text3 = ct_source_ct_intern("");
+        if ((!(*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[0])).text3))         {
             return _self->__emit_emitops_vptr->fail(_self, "out of memory");
         }
     }
     if (((fault && (strcmp(fault, "temp-dup") == 0)) && (_self->hoist.nhoist > 1)))     {
-        ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[1])->text3 = ct_source_ct_intern(ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[0])->text3);
-        if ((!ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[1])->text3))         {
+        (*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[1])).text3 = ct_source_ct_intern((*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[0])).text3);
+        if ((!(*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[1])).text3))         {
             return _self->__emit_emitops_vptr->fail(_self, "out of memory");
         }
     }
     for (i = 0; i < _self->hoist.nhoist; i++)     {
         c = _self->hoist.hoist_calls[i];
-        if ((!ct_ast_Arena_node(_self->env.arena, c)->text3[0]))         {
+        if ((!(*ct_ast_Arena_node(_self->env.arena, c)).text3[0]))         {
             return _self->__emit_emitops_vptr->fail_from(_self, c, "lowering invariant I4: a hoisted receiver has no temporary name");
         }
         for (j = 0; j < i; j++)         {
-            if (strcmp(ct_ast_Arena_node(_self->env.arena, c)->text3, ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[j])->text3) == 0)             {
+            if (strcmp((*ct_ast_Arena_node(_self->env.arena, c)).text3, (*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[j])).text3) == 0)             {
                 return _self->__emit_emitops_vptr->fail_from(_self, c, "lowering invariant I4: two hoisted receivers share a temporary name");
             }
         }
     }
     for (i = 0; i < _self->into.ninto; i++)     {
         c = _self->into.into_nodes[i];
-        if ((!ct_ast_Arena_node(_self->env.arena, c)->text3[0]))         {
+        if ((!(*ct_ast_Arena_node(_self->env.arena, c)).text3[0]))         {
             return _self->__emit_emitops_vptr->fail_from(_self, c, "lowering invariant I4: an 'into' receiver has no temporary name");
         }
     }
     for (i = 0; i < _self->into.nopt; i++)     {
         c = _self->into.opt_nodes[i];
-        if (((!ct_ast_Arena_node(_self->env.arena, c)->text3[0]) || (!ct_ast_Arena_node(_self->env.arena, c)->text4[0])))         {
+        if (((!(*ct_ast_Arena_node(_self->env.arena, c)).text3[0]) || (!(*ct_ast_Arena_node(_self->env.arena, c)).text4[0])))         {
             return _self->__emit_emitops_vptr->fail_from(_self, c, "lowering invariant I4: an optional-chain receiver has no temporary declaration");
         }
     }
     for (i = 0; i < _self->hoist.nhoist; i++)     {
         for (j = 0; j < _self->into.ninto; j++)         {
-            if (strcmp(ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[i])->text3, ct_ast_Arena_node(_self->env.arena, _self->into.into_nodes[j])->text3) == 0)             {
+            if (strcmp((*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[i])).text3, (*ct_ast_Arena_node(_self->env.arena, _self->into.into_nodes[j])).text3) == 0)             {
                 return _self->__emit_emitops_vptr->fail_from(_self, _self->hoist.hoist_calls[i], "lowering invariant I4: two receivers share a temporary name");
             }
         }

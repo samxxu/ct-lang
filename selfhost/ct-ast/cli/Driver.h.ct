@@ -438,13 +438,13 @@ impl DriverOps for Driver {
             if (head < 0) {
                 head = prog;
             } else {
-                int last = self->arena->node(head)->a;
+                int last = (*self->arena->node(head)).a;
                 if (last < 0) {
-                    self->arena->node(head)->a = self->arena->node(prog)->a;
+                    (*self->arena->node(head)).a = (*self->arena->node(prog)).a;
                 } else {
-                    while (self->arena->node(last)->next > 0)
-                        last = self->arena->node(last)->next;
-                    self->arena->node(last)->next = self->arena->node(prog)->a;
+                    while ((*self->arena->node(last)).next > 0)
+                        last = (*self->arena->node(last)).next;
+                    (*self->arena->node(last)).next = (*self->arena->node(prog)).a;
                 }
             }
         }
@@ -1258,11 +1258,11 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
            instances (D29-3). */
         if (stdprog >= 0) {
             int last;
-            last = self->arena->node(stdprog)->a;
+            last = (*self->arena->node(stdprog)).a;
             if (last > 0) {
-                while (self->arena->node(last)->next > 0)
-                    last = self->arena->node(last)->next;
-                self->arena->node(last)->next = self->arena->node(prog)->a;
+                while ((*self->arena->node(last)).next > 0)
+                    last = (*self->arena->node(last)).next;
+                (*self->arena->node(last)).next = (*self->arena->node(prog)).a;
                 prog = stdprog;
             } else {
                 prog = stdprog;

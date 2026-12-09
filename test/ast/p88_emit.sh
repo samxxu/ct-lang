@@ -151,7 +151,7 @@ def body_of(fn):
         return None
     j = src.index("{", m.end())
     body = src[j:match_brace(src, j) + 1]
-    return re.sub(r'[A-Za-z_][\w.>-]*->node\(n\)->kind', 'self->arena->nodes[n].kind', body)
+    return re.sub(r'\(\*[A-Za-z_][\w.>-]*->node\(n\)\)\.kind', 'self->arena->nodes[n].kind', body)
 
 def arms_of(body):
     starts = [m.start() for m in re.finditer(r"NodeKind\.NK_([A-Z0-9_]+)\(\) => \{", body)]
@@ -244,7 +244,7 @@ for name in sorted(seen_helpers):
         continue
     j2 = src.index("{", m2.end())
     sbody = src[j2:match_brace(src, j2) + 1]
-    sbody = re.sub(r'[A-Za-z_][\w.>-]*->node\(n\)->kind', 'self->arena->nodes[n].kind', sbody)
+    sbody = re.sub(r'\(\*[A-Za-z_][\w.>-]*->node\(n\)\)\.kind', 'self->arena->nodes[n].kind', sbody)
     if "self->arena->nodes[n].kind" in sbody:
         problems.append("slice %s still reads nodes[n].kind" % name)
     if "int nk" not in src[m2.start():j2]:

@@ -1149,8 +1149,8 @@ impl EmitOps for Emitter {
                 /* a generic template has no C body of its own (Phase 26) */
                 if (self->env.plan->row_aux(r) & 1) continue;
                 fn = self->env.plan->row_node(r);
-                if (dw.emit_closures(self->env.arena->node(fn)->text2,
-                                  self->env.arena->node(fn)->line) != 0)
+                if (dw.emit_closures((*self->env.arena->node(fn)).text2,
+                                  (*self->env.arena->node(fn)).line) != 0)
                     return -1;
                 if (emit_node(self, fn, 0) != 0) return -1;
             }
@@ -1391,7 +1391,7 @@ impl EmitOps for Emitter {
     int fail_from(int n, const char *msg)
     {
         (void)self;
-        if (n >= 0 && !self->fails.errmsg[0]) self->fails.failline = self->env.arena->node(n)->line;
+        if (n >= 0 && !self->fails.errmsg[0]) self->fails.failline = (*self->env.arena->node(n)).line;
         return self->fail(msg);
     }
 
@@ -1402,7 +1402,7 @@ impl EmitOps for Emitter {
     {
         (void)self;
         if (n >= 0 && !self->fails.errmsg[0]) {
-            self->fails.failline = self->env.arena->node(n)->line;
+            self->fails.failline = (*self->env.arena->node(n)).line;
             self->fails.failcol = col;
         }
         return self->fail(msg);

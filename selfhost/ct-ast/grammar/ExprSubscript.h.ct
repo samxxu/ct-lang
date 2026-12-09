@@ -133,7 +133,7 @@ static int ci_param_count(struct Expr *self, int m)
 {
     int p, n = 0;
 
-    for (p = self->wire.arena->node(m)->a; p > 0; p = self->wire.arena->node(p)->next) n++;
+    for (p = (*self->wire.arena->node(m)).a; p > 0; p = (*self->wire.arena->node(p)).next) n++;
     return n;
 }
 
@@ -181,22 +181,22 @@ static const char *ci_param_type(struct Expr *self, const char *bty, int m,
 {
     int p, k;
 
-    p = self->wire.arena->node(m)->a;
+    p = (*self->wire.arena->node(m)).a;
     k = 0;
     while (p > 0 && k < pi) {
-        p = self->wire.arena->node(p)->next;
+        p = (*self->wire.arena->node(p)).next;
         k++;
     }
     if (p <= 0) return (const char *)0;
-    return ci_subst_type(self, bty, row, self->wire.arena->node(p)->text);
+    return ci_subst_type(self, bty, row, (*self->wire.arena->node(p)).text);
 }
 
 static int ci_is_private(struct Expr *self, int m, int inode)
 {
     const char *owner;
 
-    if (self->wire.arena->node(m)->d == 1) return 0;
-    owner = self->wire.arena->node(inode)->text3;
+    if ((*self->wire.arena->node(m)).d == 1) return 0;
+    owner = (*self->wire.arena->node(inode)).text3;
     if (!owner || !owner[0]) return 1;
     return strcmp(owner, ps_path()) != 0;
 }
@@ -222,11 +222,11 @@ static int ci_collect(struct Expr *self, const char *bty, const char *name,
             int declares = 0;
             if (im[ii].use[0]) continue;
             if (!symbols::sym_adt(self->wire.sym)->regs->impl.ct_impl_matches(ii, inst)) continue;
-            for (m = self->wire.arena->node(im[ii].node)->a; m >= 0;
-                 m = self->wire.arena->node(m)->next)
-                if (self->wire.arena->node(m)->kind == N_METHOD
-                    && self->wire.arena->node(m)->text2
-                    && strcmp(self->wire.arena->node(m)->text2, name) == 0) {
+            for (m = (*self->wire.arena->node(im[ii].node)).a; m >= 0;
+                 m = (*self->wire.arena->node(m)).next)
+                if ((*self->wire.arena->node(m)).kind == N_METHOD
+                    && (*self->wire.arena->node(m)).text2
+                    && strcmp((*self->wire.arena->node(m)).text2, name) == 0) {
                     declares = 1;
                     break;
                 }
@@ -237,11 +237,11 @@ static int ci_collect(struct Expr *self, const char *bty, const char *name,
             }
         }
         if (best >= 0) {
-            for (m = self->wire.arena->node(im[best].node)->a; m >= 0;
-                 m = self->wire.arena->node(m)->next) {
-                if (self->wire.arena->node(m)->kind != N_METHOD) continue;
-                if (!self->wire.arena->node(m)->text2
-                    || strcmp(self->wire.arena->node(m)->text2, name) != 0)
+            for (m = (*self->wire.arena->node(im[best].node)).a; m >= 0;
+                 m = (*self->wire.arena->node(m)).next) {
+                if ((*self->wire.arena->node(m)).kind != N_METHOD) continue;
+                if (!(*self->wire.arena->node(m)).text2
+                    || strcmp((*self->wire.arena->node(m)).text2, name) != 0)
                     continue;
                 if (n < cap) {
                     om[n] = m;
@@ -254,15 +254,15 @@ static int ci_collect(struct Expr *self, const char *bty, const char *name,
         return n;
     }
     for (ni = 0; ni < self->wire.arena->nnode(); ni++) {
-        if (self->wire.arena->node(ni)->kind != N_IMPL) continue;
-        if (self->wire.arena->node(ni)->aux == -1) continue;   /* template impl */
-        if (self->wire.arena->node(ni)->text2[0]) continue;    /* trait impl */
-        if (!self->wire.arena->node(ni)->text
-            || strcmp(self->wire.arena->node(ni)->text, bty) != 0) continue;
-        for (m = self->wire.arena->node(ni)->a; m >= 0; m = self->wire.arena->node(m)->next) {
-            if (self->wire.arena->node(m)->kind != N_METHOD) continue;
-            if (!self->wire.arena->node(m)->text2
-                || strcmp(self->wire.arena->node(m)->text2, name) != 0)
+        if ((*self->wire.arena->node(ni)).kind != N_IMPL) continue;
+        if ((*self->wire.arena->node(ni)).aux == -1) continue;   /* template impl */
+        if ((*self->wire.arena->node(ni)).text2[0]) continue;    /* trait impl */
+        if (!(*self->wire.arena->node(ni)).text
+            || strcmp((*self->wire.arena->node(ni)).text, bty) != 0) continue;
+        for (m = (*self->wire.arena->node(ni)).a; m >= 0; m = (*self->wire.arena->node(m)).next) {
+            if ((*self->wire.arena->node(m)).kind != N_METHOD) continue;
+            if (!(*self->wire.arena->node(m)).text2
+                || strcmp((*self->wire.arena->node(m)).text2, name) != 0)
                 continue;
             if (n < cap) {
                 om[n] = m;
@@ -298,7 +298,7 @@ static int ci_probe(struct Expr *self, const char *bty, const char *name,
         if (ci_is_private(self, om[i], onode[i])) priv = 1;
     if (priv) return CI_PRIVATE;
     for (i = 0; i < n; i++) {
-        if (self->wire.arena->node(om[i])->c) continue;
+        if ((*self->wire.arena->node(om[i])).c) continue;
         nonstatic++;
         if (ci_param_count(self, om[i]) != want) continue;
         if (arity < CI_MAX_CAND) cand[arity] = i;
@@ -344,14 +344,14 @@ static const char *ci_signature_text(struct Expr *self, const char *bty,
     int cap = 0;
     const char *out;
 
-    ret = self->wire.arena->node(m)->text[0] ? self->wire.arena->node(m)->text : "void";
+    ret = (*self->wire.arena->node(m)).text[0] ? (*self->wire.arena->node(m)).text : "void";
     ret = ci_subst_type(self, bty, row, ret);
     if (!ret) return (const char *)0;
     if (source::ct_text_init(&buf, &cap, 64) != 0) return (const char *)0;
     /* C declarator spacing: `char *get(...)`, `int get(...)`. */
     if (source::ct_text_printf(
             &buf, &cap, strchr(ret, '*') ? "%s%s(" : "%s %s(",
-            ret, self->wire.arena->node(m)->text2) != 0) goto fail;
+            ret, (*self->wire.arena->node(m)).text2) != 0) goto fail;
     n = ci_param_count(self, m);
     for (pi = 0; pi < n; pi++) {
         pt = ci_param_type(self, bty, m, row, pi);
@@ -390,7 +390,7 @@ static const char *ci_candidates_text(struct Expr *self, const char *bty,
     if (source::ct_text_init(&buf, &cap, 64) != 0) return (const char *)0;
     for (i = 0; i < n && i < CI_MAX_CAND; i++) {
         const char *pt, *pk;
-        if (self->wire.arena->node(om[i])->c) continue;
+        if ((*self->wire.arena->node(om[i])).c) continue;
         if (ci_param_count(self, om[i]) != want) continue;
         if (only_matching) {
             if (!ak) continue;
@@ -533,10 +533,10 @@ static int ckf_receiver_ok(struct Expr *self, int n)
     int k, guard = 0;
 
     while (n >= 0 && n < self->wire.arena->nnode() && guard++ < 64) {
-        k = self->wire.arena->node(n)->kind;
+        k = (*self->wire.arena->node(n)).kind;
         if (k == N_MEMBER || k == N_ARROW || k == N_DEREF
             || k == N_INDEX || k == N_SLICE_INDEX) {
-            n = self->wire.arena->node(n)->a;
+            n = (*self->wire.arena->node(n)).a;
             continue;
         }
         return k == N_VAR;
@@ -635,14 +635,14 @@ impl ExprSubscript for ct_ExprSubscript {
                the target of a statement `=`: the write form owns the wording
                (a matching `set` or a borrow write may still exist). */
             if (call_node >= 0 && call_node < self->e->wire.arena->nnode())
-                self->e->wire.arena->node(call_node)->suffix = "";
+                (*self->e->wire.arena->node(call_node)).suffix = "";
             return -2;
         }
         if (code == CI_OK) {
             const char *suf = self->e->slices.subscript->custom_index_suffix(bty, m, row, inode);
             if (!suf) return ps_fail(self->e->wire.sup, "out of memory");
             if (call_node >= 0 && call_node < self->e->wire.arena->nnode())
-                self->e->wire.arena->node(call_node)->suffix = suf;
+                (*self->e->wire.arena->node(call_node)).suffix = suf;
             return m;
         }
         return ci_emit_failure(self->e, code, bty, name, want, writable,
@@ -766,7 +766,7 @@ impl ExprSubscript for ct_ExprSubscript {
         if (call_node >= 0 && call_node < self->e->wire.arena->nnode()) {
             const char *suf = ps_ct_trait_slot_suffix(ti, match);
             if (!suf) return ps_fail(self->e->wire.sup, "out of memory");
-            self->e->wire.arena->node(call_node)->suffix = suf;
+            (*self->e->wire.arena->node(call_node)).suffix = suf;
         }
         return 0;
 oom:
@@ -786,23 +786,23 @@ oom:
         int idx, m, row, inode, code, g, grow = -1, gnode = -1;
 
         if (e < 0 || e >= self->e->wire.arena->nnode()) return ps_fail(self->e->wire.sup, "a subscript node is missing");
-        bty = self->e->wire.arena->node(e)->text;
-        idx = self->e->wire.arena->node(e)->b;
+        bty = (*self->e->wire.arena->node(e)).text;
+        idx = (*self->e->wire.arena->node(e)).b;
         code = ci_probe(self->e, bty, "set", 2, idx, 1, &m, &row, &inode);
         if (code == CI_OK) {
             suf = self->e->slices.subscript->custom_index_suffix(bty, m, row, inode);
             if (!suf) return ps_fail(self->e->wire.sup, "out of memory");
-            self->e->wire.arena->node(e)->suffix = suf;
+            (*self->e->wire.arena->node(e)).suffix = suf;
             return 1;
         }
         /* A read-only type whose `get` answers a pointer is written through
            the returned storage: `x[k] = v` becomes `*x[k] = v`. */
         g = ci_probe(self->e, bty, "get", 1, idx, 0, &m, &grow, &gnode);
-        if (g == CI_OK && self->e->wire.arena->node(m)->text[0]
-            && strchr(self->e->wire.arena->node(m)->text, '*')) {
+        if (g == CI_OK && (*self->e->wire.arena->node(m)).text[0]
+            && strchr((*self->e->wire.arena->node(m)).text, '*')) {
             suf = self->e->slices.subscript->custom_index_suffix(bty, m, grow, gnode);
             if (!suf) return ps_fail(self->e->wire.sup, "out of memory");
-            self->e->wire.arena->node(e)->suffix = suf;
+            (*self->e->wire.arena->node(e)).suffix = suf;
             return 2;
         }
         /* The set-side probe owns the wording: no set at all stays L52-2,
@@ -821,7 +821,7 @@ oom:
         const char *out;
 
         if (node < 0 || m < 0 || m >= self->e->wire.arena->nnode()) return "";
-        n = ps_ct_overload_count(node, self->e->wire.arena->node(m)->text2);
+        n = ps_ct_overload_count(node, (*self->e->wire.arena->node(m)).text2);
         if (n <= 1) return "";
         pos = ps_ct_overload_pos(node, m);
         if (pos <= 0) return "";
@@ -859,8 +859,8 @@ fail:
 
         if (writable) return 0;                 /* write / increment: D-028 owns it */
         if (idx < 0 || idx >= self->e->wire.arena->nnode()) return 0;
-        if (self->e->wire.arena->node(idx)->kind != N_STR) return 0;
-        lit = ast::strpool_at( (int)self->e->wire.arena->node(idx)->num);
+        if ((*self->e->wire.arena->node(idx)).kind != N_STR) return 0;
+        lit = ast::strpool_at( (int)(*self->e->wire.arena->node(idx)).num);
         if (!lit || lit[0] != '"') return 0;    /* a char literal is not a key */
         n = strlen(lit);
         if (n < 3 || lit[n - 1] != '"') return 0;
@@ -916,10 +916,10 @@ fail:
             }
             m = ps_new_node(self->e->wire.sup, N_MEMBER);
             if (m < 0) return -1;
-            self->e->wire.arena->node(m)->a = recv;
-            self->e->wire.arena->node(m)->text2 = fname;
-            self->e->wire.arena->node(m)->line = srcpos.line;
-            self->e->wire.arena->node(m)->num = srcpos.col;
+            (*self->e->wire.arena->node(m)).a = recv;
+            (*self->e->wire.arena->node(m)).text2 = fname;
+            (*self->e->wire.arena->node(m)).line = srcpos.line;
+            (*self->e->wire.arena->node(m)).num = srcpos.col;
             return m;
         }
         /* Field miss: any `get` declaration keeps the D-028 wording (its

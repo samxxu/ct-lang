@@ -67,33 +67,33 @@ pub int autodrop_append(struct Stmt *self, int blk, int base, int *tail)
         del = ps_new_node(self->wire.sup, N_DELETE);
         v = ps_new_node(self->wire.sup, N_VAR);
         if (del < 0 || v < 0) return -1;
-        self->wire.arena->node(del)->aux = ps_mem_own_kind(d);
-        self->wire.arena->node(del)->line = self->wire.arena->node(ps_mem_own_decl(d))->line;
-        name = self->wire.arena->node(ps_mem_own_decl(d))->text2;
+        (*self->wire.arena->node(del)).aux = ps_mem_own_kind(d);
+        (*self->wire.arena->node(del)).line = (*self->wire.arena->node(ps_mem_own_decl(d))).line;
+        name = (*self->wire.arena->node(ps_mem_own_decl(d))).text2;
         struct ParseCtx *w11_ctx_10 = symbols::sym_ctx(self->wire.sym);
         if (vi >= 0 && w11_ctx_10->find_var(name) != vi) {
             /* the name is shadowed at this release site, so the deletion cannot
                address the declared object through the source spelling. A private
                alias declared beside it (`aux = 2` prints `, *_ct_own_N = name`)
                keeps every release on the symbol this entry was declared as. */
-            self->wire.arena->node(ps_mem_own_decl(d))->aux = 2;
-            self->wire.arena->node(v)->text2 = source::ct_internf("_ct_own_%d", ps_mem_own_decl(d));
-            if (!self->wire.arena->node(v)->text2) return ps_fail(self->wire.sup, "out of memory");
+            (*self->wire.arena->node(ps_mem_own_decl(d))).aux = 2;
+            (*self->wire.arena->node(v)).text2 = source::ct_internf("_ct_own_%d", ps_mem_own_decl(d));
+            if (!(*self->wire.arena->node(v)).text2) return ps_fail(self->wire.sup, "out of memory");
         } else {
-            self->wire.arena->node(v)->text2 = source::ct_intern(name);
-            if (!self->wire.arena->node(v)->text2) return ps_fail(self->wire.sup, "out of memory");
+            (*self->wire.arena->node(v)).text2 = source::ct_intern(name);
+            if (!(*self->wire.arena->node(v)).text2) return ps_fail(self->wire.sup, "out of memory");
         }
-        self->wire.arena->node(del)->a = v;
-        tp = self->wire.arena->node(ps_mem_own_decl(d))->text;
+        (*self->wire.arena->node(del)).a = v;
+        tp = (*self->wire.arena->node(ps_mem_own_decl(d))).text;
         if (strncmp(tp, "struct ", 7) == 0) tp += 7;
         /* The pool text is immutable, so the trailing `*` / blank is trimmed
            by taking a shorter slice, not by writing a NUL into the row. */
         bl = strlen(tp);
         while (bl > 0 && (tp[bl - 1] == '*' || tp[bl - 1] == ' ')) bl = bl - 1;
-        self->wire.arena->node(del)->text = source::ct_intern_len(tp, (int)bl);
-        if (!self->wire.arena->node(del)->text) return ps_fail(self->wire.sup, "out of memory");
-        if (*tail < 0) self->wire.arena->node(blk)->a = del;
-        else self->wire.arena->node(*tail)->next = del;
+        (*self->wire.arena->node(del)).text = source::ct_intern_len(tp, (int)bl);
+        if (!(*self->wire.arena->node(del)).text) return ps_fail(self->wire.sup, "out of memory");
+        if (*tail < 0) (*self->wire.arena->node(blk)).a = del;
+        else (*self->wire.arena->node(*tail)).next = del;
         *tail = del;
     }
     return 0;
@@ -158,20 +158,20 @@ impl StmtDeferOps for ct_StmtDefer {
     int errdefer_own_refs(int n)
     {
         int d;
-        for (; n >= 0; n = self->e->wire.arena->node(n)->next) {
-            if (self->e->wire.arena->node(n)->kind == N_VAR) {
+        for (; n >= 0; n = (*self->e->wire.arena->node(n)).next) {
+            if ((*self->e->wire.arena->node(n)).kind == N_VAR) {
             struct ParseCtx *w11_ctx_11 = symbols::sym_ctx(self->e->wire.sym);
-                int vi = w11_ctx_11->find_var(self->e->wire.arena->node(n)->text2);
+                int vi = w11_ctx_11->find_var((*self->e->wire.arena->node(n)).text2);
                 for (d = 0; vi >= 0 && d < ps_mem_nowner(); d++)
                     if (ps_mem_own_var(d) == vi)
-                        return diag::ct_sem_error(source::pos_new(self->e->wire.arena->node(n)->line, 1),
+                        return diag::ct_sem_error(source::pos_new((*self->e->wire.arena->node(n)).line, 1),
                             "an own object cannot be rolled back by errdefer",
                             ps_path());
             }
-            if (self->e->slices.defer->errdefer_own_refs(self->e->wire.arena->node(n)->a) != 0) return -1;
-            if (self->e->slices.defer->errdefer_own_refs(self->e->wire.arena->node(n)->b) != 0) return -1;
-            if (self->e->slices.defer->errdefer_own_refs(self->e->wire.arena->node(n)->c) != 0) return -1;
-            if (self->e->slices.defer->errdefer_own_refs(self->e->wire.arena->node(n)->d) != 0) return -1;
+            if (self->e->slices.defer->errdefer_own_refs((*self->e->wire.arena->node(n)).a) != 0) return -1;
+            if (self->e->slices.defer->errdefer_own_refs((*self->e->wire.arena->node(n)).b) != 0) return -1;
+            if (self->e->slices.defer->errdefer_own_refs((*self->e->wire.arena->node(n)).c) != 0) return -1;
+            if (self->e->slices.defer->errdefer_own_refs((*self->e->wire.arena->node(n)).d) != 0) return -1;
         }
         return 0;
     }
@@ -180,28 +180,28 @@ impl StmtDeferOps for ct_StmtDefer {
        an assignment to `$` is rejected before the rewrite. */
     int trailing_alias(int n, const char *name)
     {
-        for (; n >= 0; n = self->e->wire.arena->node(n)->next) {
-            if (self->e->wire.arena->node(n)->kind == N_VAR
-                && strcmp(self->e->wire.arena->node(n)->text2, "$") == 0
-                && strcmp(self->e->wire.arena->node(n)->text3, "range") != 0) {
-                self->e->wire.arena->node(n)->text2 = source::ct_intern(name);
-                if (!self->e->wire.arena->node(n)->text2) return ps_fail(self->e->wire.sup, "out of memory");
+        for (; n >= 0; n = (*self->e->wire.arena->node(n)).next) {
+            if ((*self->e->wire.arena->node(n)).kind == N_VAR
+                && strcmp((*self->e->wire.arena->node(n)).text2, "$") == 0
+                && strcmp((*self->e->wire.arena->node(n)).text3, "range") != 0) {
+                (*self->e->wire.arena->node(n)).text2 = source::ct_intern(name);
+                if (!(*self->e->wire.arena->node(n)).text2) return ps_fail(self->e->wire.sup, "out of memory");
             }
-            if (self->e->wire.arena->node(n)->kind == N_DECL
-                && strcmp(self->e->wire.arena->node(n)->text2, name) == 0)
-                return diag::ct_sem_error(source::pos_new(self->e->wire.arena->node(n)->line, 1),
+            if ((*self->e->wire.arena->node(n)).kind == N_DECL
+                && strcmp((*self->e->wire.arena->node(n)).text2, name) == 0)
+                return diag::ct_sem_error(source::pos_new((*self->e->wire.arena->node(n)).line, 1),
                     "a trailing block cannot shadow the '$' name", ps_path());
-            if (self->e->wire.arena->node(n)->kind == N_ASSIGN
-                && self->e->wire.arena->node(n)->a >= 0
-                && self->e->wire.arena->node(self->e->wire.arena->node(n)->a)->kind == N_VAR
-                && strcmp(self->e->wire.arena->node(self->e->wire.arena->node(n)->a)->text2, "$") == 0)
-                return diag::ct_sem_error(source::pos_new(self->e->wire.arena->node(n)->line, 1),
+            if ((*self->e->wire.arena->node(n)).kind == N_ASSIGN
+                && (*self->e->wire.arena->node(n)).a >= 0
+                && (*self->e->wire.arena->node((*self->e->wire.arena->node(n)).a)).kind == N_VAR
+                && strcmp((*self->e->wire.arena->node((*self->e->wire.arena->node(n)).a)).text2, "$") == 0)
+                return diag::ct_sem_error(source::pos_new((*self->e->wire.arena->node(n)).line, 1),
                     "'$' is read-only and only valid in the trailing block",
                     ps_path());
-            if (self->e->slices.defer->trailing_alias(self->e->wire.arena->node(n)->a, name) != 0) return -1;
-            if (self->e->slices.defer->trailing_alias(self->e->wire.arena->node(n)->b, name) != 0) return -1;
-            if (self->e->slices.defer->trailing_alias(self->e->wire.arena->node(n)->c, name) != 0) return -1;
-            if (self->e->slices.defer->trailing_alias(self->e->wire.arena->node(n)->d, name) != 0) return -1;
+            if (self->e->slices.defer->trailing_alias((*self->e->wire.arena->node(n)).a, name) != 0) return -1;
+            if (self->e->slices.defer->trailing_alias((*self->e->wire.arena->node(n)).b, name) != 0) return -1;
+            if (self->e->slices.defer->trailing_alias((*self->e->wire.arena->node(n)).c, name) != 0) return -1;
+            if (self->e->slices.defer->trailing_alias((*self->e->wire.arena->node(n)).d, name) != 0) return -1;
         }
         return 0;
     }
@@ -228,13 +228,13 @@ impl StmtDeferOps for ct_StmtDefer {
                     is_err ? "errdefer is not allowed here"
                            : "defer is not allowed in a .h.ct unit", ps_path());
         }
-        if (self->e->wire.arena->node(decl)->kind == N_DECLS)
+        if ((*self->e->wire.arena->node(decl)).kind == N_DECLS)
             return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->e->wire.stream), lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1),
                 "a trailing defer needs a single declaration", ps_path());
         d = ps_new_node(self->e->wire.sup, N_DEFER);
         if (d < 0) return -1;
-        self->e->wire.arena->node(d)->line = lex::ts_line(&self->e->wire.stream);
-        self->e->wire.arena->node(d)->aux = is_err ? 1 : 0;
+        (*self->e->wire.arena->node(d)).line = lex::ts_line(&self->e->wire.stream);
+        (*self->e->wire.arena->node(d)).aux = is_err ? 1 : 0;
         ps_lex_next(self->e->wire.sup);
         {
             int save_dollar = self->e->wire.ex->slices.types->dollar_ok;
@@ -254,7 +254,7 @@ impl StmtDeferOps for ct_StmtDefer {
                its own scope for the duration of this block and is popped
                below, so nothing downstream ever sees the alias spelling. */
             if (ps_push_scope(self->e->wire.sup) != 0) return -1;
-            if (ps_declare_var(self->e->wire.sup, "$", self->e->wire.arena->node(decl)->text) != 0) {
+            if (ps_declare_var(self->e->wire.sup, "$", (*self->e->wire.arena->node(decl)).text) != 0) {
                 ps_pop_scope(self->e->wire.sup);
                 return -1;
             }
@@ -262,7 +262,7 @@ impl StmtDeferOps for ct_StmtDefer {
             dvi = w11_ctx_12->find_var("$");
             {
             struct ParseCtx *w11_ctx_13 = symbols::sym_ctx(self->e->wire.sym);
-                int svi = w11_ctx_13->find_var(self->e->wire.arena->node(decl)->text2);
+                int svi = w11_ctx_13->find_var((*self->e->wire.arena->node(decl)).text2);
                 if (dvi >= 0 && svi >= 0) {
                 struct Scope *w11_scope_14 = symbols::sym_scope(self->e->wire.sym);
                     w11_scope_14->var_at(dvi)->is_array = w11_scope_14->var_at(svi)->is_array;
@@ -289,9 +289,9 @@ impl StmtDeferOps for ct_StmtDefer {
             self->e->slices.defer->in_errdefer = save_err;
         }
         if (body < 0) return -1;
-        if (self->e->slices.defer->trailing_alias(body, self->e->wire.arena->node(decl)->text2) != 0) return -1;
+        if (self->e->slices.defer->trailing_alias(body, (*self->e->wire.arena->node(decl)).text2) != 0) return -1;
         if (is_err && self->e->slices.defer->errdefer_own_refs(body) != 0) return -1;
-        self->e->wire.arena->node(d)->a = body;
+        (*self->e->wire.arena->node(d)).a = body;
         if (self->e->slices.defer->defer_add(d) != 0) return -1;
         if (is_err) self->e->slices.defer->defer_block_err[self->e->slices.defer->ndefer_blocks - 1] = 1;
         return 0;
@@ -331,9 +331,9 @@ impl StmtDeferOps for ct_StmtDefer {
         if (b < 0) return -1;
         t = self->e->slices.defer->defer_tail[b];
         if (t < 0) self->e->slices.defer->defer_head[b] = node;
-        else self->e->wire.arena->node(t)->next = node;
+        else (*self->e->wire.arena->node(t)).next = node;
         self->e->slices.defer->defer_tail[b] = node;
-        self->e->wire.arena->node(node)->next = -1;
+        (*self->e->wire.arena->node(node)).next = -1;
         return 0;
     }
 
@@ -343,8 +343,8 @@ impl StmtDeferOps for ct_StmtDefer {
         (void)self->e;
         r = ps_new_node(self->e->wire.sup, N_DEFER_RUN);
         if (r < 0) return -1;
-        self->e->wire.arena->node(r)->a = body;
-        self->e->wire.arena->node(r)->line = line;
+        (*self->e->wire.arena->node(r)).a = body;
+        (*self->e->wire.arena->node(r)).line = line;
         return r;
     }
 
@@ -356,28 +356,28 @@ impl StmtDeferOps for ct_StmtDefer {
         tail = -1;
         for (i = self->e->slices.defer->ndefer_blocks - 1; i >= base; i--) {
             n = 0;
-            for (k = self->e->slices.defer->defer_head[i]; k >= 0; k = self->e->wire.arena->node(k)->next) {
-                if (!on_error && self->e->wire.arena->node(k)->aux == 1) continue;
+            for (k = self->e->slices.defer->defer_head[i]; k >= 0; k = (*self->e->wire.arena->node(k)).next) {
+                if (!on_error && (*self->e->wire.arena->node(k)).aux == 1) continue;
                 if (n >= 256) return -1;
                 ids[n] = k;
                 n++;
             }
             for (k = n - 1; k >= 0; k--) {
-                int r = self->e->slices.defer->defer_run_node(self->e->wire.arena->node(ids[k])->a,
-                                             self->e->wire.arena->node(ids[k])->line);
+                int r = self->e->slices.defer->defer_run_node((*self->e->wire.arena->node(ids[k])).a,
+                                             (*self->e->wire.arena->node(ids[k])).line);
                 if (r < 0) return -1;
                 /* SH-111: keep the `errdefer` flag on the materialised run so
                    the emitter's pre-check can prove an error body never sits
                    on a normal exit. The emitter ignores this for output. */
-                self->e->wire.arena->node(r)->aux = self->e->wire.arena->node(ids[k])->aux;
+                (*self->e->wire.arena->node(r)).aux = (*self->e->wire.arena->node(ids[k])).aux;
                 if (head < 0) head = r;
-                else self->e->wire.arena->node(tail)->next = r;
+                else (*self->e->wire.arena->node(tail)).next = r;
                 tail = r;
             }
         }
         if (head >= 0) {
-            self->e->wire.arena->node(tail)->next = self->e->wire.arena->node(node)->b;
-            self->e->wire.arena->node(node)->b = head;
+            (*self->e->wire.arena->node(tail)).next = (*self->e->wire.arena->node(node)).b;
+            (*self->e->wire.arena->node(node)).b = head;
         }
         return 0;
     }
@@ -396,14 +396,14 @@ impl StmtDeferOps for ct_StmtDefer {
         if (blk < 0) return -1;
         tail = -1;
         if (autodrop_append(self->e, blk, 0, &tail) != 0) return -1;
-        head = (tail >= 0) ? self->e->wire.arena->node(blk)->a : -1;
+        head = (tail >= 0) ? (*self->e->wire.arena->node(blk)).a : -1;
         /* Park the release chain on the node's `b` for one call: `defer_prepend`
            prepends the defer bodies before it, and the chain is moved to the
            side table right after, so no generic AST walk sees it. */
-        self->e->wire.arena->node(n)->b = head;
+        (*self->e->wire.arena->node(n)).b = head;
         if (self->e->slices.defer->defer_prepend(n, 0, 1) != 0) return -1;
-        head = self->e->wire.arena->node(n)->b;
-        self->e->wire.arena->node(n)->b = -1;
+        head = (*self->e->wire.arena->node(n)).b;
+        (*self->e->wire.arena->node(n)).b = -1;
         ex->slices.types->try_cleanup_node[ex->slices.types->ntry_cleanup] = n;
         ex->slices.types->try_cleanup_head[ex->slices.types->ntry_cleanup] = head;
         ex->slices.types->ntry_cleanup++;
@@ -422,20 +422,20 @@ impl StmtDeferOps for ct_StmtDefer {
            block tail keeps only the metadata copies TIR reads. */
         terminating = (*tail >= 0 && self->e->slices.control->stmt_terminates(*tail));
         n = 0;
-        for (k = self->e->slices.defer->defer_head[i]; k >= 0; k = self->e->wire.arena->node(k)->next) {
-            if (self->e->wire.arena->node(k)->aux == 1) continue;
+        for (k = self->e->slices.defer->defer_head[i]; k >= 0; k = (*self->e->wire.arena->node(k)).next) {
+            if ((*self->e->wire.arena->node(k)).aux == 1) continue;
             if (n >= 256) return -1;
             ids[n] = k;
             n++;
         }
         if (!terminating) {
             for (k = n - 1; k >= 0; k--) {
-                int r = self->e->slices.defer->defer_run_node(self->e->wire.arena->node(ids[k])->a,
-                                             self->e->wire.arena->node(ids[k])->line);
+                int r = self->e->slices.defer->defer_run_node((*self->e->wire.arena->node(ids[k])).a,
+                                             (*self->e->wire.arena->node(ids[k])).line);
                 if (r < 0) return -1;
-                self->e->wire.arena->node(r)->aux = self->e->wire.arena->node(ids[k])->aux;
-                if (*tail < 0) self->e->wire.arena->node(blk)->a = r;
-                else self->e->wire.arena->node(*tail)->next = r;
+                (*self->e->wire.arena->node(r)).aux = (*self->e->wire.arena->node(ids[k])).aux;
+                if (*tail < 0) (*self->e->wire.arena->node(blk)).a = r;
+                else (*self->e->wire.arena->node(*tail)).next = r;
                 *tail = r;
             }
         }
@@ -443,13 +443,13 @@ impl StmtDeferOps for ct_StmtDefer {
            error). The emitter skips aux >= 3; TIR registers the scope's
            cleanup entries from these, which is the only place an `errdefer`
            can be seen at all (it has no normal-exit run). */
-        for (k = self->e->slices.defer->defer_head[i]; k >= 0; k = self->e->wire.arena->node(k)->next) {
-            int r = self->e->slices.defer->defer_run_node(self->e->wire.arena->node(k)->a,
-                                         self->e->wire.arena->node(k)->line);
+        for (k = self->e->slices.defer->defer_head[i]; k >= 0; k = (*self->e->wire.arena->node(k)).next) {
+            int r = self->e->slices.defer->defer_run_node((*self->e->wire.arena->node(k)).a,
+                                         (*self->e->wire.arena->node(k)).line);
             if (r < 0) return -1;
-            self->e->wire.arena->node(r)->aux = self->e->wire.arena->node(k)->aux == 1 ? 4 : 3;
-            if (*tail < 0) self->e->wire.arena->node(blk)->a = r;
-            else self->e->wire.arena->node(*tail)->next = r;
+            (*self->e->wire.arena->node(r)).aux = (*self->e->wire.arena->node(k)).aux == 1 ? 4 : 3;
+            if (*tail < 0) (*self->e->wire.arena->node(blk)).a = r;
+            else (*self->e->wire.arena->node(*tail)).next = r;
             *tail = r;
         }
         return 0;

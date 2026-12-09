@@ -97,12 +97,12 @@ pub int map_repeatable(struct Arena *a, int n)
 {
     int k;
     if (n < 0) return 0;
-    k = a->node(n)->kind;
+    k = (*a->node(n)).kind;
     if (k == N_VAR || k == N_NUM || k == N_STR) return 1;
     /* Phase 30: the receiver is a promoted local by the time a recipe runs, so
        repeating it is pure (§2.7 rule 3; a category-2 receiver is `(*recv)`). */
     if (k == N_INTO || k == N_INTO_SELF) return 1;
-    if (k == N_MEMBER || k == N_ARROW || k == N_ADDR) return map_repeatable(a, a->node(n)->a);
-    if (k == N_INDEX) return map_repeatable(a, a->node(n)->a) && map_repeatable(a, a->node(n)->b);
+    if (k == N_MEMBER || k == N_ARROW || k == N_ADDR) return map_repeatable(a, (*a->node(n)).a);
+    if (k == N_INDEX) return map_repeatable(a, (*a->node(n)).a) && map_repeatable(a, (*a->node(n)).b);
     return 0;
 }

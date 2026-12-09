@@ -465,19 +465,19 @@ static __attribute__((unused)) int ct_bc_cycle_is_builtin_Box(struct symbols_Sym
     if (strncmp(b, "struct ", 7) == 0)     {
         b += 7;
     }
-    struct symbols_AdtTable * _ct_tmp201 = ct_symbols_sym_adt(sym);
-    inst = _ct_tmp201->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp201->regs->inst, b);
+    struct symbols_AdtTable * _ct_tmp200 = ct_symbols_sym_adt(sym);
+    inst = _ct_tmp200->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp200->regs->inst, b);
     if (inst < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp202 = ct_symbols_sym_adt(sym);
-    ins = _ct_tmp202->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp202->regs->inst, (&tn));
+    struct symbols_AdtTable * _ct_tmp201 = ct_symbols_sym_adt(sym);
+    ins = _ct_tmp201->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp201->regs->inst, (&tn));
     if ((!ins))     {
         return 0;
     }
     ti = ins[inst].tmpl_row;
-    struct symbols_AdtTable * _ct_tmp203 = ct_symbols_sym_adt(sym);
-    tps = _ct_tmp203->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp203->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp202 = ct_symbols_sym_adt(sym);
+    tps = _ct_tmp202->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp202->regs->tmpl, (&tn));
     if (((ti < 0) || (!tps)))     {
         return 0;
     }
@@ -698,10 +698,10 @@ int ct_semantics_build_checks_tag_forward_ptrs(struct program_Program * prog, vo
     int i;
     int k;
     int nadt;
+    struct symbols_AdtTable * _ct_tmp203 = ct_symbols_sym_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp203->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp203->regs->inst, (&n));
     struct symbols_AdtTable * _ct_tmp204 = ct_symbols_sym_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp204->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp204->regs->inst, (&n));
-    struct symbols_AdtTable * _ct_tmp205 = ct_symbols_sym_adt(sym);
-    struct symbols_Adt * adts = _ct_tmp205->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp205->regs->adt, (&nadt));
+    struct symbols_Adt * adts = _ct_tmp204->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp204->regs->adt, (&nadt));
     for (i = 0; (ins && (i < n)); i++)     {
         int si;
         for (k = 0; k < ins[i].nargs; k++)         {
@@ -757,8 +757,8 @@ int ct_semantics_build_checks_tag_forward_ptrs(struct program_Program * prog, vo
 int ct_semantics_build_checks_inst_count(void * symp) {
     int n;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
-    struct symbols_AdtTable * _ct_tmp206 = ct_symbols_sym_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp206->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp206->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp205 = ct_symbols_sym_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp205->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp205->regs->inst, (&n));
     if ((!ins))     {
         return 0;
     }
@@ -768,8 +768,8 @@ int ct_semantics_build_checks_inst_count(void * symp) {
 int ct_semantics_build_checks_layout_owner(void * symp, int ii) {
     int n;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
-    struct symbols_AdtTable * _ct_tmp207 = ct_symbols_sym_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp207->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp207->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp206 = ct_symbols_sym_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp206->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp206->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return (-1);
     }
@@ -779,8 +779,8 @@ int ct_semantics_build_checks_layout_owner(void * symp, int ii) {
 void ct_semantics_build_checks_layout_owner_set(void * symp, int ii, int owner) {
     int n;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
-    struct symbols_AdtTable * _ct_tmp208 = ct_symbols_sym_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp208->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp208->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp207 = ct_symbols_sym_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp207->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp207->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return;
     }
@@ -817,10 +817,10 @@ int ct_semantics_build_checks_inst_header_form(struct program_Program * prog, vo
     int si;
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
+    struct symbols_AdtTable * _ct_tmp208 = ct_symbols_sym_adt(sym);
+    ins = _ct_tmp208->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp208->regs->inst, (&n));
     struct symbols_AdtTable * _ct_tmp209 = ct_symbols_sym_adt(sym);
-    ins = _ct_tmp209->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp209->regs->inst, (&n));
-    struct symbols_AdtTable * _ct_tmp210 = ct_symbols_sym_adt(sym);
-    tps = _ct_tmp210->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp210->regs->tmpl, (&tn));
+    tps = _ct_tmp209->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp209->regs->tmpl, (&tn));
     if (((((!ins) || (!tps)) || (ii < 0)) || (ii >= n)))     {
         return 2;
     }
@@ -873,8 +873,8 @@ int ct_semantics_build_checks_check_drop_visibility(struct program_Program * pro
             continue;
         }
         found = 0;
-        for (n = ct_ast_Arena_node(arena, prog->unit_table.units[u].prog)->a; n >= 0; n = ct_ast_Arena_node(arena, n)->next)         {
-            if ((((ct_ast_Arena_node(arena, n)->kind == N_IMPL) && (ct_ast_Arena_node(arena, n)->aux == si)) && (strcmp(ct_ast_Arena_node(arena, n)->text2, "Drop") == 0)))             {
+        for (n = (*ct_ast_Arena_node(arena, prog->unit_table.units[u].prog)).a; n >= 0; n = (*ct_ast_Arena_node(arena, n)).next)         {
+            if (((((*ct_ast_Arena_node(arena, n)).kind == N_IMPL) && ((*ct_ast_Arena_node(arena, n)).aux == si)) && (strcmp((*ct_ast_Arena_node(arena, n)).text2, "Drop") == 0)))             {
                 found = 1;
                 break;
             }
@@ -884,9 +884,9 @@ int ct_semantics_build_checks_check_drop_visibility(struct program_Program * pro
         }
         name = w11_adt_395->__symbols_structops_vptr->struct_at(w11_adt_395, si)->name;
         line = 1;
-        for (n = ct_ast_Arena_node(arena, prog->unit_table.units[u].prog)->a; n >= 0; n = ct_ast_Arena_node(arena, n)->next)         {
-            if (((ct_ast_Arena_node(arena, n)->kind == N_STRUCT) && (strcmp(ct_ast_Arena_node(arena, n)->text2, name) == 0)))             {
-                line = ct_ast_Arena_node(arena, n)->line;
+        for (n = (*ct_ast_Arena_node(arena, prog->unit_table.units[u].prog)).a; n >= 0; n = (*ct_ast_Arena_node(arena, n)).next)         {
+            if ((((*ct_ast_Arena_node(arena, n)).kind == N_STRUCT) && (strcmp((*ct_ast_Arena_node(arena, n)).text2, name) == 0)))             {
+                line = (*ct_ast_Arena_node(arena, n)).line;
                 break;
             }
         }
@@ -977,8 +977,8 @@ static __attribute__((unused)) const char * ct_bca_type_reason(struct symbols_Sy
 static __attribute__((unused)) int ct_bca_method_count(struct ast_Arena * arena, int impl_node, const char * name) {
     int m;
     int n = 0;
-    for (m = ct_ast_Arena_node(arena, impl_node)->a; m >= 0; m = ct_ast_Arena_node(arena, m)->next)     {
-        if (strcmp(ct_ast_Arena_node(arena, m)->text2, name) == 0)         {
+    for (m = (*ct_ast_Arena_node(arena, impl_node)).a; m >= 0; m = (*ct_ast_Arena_node(arena, m)).next)     {
+        if (strcmp((*ct_ast_Arena_node(arena, m)).text2, name) == 0)         {
             n++;
         }
     }
@@ -1003,14 +1003,14 @@ static __attribute__((unused)) int ct_bca_one_method(struct program_Program * pr
     const char * path = prog->unit_table.units[u].path;
     struct symbols_AdtTable * adt_tab = ct_symbols_sym_adt(sym);
     (void)(si);
-    mname = ct_ast_Arena_node(arena, m)->text2;
-    mret = (ct_ast_Arena_node(arena, m)->text3[0] ? ct_ast_Arena_node(arena, m)->text3 : ct_ast_Arena_node(arena, m)->text);
-    dline = ct_ast_Arena_node(arena, m)->line;
+    mname = (*ct_ast_Arena_node(arena, m)).text2;
+    mret = ((*ct_ast_Arena_node(arena, m)).text3[0] ? (*ct_ast_Arena_node(arena, m)).text3 : (*ct_ast_Arena_node(arena, m)).text);
+    dline = (*ct_ast_Arena_node(arena, m)).line;
     if (dline < 1)     {
         dline = 1;
     }
     dcol = 1;
-    if ((ct_ast_Arena_node(arena, m)->sflags & 1) != 0)     {
+    if (((*ct_ast_Arena_node(arena, m)).sflags & 1) != 0)     {
         return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), ct_program_prog_fmt("'%s' cannot be ABI-exported: variadic method", mname), path);
     }
     if (ti >= 0)     {
@@ -1042,21 +1042,21 @@ static __attribute__((unused)) int ct_bca_one_method(struct program_Program * pr
         return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), ct_program_prog_fmt("'%s' cannot be ABI-exported: %s", mname, reason), path);
     }
     nparams = 0;
-    for (p = ct_ast_Arena_node(arena, m)->a; p > 0; p = ct_ast_Arena_node(arena, p)->next)     {
+    for (p = (*ct_ast_Arena_node(arena, m)).a; p > 0; p = (*ct_ast_Arena_node(arena, p)).next)     {
         nparams++;
     }
     if (nparams > BCA_MAX_PARAMS)     {
         return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), ct_program_prog_fmt("'%s' cannot be ABI-exported: too many parameters", mname), path);
     }
-    for (p = ct_ast_Arena_node(arena, m)->a; p > 0; p = ct_ast_Arena_node(arena, p)->next)     {
-        int ann = ct_ast_Arena_node(arena, p)->aux;
-        reason = ct_bca_type_reason(sym, ct_ast_Arena_node(arena, p)->text);
+    for (p = (*ct_ast_Arena_node(arena, m)).a; p > 0; p = (*ct_ast_Arena_node(arena, p)).next)     {
+        int ann = (*ct_ast_Arena_node(arena, p)).aux;
+        reason = ct_bca_type_reason(sym, (*ct_ast_Arena_node(arena, p)).text);
         if (reason)         {
             dcol = 1;
             return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), ct_program_prog_fmt("'%s' cannot be ABI-exported: %s", mname, reason), path);
         }
         if (((ann == 2) || (ann == 3)))         {
-            if ((ct_ast_Arena_node(arena, p)->text3[0] || strstr(ct_ast_Arena_node(arena, p)->text, "(*)")))             {
+            if (((*ct_ast_Arena_node(arena, p)).text3[0] || strstr((*ct_ast_Arena_node(arena, p)).text, "(*)")))             {
                 return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), ct_program_prog_fmt("'%s' cannot be ABI-exported: by-ref array", mname), path);
             }
         }
@@ -1090,8 +1090,8 @@ static __attribute__((unused)) int ct_bca_one_method(struct program_Program * pr
         return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), "too many ABI methods in one project", path);
     }
     k = 0;
-    for (p = ct_ast_Arena_node(arena, m)->a; p > 0; p = ct_ast_Arena_node(arena, p)->next)     {
-        if (ct_program_abi_plan_param(row, k, ct_ast_Arena_node(arena, p)->text, ct_ast_Arena_node(arena, p)->text2, ct_ast_Arena_node(arena, p)->text3, ct_ast_Arena_node(arena, p)->aux) != 0)         {
+    for (p = (*ct_ast_Arena_node(arena, m)).a; p > 0; p = (*ct_ast_Arena_node(arena, p)).next)     {
+        if (ct_program_abi_plan_param(row, k, (*ct_ast_Arena_node(arena, p)).text, (*ct_ast_Arena_node(arena, p)).text2, (*ct_ast_Arena_node(arena, p)).text3, (*ct_ast_Arena_node(arena, p)).aux) != 0)         {
             return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), "out of memory", path);
         }
         k++;
@@ -1119,12 +1119,12 @@ static __attribute__((unused)) int ct_bca_scan_abi(struct program_Program * prog
         if (ct_bc_is_builtin_unit(bunit, nbuiltin, u))         {
             continue;
         }
-        for (n = ct_ast_Arena_node(arena, prog->unit_table.units[u].prog)->a; n >= 0; n = ct_ast_Arena_node(arena, n)->next)         {
-            if (ct_ast_Arena_node(arena, n)->kind != N_IMPL)             {
+        for (n = (*ct_ast_Arena_node(arena, prog->unit_table.units[u].prog)).a; n >= 0; n = (*ct_ast_Arena_node(arena, n)).next)         {
+            if ((*ct_ast_Arena_node(arena, n)).kind != N_IMPL)             {
                 continue;
             }
-            si = ct_ast_Arena_node(arena, n)->aux;
-            trait = ct_ast_Arena_node(arena, n)->text2;
+            si = (*ct_ast_Arena_node(arena, n)).aux;
+            trait = (*ct_ast_Arena_node(arena, n)).text2;
             if (si == (-1))             {
                 continue;
             }
@@ -1134,11 +1134,11 @@ static __attribute__((unused)) int ct_bca_scan_abi(struct program_Program * prog
                     continue;
                 }
                 tag = adts[adt].full;
-                for (m = ct_ast_Arena_node(arena, n)->a; m >= 0; m = ct_ast_Arena_node(arena, m)->next)                 {
-                    if ((ct_ast_Arena_node(arena, m)->sflags & 2) == 0)                     {
+                for (m = (*ct_ast_Arena_node(arena, n)).a; m >= 0; m = (*ct_ast_Arena_node(arena, m)).next)                 {
+                    if (((*ct_ast_Arena_node(arena, m)).sflags & 2) == 0)                     {
                         continue;
                     }
-                    return ct_semantics_diagapi_sem_error(ct_program_prog_pos(ct_ast_Arena_node(arena, m)->line, 1), ct_program_prog_fmt("ABI receiver '%s' must be a non-generic struct", tag), prog->unit_table.units[u].path);
+                    return ct_semantics_diagapi_sem_error(ct_program_prog_pos((*ct_ast_Arena_node(arena, m)).line, 1), ct_program_prog_fmt("ABI receiver '%s' must be a non-generic struct", tag), prog->unit_table.units[u].path);
                 }
                 continue;
             }
@@ -1147,15 +1147,15 @@ static __attribute__((unused)) int ct_bca_scan_abi(struct program_Program * prog
             }
             if ((adt_tab->__symbols_structops_vptr->struct_at(adt_tab, si)->is_template || adt_tab->__symbols_structops_vptr->struct_at(adt_tab, si)->is_inst))             {
                 int any = 0;
-                for (m = ct_ast_Arena_node(arena, n)->a; m >= 0; m = ct_ast_Arena_node(arena, m)->next)                 {
-                    if ((ct_ast_Arena_node(arena, m)->sflags & 2) != 0)                     {
+                for (m = (*ct_ast_Arena_node(arena, n)).a; m >= 0; m = (*ct_ast_Arena_node(arena, m)).next)                 {
+                    if (((*ct_ast_Arena_node(arena, m)).sflags & 2) != 0)                     {
                         any = 1;
                     }
                 }
                 if ((!any))                 {
                     continue;
                 }
-                return ct_semantics_diagapi_sem_error(ct_program_prog_pos(ct_ast_Arena_node(arena, n)->line, 1), ct_program_prog_fmt("ABI receiver '%s' must be a non-generic struct", adt_tab->__symbols_structops_vptr->struct_at(adt_tab, si)->name), prog->unit_table.units[u].path);
+                return ct_semantics_diagapi_sem_error(ct_program_prog_pos((*ct_ast_Arena_node(arena, n)).line, 1), ct_program_prog_fmt("ABI receiver '%s' must be a non-generic struct", adt_tab->__symbols_structops_vptr->struct_at(adt_tab, si)->name), prog->unit_table.units[u].path);
             }
             tag = adt_tab->__symbols_structops_vptr->struct_at(adt_tab, si)->name;
             ti = (-1);
@@ -1163,22 +1163,22 @@ static __attribute__((unused)) int ct_bca_scan_abi(struct program_Program * prog
                 struct symbols_AliasTable * aliases = ct_symbols_sym_aliases(sym)->table;
                 ti = aliases->__symbols_traitops_vptr->find_trait(aliases, trait);
                 if (((ti >= 0) && adt_tab->traits[ti].is_static))                 {
-                    for (m = ct_ast_Arena_node(arena, n)->a; m >= 0; m = ct_ast_Arena_node(arena, m)->next)                     {
-                        if ((ct_ast_Arena_node(arena, m)->sflags & 2) != 0)                         {
-                            return ct_semantics_diagapi_sem_error(ct_program_prog_pos(ct_ast_Arena_node(arena, m)->line, 1), "a static trait is mapping-only and cannot be ABI-exported", prog->unit_table.units[u].path);
+                    for (m = (*ct_ast_Arena_node(arena, n)).a; m >= 0; m = (*ct_ast_Arena_node(arena, m)).next)                     {
+                        if (((*ct_ast_Arena_node(arena, m)).sflags & 2) != 0)                         {
+                            return ct_semantics_diagapi_sem_error(ct_program_prog_pos((*ct_ast_Arena_node(arena, m)).line, 1), "a static trait is mapping-only and cannot be ABI-exported", prog->unit_table.units[u].path);
                         }
                     }
                 }
             }
-            for (m = ct_ast_Arena_node(arena, n)->a; m >= 0; m = ct_ast_Arena_node(arena, m)->next)             {
+            for (m = (*ct_ast_Arena_node(arena, n)).a; m >= 0; m = (*ct_ast_Arena_node(arena, m)).next)             {
                 int is_static;
                 int is_pub;
                 int rc;
-                if ((ct_ast_Arena_node(arena, m)->sflags & 2) == 0)                 {
+                if (((*ct_ast_Arena_node(arena, m)).sflags & 2) == 0)                 {
                     continue;
                 }
-                is_static = (ct_ast_Arena_node(arena, m)->c == 1);
-                is_pub = ct_ast_Arena_node(arena, m)->d;
+                is_static = ((*ct_ast_Arena_node(arena, m)).c == 1);
+                is_pub = (*ct_ast_Arena_node(arena, m)).d;
                 rc = ct_bca_one_method(prog, sym, arena, u, n, m, si, ti, tag, trait, is_static, is_pub);
                 if (rc != 0)                 {
                     return 1;
@@ -1266,12 +1266,12 @@ int ct_semantics_build_checks_lib_scan(struct program_Program * prog, struct pro
                 return ct_semantics_diagapi_sem_error(ct_program_prog_pos(w11_fns_121->__symbols_fnops_vptr->fn_at(w11_fns_121, fi)->line, 1), "a --lib build cannot contain 'main'", prog->unit_table.units[u].path);
             }
         }
-        for (gi = ct_ast_Arena_node(arena, prog->unit_table.units[u].prog)->a; gi >= 0; gi = ct_ast_Arena_node(arena, gi)->next)         {
-            if (((ct_ast_Arena_node(arena, gi)->kind != N_GLOBAL) || (ct_ast_Arena_node(arena, gi)->d != 1)))             {
+        for (gi = (*ct_ast_Arena_node(arena, prog->unit_table.units[u].prog)).a; gi >= 0; gi = (*ct_ast_Arena_node(arena, gi)).next)         {
+            if ((((*ct_ast_Arena_node(arena, gi)).kind != N_GLOBAL) || ((*ct_ast_Arena_node(arena, gi)).d != 1)))             {
                 continue;
             }
-            msg = ct_program_prog_fmt("'%s' cannot be exported: pub globals are not supported", ct_ast_Arena_node(arena, gi)->text2);
-            return ct_semantics_diagapi_sem_error(ct_program_prog_pos(ct_ast_Arena_node(arena, gi)->line, 1), msg, prog->unit_table.units[u].path);
+            msg = ct_program_prog_fmt("'%s' cannot be exported: pub globals are not supported", (*ct_ast_Arena_node(arena, gi)).text2);
+            return ct_semantics_diagapi_sem_error(ct_program_prog_pos((*ct_ast_Arena_node(arena, gi)).line, 1), msg, prog->unit_table.units[u].path);
         }
     }
     count = 0;

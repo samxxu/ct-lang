@@ -1028,14 +1028,14 @@ pub int ps_expr_is_slice(struct ParseSupport *self, int n)
     int vi;
     const char *rt;
     if (n < 0) return 0;
-    if (self->wire.arena->node(n)->kind == N_VAR) {
+    if ((*self->wire.arena->node(n)).kind == N_VAR) {
     struct ParseCtx *w11_ctx_275 = symbols::sym_ctx(self->wire.sym);
-        vi = w11_ctx_275->find_var(self->wire.arena->node(n)->text2);
+        vi = w11_ctx_275->find_var((*self->wire.arena->node(n)).text2);
         struct Scope *w11_scope_276 = symbols::sym_scope(self->wire.sym);
         return vi >= 0 && w11_scope_276->var_at(vi)->is_slice;
     }
-    if (self->wire.arena->node(n)->kind == N_SLICE_RANGE) return 1;
-    if (self->wire.arena->node(n)->kind == N_CALL) {
+    if ((*self->wire.arena->node(n)).kind == N_SLICE_RANGE) return 1;
+    if ((*self->wire.arena->node(n)).kind == N_CALL) {
         if (ps_tc_expr_type_text(n, &rt) == 0
             && strcmp(rt, "struct _ct_slice") == 0)
             return 1;
@@ -1078,33 +1078,33 @@ pub int ps_str_escape_class_at(struct ParseSupport *self, int e, int depth)
     if (ps_tc_expr_type_text(e, &et) != 0) return 0;
     rk = ps_str_handle_kind(self, et);
     if (rk != 3 && rk != 4) return 0;
-    k = self->wire.arena->node(e)->kind;
+    k = (*self->wire.arena->node(e)).kind;
     if (k == N_STR) return 0;          /* immortal literal view */
     if (k == N_VAR) {
     struct ParseCtx *w11_ctx_277 = symbols::sym_ctx(self->wire.sym);
-        vi = w11_ctx_277->find_var(self->wire.arena->node(e)->text2);
+        vi = w11_ctx_277->find_var((*self->wire.arena->node(e)).text2);
         if (vi < 0) return 0;
         struct Scope *w11_scope_278 = symbols::sym_scope(self->wire.sym);
         return w11_scope_278->var_at(vi)->str_escape;
     }
     if (k == N_MCALL) {
-        const char *mn = self->wire.arena->node(e)->text2;
+        const char *mn = (*self->wire.arena->node(e)).text2;
         if (!(strcmp(mn, "as_str") == 0 || strcmp(mn, "get") == 0
               || strcmp(mn, "at") == 0 || strcmp(mn, "char_at") == 0
               || strcmp(mn, "byte_slice") == 0 || strcmp(mn, "slice") == 0))
             return 0;
-        r = self->wire.arena->node(e)->a;
+        r = (*self->wire.arena->node(e)).a;
         if (r < 0) return 0;
         if (ps_tc_expr_type_text(r, &et) != 0) return 0;
         rk = ps_str_handle_kind(self, et);
         if (rk == 3 || rk == 4)
             return ps_str_escape_class_at(self, r, depth + 1);
         if (rk != 1 && rk != 2) return 0;
-        if (self->wire.arena->node(r)->kind == N_STR) return 0;
-        if (self->wire.arena->node(r)->kind == N_VAR) {
-            if (strcmp(self->wire.arena->node(r)->text2, "self") == 0) return 0;
+        if ((*self->wire.arena->node(r)).kind == N_STR) return 0;
+        if ((*self->wire.arena->node(r)).kind == N_VAR) {
+            if (strcmp((*self->wire.arena->node(r)).text2, "self") == 0) return 0;
             struct ParseCtx *w11_ctx_279 = symbols::sym_ctx(self->wire.sym);
-            vi = w11_ctx_279->find_var(self->wire.arena->node(r)->text2);
+            vi = w11_ctx_279->find_var((*self->wire.arena->node(r)).text2);
             if (vi < 0) return 0;
             struct Scope *w11_scope_280 = symbols::sym_scope(self->wire.sym);
             if (w11_scope_280->var_at(vi)->is_global || w11_scope_280->var_at(vi)->is_static)
@@ -1114,16 +1114,16 @@ pub int ps_str_escape_class_at(struct ParseSupport *self, int e, int depth)
             if (w11_scope_280->var_at(vi)->str_immortal) return 0;
             return 1;
         }
-        if (self->wire.arena->node(r)->kind == N_MEMBER
-            || self->wire.arena->node(r)->kind == N_ARROW
-            || self->wire.arena->node(r)->kind == N_DEREF
-            || self->wire.arena->node(r)->kind == N_INDEX
-            || self->wire.arena->node(r)->kind == N_SLICE_INDEX)
+        if ((*self->wire.arena->node(r)).kind == N_MEMBER
+            || (*self->wire.arena->node(r)).kind == N_ARROW
+            || (*self->wire.arena->node(r)).kind == N_DEREF
+            || (*self->wire.arena->node(r)).kind == N_INDEX
+            || (*self->wire.arena->node(r)).kind == N_SLICE_INDEX)
             return 0;
         return 2;
     }
-    if (k == N_CALL && strcmp(self->wire.arena->node(e)->text2, "str_slice") == 0)
-        return ps_str_escape_class_at(self, self->wire.arena->node(e)->a, depth + 1);
+    if (k == N_CALL && strcmp((*self->wire.arena->node(e)).text2, "str_slice") == 0)
+        return ps_str_escape_class_at(self, (*self->wire.arena->node(e)).a, depth + 1);
     return 0;
 }
 
@@ -1179,11 +1179,11 @@ pub int ps_iface_src_local(struct ParseSupport *self, int e, int *vi)
     int k;
     *vi = -1;
     if (e < 0) return 1;
-    k = self->wire.arena->node(e)->kind;
-    if (k == N_ADDR) return ps_iface_src_local(self, self->wire.arena->node(e)->a, vi);
+    k = (*self->wire.arena->node(e)).kind;
+    if (k == N_ADDR) return ps_iface_src_local(self, (*self->wire.arena->node(e)).a, vi);
     if (k != N_VAR) return 1;
     struct ParseCtx *w11_ctx_284 = symbols::sym_ctx(self->wire.sym);
-    *vi = w11_ctx_284->find_var(self->wire.arena->node(e)->text2);
+    *vi = w11_ctx_284->find_var((*self->wire.arena->node(e)).text2);
     if (*vi < 0) return 1;
     struct Scope *w11_scope_285 = symbols::sym_scope(self->wire.sym);
     if (w11_scope_285->var_at(*vi)->is_global
@@ -1217,21 +1217,21 @@ pub int ps_iface_dst_class(struct ParseSupport *self, int lhs, int lhs_kind, int
     int dst_scope;
     if (n < 0) return 0;
     while (n >= 0) {
-        int k = self->wire.arena->node(n)->kind;
+        int k = (*self->wire.arena->node(n)).kind;
         if (k == N_MEMBER || k == N_ARROW || k == N_INDEX
             || k == N_SLICE_INDEX) {
-            n = self->wire.arena->node(n)->a;
+            n = (*self->wire.arena->node(n)).a;
             continue;
         }
         break;
     }
     if (n < 0) return 1;
-    if (self->wire.arena->node(n)->kind == N_DEREF) return 1;
-    if (self->wire.arena->node(n)->kind != N_VAR)
+    if ((*self->wire.arena->node(n)).kind == N_DEREF) return 1;
+    if ((*self->wire.arena->node(n)).kind != N_VAR)
         return lhs_kind == N_DEREF ? 1 : 0;
     {
     struct ParseCtx *w11_ctx_286 = symbols::sym_ctx(self->wire.sym);
-        int di = w11_ctx_286->find_var(self->wire.arena->node(n)->text2);
+        int di = w11_ctx_286->find_var((*self->wire.arena->node(n)).text2);
         if (di < 0) return 0;
         struct Scope *w11_scope_287 = symbols::sym_scope(self->wire.sym);
         if (w11_scope_287->var_at(di)->is_global
@@ -1262,9 +1262,9 @@ pub int ps_iface_escape_warn(struct ParseSupport *self, int lhs, int lhs_kind, i
     const char *name;
     if (ps_allow_escape_marker(self, srcpos.line)) return 0;
     if (ps_iface_src_local(self, rhs, &vi) != 0) return 0;
-    src = self->wire.arena->node(rhs)->kind == N_ADDR
-          ? self->wire.arena->node(rhs)->a : rhs;
-    name = src >= 0 ? self->wire.arena->node(src)->text2 : "";
+    src = (*self->wire.arena->node(rhs)).kind == N_ADDR
+          ? (*self->wire.arena->node(rhs)).a : rhs;
+    name = src >= 0 ? (*self->wire.arena->node(src)).text2 : "";
     cls = ps_iface_dst_class(self, lhs, lhs_kind, vi);
     if (cls == 0) return 0;
     if (cls == 2)
@@ -1609,9 +1609,9 @@ pub int ps_add_func(struct ParseSupport *self, const char *name, const char *ret
     p = first_param;
     k = 0;
     while (p > 0) {
-        const char *pty = source::ct_intern(self->wire.arena->node(p)->text);
-        const char *pdm = source::ct_intern(self->wire.arena->node(p)->text3);
-        int ann = (int)self->wire.arena->node(p)->aux;
+        const char *pty = source::ct_intern((*self->wire.arena->node(p)).text);
+        const char *pdm = source::ct_intern((*self->wire.arena->node(p)).text3);
+        int ann = (int)(*self->wire.arena->node(p)).aux;
         if (!pty || !pdm) return ps_fail(self, "out of memory");
         struct FnRegistry *w11_fns_88 = symbols::sym_fns(self->wire.sym);
         /* Phase 78 S2a: `ref` / `out` is part of the C signature (the
@@ -1625,16 +1625,16 @@ pub int ps_add_func(struct ParseSupport *self, const char *name, const char *ret
                 name, k + 1));
         /* a parameter's trailing `__attribute__` rides with its name/dims,
            so the prototype and the definition spell it the same way */
-        if (self->wire.arena->node(p)->attr >= 0) {
+        if ((*self->wire.arena->node(p)).attr >= 0) {
             pdm = source::ct_internf("%s %s", pdm,
-                      ast::strpool_at( self->wire.arena->node(p)->attr));
+                      ast::strpool_at( (*self->wire.arena->node(p)).attr));
             if (!pdm) return ps_fail(self, "out of memory");
         }
         struct CNameTable *w11_cnames_299 = symbols::sym_cnames(self->wire.sym);
         if (w11_fns_88->fn_set_param(i, k, pty, pdm, ann) != 0)
             return ps_fail(self, w11_cnames_299->last_error());
         k++;
-        p = self->wire.arena->node(p)->next;
+        p = (*self->wire.arena->node(p)).next;
     }
     fn->nparams = k;
     return i;
@@ -1903,8 +1903,8 @@ pub int ps_maybe_box(struct ParseSupport *self, int n, const char *trait, int ad
         snprintf(msg, sizeof msg,
                  "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view",
                  trait);
-        return diag::ct_sem_error(source::pos_new(self->wire.arena->node(n)->line, self->wire.arena->node(n)->num > 0
-                                            ? self->wire.arena->node(n)->num : 1),
+        return diag::ct_sem_error(source::pos_new((*self->wire.arena->node(n)).line, (*self->wire.arena->node(n)).num > 0
+                                            ? (*self->wire.arena->node(n)).num : 1),
                                         msg, ps_path());
     }
     ps_tc_clear_error();

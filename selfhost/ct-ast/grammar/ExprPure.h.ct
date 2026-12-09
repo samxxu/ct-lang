@@ -44,7 +44,7 @@ pub int arg_count(struct Arena *a, int first)
     int c = 0;
     while (first > 0) {
         c++;
-        first = a->node(first)->next;
+        first = (*a->node(first)).next;
     }
     return c;
 }
@@ -90,7 +90,7 @@ pub int slice_range_ahead(struct TokenStream *ts)
 
 pub int is_range_index(struct Arena *a, int n)
 {
-    return n >= 0 && a->node(n)->kind == N_VAR && strcmp(a->node(n)->text2, "$") == 0;
+    return n >= 0 && (*a->node(n)).kind == N_VAR && strcmp((*a->node(n)).text2, "$") == 0;
 }
 
 pub int closure_capture_index(struct Closure *c, const char *name)

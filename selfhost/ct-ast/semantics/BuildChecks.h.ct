@@ -396,22 +396,22 @@ int build_checks_check_drop_visibility(struct Program *prog, void *symp,
         if (!prog->unit_table.units[u].is_hdr) continue;
         if (!w11_adt_395->struct_at(si)->has_drop_impl) continue;
         found = 0;
-        for (n = arena->node(prog->unit_table.units[u].prog)->a; n >= 0;
-             n = arena->node(n)->next)
-            if (arena->node(n)->kind == N_IMPL
-                && arena->node(n)->aux == si
-                && strcmp(arena->node(n)->text2, "Drop") == 0) {
+        for (n = (*arena->node(prog->unit_table.units[u].prog)).a; n >= 0;
+             n = (*arena->node(n)).next)
+            if ((*arena->node(n)).kind == N_IMPL
+                && (*arena->node(n)).aux == si
+                && strcmp((*arena->node(n)).text2, "Drop") == 0) {
                 found = 1;
                 break;
             }
         if (found) continue;
         name = w11_adt_395->struct_at(si)->name;
         line = 1;
-        for (n = arena->node(prog->unit_table.units[u].prog)->a; n >= 0;
-             n = arena->node(n)->next)
-            if (arena->node(n)->kind == N_STRUCT
-                && strcmp(arena->node(n)->text2, name) == 0) {
-                line = arena->node(n)->line;
+        for (n = (*arena->node(prog->unit_table.units[u].prog)).a; n >= 0;
+             n = (*arena->node(n)).next)
+            if ((*arena->node(n)).kind == N_STRUCT
+                && strcmp((*arena->node(n)).text2, name) == 0) {
+                line = (*arena->node(n)).line;
                 break;
             }
         {
@@ -501,9 +501,9 @@ static int bca_method_count(struct Arena *arena, int impl_node, const char *name
 {
     int m, n = 0;
 
-    for (m = arena->node(impl_node)->a; m >= 0;
-         m = arena->node(m)->next)
-        if (strcmp(arena->node(m)->text2, name) == 0) n++;
+    for (m = (*arena->node(impl_node)).a; m >= 0;
+         m = (*arena->node(m)).next)
+        if (strcmp((*arena->node(m)).text2, name) == 0) n++;
     return n;
 }
 
@@ -521,14 +521,14 @@ static int bca_one_method(struct Program *prog, struct Symbols *sym,
     struct AdtTable *adt_tab = symbols::sym_adt(sym);
 
     (void)si;
-    mname = arena->node(m)->text2;
-    mret = arena->node(m)->text3[0]
-               ? arena->node(m)->text3
-               : arena->node(m)->text;
-    dline = arena->node(m)->line;
+    mname = (*arena->node(m)).text2;
+    mret = (*arena->node(m)).text3[0]
+               ? (*arena->node(m)).text3
+               : (*arena->node(m)).text;
+    dline = (*arena->node(m)).line;
     if (dline < 1) dline = 1;
     dcol = 1;
-    if ((arena->node(m)->sflags & 1) != 0)
+    if (((*arena->node(m)).sflags & 1) != 0)
         return diagapi_sem_error(program::prog_pos(dline, dcol),
             program::prog_fmt("'%s' cannot be ABI-exported: variadic method",
                               mname), path);
@@ -559,16 +559,16 @@ static int bca_one_method(struct Program *prog, struct Symbols *sym,
             program::prog_fmt("'%s' cannot be ABI-exported: %s", mname, reason),
             path);
     nparams = 0;
-    for (p = arena->node(m)->a; p > 0;
-         p = arena->node(p)->next) nparams++;
+    for (p = (*arena->node(m)).a; p > 0;
+         p = (*arena->node(p)).next) nparams++;
     if (nparams > BCA_MAX_PARAMS)
         return diagapi_sem_error(program::prog_pos(dline, dcol),
             program::prog_fmt("'%s' cannot be ABI-exported: too many parameters",
                               mname), path);
-    for (p = arena->node(m)->a; p > 0;
-         p = arena->node(p)->next) {
-        int ann = arena->node(p)->aux;
-        reason = bca_type_reason(sym, arena->node(p)->text);
+    for (p = (*arena->node(m)).a; p > 0;
+         p = (*arena->node(p)).next) {
+        int ann = (*arena->node(p)).aux;
+        reason = bca_type_reason(sym, (*arena->node(p)).text);
         if (reason) {
             dcol = 1;
             return diagapi_sem_error(program::prog_pos(dline, dcol),
@@ -576,8 +576,8 @@ static int bca_one_method(struct Program *prog, struct Symbols *sym,
                                   mname, reason), path);
         }
         if (ann == 2 || ann == 3) {
-            if (arena->node(p)->text3[0]
-                || strstr(arena->node(p)->text, "(*)"))
+            if ((*arena->node(p)).text3[0]
+                || strstr((*arena->node(p)).text, "(*)"))
                 return diagapi_sem_error(program::prog_pos(dline, dcol),
                     program::prog_fmt("'%s' cannot be ABI-exported: by-ref array",
                                       mname), path);
@@ -609,13 +609,13 @@ static int bca_one_method(struct Program *prog, struct Symbols *sym,
         return diagapi_sem_error(program::prog_pos(dline, dcol),
             "too many ABI methods in one project", path);
     k = 0;
-    for (p = arena->node(m)->a; p > 0;
-         p = arena->node(p)->next) {
+    for (p = (*arena->node(m)).a; p > 0;
+         p = (*arena->node(p)).next) {
         if (program::abi_plan_param(row, k,
-                arena->node(p)->text,
-                arena->node(p)->text2,
-                arena->node(p)->text3,
-                arena->node(p)->aux) != 0)
+                (*arena->node(p)).text,
+                (*arena->node(p)).text2,
+                (*arena->node(p)).text3,
+                (*arena->node(p)).aux) != 0)
             return diagapi_sem_error(program::prog_pos(dline, dcol),
                                      "out of memory", path);
         k++;
@@ -639,21 +639,21 @@ static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
     adts = adt_tab->regs->adt.ct_adts(&nadts);
     for (u = 0; u < prog->unit_table.nunits; u++) {
         if (bc_is_builtin_unit(bunit, nbuiltin, u)) continue;
-        for (n = arena->node(prog->unit_table.units[u].prog)->a; n >= 0;
-             n = arena->node(n)->next) {
-            if (arena->node(n)->kind != N_IMPL) continue;
-            si = arena->node(n)->aux;
-            trait = arena->node(n)->text2;
+        for (n = (*arena->node(prog->unit_table.units[u].prog)).a; n >= 0;
+             n = (*arena->node(n)).next) {
+            if ((*arena->node(n)).kind != N_IMPL) continue;
+            si = (*arena->node(n)).aux;
+            trait = (*arena->node(n)).text2;
             if (si == -1) continue;    /* generic: the parser refused `ABI` */
             if (si <= -2) {
                 int adt = -2 - si;
                 if (!adts || adt < 0 || adt >= nadts) continue;
                 tag = adts[adt].full;
-                for (m = arena->node(n)->a; m >= 0;
-                     m = arena->node(m)->next) {
-                    if ((arena->node(m)->sflags & 2) == 0) continue;
+                for (m = (*arena->node(n)).a; m >= 0;
+                     m = (*arena->node(m)).next) {
+                    if (((*arena->node(m)).sflags & 2) == 0) continue;
                     return diagapi_sem_error(
-                        program::prog_pos(arena->node(m)->line, 1),
+                        program::prog_pos((*arena->node(m)).line, 1),
                         program::prog_fmt("ABI receiver '%s' must be a non-generic struct",
                                           tag),
                         prog->unit_table.units[u].path);
@@ -664,12 +664,12 @@ static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
             if (adt_tab->struct_at(si)->is_template
                 || adt_tab->struct_at(si)->is_inst) {
                 int any = 0;
-                for (m = arena->node(n)->a; m >= 0;
-                     m = arena->node(m)->next)
-                    if ((arena->node(m)->sflags & 2) != 0) any = 1;
+                for (m = (*arena->node(n)).a; m >= 0;
+                     m = (*arena->node(m)).next)
+                    if (((*arena->node(m)).sflags & 2) != 0) any = 1;
                 if (!any) continue;
                 return diagapi_sem_error(
-                    program::prog_pos(arena->node(n)->line, 1),
+                    program::prog_pos((*arena->node(n)).line, 1),
                     program::prog_fmt("ABI receiver '%s' must be a non-generic struct",
                                       adt_tab->struct_at(si)->name),
                     prog->unit_table.units[u].path);
@@ -680,21 +680,21 @@ static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
                 struct AliasTable *aliases = symbols::sym_aliases(sym)->table;
                 ti = aliases->find_trait(trait);
                 if (ti >= 0 && adt_tab->traits[ti].is_static) {
-                    for (m = arena->node(n)->a; m >= 0;
-                         m = arena->node(m)->next)
-                        if ((arena->node(m)->sflags & 2) != 0)
+                    for (m = (*arena->node(n)).a; m >= 0;
+                         m = (*arena->node(m)).next)
+                        if (((*arena->node(m)).sflags & 2) != 0)
                             return diagapi_sem_error(
-                                program::prog_pos(arena->node(m)->line, 1),
+                                program::prog_pos((*arena->node(m)).line, 1),
                                 "a static trait is mapping-only and cannot be ABI-exported",
                                 prog->unit_table.units[u].path);
                 }
             }
-            for (m = arena->node(n)->a; m >= 0;
-                 m = arena->node(m)->next) {
+            for (m = (*arena->node(n)).a; m >= 0;
+                 m = (*arena->node(m)).next) {
                 int is_static, is_pub, rc;
-                if ((arena->node(m)->sflags & 2) == 0) continue;
-                is_static = (arena->node(m)->c == 1);
-                is_pub = arena->node(m)->d;
+                if (((*arena->node(m)).sflags & 2) == 0) continue;
+                is_static = ((*arena->node(m)).c == 1);
+                is_pub = (*arena->node(m)).d;
                 rc = bca_one_method(prog, sym, arena, u, n, m, si, ti, tag,
                                     trait, is_static, is_pub);
                 if (rc != 0) return 1;
@@ -795,14 +795,14 @@ int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
                 return diagapi_sem_error(program::prog_pos(w11_fns_121->fn_at(fi)->line, 1), "a --lib build cannot contain 'main'", prog->unit_table.units[u].path);
             }
         }
-        for (gi = arena->node(prog->unit_table.units[u].prog)->a; gi >= 0;
-             gi = arena->node(gi)->next) {
-            if (arena->node(gi)->kind != N_GLOBAL
-                || arena->node(gi)->d != 1) continue;
+        for (gi = (*arena->node(prog->unit_table.units[u].prog)).a; gi >= 0;
+             gi = (*arena->node(gi)).next) {
+            if ((*arena->node(gi)).kind != N_GLOBAL
+                || (*arena->node(gi)).d != 1) continue;
             msg = program::prog_fmt(
                 "'%s' cannot be exported: pub globals are not supported",
-                arena->node(gi)->text2);
-            return diagapi_sem_error(program::prog_pos(arena->node(gi)->line, 1), msg, prog->unit_table.units[u].path);
+                (*arena->node(gi)).text2);
+            return diagapi_sem_error(program::prog_pos((*arena->node(gi)).line, 1), msg, prog->unit_table.units[u].path);
         }
     }
     count = 0;

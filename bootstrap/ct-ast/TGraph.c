@@ -699,7 +699,7 @@ static __attribute__((unused)) int ct_tg_scan_node(struct tir_ct_layers * l, str
     int i;
     const char * row[4];
     int from;
-    k = ct_ast_Arena_node(ar, n)->kind;
+    k = (*ct_ast_Arena_node(ar, n)).kind;
     if ((((k == TG_N_STR) || (k == TG_N_RAW)) || (k == TG_N_PP)))     {
         return 0;
     }
@@ -707,10 +707,10 @@ static __attribute__((unused)) int ct_tg_scan_node(struct tir_ct_layers * l, str
     if (from < 0)     {
         return (-1);
     }
-    row[0] = ct_ast_Arena_node(ar, n)->text;
-    row[1] = ct_ast_Arena_node(ar, n)->text2;
-    row[2] = ct_ast_Arena_node(ar, n)->text3;
-    row[3] = ct_ast_Arena_node(ar, n)->text4;
+    row[0] = (*ct_ast_Arena_node(ar, n)).text;
+    row[1] = (*ct_ast_Arena_node(ar, n)).text2;
+    row[2] = (*ct_ast_Arena_node(ar, n)).text3;
+    row[3] = (*ct_ast_Arena_node(ar, n)).text4;
     for (i = 0; i < 4; i++)     {
         int s;
         if (((!row[i]) || (!row[i][0])))         {
@@ -820,8 +820,8 @@ static __attribute__((unused)) int ct_tg_instances(struct tir_ct_layers * l, str
     struct symbols_StructInst * ins;
     int n;
     int i;
-    struct symbols_AdtTable * _ct_tmp269 = ct_symbols_sym_adt(sym);
-    ins = _ct_tmp269->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp269->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp268 = ct_symbols_sym_adt(sym);
+    ins = _ct_tmp268->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp268->regs->inst, (&n));
     for (i = 0; ((i < n) && ins); i++)     {
         int owner;
         int from;

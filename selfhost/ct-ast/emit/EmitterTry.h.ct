@@ -125,25 +125,25 @@ impl EmitterTryOps for Emitter {
         inst = symbols::sym_adt(self->env.sym)->regs->inst.ct_inst_find(base);
         ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&ninst);
         for (n = 0; n < self->env.arena->nnode(); n++) {
-            if (self->env.arena->node(n)->kind != N_IMPL) continue;
-            if (self->env.arena->node(n)->text2[0]) continue;   /* trait impl */
-            if (self->env.arena->node(n)->aux == si) {
+            if ((*self->env.arena->node(n)).kind != N_IMPL) continue;
+            if ((*self->env.arena->node(n)).text2[0]) continue;   /* trait impl */
+            if ((*self->env.arena->node(n)).aux == si) {
                 /* a concrete inherent impl for this struct */
-            } else if (self->env.arena->node(n)->aux == -1 && inst >= 0 && inst < ninst
-                       && strcmp(self->env.arena->node(n)->text, ins[inst].tmpl) == 0) {
+            } else if ((*self->env.arena->node(n)).aux == -1 && inst >= 0 && inst < ninst
+                       && strcmp((*self->env.arena->node(n)).text, ins[inst].tmpl) == 0) {
                 /* the template's inherent impl, applied to this instance */
             } else {
                 continue;
             }
-            for (m = self->env.arena->node(n)->a; m >= 0; m = self->env.arena->node(m)->next) {
-                if (strcmp(self->env.arena->node(m)->text2, "release") != 0) continue;
+            for (m = (*self->env.arena->node(n)).a; m >= 0; m = (*self->env.arena->node(m)).next) {
+                if (strcmp((*self->env.arena->node(m)).text2, "release") != 0) continue;
                 /* an instance method: 0 (the empty chain) or -1 means no
                    parameters beyond the receiver */
-                if (self->env.arena->node(m)->a > 0 || self->env.arena->node(m)->c) continue;
+                if ((*self->env.arena->node(m)).a > 0 || (*self->env.arena->node(m)).c) continue;
                 struct AdtTable *w11_adt_414 = symbols::sym_adt(self->env.sym);
                 /* an exported method is callable from another unit; a private
                    one only when its struct lives in this unit */
-                if (!(self->env.arena->node(m)->d == 1 || self->view.cur_unit == -1
+                if (!((*self->env.arena->node(m)).d == 1 || self->view.cur_unit == -1
                       || w11_adt_414->struct_at(si)->owner == self->view.cur_unit))
                     continue;
                 fprintf(self->env.out, "%s_release(&%s.%s); ", ct_export_name(base), tmp, field);

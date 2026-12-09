@@ -701,11 +701,11 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
                 if (im[ii].use[0]) continue;
                 if (!symbols::sym_adt(self->e->wire.sym)->regs->impl.ct_impl_matches(ii, inst)) continue;
                 score = inst_impl_score(self->e->wire.sym, ii);
-                for (m = self->e->wire.arena->node(im[ii].node)->a; m >= 0;
-                     m = self->e->wire.arena->node(m)->next)
-                    if (strcmp(self->e->wire.arena->node(m)->text2, fname) == 0) {
-                        if (self->e->wire.arena->node(m)->d != 1
-                            && strcmp(self->e->wire.arena->node(im[ii].node)->text3,
+                for (m = (*self->e->wire.arena->node(im[ii].node)).a; m >= 0;
+                     m = (*self->e->wire.arena->node(m)).next)
+                    if (strcmp((*self->e->wire.arena->node(m)).text2, fname) == 0) {
+                        if ((*self->e->wire.arena->node(m)).d != 1
+                            && strcmp((*self->e->wire.arena->node(im[ii].node)).text3,
                                       ps_path()) != 0)
                             return -2;
                         if (score > bestscore) {
@@ -722,17 +722,17 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
            `ibase`. A non-generic struct has no `ct_inst` row, so the lookup
            falls back to scanning the arena for that block. */
         for (ni = 0; ni < self->e->wire.arena->nnode(); ni++) {
-            if (self->e->wire.arena->node(ni)->kind != N_IMPL) continue;
-            if (self->e->wire.arena->node(ni)->text2[0]) continue;
+            if ((*self->e->wire.arena->node(ni)).kind != N_IMPL) continue;
+            if ((*self->e->wire.arena->node(ni)).text2[0]) continue;
             /* -1 is a template impl (`impl<T> Box<T>`); an ADT inherent impl
                carries `-2 - adt` (LANG-29 S3 / B2). */
-            if (self->e->wire.arena->node(ni)->aux == -1) continue;
-            if (strcmp(self->e->wire.arena->node(ni)->text, ibase) != 0) continue;
-            for (m = self->e->wire.arena->node(ni)->a; m >= 0;
-                 m = self->e->wire.arena->node(m)->next)
-                if (strcmp(self->e->wire.arena->node(m)->text2, fname) == 0) {
-                    if (self->e->wire.arena->node(m)->d != 1
-                        && strcmp(self->e->wire.arena->node(ni)->text3,
+            if ((*self->e->wire.arena->node(ni)).aux == -1) continue;
+            if (strcmp((*self->e->wire.arena->node(ni)).text, ibase) != 0) continue;
+            for (m = (*self->e->wire.arena->node(ni)).a; m >= 0;
+                 m = (*self->e->wire.arena->node(m)).next)
+                if (strcmp((*self->e->wire.arena->node(m)).text2, fname) == 0) {
+                    if ((*self->e->wire.arena->node(m)).d != 1
+                        && strcmp((*self->e->wire.arena->node(ni)).text3,
                                   ps_path()) != 0)
                         return -2;
                     return m;
@@ -758,12 +758,12 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
                 if (im[ii].use[0]) continue;
                 if (!symbols::sym_adt(self->e->wire.sym)->regs->impl.ct_impl_matches(ii, inst)) continue;
                 score = inst_impl_score(self->e->wire.sym, ii);
-                for (m = self->e->wire.arena->node(im[ii].node)->a; m >= 0;
-                     m = self->e->wire.arena->node(m)->next)
-                    if (self->e->wire.arena->node(m)->c
-                        && strcmp(self->e->wire.arena->node(m)->text2, fname) == 0) {
-                        if (self->e->wire.arena->node(m)->d != 1
-                            && strcmp(self->e->wire.arena->node(im[ii].node)->text3,
+                for (m = (*self->e->wire.arena->node(im[ii].node)).a; m >= 0;
+                     m = (*self->e->wire.arena->node(m)).next)
+                    if ((*self->e->wire.arena->node(m)).c
+                        && strcmp((*self->e->wire.arena->node(m)).text2, fname) == 0) {
+                        if ((*self->e->wire.arena->node(m)).d != 1
+                            && strcmp((*self->e->wire.arena->node(im[ii].node)).text3,
                                       ps_path()) != 0)
                             return -2;
                         if (score > bestscore) {
@@ -779,18 +779,18 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
            `c`). Same arena scan as `inst_inherent_method`, but a `static`
            method answers only here and never to an instance call. */
         for (ni = 0; ni < self->e->wire.arena->nnode(); ni++) {
-            if (self->e->wire.arena->node(ni)->kind != N_IMPL) continue;
-            if (self->e->wire.arena->node(ni)->text2[0]) continue;
+            if ((*self->e->wire.arena->node(ni)).kind != N_IMPL) continue;
+            if ((*self->e->wire.arena->node(ni)).text2[0]) continue;
             /* -1 is a template impl (`impl<T> Box<T>`); an ADT inherent impl
                carries `-2 - adt` (LANG-29 S3 / B2). */
-            if (self->e->wire.arena->node(ni)->aux == -1) continue;
-            if (strcmp(self->e->wire.arena->node(ni)->text, ibase) != 0) continue;
-            for (m = self->e->wire.arena->node(ni)->a; m >= 0;
-                 m = self->e->wire.arena->node(m)->next)
-                if (self->e->wire.arena->node(m)->c
-                    && strcmp(self->e->wire.arena->node(m)->text2, fname) == 0) {
-                    if (self->e->wire.arena->node(m)->d != 1
-                        && strcmp(self->e->wire.arena->node(ni)->text3,
+            if ((*self->e->wire.arena->node(ni)).aux == -1) continue;
+            if (strcmp((*self->e->wire.arena->node(ni)).text, ibase) != 0) continue;
+            for (m = (*self->e->wire.arena->node(ni)).a; m >= 0;
+                 m = (*self->e->wire.arena->node(m)).next)
+                if ((*self->e->wire.arena->node(m)).c
+                    && strcmp((*self->e->wire.arena->node(m)).text2, fname) == 0) {
+                    if ((*self->e->wire.arena->node(m)).d != 1
+                        && strcmp((*self->e->wire.arena->node(ni)).text3,
                                   ps_path()) != 0)
                         return -2;
                     return m;

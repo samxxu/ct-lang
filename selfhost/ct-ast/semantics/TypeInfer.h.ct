@@ -193,7 +193,7 @@ pub int tc_expr_type(struct TypeCheck *self, int n, char *out, int cap)
     {
         int k;
 
-        k = self->arena->node(n)->kind;
+        k = (*self->arena->node(n)).kind;
         /* LANG-32 S2 (D-035 D2.7 / D035-3b): a template literal is a
            statement, so a marked carrier has no type. The predicate is a
            helper, not a dispatch slice: `expr_type` still reads the kind once
@@ -210,9 +210,9 @@ pub int tc_expr_type(struct TypeCheck *self, int n, char *out, int cap)
                end-of-unit walk asks again; `sflags` bit 16 records that the
                value position was already refused, so exactly one D035-3b is
                produced per carrier. */
-            if ((self->arena->node(n)->sflags & 16) == 0) {
-                self->arena->node(n)->sflags |= 16;
-                diag::ct_sem_error(source::pos_new(self->arena->node(n)->line, self->arena->node(n)->num),
+            if (((*self->arena->node(n)).sflags & 16) == 0) {
+                (*self->arena->node(n)).sflags |= 16;
+                diag::ct_sem_error(source::pos_new((*self->arena->node(n)).line, (*self->arena->node(n)).num),
                                          "a template print is a statement and does not produce a value",
                                          symbols::sym_scope(self->sym)->path);
             }
@@ -248,7 +248,7 @@ pub int tc_expr_ctype(struct TypeCheck *self, int n, char *out, int cap)
     {
         int k;
 
-        k = self->arena->node(n)->kind;
+        k = (*self->arena->node(n)).kind;
 
         match ((NodeKind){ .tag = k }) {
             NodeKind.NK_UNUSED0() => { return tc_expr_type(self, n, out, cap); }
@@ -263,12 +263,12 @@ pub int tc_expr_ctype(struct TypeCheck *self, int n, char *out, int cap)
             NodeKind.NK_STR() => { return tc_expr_type(self, n, out, cap); }
             NodeKind.NK_VAR() => {
             struct ParseCtx *w11_ctx_414 = symbols::sym_ctx(self->sym);
-                int vi = w11_ctx_414->find_var(self->arena->node(n)->text2);
+                int vi = w11_ctx_414->find_var((*self->arena->node(n)).text2);
                 int w;
                 if (vi < 0) return -1;
                 struct Scope *w11_scope_415 = symbols::sym_scope(self->sym);
                 w = snprintf(out, (size_t)cap, "%s%s%s", w11_scope_415->var_at(vi)->type,
-                             (strcmp(self->arena->node(n)->text2, "self") == 0
+                             (strcmp((*self->arena->node(n)).text2, "self") == 0
                               && strncmp(w11_scope_415->var_at(vi)->type, "struct ", 7) == 0
                               && !strchr(w11_scope_415->var_at(vi)->type, '*')) ? " *" : "",
                              w11_scope_415->var_at(vi)->is_array ? "[]" : "");
@@ -293,7 +293,7 @@ pub int tc_expr_ctype(struct TypeCheck *self, int n, char *out, int cap)
             NodeKind.NK_ARROW() => { return ctype_member(self, n, out, cap, 1); }
             NodeKind.NK_INDEX() => {
                 char *br, *close;
-                if (tc_expr_ctype(self, self->arena->node(n)->a, out, cap) != 0) return -1;
+                if (tc_expr_ctype(self, (*self->arena->node(n)).a, out, cap) != 0) return -1;
                 br = strchr(out, '[');
                 if (br) {
                     if (br[1] == ']') return 0;   /* a var's bare `[]` marker: the
@@ -310,7 +310,7 @@ pub int tc_expr_ctype(struct TypeCheck *self, int n, char *out, int cap)
             }
             NodeKind.NK_ADDR() => {
                 int n2;
-                if (tc_expr_ctype(self, self->arena->node(n)->a, out, cap) != 0) return -1;
+                if (tc_expr_ctype(self, (*self->arena->node(n)).a, out, cap) != 0) return -1;
                 n2 = (int)strlen(out);
                 if (n2 + 3 >= cap) return -1;
                 out[n2] = ' ';
@@ -429,7 +429,7 @@ pub int tc_expr_ctype_text(struct TypeCheck *self, int n, const char **out)
    struct-valued call is an rvalue, and `(void *)&mk()` is invalid C. */
 static int tc_mb_addr_ok(struct TypeCheck *self, int n)
 {
-    int nk = self->arena->node(n)->kind;
+    int nk = (*self->arena->node(n)).kind;
     match ((NodeKind){ .tag = nk }) {
         NodeKind.NK_VAR() => { return 1; }
         NodeKind.NK_MEMBER() => { return 1; }
@@ -522,7 +522,7 @@ static int tc_mb_addr_ok(struct TypeCheck *self, int n)
    plain scalar/struct operand does not. */
 static int tc_mb_iface_array_ok(struct TypeCheck *self, int n)
 {
-    int nk = self->arena->node(n)->kind;
+    int nk = (*self->arena->node(n)).kind;
     match ((NodeKind){ .tag = nk }) {
         NodeKind.NK_VAR() => { return 1; }
         NodeKind.NK_UNUSED0() => { return 0; }
@@ -627,7 +627,7 @@ pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr)
             if (st >= 0 && symbols::sym_adt(self->sym)->traits[st].is_static)
                 return tc_fail(self, "a static trait has no interface value");
         }
-        nk = self->arena->node(n)->kind;
+        nk = (*self->arena->node(n)).kind;
         mptr = 0;
         iname = "";
         match ((NodeKind){ .tag = nk }) {
@@ -637,23 +637,23 @@ pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr)
                    which is what the emitter requires of a namespace-host value
                    (SH-20). `b` stays a child slot: the emitter's hoist walk reads
                    it as a node index. */
-                if (strcmp(self->arena->node(n)->text, trait) != 0)
+                if (strcmp((*self->arena->node(n)).text, trait) != 0)
                     return tc_fail(self, "interface type mismatch");
-                self->arena->node(n)->aux |= 8;
+                (*self->arena->node(n)).aux |= 8;
                 /* a pointer target takes its address */
                 if (!addr) return n;
                 bnode = tc_new_node(self, N_ADDR);
                 if (bnode < 0) return -1;
-                self->arena->node(bnode)->a = n;
+                (*self->arena->node(bnode)).a = n;
                 return bnode;
             
             }
             NodeKind.NK_VAR() => {
-                iname = self->arena->node(n)->text2;
+                iname = (*self->arena->node(n)).text2;
             }
             NodeKind.NK_ADDR() => {
-                if (self->arena->node(self->arena->node(n)->a)->kind == N_VAR) {
-                    iname = self->arena->node(self->arena->node(n)->a)->text2;
+                if ((*self->arena->node((*self->arena->node(n)).a)).kind == N_VAR) {
+                    iname = (*self->arena->node((*self->arena->node(n)).a)).text2;
                     mptr = 1;
                 }
             }
@@ -746,14 +746,14 @@ pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr)
                     && strcmp((*self->maps)[i].trait, trait) == 0) {
                     bnode = tc_new_node(self, N_BOX);
                     if (bnode < 0) return -1;
-                    self->arena->node(bnode)->a = n;
-                    self->arena->node(bnode)->aux = mptr + (addr ? 2 : 0);
-                    self->arena->node(bnode)->text = source::ct_intern(trait);
-                    if (!self->arena->node(bnode)->text) return tc_fail(self, "out of memory");
+                    (*self->arena->node(bnode)).a = n;
+                    (*self->arena->node(bnode)).aux = mptr + (addr ? 2 : 0);
+                    (*self->arena->node(bnode)).text = source::ct_intern(trait);
+                    if (!(*self->arena->node(bnode)).text) return tc_fail(self, "out of memory");
                     /* the map's instance-level vtable is named from the
                        instance's C spelling, which carries its namespace */
-                    self->arena->node(bnode)->text2 = source::ct_intern((*self->maps)[i].cname);
-                    if (!self->arena->node(bnode)->text2) return tc_fail(self, "out of memory");
+                    (*self->arena->node(bnode)).text2 = source::ct_intern((*self->maps)[i].cname);
+                    if (!(*self->arena->node(bnode)).text2) return tc_fail(self, "out of memory");
                     return bnode;
                 }
         }
@@ -801,12 +801,12 @@ pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr)
             return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         bnode = tc_new_node(self, N_BOX);
         if (bnode < 0) return -1;
-        self->arena->node(bnode)->a = n;
-        self->arena->node(bnode)->aux = is_ptr + (addr ? 2 : 0);
-        self->arena->node(bnode)->text = source::ct_intern(trait);
-        if (!self->arena->node(bnode)->text) return tc_fail(self, "out of memory");
-        self->arena->node(bnode)->text2 = source::ct_intern(sname);
-        if (!self->arena->node(bnode)->text2) return tc_fail(self, "out of memory");
+        (*self->arena->node(bnode)).a = n;
+        (*self->arena->node(bnode)).aux = is_ptr + (addr ? 2 : 0);
+        (*self->arena->node(bnode)).text = source::ct_intern(trait);
+        if (!(*self->arena->node(bnode)).text) return tc_fail(self, "out of memory");
+        (*self->arena->node(bnode)).text2 = source::ct_intern(sname);
+        if (!(*self->arena->node(bnode)).text2) return tc_fail(self, "out of memory");
         return bnode;
     }
 
@@ -826,16 +826,16 @@ pub const char *tc_inst_method_ret_text(struct TypeCheck *self, const char *ibas
         if (inst < 0) {
             int ni2, mi2;
             for (ni2 = 0; ni2 < self->arena->nnode(); ni2++) {
-                if (self->arena->node(ni2)->kind != N_IMPL) continue;
-                if (self->arena->node(ni2)->text2[0]) continue;
-                if (self->arena->node(ni2)->aux == -1) continue;
-                if (strcmp(self->arena->node(ni2)->text, ibase) != 0) continue;
-                for (mi2 = self->arena->node(ni2)->a; mi2 >= 0;
-                     mi2 = self->arena->node(mi2)->next)
-                    if (strcmp(self->arena->node(mi2)->text2, fname) == 0) break;
+                if ((*self->arena->node(ni2)).kind != N_IMPL) continue;
+                if ((*self->arena->node(ni2)).text2[0]) continue;
+                if ((*self->arena->node(ni2)).aux == -1) continue;
+                if (strcmp((*self->arena->node(ni2)).text, ibase) != 0) continue;
+                for (mi2 = (*self->arena->node(ni2)).a; mi2 >= 0;
+                     mi2 = (*self->arena->node(mi2)).next)
+                    if (strcmp((*self->arena->node(mi2)).text2, fname) == 0) break;
                 if (mi2 < 0) continue;
-                if (!self->arena->node(mi2)->text[0]) return (const char *)0;
-                ret = self->arena->node(mi2)->text;
+                if (!(*self->arena->node(mi2)).text[0]) return (const char *)0;
+                ret = (*self->arena->node(mi2)).text;
                 if (strcmp(ret, "void") == 0) return (const char *)0;
                 struct AdtTable *w11_adt_359 = symbols::sym_adt(self->sym);
                 if (!strchr(ret, ' ') && !strchr(ret, '*')
@@ -850,15 +850,15 @@ pub const char *tc_inst_method_ret_text(struct TypeCheck *self, const char *ibas
         for (ii = 0; im && ii < nimpls && m < 0; ii++) {
             if (im[ii].use[0]) continue;
             if (!symbols::sym_adt(self->sym)->regs->impl.ct_impl_matches(ii, inst)) continue;
-            for (ni = self->arena->node(im[ii].node)->a; ni >= 0;
-                 ni = self->arena->node(ni)->next)
-                if (strcmp(self->arena->node(ni)->text2, fname) == 0) {
+            for (ni = (*self->arena->node(im[ii].node)).a; ni >= 0;
+                 ni = (*self->arena->node(ni)).next)
+                if (strcmp((*self->arena->node(ni)).text2, fname) == 0) {
                     m = ni;
                     break;
                 }
         }
-        if (m < 0 || !self->arena->node(m)->text[0]) return (const char *)0;
-        ret = self->arena->node(m)->text;
+        if (m < 0 || !(*self->arena->node(m)).text[0]) return (const char *)0;
+        ret = (*self->arena->node(m)).text;
         ins = symbols::sym_adt(self->sym)->regs->inst.ct_insts(&k);
         ti = ins[inst].tmpl_row;
         tp = symbols::sym_adt(self->sym)->regs->tmpl.ct_tmpls(&tn);
@@ -880,7 +880,7 @@ pub const char *tc_inst_method_ret_text(struct TypeCheck *self, const char *ibas
 /* PH-87 S87b slice: `AdtCtor` (one node kind). */
 static int tc_expr_adtctor(struct TypeCheck *self, int n, char *out, int cap)
 {
-            if (snprintf(out, (size_t)cap, "struct %s", self->arena->node(n)->text) >= cap)
+            if (snprintf(out, (size_t)cap, "struct %s", (*self->arena->node(n)).text) >= cap)
                 return -1;
             return 0;
 }
@@ -893,7 +893,7 @@ static int tc_expr_var(struct TypeCheck *self, int n, char *out, int cap)
             const char *why;
             symbols::sym_scope(self->sym)->errmsg = "";
             struct ParseCtx *w11_ctx_416 = symbols::sym_ctx(self->sym);
-            i = w11_ctx_416->var_type(self->arena->node(n)->text2, out, cap);
+            i = w11_ctx_416->var_type((*self->arena->node(n)).text2, out, cap);
             if (i < 0) {
             struct CNameTable *w11_cnames_417 = symbols::sym_cnames(self->sym);
                 why = w11_cnames_417->last_error();
@@ -911,10 +911,10 @@ static int tc_expr_index(struct TypeCheck *self, int n, char *out, int cap)
                declared type has none to drop -- unless it is an array *of*
                pointers, which `is_array` keeps intact */
             size_t ln;
-            if (tc_expr_type(self, self->arena->node(n)->a, out, cap) != 0) return -1;
-            if (self->arena->node(n)->a >= 0 && self->arena->node(self->arena->node(n)->a)->kind == N_VAR) {
+            if (tc_expr_type(self, (*self->arena->node(n)).a, out, cap) != 0) return -1;
+            if ((*self->arena->node(n)).a >= 0 && (*self->arena->node((*self->arena->node(n)).a)).kind == N_VAR) {
             struct ParseCtx *w11_ctx_418 = symbols::sym_ctx(self->sym);
-                int vi = w11_ctx_418->find_var(self->arena->node(self->arena->node(n)->a)->text2);
+                int vi = w11_ctx_418->find_var((*self->arena->node((*self->arena->node(n)).a)).text2);
                 struct Scope *w11_scope_419 = symbols::sym_scope(self->sym);
                 if (vi >= 0 && w11_scope_419->var_at(vi)->is_array) return 0;
             }
@@ -932,7 +932,7 @@ static int tc_expr_index(struct TypeCheck *self, int n, char *out, int cap)
 /* PH-87 S87b slice: `Addr` (one node kind). */
 static int tc_expr_addr(struct TypeCheck *self, int n, char *out, int cap)
 {
-            if (tc_expr_type(self, self->arena->node(n)->a, out, cap) != 0) return -1;
+            if (tc_expr_type(self, (*self->arena->node(n)).a, out, cap) != 0) return -1;
             if (strlen(out) + 2 >= (size_t)cap) return -1;
             strcat(out, " *");
             return 0;
@@ -948,7 +948,7 @@ static int tc_expr_deref(struct TypeCheck *self, int n, char *out, int cap)
 {
     size_t ln;
 
-    if (tc_expr_type(self, self->arena->node(n)->a, out, cap) != 0) return -1;
+    if (tc_expr_type(self, (*self->arena->node(n)).a, out, cap) != 0) return -1;
     ln = strlen(out);
     while (ln > 0 && out[ln - 1] == ' ') ln--;
     if (ln == 0 || out[ln - 1] != '*') return -1;
@@ -965,55 +965,55 @@ static int tc_expr_mcall(struct TypeCheck *self, int n, char *out, int cap)
             /* A static mapping call: the return type comes from the trait's
                method signature. `aux == 5` names the trait directly; `aux == 6`
                is a type host and the receiver's static type finds it. */
-            if (self->arena->node(n)->aux == 5) {
+            if ((*self->arena->node(n)).aux == 5) {
             struct AliasTable *w11_aliases_360 = symbols::sym_aliases(self->sym)->table;
             
-                int ti = w11_aliases_360->find_trait(self->arena->node(n)->text);
+                int ti = w11_aliases_360->find_trait((*self->arena->node(n)).text);
                 int mi;
                 if (ti < 0) return -1;
                 for (mi = 0; mi < symbols::sym_adt(self->sym)->traits[ti].nm; mi++)
                     if (strcmp(symbols::sym_adt(self->sym)->traits[ti].m[mi].name,
-                               self->arena->node(n)->text2) == 0) {
+                               (*self->arena->node(n)).text2) == 0) {
                         if (snprintf(out, (size_t)cap, "%s",
                                      symbols::sym_adt(self->sym)->traits[ti].m[mi].ret) >= cap) return -1;
                         return 0;
                     }
                 return -1;
             }
-            if (self->arena->node(n)->aux == 12) {
+            if ((*self->arena->node(n)).aux == 12) {
                 /* LANG-29 S4 / B4: a `map binding` conversion answers its
                    declared target. */
-                if (!self->arena->node(n)->text4[0]) return -1;
+                if (!(*self->arena->node(n)).text4[0]) return -1;
                 if (snprintf(out, (size_t)cap, "%s",
-                             self->arena->node(n)->text4) >= cap) return -1;
+                             (*self->arena->node(n)).text4) >= cap) return -1;
                 return 0;
             }
-            if (self->arena->node(n)->aux == 6) {
+            if ((*self->arena->node(n)).aux == 6) {
                 const char *rt;
                 const char *rk;
                 const char *tk;
                 int i, j;
-                rt = self->arena->node(n)->text;
+                rt = (*self->arena->node(n)).text;
                 if (!rt || !rt[0]) return -1;
                 rk = type_key_text(rt);
                 if (!rk) return -1;
                 for (i = 0; i < (*self->nmaps); i++) {
                     if ((*self->maps)[i].is_binding) continue;
                     if (!(*self->maps)[i].is_static || !(*self->maps)[i].type_host) continue;
-                    if (self->arena->node(n)->text3[0]
-                        && strcmp((*self->maps)[i].trait, self->arena->node(n)->text3) != 0)
+                    if ((*self->arena->node(n)).text3[0]
+                        && strcmp((*self->maps)[i].trait, (*self->arena->node(n)).text3) != 0)
                         continue;
                     tk = type_key_text((*self->maps)[i].host_type);
                     if (!tk) return -1;
                     if (strcmp(tk, rk) != 0) continue;
                     for (j = 0; j < (*self->maps)[i].nb; j++)
-                        if (strcmp((*self->maps)[i].b[j].method, self->arena->node(n)->text2) == 0) {
+                        if (strcmp((*self->maps)[i].b[j].method, (*self->arena->node(n)).text2) == 0) {
                             /* D-036 D4.6: an unqualified call takes its return
                                type from the authoritative binding, never from
                                one the built-in layer shadows; a qualified call
                                names its trait in `text3` and still reads it
                                (D4.4). */
-                            if (!self->arena->node(n)->text3[0]
+                            if (!(*self->arena->node(n)).text3[0]
                                 && (*self->maps)[i].b[j].shadowed) break;
                             if (snprintf(out, (size_t)cap, "%s",
                                          symbols::sym_adt(self->sym)->traits[(*self->maps)[i].b[j].ti]
@@ -1029,15 +1029,15 @@ static int tc_expr_mcall(struct TypeCheck *self, int n, char *out, int cap)
                call such as `HttpResponse res = req.send();` had no static type
                and the boxing decision reported `cannot infer the type to box`
                even though both sides name the same interface. */
-            if (self->arena->node(n)->aux == 3 || self->arena->node(n)->aux == 4) {
+            if ((*self->arena->node(n)).aux == 3 || (*self->arena->node(n)).aux == 4) {
             struct AliasTable *w11_aliases_361 = symbols::sym_aliases(self->sym)->table;
             
-                int ti = w11_aliases_361->find_trait(self->arena->node(n)->text);
+                int ti = w11_aliases_361->find_trait((*self->arena->node(n)).text);
                 int mi;
                 if (ti < 0) return -1;
                 for (mi = 0; mi < symbols::sym_adt(self->sym)->traits[ti].nm; mi++)
                     if (strcmp(symbols::sym_adt(self->sym)->traits[ti].m[mi].name,
-                               self->arena->node(n)->text2) == 0) {
+                               (*self->arena->node(n)).text2) == 0) {
                         if (snprintf(out, (size_t)cap, "%s",
                                      symbols::sym_adt(self->sym)->traits[ti].m[mi].ret) >= cap) return -1;
                         return 0;
@@ -1047,10 +1047,10 @@ static int tc_expr_mcall(struct TypeCheck *self, int n, char *out, int cap)
             /* Phase 31: an inherent method of an instantiated struct (aux 9/10).
                The template's type parameters are bound to the instance's C
                arguments so an interface element read types correctly. */
-            if (self->arena->node(n)->aux == 9 || self->arena->node(n)->aux == 10) {
+            if ((*self->arena->node(n)).aux == 9 || (*self->arena->node(n)).aux == 10) {
                 {
                     const char *mret = tc_inst_method_ret_text(self, 
-                        self->arena->node(n)->text, self->arena->node(n)->text2);
+                        (*self->arena->node(n)).text, (*self->arena->node(n)).text2);
                     if (!mret) return -1;
                     if (snprintf(out, (size_t)cap, "%s", mret) >= cap) return -1;
                     return 0;
@@ -1065,7 +1065,7 @@ static int tc_expr_call(struct TypeCheck *self, int n, char *out, int cap)
 {
     int i;
     struct FnRegistry *w11_fns_118 = symbols::sym_fns(self->sym);
-            i = w11_fns_118->find_func(self->arena->node(n)->text2);
+            i = w11_fns_118->find_func((*self->arena->node(n)).text2);
             if (i < 0) return -1;
             if (snprintf(out, (size_t)cap, "%s", w11_fns_118->fn_at(i)->ret) >= cap) return -1;
             return 0;
@@ -1078,14 +1078,14 @@ static int tc_expr_member_or_arrow(struct TypeCheck *self, int n, char *out, int
             const char *rt = "";
             const char *sname;
             int is_ptr, si, fi;
-            if (tc_expr_type_text(self, self->arena->node(n)->a, &rt) != 0) return -1;
-            is_ptr = (self->arena->node(n)->kind == N_ARROW);
+            if (tc_expr_type_text(self, (*self->arena->node(n)).a, &rt) != 0) return -1;
+            is_ptr = ((*self->arena->node(n)).kind == N_ARROW);
             if (!tc_concrete_struct_text(self, rt, &sname, &is_ptr)) return -1;
             struct AdtTable *w11_adt_362 = symbols::sym_adt(self->sym);
             si = w11_adt_362->find_struct(sname);
             if (si < 0) return -1;
             for (fi = 0; fi < w11_adt_362->struct_at(si)->nfields; fi++)
-                if (strcmp(w11_adt_362->struct_field_at(si, fi)->name, self->arena->node(n)->text2) == 0) {
+                if (strcmp(w11_adt_362->struct_field_at(si, fi)->name, (*self->arena->node(n)).text2) == 0) {
                 struct AdtTable *w11_adt_364 = symbols::sym_adt(self->sym);
                     /* an array field decays to a pointer to its element, the
                        same way an array variable does at the call site -- but
@@ -1112,8 +1112,8 @@ static int tc_expr_member_or_arrow(struct TypeCheck *self, int n, char *out, int
 /* PH-87 S87b slice: `Box` (one node kind). */
 static int tc_expr_box(struct TypeCheck *self, int n, char *out, int cap)
 {
-            if (snprintf(out, (size_t)cap, "struct %s_iface%s", self->arena->node(n)->text,
-                         (self->arena->node(n)->aux & 2) ? " *" : "") >= cap) return -1;
+            if (snprintf(out, (size_t)cap, "struct %s_iface%s", (*self->arena->node(n)).text,
+                         ((*self->arena->node(n)).aux & 2) ? " *" : "") >= cap) return -1;
             return 0;
 }
 
@@ -1121,7 +1121,7 @@ static int tc_expr_box(struct TypeCheck *self, int n, char *out, int cap)
 /* PH-87 S87b slice: `NewObj` (one node kind). */
 static int tc_expr_newobj(struct TypeCheck *self, int n, char *out, int cap)
 {
-            if (snprintf(out, (size_t)cap, "%s", self->arena->node(n)->text3) >= cap) return -1;
+            if (snprintf(out, (size_t)cap, "%s", (*self->arena->node(n)).text3) >= cap) return -1;
             return 0;
 }
 
@@ -1131,7 +1131,7 @@ static int tc_expr_num(struct TypeCheck *self, int n, char *out, int cap)
 {
             /* `text` holds the normalised suffix; the type host that claims a
                literal has to be the one matching that suffix, not always `int` */
-            const char *sfx = self->arena->node(n)->text;
+            const char *sfx = (*self->arena->node(n)).text;
             const char *t = "int";
             if (strcmp(sfx, "U") == 0) t = "unsigned";
             else if (strcmp(sfx, "L") == 0) t = "long";
@@ -1146,12 +1146,12 @@ static int tc_expr_num(struct TypeCheck *self, int n, char *out, int cap)
 /* PH-87 S87b slice: `FNum` (one node kind). */
 static int tc_expr_fnum(struct TypeCheck *self, int n, char *out, int cap)
 {
-            size_t ln = strlen(self->arena->node(n)->text);
+            size_t ln = strlen((*self->arena->node(n)).text);
             const char *t = "double";
-            if (ln > 0 && (self->arena->node(n)->text[ln - 1] == 'f'
-                           || self->arena->node(n)->text[ln - 1] == 'F')) t = "float";
-            else if (ln > 0 && (self->arena->node(n)->text[ln - 1] == 'l'
-                                || self->arena->node(n)->text[ln - 1] == 'L')) t = "long double";
+            if (ln > 0 && ((*self->arena->node(n)).text[ln - 1] == 'f'
+                           || (*self->arena->node(n)).text[ln - 1] == 'F')) t = "float";
+            else if (ln > 0 && ((*self->arena->node(n)).text[ln - 1] == 'l'
+                                || (*self->arena->node(n)).text[ln - 1] == 'L')) t = "long double";
             if (snprintf(out, (size_t)cap, "%s", t) >= cap) return -1;
             return 0;
 }
@@ -1164,9 +1164,9 @@ static int tc_expr_str(struct TypeCheck *self, int n, char *out, int cap)
                in a value context; a character literal is an `int`. PH-80: a
                literal already bound to String/Str keeps that type. */
             const char *t;
-            if (self->arena->node(n)->aux == 1) t = "String";
-            else if (self->arena->node(n)->aux == 2) t = "Str";
-            else t = ast::strpool_at( (int)self->arena->node(n)->num)[0] == '\''
+            if ((*self->arena->node(n)).aux == 1) t = "String";
+            else if ((*self->arena->node(n)).aux == 2) t = "Str";
+            else t = ast::strpool_at( (int)(*self->arena->node(n)).num)[0] == '\''
                      ? "int" : "char *";
             if (snprintf(out, (size_t)cap, "%s", t) >= cap) return -1;
             return 0;
@@ -1178,7 +1178,7 @@ static int tc_expr_cast(struct TypeCheck *self, int n, char *out, int cap)
 {
             /* a compound literal has the type it names, and `va_arg` yields the
                type it asks for, so the rest of the inference is unchanged */
-            if (snprintf(out, (size_t)cap, "%s", self->arena->node(n)->text) >= cap) return -1;
+            if (snprintf(out, (size_t)cap, "%s", (*self->arena->node(n)).text) >= cap) return -1;
             return 0;
 }
 
@@ -1197,25 +1197,25 @@ static int tc_expr_sizeof(struct TypeCheck *self, int n, char *out, int cap)
 
 static int tc_template_carrier(struct TypeCheck *self, int n)
 {
-    if (n < 0 || self->arena->node(n)->kind != N_BLOCK) return 0;
-    if (!self->arena->node(n)->text4) return 0;
-    return strcmp(self->arena->node(n)->text4, "_ct_template_print") == 0;
+    if (n < 0 || (*self->arena->node(n)).kind != N_BLOCK) return 0;
+    if (!(*self->arena->node(n)).text4) return 0;
+    return strcmp((*self->arena->node(n)).text4, "_ct_template_print") == 0;
 }
 
 
 static int tc_format_value(struct TypeCheck *self, int n)
 {
-    if (n < 0 || self->arena->node(n)->kind != N_BLOCK) return 0;
-    if (!self->arena->node(n)->text4) return 0;
-    return strcmp(self->arena->node(n)->text4, "_ct_template_format") == 0;
+    if (n < 0 || (*self->arena->node(n)).kind != N_BLOCK) return 0;
+    if (!(*self->arena->node(n)).text4) return 0;
+    return strcmp((*self->arena->node(n)).text4, "_ct_template_format") == 0;
 }
 
 
 /* PH-87 S87b slice: `Into` (one node kind). */
 static int tc_expr_into(struct TypeCheck *self, int n, char *out, int cap)
 {
-            if (self->arena->node(n)->text[0] == 0) return -1;
-            if (snprintf(out, (size_t)cap, "%s", self->arena->node(n)->text) >= cap)
+            if ((*self->arena->node(n)).text[0] == 0) return -1;
+            if (snprintf(out, (size_t)cap, "%s", (*self->arena->node(n)).text) >= cap)
                 return -1;
             return 0;
 }
@@ -1228,14 +1228,14 @@ static int ctype_member(struct TypeCheck *self, int n, char *out, int cap, int i
     const char *sname;
     int si, fi, w;
 
-    if (tc_expr_type_text(self, self->arena->node(n)->a, &rt) != 0) return -1;
+    if (tc_expr_type_text(self, (*self->arena->node(n)).a, &rt) != 0) return -1;
     if (!tc_concrete_struct_text(self, rt, &sname, &is_ptr)) return -1;
     struct AdtTable *w11_adt_366 = symbols::sym_adt(self->sym);
     si = w11_adt_366->find_struct(sname);
     if (si < 0) return -1;
     for (fi = 0; fi < w11_adt_366->struct_at(si)->nfields; fi++)
         if (strcmp(w11_adt_366->struct_field_at(si, fi)->name,
-                   self->arena->node(n)->text2) == 0) {
+                   (*self->arena->node(n)).text2) == 0) {
                    struct AdtTable *w11_adt_368 = symbols::sym_adt(self->sym);
             w = snprintf(out, (size_t)cap, "%s%s",
                          w11_adt_368->struct_field_at(si, fi)->type,
@@ -1249,9 +1249,9 @@ static int ctype_member(struct TypeCheck *self, int n, char *out, int cap, int i
 
 static int tc_expr_match(struct TypeCheck *self, int n, char *out, int cap)
 {
-    if ((self->arena->node(n)->sflags & 8) == 0) return -1;
-    if (!self->arena->node(n)->text2[0]) return -1;
-    if (snprintf(out, (size_t)cap, "%s", self->arena->node(n)->text2) >= cap) return -1;
+    if (((*self->arena->node(n)).sflags & 8) == 0) return -1;
+    if (!(*self->arena->node(n)).text2[0]) return -1;
+    if (snprintf(out, (size_t)cap, "%s", (*self->arena->node(n)).text2) >= cap) return -1;
     return 0;
 }
 

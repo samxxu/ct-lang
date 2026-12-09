@@ -238,11 +238,11 @@ impl ExprOptional for ct_ExprOptional {
 
         /* L53-5: `m["k"]` already answers `V *`; when V is itself a pointer the
            result is `V **` and `->field` would be one level off. */
-        if (self->e->wire.arena->node(recv)->kind == N_MCALL
-            && self->e->wire.arena->node(recv)->aux == 9
-            && strcmp(self->e->wire.arena->node(recv)->text2, "get") == 0
-            && strncmp(self->e->wire.arena->node(recv)->text, "struct Map_", 11) == 0) {
-            inst = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(self->e->wire.arena->node(recv)->text + 7);
+        if ((*self->e->wire.arena->node(recv)).kind == N_MCALL
+            && (*self->e->wire.arena->node(recv)).aux == 9
+            && strcmp((*self->e->wire.arena->node(recv)).text2, "get") == 0
+            && strncmp((*self->e->wire.arena->node(recv)).text, "struct Map_", 11) == 0) {
+            inst = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find((*self->e->wire.arena->node(recv)).text + 7);
             ins = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_insts(&nins);
             if (inst >= 0 && ins && inst < nins && ins[inst].nargs == 2
                 && strchr(ins[inst].ctype[1], '*') != 0)
@@ -290,14 +290,14 @@ impl ExprOptional for ct_ExprOptional {
         if (self->e->slices.optional->opt_result_ok(fty, 0, srcpos) != 0) return -1;
         m = ps_new_node(self->e->wire.sup, N_OPT);
         if (m < 0) return -1;
-        self->e->wire.arena->node(m)->a = recv;
-        self->e->wire.arena->node(m)->aux = 1;
-        self->e->wire.arena->node(m)->line = srcpos.line;
-        self->e->wire.arena->node(m)->num = srcpos.col;
-        self->e->wire.arena->node(m)->text = source::ct_intern(fname);
-        if (!self->e->wire.arena->node(m)->text) return ps_fail(self->e->wire.sup, "out of memory");
-        self->e->wire.arena->node(m)->text2 = fty;
-        self->e->wire.arena->node(m)->text4 = rty;
+        (*self->e->wire.arena->node(m)).a = recv;
+        (*self->e->wire.arena->node(m)).aux = 1;
+        (*self->e->wire.arena->node(m)).line = srcpos.line;
+        (*self->e->wire.arena->node(m)).num = srcpos.col;
+        (*self->e->wire.arena->node(m)).text = source::ct_intern(fname);
+        if (!(*self->e->wire.arena->node(m)).text) return ps_fail(self->e->wire.sup, "out of memory");
+        (*self->e->wire.arena->node(m)).text2 = fty;
+        (*self->e->wire.arena->node(m)).text4 = rty;
         return m;
     }
 
@@ -327,11 +327,11 @@ impl ExprOptional for ct_ExprOptional {
         if (!base) return ps_fail(self->e->wire.sup, "out of memory");
         m = ps_new_node(self->e->wire.sup, N_OPT);
         if (m < 0) return -1;
-        self->e->wire.arena->node(m)->a = recv;
-        self->e->wire.arena->node(m)->b = idx;
-        self->e->wire.arena->node(m)->line = srcpos.line;
-        self->e->wire.arena->node(m)->num = srcpos.col;
-        self->e->wire.arena->node(m)->text4 = rty;
+        (*self->e->wire.arena->node(m)).a = recv;
+        (*self->e->wire.arena->node(m)).b = idx;
+        (*self->e->wire.arena->node(m)).line = srcpos.line;
+        (*self->e->wire.arena->node(m)).num = srcpos.col;
+        (*self->e->wire.arena->node(m)).text4 = rty;
         if (strncmp(base, "struct Map_", 11) == 0
             && (inst = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(base + 7)) >= 0) {
             ins = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_insts(&nins);
@@ -339,15 +339,15 @@ impl ExprOptional for ct_ExprOptional {
                 return ps_fail(self->e->wire.sup, "cannot resolve the Map value type");
             rty2 = source::ct_internf("%s *", ins[inst].ctype[1]);
             if (!rty2) return ps_fail(self->e->wire.sup, "out of memory");
-            self->e->wire.arena->node(m)->aux = 3;
-            self->e->wire.arena->node(m)->text = source::ct_intern(base + 7);
-            if (!self->e->wire.arena->node(m)->text) return ps_fail(self->e->wire.sup, "out of memory");
-            self->e->wire.arena->node(m)->text2 = rty2;
+            (*self->e->wire.arena->node(m)).aux = 3;
+            (*self->e->wire.arena->node(m)).text = source::ct_intern(base + 7);
+            if (!(*self->e->wire.arena->node(m)).text) return ps_fail(self->e->wire.sup, "out of memory");
+            (*self->e->wire.arena->node(m)).text2 = rty2;
             return m;
         }
         if (self->e->slices.optional->opt_result_ok(base, 1, srcpos) != 0) return -1;
-        self->e->wire.arena->node(m)->aux = 2;
-        self->e->wire.arena->node(m)->text2 = base;
+        (*self->e->wire.arena->node(m)).aux = 2;
+        (*self->e->wire.arena->node(m)).text2 = base;
         return m;
     }
 
@@ -357,10 +357,10 @@ impl ExprOptional for ct_ExprOptional {
     {
         int at = n;
 
-        while (at >= 0 && (self->e->wire.arena->node(at)->kind == N_MEMBER
-                           || self->e->wire.arena->node(at)->kind == N_ARROW))
-            at = self->e->wire.arena->node(at)->a;
-        if (at < 0 || self->e->wire.arena->node(at)->kind != N_OPT) return 0;
+        while (at >= 0 && ((*self->e->wire.arena->node(at)).kind == N_MEMBER
+                           || (*self->e->wire.arena->node(at)).kind == N_ARROW))
+            at = (*self->e->wire.arena->node(at)).a;
+        if (at < 0 || (*self->e->wire.arena->node(at)).kind != N_OPT) return 0;
         return diag::ct_sem_error(srcpos,
             "optional chain/subscript is not an lvalue; it cannot be assigned or address-taken",
             ps_path());

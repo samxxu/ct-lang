@@ -857,23 +857,23 @@ int ct_cli_layer_wanted(const char * src, int bi) {
     if (src == 0)     {
         return 1;
     }
-    int _ct_match345 __attribute__((unused)) = (bi);
-    if (1 && (_ct_match345 == 0))     {
+    int _ct_match344 __attribute__((unused)) = (bi);
+    if (1 && (_ct_match344 == 0))     {
         return (((((((((ct_cli_src_has_word(src, "Vec") || ct_cli_src_has_word(src, "Map")) || ct_cli_src_has_word(src, "Str")) || ct_cli_src_has_word(src, "String")) || ct_cli_src_has_word(src, "U16String")) || ct_cli_src_has_word(src, "U16Str")) || ct_cli_src_has_prefix(src, "str_")) || ct_cli_src_has_prefix(src, "ct_str_")) || ct_cli_src_has_prefix(src, "u16_")) || ((ct_cli_src_has_str_recv(src) & 2) != 0));
     }
-    else if (1 && (_ct_match345 == 1))     {
+    else if (1 && (_ct_match344 == 1))     {
         return ct_cli_src_has_word(src, "Option");
     }
-    else if (1 && (_ct_match345 == 2))     {
+    else if (1 && (_ct_match344 == 2))     {
         return ct_cli_src_has_word(src, "Result");
     }
-    else if (1 && (_ct_match345 == 3))     {
+    else if (1 && (_ct_match344 == 3))     {
         return (((((((ct_cli_src_has_word(src, "Str") || ct_cli_src_has_word(src, "String")) || ct_cli_src_has_word(src, "U16String")) || ct_cli_src_has_word(src, "U16Str")) || ct_cli_src_has_prefix(src, "str_")) || ct_cli_src_has_prefix(src, "ct_str_")) || ct_cli_src_has_prefix(src, "u16_")) || (ct_cli_src_has_str_recv(src) != 0));
     }
-    else if (1 && (_ct_match345 == 4))     {
+    else if (1 && (_ct_match344 == 4))     {
         return (((((((ct_cli_src_has_word(src, "Str") || ct_cli_src_has_word(src, "String")) || ct_cli_src_has_word(src, "U16String")) || ct_cli_src_has_word(src, "U16Str")) || ct_cli_src_has_prefix(src, "str_")) || ct_cli_src_has_prefix(src, "ct_str_")) || ct_cli_src_has_prefix(src, "u16_")) || ((ct_cli_src_has_str_recv(src) & 2) != 0));
     }
-    else if (1 && (((_ct_match345 == 5)) || ((_ct_match345 == 6))))     {
+    else if (1 && (((_ct_match344 == 5)) || ((_ct_match344 == 6))))     {
         return ((ct_cli_src_has_word(src, "U16String") || ct_cli_src_has_word(src, "U16Str")) || ct_cli_src_has_prefix(src, "u16_"));
     }
     else     {
