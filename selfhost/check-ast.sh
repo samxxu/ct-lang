@@ -1187,6 +1187,15 @@ else
     bad "p160/alias" "$(cat "$work/p160alias.out" "$work/p160alias.err" | head -8)"
 fi
 
+# v1-PH-6 S3/S4: the static mapping trait as a type class. Only a local
+# declaration with an initializer is materialised (to the host type); every
+# other position keeps a fixed diagnostic and the C ABI carries no CharStr.
+if bash test/ast/p160_charstr.sh "$work/ct-ast" >"$work/p160char.out" 2>"$work/p160char.err"; then
+    ok "p160/charstr ($(tail -1 "$work/p160char.out"))"
+else
+    bad "p160/charstr" "$(cat "$work/p160char.out" "$work/p160char.err" | head -8)"
+fi
+
 # TEST-25: white-box unit tests for the pure slice helpers. ct-ast is Ct
 # source, so the probe takes the emitted C tree and reaches the `static`
 # `em_*` / `ctype_*` / `tc_expr_*` functions the same way test/unit reaches

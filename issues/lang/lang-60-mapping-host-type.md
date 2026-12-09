@@ -99,3 +99,33 @@ pub struct CharStr { const char *p; }
 - 不自动复制字符串；
 - 不改 `Str`/`String` 所有权；
 - 不在 1.5.x patch 中加语法。
+
+## 7 红证（DEV，v1-PH-6 S3/S4 test 提交，先于实现）
+
+`baseline: 6294d12a5`（S2 实现 + seed 再生之后；本 test 提交是实现提交的父提交）。
+
+```console
+$ git archive 6294d12a5 | tar -x -C /tmp/v160baseS3
+$ cc -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE -I /tmp/v160baseS3/bootstrap/ct-ast \
+      /tmp/v160baseS3/bootstrap/ct-ast/*.c -o /tmp/v160baseS3/ctc
+$ /tmp/v160baseS3/ctc -v
+ctc v1.5.0
+$ TMPDIR=/tmp/v160tmp bash test/ast/p160_charstr.sh /tmp/v160baseS3/ctc
+FAIL p160charstr: S3 build: main.ct:5:5: error: a static trait has no interface value
+FAIL p160charstr: S3 run: main.ct:5:5: error: a static trait has no interface value
+FAIL p160charstr: S3 no initializer diagnostic: main.ct:3:18: error: a static trait has no interface value
+FAIL p160charstr: S3 bad initializer diagnostic: main.ct:3:18: error: a static trait has no interface value
+FAIL p160charstr: S3 alias: main.ct:5:5: error: a static trait has no interface value
+FAIL p160charstr: S4 second host: main.ct:7:5: error: a static trait has no interface value
+ok   S4: param keeps the fixed 'static trait is not a type' diagnostic
+ok   S4: ret keeps the fixed 'static trait is not a type' diagnostic
+ok   S4: vec keeps the fixed 'static trait is not a type' diagnostic
+FAIL p160charstr: S4 ABI: main.ct:5:5: error: a static trait has no interface value
+p160charstr: 3 passed, 7 failed
+$ echo exit=$?
+exit=1
+```
+
+7 红：初始化式推断、未初始化/坏初始化式、alias 组合、第二个宿主、ABI 无
+`CharStr` 都还停在“静态 trait 没有接口值”。3 绿是 S4 的边界守门断言
+（参数/返回/容器本就应该继续给固定诊断），实现后必须保持绿。
