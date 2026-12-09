@@ -4,6 +4,7 @@
 | --- | --- |
 | 状态 | **方案（2026-12-10），待 REQ/ARCH 签收；不改代码** |
 | 目标 | 阻止“Ct 外壳、C 风格”的新代码；存量只降不升；优先使用 Ct 已有语言特性 |
+| 范围 | [D-059](../decisions/D-059.md)：只审 `selfhost/ct-ast/**/*.ct` / `*.h.ct`；`lib/core` 另阶段 |
 | 挂靠 | G1（`g1-source-audit`），不新增门禁编号 |
 | 现有基础 | `free_fn_check` + `type_level_check` 已在 G1 |
 | 特性对照 | [特性审计覆盖矩阵](../reviews/2026-12-10-source-audit-feature-coverage.md)：多数 Ct 特性尚无审计项 |
