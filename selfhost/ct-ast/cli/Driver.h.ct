@@ -48,20 +48,7 @@ import build::ModuleBoundary;
 #define MAX_FLAGS 1024                  /* mirrors Module.h.ct's --cflags cap */
 
 namespace cli;
-/* The compile-mode entry and the plumbing `main` cannot see through the trait. */
-trait DriverOps {
-    int  fail(const char *msg);
-    int  default_output(const char *in, char **out);
-    /* Phase 29: parse the built-in `Vec` / `Map` unit before the input and
-       return its program node, or -1 when the layer is not installed. */
-    int  load_builtin(const char *in);
-    int  run(int argc, char **argv);
-}
 
-/* Output state for one run (the C sink) plus the collaborators the compile path
-   threads through. The build-mode tables and the run options stay on the module
-   object; this unit only points at it. The version is bound by the driver so the
-   banner and `-v` do not restate the macro. */
 /* R6-1 (REF-1 W6): the parsed command. `run` fills it, each subcommand reads
    it; `prog` / `io_from` are the parse results the emission half needs. */
 struct Command {
@@ -71,16 +58,39 @@ struct Command {
     int io_from;
 };
 
+/* The compile-mode entry and the plumbing `main` cannot see through the trait. */
+trait DriverOps {
+    int  fail(const char *msg);
+    int  default_output(const char *in, char **out);
+    /* Phase 29: parse the built-in `Vec` / `Map` unit before the input and
+       return its program node, or -1 when the layer is not installed. */
+    int  load_builtin(const char *in);
+    int  run(int argc, char **argv);
+
+    int precheck(int argc, char **argv);
+    int build(int argc, char **argv);
+    int check(int argc, char **argv);
+    int parse_head(int argc, char **argv, struct Command *cmd);
+    int parse_tail_arg(int argc, char **argv, struct Command *cmd, int *pi, int *handled);
+    int resolve_input(struct Command *cmd);
+    int compile_unit(struct Command *cmd);
+    int emit(struct Command *cmd);
+}
+
+/* Output state for one run (the C sink) plus the collaborators the compile path
+   threads through. The build-mode tables and the run options stay on the module
+   object; this unit only points at it. The version is bound by the driver so the
+   banner and `-v` do not restate the macro. */
 /* The subcommand entry points. Forward declarations keep `run` (the only
    dispatcher) above its pieces, exactly like the parser's `pp_*` split. */
-static int cmd_precheck(struct Driver *self, int argc, char **argv);
-static int cmd_build(struct Driver *self, int argc, char **argv);
-static int cmd_check(struct Driver *self, int argc, char **argv);
-static int cmd_parse_head(struct Driver *self, int argc, char **argv, struct Command *cmd);
-static int cmd_parse_tail_arg(struct Driver *self, int argc, char **argv, struct Command *cmd, int *pi, int *handled);
-static int cmd_resolve_input(struct Driver *self, struct Command *cmd);
-static int cmd_compile_unit(struct Driver *self, struct Command *cmd);
-static int cmd_emit(struct Driver *self, struct Command *cmd);
+
+
+
+
+
+
+
+
 
 struct Driver {
     FILE *out;
@@ -472,12 +482,12 @@ impl DriverOps for Driver {
            `check --types` leave it at 0 and keep their own severity; the
            compile branch below raises it. */
         diag::ct_diag_set_types_class(0, 0);
-        rc = cmd_precheck(self, argc, argv);
+        rc = (self)->precheck(argc, argv);
         if (rc != 0) return rc;
         if (argc > 1 && strcmp(argv[1], "build") == 0)
-            return cmd_build(self, argc, argv);
+            return (self)->build(argc, argv);
         if (argc > 1 && strcmp(argv[1], "check") == 0) {
-            rc = cmd_check(self, argc, argv);
+            rc = (self)->check(argc, argv);
             if (rc >= 0) return rc;
             argv++;
             argc--;
@@ -498,20 +508,16 @@ impl DriverOps for Driver {
         self->m->opts.line_mode = 0;
         self->m->opts.line_force = -1;
         self->m->program.have_map = 0;
-        rc = cmd_parse_head(self, argc, argv, &cmd);
+        rc = (self)->parse_head(argc, argv, &cmd);
         if (rc == 1) return 1;
         if (rc == 2) return 0;
-        rc = cmd_compile_unit(self, &cmd);
+        rc = (self)->compile_unit(&cmd);
         if (rc == 1) return 1;
         if (rc == 2) return 0;
-        return cmd_emit(self, &cmd);
+        return (self)->emit(&cmd);
     }
-}
 
-/* The mode-gate pre-scan: `--types` / `--check-level` / `--lib` are checked
-   before the `build` dispatch so an invalid combination is named as such
-   rather than failing as an unknown option deeper in. */
-static int cmd_precheck(struct Driver *self, int argc, char **argv)
+    int precheck(int argc, char **argv)
 {
     int i;
         for (i = 1; i < argc; i++) {
@@ -550,9 +556,7 @@ static int cmd_precheck(struct Driver *self, int argc, char **argv)
         }
     return 0;
 }
-
-/* `ct build`: the lock roots and the `-I` tail, then `build_main`. */
-static int cmd_build(struct Driver *self, int argc, char **argv)
+    int build(int argc, char **argv)
 {
             /* SH-115 + v1-PH-1 S3: the CLI default for the build path is
                `error`. The flag loop below overrides it for `off` / `warn` /
@@ -635,11 +639,7 @@ static int cmd_build(struct Driver *self, int argc, char **argv)
             }
             return self->m->build_main(bi, bargv);
 }
-
-/* `ct check`: a unit with imports is checked through the build graph; the
-   keyword is consumed by `run`, which then falls through to the compile path
-   for a standalone unit. -1 means "not handled here". */
-static int cmd_check(struct Driver *self, int argc, char **argv)
+    int check(int argc, char **argv)
 {
                 int ai = 2;
                 const char *inp = NULL;
@@ -679,11 +679,7 @@ static int cmd_check(struct Driver *self, int argc, char **argv)
                 }
     return -1;
 }
-
-/* The compile-mode flag loop, first half. Every argument the head does not
-   own is offered to the tail; the split is by responsibility, not by order,
-   so flag order on the command line is unchanged. */
-static int cmd_parse_head(struct Driver *self, int argc, char **argv, struct Command *cmd)
+    int parse_head(int argc, char **argv, struct Command *cmd)
 {
     int i, rc, handled;
 
@@ -872,16 +868,13 @@ static int cmd_parse_head(struct Driver *self, int argc, char **argv, struct Com
                 continue;
             }
         handled = 0;
-        rc = cmd_parse_tail_arg(self, argc, argv, cmd, &i, &handled);
+        rc = (self)->parse_tail_arg(argc, argv, cmd, &i, &handled);
         if (rc != 0) return rc;
         if (!handled) return 1;
     }
     return 0;
 }
-
-/* The compile-mode flag loop, second half: output, compiler and input flags.
-   Consumes one argument (or its value) and reports it through `*handled`. */
-static int cmd_parse_tail_arg(struct Driver *self, int argc, char **argv, struct Command *cmd, int *pi, int *handled)
+    int parse_tail_arg(int argc, char **argv, struct Command *cmd, int *pi, int *handled)
 {
     int i;
 
@@ -1022,10 +1015,7 @@ static int cmd_parse_tail_arg(struct Driver *self, int argc, char **argv, struct
             return 0;
     return 0;
 }
-
-/* Resolve the input and the output path (SH-49 / E-DRIVER-003 / -o). 2 = a
-   mode that answers and exits (`--show-c-boundary`), 1 = usage error. */
-static int cmd_resolve_input(struct Driver *self, struct Command *cmd)
+    int resolve_input(struct Command *cmd)
 {
     const char *in;
     char *out;
@@ -1063,18 +1053,14 @@ static int cmd_resolve_input(struct Driver *self, struct Command *cmd)
     }
     return 0;
 }
-
-/* The compile half: validate the input, reset the run state, parse the input
-   (plus the built-in layer) and stop at `ct check`'s output. 2 = success and
-   done, 0 = hand the parsed program to the emission half. */
-static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
+    int compile_unit(struct Command *cmd)
 {
     const char *in;
     int prog, stdprog, io_from, fn_start, rc;
 
-    rc = cmd_resolve_input(self, cmd);
+    rc = (self)->resolve_input(cmd);
     if (rc != 0) return rc;
-    rc = cmd_resolve_input(self, cmd);
+    rc = (self)->resolve_input(cmd);
     if (rc != 0) return rc;
     in = cmd->in;
         self->m->path = in;
@@ -1307,10 +1293,7 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
         cmd->io_from = io_from;
         return 0;
 }
-
-/* The emission half: LIR/TIR shadow, the C sink, the emitter call, then the
-   trim/header/map/model tail. */
-static int cmd_emit(struct Driver *self, struct Command *cmd)
+    int emit(struct Command *cmd)
 {
     const char *in;
     char *out;
@@ -1448,6 +1431,42 @@ static int cmd_emit(struct Driver *self, struct Command *cmd)
         if (diag::ct_diag_emit(self->m->opts.diag_json, 0) != 0) return 1;
         return 0;
 }
+}
+
+/* The mode-gate pre-scan: `--types` / `--check-level` / `--lib` are checked
+   before the `build` dispatch so an invalid combination is named as such
+   rather than failing as an unknown option deeper in. */
+
+
+/* `ct build`: the lock roots and the `-I` tail, then `build_main`. */
+
+
+/* `ct check`: a unit with imports is checked through the build graph; the
+   keyword is consumed by `run`, which then falls through to the compile path
+   for a standalone unit. -1 means "not handled here". */
+
+
+/* The compile-mode flag loop, first half. Every argument the head does not
+   own is offered to the tail; the split is by responsibility, not by order,
+   so flag order on the command line is unchanged. */
+
+
+/* The compile-mode flag loop, second half: output, compiler and input flags.
+   Consumes one argument (or its value) and reports it through `*handled`. */
+
+
+/* Resolve the input and the output path (SH-49 / E-DRIVER-003 / -o). 2 = a
+   mode that answers and exits (`--show-c-boundary`), 1 = usage error. */
+
+
+/* The compile half: validate the input, reset the run state, parse the input
+   (plus the built-in layer) and stop at `ct check`'s output. 2 = success and
+   done, 0 = hand the parsed program to the emission half. */
+
+
+/* The emission half: LIR/TIR shadow, the C sink, the emitter call, then the
+   trim/header/map/model tail. */
+
 
 static struct Driver g_driver;
 

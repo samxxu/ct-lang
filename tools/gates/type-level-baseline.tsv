@@ -4,7 +4,6 @@
 # Regenerate: python3 tools/gates/type_level_check.py --write-baseline
 # baseline: 978197834
 build	Module	host	11	1	10
-cli	Driver	session	8	0	4
 emit	Emitter	host	33	0	11
 grammar	Expr	host	69	1	13
 grammar	ParseSupport	host	82	1	1
