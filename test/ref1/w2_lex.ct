@@ -7,13 +7,13 @@
    R2-8 adds the snapshot and truncation boundaries:
    - reset without a mark fails (0) and leaves the cursor alone;
    - only the most recent mark is live; reset does not consume it;
-   - ts_span covers the full spelling of a toktrunc token. */
+   - span() covers the full spelling of a toktrunc token. */
 import lex::Lexer;
 import lex::TokenStream;
 import source::Span;
 
 /* A token longer than TEXT_LIMIT (65536). The lexer keeps only the limit in
-   tokstr and sets toktrunc; ts_span must still report the real byte length. */
+   tokstr and sets toktrunc; span() must still report the real byte length. */
 static char big[70010];
 
 static int one(void)
@@ -24,28 +24,28 @@ static int one(void)
     int bad = 0;
 
     lex::lex_init(l, "let x = 41;\n", 12);
-    ts = lex::token_stream(l);
-    if (lex::ts_peek(&ts) != 1) bad++;
-    if (!lex::ts_tok_is(&ts, "let")) bad++;
-    lex::ts_mark(&ts);
-    lex::ts_next(&ts);
-    if (lex::ts_peek(&ts) != 1) bad++;
-    if (!lex::ts_tok_is(&ts, "x")) bad++;
-    lex::ts_reset(&ts);
-    if (!lex::ts_tok_is(&ts, "let")) bad++;
-    if (!lex::ts_expect(&ts, 1, "let")) bad++;
-    if (!lex::ts_expect(&ts, 1, "x")) bad++;
-    if (lex::ts_expect(&ts, 1, "nope")) bad++;   /* no advance */
-    if (!lex::ts_tok_is(&ts, "=")) bad++;
-    lex::ts_span(&ts, &sp);
+    ts = lex::TokenStream::new(l);
+    if (ts.peek() != 1) bad++;
+    if (!ts.tok_is("let")) bad++;
+    ts.mark();
+    ts.next();
+    if (ts.peek() != 1) bad++;
+    if (!ts.tok_is("x")) bad++;
+    ts.reset();
+    if (!ts.tok_is("let")) bad++;
+    if (!ts.expect(1, "let")) bad++;
+    if (!ts.expect(1, "x")) bad++;
+    if (ts.expect(1, "nope")) bad++;   /* no advance */
+    if (!ts.tok_is("=")) bad++;
+    ts.span(&sp);
     if (sp.start.line != 1 || sp.start.col != 7) bad++;
     if (sp.end.col != 8) bad++;
-    if (lex::ts_line(&ts) != 1 || lex::ts_col(&ts) != 7) bad++;
-    lex::ts_next(&ts);
-    if (lex::ts_peek(&ts) != 2) bad++;           /* 41 */
-    lex::ts_next(&ts);                           /* ; */
-    lex::ts_next(&ts);                           /* EOF */
-    if (lex::ts_peek(&ts) != 0) bad++;
+    if (ts.line() != 1 || ts.col() != 7) bad++;
+    ts.next();
+    if (ts.peek() != 2) bad++;           /* 41 */
+    ts.next();                           /* ; */
+    ts.next();                           /* EOF */
+    if (ts.peek() != 0) bad++;
     return bad;
 }
 
@@ -58,39 +58,39 @@ static int snapshots(void)
     int bad = 0;
 
     lex::lex_init(l, "let x = 41;\n", 12);
-    ts = lex::token_stream(l);
+    ts = lex::TokenStream::new(l);
 
     /* No mark yet: reset must report failure, not silently restore the
        construction default (which would turn the current token into EOF). */
-    if (lex::ts_reset(&ts) != 0) bad++;
-    if (lex::ts_peek(&ts) != 1) bad++;
-    if (!lex::ts_tok_is(&ts, "let")) bad++;
+    if (ts.reset() != 0) bad++;
+    if (ts.peek() != 1) bad++;
+    if (!ts.tok_is("let")) bad++;
 
     /* One mark, two resets: the snapshot is not consumed. */
-    lex::ts_mark(&ts);
-    lex::ts_next(&ts);
-    if (!lex::ts_tok_is(&ts, "x")) bad++;
-    if (lex::ts_reset(&ts) != 1) bad++;
-    if (!lex::ts_tok_is(&ts, "let")) bad++;
-    if (lex::ts_reset(&ts) != 1) bad++;
-    if (!lex::ts_tok_is(&ts, "let")) bad++;
+    ts.mark();
+    ts.next();
+    if (!ts.tok_is("x")) bad++;
+    if (ts.reset() != 1) bad++;
+    if (!ts.tok_is("let")) bad++;
+    if (ts.reset() != 1) bad++;
+    if (!ts.tok_is("let")) bad++;
 
     /* A second mark overwrites the first: reset returns to the latest one. */
-    lex::ts_next(&ts);                           /* x */
-    lex::ts_mark(&ts);
-    lex::ts_next(&ts);                           /* = */
-    if (!lex::ts_tok_is(&ts, "=")) bad++;
-    if (lex::ts_reset(&ts) != 1) bad++;
-    if (!lex::ts_tok_is(&ts, "x")) bad++;
+    ts.next();                           /* x */
+    ts.mark();
+    ts.next();                           /* = */
+    if (!ts.tok_is("=")) bad++;
+    if (ts.reset() != 1) bad++;
+    if (!ts.tok_is("x")) bad++;
 
     /* Two TokenStream values have independent mark state (they share the one
        lexer cursor, which is the session's data). */
-    ts2 = lex::token_stream(l);
-    lex::ts_mark(&ts2);
-    lex::ts_next(&ts2);
-    if (!lex::ts_tok_is(&ts2, "=")) bad++;
-    if (lex::ts_reset(&ts2) != 1) bad++;
-    if (!lex::ts_tok_is(&ts2, "x")) bad++;
+    ts2 = lex::TokenStream::new(l);
+    ts2.mark();
+    ts2.next();
+    if (!ts2.tok_is("=")) bad++;
+    if (ts2.reset() != 1) bad++;
+    if (!ts2.tok_is("x")) bad++;
     return bad;
 }
 
@@ -106,10 +106,10 @@ static int trunc_span(void)
     for (i = 0; i < 70000; i++) big[i] = 'a';
     big[70000] = 0;
     lex::lex_init(l, big, 70000);
-    ts = lex::token_stream(l);
-    if (lex::ts_peek(&ts) != 1) bad++;
-    if (!lex::ts_trunc(&ts)) bad++;
-    lex::ts_span(&ts, &sp);
+    ts = lex::TokenStream::new(l);
+    if (ts.peek() != 1) bad++;
+    if (!ts.trunc()) bad++;
+    ts.span(&sp);
     if (sp.start.line != 1 || sp.start.col != 1) bad++;
     if (sp.end.line != 1 || sp.end.col != 70001) bad++;
     return bad;

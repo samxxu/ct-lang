@@ -72,15 +72,15 @@ impl ExprAdt for ct_ExprAdtCtor {
         int i, depth;
         (void)self->e;
 
-        if (lex::ts_peek(&self->e->wire.stream) != T_ID) return 0;
+        if (self->e->wire.stream.peek() != T_ID) return 0;
         struct ParseCtx *w11_ctx_356 = symbols::sym_ctx(self->e->wire.sym);
-        if (w11_ctx_356->find_var(lex::ts_tok_cstr(&self->e->wire.stream)) >= 0) return 0;
+        if (w11_ctx_356->find_var(self->e->wire.stream.tok_cstr()) >= 0) return 0;
         struct BareTable *w11_bares_52 = symbols::sym_bares(self->e->wire.sym);
-        rn = w11_bares_52->resolve_type_text(source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream), lex::ts_text_len(&self->e->wire.stream)));
+        rn = w11_bares_52->resolve_type_text(source::ct_intern_len(self->e->wire.stream.text_ptr(), self->e->wire.stream.text_len()));
         if (!rn) return 0;
         struct AdtTable *w11_adt_292 = symbols::sym_adt(self->e->wire.sym);
         if (w11_adt_292->adt_from_type(rn) < 0) return 0;
-        p = lex::ts_src(&self->e->wire.stream) + lex::ts_tokstart(&self->e->wire.stream) + lex::ts_text_len(&self->e->wire.stream);
+        p = self->e->wire.stream.src() + self->e->wire.stream.tokstart() + self->e->wire.stream.text_len();
         while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
         /* v1-PH-2 S6: `Opt<int>.Some(...)` / `Opt<T>.Some(...)` -- skip the
            type-argument list before looking for the variant. The scan is raw
@@ -127,20 +127,20 @@ impl ExprAdt for ct_ExprAdtCtor {
         struct Adt *adts;
         int nadts;
 
-        tline = lex::ts_line(&self->e->wire.stream);
-        tcol = lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1;
+        tline = self->e->wire.stream.line();
+        tcol = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
         /* The type reader consumes `Opt<int>` (registering the instance) or
            leaves a symbolic `Opt<T>` alone inside a generic impl body. */
         if (self->e->slices.type_parse->parse_type_text(&tb) != 0) return -1;
         rn = tb;
-        if (!(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, ".")))
+        if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(".")))
             return ps_fail(self->e->wire.sup, "expected '.' after an ADT type name");
         ps_lex_next(self->e->wire.sup);
-        if (lex::ts_peek(&self->e->wire.stream) != T_ID) return ps_fail(self->e->wire.sup, "expected a variant name after '.'");
-        vline = lex::ts_line(&self->e->wire.stream);
-        vcol = lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1;
-        vname = source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream),
-                                             lex::ts_text_len(&self->e->wire.stream));
+        if (self->e->wire.stream.peek() != T_ID) return ps_fail(self->e->wire.sup, "expected a variant name after '.'");
+        vline = self->e->wire.stream.line();
+        vcol = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
+        vname = source::ct_intern_len(self->e->wire.stream.text_ptr(),
+                                             self->e->wire.stream.text_len());
         if (!vname) return ps_fail(self->e->wire.sup, "out of memory");
         ps_lex_next(self->e->wire.sup);
         struct AdtTable *w11_adt_293 = symbols::sym_adt(self->e->wire.sym);
@@ -167,9 +167,9 @@ impl ExprAdt for ct_ExprAdtCtor {
                 "unknown variant '%s' of ADT '%s'", vname, adts[adt].name),
                 ps_path());
         }
-        if (!(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "("))) {
+        if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("("))) {
             adts = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
-            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->e->wire.stream), lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1),
+            return diag::ct_sem_error(source::pos_new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                 source::ct_scratch_fmt("expected '(' after '%s.%s'",
                                          adts[adt].name, vname),
                 ps_path());
@@ -345,51 +345,51 @@ impl ExprNew for ct_ExprAdtCtor {
         const char *save_text_ptr; int save_text_len;
         (void)self->e;
 
-        if (!(lex::ts_peek(&self->e->wire.stream) == T_ID && lex::ts_tok_is(&self->e->wire.stream, "new")))
+        if (!(self->e->wire.stream.peek() == T_ID && self->e->wire.stream.tok_is("new")))
             return 0;
-        save_tok = lex::ts_peek(&self->e->wire.stream);
-        save_num = lex::ts_toknum(&self->e->wire.stream);
-        save_line = lex::ts_line(&self->e->wire.stream);
-        save_pos = lex::ts_pos(&self->e->wire.stream);
-        save_srcline = lex::ts_cur_line(&self->e->wire.stream);
-        save_bol = lex::ts_bol(&self->e->wire.stream);
-        save_start = lex::ts_tokstart(&self->e->wire.stream);
-        save_lstart = lex::ts_lstart(&self->e->wire.stream);
-        save_text_ptr = lex::ts_text_ptr(&self->e->wire.stream); save_text_len = lex::ts_text_len(&self->e->wire.stream);
+        save_tok = self->e->wire.stream.peek();
+        save_num = self->e->wire.stream.toknum();
+        save_line = self->e->wire.stream.line();
+        save_pos = self->e->wire.stream.pos();
+        save_srcline = self->e->wire.stream.cur_line();
+        save_bol = self->e->wire.stream.bol();
+        save_start = self->e->wire.stream.tokstart();
+        save_lstart = self->e->wire.stream.lstart();
+        save_text_ptr = self->e->wire.stream.text_ptr(); save_text_len = self->e->wire.stream.text_len();
         ps_lex_next(self->e->wire.sup);
         res = 0;
-        if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "{")) {
+        if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{")) {
             res = 1;                        /* malformed, but still `new` */
-        } else if (lex::ts_peek(&self->e->wire.stream) != T_ID) {
+        } else if (self->e->wire.stream.peek() != T_ID) {
             res = 0;
-        } else if (lex::ts_tok_is(&self->e->wire.stream, "struct")
-                   || lex::ts_tok_is(&self->e->wire.stream, "union")
-                   || lex::ts_tok_is(&self->e->wire.stream, "enum")) {
+        } else if (self->e->wire.stream.tok_is("struct")
+                   || self->e->wire.stream.tok_is("union")
+                   || self->e->wire.stream.tok_is("enum")) {
             res = 1;
-        } else if (self->e->slices.type_parse->is_type_word(lex::ts_tok_cstr(&self->e->wire.stream))) {
+        } else if (self->e->slices.type_parse->is_type_word(self->e->wire.stream.tok_cstr())) {
             res = 1;
-        } else if (lex::ts_tok_is(&self->e->wire.stream, "Box") || lex::ts_tok_is(&self->e->wire.stream, "box")) {
+        } else if (self->e->wire.stream.tok_is("Box") || self->e->wire.stream.tok_is("box")) {
             res = 1;
-        } else if (symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpl_find(lex::ts_tok_cstr(&self->e->wire.stream), self->e->modes.cur_unit) >= 0) {
+        } else if (symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpl_find(self->e->wire.stream.tok_cstr(), self->e->modes.cur_unit) >= 0) {
             res = 1;
-        } else if (w11_alias_export_18->find_type_alias(lex::ts_tok_cstr(&self->e->wire.stream)) >= 0) {
+        } else if (w11_alias_export_18->find_type_alias(self->e->wire.stream.tok_cstr()) >= 0) {
             res = 1;
         } else {
         struct BareTable *w11_bares_53 = symbols::sym_bares(self->e->wire.sym);
-            const char *rn = w11_bares_53->resolve_type_text(source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream), lex::ts_text_len(&self->e->wire.stream)));
+            const char *rn = w11_bares_53->resolve_type_text(source::ct_intern_len(self->e->wire.stream.text_ptr(), self->e->wire.stream.text_len()));
             struct TypeTable *w11_types_54 = symbols::sym_types(self->e->wire.sym);
             if (rn && w11_types_54->find_type(rn) >= 0)
                 res = 1;
         }
-        lex::ts_set_tok(&self->e->wire.stream, save_tok);
-        lex::ts_set_toknum(&self->e->wire.stream, save_num);
-        lex::ts_set_tokline(&self->e->wire.stream, save_line);
-        lex::ts_set_pos(&self->e->wire.stream, save_pos);
-        lex::ts_set_line(&self->e->wire.stream, save_srcline);
-        lex::ts_set_bol(&self->e->wire.stream, save_bol);
-        lex::ts_set_tokstart(&self->e->wire.stream, save_start);
-        lex::ts_set_lstart(&self->e->wire.stream, save_lstart);
-        lex::ts_set_tokstr_ptr(&self->e->wire.stream, save_text_ptr); lex::ts_set_tokstr_len(&self->e->wire.stream, save_text_len);
+        self->e->wire.stream.set_tok(save_tok);
+        self->e->wire.stream.set_toknum(save_num);
+        self->e->wire.stream.set_tokline(save_line);
+        self->e->wire.stream.set_pos(save_pos);
+        self->e->wire.stream.set_line(save_srcline);
+        self->e->wire.stream.set_bol(save_bol);
+        self->e->wire.stream.set_tokstart(save_start);
+        self->e->wire.stream.set_lstart(save_lstart);
+        self->e->wire.stream.set_tokstr_ptr(save_text_ptr); self->e->wire.stream.set_tokstr_len(save_text_len);
         return res;
     }
 
@@ -408,14 +408,14 @@ impl ExprNew for ct_ExprAdtCtor {
         const char *enc;
         int nline, ncol, off, k, si;
 
-        nline = lex::ts_line(&self->e->wire.stream);
-        ncol = lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1;
+        nline = self->e->wire.stream.line();
+        ncol = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
         if (self->e->slices.types->static_init)
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' cannot initialize a static object; it allocates at run time, so assign it in the function body",
                 ps_path());
         ps_lex_next(self->e->wire.sup);              /* new */
-        if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "{"))
+        if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{"))
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' needs a named struct type before its initializer, as in 'new Point { 1, 2 }'",
                 ps_path());
@@ -453,7 +453,7 @@ impl ExprNew for ct_ExprAdtCtor {
         if (symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpl_find("Box", self->e->modes.cur_unit) < 0)
             return ps_fail(self->e->wire.sup,
                 "the built-in `Box` layer is missing (set CT_CORE_DIR, or the legacy CT_STD_DIR)");
-        if (!(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "{"))) {
+        if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{"))) {
             const char *nmsg = source::ct_internf(
                      "'new %s' needs a brace initializer; only 'new T { ... }' is supported", base);
             if (!nmsg) return ps_fail(self->e->wire.sup, "out of memory");
@@ -462,8 +462,8 @@ impl ExprNew for ct_ExprAdtCtor {
         {
             /* SH-115: the payload is the template's brace initializer, so the
                same literal-item judgement applies (`new P { .x = "s" }`). */
-            int bl = lex::ts_line(&self->e->wire.stream);
-            int bc = lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1;
+            int bl = self->e->wire.stream.line();
+            int bc = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
             if (ps_init_raw(self->e->wire.sup, &raw) != 0) return -1;
             if (ps_raw_method_call(self->e->wire.sup, raw))
                 return diag::ct_sem_error(source::pos_new(bl, bc),

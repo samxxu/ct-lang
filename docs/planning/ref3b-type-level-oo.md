@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3b`（REF-3 的类型级后续；不占 phase、不 bump） |
-| 状态 | **T0 完成（2026-12-09）；T1 进行中** |
+| 状态 | **T0/T1 完成（2026-12-09）；T2 未开始** |
 | 性质 | 结构重构 + 门禁：把“unit 级对象化”推进到“type 级 API 契约” |
 | 基线 | `0aff40a2d`（`ct v1.4.1`） |
 | 依据 | [类型级审计](../reviews/2026-12-09-selfhost-type-oo-audit.md) · [REF-3](ref3-oo-unitization.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) |
@@ -81,6 +81,27 @@ except:
 - 例外：`tools/gates/type-level-exceptions.tsv`（当前为空）；`main.ct` 与 `.m.ct` 结构性豁免，生成的 `<base>.abi.c` 不属 Ct 单元；
 - 负例：`--selftest` 13 例（7 红 / 6 绿），覆盖自由实例、自由工厂、`pure` 伪装、ABI 文件、`.m.ct ffi`、空行为类型、baseline 只缩不涨；
 - 红证：无基线时 45 条 violation；写基线后 `type_level_check: OK (85 behaviour type(s), 30 pinned type(s), 0 new free instance/factory)`。
+
+### 2.2 T1 落地（2026-12-09）
+
+T1 的 9 个类型清零，基线从 30 pin 缩到 21 pin：
+
+| 类型 | 落地形态 |
+| --- | --- |
+| `ast/Arena` | `arena_grow_nodes` → 私有方法 `grow_nodes`；`Arena::get` 沿用 v1.5.0 |
+| `lex/TokenStream` | `token_stream` → `TokenStream::new`；52 个 `ts_*` → 实例方法；~2,500 处调用点改为 `stream.next()` / `stream.peek()` 形态 |
+| `diag/Diag` | 34 个 `diag_*`/`diag_session_*` 自由实例 → `Diag` 方法；`Diag::new`/`release` 为静态/实例入口 |
+| `build/Cache` | `cache_get` → `Cache::get` |
+| `emit/Init` | `init_get` → `Init::get` |
+| `symbols/{Adt,Impl,Inst,Tmpl}Reg` | `*_reg_grow`/`adt_reg_ensure*` → 各自 `grow`/`ensure*` 方法（放在 trait impl 内，生成头 externals 仍 Lexer 6 / Arena 5 / Symbols 10） |
+
+验证：`type_level_check` OK（21 pin）；整树 `build --emit-c` + `cc -Wall -Wextra` 零告警；
+两轮自举 fixpoint 字节一致；`w2_lex`/`w4_diag_two` 两个夹具运行 rc=0；发射 C 行数
+165405（`docs/history/p88_metrics.md` live pin 已更新）；`check-ast` 全绿。
+
+遗留（不属 T1 范围）：TokenStream 的 `cbuf` 仍无 `release`（审计 §5.2 的所有权后续）；
+5 个跨模块 TokenStream helper（`grammar/ExprPure`、`grammar/StmtRangeScan`）不在
+“同模块”门禁口径内，留给 T2/T3。
 
 ## 3. 排期（provisional）
 

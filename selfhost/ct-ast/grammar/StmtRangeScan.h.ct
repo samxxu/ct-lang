@@ -31,15 +31,15 @@ pub void range_spelling(struct TokenStream *ts, char *out, int cap)
 {
     int i = 0;
 
-    if (lex::ts_peek(ts) == T_NUM) {
-        int s = lex::ts_tokstart(ts);
-        while (s + i < lex::ts_pos(ts) && i < cap - 1) {
-            out[i] = lex::ts_src(ts)[s + i];
+    if (ts->peek() == T_NUM) {
+        int s = ts->tokstart();
+        while (s + i < ts->pos() && i < cap - 1) {
+            out[i] = ts->src()[s + i];
             i++;
         }
     } else {
-        while (i < lex::ts_text_len(ts) && i < cap - 1) {
-            out[i] = lex::ts_text_ptr(ts)[i];
+        while (i < ts->text_len() && i < cap - 1) {
+            out[i] = ts->text_ptr()[i];
             i++;
         }
     }
@@ -54,12 +54,12 @@ pub const char *range_spelling_text(struct TokenStream *ts)
 {
     const char *t;
 
-    if (lex::ts_peek(ts) == T_NUM) {
-        int n = lex::ts_pos(ts) - lex::ts_tokstart(ts);
-        if (n > 0) t = source::ct_intern_len(lex::ts_src(ts) + lex::ts_tokstart(ts), n);
+    if (ts->peek() == T_NUM) {
+        int n = ts->pos() - ts->tokstart();
+        if (n > 0) t = source::ct_intern_len(ts->src() + ts->tokstart(), n);
         else t = (const char *)0;
     } else {
-        t = source::ct_intern_len(lex::ts_text_ptr(ts), lex::ts_text_len(ts));
+        t = source::ct_intern_len(ts->text_ptr(), ts->text_len());
     }
     if (!t) return (const char *)0;
     if (!t[0]) t = source::ct_intern("end of file");
@@ -76,7 +76,7 @@ pub int range_bound_value_text(struct TokenStream *ts, long *out, const char **s
     text = range_spelling_text(ts);
     if (!text) return 1;
     if (spell) *spell = text;
-    if (lex::ts_peek(ts) != T_NUM || lex::ts_tokfloat(ts)) return 1;
+    if (ts->peek() != T_NUM || ts->tokfloat()) return 1;
     p = text;
     if (p[0] == '0' && (p[1] == 'x' || p[1] == 'X')) {
         base = 16;

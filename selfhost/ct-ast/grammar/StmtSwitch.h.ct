@@ -251,13 +251,13 @@ impl StmtSwitch for ct_StmtSwitch {
         long case_lo[64];
         long case_hi[64];
         int ncase = 0;
-        while (lex::ts_peek(&self->e->wire.stream) != T_EOF
-               && !(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "}"))) {
-            if (lex::ts_peek(&self->e->wire.stream) == T_ID
-                && (lex::ts_tok_is(&self->e->wire.stream, "case") || lex::ts_tok_is(&self->e->wire.stream, "default"))) {
+        while (self->e->wire.stream.peek() != T_EOF
+               && !(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("}"))) {
+            if (self->e->wire.stream.peek() == T_ID
+                && (self->e->wire.stream.tok_is("case") || self->e->wire.stream.tok_is("default"))) {
                 {
-                int lab_line = lex::ts_line(&self->e->wire.stream);
-                int lab_col = lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1;
+                int lab_line = self->e->wire.stream.line();
+                int lab_col = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
                 s = self->e->slices.switch_->parse_label();
                 /* PH-70-R3: duplicate `case` values/overlapping ranges are an
                    error under `ct check` (only foldable constants are judged). */
@@ -327,7 +327,7 @@ impl StmtSwitch for ct_StmtSwitch {
             return ps_fail(self->e->wire.sup, "a defer block cannot declare a label");
         s = ps_new_node(self->e->wire.sup, N_CASE);
         if (s < 0) return -1;
-        is_def = lex::ts_tok_is(&self->e->wire.stream, "default");
+        is_def = self->e->wire.stream.tok_is("default");
         (*self->e->wire.arena->node(s)).aux = is_def;
         ps_lex_next(self->e->wire.sup);
         if (!is_def) {
@@ -339,13 +339,13 @@ impl StmtSwitch for ct_StmtSwitch {
         if (ps_expect(self->e->wire.sup, ":") != 0) return -1;
         head = -1;
         tail = -1;
-        while (lex::ts_peek(&self->e->wire.stream) != T_EOF && !(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "}"))
-               && !(lex::ts_peek(&self->e->wire.stream) == T_ID
-                    && (lex::ts_tok_is(&self->e->wire.stream, "case")
-                        || lex::ts_tok_is(&self->e->wire.stream, "default")))
+        while (self->e->wire.stream.peek() != T_EOF && !(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("}"))
+               && !(self->e->wire.stream.peek() == T_ID
+                    && (self->e->wire.stream.tok_is("case")
+                        || self->e->wire.stream.tok_is("default")))
                && !self->e->slices.switch_->label_ahead()) {
             if (self->e->is_decl_start()
-                || (lex::ts_peek(&self->e->wire.stream) == T_ID && lex::ts_tok_is(&self->e->wire.stream, "static")))
+                || (self->e->wire.stream.peek() == T_ID && self->e->wire.stream.tok_is("static")))
                 return ps_fail(self->e->wire.sup, "a declaration cannot follow a case label; wrap it in a block");
             c = self->e->parse_stmt();
             if (c < 0) return -1;
@@ -354,8 +354,8 @@ impl StmtSwitch for ct_StmtSwitch {
             tail = c;
         }
         if (head < 0
-            && (lex::ts_peek(&self->e->wire.stream) == T_EOF
-                || (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "}"))))
+            && (self->e->wire.stream.peek() == T_EOF
+                || (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("}"))))
             return ps_fail(self->e->wire.sup, "a case label needs a statement");
         (*self->e->wire.arena->node(s)).a = head;
         return s;
@@ -374,7 +374,7 @@ impl StmtSwitch for ct_StmtSwitch {
             return ps_fail(self->e->wire.sup, "a case label must be an integer constant");
         /* `case <low> ... <high>:` -- a GNU / C23 range. Both ends follow the
            same constant rule, and the high end waits in `case_hi`. */
-        if (!(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "..."))) return e;
+        if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("..."))) return e;
         ps_lex_next(self->e->wire.sup);
         hi = self->e->wire.ex->parse_expr();
         if (hi < 0) return -1;
@@ -392,28 +392,28 @@ impl StmtSwitch for ct_StmtSwitch {
         const char *stext_ptr; int stext_len;
         (void)self->e;
 
-        if (lex::ts_peek(&self->e->wire.stream) != T_ID) return 0;
-        sp = lex::ts_pos(&self->e->wire.stream);
-        sbol = lex::ts_bol(&self->e->wire.stream);
-        stok = lex::ts_peek(&self->e->wire.stream);
-        snum = lex::ts_toknum(&self->e->wire.stream);
-        sline = lex::ts_cur_line(&self->e->wire.stream);
-        stokline = lex::ts_line(&self->e->wire.stream);
-        sstart = lex::ts_tokstart(&self->e->wire.stream);
-        slstart = lex::ts_lstart(&self->e->wire.stream);
-        stext_ptr = lex::ts_text_ptr(&self->e->wire.stream); stext_len = lex::ts_text_len(&self->e->wire.stream);
+        if (self->e->wire.stream.peek() != T_ID) return 0;
+        sp = self->e->wire.stream.pos();
+        sbol = self->e->wire.stream.bol();
+        stok = self->e->wire.stream.peek();
+        snum = self->e->wire.stream.toknum();
+        sline = self->e->wire.stream.cur_line();
+        stokline = self->e->wire.stream.line();
+        sstart = self->e->wire.stream.tokstart();
+        slstart = self->e->wire.stream.lstart();
+        stext_ptr = self->e->wire.stream.text_ptr(); stext_len = self->e->wire.stream.text_len();
         ps_lex_next(self->e->wire.sup);
         r = 0;
-        if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, ":")) r = 1;
-        lex::ts_set_pos(&self->e->wire.stream, sp);
-        lex::ts_set_bol(&self->e->wire.stream, sbol);
-        lex::ts_set_tok(&self->e->wire.stream, stok);
-        lex::ts_set_toknum(&self->e->wire.stream, snum);
-        lex::ts_set_line(&self->e->wire.stream, sline);
-        lex::ts_set_tokline(&self->e->wire.stream, stokline);
-        lex::ts_set_tokstart(&self->e->wire.stream, sstart);
-        lex::ts_set_lstart(&self->e->wire.stream, slstart);
-        lex::ts_set_tokstr_ptr(&self->e->wire.stream, stext_ptr); lex::ts_set_tokstr_len(&self->e->wire.stream, stext_len);
+        if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(":")) r = 1;
+        self->e->wire.stream.set_pos(sp);
+        self->e->wire.stream.set_bol(sbol);
+        self->e->wire.stream.set_tok(stok);
+        self->e->wire.stream.set_toknum(snum);
+        self->e->wire.stream.set_line(sline);
+        self->e->wire.stream.set_tokline(stokline);
+        self->e->wire.stream.set_tokstart(sstart);
+        self->e->wire.stream.set_lstart(slstart);
+        self->e->wire.stream.set_tokstr_ptr(stext_ptr); self->e->wire.stream.set_tokstr_len(stext_len);
         return r;
     }
 
@@ -435,12 +435,12 @@ impl StmtSwitch for ct_StmtSwitch {
 
         if (self->e->slices.defer->in_defer)
             return ps_fail(self->e->wire.sup, "a defer block cannot declare a label");
-        line = lex::ts_line(&self->e->wire.stream);
+        line = self->e->wire.stream.line();
         /* S1a-0 C2p-7: the label name is a pool text, so a 2000-byte `goto`
            target and its definition are spelled whole (the old 160-byte row
            cut both consistently, which compiled but named another label). */
-        name = source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream),
-                                            lex::ts_text_len(&self->e->wire.stream));
+        name = source::ct_intern_len(self->e->wire.stream.text_ptr(),
+                                            self->e->wire.stream.text_len());
         if (!name) return ps_fail(self->e->wire.sup, "out of memory");
         if (ensure_label_capacity(self->e, self->e->slices.control->nlabels + 1) != 0) return -1;
         if (self->e->slices.switch_->label_find(name) >= 0) {
@@ -463,13 +463,13 @@ impl StmtSwitch for ct_StmtSwitch {
         if (ps_expect(self->e->wire.sup, ":") != 0) return -1;
         head = -1;
         tail = -1;
-        while (lex::ts_peek(&self->e->wire.stream) != T_EOF && !(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "}"))
-               && !(lex::ts_peek(&self->e->wire.stream) == T_ID
-                    && (lex::ts_tok_is(&self->e->wire.stream, "case")
-                        || lex::ts_tok_is(&self->e->wire.stream, "default")))
+        while (self->e->wire.stream.peek() != T_EOF && !(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("}"))
+               && !(self->e->wire.stream.peek() == T_ID
+                    && (self->e->wire.stream.tok_is("case")
+                        || self->e->wire.stream.tok_is("default")))
                && !(head >= 0 && self->e->slices.switch_->label_ahead())) {
             if (self->e->is_decl_start()
-                || (lex::ts_peek(&self->e->wire.stream) == T_ID && lex::ts_tok_is(&self->e->wire.stream, "static")))
+                || (self->e->wire.stream.peek() == T_ID && self->e->wire.stream.tok_is("static")))
                 return ps_fail(self->e->wire.sup, "a declaration cannot follow a label; wrap it in a block");
             c = self->e->parse_stmt();
             if (c < 0) return -1;
@@ -489,18 +489,18 @@ impl StmtSwitch for ct_StmtSwitch {
         (void)self->e;
 
         if (self->e->slices.defer->in_errdefer)
-            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->e->wire.stream), lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1),
+            return diag::ct_sem_error(source::pos_new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                 "an errdefer block cannot transfer control", ps_path());
         if (self->e->slices.defer->in_defer)
-            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->e->wire.stream), lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1),
+            return diag::ct_sem_error(source::pos_new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                 "a defer block cannot transfer control", ps_path());
         s = ps_new_node(self->e->wire.sup, N_GOTO);
         if (s < 0) return -1;
         ps_lex_next(self->e->wire.sup);
-        if (lex::ts_peek(&self->e->wire.stream) != T_ID) return ps_fail(self->e->wire.sup, "expected a label name");
+        if (self->e->wire.stream.peek() != T_ID) return ps_fail(self->e->wire.sup, "expected a label name");
         if (ensure_goto_capacity(self->e, self->e->slices.control->ngotos + 1) != 0) return -1;
-        name = source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream),
-                                            lex::ts_text_len(&self->e->wire.stream));
+        name = source::ct_intern_len(self->e->wire.stream.text_ptr(),
+                                            self->e->wire.stream.text_len());
         if (!name) return ps_fail(self->e->wire.sup, "out of memory");
         (*self->e->wire.arena->node(s)).text2 = name;
         if (!(*self->e->wire.arena->node(s)).text2) return ps_fail(self->e->wire.sup, "out of memory");

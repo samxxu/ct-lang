@@ -547,8 +547,8 @@ impl ExprClosure for ct_ExprClosure {
         const char *owner;
         int ci, pstart, body, n, line, col, save_assign;
 
-        line = lex::ts_line(&self->e->wire.stream);
-        col = lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1;
+        line = self->e->wire.stream.line();
+        col = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
         owner = (self->e->tables.cur_func && *self->e->tables.cur_func) ? *self->e->tables.cur_func : "";
         struct Scope *w11_scope_47 = symbols::sym_scope(self->e->wire.sym);
         ci = w11_scope_47->closure_new(owner);
@@ -559,7 +559,7 @@ impl ExprClosure for ct_ExprClosure {
         ps_lex_next(self->e->wire.sup);                       /* the `(` */
         pstart = symbols::sym_scope(self->e->wire.sym)->nvar;
         if (w11_scope_47->push_scope() != 0) return ps_fail(self->e->wire.sup, w11_cnames_48->last_error());
-        if (!(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, ")"))) {
+        if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(")"))) {
             for (;;) {
                 const char *pname_t;
                 if (self->e->slices.type_parse->parse_type_text(&typebuf) != 0) return -1;
@@ -568,10 +568,10 @@ impl ExprClosure for ct_ExprClosure {
                         return ps_fail(self->e->wire.sup, "expected a parameter name");
                     pname_t = source::ct_intern(expr_type_spelling(self->e->slices.type_parse)->fnptr_name);
                 } else {
-                    if (lex::ts_peek(&self->e->wire.stream) != T_ID)
+                    if (self->e->wire.stream.peek() != T_ID)
                         return ps_fail(self->e->wire.sup, "expected a parameter name");
-                    pname_t = source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream),
-                                                           lex::ts_text_len(&self->e->wire.stream));
+                    pname_t = source::ct_intern_len(self->e->wire.stream.text_ptr(),
+                                                           self->e->wire.stream.text_len());
                     ps_lex_next(self->e->wire.sup);
                 }
                 if (!pname_t) return ps_fail(self->e->wire.sup, "out of memory");
@@ -584,7 +584,7 @@ impl ExprClosure for ct_ExprClosure {
                 symbols::sym_scope(self->e->wire.sym)->closures[ci].ptype[symbols::sym_scope(self->e->wire.sym)->closures[ci].nparams] = typebuf;
                 symbols::sym_scope(self->e->wire.sym)->closures[ci].pname[symbols::sym_scope(self->e->wire.sym)->closures[ci].nparams] = pname_t;
                 symbols::sym_scope(self->e->wire.sym)->closures[ci].nparams++;
-                if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, ",")) {
+                if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(",")) {
                     ps_lex_next(self->e->wire.sup);
                     continue;
                 }
@@ -592,7 +592,7 @@ impl ExprClosure for ct_ExprClosure {
             }
         }
         if (ps_expect(self->e->wire.sup, ")") != 0) return -1;
-        if (lex::ts_peek(&self->e->wire.stream) != T_PUNCT || !lex::ts_tok_is(&self->e->wire.stream, "=>"))
+        if (self->e->wire.stream.peek() != T_PUNCT || !self->e->wire.stream.tok_is("=>"))
             return ps_fail(self->e->wire.sup, "expected '=>' after a closure's parameter list");
         ps_lex_next(self->e->wire.sup);
         /* R09: the nesting stack is not optional. Dropping the push would leave
@@ -607,7 +607,7 @@ impl ExprClosure for ct_ExprClosure {
            this object cannot import it, so the parser installed a hook. */
         /* L44-4: a closure has no outer Result return target (D44-10). */
         self->e->slices.types->try_ban++;
-        if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "{")) {
+        if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{")) {
             if (!self->e->slices.closure->st_hook)
                 return ps_fail(self->e->wire.sup, "a block-bodied closure needs the statement parser");
             body = self->e->slices.closure->st_hook(0, 0);

@@ -10,8 +10,8 @@ static int one(void)
     struct TokenStream b;
     int bad = 0;
     lex::lex_init(l, "let x = 1;\n", 11);
-    a = lex::token_stream(l);
-    b = lex::token_stream(l);
+    a = lex::TokenStream::new(l);
+    b = lex::TokenStream::new(l);
     if (a.marked == b.marked) bad++;
     return bad;
 }

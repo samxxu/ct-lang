@@ -343,8 +343,8 @@ impl DriverOps for Driver {
                         /* Count the own-shim include lines and size the
                            expanded source exactly: source minus the include
                            lines plus the shim text. */
-                        src = lex::ts_src(&self->stream);
-                        srclen = (size_t)lex::ts_srclen(&self->stream);
+                        src = self->stream.src();
+                        srclen = (size_t)self->stream.srclen();
                         need = srclen;
                         hits = 0;
                         used = 0;
@@ -402,18 +402,18 @@ impl DriverOps for Driver {
                                 used = (le < srclen) ? le + 1 : srclen;
                             }
                             exp[need] = 0;
-                            lex::ts_set_src(&self->stream, exp);
-                            lex::ts_set_srclen(&self->stream, (int)need);
+                            self->stream.set_src(exp);
+                            self->stream.set_srclen((int)need);
                         }
                         free(shimbuf);
                     }
                 }
-                lex::ts_set_pos(&self->stream, 0);
-                lex::ts_set_bol(&self->stream, 1);
-                lex::ts_set_line(&self->stream, 1);
-                lex::ts_set_tokline(&self->stream, 1);
-                lex::ts_set_lstart(&self->stream, 0);
-                lex::ts_set_tokstart(&self->stream, 0);
+                self->stream.set_pos(0);
+                self->stream.set_bol(1);
+                self->stream.set_line(1);
+                self->stream.set_tokline(1);
+                self->stream.set_lstart(0);
+                self->stream.set_tokstart(0);
                 self->p->state.unit_is_hdr = 1;
                 self->p->scratch.unit_is_map = 0;
                 symbols::sym_scope(self->sym)->cur_unit_is_hdr = 1;
@@ -1086,12 +1086,12 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
         grammar::ct_parse_set_path(self->m->path);
         symbols::sym_scope(self->sym)->path = semantics::mem_path(self->mem);
         emit::ct_emit_set_path(self->m->path);
-        lex::ts_set_pos(&self->stream, 0);
-        lex::ts_set_bol(&self->stream, 1);
-        lex::ts_set_line(&self->stream, 1);
-        lex::ts_set_tokline(&self->stream, 1);
-        lex::ts_set_lstart(&self->stream, 0);
-        lex::ts_set_tokstart(&self->stream, 0);
+        self->stream.set_pos(0);
+        self->stream.set_bol(1);
+        self->stream.set_line(1);
+        self->stream.set_tokline(1);
+        self->stream.set_lstart(0);
+        self->stream.set_tokstart(0);
         diag::ct_diag_reset();
         /* PH-82: `ct compile`/`ct check` ignore `-I`, so the policy resolves
            from the input's own package directory here. */
@@ -1202,12 +1202,12 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
         grammar::ct_parse_clear_error();
         /* The built-in layer left the cursor at its own EOF; the input starts
            from byte zero again. */
-        lex::ts_set_pos(&self->stream, 0);
-        lex::ts_set_bol(&self->stream, 1);
-        lex::ts_set_line(&self->stream, 1);
-        lex::ts_set_tokline(&self->stream, 1);
-        lex::ts_set_lstart(&self->stream, 0);
-        lex::ts_set_tokstart(&self->stream, 0);
+        self->stream.set_pos(0);
+        self->stream.set_bol(1);
+        self->stream.set_line(1);
+        self->stream.set_tokline(1);
+        self->stream.set_lstart(0);
+        self->stream.set_tokstart(0);
         if (self->m->read_file(in) != 0) {
             return grammar::ct_parse_report();
         }
@@ -1228,7 +1228,7 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
                 const char *iofn = build::module_io_first_name(self->m, io_from);
                 /* Let the heap diagnostic win when the program also uses the
                    allocator: "pass --alloc" is the first thing to fix there. */
-                const char *src = lex::ts_src(&self->stream);
+                const char *src = self->stream.src();
                 if (src && (src_has_word(src, "malloc") || src_has_word(src, "calloc")
                             || src_has_word(src, "realloc")))
                     iofn = "";
@@ -1460,7 +1460,7 @@ void ct_driver_bind(void *arena, void *lex, void *sym, void *mem, void *m, void 
 {
     g_driver.arena = (struct Arena *)arena;
     g_driver.lex = (struct Lexer *)lex;
-    g_driver.stream = lex::token_stream((struct Lexer *)lex);
+    g_driver.stream = lex::TokenStream::new((struct Lexer *)lex);
     g_driver.sym = (struct Symbols *)sym;
     g_driver.mem = (struct Memory *)mem;
     g_driver.m = (struct Module *)m;

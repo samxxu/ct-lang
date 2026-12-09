@@ -1080,46 +1080,46 @@ impl ExprTry for ct_ExprTypes {
         const char *ssuf_ptr; int ssuf_len;
         int r;
 
-        sp = lex::ts_pos(&self->e->wire.stream);
-        sbol = lex::ts_bol(&self->e->wire.stream);
-        stok = lex::ts_peek(&self->e->wire.stream);
-        snum = lex::ts_toknum(&self->e->wire.stream);
-        sline = lex::ts_cur_line(&self->e->wire.stream);
-        stokline = lex::ts_line(&self->e->wire.stream);
-        sstart = lex::ts_tokstart(&self->e->wire.stream);
-        slstart = lex::ts_lstart(&self->e->wire.stream);
-        sfloat = lex::ts_tokfloat(&self->e->wire.stream);
-        strunc = lex::ts_trunc(&self->e->wire.stream);
-        stext_ptr = lex::ts_text_ptr(&self->e->wire.stream); stext_len = lex::ts_text_len(&self->e->wire.stream);
-        ssuf_ptr = lex::ts_suffix_ptr(&self->e->wire.stream); ssuf_len = lex::ts_suffix_len(&self->e->wire.stream);
+        sp = self->e->wire.stream.pos();
+        sbol = self->e->wire.stream.bol();
+        stok = self->e->wire.stream.peek();
+        snum = self->e->wire.stream.toknum();
+        sline = self->e->wire.stream.cur_line();
+        stokline = self->e->wire.stream.line();
+        sstart = self->e->wire.stream.tokstart();
+        slstart = self->e->wire.stream.lstart();
+        sfloat = self->e->wire.stream.tokfloat();
+        strunc = self->e->wire.stream.trunc();
+        stext_ptr = self->e->wire.stream.text_ptr(); stext_len = self->e->wire.stream.text_len();
+        ssuf_ptr = self->e->wire.stream.suffix_ptr(); ssuf_len = self->e->wire.stream.suffix_len();
         ps_lex_next(self->e->wire.sup);          /* the token after the `?` */
         r = 1;
-        if (lex::ts_peek(&self->e->wire.stream) == T_ID || lex::ts_peek(&self->e->wire.stream) == T_NUM
-            || lex::ts_peek(&self->e->wire.stream) == T_STR) {
+        if (self->e->wire.stream.peek() == T_ID || self->e->wire.stream.peek() == T_NUM
+            || self->e->wire.stream.peek() == T_STR) {
             r = 0;
-        } else if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT) {
+        } else if (self->e->wire.stream.peek() == T_PUNCT) {
             /* `&&` / `||` cannot start an expression either, but the design's
                disambiguation table rules them ternary (a missing `:` is the
                report a user sees, not a silently shifted operator). */
-            if (lex::ts_tok_is(&self->e->wire.stream, "(") || lex::ts_tok_is(&self->e->wire.stream, "-")
-                || lex::ts_tok_is(&self->e->wire.stream, "!") || lex::ts_tok_is(&self->e->wire.stream, "~")
-                || lex::ts_tok_is(&self->e->wire.stream, "&") || lex::ts_tok_is(&self->e->wire.stream, "*")
-                || lex::ts_tok_is(&self->e->wire.stream, "++") || lex::ts_tok_is(&self->e->wire.stream, "--")
-                || lex::ts_tok_is(&self->e->wire.stream, "&&") || lex::ts_tok_is(&self->e->wire.stream, "||"))
+            if (self->e->wire.stream.tok_is("(") || self->e->wire.stream.tok_is("-")
+                || self->e->wire.stream.tok_is("!") || self->e->wire.stream.tok_is("~")
+                || self->e->wire.stream.tok_is("&") || self->e->wire.stream.tok_is("*")
+                || self->e->wire.stream.tok_is("++") || self->e->wire.stream.tok_is("--")
+                || self->e->wire.stream.tok_is("&&") || self->e->wire.stream.tok_is("||"))
                 r = 0;
         }
-        lex::ts_set_pos(&self->e->wire.stream, sp);
-        lex::ts_set_bol(&self->e->wire.stream, sbol);
-        lex::ts_set_tok(&self->e->wire.stream, stok);
-        lex::ts_set_toknum(&self->e->wire.stream, snum);
-        lex::ts_set_line(&self->e->wire.stream, sline);
-        lex::ts_set_tokline(&self->e->wire.stream, stokline);
-        lex::ts_set_tokstart(&self->e->wire.stream, sstart);
-        lex::ts_set_lstart(&self->e->wire.stream, slstart);
-        lex::ts_set_tokfloat(&self->e->wire.stream, sfloat);
-        lex::ts_set_toktrunc(&self->e->wire.stream, strunc);
-        lex::ts_set_tokstr_ptr(&self->e->wire.stream, stext_ptr); lex::ts_set_tokstr_len(&self->e->wire.stream, stext_len);
-        lex::ts_set_toksuffix_ptr(&self->e->wire.stream, ssuf_ptr); lex::ts_set_toksuffix_len(&self->e->wire.stream, ssuf_len);
+        self->e->wire.stream.set_pos(sp);
+        self->e->wire.stream.set_bol(sbol);
+        self->e->wire.stream.set_tok(stok);
+        self->e->wire.stream.set_toknum(snum);
+        self->e->wire.stream.set_line(sline);
+        self->e->wire.stream.set_tokline(stokline);
+        self->e->wire.stream.set_tokstart(sstart);
+        self->e->wire.stream.set_lstart(slstart);
+        self->e->wire.stream.set_tokfloat(sfloat);
+        self->e->wire.stream.set_toktrunc(strunc);
+        self->e->wire.stream.set_tokstr_ptr(stext_ptr); self->e->wire.stream.set_tokstr_len(stext_len);
+        self->e->wire.stream.set_toksuffix_ptr(ssuf_ptr); self->e->wire.stream.set_toksuffix_len(ssuf_len);
         return r;
     }
 

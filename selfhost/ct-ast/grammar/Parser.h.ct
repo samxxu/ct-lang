@@ -575,28 +575,28 @@ impl ParseTopOps for ct_ParseDecl {
     int top_decl_map_guard()
 {
             int dline, dcol, dn, dk;
-            dline = lex::ts_line(&self->p->wire.stream);
-            dcol = lex::ts_tokstart(&self->p->wire.stream) - lex::ts_lstart(&self->p->wire.stream) + 1;
-            if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "impl"))
+            dline = self->p->wire.stream.line();
+            dcol = self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1;
+            if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("impl"))
                 return diag::ct_sem_error(source::pos_new(dline, dcol),
                     "a .m.ct unit cannot contain an impl", ps_path());
-            if (lex::ts_peek(&self->p->wire.stream) == T_ID
-                && (lex::ts_tok_is(&self->p->wire.stream, "typedef")
-                    || lex::ts_tok_is(&self->p->wire.stream, "struct")
-                    || lex::ts_tok_is(&self->p->wire.stream, "union")
-                    || lex::ts_tok_is(&self->p->wire.stream, "enum")))
+            if (self->p->wire.stream.peek() == T_ID
+                && (self->p->wire.stream.tok_is("typedef")
+                    || self->p->wire.stream.tok_is("struct")
+                    || self->p->wire.stream.tok_is("union")
+                    || self->p->wire.stream.tok_is("enum")))
                 return diag::ct_sem_error(source::pos_new(dline, dcol),
                     "a .m.ct unit cannot declare a type", ps_path());
-            if (lex::ts_peek(&self->p->wire.stream) == T_ID
-                && (lex::ts_tok_is(&self->p->wire.stream, "static")
-                    || lex::ts_tok_is(&self->p->wire.stream, "inline")))
+            if (self->p->wire.stream.peek() == T_ID
+                && (self->p->wire.stream.tok_is("static")
+                    || self->p->wire.stream.tok_is("inline")))
                 return diag::ct_sem_error(source::pos_new(dline, dcol),
                     "a .m.ct unit cannot declare a function", ps_path());
-            if (lex::ts_peek(&self->p->wire.stream) == T_ID
-                && (lex::ts_tok_is(&self->p->wire.stream, "extern")
-                    || lex::ts_tok_is(&self->p->wire.stream, "own")
-                    || lex::ts_tok_is(&self->p->wire.stream, "__attribute__")
-                    || lex::ts_tok_is(&self->p->wire.stream, "_Alignas")))
+            if (self->p->wire.stream.peek() == T_ID
+                && (self->p->wire.stream.tok_is("extern")
+                    || self->p->wire.stream.tok_is("own")
+                    || self->p->wire.stream.tok_is("__attribute__")
+                    || self->p->wire.stream.tok_is("_Alignas")))
                 return diag::ct_sem_error(source::pos_new(dline, dcol),
                     "a .m.ct unit cannot declare a global variable", ps_path());
             dn = self->p->parse_func(0, 0, 0);
@@ -634,47 +634,47 @@ impl ParseTopOwnOps for ct_ParseDecl {
             int save_tok, save_float, save_line, save_tokline, save_start;
             int save_lstart, save_bol, save_pos, look;
             long save_num;
-            save_tok = lex::ts_peek(&self->p->wire.stream);
-            save_num = lex::ts_toknum(&self->p->wire.stream);
-            save_float = lex::ts_tokfloat(&self->p->wire.stream);
-            save_line = lex::ts_cur_line(&self->p->wire.stream);
-            save_tokline = lex::ts_line(&self->p->wire.stream);
-            save_start = lex::ts_tokstart(&self->p->wire.stream);
-            save_lstart = lex::ts_lstart(&self->p->wire.stream);
-            save_bol = lex::ts_bol(&self->p->wire.stream);
-            save_pos = lex::ts_pos(&self->p->wire.stream);
-            save_text_ptr = lex::ts_text_ptr(&self->p->wire.stream); save_text_len = lex::ts_text_len(&self->p->wire.stream);
+            save_tok = self->p->wire.stream.peek();
+            save_num = self->p->wire.stream.toknum();
+            save_float = self->p->wire.stream.tokfloat();
+            save_line = self->p->wire.stream.cur_line();
+            save_tokline = self->p->wire.stream.line();
+            save_start = self->p->wire.stream.tokstart();
+            save_lstart = self->p->wire.stream.lstart();
+            save_bol = self->p->wire.stream.bol();
+            save_pos = self->p->wire.stream.pos();
+            save_text_ptr = self->p->wire.stream.text_ptr(); save_text_len = self->p->wire.stream.text_len();
             ps_lex_next(self->p->wire.sup);
             look = 0;
-            while (lex::ts_peek(&self->p->wire.stream) != T_EOF) {
-                if (lex::ts_peek(&self->p->wire.stream) == T_PUNCT
-                    && (lex::ts_tok_is(&self->p->wire.stream, ";")
-                        || lex::ts_tok_is(&self->p->wire.stream, "{")
-                        || lex::ts_tok_is(&self->p->wire.stream, "=")))
+            while (self->p->wire.stream.peek() != T_EOF) {
+                if (self->p->wire.stream.peek() == T_PUNCT
+                    && (self->p->wire.stream.tok_is(";")
+                        || self->p->wire.stream.tok_is("{")
+                        || self->p->wire.stream.tok_is("=")))
                     break;
-                if (lex::ts_peek(&self->p->wire.stream) == T_PUNCT
-                    && lex::ts_tok_is(&self->p->wire.stream, "(")) {
+                if (self->p->wire.stream.peek() == T_PUNCT
+                    && self->p->wire.stream.tok_is("(")) {
                     look = 1;
                     break;
                 }
                 ps_lex_next(self->p->wire.sup);
             }
-            lex::ts_set_tok(&self->p->wire.stream, save_tok);
-            lex::ts_set_toknum(&self->p->wire.stream, save_num);
-            lex::ts_set_tokfloat(&self->p->wire.stream, save_float);
-            lex::ts_set_line(&self->p->wire.stream, save_line);
-            lex::ts_set_tokline(&self->p->wire.stream, save_tokline);
-            lex::ts_set_tokstart(&self->p->wire.stream, save_start);
-            lex::ts_set_lstart(&self->p->wire.stream, save_lstart);
-            lex::ts_set_bol(&self->p->wire.stream, save_bol);
-            lex::ts_set_pos(&self->p->wire.stream, save_pos);
-            lex::ts_set_tokstr_ptr(&self->p->wire.stream, save_text_ptr); lex::ts_set_tokstr_len(&self->p->wire.stream, save_text_len);
+            self->p->wire.stream.set_tok(save_tok);
+            self->p->wire.stream.set_toknum(save_num);
+            self->p->wire.stream.set_tokfloat(save_float);
+            self->p->wire.stream.set_line(save_line);
+            self->p->wire.stream.set_tokline(save_tokline);
+            self->p->wire.stream.set_tokstart(save_start);
+            self->p->wire.stream.set_lstart(save_lstart);
+            self->p->wire.stream.set_bol(save_bol);
+            self->p->wire.stream.set_pos(save_pos);
+            self->p->wire.stream.set_tokstr_ptr(save_text_ptr); self->p->wire.stream.set_tokstr_len(save_text_len);
             if (look)
-                return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->p->wire.stream), 1),
+                return diag::ct_sem_error(source::pos_new(self->p->wire.stream.line(), 1),
                     "'own' in a return type is not supported;"
                     " mark the call site instead: 'own struct <T> *p = factory();'",
                     ps_path());
-            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->p->wire.stream), 1),
+            return diag::ct_sem_error(source::pos_new(self->p->wire.stream.line(), 1),
                 "'own' is only allowed inside a function body", ps_path());
         }
 }
@@ -687,28 +687,28 @@ impl ParseDeclAheadOps for ct_ParseDecl {
         const char *text_ptr; int text_len;
         (void)self;
 
-        pos = lex::ts_pos(&self->p->wire.stream);
-        bol = lex::ts_bol(&self->p->wire.stream);
-        tok = lex::ts_peek(&self->p->wire.stream);
-        line = lex::ts_cur_line(&self->p->wire.stream);
-        tokline = lex::ts_line(&self->p->wire.stream);
-        tokstart = lex::ts_tokstart(&self->p->wire.stream);
-        lstart = lex::ts_lstart(&self->p->wire.stream);
-        num = lex::ts_toknum(&self->p->wire.stream);
-        text_ptr = lex::ts_text_ptr(&self->p->wire.stream); text_len = lex::ts_text_len(&self->p->wire.stream);
+        pos = self->p->wire.stream.pos();
+        bol = self->p->wire.stream.bol();
+        tok = self->p->wire.stream.peek();
+        line = self->p->wire.stream.cur_line();
+        tokline = self->p->wire.stream.line();
+        tokstart = self->p->wire.stream.tokstart();
+        lstart = self->p->wire.stream.lstart();
+        num = self->p->wire.stream.toknum();
+        text_ptr = self->p->wire.stream.text_ptr(); text_len = self->p->wire.stream.text_len();
         ps_lex_next(self->p->wire.sup);
         is_def = 0;
-        if (lex::ts_peek(&self->p->wire.stream) == T_ID) {
+        if (self->p->wire.stream.peek() == T_ID) {
             ps_lex_next(self->p->wire.sup);
             /* Phase 29: skip `struct Name<T[, U]>`'s parameter list, so the
                body below is still what decides the declaration kind. */
-            if (lex::ts_peek(&self->p->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->p->wire.stream, "<")) {
+            if (self->p->wire.stream.peek() == T_PUNCT && self->p->wire.stream.tok_is("<")) {
                 int depth = 0;
-                while (lex::ts_peek(&self->p->wire.stream) != T_EOF) {
-                    if (lex::ts_peek(&self->p->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->p->wire.stream, "<")) {
+                while (self->p->wire.stream.peek() != T_EOF) {
+                    if (self->p->wire.stream.peek() == T_PUNCT && self->p->wire.stream.tok_is("<")) {
                         depth++;
-                    } else if (lex::ts_peek(&self->p->wire.stream) == T_PUNCT
-                               && lex::ts_tok_is(&self->p->wire.stream, ">")) {
+                    } else if (self->p->wire.stream.peek() == T_PUNCT
+                               && self->p->wire.stream.tok_is(">")) {
                         depth--;
                         if (depth <= 0) {
                             ps_lex_next(self->p->wire.sup);
@@ -720,20 +720,20 @@ impl ParseDeclAheadOps for ct_ParseDecl {
             }
         }
         /* a body (`{`) or a forward declaration (`;`) both start a CT struct */
-        if (lex::ts_peek(&self->p->wire.stream) == T_PUNCT && (lex::ts_tok_is(&self->p->wire.stream, "{") || lex::ts_tok_is(&self->p->wire.stream, ";")))
+        if (self->p->wire.stream.peek() == T_PUNCT && (self->p->wire.stream.tok_is("{") || self->p->wire.stream.tok_is(";")))
             is_def = 1;
         /* restoring the cursor must restore the line state too: the lookahead
            may cross a newline, and a stale `line` shifts every later
            diagnostic in the file */
-        lex::ts_set_pos(&self->p->wire.stream, pos);
-        lex::ts_set_bol(&self->p->wire.stream, bol);
-        lex::ts_set_tok(&self->p->wire.stream, tok);
-        lex::ts_set_line(&self->p->wire.stream, line);
-        lex::ts_set_tokline(&self->p->wire.stream, tokline);
-        lex::ts_set_tokstart(&self->p->wire.stream, tokstart);
-        lex::ts_set_lstart(&self->p->wire.stream, lstart);
-        lex::ts_set_toknum(&self->p->wire.stream, num);
-        lex::ts_set_tokstr_ptr(&self->p->wire.stream, text_ptr); lex::ts_set_tokstr_len(&self->p->wire.stream, text_len);
+        self->p->wire.stream.set_pos(pos);
+        self->p->wire.stream.set_bol(bol);
+        self->p->wire.stream.set_tok(tok);
+        self->p->wire.stream.set_line(line);
+        self->p->wire.stream.set_tokline(tokline);
+        self->p->wire.stream.set_tokstart(tokstart);
+        self->p->wire.stream.set_lstart(lstart);
+        self->p->wire.stream.set_toknum(num);
+        self->p->wire.stream.set_tokstr_ptr(text_ptr); self->p->wire.stream.set_tokstr_len(text_len);
         return is_def;
     }
 
@@ -746,31 +746,31 @@ impl ParseDeclAheadOps for ct_ParseDecl {
         const char *text_ptr; int text_len;
         (void)self;
 
-        pos = lex::ts_pos(&self->p->wire.stream);
-        bol = lex::ts_bol(&self->p->wire.stream);
-        tok = lex::ts_peek(&self->p->wire.stream);
-        line = lex::ts_cur_line(&self->p->wire.stream);
-        tokline = lex::ts_line(&self->p->wire.stream);
-        tokstart = lex::ts_tokstart(&self->p->wire.stream);
-        lstart = lex::ts_lstart(&self->p->wire.stream);
-        num = lex::ts_toknum(&self->p->wire.stream);
-        text_ptr = lex::ts_text_ptr(&self->p->wire.stream); text_len = lex::ts_text_len(&self->p->wire.stream);
+        pos = self->p->wire.stream.pos();
+        bol = self->p->wire.stream.bol();
+        tok = self->p->wire.stream.peek();
+        line = self->p->wire.stream.cur_line();
+        tokline = self->p->wire.stream.line();
+        tokstart = self->p->wire.stream.tokstart();
+        lstart = self->p->wire.stream.lstart();
+        num = self->p->wire.stream.toknum();
+        text_ptr = self->p->wire.stream.text_ptr(); text_len = self->p->wire.stream.text_len();
         ps_lex_next(self->p->wire.sup);
         is_alias = 0;
-        if (lex::ts_peek(&self->p->wire.stream) == T_ID) {
+        if (self->p->wire.stream.peek() == T_ID) {
             ps_lex_next(self->p->wire.sup);
-            if (lex::ts_peek(&self->p->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->p->wire.stream, "="))
+            if (self->p->wire.stream.peek() == T_PUNCT && self->p->wire.stream.tok_is("="))
                 is_alias = 1;
         }
-        lex::ts_set_pos(&self->p->wire.stream, pos);
-        lex::ts_set_bol(&self->p->wire.stream, bol);
-        lex::ts_set_tok(&self->p->wire.stream, tok);
-        lex::ts_set_line(&self->p->wire.stream, line);
-        lex::ts_set_tokline(&self->p->wire.stream, tokline);
-        lex::ts_set_tokstart(&self->p->wire.stream, tokstart);
-        lex::ts_set_lstart(&self->p->wire.stream, lstart);
-        lex::ts_set_toknum(&self->p->wire.stream, num);
-        lex::ts_set_tokstr_ptr(&self->p->wire.stream, text_ptr); lex::ts_set_tokstr_len(&self->p->wire.stream, text_len);
+        self->p->wire.stream.set_pos(pos);
+        self->p->wire.stream.set_bol(bol);
+        self->p->wire.stream.set_tok(tok);
+        self->p->wire.stream.set_line(line);
+        self->p->wire.stream.set_tokline(tokline);
+        self->p->wire.stream.set_tokstart(tokstart);
+        self->p->wire.stream.set_lstart(lstart);
+        self->p->wire.stream.set_toknum(num);
+        self->p->wire.stream.set_tokstr_ptr(text_ptr); self->p->wire.stream.set_tokstr_len(text_len);
         return is_alias;
     }
 
@@ -784,8 +784,8 @@ impl ParseDeclAheadOps for ct_ParseDecl {
         const char *target;
         (void)self;
 
-        line = lex::ts_line(&self->p->wire.stream);
-        col = lex::ts_tokstart(&self->p->wire.stream) - lex::ts_lstart(&self->p->wire.stream) + 1;
+        line = self->p->wire.stream.line();
+        col = self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1;
         if (!self->p->state.unit_is_hdr && !self->p->scratch.unit_is_map)
             return diag::ct_sem_error(source::pos_new(line, col),
                 "a type alias is only allowed in a .h.ct or .m.ct unit", ps_path());
@@ -793,12 +793,12 @@ impl ParseDeclAheadOps for ct_ParseDecl {
             return diag::ct_sem_error(source::pos_new(line, col),
                 "a type alias in a .m.ct unit must be 'pub'", ps_path());
         ps_lex_next(self->p->wire.sup);                       /* consume `type` */
-        if (lex::ts_peek(&self->p->wire.stream) != T_ID) return ps_fail(self->p->wire.sup, "expected a name after 'type'");
-        name = source::ct_intern_len(lex::ts_text_ptr(&self->p->wire.stream),
-                                            lex::ts_text_len(&self->p->wire.stream));
+        if (self->p->wire.stream.peek() != T_ID) return ps_fail(self->p->wire.sup, "expected a name after 'type'");
+        name = source::ct_intern_len(self->p->wire.stream.text_ptr(),
+                                            self->p->wire.stream.text_len());
         if (!name) return ps_fail(self->p->wire.sup, "out of memory");
         ps_lex_next(self->p->wire.sup);
-        if (!(lex::ts_peek(&self->p->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->p->wire.stream, "=")))
+        if (!(self->p->wire.stream.peek() == T_PUNCT && self->p->wire.stream.tok_is("=")))
             return ps_fail(self->p->wire.sup, "expected '=' in a type alias declaration");
             struct CNameTable *w11_cnames_328 = symbols::sym_cnames(self->p->wire.sym);
             struct AliasExport *w11_alias_export_11 = symbols::sym_aliases(self->p->wire.sym);
@@ -933,12 +933,12 @@ impl ParseDeclOps for ct_ParseDecl {
         const char *alias, *last;
         int i, has_as, import_line, rc;
 
-        import_line = lex::ts_line(&self->p->wire.stream);
+        import_line = self->p->wire.stream.line();
         has_as = 0;
         rc = 0;
         ps_lex_next(self->p->wire.sup);                       /* consume `import` */
         for (;;) {
-            if (lex::ts_peek(&self->p->wire.stream) != T_ID) { rc = ps_fail(self->p->wire.sup, "expected an import path"); goto done; }
+            if (self->p->wire.stream.peek() != T_ID) { rc = ps_fail(self->p->wire.sup, "expected an import path"); goto done; }
             if (nseg >= segcap) {
                 int ncap = segcap > 0 ? segcap * 2 : 16;
                 TokView *grown;
@@ -949,11 +949,11 @@ impl ParseDeclOps for ct_ParseDecl {
                 seg = grown;
                 segcap = ncap;
             }
-            seg[nseg].ptr = lex::ts_text_ptr(&self->p->wire.stream);
-            seg[nseg].len = lex::ts_text_len(&self->p->wire.stream);
+            seg[nseg].ptr = self->p->wire.stream.text_ptr();
+            seg[nseg].len = self->p->wire.stream.text_len();
             nseg++;
             ps_lex_next(self->p->wire.sup);
-            if (lex::ts_peek(&self->p->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->p->wire.stream, "::")) {
+            if (self->p->wire.stream.peek() == T_PUNCT && self->p->wire.stream.tok_is("::")) {
                 ps_lex_next(self->p->wire.sup);
                 continue;
             }
@@ -962,12 +962,12 @@ impl ParseDeclOps for ct_ParseDecl {
         last = source::ct_intern_len(seg[nseg - 1].ptr, seg[nseg - 1].len);
         if (!last) { rc = ps_fail(self->p->wire.sup, "out of memory"); goto done; }
         alias = last;
-        if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "as")) {
+        if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("as")) {
             has_as = 1;
             ps_lex_next(self->p->wire.sup);
-            if (lex::ts_peek(&self->p->wire.stream) != T_ID) { rc = ps_fail(self->p->wire.sup, "expected an alias after 'as'"); goto done; }
-            alias = source::ct_intern_len(lex::ts_text_ptr(&self->p->wire.stream),
-                                                 lex::ts_text_len(&self->p->wire.stream));
+            if (self->p->wire.stream.peek() != T_ID) { rc = ps_fail(self->p->wire.sup, "expected an alias after 'as'"); goto done; }
+            alias = source::ct_intern_len(self->p->wire.stream.text_ptr(),
+                                                 self->p->wire.stream.text_len());
             if (!alias) { rc = ps_fail(self->p->wire.sup, "out of memory"); goto done; }
             ps_lex_next(self->p->wire.sup);
         }
@@ -1071,7 +1071,7 @@ impl ParseDeclOps for ct_ParseDecl {
         int n;
         (void)self;
 
-        if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "pub")) {
+        if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("pub")) {
             if (is_pub) return ps_fail(self->p->wire.sup, "duplicate 'pub'");
             ps_lex_next(self->p->wire.sup);
             return self->top_decl(1);
@@ -1080,12 +1080,12 @@ impl ParseDeclOps for ct_ParseDecl {
         /* A `.m.ct` unit is a mapping-only unit: its whitelist is `pub trait`,
            `map` and `_Static_assert`; everything else is refused here so the
            message names what the unit is not allowed to carry. */
-        if (self->p->scratch.unit_is_map && !(lex::ts_peek(&self->p->wire.stream) == T_ID
-                && (lex::ts_tok_is(&self->p->wire.stream, "trait")
-                    || lex::ts_tok_is(&self->p->wire.stream, "map")
-                    || (lex::ts_tok_is(&self->p->wire.stream, "type") && self->type_alias_ahead())
-                    || lex::ts_tok_is(&self->p->wire.stream, "_Static_assert")
-                    || lex::ts_tok_is(&self->p->wire.stream, "static_assert")))) {
+        if (self->p->scratch.unit_is_map && !(self->p->wire.stream.peek() == T_ID
+                && (self->p->wire.stream.tok_is("trait")
+                    || self->p->wire.stream.tok_is("map")
+                    || (self->p->wire.stream.tok_is("type") && self->type_alias_ahead())
+                    || self->p->wire.stream.tok_is("_Static_assert")
+                    || self->p->wire.stream.tok_is("static_assert")))) {
 
             return self->top_decl_map_guard();
         }
@@ -1094,7 +1094,7 @@ impl ParseDeclOps for ct_ParseDecl {
            alignment spelling is prepended to the type. Either may sit before
            the storage class (`__attribute__((unused)) static int g;`,
            `_Alignas(16) static int g;`). */
-        if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "__attribute__")) {
+        if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("__attribute__")) {
             int a, r;
             if (ps_attr_pool(self->p->wire.sup, &a) < 0) return -1;
             if (a < 0) return -1;
@@ -1112,7 +1112,7 @@ impl ParseDeclOps for ct_ParseDecl {
             }
             return r;
         }
-        if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "_Alignas")) {
+        if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("_Alignas")) {
             int r, np, depth;
             const char *tbuf;
             char *dpx = 0;
@@ -1127,24 +1127,24 @@ impl ParseDeclOps for ct_ParseDecl {
             if (source::ct_text_cat(&dpx, &dcap, "_Alignas") != 0)
                 return ps_fail(self->p->wire.sup, "out of memory");
             ps_lex_next(self->p->wire.sup);
-            if (!(lex::ts_peek(&self->p->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->p->wire.stream, "(")))
+            if (!(self->p->wire.stream.peek() == T_PUNCT && self->p->wire.stream.tok_is("(")))
                 return ps_fail(self->p->wire.sup, "expected '(' after _Alignas");
             depth = 0;
             for (;;) {
-                if (lex::ts_peek(&self->p->wire.stream) == T_EOF) return ps_fail(self->p->wire.sup, "unterminated _Alignas");
-                if (lex::ts_peek(&self->p->wire.stream) == T_NUM && !lex::ts_tokfloat(&self->p->wire.stream))
-                    tbuf = source::ct_internf("%ld", lex::ts_toknum(&self->p->wire.stream));
+                if (self->p->wire.stream.peek() == T_EOF) return ps_fail(self->p->wire.sup, "unterminated _Alignas");
+                if (self->p->wire.stream.peek() == T_NUM && !self->p->wire.stream.tokfloat())
+                    tbuf = source::ct_internf("%ld", self->p->wire.stream.toknum());
                 else
-                    tbuf = source::ct_intern_len(lex::ts_text_ptr(&self->p->wire.stream),
-                                                        lex::ts_text_len(&self->p->wire.stream));
+                    tbuf = source::ct_intern_len(self->p->wire.stream.text_ptr(),
+                                                        self->p->wire.stream.text_len());
                 if (!tbuf) return ps_fail(self->p->wire.sup, "out of memory");
                 if (np > 0 && source::ct_text_cat(&dpx, &dcap, " ") != 0)
                     return ps_fail(self->p->wire.sup, "out of memory");
                 if (source::ct_text_cat(&dpx, &dcap, tbuf) != 0)
                     return ps_fail(self->p->wire.sup, "out of memory");
                 np = 1;
-                if (lex::ts_peek(&self->p->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->p->wire.stream, "(")) depth++;
-                if (lex::ts_peek(&self->p->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->p->wire.stream, ")")) {
+                if (self->p->wire.stream.peek() == T_PUNCT && self->p->wire.stream.tok_is("(")) depth++;
+                if (self->p->wire.stream.peek() == T_PUNCT && self->p->wire.stream.tok_is(")")) {
                     depth--;
                     if (depth == 0) {
                         ps_lex_next(self->p->wire.sup);
@@ -1167,44 +1167,44 @@ impl ParseDeclOps for ct_ParseDecl {
             }
             return r;
         }
-        if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "own"))
+        if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("own"))
             return self->top_decl_own_guard();
         /* `borrow` at file scope has no exit to hand the pointer back at, and
            passing it through as a type name emits C the C compiler rejects
            (SH-34) */
-        if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "borrow"))
-            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->p->wire.stream), 1),
+        if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("borrow"))
+            return diag::ct_sem_error(source::pos_new(self->p->wire.stream.line(), 1),
                 "'borrow' is only allowed inside a function body", ps_path());
-        if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "typedef")) {
+        if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("typedef")) {
             n = self->p->parse_typedef(is_pub);
-        } else if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "type")
+        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("type")
                    && self->type_alias_ahead()) {
             n = self->parse_type_alias(is_pub);
-        } else if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "trait")) {
+        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("trait")) {
             n = self->p->parse_trait(is_pub);
-        } else if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "impl")) {
+        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("impl")) {
             n = self->p->parse_impl(is_pub);
-        } else if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "map")) {
+        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("map")) {
             n = mapbuild_get()->parse(self->p->scratch.cur_unit);
-        } else if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "enum")) {
+        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("enum")) {
             /* `enum Tag { ... }`: the tag is required, and the braces follow the
                name directly (there is no forward form) (D-2). */
             n = self->p->parse_enum_def(is_pub, 1);
             if (n >= 0) ps_accept(self->p->wire.sup, ";");
-        } else if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "struct")
+        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("struct")
                    && self->struct_def_ahead()) {
             n = self->p->parse_record_def(0);
             /* CT writes `struct X { ... }` bare (the old pipeline accepts both) */
             if (n >= 0) ps_accept(self->p->wire.sup, ";");
-        } else if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "union")
+        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("union")
                    && self->struct_def_ahead()) {
             n = self->p->parse_record_def(1);
             if (n >= 0) ps_accept(self->p->wire.sup, ";");
-        } else if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "static")) {
+        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("static")) {
             ps_lex_next(self->p->wire.sup);
             /* `static inline` and `inline static` mean the same thing in C */
-            if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "inline")) {
-                int iline = lex::ts_line(&self->p->wire.stream), icol = lex::ts_tokstart(&self->p->wire.stream) - lex::ts_lstart(&self->p->wire.stream) + 1;
+            if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("inline")) {
+                int iline = self->p->wire.stream.line(), icol = self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1;
                 ps_lex_next(self->p->wire.sup);
                 n = self->p->parse_func(1, is_pub, 0);
                 if (n > 0 && (*self->p->wire.arena->node(n)).kind != N_FUNC)
@@ -1214,11 +1214,11 @@ impl ParseDeclOps for ct_ParseDecl {
             } else {
                 n = self->p->parse_func(1, is_pub, 0);
             }
-        } else if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "inline")) {
-            int iline = lex::ts_line(&self->p->wire.stream), icol = lex::ts_tokstart(&self->p->wire.stream) - lex::ts_lstart(&self->p->wire.stream) + 1;
+        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("inline")) {
+            int iline = self->p->wire.stream.line(), icol = self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1;
             int in_static = 0;
             ps_lex_next(self->p->wire.sup);
-            if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "static")) {
+            if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("static")) {
                 in_static = 1;
                 ps_lex_next(self->p->wire.sup);
             }
@@ -1227,15 +1227,15 @@ impl ParseDeclOps for ct_ParseDecl {
                 return diag::ct_sem_error(source::pos_new(iline, icol),
                     "'inline' can only declare a function", ps_path());
             if (n > 0) (*self->p->wire.arena->node(n)).num = 1;
-        } else if (lex::ts_peek(&self->p->wire.stream) == T_ID
-                   && (lex::ts_tok_is(&self->p->wire.stream, "_Static_assert")
-                       || lex::ts_tok_is(&self->p->wire.stream, "static_assert"))) {
+        } else if (self->p->wire.stream.peek() == T_ID
+                   && (self->p->wire.stream.tok_is("_Static_assert")
+                       || self->p->wire.stream.tok_is("static_assert"))) {
             /* a file-scope static assertion is the statement form; the statement
                layer owns the grammar and the constant check */
             n = self->p->wire.st->parse_stmt();
-        } else if (lex::ts_peek(&self->p->wire.stream) == T_ID && lex::ts_tok_is(&self->p->wire.stream, "extern")) {
+        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("extern")) {
             if (self->p->state.c_strict && !self->p->scratch.unit_is_map)
-                return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->p->wire.stream), lex::ts_tokstart(&self->p->wire.stream) - lex::ts_lstart(&self->p->wire.stream) + 1),
+                return diag::ct_sem_error(source::pos_new(self->p->wire.stream.line(), self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1),
                     "a strict C boundary forbids direct C declarations;"
                     " use <base>.shim.h or a .m.ct mapping",
                     ps_path());
@@ -1245,8 +1245,8 @@ impl ParseDeclOps for ct_ParseDecl {
                The position is captured here because parsing consumes the whole
                declaration, which would leave the lexer on the next line. */
             int eline, ecol;
-            eline = lex::ts_line(&self->p->wire.stream);
-            ecol = lex::ts_tokstart(&self->p->wire.stream) - lex::ts_lstart(&self->p->wire.stream) + 1;
+            eline = self->p->wire.stream.line();
+            ecol = self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1;
             ps_lex_next(self->p->wire.sup);
             n = self->p->parse_func(0, is_pub, 1);
             if (n == NO_NODE) {
@@ -1285,9 +1285,9 @@ impl ParseDeclOps for ct_ParseDecl {
         ps_lex_next(self->p->wire.sup);
         for (;;) {
             const char *seg;
-            if (lex::ts_peek(&self->p->wire.stream) != T_ID) { rc = ps_fail(self->p->wire.sup, "expected a namespace name"); goto done; }
-            seg = source::ct_intern_len(lex::ts_text_ptr(&self->p->wire.stream),
-                                               lex::ts_text_len(&self->p->wire.stream));
+            if (self->p->wire.stream.peek() != T_ID) { rc = ps_fail(self->p->wire.sup, "expected a namespace name"); goto done; }
+            seg = source::ct_intern_len(self->p->wire.stream.text_ptr(),
+                                               self->p->wire.stream.text_len());
             if (!seg) { rc = ps_fail(self->p->wire.sup, "out of memory"); goto done; }
             if (!first && source::ct_text_cat(&path, &pathcap, "::") != 0) {
                 rc = ps_fail(self->p->wire.sup, "namespace is too long"); goto done;
@@ -1301,7 +1301,7 @@ impl ParseDeclOps for ct_ParseDecl {
             }
             first = 0;
             ps_lex_next(self->p->wire.sup);
-            if (lex::ts_peek(&self->p->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->p->wire.stream, "::")) {
+            if (self->p->wire.stream.peek() == T_PUNCT && self->p->wire.stream.tok_is("::")) {
                 ps_lex_next(self->p->wire.sup);
                 continue;
             }
@@ -1314,7 +1314,7 @@ impl ParseDeclOps for ct_ParseDecl {
         /* Only the file-scoped form is accepted: a block would let one unit
            declare several namespaces, which the per-unit prefix and the
            directory check both assume away. */
-        if (lex::ts_peek(&self->p->wire.stream) != T_PUNCT || !lex::ts_tok_is(&self->p->wire.stream, ";")) {
+        if (self->p->wire.stream.peek() != T_PUNCT || !self->p->wire.stream.tok_is(";")) {
             rc = ps_fail(self->p->wire.sup, "a namespace is file-scoped: write 'namespace A::B;'");
             goto done;
         }
@@ -1678,18 +1678,18 @@ impl ParseTraitOps for ct_ParseTrait {
         const char *key, *msg, *tname, *mname, *decl;
 
         if (h_p->scratch.unit_is_map) return 0;
-        if (!(lex::ts_peek(&h_p->wire.stream) == T_ID && lex::ts_tok_is(&h_p->wire.stream, "index"))) return 0;
+        if (!(h_p->wire.stream.peek() == T_ID && h_p->wire.stream.tok_is("index"))) return 0;
         m = &symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi];
         tname = symbols::sym_adt(h_p->wire.sym)->traits[ti].name;
         mname = m->name;
         decl = m->type_at(0);
-        mkline = lex::ts_line(&h_p->wire.stream);
-        mkcol = lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1;
+        mkline = h_p->wire.stream.line();
+        mkcol = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
         m->is_index = 1;
         ps_lex_next(h_p->wire.sup);
         /* `index index`: a second marker in the same position (D034-7). */
-        if (lex::ts_peek(&h_p->wire.stream) == T_ID && lex::ts_tok_is(&h_p->wire.stream, "index"))
-            return diag::ct_sem_error(source::pos_new(lex::ts_line(&h_p->wire.stream), lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1),
+        if (h_p->wire.stream.peek() == T_ID && h_p->wire.stream.tok_is("index"))
+            return diag::ct_sem_error(source::pos_new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                 "the 'index' marker goes after the parameter list and before ';'",
                 ps_path());
         /* D034-6: the write slot must return void (`o[k] = v` is a statement). */
@@ -1823,14 +1823,14 @@ impl ParseTraitOps for ct_ParseTrait {
         const char *ptype;
         const char *pname;
 
-        mline = lex::ts_line(&h_p->wire.stream);
+        mline = h_p->wire.stream.line();
         /* D-60-1: receiver mutability is postfix (`int f() mut;`). Refuse
            the prefix spelling with the placement instead of reading `mut`
            as an opaque return type and turning `int` into the method
            name. */
-        if (h_p->scratch.unit_is_map && lex::ts_peek(&h_p->wire.stream) == T_ID
-            && lex::ts_tok_is(&h_p->wire.stream, "mut"))
-            return diag::ct_sem_error(source::pos_new(mline, lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1),
+        if (h_p->scratch.unit_is_map && h_p->wire.stream.peek() == T_ID
+            && h_p->wire.stream.tok_is("mut"))
+            return diag::ct_sem_error(source::pos_new(mline, h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                 "receiver mutability is written after the parameter list: 'int f() mut;'",
                 ps_path());
         /* D-034 D2 / D7: `index` is the postfix marker, never a prefix.
@@ -1839,9 +1839,9 @@ impl ParseTraitOps for ct_ParseTrait {
            type is parsed, so `index int get(…)` is one placed diagnostic
            instead of "expected a method name". A dynamic trait only; a
            `.m.ct` static trait does not recognise the marker. */
-        if (!h_p->scratch.unit_is_map && lex::ts_peek(&h_p->wire.stream) == T_ID
-            && lex::ts_tok_is(&h_p->wire.stream, "index"))
-            return diag::ct_sem_error(source::pos_new(mline, lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1),
+        if (!h_p->scratch.unit_is_map && h_p->wire.stream.peek() == T_ID
+            && h_p->wire.stream.tok_is("index"))
+            return diag::ct_sem_error(source::pos_new(mline, h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                 "the 'index' marker goes after the parameter list and before ';'",
                 ps_path());
         /* SH-60 / D-60-2: a `.m.ct` signature is the one place where an
@@ -1854,9 +1854,9 @@ impl ParseTraitOps for ct_ParseTrait {
         if (rty != 0) return -1;
         if (expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state)
             return ps_fail(h_p->wire.sup, "a trait method cannot return a function pointer");
-        if (lex::ts_peek(&h_p->wire.stream) != T_ID) return ps_fail(h_p->wire.sup, "expected a method name");
-        mname_line = lex::ts_line(&h_p->wire.stream);
-        mname_col = lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1;
+        if (h_p->wire.stream.peek() != T_ID) return ps_fail(h_p->wire.sup, "expected a method name");
+        mname_line = h_p->wire.stream.line();
+        mname_col = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
         struct AliasTable *w11_aliases_177 = symbols::sym_aliases(h_p->wire.sym)->table;
     
         /* S1a-0 C1: the method block grows on demand; only the OOM valve
@@ -1865,7 +1865,7 @@ impl ParseTraitOps for ct_ParseTrait {
             return -1;
         mi = symbols::sym_adt(h_p->wire.sym)->traits[ti].nm;
         symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].name = source::ct_intern_len(
-            lex::ts_text_ptr(&h_p->wire.stream), lex::ts_text_len(&h_p->wire.stream));
+            h_p->wire.stream.text_ptr(), h_p->wire.stream.text_len());
         if (!symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].name)
             return ps_fail(h_p->wire.sup, "out of memory");
         symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].ret = ret;
@@ -1879,7 +1879,7 @@ impl ParseTraitOps for ct_ParseTrait {
         ptail = -1;
         ps_lex_next(h_p->wire.sup);
         if (ps_expect(h_p->wire.sup, "(") != 0) return -1;
-        if (lex::ts_peek(&h_p->wire.stream) == T_ID && lex::ts_tok_is(&h_p->wire.stream, "void")) {
+        if (h_p->wire.stream.peek() == T_ID && h_p->wire.stream.tok_is("void")) {
             /* `(void)` is C's empty parameter list, but `void *p` is a
                parameter like any other: look one token ahead before taking
                the shortcut. */
@@ -1887,20 +1887,20 @@ impl ParseTraitOps for ct_ParseTrait {
             long save_num;
             size_t save_pos;
             const char *save_text_ptr; int save_text_len;
-            save_tok = lex::ts_peek(&h_p->wire.stream);
-            save_num = lex::ts_toknum(&h_p->wire.stream);
-            save_line = lex::ts_line(&h_p->wire.stream);
-            save_pos = lex::ts_pos(&h_p->wire.stream);
-            save_srcline = lex::ts_cur_line(&h_p->wire.stream);
-            save_bol = lex::ts_bol(&h_p->wire.stream);
-            save_text_ptr = lex::ts_text_ptr(&h_p->wire.stream); save_text_len = lex::ts_text_len(&h_p->wire.stream);
+            save_tok = h_p->wire.stream.peek();
+            save_num = h_p->wire.stream.toknum();
+            save_line = h_p->wire.stream.line();
+            save_pos = h_p->wire.stream.pos();
+            save_srcline = h_p->wire.stream.cur_line();
+            save_bol = h_p->wire.stream.bol();
+            save_text_ptr = h_p->wire.stream.text_ptr(); save_text_len = h_p->wire.stream.text_len();
             ps_lex_next(h_p->wire.sup);
-            if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ")")) {
+            if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(")")) {
                 ps_lex_next(h_p->wire.sup);
                 /* D-60-1: the postfix `mut` sits between `)` and `;`. */
-                if (lex::ts_peek(&h_p->wire.stream) == T_ID && lex::ts_tok_is(&h_p->wire.stream, "mut")) {
+                if (h_p->wire.stream.peek() == T_ID && h_p->wire.stream.tok_is("mut")) {
                     if (!h_p->scratch.unit_is_map)
-                        return diag::ct_sem_error(source::pos_new(lex::ts_line(&h_p->wire.stream), lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1),
+                        return diag::ct_sem_error(source::pos_new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                             "receiver mutability is only valid on a .m.ct trait method",
                             ps_path());
                     symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].is_mut = 1;
@@ -1911,7 +1911,7 @@ impl ParseTraitOps for ct_ParseTrait {
                     return -1;
                 if (self->trait_method_dup(ti, mi, source::pos_new(mname_line, mname_col)) != 0)
                     return -1;
-                if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, "{")) {
+                if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("{")) {
                     if (h_p->scratch.unit_is_map)
                         return diag::ct_sem_error(source::pos_new(mline, 1),
                             "a .m.ct trait cannot carry a default body", ps_path());
@@ -1925,26 +1925,26 @@ impl ParseTraitOps for ct_ParseTrait {
                 symbols::sym_adt(h_p->wire.sym)->traits[ti].nm++;
                 return 0;
             }
-            lex::ts_set_tok(&h_p->wire.stream, save_tok);
-            lex::ts_set_toknum(&h_p->wire.stream, save_num);
-            lex::ts_set_tokline(&h_p->wire.stream, save_line);
-            lex::ts_set_pos(&h_p->wire.stream, save_pos);
-            lex::ts_set_line(&h_p->wire.stream, save_srcline);
-            lex::ts_set_bol(&h_p->wire.stream, save_bol);
-            lex::ts_set_tokstr_ptr(&h_p->wire.stream, save_text_ptr); lex::ts_set_tokstr_len(&h_p->wire.stream, save_text_len);
+            h_p->wire.stream.set_tok(save_tok);
+            h_p->wire.stream.set_toknum(save_num);
+            h_p->wire.stream.set_tokline(save_line);
+            h_p->wire.stream.set_pos(save_pos);
+            h_p->wire.stream.set_line(save_srcline);
+            h_p->wire.stream.set_bol(save_bol);
+            h_p->wire.stream.set_tokstr_ptr(save_text_ptr); h_p->wire.stream.set_tokstr_len(save_text_len);
         }
         np = 0;
         symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].variadic = 0;
-        if (!(lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ")"))) {
+        if (!(h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(")"))) {
             for (;;) {
                 /* D-035 D3.1: a `.m.ct` static trait's recipe forwards
                    the tail, and a dynamic trait's vtable slot carries it
                    as `ret (*)(void *, <named...>, ...)`. Both spell the
                    tail as `...`; the flag is the one MethodSig field. */
-                if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, "...")) {
+                if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("...")) {
                     symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].variadic = 1;
                     ps_lex_next(h_p->wire.sup);
-                    if (!(lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ")")))
+                    if (!(h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(")")))
                         return ps_fail(h_p->wire.sup, "'...' must be the last parameter");
                     break;
                 }
@@ -1954,14 +1954,14 @@ impl ParseTraitOps for ct_ParseTrait {
                 seen_borrow = 0;
                 seen_ref = 0;
                 seen_out = 0;
-                bline = lex::ts_line(&h_p->wire.stream);
-                if (lex::ts_peek(&h_p->wire.stream) == T_ID && lex::ts_tok_is(&h_p->wire.stream, "borrow")) {
+                bline = h_p->wire.stream.line();
+                if (h_p->wire.stream.peek() == T_ID && h_p->wire.stream.tok_is("borrow")) {
                     seen_borrow = 1;
                     ps_lex_next(h_p->wire.sup);
-                } else if (lex::ts_peek(&h_p->wire.stream) == T_ID && lex::ts_tok_is(&h_p->wire.stream, "ref")) {
+                } else if (h_p->wire.stream.peek() == T_ID && h_p->wire.stream.tok_is("ref")) {
                     seen_ref = 1;
                     ps_lex_next(h_p->wire.sup);
-                } else if (lex::ts_peek(&h_p->wire.stream) == T_ID && lex::ts_tok_is(&h_p->wire.stream, "out")) {
+                } else if (h_p->wire.stream.peek() == T_ID && h_p->wire.stream.tok_is("out")) {
                     seen_out = 1;
                     ps_lex_next(h_p->wire.sup);
                 }
@@ -1970,9 +1970,9 @@ impl ParseTraitOps for ct_ParseTrait {
                 ps_set_map_sig(h_p->wire.sup, 0);
                 if (rty != 0) return -1;
                 pname = "";
-                if (lex::ts_peek(&h_p->wire.stream) == T_ID) {
-                    pname = source::ct_intern_len(lex::ts_text_ptr(&h_p->wire.stream),
-                                                         lex::ts_text_len(&h_p->wire.stream));
+                if (h_p->wire.stream.peek() == T_ID) {
+                    pname = source::ct_intern_len(h_p->wire.stream.text_ptr(),
+                                                         h_p->wire.stream.text_len());
                     if (!pname) return ps_fail(h_p->wire.sup, "out of memory");
                     ps_lex_next(h_p->wire.sup);
                 }
@@ -2020,7 +2020,7 @@ impl ParseTraitOps for ct_ParseTrait {
                     symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].set_param(np, ptype, ann);
                 }
                 np++;
-                if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ",")) {
+                if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(",")) {
                     ps_lex_next(h_p->wire.sup);
                     continue;
                 }
@@ -2029,9 +2029,9 @@ impl ParseTraitOps for ct_ParseTrait {
         }
         if (ps_expect(h_p->wire.sup, ")") != 0) return -1;
         /* D-60-1: the postfix `mut` sits between `)` and the body / `;`. */
-        if (lex::ts_peek(&h_p->wire.stream) == T_ID && lex::ts_tok_is(&h_p->wire.stream, "mut")) {
+        if (h_p->wire.stream.peek() == T_ID && h_p->wire.stream.tok_is("mut")) {
             if (!h_p->scratch.unit_is_map)
-                return diag::ct_sem_error(source::pos_new(lex::ts_line(&h_p->wire.stream), lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1),
+                return diag::ct_sem_error(source::pos_new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                     "receiver mutability is only valid on a .m.ct trait method",
                     ps_path());
             symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].is_mut = 1;
@@ -2043,7 +2043,7 @@ impl ParseTraitOps for ct_ParseTrait {
             return -1;
         if (self->trait_method_dup(ti, mi, source::pos_new(mname_line, mname_col)) != 0)
             return -1;
-        if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, "{")) {
+        if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("{")) {
             if (h_p->scratch.unit_is_map)
                 return diag::ct_sem_error(source::pos_new(mline, 1),
                     "a .m.ct trait cannot carry a default body", ps_path());
@@ -2477,7 +2477,7 @@ impl ParseGenericOps for ct_ParseGeneric {
                 return ps_fail(h_p->wire.sup, "type is too long");
             snprintf(ctype[nargs], MAX_TEXT, "%s", abuf);
             nargs++;
-            if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ",")) {
+            if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(",")) {
                 ps_lex_next(h_p->wire.sup);
                 continue;
             }
@@ -2485,11 +2485,11 @@ impl ParseGenericOps for ct_ParseGeneric {
         }
         /* As in parse_inst_type, let the first half of `>>` close this list and
            leave the second half for the enclosing type argument list. */
-        if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ">>")) {
-            lex::ts_set_tokstr_ptr(&h_p->wire.stream, lex::ts_src(&h_p->wire.stream) + lex::ts_tokstart(&h_p->wire.stream) + 1);
-            lex::ts_set_tokstr_len(&h_p->wire.stream, 1);
-            lex::ts_set_pos(&h_p->wire.stream, lex::ts_pos(&h_p->wire.stream) - 1);
-            lex::ts_set_tokstart(&h_p->wire.stream, lex::ts_tokstart(&h_p->wire.stream) + 1);
+        if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(">>")) {
+            h_p->wire.stream.set_tokstr_ptr(h_p->wire.stream.src() + h_p->wire.stream.tokstart() + 1);
+            h_p->wire.stream.set_tokstr_len(1);
+            h_p->wire.stream.set_pos(h_p->wire.stream.pos() - 1);
+            h_p->wire.stream.set_tokstart(h_p->wire.stream.tokstart() + 1);
         }
         if (ps_expect(h_p->wire.sup, ">") != 0) return -1;
         struct AliasTable *w11_aliases_191 = symbols::sym_aliases(h_p->wire.sym)->table;
@@ -2507,7 +2507,7 @@ impl ParseGenericOps for ct_ParseGeneric {
         const char *p;
         int brace, pdepth;
 
-        p = lex::ts_src(&h_p->wire.stream) + lex::ts_tokstart(&h_p->wire.stream);
+        p = h_p->wire.stream.src() + h_p->wire.stream.tokstart();
         if (*p != '{') return 0;
         brace = 0;
         for (;;) {
@@ -2634,29 +2634,29 @@ impl ParseEnumOps for ct_ParseEnum {
         *templ_out = 0;
         *ltline_out = 0;
         *ltcol_out = 0;
-        if (!(lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, "<")))
+        if (!(h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("<")))
             return 0;
-        ltline = lex::ts_line(&h_p->wire.stream);
-        ltcol = lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1;
+        ltline = h_p->wire.stream.line();
+        ltcol = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
         ps_lex_next(h_p->wire.sup);
         for (;;) {
             tparam = symbols::ct_rows_reserve(tparam, tcap, nt + 1, &tcap);
             bound = symbols::ct_rows_reserve(bound, bcap, nt + 1, &bcap);
             if (!tparam || tcap < nt + 1 || !bound || bcap < nt + 1)
                 return ps_fail(h_p->wire.sup, "a generic ADT has too many type parameters");
-            if (lex::ts_peek(&h_p->wire.stream) != T_ID)
+            if (h_p->wire.stream.peek() != T_ID)
                 return ps_fail(h_p->wire.sup, "expected a type parameter name");
-            lex::ts_tok_copy(&h_p->wire.stream, tparam[nt], MAX_TEXT);
+            h_p->wire.stream.tok_copy(tparam[nt], MAX_TEXT);
             nt++;
             ps_lex_next(h_p->wire.sup);
-            if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ":")) {
+            if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(":")) {
                 const char *raw;
                 int bi;
                 ps_lex_next(h_p->wire.sup);
-                if (lex::ts_peek(&h_p->wire.stream) != T_ID)
+                if (h_p->wire.stream.peek() != T_ID)
                     return ps_fail(h_p->wire.sup, "expected a trait name after ':'");
-                raw = source::ct_intern_len(lex::ts_text_ptr(&h_p->wire.stream),
-                                                   lex::ts_text_len(&h_p->wire.stream));
+                raw = source::ct_intern_len(h_p->wire.stream.text_ptr(),
+                                                   h_p->wire.stream.text_len());
                 if (!raw) return ps_fail(h_p->wire.sup, "out of memory");
                 ps_lex_next(h_p->wire.sup);
                 struct AliasTable *w11_aliases_192 = symbols::sym_aliases(h_p->wire.sym)->table;
@@ -2664,19 +2664,19 @@ impl ParseEnumOps for ct_ParseEnum {
                 bi = w11_aliases_192->find_trait(raw);
                 if ((bi >= 0 && symbols::sym_adt(h_p->wire.sym)->traits[bi].is_static)
                     || strcmp(raw, "Drop") == 0 || strcmp(raw, "Handback") == 0)
-                    return diag::ct_sem_error(source::pos_new(lex::ts_line(&h_p->wire.stream), lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1),
+                    return diag::ct_sem_error(source::pos_new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                         source::ct_scratch_fmt(
                             "trait '%s' cannot bound a type parameter", raw),
                         ps_path());
                 snprintf(bound[nt - 1], MAX_TEXT, "%s", raw);
             }
-            if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ",")) {
+            if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(",")) {
                 ps_lex_next(h_p->wire.sup);
                 continue;
             }
             break;
         }
-        if (lex::ts_peek(&h_p->wire.stream) != T_PUNCT || !lex::ts_tok_is(&h_p->wire.stream, ">"))
+        if (h_p->wire.stream.peek() != T_PUNCT || !h_p->wire.stream.tok_is(">"))
             return ps_fail(h_p->wire.sup, "expected '>' after the type parameters");
         ps_lex_next(h_p->wire.sup);
         templ = 1;
@@ -2697,21 +2697,21 @@ impl ParseEnumOps for ct_ParseEnum {
 
         (*h_p->wire.arena->node(tn)).aux = 1;
         *has_payload = 1;
-        while (!(lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ")"))) {
+        while (!(h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(")"))) {
             int fld, fline, fcol;
             const char *ftype;
             const char *fname;
-            fline = lex::ts_line(&h_p->wire.stream);
-            fcol = lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1;
+            fline = h_p->wire.stream.line();
+            fcol = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
             if (h_p->wire.ex->slices.type_parse->parse_type_text(&ftype) != 0) return -1;
-            if (lex::ts_peek(&h_p->wire.stream) != T_ID)
+            if (h_p->wire.stream.peek() != T_ID)
                 return ps_fail(h_p->wire.sup, "expected a payload field name");
-            fname = source::ct_intern_len(lex::ts_text_ptr(&h_p->wire.stream),
-                                                 lex::ts_text_len(&h_p->wire.stream));
+            fname = source::ct_intern_len(h_p->wire.stream.text_ptr(),
+                                                 h_p->wire.stream.text_len());
             if (!fname) return ps_fail(h_p->wire.sup, "out of memory");
             if (ps_decl_name_check(h_p->wire.sup, fname) != 0) return -1;
             ps_lex_next(h_p->wire.sup);
-            if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, "["))
+            if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("["))
                 return diag::ct_sem_error(source::pos_new(fline, fcol),
                     "an ADT payload field cannot be an array", ps_path());
             if (strcmp(ftype, "void") == 0)
@@ -2731,8 +2731,8 @@ impl ParseEnumOps for ct_ParseEnum {
         if (ps_expect(h_p->wire.sup, ")") != 0) return -1;
         /* D84-1: an ADT variant names its tag by position; an explicit value
            would be a C-enum form, so it is refused where written */
-        if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, "="))
-            return diag::ct_sem_error(source::pos_new(lex::ts_line(&h_p->wire.stream), lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1),
+        if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("="))
+            return diag::ct_sem_error(source::pos_new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                 "an ADT variant cannot carry an explicit value", ps_path());
         return 0;
     }
@@ -2986,34 +2986,34 @@ impl ParseImplOps for ct_ParseImpl {
         struct Parser *h_p = self->p;
         int nid = 0, depth = 0;
 
-        if (!(lex::ts_peek(&h_p->wire.stream) == T_ID
-              && lex::ts_tok_is(&h_p->wire.stream, "ABI")))
+        if (!(h_p->wire.stream.peek() == T_ID
+              && h_p->wire.stream.tok_is("ABI")))
             return 0;
-        lex::ts_mark(&h_p->wire.stream);
-        lex::ts_next(&h_p->wire.stream);
-        while (lex::ts_peek(&h_p->wire.stream) != T_EOF) {
-            int k = lex::ts_peek(&h_p->wire.stream);
+        h_p->wire.stream.mark();
+        h_p->wire.stream.next();
+        while (h_p->wire.stream.peek() != T_EOF) {
+            int k = h_p->wire.stream.peek();
             if (k == T_PUNCT) {
-                if (lex::ts_tok_is(&h_p->wire.stream, "(")) {
+                if (h_p->wire.stream.tok_is("(")) {
                     if (depth == 0) break;
                     depth++;
-                } else if (lex::ts_tok_is(&h_p->wire.stream, "[")) {
+                } else if (h_p->wire.stream.tok_is("[")) {
                     depth++;
-                } else if (lex::ts_tok_is(&h_p->wire.stream, ")")
-                           || lex::ts_tok_is(&h_p->wire.stream, "]")) {
+                } else if (h_p->wire.stream.tok_is(")")
+                           || h_p->wire.stream.tok_is("]")) {
                     if (depth > 0) depth--;
                 } else if (depth == 0
-                           && (lex::ts_tok_is(&h_p->wire.stream, "{")
-                               || lex::ts_tok_is(&h_p->wire.stream, ";")
-                               || lex::ts_tok_is(&h_p->wire.stream, "="))) {
+                           && (h_p->wire.stream.tok_is("{")
+                               || h_p->wire.stream.tok_is(";")
+                               || h_p->wire.stream.tok_is("="))) {
                     break;
                 }
             } else if (k == T_ID && depth == 0) {
                 nid++;
             }
-            lex::ts_next(&h_p->wire.stream);
+            h_p->wire.stream.next();
         }
-        lex::ts_reset(&h_p->wire.stream);
+        h_p->wire.stream.reset();
         return nid >= 2;
     }
     int pim_method_node(int ti, int tm_i, int si, int mline, const char *ret, const char *mname, int params, int body, int meth_variadic)
@@ -3103,8 +3103,8 @@ impl ParseImplOps for ct_ParseImpl {
         int si_inh;
 
         *node_out = NO_NODE;
-        if (lex::ts_peek(&h_p->wire.stream) != T_PUNCT
-            || !lex::ts_tok_is(&h_p->wire.stream, "{")) return 0;
+        if (h_p->wire.stream.peek() != T_PUNCT
+            || !h_p->wire.stream.tok_is("{")) return 0;
             struct BareTable *w11_bares_39 = symbols::sym_bares(h_p->wire.sym);
         rinh = w11_bares_39->resolve_type_text(tname);
         if (!rinh) { *node_out = -1; return 1; }
@@ -3157,38 +3157,38 @@ impl ParseImplOps for ct_ParseImpl {
             *tbound = symbols::ct_rows_reserve(*tbound, *bcap, *ntp + 1, bcap);
             if (!*tparam || *tcap < *ntp + 1 || !*tbound || *bcap < *ntp + 1)
                 return ps_fail(h_p->wire.sup, "a trait has too many type parameters");
-            if (lex::ts_peek(&h_p->wire.stream) != T_ID)
+            if (h_p->wire.stream.peek() != T_ID)
                 return ps_fail(h_p->wire.sup, "expected a type parameter name");
             for (pi = 0; pi < *ntp; pi++) {
-                if (lex::ts_tok_is(&h_p->wire.stream, (*tparam)[pi]))
-                    return diag::ct_sem_error(source::pos_new(lex::ts_line(&h_p->wire.stream), lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1),
+                if (h_p->wire.stream.tok_is((*tparam)[pi]))
+                    return diag::ct_sem_error(source::pos_new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                         source::ct_scratch_fmt(
                             "duplicate type parameter '%.*s'",
-                            lex::ts_text_len(&h_p->wire.stream), lex::ts_text_ptr(&h_p->wire.stream)),
+                            h_p->wire.stream.text_len(), h_p->wire.stream.text_ptr()),
                         ps_path());
             }
-            lex::ts_tok_copy(&h_p->wire.stream, (*tparam)[*ntp], MAX_TEXT);
+            h_p->wire.stream.tok_copy((*tparam)[*ntp], MAX_TEXT);
             (*tbound)[*ntp][0] = 0;
             ps_lex_next(h_p->wire.sup);
             /* `T: Show` names one trait. Multi-bounds are out of scope (L35-2);
                the trait is resolved when an instance is created (S4), so a later
                declaration is still fine here. */
-            if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ":")) {
+            if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(":")) {
                 ps_lex_next(h_p->wire.sup);
-                if (lex::ts_peek(&h_p->wire.stream) != T_ID)
+                if (h_p->wire.stream.peek() != T_ID)
                     return ps_fail(h_p->wire.sup, "expected a trait name in the bound");
-                lex::ts_tok_copy(&h_p->wire.stream, (*tbound)[*ntp], MAX_TEXT);
+                h_p->wire.stream.tok_copy((*tbound)[*ntp], MAX_TEXT);
                 ps_lex_next(h_p->wire.sup);
-                if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, "+"))
-                    return diag::ct_sem_error(source::pos_new(lex::ts_line(&h_p->wire.stream), lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1),
+                if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("+"))
+                    return diag::ct_sem_error(source::pos_new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                         "a type parameter supports one trait bound", ps_path());
-                if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, "<")) {
+                if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("<")) {
                     if (self->gen->parse_trait_inst_args((*tbound)[*ntp], MAX_TEXT) < 0)
                         return -1;
                 }
             }
             *ntp = *ntp + 1;
-            if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ",")) {
+            if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(",")) {
                 ps_lex_next(h_p->wire.sup);
                 continue;
             }
@@ -3208,33 +3208,33 @@ impl ParseImplOps for ct_ParseImpl {
         *tparam_out = 0;
         *bound_out = "";
         *is_generic_out = 0;
-        if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, "<")) {
+        if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("<")) {
             /* Phase 34 (O1): L26-2 lifted — `pub T id<T>(T x)` is legal.
                Template body must live in a `.h.ct` header; the `.ct` import
                rule (only a .h.ct unit can be imported) already enforces the
                visibility contract, so no new diagnostic is needed. */
             ps_lex_next(h_p->wire.sup);
-            if (lex::ts_peek(&h_p->wire.stream) != T_ID)
+            if (h_p->wire.stream.peek() != T_ID)
                 return ps_fail(h_p->wire.sup, "expected a type parameter name");
             tparam = source::ct_scratch_alloc(TEXT_LIMIT);
             if (!tparam) return ps_fail(h_p->wire.sup, "out of memory");
-            snprintf(tparam, TEXT_LIMIT, "%.*s", lex::ts_text_len(&h_p->wire.stream),
-                     lex::ts_text_ptr(&h_p->wire.stream));
+            snprintf(tparam, TEXT_LIMIT, "%.*s", h_p->wire.stream.text_len(),
+                     h_p->wire.stream.text_ptr());
             ps_lex_next(h_p->wire.sup);
             /* Phase 28 (D28-1): one optional trait bound, written C++-style
                between the parameter and `>`: `T max2<T: Compare>(T a, T b)`.
                The trait is resolved and validated here, so the template body
                and every instance work from one checked spelling. */
-            if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ":")) {
+            if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(":")) {
                 const char *raw;
                 int bline, bcol, bi;
                 ps_lex_next(h_p->wire.sup);
-                if (lex::ts_peek(&h_p->wire.stream) != T_ID)
+                if (h_p->wire.stream.peek() != T_ID)
                     return ps_fail(h_p->wire.sup, "expected a trait name after ':'");
-                bline = lex::ts_line(&h_p->wire.stream);
-                bcol = lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1;
-                raw = source::ct_intern_len(lex::ts_text_ptr(&h_p->wire.stream),
-                                                   lex::ts_text_len(&h_p->wire.stream));
+                bline = h_p->wire.stream.line();
+                bcol = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
+                raw = source::ct_intern_len(h_p->wire.stream.text_ptr(),
+                                                   h_p->wire.stream.text_len());
                 if (!raw) return ps_fail(h_p->wire.sup, "out of memory");
                 ps_lex_next(h_p->wire.sup);
                 struct BareTable *w11_bares_40 = symbols::sym_bares(h_p->wire.sym);
@@ -3257,13 +3257,13 @@ impl ParseImplOps for ct_ParseImpl {
                         source::ct_scratch_fmt(
                             "trait '%s' cannot bound a type parameter", raw),
                         ps_path());
-                if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, "+"))
-                    return diag::ct_sem_error(source::pos_new(lex::ts_line(&h_p->wire.stream), lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1),
+                if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("+"))
+                    return diag::ct_sem_error(source::pos_new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                         "only one trait bound is supported", ps_path());
                 /* Phase 35 S4 (D35-4): `T: Iter<int>` names an instance. The
                    bound is stored under its encoded name, so the dispatch in a
                    bounded body finds the very row the impl filled. */
-                if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, "<")) {
+                if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("<")) {
                     char *bbuf;
                     if (bi < 0)
                         return ps_fail(h_p->wire.sup, "unknown trait in a generic bound");
@@ -3275,9 +3275,9 @@ impl ParseImplOps for ct_ParseImpl {
                     if (!bound) return ps_fail(h_p->wire.sup, "out of memory");
                 }
             }
-            if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ","))
+            if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(","))
                 return ps_fail(h_p->wire.sup, "only one type parameter is supported");
-            if (lex::ts_peek(&h_p->wire.stream) != T_PUNCT || !lex::ts_tok_is(&h_p->wire.stream, ">"))
+            if (h_p->wire.stream.peek() != T_PUNCT || !h_p->wire.stream.tok_is(">"))
                 return ps_fail(h_p->wire.sup, "expected '>' after the type parameter");
             ps_lex_next(h_p->wire.sup);
             is_generic = 1;
@@ -3305,7 +3305,7 @@ impl ParseImplOps for ct_ParseImpl {
         struct Parser *h_p = self->p;
         int fi;
 
-        if (!(lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ";")))
+        if (!(h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(";")))
             return 0;
         ps_lex_next(h_p->wire.sup);
         /* A template without a body cannot be monomorphised in this unit. */
@@ -3393,8 +3393,8 @@ impl ParseFuncOps for ct_ParseImpl {
                 if (!(*h_p->wire.arena->node(g)).text3) return ps_fail(h_p->wire.sup, "out of memory");
         }
         {
-            int dim_line = lex::ts_line(&h_p->wire.stream);
-            int dim_col = lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1;
+            int dim_line = h_p->wire.stream.line();
+            int dim_col = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
             if (h_p->wire.ex->slices.static_type->parse_array_dims(g) != 0) return -1;
             if ((*h_p->wire.arena->node(g)).text3[0]) {
             struct ParseCtx *w11_ctx_338 = symbols::sym_ctx(h_p->wire.sym);
@@ -3428,7 +3428,7 @@ impl ParseFuncOps for ct_ParseImpl {
         }
         if (attr >= 0) (*h_p->wire.arena->node(g)).attr = attr;
         if (ps_accept(h_p->wire.sup, "=")) {
-            if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, "{")) {
+            if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("{")) {
                 /* A keyword or message table is easily longer than the `text`
                    field, so the rewritten initialiser is copied into the arena
                    string pool; `aux = 1` records that and `num` holds the offset
@@ -3443,8 +3443,8 @@ impl ParseFuncOps for ct_ParseImpl {
                 {
                     /* SH-115: the same literal-item judgement as a local
                        declaration; the `{` keeps its own source position. */
-                    int bl = lex::ts_line(&h_p->wire.stream);
-                    int bc = lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1;
+                    int bl = h_p->wire.stream.line();
+                    int bc = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
                     if (ps_init_raw(h_p->wire.sup, &raw) != 0) return -1;
                     if (ps_raw_method_call(h_p->wire.sup, raw))
                         return diag::ct_sem_error(source::pos_new(bl, bc),
@@ -3515,8 +3515,8 @@ impl ParseFuncOps for ct_ParseImpl {
                     if (!*pat || *pcap < *nargs + 1)
                         return ps_fail(h_p->wire.sup, "a generic struct has too many type arguments");
                     {
-                        int aline = lex::ts_line(&h_p->wire.stream);
-                        int acol = lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1;
+                        int aline = h_p->wire.stream.line();
+                        int acol = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
                         int l4line = 0, l4col = 0, deep = 0, badp = 0;
 
                         if (h_p->parse_pat_arg((*pat)[*nargs], MAX_TEXT, 0,
@@ -3561,13 +3561,13 @@ impl ParseFuncOps for ct_ParseImpl {
                                 ps_path());
                     }
                     *nargs = *nargs + 1;
-                    if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ",")) {
+                    if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(",")) {
                         ps_lex_next(h_p->wire.sup);
                         continue;
                     }
                     break;
                 }
-                if (!(lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ">")))
+                if (!(h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(">")))
                     return ps_fail(h_p->wire.sup, "expected '>' after the type arguments");
                 ps_lex_next(h_p->wire.sup);
 
@@ -3579,13 +3579,13 @@ impl ParseFuncOps for ct_ParseImpl {
         const char *ruse;
 
         *ti = -1;
-        if ((*use)[0] || lex::ts_peek(&h_p->wire.stream) != T_ID
-            || !lex::ts_tok_is(&h_p->wire.stream, "use")) return 0;
+        if ((*use)[0] || h_p->wire.stream.peek() != T_ID
+            || !h_p->wire.stream.tok_is("use")) return 0;
                 ps_lex_next(h_p->wire.sup);
-                if (lex::ts_peek(&h_p->wire.stream) != T_ID)
+                if (h_p->wire.stream.peek() != T_ID)
                     return ps_fail(h_p->wire.sup, "expected a trait name after 'use'");
-                *use = source::ct_intern_len(lex::ts_text_ptr(&h_p->wire.stream),
-                                                   lex::ts_text_len(&h_p->wire.stream));
+                *use = source::ct_intern_len(h_p->wire.stream.text_ptr(),
+                                                   h_p->wire.stream.text_len());
                 if (!*use) return ps_fail(h_p->wire.sup, "out of memory");
                 struct BareTable *w11_bares_41 = symbols::sym_bares(h_p->wire.sym);
                 ruse = w11_bares_41->resolve_type_text((*use));
@@ -3601,7 +3601,7 @@ impl ParseFuncOps for ct_ParseImpl {
                    only in the one-to-one shape `impl<T> MyVec<T> use Iter<T>`. The
                    row is created per instance (S5a), so the impl keeps the symbolic
                    spelling and the emitter binds it when the struct instance binds. */
-                if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, "<")) {
+                if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("<")) {
                     char *full = 0;
                     int fcap = 0;
                     const char *targ;
@@ -3609,15 +3609,15 @@ impl ParseFuncOps for ct_ParseImpl {
 
                     ps_lex_next(h_p->wire.sup);
                     for (;;) {
-                        if (lex::ts_peek(&h_p->wire.stream) != T_ID)
+                        if (h_p->wire.stream.peek() != T_ID)
                             return ps_fail(h_p->wire.sup, "expected a type argument");
-                        targ = source::ct_intern_len(lex::ts_text_ptr(&h_p->wire.stream),
-                                                            lex::ts_text_len(&h_p->wire.stream));
+                        targ = source::ct_intern_len(h_p->wire.stream.text_ptr(),
+                                                            h_p->wire.stream.text_len());
                         if (!targ) return ps_fail(h_p->wire.sup, "out of memory");
                         if (na >= nt || strcmp(targ, tn[na]) != 0) bad = 1;
                         na++;
                         ps_lex_next(h_p->wire.sup);
-                        if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ",")) {
+                        if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(",")) {
                             ps_lex_next(h_p->wire.sup);
                             continue;
                         }
@@ -3664,56 +3664,56 @@ impl ParseFuncOps for ct_ParseImpl {
             tn = symbols::ct_rows_reserve(tn, tcap, nt + 1, &tcap);
             if (!tn || tcap < nt + 1)
                 return ps_fail(h_p->wire.sup, "a generic struct has too many type parameters");
-            if (lex::ts_peek(&h_p->wire.stream) != T_ID)
+            if (h_p->wire.stream.peek() != T_ID)
                 return ps_fail(h_p->wire.sup, "expected a type parameter name");
-            lex::ts_tok_copy(&h_p->wire.stream, tn[nt], MAX_TEXT);
+            h_p->wire.stream.tok_copy(tn[nt], MAX_TEXT);
             nt++;
             ps_lex_next(h_p->wire.sup);
             /* Phase 33 O1 (L33-2): the bound belongs to the struct
                declaration; repeating it here would create a second source
                of truth (D33-3). The message names both what was repeated
                and where the repeat sits. */
-            if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ":")) {
+            if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(":")) {
                 const char *braw;
                 int bl, bc;
                 ps_lex_next(h_p->wire.sup);
-                if (lex::ts_peek(&h_p->wire.stream) != T_ID)
+                if (h_p->wire.stream.peek() != T_ID)
                     return ps_fail(h_p->wire.sup, "expected a trait name after ':'");
-                bl = lex::ts_line(&h_p->wire.stream);
-                bc = lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1;
-                braw = source::ct_intern_len(lex::ts_text_ptr(&h_p->wire.stream),
-                                                    lex::ts_text_len(&h_p->wire.stream));
+                bl = h_p->wire.stream.line();
+                bc = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
+                braw = source::ct_intern_len(h_p->wire.stream.text_ptr(),
+                                                    h_p->wire.stream.text_len());
                 if (!braw) return ps_fail(h_p->wire.sup, "out of memory");
                 return diag::ct_sem_error(source::pos_new(bl, bc), source::ct_scratch_fmt(
                     "impl type parameter '%s' cannot repeat the bound '%s'",
                     tn[nt - 1], braw), ps_path());
             }
-            if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ",")) {
+            if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(",")) {
                 ps_lex_next(h_p->wire.sup);
                 continue;
             }
             break;
         }
-        if (!(lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ">")))
+        if (!(h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(">")))
             return ps_fail(h_p->wire.sup, "expected '>' after the type parameters");
         ps_lex_next(h_p->wire.sup);
-        if (lex::ts_peek(&h_p->wire.stream) != T_ID)
+        if (h_p->wire.stream.peek() != T_ID)
             return ps_fail(h_p->wire.sup, "expected a struct name");
-        tmpl = source::ct_intern_len(lex::ts_text_ptr(&h_p->wire.stream),
-                                            lex::ts_text_len(&h_p->wire.stream));
+        tmpl = source::ct_intern_len(h_p->wire.stream.text_ptr(),
+                                            h_p->wire.stream.text_len());
         if (!tmpl) return ps_fail(h_p->wire.sup, "out of memory");
         ps_lex_next(h_p->wire.sup);
         /* P36 S1a: `impl<T> Drop for Box<T>` -- the built-in trait name comes
            first, then `for`, then the struct and its type arguments. The
            built-in `Drop`/`Handback` need no trait lookup; everything else
            must resolve. */
-        if (lex::ts_peek(&h_p->wire.stream) == T_ID && lex::ts_tok_is(&h_p->wire.stream, "for")) {
+        if (h_p->wire.stream.peek() == T_ID && h_p->wire.stream.tok_is("for")) {
             const char *tname = tmpl;
             ps_lex_next(h_p->wire.sup);
-            if (lex::ts_peek(&h_p->wire.stream) != T_ID)
+            if (h_p->wire.stream.peek() != T_ID)
                 return ps_fail(h_p->wire.sup, "expected a struct name after 'for'");
-            tmpl = source::ct_intern_len(lex::ts_text_ptr(&h_p->wire.stream),
-                                                lex::ts_text_len(&h_p->wire.stream));
+            tmpl = source::ct_intern_len(h_p->wire.stream.text_ptr(),
+                                                h_p->wire.stream.text_len());
             if (!tmpl) return ps_fail(h_p->wire.sup, "out of memory");
             ps_lex_next(h_p->wire.sup);
             if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0) {
@@ -3878,11 +3878,11 @@ impl ParseBodyOps for ct_ParseBody {
         const char *src;
         int line, curline, i, ls, j, end, after, len, off, n, atbol;
 
-        src = lex::ts_src(&h_p->wire.stream);
-        line = lex::ts_line(&h_p->wire.stream);
-        if (lex::ts_tokstart(&h_p->wire.stream) != lex::ts_lstart(&h_p->wire.stream))
+        src = h_p->wire.stream.src();
+        line = h_p->wire.stream.line();
+        if (h_p->wire.stream.tokstart() != h_p->wire.stream.lstart())
             return ps_fail_at(h_p->wire.sup, line, "#ct-raw must start at column 1");
-        i = lex::ts_pos(&h_p->wire.stream);
+        i = h_p->wire.stream.pos();
         if (src[i] != '\n')
             return ps_fail_at(h_p->wire.sup, line, "unclosed #ct-raw (expected #ct-endraw)");
         i = i + 1;
@@ -3916,18 +3916,18 @@ impl ParseBodyOps for ct_ParseBody {
         (*h_p->wire.arena->node(n)).num = off;
         (*h_p->wire.arena->node(n)).a = len;
         /* resume lexing on the line after the marker */
-        lex::ts_set_line(&h_p->wire.stream, curline);
-        lex::ts_set_pos(&h_p->wire.stream, after);
-        lex::ts_set_bol(&h_p->wire.stream, 1);
+        h_p->wire.stream.set_line(curline);
+        h_p->wire.stream.set_pos(after);
+        h_p->wire.stream.set_bol(1);
         ps_lex_next(h_p->wire.sup);
         return n;
     }
     int parser_record_use_clause(int is_union, const char *name, const char *qname, int brace_line, int brace_col)
     {
         struct Parser *h_p = self->p;
-        if (is_union && lex::ts_peek(&h_p->wire.stream) == T_ID && lex::ts_tok_is(&h_p->wire.stream, "use"))
+        if (is_union && h_p->wire.stream.peek() == T_ID && h_p->wire.stream.tok_is("use"))
             return ps_fail(h_p->wire.sup, "a union cannot use a trait");
-        if (!is_union && lex::ts_peek(&h_p->wire.stream) == T_ID && lex::ts_tok_is(&h_p->wire.stream, "use")) {
+        if (!is_union && h_p->wire.stream.peek() == T_ID && h_p->wire.stream.tok_is("use")) {
             ps_lex_next(h_p->wire.sup);
             struct AdtTable *w11_adt_203 = symbols::sym_adt(h_p->wire.sym);
             if (qname[0] && self->parser_parse_use_list(w11_adt_203->find_struct(qname)) != 0) return -1;
@@ -4132,28 +4132,28 @@ impl ParseBodyOps for ct_ParseBody {
         const char *stext_ptr; int stext_len;
         (void)h_p;
 
-        if (lex::ts_peek(&h_p->wire.stream) != T_ID) return 0;
-        if (!lex::ts_tok_is(&h_p->wire.stream, "struct") && !lex::ts_tok_is(&h_p->wire.stream, "union")) return 0;
-        sp = lex::ts_pos(&h_p->wire.stream);
-        sbol = lex::ts_bol(&h_p->wire.stream);
-        stok = lex::ts_peek(&h_p->wire.stream);
-        snum = lex::ts_toknum(&h_p->wire.stream);
-        sline = lex::ts_cur_line(&h_p->wire.stream);
-        stokline = lex::ts_line(&h_p->wire.stream);
-        sstart = lex::ts_tokstart(&h_p->wire.stream);
-        slstart = lex::ts_lstart(&h_p->wire.stream);
-        stext_ptr = lex::ts_text_ptr(&h_p->wire.stream); stext_len = lex::ts_text_len(&h_p->wire.stream);
+        if (h_p->wire.stream.peek() != T_ID) return 0;
+        if (!h_p->wire.stream.tok_is("struct") && !h_p->wire.stream.tok_is("union")) return 0;
+        sp = h_p->wire.stream.pos();
+        sbol = h_p->wire.stream.bol();
+        stok = h_p->wire.stream.peek();
+        snum = h_p->wire.stream.toknum();
+        sline = h_p->wire.stream.cur_line();
+        stokline = h_p->wire.stream.line();
+        sstart = h_p->wire.stream.tokstart();
+        slstart = h_p->wire.stream.lstart();
+        stext_ptr = h_p->wire.stream.text_ptr(); stext_len = h_p->wire.stream.text_len();
         ps_lex_next(h_p->wire.sup);
-        r = (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, "{"));
-        lex::ts_set_pos(&h_p->wire.stream, sp);
-        lex::ts_set_bol(&h_p->wire.stream, sbol);
-        lex::ts_set_tok(&h_p->wire.stream, stok);
-        lex::ts_set_toknum(&h_p->wire.stream, snum);
-        lex::ts_set_line(&h_p->wire.stream, sline);
-        lex::ts_set_tokline(&h_p->wire.stream, stokline);
-        lex::ts_set_tokstart(&h_p->wire.stream, sstart);
-        lex::ts_set_lstart(&h_p->wire.stream, slstart);
-        lex::ts_set_tokstr_ptr(&h_p->wire.stream, stext_ptr); lex::ts_set_tokstr_len(&h_p->wire.stream, stext_len);
+        r = (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("{"));
+        h_p->wire.stream.set_pos(sp);
+        h_p->wire.stream.set_bol(sbol);
+        h_p->wire.stream.set_tok(stok);
+        h_p->wire.stream.set_toknum(snum);
+        h_p->wire.stream.set_line(sline);
+        h_p->wire.stream.set_tokline(stokline);
+        h_p->wire.stream.set_tokstart(sstart);
+        h_p->wire.stream.set_lstart(slstart);
+        h_p->wire.stream.set_tokstr_ptr(stext_ptr); h_p->wire.stream.set_tokstr_len(stext_len);
         return r;
     }
     int parser_register_field(int m)
@@ -4267,14 +4267,14 @@ impl ParseBodyOps for ct_ParseBody {
 
         m = ps_new_node(h_p->wire.sup, N_FIELD);
         if (m < 0) return -1;
-        (*h_p->wire.arena->node(m)).text = source::ct_intern_len(lex::ts_text_ptr(&h_p->wire.stream), lex::ts_text_len(&h_p->wire.stream));
+        (*h_p->wire.arena->node(m)).text = source::ct_intern_len(h_p->wire.stream.text_ptr(), h_p->wire.stream.text_len());
         if (!(*h_p->wire.arena->node(m)).text) return ps_fail(h_p->wire.sup, "out of memory");
         (*h_p->wire.arena->node(m)).aux = 2;
         ps_lex_next(h_p->wire.sup);
         if (h_p->parse_record_body(m, 0) != 0) return -1;
         if ((*h_p->wire.arena->node(m)).a < 0)
             return ps_fail(h_p->wire.sup, "an anonymous record needs a member");
-        if (lex::ts_peek(&h_p->wire.stream) == T_ID)
+        if (h_p->wire.stream.peek() == T_ID)
             return ps_fail(h_p->wire.sup, "an anonymous record member cannot have a name; tag the record instead");
         if (ps_expect(h_p->wire.sup, ";") != 0) return -1;
         return m;
@@ -4295,7 +4295,7 @@ impl ParseFieldOps for ct_ParseBody {
         if (self->parser_record_body_ahead()) return self->parser_parse_anon_member();
         {
             int fpub = 0;
-            if (lex::ts_peek(&h_p->wire.stream) == T_ID && lex::ts_tok_is(&h_p->wire.stream, "pub")) {
+            if (h_p->wire.stream.peek() == T_ID && h_p->wire.stream.tok_is("pub")) {
                 fpub = 1;
                 ps_lex_next(h_p->wire.sup);
             }
@@ -4316,7 +4316,7 @@ impl ParseFieldOps for ct_ParseBody {
                 if (strncmp(fb, "struct ", 7) == 0) fb += 7;
                 while (*fb == ' ' || *fb == '\t') fb++;
                 if (strcmp(fb, "Str") == 0 || strcmp(fb, "U16Str") == 0)
-                    return diag::ct_sem_error(source::pos_new(lex::ts_line(&h_p->wire.stream), lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1),
+                    return diag::ct_sem_error(source::pos_new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                         "a borrowed 'Str' view cannot be a struct field; store an owning 'String' and call as_str() at the use site",
                         ps_path());
             }
@@ -4337,12 +4337,12 @@ impl ParseFieldOps for ct_ParseBody {
             if (expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state) {
                 name = source::ct_intern(expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_name);
                 if (!name) return ps_fail(h_p->wire.sup, "out of memory");
-            } else if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ":")) {
+            } else if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(":")) {
                 name = "";
             } else {
                 if (count > 0) {
                     const char *t2;
-                    while (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, "*")) {
+                    while (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("*")) {
                         stars++;
                         ps_lex_next(h_p->wire.sup);
                     }
@@ -4354,13 +4354,13 @@ impl ParseFieldOps for ct_ParseBody {
                     }
                     typebuf = t2;
                 }
-                if (lex::ts_peek(&h_p->wire.stream) != T_ID) return ps_fail(h_p->wire.sup, "expected a field name");
-                h_p->state.field_col = lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1;
+                if (h_p->wire.stream.peek() != T_ID) return ps_fail(h_p->wire.sup, "expected a field name");
+                h_p->state.field_col = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
                 /* LANG-51 / D-037: an opaque exported type cannot be embedded
                    by value in any struct (exported or not). */
-                if (ps_opaque_value_check(h_p->wire.sup, typebuf, source::pos_new(lex::ts_line(&h_p->wire.stream), h_p->state.field_col)) != 0) return -1;
-                name = source::ct_intern_len(lex::ts_text_ptr(&h_p->wire.stream),
-                                                    lex::ts_text_len(&h_p->wire.stream));
+                if (ps_opaque_value_check(h_p->wire.sup, typebuf, source::pos_new(h_p->wire.stream.line(), h_p->state.field_col)) != 0) return -1;
+                name = source::ct_intern_len(h_p->wire.stream.text_ptr(),
+                                                    h_p->wire.stream.text_len());
                 if (!name) return ps_fail(h_p->wire.sup, "out of memory");
                 if (ps_decl_name_check(h_p->wire.sup, name) != 0) return -1;
                 ps_lex_next(h_p->wire.sup);
@@ -4382,7 +4382,7 @@ impl ParseFieldOps for ct_ParseBody {
             ar = ps_attr_pool(h_p->wire.sup, &ao);
             if (ar < 0) return -1;
             if (ao >= 0) (*h_p->wire.arena->node(m)).attr = ao;
-            if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ":")) {
+            if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(":")) {
                 if ((*h_p->wire.arena->node(m)).text3[0])
                     return ps_fail(h_p->wire.sup, "a bit-field cannot be an array");
                 /* C wants an integer; a pointer or a record spelled out here is
@@ -4391,7 +4391,7 @@ impl ParseFieldOps for ct_ParseBody {
                     || strncmp(typebuf, "union ", 6) == 0)
                     return ps_fail(h_p->wire.sup, "a bit-field must have an integer type");
                 ps_lex_next(h_p->wire.sup);
-                if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ";"))
+                if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(";"))
                     return ps_fail(h_p->wire.sup, "expected a bit-field width");
                 w = h_p->wire.ex->parse_expr();
                 if (w < 0) return -1;
@@ -4407,7 +4407,7 @@ impl ParseFieldOps for ct_ParseBody {
             else (*h_p->wire.arena->node(tail)).next = m;
             tail = m;
             count++;
-            if (!(lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ","))) break;
+            if (!(h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(","))) break;
             if (expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state) return ps_fail(h_p->wire.sup, "a function pointer declares one name");
             ps_lex_next(h_p->wire.sup);
             expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state = 0;
@@ -4429,18 +4429,18 @@ impl ParseFieldOps for ct_ParseBody {
         (void)h_p;
         if (sindex < 0) return ps_fail(h_p->wire.sup, "unknown struct in 'use'");
         for (;;) {
-            if (lex::ts_peek(&h_p->wire.stream) != T_ID) return ps_fail(h_p->wire.sup, "expected a trait name");
+            if (h_p->wire.stream.peek() != T_ID) return ps_fail(h_p->wire.sup, "expected a trait name");
             struct BareTable *w11_bares_51 = symbols::sym_bares(h_p->wire.sym);
-            tname = w11_bares_51->resolve_type_text(source::ct_intern_len(lex::ts_text_ptr(&h_p->wire.stream), lex::ts_text_len(&h_p->wire.stream)));
+            tname = w11_bares_51->resolve_type_text(source::ct_intern_len(h_p->wire.stream.text_ptr(), h_p->wire.stream.text_len()));
             if (!tname) return ps_fail(h_p->wire.sup, "out of memory");
             struct AliasTable *w11_aliases_285 = symbols::sym_aliases(h_p->wire.sym)->table;
         
             uti = w11_aliases_285->find_trait(tname);
             if (uti >= 0 && symbols::sym_adt(h_p->wire.sym)->traits[uti].is_static)
-                return diag::ct_sem_error(source::pos_new(lex::ts_line(&h_p->wire.stream), lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1),
+                return diag::ct_sem_error(source::pos_new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                     "a static trait cannot be adopted", ps_path());
             ps_lex_next(h_p->wire.sup);
-            if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, "<")) {
+            if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("<")) {
                 char *tnbuf = source::ct_scratch_alloc(TEXT_LIMIT);
                 if (!tnbuf) return ps_fail(h_p->wire.sup, "out of memory");
                 snprintf(tnbuf, TEXT_LIMIT, "%s", tname);
@@ -4469,7 +4469,7 @@ impl ParseFieldOps for ct_ParseBody {
                     return ps_fail(h_p->wire.sup, "out of memory");
                 w11_adt_288->struct_at(sindex)->nuse++;
             }
-            if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ",")) {
+            if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(",")) {
                 ps_lex_next(h_p->wire.sup);
                 continue;
             }
@@ -4493,18 +4493,18 @@ impl ParseOps for Parser {
 
         out[0] = 0;
         for (;;) {
-            int txl = lex::ts_text_len(&self->wire.stream);
-            int tl = lex::ts_line(&self->wire.stream);
-            int tc = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
+            int txl = self->wire.stream.text_len();
+            int tl = self->wire.stream.line();
+            int tc = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
 
-            if (lex::ts_peek(&self->wire.stream) == T_ID) {
-                if (lex::ts_tok_is(&self->wire.stream, "_")) *bad = 1;
+            if (self->wire.stream.peek() == T_ID) {
+                if (self->wire.stream.tok_is("_")) *bad = 1;
                 if (n + txl + 1 >= cap)
                     return ps_fail(self->wire.sup, "an impl pattern is too long");
-                lex::ts_tok_copy(&self->wire.stream, out + n, cap - n);
+                self->wire.stream.tok_copy(out + n, cap - n);
                 n += txl;
                 ps_lex_next(self->wire.sup);
-            } else if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "<")) {
+            } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("<")) {
                 depth++;
                 /* depth counts the `Box` layers below the impl's own template:
                    depth 4 (five `Box`) stays legal, depth 5 (six) reports
@@ -4518,7 +4518,7 @@ impl ParseOps for Parser {
                     return ps_fail(self->wire.sup, "an impl pattern is too long");
                 n += snprintf(out + n, (size_t)(cap - n), "<");
                 ps_lex_next(self->wire.sup);
-            } else if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ">>")) {
+            } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(">>")) {
                 /* D29-2: the lexer keeps `>>` as one token. Two open layers
                    spend both characters; one open layer spends the first and
                    leaves the rewritten `>` for the caller's own list. */
@@ -4534,22 +4534,22 @@ impl ParseOps for Parser {
                     if (n + 2 >= cap)
                         return ps_fail(self->wire.sup, "an impl pattern is too long");
                     n += snprintf(out + n, (size_t)(cap - n), ">");
-                    lex::ts_set_tokstr_ptr(&self->wire.stream, lex::ts_src(&self->wire.stream) + lex::ts_tokstart(&self->wire.stream) + 1);
-                    lex::ts_set_tokstr_len(&self->wire.stream, 1);
-                    lex::ts_set_tokstart(&self->wire.stream, lex::ts_tokstart(&self->wire.stream) + 1);
+                    self->wire.stream.set_tokstr_ptr(self->wire.stream.src() + self->wire.stream.tokstart() + 1);
+                    self->wire.stream.set_tokstr_len(1);
+                    self->wire.stream.set_tokstart(self->wire.stream.tokstart() + 1);
                     break;
                 } else {
                     break;
                 }
-            } else if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ">")) {
+            } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(">")) {
                 if (depth == 0) break;
                 depth--;
                 n += snprintf(out + n, (size_t)(cap - n), ">");
                 ps_lex_next(self->wire.sup);
                 if (depth == 0) break;
-            } else if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ",") && depth == 0) {
+            } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(",") && depth == 0) {
                 break;
-            } else if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "*")) {
+            } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("*")) {
                 /* A concrete pointer argument (`Map<char *, V>`) stays legal;
                    the unsupported *suffix on a type parameter* is detected by
                    the caller once the whole spelling is known (L33-5). */
@@ -4557,25 +4557,25 @@ impl ParseOps for Parser {
                     return ps_fail(self->wire.sup, "an impl pattern is too long");
                 n += snprintf(out + n, (size_t)(cap - n), "*");
                 ps_lex_next(self->wire.sup);
-            } else if (lex::ts_peek(&self->wire.stream) == T_PUNCT
-                       && (lex::ts_tok_is(&self->wire.stream, "[") || lex::ts_tok_is(&self->wire.stream, "]")
-                           || lex::ts_tok_is(&self->wire.stream, "(") || lex::ts_tok_is(&self->wire.stream, ")")
-                           || lex::ts_tok_is(&self->wire.stream, "&"))) {
+            } else if (self->wire.stream.peek() == T_PUNCT
+                       && (self->wire.stream.tok_is("[") || self->wire.stream.tok_is("]")
+                           || self->wire.stream.tok_is("(") || self->wire.stream.tok_is(")")
+                           || self->wire.stream.tok_is("&"))) {
                 *bad = 1;
                 if (n + txl + 1 >= cap)
                     return ps_fail(self->wire.sup, "an impl pattern is too long");
-                lex::ts_tok_copy(&self->wire.stream, out + n, cap - n);
+                self->wire.stream.tok_copy(out + n, cap - n);
                 n += txl;
                 ps_lex_next(self->wire.sup);
-            } else if (lex::ts_peek(&self->wire.stream) == T_NUM) {
+            } else if (self->wire.stream.peek() == T_NUM) {
                 /* An integer literal has no token text; the spelling is rebuilt
                    from the value and the suffix. */
                 *bad = 1;
                 if (n + 32 >= cap)
                     return ps_fail(self->wire.sup, "an impl pattern is too long");
                 n += snprintf(out + n, (size_t)(cap - n), "%ld%.*s",
-                              lex::ts_toknum(&self->wire.stream), lex::ts_suffix_len(&self->wire.stream),
-                              lex::ts_suffix_ptr(&self->wire.stream));
+                              self->wire.stream.toknum(), self->wire.stream.suffix_len(),
+                              self->wire.stream.suffix_ptr());
                 ps_lex_next(self->wire.sup);
             } else {
                 return ps_fail(self->wire.sup, "expected a type in the impl pattern");
@@ -4603,91 +4603,91 @@ impl ParseOps for Parser {
            prologue loop below records the unit's `#include` headers. */
         ps_map_sig_begin(self->wire.sup, self->scratch.unit_is_map);
         ps_lex_next(self->wire.sup);
-        while (lex::ts_peek(&self->wire.stream) != T_EOF) {
-            if (lex::ts_peek(&self->wire.stream) == T_PP) {
-                if (lex::ts_trunc(&self->wire.stream))
-                    return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), 1),
+        while (self->wire.stream.peek() != T_EOF) {
+            if (self->wire.stream.peek() == T_PP) {
+                if (self->wire.stream.trunc())
+                    return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), 1),
                         "preprocessor line exceeds 65536 bytes; split it or move it to a header",
                         ps_path());
                 /* SH-124: the include set is the evidence a cast can name a
                    standard header typedef (`(time_t)`, `(clock_t)`). It used to
                    be recorded for `.m.ct` signatures only; a cast is judged in
                    any unit, so every unit records its prologue. */
-                if (lex::ts_tok_prefix(&self->wire.stream, "#include"))
-                    ps_map_include(self->wire.sup, lex::ts_tok_cstr(&self->wire.stream));
+                if (self->wire.stream.tok_prefix("#include"))
+                    ps_map_include(self->wire.sup, self->wire.stream.tok_cstr());
                 if (self->state.c_strict && !self->scratch.unit_is_map
-                    && pp_is(lex::ts_tok_cstr(&self->wire.stream), "#ct-raw"))
-                    return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), 1),
+                    && pp_is(self->wire.stream.tok_cstr(), "#ct-raw"))
+                    return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), 1),
                         "a strict C boundary forbids #ct-raw", ps_path());
                 if (self->state.c_strict && !self->scratch.unit_is_map
-                    && lex::ts_tok_prefix(&self->wire.stream, "#define")) {
+                    && self->wire.stream.tok_prefix("#define")) {
                     /* A function-like macro (`#define F(x) ...`) can drag
                        arbitrary C in through its expansion; only object-like
                        constants stay. C requires `(` right after the name. */
-                    const char *d = lex::ts_text_ptr(&self->wire.stream) + 7;
-                    const char *dend = lex::ts_text_ptr(&self->wire.stream) + lex::ts_text_len(&self->wire.stream);
+                    const char *d = self->wire.stream.text_ptr() + 7;
+                    const char *dend = self->wire.stream.text_ptr() + self->wire.stream.text_len();
                     while (d < dend && (*d == ' ' || *d == '\t')) d++;
                     while (d < dend && ((*d >= 'a' && *d <= 'z') || (*d >= 'A' && *d <= 'Z')
                            || (*d >= '0' && *d <= '9') || *d == '_')) d++;
                     if (d < dend && *d == '(')
-                        return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), 1),
+                        return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), 1),
                             "a strict C boundary forbids function-like '#define';"
                             " use an object-like macro or <base>.shim.h",
                             ps_path());
                 }
                 if (self->state.c_strict && !self->scratch.unit_is_map
-                    && lex::ts_tok_prefix(&self->wire.stream, "#include")) {
-                    const char *t = lex::ts_text_ptr(&self->wire.stream) + 8;
-                    int tlen = lex::ts_text_len(&self->wire.stream) - 8;
+                    && self->wire.stream.tok_prefix("#include")) {
+                    const char *t = self->wire.stream.text_ptr() + 8;
+                    int tlen = self->wire.stream.text_len() - 8;
                     const char *want;
                     while (tlen > 0 && (*t == ' ' || *t == '\t')) { t++; tlen--; }
                     want = source::ct_internf("\"%s.shim.h\"", self->state.c_base);
                     if (!want) return ps_fail(self->wire.sup, "out of memory");
                     if (tlen != (int)strlen(want) || memcmp(t, want, (size_t)tlen) != 0)
-                        return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), 1),
+                        return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), 1),
                             "a strict C boundary forbids '#include';"
                             " use .m.ct or <base>.shim.h",
                             ps_path());
                 }
                 if (self->scratch.unit_is_map
-                    && lex::ts_tok_prefix(&self->wire.stream, "#define")) {
+                    && self->wire.stream.tok_prefix("#define")) {
                     /* A mapping unit is the C boundary, but a function-like
                        macro would let a consumer pull arbitrary C in through
                        expansion; object-like constants stay (D65-4). */
-                    const char *d = lex::ts_text_ptr(&self->wire.stream) + 7;
-                    const char *dend = lex::ts_text_ptr(&self->wire.stream) + lex::ts_text_len(&self->wire.stream);
+                    const char *d = self->wire.stream.text_ptr() + 7;
+                    const char *dend = self->wire.stream.text_ptr() + self->wire.stream.text_len();
                     while (d < dend && (*d == ' ' || *d == '\t')) d++;
                     while (d < dend && ((*d >= 'a' && *d <= 'z') || (*d >= 'A' && *d <= 'Z')
                            || (*d >= '0' && *d <= '9') || *d == '_')) d++;
                     if (d < dend && *d == '(')
-                        return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), 1),
+                        return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), 1),
                             "a strict .m.ct allows #include and object-like macros only",
                             ps_path());
                 }
                 if (self->scratch.unit_is_map
-                    && !(lex::ts_tok_prefix(&self->wire.stream, "#include")
-                         || lex::ts_tok_prefix(&self->wire.stream, "#define")))
-                    return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), 1),
+                    && !(self->wire.stream.tok_prefix("#include")
+                         || self->wire.stream.tok_prefix("#define")))
+                    return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), 1),
                         "a .m.ct unit allows only #include and #define in its prologue;"
                         " put the C implementation in <base>.shim.h",
                         ps_path());
-                if (pp_is(lex::ts_tok_cstr(&self->wire.stream), "#ct-raw")) {
+                if (pp_is(self->wire.stream.tok_cstr(), "#ct-raw")) {
                     n = self->slices.body->raw_text_node();
                     if (n < 0) return -1;
                     if (self->decl->append_node(prog, n) != 0) return -1;
                     continue;
                 }
-                if (pp_is(lex::ts_tok_cstr(&self->wire.stream), "#ct-endraw"))
-                    return ps_fail_at(self->wire.sup, lex::ts_line(&self->wire.stream), "#ct-endraw without #ct-raw");
+                if (pp_is(self->wire.stream.tok_cstr(), "#ct-endraw"))
+                    return ps_fail_at(self->wire.sup, self->wire.stream.line(), "#ct-endraw without #ct-raw");
                 n = ps_new_node(self->wire.sup, N_PP);
                 if (n < 0) return -1;
-                (*self->wire.arena->node(n)).text = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream), lex::ts_text_len(&self->wire.stream));
+                (*self->wire.arena->node(n)).text = source::ct_intern_len(self->wire.stream.text_ptr(), self->wire.stream.text_len());
                 if (!(*self->wire.arena->node(n)).text) return ps_fail(self->wire.sup, "out of memory");
                 if (self->decl->append_node(prog, n) != 0) return -1;
                 ps_lex_next(self->wire.sup);
                 continue;
             }
-            if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "import")) {
+            if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("import")) {
                 /* Imports are the unit's leading declarations. Accepting one
                    here would drop it from `scan_imports` and leave a symbol
                    that never resolves, so name the move instead (SH-57). */
@@ -4707,18 +4707,18 @@ impl ParseOps for Parser {
                 if (self->decl->skip_import() != 0) return -1;
                 continue;
             }
-            if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "namespace")) {
+            if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("namespace")) {
                 if (self->decl->parse_namespace(prog) != 0) return -1;
                 self->state.seen_decl = 1;
                 continue;
             }
             /* Phase 38: a defer block has no file-scope meaning; diagnose it
                here instead of letting `top_decl` report a missing type. */
-            if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "defer")) {
-                const char *p = lex::ts_src(&self->wire.stream) + lex::ts_tokstart(&self->wire.stream) + 5;
+            if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("defer")) {
+                const char *p = self->wire.stream.src() + self->wire.stream.tokstart() + 5;
                 while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
                 if (*p == '{')
-                    return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
+                    return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                         "defer is only allowed inside a function", ps_path());
             }
             n = self->decl->top_decl(0);
@@ -4759,12 +4759,12 @@ impl ParseOps for Parser {
            declaration's and must not leak into a later one */
         lead = self->scratch.pending_attr ? self->scratch.pending_attr - 1 : -1;
         self->scratch.pending_attr = 0;
-        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "errdefer")
+        if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("errdefer")
             && self->wire.st->slices.defer->errdefer_ahead())
-            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), 1),
+            return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), 1),
                 "errdefer is not allowed here", ps_path());
-        func_line = lex::ts_line(&self->wire.stream);
-        func_col = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
+        func_line = self->wire.stream.line();
+        func_col = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
         expr_type_spelling(self->wire.ex->slices.type_parse)->saw_atomic = 0;
         if (self->wire.ex->slices.type_parse->parse_type_text(&ret) != 0) return -1;
         /* P-7.2: `T[] name(` is a function returning a slice (a view the
@@ -4787,9 +4787,9 @@ impl ParseOps for Parser {
             name = source::ct_intern(expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_name);
             if (!name) return ps_fail(self->wire.sup, "out of memory");
         } else {
-            if (lex::ts_peek(&self->wire.stream) != T_ID) return ps_fail(self->wire.sup, "expected a name");
-            name = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
-                                                lex::ts_text_len(&self->wire.stream));
+            if (self->wire.stream.peek() != T_ID) return ps_fail(self->wire.sup, "expected a name");
+            name = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                                self->wire.stream.text_len());
             if (!name) return ps_fail(self->wire.sup, "out of memory");
             ps_lex_next(self->wire.sup);
         }
@@ -4800,7 +4800,7 @@ impl ParseOps for Parser {
            `T id<T>(T x)`. The template is parsed in place; instances are
            monomorphised at the call site (D26-1/D26-2). */
         if (self->slices.imp->pfun_tparams(&tparam, &bound, &is_generic, &ret) != 0) return -1;
-        if (lex::ts_peek(&self->wire.stream) != T_PUNCT || !lex::ts_tok_is(&self->wire.stream, "(")) {
+        if (self->wire.stream.peek() != T_PUNCT || !self->wire.stream.tok_is("(")) {
             return self->slices.imp->pfun_global_var(ret, name, ret_slice, is_extern, is_static,
                                    is_pub, func_line, func_col, lead);
         }
@@ -5005,14 +5005,14 @@ impl ParseParamsOps for Parser {
         first = 0;
         tail = 0;
         if (ps_expect(self->wire.sup, "(") != 0) return -1;
-        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ")")) {
+        if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(")")) {
             ps_lex_next(self->wire.sup);
             return 0;
         }
         for (;;) {
             /* `...` closes the list: C requires at least one named parameter
                before it, and it is not a parameter of its own */
-            if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "...")) {
+            if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("...")) {
                 /* D-035 D3.2: an instance method always has the implicit
                    `self` parameter (`void *self` in the emitted C), so its
                    list may be `(...)`; a free function / `static` method has
@@ -5028,18 +5028,18 @@ impl ParseParamsOps for Parser {
             seen_borrow = 0;
             seen_ref = 0;
             seen_out = 0;
-            bline = lex::ts_line(&self->wire.stream);
-            bcol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
-            if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "borrow")) {
+            bline = self->wire.stream.line();
+            bcol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
+            if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("borrow")) {
                 seen_borrow = 1;
                 ps_lex_next(self->wire.sup);
-            } else if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "ref")) {
+            } else if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("ref")) {
                 /* `ref` / `out` are contextual: only the first token of a
                    parameter list entry is the annotation, so `int out;`,
                    `time_t *ref;` and a parameter named `out` stay identifiers. */
                 seen_ref = 1;
                 ps_lex_next(self->wire.sup);
-            } else if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "out")) {
+            } else if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("out")) {
                 seen_out = 1;
                 ps_lex_next(self->wire.sup);
             }
@@ -5050,8 +5050,8 @@ impl ParseParamsOps for Parser {
                symbol row. Parameters are allowed placements (A.4). */
             is_slice = 0;
             slice_const = 0;
-            slice_line = lex::ts_line(&self->wire.stream);
-            slice_col = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
+            slice_line = self->wire.stream.line();
+            slice_col = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
             if (ps_slice_brackets_ahead(self->wire.sup, &slice_line, &slice_col)) {
                 ps_lex_next(self->wire.sup);
                 if (ps_expect(self->wire.sup, "]") != 0) return -1;
@@ -5071,14 +5071,14 @@ impl ParseParamsOps for Parser {
                 /* the declarator name came with the type (`int (*cb)(void *)`) */
                 name = expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_name;
             } else {
-                if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ")") &&
+                if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(")") &&
                     strcmp(typebuf, "void") == 0) {
                     ps_lex_next(self->wire.sup);
                     return 0;
                 }
-                if (lex::ts_peek(&self->wire.stream) != T_ID) return ps_fail(self->wire.sup, "expected a parameter name");
-                name = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
-                                                    lex::ts_text_len(&self->wire.stream));
+                if (self->wire.stream.peek() != T_ID) return ps_fail(self->wire.sup, "expected a parameter name");
+                name = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                                    self->wire.stream.text_len());
                 if (!name) return ps_fail(self->wire.sup, "out of memory");
                 ps_lex_next(self->wire.sup);
             }
@@ -5165,7 +5165,7 @@ impl ParseParamsOps for Parser {
             else (*self->wire.arena->node(tail)).next = p;
             tail = p;
             self->scratch.nparams++;
-            if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ",")) {
+            if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(",")) {
                 ps_lex_next(self->wire.sup);
                 continue;
             }
@@ -5200,8 +5200,8 @@ impl ParseParamsOps for Parser {
 
         if (ps_expect(self->wire.sup, "{") != 0) return -1;
         tail = -1;
-        while (lex::ts_peek(&self->wire.stream) != T_EOF
-               && !(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "}"))) {
+        while (self->wire.stream.peek() != T_EOF
+               && !(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}"))) {
             m = self->slices.body->parser_parse_field_def();
             if (m < 0) return -1;
             if (reg && self->slices.body->parser_register_field(m) != 0) return -1;
@@ -5234,7 +5234,7 @@ impl ParseParamsOps for Parser {
        else (a marker above the struct, or on a field's line) does not count. */
     int record_line_allows_cycle(int line)
     {
-        const char *src = lex::ts_src(&self->wire.stream);
+        const char *src = self->wire.stream.src();
         const char *p;
         const char *e;
         const char *m;
@@ -5247,10 +5247,10 @@ impl ParseParamsOps for Parser {
            `tokstart` past it, walk back to the nearest `\n` instead. Either way
            the search never restarts at the top of the file (SEC-08: that made
            every struct declaration O(file)). */
-        if (lex::ts_lstart(&self->wire.stream) >= 0 && lex::ts_lstart(&self->wire.stream) <= lex::ts_tokstart(&self->wire.stream)) {
-            p = src + lex::ts_lstart(&self->wire.stream);
+        if (self->wire.stream.lstart() >= 0 && self->wire.stream.lstart() <= self->wire.stream.tokstart()) {
+            p = src + self->wire.stream.lstart();
         } else {
-            p = src + lex::ts_tokstart(&self->wire.stream);
+            p = src + self->wire.stream.tokstart();
             while (p > src && p[-1] != '\n') p--;
         }
         e = p;
@@ -5285,16 +5285,16 @@ impl ParseRecordDeclOps for Parser {
 
         nt = 0;
         templ = 0;
-        struct_line = lex::ts_line(&self->wire.stream);
-        struct_col = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
+        struct_line = self->wire.stream.line();
+        struct_col = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
         allow_cycle = self->record_line_allows_cycle(struct_line);
         brace_line = 0;
         brace_col = 1;
         kind = is_union ? N_UNION : N_STRUCT;
         ps_lex_next(self->wire.sup);
-        if (lex::ts_peek(&self->wire.stream) == T_ID) {
-            name = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
-                                                lex::ts_text_len(&self->wire.stream));
+        if (self->wire.stream.peek() == T_ID) {
+            name = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                                self->wire.stream.text_len());
             if (!name) return ps_fail(self->wire.sup, "out of memory");
             if (ps_decl_name_check(self->wire.sup, name) != 0) return -1;
             qname = ps_ns_decl_text(self->wire.sup, name);
@@ -5321,29 +5321,29 @@ impl ParseRecordDeclOps for Parser {
            each with one optional trait bound (`T: Show`). The bound is kept as
            written: a consumer unit may not see the trait's declaration, so the
            satisfaction check waits for the unit that instantiates (L33-6). */
-        if (name[0] && !is_union && lex::ts_peek(&self->wire.stream) == T_PUNCT
-            && lex::ts_tok_is(&self->wire.stream, "<")) {
+        if (name[0] && !is_union && self->wire.stream.peek() == T_PUNCT
+            && self->wire.stream.tok_is("<")) {
             ps_lex_next(self->wire.sup);
             for (;;) {
                 tparam = symbols::ct_rows_reserve(tparam, tcap, nt + 1, &tcap);
                 bound = symbols::ct_rows_reserve(bound, bcap, nt + 1, &bcap);
                 if (!tparam || tcap < nt + 1 || !bound || bcap < nt + 1)
                     return ps_fail(self->wire.sup, "a generic struct has too many type parameters");
-                if (lex::ts_peek(&self->wire.stream) != T_ID)
+                if (self->wire.stream.peek() != T_ID)
                     return ps_fail(self->wire.sup, "expected a type parameter name");
-                lex::ts_tok_copy(&self->wire.stream, tparam[nt], MAX_TEXT);
+                self->wire.stream.tok_copy(tparam[nt], MAX_TEXT);
                 nt++;
                 ps_lex_next(self->wire.sup);
-                if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ":")) {
+                if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(":")) {
                     const char *raw;
                     int bline, bcol, bi;
                     ps_lex_next(self->wire.sup);
-                    if (lex::ts_peek(&self->wire.stream) != T_ID)
+                    if (self->wire.stream.peek() != T_ID)
                         return ps_fail(self->wire.sup, "expected a trait name after ':'");
-                    bline = lex::ts_line(&self->wire.stream);
-                    bcol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
-                    raw = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
-                                                       lex::ts_text_len(&self->wire.stream));
+                    bline = self->wire.stream.line();
+                    bcol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
+                    raw = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                                       self->wire.stream.text_len());
                     if (!raw) return ps_fail(self->wire.sup, "out of memory");
                     ps_lex_next(self->wire.sup);
                     struct AliasTable *w11_aliases_200 = symbols::sym_aliases(self->wire.sym)->table;
@@ -5360,24 +5360,24 @@ impl ParseRecordDeclOps for Parser {
                             source::ct_scratch_fmt(
                                 "trait '%s' cannot bound a type parameter", raw),
                             ps_path());
-                    if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "+"))
-                        return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
+                    if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("+"))
+                        return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                             "a struct type parameter cannot carry more than one bound",
                             ps_path());
                     snprintf(bound[nt - 1], MAX_TEXT, "%s", raw);
                 }
-                if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ",")) {
+                if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(",")) {
                     ps_lex_next(self->wire.sup);
                     continue;
                 }
                 break;
             }
-            if (lex::ts_peek(&self->wire.stream) != T_PUNCT || !lex::ts_tok_is(&self->wire.stream, ">"))
+            if (self->wire.stream.peek() != T_PUNCT || !self->wire.stream.tok_is(">"))
                 return ps_fail(self->wire.sup, "expected '>' after the type parameters");
             ps_lex_next(self->wire.sup);
             templ = 1;
         }
-        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ";")) {
+        if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(";")) {
             /* `struct X;` -- a forward declaration: the tag is registered above,
                so `struct X *p` parses; the body may follow later */
             if (templ) return ps_fail(self->wire.sup, "a generic struct template needs a body");
@@ -5390,14 +5390,14 @@ impl ParseRecordDeclOps for Parser {
         struct AdtTable *w11_adt_201 = symbols::sym_adt(self->wire.sym);
             int ex = w11_adt_201->find_struct(qname);
             if (ex >= 0 && w11_adt_201->struct_at(ex)->defined)
-                return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
+                return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     source::ct_scratch_fmt("duplicate %s '%s'",
                                              is_union ? "union" : "struct", name),
                     ps_path());
         }
         /* the body's `{` is where L2 reports an unresolved `use` trait */
-        brace_line = lex::ts_line(&self->wire.stream);
-        brace_col = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
+        brace_line = self->wire.stream.line();
+        brace_col = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
         s = ps_new_node(self->wire.sup, kind);
         if (s < 0) return -1;
         (*self->wire.arena->node(s)).line = struct_line;
@@ -5537,12 +5537,12 @@ impl ParseRecordDeclOps for Parser {
         first_nopay_col = 0;
         first_val_line = 0;
         first_val_col = 0;
-        tline = lex::ts_line(&self->wire.stream);
-        tcol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
+        tline = self->wire.stream.line();
+        tcol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
         ps_lex_next(self->wire.sup);                       /* consume `enum` */
-        if (lex::ts_peek(&self->wire.stream) == T_ID) {
-            name = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
-                                                lex::ts_text_len(&self->wire.stream));
+        if (self->wire.stream.peek() == T_ID) {
+            name = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                                self->wire.stream.text_len());
             if (!name) return ps_fail(self->wire.sup, "out of memory");
             if (ps_decl_name_check(self->wire.sup, name) != 0) return -1;
             qname = ps_ns_decl_text(self->wire.sup, name);
@@ -5551,11 +5551,11 @@ impl ParseRecordDeclOps for Parser {
             struct TypeTable *w11_types_42 = symbols::sym_types(self->wire.sym);
             ti = w11_types_42->find_type(qname);
             if (ti >= 0 && symbols::sym_types(self->wire.sym)->types[ti].kind == 5)
-                return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
+                return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     source::ct_scratch_fmt("duplicate enum '%s'", name),
                     ps_path());
             if (ti >= 0 && symbols::sym_types(self->wire.sym)->types[ti].kind == 7)
-                return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
+                return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     source::ct_scratch_fmt("duplicate ADT '%s'", name),
                     ps_path());
             ps_lex_next(self->wire.sup);
@@ -5571,7 +5571,7 @@ impl ParseRecordDeclOps for Parser {
                             &ltline, &ltcol) != 0) return -1;
         }
         pre_adt = 0;
-        if (name[0] && lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "{"))
+        if (name[0] && self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("{"))
             pre_adt = self->slices.gen->enum_adt_ahead();
         if (ps_expect(self->wire.sup, "{") != 0) return -1;
         /* the tag joins the table before its members are read: a payload may
@@ -5593,23 +5593,23 @@ impl ParseRecordDeclOps for Parser {
         }
         /* the member rows are temporary: they become N_ENUMVAL constants (C
            enum) or ADT registry rows, never emitted AST nodes of their own */
-        while (lex::ts_peek(&self->wire.stream) != T_EOF
-               && !(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "}"))) {
-            if (lex::ts_peek(&self->wire.stream) != T_ID) return ps_fail(self->wire.sup, "expected an enum member");
+        while (self->wire.stream.peek() != T_EOF
+               && !(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}"))) {
+            if (self->wire.stream.peek() != T_ID) return ps_fail(self->wire.sup, "expected an enum member");
             tn = ps_new_node(self->wire.sup, N_ADTMEM);
             if (tn < 0) return -1;
-            (*self->wire.arena->node(tn)).text = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream), lex::ts_text_len(&self->wire.stream));
+            (*self->wire.arena->node(tn)).text = source::ct_intern_len(self->wire.stream.text_ptr(), self->wire.stream.text_len());
             if (!(*self->wire.arena->node(tn)).text) return ps_fail(self->wire.sup, "out of memory");
-            (*self->wire.arena->node(tn)).line = lex::ts_line(&self->wire.stream);
-            (*self->wire.arena->node(tn)).num = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
+            (*self->wire.arena->node(tn)).line = self->wire.stream.line();
+            (*self->wire.arena->node(tn)).num = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
             (*self->wire.arena->node(tn)).aux = 0;         /* 1 = payload list */
             ps_lex_next(self->wire.sup);
             if (ps_accept(self->wire.sup, "(")) {
                 if (self->slices.en->ped_payload(tn, &has_payload) != 0) return -1;
             } else if (ps_accept(self->wire.sup, "=")) {
                 int vline, vcol;
-                vline = lex::ts_line(&self->wire.stream);
-                vcol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
+                vline = self->wire.stream.line();
+                vcol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
                 e = self->wire.ex->parse_expr();
                 if (e < 0) return -1;
                 if (!self->wire.ex->slices.static_type->const_ok(e))
@@ -5726,16 +5726,16 @@ impl ParseTypedefOps for Parser {
         const char *qname;
         (void)self;
 
-        td_line = lex::ts_line(&self->wire.stream);
+        td_line = self->wire.stream.line();
         ps_lex_next(self->wire.sup);
-        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "enum")) {
+        if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("enum")) {
             /* `typedef enum [Tag] { ... } Alias;`: both halves are table entries,
                so `enum Tag` and `Alias` name the same type (D-2) */
             t = self->parse_enum_def(0, 0);
             if (t < 0) return -1;
-            if (lex::ts_peek(&self->wire.stream) != T_ID) return ps_fail(self->wire.sup, "expected a typedef name");
-            name = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
-                                                lex::ts_text_len(&self->wire.stream));
+            if (self->wire.stream.peek() != T_ID) return ps_fail(self->wire.sup, "expected a typedef name");
+            name = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                                self->wire.stream.text_len());
             if (!name) return ps_fail(self->wire.sup, "out of memory");
             if (ps_decl_name_check(self->wire.sup, name) != 0) return -1;
             ps_lex_next(self->wire.sup);
@@ -5788,13 +5788,13 @@ impl ParseTypedefOps for Parser {
             }
             return t;
         }
-        if (lex::ts_peek(&self->wire.stream) == T_ID
-            && (lex::ts_tok_is(&self->wire.stream, "struct") || lex::ts_tok_is(&self->wire.stream, "union"))) {
-            t = self->parse_record_def(lex::ts_tok_is(&self->wire.stream, "union"));
+        if (self->wire.stream.peek() == T_ID
+            && (self->wire.stream.tok_is("struct") || self->wire.stream.tok_is("union"))) {
+            t = self->parse_record_def(self->wire.stream.tok_is("union"));
             if (t < 0) return -1;
-            if (lex::ts_peek(&self->wire.stream) != T_ID) return ps_fail(self->wire.sup, "expected a typedef name");
-            name = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
-                                                lex::ts_text_len(&self->wire.stream));
+            if (self->wire.stream.peek() != T_ID) return ps_fail(self->wire.sup, "expected a typedef name");
+            name = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                                self->wire.stream.text_len());
             if (!name) return ps_fail(self->wire.sup, "out of memory");
             if (ps_decl_name_check(self->wire.sup, name) != 0) return -1;
             ps_lex_next(self->wire.sup);
@@ -5894,9 +5894,9 @@ impl ParseTypedefOps for Parser {
             /* `typedef int (*BinOp)(int, int);`: the alias came with the type */
             name = expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_name;
         } else {
-            if (lex::ts_peek(&self->wire.stream) != T_ID) return ps_fail(self->wire.sup, "expected a typedef name");
-            name = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
-                                                lex::ts_text_len(&self->wire.stream));
+            if (self->wire.stream.peek() != T_ID) return ps_fail(self->wire.sup, "expected a typedef name");
+            name = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                                self->wire.stream.text_len());
             if (!name) return ps_fail(self->wire.sup, "out of memory");
             if (ps_decl_name_check(self->wire.sup, name) != 0) return -1;
             ps_lex_next(self->wire.sup);
@@ -5947,14 +5947,14 @@ impl ParseTypedefOps for Parser {
         char *edge;
         (void)self;
 
-        trait_line = lex::ts_line(&self->wire.stream);
+        trait_line = self->wire.stream.line();
         if (self->scratch.unit_is_map && !is_pub)
             return diag::ct_sem_error(source::pos_new(trait_line, 1),
                 "a trait in a .m.ct unit must be 'pub'", ps_path());
         ps_lex_next(self->wire.sup);
-        if (lex::ts_peek(&self->wire.stream) != T_ID) return ps_fail(self->wire.sup, "expected a trait name");
-        name = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
-                                            lex::ts_text_len(&self->wire.stream));
+        if (self->wire.stream.peek() != T_ID) return ps_fail(self->wire.sup, "expected a trait name");
+        name = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                            self->wire.stream.text_len());
         if (!name) return ps_fail(self->wire.sup, "out of memory");
         if (ps_decl_name_check(self->wire.sup, name) != 0) return -1;
         /* LANG-23: `Drop` / `Handback` are reserved built-in traits. The
@@ -5990,7 +5990,7 @@ impl ParseTypedefOps for Parser {
            then sits on the `{` the duplicate diagnostic points at. */
         ps_lex_next(self->wire.sup);
         ntp = 0;
-        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "<")) {
+        if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("<")) {
             if (self->slices.imp->ptr_tparams(&tparam, &tbound, &tcap, &bcap, &ntp) != 0) return -1;
         }
         struct AliasTable *w11_aliases_258 = symbols::sym_aliases(self->wire.sym)->table;
@@ -5998,7 +5998,7 @@ impl ParseTypedefOps for Parser {
         /* A second body for the same trait is a hard error. L2 reports it at the
            opening '{', which is where the cursor sits now. */
         if (w11_aliases_258->find_trait(qname) >= 0)
-            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
+            return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                 source::ct_scratch_fmt("duplicate trait '%s'", name),
                 ps_path());
         ti = ps_add_trait(self->wire.sup, qname);
@@ -6038,7 +6038,7 @@ impl ParseTypedefOps for Parser {
         symbols::sym_adt(self->wire.sym)->traits[ti].owner = self->scratch.cur_unit;
         if (ps_add_type(self->wire.sup, qname, 3) != 0) return -1;   /* trait = iface type */
         if (ps_expect(self->wire.sup, "{") != 0) return -1;
-        while (lex::ts_peek(&self->wire.stream) != T_EOF && !(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "}"))) {
+        while (self->wire.stream.peek() != T_EOF && !(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}"))) {
         struct AliasTable *w11_aliases_259 = symbols::sym_aliases(self->wire.sym)->table;
         
             if (w11_aliases_259->ensure_trait_capacity(ti, symbols::sym_adt(self->wire.sym)->traits[ti].nm + 1) != 0)
@@ -6134,7 +6134,7 @@ impl ParseImplDeclOps for Parser {
         int type_index;
         (void)self;
 
-        impl_line = lex::ts_line(&self->wire.stream);
+        impl_line = self->wire.stream.line();
         if (is_pub)
             return diag::ct_sem_error(source::pos_new(impl_line, 1),
                 "a pub impl block is not supported; mark methods",
@@ -6144,14 +6144,14 @@ impl ParseImplDeclOps for Parser {
            template, so it has no struct row of its own. A `<` after a generic
            trait name instead creates its concrete row and rejoins the ordinary
            impl path below; every other template keeps the struct dispatcher. */
-        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "<"))
+        if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("<"))
             return self->parse_impl_inst("", 1);
-        if (lex::ts_peek(&self->wire.stream) != T_ID) return ps_fail(self->wire.sup, "expected a trait name");
-        tname = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
-                                             lex::ts_text_len(&self->wire.stream));
+        if (self->wire.stream.peek() != T_ID) return ps_fail(self->wire.sup, "expected a trait name");
+        tname = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                             self->wire.stream.text_len());
         if (!tname) return ps_fail(self->wire.sup, "out of memory");
         ps_lex_next(self->wire.sup);
-        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "<")) {
+        if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("<")) {
         struct BareTable *w11_bares_46 = symbols::sym_bares(self->wire.sym);
             /* S1a-0 C2p-3: the receiver spelling is a pool text, so a
                2000-byte struct/trait name survives the resolver. The encoded
@@ -6196,12 +6196,12 @@ impl ParseImplDeclOps for Parser {
            `impl Drop for S` is legal and emits `S_Drop_drop` */
         if (ti < 0 && strcmp(rtrait, "Drop") != 0 && strcmp(rtrait, "Handback") != 0)
             return ps_fail(self->wire.sup, "impl of an unknown trait");
-        if (lex::ts_peek(&self->wire.stream) != T_ID || !lex::ts_tok_is(&self->wire.stream, "for"))
+        if (self->wire.stream.peek() != T_ID || !self->wire.stream.tok_is("for"))
             return ps_fail(self->wire.sup, "expected 'for' after the trait name");
         ps_lex_next(self->wire.sup);
-        if (lex::ts_peek(&self->wire.stream) != T_ID) return ps_fail(self->wire.sup, "expected a struct name");
-        sname = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
-                                             lex::ts_text_len(&self->wire.stream));
+        if (self->wire.stream.peek() != T_ID) return ps_fail(self->wire.sup, "expected a struct name");
+        sname = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                             self->wire.stream.text_len());
         if (!sname) return ps_fail(self->wire.sup, "out of memory");
         struct BareTable *w11_bares_48 = symbols::sym_bares(self->wire.sym);
         rstruct = w11_bares_48->resolve_type_text(sname);
@@ -6216,7 +6216,7 @@ impl ParseImplDeclOps for Parser {
             const char *msg = source::ct_internf(
                 "impl for undefined struct '%s'", sname);
             if (!msg) return ps_fail(self->wire.sup, "out of memory");
-            if (diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1), msg, ps_path()) != 0)
+            if (diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1), msg, ps_path()) != 0)
                 return -1;
             if (ps_skip_body(self->wire.sup) != 0) return -1;
             return NO_NODE;
@@ -6244,8 +6244,8 @@ impl ParseImplDeclOps for Parser {
            owner emits the recursive glue) from an impl in a different unit
            (L48-2). */
         if (strcmp(rtrait, "Drop") == 0) w11_adt_263->struct_at(si)->has_drop_impl = 1;
-        brace_line = lex::ts_line(&self->wire.stream);
-        brace_col = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
+        brace_line = self->wire.stream.line();
+        brace_col = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
         if (ps_expect(self->wire.sup, "{") != 0) return -1;
         node = ps_new_node(self->wire.sup, N_IMPL);
         if (node < 0) return -1;
@@ -6256,8 +6256,8 @@ impl ParseImplDeclOps for Parser {
         (*self->wire.arena->node(node)).text3 = source::ct_intern(ps_path());
         if (!(*self->wire.arena->node(node)).text3) return ps_fail(self->wire.sup, "out of memory");
         tail = -1;
-        while (lex::ts_peek(&self->wire.stream) != T_EOF && !(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "}"))) {
-            mline = lex::ts_line(&self->wire.stream);
+        while (self->wire.stream.peek() != T_EOF && !(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}"))) {
+            mline = self->wire.stream.line();
             /* v1-PH-4 S2 / D-055 D1: the `ABI` marker leads the method head.
                `ABI ABI f()` is marker + return type `ABI`; a second marker
                token in the same head is a hard error. */
@@ -6266,7 +6266,7 @@ impl ParseImplDeclOps for Parser {
                 has_abi = 1;
                 ps_lex_next(self->wire.sup);
                 if (self->slices.imp->pim_abi_marker_ahead())
-                    return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
+                    return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                         "duplicate 'ABI' on one method", ps_path());
                 if (strcmp(rtrait, "Drop") == 0 || strcmp(rtrait, "Handback") == 0)
                     return diag::ct_sem_error(source::pos_new(mline, 1),
@@ -6276,31 +6276,31 @@ impl ParseImplDeclOps for Parser {
                `static` cannot fill it. Reading it as a return-type qualifier used
                to only warn about the signature and still ship the method in the
                vtable (docs/language-spec.md L29-3 promises a hard error). */
-            if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "pub"))
-                return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
+            if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("pub"))
+                return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     "a trait impl method cannot be pub", ps_path());
-            if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "static"))
-                return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
+            if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("static"))
+                return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     "a static method cannot implement a trait", ps_path());
             /* D-034 D2 / D3: the `index` marker belongs to the trait
                declaration. An impl writes the same signature without it; both
                the prefix attempt and the postfix one are this one hard error,
                so the two declarations can never disagree. */
-            if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "index"))
-                return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
+            if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("index"))
+                return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     "the 'index' marker belongs to the trait declaration, not the impl",
                     ps_path());
             if (self->wire.ex->slices.type_parse->parse_type_text(&ret) != 0) return -1;
             if (expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_state)
                 return ps_fail(self->wire.sup, "an impl method cannot return a function pointer");
-            if (lex::ts_peek(&self->wire.stream) != T_ID) return ps_fail(self->wire.sup, "expected a method name");
+            if (self->wire.stream.peek() != T_ID) return ps_fail(self->wire.sup, "expected a method name");
             /* S1a-0 C2p-7: the method name is a pool text, so a 2000-byte
                method name matches the trait's row and reaches every emitted
                spelling whole. */
-            mname = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
-                                                 lex::ts_text_len(&self->wire.stream));
+            mname = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                                 self->wire.stream.text_len());
             if (!mname) return ps_fail(self->wire.sup, "out of memory");
-            mcol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
+            mcol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
             ps_lex_next(self->wire.sup);
             if (ps_push_scope(self->wire.sup) != 0) return -1;
             if (ps_declare_var(self->wire.sup, "self", stype) != 0) {
@@ -6315,9 +6315,9 @@ impl ParseImplDeclOps for Parser {
                 ps_pop_scope(self->wire.sup);
                 return -1;
             }
-            if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "index")) {
+            if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("index")) {
                 ps_pop_scope(self->wire.sup);
-                return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
+                return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     has_abi ? "an ABI marker is not allowed on this method"
                             : "the 'index' marker belongs to the trait declaration, not the impl",
                     ps_path());
@@ -6449,8 +6449,8 @@ impl ParseImplDeclOps for Parser {
         (*self->wire.arena->node(node)).text3 = source::ct_intern(ps_path());
         if (!(*self->wire.arena->node(node)).text3) return ps_fail(self->wire.sup, "out of memory");
         tail = -1;
-        while (lex::ts_peek(&self->wire.stream) != T_EOF && !(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "}"))) {
-            mline = lex::ts_line(&self->wire.stream);
+        while (self->wire.stream.peek() != T_EOF && !(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}"))) {
+            mline = self->wire.stream.line();
             /* v1-PH-4 S2 / D-055 D1: the `ABI` marker leads an inherent method
                too; `ABI static ...` is the documented lifecycle shape. */
             has_abi = 0;
@@ -6458,7 +6458,7 @@ impl ParseImplDeclOps for Parser {
                 has_abi = 1;
                 ps_lex_next(self->wire.sup);
                 if (self->slices.imp->pim_abi_marker_ahead())
-                    return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
+                    return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                         "duplicate 'ABI' on one method", ps_path());
                 if (adt >= 0)
                     return diag::ct_sem_error(source::pos_new(mline, 1),
@@ -6470,19 +6470,19 @@ impl ParseImplDeclOps for Parser {
                is private by default; `pub`/`pub static` opt in. */
             is_static = 0;
             is_pub = 0;
-            if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "pub")) {
+            if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("pub")) {
                 is_pub = 1;
                 ps_lex_next(self->wire.sup);
             }
-            if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "static")) {
+            if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("static")) {
                 is_static = 1;
                 ps_lex_next(self->wire.sup);
-                if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "pub")) {
+                if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("pub")) {
                     if (is_pub) return ps_fail(self->wire.sup, "duplicate pub on one method");
                     is_pub = 1;
                     ps_lex_next(self->wire.sup);
                 }
-            } else if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "pub")) {
+            } else if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("pub")) {
                 return ps_fail(self->wire.sup, "duplicate pub on one method");
             }
             /* v1-PH-5 S1b: a non-pub struct in a .h.ct unit may publish
@@ -6499,12 +6499,12 @@ impl ParseImplDeclOps for Parser {
             if (self->wire.ex->slices.type_parse->parse_type_text(&ret) != 0) return -1;
             if (expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_state)
                 return ps_fail(self->wire.sup, "an impl method cannot return a function pointer");
-            if (lex::ts_peek(&self->wire.stream) != T_ID) return ps_fail(self->wire.sup, "expected a method name");
+            if (self->wire.stream.peek() != T_ID) return ps_fail(self->wire.sup, "expected a method name");
             /* S1a-0 C2p-7: the method name is a pool text, so a 2000-byte
                method name matches the trait's row and reaches every emitted
                spelling whole. */
-            mname = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
-                                                 lex::ts_text_len(&self->wire.stream));
+            mname = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                                 self->wire.stream.text_len());
             if (!mname) return ps_fail(self->wire.sup, "out of memory");
             ps_lex_next(self->wire.sup);
             if (ps_push_scope(self->wire.sup) != 0) return -1;
@@ -6647,9 +6647,9 @@ impl ParseImplInstOps for Parser {
         htype = "void *";
         use = "";
         tmpl = tmpl_in;
-        line = lex::ts_line(&self->wire.stream);
+        line = self->wire.stream.line();
         if (self->slices.imp->pii_tparams(have_name, &nt, &tn, &tcap, &tmpl, &use) != 0) return -1;
-        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "<")) {
+        if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("<")) {
             if (self->slices.imp->pii_type_args(&pat, &nargs, &pcap, tn, nt) != 0) return -1;
         }
         ti = -1;
@@ -6666,9 +6666,9 @@ impl ParseImplInstOps for Parser {
            that lands on the second parameter is not wired: the dispatch check
            reads one bound, the same limit a generic function has. */
         if (self->slices.imp->pii_self_type(tmpl, nargs, pat, tn, &htype) != 0) return -1;
-        while (lex::ts_peek(&self->wire.stream) != T_EOF
-               && !(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "}"))) {
-            mline = lex::ts_line(&self->wire.stream);
+        while (self->wire.stream.peek() != T_EOF
+               && !(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}"))) {
+            mline = self->wire.stream.line();
             ret = "";
             /* v1-PH-4 S2 / D-055 D8: a generic impl never enters the C ABI. */
             if (self->slices.imp->pim_abi_marker_ahead())
@@ -6682,31 +6682,31 @@ impl ParseImplInstOps for Parser {
                cannot do, so `use` rejects it. */
             is_static = 0;
             is_pub = 0;
-            if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "pub")) {
+            if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("pub")) {
                 is_pub = 1;
                 ps_lex_next(self->wire.sup);
                 if (use[0])
                     return diag::ct_sem_error(source::pos_new(mline, 1),
                         "a trait impl method cannot be pub", ps_path());
             }
-            if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "static")) {
+            if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("static")) {
                 if (use[0])
                     return ps_fail(self->wire.sup, "a static method cannot implement a trait");
                 is_static = 1;
                 ps_lex_next(self->wire.sup);
-                if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "pub")) {
+                if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("pub")) {
                     if (is_pub) return ps_fail(self->wire.sup, "duplicate pub on one method");
                     is_pub = 1;
                     ps_lex_next(self->wire.sup);
                 }
-            } else if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "pub")) {
+            } else if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("pub")) {
                 return ps_fail(self->wire.sup, "duplicate pub on one method");
             }
             /* D-034 D3: the marker belongs to the trait declaration; a trait
                impl (including a template one) writing it is the same hard
                error as the non-generic impl path. */
-            if (use[0] && lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "index"))
-                return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
+            if (use[0] && self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("index"))
+                return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     "the 'index' marker belongs to the trait declaration, not the impl",
                     ps_path());
             if (is_pub) {
@@ -6743,12 +6743,12 @@ impl ParseImplInstOps for Parser {
             if (self->wire.ex->slices.type_parse->parse_type_text(&ret) != 0) return -1;
             if (expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_state)
                 return ps_fail(self->wire.sup, "an impl method cannot return a function pointer");
-            if (lex::ts_peek(&self->wire.stream) != T_ID) return ps_fail(self->wire.sup, "expected a method name");
+            if (self->wire.stream.peek() != T_ID) return ps_fail(self->wire.sup, "expected a method name");
             /* S1a-0 C2p-7: the method name is a pool text, so a 2000-byte
                method name matches the trait's row and reaches every emitted
                spelling whole. */
-            mname = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
-                                                 lex::ts_text_len(&self->wire.stream));
+            mname = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                                 self->wire.stream.text_len());
             if (!mname) return ps_fail(self->wire.sup, "out of memory");
             ps_lex_next(self->wire.sup);
             if (ps_push_scope(self->wire.sup) != 0) return -1;
@@ -6764,9 +6764,9 @@ impl ParseImplInstOps for Parser {
                 ps_pop_scope(self->wire.sup);
                 return -1;
             }
-            if (use[0] && lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "index")) {
+            if (use[0] && self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("index")) {
                 ps_pop_scope(self->wire.sup);
-                return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
+                return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     "the 'index' marker belongs to the trait declaration, not the impl",
                     ps_path());
             }
@@ -6897,7 +6897,7 @@ void ct_parse_bind(void *arena, void *lex, void *sym, void *build_mode, void *ch
 {
     g_parse.wire.arena = (struct Arena *)arena;
     g_parse.wire.lex = (struct Lexer *)lex;
-    g_parse.wire.stream = lex::token_stream((struct Lexer *)lex);
+    g_parse.wire.stream = lex::TokenStream::new((struct Lexer *)lex);
     g_parse.wire.sym = (struct Symbols *)sym;
     g_parse.state.build_mode = (int *)build_mode;
     g_parse.state.check_mode = (int *)check_mode;
@@ -6936,7 +6936,7 @@ void ct_parse_bind(void *arena, void *lex, void *sym, void *build_mode, void *ch
     g_parse.wire.sup = parse_support_get();
     g_parse.wire.sup->wire.arena = (struct Arena *)arena;
     g_parse.wire.sup->wire.lex = (struct Lexer *)lex;
-    g_parse.wire.sup->wire.stream = lex::token_stream((struct Lexer *)lex);
+    g_parse.wire.sup->wire.stream = lex::TokenStream::new((struct Lexer *)lex);
     g_parse.wire.sup->wire.sym = (struct Symbols *)sym;
     /* S1a-0 C1: the call table grows on demand (`record_call` in Expr.h.ct
        reallocs through the slot bound below); MAX_CALLS is the starting

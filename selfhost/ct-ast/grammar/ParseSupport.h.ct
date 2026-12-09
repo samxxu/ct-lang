@@ -972,8 +972,8 @@ pub int ps_decl_name_check(struct ParseSupport *self, const char *name)
         return ps_fail(self, "identifier is a C keyword or standard macro; rename it");
     if ((name[0] == '_' && name[1] == '_')
         || (name[0] == '_' && name[1] >= 'A' && name[1] <= 'Z')) {
-        int line = self->wire.lex ? lex::ts_line(&self->wire.stream) : 1;
-        int col = self->wire.lex ? (lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1) : 0;
+        int line = self->wire.lex ? self->wire.stream.line() : 1;
+        int col = self->wire.lex ? (self->wire.stream.tokstart() - self->wire.stream.lstart() + 1) : 0;
         if (diag::ct_name_warn(source::pos_new(line, col),
                 source::ct_internf(
                     "declaration name '%s' is reserved for the C implementation",
@@ -992,7 +992,7 @@ pub int ps_claim_type_name(struct ParseSupport *self, const char *name, const ch
     src = w11_cnames_271->cname_src(name);
     if (!src) return ps_fail(self, "out of memory");
     if (w11_cnames_271->cname_claim(qname, src, ps_path(),
-                               self->wire.lex ? lex::ts_line(&self->wire.stream) : 0, space, 1) != 0)
+                               self->wire.lex ? self->wire.stream.line() : 0, space, 1) != 0)
         return ps_fail(self, w11_cnames_271->last_error());
     return 0;
 }
@@ -1005,7 +1005,7 @@ pub int ps_claim_value_name(struct ParseSupport *self, const char *name, const c
     src = w11_cnames_273->cname_src(name);
     if (!src) return ps_fail(self, "out of memory");
     if (w11_cnames_273->cname_claim(cname, src, ps_path(),
-                               self->wire.lex ? lex::ts_line(&self->wire.stream) : 0, 0,
+                               self->wire.lex ? self->wire.stream.line() : 0, 0,
                                is_static ? 1 : 0) != 0)
         return ps_fail(self, w11_cnames_273->last_error());
     return 0;
@@ -1013,7 +1013,7 @@ pub int ps_claim_value_name(struct ParseSupport *self, const char *name, const c
 
 pub int ps_new_node(struct ParseSupport *self, int kind)
 {
-    int n = self->wire.arena->make_node(kind, lex::ts_line(&self->wire.stream));
+    int n = self->wire.arena->make_node(kind, self->wire.stream.line());
     if (n < 0) return ps_fail(self, "too many AST nodes");
     return n;
 }
@@ -1142,7 +1142,7 @@ pub int ps_str_store_warn(struct ParseSupport *self, int e, const char *type, st
 
 pub int ps_allow_escape_marker(struct ParseSupport *self, int line)
 {
-    const char *p = lex::ts_src(&self->wire.stream);
+    const char *p = self->wire.stream.src();
     const char *end;
     const char *m;
     int ln = 1;
@@ -1286,30 +1286,30 @@ pub int ps_slice_brackets_ahead(struct ParseSupport *self, int *line, int *col)
     long snum;
     const char *stext_ptr; int stext_len;
 
-    if (!(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "[")))
+    if (!(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("[")))
         return 0;
-    if (line) *line = lex::ts_line(&self->wire.stream);
-    if (col) *col = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
-    sp = lex::ts_pos(&self->wire.stream);
-    sbol = lex::ts_bol(&self->wire.stream);
-    stok = lex::ts_peek(&self->wire.stream);
-    snum = lex::ts_toknum(&self->wire.stream);
-    sline = lex::ts_cur_line(&self->wire.stream);
-    stokline = lex::ts_line(&self->wire.stream);
-    sstart = lex::ts_tokstart(&self->wire.stream);
-    slstart = lex::ts_lstart(&self->wire.stream);
-    stext_ptr = lex::ts_text_ptr(&self->wire.stream); stext_len = lex::ts_text_len(&self->wire.stream);
+    if (line) *line = self->wire.stream.line();
+    if (col) *col = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
+    sp = self->wire.stream.pos();
+    sbol = self->wire.stream.bol();
+    stok = self->wire.stream.peek();
+    snum = self->wire.stream.toknum();
+    sline = self->wire.stream.cur_line();
+    stokline = self->wire.stream.line();
+    sstart = self->wire.stream.tokstart();
+    slstart = self->wire.stream.lstart();
+    stext_ptr = self->wire.stream.text_ptr(); stext_len = self->wire.stream.text_len();
     ps_lex_next(self);
-    r = (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "]"));
-    lex::ts_set_pos(&self->wire.stream, sp);
-    lex::ts_set_bol(&self->wire.stream, sbol);
-    lex::ts_set_tok(&self->wire.stream, stok);
-    lex::ts_set_toknum(&self->wire.stream, snum);
-    lex::ts_set_line(&self->wire.stream, sline);
-    lex::ts_set_tokline(&self->wire.stream, stokline);
-    lex::ts_set_tokstart(&self->wire.stream, sstart);
-    lex::ts_set_lstart(&self->wire.stream, slstart);
-    lex::ts_set_tokstr_ptr(&self->wire.stream, stext_ptr); lex::ts_set_tokstr_len(&self->wire.stream, stext_len);
+    r = (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("]"));
+    self->wire.stream.set_pos(sp);
+    self->wire.stream.set_bol(sbol);
+    self->wire.stream.set_tok(stok);
+    self->wire.stream.set_toknum(snum);
+    self->wire.stream.set_line(sline);
+    self->wire.stream.set_tokline(stokline);
+    self->wire.stream.set_tokstart(sstart);
+    self->wire.stream.set_lstart(slstart);
+    self->wire.stream.set_tokstr_ptr(stext_ptr); self->wire.stream.set_tokstr_len(stext_len);
     return r;
 }
 
@@ -1320,9 +1320,9 @@ pub int ps_fail(struct ParseSupport *self, const char *msg)
        generic `unexpected token` hides that cause; name it and give the
        one-character workaround. Only the adjacent spelling is rewritten --
        `5. foo` already has a separator and is judged on its own. */
-    if (strcmp(msg, "unexpected token") == 0 && lex::ts_peek(&self->wire.stream) == T_ID) {
-        const char *src = lex::ts_src(&self->wire.stream);
-        int n = lex::ts_tokstart(&self->wire.stream);
+    if (strcmp(msg, "unexpected token") == 0 && self->wire.stream.peek() == T_ID) {
+        const char *src = self->wire.stream.src();
+        int n = self->wire.stream.tokstart();
         int d = -1;
         /* `5.foo` leaves `foo`, but `5.f` is already a suffixed float and
            leaves `oo`; accept the optional float suffix before matching the
@@ -1346,8 +1346,8 @@ pub int ps_fail(struct ParseSupport *self, const char *msg)
         self->diag.errmsg = recorded;
         self->diag.errfile[0] = 0;
         if (ps_path()) snprintf(self->diag.errfile, sizeof self->diag.errfile, "%s", ps_path());
-        self->diag.errline = lex::ts_line(&self->wire.stream);
-        self->diag.errcol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
+        self->diag.errline = self->wire.stream.line();
+        self->diag.errcol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
         /* at EOF the cursor's start is not on the line it reports */
         if (self->diag.errcol < 1) self->diag.errcol = 1;
         snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
@@ -1447,23 +1447,23 @@ pub int ps_report(struct ParseSupport *self)
 pub void ps_lex_next(struct ParseSupport *self)
 {
     (void)self;
-    lex::ts_next(&self->wire.stream);
+    self->wire.stream.next();
     /* a name past the formal text bound is a hard error, not a silent
        truncation: two long names sharing a prefix would collapse into one
        symbol and the generated C would fail to compile. A 2000-byte name
        is well inside the bound and is kept whole (S1a-0 C2o). */
-    if (lex::ts_trunc(&self->wire.stream)
-        && lex::ts_peek(&self->wire.stream) == T_ID) {
-        lex::ts_clear_trunc(&self->wire.stream);
+    if (self->wire.stream.trunc()
+        && self->wire.stream.peek() == T_ID) {
+        self->wire.stream.clear_trunc();
         ps_fail(self, "identifier is too long (over the 65536-byte formal text limit)");
-        lex::ts_set_tok(&self->wire.stream, T_EOF);
+        self->wire.stream.set_tok(T_EOF);
     }
 }
 
 pub int ps_accept(struct ParseSupport *self, const char *p)
 {
     (void)self;
-    return lex::ts_expect(&self->wire.stream, T_PUNCT, p);
+    return self->wire.stream.expect(T_PUNCT, p);
 }
 
 pub int ps_expect(struct ParseSupport *self, const char *p)
@@ -1647,21 +1647,21 @@ pub int ps_attr_pool(struct ParseSupport *self, int *out)
     int depth, got, k, first, sep;
 
     *out = -1;
-    if (!(lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "__attribute__"))) return 0;
+    if (!(self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("__attribute__"))) return 0;
     *out = ast::strpool_begin();
     got = 0;
     first = 1;
     prev = "";
-    while (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "__attribute__")) {
+    while (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("__attribute__")) {
         got = 1;
         depth = 0;
         for (;;) {
-            if (lex::ts_peek(&self->wire.stream) == T_EOF) return ps_fail(self, "unterminated __attribute__");
-            if (lex::ts_peek(&self->wire.stream) == T_NUM && !lex::ts_tokfloat(&self->wire.stream))
-                tbuf = source::ct_internf("%ld", lex::ts_toknum(&self->wire.stream));
+            if (self->wire.stream.peek() == T_EOF) return ps_fail(self, "unterminated __attribute__");
+            if (self->wire.stream.peek() == T_NUM && !self->wire.stream.tokfloat())
+                tbuf = source::ct_internf("%ld", self->wire.stream.toknum());
             else
-                tbuf = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
-                                                    lex::ts_text_len(&self->wire.stream));
+                tbuf = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                                    self->wire.stream.text_len());
             if (!tbuf) return ps_fail(self, "out of memory");
             /* SH-132 CQ-9: the old capture joined every token with one
                space, so a shim's `__attribute__((unused))` came back as
@@ -1690,8 +1690,8 @@ pub int ps_attr_pool(struct ParseSupport *self, int *out)
                     return ps_fail(self, "__attribute__ is too long");
             first = 0;
             prev = tbuf;
-            if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "(")) depth++;
-            if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ")")) {
+            if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("(")) depth++;
+            if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(")")) {
                 depth--;
                 if (depth == 0) {
                     ps_lex_next(self);
@@ -1933,13 +1933,13 @@ pub int ps_skip_body(struct ParseSupport *self)
 {
     int depth;
     (void)self;
-    if (lex::ts_peek(&self->wire.stream) != T_PUNCT || !lex::ts_tok_is(&self->wire.stream, "{"))
+    if (self->wire.stream.peek() != T_PUNCT || !self->wire.stream.tok_is("{"))
         return ps_fail(self, "expected '{'");
     depth = 0;
-    while (lex::ts_peek(&self->wire.stream) != T_EOF) {
-        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "{")) {
+    while (self->wire.stream.peek() != T_EOF) {
+        if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("{")) {
             depth++;
-        } else if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "}")) {
+        } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}")) {
             depth--;
             if (depth == 0) {
                 ps_lex_next(self);
@@ -1979,30 +1979,30 @@ pub int ps_init_raw(struct ParseSupport *self, char **out)
     self->flags.raw[n] = '{';
     n++;
     depth = 1;
-    while (lex::ts_src(&self->wire.stream)[lex::ts_pos(&self->wire.stream)] && depth > 0) {
-        c = (unsigned char)lex::ts_src(&self->wire.stream)[lex::ts_pos(&self->wire.stream)];
+    while (self->wire.stream.src()[self->wire.stream.pos()] && depth > 0) {
+        c = (unsigned char)self->wire.stream.src()[self->wire.stream.pos()];
         if (c == '"') {
             if (ps_ensure_raw(self, n + 2) != 0) return -1;
             self->flags.raw[n] = '"';
             n++;
-            lex::ts_set_pos(&self->wire.stream, lex::ts_pos(&self->wire.stream) + 1);
-            while (lex::ts_src(&self->wire.stream)[lex::ts_pos(&self->wire.stream)] && lex::ts_src(&self->wire.stream)[lex::ts_pos(&self->wire.stream)] != '"') {
-                if (lex::ts_src(&self->wire.stream)[lex::ts_pos(&self->wire.stream)] == '\\' && lex::ts_src(&self->wire.stream)[lex::ts_pos(&self->wire.stream) + 1]) {
+            self->wire.stream.set_pos(self->wire.stream.pos() + 1);
+            while (self->wire.stream.src()[self->wire.stream.pos()] && self->wire.stream.src()[self->wire.stream.pos()] != '"') {
+                if (self->wire.stream.src()[self->wire.stream.pos()] == '\\' && self->wire.stream.src()[self->wire.stream.pos() + 1]) {
                     if (ps_ensure_raw(self, n + 3) != 0) return -1;
-                    self->flags.raw[n] = lex::ts_src(&self->wire.stream)[lex::ts_pos(&self->wire.stream)];
+                    self->flags.raw[n] = self->wire.stream.src()[self->wire.stream.pos()];
                     n++;
-                    lex::ts_set_pos(&self->wire.stream, lex::ts_pos(&self->wire.stream) + 1);
+                    self->wire.stream.set_pos(self->wire.stream.pos() + 1);
                 }
                 if (ps_ensure_raw(self, n + 2) != 0) return -1;
-                self->flags.raw[n] = lex::ts_src(&self->wire.stream)[lex::ts_pos(&self->wire.stream)];
+                self->flags.raw[n] = self->wire.stream.src()[self->wire.stream.pos()];
                 n++;
-                lex::ts_set_pos(&self->wire.stream, lex::ts_pos(&self->wire.stream) + 1);
+                self->wire.stream.set_pos(self->wire.stream.pos() + 1);
             }
-            if (lex::ts_src(&self->wire.stream)[lex::ts_pos(&self->wire.stream)] == '"') {
+            if (self->wire.stream.src()[self->wire.stream.pos()] == '"') {
                 if (ps_ensure_raw(self, n + 2) != 0) return -1;
                 self->flags.raw[n] = '"';
                 n++;
-                lex::ts_set_pos(&self->wire.stream, lex::ts_pos(&self->wire.stream) + 1);
+                self->wire.stream.set_pos(self->wire.stream.pos() + 1);
             }
             continue;
         }
@@ -2011,7 +2011,7 @@ pub int ps_init_raw(struct ParseSupport *self, char **out)
         if (ps_ensure_raw(self, n + 2) != 0) return -1;
         self->flags.raw[n] = (char)c;
         n++;
-        lex::ts_set_pos(&self->wire.stream, lex::ts_pos(&self->wire.stream) + 1);
+        self->wire.stream.set_pos(self->wire.stream.pos() + 1);
     }
     if (depth != 0) return ps_fail(self, "unterminated initializer");
     self->flags.raw[n] = 0;
@@ -2073,13 +2073,13 @@ pub int ps_raw_method_call(struct ParseSupport *self, const char *s)
 pub int ps_skip_after_error(struct ParseSupport *self)
 {
     (void)self;
-    while (lex::ts_peek(&self->wire.stream) != T_EOF) {
-        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "}")) {
+    while (self->wire.stream.peek() != T_EOF) {
+        if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}")) {
             ps_lex_next(self);
             return 0;
         }
         ps_lex_next(self);
-        if (lex::ts_bol(&self->wire.stream)) return 0;
+        if (self->wire.stream.bol()) return 0;
     }
     return 0;
 }

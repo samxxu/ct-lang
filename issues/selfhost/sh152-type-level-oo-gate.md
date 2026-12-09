@@ -74,7 +74,7 @@
 
 ## 处置（DEV，2026-12-09）
 
-**T0 已完成；T1 进行中**；状态字段不由 DEV 改，等 REV 复核。基线
+**T0/T1 已完成**；状态字段不由 DEV 改，等 REV 复核。基线
 `978197834`（v1.5.0），分支 `issue/ref3b`（不 push、不 bump、不 tag）。
 
 | 项 | 结果 |
@@ -94,4 +94,22 @@ type_level_check: OK (85 behaviour type(s), 30 pinned type(s), 0 new free instan
 $ bash tools/check.sh g1
 g1: OK (phase IDs all v<M>-PH-<n>, window W2; 79 card(s), 79 ledger row(s))
 type_level_check: OK (85 behaviour type(s), 30 pinned type(s), 0 new free instance/factory)
+```
+
+### T1 计数
+
+| 项 | 结果 |
+| --- | --- |
+| 清零类型 | `Arena`、`TokenStream`、`Diag`、`Cache`、`Init`、`AdtReg`、`ImplReg`、`InstReg`、`TmplReg`（9 个） |
+| 基线 | 30 pin → 21 pin（只删不涨） |
+| 方法化 | Arena 6→1 私有；TokenStream 52 自由 + 工厂；Diag 34 自由 + 工厂；Cache/Init 各 1 工厂；4 个 Reg 共 6 自由 |
+| 调用点 | TokenStream 约 2,500 处（21 单元 + `main.ct`）改为方法调用 |
+| 生成面 | 发射 C 165405 行；Lexer 6 / Arena 5 / Symbols 10 externals 未变 |
+| 回归 | 两轮 fixpoint 字节一致；`w2_lex`/`w4_diag_two` rc=0；check-ast 全绿 |
+
+```console
+$ python3 tools/gates/type_level_check.py
+type_level_check: OK (85 behaviour type(s), 21 pinned type(s), 0 new free instance/factory)
+$ bash test/ast/p88_metrics.sh <ct-ast>
+p88metrics: 9 passed, 0 failed
 ```

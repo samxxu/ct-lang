@@ -379,8 +379,8 @@ static int check_static_call(struct MapBuild *self, struct MapTable *m, struct M
    only bound now (ct_scratch_alloc reports it explicitly). */
 static char *mapb_capture(struct MapBuild *self, int *endpos)
 {
-    const char *src = lex::ts_src(&self->stream);
-    int i = lex::ts_pos(&self->stream), start, end, q = 0, depth = 0, c;
+    const char *src = self->stream.src();
+    int i = self->stream.pos(), start, end, q = 0, depth = 0, c;
     char *buf;
 
     while (src[i] == ' ' || src[i] == '\t' || src[i] == '\n' || src[i] == '\r') i++;
@@ -417,22 +417,22 @@ static int mapb_host(struct MapBuild *self, int ti, int *is_static_p, int *ns_ho
     (void)host_type;
 
 ns_host = 0;
-if (lex::ts_peek(&self->stream) == T_ID && lex::ts_tok_is(&self->stream, "instance")) {
+if (self->stream.peek() == T_ID && self->stream.tok_is("instance")) {
     if (is_static)
         return ps_fail(self->sup, "a .m.ct unit cannot bind a trait to an instance");
     ps_lex_next(self->sup);
-    if (lex::ts_peek(&self->stream) != T_ID) return ps_fail(self->sup, "expected an instance name");
+    if (self->stream.peek() != T_ID) return ps_fail(self->sup, "expected an instance name");
     /* 2b.3: the instance may be spelled namespace-qualified (`hal::uart1`).
        The declared name is the last segment; the C spelling is the one the
        global was emitted under (mangled by its namespace). */
     for (;;) {
-        inst = source::ct_intern_len(lex::ts_text_ptr(&self->stream),
-                                            lex::ts_text_len(&self->stream));
+        inst = source::ct_intern_len(self->stream.text_ptr(),
+                                            self->stream.text_len());
         if (!inst) return ps_fail(self->sup, "out of memory");
         ps_lex_next(self->sup);
-        if (lex::ts_peek(&self->stream) == T_PUNCT && lex::ts_tok_is(&self->stream, "::")) {
+        if (self->stream.peek() == T_PUNCT && self->stream.tok_is("::")) {
             ps_lex_next(self->sup);
-            if (lex::ts_peek(&self->stream) != T_ID) return ps_fail(self->sup, "expected a name after '::'");
+            if (self->stream.peek() != T_ID) return ps_fail(self->sup, "expected a name after '::'");
             continue;
         }
         break;
@@ -451,18 +451,18 @@ if (lex::ts_peek(&self->stream) == T_ID && lex::ts_tok_is(&self->stream, "instan
     /* `Var.cname` is already a pool text (S1a-0 C2p-5), so the C
        spelling is copied by pointer, never cut by a caller row. */
     icn = w11_scope_308->var_at(k)->cname;
-} else if (lex::ts_peek(&self->stream) == T_ID && lex::ts_tok_is(&self->stream, "namespace")) {
+} else if (self->stream.peek() == T_ID && self->stream.tok_is("namespace")) {
     /* SH-20: the host is a namespace, not an object. Nothing is declared,
        so the binding names its symbols after the namespace path and the
        interface value's self is NULL (the wrapper never uses it). */
     ps_lex_next(self->sup);
-    if (lex::ts_peek(&self->stream) != T_ID) return ps_fail(self->sup, "expected a namespace name");
+    if (self->stream.peek() != T_ID) return ps_fail(self->sup, "expected a namespace name");
     ns_host = 1;
     /* S1a-0 C2p-6: both spellings are built with the pool join, so a
        namespace path longer than the old 160-byte row is kept whole. */
     for (;;) {
-        const char *seg = source::ct_intern_len(lex::ts_text_ptr(&self->stream),
-                                                       lex::ts_text_len(&self->stream));
+        const char *seg = source::ct_intern_len(self->stream.text_ptr(),
+                                                       self->stream.text_len());
         if (!seg) return ps_fail(self->sup, "out of memory");
         if (hostpath[0]) {
             hostpath = source::ct_intern_join(hostpath, "::");
@@ -475,9 +475,9 @@ if (lex::ts_peek(&self->stream) == T_ID && lex::ts_tok_is(&self->stream, "instan
         hostcn = source::ct_intern_join(hostcn, seg);
         if (!hostcn) return ps_fail(self->sup, "out of memory");
         ps_lex_next(self->sup);
-        if (lex::ts_peek(&self->stream) == T_PUNCT && lex::ts_tok_is(&self->stream, "::")) {
+        if (self->stream.peek() == T_PUNCT && self->stream.tok_is("::")) {
             ps_lex_next(self->sup);
-            if (lex::ts_peek(&self->stream) != T_ID) return ps_fail(self->sup, "expected a name after '::'");
+            if (self->stream.peek() != T_ID) return ps_fail(self->sup, "expected a name after '::'");
             continue;
         }
         break;
@@ -488,7 +488,7 @@ if (lex::ts_peek(&self->stream) == T_ID && lex::ts_tok_is(&self->stream, "instan
         return diag::ct_sem_error(source::pos_new(line, col),
             "a static trait for a namespace host must be declared in that namespace",
             ps_path());
-} else if (lex::ts_peek(&self->stream) == T_ID && lex::ts_tok_is(&self->stream, "type")) {
+} else if (self->stream.peek() == T_ID && self->stream.tok_is("type")) {
     /* `map trait T for type <ctype>`: the first binding parameter is the
        receiver, matched against the call site's static type. Only a
        mapping unit may declare one. */
@@ -498,8 +498,8 @@ if (lex::ts_peek(&self->stream) == T_ID && lex::ts_tok_is(&self->stream, "instan
     is_static = 1;
     ns_host = 0;
     ps_lex_next(self->sup);
-    if (lex::ts_peek(&self->stream) == T_EOF
-        || (lex::ts_peek(&self->stream) == T_PUNCT && lex::ts_tok_is(&self->stream, "{")))
+    if (self->stream.peek() == T_EOF
+        || (self->stream.peek() == T_PUNCT && self->stream.tok_is("{")))
         return ps_fail(self->sup, "expected a type after 'for type'");
     /* The host spelling goes through the same reader as a trait
        signature or a declaration, so a type alias expands and the key
@@ -507,7 +507,7 @@ if (lex::ts_peek(&self->stream) == T_ID && lex::ts_tok_is(&self->stream, "instan
        keeps a 2000-byte type whole (S1a-0 C2p-6). */
     if (self->ex->slices.type_parse->parse_type_text(&host_type) != 0) return -1;
     if (!host_type[0]
-        || (lex::ts_peek(&self->stream) == T_PUNCT && lex::ts_tok_is(&self->stream, "[")))
+        || (self->stream.peek() == T_PUNCT && self->stream.tok_is("[")))
         return ps_fail(self->sup, "expected a type after 'for type'");
     inst = host_type;
     icn = host_type;
@@ -825,31 +825,31 @@ impl MapBuildParseOps for MapBuild {
         ps_lex_next(self->sup);                       /* consume `binding` */
         if (!*self->unit_is_map)
             return ps_fail(self->sup, "a map binding is only allowed in a .m.ct unit");
-        if (lex::ts_peek(&self->stream) == T_EOF
-            || (lex::ts_peek(&self->stream) == T_PUNCT && lex::ts_tok_is(&self->stream, "{")))
+        if (self->stream.peek() == T_EOF
+            || (self->stream.peek() == T_PUNCT && self->stream.tok_is("{")))
             return ps_fail(self->sup, "expected a source type after 'binding'");
         if (self->ex->slices.type_parse->parse_type_text(&src) != 0) return -1;
-        if (!src[0] || !(lex::ts_peek(&self->stream) == T_PUNCT && lex::ts_tok_is(&self->stream, "->")))
+        if (!src[0] || !(self->stream.peek() == T_PUNCT && self->stream.tok_is("->")))
             return ps_fail(self->sup, "expected '->' after a map binding's source type");
         ps_lex_next(self->sup);
-        if (lex::ts_peek(&self->stream) == T_EOF
-            || (lex::ts_peek(&self->stream) == T_PUNCT && lex::ts_tok_is(&self->stream, "{")))
+        if (self->stream.peek() == T_EOF
+            || (self->stream.peek() == T_PUNCT && self->stream.tok_is("{")))
             return ps_fail(self->sup, "expected a target type after '->'");
         if (self->ex->slices.type_parse->parse_type_text(&dst) != 0) return -1;
         if (!dst[0]) return ps_fail(self->sup, "expected a target type after '->'");
         if (ps_expect(self->sup, "{") != 0) return -1;
-        if (!(lex::ts_peek(&self->stream) == T_ID && lex::ts_tok_is(&self->stream, "from")))
+        if (!(self->stream.peek() == T_ID && self->stream.tok_is("from")))
             return ps_fail(self->sup, "expected 'from' in a map binding");
         ps_lex_next(self->sup);
         if (ps_expect(self->sup, "(") != 0) return -1;
-        if (lex::ts_peek(&self->stream) != T_ID)
+        if (self->stream.peek() != T_ID)
             return ps_fail(self->sup, "expected a binding parameter name");
-        param = source::ct_intern_len(lex::ts_text_ptr(&self->stream),
-                                             lex::ts_text_len(&self->stream));
+        param = source::ct_intern_len(self->stream.text_ptr(),
+                                             self->stream.text_len());
         if (!param) return ps_fail(self->sup, "out of memory");
         ps_lex_next(self->sup);
         if (ps_expect(self->sup, ")") != 0) return -1;
-        if (!(lex::ts_peek(&self->stream) == T_PUNCT && lex::ts_tok_is(&self->stream, "->")))
+        if (!(self->stream.peek() == T_PUNCT && self->stream.tok_is("->")))
             return ps_fail(self->sup, "expected '->' in a map binding");
         if (mapb_ensure_maps(self, *self->nmaps + 1) != 0) return -1;
         m = &(*self->maps)[*self->nmaps];
@@ -897,7 +897,7 @@ impl MapBuildParseOps for MapBuild {
            path: it is validated as one call, then expanded at the use site */
         callbuf = mapb_capture(self, &i);
         if (!callbuf) return ps_fail(self->sup, "unterminated map binding recipe");
-        lex::ts_set_pos(&self->stream, i);
+        self->stream.set_pos(i);
         ps_lex_next(self->sup);
         if (ps_expect(self->sup, ";") != 0) return -1;
         if (ps_expect(self->sup, "}") != 0) return -1;
@@ -941,19 +941,19 @@ impl MapBuildParseOps for MapBuild {
         int is_static, type_host, want;
         (void)self;
 
-        line = lex::ts_line(&self->stream);
-        col = lex::ts_tokstart(&self->stream) - lex::ts_lstart(&self->stream) + 1;
+        line = self->stream.line();
+        col = self->stream.tokstart() - self->stream.lstart() + 1;
         ps_lex_next(self->sup);                       /* consume `map` */
-        if (lex::ts_peek(&self->stream) == T_ID && lex::ts_tok_is(&self->stream, "binding"))
+        if (self->stream.peek() == T_ID && self->stream.tok_is("binding"))
             return self->parse_binding(source::pos_new(line, col), unit);
-        if (!(lex::ts_peek(&self->stream) == T_ID && lex::ts_tok_is(&self->stream, "trait")))
+        if (!(self->stream.peek() == T_ID && self->stream.tok_is("trait")))
             return ps_fail(self->sup, "expected 'trait' or 'binding'");
         ps_lex_next(self->sup);
-        if (lex::ts_peek(&self->stream) != T_ID) return ps_fail(self->sup, "expected a trait name");
+        if (self->stream.peek() != T_ID) return ps_fail(self->sup, "expected a trait name");
         {
             const char *rtrait_t;
-            tname = source::ct_intern_len(lex::ts_text_ptr(&self->stream),
-                                                 lex::ts_text_len(&self->stream));
+            tname = source::ct_intern_len(self->stream.text_ptr(),
+                                                 self->stream.text_len());
             if (!tname) return ps_fail(self->sup, "out of memory");
             rtrait_t = symbols::sym_bares(self->sym)->resolve_type_text(tname);
             if (!rtrait_t) return -1;
@@ -972,7 +972,7 @@ impl MapBuildParseOps for MapBuild {
         hostpath = "";
         hostcn = "";
         ps_lex_next(self->sup);
-        if (!(lex::ts_peek(&self->stream) == T_ID && lex::ts_tok_is(&self->stream, "for")))
+        if (!(self->stream.peek() == T_ID && self->stream.tok_is("for")))
             return ps_fail(self->sup, "expected 'for'");
         ps_lex_next(self->sup);
         if (mapb_host(self, ti, &is_static, &ns_host, &inst, &icn,
@@ -1035,14 +1035,14 @@ impl MapBuildParseOps for MapBuild {
         m->line = line;
         m->unit = unit;
 
-        while (lex::ts_peek(&self->stream) != T_EOF && !(lex::ts_peek(&self->stream) == T_PUNCT && lex::ts_tok_is(&self->stream, "}"))) {
+        while (self->stream.peek() != T_EOF && !(self->stream.peek() == T_PUNCT && self->stream.tok_is("}"))) {
             if (mapb_ensure_binds(self, m, m->nb + 1) != 0) return -1;
             b = &m->b[m->nb];
-            b->line = lex::ts_line(&self->stream);
+            b->line = self->stream.line();
             b->shadowed = 0;
-            if (lex::ts_peek(&self->stream) != T_ID) return ps_fail(self->sup, "expected a method name");
-            b->method = source::ct_intern_len(lex::ts_text_ptr(&self->stream),
-                                                      lex::ts_text_len(&self->stream));
+            if (self->stream.peek() != T_ID) return ps_fail(self->sup, "expected a method name");
+            b->method = source::ct_intern_len(self->stream.text_ptr(),
+                                                      self->stream.text_len());
             if (!b->method) return ps_fail(self->sup, "out of memory");
             mi = -1;
             for (k = 0; k < symbols::sym_adt(self->sym)->traits[ti].nm; k++)
@@ -1055,26 +1055,26 @@ impl MapBuildParseOps for MapBuild {
             if (ps_expect(self->sup, "(") != 0) return -1;
             np = 0;
             b->variadic = 0;
-            if (!(lex::ts_peek(&self->stream) == T_PUNCT && lex::ts_tok_is(&self->stream, ")"))) {
+            if (!(self->stream.peek() == T_PUNCT && self->stream.tok_is(")"))) {
                 for (;;) {
                     /* a trailing `...` forwards the rest of the call verbatim:
                        the recipe names it as `...` and the emitter splices the
                        actuals the named parameters did not consume */
-                    if (lex::ts_peek(&self->stream) == T_PUNCT && lex::ts_tok_is(&self->stream, "...")) {
+                    if (self->stream.peek() == T_PUNCT && self->stream.tok_is("...")) {
                         b->variadic = 1;
                         ps_lex_next(self->sup);
-                        if (!(lex::ts_peek(&self->stream) == T_PUNCT && lex::ts_tok_is(&self->stream, ")")))
+                        if (!(self->stream.peek() == T_PUNCT && self->stream.tok_is(")")))
                             return ps_fail(self->sup, "'...' must be the last binding parameter");
                         break;
                     }
-                    if (lex::ts_peek(&self->stream) != T_ID) return ps_fail(self->sup, "expected a parameter name");
+                    if (self->stream.peek() != T_ID) return ps_fail(self->sup, "expected a parameter name");
                     if (mapb_ensure_params(self, b, np + 1) != 0) return -1;
                     b->params[np] = source::ct_intern_len(
-                        lex::ts_text_ptr(&self->stream), lex::ts_text_len(&self->stream));
+                        self->stream.text_ptr(), self->stream.text_len());
                     if (!b->params[np]) return ps_fail(self->sup, "out of memory");
                     np++;
                     ps_lex_next(self->sup);
-                    if (lex::ts_peek(&self->stream) == T_PUNCT && lex::ts_tok_is(&self->stream, ",")) {
+                    if (self->stream.peek() == T_PUNCT && self->stream.tok_is(",")) {
                         ps_lex_next(self->sup);
                         continue;
                     }
@@ -1103,13 +1103,13 @@ impl MapBuildParseOps for MapBuild {
                 return ps_fail(self->sup, "this binding forwards '...' but the trait method is not variadic");
             if (!b->variadic && symbols::sym_adt(self->sym)->traits[ti].m[mi].variadic)
                 return ps_fail(self->sup, "a variadic trait method must forward '...' in its binding");
-            if (!(lex::ts_peek(&self->stream) == T_PUNCT && lex::ts_tok_is(&self->stream, "->")))
+            if (!(self->stream.peek() == T_PUNCT && self->stream.tok_is("->")))
                 return ps_fail(self->sup, "expected '->'");
             /* Capture the RHS verbatim from self->lex->pos: no lex_next has run since the
                '->' token, so self->lex->pos sits just past it (the parse_init_raw trick). */
             callbuf = mapb_capture(self, &i);
             if (!callbuf) return ps_fail(self->sup, "unterminated map call");
-            lex::ts_set_pos(&self->stream, i);
+            self->stream.set_pos(i);
             ps_lex_next(self->sup);
             /* `-> f` with a bare name binds the C function itself: no wrapper is
                generated, so the target's first parameter must already be
@@ -1180,7 +1180,7 @@ pub void ct_mapbuild_bind(void *lex, void *sup, void *sym, void *maps, int *nmap
 void ct_mapbuild_bind(void *lex, void *sup, void *sym, void *maps, int *nmaps, int *mapcap, int *unit_is_map)
 {
     g_mapbuild.lex = (struct Lexer *)lex;
-    g_mapbuild.stream = lex::token_stream((struct Lexer *)lex);
+    g_mapbuild.stream = lex::TokenStream::new((struct Lexer *)lex);
     g_mapbuild.sup = (struct ParseSupport *)sup;
     g_mapbuild.ex = grammar::expr_get();
     g_mapbuild.sym = (struct Symbols *)sym;

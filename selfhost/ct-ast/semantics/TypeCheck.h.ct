@@ -79,7 +79,7 @@ const char *type_key_text(const char *in)
 /* The session-level helpers: one node factory and one error text. */
 pub int tc_new_node(struct TypeCheck *self, int kind)
     {
-        int n = self->arena->make_node(kind, lex::ts_line(&self->stream));
+        int n = self->arena->make_node(kind, self->stream.line());
         if (n < 0) return tc_fail(self, "too many AST nodes");
         return n;
     }

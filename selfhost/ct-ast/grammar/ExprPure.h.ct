@@ -51,24 +51,24 @@ pub int arg_count(struct Arena *a, int first)
 
 pub int slice_range_ahead(struct TokenStream *ts)
 {
-    int p = lex::ts_tokstart(ts) + 1;
+    int p = ts->tokstart() + 1;
     int depth = 0;
-    while (lex::ts_src(ts)[p]) {
-        char c = lex::ts_src(ts)[p];
+    while (ts->src()[p]) {
+        char c = ts->src()[p];
         if (c == '"' || c == '\'') {
             char q = c;
             p++;
-            while (lex::ts_src(ts)[p] && lex::ts_src(ts)[p] != q) {
-                if (lex::ts_src(ts)[p] == '\\' && lex::ts_src(ts)[p + 1]) p++;
+            while (ts->src()[p] && ts->src()[p] != q) {
+                if (ts->src()[p] == '\\' && ts->src()[p + 1]) p++;
                 p++;
             }
-            if (lex::ts_src(ts)[p]) p++;
-        } else if (c == '/' && lex::ts_src(ts)[p + 1] == '*') {
+            if (ts->src()[p]) p++;
+        } else if (c == '/' && ts->src()[p + 1] == '*') {
             p += 2;
-            while (lex::ts_src(ts)[p] && !(lex::ts_src(ts)[p] == '*' && lex::ts_src(ts)[p + 1] == '/')) p++;
-            if (lex::ts_src(ts)[p]) p += 2;
-        } else if (c == '/' && lex::ts_src(ts)[p + 1] == '/') {
-            while (lex::ts_src(ts)[p] && lex::ts_src(ts)[p] != '\n') p++;
+            while (ts->src()[p] && !(ts->src()[p] == '*' && ts->src()[p + 1] == '/')) p++;
+            if (ts->src()[p]) p += 2;
+        } else if (c == '/' && ts->src()[p + 1] == '/') {
+            while (ts->src()[p] && ts->src()[p] != '\n') p++;
         } else if (c == '(' || c == '[' || c == '{') {
             depth++;
             p++;
@@ -79,7 +79,7 @@ pub int slice_range_ahead(struct TokenStream *ts)
             if (depth == 0) return 0;
             depth--;
             p++;
-        } else if (c == '.' && lex::ts_src(ts)[p + 1] == '.' && depth == 0) {
+        } else if (c == '.' && ts->src()[p + 1] == '.' && depth == 0) {
             return 1;
         } else {
             p++;
