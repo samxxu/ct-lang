@@ -1,0 +1,17 @@
+$ python3 tools/migration_scan.py --arena --scope all
+test/ast/two_instance/Arena.ct:7: arena_get(
+test/ast/two_instance/Arena.ct:8: arena_get(
+test/ref1/w2_ast.ct:10: arena_get(
+test/ref1/w2_ast.ct:15: arena_truncate(
+test/ref1/w2_ast.ct:17: arena_alloc(
+test/ref1/w2_ast.ct:18: arena_alloc(
+test/ref1/w2_ast.ct:20: ast::arena_node(
+test/ref1/w2_ast.ct:21: ast::arena_node(
+test/ref1/w2_ast.ct:22: ast::arena_node(
+test/ref1/w2_ast.ct:23: ast::arena_node(
+test/ref1/w2_ast.ct:24: ast::arena_node(
+test/ref1/w2_ast.ct:27: ast::arena_node(
+test/ref1/w2_ast.ct:28: ast::arena_node(
+test/ref1/w2_ast.ct:30: arena_truncate(
+migration_scan: 14 finding(s)
+rc=1

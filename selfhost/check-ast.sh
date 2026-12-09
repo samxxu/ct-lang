@@ -392,6 +392,17 @@ else
 fi
 
 echo
+echo "== v1-PH-5 S3d: the fixtures use the Arena methods too =="
+# The S3c scope is selfhost only; the ref1/two-instance fixtures that name the
+# leaf are the S3d surface, so the same scan widens to examples/test/lib.
+if python3 tools/migration_scan.py --arena --scope all; then
+    ok "examples/test/lib use Arena::get / a->node"
+else
+    bad "fixtures still call arena_*" \
+        "$(python3 tools/migration_scan.py --arena --scope all | head -3 | tr '\n' ' ')"
+fi
+
+echo
 echo "== the AST compiler's own sources carry no raw blocks (17.3) =="
 # ct-ast is built by L2, which does not know `#ct-raw`; a marker line here
 # would break the bootstrap chain, so the marker is banned from this tree.

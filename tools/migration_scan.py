@@ -141,6 +141,8 @@ def ct_files(scope):
         return []
     elif scope == "selfhost":
         bases, suffix = ["selfhost"], ".ct"
+    elif scope == "lib":
+        bases, suffix = ["lib"], ".ct"
     else:
         bases, suffix = ["examples", "test", "selfhost", "lib"], ".ct"
     for base in bases:
@@ -218,18 +220,29 @@ def scan_docs():
     return findings
 
 
-def scan_arena():
+def scan_arena(scope):
     findings = []
-    for rel, path in ct_files("selfhost"):
-        if rel in ARENA_EXCLUDE:
-            continue
-        with open(path, encoding="utf-8", errors="replace") as fh:
-            code = strip_code(fh.read())
-        for lineno, line in enumerate(code.split("\n"), 1):
-            for pat in (ARENA_FN_RE, ARENA_NODE_RE):
-                for m in pat.finditer(line):
-                    findings.append("%s:%d: %s" % (rel, lineno,
-                                                   m.group(0).strip()))
+    if scope == "selfhost":
+        bases = ["selfhost"]
+    else:
+        bases = ["examples", "test", "selfhost", "lib"]
+    for base in bases:
+        for rel, path in ct_files(base):
+            findings += _arena_file(rel, path)
+    return findings
+
+
+def _arena_file(rel, path):
+    findings = []
+    if rel in ARENA_EXCLUDE:
+        return findings
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        code = strip_code(fh.read())
+    for lineno, line in enumerate(code.split("\n"), 1):
+        for pat in (ARENA_FN_RE, ARENA_NODE_RE):
+            for m in pat.finditer(line):
+                findings.append("%s:%d: %s" % (rel, lineno,
+                                               m.group(0).strip()))
     return findings
 
 
@@ -245,7 +258,7 @@ def main():
         ap.error("choose --dot or --arena")
     findings = []
     if args.arena:
-        findings += scan_arena()
+        findings += scan_arena(args.scope)
     if args.dot:
         if args.scope in ("examples", "test", "all"):
             findings += scan_dot(args.scope)
