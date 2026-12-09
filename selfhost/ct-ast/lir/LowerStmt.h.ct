@@ -923,6 +923,35 @@ static int lw_stmt_expr(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
             /* a borrowed right-hand side: the target owns nothing */
             lir::lw_own_set_borrow(w, tracked);
         }
+        /* SH-144 / P-4 R2: an owning write through a pointer target (`*p`) or
+           a pointer-field target (`h->v`) releases the value it replaces, in
+           the same hold / retain-or-move / write / release-old order as a
+           local rebind. Only a simple named base is covered, so the hold and
+           the write name the same place (a larger place would be evaluated
+           twice). The AST writer's `sb_assign` takes the same decision. */
+        if (t->op == 0 && t->nkids >= 2 && tracked < 0 && !s->is_borrow) {
+            struct ct_texpr *dlt = &tir::tmod_pools(w->cursor.m)->exprs[t->kids[0] - 1];
+            int dsimple = 0;
+            if ((dlt->kind == TK_DEREF || (dlt->kind == TK_FIELD && dlt->op == 2))
+                && dlt->nkids >= 1) {
+                int bk = tir::tmod_pools(w->cursor.m)->exprs[dlt->kids[0] - 1].kind;
+                dsimple = (bk == TK_NAME_LOCAL || bk == TK_NAME_GLOBAL);
+            }
+            if (dsimple && dlt->type > 0) {
+                const char *dsp = tir::tmod_cspell(w->cursor.m, dlt->type);
+                int dk = lir::lw_own_kind(w, dsp);
+                if (dk != 0) {
+                    int stmp = lmod_new_temp(w->cursor.l, LTK_SOLD, dlt->type, block);
+                    if (stmp <= 0) { w->flags.hard = 1; return 0; }
+                    w->cursor.l->stmts[sid - 1].sold_temp = stmp;
+                    w->cursor.l->stmts[sid - 1].value_type =
+                        lmod_cspell(w->cursor.l, lir::lw_type(w, dlt->type));
+                    w->cursor.l->stmts[sid - 1].retain_pfx = lir::lw_own_prefix(w, dsp, dk);
+                    if (lir::lw_tir_is_place(&tir::tmod_pools(w->cursor.m)->exprs[t->kids[1] - 1]))
+                        w->cursor.l->stmts[sid - 1].retain_rhs = 1;
+                }
+            }
+        }
         e = lir::lw_expr(w, t->kids[0]);
         if (e <= 0) return 0;
         w->cursor.l->stmts[sid - 1].expr = e;

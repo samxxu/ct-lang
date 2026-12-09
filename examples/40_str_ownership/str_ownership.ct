@@ -28,19 +28,19 @@ int main(void)
     //    then nulls the pointer. The pointer is the subject here: `new String`
     //    is explicitly rejected (`use the literal, 'to_string()' or 'as_str()'`),
     //    so Drop-on-a-handle can only be shown through a heap cell.
-    own String *p = malloc(sizeof(struct String));
+    own String *p = calloc(1, sizeof(struct String));
     *p = "heap".to_string();
     delete p;
     printf("deleted p is null: %d\n", p == 0);
 
     // 4. `Option<String>`: a present value drops the String payload; `none`
     //    carries a zero handle whose drop is safe.
-    own Option<String> *o = malloc(sizeof(struct Option_String));
+    own Option<String> *o = calloc(1, sizeof(struct Option_String));
     o->has = 1;
     o->value = "opt".to_string();
     delete o;
 
-    own Option<String> *n = malloc(sizeof(struct Option_String));
+    own Option<String> *n = calloc(1, sizeof(struct Option_String));
     *n = Option<String>::none();
     delete n;
 

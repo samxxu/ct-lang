@@ -5619,6 +5619,12 @@ impl EmitStmtDeclOps for ct_EmitStmtDecl {
         }
         if (heap_ptr) {
             const char *recv;
+            /* SH-144 / P-4 R2: a `T *p = malloc(..)` declaration takes this
+               fast path (the vptr writes below) and would otherwise skip
+               `sb_decl`, leaving the planner without the pointer local. A
+               pointer row owns nothing and records only its declared type --
+               exactly what `*p = …` reads to resolve the pointee type. */
+            if (semantics::sb_decl(own_host(), n, ind) < 0) return -1;
             g_slices.expr->emit_indent( ind);
             if (g_slices.inl->emit_inline( n) != 0) return -1;
             fputs(";\n", ct_host->env.out);

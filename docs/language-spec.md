@@ -3497,7 +3497,10 @@ parse("ab", n);  /* 调用点不写 out */
   构造器不再 retain、返回值接管该容器；该容器在 `return` 后仍被使用属源码错误。
   D-013 §3 的自动半部自 v0.80.1（SH-102）起生效：按值传参在入口 `retain`、由被调方在所有
   出口 `release`；字段赋值与非局部 owning `return` `retain`；局部句柄 `return` 按 move；
-  重新赋值先 `retain` 右值再 `release` 旧值；作用域结束释放 owning 局部。局部绑定若是借用
+  重新赋值先 `retain` 右值再 `release` 旧值；`*p = …` 与 `h->v = …` 等指针 / 指针字段目标
+  同样按「保留旧值 → retain（或 move）新值 → 写入 → release 旧值」执行，自赋值先 retain
+  右值；零值目标（`String.ptr == 0`、ADT 的 tag 0 / 零载荷）由类型的 release 吸收；作用域
+  结束释放 owning 局部。局部绑定若是借用
   视图（`Vec.get` / `Map.get` 结果）则不 `retain` 也不 `release`；`refs = -1` 的 immortal
   字面量 / 空串在所有位置都跳过。
 - **旧类型已删除（S5b）**：`lib/core/StrLegacy.h.ct` 与 `namespace std::str` 兼容单元已移除，

@@ -800,9 +800,10 @@ pub int sb_assign(struct ct_OwnHost *self, int n, int ind)
     fbase = "";
     ffield = "";
     fowner = -1;
-    /* Only a `member` target of a plain variable base is tracked. An arrow
-       (`p->tag`) may alias any object, so its old value is not released (the
-       leak is registered); an index target is the container glue's job. */
+    /* Only a `member` target of a plain variable base is tracked by the field
+       machine (`h.tag`): a definitely defined field releases its old value, a
+       conditional definition is a hard error. An arrow / deref target is
+       handled below (SH-144). */
     if (!borrowed && k == N_MEMBER && sb_field_key(self, lhs, &fbase, &ffield, &fowner)) {
         int maybe = 0, st = sb_field_state(self, fowner, fbase, ffield, &maybe);
         if (fowner >= 0 && (maybe || (st < 0 && sb_field_loop_unsafe(self, fowner)))) {
@@ -817,6 +818,20 @@ pub int sb_assign(struct ct_OwnHost *self, int n, int ind)
             return self->fail_from(self->ctx, n, fmsg);
         }
         if (st >= 0 && !maybe) release_old = 1;
+    }
+    /* SH-144 / P-4 R2: a pointer target (`*p`) and a pointer-field target
+       (`h->v`) replace the owning value they point at, so they follow the
+       local-rebind order: hold the old value, retain (or move) the new one,
+       write, then release the held value. Only a simple local base is covered
+       -- a larger place would be evaluated twice by the hold. The order keeps
+       `*p = *p` safe: the right-hand side is retained before the hold is
+       released. A zero value is a safe hold (String / ADT releases no-op it);
+       a target whose storage was never written is the C-level initialisation
+       contract, exactly as for a local rebind. */
+    if (!borrowed && (k == N_ARROW || k == N_DEREF)) {
+        int pb = (*ast::arena_node(self->arena, lhs)).a;
+        if (pb >= 0 && (*ast::arena_node(self->arena, pb)).kind == N_VAR)
+            release_old = 1;
     }
     self->emit_indent(self->ctx, ind);
     fputs("{ ", (*self->out));
