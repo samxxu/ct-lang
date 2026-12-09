@@ -357,6 +357,17 @@ else
 fi
 
 echo
+echo "== v1-PH-5 S2: the test corpus uses the `::` static-call form =="
+# S2b widens the S2a scan to `test/**/*.ct`; S4's three dot-form negatives are
+# excluded by name in the tool, since they must keep the old spelling.
+if python3 tools/migration_scan.py --dot --scope test; then
+    ok "test corpus uses Type::name"
+else
+    bad "test corpus still uses Type.name" \
+        "$(python3 tools/migration_scan.py --dot --scope test | head -3 | tr '\n' ' ')"
+fi
+
+echo
 echo "== the AST compiler's own sources carry no raw blocks (17.3) =="
 # ct-ast is built by L2, which does not know `#ct-raw`; a marker line here
 # would break the bootstrap chain, so the marker is banned from this tree.

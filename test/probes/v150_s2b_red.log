@@ -1,0 +1,44 @@
+$ python3 tools/migration_scan.py --dot --scope test
+test/ast/229_inherent_impl/prog.ct:19: Counter.make(
+test/ast/261_ns_static_method/prog.ct:7: Box.make(
+test/ast/errors/ns_static_unknown_type.ct:7: NoSuchType.make(
+test/ast/p106_str_escape/ret_u16str.ct:4: U16String.from_utf16(
+test/ast/p106_str_escape/ret_u16str.ct:10: U16String.from_utf8(
+test/ast/p80_literal/literal.ct:38: U16String.from_utf8(
+test/ast/p80_literal/literal.ct:41: String.from_utf16(
+test/ast/p80_methods/neg_u16_write.ct:4: U16String.from_utf8(
+test/ast/p80_methods/prog.ct:77: U16String.from_utf8(
+test/ast/p80_methods/prog.ct:78: U16String.from_utf8(
+test/ast/p80_methods/prog.ct:79: U16String.from_utf8(
+test/ast/p80_methods/prog.ct:80: U16String.from_utf8(
+test/ast/p80_methods/prog.ct:81: U16String.from_utf8(
+test/ast/p80_methods/prog.ct:82: U16String.from_utf8(
+test/ast/p80_methods/prog.ct:83: U16String.from_utf8(
+test/ast/p80_methods/prog.ct:84: U16String.from_utf8(
+test/ast/p80_methods/prog.ct:85: U16String.from_utf8(
+test/ast/p80_methods/prog.ct:86: U16String.from_utf8(
+test/ast/p80_methods/prog.ct:87: U16String.from_utf8(
+test/ast/p80_methods/prog.ct:88: U16String.from_utf8(
+test/ast/p80_methods/prog.ct:89: U16String.from_utf8(
+test/ast/p80_methods/prog.ct:90: U16String.from_utf8(
+test/ast/p80_methods/prog.ct:91: U16String.from_utf8(
+test/ast/p80_methods/prog.ct:192: U16String.from_utf16(
+test/ast/p80_methods/prog.ct:196: String.from_utf16(
+test/ast/p80_retain/retain.ct:146: U16String.from_utf8(
+test/bindings/posix-socket/demo.ct:11: posix::Socket.pair(
+test/bindings/posix-socket/demo.ct:12: posix::Socket.err(
+test/bindings/posix-socket/demo.ct:15: posix::Socket.send(
+test/bindings/posix-socket/demo.ct:16: posix::Socket.recv(
+test/modules/map_unit/main.ct:19: libc::Env.get(
+test/modules/map_unit_chain/main.ct:7: lib::Num.parse(
+test/modules/map_unit_chain/main.ct:8: lib::Text.len(
+test/modules/map_unit_shim/main.ct:11: lib::Io.clear(
+test/modules/map_unit_shim/main.ct:14: lib::Io.err(
+test/modules/map_unit_shim/main.ct:15: lib::Io.next(
+test/modules/map_unit_shim/main.ct:16: lib::Io.next(
+test/modules/p25_static_argtype/ok.ct:7: probe::Q.g(
+test/modules/p25_static_argtype/q3.ct:6: probe::Q.g(
+test/modules/p25_static_closure/q3.ct:8: probe::Q.apply(
+test/modules/p34_inherent/main.ct:10: Counter.make(
+migration_scan: 41 finding(s)
+rc=1
