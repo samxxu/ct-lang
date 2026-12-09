@@ -113,3 +113,27 @@ type_level_check: OK (85 behaviour type(s), 21 pinned type(s), 0 new free instan
 $ bash test/ast/p88_metrics.sh <ct-ast>
 p88metrics: 9 passed, 0 failed
 ```
+
+### 最终门禁（T0+T1，2026-12-09）
+
+基线 `978197834`（v1.5.0）；分支 `issue/ref3b`；版本未动、未 push、未 tag。
+分片提交：T0 红 `6688c1933` / T0 绿 `fdc87687f`；Arena `cfe320a80`；
+Cache `df15523d9`；Init `cb3fd9ce6`；*Reg `fedf4154f`；Diag `4e7ad0ce8`；
+TokenStream `8d7acb275`；探针 `2e310c993`；seed `d940b81df`。
+
+```console
+$ bash selfhost/check-all.sh
+== summary: 168 passed, 0 failed ==            # gate 7 pkg
+== summary: 1882 passed, 0 failed, 7 skipped == # gate 8 check-ast
+check-goldens-ast: 33/33                       # gate 12
+check-seed: OK (123 .c + 125 .h, two rebuild rounds byte-identical,
+              hand-edit negative red)          # gate 13
+security probes: 10 PASS, 0 EXPECTED-FAIL      # gate 14
+check-all: OK (10 hard gates green)
+$ G7_SANITIZERS=1 bash tools/check.sh g7
+check-sanitizers: OK (721 checks, no sanitizer report)
+g7: OK (secret scan 0 hits; check-warnings green, sanitizers green)
+$ bash tools/check.sh g1
+type_level_check: OK (85 behaviour type(s), 21 pinned type(s),
+                     0 new free instance/factory)
+```
