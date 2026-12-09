@@ -446,7 +446,9 @@ static int pat_cond_bind_ok(struct Symbols *sym, const char *type)
    set with the same types. A name read through different accessors is legal
    for an integer-family payload (the emitter emits a conditional accessor);
    anything else is refused rather than silently shallow-copied. */
-static int pat_bind_finish(struct Stmt *self, struct Pos srcpos)
+/* REF-3b: `Stmt` behaviour on its own type. */
+impl Stmt {
+    pub int pat_bind_finish(struct Pos srcpos)
 {
     char msgbuf[3 * MAX_TEXT];
     struct PatGroup *ref;
@@ -557,6 +559,266 @@ static int pat_bind_finish(struct Stmt *self, struct Pos srcpos)
     }
     return 0;
 }
+    pub int pm_subject(const char *tybuf, int *is_ptr, const char **subject)
+{
+    char *subjbuf;
+
+        const char *bp;
+        size_t n;
+        bp = tybuf;
+        while (*bp == ' ' || *bp == '\t') bp++;
+        n = strlen(bp);
+        *is_ptr = 0;
+        while (n > 0 && (bp[n - 1] == ' ' || bp[n - 1] == '*')) {
+            if (bp[n - 1] == '*') *is_ptr = 1;
+            n--;
+        }
+        subjbuf = (char *)malloc(n + 1);
+        if (!subjbuf) return ps_fail(self->wire.sup, "out of memory");
+        memcpy(subjbuf, bp, n);
+        subjbuf[n] = 0;
+        *subject = source::ct_intern(subjbuf);
+        free(subjbuf);
+        if (!*subject) return ps_fail(self->wire.sup, "out of memory");
+    
+    return 0;
+}
+    pub int pm_alloc_cover(int adt, struct Adt **adts, int *nadts, int **covered, int **mention)
+{
+    int i;
+    if (adt >= 0) {
+        int nv;
+        *adts = symbols::sym_adt(self->wire.sym)->regs->adt.ct_adts(nadts);
+        nv = (*adts)[adt].nvariants > 0 ? (*adts)[adt].nvariants : 1;
+        *covered = (int *)calloc((size_t)(2 * nv), sizeof(**covered));
+        if (!*covered) return ps_fail(self->wire.sup, "out of memory");
+        for (i = 0; i < nv; i++) (*covered)[i] = 0;
+        *mention = *covered + nv;
+        for (i = 0; i < nv; i++) (*mention)[i] = 0;
+    } else {
+        *adts = (struct Adt *)0;
+        *nadts = 0;
+        *covered = (int *)calloc(2, sizeof(**covered));
+        if (!*covered) return ps_fail(self->wire.sup, "out of memory");
+        *mention = *covered + 1;
+        (*mention)[0] = 0;
+    }
+    return 0;
+}
+    pub int pm_arm_cover(int adt, int guarded, int arm_catch, struct Adt *adts, int *covered, int *mention, int *ncov, int *seen_catch, int *guarded_catch, int arm_line, int arm_col)
+{
+    int ngi;
+    char msg[3 * MAX_TEXT];
+        if (!guarded) {
+            if (adt >= 0) {
+                for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
+                    int v = pat_group_variant(ngi);
+                    if (v < 0) continue;
+                    if (covered[v]) {
+                        snprintf(msg, sizeof msg,
+                                 "duplicate match arm for variant '%s.%s'",
+                                 adts[adt].name, adts[adt].variants[v].name);
+                        ps_pop_scope(self->wire.sup);
+                        return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
+                                                        msg, ps_path());
+                    }
+                    covered[v] = 1;
+                    (*ncov)++;
+                }
+            }
+            if (arm_catch) *seen_catch = 1;
+        } else {
+            /* a guarded arm never covers a variant: the guard may be false
+               at run time, so the next arm must still be able to take it */
+            if (adt >= 0) {
+                for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
+                    int v = pat_group_mention(ngi);
+                    if (v >= 0) mention[v] = 1;
+                }
+            }
+            if (arm_catch) *guarded_catch = 1;
+        }
+    return 0;
+}
+    pub int pme_subject(const char *tybuf, int *is_ptr, const char **tname)
+{
+    const char *b;
+    size_t n;
+    b = tybuf;
+    while (*b == ' ' || *b == '\t') b++;
+    n = strlen(b);
+    *is_ptr = 0;
+    while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '*')) {
+        if (b[n - 1] == '*') *is_ptr = 1;
+        n--;
+    }
+    if (n >= 7 && strncmp(b, "struct ", 7) == 0) {
+        b += 7;
+        n -= 7;
+    }
+    *tname = source::ct_intern_len(b, (int)n);
+    if (!*tname) return ps_fail(self->wire.sup, "out of memory");
+    return 0;
+}
+    pub int pme_arm_value(int pushed, int arm_line, int arm_col, int *body_out, int *yexpr_out, int *ytyped_out, int *block_form_out, int *yline_out, int *ycol_out, const char **ytype_out)
+{
+    int body = 0, yexpr = -1, ytyped = 0, block_form = 0, yline = 0, ycol = 0;
+    const char *ytype = "";
+
+        if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("{")) {
+            block_form = 1;
+            int q, last, deferring;
+            self->slices.match->match_arm_pending = 1;
+            body = self->parse_block();
+            if (body < 0) {
+                if (pushed) ps_pop_scope(self->wire.sup);
+                return -1;
+            }
+            /* A `defer` / `own` in the arm would run before the value
+               leaves the block; this slice refuses the combination
+               instead of emitting an assignment after the cleanup. */
+            deferring = 0;
+            for (q = (*self->wire.arena->node(body)).a; q >= 0; q = (*self->wire.arena->node(q)).next)
+                if ((*self->wire.arena->node(q)).kind == N_DEFER_RUN
+                    || (*self->wire.arena->node(q)).kind == N_DELETE)
+                    deferring = 1;
+            if (deferring && self->slices.match->last_yield_count > 0) {
+                if (pushed) ps_pop_scope(self->wire.sup);
+                return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
+                    "defer / own is not supported inside an expression-match arm",
+                    ps_path());
+            }
+            if (self->slices.match->last_yield_count > 0) {
+                yexpr = self->slices.match->last_yield_expr;
+                yline = self->slices.match->last_yield_line;
+                ycol = self->slices.match->last_yield_col;
+                ytype = self->slices.match->last_yield_type;
+                ytyped = 1;
+            } else {
+                last = -1;
+                for (q = (*self->wire.arena->node(body)).a; q >= 0; q = (*self->wire.arena->node(q)).next)
+                    last = q;
+                if (last >= 0 && ((*self->wire.arena->node(last)).kind == N_RET
+                                  || (*self->wire.arena->node(last)).kind == N_BREAK
+                                  || (*self->wire.arena->node(last)).kind == N_CONT)) {
+                    yexpr = -1;             /* diverging arm */
+                } else {
+                    if (pushed) ps_pop_scope(self->wire.sup);
+                    return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
+                        "an expression-match arm must yield a value (add 'yield <expr>;' or end with 'return')",
+                        ps_path());
+                }
+            }
+        } else {
+            yline = self->wire.stream.line();
+            ycol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
+            self->wire.ex->slices.types->assign_ok = 1;
+            self->wire.ex->slices.types->try_ban++;
+            yexpr = self->wire.ex->parse_expr();
+            self->wire.ex->slices.types->try_ban--;
+            self->wire.ex->slices.types->assign_ok = 0;
+            if (yexpr < 0) {
+                if (pushed) ps_pop_scope(self->wire.sup);
+                return -1;
+            }
+            {
+                int yz = 0;
+                if (ps_expr_type_text(self->wire.sup, yexpr, &ytype) != 0) {
+                    ytype = grammar::chk_type_text(yexpr, &yz);
+                    if (!ytype) {
+                        if (pushed) ps_pop_scope(self->wire.sup);
+                        return diag::ct_sem_error(source::pos_new(yline, ycol),
+                            "cannot determine the type yielded by this match arm",
+                            ps_path());
+                    }
+                }
+                ytyped = 1;
+            }
+            body = ps_new_node(self->wire.sup, N_BLOCK);
+            if (body < 0) {
+                if (pushed) ps_pop_scope(self->wire.sup);
+                return -1;
+            }
+            (*self->wire.arena->node(body)).a = -1;
+        }
+    *body_out = body;
+    *yexpr_out = yexpr;
+    *ytyped_out = ytyped;
+    *block_form_out = block_form;
+    *yline_out = yline;
+    *ycol_out = ycol;
+    *ytype_out = ytype;
+    return 0;
+}
+    pub int pme_arm_asg(int pushed, int body, int yexpr, int yline, int ycol, const char *ytype, int arm_line, int arm_col, int ytyped, int *have_type_out, const char **rtype_out, const char **rkey_out, int *asg_out)
+{
+    int have_type = *have_type_out;
+    const char *rtype = *rtype_out;
+    const char *rkey = *rkey_out;
+    const char *ykey = "";
+    char msg[3 * MAX_TEXT];
+    int i, asg = -1;
+
+        if (yexpr >= 0) {
+            if (!ytyped) {
+                if (pushed) ps_pop_scope(self->wire.sup);
+                return diag::ct_sem_error(source::pos_new(yline, ycol),
+                    "cannot determine the type yielded by this match arm",
+                    ps_path());
+            }
+            ykey = match_expr_type_key_text(ytype);
+            if (!ykey) return ps_fail(self->wire.sup, "out of memory");
+            if (!have_type) {
+                /* `ytype` may still point at the arm's `ybuf` fallback;
+                   intern it so the node's row outlives the frame. */
+                rtype = source::ct_intern(ytype);
+                if (!rtype) return ps_fail(self->wire.sup, "out of memory");
+                rkey = ykey;
+                have_type = 1;
+            } else if (strcmp(ykey, rkey) != 0) {
+                if (pushed) ps_pop_scope(self->wire.sup);
+                snprintf(msg, sizeof msg,
+                         "match arm yields '%s', but an earlier arm yields '%s'",
+                         ytype, rtype);
+                return diag::ct_sem_error(source::pos_new(arm_line, arm_col), msg,
+                                                ps_path());
+            }
+            /* `_ct_mres` is a placeholder: the emitter patches it to the
+               result temporary it actually declares. */
+            {
+                int tv, last;
+                tv = ps_new_node(self->wire.sup, N_VAR);
+                asg = ps_new_node(self->wire.sup, N_ASSIGN);
+                if (tv < 0 || asg < 0) {
+                    if (pushed) ps_pop_scope(self->wire.sup);
+                    return -1;
+                }
+                (*self->wire.arena->node(tv)).text2 = source::ct_intern("_ct_mres");
+                if (!(*self->wire.arena->node(tv)).text2) return ps_fail(self->wire.sup, "out of memory");
+                (*self->wire.arena->node(tv)).line = yline;
+                (*self->wire.arena->node(tv)).num = ycol;
+                (*self->wire.arena->node(asg)).a = tv;
+                (*self->wire.arena->node(asg)).b = yexpr;
+                (*self->wire.arena->node(asg)).text = source::ct_intern(ytype);
+                if (!(*self->wire.arena->node(asg)).text) return ps_fail(self->wire.sup, "out of memory");
+                (*self->wire.arena->node(asg)).line = yline;
+                (*self->wire.arena->node(asg)).num = ycol;
+                last = -1;
+                for (i = (*self->wire.arena->node(body)).a; i >= 0; i = (*self->wire.arena->node(i)).next)
+                    last = i;
+                if (last < 0) (*self->wire.arena->node(body)).a = asg;
+                else (*self->wire.arena->node(last)).next = asg;
+            }
+        }
+    *have_type_out = have_type;
+    *rtype_out = rtype;
+    *rkey_out = rkey;
+    *asg_out = asg;
+    return 0;
+}
+}
+
+
 
 /* Which variant does this alternative cover? A root variant pattern covers
    its variant only when every nested test is irrefutable, i.e. the group has
@@ -1087,279 +1349,28 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
 
 /* The match subject's C spelling without its stars (the ADT/struct name the
    pattern layer classifies); `is_ptr` records a trailing `*`. */
-static int pm_subject(struct Stmt *self, const char *tybuf, int *is_ptr, const char **subject)
-{
-    char *subjbuf;
 
-        const char *bp;
-        size_t n;
-        bp = tybuf;
-        while (*bp == ' ' || *bp == '\t') bp++;
-        n = strlen(bp);
-        *is_ptr = 0;
-        while (n > 0 && (bp[n - 1] == ' ' || bp[n - 1] == '*')) {
-            if (bp[n - 1] == '*') *is_ptr = 1;
-            n--;
-        }
-        subjbuf = (char *)malloc(n + 1);
-        if (!subjbuf) return ps_fail(self->wire.sup, "out of memory");
-        memcpy(subjbuf, bp, n);
-        subjbuf[n] = 0;
-        *subject = source::ct_intern(subjbuf);
-        free(subjbuf);
-        if (!*subject) return ps_fail(self->wire.sup, "out of memory");
-    
-    return 0;
-}
 
 /* Variant coverage scratch: two int rows (`covered` then `mention`) sized by
    the ADT's variant count, or one row of each for a non-ADT subject. */
-static int pm_alloc_cover(struct Stmt *self, int adt, struct Adt **adts, int *nadts, int **covered, int **mention)
-{
-    int i;
-    if (adt >= 0) {
-        int nv;
-        *adts = symbols::sym_adt(self->wire.sym)->regs->adt.ct_adts(nadts);
-        nv = (*adts)[adt].nvariants > 0 ? (*adts)[adt].nvariants : 1;
-        *covered = (int *)calloc((size_t)(2 * nv), sizeof(**covered));
-        if (!*covered) return ps_fail(self->wire.sup, "out of memory");
-        for (i = 0; i < nv; i++) (*covered)[i] = 0;
-        *mention = *covered + nv;
-        for (i = 0; i < nv; i++) (*mention)[i] = 0;
-    } else {
-        *adts = (struct Adt *)0;
-        *nadts = 0;
-        *covered = (int *)calloc(2, sizeof(**covered));
-        if (!*covered) return ps_fail(self->wire.sup, "out of memory");
-        *mention = *covered + 1;
-        (*mention)[0] = 0;
-    }
-    return 0;
-}
+
 
 /* Arm bookkeeping: an unguarded arm claims its variants (a duplicate is the
    hard error); a guarded arm only mentions them, because the guard may be
    false at run time and the next arm must still be able to take the variant. */
-static int pm_arm_cover(struct Stmt *self, int adt, int guarded, int arm_catch, struct Adt *adts, int *covered, int *mention, int *ncov, int *seen_catch, int *guarded_catch, int arm_line, int arm_col)
-{
-    int ngi;
-    char msg[3 * MAX_TEXT];
-        if (!guarded) {
-            if (adt >= 0) {
-                for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
-                    int v = pat_group_variant(ngi);
-                    if (v < 0) continue;
-                    if (covered[v]) {
-                        snprintf(msg, sizeof msg,
-                                 "duplicate match arm for variant '%s.%s'",
-                                 adts[adt].name, adts[adt].variants[v].name);
-                        ps_pop_scope(self->wire.sup);
-                        return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
-                                                        msg, ps_path());
-                    }
-                    covered[v] = 1;
-                    (*ncov)++;
-                }
-            }
-            if (arm_catch) *seen_catch = 1;
-        } else {
-            /* a guarded arm never covers a variant: the guard may be false
-               at run time, so the next arm must still be able to take it */
-            if (adt >= 0) {
-                for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
-                    int v = pat_group_mention(ngi);
-                    if (v >= 0) mention[v] = 1;
-                }
-            }
-            if (arm_catch) *guarded_catch = 1;
-        }
-    return 0;
-}
+
 
 /* The expression-match subject's C spelling without its stars, with a leading
    `struct ` removed; `is_ptr` records a trailing `*`. */
-static int pme_subject(struct Stmt *self, const char *tybuf, int *is_ptr, const char **tname)
-{
-    const char *b;
-    size_t n;
-    b = tybuf;
-    while (*b == ' ' || *b == '\t') b++;
-    n = strlen(b);
-    *is_ptr = 0;
-    while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '*')) {
-        if (b[n - 1] == '*') *is_ptr = 1;
-        n--;
-    }
-    if (n >= 7 && strncmp(b, "struct ", 7) == 0) {
-        b += 7;
-        n -= 7;
-    }
-    *tname = source::ct_intern_len(b, (int)n);
-    if (!*tname) return ps_fail(self->wire.sup, "out of memory");
-    return 0;
-}
+
 
 /* The arm's value: a block that yields (`yield` or a trailing `return`) or a
    bare expression; `block_form` records which spelling the source used. */
-static int pme_arm_value(struct Stmt *self, int pushed, int arm_line, int arm_col, int *body_out, int *yexpr_out, int *ytyped_out, int *block_form_out, int *yline_out, int *ycol_out, const char **ytype_out)
-{
-    int body = 0, yexpr = -1, ytyped = 0, block_form = 0, yline = 0, ycol = 0;
-    const char *ytype = "";
 
-        if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("{")) {
-            block_form = 1;
-            int q, last, deferring;
-            self->slices.match->match_arm_pending = 1;
-            body = self->parse_block();
-            if (body < 0) {
-                if (pushed) ps_pop_scope(self->wire.sup);
-                return -1;
-            }
-            /* A `defer` / `own` in the arm would run before the value
-               leaves the block; this slice refuses the combination
-               instead of emitting an assignment after the cleanup. */
-            deferring = 0;
-            for (q = (*self->wire.arena->node(body)).a; q >= 0; q = (*self->wire.arena->node(q)).next)
-                if ((*self->wire.arena->node(q)).kind == N_DEFER_RUN
-                    || (*self->wire.arena->node(q)).kind == N_DELETE)
-                    deferring = 1;
-            if (deferring && self->slices.match->last_yield_count > 0) {
-                if (pushed) ps_pop_scope(self->wire.sup);
-                return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
-                    "defer / own is not supported inside an expression-match arm",
-                    ps_path());
-            }
-            if (self->slices.match->last_yield_count > 0) {
-                yexpr = self->slices.match->last_yield_expr;
-                yline = self->slices.match->last_yield_line;
-                ycol = self->slices.match->last_yield_col;
-                ytype = self->slices.match->last_yield_type;
-                ytyped = 1;
-            } else {
-                last = -1;
-                for (q = (*self->wire.arena->node(body)).a; q >= 0; q = (*self->wire.arena->node(q)).next)
-                    last = q;
-                if (last >= 0 && ((*self->wire.arena->node(last)).kind == N_RET
-                                  || (*self->wire.arena->node(last)).kind == N_BREAK
-                                  || (*self->wire.arena->node(last)).kind == N_CONT)) {
-                    yexpr = -1;             /* diverging arm */
-                } else {
-                    if (pushed) ps_pop_scope(self->wire.sup);
-                    return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
-                        "an expression-match arm must yield a value (add 'yield <expr>;' or end with 'return')",
-                        ps_path());
-                }
-            }
-        } else {
-            yline = self->wire.stream.line();
-            ycol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
-            self->wire.ex->slices.types->assign_ok = 1;
-            self->wire.ex->slices.types->try_ban++;
-            yexpr = self->wire.ex->parse_expr();
-            self->wire.ex->slices.types->try_ban--;
-            self->wire.ex->slices.types->assign_ok = 0;
-            if (yexpr < 0) {
-                if (pushed) ps_pop_scope(self->wire.sup);
-                return -1;
-            }
-            {
-                int yz = 0;
-                if (ps_expr_type_text(self->wire.sup, yexpr, &ytype) != 0) {
-                    ytype = grammar::chk_type_text(yexpr, &yz);
-                    if (!ytype) {
-                        if (pushed) ps_pop_scope(self->wire.sup);
-                        return diag::ct_sem_error(source::pos_new(yline, ycol),
-                            "cannot determine the type yielded by this match arm",
-                            ps_path());
-                    }
-                }
-                ytyped = 1;
-            }
-            body = ps_new_node(self->wire.sup, N_BLOCK);
-            if (body < 0) {
-                if (pushed) ps_pop_scope(self->wire.sup);
-                return -1;
-            }
-            (*self->wire.arena->node(body)).a = -1;
-        }
-    *body_out = body;
-    *yexpr_out = yexpr;
-    *ytyped_out = ytyped;
-    *block_form_out = block_form;
-    *yline_out = yline;
-    *ycol_out = ycol;
-    *ytype_out = ytype;
-    return 0;
-}
 
 /* The result temporary: `_ct_mres` is a placeholder the emitter patches to the
    temporary it actually declares. */
-static int pme_arm_asg(struct Stmt *self, int pushed, int body, int yexpr, int yline, int ycol, const char *ytype, int arm_line, int arm_col, int ytyped, int *have_type_out, const char **rtype_out, const char **rkey_out, int *asg_out)
-{
-    int have_type = *have_type_out;
-    const char *rtype = *rtype_out;
-    const char *rkey = *rkey_out;
-    const char *ykey = "";
-    char msg[3 * MAX_TEXT];
-    int i, asg = -1;
 
-        if (yexpr >= 0) {
-            if (!ytyped) {
-                if (pushed) ps_pop_scope(self->wire.sup);
-                return diag::ct_sem_error(source::pos_new(yline, ycol),
-                    "cannot determine the type yielded by this match arm",
-                    ps_path());
-            }
-            ykey = match_expr_type_key_text(ytype);
-            if (!ykey) return ps_fail(self->wire.sup, "out of memory");
-            if (!have_type) {
-                /* `ytype` may still point at the arm's `ybuf` fallback;
-                   intern it so the node's row outlives the frame. */
-                rtype = source::ct_intern(ytype);
-                if (!rtype) return ps_fail(self->wire.sup, "out of memory");
-                rkey = ykey;
-                have_type = 1;
-            } else if (strcmp(ykey, rkey) != 0) {
-                if (pushed) ps_pop_scope(self->wire.sup);
-                snprintf(msg, sizeof msg,
-                         "match arm yields '%s', but an earlier arm yields '%s'",
-                         ytype, rtype);
-                return diag::ct_sem_error(source::pos_new(arm_line, arm_col), msg,
-                                                ps_path());
-            }
-            /* `_ct_mres` is a placeholder: the emitter patches it to the
-               result temporary it actually declares. */
-            {
-                int tv, last;
-                tv = ps_new_node(self->wire.sup, N_VAR);
-                asg = ps_new_node(self->wire.sup, N_ASSIGN);
-                if (tv < 0 || asg < 0) {
-                    if (pushed) ps_pop_scope(self->wire.sup);
-                    return -1;
-                }
-                (*self->wire.arena->node(tv)).text2 = source::ct_intern("_ct_mres");
-                if (!(*self->wire.arena->node(tv)).text2) return ps_fail(self->wire.sup, "out of memory");
-                (*self->wire.arena->node(tv)).line = yline;
-                (*self->wire.arena->node(tv)).num = ycol;
-                (*self->wire.arena->node(asg)).a = tv;
-                (*self->wire.arena->node(asg)).b = yexpr;
-                (*self->wire.arena->node(asg)).text = source::ct_intern(ytype);
-                if (!(*self->wire.arena->node(asg)).text) return ps_fail(self->wire.sup, "out of memory");
-                (*self->wire.arena->node(asg)).line = yline;
-                (*self->wire.arena->node(asg)).num = ycol;
-                last = -1;
-                for (i = (*self->wire.arena->node(body)).a; i >= 0; i = (*self->wire.arena->node(i)).next)
-                    last = i;
-                if (last < 0) (*self->wire.arena->node(body)).a = asg;
-                else (*self->wire.arena->node(last)).next = asg;
-            }
-        }
-    *have_type_out = have_type;
-    *rtype_out = rtype;
-    *rkey_out = rkey;
-    *asg_out = asg;
-    return 0;
-}
 
 impl StmtMatchPatternOps for ct_StmtMatch {
     int pat_begin(int adt, const char *subject_type, int is_ptr)
@@ -1903,7 +1914,7 @@ impl StmtMatch for ct_StmtMatch {
         if (ps_expr_type_text(self->e->wire.sup, e, &tybuf) != 0)
             return diag::ct_sem_error(source::pos_new(line, col),
                 "cannot determine the type of the match subject", ps_path());
-        if (pm_subject(self->e, tybuf, &is_ptr, &subject) != 0) return -1;
+        if ((self->e)->pm_subject(tybuf, &is_ptr, &subject) != 0) return -1;
         struct AdtTable *w11_adt_309 = symbols::sym_adt(self->e->wire.sym);
         adt = w11_adt_309->adt_from_type(subject);
         kind = self->e->slices.match->pat_classify(subject, &adt, &si, &ptr);
@@ -1919,7 +1930,7 @@ impl StmtMatch for ct_StmtMatch {
                      tybuf);
             return diag::ct_sem_error(source::pos_new(line, col), msg, ps_path());
         }
-        if (pm_alloc_cover(self->e, adt, &adts, &nadts, &covered, &mention) != 0) return -1;
+        if ((self->e)->pm_alloc_cover(adt, &adts, &nadts, &covered, &mention) != 0) return -1;
         ncov = 0;
         seen_catch = 0;
         guarded_catch = 0;
@@ -1972,14 +1983,14 @@ impl StmtMatch for ct_StmtMatch {
             }
             /* bindings enter scope before the guard: `p if cond` may name a
                binding, and the emitter writes the declarations before it. */
-            if (pat_bind_finish(self->e, source::pos_new(arm_line, arm_col)) != 0) {
+            if ((self->e)->pat_bind_finish(source::pos_new(arm_line, arm_col)) != 0) {
                 free(covered);
                 return -1;
             }
             if (self->e->slices.match->pat_commit() != 0) { free(covered); return -1; }
             arm_bind = g_pat.bind_head;
             guarded = (self->e->wire.stream.peek() == T_ID && self->e->wire.stream.tok_is("if"));
-            if (pm_arm_cover(self->e, adt, guarded, arm_catch, adts, covered, mention,
+            if ((self->e)->pm_arm_cover(adt, guarded, arm_catch, adts, covered, mention,
                              &ncov, &seen_catch, &guarded_catch, arm_line, arm_col) != 0) {
                 free(covered);
                 return -1;
@@ -2199,7 +2210,7 @@ impl StmtMatchExprOps for ct_StmtMatch {
         if (ps_expr_type_text(self->e->wire.sup, e, &tybuf) != 0)
             return diag::ct_sem_error(source::pos_new(line, col),
                 "cannot determine the type of the match subject", ps_path());
-        if (pme_subject(self->e, tybuf, &is_ptr, &tname) != 0) return -1;
+        if ((self->e)->pme_subject(tybuf, &is_ptr, &tname) != 0) return -1;
         struct AdtTable *w11_adt_310 = symbols::sym_adt(self->e->wire.sym);
         adt = w11_adt_310->adt_from_type(tname);
         if (adt < 0) {
@@ -2207,7 +2218,7 @@ impl StmtMatchExprOps for ct_StmtMatch {
                      tybuf);
             return diag::ct_sem_error(source::pos_new(line, col), msg, ps_path());
         }
-        if (pm_alloc_cover(self->e, adt, &adts, &nadts, &covered, &mention) != 0) return -1;
+        if ((self->e)->pm_alloc_cover(adt, &adts, &nadts, &covered, &mention) != 0) return -1;
         ncov = 0;
         seen_wild = 0;
         have_type = 0;
@@ -2255,7 +2266,7 @@ impl StmtMatchExprOps for ct_StmtMatch {
                 return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
                     "a wildcard match arm must be the last arm", ps_path());
             }
-            if (pat_bind_finish(self->e, source::pos_new(arm_line, arm_col)) != 0) return -1;
+            if ((self->e)->pat_bind_finish(source::pos_new(arm_line, arm_col)) != 0) return -1;
             if (self->e->slices.match->pat_commit() != 0) return -1;
             pushed = 1;
             bind_head = g_pat.bind_head;
@@ -2313,11 +2324,11 @@ impl StmtMatchExprOps for ct_StmtMatch {
             block_form = 0;
             yline = arm_line;
             ycol = arm_col;
-            if (pme_arm_value(self->e, pushed, arm_line, arm_col, &body, &yexpr,
+            if ((self->e)->pme_arm_value(pushed, arm_line, arm_col, &body, &yexpr,
                               &ytyped, &block_form, &yline, &ycol, &ytype) != 0)
                 return -1;
             asg = -1;
-            if (pme_arm_asg(self->e, pushed, body, yexpr, yline, ycol, ytype,
+            if ((self->e)->pme_arm_asg(pushed, body, yexpr, yline, ycol, ytype,
                             arm_line, arm_col, ytyped, &have_type, &rtype, &rkey, &asg) != 0)
                 return -1;
             arm = ps_new_node(self->e->wire.sup, N_ARM);

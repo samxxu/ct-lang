@@ -766,7 +766,7 @@ impl StmtOwnOps for ct_StmtOwn {
         blk = ps_new_node(h_e->wire.sup, N_BLOCK);
         if (blk < 0) return -1;
         tail = -1;
-        if (autodrop_append(h_e, blk, 0, &tail) != 0) return -1;
+        if ((h_e)->autodrop_append(blk, 0, &tail) != 0) return -1;
         if (tail < 0) return ret;
         (*h_e->wire.arena->node(ret)).b = (*h_e->wire.arena->node(blk)).a;
         for (d = 0; d < ps_mem_nowner(); d++) {
@@ -788,7 +788,7 @@ impl StmtOwnOps for ct_StmtOwn {
         blk = ps_new_node(h_e->wire.sup, N_BLOCK);
         if (blk < 0) return -1;
         tail = -1;
-        if (autodrop_append(h_e, blk, base, &tail) != 0) return -1;
+        if ((h_e)->autodrop_append(blk, base, &tail) != 0) return -1;
         if (tail >= 0) (*h_e->wire.arena->node(jump)).b = (*h_e->wire.arena->node(blk)).a;
         return jump;
     }
@@ -2571,9 +2571,9 @@ impl StmtSpecialOps for ct_StmtSpecial {
         s = ps_new_node(h_e->wire.sup, N_DOWHILE);
         if (s < 0) return -1;
         ps_lex_next(h_e->wire.sup);
-        if (jump_push(h_e, ps_mem_nowner(), ps_mem_nowner()) != 0) return -1;
+        if ((h_e)->jump_push(ps_mem_nowner(), ps_mem_nowner()) != 0) return -1;
         e = h_e->parse_branch();
-        jump_pop(h_e, 1);
+        (h_e)->jump_pop(1);
         if (e < 0) return -1;
         (*h_e->wire.arena->node(s)).b = e;
         if (!(h_e->wire.stream.peek() == T_ID && h_e->wire.stream.tok_is("while")))
@@ -3070,7 +3070,7 @@ impl StmtOps for Stmt {
                 return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), 1),
                     "auto-drop requires the closing '}' at the start of a line", ps_path());
             }
-            if (autodrop_append(self, blk, base, &tail) != 0) {
+            if ((self)->autodrop_append(blk, base, &tail) != 0) {
                 ps_pop_scope(self->wire.sup);
                 return -1;
             }
@@ -3274,9 +3274,9 @@ impl StmtFormOps for Stmt {
         if (c < 0) return -1;
         if (ps_expect(self->wire.sup, ")") != 0) return -1;
         (*self->wire.arena->node(s)).a = c;
-        if (jump_push(self, ps_mem_nowner(), ps_mem_nowner()) != 0) return -1;
+        if ((self)->jump_push(ps_mem_nowner(), ps_mem_nowner()) != 0) return -1;
         e = self->parse_branch();
-        jump_pop(self, 1);
+        (self)->jump_pop(1);
         if (e < 0) return -1;
         (*self->wire.arena->node(s)).b = e;
         return s;
@@ -3374,12 +3374,12 @@ impl StmtFormOps for Stmt {
             ps_pop_scope(self->wire.sup);
             return -1;
         }
-        if (jump_push(self, for_base, ps_mem_nowner()) != 0) {
+        if ((self)->jump_push(for_base, ps_mem_nowner()) != 0) {
             ps_pop_scope(self->wire.sup);
             return -1;
         }
         e = self->parse_branch();
-        jump_pop(self, 1);
+        (self)->jump_pop(1);
         if (e < 0) {
             ps_pop_scope(self->wire.sup);
             return -1;
@@ -3454,7 +3454,7 @@ impl StmtFormOps for Stmt {
         }
         /* a braceless branch is still a scope: its `own` has to be released, or
            it leaks with no warning (`parse_block` does the same before its `}`) */
-        if (ps_mem_nowner() > base && autodrop_append(self, b, base, &tail) != 0) {
+        if (ps_mem_nowner() > base && (self)->autodrop_append(b, base, &tail) != 0) {
             ps_pop_scope(self->wire.sup);
             return -1;
         }
@@ -4149,34 +4149,10 @@ void ct_stmt_bind(void *arena, void *lex, void *sym, void *sup, void *ex)
     g_stmt.slices.defer->e = &g_stmt;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-pub struct Stmt *stmt_get(void);
-struct Stmt *stmt_get(void)
+/* REF-3b: `Stmt` singleton accessor (kept after `g_stmt`). */
+impl Stmt {
+    pub static struct Stmt * get()
 {
     return &g_stmt;
+}
 }

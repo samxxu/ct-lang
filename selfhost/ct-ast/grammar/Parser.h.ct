@@ -6975,7 +6975,7 @@ void ct_parse_bind(void *arena, void *lex, void *sym, void *build_mode, void *ch
     /* the statement layer reads the same cursor and tables and writes nodes
        through the same primitives */
     ct_stmt_bind(arena, lex, sym, g_parse.wire.sup, g_parse.wire.ex);
-    g_parse.wire.st = stmt_get();
+    g_parse.wire.st = Stmt::get();
     g_parse.wire.ex->slices.closure->st_hook = parser_st_hook;
     /* P-7.2: the expression / statement layers note a slice through
        `ParseSupport`, which is the one collaborator all three share. */

@@ -165,7 +165,9 @@ pub int map_fold_num(struct Stmt *self, int n, long *out)
     return 1;
 }
 
-pub int ensure_label_capacity(struct Stmt *self, int need)
+/* REF-3b: `Stmt` behaviour on its own type. */
+impl Stmt {
+    pub int ensure_label_capacity(int need)
 {
     int cap;
     struct LabelRow *grown;
@@ -182,8 +184,7 @@ pub int ensure_label_capacity(struct Stmt *self, int need)
     self->slices.control->labelcap = cap;
     return 0;
 }
-
-pub int ensure_goto_capacity(struct Stmt *self, int need)
+    pub int ensure_goto_capacity(int need)
 {
     int cap;
     struct LabelRow *grown;
@@ -200,6 +201,11 @@ pub int ensure_goto_capacity(struct Stmt *self, int need)
     self->slices.control->gotocap = cap;
     return 0;
 }
+}
+
+
+
+
 
 
 /* R3-3: the one host instance. File scope so the emitter writes the
@@ -229,7 +235,7 @@ impl StmtSwitch for ct_StmtSwitch {
         /* `own` is refused inside a switch, so the only `own` a `break` can meet
            are none: the baseline is the body's own scope, and this entry is what
            stops a `case … break` from releasing an enclosing loop's object. */
-        if (jump_push(self->e, ps_mem_own_base(symbols::sym_scope(self->e->wire.sym)->nscope - 1), -1) != 0) {
+        if ((self->e)->jump_push(ps_mem_own_base(symbols::sym_scope(self->e->wire.sym)->nscope - 1), -1) != 0) {
             ps_pop_scope(self->e->wire.sup);
             return -1;
         }
@@ -291,7 +297,7 @@ impl StmtSwitch for ct_StmtSwitch {
                 s = self->e->parse_stmt();
             if (s < 0) {
                 self->e->slices.switch_->switch_depth = self->e->slices.switch_->switch_depth - 1;
-                jump_pop(self->e, 0);
+                (self->e)->jump_pop(0);
                 ps_pop_scope(self->e->wire.sup);
                 return -1;
             }
@@ -302,12 +308,12 @@ impl StmtSwitch for ct_StmtSwitch {
         }
         if (self->e->slices.defer->defer_flush_block(blk, &tail) != 0) {
             self->e->slices.switch_->switch_depth = self->e->slices.switch_->switch_depth - 1;
-            jump_pop(self->e, 0);
+            (self->e)->jump_pop(0);
             ps_pop_scope(self->e->wire.sup);
             return -1;
         }
         self->e->slices.switch_->switch_depth = self->e->slices.switch_->switch_depth - 1;
-        jump_pop(self->e, 0);
+        (self->e)->jump_pop(0);
         if (ps_expect(self->e->wire.sup, "}") != 0) {
             ps_pop_scope(self->e->wire.sup);
             return -1;
@@ -442,7 +448,7 @@ impl StmtSwitch for ct_StmtSwitch {
         name = source::ct_intern_len(self->e->wire.stream.text_ptr(),
                                             self->e->wire.stream.text_len());
         if (!name) return ps_fail(self->e->wire.sup, "out of memory");
-        if (ensure_label_capacity(self->e, self->e->slices.control->nlabels + 1) != 0) return -1;
+        if ((self->e)->ensure_label_capacity(self->e->slices.control->nlabels + 1) != 0) return -1;
         if (self->e->slices.switch_->label_find(name) >= 0) {
             return ps_fail(self->e->wire.sup, source::ct_scratch_fmt(
                 "duplicate label '%s'", name));
@@ -498,7 +504,7 @@ impl StmtSwitch for ct_StmtSwitch {
         if (s < 0) return -1;
         ps_lex_next(self->e->wire.sup);
         if (self->e->wire.stream.peek() != T_ID) return ps_fail(self->e->wire.sup, "expected a label name");
-        if (ensure_goto_capacity(self->e, self->e->slices.control->ngotos + 1) != 0) return -1;
+        if ((self->e)->ensure_goto_capacity(self->e->slices.control->ngotos + 1) != 0) return -1;
         name = source::ct_intern_len(self->e->wire.stream.text_ptr(),
                                             self->e->wire.stream.text_len());
         if (!name) return ps_fail(self->e->wire.sup, "out of memory");

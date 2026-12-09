@@ -112,7 +112,9 @@ namespace grammar;
    carried no state; the role's state belongs to the companion and
    the shared host, not to a second namespace type. */
 
-pub int jump_push(struct Stmt *self, int brk, int cont)
+/* REF-3b: `Stmt` behaviour on its own type. */
+impl Stmt {
+    pub int jump_push(int brk, int cont)
 {
     if (self->jump.nbreak >= 256 || (cont >= 0 && self->jump.ncont >= 256))
         return ps_fail(self->wire.sup, "loops are nested too deeply");
@@ -126,14 +128,12 @@ pub int jump_push(struct Stmt *self, int brk, int cont)
     self->jump.ncont = self->jump.ncont + 1;
     return 0;
 }
-
-pub void jump_pop(struct Stmt *self, int with_cont)
+    pub void jump_pop(int with_cont)
 {
     if (self->jump.nbreak > 0) self->jump.nbreak = self->jump.nbreak - 1;
     if (with_cont && self->jump.ncont > 0) self->jump.ncont = self->jump.ncont - 1;
 }
-
-pub int range_bound(struct Stmt *self, long *out)
+    pub int range_bound(long *out)
 {
     const char *spell;
     int neg = 0, rc, line, col;
@@ -163,11 +163,7 @@ pub int range_bound(struct Stmt *self, long *out)
     *out = neg ? -v : v;
     return 0;
 }
-
-/* S1a-0 C2p-9: the element reason as a pool text. The old form formatted the
-   element spelling into the caller's 160-byte row, so the L24-6 diagnostic
-   named a cut type for a 2000-byte element. */
-pub int range_element_bad_text(struct Stmt *self, const char *type, const char *dims, const char **why)
+    pub int range_element_bad_text(const char *type, const char *dims, const char **why)
 {
     const char *tr;
     const char *first;
@@ -194,16 +190,14 @@ pub int range_element_bad_text(struct Stmt *self, const char *type, const char *
     }
     return 0;
 }
-
-pub int range_element_bad(struct Stmt *self, const char *type, const char *dims, char *why, int cap)
+    pub int range_element_bad(const char *type, const char *dims, char *why, int cap)
 {
     const char *w = "";
-    int r = range_element_bad_text(self, type, dims, &w);
+    int r = (self)->range_element_bad_text(type, dims, &w);
     snprintf(why, (size_t)cap, "%s", w);
     return r;
 }
-
-pub int kw_paren_ahead(struct Stmt *self, const char *kw)
+    pub int kw_paren_ahead(const char *kw)
 {
     int sp, sbol, stok, sline, stokline, sstart, slstart, r;
     long snum;
@@ -234,26 +228,7 @@ pub int kw_paren_ahead(struct Stmt *self, const char *kw)
     self->wire.stream.set_tokstr_ptr(stext_ptr); self->wire.stream.set_tokstr_len(stext_len);
     return r;
 }
-
-
-/* R3-3: the one host instance. File scope so the emitter writes the
-   trait vptr initialisers into the static initialiser once the family's
-   methods move onto this record. */
-static struct ct_StmtLoop g_stmt_loop;
-
-pub struct ct_StmtLoop *stmt_loop_host(void);
-struct ct_StmtLoop *stmt_loop_host(void)
-{
-    return &g_stmt_loop;
-}
-
-/* Phase 29/31: a container loop's element rule. `aux` 1 = Vec, 2 = Map; a
-   container element would be a second owner of the same buffer, and an
-   interface value would lose its vptr on the copy. A Map's item type is its
-   matching `MapEntry` instance, registered here so the C spelling exists even
-   when the user never wrote `MapEntry<...>` themselves. */
-static int pf_foreach_container_elem(struct Stmt *self, int aux, int inst,
-                                     struct Pos srcpos, const char **elem_out)
+    pub int pf_foreach_container_elem(int aux, int inst, struct Pos srcpos, const char **elem_out)
 {
     int nargs, nd, kk;
     const char *enc;
@@ -289,18 +264,53 @@ static int pf_foreach_container_elem(struct Stmt *self, int aux, int inst,
     }
     return 0;
 }
+}
+
+
+
+
+
+
+
+/* S1a-0 C2p-9: the element reason as a pool text. The old form formatted the
+   element spelling into the caller's 160-byte row, so the L24-6 diagnostic
+   named a cut type for a 2000-byte element. */
+
+
+
+
+
+
+
+/* R3-3: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_StmtLoop g_stmt_loop;
+
+pub struct ct_StmtLoop *stmt_loop_host(void);
+struct ct_StmtLoop *stmt_loop_host(void)
+{
+    return &g_stmt_loop;
+}
+
+/* Phase 29/31: a container loop's element rule. `aux` 1 = Vec, 2 = Map; a
+   container element would be a second owner of the same buffer, and an
+   interface value would lose its vptr on the copy. A Map's item type is its
+   matching `MapEntry` instance, registered here so the C spelling exists even
+   when the user never wrote `MapEntry<...>` themselves. */
+
 
 impl StmtLoop for ct_StmtLoop {
     /* Is the current token `loop` immediately followed by `(`? */
     int loop_ahead(void)
     {
-        return kw_paren_ahead(self->e, "loop");
+        return (self->e)->kw_paren_ahead("loop");
     }
 
     /* Phase 27: is the current token `foreach` immediately followed by `(`? */
     int foreach_ahead(void)
     {
-        return kw_paren_ahead(self->e, "foreach");
+        return (self->e)->kw_paren_ahead("foreach");
     }
 
     int parse_loop(void)
@@ -444,13 +454,13 @@ impl StmtLoop for ct_StmtLoop {
             }
         }
         self->e->slices.loop->loop_depth = self->e->slices.loop->loop_depth + 1;
-        if (jump_push(self->e, ps_mem_nowner(), ps_mem_nowner()) != 0) {
+        if ((self->e)->jump_push(ps_mem_nowner(), ps_mem_nowner()) != 0) {
             self->e->slices.loop->loop_depth = self->e->slices.loop->loop_depth - 1;
             ps_pop_scope(self->e->wire.sup);
             return -1;
         }
         body = self->e->parse_block();
-        jump_pop(self->e, 1);
+        (self->e)->jump_pop(1);
         self->e->slices.loop->loop_depth = self->e->slices.loop->loop_depth - 1;
         if (body < 0) {
             ps_pop_scope(self->e->wire.sup);
@@ -537,7 +547,7 @@ impl StmtLoop for ct_StmtLoop {
             }
         }
         if (aux == 1 || aux == 2) {
-            if (pf_foreach_container_elem(self->e, aux, inst, source::pos_new(line, col), &elem) != 0) return -1;
+            if ((self->e)->pf_foreach_container_elem(aux, inst, source::pos_new(line, col), &elem) != 0) return -1;
         }
         if (aux == 0) {
         struct Scope *w11_scope_74 = symbols::sym_scope(self->e->wire.sym);
@@ -640,7 +650,7 @@ impl StmtLoop for ct_StmtLoop {
             }
         }
         self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth + 1;
-        if (jump_push(self->e, ps_mem_nowner(), ps_mem_nowner()) != 0) {
+        if ((self->e)->jump_push(ps_mem_nowner(), ps_mem_nowner()) != 0) {
             self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth - 1;
             ps_pop_scope(self->e->wire.sup);
             return -1;
@@ -650,7 +660,7 @@ impl StmtLoop for ct_StmtLoop {
         grammar::expr_iter_push(self->e->wire.ex, (*self->e->wire.arena->node(c)).text2);
         body = self->e->parse_block();
         grammar::expr_iter_pop(self->e->wire.ex);
-        jump_pop(self->e, 1);
+        (self->e)->jump_pop(1);
         self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth - 1;
         if (body < 0) {
             ps_pop_scope(self->e->wire.sup);
@@ -783,11 +793,11 @@ impl StmtLoop for ct_StmtLoop {
                 return diag::ct_sem_error(source::pos_new(line, col),
                                                 "a range initializer declares an array", ps_path());
         }
-        if (range_bound(self->e, &start) != 0) return -1;
+        if ((self->e)->range_bound(&start) != 0) return -1;
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("..")))
             return ps_fail(self->e->wire.sup, "unexpected token");
         ps_lex_next(self->e->wire.sup);
-        if (range_bound(self->e, &stop) != 0) return -1;
+        if ((self->e)->range_bound(&stop) != 0) return -1;
         /* L24-3: an empty initialiser list has no target meaning. The bounds
            fit `long`, so the difference is compared in unsigned arithmetic and
            a huge span can never wrap into a plausible count. */
@@ -808,7 +818,7 @@ impl StmtLoop for ct_StmtLoop {
         }
         /* L24-6: scalar elements only -- for a `Vec` the element type is the
            instance's type argument, not the container struct */
-        if (range_element_bad_text(self->e, is_vec ? elemtype : type,
+        if ((self->e)->range_element_bad_text(is_vec ? elemtype : type,
                               is_vec ? "" : (*self->e->wire.arena->node(n)).text3,
                               &why)) {
             return diag::ct_sem_error(source::pos_new(line, col),

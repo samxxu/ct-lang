@@ -48,7 +48,9 @@ namespace grammar;
    failure. The caller owns the scope: `parse_block` closes a source `}`, and
    `parse_branch` closes the block it synthesises for a braceless branch, so a
    braceless `own` reaches the same release the braced form gets. */
-pub int autodrop_append(struct Stmt *self, int blk, int base, int *tail)
+/* REF-3b: `Stmt` behaviour on its own type. */
+impl Stmt {
+    pub int autodrop_append(int blk, int base, int *tail)
 {
     int d;
 
@@ -98,6 +100,9 @@ pub int autodrop_append(struct Stmt *self, int blk, int base, int *tail)
     }
     return 0;
 }
+}
+
+
 
 
 /* R3-3: the one host instance. File scope so the emitter writes the
@@ -395,7 +400,7 @@ impl StmtDeferOps for ct_StmtDefer {
         blk = ps_new_node(self->e->wire.sup, N_BLOCK);
         if (blk < 0) return -1;
         tail = -1;
-        if (autodrop_append(self->e, blk, 0, &tail) != 0) return -1;
+        if ((self->e)->autodrop_append(blk, 0, &tail) != 0) return -1;
         head = (tail >= 0) ? (*self->e->wire.arena->node(blk)).a : -1;
         /* Park the release chain on the node's `b` for one call: `defer_prepend`
            prepends the defer bodies before it, and the chain is moved to the
