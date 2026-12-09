@@ -11,7 +11,7 @@
 #   04_no_send_sync    Send/Sync stay ordinary identifiers
 #   05_contract_*      compile-only: shared handle is a contract, not a check
 #   06_gap_cast_chain  (T*)x->f keeps the cast parentheses (T3-C1)
-#   07_gap_own_param   expected failure: `own` parameter emitted verbatim
+#   07_gap_own_param   negative: `own` in a parameter position is rejected
 #   contract_check.sh  documentation-contract assertions
 #
 # Usage: sh test/thread/run.sh [ct-ast]
@@ -129,25 +129,34 @@ compile_only() {
     ok "$name (compile-only; forbidden shared-handle pattern is never run)"
 }
 
-# gap_probe <name> <needle>: ct-ast accepts (the gap), cc rejects with <needle>.
-# A red here means the pinned gap changed: convert this probe or update T3.
-gap_probe() {
+# reject_probe <name> <needle> <pos>: ct-ast must reject the fixture with
+# <needle> at <pos>, write no product, and report exactly one diagnostic.
+reject_probe() {
     name=$1
     needle=$2
-    if ! "$ct" "$suit/$name.ct" -o "$work/$name.c" 2>"$work/$name.ct.err"; then
-        bad "$name" "ct-ast now rejects the gap (T3 may have landed): $(head -1 "$work/$name.ct.err")"
+    pos=$3
+    rm -f "$work/$name.c"
+    if "$ct" "$suit/$name.ct" -o "$work/$name.c" 2>"$work/$name.ct.err"; then
+        bad "$name" "ct-ast accepted the fixture (expected: $needle)"
         return
     fi
-    if ! "$CC" -std=c11 -Wall -Wextra -I "$suit" -c \
-            "$work/$name.c" -o "$work/$name.o" 2>"$work/$name.cc"; then
-        if grep -Fq -- "$needle" "$work/$name.cc"; then
-            ok "$name (T3 gap reproduced: $needle)"
-        else
-            bad "$name" "cc failed for a different reason: $(head -1 "$work/$name.cc")"
-        fi
+    if ! grep -Fq -- "$needle" "$work/$name.ct.err"; then
+        bad "$name" "expected '$needle', got: $(head -1 "$work/$name.ct.err")"
         return
     fi
-    bad "$name" "the pinned gap is gone; convert this to a passing probe"
+    if ! grep -Fq "$suit/$name.ct:$pos: error:" "$work/$name.ct.err"; then
+        bad "$name" "expected the diagnostic at $pos: $(head -1 "$work/$name.ct.err")"
+        return
+    fi
+    if [ "$(grep -c 'error:' "$work/$name.ct.err")" -ne 1 ]; then
+        bad "$name" "expected exactly one diagnostic: $(cat "$work/$name.ct.err")"
+        return
+    fi
+    if [ -e "$work/$name.c" ]; then
+        bad "$name" "a rejected fixture still wrote a product"
+        return
+    fi
+    ok "$name (rejected: $needle)"
 }
 
 echo
@@ -190,7 +199,7 @@ fi
 echo
 echo "== contract-only probes =="
 compile_only 05_contract_shared_handle
-gap_probe 07_gap_own_param "unknown type name 'own'"
+reject_probe 07_gap_own_param "'own' is only allowed inside a function body" 25:14
 
 echo
 echo "== documentation contract =="

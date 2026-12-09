@@ -40,7 +40,7 @@ sh test/thread/run.sh .temp/tmp-thread1/ct-ast
 | `04_no_send_sync.ct` | `Send` / `Sync` 仍是普通标识符，不是关键字 | 绿 |
 | `05_contract_shared_handle.ct` | 共享句柄的禁止形态**仍能编译**：编译器没有 `Send`/`Sync` 强制。只编译，永不运行 | 绿（compile-only） |
 | `06_gap_cast_chain.ct` | T3-C1 回归：`((T *)x)->f` 保留 cast 外层括号，编译运行输出 `42` | 绿（T3-C1 已修） |
-| `07_gap_own_param.ct` | 已知缺口 T3-C2：形参位置的 `own` 被原样发射成 C，cc 拒绝 | 预期红（探针断言该失败） |
+| `07_gap_own_param.ct` | T3-C2 负例：形参位置的 `own` 由 ct-ast 固定诊断拒绝，不落 C | 红（T3-C2 待修） |
 | `contract_check.sh` | 契约文档条款仍在；编译器源码零 `Send`/`Sync` 概念；shim 入口 ABI 形状 | 绿 |
 
 `02` 还做生成物断言：`_Atomic(int)` / `_Atomic(long)` / `_Atomic(_Bool)` /

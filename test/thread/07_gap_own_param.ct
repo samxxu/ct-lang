@@ -1,14 +1,14 @@
-/* THREAD-1 / T1 gap probe (T3-C2) · `own` in a parameter position is passed
- * through to C verbatim instead of being rejected or implemented.
+/* THREAD-1 / T3-C2 negative · `own` in a parameter position is rejected.
  *
  * The spec says `own` is only allowed inside a function body
  * (docs/language-spec.md §4.9), and the threading contract says function
- * parameters are not a move position yet (docs/threading-contract.md §2.1).
- * The parser rejects `own` in a return type but not in a parameter: ct-ast
- * exits 0 and emits `own struct Job *j`, which `cc` rejects with
- * "unknown type name 'own'".  T3 should turn this into a clean diagnostic.
- *
- * The runner asserts the current two-stage failure; the body is never run.
+ * parameters are not a move position (docs/threading-contract.md §2.1).
+ * Before T3 the parser rejected a return-position `own` but passed a
+ * parameter `own` through verbatim (`own struct Job *j`), which `cc` then
+ * rejected with "unknown type name 'own'".  T3 makes the parameter position
+ * a fixed diagnostic: ct-ast must exit non-zero with
+ * "'own' is only allowed inside a function body" at the `own` token and
+ * write no C product.  The body below is never emitted or run.
  */
 #include <stdlib.h>
 
