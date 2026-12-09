@@ -153,7 +153,7 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
         if (!skip) {
             const char *itr = "";
             int iip = 0;
-            if (ps_iface_ref_type_text(self->wire.sup, ft, &itr, &iip)) skip = 1;
+            if ((self->wire.sup)->ps_iface_ref_type_text( ft, &itr, &iip)) skip = 1;
         }
         if (!skip && (*self->wire.arena->node(cur)).kind == N_CAST) skip = 1;
         /* a closure actual fills `(fn, env)`: its own type is not a value
@@ -164,7 +164,7 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
         if (!skip && (*self->wire.arena->node(cur)).kind == N_NUM
             && (*self->wire.arena->node(cur)).num == 0
             && strchr(ft, '*')) skip = 1;
-        if (!skip && ps_expr_ctype_text(self->wire.sup, cur, &at) != 0) skip = 1;
+        if (!skip && (self->wire.sup)->ps_expr_ctype_text( cur, &at) != 0) skip = 1;
         if (!skip && strchr(at, '[')) skip = 1;   /* a decayed array */
         if (!skip) {
             int fdp = 0, adp = 0;
@@ -227,9 +227,9 @@ impl ExprCallCheck for ct_ExprCallCheck {
     int arity_check(struct Pos srcpos, const char *callee, int got, int want)
     {
         if (got == want) return 0;
-        if (ps_arity_warn(self->e->wire.sup, srcpos, callee,
+        if ((self->e->wire.sup)->ps_arity_warn( srcpos, callee,
                 source::ct_scratch_fmt("takes %d argument(s), %d given", want, got)) != 0)
-            return ps_fail(self->e->wire.sup, "too many warnings");
+            return (self->e->wire.sup)->ps_fail( "too many warnings");
         return 0;
     }
 
@@ -273,8 +273,8 @@ impl ExprCallCheck for ct_ExprCallCheck {
                 ps_path());
         }
         if (r == 1) {
-            if (ps_type_warn(self->e->wire.sup, srcpos, callee, msg) != 0)
-                return ps_fail(self->e->wire.sup, "too many warnings");
+            if ((self->e->wire.sup)->ps_type_warn( srcpos, callee, msg) != 0)
+                return (self->e->wire.sup)->ps_fail( "too many warnings");
         }
         return 0;
     }
@@ -299,12 +299,12 @@ impl ExprCallCheck for ct_ExprCallCheck {
         if (*self->e->tables.ncalls >= *self->e->tables.callcap) {
             int cap;
             struct Call *grown;
-            if (*self->e->tables.ncalls >= CAP_LIMIT) return ps_fail(self->e->wire.sup, "out of memory");
+            if (*self->e->tables.ncalls >= CAP_LIMIT) return (self->e->wire.sup)->ps_fail( "out of memory");
             cap = *self->e->tables.callcap > 0 ? *self->e->tables.callcap : MAX_CALLS;
             while (cap <= *self->e->tables.ncalls && cap < CAP_LIMIT) cap *= 2;
             if (cap > CAP_LIMIT) cap = CAP_LIMIT;
             grown = (struct Call *)realloc(*self->e->tables.calls, (size_t)cap * sizeof(*grown));
-            if (!grown) return ps_fail(self->e->wire.sup, "out of memory");
+            if (!grown) return (self->e->wire.sup)->ps_fail( "out of memory");
             memset(grown + *self->e->tables.callcap, 0,
                    (size_t)(cap - *self->e->tables.callcap) * sizeof(*grown));
             *self->e->tables.calls = grown;
@@ -313,10 +313,10 @@ impl ExprCallCheck for ct_ExprCallCheck {
         (*self->e->tables.calls)[*self->e->tables.ncalls].caller =
             source::ct_intern(*self->e->tables.cur_func);
         if (!(*self->e->tables.calls)[*self->e->tables.ncalls].caller)
-            return ps_fail(self->e->wire.sup, "out of memory");
+            return (self->e->wire.sup)->ps_fail( "out of memory");
         (*self->e->tables.calls)[*self->e->tables.ncalls].callee = source::ct_intern(callee);
         if (!(*self->e->tables.calls)[*self->e->tables.ncalls].callee)
-            return ps_fail(self->e->wire.sup, "out of memory");
+            return (self->e->wire.sup)->ps_fail( "out of memory");
         (*self->e->tables.calls)[*self->e->tables.ncalls].line = line;
         (*self->e->tables.ncalls)++;
         return 0;
@@ -349,7 +349,7 @@ impl ExprRecvMut for ct_ExprCallCheck {
         snprintf(msg, sizeof msg, "'%s' writes its receiver, but the receiver is %s",
                  method, why == 1 ? "a literal" : "a top-level const value");
         if (diag::ct_recv_warn(srcpos, method, msg, ps_path()) != 0)
-            return ps_fail(self->e->wire.sup, "too many warnings");
+            return (self->e->wire.sup)->ps_fail( "too many warnings");
         return 0;
     }
 }

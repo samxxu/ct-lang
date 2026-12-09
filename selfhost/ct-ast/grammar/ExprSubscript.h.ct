@@ -424,7 +424,7 @@ static int ci_emit_failure(struct Expr *self, int code, const char *bty,
     int zero = 0;
 
     label = self->slices.subscript->custom_index_label_text(bty);
-    if (!label) return ps_fail(self->wire.sup, "out of memory");
+    if (!label) return (self->wire.sup)->ps_fail( "out of memory");
     if (code == CI_PRIVATE) {
         if (writable)
             msg = source::ct_scratch_fmt(
@@ -454,7 +454,7 @@ static int ci_emit_failure(struct Expr *self, int code, const char *bty,
     } else if (code == CI_NOMATCH || code == CI_AMBIG) {
         cands = ci_candidates_text(self, bty, name, want,
                                    code == CI_AMBIG, idx_node);
-        if (!cands) return ps_fail(self->wire.sup, "out of memory");
+        if (!cands) return (self->wire.sup)->ps_fail( "out of memory");
         if (code == CI_AMBIG) {
             msg = source::ct_scratch_fmt(
                 "type '%s' has an ambiguous subscript: candidates are %s",
@@ -640,7 +640,7 @@ impl ExprSubscript for ct_ExprSubscript {
         }
         if (code == CI_OK) {
             const char *suf = self->e->slices.subscript->custom_index_suffix(bty, m, row, inode);
-            if (!suf) return ps_fail(self->e->wire.sup, "out of memory");
+            if (!suf) return (self->e->wire.sup)->ps_fail( "out of memory");
             if (call_node >= 0 && call_node < self->e->wire.arena->nnode())
                 (*self->e->wire.arena->node(call_node)).suffix = suf;
             return m;
@@ -713,7 +713,7 @@ impl ExprSubscript for ct_ExprSubscript {
             return diag::ct_sem_error(srcpos, msg, ps_path());
         }
         ak = symbols::type_key_text_low(actual);
-        if (!ak) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!ak) return (self->e->wire.sup)->ps_fail( "out of memory");
         for (j = 0; j < symbols::sym_adt(self->e->wire.sym)->traits[ti].nm; j++) {
             struct MethodSig *m =
                 &symbols::sym_adt(self->e->wire.sym)->traits[ti].m[j];
@@ -722,7 +722,7 @@ impl ExprSubscript for ct_ExprSubscript {
                 continue;
             if (m->nparams != want || !m->has_params()) continue;
             pk = symbols::type_key_text_low(m->type_at(0));
-            if (!pk) return ps_fail(self->e->wire.sup, "out of memory");
+            if (!pk) return (self->e->wire.sup)->ps_fail( "out of memory");
             if (strcmp(pk, ak) != 0) continue;
             match = j;
             nmatch++;
@@ -730,7 +730,7 @@ impl ExprSubscript for ct_ExprSubscript {
         if (nmatch == 0) {
             /* D034-2: list the declared key types of the indexed candidates. */
             if (source::ct_text_init(&buf, &cap, 64) != 0)
-                return ps_fail(self->e->wire.sup, "out of memory");
+                return (self->e->wire.sup)->ps_fail( "out of memory");
             for (j = 0; j < symbols::sym_adt(self->e->wire.sym)->traits[ti].nm; j++) {
                 struct MethodSig *m =
                     &symbols::sym_adt(self->e->wire.sym)->traits[ti].m[j];
@@ -748,7 +748,7 @@ impl ExprSubscript for ct_ExprSubscript {
                 const char *cands = source::ct_intern(buf);
                 source::ct_text_free(&buf, &cap);
                 buf = 0;
-                if (!cands) return ps_fail(self->e->wire.sup, "out of memory");
+                if (!cands) return (self->e->wire.sup)->ps_fail( "out of memory");
                 msg = source::ct_scratch_fmt(
                     "trait '%s' has no indexed '%s' matching key type '%s': candidates are %s",
                     label, name, actual, cands);
@@ -765,13 +765,13 @@ impl ExprSubscript for ct_ExprSubscript {
         }
         if (call_node >= 0 && call_node < self->e->wire.arena->nnode()) {
             const char *suf = ps_ct_trait_slot_suffix(ti, match);
-            if (!suf) return ps_fail(self->e->wire.sup, "out of memory");
+            if (!suf) return (self->e->wire.sup)->ps_fail( "out of memory");
             (*self->e->wire.arena->node(call_node)).suffix = suf;
         }
         return 0;
 oom:
         source::ct_text_free(&buf, &cap);
-        return ps_fail(self->e->wire.sup, "out of memory");
+        return (self->e->wire.sup)->ps_fail( "out of memory");
     }
 
     /* D-028 §1.4: the write form. 1 = the parsed read sugar `x[k]` becomes the
@@ -785,13 +785,13 @@ oom:
         const char *suf;
         int idx, m, row, inode, code, g, grow = -1, gnode = -1;
 
-        if (e < 0 || e >= self->e->wire.arena->nnode()) return ps_fail(self->e->wire.sup, "a subscript node is missing");
+        if (e < 0 || e >= self->e->wire.arena->nnode()) return (self->e->wire.sup)->ps_fail( "a subscript node is missing");
         bty = (*self->e->wire.arena->node(e)).text;
         idx = (*self->e->wire.arena->node(e)).b;
         code = ci_probe(self->e, bty, "set", 2, idx, 1, &m, &row, &inode);
         if (code == CI_OK) {
             suf = self->e->slices.subscript->custom_index_suffix(bty, m, row, inode);
-            if (!suf) return ps_fail(self->e->wire.sup, "out of memory");
+            if (!suf) return (self->e->wire.sup)->ps_fail( "out of memory");
             (*self->e->wire.arena->node(e)).suffix = suf;
             return 1;
         }
@@ -801,7 +801,7 @@ oom:
         if (g == CI_OK && (*self->e->wire.arena->node(m)).text[0]
             && strchr((*self->e->wire.arena->node(m)).text, '*')) {
             suf = self->e->slices.subscript->custom_index_suffix(bty, m, grow, gnode);
-            if (!suf) return ps_fail(self->e->wire.sup, "out of memory");
+            if (!suf) return (self->e->wire.sup)->ps_fail( "out of memory");
             (*self->e->wire.arena->node(e)).suffix = suf;
             return 2;
         }
@@ -870,7 +870,7 @@ fail:
         for (i = 1; i < (int)n - 1; i++)
             if (lit[i] == '"' || lit[i] == '\\') return 0;
         fname = source::ct_intern_len(lit + 1, (int)n - 2);
-        if (!fname) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!fname) return (self->e->wire.sup)->ps_fail( "out of memory");
         if (!fname[0]) return 0;
         if (!ckf_receiver_ok(self->e, recv)) return 0;
         base = bty;
@@ -884,7 +884,7 @@ fail:
            any other by-value use of the opaque type, not an `cc` incomplete
            type. A complete-layout type and a plain forward declaration fall
            through unchanged (the latter keeps the L52-1 wording below). */
-        if (ps_opaque_value_check(self->e->wire.sup, bty, srcpos) != 0) return -1;
+        if ((self->e->wire.sup)->ps_opaque_value_check( bty, srcpos) != 0) return -1;
         struct AdtTable *w11_adt_172 = symbols::sym_adt(self->e->wire.sym);
         si = w11_adt_172->find_struct(base);
         if (si < 0) return 0;
@@ -905,7 +905,7 @@ fail:
         if (fi >= 0) {
             if (code == CI_OK || code == CI_AMBIG) {
                 label = self->e->slices.subscript->custom_index_label_text(bty);
-                if (!label) return ps_fail(self->e->wire.sup, "out of memory");
+                if (!label) return (self->e->wire.sup)->ps_fail( "out of memory");
                 actual = grammar::chk_type_text(idx, &zero);
                 if (!actual || !actual[0]) actual = "char *";
                 msg = source::ct_scratch_fmt(
@@ -914,7 +914,7 @@ fail:
                 return diag::ct_sem_error(srcpos, msg,
                                                 ps_path());
             }
-            m = ps_new_node(self->e->wire.sup, N_MEMBER);
+            m = (self->e->wire.sup)->ps_new_node( N_MEMBER);
             if (m < 0) return -1;
             (*self->e->wire.arena->node(m)).a = recv;
             (*self->e->wire.arena->node(m)).text2 = fname;
@@ -927,10 +927,10 @@ fail:
            with no `get` at all turns the miss into an unknown-field error. */
         if (code != CI_NONAME) return 0;
         label = self->e->slices.subscript->custom_index_label_text(bty);
-        if (!label) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!label) return (self->e->wire.sup)->ps_fail( "out of memory");
         if (w11_adt_172->struct_at(si)->nfields > 0) {
             const char *cands = ckf_candidates_text(self->e, si);
-            if (!cands) return ps_fail(self->e->wire.sup, "out of memory");
+            if (!cands) return (self->e->wire.sup)->ps_fail( "out of memory");
             msg = source::ct_scratch_fmt(
                 "type '%s' has no field '%s': candidates are %s",
                 label, fname, cands);

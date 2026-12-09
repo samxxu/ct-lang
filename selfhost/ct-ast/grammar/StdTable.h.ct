@@ -126,8 +126,9 @@ static const struct StdRow g_std_rows[] = {
 /* SH-60 / D-60-2: one unit's signature evidence. `name` is accepted when it
    has a row in `g_std_rows` and at least one header paired with it is in the
    unit's `#include` set. */
-pub int map_std_typedef(struct ParseSupport *self, const char *name)
-{
+
+impl ParseSupport {
+pub int map_std_typedef( const char *name){
     int i, h;
 
     for (i = 0; g_std_rows[i].name; i++) {
@@ -137,3 +138,6 @@ pub int map_std_typedef(struct ParseSupport *self, const char *name)
     }
     return 0;
 }
+}
+
+

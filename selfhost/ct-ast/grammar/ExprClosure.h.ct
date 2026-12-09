@@ -141,7 +141,7 @@ pub int closure_copy(struct Expr *self, const char **dst, const char *src, const
     *dst = source::ct_intern(src);
     if (!*dst) {
         snprintf(msg, sizeof msg, "out of memory while recording a %s", what);
-        return ps_fail(self->wire.sup, msg);
+        return (self->wire.sup)->ps_fail( msg);
     }
     return 0;
 }
@@ -184,7 +184,7 @@ pub int closure_capture_add(struct Expr *self, int ci, int vi, int line)
     }
     if (closure_capture_index(c, name) >= 0) return 0;
     if (c->ncap >= 16)
-        return ps_fail(self->wire.sup, "a closure takes too many captures (limit 16)");
+        return (self->wire.sup)->ps_fail( "a closure takes too many captures (limit 16)");
     if (closure_copy(self, &c->cap_name[c->ncap], name, "a captured name") != 0) return -1;
     if (closure_copy(self, &c->cap_type[c->ncap], w11_scope_26->var_at(vi)->type,
                      "a captured type") != 0) return -1;
@@ -204,7 +204,7 @@ pub int closure_capture_add(struct Expr *self, int ci, int vi, int line)
             if (strcmp(oc->cap_name[j], name) == 0) dup = 1;
         if (dup) continue;
         if (oc->ncap >= 16)
-            return ps_fail(self->wire.sup, "a closure takes too many captures (limit 16)");
+            return (self->wire.sup)->ps_fail( "a closure takes too many captures (limit 16)");
         if (closure_copy(self, &oc->cap_name[oc->ncap], name, "a captured name") != 0) return -1;
         struct Scope *w11_scope_32 = symbols::sym_scope(self->wire.sym);
         if (closure_copy(self, &oc->cap_type[oc->ncap], w11_scope_32->var_at(vi)->type,
@@ -526,10 +526,10 @@ impl ExprClosure for ct_ExprClosure {
         struct ParseCtx *w11_ctx_43 = symbols::sym_ctx(self->e->wire.sym);
         vi = w11_ctx_43->find_var(vname);
         if (vi < 0)
-            return ps_fail(self->e->wire.sup, "a closure cannot be used where a plain function pointer is expected");
+            return (self->e->wire.sup)->ps_fail( "a closure cannot be used where a plain function pointer is expected");
             struct Scope *w11_scope_44 = symbols::sym_scope(self->e->wire.sym);
         if (w11_scope_44->var_at(vi)->is_global || w11_scope_44->var_at(vi)->is_static)
-            return ps_fail(self->e->wire.sup, source::ct_scratch_fmt(
+            return (self->e->wire.sup)->ps_fail( source::ct_scratch_fmt(
                 "a closure cannot be stored in '%s' (its scope outlives the closure)", vname));
         w11_scope_44->var_at(vi)->is_closure = 1;
         w11_scope_44->var_at(vi)->closure_id = ci;
@@ -553,53 +553,53 @@ impl ExprClosure for ct_ExprClosure {
         struct Scope *w11_scope_47 = symbols::sym_scope(self->e->wire.sym);
         ci = w11_scope_47->closure_new(owner);
         struct CNameTable *w11_cnames_48 = symbols::sym_cnames(self->e->wire.sym);
-        if (ci < 0) return ps_fail(self->e->wire.sup, w11_cnames_48->last_error());
+        if (ci < 0) return (self->e->wire.sup)->ps_fail( w11_cnames_48->last_error());
         symbols::sym_scope(self->e->wire.sym)->closures[ci].line = line;
         symbols::sym_scope(self->e->wire.sym)->closures[ci].col = col;
-        ps_lex_next(self->e->wire.sup);                       /* the `(` */
+        (self->e->wire.sup)->ps_lex_next();                       /* the `(` */
         pstart = symbols::sym_scope(self->e->wire.sym)->nvar;
-        if (w11_scope_47->push_scope() != 0) return ps_fail(self->e->wire.sup, w11_cnames_48->last_error());
+        if (w11_scope_47->push_scope() != 0) return (self->e->wire.sup)->ps_fail( w11_cnames_48->last_error());
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(")"))) {
             for (;;) {
                 const char *pname_t;
                 if (self->e->slices.type_parse->parse_type_text(&typebuf) != 0) return -1;
                 if (expr_type_spelling(self->e->slices.type_parse)->fnptr_state) {
                     if (!expr_type_spelling(self->e->slices.type_parse)->fnptr_name[0])
-                        return ps_fail(self->e->wire.sup, "expected a parameter name");
+                        return (self->e->wire.sup)->ps_fail( "expected a parameter name");
                     pname_t = source::ct_intern(expr_type_spelling(self->e->slices.type_parse)->fnptr_name);
                 } else {
                     if (self->e->wire.stream.peek() != T_ID)
-                        return ps_fail(self->e->wire.sup, "expected a parameter name");
+                        return (self->e->wire.sup)->ps_fail( "expected a parameter name");
                     pname_t = source::ct_intern_len(self->e->wire.stream.text_ptr(),
                                                            self->e->wire.stream.text_len());
-                    ps_lex_next(self->e->wire.sup);
+                    (self->e->wire.sup)->ps_lex_next();
                 }
-                if (!pname_t) return ps_fail(self->e->wire.sup, "out of memory");
+                if (!pname_t) return (self->e->wire.sup)->ps_fail( "out of memory");
                 struct Scope *w11_scope_51 = symbols::sym_scope(self->e->wire.sym);
                 struct CNameTable *w11_cnames_52 = symbols::sym_cnames(self->e->wire.sym);
                 if (w11_scope_51->declare_var(pname_t, typebuf) != 0)
-                    return ps_fail(self->e->wire.sup, w11_cnames_52->last_error());
+                    return (self->e->wire.sup)->ps_fail( w11_cnames_52->last_error());
                 if (symbols::sym_scope(self->e->wire.sym)->closures[ci].nparams >= 16)
-                    return ps_fail(self->e->wire.sup, "a closure takes too many parameters (limit 16)");
+                    return (self->e->wire.sup)->ps_fail( "a closure takes too many parameters (limit 16)");
                 symbols::sym_scope(self->e->wire.sym)->closures[ci].ptype[symbols::sym_scope(self->e->wire.sym)->closures[ci].nparams] = typebuf;
                 symbols::sym_scope(self->e->wire.sym)->closures[ci].pname[symbols::sym_scope(self->e->wire.sym)->closures[ci].nparams] = pname_t;
                 symbols::sym_scope(self->e->wire.sym)->closures[ci].nparams++;
                 if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(",")) {
-                    ps_lex_next(self->e->wire.sup);
+                    (self->e->wire.sup)->ps_lex_next();
                     continue;
                 }
                 break;
             }
         }
-        if (ps_expect(self->e->wire.sup, ")") != 0) return -1;
+        if ((self->e->wire.sup)->ps_expect( ")") != 0) return -1;
         if (self->e->wire.stream.peek() != T_PUNCT || !self->e->wire.stream.tok_is("=>"))
-            return ps_fail(self->e->wire.sup, "expected '=>' after a closure's parameter list");
-        ps_lex_next(self->e->wire.sup);
+            return (self->e->wire.sup)->ps_fail( "expected '=>' after a closure's parameter list");
+        (self->e->wire.sup)->ps_lex_next();
         /* R09: the nesting stack is not optional. Dropping the push would leave
            an inner literal without its parent's environment, so the emitter
            would build it against the wrong frame; the cap is a hard error. */
         if (self->e->slices.closure->ncl_stack >= 16)
-            return ps_fail(self->e->wire.sup, "a closure is nested too deeply (limit 16)");
+            return (self->e->wire.sup)->ps_fail( "a closure is nested too deeply (limit 16)");
         self->e->slices.closure->cl_stack[self->e->slices.closure->ncl_stack] = ci;
         self->e->slices.closure->cl_pstart[self->e->slices.closure->ncl_stack] = pstart;
         self->e->slices.closure->ncl_stack++;
@@ -609,7 +609,7 @@ impl ExprClosure for ct_ExprClosure {
         self->e->slices.types->try_ban++;
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{")) {
             if (!self->e->slices.closure->st_hook)
-                return ps_fail(self->e->wire.sup, "a block-bodied closure needs the statement parser");
+                return (self->e->wire.sup)->ps_fail( "a block-bodied closure needs the statement parser");
             body = self->e->slices.closure->st_hook(0, 0);
             symbols::sym_scope(self->e->wire.sym)->closures[ci].is_block = 1;
         } else {
@@ -628,8 +628,8 @@ impl ExprClosure for ct_ExprClosure {
             self->e->slices.closure->ncl_stack--;
             struct Scope *w11_scope_53 = symbols::sym_scope(self->e->wire.sym);
             struct CNameTable *w11_cnames_54 = symbols::sym_cnames(self->e->wire.sym);
-        if (w11_scope_53->pop_scope() != 0) return ps_fail(self->e->wire.sup, w11_cnames_54->last_error());
-        n = ps_new_node(self->e->wire.sup, N_CLOSURE);
+        if (w11_scope_53->pop_scope() != 0) return (self->e->wire.sup)->ps_fail( w11_cnames_54->last_error());
+        n = (self->e->wire.sup)->ps_new_node( N_CLOSURE);
         if (n < 0) return -1;
         (*self->e->wire.arena->node(n)).num = ci;
         (*self->e->wire.arena->node(n)).a = body;

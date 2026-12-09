@@ -166,7 +166,7 @@ static const char *type_resolve_name(struct Expr *self, const char *name)
 {
     char buf[MAX_TEXT];
     if (strlen(name) < MAX_TEXT) {
-        if (ps_resolve_type(self->wire.sup, name, buf, sizeof buf) != 0)
+        if ((self->wire.sup)->ps_resolve_type( name, buf, sizeof buf) != 0)
             return (const char *)0;
         return source::ct_intern(buf);
     }
@@ -309,7 +309,7 @@ static int functor_params(struct Expr *self, const char **plist_out)
 
     *plist_out = "void";
     if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(")")) {
-        ps_lex_next(self->wire.sup);
+        (self->wire.sup)->ps_lex_next();
         return 0;
     }
     for (;;) {
@@ -318,39 +318,39 @@ static int functor_params(struct Expr *self, const char **plist_out)
 
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("...")) {
             if (pn == 0 || strcmp(plist, "void") == 0)
-                return ps_fail(self->wire.sup, "a variadic functor type needs a parameter before '...'");
+                return (self->wire.sup)->ps_fail( "a variadic functor type needs a parameter before '...'");
             plist = source::ct_intern_join(plist, ", ...");
-            if (!plist) return ps_fail(self->wire.sup, "out of memory");
-            ps_lex_next(self->wire.sup);
+            if (!plist) return (self->wire.sup)->ps_fail( "out of memory");
+            (self->wire.sup)->ps_lex_next();
             break;
         }
         if (self->slices.type_parse->parse_type_text(&pt) != 0) return -1;
         if (expr_type_spelling(self->slices.type_parse)->fnptr_state || strstr(pt, "(*)"))
-            return ps_fail(self->wire.sup, "nested function pointers are not supported");
+            return (self->wire.sup)->ps_fail( "nested function pointers are not supported");
         if (strcmp(pt, "void") == 0) {
             if (self->wire.stream.peek() != T_PUNCT
                 || !(self->wire.stream.tok_is(",") || self->wire.stream.tok_is(")")))
-                return ps_fail(self->wire.sup, "a 'void' functor parameter must be the only parameter");
+                return (self->wire.sup)->ps_fail( "a 'void' functor parameter must be the only parameter");
             if (self->wire.stream.tok_is(","))
-                return ps_fail(self->wire.sup, "a 'void' functor parameter must be the only parameter");
+                return (self->wire.sup)->ps_fail( "a 'void' functor parameter must be the only parameter");
         }
         /* the optional parameter name is documentation only */
-        if (self->wire.stream.peek() == T_ID) ps_lex_next(self->wire.sup);
+        if (self->wire.stream.peek() == T_ID) (self->wire.sup)->ps_lex_next();
         joiner = (pn > 0) ? ", " : "";
         if (joiner[0]) {
             plist = source::ct_intern_join(plist, joiner);
-            if (!plist) return ps_fail(self->wire.sup, "out of memory");
+            if (!plist) return (self->wire.sup)->ps_fail( "out of memory");
         }
         plist = source::ct_intern_join(plist, pt);
-        if (!plist) return ps_fail(self->wire.sup, "out of memory");
+        if (!plist) return (self->wire.sup)->ps_fail( "out of memory");
         pn++;
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(",")) {
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             continue;
         }
         break;
     }
-    if (ps_expect(self->wire.sup, ")") != 0) return -1;
+    if ((self->wire.sup)->ps_expect( ")") != 0) return -1;
     if (pn == 0) plist = "void";
     *plist_out = plist;
     return 0;
@@ -368,16 +368,16 @@ static int functor_parse(struct Expr *self, char *out, int cap, int *n)
     const char *sig;
 
     if (expr_type_spelling(self->slices.type_parse)->functor_depth > 0)
-        return ps_fail(self->wire.sup, "nested function pointers are not supported");
+        return (self->wire.sup)->ps_fail( "nested function pointers are not supported");
     expr_type_spelling(self->slices.type_parse)->functor_depth++;
-    ps_lex_next(self->wire.sup);                       /* the `(` */
+    (self->wire.sup)->ps_lex_next();                       /* the `(` */
     if (functor_params(self, &plist) != 0) return -1;
-    if (ps_expect(self->wire.sup, "=>") != 0) return -1;
+    if ((self->wire.sup)->ps_expect( "=>") != 0) return -1;
     if (self->slices.type_parse->parse_type_text(&rt) != 0) return -1;
     if (expr_type_spelling(self->slices.type_parse)->fnptr_state || strstr(rt, "(*)"))
-        return ps_fail(self->wire.sup, "nested function pointers are not supported");
+        return (self->wire.sup)->ps_fail( "nested function pointers are not supported");
     sig = source::ct_internf("(*)(%s)", plist);
-    if (!sig) return ps_fail(self->wire.sup, "out of memory");
+    if (!sig) return (self->wire.sup)->ps_fail( "out of memory");
     if (self->slices.type_parse->type_append(out, cap, n, rt) != 0) return -1;
     if (self->slices.type_parse->type_append(out, cap, n, sig) != 0) return -1;
     expr_type_spelling(self->slices.type_parse)->fnptr_state = 0;
@@ -404,42 +404,42 @@ struct ct_ExprTypeParse *expr_type_parse_host(void)
 static int tp_atomic(struct Expr *self, char *out, int cap, int *n)
 {
                 expr_type_spelling(self->slices.type_parse)->saw_atomic = 1;
-                ps_lex_next(self->wire.sup);
+                (self->wire.sup)->ps_lex_next();
                 if (self->wire.stream.peek() == T_ID
                     && self->wire.stream.tok_is("_Atomic"))
-                    return ps_fail(self->wire.sup, "use one atomic spelling, not both");
+                    return (self->wire.sup)->ps_fail( "use one atomic spelling, not both");
                 if (self->wire.stream.peek() == T_ID
                     && self->wire.stream.tok_is("own"))
-                    return ps_fail(self->wire.sup, "'own' must precede the type; an owned pointer cannot be atomic");
+                    return (self->wire.sup)->ps_fail( "'own' must precede the type; an owned pointer cannot be atomic");
                 if (self->wire.stream.peek() == T_ID
                     && self->wire.stream.tok_is("int")) {
                     if (self->slices.type_parse->type_append(out, cap, n, "_Atomic(int)") != 0) return -1;
-                    ps_lex_next(self->wire.sup);
+                    (self->wire.sup)->ps_lex_next();
                     return 0;
                 }
                 if (self->wire.stream.peek() == T_ID
                     && self->wire.stream.tok_is("long")) {
                     if (self->slices.type_parse->type_append(out, cap, n, "_Atomic(long)") != 0) return -1;
-                    ps_lex_next(self->wire.sup);
+                    (self->wire.sup)->ps_lex_next();
                     return 0;
                 }
                 if (self->wire.stream.peek() == T_ID
                     && self->wire.stream.tok_is("bool")) {
                     if (self->slices.type_parse->type_append(out, cap, n, "_Atomic(_Bool)") != 0) return -1;
-                    ps_lex_next(self->wire.sup);
+                    (self->wire.sup)->ps_lex_next();
                     return 0;
                 }
                 if (self->wire.stream.peek() == T_ID
                     && self->wire.stream.tok_is("void")) {
-                    ps_lex_next(self->wire.sup);
+                    (self->wire.sup)->ps_lex_next();
                     if (self->wire.stream.peek() == T_PUNCT
                         && self->wire.stream.tok_is("*")) {
                         if (self->slices.type_parse->type_append(out, cap, n, "_Atomic(void *)") != 0) return -1;
-                        ps_lex_next(self->wire.sup);
+                        (self->wire.sup)->ps_lex_next();
                         return 0;
                     }
                 }
-                return ps_fail(self->wire.sup, "atomic supports only int, long, void * and bool");
+                return (self->wire.sup)->ps_fail( "atomic supports only int, long, void * and bool");
 
     return 0;
 }
@@ -450,7 +450,7 @@ static int tp_type_word(struct Expr *self, char *out, int cap, int *n)
 {
                 if (self->wire.stream.tok_is("struct")) {
                     const char *sname;
-                    ps_lex_next(self->wire.sup);
+                    (self->wire.sup)->ps_lex_next();
                     /* Phase 29: `struct Stack<int>` is the same type as
                        `Stack<int>`; the instance reader owns the spelling. */
                     if (self->wire.stream.peek() == T_ID && symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_find(self->wire.stream.tok_cstr(), self->modes.cur_unit) >= 0) {
@@ -459,12 +459,12 @@ static int tp_type_word(struct Expr *self, char *out, int cap, int *n)
                         return 0;
                     }
                     if (self->slices.type_parse->type_append(out, cap, n, "struct") != 0) return -1;
-                    if (self->wire.stream.peek() != T_ID) return ps_fail(self->wire.sup, "expected a struct name");
+                    if (self->wire.stream.peek() != T_ID) return (self->wire.sup)->ps_fail( "expected a struct name");
                     sname = type_resolve_token(self);
                     if (!sname) return -1;
                     if (self->slices.type_parse->type_append(out, cap, n, sname) != 0) return -1;
-                    if (ps_add_type(self->wire.sup, sname, 1) != 0) return -1;
-                    ps_lex_next(self->wire.sup);
+                    if ((self->wire.sup)->ps_add_type( sname, 1) != 0) return -1;
+                    (self->wire.sup)->ps_lex_next();
                     return 0;
                 }
                 if (self->slices.type_parse->type_append(out, cap, n, self->wire.stream.tok_cstr()) != 0) return -1;
@@ -472,24 +472,24 @@ static int tp_type_word(struct Expr *self, char *out, int cap, int *n)
                     /* `enum Tag` keeps its keyword the way `struct Tag` does; the
                        tag joins the table under kind 5 (D-2) */
                     const char *sname;
-                    ps_lex_next(self->wire.sup);
-                    if (self->wire.stream.peek() != T_ID) return ps_fail(self->wire.sup, "expected an enum name");
+                    (self->wire.sup)->ps_lex_next();
+                    if (self->wire.stream.peek() != T_ID) return (self->wire.sup)->ps_fail( "expected an enum name");
                     sname = type_resolve_token(self);
                     if (!sname) return -1;
                     if (self->slices.type_parse->type_append(out, cap, n, sname) != 0) return -1;
-                    if (ps_add_type(self->wire.sup, sname, 5) != 0) return -1;
+                    if ((self->wire.sup)->ps_add_type( sname, 5) != 0) return -1;
                 } else if (self->wire.stream.tok_is("union")) {
                     /* a union tag is mangled like a struct tag and joins the table
                        under kind 6 */
                     const char *sname;
-                    ps_lex_next(self->wire.sup);
-                    if (self->wire.stream.peek() != T_ID) return ps_fail(self->wire.sup, "expected a union name");
+                    (self->wire.sup)->ps_lex_next();
+                    if (self->wire.stream.peek() != T_ID) return (self->wire.sup)->ps_fail( "expected a union name");
                     sname = type_resolve_token(self);
                     if (!sname) return -1;
                     if (self->slices.type_parse->type_append(out, cap, n, sname) != 0) return -1;
-                    if (ps_add_type(self->wire.sup, sname, 6) != 0) return -1;
+                    if ((self->wire.sup)->ps_add_type( sname, 6) != 0) return -1;
                 }
-                ps_lex_next(self->wire.sup);
+                (self->wire.sup)->ps_lex_next();
                 return 0;
 
     return 0;
@@ -512,7 +512,7 @@ static int tp_fnptr(struct Expr *self, char *out, int cap, int *n)
             save_srcline = self->wire.stream.cur_line();
             save_bol = self->wire.stream.bol();
             save_text_ptr = self->wire.stream.text_ptr(); save_text_len = self->wire.stream.text_len();
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("*")) {
                 /* S1a-0 C2p-4: the signature scratch is built as interned pool
                    texts, so a 2000-byte parameter type inside `(*)(...)` is not
@@ -521,29 +521,29 @@ static int tp_fnptr(struct Expr *self, char *out, int cap, int *n)
                 const char *dname;
                 const char *fdims = "";
                 int pn;
-                ps_lex_next(self->wire.sup);
+                (self->wire.sup)->ps_lex_next();
                 /* `int (**f)(int)` and `int (*(*f)(void))(int)` put a second
                    declarator where the name belongs: only one level is
                    supported, and the diagnostic says so (D-7). */
                 if (self->wire.stream.peek() == T_PUNCT
                     && (self->wire.stream.tok_is("*")
                         || self->wire.stream.tok_is("(")))
-                    return ps_fail(self->wire.sup, "nested function pointers are not supported");
+                    return (self->wire.sup)->ps_fail( "nested function pointers are not supported");
                 if (self->wire.stream.peek() != T_ID)
-                    return ps_fail(self->wire.sup, "expected a name in the function-pointer declarator");
+                    return (self->wire.sup)->ps_fail( "expected a name in the function-pointer declarator");
                 /* keep the name here: parsing the parameter list below calls
                    `parse_type` again, which clears `fnptr_name` */
                 dname = source::ct_intern_len(self->wire.stream.text_ptr(),
                                                      self->wire.stream.text_len());
-                if (!dname) return ps_fail(self->wire.sup, "out of memory");
-                ps_lex_next(self->wire.sup);
+                if (!dname) return (self->wire.sup)->ps_fail( "out of memory");
+                (self->wire.sup)->ps_lex_next();
                 /* dimensions sit inside the declarator, before the `)`: a
                    function-pointer array (`int (*tbl[2])(int)`) (D-5) */
                 while (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("[")) {
                     const char *dim;
                     int unsized;
                     unsized = 0;
-                    ps_lex_next(self->wire.sup);
+                    (self->wire.sup)->ps_lex_next();
                     if (self->wire.stream.peek() == T_NUM) {
                         dim = source::ct_internf("[%ld]", self->wire.stream.toknum());
                     } else if (self->wire.stream.peek() == T_ID) {
@@ -553,16 +553,16 @@ static int tp_fnptr(struct Expr *self, char *out, int cap, int *n)
                         dim = "[]";
                         unsized = 1;
                     } else {
-                        return ps_fail(self->wire.sup, "expected an array length");
+                        return (self->wire.sup)->ps_fail( "expected an array length");
                     }
-                    if (!dim) return ps_fail(self->wire.sup, "out of memory");
-                    if (!unsized) ps_lex_next(self->wire.sup);
-                    if (ps_expect(self->wire.sup, "]") != 0) return -1;
+                    if (!dim) return (self->wire.sup)->ps_fail( "out of memory");
+                    if (!unsized) (self->wire.sup)->ps_lex_next();
+                    if ((self->wire.sup)->ps_expect( "]") != 0) return -1;
                     fdims = source::ct_intern_join(fdims, dim);
-                    if (!fdims) return ps_fail(self->wire.sup, "out of memory");
+                    if (!fdims) return (self->wire.sup)->ps_fail( "out of memory");
                 }
-                if (ps_expect(self->wire.sup, ")") != 0) return -1;
-                if (ps_expect(self->wire.sup, "(") != 0) return -1;
+                if ((self->wire.sup)->ps_expect( ")") != 0) return -1;
+                if ((self->wire.sup)->ps_expect( "(") != 0) return -1;
                 pn = 0;
                 if (!(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(")"))) {
                     for (;;) {
@@ -574,33 +574,33 @@ static int tp_fnptr(struct Expr *self, char *out, int cap, int *n)
                            parameter before it, and it closes the list. */
                         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("...")) {
                             if (pn == 0 || strcmp(plist, "void") == 0)
-                                return ps_fail(self->wire.sup, "a variadic function pointer needs a named parameter before '...'");
+                                return (self->wire.sup)->ps_fail( "a variadic function pointer needs a named parameter before '...'");
                             plist = source::ct_intern_join(plist, ", ...");
-                            if (!plist) return ps_fail(self->wire.sup, "out of memory");
-                            ps_lex_next(self->wire.sup);
+                            if (!plist) return (self->wire.sup)->ps_fail( "out of memory");
+                            (self->wire.sup)->ps_lex_next();
                             break;
                         }
                         if (self->slices.type_parse->parse_type_text(&pt) != 0) return -1;
                         if (expr_type_spelling(self->slices.type_parse)->fnptr_state)
-                            return ps_fail(self->wire.sup, "nested function pointers are not supported");
-                        if (self->wire.stream.peek() == T_ID) ps_lex_next(self->wire.sup);
+                            return (self->wire.sup)->ps_fail( "nested function pointers are not supported");
+                        if (self->wire.stream.peek() == T_ID) (self->wire.sup)->ps_lex_next();
                         joiner = (pn > 0) ? ", " : "";
                         plist = source::ct_intern_join(plist, joiner);
                         if (plist) plist = source::ct_intern_join(plist, pt);
-                        if (!plist) return ps_fail(self->wire.sup, "out of memory");
+                        if (!plist) return (self->wire.sup)->ps_fail( "out of memory");
                         pn++;
                         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(",")) {
-                            ps_lex_next(self->wire.sup);
+                            (self->wire.sup)->ps_lex_next();
                             continue;
                         }
                         break;
                     }
                 }
-                if (ps_expect(self->wire.sup, ")") != 0) return -1;
+                if ((self->wire.sup)->ps_expect( ")") != 0) return -1;
                 if (pn == 0) plist = "void";
                 {
                     const char *sig = source::ct_internf("(*)(%s)", plist);
-                    if (!sig) return ps_fail(self->wire.sup, "out of memory");
+                    if (!sig) return (self->wire.sup)->ps_fail( "out of memory");
                     if (self->slices.type_parse->type_append(out, cap, n, sig) != 0) return -1;
                 }
                 expr_type_spelling(self->slices.type_parse)->fnptr_name = dname;
@@ -629,17 +629,17 @@ static int tp_align(struct Expr *self, char *out, int cap, int *n)
                 need_paren = (self->wire.stream.tok_is("_Alignas"));
                 word = need_paren ? "_Alignas" : "_Atomic";
                 if (self->slices.type_parse->type_append(out, cap, n, word) != 0) return -1;
-                ps_lex_next(self->wire.sup);
+                (self->wire.sup)->ps_lex_next();
                 if (self->wire.stream.peek() != T_PUNCT || !self->wire.stream.tok_is("(")) {
-                    if (need_paren) return ps_fail(self->wire.sup, "expected '(' after _Alignas");
+                    if (need_paren) return (self->wire.sup)->ps_fail( "expected '(' after _Alignas");
                     return 0;                 /* bare `_Atomic` is the qualifier */
                 }
                 depth = 0;
                 for (;;) {
                     char nbuf[64];
                     if (self->wire.stream.peek() == T_EOF) {
-                        if (need_paren) return ps_fail(self->wire.sup, "unterminated _Alignas");
-                        return ps_fail(self->wire.sup, "unterminated _Atomic");
+                        if (need_paren) return (self->wire.sup)->ps_fail( "unterminated _Alignas");
+                        return (self->wire.sup)->ps_fail( "unterminated _Atomic");
                     }
                     /* an integer token keeps its value, not its spelling;
                        S1a-0 C2p-6: any other token is passed through as its
@@ -656,11 +656,11 @@ static int tp_align(struct Expr *self, char *out, int cap, int *n)
                     if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(")")) {
                         depth--;
                         if (depth == 0) {
-                            ps_lex_next(self->wire.sup);
+                            (self->wire.sup)->ps_lex_next();
                             break;
                         }
                     }
-                    ps_lex_next(self->wire.sup);
+                    (self->wire.sup)->ps_lex_next();
                 }
                 return 0;
 
@@ -682,19 +682,19 @@ static int tp_qualified(struct Expr *self, char *out, int cap, int *np)
             int qti;
             qn = source::ct_intern_len(self->wire.stream.text_ptr(),
                                              self->wire.stream.text_len());
-            if (!qn) return ps_fail(self->wire.sup, "out of memory");
-            ps_lex_next(self->wire.sup);
+            if (!qn) return (self->wire.sup)->ps_fail( "out of memory");
+            (self->wire.sup)->ps_lex_next();
             for (;;) {
                 if (self->wire.stream.peek() != T_PUNCT
                     || !self->wire.stream.tok_is("::")) break;
-                ps_lex_next(self->wire.sup);
+                (self->wire.sup)->ps_lex_next();
                 if (self->wire.stream.peek() != T_ID)
-                    return ps_fail(self->wire.sup, "expected a type name after '::'");
+                    return (self->wire.sup)->ps_fail( "expected a type name after '::'");
                 qn = source::ct_intern_join(qn, "_");
                 if (qn) qn = source::ct_intern_join(
                                  qn, self->wire.stream.tok_cstr());
-                if (!qn) return ps_fail(self->wire.sup, "out of memory");
-                ps_lex_next(self->wire.sup);
+                if (!qn) return (self->wire.sup)->ps_fail( "out of memory");
+                (self->wire.sup)->ps_lex_next();
             }
             /* DOC-87 Stage 2: `core::Vec` / `core::String` /
                `core::Box` (and the deprecated `core::box`) name the
@@ -718,11 +718,11 @@ static int tp_qualified(struct Expr *self, char *out, int cap, int *np)
                     /* LANG-24 Stage A: `core::box<T>` is the same
                        deprecated alias as the root spelling. */
                     if (strcmp(resq, "box") == 0)
-                        return ps_fail(self->wire.sup, "'box<T>' is no longer supported; write 'Box<T>'");
+                        return (self->wire.sup)->ps_fail( "'box<T>' is no longer supported; write 'Box<T>'");
                     if (symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_find(resq, self->modes.cur_unit) >= 0) {
                         g_expr_inst_override = source::ct_intern(resq);
                         if (!g_expr_inst_override)
-                            return ps_fail(self->wire.sup, "out of memory");
+                            return (self->wire.sup)->ps_fail( "out of memory");
                         if (self->slices.type_parse->parse_inst_type(out, cap) != 0)
                             return -1;
                         n = (int)strlen(out);
@@ -732,11 +732,11 @@ static int tp_qualified(struct Expr *self, char *out, int cap, int *np)
                 }
                 rname = type_resolve_name(self, resq);
                 if (!rname)
-                    return ps_fail(self->wire.sup, "unknown qualified type name");
+                    return (self->wire.sup)->ps_fail( "unknown qualified type name");
             }
             struct TypeTable *w11_types_2 = symbols::sym_types(self->wire.sym);
             qti = w11_types_2->find_type(rname);
-            if (qti < 0) return ps_fail(self->wire.sup, "unknown qualified type name");
+            if (qti < 0) return (self->wire.sup)->ps_fail( "unknown qualified type name");
             /* TypeRow.kind: 1 struct tag, 5 enum tag, 6 union tag,
                7 ADT tag. S8B-REM-1 R8 / D4: same subject, four
                arms; the keyword is the only per-kind effect. */
@@ -757,7 +757,7 @@ static int tp_qualified(struct Expr *self, char *out, int cap, int *np)
                 _ => { }
             }
             if (self->slices.type_parse->type_append(out, cap, &n, rname) != 0) return -1;
-            ps_add_type(self->wire.sup, rname, symbols::sym_types(self->wire.sym)->types[qti].kind);
+            (self->wire.sup)->ps_add_type( rname, symbols::sym_types(self->wire.sym)->types[qti].kind);
             *np = n;
             return 1;
         }
@@ -783,7 +783,7 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
             const char *gpn = self->slices.instantiate->in_generic_tparam[gpi];
             if (!gpn || !gpn[0] || !self->wire.stream.tok_is(gpn)) continue;
             if (self->slices.type_parse->type_append(out, cap, &n, gpn) != 0) return -1;
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             gdone = 1;
         }
         if (gdone) { *np = n; return 1; }
@@ -836,7 +836,7 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
                            || self->wire.stream.tok_is("Map")
                            || self->wire.stream.tok_is("Option")
                            || self->wire.stream.tok_is("Result"))) {
-            return ps_fail(self->wire.sup, source::ct_internf(
+            return (self->wire.sup)->ps_fail( source::ct_internf(
                      "unresolved generic type '%.*s' (is the builtin layer missing? set CT_CORE_DIR, or the legacy CT_STD_DIR)",
                      self->wire.stream.text_len(), self->wire.stream.text_ptr()));
         }
@@ -844,7 +844,7 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
             || self->wire.stream.tok_is("Map")
             || self->wire.stream.tok_is("Option")
             || self->wire.stream.tok_is("Result")) {
-            return ps_fail(self->wire.sup, source::ct_internf(
+            return (self->wire.sup)->ps_fail( source::ct_internf(
                      "generic struct '%.*s' needs type arguments in a type position",
                      self->wire.stream.text_len(), self->wire.stream.text_ptr()));
         }
@@ -858,9 +858,9 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
         struct CNameTable *w11_cnames_25 = symbols::sym_cnames(self->wire.sym);
         struct AliasExport *w11_alias_export_2 = symbols::sym_aliases(self->wire.sym);
         if (w11_alias_export_2->expand_type_alias_text(self->wire.stream.tok_cstr(), &etext) != 0)
-            return ps_fail(self->wire.sup, w11_cnames_25->last_error());
+            return (self->wire.sup)->ps_fail( w11_cnames_25->last_error());
         if (self->slices.type_parse->type_append(out, cap, &n, etext) != 0) return -1;
-        ps_lex_next(self->wire.sup);
+        (self->wire.sup)->ps_lex_next();
         *np = n;
         return 1;
     }
@@ -869,7 +869,7 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
        here: refuse it instead of passing it through to `cc`, where
        C99 would accept it as a storage class. */
     if (self->wire.stream.tok_is("auto"))
-        return ps_fail(self->wire.sup, "'auto' is not a type in CT (write the type explicitly)");
+        return (self->wire.sup)->ps_fail( "'auto' is not a type in CT (write the type explicitly)");
     /* S1a-0 C2o: once a type word has been read, a following name
        longer than the old 160-byte row is the declarator, not a
        second type word. Stop before the fixed `rname` lookup can
@@ -890,7 +890,7 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
             struct AliasExport *w11_alias_export_3 = symbols::sym_aliases(self->wire.sym);
             if (w11_alias_export_3->find_global_type_alias(self->wire.stream.tok_cstr(), apath,
                                                   sizeof apath, &aline) == 0) {
-                return ps_fail(self->wire.sup, source::ct_internf(
+                return (self->wire.sup)->ps_fail( source::ct_internf(
                          "type alias '%s' is declared in %s:%d but this unit does not import it",
                          self->wire.stream.tok_cstr(), apath, aline));
             }
@@ -908,26 +908,26 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
            that is still only qualifiers after the unknown name
            (`const TotallyBogus *`) is judged the same way, while
            `int Foo` keeps `Foo` as the declaration's name. */
-        if (ps_map_sig(self->wire.sup)
+        if ((self->wire.sup)->ps_map_sig()
             && (n == 0 || type_only_qualifiers(out))) {
-            if (!map_std_typedef(self->wire.sup, self->wire.stream.tok_cstr())) {
+            if (!(self->wire.sup)->map_std_typedef( self->wire.stream.tok_cstr())) {
                 const char *umsg = source::ct_internf(
                          "unknown type '%s' in a .m.ct trait signature; "
                          "declare 'pub type %s = <C spelling>;' in this unit "
                          "or include the header that typedefs it",
                          self->wire.stream.tok_cstr(), self->wire.stream.tok_cstr());
-                if (!umsg) return ps_fail(self->wire.sup, "out of memory");
+                if (!umsg) return (self->wire.sup)->ps_fail( "out of memory");
                 return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     umsg, ps_path());
             }
             if (self->slices.type_parse->type_append(out, cap, &n, rname) != 0) return -1;
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             *np = n;
             return 1;
         }
         if (n == 0) {
             if (self->slices.type_parse->type_append(out, cap, &n, rname) != 0) return -1;
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             *np = n;
             return 1;
         }
@@ -942,24 +942,24 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
         1 => {
             if (self->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
             expr_type_spelling(self->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", rname);
-            if (!expr_type_spelling(self->slices.type_parse)->last_bare_tag) return ps_fail(self->wire.sup, "out of memory");
+            if (!expr_type_spelling(self->slices.type_parse)->last_bare_tag) return (self->wire.sup)->ps_fail( "out of memory");
         }
         5 => {
             if (self->slices.type_parse->type_append(out, cap, &n, "enum") != 0) return -1;
             expr_type_spelling(self->slices.type_parse)->last_bare_tag = source::ct_internf("enum %s", rname);
-            if (!expr_type_spelling(self->slices.type_parse)->last_bare_tag) return ps_fail(self->wire.sup, "out of memory");
+            if (!expr_type_spelling(self->slices.type_parse)->last_bare_tag) return (self->wire.sup)->ps_fail( "out of memory");
         }
         6 => {
             if (self->slices.type_parse->type_append(out, cap, &n, "union") != 0) return -1;
             expr_type_spelling(self->slices.type_parse)->last_bare_tag = source::ct_internf("union %s", rname);
-            if (!expr_type_spelling(self->slices.type_parse)->last_bare_tag) return ps_fail(self->wire.sup, "out of memory");
+            if (!expr_type_spelling(self->slices.type_parse)->last_bare_tag) return (self->wire.sup)->ps_fail( "out of memory");
         }
         7 => {
             /* Phase 84: an ADT is emitted as `struct <tag>`; the tag is
                the same one the ADT registry records. */
             if (self->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
             expr_type_spelling(self->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", rname);
-            if (!expr_type_spelling(self->slices.type_parse)->last_bare_tag) return ps_fail(self->wire.sup, "out of memory");
+            if (!expr_type_spelling(self->slices.type_parse)->last_bare_tag) return (self->wire.sup)->ps_fail( "out of memory");
         }
         3 => {
         struct AliasTable *w11_aliases_20 = symbols::sym_aliases(self->wire.sym)->table;
@@ -967,7 +967,7 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
             int sti = w11_aliases_20->find_trait(rname);
             expr_type_spelling(self->slices.type_parse)->saw_trait = 1;
             if (sti >= 0 && symbols::sym_adt(self->wire.sym)->traits[sti].is_static)
-                return ps_fail(self->wire.sup, "a static trait has no interface value");
+                return (self->wire.sup)->ps_fail( "a static trait has no interface value");
             if (sti >= 0 && symbols::sym_adt(self->wire.sym)->traits[sti].ntparams > 0) {
                 if (self->slices.optional->parse_trait_inst_type(out, cap) != 0) return -1;
                 n = (int)strlen(out);
@@ -976,16 +976,16 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
             }
             if (self->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
             iface = source::ct_internf("%s_iface", rname);
-            if (!iface) return ps_fail(self->wire.sup, "out of memory");
+            if (!iface) return (self->wire.sup)->ps_fail( "out of memory");
             if (self->slices.type_parse->type_append(out, cap, &n, iface) != 0) return -1;
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             *np = n;
             return 1;
         }
         _ => { }
     }
     if (self->slices.type_parse->type_append(out, cap, &n, rname) != 0) return -1;
-    ps_lex_next(self->wire.sup);
+    (self->wire.sup)->ps_lex_next();
     *np = n;
     return 1;
 }
@@ -1029,12 +1029,12 @@ impl ExprTypeParse for ct_ExprTypeParse {
         int w;
         (void)self->e;
         if (*n > 0) {
-            if (*n + 1 >= cap) return ps_fail(self->e->wire.sup, "type is too long");
+            if (*n + 1 >= cap) return (self->e->wire.sup)->ps_fail( "type is too long");
             out[*n] = ' ';
             (*n)++;
         }
         w = snprintf(out + *n, (size_t)(cap - *n), "%s", tok);
-        if (w < 0 || w >= cap - *n) return ps_fail(self->e->wire.sup, "type is too long");
+        if (w < 0 || w >= cap - *n) return (self->e->wire.sup)->ps_fail( "type is too long");
         *n += w;
         return 0;
     }
@@ -1048,7 +1048,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
         out[0] = 0;
         if (expr_type_spelling(self->e->slices.type_parse)->decl_prefix[0]) {
             int pn = snprintf(out, (size_t)cap, "%s", expr_type_spelling(self->e->slices.type_parse)->decl_prefix);
-            if (pn < 0 || pn >= cap) return ps_fail(self->e->wire.sup, "type is too long");
+            if (pn < 0 || pn >= cap) return (self->e->wire.sup)->ps_fail( "type is too long");
             n = pn;
             expr_type_spelling(self->e->slices.type_parse)->decl_prefix = "";
         }
@@ -1064,7 +1064,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
         if (!expr_type_spelling(self->e->slices.type_parse)->type_no_ptr
             && self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("(")
             && !functor_ahead(self->e) && functor_arrow_on_line(self->e))
-            return ps_fail(self->e->wire.sup, "a functor type needs a '(A, B) => R' shape");
+            return (self->e->wire.sup)->ps_fail( "a functor type needs a '(A, B) => R' shape");
         /* D-029: `(A, B) => R` is the function-pointer type in another
            spelling. It is a complete type, so the declarator name, array
            dimensions and initializer are read by the existing callers exactly
@@ -1074,7 +1074,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
             && functor_ahead(self->e)) {
             int fn = 0;
             if (functor_parse(self->e, out, cap, &fn) != 0) return -1;
-            if (fn == 0) return ps_fail(self->e->wire.sup, "expected a type");
+            if (fn == 0) return (self->e->wire.sup)->ps_fail( "expected a type");
             return 0;
         }
         for (;;) {
@@ -1115,7 +1115,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
             if (!expr_type_spelling(self->e->slices.type_parse)->type_no_ptr && self->e->wire.stream.peek() == T_PUNCT
                 && self->e->wire.stream.tok_is("*")) {
                 if (self->e->slices.type_parse->type_append(out, cap, &n, "*") != 0) return -1;
-                ps_lex_next(self->e->wire.sup);
+                (self->e->wire.sup)->ps_lex_next();
                 continue;
             }
             break;
@@ -1133,8 +1133,8 @@ impl ExprTypeParse for ct_ExprTypeParse {
             if (!expr_type_spelling(self->e->slices.type_parse)->type_no_ptr
                 && self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("(")
                 && functor_arrow_on_line(self->e))
-                return ps_fail(self->e->wire.sup, "a functor type needs a '(A, B) => R' shape");
-            return ps_fail(self->e->wire.sup, source::ct_internf(
+                return (self->e->wire.sup)->ps_fail( "a functor type needs a '(A, B) => R' shape");
+            return (self->e->wire.sup)->ps_fail( source::ct_internf(
                 "expected a type (tok %d '%.*s')", self->e->wire.stream.peek(),
                 self->e->wire.stream.text_len(), self->e->wire.stream.text_ptr()));
         }
@@ -1150,10 +1150,10 @@ impl ExprTypeParse for ct_ExprTypeParse {
         char *buf;
         const char *pooled;
         int rc;
-        if (!out) return ps_fail(self->e->wire.sup, "internal: parse_type_text without an output");
+        if (!out) return (self->e->wire.sup)->ps_fail( "internal: parse_type_text without an output");
         *out = "";
         buf = (char *)malloc(TEXT_LIMIT);
-        if (!buf) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!buf) return (self->e->wire.sup)->ps_fail( "out of memory");
         rc = self->e->slices.type_parse->parse_type(buf, TEXT_LIMIT);
         if (rc != 0) {
             free(buf);
@@ -1161,7 +1161,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
         }
         pooled = source::ct_intern(buf);
         free(buf);
-        if (!pooled) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!pooled) return (self->e->wire.sup)->ps_fail( "out of memory");
         *out = pooled;
         return 0;
     }
@@ -1186,24 +1186,24 @@ impl ExprTypeParse for ct_ExprTypeParse {
         } else {
             tname = source::ct_intern_len(self->e->wire.stream.text_ptr(),
                                                  self->e->wire.stream.text_len());
-            if (!tname) return ps_fail(self->e->wire.sup, "out of memory");
-            ps_lex_next(self->e->wire.sup);
+            if (!tname) return (self->e->wire.sup)->ps_fail( "out of memory");
+            (self->e->wire.sup)->ps_lex_next();
         }
-        if (!tname[0]) return ps_fail(self->e->wire.sup, "expected a generic type name");
+        if (!tname[0]) return (self->e->wire.sup)->ps_fail( "expected a generic type name");
         if (strcmp(tname, "box") == 0)
-            return ps_fail(self->e->wire.sup, "'box<T>' is no longer supported; write 'Box<T>'");
+            return (self->e->wire.sup)->ps_fail( "'box<T>' is no longer supported; write 'Box<T>'");
         ti2 = symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpl_find(tname, self->e->modes.cur_unit);
         tp = symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpls(&tn);
-        if (!tp || ti2 < 0) return ps_fail(self->e->wire.sup, "internal: template row vanished");
+        if (!tp || ti2 < 0) return (self->e->wire.sup)->ps_fail( "internal: template row vanished");
         nt2 = tp[ti2].ntparams;
         if (self->e->wire.stream.peek() != T_PUNCT || !self->e->wire.stream.tok_is("<")) {
-            return ps_fail(self->e->wire.sup, source::ct_internf(
+            return (self->e->wire.sup)->ps_fail( source::ct_internf(
                      tp[ti2].is_adt
                          ? "generic ADT '%s' needs type arguments in a type position"
                          : "generic struct '%s' needs type arguments in a type position",
                      tname));
         }
-        ps_lex_next(self->e->wire.sup);
+        (self->e->wire.sup)->ps_lex_next();
         nargs = 0;
         pline = 0;
         pcol = 1;
@@ -1211,7 +1211,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
             carg = symbols::ct_rows_reserve(carg, ccap, nargs + 1, &ccap);
             ctype = symbols::ct_rows_reserve(ctype, tccap, nargs + 1, &tccap);
             if (!carg || ccap < nargs + 1 || !ctype || tccap < nargs + 1)
-                return ps_fail(self->e->wire.sup, "a generic struct has too many type arguments");
+                return (self->e->wire.sup)->ps_fail( "a generic struct has too many type arguments");
             if (nargs == 0) {
                 pline = self->e->wire.stream.line();
                 pcol = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
@@ -1220,7 +1220,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
             expr_type_spelling(self->e->slices.type_parse)->type_depth++;
             if (expr_type_spelling(self->e->slices.type_parse)->type_depth > 4) {
                 expr_type_spelling(self->e->slices.type_parse)->type_depth--;
-                return ps_fail(self->e->wire.sup, "generic type arguments nest deeper than 4");
+                return (self->e->wire.sup)->ps_fail( "generic type arguments nest deeper than 4");
             }
             if (self->e->slices.type_parse->parse_type_text(&abuf) != 0) {
                 expr_type_spelling(self->e->slices.type_parse)->type_depth--;
@@ -1235,26 +1235,26 @@ impl ExprTypeParse for ct_ExprTypeParse {
             if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("[")) {
                 int gl = self->e->wire.stream.line();
                 int gc = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
-                ps_lex_next(self->e->wire.sup);
+                (self->e->wire.sup)->ps_lex_next();
                 if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("]"))
                     return diag::ct_sem_error(source::pos_new(gl, gc),
                         strcmp(tname, "Box") == 0
                             ? "a slice 'T[]' cannot be stored in Box<T>; it is a non-owning view"
                             : "a slice 'T[]' cannot be a generic type argument; it is a non-owning view",
                         ps_path());
-                return ps_fail(self->e->wire.sup, "expected '>' after the type arguments");
+                return (self->e->wire.sup)->ps_fail( "expected '>' after the type arguments");
             }
             if (!abuf[0] || strcmp(abuf, "void") == 0 || strchr(abuf, '[')
                 || strchr(abuf, '(') || strchr(abuf, ')')
                 || strncmp(abuf, "const ", 6) == 0
                 || strncmp(abuf, "volatile ", 9) == 0) {
-                return ps_fail(self->e->wire.sup, source::ct_internf(
+                return (self->e->wire.sup)->ps_fail( source::ct_internf(
                          "type argument '%s' cannot instantiate a generic struct", abuf));
             }
             /* S1a-0 C2p-3: exact rows, not 160-byte strides, so a 2000-byte
                type argument instantiates. */
             if (symbols::ct_row_set(ctype, nargs, abuf) != 0)
-                return ps_fail(self->e->wire.sup, "out of memory");
+                return (self->e->wire.sup)->ps_fail( "out of memory");
             if (expr_type_spelling(self->e->slices.type_parse)->inst_canon && expr_type_spelling(self->e->slices.type_parse)->inst_canon[0]) {
                 /* S20b: the argument is itself an instance (`Vec<int>` inside
                    `Map<char *, Vec<int>>`). Its identity is the C spelling the
@@ -1263,16 +1263,16 @@ impl ExprTypeParse for ct_ExprTypeParse {
                    registration -- encoding the source spelling would spell the
                    same type two ways (`Vec_lint_r` vs `Vec__int`). */
                 if (symbols::ct_row_set(carg, nargs, abuf) != 0)
-                    return ps_fail(self->e->wire.sup, "out of memory");
+                    return (self->e->wire.sup)->ps_fail( "out of memory");
             } else {
                 const char *cn = symbols::ct_type_canon_text(abuf);
-                if (!cn) return ps_fail(self->e->wire.sup, "out of memory");
+                if (!cn) return (self->e->wire.sup)->ps_fail( "out of memory");
                 if (symbols::ct_row_set(carg, nargs, cn) != 0)
-                    return ps_fail(self->e->wire.sup, "out of memory");
+                    return (self->e->wire.sup)->ps_fail( "out of memory");
             }
             nargs++;
             if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(",")) {
-                ps_lex_next(self->e->wire.sup);
+                (self->e->wire.sup)->ps_lex_next();
                 continue;
             }
             break;
@@ -1289,13 +1289,13 @@ impl ExprTypeParse for ct_ExprTypeParse {
             self->e->wire.stream.set_tokstart(self->e->wire.stream.tokstart() + 1);
         }
         if (self->e->wire.stream.peek() != T_PUNCT || !self->e->wire.stream.tok_is(">"))
-            return ps_fail(self->e->wire.sup, "expected '>' after the type arguments");
-        ps_lex_next(self->e->wire.sup);
+            return (self->e->wire.sup)->ps_fail( "expected '>' after the type arguments");
+        (self->e->wire.sup)->ps_lex_next();
         if (nargs != nt2) {
             /* S1a-0 C3: the arity is now the template's own count; over- and
                under-arity share one message so a user template and a built-in
                container are still judged by the same rule. */
-            return ps_fail(self->e->wire.sup, source::ct_internf(
+            return (self->e->wire.sup)->ps_fail( source::ct_internf(
                      tp[ti2].is_adt
                          ? "generic ADT '%s' takes %d type arguments, %d given"
                          : "generic struct '%s' takes %d type arguments, %d given",
@@ -1310,7 +1310,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
                 if (expr_generic_param(self->e, carg[gi])) sym = 1;
             if (sym) {
                 const char *raw = inst_spell(tname, nargs, carg);
-                if (!raw) return ps_fail(self->e->wire.sup, "out of memory");
+                if (!raw) return (self->e->wire.sup)->ps_fail( "out of memory");
                 expr_type_spelling(self->e->slices.type_parse)->inst_canon = raw;
                 expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = raw;
                 if (self->e->slices.type_parse->type_append(out, cap, &n, raw) != 0) return -1;
@@ -1331,13 +1331,13 @@ impl ExprTypeParse for ct_ExprTypeParse {
            message names the migration, not a generic whitelist. */
         if (strcmp(tname, "Map") == 0 && nargs >= 1
             && strcmp(carg[0], "struct Str") == 0) {
-            return ps_fail(self->e->wire.sup,
+            return (self->e->wire.sup)->ps_fail(
                 "Map key type 'Str' is a borrowed view; use 'String' (owning)");
         }
         if (strcmp(tname, "Map") == 0 && nargs >= 1
             && strcmp(carg[0], "int") != 0 && strcmp(carg[0], "long") != 0
             && strcmp(carg[0], "char*") != 0 && strcmp(carg[0], "struct String") != 0) {
-            return ps_fail(self->e->wire.sup, source::ct_internf(
+            return (self->e->wire.sup)->ps_fail( source::ct_internf(
                      "Map does not support key type '%s' (key types: int, long, char *, String)",
                      carg[0]));
         }
@@ -1347,14 +1347,14 @@ impl ExprTypeParse for ct_ExprTypeParse {
         enc = symbols::ct_inst_encode_text(
                   (tp[ti2].shadow && tp[ti2].cbase) ? tp[ti2].cbase : tname,
                   nargs, carg);
-        if (!enc) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!enc) return (self->e->wire.sup)->ps_fail( "out of memory");
         if (self->e->slices.instantiate->inst_make(tname, nargs, carg, ctype,
                             &enc, 0, source::pos_new(pline, pcol)) != 0)
             return -1;
         expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", enc);
-        if (!expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return (self->e->wire.sup)->ps_fail( "out of memory");
         canon = inst_spell(tname, nargs, carg);
-        if (!canon) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!canon) return (self->e->wire.sup)->ps_fail( "out of memory");
         expr_type_spelling(self->e->slices.type_parse)->inst_canon = canon;
         if (self->e->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
         if (self->e->slices.type_parse->type_append(out, cap, &n, enc) != 0) return -1;
@@ -1367,10 +1367,10 @@ impl ExprTypeParse for ct_ExprTypeParse {
         char *buf;
         const char *pooled;
         int rc;
-        if (!out) return ps_fail(self->e->wire.sup, "internal: parse_inst_type_text without an output");
+        if (!out) return (self->e->wire.sup)->ps_fail( "internal: parse_inst_type_text without an output");
         *out = "";
         buf = (char *)malloc(TEXT_LIMIT);
-        if (!buf) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!buf) return (self->e->wire.sup)->ps_fail( "out of memory");
         buf[0] = 0;                 /* parse_inst_type appends to `out` */
         rc = self->e->slices.type_parse->parse_inst_type(buf, TEXT_LIMIT);
         if (rc != 0) {
@@ -1379,7 +1379,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
         }
         pooled = source::ct_intern(buf);
         free(buf);
-        if (!pooled) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!pooled) return (self->e->wire.sup)->ps_fail( "out of memory");
         *out = pooled;
         return 0;
     }

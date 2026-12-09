@@ -565,7 +565,7 @@ impl StmtAggOps for ct_StmtAgg {
         if (!(h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is("{"))) return 0;
         p = h_e->wire.stream.text_ptr();
         end = agg_span_end(p);
-        return ps_raw_method_call_n(h_e->wire.sup, p, (int)(end - p));
+        return (h_e->wire.sup)->ps_raw_method_call_n( p, (int)(end - p));
     }
     int agg_struct_index(const char *typebuf)
     {
@@ -608,7 +608,7 @@ impl StmtAggOps for ct_StmtAgg {
             /* an interface slot needs the vptr helper, and a struct-typed field is
                a value copy with its own ownership rules; both stay on the legacy
                path (E-TYPE-002) until this channel grows the matching support. */
-            if (ps_is_iface_type_text(h_e->wire.sup, ft, &iface)) return -1;
+            if ((h_e->wire.sup)->ps_is_iface_type_text( ft, &iface)) return -1;
             if (w11_adt_45->find_struct(ft) >= 0) return -1;
         }
         return si;
@@ -630,7 +630,7 @@ impl StmtAggOps for ct_StmtAgg {
         tail = -1;
         bl = h_e->wire.stream.line();
         bc = h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1;
-        ps_lex_next(h_e->wire.sup);              /* `{` */
+        (h_e->wire.sup)->ps_lex_next();              /* `{` */
         for (;;) {
             int eline;
             int ecol;
@@ -642,7 +642,7 @@ impl StmtAggOps for ct_StmtAgg {
             int a;
 
             if (h_e->wire.stream.peek() == T_EOF)
-                return ps_fail(h_e->wire.sup, "unterminated aggregate initializer");
+                return (h_e->wire.sup)->ps_fail( "unterminated aggregate initializer");
             if (h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is("}")) break;
             if (h_e->wire.stream.peek() == T_PUNCT
                 && (h_e->wire.stream.tok_is("{") || h_e->wire.stream.tok_is(".")
@@ -699,21 +699,21 @@ impl StmtAggOps for ct_StmtAgg {
                 if (grammar::chk_assignable(ft, actual, is_zero, 1) != 0)
                     return -1;
             }
-            v = ps_new_node(h_e->wire.sup, N_VAR);
+            v = (h_e->wire.sup)->ps_new_node( N_VAR);
             if (v < 0) return -1;
             (*h_e->wire.arena->node(v)).text2 = (*h_e->wire.arena->node(n)).text2;
             (*h_e->wire.arena->node(v)).line = eline;
             (*h_e->wire.arena->node(v)).num = ecol;
-            m = ps_new_node(h_e->wire.sup, N_MEMBER);
+            m = (h_e->wire.sup)->ps_new_node( N_MEMBER);
             if (m < 0) return -1;
             (*h_e->wire.arena->node(m)).a = v;
             (*h_e->wire.arena->node(m)).text2 =
                 source::ct_intern(w11_adt_47->struct_field_at(si, count)->name);
             if (!(*h_e->wire.arena->node(m)).text2)
-                return ps_fail(h_e->wire.sup, "out of memory");
+                return (h_e->wire.sup)->ps_fail( "out of memory");
             (*h_e->wire.arena->node(m)).line = eline;
             (*h_e->wire.arena->node(m)).num = ecol;
-            a = ps_new_node(h_e->wire.sup, N_ASSIGN);
+            a = (h_e->wire.sup)->ps_new_node( N_ASSIGN);
             if (a < 0) return -1;
             (*h_e->wire.arena->node(a)).a = m;
             (*h_e->wire.arena->node(a)).b = e;
@@ -725,12 +725,12 @@ impl StmtAggOps for ct_StmtAgg {
             tail = a;
             count++;
             if (h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is(",")) {
-                ps_lex_next(h_e->wire.sup);
+                (h_e->wire.sup)->ps_lex_next();
                 continue;
             }
             break;
         }
-        if (ps_expect(h_e->wire.sup, "}") != 0) return -1;
+        if ((h_e->wire.sup)->ps_expect( "}") != 0) return -1;
         if (count == 0)
             return diag::ct_sem_error(source::pos_new(bl, bc),
                 "an empty aggregate initializer is not supported; use `{0}`",
@@ -739,14 +739,14 @@ impl StmtAggOps for ct_StmtAgg {
            initializer keeps the existing zero/autodrop bookkeeping. The raw node
            goes back to `parse_decl_node` as the declaration's initialiser, so the
            usual `nodes[n].a = e` assignment and the binding checks still run. */
-        ps_set_has_agginit(h_e->wire.sup, 1);
+        (h_e->wire.sup)->ps_set_has_agginit( 1);
         (*h_e->wire.arena->node(n)).b = first;
-        e = ps_new_node(h_e->wire.sup, N_RAW);
+        e = (h_e->wire.sup)->ps_new_node( N_RAW);
         if (e < 0) return -1;
         off = ast::strpool_begin();
         for (k = 0; "{ 0 }"[k]; k++)
             if (ast::strpool_put( "{ 0 }"[k]) != 0)
-                return ps_fail(h_e->wire.sup, "initializer is too long");
+                return (h_e->wire.sup)->ps_fail( "initializer is too long");
         ast::strpool_end();
         (*h_e->wire.arena->node(e)).num = off;
         (*h_e->wire.arena->node(e)).aux = 1;
@@ -763,7 +763,7 @@ impl StmtOwnOps for ct_StmtOwn {
         if (ps_mem_nowner() <= 0) return ret;
         /* `autodrop_append` links into a container; the block is scratch and only
            its head is kept, which is then moved onto the return */
-        blk = ps_new_node(h_e->wire.sup, N_BLOCK);
+        blk = (h_e->wire.sup)->ps_new_node( N_BLOCK);
         if (blk < 0) return -1;
         tail = -1;
         if ((h_e)->autodrop_append(blk, 0, &tail) != 0) return -1;
@@ -785,7 +785,7 @@ impl StmtOwnOps for ct_StmtOwn {
 
         if (ps_mem_nowner() <= base) return jump;
         /* the block is scratch; only its head is moved onto the jump */
-        blk = ps_new_node(h_e->wire.sup, N_BLOCK);
+        blk = (h_e->wire.sup)->ps_new_node( N_BLOCK);
         if (blk < 0) return -1;
         tail = -1;
         if ((h_e)->autodrop_append(blk, base, &tail) != 0) return -1;
@@ -962,7 +962,7 @@ impl StmtOwnOps for ct_StmtOwn {
         save_bol = h_e->wire.stream.bol();
         save_pos = h_e->wire.stream.pos();
         save_text_ptr = h_e->wire.stream.text_ptr(); save_text_len = h_e->wire.stream.text_len();
-        ps_lex_next(h_e->wire.sup);
+        (h_e->wire.sup)->ps_lex_next();
         look = h_e->is_decl_start();
         h_e->wire.stream.set_tok(save_tok);
         h_e->wire.stream.set_toknum(save_num);
@@ -1004,7 +1004,7 @@ impl StmtOwnOps for ct_StmtOwn {
             } else {
                 base = source::ct_intern_len(tp, (int)bl);
             }
-            if (!base) return ps_fail(h_e->wire.sup, "out of memory");
+            if (!base) return (h_e->wire.sup)->ps_fail( "out of memory");
             struct AdtTable *w11_adt_50 = symbols::sym_adt(h_e->wire.sym);
             si = w11_adt_50->find_struct(base);
             if (si < 0 || (*h_e->wire.arena->node(d)).a < 0)
@@ -1014,7 +1014,7 @@ impl StmtOwnOps for ct_StmtOwn {
             /* the initialiser must name a pointer to the same struct whenever its
                type is resolvable here; an untyped expression is left to the C
                compiler, as the rest of the compiler does */
-            if (ps_expr_type_text(h_e->wire.sup, (*h_e->wire.arena->node(d)).a, &et) == 0) {
+            if ((h_e->wire.sup)->ps_expr_type_text( (*h_e->wire.arena->node(d)).a, &et) == 0) {
                 el = strlen(et);
                 if (el > 0 && et[el - 1] == '*') {
                     while (el > 0 && (et[el - 1] == '*' || et[el - 1] == ' ')) el--;
@@ -1022,7 +1022,7 @@ impl StmtOwnOps for ct_StmtOwn {
                         eb = source::ct_intern_len(et + 7, (int)(el - 7));
                     else
                         eb = source::ct_intern_len(et, (int)el);
-                    if (!eb) return ps_fail(h_e->wire.sup, "out of memory");
+                    if (!eb) return (h_e->wire.sup)->ps_fail( "out of memory");
                     if (strcmp(eb, base) != 0)
                         return diag::ct_sem_error(srcpos,
                                                "'borrow' requires an initialiser of struct pointer type",
@@ -1169,7 +1169,7 @@ impl StmtOwnOps for ct_StmtOwn {
         /* op 0: the escape class of a borrowed view expression. The classifier is
            shared with LANG-22's store lint; see `ParseSupport::str_escape_class_at`
            for the SH-106 rules (immortal literal, local owner, temporary owner). */
-        return ps_str_escape_class_at(h_e->wire.sup, e, depth);
+        return (h_e->wire.sup)->ps_str_escape_class_at( e, depth);
     }
     int stmt_owning_struct(const char *typebuf)
     {
@@ -1202,7 +1202,7 @@ impl StmtBraceOps for ct_StmtBrace {
         head = -1;
         tail = -1;
         count = 0;
-        ps_lex_next(h_e->wire.sup);              /* `{` */
+        (h_e->wire.sup)->ps_lex_next();              /* `{` */
         while (!(h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is("}"))) {
             int el, eline, ecol;
             const char *ety = "";
@@ -1219,11 +1219,11 @@ impl StmtBraceOps for ct_StmtBrace {
             ecol = h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1;
             el = h_e->wire.ex->parse_expr();
             if (el < 0) return -1;
-            if (ps_iface_ref_type_text(h_e->wire.sup, elem, &tr, &ip)) {
-                el = ps_maybe_box(h_e->wire.sup, el, tr, ip);
+            if ((h_e->wire.sup)->ps_iface_ref_type_text( elem, &tr, &ip)) {
+                el = (h_e->wire.sup)->ps_maybe_box( el, tr, ip);
                 if (el < 0) return -1;
             }
-            if (ps_expr_ctype_text(h_e->wire.sup, el, &ety) != 0) {
+            if ((h_e->wire.sup)->ps_expr_ctype_text( el, &ety) != 0) {
                 char msg[256];
                 snprintf(msg, sizeof msg,
                          "cannot determine the type of initializer element %d", count + 1);
@@ -1239,25 +1239,25 @@ impl StmtBraceOps for ct_StmtBrace {
             /* LANG-22: a container element of borrowed `Str` may only take an
                immortal literal / caller-owned view; a local or temporary owner
                makes the stored view dangle after the frame. */
-            if (ps_str_store_warn(h_e->wire.sup, el, elem, source::pos_new(eline, ecol)) != 0) return -1;
+            if ((h_e->wire.sup)->ps_str_store_warn( el, elem, source::pos_new(eline, ecol)) != 0) return -1;
             if (head < 0) head = el;
             else (*h_e->wire.arena->node(tail)).next = el;
             tail = el;
             count++;
             if (!(h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is(",")))
                 break;
-            ps_lex_next(h_e->wire.sup);
+            (h_e->wire.sup)->ps_lex_next();
         }
-        if (ps_expect(h_e->wire.sup, "}") != 0) return -1;
-        e = ps_new_node(h_e->wire.sup, N_INIT_BRACE);
+        if ((h_e->wire.sup)->ps_expect( "}") != 0) return -1;
+        e = (h_e->wire.sup)->ps_new_node( N_INIT_BRACE);
         if (e < 0) return -1;
         (*h_e->wire.arena->node(e)).a = head;
         (*h_e->wire.arena->node(e)).aux = count;
         (*h_e->wire.arena->node(e)).line = line;
         (*h_e->wire.arena->node(e)).text = source::ct_intern(elem);
-        if (!(*h_e->wire.arena->node(e)).text) return ps_fail(h_e->wire.sup, "out of memory");
+        if (!(*h_e->wire.arena->node(e)).text) return (h_e->wire.sup)->ps_fail( "out of memory");
         (*h_e->wire.arena->node(e)).text2 = source::ct_intern(iname);
-        if (!(*h_e->wire.arena->node(e)).text2) return ps_fail(h_e->wire.sup, "out of memory");
+        if (!(*h_e->wire.arena->node(e)).text2) return (h_e->wire.sup)->ps_fail( "out of memory");
         return e;
     }
     int map_decode_str_text(int n, const char **out)
@@ -1401,7 +1401,7 @@ impl StmtBraceOps for ct_StmtBrace {
         head = -1;
         tail = -1;
         count = 0;
-        ps_lex_next(h_e->wire.sup);              /* `{` */
+        (h_e->wire.sup)->ps_lex_next();              /* `{` */
         while (!(h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is("}"))) {
             int it, k, v, kline, kcol, vline, vcol;
             if (h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is("{"))
@@ -1417,7 +1417,7 @@ impl StmtBraceOps for ct_StmtBrace {
             if (k < 0) return -1;
             {
                 const char *kty = "";
-                if (ps_expr_ctype_text(h_e->wire.sup, k, &kty) == 0
+                if ((h_e->wire.sup)->ps_expr_ctype_text( k, &kty) == 0
                     && h_e->wire.ex->slices.static_type->brace_arg_ok(ktype, kty) == 1) {
                     char msg[512];
                     snprintf(msg, sizeof msg,
@@ -1438,7 +1438,7 @@ impl StmtBraceOps for ct_StmtBrace {
                             dupdisp, firstline), ps_path());
             }
             if (count < 1024) keys[count] = k;
-            if (ps_expect(h_e->wire.sup, ":") != 0) return -1;
+            if ((h_e->wire.sup)->ps_expect( ":") != 0) return -1;
             if (h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is("{"))
                 return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
                     "a brace list cannot appear inside another brace initializer; build the inner container first",
@@ -1451,11 +1451,11 @@ impl StmtBraceOps for ct_StmtBrace {
                 const char *tr;
                 const char *vty = "";
                 int ip = 0;
-                if (ps_iface_ref_type_text(h_e->wire.sup, vtype, &tr, &ip)) {
-                    v = ps_maybe_box(h_e->wire.sup, v, tr, ip);
+                if ((h_e->wire.sup)->ps_iface_ref_type_text( vtype, &tr, &ip)) {
+                    v = (h_e->wire.sup)->ps_maybe_box( v, tr, ip);
                     if (v < 0) return -1;
                 }
-                if (ps_expr_ctype_text(h_e->wire.sup, v, &vty) == 0
+                if ((h_e->wire.sup)->ps_expr_ctype_text( v, &vty) == 0
                     && h_e->wire.ex->slices.static_type->brace_arg_ok(vtype, vty) == 1) {
                     char msg[512];
                     snprintf(msg, sizeof msg,
@@ -1464,7 +1464,7 @@ impl StmtBraceOps for ct_StmtBrace {
                     return diag::ct_sem_error(source::pos_new(vline, vcol), msg, ps_path());
                 }
             }
-            it = ps_new_node(h_e->wire.sup, N_INIT_ITEM);
+            it = (h_e->wire.sup)->ps_new_node( N_INIT_ITEM);
             if (it < 0) return -1;
             (*h_e->wire.arena->node(it)).a = k;
             (*h_e->wire.arena->node(it)).b = v;
@@ -1474,18 +1474,18 @@ impl StmtBraceOps for ct_StmtBrace {
             count++;
             if (!(h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is(",")))
                 break;
-            ps_lex_next(h_e->wire.sup);
+            (h_e->wire.sup)->ps_lex_next();
         }
-        if (ps_expect(h_e->wire.sup, "}") != 0) return -1;
-        e = ps_new_node(h_e->wire.sup, N_INIT_MBRACE);
+        if ((h_e->wire.sup)->ps_expect( "}") != 0) return -1;
+        e = (h_e->wire.sup)->ps_new_node( N_INIT_MBRACE);
         if (e < 0) return -1;
         (*h_e->wire.arena->node(e)).a = head;
         (*h_e->wire.arena->node(e)).aux = count;
         (*h_e->wire.arena->node(e)).line = line;
         (*h_e->wire.arena->node(e)).text = source::ct_intern(entry);
-        if (!(*h_e->wire.arena->node(e)).text) return ps_fail(h_e->wire.sup, "out of memory");
+        if (!(*h_e->wire.arena->node(e)).text) return (h_e->wire.sup)->ps_fail( "out of memory");
         (*h_e->wire.arena->node(e)).text2 = source::ct_intern(iname);
-        if (!(*h_e->wire.arena->node(e)).text2) return ps_fail(h_e->wire.sup, "out of memory");
+        if (!(*h_e->wire.arena->node(e)).text2) return (h_e->wire.sup)->ps_fail( "out of memory");
         return e;
     }
 }
@@ -1559,7 +1559,7 @@ impl StmtAssignOps for ct_StmtAssign {
                    literal is marked, because its release is a no-op and a view of
                    it stays valid. */
                 if ((*h_e->wire.arena->node(n)).text3[0] == 0) {
-                    int hk = ps_str_handle_kind(h_e->wire.sup, typebuf);
+                    int hk = (h_e->wire.sup)->ps_str_handle_kind( typebuf);
                     if (hk == 3 || hk == 4) {
                         if (self->own->str_escape_op(2, (*h_e->wire.arena->node(n)).a, name,
                                           hk, source::pos_new(iline, icol), dline, 0) != 0)
@@ -1597,14 +1597,14 @@ impl StmtAssignOps for ct_StmtAssign {
                        value is spelled `struct Vec_Show__iface`: the `_iface` tail
                        alone must not turn the declaration into an interface slot,
                        so the name has to be a declared trait. */
-                    if (ps_iface_ref_type_text(h_e->wire.sup, typebuf, &tr, &ip)
+                    if ((h_e->wire.sup)->ps_iface_ref_type_text( typebuf, &tr, &ip)
                         && w11_aliases_56->find_trait(tr) >= 0) {
-                        if (ps_expr_is_slice(h_e->wire.sup, (*h_e->wire.arena->node(n)).a))
+                        if ((h_e->wire.sup)->ps_expr_is_slice( (*h_e->wire.arena->node(n)).a))
                             return diag::ct_sem_error(source::pos_new(iline, icol),
                                 source::ct_scratch_fmt(
                                     "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view",
                                     tr), ps_path());
-                        e = ps_maybe_box(h_e->wire.sup, (*h_e->wire.arena->node(n)).a, tr, ip);
+                        e = (h_e->wire.sup)->ps_maybe_box( (*h_e->wire.arena->node(n)).a, tr, ip);
                         if (e < 0) return -1;
                         (*h_e->wire.arena->node(n)).a = e;
                     }
@@ -1665,7 +1665,7 @@ impl StmtAssignOps for ct_StmtAssign {
                         /* V29-4: a Map has no C aggregate initializer; the cursor
                            still sits on `{`, so the refusal is positioned. */
                         if (h_e->wire.ex->slices.static_type->container_init_check(typebuf) != 0) return -1;
-                        e = ps_new_node(h_e->wire.sup, N_RAW);
+                        e = (h_e->wire.sup)->ps_new_node( N_RAW);
                         if (e < 0) return -1;
                         {
                             /* SH-115: the raw list is still source text, but a
@@ -1673,8 +1673,8 @@ impl StmtAssignOps for ct_StmtAssign {
                                the interface-field rewrite moves the bytes. */
                             int bl = h_e->wire.stream.line();
                             int bc = h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1;
-                            if (ps_init_raw(h_e->wire.sup, &raw) != 0) return -1;
-                            if (ps_raw_method_call(h_e->wire.sup, raw))
+                            if ((h_e->wire.sup)->ps_init_raw( &raw) != 0) return -1;
+                            if ((h_e->wire.sup)->ps_raw_method_call( raw))
                                 return diag::ct_sem_error(source::pos_new(bl, bc),
                                     "an aggregate initializer with a method call is not supported yet; assign each field after the declaration",
                                     ps_path());
@@ -1685,7 +1685,7 @@ impl StmtAssignOps for ct_StmtAssign {
                         }
                         fixed = (char *)0;
                         fixedcap = 0;
-                        if (ps_rewrite_init_text(h_e->wire.sup, typebuf, raw, &fixed, &fixedcap) != 0) {
+                        if ((h_e->wire.sup)->ps_rewrite_init_text( typebuf, raw, &fixed, &fixedcap) != 0) {
                             free(fixed);
                             return -1;
                         }
@@ -1693,7 +1693,7 @@ impl StmtAssignOps for ct_StmtAssign {
                         for (k = 0; fixed[k]; k++)
                             if (ast::strpool_put( fixed[k]) != 0) {
                                 free(fixed);
-                                return ps_fail(h_e->wire.sup, "initializer is too long");
+                                return (h_e->wire.sup)->ps_fail( "initializer is too long");
                             }
                         ast::strpool_end();
                         free(fixed);
@@ -1729,7 +1729,7 @@ impl StmtAssignOps for ct_StmtAssign {
                             struct Scope *w11_scope_141 = symbols::sym_scope(h_e->wire.sym);
                                 svi = w11_ctx_137->find_var((*h_e->wire.arena->node(e)).text2);
                                 if (svi < 0)
-                                    return ps_fail(h_e->wire.sup, "slice initializer is not a declared value");
+                                    return (h_e->wire.sup)->ps_fail( "slice initializer is not a declared value");
                                 if (w11_scope_141->var_at(svi)->is_slice) {
                                 struct Scope *w11_scope_139 = symbols::sym_scope(h_e->wire.sym);
                                     if (strcmp(w11_scope_139->var_at(svi)->slice_elem, slice_elem) != 0)
@@ -1752,13 +1752,13 @@ impl StmtAssignOps for ct_StmtAssign {
                                     raw2 = source::ct_internf(
                                              "(struct _ct_slice){ (void *)(%s), (int)(sizeof(%s) / sizeof((%s)[0])) }",
                                              cname2, cname2, cname2);
-                                    if (!raw2) return ps_fail(h_e->wire.sup, "out of memory");
-                                    e = ps_new_node(h_e->wire.sup, N_RAW);
+                                    if (!raw2) return (h_e->wire.sup)->ps_fail( "out of memory");
+                                    e = (h_e->wire.sup)->ps_new_node( N_RAW);
                                     if (e < 0) return -1;
                                     off2 = ast::strpool_begin();
                                     for (k2 = 0; raw2[k2]; k2++)
                                         if (ast::strpool_put( raw2[k2]) != 0)
-                                            return ps_fail(h_e->wire.sup, "initializer is too long");
+                                            return (h_e->wire.sup)->ps_fail( "initializer is too long");
                                     ast::strpool_end();
                                     (*h_e->wire.arena->node(e)).num = off2;
                                     (*h_e->wire.arena->node(e)).aux = 1;
@@ -1775,7 +1775,7 @@ impl StmtAssignOps for ct_StmtAssign {
                                    contract for; the direct local-array lint does not
                                    follow through a call (P-4.5 pass-through). */
                                 const char *rt = "";
-                                if (ps_expr_type_text(h_e->wire.sup, e, &rt) != 0
+                                if ((h_e->wire.sup)->ps_expr_type_text( e, &rt) != 0
                                     || strcmp(rt, "struct _ct_slice") != 0)
                                     return diag::ct_sem_error(source::pos_new(dline, dcol),
                                         "a slice can only be initialized from an array, a slice or a slice-returning call",
@@ -1818,7 +1818,7 @@ impl StmtAssignOps for ct_StmtAssign {
         int mw;
 
         if ((ms & 0x1FFFFFL) == 0) return e;
-        mw = ps_new_node(h_e->wire.sup, N_MATSEQ);
+        mw = (h_e->wire.sup)->ps_new_node( N_MATSEQ);
         if (mw < 0) return -1;
         (*h_e->wire.arena->node(mw)).a = (int)((ms & 0x1FFFFFL) - 1);
         (*h_e->wire.arena->node(mw)).b = e;
@@ -1833,11 +1833,11 @@ impl StmtAssignOps for ct_StmtAssign {
             *slice_const = 0;
             *slice_line = h_e->wire.stream.line();
             *slice_col = h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1;
-            if (ps_slice_brackets_ahead(h_e->wire.sup, slice_line, slice_col)) {
-                ps_lex_next(h_e->wire.sup);
-                if (ps_expect(h_e->wire.sup, "]") != 0) return -1;
+            if ((h_e->wire.sup)->ps_slice_brackets_ahead( slice_line, slice_col)) {
+                (h_e->wire.sup)->ps_lex_next();
+                if ((h_e->wire.sup)->ps_expect( "]") != 0) return -1;
                 *is_slice = 1;
-                ps_note_slice(h_e->wire.sup);
+                (h_e->wire.sup)->ps_note_slice();
                 *slice_elem = *typebuf;
                 if (strncmp(*slice_elem, "const ", 6) == 0) {
                     *slice_const = 1;
@@ -1859,7 +1859,7 @@ impl StmtAssignOps for ct_StmtAssign {
                         w11_scope_152->var_at(svi0)->slice_elem =
                             source::ct_intern(slice_elem);
                         if (!w11_scope_152->var_at(svi0)->slice_elem)
-                            return ps_fail(h_e->wire.sup, "out of memory");
+                            return (h_e->wire.sup)->ps_fail( "out of memory");
                         w11_scope_152->var_at(svi0)->slice_const = slice_const;
                     }
                 }
@@ -1894,7 +1894,7 @@ impl StmtAssignOps for ct_StmtAssign {
         if (k2 != N_VAR && k2 != N_MEMBER && k2 != N_ARROW && k2 != N_INDEX
             && k2 != N_SLICE_INDEX
             && k2 != N_DEREF && k2 != N_INTO_SELF)
-            return ps_fail(h_e->wire.sup, "assignment target is not assignable");
+            return (h_e->wire.sup)->ps_fail( "assignment target is not assignable");
         if (oc == '+') op = 1;
         else if (oc == '-') op = 2;
         else if (oc == '*') op = 3;
@@ -1905,12 +1905,12 @@ impl StmtAssignOps for ct_StmtAssign {
         else if (oc == '^') op = 8;
         else if (oc == '<') op = 9;
         else op = 10;
-        ps_lex_next(h_e->wire.sup);
+        (h_e->wire.sup)->ps_lex_next();
         h_e->wire.ex->slices.closure->into_ok = 1;
         rhs = h_e->wire.ex->parse_expr();
         h_e->wire.ex->slices.closure->into_ok = 0;
         if (rhs < 0) return -1;
-        n = ps_new_node(h_e->wire.sup, N_ASSIGN);
+        n = (h_e->wire.sup)->ps_new_node( N_ASSIGN);
         if (n < 0) return -1;
         (*h_e->wire.arena->node(n)).a = e;
         (*h_e->wire.arena->node(n)).b = rhs;
@@ -1924,7 +1924,7 @@ impl StmtAssignOps for ct_StmtAssign {
         }
         if (self->own->check_closure_assign(n, scol) != 0) return -1;
         if (self->own->check_borrow_store(n) != 0) return -1;
-        if (ps_mem_leak_active() && ps_leak_assign(h_e->wire.sup, n) != 0) return -1;
+        if (ps_mem_leak_active() && (h_e->wire.sup)->ps_leak_assign( n) != 0) return -1;
         return n;
     }
 }
@@ -1947,8 +1947,8 @@ impl StmtAssignBodyOps for ct_StmtAssign {
         if (k != N_VAR && k != N_MEMBER && k != N_ARROW && k != N_INDEX
             && k != N_SLICE_INDEX
             && k != N_DEREF && k != N_INTO_SELF)
-            return ps_fail(h_e->wire.sup, "assignment target is not assignable");
-        ps_lex_next(h_e->wire.sup);
+            return (h_e->wire.sup)->ps_fail( "assignment target is not assignable");
+        (h_e->wire.sup)->ps_lex_next();
         /* `p = strcmp;`: when the target is a function pointer, an unknown
            bare name may be a C library function, so it is emitted as-is. */
         if (k == N_VAR) {
@@ -1957,7 +1957,7 @@ impl StmtAssignBodyOps for ct_StmtAssign {
             struct Scope *w11_scope_162 = symbols::sym_scope(h_e->wire.sym);
             if (ttvi >= 0) tt = w11_scope_162->var_at(ttvi)->type;
         } else if (k == N_INDEX || k == N_MEMBER || k == N_ARROW) {
-            if (ps_expr_type_text(h_e->wire.sup, e, &tt) != 0) tt = "";
+            if ((h_e->wire.sup)->ps_expr_type_text( e, &tt) != 0) tt = "";
         }
         if (strstr(tt, "(*")) expr_call_site(h_e->wire.ex->slices.call_check)->fnval_ok = 1;
         /* Phase 31 S11b: a brace list is not an expression, so an
@@ -1966,11 +1966,11 @@ impl StmtAssignBodyOps for ct_StmtAssign {
            `tt` is filled by the query above, so the target type is known. */
         if (h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is("{")
             && (strncmp(tt, "struct Vec_", 11) == 0 || strncmp(tt, "Vec_", 4) == 0))
-            return ps_fail(h_e->wire.sup,
+            return (h_e->wire.sup)->ps_fail(
                 "a brace list is not an expression; use Vec<T>::from or push");
         if (h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is("{")
             && (strncmp(tt, "struct Map_", 11) == 0 || strncmp(tt, "Map_", 4) == 0))
-            return ps_fail(h_e->wire.sup,
+            return (h_e->wire.sup)->ps_fail(
                 "a brace list is not an expression; use Map<K, V>::from or put");
         h_e->wire.ex->slices.closure->into_ok = 1;
         rline = h_e->wire.stream.line();
@@ -1984,9 +1984,9 @@ impl StmtAssignBodyOps for ct_StmtAssign {
         /* LANG-46: an interface target boxes the source object by address.
            When the source is an automatic-storage local and the slot
            outlives the frame, the interface value borrows a dead object. */
-        if (tt[0] && ps_iface_ref_type_text(h_e->wire.sup, tt, &tr, &ip)
+        if (tt[0] && (h_e->wire.sup)->ps_iface_ref_type_text( tt, &tr, &ip)
             && w11_aliases_57->find_trait(tr) >= 0
-            && ps_iface_escape_warn(h_e->wire.sup, e, k, rhs, source::pos_new(rline, rcol)) != 0)
+            && (h_e->wire.sup)->ps_iface_escape_warn( e, k, rhs, source::pos_new(rline, rcol)) != 0)
             return -1;
         /* D-029: assigning a function / function pointer to a function
            pointer target follows the same signature rule as the
@@ -2009,7 +2009,7 @@ impl StmtAssignBodyOps for ct_StmtAssign {
             struct Scope *w11_scope_164 = symbols::sym_scope(h_e->wire.sym);
             if (gvi >= 0
                 && (w11_scope_164->var_at(gvi)->is_global || w11_scope_164->var_at(gvi)->is_static)
-                && ps_str_store_warn(h_e->wire.sup, rhs, tt, source::pos_new(rline, rcol)) != 0)
+                && (h_e->wire.sup)->ps_str_store_warn( rhs, tt, source::pos_new(rline, rcol)) != 0)
                 return -1;
         }
         /* Phase 32 S4 (L32-2): the target's declared type against the
@@ -2028,23 +2028,23 @@ impl StmtAssignBodyOps for ct_StmtAssign {
         }
         struct AliasTable *w11_aliases_58 = symbols::sym_aliases(h_e->wire.sym)->table;
     
-        if (ps_iface_ref_type_text(h_e->wire.sup, tt, &tr, &ip)
+        if ((h_e->wire.sup)->ps_iface_ref_type_text( tt, &tr, &ip)
             && w11_aliases_58->find_trait(tr) >= 0) {
-            if (ps_expr_is_slice(h_e->wire.sup, rhs))
+            if ((h_e->wire.sup)->ps_expr_is_slice( rhs))
                 return diag::ct_sem_error(source::pos_new(rline, rcol),
                     source::ct_scratch_fmt(
                         "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view",
                         tr), ps_path());
-            rhs = ps_maybe_box(h_e->wire.sup, rhs, tr, ip);
+            rhs = (h_e->wire.sup)->ps_maybe_box( rhs, tr, ip);
             if (rhs < 0) return -1;
         }
-        n = ps_new_node(h_e->wire.sup, N_ASSIGN);
+        n = (h_e->wire.sup)->ps_new_node( N_ASSIGN);
         if (n < 0) return -1;
         (*h_e->wire.arena->node(n)).a = e;
         (*h_e->wire.arena->node(n)).b = rhs;
         if (self->own->check_closure_assign(n, scol) != 0) return -1;
         if (self->own->check_borrow_store(n) != 0) return -1;
-        if (ps_mem_leak_active() && ps_leak_assign(h_e->wire.sup, n) != 0) return -1;
+        if (ps_mem_leak_active() && (h_e->wire.sup)->ps_leak_assign( n) != 0) return -1;
         /* Phase 31 S23a (L31-14): rebinding a container local takes the
            provenance of the source -- a borrowed view stays borrowed, an
            owning value (`from`, `retain`, `pop`, a call) clears the bit. */
@@ -2076,7 +2076,7 @@ impl StmtAssignBodyOps for ct_StmtAssign {
         /* SH-106: rebinding a `Str` / `U16Str` local follows its new
            owner; rebinding an owning local updates the immortal bit. */
         if (k == N_VAR) {
-            int hk = ps_str_handle_kind(h_e->wire.sup, tt);
+            int hk = (h_e->wire.sup)->ps_str_handle_kind( tt);
             if (hk == 3 || hk == 4) {
                 if (self->own->str_escape_op(2, rhs,
                                   (*h_e->wire.arena->node(e)).text2, hk,
@@ -2097,24 +2097,24 @@ impl StmtSpecialOps for ct_StmtSpecial {
         struct Stmt *h_e = self->e;
             int s;
         int cnd;
-        s = ps_new_node(h_e->wire.sup, N_SASSERT);
+        s = (h_e->wire.sup)->ps_new_node( N_SASSERT);
         if (s < 0) return -1;
-        ps_lex_next(h_e->wire.sup);
-        if (ps_expect(h_e->wire.sup, "(") != 0) return -1;
+        (h_e->wire.sup)->ps_lex_next();
+        if ((h_e->wire.sup)->ps_expect( "(") != 0) return -1;
         cnd = h_e->wire.ex->parse_expr();
         if (cnd < 0) return -1;
         if (!h_e->wire.ex->slices.static_type->const_ok(cnd))
-            return ps_fail(h_e->wire.sup, "a static assertion needs a constant condition");
+            return (h_e->wire.sup)->ps_fail( "a static assertion needs a constant condition");
         (*h_e->wire.arena->node(s)).a = cnd;
-        if (ps_accept(h_e->wire.sup, ",")) {
+        if ((h_e->wire.sup)->ps_accept( ",")) {
             if (h_e->wire.stream.peek() != T_STR)
-                return ps_fail(h_e->wire.sup, "a static assertion message must be a string literal");
+                return (h_e->wire.sup)->ps_fail( "a static assertion message must be a string literal");
             (*h_e->wire.arena->node(s)).text = source::ct_intern_len(h_e->wire.stream.text_ptr(), h_e->wire.stream.text_len());
-            if (!(*h_e->wire.arena->node(s)).text) return ps_fail(h_e->wire.sup, "out of memory");
-            ps_lex_next(h_e->wire.sup);
+            if (!(*h_e->wire.arena->node(s)).text) return (h_e->wire.sup)->ps_fail( "out of memory");
+            (h_e->wire.sup)->ps_lex_next();
         }
-        if (ps_expect(h_e->wire.sup, ")") != 0) return -1;
-        if (ps_expect(h_e->wire.sup, ";") != 0) return -1;
+        if ((h_e->wire.sup)->ps_expect( ")") != 0) return -1;
+        if ((h_e->wire.sup)->ps_expect( ";") != 0) return -1;
         return s;
     }
     int stmt_ps_errdefer()
@@ -2133,11 +2133,11 @@ impl StmtSpecialOps for ct_StmtSpecial {
         if (h_e->slices.defer->ndefer_blocks == 0)
             return diag::ct_sem_error(source::pos_new(eline, ecol),
                 "errdefer is not allowed here", ps_path());
-        s = ps_new_node(h_e->wire.sup, N_DEFER);
+        s = (h_e->wire.sup)->ps_new_node( N_DEFER);
         if (s < 0) return -1;
         (*h_e->wire.arena->node(s)).line = eline;
         (*h_e->wire.arena->node(s)).aux = 1;   /* on_error */
-        ps_lex_next(h_e->wire.sup);
+        (h_e->wire.sup)->ps_lex_next();
         h_e->slices.defer->in_defer = 1;
         h_e->slices.defer->in_errdefer = 1;
         h_e->wire.ex->slices.types->try_ban++;
@@ -2150,7 +2150,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
         (*h_e->wire.arena->node(s)).a = body;
         if (h_e->slices.defer->defer_add(s) != 0) return -1;
         h_e->slices.defer->defer_block_err[h_e->slices.defer->ndefer_blocks - 1] = 1;
-        s = ps_new_node(h_e->wire.sup, N_EMPTY);
+        s = (h_e->wire.sup)->ps_new_node( N_EMPTY);
         if (s < 0) return -1;
         return s;
     }
@@ -2173,10 +2173,10 @@ impl StmtSpecialOps for ct_StmtSpecial {
         if (h_e->slices.defer->ndefer_blocks == 0)
             return diag::ct_sem_error(source::pos_new(dline, dcol),
                 "defer is only allowed inside a function", ps_path());
-        s = ps_new_node(h_e->wire.sup, N_DEFER);
+        s = (h_e->wire.sup)->ps_new_node( N_DEFER);
         if (s < 0) return -1;
         (*h_e->wire.arena->node(s)).line = dline;
-        ps_lex_next(h_e->wire.sup);
+        (h_e->wire.sup)->ps_lex_next();
         h_e->slices.defer->in_defer = 1;
         h_e->wire.ex->slices.types->try_ban++;
         body = h_e->parse_block();
@@ -2186,7 +2186,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
         (*h_e->wire.arena->node(s)).a = body;
         if (h_e->slices.defer->defer_add(s) != 0) return -1;
         /* the deferred body runs at an exit, never in sequence */
-        s = ps_new_node(h_e->wire.sup, N_EMPTY);
+        s = (h_e->wire.sup)->ps_new_node( N_EMPTY);
         if (s < 0) return -1;
         return s;
     }
@@ -2207,18 +2207,18 @@ impl StmtSpecialOps for ct_StmtSpecial {
         /* a return nested in a block (or written mid-line) may be skipped
            at run time, so it only warns about what it leaves behind */
         cond = !at_start || symbols::sym_scope(h_e->wire.sym)->nscope > ps_mem_leak_frame();
-        s = ps_new_node(h_e->wire.sup, N_RET);
+        s = (h_e->wire.sup)->ps_new_node( N_RET);
         if (s < 0) return -1;
-        ps_lex_next(h_e->wire.sup);
+        (h_e->wire.sup)->ps_lex_next();
         if (h_e->slices.defer->err_ahead()) {
             is_err = 1;
             (*h_e->wire.arena->node(s)).text2 = source::ct_internf("err");
-            if (!(*h_e->wire.arena->node(s)).text2) return ps_fail(h_e->wire.sup, "out of memory");
-            ps_lex_next(h_e->wire.sup);
-            if (ps_expect(h_e->wire.sup, ":")) return -1;
+            if (!(*h_e->wire.arena->node(s)).text2) return (h_e->wire.sup)->ps_fail( "out of memory");
+            (h_e->wire.sup)->ps_lex_next();
+            if ((h_e->wire.sup)->ps_expect( ":")) return -1;
         }
         if (h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is(";")) {
-            ps_lex_next(h_e->wire.sup);
+            (h_e->wire.sup)->ps_lex_next();
             if (is_err && symbols::sym_ctx(h_e->wire.sym)->ret_type[0]
                 && strcmp(symbols::sym_ctx(h_e->wire.sym)->ret_type, "void") != 0)
                 return diag::ct_sem_error(source::pos_new(rline, rcol),
@@ -2241,7 +2241,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
             /* a bare `return;` leaves every owned object behind */
             if (ps_mem_leak_active() && self->own->borrow_escape(-1, rline) != 0)
                 return -1;
-            if (ps_mem_leak_active() && ps_leak_return(h_e->wire.sup, -1, cond, rline) != 0)
+            if (ps_mem_leak_active() && (h_e->wire.sup)->ps_leak_return( -1, cond, rline) != 0)
                 return -1;
             if (ps_mem_leak_active()) {
                 s = self->own->retire_before_return(s, !cond);
@@ -2250,7 +2250,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
             if (h_e->slices.defer->defer_active_depth() > 0
                 && h_e->slices.defer->defer_prepend(s, 0, is_err) != 0) return -1;
             if (is_err) (*h_e->wire.arena->node(s)).text2 = source::ct_intern("err");
-            if (!(*h_e->wire.arena->node(s)).text2) return ps_fail(h_e->wire.sup, "out of memory");
+            if (!(*h_e->wire.arena->node(s)).text2) return (h_e->wire.sup)->ps_fail( "out of memory");
             return s;
         }
         if (is_err && symbols::sym_ctx(h_e->wire.sym)->ret_type[0]
@@ -2327,7 +2327,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
            E79-6: a warning in compile/build mode, an error under
            `ct check`. */
         if (symbols::sym_ctx(h_e->wire.sym)->ret_type[0]) {
-            int rvk = ps_str_handle_kind(h_e->wire.sup, symbols::sym_ctx(h_e->wire.sym)->ret_type);
+            int rvk = (h_e->wire.sup)->ps_str_handle_kind( symbols::sym_ctx(h_e->wire.sym)->ret_type);
             if ((rvk == 3 || rvk == 4)
                 && self->own->str_escape_op(1, e, 0, rvk, source::pos_new(rline, ecol), eline, 0) != 0)
                 return -1;
@@ -2380,9 +2380,9 @@ impl StmtSpecialOps for ct_StmtSpecial {
         {
             const char *tr;
             int ip = 0;
-            if (ps_iface_ref_type_text(h_e->wire.sup, symbols::sym_ctx(h_e->wire.sym)->ret_type, &tr, &ip)) {
+            if ((h_e->wire.sup)->ps_iface_ref_type_text( symbols::sym_ctx(h_e->wire.sym)->ret_type, &tr, &ip)) {
                 int src = e;
-                e = ps_maybe_box(h_e->wire.sup, e, tr, ip);
+                e = (h_e->wire.sup)->ps_maybe_box( e, tr, ip);
                 if (e < 0) return -1;
                 /* SH-75: a block-scope struct value cannot be boxed by its
                    address -- that frame ends at this return. Mark the fresh
@@ -2412,14 +2412,14 @@ impl StmtSpecialOps for ct_StmtSpecial {
             (*h_e->wire.arena->node(s)).sflags |= 2;
         if (ps_mem_leak_active() && self->own->borrow_escape(e, rline) != 0)
             return -1;
-        if (ps_mem_leak_active() && ps_leak_return(h_e->wire.sup, e, cond, rline) != 0)
+        if (ps_mem_leak_active() && (h_e->wire.sup)->ps_leak_return( e, cond, rline) != 0)
             return -1;
         if (ps_mem_leak_active() && self->own->return_reads_autodrop(e)) {
             (*h_e->wire.arena->node(s)).aux = 1;
             (*h_e->wire.arena->node(s)).text = source::ct_intern(symbols::sym_ctx(h_e->wire.sym)->ret_type);
-            if (!(*h_e->wire.arena->node(s)).text) return ps_fail(h_e->wire.sup, "out of memory");
+            if (!(*h_e->wire.arena->node(s)).text) return (h_e->wire.sup)->ps_fail( "out of memory");
         }
-        if (ps_expect(h_e->wire.sup, ";") != 0) return -1;
+        if ((h_e->wire.sup)->ps_expect( ";") != 0) return -1;
         /* SH-33: release what is still owned before the value leaves, so
            the release is on the taken path instead of after the `return` */
         if (ps_mem_leak_active()) {
@@ -2433,21 +2433,21 @@ impl StmtSpecialOps for ct_StmtSpecial {
                 && strcmp(symbols::sym_ctx(h_e->wire.sym)->ret_type, "void") != 0) {
                 (*h_e->wire.arena->node(s)).aux = 1;
                 (*h_e->wire.arena->node(s)).text = source::ct_intern(symbols::sym_ctx(h_e->wire.sym)->ret_type);
-                if (!(*h_e->wire.arena->node(s)).text) return ps_fail(h_e->wire.sup, "out of memory");
+                if (!(*h_e->wire.arena->node(s)).text) return (h_e->wire.sup)->ps_fail( "out of memory");
             }
             if (h_e->slices.defer->defer_prepend(s, 0, is_err) != 0) return -1;
         }
         if (is_err) (*h_e->wire.arena->node(s)).text2 = source::ct_intern("err");
-        if (!(*h_e->wire.arena->node(s)).text2) return ps_fail(h_e->wire.sup, "out of memory");
+        if (!(*h_e->wire.arena->node(s)).text2) return (h_e->wire.sup)->ps_fail( "out of memory");
         return s;
     }
     int stmt_ps_delete()
     {
         struct Stmt *h_e = self->e;
             int s, e;
-        s = ps_new_node(h_e->wire.sup, N_DELETE);
+        s = (h_e->wire.sup)->ps_new_node( N_DELETE);
         if (s < 0) return -1;
-        ps_lex_next(h_e->wire.sup);
+        (h_e->wire.sup)->ps_lex_next();
         e = h_e->wire.ex->parse_expr();
         if (e < 0) return -1;
         (*h_e->wire.arena->node(s)).a = e;
@@ -2465,13 +2465,13 @@ impl StmtSpecialOps for ct_StmtSpecial {
             }
         }
         /* the object is released: it can neither leak nor auto-drop */
-        if (ps_mem_leak_active() && ps_leak_delete(h_e->wire.sup, e) != 0) return -1;
+        if (ps_mem_leak_active() && (h_e->wire.sup)->ps_leak_delete( e) != 0) return -1;
         /* resolve the pointee's struct now (the variable may leave scope
            before the delete is emitted) and remember it only when it uses
            Drop; otherwise the emitter stays on the plain `free` path */
         {
             const char *dt = "";
-            if (ps_expr_type_text(h_e->wire.sup, e, &dt) == 0) {
+            if ((h_e->wire.sup)->ps_expr_type_text( e, &dt) == 0) {
                 const char *dp = dt;
                 size_t dl;
                 int si;
@@ -2479,16 +2479,16 @@ impl StmtSpecialOps for ct_StmtSpecial {
                 dl = strlen(dp);
                 while (dl > 0 && (dp[dl - 1] == '*' || dp[dl - 1] == ' ')) dl = dl - 1;
                 (*h_e->wire.arena->node(s)).text = source::ct_intern_len(dp, (int)dl);
-                if (!(*h_e->wire.arena->node(s)).text) return ps_fail(h_e->wire.sup, "out of memory");
+                if (!(*h_e->wire.arena->node(s)).text) return (h_e->wire.sup)->ps_fail( "out of memory");
                 struct AdtTable *w11_adt_60 = symbols::sym_adt(h_e->wire.sym);
                 si = w11_adt_60->find_struct((*h_e->wire.arena->node(s)).text);
                 if (si < 0 || !w11_adt_60->struct_at(si)->uses_drop) {
                     (*h_e->wire.arena->node(s)).text = source::ct_intern("");
-                    if (!(*h_e->wire.arena->node(s)).text) return ps_fail(h_e->wire.sup, "out of memory");
+                    if (!(*h_e->wire.arena->node(s)).text) return (h_e->wire.sup)->ps_fail( "out of memory");
                 }
             }
         }
-        if (ps_expect(h_e->wire.sup, ";") != 0) return -1;
+        if ((h_e->wire.sup)->ps_expect( ";") != 0) return -1;
         return s;
     }
     int stmt_ps_break()
@@ -2502,15 +2502,15 @@ impl StmtSpecialOps for ct_StmtSpecial {
         if (h_e->slices.defer->in_defer)
             return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), bcol),
                 "a defer block cannot transfer control", ps_path());
-        s = ps_new_node(h_e->wire.sup, N_BREAK);
+        s = (h_e->wire.sup)->ps_new_node( N_BREAK);
         if (s < 0) return -1;
-        ps_lex_next(h_e->wire.sup);
+        (h_e->wire.sup)->ps_lex_next();
         if (h_e->slices.defer->err_ahead()) {
             is_err = 1;
             (*h_e->wire.arena->node(s)).text2 = source::ct_internf("err");
-            if (!(*h_e->wire.arena->node(s)).text2) return ps_fail(h_e->wire.sup, "out of memory");
-            ps_lex_next(h_e->wire.sup);
-            if (ps_expect(h_e->wire.sup, ":")) return -1;
+            if (!(*h_e->wire.arena->node(s)).text2) return (h_e->wire.sup)->ps_fail( "out of memory");
+            (h_e->wire.sup)->ps_lex_next();
+            if ((h_e->wire.sup)->ps_expect( ":")) return -1;
             if (h_e->jump.nbreak == 0)
                 return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), bcol),
                     "err: break/continue is only allowed in a loop", ps_path());
@@ -2522,7 +2522,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
             && h_e->jump.nbreak == 0)
             return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), bcol),
                 "break is only allowed in a loop or switch", ps_path());
-        if (ps_expect(h_e->wire.sup, ";") != 0) return -1;
+        if ((h_e->wire.sup)->ps_expect( ";") != 0) return -1;
         if (h_e->jump.nbreak > 0
             && self->own->retire_before_jump(s, h_e->jump.break_base[h_e->jump.nbreak - 1]) < 0) return -1;
         if (h_e->jump.nbreak > 0
@@ -2540,15 +2540,15 @@ impl StmtSpecialOps for ct_StmtSpecial {
         if (h_e->slices.defer->in_defer)
             return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), ccol),
                 "a defer block cannot transfer control", ps_path());
-        s = ps_new_node(h_e->wire.sup, N_CONT);
+        s = (h_e->wire.sup)->ps_new_node( N_CONT);
         if (s < 0) return -1;
-        ps_lex_next(h_e->wire.sup);
+        (h_e->wire.sup)->ps_lex_next();
         if (h_e->slices.defer->err_ahead()) {
             is_err = 1;
             (*h_e->wire.arena->node(s)).text2 = source::ct_internf("err");
-            if (!(*h_e->wire.arena->node(s)).text2) return ps_fail(h_e->wire.sup, "out of memory");
-            ps_lex_next(h_e->wire.sup);
-            if (ps_expect(h_e->wire.sup, ":")) return -1;
+            if (!(*h_e->wire.arena->node(s)).text2) return (h_e->wire.sup)->ps_fail( "out of memory");
+            (h_e->wire.sup)->ps_lex_next();
+            if ((h_e->wire.sup)->ps_expect( ":")) return -1;
             if (h_e->jump.ncont == 0)
                 return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), ccol),
                     "err: break/continue is only allowed in a loop", ps_path());
@@ -2557,7 +2557,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
             && h_e->jump.ncont == 0)
             return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), ccol),
                 "continue is only allowed in a loop", ps_path());
-        if (ps_expect(h_e->wire.sup, ";") != 0) return -1;
+        if ((h_e->wire.sup)->ps_expect( ";") != 0) return -1;
         if (h_e->jump.ncont > 0
             && self->own->retire_before_jump(s, h_e->jump.cont_base[h_e->jump.ncont - 1]) < 0) return -1;
         if (h_e->jump.ncont > 0
@@ -2568,18 +2568,18 @@ impl StmtSpecialOps for ct_StmtSpecial {
     {
         struct Stmt *h_e = self->e;
             int s, e;
-        s = ps_new_node(h_e->wire.sup, N_DOWHILE);
+        s = (h_e->wire.sup)->ps_new_node( N_DOWHILE);
         if (s < 0) return -1;
-        ps_lex_next(h_e->wire.sup);
+        (h_e->wire.sup)->ps_lex_next();
         if ((h_e)->jump_push(ps_mem_nowner(), ps_mem_nowner()) != 0) return -1;
         e = h_e->parse_branch();
         (h_e)->jump_pop(1);
         if (e < 0) return -1;
         (*h_e->wire.arena->node(s)).b = e;
         if (!(h_e->wire.stream.peek() == T_ID && h_e->wire.stream.tok_is("while")))
-            return ps_fail(h_e->wire.sup, "a do statement must be followed by while (...)");
-        ps_lex_next(h_e->wire.sup);
-        if (ps_expect(h_e->wire.sup, "(") != 0) return -1;
+            return (h_e->wire.sup)->ps_fail( "a do statement must be followed by while (...)");
+        (h_e->wire.sup)->ps_lex_next();
+        if ((h_e->wire.sup)->ps_expect( "(") != 0) return -1;
         h_e->wire.ex->slices.types->assign_ok = 1;
         h_e->wire.ex->slices.types->try_ban++;
         e = h_e->wire.ex->parse_expr();
@@ -2587,8 +2587,8 @@ impl StmtSpecialOps for ct_StmtSpecial {
         h_e->wire.ex->slices.types->assign_ok = 0;
         if (e < 0) return -1;
         (*h_e->wire.arena->node(s)).a = e;
-        if (ps_expect(h_e->wire.sup, ")") != 0) return -1;
-        if (ps_expect(h_e->wire.sup, ";") != 0) return -1;
+        if ((h_e->wire.sup)->ps_expect( ")") != 0) return -1;
+        if ((h_e->wire.sup)->ps_expect( ";") != 0) return -1;
         return s;
     }
     int stmt_ps_borrow()
@@ -2600,10 +2600,10 @@ impl StmtSpecialOps for ct_StmtSpecial {
         if (h_e->slices.switch_->switch_depth > 0)
             return diag::ct_sem_error(source::pos_new(bline, bcol),
                                    "'borrow' is not supported inside a switch", ps_path());
-        ps_lex_next(h_e->wire.sup);
+        (h_e->wire.sup)->ps_lex_next();
         s = h_e->parse_decl_node();
         if (s < 0) return -1;
-        if (ps_expect(h_e->wire.sup, ";") != 0) return -1;
+        if ((h_e->wire.sup)->ps_expect( ";") != 0) return -1;
         if (self->own->mark_borrow(s, source::pos_new(bline, bcol)) != 0) return -1;
         return s;
     }
@@ -2615,12 +2615,12 @@ impl StmtSpecialOps for ct_StmtSpecial {
         if (h_e->slices.defer->in_errdefer)
             return diag::ct_sem_error(source::pos_new(own_line, h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
                 "an own object cannot be rolled back by errdefer", ps_path());
-        if (h_e->slices.switch_->switch_depth > 0) return ps_fail(h_e->wire.sup, "own is not supported inside a switch");
-        ps_lex_next(h_e->wire.sup);
+        if (h_e->slices.switch_->switch_depth > 0) return (h_e->wire.sup)->ps_fail( "own is not supported inside a switch");
+        (h_e->wire.sup)->ps_lex_next();
         s = h_e->parse_decl_node();
         if (s < 0) return -1;
-        if (ps_expect(h_e->wire.sup, ";") != 0) return -1;
-        if (ps_mark_owned(h_e->wire.sup, s, own_line) != 0) return -1;
+        if ((h_e->wire.sup)->ps_expect( ";") != 0) return -1;
+        if ((h_e->wire.sup)->ps_mark_owned( s, own_line) != 0) return -1;
         return s;
     }
 }
@@ -2629,13 +2629,13 @@ impl StmtSpecialAttrOps for ct_StmtSpecial {
     {
         struct Stmt *h_e = self->e;
         int a, r;
-        if (ps_attr_pool(h_e->wire.sup, &a) < 0) return -1;
+        if ((h_e->wire.sup)->ps_attr_pool( &a) < 0) return -1;
         if (a < 0) return -1;
         if (h_e->decl.decl_attr)
-            return ps_fail(h_e->wire.sup, "duplicate __attribute__ on one declaration");
+            return (h_e->wire.sup)->ps_fail( "duplicate __attribute__ on one declaration");
         if (!(h_e->wire.stream.peek() == T_ID && h_e->wire.stream.tok_is("static"))
             && !h_e->is_decl_start())
-            return ps_fail(h_e->wire.sup, "an attribute must prefix a declaration");
+            return (h_e->wire.sup)->ps_fail( "an attribute must prefix a declaration");
         h_e->decl.decl_attr = a + 1;
         r = h_e->parse_stmt();
         h_e->decl.decl_attr = 0;
@@ -2648,27 +2648,27 @@ impl StmtSpecialAttrOps for ct_StmtSpecial {
         char nbuf[64];
         char *dpx;
         if (expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix[0])
-            return ps_fail(h_e->wire.sup, "duplicate _Alignas on one declaration");
+            return (h_e->wire.sup)->ps_fail( "duplicate _Alignas on one declaration");
         /* S1a-0 C2p-6: the prefix grows with the specifier, so a 2000-byte
            type name between the parentheses is not cut at 160. */
         dpx = (char *)malloc(TEXT_LIMIT);
-        if (!dpx) return ps_fail(h_e->wire.sup, "out of memory");
+        if (!dpx) return (h_e->wire.sup)->ps_fail( "out of memory");
         np = 0;
         dpx[0] = 0;
         if (h_e->wire.ex->slices.type_parse->type_append(dpx, TEXT_LIMIT, &np, "_Alignas") != 0) {
             free(dpx);
             return -1;
         }
-        ps_lex_next(h_e->wire.sup);
+        (h_e->wire.sup)->ps_lex_next();
         if (!(h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is("("))) {
             free(dpx);
-            return ps_fail(h_e->wire.sup, "expected '(' after _Alignas");
+            return (h_e->wire.sup)->ps_fail( "expected '(' after _Alignas");
         }
         depth = 0;
         for (;;) {
             if (h_e->wire.stream.peek() == T_EOF) {
                 free(dpx);
-                return ps_fail(h_e->wire.sup, "unterminated _Alignas");
+                return (h_e->wire.sup)->ps_fail( "unterminated _Alignas");
             }
             if (h_e->wire.stream.peek() == T_NUM && !h_e->wire.stream.tokfloat()) {
                 snprintf(nbuf, sizeof nbuf, "%ld", h_e->wire.stream.toknum());
@@ -2688,15 +2688,15 @@ impl StmtSpecialAttrOps for ct_StmtSpecial {
             if (h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is(")")) {
                 depth--;
                 if (depth == 0) {
-                    ps_lex_next(h_e->wire.sup);
+                    (h_e->wire.sup)->ps_lex_next();
                     break;
                 }
             }
-            ps_lex_next(h_e->wire.sup);
+            (h_e->wire.sup)->ps_lex_next();
         }
         expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix = source::ct_intern(dpx);
         free(dpx);
-        if (!expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix) return ps_fail(h_e->wire.sup, "out of memory");
+        if (!expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix) return (h_e->wire.sup)->ps_fail( "out of memory");
         r = h_e->parse_stmt();
         if (r < 0) {
             expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix = "";
@@ -2704,7 +2704,7 @@ impl StmtSpecialAttrOps for ct_StmtSpecial {
         }
         if (expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix[0]) {
             expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix = "";
-            return ps_fail(h_e->wire.sup, "an _Alignas specifier must prefix a variable declaration");
+            return (h_e->wire.sup)->ps_fail( "an _Alignas specifier must prefix a variable declaration");
         }
         return r;
     }
@@ -2712,17 +2712,17 @@ impl StmtSpecialAttrOps for ct_StmtSpecial {
     {
         struct Stmt *h_e = self->e;
             int s;
-        ps_lex_next(h_e->wire.sup);
+        (h_e->wire.sup)->ps_lex_next();
         if (h_e->wire.stream.peek() == T_ID && h_e->wire.stream.tok_is("own"))
-            return ps_fail(h_e->wire.sup, "a static local cannot be 'own'");
+            return (h_e->wire.sup)->ps_fail( "a static local cannot be 'own'");
         if (h_e->wire.stream.peek() == T_ID && h_e->wire.stream.tok_is("borrow"))
-            return ps_fail(h_e->wire.sup, "a static local cannot be 'borrow'");
-        if (!h_e->is_decl_start()) return ps_fail(h_e->wire.sup, "expected a declaration after 'static'");
+            return (h_e->wire.sup)->ps_fail( "a static local cannot be 'borrow'");
+        if (!h_e->is_decl_start()) return (h_e->wire.sup)->ps_fail( "expected a declaration after 'static'");
         h_e->decl.static_decl = 1;
         s = h_e->parse_decl_node();
         h_e->decl.static_decl = 0;
         if (s < 0) return -1;
-        if (ps_expect(h_e->wire.sup, ";") != 0) return -1;
+        if ((h_e->wire.sup)->ps_expect( ";") != 0) return -1;
         return s;
     }
 }
@@ -2779,7 +2779,7 @@ impl StmtOps for Stmt {
             save_bol = self->wire.stream.bol();
             save_pos = self->wire.stream.pos();
             save_text_ptr = self->wire.stream.text_ptr(); save_text_len = self->wire.stream.text_len();
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             look = self->wire.stream.peek() == T_ID
                    && (self->wire.ex->slices.type_parse->is_type_word(self->wire.stream.tok_cstr())
                        || self->wire.stream.tok_is("_Atomic")
@@ -2877,9 +2877,9 @@ impl StmtOps for Stmt {
         save_bol = self->wire.stream.bol();
         save_pos = self->wire.stream.pos();
         save_text_ptr = self->wire.stream.text_ptr(); save_text_len = self->wire.stream.text_len();
-        ps_lex_next(self->wire.sup);
+        (self->wire.sup)->ps_lex_next();
         while (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("*"))
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
         look = (self->wire.stream.peek() == T_ID);
         self->wire.stream.set_tok(save_tok);
         self->wire.stream.set_toknum(save_num);
@@ -2920,7 +2920,7 @@ impl StmtOps for Stmt {
         if (arm_here) {
             if (self->slices.match->yield_depth >= 16) {
                 self->slices.match->in_match_arm = save_in_match_arm;
-                return ps_fail(self->wire.sup, "match expressions are nested too deeply");
+                return (self->wire.sup)->ps_fail( "match expressions are nested too deeply");
             }
             self->slices.match->yield_depth = self->slices.match->yield_depth + 1;
             self->slices.match->yield_expr[self->slices.match->yield_depth - 1] = -1;
@@ -2929,11 +2929,11 @@ impl StmtOps for Stmt {
             self->slices.match->yield_col[self->slices.match->yield_depth - 1] = 0;
         }
 
-        if (ps_expect(self->wire.sup, "{") != 0) return -1;
-        if (ps_push_scope(self->wire.sup) != 0) return -1;
+        if ((self->wire.sup)->ps_expect( "{") != 0) return -1;
+        if ((self->wire.sup)->ps_push_scope() != 0) return -1;
         if (self->slices.defer->ndefer_blocks >= 256) {
-            ps_pop_scope(self->wire.sup);
-            return ps_fail(self->wire.sup, "blocks are nested too deeply");
+            (self->wire.sup)->ps_pop_scope();
+            return (self->wire.sup)->ps_fail( "blocks are nested too deeply");
         }
         self->slices.defer->defer_head[self->slices.defer->ndefer_blocks] = -1;
         self->slices.defer->defer_tail[self->slices.defer->ndefer_blocks] = -1;
@@ -2942,9 +2942,9 @@ impl StmtOps for Stmt {
         self->slices.defer->defer_ids[self->slices.defer->ndefer_blocks] = self->slices.defer->ndefer_next_id;
         self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks + 1;
         base = ps_mem_own_base(symbols::sym_scope(self->wire.sym)->nscope - 1);
-        blk = ps_new_node(self->wire.sup, N_BLOCK);
+        blk = (self->wire.sup)->ps_new_node( N_BLOCK);
         if (blk < 0) {
-            ps_pop_scope(self->wire.sup);
+            (self->wire.sup)->ps_pop_scope();
             return -1;
         }
         tail = -1;
@@ -2964,26 +2964,26 @@ impl StmtOps for Stmt {
                 yl = self->wire.stream.line();
                 yc = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
                 if (self->slices.match->yield_count[dep] > 0) {
-                    ps_pop_scope(self->wire.sup);
+                    (self->wire.sup)->ps_pop_scope();
                     self->slices.match->in_match_arm = save_in_match_arm;
                     self->slices.match->yield_depth = save_yield_depth;
                     return diag::ct_sem_error(source::pos_new(yl, yc),
                         "an expression-match arm yields exactly once", ps_path());
                 }
-                ps_lex_next(self->wire.sup);
+                (self->wire.sup)->ps_lex_next();
                 self->wire.ex->slices.types->assign_ok = 1;
                 self->wire.ex->slices.types->try_ban++;
                 ye = self->wire.ex->parse_expr();
                 self->wire.ex->slices.types->try_ban--;
                 self->wire.ex->slices.types->assign_ok = 0;
                 if (ye < 0) {
-                    ps_pop_scope(self->wire.sup);
+                    (self->wire.sup)->ps_pop_scope();
                     self->slices.match->in_match_arm = save_in_match_arm;
                     self->slices.match->yield_depth = save_yield_depth;
                     return -1;
                 }
-                if (ps_expect(self->wire.sup, ";") != 0) {
-                    ps_pop_scope(self->wire.sup);
+                if ((self->wire.sup)->ps_expect( ";") != 0) {
+                    (self->wire.sup)->ps_pop_scope();
                     self->slices.match->in_match_arm = save_in_match_arm;
                     self->slices.match->yield_depth = save_yield_depth;
                     return -1;
@@ -2997,10 +2997,10 @@ impl StmtOps for Stmt {
                 {
                     int yz = 0;
                     const char *ytp;
-                    if (ps_expr_type_text(self->wire.sup, ye, &ytp) != 0) {
+                    if ((self->wire.sup)->ps_expr_type_text( ye, &ytp) != 0) {
                         ytp = grammar::chk_type_text(ye, &yz);
                         if (!ytp) {
-                            ps_pop_scope(self->wire.sup);
+                            (self->wire.sup)->ps_pop_scope();
                             self->slices.match->in_match_arm = save_in_match_arm;
                             self->slices.match->yield_depth = save_yield_depth;
                             return diag::ct_sem_error(source::pos_new(yl, yc),
@@ -3010,17 +3010,17 @@ impl StmtOps for Stmt {
                     }
                     self->slices.match->yield_type[dep] = source::ct_intern(ytp);
                     if (!self->slices.match->yield_type[dep]) {
-                        ps_pop_scope(self->wire.sup);
+                        (self->wire.sup)->ps_pop_scope();
                         self->slices.match->in_match_arm = save_in_match_arm;
                         self->slices.match->yield_depth = save_yield_depth;
-                        return ps_fail(self->wire.sup, "out of memory");
+                        return (self->wire.sup)->ps_fail( "out of memory");
                     }
                 }
                 if (!(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}"))) {
                     int el = self->wire.stream.line();
                     int ec = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
                     int again = self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("yield");
-                    ps_pop_scope(self->wire.sup);
+                    (self->wire.sup)->ps_pop_scope();
                     self->slices.match->in_match_arm = save_in_match_arm;
                     self->slices.match->yield_depth = save_yield_depth;
                     if (again)
@@ -3041,7 +3041,7 @@ impl StmtOps for Stmt {
                     "unreachable code after a jump", ps_path());
             s = self->parse_stmt();
             if (s < 0) {
-                ps_pop_scope(self->wire.sup);
+                (self->wire.sup)->ps_pop_scope();
                 return -1;
             }
             if (tail < 0) (*self->wire.arena->node(blk)).a = s;
@@ -3053,7 +3053,7 @@ impl StmtOps for Stmt {
         /* Phase 38: a block's defers run (reverse source order) before its
            implicit `own` releases; both groups keep their own LIFO order. */
         if (self->slices.defer->defer_flush_block(blk, &tail) != 0) {
-            ps_pop_scope(self->wire.sup);
+            (self->wire.sup)->ps_pop_scope();
             return -1;
         }
         /* AutoDrop: append `delete v;` for this scope's `own` declarations, in
@@ -3066,27 +3066,27 @@ impl StmtOps for Stmt {
             for (p = self->wire.stream.lstart(); p < self->wire.stream.tokstart(); p++)
                 if (self->wire.stream.src()[p] != ' ' && self->wire.stream.src()[p] != '\t' && self->wire.stream.src()[p] != '\r') at_start = 0;
             if (!at_start) {
-                ps_pop_scope(self->wire.sup);
+                (self->wire.sup)->ps_pop_scope();
                 return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), 1),
                     "auto-drop requires the closing '}' at the start of a line", ps_path());
             }
             if ((self)->autodrop_append(blk, base, &tail) != 0) {
-                ps_pop_scope(self->wire.sup);
+                (self->wire.sup)->ps_pop_scope();
                 return -1;
             }
         }
-        if (ps_expect(self->wire.sup, "}") != 0) {
-            ps_pop_scope(self->wire.sup);
+        if ((self->wire.sup)->ps_expect( "}") != 0) {
+            (self->wire.sup)->ps_pop_scope();
             return -1;
         }
         struct Scope *w11_scope_169 = symbols::sym_scope(self->wire.sym);
         /* a scope that closes with a still-owned heap object leaks it (L2
            reports it at the same point, keeping the warning order) */
-        if (ps_mem_leak_active() && ps_leak_scope(self->wire.sup, w11_scope_169->scope_at(symbols::sym_scope(self->wire.sym)->nscope - 1), symbols::sym_scope(self->wire.sym)->nvar) != 0) {
-            ps_pop_scope(self->wire.sup);
+        if (ps_mem_leak_active() && (self->wire.sup)->ps_leak_scope( w11_scope_169->scope_at(symbols::sym_scope(self->wire.sym)->nscope - 1), symbols::sym_scope(self->wire.sym)->nvar) != 0) {
+            (self->wire.sup)->ps_pop_scope();
             return -1;
         }
-        ps_pop_scope(self->wire.sup);
+        (self->wire.sup)->ps_pop_scope();
         (void)self->slices.defer->defer_mark_block();
         self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks - 1;
         if (arm_here) {
@@ -3144,8 +3144,8 @@ impl StmtOps for Stmt {
                 "'$' is read-only and only valid in the trailing block",
                 ps_path());
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(";")) {
-            ps_lex_next(self->wire.sup);
-            s = ps_new_node(self->wire.sup, N_EMPTY);
+            (self->wire.sup)->ps_lex_next();
+            s = (self->wire.sup)->ps_new_node( N_EMPTY);
             if (s < 0) return -1;
             return s;
         }
@@ -3179,7 +3179,7 @@ impl StmtOps for Stmt {
            report the expression path would produce (D-8). */
         if (self->wire.stream.peek() == T_ID
             && (self->wire.stream.tok_is("case") || self->wire.stream.tok_is("default")))
-            return ps_fail(self->wire.sup, "a case label is only allowed inside a switch");
+            return (self->wire.sup)->ps_fail( "a case label is only allowed inside a switch");
         /* `borrow Conn *c = …` declares a borrowed pointer whose handback runs
            at scope exit; `borrow(x);` is a call to a function of that name, so
            the next token decides (see `borrow_decl_ahead`) */
@@ -3216,7 +3216,7 @@ impl StmtOps for Stmt {
             s = self->parse_decl_node();
             if (s < 0) return -1;
             if (self->slices.defer->parse_trailing_defer(s) != 0) return -1;
-            if (ps_expect(self->wire.sup, ";") != 0) return -1;
+            if ((self->wire.sup)->ps_expect( ";") != 0) return -1;
             return s;
         }
         s = self->parse_expr_stmt_node();
@@ -3224,7 +3224,7 @@ impl StmtOps for Stmt {
         if (self->slices.defer->defer_ahead() || self->slices.defer->errdefer_ahead())
             return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                 "a trailing defer needs a single declaration", ps_path());
-        if (ps_expect(self->wire.sup, ";") != 0) return -1;
+        if ((self->wire.sup)->ps_expect( ";") != 0) return -1;
         return s;
     }
 }
@@ -3233,10 +3233,10 @@ impl StmtFormOps for Stmt {
     int ps_if(void)
     {
             int s, e, c;
-        s = ps_new_node(self->wire.sup, N_IF);
+        s = (self->wire.sup)->ps_new_node( N_IF);
         if (s < 0) return -1;
-        ps_lex_next(self->wire.sup);
-        if (ps_expect(self->wire.sup, "(") != 0) return -1;
+        (self->wire.sup)->ps_lex_next();
+        if ((self->wire.sup)->ps_expect( "(") != 0) return -1;
         self->wire.ex->slices.types->assign_ok = 1;
         /* L44-4: the condition chooses which branch runs, so an early
            return there would change control flow. */
@@ -3245,13 +3245,13 @@ impl StmtFormOps for Stmt {
         self->wire.ex->slices.types->try_ban--;
         self->wire.ex->slices.types->assign_ok = 0;
         if (c < 0) return -1;
-        if (ps_expect(self->wire.sup, ")") != 0) return -1;
+        if ((self->wire.sup)->ps_expect( ")") != 0) return -1;
         (*self->wire.arena->node(s)).a = c;
         e = self->parse_branch();
         if (e < 0) return -1;
         (*self->wire.arena->node(s)).b = e;
         if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("else")) {
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             e = self->parse_branch();
             if (e < 0) return -1;
             (*self->wire.arena->node(s)).c = e;
@@ -3262,17 +3262,17 @@ impl StmtFormOps for Stmt {
     int ps_while(void)
     {
             int s, e, c;
-        s = ps_new_node(self->wire.sup, N_WHILE);
+        s = (self->wire.sup)->ps_new_node( N_WHILE);
         if (s < 0) return -1;
-        ps_lex_next(self->wire.sup);
-        if (ps_expect(self->wire.sup, "(") != 0) return -1;
+        (self->wire.sup)->ps_lex_next();
+        if ((self->wire.sup)->ps_expect( "(") != 0) return -1;
         self->wire.ex->slices.types->assign_ok = 1;
         self->wire.ex->slices.types->try_ban++;
         c = self->wire.ex->parse_expr();
         self->wire.ex->slices.types->try_ban--;
         self->wire.ex->slices.types->assign_ok = 0;
         if (c < 0) return -1;
-        if (ps_expect(self->wire.sup, ")") != 0) return -1;
+        if ((self->wire.sup)->ps_expect( ")") != 0) return -1;
         (*self->wire.arena->node(s)).a = c;
         if ((self)->jump_push(ps_mem_nowner(), ps_mem_nowner()) != 0) return -1;
         e = self->parse_branch();
@@ -3286,11 +3286,11 @@ impl StmtFormOps for Stmt {
     {
             int s, e, c;
         int for_base;
-        s = ps_new_node(self->wire.sup, N_FOR);
+        s = (self->wire.sup)->ps_new_node( N_FOR);
         if (s < 0) return -1;
-        ps_lex_next(self->wire.sup);
-        if (ps_expect(self->wire.sup, "(") != 0) return -1;
-        if (ps_push_scope(self->wire.sup) != 0) return -1;
+        (self->wire.sup)->ps_lex_next();
+        if ((self->wire.sup)->ps_expect( "(") != 0) return -1;
+        if ((self->wire.sup)->ps_push_scope() != 0) return -1;
         /* `break` leaves the loop, so the initialiser's object goes with it;
            `continue` starts the next iteration, so only the body's objects
            are released and the initialiser stays alive. */
@@ -3300,10 +3300,10 @@ impl StmtFormOps for Stmt {
         } else if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("static")) {
             /* `for (static int i = 0; …)`: the initialiser runs once and `i`
                keeps its value across calls (D-3 of batch 10 for the marker) */
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             if (!self->is_decl_start()) {
-                ps_pop_scope(self->wire.sup);
-                return ps_fail(self->wire.sup, "expected a declaration after 'static'");
+                (self->wire.sup)->ps_pop_scope();
+                return (self->wire.sup)->ps_fail( "expected a declaration after 'static'");
             }
             self->decl.static_decl = 1;
             self->decl.for_init = 1;
@@ -3311,7 +3311,7 @@ impl StmtFormOps for Stmt {
             self->decl.for_init = 0;
             self->decl.static_decl = 0;
             if (e < 0) {
-                ps_pop_scope(self->wire.sup);
+                (self->wire.sup)->ps_pop_scope();
                 return -1;
             }
             (*self->wire.arena->node(s)).a = e;
@@ -3320,11 +3320,11 @@ impl StmtFormOps for Stmt {
             e = self->parse_decl_node();
             self->decl.for_init = 0;
             if (e < 0) {
-                ps_pop_scope(self->wire.sup);
+                (self->wire.sup)->ps_pop_scope();
                 return -1;
             }
             if (self->slices.defer->defer_ahead() || self->slices.defer->errdefer_ahead()) {
-                ps_pop_scope(self->wire.sup);
+                (self->wire.sup)->ps_pop_scope();
                 return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     "a trailing defer needs a single declaration", ps_path());
             }
@@ -3332,13 +3332,13 @@ impl StmtFormOps for Stmt {
         } else {
             e = self->parse_expr_stmt_node();
             if (e < 0) {
-                ps_pop_scope(self->wire.sup);
+                (self->wire.sup)->ps_pop_scope();
                 return -1;
             }
             (*self->wire.arena->node(s)).a = e;
         }
-        if (ps_expect(self->wire.sup, ";") != 0) {
-            ps_pop_scope(self->wire.sup);
+        if ((self->wire.sup)->ps_expect( ";") != 0) {
+            (self->wire.sup)->ps_pop_scope();
             return -1;
         }
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(";")) {
@@ -3351,13 +3351,13 @@ impl StmtFormOps for Stmt {
             self->wire.ex->slices.types->try_ban--;
             self->wire.ex->slices.types->assign_ok = 0;
             if (c < 0) {
-                ps_pop_scope(self->wire.sup);
+                (self->wire.sup)->ps_pop_scope();
                 return -1;
             }
             (*self->wire.arena->node(s)).b = c;
         }
-        if (ps_expect(self->wire.sup, ";") != 0) {
-            ps_pop_scope(self->wire.sup);
+        if ((self->wire.sup)->ps_expect( ";") != 0) {
+            (self->wire.sup)->ps_pop_scope();
             return -1;
         }
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(")")) {
@@ -3365,37 +3365,37 @@ impl StmtFormOps for Stmt {
         } else {
             e = self->parse_expr_stmt_node();
             if (e < 0) {
-                ps_pop_scope(self->wire.sup);
+                (self->wire.sup)->ps_pop_scope();
                 return -1;
             }
             (*self->wire.arena->node(s)).c = e;
         }
-        if (ps_expect(self->wire.sup, ")") != 0) {
-            ps_pop_scope(self->wire.sup);
+        if ((self->wire.sup)->ps_expect( ")") != 0) {
+            (self->wire.sup)->ps_pop_scope();
             return -1;
         }
         if ((self)->jump_push(for_base, ps_mem_nowner()) != 0) {
-            ps_pop_scope(self->wire.sup);
+            (self->wire.sup)->ps_pop_scope();
             return -1;
         }
         e = self->parse_branch();
         (self)->jump_pop(1);
         if (e < 0) {
-            ps_pop_scope(self->wire.sup);
+            (self->wire.sup)->ps_pop_scope();
             return -1;
         }
         (*self->wire.arena->node(s)).d = e;
-        ps_pop_scope(self->wire.sup);
+        (self->wire.sup)->ps_pop_scope();
         return s;
     }
 
     int ps_switch(void)
     {
             int s, e;
-        s = ps_new_node(self->wire.sup, N_SWITCH);
+        s = (self->wire.sup)->ps_new_node( N_SWITCH);
         if (s < 0) return -1;
-        ps_lex_next(self->wire.sup);
-        if (ps_expect(self->wire.sup, "(") != 0) return -1;
+        (self->wire.sup)->ps_lex_next();
+        if ((self->wire.sup)->ps_expect( "(") != 0) return -1;
         self->wire.ex->slices.types->assign_ok = 1;
         self->wire.ex->slices.types->try_ban++;
         e = self->wire.ex->parse_expr();
@@ -3403,9 +3403,9 @@ impl StmtFormOps for Stmt {
         self->wire.ex->slices.types->assign_ok = 0;
         if (e < 0) return -1;
         (*self->wire.arena->node(s)).a = e;
-        if (ps_expect(self->wire.sup, ")") != 0) return -1;
+        if ((self->wire.sup)->ps_expect( ")") != 0) return -1;
         if (!(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("{")))
-            return ps_fail(self->wire.sup, "expected a block after switch (...)");
+            return (self->wire.sup)->ps_fail( "expected a block after switch (...)");
         e = self->slices.switch_->parse_switch_body();
         if (e < 0) return -1;
         (*self->wire.arena->node(s)).b = e;
@@ -3424,10 +3424,10 @@ impl StmtFormOps for Stmt {
         (void)self;
 
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("{")) return self->parse_block();
-        if (ps_push_scope(self->wire.sup) != 0) return -1;
+        if ((self->wire.sup)->ps_push_scope() != 0) return -1;
         if (self->slices.defer->ndefer_blocks >= 256) {
-            ps_pop_scope(self->wire.sup);
-            return ps_fail(self->wire.sup, "blocks are nested too deeply");
+            (self->wire.sup)->ps_pop_scope();
+            return (self->wire.sup)->ps_fail( "blocks are nested too deeply");
         }
         self->slices.defer->defer_head[self->slices.defer->ndefer_blocks] = -1;
         self->slices.defer->defer_tail[self->slices.defer->ndefer_blocks] = -1;
@@ -3438,32 +3438,32 @@ impl StmtFormOps for Stmt {
         base = ps_mem_own_base(symbols::sym_scope(self->wire.sym)->nscope - 1);
         s = self->parse_stmt();
         if (s < 0) {
-            ps_pop_scope(self->wire.sup);
+            (self->wire.sup)->ps_pop_scope();
             return -1;
         }
-        b = ps_new_node(self->wire.sup, N_BLOCK);
+        b = (self->wire.sup)->ps_new_node( N_BLOCK);
         if (b < 0) {
-            ps_pop_scope(self->wire.sup);
+            (self->wire.sup)->ps_pop_scope();
             return -1;
         }
         (*self->wire.arena->node(b)).a = s;
         tail = s;
         if (self->slices.defer->defer_flush_block(b, &tail) != 0) {
-            ps_pop_scope(self->wire.sup);
+            (self->wire.sup)->ps_pop_scope();
             return -1;
         }
         /* a braceless branch is still a scope: its `own` has to be released, or
            it leaks with no warning (`parse_block` does the same before its `}`) */
         if (ps_mem_nowner() > base && (self)->autodrop_append(b, base, &tail) != 0) {
-            ps_pop_scope(self->wire.sup);
+            (self->wire.sup)->ps_pop_scope();
             return -1;
         }
         struct Scope *w11_scope_170 = symbols::sym_scope(self->wire.sym);
-        if (ps_mem_leak_active() && ps_leak_scope(self->wire.sup, w11_scope_170->scope_at(symbols::sym_scope(self->wire.sym)->nscope - 1), symbols::sym_scope(self->wire.sym)->nvar) != 0) {
-            ps_pop_scope(self->wire.sup);
+        if (ps_mem_leak_active() && (self->wire.sup)->ps_leak_scope( w11_scope_170->scope_at(symbols::sym_scope(self->wire.sym)->nscope - 1), symbols::sym_scope(self->wire.sym)->nvar) != 0) {
+            (self->wire.sup)->ps_pop_scope();
             return -1;
         }
-        ps_pop_scope(self->wire.sup);
+        (self->wire.sup)->ps_pop_scope();
         (void)self->slices.defer->defer_mark_block();
         self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks - 1;
         return b;
@@ -3614,14 +3614,14 @@ impl StmtDeclNodeOps for Stmt {
                 /* the declarator name came with the type (`int (*cb)(void *)`)
                    and a function pointer declares exactly one name */
                 if (!first_decl)
-                    return ps_fail(self->wire.sup, "a function pointer declares one name");
+                    return (self->wire.sup)->ps_fail( "a function pointer declares one name");
                 name = source::ct_intern(expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_name);
-                if (!name) return ps_fail(self->wire.sup, "out of memory");
+                if (!name) return (self->wire.sup)->ps_fail( "out of memory");
                 first_decl = 0;
             } else {
             while (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("*")) {
                 stars++;
-                ps_lex_next(self->wire.sup);
+                (self->wire.sup)->ps_lex_next();
             }
             /* `parse_type` folds the first declarator's stars into the type; each
                later declarator brings its own, so the star suffix is rebuilt per
@@ -3632,7 +3632,7 @@ impl StmtDeclNodeOps for Stmt {
                 tl--;
             }
             typebuf = source::ct_intern_len(typebuf, (int)tl);
-            if (!typebuf) return ps_fail(self->wire.sup, "out of memory");
+            if (!typebuf) return (self->wire.sup)->ps_fail( "out of memory");
             if (first_decl) {
                 /* P-7.2: `int[] *p` puts the star after the slice brackets,
                    so `parse_type` never folded it and `stars` already holds
@@ -3642,17 +3642,17 @@ impl StmtDeclNodeOps for Stmt {
             }
             for (si = 0; si < stars; si++) {
                 typebuf = source::ct_internf("%s *", typebuf);
-                if (!typebuf) return ps_fail(self->wire.sup, "out of memory");
+                if (!typebuf) return (self->wire.sup)->ps_fail( "out of memory");
             }
-            if (self->wire.stream.peek() != T_ID) return ps_fail(self->wire.sup, "expected a variable name");
+            if (self->wire.stream.peek() != T_ID) return (self->wire.sup)->ps_fail( "expected a variable name");
             /* LANG-51 / D-037: a by-value local of an opaque exported type is
                a Ct error, in the definition unit too. */
-            if (ps_opaque_value_check(self->wire.sup, typebuf, source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1)) != 0) return -1;
+            if ((self->wire.sup)->ps_opaque_value_check( typebuf, source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1)) != 0) return -1;
             name = source::ct_intern_len(self->wire.stream.text_ptr(),
                                                 self->wire.stream.text_len());
-            if (!name) return ps_fail(self->wire.sup, "out of memory");
-            if (ps_decl_name_check(self->wire.sup, name) != 0) return -1;
-            ps_lex_next(self->wire.sup);
+            if (!name) return (self->wire.sup)->ps_fail( "out of memory");
+            if ((self->wire.sup)->ps_decl_name_check( name) != 0) return -1;
+            (self->wire.sup)->ps_lex_next();
             }
             /* P-7.2 (P-4.1): a pointer-to-slice or slice array is the same
                "the view escapes its scope" placement error. */
@@ -3660,20 +3660,20 @@ impl StmtDeclNodeOps for Stmt {
                 return diag::ct_sem_error(source::pos_new(slice_line, slice_col),
                     "a slice 'T[]' cannot be a pointer or a container element",
                     ps_path());
-            n = ps_new_node(self->wire.sup, N_DECL);
+            n = (self->wire.sup)->ps_new_node( N_DECL);
             if (n < 0) return -1;
             if (self->decl.static_decl) (*self->wire.arena->node(n)).aux = 1;
             (*self->wire.arena->node(n)).text = typebuf;
             (*self->wire.arena->node(n)).text2 = source::ct_intern(name);
-            if (!(*self->wire.arena->node(n)).text2) return ps_fail(self->wire.sup, "out of memory");
-            if (ps_declare_var(self->wire.sup, name, typebuf) != 0) return -1;
+            if (!(*self->wire.arena->node(n)).text2) return (self->wire.sup)->ps_fail( "out of memory");
+            if ((self->wire.sup)->ps_declare_var( name, typebuf) != 0) return -1;
             if (self->slices.assign->pd_register_var(name, is_slice, slice_elem, slice_const) != 0)
                 return -1;
             /* `int (*tbl[2])(int)`: the dimensions came with the declarator, and
                `parse_array_dims` only appends what follows the name (D-5) */
             if (expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_state && expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_dims[0]) {
                     (*self->wire.arena->node(n)).text3 = source::ct_intern(expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_dims);
-                    if (!(*self->wire.arena->node(n)).text3) return ps_fail(self->wire.sup, "out of memory");
+                    if (!(*self->wire.arena->node(n)).text3) return (self->wire.sup)->ps_fail( "out of memory");
             }
             {
                 int dim_line = self->wire.stream.line();
@@ -3697,9 +3697,9 @@ impl StmtDeclNodeOps for Stmt {
                 /* A trailing attribute on a local (`int x __attribute__((unused));`)
                    is accepted as well; a declaration may not carry both forms. */
                 int ta;
-                if (ps_attr_pool(self->wire.sup, &ta) < 0) return -1;
+                if ((self->wire.sup)->ps_attr_pool( &ta) < 0) return -1;
                 if (ap >= 0 && ta >= 0)
-                    return ps_fail(self->wire.sup, "duplicate __attribute__ on one declaration");
+                    return (self->wire.sup)->ps_fail( "duplicate __attribute__ on one declaration");
                 if (ta >= 0) (*self->wire.arena->node(n)).attr = ta;
                 else if (ap >= 0) (*self->wire.arena->node(n)).attr = ap;
             }
@@ -3712,7 +3712,7 @@ impl StmtDeclNodeOps for Stmt {
                     w11_scope_172->var_at(vi)->dims =
                         source::ct_intern((*self->wire.arena->node(n)).text3);
                     if (!w11_scope_172->var_at(vi)->dims)
-                        return ps_fail(self->wire.sup, "out of memory");
+                        return (self->wire.sup)->ps_fail( "out of memory");
                 }
             }
             if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("=")) {
@@ -3722,7 +3722,7 @@ impl StmtDeclNodeOps for Stmt {
                 int dvi = w11_ctx_175->find_var(name);
                 struct Scope *w11_scope_176 = symbols::sym_scope(self->wire.sym);
                 if (dvi >= 0) w11_scope_176->var_at(dvi)->initialized = 1;
-                ps_lex_next(self->wire.sup);
+                (self->wire.sup)->ps_lex_next();
                 if (is_slice) {
                     e = self->slices.assign->pdn_slice_init(name, slice_elem, dline, dcol);
                     if (e < 0) return -1;
@@ -3800,14 +3800,14 @@ impl StmtDeclNodeOps for Stmt {
                 return -1;
             /* a static local is deliberately not tracked: it outlives the scope,
                so neither a leak warning nor AutoDrop applies (D-4) */
-            if (!self->decl.static_decl && ps_mem_leak_active() && ps_leak_decl(self->wire.sup, n) != 0) return -1;
+            if (!self->decl.static_decl && ps_mem_leak_active() && (self->wire.sup)->ps_leak_decl( n) != 0) return -1;
             if (head < 0) head = n;
             else (*self->wire.arena->node(tail)).next = n;
             tail = n;
-            if (!ps_accept(self->wire.sup, ",")) break;
+            if (!(self->wire.sup)->ps_accept( ",")) break;
         }
         if ((*self->wire.arena->node(head)).next >= 0) {
-            int w = ps_new_node(self->wire.sup, N_DECLS);
+            int w = (self->wire.sup)->ps_new_node( N_DECLS);
             if (w < 0) return -1;
             (*self->wire.arena->node(w)).a = head;
             return w;
@@ -3986,7 +3986,7 @@ impl StmtDeclNodeOps for Stmt {
                     if (cform < 0) return -1;
                 }
                 if (cform == 2) {
-                    int dr = ps_new_node(self->wire.sup, N_DEREF);
+                    int dr = (self->wire.sup)->ps_new_node( N_DEREF);
                     if (dr < 0) return -1;
                     (*self->wire.arena->node(dr)).a = e;
                     (*self->wire.arena->node(dr)).line = cl;
@@ -3999,17 +3999,17 @@ impl StmtDeclNodeOps for Stmt {
                 && (csk == 1 || csk == 2)) {
                 int ck = csk;
                 int idx;
-                ps_lex_next(self->wire.sup);
+                (self->wire.sup)->ps_lex_next();
                 self->wire.ex->slices.closure->into_ok = 1;
                 rhs = self->wire.ex->parse_expr();
                 self->wire.ex->slices.closure->into_ok = 0;
                 if (rhs < 0) return -1;
                 idx = (*self->wire.arena->node(e)).b;
-                if (idx < 0) return ps_fail(self->wire.sup, "a container subscript has no index");
+                if (idx < 0) return (self->wire.sup)->ps_fail( "a container subscript has no index");
                 (*self->wire.arena->node(idx)).next = rhs;
                 (*self->wire.arena->node(e)).text2 = source::ct_intern(ck == 1 ? "set" : "put");
-                if (!(*self->wire.arena->node(e)).text2) return ps_fail(self->wire.sup, "out of memory");
-                n = ps_new_node(self->wire.sup, N_EXPR);
+                if (!(*self->wire.arena->node(e)).text2) return (self->wire.sup)->ps_fail( "out of memory");
+                n = (self->wire.sup)->ps_new_node( N_EXPR);
                 if (n < 0) return -1;
                 (*self->wire.arena->node(n)).a = e;
             } else if (csk == 3 || csk == 4) {
@@ -4018,7 +4018,7 @@ impl StmtDeclNodeOps for Stmt {
                 int vi, widx;
                 /* cform == 1 here: the set exists, matches the key and its
                    D-028 suffix is already on the node. */
-                ps_lex_next(self->wire.sup);
+                (self->wire.sup)->ps_lex_next();
                 self->wire.ex->slices.closure->into_ok = 1;
                 rhs = self->wire.ex->parse_expr();
                 self->wire.ex->slices.closure->into_ok = 0;
@@ -4035,11 +4035,11 @@ impl StmtDeclNodeOps for Stmt {
                 }
                 widx = (*self->wire.arena->node(e)).b;
                 if (widx < 0)
-                    return ps_fail(self->wire.sup, "a custom subscript has no index");
+                    return (self->wire.sup)->ps_fail( "a custom subscript has no index");
                 (*self->wire.arena->node(widx)).next = rhs;
                 (*self->wire.arena->node(e)).text2 = source::ct_internf("set");
-                if (!(*self->wire.arena->node(e)).text2) return ps_fail(self->wire.sup, "out of memory");
-                n = ps_new_node(self->wire.sup, N_EXPR);
+                if (!(*self->wire.arena->node(e)).text2) return (self->wire.sup)->ps_fail( "out of memory");
+                n = (self->wire.sup)->ps_new_node( N_EXPR);
                 if (n < 0) return -1;
                 (*self->wire.arena->node(n)).a = e;
             } else {
@@ -4051,7 +4051,7 @@ impl StmtDeclNodeOps for Stmt {
         } else if ((*self->wire.arena->node(e)).kind == N_POST) {
             n = e;
         } else {
-            n = ps_new_node(self->wire.sup, N_EXPR);
+            n = (self->wire.sup)->ps_new_node( N_EXPR);
             if (n < 0) return -1;
             (*self->wire.arena->node(n)).a = e;
         }
@@ -4062,10 +4062,10 @@ impl StmtDeclNodeOps for Stmt {
            itself parsed by this function, so `a, b, c` nests to the right --
            the evaluation is left to right either way, which is all `,` says. */
         while (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(",")) {
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             rhs = self->parse_expr_stmt_node();
             if (rhs < 0) return -1;
-            w = ps_new_node(self->wire.sup, N_BIN);
+            w = (self->wire.sup)->ps_new_node( N_BIN);
             if (w < 0) return -1;
             (*self->wire.arena->node(w)).a = n;
             (*self->wire.arena->node(w)).b = rhs;

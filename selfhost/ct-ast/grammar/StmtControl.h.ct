@@ -198,12 +198,12 @@ impl StmtControl for ct_StmtControl {
            owns a `String` / `U16String` local, so it is a hard error rather
            than a silent leak or a release of an uninitialised handle. */
         if (self->e->slices.control->f_string_local && self->e->slices.control->ngotos > 0)
-            return ps_fail_at(self->e->wire.sup, self->e->slices.control->gotos[0].line,
+            return (self->e->wire.sup)->ps_fail_at( self->e->slices.control->gotos[0].line,
                 "a goto cannot cross an owning String scope; restructure the code or release() explicitly");
         for (i = 0; i < self->e->slices.control->ngotos; i++) {
             int li = self->e->slices.switch_->label_find(self->e->slices.control->gotos[i].name);
             if (li < 0)
-                return ps_fail_at(self->e->wire.sup, self->e->slices.control->gotos[i].line,
+                return (self->e->wire.sup)->ps_fail_at( self->e->slices.control->gotos[i].line,
                     source::ct_scratch_fmt("label '%s' is not defined",
                                              self->e->slices.control->gotos[i].name));
             /* Only a path element below the label/goto LCA is a block boundary
@@ -220,7 +220,7 @@ impl StmtControl for ct_StmtControl {
                     for (b = 0; b < 256; b++)
                         if (self->e->slices.defer->defer_ids[b] == self->e->slices.control->gotos[i].path[j])
                             has_err = self->e->slices.defer->defer_block_err[b];
-                    return ps_fail_at(self->e->wire.sup, self->e->slices.control->gotos[i].line,
+                    return (self->e->wire.sup)->ps_fail_at( self->e->slices.control->gotos[i].line,
                         has_err ? "a goto cannot cross a block with errdefer"
                                 : "a goto cannot cross a block with defer");
                 }
@@ -230,7 +230,7 @@ impl StmtControl for ct_StmtControl {
                     for (b = 0; b < 256; b++)
                         if (self->e->slices.defer->defer_ids[b] == self->e->slices.control->labels[li].path[j])
                             has_err = self->e->slices.defer->defer_block_err[b];
-                    return ps_fail_at(self->e->wire.sup, self->e->slices.control->gotos[i].line,
+                    return (self->e->wire.sup)->ps_fail_at( self->e->slices.control->gotos[i].line,
                         has_err ? "a goto cannot cross a block with errdefer"
                                 : "a goto cannot cross a block with defer");
                 }

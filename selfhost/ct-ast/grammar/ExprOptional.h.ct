@@ -179,12 +179,12 @@ impl ExprOptional for ct_ExprOptional {
         strunc = self->e->wire.stream.trunc();
         stext_ptr = self->e->wire.stream.text_ptr(); stext_len = self->e->wire.stream.text_len();
         ssuf_ptr = self->e->wire.stream.suffix_ptr(); ssuf_len = self->e->wire.stream.suffix_len();
-        ps_lex_next(self->e->wire.sup);
+        (self->e->wire.sup)->ps_lex_next();
         if (self->e->wire.stream.peek() == T_NUM && self->e->wire.stream.tok_first() == '.') {
             kind = 0;
         } else if (self->e->wire.stream.peek() == T_PUNCT
                    && self->e->wire.stream.tok_is(".")) {
-            ps_lex_next(self->e->wire.sup);
+            (self->e->wire.sup)->ps_lex_next();
             if (self->e->wire.stream.peek() == T_ID) kind = 1;
         } else if (self->e->wire.stream.peek() == T_PUNCT
                    && self->e->wire.stream.tok_is("[")) {
@@ -215,7 +215,7 @@ impl ExprOptional for ct_ExprOptional {
         if (strncmp(ty, "struct ", 7) != 0 && strncmp(ty, "union ", 6) != 0)
             return 0;
         label = self->e->slices.subscript->custom_index_label_text(ty);
-        if (!label) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!label) return (self->e->wire.sup)->ps_fail( "out of memory");
         if (subscript)
             return diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
                 "optional subscript result must be a pointer or scalar; '%s' has no NULL representation",
@@ -252,7 +252,7 @@ impl ExprOptional for ct_ExprOptional {
         }
         rty = self->e->slices.static_type->static_ctype_text(recv, &ad, 0);
         if (!rty || ad != 0)
-            return ps_fail(self->e->wire.sup, "cannot resolve the receiver type of '?.'");
+            return (self->e->wire.sup)->ps_fail( "cannot resolve the receiver type of '?.'");
         if (strchr(rty, '*') == 0)
             return diag::ct_sem_error(srcpos,
                 "optional chain '?.' requires a pointer receiver; a struct value has no empty state",
@@ -267,14 +267,14 @@ impl ExprOptional for ct_ExprOptional {
         n--;
         while (n > 0 && base[n - 1] == ' ') n--;
         base = source::ct_intern_len(base, (int)n);
-        if (!base) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!base) return (self->e->wire.sup)->ps_fail( "out of memory");
         if (strncmp(base, "struct ", 7) == 0) {
             base = source::ct_intern(base + 7);
-            if (!base) return ps_fail(self->e->wire.sup, "out of memory");
+            if (!base) return (self->e->wire.sup)->ps_fail( "out of memory");
         }
         struct AdtTable *w11_adt_36 = symbols::sym_adt(self->e->wire.sym);
         si = w11_adt_36->find_struct(base);
-        if (si < 0) return ps_fail(self->e->wire.sup, "the '?.' receiver is not a struct pointer");
+        if (si < 0) return (self->e->wire.sup)->ps_fail( "the '?.' receiver is not a struct pointer");
         fi = -1;
         for (i = 0; i < w11_adt_36->struct_at(si)->nfields; i++)
             if (strcmp(w11_adt_36->struct_field_at(si, i)->name, fname) == 0) {
@@ -282,20 +282,20 @@ impl ExprOptional for ct_ExprOptional {
                 break;
             }
         if (fi < 0)
-            return ps_fail(self->e->wire.sup, source::ct_scratch_fmt(
+            return (self->e->wire.sup)->ps_fail( source::ct_scratch_fmt(
                 "type '%s' has no field '%s'", base, fname));
         fty = self->e->slices.static_type->ctype_expand_text(w11_adt_36->struct_field_at(si, fi)->type, 0);
         if (!fty)
-            return ps_fail(self->e->wire.sup, "cannot resolve the optional field type");
+            return (self->e->wire.sup)->ps_fail( "cannot resolve the optional field type");
         if (self->e->slices.optional->opt_result_ok(fty, 0, srcpos) != 0) return -1;
-        m = ps_new_node(self->e->wire.sup, N_OPT);
+        m = (self->e->wire.sup)->ps_new_node( N_OPT);
         if (m < 0) return -1;
         (*self->e->wire.arena->node(m)).a = recv;
         (*self->e->wire.arena->node(m)).aux = 1;
         (*self->e->wire.arena->node(m)).line = srcpos.line;
         (*self->e->wire.arena->node(m)).num = srcpos.col;
         (*self->e->wire.arena->node(m)).text = source::ct_intern(fname);
-        if (!(*self->e->wire.arena->node(m)).text) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!(*self->e->wire.arena->node(m)).text) return (self->e->wire.sup)->ps_fail( "out of memory");
         (*self->e->wire.arena->node(m)).text2 = fty;
         (*self->e->wire.arena->node(m)).text4 = rty;
         return m;
@@ -313,7 +313,7 @@ impl ExprOptional for ct_ExprOptional {
 
         rty = self->e->slices.static_type->static_ctype_text(recv, &ad, 0);
         if (!rty || ad != 0)
-            return ps_fail(self->e->wire.sup, "cannot resolve the receiver type of '?['");
+            return (self->e->wire.sup)->ps_fail( "cannot resolve the receiver type of '?['");
         if (strchr(rty, '*') == 0)
             return diag::ct_sem_error(srcpos,
                 "optional subscript '?[' requires a pointer receiver; a struct value has no empty state",
@@ -324,8 +324,8 @@ impl ExprOptional for ct_ExprOptional {
         n--;                            /* exactly one pointer layer */
         while (n > 0 && base[n - 1] == ' ') n--;
         base = source::ct_intern_len(base, (int)n);
-        if (!base) return ps_fail(self->e->wire.sup, "out of memory");
-        m = ps_new_node(self->e->wire.sup, N_OPT);
+        if (!base) return (self->e->wire.sup)->ps_fail( "out of memory");
+        m = (self->e->wire.sup)->ps_new_node( N_OPT);
         if (m < 0) return -1;
         (*self->e->wire.arena->node(m)).a = recv;
         (*self->e->wire.arena->node(m)).b = idx;
@@ -336,12 +336,12 @@ impl ExprOptional for ct_ExprOptional {
             && (inst = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(base + 7)) >= 0) {
             ins = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_insts(&nins);
             if (!ins || inst >= nins || ins[inst].nargs != 2)
-                return ps_fail(self->e->wire.sup, "cannot resolve the Map value type");
+                return (self->e->wire.sup)->ps_fail( "cannot resolve the Map value type");
             rty2 = source::ct_internf("%s *", ins[inst].ctype[1]);
-            if (!rty2) return ps_fail(self->e->wire.sup, "out of memory");
+            if (!rty2) return (self->e->wire.sup)->ps_fail( "out of memory");
             (*self->e->wire.arena->node(m)).aux = 3;
             (*self->e->wire.arena->node(m)).text = source::ct_intern(base + 7);
-            if (!(*self->e->wire.arena->node(m)).text) return ps_fail(self->e->wire.sup, "out of memory");
+            if (!(*self->e->wire.arena->node(m)).text) return (self->e->wire.sup)->ps_fail( "out of memory");
             (*self->e->wire.arena->node(m)).text2 = rty2;
             return m;
         }
@@ -388,33 +388,33 @@ impl ExprTraitInst for ct_ExprOptional {
         {
             const char *tok = source::ct_intern_len(self->e->wire.stream.text_ptr(),
                                                           self->e->wire.stream.text_len());
-            if (!tok) return ps_fail(self->e->wire.sup, "out of memory");
+            if (!tok) return (self->e->wire.sup)->ps_fail( "out of memory");
             struct BareTable *w11_bares_8 = symbols::sym_bares(self->e->wire.sym);
             tname = w11_bares_8->resolve_type_text(tok);
         }
-        if (!tname) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!tname) return (self->e->wire.sup)->ps_fail( "out of memory");
         struct AliasTable *w11_aliases_39 = symbols::sym_aliases(self->e->wire.sym)->table;
         
         sti = w11_aliases_39->find_trait(tname);
         if (sti < 0 || symbols::sym_adt(self->e->wire.sym)->traits[sti].ntparams == 0)
-            return ps_fail(self->e->wire.sup, "internal: generic trait row vanished");
-        ps_lex_next(self->e->wire.sup);
+            return (self->e->wire.sup)->ps_fail( "internal: generic trait row vanished");
+        (self->e->wire.sup)->ps_lex_next();
         if (self->e->wire.stream.peek() != T_PUNCT || !self->e->wire.stream.tok_is("<")) {
-            return ps_fail(self->e->wire.sup, source::ct_internf(
+            return (self->e->wire.sup)->ps_fail( source::ct_internf(
                      "generic trait '%s' needs type arguments in a type position", tname));
         }
-        ps_lex_next(self->e->wire.sup);
+        (self->e->wire.sup)->ps_lex_next();
         nargs = 0;
         for (;;) {
             carg = symbols::ct_rows_reserve(carg, ccap, nargs + 1, &ccap);
             ctype = symbols::ct_rows_reserve(ctype, tccap, nargs + 1, &tccap);
             if (!carg || ccap < nargs + 1 || !ctype || tccap < nargs + 1)
-                return ps_fail(self->e->wire.sup, "a generic trait has too many type arguments");
+                return (self->e->wire.sup)->ps_fail( "a generic trait has too many type arguments");
             expr_type_spelling(self->e->slices.type_parse)->inst_canon = "";
             expr_type_spelling(self->e->slices.type_parse)->type_depth++;
             if (expr_type_spelling(self->e->slices.type_parse)->type_depth > 4) {
                 expr_type_spelling(self->e->slices.type_parse)->type_depth--;
-                return ps_fail(self->e->wire.sup, "generic type arguments nest deeper than 4");
+                return (self->e->wire.sup)->ps_fail( "generic type arguments nest deeper than 4");
             }
             if (self->e->slices.type_parse->parse_type_text(&abuf) != 0) {
                 expr_type_spelling(self->e->slices.type_parse)->type_depth--;
@@ -424,18 +424,18 @@ impl ExprTraitInst for ct_ExprOptional {
             if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("[")) {
                 int gl = self->e->wire.stream.line();
                 int gc = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
-                ps_lex_next(self->e->wire.sup);
+                (self->e->wire.sup)->ps_lex_next();
                 if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("]"))
                     return diag::ct_sem_error(source::pos_new(gl, gc),
                         "a slice 'T[]' cannot be a generic type argument; it is a non-owning view",
                         ps_path());
-                return ps_fail(self->e->wire.sup, "expected '>' after the type arguments");
+                return (self->e->wire.sup)->ps_fail( "expected '>' after the type arguments");
             }
             if (!abuf[0] || strcmp(abuf, "void") == 0 || strchr(abuf, '[')
                 || strchr(abuf, '(') || strchr(abuf, ')')
                 || strncmp(abuf, "const ", 6) == 0
                 || strncmp(abuf, "volatile ", 9) == 0) {
-                return ps_fail(self->e->wire.sup, source::ct_internf(
+                return (self->e->wire.sup)->ps_fail( source::ct_internf(
                          "type argument '%s' cannot instantiate a generic trait", abuf));
             }
             for (gpi = 0; gpi < self->e->slices.instantiate->in_generic_ntparam; gpi++) {
@@ -443,12 +443,12 @@ impl ExprTraitInst for ct_ExprOptional {
                 if (!self->e->slices.instantiate->in_generic_tparam[gpi]) continue;
                 sym = symbols::ct_generic_subst_text(abuf,
                                                            self->e->slices.instantiate->in_generic_tparam[gpi], "");
-                if (!sym) return ps_fail(self->e->wire.sup, "out of memory");
+                if (!sym) return (self->e->wire.sup)->ps_fail( "out of memory");
                 if (strcmp(sym, abuf) != 0)
-                    return ps_fail(self->e->wire.sup, "symbolic trait type arguments are not supported yet");
+                    return (self->e->wire.sup)->ps_fail( "symbolic trait type arguments are not supported yet");
             }
             if (symbols::ct_row_set(ctype, nargs, abuf) != 0)
-                return ps_fail(self->e->wire.sup, "out of memory");
+                return (self->e->wire.sup)->ps_fail( "out of memory");
             if (expr_type_spelling(self->e->slices.type_parse)->inst_canon && expr_type_spelling(self->e->slices.type_parse)->inst_canon[0]) {
                 /* Keep `Vec<int>` rather than its C tag; a pointer suffix still
                    belongs to the argument's canonical spelling. */
@@ -456,24 +456,24 @@ impl ExprTraitInst for ct_ExprOptional {
                 base_len = strlen(expr_type_spelling(self->e->slices.type_parse)->last_bare_tag ? expr_type_spelling(self->e->slices.type_parse)->last_bare_tag : "");
                 if (base_len > 0 && strncmp(abuf, expr_type_spelling(self->e->slices.type_parse)->last_bare_tag, base_len) == 0) {
                     tailt = symbols::ct_type_canon_text(abuf + base_len);
-                    if (!tailt) return ps_fail(self->e->wire.sup, "out of memory");
+                    if (!tailt) return (self->e->wire.sup)->ps_fail( "out of memory");
                 }
                 {
                     const char *ct = source::ct_internf("%s%s",
                                         expr_type_spelling(self->e->slices.type_parse)->inst_canon, tailt);
-                    if (!ct) return ps_fail(self->e->wire.sup, "out of memory");
+                    if (!ct) return (self->e->wire.sup)->ps_fail( "out of memory");
                     if (symbols::ct_row_set(carg, nargs, ct) != 0)
-                        return ps_fail(self->e->wire.sup, "out of memory");
+                        return (self->e->wire.sup)->ps_fail( "out of memory");
                 }
             } else {
                 const char *cn = symbols::ct_type_canon_text(abuf);
-                if (!cn) return ps_fail(self->e->wire.sup, "out of memory");
+                if (!cn) return (self->e->wire.sup)->ps_fail( "out of memory");
                 if (symbols::ct_row_set(carg, nargs, cn) != 0)
-                    return ps_fail(self->e->wire.sup, "out of memory");
+                    return (self->e->wire.sup)->ps_fail( "out of memory");
             }
             nargs++;
             if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(",")) {
-                ps_lex_next(self->e->wire.sup);
+                (self->e->wire.sup)->ps_lex_next();
                 continue;
             }
             break;
@@ -485,20 +485,20 @@ impl ExprTraitInst for ct_ExprOptional {
             self->e->wire.stream.set_tokstart(self->e->wire.stream.tokstart() + 1);
         }
         if (self->e->wire.stream.peek() != T_PUNCT || !self->e->wire.stream.tok_is(">"))
-            return ps_fail(self->e->wire.sup, "expected '>' after the type arguments");
-        ps_lex_next(self->e->wire.sup);
+            return (self->e->wire.sup)->ps_fail( "expected '>' after the type arguments");
+        (self->e->wire.sup)->ps_lex_next();
         struct AliasTable *w11_aliases_40 = symbols::sym_aliases(self->e->wire.sym)->table;
         
         ni = w11_aliases_40->trait_inst(tname, nargs, carg, ctype, self->e->modes.cur_unit);
         struct CNameTable *w11_cnames_90 = symbols::sym_cnames(self->e->wire.sym);
-        if (ni < 0) return ps_fail(self->e->wire.sup, w11_cnames_90->last_error());
+        if (ni < 0) return (self->e->wire.sup)->ps_fail( w11_cnames_90->last_error());
         canon = trait_inst_spell(tname, nargs, carg);
-        if (!canon) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!canon) return (self->e->wire.sup)->ps_fail( "out of memory");
         iface = source::ct_internf("%s_iface", symbols::sym_adt(self->e->wire.sym)->traits[ni].name);
-        if (!iface) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!iface) return (self->e->wire.sup)->ps_fail( "out of memory");
         expr_type_spelling(self->e->slices.type_parse)->inst_canon = canon;
         expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", iface);
-        if (!expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return (self->e->wire.sup)->ps_fail( "out of memory");
         expr_type_spelling(self->e->slices.type_parse)->saw_trait = 1;
         if (self->e->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
         if (self->e->slices.type_parse->type_append(out, cap, &n, iface) != 0) return -1;

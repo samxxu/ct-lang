@@ -5,7 +5,6 @@
 # baseline: 978197834
 emit	Emitter	host	33	0	11
 grammar	Expr	host	69	1	13
-grammar	ParseSupport	host	82	1	1
 grammar	Parser	host	0	1	13
 grammar	Stmt	host	1	0	30
 grammar	ct_ParseTrait	host	0	0	0

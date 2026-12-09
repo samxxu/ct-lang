@@ -153,7 +153,7 @@ impl StmtUninit for ct_StmtUninit {
             if (strcmp(self->e->slices.uninit->del_names[i], name) == 0) return 1;
         if (self->e->slices.uninit->ndel < 64) {
             self->e->slices.uninit->del_names[self->e->slices.uninit->ndel] = source::ct_intern(name);
-            if (!self->e->slices.uninit->del_names[self->e->slices.uninit->ndel]) return ps_fail(self->e->wire.sup, "out of memory");
+            if (!self->e->slices.uninit->del_names[self->e->slices.uninit->ndel]) return (self->e->wire.sup)->ps_fail( "out of memory");
             self->e->slices.uninit->ndel = self->e->slices.uninit->ndel + 1;
         }
         return 0;
@@ -186,7 +186,7 @@ impl StmtUninit for ct_StmtUninit {
             if (strcmp(names[i], s) == 0) return 0;
         if (*count < 48) {
             names[*count] = source::ct_intern(s);
-            if (!names[*count]) return ps_fail(self->e->wire.sup, "out of memory");
+            if (!names[*count]) return (self->e->wire.sup)->ps_fail( "out of memory");
             *count = *count + 1;
         }
         return 0;

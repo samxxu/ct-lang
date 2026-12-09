@@ -50,6 +50,13 @@ import source::Pos;
 namespace grammar;
 pub trait SupportOps {
     void note_slice(void);
+
+    /* An inherent method cannot recurse; the generic-argument walk is a
+       trait method so the prototype can carry its own recursive call. */
+    int opaque_value_type(const char *type, int depth, const char **name);
+    int ps_str_escape_class( int e);
+    int ps_str_escape_class_at( int e, int depth);
+    int ps_iface_src_local( int e, int *vi);
 }
 
 /* The field sizes are literals, not the macros above: a generated header carries
@@ -210,42 +217,1160 @@ pub struct ParseSupport {
     struct ct_PsFlags flags;
 } use SupportOps;
 
-pub int ps_builtin_map_used(struct ParseSupport *self)
-{
+/* Free functions the methods call: declaration before the impl. */
+/* SEC-22/F19a: names the language accepts but the generated C cannot. They are
+   C keywords or standard header macros, so `int inline;` / `int NULL;` is
+   emitted verbatim and cc rejects it (or the macro rewrites the declaration).
+   The check is at the declaration site, where the name is introduced. */
+pub int name_c_reserved(const char *s);
+pub const char *ps_mem_last_error(void);
+pub int ps_mem_leak_delete(int e);
+pub int ps_mem_leak_return(int ret, int conditional, int line);
+pub int ps_mem_mark_owned(int n, int line);
+/* The wrappers below keep the call sites free of the entry shape: every
+   grammar unit names a `ps_*` primitive, and only this unit knows the table. */
+pub int ps_mem_nowner(void);
+pub int ps_mem_own_base(int i);
+pub int ps_mem_own_reserve(int n);
+pub void ps_mem_set_nowner(int v);
+pub void ps_mem_set_own_base(int i, int v);
+pub const char *ps_path(void);
+pub void ps_tc_clear_error(void);
+pub int ps_tc_expr_ctype(int n, char *out, int cap);
+pub int ps_tc_expr_ctype_text(int n, const char **out);
+pub int ps_tc_expr_type(int n, char *out, int cap);
+pub int ps_tc_expr_type_text(int n, const char **out);
+pub int ps_tc_iface_ref_type(const char *type, char *tout, int tcap, int *is_ptr);
+pub int ps_tc_iface_ref_type_text(const char *type, const char **tout, int *is_ptr);
+pub int ps_tc_is_iface_type(const char *type, char *tout, int tcap);
+pub int ps_tc_is_iface_type_text(const char *type, const char **tout);
+pub const char *ps_tc_last_error(void);
+pub int ps_tc_maybe_box(int n, const char *trait, int addr);
+pub int ps_tc_rewrite_init_text(const char *stype, const char *raw, char **out, int *ocap);
+/* LANG-10 7b: the JSON string escaper (defined after the impl). */
+static void put_json_parse(FILE *f, const char *s);
+
+/* Globals referenced by the methods above. */
+
+static struct ct_PsSem *g_sem;
+
+static struct ParseSupport g_support;
+
+
+
+impl ParseSupport {
+pub int ps_builtin_map_used(){
     return self->flags.builtin_map_used;
 }
 
-pub int ps_has_agginit(struct ParseSupport *self)
-{
+pub int ps_has_agginit(){
     return self->flags.has_agginit;
 }
 
-pub int ps_has_stmt_expr(struct ParseSupport *self)
-{
+pub int ps_has_stmt_expr(){
     return self->flags.has_stmt_expr;
 }
 
-pub struct Lexer * ps_lex(struct ParseSupport *self)
-{
+pub struct Lexer * ps_lex(){
     return self->wire.lex;
 }
 
-pub int ps_map_sig(struct ParseSupport *self)
-{
+pub int ps_map_sig(){
     return self->flags.map_sig;
 }
 
-pub void * ps_mem(struct ParseSupport *self)
-{
+pub void * ps_mem(){
     return self->wire.sem ? self->wire.sem->probe->env : 0;
 }
+
+pub void ps_set_builtin_map_used( int v){
+    self->flags.builtin_map_used = v;
+}
+
+pub void ps_set_has_agginit( int v){
+    self->flags.has_agginit = v;
+}
+
+pub void ps_set_has_stmt_expr( int v){
+    self->flags.has_stmt_expr = v;
+}
+
+pub void ps_set_map_sig( int v){
+    self->flags.map_sig = v;
+}
+
+pub void * ps_ty(){
+    return self->wire.sem ? self->wire.sem->ty->env : 0;
+}
+
+pub static struct ParseSupport *get(){
+    return &g_support;
+}
+
+pub int ps_opaque_value_check( const char *type, struct Pos srcpos){
+    const char *name = "";
+    if (!self->opaque_value_type(type, 0, &name)) return 0;
+    return diag::ct_sem_error(source::pos_new(srcpos.line < 1 ? 1 : srcpos.line, srcpos.col < 1 ? 1 : srcpos.col),
+        source::ct_scratch_fmt(
+            "opaque type '%s' cannot be used by value; use a pointer (D-037)",
+            name && name[0] ? name : "?"),
+        ps_path());
+}
+
+pub int ps_fail( const char *msg){
+    /* LANG-8: C's lexer reads `5.` as a float literal, so `5.foo()` leaves
+       `foo` as the next token with no suffix `.` left for the parser. The
+       generic `unexpected token` hides that cause; name it and give the
+       one-character workaround. Only the adjacent spelling is rewritten --
+       `5. foo` already has a separator and is judged on its own. */
+    if (strcmp(msg, "unexpected token") == 0 && self->wire.stream.peek() == T_ID) {
+        const char *src = self->wire.stream.src();
+        int n = self->wire.stream.tokstart();
+        int d = -1;
+        /* `5.foo` leaves `foo`, but `5.f` is already a suffixed float and
+           leaves `oo`; accept the optional float suffix before matching the
+           `.` that the numeric scanner consumed. */
+        if (src && n >= 2 && src[n - 1] == '.'
+            && src[n - 2] >= '0' && src[n - 2] <= '9')
+            d = n - 2;
+        else if (src && n >= 3
+                 && (src[n - 1] == 'f' || src[n - 1] == 'F'
+                     || src[n - 1] == 'l' || src[n - 1] == 'L')
+                 && src[n - 2] == '.'
+                 && src[n - 3] >= '0' && src[n - 3] <= '9')
+            d = n - 3;
+        if (d >= 0)
+            msg = "a numeric literal followed by '.' is a float; add a space for a method call";
+    }
+    (void)self;
+    if (!self->diag.errmsg || !self->diag.errmsg[0]) {
+        const char *recorded = source::ct_internf("%s", msg);
+        if (!recorded) return -1;
+        self->diag.errmsg = recorded;
+        self->diag.errfile[0] = 0;
+        if (ps_path()) snprintf(self->diag.errfile, sizeof self->diag.errfile, "%s", ps_path());
+        self->diag.errline = self->wire.stream.line();
+        self->diag.errcol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
+        /* at EOF the cursor's start is not on the line it reports */
+        if (self->diag.errcol < 1) self->diag.errcol = 1;
+        snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
+                 diag::ct_diag_code_for_error(self->diag.errmsg));
+        if (!self->diag.errcode[0]) snprintf(self->diag.errcode, sizeof self->diag.errcode, "E-PARSE-999");
+    }
+    return -1;
+}
+
+pub int ps_decl_name_check( const char *name){
+    if (!name || !name[0]) return 0;
+    if (!strncmp(name, "__ct_", 5))
+        return (self)->ps_fail( "identifier '__ct_' is reserved for the compiler");
+    if (name_c_reserved(name))
+        return (self)->ps_fail( "identifier is a C keyword or standard macro; rename it");
+    if ((name[0] == '_' && name[1] == '_')
+        || (name[0] == '_' && name[1] >= 'A' && name[1] <= 'Z')) {
+        int line = self->wire.lex ? self->wire.stream.line() : 1;
+        int col = self->wire.lex ? (self->wire.stream.tokstart() - self->wire.stream.lstart() + 1) : 0;
+        if (diag::ct_name_warn(source::pos_new(line, col),
+                source::ct_internf(
+                    "declaration name '%s' is reserved for the C implementation",
+                    name),
+                ps_path()) != 0)
+            return (self)->ps_fail( "too many warnings");
+    }
+    return 0;
+}
+
+pub int ps_claim_type_name( const char *name, const char *qname, int space){
+    const char *src;
+    if (!qname || !qname[0]) return 0;
+    struct CNameTable *w11_cnames_271 = symbols::sym_cnames(self->wire.sym);
+    src = w11_cnames_271->cname_src(name);
+    if (!src) return (self)->ps_fail( "out of memory");
+    if (w11_cnames_271->cname_claim(qname, src, ps_path(),
+                               self->wire.lex ? self->wire.stream.line() : 0, space, 1) != 0)
+        return (self)->ps_fail( w11_cnames_271->last_error());
+    return 0;
+}
+
+pub int ps_claim_value_name( const char *name, const char *cname, int is_static){
+    const char *src;
+    if (!cname || !cname[0]) return 0;
+    struct CNameTable *w11_cnames_273 = symbols::sym_cnames(self->wire.sym);
+    src = w11_cnames_273->cname_src(name);
+    if (!src) return (self)->ps_fail( "out of memory");
+    if (w11_cnames_273->cname_claim(cname, src, ps_path(),
+                               self->wire.lex ? self->wire.stream.line() : 0, 0,
+                               is_static ? 1 : 0) != 0)
+        return (self)->ps_fail( w11_cnames_273->last_error());
+    return 0;
+}
+
+pub int ps_new_node( int kind){
+    int n = self->wire.arena->make_node(kind, self->wire.stream.line());
+    if (n < 0) return (self)->ps_fail( "too many AST nodes");
+    return n;
+}
+
+pub void ps_note_slice(){
+    self->note_slice();
+}
+
+pub int ps_expr_is_slice( int n){
+    int vi;
+    const char *rt;
+    if (n < 0) return 0;
+    if ((*self->wire.arena->node(n)).kind == N_VAR) {
+    struct ParseCtx *w11_ctx_275 = symbols::sym_ctx(self->wire.sym);
+        vi = w11_ctx_275->find_var((*self->wire.arena->node(n)).text2);
+        struct Scope *w11_scope_276 = symbols::sym_scope(self->wire.sym);
+        return vi >= 0 && w11_scope_276->var_at(vi)->is_slice;
+    }
+    if ((*self->wire.arena->node(n)).kind == N_SLICE_RANGE) return 1;
+    if ((*self->wire.arena->node(n)).kind == N_CALL) {
+        if (ps_tc_expr_type_text(n, &rt) == 0
+            && strcmp(rt, "struct _ct_slice") == 0)
+            return 1;
+    }
+    return 0;
+}
+
+pub int ps_str_handle_kind( const char *t){
+    const char *b;
+    (void)self;
+    size_t n;
+
+    if (t == 0) return 0;
+    b = t;
+    if (strncmp(b, "const ", 6) == 0) b += 6;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    while (*b == ' ' || *b == '\t') b++;
+    n = strlen(b);
+    while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t')) n--;
+    if (n == 0 || b[n - 1] == '*' || b[n - 1] == ']') return 0;
+    if (n == 6 && strncmp(b, "String", 6) == 0) return 1;
+    if (n == 9 && strncmp(b, "U16String", 9) == 0) return 2;
+    if (n == 3 && strncmp(b, "Str", 3) == 0) return 3;
+    if (n == 6 && strncmp(b, "U16Str", 6) == 0) return 4;
+    return 0;
+}
+
+pub int ps_str_store_warn( int e, const char *type, struct Pos srcpos){
+    char msg[MAX_TEXT * 2];
+    int hk = (self)->ps_str_handle_kind( type);
+
+    if (hk != 3 && hk != 4) return 0;
+    if ((self)->ps_str_escape_class( e) == 0) return 0;
+    snprintf(msg, sizeof msg,
+             "storing a non-immortal '%s' view; the owner must outlive the container",
+             hk == 4 ? "U16Str" : "Str");
+    return diag::ct_str_warn(srcpos, msg, ps_path());
+}
+
+pub int ps_allow_escape_marker( int line){
+    const char *p = self->wire.stream.src();
+    const char *end;
+    const char *m;
+    int ln = 1;
+    if (p == 0 || line <= 0) return 0;
+    while (*p) {
+        end = p;
+        while (*end && *end != '\n') end++;
+        if (ln == line) {
+            m = p;
+            while (m + 16 <= end) {
+                if (strncmp(m, "ct: allow-escape", 16) == 0) return 1;
+                m++;
+            }
+            return 0;
+        }
+        if (*end == 0) break;
+        p = end + 1;
+        ln++;
+    }
+    return 0;
+}
+
+pub int ps_var_scope_index( int vi){
+    int i;
+    struct Scope *w11_scope_283 = symbols::sym_scope(self->wire.sym);
+    for (i = symbols::sym_scope(self->wire.sym)->nscope - 1; i >= 0; i--)
+        if (w11_scope_283->scope_at(i) <= vi) return i;
+    return -1;
+}
+
+pub int ps_iface_dst_class( int lhs, int lhs_kind, int vi){
+    int n = lhs;
+    int src_scope;
+    int dst_scope;
+    if (n < 0) return 0;
+    while (n >= 0) {
+        int k = (*self->wire.arena->node(n)).kind;
+        if (k == N_MEMBER || k == N_ARROW || k == N_INDEX
+            || k == N_SLICE_INDEX) {
+            n = (*self->wire.arena->node(n)).a;
+            continue;
+        }
+        break;
+    }
+    if (n < 0) return 1;
+    if ((*self->wire.arena->node(n)).kind == N_DEREF) return 1;
+    if ((*self->wire.arena->node(n)).kind != N_VAR)
+        return lhs_kind == N_DEREF ? 1 : 0;
+    {
+    struct ParseCtx *w11_ctx_286 = symbols::sym_ctx(self->wire.sym);
+        int di = w11_ctx_286->find_var((*self->wire.arena->node(n)).text2);
+        if (di < 0) return 0;
+        struct Scope *w11_scope_287 = symbols::sym_scope(self->wire.sym);
+        if (w11_scope_287->var_at(di)->is_global
+            || w11_scope_287->var_at(di)->is_static)
+            return 2;
+        if (w11_scope_287->var_at(di)->is_param
+            || w11_scope_287->var_at(di)->is_fnparam) {
+            struct Scope *w11_scope_289 = symbols::sym_scope(self->wire.sym);
+            if (w11_scope_289->var_at(di)->ref_param
+                || w11_scope_289->var_at(di)->out_param
+                || lhs_kind != N_VAR)
+                return 1;
+            return 0;
+        }
+        src_scope = (self)->ps_var_scope_index( vi);
+        dst_scope = (self)->ps_var_scope_index( di);
+        if (src_scope >= 0 && dst_scope >= 0 && src_scope > dst_scope)
+            return 3;
+        return 0;
+    }
+}
+
+pub int ps_iface_escape_warn( int lhs, int lhs_kind, int rhs, struct Pos srcpos){
+    int vi;
+    int cls;
+    int src;
+    const char *name;
+    if ((self)->ps_allow_escape_marker( srcpos.line)) return 0;
+    if ((self)->ps_iface_src_local( rhs, &vi) != 0) return 0;
+    src = (*self->wire.arena->node(rhs)).kind == N_ADDR
+          ? (*self->wire.arena->node(rhs)).a : rhs;
+    name = src >= 0 ? (*self->wire.arena->node(src)).text2 : "";
+    cls = (self)->ps_iface_dst_class( lhs, lhs_kind, vi);
+    if (cls == 0) return 0;
+    if (cls == 2)
+        return diag::ct_iface_warn(srcpos, source::ct_scratch_fmt(
+            "interface value of the local '%s' is stored in a global or static container; the local dies when the function returns, so the interface value borrows a dead object",
+            name), ps_path());
+    if (cls == 3)
+        return diag::ct_iface_warn(srcpos, source::ct_scratch_fmt(
+            "interface value of the local '%s' escapes its block into a container that outlives it; store a heap or static object instead",
+            name), ps_path());
+    return diag::ct_iface_warn(srcpos, source::ct_scratch_fmt(
+        "interface value of the local '%s' is stored where it outlives this frame; an interface value only borrows the object, it does not own it",
+        name), ps_path());
+}
+
+pub void ps_lex_next(){
+    (void)self;
+    self->wire.stream.next();
+    /* a name past the formal text bound is a hard error, not a silent
+       truncation: two long names sharing a prefix would collapse into one
+       symbol and the generated C would fail to compile. A 2000-byte name
+       is well inside the bound and is kept whole (S1a-0 C2o). */
+    if (self->wire.stream.trunc()
+        && self->wire.stream.peek() == T_ID) {
+        self->wire.stream.clear_trunc();
+        (self)->ps_fail( "identifier is too long (over the 65536-byte formal text limit)");
+        self->wire.stream.set_tok(T_EOF);
+    }
+}
+
+pub int ps_slice_brackets_ahead( int *line, int *col){
+    int sp, sbol, stok, sline, stokline, sstart, slstart, r;
+    long snum;
+    const char *stext_ptr; int stext_len;
+
+    if (!(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("[")))
+        return 0;
+    if (line) *line = self->wire.stream.line();
+    if (col) *col = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
+    sp = self->wire.stream.pos();
+    sbol = self->wire.stream.bol();
+    stok = self->wire.stream.peek();
+    snum = self->wire.stream.toknum();
+    sline = self->wire.stream.cur_line();
+    stokline = self->wire.stream.line();
+    sstart = self->wire.stream.tokstart();
+    slstart = self->wire.stream.lstart();
+    stext_ptr = self->wire.stream.text_ptr(); stext_len = self->wire.stream.text_len();
+    (self)->ps_lex_next();
+    r = (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("]"));
+    self->wire.stream.set_pos(sp);
+    self->wire.stream.set_bol(sbol);
+    self->wire.stream.set_tok(stok);
+    self->wire.stream.set_toknum(snum);
+    self->wire.stream.set_line(sline);
+    self->wire.stream.set_tokline(stokline);
+    self->wire.stream.set_tokstart(sstart);
+    self->wire.stream.set_lstart(slstart);
+    self->wire.stream.set_tokstr_ptr(stext_ptr); self->wire.stream.set_tokstr_len(stext_len);
+    return r;
+}
+
+pub int ps_fail_at( int line, const char *msg){
+    (void)self;
+    if (!self->diag.errmsg || !self->diag.errmsg[0]) {
+        const char *recorded = source::ct_internf("%s", msg);
+        if (!recorded) return -1;
+        self->diag.errmsg = recorded;
+        self->diag.errfile[0] = 0;
+        if (ps_path()) snprintf(self->diag.errfile, sizeof self->diag.errfile, "%s", ps_path());
+        self->diag.errline = line;
+        self->diag.errcol = 1;
+        snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
+                 diag::ct_diag_code_for_error(self->diag.errmsg));
+        if (!self->diag.errcode[0]) snprintf(self->diag.errcode, sizeof self->diag.errcode, "E-PARSE-999");
+    }
+    return -1;
+}
+
+pub int ps_fail_at_col( struct Pos srcpos, const char *msg){
+    (void)self;
+    if (srcpos.col < 1) return (self)->ps_fail_at( srcpos.line, msg);
+    if (!self->diag.errmsg || !self->diag.errmsg[0]) {
+        const char *recorded = source::ct_internf("%s", msg);
+        if (!recorded) return -1;
+        self->diag.errmsg = recorded;
+        self->diag.errfile[0] = 0;
+        if (ps_path()) snprintf(self->diag.errfile, sizeof self->diag.errfile, "%s", ps_path());
+        self->diag.errline = srcpos.line;
+        self->diag.errcol = srcpos.col;
+        snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
+                 diag::ct_diag_code_for_error(self->diag.errmsg));
+        if (!self->diag.errcode[0]) snprintf(self->diag.errcode, sizeof self->diag.errcode, "E-PARSE-999");
+    }
+    return -1;
+}
+
+pub int ps_fail_driver( const char *msg){
+    (void)self;
+    if (!self->diag.errmsg || !self->diag.errmsg[0]) {
+        const char *recorded = source::ct_internf("%s", msg);
+        if (!recorded) return -1;
+        self->diag.errmsg = recorded;
+        self->diag.errfile[0] = 0;
+        self->diag.errline = 0;
+        self->diag.errcol = 0;
+        snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
+                 diag::ct_diag_code_for_error(self->diag.errmsg));
+    }
+    return -1;
+}
+
+pub int ps_report(){
+    (void)self;
+    if (!self->diag.errmsg || !self->diag.errmsg[0]) return 1;
+    if (self->diag.diag_json) {
+        FILE *f = self->diag.diag_json_stderr ? stderr : stdout;
+        fputs("{\"errors\":[{\"severity\":\"error\",", f);
+        if (self->diag.errcode[0]) {
+            fputs("\"code\":\"", f);
+            put_json_parse(f, self->diag.errcode);
+            fputs("\",", f);
+        }
+        if (self->diag.errline > 0) {
+            fputs("\"file\":\"", f);
+            put_json_parse(f, self->diag.errfile);
+            fprintf(f, "\",\"line\":%d,\"col\":%d,", self->diag.errline, self->diag.errcol);
+        }
+        fputs("\"message\":\"", f);
+        put_json_parse(f, self->diag.errmsg);
+        fputs("\"}]}\n", f);
+        return 1;
+    }
+    if (self->diag.errline > 0 && self->diag.diag_codes && self->diag.errcode[0])
+        fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", self->diag.errfile, self->diag.errline,
+                self->diag.errcol, self->diag.errmsg, self->diag.errcode);
+    else if (self->diag.errline > 0)
+        fprintf(stderr, "%s:%d:%d: error: %s\n", self->diag.errfile, self->diag.errline, self->diag.errcol, self->diag.errmsg);
+    else if (self->diag.diag_codes && self->diag.errcode[0])
+        fprintf(stderr, "ctc: %s [%s]\n", self->diag.errmsg, self->diag.errcode);
+    else
+        fprintf(stderr, "ctc: %s\n", self->diag.errmsg);
+    return 1;
+}
+
+pub int ps_accept( const char *p){
+    (void)self;
+    return self->wire.stream.expect(T_PUNCT, p);
+}
+
+pub int ps_expect( const char *p){
+    (void)self;
+    if ((self)->ps_accept( p)) return 0;
+    return (self)->ps_fail( "unexpected token");
+}
+
+pub int ps_push_scope(){
+    /* F01 / SEC-01: reserve before the push, so a refused scope leaves the
+       symbol stack unchanged and the parser's error path never writes. */
+    if (ps_mem_own_reserve(symbols::sym_scope(self->wire.sym)->nscope + 1) != 0)
+        return (self)->ps_fail( "too many nested scopes");
+        struct Scope *w11_scope_290 = symbols::sym_scope(self->wire.sym);
+        struct CNameTable *w11_cnames_291 = symbols::sym_cnames(self->wire.sym);
+    if (w11_scope_290->push_scope() != 0) return (self)->ps_fail( w11_cnames_291->last_error());
+    ps_mem_set_own_base(symbols::sym_scope(self->wire.sym)->nscope - 1, ps_mem_nowner());
+    return 0;
+}
+
+pub int ps_pop_scope(){
+    struct Scope *w11_scope_292 = symbols::sym_scope(self->wire.sym);
+    struct CNameTable *w11_cnames_293 = symbols::sym_cnames(self->wire.sym);
+    if (w11_scope_292->pop_scope() != 0) return (self)->ps_fail( w11_cnames_293->last_error());
+    ps_mem_set_nowner(ps_mem_own_base(symbols::sym_scope(self->wire.sym)->nscope));
+    return 0;
+}
+
+pub int ps_declare_var( const char *name, const char *type){
+    struct Scope *w11_scope_294 = symbols::sym_scope(self->wire.sym);
+    struct CNameTable *w11_cnames_295 = symbols::sym_cnames(self->wire.sym);
+    if (w11_scope_294->declare_var(name, type) != 0)
+        return (self)->ps_fail( w11_cnames_295->last_error());
+    return 0;
+}
+
+pub int ps_var_type( const char *name, char *out, int cap){
+    const char *why;
+    symbols::sym_scope(self->wire.sym)->errmsg = "";
+    struct ParseCtx *w11_ctx_296 = symbols::sym_ctx(self->wire.sym);
+    if (w11_ctx_296->var_type(name, out, (int)cap) != 0) {
+    struct CNameTable *w11_cnames_297 = symbols::sym_cnames(self->wire.sym);
+        why = w11_cnames_297->last_error();
+        if (why[0]) return (self)->ps_fail( why);
+        return -1;
+    }
+    return 0;
+}
+
+pub int ps_add_func( const char *name, const char *ret, int is_static, int is_pub, int first_param, int line, int is_extern){
+    const char *cname;
+    struct Fn *fn;
+    int i, k, p, pub_now, fresh, prev_nparams;
+
+    /* `_ct_` names the compiler's own locals and closure products; a user
+       declaration could otherwise collide with them in the generated C. */
+    if (!strncmp(name, "__ct_", 5))
+        return (self)->ps_fail( "identifier '__ct_' is reserved for the compiler");
+
+    /* Rows are keyed by the C spelling, so the declaration has to find the
+       row that belongs to it first: the namespace-prefixed spelling (a
+       `pub` function) is tried before the plain one (a static helper).
+       `pub` sticks to the row -- a prototype may carry it while the
+       definition repeats the signature without it, and both must spell the
+       same C name -- so a prefixed row is found from either line. */
+    i = -1;
+    cname = (const char *)0;
+    if (symbols::sym_scope(self->wire.sym)->ns && symbols::sym_scope(self->wire.sym)->ns[0]) {
+        cname = source::ct_intern_join(symbols::sym_scope(self->wire.sym)->ns, name);
+        if (!cname) return (self)->ps_fail( "out of memory");
+        struct FnRegistry *w11_fns_83 = symbols::sym_fns(self->wire.sym);
+        i = w11_fns_83->find_func(cname);
+    }
+    struct FnRegistry *w11_fns_84 = symbols::sym_fns(self->wire.sym);
+    if (i < 0 && !is_pub) i = w11_fns_84->find_func(name);
+    pub_now = is_pub;
+    if (i >= 0 && w11_fns_84->fn_at(i)->is_pub) pub_now = 1;
+    fresh = 0;
+    if (i < 0) {
+    struct FnRegistry *w11_fns_86 = symbols::sym_fns(self->wire.sym);
+        if (w11_fns_86->ensure_fn_capacity(symbols::sym_fns(self->wire.sym)->nfunc + 1) != 0)
+            return (self)->ps_fail( source::ct_scratch_fmt(
+                "too many functions (limit %d, whole program)", CAP_LIMIT));
+        i = symbols::sym_fns(self->wire.sym)->nfunc;
+        symbols::sym_fns(self->wire.sym)->nfunc++;
+        fresh = 1;
+    }
+    /* S8b R5: the row is fetched once. Every later grow in this function
+       touches the row's own parameter block, never the function table, so
+       the pointer stays valid (no `&row.vec` is taken across a table
+       growth). */
+    fn = w11_fns_84->fn_at(i);
+    if (!fn) return (self)->ps_fail( "function table out of range");
+    if (fresh) {
+        fn->name = source::ct_intern(name);
+        if (!fn->name) return (self)->ps_fail( "out of memory");
+        fn->tparam = source::ct_intern("");
+        if (!fn->tparam) return (self)->ps_fail( "out of memory");
+        fn->bound = source::ct_intern("");
+        if (!fn->bound) return (self)->ps_fail( "out of memory");
+        fn->is_pub = 0;
+        fn->is_extern = 0;
+        fn->ret_owned = 0;   /* fresh row: no ownership fact yet */
+        fn->attr = -1;       /* fresh row: no attribute yet */
+        fn->body = -1;       /* Phase 26: no definition node yet */
+    }
+    if (pub_now) fn->is_pub = 1;
+    fn->is_extern = is_extern;
+    if (!(pub_now && symbols::sym_scope(self->wire.sym)->ns && symbols::sym_scope(self->wire.sym)->ns[0])) {
+        /* A static helper keeps its plain name even inside a namespace.
+           SH-131 prefixes the *emitted* C spelling (ct_export_name); the
+           lookup key stays the source spelling so resolve_func keeps
+           working. An extern symbol is never mangled. */
+        cname = source::ct_intern(name);
+        if (!cname) return (self)->ps_fail( "out of memory");
+    }
+    struct CNameTable *w11_cnames_298 = symbols::sym_cnames(self->wire.sym);
+    /* SEC-22: register the C name before the row is written, so two source
+       names that land on one C spelling are reported even though the
+       merge below would keep a single row. */
+    if (!is_extern
+        && w11_cnames_298->cname_claim(cname, w11_cnames_298->cname_src(name),
+                                  ps_path(), line, 0,
+                                  is_static ? 1 : 0) != 0)
+        return (self)->ps_fail( w11_cnames_298->last_error());
+    fn->cname = cname;
+    /* The return type belongs to the first declaration: a prototype such as
+       `_Noreturn void f(void);` keeps its prefix when the definition repeats
+       the signature as `void f(void) {}`. */
+    if (fresh) {
+        fn->ret = source::ct_intern(ret);
+        if (!fn->ret) return (self)->ps_fail( "out of memory");
+    }
+    fn->is_static = is_static;
+    prev_nparams = fn->nparams;
+    fn->nparams = 0;
+    p = first_param;
+    k = 0;
+    while (p > 0) {
+        const char *pty = source::ct_intern((*self->wire.arena->node(p)).text);
+        const char *pdm = source::ct_intern((*self->wire.arena->node(p)).text3);
+        int ann = (int)(*self->wire.arena->node(p)).aux;
+        if (!pty || !pdm) return (self)->ps_fail( "out of memory");
+        struct FnRegistry *w11_fns_88 = symbols::sym_fns(self->wire.sym);
+        /* Phase 78 S2a: `ref` / `out` is part of the C signature (the
+           emitter spells `T *`), so a prototype and its definition must
+           agree; silently taking the last one would emit two conflicting
+           C declarations. */
+        if (!fresh && k < prev_nparams
+            && w11_fns_88->fn_pann(i, k) != (char)ann)
+            return (self)->ps_fail( source::ct_scratch_fmt(
+                "redeclaration of '%s' changes the ref/out annotation of parameter %d",
+                name, k + 1));
+        /* a parameter's trailing `__attribute__` rides with its name/dims,
+           so the prototype and the definition spell it the same way */
+        if ((*self->wire.arena->node(p)).attr >= 0) {
+            pdm = source::ct_internf("%s %s", pdm,
+                      ast::strpool_at( (*self->wire.arena->node(p)).attr));
+            if (!pdm) return (self)->ps_fail( "out of memory");
+        }
+        struct CNameTable *w11_cnames_299 = symbols::sym_cnames(self->wire.sym);
+        if (w11_fns_88->fn_set_param(i, k, pty, pdm, ann) != 0)
+            return (self)->ps_fail( w11_cnames_299->last_error());
+        k++;
+        p = (*self->wire.arena->node(p)).next;
+    }
+    fn->nparams = k;
+    return i;
+}
+
+pub int ps_attr_pool( int *out){
+    const char *tbuf;
+    const char *prev;
+    int depth, got, k, first, sep;
+
+    *out = -1;
+    if (!(self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("__attribute__"))) return 0;
+    *out = ast::strpool_begin();
+    got = 0;
+    first = 1;
+    prev = "";
+    while (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("__attribute__")) {
+        got = 1;
+        depth = 0;
+        for (;;) {
+            if (self->wire.stream.peek() == T_EOF) return (self)->ps_fail( "unterminated __attribute__");
+            if (self->wire.stream.peek() == T_NUM && !self->wire.stream.tokfloat())
+                tbuf = source::ct_internf("%ld", self->wire.stream.toknum());
+            else
+                tbuf = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                                    self->wire.stream.text_len());
+            if (!tbuf) return (self)->ps_fail( "out of memory");
+            /* SH-132 CQ-9: the old capture joined every token with one
+               space, so a shim's `__attribute__((unused))` came back as
+               `__attribute__ ( ( unused ) )`. Keep the canonical C
+               spelling: no space inside a group or before a paren /
+               comma, one space after a comma, one space between
+               consecutive `__attribute__` groups, and a space only where
+               two identifier-like tokens meet. */
+            sep = 0;
+            if (!first && prev[0]) {
+                int pc = (unsigned char)prev[strlen(prev) - 1];
+                int cc = (unsigned char)tbuf[0];
+                if (strcmp(tbuf, "__attribute__") == 0 && pc == ')') sep = 1;
+                else if (cc == ')' || cc == ',' || cc == '(' || pc == '(') sep = 0;
+                else if (pc == ',') sep = 1;
+                else if (((pc >= 'a' && pc <= 'z') || (pc >= 'A' && pc <= 'Z')
+                          || (pc >= '0' && pc <= '9') || pc == '_')
+                         && ((cc >= 'a' && cc <= 'z') || (cc >= 'A' && cc <= 'Z')
+                             || (cc >= '0' && cc <= '9') || cc == '_'))
+                    sep = 1;
+            }
+            if (sep && ast::strpool_put( ' ') != 0)
+                return (self)->ps_fail( "__attribute__ is too long");
+            for (k = 0; tbuf[k]; k++)
+                if (ast::strpool_put( tbuf[k]) != 0)
+                    return (self)->ps_fail( "__attribute__ is too long");
+            first = 0;
+            prev = tbuf;
+            if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("(")) depth++;
+            if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(")")) {
+                depth--;
+                if (depth == 0) {
+                    (self)->ps_lex_next();
+                    break;
+                }
+            }
+            (self)->ps_lex_next();
+        }
+    }
+    ast::strpool_end();
+    return got;
+}
+
+pub int ps_add_type( const char *name, int kind){
+    struct TypeTable *w11_types_31 = symbols::sym_types(self->wire.sym);
+    struct CNameTable *w11_cnames_300 = symbols::sym_cnames(self->wire.sym);
+    if (w11_types_31->add_type(name, kind) != 0)
+        return (self)->ps_fail( w11_cnames_300->last_error());
+    return 0;
+}
+
+pub int ps_add_struct( const char *name){
+    const char *why;
+    int i;
+    if (!strncmp(name, "__ct_", 5))
+        return (self)->ps_fail( "identifier '__ct_' is reserved for the compiler");
+    symbols::sym_scope(self->wire.sym)->errmsg = "";
+    struct AdtTable *w11_adt_142 = symbols::sym_adt(self->wire.sym);
+    i = w11_adt_142->add_struct(name);
+    if (i < 0) {
+    struct CNameTable *w11_cnames_301 = symbols::sym_cnames(self->wire.sym);
+        why = w11_cnames_301->last_error();
+        if (why[0]) return (self)->ps_fail( why);
+        return -1;
+    }
+    return i;
+}
+
+pub int ps_add_trait( const char *name){
+    int i;
+    if (!strncmp(name, "__ct_", 5))
+        return (self)->ps_fail( "identifier '__ct_' is reserved for the compiler");
+        struct AliasTable *w11_aliases_143 = symbols::sym_aliases(self->wire.sym)->table;
+        
+    i = w11_aliases_143->add_trait(name);
+    struct CNameTable *w11_cnames_302 = symbols::sym_cnames(self->wire.sym);
+    if (i < 0) return (self)->ps_fail( w11_cnames_302->last_error());
+    return i;
+}
+
+pub int ps_method_trait( const char *stype, const char *method, char *tout, int tcap){
+    const char *why;
+    symbols::sym_scope(self->wire.sym)->errmsg = "";
+    struct ImportAliasTable *w11_imports_144 = symbols::sym_imports(self->wire.sym);
+    if (w11_imports_144->method_trait(stype, method, tout, (int)tcap) != 0) {
+    struct CNameTable *w11_cnames_303 = symbols::sym_cnames(self->wire.sym);
+        why = w11_cnames_303->last_error();
+        if (why[0]) return (self)->ps_fail( why);
+        return -1;
+    }
+    return 0;
+}
+
+pub const char * ps_method_trait_amb_text( const char *stype, const char *method, const char *first){
+    struct ImportAliasTable *w11_imports_145 = symbols::sym_imports(self->wire.sym);
+    return w11_imports_145->method_trait_amb_text(stype, method, first);
+}
+
+pub int ps_method_trait_amb( const char *stype, const char *method, const char *first, char *other, int ocap){
+    const char *why;
+    symbols::sym_scope(self->wire.sym)->errmsg = "";
+    struct ImportAliasTable *w11_imports_146 = symbols::sym_imports(self->wire.sym);
+    if (w11_imports_146->method_trait_amb(stype, method, first, other, (int)ocap) != 0) {
+    struct CNameTable *w11_cnames_304 = symbols::sym_cnames(self->wire.sym);
+        why = w11_cnames_304->last_error();
+        if (why[0]) return (self)->ps_fail( why);
+        return -1;
+    }
+    return 0;
+}
+
+pub int ps_arity_warn( struct Pos srcpos, const char *callee, const char *msg){
+    (void)self;
+    return diag::ct_arity_warn(srcpos, callee, msg, ps_path());
+}
+
+pub int ps_type_warn( struct Pos srcpos, const char *callee, const char *msg){
+    (void)self;
+    return diag::ct_type_warn(srcpos, callee, msg, ps_path());
+}
+
+pub int ps_amb_warn( struct Pos srcpos, const char *method, const char *msg){
+    (void)self;
+    return diag::ct_amb_warn(srcpos, method, msg, ps_path());
+}
+
+pub const char * ps_ns_decl_text( const char *name){
+    struct BareTable *w11_bares_32 = symbols::sym_bares(self->wire.sym);
+    const char *q = w11_bares_32->ns_decl_text(name);
+    if (!q) (self)->ps_fail( "out of memory");
+    return q;
+}
+
+pub int ps_ns_decl_name( const char *name, char *out, int cap){
+    struct BareTable *w11_bares_33 = symbols::sym_bares(self->wire.sym);
+    struct CNameTable *w11_cnames_305 = symbols::sym_cnames(self->wire.sym);
+    if (w11_bares_33->ns_decl_name(name, out, (int)cap) != 0)
+        return (self)->ps_fail( w11_cnames_305->last_error());
+    return 0;
+}
+
+pub int ps_resolve_type( const char *name, char *out, int cap){
+    struct BareTable *w11_bares_34 = symbols::sym_bares(self->wire.sym);
+    struct CNameTable *w11_cnames_306 = symbols::sym_cnames(self->wire.sym);
+    if (w11_bares_34->resolve_type(name, out, (int)cap) != 0)
+        return (self)->ps_fail( w11_cnames_306->last_error());
+    return 0;
+}
+
+pub int ps_is_iface_type( const char *type, char *tout, int tcap){
+    (void)self;
+    return ps_tc_is_iface_type(type, tout, (int)tcap);
+}
+
+pub int ps_iface_ref_type( const char *type, char *tout, int tcap, int *is_ptr){
+    (void)self;
+    return ps_tc_iface_ref_type(type, tout, (int)tcap, is_ptr);
+}
+
+pub int ps_is_iface_type_text( const char *type, const char **tout){
+    (void)self;
+    return ps_tc_is_iface_type_text(type, tout);
+}
+
+pub int ps_iface_ref_type_text( const char *type, const char **tout, int *is_ptr){
+    (void)self;
+    return ps_tc_iface_ref_type_text(type, tout, is_ptr);
+}
+
+pub int ps_adopt_use( const char *name, const char *trait){
+    int si, k;
+    if (!self->wire.sym || !trait[0]) return 0;
+    struct AdtTable *w11_adt_147 = symbols::sym_adt(self->wire.sym);
+    si = w11_adt_147->find_struct(name);
+    if (si < 0) return 0;
+    for (k = 0; k < w11_adt_147->struct_at(si)->nuse; k++)
+        if (strcmp(w11_adt_147->struct_at(si)->use[k], trait) == 0) return 0;
+    if (w11_adt_147->struct_at(si)->nuse >= 64) return 0;
+    w11_adt_147->struct_at(si)->use[w11_adt_147->struct_at(si)->nuse] =
+        source::ct_intern(trait);
+    if (!w11_adt_147->struct_at(si)->use[w11_adt_147->struct_at(si)->nuse])
+        return (self)->ps_fail( "out of memory");
+    w11_adt_147->struct_at(si)->nuse++;
+    return 0;
+}
+
+pub int ps_expr_type( int n, char *out, int cap){
+    (void)self;
+    return ps_tc_expr_type(n, out, (int)cap);
+}
+
+pub int ps_expr_ctype( int n, char *out, int cap){
+    (void)self;
+    return ps_tc_expr_ctype(n, out, cap);
+}
+
+pub int ps_expr_type_text( int n, const char **out){
+    (void)self;
+    return ps_tc_expr_type_text(n, out);
+}
+
+pub int ps_expr_ctype_text( int n, const char **out){
+    (void)self;
+    return ps_tc_expr_ctype_text(n, out);
+}
+
+pub int ps_maybe_box( int n, const char *trait, int addr){
+    const char *why;
+    int bnode;
+    char msg[MAX_TEXT * 2];
+    /* P-7.2 (P-4.1): an interface slot owns the concrete value it boxes;
+       a slice is a non-owning view and cannot be stored there. The
+       declaration / assignment sites also check with their own accurate
+       positions; this central guard covers the remaining boxing paths
+       (arguments, returns, container elements). */
+    if ((self)->ps_expr_is_slice( n)) {
+        snprintf(msg, sizeof msg,
+                 "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view",
+                 trait);
+        return diag::ct_sem_error(source::pos_new((*self->wire.arena->node(n)).line, (*self->wire.arena->node(n)).num > 0
+                                            ? (*self->wire.arena->node(n)).num : 1),
+                                        msg, ps_path());
+    }
+    ps_tc_clear_error();
+    bnode = ps_tc_maybe_box(n, trait, addr);
+    if (bnode < 0) {
+        why = ps_tc_last_error();
+        if (why[0]) return (self)->ps_fail( why);
+        return -1;
+    }
+    return bnode;
+}
+
+pub int ps_rewrite_init_text( const char *stype, const char *raw, char **out, int *ocap){
+    const char *why;
+    ps_tc_clear_error();
+    if (ps_tc_rewrite_init_text(stype, raw, out, ocap) != 0) {
+        why = ps_tc_last_error();
+        if (why[0]) return (self)->ps_fail( why);
+        return -1;
+    }
+    return 0;
+}
+
+pub int ps_skip_body(){
+    int depth;
+    (void)self;
+    if (self->wire.stream.peek() != T_PUNCT || !self->wire.stream.tok_is("{"))
+        return (self)->ps_fail( "expected '{'");
+    depth = 0;
+    while (self->wire.stream.peek() != T_EOF) {
+        if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("{")) {
+            depth++;
+        } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}")) {
+            depth--;
+            if (depth == 0) {
+                (self)->ps_lex_next();
+                return 0;
+            }
+        }
+        (self)->ps_lex_next();
+    }
+    return (self)->ps_fail( "unterminated body");
+}
+
+pub int ps_ensure_raw( int need){
+    int cap;
+    char *grown;
+    (void)self;
+    if (need <= self->flags.rawcap) return 0;
+    cap = self->flags.rawcap > 0 ? self->flags.rawcap : MAX_RAW_INIT;
+    while (cap < need && cap < CAP_LIMIT) cap *= 2;
+    if (cap > CAP_LIMIT) cap = CAP_LIMIT;
+    if (need > cap) return (self)->ps_fail( "out of memory");
+    grown = (char *)realloc(self->flags.raw, (size_t)cap);
+    if (!grown) return (self)->ps_fail( "out of memory");
+    memset(grown + self->flags.rawcap, 0, (size_t)(cap - self->flags.rawcap));
+    self->flags.raw = grown;
+    self->flags.rawcap = cap;
+    return 0;
+}
+
+pub int ps_init_raw( char **out){
+    int depth, n, c;
+    (void)self;
+
+    n = 0;
+    if ((self)->ps_ensure_raw( n + 2) != 0) return -1;
+    self->flags.raw[n] = '{';
+    n++;
+    depth = 1;
+    while (self->wire.stream.src()[self->wire.stream.pos()] && depth > 0) {
+        c = (unsigned char)self->wire.stream.src()[self->wire.stream.pos()];
+        if (c == '"') {
+            if ((self)->ps_ensure_raw( n + 2) != 0) return -1;
+            self->flags.raw[n] = '"';
+            n++;
+            self->wire.stream.set_pos(self->wire.stream.pos() + 1);
+            while (self->wire.stream.src()[self->wire.stream.pos()] && self->wire.stream.src()[self->wire.stream.pos()] != '"') {
+                if (self->wire.stream.src()[self->wire.stream.pos()] == '\\' && self->wire.stream.src()[self->wire.stream.pos() + 1]) {
+                    if ((self)->ps_ensure_raw( n + 3) != 0) return -1;
+                    self->flags.raw[n] = self->wire.stream.src()[self->wire.stream.pos()];
+                    n++;
+                    self->wire.stream.set_pos(self->wire.stream.pos() + 1);
+                }
+                if ((self)->ps_ensure_raw( n + 2) != 0) return -1;
+                self->flags.raw[n] = self->wire.stream.src()[self->wire.stream.pos()];
+                n++;
+                self->wire.stream.set_pos(self->wire.stream.pos() + 1);
+            }
+            if (self->wire.stream.src()[self->wire.stream.pos()] == '"') {
+                if ((self)->ps_ensure_raw( n + 2) != 0) return -1;
+                self->flags.raw[n] = '"';
+                n++;
+                self->wire.stream.set_pos(self->wire.stream.pos() + 1);
+            }
+            continue;
+        }
+        if (c == '{') depth++;
+        else if (c == '}') depth--;
+        if ((self)->ps_ensure_raw( n + 2) != 0) return -1;
+        self->flags.raw[n] = (char)c;
+        n++;
+        self->wire.stream.set_pos(self->wire.stream.pos() + 1);
+    }
+    if (depth != 0) return (self)->ps_fail( "unterminated initializer");
+    self->flags.raw[n] = 0;
+    (self)->ps_lex_next();
+    *out = self->flags.raw;
+    return 0;
+}
+
+pub int ps_raw_method_call_n( const char *s, int n){
+    int i;
+    int quote;
+
+    (void)self;
+
+    quote = 0;
+    for (i = 0; i < n && s[i]; i++) {
+        int c = (int)(unsigned char)s[i];
+        if (quote) {
+            if (c == '\\' && i + 1 < n && s[i + 1]) { i++; continue; }
+            if (c == quote) quote = 0;
+            continue;
+        }
+        if (c == '"' || c == '\'') { quote = c; continue; }
+        if (c == '/' && i + 1 < n && s[i + 1] == '/') {
+            while (i < n && s[i] && s[i] != '\n') i++;
+            continue;
+        }
+        if (c == '/' && i + 1 < n && s[i + 1] == '*') {
+            i += 2;
+            while (i < n && s[i]
+                   && !(s[i] == '*' && i + 1 < n && s[i + 1] == '/'))
+                i++;
+            if (i >= n || !s[i]) break;
+            i++;
+            continue;
+        }
+        if (c == '.') {
+            int j = i + 1;
+            if (!((s[j] >= 'A' && s[j] <= 'Z') || (s[j] >= 'a' && s[j] <= 'z')
+                  || s[j] == '_'))
+                continue;
+            while ((s[j] >= 'A' && s[j] <= 'Z') || (s[j] >= 'a' && s[j] <= 'z')
+                   || (s[j] >= '0' && s[j] <= '9') || s[j] == '_')
+                j++;
+            while (s[j] == ' ' || s[j] == '\t') j++;
+            if (s[j] == '(' || (s[j] == ':' && s[j + 1] == ':')) return 1;
+        }
+    }
+    return 0;
+}
+
+pub int ps_raw_method_call( const char *s){
+    (void)self;
+    return (self)->ps_raw_method_call_n( s, (int)strlen(s));
+}
+
+pub int ps_skip_after_error(){
+    (void)self;
+    while (self->wire.stream.peek() != T_EOF) {
+        if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}")) {
+            (self)->ps_lex_next();
+            return 0;
+        }
+        (self)->ps_lex_next();
+        if (self->wire.stream.bol()) return 0;
+    }
+    return 0;
+}
+
+pub int ps_mark_owned( int n, int line){
+    if (ps_mem_mark_owned(n, line) != 0)
+        return (self)->ps_fail( ps_mem_last_error());
+    return 0;
+}
+
+pub int ps_leak_decl( int n){
+    struct ct_PsLeakHooks *h = g_sem->leak;
+    (void)self;
+    return h->leak_decl(h->env, n);
+}
+
+pub int ps_leak_scope( int from, int to){
+    struct ct_PsLeakHooks *h = g_sem->leak;
+    if (h->leak_scope(h->env, from, to) != 0)
+        return (self)->ps_fail( ps_mem_last_error());
+    return 0;
+}
+
+pub int ps_leak_assign( int n){
+    struct ct_PsLeakHooks *h = g_sem->leak;
+    (void)self;
+    return h->leak_assign(h->env, n);
+}
+
+pub int ps_leak_return( int ret, int conditional, int line){
+    if (ps_mem_leak_return(ret, conditional, line) != 0)
+        return (self)->ps_fail( ps_mem_last_error());
+    return 0;
+}
+
+pub int ps_leak_delete( int e){
+    (void)self;
+    return ps_mem_leak_delete(e);
+}
+
+pub const char * ps_last_error(){
+    (void)self;
+    return self->diag.errmsg ? self->diag.errmsg : "";
+}
+
+pub void ps_map_sig_begin( int is_map){
+    (void)self;
+    (void)is_map;
+    self->flags.map_sig = 0;
+    self->flags.map_headers.clear();
+}
+
+pub void ps_map_include( const char *line){
+    const char *p;
+    const char *b;
+    const char *h;
+    char close;
+    char hdr[64];
+    int n, i;
+    (void)self;
+
+    p = line;
+    while (*p == ' ' || *p == '\t') p++;
+    if (strncmp(p, "#include", 8) != 0) return;
+    p += 8;
+    while (*p == ' ' || *p == '\t') p++;
+    if (*p != '<' && *p != '"') return;
+    close = (*p == '<') ? '>' : '"';
+    b = ++p;
+    while (*p && *p != close) p++;
+    n = (int)(p - b);
+    if (n <= 0 || n >= (int)sizeof hdr) return;
+    memcpy(hdr, b, (size_t)n);
+    hdr[n] = 0;
+    for (i = 0; i < self->flags.map_headers.len(); i++)
+        if (strcmp(self->flags.map_headers.get(i), hdr) == 0) return;
+    if (self->flags.map_headers.len() >= 16) return;
+    h = source::ct_internf("%s", hdr);
+    if (h) self->flags.map_headers.push((char *)h);
+}
+}
+
+
+
+
+
+
 
 /* R6-revdep-2: the unit path is pure data, not a field of the memory session.
    The driver sets the same spelling it gives `semantics::mem_set_path`; every
    diagnostic read in the grammar goes through this one accessor. */
 static const char *g_unit_path = "";
-
-pub const char *ps_path(void);
 const char *ps_path(void)
 {
     return g_unit_path;
@@ -257,8 +1382,6 @@ void ps_set_path(const char *path)
     g_unit_path = path ? path : "";
 }
 
-static struct ct_PsSem *g_sem;
-
 /* Binds the table `semantics/ParseEntry.h.ct` fills. Called once from the
    composition root, before any parse. */
 pub void ps_bind_sem(struct ct_PsSem *sem);
@@ -266,17 +1389,11 @@ void ps_bind_sem(struct ct_PsSem *sem)
 {
     g_sem = sem;
 }
-
-/* The wrappers below keep the call sites free of the entry shape: every
-   grammar unit names a `ps_*` primitive, and only this unit knows the table. */
-pub int ps_mem_nowner(void);
 int ps_mem_nowner(void)
 {
     struct ct_PsOwnHooks *h = g_sem->own;
     return h->nowner(h->env);
 }
-
-pub void ps_mem_set_nowner(int v);
 void ps_mem_set_nowner(int v)
 {
     struct ct_PsMemProbe *h = g_sem->probe;
@@ -324,29 +1441,21 @@ void ps_mem_set_own_var(int i, int v)
     struct ct_PsOwnHooks *h = g_sem->own;
     h->set_own_var(h->env, i, v);
 }
-
-pub int ps_mem_own_base(int i);
 int ps_mem_own_base(int i)
 {
     struct ct_PsOwnHooks *h = g_sem->own;
     return h->own_base(h->env, i);
 }
-
-pub void ps_mem_set_own_base(int i, int v);
 void ps_mem_set_own_base(int i, int v)
 {
     struct ct_PsOwnHooks *h = g_sem->own;
     h->set_own_base(h->env, i, v);
 }
-
-pub int ps_mem_own_reserve(int n);
 int ps_mem_own_reserve(int n)
 {
     struct ct_PsOwnHooks *h = g_sem->own;
     return h->own_reserve(h->env, n);
 }
-
-pub int ps_mem_mark_owned(int n, int line);
 int ps_mem_mark_owned(int n, int line)
 {
     struct ct_PsOwnHooks *h = g_sem->own;
@@ -422,8 +1531,6 @@ int ps_mem_fail(const char *msg)
     struct ct_PsMemProbe *h = g_sem->probe;
     return h->fail(h->env, msg);
 }
-
-pub const char *ps_mem_last_error(void);
 const char *ps_mem_last_error(void)
 {
     struct ct_PsMemProbe *h = g_sem->probe;
@@ -443,85 +1550,61 @@ int ps_mem_expr_returns(int e, const char *name)
     struct ct_PsMemProbe *h = g_sem->probe;
     return h->expr_returns(h->env, e, name);
 }
-
-pub int ps_mem_leak_return(int ret, int conditional, int line);
 int ps_mem_leak_return(int ret, int conditional, int line)
 {
     struct ct_PsMemProbe *h = g_sem->probe;
     return h->leak_return(h->env, ret, conditional, line);
 }
-
-pub int ps_mem_leak_delete(int e);
 int ps_mem_leak_delete(int e)
 {
     struct ct_PsMemProbe *h = g_sem->probe;
     return h->leak_delete(h->env, e);
 }
-
-pub int ps_tc_expr_type_text(int n, const char **out);
 int ps_tc_expr_type_text(int n, const char **out)
 {
     struct ct_PsTyHooks *h = g_sem->ty;
     return h->expr_type_text(h->env, n, out);
 }
-
-pub int ps_tc_expr_type(int n, char *out, int cap);
 int ps_tc_expr_type(int n, char *out, int cap)
 {
     struct ct_PsTyHooks *h = g_sem->ty;
     return h->expr_type(h->env, n, out, cap);
 }
-
-pub int ps_tc_expr_ctype(int n, char *out, int cap);
 int ps_tc_expr_ctype(int n, char *out, int cap)
 {
     struct ct_PsTyHooks *h = g_sem->ty;
     return h->expr_ctype(h->env, n, out, cap);
 }
-
-pub int ps_tc_expr_ctype_text(int n, const char **out);
 int ps_tc_expr_ctype_text(int n, const char **out)
 {
     struct ct_PsTyHooks *h = g_sem->ty;
     return h->expr_ctype_text(h->env, n, out);
 }
-
-pub int ps_tc_is_iface_type(const char *type, char *tout, int tcap);
 int ps_tc_is_iface_type(const char *type, char *tout, int tcap)
 {
     struct ct_PsTyHooks *h = g_sem->ty;
     return h->is_iface_type(h->env, type, tout, tcap);
 }
-
-pub int ps_tc_is_iface_type_text(const char *type, const char **tout);
 int ps_tc_is_iface_type_text(const char *type, const char **tout)
 {
     struct ct_PsTyHooks *h = g_sem->ty;
     return h->is_iface_type_text(h->env, type, tout);
 }
-
-pub int ps_tc_iface_ref_type(const char *type, char *tout, int tcap, int *is_ptr);
 int ps_tc_iface_ref_type(const char *type, char *tout, int tcap, int *is_ptr)
 {
     struct ct_PsTyHooks *h = g_sem->ty;
     return h->iface_ref_type(h->env, type, tout, tcap, is_ptr);
 }
-
-pub int ps_tc_iface_ref_type_text(const char *type, const char **tout, int *is_ptr);
 int ps_tc_iface_ref_type_text(const char *type, const char **tout, int *is_ptr)
 {
     struct ct_PsTyHooks *h = g_sem->ty;
     return h->iface_ref_type_text(h->env, type, tout, is_ptr);
 }
-
-pub int ps_tc_maybe_box(int n, const char *trait, int addr);
 int ps_tc_maybe_box(int n, const char *trait, int addr)
 {
     struct ct_PsTyExtra *h = g_sem->extra;
     return h->maybe_box(h->env, n, trait, addr);
 }
-
-pub const char *ps_tc_last_error(void);
 const char *ps_tc_last_error(void)
 {
     struct ct_PsTyExtra *h = g_sem->extra;
@@ -534,15 +1617,11 @@ const char *ps_tc_inst_method_ret_text(const char *ibase, const char *fname)
     struct ct_PsTyExtra *h = g_sem->extra;
     return h->inst_method_ret_text(h->env, ibase, fname);
 }
-
-pub int ps_tc_rewrite_init_text(const char *stype, const char *raw, char **out, int *ocap);
 int ps_tc_rewrite_init_text(const char *stype, const char *raw, char **out, int *ocap)
 {
     struct ct_PsTyExtra *h = g_sem->extra;
     return h->rewrite_init_text(h->env, stype, raw, out, ocap);
 }
-
-pub void ps_tc_clear_error(void);
 void ps_tc_clear_error(void)
 {
     struct ct_PsTyExtra *h = g_sem->extra;
@@ -577,42 +1656,10 @@ const char *ps_ct_trait_slot_suffix(int ti, int mi)
     return h->trait_slot_suffix(h->env, ti, mi);
 }
 
-pub void ps_set_builtin_map_used(struct ParseSupport *self, int v)
-{
-    self->flags.builtin_map_used = v;
-}
-
-pub void ps_set_has_agginit(struct ParseSupport *self, int v)
-{
-    self->flags.has_agginit = v;
-}
-
-pub void ps_set_has_stmt_expr(struct ParseSupport *self, int v)
-{
-    self->flags.has_stmt_expr = v;
-}
-
-pub void ps_set_map_sig(struct ParseSupport *self, int v)
-{
-    self->flags.map_sig = v;
-}
-
-pub void * ps_ty(struct ParseSupport *self)
-{
-    return self->wire.sem ? self->wire.sem->ty->env : 0;
-}
-
-pub struct ParseSupport *parse_support_get(void);
 
 
-/* LANG-10 7b: the JSON string escaper (defined after the impl). */
-static void put_json_parse(FILE *f, const char *s);
 
-/* SEC-22/F19a: names the language accepts but the generated C cannot. They are
-   C keywords or standard header macros, so `int inline;` / `int NULL;` is
-   emitted verbatim and cc rejects it (or the macro rewrites the declaration).
-   The check is at the declaration site, where the name is introduced. */
-pub int name_c_reserved(const char *s);
+
 int name_c_reserved(const char *s)
 {
     static const char *const bad[] = {
@@ -646,60 +1693,6 @@ static const char *opaque_type_base(const char *t)
     else if (strncmp(b, "const ", 6) == 0) return opaque_type_base(b + 6);
     return b;
 }
-
-/* 1 when `type` is used by value and names an opaque exported type. The walk
-   descends into a by-value generic instance's arguments (`Option<Conn>` is a
-   by-value `Conn` too); a pointer/array/function-pointer spelling is only a
-   tag reference. `*name` receives the offending C tag. */
-static int opaque_value_type(struct ParseSupport *self, const char *type,
-                             int depth, const char **name)
-{
-    const char *b;
-    int jj, si, k, n, tn, tmpl;
-    struct StructInst *ins;
-    struct StructTmpl *tps;
-    struct StructDef *sd;
-
-    if (!type || !type[0] || depth > 16) return 0;
-    if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
-    b = opaque_type_base(type);
-    jj = symbols::sym_adt(self->wire.sym)->regs->inst.ct_inst_find(b);
-    if (jj >= 0) {
-        ins = symbols::sym_adt(self->wire.sym)->regs->inst.ct_insts(&n);
-        if (!ins) return 0;
-        for (k = 0; k < ins[jj].nargs; k++)
-            if (opaque_value_type(self, ins[jj].ctype[k], depth + 1, name)) return 1;
-        tmpl = ins[jj].tmpl_row;
-        tps = symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpls(&tn);
-        if (!tps || tmpl < 0 || tmpl >= tn || !tps[tmpl].is_pub) return 0;
-        struct AdtTable *w11_adt_137 = symbols::sym_adt(self->wire.sym);
-        si = w11_adt_137->find_struct(ins[jj].name);
-        if (si < 0) return 0;
-        if (!w11_adt_137->struct_mixed_vis(si)) return 0;
-        if (tps[tmpl].owner != symbols::sym_scope(self->wire.sym)->cur_unit) return 1;
-        if (!symbols::sym_scope(self->wire.sym)->cur_unit_is_hdr) return 0;
-        *name = ins[jj].name;
-        return 1;
-    }
-    struct AdtTable *w11_adt_139 = symbols::sym_adt(self->wire.sym);
-    si = w11_adt_139->find_struct(b);
-    if (si < 0) return 0;
-    if (!w11_adt_139->struct_mixed_vis(si)) return 0;
-    sd = w11_adt_139->struct_at(si);
-    if (!sd || !sd->is_pub) return 0;
-    if (sd->owner != symbols::sym_scope(self->wire.sym)->cur_unit) {
-        *name = sd->name;
-        return 1;
-    }
-    if (!symbols::sym_scope(self->wire.sym)->cur_unit_is_hdr) return 0;
-    *name = sd->name;
-    return 1;
-}
-
-pub int ps_str_escape_class_at(struct ParseSupport *self, int e, int depth);
-pub int ps_iface_src_local(struct ParseSupport *self, int e, int *vi);
-pub int ps_fail(struct ParseSupport *self, const char *msg);
-pub void ps_lex_next(struct ParseSupport *self);
 
 impl SupportOps for ParseSupport {
     /* The one host method kept on the type: `ps_note_slice` delegates here. */
@@ -917,166 +1910,62 @@ impl SupportOps for ParseSupport {
 
 
 
-}
+    /* The generic-argument walk, kept on the trait so it can recurse. */
+    int opaque_value_type(const char *type, int depth, const char **name)
+    {
+        const char *b;
+        int jj, si, k, n, tn, tmpl;
+        struct StructInst *ins;
+        struct StructTmpl *tps;
+        struct StructDef *sd;
 
-/* LANG-10 7b: the JSON escaping the diagnostic store already uses, kept local
-   because `Diag::put_json` is a method of another unit. */
-static void put_json_parse(FILE *f, const char *s)
-{
-    for (; *s; s++) {
-        if (*s == '"' || *s == '\\') {
-            fputc('\\', f);
-            fputc(*s, f);
-        } else if (*s == '\n') {
-            fputs("\\n", f);
-        } else if (*s == '\t') {
-            fputs("\\t", f);
-        } else if ((unsigned char)*s < 0x20) {
-            fputc('?', f);
-        } else {
-            fputc(*s, f);
-        }
-    }
-}
-
-/* The instance lives after the impl: its vptr initialisers need the vtable
-   the emitter places with the impl. */
-static struct ParseSupport g_support;
-
-struct ParseSupport *parse_support_get(void)
-{
-    return &g_support;
-}
-
-
-/* R6-types (D-050): the support entries are free ps_* functions now; the
-   ParseSupport host keeps no methods. These prototypes are the unit-local
-   surface the bodies below call. */
-pub int ps_opaque_value_check(struct ParseSupport *self, const char *type, struct Pos srcpos)
-{
-    const char *name = "";
-    if (!opaque_value_type(self, type, 0, &name)) return 0;
-    return diag::ct_sem_error(source::pos_new(srcpos.line < 1 ? 1 : srcpos.line, srcpos.col < 1 ? 1 : srcpos.col),
-        source::ct_scratch_fmt(
-            "opaque type '%s' cannot be used by value; use a pointer (D-037)",
-            name && name[0] ? name : "?"),
-        ps_path());
-}
-
-pub int ps_decl_name_check(struct ParseSupport *self, const char *name)
-{
-    if (!name || !name[0]) return 0;
-    if (!strncmp(name, "__ct_", 5))
-        return ps_fail(self, "identifier '__ct_' is reserved for the compiler");
-    if (name_c_reserved(name))
-        return ps_fail(self, "identifier is a C keyword or standard macro; rename it");
-    if ((name[0] == '_' && name[1] == '_')
-        || (name[0] == '_' && name[1] >= 'A' && name[1] <= 'Z')) {
-        int line = self->wire.lex ? self->wire.stream.line() : 1;
-        int col = self->wire.lex ? (self->wire.stream.tokstart() - self->wire.stream.lstart() + 1) : 0;
-        if (diag::ct_name_warn(source::pos_new(line, col),
-                source::ct_internf(
-                    "declaration name '%s' is reserved for the C implementation",
-                    name),
-                ps_path()) != 0)
-            return ps_fail(self, "too many warnings");
-    }
-    return 0;
-}
-
-pub int ps_claim_type_name(struct ParseSupport *self, const char *name, const char *qname, int space)
-{
-    const char *src;
-    if (!qname || !qname[0]) return 0;
-    struct CNameTable *w11_cnames_271 = symbols::sym_cnames(self->wire.sym);
-    src = w11_cnames_271->cname_src(name);
-    if (!src) return ps_fail(self, "out of memory");
-    if (w11_cnames_271->cname_claim(qname, src, ps_path(),
-                               self->wire.lex ? self->wire.stream.line() : 0, space, 1) != 0)
-        return ps_fail(self, w11_cnames_271->last_error());
-    return 0;
-}
-
-pub int ps_claim_value_name(struct ParseSupport *self, const char *name, const char *cname, int is_static)
-{
-    const char *src;
-    if (!cname || !cname[0]) return 0;
-    struct CNameTable *w11_cnames_273 = symbols::sym_cnames(self->wire.sym);
-    src = w11_cnames_273->cname_src(name);
-    if (!src) return ps_fail(self, "out of memory");
-    if (w11_cnames_273->cname_claim(cname, src, ps_path(),
-                               self->wire.lex ? self->wire.stream.line() : 0, 0,
-                               is_static ? 1 : 0) != 0)
-        return ps_fail(self, w11_cnames_273->last_error());
-    return 0;
-}
-
-pub int ps_new_node(struct ParseSupport *self, int kind)
-{
-    int n = self->wire.arena->make_node(kind, self->wire.stream.line());
-    if (n < 0) return ps_fail(self, "too many AST nodes");
-    return n;
-}
-
-pub void ps_note_slice(struct ParseSupport *self)
-{
-    self->note_slice();
-}
-
-pub int ps_expr_is_slice(struct ParseSupport *self, int n)
-{
-    int vi;
-    const char *rt;
-    if (n < 0) return 0;
-    if ((*self->wire.arena->node(n)).kind == N_VAR) {
-    struct ParseCtx *w11_ctx_275 = symbols::sym_ctx(self->wire.sym);
-        vi = w11_ctx_275->find_var((*self->wire.arena->node(n)).text2);
-        struct Scope *w11_scope_276 = symbols::sym_scope(self->wire.sym);
-        return vi >= 0 && w11_scope_276->var_at(vi)->is_slice;
-    }
-    if ((*self->wire.arena->node(n)).kind == N_SLICE_RANGE) return 1;
-    if ((*self->wire.arena->node(n)).kind == N_CALL) {
-        if (ps_tc_expr_type_text(n, &rt) == 0
-            && strcmp(rt, "struct _ct_slice") == 0)
+        if (!type || !type[0] || depth > 16) return 0;
+        if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
+        b = opaque_type_base(type);
+        jj = symbols::sym_adt(self->wire.sym)->regs->inst.ct_inst_find(b);
+        if (jj >= 0) {
+            ins = symbols::sym_adt(self->wire.sym)->regs->inst.ct_insts(&n);
+            if (!ins) return 0;
+            for (k = 0; k < ins[jj].nargs; k++)
+                if (self->opaque_value_type(ins[jj].ctype[k], depth + 1, name)) return 1;
+            tmpl = ins[jj].tmpl_row;
+            tps = symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpls(&tn);
+            if (!tps || tmpl < 0 || tmpl >= tn || !tps[tmpl].is_pub) return 0;
+            struct AdtTable *w11_adt_137 = symbols::sym_adt(self->wire.sym);
+            si = w11_adt_137->find_struct(ins[jj].name);
+            if (si < 0) return 0;
+            if (!w11_adt_137->struct_mixed_vis(si)) return 0;
+            if (tps[tmpl].owner != symbols::sym_scope(self->wire.sym)->cur_unit) return 1;
+            if (!symbols::sym_scope(self->wire.sym)->cur_unit_is_hdr) return 0;
+            *name = ins[jj].name;
             return 1;
+        }
+        struct AdtTable *w11_adt_139 = symbols::sym_adt(self->wire.sym);
+        si = w11_adt_139->find_struct(b);
+        if (si < 0) return 0;
+        if (!w11_adt_139->struct_mixed_vis(si)) return 0;
+        sd = w11_adt_139->struct_at(si);
+        if (!sd || !sd->is_pub) return 0;
+        if (sd->owner != symbols::sym_scope(self->wire.sym)->cur_unit) {
+            *name = sd->name;
+            return 1;
+        }
+        if (!symbols::sym_scope(self->wire.sym)->cur_unit_is_hdr) return 0;
+        *name = sd->name;
+        return 1;
     }
-    return 0;
+
+    int ps_str_escape_class( int e){
+    return (self)->ps_str_escape_class_at( e, 0);
 }
 
-pub int ps_str_handle_kind(struct ParseSupport *self, const char *t)
-{
-    const char *b;
-    (void)self;
-    size_t n;
-
-    if (t == 0) return 0;
-    b = t;
-    if (strncmp(b, "const ", 6) == 0) b += 6;
-    if (strncmp(b, "struct ", 7) == 0) b += 7;
-    while (*b == ' ' || *b == '\t') b++;
-    n = strlen(b);
-    while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t')) n--;
-    if (n == 0 || b[n - 1] == '*' || b[n - 1] == ']') return 0;
-    if (n == 6 && strncmp(b, "String", 6) == 0) return 1;
-    if (n == 9 && strncmp(b, "U16String", 9) == 0) return 2;
-    if (n == 3 && strncmp(b, "Str", 3) == 0) return 3;
-    if (n == 6 && strncmp(b, "U16Str", 6) == 0) return 4;
-    return 0;
-}
-
-pub int ps_str_escape_class(struct ParseSupport *self, int e)
-{
-    return ps_str_escape_class_at(self, e, 0);
-}
-
-pub int ps_str_escape_class_at(struct ParseSupport *self, int e, int depth)
-{
+    int ps_str_escape_class_at( int e, int depth){
     const char *et = "";
     int k, vi, rk, r;
 
     if (e < 0 || depth > 8) return 0;
     if (ps_tc_expr_type_text(e, &et) != 0) return 0;
-    rk = ps_str_handle_kind(self, et);
+    rk = (self)->ps_str_handle_kind( et);
     if (rk != 3 && rk != 4) return 0;
     k = (*self->wire.arena->node(e)).kind;
     if (k == N_STR) return 0;          /* immortal literal view */
@@ -1096,9 +1985,9 @@ pub int ps_str_escape_class_at(struct ParseSupport *self, int e, int depth)
         r = (*self->wire.arena->node(e)).a;
         if (r < 0) return 0;
         if (ps_tc_expr_type_text(r, &et) != 0) return 0;
-        rk = ps_str_handle_kind(self, et);
+        rk = (self)->ps_str_handle_kind( et);
         if (rk == 3 || rk == 4)
-            return ps_str_escape_class_at(self, r, depth + 1);
+            return (self)->ps_str_escape_class_at( r, depth + 1);
         if (rk != 1 && rk != 2) return 0;
         if ((*self->wire.arena->node(r)).kind == N_STR) return 0;
         if ((*self->wire.arena->node(r)).kind == N_VAR) {
@@ -1123,64 +2012,16 @@ pub int ps_str_escape_class_at(struct ParseSupport *self, int e, int depth)
         return 2;
     }
     if (k == N_CALL && strcmp((*self->wire.arena->node(e)).text2, "str_slice") == 0)
-        return ps_str_escape_class_at(self, (*self->wire.arena->node(e)).a, depth + 1);
+        return (self)->ps_str_escape_class_at( (*self->wire.arena->node(e)).a, depth + 1);
     return 0;
 }
 
-pub int ps_str_store_warn(struct ParseSupport *self, int e, const char *type, struct Pos srcpos)
-{
-    char msg[MAX_TEXT * 2];
-    int hk = ps_str_handle_kind(self, type);
-
-    if (hk != 3 && hk != 4) return 0;
-    if (ps_str_escape_class(self, e) == 0) return 0;
-    snprintf(msg, sizeof msg,
-             "storing a non-immortal '%s' view; the owner must outlive the container",
-             hk == 4 ? "U16Str" : "Str");
-    return diag::ct_str_warn(srcpos, msg, ps_path());
-}
-
-pub int ps_allow_escape_marker(struct ParseSupport *self, int line)
-{
-    const char *p = self->wire.stream.src();
-    const char *end;
-    const char *m;
-    int ln = 1;
-    if (p == 0 || line <= 0) return 0;
-    while (*p) {
-        end = p;
-        while (*end && *end != '\n') end++;
-        if (ln == line) {
-            m = p;
-            while (m + 16 <= end) {
-                if (strncmp(m, "ct: allow-escape", 16) == 0) return 1;
-                m++;
-            }
-            return 0;
-        }
-        if (*end == 0) break;
-        p = end + 1;
-        ln++;
-    }
-    return 0;
-}
-
-pub int ps_var_scope_index(struct ParseSupport *self, int vi)
-{
-    int i;
-    struct Scope *w11_scope_283 = symbols::sym_scope(self->wire.sym);
-    for (i = symbols::sym_scope(self->wire.sym)->nscope - 1; i >= 0; i--)
-        if (w11_scope_283->scope_at(i) <= vi) return i;
-    return -1;
-}
-
-pub int ps_iface_src_local(struct ParseSupport *self, int e, int *vi)
-{
+    int ps_iface_src_local( int e, int *vi){
     int k;
     *vi = -1;
     if (e < 0) return 1;
     k = (*self->wire.arena->node(e)).kind;
-    if (k == N_ADDR) return ps_iface_src_local(self, (*self->wire.arena->node(e)).a, vi);
+    if (k == N_ADDR) return (self)->ps_iface_src_local( (*self->wire.arena->node(e)).a, vi);
     if (k != N_VAR) return 1;
     struct ParseCtx *w11_ctx_284 = symbols::sym_ctx(self->wire.sym);
     *vi = w11_ctx_284->find_var((*self->wire.arena->node(e)).text2);
@@ -1209,963 +2050,101 @@ pub int ps_iface_src_local(struct ParseSupport *self, int e, int *vi)
     }
     return 0;
 }
-
-pub int ps_iface_dst_class(struct ParseSupport *self, int lhs, int lhs_kind, int vi)
-{
-    int n = lhs;
-    int src_scope;
-    int dst_scope;
-    if (n < 0) return 0;
-    while (n >= 0) {
-        int k = (*self->wire.arena->node(n)).kind;
-        if (k == N_MEMBER || k == N_ARROW || k == N_INDEX
-            || k == N_SLICE_INDEX) {
-            n = (*self->wire.arena->node(n)).a;
-            continue;
-        }
-        break;
-    }
-    if (n < 0) return 1;
-    if ((*self->wire.arena->node(n)).kind == N_DEREF) return 1;
-    if ((*self->wire.arena->node(n)).kind != N_VAR)
-        return lhs_kind == N_DEREF ? 1 : 0;
-    {
-    struct ParseCtx *w11_ctx_286 = symbols::sym_ctx(self->wire.sym);
-        int di = w11_ctx_286->find_var((*self->wire.arena->node(n)).text2);
-        if (di < 0) return 0;
-        struct Scope *w11_scope_287 = symbols::sym_scope(self->wire.sym);
-        if (w11_scope_287->var_at(di)->is_global
-            || w11_scope_287->var_at(di)->is_static)
-            return 2;
-        if (w11_scope_287->var_at(di)->is_param
-            || w11_scope_287->var_at(di)->is_fnparam) {
-            struct Scope *w11_scope_289 = symbols::sym_scope(self->wire.sym);
-            if (w11_scope_289->var_at(di)->ref_param
-                || w11_scope_289->var_at(di)->out_param
-                || lhs_kind != N_VAR)
-                return 1;
-            return 0;
-        }
-        src_scope = ps_var_scope_index(self, vi);
-        dst_scope = ps_var_scope_index(self, di);
-        if (src_scope >= 0 && dst_scope >= 0 && src_scope > dst_scope)
-            return 3;
-        return 0;
-    }
 }
 
-pub int ps_iface_escape_warn(struct ParseSupport *self, int lhs, int lhs_kind, int rhs, struct Pos srcpos)
+/* LANG-10 7b: the JSON escaping the diagnostic store already uses, kept local
+   because `Diag::put_json` is a method of another unit. */
+static void put_json_parse(FILE *f, const char *s)
 {
-    int vi;
-    int cls;
-    int src;
-    const char *name;
-    if (ps_allow_escape_marker(self, srcpos.line)) return 0;
-    if (ps_iface_src_local(self, rhs, &vi) != 0) return 0;
-    src = (*self->wire.arena->node(rhs)).kind == N_ADDR
-          ? (*self->wire.arena->node(rhs)).a : rhs;
-    name = src >= 0 ? (*self->wire.arena->node(src)).text2 : "";
-    cls = ps_iface_dst_class(self, lhs, lhs_kind, vi);
-    if (cls == 0) return 0;
-    if (cls == 2)
-        return diag::ct_iface_warn(srcpos, source::ct_scratch_fmt(
-            "interface value of the local '%s' is stored in a global or static container; the local dies when the function returns, so the interface value borrows a dead object",
-            name), ps_path());
-    if (cls == 3)
-        return diag::ct_iface_warn(srcpos, source::ct_scratch_fmt(
-            "interface value of the local '%s' escapes its block into a container that outlives it; store a heap or static object instead",
-            name), ps_path());
-    return diag::ct_iface_warn(srcpos, source::ct_scratch_fmt(
-        "interface value of the local '%s' is stored where it outlives this frame; an interface value only borrows the object, it does not own it",
-        name), ps_path());
-}
-
-pub int ps_slice_brackets_ahead(struct ParseSupport *self, int *line, int *col)
-{
-    int sp, sbol, stok, sline, stokline, sstart, slstart, r;
-    long snum;
-    const char *stext_ptr; int stext_len;
-
-    if (!(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("[")))
-        return 0;
-    if (line) *line = self->wire.stream.line();
-    if (col) *col = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
-    sp = self->wire.stream.pos();
-    sbol = self->wire.stream.bol();
-    stok = self->wire.stream.peek();
-    snum = self->wire.stream.toknum();
-    sline = self->wire.stream.cur_line();
-    stokline = self->wire.stream.line();
-    sstart = self->wire.stream.tokstart();
-    slstart = self->wire.stream.lstart();
-    stext_ptr = self->wire.stream.text_ptr(); stext_len = self->wire.stream.text_len();
-    ps_lex_next(self);
-    r = (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("]"));
-    self->wire.stream.set_pos(sp);
-    self->wire.stream.set_bol(sbol);
-    self->wire.stream.set_tok(stok);
-    self->wire.stream.set_toknum(snum);
-    self->wire.stream.set_line(sline);
-    self->wire.stream.set_tokline(stokline);
-    self->wire.stream.set_tokstart(sstart);
-    self->wire.stream.set_lstart(slstart);
-    self->wire.stream.set_tokstr_ptr(stext_ptr); self->wire.stream.set_tokstr_len(stext_len);
-    return r;
-}
-
-pub int ps_fail(struct ParseSupport *self, const char *msg)
-{
-    /* LANG-8: C's lexer reads `5.` as a float literal, so `5.foo()` leaves
-       `foo` as the next token with no suffix `.` left for the parser. The
-       generic `unexpected token` hides that cause; name it and give the
-       one-character workaround. Only the adjacent spelling is rewritten --
-       `5. foo` already has a separator and is judged on its own. */
-    if (strcmp(msg, "unexpected token") == 0 && self->wire.stream.peek() == T_ID) {
-        const char *src = self->wire.stream.src();
-        int n = self->wire.stream.tokstart();
-        int d = -1;
-        /* `5.foo` leaves `foo`, but `5.f` is already a suffixed float and
-           leaves `oo`; accept the optional float suffix before matching the
-           `.` that the numeric scanner consumed. */
-        if (src && n >= 2 && src[n - 1] == '.'
-            && src[n - 2] >= '0' && src[n - 2] <= '9')
-            d = n - 2;
-        else if (src && n >= 3
-                 && (src[n - 1] == 'f' || src[n - 1] == 'F'
-                     || src[n - 1] == 'l' || src[n - 1] == 'L')
-                 && src[n - 2] == '.'
-                 && src[n - 3] >= '0' && src[n - 3] <= '9')
-            d = n - 3;
-        if (d >= 0)
-            msg = "a numeric literal followed by '.' is a float; add a space for a method call";
-    }
-    (void)self;
-    if (!self->diag.errmsg || !self->diag.errmsg[0]) {
-        const char *recorded = source::ct_internf("%s", msg);
-        if (!recorded) return -1;
-        self->diag.errmsg = recorded;
-        self->diag.errfile[0] = 0;
-        if (ps_path()) snprintf(self->diag.errfile, sizeof self->diag.errfile, "%s", ps_path());
-        self->diag.errline = self->wire.stream.line();
-        self->diag.errcol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
-        /* at EOF the cursor's start is not on the line it reports */
-        if (self->diag.errcol < 1) self->diag.errcol = 1;
-        snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
-                 diag::ct_diag_code_for_error(self->diag.errmsg));
-        if (!self->diag.errcode[0]) snprintf(self->diag.errcode, sizeof self->diag.errcode, "E-PARSE-999");
-    }
-    return -1;
-}
-
-pub int ps_fail_at(struct ParseSupport *self, int line, const char *msg)
-{
-    (void)self;
-    if (!self->diag.errmsg || !self->diag.errmsg[0]) {
-        const char *recorded = source::ct_internf("%s", msg);
-        if (!recorded) return -1;
-        self->diag.errmsg = recorded;
-        self->diag.errfile[0] = 0;
-        if (ps_path()) snprintf(self->diag.errfile, sizeof self->diag.errfile, "%s", ps_path());
-        self->diag.errline = line;
-        self->diag.errcol = 1;
-        snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
-                 diag::ct_diag_code_for_error(self->diag.errmsg));
-        if (!self->diag.errcode[0]) snprintf(self->diag.errcode, sizeof self->diag.errcode, "E-PARSE-999");
-    }
-    return -1;
-}
-
-pub int ps_fail_at_col(struct ParseSupport *self, struct Pos srcpos, const char *msg)
-{
-    (void)self;
-    if (srcpos.col < 1) return ps_fail_at(self, srcpos.line, msg);
-    if (!self->diag.errmsg || !self->diag.errmsg[0]) {
-        const char *recorded = source::ct_internf("%s", msg);
-        if (!recorded) return -1;
-        self->diag.errmsg = recorded;
-        self->diag.errfile[0] = 0;
-        if (ps_path()) snprintf(self->diag.errfile, sizeof self->diag.errfile, "%s", ps_path());
-        self->diag.errline = srcpos.line;
-        self->diag.errcol = srcpos.col;
-        snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
-                 diag::ct_diag_code_for_error(self->diag.errmsg));
-        if (!self->diag.errcode[0]) snprintf(self->diag.errcode, sizeof self->diag.errcode, "E-PARSE-999");
-    }
-    return -1;
-}
-
-pub int ps_fail_driver(struct ParseSupport *self, const char *msg)
-{
-    (void)self;
-    if (!self->diag.errmsg || !self->diag.errmsg[0]) {
-        const char *recorded = source::ct_internf("%s", msg);
-        if (!recorded) return -1;
-        self->diag.errmsg = recorded;
-        self->diag.errfile[0] = 0;
-        self->diag.errline = 0;
-        self->diag.errcol = 0;
-        snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
-                 diag::ct_diag_code_for_error(self->diag.errmsg));
-    }
-    return -1;
-}
-
-pub int ps_report(struct ParseSupport *self)
-{
-    (void)self;
-    if (!self->diag.errmsg || !self->diag.errmsg[0]) return 1;
-    if (self->diag.diag_json) {
-        FILE *f = self->diag.diag_json_stderr ? stderr : stdout;
-        fputs("{\"errors\":[{\"severity\":\"error\",", f);
-        if (self->diag.errcode[0]) {
-            fputs("\"code\":\"", f);
-            put_json_parse(f, self->diag.errcode);
-            fputs("\",", f);
-        }
-        if (self->diag.errline > 0) {
-            fputs("\"file\":\"", f);
-            put_json_parse(f, self->diag.errfile);
-            fprintf(f, "\",\"line\":%d,\"col\":%d,", self->diag.errline, self->diag.errcol);
-        }
-        fputs("\"message\":\"", f);
-        put_json_parse(f, self->diag.errmsg);
-        fputs("\"}]}\n", f);
-        return 1;
-    }
-    if (self->diag.errline > 0 && self->diag.diag_codes && self->diag.errcode[0])
-        fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", self->diag.errfile, self->diag.errline,
-                self->diag.errcol, self->diag.errmsg, self->diag.errcode);
-    else if (self->diag.errline > 0)
-        fprintf(stderr, "%s:%d:%d: error: %s\n", self->diag.errfile, self->diag.errline, self->diag.errcol, self->diag.errmsg);
-    else if (self->diag.diag_codes && self->diag.errcode[0])
-        fprintf(stderr, "ctc: %s [%s]\n", self->diag.errmsg, self->diag.errcode);
-    else
-        fprintf(stderr, "ctc: %s\n", self->diag.errmsg);
-    return 1;
-}
-
-pub void ps_lex_next(struct ParseSupport *self)
-{
-    (void)self;
-    self->wire.stream.next();
-    /* a name past the formal text bound is a hard error, not a silent
-       truncation: two long names sharing a prefix would collapse into one
-       symbol and the generated C would fail to compile. A 2000-byte name
-       is well inside the bound and is kept whole (S1a-0 C2o). */
-    if (self->wire.stream.trunc()
-        && self->wire.stream.peek() == T_ID) {
-        self->wire.stream.clear_trunc();
-        ps_fail(self, "identifier is too long (over the 65536-byte formal text limit)");
-        self->wire.stream.set_tok(T_EOF);
-    }
-}
-
-pub int ps_accept(struct ParseSupport *self, const char *p)
-{
-    (void)self;
-    return self->wire.stream.expect(T_PUNCT, p);
-}
-
-pub int ps_expect(struct ParseSupport *self, const char *p)
-{
-    (void)self;
-    if (ps_accept(self, p)) return 0;
-    return ps_fail(self, "unexpected token");
-}
-
-pub int ps_push_scope(struct ParseSupport *self)
-{
-    /* F01 / SEC-01: reserve before the push, so a refused scope leaves the
-       symbol stack unchanged and the parser's error path never writes. */
-    if (ps_mem_own_reserve(symbols::sym_scope(self->wire.sym)->nscope + 1) != 0)
-        return ps_fail(self, "too many nested scopes");
-        struct Scope *w11_scope_290 = symbols::sym_scope(self->wire.sym);
-        struct CNameTable *w11_cnames_291 = symbols::sym_cnames(self->wire.sym);
-    if (w11_scope_290->push_scope() != 0) return ps_fail(self, w11_cnames_291->last_error());
-    ps_mem_set_own_base(symbols::sym_scope(self->wire.sym)->nscope - 1, ps_mem_nowner());
-    return 0;
-}
-
-pub int ps_pop_scope(struct ParseSupport *self)
-{
-    struct Scope *w11_scope_292 = symbols::sym_scope(self->wire.sym);
-    struct CNameTable *w11_cnames_293 = symbols::sym_cnames(self->wire.sym);
-    if (w11_scope_292->pop_scope() != 0) return ps_fail(self, w11_cnames_293->last_error());
-    ps_mem_set_nowner(ps_mem_own_base(symbols::sym_scope(self->wire.sym)->nscope));
-    return 0;
-}
-
-pub int ps_declare_var(struct ParseSupport *self, const char *name, const char *type)
-{
-    struct Scope *w11_scope_294 = symbols::sym_scope(self->wire.sym);
-    struct CNameTable *w11_cnames_295 = symbols::sym_cnames(self->wire.sym);
-    if (w11_scope_294->declare_var(name, type) != 0)
-        return ps_fail(self, w11_cnames_295->last_error());
-    return 0;
-}
-
-pub int ps_var_type(struct ParseSupport *self, const char *name, char *out, int cap)
-{
-    const char *why;
-    symbols::sym_scope(self->wire.sym)->errmsg = "";
-    struct ParseCtx *w11_ctx_296 = symbols::sym_ctx(self->wire.sym);
-    if (w11_ctx_296->var_type(name, out, (int)cap) != 0) {
-    struct CNameTable *w11_cnames_297 = symbols::sym_cnames(self->wire.sym);
-        why = w11_cnames_297->last_error();
-        if (why[0]) return ps_fail(self, why);
-        return -1;
-    }
-    return 0;
-}
-
-pub int ps_add_func(struct ParseSupport *self, const char *name, const char *ret, int is_static, int is_pub, int first_param, int line, int is_extern)
-{
-    const char *cname;
-    struct Fn *fn;
-    int i, k, p, pub_now, fresh, prev_nparams;
-
-    /* `_ct_` names the compiler's own locals and closure products; a user
-       declaration could otherwise collide with them in the generated C. */
-    if (!strncmp(name, "__ct_", 5))
-        return ps_fail(self, "identifier '__ct_' is reserved for the compiler");
-
-    /* Rows are keyed by the C spelling, so the declaration has to find the
-       row that belongs to it first: the namespace-prefixed spelling (a
-       `pub` function) is tried before the plain one (a static helper).
-       `pub` sticks to the row -- a prototype may carry it while the
-       definition repeats the signature without it, and both must spell the
-       same C name -- so a prefixed row is found from either line. */
-    i = -1;
-    cname = (const char *)0;
-    if (symbols::sym_scope(self->wire.sym)->ns && symbols::sym_scope(self->wire.sym)->ns[0]) {
-        cname = source::ct_intern_join(symbols::sym_scope(self->wire.sym)->ns, name);
-        if (!cname) return ps_fail(self, "out of memory");
-        struct FnRegistry *w11_fns_83 = symbols::sym_fns(self->wire.sym);
-        i = w11_fns_83->find_func(cname);
-    }
-    struct FnRegistry *w11_fns_84 = symbols::sym_fns(self->wire.sym);
-    if (i < 0 && !is_pub) i = w11_fns_84->find_func(name);
-    pub_now = is_pub;
-    if (i >= 0 && w11_fns_84->fn_at(i)->is_pub) pub_now = 1;
-    fresh = 0;
-    if (i < 0) {
-    struct FnRegistry *w11_fns_86 = symbols::sym_fns(self->wire.sym);
-        if (w11_fns_86->ensure_fn_capacity(symbols::sym_fns(self->wire.sym)->nfunc + 1) != 0)
-            return ps_fail(self, source::ct_scratch_fmt(
-                "too many functions (limit %d, whole program)", CAP_LIMIT));
-        i = symbols::sym_fns(self->wire.sym)->nfunc;
-        symbols::sym_fns(self->wire.sym)->nfunc++;
-        fresh = 1;
-    }
-    /* S8b R5: the row is fetched once. Every later grow in this function
-       touches the row's own parameter block, never the function table, so
-       the pointer stays valid (no `&row.vec` is taken across a table
-       growth). */
-    fn = w11_fns_84->fn_at(i);
-    if (!fn) return ps_fail(self, "function table out of range");
-    if (fresh) {
-        fn->name = source::ct_intern(name);
-        if (!fn->name) return ps_fail(self, "out of memory");
-        fn->tparam = source::ct_intern("");
-        if (!fn->tparam) return ps_fail(self, "out of memory");
-        fn->bound = source::ct_intern("");
-        if (!fn->bound) return ps_fail(self, "out of memory");
-        fn->is_pub = 0;
-        fn->is_extern = 0;
-        fn->ret_owned = 0;   /* fresh row: no ownership fact yet */
-        fn->attr = -1;       /* fresh row: no attribute yet */
-        fn->body = -1;       /* Phase 26: no definition node yet */
-    }
-    if (pub_now) fn->is_pub = 1;
-    fn->is_extern = is_extern;
-    if (!(pub_now && symbols::sym_scope(self->wire.sym)->ns && symbols::sym_scope(self->wire.sym)->ns[0])) {
-        /* A static helper keeps its plain name even inside a namespace.
-           SH-131 prefixes the *emitted* C spelling (ct_export_name); the
-           lookup key stays the source spelling so resolve_func keeps
-           working. An extern symbol is never mangled. */
-        cname = source::ct_intern(name);
-        if (!cname) return ps_fail(self, "out of memory");
-    }
-    struct CNameTable *w11_cnames_298 = symbols::sym_cnames(self->wire.sym);
-    /* SEC-22: register the C name before the row is written, so two source
-       names that land on one C spelling are reported even though the
-       merge below would keep a single row. */
-    if (!is_extern
-        && w11_cnames_298->cname_claim(cname, w11_cnames_298->cname_src(name),
-                                  ps_path(), line, 0,
-                                  is_static ? 1 : 0) != 0)
-        return ps_fail(self, w11_cnames_298->last_error());
-    fn->cname = cname;
-    /* The return type belongs to the first declaration: a prototype such as
-       `_Noreturn void f(void);` keeps its prefix when the definition repeats
-       the signature as `void f(void) {}`. */
-    if (fresh) {
-        fn->ret = source::ct_intern(ret);
-        if (!fn->ret) return ps_fail(self, "out of memory");
-    }
-    fn->is_static = is_static;
-    prev_nparams = fn->nparams;
-    fn->nparams = 0;
-    p = first_param;
-    k = 0;
-    while (p > 0) {
-        const char *pty = source::ct_intern((*self->wire.arena->node(p)).text);
-        const char *pdm = source::ct_intern((*self->wire.arena->node(p)).text3);
-        int ann = (int)(*self->wire.arena->node(p)).aux;
-        if (!pty || !pdm) return ps_fail(self, "out of memory");
-        struct FnRegistry *w11_fns_88 = symbols::sym_fns(self->wire.sym);
-        /* Phase 78 S2a: `ref` / `out` is part of the C signature (the
-           emitter spells `T *`), so a prototype and its definition must
-           agree; silently taking the last one would emit two conflicting
-           C declarations. */
-        if (!fresh && k < prev_nparams
-            && w11_fns_88->fn_pann(i, k) != (char)ann)
-            return ps_fail(self, source::ct_scratch_fmt(
-                "redeclaration of '%s' changes the ref/out annotation of parameter %d",
-                name, k + 1));
-        /* a parameter's trailing `__attribute__` rides with its name/dims,
-           so the prototype and the definition spell it the same way */
-        if ((*self->wire.arena->node(p)).attr >= 0) {
-            pdm = source::ct_internf("%s %s", pdm,
-                      ast::strpool_at( (*self->wire.arena->node(p)).attr));
-            if (!pdm) return ps_fail(self, "out of memory");
-        }
-        struct CNameTable *w11_cnames_299 = symbols::sym_cnames(self->wire.sym);
-        if (w11_fns_88->fn_set_param(i, k, pty, pdm, ann) != 0)
-            return ps_fail(self, w11_cnames_299->last_error());
-        k++;
-        p = (*self->wire.arena->node(p)).next;
-    }
-    fn->nparams = k;
-    return i;
-}
-
-pub int ps_attr_pool(struct ParseSupport *self, int *out)
-{
-    const char *tbuf;
-    const char *prev;
-    int depth, got, k, first, sep;
-
-    *out = -1;
-    if (!(self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("__attribute__"))) return 0;
-    *out = ast::strpool_begin();
-    got = 0;
-    first = 1;
-    prev = "";
-    while (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("__attribute__")) {
-        got = 1;
-        depth = 0;
-        for (;;) {
-            if (self->wire.stream.peek() == T_EOF) return ps_fail(self, "unterminated __attribute__");
-            if (self->wire.stream.peek() == T_NUM && !self->wire.stream.tokfloat())
-                tbuf = source::ct_internf("%ld", self->wire.stream.toknum());
-            else
-                tbuf = source::ct_intern_len(self->wire.stream.text_ptr(),
-                                                    self->wire.stream.text_len());
-            if (!tbuf) return ps_fail(self, "out of memory");
-            /* SH-132 CQ-9: the old capture joined every token with one
-               space, so a shim's `__attribute__((unused))` came back as
-               `__attribute__ ( ( unused ) )`. Keep the canonical C
-               spelling: no space inside a group or before a paren /
-               comma, one space after a comma, one space between
-               consecutive `__attribute__` groups, and a space only where
-               two identifier-like tokens meet. */
-            sep = 0;
-            if (!first && prev[0]) {
-                int pc = (unsigned char)prev[strlen(prev) - 1];
-                int cc = (unsigned char)tbuf[0];
-                if (strcmp(tbuf, "__attribute__") == 0 && pc == ')') sep = 1;
-                else if (cc == ')' || cc == ',' || cc == '(' || pc == '(') sep = 0;
-                else if (pc == ',') sep = 1;
-                else if (((pc >= 'a' && pc <= 'z') || (pc >= 'A' && pc <= 'Z')
-                          || (pc >= '0' && pc <= '9') || pc == '_')
-                         && ((cc >= 'a' && cc <= 'z') || (cc >= 'A' && cc <= 'Z')
-                             || (cc >= '0' && cc <= '9') || cc == '_'))
-                    sep = 1;
-            }
-            if (sep && ast::strpool_put( ' ') != 0)
-                return ps_fail(self, "__attribute__ is too long");
-            for (k = 0; tbuf[k]; k++)
-                if (ast::strpool_put( tbuf[k]) != 0)
-                    return ps_fail(self, "__attribute__ is too long");
-            first = 0;
-            prev = tbuf;
-            if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("(")) depth++;
-            if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(")")) {
-                depth--;
-                if (depth == 0) {
-                    ps_lex_next(self);
-                    break;
-                }
-            }
-            ps_lex_next(self);
+    for (; *s; s++) {
+        if (*s == '"' || *s == '\\') {
+            fputc('\\', f);
+            fputc(*s, f);
+        } else if (*s == '\n') {
+            fputs("\\n", f);
+        } else if (*s == '\t') {
+            fputs("\\t", f);
+        } else if ((unsigned char)*s < 0x20) {
+            fputc('?', f);
+        } else {
+            fputc(*s, f);
         }
     }
-    ast::strpool_end();
-    return got;
 }
 
-pub int ps_add_type(struct ParseSupport *self, const char *name, int kind)
-{
-    struct TypeTable *w11_types_31 = symbols::sym_types(self->wire.sym);
-    struct CNameTable *w11_cnames_300 = symbols::sym_cnames(self->wire.sym);
-    if (w11_types_31->add_type(name, kind) != 0)
-        return ps_fail(self, w11_cnames_300->last_error());
-    return 0;
-}
+/* The instance lives after the impl: its vptr initialisers need the vtable
+   the emitter places with the impl. */
 
-pub int ps_add_struct(struct ParseSupport *self, const char *name)
-{
-    const char *why;
-    int i;
-    if (!strncmp(name, "__ct_", 5))
-        return ps_fail(self, "identifier '__ct_' is reserved for the compiler");
-    symbols::sym_scope(self->wire.sym)->errmsg = "";
-    struct AdtTable *w11_adt_142 = symbols::sym_adt(self->wire.sym);
-    i = w11_adt_142->add_struct(name);
-    if (i < 0) {
-    struct CNameTable *w11_cnames_301 = symbols::sym_cnames(self->wire.sym);
-        why = w11_cnames_301->last_error();
-        if (why[0]) return ps_fail(self, why);
-        return -1;
-    }
-    return i;
-}
 
-pub int ps_add_trait(struct ParseSupport *self, const char *name)
-{
-    int i;
-    if (!strncmp(name, "__ct_", 5))
-        return ps_fail(self, "identifier '__ct_' is reserved for the compiler");
-        struct AliasTable *w11_aliases_143 = symbols::sym_aliases(self->wire.sym)->table;
-        
-    i = w11_aliases_143->add_trait(name);
-    struct CNameTable *w11_cnames_302 = symbols::sym_cnames(self->wire.sym);
-    if (i < 0) return ps_fail(self, w11_cnames_302->last_error());
-    return i;
-}
 
-pub int ps_method_trait(struct ParseSupport *self, const char *stype, const char *method, char *tout, int tcap)
-{
-    const char *why;
-    symbols::sym_scope(self->wire.sym)->errmsg = "";
-    struct ImportAliasTable *w11_imports_144 = symbols::sym_imports(self->wire.sym);
-    if (w11_imports_144->method_trait(stype, method, tout, (int)tcap) != 0) {
-    struct CNameTable *w11_cnames_303 = symbols::sym_cnames(self->wire.sym);
-        why = w11_cnames_303->last_error();
-        if (why[0]) return ps_fail(self, why);
-        return -1;
-    }
-    return 0;
-}
+/* R6-types (D-050): the support entries are free ps_* functions now; the
+   ParseSupport host keeps no methods. These prototypes are the unit-local
+   surface the bodies below call. */
 
-pub const char * ps_method_trait_amb_text(struct ParseSupport *self, const char *stype, const char *method, const char *first)
-{
-    struct ImportAliasTable *w11_imports_145 = symbols::sym_imports(self->wire.sym);
-    return w11_imports_145->method_trait_amb_text(stype, method, first);
-}
 
-pub int ps_method_trait_amb(struct ParseSupport *self, const char *stype, const char *method, const char *first, char *other, int ocap)
-{
-    const char *why;
-    symbols::sym_scope(self->wire.sym)->errmsg = "";
-    struct ImportAliasTable *w11_imports_146 = symbols::sym_imports(self->wire.sym);
-    if (w11_imports_146->method_trait_amb(stype, method, first, other, (int)ocap) != 0) {
-    struct CNameTable *w11_cnames_304 = symbols::sym_cnames(self->wire.sym);
-        why = w11_cnames_304->last_error();
-        if (why[0]) return ps_fail(self, why);
-        return -1;
-    }
-    return 0;
-}
 
-pub int ps_arity_warn(struct ParseSupport *self, struct Pos srcpos, const char *callee, const char *msg)
-{
-    (void)self;
-    return diag::ct_arity_warn(srcpos, callee, msg, ps_path());
-}
 
-pub int ps_type_warn(struct ParseSupport *self, struct Pos srcpos, const char *callee, const char *msg)
-{
-    (void)self;
-    return diag::ct_type_warn(srcpos, callee, msg, ps_path());
-}
 
-pub int ps_amb_warn(struct ParseSupport *self, struct Pos srcpos, const char *method, const char *msg)
-{
-    (void)self;
-    return diag::ct_amb_warn(srcpos, method, msg, ps_path());
-}
 
-pub const char * ps_ns_decl_text(struct ParseSupport *self, const char *name)
-{
-    struct BareTable *w11_bares_32 = symbols::sym_bares(self->wire.sym);
-    const char *q = w11_bares_32->ns_decl_text(name);
-    if (!q) ps_fail(self, "out of memory");
-    return q;
-}
 
-pub int ps_ns_decl_name(struct ParseSupport *self, const char *name, char *out, int cap)
-{
-    struct BareTable *w11_bares_33 = symbols::sym_bares(self->wire.sym);
-    struct CNameTable *w11_cnames_305 = symbols::sym_cnames(self->wire.sym);
-    if (w11_bares_33->ns_decl_name(name, out, (int)cap) != 0)
-        return ps_fail(self, w11_cnames_305->last_error());
-    return 0;
-}
 
-pub int ps_resolve_type(struct ParseSupport *self, const char *name, char *out, int cap)
-{
-    struct BareTable *w11_bares_34 = symbols::sym_bares(self->wire.sym);
-    struct CNameTable *w11_cnames_306 = symbols::sym_cnames(self->wire.sym);
-    if (w11_bares_34->resolve_type(name, out, (int)cap) != 0)
-        return ps_fail(self, w11_cnames_306->last_error());
-    return 0;
-}
 
-pub int ps_is_iface_type(struct ParseSupport *self, const char *type, char *tout, int tcap)
-{
-    (void)self;
-    return ps_tc_is_iface_type(type, tout, (int)tcap);
-}
 
-pub int ps_iface_ref_type(struct ParseSupport *self, const char *type, char *tout, int tcap, int *is_ptr)
-{
-    (void)self;
-    return ps_tc_iface_ref_type(type, tout, (int)tcap, is_ptr);
-}
 
-pub int ps_is_iface_type_text(struct ParseSupport *self, const char *type, const char **tout)
-{
-    (void)self;
-    return ps_tc_is_iface_type_text(type, tout);
-}
 
-pub int ps_iface_ref_type_text(struct ParseSupport *self, const char *type, const char **tout, int *is_ptr)
-{
-    (void)self;
-    return ps_tc_iface_ref_type_text(type, tout, is_ptr);
-}
 
-pub int ps_adopt_use(struct ParseSupport *self, const char *name, const char *trait)
-{
-    int si, k;
-    if (!self->wire.sym || !trait[0]) return 0;
-    struct AdtTable *w11_adt_147 = symbols::sym_adt(self->wire.sym);
-    si = w11_adt_147->find_struct(name);
-    if (si < 0) return 0;
-    for (k = 0; k < w11_adt_147->struct_at(si)->nuse; k++)
-        if (strcmp(w11_adt_147->struct_at(si)->use[k], trait) == 0) return 0;
-    if (w11_adt_147->struct_at(si)->nuse >= 64) return 0;
-    w11_adt_147->struct_at(si)->use[w11_adt_147->struct_at(si)->nuse] =
-        source::ct_intern(trait);
-    if (!w11_adt_147->struct_at(si)->use[w11_adt_147->struct_at(si)->nuse])
-        return ps_fail(self, "out of memory");
-    w11_adt_147->struct_at(si)->nuse++;
-    return 0;
-}
 
-pub int ps_expr_type(struct ParseSupport *self, int n, char *out, int cap)
-{
-    (void)self;
-    return ps_tc_expr_type(n, out, (int)cap);
-}
 
-pub int ps_expr_ctype(struct ParseSupport *self, int n, char *out, int cap)
-{
-    (void)self;
-    return ps_tc_expr_ctype(n, out, cap);
-}
 
-pub int ps_expr_type_text(struct ParseSupport *self, int n, const char **out)
-{
-    (void)self;
-    return ps_tc_expr_type_text(n, out);
-}
 
-pub int ps_expr_ctype_text(struct ParseSupport *self, int n, const char **out)
-{
-    (void)self;
-    return ps_tc_expr_ctype_text(n, out);
-}
 
-pub int ps_maybe_box(struct ParseSupport *self, int n, const char *trait, int addr)
-{
-    const char *why;
-    int bnode;
-    char msg[MAX_TEXT * 2];
-    /* P-7.2 (P-4.1): an interface slot owns the concrete value it boxes;
-       a slice is a non-owning view and cannot be stored there. The
-       declaration / assignment sites also check with their own accurate
-       positions; this central guard covers the remaining boxing paths
-       (arguments, returns, container elements). */
-    if (ps_expr_is_slice(self, n)) {
-        snprintf(msg, sizeof msg,
-                 "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view",
-                 trait);
-        return diag::ct_sem_error(source::pos_new((*self->wire.arena->node(n)).line, (*self->wire.arena->node(n)).num > 0
-                                            ? (*self->wire.arena->node(n)).num : 1),
-                                        msg, ps_path());
-    }
-    ps_tc_clear_error();
-    bnode = ps_tc_maybe_box(n, trait, addr);
-    if (bnode < 0) {
-        why = ps_tc_last_error();
-        if (why[0]) return ps_fail(self, why);
-        return -1;
-    }
-    return bnode;
-}
 
-pub int ps_rewrite_init_text(struct ParseSupport *self, const char *stype, const char *raw, char **out, int *ocap)
-{
-    const char *why;
-    ps_tc_clear_error();
-    if (ps_tc_rewrite_init_text(stype, raw, out, ocap) != 0) {
-        why = ps_tc_last_error();
-        if (why[0]) return ps_fail(self, why);
-        return -1;
-    }
-    return 0;
-}
 
-pub int ps_skip_body(struct ParseSupport *self)
-{
-    int depth;
-    (void)self;
-    if (self->wire.stream.peek() != T_PUNCT || !self->wire.stream.tok_is("{"))
-        return ps_fail(self, "expected '{'");
-    depth = 0;
-    while (self->wire.stream.peek() != T_EOF) {
-        if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("{")) {
-            depth++;
-        } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}")) {
-            depth--;
-            if (depth == 0) {
-                ps_lex_next(self);
-                return 0;
-            }
-        }
-        ps_lex_next(self);
-    }
-    return ps_fail(self, "unterminated body");
-}
 
-pub int ps_ensure_raw(struct ParseSupport *self, int need)
-{
-    int cap;
-    char *grown;
-    (void)self;
-    if (need <= self->flags.rawcap) return 0;
-    cap = self->flags.rawcap > 0 ? self->flags.rawcap : MAX_RAW_INIT;
-    while (cap < need && cap < CAP_LIMIT) cap *= 2;
-    if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-    if (need > cap) return ps_fail(self, "out of memory");
-    grown = (char *)realloc(self->flags.raw, (size_t)cap);
-    if (!grown) return ps_fail(self, "out of memory");
-    memset(grown + self->flags.rawcap, 0, (size_t)(cap - self->flags.rawcap));
-    self->flags.raw = grown;
-    self->flags.rawcap = cap;
-    return 0;
-}
 
-pub int ps_init_raw(struct ParseSupport *self, char **out)
-{
-    int depth, n, c;
-    (void)self;
 
-    n = 0;
-    if (ps_ensure_raw(self, n + 2) != 0) return -1;
-    self->flags.raw[n] = '{';
-    n++;
-    depth = 1;
-    while (self->wire.stream.src()[self->wire.stream.pos()] && depth > 0) {
-        c = (unsigned char)self->wire.stream.src()[self->wire.stream.pos()];
-        if (c == '"') {
-            if (ps_ensure_raw(self, n + 2) != 0) return -1;
-            self->flags.raw[n] = '"';
-            n++;
-            self->wire.stream.set_pos(self->wire.stream.pos() + 1);
-            while (self->wire.stream.src()[self->wire.stream.pos()] && self->wire.stream.src()[self->wire.stream.pos()] != '"') {
-                if (self->wire.stream.src()[self->wire.stream.pos()] == '\\' && self->wire.stream.src()[self->wire.stream.pos() + 1]) {
-                    if (ps_ensure_raw(self, n + 3) != 0) return -1;
-                    self->flags.raw[n] = self->wire.stream.src()[self->wire.stream.pos()];
-                    n++;
-                    self->wire.stream.set_pos(self->wire.stream.pos() + 1);
-                }
-                if (ps_ensure_raw(self, n + 2) != 0) return -1;
-                self->flags.raw[n] = self->wire.stream.src()[self->wire.stream.pos()];
-                n++;
-                self->wire.stream.set_pos(self->wire.stream.pos() + 1);
-            }
-            if (self->wire.stream.src()[self->wire.stream.pos()] == '"') {
-                if (ps_ensure_raw(self, n + 2) != 0) return -1;
-                self->flags.raw[n] = '"';
-                n++;
-                self->wire.stream.set_pos(self->wire.stream.pos() + 1);
-            }
-            continue;
-        }
-        if (c == '{') depth++;
-        else if (c == '}') depth--;
-        if (ps_ensure_raw(self, n + 2) != 0) return -1;
-        self->flags.raw[n] = (char)c;
-        n++;
-        self->wire.stream.set_pos(self->wire.stream.pos() + 1);
-    }
-    if (depth != 0) return ps_fail(self, "unterminated initializer");
-    self->flags.raw[n] = 0;
-    ps_lex_next(self);
-    *out = self->flags.raw;
-    return 0;
-}
 
-pub int ps_raw_method_call_n(struct ParseSupport *self, const char *s, int n)
-{
-    int i;
-    int quote;
 
-    (void)self;
 
-    quote = 0;
-    for (i = 0; i < n && s[i]; i++) {
-        int c = (int)(unsigned char)s[i];
-        if (quote) {
-            if (c == '\\' && i + 1 < n && s[i + 1]) { i++; continue; }
-            if (c == quote) quote = 0;
-            continue;
-        }
-        if (c == '"' || c == '\'') { quote = c; continue; }
-        if (c == '/' && i + 1 < n && s[i + 1] == '/') {
-            while (i < n && s[i] && s[i] != '\n') i++;
-            continue;
-        }
-        if (c == '/' && i + 1 < n && s[i + 1] == '*') {
-            i += 2;
-            while (i < n && s[i]
-                   && !(s[i] == '*' && i + 1 < n && s[i + 1] == '/'))
-                i++;
-            if (i >= n || !s[i]) break;
-            i++;
-            continue;
-        }
-        if (c == '.') {
-            int j = i + 1;
-            if (!((s[j] >= 'A' && s[j] <= 'Z') || (s[j] >= 'a' && s[j] <= 'z')
-                  || s[j] == '_'))
-                continue;
-            while ((s[j] >= 'A' && s[j] <= 'Z') || (s[j] >= 'a' && s[j] <= 'z')
-                   || (s[j] >= '0' && s[j] <= '9') || s[j] == '_')
-                j++;
-            while (s[j] == ' ' || s[j] == '\t') j++;
-            if (s[j] == '(' || (s[j] == ':' && s[j + 1] == ':')) return 1;
-        }
-    }
-    return 0;
-}
 
-pub int ps_raw_method_call(struct ParseSupport *self, const char *s)
-{
-    (void)self;
-    return ps_raw_method_call_n(self, s, (int)strlen(s));
-}
 
-pub int ps_skip_after_error(struct ParseSupport *self)
-{
-    (void)self;
-    while (self->wire.stream.peek() != T_EOF) {
-        if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}")) {
-            ps_lex_next(self);
-            return 0;
-        }
-        ps_lex_next(self);
-        if (self->wire.stream.bol()) return 0;
-    }
-    return 0;
-}
 
-pub int ps_mark_owned(struct ParseSupport *self, int n, int line)
-{
-    if (ps_mem_mark_owned(n, line) != 0)
-        return ps_fail(self, ps_mem_last_error());
-    return 0;
-}
 
-pub int ps_leak_decl(struct ParseSupport *self, int n)
-{
-    struct ct_PsLeakHooks *h = g_sem->leak;
-    (void)self;
-    return h->leak_decl(h->env, n);
-}
 
-pub int ps_leak_scope(struct ParseSupport *self, int from, int to)
-{
-    struct ct_PsLeakHooks *h = g_sem->leak;
-    if (h->leak_scope(h->env, from, to) != 0)
-        return ps_fail(self, ps_mem_last_error());
-    return 0;
-}
 
-pub int ps_leak_assign(struct ParseSupport *self, int n)
-{
-    struct ct_PsLeakHooks *h = g_sem->leak;
-    (void)self;
-    return h->leak_assign(h->env, n);
-}
 
-pub int ps_leak_return(struct ParseSupport *self, int ret, int conditional, int line)
-{
-    if (ps_mem_leak_return(ret, conditional, line) != 0)
-        return ps_fail(self, ps_mem_last_error());
-    return 0;
-}
 
-pub int ps_leak_delete(struct ParseSupport *self, int e)
-{
-    (void)self;
-    return ps_mem_leak_delete(e);
-}
 
-pub const char * ps_last_error(struct ParseSupport *self)
-{
-    (void)self;
-    return self->diag.errmsg ? self->diag.errmsg : "";
-}
 
-pub void ps_map_sig_begin(struct ParseSupport *self, int is_map)
-{
-    (void)self;
-    (void)is_map;
-    self->flags.map_sig = 0;
-    self->flags.map_headers.clear();
-}
 
-pub void ps_map_include(struct ParseSupport *self, const char *line)
-{
-    const char *p;
-    const char *b;
-    const char *h;
-    char close;
-    char hdr[64];
-    int n, i;
-    (void)self;
 
-    p = line;
-    while (*p == ' ' || *p == '\t') p++;
-    if (strncmp(p, "#include", 8) != 0) return;
-    p += 8;
-    while (*p == ' ' || *p == '\t') p++;
-    if (*p != '<' && *p != '"') return;
-    close = (*p == '<') ? '>' : '"';
-    b = ++p;
-    while (*p && *p != close) p++;
-    n = (int)(p - b);
-    if (n <= 0 || n >= (int)sizeof hdr) return;
-    memcpy(hdr, b, (size_t)n);
-    hdr[n] = 0;
-    for (i = 0; i < self->flags.map_headers.len(); i++)
-        if (strcmp(self->flags.map_headers.get(i), hdr) == 0) return;
-    if (self->flags.map_headers.len() >= 16) return;
-    h = source::ct_internf("%s", hdr);
-    if (h) self->flags.map_headers.push((char *)h);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

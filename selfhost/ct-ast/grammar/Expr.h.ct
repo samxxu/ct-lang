@@ -1058,7 +1058,7 @@ impl ExprTemplateOps for ct_ExprTemplate {
             if (ast::strpool_put( (unsigned char)seg[k]) != 0) return -1;
         if (ast::strpool_put( '"') != 0) return -1;
         ast::strpool_end();
-        n = ps_new_node(h_expr->wire.sup, N_STR);
+        n = (h_expr->wire.sup)->ps_new_node( N_STR);
         if (n < 0) return -1;
         (*h_expr->wire.arena->node(n)).num = off;
         (*h_expr->wire.arena->node(n)).aux = aux;
@@ -1071,24 +1071,24 @@ impl ExprTemplateOps for ct_ExprTemplate {
         struct Expr *h_expr = self->e;
         int sz, one, sub, cast;
 
-        sz = ps_new_node(h_expr->wire.sup, N_SIZEOF);
+        sz = (h_expr->wire.sup)->ps_new_node( N_SIZEOF);
         if (sz < 0) return -1;
         (*h_expr->wire.arena->node(sz)).a = lit;
         (*h_expr->wire.arena->node(sz)).aux = 0;
         (*h_expr->wire.arena->node(sz)).line = srcpos.line;
         (*h_expr->wire.arena->node(sz)).num = srcpos.col;
-        one = ps_new_node(h_expr->wire.sup, N_NUM);
+        one = (h_expr->wire.sup)->ps_new_node( N_NUM);
         if (one < 0) return -1;
         (*h_expr->wire.arena->node(one)).num = 1;
         (*h_expr->wire.arena->node(one)).line = srcpos.line;
-        sub = ps_new_node(h_expr->wire.sup, N_BIN);
+        sub = (h_expr->wire.sup)->ps_new_node( N_BIN);
         if (sub < 0) return -1;
         (*h_expr->wire.arena->node(sub)).a = sz;
         (*h_expr->wire.arena->node(sub)).b = one;
         (*h_expr->wire.arena->node(sub)).aux = B_SUB;
         (*h_expr->wire.arena->node(sub)).line = srcpos.line;
         (*h_expr->wire.arena->node(sub)).num = srcpos.col;
-        cast = ps_new_node(h_expr->wire.sup, N_CAST);
+        cast = (h_expr->wire.sup)->ps_new_node( N_CAST);
         if (cast < 0) return -1;
         (*h_expr->wire.arena->node(cast)).text = source::ct_intern("int");
         if (!(*h_expr->wire.arena->node(cast)).text) return -1;
@@ -1100,7 +1100,7 @@ impl ExprTemplateOps for ct_ExprTemplate {
     int tmpl_member(int e, const char *field, struct Pos srcpos)
     {
         struct Expr *h_expr = self->e;
-        int m = ps_new_node(h_expr->wire.sup, N_MEMBER);
+        int m = (h_expr->wire.sup)->ps_new_node( N_MEMBER);
 
         if (m < 0) return -1;
         (*h_expr->wire.arena->node(m)).a = e;
@@ -1115,13 +1115,13 @@ impl ExprTemplateOps for ct_ExprTemplate {
         struct Expr *h_expr = self->e;
         int nl, call;
 
-        nl = ps_new_node(h_expr->wire.sup, N_NUM);
+        nl = (h_expr->wire.sup)->ps_new_node( N_NUM);
         if (nl < 0) return -1;
         (*h_expr->wire.arena->node(nl)).num = newline;
         (*h_expr->wire.arena->node(nl)).line = srcpos.line;
         (*h_expr->wire.arena->node(nl)).next = len;
         (*h_expr->wire.arena->node(len)).next = ptr;
-        call = ps_new_node(h_expr->wire.sup, N_CALL);
+        call = (h_expr->wire.sup)->ps_new_node( N_CALL);
         if (call < 0) return -1;
         (*h_expr->wire.arena->node(call)).a = nl;
         (*h_expr->wire.arena->node(call)).b = -1;
@@ -1138,7 +1138,7 @@ impl ExprTemplateOps for ct_ExprTemplate {
            rejects it). Activating the built-in mapping -- the same registration a
            resolved builtin binding performs -- puts that shim's include prologue
            and its `-I` root on the product in both `ct build` and `--emit-c`. */
-        ps_set_builtin_map_used(h_expr->wire.sup, 1);
+        (h_expr->wire.sup)->ps_set_builtin_map_used( 1);
         return call;
     }
     int tmpl_placeholder_raw(int e, struct Pos srcpos)
@@ -1158,7 +1158,7 @@ impl ExprTemplateOps for ct_ExprTemplate {
 
         f = self->tmpl_str_node(fmt, 0, srcpos);
         if (f < 0) return -1;
-        cast = ps_new_node(h_expr->wire.sup, N_CAST);
+        cast = (h_expr->wire.sup)->ps_new_node( N_CAST);
         if (cast < 0) return -1;
         (*h_expr->wire.arena->node(cast)).text = source::ct_intern(ctype);
         if (!(*h_expr->wire.arena->node(cast)).text) return -1;
@@ -1166,7 +1166,7 @@ impl ExprTemplateOps for ct_ExprTemplate {
         (*h_expr->wire.arena->node(cast)).line = srcpos.line;
         (*h_expr->wire.arena->node(cast)).num = srcpos.col;
         (*h_expr->wire.arena->node(f)).next = cast;
-        call = ps_new_node(h_expr->wire.sup, N_CALL);
+        call = (h_expr->wire.sup)->ps_new_node( N_CALL);
         if (call < 0) return -1;
         (*h_expr->wire.arena->node(call)).a = f;
         (*h_expr->wire.arena->node(call)).b = -1;
@@ -1181,7 +1181,7 @@ impl ExprTemplateOps for ct_ExprTemplate {
     int tmpl_append(int blk, int *tail, int e)
     {
         struct Expr *h_expr = self->e;
-        int s = ps_new_node(h_expr->wire.sup, N_EXPR);
+        int s = (h_expr->wire.sup)->ps_new_node( N_EXPR);
 
         if (s < 0) return -1;
         (*h_expr->wire.arena->node(s)).a = e;
@@ -1213,7 +1213,7 @@ impl ExprTemplateOps for ct_ExprTemplate {
 
         empty = self->tmpl_str_node("", 0, srcpos);
         if (empty < 0) return -1;
-        zero = ps_new_node(h_expr->wire.sup, N_NUM);
+        zero = (h_expr->wire.sup)->ps_new_node( N_NUM);
         if (zero < 0) return -1;
         (*h_expr->wire.arena->node(zero)).num = 0;
         (*h_expr->wire.arena->node(zero)).line = srcpos.line;
@@ -1224,7 +1224,7 @@ impl ExprTemplateOps for ct_ExprTemplate {
     int tmpl_fmt_item(int blk, int *tail, int a, int b, int tag, struct Pos srcpos)
     {
         struct Expr *h_expr = self->e;
-        int it = ps_new_node(h_expr->wire.sup, N_EXPR);
+        int it = (h_expr->wire.sup)->ps_new_node( N_EXPR);
 
         if (it < 0) return -1;
         (*h_expr->wire.arena->node(it)).a = a;
@@ -1241,10 +1241,10 @@ impl ExprTemplateOps for ct_ExprTemplate {
     int tmpl_alloc_call(int lit, struct Pos srcpos)
     {
         struct Expr *h_expr = self->e;
-        int lit2, len, call = ps_new_node(h_expr->wire.sup, N_CALL);
+        int lit2, len, call = (h_expr->wire.sup)->ps_new_node( N_CALL);
 
         if (call < 0) return -1;
-        lit2 = ps_new_node(h_expr->wire.sup, N_STR);
+        lit2 = (h_expr->wire.sup)->ps_new_node( N_STR);
         if (lit2 < 0) return -1;
         (*h_expr->wire.arena->node(lit2)).num = (*h_expr->wire.arena->node(lit)).num;
         (*h_expr->wire.arena->node(lit2)).aux = 0;
@@ -1269,7 +1269,7 @@ impl ExprTemplateOps for ct_ExprTemplate {
         const char *key;
         int r;
 
-        if (ps_expr_type_text(h_expr->wire.sup, e, &tp) != 0) {
+        if ((h_expr->wire.sup)->ps_expr_type_text( e, &tp) != 0) {
             diag::ct_sem_error(srcpos,
                 source::ct_scratch_fmt(
                     "undefined name '%s' in a template placeholder", path),
@@ -1277,7 +1277,7 @@ impl ExprTemplateOps for ct_ExprTemplate {
             return -1;
         }
         key = tmpl_type_key(tp);
-        if (!key) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!key) return (h_expr->wire.sup)->ps_fail( "out of memory");
         if (strcmp(key, "Str") == 0) {
             if (fmt) return self->tmpl_fmt_item(blk, tail, e, -1, TMPL_FMT_STR, srcpos);
             r = self->tmpl_placeholder_raw(e, srcpos);
@@ -1345,12 +1345,12 @@ impl ExprConvertOps for ct_ExprConvert {
         const char *ret;
         int ptr = 0, nm, mm;
 
-        if (ps_expr_type_text(h_expr->wire.sup, recv, &st) != 0 || !st[0])
+        if ((h_expr->wire.sup)->ps_expr_type_text( recv, &st) != 0 || !st[0])
             return diag::ct_sem_error(srcpos,
                 "cannot resolve the source type of this conversion", ps_path());
         sk = bind_conv_key_text(st);
         tk = bind_conv_key_text(target);
-        if (!sk || !tk) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!sk || !tk) return (h_expr->wire.sup)->ps_fail( "out of memory");
         if (strcmp(sk, tk) == 0) return recv;
         ret = "";
         mm = bind_conv_inherent_text(h_expr, st, "as", &ret, &ptr);
@@ -1362,7 +1362,7 @@ impl ExprConvertOps for ct_ExprConvert {
                 "an 'as' conversion takes no arguments", ps_path());
         if (mm >= 0) {
             const char *rk = bind_conv_key_text(ret);
-            if (!rk) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!rk) return (h_expr->wire.sup)->ps_fail( "out of memory");
             if (strcmp(rk, tk) != 0)
                 return diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
                     "no conversion from '%s' to '%s': inherent 'as' answers '%s'",
@@ -1391,7 +1391,7 @@ impl ExprConvertOps for ct_ExprConvert {
         const char *rk;
         int ptr = 0, nm, mm;
 
-        if (ps_expr_type_text(h_expr->wire.sup, recv, &st) != 0 || !st[0])
+        if ((h_expr->wire.sup)->ps_expr_type_text( recv, &st) != 0 || !st[0])
             return diag::ct_sem_error(srcpos,
                 "cannot resolve the source type of this conversion", ps_path());
         {
@@ -1414,7 +1414,7 @@ impl ExprConvertOps for ct_ExprConvert {
             return diag::ct_sem_error(srcpos,
                 "the strict conversion target is too long", ps_path());
         ek = bind_conv_key_text(expect);
-        if (!ek) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!ek) return (h_expr->wire.sup)->ps_fail( "out of memory");
         ret = "";
         mm = bind_conv_inherent_text(h_expr, st, "to", &ret, &ptr);
         if (mm == -2)
@@ -1425,7 +1425,7 @@ impl ExprConvertOps for ct_ExprConvert {
                 "a 'to' conversion takes no arguments", ps_path());
         if (mm >= 0) {
             rk = bind_conv_key_text(ret);
-            if (!rk) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!rk) return (h_expr->wire.sup)->ps_fail( "out of memory");
             if (strcmp(rk, ek) != 0)
                 return diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
                     "no strict conversion from '%s' to '%s': 'to' answers '%s', expected '%s'",
@@ -1573,16 +1573,16 @@ impl ExprConvertOps for ct_ExprConvert {
 
         if (ast::calltemps_nargtemp() >= 512) return -1;
         cty = self->argtemp_c_type(ft);
-        if (!cty) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!cty) return (h_expr->wire.sup)->ps_fail( "out of memory");
         seq = ast::calltemps_nargtemp();
         for (;;) {
             name = source::ct_internf("_ct_argtmp%d", seq);
-            if (!name) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!name) return (h_expr->wire.sup)->ps_fail( "out of memory");
             struct ParseCtx *w11_ctx_212 = symbols::sym_ctx(h_expr->wire.sym);
             if (w11_ctx_212->find_var(name) < 0) break;
             seq++;
         }
-        t = ps_new_node(h_expr->wire.sup, N_VAR);
+        t = (h_expr->wire.sup)->ps_new_node( N_VAR);
         if (t < 0) return -1;
         (*h_expr->wire.arena->node(t)).text = cty;
         (*h_expr->wire.arena->node(t)).text2 = name;
@@ -1600,7 +1600,7 @@ impl ExprConvertOps for ct_ExprConvert {
         ast::calltemps_argtemp_at( ast::calltemps_nargtemp())->ret =
             ret ? source::ct_intern(ret) : source::ct_intern("void");
         if (!ast::calltemps_argtemp_at( ast::calltemps_nargtemp())->ret)
-            return ps_fail(h_expr->wire.sup, "out of memory");
+            return (h_expr->wire.sup)->ps_fail( "out of memory");
         ast::calltemps_set_nargtemp( ast::calltemps_nargtemp() + 1);
         return t;
     }
@@ -1682,17 +1682,17 @@ impl ExprConvertOps for ct_ExprConvert {
             /* only `out`; a pointer spelling, an interface target and the owning
                string / container / Box families keep their existing diagnostics */
             if (ann == 3 && ft && ft[0] && strcmp(ft, "void") != 0 && !strchr(ft, '*')
-                && ps_expr_type_text(h_expr->wire.sup, cur, &at) == 0 && at[0]
+                && (h_expr->wire.sup)->ps_expr_type_text( cur, &at) == 0 && at[0]
                 && !strchr(at, '*')) {
                 int ip = 0;
                 const char *itr;
                 ak = bind_conv_key_text(at);
                 fk = bind_conv_key_text(ft);
-                if (!ak || !fk) return ps_fail(h_expr->wire.sup, "out of memory");
+                if (!ak || !fk) return (h_expr->wire.sup)->ps_fail( "out of memory");
                 struct AliasTable *w11_aliases_74 = symbols::sym_aliases(h_expr->wire.sym)->table;
             
                 if (strcmp(ak, fk) != 0
-                    && !(ps_iface_ref_type_text(h_expr->wire.sup, ft, &itr, &ip)
+                    && !((h_expr->wire.sup)->ps_iface_ref_type_text( ft, &itr, &ip)
                          && w11_aliases_74->find_trait(itr) >= 0)
                     && !symbols::ct_is_string_value_type(at)
                     && !symbols::ct_is_string_value_type(ft)
@@ -1716,23 +1716,23 @@ impl ExprConvertOps for ct_ExprConvert {
                 fwd = self->bind_conv_explicit(cur, ft, srcpos);
                 if (fwd < 0) return -1;
                 if (ast::calltemps_noutconv() >= 32)
-                    return ps_fail(h_expr->wire.sup, "too many 'out' conversion temporaries in one unit");
+                    return (h_expr->wire.sup)->ps_fail( "too many 'out' conversion temporaries in one unit");
                 /* a user-visible name is avoided; `_ct_` is reserved for user
                    declarations, so the compiler's own temp uses `_ct_outconvN` */
                 seq = ast::calltemps_noutconv();
                 for (;;) {
                     name = source::ct_internf("_ct_outconv%d", seq);
-                    if (!name) return ps_fail(h_expr->wire.sup, "out of memory");
+                    if (!name) return (h_expr->wire.sup)->ps_fail( "out of memory");
                     struct ParseCtx *w11_ctx_216 = symbols::sym_ctx(h_expr->wire.sym);
                     if (w11_ctx_216->find_var(name) < 0) break;
                     seq++;
                 }
-                t = ps_new_node(h_expr->wire.sup, N_VAR);
+                t = (h_expr->wire.sup)->ps_new_node( N_VAR);
                 if (t < 0) return -1;
                 (*h_expr->wire.arena->node(t)).text = source::ct_intern(ft);
-                if (!(*h_expr->wire.arena->node(t)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+                if (!(*h_expr->wire.arena->node(t)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
                 (*h_expr->wire.arena->node(t)).text2 = source::ct_intern(name);
-                if (!(*h_expr->wire.arena->node(t)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+                if (!(*h_expr->wire.arena->node(t)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
                 (*h_expr->wire.arena->node(t)).line = srcpos.line;
                 (*h_expr->wire.arena->node(t)).num = srcpos.col;
                 struct Scope *w11_scope_217 = symbols::sym_scope(h_expr->wire.sym);
@@ -1742,7 +1742,7 @@ impl ExprConvertOps for ct_ExprConvert {
                 if (vi >= 0) w11_scope_217->var_at(vi)->initialized = 1;
                 rev = self->bind_conv_explicit(t, at, srcpos);
                 if (rev < 0) return -1;
-                wb = ps_new_node(h_expr->wire.sup, N_ASSIGN);
+                wb = (h_expr->wire.sup)->ps_new_node( N_ASSIGN);
                 if (wb < 0) return -1;
                 (*h_expr->wire.arena->node(wb)).a = cur;
                 (*h_expr->wire.arena->node(wb)).b = rev;
@@ -1755,10 +1755,10 @@ impl ExprConvertOps for ct_ExprConvert {
                 ast::calltemps_outconv_at( ast::calltemps_noutconv())->writeback = wb;
                 ast::calltemps_outconv_at( ast::calltemps_noutconv())->formal = source::ct_intern(ft);
                 if (!ast::calltemps_outconv_at( ast::calltemps_noutconv())->formal)
-                    return ps_fail(h_expr->wire.sup, "out of memory");
+                    return (h_expr->wire.sup)->ps_fail( "out of memory");
                 ast::calltemps_outconv_at( ast::calltemps_noutconv())->ret = source::ct_intern(ret);
                 if (!ast::calltemps_outconv_at( ast::calltemps_noutconv())->ret)
-                    return ps_fail(h_expr->wire.sup, "out of memory");
+                    return (h_expr->wire.sup)->ps_fail( "out of memory");
                 ast::calltemps_set_noutconv( ast::calltemps_noutconv() + 1);
                 if (prev < 0) args = t;
                 else (*h_expr->wire.arena->node(prev)).next = t;
@@ -1864,12 +1864,12 @@ impl ExprConvertOps for ct_ExprConvert {
                     const char *at = "";
                     int mi;
                     if (self->strview_place(cur)
-                        && ps_expr_type_text(h_expr->wire.sup, cur, &at) == 0
+                        && (h_expr->wire.sup)->ps_expr_type_text( cur, &at) == 0
                         && strview_type_is(at, "String")) {
                         mi = h_expr->slices.instantiate->inst_inherent_method("struct String", "as_str");
                         if (mi >= 0 && (*h_expr->wire.arena->node(mi)).a <= 0
                             && strview_type_is((*h_expr->wire.arena->node(mi)).text, "Str")) {
-                            int mn = ps_new_node(h_expr->wire.sup, N_MCALL);
+                            int mn = (h_expr->wire.sup)->ps_new_node( N_MCALL);
                             const char *sh;
                             const char *sm;
                             const char *sr;
@@ -1877,7 +1877,7 @@ impl ExprConvertOps for ct_ExprConvert {
                             sh = source::ct_intern("struct String");
                             sm = source::ct_intern("as_str");
                             sr = source::ct_intern("struct Str");
-                            if (!sh || !sm || !sr) return ps_fail(h_expr->wire.sup, "out of memory");
+                            if (!sh || !sm || !sr) return (h_expr->wire.sup)->ps_fail( "out of memory");
                             (*h_expr->wire.arena->node(mn)).aux = 9;
                             (*h_expr->wire.arena->node(mn)).text = sh;
                             (*h_expr->wire.arena->node(mn)).text2 = sm;
@@ -1911,10 +1911,10 @@ impl ExprConvertOps for ct_ExprConvert {
         int lc = 0, rc = 0;
 
         if (!bind_conv_on()) return 0;
-        if (left >= 0 && ps_expr_type_text(h_expr->wire.sup, left, &lt) == 0 && lt[0]
+        if (left >= 0 && (h_expr->wire.sup)->ps_expr_type_text( left, &lt) == 0 && lt[0]
             && bind_conv_struct_like(h_expr, lt))
             lc = bind_conv_any(h_expr, lt, "as");
-        if (right >= 0 && ps_expr_type_text(h_expr->wire.sup, right, &rt) == 0 && rt[0]
+        if (right >= 0 && (h_expr->wire.sup)->ps_expr_type_text( right, &rt) == 0 && rt[0]
             && bind_conv_struct_like(h_expr, rt))
             rc = bind_conv_any(h_expr, rt, "as");
         if (!lc && !rc) return 0;
@@ -1934,13 +1934,13 @@ impl ExprConvertArgOps for ct_ExprConvert {
         cap = expr_call_site(h_expr->slices.call_check)->argcap > 0 ? expr_call_site(h_expr->slices.call_check)->argcap : MAX_ARG_POS;
         while (cap < need && cap < CAP_LIMIT) cap *= 2;
         if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (need > cap) return (h_expr->wire.sup)->ps_fail( "out of memory");
         lines = (int *)realloc(expr_call_site(h_expr->slices.call_check)->arg_line, (size_t)cap * sizeof(*lines));
-        if (!lines) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!lines) return (h_expr->wire.sup)->ps_fail( "out of memory");
         memset(lines + expr_call_site(h_expr->slices.call_check)->argcap, 0, (size_t)(cap - expr_call_site(h_expr->slices.call_check)->argcap) * sizeof(*lines));
         expr_call_site(h_expr->slices.call_check)->arg_line = lines;
         cols = (int *)realloc(expr_call_site(h_expr->slices.call_check)->arg_col, (size_t)cap * sizeof(*cols));
-        if (!cols) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!cols) return (h_expr->wire.sup)->ps_fail( "out of memory");
         memset(cols + expr_call_site(h_expr->slices.call_check)->argcap, 0, (size_t)(cap - expr_call_site(h_expr->slices.call_check)->argcap) * sizeof(*cols));
         expr_call_site(h_expr->slices.call_check)->arg_col = cols;
         expr_call_site(h_expr->slices.call_check)->argcap = cap;
@@ -2018,7 +2018,7 @@ impl ExprScanOps for ct_ExprScan {
 
         *is_bit = 0;
         *is_const = 0;
-        if (ps_expr_type_text(h_expr->wire.sup, (*h_expr->wire.arena->node(n)).a, &t) != 0) return 0;
+        if ((h_expr->wire.sup)->ps_expr_type_text( (*h_expr->wire.arena->node(n)).a, &t) != 0) return 0;
         bl = strlen(t);
         while (bl > 0 && (t[bl - 1] == ' ' || t[bl - 1] == '*')) bl--;
         while (bl > 0 && (t[bl - 1] == ' ' || t[bl - 1] == '\t')) bl--;
@@ -2224,7 +2224,7 @@ impl ExprScanOps for ct_ExprScan {
             snprintf(msg, sizeof msg,
                      "too many distinct calls in unit '%s' (limit %d)",
                      w11_cnames_211->unit_name(), 4096);
-            return ps_fail(h_expr->wire.sup, msg);
+            return (h_expr->wire.sup)->ps_fail( msg);
         }
         snprintf(expr_call_site(h_expr->slices.call_check)->io_names[expr_call_site(h_expr->slices.call_check)->nio], 64, "%s", callee);
         expr_call_site(h_expr->slices.call_check)->io_owner[expr_call_site(h_expr->slices.call_check)->nio] = h_expr->modes.cur_unit;
@@ -2303,7 +2303,7 @@ impl ExprScanOps for ct_ExprScan {
                         && strcmp((*h_expr->wire.arena->node(recv)).text2, "self") == 0;
 
         if (self_recv) return 0;
-        if (ps_expr_type_text(h_expr->wire.sup, recv, &frty) != 0) return 0;
+        if ((h_expr->wire.sup)->ps_expr_type_text( recv, &frty) != 0) return 0;
         struct AliasTable *w11_aliases_69 = symbols::sym_aliases(h_expr->wire.sym)->table;
     
         /* `struct Vec_Show__iface` also ends in `_iface` (a container of an
@@ -2311,7 +2311,7 @@ impl ExprScanOps for ct_ExprScan {
            an interface value keeps one real field, `.self`. */
         if (!symbols::ct_is_container_type(frty)
             && strcmp(fname, "self") != 0
-            && ps_iface_ref_type_text(h_expr->wire.sup, frty, &ifn, &ifp)
+            && (h_expr->wire.sup)->ps_iface_ref_type_text( frty, &ifn, &ifp)
             && w11_aliases_69->find_trait(ifn) >= 0)
             return diag::ct_sem_error(srcpos,
                 source::ct_scratch_fmt(
@@ -2392,7 +2392,7 @@ impl ExprScanOps for ct_ExprScan {
                 }
                 return 2;
             }
-            if (map_std_typedef(h_expr->wire.sup, core) && !cast_std_opaque(core)) return 0;
+            if ((h_expr->wire.sup)->map_std_typedef( core) && !cast_std_opaque(core)) return 0;
             return 2;
         }
         return 2;
@@ -2405,50 +2405,50 @@ impl ExprAtomOps for ct_ExprAtom {
         int n;
         const char *gname = "_Generic";
         int off, depth, k, prev_tag;
-        n = ps_new_node(h_expr->wire.sup, N_RAW);
+        n = (h_expr->wire.sup)->ps_new_node( N_RAW);
         if (n < 0) return -1;
         off = ast::strpool_begin();
         for (k = 0; gname[k]; k++)
             if (ast::strpool_put( gname[k]) != 0)
-                return ps_fail(h_expr->wire.sup, "string pool is full");
-        ps_lex_next(h_expr->wire.sup);
+                return (h_expr->wire.sup)->ps_fail( "string pool is full");
+        (h_expr->wire.sup)->ps_lex_next();
         if (h_expr->wire.stream.peek() != T_PUNCT || !h_expr->wire.stream.tok_is("("))
-            return ps_fail(h_expr->wire.sup, "expected '(' after _Generic");
+            return (h_expr->wire.sup)->ps_fail( "expected '(' after _Generic");
         depth = 0;
         prev_tag = 0;
         for (;;) {
             const char *tbuf;
             int m;
-            if (h_expr->wire.stream.peek() == T_EOF) return ps_fail(h_expr->wire.sup, "unterminated _Generic");
+            if (h_expr->wire.stream.peek() == T_EOF) return (h_expr->wire.sup)->ps_fail( "unterminated _Generic");
             if (ast::strpool_put( ' ') != 0)
-                return ps_fail(h_expr->wire.sup, "string pool is full");
+                return (h_expr->wire.sup)->ps_fail( "string pool is full");
             /* an integer token keeps its value, not its spelling */
             if (h_expr->wire.stream.peek() == T_NUM && !h_expr->wire.stream.tokfloat())
                 tbuf = source::ct_internf("%ld", h_expr->wire.stream.toknum());
             else
                 tbuf = source::ct_intern_len(h_expr->wire.stream.text_ptr(),
                                                     h_expr->wire.stream.text_len());
-            if (!tbuf) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!tbuf) return (h_expr->wire.sup)->ps_fail( "out of memory");
             /* the body is copied verbatim, so a bare type parameter here
                would reach the output as an undeclared name; refuse it
                instead of emitting bad C (SH-62). `struct T` / `union T` /
                `enum T` is a tag, not the parameter, so it stays legal. */
             if (h_expr->slices.instantiate->in_generic && expr_generic_param(h_expr, tbuf) && !prev_tag)
-                return ps_fail(h_expr->wire.sup, "type parameter cannot be used inside _Generic");
+                return (h_expr->wire.sup)->ps_fail( "type parameter cannot be used inside _Generic");
             prev_tag = strcmp(tbuf, "struct") == 0 || strcmp(tbuf, "union") == 0
                        || strcmp(tbuf, "enum") == 0;
             for (m = 0; tbuf[m]; m++)
                 if (ast::strpool_put( tbuf[m]) != 0)
-                    return ps_fail(h_expr->wire.sup, "string pool is full");
+                    return (h_expr->wire.sup)->ps_fail( "string pool is full");
             if (h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is("(")) depth++;
             if (h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is(")")) {
                 depth--;
                 if (depth == 0) {
-                    ps_lex_next(h_expr->wire.sup);
+                    (h_expr->wire.sup)->ps_lex_next();
                     break;
                 }
             }
-            ps_lex_next(h_expr->wire.sup);
+            (h_expr->wire.sup)->ps_lex_next();
         }
         ast::strpool_end();
         (*h_expr->wire.arena->node(n)).num = off;
@@ -2462,15 +2462,15 @@ impl ExprAtomOps for ct_ExprAtom {
         /* SEC-21/F19a: the scanner saturates at LONG_MAX; a value that did
            not fit is a diagnostic, never a silently clipped constant. */
         if (!h_expr->wire.stream.tokfloat() && h_expr->wire.stream.tokovf())
-            return ps_fail(h_expr->wire.sup, "an integer literal is too large for 'long'");
+            return (h_expr->wire.sup)->ps_fail( "an integer literal is too large for 'long'");
         /* an integer keeps its value (`long`, emitted in decimal); a
            floating literal keeps its spelling, since neither the value nor
            the `f` / `L` suffix survives a `long` */
-        n = ps_new_node(h_expr->wire.sup, h_expr->wire.stream.tokfloat() ? N_FNUM : N_NUM);
+        n = (h_expr->wire.sup)->ps_new_node( h_expr->wire.stream.tokfloat() ? N_FNUM : N_NUM);
         if (n < 0) return -1;
         if (h_expr->wire.stream.tokfloat()) {
                 (*h_expr->wire.arena->node(n)).text = source::ct_intern_len(h_expr->wire.stream.text_ptr(), h_expr->wire.stream.text_len());
-                if (!(*h_expr->wire.arena->node(n)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+                if (!(*h_expr->wire.arena->node(n)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
         }
         else {
             (*h_expr->wire.arena->node(n)).num = h_expr->wire.stream.toknum();
@@ -2485,15 +2485,15 @@ impl ExprAtomOps for ct_ExprAtom {
                 else nl++;
             }
             if (nu > 1 || nl > 2 || sl > 3)
-                return ps_fail(h_expr->wire.sup, "an integer suffix may be U, L or LL");
+                return (h_expr->wire.sup)->ps_fail( "an integer suffix may be U, L or LL");
             if (nu && nl == 2) (*h_expr->wire.arena->node(n)).text = source::ct_intern("ULL");
             else if (nu && nl == 1) (*h_expr->wire.arena->node(n)).text = source::ct_intern("UL");
             else if (nu) (*h_expr->wire.arena->node(n)).text = source::ct_intern("U");
             else if (nl == 2) (*h_expr->wire.arena->node(n)).text = source::ct_intern("LL");
             else if (nl == 1) (*h_expr->wire.arena->node(n)).text = source::ct_intern("L");
-            if (!(*h_expr->wire.arena->node(n)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!(*h_expr->wire.arena->node(n)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
         }
-        ps_lex_next(h_expr->wire.sup);
+        (h_expr->wire.sup)->ps_lex_next();
         return n;
     }
     int pp_string()
@@ -2505,20 +2505,20 @@ impl ExprAtomOps for ct_ExprAtom {
            source column the template diagnostics point at rides in `attr`
            (a slot no string-literal reader uses). */
         int col0 = h_expr->wire.stream.tokstart() - h_expr->wire.stream.lstart() + 1;
-        n = ps_new_node(h_expr->wire.sup, N_STR);
+        n = (h_expr->wire.sup)->ps_new_node( N_STR);
         if (n < 0) return -1;
         /* adjacent literals concatenate; they are copied into the pool so the
            joined string is not limited by MAX_TEXT */
         while (h_expr->wire.stream.peek() == T_STR) {
             int m = 0;
             if (h_expr->wire.stream.trunc())
-                return ps_fail(h_expr->wire.sup, "string literal exceeds 65536 bytes; split it");
+                return (h_expr->wire.sup)->ps_fail( "string literal exceeds 65536 bytes; split it");
             while (m < h_expr->wire.stream.text_len()) {
                 if (ast::strpool_put( (unsigned char)h_expr->wire.stream.text_ptr()[m]) != 0)
-                    return ps_fail(h_expr->wire.sup, "string pool is full");
+                    return (h_expr->wire.sup)->ps_fail( "string pool is full");
                 m++;
             }
-            ps_lex_next(h_expr->wire.sup);
+            (h_expr->wire.sup)->ps_lex_next();
         }
         ast::strpool_end();
         (*h_expr->wire.arena->node(n)).num = off;
@@ -2536,20 +2536,20 @@ impl ExprAtomOps for ct_ExprAtom {
         const char *bp;
         size_t bl;
         int si, fi, known;
-        ps_lex_next(h_expr->wire.sup);
-        if (ps_expect(h_expr->wire.sup, "(") != 0) return -1;
+        (h_expr->wire.sup)->ps_lex_next();
+        if ((h_expr->wire.sup)->ps_expect( "(") != 0) return -1;
         if (h_expr->slices.type_parse->parse_type_text(&tbuf) != 0) return -1;
-        if (ps_expect(h_expr->wire.sup, ",") != 0) return -1;
-        if (h_expr->wire.stream.peek() != T_ID) return ps_fail(h_expr->wire.sup, "expected a field name");
+        if ((h_expr->wire.sup)->ps_expect( ",") != 0) return -1;
+        if (h_expr->wire.stream.peek() != T_ID) return (h_expr->wire.sup)->ps_fail( "expected a field name");
         fname = source::ct_intern_len(h_expr->wire.stream.text_ptr(),
                                              h_expr->wire.stream.text_len());
-        if (!fname) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!fname) return (h_expr->wire.sup)->ps_fail( "out of memory");
         /* Phase 26 fix (SH-62): a type parameter has no field list here;
            the instance emission substitutes `T` and C checks the field. */
         if (h_expr->slices.instantiate->in_generic && expr_generic_param(h_expr, tbuf)) {
-            ps_lex_next(h_expr->wire.sup);
-            if (ps_expect(h_expr->wire.sup, ")") != 0) return -1;
-            n = ps_new_node(h_expr->wire.sup, N_OFFSETOF);
+            (h_expr->wire.sup)->ps_lex_next();
+            if ((h_expr->wire.sup)->ps_expect( ")") != 0) return -1;
+            n = (h_expr->wire.sup)->ps_new_node( N_OFFSETOF);
             if (n < 0) return -1;
             (*h_expr->wire.arena->node(n)).text = tbuf;
             (*h_expr->wire.arena->node(n)).text2 = fname;
@@ -2570,21 +2570,21 @@ impl ExprAtomOps for ct_ExprAtom {
         bl = strlen(bp);
         while (bl > 0 && (bp[bl - 1] == ' ' || bp[bl - 1] == '*')) bl--;
         bp = source::ct_intern_len(bp, (int)bl);
-        if (!bp) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!bp) return (h_expr->wire.sup)->ps_fail( "out of memory");
         struct AdtTable *w11_adt_85 = symbols::sym_adt(h_expr->wire.sym);
         si = w11_adt_85->find_struct(bp);
-        if (si < 0) return ps_fail(h_expr->wire.sup, "offsetof needs a struct type");
+        if (si < 0) return (h_expr->wire.sup)->ps_fail( "offsetof needs a struct type");
         /* a forward declaration has no field list yet: leave it to C */
         known = !w11_adt_85->struct_at(si)->defined;
         for (fi = 0; fi < w11_adt_85->struct_at(si)->nfields; fi++)
             if (strcmp(w11_adt_85->struct_field_at(si, fi)->name, fname) == 0) known = 1;
         if (!known) {
-            return ps_fail(h_expr->wire.sup, source::ct_internf(
+            return (h_expr->wire.sup)->ps_fail( source::ct_internf(
                 "%s '%s' has no field '%s'", kw, bp, fname));
         }
-        ps_lex_next(h_expr->wire.sup);
-        if (ps_expect(h_expr->wire.sup, ")") != 0) return -1;
-        n = ps_new_node(h_expr->wire.sup, N_OFFSETOF);
+        (h_expr->wire.sup)->ps_lex_next();
+        if ((h_expr->wire.sup)->ps_expect( ")") != 0) return -1;
+        n = (h_expr->wire.sup)->ps_new_node( N_OFFSETOF);
         if (n < 0) return -1;
         (*h_expr->wire.arena->node(n)).text = tbuf;
         (*h_expr->wire.arena->node(n)).text2 = fname;
@@ -2596,14 +2596,14 @@ impl ExprAtomOps for ct_ExprAtom {
         int n;
         const char *tbuf;
         int ap;
-        ps_lex_next(h_expr->wire.sup);
-        if (ps_expect(h_expr->wire.sup, "(") != 0) return -1;
+        (h_expr->wire.sup)->ps_lex_next();
+        if ((h_expr->wire.sup)->ps_expect( "(") != 0) return -1;
         ap = h_expr->parse_expr();
         if (ap < 0) return -1;
-        if (ps_expect(h_expr->wire.sup, ",") != 0) return -1;
+        if ((h_expr->wire.sup)->ps_expect( ",") != 0) return -1;
         if (h_expr->slices.type_parse->parse_type_text(&tbuf) != 0) return -1;
-        if (ps_expect(h_expr->wire.sup, ")") != 0) return -1;
-        n = ps_new_node(h_expr->wire.sup, N_VAARG);
+        if ((h_expr->wire.sup)->ps_expect( ")") != 0) return -1;
+        n = (h_expr->wire.sup)->ps_new_node( N_VAARG);
         if (n < 0) return -1;
         (*h_expr->wire.arena->node(n)).a = ap;
         (*h_expr->wire.arena->node(n)).text = tbuf;
@@ -2615,22 +2615,22 @@ impl ExprAtomOps for ct_ExprAtom {
         int n;
         /* Phase 30: inside an `into` block `$` is the receiver itself. */
         if (h_expr->slices.closure->into_node >= 0) {
-            n = ps_new_node(h_expr->wire.sup, N_INTO_SELF);
+            n = (h_expr->wire.sup)->ps_new_node( N_INTO_SELF);
             if (n < 0) return -1;
             (*h_expr->wire.arena->node(n)).num = h_expr->slices.closure->into_node;
             (*h_expr->wire.arena->node(n)).text = source::ct_intern((*h_expr->wire.arena->node(h_expr->slices.closure->into_node)).text);
-            if (!(*h_expr->wire.arena->node(n)).text) return ps_fail(h_expr->wire.sup, "out of memory");
-            ps_lex_next(h_expr->wire.sup);
+            if (!(*h_expr->wire.arena->node(n)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
+            (h_expr->wire.sup)->ps_lex_next();
             return n;
         }
-        if (!h_expr->slices.types->dollar_ok) return ps_fail(h_expr->wire.sup, "unexpected token");
-        n = ps_new_node(h_expr->wire.sup, N_VAR);
+        if (!h_expr->slices.types->dollar_ok) return (h_expr->wire.sup)->ps_fail( "unexpected token");
+        n = (h_expr->wire.sup)->ps_new_node( N_VAR);
         if (n < 0) return -1;
         (*h_expr->wire.arena->node(n)).text2 = source::ct_intern("$");
-        if (!(*h_expr->wire.arena->node(n)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(n)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
         if (h_expr->slices.types->range_ctx) (*h_expr->wire.arena->node(n)).text3 = source::ct_intern("range");
-        if (!(*h_expr->wire.arena->node(n)).text3) return ps_fail(h_expr->wire.sup, "out of memory");
-        ps_lex_next(h_expr->wire.sup);
+        if (!(*h_expr->wire.arena->node(n)).text3) return (h_expr->wire.sup)->ps_fail( "out of memory");
+        (h_expr->wire.sup)->ps_lex_next();
         return n;
     }
     int pp_tmpl_static(int id_line, int id_col)
@@ -2645,19 +2645,19 @@ impl ExprAtomOps for ct_ExprAtom {
             if (h_expr->slices.type_parse->parse_inst_type_text(&ibase) != 0) return -1;
             if (h_expr->wire.stream.peek() == T_PUNCT
                 && h_expr->wire.stream.tok_is("."))
-                return ps_fail_at_col(h_expr->wire.sup,
+                return (h_expr->wire.sup)->ps_fail_at_col(
                     source::pos_new(id_line, id_col),
                     "generic static methods use '::'; write 'Type<Args>::name(...)'");
             if (!(h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is("::")))
-                return ps_fail(h_expr->wire.sup, "expected '::' after the instance type");
-            ps_lex_next(h_expr->wire.sup);
-            if (h_expr->wire.stream.peek() != T_ID) return ps_fail(h_expr->wire.sup, "expected a method name");
+                return (h_expr->wire.sup)->ps_fail( "expected '::' after the instance type");
+            (h_expr->wire.sup)->ps_lex_next();
+            if (h_expr->wire.stream.peek() != T_ID) return (h_expr->wire.sup)->ps_fail( "expected a method name");
             sm = source::ct_intern_len(h_expr->wire.stream.text_ptr(),
                                               h_expr->wire.stream.text_len());
-            if (!sm) return ps_fail(h_expr->wire.sup, "out of memory");
-            ps_lex_next(h_expr->wire.sup);
+            if (!sm) return (h_expr->wire.sup)->ps_fail( "out of memory");
+            (h_expr->wire.sup)->ps_lex_next();
             if (!(h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is("(")))
-                return ps_fail(h_expr->wire.sup, "a static method call needs an argument list");
+                return (h_expr->wire.sup)->ps_fail( "a static method call needs an argument list");
             /* S1a: the generic instance keeps its own `inst` builder so the
                result's by-value payload goes through the instance
                substitution (SH-151); every other check is shared. */
@@ -2685,7 +2685,7 @@ impl ExprAtomOps for ct_ExprAtom {
             int sres2_is_type = 0;
             sres2 = source::ct_intern_len(h_expr->wire.stream.text_ptr(),
                                                  h_expr->wire.stream.text_len());
-            if (!sres2) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!sres2) return (h_expr->wire.sup)->ps_fail( "out of memory");
             struct AdtTable *w11_adt_89 = symbols::sym_adt(h_expr->wire.sym);
             if (w11_adt_89->find_struct(sres2) < 0) {
             struct AliasTable *w11_aliases_91 = symbols::sym_aliases(h_expr->wire.sym)->table;
@@ -2694,7 +2694,7 @@ impl ExprAtomOps for ct_ExprAtom {
             struct BareTable *w11_bares_26 = symbols::sym_bares(h_expr->wire.sym);
             struct TypeTable *w11_types_27 = symbols::sym_types(h_expr->wire.sym);
                 sqn2 = w11_bares_26->resolve_type_text(sres2);
-                if (!sqn2) return ps_fail(h_expr->wire.sup, "out of memory");
+                if (!sqn2) return (h_expr->wire.sup)->ps_fail( "out of memory");
                 struct AdtTable *w11_adt_90 = symbols::sym_adt(h_expr->wire.sym);
                 if (w11_adt_90->find_struct(sqn2) >= 0)
                     sres2 = sqn2;
@@ -2716,17 +2716,17 @@ impl ExprAtomOps for ct_ExprAtom {
             sfloat2 = h_expr->wire.stream.tokfloat(); strunc2 = h_expr->wire.stream.trunc();
             stext2_len = h_expr->wire.stream.text_len();
             ssuf2_ptr = h_expr->wire.stream.suffix_ptr(); ssuf2_len = h_expr->wire.stream.suffix_len();
-            ps_lex_next(h_expr->wire.sup);   /* the struct name */
+            (h_expr->wire.sup)->ps_lex_next();   /* the struct name */
             if (h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is(".")) {
-                ps_lex_next(h_expr->wire.sup);
+                (h_expr->wire.sup)->ps_lex_next();
                 if (h_expr->wire.stream.peek() == T_ID) {
-                    ps_lex_next(h_expr->wire.sup);
+                    (h_expr->wire.sup)->ps_lex_next();
                     if (h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is("(")) {
                         /* S4a (v1-PH-5): `Type.name(...)` is no longer a
                            static call.  The rewrite is mechanical, so name
                            it at the type instead of letting the variable
                            path report the dot as an undeclared variable. */
-                        return ps_fail_at_col(h_expr->wire.sup,
+                        return (h_expr->wire.sup)->ps_fail_at_col(
                             source::pos_new(id_line, id_col),
                             "'.' is not the static call form; write 'Type::name(...)'");
                     }
@@ -2763,14 +2763,14 @@ impl ExprAtomOps for ct_ExprAtom {
                 ttext2_ptr = h_expr->wire.stream.text_ptr(); ttext2_len = h_expr->wire.stream.text_len();
                 tsuf2_ptr = h_expr->wire.stream.suffix_ptr(); tsuf2_len = h_expr->wire.stream.suffix_len();
                 tm2 = "";
-                ps_lex_next(h_expr->wire.sup);   /* the type name */
+                (h_expr->wire.sup)->ps_lex_next();   /* the type name */
                 if (h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is(".")) {
-                    ps_lex_next(h_expr->wire.sup);
+                    (h_expr->wire.sup)->ps_lex_next();
                     if (h_expr->wire.stream.peek() == T_ID) {
                         tm2 = source::ct_intern_len(h_expr->wire.stream.text_ptr(),
                                                            h_expr->wire.stream.text_len());
-                        if (!tm2) return ps_fail(h_expr->wire.sup, "out of memory");
-                        ps_lex_next(h_expr->wire.sup);
+                        if (!tm2) return (h_expr->wire.sup)->ps_fail( "out of memory");
+                        (h_expr->wire.sup)->ps_lex_next();
                         if (!(h_expr->wire.stream.peek() == T_PUNCT
                               && h_expr->wire.stream.tok_is("(")))
                             tm2 = "";
@@ -2808,28 +2808,28 @@ impl ExprAtomNameOps for ct_ExprAtom {
             mname = mc;
         } else {
             if (!(h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is(".")))
-                return ps_fail(h_expr->wire.sup, "a static trait has no interface value");
-            ps_lex_next(h_expr->wire.sup);
+                return (h_expr->wire.sup)->ps_fail( "a static trait has no interface value");
+            (h_expr->wire.sup)->ps_lex_next();
             if (h_expr->wire.stream.peek() != T_ID)
-                return ps_fail(h_expr->wire.sup, "expected a method name");
+                return (h_expr->wire.sup)->ps_fail( "expected a method name");
             mname = source::ct_intern_len(h_expr->wire.stream.text_ptr(),
                                                  h_expr->wire.stream.text_len());
-            if (!mname) return ps_fail(h_expr->wire.sup, "out of memory");
-            ps_lex_next(h_expr->wire.sup);
+            if (!mname) return (h_expr->wire.sup)->ps_fail( "out of memory");
+            (h_expr->wire.sup)->ps_lex_next();
         }
         args = h_expr->parse_args();
         if (args < 0) return -1;
-        mn = ps_new_node(h_expr->wire.sup, N_MCALL);
+        mn = (h_expr->wire.sup)->ps_new_node( N_MCALL);
         if (mn < 0) return -1;
         (*h_expr->wire.arena->node(mn)).a = -1;
         (*h_expr->wire.arena->node(mn)).b = (args == 0) ? -1 : args;
         (*h_expr->wire.arena->node(mn)).aux = 5;
         (*h_expr->wire.arena->node(mn)).text = source::ct_intern((*h_expr->wire.arena->node(n)).text2);
-        if (!(*h_expr->wire.arena->node(mn)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(mn)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
         (*h_expr->wire.arena->node(mn)).text2 = source::ct_intern(mname);
-        if (!(*h_expr->wire.arena->node(mn)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(mn)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
         (*h_expr->wire.arena->node(mn)).text3 = qv;
-        if (!(*h_expr->wire.arena->node(mn)).text3) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(mn)).text3) return (h_expr->wire.sup)->ps_fail( "out of memory");
         if (h_expr->slices.call_check->map_arity(source::pos_new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
                             mname, arg_count(h_expr->wire.arena, args)
                             + h_expr->slices.closure->closure_arg_count(args)) != 0)
@@ -2875,17 +2875,17 @@ impl ExprAtomNameOps for ct_ExprAtom {
         int mn;
         args = h_expr->parse_args();
         if (args < 0) return -1;
-        mn = ps_new_node(h_expr->wire.sup, N_MCALL);
+        mn = (h_expr->wire.sup)->ps_new_node( N_MCALL);
         if (mn < 0) return -1;
         (*h_expr->wire.arena->node(mn)).a = -1;
         (*h_expr->wire.arena->node(mn)).b = (args == 0) ? -1 : args;
         (*h_expr->wire.arena->node(mn)).aux = 5;
         (*h_expr->wire.arena->node(mn)).text = source::ct_intern((*h_expr->wire.arena->node(n)).text2);
-        if (!(*h_expr->wire.arena->node(mn)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(mn)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
         (*h_expr->wire.arena->node(mn)).text2 = qc;
-        if (!(*h_expr->wire.arena->node(mn)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(mn)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
         (*h_expr->wire.arena->node(mn)).text3 = qv;
-        if (!(*h_expr->wire.arena->node(mn)).text3) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(mn)).text3) return (h_expr->wire.sup)->ps_fail( "out of memory");
         if (h_expr->slices.call_check->map_arity(source::pos_new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
                             qc, arg_count(h_expr->wire.arena, args)
                             + h_expr->slices.closure->closure_arg_count(args)) != 0)
@@ -2930,19 +2930,19 @@ impl ExprAtomNameOps for ct_ExprAtom {
         args = h_expr->parse_args();
         if (args < 0) return -1;
         if (args == 0)
-            return ps_fail(h_expr->wire.sup, "a qualified method call needs a receiver argument");
+            return (h_expr->wire.sup)->ps_fail( "a qualified method call needs a receiver argument");
         /* the receiver stands apart from the trait method's own
            parameters, exactly as in `Trait::ns.method(...)` */
         got = arg_count(h_expr->wire.arena, args) - 1;
-        if (ps_expr_type_text(h_expr->wire.sup, args, &rtype) != 0)
-            return ps_fail(h_expr->wire.sup, "cannot infer the receiver type of a qualified method call");
+        if ((h_expr->wire.sup)->ps_expr_type_text( args, &rtype) != 0)
+            return (h_expr->wire.sup)->ps_fail( "cannot infer the receiver type of a qualified method call");
         if ((*h_expr->wire.arena->node(args)).kind == N_VAR) {
         struct ParseCtx *w11_ctx_229 = symbols::sym_ctx(h_expr->wire.sym);
             int vi = w11_ctx_229->find_var((*h_expr->wire.arena->node(args)).text2);
             struct Scope *w11_scope_230 = symbols::sym_scope(h_expr->wire.sym);
             if (vi >= 0 && w11_scope_230->var_at(vi)->is_array) {
                 rtype = source::ct_internf("%s *", rtype);
-                if (!rtype) return ps_fail(h_expr->wire.sup, "out of memory");
+                if (!rtype) return (h_expr->wire.sup)->ps_fail( "out of memory");
             }
         }
         rest = (*h_expr->wire.arena->node(args)).next;
@@ -2951,17 +2951,17 @@ impl ExprAtomNameOps for ct_ExprAtom {
            the count the method signature is compared with grows by
            one for each; the receiver is already out of `rest`. */
         got += h_expr->slices.closure->closure_arg_count(rest);
-        mn = ps_new_node(h_expr->wire.sup, N_MCALL);
+        mn = (h_expr->wire.sup)->ps_new_node( N_MCALL);
         if (mn < 0) return -1;
         (*h_expr->wire.arena->node(mn)).a = args;
         (*h_expr->wire.arena->node(mn)).b = rest;
         (*h_expr->wire.arena->node(mn)).aux = 6;
         (*h_expr->wire.arena->node(mn)).text = source::ct_intern(rtype);
-        if (!(*h_expr->wire.arena->node(mn)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(mn)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
         (*h_expr->wire.arena->node(mn)).text2 = qc;
-        if (!(*h_expr->wire.arena->node(mn)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(mn)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
         (*h_expr->wire.arena->node(mn)).text3 = nbuf;
-        if (!(*h_expr->wire.arena->node(mn)).text3) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(mn)).text3) return (h_expr->wire.sup)->ps_fail( "out of memory");
         /* The trait's own signature is the judge: `nparams` counts
            the method's parameters, never the receiver. */
         {
@@ -3025,7 +3025,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
                 for (bi = 0; bi < hm3->nb; bi++)
                     if (strcmp(hm3->b[bi].method, qc) == 0) {
                         if (hm3->is_builtin)
-                            ps_set_builtin_map_used(h_expr->wire.sup, 1);
+                            (h_expr->wire.sup)->ps_set_builtin_map_used( 1);
                         if (hm3->shadowed) hm3->used = 1;
                         break;
                     }
@@ -3053,13 +3053,13 @@ impl ExprAtomNameOps for ct_ExprAtom {
         if (qf == 5) return self->pp_qual_recv(n, qc, nbuf, id_line, id_col);
         if (qf == 2) {
             tag = source::ct_internf("%s|%s", tsrc, qv);
-            if (!tag) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!tag) return (h_expr->wire.sup)->ps_fail( "out of memory");
             (*h_expr->wire.arena->node(n)).text = source::ct_intern((*h_expr->wire.arena->node(n)).text2);
-            if (!(*h_expr->wire.arena->node(n)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!(*h_expr->wire.arena->node(n)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
             (*h_expr->wire.arena->node(n)).text2 = source::ct_intern(qc);
-            if (!(*h_expr->wire.arena->node(n)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!(*h_expr->wire.arena->node(n)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
             (*h_expr->wire.arena->node(n)).text3 = tag;
-            if (!(*h_expr->wire.arena->node(n)).text3) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!(*h_expr->wire.arena->node(n)).text3) return (h_expr->wire.sup)->ps_fail( "out of memory");
             (*h_expr->wire.arena->node(n)).kind = N_BOX;
             (*h_expr->wire.arena->node(n)).a = -1;
             (*h_expr->wire.arena->node(n)).aux = 4;
@@ -3079,17 +3079,17 @@ impl ExprAtomNameOps for ct_ExprAtom {
                 if (etn
                     && (eti = w11_types_29->find_type(etn)) >= 0
                     && symbols::sym_types(h_expr->wire.sym)->types[eti].kind == 5) {
-                    return ps_fail(h_expr->wire.sup, source::ct_internf(
+                    return (h_expr->wire.sup)->ps_fail( source::ct_internf(
                              "'%s' has no member '%s'",
                              qv, (*h_expr->wire.arena->node(n)).text2));
                 }
 
-                return ps_fail(h_expr->wire.sup, "no variable of that name in that namespace"
+                return (h_expr->wire.sup)->ps_fail( "no variable of that name in that namespace"
                                        " (qualified type names are not supported;"
                                        " use the bare name or an alias import)");
             }
             (*h_expr->wire.arena->node(n)).text3 = qc;
-            if (!(*h_expr->wire.arena->node(n)).text3) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!(*h_expr->wire.arena->node(n)).text3) return (h_expr->wire.sup)->ps_fail( "out of memory");
             return n;
         }
         if (h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is("(")) {
@@ -3140,23 +3140,23 @@ impl ExprAtomNameOps for ct_ExprAtom {
                 aop = "cas";
             }
             t = "";
-            if (ps_expr_type_text(h_expr->wire.sup, a1, &t) == 0) {
+            if ((h_expr->wire.sup)->ps_expr_type_text( a1, &t) == 0) {
                 if ((*h_expr->wire.arena->node(a1)).kind == N_ADDR) {
                     int ain = (*h_expr->wire.arena->node(a1)).a;
                     const char *vt = "";
                     const char *vbuf;
                     struct ParseCtx *w11_ctx_232 = symbols::sym_ctx(h_expr->wire.sym);
-                    if (ps_expr_type_text(h_expr->wire.sup, ain, &vt) == 0
+                    if ((h_expr->wire.sup)->ps_expr_type_text( ain, &vt) == 0
                         && (*h_expr->wire.arena->node(ain)).kind == N_VAR
                         && (vbuf = w11_ctx_232->var_type_text((*h_expr->wire.arena->node(ain)).text2)) != 0)
                         t = source::ct_internf("%s *", vbuf);
                     else if (vt[0])
                         t = source::ct_internf("%s *", vt);
-                    if (!t) return ps_fail(h_expr->wire.sup, "out of memory");
+                    if (!t) return (h_expr->wire.sup)->ps_fail( "out of memory");
                 } else if ((*h_expr->wire.arena->node(a1)).kind == N_VAR) {
                 struct ParseCtx *w11_ctx_233 = symbols::sym_ctx(h_expr->wire.sym);
                     t = w11_ctx_233->var_type_text((*h_expr->wire.arena->node(a1)).text2);
-                    if (!t) return ps_fail(h_expr->wire.sup, "out of memory");
+                    if (!t) return (h_expr->wire.sup)->ps_fail( "out of memory");
                 }
             }
             ap = strstr(t, "_Atomic(");
@@ -3171,7 +3171,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
                     "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
                     ps_path());
             base = source::ct_intern_len(ap, (int)alen);
-            if (!base) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!base) return (h_expr->wire.sup)->ps_fail( "out of memory");
             for (aq++; *aq == ' '; aq++)
                 ;
             if (*aq != '*')
@@ -3191,7 +3191,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
                 const char *vt = "";
                 int ok = 0, vi;
                 vt = "";
-                if (ps_expr_type_text(h_expr->wire.sup, valarg, &vt) == 0) {
+                if ((h_expr->wire.sup)->ps_expr_type_text( valarg, &vt) == 0) {
                     int vk = (*h_expr->wire.arena->node(valarg)).kind;
                     if (vk == N_NUM) {
                         const char *s = (*h_expr->wire.arena->node(valarg)).text;
@@ -3205,7 +3205,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
                         const char *it = w11_ctx_234->var_type_text((*h_expr->wire.arena->node((*h_expr->wire.arena->node(valarg)).a)).text2);
                         if (it) vt = source::ct_internf("%s *", it);
                     }
-                    if (!vt) return ps_fail(h_expr->wire.sup, "out of memory");
+                    if (!vt) return (h_expr->wire.sup)->ps_fail( "out of memory");
                 }
                 if (vt[0]) {
                     ok = strcmp(vt, base) == 0;
@@ -3225,14 +3225,14 @@ impl ExprAtomNameOps for ct_ExprAtom {
                 int has_ptr = 0;
                 size_t bl;
                 et = "";
-                if (ps_expr_type_text(h_expr->wire.sup, a2, &et) == 0
+                if ((h_expr->wire.sup)->ps_expr_type_text( a2, &et) == 0
                     && (*h_expr->wire.arena->node(a2)).kind == N_ADDR
                     && (*h_expr->wire.arena->node((*h_expr->wire.arena->node(a2)).a)).kind == N_VAR) {
                     struct ParseCtx *w11_ctx_235 = symbols::sym_ctx(h_expr->wire.sym);
                     const char *it = w11_ctx_235->var_type_text((*h_expr->wire.arena->node((*h_expr->wire.arena->node(a2)).a)).text2);
                     if (it) {
                         et = source::ct_internf("%s *", it);
-                        if (!et) return ps_fail(h_expr->wire.sup, "out of memory");
+                        if (!et) return (h_expr->wire.sup)->ps_fail( "out of memory");
                     }
                 }
                 if (et[0]) {
@@ -3248,15 +3248,15 @@ impl ExprAtomNameOps for ct_ExprAtom {
                         ps_path());
             }
             helper = source::ct_internf("_ct_atomic_%s_%s", aop, asuf);
-            if (!helper) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!helper) return (h_expr->wire.sup)->ps_fail( "out of memory");
             (*h_expr->wire.arena->node(n)).kind = N_CALL;
             (*h_expr->wire.arena->node(n)).a = args;
             (*h_expr->wire.arena->node(n)).b = -1;
             (*h_expr->wire.arena->node(n)).aux = 0;
             (*h_expr->wire.arena->node(n)).text3 = source::ct_intern("");
-            if (!(*h_expr->wire.arena->node(n)).text3) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!(*h_expr->wire.arena->node(n)).text3) return (h_expr->wire.sup)->ps_fail( "out of memory");
             (*h_expr->wire.arena->node(n)).text2 = source::ct_intern(helper);
-            if (!(*h_expr->wire.arena->node(n)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!(*h_expr->wire.arena->node(n)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
             symbols::sym_fns(h_expr->wire.sym)->atomic_used = 1;
             return n;
         }
@@ -3268,7 +3268,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
         struct FnRegistry *w11_fns_51 = symbols::sym_fns(h_expr->wire.sym);
         int gchk = w11_fns_51->find_func((*h_expr->wire.arena->node(n)).text2);
         if (gchk >= 0 && w11_fns_51->fn_at(gchk)->ntparams == 1) {
-            return ps_fail(h_expr->wire.sup, source::ct_internf(
+            return (h_expr->wire.sup)->ps_fail( source::ct_internf(
                 "generic function '%s' needs a type argument",
                 (*h_expr->wire.arena->node(n)).text2));
         }
@@ -3319,7 +3319,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
         if (fi < 0) {
         struct CNameTable *w11_cnames_237 = symbols::sym_cnames(h_expr->wire.sym);
             const char *why = w11_cnames_237->last_error();
-            if (why[0]) return ps_fail(h_expr->wire.sup, why);
+            if (why[0]) return (h_expr->wire.sup)->ps_fail( why);
         }
         /* `p(args)` on a function-pointer variable: no function of that
            name exists and the lookup said nothing, so the callee is the
@@ -3415,12 +3415,12 @@ impl ExprAtomPathOps for ct_ExprAtom {
                     const char *at = "";
                     const char *fk;
                     const char *ak;
-                    if (ps_expr_type_text(h_expr->wire.sup, pc2, &at) == 0 && at[0]
+                    if ((h_expr->wire.sup)->ps_expr_type_text( pc2, &at) == 0 && at[0]
                         && bind_conv_struct_like(h_expr, at)
                         && bind_conv_any(h_expr, at, "as")) {
                         ak = bind_conv_key_text(at);
                         fk = bind_conv_key_text(w11_fns_55->fn_ptype(fi, pk3));
-                        if (!ak || !fk) return ps_fail(h_expr->wire.sup, "out of memory");
+                        if (!ak || !fk) return (h_expr->wire.sup)->ps_fail( "out of memory");
                         if (strcmp(ak, fk) != 0) {
                             return diag::ct_sem_error(source::pos_new(aline2, acol2),
                                 source::ct_internf(
@@ -3469,7 +3469,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
         /* the emitted call must spell the definition's C name */
         if (fi >= 0) {
                 (*h_expr->wire.arena->node(n)).text2 = source::ct_intern(w11_fns_55->fn_at(fi)->cname);
-                if (!(*h_expr->wire.arena->node(n)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+                if (!(*h_expr->wire.arena->node(n)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
         }
         if (fi >= 0 && args > 0) {
             int cur, prev, k, first_arg;
@@ -3480,8 +3480,8 @@ impl ExprAtomPathOps for ct_ExprAtom {
             while (cur > 0 && k < w11_fns_55->fn_at(fi)->nparams) {
                 const char *tr;
                 int ip = 0;
-                if (ps_iface_ref_type_text(h_expr->wire.sup, w11_fns_55->fn_ptype(fi, k), &tr, &ip)) {
-                    int boxed = ps_maybe_box(h_expr->wire.sup, cur, tr, ip);
+                if ((h_expr->wire.sup)->ps_iface_ref_type_text( w11_fns_55->fn_ptype(fi, k), &tr, &ip)) {
+                    int boxed = (h_expr->wire.sup)->ps_maybe_box( cur, tr, ip);
                     if (boxed < 0) return -1;
                     if (boxed != cur) {
                         if (prev < 0) first_arg = boxed;
@@ -3537,13 +3537,13 @@ impl ExprAtomPathOps for ct_ExprAtom {
             const char *nm = (*h_expr->wire.arena->node(n)).text2;
             struct ParseCtx *w11_ctx_240 = symbols::sym_ctx(h_expr->wire.sym);
             if (w11_ctx_240->var_ambiguous(nm)) {
-                return ps_fail(h_expr->wire.sup, source::ct_internf(
+                return (h_expr->wire.sup)->ps_fail( source::ct_internf(
                     "variable '%s' is exported by more than one namespace; use a qualified name", nm));
             }
             cn = w11_ctx_240->var_cname_text(nm);
             if (cn && strcmp(cn, nm) != 0) {
                     (*h_expr->wire.arena->node(n)).text3 = source::ct_intern(cn);
-                    if (!(*h_expr->wire.arena->node(n)).text3) return ps_fail(h_expr->wire.sup, "out of memory");
+                    if (!(*h_expr->wire.arena->node(n)).text3) return (h_expr->wire.sup)->ps_fail( "out of memory");
             }
         } else {
             /* CT has no preprocessor: an ALL_CAPS name is a macro constant
@@ -3663,7 +3663,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
                                             gw0--;
                                         gtp = source::ct_intern_len(
                                                   gsrc + gw0, gb - gw0 + 1);
-                                        if (!gtp) return ps_fail(h_expr->wire.sup, "out of memory");
+                                        if (!gtp) return (h_expr->wire.sup)->ps_fail( "out of memory");
                                         struct TypeTable *w11_types_30 = symbols::sym_types(h_expr->wire.sym);
                                         struct AliasExport *w11_alias_export_10 = symbols::sym_aliases(h_expr->wire.sym);
                                         struct AdtTable *w11_adt_97 = symbols::sym_adt(h_expr->wire.sym);
@@ -3717,7 +3717,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
             struct FnRegistry *w11_fns_68 = symbols::sym_fns(h_expr->wire.sym);
                 int gt = w11_fns_68->find_func(nm);
                 if (gt >= 0 && w11_fns_68->fn_at(gt)->ntparams == 1) {
-                    return ps_fail(h_expr->wire.sup, source::ct_internf(
+                    return (h_expr->wire.sup)->ps_fail( source::ct_internf(
                         "generic function '%s' needs a type argument", nm));
                 }
             }
@@ -3733,7 +3733,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
                 || strcmp(nm, "stdout") == 0 || strcmp(nm, "stdin") == 0) {
                 (*h_expr->wire.arena->node(n)).kind = N_RAW;
                 (*h_expr->wire.arena->node(n)).text = source::ct_intern(nm);
-                if (!(*h_expr->wire.arena->node(n)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+                if (!(*h_expr->wire.arena->node(n)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
                 return n;
             }
             struct FnRegistry *w11_fns_70 = symbols::sym_fns(h_expr->wire.sym);
@@ -3744,7 +3744,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
                 (*h_expr->wire.arena->node(n)).kind = N_RAW;
                 struct FnRegistry *w11_fns_71 = symbols::sym_fns(h_expr->wire.sym);
                 (*h_expr->wire.arena->node(n)).text = source::ct_intern(w11_fns_71->fn_at(vf)->cname);
-                if (!(*h_expr->wire.arena->node(n)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+                if (!(*h_expr->wire.arena->node(n)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
                 return n;
             }
             /* A name this unit never declared: while a function-pointer
@@ -3754,10 +3754,10 @@ impl ExprAtomPathOps for ct_ExprAtom {
             if (expr_call_site(h_expr->slices.call_check)->fnval_ok) {
                 (*h_expr->wire.arena->node(n)).kind = N_RAW;
                 (*h_expr->wire.arena->node(n)).text = source::ct_intern(nm);
-                if (!(*h_expr->wire.arena->node(n)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+                if (!(*h_expr->wire.arena->node(n)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
                 return n;
             }
-            return ps_fail(h_expr->wire.sup, "use of an undeclared variable");
+            return (h_expr->wire.sup)->ps_fail( "use of an undeclared variable");
         }
         return n;
     }
@@ -3766,7 +3766,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
         struct Expr *h_expr = self->e;
         int n;
         int save_assign;
-        ps_lex_next(h_expr->wire.sup);
+        (h_expr->wire.sup)->ps_lex_next();
         save_assign = h_expr->slices.types->assign_ok;
         h_expr->slices.types->assign_ok = 1;
         n = h_expr->parse_expr();
@@ -3777,10 +3777,10 @@ impl ExprAtomPathOps for ct_ExprAtom {
            full expression, so an assignment may appear on either side. */
         while (h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is(",")) {
             int r, w;
-            ps_lex_next(h_expr->wire.sup);
+            (h_expr->wire.sup)->ps_lex_next();
             r = h_expr->parse_expr();
             if (r < 0) return -1;
-            w = ps_new_node(h_expr->wire.sup, N_BIN);
+            w = (h_expr->wire.sup)->ps_new_node( N_BIN);
             if (w < 0) return -1;
             (*h_expr->wire.arena->node(w)).a = n;
             (*h_expr->wire.arena->node(w)).b = r;
@@ -3788,7 +3788,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
             n = w;
         }
         h_expr->slices.types->assign_ok = save_assign;
-        if (ps_expect(h_expr->wire.sup, ")") != 0) return -1;
+        if ((h_expr->wire.sup)->ps_expect( ")") != 0) return -1;
         return n;
     }
     int pp_into_self()
@@ -3796,12 +3796,12 @@ impl ExprAtomPathOps for ct_ExprAtom {
         struct Expr *h_expr = self->e;
         int owner, base;
         owner = h_expr->slices.closure->into_node;
-        base = ps_new_node(h_expr->wire.sup, N_INTO_SELF);
+        base = (h_expr->wire.sup)->ps_new_node( N_INTO_SELF);
         if (base < 0) return -1;
         (*h_expr->wire.arena->node(base)).num = owner;
         (*h_expr->wire.arena->node(base)).aux = 1;   /* pointer form for `.name` */
         (*h_expr->wire.arena->node(base)).text = source::ct_intern((*h_expr->wire.arena->node(owner)).text);
-        if (!(*h_expr->wire.arena->node(base)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(base)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
         return base;
     }
 }
@@ -3824,10 +3824,10 @@ impl ExprAtomQualOps for ct_ExprAtom {
             int sr = self->pp_struct_static(id_line, id_col);
             if (sr != -2) return sr;
         }
-        n = ps_new_node(h_expr->wire.sup, N_VAR);
+        n = (h_expr->wire.sup)->ps_new_node( N_VAR);
         if (n < 0) return -1;
         (*h_expr->wire.arena->node(n)).text2 = source::ct_intern_len(h_expr->wire.stream.text_ptr(), h_expr->wire.stream.text_len());
-        if (!(*h_expr->wire.arena->node(n)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(n)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
         /* Phase 78 S2a: remember that this name is a ref/out parameter, so
            the emitter spells `(*name)` and the `out` walk can tell the
            parameter from a same-named shadow. */
@@ -3840,7 +3840,7 @@ impl ExprAtomQualOps for ct_ExprAtom {
             else if (rvi >= 0 && w11_scope_244->var_at(rvi)->out_param)
                 (*h_expr->wire.arena->node(n)).aux = 3;
         }
-        ps_lex_next(h_expr->wire.sup);
+        (h_expr->wire.sup)->ps_lex_next();
         /* Phase 31 S23b (L31-23): a view whose container was mutated after
            it was taken is stale. A name followed by `=` is being rebound,
            not read, so it is not a use of the old view. */
@@ -3856,7 +3856,7 @@ impl ExprAtomQualOps for ct_ExprAtom {
            the shared entry covers them all instead of patching each exit;
            without it `return T;` emitted the raw `T`. */
         if (h_expr->slices.instantiate->in_generic && expr_generic_param(h_expr, (*h_expr->wire.arena->node(n)).text2)) {
-            return ps_fail(h_expr->wire.sup, source::ct_internf(
+            return (h_expr->wire.sup)->ps_fail( source::ct_internf(
                 "type parameter '%s' cannot be used as a value",
                 (*h_expr->wire.arena->node(n)).text2));
         }
@@ -3870,22 +3870,22 @@ impl ExprAtomQualOps for ct_ExprAtom {
                 const char *targ;
                 int gi;
                 if (h_expr->slices.instantiate->in_generic)
-                    return ps_fail(h_expr->wire.sup, "recursive generic calls are not supported");
-                ps_lex_next(h_expr->wire.sup);
+                    return (h_expr->wire.sup)->ps_fail( "recursive generic calls are not supported");
+                (h_expr->wire.sup)->ps_lex_next();
                 if (h_expr->slices.type_parse->parse_type_text(&targ) != 0) return -1;
                 struct FnRegistry *w11_fns_74 = symbols::sym_fns(h_expr->wire.sym);
                 if (expr_type_spelling(h_expr->slices.type_parse)->fnptr_state || strcmp(targ, "void") == 0
                     || strcmp(targ, w11_fns_74->fn_at(gfi)->tparam) == 0) {
-                    return ps_fail(h_expr->wire.sup, source::ct_internf(
+                    return (h_expr->wire.sup)->ps_fail( source::ct_internf(
                              "'%s' cannot be a generic type argument", targ));
                 }
                 if (!(h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is(">")))
-                    return ps_fail(h_expr->wire.sup, "expected '>' after the generic type argument");
-                ps_lex_next(h_expr->wire.sup);
+                    return (h_expr->wire.sup)->ps_fail( "expected '>' after the generic type argument");
+                (h_expr->wire.sup)->ps_lex_next();
                 gi = h_expr->slices.instantiate->generic_instance(gfi, targ, source::pos_new(id_line, id_col));
                 if (gi < 0) return -1;
                 (*h_expr->wire.arena->node(n)).text2 = source::ct_intern(symbols::sym_fns(h_expr->wire.sym)->ginsts[gi].cname);
-                if (!(*h_expr->wire.arena->node(n)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+                if (!(*h_expr->wire.arena->node(n)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
             }
         }
         {
@@ -3922,16 +3922,16 @@ impl ExprPostfixOps for ct_ExprPostfix {
             return diag::ct_sem_error(source::pos_new(dl, dc),
                 "'$name' does not support type-host / .m.ct recipes in v1 (PH-76)",
                 ps_path());
-        ps_lex_next(h_expr->wire.sup);
+        (h_expr->wire.sup)->ps_lex_next();
         if (h_expr->wire.stream.peek() != T_ID)
-            return ps_fail(h_expr->wire.sup, "expected a variable name after '$'");
+            return (h_expr->wire.sup)->ps_fail( "expected a variable name after '$'");
         mname = source::ct_intern_len(h_expr->wire.stream.text_ptr(),
                                              h_expr->wire.stream.text_len());
-        if (!mname) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!mname) return (h_expr->wire.sup)->ps_fail( "out of memory");
         struct ParseCtx *w11_ctx_245 = symbols::sym_ctx(h_expr->wire.sym);
         mvi = w11_ctx_245->find_var(mname);
         if (mvi < 0)
-            return ps_fail(h_expr->wire.sup, "'$' target must be a declared variable");
+            return (h_expr->wire.sup)->ps_fail( "'$' target must be a declared variable");
             struct Scope *w11_scope_246 = symbols::sym_scope(h_expr->wire.sym);
         if (w11_scope_246->var_at(mvi)->autodrop || w11_scope_246->var_at(mvi)->borrowed)
             return diag::ct_sem_error(source::pos_new(dl, dc),
@@ -3965,13 +3965,13 @@ impl ExprPostfixOps for ct_ExprPostfix {
             (void)mz;
             (void)mad;
         }
-        mv = ps_new_node(h_expr->wire.sup, N_VAR);
+        mv = (h_expr->wire.sup)->ps_new_node( N_VAR);
         if (mv < 0) return -1;
         (*h_expr->wire.arena->node(mv)).text2 = source::ct_intern(mname);
-        if (!(*h_expr->wire.arena->node(mv)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(mv)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
         (*h_expr->wire.arena->node(mv)).line = dl;
         (*h_expr->wire.arena->node(mv)).num = dc;
-        mas = ps_new_node(h_expr->wire.sup, N_ASSIGN);
+        mas = (h_expr->wire.sup)->ps_new_node( N_ASSIGN);
         if (mas < 0) return -1;
         (*h_expr->wire.arena->node(mas)).a = mv;
         (*h_expr->wire.arena->node(mas)).b = n;
@@ -3991,7 +3991,7 @@ impl ExprPostfixOps for ct_ExprPostfix {
                                   | mh | ((long)(mas + 1) << 21);
             }
         }
-        ps_lex_next(h_expr->wire.sup);
+        (h_expr->wire.sup)->ps_lex_next();
         return mv;
     }
     int pf_subscript(int n)
@@ -4018,7 +4018,7 @@ impl ExprPostfixOps for ct_ExprPostfix {
         }
         if (s_slice || (s_array && slice_range_ahead(&h_expr->wire.stream))) {
             int bl = h_expr->wire.stream.line();
-            ps_note_slice(h_expr->wire.sup);
+            (h_expr->wire.sup)->ps_note_slice();
             int bc = h_expr->wire.stream.tokstart() - h_expr->wire.stream.lstart() + 1;
             const char *selem;
             struct Scope *w11_scope_252 = symbols::sym_scope(h_expr->wire.sym);
@@ -4026,17 +4026,17 @@ impl ExprPostfixOps for ct_ExprPostfix {
             int hi = -1;
             selem = s_slice ? w11_scope_252->var_at(svi)->slice_elem
                             : w11_scope_252->var_at(svi)->type;
-            ps_lex_next(h_expr->wire.sup);          /* `[` */
+            (h_expr->wire.sup)->ps_lex_next();          /* `[` */
             idx = h_expr->parse_expr();
             if (idx < 0) return -1;
             if (h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is("..")) {
-                ps_lex_next(h_expr->wire.sup);
+                (h_expr->wire.sup)->ps_lex_next();
                 if (!(h_expr->wire.stream.peek() == T_PUNCT
                       && h_expr->wire.stream.tok_is("]"))) {
                     hi = h_expr->parse_expr();
                     if (hi < 0) return -1;
                 }
-                if (ps_expect(h_expr->wire.sup, "]") != 0) return -1;
+                if ((h_expr->wire.sup)->ps_expect( "]") != 0) return -1;
                 /* P-4.1/P-7.2: a statically known array length makes
                    an out-of-range construction a hard error. An
                    inferred `[]` length and a slice base are checked at
@@ -4059,13 +4059,13 @@ impl ExprPostfixOps for ct_ExprPostfix {
                         }
                     }
                 }
-                m = ps_new_node(h_expr->wire.sup, N_SLICE_RANGE);
+                m = (h_expr->wire.sup)->ps_new_node( N_SLICE_RANGE);
                 if (m < 0) return -1;
                 (*h_expr->wire.arena->node(m)).text = source::ct_intern(selem);
-                if (!(*h_expr->wire.arena->node(m)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+                if (!(*h_expr->wire.arena->node(m)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
                 struct Scope *w11_scope_255 = symbols::sym_scope(h_expr->wire.sym);
                 (*h_expr->wire.arena->node(m)).text2 = source::ct_intern(w11_scope_255->var_at(svi)->cname);
-                if (!(*h_expr->wire.arena->node(m)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+                if (!(*h_expr->wire.arena->node(m)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
                 (*h_expr->wire.arena->node(m)).aux = s_array ? 1 : 2;
                 (*h_expr->wire.arena->node(m)).a = n;
                 (*h_expr->wire.arena->node(m)).b = idx;
@@ -4075,17 +4075,17 @@ impl ExprPostfixOps for ct_ExprPostfix {
                 return m;
             }
             if (!s_slice)
-                return ps_fail(h_expr->wire.sup, "expected '..' in a subslice");
-            if (ps_expect(h_expr->wire.sup, "]") != 0) return -1;
-            m = ps_new_node(h_expr->wire.sup, N_SLICE_INDEX);
+                return (h_expr->wire.sup)->ps_fail( "expected '..' in a subslice");
+            if ((h_expr->wire.sup)->ps_expect( "]") != 0) return -1;
+            m = (h_expr->wire.sup)->ps_new_node( N_SLICE_INDEX);
             if (m < 0) return -1;
             if (sc) {
                     (*h_expr->wire.arena->node(m)).text = source::ct_internf("const %s", selem);
-                    if (!(*h_expr->wire.arena->node(m)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+                    if (!(*h_expr->wire.arena->node(m)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
             }
             else
                 (*h_expr->wire.arena->node(m)).text = source::ct_intern(selem);
-                if (!(*h_expr->wire.arena->node(m)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+                if (!(*h_expr->wire.arena->node(m)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
             (*h_expr->wire.arena->node(m)).aux = sc;
             (*h_expr->wire.arena->node(m)).a = n;
             (*h_expr->wire.arena->node(m)).b = idx;
@@ -4114,7 +4114,7 @@ impl ExprPostfixOps for ct_ExprPostfix {
             && strncmp(bty, "struct ", 7) != 0
             && w11_adt_99->find_struct(bty) >= 0) {
             bty = source::ct_internf("struct %s", bty);
-            if (!bty) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!bty) return (h_expr->wire.sup)->ps_fail( "out of memory");
         }
         if (known && bd == 0 && strchr(bty, '*') == 0) {
             if (strncmp(bty, "struct Vec_", 11) == 0
@@ -4130,7 +4130,7 @@ impl ExprPostfixOps for ct_ExprPostfix {
                 || strcmp((*h_expr->wire.arena->node(n)).text2, "at") == 0))
             return self->pf_subscript_nested(n, bty);
         if (known && bd == 0 && strchr(bty, '*') == 0
-            && ps_is_iface_type_text(h_expr->wire.sup, bty, &trname))
+            && (h_expr->wire.sup)->ps_is_iface_type_text( bty, &trname))
             return self->pf_subscript_iface(n, trname);
         if (known && bd == 0 && strchr(bty, '*') == 0
             && strncmp(bty, "struct ", 7) == 0
@@ -4141,11 +4141,11 @@ impl ExprPostfixOps for ct_ExprPostfix {
            a C struct; refuse before the `[` is consumed so the error
            carries its position. */
         if (h_expr->container_index_check(n) != 0) return -1;
-        ps_lex_next(h_expr->wire.sup);
+        (h_expr->wire.sup)->ps_lex_next();
         idx = h_expr->parse_expr();
         if (idx < 0) return -1;
-        if (ps_expect(h_expr->wire.sup, "]") != 0) return -1;
-        m = ps_new_node(h_expr->wire.sup, N_INDEX);
+        if ((h_expr->wire.sup)->ps_expect( "]") != 0) return -1;
+        m = (h_expr->wire.sup)->ps_new_node( N_INDEX);
         if (m < 0) return -1;
         (*h_expr->wire.arena->node(m)).a = n;
         (*h_expr->wire.arena->node(m)).b = idx;
@@ -4158,20 +4158,20 @@ impl ExprPostfixOps for ct_ExprPostfix {
         int rt, rd2;
         int bl = h_expr->wire.stream.line();
         int bc = h_expr->wire.stream.tokstart() - h_expr->wire.stream.lstart() + 1;
-        ps_lex_next(h_expr->wire.sup);
+        (h_expr->wire.sup)->ps_lex_next();
         idx = h_expr->parse_expr();
         if (idx < 0) return -1;
-        if (ps_expect(h_expr->wire.sup, "]") != 0) return -1;
-        m = ps_new_node(h_expr->wire.sup, N_MCALL);
+        if ((h_expr->wire.sup)->ps_expect( "]") != 0) return -1;
+        m = (h_expr->wire.sup)->ps_new_node( N_MCALL);
         if (m < 0) return -1;
         (*h_expr->wire.arena->node(m)).aux = 9;
         /* L31-3/4: a write form points at the subscript itself */
         (*h_expr->wire.arena->node(m)).line = bl;
         (*h_expr->wire.arena->node(m)).num = bc;
         (*h_expr->wire.arena->node(m)).text = source::ct_intern(bty);
-        if (!(*h_expr->wire.arena->node(m)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(m)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
         (*h_expr->wire.arena->node(m)).text2 = source::ct_internf("get");
-        if (!(*h_expr->wire.arena->node(m)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(m)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
         (*h_expr->wire.arena->node(m)).a = n;
         (*h_expr->wire.arena->node(m)).b = idx;
         /* A call receiver is an rvalue: the emitter names it in a
@@ -4189,7 +4189,7 @@ impl ExprPostfixOps for ct_ExprPostfix {
             rty = h_expr->slices.static_type->static_ctype_text(rt, &rd2, 0);
             if (rty && rd2 == 0)
                 (*h_expr->wire.arena->node(rt)).text = rty;
-            if (!(*h_expr->wire.arena->node(rt)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!(*h_expr->wire.arena->node(rt)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
         }
         return m;
     }
@@ -4209,7 +4209,7 @@ impl ExprPostfixOps for ct_ExprPostfix {
         }
         while (pl > 0 && bty[pl - 1] == ' ') pl--;
         pty = source::ct_intern_len(bty, (int)pl);
-        if (!pty) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!pty) return (h_expr->wire.sup)->ps_fail( "out of memory");
         pointee_map = strncmp(pty, "struct Map_", 11) == 0 ? 1 : 0;
         recv_map = strncmp((*h_expr->wire.arena->node(n)).text, "struct Map_", 11) == 0
                    || strncmp((*h_expr->wire.arena->node(n)).text, "Map_", 4) == 0;
@@ -4217,11 +4217,11 @@ impl ExprPostfixOps for ct_ExprPostfix {
             && (pointee_map || strncmp(pty, "struct Vec_", 11) == 0)) {
             bl = h_expr->wire.stream.line();
             bc = h_expr->wire.stream.tokstart() - h_expr->wire.stream.lstart() + 1;
-            ps_lex_next(h_expr->wire.sup);
+            (h_expr->wire.sup)->ps_lex_next();
             idx = h_expr->parse_expr();
             if (idx < 0) return -1;
-            if (ps_expect(h_expr->wire.sup, "]") != 0) return -1;
-            d = ps_new_node(h_expr->wire.sup, N_DEREF);
+            if ((h_expr->wire.sup)->ps_expect( "]") != 0) return -1;
+            d = (h_expr->wire.sup)->ps_new_node( N_DEREF);
             if (d < 0) return -1;
             (*h_expr->wire.arena->node(d)).a = n;
             /* A Map receiver creates the missing entry so the
@@ -4235,17 +4235,17 @@ impl ExprPostfixOps for ct_ExprPostfix {
                always had. */
             if (recv_map) {
                     (*h_expr->wire.arena->node(n)).text2 = source::ct_internf("at");
-                    if (!(*h_expr->wire.arena->node(n)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+                    if (!(*h_expr->wire.arena->node(n)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
             }
-            m = ps_new_node(h_expr->wire.sup, N_MCALL);
+            m = (h_expr->wire.sup)->ps_new_node( N_MCALL);
             if (m < 0) return -1;
             (*h_expr->wire.arena->node(m)).aux = 9;
             (*h_expr->wire.arena->node(m)).line = bl;
             (*h_expr->wire.arena->node(m)).num = bc;
             (*h_expr->wire.arena->node(m)).text = source::ct_intern(pty);
-            if (!(*h_expr->wire.arena->node(m)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!(*h_expr->wire.arena->node(m)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
             (*h_expr->wire.arena->node(m)).text2 = source::ct_intern(pointee_map ? "at" : "get");
-            if (!(*h_expr->wire.arena->node(m)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!(*h_expr->wire.arena->node(m)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
             (*h_expr->wire.arena->node(m)).a = d;
             (*h_expr->wire.arena->node(m)).b = idx;
             return m;
@@ -4260,10 +4260,10 @@ impl ExprPostfixOps for ct_ExprPostfix {
         int bc = h_expr->wire.stream.tokstart() - h_expr->wire.stream.lstart() + 1;
         int rd3 = 0;
         int wop = 0;
-        ps_lex_next(h_expr->wire.sup);
+        (h_expr->wire.sup)->ps_lex_next();
         idx = h_expr->parse_expr();
         if (idx < 0) return -1;
-        if (ps_expect(h_expr->wire.sup, "]") != 0) return -1;
+        if ((h_expr->wire.sup)->ps_expect( "]") != 0) return -1;
         /* D-034 D4 / D5 (stage two): the write family is the
            statement `=`. A plain `=` is deferred: the statement
            layer probes the trait's indexed `set` and owns the
@@ -4287,15 +4287,15 @@ impl ExprPostfixOps for ct_ExprPostfix {
                   || h_expr->wire.stream.tok_is(">>=")
                   || h_expr->wire.stream.tok_is("++")
                   || h_expr->wire.stream.tok_is("--"));
-        m = ps_new_node(h_expr->wire.sup, N_MCALL);
+        m = (h_expr->wire.sup)->ps_new_node( N_MCALL);
         if (m < 0) return -1;
         (*h_expr->wire.arena->node(m)).aux = 3;
         (*h_expr->wire.arena->node(m)).line = bl;
         (*h_expr->wire.arena->node(m)).num = bc;
         (*h_expr->wire.arena->node(m)).text = source::ct_intern(trname);
-        if (!(*h_expr->wire.arena->node(m)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(m)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
         (*h_expr->wire.arena->node(m)).text2 = source::ct_internf("get");
-        if (!(*h_expr->wire.arena->node(m)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(m)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
         (*h_expr->wire.arena->node(m)).a = n;
         (*h_expr->wire.arena->node(m)).b = idx;
         if (!wop
@@ -4315,7 +4315,7 @@ impl ExprPostfixOps for ct_ExprPostfix {
                 if (rty3 && rd3 == 0)
                     (*h_expr->wire.arena->node(rt3)).text = rty3;
                 if (!(*h_expr->wire.arena->node(rt3)).text)
-                    return ps_fail(h_expr->wire.sup, "out of memory");
+                    return (h_expr->wire.sup)->ps_fail( "out of memory");
             }
         }
         return m;
@@ -4327,10 +4327,10 @@ impl ExprPostfixOps for ct_ExprPostfix {
         int bl = h_expr->wire.stream.line();
         int bc = h_expr->wire.stream.tokstart() - h_expr->wire.stream.lstart() + 1;
         int gm, rt, rd2;
-        ps_lex_next(h_expr->wire.sup);
+        (h_expr->wire.sup)->ps_lex_next();
         idx = h_expr->parse_expr();
         if (idx < 0) return -1;
-        if (ps_expect(h_expr->wire.sup, "]") != 0) return -1;
+        if ((h_expr->wire.sup)->ps_expect( "]") != 0) return -1;
         /* LANG-31 / D-031: a single string-literal key naming a
            field of a non-pointer user struct value folds to the
            same field access as `p.x`. A write or increment
@@ -4358,15 +4358,15 @@ impl ExprPostfixOps for ct_ExprPostfix {
                 return m;
             }
         }
-        m = ps_new_node(h_expr->wire.sup, N_MCALL);
+        m = (h_expr->wire.sup)->ps_new_node( N_MCALL);
         if (m < 0) return -1;
         (*h_expr->wire.arena->node(m)).aux = 9;
         (*h_expr->wire.arena->node(m)).line = bl;
         (*h_expr->wire.arena->node(m)).num = bc;
         (*h_expr->wire.arena->node(m)).text = source::ct_intern(bty);
-        if (!(*h_expr->wire.arena->node(m)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(m)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
         (*h_expr->wire.arena->node(m)).text2 = source::ct_internf("get");
-        if (!(*h_expr->wire.arena->node(m)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(m)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
         (*h_expr->wire.arena->node(m)).a = n;
         (*h_expr->wire.arena->node(m)).b = idx;
         /* D-028: select by the key's static type and record the
@@ -4391,7 +4391,7 @@ impl ExprPostfixOps for ct_ExprPostfix {
             rty = h_expr->slices.static_type->static_ctype_text(rt, &rd2, 0);
             if (rty && rd2 == 0)
                 (*h_expr->wire.arena->node(rt)).text = rty;
-            if (!(*h_expr->wire.arena->node(rt)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!(*h_expr->wire.arena->node(rt)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
         }
         return m;
     }
@@ -4419,17 +4419,17 @@ impl ExprCallOps for ct_ExprPostfix {
                 arrow = 1;
             }
         }
-        ps_lex_next(h_expr->wire.sup);
-        if (h_expr->wire.stream.peek() != T_ID) return ps_fail(h_expr->wire.sup, "expected a field or method name");
+        (h_expr->wire.sup)->ps_lex_next();
+        if (h_expr->wire.stream.peek() != T_ID) return (h_expr->wire.sup)->ps_fail( "expected a field or method name");
         /* S1a-0 C2p-7: the member name is a pool text, so a 2000-byte
            field name reaches the symbol lookup and the emitted
            access whole (the old `tok_copy` into a 160-byte row cut it). */
         fname = source::ct_intern_len(h_expr->wire.stream.text_ptr(),
                                              h_expr->wire.stream.text_len());
-        if (!fname) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!fname) return (h_expr->wire.sup)->ps_fail( "out of memory");
         mline = h_expr->wire.stream.line();
         mcol = h_expr->wire.stream.tokstart() - h_expr->wire.stream.lstart() + 1;
-        ps_lex_next(h_expr->wire.sup);
+        (h_expr->wire.sup)->ps_lex_next();
         /* LANG-26: `x.as<T>()` is the explicit wide conversion. The
            type argument is the target the lookup must answer; the
            call takes no arguments. `as` only, no other method name
@@ -4437,13 +4437,13 @@ impl ExprCallOps for ct_ExprPostfix {
         if ((strcmp(fname, "as") == 0 || strcmp(fname, "to") == 0)
             && h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is("<")) {
             const char *targ;
-            ps_lex_next(h_expr->wire.sup);
+            (h_expr->wire.sup)->ps_lex_next();
             if (h_expr->slices.type_parse->parse_type_text(&targ) != 0) return -1;
-            if (ps_expect(h_expr->wire.sup, ">") != 0) return -1;
-            if (ps_expect(h_expr->wire.sup, "(") != 0) return -1;
+            if ((h_expr->wire.sup)->ps_expect( ">") != 0) return -1;
+            if ((h_expr->wire.sup)->ps_expect( "(") != 0) return -1;
             if (!(h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is(")")))
-                return ps_fail(h_expr->wire.sup, "a conversion call takes no arguments");
-            ps_lex_next(h_expr->wire.sup);
+                return (h_expr->wire.sup)->ps_fail( "a conversion call takes no arguments");
+            (h_expr->wire.sup)->ps_lex_next();
             if (strcmp(fname, "to") == 0)
                 m = self->conv->bind_conv_explicit_to(n, targ, source::pos_new(mline, mcol));
             else
@@ -4475,22 +4475,22 @@ impl ExprCallOps for ct_ExprPostfix {
             struct Scope *w11_scope_257 = symbols::sym_scope(h_expr->wire.sym);
             if (gvi >= 0 && w11_scope_257->var_at(gvi)->is_slice) {
                 const char *gelem;
-                ps_note_slice(h_expr->wire.sup);
+                (h_expr->wire.sup)->ps_note_slice();
                 args = h_expr->parse_args();
                 if (args < 0) return -1;
                 if (arg_count(h_expr->wire.arena, args) != 1)
-                    return ps_fail(h_expr->wire.sup, "slice get() takes exactly one index");
-                m = ps_new_node(h_expr->wire.sup, N_SLICE_GET);
+                    return (h_expr->wire.sup)->ps_fail( "slice get() takes exactly one index");
+                m = (h_expr->wire.sup)->ps_new_node( N_SLICE_GET);
                 if (m < 0) return -1;
                 struct Scope *w11_scope_258 = symbols::sym_scope(h_expr->wire.sym);
                 gelem = w11_scope_258->var_at(gvi)->slice_elem;
                 if (w11_scope_258->var_at(gvi)->slice_const) {
                         (*h_expr->wire.arena->node(m)).text = source::ct_internf("const %s", gelem);
-                        if (!(*h_expr->wire.arena->node(m)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+                        if (!(*h_expr->wire.arena->node(m)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
                 }
                 else
                     (*h_expr->wire.arena->node(m)).text = source::ct_intern(gelem);
-                    if (!(*h_expr->wire.arena->node(m)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+                    if (!(*h_expr->wire.arena->node(m)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
                 (*h_expr->wire.arena->node(m)).aux = w11_scope_258->var_at(gvi)->slice_const;
                 (*h_expr->wire.arena->node(m)).a = n;
                 (*h_expr->wire.arena->node(m)).b = args;
@@ -4535,14 +4535,14 @@ impl ExprCallOps for ct_ExprPostfix {
                     ps_path());
                 return -1;
             }
-            tn = ps_new_node(h_expr->wire.sup, N_BLOCK);
+            tn = (h_expr->wire.sup)->ps_new_node( N_BLOCK);
             if (tn < 0) return -1;
             (*h_expr->wire.arena->node(tn)).a = n;
             (*h_expr->wire.arena->node(tn)).aux = 1;
             (*h_expr->wire.arena->node(tn)).text2 = source::ct_intern(fname);
-            if (!(*h_expr->wire.arena->node(tn)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!(*h_expr->wire.arena->node(tn)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
             (*h_expr->wire.arena->node(tn)).text4 = source::ct_intern("_ct_template_format");
-            if (!(*h_expr->wire.arena->node(tn)).text4) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!(*h_expr->wire.arena->node(tn)).text4) return (h_expr->wire.sup)->ps_fail( "out of memory");
             (*h_expr->wire.arena->node(tn)).line = tline;
             (*h_expr->wire.arena->node(tn)).num = tcol;
             n = h_expr->template_expand(tn);
@@ -4578,13 +4578,13 @@ impl ExprCallOps for ct_ExprPostfix {
                 return -1;
             }
         }
-        m = ps_new_node(h_expr->wire.sup, N_MCALL);
+        m = (h_expr->wire.sup)->ps_new_node( N_MCALL);
         if (m < 0) return -1;
         (*h_expr->wire.arena->node(m)).a = n;
         (*h_expr->wire.arena->node(m)).b = (args == 0) ? -1 : args;
         (*h_expr->wire.arena->node(m)).aux = arrow ? 2 : 1;
         (*h_expr->wire.arena->node(m)).text2 = source::ct_intern(fname);
-        if (!(*h_expr->wire.arena->node(m)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(m)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
         /* resolve the trait now: locals are out of scope by the time
            the emitter runs. Inside a trait's default body the
            adopting struct is unknown, so a call on `self` names the
@@ -4597,8 +4597,8 @@ impl ExprCallOps for ct_ExprPostfix {
                the method up; the cycle check runs after the whole
                trait has been parsed. */
             (*h_expr->wire.arena->node(m)).text = source::ct_intern(symbols::sym_ctx(h_expr->wire.sym)->trait_default);
-            if (!(*h_expr->wire.arena->node(m)).text) return ps_fail(h_expr->wire.sup, "out of memory");
-        } else if (ps_expr_type_text(h_expr->wire.sup, n, &rtype) == 0) {
+            if (!(*h_expr->wire.arena->node(m)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
+        } else if ((h_expr->wire.sup)->ps_expr_type_text( n, &rtype) == 0) {
             size_t il;
             int piface = 0;
             int inm = -1;
@@ -4610,14 +4610,14 @@ impl ExprCallOps for ct_ExprPostfix {
                 il--;
             }
             ibase = source::ct_intern_len(rtype, (int)il);
-            if (!ibase) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!ibase) return (h_expr->wire.sup)->ps_fail( "out of memory");
             /* LANG-32 R2 (D-035 D1.3): the literal's inferred type
                is the bare `Str`, while an inherent lookup keys off
                the `struct Str` spelling the declarations use. The
                coercion above already proved the struct exists. */
             if (r2str) {
                 ibase = source::ct_intern("struct Str");
-                if (!ibase) return ps_fail(h_expr->wire.sup, "out of memory");
+                if (!ibase) return (h_expr->wire.sup)->ps_fail( "out of memory");
             }
         if (h_expr->slices.instantiate->in_generic_ntparam > 0 && h_expr->slices.instantiate->in_generic_tparam[0]
             && expr_type_spelling(h_expr->slices.type_parse)->in_generic_bound[0]
@@ -4847,7 +4847,7 @@ impl ExprCallOps for ct_ExprPostfix {
         }
         (*h_expr->wire.arena->node(m)).aux = arrow ? 8 : 7;
         (*h_expr->wire.arena->node(m)).text = source::ct_intern(expr_type_spelling(h_expr->slices.type_parse)->in_generic_bound);
-        if (!(*h_expr->wire.arena->node(m)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(m)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
         *args_in = args;
         return 0;
     }
@@ -5045,13 +5045,13 @@ impl ExprMemberOps for ct_ExprPostfix {
                                     if ((strcmp(fname, "push") == 0
                                          || strcmp(fname, "set") == 0
                                          || strcmp(fname, "put") == 0)
-                                        && ps_str_store_warn(h_expr->wire.sup, ai, fty,
+                                        && (h_expr->wire.sup)->ps_str_store_warn( ai, fty,
                                                source::pos_new((expr_call_site(h_expr->slices.call_check)->arg_base + aidx < expr_call_site(h_expr->slices.call_check)->argcap)
                                                    ? expr_call_site(h_expr->slices.call_check)->arg_line[expr_call_site(h_expr->slices.call_check)->arg_base + aidx] : mline, (expr_call_site(h_expr->slices.call_check)->arg_base + aidx < expr_call_site(h_expr->slices.call_check)->argcap)
                                                    ? expr_call_site(h_expr->slices.call_check)->arg_col[expr_call_site(h_expr->slices.call_check)->arg_base + aidx] : mcol)) != 0)
                                         return -1;
-                                    if (ps_iface_ref_type_text(h_expr->wire.sup, fty, &ftr, &fip)) {
-                                        int boxed = ps_maybe_box(h_expr->wire.sup, ai, ftr, fip);
+                                    if ((h_expr->wire.sup)->ps_iface_ref_type_text( fty, &ftr, &fip)) {
+                                        int boxed = (h_expr->wire.sup)->ps_maybe_box( ai, ftr, fip);
                                         if (boxed < 0) return -1;
                                         if (boxed != ai) {
                                             if (prev < 0) args = boxed;
@@ -5080,7 +5080,7 @@ impl ExprMemberOps for ct_ExprPostfix {
         struct ImportAliasTable *w11_imports_106 = symbols::sym_imports(h_expr->wire.sym);
         const char *trname;
         const char *trtext;
-        if (ps_is_iface_type_text(h_expr->wire.sup, ibase, &trname)) {
+        if ((h_expr->wire.sup)->ps_is_iface_type_text( ibase, &trname)) {
         struct AliasTable *w11_aliases_105 = symbols::sym_aliases(h_expr->wire.sym)->table;
     
             int t = w11_aliases_105->find_trait(trname);
@@ -5092,7 +5092,7 @@ impl ExprMemberOps for ct_ExprPostfix {
             if (ok) {
                 (*h_expr->wire.arena->node(m)).aux = piface ? 4 : 3;
                 (*h_expr->wire.arena->node(m)).text = trname;
-                if (!(*h_expr->wire.arena->node(m)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+                if (!(*h_expr->wire.arena->node(m)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
             }
         } else if ((trtext = w11_imports_106->method_trait_text(rtype, fname)) != 0) {
             const char *tr2;
@@ -5115,13 +5115,13 @@ impl ExprMemberOps for ct_ExprPostfix {
                A static type host and a `map` binding resolve
                below, outside `method_trait`, so they never
                reach this check. */
-            tr2 = ps_method_trait_amb_text(h_expr->wire.sup, rtype, fname, trtext);
+            tr2 = (h_expr->wire.sup)->ps_method_trait_amb_text( rtype, fname, trtext);
             if (tr2 != 0) {
-                if (ps_amb_warn(h_expr->wire.sup, source::pos_new(mline, mcol), fname,
+                if ((h_expr->wire.sup)->ps_amb_warn( source::pos_new(mline, mcol), fname,
                         source::ct_scratch_fmt(
                             "declared by '%s' and '%s'; '%s' is used",
                             trtext, tr2, trtext)) != 0)
-                    return ps_fail(h_expr->wire.sup, "too many warnings");
+                    return (h_expr->wire.sup)->ps_fail( "too many warnings");
             }
         }
         return 0;
@@ -5132,11 +5132,11 @@ impl ExprMemberOps for ct_ExprPostfix {
         int mf;
         const char *fpt;
         int fad = 0;
-        mf = ps_new_node(h_expr->wire.sup, arrow ? N_ARROW : N_MEMBER);
+        mf = (h_expr->wire.sup)->ps_new_node( arrow ? N_ARROW : N_MEMBER);
         if (mf < 0) return -1;
         (*h_expr->wire.arena->node(mf)).a = n;
         (*h_expr->wire.arena->node(mf)).text2 = source::ct_intern(fname);
-        if (!(*h_expr->wire.arena->node(mf)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+        if (!(*h_expr->wire.arena->node(mf)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
         (*h_expr->wire.arena->node(m)).kind = N_CALL;
         (*h_expr->wire.arena->node(m)).a = (args == 0) ? -1 : args;
         (*h_expr->wire.arena->node(m)).b = mf;
@@ -5156,7 +5156,7 @@ impl ExprMemberOps for ct_ExprPostfix {
     {
         struct Expr *h_expr = self->e;
         const char *it;
-        if (!ps_is_iface_type_text(h_expr->wire.sup, rtype, &it)) {
+        if (!(h_expr->wire.sup)->ps_is_iface_type_text( rtype, &it)) {
             const char *rt2 = rtype;
             if ((*h_expr->wire.arena->node(n)).kind == N_VAR) {
             struct ParseCtx *w11_ctx_265 = symbols::sym_ctx(h_expr->wire.sym);
@@ -5164,12 +5164,12 @@ impl ExprMemberOps for ct_ExprPostfix {
                 struct Scope *w11_scope_266 = symbols::sym_scope(h_expr->wire.sym);
                 if (vi >= 0 && w11_scope_266->var_at(vi)->is_array) {
                     rt2 = source::ct_internf("%s *", rt2);
-                    if (!rt2) return ps_fail(h_expr->wire.sup, "out of memory");
+                    if (!rt2) return (h_expr->wire.sup)->ps_fail( "out of memory");
                 }
             }
             (*h_expr->wire.arena->node(m)).aux = 6;
             (*h_expr->wire.arena->node(m)).text = rt2;
-            if (!(*h_expr->wire.arena->node(m)).text) return ps_fail(h_expr->wire.sup, "out of memory");
+            if (!(*h_expr->wire.arena->node(m)).text) return (h_expr->wire.sup)->ps_fail( "out of memory");
             /* P20-03: the emitter picks the map, so the
                arity check beside the resolved-method path
                never sees this call. Every visible binding
@@ -5206,7 +5206,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                    here while the recipe still expands,
                    dropping a surplus actual in silence */
                 rk = symbols::type_key_text_low(rt2);
-                if (!rk) return ps_fail(h_expr->wire.sup, "out of memory");
+                if (!rk) return (h_expr->wire.sup)->ps_fail( "out of memory");
                 /* D-036 D4.1: the same priority the
                    emitter applies. When the built-in
                    layer binds this host and method, its
@@ -5221,7 +5221,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                         || !hm[mi2].is_builtin) continue;
                     tk = symbols::type_key_text_low(
                             hm[mi2].host_type);
-                    if (!tk) return ps_fail(h_expr->wire.sup, "out of memory");
+                    if (!tk) return (h_expr->wire.sup)->ps_fail( "out of memory");
                     if (strcmp(tk, rk) != 0) continue;
                     for (bi2 = 0; bi2 < hm[mi2].nb; bi2++)
                         if (strcmp(hm[mi2].b[bi2].method,
@@ -5236,7 +5236,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                     if (!hm[mi2].is_static
                         || !hm[mi2].type_host) continue;
                     tk = symbols::type_key_text_low(hm[mi2].host_type);
-                    if (!tk) return ps_fail(h_expr->wire.sup, "out of memory");
+                    if (!tk) return (h_expr->wire.sup)->ps_fail( "out of memory");
                     if (strcmp(tk, rk) != 0) continue;
                     if (hb && !hm[mi2].is_builtin) continue;
                     for (bi2 = 0; bi2 < hm[mi2].nb; bi2++) {
@@ -5250,7 +5250,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                            row stays selectable (D4.5). */
                         if (hm[mi2].b[bi2].shadowed) continue;
                         if (hm[mi2].is_builtin)
-                            ps_set_builtin_map_used(h_expr->wire.sup, 1);
+                            (h_expr->wire.sup)->ps_set_builtin_map_used( 1);
                         /* a type-host binding names the
                            receiver first */
                         want2 = hm[mi2].b[bi2].nparams
@@ -5315,11 +5315,11 @@ impl ExprMemberOps for ct_ExprPostfix {
                                                pt, pm) != 0)
                     return -1;
                 if (seen && !afits) {
-                    if (ps_arity_warn(h_expr->wire.sup, source::pos_new(mline, mcol), fname,
+                    if ((h_expr->wire.sup)->ps_arity_warn( source::pos_new(mline, mcol), fname,
                             source::ct_scratch_fmt(
                                 "takes %d argument(s), %d given",
                                 want, got2)) != 0)
-                        return ps_fail(h_expr->wire.sup, "too many warnings");
+                        return (h_expr->wire.sup)->ps_fail( "too many warnings");
                 } else if (seen && afits && !fits) {
                     /* SH-60: every arity-fitting candidate
                        disagreed with an actual, so this is
@@ -5378,7 +5378,7 @@ impl ExprPostfixTailOps for ct_ExprPostfix {
                  || ps_mem_in_layer_file("U16Str.h.ct")
                  || ps_mem_in_layer_file("U16String.h.ct"))) {
             const char *rty = "";
-            if (ps_expr_type_text(h_expr->wire.sup, n, &rty) == 0) {
+            if ((h_expr->wire.sup)->ps_expr_type_text( n, &rty) == 0) {
                 const char *rp = rty;
                 size_t rn;
                 char rb[64];
@@ -5415,7 +5415,7 @@ impl ExprPostfixTailOps for ct_ExprPostfix {
             const char *dp;
             size_t dn;
             if (strcmp(fname, "data") == 0
-                && ps_expr_type_text(h_expr->wire.sup, n, &dty) == 0) {
+                && (h_expr->wire.sup)->ps_expr_type_text( n, &dty) == 0) {
                 dp = dty;
                 while (*dp == ' ' || *dp == '\t') dp++;
                 if (strncmp(dp, "struct ", 7) == 0) dp += 7;
@@ -5425,7 +5425,7 @@ impl ExprPostfixTailOps for ct_ExprPostfix {
                 {
                     int aux = 0;
                     dbase = source::ct_intern_len(dp, (int)dn);
-                    if (!dbase) return ps_fail(h_expr->wire.sup, "out of memory");
+                    if (!dbase) return (h_expr->wire.sup)->ps_fail( "out of memory");
                     if (strchr(dbase, '*') == 0) {
                         if (strcmp(dbase, "String") == 0
                             || strcmp(dbase, "Str") == 0) aux = 9;
@@ -5438,13 +5438,13 @@ impl ExprPostfixTailOps for ct_ExprPostfix {
                             return diag::ct_sem_error(source::pos_new(mline, mcol),
                                 "'.data' is a read-only raw view without a NUL guarantee; index it byte by byte or use cstr() at the C boundary",
                                 ps_path());
-                        m = ps_new_node(h_expr->wire.sup, arrow ? N_ARROW : N_MEMBER);
+                        m = (h_expr->wire.sup)->ps_new_node( arrow ? N_ARROW : N_MEMBER);
                         if (m < 0) return -1;
                         (*h_expr->wire.arena->node(m)).aux = aux;
                         (*h_expr->wire.arena->node(m)).line = mline;
                         (*h_expr->wire.arena->node(m)).num = mcol;
                         (*h_expr->wire.arena->node(m)).text2 = source::ct_internf("ptr");
-                        if (!(*h_expr->wire.arena->node(m)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+                        if (!(*h_expr->wire.arena->node(m)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
                         (*h_expr->wire.arena->node(m)).a = n;
                         (*h_expr->wire.arena->node(m)).b = -1;
                         return m;
@@ -5456,11 +5456,11 @@ impl ExprPostfixTailOps for ct_ExprPostfix {
             int bm = h_expr->slices.adt_ctor->Box_member_deref(n, arrow, fname, source::pos_new(mline, mcol), &m);
             if (bm < 0) return -1;
             if (!bm) {
-                m = ps_new_node(h_expr->wire.sup, arrow ? N_ARROW : N_MEMBER);
+                m = (h_expr->wire.sup)->ps_new_node( arrow ? N_ARROW : N_MEMBER);
                 if (m < 0) return -1;
                 (*h_expr->wire.arena->node(m)).a = n;
                 (*h_expr->wire.arena->node(m)).text2 = source::ct_intern(fname);
-                if (!(*h_expr->wire.arena->node(m)).text2) return ps_fail(h_expr->wire.sup, "out of memory");
+                if (!(*h_expr->wire.arena->node(m)).text2) return (h_expr->wire.sup)->ps_fail( "out of memory");
             }
         }
         return m;
@@ -5476,7 +5476,7 @@ impl ExprPostfixTailOps for ct_ExprPostfix {
             int pcc = h_expr->wire.stream.tokstart() - h_expr->wire.stream.lstart() + 1;
             args = h_expr->parse_args();
             if (args < 0) return -1;
-            m = ps_new_node(h_expr->wire.sup, N_CALL);
+            m = (h_expr->wire.sup)->ps_new_node( N_CALL);
             if (m < 0) return -1;
             (*h_expr->wire.arena->node(m)).a = (args == 0) ? -1 : args;
             (*h_expr->wire.arena->node(m)).b = n;
@@ -5533,10 +5533,10 @@ impl ExprChainOps for ct_ExprChain {
         left = self->expr_parse_bitand();
         if (left < 0) return -1;
         while (h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is("^")) {
-            ps_lex_next(h_expr->wire.sup);
+            (h_expr->wire.sup)->ps_lex_next();
             right = self->expr_parse_bitand();
             if (right < 0) return -1;
-            n = ps_new_node(h_expr->wire.sup, N_BIN);
+            n = (h_expr->wire.sup)->ps_new_node( N_BIN);
             if (n < 0) return -1;
             (*h_expr->wire.arena->node(n)).a = left;
             (*h_expr->wire.arena->node(n)).b = right;
@@ -5554,10 +5554,10 @@ impl ExprChainOps for ct_ExprChain {
         left = self->expr_parse_cmp();
         if (left < 0) return -1;
         while (h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is("&")) {
-            ps_lex_next(h_expr->wire.sup);
+            (h_expr->wire.sup)->ps_lex_next();
             right = self->expr_parse_cmp();
             if (right < 0) return -1;
-            n = ps_new_node(h_expr->wire.sup, N_BIN);
+            n = (h_expr->wire.sup)->ps_new_node( N_BIN);
             if (n < 0) return -1;
             (*h_expr->wire.arena->node(n)).a = left;
             (*h_expr->wire.arena->node(n)).b = right;
@@ -5577,10 +5577,10 @@ impl ExprChainOps for ct_ExprChain {
         while (h_expr->wire.stream.peek() == T_PUNCT
                && (h_expr->wire.stream.tok_is("<<") || h_expr->wire.stream.tok_is(">>"))) {
             op = (h_expr->wire.stream.tok_first() == '<') ? B_SHL : B_SHR;
-            ps_lex_next(h_expr->wire.sup);
+            (h_expr->wire.sup)->ps_lex_next();
             right = self->expr_parse_add();
             if (right < 0) return -1;
-            n = ps_new_node(h_expr->wire.sup, N_BIN);
+            n = (h_expr->wire.sup)->ps_new_node( N_BIN);
             if (n < 0) return -1;
             (*h_expr->wire.arena->node(n)).a = left;
             (*h_expr->wire.arena->node(n)).b = right;
@@ -5606,10 +5606,10 @@ impl ExprChainOps for ct_ExprChain {
             else if (h_expr->wire.stream.tok_is("==")) op = B_EQ;
             else if (h_expr->wire.stream.tok_is("!=")) op = B_NE;
             if (op == 0) break;
-            ps_lex_next(h_expr->wire.sup);
+            (h_expr->wire.sup)->ps_lex_next();
             right = self->expr_parse_shift();
             if (right < 0) return -1;
-            n = ps_new_node(h_expr->wire.sup, N_BIN);
+            n = (h_expr->wire.sup)->ps_new_node( N_BIN);
             if (n < 0) return -1;
             (*h_expr->wire.arena->node(n)).a = left;
             (*h_expr->wire.arena->node(n)).b = right;
@@ -5628,13 +5628,13 @@ impl ExprChainOps for ct_ExprChain {
         if (left < 0) return -1;
         while (h_expr->wire.stream.peek() == T_PUNCT && (h_expr->wire.stream.tok_is("+") || h_expr->wire.stream.tok_is("-"))) {
             op = (h_expr->wire.stream.tok_first() == '+') ? B_ADD : B_SUB;
-            ps_lex_next(h_expr->wire.sup);
+            (h_expr->wire.sup)->ps_lex_next();
             right = self->expr_parse_mul();
             if (right < 0) return -1;
             if (self->conv->bind_conv_arith(left, right,
                                 source::pos_new(h_expr->wire.stream.line(), h_expr->wire.stream.tokstart() - h_expr->wire.stream.lstart() + 1)) != 0)
                 return -1;
-            n = ps_new_node(h_expr->wire.sup, N_BIN);
+            n = (h_expr->wire.sup)->ps_new_node( N_BIN);
             if (n < 0) return -1;
             (*h_expr->wire.arena->node(n)).a = left;
             (*h_expr->wire.arena->node(n)).b = right;
@@ -5656,13 +5656,13 @@ impl ExprChainOps for ct_ExprChain {
             op = B_MUL;
             if (h_expr->wire.stream.tok_first() == '/') op = B_DIV;
             else if (h_expr->wire.stream.tok_first() == '%') op = B_MOD;
-            ps_lex_next(h_expr->wire.sup);
+            (h_expr->wire.sup)->ps_lex_next();
             right = h_expr->parse_unary();
             if (right < 0) return -1;
             if (self->conv->bind_conv_arith(left, right,
                                 source::pos_new(h_expr->wire.stream.line(), h_expr->wire.stream.tokstart() - h_expr->wire.stream.lstart() + 1)) != 0)
                 return -1;
-            n = ps_new_node(h_expr->wire.sup, N_BIN);
+            n = (h_expr->wire.sup)->ps_new_node( N_BIN);
             if (n < 0) return -1;
             (*h_expr->wire.arena->node(n)).a = left;
             (*h_expr->wire.arena->node(n)).b = right;
@@ -5680,10 +5680,10 @@ impl ExprChainOps for ct_ExprChain {
         left = self->expr_parse_bxor();
         if (left < 0) return -1;
         while (h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is("|")) {
-            ps_lex_next(h_expr->wire.sup);
+            (h_expr->wire.sup)->ps_lex_next();
             right = self->expr_parse_bxor();
             if (right < 0) return -1;
-            n = ps_new_node(h_expr->wire.sup, N_BIN);
+            n = (h_expr->wire.sup)->ps_new_node( N_BIN);
             if (n < 0) return -1;
             (*h_expr->wire.arena->node(n)).a = left;
             (*h_expr->wire.arena->node(n)).b = right;
@@ -5709,15 +5709,15 @@ impl ExprTemplateExpandOps for Expr {
         char one[2];
 
         if (!self->slices.tmpl->tmpl_is_carrier(tn))
-            return ps_fail(self->wire.sup, "internal: a template carrier lost its marker");
+            return (self->wire.sup)->ps_fail( "internal: a template carrier lost its marker");
         lit = (*self->wire.arena->node(tn)).a;
         method = (*self->wire.arena->node(tn)).text2;
         line = (*self->wire.arena->node(tn)).line;
         col = (*self->wire.arena->node(tn)).num;
         fmt = (*self->wire.arena->node(tn)).aux == 1;
         flat = self->slices.tmpl->tmpl_flat_text(lit);
-        if (!flat) return ps_fail(self->wire.sup, "internal: a template literal lost its spelling");
-        blk = ps_new_node(self->wire.sup, N_BLOCK);
+        if (!flat) return (self->wire.sup)->ps_fail( "internal: a template literal lost its spelling");
+        blk = (self->wire.sup)->ps_new_node( N_BLOCK);
         if (blk < 0) { free(flat); return -1; }
         (*self->wire.arena->node(blk)).line = line;
         (*self->wire.arena->node(blk)).num = col;
@@ -5727,15 +5727,15 @@ impl ExprTemplateExpandOps for Expr {
                append-list layout and `b` is filled with the alloc call below. */
             (*self->wire.arena->node(blk)).aux = 1;
             (*self->wire.arena->node(blk)).text = source::ct_intern("struct String");
-            if (!(*self->wire.arena->node(blk)).text) { free(flat); return ps_fail(self->wire.sup, "out of memory"); }
+            if (!(*self->wire.arena->node(blk)).text) { free(flat); return (self->wire.sup)->ps_fail( "out of memory"); }
             (*self->wire.arena->node(blk)).text4 = source::ct_intern("_ct_template_format");
-            if (!(*self->wire.arena->node(blk)).text4) { free(flat); return ps_fail(self->wire.sup, "out of memory"); }
+            if (!(*self->wire.arena->node(blk)).text4) { free(flat); return (self->wire.sup)->ps_fail( "out of memory"); }
             (*self->wire.arena->node(blk)).b = -1;
             /* The sink uses the shim append kernels and the String unit; mark
                the mapping active (include prologue) and force the AST body
                path (the LIR stage does not model a statement expression). */
-            ps_set_builtin_map_used(self->wire.sup, 1);
-            ps_set_has_stmt_expr(self->wire.sup, 1);
+            (self->wire.sup)->ps_set_builtin_map_used( 1);
+            (self->wire.sup)->ps_set_has_stmt_expr( 1);
         }
         tail = -1;
         seg = 0;
@@ -5748,7 +5748,7 @@ impl ExprTemplateExpandOps for Expr {
             source::ct_text_free(&seg, &segcap);
             source::ct_text_free(&name, &namecap);
             source::ct_text_free(&path, &pathcap);
-            return ps_fail(self->wire.sup, "out of memory");
+            return (self->wire.sup)->ps_fail( "out of memory");
         }
         one[1] = 0;
         err = 0;
@@ -5829,7 +5829,7 @@ impl ExprTemplateExpandOps for Expr {
                    is judged only after the whole placeholder has passed the
                    syntax checks, so `{a b}` is D035-4 (a field path is all the
                    grammar allows) rather than "undefined 'a'". */
-                e = ps_new_node(self->wire.sup, N_VAR);
+                e = (self->wire.sup)->ps_new_node( N_VAR);
                 if (e < 0) { err = 1; break; }
                 (*self->wire.arena->node(e)).text2 = source::ct_intern(name);
                 if (!(*self->wire.arena->node(e)).text2) { err = 1; break; }
@@ -5871,7 +5871,7 @@ impl ExprTemplateExpandOps for Expr {
                         break;
                     }
                     {
-                        int mm = ps_new_node(self->wire.sup, N_MEMBER);
+                        int mm = (self->wire.sup)->ps_new_node( N_MEMBER);
                         if (mm < 0) { err = 1; break; }
                         (*self->wire.arena->node(mm)).a = e;
                         (*self->wire.arena->node(mm)).text2 = source::ct_intern(name);
@@ -6084,7 +6084,7 @@ impl ExprParseOps for Expr {
            while keeping the corpus (max 512) and the documented 1000-level
            case legal. */
         if (expr_prec(self)->depth >= expr_prec(self)->max)
-            return ps_fail(self->wire.sup, "expression nesting is too deep");
+            return (self->wire.sup)->ps_fail( "expression nesting is too deep");
         expr_prec(self)->depth++;
         e = self->parse_expr_inner();
         expr_prec(self)->depth--;
@@ -6108,14 +6108,14 @@ impl ExprParseOps for Expr {
         left = self->slices.chain->expr_parse_bitor();
         if (left < 0) return -1;
         while (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("&&")) {
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             /* L44-4: the right operand is short-circuited, so an early return
                there would be skipped on some paths. */
             self->slices.types->try_ban++;
             right = self->slices.chain->expr_parse_bitor();
             self->slices.types->try_ban--;
             if (right < 0) return -1;
-            n = ps_new_node(self->wire.sup, N_BIN);
+            n = (self->wire.sup)->ps_new_node( N_BIN);
             if (n < 0) return -1;
             (*self->wire.arena->node(n)).a = left;
             (*self->wire.arena->node(n)).b = right;
@@ -6123,25 +6123,25 @@ impl ExprParseOps for Expr {
             left = n;
         }
         while (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("||")) {
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             self->slices.types->try_ban++;
             right = self->slices.chain->expr_parse_bitor();
             self->slices.types->try_ban--;
             if (right < 0) return -1;
             while (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("&&")) {
-                ps_lex_next(self->wire.sup);
+                (self->wire.sup)->ps_lex_next();
                 self->slices.types->try_ban++;
                 inner = self->slices.chain->expr_parse_bitor();
                 self->slices.types->try_ban--;
                 if (inner < 0) return -1;
-                n = ps_new_node(self->wire.sup, N_BIN);
+                n = (self->wire.sup)->ps_new_node( N_BIN);
                 if (n < 0) return -1;
                 (*self->wire.arena->node(n)).a = right;
                 (*self->wire.arena->node(n)).b = inner;
                 (*self->wire.arena->node(n)).aux = B_AND;
                 right = n;
             }
-            n = ps_new_node(self->wire.sup, N_BIN);
+            n = (self->wire.sup)->ps_new_node( N_BIN);
             if (n < 0) return -1;
             (*self->wire.arena->node(n)).a = left;
             (*self->wire.arena->node(n)).b = right;
@@ -6155,18 +6155,18 @@ impl ExprParseOps for Expr {
             if ((*self->wire.arena->node(left)).kind == N_TRY)
                 return diag::ct_sem_error(source::pos_new((*self->wire.arena->node(left)).line, (int)(*self->wire.arena->node(left)).num),
                     "'?' is not allowed here", ps_path());
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             /* L44-4: both arms are conditionally evaluated. */
             self->slices.types->try_ban++;
             a = self->parse_expr();
             self->slices.types->try_ban--;
             if (a < 0) return -1;
-            if (ps_expect(self->wire.sup, ":") != 0) return -1;
+            if ((self->wire.sup)->ps_expect( ":") != 0) return -1;
             self->slices.types->try_ban++;
             b = self->parse_expr();
             self->slices.types->try_ban--;
             if (b < 0) return -1;
-            c = ps_new_node(self->wire.sup, N_TERN);
+            c = (self->wire.sup)->ps_new_node( N_TERN);
             if (c < 0) return -1;
             (*self->wire.arena->node(c)).a = left;
             (*self->wire.arena->node(c)).b = a;
@@ -6223,7 +6223,7 @@ impl ExprParseOps for Expr {
             if (k2 != N_VAR && k2 != N_MEMBER && k2 != N_ARROW && k2 != N_INDEX
                 && k2 != N_SLICE_INDEX
                 && k2 != N_DEREF && k2 != N_INTO_SELF)
-                return ps_fail(self->wire.sup, "assignment target is not assignable");
+                return (self->wire.sup)->ps_fail( "assignment target is not assignable");
             /* An `own` variable is tracked by statement-level assignments; an
                assignment in a value position would slip past that bookkeeping,
                so it is refused instead of silently leaking. */
@@ -6232,7 +6232,7 @@ impl ExprParseOps for Expr {
                 int vi = w11_ctx_221->find_var((*self->wire.arena->node(left)).text2);
                 struct Scope *w11_scope_222 = symbols::sym_scope(self->wire.sym);
                 if (vi >= 0 && w11_scope_222->var_at(vi)->autodrop)
-                    return ps_fail(self->wire.sup, "an 'own' variable can only be assigned in a statement");
+                    return (self->wire.sup)->ps_fail( "an 'own' variable can only be assigned in a statement");
             }
             if (oc == '+') op = 1;
             else if (oc == '-') op = 2;
@@ -6244,7 +6244,7 @@ impl ExprParseOps for Expr {
             else if (oc == '^') op = 8;
             else if (oc == '<') op = 9;
             else if (oc == '>') op = 10;
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             /* the right side of an assignment is one of the value positions,
                so it may carry an `into` block (Phase 30 S3) */
             self->slices.closure->into_ok = into_allow;
@@ -6275,7 +6275,7 @@ impl ExprParseOps for Expr {
                         "a container is moved, not copied; use retain() or a function result",
                         ps_path());
             }
-            n = ps_new_node(self->wire.sup, N_ASSIGN);
+            n = (self->wire.sup)->ps_new_node( N_ASSIGN);
             if (n < 0) return -1;
             (*self->wire.arena->node(n)).a = left;
             (*self->wire.arena->node(n)).b = right;
@@ -6328,9 +6328,9 @@ impl ExprIntoOps for Expr {
                which is not a declarable type. Every other form needs the
                addressable spelling `expr_ctype` produces. */
             if (kind == N_INDEX) {
-                if (ps_expr_type_text(self->wire.sup, recv, &type) != 0)
+                if ((self->wire.sup)->ps_expr_type_text( recv, &type) != 0)
                     type = "";
-            } else if (ps_expr_ctype_text(self->wire.sup, recv, &type) != 0) {
+            } else if ((self->wire.sup)->ps_expr_ctype_text( recv, &type) != 0) {
                 type = "";
             }
             if (type[0] == 0) {
@@ -6346,7 +6346,7 @@ impl ExprIntoOps for Expr {
                 int vi;
                 struct ParseCtx *w11_ctx_227 = symbols::sym_ctx(self->wire.sym);
                 struct Scope *w11_scope_228 = symbols::sym_scope(self->wire.sym);
-                if (ps_is_iface_type_text(self->wire.sup, type, &ifc)
+                if ((self->wire.sup)->ps_is_iface_type_text( type, &ifc)
                     || (kind == N_VAR
                         && (vi = w11_ctx_227->find_var((*self->wire.arena->node(recv)).text2)) >= 0
                         && w11_scope_228->var_at(vi)->autodrop)) {
@@ -6356,9 +6356,9 @@ impl ExprIntoOps for Expr {
                     return -1;
                 }
             }
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             if (!(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("{"))) {
-                ps_fail(self->wire.sup, "expected '{' after 'into'");
+                (self->wire.sup)->ps_fail( "expected '{' after 'into'");
                 return -1;
             }
             n = self->into_block(recv, type, source::pos_new(line, col));
@@ -6401,19 +6401,19 @@ impl ExprIntoOps for Expr {
             else
                 cat = 3;                /* rvalue value type */
         }
-        n = ps_new_node(self->wire.sup, N_INTO);
+        n = (self->wire.sup)->ps_new_node( N_INTO);
         if (n < 0) return -1;
         (*self->wire.arena->node(n)).a = recv;
         (*self->wire.arena->node(n)).aux = cat;
         (*self->wire.arena->node(n)).line = srcpos.line;
         (*self->wire.arena->node(n)).num = srcpos.col;
         (*self->wire.arena->node(n)).text = source::ct_intern(type);
-        if (!(*self->wire.arena->node(n)).text) return ps_fail(self->wire.sup, "out of memory");
-        selfn = ps_new_node(self->wire.sup, N_INTO_SELF);
+        if (!(*self->wire.arena->node(n)).text) return (self->wire.sup)->ps_fail( "out of memory");
+        selfn = (self->wire.sup)->ps_new_node( N_INTO_SELF);
         if (selfn < 0) return -1;
         (*self->wire.arena->node(selfn)).num = n;
         (*self->wire.arena->node(selfn)).text = source::ct_intern(type);
-        if (!(*self->wire.arena->node(selfn)).text) return ps_fail(self->wire.sup, "out of memory");
+        if (!(*self->wire.arena->node(selfn)).text) return (self->wire.sup)->ps_fail( "out of memory");
         save = self->slices.closure->into_node;
         self->slices.closure->into_node = n;
         blk = self->slices.closure->st_hook(0, 0);
@@ -6493,16 +6493,16 @@ impl ExprPostfixParseOps for Expr {
                    : self->wire.stream.tok_is("_Alignof") ? 2 : 4;
             sline = self->wire.stream.line();
             scol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("(")
                 && self->slices.static_type->next_is_type_name()) {
-                ps_lex_next(self->wire.sup);
+                (self->wire.sup)->ps_lex_next();
                 if (self->slices.type_parse->parse_type_text(&tbuf) != 0) return -1;
                 /* LANG-51 / D-037: `sizeof(Vis)` on an opaque exported type is
                    a by-value use (the layout is not in the header). */
-                if (ps_opaque_value_check(self->wire.sup, tbuf, source::pos_new(sline, scol)) != 0) return -1;
-                if (ps_expect(self->wire.sup, ")") != 0) return -1;
-                n = ps_new_node(self->wire.sup, N_SIZEOF);
+                if ((self->wire.sup)->ps_opaque_value_check( tbuf, source::pos_new(sline, scol)) != 0) return -1;
+                if ((self->wire.sup)->ps_expect( ")") != 0) return -1;
+                n = (self->wire.sup)->ps_new_node( N_SIZEOF);
                 if (n < 0) return -1;
                 (*self->wire.arena->node(n)).text = tbuf;
                 (*self->wire.arena->node(n)).aux = kind;
@@ -6518,8 +6518,8 @@ impl ExprPostfixParseOps for Expr {
                 rc = self->slices.type_parse->parse_type_text(&tbuf);
                 expr_type_spelling(self->slices.type_parse)->type_no_ptr = 0;
                 if (rc != 0) return -1;
-                if (ps_opaque_value_check(self->wire.sup, tbuf, source::pos_new(sline, scol)) != 0) return -1;
-                n = ps_new_node(self->wire.sup, N_SIZEOF);
+                if ((self->wire.sup)->ps_opaque_value_check( tbuf, source::pos_new(sline, scol)) != 0) return -1;
+                n = (self->wire.sup)->ps_new_node( N_SIZEOF);
                 if (n < 0) return -1;
                 (*self->wire.arena->node(n)).text = tbuf;
                 (*self->wire.arena->node(n)).aux = kind;
@@ -6527,10 +6527,10 @@ impl ExprPostfixParseOps for Expr {
             }
             /* C11 spells the alignment query with a type name only; a bare
                `alignof` expression keeps its macro spelling. */
-            if (kind == 2) return ps_fail(self->wire.sup, "_Alignof needs a type in parentheses");
+            if (kind == 2) return (self->wire.sup)->ps_fail( "_Alignof needs a type in parentheses");
             e = self->parse_unary();
             if (e < 0) return -1;
-            n = ps_new_node(self->wire.sup, N_SIZEOF);
+            n = (self->wire.sup)->ps_new_node( N_SIZEOF);
             if (n < 0) return -1;
             (*self->wire.arena->node(n)).a = e;
             (*self->wire.arena->node(n)).aux = kind == 4 ? 3 : 0;
@@ -6550,9 +6550,9 @@ impl ExprPostfixParseOps for Expr {
                the cursor past it. */
             cline = self->wire.stream.line();
             ccol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             if (self->slices.type_parse->parse_type_text(&tbuf) != 0) return -1;
-            if (ps_expect(self->wire.sup, ")") != 0) return -1;
+            if ((self->wire.sup)->ps_expect( ")") != 0) return -1;
             /* `(type){ … }` is a compound literal: the braces are captured like
                a declaration initialiser, and the emitter adds the vptr items a
                trait-carrying struct needs. A postfix suffix still applies, so
@@ -6565,17 +6565,17 @@ impl ExprPostfixParseOps for Expr {
                 int rn, cn, off, k;
                 size_t tl = strlen(tbuf);
                 if (tl > 0 && tbuf[tl - 1] == '*')
-                    return ps_fail(self->wire.sup, "a compound literal needs an object type");
+                    return (self->wire.sup)->ps_fail( "a compound literal needs an object type");
                 if (self->slices.static_type->container_init_check(tbuf) != 0) return -1;
-                rn = ps_new_node(self->wire.sup, N_RAW);
+                rn = (self->wire.sup)->ps_new_node( N_RAW);
                 if (rn < 0) return -1;
                 {
                     /* SH-115: a compound literal is a struct brace
                        initializer too; judge its literal items. */
                     int bl = self->wire.stream.line();
                     int bc = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
-                    if (ps_init_raw(self->wire.sup, &raw) != 0) return -1;
-                    if (ps_raw_method_call(self->wire.sup, raw))
+                    if ((self->wire.sup)->ps_init_raw( &raw) != 0) return -1;
+                    if ((self->wire.sup)->ps_raw_method_call( raw))
                         return diag::ct_sem_error(source::pos_new(bl, bc),
                             "an aggregate initializer with a method call is not supported yet in a compound literal; bind the value to an automatic local first",
                             ps_path());
@@ -6586,11 +6586,11 @@ impl ExprPostfixParseOps for Expr {
                 off = ast::strpool_begin();
                 for (k = 0; raw[k]; k++)
                     if (ast::strpool_put( raw[k]) != 0)
-                        return ps_fail(self->wire.sup, "initializer is too long");
+                        return (self->wire.sup)->ps_fail( "initializer is too long");
                 ast::strpool_end();
                 (*self->wire.arena->node(rn)).num = off;
                 (*self->wire.arena->node(rn)).aux = 1;
-                cn = ps_new_node(self->wire.sup, N_COMPOUND);
+                cn = (self->wire.sup)->ps_new_node( N_COMPOUND);
                 if (cn < 0) return -1;
                 (*self->wire.arena->node(cn)).text = tbuf;
                 (*self->wire.arena->node(cn)).a = rn;
@@ -6618,7 +6618,7 @@ impl ExprPostfixParseOps for Expr {
             }
             e = self->parse_unary();
             if (e < 0) return -1;
-            n = ps_new_node(self->wire.sup, N_CAST);
+            n = (self->wire.sup)->ps_new_node( N_CAST);
             if (n < 0) return -1;
             (*self->wire.arena->node(n)).text = tbuf;
             (*self->wire.arena->node(n)).a = e;
@@ -6631,17 +6631,17 @@ impl ExprPostfixParseOps for Expr {
         if (self->wire.stream.peek() == T_PUNCT && (self->wire.stream.tok_is("++")
                                           || self->wire.stream.tok_is("--"))) {
             int pre = (self->wire.stream.tok_first() == '+') ? P_INC : P_DEC;
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             e = self->parse_unary();
             if (e < 0) return -1;
             if (is_range_index(self->wire.arena, e))
-                return ps_fail(self->wire.sup, "the range index '$' is not a variable");
+                return (self->wire.sup)->ps_fail( "the range index '$' is not a variable");
             /* PH-53 L53-6. */
             if (self->slices.optional->opt_lvalue_check(e, source::pos_new((*self->wire.arena->node(e)).line, (*self->wire.arena->node(e)).num)) != 0)
                 return -1;
             /* Phase 31 O3 (L31-3/L31-4): `++v[i]` / `--v[i]` write the value. */
             if (self->slices.static_type->container_write_check(e) != 0) return -1;
-            n = ps_new_node(self->wire.sup, N_PRE);
+            n = (self->wire.sup)->ps_new_node( N_PRE);
             if (n < 0) return -1;
             (*self->wire.arena->node(n)).a = e;
             (*self->wire.arena->node(n)).aux = pre;
@@ -6651,10 +6651,10 @@ impl ExprPostfixParseOps for Expr {
         else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("!")) op = U_NOT;
         else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("~")) op = U_BNOT;
         if (op != 0) {
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             e = self->parse_unary();
             if (e < 0) return -1;
-            n = ps_new_node(self->wire.sup, N_UNARY);
+            n = (self->wire.sup)->ps_new_node( N_UNARY);
             if (n < 0) return -1;
             (*self->wire.arena->node(n)).a = e;
             (*self->wire.arena->node(n)).aux = op;
@@ -6662,29 +6662,29 @@ impl ExprPostfixParseOps for Expr {
         }
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("&")) {
             int save;
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             save = expr_call_site(self->slices.call_check)->fnval_ok;
             expr_call_site(self->slices.call_check)->fnval_ok = 1;      /* `&handler` may name a C library function */
             e = self->parse_unary();
             expr_call_site(self->slices.call_check)->fnval_ok = save;
             if (e < 0) return -1;
             if (is_range_index(self->wire.arena, e))
-                return ps_fail(self->wire.sup, "the range index '$' is not a variable");
+                return (self->wire.sup)->ps_fail( "the range index '$' is not a variable");
             /* PH-53 L53-6. */
             if (self->slices.optional->opt_lvalue_check(e, source::pos_new((*self->wire.arena->node(e)).line, (*self->wire.arena->node(e)).num)) != 0)
                 return -1;
             /* Phase 31 O3 (L31-5): `&v[i]` has no object to name. */
             if (self->slices.static_type->container_addr_check(e) != 0) return -1;
-            n = ps_new_node(self->wire.sup, N_ADDR);
+            n = (self->wire.sup)->ps_new_node( N_ADDR);
             if (n < 0) return -1;
             (*self->wire.arena->node(n)).a = e;
             return n;
         }
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("*")) {
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             e = self->parse_unary();
             if (e < 0) return -1;
-            n = ps_new_node(self->wire.sup, N_DEREF);
+            n = (self->wire.sup)->ps_new_node( N_DEREF);
             if (n < 0) return -1;
             (*self->wire.arena->node(n)).a = e;
             return n;
@@ -6729,9 +6729,9 @@ impl ExprPostfixParseOps for Expr {
         if (ad > 0) return 0;
         if (strchr(ty, '*') != 0) return 0;
         if (strncmp(ty, "struct Vec_", 11) == 0)
-            return ps_fail(self->wire.sup, "a Vec is not subscriptable: use get(i) / set(i, v)");
+            return (self->wire.sup)->ps_fail( "a Vec is not subscriptable: use get(i) / set(i, v)");
         if (strncmp(ty, "struct Map_", 11) == 0)
-            return ps_fail(self->wire.sup, "a Map is not subscriptable: use get(key)");
+            return (self->wire.sup)->ps_fail( "a Map is not subscriptable: use get(key)");
         return 0;
     }
 
@@ -6801,15 +6801,15 @@ impl ExprPostfixParseOps for Expr {
         if (okind != 0) {
             oline = self->wire.stream.line();
             ocol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
-            ps_lex_next(self->wire.sup);      /* the `?` */
+            (self->wire.sup)->ps_lex_next();      /* the `?` */
             if (okind == 1) {
-                ps_lex_next(self->wire.sup);  /* the `.` */
+                (self->wire.sup)->ps_lex_next();  /* the `.` */
                 if (self->wire.stream.peek() != T_ID)
-                    return ps_fail(self->wire.sup, "expected a field name after '?.'");
+                    return (self->wire.sup)->ps_fail( "expected a field name after '?.'");
                 fname = source::ct_intern_len(self->wire.stream.text_ptr(),
                                                      self->wire.stream.text_len());
-                if (!fname) return ps_fail(self->wire.sup, "out of memory");
-                ps_lex_next(self->wire.sup);
+                if (!fname) return (self->wire.sup)->ps_fail( "out of memory");
+                (self->wire.sup)->ps_lex_next();
                 if (self->wire.stream.peek() == T_PUNCT
                     && self->wire.stream.tok_is("("))
                     return diag::ct_sem_error(source::pos_new(oline, ocol),
@@ -6820,10 +6820,10 @@ impl ExprPostfixParseOps for Expr {
                 n = m;
                 continue;
             }
-            ps_lex_next(self->wire.sup);      /* the `[` */
+            (self->wire.sup)->ps_lex_next();      /* the `[` */
             idx = self->parse_expr();
             if (idx < 0) return -1;
-            if (ps_expect(self->wire.sup, "]") != 0) return -1;
+            if ((self->wire.sup)->ps_expect( "]") != 0) return -1;
             m = self->slices.optional->opt_subscript(n, idx, source::pos_new(oline, ocol));
             if (m < 0) return -1;
             n = m;
@@ -6841,8 +6841,8 @@ impl ExprPostfixParseOps for Expr {
             || self->slices.closure->into_node >= 0)
             return diag::ct_sem_error(source::pos_new(qline, qcol),
                 "'?' is not allowed here", ps_path());
-        ps_lex_next(self->wire.sup);
-        m = ps_new_node(self->wire.sup, N_TRY);
+        (self->wire.sup)->ps_lex_next();
+        m = (self->wire.sup)->ps_new_node( N_TRY);
         if (m < 0) return -1;
         (*self->wire.arena->node(m)).a = n;
         (*self->wire.arena->node(m)).line = qline;
@@ -6853,13 +6853,13 @@ impl ExprPostfixParseOps for Expr {
         qty = self->slices.static_type->static_ctype_text(n, &qad, 0);
         if (qty && qad == 0) {
                 (*self->wire.arena->node(m)).text = qty;
-                if (!(*self->wire.arena->node(m)).text) return ps_fail(self->wire.sup, "out of memory");
+                if (!(*self->wire.arena->node(m)).text) return (self->wire.sup)->ps_fail( "out of memory");
         }
         /* Capture the failure cleanup now, while the defer stack and
            the `own` list still describe this point (the emitter runs
            after the scopes are gone). */
         if (!self->slices.closure->st_hook)
-            return ps_fail(self->wire.sup, "the statement parser is not bound");
+            return (self->wire.sup)->ps_fail( "the statement parser is not bound");
         if (self->slices.closure->st_hook(1, m) != 0) return -1;
         n = m;
         continue;
@@ -6869,7 +6869,7 @@ impl ExprPostfixParseOps for Expr {
         if (self->wire.stream.peek() == T_PUNCT && (self->wire.stream.tok_is("++") || self->wire.stream.tok_is("--"))) {
             int k;
             if (is_range_index(self->wire.arena, n))
-                return ps_fail(self->wire.sup, "the range index '$' is not a variable");
+                return (self->wire.sup)->ps_fail( "the range index '$' is not a variable");
             /* PH-53 L53-6. */
             if (self->slices.optional->opt_lvalue_check(n, source::pos_new((*self->wire.arena->node(n)).line, (*self->wire.arena->node(n)).num)) != 0)
                 return -1;
@@ -6877,12 +6877,12 @@ impl ExprPostfixParseOps for Expr {
             if (self->slices.static_type->container_write_check(n) != 0) return -1;
             k = (*self->wire.arena->node(n)).kind;
             if (k != N_VAR && k != N_MEMBER && k != N_ARROW && k != N_INDEX && k != N_DEREF)
-                return ps_fail(self->wire.sup, "'++' / '--' need an assignable target");
-            m = ps_new_node(self->wire.sup, N_POST);
+                return (self->wire.sup)->ps_fail( "'++' / '--' need an assignable target");
+            m = (self->wire.sup)->ps_new_node( N_POST);
             if (m < 0) return -1;
             (*self->wire.arena->node(m)).a = n;
             (*self->wire.arena->node(m)).aux = (self->wire.stream.tok_first() == '+') ? P_INC : P_DEC;
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             return m;
         }
         return n;
@@ -6923,7 +6923,7 @@ impl ExprPostfixParseOps for Expr {
         if (self->slices.closure->into_node >= 0 && self->wire.stream.peek() == T_PUNCT
             && self->wire.stream.tok_is("."))
             return self->slices.atom->pp_into_self();
-        return ps_fail(self->wire.sup, "expected an expression");
+        return (self->wire.sup)->ps_fail( "expected an expression");
     }
 }
 
@@ -6998,9 +6998,9 @@ static int expr_dot_call_ahead(struct Expr *self)
     sfloat = self->wire.stream.tokfloat(); strunc = self->wire.stream.trunc();
     stext_ptr = self->wire.stream.text_ptr(); stext_len = self->wire.stream.text_len();
     ssuf_ptr = self->wire.stream.suffix_ptr(); ssuf_len = self->wire.stream.suffix_len();
-    ps_lex_next(self->wire.sup);
+    (self->wire.sup)->ps_lex_next();
     if (self->wire.stream.peek() == T_ID) {
-        ps_lex_next(self->wire.sup);
+        (self->wire.sup)->ps_lex_next();
         if (self->wire.stream.peek() == T_PUNCT
             && self->wire.stream.tok_is("(")) r = 1;
     }
@@ -7052,10 +7052,10 @@ impl ExprQualArgsOps for Expr {
         *cname_out = "";
         *qpath_out = "";
         if (source::ct_text_init(&qpath, &qcap, 160) != 0)
-            return ps_fail(self->wire.sup, "out of memory");
+            return (self->wire.sup)->ps_fail( "out of memory");
         if (source::ct_text_init(&cand, &ccap, 160) != 0) {
             source::ct_text_free(&qpath, &qcap);
-            return ps_fail(self->wire.sup, "out of memory");
+            return (self->wire.sup)->ps_fail( "out of memory");
         }
         /* S1a-0 C2o: the segments live in a growing row block. The old
            `seg[8][160]` cut a qualified path at eight segments; only the
@@ -7063,22 +7063,22 @@ impl ExprQualArgsOps for Expr {
         seg = expr_type_spelling(self->slices.type_parse)->qseg;
         if (expr_type_spelling(self->slices.type_parse)->qsegcap < 8) {
             const char **grown = (const char **)realloc(seg, 8 * sizeof(*grown));
-            if (!grown) { rc = ps_fail(self->wire.sup, "out of memory"); goto done; }
+            if (!grown) { rc = (self->wire.sup)->ps_fail( "out of memory"); goto done; }
             seg = grown;
             expr_type_spelling(self->slices.type_parse)->qseg = seg;
             expr_type_spelling(self->slices.type_parse)->qsegcap = 8;
         }
         seg[0] = source::ct_intern(first);
-        if (!seg[0]) { rc = ps_fail(self->wire.sup, "out of memory"); goto done; }
+        if (!seg[0]) { rc = (self->wire.sup)->ps_fail( "out of memory"); goto done; }
         nseg = 1;
         for (;;) {
             if (self->wire.stream.peek() != T_PUNCT || !self->wire.stream.tok_is("::")) {
-                rc = ps_fail(self->wire.sup, "expected '::'");
+                rc = (self->wire.sup)->ps_fail( "expected '::'");
                 goto done;
             }
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             if (self->wire.stream.peek() != T_ID) {
-                rc = ps_fail(self->wire.sup, "expected a name after '::'");
+                rc = (self->wire.sup)->ps_fail( "expected a name after '::'");
                 goto done;
             }
             if (nseg >= expr_type_spelling(self->slices.type_parse)->qsegcap) {
@@ -7086,30 +7086,30 @@ impl ExprQualArgsOps for Expr {
                 const char **grown;
                 if (ncap > TEXT_LIMIT) ncap = TEXT_LIMIT;
                 if (nseg >= ncap) {
-                    rc = ps_fail(self->wire.sup, "qualified name is too long");
+                    rc = (self->wire.sup)->ps_fail( "qualified name is too long");
                     goto done;
                 }
                 grown = (const char **)realloc(expr_type_spelling(self->slices.type_parse)->qseg, (size_t)ncap * sizeof(*grown));
-                if (!grown) { rc = ps_fail(self->wire.sup, "out of memory"); goto done; }
+                if (!grown) { rc = (self->wire.sup)->ps_fail( "out of memory"); goto done; }
                 expr_type_spelling(self->slices.type_parse)->qseg = grown;
                 expr_type_spelling(self->slices.type_parse)->qsegcap = ncap;
                 seg = grown;
             }
             seg[nseg] = source::ct_intern_len(self->wire.stream.text_ptr(),
                                                      self->wire.stream.text_len());
-            if (!seg[nseg]) { rc = ps_fail(self->wire.sup, "out of memory"); goto done; }
+            if (!seg[nseg]) { rc = (self->wire.sup)->ps_fail( "out of memory"); goto done; }
             nseg++;
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             if (self->wire.stream.peek() != T_PUNCT || !self->wire.stream.tok_is("::")) break;
         }
         /* the qualifier: every segment but the last, joined with '_' */
         for (i = 0; i < nseg - 1; i++) {
             if (i > 0 && source::ct_text_cat(&qpath, &qcap, "_") != 0) {
-                rc = ps_fail(self->wire.sup, "out of memory");
+                rc = (self->wire.sup)->ps_fail( "out of memory");
                 goto done;
             }
             if (source::ct_text_cat(&qpath, &qcap, seg[i]) != 0) {
-                rc = ps_fail(self->wire.sup, "out of memory");
+                rc = (self->wire.sup)->ps_fail( "out of memory");
                 goto done;
             }
         }
@@ -7140,11 +7140,11 @@ impl ExprQualArgsOps for Expr {
                 qpath[0] = 0;
                 for (i = 0; i < nseg - 1; i++) {
                     if (i > 0 && source::ct_text_cat(&qpath, &qcap, "::") != 0) {
-                        rc = ps_fail(self->wire.sup, "out of memory");
+                        rc = (self->wire.sup)->ps_fail( "out of memory");
                         goto done;
                     }
                     if (source::ct_text_cat(&qpath, &qcap, seg[i]) != 0) {
-                        rc = ps_fail(self->wire.sup, "out of memory");
+                        rc = (self->wire.sup)->ps_fail( "out of memory");
                         goto done;
                     }
                 }
@@ -7173,7 +7173,7 @@ impl ExprQualArgsOps for Expr {
                 source::ct_text_free(&dtag, &dtagcap);
             }
             if (dtype)
-                return ps_fail(self->wire.sup, "write 'ns::Type::name(...)'");
+                return (self->wire.sup)->ps_fail( "write 'ns::Type::name(...)'");
         }
         if (is_call) {
             /* S1a (v1-PH-5): a two-segment `Type::name(...)` whose qualifier
@@ -7186,7 +7186,7 @@ impl ExprQualArgsOps for Expr {
                 const char *sibase6 = "";
                 int smt6 = expr_static_method_target(self, seg, nseg, &sibase6);
                 if (smt6 == -3) {
-                    rc = ps_fail(self->wire.sup, "out of memory");
+                    rc = (self->wire.sup)->ps_fail( "out of memory");
                     goto done;
                 }
                 if (smt6 == -2 || smt6 >= 0) {
@@ -7198,7 +7198,7 @@ impl ExprQualArgsOps for Expr {
                 }
             }
             if (source::ct_text_printf(&cand, &ccap, "%s_%s", qpath, seg[nseg - 1]) != 0) {
-                rc = ps_fail(self->wire.sup, "out of memory");
+                rc = (self->wire.sup)->ps_fail( "out of memory");
                 goto done;
             }
             struct FnRegistry *w11_fns_48 = symbols::sym_fns(self->wire.sym);
@@ -7216,7 +7216,7 @@ impl ExprQualArgsOps for Expr {
                 if (source::ct_text_reset(&cand, &ccap, 160) != 0
                     || source::ct_text_printf(&cand, &ccap, "%.*s%s",
                                                 plen, tn ? tn : "", seg[1]) != 0) {
-                    rc = ps_fail(self->wire.sup, "out of memory");
+                    rc = (self->wire.sup)->ps_fail( "out of memory");
                     goto done;
                 }
                 struct FnRegistry *w11_fns_49 = symbols::sym_fns(self->wire.sym);
@@ -7226,7 +7226,7 @@ impl ExprQualArgsOps for Expr {
                 const char *sibase6 = "";
                 int smt6 = expr_static_method_target(self, seg, nseg, &sibase6);
                 if (smt6 == -3) {
-                    rc = ps_fail(self->wire.sup, "out of memory");
+                    rc = (self->wire.sup)->ps_fail( "out of memory");
                     goto done;
                 }
                 if (smt6 == -2 || smt6 >= 0) {
@@ -7271,11 +7271,11 @@ impl ExprQualArgsOps for Expr {
                         qpath[0] = 0;
                         for (i = 0; i < nseg - 1; i++) {
                             if (i > 0 && source::ct_text_cat(&qpath, &qcap, "::") != 0) {
-                                rc = ps_fail(self->wire.sup, "out of memory");
+                                rc = (self->wire.sup)->ps_fail( "out of memory");
                                 goto done;
                             }
                             if (source::ct_text_cat(&qpath, &qcap, seg[i]) != 0) {
-                                rc = ps_fail(self->wire.sup, "out of memory");
+                                rc = (self->wire.sup)->ps_fail( "out of memory");
                                 goto done;
                             }
                         }
@@ -7289,16 +7289,16 @@ impl ExprQualArgsOps for Expr {
                            a `map trait Q for namespace probe` row stores in
                            `inst`. */
                         if (source::ct_text_reset(&cand, &ccap, 160) != 0) {
-                            rc = ps_fail(self->wire.sup, "out of memory");
+                            rc = (self->wire.sup)->ps_fail( "out of memory");
                             goto done;
                         }
                         for (i = 0; i < nseg - 2; i++) {
                             if (i > 0 && source::ct_text_cat(&cand, &ccap, "::") != 0) {
-                                rc = ps_fail(self->wire.sup, "out of memory");
+                                rc = (self->wire.sup)->ps_fail( "out of memory");
                                 goto done;
                             }
                             if (source::ct_text_cat(&cand, &ccap, seg[i]) != 0) {
-                                rc = ps_fail(self->wire.sup, "out of memory");
+                                rc = (self->wire.sup)->ps_fail( "out of memory");
                                 goto done;
                             }
                         }
@@ -7320,11 +7320,11 @@ impl ExprQualArgsOps for Expr {
                             qpath[0] = 0;
                             for (i = 0; i < nseg - 2; i++) {
                                 if (i > 0 && source::ct_text_cat(&qpath, &qcap, "::") != 0) {
-                                    rc = ps_fail(self->wire.sup, "out of memory");
+                                    rc = (self->wire.sup)->ps_fail( "out of memory");
                                     goto done;
                                 }
                                 if (source::ct_text_cat(&qpath, &qcap, seg[i]) != 0) {
-                                    rc = ps_fail(self->wire.sup, "out of memory");
+                                    rc = (self->wire.sup)->ps_fail( "out of memory");
                                     goto done;
                                 }
                             }
@@ -7346,16 +7346,16 @@ impl ExprQualArgsOps for Expr {
                 only[0] = "";
                 only[1] = "";
                 if (source::ct_text_reset(&cand, &ccap, 160) != 0) {
-                    rc = ps_fail(self->wire.sup, "out of memory");
+                    rc = (self->wire.sup)->ps_fail( "out of memory");
                     goto done;
                 }
                 for (i = 0; i < nseg - 1; i++) {
                     if (i > 0 && source::ct_text_cat(&cand, &ccap, "::") != 0) {
-                        rc = ps_fail(self->wire.sup, "out of memory");
+                        rc = (self->wire.sup)->ps_fail( "out of memory");
                         goto done;
                     }
                     if (source::ct_text_cat(&cand, &ccap, seg[i]) != 0) {
-                        rc = ps_fail(self->wire.sup, "out of memory");
+                        rc = (self->wire.sup)->ps_fail( "out of memory");
                         goto done;
                     }
                 }
@@ -7370,7 +7370,7 @@ impl ExprQualArgsOps for Expr {
                     }
                 }
                 if (hits > 1) {
-                    rc = ps_fail(self->wire.sup, source::ct_scratch_fmt(
+                    rc = (self->wire.sup)->ps_fail( source::ct_scratch_fmt(
                              "'%s' is ambiguous on '%s': bound by %s and %s",
                              seg[nseg - 1], cand, only[0], only[1]));
                     goto done;
@@ -7380,14 +7380,14 @@ impl ExprQualArgsOps for Expr {
                     cname = seg[nseg - 1];
                     if (source::ct_text_reset(&qpath, &qcap, 160) != 0
                         || source::ct_text_cat(&qpath, &qcap, cand) != 0) {
-                        rc = ps_fail(self->wire.sup, "out of memory");
+                        rc = (self->wire.sup)->ps_fail( "out of memory");
                         goto done;
                     }
                     *form = 4;
                     rc = 0;
                     goto done;
                 }
-                rc = ps_fail(self->wire.sup, "no function of that name in that namespace");
+                rc = (self->wire.sup)->ps_fail( "no function of that name in that namespace");
                 goto done;
             }
             cname = w11_fns_48->fn_at(fi)->cname;
@@ -7411,20 +7411,20 @@ impl ExprQualArgsOps for Expr {
                 int st = w11_aliases_84->find_trait(tn);
                 if (st >= 0 && symbols::sym_adt(self->wire.sym)->traits[st].is_static) {
                     if (source::ct_text_reset(&cand, &ccap, 160) != 0) {
-                        rc = ps_fail(self->wire.sup, "out of memory");
+                        rc = (self->wire.sup)->ps_fail( "out of memory");
                         goto done;
                     }
                     for (i = 1; i < nseg; i++) {
                         if (i > 1 && source::ct_text_cat(&cand, &ccap, "::") != 0) {
-                            rc = ps_fail(self->wire.sup, "out of memory");
+                            rc = (self->wire.sup)->ps_fail( "out of memory");
                             goto done;
                         }
                         if (source::ct_text_cat(&cand, &ccap, seg[i]) != 0) {
-                            rc = ps_fail(self->wire.sup, "out of memory");
+                            rc = (self->wire.sup)->ps_fail( "out of memory");
                             goto done;
                         }
                     }
-                    rc = ps_fail(self->wire.sup, source::ct_scratch_fmt(
+                    rc = (self->wire.sup)->ps_fail( source::ct_scratch_fmt(
                              "a static trait has no interface value; call '%s::%s.<method>()'",
                              cand, seg[0]));
                     goto done;
@@ -7433,16 +7433,16 @@ impl ExprQualArgsOps for Expr {
                    way `map` spells it: a trait that already carries the namespace
                    keeps its own name (SH-20 §4) */
                 if (source::ct_text_reset(&cand, &ccap, 160) != 0) {
-                    rc = ps_fail(self->wire.sup, "out of memory");
+                    rc = (self->wire.sup)->ps_fail( "out of memory");
                     goto done;
                 }
                 for (i = 1; i < nseg; i++) {
                     if (i > 1 && source::ct_text_cat(&cand, &ccap, "_") != 0) {
-                        rc = ps_fail(self->wire.sup, "out of memory");
+                        rc = (self->wire.sup)->ps_fail( "out of memory");
                         goto done;
                     }
                     if (source::ct_text_cat(&cand, &ccap, seg[i]) != 0) {
-                        rc = ps_fail(self->wire.sup, "out of memory");
+                        rc = (self->wire.sup)->ps_fail( "out of memory");
                         goto done;
                     }
                 }
@@ -7450,17 +7450,17 @@ impl ExprQualArgsOps for Expr {
                     cname = tn;
                 else {
                     cname = source::ct_internf("%s_%s", cand, tn);
-                    if (!cname) { rc = ps_fail(self->wire.sup, "out of memory"); goto done; }
+                    if (!cname) { rc = (self->wire.sup)->ps_fail( "out of memory"); goto done; }
                 }
                 /* and the host in source form, for the emitter's diagnostic */
                 qpath[0] = 0;
                 for (i = 1; i < nseg; i++) {
                     if (i > 1 && source::ct_text_cat(&qpath, &qcap, "::") != 0) {
-                        rc = ps_fail(self->wire.sup, "out of memory");
+                        rc = (self->wire.sup)->ps_fail( "out of memory");
                         goto done;
                     }
                     if (source::ct_text_cat(&qpath, &qcap, seg[i]) != 0) {
-                        rc = ps_fail(self->wire.sup, "out of memory");
+                        rc = (self->wire.sup)->ps_fail( "out of memory");
                         goto done;
                     }
                 }
@@ -7476,7 +7476,7 @@ impl ExprQualArgsOps for Expr {
             *name_out = name;
             *cname_out = cname;
             *qpath_out = source::ct_intern(qpath);
-            if (!*qpath_out) rc = ps_fail(self->wire.sup, "out of memory");
+            if (!*qpath_out) rc = (self->wire.sup)->ps_fail( "out of memory");
         }
         source::ct_text_free(&qpath, &qcap);
         source::ct_text_free(&cand, &ccap);
@@ -7499,7 +7499,7 @@ impl ExprQualArgsOps for Expr {
             return diag::ct_sem_error(source::pos_new(id_line, id_col),
                 "static method is private to its unit", ps_path());
         if (smi < 0)
-            return ps_fail(self->wire.sup, source::ct_scratch_fmt(
+            return (self->wire.sup)->ps_fail( source::ct_scratch_fmt(
                 "'%s' has no static method '%s'", disp, sm));
         /* LANG-49: a static factory's `Str` formal is a binding site, exactly
            like a free call's, so a literal materialises the immortal view
@@ -7541,7 +7541,7 @@ impl ExprQualArgsOps for Expr {
                             arg_count(self->wire.arena, args)
                             + self->slices.closure->closure_arg_count(args)) != 0)
             return -1;
-        mn = ps_new_node(self->wire.sup, N_MCALL);
+        mn = (self->wire.sup)->ps_new_node( N_MCALL);
         if (mn < 0) return -1;
         /* SH-151: `Type<Args>::factory(...)` is a static generic method, so
            its by-value formals are read through the instance substitution and
@@ -7578,9 +7578,9 @@ impl ExprQualArgsOps for Expr {
         (*self->wire.arena->node(mn)).b = (args == 0) ? -1 : args;
         (*self->wire.arena->node(mn)).aux = 11;
         (*self->wire.arena->node(mn)).text = source::ct_intern(ibase);
-        if (!(*self->wire.arena->node(mn)).text) return ps_fail(self->wire.sup, "out of memory");
+        if (!(*self->wire.arena->node(mn)).text) return (self->wire.sup)->ps_fail( "out of memory");
         (*self->wire.arena->node(mn)).text2 = source::ct_intern(sm);
-        if (!(*self->wire.arena->node(mn)).text2) return ps_fail(self->wire.sup, "out of memory");
+        if (!(*self->wire.arena->node(mn)).text2) return (self->wire.sup)->ps_fail( "out of memory");
         return mn;
     }
 
@@ -7589,10 +7589,10 @@ impl ExprQualArgsOps for Expr {
         int first, tail, e, base, k;
         (void)self;
 
-        if (ps_expect(self->wire.sup, "(") != 0) return -1;
+        if ((self->wire.sup)->ps_expect( "(") != 0) return -1;
         base = expr_call_site(self->slices.call_check)->narg_pos;
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(")")) {
-            ps_lex_next(self->wire.sup);
+            (self->wire.sup)->ps_lex_next();
             expr_call_site(self->slices.call_check)->arg_base = base;
             return 0;
         }
@@ -7617,12 +7617,12 @@ impl ExprQualArgsOps for Expr {
             else (*self->wire.arena->node(tail)).next = e;
             tail = e;
             if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(",")) {
-                ps_lex_next(self->wire.sup);
+                (self->wire.sup)->ps_lex_next();
                 continue;
             }
             break;
         }
-        if (ps_expect(self->wire.sup, ")") != 0) return -1;
+        if ((self->wire.sup)->ps_expect( ")") != 0) return -1;
         expr_call_site(self->slices.call_check)->arg_base = base;
         expr_call_site(self->slices.call_check)->narg_pos = base;   /* pop: siblings reuse the same slots */
         return first;

@@ -134,15 +134,15 @@ impl ExprAdt for ct_ExprAdtCtor {
         if (self->e->slices.type_parse->parse_type_text(&tb) != 0) return -1;
         rn = tb;
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(".")))
-            return ps_fail(self->e->wire.sup, "expected '.' after an ADT type name");
-        ps_lex_next(self->e->wire.sup);
-        if (self->e->wire.stream.peek() != T_ID) return ps_fail(self->e->wire.sup, "expected a variant name after '.'");
+            return (self->e->wire.sup)->ps_fail( "expected '.' after an ADT type name");
+        (self->e->wire.sup)->ps_lex_next();
+        if (self->e->wire.stream.peek() != T_ID) return (self->e->wire.sup)->ps_fail( "expected a variant name after '.'");
         vline = self->e->wire.stream.line();
         vcol = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
         vname = source::ct_intern_len(self->e->wire.stream.text_ptr(),
                                              self->e->wire.stream.text_len());
-        if (!vname) return ps_fail(self->e->wire.sup, "out of memory");
-        ps_lex_next(self->e->wire.sup);
+        if (!vname) return (self->e->wire.sup)->ps_fail( "out of memory");
+        (self->e->wire.sup)->ps_lex_next();
         struct AdtTable *w11_adt_293 = symbols::sym_adt(self->e->wire.sym);
         adt = w11_adt_293->adt_from_type(rn);
         if (adt < 0) {
@@ -151,7 +151,7 @@ impl ExprAdt for ct_ExprAdtCtor {
             const char *lt = strchr(rn, '<');
             if (lt) {
                 rn = source::ct_intern_len(rn, (int)(lt - rn));
-                if (!rn) return ps_fail(self->e->wire.sup, "out of memory");
+                if (!rn) return (self->e->wire.sup)->ps_fail( "out of memory");
                 adt = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adt_find(rn);
             }
         }
@@ -232,7 +232,7 @@ impl ExprAdt for ct_ExprAdtCtor {
                non-immortal borrowed `Str` view would outlive its owner. */
             aline = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) ? expr_call_site(self->e->slices.call_check)->arg_line[expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
             acol = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) ? expr_call_site(self->e->slices.call_check)->arg_col[expr_call_site(self->e->slices.call_check)->arg_base + k] : tcol;
-            if (ps_str_store_warn(self->e->wire.sup, a, adts[adt].variants[v].fields[k].type,
+            if ((self->e->wire.sup)->ps_str_store_warn( a, adts[adt].variants[v].fields[k].type,
                                           source::pos_new(aline, acol)) != 0)
                 return -1;
             az = 0;
@@ -255,15 +255,15 @@ impl ExprAdt for ct_ExprAdtCtor {
                 k + 1, adts[adt].name, vname,
                 adts[adt].variants[v].fields[k].type, aty), ps_path());
         }
-        n = ps_new_node(self->e->wire.sup, N_ADTCTOR);
+        n = (self->e->wire.sup)->ps_new_node( N_ADTCTOR);
         if (n < 0) return -1;
         (*self->e->wire.arena->node(n)).text = source::ct_intern(
             adts[adt].is_template ? tb : adts[adt].full);
-        if (!(*self->e->wire.arena->node(n)).text) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!(*self->e->wire.arena->node(n)).text) return (self->e->wire.sup)->ps_fail( "out of memory");
         (*self->e->wire.arena->node(n)).text2 = source::ct_intern(adts[adt].variants[v].cname);
-        if (!(*self->e->wire.arena->node(n)).text2) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!(*self->e->wire.arena->node(n)).text2) return (self->e->wire.sup)->ps_fail( "out of memory");
         (*self->e->wire.arena->node(n)).text3 = source::ct_intern(adts[adt].variants[v].name);
-        if (!(*self->e->wire.arena->node(n)).text3) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!(*self->e->wire.arena->node(n)).text3) return (self->e->wire.sup)->ps_fail( "out of memory");
         (*self->e->wire.arena->node(n)).num = v;
         (*self->e->wire.arena->node(n)).line = tline;
         (*self->e->wire.arena->node(n)).a = args;
@@ -288,7 +288,7 @@ impl ExprNew for ct_ExprAdtCtor {
         int stars, pn, mn, in_layer;
         (void)arrow;
 
-        if (ps_expr_type_text(self->e->wire.sup, recv, &ty) != 0) return 0;
+        if ((self->e->wire.sup)->ps_expr_type_text( recv, &ty) != 0) return 0;
         p = ty;
         while (*p == ' ' || *p == '\t') p++;
         bl = strlen(p);
@@ -313,18 +313,18 @@ impl ExprNew for ct_ExprAdtCtor {
                 "'.h' / '.ptr' are raw implementation fields; use the Box's methods or at()",
                 ps_path());
         }
-        pn = ps_new_node(self->e->wire.sup, stars > 0 ? N_ARROW : N_MEMBER);
+        pn = (self->e->wire.sup)->ps_new_node( stars > 0 ? N_ARROW : N_MEMBER);
         if (pn < 0) return -1;
         (*self->e->wire.arena->node(pn)).a = recv;
         (*self->e->wire.arena->node(pn)).text2 = source::ct_internf("ptr");
-        if (!(*self->e->wire.arena->node(pn)).text2) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!(*self->e->wire.arena->node(pn)).text2) return (self->e->wire.sup)->ps_fail( "out of memory");
         (*self->e->wire.arena->node(pn)).text = trimmed;
-        if (!(*self->e->wire.arena->node(pn)).text) return ps_fail(self->e->wire.sup, "out of memory");
-        mn = ps_new_node(self->e->wire.sup, N_ARROW);
+        if (!(*self->e->wire.arena->node(pn)).text) return (self->e->wire.sup)->ps_fail( "out of memory");
+        mn = (self->e->wire.sup)->ps_new_node( N_ARROW);
         if (mn < 0) return -1;
         (*self->e->wire.arena->node(mn)).a = pn;
         (*self->e->wire.arena->node(mn)).text2 = source::ct_intern(fname);
-        if (!(*self->e->wire.arena->node(mn)).text2) return ps_fail(self->e->wire.sup, "out of memory");
+        if (!(*self->e->wire.arena->node(mn)).text2) return (self->e->wire.sup)->ps_fail( "out of memory");
         (*self->e->wire.arena->node(mn)).line = srcpos.line;
         (*self->e->wire.arena->node(mn)).num = srcpos.col;
         *out = mn;
@@ -356,7 +356,7 @@ impl ExprNew for ct_ExprAdtCtor {
         save_start = self->e->wire.stream.tokstart();
         save_lstart = self->e->wire.stream.lstart();
         save_text_ptr = self->e->wire.stream.text_ptr(); save_text_len = self->e->wire.stream.text_len();
-        ps_lex_next(self->e->wire.sup);
+        (self->e->wire.sup)->ps_lex_next();
         res = 0;
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{")) {
             res = 1;                        /* malformed, but still `new` */
@@ -414,7 +414,7 @@ impl ExprNew for ct_ExprAdtCtor {
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' cannot initialize a static object; it allocates at run time, so assign it in the function body",
                 ps_path());
-        ps_lex_next(self->e->wire.sup);              /* new */
+        (self->e->wire.sup)->ps_lex_next();              /* new */
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{"))
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' needs a named struct type before its initializer, as in 'new Point { 1, 2 }'",
@@ -451,12 +451,12 @@ impl ExprNew for ct_ExprAdtCtor {
                 "'new String' / 'new Str' is not supported; use the literal, 'to_string()' or 'as_str()'",
                 ps_path());
         if (symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpl_find("Box", self->e->modes.cur_unit) < 0)
-            return ps_fail(self->e->wire.sup,
+            return (self->e->wire.sup)->ps_fail(
                 "the built-in `Box` layer is missing (set CT_CORE_DIR, or the legacy CT_STD_DIR)");
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{"))) {
             const char *nmsg = source::ct_internf(
                      "'new %s' needs a brace initializer; only 'new T { ... }' is supported", base);
-            if (!nmsg) return ps_fail(self->e->wire.sup, "out of memory");
+            if (!nmsg) return (self->e->wire.sup)->ps_fail( "out of memory");
             return diag::ct_sem_error(source::pos_new(nline, ncol), nmsg, ps_path());
         }
         {
@@ -464,8 +464,8 @@ impl ExprNew for ct_ExprAdtCtor {
                same literal-item judgement applies (`new P { .x = "s" }`). */
             int bl = self->e->wire.stream.line();
             int bc = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
-            if (ps_init_raw(self->e->wire.sup, &raw) != 0) return -1;
-            if (ps_raw_method_call(self->e->wire.sup, raw))
+            if ((self->e->wire.sup)->ps_init_raw( &raw) != 0) return -1;
+            if ((self->e->wire.sup)->ps_raw_method_call( raw))
                 return diag::ct_sem_error(source::pos_new(bl, bc),
                     "an aggregate initializer with a method call is not supported yet in `new`; build the value in an automatic local first",
                     ps_path());
@@ -473,7 +473,7 @@ impl ExprNew for ct_ExprAdtCtor {
         }
         fixed = (char *)0;
         fixedcap = 0;
-        if (ps_rewrite_init_text(self->e->wire.sup, tbuf, raw, &fixed, &fixedcap) != 0) {
+        if ((self->e->wire.sup)->ps_rewrite_init_text( tbuf, raw, &fixed, &fixedcap) != 0) {
             free(fixed);
             return -1;
         }
@@ -494,12 +494,12 @@ impl ExprNew for ct_ExprAdtCtor {
            spelling, so the node keeps both the Box instance and the payload */
         {
             int n, r;
-            n = ps_new_node(self->e->wire.sup, N_NEWOBJ);
+            n = (self->e->wire.sup)->ps_new_node( N_NEWOBJ);
             if (n < 0) {
                 free(fixed);
                 return -1;
             }
-            r = ps_new_node(self->e->wire.sup, N_RAW);
+            r = (self->e->wire.sup)->ps_new_node( N_RAW);
             if (r < 0) {
                 free(fixed);
                 return -1;
@@ -508,7 +508,7 @@ impl ExprNew for ct_ExprAdtCtor {
             for (k = 0; fixed[k]; k++)
                 if (ast::strpool_put( fixed[k]) != 0) {
                     free(fixed);
-                    return ps_fail(self->e->wire.sup, "initializer is too long");
+                    return (self->e->wire.sup)->ps_fail( "initializer is too long");
                 }
             ast::strpool_end();
             free(fixed);
@@ -518,7 +518,7 @@ impl ExprNew for ct_ExprAdtCtor {
             (*self->e->wire.arena->node(n)).text = tbuf;
             (*self->e->wire.arena->node(n)).text2 = enc;
             (*self->e->wire.arena->node(n)).text3 = source::ct_internf("struct %s", enc);
-            if (!(*self->e->wire.arena->node(n)).text3) return ps_fail(self->e->wire.sup, "out of memory");
+            if (!(*self->e->wire.arena->node(n)).text3) return (self->e->wire.sup)->ps_fail( "out of memory");
             (*self->e->wire.arena->node(n)).line = nline;
             (*self->e->wire.arena->node(n)).num = ncol;
             return n;
