@@ -45,6 +45,12 @@ pub trait StmtFormOps {
 pub trait StmtDeclNodeOps {
     int  parse_decl_node(void);
 
+    /* v1-PH-6 S3 (D-058/D-059): a local declaration whose type is a static
+       mapping trait (a type class). `CharStr cs = "..."` is materialised as
+       its inferred host type; answers -2 when the declaration does not start
+       with a type class. */
+    int  parse_type_class_decl(void);
+
     /* PH-80: refuse a raw `String.ptr` / `Str.ptr` write (immutability). */
     int  string_raw_write_check(int e);
 

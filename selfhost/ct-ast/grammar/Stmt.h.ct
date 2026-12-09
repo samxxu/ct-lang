@@ -45,6 +45,8 @@ import grammar::StmtControl;
 import grammar::StmtUninit;
 import source::Pos;
 import grammar::TypeChk;
+/* v1-PH-6 S3: the map table, for the type-class host lookup. */
+import program::MapTable;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 /* S1a-0 C2p-6: the formal text bound (mirror of Symbols/Limits); the _Alignas
@@ -3583,7 +3585,205 @@ static int stmt_static_trait_value_ahead(struct Stmt *self, const char *rn)
     return *p == '.' || *p == '(';
 }
 
+/* v1-PH-6 S3 (D-058/D-059): the static mapping trait the current token names,
+   or "" when the token is not a type class. Non-consuming: a qualified path is
+   read from the raw source and joined the way the C namespace spells it, so
+   the caller only commits after the probe succeeds. */
+static const char *stmt_type_class_probe(struct Stmt *self)
+{
+    struct AliasTable *at;
+    struct AdtTable *adt;
+    const char *qn;
+    const char *p;
+    const char *save;
+    char *acc = 0;
+    int cap = 0;
+    int ti;
+
+    if (self->wire.stream.peek() != T_ID) return "";
+    qn = source::ct_intern_len(self->wire.stream.text_ptr(), self->wire.stream.text_len());
+    if (!qn) return "";
+    at = symbols::sym_aliases(self->wire.sym)->table;
+    adt = symbols::sym_adt(self->wire.sym);
+    p = self->wire.stream.src() + self->wire.stream.tokstart() + self->wire.stream.text_len();
+    save = p;
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+    if (!(p[0] == ':' && p[1] == ':')) {
+        /* a bare name, possibly an import alias */
+        qn = symbols::sym_bares(self->wire.sym)->resolve_type_text(qn);
+        if (!qn) return "";
+        ti = at->find_trait(qn);
+        if (ti >= 0 && adt->traits[ti].is_static) return qn;
+        return "";
+    }
+    p = save;
+    if (source::ct_text_cat(&acc, &cap, qn) != 0) { free(acc); return ""; }
+    for (;;) {
+        const char *s;
+        const char *seg;
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+        if (!(p[0] == ':' && p[1] == ':')) break;
+        p += 2;
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+        s = p;
+        while ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
+               || (*p >= '0' && *p <= '9') || *p == '_') p++;
+        if (p == s) break;
+        seg = source::ct_intern_len(s, (int)(p - s));
+        if (!seg || source::ct_text_cat(&acc, &cap, "_") != 0
+            || source::ct_text_cat(&acc, &cap, seg) != 0) {
+            free(acc);
+            return "";
+        }
+    }
+    {
+        const char *cn = source::ct_intern(acc);
+        free(acc);
+        if (!cn) return "";
+        ti = at->find_trait(cn);
+        if (ti < 0 && strncmp(cn, "core_", 5) == 0) {
+            cn = source::ct_intern(cn + 5);
+            ti = cn ? at->find_trait(cn) : -1;
+        }
+        if (ti >= 0 && adt->traits[ti].is_static) return cn;
+    }
+    return "";
+}
+
+/* v1-PH-6 S3: the host a type class's static map rows bind. `ity` (the
+   initializer's static type) picks a specific host when a trait has several;
+   a single host is used as the fallback. An empty answer is "cannot infer". */
+static const char *stmt_type_class_host(struct Stmt *self, const char *tcout,
+                                        const char *ity, int *nhosts)
+{
+    struct MapTable *rows;
+    const char *first = "";
+    int mp, n = 0;
+
+    *nhosts = 0;
+    if (!self->wire.ex->tables.maps || !self->wire.ex->tables.nmaps) return "";
+    rows = *self->wire.ex->tables.maps;
+    for (mp = 0; mp < *self->wire.ex->tables.nmaps; mp++) {
+        struct MapTable *row = &rows[mp];
+        if (!row->is_static || !row->type_host) continue;
+        if (strcmp(row->trait, tcout) != 0) continue;
+        n++;
+        if (n == 1) first = row->host_type;
+        if (ity && ity[0] && row->host_type && strcmp(row->host_type, ity) == 0) {
+            *nhosts = n;
+            return row->host_type;
+        }
+    }
+    *nhosts = n;
+    return first;
+}
+
 impl StmtDeclNodeOps for Stmt {
+    /* v1-PH-6 S3 (D-058/D-059): the type-class local declaration. A static
+       mapping trait is a constraint, not a type: only `Trait name = expr` is
+       materialised (to the host the initializer picks), and every other shape
+       gets a fixed diagnostic. The declaration node carries the HOST type, so
+       the emitter writes `char *cs` and no `CharStr` ever reaches C. */
+    int parse_type_class_decl(void)
+    {
+        char *spell = 0;
+        int scap = 0;
+        const char *tc;
+        const char *name;
+        const char *tname;
+        const char *ity;
+        const char *host;
+        int n, e, is_zero = 0, nhosts = 0;
+        int dline, dcol, iline, icol;
+
+        tc = stmt_type_class_probe(self);
+        if (!tc[0]) return -2;
+        dline = self->wire.stream.line();
+        dcol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
+        /* the source spelling, for the fixed diagnostics */
+        tname = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                      self->wire.stream.text_len());
+        if (!tname) return self->wire.sup->ps_fail( "out of memory");
+        if (source::ct_text_cat(&spell, &scap, tname) != 0) {
+            free(spell);
+            return self->wire.sup->ps_fail( "out of memory");
+        }
+        /* consume the type path */
+        self->wire.sup->ps_lex_next();
+        while (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("::")) {
+            const char *seg;
+            self->wire.sup->ps_lex_next();
+            if (self->wire.stream.peek() != T_ID) {
+                free(spell);
+                return self->wire.sup->ps_fail( "expected a name after '::'");
+            }
+            seg = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                        self->wire.stream.text_len());
+            if (!seg || source::ct_text_cat(&spell, &scap, "::") != 0
+                || source::ct_text_cat(&spell, &scap, seg) != 0) {
+                free(spell);
+                return self->wire.sup->ps_fail( "out of memory");
+            }
+            self->wire.sup->ps_lex_next();
+        }
+        if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("*")) {
+            free(spell);
+            return self->wire.sup->ps_fail( "a type class constrains a value; it cannot be a pointer");
+        }
+        if (self->wire.stream.peek() != T_ID) {
+            const char *m = source::ct_internf(
+                "expected a variable name after the type class '%s'", spell);
+            free(spell);
+            return self->wire.sup->ps_fail( m);
+        }
+        name = source::ct_intern_len(self->wire.stream.text_ptr(),
+                                     self->wire.stream.text_len());
+        if (!name) { free(spell); return self->wire.sup->ps_fail( "out of memory"); }
+        if (self->wire.sup->ps_decl_name_check( name) != 0) { free(spell); return -1; }
+        self->wire.sup->ps_lex_next();
+        if (!(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("="))) {
+            const char *m = source::ct_internf(
+                "the type class '%s' needs an initializer to infer its host type; declare a concrete type instead",
+                spell);
+            free(spell);
+            return self->wire.sup->ps_fail( m);
+        }
+        free(spell);
+        self->wire.sup->ps_lex_next();
+        iline = self->wire.stream.line();
+        icol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
+        e = self->wire.ex->parse_expr();
+        if (e < 0) return -1;
+        ity = grammar::chk_type_text(e, &is_zero);
+        host = stmt_type_class_host(self, tc, ity, &nhosts);
+        if (!host || !host[0]) {
+            if (nhosts == 0)
+                return self->wire.sup->ps_fail( source::ct_internf(
+                    "the type class '%s' has no host type; no static map binds it", tc));
+            return self->wire.sup->ps_fail( source::ct_internf(
+                "cannot infer the host type of type class '%s' from this initializer", tc));
+        }
+        if (ity && ity[0]
+            && ((self->wire.ex->modes.types_mode && *self->wire.ex->modes.types_mode)
+                || diag::ct_type_class_assign()))
+            if (grammar::chk_assignable(host, ity, is_zero, 1) != 0) return -1;
+        n = self->wire.sup->ps_new_node( N_DECL);
+        if (n < 0) return -1;
+        (*self->wire.arena->node(n)).text = source::ct_intern(host);
+        (*self->wire.arena->node(n)).text2 = source::ct_intern(name);
+        if (!(*self->wire.arena->node(n)).text || !(*self->wire.arena->node(n)).text2)
+            return self->wire.sup->ps_fail( "out of memory");
+        (*self->wire.arena->node(n)).a = e;
+        if (self->decl.static_decl) (*self->wire.arena->node(n)).aux = 1;
+        if (self->wire.sup->ps_declare_var( name, host) != 0) return -1;
+        if (self->slices.assign->pd_register_var(name, 0, "", 0) != 0) return -1;
+        if (self->slices.assign->pdn_bind_local(n, name, host, dline, dcol, iline, icol) != 0)
+            return -1;
+        if (!self->decl.static_decl && ps_mem_leak_active() && self->wire.sup->ps_leak_decl( n) != 0)
+            return -1;
+        return n;
+    }
+
     /* `<type> name[dims] [= expr] (, name[dims] [= expr])*` without the trailing
        semicolon. Several declarators share the type and come back as an N_DECLS
        wrapper, so every consumer still sees one statement node. */
@@ -3607,6 +3807,12 @@ impl StmtDeclNodeOps for Stmt {
         dline = self->wire.stream.line();
         iline = dline;
         icol = dcol;
+        /* v1-PH-6 S3: a type-class local declaration takes its own path; -2
+           means the declaration does not start with a static mapping trait. */
+        {
+            int tc = self->parse_type_class_decl();
+            if (tc != -2) return tc;
+        }
         /* S1a-0 C2p-3: the type spelling is a pool text, so a 2000-byte struct
            name is not cut at the old 160-byte caller row. The mutable steps
            below (star suffix, slice erasure) re-intern instead of writing into
