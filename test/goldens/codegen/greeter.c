@@ -68,8 +68,8 @@ struct String ct_String_retain(struct String *);
 void ct_String_release(struct String *);
 
 /* PH-80: immortal String literal headers */
-static struct { struct ct_str_hdr h; char d[sizeof("Tom")]; } ct_str_lit_7707 __attribute__((unused)) = { { -1, 0 }, "Tom" };
-static struct { struct ct_str_hdr h; char d[sizeof("Jerry")]; } ct_str_lit_7710 __attribute__((unused)) = { { -1, 0 }, "Jerry" };
+static struct { struct ct_str_hdr h; char d[sizeof("Tom")]; } ct_str_lit_7745 __attribute__((unused)) = { { -1, 0 }, "Tom" };
+static struct { struct ct_str_hdr h; char d[sizeof("Jerry")]; } ct_str_lit_7748 __attribute__((unused)) = { { -1, 0 }, "Jerry" };
 
 struct Str ct_str_view(const char *, int);
 
@@ -167,8 +167,8 @@ static __attribute__((unused)) struct Person ct_person(struct String name, int a
     return _ct_retval7;
 }
 int main(void) {
-    struct Person p = ct_person(((struct String){ (char *)ct_str_lit_7707.d, (int)(sizeof(ct_str_lit_7707.d) - 1) }), 36);
-    struct String jerry = ((struct String){ (char *)ct_str_lit_7710.d, (int)(sizeof(ct_str_lit_7710.d) - 1) });
+    struct Person p = ct_person(((struct String){ (char *)ct_str_lit_7745.d, (int)(sizeof(ct_str_lit_7745.d) - 1) }), 36);
+    struct String jerry = ((struct String){ (char *)ct_str_lit_7748.d, (int)(sizeof(ct_str_lit_7748.d) - 1) });
     p.__greeter_vptr->greet(&p);
     p.__greeter_vptr->greet_name(&p, jerry);
     int _ct_retval8 = 0;

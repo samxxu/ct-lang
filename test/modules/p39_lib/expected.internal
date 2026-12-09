@@ -7,6 +7,8 @@ ct_Str_char_at
 ct_Str_char_len
 ct_Str_codepoint_at
 ct_Str_cstr
+ct_Str_from_bytes
+ct_Str_from_char_str
 ct_Str_get
 ct_Str_len
 ct_Str_print
