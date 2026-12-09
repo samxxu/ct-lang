@@ -12,7 +12,7 @@
 
 | 任务 | 日期 | 交付 | 验收 |
 | --- | --- | --- | --- |
-| D0 | 12-10 ～ 12-11 | 设计：别名目标分类、诊断、与类型 alias 的冲突规则 | ARCH/REQ 签收 |
+| D0 | 12-10 ～ 12-11 | 设计：alias 行存全名/种类；使用点还原；路径探测 | ARCH/REQ 签收 |
 | D1 | 12-12 ～ 12-13 | 修误导诊断：非类型目标固定文案 | 不再报 `cannot resolve import 'std/io'` |
 | D2 | 12-14 ～ 12-17 | parser/resolver：静态 trait/namespace host alias | `out.puts` 编译/运行 |
 | D3 | 12-18 ～ 12-19 | 测试/文档/goldens | 正负例、ABI 不变 |
@@ -22,8 +22,9 @@
 ## 2 设计点
 
 - `Stdout` 是 map trait/namespace host，不是类型；
+- alias 只存 `local -> target_source_full + kind`；使用点还原全名，复用现有解析；
 - 别名目标覆盖：struct/union/enum/typedef/trait/static trait/mapping host/mapping type；
-- 别名绑定后 `out.puts` 解析到 `std::io::Stdout.puts`；
+- 别名绑定后 `out.puts` 先还原为 `std::io::Stdout.puts`，再走现有 static trait 解析；
 - 类型别名 `import ... as Type` 路径不改；
 - 别名为本地引用名，不产生新类型；
 - 冲突规则：别名不能覆盖类型/变量/trait；
