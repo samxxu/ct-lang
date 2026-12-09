@@ -63,3 +63,46 @@ rc=1
 `ct_Tree_Drop_drop` / `ct_Option_J_Drop_drop` 的体只有
 `(void)_self;`：ADT 既不是内置容器、也不是 `uses_drop` struct，
 字段分类把两者都跳过。
+
+## 处置（DEV，2026-12-09）
+
+`fixed` 主张：`use Drop` 宿主的字段分类增加第四类 —— **owning 用户
+ADT（`enum`）by-value 字段**。它既不是内置容器（LANG-27），也不是
+`uses_drop` struct（字段类型本身是 enum，不是 struct 行），而是有
+自己的 `<ADT>_release` 对；胶水按该对写
+`ct_<ADT>_release(&_self->f);`。分类仍是一处：容器优先、`uses_drop`
+struct 次之、ADT 再次、都不匹配才留给显式 impl / 作者。
+
+零值安全：零值 ADT（tag 0 / 零载荷）由 `_release` 的 tag 分派吸收，
+容器字段由各自 `h == 0` 守卫吸收，与 `Option` / `Result` 的
+“未使用载荷必须可安全 drop”契约一致；夹具的 `zero tree` 段验证
+`delete` 不 abort。显式 `impl Drop` 仍在字段胶水之前整段跳过；
+无 `use Drop` 的 struct 不生成任何胶水。
+
+改动：`selfhost/ct-ast/emit/DeclWriter.h.ct`、`docs/language-spec.md`
+（§4.56 字段胶水）；重生成 `bootstrap/ct-ast/DeclWriter.c/.h` 与
+`bootstrap/MANIFEST.sha256`。
+
+绿证：
+
+```console
+$ sh test/ast/sh145_adt_field_drop.sh .temp/build/ct-ast-v141
+ok   sh145: direct ADT field releases through the ADT glue
+ok   sh145: nested use-Drop host recurses
+ok   sh145: Option<J> instance glue releases its ADT payload
+ok   sh145: container of ADT keeps the LANG-27 element release
+ok   sh145: negative: explicit impl Drop owns its body
+ok   sh145: negative: no use Drop -> no glue
+ok   sh145: behaviour: every delete ends at 0 live buffers (zero host included)
+ok   sh145: leak check: leaks --atExit reports 0 leaked bytes
+rc=0
+$ sh test/ast/p_lang27_cascade.sh .temp/build/ct-ast-v141
+OK p_lang27/cascade (glue shape, negative shapes, runtime, ASan/UBSan, leak check)
+$ sh test/ast/p80_retain.sh .temp/build/ct-ast-v141
+rc=0
+$ bash selfhost/check-seed.sh
+check-seed: OK (123 .c + 125 .h, two rebuild rounds byte-identical, hand-edit negative red)
+```
+
+夹具冒烟 324/324；`check-goldens-ast.sh` 33/33；语料发射哈希不变
+（p85 manifest 无 diff）。
