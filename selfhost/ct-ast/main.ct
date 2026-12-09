@@ -105,7 +105,7 @@ int main(int argc, char **argv)
        options; seed the options the struct does not zero-init: `prog` (the entry
        name `-v` and the usage lines print) and the version (the banner and the
        cache key). */
-    m = build::module_get();
+    m = build::Module::get();
     m->opts.prog = "ct-ast";
     m->opts.line_force = -1;
     m->opts.std_flag = "-std=c99";

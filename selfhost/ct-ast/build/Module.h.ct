@@ -342,28 +342,8 @@ static struct ct_ModuleLoad g_load;
 static struct ct_ModuleFinish g_finish;
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
-pub void module_slices_init(struct Module *m);
-void module_slices_init(struct Module *m)
-{
-    g_paths.m = (void *)m;
-    g_mslices.paths = &g_paths;
-    g_scan.m = (void *)m;
-    g_mslices.scan = &g_scan;
-    g_layout.m = (void *)m;
-    g_mslices.layout = &g_layout;
-    g_modunits.m = (void *)m;
-    g_mslices.units = &g_modunits;
-    g_cc.m = (void *)m;
-    g_mslices.cc = &g_cc;
-    g_options.m = (void *)m;
-    g_mslices.options = &g_options;
-    g_build.m = (void *)m;
-    g_mslices.build = &g_build;
-    g_load.m = (void *)m;
-    g_mslices.load = &g_load;
-    g_finish.m = (void *)m;
-    g_mslices.finish = &g_finish;
-}
+
+
 
 pub trait ModuleOps {
     int  fail(const char *msg);
@@ -382,6 +362,18 @@ pub trait ModuleOps {
     int  write_header(const char *outc);
     int  write_map(const char *dest, int prog, int u);
     int  write_model(const char *dest, int prog);
+
+    void slices_init();
+    int c_boundary_for(const char *path);
+    int cycle_check();
+    int find_builtin(const char *in, const char *base, char **out);
+    int io_call_count();
+    int io_first_line(int from);
+    const char * io_first_name(int from);
+    int io_header_mask_tail(int from);
+    int leaks_for(const char *path);
+    int path_dir(const char *path, char **out);
+    int scan_forward_type_aliases(const char *path, int owner);
 }
 
 
@@ -1044,6 +1036,78 @@ impl ModuleOps for Module {
         }
         return 0;
     }
+
+    void slices_init()
+{
+    g_paths.m = (void *)self;
+    g_mslices.paths = &g_paths;
+    g_scan.m = (void *)self;
+    g_mslices.scan = &g_scan;
+    g_layout.m = (void *)self;
+    g_mslices.layout = &g_layout;
+    g_modunits.m = (void *)self;
+    g_mslices.units = &g_modunits;
+    g_cc.m = (void *)self;
+    g_mslices.cc = &g_cc;
+    g_options.m = (void *)self;
+    g_mslices.options = &g_options;
+    g_build.m = (void *)self;
+    g_mslices.build = &g_build;
+    g_load.m = (void *)self;
+    g_mslices.load = &g_load;
+    g_finish.m = (void *)self;
+    g_mslices.finish = &g_finish;
+}
+    int c_boundary_for(const char *path)
+{
+    (void)self;
+    return g_mslices.paths->c_boundary_for(path);
+}
+    int cycle_check()
+{
+    (void)self;
+    return g_mslices.paths->cycle_check();
+}
+    int find_builtin(const char *in, const char *base, char **out)
+{
+    (void)self;
+    return g_mslices.scan->find_builtin(in, base, out);
+}
+    int io_call_count()
+{
+    (void)self;
+    return g_mslices.paths->io_call_count();
+}
+    int io_first_line(int from)
+{
+    (void)self;
+    return g_mslices.paths->io_first_line(from);
+}
+    const char * io_first_name(int from)
+{
+    (void)self;
+    return g_mslices.paths->io_first_name(from);
+}
+    int io_header_mask_tail(int from)
+{
+    (void)self;
+    return g_mslices.paths->io_header_mask_tail(from);
+}
+    int leaks_for(const char *path)
+{
+    (void)self;
+    return g_mslices.paths->leaks_for(path);
+}
+    int path_dir(const char *path, char **out)
+{
+    (void)self;
+    return g_mslices.scan->path_dir(path, out);
+}
+    int scan_forward_type_aliases(const char *path, int owner)
+{
+    (void)self;
+    return g_mslices.scan->scan_forward_type_aliases(path, owner);
+}
 }
 
 
@@ -1212,12 +1276,15 @@ static struct Module g_module;
    its parsed text, so 64 of them inline put ~620 KB of zeroes into __DATA. */
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
-pub struct Module *module_get(void);
+
 /* ct-free: entry -- thin facade into the owning object; no policy */
-struct Module *module_get(void)
+impl Module {
+    pub static struct Module * get()
 {
     return &g_module;
 }
+}
+
 
 /* S1a-0 C2g: release the run's --cflags / --ldflags accumulators. The driver
    calls it once after the command returns, so every exit path is covered. */
@@ -1250,7 +1317,7 @@ int ct_module_io_mask(int unit)
 /* ct-free: entry -- thin facade into the owning object; no policy */
 void ct_module_bind(void *arena, void *lex, void *sym, void *ty, void *mem, void *p, void *cache)
 {
-    module_slices_init(&g_module);
+    g_module.slices_init();
     /* S1: the parse session (lexer/parser) belongs to the grammar ParseUnit, not
        to the module layer; the two void* arguments stay in the ABI for the
        composition root and are ignored here. */
@@ -4468,82 +4535,42 @@ impl ModuleFinishOps for ct_ModuleFinish {
 
 /* The cross-unit entries. */
 /* ct-free: entry -- thin facade into the owning object; no policy */
-pub int module_c_boundary_for(struct Module *self, const char *path);
-int module_c_boundary_for(struct Module *self, const char *path)
-{
-    (void)self;
-    return g_mslices.paths->c_boundary_for(path);
-}
+
+
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
-pub int module_cycle_check(struct Module *self);
-int module_cycle_check(struct Module *self)
-{
-    (void)self;
-    return g_mslices.paths->cycle_check();
-}
+
+
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
-pub int module_find_builtin(struct Module *self, const char *in, const char *base, char **out);
-int module_find_builtin(struct Module *self, const char *in, const char *base, char **out)
-{
-    (void)self;
-    return g_mslices.scan->find_builtin(in, base, out);
-}
+
+
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
-pub int module_io_call_count(struct Module *self);
-int module_io_call_count(struct Module *self)
-{
-    (void)self;
-    return g_mslices.paths->io_call_count();
-}
+
+
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
-pub int module_io_first_line(struct Module *self, int from);
-int module_io_first_line(struct Module *self, int from)
-{
-    (void)self;
-    return g_mslices.paths->io_first_line(from);
-}
+
+
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
-pub const char * module_io_first_name(struct Module *self, int from);
-const char * module_io_first_name(struct Module *self, int from)
-{
-    (void)self;
-    return g_mslices.paths->io_first_name(from);
-}
+
+
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
-pub int module_io_header_mask_tail(struct Module *self, int from);
-int module_io_header_mask_tail(struct Module *self, int from)
-{
-    (void)self;
-    return g_mslices.paths->io_header_mask_tail(from);
-}
+
+
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
-pub int module_leaks_for(struct Module *self, const char *path);
-int module_leaks_for(struct Module *self, const char *path)
-{
-    (void)self;
-    return g_mslices.paths->leaks_for(path);
-}
+
+
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
-pub int module_path_dir(struct Module *self, const char *path, char **out);
-int module_path_dir(struct Module *self, const char *path, char **out)
-{
-    (void)self;
-    return g_mslices.scan->path_dir(path, out);
-}
+
+
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
-pub int module_scan_forward_type_aliases(struct Module *self, const char *path, int owner);
-int module_scan_forward_type_aliases(struct Module *self, const char *path, int owner)
-{
-    (void)self;
-    return g_mslices.scan->scan_forward_type_aliases(path, owner);
-}
+
+
 

@@ -266,7 +266,7 @@ impl DriverOps for Driver {
             base = g_layer_files[bi];
             if (insrc && !layer_wanted(insrc, bi)) continue;
             prog = -1;
-            rr = build::module_find_builtin(self->m, in, base, &cand);
+            rr = (self->m)->find_builtin(in, base, &cand);
             /* SH-138: every error exit owns `insrc` too. */
             if (rr == -2) {
                 if (insrc) free(insrc);
@@ -654,7 +654,7 @@ impl DriverOps for Driver {
                     char *dir = (char *)0;
                     char *barg[10];
                     int bi = 0;
-                    if (build::module_path_dir(self->m, inp, &dir) != 0) dir = (char *)0;
+                    if ((self->m)->path_dir(inp, &dir) != 0) dir = (char *)0;
                     barg[bi++] = (char *)"build";
                     barg[bi++] = (char *)inp;
                     barg[bi++] = (char *)"--emit-c";
@@ -1048,7 +1048,7 @@ impl DriverOps for Driver {
     }
     cmd->out = out;
     if (self->m->opts.show_c_boundary) {
-        printf("%s\n", build::module_c_boundary_for(self->m, in) ? "strict" : "allow");
+        printf("%s\n", (self->m)->c_boundary_for(in) ? "strict" : "allow");
         return 2;
     }
     return 0;
@@ -1081,7 +1081,7 @@ impl DriverOps for Driver {
         diag::ct_diag_reset();
         /* PH-82: `ct compile`/`ct check` ignore `-I`, so the policy resolves
            from the input's own package directory here. */
-        diag::ct_diag_set_leaks_error(build::module_leaks_for(self->m, in));
+        diag::ct_diag_set_leaks_error((self->m)->leaks_for(in));
         self->arena->truncate(0);
         ast::calltemps_reset();
         struct CNameTable *w11_cnames_420 = symbols::sym_cnames(self->sym);
@@ -1144,7 +1144,7 @@ impl DriverOps for Driver {
         symbols::sym_fns(self->sym)->nfunc_base = symbols::sym_fns(self->sym)->nfunc;
         /* PH-66 R3: calls recorded from here on belong to the product (the
            layer may be parsed but not spliced). */
-        io_from = build::module_io_call_count(self->m);
+        io_from = (self->m)->io_call_count();
         /* L29-W1: a project-local `vendor/std` is never read; the built-in
            layer wins, but the shadowing is not silent. */
         if (stdprog >= 0) {
@@ -1169,7 +1169,7 @@ impl DriverOps for Driver {
             self->p->state.unit_is_hdr = (pl > 5 && strcmp(in + pl - 5, ".h.ct") == 0) ? 1 : 0;
             symbols::sym_scope(self->sym)->cur_unit_is_hdr = self->p->state.unit_is_hdr;
             self->p->state.c_strict = (!self->p->scratch.unit_is_map
-                                 && build::module_c_boundary_for(self->m, in)) ? 1 : 0;
+                                 && (self->m)->c_boundary_for(in)) ? 1 : 0;
             {
                 /* S1a-0 C2p-6: the base name is a pool text; the old 160-byte
                    row cut nothing observable for a normal path but was the
@@ -1200,7 +1200,7 @@ impl DriverOps for Driver {
         /* The build path pre-scans top-level aliases before parsing; compile
            mode has one unit and needs the same table so a use before the
            declaration is reported instead of becoming an opaque C type. */
-        if (build::module_scan_forward_type_aliases(self->m, in, self->p->scratch.cur_unit) != 0)
+        if ((self->m)->scan_forward_type_aliases(in, self->p->scratch.cur_unit) != 0)
             return grammar::ct_parse_report();
         {
             /* LANG-53 S2: everything the arena holds so far is the built-in
@@ -1211,7 +1211,7 @@ impl DriverOps for Driver {
             fn_start = symbols::sym_fns(self->sym)->nfunc;
             prog = grammar::ct_parse_program();
             if (prog >= 0 && self->m->opts.freestanding) {
-                const char *iofn = build::module_io_first_name(self->m, io_from);
+                const char *iofn = (self->m)->io_first_name(io_from);
                 /* Let the heap diagnostic win when the program also uses the
                    allocator: "pass --alloc" is the first thing to fix there. */
                 const char *src = self->stream.src();
@@ -1221,12 +1221,12 @@ impl DriverOps for Driver {
                 if (iofn[0]) {
                     fprintf(stderr, "%s:%d: error: '%s' is not declared in a freestanding"
                             " build; provide it through a shim\n",
-                            in, build::module_io_first_line(self->m, io_from), iofn);
+                            in, (self->m)->io_first_line(io_from), iofn);
                     return 1;
                 }
             }
             if (prog >= 0 && self->m->opts.show_io_headers) {
-                int mask = build::module_io_header_mask_tail(self->m, io_from);
+                int mask = (self->m)->io_header_mask_tail(io_from);
                 if (mask & 1) printf("stdio.h\n");
                 if (mask & 2) printf("wchar.h\n");
                 return 2;
@@ -1258,7 +1258,7 @@ impl DriverOps for Driver {
            table before any artifact is opened; `leaks = error` then fails the
            run here, while the warn form leaves the records to the closing
            flush. */
-        if (build::module_cycle_check(self->m) != 0)
+        if ((self->m)->cycle_check() != 0)
             return grammar::ct_parse_report();
         if (!self->m->opts.check_mode && diag::ct_diag_leaks_failed()) {
             diag::ct_diag_emit(self->m->opts.diag_json, 0);
@@ -1369,7 +1369,7 @@ impl DriverOps for Driver {
         fputs("/* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */\n",
               self->out);
         {
-            int mask = build::module_io_header_mask_tail(self->m, io_from);
+            int mask = (self->m)->io_header_mask_tail(io_from);
             int adn = 0;
             if (self->m->opts.freestanding) mask = 0;
             emit::ct_emit_bind_io_mask(mask);

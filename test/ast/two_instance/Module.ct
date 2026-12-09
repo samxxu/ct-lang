@@ -4,8 +4,8 @@
 import build::Module;
 static int one(void)
 {
-    struct Module *a = build::module_get();
-    struct Module *b = build::module_get();
+    struct Module *a = build::Module::get();
+    struct Module *b = build::Module::get();
     if (!a || !b) return 1;
     if (a != b) return 1;
     return 0;
