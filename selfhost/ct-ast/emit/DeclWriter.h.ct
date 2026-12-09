@@ -1209,7 +1209,7 @@ impl DeclImplOps for DeclWriter {
                 /* SH-102: retain the by-value string parameters at entry. */
                 if (!semantics::sb_begin(own_host(), (*ast::arena_node(self->ctx->host->env.arena, m)).text2, sname))
                     return self->dfail("out of memory");
-                semantics::sb_push_params(own_host(), (*ast::arena_node(self->ctx->host->env.arena, m)).a, 0);
+                semantics::sb_push_params(own_host(), (*ast::arena_node(self->ctx->host->env.arena, m)).a, 0, 0);
                 semantics::sb_retain_params(own_host(), 1);
                 symbols::sym_ctx(self->ctx->host->env.sym)->self_mode = 1;
                 /* Phase 44: a postfix `?` in an impl body propagates the
@@ -1430,7 +1430,7 @@ impl DeclImplOps for DeclWriter {
                 /* SH-102: retain the by-value string parameters at entry. */
                 if (!semantics::sb_begin(own_host(), (*ast::arena_node(self->ctx->host->env.arena, m)).text2, sname))
                     return self->dfail("out of memory");
-                semantics::sb_push_params(own_host(), (*ast::arena_node(self->ctx->host->env.arena, m)).a, 0);
+                semantics::sb_push_params(own_host(), (*ast::arena_node(self->ctx->host->env.arena, m)).a, 0, 0);
                 semantics::sb_retain_params(own_host(), 1);
                 symbols::sym_ctx(self->ctx->host->env.sym)->self_mode = is_static ? 0 : 1;
                 /* Phase 44: a postfix `?` in an inherent method body
@@ -2327,7 +2327,7 @@ impl DeclEmitOps for DeclWriter {
         fprintf(self->ctx->host->env.out, "    %s *_self = self;\n", stype);
         /* SH-102: retain the method's by-value string parameters at entry. */
         if (!semantics::sb_begin(own_host(), sig->name, stype)) return self->ctx->host->fail("out of memory");
-        semantics::sb_push_params(own_host(), sig->pnode, 1);
+        semantics::sb_push_params(own_host(), sig->pnode, 1, 0);
         semantics::sb_retain_params(own_host(), 1);
         symbols::sym_ctx(self->ctx->host->env.sym)->self_mode = 1;
         ai = 0;

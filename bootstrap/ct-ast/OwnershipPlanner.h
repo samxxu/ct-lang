@@ -575,7 +575,7 @@ int ct_semantics_sb_jump_release(struct semantics_ct_OwnHost *, int, int);
 void ct_semantics_sb_own_clear_name(struct semantics_ct_OwnHost *, const char *);
 void ct_semantics_sb_autodrop_arg(struct semantics_ct_OwnHost *, int);
 int ct_semantics_sb_owning_struct_type(struct semantics_ct_OwnHost *, const char *);
-int ct_semantics_sb_push_params(struct semantics_ct_OwnHost *, int, int);
+int ct_semantics_sb_push_params(struct semantics_ct_OwnHost *, int, int, int);
 int ct_semantics_sb_ret_mentions(struct semantics_ct_OwnHost *, int, const char *);
 int ct_semantics_sb_ret_release(struct semantics_ct_OwnHost *, int, int, int, int);
 int ct_semantics_sb_retain_params(struct semantics_ct_OwnHost *, int);

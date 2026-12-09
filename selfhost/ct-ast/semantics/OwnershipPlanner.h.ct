@@ -1627,7 +1627,7 @@ pub void sb_push(struct ct_OwnHost *self, const char *name, const char *type, in
     if (!pname || !ptype) return;   /* OOM: the row is not pushed */
     sb_live_push(pname, ptype, own, 0);
 }
-pub int sb_push_params(struct ct_OwnHost *self, int first, int anon)
+pub int sb_push_params(struct ct_OwnHost *self, int first, int anon, int inst)
 {
     int p, ai, ai2;
     const char *uname;
@@ -1635,9 +1635,19 @@ pub int sb_push_params(struct ct_OwnHost *self, int first, int anon)
     ai = 0;
     for (p = first; p >= 0; p = (*ast::arena_node(self->arena, p)).next) {
         const char *nm = (*ast::arena_node(self->arena, p)).text2;
+        const char *ft = (*ast::arena_node(self->arena, p)).text;
         if (!nm[0] && anon) {
             uname = source::ct_scratch_fmt("__arg%d", ai);
             nm = uname;
+        }
+        /* SH-151: a static generic method's formal carries the template
+           spelling (`T`). Substitute it before the ownership classification,
+           exactly as the concrete method path reads its concrete formal, so
+           the payload parameter joins the entry-retain / exit-release rows
+           instead of staying an untracked shallow C copy. */
+        if (inst && ft && ft[0]) {
+            const char *sub = sb_norm_text(self, ft);
+            if (sub && sub[0]) ft = sub;
         }
         if (nm[0] && (*ast::arena_node(self->arena, p)).text3[0] == 0) {
             /* P-5.2 (SH-117): a `ref` / `out` parameter is not an owning
@@ -1646,18 +1656,22 @@ pub int sb_push_params(struct ct_OwnHost *self, int first, int anon)
                assignment for `sb_assign`, exactly like a local rebind. */
             {
                 int before = sb_local_len();
-                sb_lpush(self, nm, (*ast::arena_node(self->arena, p)).text);
+                sb_lpush(self, nm, ft);
                 if (sb_local_len() > before) sb_local_at(sb_local_len() - 1)->param = 1;
             }
             if ((*ast::arena_node(self->arena, p)).aux != 2 && (*ast::arena_node(self->arena, p)).aux != 3) {
             struct AdtTable *w11_adt_331 = symbols::sym_adt(self->sym);
                 /* LANG-29 S2 / B3: a by-value ADT parameter owns a reference
                    for the duration of the body, exactly like a String one. */
-                ai2 = strchr((*ast::arena_node(self->arena, p)).text, '*')
-                        ? -1 : w11_adt_331->adt_from_type((*ast::arena_node(self->arena, p)).text);
-                if (symbols::ct_is_string_value_type((*ast::arena_node(self->arena, p)).text)
-                    || (ai2 >= 0 && adt_owns(self, ai2, 0)))
-                    sb_push(self, nm, (*ast::arena_node(self->arena, p)).text, 1);
+                ai2 = strchr(ft, '*') ? -1 : w11_adt_331->adt_from_type(ft);
+                if (symbols::ct_is_string_value_type(ft)
+                    || (ai2 >= 0 && adt_owns(self, ai2, 0))
+                    /* SH-151: a static generic factory's payload is an owning
+                       value type too (container / Box / Option / Result); it
+                       takes the normal by-value protocol rather than being
+                       skipped because the template spelling hid the type. */
+                    || (inst && sb_value_autodrop_type(self, ft)))
+                    sb_push(self, nm, ft, 1);
             }
         }
         ai++;

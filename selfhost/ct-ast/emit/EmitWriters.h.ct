@@ -4754,6 +4754,14 @@ impl EmitCallOps for ct_EmitCall {
                             (*ast::arena_node(ct_host->env.arena, a0)).text2);
             }
         }
+        /* SH-151: a static generic call follows the concrete-method owning
+           contract -- the caller keeps its reference and the callee retains /
+           releases its own. `Type<Args>::factory(v)` must therefore not clear
+           `v`'s auto-drop row; the factory copies the payload (its explicit
+           `__ct_elem_retain` / `__ct_Box_copy`) and the caller releases its
+           original handle at scope exit. The old handoff left that reference
+           unowned, so `Result<Vec<int>, int>::ok(v)` leaked the container. */
+        if ((*ast::arena_node(ct_host->env.arena, n)).aux == 11) return;
         /* LANG-51 F3: a container's push/set/put is not a handoff -- the
            element glue retains the argument, so the caller still owns its
            handle and the scope release must run. Clearing it leaked the
@@ -5980,7 +5988,7 @@ impl EmitFuncOps for ct_EmitFunc {
            duration of the body; the opening block writes the retains. */
         if (!semantics::sb_method_begin(own_host(), (*ast::arena_node(ct_host->env.arena, n)).text2))
             return ct_host->fail("out of memory");
-        semantics::sb_push_params(own_host(), (*ast::arena_node(ct_host->env.arena, n)).a, 0);
+        semantics::sb_push_params(own_host(), (*ast::arena_node(ct_host->env.arena, n)).a, 0, 0);
 
         return g_slices.node->emit_node( (*ast::arena_node(ct_host->env.arena, n)).b, ind);
     }
@@ -6039,23 +6047,33 @@ impl EmitFuncOps for ct_EmitFunc {
            stores it) keeps the handle alive: skip the scope release (leak, so a
            borrowed view cannot dangle). A bare local is the move the return edge
            already models. */
-        if (srk && (*ast::arena_node(ct_host->env.arena, n)).a >= 0
-            && (*ast::arena_node(ct_host->env.arena, (*ast::arena_node(ct_host->env.arena, n)).a)).kind != N_VAR)
-            semantics::sb_autodrop_mark_expr(own_host(), (*ast::arena_node(ct_host->env.arena, n)).a);
-        else if (!srk && (*ast::arena_node(ct_host->env.arena, n)).a >= 0
-                 && sb_view_ret(ct_host->fails.cur_ret))
-            semantics::sb_autodrop_mark_expr(own_host(), (*ast::arena_node(ct_host->env.arena, n)).a);
-        else if (!srk && (*ast::arena_node(ct_host->env.arena, n)).a >= 0) {
-            /* LANG-44: a container return keeps the old move shape (no retain on
-               the way out), so the local handle is handed to the caller instead of
-               being released here; a non-bare expression may carry a view of it
-               and keeps the whole local alive (leak, never dangle). */
-            int ce = (*ast::arena_node(ct_host->env.arena, n)).a;
-            if ((*ast::arena_node(ct_host->env.arena, ce)).kind == N_VAR) {
-                int ci = semantics::sb_find(own_host(), (*ast::arena_node(ct_host->env.arena, ce)).text2);
-                if (ci >= 0 && semantics::sb_adrop_row(own_host(), ci)) semantics::sb_own_row_set(own_host(), ci, 0);
-            } else if (semantics::sb_container_autodrop_type(own_host(), ct_host->fails.cur_ret)) {
-                semantics::sb_autodrop_mark_expr(own_host(), ce);
+        {
+            int re = (*ast::arena_node(ct_host->env.arena, n)).a;
+            int rek = re >= 0 ? (*ast::arena_node(ct_host->env.arena, re)).kind : -1;
+            /* SH-151: `return Type<Args>::factory(local)` is a copy, not a
+               store. The static generic factory retains its own payload
+               reference, so the local's scope release must still run; the
+               generic "a call may store it" guard would leak the caller's
+               reference here. */
+            int refactory = rek == N_MCALL
+                            && (*ast::arena_node(ct_host->env.arena, re)).aux == 11;
+            if (srk && re >= 0 && rek != N_VAR && !refactory)
+                semantics::sb_autodrop_mark_expr(own_host(), re);
+            else if (!srk && re >= 0 && sb_view_ret(ct_host->fails.cur_ret))
+                semantics::sb_autodrop_mark_expr(own_host(), re);
+            else if (!srk && re >= 0) {
+                /* LANG-44: a container return keeps the old move shape (no
+                   retain on the way out), so the local handle is handed to the
+                   caller instead of being released here; a non-bare expression
+                   may carry a view of it and keeps the whole local alive (leak,
+                   never dangle). */
+                int ce = re;
+                if ((*ast::arena_node(ct_host->env.arena, ce)).kind == N_VAR) {
+                    int ci = semantics::sb_find(own_host(), (*ast::arena_node(ct_host->env.arena, ce)).text2);
+                    if (ci >= 0 && semantics::sb_adrop_row(own_host(), ci)) semantics::sb_own_row_set(own_host(), ci, 0);
+                } else if (semantics::sb_container_autodrop_type(own_host(), ct_host->fails.cur_ret)) {
+                    semantics::sb_autodrop_mark_expr(own_host(), ce);
+                }
             }
         }
         /* an escape: a borrowed-string function hands back a `Str` view

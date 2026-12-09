@@ -2704,7 +2704,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         one = ct_source_ct_scratch_fmt("struct %s", iname);
         fprintf(_self->ctx->host->env.out, "    %s *_self = self;\n", one);
     }
-    ct_semantics_sb_push_params(ct_emit_own_host(), (*ct_ast_arena_node(_self->ctx->host->env.arena, m)).a, 0);
+    ct_semantics_sb_push_params(ct_emit_own_host(), (*ct_ast_arena_node(_self->ctx->host->env.arena, m)).a, 0, ((statik && _self->ctx->host->gen.ginst[0]) ? 1 : 0));
     ct_semantics_sb_retain_params(ct_emit_own_host(), 1);
     ct_symbols_sym_ctx(_self->ctx->host->env.sym)->self_mode = (statik ? 0 : 1);
     body = (*ct_ast_arena_node(_self->ctx->host->env.arena, m)).b;
@@ -2731,7 +2731,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2091 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2092 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_emit_method(void *self, int ki, int ii, int m, int header) {
     struct emit_ShellWriter *_self = self;
     const char * sginst = _self->ctx->host->gen.ginst;
@@ -2746,7 +2746,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return rc;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2106 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2107 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_emit_one(void *self, int ki, int ii) {
     struct emit_ShellWriter *_self = self;
     int m;
@@ -2801,7 +2801,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2158 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2159 */
 static __attribute__((unused)) __attribute__((unused)) void ct_emit_ShellWriter_emit_ShellGlueOps_impl_inst_bind(void *self, int ki, int ii) {
     struct emit_ShellWriter *_self = self;
     int k;
@@ -2854,7 +2854,7 @@ static __attribute__((unused)) __attribute__((unused)) void ct_emit_ShellWriter_
     }
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2200 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2201 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_method_shadowed(void *self, int ki, int ii, const char * fname) {
     struct emit_ShellWriter *_self = self;
     int k;
@@ -2895,7 +2895,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2229 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2230 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_emit_elem_pair(void *self, const char * iname, const char * suffix, const char * elem) {
     struct emit_ShellWriter *_self = self;
     int handle;
@@ -2947,7 +2947,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2262 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2263 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_inst_emit_elem_helpers(void *self, int ii) {
     struct emit_ShellWriter *_self = self;
     int n;
@@ -2992,7 +2992,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2285 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2286 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_inst_emit_elem_method_protos(void *self, const char * elem) {
     struct emit_ShellWriter *_self = self;
     const char * base;
@@ -3045,7 +3045,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2325 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2326 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_emit_elem_protos(void *self, const char * iname, const char * suffix, const char * elem) {
     struct emit_ShellWriter *_self = self;
     if ((_self->__emit_shellglueops_vptr->elem_has_life(_self, elem) && (_self->__emit_shellglueops_vptr->inst_emit_elem_method_protos(_self, elem) != 0)))     {
@@ -3056,7 +3056,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2337 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2338 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_inst_emit_elem_protos(void *self, int ii) {
     struct emit_ShellWriter *_self = self;
     int n;
@@ -3104,9 +3104,9 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     return 0;
 }
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2371 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2372 */
 
-/* selfhost/ct-ast/emit/ShellWriter.h.ct:2385 */
+/* selfhost/ct-ast/emit/ShellWriter.h.ct:2386 */
 
 const struct emit_ShellGlueOps_vtbl ct_emit_ShellWriter_emit_ShellGlueOps_vtable = {
     .emit_struct_insts = ct_emit_ShellWriter_emit_ShellGlueOps_emit_struct_insts,

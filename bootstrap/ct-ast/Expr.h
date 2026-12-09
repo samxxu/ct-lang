@@ -459,10 +459,11 @@ struct grammar_ExprConvertOps_vtbl {
     int (*bind_conv_explicit_to)(void *, int, const char *, struct source_Pos);
     int (*argtemp_adt_owns)(void *, int, int);
     int (*argtemp_formal_owns)(void *, const char *);
+    int (*argtemp_formal_owns_inst)(void *, const char *);
     int (*argtemp_fresh)(void *, int);
     const char * (*argtemp_c_type)(void *, const char *);
     int (*argtemp_record)(void *, int, int, const char *, const char *, struct source_Pos);
-    int (*bind_outconv_rewrite)(void *, int, int, int, int, int, const char *, struct source_Pos, const char *);
+    int (*bind_outconv_rewrite)(void *, int, int, int, int, int, const char *, struct source_Pos, const char *, int);
     int (*str_formal_present)(void *, int);
     int (*strview_place)(void *, int);
     int (*strview_rewrite)(void *, int, int, int, int, struct source_Pos);

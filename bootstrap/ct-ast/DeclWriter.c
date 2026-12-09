@@ -1773,7 +1773,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
             if ((!ct_semantics_sb_begin(ct_emit_own_host(), (*ct_ast_arena_node(_self->ctx->host->env.arena, m)).text2, sname)))             {
                 return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory");
             }
-            ct_semantics_sb_push_params(ct_emit_own_host(), (*ct_ast_arena_node(_self->ctx->host->env.arena, m)).a, 0);
+            ct_semantics_sb_push_params(ct_emit_own_host(), (*ct_ast_arena_node(_self->ctx->host->env.arena, m)).a, 0, 0);
             ct_semantics_sb_retain_params(ct_emit_own_host(), 1);
             ct_symbols_sym_ctx(_self->ctx->host->env.sym)->self_mode = 1;
             _self->ctx->host->fails.cur_ret = ct_source_ct_intern(mret);
@@ -1989,7 +1989,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
             if ((!ct_semantics_sb_begin(ct_emit_own_host(), (*ct_ast_arena_node(_self->ctx->host->env.arena, m)).text2, sname)))             {
                 return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory");
             }
-            ct_semantics_sb_push_params(ct_emit_own_host(), (*ct_ast_arena_node(_self->ctx->host->env.arena, m)).a, 0);
+            ct_semantics_sb_push_params(ct_emit_own_host(), (*ct_ast_arena_node(_self->ctx->host->env.arena, m)).a, 0, 0);
             ct_semantics_sb_retain_params(ct_emit_own_host(), 1);
             ct_symbols_sym_ctx(_self->ctx->host->env.sym)->self_mode = (is_static ? 0 : 1);
             _self->ctx->host->fails.cur_ret = ct_source_ct_intern(mret);
@@ -3085,7 +3085,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclEmitOps_emit_defa
     if ((!ct_semantics_sb_begin(ct_emit_own_host(), sig->name, stype)))     {
         return _self->ctx->host->__emit_emitops_vptr->fail(_self->ctx->host, "out of memory");
     }
-    ct_semantics_sb_push_params(ct_emit_own_host(), sig->pnode, 1);
+    ct_semantics_sb_push_params(ct_emit_own_host(), sig->pnode, 1, 0);
     ct_semantics_sb_retain_params(ct_emit_own_host(), 1);
     ct_symbols_sym_ctx(_self->ctx->host->env.sym)->self_mode = 1;
     ai = 0;

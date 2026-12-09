@@ -203,10 +203,11 @@ pub trait ExprConvertOps {
     int bind_conv_explicit_to(int recv, const char *target, struct Pos srcpos);
     int argtemp_adt_owns(int ai, int depth);
     int argtemp_formal_owns(const char *ft);
+    int argtemp_formal_owns_inst(const char *ft);
     int argtemp_fresh(int n);
     const char *argtemp_c_type(const char *ft);
     int argtemp_record(int call, int cur, const char *ft, const char *ret, struct Pos srcpos);
-    int bind_outconv_rewrite(int call, int args, int kind, int a, int b, const char *retin, struct Pos srcpos, const char *ibase);
+    int bind_outconv_rewrite(int call, int args, int kind, int a, int b, const char *retin, struct Pos srcpos, const char *ibase, int inst_cont);
     int str_formal_present(int params);
     int strview_place(int n);
     int strview_rewrite(int args, int kind, int a, int b, struct Pos srcpos);
@@ -1474,6 +1475,31 @@ impl ExprConvertOps for ct_ExprConvert {
         ai = w11_adt_72->adt_from_type(ft);
         return ai >= 0 && self->argtemp_adt_owns(ai, 0);
     }
+    /* SH-151: the owning formal of a *static generic* call is read after the
+       template substitution (`T` -> the concrete payload). The container
+       family is owning too: its `retain` / `release` pair is the element
+       protocol, so a fresh `Vec` / `Map` / `Box` / `Option` / `Result` actual
+       must get the same caller-owned temporary the String / ADT formals get. */
+    int argtemp_formal_owns_inst(const char *ft)
+    {
+        struct Expr *h_expr = self->e;
+        const char *b;
+
+        if (!ft || !ft[0] || strchr(ft, '*')) return 0;
+        if (self->argtemp_formal_owns(ft)) return 1;
+        b = ft;
+        if (strncmp(b, "struct ", 7) == 0) b += 7;
+        if (strncmp(b, "Vec<", 4) == 0 || strncmp(b, "Map<", 4) == 0
+            || strncmp(b, "Box<", 4) == 0 || strncmp(b, "Option<", 7) == 0
+            || strncmp(b, "Result<", 7) == 0)
+            return 1;
+        if (strncmp(b, "Vec_", 4) == 0 || strncmp(b, "Map_", 4) == 0
+            || strncmp(b, "Option_", 7) == 0 || strncmp(b, "Result_", 7) == 0
+            || strncmp(b, "Box_", 4) == 0)
+            return 1;
+        (void)h_expr;
+        return 0;
+    }
     int argtemp_fresh(int n)
     {
         struct Expr *h_expr = self->e;
@@ -1514,6 +1540,27 @@ impl ExprConvertOps for ct_ExprConvert {
             adts = symbols::sym_adt(h_expr->wire.sym)->regs->adt.ct_adts(&n);
             if (adts && ai < n)
                 return source::ct_internf("struct %s", adts[ai].full);
+        }
+        /* SH-151: a static generic call may substitute `T` with a container /
+           Option / Result spelling. The temporary is a struct value, so the
+           declaration needs the concrete C tag, not the template spelling. */
+        if (strchr(ft, '<')) {
+            char *res = (char *)malloc(TEXT_LIMIT);
+            if (res) {
+                if (symbols::sym_adt(h_expr->wire.sym)->regs->inst.ct_inst_resolve(ft, res, TEXT_LIMIT) == 0) {
+                    const char *pooled = source::ct_internf("struct %s", res);
+                    free(res);
+                    if (pooled) return pooled;
+                } else {
+                    free(res);
+                }
+            }
+        } else if (strncmp(ft, "struct ", 7) != 0) {
+            const char *b = ft;
+            if (strncmp(b, "Vec_", 4) == 0 || strncmp(b, "Map_", 4) == 0
+                || strncmp(b, "Option_", 7) == 0 || strncmp(b, "Result_", 7) == 0
+                || strncmp(b, "Box_", 4) == 0)
+                return source::ct_internf("struct %s", ft);
         }
         return source::ct_intern(ft);
     }
@@ -1557,7 +1604,7 @@ impl ExprConvertOps for ct_ExprConvert {
         ast::calltemps_set_nargtemp( ast::calltemps_nargtemp() + 1);
         return t;
     }
-    int bind_outconv_rewrite(int call, int args, int kind, int a, int b, const char *retin, struct Pos srcpos, const char *ibase)
+    int bind_outconv_rewrite(int call, int args, int kind, int a, int b, const char *retin, struct Pos srcpos, const char *ibase, int inst_cont)
     {
         struct Expr *h_expr = self->e;
         const char *fts[16];
@@ -1600,12 +1647,17 @@ impl ExprConvertOps for ct_ExprConvert {
                        element type. The owning-formal test below must read the
                        substituted type, or `push("x".to_string())` never gets the
                        argument temporary that releases the String. */
+                    anns[np] = (int)(unsigned char)(*ast::arena_node(h_expr->wire.arena, pi)).aux;
                     if (ibase && ftr && ftr[0]) {
                         const char *sub = h_expr->slices.instantiate->inst_subst_type_text(ibase, ftr);
-                        if (sub && sub[0]) ftr = sub;
+                        if (sub && sub[0] && strcmp(sub, ftr) != 0) {
+                            ftr = sub;
+                            /* bit 8: the formal was a substituted type
+                               parameter (SH-151); bits 0-7 keep `aux`. */
+                            anns[np] |= 0x100;
+                        }
                     }
                     fts[np] = ftr;
-                    anns[np] = (int)(unsigned char)(*ast::arena_node(h_expr->wire.arena, pi)).aux;
                     np++;
                 }
             }
@@ -1623,7 +1675,8 @@ impl ExprConvertOps for ct_ExprConvert {
         while (cur > 0 && k < np && k < 16) {
             int nxt = (*ast::arena_node(h_expr->wire.arena, cur)).next;
             const char *ft = fts[k];
-            int ann = anns[k];
+            int was_inst = (anns[k] & 0x100) != 0;
+            int ann = anns[k] & 0xff;
             int do_conv = 0;
 
             /* only `out`; a pointer spelling, an interface target and the owning
@@ -1712,7 +1765,8 @@ impl ExprConvertOps for ct_ExprConvert {
                 (*ast::arena_node(h_expr->wire.arena, t)).next = nxt;
                 cur = t;
             } else if (call >= 0 && ann != 2 && ann != 3
-                       && self->argtemp_formal_owns(ft)
+                       && (self->argtemp_formal_owns(ft)
+                           || (inst_cont && was_inst && self->argtemp_formal_owns_inst(ft)))
                        && !h_expr->slices.closure->arg_is_closure(cur)
                        && self->argtemp_fresh(cur)) {
                 /* LANG-41: a by-value owning formal taking a pure expression
@@ -2589,7 +2643,7 @@ impl ExprAtomOps for ct_ExprAtom {
             && h_expr->slices.instantiate->static_call_ahead()) {
             const char *ibase;
             const char *sm;
-            int mn;
+            int mn, smi;
             if (h_expr->slices.type_parse->parse_inst_type_text(&ibase) != 0) return -1;
             if (!(lex::ts_peek(&h_expr->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_expr->wire.stream, "::")))
                 return ps_fail(h_expr->wire.sup, "expected '::' after the instance type");
@@ -2604,7 +2658,7 @@ impl ExprAtomOps for ct_ExprAtom {
             args = h_expr->parse_args();
             if (args < 0) return -1;
             {
-                int smi = h_expr->slices.instantiate->inst_static_method(ibase, sm);
+                smi = h_expr->slices.instantiate->inst_static_method(ibase, sm);
                 if (smi == -2)
                     return diag::ct_sem_error(source::pos_new(id_line, id_col),
                         "static method is private to its unit", ps_path());
@@ -2659,6 +2713,35 @@ impl ExprAtomOps for ct_ExprAtom {
                 return -1;
             mn = ps_new_node(h_expr->wire.sup, N_MCALL);
             if (mn < 0) return -1;
+            /* SH-151: `Type<Args>::factory(...)` is a static generic method,
+               so its by-value formals are read through the instance
+               substitution and take the same owning-argument temporary as an
+               instance method's formals. The call node exists first because
+               the argument temporaries record it. */
+            {
+                const char *sret = ps_tc_inst_method_ret_text(ibase, sm);
+                /* The instance substitution leaves the source spelling
+                   (`Result<Vec<int>, int>`); the owning-argument temporary is a
+                   C declaration, so resolve it to the instance tag exactly as
+                   the emitted signature does. */
+                if (sret && strchr(sret, '<')) {
+                    char *res = (char *)malloc(TEXT_LIMIT);
+                    if (res) {
+                        if (symbols::sym_adt(h_expr->wire.sym)->regs->inst.ct_inst_resolve(sret, res, TEXT_LIMIT) == 0) {
+                            const char *tag = strncmp(res, "struct ", 7) == 0
+                                ? source::ct_intern(res)
+                                : source::ct_internf("struct %s", res);
+                            if (tag) sret = tag;
+                        }
+                        free(res);
+                    }
+                }
+                int na = self->conv->bind_outconv_rewrite(mn, args, 2,
+                             (*ast::arena_node(h_expr->wire.arena, smi)).a, -1,
+                             sret ? sret : "", source::pos_new(id_line, id_col), ibase, 1);
+                if (na < 0) return -1;
+                args = na;
+            }
             (*ast::arena_node(h_expr->wire.arena, mn)).a = -1;
             (*ast::arena_node(h_expr->wire.arena, mn)).b = (args == 0) ? -1 : args;
             (*ast::arena_node(h_expr->wire.arena, mn)).aux = 11;
@@ -3492,7 +3575,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
            argument-type pass, which then sees a formal-typed variable;
            the place was judged above, before the replacement. */
         if (fi >= 0 && args > 0 && h_expr->slices.closure->closure_arg_count(args) == 0) {
-            int na = self->conv->bind_outconv_rewrite(n, args, 0, fi, -1, "", source::pos_new(id_line, id_col), (const char *)0);
+            int na = self->conv->bind_outconv_rewrite(n, args, 0, fi, -1, "", source::pos_new(id_line, id_col), (const char *)0, 0);
             if (na < 0) return -1;
             args = na;
             (*ast::arena_node(h_expr->wire.arena, n)).a = args;
@@ -4787,7 +4870,7 @@ impl ExprCallOps for ct_ExprPostfix {
                     && mi < symbols::sym_adt(h_expr->wire.sym)->traits[t].nm
                     && h_expr->slices.closure->closure_arg_count(args) == 0) {
                     int na = self->conv->bind_outconv_rewrite(m, args, 1, t, mi,
-                                                  "", source::pos_new(mline, mcol), (const char *)0);
+                                                  "", source::pos_new(mline, mcol), (const char *)0, 0);
                     if (na < 0) return -1;
                     args = na;
                     (*ast::arena_node(h_expr->wire.arena, m)).b = (args == 0) ? -1 : args;
@@ -4867,7 +4950,7 @@ impl ExprCallOps for ct_ExprPostfix {
            a binding site too. */
         if (h_expr->slices.closure->closure_arg_count(args) == 0) {
             int na = self->conv->bind_outconv_rewrite(m, args, 1, bt, bmi,
-                                          "", source::pos_new(mline, mcol), (const char *)0);
+                                          "", source::pos_new(mline, mcol), (const char *)0, 0);
             if (na < 0) return -1;
             args = na;
             (*ast::arena_node(h_expr->wire.arena, m)).b = (args == 0) ? -1 : args;
@@ -5039,7 +5122,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                                     subbase = (const char *)0;
                                 int na = self->conv->bind_outconv_rewrite(m, args, 2,
                                             (*ast::arena_node(h_expr->wire.arena, inm)).a, -1,
-                                            retm ? retm : "", source::pos_new(mline, mcol), subbase);
+                                            retm ? retm : "", source::pos_new(mline, mcol), subbase, 0);
                                 if (na < 0) return -1;
                                 args = na;
                                 (*ast::arena_node(h_expr->wire.arena, m)).b = (args == 0) ? -1 : args;

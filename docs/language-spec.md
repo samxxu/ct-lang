@@ -2707,6 +2707,9 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   因此显式 `impl Drop` 宿主的胶体、`release()` 之后的第二次释放都是 no-op，不会二次释放。
   `clear()` 释放载荷一次（`has` 置 0）；`set` / `set_ok` / `set_err` 先释放旧载荷，再把实参的
   引用**移入**载荷（调用方此后不得再释放该实参）；`ok` / `err` 工厂 retain 新载荷。
+  静态泛型工厂（`Type<Args>::name(...)`）的 by-value owning 形参走普通方法的
+  所有权协议：调用方保留自己的引用并在作用域出口释放，被调方入口 `retain`、
+  出口 `release`；实参是临时值时先物化为 `_ct_argtmpN`，调用后释放（SH-151）。
   宿主的 `Drop` 胶体对 `uses_drop` 字段无条件调用 `Drop_drop`，置零纪律保证 none / 已释放载荷安全。
   把值转手（赋给字段、按值传出、取地址、存全局、返回视图）的形态保守地**不自动释放**（漏放优于
   错放，spec §682-683）；`unwrap` 的载荷副本由 D-013 retain。**非零字面量聚合初始化**
@@ -2732,7 +2735,8 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   `remove` 让后继条目左移。
 - **局部句柄自动释放（LANG-44 / D34-8 档4）**：一个按值声明的局部 `Vec` / `Map` / `Box` 句柄
   在作用域出口自动调用自身的 `release()`（无初始化器时声明为 `{ 0 }`，空句柄释放是 no-op），
-  因此 `Vec<String> v; v.push(…)` 的块尾不泄漏元素。**转手即不释放**：句柄被赋给字段或全局、
+  因此 `Vec<String> v; v.push(…)` 的块尾不泄漏元素。**转手即不释放**（静态泛型工厂
+  `Type<Args>::name(...)` 的 owning 实参除外，它按普通方法协议保留调用方引用）：句柄被赋给字段或全局、
   按值传给函数、取地址、或作为视图/闭包被带走时，编译器保守地**不**注入作用域出口释放
   （spec §682-683 漏放优于错放；容器二次 `release` 是 `abort`）。`get` / `entry` / `foreach item`
   得到的借用视图本来就没有自己的引用，不登记。显式 `release()` 的句柄不再自动释放。
