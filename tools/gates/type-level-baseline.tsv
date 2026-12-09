@@ -3,7 +3,6 @@
 # Only shrinks: a new free instance/factory or a new empty behaviour type is red.
 # Regenerate: python3 tools/gates/type_level_check.py --write-baseline
 # baseline: 978197834
-grammar	Parser	host	0	1	13
 grammar	Stmt	host	1	0	30
 grammar	ct_ParseTrait	host	0	0	0
 grammar	ct_PsLeakHooks	host	0	0	0

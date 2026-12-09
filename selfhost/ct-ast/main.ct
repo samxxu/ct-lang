@@ -113,7 +113,7 @@ int main(int argc, char **argv)
     m->opts.version = CTC_VERSION;
     /* the parser (grammar) reads the same collaborators; bind it once
        they are all in place so its own support object is wired too */
-    p = grammar::parse_get();
+    p = grammar::Parser::get();
     grammar::parse_entry_set_sym((void *)sym);
     grammar::ct_parse_bind(arena, lex, sym, &m->program.build_mode, &m->opts.check_mode);
     /* R6-revdep-2: the parse-time semantics implementation is injected once;

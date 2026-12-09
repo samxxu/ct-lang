@@ -468,6 +468,17 @@ pub struct ct_ParseDecl {
    `struct ` tag, trailing blanks/stars dropped). The generic-bound checks read
    one struct row out of a template argument, so a 2000-byte argument must not
    be cut before `find_struct`. */
+/* Globals referenced by the methods above. */
+
+static struct Parser g_parse;
+
+
+impl Parser {
+pub static struct Parser *get(){
+    return &g_parse;
+}
+}
+
 static const char *struct_name_text(const char *spell)
 {
     const char *p = spell;
@@ -6868,7 +6879,6 @@ impl ParseImplInstOps for Parser {
     }
 }
 
-static struct Parser g_parse;
 static struct ct_ParseDecl g_parse_decl;
 
 /* Storage for the tables whose element types belong to other units (see the
@@ -6982,11 +6992,6 @@ void ct_parse_bind(void *arena, void *lex, void *sym, void *build_mode, void *ch
     g_parse.wire.sup->flags.slice_used = &g_parse.state.slice_used;
 }
 
-pub struct Parser *parse_get(void);
-struct Parser *parse_get(void)
-{
-    return &g_parse;
-}
 
 pub void ct_parse_set_path(const char *path);
 void ct_parse_set_path(const char *path)
