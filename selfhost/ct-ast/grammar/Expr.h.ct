@@ -246,6 +246,11 @@ pub trait ExprAtomOps {
     int pp_struct_static(int id_line, int id_col);
 }
 pub trait ExprAtomNameOps {
+    /* v1-PH-6 S2 (D-059): `alias.method(...)` where the import alias names a
+       static trait (a `.m.ct` map host). The call expands to the trait's
+       namespace host and reuses `pp_qual_trait_ns` (form 3), so no iface or
+       vtable is created. -2 when the spelling is not that shape. */
+    int pp_alias_static_call(int id_line, int id_col);
     int pp_qual_trait_ns(int n, const char *qv, const char *mc, int id_line, int id_col);
     int pp_qual_elided(int n, const char *qc, const char *qv, int id_line, int id_col);
     int pp_qual_recv(int n, const char *qc, const char *nbuf, int id_line, int id_col);
@@ -2902,6 +2907,91 @@ impl ExprAtomOps for ct_ExprAtom {
     }
 }
 impl ExprAtomNameOps for ct_ExprAtom {
+    int pp_alias_static_call(int id_line, int id_col)
+    {
+        struct Expr *h_expr = self->e;
+        const char *p;
+        const char *ms;
+        const char *an;
+        const char *trait_c;
+        const char *tfull;
+        const char *qv = "";
+        const char *method;
+        int mlen, kind, mp, bi, hits, has_host, n;
+
+        if (h_expr->wire.stream.peek() != T_ID) return -2;
+        an = source::ct_intern_len(h_expr->wire.stream.text_ptr(),
+                                   h_expr->wire.stream.text_len());
+        if (!an) return -2;
+        kind = symbols::sym_bares(h_expr->wire.sym)->alias_kind(an);
+        if (kind != 2) return -2;
+        /* A local variable of the same name shadows the alias, exactly as it
+           does for the type position. */
+        if (symbols::sym_ctx(h_expr->wire.sym)->find_var(an) >= 0) return -2;
+        /* Non-consuming lookahead on the raw source: `.` name `(`. */
+        p = h_expr->wire.stream.src() + h_expr->wire.stream.tokstart()
+            + h_expr->wire.stream.text_len();
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+        if (*p != '.') return -2;
+        p++;
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+        if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || *p == '_'))
+            return -2;
+        ms = p;
+        while ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
+               || (*p >= '0' && *p <= '9') || *p == '_') p++;
+        mlen = (int)(p - ms);
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+        if (*p != '(') return -2;
+        method = source::ct_intern_len(ms, mlen);
+        if (!method) return h_expr->wire.sup->ps_fail( "out of memory");
+        trait_c = symbols::sym_bares(h_expr->wire.sym)->alias_full_text(an);
+        if (!trait_c[0]) return -2;
+        /* The host is the map row's source namespace (`std::io`). A trait may
+           be mapped for several namespace hosts; one method on two of them is
+           ambiguous, and no host at all is not callable through the alias. */
+        hits = 0;
+        has_host = 0;
+        for (mp = 0; mp < *h_expr->tables.nmaps; mp++) {
+            struct MapTable *row = &(*h_expr->tables.maps)[mp];
+            if (!row->is_static || !row->ns_host) continue;
+            if (strcmp(row->trait, trait_c) != 0) continue;
+            has_host = 1;
+            for (bi = 0; bi < row->nb; bi++) {
+                if (strcmp(row->b[bi].method, method) != 0) continue;
+                if (hits == 0) qv = row->inst;
+                hits++;
+                break;
+            }
+        }
+        if (hits > 1)
+            return h_expr->wire.sup->ps_fail( source::ct_internf(
+                "static trait alias '%s' is ambiguous: '%s' is bound by more than one namespace host",
+                an, method));
+        if (hits == 0) {
+            if (!has_host)
+                return h_expr->wire.sup->ps_fail( source::ct_internf(
+                    "a static trait alias has no host to call '%s'; call it on a concrete value",
+                    method));
+            tfull = symbols::sym_bares(h_expr->wire.sym)->alias_target_text(an);
+            return h_expr->wire.sup->ps_fail( source::ct_internf(
+                "static trait '%s' has no method '%s'", tfull, method));
+        }
+        /* Consume the alias and `.method`, leaving the cursor on `(` so the
+           shared static-call builder reads the actuals. */
+        h_expr->wire.sup->ps_lex_next();
+        if (!(h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is(".")))
+            return h_expr->wire.sup->ps_fail( "expected '.' after the alias");
+        h_expr->wire.sup->ps_lex_next();
+        h_expr->wire.sup->ps_lex_next();
+        n = h_expr->wire.sup->ps_new_node( N_VAR);
+        if (n < 0) return -1;
+        (*h_expr->wire.arena->node(n)).text2 = source::ct_intern(trait_c);
+        if (!(*h_expr->wire.arena->node(n)).text2)
+            return h_expr->wire.sup->ps_fail( "out of memory");
+        return self->pp_qual_trait_ns(n, qv, method, id_line, id_col);
+    }
+
     int pp_qual_trait_ns(int n, const char *qv, const char *mc, int id_line, int id_col)
     {
         struct Expr *h_expr = self->e;
@@ -3928,6 +4018,10 @@ impl ExprAtomQualOps for ct_ExprAtom {
                  && symbols::sym_adt(h_expr->wire.sym)->regs->tmpl.ct_tmpl_find("Box", h_expr->modes.cur_unit) >= 0))
             && h_expr->slices.instantiate->static_call_ahead())
             return self->pp_tmpl_static(id_line, id_col);
+        {
+            int ar = self->pp_alias_static_call(id_line, id_col);
+            if (ar != -2) return ar;
+        }
         {
             int sr = self->pp_struct_static(id_line, id_col);
             if (sr != -2) return sr;

@@ -1020,15 +1020,17 @@ impl ParseDeclOps for ct_ParseDecl {
         /* A by-name import binds the last segment; a unit import binds the
            type named by its upper-case file name. A lower-case unit import
            binds nothing. The binding probes the two import layouts (parent
-           path is the unit / whole path is the unit); two hits are ambiguous. */
+           path is the unit / whole path is the unit); two hits are ambiguous.
+           v1-PH-6 S2 (D-059): the row also records the target's source full
+           name and kind, so `out.puts(...)` can expand to its static trait. */
         if (self->p->state.scan_only) goto done;
         if (!has_as && !(seg[nseg - 1].ptr[0] >= 'A' && seg[nseg - 1].ptr[0] <= 'Z'))
             goto done;
         {
-            char *cnp = 0;
-            int pcap = 0;
+            char *cnp = 0, *tgt = 0;
+            int pcap = 0, tcap = 0;
             const char *cn_parent, *cn_whole, *cn = 0;
-            int k, have_parent, have_whole;
+            int k, base, have_parent, have_whole, kind, tri;
             struct TypeTable *tt = symbols::sym_types(self->p->wire.sym);
             struct AliasTable *at = symbols::sym_aliases(self->p->wire.sym)->table;
             struct AdtTable *adt = symbols::sym_adt(self->p->wire.sym);
@@ -1066,8 +1068,8 @@ impl ParseDeclOps for ct_ParseDecl {
                          last, cn_parent, cn_whole));
                 goto done;
             }
-            if (have_parent) cn = cn_parent;
-            else if (have_whole) cn = cn_whole;
+            if (have_parent) { cn = cn_parent; base = nseg - 2; }
+            else if (have_whole) { cn = cn_whole; base = nseg - 1; }
             else {
                 free(cnp);
                 if (!has_as) goto done;      /* a unit with no such type: no alias */
@@ -1081,12 +1083,37 @@ impl ParseDeclOps for ct_ParseDecl {
                 goto done;
             }
             free(cnp);
+            /* Kind: read the trait table first -- a trait is also a TypeRow. */
+            kind = 0;
+            tri = at->find_trait(cn);
+            if (tri >= 0) kind = adt->traits[tri].is_static ? 2 : 1;
+            /* Target source full name: the symbol's namespace (the unit's
+               directory segments) plus the last segment. */
+            for (k = 0; k < base; k++) {
+                const char *sk = source::ct_intern_len(seg[k].ptr, seg[k].len);
+                if (!sk || (k > 0 && source::ct_text_cat(&tgt, &tcap, "::") != 0)
+                    || source::ct_text_cat(&tgt, &tcap, sk) != 0) {
+                    free(tgt);
+                    rc = self->p->wire.sup->ps_fail( "out of memory");
+                    goto done;
+                }
+            }
+            if (tgt && tgt[0]) {
+                if (source::ct_text_cat(&tgt, &tcap, "::") != 0
+                    || source::ct_text_cat(&tgt, &tcap, last) != 0) {
+                    free(tgt); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done;
+                }
+            } else if (source::ct_text_cat(&tgt, &tcap, last) != 0) {
+                free(tgt); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done;
+            }
             struct BareTable *w11_bares_38 = symbols::sym_bares(self->p->wire.sym);
-            if (w11_bares_38->add_alias(alias, cn) != 0) {
+            if (w11_bares_38->add_alias_kind(alias, cn, tgt, kind) != 0) {
             struct CNameTable *w11_cnames_330 = symbols::sym_cnames(self->p->wire.sym);
+                free(tgt);
                 rc = self->p->wire.sup->ps_fail( w11_cnames_330->last_error());
                 goto done;
             }
+            free(tgt);
         }
     done:
         free(seg);

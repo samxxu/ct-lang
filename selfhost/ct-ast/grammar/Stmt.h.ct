@@ -2854,6 +2854,7 @@ impl StmtOps for Stmt {
         struct BareTable *w11_bares_15 = symbols::sym_bares(self->wire.sym);
         rn = w11_bares_15->resolve_type_text(source::ct_intern_len(self->wire.stream.text_ptr(), self->wire.stream.text_len()));
         if (!rn) return 0;
+        if (stmt_static_trait_value_ahead(self, rn)) return 0;
         struct TypeTable *w11_types_16 = symbols::sym_types(self->wire.sym);
         if (w11_types_16->find_type(rn) >= 0) return 1;
         for (i = 0; kw[i]; i++)
@@ -3561,6 +3562,25 @@ impl StmtFormOps for Stmt {
        be defined later in the same function (D-5). */
     /* Labels are function-scoped, so an unresolved `goto` is judged here, when
        the whole body has been seen; the complaint points at the `goto` line. */
+}
+
+/* v1-PH-6 S3 (D-059): a static mapping trait is a type-class constraint, so
+   `CharStr cs = ...` opens a declaration -- but `out.puts(...)` (an import
+   alias that names the same static trait) is a value expression. The two are
+   told apart by the token after the name: `.` / `(` cannot start a
+   declarator. Returns 1 when `rn` is a static trait used as a value. */
+static int stmt_static_trait_value_ahead(struct Stmt *self, const char *rn)
+{
+    int ti;
+    const char *p;
+
+    if (!rn) return 0;
+    ti = symbols::sym_aliases(self->wire.sym)->table->find_trait(rn);
+    if (ti < 0 || !symbols::sym_adt(self->wire.sym)->traits[ti].is_static) return 0;
+    p = self->wire.stream.src() + self->wire.stream.tokstart()
+        + self->wire.stream.text_len();
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+    return *p == '.' || *p == '(';
 }
 
 impl StmtDeclNodeOps for Stmt {

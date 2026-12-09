@@ -792,6 +792,17 @@ pub trait NameOps {
        name of any length up to TEXT_LIMIT needs no fixed `out` buffer. */
     const char *ns_decl_text(const char *name);
     int  add_alias(const char *name, const char *full);
+    /* v1-PH-6 S2 (D-059): bind an import alias with its target's source full
+       name and kind. An alias already bound to the same C name keeps its row;
+       a second target is `one alias names two imports`. */
+    int  add_alias_kind(const char *name, const char *full, const char *target, int kind);
+    /* D-059: the alias's kind (0 type / 1 trait / 2 static trait), -1 when the
+       name is not an import alias of this unit. */
+    int  alias_kind(const char *name);
+    /* D-059: the alias's target source full name, empty when unknown. */
+    const char *alias_target_text(const char *name);
+    /* D-059: the alias's C name, empty when the name is not an alias. */
+    const char *alias_full_text(const char *name);
     int  ensure_alias_capacity(int need);
     int  ensure_type_alias_capacity(int need);
     int  ensure_global_type_alias_capacity(int need);
@@ -1282,10 +1293,18 @@ pub struct CNameRow {
 }
 
 /* S8b D2: the import-alias pairs were two parallel pointer rows; one row block
-   keeps a name and its mangled C spelling together. */
+   keeps a name and its mangled C spelling together. v1-PH-6 S2 (D-059): the row
+   also keeps the target's source full name (`std::io::Stdout`) and its kind, so
+   an `alias.m(...)` call can be expanded back to the static trait it names. */
 pub struct AliasRow {
     const char *name;
     const char *full;
+    /* D-059: the imported target's source full name, for diagnostics and the
+       static-trait call expansion. Empty for rows registered before S2. */
+    const char *target;
+    /* D-059: 0 = type (struct/union/enum/typedef/ADT), 1 = trait (an iface
+       type), 2 = static trait (a `.m.ct` map host, no iface). */
+    int  kind;
 }
 
 /* S8b D2: the exported-type triple (`bare` / `full` / `ambiguous`) became one
@@ -2372,6 +2391,10 @@ impl NameOps for BareTable {
        is an error rather than a silent override. */
     int add_alias(const char *name, const char *full)
     {
+        return self->add_alias_kind(name, full, "", 0);
+    }
+    int add_alias_kind(const char *name, const char *full, const char *target, int kind)
+    {
         int i;
         (void)self;
 
@@ -2385,8 +2408,45 @@ impl NameOps for BareTable {
         if (!self->owner->imports.aliases[self->owner->imports.nalias].name) return self->owner->cnames.fail("out of memory");
         self->owner->imports.aliases[self->owner->imports.nalias].full = source::ct_intern(full);
         if (!self->owner->imports.aliases[self->owner->imports.nalias].full) return self->owner->cnames.fail("out of memory");
+        self->owner->imports.aliases[self->owner->imports.nalias].target =
+            source::ct_intern(target ? target : "");
+        if (!self->owner->imports.aliases[self->owner->imports.nalias].target) return self->owner->cnames.fail("out of memory");
+        self->owner->imports.aliases[self->owner->imports.nalias].kind = kind;
         self->owner->imports.nalias++;
         return 0;
+    }
+    int alias_kind(const char *name)
+    {
+        int i;
+        (void)self;
+
+        if (!name) return -1;
+        for (i = 0; i < self->owner->imports.nalias; i++)
+            if (strcmp(self->owner->imports.aliases[i].name, name) == 0)
+                return self->owner->imports.aliases[i].kind;
+        return -1;
+    }
+    const char *alias_target_text(const char *name)
+    {
+        int i;
+        (void)self;
+
+        if (!name) return "";
+        for (i = 0; i < self->owner->imports.nalias; i++)
+            if (strcmp(self->owner->imports.aliases[i].name, name) == 0)
+                return self->owner->imports.aliases[i].target;
+        return "";
+    }
+    const char *alias_full_text(const char *name)
+    {
+        int i;
+        (void)self;
+
+        if (!name) return "";
+        for (i = 0; i < self->owner->imports.nalias; i++)
+            if (strcmp(self->owner->imports.aliases[i].name, name) == 0)
+                return self->owner->imports.aliases[i].full;
+        return "";
     }
     /* Grow the import-alias rows to at least `need`. Mirrors the other S1a-0
        ensure_* blocks: double from the current capacity (24 initially) up to
