@@ -169,5 +169,39 @@ Ct 无方法前向声明，固有方法不能自递归，放 trait 会给 `Stmt`
 trait 方法、撞 R6 的 12 方法上限（`check_type_caps` 红）。留作第 16 个 pin，
 后续按“迭代改写或用户签字放宽 R6 上限”二选一。
 
+### T2 最终门禁（2026-12-09）
+
+```console
+$ bash selfhost/check-all.sh        # TMPDIR 在仓外，见下
+== summary: 168 passed, 0 failed ==              # gate 7 pkg
+== summary: 1882 passed, 0 failed, 7 skipped ==  # gate 8 check-ast
+check-warnings: 756 ok, 0 failed                 # gate 9
+check-semantics: OK (24 assertions)              # gate 10
+check-docs: OK (...)                             # gate 11
+check-goldens-ast: 33/33                         # gate 12
+check-seed: OK (123 .c + 125 .h, two rebuild rounds byte-identical,
+              hand-edit negative red)            # gate 13
+security probes: 10 PASS, 0 EXPECTED-FAIL        # gate 14
+check-all: OK (10 hard gates green)
+$ G7_SANITIZERS=1 bash tools/check.sh g7
+check-sanitizers: OK (721 checks, no sanitizer report)
+g7: OK (secret scan 0 hits; check-warnings green, sanitizers green)
+$ bash test/ast/p86_tokens.sh <ct-ast> <emitted>
+p86tokens: 29 passed, 0 failed
+$ bash test/ast/p86_docs.sh <ct-ast>
+p86docs: 23 passed, 0 failed
+```
+
+环境注意：`check-all` 的临时目录必须在仓外（`/tmp/...`）。`test/
+c-boundary-wrap.sh` 只对“仓外临时副本”放行 `--c-boundary=allow`；若把
+`TMPDIR` 指到仓内 `.temp/`，`check-ast` 的 40 余个 C 互操作夹具会被当成
+仓内文件按 strict 拒绝（`a strict C boundary forbids '#include'`），
+`sh130` 也会因绝对/相对路径判据报红。这不是产品回归；换回仓外 TMPDIR
+后同一提交 10 门全绿。
+
+### T3/T4（未开始）
+
 T3（ParseSupport/Expr/Parser/Emitter）与 T4 未开始：本轮按“做不完按类型停”
-停在 T2 边界；**未写 REF-3b 完成**。
+停在 T2 边界；**未写 REF-3b 完成**。剩余候选见基线 16 pin（Emitter 33、
+Expr 69+1、ParseSupport 82+1、Parser 0+1、Stmt 1、ct_PsSem 1、
+ct_CheckOpts 1、Symbols 39+1，另 8 个空行为类型）。
