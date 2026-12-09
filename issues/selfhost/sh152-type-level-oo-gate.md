@@ -7,7 +7,7 @@
 | 严重度 | **P1**（系统性的对象边界失真；不是单个运行期 bug） |
 | 锚点 | `0aff40a2d`（v1.4.1，2026-12-09） |
 | 依据 | [类型级审计](../../docs/reviews/2026-12-09-selfhost-type-oo-audit.md) · [REF-3b 计划](../../docs/planning/ref3b-type-level-oo.md) |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 提出 | REVIEW，2026-12-09 |
 | owner | ARCH（类型边界）/ DEV（对象化）/ REV（门禁复核） |
 | next | T0 类型级基线 + 门禁；T1–T4 见计划；不改源码前先签 T0 |
