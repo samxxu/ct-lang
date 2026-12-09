@@ -926,6 +926,37 @@ static int *g_slice_used;
    those hop shapes stay refused instead of emitting bad C. */
 /* S1a-0 C1: the per-statement hoist and `into` lists are heap blocks that
    double from MAX_HOISTS/MAX_INTOS; the new slots are zeroed. */
+
+impl Emitter {
+void emit_sync_alloc(){
+    const char *p;
+    int which;
+
+    self->alloc.alloc_m = "malloc";
+    self->alloc.alloc_f = "free";
+    self->alloc.alloc_r = "realloc";
+    self->alloc.alloc_c = "calloc";
+    if (!self->alloc.alloc_map || !self->alloc.alloc_map[0]) return;
+    p = self->alloc.alloc_map;
+    which = 0;
+    while (which < 4) {
+        const char *comma = strchr(p, ',');
+        size_t n = comma ? (size_t)(comma - p) : strlen(p);
+        if (n > 0) {
+            const char *tok = source::ct_intern_len(p, (int)n);
+            if (!tok) return;          /* OOM: keep the libc defaults */
+            if (which == 0) self->alloc.alloc_m = tok;
+            else if (which == 1) self->alloc.alloc_f = tok;
+            else if (which == 2) self->alloc.alloc_r = tok;
+            else self->alloc.alloc_c = tok;
+        }
+        if (!comma) break;
+        p = comma + 1;
+        which++;
+    }
+}
+}
+
 impl EmitOps for Emitter {
     /* Phase 38 battle p38-1: a receiver is unstable when evaluating it twice
        can observe a different value. Calls are stable once the hoist pass has
@@ -1042,9 +1073,9 @@ impl EmitOps for Emitter {
 
     if (g_slice_used && *g_slice_used) sw.emit_slice_helpers();
 
-        if (emit_struct_fwd(self) != 0) return -1;
+        if ((self)->emit_struct_fwd() != 0) return -1;
         if (dw.emit_trait_decls() != 0) return -1;
-        if (emit_vtable_fwd(self, prog) != 0) return -1;
+        if ((self)->emit_vtable_fwd( prog) != 0) return -1;
 
         /* Types first, then every prototype, then the globals: a file-scope
            initialiser may name a function of this unit (`int (*gp)(int) = plus;`)
@@ -1113,7 +1144,7 @@ impl EmitOps for Emitter {
                 if (self->env.plan->row_kind(r) != LPS_PROTO
                     || self->env.plan->row_unit(r) != -1
                     || self->env.plan->row_hdr(r) != 0) continue;
-                if (emit_proto(self, self->env.plan->row_node(r)) != 0)
+                if ((self)->emit_proto( self->env.plan->row_node(r)) != 0)
                     return -1;
             }
         }
@@ -1125,7 +1156,7 @@ impl EmitOps for Emitter {
             int nr = self->env.plan->row_count(), r;
             for (r = 0; r < nr; r++)
                 if (self->env.plan->row_kind(r) == LPS_SASSERT && self->env.plan->row_unit(r) == -1)
-                    if (emit_node(self, self->env.plan->row_node(r), 0) != 0) return -1;
+                    if ((self)->emit_node( self->env.plan->row_node(r), 0) != 0) return -1;
         }
 
         {
@@ -1152,7 +1183,7 @@ impl EmitOps for Emitter {
                 if (dw.emit_closures((*self->env.arena->node(fn)).text2,
                                   (*self->env.arena->node(fn)).line) != 0)
                     return -1;
-                if (emit_node(self, fn, 0) != 0) return -1;
+                if ((self)->emit_node( fn, 0) != 0) return -1;
             }
         }
         if (sw.emit_generic_defs(-1) != 0) return -1;
@@ -1445,8 +1476,8 @@ void ct_emit_bind(void *arena, void *sym, void *ty, void *lex,
     g_emit.view.user_node_start = -1;
     g_emit.view.self_trim = 0;
     g_emit.view.user_trim = 0;
-    own_host_init(&g_emit);
-    writers_init(&g_emit);
+    (&g_emit)->own_host_init();
+    (&g_emit)->writers_init();
     semantics::sb_clear(own_host());
 }
 
@@ -1480,7 +1511,7 @@ void ct_emit_bind_tables(void *units, int *nunits, void *maps, int *nmaps,
 pub int ct_emit_abi_source(const char *path);
 int ct_emit_abi_source(const char *path)
 {
-    return write_abi_source(&g_emit, path);
+    return (&g_emit)->write_abi_source( path);
 }
 
 pub void ct_emit_bind_units(void *units);
@@ -1610,34 +1641,7 @@ void ct_emit_set_user_trim(int on)
 /* PH-64: resolve `--alloc` once per run. REF-3 O3 moves this host-side
    allocator binding out of the shell unit; it is a facade concern, not a
    shell-rendering decision. */
-static void emit_sync_alloc(struct Emitter *e)
-{
-    const char *p;
-    int which;
 
-    e->alloc.alloc_m = "malloc";
-    e->alloc.alloc_f = "free";
-    e->alloc.alloc_r = "realloc";
-    e->alloc.alloc_c = "calloc";
-    if (!e->alloc.alloc_map || !e->alloc.alloc_map[0]) return;
-    p = e->alloc.alloc_map;
-    which = 0;
-    while (which < 4) {
-        const char *comma = strchr(p, ',');
-        size_t n = comma ? (size_t)(comma - p) : strlen(p);
-        if (n > 0) {
-            const char *tok = source::ct_intern_len(p, (int)n);
-            if (!tok) return;          /* OOM: keep the libc defaults */
-            if (which == 0) e->alloc.alloc_m = tok;
-            else if (which == 1) e->alloc.alloc_f = tok;
-            else if (which == 2) e->alloc.alloc_r = tok;
-            else e->alloc.alloc_c = tok;
-        }
-        if (!comma) break;
-        p = comma + 1;
-        which++;
-    }
-}
 
 /* REF-3 O3: build the per-product writer context. `unit` is -1 in compile
    mode; `header` is 1 for the header writer. The plan is injected by pointer
@@ -1657,14 +1661,14 @@ static void shell_ctx_init(struct WriterContext *ctx, borrow struct Emitter *e,
 pub int ct_emit_program(int prog);
 int ct_emit_program(int prog)
 {
-    emit_sync_alloc(&g_emit);
+    (&g_emit)->emit_sync_alloc();
     return g_emit.emit_program(prog);
 }
 
 pub int ct_emit_unit(int u);
 int ct_emit_unit(int u)
 {
-    emit_sync_alloc(&g_emit);
+    (&g_emit)->emit_sync_alloc();
     return g_emit.emit_unit(u);
 }
 
@@ -1684,19 +1688,19 @@ int ct_emit_unit_header(int u)
 pub int ct_emit_header(const char *outc);
 int ct_emit_header(const char *outc)
 {
-    return write_header(&g_emit, outc);
+    return (&g_emit)->write_header( outc);
 }
 
 pub int ct_emit_map(const char *dest, int prog, int u);
 int ct_emit_map(const char *dest, int prog, int u)
 {
-    return write_map(&g_emit, dest, prog, u);
+    return (&g_emit)->write_map( dest, prog, u);
 }
 
 pub int ct_emit_model(const char *dest, int prog);
 int ct_emit_model(const char *dest, int prog)
 {
-    return write_model(&g_emit, dest, prog);
+    return (&g_emit)->write_model( dest, prog);
 }
 
 pub const char *ct_emit_last_error(void);

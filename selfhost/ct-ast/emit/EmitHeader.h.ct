@@ -93,38 +93,40 @@ pub struct EmitHeader {
     int unused;
 }
 
-pub int adoption_default_only(struct Emitter *e, int si, const char *tname)
-{
+/* Free functions the methods call: declaration before the impl. */
+static int abi_build_groups(const char **btrait, const char **bobj,
+                            int *bntype, const char **btypes,
+                            int *bnmeth, const char **bmeth, int *bmrow);
+static int abi_fwd_add(const char *tp, const char **fwd, int *ns, int cap);
+static struct LSpellRow *abi_param_row(int funrow, int k);
+#define ABI_BMAX_GROUPS  64
+#define ABI_BTYPE_STRIDE 16
+#define ABI_BMETH_STRIDE 32
+#define ABI_EMAX         512
+
+/* One parameter of an ABI method. `ref`/`out` are the pointer the definition
+   takes; an array keeps its declared dims; a function-pointer declarator needs
+   the name inside the parentheses. */
+static void abi_write_param(FILE *f, const char *tp, const char *name,
+                            const char *dim, int ann);
+static void abi_write_sig(FILE *f, struct AbiMethod *m);
+
+
+impl Emitter {
+pub int adoption_default_only( int si, const char *tname){
     int ti, mi;
-    struct AliasTable *w11_aliases_512 = symbols::sym_aliases(e->env.sym)->table;
+    struct AliasTable *w11_aliases_512 = symbols::sym_aliases(self->env.sym)->table;
     
     ti = w11_aliases_512->find_trait(tname);
     if (ti < 0) return 0;
-    if (impl_exists_anywhere(e->env.arena, si, tname)) return 0;
-    if (symbols::sym_adt(e->env.sym)->traits[ti].nm == 0) return 0;
-    for (mi = 0; mi < symbols::sym_adt(e->env.sym)->traits[ti].nm; mi++)
-        if (symbols::sym_adt(e->env.sym)->traits[ti].m[mi].body < 0) return 0;
+    if (impl_exists_anywhere(self->env.arena, si, tname)) return 0;
+    if (symbols::sym_adt(self->env.sym)->traits[ti].nm == 0) return 0;
+    for (mi = 0; mi < symbols::sym_adt(self->env.sym)->traits[ti].nm; mi++)
+        if (symbols::sym_adt(self->env.sym)->traits[ti].m[mi].body < 0) return 0;
     return 1;
 }
 
-
-/* D-033 / Q-7: the `k`th parameter row of one ABI function row. The rows are
-   a flat table; `parent` is the LSP_FUNC row index. */
-static struct LSpellRow *abi_param_row(int funrow, int k)
-{
-    int nr = lir::lmod_spell_count(), i, got = 0;
-
-    for (i = 0; i < nr; i++) {
-        struct LSpellRow *r = lir::lmod_spell_row(i);
-        if (!r || r->kind != LSP_PARAM || r->parent != funrow) continue;
-        if (got == k) return r;
-        got++;
-    }
-    return (struct LSpellRow *)0;
-}
-
-pub int emit_proto(struct Emitter *self, int i)
-    {
+pub int emit_proto( int i){
         int k;
         (void)self;
 
@@ -172,8 +174,7 @@ pub int emit_proto(struct Emitter *self, int i)
         return 0;
     }
 
-pub int emit_vtable_fwd(struct Emitter *self, int prog)
-    {
+pub int emit_vtable_fwd( int prog){
         int nr = self->env.plan->row_count(), r;
         int u = self->env.plan->shell_u();
         (void)prog;
@@ -227,8 +228,7 @@ pub int emit_vtable_fwd(struct Emitter *self, int prog)
         return 0;
     }
 
-pub int emit_struct_fwd(struct Emitter *self)
-    {
+pub int emit_struct_fwd(){
         int nr = self->env.plan->row_count(), r;
         int u = self->env.plan->shell_u();
         (void)self;
@@ -249,8 +249,7 @@ pub int emit_struct_fwd(struct Emitter *self)
         return 0;
     }
 
-pub int header_guard(struct Emitter *self, const char *base, char **out)
-    {
+pub int header_guard( const char *base, char **out){
         size_t n, i, m;
         char *buf;
         (void)self;
@@ -276,8 +275,7 @@ pub int header_guard(struct Emitter *self, const char *base, char **out)
         return 0;
     }
 
-pub int emit_json_str(struct Emitter *self, FILE *f, const char *s)
-    {
+pub int emit_json_str( FILE *f, const char *s){
         (void)self;
         for (; *s; s++) {
             if (*s == '"' || *s == '\\') {
@@ -296,8 +294,7 @@ pub int emit_json_str(struct Emitter *self, FILE *f, const char *s)
         return 0;
     }
 
-pub int write_model(struct Emitter *self, const char *dest, int prog)
-    {
+pub int write_model( const char *dest, int prog){
         if (self->modes.no_write) return 0;
         FILE *f;
         const char *path;
@@ -317,9 +314,9 @@ pub int write_model(struct Emitter *self, const char *dest, int prog)
         nrows = lir::lmod_map_plan_count();
         fputs("{\n  \"schema\": \"ct.model\",\n  \"schema_version\": 1,\n", f);
         fputs("  \"compiler\": \"ct v", f);
-        emit_json_str(self, f, self->env.version);
+        (self)->emit_json_str( f, self->env.version);
         fputs("\",\n  \"file\": \"", f);
-        emit_json_str(self, f, path);
+        (self)->emit_json_str( f, path);
         fputs("\",\n  \"structs\": [", f);
 
         first = 1;
@@ -331,9 +328,9 @@ pub int write_model(struct Emitter *self, const char *dest, int prog)
             fputs("{\"kind\":\"", f);
             fputs(r->b ? "union" : "struct", f);
             fputs("\",\"name\":\"", f);
-            emit_json_str(self, f, r->t1);
+            (self)->emit_json_str( f, r->t1);
             fputs("\",\"file\":\"", f);
-            emit_json_str(self, f, path);
+            (self)->emit_json_str( f, path);
             fprintf(f, "\",\"line\":%d,\"fields\":[", r->line);
             for (j = 0; j < nrows; j++) {
                 struct LMapRow *c = lir::lmod_map_plan_row(j);
@@ -341,11 +338,11 @@ pub int write_model(struct Emitter *self, const char *dest, int prog)
                 if (!ffirst) fputc(',', f);
                 ffirst = 0;
                 fputs("{\"name\":\"", f);
-                emit_json_str(self, f, c->t1);
+                (self)->emit_json_str( f, c->t1);
                 fputs("\",\"type\":\"", f);
-                emit_json_str(self, f, c->t2);
+                (self)->emit_json_str( f, c->t2);
                 fputs("\",\"visibility\":\"unknown\",\"loc\":{\"file\":\"", f);
-                emit_json_str(self, f, path);
+                (self)->emit_json_str( f, path);
                 fprintf(f, "\",\"line\":%d,\"col\":%d}}", c->a, c->b);
             }
             fputs("]}", f);
@@ -359,9 +356,9 @@ pub int write_model(struct Emitter *self, const char *dest, int prog)
             if (!r || r->kind != LMP_MENUM) continue;
             if (!first) fputc(',', f);
             fputs("{\"kind\":\"enum\",\"name\":\"", f);
-            emit_json_str(self, f, r->t1);
+            (self)->emit_json_str( f, r->t1);
             fputs("\",\"file\":\"", f);
-            emit_json_str(self, f, path);
+            (self)->emit_json_str( f, path);
             fprintf(f, "\",\"line\":%d,\"members\":[", r->line);
             for (j = 0; j < nrows; j++) {
                 struct LMapRow *c = lir::lmod_map_plan_row(j);
@@ -369,7 +366,7 @@ pub int write_model(struct Emitter *self, const char *dest, int prog)
                 if (!ffirst) fputc(',', f);
                 ffirst = 0;
                 fputs("{\"name\":\"", f);
-                emit_json_str(self, f, c->t1);
+                (self)->emit_json_str( f, c->t1);
                 fprintf(f, "\",\"value\":%d}", c->a);
             }
             fputs("]}", f);
@@ -383,11 +380,11 @@ pub int write_model(struct Emitter *self, const char *dest, int prog)
             if (!r || r->kind != LMP_MFUNC) continue;
             if (!first) fputc(',', f);
             fputs("{\"name\":\"", f);
-            emit_json_str(self, f, r->t1);
+            (self)->emit_json_str( f, r->t1);
             fputs("\",\"cname\":\"", f);
-            emit_json_str(self, f, r->t2);
+            (self)->emit_json_str( f, r->t2);
             fputs("\",\"visibility\":\"unknown\",\"returns\":\"", f);
-            emit_json_str(self, f, r->t3);
+            (self)->emit_json_str( f, r->t3);
             fprintf(f, "\",\"line\":%d,\"params\":[", r->line);
             for (j = 0; j < nrows; j++) {
                 struct LMapRow *c = lir::lmod_map_plan_row(j);
@@ -395,7 +392,7 @@ pub int write_model(struct Emitter *self, const char *dest, int prog)
                 if (!ffirst) fputc(',', f);
                 ffirst = 0;
                 fputs("{\"type\":\"", f);
-                emit_json_str(self, f, c->t1);
+                (self)->emit_json_str( f, c->t1);
                 fputs("\"}", f);
             }
             fputs("]}", f);
@@ -406,8 +403,7 @@ pub int write_model(struct Emitter *self, const char *dest, int prog)
         return 0;
     }
 
-pub int write_map(struct Emitter *self, const char *dest, int prog, int u)
-    {
+pub int write_map( const char *dest, int prog, int u){
         if (self->modes.no_write) return 0;
         FILE *f;
         const char *path;
@@ -428,7 +424,7 @@ pub int write_map(struct Emitter *self, const char *dest, int prog, int u)
         fputs("{\n", f);
         fprintf(f, "  \"compiler\": \"ct v%s\",\n", self->env.version);
         fputs("  \"file\": \"", f);
-        emit_json_str(self, f, path);
+        (self)->emit_json_str( f, path);
         fputs("\",\n", f);
 
         fputs("  \"traits\": [", f);
@@ -439,11 +435,11 @@ pub int write_map(struct Emitter *self, const char *dest, int prog, int u)
             if (!r || r->kind != LMP_TRAIT || r->unit != u) continue;
             if (!first) fputc(',', f);
             fputs("{\"name\":\"", f);
-            emit_json_str(self, f, r->t1);
+            (self)->emit_json_str( f, r->t1);
             fputs("\",\"cname\":\"", f);
-            emit_json_str(self, f, r->t2);
+            (self)->emit_json_str( f, r->t2);
             fputs("\",\"file\":\"", f);
-            emit_json_str(self, f, path);
+            (self)->emit_json_str( f, path);
             fprintf(f, "\",\"line\":%d,\"methods\":[", r->line);
             for (j = 0; j < nrows; j++) {
                 struct LMapRow *c = lir::lmod_map_plan_row(j);
@@ -451,9 +447,9 @@ pub int write_map(struct Emitter *self, const char *dest, int prog, int u)
                 if (!mfirst) fputc(',', f);
                 mfirst = 0;
                 fputs("{\"name\":\"", f);
-                emit_json_str(self, f, c->t1);
+                (self)->emit_json_str( f, c->t1);
                 fputs("\",\"ret\":\"", f);
-                emit_json_str(self, f, c->t2);
+                (self)->emit_json_str( f, c->t2);
                 fprintf(f, "\",\"params\":%d}", c->a);
             }
             fputs("]}", f);
@@ -469,11 +465,11 @@ pub int write_map(struct Emitter *self, const char *dest, int prog, int u)
             if (!r || r->kind != LMP_STRUCT || r->unit != u) continue;
             if (!first) fputc(',', f);
             fputs("{\"name\":\"", f);
-            emit_json_str(self, f, r->t1);
+            (self)->emit_json_str( f, r->t1);
             fputs("\",\"cname\":\"", f);
-            emit_json_str(self, f, r->t2);
+            (self)->emit_json_str( f, r->t2);
             fputs("\",\"file\":\"", f);
-            emit_json_str(self, f, path);
+            (self)->emit_json_str( f, path);
             fprintf(f, "\",\"line\":%d,\"uses\":[", r->line);
             for (j = 0; j < nrows; j++) {
                 struct LMapRow *c = lir::lmod_map_plan_row(j);
@@ -481,7 +477,7 @@ pub int write_map(struct Emitter *self, const char *dest, int prog, int u)
                 if (!ufirst) fputc(',', f);
                 ufirst = 0;
                 fputc('"', f);
-                emit_json_str(self, f, c->t1);
+                (self)->emit_json_str( f, c->t1);
                 fputc('"', f);
             }
             fputs("]}", f);
@@ -496,11 +492,11 @@ pub int write_map(struct Emitter *self, const char *dest, int prog, int u)
             if (!r || r->kind != LMP_FUNC || r->unit != u) continue;
             if (!first) fputc(',', f);
             fputs("{\"name\":\"", f);
-            emit_json_str(self, f, r->t1);
+            (self)->emit_json_str( f, r->t1);
             fputs("\",\"file\":\"", f);
-            emit_json_str(self, f, path);
+            (self)->emit_json_str( f, path);
             fprintf(f, "\",\"line\":%d,\"ret\":\"", r->line);
-            emit_json_str(self, f, r->t2);
+            (self)->emit_json_str( f, r->t2);
             fprintf(f, "\",\"params\":%d}", r->b);
             first = 0;
         }
@@ -513,17 +509,17 @@ pub int write_map(struct Emitter *self, const char *dest, int prog, int u)
             if (!r || r->kind != LMP_IMPL || r->unit != u) continue;
             if (!first) fputc(',', f);
             fputs("{\"struct\":\"", f);
-            emit_json_str(self, f, r->t1);
+            (self)->emit_json_str( f, r->t1);
             fputs("\",\"trait\":\"", f);
-            emit_json_str(self, f, r->t2);
+            (self)->emit_json_str( f, r->t2);
             fputs("\",\"method\":\"", f);
-            emit_json_str(self, f, r->t3);
+            (self)->emit_json_str( f, r->t3);
             fputs("\",\"symbol\":\"", f);
             fprintf(f, "ct_%s_%s_%s", r->t1, r->t2, r->t3);
             fputs("\",\"ret\":\"", f);
-            emit_json_str(self, f, r->t4);
+            (self)->emit_json_str( f, r->t4);
             fprintf(f, "\",\"params\":%d,\"file\":\"", r->a);
-            emit_json_str(self, f, path);
+            (self)->emit_json_str( f, path);
             fprintf(f, "\",\"line\":%d}", r->line);
             first = 0;
         }
@@ -536,11 +532,11 @@ pub int write_map(struct Emitter *self, const char *dest, int prog, int u)
             if (!r || r->kind != LMP_CALL || r->unit != u) continue;
             if (!first) fputc(',', f);
             fputs("{\"caller\":\"", f);
-            emit_json_str(self, f, r->t1);
+            (self)->emit_json_str( f, r->t1);
             fputs("\",\"callee\":\"", f);
-            emit_json_str(self, f, r->t2);
+            (self)->emit_json_str( f, r->t2);
             fputs("\",\"file\":\"", f);
-            emit_json_str(self, f, path);
+            (self)->emit_json_str( f, path);
             fprintf(f, "\",\"line\":%d}", r->line);
             first = 0;
         }
@@ -554,17 +550,17 @@ pub int write_map(struct Emitter *self, const char *dest, int prog, int u)
             if (!r || r->kind != LMP_MAP) continue;
             if (!first) fputc(',', f);
             fputs("{\"trait\":\"", f);
-            emit_json_str(self, f, r->t1);
+            (self)->emit_json_str( f, r->t1);
             if (r->b & LMP_MAP_STATIC) {
                 fputs("\",\"static\":true", f);
                 /* A mapping unit's shim is part of that map's definition, so
                    the JSON names the files a consumer build has to carry. */
                 if (r->b & LMP_MAP_SHIM) {
                     fputs(",\"shim\":{\"header\":\"", f);
-                    emit_json_str(self, f, r->t4);
+                    (self)->emit_json_str( f, r->t4);
                     if (r->b & LMP_MAP_SHIM_SRC) {
                         fputs("\",\"source\":\"", f);
-                        emit_json_str(self, f, r->t5);
+                        (self)->emit_json_str( f, r->t5);
                     }
                     fputs("\"}", f);
                 }
@@ -572,17 +568,17 @@ pub int write_map(struct Emitter *self, const char *dest, int prog, int u)
             } else {
                 fputs("\",\"instance\":\"", f);
             }
-            emit_json_str(self, f, r->t2);
+            (self)->emit_json_str( f, r->t2);
             fputs("\",\"host\":\"", f);
             if (r->b & LMP_MAP_TYPE_HOST) fputs("type", f);
             else if (r->b & LMP_MAP_NS_HOST) fputs("namespace", f);
             else fputs("instance", f);
             if (r->b & LMP_MAP_TYPE_HOST) {
                 fputs("\",\"type\":\"", f);
-                emit_json_str(self, f, r->t3);
+                (self)->emit_json_str( f, r->t3);
             }
             fputs("\",\"file\":\"", f);
-            emit_json_str(self, f, path);
+            (self)->emit_json_str( f, path);
             fprintf(f, "\",\"line\":%d,\"bindings\":[", r->line);
             for (j = 0; j < nrows; j++) {
                 struct LMapRow *c = lir::lmod_map_plan_row(j);
@@ -590,9 +586,9 @@ pub int write_map(struct Emitter *self, const char *dest, int prog, int u)
                 if (!bfirst) fputc(',', f);
                 bfirst = 0;
                 fputs("{\"method\":\"", f);
-                emit_json_str(self, f, c->t1);
+                (self)->emit_json_str( f, c->t1);
                 fputs("\",\"symbol\":\"", f);
-                emit_json_str(self, f, c->t2);
+                (self)->emit_json_str( f, c->t2);
                 if (r->b & LMP_MAP_STATIC)
                     fputs("\",\"wrapper\":false,\"inline\":true}", f);
                 else
@@ -610,201 +606,7 @@ pub int write_map(struct Emitter *self, const char *dest, int prog, int u)
         return 0;
     }
 
-/* v1-PH-4 S2/S3: the ABI-adapter writers. The ABI plan rows are filled by
-   `semantics::build_checks_lib_scan`; these helpers turn them into the
-   sorted declaration surface, the hidden-bridge `extern`s and the
-   `<Trait>Obj` tag dispatch. No `vtbl`/`iface`/`__vptr` spelling is written
-   anywhere here (D-055 D9). */
-
-#define ABI_BMAX_GROUPS  64
-#define ABI_BTYPE_STRIDE 16
-#define ABI_BMETH_STRIDE 32
-#define ABI_EMAX         512
-
-/* One parameter of an ABI method. `ref`/`out` are the pointer the definition
-   takes; an array keeps its declared dims; a function-pointer declarator needs
-   the name inside the parentheses. */
-static void abi_write_param(FILE *f, const char *tp, const char *name,
-                            const char *dim, int ann)
-{
-    const char *star;
-
-    if (!tp) tp = "void";
-    if (!name) name = "";
-    if (!dim) dim = "";
-    if (ann == 2 || ann == 3) {
-        fprintf(f, "%s *%s", tp, name);
-        return;
-    }
-    star = strstr(tp, "(*)");
-    if (!star) {
-        fprintf(f, "%s %s%s", tp, name, dim);
-        return;
-    }
-    fprintf(f, "%.*s(*%s%s)%s", (int)(star - tp), tp, name, dim, star + 3);
-}
-
-/* `struct Type *self` plus the method's own parameters. The receiver is always
-   the named struct pointer the C ABI documents. */
-static void abi_write_sig(FILE *f, struct AbiMethod *m)
-{
-    int k;
-
-    if (!m->is_static) fprintf(f, "struct %s *self", m->type);
-    for (k = 0; k < m->nparams; k++) {
-        if (k > 0 || !m->is_static) fputs(", ", f);
-        abi_write_param(f, m->ptype[k], m->pname[k], m->pdim[k], m->pann[k]);
-    }
-}
-
-/* Forward-declare the tag a spelling names (`struct X`). Reused by every
-   declaration kind; `fwd` is a stable sorted set at the end. */
-static int abi_fwd_add(const char *tp, const char **fwd, int *ns, int cap)
-{
-    const char *nm;
-    int q, j;
-
-    if (!tp) return 0;
-    if (strncmp(tp, "struct ", 7) == 0) nm = source::ct_internf("struct %s", tp + 7);
-    else if (strncmp(tp, "union ", 6) == 0) nm = source::ct_internf("union %s", tp + 6);
-    else if (strncmp(tp, "enum ", 5) == 0) nm = source::ct_internf("enum %s", tp + 5);
-    else return 0;
-    if (!nm) return -1;
-    q = (int)strlen(nm);
-    while (q > 0 && !(isalnum((unsigned char)nm[q - 1]) || nm[q - 1] == '_')) q--;
-    if (!q) return 0;
-    nm = source::ct_intern_len(nm, q);
-    if (!nm) return -1;
-    for (j = 0; j < *ns; j++) if (strcmp(fwd[j], nm) == 0) return 0;
-    if (*ns < cap) fwd[(*ns)++] = nm;
-    return 0;
-}
-
-/* The C name of the `<Trait>Obj` handle. The trait spelling is the C-side
-   trait name, so a namespaced trait keeps its prefix. */
-static const char *abi_obj_name(const char *trait)
-{
-    const char *raw = source::ct_internf("%sObj", trait ? trait : "");
-    if (!raw) return 0;
-    return ct_export_name(raw);
-}
-
-static int abi_sig_same(struct AbiMethod *a, struct AbiMethod *b)
-{
-    int k;
-
-    if (a->is_static != b->is_static) return 0;
-    if (strcmp(a->ret, b->ret) != 0) return 0;
-    if (a->nparams != b->nparams) return 0;
-    for (k = 0; k < a->nparams; k++) {
-        if (strcmp(a->ptype[k], b->ptype[k]) != 0) return 0;
-        if ((a->pdim[k] ? a->pdim[k] : "")[0]
-            != (b->pdim[k] ? b->pdim[k] : "")[0]) return 0;
-        if (a->pann[k] != b->pann[k]) return 0;
-    }
-    return 1;
-}
-
-/* B (D-055 D6): a trait with >=2 participating impls gets one opaque handle
-   per participating type and one dispatch function per method in the
-   intersection. The intersection is signature-compatible only; a differing
-   signature is left to the A (per-type) surface, never guessed. Groups and
-   their rows are emitted in trait order; the members are sorted by name so two
-   runs are byte-identical. Returns the group count, -1 on OOM. */
-static int abi_build_groups(const char **btrait, const char **bobj,
-                            int *bntype, const char **btypes,
-                            int *bnmeth, const char **bmeth, int *bmrow)
-{
-    int i, j, k, t, g, ng = 0;
-    int n = program::abi_plan_count();
-
-    for (i = 0; i < n; i++) {
-        struct AbiMethod *a = program::abi_plan_at(i);
-        int nt, nm, seen;
-        if (!a || !a->trait[0]) continue;
-        seen = 0;
-        for (g = 0; g < ng; g++)
-            if (strcmp(btrait[g], a->trait) == 0) seen = 1;
-        if (seen) continue;
-        if (ng >= ABI_BMAX_GROUPS) return -1;
-        btrait[g] = a->trait;
-        nt = 0;
-        for (j = i; j < n; j++) {
-            struct AbiMethod *b = program::abi_plan_at(j);
-            int dup = 0;
-            if (!b || strcmp(b->trait, a->trait) != 0) continue;
-            for (t = 0; t < nt; t++)
-                if (strcmp(btypes[g * ABI_BTYPE_STRIDE + t], b->type) == 0) dup = 1;
-            if (dup) continue;
-            if (nt >= ABI_BTYPE_STRIDE) return -1;
-            btypes[g * ABI_BTYPE_STRIDE + nt] = b->type;
-            nt++;
-        }
-        if (nt < 2) continue;
-        /* sort the participating type names */
-        for (j = 0; j < nt; j++)
-            for (k = j + 1; k < nt; k++)
-                if (strcmp(btypes[g * ABI_BTYPE_STRIDE + j],
-                           btypes[g * ABI_BTYPE_STRIDE + k]) > 0) {
-                    const char *tmp = btypes[g * ABI_BTYPE_STRIDE + j];
-                    btypes[g * ABI_BTYPE_STRIDE + j] = btypes[g * ABI_BTYPE_STRIDE + k];
-                    btypes[g * ABI_BTYPE_STRIDE + k] = tmp;
-                }
-        nm = 0;
-        for (j = 0; j < n; j++) {
-            struct AbiMethod *a0 = program::abi_plan_at(j);
-            int all = 1, rep = j;
-            if (!a0 || strcmp(a0->trait, a->trait) != 0) continue;
-            if (strcmp(a0->type, btypes[g * ABI_BTYPE_STRIDE]) != 0) continue;
-            for (t = 0; t < nm; t++)
-                if (strcmp(bmeth[g * ABI_BMETH_STRIDE + t], a0->method) == 0) all = 0;
-            if (!all) continue;
-            for (t = 1; t < nt && all; t++) {
-                int found = -1;
-                for (k = 0; k < n; k++) {
-                    struct AbiMethod *b = program::abi_plan_at(k);
-                    if (!b || strcmp(b->trait, a->trait) != 0) continue;
-                    if (strcmp(b->type, btypes[g * ABI_BTYPE_STRIDE + t]) != 0) continue;
-                    if (strcmp(b->method, a0->method) == 0) { found = k; break; }
-                }
-                if (found < 0) all = 0;
-                else if (!abi_sig_same(a0, program::abi_plan_at(found))) all = 0;
-            }
-            if (!all) continue;
-            if (nm >= ABI_BMETH_STRIDE) return -1;
-            bmeth[g * ABI_BMETH_STRIDE + nm] = a0->method;
-            bmrow[g * ABI_BMETH_STRIDE + nm] = rep;
-            nm++;
-        }
-        if (nm == 0) continue;
-        /* sort the dispatch rows by method name */
-        for (j = 0; j < nm; j++)
-            for (k = j + 1; k < nm; k++)
-                if (strcmp(bmeth[g * ABI_BMETH_STRIDE + j],
-                           bmeth[g * ABI_BMETH_STRIDE + k]) > 0) {
-                    const char *tm = bmeth[g * ABI_BMETH_STRIDE + j];
-                    int tr = bmrow[g * ABI_BMETH_STRIDE + j];
-                    bmeth[g * ABI_BMETH_STRIDE + j] = bmeth[g * ABI_BMETH_STRIDE + k];
-                    bmrow[g * ABI_BMETH_STRIDE + j] = bmrow[g * ABI_BMETH_STRIDE + k];
-                    bmeth[g * ABI_BMETH_STRIDE + k] = tm;
-                    bmrow[g * ABI_BMETH_STRIDE + k] = tr;
-                }
-        btrait[g] = a->trait;
-        bobj[g] = abi_obj_name(a->trait);
-        if (!bobj[g]) return -1;
-        bntype[g] = nt;
-        bnmeth[g] = nm;
-        ng++;
-    }
-    return ng;
-}
-
-/* The ABI header. Its format is unchanged for a project without `ABI`
-   methods (D-055 D9); the export entries (pub free functions + A wrapper /
-   reused `ABI pub` symbols + the B surface) are sorted together by C name and
-   the FNV-1a hash covers exactly that name sequence. */
-pub int write_abi_header(struct Emitter *self, const char *path)
-    {
+pub int write_abi_header( const char *path){
         int i, j, ns, root, nr, ne, ng, p;
         int ekind[ABI_EMAX];
         int eidx[ABI_EMAX];
@@ -1023,12 +825,7 @@ pub int write_abi_header(struct Emitter *self, const char *path)
         return 0;
     }
 
-/* The project-level intermediate `.abi.c` (D-055 D3/D4/D6). It is written
-   only when the plan has a wrapper or a B dispatch; `ABI pub` methods alone
-   need no source file. Returns 0 when written, 1 when not needed, -1 on a
-   hard failure. */
-pub int write_abi_source(struct Emitter *self, const char *path)
-    {
+pub int write_abi_source( const char *path){
         int i, j, k, ng, need = 0, root;
         int bridge_order[ABI_EMAX];
         int nb = 0;
@@ -1181,12 +978,11 @@ pub int write_abi_source(struct Emitter *self, const char *path)
         return 0;
     }
 
-pub int write_header(struct Emitter *self, const char *outc)
-    {
+pub int write_header( const char *outc){
         if (self->modes.no_write) return 0;
         char *path;
         if (self->abi.abi_mode && *self->abi.abi_mode)
-            return write_abi_header(self, outc);
+            return (self)->write_abi_header( outc);
         char *base;
         char *guard;
         const char *name;
@@ -1207,7 +1003,7 @@ pub int write_header(struct Emitter *self, const char *outc)
         n = strlen(base);
         if (n < 3) return self->fail("output name too short");
         base[n - 2] = 0;
-        if (header_guard(self, base, &guard) != 0) return -1;
+        if ((self)->header_guard( base, &guard) != 0) return -1;
 
         f = source::ct_product_open(path, "w");
         if (!f) return self->fail("cannot write the header");
@@ -1226,4 +1022,231 @@ pub int write_header(struct Emitter *self, const char *outc)
         if (fclose(f) != 0) return self->fail("cannot write the header");
         return 0;
     }
+}
+
+
+
+/* D-033 / Q-7: the `k`th parameter row of one ABI function row. The rows are
+   a flat table; `parent` is the LSP_FUNC row index. */
+static struct LSpellRow *abi_param_row(int funrow, int k)
+{
+    int nr = lir::lmod_spell_count(), i, got = 0;
+
+    for (i = 0; i < nr; i++) {
+        struct LSpellRow *r = lir::lmod_spell_row(i);
+        if (!r || r->kind != LSP_PARAM || r->parent != funrow) continue;
+        if (got == k) return r;
+        got++;
+    }
+    return (struct LSpellRow *)0;
+}
+
+
+
+
+
+
+
+
+/* v1-PH-4 S2/S3: the ABI-adapter writers. The ABI plan rows are filled by
+   `semantics::build_checks_lib_scan`; these helpers turn them into the
+   sorted declaration surface, the hidden-bridge `extern`s and the
+   `<Trait>Obj` tag dispatch. No `vtbl`/`iface`/`__vptr` spelling is written
+   anywhere here (D-055 D9). */
+
+#define ABI_BMAX_GROUPS  64
+#define ABI_BTYPE_STRIDE 16
+#define ABI_BMETH_STRIDE 32
+#define ABI_EMAX         512
+
+/* One parameter of an ABI method. `ref`/`out` are the pointer the definition
+   takes; an array keeps its declared dims; a function-pointer declarator needs
+   the name inside the parentheses. */
+static void abi_write_param(FILE *f, const char *tp, const char *name,
+                            const char *dim, int ann)
+{
+    const char *star;
+
+    if (!tp) tp = "void";
+    if (!name) name = "";
+    if (!dim) dim = "";
+    if (ann == 2 || ann == 3) {
+        fprintf(f, "%s *%s", tp, name);
+        return;
+    }
+    star = strstr(tp, "(*)");
+    if (!star) {
+        fprintf(f, "%s %s%s", tp, name, dim);
+        return;
+    }
+    fprintf(f, "%.*s(*%s%s)%s", (int)(star - tp), tp, name, dim, star + 3);
+}
+
+/* `struct Type *self` plus the method's own parameters. The receiver is always
+   the named struct pointer the C ABI documents. */
+static void abi_write_sig(FILE *f, struct AbiMethod *m)
+{
+    int k;
+
+    if (!m->is_static) fprintf(f, "struct %s *self", m->type);
+    for (k = 0; k < m->nparams; k++) {
+        if (k > 0 || !m->is_static) fputs(", ", f);
+        abi_write_param(f, m->ptype[k], m->pname[k], m->pdim[k], m->pann[k]);
+    }
+}
+
+/* Forward-declare the tag a spelling names (`struct X`). Reused by every
+   declaration kind; `fwd` is a stable sorted set at the end. */
+static int abi_fwd_add(const char *tp, const char **fwd, int *ns, int cap)
+{
+    const char *nm;
+    int q, j;
+
+    if (!tp) return 0;
+    if (strncmp(tp, "struct ", 7) == 0) nm = source::ct_internf("struct %s", tp + 7);
+    else if (strncmp(tp, "union ", 6) == 0) nm = source::ct_internf("union %s", tp + 6);
+    else if (strncmp(tp, "enum ", 5) == 0) nm = source::ct_internf("enum %s", tp + 5);
+    else return 0;
+    if (!nm) return -1;
+    q = (int)strlen(nm);
+    while (q > 0 && !(isalnum((unsigned char)nm[q - 1]) || nm[q - 1] == '_')) q--;
+    if (!q) return 0;
+    nm = source::ct_intern_len(nm, q);
+    if (!nm) return -1;
+    for (j = 0; j < *ns; j++) if (strcmp(fwd[j], nm) == 0) return 0;
+    if (*ns < cap) fwd[(*ns)++] = nm;
+    return 0;
+}
+
+/* The C name of the `<Trait>Obj` handle. The trait spelling is the C-side
+   trait name, so a namespaced trait keeps its prefix. */
+static const char *abi_obj_name(const char *trait)
+{
+    const char *raw = source::ct_internf("%sObj", trait ? trait : "");
+    if (!raw) return 0;
+    return ct_export_name(raw);
+}
+
+static int abi_sig_same(struct AbiMethod *a, struct AbiMethod *b)
+{
+    int k;
+
+    if (a->is_static != b->is_static) return 0;
+    if (strcmp(a->ret, b->ret) != 0) return 0;
+    if (a->nparams != b->nparams) return 0;
+    for (k = 0; k < a->nparams; k++) {
+        if (strcmp(a->ptype[k], b->ptype[k]) != 0) return 0;
+        if ((a->pdim[k] ? a->pdim[k] : "")[0]
+            != (b->pdim[k] ? b->pdim[k] : "")[0]) return 0;
+        if (a->pann[k] != b->pann[k]) return 0;
+    }
+    return 1;
+}
+
+/* B (D-055 D6): a trait with >=2 participating impls gets one opaque handle
+   per participating type and one dispatch function per method in the
+   intersection. The intersection is signature-compatible only; a differing
+   signature is left to the A (per-type) surface, never guessed. Groups and
+   their rows are emitted in trait order; the members are sorted by name so two
+   runs are byte-identical. Returns the group count, -1 on OOM. */
+static int abi_build_groups(const char **btrait, const char **bobj,
+                            int *bntype, const char **btypes,
+                            int *bnmeth, const char **bmeth, int *bmrow)
+{
+    int i, j, k, t, g, ng = 0;
+    int n = program::abi_plan_count();
+
+    for (i = 0; i < n; i++) {
+        struct AbiMethod *a = program::abi_plan_at(i);
+        int nt, nm, seen;
+        if (!a || !a->trait[0]) continue;
+        seen = 0;
+        for (g = 0; g < ng; g++)
+            if (strcmp(btrait[g], a->trait) == 0) seen = 1;
+        if (seen) continue;
+        if (ng >= ABI_BMAX_GROUPS) return -1;
+        btrait[g] = a->trait;
+        nt = 0;
+        for (j = i; j < n; j++) {
+            struct AbiMethod *b = program::abi_plan_at(j);
+            int dup = 0;
+            if (!b || strcmp(b->trait, a->trait) != 0) continue;
+            for (t = 0; t < nt; t++)
+                if (strcmp(btypes[g * ABI_BTYPE_STRIDE + t], b->type) == 0) dup = 1;
+            if (dup) continue;
+            if (nt >= ABI_BTYPE_STRIDE) return -1;
+            btypes[g * ABI_BTYPE_STRIDE + nt] = b->type;
+            nt++;
+        }
+        if (nt < 2) continue;
+        /* sort the participating type names */
+        for (j = 0; j < nt; j++)
+            for (k = j + 1; k < nt; k++)
+                if (strcmp(btypes[g * ABI_BTYPE_STRIDE + j],
+                           btypes[g * ABI_BTYPE_STRIDE + k]) > 0) {
+                    const char *tmp = btypes[g * ABI_BTYPE_STRIDE + j];
+                    btypes[g * ABI_BTYPE_STRIDE + j] = btypes[g * ABI_BTYPE_STRIDE + k];
+                    btypes[g * ABI_BTYPE_STRIDE + k] = tmp;
+                }
+        nm = 0;
+        for (j = 0; j < n; j++) {
+            struct AbiMethod *a0 = program::abi_plan_at(j);
+            int all = 1, rep = j;
+            if (!a0 || strcmp(a0->trait, a->trait) != 0) continue;
+            if (strcmp(a0->type, btypes[g * ABI_BTYPE_STRIDE]) != 0) continue;
+            for (t = 0; t < nm; t++)
+                if (strcmp(bmeth[g * ABI_BMETH_STRIDE + t], a0->method) == 0) all = 0;
+            if (!all) continue;
+            for (t = 1; t < nt && all; t++) {
+                int found = -1;
+                for (k = 0; k < n; k++) {
+                    struct AbiMethod *b = program::abi_plan_at(k);
+                    if (!b || strcmp(b->trait, a->trait) != 0) continue;
+                    if (strcmp(b->type, btypes[g * ABI_BTYPE_STRIDE + t]) != 0) continue;
+                    if (strcmp(b->method, a0->method) == 0) { found = k; break; }
+                }
+                if (found < 0) all = 0;
+                else if (!abi_sig_same(a0, program::abi_plan_at(found))) all = 0;
+            }
+            if (!all) continue;
+            if (nm >= ABI_BMETH_STRIDE) return -1;
+            bmeth[g * ABI_BMETH_STRIDE + nm] = a0->method;
+            bmrow[g * ABI_BMETH_STRIDE + nm] = rep;
+            nm++;
+        }
+        if (nm == 0) continue;
+        /* sort the dispatch rows by method name */
+        for (j = 0; j < nm; j++)
+            for (k = j + 1; k < nm; k++)
+                if (strcmp(bmeth[g * ABI_BMETH_STRIDE + j],
+                           bmeth[g * ABI_BMETH_STRIDE + k]) > 0) {
+                    const char *tm = bmeth[g * ABI_BMETH_STRIDE + j];
+                    int tr = bmrow[g * ABI_BMETH_STRIDE + j];
+                    bmeth[g * ABI_BMETH_STRIDE + j] = bmeth[g * ABI_BMETH_STRIDE + k];
+                    bmrow[g * ABI_BMETH_STRIDE + j] = bmrow[g * ABI_BMETH_STRIDE + k];
+                    bmeth[g * ABI_BMETH_STRIDE + k] = tm;
+                    bmrow[g * ABI_BMETH_STRIDE + k] = tr;
+                }
+        btrait[g] = a->trait;
+        bobj[g] = abi_obj_name(a->trait);
+        if (!bobj[g]) return -1;
+        bntype[g] = nt;
+        bnmeth[g] = nm;
+        ng++;
+    }
+    return ng;
+}
+
+/* The ABI header. Its format is unchanged for a project without `ABI`
+   methods (D-055 D9); the export entries (pub free functions + A wrapper /
+   reused `ABI pub` symbols + the B surface) are sorted together by C name and
+   the FNV-1a hash covers exactly that name sequence. */
+
+
+/* The project-level intermediate `.abi.c` (D-055 D3/D4/D6). It is written
+   only when the plan has a wrapper or a B dispatch; `ABI pub` methods alone
+   need no source file. Returns 0 when written, 1 when not needed, -1 on a
+   hard failure. */
+
+
 

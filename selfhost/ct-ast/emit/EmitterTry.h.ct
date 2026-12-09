@@ -33,8 +33,9 @@ pub struct EmitterTry {
     int unused;
 }
 
-pub const char *emit_try_result_tag(struct Emitter *self, const char *ctype)
-{
+
+impl Emitter {
+pub const char *emit_try_result_tag( const char *ctype){
     /* S1a-0 C2n-3: trim a run-scoped copy of the caller's spelling; the
        trimmed answer is a type name and is returned as pool text. */
     char *buf;
@@ -62,9 +63,8 @@ pub const char *emit_try_result_tag(struct Emitter *self, const char *ctype)
     return source::ct_intern(buf);
 }
 
-pub int emit_try_result_cols(struct Emitter *self, int inst, char *val,
-                             int vcap, char *err, int ecap)
-{
+pub int emit_try_result_cols( int inst, char *val,
+                             int vcap, char *err, int ecap){
     int ninst;
     struct StructInst *ins;
 
@@ -78,6 +78,9 @@ pub int emit_try_result_cols(struct Emitter *self, int inst, char *val,
     if (snprintf(err, (size_t)ecap, "%s", ins[inst].carg[1]) >= ecap) return 0;
     return 1;
 }
+}
+
+
 
 
 impl EmitterTryOps for Emitter {

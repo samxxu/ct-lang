@@ -526,53 +526,188 @@ static struct ct_EmitRecipe g_recipe;
 static struct ct_EmitClosure g_closure;
 static struct ct_EmitNode g_node;
 static struct ct_EmitSupport g_support;
+/* Globals referenced by the methods above. */
 
-/* One injection point: `ct_emit_bind` runs this before any writer runs. The
-   host pointer crosses as `void *`, the same seam `own_host_init` uses. */
-/* ct-free: entry -- thin facade into the owning object; no policy */
-pub void writers_init(struct Emitter *e);
-void writers_init(struct Emitter *e)
-{
-    g_hoist.e = (void *)e;
+static struct ct_OwnHost g_own_host;
+
+
+
+impl Emitter {
+pub void writers_init(){
+    g_hoist.e = (void *)self;
     g_slices.hoist = &g_hoist;
-    g_cond.e = (void *)e;
+    g_cond.e = (void *)self;
     g_slices.cond = &g_cond;
-    g_init.e = (void *)e;
+    g_init.e = (void *)self;
     g_slices.init = &g_init;
-    g_expr.e = (void *)e;
+    g_expr.e = (void *)self;
     g_slices.expr = &g_expr;
-    g_argtemp.e = (void *)e;
+    g_argtemp.e = (void *)self;
     g_slices.argtemp = &g_argtemp;
-    g_inl.e = (void *)e;
+    g_inl.e = (void *)self;
     g_slices.inl = &g_inl;
-    g_exprkind.e = (void *)e;
+    g_exprkind.e = (void *)self;
     g_slices.exprkind = &g_exprkind;
-    g_call.e = (void *)e;
+    g_call.e = (void *)self;
     g_slices.call = &g_call;
-    g_calltail.e = (void *)e;
+    g_calltail.e = (void *)self;
     g_slices.calltail = &g_calltail;
-    g_try.e = (void *)e;
+    g_try.e = (void *)self;
     g_slices.try = &g_try;
-    g_stmtdecl.e = (void *)e;
+    g_stmtdecl.e = (void *)self;
     g_slices.stmtdecl = &g_stmtdecl;
-    g_func.e = (void *)e;
+    g_func.e = (void *)self;
     g_slices.func = &g_func;
-    g_control.e = (void *)e;
+    g_control.e = (void *)self;
     g_slices.control = &g_control;
-    g_misc.e = (void *)e;
+    g_misc.e = (void *)self;
     g_slices.misc = &g_misc;
-    g_match.e = (void *)e;
+    g_match.e = (void *)self;
     g_slices.match = &g_match;
-    g_recipe.e = (void *)e;
+    g_recipe.e = (void *)self;
     g_slices.recipe = &g_recipe;
-    g_closure.e = (void *)e;
+    g_closure.e = (void *)self;
     g_slices.closure = &g_closure;
-    g_node.e = (void *)e;
+    g_node.e = (void *)self;
     g_slices.node = &g_node;
-    g_support.e = (void *)e;
+    g_support.e = (void *)self;
     g_slices.support = &g_support;
     g_expr.bypass_node = -1;
 }
+
+pub void own_host_init(){
+    g_own_host.ctx = (void *)self;
+    g_own_host.arena = self->env.arena;
+    g_own_host.sym = self->env.sym;
+    g_own_host.ty = self->env.ty;
+    g_own_host.out = &self->env.out;
+    g_own_host.ntmp = &self->into.ntmp;
+    g_own_host.cur_ret = &self->fails.cur_ret;
+    g_own_host.ginst = &self->gen.ginst;
+    g_own_host.cbody = &self->gen.cbody;
+    g_own_host.gtparam = &self->gen.gtparam;
+    g_own_host.gtarg = &self->gen.gtarg;
+    g_own_host.gtntparam = &self->gen.gtntparam;
+    g_own_host.emit_expr = oh_emit_expr;
+    g_own_host.emit_indent = oh_emit_indent;
+    g_own_host.emit_hoists = oh_emit_hoists;
+    g_own_host.emit_type_name_dims = oh_emit_type_name_dims;
+    g_own_host.hoist_rvalue = oh_hoist_rvalue;
+    g_own_host.fail_from = oh_fail_from;
+    g_own_host.node_mentions = oh_node_mentions;
+    g_own_host.export_name = oh_export_name;
+    g_own_host.prefix = oh_prefix;
+    g_own_host.text_place_p = oh_text_place_p;
+    g_own_host.view_ret = oh_view_ret;
+    g_own_host.text_has_word = oh_text_has_word;
+    g_own_host.life_needs_handle_guard = oh_life_needs_handle_guard;
+    g_own_host.is_builtin_box = oh_is_builtin_box;
+}
+
+pub const char *map_copy_brackets( const char *s){
+    int depth = 0;
+    do {
+        if (*s == '\'' || *s == '"') {
+            int q = (unsigned char)*s;
+            fputc(*s, self->env.out);
+            s++;
+            while (*s) {
+                fputc(*s, self->env.out);
+                if (*s == '\\' && *(s + 1)) {
+                    s++;
+                    fputc(*s, self->env.out);
+                } else if ((unsigned char)*s == q) {
+                    s++;
+                    break;
+                }
+                s++;
+            }
+            continue;
+        }
+        if (*s == '[') depth++;
+        if (*s == ']') depth--;
+        fputc(*s, self->env.out);
+        s++;
+    } while (depth > 0 && *s);
+    return s;
+}
+
+pub const char *map_param_type_text( struct MapTable *m,
+                                       struct MapBind *b, int i){
+    int k;
+    if (m->type_host && i == 0) return m->host_type;
+    k = m->type_host ? i - 1 : i;
+    if (k < 0 || k >= symbols::sym_adt(self->env.sym)->traits[b->ti].m[b->mi].nparams) return (const char *)0;
+    return symbols::sym_adt(self->env.sym)->traits[b->ti].m[b->mi].type_at(k);
+}
+
+pub int emit_expr( int n){
+    (void)self;
+    return g_slices.expr->emit_expr(n);
+}
+
+pub int emit_field( int n, int ind){
+    (void)self;
+    return g_slices.inl->emit_field(n, ind);
+}
+
+pub int emit_hoists( int ind){
+    (void)self;
+    return g_slices.hoist->emit_hoists(ind);
+}
+
+pub int emit_indent( int n){
+    (void)self;
+    return g_slices.expr->emit_indent(n);
+}
+
+pub int emit_node( int n, int ind){
+    (void)self;
+    return g_slices.node->emit_node(n, ind);
+}
+
+pub const char * emit_overload_suffix( int impl_node, int m){
+    (void)self;
+    return g_slices.support->emit_overload_suffix(impl_node, m);
+}
+
+pub int emit_range_init( int n){
+    (void)self;
+    return g_slices.init->emit_range_init(n);
+}
+
+pub int emit_raw_init( int raw, const char *type, const char *dims, int assign){
+    (void)self;
+    return g_slices.init->emit_raw_init(raw, type, dims, assign);
+}
+
+pub int emit_type_name( const char *type, const char *name){
+    (void)self;
+    return g_slices.expr->emit_type_name(type, name);
+}
+
+pub int emit_type_name_dims( const char *type, const char *name, const char *dims){
+    (void)self;
+    return g_slices.expr->emit_type_name_dims(type, name, dims);
+}
+
+pub int ensure_reach( int need){
+    (void)self;
+    return g_slices.node->ensure_reach(need);
+}
+
+pub int hoist_rvalue( int n){
+    (void)self;
+    return g_slices.hoist->hoist_rvalue(n);
+}
+
+pub int node_mentions( int n, const char *name){
+    (void)self;
+    return g_slices.support->node_mentions(n, name);
+}
+}
+
+
 
 /* R5-2: forward declarations of the writer surface this unit exports. */
 /* SH-131 A3: statement lowering of conditional expressions that carry a
@@ -580,8 +715,6 @@ void writers_init(struct Emitter *e)
 
 /* A stateless unit: a unit file is named after its main type. Nothing
    instantiates the record. */
-
-static struct ct_OwnHost g_own_host;
 
 /* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static int oh_emit_expr(void *ctx, int n)
@@ -684,8 +817,6 @@ static int oh_is_builtin_box(const char *name)
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
 pub struct ct_OwnHost *own_host(void);
-/* ct-free: entry -- thin facade into the owning object; no policy */
-pub void own_host_init(struct Emitter *e);
 
 /* The one host object. `own_host_init` runs once from `ct_emit_bind`; every
    pointer field then tracks the emitter's live scalar. */
@@ -695,36 +826,6 @@ struct ct_OwnHost *own_host(void)
     return &g_own_host;
 }
 
-/* ct-free: entry -- thin facade into the owning object; no policy */
-void own_host_init(struct Emitter *e)
-{
-    g_own_host.ctx = (void *)e;
-    g_own_host.arena = e->env.arena;
-    g_own_host.sym = e->env.sym;
-    g_own_host.ty = e->env.ty;
-    g_own_host.out = &e->env.out;
-    g_own_host.ntmp = &e->into.ntmp;
-    g_own_host.cur_ret = &e->fails.cur_ret;
-    g_own_host.ginst = &e->gen.ginst;
-    g_own_host.cbody = &e->gen.cbody;
-    g_own_host.gtparam = &e->gen.gtparam;
-    g_own_host.gtarg = &e->gen.gtarg;
-    g_own_host.gtntparam = &e->gen.gtntparam;
-    g_own_host.emit_expr = oh_emit_expr;
-    g_own_host.emit_indent = oh_emit_indent;
-    g_own_host.emit_hoists = oh_emit_hoists;
-    g_own_host.emit_type_name_dims = oh_emit_type_name_dims;
-    g_own_host.hoist_rvalue = oh_hoist_rvalue;
-    g_own_host.fail_from = oh_fail_from;
-    g_own_host.node_mentions = oh_node_mentions;
-    g_own_host.export_name = oh_export_name;
-    g_own_host.prefix = oh_prefix;
-    g_own_host.text_place_p = oh_text_place_p;
-    g_own_host.view_ret = oh_view_ret;
-    g_own_host.text_has_word = oh_text_has_word;
-    g_own_host.life_needs_handle_guard = oh_life_needs_handle_guard;
-    g_own_host.is_builtin_box = oh_is_builtin_box;
-}
 
 /* A stateless unit: the type exists only because a unit file is
    named after its main type. Nothing instantiates it. */
@@ -1201,64 +1302,6 @@ pub int emit_find_group(const char *enc, int gi, const char **start,
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Copy one balanced `[…]` group from `s`; returns the position after it. */
-/* ct-free: pure -- stateless helper; reads only its arguments */
-pub const char *map_copy_brackets(struct Emitter *e, const char *s)
-{
-    int depth = 0;
-    do {
-        if (*s == '\'' || *s == '"') {
-            int q = (unsigned char)*s;
-            fputc(*s, e->env.out);
-            s++;
-            while (*s) {
-                fputc(*s, e->env.out);
-                if (*s == '\\' && *(s + 1)) {
-                    s++;
-                    fputc(*s, e->env.out);
-                } else if ((unsigned char)*s == q) {
-                    s++;
-                    break;
-                }
-                s++;
-            }
-            continue;
-        }
-        if (*s == '[') depth++;
-        if (*s == ']') depth--;
-        fputc(*s, e->env.out);
-        s++;
-    } while (depth > 0 && *s);
-    return s;
-}
-
-
-
-/* ct-free: pure -- stateless helper; reads only its arguments */
-pub const char *map_param_type_text(struct Emitter *e, struct MapTable *m,
-                                       struct MapBind *b, int i)
-{
-    int k;
-    if (m->type_host && i == 0) return m->host_type;
-    k = m->type_host ? i - 1 : i;
-    if (k < 0 || k >= symbols::sym_adt(e->env.sym)->traits[b->ti].m[b->mi].nparams) return (const char *)0;
-    return symbols::sym_adt(e->env.sym)->traits[b->ti].m[b->mi].type_at(k);
-}
 
 
 
@@ -2548,7 +2591,7 @@ impl EmitInitOps for ct_EmitInit {
             } else {
                 kind = 0;
             }
-            emit_raw_c_text(ct_host, t + fs, e0 - fs);
+            (ct_host)->emit_raw_c_text( t + fs, e0 - fs);
             if (kind) fputs(")", ct_host->env.out);
         }
         /* SH-132 CQ-10: no trailing space here. The caller appends the vptr items
@@ -2580,7 +2623,7 @@ impl EmitInitOps for ct_EmitInit {
             si = w11_adt_424->find_struct(base);
             if (assign) fputs(" = ", ct_host->env.out);
             if (len < 2 || t[len - 1] != '}') {
-                emit_raw_c_text(ct_host, t, len);
+                (ct_host)->emit_raw_c_text( t, len);
                 return 0;
             }
             only_space = 1;
@@ -2591,7 +2634,7 @@ impl EmitInitOps for ct_EmitInit {
                written -- an array needs an element to attach to. */
             if (dims && dims[0]) {
                 if (only_space || !ct_host->gen.init->type_has_vptr(type)) {
-                    emit_raw_c_text(ct_host, t, len);
+                    (ct_host)->emit_raw_c_text( t, len);
                     return 0;
                 }
                 return ct_host->gen.init->emit_elem_vptrs(t, type);
@@ -2618,7 +2661,7 @@ impl EmitInitOps for ct_EmitInit {
                         while (n > 1 && (t[n - 1] == ' ' || t[n - 1] == '\t'
                                          || t[n - 1] == '\n' || t[n - 1] == '\r'))
                             n--;
-                    emit_raw_c_text(ct_host, t, n);
+                    (ct_host)->emit_raw_c_text( t, n);
                 }
                 if (ct_host->gen.init->type_has_vptr(type)) {
                     fputs(", ", ct_host->env.out);
@@ -4467,7 +4510,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
             const char *rt = (*ct_host->env.arena->node(n)).aux
                                  ? ast::strpool_at( (int)(*ct_host->env.arena->node(n)).num)
                                  : (*ct_host->env.arena->node(n)).text;
-            emit_raw_c_text(ct_host, rt, (int)strlen(rt));
+            (ct_host)->emit_raw_c_text( rt, (int)strlen(rt));
         }
         return 0;
     }
@@ -5436,11 +5479,11 @@ impl EmitTryOps for ct_EmitTry {
                 return ct_host->fail_from(n, "'?' needs a Result operand");
             opty = tb;
         }
-        otag = emit_try_result_tag(ct_host, opty);
+        otag = (ct_host)->emit_try_result_tag( opty);
         oval = source::ct_scratch_alloc(TEXT_LIMIT);
         oerr = source::ct_scratch_alloc(TEXT_LIMIT);
         if (!otag
-            || !emit_try_result_cols(ct_host, symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(otag),
+            || !(ct_host)->emit_try_result_cols( symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(otag),
                                       oval, TEXT_LIMIT, oerr, TEXT_LIMIT))
             return ct_host->fail_from(n, "'?' needs a Result operand");
         if (!ct_host->fails.cur_ret[0])
@@ -5459,11 +5502,11 @@ impl EmitTryOps for ct_EmitTry {
                 ety = w11_adt_440->struct_field_at(si, fi)->type;
         }
         if (strcmp(ct_host->fails.cur_ret, "void") != 0) {
-            rtag = emit_try_result_tag(ct_host, ct_host->fails.cur_ret);
+            rtag = (ct_host)->emit_try_result_tag( ct_host->fails.cur_ret);
             rval = source::ct_scratch_alloc(TEXT_LIMIT);
             rerr = source::ct_scratch_alloc(TEXT_LIMIT);
             if (!rtag
-                || !emit_try_result_cols(ct_host, symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(rtag),
+                || !(ct_host)->emit_try_result_cols( symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(rtag),
                                           rval, TEXT_LIMIT, rerr, TEXT_LIMIT))
                 return ct_host->fail_from(n,
                     "postfix '?' needs a function returning Result");
@@ -5562,11 +5605,11 @@ impl EmitTryOps for ct_EmitTry {
                 return ct_host->fail_from(n, "'?' needs a Result operand");
             opty = tb;
         }
-        otag = emit_try_result_tag(ct_host, opty);
+        otag = (ct_host)->emit_try_result_tag( opty);
         oval = source::ct_scratch_alloc(TEXT_LIMIT);
         oerr = source::ct_scratch_alloc(TEXT_LIMIT);
         if (!otag
-            || !emit_try_result_cols(ct_host, symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(otag),
+            || !(ct_host)->emit_try_result_cols( symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(otag),
                                       oval, TEXT_LIMIT, oerr, TEXT_LIMIT))
             return ct_host->fail_from(n, "'?' needs a Result operand");
         if (!ct_host->fails.cur_ret[0])
@@ -5583,11 +5626,11 @@ impl EmitTryOps for ct_EmitTry {
                 ety = w11_adt_443->struct_field_at(si, fi)->type;
         }
         if (strcmp(ct_host->fails.cur_ret, "void") != 0) {
-            rtag = emit_try_result_tag(ct_host, ct_host->fails.cur_ret);
+            rtag = (ct_host)->emit_try_result_tag( ct_host->fails.cur_ret);
             rval = source::ct_scratch_alloc(TEXT_LIMIT);
             rerr = source::ct_scratch_alloc(TEXT_LIMIT);
             if (!rtag
-                || !emit_try_result_cols(ct_host, symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(rtag),
+                || !(ct_host)->emit_try_result_cols( symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(rtag),
                                           rval, TEXT_LIMIT, rerr, TEXT_LIMIT))
                 return ct_host->fail_from(n,
                     "postfix '?' needs a function returning Result");
@@ -5856,7 +5899,7 @@ impl EmitFuncOps for ct_EmitFunc {
 
         /* SH-130: trace marker for a function the user wrote (no-op for the
            runtime and for foreign instance copies). */
-        emit_user_marker(ct_host, n);
+        (ct_host)->emit_user_marker( n);
         /* LANG-53 S2 / E3-10: in compile mode the built-in layer and the input
            program share one arena; a definition below the input's node watermark
            is layer text, so tag it for the self-consumption trim. User bodies and
@@ -7666,7 +7709,7 @@ impl EmitRecipeOps for ct_EmitRecipe {
                 n++;
                 p++;
             }
-            emit_raw_c_text(e, cal, n);
+            (e)->emit_raw_c_text( cal, n);
         }
         while (*p == ' ' || *p == '\t') p++;
         if (*p != '(') return e->fail_from(at, "a map recipe must be a single call");
@@ -7842,16 +7885,16 @@ impl EmitRecipeOps for ct_EmitRecipe {
                     const char *clean;
                     while (*r == ' ' || *r == '\t') r++;
                     if (*r == '[') {
-                        tp = map_param_type_text(e, m, b, i);
+                        tp = (e)->map_param_type_text( m, b, i);
                         if (!tp) return -1;
                         fputs("&((", e->env.out);
                         if (g_slices.recipe->map_emit_actual( actual[i], half[i]) != 0) return -1;
                         fputc(')', e->env.out);
-                        s = map_copy_brackets(e, r);
+                        s = (e)->map_copy_brackets( r);
                         fputc(')', e->env.out);
                         continue;
                     }
-                    tp = map_param_type_text(e, m, b, i);
+                    tp = (e)->map_param_type_text( m, b, i);
                     if (!tp) return -1;
                     clean = map_clean_type_text(tp);
                     if (!clean) return -1;
@@ -7885,7 +7928,7 @@ impl EmitRecipeOps for ct_EmitRecipe {
                     i = (nn > 0) ? map_param_index(b, nm) : -1;
                     if (i >= 0) {
                         const char *clean;
-                        tp = map_param_type_text(e, m, b, i);
+                        tp = (e)->map_param_type_text( m, b, i);
                         if (!tp) return -1;
                         clean = map_clean_type_text(tp);
                         if (!clean) return -1;
@@ -8524,110 +8567,16 @@ impl EmitBufOps for EmitBuf {
     }
 }
 
-/* The cross-unit entries. Every other former free function is a
-   writer method now; these keep the signatures other emit units
-   already call. */
-/* ct-free: entry -- thin facade into the owning object; no policy */
-pub int emit_expr(struct Emitter *self, int n);
-int emit_expr(struct Emitter *self, int n)
-{
-    (void)self;
-    return g_slices.expr->emit_expr(n);
-}
 
-/* ct-free: entry -- thin facade into the owning object; no policy */
-pub int emit_field(struct Emitter *self, int n, int ind);
-int emit_field(struct Emitter *self, int n, int ind)
-{
-    (void)self;
-    return g_slices.inl->emit_field(n, ind);
-}
 
-/* ct-free: entry -- thin facade into the owning object; no policy */
-pub int emit_hoists(struct Emitter *self, int ind);
-int emit_hoists(struct Emitter *self, int ind)
-{
-    (void)self;
-    return g_slices.hoist->emit_hoists(ind);
-}
 
-/* ct-free: entry -- thin facade into the owning object; no policy */
-pub int emit_indent(struct Emitter *self, int n);
-int emit_indent(struct Emitter *self, int n)
-{
-    (void)self;
-    return g_slices.expr->emit_indent(n);
-}
 
-/* ct-free: entry -- thin facade into the owning object; no policy */
-pub int emit_node(struct Emitter *self, int n, int ind);
-int emit_node(struct Emitter *self, int n, int ind)
-{
-    (void)self;
-    return g_slices.node->emit_node(n, ind);
-}
 
-/* ct-free: entry -- thin facade into the owning object; no policy */
-pub const char * emit_overload_suffix(struct Emitter *self, int impl_node, int m);
-const char * emit_overload_suffix(struct Emitter *self, int impl_node, int m)
-{
-    (void)self;
-    return g_slices.support->emit_overload_suffix(impl_node, m);
-}
 
-/* ct-free: entry -- thin facade into the owning object; no policy */
-pub int emit_range_init(struct Emitter *self, int n);
-int emit_range_init(struct Emitter *self, int n)
-{
-    (void)self;
-    return g_slices.init->emit_range_init(n);
-}
 
-/* ct-free: entry -- thin facade into the owning object; no policy */
-pub int emit_raw_init(struct Emitter *self, int raw, const char *type, const char *dims, int assign);
-int emit_raw_init(struct Emitter *self, int raw, const char *type, const char *dims, int assign)
-{
-    (void)self;
-    return g_slices.init->emit_raw_init(raw, type, dims, assign);
-}
 
-/* ct-free: entry -- thin facade into the owning object; no policy */
-pub int emit_type_name(struct Emitter *self, const char *type, const char *name);
-int emit_type_name(struct Emitter *self, const char *type, const char *name)
-{
-    (void)self;
-    return g_slices.expr->emit_type_name(type, name);
-}
 
-/* ct-free: entry -- thin facade into the owning object; no policy */
-pub int emit_type_name_dims(struct Emitter *self, const char *type, const char *name, const char *dims);
-int emit_type_name_dims(struct Emitter *self, const char *type, const char *name, const char *dims)
-{
-    (void)self;
-    return g_slices.expr->emit_type_name_dims(type, name, dims);
-}
 
-/* ct-free: entry -- thin facade into the owning object; no policy */
-pub int ensure_reach(struct Emitter *self, int need);
-int ensure_reach(struct Emitter *self, int need)
-{
-    (void)self;
-    return g_slices.node->ensure_reach(need);
-}
 
-/* ct-free: entry -- thin facade into the owning object; no policy */
-pub int hoist_rvalue(struct Emitter *self, int n);
-int hoist_rvalue(struct Emitter *self, int n)
-{
-    (void)self;
-    return g_slices.hoist->hoist_rvalue(n);
-}
 
-/* ct-free: entry -- thin facade into the owning object; no policy */
-pub int node_mentions(struct Emitter *self, int n, const char *name);
-int node_mentions(struct Emitter *self, int n, const char *name)
-{
-    (void)self;
-    return g_slices.support->node_mentions(n, name);
-}
 
