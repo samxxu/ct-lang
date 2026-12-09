@@ -953,6 +953,8 @@ pub trait TmplOps {
     int ct_tmpl_add(const char *name, const char *full, int ntprm,
                     char **tparams, char **bounds,
                     int is_pub, int owner, const char *path, int line);
+
+    int grow(int need);
 }
 
 pub trait InstOps {
@@ -962,6 +964,8 @@ pub trait InstOps {
                     char **args, char **cargs,
                     int owner, int carried, struct Pos srcpos);
     int ct_inst_resolve(const char *in, char *out, int cap);
+
+    int grow(int need);
 }
 
 pub trait ImplOps {
@@ -973,6 +977,8 @@ pub trait ImplOps {
                     int node, int owner, int line);
     int ct_impl_matches(int ii, int inst);
     int ct_method_bind(int ii, int inst, char **names, char **values, int cap);
+
+    int grow(int need);
 }
 
 pub trait AdtOps {
@@ -988,6 +994,10 @@ pub trait AdtOps {
     int ct_adt_set_template(int adt, int ntparams);
     int ct_adt_add_tparam(int adt, const char *name);
     int ct_adt_inst_add(int tmpl, const char *full, int nargs, char **cargs);
+
+    int ensure(int need);
+    int ensure_variants(int adt, int need);
+    int ensure_fields(int adt, int v, int need);
 }
 
 /* Phase 26: one monomorphised instance of a generic function. `func` indexes
@@ -4009,64 +4019,32 @@ void sym_host_free(struct Symbols *p)
 
    D-054 W10: the four build-wide registries are host-owned records (one
    `Registries` block per `symbols_new` host), not file-level globals. Each
-   record owns its row table and capacity; the `*_reg_grow` helpers stay unit
-   functions so the trait method surface stays ten-or-fewer. */
+   record owns its row table and capacity; the growth helpers are private
+   methods on each record (REF-3b T1) so the trait method surface stays
+   ten-or-fewer. */
 
-static int tmpl_reg_grow(struct TmplReg *self, int need)
-{
-    int cap, i;
-    struct StructTmpl *grown;
 
-    if (need <= self->cap) return 0;
-    cap = self->cap > 0 ? self->cap : MAX_STRUCT_TPLS;
-    while (cap < need && cap < CAP_LIMIT) cap *= 2;
-    if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-    if (need > cap) return -1;
-    grown = (struct StructTmpl *)realloc(self->rows, (size_t)cap * sizeof(*grown));
-    if (!grown) return -1;
-    for (i = self->cap; i < cap; i++) grown[i] = g_structtmpl_template;
-    self->rows = grown;
-    self->cap = cap;
-    return 0;
-}
 
-static int inst_reg_grow(struct InstReg *self, int need)
-{
-    int cap;
-    struct StructInst *grown;
-
-    if (need <= self->cap) return 0;
-    cap = self->cap > 0 ? self->cap : MAX_STRUCT_INSTS;
-    while (cap < need && cap < CAP_LIMIT) cap *= 2;
-    if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-    if (need > cap) return -1;
-    grown = (struct StructInst *)realloc(self->rows, (size_t)cap * sizeof(*grown));
-    if (!grown) return -1;
-    memset(grown + self->cap, 0, (size_t)(cap - self->cap) * sizeof(*grown));
-    self->rows = grown;
-    self->cap = cap;
-    return 0;
-}
-
-static int impl_reg_grow(struct ImplReg *self, int need)
-{
-    int cap;
-    struct StructImpl *grown;
-
-    if (need <= self->cap) return 0;
-    cap = self->cap > 0 ? self->cap : MAX_STRUCT_IMPLS;
-    while (cap < need && cap < CAP_LIMIT) cap *= 2;
-    if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-    if (need > cap) return -1;
-    grown = (struct StructImpl *)realloc(self->rows, (size_t)cap * sizeof(*grown));
-    if (!grown) return -1;
-    memset(grown + self->cap, 0, (size_t)(cap - self->cap) * sizeof(*grown));
-    self->rows = grown;
-    self->cap = cap;
-    return 0;
-}
 
 impl TmplOps for TmplReg {
+    int grow(int need)
+    {
+        int cap, i;
+        struct StructTmpl *grown;
+
+        if (need <= self->cap) return 0;
+        cap = self->cap > 0 ? self->cap : MAX_STRUCT_TPLS;
+        while (cap < need && cap < CAP_LIMIT) cap *= 2;
+        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
+        if (need > cap) return -1;
+        grown = (struct StructTmpl *)realloc(self->rows, (size_t)cap * sizeof(*grown));
+        if (!grown) return -1;
+        for (i = self->cap; i < cap; i++) grown[i] = g_structtmpl_template;
+        self->rows = grown;
+        self->cap = cap;
+        return 0;
+    }
+
     struct StructTmpl *ct_tmpls(int *n)
     {
         if (!self->rows) {
@@ -4075,7 +4053,7 @@ impl TmplOps for TmplReg {
             if (self->rows) {
                 self->cap = MAX_STRUCT_TPLS;
                 /* D-054 W11 B6: rows are dispatched as `FieldRowOps`, so the
-                   initial block must carry the vptr, not only `tmpl_reg_grow`'s
+                   initial block must carry the vptr, not only `TmplReg::grow`'s
                    new slots. */
                 for (ri = 0; ri < MAX_STRUCT_TPLS; ri++)
                     self->rows[ri] = g_structtmpl_template;
@@ -4162,7 +4140,7 @@ impl TmplOps for TmplReg {
                 return i;
         }
         if (ntprm < 0 || ntprm > CAP_LIMIT) return -1;
-        if (tmpl_reg_grow(self, self->nrows + 1) != 0) return -1;
+        if (self->grow(self->nrows + 1) != 0) return -1;
         t = self->ct_tmpls(&n);
         if (!t) return -1;
         n = self->nrows;
@@ -4208,6 +4186,24 @@ impl TmplOps for TmplReg {
 }
 
 impl InstOps for InstReg {
+    int grow(int need)
+    {
+        int cap;
+        struct StructInst *grown;
+
+        if (need <= self->cap) return 0;
+        cap = self->cap > 0 ? self->cap : MAX_STRUCT_INSTS;
+        while (cap < need && cap < CAP_LIMIT) cap *= 2;
+        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
+        if (need > cap) return -1;
+        grown = (struct StructInst *)realloc(self->rows, (size_t)cap * sizeof(*grown));
+        if (!grown) return -1;
+        memset(grown + self->cap, 0, (size_t)(cap - self->cap) * sizeof(*grown));
+        self->rows = grown;
+        self->cap = cap;
+        return 0;
+    }
+
     struct StructInst *ct_insts(int *n)
     {
         if (!self->rows) {
@@ -4254,7 +4250,7 @@ impl InstOps for InstReg {
             if (carried && !t[i].carried) t[i].carried = 1;
             return i;
         }
-        if (inst_reg_grow(self, self->nrows + 1) != 0) return -1;
+        if (self->grow(self->nrows + 1) != 0) return -1;
         t = self->ct_insts(&n);
         if (!t) return -1;
         n = self->nrows;
@@ -4420,6 +4416,24 @@ static int impl_match(struct Symbols *sym, int ii, const char *pat,
 }
 
 impl ImplOps for ImplReg {
+    int grow(int need)
+    {
+        int cap;
+        struct StructImpl *grown;
+
+        if (need <= self->cap) return 0;
+        cap = self->cap > 0 ? self->cap : MAX_STRUCT_IMPLS;
+        while (cap < need && cap < CAP_LIMIT) cap *= 2;
+        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
+        if (need > cap) return -1;
+        grown = (struct StructImpl *)realloc(self->rows, (size_t)cap * sizeof(*grown));
+        if (!grown) return -1;
+        memset(grown + self->cap, 0, (size_t)(cap - self->cap) * sizeof(*grown));
+        self->rows = grown;
+        self->cap = cap;
+        return 0;
+    }
+
     struct StructImpl *ct_impls(int *n)
     {
         if (!self->rows) {
@@ -4470,7 +4484,7 @@ impl ImplOps for ImplReg {
         row = self->owner->registries.tmpl.ct_tmpl_find(tmpl, owner);
         i = self->ct_impl_find(tmpl, row, nargs, pats, use);
         if (i >= 0) return i;
-        if (impl_reg_grow(self, self->nrows + 1) != 0) return -1;
+        if (self->grow(self->nrows + 1) != 0) return -1;
         t = self->ct_impls(&n);
         if (!t) return -1;
         n = self->nrows;
@@ -4589,81 +4603,84 @@ impl ImplOps for ImplReg {
    registries are build-wide: a consumer unit reads the variants of a `pub`
    header ADT after the owner's per-unit tables are gone. */
 
-static int adt_reg_ensure(struct AdtReg *self, int need)
-{
-    int cap;
-    struct Adt *p;
 
-    if (need <= self->cap) return 0;
-    if (need > CAP_LIMIT) return -1;
-    cap = self->cap > 0 ? self->cap : MAX_ADTS;
-    while (cap < need) {
-        if (cap > CAP_LIMIT / 2) {
-            cap = CAP_LIMIT;
-            break;
-        }
-        cap *= 2;
-    }
-    p = realloc(self->rows, (size_t)cap * sizeof(*p));
-    if (!p) return -1;
-    memset(p + self->cap, 0, (size_t)(cap - self->cap) * sizeof(*p));
-    self->rows = p;
-    self->cap = cap;
-    return 0;
-}
 
-static int adt_reg_ensure_variants(struct AdtReg *self, int adt, int need)
-{
-    int cap;
-    struct AdtVariant *p;
-
-    if (!self->rows || adt < 0 || adt >= self->nrows) return -1;
-    if (need <= self->rows[adt].vcap) return 0;
-    if (need > CAP_LIMIT) return -1;
-    cap = self->rows[adt].vcap > 0 ? self->rows[adt].vcap : MAX_ADT_VARIANTS;
-    while (cap < need) {
-        if (cap > CAP_LIMIT / 2) {
-            cap = CAP_LIMIT;
-            break;
-        }
-        cap *= 2;
-    }
-    p = realloc(self->rows[adt].variants, (size_t)cap * sizeof(*p));
-    if (!p) return -1;
-    self->rows[adt].variants = p;
-    self->rows[adt].vcap = cap;
-    return 0;
-}
-
-static int adt_reg_ensure_fields(struct AdtReg *self, int adt, int v, int need)
-{
-    int cap;
-    struct AdtField *p;
-
-    if (!self->rows || adt < 0 || adt >= self->nrows) return -1;
-    if (v < 0 || v >= self->rows[adt].nvariants) return -1;
-    if (need <= self->rows[adt].variants[v].fcap) return 0;
-    if (need > CAP_LIMIT) return -1;
-    cap = self->rows[adt].variants[v].fcap > 0 ? self->rows[adt].variants[v].fcap
-                                               : MAX_ADT_FIELDS;
-    while (cap < need) {
-        if (cap > CAP_LIMIT / 2) {
-            cap = CAP_LIMIT;
-            break;
-        }
-        cap *= 2;
-    }
-    p = realloc(self->rows[adt].variants[v].fields, (size_t)cap * sizeof(*p));
-    if (!p) return -1;
-    self->rows[adt].variants[v].fields = p;
-    self->rows[adt].variants[v].fcap = cap;
-    return 0;
-}
 
 impl AdtOps for AdtReg {
+    int ensure(int need)
+    {
+        int cap;
+        struct Adt *p;
+
+        if (need <= self->cap) return 0;
+        if (need > CAP_LIMIT) return -1;
+        cap = self->cap > 0 ? self->cap : MAX_ADTS;
+        while (cap < need) {
+            if (cap > CAP_LIMIT / 2) {
+                cap = CAP_LIMIT;
+                break;
+            }
+            cap *= 2;
+        }
+        p = realloc(self->rows, (size_t)cap * sizeof(*p));
+        if (!p) return -1;
+        memset(p + self->cap, 0, (size_t)(cap - self->cap) * sizeof(*p));
+        self->rows = p;
+        self->cap = cap;
+        return 0;
+    }
+
+    int ensure_variants(int adt, int need)
+    {
+        int cap;
+        struct AdtVariant *p;
+
+        if (!self->rows || adt < 0 || adt >= self->nrows) return -1;
+        if (need <= self->rows[adt].vcap) return 0;
+        if (need > CAP_LIMIT) return -1;
+        cap = self->rows[adt].vcap > 0 ? self->rows[adt].vcap : MAX_ADT_VARIANTS;
+        while (cap < need) {
+            if (cap > CAP_LIMIT / 2) {
+                cap = CAP_LIMIT;
+                break;
+            }
+            cap *= 2;
+        }
+        p = realloc(self->rows[adt].variants, (size_t)cap * sizeof(*p));
+        if (!p) return -1;
+        self->rows[adt].variants = p;
+        self->rows[adt].vcap = cap;
+        return 0;
+    }
+
+    int ensure_fields(int adt, int v, int need)
+    {
+        int cap;
+        struct AdtField *p;
+
+        if (!self->rows || adt < 0 || adt >= self->nrows) return -1;
+        if (v < 0 || v >= self->rows[adt].nvariants) return -1;
+        if (need <= self->rows[adt].variants[v].fcap) return 0;
+        if (need > CAP_LIMIT) return -1;
+        cap = self->rows[adt].variants[v].fcap > 0 ? self->rows[adt].variants[v].fcap
+                                                   : MAX_ADT_FIELDS;
+        while (cap < need) {
+            if (cap > CAP_LIMIT / 2) {
+                cap = CAP_LIMIT;
+                break;
+            }
+            cap *= 2;
+        }
+        p = realloc(self->rows[adt].variants[v].fields, (size_t)cap * sizeof(*p));
+        if (!p) return -1;
+        self->rows[adt].variants[v].fields = p;
+        self->rows[adt].variants[v].fcap = cap;
+        return 0;
+    }
+
     struct Adt *ct_adts(int *n)
     {
-        if (!self->rows && adt_reg_ensure(self, MAX_ADTS) != 0) {
+        if (!self->rows && self->ensure(MAX_ADTS) != 0) {
             if (n) *n = 0;
             return 0;
         }
@@ -4693,7 +4710,7 @@ impl AdtOps for AdtReg {
         struct Adt *a = self->ct_adts(&n);
 
         if (self->ct_adt_find(full) >= 0) return -2;
-        if (!a || adt_reg_ensure(self, n + 1) != 0) return -1;
+        if (!a || self->ensure(n + 1) != 0) return -1;
         a = self->rows;
         i = n;
         a[i].name = source::ct_intern(name ? name : "");
@@ -4740,7 +4757,7 @@ impl AdtOps for AdtReg {
         struct Adt *a = self->ct_adts(&n);
 
         if (!a || adt < 0 || adt >= n) return -1;
-        if (adt_reg_ensure_variants(self, adt, a[adt].nvariants + 1) != 0) return -1;
+        if (self->ensure_variants(adt, a[adt].nvariants + 1) != 0) return -1;
         a = self->rows;
         v = a[adt].nvariants;
         a[adt].variants[v].name = source::ct_intern(name ? name : "");
@@ -4763,7 +4780,7 @@ impl AdtOps for AdtReg {
 
         if (!a || adt < 0 || adt >= n) return -1;
         if (v < 0 || v >= a[adt].nvariants) return -1;
-        if (adt_reg_ensure_fields(self, adt, v, a[adt].variants[v].nfields + 1) != 0)
+        if (self->ensure_fields(adt, v, a[adt].variants[v].nfields + 1) != 0)
             return -1;
         a = self->rows;
         f = a[adt].variants[v].nfields;
