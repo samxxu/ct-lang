@@ -1,0 +1,12 @@
+/*
+ * v1-PH-5 S1b: a consumer holds the opaque handle and calls the published
+ * static and instance methods; no field layout is visible here.
+ */
+import priv::Counter;
+
+int main(void)
+{
+    struct Counter *c = priv::Counter::get();
+    printf("%d\n", c->value());
+    return 0;
+}

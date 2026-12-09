@@ -1,0 +1,19 @@
+/*
+ * v1-PH-5 S1b negative: the relaxation is pointer-only. A `pub` method on a
+ * non-pub struct that takes or returns the struct itself would put its layout
+ * in the consumer header, so it stays a hard error.
+ */
+namespace privneg;
+
+struct Bad {
+    int n;
+}
+
+impl Bad {
+    pub static Bad make(void)
+    {
+        Bad b;
+        b.n = 1;
+        return b;
+    }
+}

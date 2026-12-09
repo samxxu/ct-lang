@@ -25,12 +25,20 @@ ok() { echo "ok   static_colon/$1"; }
 bad() { echo "FAIL static_colon/$1: $2" >&2; fail=1; }
 
 # build_run <name> <source> <expected stdout>
+#
+# Every fixture goes through `--emit-c` into a fresh directory and is linked
+# with the host `cc`: `.ctbuild/` caches by source mtime and compiler version,
+# so a rebuilt compiler that still reports the same version would otherwise
+# reuse the previous C.
 build_run()
 {
     name=$1
     src=$2
     exp=$3
-    if "$ctast" build "$src" -o "$work/$name" >"$work/$name.log" 2>"$work/$name.err" \
+    rm -rf "$work/$name-c"
+    mkdir -p "$work/$name-c"
+    if "$ctast" build --emit-c "$src" -o "$work/$name-c" >"$work/$name.log" 2>"$work/$name.err" \
+       && "${CC:-cc}" -std=c99 -D_DEFAULT_SOURCE "$work/$name-c"/*.c -o "$work/$name" >"$work/$name.cc" 2>&1 \
        && "$work/$name" >"$work/$name.stdout" 2>&1; then
         if cmp -s "$work/$name.stdout" "$exp"; then
             ok "$name"
@@ -38,7 +46,7 @@ build_run()
         fi
         bad "$name" "stdout differs from $(basename "$exp")"
     else
-        bad "$name" "$(head -4 "$work/$name.err")"
+        bad "$name" "$(head -4 "$work/$name.err" "$work/$name.cc" 2>/dev/null | tr '\n' ' ')"
     fi
     return 1
 }
@@ -79,5 +87,32 @@ fi
 build_run C7_form5 "$root/test/modules/p20_qual_arity/ok.ct" \
     "$root/test/modules/p20_qual_arity/expected.out"
 
+# --- S1b: a non-pub struct publishes `pub` methods, tag + pointers only -----
+build_run opaque "$fix/opaque.ct" "$fix/opaque.expected.out"
+rm -rf "$work/opq"
+mkdir -p "$work/opq"
+if "$ctast" build --emit-c "$fix/opaque.ct" -o "$work/opq" \
+        >"$work/opq.log" 2>"$work/opq.err" \
+   && [ -f "$work/opq/Counter.h" ] \
+   && grep -qF 'struct priv_Counter;' "$work/opq/Counter.h" \
+   && grep -qF 'struct priv_Counter * ct_priv_Counter_get();' "$work/opq/Counter.h" \
+   && grep -qF 'int ct_priv_Counter_value(struct priv_Counter *);' "$work/opq/Counter.h" \
+   && ! grep -qF 'struct priv_Counter {' "$work/opq/Counter.h"; then
+    ok "opaque_proto (tag + pointer prototypes, no layout)"
+else
+    bad "opaque_proto" "$(head -4 "$work/opq.err")"
+fi
+# the relaxation is pointer-only: a `pub` method that spells the struct by
+# value would put its layout in the consumer header, so it stays a hard error.
+rm -rf "$work/bad"
+mkdir -p "$work/bad"
+if ! "$ctast" build --emit-c "$fix/badmain.ct" -o "$work/bad" \
+        >"$work/bad.log" 2>"$work/bad.err" \
+   && grep -qF "may only use a pointer" "$work/bad.err"; then
+    ok "opaque_byvalue"
+else
+    bad "opaque_byvalue" "$(head -4 "$work/bad.err")"
+fi
+
 [ "$fail" -eq 0 ] || exit 1
-echo "OK static_colon (C1/C2/C3/C7)"
+echo "OK static_colon (C1/C2/C3/C7 + opaque)"

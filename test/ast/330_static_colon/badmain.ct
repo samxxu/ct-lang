@@ -1,0 +1,11 @@
+/*
+ * v1-PH-5 S1b negative driver: importing the unit is enough to parse the
+ * offending declaration.
+ */
+import privneg::Bad;
+
+int main(void)
+{
+    printf("%d\n", 0);
+    return 0;
+}

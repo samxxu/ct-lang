@@ -18,9 +18,16 @@ cat > "$work/neg_scope.ct" <<'CT'
 pub struct S { int n; }
 impl S { pub int get() { return self.n; } }
 CT
+cat > "$work/pos_private.h.ct" <<'CT'
+struct S { int n; }
+impl S {
+    pub static S *get() { static struct S s; s.n = 1; return &s; }
+    pub int get_n() { return self.n; }
+}
+CT
 cat > "$work/neg_private.h.ct" <<'CT'
 struct S { int n; }
-impl S { pub int get() { return self.n; } }
+impl S { pub static S make() { S s = {0}; return s; } }
 CT
 cat > "$work/neg_trait.h.ct" <<'CT'
 pub trait T { int get(); }
@@ -34,6 +41,9 @@ CT
 pass=0
 fail=0
 if "$ctast" check "$work/pos.h.ct" >/dev/null 2>"$work/pos.err"; then pass=$((pass + 1)); else echo "FAIL pub-syntax: $(cat "$work/pos.err")"; fail=$((fail + 1)); fi
+# v1-PH-5 S1b: a non-pub struct may publish `pub` methods as long as it is
+# only named by pointer; the emitted header stays tag + pointer prototypes.
+if "$ctast" check "$work/pos_private.h.ct" >/dev/null 2>"$work/posp.err"; then pass=$((pass + 1)); else echo "FAIL pub-private: $(cat "$work/posp.err")"; fail=$((fail + 1)); fi
 checkerr() {
     name=$1; want=$2
     if "$ctast" check "$work/$name" >/dev/null 2>"$work/e"; then
@@ -45,7 +55,7 @@ checkerr() {
     pass=$((pass + 1))
 }
 checkerr neg_scope.ct "a pub method needs a pub struct in a .h.ct unit"
-checkerr neg_private.h.ct "a pub method needs a pub struct in a .h.ct unit"
+checkerr neg_private.h.ct "a pub method on a non-pub struct may only use a pointer"
 checkerr neg_trait.h.ct "a trait impl method cannot be pub"
 checkerr neg_block.h.ct "a pub impl block is not supported; mark methods"
 echo "p42/pub-syntax: $pass passed, $fail failed"

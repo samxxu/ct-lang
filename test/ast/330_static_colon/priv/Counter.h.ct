@@ -1,0 +1,22 @@
+/*
+ * v1-PH-5 S1b: a non-pub struct in a `.h.ct` unit publishes `pub` methods.
+ *
+ * The generated header must stay tag + pointer prototypes: the struct body is
+ * never written to a consumer's header, so every method keeps `struct
+ * priv_Counter *` on both sides of the boundary.
+ */
+namespace priv;
+
+struct Counter {
+    int n;
+}
+
+impl Counter {
+    pub static Counter *get(void)
+    {
+        static struct Counter g;
+        g.n = 7;
+        return &g;
+    }
+    pub int value(void) { return self->n; }
+}

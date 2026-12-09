@@ -1,0 +1,43 @@
+v1-PH-5 S1b 红证（DEV，2026-12-09）
+
+baseline: 2f37893d7（S1a 实现提交，即本 test 提交的父提交）
+注意：基线编译器按 T-7 从 git archive 基线解包后现场构建，
+      不使用工作树当前产物。夹具单元按“单元名=类型名”导入
+      （priv::Counter / privneg::Bad），与 ast::Arena 的用法一致。
+
+$ git archive 2f37893d7 | tar -x -C .temp/s1b-base
+$ cd .temp/s1b-base
+$ sh selfhost/seed-ct.sh build .temp/build/ct-seed
+$ .temp/build/ct-seed build --emit-c -I selfhost/ct-ast selfhost/ct-ast/main.ct -o .temp/emit
+$ cc -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE .temp/emit/*.c -o .temp/build/ct-base
+$ .temp/build/ct-base -v
+ct-ast v1.4.2
+
+$ TMPDIR=.temp/tmp sh test/ast/static_colon.sh .temp/s1b-base/.temp/build/ct-base
+ok   static_colon/C1
+ok   static_colon/C2
+ok   static_colon/C3
+ok   static_colon/C7_ns_host
+ok   static_colon/C7_ns_host_type
+ok   static_colon/C7_form5
+FAIL static_colon/opaque: ==> /Users/samxx/dsh-ws/ct-lang/.temp/wt-v150/.temp/tmp/staticcolon.LVbeWo/opaque.err <== /Users/samxx/dsh-ws/ct-lang/.temp/wt-v150/test/ast/330_static_colon/priv/Counter.h.ct:15:1: error: a pub method needs a pub struct in a .h.ct unit ctc: 1 error(s) generated 
+FAIL static_colon/opaque_proto: /Users/samxx/dsh-ws/ct-lang/.temp/wt-v150/test/ast/330_static_colon/priv/Counter.h.ct:15:1: error: a pub method needs a pub struct in a .h.ct unit
+ctc: 1 error(s) generated
+FAIL static_colon/opaque_byvalue: /Users/samxx/dsh-ws/ct-lang/.temp/wt-v150/test/ast/330_static_colon/privneg/Bad.h.ct:13:1: error: a pub method needs a pub struct in a .h.ct unit
+ctc: 1 error(s) generated
+rc=1
+
+$ TMPDIR=.temp/tmp sh test/ast/p42_pub.sh .temp/s1b-base/.temp/build/ct-base
+FAIL pub-private: /var/folders/dm/hftq00ms7sb5_67xhdgbw92r0000gn/T/tmp.obFPMoJMOP/pos_private.h.ct:3:1: error: a pub method needs a pub struct in a .h.ct unit
+ctc: 1 error(s) generated
+FAIL neg_private.h.ct: missing 'a pub method on a non-pub struct may only use a pointer'
+  /var/folders/dm/hftq00ms7sb5_67xhdgbw92r0000gn/T/tmp.obFPMoJMOP/neg_private.h.ct:2:1: error: a pub method needs a pub struct in a .h.ct unit
+  ctc: 1 error(s) generated
+p42/pub-syntax: 4 passed, 2 failed
+rc=1
+
+结论：S1a 的 C1/C2/C3/C7 已绿（本 test 提交只加 S1b 面）。私有
+      struct 的 `pub` 方法在声明处被 `a pub method needs a pub struct
+      in a .h.ct unit` 拒绝，opaque 正例、原型断言与 by-value 负例
+      三处都因此红；p42 的 pos_private 新正例同样红，neg_private 仍
+      命中旧文案而不是新的指针规则。
