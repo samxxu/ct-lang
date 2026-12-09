@@ -1,0 +1,46 @@
+/* THREAD-1 / T1 · `own` move across a function boundary, single owner.
+ *
+ * `make()` declares an `own` local and returns it: the return-position escape
+ * cancels the factory's autodrop and the caller's `own` initializer adopts the
+ * pointer (the factory-return initializer form the compiler supports).  The
+ * caller deletes it exactly once, so `drops=1` rules out both a double release
+ * (factory autodrop still firing) and a leak (autodrop lost on return).
+ *
+ * "Not shared" is asserted here in the only way the current language can: one
+ * owner at a time.  The handle is never copied into a second owning slot; the
+ * cross-thread form of the same handoff is 03_thread_entry.ct.
+ */
+#include <stdlib.h>
+
+atomic int drops_total = 0;
+atomic int last_seen = 0;
+
+struct Job {
+    int n;
+} use Drop;
+
+impl Drop for Job {
+    void drop() {
+        ct_atomic_store(&last_seen, self->n);
+        int old = ct_atomic_load(&drops_total);
+        while (!ct_atomic_cas(&drops_total, &old, old + 1))
+            ;
+    }
+}
+
+struct Job *make(int n)
+{
+    own struct Job *j = malloc(sizeof(struct Job));
+    j->n = n;
+    return j;               /* move: the factory's autodrop is cancelled */
+}
+
+int main(void)
+{
+    own struct Job *j = make(7);   /* factory initializer adopts the move */
+    printf("n=%d\n", j->n);
+    delete j;                       /* the sole owner releases, once */
+    printf("drops=%d seen=%d\n", ct_atomic_load(&drops_total),
+           ct_atomic_load(&last_seen));
+    return 0;
+}

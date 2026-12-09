@@ -1,0 +1,28 @@
+/* THREAD-1 / T1 gap probe (T3-C1) · a parenthesised cast directly before
+ * `->` loses its parentheses in the generated C.
+ *
+ * Source:   ((struct Ctx *)context)->n
+ * Emitted:  (struct Ctx *)(context)->n        <- the cast now binds to the
+ *           result of `context->n`, so `cc` rejects `void->n`.
+ *
+ * This is the shortest form a thread-entry author reaches for, so the probe
+ * asserts the CURRENT failure (ct-ast accepts, cc rejects) instead of hiding
+ * it; 02/03 use a named binding as the workaround.  When T3 fixes the emitter,
+ * flip this probe to a normal compile-and-run case.
+ */
+struct Ctx {
+    int n;
+};
+
+void *worker(void *context)
+{
+    return (void *)(long)(((struct Ctx *)context)->n);
+}
+
+int main(void)
+{
+    struct Ctx c = { .n = 42 };
+    void *r = worker(&c);
+    printf("%ld\n", (long)r);
+    return 0;
+}

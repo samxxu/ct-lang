@@ -1,0 +1,41 @@
+/* THREAD-1 / T1 · COMPILE-ONLY: the shared-handle rule is a contract, not a
+ * compiler check.
+ *
+ * docs/threading-contract.md §2.2 forbids one handle being held by two threads
+ * at the same time; §5 forbids a `Send`/`Sync` marker.  This program is the
+ * forbidden pattern -- one context with a plain (non-atomic) counter handed to
+ * two workers -- and it must still COMPILE, because the language deliberately
+ * has no static ownership/thread-safety analysis to reject it.
+ *
+ * THE RUNNER COMPILES THIS FILE AND NEVER RUNS IT: concurrent non-atomic
+ * writes are a data race by construction.  Its only claim is "no Send/Sync
+ * enforcement exists", which 04_no_send_sync.ct and contract_check.sh
+ * complete from the identifier and documentation sides.
+ */
+#include "thread_shim.h"
+
+struct Shared {
+    int n;
+};
+
+void *worker(void *context)
+{
+    struct Shared *s = (struct Shared *)context;
+    s->n = s->n + 1;            /* forbidden: unsynchronised shared access */
+    return 0;
+}
+
+int main(void)
+{
+    struct CtThread *a = ct_thread_new();
+    struct CtThread *b = ct_thread_new();
+    struct Shared s = { .n = 0 };
+
+    ct_thread_start(a, worker, &s);   /* forbidden: same handle, two threads */
+    ct_thread_start(b, worker, &s);
+    ct_thread_join(a);
+    ct_thread_join(b);
+    ct_thread_free(a);
+    ct_thread_free(b);
+    return 0;
+}

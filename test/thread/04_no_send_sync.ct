@@ -1,0 +1,14 @@
+/* THREAD-1 / T1 · `Send` / `Sync` are ordinary identifiers, not keywords.
+ *
+ * The contract explicitly declines a Send/Sync marker model
+ * (docs/threading-contract.md §5).  If either name ever became a built-in
+ * type or keyword, this program would stop compiling and the probe would go
+ * red; the identifiers must stay usable in user code.
+ */
+int main(void)
+{
+    int Send = 1;
+    int Sync = 2;
+    printf("send=%d sync=%d sum=%d\n", Send, Sync, Send + Sync);
+    return 0;
+}

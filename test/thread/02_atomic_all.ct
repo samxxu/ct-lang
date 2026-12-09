@@ -1,0 +1,73 @@
+/* THREAD-1 / T1 · the four `atomic T` types and seq_cst `ct_atomic_*`.
+ *
+ * Four worker threads each CAS-increment an `atomic int` and an `atomic long`
+ * 1000 times; no increment may be lost.  Afterwards one thread stores an
+ * `atomic void *` payload and then flips an `atomic bool` flag, and the main
+ * thread reads them back.  The emitted C is checked by run.sh: every
+ * `__atomic_*` builtin must carry `__ATOMIC_SEQ_CST` and no weaker order may
+ * appear, which pins "current operations are all seq_cst" from
+ * docs/threading-contract.md §3.
+ */
+#include "thread_shim.h"
+
+atomic int hits_i = 0;
+atomic long hits_l = 0;
+atomic bool ready_flag = 0;
+atomic void *slot_ptr = 0;
+
+struct Data {
+    int v;
+};
+
+struct Data payload = { .v = 42 };
+
+void *worker(void *context)
+{
+    int i;
+    (void)context;
+    for (i = 0; i < 1000; i++) {
+        int old = ct_atomic_load(&hits_i);
+        while (!ct_atomic_cas(&hits_i, &old, old + 1))
+            ;
+        long lold = ct_atomic_load(&hits_l);
+        while (!ct_atomic_cas(&hits_l, &lold, lold + 1))
+            ;
+    }
+    return 0;
+}
+
+int main(void)
+{
+    struct CtThread *t0 = ct_thread_new();
+    struct CtThread *t1 = ct_thread_new();
+    struct CtThread *t2 = ct_thread_new();
+    struct CtThread *t3 = ct_thread_new();
+
+    if (ct_thread_start(t0, worker, 0) != 0)
+        return 1;
+    if (ct_thread_start(t1, worker, 0) != 0)
+        return 2;
+    if (ct_thread_start(t2, worker, 0) != 0)
+        return 3;
+    if (ct_thread_start(t3, worker, 0) != 0)
+        return 4;
+    if (ct_thread_join(t0) != 0 || ct_thread_join(t1) != 0)
+        return 5;
+    if (ct_thread_join(t2) != 0 || ct_thread_join(t3) != 0)
+        return 6;
+    ct_thread_free(t0);
+    ct_thread_free(t1);
+    ct_thread_free(t2);
+    ct_thread_free(t3);
+
+    ct_atomic_store(&slot_ptr, &payload);
+    ct_atomic_store(&ready_flag, 1);
+
+    /* A parenthesised cast directly before `->` is a known T1 gap
+       (06_gap_cast_chain.ct), so bind the payload to a named pointer. */
+    void *raw = ct_atomic_load(&slot_ptr);
+    struct Data *d = (struct Data *)raw;
+    printf("i=%d l=%ld ready=%d v=%d\n", ct_atomic_load(&hits_i),
+           (long)ct_atomic_load(&hits_l), (int)ct_atomic_load(&ready_flag), d->v);
+    return 0;
+}

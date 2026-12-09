@@ -1,0 +1,89 @@
+/* THREAD-1 / T1 · C function pointer + `void *context` thread entry.
+ *
+ * The thread API is the C shim (thread_shim.c); the language contributes only
+ * the entry function's ABI: `void *worker(void *context)`.  The worker takes
+ * over two pieces of state and is their only owner:
+ *
+ *   - the Job handle: main declares it `own`, stores it in the context, then
+ *     assigns 0 to give up the owning slot (the language's documented
+ *     "escape/reassignment cancels autodrop" rule), so the worker's `delete`
+ *     is the only release;
+ *   - the context itself: allocated by main, freed by the worker (the
+ *     `transfer-in` obligation from docs/threading-contract.md §6).
+ *
+ * Main never touches either object after ct_thread_start, and asserts that
+ * its own handle was cleared before the handoff.  Exactly one Drop and
+ * ctx_freed=1 rule out a second release from main's autodrop.
+ */
+#include <stdlib.h>
+#include "thread_shim.h"
+
+atomic int drops_total = 0;
+atomic int last_seen = 0;
+atomic int ctx_freed = 0;
+
+struct Job {
+    int n;
+} use Drop;
+
+impl Drop for Job {
+    void drop() {
+        ct_atomic_store(&last_seen, self->n);
+        int old = ct_atomic_load(&drops_total);
+        while (!ct_atomic_cas(&drops_total, &old, old + 1))
+            ;
+    }
+}
+
+struct Ctx {
+    struct Job *job;
+};
+
+struct Job *make(int n)
+{
+    own struct Job *j = malloc(sizeof(struct Job));
+    j->n = n;
+    return j;
+}
+
+void *worker(void *context)
+{
+    /* A named binding, not `((struct Ctx *)context)->job`: the direct cast
+       chain is the known gap reproduced by 06_gap_cast_chain.ct. */
+    struct Ctx *ctx = (struct Ctx *)context;
+    delete ctx->job;            /* transfer-in: sole owner releases the Job */
+    free(ctx);                  /* transfer-in: worker releases the context */
+    ct_atomic_store(&ctx_freed, 1);
+    return 0;
+}
+
+int main(void)
+{
+    struct CtThread *t = ct_thread_new();
+    struct Ctx *ctx = malloc(sizeof(struct Ctx));
+    own struct Job *j = make(9);
+    int job_n = j->n;
+
+    if (t == 0 || ctx == 0) {
+        if (t != 0)
+            ct_thread_free(t);
+        if (ctx != 0)
+            free(ctx);
+        return 4;               /* the live `own` slot still drops j here */
+    }
+    ctx->job = j;
+    j = 0;                      /* handoff: main no longer owns the Job */
+    if (j != 0)                 /* and keeps no alias to touch afterwards */
+        return 3;
+
+    if (ct_thread_start(t, worker, ctx) != 0)
+        return 1;
+    if (ct_thread_join(t) != 0)
+        return 2;
+    ct_thread_free(t);
+
+    printf("job=%d drops=%d seen=%d ctx_freed=%d\n", job_n,
+           ct_atomic_load(&drops_total), ct_atomic_load(&last_seen),
+           ct_atomic_load(&ctx_freed));
+    return 0;
+}
