@@ -87,7 +87,7 @@ SH-120 把原来的一个 `Str.h.ct` 拆成四个单主类型单元，U16 对进
 | `String` / `Str` | `core::String` / `core::Str`（不变） | 裸拼写（不变） |
 
 - **源级**：`core::utf16::U16String u` / `core::utf16::U16Str v` 类型拼写可用；工厂仍写作
-  `U16String.from_utf8(Str)`（点形式；`类型::静态方法` 的限定调用不在本语言面内）。
+  `U16String::from_utf8(Str)`。
 - **C 符号不变**：`lib/core` 路径在兼容窗内不做命名空间改写，C 名仍是根拼写
   （`U16String` / `U16String_from_utf8`），所以没有 ABI / `--emit-model` / golden 变化。
 - **构建产物**：`ct build` 的四个 C 单元是 `String.c` / `Str.c` / `U16String.c` /
@@ -207,8 +207,8 @@ pub trait Handback { void handback(); }
   `Map.get` 结果）不 retain 也不 release。`U16String` / `U16Str` 同构，UTF-16 payload 的
   头按 `char *` 回退 8 字节计算。`Map<String,V>` 的键块在 `put` 深拷贝借用键，`Map<Str,V>` 是存储位置，
   被类型检查拒绝。
-- **`Str` 工厂（CORE-STR / SH-150）**：`Str.from_char_str(const char *p)`（NUL 结尾；`p` 为
-  NULL 时归一为空视图）、`Str.from_bytes(const char *p, int len)`（显式长度，可含内嵌 `\0`；
+- **`Str` 工厂（CORE-STR / SH-150）**：`Str::from_char_str(const char *p)`（NUL 结尾；`p` 为
+  NULL 时归一为空视图）、`Str::from_bytes(const char *p, int len)`（显式长度，可含内嵌 `\0`；
   `p` 为 NULL 或 `len < 0` 归一为空视图）、`char *.to_str()`（等价于 `from_char_str`）。
   三者只借用、不复制、不分配；返回的视图不得越过源，需要持有时用 `.to_string()` 取 owning
   副本。消费端不要自己拼长度视图。

@@ -104,8 +104,7 @@ moving into `lib/core/utf16/`:
 | `String` / `Str` | `core::String` / `core::Str` (unchanged) | bare spellings (unchanged) |
 
 - **Source level**: the type spellings `core::utf16::U16String u` / `core::utf16::U16Str v` are
-  usable; factories are still written `U16String.from_utf8(Str)` (dot form; the qualified call
-  `type::static_method` is not part of this language surface).
+  usable; factories are written `U16String::from_utf8(Str)`.
 - **C symbols unchanged**: the `lib/core` path performs no namespace rewriting inside the
   compatibility window, and C names remain the root spellings (`U16String` /
   `U16String_from_utf8`), so there is no ABI / `--emit-model` / golden change.
@@ -263,8 +262,8 @@ mapping method and differs from a field.
   UTF-16 payload header is computed 8 bytes back from `char *`. `Map<String,V>`'s key block
   deep-copies a borrowed key on `put`; `Map<Str,V>` is a storage location that the type checker
   rejects.
-- **`Str` factories (CORE-STR / SH-150)**: `Str.from_char_str(const char *p)` (NUL-terminated; a
-  NULL `p` normalises to the empty view), `Str.from_bytes(const char *p, int len)` (explicit
+- **`Str` factories (CORE-STR / SH-150)**: `Str::from_char_str(const char *p)` (NUL-terminated; a
+  NULL `p` normalises to the empty view), `Str::from_bytes(const char *p, int len)` (explicit
   length, an embedded `\0` is data; a NULL `p` or `len < 0` normalises to the empty view), and
   `char *.to_str()` (the same factory as `from_char_str`). All three borrow only -- no copy, no
   allocation; the view must not outlive the source, so use `.to_string()` for an owning copy.

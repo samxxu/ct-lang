@@ -582,7 +582,7 @@ import libc::libc;
 
 int main(void)
 {
-    char *home = libc::Env.get("HOME");
+    char *home = libc::Env::get("HOME");
     ...
 }
 ```
@@ -621,7 +621,7 @@ map trait Socket for namespace posix {
 ```
 
 消费者的生成 `.c` 自动带上 `#include "socket.shim.h"`，`ct build` 组出的 `cc` 命令行自动加
-`-I <shim 目录>`（有 `.shim.c` 时同时把它列为源文件）。`posix::Socket.err()` 于是展开成
+`-I <shim 目录>`（有 `.shim.c` 时同时把它列为源文件）。`posix::Socket::err()` 于是展开成
 `ct_sock_errno()`。完整例子见 `test/bindings/posix-socket/`；改了 shim 会让消费者重建。
 有 `.shim.c` 却没有 `.shim.h` 时报 `a shim source needs a matching .shim.h`。
 C 头文件里的 `enum` 常量 Ct 也不认识（全大写拼写只是撞上宏启发式，不算解析），同样用这层 shim
@@ -1726,7 +1726,7 @@ import eco;
 
 int main(void)
 {
-    Counter c = Counter.make(3);
+    Counter c = Counter::make(3);
     c.bump();
     Option<int> some = { 1, c.get() };
     Result<int, char *> ok = { 1, twice<int>(2), 0 };
@@ -2569,14 +2569,14 @@ int main(void)
 
 UTF-8 的 `String` / `Str` 之外，内置层还有一对 UTF-16 句柄：`U16String` 拥有、`U16Str` 借用；
 规范名（v1.2 起）是 `core::utf16::U16String` / `core::utf16::U16Str`。UTF-16 值只从**显式工厂**
-产生，字面量不会隐式变成 UTF-16；跨编码只走工厂，例如 `U16String.from_utf8(Str)`。
+产生，字面量不会隐式变成 UTF-16；跨编码只走工厂，例如 `U16String::from_utf8(Str)`。
 
 ```ct
 int main(void)
 {
     String s = "hi";
     Str v = s.as_str();
-    U16String u = U16String.from_utf8(v);   // 显式跨编码
+    U16String u = U16String::from_utf8(v);   // 显式跨编码
     U16Str w = u.as_str();
 
     printf("%d %d %d %d\n", s.len, v.len, u.len, w.len);
@@ -2587,7 +2587,7 @@ int main(void)
 ```
 
 工厂的 `Str` 形参是绑定点：字面量可以直接传入（物化为零拷贝的 immortal `Str` 视图），
-`U16String u = U16String.from_utf8("abc")` 与先绑 `Str` 再传等价；`U16String x = "abc"`
+`U16String u = U16String::from_utf8("abc")` 与先绑 `Str` 再传等价；`U16String x = "abc"`
 仍是硬错。
 
 ```sh

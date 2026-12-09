@@ -858,7 +858,7 @@ therefore runs as an instance of that trait:
 `map` is new in Phase 11 and supported only by **ct-ast** (`selfhost/ct-ast/main.ct`).
 
 **Zero-cost static mapping (Batch 38, implemented)**: `.m.ct` compile-time mapping units, static
-traits, namespace static calls `host::Trait.method(…)`, and type hosts
+traits, namespace static calls `host::Trait::method(…)`, and type hosts
 `map trait T for type <ctype>`—bindings expand **at the call site** into bare C calls, without
 generating wrappers / `_iface` / `_vtbl` / vtables, and remain zero-cost across units. The
 specification is in
@@ -2546,7 +2546,7 @@ map trait Seek for namespace posix {
 }
 ```
 
-After the consumer writes `import posix::seek;` it can write `posix::Seek.set()`, which expands
+After the consumer writes `import posix::seek;` it can write `posix::Seek::set()`, which expands
 to `ct_seek_set()` in the output; `ct build` adds `-I posix/` automatically (§4.10, tutorial
 §9.2). Putting `static const int` directly in the shim header is not enough: the declaration is
 in the header and Ct cannot see it, while declaring it again in Ct source conflicts with the
@@ -4267,7 +4267,7 @@ parse("ab", n);  /* 调用点不写 out */
 > Namespace: this section's `String` / `Str` belong to the built-in layer `core`, with canonical
 > spellings `core::String` / `core::Str`; `U16String` / `U16Str` belong to `core::utf16`, with
 > canonical spellings `core::utf16::U16String` / `core::utf16::U16Str` (SH-120; type spellings
-> work, but factories still use the dot form `U16String.from_utf8(Str)`). The root spellings (and
+> work, and factories are written `U16String::from_utf8(Str)`). The root spellings (and
 > the old `core::U16String` / `core::U16Str`) still work within a one-MINOR compatibility window
 > (§4.51.1).
 
@@ -4290,19 +4290,19 @@ parse("ab", n);  /* 调用点不写 out */
   region; Drop does not release it); `Str v = "x"` binds a borrowed view of the same read-only
   bytes; file-scope initializers and `return "x"` follow the same rule. The value type of a bare
   string literal is still `char *`; an explicit factory's `Str` formal accepts literals and `Str`
-  arguments, so the argument of `U16String.from_utf8("abc")` materialises as a zero-copy immortal `Str` view
+  arguments, so the argument of `U16String::from_utf8("abc")` materialises as a zero-copy immortal `Str` view
   (`refs = -1`, no allocation and no copy) and the generated C passes `struct Str` directly.
   `U16String x = "abc"` remains a hard error (UTF-16 has no implicit literal).
 - **Conversions**: `String.as_str() -> Str` (borrow); `Str.to_string() -> String` (independent
   copy); `String.to_string()` / `String.slice(start,n) -> String` (new owning);
   `Str.slice(start,n) -> Str` (view).
-- **C-string views (CORE-STR)**: `Str.from_char_str(const char *p)` (NUL-terminated; a NULL `p`
-  normalises to the empty `{ptr=0,len=0}` view), `Str.from_bytes(const char *p, int len)` (explicit
+- **C-string views (CORE-STR)**: `Str::from_char_str(const char *p)` (NUL-terminated; a NULL `p`
+  normalises to the empty `{ptr=0,len=0}` view), `Str::from_bytes(const char *p, int len)` (explicit
   length, an embedded `\0` is data; a NULL `p` or `len < 0` normalises to the empty view), and
   `char *.to_str()` (the same factory as `from_char_str`). All three borrow only: no allocation,
   no copy, no retain, and the returned `Str` must not outlive the source; use `to_string()` for
   an owning copy. Cross-encoding goes only through explicit factories:
-  `U16String.from_utf8(Str)`, `U16String.from_utf16(U16Str)`, `String.from_utf16(U16Str)`,
+  `U16String::from_utf8(Str)`, `U16String::from_utf16(U16Str)`, `String::from_utf16(U16Str)`,
   `to_utf8()`, `to_utf16()`; UTF-16 has no implicit literal (`U16String x = "abc"` is a hard
   error: `a UTF-16 string literal is not implicit`).
 - **Methods**: UTF-8 uses code-point subscripts + byte APIs: `len` (byte count), `char_len`

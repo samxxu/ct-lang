@@ -165,8 +165,8 @@ int main(void)
     int rc;
 
     if (h == 0) return 1;
-    rc = curl::Easy.setopt_long(h, CURLOPT_TIMEOUT, 10);
-    curl::Easy.logf("rc=%d\n", rc);
+    rc = curl::Easy::setopt_long(h, CURLOPT_TIMEOUT, 10);
+    curl::Easy::logf("rc=%d\n", rc);
     curl_easy_cleanup(h);
     return 0;
 }

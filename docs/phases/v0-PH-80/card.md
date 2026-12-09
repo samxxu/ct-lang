@@ -7,6 +7,8 @@ version-minor: 80
 
 > 命名注记（LANG-24 Stage A）：本文件是历史快照，正文保留当时的 `box<T>` 拼写；v1.0 起规范拼写为 `Box<T>`（见 docs/language-spec.md §1.2）。
 
+> 迁移注记（v1-PH-5 S2c，2026-12-09）：`v1.5.0` 起静态方法调用统一写 `Type::name(...)`；本文件是历史文本，正文里的点形态按原样保留，不随迁移改写。
+
 
 <!-- g2:interface -->
 

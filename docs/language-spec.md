@@ -726,7 +726,7 @@ int load(void)
 `map` 是 Phase 11 新增项，只由 **ct-ast**（`selfhost/ct-ast/main.ct`）支持。
 
 **零成本静态映射（第三十八批，已实现）**：`.m.ct` 编译期映射单元、静态 trait、命名空间静态调用
-`host::Trait.method(…)` 与类型宿主 `map trait T for type <ctype>`——绑定在**调用点**直接展开为裸 C
+`host::Trait::method(…)` 与类型宿主 `map trait T for type <ctype>`——绑定在**调用点**直接展开为裸 C
 调用，不生成 wrapper / `_iface` / `_vtbl` / vtable，跨单元同样零成本。规格见
 [design/batch38-map-unit/spec.md](history/design/batch38-map-unit/spec.md)。本节其余内容描述动态 `map`，
 其产物与行为不变。
@@ -2113,7 +2113,7 @@ map trait Seek for namespace posix {
 }
 ```
 
-消费者 `import posix::seek;` 之后写 `posix::Seek.set()`，生成物里展开为 `ct_seek_set()`；`ct build`
+消费者 `import posix::seek;` 之后写 `posix::Seek::set()`，生成物里展开为 `ct_seek_set()`；`ct build`
 会自动补 `-I posix/`（§4.10、tutorial §9.2）。把 `static const int` 直接放进 shim 头不够：声明在
 头文件里，Ct 看不见；在 Ct 源码里再声明一次又与定义重复。所以推荐函数包装（或全大写 `#define` 别名）。
 
@@ -3438,8 +3438,8 @@ parse("ab", n);  /* 调用点不写 out */
 
 > 命名空间：本节的 `String` / `Str` 属于内置层 `core`，规范拼写是 `core::String` /
 > `core::Str`；`U16String` / `U16Str` 属于 `core::utf16`，规范拼写是
-> `core::utf16::U16String` / `core::utf16::U16Str`（SH-120；类型拼写可用，工厂仍用点形式
-> `U16String.from_utf8(Str)`）。根拼写（以及旧 `core::U16String` / `core::U16Str`）
+> `core::utf16::U16String` / `core::utf16::U16Str`（SH-120；类型拼写可用，工厂写作
+> `U16String::from_utf8(Str)`）。根拼写（以及旧 `core::U16String` / `core::U16Str`）
 > 在一个 MINOR 的兼容窗内仍可用（§4.51.1）。
 
 - **类型**：`String` 是 owning 句柄（`char *ptr` + `int len`，16 字节 LP64），`Str` 是同一布局的
@@ -3457,19 +3457,19 @@ parse("ab", n);  /* 调用点不写 out */
 - **字面量**：`String s = "x"` 绑定编译器发射的 immortal 静态块（只读区，Drop 不释放）；
   `Str v = "x"` 绑定同一段只读字节的借用视图；文件作用域初始化器与 `return "x"` 同规则。
   裸字符串字面量的值类型仍是 `char *`；显式工厂的 `Str` 形参接受字面量与 `Str` 实参，
-  `U16String.from_utf8("abc")` 的实参物化为零拷贝的 immortal `Str` 视图（`refs = -1`，
+  `U16String::from_utf8("abc")` 的实参物化为零拷贝的 immortal `Str` 视图（`refs = -1`，
   不分配、不复制），生成 C 直接传 `struct Str`。`U16String x = "abc"` 仍是硬错
   （UTF-16 没有隐式字面量）。
 - **转换**：`String.as_str() -> Str`（借用）；`Str.to_string() -> String`（独立副本）；
   `String.to_string()` / `String.slice(start,n) -> String`（新 owning）；
   `Str.slice(start,n) -> Str`（视图）。
-- **C 字符串视图（CORE-STR）**：`Str.from_char_str(const char *p)`（NUL 结尾；`p` 为 NULL 时
-  归一为 `{ptr=0,len=0}` 空视图）、`Str.from_bytes(const char *p, int len)`（显式长度，可含
+- **C 字符串视图（CORE-STR）**：`Str::from_char_str(const char *p)`（NUL 结尾；`p` 为 NULL 时
+  归一为 `{ptr=0,len=0}` 空视图）、`Str::from_bytes(const char *p, int len)`（显式长度，可含
   内嵌 `\0`；`p` 为 NULL 或 `len < 0` 归一为空视图）、`char *.to_str()`（等价于
   `from_char_str`）。三者只借用、不复制、不分配，返回的 `Str` 不得越过源；需要长期持有时用
   `to_string()` 取 owning 副本。
-  跨编码只走显式工厂：`U16String.from_utf8(Str)`、
-  `U16String.from_utf16(U16Str)`、`String.from_utf16(U16Str)`、`to_utf8()`、`to_utf16()`；
+  跨编码只走显式工厂：`U16String::from_utf8(Str)`、
+  `U16String::from_utf16(U16Str)`、`String::from_utf16(U16Str)`、`to_utf8()`、`to_utf16()`；
   UTF-16 没有隐式字面量（`U16String x = "abc"` 硬错：`a UTF-16 string literal is not implicit`）。
 - **方法**：UTF-8 用码点下标 + 字节 API：`len`（字节数）、`char_len`（码点数）、`byte_at(i)`（O(1)）、
   `codepoint_at(i)`（O(n)）、`get(i)`、`s[i]`、`char_at(i)`、`byte_slice(start,n)`、

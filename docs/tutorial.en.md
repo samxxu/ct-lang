@@ -648,7 +648,7 @@ import libc::libc;
 
 int main(void)
 {
-    char *home = libc::Env.get("HOME");
+    char *home = libc::Env::get("HOME");
     ...
 }
 ```
@@ -690,7 +690,7 @@ map trait Socket for namespace posix {
 
 The consumer's generated `.c` automatically carries `#include "socket.shim.h"`, and the `cc`
 command line assembled by `ct build` automatically adds `-I <shim directory>` (and lists the
-`.shim.c` as a source file when present). `posix::Socket.err()` therefore expands to
+`.shim.c` as a source file when present). `posix::Socket::err()` therefore expands to
 `ct_sock_errno()`. For a complete example see `test/bindings/posix-socket/`; changing the shim
 rebuilds the consumer. A `.shim.c` without a matching `.shim.h` reports
 `a shim source needs a matching .shim.h`. Ct also does not understand `enum` constants from C
@@ -1932,7 +1932,7 @@ import eco;
 
 int main(void)
 {
-    Counter c = Counter.make(3);
+    Counter c = Counter::make(3);
     c.bump();
     Option<int> some = { 1, c.get() };
     Result<int, char *> ok = { 1, twice<int>(2), 0 };
@@ -2899,14 +2899,14 @@ Beyond UTF-8's `String` / `Str`, the builtin layer also has a pair of UTF-16 han
 owns, `U16Str` borrows; the canonical names (from v1.2) are `core::utf16::U16String` /
 `core::utf16::U16Str`. UTF-16 values come only from **explicit factories** — a literal never
 becomes UTF-16 implicitly — and crossing encodings goes only through the factories, for example
-`U16String.from_utf8(Str)`.
+`U16String::from_utf8(Str)`.
 
 ```ct
 int main(void)
 {
     String s = "hi";
     Str v = s.as_str();
-    U16String u = U16String.from_utf8(v);   // explicit cross-encoding
+    U16String u = U16String::from_utf8(v);   // explicit cross-encoding
     U16Str w = u.as_str();
 
     printf("%d %d %d %d\n", s.len, v.len, u.len, w.len);
@@ -2917,7 +2917,7 @@ int main(void)
 ```
 
 A factory's `Str` formal is a binding site: a literal may be passed directly (it materialises as a
-zero-copy immortal `Str` view), so `U16String u = U16String.from_utf8("abc")` is equivalent to
+zero-copy immortal `Str` view), so `U16String u = U16String::from_utf8("abc")` is equivalent to
 binding a `Str` first; `U16String x = "abc"` remains a hard error.
 
 ```sh
