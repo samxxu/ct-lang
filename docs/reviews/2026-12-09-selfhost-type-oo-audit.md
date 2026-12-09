@@ -132,8 +132,66 @@ impl Arena {
 
 ### 5.2 TokenStream（0 方法 / 52 自由）
 
-[TokenStream.h.ct:74](../../selfhost/ct-ast/lex/TokenStream.h.ct#L74) 是 session 类型，但 `ts_next`/`ts_peek`/`ts_mark`/`ts_reset`/`ts_*` 全部是自由函数；`token_stream` 是自由工厂。  
-这是当前最典型的“类型存在但完全过程式”。
+[TokenStream.h.ct:74](../../selfhost/ct-ast/lex/TokenStream.h.ct#L74) 的 `TokenStream` 拥有明确状态：
+
+```ct
+pub struct TokenStream {
+    struct Lexer *lex;
+    int marked;
+    struct ct_TsSnap snap;
+    char *cbuf;
+    int cbufcap;
+}
+```
+
+但 0 个方法，全部行为都是 `ts_*` 自由函数：
+
+- 游标：`ts_next:110`、`ts_peek:115`、`ts_mark:121`、`ts_reset:147`、`ts_expect:188`、`ts_span:205`；
+- 位置/文本：`ts_line`、`ts_col`、`ts_trunc`、`ts_toknum`、`ts_tokfloat`、`ts_tokovf`、`ts_tokstart`、`ts_lstart`、`ts_bol`、`ts_cur_line`、`ts_src`、`ts_srclen`、`ts_pos`、`ts_text_ptr/len`、`ts_suffix_ptr/len`；
+- 修改：`ts_clear_trunc`、`ts_set_tok`、`ts_set_pos`、`ts_set_line`、`ts_set_bol`；
+- 拷贝/转换：`ts_tokstr`、`ts_tok_prefix`、`ts_tok_copy`、`ts_tok_cstr`、`ts_tok_first`。
+
+工厂是自由函数：
+
+```ct
+pub struct TokenStream token_stream(struct Lexer *l)   // :85
+```
+
+这是比 Arena 更典型的过程式类型。文件头还写着“Free functions, one value type”作为理由，但这个理由不成立：**值类型也可以有 inherent 方法；方法不需要 vtable，也不需要让类型变成引用对象。**
+
+更具体的问题是 `ts_tok_cstr`：
+
+- 在 [:402](../../selfhost/ct-ast/lex/TokenStream.h.ct#L402) 用 `realloc` 维护 `ts->cbuf`；
+- `TokenStream` 按值复制（`token_stream` 返回值、赋值给 `wire.stream`）；
+- 没有 `release`/析构入口，也没有复制时转移/清空 `cbuf` 的规则；
+- 结果是：`cbuf` 的生命周期和所有权不在类型契约里，复制后可能指向同一块内存，丢弃时没有释放。
+
+目标应是：
+
+```ct
+pub struct TokenStream { ... }
+
+impl TokenStream {
+    static TokenStream new(struct Lexer *l);   // 或保留值工厂但放进静态方法
+    void next();
+    int peek();
+    void mark();
+    int reset();
+    int expect(int kind, const char *text);
+    Span span();
+    int line();
+    int col();
+    int toknum();
+    /* ... 其余 ts_* */
+    const char *tok_cstr();   // 明确 cbuf 所有权/释放
+    void release();           // 释放 cbuf
+}
+```
+
+- `ts_next`/`ts_peek`/`mark`/`reset`/`expect` 是实例方法；
+- `ts_tok_cstr` 返回内部缓冲区，必须同时定义 `release` 或改成返回调用方拥有的 `String`/`Str`；
+- `token_stream` 改为 `TokenStream.new`，不再全局工厂；
+- 该类型是内部 session，不涉及 C ABI；改方法不影响 ABI。
 
 ### 5.3 Symbols（0 / 39）
 
