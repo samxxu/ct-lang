@@ -116,7 +116,7 @@
 | `THREAD-1` | **多线程语言支撑**：只做 move/原子/函数指针+context 契约与探针；线程实现归包 | 🟨 **T0/T2 完成；T1 已派 DEV（12-11～12-14）；T3 条件项** | —（不 bump） | [计划](planning/thread-language-support.md) |
 | `TEST-FR09` | **FR-09 覆盖矩阵**：能力/诊断码逐行覆盖 + `tools/fr09_matrix.py --check`；不改产品行为 | 🟨 已排期（2026-12-15 ～ 12-19） | — | [TEST-33](../issues/testing/test33-fr09-coverage-matrix.md) · [计划](planning/fr09-coverage-matrix.md) |
 | `CQ-1` | **生成 C 品位项软门禁**：可读性/前奏/行宽报告 + 只降不升基线；不阻断构建 | ⏸ **backlog（2026-12-10 降级）**；下次质量评审再启 | —（不 bump） | [计划](planning/generated-c-soft-gates.md) |
-| `JSON-P4` | **JSON 存储 P-4 判据**：外部交接给 JSON 包/Jason 组；Ct 不排期 | ⬜ 外部（2026-12-08 交接） | — | [交接](planning/json-p4-handoff.md) |
+| `JSON-P4` | **JSON 存储 P-4 判据**：外部交接给 JSON 包/Jason 组；Ct 不排期 | ⬜ 外部（2026-12-10 复核；待 Jason 结果） | — | [交接](planning/json-p4-handoff.md) |
 | `HW-1` | **真板 pilot**（REQ-HW-020：真实板卡 + 厂商 HAL + RTOS；含 [TEST-22](../issues/testing/test22-dma-real-transfer-hardware-gated.md) DMA 真实搬运） | ⬜ 外部依赖（无硬件，不阻塞开发） | — | [需求](planning/hardware-readiness-requirements.md) · [TEST-22](../issues/testing/test22-dma-real-transfer-hardware-gated.md) |
 | `HW-2` | **第二厂商真板**（nRF52840 / RP2040 的烧录、调试与电气验证） | ⬜ 外部依赖（无硬件，不阻塞开发） | — | [v0-PH-67 卡](phases/v0-PH-67/card.md) · [TEST-21](../issues/testing/test21-baremetal-renode-stm32f4.md) |
 
