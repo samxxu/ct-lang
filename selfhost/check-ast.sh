@@ -2021,6 +2021,11 @@ if sh test/ast/sh144_ptr_field_release.sh "$work/ct-ast" >"$work/sh144.out" 2>"$
 else
     bad "SH-144 pointer/field overwrite release" "$(cat "$work/sh144.out" "$work/sh144.err" | tail -n 8 | tr '\n' ' ')"
 fi
+if sh test/ast/sh147_str_rvalue_receiver.sh "$work/ct-ast" >"$work/sh147.out" 2>"$work/sh147.err"; then
+    ok "SH-147 Str-return rvalue receiver (four return types, shape, 0 leaks)"
+else
+    bad "SH-147 Str-return rvalue receiver" "$(cat "$work/sh147.out" "$work/sh147.err" | tail -n 8 | tr '\n' ' ')"
+fi
 
 # Phase 82: leak guards (S82a–S82d, D-012). `leaks` warn/error, the direct
 # `Box<X>` field cycle (depth 3, dedup), its allow-cycle suppression/negatives,

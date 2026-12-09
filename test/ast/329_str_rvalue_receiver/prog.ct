@@ -1,0 +1,75 @@
+/* SH-147 (P-4 R5): a call that returns `Str` / `String` / `U16Str` /
+   `U16String` may be the receiver of a method call. The receiver is an
+   rvalue, so the emitter must name it in a temporary before taking its
+   address: the old shape wrote `ct_Str_to_string(&ct_val_of())`, which C
+   rejects ("cannot take the address of an rvalue").
+
+   `val_of` / `u16str_of` return borrowed views of caller-owned storage (a
+   global), so the receiver temporary is a borrow and the program is
+   leak-free at runtime. `owning_receivers` covers the two owning returns
+   (`String` / `U16String`) at codegen level: it is never called, because a
+   freshly returned *owning* receiver temporary is a separate, pre-existing
+   lifetime gap outside R5.
+
+   License: MIT; see LICENSE.EXCEPTION */
+
+String g_s;
+U16String g_u16;
+
+Str val_of(void)
+{
+    return g_s.as_str();
+}
+
+String string_of(void)
+{
+    return g_s.to_string();
+}
+
+U16Str u16str_of(void)
+{
+    return g_u16.as_str();
+}
+
+U16String u16string_of(void)
+{
+    return g_u16.to_utf16();
+}
+
+void put_str(String k, int tag)
+{
+    printf("u8 len=%d tag=%d\n", k.len, tag);
+}
+
+void put_u16(U16String k, int tag)
+{
+    printf("u16 len=%d tag=%d\n", k.len(), tag);
+}
+
+/* owning-return receivers: codegen coverage only (never called) */
+void owning_receivers(void)
+{
+    put_str(string_of().to_string(), 0);
+    put_u16(u16string_of().to_utf16(), 0);
+}
+
+int main(void)
+{
+    g_s = "abc".to_string();
+    g_u16 = g_s.to_utf16();
+
+    put_str(val_of().to_string(), 7);
+    put_u16(u16str_of().to_string(), 8);
+
+    /* the pre-existing local-first spelling must keep working */
+    {
+        Str v = val_of();
+        String local = v.to_string();
+        printf("local len=%d\n", local.len);
+    }
+
+    g_s.release();
+    g_u16.release();
+    printf("live=%d\n", ct_str_live_count());
+    return 0;
+}
