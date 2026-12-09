@@ -43,14 +43,14 @@ version-minor: 6
 
 ## 2 任务
 
-| 任务 | 交付 | 验收（verify） | effort | 状态 |
-| --- | --- | --- | --- | --- |
-| S0 | S0 设计：alias 目标全名/kind、import 两种路径探测、type class 推断边界；补 D-059（如需要） | `python3 tools/gates/phase_id.py .`；`python3 test/docs/check-docs.py`；ARCH/REQ 签收 | S | 待开工 |
-| S1 | import 路径 bug：`as` 不丢 unit/type 歧义；非类型目标固定诊断 | 红测：`Stdout as out` 不再报 `cannot resolve 'std/io'`；`Point as P` 不回归 | M | 待开工 |
-| S2 | alias 全名/kind：`AliasRow` 存 target 全名与 kind；`out.puts` 还原为 `std::io::Stdout.puts` | 红测 + `out.puts` 编译/运行；静态 trait/类型别名正负例 | M | 待开工 |
-| S3 | `CharStr` 局部推断：`CharStr cs = "..."` → `char *`；未初始化拒绝 | 红测：声明/赋值/方法/C 输出；`CharStr cs;` 固定诊断 | M | 待开工 |
-| S4 | 边界与文档：参数/返回值/容器拒绝或泛型；spec/tutorial/CHANGELOG；ABI/goldens | `check-ast`；goldens；`grep` 无 `CharStr` C struct | M | 待开工 |
-| S5 | 版本落点 `1.6.0`；roadmap/卡/编号账本；全量门禁 | `check-all`；seed 两轮；`g4-version` | S | 待开工 |
+| 任务 | 目标窗口 | 交付 | 验收（verify） | effort | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| S0 | 2027-02-08 ～ 02-09 | S0 设计：alias 目标全名/kind、import 两种路径探测、type class 推断边界；补 D-059（如需要） | `python3 tools/gates/phase_id.py .`；`python3 test/docs/check-docs.py`；ARCH/REQ 签收 | S | 待开工 |
+| S1 | 2027-02-10 ～ 02-13 | import 路径 bug：`as` 不丢 unit/type 歧义；非类型目标固定诊断 | 红测：`Stdout as out` 不再报 `cannot resolve 'std/io'`；`Point as P` 不回归 | M | 待开工 |
+| S2 | 2027-02-16 ～ 02-20 | alias 全名/kind：`AliasRow` 存 target 全名与 kind；`out.puts` 还原为 `std::io::Stdout.puts` | 红测 + `out.puts` 编译/运行；静态 trait/类型别名正负例 | M | 待开工 |
+| S3 | 2027-02-23 ～ 02-27 | `CharStr` 局部推断：`CharStr cs = "..."` → `char *`；未初始化拒绝 | 红测：声明/赋值/方法/C 输出；`CharStr cs;` 固定诊断 | M | 待开工 |
+| S4 | 2027-03-02 ～ 03-04 | 边界与文档：参数/返回值/容器拒绝或泛型；spec/tutorial/CHANGELOG；ABI/goldens | `check-ast`；goldens；`grep` 无 `CharStr` C struct | M | 待开工 |
+| S5 | 2027-03-05 | 版本落点 `1.6.0`；roadmap/卡/编号账本；全量门禁 | `check-all`；seed 两轮；`g4-version` | S | 待开工 |
 
 > S1/S2 属于 LANG-59；S3/S4 属于 LANG-60。S2 的 `out.puts` 依赖 S1 的路径修复。
 > S3 只做局部变量；函数参数/返回值/容器首版拒绝，另立后续卡。
