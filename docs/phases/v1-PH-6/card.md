@@ -5,7 +5,7 @@ version-minor: 6
 
 # v1-PH-6 — v1.6.0：import alias + static type class
 
-> **状态：S0–S5 完成（2026-12-10）；C1–C7 见 §6；未打 tag / 未 push（按派工指令）。**
+> **状态：S0–S5 完成（2026-12-10）；C1–C7 见 §6；tag `v1.6.0` → `b56b373bb`。**
 > **性质**：新名称解析/类型系统能力（MINOR），不是 1.5.x patch。
 > **依据**：[LANG-59](../../../issues/lang/lang-59-import-alias-namespace-host.md) ·
 > [LANG-60](../../../issues/lang/lang-60-mapping-host-type.md) ·
@@ -35,22 +35,22 @@ version-minor: 6
 | 闸 | 内容 | 现状 |
 | --- | --- | --- |
 | 决策 | D-058：`CharStr` 是静态 type class + 单态化，不是 alias/接口值 | 已签发（2026-12-09） |
-| alias 模型 | alias 行存 `local -> target_source_full + kind`；使用点还原全名，复用现有解析 | 待 S0 冻结 |
-| 类型 class | 首版只支持**局部变量 + 初始化式推断**；参数/返回值/容器需显式泛型或具体类型 | 待 S0 冻结 |
+| alias 模型 | alias 行存 `local -> target_source_full + kind`；使用点还原全名，复用现有解析 | 已冻结（S0） |
+| 类型 class | 首版只支持**局部变量 + 初始化式推断**；参数/返回值/容器需显式泛型或具体类型 | 已冻结（S0） |
 | C ABI | 推断后只暴露具体宿主；`CharStr` 不导出为 C 类型；不生成 struct/iface | 冻结 |
 | 单写者 | 本 phase 与 REF-3b 串行；S1 起才写 `selfhost/` | 冻结 |
-| 解冻 | REF-3b T4 收口后；S0 可先做只读设计 | 未解冻 |
+| 解冻 | REF-3b T4 收口后；S0 只读设计 | 已解冻（已完成） |
 
 ## 2 任务
 
 | 任务 | 目标窗口 | 交付 | 验收（verify） | effort | 状态 |
 | --- | --- | --- | --- | --- | --- |
-| S0 | 2027-02-08 ～ 02-09 | S0 设计：alias 目标全名/kind、import 两种路径探测、type class 推断边界；补 D-059（如需要） | `python3 tools/gates/phase_id.py .`；`python3 test/docs/check-docs.py`；ARCH/REQ 签收 | S | 待开工 |
-| S1 | 2027-02-10 ～ 02-13 | import 路径 bug：`as` 不丢 unit/type 歧义；非类型目标固定诊断 | 红测：`Stdout as out` 不再报 `cannot resolve 'std/io'`；`Point as P` 不回归 | M | 待开工 |
-| S2 | 2027-02-16 ～ 02-20 | alias 全名/kind：`AliasRow` 存 target 全名与 kind；`out.puts` 还原为 `std::io::Stdout.puts` | 红测 + `out.puts` 编译/运行；静态 trait/类型别名正负例 | M | 待开工 |
-| S3 | 2027-02-23 ～ 02-27 | `CharStr` 局部推断：`CharStr cs = "..."` → `char *`；未初始化拒绝 | 红测：声明/赋值/方法/C 输出；`CharStr cs;` 固定诊断 | M | 待开工 |
-| S4 | 2027-03-02 ～ 03-04 | 边界与文档：参数/返回值/容器拒绝或泛型；spec/tutorial/CHANGELOG；ABI/goldens | `check-ast`；goldens；`grep` 无 `CharStr` C struct | M | 待开工 |
-| S5 | 2027-03-05 | 版本落点 `1.6.0`；roadmap/卡/编号账本；全量门禁 | `check-all`；seed 两轮；`g4-version` | S | 待开工 |
+| S0 | 2027-02-08 ～ 02-09 | S0 设计：alias 目标全名/kind、import 两种路径探测、type class 推断边界；补 D-059（如需要） | `python3 tools/gates/phase_id.py .`；`python3 test/docs/check-docs.py`；ARCH/REQ 签收 | S | 已完成 |
+| S1 | 2027-02-10 ～ 02-13 | import 路径 bug：`as` 不丢 unit/type 歧义；非类型目标固定诊断 | 红测：`Stdout as out` 不再报 `cannot resolve 'std/io'`；`Point as P` 不回归 | M | 已完成 |
+| S2 | 2027-02-16 ～ 02-20 | alias 全名/kind：`AliasRow` 存 target 全名与 kind；`out.puts` 还原为 `std::io::Stdout.puts` | 红测 + `out.puts` 编译/运行；静态 trait/类型别名正负例 | M | 已完成 |
+| S3 | 2027-02-23 ～ 02-27 | `CharStr` 局部推断：`CharStr cs = "..."` → `char *`；未初始化拒绝 | 红测：声明/赋值/方法/C 输出；`CharStr cs;` 固定诊断 | M | 已完成 |
+| S4 | 2027-03-02 ～ 03-04 | 边界与文档：参数/返回值/容器拒绝或泛型；spec/tutorial/CHANGELOG；ABI/goldens | `check-ast`；goldens；`grep` 无 `CharStr` C struct | M | 已完成 |
+| S5 | 2027-03-05 | 版本落点 `1.6.0`；roadmap/卡/编号账本；全量门禁 | `check-all`；seed 两轮；`g4-version` | S | 已完成 |
 
 > S1/S2 属于 LANG-59；S3/S4 属于 LANG-60。S2 的 `out.puts` 依赖 S1 的路径修复。
 > S3 只做局部变量；函数参数/返回值/容器首版拒绝，另立后续卡。
@@ -110,7 +110,7 @@ version-minor: 6
 | C4 | `CharStr` 局部推断 | `bash test/ast/p160_charstr.sh` S3 六条 | rc=0；发射 `char * cs = "some char";`；无 struct/iface/vtable |
 | C5 | `CharStr` 边界 | 同上 S4 四条 | `CharStr cs;`、参数、返回值、`Vec<CharStr>` 均固定诊断；同宿主 `Vec` 不回归 |
 | C6 | 全量回归 | `bash selfhost/check-all.sh`；`check-goldens-ast.sh`；`check-seed.sh` | 10 门全绿；goldens 33/33；seed 两轮逐字节 |
-| C7 | 版本/文档 | `CTC_VERSION`；`check-docs`；`g4-version` 手工核对 | `1.6.0` 落点四处一致（`selfhost/ct-ast/main.ct`、`README.md`、`docs/README.md`、`AGENTS.md`）；`install.sh` 默认 ref 同步；**tag 未创建（按派工指令）** |
+| C7 | 版本/文档 | `CTC_VERSION`；`check-docs`；`g4-version` 手工核对 | `1.6.0` 落点四处一致（`selfhost/ct-ast/main.ct`、`README.md`、`docs/README.md`、`AGENTS.md`）；`install.sh` 默认 ref 同步；tag `v1.6.0` → `b56b373bb` 已创建 |
 
 ### 6.3 未消解清单（收口清点）
 
@@ -118,6 +118,6 @@ version-minor: 6
 
 ### 6.4 未完成 / 偏离
 
-- **未打 `v1.6.0` tag、未 push**（派工指令明确不 tag、不 push）；收口版本位已就位，tag 由所有者执行。
+- `v1.6.0` tag 已创建（`b56b373bb`）；push 状态不在本卡声明。
 - 参数/返回值/字段/容器的 type class **泛型物化**不在本卡（§4 非目标），另立后续卡。
 - 无新增 `deviation:`。
