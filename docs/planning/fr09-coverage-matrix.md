@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 状态 | **定义中（覆盖口径冻结，行待生成）** |
+| 状态 | **已排期（TEST-33，2026-12-15 ～ 12-19）** |
 | 依据 | [TEST-28](../../issues/testing/test28-full-review-gates-conformance-goldens.md) FR-09 |
 | 源清单 | [capabilities.tsv](../capabilities.tsv)（20 项）· [diagnostics/codes.md](../diagnostics/codes.md)（当前 63 码）· [feature-examples-matrix](feature-examples-matrix.md) |
 | 目标 | 每个 implemented 能力 ≥1 positive golden；每个 active 诊断码 ≥1 negative 夹具（code + 位置） |
