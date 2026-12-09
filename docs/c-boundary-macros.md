@@ -1,74 +1,78 @@
-# Ct 的 C 边界宏使用
+# Ct 的 C 边界宏使用（推荐实践）
 
 > 中文 · 面向 shim 作者 / 包作者
 >
-> 权威关系：C 边界是否允许宏，以 [language-spec §4.66](language-spec.md#466-c-边界c-boundary-与-shimphase-65仅-ct-ast)
-> 为准；shim 作者义务见 [C Shim 契约](c-shim-contract.md)。本文只说明“宏放哪里、怎么写、为什么”。
+> **状态：推荐实践，非强制规范。** 本文不新增门禁、不改 Ct 语言、不要求统一宏风格。
+> 编译器对 `.ct` / `.h.ct` / `.m.ct` 的硬规则以
+> [language-spec §4.66](language-spec.md#466-c-边界c-boundary-与-shimphase-65仅-ct-ast) 为准；
+> shim 作者义务见 [C Shim 契约](c-shim-contract.md)。
 
-## 1. 总则
+## 1 推荐分层
 
-Ct 没有预处理器：`#include` 只按整行透传，宏由后续 C 编译器展开。  
-因此 **宏属于 C 边界，不属于 Ct 语言**。
-
-| 位置 | 宏允许性 | 用途 |
+| 层 | 推荐做法 | 说明 |
 | --- | --- | --- |
-| `<base>.shim.h` | 对象宏、函数式宏、feature-test 宏 | 给 shim 实现和消费者提供 C 声明 |
-| `<base>.shim.c` | 任意 C 宏 | shim 内部实现 |
-| `<base>.m.ct` 的 prologue | `#include`、对象式 `#define` | 映射 recipe 需要的 C 头/常量 |
-| `<base>.m.ct` 的 recipe | **不允许函数式宏** | recipe 只做一次调用 |
-| `<base>.ct` / `<base>.h.ct` | 不写 `#define` | strict 边界只允许本单元 shim 的 `#include` |
-| 普通 `.ct` | 不写宏；全大写标识符按宏透传 | 只读常量，不是稳定契约 |
+| `<base>.shim.h` | 对象宏、函数式宏、feature-test 宏 | 宏在这里由 C 编译器消费 |
+| `<base>.shim.c` | 任意 C 宏、内部 helper | 不进入 Ct 源码 |
+| Ct 源码 / `.m.ct` recipe | **只调用函数**，不直接依赖宏 | recipe 是单次调用；直接写宏会报 `a map recipe must be a single call` |
+| 公共 shim 头 | 内部宏不暴露 | 只放 Ct 侧需要的函数/opaque 类型 |
+| 普通 `.ct` / `.h.ct` | 遵循 strict 边界 | 不写 `#define`、`#include` 只允许本单元 shim |
 
-## 2. 对象宏、函数式宏、feature-test 宏
+推荐把“Ct 侧依赖”收敛到 **shim 函数 + opaque 类型**；宏作为 shim 实现细节。
+这不是强制 ABI，只是最容易维护的分层。
 
-### 对象宏
+## 2 使用建议
 
-```c
-/* csv/csv.shim.h */
-#ifndef CSV_SHIM_H
-#define CSV_SHIM_H
-
-#define CSV_MAX_FIELDS 64
-
-#endif
-```
-
-- 放在 `.shim.h`，或 `.m.ct` prologue；
-- Ct 侧若直接写 `CSV_MAX_FIELDS`，只是按“全大写像宏”透传，**不是稳定 API**；
-- 需要稳定入口时，在 shim 里提供函数：
+### 2.1 常量宏 → getter
 
 ```c
-int csv_max_fields(void) { return CSV_MAX_FIELDS; }
-```
-
-### 函数式宏
-
-```c
-/* proc/proc.shim.h */
-#ifndef PROC_SHIM_H
-#define PROC_SHIM_H
-
-#include <sys/wait.h>
-int proc_wifexited(int status);
-
+/* mmap/prot.shim.h */
+#ifndef PROT_SHIM_H
+#define PROT_SHIM_H
+int prot_read(void);
+int prot_write(void);
 #endif
 ```
 
 ```c
-/* proc/proc.shim.c */
-#include "proc.shim.h"
-
-int proc_wifexited(int status)
-{
-    return WIFEXITED(status);
-}
+/* mmap/prot.shim.c */
+#include "prot.shim.h"
+#include <sys/mman.h>
+int prot_read(void)  { return PROT_READ; }
+int prot_write(void) { return PROT_WRITE; }
 ```
 
-- 函数式宏只放在 `.shim.h` / `.shim.c`；
-- `.m.ct` recipe 不能直接 `-> WIFEXITED(status)`，因为 recipe 只做一次调用，宏可能多次求值/多语句；
-- 包一层函数，参数只求值一次。
+- 低频常量：单独 getter 即可；
+- 不要把 `PROT_READ` 直接写进 Ct 源码或 recipe；
+- getter 的返回类型要固定宽度（`int`/`uint32_t`），不要依赖平台 `long`。
 
-### feature-test 宏
+### 2.2 成组常量 → 小 struct（可选）
+
+如果一组常量总是一起传递，可考虑小 struct：
+
+```c
+typedef struct prot_flags {
+    int read;
+    int write;
+} prot_flags;
+
+prot_flags prot_default(void);
+```
+
+这是推荐选项，不是强制；单个常量用 getter 更简单。
+
+### 2.3 宏卫生
+
+| 风险 | 建议 |
+| --- | --- |
+| 宏泄漏到消费者 | 公共头只放必要宏；内部宏用 `CT_<DOMAIN>_` / `<DOMAIN>_` 前缀 |
+| 重复包含 | include guard |
+| 参数重复求值 | 函数式宏包成函数，参数先落局部变量 |
+| 与系统宏冲突 | 不重定义 `FD_*`、`WIF*`、`MIN`/`MAX` 等通用名 |
+| 内部 helper 泄漏 | shim 头末尾 `#undef` 内部 helper；不要 `#undef` 系统/feature-test 宏 |
+| 符号冲突 | 导出函数用 `<domain>_<verb>`，不占用 `ct_*`、`core_*`、`std_*`、`String_*`、`Str_*`、`Vec_*`、`Map_*` |
+| 可移植性 | feature-test 宏按平台条件设置，不把 Linux 的 `_DEFAULT_SOURCE` 带到 macOS |
+
+### 2.4 feature-test 宏顺序
 
 ```c
 #ifndef _POSIX_C_SOURCE
@@ -78,72 +82,60 @@ int proc_wifexited(int status)
 #include <sys/select.h>
 ```
 
-- 必须放在**任何系统头之前**；
+- 必须在**任何系统头之前**；
 - 放在 `.shim.h` 顶部，或 `.shim.c` 顶部；
-- `.m.ct` prologue 的 `#define` 在 shim 头之后展开，**不能**用它在 shim 头之前设置 feature-test；
-- 更好的做法是构建参数统一设置，避免每个 shim 重复。
+- `.m.ct` prologue 的 `#define` 在 shim 头之后展开，不能用来给 shim 设置 feature-test；
+- 更稳的做法是构建参数统一设置。
 
-## 3. 为什么不在 Ct 源码 / map recipe 直接用宏
+## 3 最小示例
 
-### Ct 源码
-
-- strict `.ct` / `.h.ct` 不允许 `#define`、`#include`、`extern`、`#ct-raw`；
-- 全大写宏名只是解析器启发式，不能保证它是宏还是变量；
-- 宏展开发生在 C 编译器，Ct 的类型检查看不到。
-
-### map recipe
-
-recipe 是**单次调用**：
-
-```ct
-map trait CharStr for type char * {
-    len(s) -> ct_str_len(s);
-}
-```
-
-它只能表达“把参数替换进一个 callee”，不能表达：
-
-- 宏展开成多条语句；
-- 宏对参数多次求值；
-- 宏需要临时变量；
-- 宏有 `do { ... } while (0)` 形状。
-
-所以函数式宏一律包成 shim 函数；`.m.ct` 里写函数式 `#define` 直接硬错。
-
-## 4. shim 宏的卫生
-
-| 风险 | 规则 |
-| --- | --- |
-| 宏泄漏到消费者 | shim 头会被 include 进消费者 `.c`；内部宏用 `CT_<DOMAIN>_` 或 `<DOMAIN>_` 前缀 |
-| 头文件重复包含 | 必须有 include guard（`<BASE>_SHIM_H`） |
-| 参数重复求值 | 函数式宏包进 shim 函数；参数先落局部变量 |
-| 与系统宏冲突 | 不重定义 `FD_*`、`WIF*`、`MIN`/`MAX` 等通用名；只做只读包装 |
-| 内部 helper 泄漏 | 在 shim 头末尾 `#undef` 内部 helper；不要 `#undef` 系统/feature-test 宏 |
-| 符号前缀 | 导出函数用 `<domain>_<verb>`；不得占用 `ct_*`、`_ct_*`、`core_*`、`std_*`、`String_*`、`Str_*`、`Vec_*`、`Map_*`、`*_iface`、`*_vtbl` |
-| 跨平台 | feature-test 宏按目标平台条件写；不要把 Linux 的 `_DEFAULT_SOURCE` 带到 macOS |
-
-## 5. 两个最小示例
-
-### 常量宏
+### 3.1 对象宏：`PROT_READ`
 
 ```c
-/* csv/csv.shim.h */
-#ifndef CSV_SHIM_H
-#define CSV_SHIM_H
-#define CSV_MAX_FIELDS 64
-int csv_max_fields(void);
+/* mmap/prot.shim.h */
+#ifndef PROT_SHIM_H
+#define PROT_SHIM_H
+int prot_read(void);
 #endif
 ```
 
 ```c
-/* csv/csv.shim.c */
-#include "csv.shim.h"
-int csv_max_fields(void) { return CSV_MAX_FIELDS; }
+/* mmap/prot.shim.c */
+#include "prot.shim.h"
+#include <sys/mman.h>
+int prot_read(void) { return PROT_READ; }
 ```
 
-Ct 侧调用 `csv_max_fields()`，不直接依赖 `CSV_MAX_FIELDS`。
+Ct 侧：
 
-### 函数式宏：`FD_SET`
+```ct
+int flags = prot_read();
+```
+
+不推荐：
+
+```ct
+int flags = PROT_READ;   /* 依赖全大写宏透传，不是稳定接口 */
+```
+
+### 3.2 函数式宏：`WIFEXITED`
+
+```c
+/* proc/proc.shim.h */
+#ifndef PROC_SHIM_H
+#define PROC_SHIM_H
+#include <sys/wait.h>
+int proc_wifexited(int status);
+#endif
+```
+
+```c
+/* proc/proc.shim.c */
+#include "proc.shim.h"
+int proc_wifexited(int status) { return WIFEXITED(status); }
+```
+
+### 3.3 函数式宏：`FD_SET`
 
 ```c
 /* posix/select.shim.h */
@@ -162,18 +154,35 @@ int select_add(int fd, fd_set *set) { FD_SET(fd, set); return 0; }
 int select_has(int fd, fd_set *set) { return FD_ISSET(fd, set) != 0; }
 ```
 
-`FD_SET` / `FD_ISSET` 在 shim 内展开；Ct 侧只看到普通函数。
+`FD_SET` / `FD_ISSET` 只出现在 shim；Ct 侧调用函数。
 
-## 6. shim 函数是唯一稳定契约面吗
+### 3.4 不推荐：map recipe 直接引用宏
 
-**建议是。**
+```ct
+map trait Mmap for type char * {
+    flags(s) -> PROT_READ;
+}
+```
 
-- Ct 侧只依赖 `.shim.h` 里的函数声明与 opaque 类型；
-- 宏、常量、内部 helper 都是 shim 实现细节；
-- 若常量必须给 Ct 侧使用，导出 `ct_*_limit()`/`domain_*_limit()` 函数，或 `pub type` 别名；
-- 全大写宏直传只作为临时逃生舱，不写进公共 API 文档；
-- shim 函数变化按 C Shim 契约的 ABI 版本规则处理，不把宏值当 ABI。
+这不满足 recipe 的“单次调用”形状；应改成：
+
+```ct
+map trait Mmap for type char * {
+    flags(s) -> prot_read();
+}
+```
+
+## 4 边界
+
+- **不设宏风格门禁**：本文不要求 getter、struct 或宏前缀的固定组合；
+- **消费端自行决定**：单个 getter、成组 struct、内部宏都可以；
+- **只对正确性、ABI、可移植性提要求**：
+  - 跨边界整数用固定宽度；
+  - shim 头可被 C99 单独包含；
+  - 不占用 Ct 保留符号；
+  - 宏不是 ABI；Ct 侧依赖 shim 函数/opaque 类型。
+- **不新增宏直连能力**：纯常量仍通过 shim getter/struct；不为宏改语言。
 
 一句话：
 
-> **宏可以在 shim 里用，但 Ct 侧只认 shim 函数；函数式宏一律包函数，feature-test 宏放在所有系统头之前。**
+> **宏在 shim 里自由用；Ct 侧只调用函数；宏的风格不设门禁，只有正确性/ABI/可移植性要求。**
