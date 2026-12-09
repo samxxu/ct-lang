@@ -448,6 +448,7 @@ struct grammar_ExprPostfixParseOps_iface {
 struct grammar_ExprQualArgsOps_vtbl {
     int (*parse_args)(void *);
     int (*parse_qual_path)(void *, const char *, const char * *, const char * *, const char * *, int *);
+    int (*pp_static_call)(void *, const char *, const char *, const char *, int, int, int);
 };
 struct grammar_ExprQualArgsOps_iface {
     void *self;

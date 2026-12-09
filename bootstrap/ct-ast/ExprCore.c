@@ -408,15 +408,15 @@ struct grammar_TypeSpelling * ct_grammar_expr_type_spelling(struct grammar_ct_Ex
 struct grammar_CallSite * ct_grammar_expr_call_site(struct grammar_ct_ExprCallCheck *);
 struct grammar_PrecedenceChain * ct_grammar_expr_prec(struct grammar_Expr *);
 
-/* selfhost/ct-ast/grammar/ExprCore.h.ct:662 */
+/* selfhost/ct-ast/grammar/ExprCore.h.ct:672 */
 struct grammar_TypeSpelling * ct_grammar_expr_type_spelling(struct grammar_ct_ExprTypeParse * self) {
     return (&self->spelling);
 }
-/* selfhost/ct-ast/grammar/ExprCore.h.ct:667 */
+/* selfhost/ct-ast/grammar/ExprCore.h.ct:677 */
 struct grammar_CallSite * ct_grammar_expr_call_site(struct grammar_ct_ExprCallCheck * self) {
     return (&self->site);
 }
-/* selfhost/ct-ast/grammar/ExprCore.h.ct:672 */
+/* selfhost/ct-ast/grammar/ExprCore.h.ct:682 */
 struct grammar_PrecedenceChain * ct_grammar_expr_prec(struct grammar_Expr * self) {
     return (&self->prec);
 }

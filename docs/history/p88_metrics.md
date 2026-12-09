@@ -8,7 +8,10 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1737 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=165065 io_cap=4096
+     emitted_before=49115 emitted_after=165209 io_cap=4096
+     (v1-PH-5 S1a/S1b 后复测：发射 C 165065 -> 165209（+144：静态调用
+      `pp_static_call` 构造器、form 6 / 3 段宿分流、非 pub struct 的
+      pub 方法原型与指针规则）；切片清单仍为 76，seed 两轮不变)
      (SH-151 修复后复测：发射 C 164978 -> 165065（+87：Result / Box 静态
       泛型工厂的入口 retain / 出口 release 与 owning 实参临时；四类载荷
       leaks 0，95 用户语料、33 goldens、seed 两轮不变，切片清单仍为 76）
