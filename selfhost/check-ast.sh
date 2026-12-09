@@ -344,6 +344,19 @@ else
 fi
 
 echo
+echo "== v1-PH-5 S2: the examples use the `::` static-call form =="
+# The phase hard-cuts `Type.name(...)`; the scan strips comments and string
+# literals, and `tools/migration_scan.py` keeps the frozen documents out of
+# the docs scope by path.  S2a starts with examples; S2b/S2c widen the scope
+# as their sources migrate.
+if python3 tools/migration_scan.py --dot --scope examples; then
+    ok "examples use Type::name"
+else
+    bad "examples still use Type.name" \
+        "$(python3 tools/migration_scan.py --dot --scope examples | head -3 | tr '\n' ' ')"
+fi
+
+echo
 echo "== the AST compiler's own sources carry no raw blocks (17.3) =="
 # ct-ast is built by L2, which does not know `#ct-raw`; a marker line here
 # would break the bootstrap chain, so the marker is banned from this tree.

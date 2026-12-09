@@ -1,0 +1,13 @@
+$ python3 tools/migration_scan.py --dot --scope examples
+examples/38_ecosystem_reuse/src/main.ct:25: Counter.make(
+examples/55_c_boundary_shim/src/main.ct:14: lib::Io.clear(
+examples/55_c_boundary_shim/src/main.ct:15: lib::Io.err(
+examples/55_c_boundary_shim/src/main.ct:16: lib::Io.next(
+examples/72_u16_strings/prog.ct:7: U16String.from_utf8(
+examples/72_u16_strings/prog.ct:9: U16String.from_utf8(
+examples/tour/07_map_namespace/static/main.ct:7: sys::Clock.ticks(
+examples/tour/07_map_namespace/static/main.ct:8: sys::Clock.ticks(
+examples/tour/08_shim/compiled_source/main.ct:7: tick::Ticker.bump(
+examples/tour/08_shim/compiled_source/main.ct:8: tick::Ticker.bump(
+migration_scan: 10 finding(s)
+rc=1
