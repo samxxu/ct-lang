@@ -69,7 +69,7 @@ int dims_depth(const char *dims)
 int hoist_ctype(int n, char *out, int cap, int *depth)
 {
     struct Expr *ex;
-    ex = grammar::expr_get();
+    ex = grammar::Expr::get();
     return ex->slices.static_type->static_ctype(n, out, cap, depth, 0);
 }
 

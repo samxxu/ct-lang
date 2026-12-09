@@ -129,20 +129,17 @@ namespace grammar;
 #define CI_INFER    7
 #define CI_MAX_CAND 64
 
-static int ci_param_count(struct Expr *self, int m)
-{
+
+impl Expr {
+pub int ci_param_count( int m){
     int p, n = 0;
 
     for (p = (*self->wire.arena->node(m)).a; p > 0; p = (*self->wire.arena->node(p)).next) n++;
     return n;
 }
 
-/* Substitute one declared type through the instance's concrete arguments
-   (the same binding `impl_inst_bind` / `ct_method_bind` use). A non-generic
-   block or a spelling that names no parameter comes back unchanged. */
-static const char *ci_subst_type(struct Expr *self, const char *bty, int row,
-                                 const char *type)
-{
+pub const char *ci_subst_type( const char *bty, int row,
+                                 const char *type){
     const char *base, *pt;
     int inst, nimpls, nins, j, k;
     struct StructImpl *im;
@@ -174,11 +171,8 @@ static const char *ci_subst_type(struct Expr *self, const char *bty, int row,
     return pt;
 }
 
-/* The declared parameter spelling of candidate `m`, at position `pi`, after
-   the instance substitution. NULL when the method has fewer parameters. */
-static const char *ci_param_type(struct Expr *self, const char *bty, int m,
-                                 int row, int pi)
-{
+pub const char *ci_param_type( const char *bty, int m,
+                                 int row, int pi){
     int p, k;
 
     p = (*self->wire.arena->node(m)).a;
@@ -188,11 +182,10 @@ static const char *ci_param_type(struct Expr *self, const char *bty, int m,
         k++;
     }
     if (p <= 0) return (const char *)0;
-    return ci_subst_type(self, bty, row, (*self->wire.arena->node(p)).text);
+    return (self)->ci_subst_type( bty, row, (*self->wire.arena->node(p)).text);
 }
 
-static int ci_is_private(struct Expr *self, int m, int inode)
-{
+pub int ci_is_private( int m, int inode){
     const char *owner;
 
     if ((*self->wire.arena->node(m)).d == 1) return 0;
@@ -201,13 +194,8 @@ static int ci_is_private(struct Expr *self, int m, int inode)
     return strcmp(owner, ps_path()) != 0;
 }
 
-/* The same-name inherent candidates of `bty`, in declaration order. A generic
-   receiver contributes the most specific matching block that declares the
-   name (the `inst_inherent_method` rule); a plain struct / ADT has one
-   inherent N_IMPL node, found by its receiver spelling. */
-static int ci_collect(struct Expr *self, const char *bty, const char *name,
-                      int *om, int *orow, int *onode, int cap)
-{
+pub int ci_collect( const char *bty, const char *name,
+                      int *om, int *orow, int *onode, int cap){
     const char *base;
     int inst, nimpls, ii, m, ni, n = 0, best = -1, bestscore = -1;
     struct StructImpl *im;
@@ -276,12 +264,9 @@ static int ci_collect(struct Expr *self, const char *bty, const char *name,
     return n;
 }
 
-/* D-028 §1.1: name + arity + non-static + the key's static type. Returns a
-   CI_* code; on CI_OK the chosen method / impl row / impl node are stored. */
-static int ci_probe(struct Expr *self, const char *bty, const char *name,
+pub int ci_probe( const char *bty, const char *name,
                     int want, int idx_node, int writable,
-                    int *out_m, int *out_row, int *out_node)
-{
+                    int *out_m, int *out_row, int *out_node){
     int om[CI_MAX_CAND], orow[CI_MAX_CAND], onode[CI_MAX_CAND];
     int cand[CI_MAX_CAND];
     int n, i, nonstatic = 0, arity = 0, priv = 0, matches = 0, zero = 0;
@@ -291,16 +276,16 @@ static int ci_probe(struct Expr *self, const char *bty, const char *name,
     *out_m = -1;
     *out_row = -1;
     *out_node = -1;
-    n = ci_collect(self, bty, name, om, orow, onode, CI_MAX_CAND);
+    n = (self)->ci_collect( bty, name, om, orow, onode, CI_MAX_CAND);
     if (n == 0) return CI_NONAME;
     if (n > CI_MAX_CAND) return CI_AMBIG;
     for (i = 0; i < n; i++)
-        if (ci_is_private(self, om[i], onode[i])) priv = 1;
+        if ((self)->ci_is_private( om[i], onode[i])) priv = 1;
     if (priv) return CI_PRIVATE;
     for (i = 0; i < n; i++) {
         if ((*self->wire.arena->node(om[i])).c) continue;
         nonstatic++;
-        if (ci_param_count(self, om[i]) != want) continue;
+        if ((self)->ci_param_count( om[i]) != want) continue;
         if (arity < CI_MAX_CAND) cand[arity] = i;
         arity++;
     }
@@ -317,7 +302,7 @@ static int ci_probe(struct Expr *self, const char *bty, const char *name,
     ak = symbols::type_key_text_low(actual);
     if (!ak) return CI_INFER;
     for (i = 0; i < arity && i < CI_MAX_CAND; i++) {
-        const char *pt = ci_param_type(self, bty, om[cand[i]],
+        const char *pt = (self)->ci_param_type( bty, om[cand[i]],
                                        orow[cand[i]], 0);
         const char *pk;
         if (!pt || !pt[0]) continue;
@@ -333,11 +318,8 @@ static int ci_probe(struct Expr *self, const char *bty, const char *name,
     return CI_OK;
 }
 
-/* `'int get(char *)'`: the candidate signature the no-match / ambiguous text
-   lists. Declared types are shown after the instance substitution. */
-static const char *ci_signature_text(struct Expr *self, const char *bty,
-                                     int m, int row)
-{
+pub const char *ci_signature_text( const char *bty,
+                                     int m, int row){
     const char *ret, *pt;
     int pi, n;
     char *buf = 0;
@@ -345,16 +327,16 @@ static const char *ci_signature_text(struct Expr *self, const char *bty,
     const char *out;
 
     ret = (*self->wire.arena->node(m)).text[0] ? (*self->wire.arena->node(m)).text : "void";
-    ret = ci_subst_type(self, bty, row, ret);
+    ret = (self)->ci_subst_type( bty, row, ret);
     if (!ret) return (const char *)0;
     if (source::ct_text_init(&buf, &cap, 64) != 0) return (const char *)0;
     /* C declarator spacing: `char *get(...)`, `int get(...)`. */
     if (source::ct_text_printf(
             &buf, &cap, strchr(ret, '*') ? "%s%s(" : "%s %s(",
             ret, (*self->wire.arena->node(m)).text2) != 0) goto fail;
-    n = ci_param_count(self, m);
+    n = (self)->ci_param_count( m);
     for (pi = 0; pi < n; pi++) {
-        pt = ci_param_type(self, bty, m, row, pi);
+        pt = (self)->ci_param_type( bty, m, row, pi);
         if (!pt) goto fail;
         if (pi > 0 && source::ct_text_cat(&buf, &cap, ", ") != 0) goto fail;
         if (source::ct_text_cat(&buf, &cap, pt) != 0) goto fail;
@@ -368,13 +350,9 @@ fail:
     return (const char *)0;
 }
 
-/* The candidate list, quoted and comma-joined. `only_matching` keeps just the
-   rows whose key equals the actual (the ambiguous case); otherwise every
-   arity-fitting non-static row is listed. */
-static const char *ci_candidates_text(struct Expr *self, const char *bty,
+pub const char *ci_candidates_text( const char *bty,
                                       const char *name, int want,
-                                      int only_matching, int idx_node)
-{
+                                      int only_matching, int idx_node){
     int om[CI_MAX_CAND], orow[CI_MAX_CAND], onode[CI_MAX_CAND];
     int n, i, no = 0, zero = 0;
     const char *actual = 0, *ak = 0, *sig;
@@ -386,20 +364,20 @@ static const char *ci_candidates_text(struct Expr *self, const char *bty,
         actual = grammar::chk_type_text(idx_node, &zero);
         if (actual && actual[0]) ak = symbols::type_key_text_low(actual);
     }
-    n = ci_collect(self, bty, name, om, orow, onode, CI_MAX_CAND);
+    n = (self)->ci_collect( bty, name, om, orow, onode, CI_MAX_CAND);
     if (source::ct_text_init(&buf, &cap, 64) != 0) return (const char *)0;
     for (i = 0; i < n && i < CI_MAX_CAND; i++) {
         const char *pt, *pk;
         if ((*self->wire.arena->node(om[i])).c) continue;
-        if (ci_param_count(self, om[i]) != want) continue;
+        if ((self)->ci_param_count( om[i]) != want) continue;
         if (only_matching) {
             if (!ak) continue;
-            pt = ci_param_type(self, bty, om[i], orow[i], 0);
+            pt = (self)->ci_param_type( bty, om[i], orow[i], 0);
             if (!pt || !pt[0]) continue;
             pk = symbols::type_key_text_low(pt);
             if (!pk || strcmp(pk, ak) != 0) continue;
         }
-        sig = ci_signature_text(self, bty, om[i], orow[i]);
+        sig = (self)->ci_signature_text( bty, om[i], orow[i]);
         if (!sig) goto fail;
         if (no > 0 && source::ct_text_cat(&buf, &cap, ", ") != 0) goto fail;
         if (source::ct_text_cat(&buf, &cap, "'") != 0) goto fail;
@@ -415,10 +393,9 @@ fail:
     return (const char *)0;
 }
 
-static int ci_emit_failure(struct Expr *self, int code, const char *bty,
+pub int ci_emit_failure( int code, const char *bty,
                            const char *name, int want, int writable,
-                           int idx_node, struct Pos srcpos)
-{
+                           int idx_node, struct Pos srcpos){
     const char *label, *msg, *cands, *actual;
     const char *path = ps_path();
     int zero = 0;
@@ -452,7 +429,7 @@ static int ci_emit_failure(struct Expr *self, int code, const char *bty,
             "type '%s' has no subscript: cannot infer the subscript type; bind it to a local first",
             label);
     } else if (code == CI_NOMATCH || code == CI_AMBIG) {
-        cands = ci_candidates_text(self, bty, name, want,
+        cands = (self)->ci_candidates_text( bty, name, want,
                                    code == CI_AMBIG, idx_node);
         if (!cands) return (self->wire.sup)->ps_fail( "out of memory");
         if (code == CI_AMBIG) {
@@ -485,29 +462,7 @@ static int ci_emit_failure(struct Expr *self, int code, const char *bty,
     return diag::ct_sem_error(srcpos, msg, path);
 }
 
-
-/* LANG-31 / D-031: the constant-key fold. A built-in handle's fields are
-   implementation detail (`.ptr` / `.h` / `tag` / `u`), so a literal key must
-   never bypass the dedicated member rules for them. Plain user structs are
-   the whole scope. */
-static int ckf_builtin_base(const char *base)
-{
-    if (strcmp(base, "Str") == 0 || strcmp(base, "String") == 0
-        || strcmp(base, "U16Str") == 0 || strcmp(base, "U16String") == 0
-        || strcmp(base, "ct_buf") == 0 || strcmp(base, "ct_Box_hdr") == 0)
-        return 1;
-    if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
-        || strncmp(base, "Box_", 4) == 0 || strncmp(base, "Option_", 7) == 0
-        || strncmp(base, "Result_", 7) == 0)
-        return 1;
-    return 0;
-}
-
-/* 1 for an ADT (enum-with-payload), generic or not. An ADT's C fields are the
-   `tag` + `u` layout, not the payload names the user writes in a pattern; a
-   constant key must not reach them. */
-static int ckf_is_adt(struct Expr *self, const char *base)
-{
+pub int ckf_is_adt( const char *base){
     int ti, ii, ni, nti, tr;
     struct StructInst *ins;
     struct StructTmpl *tps;
@@ -524,12 +479,7 @@ static int ckf_is_adt(struct Expr *self, const char *base)
     return tps && tr >= 0 && tr < nti && tps[tr].is_adt;
 }
 
-/* D52-4's "traceable to a variable or a field chain" receiver test, read
-   side: a field access never takes an address and needs no temporary, so the
-   accepted roots are the places (variable / element / deref), not call
-   results. */
-static int ckf_receiver_ok(struct Expr *self, int n)
-{
+pub int ckf_receiver_ok( int n){
     int k, guard = 0;
 
     while (n >= 0 && n < self->wire.arena->nnode() && guard++ < 64) {
@@ -544,9 +494,7 @@ static int ckf_receiver_ok(struct Expr *self, int n)
     return 0;
 }
 
-/* The field-name candidate list, quoted and comma-joined. 0 only on OOM. */
-static const char *ckf_candidates_text(struct Expr *self, int si)
-{
+pub const char *ckf_candidates_text( int si){
     char *buf = 0;
     int cap = 0, i, nf;
     const char *out;
@@ -568,6 +516,73 @@ fail:
     source::ct_text_free(&buf, &cap);
     return (const char *)0;
 }
+}
+
+
+
+/* Substitute one declared type through the instance's concrete arguments
+   (the same binding `impl_inst_bind` / `ct_method_bind` use). A non-generic
+   block or a spelling that names no parameter comes back unchanged. */
+
+
+/* The declared parameter spelling of candidate `m`, at position `pi`, after
+   the instance substitution. NULL when the method has fewer parameters. */
+
+
+
+
+/* The same-name inherent candidates of `bty`, in declaration order. A generic
+   receiver contributes the most specific matching block that declares the
+   name (the `inst_inherent_method` rule); a plain struct / ADT has one
+   inherent N_IMPL node, found by its receiver spelling. */
+
+
+/* D-028 §1.1: name + arity + non-static + the key's static type. Returns a
+   CI_* code; on CI_OK the chosen method / impl row / impl node are stored. */
+
+
+/* `'int get(char *)'`: the candidate signature the no-match / ambiguous text
+   lists. Declared types are shown after the instance substitution. */
+
+
+/* The candidate list, quoted and comma-joined. `only_matching` keeps just the
+   rows whose key equals the actual (the ambiguous case); otherwise every
+   arity-fitting non-static row is listed. */
+
+
+
+
+
+/* LANG-31 / D-031: the constant-key fold. A built-in handle's fields are
+   implementation detail (`.ptr` / `.h` / `tag` / `u`), so a literal key must
+   never bypass the dedicated member rules for them. Plain user structs are
+   the whole scope. */
+static int ckf_builtin_base(const char *base)
+{
+    if (strcmp(base, "Str") == 0 || strcmp(base, "String") == 0
+        || strcmp(base, "U16Str") == 0 || strcmp(base, "U16String") == 0
+        || strcmp(base, "ct_buf") == 0 || strcmp(base, "ct_Box_hdr") == 0)
+        return 1;
+    if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
+        || strncmp(base, "Box_", 4) == 0 || strncmp(base, "Option_", 7) == 0
+        || strncmp(base, "Result_", 7) == 0)
+        return 1;
+    return 0;
+}
+
+/* 1 for an ADT (enum-with-payload), generic or not. An ADT's C fields are the
+   `tag` + `u` layout, not the payload names the user writes in a pattern; a
+   constant key must not reach them. */
+
+
+/* D52-4's "traceable to a variable or a field chain" receiver test, read
+   side: a field access never takes an address and needs no temporary, so the
+   accepted roots are the places (variable / element / deref), not call
+   results. */
+
+
+/* The field-name candidate list, quoted and comma-joined. 0 only on OOM. */
+
 
 
 /* R3-1: the one host instance. File scope so the emitter writes the
@@ -628,7 +643,7 @@ impl ExprSubscript for ct_ExprSubscript {
     {
         int m, row, inode, code;
 
-        code = ci_probe(self->e, bty, name, want, idx_node, writable,
+        code = (self->e)->ci_probe( bty, name, want, idx_node, writable,
                         &m, &row, &inode);
         if (code != CI_OK && defer) {
             /* The key does not fit the read side, but the sugar is about to be
@@ -645,7 +660,7 @@ impl ExprSubscript for ct_ExprSubscript {
                 (*self->e->wire.arena->node(call_node)).suffix = suf;
             return m;
         }
-        return ci_emit_failure(self->e, code, bty, name, want, writable,
+        return (self->e)->ci_emit_failure( code, bty, name, want, writable,
                                idx_node, srcpos);
     }
 
@@ -788,7 +803,7 @@ oom:
         if (e < 0 || e >= self->e->wire.arena->nnode()) return (self->e->wire.sup)->ps_fail( "a subscript node is missing");
         bty = (*self->e->wire.arena->node(e)).text;
         idx = (*self->e->wire.arena->node(e)).b;
-        code = ci_probe(self->e, bty, "set", 2, idx, 1, &m, &row, &inode);
+        code = (self->e)->ci_probe( bty, "set", 2, idx, 1, &m, &row, &inode);
         if (code == CI_OK) {
             suf = self->e->slices.subscript->custom_index_suffix(bty, m, row, inode);
             if (!suf) return (self->e->wire.sup)->ps_fail( "out of memory");
@@ -797,7 +812,7 @@ oom:
         }
         /* A read-only type whose `get` answers a pointer is written through
            the returned storage: `x[k] = v` becomes `*x[k] = v`. */
-        g = ci_probe(self->e, bty, "get", 1, idx, 0, &m, &grow, &gnode);
+        g = (self->e)->ci_probe( bty, "get", 1, idx, 0, &m, &grow, &gnode);
         if (g == CI_OK && (*self->e->wire.arena->node(m)).text[0]
             && strchr((*self->e->wire.arena->node(m)).text, '*')) {
             suf = self->e->slices.subscript->custom_index_suffix(bty, m, grow, gnode);
@@ -807,7 +822,7 @@ oom:
         }
         /* The set-side probe owns the wording: no set at all stays L52-2,
            a set whose key type differs is the new no-match text. */
-        return ci_emit_failure(self->e, code, bty, "set", 2, 1, idx, srcpos);
+        return (self->e)->ci_emit_failure( code, bty, "set", 2, 1, idx, srcpos);
     }
 
     /* D-028 §1.3: the C-symbol suffix for the chosen method. The first
@@ -826,8 +841,8 @@ oom:
         pos = ps_ct_overload_pos(node, m);
         if (pos <= 0) return "";
         if (source::ct_text_init(&buf, &cap, 32) != 0) return (const char *)0;
-        for (pi = 0; pi < ci_param_count(self->e, m); pi++) {
-            const char *pt = ci_param_type(self->e, bty, m, row, pi);
+        for (pi = 0; pi < (self->e)->ci_param_count( m); pi++) {
+            const char *pt = (self->e)->ci_param_type( bty, m, row, pi);
             const char *ek = ps_ct_overload_key_text(pt);
             if (!ek) goto fail;
             if (source::ct_text_cat(&buf, &cap, "$") != 0) goto fail;
@@ -872,7 +887,7 @@ fail:
         fname = source::ct_intern_len(lit + 1, (int)n - 2);
         if (!fname) return (self->e->wire.sup)->ps_fail( "out of memory");
         if (!fname[0]) return 0;
-        if (!ckf_receiver_ok(self->e, recv)) return 0;
+        if (!(self->e)->ckf_receiver_ok( recv)) return 0;
         base = bty;
         if (strncmp(base, "struct ", 7) == 0) base += 7;
         else if (strncmp(base, "union ", 6) == 0) base += 6;
@@ -891,7 +906,7 @@ fail:
         /* A forward declaration has no field rows yet; leave it to the
            existing L52-1 wording instead of inventing a field list. */
         if (!w11_adt_172->struct_at(si)->defined) return 0;
-        if (ckf_is_adt(self->e, base)) return 0;
+        if ((self->e)->ckf_is_adt( base)) return 0;
         fi = -1;
         for (i = 0; i < w11_adt_172->struct_at(si)->nfields; i++)
             if (strcmp(w11_adt_172->struct_field_at(si, i)->name, fname) == 0) {
@@ -901,7 +916,7 @@ fail:
         /* Probe without emitting: only a matching, visible, instance `get`
            competes with the field. Private / static / wrong-key / missing
            `get` leaves the field as the only answer. */
-        code = ci_probe(self->e, bty, "get", 1, idx, 0, &m, &row, &node);
+        code = (self->e)->ci_probe( bty, "get", 1, idx, 0, &m, &row, &node);
         if (fi >= 0) {
             if (code == CI_OK || code == CI_AMBIG) {
                 label = self->e->slices.subscript->custom_index_label_text(bty);
@@ -929,7 +944,7 @@ fail:
         label = self->e->slices.subscript->custom_index_label_text(bty);
         if (!label) return (self->e->wire.sup)->ps_fail( "out of memory");
         if (w11_adt_172->struct_at(si)->nfields > 0) {
-            const char *cands = ckf_candidates_text(self->e, si);
+            const char *cands = (self->e)->ckf_candidates_text( si);
             if (!cands) return (self->e->wire.sup)->ps_fail( "out of memory");
             msg = source::ct_scratch_fmt(
                 "type '%s' has no field '%s': candidates are %s",

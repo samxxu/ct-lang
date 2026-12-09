@@ -92,7 +92,7 @@ impl EmitterTryOps for Emitter {
         int i;
 
         (void)self;
-        ex = grammar::expr_get();
+        ex = grammar::Expr::get();
         for (i = 0; i < ex->slices.types->ntry_cleanup; i++)
             if (ex->slices.types->try_cleanup_node[i] == n) return ex->slices.types->try_cleanup_head[i];
         return -1;

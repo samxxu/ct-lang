@@ -128,8 +128,9 @@ namespace grammar;
    formatted into the caller's 160-byte row and compared `arg_class`'s bases
    from 160-byte copies, so a 2000-byte argument type was cut before the
    class test. 0 compatible / 1 warning / 2 hard error, as before. */
-pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int mi, const char **out)
-{
+
+impl Expr {
+pub int argtype_mismatch_text( int args, int fi, int ti, int mi, const char **out){
     const char *at = "";
     const char *fb, *ab;
     const char *ft;
@@ -206,6 +207,9 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
     }
     return 0;
 }
+}
+
+
 
 
 /* R3-1: the one host instance. File scope so the emitter writes the
@@ -251,7 +255,7 @@ impl ExprCallCheck for ct_ExprCallCheck {
     int argtype_mismatch(int args, int fi, int ti, int mi, char *msg, int cap)
     {
         const char *m = "";
-        int r = argtype_mismatch_text(self->e, args, fi, ti, mi, &m);
+        int r = (self->e)->argtype_mismatch_text( args, fi, ti, mi, &m);
         if (msg) snprintf(msg, (size_t)cap, "%s", m);
         return r;
     }
@@ -261,7 +265,7 @@ impl ExprCallCheck for ct_ExprCallCheck {
         const char *msg = "";
         int r;
 
-        r = argtype_mismatch_text(self->e, args, fi, ti, mi, &msg);
+        r = (self->e)->argtype_mismatch_text( args, fi, ti, mi, &msg);
         if (r == 2) {
             /* LANG-14: a struct on either side cannot be converted by C, so
                this is a hard error with the same wording the static-recipe
@@ -283,7 +287,7 @@ impl ExprCallCheck for ct_ExprCallCheck {
     {
         const char *msg = "";
 
-        if (!argtype_mismatch_text(self->e, args, -1, ti, mi, &msg))
+        if (!(self->e)->argtype_mismatch_text( args, -1, ti, mi, &msg))
             return 0;
         /* SH-115: hard at every level -- the recipe may splice the actual into
            the generated call and cc will not necessarily reject it. */
@@ -358,7 +362,7 @@ impl ExprRecvMut for ct_ExprCallCheck {
 impl ExprBinding for ct_ExprCallCheck {
     int binding_convert(int expr, const char *target, struct Pos srcpos)
     {
-        return bind_conv_site(self->e, expr, target, srcpos);
+        return (self->e)->bind_conv_site( expr, target, srcpos);
     }
 }
 

@@ -1198,7 +1198,7 @@ void ct_mapbuild_bind(void *lex, void *sup, void *sym, void *maps, int *nmaps, i
     g_mapbuild.lex = (struct Lexer *)lex;
     g_mapbuild.stream = lex::TokenStream::new((struct Lexer *)lex);
     g_mapbuild.sup = (struct ParseSupport *)sup;
-    g_mapbuild.ex = grammar::expr_get();
+    g_mapbuild.ex = grammar::Expr::get();
     g_mapbuild.sym = (struct Symbols *)sym;
     g_mapbuild.maps = (struct MapTable **)maps;
     g_mapbuild.nmaps = nmaps;

@@ -669,6 +669,13 @@ pub struct Expr {
 /* R4-4: the three grammar records. A consumer asks for the record instead of
    reaching a host field, so `parse_type` / call checking / `parse_expr` each
    have one owner for their state. */
+
+impl Expr {
+pub struct PrecedenceChain *expr_prec(){
+    return &self->prec;
+}
+}
+
 pub struct TypeSpelling *expr_type_spelling(struct ct_ExprTypeParse *self)
 {
     return &self->spelling;
@@ -679,7 +686,4 @@ pub struct CallSite *expr_call_site(struct ct_ExprCallCheck *self)
     return &self->site;
 }
 
-pub struct PrecedenceChain *expr_prec(struct Expr *self)
-{
-    return &self->prec;
-}
+

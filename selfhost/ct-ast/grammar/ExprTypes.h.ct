@@ -121,8 +121,9 @@ namespace grammar;
    carried no state; the role's state belongs to the companion and
    the shared host, not to a second namespace type. */
 
-pub int closure_match(struct Expr *self, int ci, const char *host, int skip_env, int set_ret)
-{
+
+impl Expr {
+pub int closure_match( int ci, const char *host, int skip_env, int set_ret){
     struct Closure *c = &symbols::sym_scope(self->wire.sym)->closures[ci];
     const char *ret;
     const char *plist;
@@ -193,8 +194,7 @@ pub int closure_match(struct Expr *self, int ci, const char *host, int skip_env,
     return 0;
 }
 
-pub const char *str_handle_value_text(struct Expr *self, int e)
-{
+pub const char *str_handle_value_text( int e){
     const char *ty = "";
     const char *p;
     size_t n;
@@ -216,13 +216,12 @@ pub const char *str_handle_value_text(struct Expr *self, int e)
     return (const char *)0;
 }
 
-pub int str_handle_value(struct Expr *self, int e, char *base, int cap)
-{
+pub int str_handle_value( int e, char *base, int cap){
     const char *t;
 
     if (base != 0 && cap > 0) base[0] = 0;
     if (e < 0 || base == 0 || cap < 2) return 0;
-    t = str_handle_value_text(self, e);
+    t = (self)->str_handle_value_text( e);
     if (!t) return 0;
     if (snprintf(base, (size_t)cap, "%s", t) >= cap) {
         base[0] = 0;
@@ -231,14 +230,22 @@ pub int str_handle_value(struct Expr *self, int e, char *base, int cap)
     return 1;
 }
 
-pub const char *chk_type_static_text(struct Expr *self, int n)
-{
+pub const char *chk_type_static_text( int n){
     int ad;
     const char *t = self->slices.static_type->static_ctype_text(n, &ad, 0);
 
     if (!t || ad != 0) return (const char *)0;
     return t;
 }
+}
+
+
+
+
+
+
+
+
 
 
 /* R3-1: the one host instance. File scope so the emitter writes the
@@ -535,7 +542,7 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
             NodeKind.NK_BLOCK() => { return (const char *)0; }
             NodeKind.NK_RET() => { return (const char *)0; }
             NodeKind.NK_EXPR() => { return (const char *)0; }
-            NodeKind.NK_CALL() => { return chk_type_static_text(self->e, n); }
+            NodeKind.NK_CALL() => { return (self->e)->chk_type_static_text( n); }
             NodeKind.NK_NUM() => {
             /* D32-5: every arithmetic spelling is one class, so the literal
                stays `int` whatever its suffix. `is_zero` is the null pointer
@@ -552,7 +559,7 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
             return ast::strpool_at( (int)(*self->e->wire.arena->node(n)).num)[0] == '\''
                    ? "int" : "char *";
             }
-            NodeKind.NK_VAR() => { return chk_type_static_text(self->e, n); }
+            NodeKind.NK_VAR() => { return (self->e)->chk_type_static_text( n); }
             NodeKind.NK_BIN() => {
 {
             int op = (int)(*self->e->wire.arena->node(n)).aux;
@@ -600,13 +607,13 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
             NodeKind.NK_TYPEDEF() => { return (const char *)0; }
             NodeKind.NK_GLOBAL() => { return (const char *)0; }
             NodeKind.NK_FIELD() => { return (const char *)0; }
-            NodeKind.NK_MEMBER() => { return chk_type_static_text(self->e, n); }
-            NodeKind.NK_ARROW() => { return chk_type_static_text(self->e, n); }
-            NodeKind.NK_INDEX() => { return chk_type_static_text(self->e, n); }
-            NodeKind.NK_ADDR() => { return chk_type_static_text(self->e, n); }
-            NodeKind.NK_DEREF() => { return chk_type_static_text(self->e, n); }
+            NodeKind.NK_MEMBER() => { return (self->e)->chk_type_static_text( n); }
+            NodeKind.NK_ARROW() => { return (self->e)->chk_type_static_text( n); }
+            NodeKind.NK_INDEX() => { return (self->e)->chk_type_static_text( n); }
+            NodeKind.NK_ADDR() => { return (self->e)->chk_type_static_text( n); }
+            NodeKind.NK_DEREF() => { return (self->e)->chk_type_static_text( n); }
             NodeKind.NK_METHOD() => { return (const char *)0; }
-            NodeKind.NK_MCALL() => { return chk_type_static_text(self->e, n); }
+            NodeKind.NK_MCALL() => { return (self->e)->chk_type_static_text( n); }
             NodeKind.NK_RAW() => { return (const char *)0; }
             NodeKind.NK_UNUSED32() => { return (const char *)0; }
             NodeKind.NK_IMPL() => { return (const char *)0; }
@@ -746,7 +753,7 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
             }
             NodeKind.NK_ARM() => { return (const char *)0; }
             NodeKind.NK_BIND() => { return (const char *)0; }
-            NodeKind.NK_ADTCTOR() => { return chk_type_static_text(self->e, n); }
+            NodeKind.NK_ADTCTOR() => { return (self->e)->chk_type_static_text( n); }
             NodeKind.NK_ADTFIELD() => { return (const char *)0; }
             NodeKind.NK_ADTMEM() => { return (const char *)0; }
         }
@@ -892,7 +899,7 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
             if (!is_cl) continue;
             if (clnode >= 0 && pair_ok) {
                 const char *host = (*self->e->wire.arena->node((*self->e->wire.arena->node(foundm)).a)).text;
-                if (closure_match(self->e, (int)(*self->e->wire.arena->node(clnode)).num,
+                if ((self->e)->closure_match( (int)(*self->e->wire.arena->node(clnode)).num,
                                   host, 1, 1) != 0)
                     return -1;
                 continue;
@@ -1032,7 +1039,7 @@ impl ExprTypes for ct_ExprTypes {
            all reach this hook with the expected type, so one check covers
            the three shapes that used to emit `char *p = s;`. */
         if (type != 0 && type[0] != 0 && strchr(type, '*') != 0) {
-            hb = str_handle_value_text(self->e, e);
+            hb = (self->e)->str_handle_value_text( e);
             if (hb) {
                 msg = source::ct_scratch_fmt(
                     "cannot convert '%s' to '%s': use cstr() at the C boundary",

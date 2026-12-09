@@ -696,7 +696,7 @@ int parse_entry_elem_foreign(const char *type, int tmpl)
     struct Expr *ex;
 
     parse_entry_init();
-    ex = expr_get();
+    ex = Expr::get();
     return ex->slices.instantiate->container_elem_foreign(type, tmpl);
 }
 

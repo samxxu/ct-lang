@@ -6971,7 +6971,7 @@ void ct_parse_bind(void *arena, void *lex, void *sym, void *build_mode, void *ch
     g_parse.state.cur_record = "";
     ct_expr_bind(arena, lex, sym, g_parse.wire.sup, &g_parse.scratch.cur_func, &g_parse.tables.calls, &g_parse.tables.ncalls,
                  &g_parse.tables.callcap, &g_parse.tables.maps, &g_parse.tables.nmaps);
-    g_parse.wire.ex = expr_get();
+    g_parse.wire.ex = Expr::get();
     /* the statement layer reads the same cursor and tables and writes nodes
        through the same primitives */
     ct_stmt_bind(arena, lex, sym, g_parse.wire.sup, g_parse.wire.ex);

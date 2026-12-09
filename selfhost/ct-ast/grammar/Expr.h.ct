@@ -351,23 +351,6 @@ static struct ct_ExprAtom g_atom;
 static struct ct_ExprPostfix g_postfix;
 static struct ct_ExprChain g_chain;
 
-
-/* S1a-0 C3: the current template's type parameters are a row block, not a
-   fixed pair. These two predicates replace the old `T`/`U` comparisons; every
-   parser site that used to test one or two spellings now walks the whole list. */
-/* Phase 31 S23a: 1 when `n` is a borrowed container view -- `get` / `entry` on
-   a `Vec` / `Map`, a field or deref of one, or a local carrying the provenance
-   bit. An owning value (`from`, `{}`, `retain`, `pop`, a call result) answers 0.
-   The statement layer records the same bit on a declaration / assignment, so
-   the walk is a unit-level function instead of one more `ExprOps` method. */
-pub int expr_borrow_root(struct Expr *self, int n);
-/* Phase 31 S23b: record that `name` is bound from the borrowed expression
-   `init` (L31-23 invalidation), and track the enclosing `foreach` variable
-   (L31-22). The statement layer drives both. */
-pub void expr_view_bind(struct Expr *self, const char *name, int init);
-pub void expr_iter_push(struct Expr *self, const char *name);
-pub void expr_iter_pop(struct Expr *self);
-
 /* Argument count of a call: `parse_args` hands back the first node of the
    chain, or 0 for an empty list, and a fresh node carries `next = -1`. */
 /* P-7.2: does the subscript the cursor sits on (`[`) carry a top-level `..`
@@ -495,8 +478,13 @@ pub void expr_iter_pop(struct Expr *self);
    Answers its variable index in `*cvi`; 0 when `init` is not a view. */
 
 
-void expr_view_bind(struct Expr *self, const char *name, int init)
-{
+/* Globals referenced by the methods above. */
+static struct Expr g_expr;
+
+
+
+impl Expr {
+pub void expr_view_bind( const char *name, int init){
     struct ParseCtx *w11_ctx_208 = symbols::sym_ctx(self->wire.sym);
     int vi = w11_ctx_208->find_var(name);
     int idx = -1, i, cvi = -1, ok;
@@ -519,18 +507,138 @@ void expr_view_bind(struct Expr *self, const char *name, int init)
     self->slices.subscript->view_bad[idx] = 0;
 }
 
-void expr_iter_push(struct Expr *self, const char *name)
-{
+pub void expr_iter_push( const char *name){
     if (self->slices.subscript->niter >= 8) return;
     self->slices.subscript->iter[self->slices.subscript->niter] = source::ct_intern(name);
     if (!self->slices.subscript->iter[self->slices.subscript->niter]) return;
     self->slices.subscript->niter = self->slices.subscript->niter + 1;
 }
 
-void expr_iter_pop(struct Expr *self)
-{
+pub void expr_iter_pop(){
     if (self->slices.subscript->niter > 0) self->slices.subscript->niter = self->slices.subscript->niter - 1;
 }
+
+pub int expr_static_method_target( const char **seg, int nseg,
+                                     const char **ibase){
+    const char *tb = "";
+    char *join = 0;
+    int jcap = 0, i, smi;
+    *ibase = "";
+    if (nseg < 2) return -1;
+    if (nseg == 2) {
+    struct BareTable *w11_bares_s1 = symbols::sym_bares(self->wire.sym);
+        tb = w11_bares_s1->resolve_type_text(seg[0]);
+        if (!tb || !tb[0]) return -1;
+    } else {
+        if (source::ct_text_init(&join, &jcap, 160) != 0) return -3;
+        for (i = 0; i < nseg - 1; i++) {
+            if (i > 0 && source::ct_text_cat(&join, &jcap, "_") != 0) {
+                source::ct_text_free(&join, &jcap);
+                return -3;
+            }
+            if (source::ct_text_cat(&join, &jcap, seg[i]) != 0) {
+                source::ct_text_free(&join, &jcap);
+                return -3;
+            }
+        }
+        if (symbols::sym_adt(self->wire.sym)->find_struct(join) >= 0) {
+            tb = source::ct_intern(join);
+            if (!tb) {
+                source::ct_text_free(&join, &jcap);
+                return -3;
+            }
+        } else {
+        struct BareTable *w11_bares_s2 = symbols::sym_bares(self->wire.sym);
+            tb = w11_bares_s2->resolve_type_text(seg[nseg - 2]);
+        }
+        source::ct_text_free(&join, &jcap);
+        if (!tb || !tb[0]) return -1;
+    }
+    {
+        const char *base = source::ct_internf("struct %s", tb);
+        if (!base) return -3;
+        smi = self->slices.instantiate->inst_static_method(base, seg[nseg - 1]);
+        if (smi == -1) return -1;
+        *ibase = base;
+        return smi;
+    }
+}
+
+pub int expr_dot_call_ahead(){
+    int sp, sbol, stok, sline, stokline, sstart, slstart, sfloat, strunc, r = 0;
+    long snum;
+    const char *stext_ptr; int stext_len;
+    const char *ssuf_ptr; int ssuf_len;
+    sp = self->wire.stream.pos(); sbol = self->wire.stream.bol();
+    stok = self->wire.stream.peek(); snum = self->wire.stream.toknum();
+    sline = self->wire.stream.cur_line(); stokline = self->wire.stream.line();
+    sstart = self->wire.stream.tokstart(); slstart = self->wire.stream.lstart();
+    sfloat = self->wire.stream.tokfloat(); strunc = self->wire.stream.trunc();
+    stext_ptr = self->wire.stream.text_ptr(); stext_len = self->wire.stream.text_len();
+    ssuf_ptr = self->wire.stream.suffix_ptr(); ssuf_len = self->wire.stream.suffix_len();
+    (self->wire.sup)->ps_lex_next();
+    if (self->wire.stream.peek() == T_ID) {
+        (self->wire.sup)->ps_lex_next();
+        if (self->wire.stream.peek() == T_PUNCT
+            && self->wire.stream.tok_is("(")) r = 1;
+    }
+    self->wire.stream.set_pos(sp); self->wire.stream.set_bol(sbol);
+    self->wire.stream.set_tok(stok); self->wire.stream.set_toknum(snum);
+    self->wire.stream.set_line(sline); self->wire.stream.set_tokline(stokline);
+    self->wire.stream.set_tokstart(sstart); self->wire.stream.set_lstart(slstart);
+    self->wire.stream.set_tokfloat(sfloat); self->wire.stream.set_toktrunc(strunc);
+    self->wire.stream.set_tokstr_ptr(stext_ptr); self->wire.stream.set_tokstr_len(stext_len);
+    self->wire.stream.set_toksuffix_ptr(ssuf_ptr); self->wire.stream.set_toksuffix_len(ssuf_len);
+    return r;
+}
+
+pub static struct Expr *get(){
+    return &g_expr;
+}
+
+pub int expr_borrow_root( int n){
+    while (n >= 0) {
+        int k = (*self->wire.arena->node(n)).kind;
+        if (k == N_MEMBER || k == N_ARROW || k == N_DEREF) {
+            n = (*self->wire.arena->node(n)).a;
+            continue;
+        }
+        if (k == N_VAR) {
+        struct ParseCtx *w11_ctx_267 = symbols::sym_ctx(self->wire.sym);
+            int vi = w11_ctx_267->find_var((*self->wire.arena->node(n)).text2);
+            struct Scope *w11_scope_268 = symbols::sym_scope(self->wire.sym);
+            return vi >= 0 && w11_scope_268->var_at(vi)->cview;
+        }
+        if (k == N_MCALL
+            && ((*self->wire.arena->node(n)).aux == 9 || (*self->wire.arena->node(n)).aux == 10)
+            && (strcmp((*self->wire.arena->node(n)).text2, "get") == 0
+                || strcmp((*self->wire.arena->node(n)).text2, "entry") == 0)) {
+            const char *ty = (*self->wire.arena->node(n)).text;
+            /* SH-102: the receiver is spelled as the template (`Vec<String>`)
+               while the method body still sees the type, and as the encoded
+               instance (`Vec_String`) once the row exists; either spelling is
+               the same container. */
+            if (strncmp(ty, "struct Vec_", 11) == 0
+                || strncmp(ty, "Vec_", 4) == 0
+                || strncmp(ty, "struct Vec<", 10) == 0
+                || strncmp(ty, "Vec<", 4) == 0
+                || strncmp(ty, "struct Map_", 11) == 0
+                || strncmp(ty, "Map_", 4) == 0
+                || strncmp(ty, "struct Map<", 10) == 0
+                || strncmp(ty, "Map<", 4) == 0)
+                return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+}
+
+
+
+
+
+
 
 /* L31-23: a mutation of `cont` invalidates every live view of it, and the next
    use of one is refused. */
@@ -1353,7 +1461,7 @@ impl ExprConvertOps for ct_ExprConvert {
         if (!sk || !tk) return (h_expr->wire.sup)->ps_fail( "out of memory");
         if (strcmp(sk, tk) == 0) return recv;
         ret = "";
-        mm = bind_conv_inherent_text(h_expr, st, "as", &ret, &ptr);
+        mm = (h_expr)->bind_conv_inherent_text( st, "as", &ret, &ptr);
         if (mm == -2)
             return diag::ct_sem_error(srcpos,
                 "method is private to its unit", ps_path());
@@ -1367,13 +1475,13 @@ impl ExprConvertOps for ct_ExprConvert {
                 return diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
                     "no conversion from '%s' to '%s': inherent 'as' answers '%s'",
                     st, target, ret), ps_path());
-            return bind_conv_call(h_expr, recv, st, "as", target, srcpos);
+            return (h_expr)->bind_conv_call( recv, st, "as", target, srcpos);
         }
-        if (bind_conv_binding(h_expr, st, target) > 0)
-            return bind_conv_call_binding(h_expr, recv, st, target, srcpos);
+        if ((h_expr)->bind_conv_binding( st, target) > 0)
+            return (h_expr)->bind_conv_call_binding( recv, st, target, srcpos);
         ret = "";
-        nm = bind_conv_maps_text(h_expr, st, "as", &ret);
-        if (nm > 0) return bind_conv_call(h_expr, recv, st, "as", target, srcpos);
+        nm = (h_expr)->bind_conv_maps_text( st, "as", &ret);
+        if (nm > 0) return (h_expr)->bind_conv_call( recv, st, "as", target, srcpos);
         return diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
             "no conversion from '%s' to '%s'; add an inherent 'as' method on '%s', "
             "import a mapping trait that declares 'as', or import a mapping unit "
@@ -1416,7 +1524,7 @@ impl ExprConvertOps for ct_ExprConvert {
         ek = bind_conv_key_text(expect);
         if (!ek) return (h_expr->wire.sup)->ps_fail( "out of memory");
         ret = "";
-        mm = bind_conv_inherent_text(h_expr, st, "to", &ret, &ptr);
+        mm = (h_expr)->bind_conv_inherent_text( st, "to", &ret, &ptr);
         if (mm == -2)
             return diag::ct_sem_error(srcpos,
                 "method is private to its unit", ps_path());
@@ -1430,11 +1538,11 @@ impl ExprConvertOps for ct_ExprConvert {
                 return diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
                     "no strict conversion from '%s' to '%s': 'to' answers '%s', expected '%s'",
                     st, target, ret, expect), ps_path());
-            return bind_conv_call(h_expr, recv, st, "to", expect, srcpos);
+            return (h_expr)->bind_conv_call( recv, st, "to", expect, srcpos);
         }
         ret = "";
-        nm = bind_conv_maps_text(h_expr, st, "to", &ret);
-        if (nm > 0) return bind_conv_call(h_expr, recv, st, "to", expect, srcpos);
+        nm = (h_expr)->bind_conv_maps_text( st, "to", &ret);
+        if (nm > 0) return (h_expr)->bind_conv_call( recv, st, "to", expect, srcpos);
         return diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
             "no strict conversion from '%s' to '%s'; add an inherent 'to' method returning '%s' or import a mapping trait that declares 'to'",
             st, target, expect), ps_path());
@@ -1704,9 +1812,9 @@ impl ExprConvertOps for ct_ExprConvert {
                        "no conversion / import a mapping trait" diagnostic comes
                        from). A struct against a scalar keeps v1.0's
                        `type mismatch` (p78's `out int` vs struct P). */
-                    && (bind_conv_any(h_expr, at, "as")
-                        || (bind_conv_struct_like(h_expr, at)
-                            && bind_conv_struct_like(h_expr, ft))))
+                    && ((h_expr)->bind_conv_any( at, "as")
+                        || ((h_expr)->bind_conv_struct_like( at)
+                            && (h_expr)->bind_conv_struct_like( ft))))
                     do_conv = 1;
             }
             if (do_conv) {
@@ -1912,11 +2020,11 @@ impl ExprConvertOps for ct_ExprConvert {
 
         if (!bind_conv_on()) return 0;
         if (left >= 0 && (h_expr->wire.sup)->ps_expr_type_text( left, &lt) == 0 && lt[0]
-            && bind_conv_struct_like(h_expr, lt))
-            lc = bind_conv_any(h_expr, lt, "as");
+            && (h_expr)->bind_conv_struct_like( lt))
+            lc = (h_expr)->bind_conv_any( lt, "as");
         if (right >= 0 && (h_expr->wire.sup)->ps_expr_type_text( right, &rt) == 0 && rt[0]
-            && bind_conv_struct_like(h_expr, rt))
-            rc = bind_conv_any(h_expr, rt, "as");
+            && (h_expr)->bind_conv_struct_like( rt))
+            rc = (h_expr)->bind_conv_any( rt, "as");
         if (!lc && !rc) return 0;
         return diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
             "conversion is only allowed at a binding site (declaration/assignment/out/return); '%s' cannot be converted inside an expression",
@@ -2433,7 +2541,7 @@ impl ExprAtomOps for ct_ExprAtom {
                would reach the output as an undeclared name; refuse it
                instead of emitting bad C (SH-62). `struct T` / `union T` /
                `enum T` is a tag, not the parameter, so it stays legal. */
-            if (h_expr->slices.instantiate->in_generic && expr_generic_param(h_expr, tbuf) && !prev_tag)
+            if (h_expr->slices.instantiate->in_generic && (h_expr)->expr_generic_param( tbuf) && !prev_tag)
                 return (h_expr->wire.sup)->ps_fail( "type parameter cannot be used inside _Generic");
             prev_tag = strcmp(tbuf, "struct") == 0 || strcmp(tbuf, "union") == 0
                        || strcmp(tbuf, "enum") == 0;
@@ -2546,7 +2654,7 @@ impl ExprAtomOps for ct_ExprAtom {
         if (!fname) return (h_expr->wire.sup)->ps_fail( "out of memory");
         /* Phase 26 fix (SH-62): a type parameter has no field list here;
            the instance emission substitutes `T` and C checks the field. */
-        if (h_expr->slices.instantiate->in_generic && expr_generic_param(h_expr, tbuf)) {
+        if (h_expr->slices.instantiate->in_generic && (h_expr)->expr_generic_param( tbuf)) {
             (h_expr->wire.sup)->ps_lex_next();
             if ((h_expr->wire.sup)->ps_expect( ")") != 0) return -1;
             n = (h_expr->wire.sup)->ps_new_node( N_OFFSETOF);
@@ -3353,7 +3461,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
                     && (*h_expr->wire.arena->node(hcur)).kind == N_VAR
                     && strcmp((*h_expr->wire.arena->node(hcur)).text2, "self") == 0;
                 hb = self_anchor ? (const char *)0
-                                 : str_handle_value_text(h_expr, hcur);
+                                 : (h_expr)->str_handle_value_text( hcur);
                 if (hb)
                     return diag::ct_sem_error(source::pos_new(id_line, id_col),
                         source::ct_scratch_fmt(
@@ -3416,8 +3524,8 @@ impl ExprAtomPathOps for ct_ExprAtom {
                     const char *fk;
                     const char *ak;
                     if ((h_expr->wire.sup)->ps_expr_type_text( pc2, &at) == 0 && at[0]
-                        && bind_conv_struct_like(h_expr, at)
-                        && bind_conv_any(h_expr, at, "as")) {
+                        && (h_expr)->bind_conv_struct_like( at)
+                        && (h_expr)->bind_conv_any( at, "as")) {
                         ak = bind_conv_key_text(at);
                         fk = bind_conv_key_text(w11_fns_55->fn_ptype(fi, pk3));
                         if (!ak || !fk) return (h_expr->wire.sup)->ps_fail( "out of memory");
@@ -3855,7 +3963,7 @@ impl ExprAtomQualOps for ct_ExprAtom {
            a bare function value, `fnval_ok` -- must reject it. One guard at
            the shared entry covers them all instead of patching each exit;
            without it `return T;` emitted the raw `T`. */
-        if (h_expr->slices.instantiate->in_generic && expr_generic_param(h_expr, (*h_expr->wire.arena->node(n)).text2)) {
+        if (h_expr->slices.instantiate->in_generic && (h_expr)->expr_generic_param( (*h_expr->wire.arena->node(n)).text2)) {
             return (h_expr->wire.sup)->ps_fail( source::ct_internf(
                 "type parameter '%s' cannot be used as a value",
                 (*h_expr->wire.arena->node(n)).text2));
@@ -4716,7 +4824,7 @@ impl ExprCallOps for ct_ExprPostfix {
                         if (!is_cl) continue;
                         if (clnode >= 0 && pair_ok
                             && mi < symbols::sym_adt(h_expr->wire.sym)->traits[t].nm) {
-                            if (closure_match(h_expr,
+                            if ((h_expr)->closure_match(
                                     (int)(*h_expr->wire.arena->node(clnode)).num,
                                     symbols::sym_adt(h_expr->wire.sym)->traits[t].m[mi].type_at(0), 1, 1) != 0)
                                 return -1;
@@ -4896,7 +5004,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                            `item.release()`) or a local bound earlier
                            (`x = g.get(0); x.release();`). */
                         if (strcmp(fname, "release") == 0
-                            && expr_borrow_root(h_expr, n))
+                            && (h_expr)->expr_borrow_root( n))
                             return diag::ct_sem_error(source::pos_new(mline, mcol),
                                 "cannot release a borrowed container view; call retain() first",
                                 ps_path());
@@ -5301,8 +5409,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                             fits = 1;
                             continue;
                         }
-                        if (!grammar::argtype_mismatch_text(
-                                h_expr, args, -1, tt, tm, &tmsg))
+                        if (!(h_expr)->argtype_mismatch_text( args, -1, tt, tm, &tmsg))
                             fits = 1;
                     }
                 }
@@ -6083,11 +6190,11 @@ impl ExprParseOps for Expr {
            compile, ~2000 overflow the default stack, so 1024 refuses first
            while keeping the corpus (max 512) and the documented 1000-level
            case legal. */
-        if (expr_prec(self)->depth >= expr_prec(self)->max)
+        if ((self)->expr_prec()->depth >= (self)->expr_prec()->max)
             return (self->wire.sup)->ps_fail( "expression nesting is too deep");
-        expr_prec(self)->depth++;
+        (self)->expr_prec()->depth++;
         e = self->parse_expr_inner();
-        expr_prec(self)->depth--;
+        (self)->expr_prec()->depth--;
         return e;
     }
 
@@ -6935,84 +7042,12 @@ impl ExprPostfixParseOps for Expr {
    expects. Answers the method node (>= 0), -2 when the method exists but is
    private, -1 when the qualifier is not such a struct, -3 on allocation
    failure. */
-static int expr_static_method_target(struct Expr *self, const char **seg, int nseg,
-                                     const char **ibase)
-{
-    const char *tb = "";
-    char *join = 0;
-    int jcap = 0, i, smi;
-    *ibase = "";
-    if (nseg < 2) return -1;
-    if (nseg == 2) {
-    struct BareTable *w11_bares_s1 = symbols::sym_bares(self->wire.sym);
-        tb = w11_bares_s1->resolve_type_text(seg[0]);
-        if (!tb || !tb[0]) return -1;
-    } else {
-        if (source::ct_text_init(&join, &jcap, 160) != 0) return -3;
-        for (i = 0; i < nseg - 1; i++) {
-            if (i > 0 && source::ct_text_cat(&join, &jcap, "_") != 0) {
-                source::ct_text_free(&join, &jcap);
-                return -3;
-            }
-            if (source::ct_text_cat(&join, &jcap, seg[i]) != 0) {
-                source::ct_text_free(&join, &jcap);
-                return -3;
-            }
-        }
-        if (symbols::sym_adt(self->wire.sym)->find_struct(join) >= 0) {
-            tb = source::ct_intern(join);
-            if (!tb) {
-                source::ct_text_free(&join, &jcap);
-                return -3;
-            }
-        } else {
-        struct BareTable *w11_bares_s2 = symbols::sym_bares(self->wire.sym);
-            tb = w11_bares_s2->resolve_type_text(seg[nseg - 2]);
-        }
-        source::ct_text_free(&join, &jcap);
-        if (!tb || !tb[0]) return -1;
-    }
-    {
-        const char *base = source::ct_internf("struct %s", tb);
-        if (!base) return -3;
-        smi = self->slices.instantiate->inst_static_method(base, seg[nseg - 1]);
-        if (smi == -1) return -1;
-        *ibase = base;
-        return smi;
-    }
-}
+
 
 /* v1-PH-5 S4a: the cursor sits on `.`; answer 1 when the spelling is
    `.name(` -- the removed static-call form. The check is a pure lookahead so
    the caller reports at the same position and no token is consumed. */
-static int expr_dot_call_ahead(struct Expr *self)
-{
-    int sp, sbol, stok, sline, stokline, sstart, slstart, sfloat, strunc, r = 0;
-    long snum;
-    const char *stext_ptr; int stext_len;
-    const char *ssuf_ptr; int ssuf_len;
-    sp = self->wire.stream.pos(); sbol = self->wire.stream.bol();
-    stok = self->wire.stream.peek(); snum = self->wire.stream.toknum();
-    sline = self->wire.stream.cur_line(); stokline = self->wire.stream.line();
-    sstart = self->wire.stream.tokstart(); slstart = self->wire.stream.lstart();
-    sfloat = self->wire.stream.tokfloat(); strunc = self->wire.stream.trunc();
-    stext_ptr = self->wire.stream.text_ptr(); stext_len = self->wire.stream.text_len();
-    ssuf_ptr = self->wire.stream.suffix_ptr(); ssuf_len = self->wire.stream.suffix_len();
-    (self->wire.sup)->ps_lex_next();
-    if (self->wire.stream.peek() == T_ID) {
-        (self->wire.sup)->ps_lex_next();
-        if (self->wire.stream.peek() == T_PUNCT
-            && self->wire.stream.tok_is("(")) r = 1;
-    }
-    self->wire.stream.set_pos(sp); self->wire.stream.set_bol(sbol);
-    self->wire.stream.set_tok(stok); self->wire.stream.set_toknum(snum);
-    self->wire.stream.set_line(sline); self->wire.stream.set_tokline(stokline);
-    self->wire.stream.set_tokstart(sstart); self->wire.stream.set_lstart(slstart);
-    self->wire.stream.set_tokfloat(sfloat); self->wire.stream.set_toktrunc(strunc);
-    self->wire.stream.set_tokstr_ptr(stext_ptr); self->wire.stream.set_tokstr_len(stext_len);
-    self->wire.stream.set_toksuffix_ptr(ssuf_ptr); self->wire.stream.set_toksuffix_len(ssuf_len);
-    return r;
-}
+
 
 impl ExprQualArgsOps for Expr {
     /* Consume the rest of a `Qual::name` path -- the cursor sits on its first
@@ -7160,7 +7195,7 @@ impl ExprQualArgsOps for Expr {
            variable path's "qualified type names are not supported" sends the
            reader to an import; the rewrite is mechanical, so name it. */
         if (!is_call && nseg >= 2 && self->wire.stream.peek() == T_PUNCT
-            && self->wire.stream.tok_is(".") && expr_dot_call_ahead(self)) {
+            && self->wire.stream.tok_is(".") && (self)->expr_dot_call_ahead()) {
             char *dtag = 0;
             int dtagcap = 0, di, dtype = 0;
             if (source::ct_text_init(&dtag, &dtagcap, 160) == 0) {
@@ -7184,7 +7219,7 @@ impl ExprQualArgsOps for Expr {
                free-function lookup for a longer path. */
             if (nseg == 2) {
                 const char *sibase6 = "";
-                int smt6 = expr_static_method_target(self, seg, nseg, &sibase6);
+                int smt6 = (self)->expr_static_method_target( seg, nseg, &sibase6);
                 if (smt6 == -3) {
                     rc = (self->wire.sup)->ps_fail( "out of memory");
                     goto done;
@@ -7224,7 +7259,7 @@ impl ExprQualArgsOps for Expr {
             }
             if (fi < 0 && nseg >= 3) {
                 const char *sibase6 = "";
-                int smt6 = expr_static_method_target(self, seg, nseg, &sibase6);
+                int smt6 = (self)->expr_static_method_target( seg, nseg, &sibase6);
                 if (smt6 == -3) {
                     rc = (self->wire.sup)->ps_fail( "out of memory");
                     goto done;
@@ -7655,7 +7690,6 @@ impl ExprQualArgsOps for Expr {
 /* The instance lives after the impls: its vptr initialisers need the vtable
    forward declarations the emitter places with each impl. */
 /* LANG-26: the four binding sites reach the lookup through this method. */
-static struct Expr g_expr;
 
 /* Only primitives cross the unit boundary (a generated header carries no
    #include, so the collaborators arrive as `void *` and are cast here). */
@@ -7747,156 +7781,12 @@ void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, 
     expr_type_spelling(g_expr.slices.type_parse)->decl_prefix = "";
     expr_type_spelling(g_expr.slices.type_parse)->in_generic_bound = "";
 }
-
-/* ---- SH-126 B4: the parse_primary forms --------------------------
-   Each function below is one form the primary dispatcher used to hold.
-   The bodies are the original blocks (moved, not rewritten): same node
-   construction order, same diagnostics, same positions. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Q2-A: `ns::method(...)` with the trait segment elided. The
-   qualifier is a static map namespace host and the method name is
-   unique (parse_qual_path checked both), so this is the same recipe
-   call `ns::Trait.method(...)` builds above. */
-
-
-
-/* P20-01: `Trait::method(recv, ...)` -- the first actual is the
-   receiver, so the node is the same static-recipe call as a
-   type-host method (`aux == 6`), with the forced trait in `text3`. */
-
-
-
-
-
-
-
-/* L26-1: a template cannot be called without naming a type argument; the
-   instance does not exist before this point. */
-
-
-
-
-
-
-
-
-
-
-
-/* ---- SH-127 FR-01: the parse_postfix forms --------------------------
-   Each function below is one form the postfix loop used to hold inline.
-   The bodies are the original blocks (moved, not rewritten): same node
-   construction order, same diagnostics, same positions. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-pub struct Expr *expr_get(void);
 /* ct-free: factory -- the process-wide Expr session each parse binds once */
-struct Expr *expr_get(void)
-{
-    return &g_expr;
-}
+
 
 /* Phase 31 S23a: the borrowed-view provenance of an expression root. A chain
    of fields / derefs is followed to the value underneath, because a view of a
    view is still borrowed.
    * ct-free: pure -- read-only provenance walk, no side effects */
-int expr_borrow_root(struct Expr *self, int n)
-{
-    while (n >= 0) {
-        int k = (*self->wire.arena->node(n)).kind;
-        if (k == N_MEMBER || k == N_ARROW || k == N_DEREF) {
-            n = (*self->wire.arena->node(n)).a;
-            continue;
-        }
-        if (k == N_VAR) {
-        struct ParseCtx *w11_ctx_267 = symbols::sym_ctx(self->wire.sym);
-            int vi = w11_ctx_267->find_var((*self->wire.arena->node(n)).text2);
-            struct Scope *w11_scope_268 = symbols::sym_scope(self->wire.sym);
-            return vi >= 0 && w11_scope_268->var_at(vi)->cview;
-        }
-        if (k == N_MCALL
-            && ((*self->wire.arena->node(n)).aux == 9 || (*self->wire.arena->node(n)).aux == 10)
-            && (strcmp((*self->wire.arena->node(n)).text2, "get") == 0
-                || strcmp((*self->wire.arena->node(n)).text2, "entry") == 0)) {
-            const char *ty = (*self->wire.arena->node(n)).text;
-            /* SH-102: the receiver is spelled as the template (`Vec<String>`)
-               while the method body still sees the type, and as the encoded
-               instance (`Vec_String`) once the row exists; either spelling is
-               the same container. */
-            if (strncmp(ty, "struct Vec_", 11) == 0
-                || strncmp(ty, "Vec_", 4) == 0
-                || strncmp(ty, "struct Vec<", 10) == 0
-                || strncmp(ty, "Vec<", 4) == 0
-                || strncmp(ty, "struct Map_", 11) == 0
-                || strncmp(ty, "Map_", 4) == 0
-                || strncmp(ty, "struct Map<", 10) == 0
-                || strncmp(ty, "Map<", 4) == 0)
-                return 1;
-        }
-        return 0;
-    }
-    return 0;
-}
+
 

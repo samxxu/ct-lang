@@ -1521,7 +1521,7 @@ impl StmtAssignOps for ct_StmtAssign {
                     if (vi >= 0) {
                     struct Scope *w11_scope_135 = symbols::sym_scope(h_e->wire.sym);
                         w11_scope_135->var_at(vi)->cview =
-                            grammar::expr_borrow_root(h_e->wire.ex,
+                            (h_e->wire.ex)->expr_borrow_root(
                                                               (*h_e->wire.arena->node(n)).a);
                         /* LANG-44: a container local bound from a borrowed view
                            (`get` / `entry` / `foreach item`) must not get a
@@ -1550,7 +1550,7 @@ impl StmtAssignOps for ct_StmtAssign {
                 if ((*h_e->wire.arena->node(n)).text3[0] == 0
                     && (symbols::ct_is_string_value_type(typebuf)
                         || w11_adt_55->adt_from_type(typebuf) >= 0)
-                    && grammar::expr_borrow_root(h_e->wire.ex,
+                    && (h_e->wire.ex)->expr_borrow_root(
                                                          (*h_e->wire.arena->node(n)).a))
                     (*h_e->wire.arena->node(n)).sflags |= 2;
                 /* SH-106: the `Str` / `U16Str` counterpart. A view binding keeps
@@ -1572,7 +1572,7 @@ impl StmtAssignOps for ct_StmtAssign {
                 /* Phase 31 S23b (L31-23): a view binding (a container, a `V *` or a
                    `MapEntry` copy) is invalidated by a later mutation of its
                    container; the table lives in the expression layer. */
-                grammar::expr_view_bind(h_e->wire.ex, name, (*h_e->wire.arena->node(n)).a);
+                (h_e->wire.ex)->expr_view_bind( name, (*h_e->wire.arena->node(n)).a);
                 /* Phase 21 S2: a closure literal on the right of a function-pointer
                    declaration is bound to the declared type here; the literal is
                    checked, never emitted. */
@@ -2060,9 +2060,9 @@ impl StmtAssignBodyOps for ct_StmtAssign {
                 && (symbols::ct_is_container_type(w11_scope_166->var_at(vi)->type)
                     || symbols::ct_is_string_value_type(w11_scope_166->var_at(vi)->type)))
                 w11_scope_166->var_at(vi)->cview =
-                    grammar::expr_borrow_root(h_e->wire.ex, rhs);
+                    (h_e->wire.ex)->expr_borrow_root( rhs);
             /* Phase 31 S23b (L31-23): rebinding a view follows the source. */
-            grammar::expr_view_bind(h_e->wire.ex,
+            (h_e->wire.ex)->expr_view_bind(
                                             (*h_e->wire.arena->node(e)).text2, rhs);
         }
         struct AdtTable *w11_adt_59 = symbols::sym_adt(h_e->wire.sym);
@@ -2071,7 +2071,7 @@ impl StmtAssignBodyOps for ct_StmtAssign {
            B3 repeats it for an owning ADT target. */
         if ((symbols::ct_is_string_value_type(tt)
              || w11_adt_59->adt_from_type(tt) >= 0)
-            && grammar::expr_borrow_root(h_e->wire.ex, rhs))
+            && (h_e->wire.ex)->expr_borrow_root( rhs))
             (*h_e->wire.arena->node(n)).sflags |= 2;
         /* SH-106: rebinding a `Str` / `U16Str` local follows its new
            owner; rebinding an owning local updates the immortal bit. */
@@ -2408,7 +2408,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
            an owning handle needs a retain; the emitter reads this bit. */
         if (e >= 0
             && symbols::ct_is_string_value_type(symbols::sym_ctx(h_e->wire.sym)->ret_type)
-            && grammar::expr_borrow_root(h_e->wire.ex, e))
+            && (h_e->wire.ex)->expr_borrow_root( e))
             (*h_e->wire.arena->node(s)).sflags |= 2;
         if (ps_mem_leak_active() && self->own->borrow_escape(e, rline) != 0)
             return -1;

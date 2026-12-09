@@ -135,35 +135,12 @@ static const char *g_expr_inst_override = 0;
 /* S1a-0 C2p-3: `<tname><a[, b]>` as one pool text. The old canon/raw rows
    were 160 bytes, so a long template name was cut before it could become an
    instance identity. */
-static const char *inst_spell(const char *tname, int nargs, char **args)
-{
-    char *buf = 0;
-    int cap = 0, i;
-    const char *pooled;
+/* Free functions the methods call: declaration before the impl. */
+pub int type_only_qualifiers(const char *spell);
 
-    if (source::ct_text_init(&buf, &cap, 64) != 0) return (const char *)0;
-    if (source::ct_text_cat(&buf, &cap, tname) != 0
-        || source::ct_text_cat(&buf, &cap, "<") != 0) goto fail;
-    for (i = 0; i < nargs; i++) {
-        if (i > 0 && source::ct_text_cat(&buf, &cap, ",") != 0) goto fail;
-        if (source::ct_text_cat(&buf, &cap,
-                args && args[i] ? args[i] : "") != 0) goto fail;
-    }
-    if (source::ct_text_cat(&buf, &cap, ">") != 0) goto fail;
-    pooled = source::ct_intern(buf);
-    source::ct_text_free(&buf, &cap);
-    return pooled;
-fail:
-    source::ct_text_free(&buf, &cap);
-    return (const char *)0;
-}
 
-/* S1a-0 C2p-3: the name a type token resolves to. The buffer form keeps its
-   exact diagnostics (an ambiguous export is still a hard stop) for every name
-   that fits the old row; a name past it uses the pool form, whose result is a
-   whole interned spelling instead of "name is too long". */
-static const char *type_resolve_name(struct Expr *self, const char *name)
-{
+impl Expr {
+pub const char *type_resolve_name( const char *name){
     char buf[MAX_TEXT];
     if (strlen(name) < MAX_TEXT) {
         if ((self->wire.sup)->ps_resolve_type( name, buf, sizeof buf) != 0)
@@ -174,48 +151,14 @@ static const char *type_resolve_name(struct Expr *self, const char *name)
     return w11_bares_1->resolve_type_text(name);
 }
 
-/* S1a-0 C2p-3: intern the current token first, then resolve it. Keeping
-   `tok_cstr()` out of a stored value also satisfies the p86 capi rule: the
-   lexer scratch is valid only until the next token. */
-static const char *type_resolve_token(struct Expr *self)
-{
+pub const char *type_resolve_token(){
     const char *tok = source::ct_intern_len(self->wire.stream.text_ptr(),
                                                   self->wire.stream.text_len());
     if (!tok) return (const char *)0;
-    return type_resolve_name(self, tok);
+    return (self)->type_resolve_name( tok);
 }
 
-
-pub int type_only_qualifiers(const char *spell)
-{
-    const char *p;
-    int n;
-
-    p = spell;
-    while (*p == ' ' || *p == '\t') p++;
-    while (*p) {
-        n = 0;
-        while (p[n] && p[n] != ' ' && p[n] != '\t') n++;
-        if (!((n == 5 && strncmp(p, "const", 5) == 0)
-              || (n == 8 && strncmp(p, "volatile", 8) == 0)
-              || (n == 8 && strncmp(p, "restrict", 8) == 0)
-              || (n == 10 && strncmp(p, "__restrict", 10) == 0)
-              || (n == 12 && strncmp(p, "__restrict__", 12) == 0)))
-            return 0;
-        p += n;
-        while (*p == ' ' || *p == '\t') p++;
-    }
-    return 1;
-}
-
-
-/* D-029: does the `(` at the cursor open `( ... ) =>`, the functor type
-   sugar? The token stream cannot be rewound, so the answer comes from the raw
-   source: scan to the matching `)`, skipping strings, chars and comments, and
-   look for `=>`. This mirrors Expr.h.ct's `closure_ahead`; the type parser is
-   a separate unit, so it cannot share that static. Nothing is consumed. */
-static int functor_ahead(struct Expr *self)
-{
+pub int functor_ahead(){
     const char *s = self->wire.stream.src();
     int i = self->wire.stream.tokstart();
     int depth = 0;
@@ -258,13 +201,7 @@ static int functor_ahead(struct Expr *self)
     return s[i] == '=' && s[i + 1] == '>';
 }
 
-/* D-029: a broken functor spelling still carries an arrow on the same
-   declaration. The type reader would otherwise report the generic "expected a
-   type" at the `(`; naming the shape is the actionable diagnostic. A
-   terminator (`;`, `{`, `}`) or the end of the line ends the search, so a
-   later initializer's closure arrow is never blamed on the type. */
-static int functor_arrow_on_line(struct Expr *self)
-{
+pub int functor_arrow_on_line(){
     const char *s = self->wire.stream.src() + self->wire.stream.tokstart();
 
     if (*s != '(') return 0;
@@ -298,12 +235,7 @@ static int functor_arrow_on_line(struct Expr *self)
     return 0;
 }
 
-/* D-029: read the parenthesized parameter list of `(A, B) => R` and return
-   the canonical C list. Names are optional and dropped: the list is a type,
-   not a declaration. `()` / `(void)` both answer `void`; `...` keeps the
-   existing variadic rule. */
-static int functor_params(struct Expr *self, const char **plist_out)
-{
+pub int functor_params( const char **plist_out){
     const char *plist = "";
     int pn = 0;
 
@@ -356,13 +288,7 @@ static int functor_params(struct Expr *self, const char **plist_out)
     return 0;
 }
 
-/* D-029: `(A, B) => R` parses to the same abstract declarator as
-   `R (*)(A, B)`. The caller has already matched `functor_ahead`, and the
-   cursor sits on `(`. The sugar is a complete type: `fnptr_state` stays 0 so
-   the declaration entries read the name, dimensions and initializer exactly
-   as they do for an ordinary type. */
-static int functor_parse(struct Expr *self, char *out, int cap, int *n)
-{
+pub int functor_parse( char *out, int cap, int *n){
     const char *plist;
     const char *rt;
     const char *sig;
@@ -371,7 +297,7 @@ static int functor_parse(struct Expr *self, char *out, int cap, int *n)
         return (self->wire.sup)->ps_fail( "nested function pointers are not supported");
     expr_type_spelling(self->slices.type_parse)->functor_depth++;
     (self->wire.sup)->ps_lex_next();                       /* the `(` */
-    if (functor_params(self, &plist) != 0) return -1;
+    if ((self)->functor_params( &plist) != 0) return -1;
     if ((self->wire.sup)->ps_expect( "=>") != 0) return -1;
     if (self->slices.type_parse->parse_type_text(&rt) != 0) return -1;
     if (expr_type_spelling(self->slices.type_parse)->fnptr_state || strstr(rt, "(*)"))
@@ -387,22 +313,7 @@ static int functor_parse(struct Expr *self, char *out, int cap, int *n)
     return 0;
 }
 
-
-/* R3-1: the one host instance. File scope so the emitter writes the
-   trait vptr initialisers into the static initialiser once the family's
-   methods move onto this record. */
-static struct ct_ExprTypeParse g_expr_type_parse;
-
-pub struct ct_ExprTypeParse *expr_type_parse_host(void);
-struct ct_ExprTypeParse *expr_type_parse_host(void)
-{
-    return &g_expr_type_parse;
-}
-
-/* R3-2: the `atomic` contextual modifier at the head of a type spelling.
-   Returns 0 after consuming a supported form; `n` carries the written bytes. */
-static int tp_atomic(struct Expr *self, char *out, int cap, int *n)
-{
+pub int tp_atomic( char *out, int cap, int *n){
                 expr_type_spelling(self->slices.type_parse)->saw_atomic = 1;
                 (self->wire.sup)->ps_lex_next();
                 if (self->wire.stream.peek() == T_ID
@@ -444,10 +355,7 @@ static int tp_atomic(struct Expr *self, char *out, int cap, int *n)
     return 0;
 }
 
-/* R3-2: a basic type word and its tag suffix (`struct S`, `enum E`,
-   `union U`). Returns 0 after consuming the spelling. */
-static int tp_type_word(struct Expr *self, char *out, int cap, int *n)
-{
+pub int tp_type_word( char *out, int cap, int *n){
                 if (self->wire.stream.tok_is("struct")) {
                     const char *sname;
                     (self->wire.sup)->ps_lex_next();
@@ -460,7 +368,7 @@ static int tp_type_word(struct Expr *self, char *out, int cap, int *n)
                     }
                     if (self->slices.type_parse->type_append(out, cap, n, "struct") != 0) return -1;
                     if (self->wire.stream.peek() != T_ID) return (self->wire.sup)->ps_fail( "expected a struct name");
-                    sname = type_resolve_token(self);
+                    sname = (self)->type_resolve_token();
                     if (!sname) return -1;
                     if (self->slices.type_parse->type_append(out, cap, n, sname) != 0) return -1;
                     if ((self->wire.sup)->ps_add_type( sname, 1) != 0) return -1;
@@ -474,7 +382,7 @@ static int tp_type_word(struct Expr *self, char *out, int cap, int *n)
                     const char *sname;
                     (self->wire.sup)->ps_lex_next();
                     if (self->wire.stream.peek() != T_ID) return (self->wire.sup)->ps_fail( "expected an enum name");
-                    sname = type_resolve_token(self);
+                    sname = (self)->type_resolve_token();
                     if (!sname) return -1;
                     if (self->slices.type_parse->type_append(out, cap, n, sname) != 0) return -1;
                     if ((self->wire.sup)->ps_add_type( sname, 5) != 0) return -1;
@@ -484,7 +392,7 @@ static int tp_type_word(struct Expr *self, char *out, int cap, int *n)
                     const char *sname;
                     (self->wire.sup)->ps_lex_next();
                     if (self->wire.stream.peek() != T_ID) return (self->wire.sup)->ps_fail( "expected a union name");
-                    sname = type_resolve_token(self);
+                    sname = (self)->type_resolve_token();
                     if (!sname) return -1;
                     if (self->slices.type_parse->type_append(out, cap, n, sname) != 0) return -1;
                     if ((self->wire.sup)->ps_add_type( sname, 6) != 0) return -1;
@@ -495,10 +403,7 @@ static int tp_type_word(struct Expr *self, char *out, int cap, int *n)
     return 0;
 }
 
-/* R3-2: the function-pointer declarator tail (`ret (*name)(params)`), which
-   belongs to the type. A `(` that is not `(*` is restored untouched. */
-static int tp_fnptr(struct Expr *self, char *out, int cap, int *n)
-{
+pub int tp_fnptr( char *out, int cap, int *n){
         if (!expr_type_spelling(self->slices.type_parse)->type_no_ptr
             && self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("(")) {
             int save_tok, save_line, save_srcline, save_bol;
@@ -619,11 +524,7 @@ static int tp_fnptr(struct Expr *self, char *out, int cap, int *n)
     return 0;
 }
 
-/* R3-2: a C11 `_Alignas(...)` / `_Atomic(...)` specifier written in a type
-   position. The argument is copied as written (it may be a type or a
-   constant expression). */
-static int tp_align(struct Expr *self, char *out, int cap, int *n)
-{
+pub int tp_align( char *out, int cap, int *n){
                 int need_paren, depth;
                 const char *word;
                 need_paren = (self->wire.stream.tok_is("_Alignas"));
@@ -667,10 +568,7 @@ static int tp_align(struct Expr *self, char *out, int cap, int *n)
     return 0;
 }
 
-/* R6-fn: `ns::Type` in a type position. Returns 1 when it consumed a
-   qualified name, 0 when the token is a plain identifier. */
-static int tp_qualified(struct Expr *self, char *out, int cap, int *np)
-{
+pub int tp_qualified( char *out, int cap, int *np){
     int n = *np;
     const char *rname;
 
@@ -730,7 +628,7 @@ static int tp_qualified(struct Expr *self, char *out, int cap, int *np)
                         return 1;
                     }
                 }
-                rname = type_resolve_name(self, resq);
+                rname = (self)->type_resolve_name( resq);
                 if (!rname)
                     return (self->wire.sup)->ps_fail( "unknown qualified type name");
             }
@@ -765,11 +663,7 @@ static int tp_qualified(struct Expr *self, char *out, int cap, int *np)
     return 0;
 }
 
-/* R6-fn: a plain identifier in a type position: type parameter, `box`
-   alias, generic instance, alias expansion, bare tag or trait iface.
-   Returns 1 to continue, 0 when the name is the declarator instead. */
-static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
-{
+pub int tp_ident_bare( char *out, int cap, int *np){
     int n = *np;
     int ti;
     const char *rname;
@@ -876,7 +770,7 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
        report "name is too long": the caller reads the whole token
        into the symbol table. */
     if (n > 0 && self->wire.stream.text_len() >= MAX_TEXT) return 0;
-    rname = type_resolve_token(self);
+    rname = (self)->type_resolve_token();
     if (!rname) return -1;
     struct TypeTable *w11_types_3 = symbols::sym_types(self->wire.sym);
     ti = w11_types_3->find_type(rname);
@@ -989,6 +883,130 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
     *np = n;
     return 1;
 }
+}
+
+static const char *inst_spell(const char *tname, int nargs, char **args)
+{
+    char *buf = 0;
+    int cap = 0, i;
+    const char *pooled;
+
+    if (source::ct_text_init(&buf, &cap, 64) != 0) return (const char *)0;
+    if (source::ct_text_cat(&buf, &cap, tname) != 0
+        || source::ct_text_cat(&buf, &cap, "<") != 0) goto fail;
+    for (i = 0; i < nargs; i++) {
+        if (i > 0 && source::ct_text_cat(&buf, &cap, ",") != 0) goto fail;
+        if (source::ct_text_cat(&buf, &cap,
+                args && args[i] ? args[i] : "") != 0) goto fail;
+    }
+    if (source::ct_text_cat(&buf, &cap, ">") != 0) goto fail;
+    pooled = source::ct_intern(buf);
+    source::ct_text_free(&buf, &cap);
+    return pooled;
+fail:
+    source::ct_text_free(&buf, &cap);
+    return (const char *)0;
+}
+
+/* S1a-0 C2p-3: the name a type token resolves to. The buffer form keeps its
+   exact diagnostics (an ambiguous export is still a hard stop) for every name
+   that fits the old row; a name past it uses the pool form, whose result is a
+   whole interned spelling instead of "name is too long". */
+
+
+/* S1a-0 C2p-3: intern the current token first, then resolve it. Keeping
+   `tok_cstr()` out of a stored value also satisfies the p86 capi rule: the
+   lexer scratch is valid only until the next token. */
+
+
+
+pub int type_only_qualifiers(const char *spell)
+{
+    const char *p;
+    int n;
+
+    p = spell;
+    while (*p == ' ' || *p == '\t') p++;
+    while (*p) {
+        n = 0;
+        while (p[n] && p[n] != ' ' && p[n] != '\t') n++;
+        if (!((n == 5 && strncmp(p, "const", 5) == 0)
+              || (n == 8 && strncmp(p, "volatile", 8) == 0)
+              || (n == 8 && strncmp(p, "restrict", 8) == 0)
+              || (n == 10 && strncmp(p, "__restrict", 10) == 0)
+              || (n == 12 && strncmp(p, "__restrict__", 12) == 0)))
+            return 0;
+        p += n;
+        while (*p == ' ' || *p == '\t') p++;
+    }
+    return 1;
+}
+
+
+/* D-029: does the `(` at the cursor open `( ... ) =>`, the functor type
+   sugar? The token stream cannot be rewound, so the answer comes from the raw
+   source: scan to the matching `)`, skipping strings, chars and comments, and
+   look for `=>`. This mirrors Expr.h.ct's `closure_ahead`; the type parser is
+   a separate unit, so it cannot share that static. Nothing is consumed. */
+
+
+/* D-029: a broken functor spelling still carries an arrow on the same
+   declaration. The type reader would otherwise report the generic "expected a
+   type" at the `(`; naming the shape is the actionable diagnostic. A
+   terminator (`;`, `{`, `}`) or the end of the line ends the search, so a
+   later initializer's closure arrow is never blamed on the type. */
+
+
+/* D-029: read the parenthesized parameter list of `(A, B) => R` and return
+   the canonical C list. Names are optional and dropped: the list is a type,
+   not a declaration. `()` / `(void)` both answer `void`; `...` keeps the
+   existing variadic rule. */
+
+
+/* D-029: `(A, B) => R` parses to the same abstract declarator as
+   `R (*)(A, B)`. The caller has already matched `functor_ahead`, and the
+   cursor sits on `(`. The sugar is a complete type: `fnptr_state` stays 0 so
+   the declaration entries read the name, dimensions and initializer exactly
+   as they do for an ordinary type. */
+
+
+
+/* R3-1: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_ExprTypeParse g_expr_type_parse;
+
+pub struct ct_ExprTypeParse *expr_type_parse_host(void);
+struct ct_ExprTypeParse *expr_type_parse_host(void)
+{
+    return &g_expr_type_parse;
+}
+
+/* R3-2: the `atomic` contextual modifier at the head of a type spelling.
+   Returns 0 after consuming a supported form; `n` carries the written bytes. */
+
+
+/* R3-2: a basic type word and its tag suffix (`struct S`, `enum E`,
+   `union U`). Returns 0 after consuming the spelling. */
+
+
+/* R3-2: the function-pointer declarator tail (`ret (*name)(params)`), which
+   belongs to the type. A `(` that is not `(*` is restored untouched. */
+
+
+/* R3-2: a C11 `_Alignas(...)` / `_Atomic(...)` specifier written in a type
+   position. The argument is copied as written (it may be a type or a
+   constant expression). */
+
+
+/* R6-fn: `ns::Type` in a type position. Returns 1 when it consumed a
+   qualified name, 0 when the token is a plain identifier. */
+
+
+/* R6-fn: a plain identifier in a type position: type parameter, `box`
+   alias, generic instance, alias expansion, bare tag or trait iface.
+   Returns 1 to continue, 0 when the name is the declarator instead. */
+
 
 impl ExprTypeParse for ct_ExprTypeParse {
     int functor_type_ahead(void)
@@ -998,8 +1016,8 @@ impl ExprTypeParse for ct_ExprTypeParse {
            writes the arrow on the declaration line is routed to the type
            reader too, so it gets the shape diagnostic instead of being misread
            as a parenthesised expression. */
-        if (functor_ahead(self->e)) return 1;
-        return functor_arrow_on_line(self->e);
+        if ((self->e)->functor_ahead()) return 1;
+        return (self->e)->functor_arrow_on_line();
     }
 
     int is_type_word(const char *w)
@@ -1063,7 +1081,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
            token. */
         if (!expr_type_spelling(self->e->slices.type_parse)->type_no_ptr
             && self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("(")
-            && !functor_ahead(self->e) && functor_arrow_on_line(self->e))
+            && !(self->e)->functor_ahead() && (self->e)->functor_arrow_on_line())
             return (self->e->wire.sup)->ps_fail( "a functor type needs a '(A, B) => R' shape");
         /* D-029: `(A, B) => R` is the function-pointer type in another
            spelling. It is a complete type, so the declarator name, array
@@ -1071,9 +1089,9 @@ impl ExprTypeParse for ct_ExprTypeParse {
            as for `R (*)(A, B)`. */
         if (!expr_type_spelling(self->e->slices.type_parse)->type_no_ptr
             && self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("(")
-            && functor_ahead(self->e)) {
+            && (self->e)->functor_ahead()) {
             int fn = 0;
-            if (functor_parse(self->e, out, cap, &fn) != 0) return -1;
+            if ((self->e)->functor_parse( out, cap, &fn) != 0) return -1;
             if (fn == 0) return (self->e->wire.sup)->ps_fail( "expected a type");
             return 0;
         }
@@ -1083,7 +1101,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
                bases follows; `int atomic = 1;` never reaches this branch. */
             if (n == 0 && self->e->wire.stream.peek() == T_ID
                 && self->e->wire.stream.tok_is("atomic")) {
-                if (tp_atomic(self->e, out, cap, &n) != 0) return -1;
+                if ((self->e)->tp_atomic( out, cap, &n) != 0) return -1;
                 continue;
             }
             /* C11 `_Alignas(…)` and `_Atomic(…)`: the specifier is copied into
@@ -1095,18 +1113,18 @@ impl ExprTypeParse for ct_ExprTypeParse {
             if (self->e->wire.stream.peek() == T_ID
                 && (self->e->wire.stream.tok_is("_Alignas")
                     || self->e->wire.stream.tok_is("_Atomic"))) {
-                if (tp_align(self->e, out, cap, &n) != 0) return -1;
+                if ((self->e)->tp_align( out, cap, &n) != 0) return -1;
                 continue;
             }
             if (self->e->wire.stream.peek() == T_ID && self->e->slices.type_parse->is_type_word(self->e->wire.stream.tok_cstr())) {
-                if (tp_type_word(self->e, out, cap, &n) != 0) return -1;
+                if ((self->e)->tp_type_word( out, cap, &n) != 0) return -1;
                 continue;
             }
             if (self->e->wire.stream.peek() == T_ID) {
-                int tr = tp_qualified(self->e, out, cap, &n);
+                int tr = (self->e)->tp_qualified( out, cap, &n);
                 if (tr < 0) return -1;
                 if (tr == 0) {
-                    tr = tp_ident_bare(self->e, out, cap, &n);
+                    tr = (self->e)->tp_ident_bare( out, cap, &n);
                     if (tr < 0) return -1;
                 }
                 if (tr == 0) break;
@@ -1125,14 +1143,14 @@ impl ExprTypeParse for ct_ExprTypeParse {
            level only -- a function pointer is not a return type and cannot nest
            (2b.4). A `(` that does not open `(*` is left alone: no other caller
            of `parse_type` can have one there. */
-        if (tp_fnptr(self->e, out, cap, &n) != 0) return -1;
+        if ((self->e)->tp_fnptr( out, cap, &n) != 0) return -1;
         if (n == 0) {
             /* D-029: a malformed functor spelling (`(int, int => int`) still
                writes the arrow on the declaration; name the shape instead of
                the generic "expected a type". */
             if (!expr_type_spelling(self->e->slices.type_parse)->type_no_ptr
                 && self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("(")
-                && functor_arrow_on_line(self->e))
+                && (self->e)->functor_arrow_on_line())
                 return (self->e->wire.sup)->ps_fail( "a functor type needs a '(A, B) => R' shape");
             return (self->e->wire.sup)->ps_fail( source::ct_internf(
                 "expected a type (tok %d '%.*s')", self->e->wire.stream.peek(),
@@ -1307,7 +1325,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
         {
             int gi, sym = 0;
             for (gi = 0; gi < nargs; gi++)
-                if (expr_generic_param(self->e, carg[gi])) sym = 1;
+                if ((self->e)->expr_generic_param( carg[gi])) sym = 1;
             if (sym) {
                 const char *raw = inst_spell(tname, nargs, carg);
                 if (!raw) return (self->e->wire.sup)->ps_fail( "out of memory");

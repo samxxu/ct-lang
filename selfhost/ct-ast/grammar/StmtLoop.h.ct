@@ -657,9 +657,9 @@ impl StmtLoop for ct_StmtLoop {
         }
         /* Phase 31 S23b (L31-22): the body may not mutate the container it is
            iterating; the expression layer compares the receiver with this name. */
-        grammar::expr_iter_push(self->e->wire.ex, (*self->e->wire.arena->node(c)).text2);
+        (self->e->wire.ex)->expr_iter_push( (*self->e->wire.arena->node(c)).text2);
         body = self->e->parse_block();
-        grammar::expr_iter_pop(self->e->wire.ex);
+        (self->e->wire.ex)->expr_iter_pop();
         (self->e)->jump_pop(1);
         self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth - 1;
         if (body < 0) {

@@ -127,8 +127,9 @@ namespace grammar;
    carried no state; the role's state belongs to the companion and
    the shared host, not to a second namespace type. */
 
-pub int expr_generic_param(struct Expr *self, const char *name)
-{
+
+impl Expr {
+pub int expr_generic_param( const char *name){
     int i;
     if (!self->slices.instantiate->in_generic_tparam || !name || !name[0]) return 0;
     for (i = 0; i < self->slices.instantiate->in_generic_ntparam; i++)
@@ -137,6 +138,9 @@ pub int expr_generic_param(struct Expr *self, const char *name)
             return 1;
     return 0;
 }
+}
+
+
 
 
 /* R3-1: the one host instance. File scope so the emitter writes the
@@ -658,7 +662,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
            resolves it once the outer instance binds. */
         bad = 0;
         for (k = 0; k < nargs; k++)
-            if (expr_generic_param(self->e, args[k])) bad = 1;
+            if ((self->e)->expr_generic_param( args[k])) bad = 1;
         if (bad) return 0;
         for (k = 0; k < nargs; k++)
             if (self->e->slices.instantiate->inst_register_nested(args[k], depth + 1) != 0) return -1;

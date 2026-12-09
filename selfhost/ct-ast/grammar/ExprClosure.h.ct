@@ -116,26 +116,17 @@ import source::Pos;
 #define CT_EXPR_CLOSURE_HINT "tier 1: trait Op { int call(int x); } struct A { int n; } use Op; impl Op for A { int call(int x) { return x + self->n; } }"
 
 namespace grammar;
-/* REF-3 O5b: no `int unused` placeholder. The unit's object is
-   `ct_ExprClosure` (layout in ExprCore.h.ct so sibling units see it; the
-   instance and the methods live here). no-state: the placeholder
-   carried no state; the role's state belongs to the companion and
-   the shared host, not to a second namespace type. */
 
-pub int closure_walk(struct Expr *self, int ci, int n, int pstart);
-pub int closure_walk_shadow(struct Expr *self, int ci, int n);
-pub int closure_walk_mutate(struct Expr *self, int ci, int n);
 
-pub int closure_capture_error(struct Expr *self, int line, const char *msg)
-{
+impl Expr {
+pub int closure_capture_error( int line, const char *msg){
     (void)self;
     diag::ct_sem_error(source::pos_new(line, 1), msg, ps_path());
     diag::ct_sem_note(source::pos_new(line, 1), CT_EXPR_CLOSURE_HINT, ps_path());
     return -1;
 }
 
-pub int closure_copy(struct Expr *self, const char **dst, const char *src, const char *what)
-{
+pub int closure_copy( const char **dst, const char *src, const char *what){
     char msg[512];
 
     *dst = source::ct_intern(src);
@@ -146,8 +137,7 @@ pub int closure_copy(struct Expr *self, const char **dst, const char *src, const
     return 0;
 }
 
-pub int closure_capture_add(struct Expr *self, int ci, int vi, int line)
-{
+pub int closure_capture_add( int ci, int vi, int line){
     struct Closure *c = &symbols::sym_scope(self->wire.sym)->closures[ci];
     struct Scope *w11_scope_26 = symbols::sym_scope(self->wire.sym);
     const char *name = w11_scope_26->var_at(vi)->name;
@@ -160,11 +150,11 @@ pub int closure_capture_add(struct Expr *self, int ci, int vi, int line)
     if (w11_scope_26->var_at(vi)->autodrop || w11_scope_26->var_at(vi)->borrowed) {
         snprintf(msg, sizeof msg,
                  "a closure cannot capture '%s' (it is 'own' or 'borrow')", name);
-        return closure_capture_error(self, line, msg);
+        return (self)->closure_capture_error( line, msg);
     }
     /* a closure is a binding, not a value (E7 on the capture path) */
     if (w11_scope_26->var_at(vi)->is_closure)
-        return closure_capture_error(self, line, "a closure cannot capture another closure");
+        return (self)->closure_capture_error( line, "a closure cannot capture another closure");
     /* An array is not a value in C: there is no assignment that would copy it
        into the env struct, and an element-wise copy has no spelling on the
        inline `(fn, env)` path. Refuse it instead of emitting an env field whose
@@ -172,7 +162,7 @@ pub int closure_capture_add(struct Expr *self, int ci, int vi, int line)
     if (w11_scope_26->var_at(vi)->is_array) {
         snprintf(msg, sizeof msg,
                  "a closure cannot capture the array '%s' (capture a pointer to it instead)", name);
-        return closure_capture_error(self, line, msg);
+        return (self)->closure_capture_error( line, msg);
     }
     /* P-7.2 (P-4.1): the environment copies captured names by value; a slice
        is a view whose storage the closure would outlive, so it is refused at
@@ -180,13 +170,13 @@ pub int closure_capture_add(struct Expr *self, int ci, int vi, int line)
     if (w11_scope_26->var_at(vi)->is_slice) {
         snprintf(msg, sizeof msg,
                  "a closure cannot capture the slice '%s' (a view cannot outlive its array)", name);
-        return closure_capture_error(self, line, msg);
+        return (self)->closure_capture_error( line, msg);
     }
     if (closure_capture_index(c, name) >= 0) return 0;
     if (c->ncap >= 16)
         return (self->wire.sup)->ps_fail( "a closure takes too many captures (limit 16)");
-    if (closure_copy(self, &c->cap_name[c->ncap], name, "a captured name") != 0) return -1;
-    if (closure_copy(self, &c->cap_type[c->ncap], w11_scope_26->var_at(vi)->type,
+    if ((self)->closure_copy( &c->cap_name[c->ncap], name, "a captured name") != 0) return -1;
+    if ((self)->closure_copy( &c->cap_type[c->ncap], w11_scope_26->var_at(vi)->type,
                      "a captured type") != 0) return -1;
     c->ncap++;
     /* An inner literal is built inside the enclosing trampoline, so a name that
@@ -205,106 +195,145 @@ pub int closure_capture_add(struct Expr *self, int ci, int vi, int line)
         if (dup) continue;
         if (oc->ncap >= 16)
             return (self->wire.sup)->ps_fail( "a closure takes too many captures (limit 16)");
-        if (closure_copy(self, &oc->cap_name[oc->ncap], name, "a captured name") != 0) return -1;
+        if ((self)->closure_copy( &oc->cap_name[oc->ncap], name, "a captured name") != 0) return -1;
         struct Scope *w11_scope_32 = symbols::sym_scope(self->wire.sym);
-        if (closure_copy(self, &oc->cap_type[oc->ncap], w11_scope_32->var_at(vi)->type,
+        if ((self)->closure_copy( &oc->cap_type[oc->ncap], w11_scope_32->var_at(vi)->type,
                          "a captured type") != 0) return -1;
         oc->ncap++;
     }
     return 0;
 }
 
-pub int closure_walk(struct Expr *self, int ci, int n, int pstart)
-{
+pub int closure_walk( int ci, int n, int pstart){
     struct Node *nd;
     int vi;
+    Vec<int> todo;
 
-    if (n < 0) return 0;
-    nd = self->wire.arena->node(n);
-    /* a nested literal owns its own environment (S5) */
-    if (nd->kind == N_CLOSURE) return 0;
-    /* calling another binding from inside a closure is the capture path the
-       call node spells in `text2`, not in a child: a closure cannot capture
-       another closure (E7). */
-    if (nd->kind == N_CALL) {
-    struct ParseCtx *w11_ctx_33 = symbols::sym_ctx(self->wire.sym);
-        vi = w11_ctx_33->find_var(nd->text2);
-        struct Scope *w11_scope_34 = symbols::sym_scope(self->wire.sym);
-        if (vi >= 0 && vi < pstart && !w11_scope_34->var_at(vi)->is_global
-            && w11_scope_34->var_at(vi)->is_closure)
-            return closure_capture_error(self, nd->line,
-                                         "a closure cannot capture another closure");
+    if (n >= 0) todo.push(n);
+    while (todo.len() > 0) {
+        n = todo.pop();
+        nd = self->wire.arena->node(n);
+        /* a nested literal owns its own environment (S5) */
+        if (nd->kind == N_CLOSURE) continue;
+        /* calling another binding from inside a closure is the capture path the
+           call node spells in `text2`, not in a child: a closure cannot capture
+           another closure (E7). */
+        if (nd->kind == N_CALL) {
+            struct ParseCtx *w11_ctx_33 = symbols::sym_ctx(self->wire.sym);
+            vi = w11_ctx_33->find_var(nd->text2);
+            struct Scope *w11_scope_34 = symbols::sym_scope(self->wire.sym);
+            if (vi >= 0 && vi < pstart && !w11_scope_34->var_at(vi)->is_global
+                && w11_scope_34->var_at(vi)->is_closure) {
+                todo.release();
+                return (self)->closure_capture_error( nd->line,
+                                             "a closure cannot capture another closure");
+            }
+        }
+        if (nd->kind == N_VAR) {
+            struct ParseCtx *w11_ctx_35 = symbols::sym_ctx(self->wire.sym);
+            vi = w11_ctx_35->find_var(nd->text2);
+            if (vi < 0 || vi >= pstart) continue;
+            struct Scope *w11_scope_36 = symbols::sym_scope(self->wire.sym);
+            if (w11_scope_36->var_at(vi)->is_global) continue;
+            todo.release();
+            return (self)->closure_capture_add( ci, vi, nd->line);
+        }
+        /* explicit stack: a and then b, c, d, next (reverse push) */
+        if (nd->next >= 0) todo.push(nd->next);
+        if (nd->d >= 0) todo.push(nd->d);
+        if (nd->c >= 0) todo.push(nd->c);
+        if (nd->b >= 0) todo.push(nd->b);
+        if (nd->a >= 0) todo.push(nd->a);
     }
-    if (nd->kind == N_VAR) {
-    struct ParseCtx *w11_ctx_35 = symbols::sym_ctx(self->wire.sym);
-        vi = w11_ctx_35->find_var(nd->text2);
-        if (vi < 0 || vi >= pstart) return 0;
-        struct Scope *w11_scope_36 = symbols::sym_scope(self->wire.sym);
-        if (w11_scope_36->var_at(vi)->is_global) return 0;
-        return closure_capture_add(self, ci, vi, nd->line);
-    }
-    if (closure_walk(self, ci, nd->a, pstart) != 0) return -1;
-    if (closure_walk(self, ci, nd->b, pstart) != 0) return -1;
-    if (closure_walk(self, ci, nd->c, pstart) != 0) return -1;
-    if (closure_walk(self, ci, nd->d, pstart) != 0) return -1;
-    return closure_walk(self, ci, nd->next, pstart);
+    if (todo.len() > 0) todo.release();
+    return 0;
 }
 
-pub int closure_walk_shadow(struct Expr *self, int ci, int n)
-{
+pub int closure_walk_shadow( int ci, int n){
     struct Node *nd;
     struct Closure *c = &symbols::sym_scope(self->wire.sym)->closures[ci];
     char msg[512];
     int k;
+    Vec<int> todo;
 
-    if (n < 0) return 0;
-    nd = self->wire.arena->node(n);
-    if (nd->kind == N_CLOSURE) return 0;
-    if (nd->kind == N_DECL) {
-        for (k = 0; k < c->ncap; k++) {
-            if (strcmp(c->cap_name[k], nd->text2) == 0) {
-                snprintf(msg, sizeof msg,
-                         "a local cannot shadow the captured '%s'", nd->text2);
-                return closure_capture_error(self, nd->line, msg);
+    if (n >= 0) todo.push(n);
+    while (todo.len() > 0) {
+        n = todo.pop();
+        nd = self->wire.arena->node(n);
+        if (nd->kind == N_CLOSURE) continue;
+        if (nd->kind == N_DECL) {
+            for (k = 0; k < c->ncap; k++) {
+                if (strcmp(c->cap_name[k], nd->text2) == 0) {
+                    snprintf(msg, sizeof msg,
+                             "a local cannot shadow the captured '%s'", nd->text2);
+                    todo.release();
+                    return (self)->closure_capture_error( nd->line, msg);
+                }
             }
         }
+        if (nd->next >= 0) todo.push(nd->next);
+        if (nd->d >= 0) todo.push(nd->d);
+        if (nd->c >= 0) todo.push(nd->c);
+        if (nd->b >= 0) todo.push(nd->b);
+        if (nd->a >= 0) todo.push(nd->a);
     }
-    if (closure_walk_shadow(self, ci, nd->a) != 0) return -1;
-    if (closure_walk_shadow(self, ci, nd->b) != 0) return -1;
-    if (closure_walk_shadow(self, ci, nd->c) != 0) return -1;
-    if (closure_walk_shadow(self, ci, nd->d) != 0) return -1;
-    return closure_walk_shadow(self, ci, nd->next);
+    if (todo.len() > 0) todo.release();
+    return 0;
 }
 
-pub int closure_walk_mutate(struct Expr *self, int ci, int n)
-{
+pub int closure_walk_mutate( int ci, int n){
     struct Node *nd;
     struct Closure *c = &symbols::sym_scope(self->wire.sym)->closures[ci];
+    Vec<int> todo;
 
-    if (n < 0) return 0;
-    nd = self->wire.arena->node(n);
-    if (nd->kind == N_CLOSURE) return 0;
-    if (nd->kind == N_ASSIGN && nd->a >= 0
-        && (*self->wire.arena->node(nd->a)).kind == N_VAR
-        && closure_capture_index(c, (*self->wire.arena->node(nd->a)).text2) >= 0)
-        return closure_capture_error(self, (*self->wire.arena->node(nd->a)).line,
-                                     "a captured variable cannot be reassigned inside a closure");
-    if ((nd->kind == N_PRE || nd->kind == N_POST) && nd->a >= 0
-        && (*self->wire.arena->node(nd->a)).kind == N_VAR
-        && closure_capture_index(c, (*self->wire.arena->node(nd->a)).text2) >= 0)
-        return closure_capture_error(self, (*self->wire.arena->node(nd->a)).line,
-                                     "a captured variable cannot be reassigned inside a closure");
-    if (nd->kind == N_ADDR && nd->a >= 0
-        && (*self->wire.arena->node(nd->a)).kind == N_VAR
-        && closure_capture_index(c, (*self->wire.arena->node(nd->a)).text2) >= 0)
-        return closure_capture_error(self, (*self->wire.arena->node(nd->a)).line,
-                                     "the address of a captured variable cannot be taken inside a closure");
-    if (closure_walk_mutate(self, ci, nd->a) != 0) return -1;
-    if (closure_walk_mutate(self, ci, nd->b) != 0) return -1;
-    if (closure_walk_mutate(self, ci, nd->c) != 0) return -1;
-    if (closure_walk_mutate(self, ci, nd->d) != 0) return -1;
-    return closure_walk_mutate(self, ci, nd->next);
+    if (n >= 0) todo.push(n);
+    while (todo.len() > 0) {
+        n = todo.pop();
+        nd = self->wire.arena->node(n);
+        if (nd->kind == N_CLOSURE) continue;
+        if (nd->kind == N_ASSIGN && nd->a >= 0
+            && (*self->wire.arena->node(nd->a)).kind == N_VAR
+            && closure_capture_index(c, (*self->wire.arena->node(nd->a)).text2) >= 0) {
+            todo.release();
+            return (self)->closure_capture_error( (*self->wire.arena->node(nd->a)).line,
+                                         "a captured variable cannot be reassigned inside a closure");
+        }
+        if ((nd->kind == N_PRE || nd->kind == N_POST) && nd->a >= 0
+            && (*self->wire.arena->node(nd->a)).kind == N_VAR
+            && closure_capture_index(c, (*self->wire.arena->node(nd->a)).text2) >= 0) {
+            todo.release();
+            return (self)->closure_capture_error( (*self->wire.arena->node(nd->a)).line,
+                                         "a captured variable cannot be reassigned inside a closure");
+        }
+        if (nd->kind == N_ADDR && nd->a >= 0
+            && (*self->wire.arena->node(nd->a)).kind == N_VAR
+            && closure_capture_index(c, (*self->wire.arena->node(nd->a)).text2) >= 0) {
+            todo.release();
+            return (self)->closure_capture_error( (*self->wire.arena->node(nd->a)).line,
+                                         "the address of a captured variable cannot be taken inside a closure");
+        }
+        if (nd->next >= 0) todo.push(nd->next);
+        if (nd->d >= 0) todo.push(nd->d);
+        if (nd->c >= 0) todo.push(nd->c);
+        if (nd->b >= 0) todo.push(nd->b);
+        if (nd->a >= 0) todo.push(nd->a);
+    }
+    if (todo.len() > 0) todo.release();
+    return 0;
 }
+}
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 /* R3-1: the one host instance. File scope so the emitter writes the
@@ -433,7 +462,7 @@ impl ExprClosure for ct_ExprClosure {
                     int vi = w11_ctx_39->find_var((*self->e->wire.arena->node(cur)).text2);
                     struct Scope *w11_scope_40 = symbols::sym_scope(self->e->wire.sym);
                     if (vi >= 0 && w11_scope_40->var_at(vi)->is_closure
-                        && closure_match(self->e, w11_scope_40->var_at(vi)->closure_id, ft, 1, 0) != 0)
+                        && (self->e)->closure_match( w11_scope_40->var_at(vi)->closure_id, ft, 1, 0) != 0)
                         return -1;
                 }
                 pos += 2;
@@ -492,7 +521,7 @@ impl ExprClosure for ct_ExprClosure {
                     int vi = w11_ctx_41->find_var((*self->e->wire.arena->node(cur)).text2);
                     struct Scope *w11_scope_42 = symbols::sym_scope(self->e->wire.sym);
                     if (vi >= 0 && w11_scope_42->var_at(vi)->is_closure
-                        && closure_match(self->e, w11_scope_42->var_at(vi)->closure_id, ft, 1, 0) != 0)
+                        && (self->e)->closure_match( w11_scope_42->var_at(vi)->closure_id, ft, 1, 0) != 0)
                         return -1;
                 }
                 pos += 2;
@@ -522,7 +551,7 @@ impl ExprClosure for ct_ExprClosure {
     {
         int vi;
 
-        if (closure_match(self->e, ci, host, 0, 1) != 0) return -1;
+        if ((self->e)->closure_match( ci, host, 0, 1) != 0) return -1;
         struct ParseCtx *w11_ctx_43 = symbols::sym_ctx(self->e->wire.sym);
         vi = w11_ctx_43->find_var(vname);
         if (vi < 0)
@@ -538,7 +567,7 @@ impl ExprClosure for ct_ExprClosure {
 
     int closure_arg_bind(int ci, const char *ftype)
     {
-        return closure_match(self->e, ci, ftype, 1, 1);
+        return (self->e)->closure_match( ci, ftype, 1, 1);
     }
 
     int parse_closure(void)
@@ -621,9 +650,9 @@ impl ExprClosure for ct_ExprClosure {
         self->e->slices.types->try_ban--;
         if (body < 0) return -1;
         symbols::sym_scope(self->e->wire.sym)->closures[ci].body = body;
-        if (closure_walk(self->e, ci, body, pstart) != 0) return -1;
-        if (closure_walk_shadow(self->e, ci, body) != 0) return -1;
-        if (closure_walk_mutate(self->e, ci, body) != 0) return -1;
+        if ((self->e)->closure_walk( ci, body, pstart) != 0) return -1;
+        if ((self->e)->closure_walk_shadow( ci, body) != 0) return -1;
+        if ((self->e)->closure_walk_mutate( ci, body) != 0) return -1;
         if (self->e->slices.closure->ncl_stack > 0 && self->e->slices.closure->cl_stack[self->e->slices.closure->ncl_stack - 1] == ci)
             self->e->slices.closure->ncl_stack--;
             struct Scope *w11_scope_53 = symbols::sym_scope(self->e->wire.sym);

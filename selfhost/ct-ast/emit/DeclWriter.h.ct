@@ -1882,7 +1882,7 @@ impl DeclInstOps for DeclWriter {
               && ins[ii].nargs > 1) ? ins[ii].ctype[1] : 0;
         /* An interface value (its trait's unit) or an owning instance (its
            template's unit) is judged by the Phase 31 reader. */
-        ex = grammar::expr_get();
+        ex = grammar::Expr::get();
         if (ex->slices.instantiate->container_elem_foreign(e1, tmpl)) return 1;
         if (e2 != 0 && ex->slices.instantiate->container_elem_foreign(e2, tmpl)) return 1;
         /* A plain struct carries its declaring unit directly (Phase 33): its
