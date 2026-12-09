@@ -104,8 +104,9 @@ map trait CharStr for type char * {
     println_to(s, out) -> fprintf((FILE *)out, "%s\n", (s) ? (s) : "");
     /* The one formatting exit; the caller owns the format string. */
     printf(s, ...) -> printf((s) ? (s) : "", ...);
-    /* CORE-STR / SH-150: `char *` -> borrowed `Str`, the same zero-copy
-       factory as `Str.from_char_str` (NULL answers the empty view). The
-       receiver must outlive the view; take `to_string()` for an owning copy. */
+    /* CORE-STR / SH-150: a borrowed `Str` over the receiver, the same
+       zero-copy factory as `Str.from_char_str` (NULL answers the empty view).
+       The receiver must outlive the view; take `to_string()` for an owning
+       copy. */
     to_str(s) -> ct_Str_from_char_str(s);
 }
