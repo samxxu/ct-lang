@@ -136,7 +136,8 @@ version-minor: 5
 | S5a | `1a35cfcea` | spec §4.51/§4.70、tutorial §10.11、package-guide §5、CHANGELOG v1.5.0 破坏性变更节与 sed 配方（中英镜像同步） |
 | S5b | `6c17e26e5` | `CTC_VERSION "1.5.0"` 与全部版本落点；README/docs/AGENTS/install/dist；roadmap 两行；seed 以 1.5.0 重签 |
 | S5c 修 | `91e1d1d2e` | 脚本内遗漏的点形态夹具迁移、`p80/p81/p82` 版本正则、`p88_metrics` 复测 |
-| S5c 收口 | 本提交 | §6 对照表；`check-all` 全绿 |
+| S5c 收口 | `6d98a69ac` | §6/§7 对照表与 C1–C13 原始输出；`check-all` 首轮全绿 |
+| S5c 修（g1） | `2e653517f` | 3 个自由函数补 `ct-free:` 标注（`expr_get` / `expr_borrow_root` / `ct_parse_io_call_line`），g1 转绿；注释改变 `#line`，按同版本重发射 seed（仍 1.5.0，行为不变） |
 
 S1–S3 的提交见 `git log --oneline v1.4.2..HEAD`：S1a `78863c34d/49710197d`、
 S1b `8e98fda0f/94b3b627d`、S1c `395687e4c`、S2a `6bcf2104d/f0747eba4`、
@@ -144,6 +145,23 @@ S2b `a97e29d34/486cfac69`、S2c `9a5a1567a/ee92c22e8`（+ `4da5490ac`）、
 S3a+S3b `00fe91f04/bc00287b5`、S3c `d5ba954fc/b6c62d309`、
 S3d `a2139f320/3bfff3bf2`（+ `1465cd56e`）、S3e `a5f6dd923`，
 以及 S3 后的两处修 `5cff98449`（LIR seam）与 `5ca3e22c3`（C8 断言）。
+
+### 6.1 g1 的修复
+
+`tools/check.sh g1` 的 free-function ratchet 在开工前已有 2 条红
+（`expr_borrow_root`、`ct_parse_io_call_line`），S3 又新增 `expr_get`；S5c 收口时
+补了三条 `ct-free:` 注释（`factory` / `pure` / `entry`），g1 由此转绿：
+
+```console
+$ bash tools/check.sh g1
+g1: OK (phase IDs all v<M>-PH-<n>, window W2; 79 card(s), 79 ledger row(s))
+g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)
+free_fn_check: OK (105 unit(s), 1813 legacy free function(s), 70 tagged exception(s))
+rc=0
+```
+
+注释会改变 `#line` 行号，所以 seed 按同版本重发射一次；`check-seed` 两轮逐字节仍绿
+（`2e653517f`）。
 
 ## 7 收口对照（C1–C13）
 
