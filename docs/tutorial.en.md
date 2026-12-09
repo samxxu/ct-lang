@@ -1943,6 +1943,9 @@ int main(void)
 }
 ```
 
+- **Static calls are spelled `::`** (v1.5.0): `Counter::make(3)` is the non-generic form,
+  generics write `Vec<int>::from(...)`, and namespaced calls write `ns::Type::name(...)`. The old
+  dot spellings (ending in `.name(`) are hard errors, each with its own migration message.
 - **`Option` / `Result` are library code**: `lib/core/Option.h.ct` and `Result.h.ct` are
   ordinary generic structs needing no `import`; `{ 1, v }` means a value and `{ 0 }` means
   empty, and `Result` is `{ 1, v, 0 }` / `{ 0, 0, e }`.

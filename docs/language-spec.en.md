@@ -3276,18 +3276,32 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
 - **Generic impl with `use`**: `impl<T> Stack<T> use Show { … }` emits
   `<Instance>_<Trait>_<method>` and `<Instance>_<Trait>_vtable`, following the existing trait /
   vptr path; inherent methods take priority over trait methods.
-- **Static inherent methods and range initializer construction (Phase 29 P29 patch)**: an `impl`
-  body may write `static Ret name(params)`, emitted as `<Instance>_<name>` with **no** `self`
-  parameter; a generic instance's call surface is `Type<Args>::name(args)`; **a non-generic
-  struct's static method uses `Type.name(args)`** (`Counter.make()`), and writing
-  `Counter::make()` reports `no function`. `static` may enter only an inherent impl; it is a hard
-  error in a generic impl with `use` and in a classic `impl Trait for Struct` (vtable slots have
-  no receiver). **Since v0.53.2** receivers are resolved by the same rules as type resolution: a
-  `Box` declared in `namespace lib;` can be called as `Box.make(...)` inside the unit, and after
-  a cross-unit `import lib::lib;` the bare name `Box.make(...)` also works (emitting
-  `lib_Box_make`), instead of reporting `use of an undeclared variable`; a nonexistent type name
-  is still a hard error. `Vec<T>` therefore has `Vec<T>::from(T *items, int n)` (copying `n`
-  elements). The declaration initializer `a..b { expr }` is synonymous with Phase 24's
+- **Static inherent methods and range initializer construction (Phase 29; `::` since v1.5.0)**:
+  an `impl` body may write `static Ret name(params)`, emitted as `<Instance>_<name>` with **no**
+  `self` parameter. A static call has exactly one spelling -- `::` -- in three forms resolved as
+  type paths: `Type::name(args)` (non-generic and generic instances alike),
+  `Type<Args>::name(args)` (generic instance), `ns::Type::name(args)` (namespaced). Receivers are
+  resolved by the same rules as type resolution: a `Box` declared in `namespace lib;` can be
+  called as `Box::make(...)` inside the unit, and after a cross-unit `import lib::lib;` the bare
+  name `Box::make(...)` also works (emitting `lib_Box_make`); a nonexistent type name is still a
+  hard error. `Vec<T>` therefore has `Vec<T>::from(T *items, int n)` (copying `n` elements).
+  **Breaking change (v1.5.0, no compatibility window)**: the old dot spellings -- non-generic,
+  generic and namespaced -- are hard errors with one fixed message each (no new `E-*` codes):
+  `'.' is not the static call form; write 'Type::name(...)'`,
+  `generic static methods use '::'; write 'Type<Args>::name(...)'`, and
+  `write 'ns::Type::name(...)'`. `ct migrate` does not handle syntax; out-of-repo projects use
+  the `sed` recipe below (run `grep` first, and edit source `.ct` files only):
+  ```sh
+  grep -nE '\b[A-Z][A-Za-z0-9_]*(<[^<>]*>)?[[:space:]]*\.[[:space:]]*[a-z_][A-Za-z0-9_]*[[:space:]]*\(' --include='*.ct' -r .
+  # Type.name( -> Type::name(
+  perl -pi -e 's/\b([A-Z][A-Za-z0-9_]*(?:<[^<>]*>)?)[[:space:]]*\.[[:space:]]*([a-z_][A-Za-z0-9_]*[[:space:]]*\()/$1::$2/g' $(git ls-files '*.ct')
+  # ns::Type.name( -> ns::Type::name(
+  perl -pi -e 's/\b((?:[a-z_][A-Za-z0-9_]*::)+[A-Z][A-Za-z0-9_]*)[[:space:]]*\.[[:space:]]*([a-z_][A-Za-z0-9_]*[[:space:]]*\()/$1::$2/g' $(git ls-files '*.ct')
+  ```
+  `static` may enter only an inherent impl; it is a hard error in a generic impl with `use` and
+  in a classic `impl Trait for Struct` (vtable slots have no receiver). `Type::Member` (an ADT
+  variant, enum value, or associated constant) is not a static call and is unaffected. The
+  declaration initializer `a..b { expr }` is synonymous with Phase 24's
   `a..b(expr)`; when the declared type is `Vec<T>`, the range is an expression "whose product is
   a static array", lowered to `Vec_<enc>_from((T[n]){ … }, n)`, so
   `Vec<int> v = 4..8 { $ * $ };` is legal. The compiler knows only the entry name and the element

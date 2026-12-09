@@ -2,6 +2,57 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.5.0（2026-12-09）
+
+> minor：**破坏性语言语法变更**（v1-PH-5）——静态方法调用统一为 `::`，旧点形态
+> 硬错且无兼容窗；同版完成 Arena 试点（`ArenaOps` 删除、5 个固有方法）。不升
+> MAJOR：D-057 裁定机械迁移、`MINOR = 5`（先例 `v1.3.0`）；`.abi.h` 导出面与
+> `ABI_VERSION` 不变。
+
+### 破坏性变更：静态方法调用统一为 `::`
+
+三种旧写法全部是硬错，各给一条固定文案（不新增 `E-*` 诊断码）：
+
+| 旧（≤ v1.4.2） | 新（v1.5.0） | 固定文案 |
+| --- | --- | --- |
+| `Type.name(args)` | `Type::name(args)` | `'.' is not the static call form; write 'Type::name(...)'` |
+| `Type<Args>.name(args)` | `Type<Args>::name(args)` | `generic static methods use '::'; write 'Type<Args>::name(...)'` |
+| `ns::Type.name(args)` | `ns::Type::name(args)` | `write 'ns::Type::name(...)'` |
+
+泛型形态 `Type<Args>::name(args)` 在旧版已经是唯一合法写法，本版只把它与
+非泛型/命名空间形态对齐。`Type::Member`（ADT 变体、枚举值、关联常量）不是静态
+调用，不受影响；实例方法与 `->` 规则不变。`ct migrate` 不处理语法，首发只给
+`sed` 配方（先 `grep` 确认命中，再按需执行）：
+
+```sh
+grep -nE '\b[A-Z][A-Za-z0-9_]*(<[^<>]*>)?[[:space:]]*\.[[:space:]]*[a-z_][A-Za-z0-9_]*[[:space:]]*\(' --include='*.ct' -r .
+# Type.name( -> Type::name(
+perl -pi -e 's/\b([A-Z][A-Za-z0-9_]*(?:<[^<>]*>)?)[[:space:]]*\.[[:space:]]*([a-z_][A-Za-z0-9_]*[[:space:]]*\()/$1::$2/g' $(git ls-files '*.ct')
+# ns::Type.name( -> ns::Type::name(
+perl -pi -e 's/\b((?:[a-z_][A-Za-z0-9_]*::)+[A-Z][A-Za-z0-9_]*)[[:space:]]*\.[[:space:]]*([a-z_][A-Za-z0-9_]*[[:space:]]*\()/$1::$2/g' $(git ls-files '*.ct')
+```
+
+正则只匹配“大写开头的类型名 / 限定路径 + `.name(`”，不会碰 `obj.method()` 与
+`Type::Member`；替换后按编译器文案逐条复跑即可。
+
+### Arena 试点（仅影响编译器内部与 `bootstrap/ct-ast`）
+
+- `ast::arena_get/alloc/nnode/truncate/node` 改为 `Arena` 的 5 个固有方法
+  （`Arena::get` / `a->make_node` / `a->nnode` / `a->truncate` / `a->node`）；
+  `parser` / `checker` / `emitter` 共 4981 处调用点迁移。
+- 删除 `pub trait ArenaOps`（`alloc` 并入 `make_node`）；生成头恰好 5 条
+  `ct_ast_Arena_*`，不再有 `ct_ast_arena_node` / `ArenaOps_iface` / `ArenaOps_vtbl`，
+  不导出 Arena 布局（D-045 cap 5 不变）。仓外 C 消费者为零（D-057），因此不升 MAJOR。
+- 私有 struct 的 `pub` 方法放宽到“指针形态可导出”（S1b）：生成头只放 tag 与指针
+  原型，按值仍硬错。
+
+### 其它
+
+- `module_check.py --opaque` 计入固有 `impl Type { pub ... }`；Arena 由此从盲区
+  变为 5/5 的硬门禁。
+- 版本落点、seed 重生成、goldens 33/33、`--lib` 契约 27 项见 phase 收口记录；
+  本版不自动打 tag。
+
 ## v1.4.2（2026-12-09）
 
 > patch：Result 静态泛型工厂 by-value 载荷所有权修复。

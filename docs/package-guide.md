@@ -332,7 +332,9 @@ ct_Counter_free(c);
 规则：
 
 - 实例方法名 `ct_<Type>_<method>`（沿用 §5 的 `ct_` 前缀），receiver 是 `struct <Type> *self` 第一参数；静态方法
-  无 receiver。重载与撞名是硬错，不自动加后缀。
+  无 receiver。重载与撞名是硬错，不自动加后缀。Ct 侧调用静态 `ABI` 方法同样写
+  `Type::name(...)`（v1.5.0 起统一为 `::`；旧 `Type.name(...)` 是硬错，迁移配方见
+  [language-spec §4.51](language-spec.md#451-泛型-struct固有方法与内置容器phase-29)）。
 - 参数/返回只允许 §5 的 C ABI 类型；泛型方法/impl、trait/接口值、`Box<T>`、按值
   struct、`Vec`/`Map`/`Option`/`Result`/`Str`/`String`、`own`、变参、ADT/泛型 receiver
   一律拒绝，错误带位置。

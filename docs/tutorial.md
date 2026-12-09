@@ -1737,6 +1737,9 @@ int main(void)
 }
 ```
 
+- **静态调用统一写 `::`**（v1.5.0）：`Counter::make(3)` 是非泛型形态，泛型写
+  `Vec<int>::from(...)`，带命名空间写 `ns::Type::name(...)`。旧点形态（`Counter.make` /
+  `Vec<int>.from` / `ns::Type.name`，均以 `.name(` 结尾）都是硬错，并给出对应的迁移文案。
 - **`Option` / `Result` 是库代码**：`lib/core/Option.h.ct` 与 `Result.h.ct` 都是普通泛型 struct，
   不需要 `import`；`{ 1, v }` 表示有值、`{ 0 }` 表示空，`Result` 是 `{ 1, v, 0 }` / `{ 0, 0, e }`。
 - **取值**：`unwrap_or` 给默认值，`unwrap` 在空 / 错误一侧 `abort`；`set` / `clear`（`Result` 是

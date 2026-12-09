@@ -2653,15 +2653,29 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   类型宿主（`map … for type`，含 `char *`）的 `.` 都不受影响。
 - **带 `use` 的泛型 impl**：`impl<T> Stack<T> use Show { … }` 落码 `<Instance>_<Trait>_<method>`
   与 `<Instance>_<Trait>_vtable`，沿用既有 trait / vptr 路径；固有方法优先于 trait 方法。
-- **静态固有方法与 range 初值构造（Phase 29 P29 补丁）**：`impl` 体内可写
-  `static Ret name(params)`，落码 `<Instance>_<name>` 且**没有** `self` 参数，泛型实例的调用面是
-  `Type<Args>::name(args)`；**非泛型 struct 的静态方法用 `Type.name(args)`**（`Counter.make()`），
-  写 `Counter::make()` 会报 `no function`。`static` 只能进固有 impl，带 `use` 的泛型 impl 与经典
-  `impl Trait for Struct` 里都是硬错（vtable 槽位没有接收者）。
-  **v0.53.2 起**接收者按与类型解析相同的规则解析：`namespace lib;` 里声明的 `Box` 在单元内写
-  `Box.make(...)` 即可，跨单元 `import lib::lib;` 后同样写裸名 `Box.make(...)`（落码
-  `lib_Box_make`），不再报 `use of an undeclared variable`；不存在的类型名仍是硬错。
-  `Vec<T>` 因此有 `Vec<T>::from(T *items, int n)`（复制 `n` 个元素）。声明初值
+- **静态固有方法与 range 初值构造（Phase 29；v1.5.0 起统一为 `::`）**：`impl` 体内可写
+  `static Ret name(params)`，落码 `<Instance>_<name>` 且**没有** `self` 参数。静态调用只有
+  一种书写形式——`::`，三种形态都按类型路径解析：`Type::name(args)`（非泛型与泛型实例同名）、
+  `Type<Args>::name(args)`（泛型实例）、`ns::Type::name(args)`（带命名空间）。接收者按与类型
+  解析相同的规则解析：`namespace lib;` 里声明的 `Box` 在单元内写 `Box::make(...)` 即可，跨单元
+  `import lib::lib;` 后同样写裸名 `Box::make(...)`（落码 `lib_Box_make`）；不存在的类型名仍是硬错。
+  `Vec<T>` 因此有 `Vec<T>::from(T *items, int n)`（复制 `n` 个元素）。
+  **破坏性变更（v1.5.0，无兼容窗）**：旧点形态 `Type.name(...)` / `Type<Args>.name(...)` /
+  `ns::Type.name(...)` 全部是硬错，分别给固定文案（不新增 `E-*` 码）：
+  `'.' is not the static call form; write 'Type::name(...)'`、
+  `generic static methods use '::'; write 'Type<Args>::name(...)'`、
+  `write 'ns::Type::name(...)'`。`ct migrate` 不处理语法，仓外项目用下面的 `sed` 配方自行迁移
+  （先跑 `grep` 确认命中，再按需执行；只改 `.ct` 源文件，不改生成物）：
+  ```sh
+  grep -nE '\b[A-Z][A-Za-z0-9_]*(<[^<>]*>)?[[:space:]]*\.[[:space:]]*[a-z_][A-Za-z0-9_]*[[:space:]]*\(' --include='*.ct' -r .
+  # Type.name( -> Type::name(
+  perl -pi -e 's/\b([A-Z][A-Za-z0-9_]*(?:<[^<>]*>)?)[[:space:]]*\.[[:space:]]*([a-z_][A-Za-z0-9_]*[[:space:]]*\()/$1::$2/g' $(git ls-files '*.ct')
+  # ns::Type.name( -> ns::Type::name(
+  perl -pi -e 's/\b((?:[a-z_][A-Za-z0-9_]*::)+[A-Z][A-Za-z0-9_]*)[[:space:]]*\.[[:space:]]*([a-z_][A-Za-z0-9_]*[[:space:]]*\()/$1::$2/g' $(git ls-files '*.ct')
+  ```
+  `static` 只能进固有 impl，带 `use` 的泛型 impl 与经典 `impl Trait for Struct` 里都是硬错
+  （vtable 槽位没有接收者）。`Type::Member`（ADT 变体 / 枚举值 / 关联常量）不是静态调用，
+  不受本条影响。声明初值
   `a..b { expr }` 与 Phase 24 的 `a..b(expr)` 同义；当声明类型是 `Vec<T>` 时，range 是
   「产物为静态数组」的表达式，降级为 `Vec_<enc>_from((T[n]){ … }, n)`，因此
   `Vec<int> v = 4..8 { $ * $ };` 合法。编译器只知道入口名与元素 C 类型，**不认识 `Vec` 的字段**
@@ -3439,14 +3453,15 @@ parse("ab", n);  /* 调用点不写 out */
 > 命名空间：本节的 `String` / `Str` 属于内置层 `core`，规范拼写是 `core::String` /
 > `core::Str`；`U16String` / `U16Str` 属于 `core::utf16`，规范拼写是
 > `core::utf16::U16String` / `core::utf16::U16Str`（SH-120；类型拼写可用，工厂写作
-> `U16String::from_utf8(Str)`）。根拼写（以及旧 `core::U16String` / `core::U16Str`）
-> 在一个 MINOR 的兼容窗内仍可用（§4.51.1）。
+> `U16String::from_utf8(Str)`）。工厂是静态调用，v1.5.0 起只认 `::`；旧点形态
+> `U16String.from_utf8` / `Str.from_char_str` 是硬错（§4.51）。
+> 根拼写（以及旧 `core::U16String` / `core::U16Str`）在一个 MINOR 的兼容窗内仍可用（§4.51.1）。
 
 - **类型**：`String` 是 owning 句柄（`char *ptr` + `int len`，16 字节 LP64），`Str` 是同一布局的
   borrowed 视图（`const char *ptr` + `int len`，无 Drop）；`U16String` / `U16Str` 是 UTF-16 对（`uint16_t *ptr` + `int len`）。
   LANG-47 起 `Str.ptr` 为 `const char *`，所有者 `String.ptr` 仍为 `char *`；
   `String -> Str` 的视图只在内置层构造并显式收窄成只读视图，消费端的入口是
-  `as_str()` / `get()` / `byte_slice()` 与下文的 `Str.from_char_str` / `Str.from_bytes`，
+  `as_str()` / `get()` / `byte_slice()` 与下文的 `Str::from_char_str` / `Str::from_bytes`，
   只读 `Str` 参数/返回值在生成 C 中同为 `const`。布局与调用约定不变，但函数原型变化属
   **源码/头文件级不兼容**：
   旧头文件编译的 TU 必须全量重编，不得复用旧 `.o`。
