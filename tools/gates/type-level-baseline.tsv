@@ -1,0 +1,35 @@
+# REF-3b type-level ratchet (SH-152 / REF-3b T0).
+# One row per pinned behaviour type: module<TAB>type<TAB>kind<TAB>free_instance<TAB>free_factory<TAB>methods.
+# Only shrinks: a new free instance/factory or a new empty behaviour type is red.
+# Regenerate: python3 tools/gates/type_level_check.py --write-baseline
+# baseline: 978197834
+ast	Arena	session	1	0	5
+build	Cache	value	0	1	6
+build	Module	host	11	1	10
+cli	Driver	session	8	0	4
+diag	Diag	host	34	1	0
+emit	Emitter	host	33	0	11
+emit	Init	session	0	1	9
+grammar	Expr	host	69	1	13
+grammar	MapBuild	session	7	1	4
+grammar	ParseSupport	host	82	1	1
+grammar	Parser	host	0	1	13
+grammar	Stmt	host	18	1	12
+grammar	ct_ParseTrait	host	0	0	0
+grammar	ct_PsLeakHooks	host	0	0	0
+grammar	ct_PsMemProbe	host	0	0	0
+grammar	ct_PsOwnHooks	host	0	0	0
+grammar	ct_PsSem	host	1	0	0
+grammar	ct_PsTyExtra	host	0	0	0
+grammar	ct_PsTyHooks	host	0	0	0
+grammar	ct_StmtAgg	host	0	0	0
+lex	Lexer	host	12	1	6
+lex	TokenStream	session	52	1	0
+semantics	Memory	host	30	1	12
+semantics	ct_CheckOpts	value	1	0	0
+semantics	ct_CheckPoint	value	0	0	0
+symbols	AdtReg	session	3	0	10
+symbols	ImplReg	session	1	0	5
+symbols	InstReg	session	1	0	4
+symbols	Symbols	host	39	1	0
+symbols	TmplReg	session	1	0	3

@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3b`（REF-3 的类型级后续；不占 phase、不 bump） |
-| 状态 | **计划（2026-12-09），待 ARCH/REV 签字；未开工** |
+| 状态 | **T0 完成（2026-12-09）；T1 进行中** |
 | 性质 | 结构重构 + 门禁：把“unit 级对象化”推进到“type 级 API 契约” |
 | 基线 | `0aff40a2d`（`ct v1.4.1`） |
 | 依据 | [类型级审计](../reviews/2026-12-09-selfhost-type-oo-audit.md) · [REF-3](ref3-oo-unitization.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) |
@@ -73,6 +73,14 @@ except:
 - 例外按 `(path,function)` 三元组登记，不由 `pure`/`factory` 全局标签放行；
 - baseline 只缩不涨；新增一个类型级自由实例函数即红；
 - 负例至少 5 条：自由实例、自由工厂、`pure` 伪装、ABI 文件豁免、`.m.ct ffi` 放行。
+
+### 2.1 T0 落地（2026-12-09）
+
+- 工具：`tools/gates/type_level_check.py`，挂 `tools/check.sh g1`（不新增门禁号）；
+- 基线：`tools/gates/type-level-baseline.tsv`，头 `# baseline: 978197834`；30 个行为类型被 pin（22 个候选 + 8 个空行为类型）；
+- 例外：`tools/gates/type-level-exceptions.tsv`（当前为空）；`main.ct` 与 `.m.ct` 结构性豁免，生成的 `<base>.abi.c` 不属 Ct 单元；
+- 负例：`--selftest` 13 例（7 红 / 6 绿），覆盖自由实例、自由工厂、`pure` 伪装、ABI 文件、`.m.ct ffi`、空行为类型、baseline 只缩不涨；
+- 红证：无基线时 45 条 violation；写基线后 `type_level_check: OK (85 behaviour type(s), 30 pinned type(s), 0 new free instance/factory)`。
 
 ## 3. 排期（provisional）
 

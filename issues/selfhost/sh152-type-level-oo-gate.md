@@ -71,3 +71,27 @@
 
 - `SH-137` 只完成了 unit 级修正；本条目是类型级追加验收，**不把 SH-137 的 verified 当作类型级完成**；
 - `LANG-58` 负责 C ABI 生成与唯一 ABI 文件；本条目负责 Ct 内部类型 API。
+
+## 处置（DEV，2026-12-09）
+
+**T0 已完成；T1 进行中**；状态字段不由 DEV 改，等 REV 复核。基线
+`978197834`（v1.5.0），分支 `issue/ref3b`（不 push、不 bump、不 tag）。
+
+| 项 | 结果 |
+| --- | --- |
+| T0 门禁 | `tools/gates/type_level_check.py` 落库，挂 `tools/check.sh g1`（不新增门禁号） |
+| T0 基线 | `tools/gates/type-level-baseline.tsv` pin 30 个行为类型（22 候选 + 8 空行为类型），头 `# baseline: 978197834`；只缩不涨 |
+| T0 例外 | `tools/gates/type-level-exceptions.tsv` 按 `(path,function)` 登记（当前空）；`main.ct`/`.m.ct` 结构性豁免；生成 `<base>.abi.c` 不在源 API |
+| T0 负例 | `--selftest` 13 例：自由实例、自由工厂、`pure` 伪装、`.ct` 冒名 ABI、新空行为类型、基线 +1、拒绝抬高基线 —— 7 红；生成 ABI/`.m.ct ffi`/clean/已 pin/基线收缩 —— 6 绿 |
+
+```console
+$ python3 tools/gates/type_level_check.py --selftest
+type_level_check selftest: ok (13 fixture(s): 7 negative(s) red, 6 exemption/green(s), shrink-only ratchet)
+$ python3 tools/gates/type_level_check.py --report | grep -c '^[a-z]'
+30
+$ python3 tools/gates/type_level_check.py
+type_level_check: OK (85 behaviour type(s), 30 pinned type(s), 0 new free instance/factory)
+$ bash tools/check.sh g1
+g1: OK (phase IDs all v<M>-PH-<n>, window W2; 79 card(s), 79 ledger row(s))
+type_level_check: OK (85 behaviour type(s), 30 pinned type(s), 0 new free instance/factory)
+```
