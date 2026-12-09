@@ -2,8 +2,8 @@
 # CORE-STR / SH-150: the `Str` factories and the `ct_str_view` withdrawal.
 #
 # Claims:
-#   A. `Str.from_char_str(const char *)` answers a borrowed view of a
-#      NUL-terminated source and `Str.from_bytes(const char *, int)` a view of
+#   A. `Str::from_char_str(const char *)` answers a borrowed view of a
+#      NUL-terminated source and `Str::from_bytes(const char *, int)` a view of
 #      exactly `len` bytes (an embedded `\0` is data);
 #   B. NULL and `len < 0` normalise to `{ptr=0,len=0}`, never a crash;
 #   C. `char *.to_str()` is the same factory (identical bytes and length), and
@@ -109,7 +109,7 @@ echo "== A/B: factories and normalisation =="
 mk char-str <<'CT'
 int main(void)
 {
-    Str s = Str.from_char_str("hello");
+    Str s = Str::from_char_str("hello");
     printf("%d\n", s.len());
     s.println();
     return 0;
@@ -122,9 +122,9 @@ hello
 mk null-empty <<'CT'
 int main(void)
 {
-    Str a = Str.from_char_str(0);
-    Str b = Str.from_bytes(0, 3);
-    Str c = Str.from_bytes("abc", -1);
+    Str a = Str::from_char_str(0);
+    Str b = Str::from_bytes(0, 3);
+    Str c = Str::from_bytes("abc", -1);
     printf("%d %d %d\n", a.len(), b.len(), c.len());
     a.println();
     b.println();
@@ -141,7 +141,7 @@ run_case null-empty '0 0 0
 mk bytes-nul <<'CT'
 int main(void)
 {
-    Str s = Str.from_bytes("a\0b", 3);
+    Str s = Str::from_bytes("a\0b", 3);
     printf("%d %d %d %d\n", s.len(), s.byte_at(0), s.byte_at(1), s.byte_at(2));
     return 0;
 }
@@ -154,7 +154,7 @@ mk from-char-nul <<'CT'
 int main(void)
 {
     char buf[8] = "hi";
-    Str s = Str.from_char_str(buf);
+    Str s = Str::from_char_str(buf);
     printf("%d\n", s.len());
     return 0;
 }
@@ -169,7 +169,7 @@ int main(void)
 {
     char *p = "hello";
     Str a = p.to_str();
-    Str b = Str.from_char_str(p);
+    Str b = Str::from_char_str(p);
     a.println();
     printf("%d %d\n", a.len(), b.len());
     return 0;
@@ -203,8 +203,8 @@ echo "== C: the emitted factories allocate and copy nothing =="
 mk emitted <<'CT'
 int main(void)
 {
-    Str a = Str.from_char_str("hello");
-    Str b = Str.from_bytes("a\0b", 3);
+    Str a = Str::from_char_str("hello");
+    Str b = Str::from_bytes("a\0b", 3);
     printf("%d %d\n", a.len(), b.len());
     return 0;
 }
@@ -269,7 +269,7 @@ echo "== D: the lifetime guard and the SH-106 lint stay in force =="
 mk owner-negative <<'CT'
 Str f(String s)
 {
-    return Str.from_char_str(s);
+    return Str::from_char_str(s);
 }
 int main(void)
 {
@@ -290,7 +290,7 @@ fi
 mk slice-negative <<'CT'
 Str f(String s)
 {
-    return Str.from_bytes(s, 3);
+    return Str::from_bytes(s, 3);
 }
 int main(void)
 {
@@ -345,7 +345,7 @@ mk asan-escape <<'CT'
 Str f(void)
 {
     char buf[8] = "hello";
-    return Str.from_char_str(buf);
+    return Str::from_char_str(buf);
 }
 int main(void)
 {

@@ -126,7 +126,7 @@ int main(void) {
     struct S s;
     s.base = 1;
     printf("%d\n", s.sum(3, 10, 20, 30));
-    printf("%d\n", S.pick(4, 2));
+    printf("%d\n", S::pick(4, 2));
     return 0;
 }
 CT
@@ -259,7 +259,7 @@ struct S { int v; }
 impl S {
     static int g(...) { return 0; }
 }
-int main(void) { struct S s; s.v = 0; return S.g(1); }
+int main(void) { struct S s; s.v = 0; return S::g(1); }
 CT
 if compile "$work/neg_static.ct" "$work/neg_static.c" >"$work/neg_static.log" 2>&1; then
     bad "static g(...)" "accepted"

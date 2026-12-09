@@ -49,7 +49,7 @@ int main() {
     core::Result<int, int> r = { 1, 8, 0 };
     core::String s = "hi";
     core::Str t = s.as_str();
-    core::utf16::U16String u = U16String.from_utf8(t);
+    core::utf16::U16String u = U16String::from_utf8(t);
     core::utf16::U16Str w = u.as_str();
     printf("%d %d %d %s %d %d\n", v.get(0), o.value, r.value, s.cstr(), t.len, w.len);
     u.release();

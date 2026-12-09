@@ -14,11 +14,11 @@ impl Counter {
 CT
 cat > "$work/main.ct" <<'CT'
 import lib;
-int main(void) { Counter c = Counter.make(1); return c.secret(); }
+int main(void) { Counter c = Counter::make(1); return c.secret(); }
 CT
 cat > "$work/main2.ct" <<'CT'
 import lib;
-int main(void) { return Counter.hidden(); }
+int main(void) { return Counter::hidden(); }
 CT
 pass=0
 fail=0

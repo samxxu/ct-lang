@@ -60,7 +60,7 @@ reject "$work/enum.ct" \
 cat >"$work/ok.ct" <<'CT'
 struct Box { int v; }
 impl Box { static int make(int x) { return x + 2; } }
-int main(void) { return Box.make(3); }
+int main(void) { return Box::make(3); }
 CT
 if ! ( cd "$root" && "$ctast" "$work/ok.ct" -o "$work/ok.c" ) >"$work/ok.out" 2>"$work/ok.err"; then
     bad "struct static call" "rejected a legal call: $(sed -n '1,2p' "$work/ok.err")"
@@ -72,13 +72,17 @@ else
     [ "$got" -eq 5 ] && ok "struct static call still works" || bad "struct static call" "ran with status $got"
 fi
 
-# --- a struct with no such static method keeps its own wording -----------
+# --- a struct with no such static method falls back to the function lookup
+# v1-PH-5 S1a: `Type::name(...)` tries the type's own static method first and
+# then the namespace/free-function lookup; with neither present the fallback's
+# message is the one below. The old dot-only "'Box' has no static method 'nope'"
+# wording belonged to the removed spelling (S4a).
 cat >"$work/nomethod.ct" <<'CT'
 struct Box { int v; }
-int main(void) { return Box.nope(1); }
+int main(void) { return Box::nope(1); }
 CT
-reject "$work/nomethod.ct" "'Box' has no static method 'nope'" \
-    "declared struct with no such method keeps its message"
+reject "$work/nomethod.ct" "no function of that name in that namespace" \
+    "missing static method falls back to the function lookup"
 
 # --- an unknown name is not a type: do not overclaim ---------------------
 cat >"$work/unknown.ct" <<'CT'

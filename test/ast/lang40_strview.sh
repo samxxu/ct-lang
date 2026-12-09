@@ -304,7 +304,7 @@ static void take(Str s) { s.println(); }
 
 int main(void)
 {
-    U16String u = U16String.from_utf8("abc");
+    U16String u = U16String::from_utf8("abc");
     take(u);
     return 0;
 }

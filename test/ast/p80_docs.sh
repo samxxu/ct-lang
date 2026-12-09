@@ -26,8 +26,8 @@ for f in selfhost/ct-ast/main.ct; do
     fi
 done
 
-if grep -q 'v1\.4\.2' README.md; then ok "README carries v1.5.0"; else bad "README version"; fi
-if grep -q 'v1\.4\.2' docs/README.md; then ok "docs/README carries v1.5.0"; else bad "docs/README version"; fi
+if grep -q 'v1\.5\.0' README.md; then ok "README carries v1.5.0"; else bad "README version"; fi
+if grep -q 'v1\.5\.0' docs/README.md; then ok "docs/README carries v1.5.0"; else bad "docs/README version"; fi
 if grep -q 'Phase 80' docs/roadmap.md && grep -q 'v0\.80\.4' docs/roadmap.md \
    && grep -q 'Phase 81' docs/roadmap.md && grep -q 'v0\.81\.0' docs/roadmap.md; then
     ok "roadmap lists Phase 80 (v0.80.4) and Phase 81 (v0.81.0)"

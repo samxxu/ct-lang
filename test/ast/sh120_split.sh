@@ -123,7 +123,7 @@ int main(void)
 {
     String s = "hi";
     Str v = s.as_str();
-    U16String u = U16String.from_utf8(v);
+    U16String u = U16String::from_utf8(v);
     U16Str w = u.as_str();
     printf("%d %d %d %d\n", s.len(), v.len(), u.len(), w.len());
     u.release();
@@ -182,7 +182,7 @@ else
 fi
 cat >"$work/onlyu16.ct" <<'CT'
 #include <stdio.h>
-int main(void) { U16String u = U16String.from_utf8("x"); printf("%d\n", u.len()); u.release(); return 0; }
+int main(void) { U16String u = U16String::from_utf8("x"); printf("%d\n", u.len()); u.release(); return 0; }
 CT
 mkdir -p "$work/only16"
 if "$CT" build --emit-c "$work/onlyu16.ct" -o "$work/only16" >"$work/only16.log" 2>&1; then
@@ -205,7 +205,7 @@ if "$CT" build --emit-c "$work/onlyu16.ct" -o "$work/only16" >"$work/only16.log"
     if cc -std=c99 -I "$work/only16" "$work/only16"/*.c -o "$work/only16/app" \
             >"$work/only16.cc" 2>&1 \
        && [ "$("$work/only16/app")" = "1" ]; then
-        ok "LANG-49: U16String.from_utf8(\"x\") builds and runs"
+        ok "LANG-49: U16String::from_utf8(\"x\") builds and runs"
     else
         bad "LANG-49: the direct literal factory did not build/run: $(head -3 "$work/only16.cc")"
     fi
@@ -241,7 +241,7 @@ cat >"$work/ns.ct" <<'CT'
 int main(void)
 {
     Str a = "hi";
-    core::utf16::U16String u = U16String.from_utf8(a);
+    core::utf16::U16String u = U16String::from_utf8(a);
     core::utf16::U16Str w = u.as_str();
     printf("%d %d\n", u.len(), w.len());
     u.release();

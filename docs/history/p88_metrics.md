@@ -8,7 +8,11 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1737 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=165206 io_cap=4096
+     emitted_before=49115 emitted_after=165273 io_cap=4096
+     (v1-PH-5 S4a 删点形态后复测：发射 C 165206 -> 165273（+67：三条固定
+      迁移文案、`expr_dot_call_ahead` 前瞻与 `static_call_ahead` 的
+      `.name(` 返回值；S4b seed 再生与 S5b 版本 banner 不改行数）；
+      切片清单仍为 76，seed 两轮不变)
      (v1-PH-5 S1a/S1b 后复测：发射 C 165065 -> 165206（+144：静态调用
       `pp_static_call` 构造器、form 6 / 3 段宿分流、非 pub struct 的
       pub 方法原型与指针规则）；切片清单仍为 76，seed 两轮不变)

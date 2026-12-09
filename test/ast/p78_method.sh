@@ -173,7 +173,7 @@ impl Box {
 int main(void)
 {
     int n = 1;
-    int r = Box.bump(n);
+    int r = Box::bump(n);
     return (n == 2 && r == 2) ? 0 : 1;
 }
 CT
