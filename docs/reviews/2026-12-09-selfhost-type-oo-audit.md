@@ -96,7 +96,7 @@
 | `build/Module` | `module_get` | [Module.h.ct:1218](../../selfhost/ct-ast/build/Module.h.ct#L1218) |
 | `grammar/ParseSupport` | `parse_support_get` | [ParseSupport.h.ct:947](../../selfhost/ct-ast/grammar/ParseSupport.h.ct#L947) |
 | `grammar/Parser` | `parse_get` | [Parser.h.ct:6937](../../selfhost/ct-ast/grammar/Parser.h.ct#L6937) |
-| `grammar/Stmt` | `stmt_get` | [Stmt.h.ct:4180](../../selfhost/ct-ast/grammar/Stmt.h.ct#L4180) |
+| `grammar/Stmt` | `stmt_get` → `Stmt::get`（REF-3b T2） | [Stmt.h.ct:4154](../../selfhost/ct-ast/grammar/Stmt.h.ct#L4154) |
 | `symbols/Symbols` | `symbols_new` | [Symbols.h.ct:3916](../../selfhost/ct-ast/symbols/Symbols.h.ct#L3916) |
 | `lex/TokenStream` | `token_stream` | [TokenStream.h.ct:86](../../selfhost/ct-ast/lex/TokenStream.h.ct#L86) |
 
