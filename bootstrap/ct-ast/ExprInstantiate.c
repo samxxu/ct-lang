@@ -1376,12 +1376,13 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
         }
         ct_grammar_ps_lex_next(_self->e->wire.sup);
     }
-    if ((((depth == 0) && (ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT)) && ct_lex_ts_tok_is((&_self->e->wire.stream), "::")))     {
+    if ((((depth == 0) && (ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT)) && (ct_lex_ts_tok_is((&_self->e->wire.stream), "::") || ct_lex_ts_tok_is((&_self->e->wire.stream), "."))))     {
+        int is_dot = ct_lex_ts_tok_is((&_self->e->wire.stream), ".");
         ct_grammar_ps_lex_next(_self->e->wire.sup);
         if (ct_lex_ts_peek((&_self->e->wire.stream)) == T_ID)         {
             ct_grammar_ps_lex_next(_self->e->wire.sup);
             if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), "(")))             {
-                r = 1;
+                r = (is_dot ? 2 : 1);
             }
         }
     }
