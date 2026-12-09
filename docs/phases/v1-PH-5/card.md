@@ -5,7 +5,7 @@ version-minor: 5
 
 # v1-PH-5 — v1.5.0：静态方法调用统一为 `::`，Arena 试点
 
-> **状态：S0–S5 已完成（2026-12-09）；S5c 全量门禁与 C1–C13 见 §6；未打 tag（由所有者执行）。**
+> **状态：S0–S5 已完成（2026-12-09）；C1–C13 与 check-all 10 门全绿见 §6/§7；未打 tag（由所有者执行）。**
 > **性质**：破坏性语言语法变更（硬切 `Type.name` → `Type::name`）+ 首个试点（Arena）。
 > **依据**：[D-057](../../decisions/D-057.md)（已签发）、[ARCH 方案 §2–§6](../../design/static-method-unify.md)。
 > **范围**：只做 D-057 的已确认决议（Q1–Q4）；不并入 LANG-58 / REF-4。
@@ -125,3 +125,56 @@ version-minor: 5
 - 2026-12-09：所有者确认：Phase 4 S5 是最后一项；S5 REVIEW 签收后仍需等 `v1.4.2` 收口（tag + `CTC_VERSION 1.4.2`），再解冻本卡，避免 `1.4.2` 落在 `1.5.0` 之后。
 - 2026-12-09：所有者改判 `arena_node` 不保留（改为 `a->node(i)`，4915 处全部迁移），并确认删除 `pub trait ArenaOps`（`alloc` 并入 `make_node`）；本卡按改判同步。
 - 历史文本：`docs/phases/v0-PH-80/card.md`、`docs/phases/v0-PH-30/card.md` 与历史提案里的点形态写法保留，不在本卡改。
+
+## 6 S4–S5 交付记录（2026-12-09）
+
+| stage | 提交 | 交付 / 证据 |
+| --- | --- | --- |
+| S4a 红 | `a59a9f3ce` | 三条负例夹具 + `static_colon.sh` C4 段 + `diag-codes.tsv` 三行；红证见提交正文（`baseline: 4da5490ac`） |
+| S4a 绿 | `dd1777910` | `pp_struct_static` 点分支删除、`static_call_ahead` 返回 2、`expr_dot_call_ahead` 限定点前瞻；三条固定文案 |
+| S4b | `e927dc8cd` | S4 编译器再生 #3；`bootstrap/` + `MANIFEST.sha256`；`check-seed` 两轮逐字节 |
+| S5a | `1a35cfcea` | spec §4.51/§4.70、tutorial §10.11、package-guide §5、CHANGELOG v1.5.0 破坏性变更节与 sed 配方（中英镜像同步） |
+| S5b | `6c17e26e5` | `CTC_VERSION "1.5.0"` 与全部版本落点；README/docs/AGENTS/install/dist；roadmap 两行；seed 以 1.5.0 重签 |
+| S5c 修 | `91e1d1d2e` | 脚本内遗漏的点形态夹具迁移、`p80/p81/p82` 版本正则、`p88_metrics` 复测 |
+| S5c 收口 | 本提交 | §6 对照表；`check-all` 全绿 |
+
+S1–S3 的提交见 `git log --oneline v1.4.2..HEAD`：S1a `78863c34d/49710197d`、
+S1b `8e98fda0f/94b3b627d`、S1c `395687e4c`、S2a `6bcf2104d/f0747eba4`、
+S2b `a97e29d34/486cfac69`、S2c `9a5a1567a/ee92c22e8`（+ `4da5490ac`）、
+S3a+S3b `00fe91f04/bc00287b5`、S3c `d5ba954fc/b6c62d309`、
+S3d `a2139f320/3bfff3bf2`（+ `1465cd56e`）、S3e `a5f6dd923`，
+以及 S3 后的两处修 `5cff98449`（LIR seam）与 `5ca3e22c3`（C8 断言）。
+
+## 7 收口对照（C1–C13）
+
+`$CT` = `.temp/build/ct-150`，由冻结 seed `bootstrap/ct-ast`（1.5.0，S4b 再生 #3）
+构建；`check-all.sh` 用同一 seed 自行构建被测编译器。
+
+| # | 判据 | 命令 | 原始输出 / 结论 |
+| --- | --- | --- | --- |
+| C1 | 非泛型 `Type::name` 同/跨单元 | `bash test/ast/static_colon.sh "$CT"` | `ok C1`；`OK static_colon (C1/C2/C3/C4/C7 + opaque)` rc=0 |
+| C2 | 泛型 `Type<Args>::name` 零回归 | 同上 C2 段；`bash selfhost/check-ast.sh` | `ok static_colon/C2`；`ok 192_empty_handles` |
+| C3 | 限定 `ns::Type::name` | 同上 C3 段 | `ok static_colon/C3` |
+| C4 | 点形态硬错 + 三条文案 | 同上 C4 段 | `ok C4_nongeneric` / `C4_generic` / `C4_qualified`；三条 rc=1 |
+| C5 | `Type::Member` 零回归 | `bash test/ast/p72_qualified.sh "$CT"`；check-ast | `OK p72/qualified (type + value positions)`；`ok 271_qualified_enum` / `272_qualified_enum_xunit` / `273_qualified_type` |
+| C6 | form 5 / form 4 零回归 | `bash selfhost/check-ast.sh` | `ok p20_qual_arity_ok` / `_more`；`ok p25_static_argtype_{ok,aux6,q3,q4,q5}`；`ok p25_static_closure_*` |
+| C7 | 3 段宿主分流 | `static_colon.sh` C7 段 | `ok C7_ns_host` / `C7_ns_host_type` / `C7_form5` |
+| C8 | Arena 外部面 5 条、无布局 | 见 §7.1 | `Arena.h` 恰好 5 条 `ct_ast_Arena_*`；禁用名 0；`Arena.c` 的私有定义见说明 |
+| C9 | Arena 运行语义 | `sh test/ref1/w2_ast_run.sh`；`module_check --two-instance` | `rc=0`；`two_instance/Arena.ct` 无输出 |
+| C10 | `--externals` / `--opaque` | `python3 tools/module_check.py …` | `Lexer 6 / Arena 5 / Symbols 10`；`Arena 5 (cap 5)`、`Lexer 6/6`、`Symbols 0/10`；rc=0 |
+| C11 | seed 可自举 | `bash selfhost/check-seed.sh` | `OK (123 .c + 125 .h, two rebuild rounds byte-identical, hand-edit negative red)` rc=0 |
+| C12 | 全量回归 | `bash selfhost/check-all.sh`；goldens；lib | `check-all: OK (10 hard gates green)` rc=0；`check-goldens-ast: 33/33`、`check-emit-goldens: 4/4`；`lib-contract: OK (27 checks)` |
+| C13 | 迁移面清零 | `tools/migration_scan.py --dot/--arena --scope all`；`grep -rn 'ast::arena_node' …` | `migration_scan: clean (all)` 两条 rc=0；`ast::arena_node` 0 命中 |
+
+### 7.1 C8 的卡片缺陷（记录，不改冻结判据）
+
+卡 §3 C8 第二条要求 `bootstrap/ct-ast/Arena.c` 的 `struct ast_Arena {` 计数也为 0，
+与 ARCH §3.3「无布局」的导出头边界不一致：私有 struct 的布局必须落在定义单元的
+`.c`（v1.4.2 基线同样是 1）。S3e 的 seed 提交已记录同一结论。本卡退出判据冻结，
+C8 以「`Arena.h` 0 / `Arena.c` 1（私有定义，不导出）」判定通过。
+
+### 7.2 迁移面的工具边界
+
+`check-all` 首轮暴露 `S2b/S2c` 漏掉的运行时夹具（`core_str_factories.sh` 等
+heredoc 字符串）：`tools/migration_scan.py` 只扫磁盘 `.ct`，扫不到脚本生成的夹具。
+`91e1d1d2e` 已逐项迁移并复跑；不新增门禁，边界记录在此。
