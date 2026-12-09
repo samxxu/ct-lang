@@ -34,93 +34,93 @@ pub struct ParseEntry {
 /* -- own ledger ---------------------------------------------------------- */
 static int sem_own_reserve(void *env, int n)
 {
-    return mem_own_reserve((struct Memory *)env, n);
+    return ((struct Memory *)env)->own_reserve(n);
 }
 
 static int sem_mark_owned(void *env, int n, int line)
 {
-    return mem_mark_owned((struct Memory *)env, n, line);
+    return ((struct Memory *)env)->mark_owned(n, line);
 }
 
 static int sem_own_decl(void *env, int i)
 {
-    return mem_own_decl((struct Memory *)env, i);
+    return ((struct Memory *)env)->own_decl(i);
 }
 
 static void sem_set_own_decl(void *env, int i, int v)
 {
-    mem_set_own_decl((struct Memory *)env, i, v);
+    ((struct Memory *)env)->set_own_decl(i, v);
 }
 
 static int sem_own_kind(void *env, int i)
 {
-    return mem_own_kind((struct Memory *)env, i);
+    return ((struct Memory *)env)->own_kind(i);
 }
 
 static void sem_set_own_kind(void *env, int i, int v)
 {
-    mem_set_own_kind((struct Memory *)env, i, v);
+    ((struct Memory *)env)->set_own_kind(i, v);
 }
 
 static int sem_own_var(void *env, int i)
 {
-    return mem_own_var((struct Memory *)env, i);
+    return ((struct Memory *)env)->own_var(i);
 }
 
 static void sem_set_own_var(void *env, int i, int v)
 {
-    mem_set_own_var((struct Memory *)env, i, v);
+    ((struct Memory *)env)->set_own_var(i, v);
 }
 
 static int sem_own_base(void *env, int i)
 {
-    return mem_own_base((struct Memory *)env, i);
+    return ((struct Memory *)env)->own_base(i);
 }
 
 static void sem_set_own_base(void *env, int i, int v)
 {
-    mem_set_own_base((struct Memory *)env, i, v);
+    ((struct Memory *)env)->set_own_base(i, v);
 }
 
 static int sem_nowner(void *env)
 {
-    return mem_nowner((struct Memory *)env);
+    return ((struct Memory *)env)->nowner();
 }
 
 /* -- leak ledger --------------------------------------------------------- */
 static int sem_leak_active(void *env)
 {
-    return mem_leak_active((struct Memory *)env);
+    return ((struct Memory *)env)->leak_active();
 }
 
 static void sem_set_leak_active(void *env, int v)
 {
-    mem_set_leak_active((struct Memory *)env, v);
+    ((struct Memory *)env)->set_leak_active(v);
 }
 
 static int sem_leak_frame(void *env)
 {
-    return mem_leak_frame((struct Memory *)env);
+    return ((struct Memory *)env)->leak_frame();
 }
 
 static void sem_set_leak_frame(void *env, int v)
 {
-    mem_set_leak_frame((struct Memory *)env, v);
+    ((struct Memory *)env)->set_leak_frame(v);
 }
 
 static void sem_set_leak_impl(void *env, int v)
 {
-    mem_set_leak_impl((struct Memory *)env, v);
+    ((struct Memory *)env)->set_leak_impl(v);
 }
 
 static int sem_ret_owned(void *env)
 {
-    return mem_ret_owned((struct Memory *)env);
+    return ((struct Memory *)env)->ret_owned();
 }
 
 static void sem_set_ret_owned(void *env, int v)
 {
-    mem_set_ret_owned((struct Memory *)env, v);
+    ((struct Memory *)env)->set_ret_owned(v);
 }
 
 static int sem_leak_decl(void *env, int n)
@@ -144,7 +144,7 @@ static int sem_leak_assign(void *env, int n)
 /* -- probe --------------------------------------------------------------- */
 static int sem_in_builtin_layer(void *env)
 {
-    return mem_in_builtin_layer((struct Memory *)env);
+    return ((struct Memory *)env)->in_builtin_layer();
 }
 
 static int sem_in_layer_file(void *env, const char *base)
@@ -191,7 +191,7 @@ static int sem_leak_delete(void *env, int e)
 
 static void sem_set_nowner(void *env, int v)
 {
-    mem_set_nowner((struct Memory *)env, v);
+    ((struct Memory *)env)->set_nowner(v);
 }
 
 /* -- type inference ------------------------------------------------------ */

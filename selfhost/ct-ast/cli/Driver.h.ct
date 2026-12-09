@@ -275,12 +275,12 @@ impl DriverOps for Driver {
             if (rr == 0) {
                 savepath = self->m->path;
                 self->m->path = cand;
-                semantics::mem_set_path(self->mem, cand);
+                (self->mem)->set_path(cand);
                 grammar::ct_parse_set_path(cand);
                 symbols::sym_scope(self->sym)->path = cand;
                 if (self->m->read_file(cand) != 0) {
                     self->m->path = savepath;
-                    semantics::mem_set_path(self->mem, savepath);
+                    (self->mem)->set_path(savepath);
                     grammar::ct_parse_set_path(savepath);
                     symbols::sym_scope(self->sym)->path = savepath;
                     if (insrc) free(insrc);
@@ -430,11 +430,11 @@ impl DriverOps for Driver {
                 /* SH-125 F2: `find_builtin` resolved this file, so it is the
                    built-in layer no matter what its directory is called; the
                    parser's layer allowances key off this provenance. */
-                semantics::mem_set_in_builtin_layer(self->mem, 1);
+                (self->mem)->set_in_builtin_layer(1);
                 prog = grammar::ct_parse_program();
-                semantics::mem_set_in_builtin_layer(self->mem, 0);
+                (self->mem)->set_in_builtin_layer(0);
                 self->m->path = savepath;
-                semantics::mem_set_path(self->mem, savepath);
+                (self->mem)->set_path(savepath);
                 grammar::ct_parse_set_path(savepath);
                 symbols::sym_scope(self->sym)->path = savepath;
                 if (prog < 0) {
@@ -1068,9 +1068,9 @@ impl DriverOps for Driver {
            (compile/check -> stdout). Set before any lexer/parser call. */
         grammar::ct_parse_set_json(self->m->opts.diag_json, 0, self->m->opts.diag_codes);
         diag::ct_diag_set_codes(self->m->opts.diag_codes);
-        semantics::mem_set_path(self->mem, self->m->path);
+        (self->mem)->set_path(self->m->path);
         grammar::ct_parse_set_path(self->m->path);
-        symbols::sym_scope(self->sym)->path = semantics::mem_path(self->mem);
+        symbols::sym_scope(self->sym)->path = (self->mem)->path();
         emit::ct_emit_set_path(self->m->path);
         self->stream.set_pos(0);
         self->stream.set_bol(1);
@@ -1093,11 +1093,11 @@ impl DriverOps for Driver {
         symbols::sym_fns(self->sym)->nfunc = 0;
         symbols::sym_scope(self->sym)->nvar = 0;
         symbols::sym_scope(self->sym)->nscope = 0;
-        semantics::mem_set_nowner(self->mem, 0);
-        semantics::mem_set_leak_active(self->mem, 0);
-        semantics::mem_set_leak_frame(self->mem, -1);
-        semantics::mem_set_leak_impl(self->mem, 0);
-        semantics::mem_set_ret_owned(self->mem, 0);
+        (self->mem)->set_nowner(0);
+        (self->mem)->set_leak_active(0);
+        (self->mem)->set_leak_frame(-1);
+        (self->mem)->set_leak_impl(0);
+        (self->mem)->set_ret_owned(0);
         symbols::sym_types(self->sym)->ntype = 0;
         struct TypeTable *w11_types_61 = symbols::sym_types(self->sym);
         w11_types_61->tindex_drop();

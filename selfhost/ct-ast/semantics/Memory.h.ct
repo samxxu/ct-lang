@@ -97,10 +97,249 @@ pub struct Memory {
     const char *errmsg;         /* S1a-0 C2p: pool text, no 160-byte cut */
 } use MemoryOps;
 
-pub int mem_expr_alloc(struct Memory *self, int e);
-pub int mem_ret_same_struct(struct Memory *self, const char *ret, int si);
 
-pub struct Memory *memory_get(void);
+
+
+
+
+/* REF-3b: `Memory` behaviour on its own type. */
+impl Memory {
+    pub int expr_alloc(int e)
+{
+    (void)self;
+    if (e < 0) return 0;
+    if ((*self->arena->node(e)).kind != N_CALL) return 0;
+    if (strcmp((*self->arena->node(e)).text2, "malloc") == 0) return 1;
+    if (strcmp((*self->arena->node(e)).text2, "calloc") == 0) return 1;
+    return 0;
+}
+    pub int ret_same_struct(const char *ret, int si)
+{
+    const char *rt;
+    size_t bl;
+    (void)self;
+    bl = strlen(ret);
+    if (bl == 0 || ret[bl - 1] != '*') return 0;
+    while (bl > 0 && (ret[bl - 1] == '*' || ret[bl - 1] == ' ')) bl--;
+    rt = source::ct_intern_len(ret, (int)bl);
+    if (!rt) return 0;
+    struct AdtTable *w11_adt_338 = symbols::sym_adt(self->sym);
+    if (strncmp(rt, "struct ", 7) == 0)
+        return strcmp(rt + 7, w11_adt_338->struct_at(si)->name) == 0;
+    return strcmp(rt, w11_adt_338->struct_at(si)->name) == 0;
+}
+    pub int own_reserve(int n)
+{
+    int cap;
+    int *grown;
+    if (n <= self->own.own_cap) return 0;
+    if (n > 65536) return -1;
+    cap = self->own.own_cap > 0 ? self->own.own_cap : 256;
+    while (cap < n) cap *= 2;
+    grown = (int *)realloc(self->own.own_base, (size_t)cap * sizeof(*grown));
+    if (!grown) return -1;
+    self->own.own_base = grown;
+    self->own.own_cap = cap;
+    return 0;
+}
+    pub int mark_owned(int n, int line)
+{
+    int d;
+    (void)self;
+    d = n;
+    if ((*self->arena->node(n)).kind == N_DECLS) d = (*self->arena->node(n)).a;
+    while (d >= 0) {
+        const char *base;
+        const char *msg;
+        const char *tp = (*self->arena->node(d)).text;
+        const char *name = (*self->arena->node(d)).text2;
+        size_t bl;
+        int si, vi, i, zero;
+        if (strncmp(tp, "_Atomic(", 8) == 0)
+            return diag::ct_sem_error(source::pos_new(line, 1),
+                "an owned value cannot be atomic: 'own' needs a struct that uses Drop",
+                self->path);
+        if ((*self->arena->node(d)).text3[0] != 0)
+            return diag::ct_sem_error(source::pos_new(line, 1), "'own' does not support arrays", self->path);
+        /* The declared base is needed before the initializer test: PH-49
+           matches a factory call's return spelling against this struct. */
+        if (strncmp(tp, "struct ", 7) == 0) tp += 7;
+        /* S1a-0 C2p-11: the declared base as a trimmed view, not a
+           160-byte row; a 2000-byte struct name reaches find_struct and
+           the diagnostic whole. */
+        bl = strlen(tp);
+        while (bl > 0 && (tp[bl - 1] == '*' || tp[bl - 1] == ' ')) bl--;
+        base = source::ct_intern_len(tp, (int)bl);
+        if (!base) return self->fail("out of memory");
+        struct AdtTable *w11_adt_336 = symbols::sym_adt(self->sym);
+        si = w11_adt_336->find_struct(base);
+        /* D49-1d: a zero initializer owns nothing, so it neither needs an
+           allocation nor enters the AutoDrop ledger; the release's `if (p)`
+           guard already makes a runtime zero a no-op. */
+        zero = (*self->arena->node(d)).a >= 0
+               && (*self->arena->node((*self->arena->node(d)).a)).kind == N_NUM
+               && (*self->arena->node((*self->arena->node(d)).a)).num == 0;
+        if (!(self)->expr_alloc((*self->arena->node(d)).a)
+            && !(si >= 0 && self->own_factory_ok((*self->arena->node(d)).a, si))
+            && !zero) {
+            if (si >= 0)
+                msg = source::ct_internf(
+                    "'own' requires a malloc, calloc or factory call returning 'struct %s *'",
+                    base);
+            else
+                msg = source::ct_internf(
+                    "'own' requires a malloc or calloc initialiser");
+            if (!msg) return self->fail("out of memory");
+            return diag::ct_sem_error(source::pos_new(line, 1), msg, self->path);
+        }
+        if (si < 0 || !w11_adt_336->struct_at(si)->uses_drop) {
+            msg = source::ct_internf(
+                "struct '%s' does not use trait 'Drop'", base);
+            if (!msg) return self->fail("out of memory");
+            return diag::ct_sem_error(source::pos_new(line, 1), msg, self->path);
+        }
+        if (zero) {
+            d = (*self->arena->node(d)).next;
+            continue;
+        }
+        struct ParseCtx *w11_ctx_404 = symbols::sym_ctx(self->sym);
+        vi = w11_ctx_404->find_var(name);
+        /* L49-2: a second `own` for the same identifier in the same scope
+           would emit two C declarations and two releases for one object.
+           A nested shadow is a different row in a different scope and is
+           left alone. */
+        if (vi >= 0) {
+        struct Scope *w11_scope_405 = symbols::sym_scope(self->sym);
+            int sbase = symbols::sym_scope(self->sym)->nscope > 0
+                        ? w11_scope_405->scope_at(symbols::sym_scope(self->sym)->nscope - 1) : 0;
+            /* Any earlier same-scope row with this name is a C
+               redeclaration; when the new one is `own` the pair is exactly
+               L49-2 (a zero-initialised first binding counts too). */
+            for (i = symbols::sym_scope(self->sym)->nvar - 1; i >= sbase; i--) {
+            struct Scope *w11_scope_406 = symbols::sym_scope(self->sym);
+                if (i == vi || strcmp(w11_scope_406->var_at(i)->name, name) != 0) continue;
+                msg = source::ct_internf(
+                    "duplicate 'own' binding for '%s'", name);
+                if (!msg) return self->fail("out of memory");
+                return diag::ct_sem_error(source::pos_new(line, 1), msg, self->path);
+            }
+        }
+        struct Scope *w11_scope_407 = symbols::sym_scope(self->sym);
+        if (vi >= 0) w11_scope_407->var_at(vi)->autodrop = 1;
+        if (self->own.nowner >= MAX_VARS) return self->fail("too many owned or borrowed declarations: the ledger holds at most 4096 entries in one unit; split the unit into smaller files");
+        self->own.own_kind[self->own.nowner] = 0;
+        self->own.own_var[self->own.nowner] = vi;
+        self->own.own_decl[self->own.nowner] = d;
+        self->own.nowner++;
+        d = (*self->arena->node(d)).next;
+    }
+    return 0;
+}
+    pub const char * path()
+{
+    return self->path;
+}
+    pub void set_path(const char *path)
+{
+    self->path = path;
+}
+    pub void * arena()
+{
+    return self->arena;
+}
+    pub void set_arena(struct Arena *arena)
+{
+    self->arena = arena;
+}
+    pub void * sym()
+{
+    return self->sym;
+}
+    pub void set_sym(struct Symbols *sym)
+{
+    self->sym = sym;
+}
+    pub int in_builtin_layer()
+{
+    return self->in_builtin_layer;
+}
+    pub void set_in_builtin_layer(int v)
+{
+    self->in_builtin_layer = v;
+}
+    pub int own_decl(int i)
+{
+    return self->own.own_decl[i];
+}
+    pub void set_own_decl(int i, int v)
+{
+    self->own.own_decl[i] = v;
+}
+    pub int nowner()
+{
+    return self->own.nowner;
+}
+    pub void set_nowner(int v)
+{
+    self->own.nowner = v;
+}
+    pub int own_kind(int i)
+{
+    return self->own.own_kind[i];
+}
+    pub void set_own_kind(int i, int v)
+{
+    self->own.own_kind[i] = v;
+}
+    pub int own_var(int i)
+{
+    return self->own.own_var[i];
+}
+    pub void set_own_var(int i, int v)
+{
+    self->own.own_var[i] = v;
+}
+    pub int own_base(int i)
+{
+    return self->own.own_base[i];
+}
+    pub void set_own_base(int i, int v)
+{
+    self->own.own_base[i] = v;
+}
+    pub int leak_active()
+{
+    return self->leak.active;
+}
+    pub void set_leak_active(int v)
+{
+    self->leak.active = v;
+}
+    pub int leak_frame()
+{
+    return self->leak.frame;
+}
+    pub void set_leak_frame(int v)
+{
+    self->leak.frame = v;
+}
+    pub int leak_impl()
+{
+    return self->leak.impl;
+}
+    pub void set_leak_impl(int v)
+{
+    self->leak.impl = v;
+}
+    pub int ret_owned()
+{
+    return self->leak.ret_owned;
+}
+    pub void set_ret_owned(int v)
+{
+    self->leak.ret_owned = v;
+}
+}
 
 impl MemoryOps for Memory {
     /* F01 / SEC-01: the scope table follows the scope stack. The 65536 cap
@@ -232,7 +471,7 @@ impl MemoryOps for Memory {
 
         e = (*self->arena->node(n)).a;
         if (e < 0) return 0;
-        heap = mem_expr_alloc(self, e);
+        heap = (self)->expr_alloc(e);
         call_owned = 0;
         si = -1;
         {
@@ -252,7 +491,7 @@ impl MemoryOps for Memory {
                 struct FnRegistry *w11_fns_114 = symbols::sym_fns(self->sym);
                     int fi = w11_fns_114->find_func((*self->arena->node(e)).text2);
                     if (fi >= 0 && w11_fns_114->fn_at(fi)->ret_owned)
-                        call_owned = mem_ret_same_struct(self, w11_fns_114->fn_at(fi)->ret, si);
+                        call_owned = (self)->ret_same_struct(w11_fns_114->fn_at(fi)->ret, si);
                 }
             }
         }
@@ -449,167 +688,39 @@ impl MemoryOps for Memory {
 /* R6-types (D-050): four decision helpers do not need the vtable, so they are
    free `mem_*` entries. The remaining MemoryOps surface is 12 methods; the
    callers below pass `self` explicitly, exactly as the accessors do. */
-pub int mem_own_reserve(struct Memory *self, int n)
-{
-    int cap;
-    int *grown;
-    if (n <= self->own.own_cap) return 0;
-    if (n > 65536) return -1;
-    cap = self->own.own_cap > 0 ? self->own.own_cap : 256;
-    while (cap < n) cap *= 2;
-    grown = (int *)realloc(self->own.own_base, (size_t)cap * sizeof(*grown));
-    if (!grown) return -1;
-    self->own.own_base = grown;
-    self->own.own_cap = cap;
-    return 0;
-}
 
-pub int mem_mark_owned(struct Memory *self, int n, int line)
-{
-    int d;
-    (void)self;
-    d = n;
-    if ((*self->arena->node(n)).kind == N_DECLS) d = (*self->arena->node(n)).a;
-    while (d >= 0) {
-        const char *base;
-        const char *msg;
-        const char *tp = (*self->arena->node(d)).text;
-        const char *name = (*self->arena->node(d)).text2;
-        size_t bl;
-        int si, vi, i, zero;
-        if (strncmp(tp, "_Atomic(", 8) == 0)
-            return diag::ct_sem_error(source::pos_new(line, 1),
-                "an owned value cannot be atomic: 'own' needs a struct that uses Drop",
-                self->path);
-        if ((*self->arena->node(d)).text3[0] != 0)
-            return diag::ct_sem_error(source::pos_new(line, 1), "'own' does not support arrays", self->path);
-        /* The declared base is needed before the initializer test: PH-49
-           matches a factory call's return spelling against this struct. */
-        if (strncmp(tp, "struct ", 7) == 0) tp += 7;
-        /* S1a-0 C2p-11: the declared base as a trimmed view, not a
-           160-byte row; a 2000-byte struct name reaches find_struct and
-           the diagnostic whole. */
-        bl = strlen(tp);
-        while (bl > 0 && (tp[bl - 1] == '*' || tp[bl - 1] == ' ')) bl--;
-        base = source::ct_intern_len(tp, (int)bl);
-        if (!base) return self->fail("out of memory");
-        struct AdtTable *w11_adt_336 = symbols::sym_adt(self->sym);
-        si = w11_adt_336->find_struct(base);
-        /* D49-1d: a zero initializer owns nothing, so it neither needs an
-           allocation nor enters the AutoDrop ledger; the release's `if (p)`
-           guard already makes a runtime zero a no-op. */
-        zero = (*self->arena->node(d)).a >= 0
-               && (*self->arena->node((*self->arena->node(d)).a)).kind == N_NUM
-               && (*self->arena->node((*self->arena->node(d)).a)).num == 0;
-        if (!mem_expr_alloc(self, (*self->arena->node(d)).a)
-            && !(si >= 0 && self->own_factory_ok((*self->arena->node(d)).a, si))
-            && !zero) {
-            if (si >= 0)
-                msg = source::ct_internf(
-                    "'own' requires a malloc, calloc or factory call returning 'struct %s *'",
-                    base);
-            else
-                msg = source::ct_internf(
-                    "'own' requires a malloc or calloc initialiser");
-            if (!msg) return self->fail("out of memory");
-            return diag::ct_sem_error(source::pos_new(line, 1), msg, self->path);
-        }
-        if (si < 0 || !w11_adt_336->struct_at(si)->uses_drop) {
-            msg = source::ct_internf(
-                "struct '%s' does not use trait 'Drop'", base);
-            if (!msg) return self->fail("out of memory");
-            return diag::ct_sem_error(source::pos_new(line, 1), msg, self->path);
-        }
-        if (zero) {
-            d = (*self->arena->node(d)).next;
-            continue;
-        }
-        struct ParseCtx *w11_ctx_404 = symbols::sym_ctx(self->sym);
-        vi = w11_ctx_404->find_var(name);
-        /* L49-2: a second `own` for the same identifier in the same scope
-           would emit two C declarations and two releases for one object.
-           A nested shadow is a different row in a different scope and is
-           left alone. */
-        if (vi >= 0) {
-        struct Scope *w11_scope_405 = symbols::sym_scope(self->sym);
-            int sbase = symbols::sym_scope(self->sym)->nscope > 0
-                        ? w11_scope_405->scope_at(symbols::sym_scope(self->sym)->nscope - 1) : 0;
-            /* Any earlier same-scope row with this name is a C
-               redeclaration; when the new one is `own` the pair is exactly
-               L49-2 (a zero-initialised first binding counts too). */
-            for (i = symbols::sym_scope(self->sym)->nvar - 1; i >= sbase; i--) {
-            struct Scope *w11_scope_406 = symbols::sym_scope(self->sym);
-                if (i == vi || strcmp(w11_scope_406->var_at(i)->name, name) != 0) continue;
-                msg = source::ct_internf(
-                    "duplicate 'own' binding for '%s'", name);
-                if (!msg) return self->fail("out of memory");
-                return diag::ct_sem_error(source::pos_new(line, 1), msg, self->path);
-            }
-        }
-        struct Scope *w11_scope_407 = symbols::sym_scope(self->sym);
-        if (vi >= 0) w11_scope_407->var_at(vi)->autodrop = 1;
-        if (self->own.nowner >= MAX_VARS) return self->fail("too many owned or borrowed declarations: the ledger holds at most 4096 entries in one unit; split the unit into smaller files");
-        self->own.own_kind[self->own.nowner] = 0;
-        self->own.own_var[self->own.nowner] = vi;
-        self->own.own_decl[self->own.nowner] = d;
-        self->own.nowner++;
-        d = (*self->arena->node(d)).next;
-    }
-    return 0;
-}
 
-pub int mem_expr_alloc(struct Memory *self, int e)
-{
-    (void)self;
-    if (e < 0) return 0;
-    if ((*self->arena->node(e)).kind != N_CALL) return 0;
-    if (strcmp((*self->arena->node(e)).text2, "malloc") == 0) return 1;
-    if (strcmp((*self->arena->node(e)).text2, "calloc") == 0) return 1;
-    return 0;
-}
 
-pub int mem_ret_same_struct(struct Memory *self, const char *ret, int si)
-{
-    const char *rt;
-    size_t bl;
-    (void)self;
-    bl = strlen(ret);
-    if (bl == 0 || ret[bl - 1] != '*') return 0;
-    while (bl > 0 && (ret[bl - 1] == '*' || ret[bl - 1] == ' ')) bl--;
-    rt = source::ct_intern_len(ret, (int)bl);
-    if (!rt) return 0;
-    struct AdtTable *w11_adt_338 = symbols::sym_adt(self->sym);
-    if (strncmp(rt, "struct ", 7) == 0)
-        return strcmp(rt + 7, w11_adt_338->struct_at(si)->name) == 0;
-    return strcmp(rt, w11_adt_338->struct_at(si)->name) == 0;
-}
+
+
+
+
 
 /* The instance lives after the impls: its vptr initialisers need the vtable
    forward declarations the emitter places with each impl. */
 static struct Memory g_memory;
 
-struct Memory *memory_get(void)
+/* REF-3b: `Memory` factories. */
+impl Memory {
+    pub static struct Memory * get()
 {
     return &g_memory;
 }
+}
+
+
 
 
 /* R3-4: the diagnostic-path entry. The driver sets the file name diagnostics
    report; every other unit reads it here instead of reaching into the record,
    so `Memory`'s storage can move or change without touching its consumers
    (J-7's 342 diagnostics keep the same spelling and position). */
-pub const char *mem_path(struct Memory *self);
-pub void mem_set_path(struct Memory *self, const char *path);
 
-const char *mem_path(struct Memory *self)
-{
-    return self->path;
-}
 
-void mem_set_path(struct Memory *self, const char *path)
-{
-    self->path = path;
-}
+
+
+
+
 
 /* R3-4 second slice: the rest of the analysis state. The decision pass owns
    every field; a consumer reads or writes it through these entries, so the
@@ -618,147 +729,75 @@ void mem_set_path(struct Memory *self, const char *path)
 /* The arena / symbol tables are opaque here: the unit-name rule keeps a unit
    to one main type, and these two rows are handles a consumer passes on, never
    dereferences. The setters keep their spelling. */
-pub void *mem_arena(struct Memory *self);
-pub void mem_set_arena(struct Memory *self, struct Arena *arena);
-pub void *mem_sym(struct Memory *self);
-pub void mem_set_sym(struct Memory *self, struct Symbols *sym);
-pub int mem_in_builtin_layer(struct Memory *self);
-pub void mem_set_in_builtin_layer(struct Memory *self, int v);
-pub int mem_own_decl(struct Memory *self, int i);
-pub void mem_set_own_decl(struct Memory *self, int i, int v);
-pub int mem_nowner(struct Memory *self);
-pub void mem_set_nowner(struct Memory *self, int v);
-pub int mem_own_kind(struct Memory *self, int i);
-pub void mem_set_own_kind(struct Memory *self, int i, int v);
-pub int mem_own_var(struct Memory *self, int i);
-pub void mem_set_own_var(struct Memory *self, int i, int v);
-pub int mem_own_base(struct Memory *self, int i);
-pub void mem_set_own_base(struct Memory *self, int i, int v);
-pub int mem_leak_active(struct Memory *self);
-pub void mem_set_leak_active(struct Memory *self, int v);
-pub int mem_leak_frame(struct Memory *self);
-pub void mem_set_leak_frame(struct Memory *self, int v);
-pub int mem_leak_impl(struct Memory *self);
-pub void mem_set_leak_impl(struct Memory *self, int v);
-pub int mem_ret_owned(struct Memory *self);
-pub void mem_set_ret_owned(struct Memory *self, int v);
 
-void *mem_arena(struct Memory *self)
-{
-    return self->arena;
-}
 
-void mem_set_arena(struct Memory *self, struct Arena *arena)
-{
-    self->arena = arena;
-}
 
-void *mem_sym(struct Memory *self)
-{
-    return self->sym;
-}
 
-void mem_set_sym(struct Memory *self, struct Symbols *sym)
-{
-    self->sym = sym;
-}
 
-int mem_in_builtin_layer(struct Memory *self)
-{
-    return self->in_builtin_layer;
-}
 
-void mem_set_in_builtin_layer(struct Memory *self, int v)
-{
-    self->in_builtin_layer = v;
-}
 
-int mem_own_decl(struct Memory *self, int i)
-{
-    return self->own.own_decl[i];
-}
 
-void mem_set_own_decl(struct Memory *self, int i, int v)
-{
-    self->own.own_decl[i] = v;
-}
 
-int mem_nowner(struct Memory *self)
-{
-    return self->own.nowner;
-}
 
-void mem_set_nowner(struct Memory *self, int v)
-{
-    self->own.nowner = v;
-}
 
-int mem_own_kind(struct Memory *self, int i)
-{
-    return self->own.own_kind[i];
-}
 
-void mem_set_own_kind(struct Memory *self, int i, int v)
-{
-    self->own.own_kind[i] = v;
-}
 
-int mem_own_var(struct Memory *self, int i)
-{
-    return self->own.own_var[i];
-}
 
-void mem_set_own_var(struct Memory *self, int i, int v)
-{
-    self->own.own_var[i] = v;
-}
 
-int mem_own_base(struct Memory *self, int i)
-{
-    return self->own.own_base[i];
-}
 
-void mem_set_own_base(struct Memory *self, int i, int v)
-{
-    self->own.own_base[i] = v;
-}
 
-int mem_leak_active(struct Memory *self)
-{
-    return self->leak.active;
-}
 
-void mem_set_leak_active(struct Memory *self, int v)
-{
-    self->leak.active = v;
-}
 
-int mem_leak_frame(struct Memory *self)
-{
-    return self->leak.frame;
-}
 
-void mem_set_leak_frame(struct Memory *self, int v)
-{
-    self->leak.frame = v;
-}
 
-int mem_leak_impl(struct Memory *self)
-{
-    return self->leak.impl;
-}
 
-void mem_set_leak_impl(struct Memory *self, int v)
-{
-    self->leak.impl = v;
-}
 
-int mem_ret_owned(struct Memory *self)
-{
-    return self->leak.ret_owned;
-}
 
-void mem_set_ret_owned(struct Memory *self, int v)
-{
-    self->leak.ret_owned = v;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

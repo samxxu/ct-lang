@@ -4,8 +4,8 @@
 import semantics::Memory;
 static int one(void)
 {
-    struct Memory *a = semantics::memory_get();
-    struct Memory *b = semantics::memory_get();
+    struct Memory *a = semantics::Memory::get();
+    struct Memory *b = semantics::Memory::get();
     if (!a || !b) return 1;
     if (a != b) return 1;
     return 0;
