@@ -8,7 +8,10 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1741 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=166616 io_cap=4096
+     emitted_before=49115 emitted_after=166704 io_cap=4096
+     (THREAD-1 T3 后复测：发射 C 166616 -> 166704（+88：默认 LIR 打印的
+      cast-postfix 基座括号 helper、EmitWriters 的同形回退 helper 与
+      Parser 的形参 `own` 检查；切片清单仍为 76，seed 两轮不变）
      (v1-PH-6 S1–S3 后复测：发射 C 165981 -> 166616（+635：import 两条
       路径探测与大小写防护、`AliasRow` 的 target/kind 两列与静态 trait
       别名调用、type-class 局部声明与宿主推断；切片清单仍为 76，

@@ -4016,17 +4016,11 @@ static int em_cast_operand_primary(int n)
 {
     struct ct_OwnHost *h = own_host();
     int a = (*h->arena->node(n)).a;
+    int k;
 
     if (a < 0) return 0;
-    switch ((*h->arena->node(a)).kind) {
-    case N_VAR:
-    case N_NUM:
-    case N_FNUM:
-    case N_STR:
-        return 1;
-    default:
-        return 0;
-    }
+    k = (*h->arena->node(a)).kind;
+    return k == N_VAR || k == N_NUM || k == N_FNUM || k == N_STR;
 }
 
 /* tight: omit the operand parentheses; the caller guarantees a primary
