@@ -4,6 +4,7 @@ after zero tree live=0
 after grove live=0
 after bag live=0
 after option live=0
+after result live=0
 manual drop
 after manual live=0
 plain has no glue

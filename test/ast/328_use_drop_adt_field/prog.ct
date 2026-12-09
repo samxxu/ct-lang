@@ -10,9 +10,10 @@
    containers' own zero guards.
 
    Tree (direct ADT field), Grove (nested Drop host), Bag (container of ADT,
-   existing element glue), OptHolder (`Option<J>` instance glue) and Manual
-   (explicit impl owns its body) pin the classification. `Plain` has no
-   `use Drop`, so it must generate no glue at all.
+   existing element glue), OptHolder (`Option<J>` instance glue), ResHolder
+   (`Result<J,J>` instance glue, both payload fields) and Manual (explicit
+   impl owns its body) pin the classification. `Plain` has no `use Drop`,
+   so it must generate no glue at all.
    License: MIT; see LICENSE.EXCEPTION */
 
 #include <stdlib.h>
@@ -28,6 +29,7 @@ struct Grove { Tree tree; } use Drop
 struct Bag { Vec<J> items; } use Drop
 struct OptHolder { Option<J> maybe; } use Drop
 struct Manual { J root; } use Drop
+struct ResHolder { Result<J, J> slot; } use Drop
 struct Plain { J root; }
 
 impl Drop for Manual {
@@ -74,6 +76,18 @@ int main(void)
         delete o;
     }
     printf("after option live=%d\n", ct_str_live_count());
+
+    {
+        /* Result's instance glue drops both payload fields; `ok()` zeroes the
+           unused one, so both releases must be safe */
+        own struct ResHolder *r = calloc(1, sizeof(struct ResHolder));
+        /* direct field construction: `Result::ok` itself has a pre-existing
+           by-value generic-parameter release gap outside this issue */
+        r->slot.ok = 1;
+        r->slot.value = J.JStr("result".to_string());
+        delete r;
+    }
+    printf("after result live=%d\n", ct_str_live_count());
 
     {
         own struct Manual *m = calloc(1, sizeof(struct Manual));

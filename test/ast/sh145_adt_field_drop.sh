@@ -87,6 +87,10 @@ else
         "nested use-Drop host recurses"
     check_body ct_Option_J_Drop_drop 'ct_J_release(&_self->value);' \
         "Option<J> instance glue releases its ADT payload"
+    check_body ct_Result_J_J_Drop_drop 'ct_J_release(&_self->value);' \
+        "Result<J,J> instance glue releases its ok payload"
+    check_body ct_Result_J_J_Drop_drop 'ct_J_release(&_self->err);' \
+        "Result<J,J> instance glue releases its err payload"
     check_body ct_Bag_Drop_drop 'ct_Vec_J_release(&_self->items);' \
         "container of ADT keeps the LANG-27 element release"
 

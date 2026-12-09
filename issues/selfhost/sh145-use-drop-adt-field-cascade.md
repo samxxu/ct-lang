@@ -106,3 +106,11 @@ check-seed: OK (123 .c + 125 .h, two rebuild rounds byte-identical, hand-edit ne
 
 夹具冒烟 324/324；`check-goldens-ast.sh` 33/33；语料发射哈希不变
 （p85 manifest 无 diff）。
+
+补充覆盖（2026-12-09，同一机制）：`Result<J,J>` 实例的字段胶水对
+`value` 与 `err` **两个** ADT 载荷都写 `ct_J_release(...)`；`ok()` /
+`err()` 工厂会零值化未用的另一侧，故两侧 release 都安全。夹具用
+直接字段构造（`slot.ok = 1; slot.value = ...`）覆盖该形状。附带
+观察到 `Result<T,E>::ok` 本身对 generic by-value 形参缺少入口
+retain / 出口 release（一份引用泄漏，与本 issue 的字段级联无关，属
+既有泛型实例参数问题），不在本 issue 范围内修，已在交付报告登记。
