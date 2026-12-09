@@ -11,6 +11,8 @@ confirmed-by: REVIEW-oo-unit-2026-12-07
 
 # SH-137 · OO 单元化（REF-3）
 
+> **2026-12-09 校准**：本条的 `verified` 只代表 REF-3 的 unit 级验收，不代表类型级 OO 完成。类型级仍有 22 个行为类型/406 个同模块自由实例/14 个全局工厂；后续为 [SH-152](sh152-type-level-oo-gate.md) / [REF-3b](../../docs/planning/ref3b-type-level-oo.md)。
+
 ## 来源
 
 [OO 单元拆分评审 2026-12-07](../../docs/reviews/2026-12-07-oo-unit-decomposition-review.md)。

@@ -5,6 +5,7 @@
 | 编号 | `REF-3`（无 phase 号、不占 MINOR、不 bump） |
 | 状态 | **O0–O6 已交付；O5b / O6 S3 / SH-137 收口完成（2026-12-09）**（[O2 报告](ref3-o2-report.md) · [O3 报告](ref3-o3-report.md) · [O4 报告](ref3-o4-report.md) · [O5 报告](ref3-o5-report.md) · [O6 报告](ref3-o6-report.md) · [O5b/S3 收口报告](ref3-o5b-o6s3-report.md)） |
 | 性质 | selfhost 结构重构；不新增语言特性、不改 C ABI/诊断/用户可见行为 |
+| 类型级后续 | **REF-3b**：[类型级 OO 契约与门禁](ref3b-type-level-oo.md)（2026-12-09）。O0–O6 只证明 unit 级；类型级仍见 [2026-12-09 审计](../reviews/2026-12-09-selfhost-type-oo-audit.md) 的 22 个行为类型/406 自由实例/14 工厂。SH-137 的 verified 不再代表类型级完成。 |
 | 依据 | [OO 单元评审 2026-12-07](../reviews/2026-12-07-oo-unit-decomposition-review.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [O0-a 审计](ref3-o0-audit.md) · [O0-b 设计](ref3-o0-b-pkginstall-design.md) |
 | 前置 | REF-2 已完成（v1.3.4）；当前版本 1.3.7；O1 需 O0 签字 |
 | 完成判据 | 样板对象化 + 600 行 trait 复核 + 自由函数门槛 + 全量 DoD |
