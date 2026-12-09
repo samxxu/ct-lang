@@ -9,6 +9,7 @@
 | 状态 | **open** |
 | 提出 | USER，2026-12-09 |
 | 窗口 | `v1.6.0` 候选（新语法，MINOR） |
+| 调研 | [实现前阻塞调研](../../../docs/reviews/2026-12-09-lang59-60-blockers.md) |
 | owner | ARCH（类型语义）；DEV（parser/checker）；REV（复核） |
 
 ## 1 现象
