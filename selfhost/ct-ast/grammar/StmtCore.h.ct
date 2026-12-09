@@ -97,6 +97,10 @@ pub trait StmtSwitch {
     int  parse_named_label(void);
 
     int  parse_goto(void);
+
+    /* Constant-folding walk: trait-hosted so the prototype carries its own
+       recursive calls (an inherent method cannot recurse in Ct). */
+    int  map_fold_num(int n, long *out);
 }
 
 

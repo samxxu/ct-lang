@@ -130,6 +130,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -346,7 +347,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -399,7 +399,7 @@ struct grammar_StdRow {
     const char * name;
     const char * header;
 };
-int ct_grammar_map_std_typedef(struct grammar_ParseSupport *, const char *);
+int ct_grammar_ParseSupport_map_std_typedef(struct grammar_ParseSupport *, const char * name);
 static const struct grammar_StdRow grammar_g_std_rows[] = {
     { "size_t", "stddef.h" },
     { "size_t", "stdio.h" },
@@ -485,20 +485,21 @@ static const struct grammar_StdRow grammar_g_std_rows[] = {
     { "locale_t", "locale.h" },
     { 0, 0 }
 };
-
-/* selfhost/ct-ast/grammar/StdTable.h.ct:45 */
-int ct_grammar_map_std_typedef(struct grammar_ParseSupport * self, const char * name) {
+/* selfhost/ct-ast/grammar/StdTable.h.ct:47 */
+int ct_grammar_ParseSupport_map_std_typedef(struct grammar_ParseSupport *self, const char * name) {
+    struct grammar_ParseSupport *_self = self;
     int i;
     int h;
     for (i = 0; grammar_g_std_rows[i].name; i++)     {
         if (strcmp(grammar_g_std_rows[i].name, name) != 0)         {
             continue;
         }
-        for (h = 0; h < ct_Vec_char_p_len(&self->flags.map_headers); h++)         {
-            if (strcmp(ct_Vec_char_p_get(&self->flags.map_headers, h), grammar_g_std_rows[i].header) == 0)             {
+        for (h = 0; h < ct_Vec_char_p_len(&_self->flags.map_headers); h++)         {
+            if (strcmp(ct_Vec_char_p_get(&_self->flags.map_headers, h), grammar_g_std_rows[i].header) == 0)             {
                 return 1;
             }
         }
     }
     return 0;
 }
+

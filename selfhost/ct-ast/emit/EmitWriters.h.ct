@@ -2591,7 +2591,7 @@ impl EmitInitOps for ct_EmitInit {
             } else {
                 kind = 0;
             }
-            (ct_host)->emit_raw_c_text( t + fs, e0 - fs);
+            ct_host->emit_raw_c_text( t + fs, e0 - fs);
             if (kind) fputs(")", ct_host->env.out);
         }
         /* SH-132 CQ-10: no trailing space here. The caller appends the vptr items
@@ -2623,7 +2623,7 @@ impl EmitInitOps for ct_EmitInit {
             si = w11_adt_424->find_struct(base);
             if (assign) fputs(" = ", ct_host->env.out);
             if (len < 2 || t[len - 1] != '}') {
-                (ct_host)->emit_raw_c_text( t, len);
+                ct_host->emit_raw_c_text( t, len);
                 return 0;
             }
             only_space = 1;
@@ -2634,7 +2634,7 @@ impl EmitInitOps for ct_EmitInit {
                written -- an array needs an element to attach to. */
             if (dims && dims[0]) {
                 if (only_space || !ct_host->gen.init->type_has_vptr(type)) {
-                    (ct_host)->emit_raw_c_text( t, len);
+                    ct_host->emit_raw_c_text( t, len);
                     return 0;
                 }
                 return ct_host->gen.init->emit_elem_vptrs(t, type);
@@ -2661,7 +2661,7 @@ impl EmitInitOps for ct_EmitInit {
                         while (n > 1 && (t[n - 1] == ' ' || t[n - 1] == '\t'
                                          || t[n - 1] == '\n' || t[n - 1] == '\r'))
                             n--;
-                    (ct_host)->emit_raw_c_text( t, n);
+                    ct_host->emit_raw_c_text( t, n);
                 }
                 if (ct_host->gen.init->type_has_vptr(type)) {
                     fputs(", ", ct_host->env.out);
@@ -4510,7 +4510,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
             const char *rt = (*ct_host->env.arena->node(n)).aux
                                  ? ast::strpool_at( (int)(*ct_host->env.arena->node(n)).num)
                                  : (*ct_host->env.arena->node(n)).text;
-            (ct_host)->emit_raw_c_text( rt, (int)strlen(rt));
+            ct_host->emit_raw_c_text( rt, (int)strlen(rt));
         }
         return 0;
     }
@@ -5479,11 +5479,11 @@ impl EmitTryOps for ct_EmitTry {
                 return ct_host->fail_from(n, "'?' needs a Result operand");
             opty = tb;
         }
-        otag = (ct_host)->emit_try_result_tag( opty);
+        otag = ct_host->emit_try_result_tag( opty);
         oval = source::ct_scratch_alloc(TEXT_LIMIT);
         oerr = source::ct_scratch_alloc(TEXT_LIMIT);
         if (!otag
-            || !(ct_host)->emit_try_result_cols( symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(otag),
+            || !ct_host->emit_try_result_cols( symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(otag),
                                       oval, TEXT_LIMIT, oerr, TEXT_LIMIT))
             return ct_host->fail_from(n, "'?' needs a Result operand");
         if (!ct_host->fails.cur_ret[0])
@@ -5502,11 +5502,11 @@ impl EmitTryOps for ct_EmitTry {
                 ety = w11_adt_440->struct_field_at(si, fi)->type;
         }
         if (strcmp(ct_host->fails.cur_ret, "void") != 0) {
-            rtag = (ct_host)->emit_try_result_tag( ct_host->fails.cur_ret);
+            rtag = ct_host->emit_try_result_tag( ct_host->fails.cur_ret);
             rval = source::ct_scratch_alloc(TEXT_LIMIT);
             rerr = source::ct_scratch_alloc(TEXT_LIMIT);
             if (!rtag
-                || !(ct_host)->emit_try_result_cols( symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(rtag),
+                || !ct_host->emit_try_result_cols( symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(rtag),
                                           rval, TEXT_LIMIT, rerr, TEXT_LIMIT))
                 return ct_host->fail_from(n,
                     "postfix '?' needs a function returning Result");
@@ -5605,11 +5605,11 @@ impl EmitTryOps for ct_EmitTry {
                 return ct_host->fail_from(n, "'?' needs a Result operand");
             opty = tb;
         }
-        otag = (ct_host)->emit_try_result_tag( opty);
+        otag = ct_host->emit_try_result_tag( opty);
         oval = source::ct_scratch_alloc(TEXT_LIMIT);
         oerr = source::ct_scratch_alloc(TEXT_LIMIT);
         if (!otag
-            || !(ct_host)->emit_try_result_cols( symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(otag),
+            || !ct_host->emit_try_result_cols( symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(otag),
                                       oval, TEXT_LIMIT, oerr, TEXT_LIMIT))
             return ct_host->fail_from(n, "'?' needs a Result operand");
         if (!ct_host->fails.cur_ret[0])
@@ -5626,11 +5626,11 @@ impl EmitTryOps for ct_EmitTry {
                 ety = w11_adt_443->struct_field_at(si, fi)->type;
         }
         if (strcmp(ct_host->fails.cur_ret, "void") != 0) {
-            rtag = (ct_host)->emit_try_result_tag( ct_host->fails.cur_ret);
+            rtag = ct_host->emit_try_result_tag( ct_host->fails.cur_ret);
             rval = source::ct_scratch_alloc(TEXT_LIMIT);
             rerr = source::ct_scratch_alloc(TEXT_LIMIT);
             if (!rtag
-                || !(ct_host)->emit_try_result_cols( symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(rtag),
+                || !ct_host->emit_try_result_cols( symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(rtag),
                                           rval, TEXT_LIMIT, rerr, TEXT_LIMIT))
                 return ct_host->fail_from(n,
                     "postfix '?' needs a function returning Result");
@@ -5899,7 +5899,7 @@ impl EmitFuncOps for ct_EmitFunc {
 
         /* SH-130: trace marker for a function the user wrote (no-op for the
            runtime and for foreign instance copies). */
-        (ct_host)->emit_user_marker( n);
+        ct_host->emit_user_marker( n);
         /* LANG-53 S2 / E3-10: in compile mode the built-in layer and the input
            program share one arena; a definition below the input's node watermark
            is layer text, so tag it for the self-consumption trim. User bodies and
@@ -7709,7 +7709,7 @@ impl EmitRecipeOps for ct_EmitRecipe {
                 n++;
                 p++;
             }
-            (e)->emit_raw_c_text( cal, n);
+            e->emit_raw_c_text( cal, n);
         }
         while (*p == ' ' || *p == '\t') p++;
         if (*p != '(') return e->fail_from(at, "a map recipe must be a single call");
@@ -7885,16 +7885,16 @@ impl EmitRecipeOps for ct_EmitRecipe {
                     const char *clean;
                     while (*r == ' ' || *r == '\t') r++;
                     if (*r == '[') {
-                        tp = (e)->map_param_type_text( m, b, i);
+                        tp = e->map_param_type_text( m, b, i);
                         if (!tp) return -1;
                         fputs("&((", e->env.out);
                         if (g_slices.recipe->map_emit_actual( actual[i], half[i]) != 0) return -1;
                         fputc(')', e->env.out);
-                        s = (e)->map_copy_brackets( r);
+                        s = e->map_copy_brackets( r);
                         fputc(')', e->env.out);
                         continue;
                     }
-                    tp = (e)->map_param_type_text( m, b, i);
+                    tp = e->map_param_type_text( m, b, i);
                     if (!tp) return -1;
                     clean = map_clean_type_text(tp);
                     if (!clean) return -1;
@@ -7928,7 +7928,7 @@ impl EmitRecipeOps for ct_EmitRecipe {
                     i = (nn > 0) ? map_param_index(b, nm) : -1;
                     if (i >= 0) {
                         const char *clean;
-                        tp = (e)->map_param_type_text( m, b, i);
+                        tp = e->map_param_type_text( m, b, i);
                         if (!tp) return -1;
                         clean = map_clean_type_text(tp);
                         if (!clean) return -1;

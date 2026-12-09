@@ -139,6 +139,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -355,7 +356,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -407,10 +407,119 @@ struct cli_Driver;
 const char * ct_emit_ct_export_name(const char *);
 const char * ct_emit_ct_export_join(const char *, const char *, const char *);
 const char * ct_emit_ct_export_join3(const char *, const char *, const char *);
-const char * ct_emit_emit_try_result_tag(struct emit_Emitter *, const char *);
-int ct_emit_emit_try_result_cols(struct emit_Emitter *, int, char *, int, char *, int);
-int ct_emit_emit_user_marker(struct emit_Emitter *, int);
-void ct_emit_emit_raw_c_text(struct emit_Emitter *, const char *, int);
+int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *, int n);
+void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *, const char * t, int len);
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:329 */
+int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *self, int n) {
+    struct emit_Emitter *_self = self;
+    int bi;
+    int isb;
+    if (((!_self->modes.emit_layout) || (!(*_self->modes.emit_layout))))     {
+        return 0;
+    }
+    if (_self->view.cur_unit < 0)     {
+        return 0;
+    }
+    isb = 0;
+    for (bi = 0; bi < _self->view.nbuiltin; bi++)     {
+        if (_self->view.builtins[bi] == _self->view.cur_unit)         {
+            isb = 1;
+        }
+    }
+    if (isb)     {
+        return 0;
+    }
+    if (((n < _self->view.units[_self->view.cur_unit].node_start) || (n >= _self->view.units[_self->view.cur_unit].node_end)))     {
+        return 0;
+    }
+    fprintf(_self->env.out, "/* %s:%d */\n", ct_source_ct_stable_path(_self->env.path), (*ct_ast_Arena_node(_self->env.arena, n)).line);
+    return 0;
+}
+
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:346 */
+void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *self, const char * t, int len) {
+    struct emit_Emitter *_self = self;
+    int i = 0;
+    while (i < len)     {
+        char c = t[i];
+        if (((c == '"') || (c == '\'')))         {
+            char q = c;
+            fputc(c, _self->env.out);
+            i++;
+            while (i < len)             {
+                fputc(t[i], _self->env.out);
+                if (((t[i] == '\\') && ((i + 1) < len)))                 {
+                    i++;
+                    fputc(t[i], _self->env.out);
+                }
+                else                 {
+                    if (t[i] == q)                     {
+                        i++;
+                        break;
+                    }
+                }
+                i++;
+            }
+            continue;
+        }
+        if ((((c == '/') && ((i + 1) < len)) && ((t[(i + 1)] == '/') || (t[(i + 1)] == '*'))))         {
+            if (t[(i + 1)] == '/')             {
+                while (i < len)                 {
+                    fputc(t[i], _self->env.out);
+                    if (t[i] == '\n')                     {
+                        i++;
+                        break;
+                    }
+                    i++;
+                }
+            }
+            else             {
+                fputc('/', _self->env.out);
+                fputc('*', _self->env.out);
+                i += 2;
+                while (i < len)                 {
+                    fputc(t[i], _self->env.out);
+                    if ((((t[i] == '*') && ((i + 1) < len)) && (t[(i + 1)] == '/')))                     {
+                        fputc('/', _self->env.out);
+                        i += 2;
+                        break;
+                    }
+                    i++;
+                }
+            }
+            continue;
+        }
+        if (((((c >= 'A') && (c <= 'Z')) || ((c >= 'a') && (c <= 'z'))) || (c == '_')))         {
+            int j = (i + 1);
+            int k = (i - 1);
+            int member = 0;
+            int fi;
+            const char * name;
+            while (((j < len) && (((((t[j] >= 'A') && (t[j] <= 'Z')) || ((t[j] >= 'a') && (t[j] <= 'z'))) || ((t[j] >= '0') && (t[j] <= '9'))) || (t[j] == '_'))))             {
+                j++;
+            }
+            while (((k >= 0) && ((((t[k] == ' ') || (t[k] == '\t')) || (t[k] == '\n')) || (t[k] == '\r'))))             {
+                k--;
+            }
+            if (((k >= 0) && ((t[k] == '.') || (((t[k] == '>') && (k >= 1)) && (t[(k - 1)] == '-')))))             {
+                member = 1;
+            }
+            name = ct_source_ct_intern_len((t + i), (j - i));
+            struct symbols_FnRegistry * w11_fns_131 = ct_symbols_sym_fns(_self->env.sym);
+            fi = (name ? w11_fns_131->__symbols_fnops_vptr->find_func(w11_fns_131, name) : (-1));
+            if (((((!member) && (fi >= 0)) && (!w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->is_extern)) && (strcmp(w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->cname, "main") != 0)))             {
+                fputs(ct_emit_ct_export_name(name), _self->env.out);
+            }
+            else             {
+                fwrite((t + i), 1, (size_t)((j - i)), _self->env.out);
+            }
+            i = j;
+            continue;
+        }
+        fputc(c, _self->env.out);
+        i++;
+    }
+}
 
 /* selfhost/ct-ast/emit/EmitterCore.h.ct:40 */
 const char * ct_emit_ct_export_name(const char * name) {
@@ -453,112 +562,4 @@ const char * ct_emit_ct_export_join(const char * a, const char * b, const char *
 /* selfhost/ct-ast/emit/EmitterCore.h.ct:77 */
 const char * ct_emit_ct_export_join3(const char * a, const char * b, const char * c) {
     return ct_emit_ct_export_name(ct_source_ct_scratch_fmt("%s_%s_%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
-}
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:338 */
-int ct_emit_emit_user_marker(struct emit_Emitter * self, int n) {
-    int bi;
-    int isb;
-    if (((!self->modes.emit_layout) || (!(*self->modes.emit_layout))))     {
-        return 0;
-    }
-    if (self->view.cur_unit < 0)     {
-        return 0;
-    }
-    isb = 0;
-    for (bi = 0; bi < self->view.nbuiltin; bi++)     {
-        if (self->view.builtins[bi] == self->view.cur_unit)         {
-            isb = 1;
-        }
-    }
-    if (isb)     {
-        return 0;
-    }
-    if (((n < self->view.units[self->view.cur_unit].node_start) || (n >= self->view.units[self->view.cur_unit].node_end)))     {
-        return 0;
-    }
-    fprintf(self->env.out, "/* %s:%d */\n", ct_source_ct_stable_path(self->env.path), (*ct_ast_Arena_node(self->env.arena, n)).line);
-    return 0;
-}
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:361 */
-void ct_emit_emit_raw_c_text(struct emit_Emitter * self, const char * t, int len) {
-    int i = 0;
-    while (i < len)     {
-        char c = t[i];
-        if (((c == '"') || (c == '\'')))         {
-            char q = c;
-            fputc(c, self->env.out);
-            i++;
-            while (i < len)             {
-                fputc(t[i], self->env.out);
-                if (((t[i] == '\\') && ((i + 1) < len)))                 {
-                    i++;
-                    fputc(t[i], self->env.out);
-                }
-                else                 {
-                    if (t[i] == q)                     {
-                        i++;
-                        break;
-                    }
-                }
-                i++;
-            }
-            continue;
-        }
-        if ((((c == '/') && ((i + 1) < len)) && ((t[(i + 1)] == '/') || (t[(i + 1)] == '*'))))         {
-            if (t[(i + 1)] == '/')             {
-                while (i < len)                 {
-                    fputc(t[i], self->env.out);
-                    if (t[i] == '\n')                     {
-                        i++;
-                        break;
-                    }
-                    i++;
-                }
-            }
-            else             {
-                fputc('/', self->env.out);
-                fputc('*', self->env.out);
-                i += 2;
-                while (i < len)                 {
-                    fputc(t[i], self->env.out);
-                    if ((((t[i] == '*') && ((i + 1) < len)) && (t[(i + 1)] == '/')))                     {
-                        fputc('/', self->env.out);
-                        i += 2;
-                        break;
-                    }
-                    i++;
-                }
-            }
-            continue;
-        }
-        if (((((c >= 'A') && (c <= 'Z')) || ((c >= 'a') && (c <= 'z'))) || (c == '_')))         {
-            int j = (i + 1);
-            int k = (i - 1);
-            int member = 0;
-            int fi;
-            const char * name;
-            while (((j < len) && (((((t[j] >= 'A') && (t[j] <= 'Z')) || ((t[j] >= 'a') && (t[j] <= 'z'))) || ((t[j] >= '0') && (t[j] <= '9'))) || (t[j] == '_'))))             {
-                j++;
-            }
-            while (((k >= 0) && ((((t[k] == ' ') || (t[k] == '\t')) || (t[k] == '\n')) || (t[k] == '\r'))))             {
-                k--;
-            }
-            if (((k >= 0) && ((t[k] == '.') || (((t[k] == '>') && (k >= 1)) && (t[(k - 1)] == '-')))))             {
-                member = 1;
-            }
-            name = ct_source_ct_intern_len((t + i), (j - i));
-            struct symbols_FnRegistry * w11_fns_131 = ct_symbols_sym_fns(self->env.sym);
-            fi = (name ? w11_fns_131->__symbols_fnops_vptr->find_func(w11_fns_131, name) : (-1));
-            if (((((!member) && (fi >= 0)) && (!w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->is_extern)) && (strcmp(w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->cname, "main") != 0)))             {
-                fputs(ct_emit_ct_export_name(name), self->env.out);
-            }
-            else             {
-                fwrite((t + i), 1, (size_t)((j - i)), self->env.out);
-            }
-            i = j;
-            continue;
-        }
-        fputc(c, self->env.out);
-        i++;
-    }
 }

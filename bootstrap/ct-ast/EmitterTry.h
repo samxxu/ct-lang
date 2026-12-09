@@ -141,6 +141,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -357,7 +358,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -410,5 +410,7 @@ extern const struct emit_EmitterTryOps_vtbl ct_emit_Emitter_emit_EmitterTryOps_v
 struct emit_EmitterTry {
     int unused;
 };
+const char * ct_emit_Emitter_emit_try_result_tag(struct emit_Emitter *, const char * ctype);
+int ct_emit_Emitter_emit_try_result_cols(struct emit_Emitter *, int inst, char * val, int vcap, char * err, int ecap);
 
 #endif

@@ -54,8 +54,8 @@ need "$lex" "view_ok"
 need "$lex" "self->cursor.src + self->cursor.srclen"
 # no NUL-dependent token operations may remain in the lexer itself
 reject "$lex" 'strcpy|strncpy|memcpy\(\s*&\s*l->tokstr|strdup'
-if grep -qF '(self)->tok_view(' "$lex"; then ok; else bad "next() never sets the view"; fi
-if grep -qF '(self)->suffix(' "$lex"; then ok; else bad "the integer suffix is not a view"; fi
+if grep -qF 'self->tok_view(' "$lex"; then ok; else bad "next() never sets the view"; fi
+if grep -qF 'self->suffix(' "$lex"; then ok; else bad "the integer suffix is not a view"; fi
 
 # ---- 2) the emitted compiler really contains the view ---------------------
 if [ -n "$EMITTED" ]; then

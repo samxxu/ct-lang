@@ -196,6 +196,16 @@ def scan_functions(root):
         rel = unit["path"]
         src = read(os.path.join(root, rel))
         code = inv.blank(src)
+        # Attribute methods by the `impl ... {` line, not by split_header: a
+        # multi-line `#define` immediately above the impl would otherwise be
+        # swallowed into the header text and the whole block would read 0
+        # methods (the ct_ParseTrait / ct_StmtAgg undercount).
+        impl_owner = {}
+        for m in re.finditer(
+                r"(?m)^impl\s+(?:([A-Za-z_]\w*)\s+for\s+)?([A-Za-z_]\w*)\s*\{",
+                code):
+            pos = m.end() - 1
+            impl_owner[pos] = m.group(2)
         pairs = inv.match_braces(code)
         _, parent = inv.brace_info(code)
         found = 0
@@ -225,12 +235,7 @@ def scan_functions(root):
                                  % (rel, inv.line_of(src, brace), name))
             # Method ownership follows p85_inventory's impl reader.
             par = parent.get(brace)
-            owner = None
-            if par is not None:
-                ehead = inv.split_header(code, par)
-                em = re.match(r"impl\s+(?:(\w+)\s+for\s+)?(\w+)", ehead)
-                if em:
-                    owner = em.group(2)
+            owner = impl_owner.get(par) if par is not None else None
             if owner:
                 methods[owner] = methods.get(owner, 0) + 1
             else:
@@ -531,6 +536,14 @@ def selftest():
         unit("Fake.h.ct", class_ok)
         baseline([])
         cases.append(("clean method type", run(), 0, None))
+
+        # 0b. a multi-line `#define` right above the impl must not hide its
+        #     methods (the split_header-until-;{} bug).
+        unit("Fake.h.ct",
+             "#define FAKE_MACRO \\\n    do { } while (0)\n\n"
+             + class_ok.replace("impl Fake {", "impl Fake {\n    int extra(void) { return 2; }"))
+        cases.append(("impl after a multi-line #define", run(), 0, None))
+        unit("Fake.h.ct", class_ok)
 
         # 1. free instance: the first negative from REF-3b section 2.
         unit("Fake.h.ct", class_ok

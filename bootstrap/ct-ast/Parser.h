@@ -154,6 +154,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -370,7 +371,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -762,7 +762,6 @@ struct grammar_ct_ParseDecl {
     const struct grammar_ParseTopOwnOps_vtbl *__grammar_parsetopownops_vptr;
 };
 void ct_grammar_ct_parse_bind(void *, void *, void *, void *, void *);
-struct grammar_Parser * ct_grammar_parse_get(void);
 void ct_grammar_ct_parse_set_path(const char *);
 int ct_grammar_ct_parse_program(void);
 int ct_grammar_ct_parse_skip_import(void);
@@ -780,5 +779,6 @@ const char * ct_grammar_ct_parse_io_call_name(int);
 int ct_grammar_ct_parse_io_call_unit(int);
 int ct_grammar_ct_parse_io_call_known(int);
 int ct_grammar_ct_parse_io_call_line(int);
+struct grammar_Parser * ct_grammar_Parser_get();
 
 #endif

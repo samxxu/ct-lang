@@ -226,6 +226,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -442,7 +443,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -976,74 +976,74 @@ static __attribute__((unused)) int ct_lw_expr_body(struct lir_LowerSession * w, 
             return e;
         }
     }
-    struct tir_TExprKind _ct_match283 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
-    if (_ct_match283.tag == 1)     {
+    struct tir_TExprKind _ct_match292 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
+    if (_ct_match292.tag == 1)     {
         return ct_lw_eb_literal(w, t);
     }
-    else if (_ct_match283.tag == 13)     {
+    else if (_ct_match292.tag == 13)     {
         return ct_lw_eb_strlit(w, t);
     }
-    else if (1 && (((_ct_match283.tag == 2)) || ((_ct_match283.tag == 3))))     {
+    else if (1 && (((_ct_match292.tag == 2)) || ((_ct_match292.tag == 3))))     {
         return ct_lw_eb_name(w, t);
     }
-    else if (_ct_match283.tag == 4)     {
+    else if (_ct_match292.tag == 4)     {
         return ct_lw_eb_field(w, t);
     }
-    else if (1 && (((_ct_match283.tag == 5)) || ((_ct_match283.tag == 6)) || ((_ct_match283.tag == 7)) || ((_ct_match283.tag == 9)) || ((_ct_match283.tag == 8))))     {
+    else if (1 && (((_ct_match292.tag == 5)) || ((_ct_match292.tag == 6)) || ((_ct_match292.tag == 7)) || ((_ct_match292.tag == 9)) || ((_ct_match292.tag == 8))))     {
         return ct_lw_eb_unary(w, t);
     }
-    else if (1 && (((_ct_match283.tag == 10)) || ((_ct_match283.tag == 26)) || ((_ct_match283.tag == 25))))     {
+    else if (1 && (((_ct_match292.tag == 10)) || ((_ct_match292.tag == 26)) || ((_ct_match292.tag == 25))))     {
         return ct_lw_eb_binary(w, t);
     }
-    else if (1 && (((_ct_match283.tag == 27)) || ((_ct_match283.tag == 28))))     {
+    else if (1 && (((_ct_match292.tag == 27)) || ((_ct_match292.tag == 28))))     {
         return ct_lw_eb_postfix(w, t);
     }
-    else if (1 && (((_ct_match283.tag == 11)) || ((_ct_match283.tag == 12))))     {
+    else if (1 && (((_ct_match292.tag == 11)) || ((_ct_match292.tag == 12))))     {
         return ct_lw_eb_call(w, t);
     }
-    else if (1 && (((_ct_match283.tag == 34)) || ((_ct_match283.tag == 35)) || ((_ct_match283.tag == 36))))     {
+    else if (1 && (((_ct_match292.tag == 34)) || ((_ct_match292.tag == 35)) || ((_ct_match292.tag == 36))))     {
         return ct_lw_eb_init(w, t);
     }
-    else if (_ct_match283.tag == 21)     {
+    else if (_ct_match292.tag == 21)     {
         return ct_lw_eb_box(w, t);
     }
-    else if (_ct_match283.tag == 22)     {
+    else if (_ct_match292.tag == 22)     {
         return ct_lw_eb_newobj(w, t);
     }
-    else if (_ct_match283.tag == 20)     {
+    else if (_ct_match292.tag == 20)     {
         return ct_lw_eb_raw(w, t);
     }
-    else if (_ct_match283.tag == 15)     {
+    else if (_ct_match292.tag == 15)     {
         return ct_lw_eb_opt(w, t);
     }
-    else if (_ct_match283.tag == 16)     {
+    else if (_ct_match292.tag == 16)     {
         return ct_lw_eb_into_target(w, t);
     }
-    else if (_ct_match283.tag == 32)     {
+    else if (_ct_match292.tag == 32)     {
         return ct_lw_eb_into_self(w, t);
     }
-    else if (_ct_match283.tag == 19)     {
+    else if (_ct_match292.tag == 19)     {
         return ct_lw_eb_adt_ctor(w, t);
     }
-    else if (_ct_match283.tag == 18)     {
+    else if (_ct_match292.tag == 18)     {
         return ct_lw_eb_match_arm(w, t);
     }
-    else if (_ct_match283.tag == 14)     {
+    else if (_ct_match292.tag == 14)     {
         return ct_lw_eb_closure(w, t);
     }
-    else if (_ct_match283.tag == 17)     {
+    else if (_ct_match292.tag == 17)     {
         return ct_lw_eb_try(w, t);
     }
-    else if (_ct_match283.tag == 30)     {
+    else if (_ct_match292.tag == 30)     {
         return ct_lw_eb_slice(w, t);
     }
-    else if (_ct_match283.tag == 23)     {
+    else if (_ct_match292.tag == 23)     {
         return ct_lw_eb_compound(w, t);
     }
-    else if (_ct_match283.tag == 24)     {
+    else if (_ct_match292.tag == 24)     {
         return ct_lw_eb_sizeof(w, t);
     }
-    else if (1 && (((_ct_match283.tag == 0)) || ((_ct_match283.tag == 29)) || ((_ct_match283.tag == 31))))     {
+    else if (1 && (((_ct_match292.tag == 0)) || ((_ct_match292.tag == 29)) || ((_ct_match292.tag == 31))))     {
         return ct_lw_eb_unsupported(w, t);
     }
     else     {

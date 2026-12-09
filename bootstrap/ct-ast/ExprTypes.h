@@ -158,6 +158,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -374,7 +375,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -425,10 +425,10 @@ struct cli_Driver;
 extern const struct grammar_ExprTypes_vtbl ct_grammar_ct_ExprTypes_grammar_ExprTypes_vtable;
 extern const struct grammar_ExprTry_vtbl ct_grammar_ct_ExprTypes_grammar_ExprTry_vtable;
 
-int ct_grammar_closure_match(struct grammar_Expr *, int, const char *, int, int);
-const char * ct_grammar_str_handle_value_text(struct grammar_Expr *, int);
-int ct_grammar_str_handle_value(struct grammar_Expr *, int, char *, int);
-const char * ct_grammar_chk_type_static_text(struct grammar_Expr *, int);
 struct grammar_ct_ExprTypes * ct_grammar_expr_types_host(void);
+int ct_grammar_Expr_closure_match(struct grammar_Expr *, int ci, const char * host, int skip_env, int set_ret);
+const char * ct_grammar_Expr_str_handle_value_text(struct grammar_Expr *, int e);
+int ct_grammar_Expr_str_handle_value(struct grammar_Expr *, int e, char * base, int cap);
+const char * ct_grammar_Expr_chk_type_static_text(struct grammar_Expr *, int n);
 
 #endif

@@ -135,6 +135,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -351,7 +352,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -717,5 +717,5 @@ void ct_semantics_ct_parse_entry_bind(void * mem, void * ty) {
     semantics_g_sem.probe = (&semantics_g_probe);
     semantics_g_sem.ty = (&semantics_g_ty);
     semantics_g_sem.extra = (&semantics_g_extra);
-    ct_grammar_ps_bind_sem((&semantics_g_sem));
+    ct_grammar_ct_PsSem_bind((&semantics_g_sem));
 }

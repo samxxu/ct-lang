@@ -143,6 +143,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -359,7 +360,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -783,6 +783,6 @@ struct grammar_Expr {
 };
 struct grammar_TypeSpelling * ct_grammar_expr_type_spelling(struct grammar_ct_ExprTypeParse *);
 struct grammar_CallSite * ct_grammar_expr_call_site(struct grammar_ct_ExprCallCheck *);
-struct grammar_PrecedenceChain * ct_grammar_expr_prec(struct grammar_Expr *);
+struct grammar_PrecedenceChain * ct_grammar_Expr_expr_prec(struct grammar_Expr *);
 
 #endif

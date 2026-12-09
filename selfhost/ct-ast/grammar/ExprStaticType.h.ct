@@ -564,7 +564,7 @@ impl ExprStaticType for ct_ExprStaticType {
                             }
                         }
                         if (hit)
-                            return (self->e->wire.sup)->ps_fail( source::ct_scratch_fmt(
+                            return self->e->wire.sup->ps_fail( source::ct_scratch_fmt(
                                 "type parameter '%s' cannot be used in an array dimension",
                                 hitn));
                         p = q;
@@ -589,7 +589,7 @@ impl ExprStaticType for ct_ExprStaticType {
                     }
                 }
             }
-            (self->e->wire.sup)->ps_lex_next();
+            self->e->wire.sup->ps_lex_next();
             if (self->e->wire.stream.peek() == T_NUM) {
                 dim = source::ct_internf("[%ld]", self->e->wire.stream.toknum());
             } else if (self->e->wire.stream.peek() == T_ID) {
@@ -612,7 +612,7 @@ impl ExprStaticType for ct_ExprStaticType {
                 raw = 1;
             }
             if (!unsized && !raw) {
-                (self->e->wire.sup)->ps_lex_next();
+                self->e->wire.sup->ps_lex_next();
                 /* more than one token inside the brackets (`[MAX_NAME * 2]`):
                    the expression is kept as written */
                 if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("]"))) {
@@ -636,18 +636,18 @@ impl ExprStaticType for ct_ExprStaticType {
                     }
                     p2++;
                 }
-                if (self->e->wire.stream.src()[p2] != ']') return (self->e->wire.sup)->ps_fail( "expected an array length");
+                if (self->e->wire.stream.src()[p2] != ']') return self->e->wire.sup->ps_fail( "expected an array length");
                 dim = source::ct_intern_len(self->e->wire.stream.src() + open, p2 - open + 1);
-                if (!dim) return (self->e->wire.sup)->ps_fail( "out of memory");
+                if (!dim) return self->e->wire.sup->ps_fail( "out of memory");
                 self->e->wire.stream.set_pos(p2 + 1);
-                (self->e->wire.sup)->ps_lex_next();
-            } else if ((self->e->wire.sup)->ps_expect( "]") != 0) {
+                self->e->wire.sup->ps_lex_next();
+            } else if (self->e->wire.sup->ps_expect( "]") != 0) {
                 return -1;
             }
-            if (!dim) return (self->e->wire.sup)->ps_fail( "out of memory");
+            if (!dim) return self->e->wire.sup->ps_fail( "out of memory");
             cur = source::ct_intern_join((*self->e->wire.arena->node(n)).text3, dim);
             (*self->e->wire.arena->node(n)).text3 = cur;
-            if (!(*self->e->wire.arena->node(n)).text3) return (self->e->wire.sup)->ps_fail( "out of memory");
+            if (!(*self->e->wire.arena->node(n)).text3) return self->e->wire.sup->ps_fail( "out of memory");
             (*self->e->wire.arena->node(n)).num = 0;      /* text3 is the authoritative spelling */
             /* E79-1: `T a[]` is the old spelling. With an initializer it is an
                inferred-length array and stays; a parameter, field or
@@ -700,9 +700,9 @@ impl ExprStaticType for ct_ExprStaticType {
                 if (qp[0] == ':' && qp[1] == ':') {
                     for (;;) {
                         const char *nq;
-                        (self->e->wire.sup)->ps_lex_next();       /* `::` */
+                        self->e->wire.sup->ps_lex_next();       /* `::` */
                         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("::"))) break;
-                        (self->e->wire.sup)->ps_lex_next();       /* the segment */
+                        self->e->wire.sup->ps_lex_next();       /* the segment */
                         if (self->e->wire.stream.peek() != T_ID) break;
                         nq = self->e->wire.stream.src() + self->e->wire.stream.tokstart() + self->e->wire.stream.text_len();
                         while (*nq == ' ' || *nq == '\t') nq++;
@@ -735,7 +735,7 @@ impl ExprStaticType for ct_ExprStaticType {
             } else
             /* `T` inside its own template body is a type, even though the
                ALL_CAPS rule below would read it as a macro constant. */
-            if (self->e->slices.instantiate->in_generic && (self->e)->expr_generic_token()) {
+            if (self->e->slices.instantiate->in_generic && self->e->expr_generic_token()) {
                 res = 1;
             } else
             /* `_Atomic(type)` is a type on its own: the word is a keyword, so
@@ -743,7 +743,7 @@ impl ExprStaticType for ct_ExprStaticType {
                it and the cast's closing parenthesis. */
             if (self->e->wire.stream.tok_is("_Atomic")) {
                 int d = 0;
-                (self->e->wire.sup)->ps_lex_next();
+                self->e->wire.sup->ps_lex_next();
                 if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("(")) {
                     for (;;) {
                         if (self->e->wire.stream.peek() == T_EOF) break;
@@ -751,14 +751,14 @@ impl ExprStaticType for ct_ExprStaticType {
                         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(")")) {
                             d--;
                             if (d == 0) {
-                                (self->e->wire.sup)->ps_lex_next();
+                                self->e->wire.sup->ps_lex_next();
                                 break;
                             }
                         }
-                        (self->e->wire.sup)->ps_lex_next();
+                        self->e->wire.sup->ps_lex_next();
                     }
                     while (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("*"))
-                        (self->e->wire.sup)->ps_lex_next();
+                        self->e->wire.sup->ps_lex_next();
                     res = (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(")"));
                 }
             } else
@@ -790,9 +790,9 @@ impl ExprStaticType for ct_ExprStaticType {
                 struct ParseCtx *w11_ctx_62 = symbols::sym_ctx(self->e->wire.sym);
                 if (!caps && w11_ctx_62->find_var(self->e->wire.stream.tok_cstr()) < 0
                     && w11_fns_25->find_func(self->e->wire.stream.tok_cstr()) < 0) {
-                    (self->e->wire.sup)->ps_lex_next();
+                    self->e->wire.sup->ps_lex_next();
                     while (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("*"))
-                        (self->e->wire.sup)->ps_lex_next();
+                        self->e->wire.sup->ps_lex_next();
                     res = (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(")"));
                 }
             }
@@ -825,7 +825,7 @@ impl ExprStaticType for ct_ExprStaticType {
         save_start = self->e->wire.stream.tokstart();
         save_lstart = self->e->wire.stream.lstart();
         save_text_ptr = self->e->wire.stream.text_ptr(); save_text_len = self->e->wire.stream.text_len();
-        (self->e->wire.sup)->ps_lex_next();
+        self->e->wire.sup->ps_lex_next();
         res = self->e->slices.static_type->tok_is_type_name();
         self->e->wire.stream.set_tok(save_tok);
         self->e->wire.stream.set_toknum(save_num);
@@ -853,7 +853,7 @@ impl ExprStaticType for ct_ExprStaticType {
         save_srcline = self->e->wire.stream.cur_line();
         save_bol = self->e->wire.stream.bol();
         save_text_ptr = self->e->wire.stream.text_ptr(); save_text_len = self->e->wire.stream.text_len();
-        (self->e->wire.sup)->ps_lex_next();
+        self->e->wire.sup->ps_lex_next();
         res = (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("("));
         self->e->wire.stream.set_tok(save_tok);
         self->e->wire.stream.set_toknum(save_num);
@@ -1033,19 +1033,19 @@ impl ExprStaticTypeCtypeOps for ct_ExprStaticType {
             && strcmp((*self->e->wire.arena->node(n)).text4,
                       "_ct_template_format") == 0)
             return source::ct_intern("struct String");
-        if (k == N_ADTCTOR) return (self->e)->ctype_adtctor( n, array_depth, depth);
-        if (k == N_VAR) return (self->e)->ctype_var( n, array_depth, depth);
-        if (k == N_TRY) return (self->e)->ctype_try( n, array_depth, depth);
-        if (k == N_INDEX) return (self->e)->ctype_index( n, array_depth, depth);
-        if (k == N_DEREF) return (self->e)->ctype_deref( n, array_depth, depth);
-        if (k == N_ADDR) return (self->e)->ctype_addr( n, array_depth, depth);
-        if (k == N_MEMBER || k == N_ARROW) return (self->e)->ctype_member_or_arrow( n, array_depth, depth);
-        if (k == N_CALL) return (self->e)->ctype_call( n, array_depth, depth);
-        if (k == N_OPT) return (self->e)->ctype_opt( n, array_depth, depth);
-        if (k == N_MCALL) return (self->e)->ctype_mcall( n, array_depth, depth);
-        if (k == N_SLICE_INDEX) return (self->e)->ctype_slice_index( n, array_depth, depth);
-        if (k == N_SLICE_GET) return (self->e)->ctype_slice_get( n, array_depth, depth);
-        if (k == N_SLICE_RANGE) return (self->e)->ctype_slice_range( n, array_depth, depth);
+        if (k == N_ADTCTOR) return self->e->ctype_adtctor( n, array_depth, depth);
+        if (k == N_VAR) return self->e->ctype_var( n, array_depth, depth);
+        if (k == N_TRY) return self->e->ctype_try( n, array_depth, depth);
+        if (k == N_INDEX) return self->e->ctype_index( n, array_depth, depth);
+        if (k == N_DEREF) return self->e->ctype_deref( n, array_depth, depth);
+        if (k == N_ADDR) return self->e->ctype_addr( n, array_depth, depth);
+        if (k == N_MEMBER || k == N_ARROW) return self->e->ctype_member_or_arrow( n, array_depth, depth);
+        if (k == N_CALL) return self->e->ctype_call( n, array_depth, depth);
+        if (k == N_OPT) return self->e->ctype_opt( n, array_depth, depth);
+        if (k == N_MCALL) return self->e->ctype_mcall( n, array_depth, depth);
+        if (k == N_SLICE_INDEX) return self->e->ctype_slice_index( n, array_depth, depth);
+        if (k == N_SLICE_GET) return self->e->ctype_slice_get( n, array_depth, depth);
+        if (k == N_SLICE_RANGE) return self->e->ctype_slice_range( n, array_depth, depth);
         return (const char *)0;
     }
 
@@ -1061,10 +1061,10 @@ impl ExprStaticTypeCtypeOps for ct_ExprStaticType {
     int container_init_check(const char *ctype)
     {
         if (strncmp(ctype, "struct Vec_", 11) == 0 || strncmp(ctype, "Vec_", 4) == 0)
-            return (self->e->wire.sup)->ps_fail(
+            return self->e->wire.sup->ps_fail(
                 "a Vec cannot be initialized from a brace list: use a range initializer or Vec<T>::from");
         if (strncmp(ctype, "struct Map_", 11) == 0 || strncmp(ctype, "Map_", 4) == 0)
-            return (self->e->wire.sup)->ps_fail(
+            return self->e->wire.sup->ps_fail(
                 "a Map cannot be initialized from a brace list: use put(key, value)");
         return 0;
     }
@@ -1072,10 +1072,10 @@ impl ExprStaticTypeCtypeOps for ct_ExprStaticType {
     int container_global_init_check(const char *ctype)
     {
         if (strncmp(ctype, "struct Vec_", 11) == 0 || strncmp(ctype, "Vec_", 4) == 0)
-            return (self->e->wire.sup)->ps_fail(
+            return self->e->wire.sup->ps_fail(
                 "a Vec brace initializer is only supported in a local declaration");
         if (strncmp(ctype, "struct Map_", 11) == 0 || strncmp(ctype, "Map_", 4) == 0)
-            return (self->e->wire.sup)->ps_fail(
+            return self->e->wire.sup->ps_fail(
                 "a Map brace initializer is only supported in a local declaration");
         return 0;
     }

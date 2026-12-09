@@ -978,6 +978,9 @@ pub trait ImplOps {
     int ct_impl_matches(int ii, int inst);
     int ct_method_bind(int ii, int inst, char **names, char **values, int cap);
 
+    int impl_match(int ii, const char *pat, const char *arg, const char *cspell,
+                   char **vals, int *set, int depth);
+
     int grow(int need);
 }
 
@@ -1557,6 +1560,96 @@ struct Symbols {
     struct CNameTable cnames;
     struct Registries registries;
 };
+/* REF-3b: the three shared row readers live on the table they read. */
+/* Globals referenced by the methods above. */
+static struct Symbols g_symbols_template;
+static struct TmplReg g_tmpl_reg_template;
+static struct InstReg g_inst_reg_template;
+static struct ImplReg g_impl_reg_template;
+static struct AdtReg g_adt_reg_template;
+
+
+
+impl Symbols {
+    /* REF-3b T4: the real constructor is the type's static factory; the
+       free `symbols_new` below stays as the D-045 facade wrapper. */
+    pub static struct Symbols *new()
+{
+    struct Symbols *p = (struct Symbols *)calloc(1, sizeof(*p));
+
+    if (!p) return 0;
+    *p = g_symbols_template;
+    p->scope.owner = p;
+    p->ctx.owner = p;
+    p->types.owner = p;
+    p->bares.owner = p;
+    p->aliases.owner = p;
+    p->alias_export.owner = p;
+    p->alias_export.table = &p->aliases;
+    p->imports.owner = p;
+    p->adt.owner = p;
+    p->fns.owner = p;
+    p->cnames.owner = p;
+    p->registries.tmpl = g_tmpl_reg_template;
+    p->registries.inst = g_inst_reg_template;
+    p->registries.impl = g_impl_reg_template;
+    p->registries.adt = g_adt_reg_template;
+    p->registries.tmpl.owner = p;
+    p->registries.inst.owner = p;
+    p->registries.impl.owner = p;
+    p->registries.adt.owner = p;
+    p->adt.regs = &p->registries;
+    p->ctx.ret_type = "";
+    p->ctx.trait_default = "";
+    p->scope.ns_src = "";
+    if (p->scope.grow() != 0) {
+        free(p);
+        return 0;
+    }
+    return p;
+}
+}
+
+pub struct Symbols *symbols_new()
+{
+    return Symbols::new();
+}
+
+
+impl FnRegistry {
+    pub struct FnParam *map_param_row(int fi, int k)
+{
+    struct Fn *r;
+    r = self->fn_at(fi);
+    if (!r || !r->pset) return (struct FnParam *)0;
+    return fnparam_rows_at(r->pset, k);
+}
+}
+
+impl ParseCtx {
+    pub struct Var *map_var_row(const char *name)
+{
+    int i;
+    i = self->find_var(name);
+    return (i >= 0) ? self->owner->scope.var_at(i) : (struct Var *)0;
+}
+}
+
+impl AdtTable {
+    pub static const char *recv_key(const char *stype)
+{
+    const char *base;
+    size_t n;
+    base = stype;
+    if (strncmp(base, "struct ", 7) == 0) base += 7;
+    while (*base == ' ') base++;
+    n = strlen(base);
+    while (n > 0 && (base[n - 1] == ' ' || base[n - 1] == '*')) n--;
+    return source::ct_intern_len(base, (int)n);
+}
+}
+
+
 
 /* R4-1: the table entries. A consumer takes one table pointer and reads its
    row records; the singleton's storage layout stays in this unit, so the
@@ -1570,116 +1663,6 @@ pub struct ImportAliasTable *sym_imports(struct Symbols *self) { return &self->i
 pub struct AdtTable *sym_adt(struct Symbols *self) { return &self->adt; }
 pub struct FnRegistry *sym_fns(struct Symbols *self) { return &self->fns; }
 pub struct CNameTable *sym_cnames(struct Symbols *self) { return &self->cnames; }
-
-void sym_host_free(struct Symbols *self);
-
-/* SH-126 B3: the function-role narrow entries (same shape as sym_type_*). */
-
-
-
-
-
-
-
-
-static int sym_fn_ensure_param_capacity(struct Symbols *self, int fi, int need);
-
-
-
-/* SH-126 B3: the type-role narrow entries. A consumer outside this unit asks
-   through these functions instead of calling the trait method on the struct;
-   the trait method stays the one implementation (see tools/sym_layout_check.py). */
-
-static int sym_type_index_build(struct Symbols *self);
-static void sym_type_index_put(struct Symbols *self, int ti);
-
-
-
-static int sym_type_target_of(struct Symbols *self, const char *name, char *out, int cap);
-
-
-static int sym_type_ensure_capacity(struct Symbols *self, int need);
-static int sym_type_ensure_bare_capacity(struct Symbols *self, int need);
-static int sym_type_ensure_alias_capacity(struct Symbols *self, int need);
-static int sym_type_ensure_type_alias_capacity(struct Symbols *self, int need);
-static int sym_type_ensure_global_alias_capacity(struct Symbols *self, int need);
-
-
-
-
-
-
-/* R4-1: the type-alias narrow entries (the `sym_type_*` family's counterpart).
-   `TypeAliasOps` stays the one implementation; `struct Symbols` is opaque, so
-   these are the only alias surface a consumer outside this unit can reach. */
-
-
-
-
-
-
-
-
-
-
-
-/* SH-126 B3: the scope-role narrow entries (same shape as the other
-   groups; the trait method stays the one implementation). */
-static int sym_scope_grow(struct Symbols *self);
-
-
-
-
-static int sym_scope_var_cname(struct Symbols *self, const char *name, char *out, int cap);
-
-
-
-
-
-
-
-
-static int sym_scope_ensure_var_capacity(struct Symbols *self, int need);
-static int sym_scope_ensure_scope_capacity(struct Symbols *self, int need);
-static int sym_scope_ensure_closure_capacity(struct Symbols *self, int need);
-
-
-
-
-
-
-static int sym_scope_ensure_cname_capacity(struct Symbols *self, int need);
-static void sym_scope_cname_index_put(struct Symbols *self, int ci);
-static int sym_scope_cname_reindex(struct Symbols *self);
-
-
-static int sym_scope_fail(struct Symbols *self, const char *msg);
-
-
-
-/* SH-126 B3: the adt-role narrow entries (same shape as the other
-   groups; the trait method stays the one implementation). */
-
-
-
-
-static int sym_adt_index_build(struct Symbols *self);
-static void sym_adt_index_put(struct Symbols *self, int si);
-
-
-
-
-static int sym_adt_ensure_struct_capacity(struct Symbols *self, int need);
-
-
-
-
-
-static int sym_adt_ensure_trait_table_capacity(struct Symbols *self, int need);
-
-
-static int sym_adt_ensure_meth_ann_capacity(struct Symbols *self, int need);
-static int sym_adt_ensure_meth_ann_param_capacity(struct Symbols *self, int mi, int need);
 
 
 
@@ -1716,42 +1699,20 @@ static int sym_rows_ensure(void **rows, int *cap, int need, int size, int initia
 /* SH-126 B3 S10: the three parameter-column readers (`fn_ptype` / `fn_pdim` /
    `fn_pann`) differ only in the field they project; this one row lookup
    serves all three, with the same zero row a missing position answered. */
-static struct FnParam *sym_fn_param_row(struct Symbols *self, int fi, int k)
-{
-    struct Fn *r;
-    r = self->fns.fn_at(fi);
-    if (!r || !r->pset) return (struct FnParam *)0;
-    return fnparam_rows_at(r->pset, k);
-}
+
 
 
 /* SH-126 B3 S10: the six name -> variable-row readers differ only in the
    field they project; this one lookup serves them all, answering the same
    null row a missing name did. */
-static struct Var *sym_scope_var_row(struct Symbols *self, const char *name)
-{
-    int i;
-    i = self->ctx.find_var(name);
-    return (i >= 0) ? self->scope.var_at(i) : (struct Var *)0;
-}
+
 
 
 /* SH-126 B3 S10: the three trait-dispatch readers below strip the same
    `struct ` prefix / trailing `*` and intern the receiver spelling; one key
    builder serves all three, with the same null key an allocation failure
    answered. */
-static const char *sym_adt_recv_key(struct Symbols *self, const char *stype)
-{
-    const char *base;
-    size_t n;
-    (void)self;
-    base = stype;
-    if (strncmp(base, "struct ", 7) == 0) base += 7;
-    while (*base == ' ') base++;
-    n = strlen(base);
-    while (n > 0 && (base[n - 1] == ' ' || base[n - 1] == '*')) n--;
-    return source::ct_intern_len(base, (int)n);
-}
+
 
 /* Phase 26: replace the whole-word occurrences of `word` in a type spelling
    with `repl` (`T` -> `int`, `T *` -> `int *`). Returns 0 and writes `out`,
@@ -2066,13 +2027,13 @@ impl DeclOps for ParseCtx {
     int is_const_name(const char *name)
     {
         struct Var *v;
-        v = sym_scope_var_row(self->owner, name);
+        v = self->map_var_row(name);
         return v ? v->is_const : 0;
     }
     int var_cname(const char *name, char *out, int cap)
     {
         struct Var *v;
-        v = sym_scope_var_row(self->owner, name);
+        v = self->map_var_row(name);
         if (!v) return -1;
         return (snprintf(out, (size_t)cap, "%s", v->cname) >= cap) ? -1 : 0;
     }
@@ -2082,14 +2043,14 @@ impl DeclOps for ParseCtx {
     const char *var_cname_text(const char *name)
     {
         struct Var *v;
-        v = sym_scope_var_row(self->owner, name);
+        v = self->map_var_row(name);
         if (!v) return (const char *)0;
         return v->cname;
     }
     int var_ambiguous(const char *name)
     {
         struct Var *v;
-        v = sym_scope_var_row(self->owner, name);
+        v = self->map_var_row(name);
         return v ? v->ambiguous : 0;
     }
     int find_var(const char *name)
@@ -2104,7 +2065,7 @@ impl DeclOps for ParseCtx {
     {
         struct Var *v;
         int w;
-        v = sym_scope_var_row(self->owner, name);
+        v = self->map_var_row(name);
         if (!v) return -1;
         w = snprintf(out, (size_t)cap, "%s", v->type);
         if (w < 0 || w >= cap) return -1;
@@ -2113,7 +2074,7 @@ impl DeclOps for ParseCtx {
     const char *var_type_text(const char *name)
     {
         struct Var *v;
-        v = sym_scope_var_row(self->owner, name);
+        v = self->map_var_row(name);
         if (!v) return (const char *)0;
         return v->type;
     }
@@ -2899,7 +2860,7 @@ impl MethOps for ImportAliasTable {
         /* S1a-0 C2p-3: the receiver spelling is a pool text; stripping the
            `struct ` prefix and the trailing `*` is a view, not a copy, so a
            2000-byte struct name is not cut at the old 160-byte row. */
-        key = sym_adt_recv_key(self->owner, stype);
+        key = AdtTable::recv_key(stype);
         if (!key) return self->owner->cnames.fail("out of memory");
         s = self->owner->adt.find_struct(key);
         if (s < 0) return -1;
@@ -2922,7 +2883,7 @@ impl MethOps for ImportAliasTable {
         int s, ti, mi;
         (void)self;
 
-        key = sym_adt_recv_key(self->owner, stype);
+        key = AdtTable::recv_key(stype);
         if (!key) return (const char *)0;
         s = self->owner->adt.find_struct(key);
         if (s < 0) return (const char *)0;
@@ -2959,7 +2920,7 @@ impl MethOps for ImportAliasTable {
         int s, ti, mi;
         (void)self;
 
-        key = sym_adt_recv_key(self->owner, stype);
+        key = AdtTable::recv_key(stype);
         if (!key) return (const char *)0;
         s = self->owner->adt.find_struct(key);
         if (s < 0) return (const char *)0;
@@ -3286,19 +3247,19 @@ impl FnOps for FnRegistry {
     const char *fn_ptype(int fi, int k)
     {
         struct FnParam *p;
-        p = sym_fn_param_row(self->owner, fi, k);
+        p = self->map_param_row(fi, k);
         return p ? p->type : "";
     }
     const char *fn_pdim(int fi, int k)
     {
         struct FnParam *p;
-        p = sym_fn_param_row(self->owner, fi, k);
+        p = self->map_param_row(fi, k);
         return p ? p->dim : "";
     }
     int fn_pann(int fi, int k)
     {
         struct FnParam *p;
-        p = sym_fn_param_row(self->owner, fi, k);
+        p = self->map_param_row(fi, k);
         return p ? (int)(unsigned char)p->ann : 0;
     }
     /* S8b R5: write one parameter position. The row grows first, so a caller
@@ -3855,14 +3816,13 @@ impl TypeAliasOps for AliasExport {
    initialisers here, so a heap host can copy the vptrs with one struct
    assignment and then bind every owner back-pointer to itself. The old
    `g_symbols` singleton is gone; `symbols_new` is the only constructor. */
-static struct Symbols g_symbols_template;
+
 /* The emitter writes nested vptrs one struct level deep; `Registries` nests
    the four records one level further, so each record keeps its own zeroed
    template and `symbols_new` copies the vptr from it. */
-static struct TmplReg g_tmpl_reg_template;
-static struct InstReg g_inst_reg_template;
-static struct ImplReg g_impl_reg_template;
-static struct AdtReg g_adt_reg_template;
+
+
+
 
 static void sym_free_char_rows(char **rows, int cap)
 {
@@ -3886,134 +3846,15 @@ static void sym_free_fieldset(struct FieldSet *fs)
     free(fs);
 }
 
-static void sym_free_registries(struct Symbols *p)
-{
-    int i, v;
-    struct TmplReg *tr = &p->registries.tmpl;
-    struct InstReg *ir = &p->registries.inst;
-    struct ImplReg *mr = &p->registries.impl;
-    struct AdtReg *ar = &p->registries.adt;
 
-    for (i = 0; i < tr->nrows; i++) {
-        sym_free_char_rows(tr->rows[i].tparam, tr->rows[i].tcap);
-        sym_free_char_rows(tr->rows[i].bound, tr->rows[i].bcap);
-    }
-    free(tr->rows);
-    for (i = 0; i < ir->nrows; i++) {
-        sym_free_char_rows(ir->rows[i].carg, ir->rows[i].acap);
-        sym_free_char_rows(ir->rows[i].ctype, ir->rows[i].ccap);
-    }
-    free(ir->rows);
-    for (i = 0; i < mr->nrows; i++) {
-        sym_free_char_rows(mr->rows[i].tparam, mr->rows[i].tcap);
-        sym_free_char_rows(mr->rows[i].pat, mr->rows[i].pcap);
-    }
-    free(mr->rows);
-    for (i = 0; i < ar->nrows; i++) {
-        for (v = 0; v < ar->rows[i].nvariants; v++)
-            free(ar->rows[i].variants[v].fields);
-        free(ar->rows[i].variants);
-        free((void *)ar->rows[i].tparams);
-    }
-    free(ar->rows);
-}
 
 /* D-054 W10: the real host constructor. Each call returns an independent
    `struct Symbols` and its own `Registries`; the old `symbols_get` singleton
    slot is gone. `sym_host_free` is the matching release and stays unit-local
    so the ten-facade header does not grow an eleventh entry. */
-pub struct Symbols *symbols_new(void)
-{
-    struct Symbols *p = (struct Symbols *)calloc(1, sizeof(*p));
 
-    if (!p) return 0;
-    *p = g_symbols_template;
-    p->scope.owner = p;
-    p->ctx.owner = p;
-    p->types.owner = p;
-    p->bares.owner = p;
-    p->aliases.owner = p;
-    p->alias_export.owner = p;
-    p->alias_export.table = &p->aliases;
-    p->imports.owner = p;
-    p->adt.owner = p;
-    p->fns.owner = p;
-    p->cnames.owner = p;
-    p->registries.tmpl = g_tmpl_reg_template;
-    p->registries.inst = g_inst_reg_template;
-    p->registries.impl = g_impl_reg_template;
-    p->registries.adt = g_adt_reg_template;
-    p->registries.tmpl.owner = p;
-    p->registries.inst.owner = p;
-    p->registries.impl.owner = p;
-    p->registries.adt.owner = p;
-    p->adt.regs = &p->registries;
-    p->ctx.ret_type = "";
-    p->ctx.trait_default = "";
-    p->scope.ns_src = "";
-    if (p->scope.grow() != 0) {
-        free(p);
-        return 0;
-    }
-    return p;
-}
 
-void sym_host_free(struct Symbols *p)
-{
-    int i;
-    if (!p) return;
-    if (p->scope.vtab) {
-        free(p->scope.vtab->rows);
-        free(p->scope.vtab);
-    }
-    if (p->scope.sstack) {
-        free(p->scope.sstack->rows);
-        free(p->scope.sstack);
-    }
-    free(p->scope.closures);
-    free(p->types.types);
-    free(p->types.tindex);
-    free(p->bares.bares);
-    free(p->aliases.taliases);
-    free(p->aliases.gtaliases);
-    free(p->imports.aliases);
-    for (i = 0; i < p->adt.ntraits; i++) {
-        int mi;
-        struct Trait *t = &p->adt.traits[i];
-        for (mi = 0; mi < t->nm; mi++)
-            if (t->m[mi].pset) {
-                free(t->m[mi].pset->rows);
-                free(t->m[mi].pset);
-            }
-        free(t->m);
-        sym_free_char_rows(t->tparam, t->tcap);
-        sym_free_char_rows(t->bound, t->bcap);
-        sym_free_char_rows(t->carg, t->cacap);
-    }
-    free(p->adt.traits);
-    if (p->adt.stab) {
-        for (i = 0; i < p->adt.stab->nrows; i++) {
-            sym_free_char_rows(p->adt.stab->rows[i].tparam,
-                               p->adt.stab->rows[i].tcap);
-            sym_free_fieldset(p->adt.stab->rows[i].fset);
-        }
-        free(p->adt.stab->rows);
-        free(p->adt.stab);
-    }
-    free(p->adt.sindex);
-    free(p->adt.meth);
-    if (p->fns.ftab) {
-        for (i = 0; i < p->fns.ftab->nrows; i++)
-            sym_free_pset(p->fns.ftab->rows[i].pset);
-        free(p->fns.ftab->rows);
-        free(p->fns.ftab);
-    }
-    free(p->fns.ginsts);
-    free(p->cnames.cnames);
-    free(p->cnames.cindex);
-    sym_free_registries(p);
-    free(p);
-}
+
 
 /* ---- Phase 29: generic struct templates and instances, build-wide ----
 
@@ -4372,14 +4213,18 @@ static int impl_tparam(struct StructImpl *t, const char *pat)
 /* S1a-0 C3: `vals`/`set` are indexed by type-parameter position, so the walk
    is no longer fixed at two slots. A nested pattern gets its own row block, so
    a recursive `impl_match` never invalidates the parent's arguments. */
-static int impl_match(struct Symbols *sym, int ii, const char *pat,
-                      const char *arg, const char *cspell,
-                      char **vals, int *set, int depth)
+
+
+impl ImplOps for ImplReg {
+    /* The recursive pattern walk; trait-hosted so the prototype carries
+       the recursive call (an inherent method cannot recurse in Ct). */
+    int impl_match(int ii, const char *pat, const char *arg, const char *cspell,
+                   char **vals, int *set, int depth)
 {
     const char *name, *base, *cbase;
     char **pargs = 0;
     int pcap = 0, need, na, pi, k, n, ai;
-    struct StructImpl *t = sym->registries.impl.ct_impls(&n);
+    struct StructImpl *t = self->owner->registries.impl.ct_impls(&n);
 
     if (!t || ii < 0 || ii >= n || depth > 8) return 0;
     pi = impl_tparam(&t[ii], pat);
@@ -4401,21 +4246,20 @@ static int impl_match(struct Symbols *sym, int ii, const char *pat,
     if (!impl_pat_split(pat, &name, pargs, pcap, &na)) return 0;
     cbase = impl_arg_canon_text(arg);
     if (!cbase) return 0;
-    ai = sym->registries.inst.ct_inst_find(cbase);
+    ai = self->owner->registries.inst.ct_inst_find(cbase);
     if (ai < 0) return 0;
     {
-        struct StructInst *ins = sym->registries.inst.ct_insts(&k);
+        struct StructInst *ins = self->owner->registries.inst.ct_insts(&k);
         if (!ins || k <= ai) return 0;
         if (strcmp(ins[ai].tmpl, name) != 0 || ins[ai].nargs != na) return 0;
         for (k = 0; k < na; k++)
-            if (!impl_match(sym, ii, pargs[k], ins[ai].carg[k], ins[ai].ctype[k],
+            if (!self->impl_match( ii, pargs[k], ins[ai].carg[k], ins[ai].ctype[k],
                             vals, set, depth + 1))
                 return 0;
     }
     return 1;
 }
 
-impl ImplOps for ImplReg {
     int grow(int need)
     {
         int cap;
@@ -4539,7 +4383,7 @@ impl ImplOps for ImplReg {
             if (!vals || vcap < nt || !set) goto done;
         }
         for (k = 0; k < ins[inst].nargs; k++)
-            if (!impl_match(self->owner, ii, t[ii].pat[k], ins[inst].carg[k],
+            if (!self->impl_match( ii, t[ii].pat[k], ins[inst].carg[k],
                             ins[inst].ctype[k], vals, set, 0))
                 goto done;
         for (k = 0; k < nt; k++)
@@ -4578,7 +4422,7 @@ impl ImplOps for ImplReg {
             if (!vals || vcap < nt || !set) goto done;
         }
         for (k = 0; k < ins[inst].nargs; k++)
-            impl_match(self->owner, ii, t[ii].pat[k], ins[inst].carg[k],
+            self->impl_match( ii, t[ii].pat[k], ins[inst].carg[k],
                        ins[inst].ctype[k], vals, set, 0);
         bound = 0;
         for (k = 0; k < nt; k++) {
@@ -4896,132 +4740,60 @@ impl AdtOps for AdtReg {
 /* SH-126 B3: sym_type_* entry bodies. Each one forwards to the trait method that
    owns the implementation; the entries exist to narrow the cross-unit surface. */
 
-int sym_type_index_build(struct Symbols *self)
-{
-    return self->types.tindex_build();
-}
 
-void sym_type_index_put(struct Symbols *self, int ti)
-{
-    self->types.tindex_put(ti);
-}
 
-int sym_type_target_of(struct Symbols *self, const char *name, char *out, int cap)
-{
-    return self->types.type_target_of(name, out, cap);
-}
 
-int sym_type_ensure_capacity(struct Symbols *self, int need)
-{
-    return self->types.ensure_type_capacity(need);
-}
 
-int sym_type_ensure_bare_capacity(struct Symbols *self, int need)
-{
-    return self->bares.ensure_bare_capacity(need);
-}
 
-int sym_type_ensure_alias_capacity(struct Symbols *self, int need)
-{
-    return self->bares.ensure_alias_capacity(need);
-}
 
-int sym_type_ensure_type_alias_capacity(struct Symbols *self, int need)
-{
-    return self->bares.ensure_type_alias_capacity(need);
-}
 
-int sym_type_ensure_global_alias_capacity(struct Symbols *self, int need)
-{
-    return self->bares.ensure_global_type_alias_capacity(need);
-}
+
+
+
+
+
+
+
+
 
 /* R4-1: the type-alias narrow entries. `TypeAliasOps` stays the one
    implementation; these four-family entries are the only alias surface a
    consumer outside this unit can reach now that `struct Symbols` is opaque. */
 /* SH-126 B3: sym_fn_* entry bodies; each forwards to the owning method. */
 
-int sym_fn_ensure_param_capacity(struct Symbols *self, int fi, int need)
-{
-    return self->fns.ensure_fn_param_capacity(fi, need);
-}
+
 
 /* SH-126 B3: sym_scope_* entry bodies; each forwards to the owning method. */
 
-int sym_scope_grow(struct Symbols *self)
-{
-    return self->scope.grow();
-}
 
-int sym_scope_var_cname(struct Symbols *self, const char *name, char *out, int cap)
-{
-    return self->ctx.var_cname(name, out, cap);
-}
 
-int sym_scope_ensure_var_capacity(struct Symbols *self, int need)
-{
-    return self->scope.ensure_var_capacity(need);
-}
 
-int sym_scope_ensure_scope_capacity(struct Symbols *self, int need)
-{
-    return self->scope.ensure_scope_capacity(need);
-}
 
-int sym_scope_ensure_closure_capacity(struct Symbols *self, int need)
-{
-    return self->scope.ensure_closure_capacity(need);
-}
 
-int sym_scope_ensure_cname_capacity(struct Symbols *self, int need)
-{
-    return self->cnames.ensure_cname_capacity(need);
-}
 
-void sym_scope_cname_index_put(struct Symbols *self, int ci)
-{
-    self->cnames.cname_index_put(ci);
-}
 
-int sym_scope_cname_reindex(struct Symbols *self)
-{
-    return self->cnames.cname_reindex();
-}
 
-int sym_scope_fail(struct Symbols *self, const char *msg)
-{
-    return self->cnames.fail(msg);
-}
+
+
+
+
+
+
+
+
+
 
 /* SH-126 B3: sym_adt_* entry bodies; each forwards to the owning method. */
 
-int sym_adt_index_build(struct Symbols *self)
-{
-    return self->adt.sindex_build();
-}
 
-void sym_adt_index_put(struct Symbols *self, int si)
-{
-    self->adt.sindex_put(si);
-}
 
-int sym_adt_ensure_struct_capacity(struct Symbols *self, int need)
-{
-    return self->adt.ensure_struct_capacity(need);
-}
 
-int sym_adt_ensure_trait_table_capacity(struct Symbols *self, int need)
-{
-    return self->aliases.ensure_trait_table_capacity(need);
-}
 
-int sym_adt_ensure_meth_ann_capacity(struct Symbols *self, int need)
-{
-    return self->imports.ensure_meth_ann_capacity(need);
-}
 
-int sym_adt_ensure_meth_ann_param_capacity(struct Symbols *self, int mi, int need)
-{
-    return self->imports.ensure_meth_ann_param_capacity(mi, need);
-}
+
+
+
+
+
+
 

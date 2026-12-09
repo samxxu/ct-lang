@@ -47,13 +47,13 @@ if "switch (" in body:
     problems.append("a switch is still in the dispatch")
 if re.search(r'case N_', body):
     problems.append("a case label is still in the dispatch")
-helpers = sorted(set(re.findall(r'^pub const char \*(ctype_\w+)\(struct Expr \*self', src, re.M)))
+helpers = sorted(set(re.findall(r'^pub const char \*(ctype_\w+)\(', src, re.M)))
 want_helpers = ["ctype_adtctor", "ctype_var", "ctype_try", "ctype_index", "ctype_deref",
                 "ctype_addr", "ctype_member_or_arrow", "ctype_call", "ctype_opt",
                 "ctype_mcall", "ctype_slice_index", "ctype_slice_get", "ctype_slice_range"]
 if helpers != sorted(want_helpers):
     problems.append("the slice set drifted: %s" % ",".join(helpers))
-calls = sorted(set(re.findall(r'\b(ctype_\w+)\(self', body)))
+calls = sorted(set(re.findall(r'->\s*(ctype_\w+)\(', body)))
 if calls != helpers:
     problems.append("dispatch calls and helpers differ: calls=%s helpers=%s" % (calls, helpers))
 kinds = sorted(set(re.findall(r'k == (N_\w+)', body)))
@@ -85,7 +85,7 @@ import sys
 src = open(sys.argv[1], encoding="utf-8").read()
 # R3-1 moved the dispatch onto `ct_ExprStaticType`: the host receiver is
 # `self` and the shared `Expr` object is one hop away through `self->e`.
-needle = "        if (k == N_VAR) return ctype_var(self->e, n, array_depth, depth);\n"
+needle = "        if (k == N_VAR) return self->e->ctype_var( n, array_depth, depth);\n"
 if needle not in src:
     print("the mutation target is missing", file=sys.stderr)
     sys.exit(2)

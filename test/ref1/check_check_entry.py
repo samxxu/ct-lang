@@ -48,7 +48,7 @@ SESSION_TYPES = ["TypeCheck", "Memory", "TypeInfer", "TypeInitRewrite",
 # them now.
 ENTRY_POINTS = [
     "ct_check_entry_bind",
-    "ct_check_entry_reset",
+    "reset",
     "ct_check_entry_set_path",
     "ct_check_entry_in_builtin_layer",
     "ct_check_entry_set_in_builtin_layer",
@@ -137,13 +137,12 @@ def main(argv):
                     "import program::Program"):
             if imp not in entry:
                 fails.append("CheckEntry is missing `%s`" % imp)
-        # Reset is the Program/opts input that returns checkpoint data.
-        if not re.search(r"ct_check_entry_reset\s*\(\s*const\s+struct\s+ct_CheckOpts\s*\*",
+        # REF-3b T4: the reset is `ct_CheckOpts.reset`; the receiver carries
+        # the opts record (no `const struct ct_CheckOpts *` parameter any
+        # more), so the checkpoint input check remains the data assertion.
+        if not re.search(r"pub\s+int\s+reset\s*\(\s*struct\s+ct_CheckPoint\s*\*",
                          entry):
-            fails.append("ct_check_entry_reset() has no `const struct ct_CheckOpts *` input")
-        if not re.search(r"ct_check_entry_reset\s*\([^;]*struct\s+ct_CheckPoint\s*\*",
-                         entry):
-            fails.append("ct_check_entry_reset() has no `struct ct_CheckPoint *` output")
+            fails.append("ct_CheckOpts.reset() has no `struct ct_CheckPoint *` output")
         # Pure data at the boundary: no collaborator type in a public signature.
         for line in public_lines(entry):
             for t in SESSION_TYPES:

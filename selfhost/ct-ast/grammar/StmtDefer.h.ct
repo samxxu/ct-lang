@@ -66,8 +66,8 @@ impl Stmt {
         vi = ps_mem_own_var(d);
         struct Scope *w11_scope_9 = symbols::sym_scope(self->wire.sym);
         if (vi >= 0 && !w11_scope_9->var_at(vi)->autodrop) continue;
-        del = (self->wire.sup)->ps_new_node( N_DELETE);
-        v = (self->wire.sup)->ps_new_node( N_VAR);
+        del = self->wire.sup->ps_new_node( N_DELETE);
+        v = self->wire.sup->ps_new_node( N_VAR);
         if (del < 0 || v < 0) return -1;
         (*self->wire.arena->node(del)).aux = ps_mem_own_kind(d);
         (*self->wire.arena->node(del)).line = (*self->wire.arena->node(ps_mem_own_decl(d))).line;
@@ -80,10 +80,10 @@ impl Stmt {
                keeps every release on the symbol this entry was declared as. */
             (*self->wire.arena->node(ps_mem_own_decl(d))).aux = 2;
             (*self->wire.arena->node(v)).text2 = source::ct_internf("_ct_own_%d", ps_mem_own_decl(d));
-            if (!(*self->wire.arena->node(v)).text2) return (self->wire.sup)->ps_fail( "out of memory");
+            if (!(*self->wire.arena->node(v)).text2) return self->wire.sup->ps_fail( "out of memory");
         } else {
             (*self->wire.arena->node(v)).text2 = source::ct_intern(name);
-            if (!(*self->wire.arena->node(v)).text2) return (self->wire.sup)->ps_fail( "out of memory");
+            if (!(*self->wire.arena->node(v)).text2) return self->wire.sup->ps_fail( "out of memory");
         }
         (*self->wire.arena->node(del)).a = v;
         tp = (*self->wire.arena->node(ps_mem_own_decl(d))).text;
@@ -93,7 +93,7 @@ impl Stmt {
         bl = strlen(tp);
         while (bl > 0 && (tp[bl - 1] == '*' || tp[bl - 1] == ' ')) bl = bl - 1;
         (*self->wire.arena->node(del)).text = source::ct_intern_len(tp, (int)bl);
-        if (!(*self->wire.arena->node(del)).text) return (self->wire.sup)->ps_fail( "out of memory");
+        if (!(*self->wire.arena->node(del)).text) return self->wire.sup->ps_fail( "out of memory");
         if (*tail < 0) (*self->wire.arena->node(blk)).a = del;
         else (*self->wire.arena->node(*tail)).next = del;
         *tail = del;
@@ -190,7 +190,7 @@ impl StmtDeferOps for ct_StmtDefer {
                 && strcmp((*self->e->wire.arena->node(n)).text2, "$") == 0
                 && strcmp((*self->e->wire.arena->node(n)).text3, "range") != 0) {
                 (*self->e->wire.arena->node(n)).text2 = source::ct_intern(name);
-                if (!(*self->e->wire.arena->node(n)).text2) return (self->e->wire.sup)->ps_fail( "out of memory");
+                if (!(*self->e->wire.arena->node(n)).text2) return self->e->wire.sup->ps_fail( "out of memory");
             }
             if ((*self->e->wire.arena->node(n)).kind == N_DECL
                 && strcmp((*self->e->wire.arena->node(n)).text2, name) == 0)
@@ -236,11 +236,11 @@ impl StmtDeferOps for ct_StmtDefer {
         if ((*self->e->wire.arena->node(decl)).kind == N_DECLS)
             return diag::ct_sem_error(source::pos_new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                 "a trailing defer needs a single declaration", ps_path());
-        d = (self->e->wire.sup)->ps_new_node( N_DEFER);
+        d = self->e->wire.sup->ps_new_node( N_DEFER);
         if (d < 0) return -1;
         (*self->e->wire.arena->node(d)).line = self->e->wire.stream.line();
         (*self->e->wire.arena->node(d)).aux = is_err ? 1 : 0;
-        (self->e->wire.sup)->ps_lex_next();
+        self->e->wire.sup->ps_lex_next();
         {
             int save_dollar = self->e->wire.ex->slices.types->dollar_ok;
             int dvi;
@@ -258,9 +258,9 @@ impl StmtDeferOps for ct_StmtDefer {
                `unknown receiver type` on a struct receiver. The row lives in
                its own scope for the duration of this block and is popped
                below, so nothing downstream ever sees the alias spelling. */
-            if ((self->e->wire.sup)->ps_push_scope() != 0) return -1;
-            if ((self->e->wire.sup)->ps_declare_var( "$", (*self->e->wire.arena->node(decl)).text) != 0) {
-                (self->e->wire.sup)->ps_pop_scope();
+            if (self->e->wire.sup->ps_push_scope() != 0) return -1;
+            if (self->e->wire.sup->ps_declare_var( "$", (*self->e->wire.arena->node(decl)).text) != 0) {
+                self->e->wire.sup->ps_pop_scope();
                 return -1;
             }
             struct ParseCtx *w11_ctx_12 = symbols::sym_ctx(self->e->wire.sym);
@@ -288,7 +288,7 @@ impl StmtDeferOps for ct_StmtDefer {
             self->e->wire.ex->slices.types->try_ban++;
             body = self->e->parse_block();
             self->e->wire.ex->slices.types->try_ban--;
-            (self->e->wire.sup)->ps_pop_scope();
+            self->e->wire.sup->ps_pop_scope();
             self->e->wire.ex->slices.types->dollar_ok = save_dollar;
             self->e->slices.defer->in_defer = save_defer;
             self->e->slices.defer->in_errdefer = save_err;
@@ -346,7 +346,7 @@ impl StmtDeferOps for ct_StmtDefer {
     {
         int r;
         (void)self->e;
-        r = (self->e->wire.sup)->ps_new_node( N_DEFER_RUN);
+        r = self->e->wire.sup->ps_new_node( N_DEFER_RUN);
         if (r < 0) return -1;
         (*self->e->wire.arena->node(r)).a = body;
         (*self->e->wire.arena->node(r)).line = line;
@@ -394,13 +394,13 @@ impl StmtDeferOps for ct_StmtDefer {
 
         ex = self->e->wire.ex;
         if (ex->slices.types->ntry_cleanup >= 512)
-            return (self->e->wire.sup)->ps_fail( "too many postfix '?' in one program (limit 512)");
+            return self->e->wire.sup->ps_fail( "too many postfix '?' in one program (limit 512)");
         /* The releases are built into a scratch block (only its head is kept,
            so the fall-through path's own exit release is untouched). */
-        blk = (self->e->wire.sup)->ps_new_node( N_BLOCK);
+        blk = self->e->wire.sup->ps_new_node( N_BLOCK);
         if (blk < 0) return -1;
         tail = -1;
-        if ((self->e)->autodrop_append(blk, 0, &tail) != 0) return -1;
+        if (self->e->autodrop_append(blk, 0, &tail) != 0) return -1;
         head = (tail >= 0) ? (*self->e->wire.arena->node(blk)).a : -1;
         /* Park the release chain on the node's `b` for one call: `defer_prepend`
            prepends the defer bodies before it, and the chain is moved to the

@@ -45,7 +45,7 @@ int check_boundary_reset(struct Program *prog, int check_mode, int types_level)
     opts.program = prog;
     opts.check_mode = check_mode;
     opts.types_level = types_level;
-    if (semantics::ct_check_entry_reset(&opts, &point) != 0) return -1;
+    if ((&opts)->reset(&point) != 0) return -1;
     if (point.errors != 0 || point.warnings != 0) return -1;
     return 0;
 }

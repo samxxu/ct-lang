@@ -382,6 +382,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -598,7 +599,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -3249,8 +3249,8 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_instances(voi
             return (-1);
         }
     }
-    struct symbols_AdtTable * _ct_tmp268 = ct_symbols_sym_adt(st->ctx->sym);
-    sins = _ct_tmp268->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp268->regs->inst, (&nins));
+    struct symbols_AdtTable * _ct_tmp277 = ct_symbols_sym_adt(st->ctx->sym);
+    sins = _ct_tmp277->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp277->regs->inst, (&nins));
     for (i = 0; i < nins; i++)     {
         tmpl = st->__tir_tbstateops_vptr->find_decl(st, TD_STRUCT, sins[i].tmpl);
         if (tmpl <= 0)         {
@@ -3378,8 +3378,8 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_record_adts(v
     int j;
     int arow;
     int vrow;
-    struct symbols_AdtTable * _ct_tmp269 = ct_symbols_sym_adt(st->ctx->sym);
-    adts = _ct_tmp269->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp269->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp278 = ct_symbols_sym_adt(st->ctx->sym);
+    adts = _ct_tmp278->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp278->regs->adt, (&n));
     for (i = 0; (adts && (i < n)); i++)     {
         if (((!adts[i].name) || (!adts[i].name[0])))         {
             continue;
@@ -3608,10 +3608,10 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_enum_decl
         int nad;
         int v;
         struct symbols_Adt * adts;
-        struct symbols_AdtTable * _ct_tmp270 = ct_symbols_sym_adt(st->ctx->sym);
-        adts = _ct_tmp270->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp270->regs->adt, (&nad));
-        struct symbols_AdtTable * _ct_tmp271 = ct_symbols_sym_adt(st->ctx->sym);
-        adi = _ct_tmp271->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp271->regs->adt, name);
+        struct symbols_AdtTable * _ct_tmp279 = ct_symbols_sym_adt(st->ctx->sym);
+        adts = _ct_tmp279->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp279->regs->adt, (&nad));
+        struct symbols_AdtTable * _ct_tmp280 = ct_symbols_sym_adt(st->ctx->sym);
+        adi = _ct_tmp280->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp280->regs->adt, name);
         for (v = 0; ((adts && (adi >= 0)) && (v < adts[adi].nvariants)); v++)         {
             if (ct_tir_tmod_new_member(m, decl, adts[adi].variants[v].name, tyid, v, (*ct_ast_Arena_node(ar, n)).line) < 0)             {
                 return (-1);

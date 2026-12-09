@@ -143,6 +143,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -359,7 +360,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -433,7 +433,7 @@ int ct_emit_dims_depth(const char * dims) {
 /* selfhost/ct-ast/emit/EmitterText.h.ct:69 */
 int ct_emit_hoist_ctype(int n, char * out, int cap, int * depth) {
     struct grammar_Expr * ex;
-    ex = ct_grammar_expr_get();
+    ex = ct_grammar_Expr_get();
     return ex->slices.static_type->__grammar_exprstatictypectypeops_vptr->static_ctype(ex->slices.static_type, n, out, cap, depth, 0);
 }
 /* selfhost/ct-ast/emit/EmitterText.h.ct:77 */
@@ -549,8 +549,8 @@ int ct_emit_sb_view_ret(const char * t) {
 int ct_emit_unit_has_adt(struct symbols_Symbols * sym, int u, int pub_only) {
     int i;
     int n;
-    struct symbols_AdtTable * _ct_tmp90 = ct_symbols_sym_adt(sym);
-    struct symbols_Adt * adts = _ct_tmp90->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp90->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp99 = ct_symbols_sym_adt(sym);
+    struct symbols_Adt * adts = _ct_tmp99->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp99->regs->adt, (&n));
     for (i = 0; (adts && (i < n)); i++)     {
         if (adts[i].owner != u)         {
             continue;
@@ -602,14 +602,14 @@ const char * ct_emit_elem_ret_ctype(struct symbols_Symbols * sym, int inst, cons
     int j;
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
-    struct symbols_AdtTable * _ct_tmp91 = ct_symbols_sym_adt(sym);
-    ins = _ct_tmp91->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp91->regs->inst, (&k));
+    struct symbols_AdtTable * _ct_tmp100 = ct_symbols_sym_adt(sym);
+    ins = _ct_tmp100->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp100->regs->inst, (&k));
     if ((((!ins) || (inst < 0)) || (inst >= k)))     {
         return (const char *)(0);
     }
     ti = ins[inst].tmpl_row;
-    struct symbols_AdtTable * _ct_tmp92 = ct_symbols_sym_adt(sym);
-    tps = _ct_tmp92->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp92->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp101 = ct_symbols_sym_adt(sym);
+    tps = _ct_tmp101->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp101->regs->tmpl, (&tn));
     cur = (text ? text : "");
     if (((ti >= 0) && tps))     {
         for (j = 0; j < tps[ti].ntparams; j++)         {

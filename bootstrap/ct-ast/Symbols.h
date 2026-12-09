@@ -141,6 +141,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -357,7 +358,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -622,6 +622,7 @@ struct symbols_ImplOps_vtbl {
     int (*ct_impl_add)(void *, const char *, int, char * *, int, char * *, const char *, int, int, int);
     int (*ct_impl_matches)(void *, int, int);
     int (*ct_method_bind)(void *, int, int, char * *, char * *, int);
+    int (*impl_match)(void *, int, const char *, const char *, const char *, char * *, int *, int);
     int (*grow)(void *, int);
 };
 struct symbols_ImplOps_iface {
@@ -1070,6 +1071,7 @@ struct symbols_Registries {
     struct symbols_ImplReg impl;
     struct symbols_AdtReg adt;
 };
+struct symbols_Symbols * ct_symbols_symbols_new(void);
 struct symbols_Scope * ct_symbols_sym_scope(struct symbols_Symbols *);
 struct symbols_ParseCtx * ct_symbols_sym_ctx(struct symbols_Symbols *);
 struct symbols_TypeTable * ct_symbols_sym_types(struct symbols_Symbols *);
@@ -1079,6 +1081,9 @@ struct symbols_ImportAliasTable * ct_symbols_sym_imports(struct symbols_Symbols 
 struct symbols_AdtTable * ct_symbols_sym_adt(struct symbols_Symbols *);
 struct symbols_FnRegistry * ct_symbols_sym_fns(struct symbols_Symbols *);
 struct symbols_CNameTable * ct_symbols_sym_cnames(struct symbols_Symbols *);
-struct symbols_Symbols * ct_symbols_symbols_new(void);
+struct symbols_Symbols * ct_symbols_Symbols_new();
+struct symbols_FnParam * ct_symbols_FnRegistry_map_param_row(struct symbols_FnRegistry *, int fi, int k);
+struct symbols_Var * ct_symbols_ParseCtx_map_var_row(struct symbols_ParseCtx *, const char * name);
+const char * ct_symbols_AdtTable_recv_key(const char * stype);
 
 #endif

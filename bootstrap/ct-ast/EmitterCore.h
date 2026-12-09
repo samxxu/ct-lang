@@ -144,6 +144,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -360,7 +361,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -573,9 +573,7 @@ struct emit_WriterContext {
 const char * ct_emit_ct_export_name(const char *);
 const char * ct_emit_ct_export_join(const char *, const char *, const char *);
 const char * ct_emit_ct_export_join3(const char *, const char *, const char *);
-const char * ct_emit_emit_try_result_tag(struct emit_Emitter *, const char *);
-int ct_emit_emit_try_result_cols(struct emit_Emitter *, int, char *, int, char *, int);
-int ct_emit_emit_user_marker(struct emit_Emitter *, int);
-void ct_emit_emit_raw_c_text(struct emit_Emitter *, const char *, int);
+int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *, int n);
+void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *, const char * t, int len);
 
 #endif

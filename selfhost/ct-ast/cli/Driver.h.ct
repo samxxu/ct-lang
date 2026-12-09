@@ -266,7 +266,7 @@ impl DriverOps for Driver {
             base = g_layer_files[bi];
             if (insrc && !layer_wanted(insrc, bi)) continue;
             prog = -1;
-            rr = (self->m)->find_builtin(in, base, &cand);
+            rr = self->m->find_builtin(in, base, &cand);
             /* SH-138: every error exit owns `insrc` too. */
             if (rr == -2) {
                 if (insrc) free(insrc);
@@ -275,12 +275,12 @@ impl DriverOps for Driver {
             if (rr == 0) {
                 savepath = self->m->path;
                 self->m->path = cand;
-                (self->mem)->set_path(cand);
+                self->mem->set_path(cand);
                 grammar::ct_parse_set_path(cand);
                 symbols::sym_scope(self->sym)->path = cand;
                 if (self->m->read_file(cand) != 0) {
                     self->m->path = savepath;
-                    (self->mem)->set_path(savepath);
+                    self->mem->set_path(savepath);
                     grammar::ct_parse_set_path(savepath);
                     symbols::sym_scope(self->sym)->path = savepath;
                     if (insrc) free(insrc);
@@ -430,11 +430,11 @@ impl DriverOps for Driver {
                 /* SH-125 F2: `find_builtin` resolved this file, so it is the
                    built-in layer no matter what its directory is called; the
                    parser's layer allowances key off this provenance. */
-                (self->mem)->set_in_builtin_layer(1);
+                self->mem->set_in_builtin_layer(1);
                 prog = grammar::ct_parse_program();
-                (self->mem)->set_in_builtin_layer(0);
+                self->mem->set_in_builtin_layer(0);
                 self->m->path = savepath;
-                (self->mem)->set_path(savepath);
+                self->mem->set_path(savepath);
                 grammar::ct_parse_set_path(savepath);
                 symbols::sym_scope(self->sym)->path = savepath;
                 if (prog < 0) {
@@ -482,12 +482,12 @@ impl DriverOps for Driver {
            `check --types` leave it at 0 and keep their own severity; the
            compile branch below raises it. */
         diag::ct_diag_set_types_class(0, 0);
-        rc = (self)->precheck(argc, argv);
+        rc = self->precheck(argc, argv);
         if (rc != 0) return rc;
         if (argc > 1 && strcmp(argv[1], "build") == 0)
-            return (self)->build(argc, argv);
+            return self->build(argc, argv);
         if (argc > 1 && strcmp(argv[1], "check") == 0) {
-            rc = (self)->check(argc, argv);
+            rc = self->check(argc, argv);
             if (rc >= 0) return rc;
             argv++;
             argc--;
@@ -508,13 +508,13 @@ impl DriverOps for Driver {
         self->m->opts.line_mode = 0;
         self->m->opts.line_force = -1;
         self->m->program.have_map = 0;
-        rc = (self)->parse_head(argc, argv, &cmd);
+        rc = self->parse_head(argc, argv, &cmd);
         if (rc == 1) return 1;
         if (rc == 2) return 0;
-        rc = (self)->compile_unit(&cmd);
+        rc = self->compile_unit(&cmd);
         if (rc == 1) return 1;
         if (rc == 2) return 0;
-        return (self)->emit(&cmd);
+        return self->emit(&cmd);
     }
 
     int precheck(int argc, char **argv)
@@ -654,7 +654,7 @@ impl DriverOps for Driver {
                     char *dir = (char *)0;
                     char *barg[10];
                     int bi = 0;
-                    if ((self->m)->path_dir(inp, &dir) != 0) dir = (char *)0;
+                    if (self->m->path_dir(inp, &dir) != 0) dir = (char *)0;
                     barg[bi++] = (char *)"build";
                     barg[bi++] = (char *)inp;
                     barg[bi++] = (char *)"--emit-c";
@@ -868,7 +868,7 @@ impl DriverOps for Driver {
                 continue;
             }
         handled = 0;
-        rc = (self)->parse_tail_arg(argc, argv, cmd, &i, &handled);
+        rc = self->parse_tail_arg(argc, argv, cmd, &i, &handled);
         if (rc != 0) return rc;
         if (!handled) return 1;
     }
@@ -1048,7 +1048,7 @@ impl DriverOps for Driver {
     }
     cmd->out = out;
     if (self->m->opts.show_c_boundary) {
-        printf("%s\n", (self->m)->c_boundary_for(in) ? "strict" : "allow");
+        printf("%s\n", self->m->c_boundary_for(in) ? "strict" : "allow");
         return 2;
     }
     return 0;
@@ -1058,9 +1058,9 @@ impl DriverOps for Driver {
     const char *in;
     int prog, stdprog, io_from, fn_start, rc;
 
-    rc = (self)->resolve_input(cmd);
+    rc = self->resolve_input(cmd);
     if (rc != 0) return rc;
-    rc = (self)->resolve_input(cmd);
+    rc = self->resolve_input(cmd);
     if (rc != 0) return rc;
     in = cmd->in;
         self->m->path = in;
@@ -1068,9 +1068,9 @@ impl DriverOps for Driver {
            (compile/check -> stdout). Set before any lexer/parser call. */
         grammar::ct_parse_set_json(self->m->opts.diag_json, 0, self->m->opts.diag_codes);
         diag::ct_diag_set_codes(self->m->opts.diag_codes);
-        (self->mem)->set_path(self->m->path);
+        self->mem->set_path(self->m->path);
         grammar::ct_parse_set_path(self->m->path);
-        symbols::sym_scope(self->sym)->path = (self->mem)->path();
+        symbols::sym_scope(self->sym)->path = self->mem->path();
         emit::ct_emit_set_path(self->m->path);
         self->stream.set_pos(0);
         self->stream.set_bol(1);
@@ -1081,7 +1081,7 @@ impl DriverOps for Driver {
         diag::ct_diag_reset();
         /* PH-82: `ct compile`/`ct check` ignore `-I`, so the policy resolves
            from the input's own package directory here. */
-        diag::ct_diag_set_leaks_error((self->m)->leaks_for(in));
+        diag::ct_diag_set_leaks_error(self->m->leaks_for(in));
         self->arena->truncate(0);
         ast::calltemps_reset();
         struct CNameTable *w11_cnames_420 = symbols::sym_cnames(self->sym);
@@ -1093,11 +1093,11 @@ impl DriverOps for Driver {
         symbols::sym_fns(self->sym)->nfunc = 0;
         symbols::sym_scope(self->sym)->nvar = 0;
         symbols::sym_scope(self->sym)->nscope = 0;
-        (self->mem)->set_nowner(0);
-        (self->mem)->set_leak_active(0);
-        (self->mem)->set_leak_frame(-1);
-        (self->mem)->set_leak_impl(0);
-        (self->mem)->set_ret_owned(0);
+        self->mem->set_nowner(0);
+        self->mem->set_leak_active(0);
+        self->mem->set_leak_frame(-1);
+        self->mem->set_leak_impl(0);
+        self->mem->set_ret_owned(0);
         symbols::sym_types(self->sym)->ntype = 0;
         struct TypeTable *w11_types_61 = symbols::sym_types(self->sym);
         w11_types_61->tindex_drop();
@@ -1144,7 +1144,7 @@ impl DriverOps for Driver {
         symbols::sym_fns(self->sym)->nfunc_base = symbols::sym_fns(self->sym)->nfunc;
         /* PH-66 R3: calls recorded from here on belong to the product (the
            layer may be parsed but not spliced). */
-        io_from = (self->m)->io_call_count();
+        io_from = self->m->io_call_count();
         /* L29-W1: a project-local `vendor/std` is never read; the built-in
            layer wins, but the shadowing is not silent. */
         if (stdprog >= 0) {
@@ -1169,7 +1169,7 @@ impl DriverOps for Driver {
             self->p->state.unit_is_hdr = (pl > 5 && strcmp(in + pl - 5, ".h.ct") == 0) ? 1 : 0;
             symbols::sym_scope(self->sym)->cur_unit_is_hdr = self->p->state.unit_is_hdr;
             self->p->state.c_strict = (!self->p->scratch.unit_is_map
-                                 && (self->m)->c_boundary_for(in)) ? 1 : 0;
+                                 && self->m->c_boundary_for(in)) ? 1 : 0;
             {
                 /* S1a-0 C2p-6: the base name is a pool text; the old 160-byte
                    row cut nothing observable for a normal path but was the
@@ -1200,7 +1200,7 @@ impl DriverOps for Driver {
         /* The build path pre-scans top-level aliases before parsing; compile
            mode has one unit and needs the same table so a use before the
            declaration is reported instead of becoming an opaque C type. */
-        if ((self->m)->scan_forward_type_aliases(in, self->p->scratch.cur_unit) != 0)
+        if (self->m->scan_forward_type_aliases(in, self->p->scratch.cur_unit) != 0)
             return grammar::ct_parse_report();
         {
             /* LANG-53 S2: everything the arena holds so far is the built-in
@@ -1211,7 +1211,7 @@ impl DriverOps for Driver {
             fn_start = symbols::sym_fns(self->sym)->nfunc;
             prog = grammar::ct_parse_program();
             if (prog >= 0 && self->m->opts.freestanding) {
-                const char *iofn = (self->m)->io_first_name(io_from);
+                const char *iofn = self->m->io_first_name(io_from);
                 /* Let the heap diagnostic win when the program also uses the
                    allocator: "pass --alloc" is the first thing to fix there. */
                 const char *src = self->stream.src();
@@ -1221,12 +1221,12 @@ impl DriverOps for Driver {
                 if (iofn[0]) {
                     fprintf(stderr, "%s:%d: error: '%s' is not declared in a freestanding"
                             " build; provide it through a shim\n",
-                            in, (self->m)->io_first_line(io_from), iofn);
+                            in, self->m->io_first_line(io_from), iofn);
                     return 1;
                 }
             }
             if (prog >= 0 && self->m->opts.show_io_headers) {
-                int mask = (self->m)->io_header_mask_tail(io_from);
+                int mask = self->m->io_header_mask_tail(io_from);
                 if (mask & 1) printf("stdio.h\n");
                 if (mask & 2) printf("wchar.h\n");
                 return 2;
@@ -1258,7 +1258,7 @@ impl DriverOps for Driver {
            table before any artifact is opened; `leaks = error` then fails the
            run here, while the warn form leaves the records to the closing
            flush. */
-        if ((self->m)->cycle_check() != 0)
+        if (self->m->cycle_check() != 0)
             return grammar::ct_parse_report();
         if (!self->m->opts.check_mode && diag::ct_diag_leaks_failed()) {
             diag::ct_diag_emit(self->m->opts.diag_json, 0);
@@ -1369,7 +1369,7 @@ impl DriverOps for Driver {
         fputs("/* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */\n",
               self->out);
         {
-            int mask = (self->m)->io_header_mask_tail(io_from);
+            int mask = self->m->io_header_mask_tail(io_from);
             int adn = 0;
             if (self->m->opts.freestanding) mask = 0;
             emit::ct_emit_bind_io_mask(mask);

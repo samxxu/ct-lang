@@ -445,7 +445,7 @@ impl DeclTypeOps for DeclWriter {
                 && !self->emit_life_proto_once(source::ct_scratch_fmt("%s_%s", tagp,
                                                                   (*self->ctx->host->env.arena->node(m)).text2)))
                 continue;
-            suf = (self->ctx->host)->emit_overload_suffix( n, m);
+            suf = self->ctx->host->emit_overload_suffix( n, m);
             if (!suf) return self->dfail("out of memory");
             /* LANG-53 S2: one tag per prototype line -- a layer impl's prototype
                must not root its definition in the compile-mode trim. */
@@ -462,10 +462,10 @@ impl DeclTypeOps for DeclWriter {
                     || (*self->ctx->host->env.arena->node(k)).aux == 3) {
                     const char *pbuf;
                     pbuf = source::ct_scratch_fmt("%s *", (*self->ctx->host->env.arena->node(k)).text);
-                    if ((self->ctx->host)->emit_type_name_dims( pbuf, (*self->ctx->host->env.arena->node(k)).text2,
+                    if (self->ctx->host->emit_type_name_dims( pbuf, (*self->ctx->host->env.arena->node(k)).text2,
                                                   (*self->ctx->host->env.arena->node(k)).text3) != 0)
                         return -1;
-                } else if ((self->ctx->host)->emit_type_name_dims( (*self->ctx->host->env.arena->node(k)).text,
+                } else if (self->ctx->host->emit_type_name_dims( (*self->ctx->host->env.arena->node(k)).text,
                                                      (*self->ctx->host->env.arena->node(k)).text2,
                                                      (*self->ctx->host->env.arena->node(k)).text3) != 0)
                     return -1;
@@ -498,18 +498,18 @@ impl DeclTypeOps for DeclWriter {
             fprintf(self->ctx->host->env.out, "enum %s {\n", (*self->ctx->host->env.arena->node(n)).text2);
         }
         for (m = (*self->ctx->host->env.arena->node(n)).a; m >= 0; m = (*self->ctx->host->env.arena->node(m)).next) {
-            (self->ctx->host)->emit_indent( ind + 1);
+            self->ctx->host->emit_indent( ind + 1);
             fputs((*self->ctx->host->env.arena->node(m)).text, self->ctx->host->env.out);
             /* an explicit value keeps the source expression; no value
                means "one more than the previous", which C computes */
             if ((*self->ctx->host->env.arena->node(m)).a >= 0) {
                 fputs(" = ", self->ctx->host->env.out);
-                if ((self->ctx->host)->emit_expr( (*self->ctx->host->env.arena->node(m)).a) != 0) return -1;
+                if (self->ctx->host->emit_expr( (*self->ctx->host->env.arena->node(m)).a) != 0) return -1;
             }
             if ((*self->ctx->host->env.arena->node(m)).next >= 0) fputs(",", self->ctx->host->env.out);
             fputs("\n", self->ctx->host->env.out);
         }
-        (self->ctx->host)->emit_indent( ind);
+        self->ctx->host->emit_indent( ind);
         fputs("}", self->ctx->host->env.out);
         /* `struct S { … } __attribute__((packed));` — a typedef form puts it
            between the body and the alias, the one position clang and GCC
@@ -548,17 +548,17 @@ impl DeclTypeOps for DeclWriter {
             return self->dfail_from(n,
                 "this file-scope object needs a constructor to fill its vptrs, "
                 "which --freestanding does not emit; give it an initialiser");
-        (self->ctx->host)->emit_indent( ind);
+        self->ctx->host->emit_indent( ind);
         if ((*self->ctx->host->env.arena->node(n)).aux == 1) fputs("static ", self->ctx->host->env.out);
         if (self->emit_global_decl(n) != 0) return -1;
         if ((*self->ctx->host->env.arena->node(n)).a >= 0 && (*self->ctx->host->env.arena->node((*self->ctx->host->env.arena->node(n)).a)).kind == N_INIT_RANGE) {
-            if ((self->ctx->host)->emit_range_init( (*self->ctx->host->env.arena->node(n)).a) != 0) return -1;
+            if (self->ctx->host->emit_range_init( (*self->ctx->host->env.arena->node(n)).a) != 0) return -1;
         } else if ((*self->ctx->host->env.arena->node(n)).a >= 0 && (*self->ctx->host->env.arena->node((*self->ctx->host->env.arena->node(n)).a)).kind == N_RAW) {
-            if ((self->ctx->host)->emit_raw_init( (*self->ctx->host->env.arena->node(n)).a, (*self->ctx->host->env.arena->node(n)).text,
+            if (self->ctx->host->emit_raw_init( (*self->ctx->host->env.arena->node(n)).a, (*self->ctx->host->env.arena->node(n)).text,
                                       (*self->ctx->host->env.arena->node(n)).text3, 1) != 0) return -1;
         } else if ((*self->ctx->host->env.arena->node(n)).a >= 0) {
             fputs(" = ", self->ctx->host->env.out);
-            if ((self->ctx->host)->emit_expr( (*self->ctx->host->env.arena->node(n)).a) != 0) return -1;
+            if (self->ctx->host->emit_expr( (*self->ctx->host->env.arena->node(n)).a) != 0) return -1;
         } else if (self->ctx->host->gen.init->type_needs_init((*self->ctx->host->env.arena->node(n)).text) && !(*self->ctx->host->env.arena->node(n)).text3[0]) {
             /* an array gets per-element writes (local) or a constructor
                (file scope); a designator on the array itself is invalid */
@@ -613,8 +613,8 @@ impl DeclTypeOps for DeclWriter {
            `.c` carries the full field list, the single layout every consumer uses
            through pointers. */
         for (m = (*self->ctx->host->env.arena->node(n)).a; m >= 0; m = (*self->ctx->host->env.arena->node(m)).next) {
-            (self->ctx->host)->emit_indent( ind + 1);
-            if ((self->ctx->host)->emit_field( m, ind + 1) != 0) return -1;
+            self->ctx->host->emit_indent( ind + 1);
+            if (self->ctx->host->emit_field( m, ind + 1) != 0) return -1;
             fputs(";\n", self->ctx->host->env.out);
         }
         struct AdtTable *w11_adt_563 = symbols::sym_adt(self->ctx->host->env.sym);
@@ -633,11 +633,11 @@ impl DeclTypeOps for DeclWriter {
                     low[i] = c;
                 }
                 low[i] = 0;
-                (self->ctx->host)->emit_indent( ind + 1);
+                self->ctx->host->emit_indent( ind + 1);
                 fprintf(self->ctx->host->env.out, "const struct %s_vtbl *__%s_vptr;\n", use, low);
             }
         }
-        (self->ctx->host)->emit_indent( ind);
+        self->ctx->host->emit_indent( ind);
         fputs("}", self->ctx->host->env.out);
         /* `struct S { … } __attribute__((packed));` — a typedef form puts it
            between the body and the alias, the one position clang and GCC
@@ -658,7 +658,7 @@ impl DeclTypeOps for DeclWriter {
 
 
         fputs("typedef ", self->ctx->host->env.out);
-        if ((self->ctx->host)->emit_type_name_dims( (*self->ctx->host->env.arena->node(n)).text, (*self->ctx->host->env.arena->node(n)).text2,
+        if (self->ctx->host->emit_type_name_dims( (*self->ctx->host->env.arena->node(n)).text, (*self->ctx->host->env.arena->node(n)).text2,
                                       (*self->ctx->host->env.arena->node(n)).text3) != 0) return -1;
         if ((*self->ctx->host->env.arena->node(n)).attr >= 0)
             fprintf(self->ctx->host->env.out, " %s", ast::strpool_at( (*self->ctx->host->env.arena->node(n)).attr));
@@ -687,11 +687,11 @@ impl DeclTypeOps for DeclWriter {
             fprintf(self->ctx->host->env.out, "union %s {\n", (*self->ctx->host->env.arena->node(n)).text2);
         }
         for (m = (*self->ctx->host->env.arena->node(n)).a; m >= 0; m = (*self->ctx->host->env.arena->node(m)).next) {
-            (self->ctx->host)->emit_indent( ind + 1);
-            if ((self->ctx->host)->emit_field( m, ind + 1) != 0) return -1;
+            self->ctx->host->emit_indent( ind + 1);
+            if (self->ctx->host->emit_field( m, ind + 1) != 0) return -1;
             fputs(";\n", self->ctx->host->env.out);
         }
-        (self->ctx->host)->emit_indent( ind);
+        self->ctx->host->emit_indent( ind);
         fputs("}", self->ctx->host->env.out);
         /* `struct S { … } __attribute__((packed));` — a typedef form puts it
            between the body and the alias, the one position clang and GCC
@@ -757,29 +757,29 @@ impl DeclTypeOps for DeclWriter {
         } else {
             fprintf(self->ctx->host->env.out, "struct %s {\n", tag);
         }
-        (self->ctx->host)->emit_indent( ind + 1);
+        self->ctx->host->emit_indent( ind + 1);
         fputs("int tag;\n", self->ctx->host->env.out);
         /* SH-131: C99 has no empty union. An ADT whose variants all carry no
            payload omits the union entirely; its layout is already only `tag`. */
         if (has_payload) {
-            (self->ctx->host)->emit_indent( ind + 1);
+            self->ctx->host->emit_indent( ind + 1);
             fputs("union {\n", self->ctx->host->env.out);
             for (v = 0; v < adts[adi].nvariants; v++) {
                 if (adts[adi].variants[v].nfields == 0) continue;
-                (self->ctx->host)->emit_indent( ind + 2);
+                self->ctx->host->emit_indent( ind + 2);
                 fputs("struct {\n", self->ctx->host->env.out);
                 for (f = 0; f < adts[adi].variants[v].nfields; f++) {
-                    (self->ctx->host)->emit_indent( ind + 3);
+                    self->ctx->host->emit_indent( ind + 3);
                     fprintf(self->ctx->host->env.out, "%s %s;\n", adts[adi].variants[v].fields[f].type,
                             adts[adi].variants[v].fields[f].name);
                 }
-                (self->ctx->host)->emit_indent( ind + 2);
+                self->ctx->host->emit_indent( ind + 2);
                 fprintf(self->ctx->host->env.out, "} %s;\n", adts[adi].variants[v].cname);
             }
-            (self->ctx->host)->emit_indent( ind + 1);
+            self->ctx->host->emit_indent( ind + 1);
             fputs("} u;\n", self->ctx->host->env.out);
         }
-        (self->ctx->host)->emit_indent( ind);
+        self->ctx->host->emit_indent( ind);
         fputs("}", self->ctx->host->env.out);
         if (is_typedef) fprintf(self->ctx->host->env.out, " %s", alias);
         if (n >= 0 && (*self->ctx->host->env.arena->node(n)).attr >= 0)
@@ -844,7 +844,7 @@ impl DeclSurfaceOps for DeclWriter {
             } else {
                 cn = nm;
             }
-            if ((self->ctx->host)->emit_type_name_dims( (*self->ctx->host->env.arena->node(n)).text, cn,
+            if (self->ctx->host->emit_type_name_dims( (*self->ctx->host->env.arena->node(n)).text, cn,
                                           (*self->ctx->host->env.arena->node(n)).text3) != 0) return -1;
             if ((*self->ctx->host->env.arena->node(n)).attr >= 0)
                 fprintf(self->ctx->host->env.out, " %s", ast::strpool_at( (*self->ctx->host->env.arena->node(n)).attr));
@@ -940,8 +940,8 @@ impl DeclSurfaceOps for DeclWriter {
                         if (ann == 2 || ann == 3) {
                             const char *pbuf;
                             pbuf = source::ct_scratch_fmt("%s *", pt);
-                            if ((self->ctx->host)->emit_type_name( pbuf, b->params[k]) != 0) return -1;
-                        } else if ((self->ctx->host)->emit_type_name( pt, b->params[k]) != 0) {
+                            if (self->ctx->host->emit_type_name( pbuf, b->params[k]) != 0) return -1;
+                        } else if (self->ctx->host->emit_type_name( pt, b->params[k]) != 0) {
                             return -1;
                         }
                     }
@@ -951,7 +951,7 @@ impl DeclSurfaceOps for DeclWriter {
                         fputs("    return ", self->ctx->host->env.out);
                     else
                         fputs("    ", self->ctx->host->env.out);
-                    (self->ctx->host)->emit_raw_c_text( b->call ? b->call : "",
+                    self->ctx->host->emit_raw_c_text( b->call ? b->call : "",
                                     (int)strlen(b->call ? b->call : ""));
                     fputs(";\n", self->ctx->host->env.out);
                     fputs("}\n", self->ctx->host->env.out);
@@ -970,7 +970,7 @@ impl DeclSurfaceOps for DeclWriter {
                         fprintf(self->ctx->host->env.out, "    .%s = ", (*self->ctx->host->maps.maps)[i].b[j].method);
                         if ((*self->ctx->host->maps.maps)[i].b[j].direct) {
                             const char *rc = (*self->ctx->host->maps.maps)[i].b[j].call;
-                            (self->ctx->host)->emit_raw_c_text( rc ? rc : "",
+                            self->ctx->host->emit_raw_c_text( rc ? rc : "",
                                             (int)strlen(rc ? rc : ""));
                         } else {
                             fputs((*self->ctx->host->maps.maps)[i].b[j].wrapper, self->ctx->host->env.out);
@@ -1164,7 +1164,7 @@ impl DeclImplOps for DeclWriter {
                    `delete` reaches the real implementation. Handback keeps the
                    old linkage: PH-38 owns its channel. */
                 /* SH-130: a user method carries the trace marker. */
-                (self->ctx->host)->emit_user_marker( m);
+                self->ctx->host->emit_user_marker( m);
                 /* LANG-53 S2: the same layer tag for a concrete trait impl
                    (`String`/`Str` methods of the built-in layer). */
                 if (self->ctx->host->view.cur_unit < 0 && self->ctx->host->view.self_trim
@@ -1192,10 +1192,10 @@ impl DeclImplOps for DeclWriter {
                         || (*self->ctx->host->env.arena->node(k)).aux == 3) {
                         const char *pbuf;
                         pbuf = source::ct_scratch_fmt("%s *", (*self->ctx->host->env.arena->node(k)).text);
-                        if ((self->ctx->host)->emit_type_name_dims( pbuf, (*self->ctx->host->env.arena->node(k)).text2,
+                        if (self->ctx->host->emit_type_name_dims( pbuf, (*self->ctx->host->env.arena->node(k)).text2,
                                                       (*self->ctx->host->env.arena->node(k)).text3) != 0)
                             return -1;
-                    } else if ((self->ctx->host)->emit_type_name_dims( (*self->ctx->host->env.arena->node(k)).text,
+                    } else if (self->ctx->host->emit_type_name_dims( (*self->ctx->host->env.arena->node(k)).text,
                                                          (*self->ctx->host->env.arena->node(k)).text2,
                                                          (*self->ctx->host->env.arena->node(k)).text3) != 0)
                         return -1;
@@ -1221,14 +1221,14 @@ impl DeclImplOps for DeclWriter {
                    one would sit after the `return` and be dead code. */
                 body = (*self->ctx->host->env.arena->node(m)).b;
                 for (k = (*self->ctx->host->env.arena->node(m)).a; k > 0; k = (*self->ctx->host->env.arena->node(k)).next)
-                    if (!(self->ctx->host)->node_mentions( body, (*self->ctx->host->env.arena->node(k)).text2))
+                    if (!self->ctx->host->node_mentions( body, (*self->ctx->host->env.arena->node(k)).text2))
                         fprintf(self->ctx->host->env.out, "    (void)%s;\n", (*self->ctx->host->env.arena->node(k)).text2);
                 /* D-035 D3.3: a zero-named variadic method anchors
                    `va_start(ap, self)`, which the emitter spells with the C
                    parameter, not `_self`; the derived local still needs its
                    void cast or -Wunused-variable fires on a body that only
                    anchors there. */
-                if (!(self->ctx->host)->node_mentions( body, "self")
+                if (!self->ctx->host->node_mentions( body, "self")
                     || ((((*self->ctx->host->env.arena->node(m)).sflags & 1) != 0)
                         && (*self->ctx->host->env.arena->node(m)).a <= 0))
                     fputs("    (void)_self;\n", self->ctx->host->env.out);
@@ -1258,7 +1258,7 @@ impl DeclImplOps for DeclWriter {
                         k = (*self->ctx->host->env.arena->node(body)).a;
                         while (k >= 0) {
                             last = k;
-                            if ((self->ctx->host)->emit_node( k, 1) != 0) {
+                            if (self->ctx->host->emit_node( k, 1) != 0) {
                                 symbols::sym_ctx(self->ctx->host->env.sym)->self_mode = 0;
                                 return -1;
                             }
@@ -1371,7 +1371,7 @@ impl DeclImplOps for DeclWriter {
                 /* D-028: an overloaded name carries the key suffix here, on
                    its closure owner and on the LIR body seam, so the second
                    overload gets its own function and its own body. */
-                suf = (self->ctx->host)->emit_overload_suffix( n, m);
+                suf = self->ctx->host->emit_overload_suffix( n, m);
                 if (!suf) return self->dfail("out of memory");
                 owner = source::ct_internf("%s_%s%s", tag,
                                                   (*self->ctx->host->env.arena->node(m)).text2, suf);
@@ -1384,7 +1384,7 @@ impl DeclImplOps for DeclWriter {
                    v1-PH-5 S1b: the method's own bit decides, not the struct's,
                    so a non-pub struct can publish tag + pointer prototypes. */
                 /* SH-130: a user inherent method carries the trace marker. */
-                (self->ctx->host)->emit_user_marker( m);
+                self->ctx->host->emit_user_marker( m);
                 /* LANG-53 S2 / E3-10: an inherent method whose `impl` block
                    was parsed before the input watermark is built-in layer text
                    (`Str.len` and the rest of the shim's callers); the
@@ -1412,10 +1412,10 @@ impl DeclImplOps for DeclWriter {
                         || (*self->ctx->host->env.arena->node(k)).aux == 3) {
                         const char *pbuf;
                         pbuf = source::ct_scratch_fmt("%s *", (*self->ctx->host->env.arena->node(k)).text);
-                        if ((self->ctx->host)->emit_type_name_dims( pbuf, (*self->ctx->host->env.arena->node(k)).text2,
+                        if (self->ctx->host->emit_type_name_dims( pbuf, (*self->ctx->host->env.arena->node(k)).text2,
                                                       (*self->ctx->host->env.arena->node(k)).text3) != 0)
                             return -1;
-                    } else if ((self->ctx->host)->emit_type_name_dims( (*self->ctx->host->env.arena->node(k)).text,
+                    } else if (self->ctx->host->emit_type_name_dims( (*self->ctx->host->env.arena->node(k)).text,
                                                          (*self->ctx->host->env.arena->node(k)).text2,
                                                          (*self->ctx->host->env.arena->node(k)).text3) != 0)
                         return -1;
@@ -1438,10 +1438,10 @@ impl DeclImplOps for DeclWriter {
                 if (!self->ctx->host->fails.cur_ret) return self->dfail("out of memory");
                 body = (*self->ctx->host->env.arena->node(m)).b;
                 for (k = (*self->ctx->host->env.arena->node(m)).a; k > 0; k = (*self->ctx->host->env.arena->node(k)).next)
-                    if (!(self->ctx->host)->node_mentions( body, (*self->ctx->host->env.arena->node(k)).text2))
+                    if (!self->ctx->host->node_mentions( body, (*self->ctx->host->env.arena->node(k)).text2))
                         fprintf(self->ctx->host->env.out, "    (void)%s;\n", (*self->ctx->host->env.arena->node(k)).text2);
                 if (!is_static
-                    && (!(self->ctx->host)->node_mentions( body, "self")
+                    && (!self->ctx->host->node_mentions( body, "self")
                         || ((((*self->ctx->host->env.arena->node(m)).sflags & 1) != 0)
                             && (*self->ctx->host->env.arena->node(m)).a <= 0)))
                     fputs("    (void)_self;\n", self->ctx->host->env.out);
@@ -1465,7 +1465,7 @@ impl DeclImplOps for DeclWriter {
                         k = (*self->ctx->host->env.arena->node(body)).a;
                         while (k >= 0) {
                             last = k;
-                            if ((self->ctx->host)->emit_node( k, 1) != 0) {
+                            if (self->ctx->host->emit_node( k, 1) != 0) {
                                 symbols::sym_ctx(self->ctx->host->env.sym)->self_mode = 0;
                                 return -1;
                             }
@@ -1742,7 +1742,7 @@ impl DeclInstOps for DeclWriter {
                     if (k > 0 || !m->is_static) fputs(", ", self->ctx->host->env.out);
                     if (m->pann[k] == 2 || m->pann[k] == 3)
                         fprintf(self->ctx->host->env.out, "%s *%s", m->ptype[k], m->pname[k]);
-                    else if ((self->ctx->host)->emit_type_name_dims( m->ptype[k], m->pname[k],
+                    else if (self->ctx->host->emit_type_name_dims( m->ptype[k], m->pname[k],
                                                   m->pdim[k] ? m->pdim[k] : "") != 0)
                         return -1;
                 }
@@ -2014,7 +2014,7 @@ impl DeclInstOps for DeclWriter {
         if (owner == self->ctx->host->view.cur_unit) return 1;
         for (bi = 0; bi < self->ctx->host->view.nbuiltin; bi++)
             if (self->ctx->host->view.builtins[bi] == owner) return 1;
-        if ((self->ctx->host)->ensure_reach( *self->ctx->host->view.nunits) != 0) return self->dfail("out of memory");
+        if (self->ctx->host->ensure_reach( *self->ctx->host->view.nunits) != 0) return self->dfail("out of memory");
         reach = self->ctx->host->hoist.reach;
         for (d = 0; d < *self->ctx->host->view.nunits; d++) reach[d] = 0;
         reach[self->ctx->host->view.cur_unit] = 1;
@@ -2229,7 +2229,7 @@ impl DeclEmitOps for DeclWriter {
                 /* an ignored parameter would trip -Wextra, the same way an impl casts
                    its unused parameters */
                 for (k = 0; k < c->nparams; k++)
-                    if (!(self->ctx->host)->node_mentions( c->body, c->pname[k]))
+                    if (!self->ctx->host->node_mentions( c->body, c->pname[k]))
                         fprintf(self->ctx->host->env.out, "    (void)%s;\n", c->pname[k]);
                 self->ctx->host->closure.closure_ci = ci + 1;
                 base_cl = self->ctx->host->closure.nclvar;
@@ -2242,14 +2242,14 @@ impl DeclEmitOps for DeclWriter {
                     int s;
                     for (s = (*self->ctx->host->env.arena->node(c->body)).a; s >= 0;
                          s = (*self->ctx->host->env.arena->node(s)).next)
-                        if ((self->ctx->host)->emit_node( s, 1) != 0) { self->ctx->host->closure.nclvar = base_cl; self->ctx->host->closure.closure_ci = 0; return -1; }
+                        if (self->ctx->host->emit_node( s, 1) != 0) { self->ctx->host->closure.nclvar = base_cl; self->ctx->host->closure.closure_ci = 0; return -1; }
                 } else if (strcmp(c->ret, "void") == 0) {
                     fputs("    ", self->ctx->host->env.out);
-                    if ((self->ctx->host)->emit_expr( c->body) != 0) { self->ctx->host->closure.nclvar = base_cl; self->ctx->host->closure.closure_ci = 0; return -1; }
+                    if (self->ctx->host->emit_expr( c->body) != 0) { self->ctx->host->closure.nclvar = base_cl; self->ctx->host->closure.closure_ci = 0; return -1; }
                     fputs(";\n", self->ctx->host->env.out);
                 } else {
                     fputs("    return ", self->ctx->host->env.out);
-                    if ((self->ctx->host)->emit_expr( c->body) != 0) { self->ctx->host->closure.nclvar = base_cl; self->ctx->host->closure.closure_ci = 0; return -1; }
+                    if (self->ctx->host->emit_expr( c->body) != 0) { self->ctx->host->closure.nclvar = base_cl; self->ctx->host->closure.closure_ci = 0; return -1; }
                     fputs(";\n", self->ctx->host->env.out);
                 }
                 self->ctx->host->fails.cur_ret = save_ret;
@@ -2302,9 +2302,9 @@ impl DeclEmitOps for DeclWriter {
                        160-byte row could drop the pointer. */
                     const char *pbuf;
                     pbuf = source::ct_scratch_fmt("%s *", (*self->ctx->host->env.arena->node(p)).text);
-                    if ((self->ctx->host)->emit_type_name_dims( pbuf, (*self->ctx->host->env.arena->node(p)).text2,
+                    if (self->ctx->host->emit_type_name_dims( pbuf, (*self->ctx->host->env.arena->node(p)).text2,
                                                (*self->ctx->host->env.arena->node(p)).text3) != 0) return -1;
-                } else if ((self->ctx->host)->emit_type_name_dims( (*self->ctx->host->env.arena->node(p)).text, (*self->ctx->host->env.arena->node(p)).text2,
+                } else if (self->ctx->host->emit_type_name_dims( (*self->ctx->host->env.arena->node(p)).text, (*self->ctx->host->env.arena->node(p)).text2,
                                                   (*self->ctx->host->env.arena->node(p)).text3) != 0) return -1;
             } else {
                 uname = source::ct_scratch_fmt("__arg%d", ai);
@@ -2313,9 +2313,9 @@ impl DeclEmitOps for DeclWriter {
                        160-byte row could drop the pointer. */
                     const char *pbuf;
                     pbuf = source::ct_scratch_fmt("%s *", (*self->ctx->host->env.arena->node(p)).text);
-                    if ((self->ctx->host)->emit_type_name_dims( pbuf, uname,
+                    if (self->ctx->host->emit_type_name_dims( pbuf, uname,
                                                (*self->ctx->host->env.arena->node(p)).text3) != 0) return -1;
-                } else if ((self->ctx->host)->emit_type_name_dims( (*self->ctx->host->env.arena->node(p)).text, uname,
+                } else if (self->ctx->host->emit_type_name_dims( (*self->ctx->host->env.arena->node(p)).text, uname,
                                                   (*self->ctx->host->env.arena->node(p)).text3) != 0) return -1;
             }
             ai++;
@@ -2332,7 +2332,7 @@ impl DeclEmitOps for DeclWriter {
         ai = 0;
         for (p = sig->pnode; p >= 0; p = (*self->ctx->host->env.arena->node(p)).next) {
             if ((*self->ctx->host->env.arena->node(p)).text2[0]) {
-                if (!(self->ctx->host)->node_mentions( sig->body, (*self->ctx->host->env.arena->node(p)).text2))
+                if (!self->ctx->host->node_mentions( sig->body, (*self->ctx->host->env.arena->node(p)).text2))
                     fprintf(self->ctx->host->env.out, "    (void)%s;\n", (*self->ctx->host->env.arena->node(p)).text2);
             } else {
                 uname = source::ct_scratch_fmt("__arg%d", ai);
@@ -2340,7 +2340,7 @@ impl DeclEmitOps for DeclWriter {
             }
             ai++;
         }
-        if (!(self->ctx->host)->node_mentions( sig->body, "self")
+        if (!self->ctx->host->node_mentions( sig->body, "self")
             || (sig->variadic && sig->pnode < 0))
             fputs("    (void)_self;\n", self->ctx->host->env.out);
         /* Phase 44: a postfix `?` in a default body propagates the method's own
@@ -2351,7 +2351,7 @@ impl DeclEmitOps for DeclWriter {
         last = 0;
         while (k >= 0) {
             last = k;
-            if ((self->ctx->host)->emit_node( k, 1) != 0) {
+            if (self->ctx->host->emit_node( k, 1) != 0) {
                 symbols::sym_ctx(self->ctx->host->env.sym)->self_mode = 0;
                 return -1;
             }

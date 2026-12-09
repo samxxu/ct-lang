@@ -629,14 +629,14 @@ int parse_unit(const char *path, const struct ct_ParseUnitOpts *opts, struct Pro
     oc0 = ast::calltemps_noutconv();
     at0 = ast::calltemps_nargtemp();
     /* D-036 D3.2: the activation flag belongs to this unit's parse. */
-    (g_pe_sup)->ps_set_builtin_map_used( 0);
-    (g_pe_sup)->ps_set_has_stmt_expr( 0);
-    (g_pe_sup)->ps_set_has_agginit( 0);
+    g_pe_sup->ps_set_builtin_map_used( 0);
+    g_pe_sup->ps_set_has_stmt_expr( 0);
+    g_pe_sup->ps_set_has_agginit( 0);
     un->builtin_map_used = 0;
     un->prog = ct_parse_program();
-    un->builtin_map_used = (g_pe_sup)->ps_builtin_map_used();
-    un->has_stmt_expr = (g_pe_sup)->ps_has_stmt_expr();
-    un->has_agginit = (g_pe_sup)->ps_has_agginit();
+    un->builtin_map_used = g_pe_sup->ps_builtin_map_used();
+    un->has_stmt_expr = g_pe_sup->ps_has_stmt_expr();
+    un->has_agginit = g_pe_sup->ps_has_agginit();
     un->has_outconv = ast::calltemps_noutconv() > oc0 ? 1 : 0;
     un->has_argtemp = ast::calltemps_nargtemp() > at0 ? 1 : 0;
     for (nn = un->node_start; nn < g_pe_arena->nnode(); nn++)

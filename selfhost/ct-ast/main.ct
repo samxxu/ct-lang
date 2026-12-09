@@ -93,8 +93,8 @@ int main(int argc, char **argv)
     }
     /* the memory analysis (backend::mem) reads both through the driver */
     mem = semantics::Memory::get();
-    (mem)->set_arena(arena);
-    (mem)->set_sym(sym);
+    mem->set_arena(arena);
+    mem->set_sym(sym);
     /* static typing and boxing (semantics) read the same tables */
     ty = semantics::type_get();
     ty->arena = arena;

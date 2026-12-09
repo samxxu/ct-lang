@@ -157,7 +157,7 @@ pub const char *bind_conv_ibase_text( const char *stype, int *is_ptr){
 }
 
 pub int bind_conv_ibase( const char *stype, char *out, int cap, int *is_ptr){
-    const char *t = (self)->bind_conv_ibase_text( stype, is_ptr);
+    const char *t = self->bind_conv_ibase_text( stype, is_ptr);
     if (!t) return 0;
     if (snprintf(out, (size_t)cap, "%s", t) >= cap) return 0;
     return 1;
@@ -169,7 +169,7 @@ pub int bind_conv_inherent_text( const char *stype, const char *method, const ch
     const char *pooled;
 
     if (ret) *ret = "";
-    ibase = (self)->bind_conv_ibase_text( stype, is_ptr);
+    ibase = self->bind_conv_ibase_text( stype, is_ptr);
     if (!ibase) return -1;
     m = self->slices.instantiate->inst_inherent_method(ibase, method);
     if (m == -2) return -2;
@@ -189,7 +189,7 @@ pub int bind_conv_inherent_text( const char *stype, const char *method, const ch
 
 pub int bind_conv_inherent( const char *stype, const char *method, char *ret, int cap, int *is_ptr){
     const char *t;
-    int m = (self)->bind_conv_inherent_text( stype, method, &t, is_ptr);
+    int m = self->bind_conv_inherent_text( stype, method, &t, is_ptr);
     ret[0] = 0;
     if (m < 0) return m;
     if (snprintf(ret, (size_t)cap, "%s", t) >= cap) return -1;
@@ -230,7 +230,7 @@ pub int bind_conv_maps_text( const char *stype, const char *method, const char *
 
 pub int bind_conv_maps( const char *stype, const char *method, char *ret, int cap){
     const char *t;
-    int seen = (self)->bind_conv_maps_text( stype, method, &t);
+    int seen = self->bind_conv_maps_text( stype, method, &t);
     ret[0] = 0;
     if (seen < 0) return seen;
     if (seen > 0 && snprintf(ret, (size_t)cap, "%s", t) >= cap) return -1;
@@ -262,13 +262,13 @@ pub int bind_conv_binding( const char *stype, const char *target){
 
 pub int bind_conv_call_binding( int recv, const char *stype,
                                   const char *target, struct Pos srcpos){
-    int n = (self->wire.sup)->ps_new_node( N_MCALL);
+    int n = self->wire.sup->ps_new_node( N_MCALL);
     if (n < 0) return -1;
     (*self->wire.arena->node(n)).aux = 12;
     (*self->wire.arena->node(n)).text = source::ct_intern(stype);
-    if (!(*self->wire.arena->node(n)).text) return (self->wire.sup)->ps_fail( "out of memory");
+    if (!(*self->wire.arena->node(n)).text) return self->wire.sup->ps_fail( "out of memory");
     (*self->wire.arena->node(n)).text4 = source::ct_intern(target);
-    if (!(*self->wire.arena->node(n)).text4) return (self->wire.sup)->ps_fail( "out of memory");
+    if (!(*self->wire.arena->node(n)).text4) return self->wire.sup->ps_fail( "out of memory");
     (*self->wire.arena->node(n)).sflags = (*self->wire.arena->node(n)).sflags | 4;
     (*self->wire.arena->node(n)).a = recv;
     (*self->wire.arena->node(n)).b = -1;
@@ -281,8 +281,8 @@ pub int bind_conv_any( const char *stype, const char *method){
     const char *ret;
     int ptr = 0;
 
-    if ((self)->bind_conv_inherent_text( stype, method, &ret, &ptr) >= 0) return 1;
-    if ((self)->bind_conv_maps_text( stype, method, &ret) > 0) return 1;
+    if (self->bind_conv_inherent_text( stype, method, &ret, &ptr) >= 0) return 1;
+    if (self->bind_conv_maps_text( stype, method, &ret) > 0) return 1;
     return 0;
 }
 
@@ -291,10 +291,10 @@ pub int bind_conv_call( int recv, const char *stype, const char *method, const c
     const char *ibase;
     const char *ret = "";
 
-    if ((ibase = (self)->bind_conv_ibase_text( stype, &ptr)) != (const char *)0) {
+    if ((ibase = self->bind_conv_ibase_text( stype, &ptr)) != (const char *)0) {
         /* an inherent method wins over a mapping trait (D-020 lookup order) */
-        if ((self)->bind_conv_inherent_text( stype, method, &ret, &ptr) >= 0) {
-            n = (self->wire.sup)->ps_new_node( N_MCALL);
+        if (self->bind_conv_inherent_text( stype, method, &ret, &ptr) >= 0) {
+            n = self->wire.sup->ps_new_node( N_MCALL);
             if (n < 0) return -1;
             (*self->wire.arena->node(n)).aux = ptr ? 10 : 9;
             if (ptr) {
@@ -304,11 +304,11 @@ pub int bind_conv_call( int recv, const char *stype, const char *method, const c
             } else {
                 (*self->wire.arena->node(n)).text = source::ct_intern(stype);
             }
-            if (!(*self->wire.arena->node(n)).text) return (self->wire.sup)->ps_fail( "out of memory");
+            if (!(*self->wire.arena->node(n)).text) return self->wire.sup->ps_fail( "out of memory");
             (*self->wire.arena->node(n)).text2 = source::ct_intern(method);
-            if (!(*self->wire.arena->node(n)).text2) return (self->wire.sup)->ps_fail( "out of memory");
+            if (!(*self->wire.arena->node(n)).text2) return self->wire.sup->ps_fail( "out of memory");
             (*self->wire.arena->node(n)).text4 = source::ct_intern(target);
-            if (!(*self->wire.arena->node(n)).text4) return (self->wire.sup)->ps_fail( "out of memory");
+            if (!(*self->wire.arena->node(n)).text4) return self->wire.sup->ps_fail( "out of memory");
             (*self->wire.arena->node(n)).sflags |= 4;
             (*self->wire.arena->node(n)).a = recv;
             (*self->wire.arena->node(n)).b = -1;
@@ -317,15 +317,15 @@ pub int bind_conv_call( int recv, const char *stype, const char *method, const c
             return n;
         }
     }
-    n = (self->wire.sup)->ps_new_node( N_MCALL);
+    n = self->wire.sup->ps_new_node( N_MCALL);
     if (n < 0) return -1;
     (*self->wire.arena->node(n)).aux = 6;
     (*self->wire.arena->node(n)).text = source::ct_intern(stype);
-    if (!(*self->wire.arena->node(n)).text) return (self->wire.sup)->ps_fail( "out of memory");
+    if (!(*self->wire.arena->node(n)).text) return self->wire.sup->ps_fail( "out of memory");
     (*self->wire.arena->node(n)).text2 = source::ct_intern(method);
-    if (!(*self->wire.arena->node(n)).text2) return (self->wire.sup)->ps_fail( "out of memory");
+    if (!(*self->wire.arena->node(n)).text2) return self->wire.sup->ps_fail( "out of memory");
     (*self->wire.arena->node(n)).text4 = source::ct_intern(target);
-    if (!(*self->wire.arena->node(n)).text4) return (self->wire.sup)->ps_fail( "out of memory");
+    if (!(*self->wire.arena->node(n)).text4) return self->wire.sup->ps_fail( "out of memory");
     (*self->wire.arena->node(n)).sflags |= 4;
     (*self->wire.arena->node(n)).a = recv;
     (*self->wire.arena->node(n)).b = -1;
@@ -349,7 +349,7 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
     if (expr < 0 || !target || !target[0]) return expr;
     if (strcmp(target, "void") == 0) return expr;
     if (strchr(target, '*')) return expr;
-    if ((self->wire.sup)->ps_expr_type_text( expr, &st) != 0 || !st[0]) return expr;
+    if (self->wire.sup->ps_expr_type_text( expr, &st) != 0 || !st[0]) return expr;
     if (strchr(st, '*')) return expr;
     sk = bind_conv_key_text(st);
     tk = bind_conv_key_text(target);
@@ -358,15 +358,15 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
     struct AliasTable *w11_aliases_168 = symbols::sym_aliases(self->wire.sym)->table;
     
     /* an interface target is filled by the boxing pass, not by a conversion */
-    if ((self->wire.sup)->ps_iface_ref_type_text( target, &tr, &ip)
+    if (self->wire.sup->ps_iface_ref_type_text( target, &tr, &ip)
         && w11_aliases_168->find_trait(tr) >= 0)
         return expr;
-    mm = (self)->bind_conv_inherent_text( st, "as", &ret, &ptr);
+    mm = self->bind_conv_inherent_text( st, "as", &ret, &ptr);
     if (mm >= 0) {
         const char *rk = bind_conv_key_text(ret);
         if (!rk) return expr;
         if (strcmp(rk, tk) == 0)
-            return (self)->bind_conv_call( expr, st, "as", target, srcpos);
+            return self->bind_conv_call( expr, st, "as", target, srcpos);
         return diag::ct_sem_error(srcpos,
             source::ct_scratch_fmt(
                  "no conversion from '%s' to '%s': inherent 'as' answers '%s'",
@@ -382,11 +382,11 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
     /* D-021 §4 lookup order: inherent `as`, then a `map binding`, then an
        imported `map trait`. The binding is keyed by the pair, so it is asked
        before the method table. */
-    if ((self)->bind_conv_binding( st, target) > 0)
-        return (self)->bind_conv_call_binding( expr, st, target, srcpos);
-    nm = (self)->bind_conv_maps_text( st, "as", &ret);
+    if (self->bind_conv_binding( st, target) > 0)
+        return self->bind_conv_call_binding( expr, st, target, srcpos);
+    nm = self->bind_conv_maps_text( st, "as", &ret);
     if (nm > 0)
-        return (self)->bind_conv_call( expr, st, "as", target, srcpos);
+        return self->bind_conv_call( expr, st, "as", target, srcpos);
     /* No candidate. Under `--types` the existing kernel owns the
        "expected/got" diagnostic (its wording is pinned by p32/p43/p86), so
        leave the expression alone. In compile mode an aggregate-to-aggregate
@@ -403,7 +403,7 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
         || symbols::ct_is_container_type(target)
         || strstr(st, "Box_") != 0 || strstr(target, "Box_") != 0)
         return expr;
-    if ((self)->bind_conv_struct_like( st) && (self)->bind_conv_struct_like( target)) {
+    if (self->bind_conv_struct_like( st) && self->bind_conv_struct_like( target)) {
         return diag::ct_sem_error(srcpos,
             source::ct_scratch_fmt(
                  "no conversion from '%s' to '%s'; add an inherent 'as' method on '%s', "

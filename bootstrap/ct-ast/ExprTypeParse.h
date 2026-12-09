@@ -162,6 +162,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -378,7 +379,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -430,5 +430,17 @@ extern const struct grammar_ExprTypeParse_vtbl ct_grammar_ct_ExprTypeParse_gramm
 
 int ct_grammar_type_only_qualifiers(const char *);
 struct grammar_ct_ExprTypeParse * ct_grammar_expr_type_parse_host(void);
+const char * ct_grammar_Expr_type_resolve_name(struct grammar_Expr *, const char * name);
+const char * ct_grammar_Expr_type_resolve_token(struct grammar_Expr *);
+int ct_grammar_Expr_functor_ahead(struct grammar_Expr *);
+int ct_grammar_Expr_functor_arrow_on_line(struct grammar_Expr *);
+int ct_grammar_Expr_functor_params(struct grammar_Expr *, const char * * plist_out);
+int ct_grammar_Expr_functor_parse(struct grammar_Expr *, char * out, int cap, int * n);
+int ct_grammar_Expr_tp_atomic(struct grammar_Expr *, char * out, int cap, int * n);
+int ct_grammar_Expr_tp_type_word(struct grammar_Expr *, char * out, int cap, int * n);
+int ct_grammar_Expr_tp_fnptr(struct grammar_Expr *, char * out, int cap, int * n);
+int ct_grammar_Expr_tp_align(struct grammar_Expr *, char * out, int cap, int * n);
+int ct_grammar_Expr_tp_qualified(struct grammar_Expr *, char * out, int cap, int * np);
+int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *, char * out, int cap, int * np);
 
 #endif

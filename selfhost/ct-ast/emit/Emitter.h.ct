@@ -1073,9 +1073,9 @@ impl EmitOps for Emitter {
 
     if (g_slice_used && *g_slice_used) sw.emit_slice_helpers();
 
-        if ((self)->emit_struct_fwd() != 0) return -1;
+        if (self->emit_struct_fwd() != 0) return -1;
         if (dw.emit_trait_decls() != 0) return -1;
-        if ((self)->emit_vtable_fwd( prog) != 0) return -1;
+        if (self->emit_vtable_fwd( prog) != 0) return -1;
 
         /* Types first, then every prototype, then the globals: a file-scope
            initialiser may name a function of this unit (`int (*gp)(int) = plus;`)
@@ -1144,7 +1144,7 @@ impl EmitOps for Emitter {
                 if (self->env.plan->row_kind(r) != LPS_PROTO
                     || self->env.plan->row_unit(r) != -1
                     || self->env.plan->row_hdr(r) != 0) continue;
-                if ((self)->emit_proto( self->env.plan->row_node(r)) != 0)
+                if (self->emit_proto( self->env.plan->row_node(r)) != 0)
                     return -1;
             }
         }
@@ -1156,7 +1156,7 @@ impl EmitOps for Emitter {
             int nr = self->env.plan->row_count(), r;
             for (r = 0; r < nr; r++)
                 if (self->env.plan->row_kind(r) == LPS_SASSERT && self->env.plan->row_unit(r) == -1)
-                    if ((self)->emit_node( self->env.plan->row_node(r), 0) != 0) return -1;
+                    if (self->emit_node( self->env.plan->row_node(r), 0) != 0) return -1;
         }
 
         {
@@ -1183,7 +1183,7 @@ impl EmitOps for Emitter {
                 if (dw.emit_closures((*self->env.arena->node(fn)).text2,
                                   (*self->env.arena->node(fn)).line) != 0)
                     return -1;
-                if ((self)->emit_node( fn, 0) != 0) return -1;
+                if (self->emit_node( fn, 0) != 0) return -1;
             }
         }
         if (sw.emit_generic_defs(-1) != 0) return -1;

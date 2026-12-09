@@ -71,47 +71,49 @@ void ct_check_entry_bind(void *ty, void *mem)
 /* Start one build run: reset the own/leak ledger and the diagnostic store,
    then report the captured checkpoint.  -1 when the entry was never bound or
    when the reset left a diagnostic behind (a reset must start clean). */
-pub int ct_check_entry_reset(const struct ct_CheckOpts *opts, struct ct_CheckPoint *out);
-int ct_check_entry_reset(const struct ct_CheckOpts *opts, struct ct_CheckPoint *out)
+impl ct_CheckOpts {
+    pub int reset(struct ct_CheckPoint *out)
 {
     if (g_ce_ty == 0 || g_ce_mem == 0) return -1;
-    (g_ce_mem)->set_nowner(0);
-    (g_ce_mem)->set_leak_active(0);
-    (g_ce_mem)->set_leak_frame(-1);
-    (g_ce_mem)->set_leak_impl(0);
-    (g_ce_mem)->set_ret_owned(0);
+    g_ce_mem->set_nowner(0);
+    g_ce_mem->set_leak_active(0);
+    g_ce_mem->set_leak_frame(-1);
+    g_ce_mem->set_leak_impl(0);
+    g_ce_mem->set_ret_owned(0);
     diag::ct_diag_reset();
     if (out != 0) {
-        out->units = (opts != 0 && opts->program != 0)
-            ? opts->program->unit_table.nunits : 0;
-        out->check_mode = opts != 0 ? opts->check_mode : 0;
-        out->types_level = opts != 0 ? opts->types_level : 0;
-        out->in_builtin_layer = (g_ce_mem)->in_builtin_layer();
+        out->units = (self != 0 && self->program != 0)
+            ? self->program->unit_table.nunits : 0;
+        out->check_mode = self != 0 ? self->check_mode : 0;
+        out->types_level = self != 0 ? self->types_level : 0;
+        out->in_builtin_layer = g_ce_mem->in_builtin_layer();
         out->errors = diag::ct_diag_nsem();
         out->warnings = diag::ct_diag_nwarn();
-        out->path = (g_ce_mem)->path();
+        out->path = g_ce_mem->path();
     }
     return 0;
 }
+}
+
 
 /* -- the per-unit path / layer provenance --------------------------------- */
 
 pub void ct_check_entry_set_path(const char *path);
 void ct_check_entry_set_path(const char *path)
 {
-    if (g_ce_mem != 0) (g_ce_mem)->set_path(path);
+    if (g_ce_mem != 0) g_ce_mem->set_path(path);
 }
 
 pub int ct_check_entry_in_builtin_layer(void);
 int ct_check_entry_in_builtin_layer(void)
 {
-    return g_ce_mem != 0 ? (g_ce_mem)->in_builtin_layer() : 0;
+    return g_ce_mem != 0 ? g_ce_mem->in_builtin_layer() : 0;
 }
 
 pub void ct_check_entry_set_in_builtin_layer(int on);
 void ct_check_entry_set_in_builtin_layer(int on)
 {
-    if (g_ce_mem != 0) (g_ce_mem)->set_in_builtin_layer(on);
+    if (g_ce_mem != 0) g_ce_mem->set_in_builtin_layer(on);
 }
 
 /* -- the type queries the build plan makes --------------------------------- */

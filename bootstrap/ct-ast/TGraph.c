@@ -157,6 +157,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -373,7 +374,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -820,8 +820,8 @@ static __attribute__((unused)) int ct_tg_instances(struct tir_ct_layers * l, str
     struct symbols_StructInst * ins;
     int n;
     int i;
-    struct symbols_AdtTable * _ct_tmp267 = ct_symbols_sym_adt(sym);
-    ins = _ct_tmp267->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp267->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp276 = ct_symbols_sym_adt(sym);
+    ins = _ct_tmp276->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp276->regs->inst, (&n));
     for (i = 0; ((i < n) && ins); i++)     {
         int owner;
         int from;

@@ -7,7 +7,7 @@
  * EmitterMapText; S1a-0 C2p-8 removed their fixed 160-byte output rows);
  * REF-3 O6 moved `em_expr_num` behind the `ct_EmitExprKind` writer object, so
  * the harness enters through the exported `emit_expr` dispatcher (the same
- * path a real expression takes) after `ct_emit_writers_init` injects the
+ * path a real expression takes) after `ct_emit_Emitter_writers_init` injects the
  * writer objects; `EmitWriters.o` is linked normally.
  * `Emitter.c` is still included for `emit_g_emit` (the L0 test/unit
  * recipe). The harness only touches the two fields each helper reads
@@ -76,14 +76,14 @@ int main(void)
     }
 
     /* ---- em_expr_num: value followed by the normalised suffix ---- */
-    /* REF-3 O6: `ct_emit_writers_init` is the injection point the writer
+    /* REF-3 O6: `ct_emit_Emitter_writers_init` is the injection point the writer
        objects need; `emit_expr` then dispatches N_NUM (8, the
        `EmitWriters.h.ct` define) to the `ct_EmitExprKind` slice. */
-    ct_emit_writers_init(&em);
+    ct_emit_Emitter_writers_init(&em);
     nodes[0].kind = 8;              /* N_NUM */
     nodes[0].num = 42;
     nodes[0].text = "UL";
-    if (ct_emit_emit_expr(&em, 0) != 0) {
+    if (ct_emit_Emitter_emit_expr(&em, 0) != 0) {
         printf("  FAIL em_expr_num returned non-zero\n");
         g_failed++;
     } else {

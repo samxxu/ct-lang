@@ -3,3 +3,22 @@
 # A row exempts exactly (path, function); `ct-free: pure`/`factory` tags never
 # exempt (they are the "pure disguise" negative).  `.m.ct` units and `main.ct`
 # are exempt structurally and need no row here.
+#
+# REF-3b T4: the nine Symbols accessors are the D-045 opaque-leaf facade.
+# Their whole job is `return &self-><table>`, and the callers chain the
+# result (`sym_scope(s)->find_var(...)`).  As Ct methods the result is a
+# *temporary* and the AST path (CT_LIR=0, the TIR shadow probe) rejects
+# `sym->sym_scope()->find_var(...)` with "a method call on a temporary ...";
+# a free function result is allowed.  Keeping the ninth facade free is the
+# same narrow-face design D-045 pins at 10 header externals; converting it
+# would force ~1,500 call-site temporaries and change the public surface.
+selfhost/ct-ast/symbols/Symbols.h.ct	sym_scope	ffi	D-045 Symbols facade: callers chain the table pointer; a method receiver would be a temporary rejected by the AST path
+selfhost/ct-ast/symbols/Symbols.h.ct	sym_ctx	ffi	D-045 Symbols facade: callers chain the table pointer; a method receiver would be a temporary rejected by the AST path
+selfhost/ct-ast/symbols/Symbols.h.ct	sym_types	ffi	D-045 Symbols facade: callers chain the table pointer; a method receiver would be a temporary rejected by the AST path
+selfhost/ct-ast/symbols/Symbols.h.ct	sym_bares	ffi	D-045 Symbols facade: callers chain the table pointer; a method receiver would be a temporary rejected by the AST path
+selfhost/ct-ast/symbols/Symbols.h.ct	sym_aliases	ffi	D-045 Symbols facade: callers chain the table pointer; a method receiver would be a temporary rejected by the AST path
+selfhost/ct-ast/symbols/Symbols.h.ct	sym_imports	ffi	D-045 Symbols facade: callers chain the table pointer; a method receiver would be a temporary rejected by the AST path
+selfhost/ct-ast/symbols/Symbols.h.ct	sym_adt	ffi	D-045 Symbols facade: callers chain the table pointer; a method receiver would be a temporary rejected by the AST path
+selfhost/ct-ast/symbols/Symbols.h.ct	sym_fns	ffi	D-045 Symbols facade: callers chain the table pointer; a method receiver would be a temporary rejected by the AST path
+selfhost/ct-ast/symbols/Symbols.h.ct	sym_cnames	ffi	D-045 Symbols facade: callers chain the table pointer; a method receiver would be a temporary rejected by the AST path
+selfhost/ct-ast/symbols/Symbols.h.ct	symbols_new	ffi	D-045 Symbols host constructor: W10/W11 pin the ten-slot facade surface as free entries; the probe and the header cap read it there

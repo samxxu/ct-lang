@@ -167,6 +167,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -383,7 +384,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -692,11 +692,13 @@ struct grammar_ct_ExprChain {
     struct grammar_ct_ExprPostfix * postfix;
     const struct grammar_ExprChainOps_vtbl *__grammar_exprchainops_vptr;
 };
-int ct_grammar_expr_borrow_root(struct grammar_Expr *, int);
-void ct_grammar_expr_view_bind(struct grammar_Expr *, const char *, int);
-void ct_grammar_expr_iter_push(struct grammar_Expr *, const char *);
-void ct_grammar_expr_iter_pop(struct grammar_Expr *);
 void ct_grammar_ct_expr_bind(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-struct grammar_Expr * ct_grammar_expr_get(void);
+void ct_grammar_Expr_expr_view_bind(struct grammar_Expr *, const char * name, int init);
+void ct_grammar_Expr_expr_iter_push(struct grammar_Expr *, const char * name);
+void ct_grammar_Expr_expr_iter_pop(struct grammar_Expr *);
+int ct_grammar_Expr_expr_static_method_target(struct grammar_Expr *, const char * * seg, int nseg, const char * * ibase);
+int ct_grammar_Expr_expr_dot_call_ahead(struct grammar_Expr *);
+struct grammar_Expr * ct_grammar_Expr_get();
+int ct_grammar_Expr_expr_borrow_root(struct grammar_Expr *, int n);
 
 #endif

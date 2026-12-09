@@ -3,15 +3,3 @@
 # Only shrinks: a new free instance/factory or a new empty behaviour type is red.
 # Regenerate: python3 tools/gates/type_level_check.py --write-baseline
 # baseline: 978197834
-grammar	Stmt	host	1	0	30
-grammar	ct_ParseTrait	host	0	0	0
-grammar	ct_PsLeakHooks	host	0	0	0
-grammar	ct_PsMemProbe	host	0	0	0
-grammar	ct_PsOwnHooks	host	0	0	0
-grammar	ct_PsSem	host	1	0	0
-grammar	ct_PsTyExtra	host	0	0	0
-grammar	ct_PsTyHooks	host	0	0	0
-grammar	ct_StmtAgg	host	0	0	0
-semantics	ct_CheckOpts	value	1	0	0
-semantics	ct_CheckPoint	value	0	0	0
-symbols	Symbols	host	39	1	0

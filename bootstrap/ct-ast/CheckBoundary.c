@@ -131,6 +131,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -347,7 +348,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -416,7 +416,7 @@ int ct_build_check_boundary_reset(struct program_Program * prog, int check_mode,
     opts.program = prog;
     opts.check_mode = check_mode;
     opts.types_level = types_level;
-    if (ct_semantics_ct_check_entry_reset((&opts), (&point)) != 0)     {
+    if (ct_semantics_ct_CheckOpts_reset((&opts), (&point)) != 0)     {
         return (-1);
     }
     if (((point.errors != 0) || (point.warnings != 0)))     {

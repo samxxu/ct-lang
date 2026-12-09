@@ -130,6 +130,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -346,7 +347,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -588,6 +588,21 @@ int ct_Vec_int_push(void *self, int v) {
     d[_self->h->len] = v;
     _self->h->len = (_self->h->len + 1);
     return 1;
+}
+int ct_Vec_int_pop(void *self) {
+    struct Vec_int *_self = self;
+    int z;
+    int * d;
+    memset((&z), 0, sizeof(z));
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
+        return z;
+    }
+    _self->h->len = (_self->h->len - 1);
+    d = _self->h->data;
+    z = d[_self->h->len];
+    Vec_int__elem_retain((&z));
+    Vec_int__elem_release((&d[_self->h->len]));
+    return z;
 }
 
 int ct_Vec_int_release(void *self) {

@@ -117,7 +117,7 @@ impl Stmt {
     pub int jump_push(int brk, int cont)
 {
     if (self->jump.nbreak >= 256 || (cont >= 0 && self->jump.ncont >= 256))
-        return (self->wire.sup)->ps_fail( "loops are nested too deeply");
+        return self->wire.sup->ps_fail( "loops are nested too deeply");
     self->jump.break_base[self->jump.nbreak] = brk;
     self->jump.break_is_switch[self->jump.nbreak] = (cont < 0);
     self->slices.defer->defer_break_base[self->jump.nbreak] = self->slices.defer->ndefer_blocks;
@@ -143,7 +143,7 @@ impl Stmt {
     col = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
     if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("-")) {
         neg = 1;
-        (self->wire.sup)->ps_lex_next();
+        self->wire.sup->ps_lex_next();
         line = self->wire.stream.line();
         col = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
     }
@@ -159,7 +159,7 @@ impl Stmt {
                 "a range bound must be an integer literal (got '%s')", spell),
             ps_path());
     }
-    (self->wire.sup)->ps_lex_next();
+    self->wire.sup->ps_lex_next();
     *out = neg ? -v : v;
     return 0;
 }
@@ -177,7 +177,7 @@ impl Stmt {
                            range_element_spelling_text(type), first + 1);
         return 1;
     }
-    if ((self->wire.sup)->ps_iface_ref_type_text( type, &tr, &ip) && !ip) {
+    if (self->wire.sup->ps_iface_ref_type_text( type, &tr, &ip) && !ip) {
         if (why) *why = range_element_spelling_text(type);
         return 1;
     }
@@ -193,7 +193,7 @@ impl Stmt {
     pub int range_element_bad(const char *type, const char *dims, char *why, int cap)
 {
     const char *w = "";
-    int r = (self)->range_element_bad_text(type, dims, &w);
+    int r = self->range_element_bad_text(type, dims, &w);
     snprintf(why, (size_t)cap, "%s", w);
     return r;
 }
@@ -214,7 +214,7 @@ impl Stmt {
     sstart = self->wire.stream.tokstart();
     slstart = self->wire.stream.lstart();
     stext_ptr = self->wire.stream.text_ptr(); stext_len = self->wire.stream.text_len();
-    (self->wire.sup)->ps_lex_next();
+    self->wire.sup->ps_lex_next();
     r = 0;
     if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("(")) r = 1;
     self->wire.stream.set_pos(sp);
@@ -260,7 +260,7 @@ impl Stmt {
                                 &enc, 0, source::pos_new(0, 0)) != 0)
             return -1;
         *elem_out = source::ct_internf("struct %s", enc);
-        if (!*elem_out) return (self->wire.sup)->ps_fail( "out of memory");
+        if (!*elem_out) return self->wire.sup->ps_fail( "out of memory");
     }
     return 0;
 }
@@ -304,13 +304,13 @@ impl StmtLoop for ct_StmtLoop {
     /* Is the current token `loop` immediately followed by `(`? */
     int loop_ahead(void)
     {
-        return (self->e)->kw_paren_ahead("loop");
+        return self->e->kw_paren_ahead("loop");
     }
 
     /* Phase 27: is the current token `foreach` immediately followed by `(`? */
     int foreach_ahead(void)
     {
-        return (self->e)->kw_paren_ahead("foreach");
+        return self->e->kw_paren_ahead("foreach");
     }
 
     int parse_loop(void)
@@ -324,10 +324,10 @@ impl StmtLoop for ct_StmtLoop {
 
         line = self->e->wire.stream.line();
         col = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
-        s = (self->e->wire.sup)->ps_new_node( N_LOOP);
+        s = self->e->wire.sup->ps_new_node( N_LOOP);
         if (s < 0) return -1;
-        (self->e->wire.sup)->ps_lex_next();
-        if ((self->e->wire.sup)->ps_expect( "(") != 0) return -1;
+        self->e->wire.sup->ps_lex_next();
+        if (self->e->wire.sup->ps_expect( "(") != 0) return -1;
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(".."))
             return diag::ct_sem_error(source::pos_new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                                             "a loop range needs both bounds", ps_path());
@@ -340,7 +340,7 @@ impl StmtLoop for ct_StmtLoop {
         if (cnt < 0) return -1;
         hi = -1;
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("..")) {
-            (self->e->wire.sup)->ps_lex_next();
+            self->e->wire.sup->ps_lex_next();
             if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(")"))
                 return diag::ct_sem_error(source::pos_new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                                                 "a loop range needs both bounds", ps_path());
@@ -360,7 +360,7 @@ impl StmtLoop for ct_StmtLoop {
             return diag::ct_sem_error(source::pos_new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                                             "loop takes exactly one count; use a native for to name the counter",
                                             ps_path());
-        if ((self->e->wire.sup)->ps_expect( ")") != 0) return -1;
+        if (self->e->wire.sup->ps_expect( ")") != 0) return -1;
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{")))
             return diag::ct_sem_error(source::pos_new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                                             "loop body must be a block", ps_path());
@@ -398,13 +398,13 @@ impl StmtLoop for ct_StmtLoop {
                pointer (`expr_type` answers), but a two-dimensional one has no
                single element type and `expr_type` gives up, which used to leave
                `loop(m.cells)` completely silent. */
-            if ((self->e->wire.sup)->ps_expr_ctype_text( e, &ct) == 0 && strchr(ct, '[')) {
+            if (self->e->wire.sup->ps_expr_ctype_text( e, &ct) == 0 && strchr(ct, '[')) {
                 return diag::ct_sem_error(source::pos_new(line, col),
                     source::ct_scratch_fmt(
                          "a loop bound must be an integer (got '%s')", ct),
                     ps_path());
             }
-            if ((self->e->wire.sup)->ps_expr_type_text( e, &t) != 0) continue;
+            if (self->e->wire.sup->ps_expr_type_text( e, &t) != 0) continue;
             bare = 1;
             for (p = t; *p; p++)
                 if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
@@ -437,9 +437,9 @@ impl StmtLoop for ct_StmtLoop {
                     return -1;
             }
         }
-        if ((self->e->wire.sup)->ps_push_scope() != 0) return -1;
-        if ((self->e->wire.sup)->ps_declare_var( "i", "int") != 0) {
-            (self->e->wire.sup)->ps_pop_scope();
+        if (self->e->wire.sup->ps_push_scope() != 0) return -1;
+        if (self->e->wire.sup->ps_declare_var( "i", "int") != 0) {
+            self->e->wire.sup->ps_pop_scope();
             return -1;
         }
         /* Only `loop` inside `loop` is reported (D22-5): the inner one shadows
@@ -449,24 +449,24 @@ impl StmtLoop for ct_StmtLoop {
             if (diag::ct_loop_warn(source::pos_new(line, col),
                     "loop shadows the outer 'i'; use a native for to name the inner counter",
                     ps_path()) != 0) {
-                (self->e->wire.sup)->ps_pop_scope();
+                self->e->wire.sup->ps_pop_scope();
                 return -1;
             }
         }
         self->e->slices.loop->loop_depth = self->e->slices.loop->loop_depth + 1;
-        if ((self->e)->jump_push(ps_mem_nowner(), ps_mem_nowner()) != 0) {
+        if (self->e->jump_push(ps_mem_nowner(), ps_mem_nowner()) != 0) {
             self->e->slices.loop->loop_depth = self->e->slices.loop->loop_depth - 1;
-            (self->e->wire.sup)->ps_pop_scope();
+            self->e->wire.sup->ps_pop_scope();
             return -1;
         }
         body = self->e->parse_block();
-        (self->e)->jump_pop(1);
+        self->e->jump_pop(1);
         self->e->slices.loop->loop_depth = self->e->slices.loop->loop_depth - 1;
         if (body < 0) {
-            (self->e->wire.sup)->ps_pop_scope();
+            self->e->wire.sup->ps_pop_scope();
             return -1;
         }
-        (self->e->wire.sup)->ps_pop_scope();
+        self->e->wire.sup->ps_pop_scope();
         (*self->e->wire.arena->node(s)).a = cnt;
         (*self->e->wire.arena->node(s)).b = hi;
         (*self->e->wire.arena->node(s)).d = body;
@@ -487,10 +487,10 @@ impl StmtLoop for ct_StmtLoop {
 
         line = self->e->wire.stream.line();
         col = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
-        s = (self->e->wire.sup)->ps_new_node( N_FOREACH);
+        s = self->e->wire.sup->ps_new_node( N_FOREACH);
         if (s < 0) return -1;
-        (self->e->wire.sup)->ps_lex_next();
-        if ((self->e->wire.sup)->ps_expect( "(") != 0) return -1;
+        self->e->wire.sup->ps_lex_next();
+        if (self->e->wire.sup->ps_expect( "(") != 0) return -1;
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(")"))
             return diag::ct_sem_error(source::pos_new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                                             "foreach needs a collection expression",
@@ -503,7 +503,7 @@ impl StmtLoop for ct_StmtLoop {
             return diag::ct_sem_error(source::pos_new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                                             "foreach takes exactly one collection",
                                             ps_path());
-        if ((self->e->wire.sup)->ps_expect( ")") != 0) return -1;
+        if (self->e->wire.sup->ps_expect( ")") != 0) return -1;
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{")))
             return diag::ct_sem_error(source::pos_new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                                             "foreach body must be a block",
@@ -547,7 +547,7 @@ impl StmtLoop for ct_StmtLoop {
             }
         }
         if (aux == 1 || aux == 2) {
-            if ((self->e)->pf_foreach_container_elem(aux, inst, source::pos_new(line, col), &elem) != 0) return -1;
+            if (self->e->pf_foreach_container_elem(aux, inst, source::pos_new(line, col), &elem) != 0) return -1;
         }
         if (aux == 0) {
         struct Scope *w11_scope_74 = symbols::sym_scope(self->e->wire.sym);
@@ -613,7 +613,7 @@ impl StmtLoop for ct_StmtLoop {
         }
         /* An interface value is a (vptr, data) pair; a by-value copy would
            bypass the vptr discipline, and the element type gives no owner. */
-        if ((self->e->wire.sup)->ps_iface_ref_type_text( elem, &tr, &ip) && !ip) {
+        if (self->e->wire.sup->ps_iface_ref_type_text( elem, &tr, &ip) && !ip) {
         struct Scope *w11_scope_86 = symbols::sym_scope(self->e->wire.sym);
             return diag::ct_sem_error(source::pos_new(line, col),
                 source::ct_scratch_fmt(
@@ -621,9 +621,9 @@ impl StmtLoop for ct_StmtLoop {
                      w11_scope_86->var_at(vi)->name), ps_path());
         }
         }   /* aux == 0: the Phase 27 array path ends here */
-        if ((self->e->wire.sup)->ps_push_scope() != 0) return -1;
-        if ((self->e->wire.sup)->ps_declare_var( "item", elem) != 0) {
-            (self->e->wire.sup)->ps_pop_scope();
+        if (self->e->wire.sup->ps_push_scope() != 0) return -1;
+        if (self->e->wire.sup->ps_declare_var( "item", elem) != 0) {
+            self->e->wire.sup->ps_pop_scope();
             return -1;
         }
         /* Phase 31 S23a (L31-13): inside a container loop `item` is a borrowed
@@ -637,33 +637,33 @@ impl StmtLoop for ct_StmtLoop {
         /* D29-14: an array or `Vec` also binds the read-only index `i`. A `Map`
            binds it too, so that naming it reports L29-18 instead of an
            undeclared name; the emitter prints no `i` line for a `Map` body. */
-        if ((self->e->wire.sup)->ps_declare_var( "i", "int") != 0) {
-            (self->e->wire.sup)->ps_pop_scope();
+        if (self->e->wire.sup->ps_declare_var( "i", "int") != 0) {
+            self->e->wire.sup->ps_pop_scope();
             return -1;
         }
         if (self->e->slices.loop->foreach_depth > 0) {
             if (diag::ct_loop_warn(source::pos_new(line, col),
                     "foreach shadows the outer 'item'; use a native for to name the binding",
                     ps_path()) != 0) {
-                (self->e->wire.sup)->ps_pop_scope();
+                self->e->wire.sup->ps_pop_scope();
                 return -1;
             }
         }
         self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth + 1;
-        if ((self->e)->jump_push(ps_mem_nowner(), ps_mem_nowner()) != 0) {
+        if (self->e->jump_push(ps_mem_nowner(), ps_mem_nowner()) != 0) {
             self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth - 1;
-            (self->e->wire.sup)->ps_pop_scope();
+            self->e->wire.sup->ps_pop_scope();
             return -1;
         }
         /* Phase 31 S23b (L31-22): the body may not mutate the container it is
            iterating; the expression layer compares the receiver with this name. */
-        (self->e->wire.ex)->expr_iter_push( (*self->e->wire.arena->node(c)).text2);
+        self->e->wire.ex->expr_iter_push( (*self->e->wire.arena->node(c)).text2);
         body = self->e->parse_block();
-        (self->e->wire.ex)->expr_iter_pop();
-        (self->e)->jump_pop(1);
+        self->e->wire.ex->expr_iter_pop();
+        self->e->jump_pop(1);
         self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth - 1;
         if (body < 0) {
-            (self->e->wire.sup)->ps_pop_scope();
+            self->e->wire.sup->ps_pop_scope();
             return -1;
         }
         /* D29-14: the bindings are fixed for the whole body. Redeclaring `item`
@@ -694,24 +694,24 @@ impl StmtLoop for ct_StmtLoop {
             } else {
                 continue;
             }
-            (self->e->wire.sup)->ps_pop_scope();
+            self->e->wire.sup->ps_pop_scope();
             return diag::ct_sem_error(source::pos_new((*self->e->wire.arena->node(nd)).line, 1), msg,
                                             ps_path());
         }
-        (self->e->wire.sup)->ps_pop_scope();
+        self->e->wire.sup->ps_pop_scope();
         (*self->e->wire.arena->node(s)).text = elem;
-        if (!(*self->e->wire.arena->node(s)).text) return (self->e->wire.sup)->ps_fail( "out of memory");
+        if (!(*self->e->wire.arena->node(s)).text) return self->e->wire.sup->ps_fail( "out of memory");
         /* aux: 0 = array, 1 = Vec, 2 = Map; text2 names the container instance
            the emitter calls `len` / `get` / `entry` on. */
         (*self->e->wire.arena->node(s)).aux = aux;
         if (aux == 3) {
         struct Scope *w11_scope_89 = symbols::sym_scope(self->e->wire.sym);
                 (*self->e->wire.arena->node(s)).text2 = source::ct_intern(w11_scope_89->var_at(vi)->cname);
-                if (!(*self->e->wire.arena->node(s)).text2) return (self->e->wire.sup)->ps_fail( "out of memory");
+                if (!(*self->e->wire.arena->node(s)).text2) return self->e->wire.sup->ps_fail( "out of memory");
         }
         else {
             (*self->e->wire.arena->node(s)).text2 = source::ct_intern(aux ? iname : "");
-            if (!(*self->e->wire.arena->node(s)).text2) return (self->e->wire.sup)->ps_fail( "out of memory");
+            if (!(*self->e->wire.arena->node(s)).text2) return self->e->wire.sup->ps_fail( "out of memory");
         }
         (*self->e->wire.arena->node(s)).a = c;
         (*self->e->wire.arena->node(s)).d = body;
@@ -755,7 +755,7 @@ impl StmtLoop for ct_StmtLoop {
                     break;
                 }
             }
-            (self->e->wire.sup)->ps_lex_next();
+            self->e->wire.sup->ps_lex_next();
         }
         self->e->wire.stream.set_pos(sp);
         self->e->wire.stream.set_bol(sbol);
@@ -793,11 +793,11 @@ impl StmtLoop for ct_StmtLoop {
                 return diag::ct_sem_error(source::pos_new(line, col),
                                                 "a range initializer declares an array", ps_path());
         }
-        if ((self->e)->range_bound(&start) != 0) return -1;
+        if (self->e->range_bound(&start) != 0) return -1;
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("..")))
-            return (self->e->wire.sup)->ps_fail( "unexpected token");
-        (self->e->wire.sup)->ps_lex_next();
-        if ((self->e)->range_bound(&stop) != 0) return -1;
+            return self->e->wire.sup->ps_fail( "unexpected token");
+        self->e->wire.sup->ps_lex_next();
+        if (self->e->range_bound(&stop) != 0) return -1;
         /* L24-3: an empty initialiser list has no target meaning. The bounds
            fit `long`, so the difference is compared in unsigned arithmetic and
            a huge span can never wrap into a plausible count. */
@@ -818,7 +818,7 @@ impl StmtLoop for ct_StmtLoop {
         }
         /* L24-6: scalar elements only -- for a `Vec` the element type is the
            instance's type argument, not the container struct */
-        if ((self->e)->range_element_bad_text(is_vec ? elemtype : type,
+        if (self->e->range_element_bad_text(is_vec ? elemtype : type,
                               is_vec ? "" : (*self->e->wire.arena->node(n)).text3,
                               &why)) {
             return diag::ct_sem_error(source::pos_new(line, col),
@@ -836,9 +836,9 @@ impl StmtLoop for ct_StmtLoop {
         } else if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{")) {
             close = "}";
         } else {
-            return (self->e->wire.sup)->ps_fail( "expected '(' or '{' after the range bound");
+            return self->e->wire.sup->ps_fail( "expected '(' or '{' after the range bound");
         }
-        (self->e->wire.sup)->ps_lex_next();
+        self->e->wire.sup->ps_lex_next();
         save_dollar = self->e->wire.ex->slices.types->dollar_ok;
         {
             int save_range = self->e->wire.ex->slices.types->range_ctx;
@@ -849,8 +849,8 @@ impl StmtLoop for ct_StmtLoop {
         }
         self->e->wire.ex->slices.types->dollar_ok = save_dollar;
         if (elem < 0) return -1;
-        if ((self->e->wire.sup)->ps_expect( close) != 0) return -1;
-        e = (self->e->wire.sup)->ps_new_node( N_INIT_RANGE);
+        if (self->e->wire.sup->ps_expect( close) != 0) return -1;
+        e = self->e->wire.sup->ps_new_node( N_INIT_RANGE);
         if (e < 0) return -1;
         /* One element subtree, however many elements: the node count does not
            grow with `count`, which is what makes the 1024 cap safe (D24-10). */
@@ -862,9 +862,9 @@ impl StmtLoop for ct_StmtLoop {
             /* non-empty `text2` is the emitter's marker for the literal +
                constructor form */
             (*self->e->wire.arena->node(e)).text = source::ct_intern(elemtype);
-            if (!(*self->e->wire.arena->node(e)).text) return (self->e->wire.sup)->ps_fail( "out of memory");
+            if (!(*self->e->wire.arena->node(e)).text) return self->e->wire.sup->ps_fail( "out of memory");
             (*self->e->wire.arena->node(e)).text2 = source::ct_intern(iname);
-            if (!(*self->e->wire.arena->node(e)).text2) return (self->e->wire.sup)->ps_fail( "out of memory");
+            if (!(*self->e->wire.arena->node(e)).text2) return self->e->wire.sup->ps_fail( "out of memory");
         }
         return e;
     }

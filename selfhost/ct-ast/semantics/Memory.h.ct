@@ -179,7 +179,7 @@ impl Memory {
         zero = (*self->arena->node(d)).a >= 0
                && (*self->arena->node((*self->arena->node(d)).a)).kind == N_NUM
                && (*self->arena->node((*self->arena->node(d)).a)).num == 0;
-        if (!(self)->expr_alloc((*self->arena->node(d)).a)
+        if (!self->expr_alloc((*self->arena->node(d)).a)
             && !(si >= 0 && self->own_factory_ok((*self->arena->node(d)).a, si))
             && !zero) {
             if (si >= 0)
@@ -471,7 +471,7 @@ impl MemoryOps for Memory {
 
         e = (*self->arena->node(n)).a;
         if (e < 0) return 0;
-        heap = (self)->expr_alloc(e);
+        heap = self->expr_alloc(e);
         call_owned = 0;
         si = -1;
         {
@@ -491,7 +491,7 @@ impl MemoryOps for Memory {
                 struct FnRegistry *w11_fns_114 = symbols::sym_fns(self->sym);
                     int fi = w11_fns_114->find_func((*self->arena->node(e)).text2);
                     if (fi >= 0 && w11_fns_114->fn_at(fi)->ret_owned)
-                        call_owned = (self)->ret_same_struct(w11_fns_114->fn_at(fi)->ret, si);
+                        call_owned = self->ret_same_struct(w11_fns_114->fn_at(fi)->ret, si);
                 }
             }
         }

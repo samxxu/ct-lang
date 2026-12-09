@@ -114,28 +114,83 @@ namespace grammar;
    carried no state; the role's state belongs to the companion and
    the shared host, not to a second namespace type. */
 
-pub int map_fold_num(struct Stmt *self, int n, long *out);
 
-pub int map_fold_num(struct Stmt *self, int n, long *out)
+
+/* REF-3b: `Stmt` behaviour on its own type. */
+impl Stmt {
+    pub int ensure_label_capacity(int need)
+{
+    int cap;
+    struct LabelRow *grown;
+
+    if (need <= self->slices.control->labelcap) return 0;
+    cap = self->slices.control->labelcap > 0 ? self->slices.control->labelcap : MAX_LABELS;
+    while (cap < need && cap < CAP_LIMIT) cap *= 2;
+    if (cap > CAP_LIMIT) cap = CAP_LIMIT;
+    if (need > cap) return self->wire.sup->ps_fail( "out of memory");
+    grown = (struct LabelRow *)realloc(self->slices.control->labels, (size_t)cap * sizeof(*grown));
+    if (!grown) return self->wire.sup->ps_fail( "out of memory");
+    memset(grown + self->slices.control->labelcap, 0, (size_t)(cap - self->slices.control->labelcap) * sizeof(*grown));
+    self->slices.control->labels = grown;
+    self->slices.control->labelcap = cap;
+    return 0;
+}
+    pub int ensure_goto_capacity(int need)
+{
+    int cap;
+    struct LabelRow *grown;
+
+    if (need <= self->slices.control->gotocap) return 0;
+    cap = self->slices.control->gotocap > 0 ? self->slices.control->gotocap : MAX_LABELS;
+    while (cap < need && cap < CAP_LIMIT) cap *= 2;
+    if (cap > CAP_LIMIT) cap = CAP_LIMIT;
+    if (need > cap) return self->wire.sup->ps_fail( "out of memory");
+    grown = (struct LabelRow *)realloc(self->slices.control->gotos, (size_t)cap * sizeof(*grown));
+    if (!grown) return self->wire.sup->ps_fail( "out of memory");
+    memset(grown + self->slices.control->gotocap, 0, (size_t)(cap - self->slices.control->gotocap) * sizeof(*grown));
+    self->slices.control->gotos = grown;
+    self->slices.control->gotocap = cap;
+    return 0;
+}
+}
+
+
+
+
+
+
+/* R3-3: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_StmtSwitch g_stmt_switch;
+
+pub struct ct_StmtSwitch *stmt_switch_host(void);
+struct ct_StmtSwitch *stmt_switch_host(void)
+{
+    return &g_stmt_switch;
+}
+
+impl StmtSwitch for ct_StmtSwitch {
+    int map_fold_num(int n, long *out)
 {
     struct Node *nd;
     long a, b;
 
     if (n < 0) return 0;
-    nd = self->wire.arena->node(n);
+    nd = self->e->wire.arena->node(n);
     if (nd->kind == N_NUM) {
         *out = nd->num;
         return 1;
     }
     if (nd->kind == N_UNARY) {
-        if (!map_fold_num(self, nd->a, &a)) return 0;
+        if (!self->map_fold_num( nd->a, &a)) return 0;
         if (nd->aux == 1) { *out = -a; return 1; }
         if (nd->aux == 2) { *out = !a; return 1; }
         if (nd->aux == 3) { *out = ~a; return 1; }
         return 0;
     }
     if (nd->kind != N_BIN) return 0;
-    if (!map_fold_num(self, nd->a, &a) || !map_fold_num(self, nd->b, &b)) return 0;
+    if (!self->map_fold_num( nd->a, &a) || !self->map_fold_num( nd->b, &b)) return 0;
     if (a < -1099511627776L || a > 1099511627776L) return 0;   /* 2^40 */
     if (b < -1099511627776L || b > 1099511627776L) return 0;
     switch (nd->aux) {
@@ -165,85 +220,30 @@ pub int map_fold_num(struct Stmt *self, int n, long *out)
     return 1;
 }
 
-/* REF-3b: `Stmt` behaviour on its own type. */
-impl Stmt {
-    pub int ensure_label_capacity(int need)
-{
-    int cap;
-    struct LabelRow *grown;
-
-    if (need <= self->slices.control->labelcap) return 0;
-    cap = self->slices.control->labelcap > 0 ? self->slices.control->labelcap : MAX_LABELS;
-    while (cap < need && cap < CAP_LIMIT) cap *= 2;
-    if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-    if (need > cap) return (self->wire.sup)->ps_fail( "out of memory");
-    grown = (struct LabelRow *)realloc(self->slices.control->labels, (size_t)cap * sizeof(*grown));
-    if (!grown) return (self->wire.sup)->ps_fail( "out of memory");
-    memset(grown + self->slices.control->labelcap, 0, (size_t)(cap - self->slices.control->labelcap) * sizeof(*grown));
-    self->slices.control->labels = grown;
-    self->slices.control->labelcap = cap;
-    return 0;
-}
-    pub int ensure_goto_capacity(int need)
-{
-    int cap;
-    struct LabelRow *grown;
-
-    if (need <= self->slices.control->gotocap) return 0;
-    cap = self->slices.control->gotocap > 0 ? self->slices.control->gotocap : MAX_LABELS;
-    while (cap < need && cap < CAP_LIMIT) cap *= 2;
-    if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-    if (need > cap) return (self->wire.sup)->ps_fail( "out of memory");
-    grown = (struct LabelRow *)realloc(self->slices.control->gotos, (size_t)cap * sizeof(*grown));
-    if (!grown) return (self->wire.sup)->ps_fail( "out of memory");
-    memset(grown + self->slices.control->gotocap, 0, (size_t)(cap - self->slices.control->gotocap) * sizeof(*grown));
-    self->slices.control->gotos = grown;
-    self->slices.control->gotocap = cap;
-    return 0;
-}
-}
-
-
-
-
-
-
-/* R3-3: the one host instance. File scope so the emitter writes the
-   trait vptr initialisers into the static initialiser once the family's
-   methods move onto this record. */
-static struct ct_StmtSwitch g_stmt_switch;
-
-pub struct ct_StmtSwitch *stmt_switch_host(void);
-struct ct_StmtSwitch *stmt_switch_host(void)
-{
-    return &g_stmt_switch;
-}
-
-impl StmtSwitch for ct_StmtSwitch {
     int parse_switch_body(void)
     {
         int blk, s, tail;
         (void)self->e;
 
-        if ((self->e->wire.sup)->ps_expect( "{") != 0) return -1;
-        if ((self->e->wire.sup)->ps_push_scope() != 0) return -1;
-        blk = (self->e->wire.sup)->ps_new_node( N_BLOCK);
+        if (self->e->wire.sup->ps_expect( "{") != 0) return -1;
+        if (self->e->wire.sup->ps_push_scope() != 0) return -1;
+        blk = self->e->wire.sup->ps_new_node( N_BLOCK);
         if (blk < 0) {
-            (self->e->wire.sup)->ps_pop_scope();
+            self->e->wire.sup->ps_pop_scope();
             return -1;
         }
         /* `own` is refused inside a switch, so the only `own` a `break` can meet
            are none: the baseline is the body's own scope, and this entry is what
            stops a `case … break` from releasing an enclosing loop's object. */
-        if ((self->e)->jump_push(ps_mem_own_base(symbols::sym_scope(self->e->wire.sym)->nscope - 1), -1) != 0) {
-            (self->e->wire.sup)->ps_pop_scope();
+        if (self->e->jump_push(ps_mem_own_base(symbols::sym_scope(self->e->wire.sym)->nscope - 1), -1) != 0) {
+            self->e->wire.sup->ps_pop_scope();
             return -1;
         }
         /* Push the switch body's defer entry *after* the jump baseline: a
            `break` must run this body's defers, just like a loop body's. */
         if (self->e->slices.defer->ndefer_blocks >= 256) {
-            (self->e->wire.sup)->ps_pop_scope();
-            return (self->e->wire.sup)->ps_fail( "blocks are nested too deeply");
+            self->e->wire.sup->ps_pop_scope();
+            return self->e->wire.sup->ps_fail( "blocks are nested too deeply");
         }
         self->e->slices.defer->defer_head[self->e->slices.defer->ndefer_blocks] = -1;
         self->e->slices.defer->defer_tail[self->e->slices.defer->ndefer_blocks] = -1;
@@ -271,10 +271,10 @@ impl StmtSwitch for ct_StmtSwitch {
                     && (*self->e->wire.arena->node(s)).aux == 0) {
                     long lo = 0;
                     long hi = 0;
-                    if (map_fold_num(self->e, (*self->e->wire.arena->node(s)).b, &lo)) {
+                    if (self->map_fold_num( (*self->e->wire.arena->node(s)).b, &lo)) {
                         hi = lo;
                         if ((*self->e->wire.arena->node(s)).c >= 0
-                            && !map_fold_num(self->e, (*self->e->wire.arena->node(s)).c, &hi))
+                            && !self->map_fold_num( (*self->e->wire.arena->node(s)).c, &hi))
                             lo = hi + 1;
                         if (lo <= hi) {
                             int ci;
@@ -297,8 +297,8 @@ impl StmtSwitch for ct_StmtSwitch {
                 s = self->e->parse_stmt();
             if (s < 0) {
                 self->e->slices.switch_->switch_depth = self->e->slices.switch_->switch_depth - 1;
-                (self->e)->jump_pop(0);
-                (self->e->wire.sup)->ps_pop_scope();
+                self->e->jump_pop(0);
+                self->e->wire.sup->ps_pop_scope();
                 return -1;
             }
             if (tail < 0) (*self->e->wire.arena->node(blk)).a = s;
@@ -308,17 +308,17 @@ impl StmtSwitch for ct_StmtSwitch {
         }
         if (self->e->slices.defer->defer_flush_block(blk, &tail) != 0) {
             self->e->slices.switch_->switch_depth = self->e->slices.switch_->switch_depth - 1;
-            (self->e)->jump_pop(0);
-            (self->e->wire.sup)->ps_pop_scope();
+            self->e->jump_pop(0);
+            self->e->wire.sup->ps_pop_scope();
             return -1;
         }
         self->e->slices.switch_->switch_depth = self->e->slices.switch_->switch_depth - 1;
-        (self->e)->jump_pop(0);
-        if ((self->e->wire.sup)->ps_expect( "}") != 0) {
-            (self->e->wire.sup)->ps_pop_scope();
+        self->e->jump_pop(0);
+        if (self->e->wire.sup->ps_expect( "}") != 0) {
+            self->e->wire.sup->ps_pop_scope();
             return -1;
         }
-        (self->e->wire.sup)->ps_pop_scope();
+        self->e->wire.sup->ps_pop_scope();
         (void)self->e->slices.defer->defer_mark_block();
         self->e->slices.defer->ndefer_blocks = self->e->slices.defer->ndefer_blocks - 1;
         return blk;
@@ -330,19 +330,19 @@ impl StmtSwitch for ct_StmtSwitch {
         (void)self->e;
 
         if (self->e->slices.defer->in_defer)
-            return (self->e->wire.sup)->ps_fail( "a defer block cannot declare a label");
-        s = (self->e->wire.sup)->ps_new_node( N_CASE);
+            return self->e->wire.sup->ps_fail( "a defer block cannot declare a label");
+        s = self->e->wire.sup->ps_new_node( N_CASE);
         if (s < 0) return -1;
         is_def = self->e->wire.stream.tok_is("default");
         (*self->e->wire.arena->node(s)).aux = is_def;
-        (self->e->wire.sup)->ps_lex_next();
+        self->e->wire.sup->ps_lex_next();
         if (!is_def) {
             val = self->e->slices.switch_->parse_case_value();
             if (val < 0) return -1;
             (*self->e->wire.arena->node(s)).b = val;
             (*self->e->wire.arena->node(s)).c = self->e->slices.switch_->case_hi;
         }
-        if ((self->e->wire.sup)->ps_expect( ":") != 0) return -1;
+        if (self->e->wire.sup->ps_expect( ":") != 0) return -1;
         head = -1;
         tail = -1;
         while (self->e->wire.stream.peek() != T_EOF && !(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("}"))
@@ -352,7 +352,7 @@ impl StmtSwitch for ct_StmtSwitch {
                && !self->e->slices.switch_->label_ahead()) {
             if (self->e->is_decl_start()
                 || (self->e->wire.stream.peek() == T_ID && self->e->wire.stream.tok_is("static")))
-                return (self->e->wire.sup)->ps_fail( "a declaration cannot follow a case label; wrap it in a block");
+                return self->e->wire.sup->ps_fail( "a declaration cannot follow a case label; wrap it in a block");
             c = self->e->parse_stmt();
             if (c < 0) return -1;
             if (tail < 0) head = c;
@@ -362,7 +362,7 @@ impl StmtSwitch for ct_StmtSwitch {
         if (head < 0
             && (self->e->wire.stream.peek() == T_EOF
                 || (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("}"))))
-            return (self->e->wire.sup)->ps_fail( "a case label needs a statement");
+            return self->e->wire.sup->ps_fail( "a case label needs a statement");
         (*self->e->wire.arena->node(s)).a = head;
         return s;
     }
@@ -377,16 +377,16 @@ impl StmtSwitch for ct_StmtSwitch {
         if (e < 0) return -1;
         if (!self->e->wire.ex->slices.static_type->const_ok(e) && (*self->e->wire.arena->node(e)).kind != N_VAR
             && (*self->e->wire.arena->node(e)).kind != N_RAW)
-            return (self->e->wire.sup)->ps_fail( "a case label must be an integer constant");
+            return self->e->wire.sup->ps_fail( "a case label must be an integer constant");
         /* `case <low> ... <high>:` -- a GNU / C23 range. Both ends follow the
            same constant rule, and the high end waits in `case_hi`. */
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("..."))) return e;
-        (self->e->wire.sup)->ps_lex_next();
+        self->e->wire.sup->ps_lex_next();
         hi = self->e->wire.ex->parse_expr();
         if (hi < 0) return -1;
         if (!self->e->wire.ex->slices.static_type->const_ok(hi) && (*self->e->wire.arena->node(hi)).kind != N_VAR
             && (*self->e->wire.arena->node(hi)).kind != N_RAW)
-            return (self->e->wire.sup)->ps_fail( "a case label must be an integer constant");
+            return self->e->wire.sup->ps_fail( "a case label must be an integer constant");
         self->e->slices.switch_->case_hi = hi;
         return e;
     }
@@ -408,7 +408,7 @@ impl StmtSwitch for ct_StmtSwitch {
         sstart = self->e->wire.stream.tokstart();
         slstart = self->e->wire.stream.lstart();
         stext_ptr = self->e->wire.stream.text_ptr(); stext_len = self->e->wire.stream.text_len();
-        (self->e->wire.sup)->ps_lex_next();
+        self->e->wire.sup->ps_lex_next();
         r = 0;
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(":")) r = 1;
         self->e->wire.stream.set_pos(sp);
@@ -440,20 +440,20 @@ impl StmtSwitch for ct_StmtSwitch {
         (void)self->e;
 
         if (self->e->slices.defer->in_defer)
-            return (self->e->wire.sup)->ps_fail( "a defer block cannot declare a label");
+            return self->e->wire.sup->ps_fail( "a defer block cannot declare a label");
         line = self->e->wire.stream.line();
         /* S1a-0 C2p-7: the label name is a pool text, so a 2000-byte `goto`
            target and its definition are spelled whole (the old 160-byte row
            cut both consistently, which compiled but named another label). */
         name = source::ct_intern_len(self->e->wire.stream.text_ptr(),
                                             self->e->wire.stream.text_len());
-        if (!name) return (self->e->wire.sup)->ps_fail( "out of memory");
-        if ((self->e)->ensure_label_capacity(self->e->slices.control->nlabels + 1) != 0) return -1;
+        if (!name) return self->e->wire.sup->ps_fail( "out of memory");
+        if (self->e->ensure_label_capacity(self->e->slices.control->nlabels + 1) != 0) return -1;
         if (self->e->slices.switch_->label_find(name) >= 0) {
-            return (self->e->wire.sup)->ps_fail( source::ct_scratch_fmt(
+            return self->e->wire.sup->ps_fail( source::ct_scratch_fmt(
                 "duplicate label '%s'", name));
         }
-        s = (self->e->wire.sup)->ps_new_node( N_LABEL);
+        s = self->e->wire.sup->ps_new_node( N_LABEL);
         if (s < 0) return -1;
         self->e->slices.control->labels[self->e->slices.control->nlabels].name = name;
         self->e->slices.control->labels[self->e->slices.control->nlabels].line = line;
@@ -464,9 +464,9 @@ impl StmtSwitch for ct_StmtSwitch {
         }
         self->e->slices.control->nlabels = self->e->slices.control->nlabels + 1;
         (*self->e->wire.arena->node(s)).text2 = source::ct_intern(name);
-        if (!(*self->e->wire.arena->node(s)).text2) return (self->e->wire.sup)->ps_fail( "out of memory");
-        (self->e->wire.sup)->ps_lex_next();
-        if ((self->e->wire.sup)->ps_expect( ":") != 0) return -1;
+        if (!(*self->e->wire.arena->node(s)).text2) return self->e->wire.sup->ps_fail( "out of memory");
+        self->e->wire.sup->ps_lex_next();
+        if (self->e->wire.sup->ps_expect( ":") != 0) return -1;
         head = -1;
         tail = -1;
         while (self->e->wire.stream.peek() != T_EOF && !(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("}"))
@@ -476,14 +476,14 @@ impl StmtSwitch for ct_StmtSwitch {
                && !(head >= 0 && self->e->slices.switch_->label_ahead())) {
             if (self->e->is_decl_start()
                 || (self->e->wire.stream.peek() == T_ID && self->e->wire.stream.tok_is("static")))
-                return (self->e->wire.sup)->ps_fail( "a declaration cannot follow a label; wrap it in a block");
+                return self->e->wire.sup->ps_fail( "a declaration cannot follow a label; wrap it in a block");
             c = self->e->parse_stmt();
             if (c < 0) return -1;
             if (tail < 0) head = c;
             else (*self->e->wire.arena->node(tail)).next = c;
             tail = c;
         }
-        if (head < 0) return (self->e->wire.sup)->ps_fail( "a label needs a statement");
+        if (head < 0) return self->e->wire.sup->ps_fail( "a label needs a statement");
         (*self->e->wire.arena->node(s)).a = head;
         return s;
     }
@@ -500,18 +500,18 @@ impl StmtSwitch for ct_StmtSwitch {
         if (self->e->slices.defer->in_defer)
             return diag::ct_sem_error(source::pos_new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                 "a defer block cannot transfer control", ps_path());
-        s = (self->e->wire.sup)->ps_new_node( N_GOTO);
+        s = self->e->wire.sup->ps_new_node( N_GOTO);
         if (s < 0) return -1;
-        (self->e->wire.sup)->ps_lex_next();
-        if (self->e->wire.stream.peek() != T_ID) return (self->e->wire.sup)->ps_fail( "expected a label name");
-        if ((self->e)->ensure_goto_capacity(self->e->slices.control->ngotos + 1) != 0) return -1;
+        self->e->wire.sup->ps_lex_next();
+        if (self->e->wire.stream.peek() != T_ID) return self->e->wire.sup->ps_fail( "expected a label name");
+        if (self->e->ensure_goto_capacity(self->e->slices.control->ngotos + 1) != 0) return -1;
         name = source::ct_intern_len(self->e->wire.stream.text_ptr(),
                                             self->e->wire.stream.text_len());
-        if (!name) return (self->e->wire.sup)->ps_fail( "out of memory");
+        if (!name) return self->e->wire.sup->ps_fail( "out of memory");
         (*self->e->wire.arena->node(s)).text2 = name;
-        if (!(*self->e->wire.arena->node(s)).text2) return (self->e->wire.sup)->ps_fail( "out of memory");
+        if (!(*self->e->wire.arena->node(s)).text2) return self->e->wire.sup->ps_fail( "out of memory");
         self->e->slices.control->gotos[self->e->slices.control->ngotos].name = name;
-        if (!self->e->slices.control->gotos[self->e->slices.control->ngotos].name) return (self->e->wire.sup)->ps_fail( "out of memory");
+        if (!self->e->slices.control->gotos[self->e->slices.control->ngotos].name) return self->e->wire.sup->ps_fail( "out of memory");
         self->e->slices.control->gotos[self->e->slices.control->ngotos].line = (*self->e->wire.arena->node(s)).line;
         self->e->slices.control->gotos[self->e->slices.control->ngotos].depth = self->e->slices.defer->ndefer_blocks;
         for (i = 0; i < self->e->slices.defer->ndefer_blocks; i++) {
@@ -519,8 +519,8 @@ impl StmtSwitch for ct_StmtSwitch {
             self->e->slices.control->gotos[self->e->slices.control->ngotos].has[i] = 0;
         }
         self->e->slices.control->ngotos = self->e->slices.control->ngotos + 1;
-        (self->e->wire.sup)->ps_lex_next();
-        if ((self->e->wire.sup)->ps_expect( ";") != 0) return -1;
+        self->e->wire.sup->ps_lex_next();
+        if (self->e->wire.sup->ps_expect( ";") != 0) return -1;
         return s;
     }
 }

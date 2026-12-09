@@ -218,6 +218,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -434,7 +435,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -516,7 +516,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_del_take(void *self, cons
     if (_self->e->slices.uninit->ndel < 64)     {
         _self->e->slices.uninit->del_names[_self->e->slices.uninit->ndel] = ct_source_ct_intern(name);
         if ((!_self->e->slices.uninit->del_names[_self->e->slices.uninit->ndel]))         {
-            return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
+            return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
         _self->e->slices.uninit->ndel = (_self->e->slices.uninit->ndel + 1);
     }
@@ -570,7 +570,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_add(void *self, int whi
     if ((*count) < 48)     {
         names[(*count)] = ct_source_ct_intern(s);
         if ((!names[(*count)]))         {
-            return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
+            return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
         (*count) = ((*count) + 1);
     }

@@ -359,5 +359,5 @@ void ct_parse_entry_bind(void *mem, void *ty)
     g_sem.probe = &g_probe;
     g_sem.ty = &g_ty;
     g_sem.extra = &g_extra;
-    grammar::ps_bind_sem(&g_sem);
+    ct_PsSem::bind(&g_sem);
 }

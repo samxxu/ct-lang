@@ -106,12 +106,12 @@ grammar	ct_ParserScratch	row
 grammar	ct_ParserWire	row
 grammar	ct_PsDiag	row
 grammar	ct_PsFlags	row
-grammar	ct_PsLeakHooks	host
-grammar	ct_PsMemProbe	host
-grammar	ct_PsOwnHooks	host
+grammar	ct_PsLeakHooks	row
+grammar	ct_PsMemProbe	row
+grammar	ct_PsOwnHooks	row
 grammar	ct_PsSem	host
-grammar	ct_PsTyExtra	host
-grammar	ct_PsTyHooks	host
+grammar	ct_PsTyExtra	row
+grammar	ct_PsTyHooks	row
 grammar	ct_PsWire	row
 grammar	ct_StmtControl	row
 grammar	ct_StmtDecl	row
@@ -183,7 +183,7 @@ semantics	TypeCheck	row
 semantics	TypeInfer	row
 semantics	TypeInitRewrite	row
 semantics	ct_CheckOpts	value
-semantics	ct_CheckPoint	value
+semantics	ct_CheckPoint	row
 semantics	ct_LeakState	row
 semantics	ct_OwnHost	row
 semantics	ct_OwnTable	row

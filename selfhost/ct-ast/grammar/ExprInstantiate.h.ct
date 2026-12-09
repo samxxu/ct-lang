@@ -174,10 +174,10 @@ impl ExprInstantiate for ct_ExprInstantiate {
         if (w11_types_75->ensure_ginst_capacity(symbols::sym_fns(self->e->wire.sym)->nginsts + 1) != 0) return -1;
         struct FnRegistry *w11_fns_76 = symbols::sym_fns(self->e->wire.sym);
         if (w11_fns_76->ensure_fn_capacity(symbols::sym_fns(self->e->wire.sym)->nfunc + 1) != 0)
-            return (self->e->wire.sup)->ps_fail( source::ct_scratch_fmt(
+            return self->e->wire.sup->ps_fail( source::ct_scratch_fmt(
                 "too many functions (limit %d, whole program)", CAP_LIMIT));
         tmpl = w11_fns_76->fn_at(gfi);
-        if (!tmpl) return (self->e->wire.sup)->ps_fail( "function table out of range");
+        if (!tmpl) return self->e->wire.sup->ps_fail( "function table out of range");
         /* `<name>__ct<N>`; a user function may already hold the spelling, so a
            numeric suffix is retried a bounded number of times (R6). Another
            unit's static instance is not a collision in this unit's C file. */
@@ -187,7 +187,7 @@ impl ExprInstantiate for ct_ExprInstantiate {
                 cname = source::ct_internf("%s__ct%d", tmpl->cname, seq);
             else
                 cname = source::ct_internf("%s__ct%d_%d", tmpl->cname, seq, suffix);
-            if (!cname) return (self->e->wire.sup)->ps_fail( "out of memory");
+            if (!cname) return self->e->wire.sup->ps_fail( "out of memory");
             struct FnRegistry *w11_fns_78 = symbols::sym_fns(self->e->wire.sym);
             fi = w11_fns_78->find_func(cname);
             taken = (fi >= 0);
@@ -196,7 +196,7 @@ impl ExprInstantiate for ct_ExprInstantiate {
                     && symbols::sym_fns(self->e->wire.sym)->ginsts[i].owner != self->e->modes.cur_unit)
                     taken = 0;
         }
-        if (taken) return (self->e->wire.sup)->ps_fail( "cannot name a generic instance uniquely");
+        if (taken) return self->e->wire.sup->ps_fail( "cannot name a generic instance uniquely");
         ni = symbols::sym_fns(self->e->wire.sym)->nfunc;
         symbols::sym_fns(self->e->wire.sym)->nfunc++;
         /* S8b R5: the row clone copies the scalars and deep-copies the
@@ -205,30 +205,30 @@ impl ExprInstantiate for ct_ExprInstantiate {
            growing a row's parameter block never moves the function table. */
         if (w11_fns_76->fn_copy_row(ni, gfi) != 0) return -1;
         inst = w11_fns_76->fn_at(ni);
-        if (!inst) return (self->e->wire.sup)->ps_fail( "function table out of range");
+        if (!inst) return self->e->wire.sup->ps_fail( "function table out of range");
         inst->cname = cname;
         inst->name = inst->cname;
         inst->is_static = 1;
         inst->is_pub = 0;
         inst->ntparams = 0;
         inst->tparam = source::ct_intern("");
-        if (!inst->tparam) return (self->e->wire.sup)->ps_fail( "out of memory");
+        if (!inst->tparam) return self->e->wire.sup->ps_fail( "out of memory");
         /* S1a-0 C2p-6: the return type is substituted with the pool-text form.
            The old fixed 160-byte copy failed for a 2000-byte argument and the
            row kept the template's `T`, which then leaked into the emitted
            prototype as an unknown type. */
         itxt = symbols::ct_generic_subst_text(tmpl->ret, tmpl->tparam, targ);
-        if (!itxt) return (self->e->wire.sup)->ps_fail( "out of memory");
+        if (!itxt) return self->e->wire.sup->ps_fail( "out of memory");
         inst->ret = itxt;
         for (k = 0; k < tmpl->nparams; k++) {
         struct FnRegistry *w11_fns_81 = symbols::sym_fns(self->e->wire.sym);
             const char *sub = symbols::ct_generic_subst_text(
                                   w11_fns_81->fn_ptype(gfi, k), tmpl->tparam, targ);
-            if (!sub) return (self->e->wire.sup)->ps_fail( "out of memory");
+            if (!sub) return self->e->wire.sup->ps_fail( "out of memory");
             struct CNameTable *w11_cnames_269 = symbols::sym_cnames(self->e->wire.sym);
             if (w11_fns_81->fn_set_param(ni, k, sub, w11_fns_81->fn_pdim(gfi, k),
                                         w11_fns_81->fn_pann(gfi, k)) != 0)
-                return (self->e->wire.sup)->ps_fail( w11_cnames_269->last_error());
+                return self->e->wire.sup->ps_fail( w11_cnames_269->last_error());
         }
         inst->nparams = tmpl->nparams;
         i = symbols::sym_fns(self->e->wire.sym)->nginsts;
@@ -236,7 +236,7 @@ impl ExprInstantiate for ct_ExprInstantiate {
         symbols::sym_fns(self->e->wire.sym)->ginsts[i].row = ni;
         symbols::sym_fns(self->e->wire.sym)->ginsts[i].owner = self->e->modes.cur_unit;
         symbols::sym_fns(self->e->wire.sym)->ginsts[i].targ = source::ct_intern(targ);
-        if (!symbols::sym_fns(self->e->wire.sym)->ginsts[i].targ) return (self->e->wire.sup)->ps_fail( "out of memory");
+        if (!symbols::sym_fns(self->e->wire.sym)->ginsts[i].targ) return self->e->wire.sup->ps_fail( "out of memory");
         symbols::sym_fns(self->e->wire.sym)->ginsts[i].cname = inst->cname;
         symbols::sym_fns(self->e->wire.sym)->ginsts[i].line = srcpos.line;
         symbols::sym_fns(self->e->wire.sym)->ginsts[i].col = srcpos.col;
@@ -391,7 +391,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
 
         tps = symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpls(&tn);
         if (!tps || container_tmpl < 0) return 0;
-        if ((self->e->wire.sup)->ps_iface_ref_type_text( ctype, &tr, &ip)) {
+        if (self->e->wire.sup->ps_iface_ref_type_text( ctype, &tr, &ip)) {
         struct AliasTable *w11_aliases_115 = symbols::sym_aliases(self->e->wire.sym)->table;
         
             ti = w11_aliases_115->find_trait(tr);
@@ -452,7 +452,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
 
         ti2 = symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpl_find(tname, self->e->modes.cur_unit);
         tp = symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpls(&tn);
-        if (!tp || ti2 < 0) return (self->e->wire.sup)->ps_fail( "internal: template row vanished");
+        if (!tp || ti2 < 0) return self->e->wire.sup->ps_fail( "internal: template row vanished");
         nt2 = tp[ti2].ntparams;
         if (nargs != nt2) {
             char msg[MAX_TEXT * 2];
@@ -461,7 +461,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
                          ? "generic ADT '%s' takes %d type arguments, %d given"
                          : "generic struct '%s' takes %d type arguments, %d given",
                      tname, nt2, nargs);
-            return (self->e->wire.sup)->ps_fail( msg);
+            return self->e->wire.sup->ps_fail( msg);
         }
         /* PH-81 S1a: `Box<T>` is an owning slot, so T may not be a borrowed
            view (`Str` / `U16Str` / a slice). The struct-declaration layer
@@ -473,7 +473,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
                 || strcmp(c0, "struct U16Str") == 0 || strcmp(c0, "U16Str") == 0
                 || strcmp(c0, "struct _ct_slice") == 0
                 || strstr(c0, "[]") != 0)
-                return (self->e->wire.sup)->ps_fail(
+                return self->e->wire.sup->ps_fail(
                     "a borrowed view cannot be boxed; Box<T> owns its payload (use String for an owning string)");
         }
         /* L29-13 (Phase 31 O1 partial unfreeze): interface values
@@ -482,13 +482,13 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
         if (strcmp(tname, "Vec") == 0 || strcmp(tname, "Map") == 0) {
             for (pi2 = 0; pi2 < nargs; pi2++)
                 if (self->e->slices.instantiate->container_vptr_type(cargs[pi2], 0))
-                    return (self->e->wire.sup)->ps_fail(
+                    return self->e->wire.sup->ps_fail(
                         "interface and vptr-bearing values cannot be stored in a container");
             /* L31-1: an interface pointer has no boxing path into the slot; the
                value form (`Vec<Show>`) is what the user wants. */
             for (pi2 = 0; pi2 < nargs; pi2++)
                 if (self->e->slices.instantiate->container_iface_ptr(cargs[pi2]))
-                    return (self->e->wire.sup)->ps_fail(
+                    return self->e->wire.sup->ps_fail(
                         "a container of interface pointers is not supported; store the interface value itself");
         }
         /* v1-PH-2 S6b: the shadow row's encoded base keeps its instances off
@@ -496,7 +496,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
         enc = symbols::ct_inst_encode_text(
                   (tp[ti2].shadow && tp[ti2].cbase) ? tp[ti2].cbase : tname,
                   nargs, args);
-        if (!enc) return (self->e->wire.sup)->ps_fail( "out of memory");
+        if (!enc) return self->e->wire.sup->ps_fail( "out of memory");
         /* S20b follow-up: the encoded tag is a C struct name, so it may not
            name a struct the user declared. Without this the two definitions
            collide and only cc notices, after the layouts have been merged. */
@@ -504,7 +504,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
         struct AdtTable *w11_adt_117 = symbols::sym_adt(self->e->wire.sym);
             int cx = w11_adt_117->find_struct(enc);
             if (cx >= 0 && !w11_adt_117->struct_at(cx)->is_inst) {
-                return (self->e->wire.sup)->ps_fail( source::ct_internf(
+                return self->e->wire.sup->ps_fail( source::ct_internf(
                          "the instance name '%s' collides with a declared struct", enc));
             }
         }
@@ -512,10 +512,10 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
         k = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_add(enc, tname, nargs, args, cargs,
                                        self->e->modes.cur_unit, carried2, srcpos);
         if (k == -2) {
-            return (self->e->wire.sup)->ps_fail( source::ct_internf(
+            return self->e->wire.sup->ps_fail( source::ct_internf(
                      "two type arguments encode to the same C name '%s'", enc));
         }
-        if (k < 0) return (self->e->wire.sup)->ps_fail( "out of memory");
+        if (k < 0) return self->e->wire.sup->ps_fail( "out of memory");
         /* v1-PH-2 S6: a generic ADT instance is a concrete ADT row carrying the
            substituted payloads. Creating it here means the matcher, the
            constructor and the layout writer see one ordinary ADT; the struct
@@ -537,7 +537,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
                     for (ak = 0; ak < nt2; ak++) {
                         sub = symbols::ct_generic_subst_text(
                                   sub, tp[ti2].tparam[ak], cargs[ak]);
-                        if (!sub) return (self->e->wire.sup)->ps_fail( "out of memory");
+                        if (!sub) return self->e->wire.sup->ps_fail( "out of memory");
                     }
                     if (sub && strchr(sub, '<')) {
                         if (self->e->slices.instantiate->inst_register_nested(sub, depth + 1) != 0)
@@ -548,13 +548,13 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
                 }
             }
             if (symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adt_inst_add(tp[ti2].adt, enc, nargs, cargs) < 0)
-                return (self->e->wire.sup)->ps_fail( source::ct_internf(
+                return self->e->wire.sup->ps_fail( source::ct_internf(
                          "cannot instantiate generic ADT '%s'", tname));
         }
         struct AdtTable *w11_adt_119 = symbols::sym_adt(self->e->wire.sym);
         si2 = w11_adt_119->add_struct_inst(enc);
         struct CNameTable *w11_cnames_270 = symbols::sym_cnames(self->e->wire.sym);
-        if (si2 < 0) return (self->e->wire.sup)->ps_fail( w11_cnames_270->last_error());
+        if (si2 < 0) return self->e->wire.sup->ps_fail( w11_cnames_270->last_error());
         if (w11_adt_119->struct_at(si2)->nfields == 0) {
         struct AdtTable *w11_adt_121 = symbols::sym_adt(self->e->wire.sym);
             if (w11_adt_121->ensure_struct_field_capacity(si2, tp[ti2].nfields) != 0)
@@ -566,7 +566,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
                 for (pi2 = 0; pi2 < nt2; pi2++) {
                     sub2 = symbols::ct_generic_subst_text(
                                sub2, tp[ti2].tparam[pi2], cargs[pi2]);
-                    if (!sub2) return (self->e->wire.sup)->ps_fail( "out of memory");
+                    if (!sub2) return self->e->wire.sup->ps_fail( "out of memory");
                 }
                 struct AdtTable *w11_adt_122 = symbols::sym_adt(self->e->wire.sym);
                 w11_adt_122->struct_field_at(si2, fi2)->name =
@@ -607,7 +607,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
                     /* Phase 35 S5a: `use Iter<T>` becomes the instance row this
                        struct's argument names (`Iter_int`). */
                     char *cuse = source::ct_scratch_alloc(TEXT_LIMIT);
-                    if (!cuse) return (self->e->wire.sup)->ps_fail( "out of memory");
+                    if (!cuse) return self->e->wire.sup->ps_fail( "out of memory");
                     if (is_builtin) {
                     struct AdtTable *w11_adt_136 = symbols::sym_adt(self->e->wire.sym);
                         if (strcmp(im3[ii3].use, "Drop") == 0)
@@ -617,13 +617,13 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
                     } else if (w11_aliases_135->impl_use_concrete(im3[ii3].use,
                             nargs, args, cargs, self->e->modes.cur_unit,
                             cuse, TEXT_LIMIT) != 0) {
-                        return (self->e->wire.sup)->ps_fail( "type is too long");
+                        return self->e->wire.sup->ps_fail( "type is too long");
                     } else {
-                        (self->e->wire.sup)->ps_adopt_use( enc, cuse);
+                        self->e->wire.sup->ps_adopt_use( enc, cuse);
                     }
                 }
         }
-        if ((self->e->wire.sup)->ps_add_type( enc, 1) != 0) return -1;
+        if (self->e->wire.sup->ps_add_type( enc, 1) != 0) return -1;
         *enc_out = enc;
         /* H-A (Phase 31): `Map` keeps its entries behind `h->data`, so the
            `MapEntry<K, V>` instance is no longer implied by an `entries`
@@ -633,7 +633,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
         if (strcmp(tname, "Map") == 0 && nt2 > 1) {
             const char *esub = source::ct_internf("struct MapEntry<%s, %s> *",
                                                          cargs[0], cargs[1]);
-            if (!esub) return (self->e->wire.sup)->ps_fail( "out of memory");
+            if (!esub) return self->e->wire.sup->ps_fail( "out of memory");
             if (self->e->slices.instantiate->inst_register_nested(esub, depth + 1) != 0) return -1;
         }
         return 0;
@@ -662,7 +662,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
            resolves it once the outer instance binds. */
         bad = 0;
         for (k = 0; k < nargs; k++)
-            if ((self->e)->expr_generic_param( args[k])) bad = 1;
+            if (self->e->expr_generic_param( args[k])) bad = 1;
         if (bad) return 0;
         for (k = 0; k < nargs; k++)
             if (self->e->slices.instantiate->inst_register_nested(args[k], depth + 1) != 0) return -1;
@@ -825,7 +825,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
         ssuf_ptr = self->e->wire.stream.suffix_ptr(); ssuf_len = self->e->wire.stream.suffix_len();
         depth = 0;
         r = 0;
-        (self->e->wire.sup)->ps_lex_next();          /* the template name */
+        self->e->wire.sup->ps_lex_next();          /* the template name */
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("<"))) {
             self->e->wire.stream.set_pos(sp);
             self->e->wire.stream.set_bol(sbol);
@@ -841,7 +841,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
             self->e->wire.stream.set_toksuffix_ptr(ssuf_ptr); self->e->wire.stream.set_toksuffix_len(ssuf_len);
             return 0;
         }
-        (self->e->wire.sup)->ps_lex_next();          /* the `<` */
+        self->e->wire.sup->ps_lex_next();          /* the `<` */
         depth = 1;
         while (self->e->wire.stream.peek() != T_EOF) {
             if (self->e->wire.stream.peek() == T_PUNCT) {
@@ -850,13 +850,13 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
                 } else if (self->e->wire.stream.tok_is(">") && depth > 0) {
                     depth--;
                     if (depth == 0) {
-                        (self->e->wire.sup)->ps_lex_next();
+                        self->e->wire.sup->ps_lex_next();
                         break;
                     }
                 } else if (self->e->wire.stream.tok_is(">>") && depth > 1) {
                     depth -= 2;
                     if (depth == 0) {
-                        (self->e->wire.sup)->ps_lex_next();
+                        self->e->wire.sup->ps_lex_next();
                         break;
                     }
                 } else if (self->e->wire.stream.tok_is(";") || self->e->wire.stream.tok_is("{")
@@ -865,7 +865,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
                     break;
                 }
             }
-            (self->e->wire.sup)->ps_lex_next();
+            self->e->wire.sup->ps_lex_next();
         }
         /* S4a (v1-PH-5): answer 2 for the removed `.name(` spelling so the
            caller can report the migration hint instead of "undeclared
@@ -874,9 +874,9 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
             && (self->e->wire.stream.tok_is("::")
                 || self->e->wire.stream.tok_is("."))) {
             int is_dot = self->e->wire.stream.tok_is(".");
-            (self->e->wire.sup)->ps_lex_next();
+            self->e->wire.sup->ps_lex_next();
             if (self->e->wire.stream.peek() == T_ID) {
-                (self->e->wire.sup)->ps_lex_next();
+                self->e->wire.sup->ps_lex_next();
                 if (self->e->wire.stream.peek() == T_PUNCT
                     && self->e->wire.stream.tok_is("(")) r = is_dot ? 2 : 1;
             }

@@ -217,6 +217,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -433,7 +434,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -587,12 +587,12 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_func_end(void *self) {
     int ld;
     (void)(_self->e);
     if ((_self->e->slices.control->f_string_local && (_self->e->slices.control->ngotos > 0)))     {
-        return ct_grammar_ps_fail_at(_self->e->wire.sup, _self->e->slices.control->gotos[0].line, "a goto cannot cross an owning String scope; restructure the code or release() explicitly");
+        return ct_grammar_ParseSupport_ps_fail_at(_self->e->wire.sup, _self->e->slices.control->gotos[0].line, "a goto cannot cross an owning String scope; restructure the code or release() explicitly");
     }
     for (i = 0; i < _self->e->slices.control->ngotos; i++)     {
         int li = _self->e->slices.switch_->__grammar_stmtswitch_vptr->label_find(_self->e->slices.switch_, _self->e->slices.control->gotos[i].name);
         if (li < 0)         {
-            return ct_grammar_ps_fail_at(_self->e->wire.sup, _self->e->slices.control->gotos[i].line, ct_source_ct_scratch_fmt("label '%s' is not defined", _self->e->slices.control->gotos[i].name));
+            return ct_grammar_ParseSupport_ps_fail_at(_self->e->wire.sup, _self->e->slices.control->gotos[i].line, ct_source_ct_scratch_fmt("label '%s' is not defined", _self->e->slices.control->gotos[i].name));
         }
         gd = _self->e->slices.control->gotos[i].depth;
         ld = _self->e->slices.control->labels[li].depth;
@@ -609,7 +609,7 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_func_end(void *self) {
                         has_err = _self->e->slices.defer->defer_block_err[b];
                     }
                 }
-                return ct_grammar_ps_fail_at(_self->e->wire.sup, _self->e->slices.control->gotos[i].line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
+                return ct_grammar_ParseSupport_ps_fail_at(_self->e->wire.sup, _self->e->slices.control->gotos[i].line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
             }
         }
         for (j = k; j < ld; j++)         {
@@ -621,7 +621,7 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_func_end(void *self) {
                         has_err = _self->e->slices.defer->defer_block_err[b];
                     }
                 }
-                return ct_grammar_ps_fail_at(_self->e->wire.sup, _self->e->slices.control->gotos[i].line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
+                return ct_grammar_ParseSupport_ps_fail_at(_self->e->wire.sup, _self->e->slices.control->gotos[i].line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
             }
         }
     }

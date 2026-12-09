@@ -154,7 +154,7 @@ pub int argtype_mismatch_text( int args, int fi, int ti, int mi, const char **ou
         if (!skip) {
             const char *itr = "";
             int iip = 0;
-            if ((self->wire.sup)->ps_iface_ref_type_text( ft, &itr, &iip)) skip = 1;
+            if (self->wire.sup->ps_iface_ref_type_text( ft, &itr, &iip)) skip = 1;
         }
         if (!skip && (*self->wire.arena->node(cur)).kind == N_CAST) skip = 1;
         /* a closure actual fills `(fn, env)`: its own type is not a value
@@ -165,7 +165,7 @@ pub int argtype_mismatch_text( int args, int fi, int ti, int mi, const char **ou
         if (!skip && (*self->wire.arena->node(cur)).kind == N_NUM
             && (*self->wire.arena->node(cur)).num == 0
             && strchr(ft, '*')) skip = 1;
-        if (!skip && (self->wire.sup)->ps_expr_ctype_text( cur, &at) != 0) skip = 1;
+        if (!skip && self->wire.sup->ps_expr_ctype_text( cur, &at) != 0) skip = 1;
         if (!skip && strchr(at, '[')) skip = 1;   /* a decayed array */
         if (!skip) {
             int fdp = 0, adp = 0;
@@ -231,9 +231,9 @@ impl ExprCallCheck for ct_ExprCallCheck {
     int arity_check(struct Pos srcpos, const char *callee, int got, int want)
     {
         if (got == want) return 0;
-        if ((self->e->wire.sup)->ps_arity_warn( srcpos, callee,
+        if (self->e->wire.sup->ps_arity_warn( srcpos, callee,
                 source::ct_scratch_fmt("takes %d argument(s), %d given", want, got)) != 0)
-            return (self->e->wire.sup)->ps_fail( "too many warnings");
+            return self->e->wire.sup->ps_fail( "too many warnings");
         return 0;
     }
 
@@ -255,7 +255,7 @@ impl ExprCallCheck for ct_ExprCallCheck {
     int argtype_mismatch(int args, int fi, int ti, int mi, char *msg, int cap)
     {
         const char *m = "";
-        int r = (self->e)->argtype_mismatch_text( args, fi, ti, mi, &m);
+        int r = self->e->argtype_mismatch_text( args, fi, ti, mi, &m);
         if (msg) snprintf(msg, (size_t)cap, "%s", m);
         return r;
     }
@@ -265,7 +265,7 @@ impl ExprCallCheck for ct_ExprCallCheck {
         const char *msg = "";
         int r;
 
-        r = (self->e)->argtype_mismatch_text( args, fi, ti, mi, &msg);
+        r = self->e->argtype_mismatch_text( args, fi, ti, mi, &msg);
         if (r == 2) {
             /* LANG-14: a struct on either side cannot be converted by C, so
                this is a hard error with the same wording the static-recipe
@@ -277,8 +277,8 @@ impl ExprCallCheck for ct_ExprCallCheck {
                 ps_path());
         }
         if (r == 1) {
-            if ((self->e->wire.sup)->ps_type_warn( srcpos, callee, msg) != 0)
-                return (self->e->wire.sup)->ps_fail( "too many warnings");
+            if (self->e->wire.sup->ps_type_warn( srcpos, callee, msg) != 0)
+                return self->e->wire.sup->ps_fail( "too many warnings");
         }
         return 0;
     }
@@ -287,7 +287,7 @@ impl ExprCallCheck for ct_ExprCallCheck {
     {
         const char *msg = "";
 
-        if (!(self->e)->argtype_mismatch_text( args, -1, ti, mi, &msg))
+        if (!self->e->argtype_mismatch_text( args, -1, ti, mi, &msg))
             return 0;
         /* SH-115: hard at every level -- the recipe may splice the actual into
            the generated call and cc will not necessarily reject it. */
@@ -303,12 +303,12 @@ impl ExprCallCheck for ct_ExprCallCheck {
         if (*self->e->tables.ncalls >= *self->e->tables.callcap) {
             int cap;
             struct Call *grown;
-            if (*self->e->tables.ncalls >= CAP_LIMIT) return (self->e->wire.sup)->ps_fail( "out of memory");
+            if (*self->e->tables.ncalls >= CAP_LIMIT) return self->e->wire.sup->ps_fail( "out of memory");
             cap = *self->e->tables.callcap > 0 ? *self->e->tables.callcap : MAX_CALLS;
             while (cap <= *self->e->tables.ncalls && cap < CAP_LIMIT) cap *= 2;
             if (cap > CAP_LIMIT) cap = CAP_LIMIT;
             grown = (struct Call *)realloc(*self->e->tables.calls, (size_t)cap * sizeof(*grown));
-            if (!grown) return (self->e->wire.sup)->ps_fail( "out of memory");
+            if (!grown) return self->e->wire.sup->ps_fail( "out of memory");
             memset(grown + *self->e->tables.callcap, 0,
                    (size_t)(cap - *self->e->tables.callcap) * sizeof(*grown));
             *self->e->tables.calls = grown;
@@ -317,10 +317,10 @@ impl ExprCallCheck for ct_ExprCallCheck {
         (*self->e->tables.calls)[*self->e->tables.ncalls].caller =
             source::ct_intern(*self->e->tables.cur_func);
         if (!(*self->e->tables.calls)[*self->e->tables.ncalls].caller)
-            return (self->e->wire.sup)->ps_fail( "out of memory");
+            return self->e->wire.sup->ps_fail( "out of memory");
         (*self->e->tables.calls)[*self->e->tables.ncalls].callee = source::ct_intern(callee);
         if (!(*self->e->tables.calls)[*self->e->tables.ncalls].callee)
-            return (self->e->wire.sup)->ps_fail( "out of memory");
+            return self->e->wire.sup->ps_fail( "out of memory");
         (*self->e->tables.calls)[*self->e->tables.ncalls].line = line;
         (*self->e->tables.ncalls)++;
         return 0;
@@ -353,7 +353,7 @@ impl ExprRecvMut for ct_ExprCallCheck {
         snprintf(msg, sizeof msg, "'%s' writes its receiver, but the receiver is %s",
                  method, why == 1 ? "a literal" : "a top-level const value");
         if (diag::ct_recv_warn(srcpos, method, msg, ps_path()) != 0)
-            return (self->e->wire.sup)->ps_fail( "too many warnings");
+            return self->e->wire.sup->ps_fail( "too many warnings");
         return 0;
     }
 }
@@ -362,7 +362,7 @@ impl ExprRecvMut for ct_ExprCallCheck {
 impl ExprBinding for ct_ExprCallCheck {
     int binding_convert(int expr, const char *target, struct Pos srcpos)
     {
-        return (self->e)->bind_conv_site( expr, target, srcpos);
+        return self->e->bind_conv_site( expr, target, srcpos);
     }
 }
 

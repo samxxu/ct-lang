@@ -159,6 +159,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -375,7 +376,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -425,12 +425,12 @@ struct cli_Command;
 struct cli_Driver;
 extern const struct grammar_ExprClosure_vtbl ct_grammar_ct_ExprClosure_grammar_ExprClosure_vtable;
 
-int ct_grammar_closure_walk(struct grammar_Expr *, int, int, int);
-int ct_grammar_closure_walk_shadow(struct grammar_Expr *, int, int);
-int ct_grammar_closure_walk_mutate(struct grammar_Expr *, int, int);
-int ct_grammar_closure_capture_error(struct grammar_Expr *, int, const char *);
-int ct_grammar_closure_copy(struct grammar_Expr *, const char * *, const char *, const char *);
-int ct_grammar_closure_capture_add(struct grammar_Expr *, int, int, int);
 struct grammar_ct_ExprClosure * ct_grammar_expr_closure_host(void);
+int ct_grammar_Expr_closure_capture_error(struct grammar_Expr *, int line, const char * msg);
+int ct_grammar_Expr_closure_copy(struct grammar_Expr *, const char * * dst, const char * src, const char * what);
+int ct_grammar_Expr_closure_capture_add(struct grammar_Expr *, int ci, int vi, int line);
+int ct_grammar_Expr_closure_walk(struct grammar_Expr *, int ci, int n, int pstart);
+int ct_grammar_Expr_closure_walk_shadow(struct grammar_Expr *, int ci, int n);
+int ct_grammar_Expr_closure_walk_mutate(struct grammar_Expr *, int ci, int n);
 
 #endif

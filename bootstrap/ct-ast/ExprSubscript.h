@@ -152,6 +152,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -368,7 +369,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -419,5 +419,17 @@ struct cli_Driver;
 extern const struct grammar_ExprSubscript_vtbl ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_vtable;
 
 struct grammar_ct_ExprSubscript * ct_grammar_expr_subscript_host(void);
+int ct_grammar_Expr_ci_param_count(struct grammar_Expr *, int m);
+const char * ct_grammar_Expr_ci_subst_type(struct grammar_Expr *, const char * bty, int row, const char * type);
+const char * ct_grammar_Expr_ci_param_type(struct grammar_Expr *, const char * bty, int m, int row, int pi);
+int ct_grammar_Expr_ci_is_private(struct grammar_Expr *, int m, int inode);
+int ct_grammar_Expr_ci_collect(struct grammar_Expr *, const char * bty, const char * name, int * om, int * orow, int * onode, int cap);
+int ct_grammar_Expr_ci_probe(struct grammar_Expr *, const char * bty, const char * name, int want, int idx_node, int writable, int * out_m, int * out_row, int * out_node);
+const char * ct_grammar_Expr_ci_signature_text(struct grammar_Expr *, const char * bty, int m, int row);
+const char * ct_grammar_Expr_ci_candidates_text(struct grammar_Expr *, const char * bty, const char * name, int want, int only_matching, int idx_node);
+int ct_grammar_Expr_ci_emit_failure(struct grammar_Expr *, int code, const char * bty, const char * name, int want, int writable, int idx_node, struct source_Pos srcpos);
+int ct_grammar_Expr_ckf_is_adt(struct grammar_Expr *, const char * base);
+int ct_grammar_Expr_ckf_receiver_ok(struct grammar_Expr *, int n);
+const char * ct_grammar_Expr_ckf_candidates_text(struct grammar_Expr *, int si);
 
 #endif

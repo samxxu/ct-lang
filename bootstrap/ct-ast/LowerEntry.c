@@ -138,6 +138,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -354,7 +355,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -449,24 +449,24 @@ void ct_lir_ct_lower_entry_report_printed(void) {
 }
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:87 */
 void ct_lir_ct_lower_entry_plan_reset(void) {
-    struct lir_LModulePlan * _ct_tmp339 = ct_lir_lmod_plan_get();
-    _ct_tmp339->__lir_lmoduleplanops_vptr->shell_reset(_ct_tmp339);
+    struct lir_LModulePlan * _ct_tmp348 = ct_lir_lmod_plan_get();
+    _ct_tmp348->__lir_lmoduleplanops_vptr->shell_reset(_ct_tmp348);
     ct_lir_lmod_spell_reset();
 }
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:94 */
 void ct_lir_ct_lower_entry_plan_set_live(int * live, int n) {
-    struct lir_LModulePlan * _ct_tmp340 = ct_lir_lmod_plan_get();
-    _ct_tmp340->__lir_lmoduleplanops_vptr->set_live(_ct_tmp340, live, n);
+    struct lir_LModulePlan * _ct_tmp349 = ct_lir_lmod_plan_get();
+    _ct_tmp349->__lir_lmoduleplanops_vptr->set_live(_ct_tmp349, live, n);
 }
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:100 */
 void ct_lir_ct_lower_entry_plan_set_builtin_headers(int * bunit, const char * * bhead, int n) {
-    struct lir_LModulePlan * _ct_tmp341 = ct_lir_lmod_plan_get();
-    _ct_tmp341->__lir_lmoduleplanops_vptr->set_builtin_headers(_ct_tmp341, bunit, bhead, n);
+    struct lir_LModulePlan * _ct_tmp350 = ct_lir_lmod_plan_get();
+    _ct_tmp350->__lir_lmoduleplanops_vptr->set_builtin_headers(_ct_tmp350, bunit, bhead, n);
 }
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:106 */
 void ct_lir_ct_lower_entry_plan_set_abi(int root, int * exports, int n) {
-    struct lir_LModulePlan * _ct_tmp342 = ct_lir_lmod_plan_get();
-    _ct_tmp342->__lir_lmoduleplanops_vptr->set_abi(_ct_tmp342, root, exports, n);
+    struct lir_LModulePlan * _ct_tmp351 = ct_lir_lmod_plan_get();
+    _ct_tmp351->__lir_lmoduleplanops_vptr->set_abi(_ct_tmp351, root, exports, n);
 }
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:117 */
 int ct_lir_ct_lower_entry_tir_shadow_on(void) {

@@ -154,6 +154,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -370,7 +371,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -482,8 +482,8 @@ void ct_grammar_parse_entry_init(void) {
     grammar_g_pe_arena = ct_ast_Arena_get();
     grammar_g_pe_lex = ct_lex_Lexer_get();
     grammar_g_pe_stream = ct_lex_TokenStream_new(grammar_g_pe_lex);
-    grammar_g_pe_parse = ct_grammar_parse_get();
-    grammar_g_pe_sup = ct_grammar_parse_support_get();
+    grammar_g_pe_parse = ct_grammar_Parser_get();
+    grammar_g_pe_sup = ct_grammar_ParseSupport_get();
     grammar_g_pe_inited = 1;
 }
 /* selfhost/ct-ast/grammar/ParseUnit.h.ct:111 */
@@ -785,8 +785,8 @@ int ct_grammar_parse_entry_dep_exports(struct program_Program * prog, int u) {
                 struct symbols_Adt * adts;
                 int nadts;
                 int adi;
-                struct symbols_AdtTable * _ct_tmp265 = ct_symbols_sym_adt(grammar_g_pe_sym);
-                adts = _ct_tmp265->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp265->regs->adt, (&nadts));
+                struct symbols_AdtTable * _ct_tmp274 = ct_symbols_sym_adt(grammar_g_pe_sym);
+                adts = _ct_tmp274->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp274->regs->adt, (&nadts));
                 adi = ((int)((*ct_ast_Arena_node(grammar_g_pe_arena, gn)).num) - 1);
                 struct symbols_BareTable * w11_bares_19 = ct_symbols_sym_bares(grammar_g_pe_sym);
                 struct symbols_CNameTable * w11_cnames_196 = ct_symbols_sym_cnames(grammar_g_pe_sym);
@@ -966,14 +966,14 @@ int ct_grammar_parse_unit(const char * path, const struct grammar_ct_ParseUnitOp
     un->node_start = ct_ast_Arena_nnode(grammar_g_pe_arena);
     oc0 = ct_ast_calltemps_noutconv();
     at0 = ct_ast_calltemps_nargtemp();
-    ct_grammar_ps_set_builtin_map_used(grammar_g_pe_sup, 0);
-    ct_grammar_ps_set_has_stmt_expr(grammar_g_pe_sup, 0);
-    ct_grammar_ps_set_has_agginit(grammar_g_pe_sup, 0);
+    ct_grammar_ParseSupport_ps_set_builtin_map_used(grammar_g_pe_sup, 0);
+    ct_grammar_ParseSupport_ps_set_has_stmt_expr(grammar_g_pe_sup, 0);
+    ct_grammar_ParseSupport_ps_set_has_agginit(grammar_g_pe_sup, 0);
     un->builtin_map_used = 0;
     un->prog = ct_grammar_ct_parse_program();
-    un->builtin_map_used = ct_grammar_ps_builtin_map_used(grammar_g_pe_sup);
-    un->has_stmt_expr = ct_grammar_ps_has_stmt_expr(grammar_g_pe_sup);
-    un->has_agginit = ct_grammar_ps_has_agginit(grammar_g_pe_sup);
+    un->builtin_map_used = ct_grammar_ParseSupport_ps_builtin_map_used(grammar_g_pe_sup);
+    un->has_stmt_expr = ct_grammar_ParseSupport_ps_has_stmt_expr(grammar_g_pe_sup);
+    un->has_agginit = ct_grammar_ParseSupport_ps_has_agginit(grammar_g_pe_sup);
     un->has_outconv = ((ct_ast_calltemps_noutconv() > oc0) ? 1 : 0);
     un->has_argtemp = ((ct_ast_calltemps_nargtemp() > at0) ? 1 : 0);
     for (nn = un->node_start; nn < ct_ast_Arena_nnode(grammar_g_pe_arena); nn++)     {
@@ -1021,7 +1021,7 @@ int ct_grammar_parse_entry_mem2_finish(struct program_Program * out_program, int
 int ct_grammar_parse_entry_elem_foreign(const char * type, int tmpl) {
     struct grammar_Expr * ex;
     ct_grammar_parse_entry_init();
-    ex = ct_grammar_expr_get();
+    ex = ct_grammar_Expr_get();
     return ex->slices.instantiate->__grammar_exprinstantiatecallops_vptr->container_elem_foreign(ex->slices.instantiate, type, tmpl);
 }
 /* selfhost/ct-ast/grammar/ParseUnit.h.ct:704 */
@@ -1038,8 +1038,8 @@ void ct_grammar_parse_entry_set_builtin_tmpl_hi(int hi) {
 int ct_grammar_parse_entry_builtin_tmpl_hi(void) {
     int n;
     ct_grammar_parse_entry_init();
-    struct symbols_AdtTable * _ct_tmp266 = ct_symbols_sym_adt(grammar_g_pe_sym);
-    _ct_tmp266->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp266->regs->tmpl, (&n));
+    struct symbols_AdtTable * _ct_tmp275 = ct_symbols_sym_adt(grammar_g_pe_sym);
+    _ct_tmp275->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp275->regs->tmpl, (&n));
     return n;
 }
 /* selfhost/ct-ast/grammar/ParseUnit.h.ct:728 */

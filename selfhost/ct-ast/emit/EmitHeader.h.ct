@@ -314,9 +314,9 @@ pub int write_model( const char *dest, int prog){
         nrows = lir::lmod_map_plan_count();
         fputs("{\n  \"schema\": \"ct.model\",\n  \"schema_version\": 1,\n", f);
         fputs("  \"compiler\": \"ct v", f);
-        (self)->emit_json_str( f, self->env.version);
+        self->emit_json_str( f, self->env.version);
         fputs("\",\n  \"file\": \"", f);
-        (self)->emit_json_str( f, path);
+        self->emit_json_str( f, path);
         fputs("\",\n  \"structs\": [", f);
 
         first = 1;
@@ -328,9 +328,9 @@ pub int write_model( const char *dest, int prog){
             fputs("{\"kind\":\"", f);
             fputs(r->b ? "union" : "struct", f);
             fputs("\",\"name\":\"", f);
-            (self)->emit_json_str( f, r->t1);
+            self->emit_json_str( f, r->t1);
             fputs("\",\"file\":\"", f);
-            (self)->emit_json_str( f, path);
+            self->emit_json_str( f, path);
             fprintf(f, "\",\"line\":%d,\"fields\":[", r->line);
             for (j = 0; j < nrows; j++) {
                 struct LMapRow *c = lir::lmod_map_plan_row(j);
@@ -338,11 +338,11 @@ pub int write_model( const char *dest, int prog){
                 if (!ffirst) fputc(',', f);
                 ffirst = 0;
                 fputs("{\"name\":\"", f);
-                (self)->emit_json_str( f, c->t1);
+                self->emit_json_str( f, c->t1);
                 fputs("\",\"type\":\"", f);
-                (self)->emit_json_str( f, c->t2);
+                self->emit_json_str( f, c->t2);
                 fputs("\",\"visibility\":\"unknown\",\"loc\":{\"file\":\"", f);
-                (self)->emit_json_str( f, path);
+                self->emit_json_str( f, path);
                 fprintf(f, "\",\"line\":%d,\"col\":%d}}", c->a, c->b);
             }
             fputs("]}", f);
@@ -356,9 +356,9 @@ pub int write_model( const char *dest, int prog){
             if (!r || r->kind != LMP_MENUM) continue;
             if (!first) fputc(',', f);
             fputs("{\"kind\":\"enum\",\"name\":\"", f);
-            (self)->emit_json_str( f, r->t1);
+            self->emit_json_str( f, r->t1);
             fputs("\",\"file\":\"", f);
-            (self)->emit_json_str( f, path);
+            self->emit_json_str( f, path);
             fprintf(f, "\",\"line\":%d,\"members\":[", r->line);
             for (j = 0; j < nrows; j++) {
                 struct LMapRow *c = lir::lmod_map_plan_row(j);
@@ -366,7 +366,7 @@ pub int write_model( const char *dest, int prog){
                 if (!ffirst) fputc(',', f);
                 ffirst = 0;
                 fputs("{\"name\":\"", f);
-                (self)->emit_json_str( f, c->t1);
+                self->emit_json_str( f, c->t1);
                 fprintf(f, "\",\"value\":%d}", c->a);
             }
             fputs("]}", f);
@@ -380,11 +380,11 @@ pub int write_model( const char *dest, int prog){
             if (!r || r->kind != LMP_MFUNC) continue;
             if (!first) fputc(',', f);
             fputs("{\"name\":\"", f);
-            (self)->emit_json_str( f, r->t1);
+            self->emit_json_str( f, r->t1);
             fputs("\",\"cname\":\"", f);
-            (self)->emit_json_str( f, r->t2);
+            self->emit_json_str( f, r->t2);
             fputs("\",\"visibility\":\"unknown\",\"returns\":\"", f);
-            (self)->emit_json_str( f, r->t3);
+            self->emit_json_str( f, r->t3);
             fprintf(f, "\",\"line\":%d,\"params\":[", r->line);
             for (j = 0; j < nrows; j++) {
                 struct LMapRow *c = lir::lmod_map_plan_row(j);
@@ -392,7 +392,7 @@ pub int write_model( const char *dest, int prog){
                 if (!ffirst) fputc(',', f);
                 ffirst = 0;
                 fputs("{\"type\":\"", f);
-                (self)->emit_json_str( f, c->t1);
+                self->emit_json_str( f, c->t1);
                 fputs("\"}", f);
             }
             fputs("]}", f);
@@ -424,7 +424,7 @@ pub int write_map( const char *dest, int prog, int u){
         fputs("{\n", f);
         fprintf(f, "  \"compiler\": \"ct v%s\",\n", self->env.version);
         fputs("  \"file\": \"", f);
-        (self)->emit_json_str( f, path);
+        self->emit_json_str( f, path);
         fputs("\",\n", f);
 
         fputs("  \"traits\": [", f);
@@ -435,11 +435,11 @@ pub int write_map( const char *dest, int prog, int u){
             if (!r || r->kind != LMP_TRAIT || r->unit != u) continue;
             if (!first) fputc(',', f);
             fputs("{\"name\":\"", f);
-            (self)->emit_json_str( f, r->t1);
+            self->emit_json_str( f, r->t1);
             fputs("\",\"cname\":\"", f);
-            (self)->emit_json_str( f, r->t2);
+            self->emit_json_str( f, r->t2);
             fputs("\",\"file\":\"", f);
-            (self)->emit_json_str( f, path);
+            self->emit_json_str( f, path);
             fprintf(f, "\",\"line\":%d,\"methods\":[", r->line);
             for (j = 0; j < nrows; j++) {
                 struct LMapRow *c = lir::lmod_map_plan_row(j);
@@ -447,9 +447,9 @@ pub int write_map( const char *dest, int prog, int u){
                 if (!mfirst) fputc(',', f);
                 mfirst = 0;
                 fputs("{\"name\":\"", f);
-                (self)->emit_json_str( f, c->t1);
+                self->emit_json_str( f, c->t1);
                 fputs("\",\"ret\":\"", f);
-                (self)->emit_json_str( f, c->t2);
+                self->emit_json_str( f, c->t2);
                 fprintf(f, "\",\"params\":%d}", c->a);
             }
             fputs("]}", f);
@@ -465,11 +465,11 @@ pub int write_map( const char *dest, int prog, int u){
             if (!r || r->kind != LMP_STRUCT || r->unit != u) continue;
             if (!first) fputc(',', f);
             fputs("{\"name\":\"", f);
-            (self)->emit_json_str( f, r->t1);
+            self->emit_json_str( f, r->t1);
             fputs("\",\"cname\":\"", f);
-            (self)->emit_json_str( f, r->t2);
+            self->emit_json_str( f, r->t2);
             fputs("\",\"file\":\"", f);
-            (self)->emit_json_str( f, path);
+            self->emit_json_str( f, path);
             fprintf(f, "\",\"line\":%d,\"uses\":[", r->line);
             for (j = 0; j < nrows; j++) {
                 struct LMapRow *c = lir::lmod_map_plan_row(j);
@@ -477,7 +477,7 @@ pub int write_map( const char *dest, int prog, int u){
                 if (!ufirst) fputc(',', f);
                 ufirst = 0;
                 fputc('"', f);
-                (self)->emit_json_str( f, c->t1);
+                self->emit_json_str( f, c->t1);
                 fputc('"', f);
             }
             fputs("]}", f);
@@ -492,11 +492,11 @@ pub int write_map( const char *dest, int prog, int u){
             if (!r || r->kind != LMP_FUNC || r->unit != u) continue;
             if (!first) fputc(',', f);
             fputs("{\"name\":\"", f);
-            (self)->emit_json_str( f, r->t1);
+            self->emit_json_str( f, r->t1);
             fputs("\",\"file\":\"", f);
-            (self)->emit_json_str( f, path);
+            self->emit_json_str( f, path);
             fprintf(f, "\",\"line\":%d,\"ret\":\"", r->line);
-            (self)->emit_json_str( f, r->t2);
+            self->emit_json_str( f, r->t2);
             fprintf(f, "\",\"params\":%d}", r->b);
             first = 0;
         }
@@ -509,17 +509,17 @@ pub int write_map( const char *dest, int prog, int u){
             if (!r || r->kind != LMP_IMPL || r->unit != u) continue;
             if (!first) fputc(',', f);
             fputs("{\"struct\":\"", f);
-            (self)->emit_json_str( f, r->t1);
+            self->emit_json_str( f, r->t1);
             fputs("\",\"trait\":\"", f);
-            (self)->emit_json_str( f, r->t2);
+            self->emit_json_str( f, r->t2);
             fputs("\",\"method\":\"", f);
-            (self)->emit_json_str( f, r->t3);
+            self->emit_json_str( f, r->t3);
             fputs("\",\"symbol\":\"", f);
             fprintf(f, "ct_%s_%s_%s", r->t1, r->t2, r->t3);
             fputs("\",\"ret\":\"", f);
-            (self)->emit_json_str( f, r->t4);
+            self->emit_json_str( f, r->t4);
             fprintf(f, "\",\"params\":%d,\"file\":\"", r->a);
-            (self)->emit_json_str( f, path);
+            self->emit_json_str( f, path);
             fprintf(f, "\",\"line\":%d}", r->line);
             first = 0;
         }
@@ -532,11 +532,11 @@ pub int write_map( const char *dest, int prog, int u){
             if (!r || r->kind != LMP_CALL || r->unit != u) continue;
             if (!first) fputc(',', f);
             fputs("{\"caller\":\"", f);
-            (self)->emit_json_str( f, r->t1);
+            self->emit_json_str( f, r->t1);
             fputs("\",\"callee\":\"", f);
-            (self)->emit_json_str( f, r->t2);
+            self->emit_json_str( f, r->t2);
             fputs("\",\"file\":\"", f);
-            (self)->emit_json_str( f, path);
+            self->emit_json_str( f, path);
             fprintf(f, "\",\"line\":%d}", r->line);
             first = 0;
         }
@@ -550,17 +550,17 @@ pub int write_map( const char *dest, int prog, int u){
             if (!r || r->kind != LMP_MAP) continue;
             if (!first) fputc(',', f);
             fputs("{\"trait\":\"", f);
-            (self)->emit_json_str( f, r->t1);
+            self->emit_json_str( f, r->t1);
             if (r->b & LMP_MAP_STATIC) {
                 fputs("\",\"static\":true", f);
                 /* A mapping unit's shim is part of that map's definition, so
                    the JSON names the files a consumer build has to carry. */
                 if (r->b & LMP_MAP_SHIM) {
                     fputs(",\"shim\":{\"header\":\"", f);
-                    (self)->emit_json_str( f, r->t4);
+                    self->emit_json_str( f, r->t4);
                     if (r->b & LMP_MAP_SHIM_SRC) {
                         fputs("\",\"source\":\"", f);
-                        (self)->emit_json_str( f, r->t5);
+                        self->emit_json_str( f, r->t5);
                     }
                     fputs("\"}", f);
                 }
@@ -568,17 +568,17 @@ pub int write_map( const char *dest, int prog, int u){
             } else {
                 fputs("\",\"instance\":\"", f);
             }
-            (self)->emit_json_str( f, r->t2);
+            self->emit_json_str( f, r->t2);
             fputs("\",\"host\":\"", f);
             if (r->b & LMP_MAP_TYPE_HOST) fputs("type", f);
             else if (r->b & LMP_MAP_NS_HOST) fputs("namespace", f);
             else fputs("instance", f);
             if (r->b & LMP_MAP_TYPE_HOST) {
                 fputs("\",\"type\":\"", f);
-                (self)->emit_json_str( f, r->t3);
+                self->emit_json_str( f, r->t3);
             }
             fputs("\",\"file\":\"", f);
-            (self)->emit_json_str( f, path);
+            self->emit_json_str( f, path);
             fprintf(f, "\",\"line\":%d,\"bindings\":[", r->line);
             for (j = 0; j < nrows; j++) {
                 struct LMapRow *c = lir::lmod_map_plan_row(j);
@@ -586,9 +586,9 @@ pub int write_map( const char *dest, int prog, int u){
                 if (!bfirst) fputc(',', f);
                 bfirst = 0;
                 fputs("{\"method\":\"", f);
-                (self)->emit_json_str( f, c->t1);
+                self->emit_json_str( f, c->t1);
                 fputs("\",\"symbol\":\"", f);
-                (self)->emit_json_str( f, c->t2);
+                self->emit_json_str( f, c->t2);
                 if (r->b & LMP_MAP_STATIC)
                     fputs("\",\"wrapper\":false,\"inline\":true}", f);
                 else
@@ -982,7 +982,7 @@ pub int write_header( const char *outc){
         if (self->modes.no_write) return 0;
         char *path;
         if (self->abi.abi_mode && *self->abi.abi_mode)
-            return (self)->write_abi_header( outc);
+            return self->write_abi_header( outc);
         char *base;
         char *guard;
         const char *name;
@@ -1003,7 +1003,7 @@ pub int write_header( const char *outc){
         n = strlen(base);
         if (n < 3) return self->fail("output name too short");
         base[n - 2] = 0;
-        if ((self)->header_guard( base, &guard) != 0) return -1;
+        if (self->header_guard( base, &guard) != 0) return -1;
 
         f = source::ct_product_open(path, "w");
         if (!f) return self->fail("cannot write the header");

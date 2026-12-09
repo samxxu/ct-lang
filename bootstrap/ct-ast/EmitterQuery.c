@@ -137,6 +137,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
@@ -353,7 +354,6 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -507,19 +507,19 @@ int ct_emit_inst_is_builtin_Box(struct symbols_Symbols * sym, const char * name)
     if (strncmp(b, "struct ", 7) == 0)     {
         b += 7;
     }
-    struct symbols_AdtTable * _ct_tmp93 = ct_symbols_sym_adt(sym);
-    inst = _ct_tmp93->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp93->regs->inst, b);
+    struct symbols_AdtTable * _ct_tmp102 = ct_symbols_sym_adt(sym);
+    inst = _ct_tmp102->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp102->regs->inst, b);
     if (inst < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp94 = ct_symbols_sym_adt(sym);
-    ins = _ct_tmp94->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp94->regs->inst, (&tn));
+    struct symbols_AdtTable * _ct_tmp103 = ct_symbols_sym_adt(sym);
+    ins = _ct_tmp103->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp103->regs->inst, (&tn));
     if ((!ins))     {
         return 0;
     }
     ti = ins[inst].tmpl_row;
-    struct symbols_AdtTable * _ct_tmp95 = ct_symbols_sym_adt(sym);
-    tps = _ct_tmp95->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp95->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp104 = ct_symbols_sym_adt(sym);
+    tps = _ct_tmp104->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp104->regs->tmpl, (&tn));
     if (((ti < 0) || (!tps)))     {
         return 0;
     }
@@ -576,8 +576,8 @@ int ct_emit_type_inst_index(struct symbols_Symbols * sym, const char * type) {
     int i;
     int n;
     struct symbols_StructInst * ins;
-    struct symbols_AdtTable * _ct_tmp96 = ct_symbols_sym_adt(sym);
-    ins = _ct_tmp96->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp96->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp105 = ct_symbols_sym_adt(sym);
+    ins = _ct_tmp105->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp105->regs->inst, (&n));
     if ((!ins))     {
         return (-1);
     }
