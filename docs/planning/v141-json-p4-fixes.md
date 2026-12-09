@@ -62,3 +62,64 @@ R4/R6 文档设计可并行，不改源码。
 - `p_lang27_cascade` 17/17；
 - `check-all` / seed 两轮 / goldens 绿；
 - tag `v1.4.1`，JSON 组确认可进入 parse/emit。
+
+## 6 Ct 侧交付（DEV，2026-12-09）
+
+本工作树按用户指示**不 bump 版本**（`CTC_VERSION` 仍 `1.4.0`）、不打
+tag、不 push；下面是 R1/R2/R3/R5 的红/绿与门禁证据。发布动作（版本、
+tag、CHANGELOG）留给 REV/REQ。
+
+### 6.1 提交与红/绿
+
+| 任务 | Issue | 红提交（baseline） | 实现提交 | 关键证据 |
+| --- | --- | --- | --- | --- |
+| R1 | SH-143 | `dd1568c93`（`7393010c4`） | `1ba688cc6` | `arr_direct` 0 leaks / 0 live；`arr_staged` 0；LANG-27 cascade 17/17 |
+| R2 | SH-144 | `e55c2e652`（`1ba688cc6`） | `e337b9253` | `set_pointer` / `set_field` 0 leaks；零值/自赋值安全；整值 rebind 不回退 |
+| R3 | SH-145 | `de423e2f0`（`55fa860a2`） | `cba76f368`（+ `a56aa7de7` 补 Result 覆盖） | `delete t` 0 leaks；ADT / Option / Result / Vec 形状；显式 impl 与无 `use Drop` 负例 |
+| R5 | SH-147 | `18bd23019`（`e337b9253`） | `55fa860a2` | `Str`/`String`/`U16Str`/`U16String` 四种返回编译；生成 C 无 `&<call>`；0 leaks |
+
+红证原始输出在各 Issue 的「红证」段；实现提交信息里也贴了绿证命令与
+结果。R1 的规范补记（`2e40341b5`）是纯文档提交，落在 R2 的 test 与
+impl 之间（R2 的 red 基线仍是 `1ba688cc6`，未变）。
+
+### 6.2 P-4（本仓能做的部分）
+
+- 用外部 P-4 的同一组 Ct 原语自建探针并全部通过：
+  `arr_direct` / `arr_staged` 0 泄漏、`set_pointer` / `set_field` 0 泄漏、
+  `delete tree` 0 泄漏、`val_of().to_string()` 编译且 0 泄漏、
+  `p_lang27_cascade` 17/17。
+- **B 整树 0 泄漏**仍需 JSON 包在 `ct-json` 仓复跑：Ct 仓不实现 JSON、
+  不读取别的仓（DB-1/DB-3），本交付只保证 Ct 侧原语与释放路径。
+- ASan/UBSan：`check-sanitizers.sh` 716 checks 通过；各探针自带
+  leaks(1) / LeakSanitizer 分支。
+
+### 6.3 门禁（最终树）
+
+```text
+check-all: OK (10 hard gates green)
+  gate 1  L0 suite            168 passed, 0 failed
+  gate 7  package manager     pkg17/18/25/26/28/29/30/31/32/33 OK
+  gate 8  AST compiler        1868 passed, 0 failed, 7 skipped（含 test/ir 17 checks）
+  gate 9  generated C         752 ok, 0 failed
+  gate 10 semantic entry      OK (24 assertions)
+  gate 11 docs                OK
+  gate 12 goldens             33/33 + emit 4/4 + archive OK
+  gate 13 frozen seed         OK（两轮 byte-identical）
+  gate 14 security            10 PASS, 0 EXPECTED-FAIL
+  gate 15 --lib contract      OK（summary 20 pass, 0 regression）
+check-sanitizers: OK (716 checks, no sanitizer report)
+治理：g0 / g1 / g4 / g6 / g8 OK；版本 1.4.0 未变。
+```
+
+### 6.4 未做 / 外部
+
+- JSON 组的 P-4 B 整树复跑、`ct get <json-pkg>` 真实 JSON 消费链：
+  本仓只能验证同形状的本地第三方包链（`pkg17` 的 `ct get --index`
+  → `ct build` rc=0、输出 `hello 42`，见 SH-149 处置）。
+- R4（SH-146）、R6（SH-148）、G-15：按本轮要求只做文档/只读验证，
+  结论落在各 Issue 处置段与 `memory-guide` / `package-guide` /
+  `idioms`，未改代码。
+- 发现的既有缺口（不在 v1.4.1 范围，待 REQ 决定是否立案）：
+  `Result<T,E>::ok/err` 的 generic by-value 形参缺入口 retain / 出口
+  release，`Result<J,J>::ok(...)` 在基线 `7393010c4` 与当前树都各漏
+  一份引用（`test/ast/328` 因此用直接字段构造覆盖字段级联）。
