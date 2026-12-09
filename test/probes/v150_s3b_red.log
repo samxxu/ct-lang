@@ -1,0 +1,13 @@
+$ python3 tools/module_check.py --selftest
+module_check selftest: FAIL: inherent opaque method cap: expected red
+rc=1
+
+$ python3 tools/module_check.py --opaque --leaves Arena,Lexer,Symbols
+module_check: Arena    methods  1 (cap 5)
+module_check: Lexer    methods  6 (cap 6)
+module_check: Symbols  methods  0 (cap 10)
+rc=0  # the 1/5 blind spot: the trait surface only
+
+$ sh test/probes/v150_arena_methods.sh .temp/build/ct-base
+FAIL v150_arena_methods: test/probes/v150_arena_methods.ct:12:38: error: no function of that name in that namespace
+rc=1

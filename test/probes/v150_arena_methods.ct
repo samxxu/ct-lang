@@ -1,0 +1,31 @@
+/*
+ * v1-PH-5 S3b: the Arena leaf's whole public face is five inherent methods.
+ *
+ * `Arena::get` is the static entry, the rest ride a `struct Arena *` (the only
+ * receiver shape a private struct publishes).  `node` keeps the R2-4
+ * contract: out of range answers 0, so a stale index is an explicit null.
+ */
+import ast::Arena;
+
+int main(void)
+{
+    struct Arena *a = ast::Arena::get();
+    int n;
+    int m;
+
+    if (!a) return 1;
+    a->truncate(0);
+    n = a->make_node(1, 7);
+    m = a->make_node(2, 8);
+    if (n < 0 || m < 0) return 2;
+    if (a->nnode() != 2) return 3;
+    if (a->node(n)->kind != 1) return 4;
+    if (a->node(m)->kind != 2) return 5;
+    if (a->node(n)->line != 7) return 6;
+    if (a->node(m)->line != 8) return 7;
+    if (a->node(-1) != 0) return 8;
+    if (a->node(1 << 20) != 0) return 9;
+    a->truncate(0);
+    if (a->nnode() != 0) return 10;
+    return 0;
+}

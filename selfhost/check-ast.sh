@@ -2196,6 +2196,14 @@ else
     bad "static_colon" "$(sed -n '1,8p' "$work/sc.out")"
 fi
 
+# v1-PH-5 S3b: Arena's five entries are inherent methods now; the fixture
+# drives them through `struct Arena *` against `selfhost/ct-ast/ast/Arena.h.ct`.
+if sh test/probes/v150_arena_methods.sh "$work/ct-ast" >"$work/am.out" 2>&1; then
+    ok "v150_arena_methods ($(tail -1 "$work/am.out" | sed 's/^ok   //'))"
+else
+    bad "v150_arena_methods" "$(head -3 "$work/am.out" | tr '\n' ' ')"
+fi
+
 sh test/ast/p72_stdmissing.sh "$work/ct-ast" >"$work/p72sm.out" 2>&1
 if [ $? -eq 0 ]; then
     ok "PH-72-R5 stdmissing (builtin layer diagnostics)"

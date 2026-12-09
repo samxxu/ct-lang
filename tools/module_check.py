@@ -1447,6 +1447,33 @@ def selftest():
         if any("Lexer" in e for e in errors):
             fails.append("opaque method cap: expected green, got %s"
                          % [e for e in errors if "Lexer" in e][0])
+    # 5c. inherent `impl Arena { ... }` (D-057): a leaf's own `pub` methods are
+    # part of its surface, and one-line bodies count.  Only `pub` methods count
+    # (the hidden x1 below is why the at-cap branch is a real assertion), and a
+    # `pub static` first-class method is one of them.  Without
+    # INHERENT_IMPL_RE this leaf reads 0, so the red branch fails first.
+    def inherent_tree(npub, nhidden=1):
+        methods = "".join("    pub int m%d(void) { return 0; }\n" % i
+                          for i in range(npub - 1))
+        methods += "    pub static struct Arena *get(void) { return 0; }\n"
+        methods += "".join("    int h%d(void) { return 0; }\n" % i
+                           for i in range(nhidden))
+        text = ("namespace source;\nstruct Arena {\n    int a;\n}\n"
+                "impl Arena {\n" + methods + "}\n")
+        return {"source": {"module": "source", "units": {"Arena.h.ct": text},
+                           "types": ["Arena"]}}
+
+    with tempfile.TemporaryDirectory() as root:
+        write_selftest_tree(root, modules=inherent_tree(4))
+        errors = check_opaque(root, ["Arena"], {"Arena": 3})
+        if not any("Arena" in e and "methods 4 > 3" in e for e in errors):
+            fails.append("inherent opaque method cap: expected red")
+    with tempfile.TemporaryDirectory() as root:
+        write_selftest_tree(root, modules=inherent_tree(4))
+        errors = check_opaque(root, ["Arena"], {"Arena": 4})
+        if any("Arena" in e for e in errors):
+            fails.append("inherent opaque method cap: expected green, got %s"
+                         % [e for e in errors if "Arena" in e][0])
     # 6. exports: `module.toml exports` is the narrow face (facade types or
     # `prefix_*` pub-function families), not the count of `pub` types.  Four
     # entries over a cap of three must be red even when only three pub types
