@@ -21,20 +21,20 @@
 | 7 | 已交付 | REF-3 O4 | 写 selfhost | `TBuilder` → 对象方法 + 子 builder；**已交付** |
 | 8 | 已交付 | REF-3 O5 | 写 selfhost | `Expr`/`Parser`/`Stmt`；内含 3 片；**已交付** |
 | 9 | 已交付 | REF-3 O6 | 写 selfhost | `EmitWriters`/`Module`；内含 2 片；**已交付** |
-| REF-3c.0 | 待定（O7.0 前置） | REF-3c O7.0 口径与裁定 | 不写 selfhost（改 `test/ref1/check_type_caps.py` 计数口径与 `tools/**`） | 9 项：B1/B2/B3/B4/B5/B6/B7/B9/B12；见 [REF-3c](ref3c-free-function-closeout.md) §2.4 |
-| REF-3c.1 | 冻结（需 B2/B7 裁定） | REF-3c O7.1 解析支撑与边界 | 写 selfhost | 178 条；`ParseSupport` 落点未定前不开窗 |
+| REF-3c.0 | 裁定已签（D-060），工具落地待排期 | REF-3c O7.0 口径与裁定 | 不写 selfhost（改 `test/ref1/check_type_caps.py` 计数口径与 `tools/**`） | 9 项：B1/B2/B3/B4/B5/B6/B7/B9/B12；见 [REF-3c](ref3c-free-function-closeout.md) §2.4 |
+| REF-3c.1 | 待 O7.0 落地（B2/B7 已签） | REF-3c O7.1 解析支撑与边界 | 写 selfhost | 178 条；5 个 `ct_Ps*` companion + `ct_PsSem` |
 | REF-3c.2 | 可开（O7.0 收口后） | REF-3c O7.2 所有权与类型推断 | 写 selfhost | 137 条；开工前补 B8 递归清单 |
-| REF-3c.3 | 冻结（需 B8 规则） | REF-3c O7.3 LIR 降级 | 写 selfhost | 236 条；递归面最大 |
-| REF-3c.4 | 冻结（需 B3/B10 裁定） | REF-3c O7.4 模块与 TIR | 写 selfhost | 116 条；`LModule`/`TModule` 默认不升 kind |
-| REF-3c.5 | 冻结（需 B4/B7 裁定） | REF-3c O7.5 发射与发射边界 | 写 selfhost | 150 条；`Emitter`/`EntryWriter` 子对象未定前不开窗 |
-| REF-3c.6 | 冻结（需 B5 裁定） | REF-3c O7.6 诊断、符号与源位置 | 写 selfhost | 134 条；D-045 十槽 facade |
-| REF-3c.7 | 冻结（需 A9 口径定稿） | REF-3c O7.7 grammar 其余 | 写 selfhost | 197 条；`Stmt` 既有红 |
-| REF-3c.8 | 冻结（需 B7 口径） | REF-3c O7.8 semantics 其余与 program | 写 selfhost | 87 条；`check_check_entry` 同 commit |
+| REF-3c.3 | 带条件（B8 规则） | REF-3c O7.3 LIR 降级 | 写 selfhost | 236 条；递归面最大 |
+| REF-3c.4 | 待 O7.0 落地（B3/B10 已签） | REF-3c O7.4 模块与 TIR | 写 selfhost | 116 条；`LModule`/`TModule` 默认不升 kind |
+| REF-3c.5 | 待 O7.0 落地（B4/B7 已签） | REF-3c O7.5 发射与发射边界 | 写 selfhost | 150 条；`ct_EmitBind`/`ct_EntryText`/`ct_EntryMap` |
+| REF-3c.6 | 冻结（B5 待所有者） | REF-3c O7.6 诊断、符号与源位置 | 写 selfhost | 134 条；D-045 十槽 facade |
+| REF-3c.7 | 待 O7.0 落地（B1/B7 已签） | REF-3c O7.7 grammar 其余 | 写 selfhost | 197 条；`Stmt` 既有红入基线 |
+| REF-3c.8 | 带条件（B7 已签） | REF-3c O7.8 semantics 其余与 program | 写 selfhost | 87 条；`check_check_entry` 同 commit |
 | REF-3c.9 | 可开（O7.0 收口后） | REF-3c O7.9 pkg | 写 selfhost | 103 条 |
-| REF-3c.10 | 冻结（需 B7 口径） | REF-3c O7.10 build 其余、ast、cli、lex、main | 写 selfhost | 87 条；`lower_boundary_*` fixture |
-| REF-3c.11 | 冻结（需 B6 裁定） | REF-3c O7.11 tagged-only 单元 `pure` 收口 | 写 selfhost | 23 条 `pure`；三单元不在 1,425 内 |
+| REF-3c.10 | 带条件（B7 已签） | REF-3c O7.10 build 其余、ast、cli、lex、main | 写 selfhost | 87 条；`lower_boundary_*` fixture |
+| REF-3c.11 | 待 O7.0/O7.5（B6 已签） | REF-3c O7.11 tagged-only 单元 `pure` 收口 | 写 selfhost | 23 条 `pure`；三单元不在 1,425 内 |
 
-> REF-3c.0–REF-3c.11 是**规划登记**，不是排期承诺：所有行默认冻结，只有裁定通过且上一批收口后才启用；O7.1/O7.4/O7.5/O7.6/O7.7 在 [阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) 的 B2/B3/B4/B5 与 A9 口径定稿前不得开窗。
+> REF-3c.0–REF-3c.11 是**规划登记**，不是排期承诺：D-060 已签 B1–B4/B6–B12；O7.1/O7.4/O7.5/O7.7 待 O7.0 工具/companion 壳落地；O7.6 在 B5（D-045）签字前不得开窗。
 
 
 ## 规则

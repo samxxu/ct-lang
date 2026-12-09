@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3c`（REF-3 的 unit 级收口；无 phase 号、不 bump、不打 tag） |
-| 状态 | **计划（2026-12-10）；审计判定：不可直接开工；O7.0 前置 + O7.1/4/5/6/7 需裁定** |
+| 状态 | **计划（2026-12-10）；O7.0 裁定已签（[D-060](../decisions/D-060.md)）；B5 待所有者；O7.0 工具/companion 壳待落地** |
 | 性质 | selfhost 结构重构；不改语言特性、C ABI、诊断、用户可见行为 |
 | 基线 | `v1.6.0` 线；审计时 HEAD `64873bb76`（`v1.6.0-6-g64873bb76`）；`ct-free-baseline.tsv` 头 `# baseline: d31b11ef9` |
 | 依据 | [REF-3](ref3-oo-unitization.md) · [REF-3b](ref3b-type-level-oo.md) · [类型级审计](../reviews/2026-12-09-selfhost-type-oo-audit.md) · [开工前阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [SH-152](../../issues/selfhost/sh152-type-level-oo-gate.md) |
@@ -95,20 +95,20 @@ type_level_check: OK (79 behaviour type(s), 0 pinned type(s), 0 new free instanc
 
 | 批次 | 判定 | 依据 |
 | --- | --- | --- |
-| O7.0 | **必须先做** | 前置：B1/B2/B3/B4/B5/B6/B7/B9/B12 的裁定或修正，见 §2.4 |
-| O7.1 | **需先裁定** | B2（`ParseSupport` 真实 84 方法无落点）、B7（`check_parse_entry` 钉住 `ParseUnit` 形状） |
+| O7.0 | **裁定已签，工具/壳待落地** | D-060 已裁定 B1–B4、B6–B12；B5 待所有者；剩余是工具/companion 壳落地 |
+| O7.1 | **裁定已签（D-060），待 O7.0 落地** | B2/B7 已裁定：5 个 `ct_Ps*` companion + `ct_PsSem`；fixture 同 commit |
 | O7.2 | **可开工** | 两单元都是 `row`，不受 A9/类型级约束；递归按 B8 清单补入 unit 卡 |
 | O7.3 | **带条件** | `LowerSession` 是 `row`，A9 不挡；但递归面最大，须先定统一规则（B8） |
-| O7.4 | **需先裁定** | B3（`LModule` 49 字段做不了 `session`；`TModule` 42 方法超 12）、B10（`79→81`） |
-| O7.5 | **需先裁定** | B4（`Emitter` 零字段余量/44 方法、`EntryWriter` 69 方法、27 个 `emit_boundary_*` 被 fixture 钉住）、B7 |
-| O7.6 | **需先裁定** | B5（D-045 十槽 facade；实测 1,058 处链式调用；14 条表行 helper 无合法归宿） |
-| O7.7 | **需先裁定** | A9 既有红（`Stmt 15 > 12`、全树 21 条 12/12）、B7（`Stmt`/`Expr`/`Parser` 家族 fixture） |
+| O7.4 | **裁定已签（D-060），待 O7.0 落地** | B3 默认不升 kind；B10 A2 按实测 |
+| O7.5 | **裁定已签（D-060），待 O7.0 落地** | B4 子对象落点已定（`ct_EmitBind`/`ct_EntryText`/`ct_EntryMap`）；B7 fixture 同 commit |
+| O7.6 | **冻结（B5 待所有者 D-045）** | B5 未签前不开窗 |
+| O7.7 | **裁定已签（D-060），待 O7.0 落地** | B1 计数基线 + B7 fixture 同 commit |
 | O7.8 | **带条件** | 单元多为 `row`；同 commit 更新 `check_check_entry` |
 | O7.9 | **可开工** | pkg 7 单元全 `row`；`ct_pkg_*` 保留 `ffi` |
 | O7.10 | **带条件** | 11 个 `lower_boundary_*` 被 fixture 钉住、`Lexer` 在 pin 列表 |
-| O7.11 | **带条件** | 依赖 O7.0 的 B6 裁定（三单元不在 1,425 baseline 内，但属 `pure=0` 出口） |
+| O7.11 | **B6 已裁定，待 O7.0/O7.5** | O7.11 承接 23 条 `pure`（`AmalgamWriter` 16 / `Module` 3 / `EmitWriters` 4） |
 
-O7.0 完成后，首批可开工的只有 **O7.2 / O7.9**；O7.3 / O7.8 / O7.10 在各自条件满足后开工；其余五批等裁定。
+D-060 后，O7.1 / O7.4 / O7.5 / O7.7 的裁定已签，等 O7.0 的工具/companion 壳落地；O7.2 / O7.9 可在 O7.0 后开工；O7.6 等 B5；O7.3 / O7.8 / O7.10 / O7.11 按各自条件执行。
 
 ### 2.1 范围
 
@@ -163,6 +163,7 @@ O7.0 完成后，首批可开工的只有 **O7.2 / O7.9**；O7.3 / O7.8 / O7.10 
 ### 2.4 O7.0 前置（开工前必须完成）
 
 > O7.0 不缩任何 unit 的基线，只修口径与裁定；允许改 `test/ref1/check_type_caps.py`（计数口径）与 `tools/**` 的只读校验/汇总脚本，**不改 `selfhost/**` 源码**。
+> 2026-12-10 [D-060](../decisions/D-060.md) 已裁定 B1–B4、B6–B12；B5 待所有者。O7.0 剩余工作是工具/companion 壳落地，不是裁定。
 
 | 项 | 前置内容 | 交付 | 裁定人 |
 | --- | --- | --- | --- |
@@ -617,15 +618,15 @@ PY
 
 | 批次 | 判定 | 与 §2.0 对齐 |
 | --- | --- | --- |
-| O7.0 | 必须先做 | 前置 9 项（B1–B7/B9/B12），不做完不进入任何 O7.x |
-| O7.1 | 需先裁定（B2、B7） | 同 §2.0 |
+| O7.0 | 裁定已签（D-060），工具/壳待落地 | 前置 9 项裁定已签；B5 待所有者；剩余为工具/companion 壳 |
+| O7.1 | 待 O7.0 落地（B2/B7 已签） | 同 §2.0 |
 | O7.2 | 可开工（补 B8 递归清单） | 同 §2.0 |
 | O7.3 | 带条件（先定统一递归规则；B8） | 同 §2.0 |
-| O7.4 | 需先裁定（B3、B10） | 同 §2.0 |
-| O7.5 | 需先裁定（B4、B7） | 同 §2.0 |
-| O7.6 | 需先裁定（B5） | 同 §2.0 |
-| O7.7 | 需先裁定（A9 既有红、B7） | 同 §2.0 |
+| O7.4 | 待 O7.0 落地（B3/B10 已签） | 同 §2.0 |
+| O7.5 | 待 O7.0 落地（B4/B7 已签） | 同 §2.0 |
+| O7.6 | 冻结（B5 待所有者） | 同 §2.0 |
+| O7.7 | 待 O7.0 落地（B1/B7 已签） | 同 §2.0 |
 | O7.8 | 带条件（同 commit 更新 `check_check_entry`） | 同 §2.0 |
 | O7.9 | 可开工 | 同 §2.0 |
 | O7.10 | 带条件（同 commit 更新 `check_emit_entry` 的 `lower_boundary_*` 断言） | 同 §2.0 |
-| O7.11 | 带条件（B6：23 条 `pure`，三单元不在 1,425 内） | 同 §2.0 |
+| O7.11 | 待 O7.0/O7.5（B6 已签） | 同 §2.0 |
