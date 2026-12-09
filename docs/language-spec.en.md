@@ -4275,9 +4275,11 @@ parse("ab", n);  /* 调用点不写 out */
   borrowed view with the same layout (`const char *ptr` + `int len`, no Drop); `U16String` /
   `U16Str` are the UTF-16 pair (`uint16_t *ptr` + `int len`). Since LANG-47, `Str.ptr` is
   `const char *` while the owner's `String.ptr` stays `char *`; every `String -> Str` view is
-  narrowed explicitly through `ct_str_view(const char *, int)`, and a read-only `Str` parameter /
-  return value is likewise `const` in the generated C. The layout and calling convention are
-  unchanged, but the prototype change is a **source/header-level incompatibility**: translation
+  constructed inside the built-in layer and narrowed to the read-only view, and the consumer
+  entries are `as_str()` / `get()` / `byte_slice()` plus `Str.from_char_str` / `Str.from_bytes`
+  below; a read-only `Str` parameter / return value is likewise `const` in the generated C. The
+  layout and calling convention are unchanged, but the prototype change is a
+  **source/header-level incompatibility**: translation
   units built against an old header must all be rebuilt, and old `.o` files must not be reused.
   All four handles (`String` / `Str` / `U16String` / `U16Str`)
   are preceded by an 8-byte header `struct ct_str_hdr { int refs; int aux; }`: `ptr - 8` is the
@@ -4293,7 +4295,13 @@ parse("ab", n);  /* 调用点不写 out */
   `U16String x = "abc"` remains a hard error (UTF-16 has no implicit literal).
 - **Conversions**: `String.as_str() -> Str` (borrow); `Str.to_string() -> String` (independent
   copy); `String.to_string()` / `String.slice(start,n) -> String` (new owning);
-  `Str.slice(start,n) -> Str` (view). Cross-encoding goes only through explicit factories:
+  `Str.slice(start,n) -> Str` (view).
+- **C-string views (CORE-STR)**: `Str.from_char_str(const char *p)` (NUL-terminated; a NULL `p`
+  normalises to the empty `{ptr=0,len=0}` view), `Str.from_bytes(const char *p, int len)` (explicit
+  length, an embedded `\0` is data; a NULL `p` or `len < 0` normalises to the empty view), and
+  `char *.to_str()` (the same factory as `from_char_str`). All three borrow only: no allocation,
+  no copy, no retain, and the returned `Str` must not outlive the source; use `to_string()` for
+  an owning copy. Cross-encoding goes only through explicit factories:
   `U16String.from_utf8(Str)`, `U16String.from_utf16(U16Str)`, `String.from_utf16(U16Str)`,
   `to_utf8()`, `to_utf16()`; UTF-16 has no implicit literal (`U16String x = "abc"` is a hard
   error: `a UTF-16 string literal is not implicit`).

@@ -25,7 +25,7 @@ eight date from SH-120; LANG-33 adds the ninth): `Vec.h.ct` (containers, includi
 `Str`), `String.h.ct` (the owning handle `String` + the auxiliary record `ct_str_hdr`),
 `utf16/U16Str.h.ct` (the borrow view `U16Str`), `utf16/U16String.h.ct` (the owning handle
 `U16String`), `Box.h.ct` (Phase 81: the `Box<T>` single-object owning handle + `new` / `of`), and
-`CharStr.m.ct` (34 host-mapping methods for `char *`). The eight `.h.ct` units are the units that
+`CharStr.m.ct` (37 host-mapping methods for `char *`). The eight `.h.ct` units are the units that
 **both compile mode** and **`ct build`** pre-resolve automatically: `ct file.ct -o file.c` splices
 them before the user program, while `ct build` has them participate in emission as independent
 units; neither form **needs an import** or a `ct get`. The `.m.ct` unit is loaded only through the
@@ -72,7 +72,7 @@ compatibility window and do not warn at this stage.
 
 | Type | Shape | Length / bytes written | Ownership |
 | --- | --- | --- | --- |
-| `char *` | a C byte string (host mapping `core::CharStr`) | `length()` / `len()` by NUL; `print(...)` passes the format through and stops at `\0` | zero import; 36 methods, zero heap allocation |
+| `char *` | a C byte string (host mapping `core::CharStr`) | `length()` / `len()` by NUL; `print(...)` passes the format through and stops at `\0` | zero import; 37 methods, zero heap allocation |
 | `Str` | a borrow view (`const char *ptr` + `int len`) | the `len` field; `print(...)` treats `ptr` + `len` as the format string and truncates at the first `\0` | `Str.h.ct`, no Drop |
 | `String` | an owning handle (16 bytes, refcounted) | `as_str()` / `concat()` go through `Str` | `String.h.ct`, `release()` |
 | `U16Str` / `U16String` | the UTF-16 borrow / owning pair | no `ct_str_*` base (`uint16_t`) | `utf16/`, explicit factories only |
@@ -248,7 +248,8 @@ mapping method and differs from a field.
   directory's header keeps only a forward declaration.
 - **`String` / `Str` (Phase 80 / D-013)**: `String` owns `char *ptr` and the byte count `len`;
   `Str`'s `ptr` is `const char *` (LANG-47; the borrow view is read-only and the layout is also 16
-  bytes), and `String -> Str` narrows through `ct_str_view(const char *, int)`. The 8-byte
+  bytes), and `String -> Str` narrows to the read-only view through `as_str()` / `get()` /
+  `byte_slice()`. The 8-byte
   `struct ct_str_hdr { int refs; int aux; }` sits at `ptr - 8`, and `refs = -1` means immortal
   (literals / empty string, `release` is a no-op). `String` is immutable: `s[i]` is a read-only
   single-codepoint `Str`, writing is a hard error; `.data` is a read-only raw view (`const char *`,
@@ -262,6 +263,12 @@ mapping method and differs from a field.
   UTF-16 payload header is computed 8 bytes back from `char *`. `Map<String,V>`'s key block
   deep-copies a borrowed key on `put`; `Map<Str,V>` is a storage location that the type checker
   rejects.
+- **`Str` factories (CORE-STR / SH-150)**: `Str.from_char_str(const char *p)` (NUL-terminated; a
+  NULL `p` normalises to the empty view), `Str.from_bytes(const char *p, int len)` (explicit
+  length, an embedded `\0` is data; a NULL `p` or `len < 0` normalises to the empty view), and
+  `char *.to_str()` (the same factory as `from_char_str`). All three borrow only -- no copy, no
+  allocation; the view must not outlive the source, so use `.to_string()` for an owning copy.
+  Consumers must not spell the length view by hand.
 - **The old owning `Str` is deleted (Phase 80 S5b)**: the `lib/core/StrLegacy.h.ct` and
   `namespace std::str` compatibility units were removed, the old spellings no longer resolve, and
   in-repo consumers have migrated to `String` / `Str`.

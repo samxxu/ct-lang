@@ -19,7 +19,7 @@ std 0.21.0 删除，迁移期按 D-036 D4 由 core 胜出并给一条 warning。
 `String.h.ct`（owning 句柄 `String` + 辅助记录 `ct_str_hdr`）、
 `utf16/U16Str.h.ct`（借用视图 `U16Str`）、`utf16/U16String.h.ct`（owning 句柄 `U16String`）、
 `Box.h.ct`（Phase 81：`Box<T>` 单对象 owning 句柄 + `new` / `of`）、
-`CharStr.m.ct`（`char *` 的 34 个宿主映射方法）。
+`CharStr.m.ct`（`char *` 的 37 个宿主映射方法）。
 八个 `.h.ct` 是**编译模式**与 **`ct build`** 两条路径都会自动预解析的单元：`ct file.ct -o file.c`
 把它们 splice 到用户程序之前，`ct build` 则把它们作为独立单元参与发射；两种形态都
 **不需要 import**、不需要 `ct get`。`.m.ct` 只在 `ct build` / `ct check` 的九槽表里加载，
@@ -60,7 +60,7 @@ header-only 的 `static inline`，因此两份 shim 可以同 TU 共存。
 
 | 类型 | 形态 | 长度 / 写字节 | 归属 |
 | --- | --- | --- | --- |
-| `char *` | C 字节串（宿主映射 `core::CharStr`） | `length()` / `len()` 按 NUL；`print(...)` 格式透传，遇 `\0` 止 | 零 import；36 个方法，零堆分配 |
+| `char *` | C 字节串（宿主映射 `core::CharStr`） | `length()` / `len()` 按 NUL；`print(...)` 格式透传，遇 `\0` 止 | 零 import；37 个方法，零堆分配 |
 | `Str` | 借用视图（`const char *ptr` + `int len`） | 字段 `len`；`print(...)` 把 `ptr` + `len` 当格式串，遇首个 `\0` 截断 | `Str.h.ct`，无 Drop |
 | `String` | owning 句柄（16 字节，引用计数） | `as_str()` / `concat()` 走 `Str` | `String.h.ct`，`release()` |
 | `U16Str` / `U16String` | UTF-16 借用 / owning 对 | 无 `ct_str_*` 基座（`uint16_t`） | `utf16/`，仅显式工厂 |
@@ -197,7 +197,7 @@ pub trait Handback { void handback(); }
   布局与方法在消费方发射，本目录的头文件只留前向声明。
 - **`String` / `Str`（Phase 80 / D-013）**：`String` 拥有 `char *ptr` 与字节数 `len`；`Str` 的
   `ptr` 是 `const char *`（LANG-47；借用视图只读，布局同为 16 字节），`String -> Str` 经
-  `ct_str_view(const char *, int)` 收窄。8 字节
+  `as_str()` / `get()` / `byte_slice()` 收窄为只读视图。8 字节
   `struct ct_str_hdr { int refs; int aux; }` 位于 `ptr - 8`，`refs = -1` 为 immortal（字面量 / 空串，
   `release` 是 no-op）。`String` 不可变：`s[i]` 是只读单码点 `Str`，写是硬错；`.data` 是只读原始视图
   （`const char *`，不保证 NUL，只能下标），`cstr()` 是唯一 C 边界出口。显式协议 `copy` / `retain` /
@@ -207,6 +207,11 @@ pub trait Handback { void handback(); }
   `Map.get` 结果）不 retain 也不 release。`U16String` / `U16Str` 同构，UTF-16 payload 的
   头按 `char *` 回退 8 字节计算。`Map<String,V>` 的键块在 `put` 深拷贝借用键，`Map<Str,V>` 是存储位置，
   被类型检查拒绝。
+- **`Str` 工厂（CORE-STR / SH-150）**：`Str.from_char_str(const char *p)`（NUL 结尾；`p` 为
+  NULL 时归一为空视图）、`Str.from_bytes(const char *p, int len)`（显式长度，可含内嵌 `\0`；
+  `p` 为 NULL 或 `len < 0` 归一为空视图）、`char *.to_str()`（等价于 `from_char_str`）。
+  三者只借用、不复制、不分配；返回的视图不得越过源，需要持有时用 `.to_string()` 取 owning
+  副本。消费端不要自己拼长度视图。
 - **旧 owning `Str` 已删除（Phase 80 S5b）**：`lib/core/StrLegacy.h.ct` 与 `namespace std::str`
   兼容单元已移除，旧拼写不再解析；仓内消费者已迁到 `String` / `Str`。
 

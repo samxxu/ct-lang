@@ -3437,8 +3437,10 @@ parse("ab", n);  /* 调用点不写 out */
 - **类型**：`String` 是 owning 句柄（`char *ptr` + `int len`，16 字节 LP64），`Str` 是同一布局的
   borrowed 视图（`const char *ptr` + `int len`，无 Drop）；`U16String` / `U16Str` 是 UTF-16 对（`uint16_t *ptr` + `int len`）。
   LANG-47 起 `Str.ptr` 为 `const char *`，所有者 `String.ptr` 仍为 `char *`；
-  `String -> Str` 的视图经 `ct_str_view(const char *, int)` 显式收窄，只读 `Str` 参数/返回值
-  在生成 C 中同为 `const`。布局与调用约定不变，但函数原型变化属**源码/头文件级不兼容**：
+  `String -> Str` 的视图只在内置层构造并显式收窄成只读视图，消费端的入口是
+  `as_str()` / `get()` / `byte_slice()` 与下文的 `Str.from_char_str` / `Str.from_bytes`，
+  只读 `Str` 参数/返回值在生成 C 中同为 `const`。布局与调用约定不变，但函数原型变化属
+  **源码/头文件级不兼容**：
   旧头文件编译的 TU 必须全量重编，不得复用旧 `.o`。
   四个句柄（`String` / `Str` / `U16String` / `U16Str`）之前都有 8 字节头
   `struct ct_str_hdr { int refs; int aux; }`：`ptr - 8` 即头；
@@ -3452,7 +3454,13 @@ parse("ab", n);  /* 调用点不写 out */
   （UTF-16 没有隐式字面量）。
 - **转换**：`String.as_str() -> Str`（借用）；`Str.to_string() -> String`（独立副本）；
   `String.to_string()` / `String.slice(start,n) -> String`（新 owning）；
-  `Str.slice(start,n) -> Str`（视图）。跨编码只走显式工厂：`U16String.from_utf8(Str)`、
+  `Str.slice(start,n) -> Str`（视图）。
+- **C 字符串视图（CORE-STR）**：`Str.from_char_str(const char *p)`（NUL 结尾；`p` 为 NULL 时
+  归一为 `{ptr=0,len=0}` 空视图）、`Str.from_bytes(const char *p, int len)`（显式长度，可含
+  内嵌 `\0`；`p` 为 NULL 或 `len < 0` 归一为空视图）、`char *.to_str()`（等价于
+  `from_char_str`）。三者只借用、不复制、不分配，返回的 `Str` 不得越过源；需要长期持有时用
+  `to_string()` 取 owning 副本。
+  跨编码只走显式工厂：`U16String.from_utf8(Str)`、
   `U16String.from_utf16(U16Str)`、`String.from_utf16(U16Str)`、`to_utf8()`、`to_utf16()`；
   UTF-16 没有隐式字面量（`U16String x = "abc"` 硬错：`a UTF-16 string literal is not implicit`）。
 - **方法**：UTF-8 用码点下标 + 字节 API：`len`（字节数）、`char_len`（码点数）、`byte_at(i)`（O(1)）、

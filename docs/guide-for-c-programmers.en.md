@@ -251,9 +251,11 @@ Two common misreadings:
 
 **The C-side `const` contract (LANG-47, v1.2.6)**: `Str` is a read-only borrow view, so in the
 generated C the `ptr` of `struct Str` is `const char *`; `String` is an owner, so its `ptr` stays
-`char *`. Every `String -> Str` view (`as_str()` / `get()` / `byte_slice()` / slicing) narrows
-explicitly through `ct_str_view(const char *, int)`, so the resulting `Str` cannot write back into
-the original buffer: `str.ptr[i] = ...` was already a hard error in Ct, and the C side has no
+`char *`. Every `String -> Str` view (`as_str()` / `get()` / `byte_slice()` / slicing) is built
+inside the built-in layer and narrowed to the read-only view, so the resulting `Str` cannot write
+back into the original buffer. From a `char *`, the consumer entries into `Str` are
+`Str.from_char_str` / `Str.from_bytes` / `char *.to_str()` (borrow only, no copy); the caller
+guarantees the lifetime. `str.ptr[i] = ...` was already a hard error in Ct, and the C side has no
 writable alias to bypass it. To write bytes at the C boundary, use an explicit owner or output
 parameter: a `String` append, the independent copy returned by `cstr()`, or a shim entry that
 explicitly takes `char *out` plus a capacity. Do not try to turn a `Str` into a `char *`. The
@@ -592,7 +594,7 @@ Ct's guardrail level is "much stricter than C, looser than Rust". The following 
 | `String` / `Box<T>` / `Vec<T>` / `Map<K,V>` fields (host has no `use Drop`, or has an explicit `impl Drop`) | Leak | Host `use Drop` with no explicit impl → field glue (containers cascade to elements); otherwise an explicit `release()` |
 | `Vec<T>` / `Map<K,V>` in global position, container pointer/array fields | No scope exit or no single handle → leak | An explicit `release()`, or handling by a protocol / destructor path |
 | Passing runtime text to `printf` as a format string | `%n` can write memory, format directives get interpreted | Use it only with a constant format string; for untrusted text use `print()` / `println()` / `write()` / `puts()` ([§4.78](language-spec.en.md)) |
-| Public unsafe constructors (`ct_str_view`, `Vec::from`) | Can bypass borrow/ownership checks and produce a dangling view or a mismatched length | Use only when you know the lifetime of `ptr` / `len` relative to the owner; prefer safe entries such as `as_str()` / `push` |
+| Public unsafe constructors (`Str.from_char_str`, `Str.from_bytes`, `char *.to_str()`, `Vec::from`) | Can bypass borrow/ownership checks and produce a dangling view or a mismatched length | Use only when you know the lifetime of `ptr` / `len` relative to the owner; prefer safe entries such as `as_str()` / `push` |
 | All the classic bugs of own pointers in the escape layer | Leak / dangling / double free | Leak warnings (conservative, not guaranteed); ASan |
 
 ### 7.1 Borrow-view pass-through matrix

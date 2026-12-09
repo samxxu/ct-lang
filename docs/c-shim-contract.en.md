@@ -49,8 +49,8 @@ view, so in the generated C `struct Str.ptr` is `const char *` while the owner `
 stays `char *`. A shim must not recover a writable pointer from a `Str`: read-only entries always
 take `const char *` + length (N-7), and writing bytes requires an explicit `char *out` + capacity
 (O-1), with the caller supplying the owner or an independent copy. The layout and calling
-convention of `Str` / `String` are unchanged (16 bytes on LP64), but `ct_str_view` and the
-generated read-only prototypes carry `const`, which is a source/header-level incompatibility:
+convention of `Str` / `String` are unchanged (16 bytes on LP64), but the generated read-only
+prototypes carry `const`, which is a source/header-level incompatibility:
 translation units built against an old header must all be rebuilt, and old `.o` files must not be
 reused.
 

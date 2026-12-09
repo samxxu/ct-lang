@@ -232,8 +232,10 @@ std 0.21.0 删除包内单元。本构建不解析外部 std；即使显式安�
 
 **C 侧 const 契约（LANG-47，v1.2.6）**：`Str` 是只读借用视图，生成 C 里
 `struct Str` 的 `ptr` 是 `const char *`；`String` 是所有者，`ptr` 仍是 `char *`。
-`String -> Str` 的每个视图（`as_str()` / `get()` / `byte_slice()` / 切片）都经
-`ct_str_view(const char *, int)` 显式收窄，因此拿到的 `Str` 不能再写回原 buffer：
+`String -> Str` 的每个视图（`as_str()` / `get()` / `byte_slice()` / 切片）都只在内置层
+构造并显式收窄成只读视图，因此拿到的 `Str` 不能再写回原 buffer；从 `char *` 进入 `Str`
+的消费端入口是 `Str.from_char_str` / `Str.from_bytes` / `char *.to_str()`（只借用，不复制），
+生命周期由调用方保证。
 `str.ptr[i] = ...` 在 Ct 里本来就是硬错，C 侧也没有可写别名可绕。需要在 C 边界写字节时，
 走显式的所有者/输出参数：`String` 的 append、`cstr()` 得到的独立副本，或 shim 里明确标注
 `char *out` + 容量的入口；不要试图把 `Str` 转成 `char *`。布局和调用约定不变
@@ -531,7 +533,7 @@ Ct 的护栏水位是「比 C 严格得多，比 Rust 松」。以下残余**存
 | `String` / `Box<T>` / `Vec<T>` / `Map<K,V>` 字段（宿主无 `use Drop`，或写了显式 `impl Drop`） | 泄漏 | 宿主 `use Drop` 且无显式 impl → 字段胶水（容器级联到元素）；否则显式 `release()` |
 | `Vec<T>` / `Map<K,V>` 全局位置、容器指针/数组字段 | 无作用域出口或无单一句柄 → 泄漏 | 显式 `release()` 或由协议/析构路径处理 |
 | `printf` 把运行时文本当格式串 | `%n` 可写内存，格式指令被解释 | 只对常量格式串用；不可信文本用 `print()` / `println()` / `write()` / `puts()`（[§4.78](language-spec.md)） |
-| 公开不安全构造器（`ct_str_view`、`Vec::from`） | 可绕过借用/所有权检查，造出悬垂视图或错配长度 | 只在明确知道 `ptr` / `len` 与 owner 寿命时用；优先 `as_str()` / `push` 等安全入口 |
+| 公开不安全构造器（`Str.from_char_str`、`Str.from_bytes`、`char *.to_str()`、`Vec::from`） | 可绕过借用/所有权检查，造出悬垂视图或错配长度 | 只在明确知道 `ptr` / `len` 与 owner 寿命时用；优先 `as_str()` / `push` 等安全入口 |
 | 逃生层 own 指针的一切经典错误 | 泄漏/悬垂/double free | 泄漏告警（保守、不保证）；ASan |
 
 ### 7.1 借用视图透传矩阵
