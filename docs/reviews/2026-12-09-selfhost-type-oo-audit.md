@@ -9,6 +9,10 @@
 | 关联 | [REF-3 OO 计划](../planning/ref3-oo-unitization.md)、[OO 评审](2026-12-07-oo-unit-decomposition-review.md)、[SH-137](../../issues/selfhost/sh137-oo-unitization.md) |
 | 数据 | [类型表](2026-12-09-type-oo-audit.tsv) · [自由函数明细](2026-12-09-type-oo-free-functions.tsv) |
 
+> **行号注记（v1-PH-5 S3，2026-12-09）**：本文的 Arena 行号是 `0aff40a2d`（v1.4.1）基线；
+> S3 删除 `ArenaOps`、把 5 个入口改成 `impl Arena` 方法后，`Arena.h.ct` 行号已漂移，
+> 相关引用改为纯文本，不再做行锚点。
+
 ## 0. 结论
 
 **问题不只在 `Arena.h.ct`，而是类型级 API 的系统性残留。**
@@ -81,7 +85,7 @@
 
 | 类型 | 入口 | 位置 |
 | --- | --- | --- |
-| `ast/Arena` | `arena_get` | [Arena.h.ct:294](../../selfhost/ct-ast/ast/Arena.h.ct#L294) |
+| `ast/Arena` | `arena_get` | `Arena.h.ct:294`（v1.4.1 基线行号） |
 | `build/Cache` | `cache_get` | [Cache.h.ct:273](../../selfhost/ct-ast/build/Cache.h.ct#L273) |
 | `diag/Diag` | `diag_session_new` | [Diag.h.ct:1225](../../selfhost/ct-ast/diag/Diag.h.ct#L1225) |
 | `grammar/Expr` | `expr_get` | [Expr.h.ct:7613](../../selfhost/ct-ast/grammar/Expr.h.ct#L7613) |
@@ -108,7 +112,7 @@
 ### 5.1 Arena
 
 - [Arena.h.ct:160](../../selfhost/ct-ast/ast/Arena.h.ct#L160) 的 `ArenaOps` 只有 `alloc`；
-- [arena_get:294](../../selfhost/ct-ast/ast/Arena.h.ct#L294) 是全局工厂；
+- `arena_get:294`（v1.4.1 基线行号） 是全局工厂；
 - [arena_node:265](../../selfhost/ct-ast/ast/Arena.h.ct#L265)、`arena_nnode:284`、`arena_truncate:285`、`arena_alloc:286` 是自由实例函数；
 - `arena_grow_nodes:194` 是 static helper。
 
