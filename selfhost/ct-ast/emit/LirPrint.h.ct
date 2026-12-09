@@ -999,6 +999,51 @@ static int lw_pws_expr_7(struct LowerSession *w, struct ct_lexpr *e, int ctx)
     return -1;
 }
 
+/* T3-C1: a cast that is the base of `->`, `.`, `[]` or a call keeps its outer
+   parentheses, so the postfix operator applies to the cast result. A primary
+   operand needs no second pair, so the emitted text keeps the source shape
+   (`((struct Ctx *)context)->n`). */
+static int lw_cast_operand_primary(struct LowerSession *w, struct ct_lexpr *e)
+{
+    int kid;
+    struct ct_lexpr *b;
+
+    if (!e || e->nkids < 1) return 0;
+    kid = e->kids[0];
+    if (kid <= 0 || kid > w->cursor.l->nexprs) return 0;
+    b = &w->cursor.l->exprs[kid - 1];
+    return b->kind == LE_NAME || b->kind == LE_NUM
+        || b->kind == LE_FNUM || b->kind == LE_STR;
+}
+
+static int lw_pw_cast(struct LowerSession *w, struct ct_lexpr *e, int tight)
+{
+    fprintf(w->cursor.out, "(%s)", e->text ? e->text : "");
+    if (!tight) fputs("(", w->cursor.out);
+    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+    if (!tight) fputs(")", w->cursor.out);
+    return 0;
+}
+
+static int lw_pw_postfix_base(struct LowerSession *w, struct ct_lexpr *e, int i)
+{
+    int kid;
+    struct ct_lexpr *b;
+
+    if (i < 0 || i >= e->nkids) return -1;
+    kid = e->kids[i];
+    if (kid > 0 && kid <= w->cursor.l->nexprs) {
+        b = &w->cursor.l->exprs[kid - 1];
+        if (b->kind == LE_CAST) {
+            fputs("(", w->cursor.out);
+            if (lw_pw_cast(w, b, lw_cast_operand_primary(w, b)) != 0) return -1;
+            fputs(")", w->cursor.out);
+            return 0;
+        }
+    }
+    return lw_pw_kid(w, e, i, PW_EXPR);
+}
+
 static int lw_pws_expr_8(struct LowerSession *w, struct ct_lexpr *e, int ctx)
 {
     (void)ctx;
@@ -1007,15 +1052,15 @@ static int lw_pws_expr_8(struct LowerSession *w, struct ct_lexpr *e, int ctx)
     (void)i;
     switch (e->kind) {
         case LE_FIELD:
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+            if (lw_pw_postfix_base(w, e, 0) != 0) return -1;
             fprintf(w->cursor.out, ".%s", e->text ? e->text : "");
             return 0;
         case LE_ARROW:
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+            if (lw_pw_postfix_base(w, e, 0) != 0) return -1;
             fprintf(w->cursor.out, "->%s", e->text ? e->text : "");
             return 0;
         case LE_INDEX:
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+            if (lw_pw_postfix_base(w, e, 0) != 0) return -1;
             fputs("[", w->cursor.out);
             if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) return -1;
             fputs("]", w->cursor.out);
@@ -1031,10 +1076,7 @@ static int lw_pws_expr_8(struct LowerSession *w, struct ct_lexpr *e, int ctx)
             fputs(")", w->cursor.out);
             return 0;
         case LE_CAST:
-            fprintf(w->cursor.out, "(%s)(", e->text ? e->text : "");
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
-            fputs(")", w->cursor.out);
-            return 0;
+            return lw_pw_cast(w, e, 0);
         case LE_UNARY:
             fputs(e->op == LU_NEG ? "(-" : (e->op == LU_BNOT ? "(~" : "(!"),
                   w->cursor.out);
@@ -1281,7 +1323,7 @@ static int lw_pws_expr_12(struct LowerSession *w, struct ct_lexpr *e, int ctx)
             return 0;
         case LE_CALLEXPR:
             if (e->nkids < 1) return -1;
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+            if (lw_pw_postfix_base(w, e, 0) != 0) return -1;
             fputs("(", w->cursor.out);
             for (i = 1; i < e->nkids; i++) {
                 if (i > 1) fputs(", ", w->cursor.out);

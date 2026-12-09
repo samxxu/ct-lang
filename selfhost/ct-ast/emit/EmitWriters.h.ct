@@ -4007,6 +4007,73 @@ impl EmitInlineOps for ct_EmitInline {
     }
 }
 
+/* T3-C1: a cast that is the base of a postfix operator keeps its outer
+   parentheses. `((struct Ctx *)context)->n` used to emit
+   `(struct Ctx *)(context)->n`, where `->` bound to `(context)` inside the
+   cast. A cast operand is a cast-expression, so a primary operand needs no
+   second pair and the emitted text keeps the source shape. */
+static int em_cast_operand_primary(int n)
+{
+    struct ct_OwnHost *h = own_host();
+    int a = (*h->arena->node(n)).a;
+
+    if (a < 0) return 0;
+    switch ((*h->arena->node(a)).kind) {
+    case N_VAR:
+    case N_NUM:
+    case N_FNUM:
+    case N_STR:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+/* tight: omit the operand parentheses; the caller guarantees a primary
+   operand (em_cast_operand_primary). */
+static int em_cast_write(struct Emitter *ct_host, int n, int tight)
+{
+    const char *ct = (*ct_host->env.arena->node(n)).text;
+    const char *ctsub;
+    int save_disc;
+
+    ctsub = semantics::emit_gsub_type_text(own_host(), ct);
+    if (ctsub) ct = ctsub;
+    /* SH-124: a non-scalar target reaching the emitter is a parser bug; fail
+       instead of writing `(struct X)(…)` into the product. */
+    if (em_cast_target_non_scalar(ct))
+        return ct_host->fail_from(n, "a cast target must be a scalar or pointer type");
+    fprintf(ct_host->env.out, "(%s)", ct);
+    if (!tight) fputs("(", ct_host->env.out);
+    /* Phase 44: `(void)f()?` discards the payload, so the `?` must
+       release it. Only the direct operand qualifies: `(void)(f()? + 1)`
+       uses the value before the cast drops the sum. */
+    save_disc = ct_host->fails.try_discard;
+    if (strcmp(ct, "void") == 0 && (*ct_host->env.arena->node(n)).a >= 0
+        && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_TRY)
+        ct_host->fails.try_discard = 1;
+    if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) {
+        ct_host->fails.try_discard = save_disc;
+        return -1;
+    }
+    ct_host->fails.try_discard = save_disc;
+    if (!tight) fputs(")", ct_host->env.out);
+    return 0;
+}
+
+/* Emit the base of `->`, `.`, `[]` or a call: a cast gets its own outer pair
+   so the postfix operator applies to the cast result (T3-C1). */
+static int em_postfix_base(struct Emitter *ct_host, int a)
+{
+    if (a < 0) return g_slices.expr->emit_expr(a);
+    if ((*ct_host->env.arena->node(a)).kind != N_CAST)
+        return g_slices.expr->emit_expr(a);
+    fputs("(", ct_host->env.out);
+    if (em_cast_write(ct_host, a, em_cast_operand_primary(a)) != 0) return -1;
+    fputs(")", ct_host->env.out);
+    return 0;
+}
+
 impl EmitExprKindOps for ct_EmitExprKind {
     int em_expr_addr(int n, int nk)
     {
@@ -4092,7 +4159,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
         (void)nk;
 
 
-        if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+        if (em_postfix_base(ct_host, (*ct_host->env.arena->node(n)).a) != 0) return -1;
         fprintf(ct_host->env.out, "->%s", (*ct_host->env.arena->node(n)).text2);
         return 0;
     }
@@ -4257,31 +4324,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
         (void)ct_host;
         (void)nk;
 
-
-        const char *ct = (*ct_host->env.arena->node(n)).text;
-        const char *ctsub;
-        int save_disc;
-        ctsub = semantics::emit_gsub_type_text(own_host(), ct);
-        if (ctsub) ct = ctsub;
-        /* SH-124: a non-scalar target reaching the emitter is a parser bug; fail
-           instead of writing `(struct X)(…)` into the product. */
-        if (em_cast_target_non_scalar(ct))
-            return ct_host->fail_from(n, "a cast target must be a scalar or pointer type");
-        fprintf(ct_host->env.out, "(%s)(", ct);
-        /* Phase 44: `(void)f()?` discards the payload, so the `?` must
-           release it. Only the direct operand qualifies: `(void)(f()? + 1)`
-           uses the value before the cast drops the sum. */
-        save_disc = ct_host->fails.try_discard;
-        if (strcmp(ct, "void") == 0 && (*ct_host->env.arena->node(n)).a >= 0
-            && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_TRY)
-            ct_host->fails.try_discard = 1;
-        if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) {
-            ct_host->fails.try_discard = save_disc;
-            return -1;
-        }
-        ct_host->fails.try_discard = save_disc;
-        fputs(")", ct_host->env.out);
-        return 0;
+        return em_cast_write(ct_host, n, 0);
     }
     int em_expr_compound(int n, int nk)
     {
@@ -4324,7 +4367,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
         (void)nk;
 
 
-        if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+        if (em_postfix_base(ct_host, (*ct_host->env.arena->node(n)).a) != 0) return -1;
         fputs("[", ct_host->env.out);
         if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).b) != 0) return -1;
         fputs("]", ct_host->env.out);
@@ -4379,7 +4422,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
         int self_arrow = symbols::sym_ctx(ct_host->env.sym)->self_mode && a >= 0
                          && (*ct_host->env.arena->node(a)).kind == N_VAR
                          && strcmp((*ct_host->env.arena->node(a)).text2, "self") == 0;
-        if (g_slices.expr->emit_expr( a) != 0) return -1;
+        if (em_postfix_base(ct_host, a) != 0) return -1;
         fprintf(ct_host->env.out, "%s%s", self_arrow ? "->" : ".",
                 (*ct_host->env.arena->node(n)).text2);
         return 0;
@@ -4640,7 +4683,7 @@ impl EmitCallOps for ct_EmitCall {
         if ((*ct_host->env.arena->node(n)).aux == 1) {
             fprintf(ct_host->env.out, "(*%s)(", (*ct_host->env.arena->node(n)).text2);
         } else if ((*ct_host->env.arena->node(n)).aux == 2) {
-            if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).b) != 0) return -1;
+            if (em_postfix_base(ct_host, (*ct_host->env.arena->node(n)).b) != 0) return -1;
             fputs("(", ct_host->env.out);
         } else if (strcmp((*ct_host->env.arena->node(n)).text2, "_ct_elem_retain") == 0
             || strcmp((*ct_host->env.arena->node(n)).text2, "__ct_elem_retain") == 0
