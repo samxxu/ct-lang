@@ -43,6 +43,7 @@
 | v1.0 发布前清单（已定项：J-6 台账 / goldens 静态化 / 文档与包体系收尾） | 当前 DSH 会话（REQ） | REQ / EDITOR | v1-PH-0 前置；争议项见 v1 路线 §6 |
 | v1.1 M1 精细切分（S1）+ A 默认强制（S2） | 当前 DSH 会话（REQ） | REQ / EDITOR | v1-PH-1；D-017 |
 | v1-PH-5 静态方法调用统一为 `::` + Arena 试点（S0–S5；C1–C13） | 当前 DSH 会话（DEV `dev-v150c`） | DEV | v1-PH-5 ✅ v1.5.0（收口；未打 tag） |
+| v1-PH-6 import alias 全名 + `CharStr` 静态 type class（S0–S5；C1–C7） | 当前 DSH 会话（DEV `dev-v160`） | DEV | v1-PH-6 ✅ v1.6.0（收口；未打 tag / 未 push） |
 | `HW-1`/`HW-2` 硬件批次 | 外部依赖（无硬件） | REQ | 只登记，不阻塞 |
 
 > 本仓库当前为单会话工作，三类常驻对话未建；见 `AGENTS.md` 的 `deviation: single-session-workflow`。

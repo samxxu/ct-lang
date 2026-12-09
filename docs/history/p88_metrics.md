@@ -8,7 +8,11 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1741 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=165981 io_cap=4096
+     emitted_before=49115 emitted_after=166616 io_cap=4096
+     (v1-PH-6 S1–S3 后复测：发射 C 165981 -> 166616（+635：import 两条
+      路径探测与大小写防护、`AliasRow` 的 target/kind 两列与静态 trait
+      别名调用、type-class 局部声明与宿主推断；切片清单仍为 76，
+      seed 两轮逐字节不变）
      (REF-3b T3/T4 对象化后复测：发射 C 165584 -> 165981（+397：ParseSupport/
       Expr/Emitter/Parser/Symbols 的自由实例改为方法后，方法原型带
       `struct <T> *` 接收者、调用点经对象；Emitter.h.ct 1737 -> 1741

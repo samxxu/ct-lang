@@ -133,3 +133,38 @@ exit=1
 S1 的 7 条保持绿；S2 的 4 条红：`out.puts` / `out.nope` / `cs.puts` 都还在
 “静态 trait 没有接口值”处失败，说明 alias 行没有目标种类，使用点无法还原成
 静态 trait 调用；唯一在基线为绿的是“类型别名不被误吞”的守门断言。
+
+## 9 处置（DEV，2026-12-10，v1-PH-6 S1/S2；主张 fixed，状态待 REV）
+
+### 交付
+
+| 阶段 | 提交 | 内容 |
+| --- | --- | --- |
+| S1 | `c83ef152a` + seed `81dd43c14` | 扫描期记整条 import 路径；`resolve_import` 先整条、后父路径探测（歧义硬错，`core/` 不参与）；`as` 按两条候选 C 名绑定；函数目标/未导出的固定文案；文件系统大小写不折叠 |
+| S2 | `b261d39cb` + seed `6294d12a5` | `AliasRow.target/kind`；`pp_alias_static_call` 把 `out.puts` 还原为 `std::io::Stdout.puts` 的静态 trait 调用（form 3）；`is_decl_start` 区分值位置 |
+
+### 验证（原始输出）
+
+```console
+$ TMPDIR=/tmp/v160tmp bash test/ast/p160_alias.sh /tmp/ctc-v160
+ok   S1: both import layouts resolve (parent-unit + whole-path-unit)
+ok   S1: the program runs and the by-name alias still names the struct
+ok   S1: no truncated 'std/io' import path in the diagnostic
+ok   S1: a missing unit keeps the full import path in the fixed diagnostic
+ok   S1: a unit and a whole-path unit with one name are an ambiguity
+ok   S1: a function target gets its own fixed diagnostic
+ok   S1: a plain unit import and the qualified call are unchanged
+ok   S2: a static-trait alias call expands to the trait's namespace host
+ok   S2: the emitted C is the map recipe (no iface / vtable)
+ok   S2: the alias call runs
+ok   S2: a type alias stays out of the static-trait alias path
+ok   S2: an unbound method is a fixed diagnostic
+ok   S2: a static trait with no namespace host is refused through an alias
+p160alias: 13 passed, 0 failed
+$ echo exit=$?
+exit=0
+```
+
+`import app::model::Point as P; struct P p;` 不回归（S1 前两条）；`std::io::Stdout.puts(...)`
+限定写法与生成 C 不变（S2 发射 `puts(("hi"))`，无 `iface` / `vtable` / `_vtbl`）。
+红证见 §7（S1，baseline `d523683ac`）与 §8（S2，baseline `81dd43c14`）。

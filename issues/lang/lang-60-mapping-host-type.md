@@ -129,3 +129,36 @@ exit=1
 7 红：初始化式推断、未初始化/坏初始化式、alias 组合、第二个宿主、ABI 无
 `CharStr` 都还停在“静态 trait 没有接口值”。3 绿是 S4 的边界守门断言
 （参数/返回/容器本就应该继续给固定诊断），实现后必须保持绿。
+
+## 8 处置（DEV，2026-12-10，v1-PH-6 S3/S4；主张 fixed，状态待 REV）
+
+### 交付
+
+| 阶段 | 提交 | 内容 |
+| --- | --- | --- |
+| S3 | `da0841ae2` + seed `ecda89152` | `Stmt::parse_type_class_decl`：局部 `Trait name = expr` 按初始化式推断宿主并物化为宿主 C 拼写；未初始化/指针/坏初始化式/无宿主/不可推断固定诊断 |
+| S4 | `cf3024848` | spec §4.84 + §4.42.1、tutorial §10.21、CHANGELOG；参数/返回值/容器边界守门；生成 C 无 `CharStr` 拼写（ABI 不变） |
+
+### 验证（原始输出）
+
+```console
+$ TMPDIR=/tmp/v160tmp bash test/ast/p160_charstr.sh /tmp/ctc-v160
+ok   S3: a CharStr local with an initializer is accepted
+ok   S3: the emitted C is the host type (char *), no struct / iface / vtable
+ok   S3: the inferred local runs and its methods map to the char * host
+ok   S3: an uninitialized CharStr local is a fixed diagnostic
+ok   S3: an initializer incompatible with the host is refused
+ok   S3: an aliased type class infers the same host
+ok   S4: a second static mapping trait infers its own host
+ok   S4: param keeps the fixed 'static trait is not a type' diagnostic
+ok   S4: ret keeps the fixed 'static trait is not a type' diagnostic
+ok   S4: vec keeps the fixed 'static trait is not a type' diagnostic
+ok   S4: the C ABI carries no CharStr spelling; char * interop is unchanged
+p160charstr: 11 passed, 0 failed
+$ echo exit=$?
+exit=0
+```
+
+`CharStr cs = "some char"; cs.len()` 发射 `char * cs = "some char";` 与 `ct_str_len((cs))`；
+第二个静态映射宿主（synthetic `W16 for type unsigned short *`）发射
+`unsigned short * w = p;`，证明推断不是 `CharStr` 特例。红证见 §7（baseline `6294d12a5`）。

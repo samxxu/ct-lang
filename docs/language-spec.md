@@ -2083,8 +2083,8 @@ typedef / trait / `.m.ct` 静态 map trait。别名行保存 `D -> {C 的 C 名,
 种类取 type / trait / static trait。
 
 - **类型位置**：只换本地引用名，行为同 §4.42；
-- **静态 trait 的 `D.m(...)`**：还原为 `a::b::C.m(...)` 的既有静态 trait 调用（§4.10 的
-  namespace host 形态），不产生 iface / vtable。目标没有 namespace host（如 `CharStr`）时给
+- **静态 trait 的 `D.m(...)`**：还原为限定静态 trait 调用——宿主 `a::b::C`、方法 `m(...)`
+  （§4.10 的 namespace host 形态），不产生 iface / vtable。目标没有 namespace host（如 `CharStr`）时给
   固定文案 `a static trait alias has no host to call '<m>'; call it on a concrete value`；
 - **动态 trait**：仍只作 iface 类型，别名不做运行时多态。
 

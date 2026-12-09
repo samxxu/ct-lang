@@ -1966,7 +1966,7 @@ import core::CharStr;
 
 int main(void)
 {
-    out.puts("hi");             /* = std::io::Stdout.puts("hi") */
+    out.puts("hi");             /* = 主机 std::io::Stdout 上的 puts("hi") */
     CharStr cs = "some char";   /* 推断宿主 char * */
     printf("%d\n", cs.len());     /* = ct_str_len(cs) */
     return 0;
@@ -1975,8 +1975,8 @@ int main(void)
 
 要点：
 
-- `out.puts` 展开成 `std::io::Stdout.puts` 的既有 recipe，生成 C 就是 `puts("hi")`；别名不产生
-  iface / vtable，`std::io::Stdout.puts(...)` 的限定写法不受影响。
+- `out.puts` 展开成主机 `std::io::Stdout` 上的既有 `puts` recipe，生成 C 就是 `puts("hi")`；
+  别名不产生 iface / vtable，`std::io::Stdout` 的限定写法不受影响（§4.10）。
 - `CharStr cs = "...";` 生成 `char * cs = "...";`，方法仍走 `map trait CharStr for type char *`；
   不生成 struct、不装箱，C ABI 只看到 `char *`。
 - 只有**局部变量 + 初始化式**会物化：`CharStr cs;`、参数/返回值/字段、`Vec<CharStr>` 都是固定

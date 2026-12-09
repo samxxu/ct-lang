@@ -617,9 +617,9 @@ AI_ENGINEERING_SPEC=<主规范路径> ...                          # 覆盖默�
 | 实现语言 | Ct（自举主线 `selfhost/ct-ast/**`，发布由 `bootstrap/ct-ast` 冻结 seed 构建；C99 只作为 seed 的构建语言） |
 | 依赖 | 无。只用 libc（`stdio` / `stdlib` / `string` / `ctype` / `stdarg`） |
 | 构建 | `sh selfhost/seed-ct.sh build <out>`（编译 `bootstrap/ct-ast/*.c`，必须 `-Wall -Wextra -std=c99` 零警告；源码主线在 `selfhost/ct-ast/`） |
-| 当前版本 | v1.5.0（`CTC_VERSION`，见 `selfhost/ct-ast/main.ct`；会写进生成物注释） |
+| 当前版本 | v1.6.0（`CTC_VERSION`，见 `selfhost/ct-ast/main.ct`；会写进生成物注释） |
 | 许可 | 编译器 GPL-3.0-or-later（`LICENSE`）；`.ct` 源码与生成物**不受 GPL 约束**（`LICENSE.EXCEPTION`）；`examples/`、`test/` 与 `editors/` 为 MIT |
-| 当前阶段 | v1.5.0（v1-PH-5：静态方法调用统一为 `::`，旧点形态硬错并给固定迁移文案；Arena 试点删除 `ArenaOps`、5 个固有方法、生成头 5 条 `ct_ast_Arena_*`。破坏性 MINOR，`MINOR = 5`；当前主线见 [roadmap](docs/roadmap.md)，逐相记录见 [phase-log](docs/history/phase-log.md)） |
+| 当前阶段 | v1.6.0（v1-PH-6：`import ... as` 覆盖全部可导入的已导出名字（含 `.m.ct` 静态 map trait）与两条 import 路径探测；静态 mapping trait 按 type class 在局部声明处物化（`CharStr cs = "..."` → `char *cs`）。新增能力 MINOR，`MINOR = 6`，无破坏性变更、C ABI 不变；当前主线见 [roadmap](docs/roadmap.md)，逐相记录见 [phase-log](docs/history/phase-log.md)） |
 | 规模目标 | 保持单文件、可一次读完；不要把 `ctc.c` 拆成多文件 |
 
 ### 2. 文件职责与改动边界

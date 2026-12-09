@@ -5,7 +5,7 @@ version-minor: 6
 
 # v1-PH-6 — v1.6.0：import alias + static type class
 
-> **状态：解冻（2026-12-10；REF-3b T4 已收口）；S0 开工。**
+> **状态：S0–S5 完成（2026-12-10）；C1–C7 见 §6；未打 tag / 未 push（按派工指令）。**
 > **性质**：新名称解析/类型系统能力（MINOR），不是 1.5.x patch。
 > **依据**：[LANG-59](../../../issues/lang/lang-59-import-alias-namespace-host.md) ·
 > [LANG-60](../../../issues/lang/lang-60-mapping-host-type.md) ·
@@ -82,3 +82,42 @@ version-minor: 6
 - 2026-12-09：LANG-59/60 立项，D-058 签发。
 - 2026-12-09：所有者确认按静态 type class 处理，不走 alias 运行时多态。
 - 2026-12-09：开 `v1-PH-6` / `v1.6.0`；REF-3b T4 收口后解冻，S0 只读设计可先行。
+
+## 6 收口记录（S5，2026-12-10）
+
+### 6.1 阶段提交（先红后绿，独立提交）
+
+| 阶段 | 红（test） | 绿（feat） | seed 再生 | 验收 |
+| --- | --- | --- | --- | --- |
+| S0 | —（`no-test:` 纯文档设计） | `c1d86fe99` | — | `phase_id.py` + `check-docs` |
+| S1 | `264e5c84e` | `c83ef152a` | `81dd43c14` | `p160_alias.sh` S1 7/7 |
+| S2 | `0728d395c` | `b261d39cb` | `6294d12a5` | `p160_alias.sh` 13/13 |
+| S3 | `888e7602e`（含 S4 边界守门） | `da0841ae2` | `ecda89152` | `p160_charstr.sh` 11/11 |
+| S4 | 同上（参数/返回/容器为基线即绿守门断言） | `cf3024848` | — | goldens 33/33；生成 C 无 `CharStr` |
+| S5 | —（收口提交，版本随收口） | 收口提交 | 收口提交 | `check-all` 10 门；`g0/g1/g2/g5/g6/g8/g9`；seed 两轮 |
+
+红证（`baseline` + 原始输出）见 [LANG-59](../../../issues/lang/lang-59-import-alias-namespace-host.md) §7/§8 与
+[LANG-60](../../../issues/lang/lang-60-mapping-host-type.md) §7；baseline 分别是 `d523683ac`（S1）、
+`81dd43c14`（S2）、`6294d12a5`（S3）。
+
+### 6.2 退出判据 C1–C7
+
+| # | 判据 | 命令 | 结果 |
+| --- | --- | --- | --- |
+| C1 | 类型别名零回归 | `bash test/ast/p160_alias.sh`（前两条）+ 既有 `test/modules/alias` | rc=0；`Point as P` 与 `app::model` 单元 import 逐字不变 |
+| C2 | 静态 trait 别名 | `p160_alias.sh` S2 三条 | rc=0；发射 `puts(("hi"))`，无 `iface`/`vtable`/`_vtbl` |
+| C3 | 非类型/非法目标固定诊断 | `p160_alias.sh` 缺路径 / 歧义 / 函数目标 / 无 host / 无方法 | 固定文案；不再出现 `cannot resolve import 'std/io'` |
+| C4 | `CharStr` 局部推断 | `bash test/ast/p160_charstr.sh` S3 六条 | rc=0；发射 `char * cs = "some char";`；无 struct/iface/vtable |
+| C5 | `CharStr` 边界 | 同上 S4 四条 | `CharStr cs;`、参数、返回值、`Vec<CharStr>` 均固定诊断；同宿主 `Vec` 不回归 |
+| C6 | 全量回归 | `bash selfhost/check-all.sh`；`check-goldens-ast.sh`；`check-seed.sh` | 10 门全绿；goldens 33/33；seed 两轮逐字节 |
+| C7 | 版本/文档 | `CTC_VERSION`；`check-docs`；`g4-version` 手工核对 | `1.6.0` 落点四处一致（`selfhost/ct-ast/main.ct`、`README.md`、`docs/README.md`、`AGENTS.md`）；`install.sh` 默认 ref 同步；**tag 未创建（按派工指令）** |
+
+### 6.3 未消解清单（收口清点）
+
+主规范「未消解清单」1 条（C-6：降级偏离的收敛方式三选一），本 phase 不新增、不涉及。
+
+### 6.4 未完成 / 偏离
+
+- **未打 `v1.6.0` tag、未 push**（派工指令明确不 tag、不 push）；收口版本位已就位，tag 由所有者执行。
+- 参数/返回值/字段/容器的 type class **泛型物化**不在本卡（§4 非目标），另立后续卡。
+- 无新增 `deviation:`。

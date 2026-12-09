@@ -2508,8 +2508,8 @@ enum / typedef / trait / `.m.ct` static map trait. The alias row keeps `D -> {C'
 source full name, kind}`, where kind is type / trait / static trait.
 
 - **Type position**: only the local reference name changes, as in §4.42.
-- **`D.m(...)` on a static trait**: expands to the existing `a::b::C.m(...)` static-trait call
-  (§4.10 namespace-host form); no iface or vtable is created. A trait with no namespace host (for
+- **`D.m(...)` on a static trait**: expands to the existing qualified static-trait call --
+  host `a::b::C`, method `m(...)` (§4.10 namespace-host form); no iface or vtable is created. A trait with no namespace host (for
   example `CharStr`) reports `a static trait alias has no host to call '<m>'; call it on a concrete value`.
 - **Dynamic trait**: still only an iface type; aliases add no runtime polymorphism.
 
