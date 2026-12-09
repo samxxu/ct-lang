@@ -11,7 +11,7 @@ selfhost/ct-ast/grammar/Expr.h.ct	2	0	2	expr_parse_bxor,expr_parse_shift	expr_pa
 selfhost/ct-ast/grammar/StmtScope.h.ct	2	0	2	var_scope,outlives	
 selfhost/ct-ast/semantics/Memory.h.ct	2	0	2	mem_own_reserve,mem_mark_owned	mem_expr_alloc,mem_ret_same_struct
 selfhost/ct-ast/semantics/TypeCheck.h.ct	2	0	2	tc_new_node,tc_last_error	tc_fail
-selfhost/ct-ast/ast/Arena.h.ct	3	0	3	arena_nnode,arena_truncate,arena_alloc	
+selfhost/ct-ast/ast/Arena.h.ct	3	0	3	nnode,truncate,make_node	
 selfhost/ct-ast/ast/NodeRef.h.ct	3	0	3	noderef_new,noderef_index,noderef_kind	
 selfhost/ct-ast/lir/LowerStmt.h.ct	3	0	3	lw_block_new,lw_block_finish,lw_match_arm_block	lw_block_stmt
 selfhost/ct-ast/tir/Verifier.h.ct	3	0	3	ct_verifier_run,ct_verifier_errors,ct_verifier_set_quiet	

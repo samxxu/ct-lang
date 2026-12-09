@@ -3,11 +3,11 @@
 #
 # The opacity change moves a leaf field read behind a free entry
 # (`lex_next(l)` where a consumer used to call the vtable method
-# `l->next()`), and the arena keeps `arena_get` as-is. This probe compiles the
+# `l->next()`), and the arena entry keeps its shape (`Arena::get` / `a->node`). This probe compiles the
 # same 10,000,000-iteration harness against two trees:
 #
-#   baseline  5fe53c35c (W2 baseline)   -- vtable method / arena_get
-#   head      the working tree          -- lex_next entry / arena_get
+#   baseline  5fe53c35c (W2 baseline)   -- vtable method / ct_ast_arena_get
+#   head      the working tree          -- lex_next entry / ct_ast_Arena_get
 #
 # and reports ns/op for each. The acceptance is a <= 3% increase on the lexer
 # entry (J-5 §"调用开销探针"); the arena call is unchanged and must be within
@@ -79,7 +79,7 @@ int main(void)
     clock_gettime(CLOCK_MONOTONIC, &t0);
     for (i = 0; i < N; i++) sink += ct_ast_arena_get() != 0;
     clock_gettime(CLOCK_MONOTONIC, &t1);
-    printf("arena_get %.4f\n", ns(t0, t1) / (double)N);
+    printf("Arena_get %.4f\n", ns(t0, t1) / (double)N);
     return sink == 123456 ? 1 : 0;
 }
 CT
@@ -113,9 +113,9 @@ int main(void)
     clock_gettime(CLOCK_MONOTONIC, &t1);
     printf("lex_next %.4f\n", ns(t0, t1) / (double)N);
     clock_gettime(CLOCK_MONOTONIC, &t0);
-    for (i = 0; i < N; i++) sink += ct_ast_arena_get() != 0;
+    for (i = 0; i < N; i++) sink += ct_ast_Arena_get() != 0;
     clock_gettime(CLOCK_MONOTONIC, &t1);
-    printf("arena_get %.4f\n", ns(t0, t1) / (double)N);
+    printf("Arena_get %.4f\n", ns(t0, t1) / (double)N);
     return sink == 123456 ? 1 : 0;
 }
 CT
@@ -139,10 +139,10 @@ done
 
 b_lex=$(awk '$1=="lex_next"{if(m==""||$2<m)m=$2}END{print m}' "$tmp/base.txt")
 h_lex=$(awk '$1=="lex_next"{if(m==""||$2<m)m=$2}END{print m}' "$tmp/head.txt")
-b_ar=$(awk '$1=="arena_get"{if(m==""||$2<m)m=$2}END{print m}' "$tmp/base.txt")
-h_ar=$(awk '$1=="arena_get"{if(m==""||$2<m)m=$2}END{print m}' "$tmp/head.txt")
+b_ar=$(awk '$1=="Arena_get"{if(m==""||$2<m)m=$2}END{print m}' "$tmp/base.txt")
+h_ar=$(awk '$1=="Arena_get"{if(m==""||$2<m)m=$2}END{print m}' "$tmp/head.txt")
 printf 'j5: baseline %s, head %s (lex_next ns/op)\n' "$b_lex" "$h_lex"
-printf 'j5: baseline %s, head %s (arena_get ns/op)\n' "$b_ar" "$h_ar"
+printf 'j5: baseline %s, head %s (Arena::get ns/op)\n' "$b_ar" "$h_ar"
 if awk -v b="$b_lex" -v h="$h_lex" 'BEGIN { exit !(b > 0 && h <= b * 1.03) }'; then
     echo "j5: lex_next within 3%"
 else

@@ -4,8 +4,8 @@
 import ast::Arena;
 static int one(void)
 {
-    struct Arena *a = ast::arena_get();
-    struct Arena *b = ast::arena_get();
+    struct Arena *a = ast::Arena::get();
+    struct Arena *b = ast::Arena::get();
     if (!a || !b) return 1;
     if (a != b) return 1;
     return 0;

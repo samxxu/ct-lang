@@ -176,10 +176,11 @@ section_r24() {
     else
         bad "NodeRef is a value type" "declaration missing"
     fi
-    if grep -q 'pub struct Node \*arena_node' selfhost/ct-ast/ast/Arena.h.ct; then
-        ok "arena_node entry declared"
+    if grep -q 'pub struct Node \*node(int i)' selfhost/ct-ast/ast/Arena.h.ct \
+       && ! grep -q 'arena_node' selfhost/ct-ast/ast/Arena.h.ct; then
+        ok "Arena::node entry declared (no free arena_node)"
     else
-        bad "arena_node entry declared" "missing"
+        bad "Arena::node entry declared" "missing or stale free function"
     fi
     # The acceptance is the textual count: no consumer reads the pool array.
     n=$(grep -rE --include='*.ct' -- '->arena->nodes\[' selfhost/ct-ast | wc -l | tr -d ' ')
@@ -190,7 +191,7 @@ section_r24() {
     fi
     run "types.tsv real list" python3 tools/module_check.py --types
     # Behavioural fixture: two nodes through arena_node + NodeRef.
-    run "ast fixture (arena_node + NodeRef)" sh test/ref1/w2_ast_run.sh
+    run "ast fixture (Arena::node + NodeRef)" sh test/ref1/w2_ast_run.sh
 }
 
 section_r25() {
@@ -206,7 +207,7 @@ section_r25() {
     # W2's new functions stay under the new-function cap (200), and the leaf
     # entries are all inside the wave's 500-line function ceiling.
     run "new lex/ast entries <=200 lines" \
-        python3 tools/fn_size.py --prefix lex_,ts_,arena_,noderef_ --max 200
+        python3 tools/fn_size.py --prefix lex_,ts_,noderef_,get,make_node,nnode,truncate,node --max 200
     # The types added in this wave stay under W2's 30-field / 40-method cap.
     run "W2 new types <=30 fields / <=40 methods" \
         python3 tools/module_check.py --limits --fields 30 --methods 40 \
@@ -599,6 +600,19 @@ section_r62d() {
     # D-045 §4: after the W11 seed re-pin the header is at the 6/5/10 target.
     run "generated-header externals Lexer/Arena/Symbols (6/5/10)" \
         python3 test/ref1/check_externals_d052.py
+    # D-057 C8: `impl Arena` declares the five public entries; their emitted
+    # names are ct_ast_Arena_get / ct_ast_Arena_make_node / ct_ast_Arena_nnode
+    # / ct_ast_Arena_truncate / ct_ast_Arena_node.  The frozen-seed header
+    # assertion is gate 13's job and lands with the S3e regeneration below.
+    miss=""
+    for m in get make_node nnode truncate node; do
+        grep -q "pub .*$m(" selfhost/ct-ast/ast/Arena.h.ct || miss="$miss $m"
+    done
+    if [ -z "$miss" ] && ! grep -q 'arena_node' selfhost/ct-ast/ast/Arena.h.ct; then
+        ok "Arena methods get/make_node/nnode/truncate/node"
+    else
+        bad "Arena methods" "missing:$miss or a stale free entry"
+    fi
     run "exports narrow face <=3" \
         python3 tools/module_check.py --exports --max 3
     run "two-instance fixtures present" \
