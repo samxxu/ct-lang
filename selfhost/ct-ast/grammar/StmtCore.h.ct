@@ -51,6 +51,14 @@ pub trait StmtDeclNodeOps {
        with a type class. */
     int  parse_type_class_decl(void);
 
+    /* v1-PH-6 S3 helpers. They live on `Stmt` (not as free functions) because
+       REF-3b's type-level ratchet keeps this unit's free-instance count at 0:
+       a static trait used as a value (`out.puts`), the type-class name at the
+       current token, and the host its static map rows bind. */
+    int  stmt_static_trait_value_ahead(const char *rn);
+    const char *stmt_type_class_probe(void);
+    const char *stmt_type_class_host(const char *tcout, const char *ity, int *nhosts);
+
     /* PH-80: refuse a raw `String.ptr` / `Str.ptr` write (immutability). */
     int  string_raw_write_check(int e);
 

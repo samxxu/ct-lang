@@ -1742,6 +1742,7 @@ impl ModulePathOps for ct_ModulePaths {
    under that exact spelling, so `import symbols::SymbolsTypeText` cannot also
    resolve its parent `symbols` to `Symbols.h.ct`. `fopen` alone cannot tell:
    on a case-folding volume it succeeds for the wrong case. */
+/* ct-free: pure -- a read-only existence probe for one import candidate */
 static int import_file_exists_cs(const char *path)
 {
     struct dirent *e;
@@ -1979,6 +1980,8 @@ impl ModuleScanOps for ct_ModuleScan {
         char *ferr = (char *)0;
         char *perr = (char *)0;
         char *msg = (char *)0;
+        char *nfout = (char *)0;
+        char *npout = (char *)0;
         const char *slash;
         const char *parent = (const char *)0;
         int fst, pst, fh = 0, fm = 0, ph = 0, pm = 0, plen;
@@ -2010,6 +2013,15 @@ impl ModuleScanOps for ct_ModuleScan {
             if (pst == 1 && !import_file_exists_cs(pout)) pst = 0;
         } else {
             pst = 0;
+        }
+        if (fst == 1 && pst == 1) {
+            /* The whole path and its parent can name the SAME file: with
+               `-I <dir>/host`, `import host::host` probes `host/host` and
+               `host` and both land on `<dir>/host/host.m.ct`. That is one
+               unit, not an ambiguity; compare the normalised paths. */
+            ct_norm_path(fout, &nfout);
+            ct_norm_path(pout, &npout);
+            if (strcmp(nfout, npout) == 0) pst = 0;
         }
         if (fst == 1 && pst == 1) {
             msg = program::prog_fmt(

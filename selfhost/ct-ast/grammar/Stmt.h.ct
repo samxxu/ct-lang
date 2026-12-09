@@ -2856,7 +2856,7 @@ impl StmtOps for Stmt {
         struct BareTable *w11_bares_15 = symbols::sym_bares(self->wire.sym);
         rn = w11_bares_15->resolve_type_text(source::ct_intern_len(self->wire.stream.text_ptr(), self->wire.stream.text_len()));
         if (!rn) return 0;
-        if (stmt_static_trait_value_ahead(self, rn)) return 0;
+        if (self->stmt_static_trait_value_ahead(rn)) return 0;
         struct TypeTable *w11_types_16 = symbols::sym_types(self->wire.sym);
         if (w11_types_16->find_type(rn) >= 0) return 1;
         for (i = 0; kw[i]; i++)
@@ -3566,119 +3566,119 @@ impl StmtFormOps for Stmt {
        the whole body has been seen; the complaint points at the `goto` line. */
 }
 
-/* v1-PH-6 S3 (D-059): a static mapping trait is a type-class constraint, so
-   `CharStr cs = ...` opens a declaration -- but `out.puts(...)` (an import
-   alias that names the same static trait) is a value expression. The two are
-   told apart by the token after the name: `.` / `(` cannot start a
-   declarator. Returns 1 when `rn` is a static trait used as a value. */
-static int stmt_static_trait_value_ahead(struct Stmt *self, const char *rn)
-{
-    int ti;
-    const char *p;
+impl StmtDeclNodeOps for Stmt {
+    /* A static mapping trait is a type-class constraint, so
+       `CharStr cs = ...` opens a declaration -- but `out.puts(...)` (an import
+       alias that names the same static trait) is a value expression. The two are
+       told apart by the token after the name: `.` / `(` cannot start a
+       declarator. Returns 1 when `rn` is a static trait used as a value. */
+    int stmt_static_trait_value_ahead(const char *rn)
+    {
+        int ti;
+        const char *p;
 
-    if (!rn) return 0;
-    ti = symbols::sym_aliases(self->wire.sym)->table->find_trait(rn);
-    if (ti < 0 || !symbols::sym_adt(self->wire.sym)->traits[ti].is_static) return 0;
-    p = self->wire.stream.src() + self->wire.stream.tokstart()
-        + self->wire.stream.text_len();
-    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
-    return *p == '.' || *p == '(';
-}
-
-/* v1-PH-6 S3 (D-058/D-059): the static mapping trait the current token names,
-   or "" when the token is not a type class. Non-consuming: a qualified path is
-   read from the raw source and joined the way the C namespace spells it, so
-   the caller only commits after the probe succeeds. */
-static const char *stmt_type_class_probe(struct Stmt *self)
-{
-    struct AliasTable *at;
-    struct AdtTable *adt;
-    const char *qn;
-    const char *p;
-    const char *save;
-    char *acc = 0;
-    int cap = 0;
-    int ti;
-
-    if (self->wire.stream.peek() != T_ID) return "";
-    qn = source::ct_intern_len(self->wire.stream.text_ptr(), self->wire.stream.text_len());
-    if (!qn) return "";
-    at = symbols::sym_aliases(self->wire.sym)->table;
-    adt = symbols::sym_adt(self->wire.sym);
-    p = self->wire.stream.src() + self->wire.stream.tokstart() + self->wire.stream.text_len();
-    save = p;
-    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
-    if (!(p[0] == ':' && p[1] == ':')) {
-        /* a bare name, possibly an import alias */
-        qn = symbols::sym_bares(self->wire.sym)->resolve_type_text(qn);
-        if (!qn) return "";
-        ti = at->find_trait(qn);
-        if (ti >= 0 && adt->traits[ti].is_static) return qn;
-        return "";
+        if (!rn) return 0;
+        ti = symbols::sym_aliases(self->wire.sym)->table->find_trait(rn);
+        if (ti < 0 || !symbols::sym_adt(self->wire.sym)->traits[ti].is_static) return 0;
+        p = self->wire.stream.src() + self->wire.stream.tokstart()
+            + self->wire.stream.text_len();
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+        return *p == '.' || *p == '(';
     }
-    p = save;
-    if (source::ct_text_cat(&acc, &cap, qn) != 0) { free(acc); return ""; }
-    for (;;) {
-        const char *s;
-        const char *seg;
+
+    /* v1-PH-6 S3 (D-058/D-059): the static mapping trait the current token names,
+       or "" when the token is not a type class. Non-consuming: a qualified path is
+       read from the raw source and joined the way the C namespace spells it, so
+       the caller only commits after the probe succeeds. */
+    const char *stmt_type_class_probe(void)
+    {
+        struct AliasTable *at;
+        struct AdtTable *adt;
+        const char *qn;
+        const char *p;
+        const char *save;
+        char *acc = 0;
+        int cap = 0;
+        int ti;
+
+        if (self->wire.stream.peek() != T_ID) return "";
+        qn = source::ct_intern_len(self->wire.stream.text_ptr(), self->wire.stream.text_len());
+        if (!qn) return "";
+        at = symbols::sym_aliases(self->wire.sym)->table;
+        adt = symbols::sym_adt(self->wire.sym);
+        p = self->wire.stream.src() + self->wire.stream.tokstart() + self->wire.stream.text_len();
+        save = p;
         while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
-        if (!(p[0] == ':' && p[1] == ':')) break;
-        p += 2;
-        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
-        s = p;
-        while ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
-               || (*p >= '0' && *p <= '9') || *p == '_') p++;
-        if (p == s) break;
-        seg = source::ct_intern_len(s, (int)(p - s));
-        if (!seg || source::ct_text_cat(&acc, &cap, "_") != 0
-            || source::ct_text_cat(&acc, &cap, seg) != 0) {
-            free(acc);
+        if (!(p[0] == ':' && p[1] == ':')) {
+            /* a bare name, possibly an import alias */
+            qn = symbols::sym_bares(self->wire.sym)->resolve_type_text(qn);
+            if (!qn) return "";
+            ti = at->find_trait(qn);
+            if (ti >= 0 && adt->traits[ti].is_static) return qn;
             return "";
         }
+        p = save;
+        if (source::ct_text_cat(&acc, &cap, qn) != 0) { free(acc); return ""; }
+        for (;;) {
+            const char *s;
+            const char *seg;
+            while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+            if (!(p[0] == ':' && p[1] == ':')) break;
+            p += 2;
+            while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+            s = p;
+            while ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
+                   || (*p >= '0' && *p <= '9') || *p == '_') p++;
+            if (p == s) break;
+            seg = source::ct_intern_len(s, (int)(p - s));
+            if (!seg || source::ct_text_cat(&acc, &cap, "_") != 0
+                || source::ct_text_cat(&acc, &cap, seg) != 0) {
+                free(acc);
+                return "";
+            }
+        }
+        {
+            const char *cn = source::ct_intern(acc);
+            free(acc);
+            if (!cn) return "";
+            ti = at->find_trait(cn);
+            if (ti < 0 && strncmp(cn, "core_", 5) == 0) {
+                cn = source::ct_intern(cn + 5);
+                ti = cn ? at->find_trait(cn) : -1;
+            }
+            if (ti >= 0 && adt->traits[ti].is_static) return cn;
+        }
+        return "";
     }
+
+    /* v1-PH-6 S3: the host a type class's static map rows bind. `ity` (the
+       initializer's static type) picks a specific host when a trait has several;
+       a single host is used as the fallback. An empty answer is "cannot infer". */
+    const char *stmt_type_class_host(const char *tcout,
+                                            const char *ity, int *nhosts)
     {
-        const char *cn = source::ct_intern(acc);
-        free(acc);
-        if (!cn) return "";
-        ti = at->find_trait(cn);
-        if (ti < 0 && strncmp(cn, "core_", 5) == 0) {
-            cn = source::ct_intern(cn + 5);
-            ti = cn ? at->find_trait(cn) : -1;
+        struct MapTable *rows;
+        const char *first = "";
+        int mp, n = 0;
+
+        *nhosts = 0;
+        if (!self->wire.ex->tables.maps || !self->wire.ex->tables.nmaps) return "";
+        rows = *self->wire.ex->tables.maps;
+        for (mp = 0; mp < *self->wire.ex->tables.nmaps; mp++) {
+            struct MapTable *row = &rows[mp];
+            if (!row->is_static || !row->type_host) continue;
+            if (strcmp(row->trait, tcout) != 0) continue;
+            n++;
+            if (n == 1) first = row->host_type;
+            if (ity && ity[0] && row->host_type && strcmp(row->host_type, ity) == 0) {
+                *nhosts = n;
+                return row->host_type;
+            }
         }
-        if (ti >= 0 && adt->traits[ti].is_static) return cn;
+        *nhosts = n;
+        return first;
     }
-    return "";
-}
 
-/* v1-PH-6 S3: the host a type class's static map rows bind. `ity` (the
-   initializer's static type) picks a specific host when a trait has several;
-   a single host is used as the fallback. An empty answer is "cannot infer". */
-static const char *stmt_type_class_host(struct Stmt *self, const char *tcout,
-                                        const char *ity, int *nhosts)
-{
-    struct MapTable *rows;
-    const char *first = "";
-    int mp, n = 0;
-
-    *nhosts = 0;
-    if (!self->wire.ex->tables.maps || !self->wire.ex->tables.nmaps) return "";
-    rows = *self->wire.ex->tables.maps;
-    for (mp = 0; mp < *self->wire.ex->tables.nmaps; mp++) {
-        struct MapTable *row = &rows[mp];
-        if (!row->is_static || !row->type_host) continue;
-        if (strcmp(row->trait, tcout) != 0) continue;
-        n++;
-        if (n == 1) first = row->host_type;
-        if (ity && ity[0] && row->host_type && strcmp(row->host_type, ity) == 0) {
-            *nhosts = n;
-            return row->host_type;
-        }
-    }
-    *nhosts = n;
-    return first;
-}
-
-impl StmtDeclNodeOps for Stmt {
     /* v1-PH-6 S3 (D-058/D-059): the type-class local declaration. A static
        mapping trait is a constraint, not a type: only `Trait name = expr` is
        materialised (to the host the initializer picks), and every other shape
@@ -3696,7 +3696,7 @@ impl StmtDeclNodeOps for Stmt {
         int n, e, is_zero = 0, nhosts = 0;
         int dline, dcol, iline, icol;
 
-        tc = stmt_type_class_probe(self);
+        tc = self->stmt_type_class_probe();
         if (!tc[0]) return -2;
         dline = self->wire.stream.line();
         dcol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
@@ -3755,7 +3755,7 @@ impl StmtDeclNodeOps for Stmt {
         e = self->wire.ex->parse_expr();
         if (e < 0) return -1;
         ity = grammar::chk_type_text(e, &is_zero);
-        host = stmt_type_class_host(self, tc, ity, &nhosts);
+        host = self->stmt_type_class_host(tc, ity, &nhosts);
         if (!host || !host[0]) {
             if (nhosts == 0)
                 return self->wire.sup->ps_fail( source::ct_internf(
