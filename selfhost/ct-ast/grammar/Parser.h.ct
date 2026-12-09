@@ -1185,7 +1185,8 @@ impl ParseDeclOps for ct_ParseDecl {
         } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("impl")) {
             n = self->p->parse_impl(is_pub);
         } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("map")) {
-            n = mapbuild_get()->parse(self->p->scratch.cur_unit);
+            struct MapBuild *mb = MapBuild::get();
+            n = mb->parse(self->p->scratch.cur_unit);
         } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("enum")) {
             /* `enum Tag { ... }`: the tag is required, and the braces follow the
                name directly (there is no forward form) (D-2). */

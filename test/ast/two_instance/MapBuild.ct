@@ -4,8 +4,8 @@
 import grammar::MapBuild;
 static int one(void)
 {
-    struct MapBuild *a = grammar::mapbuild_get();
-    struct MapBuild *b = grammar::mapbuild_get();
+    struct MapBuild *a = grammar::MapBuild::get();
+    struct MapBuild *b = grammar::MapBuild::get();
     if (!a || !b) return 1;
     if (a != b) return 1;
     return 0;
