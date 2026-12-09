@@ -344,7 +344,7 @@ else
 fi
 
 echo
-echo "== v1-PH-5 S2: the examples use the `::` static-call form =="
+echo "== v1-PH-5 S2: the examples use the :: static-call form =="
 # The phase hard-cuts `Type.name(...)`; the scan strips comments and string
 # literals, and `tools/migration_scan.py` keeps the frozen documents out of
 # the docs scope by path.  S2a starts with examples; S2b/S2c widen the scope
@@ -357,7 +357,7 @@ else
 fi
 
 echo
-echo "== v1-PH-5 S2: the test corpus uses the `::` static-call form =="
+echo "== v1-PH-5 S2: the test corpus uses the :: static-call form =="
 # S2b widens the S2a scan to `test/**/*.ct`; S4's three dot-form negatives are
 # excluded by name in the tool, since they must keep the old spelling.
 if python3 tools/migration_scan.py --dot --scope test; then
@@ -368,7 +368,7 @@ else
 fi
 
 echo
-echo "== v1-PH-5 S2: the current-facing docs use the `::` static-call form =="
+echo "== v1-PH-5 S2: the current-facing docs use the :: static-call form =="
 # S2c closes the S2a/S2b scopes with `docs/*.md` + `lib/core/README(.en).md`
 # + `examples/*/README*.md`.  Frozen cards, proposals and history stay out by
 # path; §4.51 is S5a's normative rewrite and is skipped by the tool.
