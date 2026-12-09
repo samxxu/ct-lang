@@ -169,5 +169,87 @@ else
     bad "S1 unit import" "$(head -3 "$tmp/unit.log" | tr '\n' ' ')"
 fi
 
+# ------------------------------------------------- S2: alias target identity --
+# The alias row keeps the target's source full name and kind, so `out.puts`
+# expands to the static trait call the qualified spelling builds. The emitted C
+# is the map recipe itself: no iface, no vtable, no wrapper.
+p="$tmp/call"
+mkdir -p "$p"
+make_std "$p"
+cat >"$p/main.ct" <<'CT'
+import std::io::Stdout as out;
+
+int main(void)
+{
+    out.puts("hi");
+    out.printf("%d\n", 7);
+    return 0;
+}
+CT
+rm -rf "$p/out"
+mkdir -p "$p/out"
+if ( cd "$p" && "$CT" build --emit-c -o out main.ct ) >"$tmp/call.log" 2>&1; then
+    ok "S2: a static-trait alias call expands to the trait's namespace host"
+    if grep -q 'puts(("hi"))' "$p/out/main.c" \
+       && ! grep -q "iface\|vtable\|_vtbl" "$p/out/main.c"; then
+        ok "S2: the emitted C is the map recipe (no iface / vtable)"
+    else
+        bad "S2 emitted shape" "$(grep -n "hi" "$p/out/main.c" | head -2 | tr '\n' ' ')"
+    fi
+else
+    bad "S2 build" "$(head -3 "$tmp/call.log" | tr '\n' ' ')"
+fi
+if ( cd "$p" && "$CT" build -o "$tmp/call.bin" main.ct ) >"$tmp/call2.log" 2>&1 \
+   && [ "$("$tmp/call.bin")" = "hi
+7" ]; then
+    ok "S2: the alias call runs"
+else
+    bad "S2 run" "$(head -3 "$tmp/call2.log" | tr '\n' ' ')"
+fi
+
+# A type alias is not a static trait: `P.puts(...)` stays a rejected type
+# position and is not hijacked by the S2 alias-call path.
+p="$tmp/typecall"
+mkdir -p "$p"
+make_app "$p"
+printf 'import app::model::Point as P;\n\nint main(void) { P.puts("x"); return 0; }\n' >"$p/main.ct"
+if ( cd "$p" && "$CT" build --emit-c -o "$tmp/typecall.out" main.ct ) >"$tmp/typecall.log" 2>&1; then
+    bad "S2 type alias call" "expected a non-zero exit"
+elif grep -q "static trait" "$tmp/typecall.log"; then
+    bad "S2 type alias call" "a type alias was hijacked into the static-trait path"
+else
+    ok "S2: a type alias stays out of the static-trait alias path"
+fi
+
+# A method the static trait does not bind is its own fixed diagnostic.
+p="$tmp/nomethod"
+mkdir -p "$p"
+make_std "$p"
+printf 'import std::io::Stdout as out;\n\nint main(void) { out.nope("x"); return 0; }\n' >"$p/main.ct"
+if ( cd "$p" && "$CT" build --emit-c -o "$tmp/nomethod.out" main.ct ) >"$tmp/nomethod.log" 2>&1; then
+    bad "S2 unknown method" "expected a non-zero exit"
+elif grep -q "has no method 'nope'" "$tmp/nomethod.log"; then
+    ok "S2: an unbound method is a fixed diagnostic"
+else
+    bad "S2 unknown method diagnostic" "$(head -2 "$tmp/nomethod.log" | tr '\n' ' ')"
+fi
+
+# A static trait with no namespace host (the CharStr type class) cannot be
+# called through an alias: it needs a concrete receiver.
+p="$tmp/nohost"
+mkdir -p "$p"
+cat >"$p/main.ct" <<'CT'
+import core::CharStr as cs;
+
+int main(void) { cs.puts("x"); return 0; }
+CT
+if ( cd "$p" && CT_CORE_DIR="$root/lib/core" "$CT" build --emit-c -o "$tmp/nohost.out" main.ct ) >"$tmp/nohost.log" 2>&1; then
+    bad "S2 no-host call" "expected a non-zero exit"
+elif grep -q "a static trait alias has no host to call" "$tmp/nohost.log"; then
+    ok "S2: a static trait with no namespace host is refused through an alias"
+else
+    bad "S2 no-host diagnostic" "$(head -2 "$tmp/nohost.log" | tr '\n' ' ')"
+fi
+
 echo "p160alias: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

@@ -107,3 +107,29 @@ exit=1
 六条里唯一在基线为绿的是“普通 unit import + 限定调用不回归”，它是既有能力的守门断言；
 其余五条是 S1 的交付：整条路径是 unit 的布局（`std::io::Stdout`）在依赖解析就失败，
 缺路径/歧义/函数目标分别落到被截断的 import 或“没有导出该名字”，都不是固定诊断。
+
+## 8 红证（DEV，v1-PH-6 S2 test 提交，先于实现）
+
+`baseline: 81dd43c14`（S1 实现 + seed 再生之后；本 test 提交是实现提交的父提交）。
+
+```console
+$ git archive 81dd43c14 | tar -x -C /tmp/v160baseS2
+$ cc -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE -I /tmp/v160baseS2/bootstrap/ct-ast \
+      /tmp/v160baseS2/bootstrap/ct-ast/*.c -o /tmp/v160baseS2/ctc
+$ /tmp/v160baseS2/ctc -v
+ctc v1.5.0
+$ TMPDIR=/tmp/v160tmp bash test/ast/p160_alias.sh /tmp/v160baseS2/ctc
+...
+FAIL p160alias: S2 build: main.ct:5:5: error: a static trait has no interface value
+FAIL p160alias: S2 run: main.ct:5:5: error: a static trait has no interface value
+ok   S2: a type alias stays out of the static-trait alias path
+FAIL p160alias: S2 unknown method diagnostic: main.ct:3:18: error: a static trait has no interface value
+FAIL p160alias: S2 no-host diagnostic: main.ct:3:18: error: a static trait has no interface value
+p160alias: 8 passed, 4 failed
+$ echo exit=$?
+exit=1
+```
+
+S1 的 7 条保持绿；S2 的 4 条红：`out.puts` / `out.nope` / `cs.puts` 都还在
+“静态 trait 没有接口值”处失败，说明 alias 行没有目标种类，使用点无法还原成
+静态 trait 调用；唯一在基线为绿的是“类型别名不被误吞”的守门断言。
