@@ -5100,6 +5100,13 @@ impl ParseParamsOps for Parser {
                 seen_out = 1;
                 self->wire.sup->ps_lex_next();
             }
+            /* T3-C2: `own` marks a function-body binding, not a move position.
+               A parameter position used to pass the keyword through verbatim
+               (`own struct Job *j`), which only `cc` rejected; report the same
+               L49-3 diagnostic as the return/file-scope positions instead. */
+            if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("own"))
+                return self->wire.sup->ps_fail(
+                    "'own' is only allowed inside a function body");
             if (self->wire.ex->slices.type_parse->parse_type_text(&parsed) != 0) return -1;
             typebuf = parsed;
             /* P-7.2: `T[] name` is a slice parameter. Its C storage is the

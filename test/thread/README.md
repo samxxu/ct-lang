@@ -1,21 +1,22 @@
-# THREAD-1 T1 · 线程语言探针
+# THREAD-1 T1/T3 · 线程语言探针
 
-> 状态：T1 探针落地（DEV，2026-12-10）。只加测试，不改产品行为。
+> 状态：T1 探针与 T3 两个缺口修复落地（DEV，2026-12-10）。
 > 上位：[线程所有权契约](../../docs/threading-contract.md)、[THREAD-1 计划](../../docs/planning/thread-language-support.md)。
 > 非目标：语言内 scheduler / mutex / channel / 线程池；`Send` / `Sync`；async；借用检查。
 
 本目录回答一个问题：**包作者用 C shim 实现 pthread 线程时，现有语言层够不够用。**
-线程 API、线程句柄、context 生命期都在探针自带的 C shim（`thread_shim.c`）里，
-`selfhost/`、`bootstrap/`、`lib/core` 一行不改。
+线程 API、线程句柄、context 生命期都在探针自带的 C shim（`thread_shim.c`）里。
+T1 只加测试；T3 修了探针暴露的两个语言缺口（`selfhost/ct-ast` 的发射器与解析器），
+不引入线程运行时，也不改 C ABI。
 
 ## 1 运行
 
 ```sh
 # 独立 TMPDIR；不传参数时先按 D-022 用冻结 seed 构建 ct-ast
-TMPDIR=$PWD/.temp/tmp-thread1 sh test/thread/run.sh
+TMPDIR=$PWD/.temp/tmp-thread sh test/thread/run.sh
 
 # 复用已构建的编译器
-sh test/thread/run.sh .temp/tmp-thread1/ct-ast
+sh test/thread/run.sh .temp/tmp-thread/ct-ast
 ```
 
 成功输出末行：`thread probes: 11 passed, 0 failed`。
@@ -40,7 +41,7 @@ sh test/thread/run.sh .temp/tmp-thread1/ct-ast
 | `04_no_send_sync.ct` | `Send` / `Sync` 仍是普通标识符，不是关键字 | 绿 |
 | `05_contract_shared_handle.ct` | 共享句柄的禁止形态**仍能编译**：编译器没有 `Send`/`Sync` 强制。只编译，永不运行 | 绿（compile-only） |
 | `06_gap_cast_chain.ct` | T3-C1 回归：`((T *)x)->f` 保留 cast 外层括号，编译运行输出 `42` | 绿（T3-C1 已修） |
-| `07_gap_own_param.ct` | T3-C2 负例：形参位置的 `own` 由 ct-ast 固定诊断拒绝，不落 C | 红（T3-C2 待修） |
+| `07_gap_own_param.ct` | T3-C2 负例：形参位置的 `own` 由 ct-ast 固定诊断拒绝，不落 C | 绿（T3-C2 已修；负例） |
 | `contract_check.sh` | 契约文档条款仍在；编译器源码零 `Send`/`Sync` 概念；shim 入口 ABI 形状 | 绿 |
 
 `02` 还做生成物断言：`_Atomic(int)` / `_Atomic(long)` / `_Atomic(_Bool)` /
@@ -62,52 +63,48 @@ sh test/thread/run.sh .temp/tmp-thread1/ct-ast
 
 这三条都是**负向证据**：证明“没有这层机制”，不是证明“有线程安全”。
 
-## 4 T3 条件（探针暴露的语言缺口）
+## 4 T3 缺口修复（已落地）
 
-T1 的可用路径全部跑通，但探针抓到两个真实缺口。二者都不影响本套探针变绿——运行器
-断言的是“当前失败形态”，一旦 T3 修好会主动变红，提醒把预期红改成正常用例。
+T1 的可用路径全部跑通，但探针抓到两个真实缺口。T3 只修这两个语言缺口，不引入线程
+运行时、不加 `Send`/`Sync`/借用检查。两个探针都已转正：`06` 是正常编译运行用例，
+`07` 是 ct-ast 预期拒绝的负例。
 
-### T3-C1 · 强制类型转换直接接 `->` 时丢括号
+### T3-C1 · cast 直接接 postfix 时保留外层括号（已修）
 
-复现：
-
-```sh
-TMPDIR=$PWD/.temp/tmp-thread1 sh test/thread/run.sh .temp/tmp-thread1/ct-ast
-# FAIL 部分见 06_gap_cast_chain，原始报错：
-# error: member reference base type 'void' is not a structure or union
-#   (struct Ctx *)(context)->n
-```
-
-原因：源码 `((struct Ctx *)context)->n` 发射为 `(struct Ctx *)(context)->n`，转换的
-括号没有保留，`->` 绑到了转换结果上。影响线程入口最自然的写法：
+源码：
 
 ```ct
 void *worker(void *context) {
-    return (void *)(long)(((struct Ctx *)context)->n);  /* 当前 emit 错 */
+    return (void *)(long)(((struct Ctx *)context)->n);
 }
 ```
 
-绕过：先落命名变量 `struct Ctx *ctx = (struct Ctx *)context;`，再 `ctx->n`
-（`02`、`03` 即此写法）。T3 修法建议：对所有 cast 表达式在 postfix（`->`、`[]`、调用）
-前保留外层括号；验收条件是 `06` 从“预期 cc 失败”转成正常编译运行。
+修复前发射 `(struct Ctx *)(context)->n`：cast 的括号没有保留，`->` 绑定到 cast 内部的
+`(context)`，`cc` 报 `member reference base type 'void' is not a structure or union`。
+修复后发射 `((struct Ctx *)context)->n`，`06_gap_cast_chain.ct` 编译运行输出 `42`。
 
-### T3-C2 · 形参位置的 `own` 没有诊断，原样透传到 C
+实现落在两条发射路径：默认 LIR 打印（`emit/LirPrint.h.ct`）与 emitter 回退
+（`emit/EmitWriters.h.ct`）。`->`、`.`、`[]` 和调用表达式的基座若是 cast，先补一层
+外层括号；cast 操作数是 primary 时不再重复加括号，所以文本保持源码形态。
 
-复现（`07_gap_own_param.ct`）：
+### T3-C2 · 形参位置的 `own` 固定拒绝（已修）
+
+语言规范说 `own` 只允许出现在函数体内（[`docs/language-spec.md` §4.9](../../docs/language-spec.md)），
+契约说函数形参不是 move 位置（[`docs/threading-contract.md` §2.1](../../docs/threading-contract.md)）。
+修复前解析器只拒绝返回类型位置的 `own`，形参位置原样透传，`cc` 才报
+`unknown type name 'own'`。
+
+修复后 `ct-ast` 在解析形参时直接报 L49-3 文案，不落 C：
 
 ```console
-$ ct-ast test/thread/07_gap_own_param.ct -o /tmp/07.c   # exit 0
-$ cc -std=c11 -c /tmp/07.c
-error: unknown type name 'own'
-static ... void ct_consume(own struct Job *);
+$ ct-ast test/thread/07_gap_own_param.ct -o /tmp/07.c
+test/thread/07_gap_own_param.ct:25:14: error: 'own' is only allowed inside a function body
+$ echo $?
+1
 ```
 
-语言规范说 `own` 只允许出现在函数体内（`docs/language-spec.md` §4.9），契约说函数形参
-当前不是 move 位置（`docs/threading-contract.md` §2.1）。解析器对返回类型位置的 `own`
-有 L49-3 硬错，对形参位置却静默放行，生成非法 C。影响：包作者若把 `own T *` 写进
-helper/线程入口签名，得到的是 cc 报错而不是语言诊断，且“形参是否转移所有权”没有语义。
-T3 修法建议：在形参位置复用 L49-3 文案（`'own' is only allowed inside a function body`）
-或补明确的“参数不是 move 位置”诊断；验收条件是 `07` 变成 ct-ast 预期拒绝。
+`07_gap_own_param.ct` 因此成为负例：运行器断言恰好一条诊断、位置 `25:14`、
+退出非零且没有产物。
 
 ### 非缺口观察
 
@@ -119,7 +116,9 @@ T3 修法建议：在形参位置复用 L49-3 文案（`'own' is only allowed in
 ## 5 变动范围
 
 - 新增：`test/thread/`（本 README、`run.sh`、`contract_check.sh`、shim、7 个探针、期望输出）。
-- 未改：`selfhost/`、`bootstrap/`、`lib/core`、`examples/`、任何 `tools/check.sh` 或
-  `selfhost/check-all.sh` 入口；未新增 `g_` 全局、未引入 import cycle。
+- T3 改动：`selfhost/ct-ast/emit/LirPrint.h.ct`、`selfhost/ct-ast/emit/EmitWriters.h.ct`、
+  `selfhost/ct-ast/grammar/Parser.h.ct`，以及随之再生的 `bootstrap/`（D-022 冻结种子）。
+- 未改：`lib/core`、`examples/`、任何 `tools/check.sh` 或 `selfhost/check-all.sh` 入口、
+  诊断码表、C ABI、版本号；未新增 `g_` 全局、未引入 import cycle。
 - 本套探针**未接入** `check-all.sh`：T1 是语言层证据收集，不是产品门禁。是否升级为常驻
   门禁由 REQ/ARCH 决定；接法是在 `check-all.sh` 增加一条独立 `run_gate`，不新增门禁编号。

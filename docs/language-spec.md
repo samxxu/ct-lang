@@ -675,8 +675,9 @@ struct Greeter_iface { void *self; struct Greeter_vtbl *vt; };
   既有的 `if (p)` 守卫。同一作用域对同一标识符写两次 `own` 是 L49-2 硬错（不做数据流分析；
   嵌套作用域的同名遮蔽不受影响）。
 - `own` 只允许出现在**函数体内**。文件作用域的 `own` 变量仍报旧文案；写在**返回类型位置**的 `own`
-  （`own struct P *make(void)`）保持拒绝，但报 L49-3 并指向调用点写法。不支持数组形态
-  （`own T *ps[n]`）。
+  （`own struct P *make(void)`）保持拒绝，但报 L49-3 并指向调用点写法；写在**形参位置**的
+  `own`（`void f(own struct P *p)`）同样拒绝，报 `'own' is only allowed inside a function body`
+  ——函数形参不是 move 位置。不支持数组形态（`own T *ps[n]`）。
 - 同一作用域的多个 `own` 变量按**声明逆序**释放。
 - 闭合 `}` 必须位于**行首**；行内形式（`b->n = 1; }`）编译期报错 `error: auto-drop requires the
   closing '}' at the start of a line`，不静默跳过。`return` 无位置要求，分支内与行内的 `return`
