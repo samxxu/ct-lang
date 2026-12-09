@@ -1,0 +1,16 @@
+/* v1-PH-5 S4: a namespace-qualified static call is `ns::Type::name(...)`.
+   The old dot form `demo::Point.stat(2)` is a hard error with a migration hint. */
+namespace demo;
+
+struct Point {
+    int x;
+}
+
+impl Point {
+    static int stat(int n) { return n + 5; }
+}
+
+int main(void)
+{
+    return demo::Point.stat(2);
+}

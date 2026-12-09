@@ -344,6 +344,9 @@ reserved_global_name	E-PARSE-999
 reserved_type_name	E-PARSE-999
 static_assert_msg	E-PARSE-999
 static_assert_nonconstant	E-PARSE-999
+static_dot_generic	E-PARSE-999	generic static methods use '::'; write 'Type<Args>::name(...)'
+static_dot_nongeneric	E-PARSE-999	'.' is not the static call form; write 'Type::name(...)'
+static_dot_qualified	E-PARSE-999	write 'ns::Type::name(...)'
 static_no_decl	E-PARSE-999
 static_own	E-PARSE-999
 struct_arg_from_charptr	W-TYPE-002	type mismatch: 'take' argument 1: expected 'struct S', got 'char *'

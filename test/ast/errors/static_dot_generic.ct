@@ -1,0 +1,12 @@
+/* v1-PH-5 S4: the generic static-call spelling is `Type<Args>::name(...)`.
+   The old dot form `Vec<int>.from(...)` is a hard error with a migration hint. */
+int main(void)
+{
+    int src[3];
+    src[0] = 1;
+    src[1] = 2;
+    src[2] = 3;
+    Vec<int> v = Vec<int>.from(src, 3);
+    printf("%d\n", v.get(0));
+    return 0;
+}

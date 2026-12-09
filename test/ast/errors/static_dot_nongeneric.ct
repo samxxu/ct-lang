@@ -1,0 +1,15 @@
+/* v1-PH-5 S4: the non-generic static-call spelling is `Type::name(...)`.
+   The old dot form `Counter.make(3)` is a hard error with a migration hint. */
+struct Counter {
+    int n;
+}
+
+impl Counter {
+    static Counter make(int n) { Counter c; c.n = n; return c; }
+}
+
+int main(void)
+{
+    Counter c = Counter.make(3);
+    return c.n;
+}

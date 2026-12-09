@@ -2,10 +2,11 @@
 #
 # v1-PH-5 S1: `Type::name(...)` static calls.
 #
-# Sections (the card's C1/C2/C3/C7):
+# Sections (the card's C1/C2/C3/C4/C7):
 #   C1  non-generic `Type::name`, from the declaring unit and cross unit
 #   C2  generic `Type<Args>::name` (zero regression)
 #   C3  `ns::Type::name`
+#   C4  every old dot spelling is a hard error naming the `::` form
 #   C7  a 3-segment trait call splits by the map's host kind: a namespace
 #       host takes the receiver-free recipe (`probe::Q::g`), a type host keeps
 #       form 5 (`a::ALen::len`); a wrong actual on the namespace host is the
@@ -59,6 +60,33 @@ build_run C2 "$fix/generic.ct" "$fix/generic.expected.out"
 
 # --- C3: `ns::Type::name` ---------------------------------------------------
 build_run C3 "$fix/qualified.ct" "$fix/qualified.expected.out"
+
+# --- C4: the old dot spellings are hard errors with a migration hint --------
+# The three messages are fixed (card §3, no `E-*` code): a migration cannot be
+# guessed from "use of an undeclared variable", and the dot form has no
+# compatibility window.
+c4_neg()
+{
+    name=$1
+    src=$2
+    want=$3
+    rm -rf "$work/c4-$name"
+    mkdir -p "$work/c4-$name"
+    if "$ctast" build --emit-c "$src" -o "$work/c4-$name" \
+            >"$work/c4-$name.log" 2>"$work/c4-$name.err"; then
+        bad "C4_$name" "compiled; expected a hard error"
+    elif grep -qF "error: $want" "$work/c4-$name.err"; then
+        ok "C4_$name"
+    else
+        bad "C4_$name" "diagnostic differs: $(head -2 "$work/c4-$name.err" | tr '\n' ' ')"
+    fi
+}
+c4_neg nongeneric "$root/test/ast/errors/static_dot_nongeneric.ct" \
+    "'.' is not the static call form; write 'Type::name(...)'"
+c4_neg generic "$root/test/ast/errors/static_dot_generic.ct" \
+    "generic static methods use '::'; write 'Type<Args>::name(...)'"
+c4_neg qualified "$root/test/ast/errors/static_dot_qualified.ct" \
+    "write 'ns::Type::name(...)'"
 
 # --- C7: 3-segment host split by the map's host kind ------------------------
 # namespace host: the recipe is receiver-free and lands in `ct_probe_g`.
@@ -115,4 +143,4 @@ else
 fi
 
 [ "$fail" -eq 0 ] || exit 1
-echo "OK static_colon (C1/C2/C3/C7 + opaque)"
+echo "OK static_colon (C1/C2/C3/C4/C7 + opaque)"
