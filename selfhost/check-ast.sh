@@ -1340,6 +1340,16 @@ else
     bad "lang33/charstr" "$(cat "$work/lang33.out" "$work/lang33.err" | head -12)"
 fi
 
+# CORE-STR / SH-150: the core `Str` factories borrow (no allocation, no copy);
+# `char *.to_str()` shares the same factory. The probe pins NULL / len<0
+# normalisation, the embedded NUL, the emitted factory body, the SH-106 escape
+# lint and an ASan stack-use-after-return negative for an escaped view.
+if bash test/ast/core_str_factories.sh "$work/ct-ast" >"$work/corestr.out" 2>"$work/corestr.err"; then
+    ok "core-str/Str factories (from_char_str / from_bytes / to_str)"
+else
+    bad "core-str/Str factories" "$(cat "$work/corestr.out" "$work/corestr.err" | tail -n 12)"
+fi
+
 # LANG-35 / C16: the three core string types share one variadic print path.
 # S1 pins the `ct_str_emit` kernel (single vfprintf, format view, newline);
 # S2/S3 pin the three variadic methods, their byte-identical matrix, `%`

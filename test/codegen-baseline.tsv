@@ -93,7 +93,7 @@ G4	trait_default	clang	21.0.0	c11	struct	linewidth120	1	a09d13e0	2026-12-03
 G6	ct_Vec_	any	any	c99	nm-g	symbols	11	2826ed3b9	2026-12-04
 G6	ct_Option_	any	any	c99	nm-g	symbols	0	2826ed3b9	2026-12-04
 G6	ct_Result_	any	any	c99	nm-g	symbols	0	2826ed3b9	2026-12-04
-G6	ct_Str_	any	any	c99	nm-g	symbols	21	dc1df961a	2026-12-04
+G6	ct_Str_	any	any	c99	nm-g	symbols	23	254264465	2026-12-09
 G6	ct_String_	any	any	c99	nm-g	symbols	29	dc1df961a	2026-12-04
 G6	ct_U16Str_	any	any	c99	nm-g	symbols	8	2826ed3b9	2026-12-04
 G6	ct_U16String_	any	any	c99	nm-g	symbols	38	2826ed3b9	2026-12-04
