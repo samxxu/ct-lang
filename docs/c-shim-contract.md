@@ -33,6 +33,8 @@
 **strict 是护栏，不是沙箱。** shim 的内容、`--ldflags` 外链的 `.c` 仍可绕过文件边界
 （D65-8）。因此 N-5…N-7 是**作者义务**，不是编译器保证。
 
+> 宏（对象宏/函数式宏/feature-test）的放置与卫生见 [C 边界宏使用](c-boundary-macros.md)。
+
 **只读视图的 const 契约（LANG-47，v1.2.6）。** `Str` 是借用的只读 UTF-8 视图，生成 C 里
 `struct Str.ptr` 是 `const char *`；所有者 `String` 的 `ptr` 仍是 `char *`。shim 不得从
 `Str` 取回可写指针：只读入口一律 `const char *` + 长度（N-7），需要写字节时显式传

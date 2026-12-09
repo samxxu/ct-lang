@@ -3318,6 +3318,8 @@ allow 窗口"的旧包例外）：从 v1 lock 迁移的项目由 `ct migrate` �
 
 strict 是**护栏**不是沙箱：shim 的内容、`--ldflags` 外链的 `.c` 仍能绕过文件边界（D65-8）。
 
+> 宏的放置、feature-test 顺序与示例见 [C 边界宏使用](c-boundary-macros.md)。
+
 ## 4.67 libc I/O 内置例外：按直接调用补头（Phase 66，仅 ct-ast）
 
 `printf` 这一族**不需要 `#include`，也不需要 `import`**：编译器按**直接调用**补头，
