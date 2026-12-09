@@ -6,7 +6,7 @@
 | 定性 | **能力缺口**：static mapping trait 不是类型；按静态 type class + 单态化支持声明 |
 | 严重度 | P2（类型化写法/API 易用性） |
 | 锚点 | `ct v1.5.0`，2026-12-09 |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 提出 | USER，2026-12-09 |
 | 窗口 | `v1.6.0` 候选（新语法，MINOR） |
 | 调研 | [实现前阻塞调研](../../../docs/reviews/2026-12-09-lang59-60-blockers.md) |
