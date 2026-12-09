@@ -3916,11 +3916,25 @@ impl EmitExprKindOps for ct_EmitExprKind {
                 if (a2 < 0) return ct_host->fail_from(n, "an ADT argument is missing");
                 /* LANG-29 S2 / B3: the payload stores the value, so an owning
                    argument that stays owned elsewhere is retained here (a fresh
-                   call result / nested constructor moves its own reference in). */
+                   call result / nested constructor moves its own reference in).
+                   SH-143 / D-056: a bare local whose owning row the enclosing
+                   return edge already cleared is being *moved* into the payload
+                   (`return JArr(v)`); retaining it here would add a reference the
+                   suppressed scope release never drops. The row is the single
+                   source of that decision -- `!own` on an automatic-drop row means
+                   the value was handed over, and D-056 freezes the local case as a
+                   move rather than a copy. */
                 pfx = semantics::sb_life_prefix_text(own_host(), adts2[adi2].variants[v2].fields[f2].type);
                 retain = pfx && !semantics::sb_rhs_fresh(own_host(), a2)
                          && (semantics::sb_is_place(own_host(), a2)
                              || (*ast::arena_node(ct_host->env.arena, a2)).kind == N_RAW);
+                if (retain && (*ast::arena_node(ct_host->env.arena, a2)).kind == N_VAR) {
+                    int li = semantics::sb_find(own_host(),
+                                                (*ast::arena_node(ct_host->env.arena, a2)).text2);
+                    if (li >= 0 && semantics::sb_adrop_row(own_host(), li)
+                        && !semantics::sb_own_row(own_host(), li))
+                        retain = 0;
+                }
                 fprintf(ct_host->env.out, ".%s = (", adts2[adi2].variants[v2].fields[f2].name);
                 if (retain) fprintf(ct_host->env.out, "%s_retain(&", ct_export_name(pfx));
                 if (g_slices.expr->emit_expr( a2) != 0) return -1;
