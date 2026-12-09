@@ -2008,6 +2008,15 @@ else
     bad "LANG-27 container cascade" "$(sed -n '1,14p' "$work/p27cascade.out")"
 fi
 
+# v1.4.1 (JSON P-4) Ct-side ownership fixes. Each probe owns one issue: it
+# pins the generated shape, the fixture's runtime trace, the leak checker and
+# (where the fix touches them) the neighbouring ownership regressions.
+if sh test/ast/sh143_return_move.sh "$work/ct-ast" >"$work/sh143.out" 2>"$work/sh143.err"; then
+    ok "SH-143 return-local-container move (D-056: shape, 0 live, leaks, cascade)"
+else
+    bad "SH-143 return-local-container move" "$(cat "$work/sh143.out" "$work/sh143.err" | tail -n 8 | tr '\n' ' ')"
+fi
+
 # Phase 82: leak guards (S82a–S82d, D-012). `leaks` warn/error, the direct
 # `Box<X>` field cycle (depth 3, dedup), its allow-cycle suppression/negatives,
 # and the written contract + version sync.

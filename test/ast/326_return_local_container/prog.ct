@@ -1,0 +1,60 @@
+/* SH-143 / D-056 (P-4 R1): `return J.JArr(v)` hands a local owning container
+   to the returned ADT value by move. The old shape retained the container in
+   the constructor and then suppressed the local's scope release (the return
+   adopts the value), so the container and every element it held leaked.
+
+   `arr_direct` is the minimal repro; `arr_staged` is the pre-existing working
+   shape (name the value in a local, release the container) and must keep
+   leaking nothing. `ct_str_live_count()` counts live heap string buffers, so
+   the two "after … live=0" lines are the portable zero-leak assertion; the
+   probe also checks the generated shape and runs the binary under leaks(1) /
+   LeakSanitizer. License: MIT; see LICENSE.EXCEPTION */
+
+enum J {
+    JNull(),
+    JArr(Vec<J> items),
+    JStr(String s),
+}
+
+J arr_direct(void)
+{
+    Vec<J> v;
+    v.h = 0;
+    v.push(J.JStr("aa".to_string()));
+    v.push(J.JStr("bbb".to_string()));
+    return J.JArr(v);
+}
+
+J arr_staged(void)
+{
+    Vec<J> v;
+    v.h = 0;
+    v.push(J.JStr("cccc".to_string()));
+    J staged = J.JArr(v);
+    v.release();
+    return staged;
+}
+
+int arr_len(J j)
+{
+    match (j) {
+        J.JArr(items) => { return items.len(); }
+        _ => { return -1; }
+    }
+}
+
+int main(void)
+{
+    {
+        J d = arr_direct();
+        printf("direct len=%d\n", arr_len(d));
+    }
+    printf("after direct live=%d\n", ct_str_live_count());
+
+    {
+        J s = arr_staged();
+        printf("staged len=%d\n", arr_len(s));
+    }
+    printf("after staged live=%d\n", ct_str_live_count());
+    return 0;
+}
