@@ -22,7 +22,7 @@ static struct Point point(int x, int y)
 
 int main(void)
 {
-    Counter c = Counter.make(3);
+    Counter c = Counter::make(3);
     c.bump();
     int base = c.get();
     int doubled_in = twice<int>(2);

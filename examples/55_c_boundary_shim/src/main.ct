@@ -11,9 +11,9 @@ int main(void)
     int err;
     int first;
 
-    lib::Io.clear();
-    err = lib::Io.err() == 0;
-    first = lib::Io.next();
+    lib::Io::clear();
+    err = lib::Io::err() == 0;
+    first = lib::Io::next();
     printf("%d %d\n", err, first);
     return 0;
 }

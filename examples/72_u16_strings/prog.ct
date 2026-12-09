@@ -4,9 +4,9 @@ int main(void)
 {
     String s = "hi";
     Str v = s.as_str();
-    U16String u = U16String.from_utf8(v);
+    U16String u = U16String::from_utf8(v);
     U16Str w = u.as_str();
-    U16String d = U16String.from_utf8("abc");   // literal binds at the factory's Str formal
+    U16String d = U16String::from_utf8("abc");   // literal binds at the factory's Str formal
 
     printf("%d %d %d %d %d\n", s.len, v.len, u.len, w.len, d.len);
     d.release();
