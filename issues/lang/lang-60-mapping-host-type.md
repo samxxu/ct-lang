@@ -1,9 +1,9 @@
-# LANG-60 · 静态 mapping 类型可作为普通类型使用
+# LANG-60 · 所有静态 mapping 类型可作为普通类型使用
 
 | 项 | 值 |
 | --- | --- |
 | 模块 | language（map trait / 类型系统） |
-| 定性 | **能力缺口**：`CharStr` 是 map trait，无布局，不能声明变量 |
+| 定性 | **能力缺口**：static mapping 类型目前不是类型，无布局，不能声明变量 |
 | 严重度 | P2（类型化写法/API 易用性） |
 | 锚点 | `ct v1.5.0`，2026-12-09 |
 | 状态 | **open** |
@@ -26,9 +26,11 @@ map trait CharStr for type char * { ... }
 
 它是静态映射 trait，不是类型；不能当变量类型用。
 
+这不是 `CharStr` 独有：**所有 static mapping 类型**都应能当普通类型使用。
+
 ## 2 期望
 
-允许把 **static mapping host type** 当普通类型声明：
+允许把**所有 static mapping host type** 当普通类型声明：
 
 ```ct
 CharStr cs = "some char";   // 透明映射为 char *cs
@@ -37,6 +39,7 @@ cs.len();                   // 方法仍走 CharStr map
 
 - 透明映射，不新增运行时布局；
 - C ABI 仍看到 `char *`；
+- 所有 static mapping 类型行为一致；
 - 现有 `char *` 写法不回归；
 - 方法查找仍走 `map trait CharStr`。
 
@@ -74,11 +77,13 @@ pub struct CharStr { const char *p; }
 - 不拥有内存；生命周期与 `char *` 一致；
 - 方法解析优先 `CharStr` map，不产生 vtable/iface；
 - 与 `Str`/`String` 的转换保持显式，不自动深拷贝；
-- 与 `type` 别名、trait 同名冲突要有固定诊断。
+- 与 `type` 别名、trait 同名冲突要有固定诊断；
+- 与 LANG-59 的 `import ... as` 组合可用。
 
 ## 5 验收
 
 - `CharStr cs = "some char"; cs.len()` 通过；
+- 第二个 static mapping 类型（如 `U16Str` 或测试宿主）同样可声明；
 - `char *p = cs;` 或显式转换规则明确；
 - `void f(CharStr s)` 可调用；
 - 现有 `char *` 代码不变；

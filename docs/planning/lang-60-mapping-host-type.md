@@ -1,11 +1,11 @@
-# LANG-60 实施计划：静态 mapping 类型可当普通类型
+# LANG-60 实施计划：所有静态 mapping 类型可当普通类型
 
 | 项 | 值 |
 | --- | --- |
 | 状态 | **设计立项（2026-12-09）；实现等 `v1.6.0` 开卡** |
 | 性质 | 新语法/类型系统能力（MINOR），不是 1.5.x patch |
 | 来源 | [LANG-60](../../issues/lang/lang-60-mapping-host-type.md) |
-| 目标 | `CharStr cs = "some char";` 透明映射为 `char *cs`，方法仍走 map trait |
+| 目标 | `CharStr cs = "some char";` 及所有 static mapping 类型都可声明，透明映射到底层 C 类型 |
 | 非目标 | 不做名义类型；不自动复制；不改 C ABI |
 
 ## 1 设计问题
@@ -26,6 +26,7 @@ map type CharStr for char *;   // 概念语法，最终拼写待 ARCH
 或等价的“宿主类型别名”，让 `CharStr` 同时具备：
 
 - 类型身份：可声明/传参/返回/作字段；
+- 适用范围：所有 static mapping 类型，不只 `CharStr`；
 - 方法映射：`len()` / `parse_long_long()` 等仍走 `CharStr` map；
 - 透明布局：生成 C 仍为 `char *`，ABI 不变；
 - 与 `char *` 可互操作。
@@ -66,6 +67,7 @@ map type CharStr for char *;   // 概念语法，最终拼写待 ARCH
 ## 5 验收
 
 - `CharStr cs = "some char"; cs.len()` 通过；
+- 第二个 static mapping 类型同样可声明；
 - `CharStr` 可作参数/返回/字段/局部变量；
 - `char *p = cs;` 或明确的显式转换规则；
 - 现有 `char *` 代码不回归；

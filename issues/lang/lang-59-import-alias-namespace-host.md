@@ -1,9 +1,9 @@
-# LANG-59 · `import ... as` 支持 namespace host / 静态 trait
+# LANG-59 · `import ... as` 支持所有可导入类型/静态映射名
 
 | 项 | 值 |
 | --- | --- |
 | 模块 | language（import / 名称解析） |
-| 定性 | **缺陷诊断 + 语法能力**：`as` 目前只接受类型；对静态 trait/namespace host 报错误导 |
+| 定性 | **缺陷诊断 + 语法能力**：`as` 目前只接受部分类型名；静态 trait / mapping host 未纳入 |
 | 严重度 | P2（可用性；不影响现有类型别名） |
 | 锚点 | `ct v1.5.0`，2026-12-09 |
 | 状态 | **open** |
@@ -28,7 +28,7 @@ ctc: cannot resolve import 'std/io'
 
 ## 2 根因
 
-- `import ... as` 的实现只接受**已导出的类型名**；
+- `import ... as` 的实现只接受**部分已导出的类型名**；静态 trait / mapping host 未纳入；
 - `Stdout` 是 `map trait Stdout for namespace std::io`；
 - 解析器把 `std::io::Stdout as out` 当成类型路径，失败后退回 `std/io`，给出误导性诊断；
 - 正确调用是 `std::io::Stdout.puts(...)`；`Stdout.puts` 会报 `a static trait has no interface value`。
@@ -37,7 +37,8 @@ ctc: cannot resolve import 'std/io'
 
 1. **Bug 修复**：非类型目标应报固定诊断，如
    `import alias target 'Stdout' is a static trait; alias only supports types`，而不是 `cannot resolve import 'std/io'`。
-2. **Feature**：允许 `as` 绑定 namespace host / 静态 trait：
+2. **Feature**：允许 `as` 绑定所有可导入的已导出类型名：
+   struct / union / enum / typedef / trait / static trait / mapping host / mapping type：
 
 ```ct
 import std::io::Stdout as out;
@@ -47,20 +48,26 @@ out.puts("hi");
 3. 类型别名行为不变：
 
 ```ct
-import app::model::Point as Point;  // 仍只绑类型
+import app::model::Point as P;
+import std::io::Stdout as out;
+import core::CharStr as cs;   // LANG-60 后
 ```
 
 ## 4 设计边界
 
-- 只支持把 **静态 trait / namespace host** 绑定到本地名；
+- 支持所有**可导入的已导出类型名**：类型、typedef、trait、static trait、mapping host、mapping type；
 - 不把 trait 当类型、不产生 iface/vtable；
 - 不改变 `std::io::Stdout.puts` 的限定调用；
+- 别名只换本地引用名，不产生新类型/新 iface；
 - 别名冲突、未导出、目标不存在要有固定诊断；
-- 不支持 namespace/unit 级别的别名（`import std::io as io` 另议）。
+- 不支持 namespace/unit 级别的别名（`import std::io as io` 另议）；
+- 依赖 LANG-60 的 mapping type 身份；
 
 ## 5 验收
 
 - `import std::io::Stdout as out; out.puts("hi")` 编译/运行；
+- `import app::model::Point as P; P p;` 不回归；
+- LANG-60 的 `import core::CharStr as cs; cs s = "x";` 通过；
 - `import std::io::Stdout; std::io::Stdout.puts("hi")` 不回归；
 - 类型别名 `import ... as` 不回归；
 - 非类型目标错误信息固定，不再出现 `cannot resolve import 'std/io'`；
