@@ -716,11 +716,11 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_foreach(void *self) {
         struct symbols_Scope * w11_scope_73 = ct_symbols_sym_scope(_self->e->wire.sym);
         elem = w11_scope_73->__symbols_scopecoreops_vptr->var_at(w11_scope_73, vi)->slice_elem;
     }
-    struct symbols_AdtTable * _ct_tmp236 = ct_symbols_sym_adt(_self->e->wire.sym);
-    inst = _ct_tmp236->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp236->regs->inst, iname);
+    struct symbols_AdtTable * _ct_tmp239 = ct_symbols_sym_adt(_self->e->wire.sym);
+    inst = _ct_tmp239->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp239->regs->inst, iname);
     if (inst >= 0)     {
-        struct symbols_AdtTable * _ct_tmp237 = ct_symbols_sym_adt(_self->e->wire.sym);
-        struct symbols_StructInst * ins = _ct_tmp237->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp237->regs->inst, (&nargs));
+        struct symbols_AdtTable * _ct_tmp240 = ct_symbols_sym_adt(_self->e->wire.sym);
+        struct symbols_StructInst * ins = _ct_tmp240->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp240->regs->inst, (&nargs));
         if (strcmp(ins[inst].tmpl, "Vec") == 0)         {
             aux = 1;
             elem = ins[inst].ctype[0];
@@ -1216,15 +1216,15 @@ int ct_grammar_Stmt_pf_foreach_container_elem(struct grammar_Stmt *self, int aux
     int nd;
     int kk;
     const char * enc;
-    struct symbols_AdtTable * _ct_tmp238 = ct_symbols_sym_adt(_self->wire.sym);
-    struct symbols_StructInst * ins = _ct_tmp238->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp238->regs->inst, (&nargs));
+    struct symbols_AdtTable * _ct_tmp241 = ct_symbols_sym_adt(_self->wire.sym);
+    struct symbols_StructInst * ins = _ct_tmp241->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp241->regs->inst, (&nargs));
     for (kk = 0; kk < ((aux == 1) ? 1 : 2); kk++)     {
         const char * tag = ins[inst].ctype[kk];
         int mt = (-1);
         if (((strncmp(tag, "struct ", 7) == 0) && (strchr(tag, '*') == 0)))         {
             tag += 7;
-            struct symbols_AdtTable * _ct_tmp239 = ct_symbols_sym_adt(_self->wire.sym);
-            mt = _ct_tmp239->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp239->regs->inst, tag);
+            struct symbols_AdtTable * _ct_tmp242 = ct_symbols_sym_adt(_self->wire.sym);
+            mt = _ct_tmp242->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp242->regs->inst, tag);
         }
         if (((mt >= 0) && (strcmp(ct_symbols_sym_adt(_self->wire.sym)->regs->inst.__symbols_instops_vptr->ct_insts(&ct_symbols_sym_adt(_self->wire.sym)->regs->inst, (&nd))[mt].tmpl, "MapEntry") == 0)))         {
             return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)", ins[inst].ctype[kk]), ct_grammar_ps_path());

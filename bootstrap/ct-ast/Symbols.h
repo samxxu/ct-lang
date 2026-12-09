@@ -500,6 +500,10 @@ struct symbols_NameOps_vtbl {
     int (*ns_decl_name)(void *, const char *, char *, int);
     const char * (*ns_decl_text)(void *, const char *);
     int (*add_alias)(void *, const char *, const char *);
+    int (*add_alias_kind)(void *, const char *, const char *, const char *, int);
+    int (*alias_kind)(void *, const char *);
+    const char * (*alias_target_text)(void *, const char *);
+    const char * (*alias_full_text)(void *, const char *);
     int (*ensure_alias_capacity)(void *, int);
     int (*ensure_type_alias_capacity)(void *, int);
     int (*ensure_global_type_alias_capacity)(void *, int);
@@ -929,6 +933,8 @@ struct symbols_CNameRow {
 struct symbols_AliasRow {
     const char * name;
     const char * full;
+    const char * target;
+    int kind;
 };
 struct symbols_BareTypeRow {
     const char * name;

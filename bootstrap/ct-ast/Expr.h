@@ -522,6 +522,7 @@ struct grammar_ExprAtomOps_iface {
 };
 
 struct grammar_ExprAtomNameOps_vtbl {
+    int (*pp_alias_static_call)(void *, int, int);
     int (*pp_qual_trait_ns)(void *, int, const char *, const char *, int, int);
     int (*pp_qual_elided)(void *, int, const char *, const char *, int, int);
     int (*pp_qual_recv)(void *, int, const char *, const char *, int, int);

@@ -820,8 +820,8 @@ static __attribute__((unused)) int ct_tg_instances(struct tir_ct_layers * l, str
     struct symbols_StructInst * ins;
     int n;
     int i;
-    struct symbols_AdtTable * _ct_tmp276 = ct_symbols_sym_adt(sym);
-    ins = _ct_tmp276->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp276->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp280 = ct_symbols_sym_adt(sym);
+    ins = _ct_tmp280->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp280->regs->inst, (&n));
     for (i = 0; ((i < n) && ins); i++)     {
         int owner;
         int from;
