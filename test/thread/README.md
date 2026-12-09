@@ -39,7 +39,7 @@ sh test/thread/run.sh .temp/tmp-thread1/ct-ast
 | `03_thread_entry.ct` | C 函数指针 `void *worker(void *context)` 作为线程入口；`own` 句柄交接后主线程置 0 不再访问；context 由 worker `transfer-in` 释放 | 绿 |
 | `04_no_send_sync.ct` | `Send` / `Sync` 仍是普通标识符，不是关键字 | 绿 |
 | `05_contract_shared_handle.ct` | 共享句柄的禁止形态**仍能编译**：编译器没有 `Send`/`Sync` 强制。只编译，永不运行 | 绿（compile-only） |
-| `06_gap_cast_chain.ct` | 已知缺口 T3-C1：`((T *)x)->f` 丢失括号，cc 拒绝 | 预期红（探针断言该失败） |
+| `06_gap_cast_chain.ct` | T3-C1 回归：`((T *)x)->f` 保留 cast 外层括号，编译运行输出 `42` | 红（T3-C1 待修；转正前断言的是 cc 失败） |
 | `07_gap_own_param.ct` | 已知缺口 T3-C2：形参位置的 `own` 被原样发射成 C，cc 拒绝 | 预期红（探针断言该失败） |
 | `contract_check.sh` | 契约文档条款仍在；编译器源码零 `Send`/`Sync` 概念；shim 入口 ABI 形状 | 绿 |
 

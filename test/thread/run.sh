@@ -10,7 +10,7 @@
 #   03_thread_entry    C fn-pointer + void *context entry, own handoff
 #   04_no_send_sync    Send/Sync stay ordinary identifiers
 #   05_contract_*      compile-only: shared handle is a contract, not a check
-#   06_gap_cast_chain  expected failure: (T*)x->f loses the cast parentheses
+#   06_gap_cast_chain  (T*)x->f keeps the cast parentheses (T3-C1)
 #   07_gap_own_param   expected failure: `own` parameter emitted verbatim
 #   contract_check.sh  documentation-contract assertions
 #
@@ -156,6 +156,7 @@ run_probe 01_own_move
 run_probe 02_atomic_all
 run_probe 03_thread_entry
 run_probe 04_no_send_sync
+run_probe 06_gap_cast_chain
 
 echo
 echo "== atomic emission: four types, seq_cst only =="
@@ -189,7 +190,6 @@ fi
 echo
 echo "== contract-only probes =="
 compile_only 05_contract_shared_handle
-gap_probe 06_gap_cast_chain "member reference base type 'void'"
 gap_probe 07_gap_own_param "unknown type name 'own'"
 
 echo

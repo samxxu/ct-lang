@@ -1,15 +1,17 @@
-/* THREAD-1 / T1 gap probe (T3-C1) · a parenthesised cast directly before
- * `->` loses its parentheses in the generated C.
+/* THREAD-1 / T3-C1 · a parenthesised cast directly before `->` keeps its
+ * outer parentheses in the generated C.
  *
  * Source:   ((struct Ctx *)context)->n
- * Emitted:  (struct Ctx *)(context)->n        <- the cast now binds to the
- *           result of `context->n`, so `cc` rejects `void->n`.
+ * Emitted:  ((struct Ctx *)context)->n
  *
- * This is the shortest form a thread-entry author reaches for, so the probe
- * asserts the CURRENT failure (ct-ast accepts, cc rejects) instead of hiding
- * it; 02/03 use a named binding as the workaround.  When T3 fixes the emitter,
- * flip this probe to a normal compile-and-run case.
+ * Before T3 the emitter wrote `(struct Ctx *)(context)->n`, so `->` bound to
+ * `(context)` inside the cast and `cc` rejected `void->n`.  This is the
+ * shortest form a thread-entry author reaches for (the T1 probes used a named
+ * binding as the workaround), so it is now a normal compile-and-run case:
+ * `42` proves the cast result, not the incoming `void *`, is dereferenced.
  */
+#include <stdio.h>
+
 struct Ctx {
     int n;
 };
