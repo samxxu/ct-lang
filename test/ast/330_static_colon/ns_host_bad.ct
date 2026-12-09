@@ -1,0 +1,12 @@
+/*
+ * v1-PH-5 S1a / C7: the same 3-segment call with a wrong actual. It has to
+ * be the method's own parameter that is compared (a type mismatch), not a
+ * receiver-explicit form 5 call that reports `arity mismatch`.
+ */
+import probe::probe;
+
+int main(void)
+{
+    probe::Q::g(42);
+    return 0;
+}

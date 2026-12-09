@@ -1,0 +1,30 @@
+v1-PH-5 S1a 红证（DEV，2026-12-09）
+
+baseline: 49b789ed8b2785b7e145ae3dce5f8e98298d3629
+注意：夹具与探针属于本次 test 提交；baseline 编译器由冻结 seed 现场构建，
+      不使用工作树当前产物。
+
+$ git rev-parse HEAD
+49b789ed8b2785b7e145ae3dce5f8e98298d3629
+
+$ sh selfhost/seed-ct.sh build .temp/build/ct-ast-base
+seed-ct: (cc -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE -I bootstrap/ct-ast bootstrap/ct-ast/*.c -o .temp/build/ct-ast-base)
+
+$ .temp/build/ct-ast-base -v
+ct-ast v1.4.2
+
+$ sh test/ast/static_colon.sh .temp/build/ct-ast-base
+FAIL static_colon/C1: /Users/samxx/dsh-ws/ct-lang/.temp/wt-v150/test/ast/330_static_colon/prog.ct:12:22: error: no function of that name in that namespace
+ok   static_colon/C2
+FAIL static_colon/C3: /Users/samxx/dsh-ws/ct-lang/.temp/wt-v150/test/ast/330_static_colon/qualified.ct:8:36: error: no function of that name in that namespace
+FAIL static_colon/C7_ns_host: /Users/samxx/dsh-ws/ct-lang/.temp/wt-v150/test/ast/330_static_colon/ns_host.ct:9:5: error: arity mismatch: 'g' takes 1 argument(s), 0 given
+ctc: 1 error(s) generated
+FAIL static_colon/C7_ns_host_type: /Users/samxx/dsh-ws/ct-lang/.temp/wt-v150/test/ast/330_static_colon/ns_host_bad.ct:10:5: error: arity mismatch: 'g' takes 1 argument(s), 0 given
+ctc: 1 error(s) generated
+ok   static_colon/C7_form5
+rc=1
+
+结论：C1/C3 的 `::` 静态调用在 baseline 上落 `no function of that name in
+      that namespace`；C7 的 `probe::Q::g(...)` 被 form 5 抢走并报 `arity
+      mismatch`（不是方法自身的 type mismatch）。C2 与 form 5 仍绿，
+      证明新增分支没有动到既有形态。

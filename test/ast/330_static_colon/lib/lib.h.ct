@@ -1,0 +1,14 @@
+/*
+ * v1-PH-5 S1a: a non-generic static inherent method reached through `::`,
+ * from its own unit and from a consumer that imports it.
+ */
+namespace lib;
+
+pub struct Box {
+    int n;
+}
+
+impl Box {
+    pub static Box make(int n) { Box b; b.n = n; return b; }
+    pub int get(void) { return self->n; }
+}

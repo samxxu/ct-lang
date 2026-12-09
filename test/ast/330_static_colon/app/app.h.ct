@@ -1,0 +1,12 @@
+/*
+ * v1-PH-5 S1a / C3: the namespace-qualified type path `ns::Type::name`.
+ */
+namespace app;
+
+pub struct Point {
+    int x;
+}
+
+impl Point {
+    pub static int stat(int n) { return n + 5; }
+}

@@ -1,0 +1,17 @@
+/*
+ * v1-PH-5 S1a / C1: `Type::name(...)` is the static call form.
+ *
+ * `Box::make(3)` resolves the bare imported type name; `lib::Box::make(4)`
+ * names the type through its namespace. Both have to reach the same
+ * `ct_lib_Box_make` static method.
+ */
+import lib::lib;
+
+int main(void)
+{
+    Box a = Box::make(3);
+    Box b = lib::Box::make(4);
+    printf("%d\n", a.get());
+    printf("%d\n", b.get());
+    return 0;
+}

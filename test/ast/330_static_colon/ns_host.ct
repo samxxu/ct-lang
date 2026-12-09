@@ -1,0 +1,11 @@
+/*
+ * v1-PH-5 S1a / C7: `probe::Q::g("x")` names a *namespace* host, so the
+ * recipe takes no receiver and the call emits `ct_probe_g`.
+ */
+import probe::probe;
+
+int main(void)
+{
+    probe::Q::g("x");
+    return 0;
+}

@@ -2153,6 +2153,13 @@ else
     bad "PH-72-R6 qualified" "$(sed -n '1,8p' "$work/p72q.out")"
 fi
 
+sh test/ast/static_colon.sh "$work/ct-ast" >"$work/sc.out" 2>&1
+if [ $? -eq 0 ]; then
+    ok "static_colon (Type::name, ns::Type::name, 3-segment host split)"
+else
+    bad "static_colon" "$(sed -n '1,8p' "$work/sc.out")"
+fi
+
 sh test/ast/p72_stdmissing.sh "$work/ct-ast" >"$work/p72sm.out" 2>&1
 if [ $? -eq 0 ]; then
     ok "PH-72-R5 stdmissing (builtin layer diagnostics)"

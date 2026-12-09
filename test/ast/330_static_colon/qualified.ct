@@ -1,0 +1,10 @@
+/*
+ * v1-PH-5 S1a / C3: a static method reached as `app::Point::stat(2)`.
+ */
+import app::app;
+
+int main(void)
+{
+    printf("%d\n", app::Point::stat(2));
+    return 0;
+}
