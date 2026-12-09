@@ -51,6 +51,9 @@ C 的表达式、语句与类型核心按原语法可用；**v1.0 起不再自�
 | 全局 | 没有作用域出口，显式 `release()` | §4.70 |
 | ADT payload | owning payload 按 retain/release 浅共享：构造、拷贝、按值实参、`match` 绑定与 `return` 各取一份引用，作用域出口与最后一个值释放；裸 `Str` 不能作 payload（声明即硬错） | §4.73 |
 | 引用环 | 作者责任；直接环有编译期告警，不是检测 | §4.72 |
+| `*p` / `h->v` 覆写 | 保留旧值 → retain（或 move）新值 → 写入 → release 旧值；自赋值先 retain 右值；零值由类型 release 吸收；目标存储须已初始化（C 层契约） | §4.72、SH-144 |
+| `use Drop` 宿主的 ADT 字段 | by-value ADT 字段按 ADT 自己的 `ct_<ADT>_release` 级联；显式 `impl Drop` 自负、无 `use Drop` 不生成胶水 | §4.56、SH-145 |
+| 成员共享 | `return *p` / `return h->v`（非局部 owning place）按 retain 一份交给调用方；`return 局部` 是 move；局部容器在 `return` 构造 ADT 时按 move（D-056） | §4.72、D-056、SH-146 |
 
 ## 3. 字符串：`String` 拥有，`Str` 借用
 

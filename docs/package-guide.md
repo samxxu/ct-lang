@@ -387,6 +387,11 @@ B 只在多实现且方法被每个参与 impl 都标 `ABI` 时出现；单实�
 > [提案](proposals/ct-pkg-shared-store.md) 与 [需求定稿](planning/ct-pkg-shared-store-requirements.md)；
 > 早期版本的差异只在 §8 的兼容期成立。
 
+- **容器读接口是借用视图（G-15）**：包 API 若返回 `Vec.get` / `Map.get` / `Map.entry`
+  的结果，调用方只可读到下一次修改（`Map`）或容器释放（`Vec`）为止，不得 `release`
+  或存进更长寿命的位置；越界 / 缺键的零值要用 `has()` / `len()` 区分。`Vec.pop()` 是
+  例外（`retain` 后移交所有权）。`Map<String,V>.put(Str)` 深拷贝键，`.as_str()` 实参安全。
+
 ### 7.1 `ns-root` 取代「包根 = 单元根」
 
 - 包根仍是仓库根（放 `ct.pkg`），单元树根由 `ns-root` 声明；`ns-root` 必须是相对
