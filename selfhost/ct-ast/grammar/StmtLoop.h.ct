@@ -341,7 +341,7 @@ impl StmtLoop for ct_StmtLoop {
             /* `loop(0..b)` is `loop(b)` (D23-2). Only a literal zero is folded,
                and the rule is purely syntactic: `-0` and `0+0` stay ranges, so
                nothing here depends on constant folding. */
-            if ((*ast::arena_node(self->e->wire.arena, cnt)).kind == N_NUM && (*ast::arena_node(self->e->wire.arena, cnt)).num == 0) {
+            if (self->e->wire.arena->node(cnt)->kind == N_NUM && self->e->wire.arena->node(cnt)->num == 0) {
                 cnt = hi;
                 hi = -1;
             }
@@ -371,8 +371,8 @@ impl StmtLoop for ct_StmtLoop {
                symbol table can tell an array bound apart. */
             vi = -1;
             struct ParseCtx *w11_ctx_67 = symbols::sym_ctx(self->e->wire.sym);
-            if ((*ast::arena_node(self->e->wire.arena, e)).kind == N_VAR)
-                vi = w11_ctx_67->find_var((*ast::arena_node(self->e->wire.arena, e)).text2);
+            if (self->e->wire.arena->node(e)->kind == N_VAR)
+                vi = w11_ctx_67->find_var(self->e->wire.arena->node(e)->text2);
                 struct Scope *w11_scope_68 = symbols::sym_scope(self->e->wire.sym);
             if (vi >= 0 && w11_scope_68->var_at(vi)->is_array) {
             struct Scope *w11_scope_69 = symbols::sym_scope(self->e->wire.sym);
@@ -457,9 +457,9 @@ impl StmtLoop for ct_StmtLoop {
             return -1;
         }
         ps_pop_scope(self->e->wire.sup);
-        (*ast::arena_node(self->e->wire.arena, s)).a = cnt;
-        (*ast::arena_node(self->e->wire.arena, s)).b = hi;
-        (*ast::arena_node(self->e->wire.arena, s)).d = body;
+        self->e->wire.arena->node(s)->a = cnt;
+        self->e->wire.arena->node(s)->b = hi;
+        self->e->wire.arena->node(s)->d = body;
         return s;
     }
 
@@ -498,12 +498,12 @@ impl StmtLoop for ct_StmtLoop {
             return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->e->wire.stream), lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1),
                                             "foreach body must be a block",
                                             ps_path());
-        if ((*ast::arena_node(self->e->wire.arena, c)).kind != N_VAR)
+        if (self->e->wire.arena->node(c)->kind != N_VAR)
             return diag::ct_sem_error(source::pos_new(line, col),
                                             "foreach needs a plain array variable",
                                             ps_path());
                                             struct ParseCtx *w11_ctx_70 = symbols::sym_ctx(self->e->wire.sym);
-        vi = w11_ctx_70->find_var((*ast::arena_node(self->e->wire.arena, c)).text2);
+        vi = w11_ctx_70->find_var(self->e->wire.arena->node(c)->text2);
         if (vi < 0)
             return diag::ct_sem_error(source::pos_new(line, col),
                                             "foreach needs a declared array",
@@ -647,7 +647,7 @@ impl StmtLoop for ct_StmtLoop {
         }
         /* Phase 31 S23b (L31-22): the body may not mutate the container it is
            iterating; the expression layer compares the receiver with this name. */
-        grammar::expr_iter_push(self->e->wire.ex, (*ast::arena_node(self->e->wire.arena, c)).text2);
+        grammar::expr_iter_push(self->e->wire.ex, self->e->wire.arena->node(c)->text2);
         body = self->e->parse_block();
         grammar::expr_iter_pop(self->e->wire.ex);
         jump_pop(self->e, 1);
@@ -662,49 +662,49 @@ impl StmtLoop for ct_StmtLoop {
            a `Map` body has no `i` at all (L29-18), because insertion order is
            not an ordinal the loop promises. The scan only sees nodes the body
            itself created: the arena grows monotonically while it is parsed. */
-        for (nd = body; nd < ast::arena_nnode(self->e->wire.arena); nd++) {
-            int k0 = (*ast::arena_node(self->e->wire.arena, nd)).kind;
+        for (nd = body; nd < self->e->wire.arena->nnode(); nd++) {
+            int k0 = self->e->wire.arena->node(nd)->kind;
             if (k0 == N_DECL
-                && (strcmp((*ast::arena_node(self->e->wire.arena, nd)).text2, "item") == 0
-                    || strcmp((*ast::arena_node(self->e->wire.arena, nd)).text2, "i") == 0)) {
+                && (strcmp(self->e->wire.arena->node(nd)->text2, "item") == 0
+                    || strcmp(self->e->wire.arena->node(nd)->text2, "i") == 0)) {
                 msg = source::ct_scratch_fmt(
                     "cannot redeclare the foreach binding '%s'",
-                    (*ast::arena_node(self->e->wire.arena, nd)).text2);
+                    self->e->wire.arena->node(nd)->text2);
             } else if (aux == 2 && k0 == N_VAR
-                       && strcmp((*ast::arena_node(self->e->wire.arena, nd)).text2, "i") == 0) {
+                       && strcmp(self->e->wire.arena->node(nd)->text2, "i") == 0) {
                 msg = "'i' has no meaning in a Map foreach; use item.key / item.value";
             } else if (aux != 2
                        && (k0 == N_ASSIGN || k0 == N_POST || k0 == N_PRE
                            || k0 == N_ADDR)
-                       && (*ast::arena_node(self->e->wire.arena, nd)).a >= 0
-                       && (*ast::arena_node(self->e->wire.arena, (*ast::arena_node(self->e->wire.arena, nd)).a)).kind == N_VAR
-                       && strcmp((*ast::arena_node(self->e->wire.arena, (*ast::arena_node(self->e->wire.arena, nd)).a)).text2,
+                       && self->e->wire.arena->node(nd)->a >= 0
+                       && self->e->wire.arena->node(self->e->wire.arena->node(nd)->a)->kind == N_VAR
+                       && strcmp(self->e->wire.arena->node(self->e->wire.arena->node(nd)->a)->text2,
                                  "i") == 0) {
                 msg = "the foreach index 'i' is read-only";
             } else {
                 continue;
             }
             ps_pop_scope(self->e->wire.sup);
-            return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, nd)).line, 1), msg,
+            return diag::ct_sem_error(source::pos_new(self->e->wire.arena->node(nd)->line, 1), msg,
                                             ps_path());
         }
         ps_pop_scope(self->e->wire.sup);
-        (*ast::arena_node(self->e->wire.arena, s)).text = elem;
-        if (!(*ast::arena_node(self->e->wire.arena, s)).text) return ps_fail(self->e->wire.sup, "out of memory");
+        self->e->wire.arena->node(s)->text = elem;
+        if (!self->e->wire.arena->node(s)->text) return ps_fail(self->e->wire.sup, "out of memory");
         /* aux: 0 = array, 1 = Vec, 2 = Map; text2 names the container instance
            the emitter calls `len` / `get` / `entry` on. */
-        (*ast::arena_node(self->e->wire.arena, s)).aux = aux;
+        self->e->wire.arena->node(s)->aux = aux;
         if (aux == 3) {
         struct Scope *w11_scope_89 = symbols::sym_scope(self->e->wire.sym);
-                (*ast::arena_node(self->e->wire.arena, s)).text2 = source::ct_intern(w11_scope_89->var_at(vi)->cname);
-                if (!(*ast::arena_node(self->e->wire.arena, s)).text2) return ps_fail(self->e->wire.sup, "out of memory");
+                self->e->wire.arena->node(s)->text2 = source::ct_intern(w11_scope_89->var_at(vi)->cname);
+                if (!self->e->wire.arena->node(s)->text2) return ps_fail(self->e->wire.sup, "out of memory");
         }
         else {
-            (*ast::arena_node(self->e->wire.arena, s)).text2 = source::ct_intern(aux ? iname : "");
-            if (!(*ast::arena_node(self->e->wire.arena, s)).text2) return ps_fail(self->e->wire.sup, "out of memory");
+            self->e->wire.arena->node(s)->text2 = source::ct_intern(aux ? iname : "");
+            if (!self->e->wire.arena->node(s)->text2) return ps_fail(self->e->wire.sup, "out of memory");
         }
-        (*ast::arena_node(self->e->wire.arena, s)).a = c;
-        (*ast::arena_node(self->e->wire.arena, s)).d = body;
+        self->e->wire.arena->node(s)->a = c;
+        self->e->wire.arena->node(s)->d = body;
         return s;
     }
 
@@ -777,7 +777,7 @@ impl StmtLoop for ct_StmtLoop {
         col = lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1;
         is_vec = 0;
         /* L24-5: an array declarator, or (P29-1) a by-value `Vec<T>` */
-        if (!(*ast::arena_node(self->e->wire.arena, n)).text3[0]) {
+        if (!self->e->wire.arena->node(n)->text3[0]) {
             is_vec = range_vec_target_text(self->e->wire.sym, type, &elemtype, &iname);
             if (!is_vec)
                 return diag::ct_sem_error(source::pos_new(line, col),
@@ -800,7 +800,7 @@ impl StmtLoop for ct_StmtLoop {
            spelling this layer cannot evaluate are left to C. A `Vec` declares
            no dimension, so the count is the only size. */
         if (!is_vec
-            && range_dim_value((*ast::arena_node(self->e->wire.arena, n)).text3, &dim) && dim != (long)cnt) {
+            && range_dim_value(self->e->wire.arena->node(n)->text3, &dim) && dim != (long)cnt) {
             return diag::ct_sem_error(source::pos_new(line, col),
                 source::ct_scratch_fmt(
                      "the array size '%ld' does not match the range (%ld elements)",
@@ -809,7 +809,7 @@ impl StmtLoop for ct_StmtLoop {
         /* L24-6: scalar elements only -- for a `Vec` the element type is the
            instance's type argument, not the container struct */
         if (range_element_bad_text(self->e, is_vec ? elemtype : type,
-                              is_vec ? "" : (*ast::arena_node(self->e->wire.arena, n)).text3,
+                              is_vec ? "" : self->e->wire.arena->node(n)->text3,
                               &why)) {
             return diag::ct_sem_error(source::pos_new(line, col),
                 source::ct_scratch_fmt(
@@ -844,17 +844,17 @@ impl StmtLoop for ct_StmtLoop {
         if (e < 0) return -1;
         /* One element subtree, however many elements: the node count does not
            grow with `count`, which is what makes the 1024 cap safe (D24-10). */
-        (*ast::arena_node(self->e->wire.arena, e)).a = elem;
-        (*ast::arena_node(self->e->wire.arena, e)).num = start;
-        (*ast::arena_node(self->e->wire.arena, e)).aux = (int)cnt;
-        (*ast::arena_node(self->e->wire.arena, e)).line = line;
+        self->e->wire.arena->node(e)->a = elem;
+        self->e->wire.arena->node(e)->num = start;
+        self->e->wire.arena->node(e)->aux = (int)cnt;
+        self->e->wire.arena->node(e)->line = line;
         if (is_vec) {
             /* non-empty `text2` is the emitter's marker for the literal +
                constructor form */
-            (*ast::arena_node(self->e->wire.arena, e)).text = source::ct_intern(elemtype);
-            if (!(*ast::arena_node(self->e->wire.arena, e)).text) return ps_fail(self->e->wire.sup, "out of memory");
-            (*ast::arena_node(self->e->wire.arena, e)).text2 = source::ct_intern(iname);
-            if (!(*ast::arena_node(self->e->wire.arena, e)).text2) return ps_fail(self->e->wire.sup, "out of memory");
+            self->e->wire.arena->node(e)->text = source::ct_intern(elemtype);
+            if (!self->e->wire.arena->node(e)->text) return ps_fail(self->e->wire.sup, "out of memory");
+            self->e->wire.arena->node(e)->text2 = source::ct_intern(iname);
+            if (!self->e->wire.arena->node(e)->text2) return ps_fail(self->e->wire.sup, "out of memory");
         }
         return e;
     }

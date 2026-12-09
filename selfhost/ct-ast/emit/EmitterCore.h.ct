@@ -349,7 +349,7 @@ int emit_user_marker(struct Emitter *self, int n)
         || n >= self->view.units[self->view.cur_unit].node_end) return 0;
     fprintf(self->env.out, "/* %s:%d */\n",
             source::ct_stable_path(self->env.path),
-            (*ast::arena_node(self->env.arena, n)).line);
+            self->env.arena->node(n)->line);
     return 0;
 }
 

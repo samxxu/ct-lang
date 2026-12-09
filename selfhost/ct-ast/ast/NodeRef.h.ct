@@ -33,7 +33,7 @@ pub int noderef_kind(struct NodeRef r)
 {
     struct Node *n;
 
-    n = ast::arena_node(r.arena, r.index);
+    n = r.arena->node(r.index);
     if (!n) return -1;
     return n->kind;
 }

@@ -438,13 +438,13 @@ impl DriverOps for Driver {
             if (head < 0) {
                 head = prog;
             } else {
-                int last = (*ast::arena_node(self->arena, head)).a;
+                int last = self->arena->node(head)->a;
                 if (last < 0) {
-                    (*ast::arena_node(self->arena, head)).a = (*ast::arena_node(self->arena, prog)).a;
+                    self->arena->node(head)->a = self->arena->node(prog)->a;
                 } else {
-                    while ((*ast::arena_node(self->arena, last)).next > 0)
-                        last = (*ast::arena_node(self->arena, last)).next;
-                    (*ast::arena_node(self->arena, last)).next = (*ast::arena_node(self->arena, prog)).a;
+                    while (self->arena->node(last)->next > 0)
+                        last = self->arena->node(last)->next;
+                    self->arena->node(last)->next = self->arena->node(prog)->a;
                 }
             }
         }
@@ -1096,7 +1096,7 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
         /* PH-82: `ct compile`/`ct check` ignore `-I`, so the policy resolves
            from the input's own package directory here. */
         diag::ct_diag_set_leaks_error(build::module_leaks_for(self->m, in));
-        ast::arena_truncate(self->arena, 0);
+        self->arena->truncate(0);
         ast::calltemps_reset();
         struct CNameTable *w11_cnames_420 = symbols::sym_cnames(self->sym);
         /* SEC-22: one registration pass per compile run. */
@@ -1221,7 +1221,7 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
                layer (its own shim included); the input program starts here.
                The emitter reads this watermark to tag a layer function body
                for the compile-mode self-consumption trim. */
-            emit::ct_emit_set_user_node_start(ast::arena_nnode(self->arena));
+            emit::ct_emit_set_user_node_start(self->arena->nnode());
             fn_start = symbols::sym_fns(self->sym)->nfunc;
             prog = grammar::ct_parse_program();
             if (prog >= 0 && self->m->opts.freestanding) {
@@ -1258,11 +1258,11 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
            instances (D29-3). */
         if (stdprog >= 0) {
             int last;
-            last = (*ast::arena_node(self->arena, stdprog)).a;
+            last = self->arena->node(stdprog)->a;
             if (last > 0) {
-                while ((*ast::arena_node(self->arena, last)).next > 0)
-                    last = (*ast::arena_node(self->arena, last)).next;
-                (*ast::arena_node(self->arena, last)).next = (*ast::arena_node(self->arena, prog)).a;
+                while (self->arena->node(last)->next > 0)
+                    last = self->arena->node(last)->next;
+                self->arena->node(last)->next = self->arena->node(prog)->a;
                 prog = stdprog;
             } else {
                 prog = stdprog;

@@ -876,9 +876,9 @@ if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->w
         child = self->e->slices.match->pat_parse_one(adts[adt].variants[v].fields[i].type, cp);
         if (child < 0) return -1;
         if (first < 0) first = child;
-        else (*ast::arena_node(self->e->wire.arena, last)).next = child;
+        else self->e->wire.arena->node(last)->next = child;
         last = child;
-        if (!(*ast::arena_node(self->e->wire.arena, child)).b) (*ast::arena_node(self->e->wire.arena, id)).b = 0;
+        if (!self->e->wire.arena->node(child)->b) self->e->wire.arena->node(id)->b = 0;
         else if (i == 0 && adts[adt].variants[v].nfields > 0) {
             /* keep the flag; a later refutable child clears it */
         }
@@ -898,20 +898,20 @@ if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->w
     if (adts[adt].variants[v].nfields > 0) {
         int all = 1;
         int q;
-        for (q = first; q >= 0; q = (*ast::arena_node(self->e->wire.arena, q)).next) {
-            if (!(*ast::arena_node(self->e->wire.arena, q)).b) all = 0;
+        for (q = first; q >= 0; q = self->e->wire.arena->node(q)->next) {
+            if (!self->e->wire.arena->node(q)->b) all = 0;
         }
-        (*ast::arena_node(self->e->wire.arena, id)).b = all;
+        self->e->wire.arena->node(id)->b = all;
     } else {
-        (*ast::arena_node(self->e->wire.arena, id)).b = 1;
+        self->e->wire.arena->node(id)->b = 1;
     }
     /* A nested variant pattern is refutable unless the inner ADT has a
        single variant: `One(Val.Leaf(n))` says nothing about the other
        `Val` variants. At the arm root the flag means "covers this
        variant", so the single-variant restriction does not apply. */
     if (path[0] != 0 && adts[adt].nvariants > 1)
-        (*ast::arena_node(self->e->wire.arena, id)).b = 0;
-    (*ast::arena_node(self->e->wire.arena, id)).a = first;
+        self->e->wire.arena->node(id)->b = 0;
+    self->e->wire.arena->node(id)->a = first;
     if (pat_sig_add(")")) return -1;
     if (path[0] == 0) pat_root_set(PAT_VARIANT, v);
     return id;
@@ -1041,7 +1041,7 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
                         return diag::ct_sem_error(source::pos_new(line, col), msgbuf,
                                                         ps_path());
                     }
-                    if (child >= 0) (*ast::arena_node(self->e->wire.arena, child)).b = 1;
+                    if (child >= 0) self->e->wire.arena->node(child)->b = 1;
                     if (pat_sig_add("*")) {
                         free(seen);
                         return -1;
@@ -1050,16 +1050,16 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
                 if (child < 0) { free(seen); return -1; }
                 wrap = self->e->slices.match->pat_desc(PAT_FIELD, fname, sd->field_at(fi)->type, fi);
                 if (wrap < 0) { free(seen); return -1; }
-                (*ast::arena_node(self->e->wire.arena, wrap)).a = child;
-                (*ast::arena_node(self->e->wire.arena, wrap)).b = (*ast::arena_node(self->e->wire.arena, child)).b;
-                if (!(*ast::arena_node(self->e->wire.arena, child)).b) any_refutable = 1;
+                self->e->wire.arena->node(wrap)->a = child;
+                self->e->wire.arena->node(wrap)->b = self->e->wire.arena->node(child)->b;
+                if (!self->e->wire.arena->node(child)->b) any_refutable = 1;
                 snprintf(msgbuf, sizeof msgbuf, "%d:", fi);
                 if (pat_sig_add(msgbuf)) {
                     free(seen);
                     return -1;
                 }
                 if (first < 0) first = wrap;
-                else (*ast::arena_node(self->e->wire.arena, last)).next = wrap;
+                else self->e->wire.arena->node(last)->next = wrap;
                 last = wrap;
                 if (ps_accept(self->e->wire.sup, ",")) continue;
                 break;
@@ -1078,8 +1078,8 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
             free(seen);            /* A struct pattern is irrefutable when every field is constrained
                by an irrefutable subpattern; `..` leaves the rest unconstrained
                and is therefore still irrefutable. */
-            (*ast::arena_node(self->e->wire.arena, id)).b = any_refutable ? 0 : 1;
-            (*ast::arena_node(self->e->wire.arena, id)).a = first;
+            self->e->wire.arena->node(id)->b = any_refutable ? 0 : 1;
+            self->e->wire.arena->node(id)->a = first;
             if (pat_sig_add("}")) return -1;
             if (path[0] == 0) pat_root_set(PAT_STRUCT, -1);
             return id;
@@ -1219,9 +1219,9 @@ static int pme_arm_value(struct Stmt *self, int pushed, int arm_line, int arm_co
                leaves the block; this slice refuses the combination
                instead of emitting an assignment after the cleanup. */
             deferring = 0;
-            for (q = (*ast::arena_node(self->wire.arena, body)).a; q >= 0; q = (*ast::arena_node(self->wire.arena, q)).next)
-                if ((*ast::arena_node(self->wire.arena, q)).kind == N_DEFER_RUN
-                    || (*ast::arena_node(self->wire.arena, q)).kind == N_DELETE)
+            for (q = self->wire.arena->node(body)->a; q >= 0; q = self->wire.arena->node(q)->next)
+                if (self->wire.arena->node(q)->kind == N_DEFER_RUN
+                    || self->wire.arena->node(q)->kind == N_DELETE)
                     deferring = 1;
             if (deferring && self->slices.match->last_yield_count > 0) {
                 if (pushed) ps_pop_scope(self->wire.sup);
@@ -1237,11 +1237,11 @@ static int pme_arm_value(struct Stmt *self, int pushed, int arm_line, int arm_co
                 ytyped = 1;
             } else {
                 last = -1;
-                for (q = (*ast::arena_node(self->wire.arena, body)).a; q >= 0; q = (*ast::arena_node(self->wire.arena, q)).next)
+                for (q = self->wire.arena->node(body)->a; q >= 0; q = self->wire.arena->node(q)->next)
                     last = q;
-                if (last >= 0 && ((*ast::arena_node(self->wire.arena, last)).kind == N_RET
-                                  || (*ast::arena_node(self->wire.arena, last)).kind == N_BREAK
-                                  || (*ast::arena_node(self->wire.arena, last)).kind == N_CONT)) {
+                if (last >= 0 && (self->wire.arena->node(last)->kind == N_RET
+                                  || self->wire.arena->node(last)->kind == N_BREAK
+                                  || self->wire.arena->node(last)->kind == N_CONT)) {
                     yexpr = -1;             /* diverging arm */
                 } else {
                     if (pushed) ps_pop_scope(self->wire.sup);
@@ -1280,7 +1280,7 @@ static int pme_arm_value(struct Stmt *self, int pushed, int arm_line, int arm_co
                 if (pushed) ps_pop_scope(self->wire.sup);
                 return -1;
             }
-            (*ast::arena_node(self->wire.arena, body)).a = -1;
+            self->wire.arena->node(body)->a = -1;
         }
     *body_out = body;
     *yexpr_out = yexpr;
@@ -1337,21 +1337,21 @@ static int pme_arm_asg(struct Stmt *self, int pushed, int body, int yexpr, int y
                     if (pushed) ps_pop_scope(self->wire.sup);
                     return -1;
                 }
-                (*ast::arena_node(self->wire.arena, tv)).text2 = source::ct_intern("_ct_mres");
-                if (!(*ast::arena_node(self->wire.arena, tv)).text2) return ps_fail(self->wire.sup, "out of memory");
-                (*ast::arena_node(self->wire.arena, tv)).line = yline;
-                (*ast::arena_node(self->wire.arena, tv)).num = ycol;
-                (*ast::arena_node(self->wire.arena, asg)).a = tv;
-                (*ast::arena_node(self->wire.arena, asg)).b = yexpr;
-                (*ast::arena_node(self->wire.arena, asg)).text = source::ct_intern(ytype);
-                if (!(*ast::arena_node(self->wire.arena, asg)).text) return ps_fail(self->wire.sup, "out of memory");
-                (*ast::arena_node(self->wire.arena, asg)).line = yline;
-                (*ast::arena_node(self->wire.arena, asg)).num = ycol;
+                self->wire.arena->node(tv)->text2 = source::ct_intern("_ct_mres");
+                if (!self->wire.arena->node(tv)->text2) return ps_fail(self->wire.sup, "out of memory");
+                self->wire.arena->node(tv)->line = yline;
+                self->wire.arena->node(tv)->num = ycol;
+                self->wire.arena->node(asg)->a = tv;
+                self->wire.arena->node(asg)->b = yexpr;
+                self->wire.arena->node(asg)->text = source::ct_intern(ytype);
+                if (!self->wire.arena->node(asg)->text) return ps_fail(self->wire.sup, "out of memory");
+                self->wire.arena->node(asg)->line = yline;
+                self->wire.arena->node(asg)->num = ycol;
                 last = -1;
-                for (i = (*ast::arena_node(self->wire.arena, body)).a; i >= 0; i = (*ast::arena_node(self->wire.arena, i)).next)
+                for (i = self->wire.arena->node(body)->a; i >= 0; i = self->wire.arena->node(i)->next)
                     last = i;
-                if (last < 0) (*ast::arena_node(self->wire.arena, body)).a = asg;
-                else (*ast::arena_node(self->wire.arena, last)).next = asg;
+                if (last < 0) self->wire.arena->node(body)->a = asg;
+                else self->wire.arena->node(last)->next = asg;
             }
         }
     *have_type_out = have_type;
@@ -1486,15 +1486,15 @@ impl StmtMatchPatternOps for ct_StmtMatch {
 
         id = ps_new_node(self->e->wire.sup, N_BIND);
         if (id < 0) return -1;
-        (*ast::arena_node(self->e->wire.arena, id)).aux = form;
-        (*ast::arena_node(self->e->wire.arena, id)).text = text ? text : "";
-        (*ast::arena_node(self->e->wire.arena, id)).text2 = text2 ? text2 : "";
-        (*ast::arena_node(self->e->wire.arena, id)).num = num;
-        (*ast::arena_node(self->e->wire.arena, id)).a = -1;
-        (*ast::arena_node(self->e->wire.arena, id)).b = 0;
-        (*ast::arena_node(self->e->wire.arena, id)).next = -1;
-        (*ast::arena_node(self->e->wire.arena, id)).line = lex::ts_line(&self->e->wire.stream);
-        (*ast::arena_node(self->e->wire.arena, id)).num = num;
+        self->e->wire.arena->node(id)->aux = form;
+        self->e->wire.arena->node(id)->text = text ? text : "";
+        self->e->wire.arena->node(id)->text2 = text2 ? text2 : "";
+        self->e->wire.arena->node(id)->num = num;
+        self->e->wire.arena->node(id)->a = -1;
+        self->e->wire.arena->node(id)->b = 0;
+        self->e->wire.arena->node(id)->next = -1;
+        self->e->wire.arena->node(id)->line = lex::ts_line(&self->e->wire.stream);
+        self->e->wire.arena->node(id)->num = num;
         return id;
     }
 
@@ -1576,7 +1576,7 @@ impl StmtMatchPatternOps for ct_StmtMatch {
             ps_lex_next(self->e->wire.sup);
             id = self->e->slices.match->pat_desc(PAT_WILD, "", "", 0);
             if (id < 0) return -1;
-            (*ast::arena_node(self->e->wire.arena, id)).b = 1;
+            self->e->wire.arena->node(id)->b = 1;
             if (pat_sig_add("*")) return -1;
             if (path[0] == 0) pat_root_set(PAT_WILD, -1);
             return id;
@@ -1620,7 +1620,7 @@ impl StmtMatchPatternOps for ct_StmtMatch {
             ps_lex_next(self->e->wire.sup);
             id = self->e->slices.match->pat_desc(PAT_LITERAL, source::ct_intern(lit), "", val);
             if (id < 0) return -1;
-            (*ast::arena_node(self->e->wire.arena, id)).b = 0;
+            self->e->wire.arena->node(id)->b = 0;
             snprintf(msgbuf, sizeof msgbuf, "#%ld", val);
             if (pat_sig_add(msgbuf)) return -1;
             if (path[0] != 0) {
@@ -1712,7 +1712,7 @@ impl StmtMatchPatternOps for ct_StmtMatch {
         }
         id = self->e->slices.match->pat_desc(PAT_BINDER, bname, type, 0);
         if (id < 0) return -1;
-        (*ast::arena_node(self->e->wire.arena, id)).b = 1;
+        self->e->wire.arena->node(id)->b = 1;
         {
             const char *bp;
             if (path[0] == 0 && g_pat.is_ptr) bp = "*";
@@ -1783,36 +1783,36 @@ impl StmtMatch for ct_StmtMatch {
                 ps_pop_scope(self->e->wire.sup);
                 return -1;
             }
-            (*ast::arena_node(self->e->wire.arena, bind)).text = source::ct_intern(g_pat.bname[i]);
-            (*ast::arena_node(self->e->wire.arena, bind)).text2 = source::ct_intern(g_pat.btype[i]);
-            (*ast::arena_node(self->e->wire.arena, bind)).text3 = source::ct_intern(g_pat.bname[i]);
-            (*ast::arena_node(self->e->wire.arena, bind)).text4 = source::ct_intern(g_pat.bpath[i]);
-            if (!(*ast::arena_node(self->e->wire.arena, bind)).text || !(*ast::arena_node(self->e->wire.arena, bind)).text2
-                || !(*ast::arena_node(self->e->wire.arena, bind)).text3 || !(*ast::arena_node(self->e->wire.arena, bind)).text4) {
+            self->e->wire.arena->node(bind)->text = source::ct_intern(g_pat.bname[i]);
+            self->e->wire.arena->node(bind)->text2 = source::ct_intern(g_pat.btype[i]);
+            self->e->wire.arena->node(bind)->text3 = source::ct_intern(g_pat.bname[i]);
+            self->e->wire.arena->node(bind)->text4 = source::ct_intern(g_pat.bpath[i]);
+            if (!self->e->wire.arena->node(bind)->text || !self->e->wire.arena->node(bind)->text2
+                || !self->e->wire.arena->node(bind)->text3 || !self->e->wire.arena->node(bind)->text4) {
                 ps_pop_scope(self->e->wire.sup);
                 return ps_fail(self->e->wire.sup, "out of memory");
             }
             struct Scope *w11_scope_359 = symbols::sym_scope(self->e->wire.sym);
-            if (w11_scope_359->declare_var((*ast::arena_node(self->e->wire.arena, bind)).text,
-                                       (*ast::arena_node(self->e->wire.arena, bind)).text2) != 0) {
+            if (w11_scope_359->declare_var(self->e->wire.arena->node(bind)->text,
+                                       self->e->wire.arena->node(bind)->text2) != 0) {
                                        struct CNameTable *w11_cnames_360 = symbols::sym_cnames(self->e->wire.sym);
                 const char *e = w11_cnames_360->last_error();
                 ps_pop_scope(self->e->wire.sup);
                 return ps_fail(self->e->wire.sup, e);
             }
             struct ParseCtx *w11_ctx_361 = symbols::sym_ctx(self->e->wire.sym);
-            vi = w11_ctx_361->find_var((*ast::arena_node(self->e->wire.arena, bind)).text);
+            vi = w11_ctx_361->find_var(self->e->wire.arena->node(bind)->text);
             if (vi >= 0) w11_scope_359->var_at(vi)->initialized = 1;
-            (*ast::arena_node(self->e->wire.arena, decl)).text = source::ct_intern(g_pat.btype[i]);
-            (*ast::arena_node(self->e->wire.arena, decl)).text2 = source::ct_intern(g_pat.bname[i]);
-            (*ast::arena_node(self->e->wire.arena, decl)).aux = 3;
-            (*ast::arena_node(self->e->wire.arena, decl)).a = raw;
-            (*ast::arena_node(self->e->wire.arena, raw)).aux = 0;
-            (*ast::arena_node(self->e->wire.arena, bind)).a = decl;
-            (*ast::arena_node(self->e->wire.arena, bind)).b = raw;
-            (*ast::arena_node(self->e->wire.arena, bind)).next = -1;
+            self->e->wire.arena->node(decl)->text = source::ct_intern(g_pat.btype[i]);
+            self->e->wire.arena->node(decl)->text2 = source::ct_intern(g_pat.bname[i]);
+            self->e->wire.arena->node(decl)->aux = 3;
+            self->e->wire.arena->node(decl)->a = raw;
+            self->e->wire.arena->node(raw)->aux = 0;
+            self->e->wire.arena->node(bind)->a = decl;
+            self->e->wire.arena->node(bind)->b = raw;
+            self->e->wire.arena->node(bind)->next = -1;
             if (first < 0) first = bind;
-            else (*ast::arena_node(self->e->wire.arena, last)).next = bind;
+            else self->e->wire.arena->node(last)->next = bind;
             last = bind;
         }
         g_pat.bind_head = first;
@@ -1930,17 +1930,17 @@ impl StmtMatch for ct_StmtMatch {
         ps_lex_next(self->e->wire.sup);
         s = ps_new_node(self->e->wire.sup, N_MATCH);
         if (s < 0) { free(covered); return -1; }
-        (*ast::arena_node(self->e->wire.arena, s)).text = adt >= 0
+        self->e->wire.arena->node(s)->text = adt >= 0
             ? source::ct_intern(adts[adt].full) : "";
-        (*ast::arena_node(self->e->wire.arena, s)).text2 = adt >= 0 ? "" : subject;
-        if (!(*ast::arena_node(self->e->wire.arena, s)).text || !(*ast::arena_node(self->e->wire.arena, s)).text2) {
+        self->e->wire.arena->node(s)->text2 = adt >= 0 ? "" : subject;
+        if (!self->e->wire.arena->node(s)->text || !self->e->wire.arena->node(s)->text2) {
             free(covered);
             return ps_fail(self->e->wire.sup, "out of memory");
         }
-        (*ast::arena_node(self->e->wire.arena, s)).aux = (is_ptr ? 1 : 0) | (adt < 0 ? 4 : 0);
-        (*ast::arena_node(self->e->wire.arena, s)).a = e;
-        (*ast::arena_node(self->e->wire.arena, s)).line = line;
-        (*ast::arena_node(self->e->wire.arena, s)).num = col;
+        self->e->wire.arena->node(s)->aux = (is_ptr ? 1 : 0) | (adt < 0 ? 4 : 0);
+        self->e->wire.arena->node(s)->a = e;
+        self->e->wire.arena->node(s)->line = line;
+        self->e->wire.arena->node(s)->num = col;
         arms = -1;
         tail = -1;
         while (lex::ts_peek(&self->e->wire.stream) != T_EOF
@@ -2025,47 +2025,47 @@ impl StmtMatch for ct_StmtMatch {
             if (body < 0) { free(covered); return -1; }
             arm = ps_new_node(self->e->wire.sup, N_ARM);
             if (arm < 0) { free(covered); return -1; }
-            (*ast::arena_node(self->e->wire.arena, arm)).num = arm_num;
-            (*ast::arena_node(self->e->wire.arena, arm)).text = arm_name;
-            (*ast::arena_node(self->e->wire.arena, arm)).text2 = arm_sig;
-            (*ast::arena_node(self->e->wire.arena, arm)).text3 = adt >= 0
+            self->e->wire.arena->node(arm)->num = arm_num;
+            self->e->wire.arena->node(arm)->text = arm_name;
+            self->e->wire.arena->node(arm)->text2 = arm_sig;
+            self->e->wire.arena->node(arm)->text3 = adt >= 0
                 ? source::ct_intern(adts[adt].full) : "";
-            (*ast::arena_node(self->e->wire.arena, arm)).text4 = arm_conds;
-            if (!(*ast::arena_node(self->e->wire.arena, arm)).text || !(*ast::arena_node(self->e->wire.arena, arm)).text2
-                || !(*ast::arena_node(self->e->wire.arena, arm)).text3 || !(*ast::arena_node(self->e->wire.arena, arm)).text4) {
+            self->e->wire.arena->node(arm)->text4 = arm_conds;
+            if (!self->e->wire.arena->node(arm)->text || !self->e->wire.arena->node(arm)->text2
+                || !self->e->wire.arena->node(arm)->text3 || !self->e->wire.arena->node(arm)->text4) {
                 free(covered);
                 return ps_fail(self->e->wire.sup, "out of memory");
             }
-            (*ast::arena_node(self->e->wire.arena, arm)).aux = (arm_wild ? 1 : 0) | (adt < 0 ? 4 : 0);
-            (*ast::arena_node(self->e->wire.arena, arm)).a = arm_bind;
-            (*ast::arena_node(self->e->wire.arena, arm)).b = body;
+            self->e->wire.arena->node(arm)->aux = (arm_wild ? 1 : 0) | (adt < 0 ? 4 : 0);
+            self->e->wire.arena->node(arm)->a = arm_bind;
+            self->e->wire.arena->node(arm)->b = body;
             /* S5: `d` carries the guard expression, -1 when there is none.
                The pattern descriptors stay parse-time only. */
-            (*ast::arena_node(self->e->wire.arena, arm)).d = guard;
-            (*ast::arena_node(self->e->wire.arena, arm)).c = -1;
-            (*ast::arena_node(self->e->wire.arena, arm)).attr = arm_col;
-            (*ast::arena_node(self->e->wire.arena, arm)).line = arm_line;
+            self->e->wire.arena->node(arm)->d = guard;
+            self->e->wire.arena->node(arm)->c = -1;
+            self->e->wire.arena->node(arm)->attr = arm_col;
+            self->e->wire.arena->node(arm)->line = arm_line;
             if (arms < 0) arms = arm;
-            else (*ast::arena_node(self->e->wire.arena, tail)).next = arm;
+            else self->e->wire.arena->node(tail)->next = arm;
             tail = arm;
         }
         if (ps_expect(self->e->wire.sup, "}") != 0) { free(covered); return -1; }
-        (*ast::arena_node(self->e->wire.arena, s)).b = arms;
+        self->e->wire.arena->node(s)->b = arms;
         /* the same complete pattern twice is a mistake even when it is not an
            irrefutable variant arm (e.g. two `Circle(0)` arms) */
-        for (a = arms; a >= 0; a = (*ast::arena_node(self->e->wire.arena, a)).next) {
-            if ((*ast::arena_node(self->e->wire.arena, a)).aux & 1) continue;
-            if ((*ast::arena_node(self->e->wire.arena, a)).d >= 0) continue;   /* guarded arms may repeat */
-            for (b = (*ast::arena_node(self->e->wire.arena, a)).next; b >= 0; b = (*ast::arena_node(self->e->wire.arena, b)).next) {
-                if ((*ast::arena_node(self->e->wire.arena, b)).aux & 1) continue;
-                if ((*ast::arena_node(self->e->wire.arena, b)).d >= 0) continue;
-                if ((*ast::arena_node(self->e->wire.arena, a)).text2 && (*ast::arena_node(self->e->wire.arena, b)).text2
-                    && strcmp((*ast::arena_node(self->e->wire.arena, a)).text2,
-                              (*ast::arena_node(self->e->wire.arena, b)).text2) == 0) {
+        for (a = arms; a >= 0; a = self->e->wire.arena->node(a)->next) {
+            if (self->e->wire.arena->node(a)->aux & 1) continue;
+            if (self->e->wire.arena->node(a)->d >= 0) continue;   /* guarded arms may repeat */
+            for (b = self->e->wire.arena->node(a)->next; b >= 0; b = self->e->wire.arena->node(b)->next) {
+                if (self->e->wire.arena->node(b)->aux & 1) continue;
+                if (self->e->wire.arena->node(b)->d >= 0) continue;
+                if (self->e->wire.arena->node(a)->text2 && self->e->wire.arena->node(b)->text2
+                    && strcmp(self->e->wire.arena->node(a)->text2,
+                              self->e->wire.arena->node(b)->text2) == 0) {
                     snprintf(msg, sizeof msg, "duplicate match arm pattern '%s'",
-                             (*ast::arena_node(self->e->wire.arena, b)).text2);
+                             self->e->wire.arena->node(b)->text2);
                     free(covered);
-                    return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, b)).line, (*ast::arena_node(self->e->wire.arena, b)).attr), msg, ps_path());
+                    return diag::ct_sem_error(source::pos_new(self->e->wire.arena->node(b)->line, self->e->wire.arena->node(b)->attr), msg, ps_path());
                 }
             }
         }
@@ -2217,13 +2217,13 @@ impl StmtMatchExprOps for ct_StmtMatch {
         ps_lex_next(self->e->wire.sup);
         s = ps_new_node(self->e->wire.sup, N_MATCH);
         if (s < 0) return -1;
-        (*ast::arena_node(self->e->wire.arena, s)).text = source::ct_intern(adts[adt].full);
-        if (!(*ast::arena_node(self->e->wire.arena, s)).text) return ps_fail(self->e->wire.sup, "out of memory");
-        (*ast::arena_node(self->e->wire.arena, s)).aux = is_ptr;
-        (*ast::arena_node(self->e->wire.arena, s)).a = e;
-        (*ast::arena_node(self->e->wire.arena, s)).line = line;
-        (*ast::arena_node(self->e->wire.arena, s)).num = col;
-        (*ast::arena_node(self->e->wire.arena, s)).sflags = (*ast::arena_node(self->e->wire.arena, s)).sflags | 8;  /* expression form */
+        self->e->wire.arena->node(s)->text = source::ct_intern(adts[adt].full);
+        if (!self->e->wire.arena->node(s)->text) return ps_fail(self->e->wire.sup, "out of memory");
+        self->e->wire.arena->node(s)->aux = is_ptr;
+        self->e->wire.arena->node(s)->a = e;
+        self->e->wire.arena->node(s)->line = line;
+        self->e->wire.arena->node(s)->num = col;
+        self->e->wire.arena->node(s)->sflags = self->e->wire.arena->node(s)->sflags | 8;  /* expression form */
         arms = -1;
         tail = -1;
         while (lex::ts_peek(&self->e->wire.stream) != T_EOF
@@ -2325,30 +2325,30 @@ impl StmtMatchExprOps for ct_StmtMatch {
                 if (pushed) ps_pop_scope(self->e->wire.sup);
                 return -1;
             }
-            (*ast::arena_node(self->e->wire.arena, arm)).aux = ((variant < 0 && arm_wild) ? 1 : 0) | 2;
-            (*ast::arena_node(self->e->wire.arena, arm)).num = variant;
-            (*ast::arena_node(self->e->wire.arena, arm)).a = bind_head;
-            (*ast::arena_node(self->e->wire.arena, arm)).b = body;
-            (*ast::arena_node(self->e->wire.arena, arm)).c = asg;
-            (*ast::arena_node(self->e->wire.arena, arm)).line = arm_line;
-            (*ast::arena_node(self->e->wire.arena, arm)).attr = arm_col;
-            (*ast::arena_node(self->e->wire.arena, arm)).d = guard;   /* S5: the guard expression, -1 none */
-            (*ast::arena_node(self->e->wire.arena, arm)).text4 = arm_conds;
+            self->e->wire.arena->node(arm)->aux = ((variant < 0 && arm_wild) ? 1 : 0) | 2;
+            self->e->wire.arena->node(arm)->num = variant;
+            self->e->wire.arena->node(arm)->a = bind_head;
+            self->e->wire.arena->node(arm)->b = body;
+            self->e->wire.arena->node(arm)->c = asg;
+            self->e->wire.arena->node(arm)->line = arm_line;
+            self->e->wire.arena->node(arm)->attr = arm_col;
+            self->e->wire.arena->node(arm)->d = guard;   /* S5: the guard expression, -1 none */
+            self->e->wire.arena->node(arm)->text4 = arm_conds;
             if (variant >= 0) {
-                (*ast::arena_node(self->e->wire.arena, arm)).text = source::ct_intern(
+                self->e->wire.arena->node(arm)->text = source::ct_intern(
                     adts[adt].variants[variant].name);
-                (*ast::arena_node(self->e->wire.arena, arm)).text3 = source::ct_intern(adts[adt].full);
+                self->e->wire.arena->node(arm)->text3 = source::ct_intern(adts[adt].full);
             } else {
-                (*ast::arena_node(self->e->wire.arena, arm)).text = source::ct_intern(tname);
-                (*ast::arena_node(self->e->wire.arena, arm)).text3 = source::ct_intern(adts[adt].full);
+                self->e->wire.arena->node(arm)->text = source::ct_intern(tname);
+                self->e->wire.arena->node(arm)->text3 = source::ct_intern(adts[adt].full);
             }
-            (*ast::arena_node(self->e->wire.arena, arm)).text2 = arm_sig;
-            if (!(*ast::arena_node(self->e->wire.arena, arm)).text || !(*ast::arena_node(self->e->wire.arena, arm)).text2
-                || !(*ast::arena_node(self->e->wire.arena, arm)).text3 || !(*ast::arena_node(self->e->wire.arena, arm)).text4)
+            self->e->wire.arena->node(arm)->text2 = arm_sig;
+            if (!self->e->wire.arena->node(arm)->text || !self->e->wire.arena->node(arm)->text2
+                || !self->e->wire.arena->node(arm)->text3 || !self->e->wire.arena->node(arm)->text4)
                 return ps_fail(self->e->wire.sup, "out of memory");
             if (pushed) ps_pop_scope(self->e->wire.sup);
             if (arms < 0) arms = arm;
-            else (*ast::arena_node(self->e->wire.arena, tail)).next = arm;
+            else self->e->wire.arena->node(tail)->next = arm;
             tail = arm;
             if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, ",")) {
                 ps_lex_next(self->e->wire.sup);
@@ -2361,14 +2361,14 @@ impl StmtMatchExprOps for ct_StmtMatch {
             return ps_fail(self->e->wire.sup, "expected ',' or '}' after an expression-match arm");
         }
         if (ps_expect(self->e->wire.sup, "}") != 0) return -1;
-        (*ast::arena_node(self->e->wire.arena, s)).b = arms;
+        self->e->wire.arena->node(s)->b = arms;
         if (!have_type) {
             return diag::ct_sem_error(source::pos_new(line, col),
                 "an expression match needs at least one arm that yields a value",
                 ps_path());
         }
-        (*ast::arena_node(self->e->wire.arena, s)).text2 = rtype;
-        if (!(*ast::arena_node(self->e->wire.arena, s)).text2) return ps_fail(self->e->wire.sup, "out of memory");
+        self->e->wire.arena->node(s)->text2 = rtype;
+        if (!self->e->wire.arena->node(s)->text2) return ps_fail(self->e->wire.sup, "out of memory");
         if (!seen_wild) {
             for (i = 0; i < adts[adt].nvariants; i++) {
                 if (covered[i]) continue;

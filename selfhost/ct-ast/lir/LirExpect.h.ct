@@ -698,7 +698,7 @@ static void lver_block(struct LModule *l, struct ct_lfunc *f, int bid)
    temp table cannot see; a violated row is the same `E-IR-105` finding. */
 static int lver_argtemp(void)
 {
-    struct Arena *ar = ast::arena_get();
+    struct Arena *ar = ast::Arena::get();
     int i, j;
 
     if (!ar) return 0;
@@ -715,21 +715,21 @@ static int lver_argtemp(void)
     for (i = 0; i < ast::calltemps_nargtemp(); i++) {
         struct ct_ArgTemp *a = ast::calltemps_argtemp_at( i);
         const char *nm;
-        if (a->call <= 0 || a->call >= ast::arena_nnode(ar)
-            || ((*ast::arena_node(ar, a->call)).kind != N_CALL
-                && (*ast::arena_node(ar, a->call)).kind != N_MCALL)) {
+        if (a->call <= 0 || a->call >= ar->nnode()
+            || (ar->node(a->call)->kind != N_CALL
+                && ar->node(a->call)->kind != N_MCALL)) {
             lfail(0, 0, source::pos_new(0, 0), "E-IR-105",
                   "an argument temporary does not name a call node");
             continue;
         }
-        if (a->actual <= 0 || a->actual >= ast::arena_nnode(ar)
-            || a->temp <= 0 || a->temp >= ast::arena_nnode(ar)
-            || (*ast::arena_node(ar, a->temp)).kind != N_VAR) {
+        if (a->actual <= 0 || a->actual >= ar->nnode()
+            || a->temp <= 0 || a->temp >= ar->nnode()
+            || ar->node(a->temp)->kind != N_VAR) {
             lfail(0, 0, source::pos_new(0, 0), "E-IR-105",
                   "an argument temporary is not a declared temporary");
             continue;
         }
-        nm = (*ast::arena_node(ar, a->temp)).text2;
+        nm = ar->node(a->temp)->text2;
         if (!nm || strncmp(nm, "_ct_argtmp", 10) != 0) {
             lfail(0, 0, source::pos_new(0, 0), "E-IR-105",
                   "an argument temporary does not use the compiler prefix");
@@ -741,9 +741,9 @@ static int lver_argtemp(void)
             continue;
         }
         for (j = 0; j < i; j++)
-            if (ast::calltemps_argtemp_at( j)->temp > 0 && ast::calltemps_argtemp_at( j)->temp < ast::arena_nnode(ar)
-                && (*ast::arena_node(ar, ast::calltemps_argtemp_at( j)->temp)).text2
-                && strcmp((*ast::arena_node(ar, ast::calltemps_argtemp_at( j)->temp)).text2, nm) == 0) {
+            if (ast::calltemps_argtemp_at( j)->temp > 0 && ast::calltemps_argtemp_at( j)->temp < ar->nnode()
+                && ar->node(ast::calltemps_argtemp_at( j)->temp)->text2
+                && strcmp(ar->node(ast::calltemps_argtemp_at( j)->temp)->text2, nm) == 0) {
                 lfail(0, 0, source::pos_new(0, 0), "E-IR-105",
                       "two argument temporaries share one name");
                 break;

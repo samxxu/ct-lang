@@ -533,19 +533,19 @@ static void trait_default_edges(struct Arena *arena, int n, struct Symbols *sym,
 {
     int mi;
 
-    for (; n >= 0; n = (*ast::arena_node(arena, n)).next) {
-        if ((*ast::arena_node(arena, n)).kind == N_MCALL
-            && strcmp((*ast::arena_node(arena, n)).text, symbols::sym_adt(sym)->traits[ti].name) == 0) {
+    for (; n >= 0; n = arena->node(n)->next) {
+        if (arena->node(n)->kind == N_MCALL
+            && strcmp(arena->node(n)->text, symbols::sym_adt(sym)->traits[ti].name) == 0) {
             for (mi = 0; mi < symbols::sym_adt(sym)->traits[ti].nm; mi++)
-                if (strcmp(symbols::sym_adt(sym)->traits[ti].m[mi].name, (*ast::arena_node(arena, n)).text2) == 0) {
+                if (strcmp(symbols::sym_adt(sym)->traits[ti].m[mi].name, arena->node(n)->text2) == 0) {
                     edge[from * stride + mi] = 1;
                     break;
                 }
         }
-        trait_default_edges(arena, (*ast::arena_node(arena, n)).a, sym, ti, from, edge, stride);
-        trait_default_edges(arena, (*ast::arena_node(arena, n)).b, sym, ti, from, edge, stride);
-        trait_default_edges(arena, (*ast::arena_node(arena, n)).c, sym, ti, from, edge, stride);
-        trait_default_edges(arena, (*ast::arena_node(arena, n)).d, sym, ti, from, edge, stride);
+        trait_default_edges(arena, arena->node(n)->a, sym, ti, from, edge, stride);
+        trait_default_edges(arena, arena->node(n)->b, sym, ti, from, edge, stride);
+        trait_default_edges(arena, arena->node(n)->c, sym, ti, from, edge, stride);
+        trait_default_edges(arena, arena->node(n)->d, sym, ti, from, edge, stride);
     }
 }
 
@@ -603,7 +603,7 @@ impl ParseTopOps for ct_ParseDecl {
             /* NO_NODE is a prototype: its row lives in the function table. It
                is negative, so it must be handled before the generic error test. */
             if (dn < 0 && dn != NO_NODE) return -1;
-            dk = (dn == NO_NODE) ? -1 : (*ast::arena_node(self->p->wire.arena, dn)).kind;
+            dk = (dn == NO_NODE) ? -1 : self->p->wire.arena->node(dn)->kind;
             if (dn == NO_NODE)
                 return diag::ct_sem_error(source::pos_new(dline, dcol),
                     "a .m.ct unit cannot declare a function", ps_path());
@@ -852,7 +852,7 @@ impl ParseDeclAheadOps for ct_ParseDecl {
         int t;
         (void)self;
 
-        (*ast::arena_node(self->p->wire.arena, n)).next = -1;
+        self->p->wire.arena->node(n)->next = -1;
         /* `nodes[prog].b` is this list's tail and nothing else: readers of the
            program node walk `.a` then `.next`, and no other kind keeps a tail
            there. A fresh `N_PROG` starts with `b == -1` from `Arena::alloc`, so
@@ -860,15 +860,15 @@ impl ParseDeclAheadOps for ct_ParseDecl {
            walk from the head. `parse_program` allocates one program node per
            unit, so the tail resets there and MUST NOT be reused by a caller that
            splices this chain onto another one (the driver only rewires `.next`). */
-        if ((*ast::arena_node(self->p->wire.arena, prog)).a < 0) {
-            (*ast::arena_node(self->p->wire.arena, prog)).a = n;
-            (*ast::arena_node(self->p->wire.arena, prog)).b = n;
+        if (self->p->wire.arena->node(prog)->a < 0) {
+            self->p->wire.arena->node(prog)->a = n;
+            self->p->wire.arena->node(prog)->b = n;
             return 0;
         }
-        t = (*ast::arena_node(self->p->wire.arena, prog)).b;
+        t = self->p->wire.arena->node(prog)->b;
         assert(t >= 0 && "N_PROG.b must hold the tail once the list is non-empty");
-        (*ast::arena_node(self->p->wire.arena, t)).next = n;
-        (*ast::arena_node(self->p->wire.arena, prog)).b = n;
+        self->p->wire.arena->node(t)->next = n;
+        self->p->wire.arena->node(prog)->b = n;
         return 0;
     }
 
@@ -1207,10 +1207,10 @@ impl ParseDeclOps for ct_ParseDecl {
                 int iline = lex::ts_line(&self->p->wire.stream), icol = lex::ts_tokstart(&self->p->wire.stream) - lex::ts_lstart(&self->p->wire.stream) + 1;
                 ps_lex_next(self->p->wire.sup);
                 n = self->p->parse_func(1, is_pub, 0);
-                if (n > 0 && (*ast::arena_node(self->p->wire.arena, n)).kind != N_FUNC)
+                if (n > 0 && self->p->wire.arena->node(n)->kind != N_FUNC)
                     return diag::ct_sem_error(source::pos_new(iline, icol),
                         "'inline' can only declare a function", ps_path());
-                if (n > 0) (*ast::arena_node(self->p->wire.arena, n)).num = 1;
+                if (n > 0) self->p->wire.arena->node(n)->num = 1;
             } else {
                 n = self->p->parse_func(1, is_pub, 0);
             }
@@ -1223,10 +1223,10 @@ impl ParseDeclOps for ct_ParseDecl {
                 ps_lex_next(self->p->wire.sup);
             }
             n = self->p->parse_func(in_static, is_pub, 0);
-            if (n > 0 && (*ast::arena_node(self->p->wire.arena, n)).kind != N_FUNC)
+            if (n > 0 && self->p->wire.arena->node(n)->kind != N_FUNC)
                 return diag::ct_sem_error(source::pos_new(iline, icol),
                     "'inline' can only declare a function", ps_path());
-            if (n > 0) (*ast::arena_node(self->p->wire.arena, n)).num = 1;
+            if (n > 0) self->p->wire.arena->node(n)->num = 1;
         } else if (lex::ts_peek(&self->p->wire.stream) == T_ID
                    && (lex::ts_tok_is(&self->p->wire.stream, "_Static_assert")
                        || lex::ts_tok_is(&self->p->wire.stream, "static_assert"))) {
@@ -1255,12 +1255,12 @@ impl ParseDeclOps for ct_ParseDecl {
                    declaration it needs to call it */
             } else if (n < 0) {
                 return -1;
-            } else if ((*ast::arena_node(self->p->wire.arena, n)).kind == N_FUNC) {
+            } else if (self->p->wire.arena->node(n)->kind == N_FUNC) {
                 return diag::ct_sem_error(source::pos_new(eline, ecol),
                     "an extern declaration cannot define a function", ps_path());
             } else {
-                (*ast::arena_node(self->p->wire.arena, n)).aux = 2;
-                if ((*ast::arena_node(self->p->wire.arena, n)).a >= 0)
+                self->p->wire.arena->node(n)->aux = 2;
+                if (self->p->wire.arena->node(n)->a >= 0)
                     return diag::ct_sem_error(source::pos_new(eline, ecol),
                         "an extern declaration cannot have an initialiser", ps_path());
             }
@@ -1269,7 +1269,7 @@ impl ParseDeclOps for ct_ParseDecl {
         }
         if (n == NO_NODE) return NO_NODE;
         if (n < 0) return -1;
-        (*ast::arena_node(self->p->wire.arena, n)).d = is_pub ? 1 : 0;
+        self->p->wire.arena->node(n)->d = is_pub ? 1 : 0;
         return n;
     }
 
@@ -1356,30 +1356,30 @@ impl ParseDeclDropOps for ct_ParseDecl {
     int drop_release_walk(int n, char *seen, int *nseen)
     {
         int k;
-        for (; n >= 0; n = (*ast::arena_node(self->p->wire.arena, n)).next) {
-            if ((*ast::arena_node(self->p->wire.arena, n)).a >= 0
-                && self->drop_release_walk((*ast::arena_node(self->p->wire.arena, n)).a, seen, nseen) != 0)
+        for (; n >= 0; n = self->p->wire.arena->node(n)->next) {
+            if (self->p->wire.arena->node(n)->a >= 0
+                && self->drop_release_walk(self->p->wire.arena->node(n)->a, seen, nseen) != 0)
                 return -1;
-            if ((*ast::arena_node(self->p->wire.arena, n)).kind != N_MCALL) continue;
-            if (strcmp((*ast::arena_node(self->p->wire.arena, n)).text2, "release") != 0) continue;
+            if (self->p->wire.arena->node(n)->kind != N_MCALL) continue;
+            if (strcmp(self->p->wire.arena->node(n)->text2, "release") != 0) continue;
             {
-                int recv = (*ast::arena_node(self->p->wire.arena, n)).a;
+                int recv = self->p->wire.arena->node(n)->a;
                 int rkind;
                 const char *field;
                 if (recv < 0) continue;
-                rkind = (*ast::arena_node(self->p->wire.arena, recv)).kind;
+                rkind = self->p->wire.arena->node(recv)->kind;
                 if (rkind != N_ARROW && rkind != N_MEMBER) continue;
-                if ((*ast::arena_node(self->p->wire.arena, recv)).a < 0) continue;
-                if ((*ast::arena_node(self->p->wire.arena, (*ast::arena_node(self->p->wire.arena, recv)).a)).kind != N_VAR)
+                if (self->p->wire.arena->node(recv)->a < 0) continue;
+                if (self->p->wire.arena->node(self->p->wire.arena->node(recv)->a)->kind != N_VAR)
                     continue;
-                if (strcmp((*ast::arena_node(self->p->wire.arena, (*ast::arena_node(self->p->wire.arena, recv)).a)).text2,
+                if (strcmp(self->p->wire.arena->node(self->p->wire.arena->node(recv)->a)->text2,
                            "self") != 0)
                     continue;
-                field = (*ast::arena_node(self->p->wire.arena, recv)).text2;
+                field = self->p->wire.arena->node(recv)->text2;
                 for (k = 0; k < *nseen; k++)
                     if (strcmp(seen + k * MAX_TEXT, field) == 0)
                         return diag::ct_sem_error(
-                            source::pos_new((*ast::arena_node(self->p->wire.arena, n)).line, (int)(*ast::arena_node(self->p->wire.arena, n)).num),
+                            source::pos_new(self->p->wire.arena->node(n)->line, (int)self->p->wire.arena->node(n)->num),
                             source::ct_scratch_fmt(
                                 "field '%s' is released more than once in drop()",
                                 field),
@@ -1615,16 +1615,16 @@ impl ParseTraitOps for ct_ParseTrait {
         m = &symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi];
         if (m->nparams != nimpl) return 0;
         for (k = params, pk = 0; k > 0;
-             k = (*ast::arena_node(h_p->wire.arena, k)).next, pk++) {
+             k = h_p->wire.arena->node(k)->next, pk++) {
             const char *pt = m->type_at(pk);
             if (!pt) return 0;
-            if ((*ast::arena_node(h_p->wire.arena, k)).text3[0]) {
+            if (h_p->wire.arena->node(k)->text3[0]) {
                 const char *jt = source::ct_intern_join(
-                    (*ast::arena_node(h_p->wire.arena, k)).text, (*ast::arena_node(h_p->wire.arena, k)).text3);
+                    h_p->wire.arena->node(k)->text, h_p->wire.arena->node(k)->text3);
                 if (!jt) return 0;
                 ik = symbols::type_key_text_low(jt);
             } else {
-                ik = symbols::type_key_text_low((*ast::arena_node(h_p->wire.arena, k)).text);
+                ik = symbols::type_key_text_low(h_p->wire.arena->node(k)->text);
             }
             if (!ik) return 0;
             {
@@ -1739,41 +1739,41 @@ impl ParseTraitOps for ct_ParseTrait {
         sig = &symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi];
         pi = 0;
         for (p = sig->pnode; p >= 0;
-             p = (*ast::arena_node(h_p->wire.arena, p)).next, pi++) {
+             p = h_p->wire.arena->node(p)->next, pi++) {
             /* The signature row is the authoritative annotation (it is what the
                vtable and the definition are emitted from); repair the N_PARAM node
                from it before the body's name references are tagged. */
             {
                 int ann = pi < sig->nparams ? sig->ann_at(pi) : 0;
-                if (ann == 2 || ann == 3) (*ast::arena_node(h_p->wire.arena, p)).aux = (char)ann;
+                if (ann == 2 || ann == 3) h_p->wire.arena->node(p)->aux = (char)ann;
             }
-            if (!(*ast::arena_node(h_p->wire.arena, p)).text2[0]) continue;
-            if (ps_declare_var(h_p->wire.sup, (*ast::arena_node(h_p->wire.arena, p)).text2, (*ast::arena_node(h_p->wire.arena, p)).text) != 0) {
+            if (!h_p->wire.arena->node(p)->text2[0]) continue;
+            if (ps_declare_var(h_p->wire.sup, h_p->wire.arena->node(p)->text2, h_p->wire.arena->node(p)->text) != 0) {
                 ps_pop_scope(h_p->wire.sup);
                 return -1;
             }
             {
             struct ParseCtx *w11_ctx_319 = symbols::sym_ctx(h_p->wire.sym);
-                int vi = w11_ctx_319->find_var((*ast::arena_node(h_p->wire.arena, p)).text2);
+                int vi = w11_ctx_319->find_var(h_p->wire.arena->node(p)->text2);
                 if (vi >= 0) {
                 struct Scope *w11_scope_320 = symbols::sym_scope(h_p->wire.sym);
                     w11_scope_320->var_at(vi)->is_fnparam = 1;
                     /* The default body is the only place a trait signature's
                        parameter becomes a variable, so the ref/out flags come from
                        the N_PARAM annotation copied into the body's scope here. */
-                    w11_scope_320->var_at(vi)->ref_param = (*ast::arena_node(h_p->wire.arena, p)).aux == 2;
-                    w11_scope_320->var_at(vi)->out_param = (*ast::arena_node(h_p->wire.arena, p)).aux == 3;
-                    w11_scope_320->var_at(vi)->initialized = (*ast::arena_node(h_p->wire.arena, p)).aux == 3 ? 0 : 1;
+                    w11_scope_320->var_at(vi)->ref_param = h_p->wire.arena->node(p)->aux == 2;
+                    w11_scope_320->var_at(vi)->out_param = h_p->wire.arena->node(p)->aux == 3;
+                    w11_scope_320->var_at(vi)->initialized = h_p->wire.arena->node(p)->aux == 3 ? 0 : 1;
                 }
             }
-            if ((*ast::arena_node(h_p->wire.arena, p)).text3[0]) {
+            if (h_p->wire.arena->node(p)->text3[0]) {
             struct ParseCtx *w11_ctx_324 = symbols::sym_ctx(h_p->wire.sym);
-                int vi = w11_ctx_324->find_var((*ast::arena_node(h_p->wire.arena, p)).text2);
+                int vi = w11_ctx_324->find_var(h_p->wire.arena->node(p)->text2);
                 if (vi >= 0) {
                 struct Scope *w11_scope_325 = symbols::sym_scope(h_p->wire.sym);
                     w11_scope_325->var_at(vi)->is_array = 1;
                     w11_scope_325->var_at(vi)->dims =
-                        source::ct_intern((*ast::arena_node(h_p->wire.arena, p)).text3);
+                        source::ct_intern(h_p->wire.arena->node(p)->text3);
                     if (!w11_scope_325->var_at(vi)->dims)
                         return ps_fail(h_p->wire.sup, "out of memory");
                 }
@@ -1781,8 +1781,8 @@ impl ParseTraitOps for ct_ParseTrait {
             /* the annotation rides on the N_PARAM node (`aux`): the default body
                is the only place where that parameter becomes a variable. Only 1 is
                `borrow`; 2 / 3 are `ref` / `out` and add no borrow check. */
-            if ((*ast::arena_node(h_p->wire.arena, p)).aux == 1
-                && self->body->check_borrow_param(p, source::pos_new((*ast::arena_node(h_p->wire.arena, p)).line, 1)) != 0) {
+            if (h_p->wire.arena->node(p)->aux == 1
+                && self->body->check_borrow_param(p, source::pos_new(h_p->wire.arena->node(p)->line, 1)) != 0) {
                 ps_pop_scope(h_p->wire.sup);
                 return -1;
             }
@@ -1985,30 +1985,30 @@ impl ParseTraitOps for ct_ParseTrait {
                     int sp;
                     sp = ps_new_node(h_p->wire.sup, N_PARAM);
                     if (sp < 0) return -1;
-                    (*ast::arena_node(h_p->wire.arena, sp)).text = ptype;
-                    (*ast::arena_node(h_p->wire.arena, sp)).text2 = pname;
+                    h_p->wire.arena->node(sp)->text = ptype;
+                    h_p->wire.arena->node(sp)->text2 = pname;
                     if (h_p->wire.ex->slices.static_type->parse_array_dims(sp) != 0) return -1;
-                    if ((*ast::arena_node(h_p->wire.arena, sp)).text3[0]) {
+                    if (h_p->wire.arena->node(sp)->text3[0]) {
                         ptype = source::ct_intern_join(
-                            ptype, (*ast::arena_node(h_p->wire.arena, sp)).text3);
+                            ptype, h_p->wire.arena->node(sp)->text3);
                         if (!ptype) return ps_fail(h_p->wire.sup, "out of memory");
                     }
                     /* `aux` carries the annotation to the default body,
                        which is where the parameter becomes a variable:
                        1 = borrow, 2 = ref, 3 = out. `line` keeps the
                        position for its diagnostic */
-                    (*ast::arena_node(h_p->wire.arena, sp)).aux = seen_borrow ? 1
+                    h_p->wire.arena->node(sp)->aux = seen_borrow ? 1
                                                 : (seen_ref ? 2 : (seen_out ? 3 : 0));
                     if (seen_borrow || seen_ref || seen_out)
-                        (*ast::arena_node(h_p->wire.arena, sp)).line = bline;
+                        h_p->wire.arena->node(sp)->line = bline;
                     if ((seen_ref || seen_out)
-                        && ((*ast::arena_node(h_p->wire.arena, sp)).text3[0] || expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state))
+                        && (h_p->wire.arena->node(sp)->text3[0] || expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state))
                         return ps_fail(h_p->wire.sup,
                             "ref/out parameters cannot be arrays or function pointers");
                     if ((seen_ref || seen_out) && seen_borrow)
                         return ps_fail(h_p->wire.sup, "a parameter cannot be both 'borrow' and ref/out");
                     if (pfirst < 0) pfirst = sp;
-                    else (*ast::arena_node(h_p->wire.arena, ptail)).next = sp;
+                    else h_p->wire.arena->node(ptail)->next = sp;
                     ptail = sp;
                 }
                 struct AliasTable *w11_aliases_178 = symbols::sym_aliases(h_p->wire.sym)->table;
@@ -2067,10 +2067,10 @@ impl ParseGenericOps for ct_ParseGeneric {
         struct Parser *h_p = self->p;
         int i;
 
-        for (i = 0; i < ast::arena_nnode(h_p->wire.arena); i++)
-            if ((*ast::arena_node(h_p->wire.arena, i)).kind == N_IMPL
-                && (*ast::arena_node(h_p->wire.arena, i)).aux == si
-                && strcmp((*ast::arena_node(h_p->wire.arena, i)).text2, trait) == 0)
+        for (i = 0; i < h_p->wire.arena->nnode(); i++)
+            if (h_p->wire.arena->node(i)->kind == N_IMPL
+                && h_p->wire.arena->node(i)->aux == si
+                && strcmp(h_p->wire.arena->node(i)->text2, trait) == 0)
                 return 1;
         return 0;
     }
@@ -2248,12 +2248,12 @@ impl ParseGenericOps for ct_ParseGeneric {
         int sql[TMPL_RAW_GROUP_MAX];
         int sqc[TMPL_RAW_GROUP_MAX];
 
-        if (n < 0 || (*ast::arena_node(h_p->wire.arena, n)).kind != N_RAW) return 0;
-        raw = (*ast::arena_node(h_p->wire.arena, n)).aux ? ast::strpool_at( (int)(*ast::arena_node(h_p->wire.arena, n)).num)
-                                        : (*ast::arena_node(h_p->wire.arena, n)).text;
+        if (n < 0 || h_p->wire.arena->node(n)->kind != N_RAW) return 0;
+        raw = h_p->wire.arena->node(n)->aux ? ast::strpool_at( (int)h_p->wire.arena->node(n)->num)
+                                        : h_p->wire.arena->node(n)->text;
         if (!raw || !raw[0]) return 0;
-        line = (*ast::arena_node(h_p->wire.arena, n)).line;
-        col = (*ast::arena_node(h_p->wire.arena, n)).attr > 0 ? (*ast::arena_node(h_p->wire.arena, n)).attr : 1;
+        line = h_p->wire.arena->node(n)->line;
+        col = h_p->wire.arena->node(n)->attr > 0 ? h_p->wire.arena->node(n)->attr : 1;
         errs = 0;
         last = 0;
         sp = 0;
@@ -2437,14 +2437,14 @@ impl ParseGenericOps for ct_ParseGeneric {
         struct Parser *h_p = self->p;
         int i, n, errs;
 
-        n = ast::arena_nnode(h_p->wire.arena);
+        n = h_p->wire.arena->nnode();
         errs = 0;
         for (i = 0; i < n; i++) {
-            int k = (*ast::arena_node(h_p->wire.arena, i)).kind;
-            if (k == N_BLOCK && (*ast::arena_node(h_p->wire.arena, i)).text4
-                && strcmp((*ast::arena_node(h_p->wire.arena, i)).text4, "_ct_template_print") == 0
-                && ((*ast::arena_node(h_p->wire.arena, i)).sflags & 16) == 0) {
-                diag::ct_sem_error(source::pos_new((*ast::arena_node(h_p->wire.arena, i)).line, (int)(*ast::arena_node(h_p->wire.arena, i)).num),
+            int k = h_p->wire.arena->node(i)->kind;
+            if (k == N_BLOCK && h_p->wire.arena->node(i)->text4
+                && strcmp(h_p->wire.arena->node(i)->text4, "_ct_template_print") == 0
+                && (h_p->wire.arena->node(i)->sflags & 16) == 0) {
+                diag::ct_sem_error(source::pos_new(h_p->wire.arena->node(i)->line, (int)h_p->wire.arena->node(i)->num),
                     "a template print is a statement and does not produce a value",
                     ps_path());
                 errs++;
@@ -2695,7 +2695,7 @@ impl ParseEnumOps for ct_ParseEnum {
         struct Parser *h_p = self->p;
         int ftail = -1;
 
-        (*ast::arena_node(h_p->wire.arena, tn)).aux = 1;
+        h_p->wire.arena->node(tn)->aux = 1;
         *has_payload = 1;
         while (!(lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ")"))) {
             int fld, fline, fcol;
@@ -2719,12 +2719,12 @@ impl ParseEnumOps for ct_ParseEnum {
                     "an ADT payload field cannot have type 'void'", ps_path());
             fld = ps_new_node(h_p->wire.sup, N_ADTFIELD);
             if (fld < 0) return -1;
-            (*ast::arena_node(h_p->wire.arena, fld)).text = ftype;
-            (*ast::arena_node(h_p->wire.arena, fld)).text2 = fname;
-            (*ast::arena_node(h_p->wire.arena, fld)).line = fline;
-            (*ast::arena_node(h_p->wire.arena, fld)).num = fcol;
-            if ((*ast::arena_node(h_p->wire.arena, tn)).a < 0) (*ast::arena_node(h_p->wire.arena, tn)).a = fld;
-            else (*ast::arena_node(h_p->wire.arena, ftail)).next = fld;
+            h_p->wire.arena->node(fld)->text = ftype;
+            h_p->wire.arena->node(fld)->text2 = fname;
+            h_p->wire.arena->node(fld)->line = fline;
+            h_p->wire.arena->node(fld)->num = fcol;
+            if (h_p->wire.arena->node(tn)->a < 0) h_p->wire.arena->node(tn)->a = fld;
+            else h_p->wire.arena->node(ftail)->next = fld;
             ftail = fld;
             if (!ps_accept(h_p->wire.sup, ",")) break;
         }
@@ -2741,47 +2741,47 @@ impl ParseEnumOps for ct_ParseEnum {
         struct Parser *h_p = self->p;
         int tn;
 
-        for (tn = mem_first; tn >= 0; tn = (*ast::arena_node(h_p->wire.arena, tn)).next) {
+        for (tn = mem_first; tn >= 0; tn = h_p->wire.arena->node(tn)->next) {
             int v, fld, seen;
             struct Adt *adts;
             int nadts;
-            v = symbols::sym_adt(h_p->wire.sym)->regs->adt.ct_adt_add_variant(adt, (*ast::arena_node(h_p->wire.arena, tn)).text,
-                    (*ast::arena_node(h_p->wire.arena, tn)).text, source::pos_new((*ast::arena_node(h_p->wire.arena, tn)).line, (*ast::arena_node(h_p->wire.arena, tn)).num));
+            v = symbols::sym_adt(h_p->wire.sym)->regs->adt.ct_adt_add_variant(adt, h_p->wire.arena->node(tn)->text,
+                    h_p->wire.arena->node(tn)->text, source::pos_new(h_p->wire.arena->node(tn)->line, h_p->wire.arena->node(tn)->num));
             if (v < 0)
-                return diag::ct_sem_error(source::pos_new((*ast::arena_node(h_p->wire.arena, tn)).line, (*ast::arena_node(h_p->wire.arena, tn)).num),
+                return diag::ct_sem_error(source::pos_new(h_p->wire.arena->node(tn)->line, h_p->wire.arena->node(tn)->num),
                     source::ct_scratch_fmt(
                         "too many variants for ADT '%s' (limit 65536)", name),
                     ps_path());
             adts = symbols::sym_adt(h_p->wire.sym)->regs->adt.ct_adts(&nadts);
-            for (fld = (*ast::arena_node(h_p->wire.arena, tn)).a; fld >= 0;
-                 fld = (*ast::arena_node(h_p->wire.arena, fld)).next) {
+            for (fld = h_p->wire.arena->node(tn)->a; fld >= 0;
+                 fld = h_p->wire.arena->node(fld)->next) {
                 for (seen = 0; seen < adts[adt].variants[v].nfields; seen++)
                     if (strcmp(adts[adt].variants[v].fields[seen].name,
-                               (*ast::arena_node(h_p->wire.arena, fld)).text2) == 0)
-                        return diag::ct_sem_error(source::pos_new((*ast::arena_node(h_p->wire.arena, fld)).line, (*ast::arena_node(h_p->wire.arena, fld)).num),
+                               h_p->wire.arena->node(fld)->text2) == 0)
+                        return diag::ct_sem_error(source::pos_new(h_p->wire.arena->node(fld)->line, h_p->wire.arena->node(fld)->num),
                             source::ct_scratch_fmt(
                                 "duplicate payload field '%s'",
-                                (*ast::arena_node(h_p->wire.arena, fld)).text2),
+                                h_p->wire.arena->node(fld)->text2),
                             ps_path());
-                if (symbols::sym_adt(h_p->wire.sym)->regs->adt.ct_adt_add_field(adt, v, (*ast::arena_node(h_p->wire.arena, fld)).text2,
-                        (*ast::arena_node(h_p->wire.arena, fld)).text) < 0)
-                    return diag::ct_sem_error(source::pos_new((*ast::arena_node(h_p->wire.arena, fld)).line, (*ast::arena_node(h_p->wire.arena, fld)).num),
+                if (symbols::sym_adt(h_p->wire.sym)->regs->adt.ct_adt_add_field(adt, v, h_p->wire.arena->node(fld)->text2,
+                        h_p->wire.arena->node(fld)->text) < 0)
+                    return diag::ct_sem_error(source::pos_new(h_p->wire.arena->node(fld)->line, h_p->wire.arena->node(fld)->num),
                         source::ct_scratch_fmt(
                             "too many payload fields for '%s.%s' (limit 65536)",
-                            name, (*ast::arena_node(h_p->wire.arena, tn)).text),
+                            name, h_p->wire.arena->node(tn)->text),
                         ps_path());
                 /* LANG-29 S2 / B3 (D-021 §3): an ADT payload is copied by
                    value and its owning leaves are retain/released, so a
                    bare `Str` view has no owner to keep alive. Store a
                    `String` instead and take a view with `as_str()`. */
-                if (ps_str_handle_kind(h_p->wire.sup, (*ast::arena_node(h_p->wire.arena, fld)).text) == 3
-                    || ps_str_handle_kind(h_p->wire.sup, (*ast::arena_node(h_p->wire.arena, fld)).text) == 4) {
+                if (ps_str_handle_kind(h_p->wire.sup, h_p->wire.arena->node(fld)->text) == 3
+                    || ps_str_handle_kind(h_p->wire.sup, h_p->wire.arena->node(fld)->text) == 4) {
                     char msg[MAX_TEXT * 2];
                     snprintf(msg, sizeof msg,
                              "an ADT payload cannot be a bare '%s' view; store a 'String' and take a view with as_str()",
-                             ps_str_handle_kind(h_p->wire.sup, (*ast::arena_node(h_p->wire.arena, fld)).text) == 4
+                             ps_str_handle_kind(h_p->wire.sup, h_p->wire.arena->node(fld)->text) == 4
                                  ? "U16Str" : "Str");
-                    return diag::ct_sem_error(source::pos_new((*ast::arena_node(h_p->wire.arena, fld)).line, (*ast::arena_node(h_p->wire.arena, fld)).num), msg, ps_path());
+                    return diag::ct_sem_error(source::pos_new(h_p->wire.arena->node(fld)->line, h_p->wire.arena->node(fld)->num), msg, ps_path());
                 }
             }
         }
@@ -2844,10 +2844,10 @@ impl ParseEnumOps for ct_ParseEnum {
         int m, tail, tn;
 
         tail = -1;
-        for (tn = mem_first; tn >= 0; tn = (*ast::arena_node(h_p->wire.arena, tn)).next) {
+        for (tn = mem_first; tn >= 0; tn = h_p->wire.arena->node(tn)->next) {
             /* S1a-0 C2p-7: the member name is the pool text the variant row
                already holds; the old 160-byte copy cut a long enum member. */
-            mname = (*ast::arena_node(h_p->wire.arena, tn)).text;
+            mname = h_p->wire.arena->node(tn)->text;
             if (ps_decl_name_check(h_p->wire.sup, mname) != 0) return -1;
             cname = ps_ns_decl_text(h_p->wire.sup, mname);
             if (!cname) return -1;
@@ -2855,11 +2855,11 @@ impl ParseEnumOps for ct_ParseEnum {
             if (ps_claim_value_name(h_p->wire.sup, mname, cname, 1) != 0) return -1;
             m = ps_new_node(h_p->wire.sup, N_ENUMVAL);
             if (m < 0) return -1;
-            (*ast::arena_node(h_p->wire.arena, m)).text = cname;
-            if (!(*ast::arena_node(h_p->wire.arena, m)).text) return ps_fail(h_p->wire.sup, "out of memory");
-            (*ast::arena_node(h_p->wire.arena, m)).text2 = source::ct_intern(mname);
-            if (!(*ast::arena_node(h_p->wire.arena, m)).text2) return ps_fail(h_p->wire.sup, "out of memory");
-            (*ast::arena_node(h_p->wire.arena, m)).line = (*ast::arena_node(h_p->wire.arena, tn)).line;
+            h_p->wire.arena->node(m)->text = cname;
+            if (!h_p->wire.arena->node(m)->text) return ps_fail(h_p->wire.sup, "out of memory");
+            h_p->wire.arena->node(m)->text2 = source::ct_intern(mname);
+            if (!h_p->wire.arena->node(m)->text2) return ps_fail(h_p->wire.sup, "out of memory");
+            h_p->wire.arena->node(m)->line = h_p->wire.arena->node(tn)->line;
             struct ParseCtx *w11_ctx_332 = symbols::sym_ctx(h_p->wire.sym);
             struct CNameTable *w11_cnames_333 = symbols::sym_cnames(h_p->wire.sym);
             if (w11_ctx_332->declare_const(mname, cname, nsbuf, 0) < 0)
@@ -2868,10 +2868,10 @@ impl ParseEnumOps for ct_ParseEnum {
                form `Type::Member` resolves through find_qualified_global. */
             if (name[0] && w11_ctx_332->declare_const(mname, cname, name, 0) < 0)
                 return ps_fail(h_p->wire.sup, w11_cnames_333->last_error());
-            if ((*ast::arena_node(h_p->wire.arena, tn)).a >= 0)
-                (*ast::arena_node(h_p->wire.arena, m)).a = (*ast::arena_node(h_p->wire.arena, tn)).a;
-            if (tail < 0) (*ast::arena_node(h_p->wire.arena, s)).a = m;
-            else (*ast::arena_node(h_p->wire.arena, tail)).next = m;
+            if (h_p->wire.arena->node(tn)->a >= 0)
+                h_p->wire.arena->node(m)->a = h_p->wire.arena->node(tn)->a;
+            if (tail < 0) h_p->wire.arena->node(s)->a = m;
+            else h_p->wire.arena->node(tail)->next = m;
             tail = m;
         }
         return 0;
@@ -2883,7 +2883,7 @@ impl ParseImplOps for ct_ParseImpl {
         struct Parser *h_p = self->p;
         int nimpl = 0, k2, tm_i = 0;
 
-        for (k2 = params; k2 > 0; k2 = (*ast::arena_node(h_p->wire.arena, k2)).next) nimpl++;
+        for (k2 = params; k2 > 0; k2 = h_p->wire.arena->node(k2)->next) nimpl++;
         if (ti >= 0) {
             /* D-034 D3 / A2: a trait may declare the same name more than
                once (two indexed `get`s with different key types), so a
@@ -2938,13 +2938,13 @@ impl ParseImplOps for ct_ParseImpl {
                    unit makes no difference. An array parameter decays and
                    stays unknown; the first mismatching position is enough. */
                 int pk = 0;
-                for (k2 = params; k2 > 0; k2 = (*ast::arena_node(h_p->wire.arena, k2)).next) {
+                for (k2 = params; k2 > 0; k2 = h_p->wire.arena->node(k2)->next) {
                     const char *ft = symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].type_at(pk);
-                    if (!strchr(ft, '[') && !(*ast::arena_node(h_p->wire.arena, k2)).text3[0]
-                        && h_p->wire.ex->slices.closure->decl_type_compat(ft, (*ast::arena_node(h_p->wire.arena, k2)).text) == 1) {
+                    if (!strchr(ft, '[') && !h_p->wire.arena->node(k2)->text3[0]
+                        && h_p->wire.ex->slices.closure->decl_type_compat(ft, h_p->wire.arena->node(k2)->text) == 1) {
                         wmsg = source::ct_internf(
                                  "parameter %d type '%s' does not match the trait's '%s'",
-                                 pk + 1, (*ast::arena_node(h_p->wire.arena, k2)).text, ft);
+                                 pk + 1, h_p->wire.arena->node(k2)->text, ft);
                         if (!wmsg) return ps_fail(h_p->wire.sup, "out of memory");
                         if (diag::ct_sig_warn(source::pos_new(mline, mcol), mname, rtrait, rstruct,
                                                     wmsg, ps_path()) != 0)
@@ -2964,8 +2964,8 @@ impl ParseImplOps for ct_ParseImpl {
                 int pk2 = 0;
                 for (k2 = params; k2 > 0
                      && pk2 < symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].nparams;
-                     k2 = (*ast::arena_node(h_p->wire.arena, k2)).next, pk2++) {
-                    int impl_ann = (*ast::arena_node(h_p->wire.arena, k2)).aux;
+                     k2 = h_p->wire.arena->node(k2)->next, pk2++) {
+                    int impl_ann = h_p->wire.arena->node(k2)->aux;
                     int trait_ann = symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].ann_at(pk2);
                     if (impl_ann != trait_ann) {
                         char amsg[MAX_TEXT + 96];
@@ -3027,32 +3027,32 @@ impl ParseImplOps for ct_ParseImpl {
            the token line left over after the body. The backtrace marker
            reads `nodes[n].line`, so the `(void)mline` silencing used to
            hide the wrong line (the impl block's closing brace). */
-        (*ast::arena_node(h_p->wire.arena, mnode)).line = mline;
-        (*ast::arena_node(h_p->wire.arena, mnode)).text = source::ct_intern(ret);
-        if (!(*ast::arena_node(h_p->wire.arena, mnode)).text) return ps_fail(h_p->wire.sup, "out of memory");
-        (*ast::arena_node(h_p->wire.arena, mnode)).text2 = source::ct_intern(mname);
-        if (!(*ast::arena_node(h_p->wire.arena, mnode)).text2) return ps_fail(h_p->wire.sup, "out of memory");
+        h_p->wire.arena->node(mnode)->line = mline;
+        h_p->wire.arena->node(mnode)->text = source::ct_intern(ret);
+        if (!h_p->wire.arena->node(mnode)->text) return ps_fail(h_p->wire.sup, "out of memory");
+        h_p->wire.arena->node(mnode)->text2 = source::ct_intern(mname);
+        if (!h_p->wire.arena->node(mnode)->text2) return ps_fail(h_p->wire.sup, "out of memory");
         /* The emitted function takes the trait's return type (L2 does the
            same), so a mismatching impl still yields C that compiles; the
            map keeps the impl's written type in `text`. */
         if (ti >= 0 && tm_i < symbols::sym_adt(h_p->wire.sym)->traits[ti].nm) {
-                (*ast::arena_node(h_p->wire.arena, mnode)).text3 = source::ct_intern(symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].ret);
-                if (!(*ast::arena_node(h_p->wire.arena, mnode)).text3) return ps_fail(h_p->wire.sup, "out of memory");
+                h_p->wire.arena->node(mnode)->text3 = source::ct_intern(symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].ret);
+                if (!h_p->wire.arena->node(mnode)->text3) return ps_fail(h_p->wire.sup, "out of memory");
         }
-        (*ast::arena_node(h_p->wire.arena, mnode)).a = params;
-        (*ast::arena_node(h_p->wire.arena, mnode)).b = body;
-        (*ast::arena_node(h_p->wire.arena, mnode)).num = ti;
-        (*ast::arena_node(h_p->wire.arena, mnode)).aux = si;
+        h_p->wire.arena->node(mnode)->a = params;
+        h_p->wire.arena->node(mnode)->b = body;
+        h_p->wire.arena->node(mnode)->num = ti;
+        h_p->wire.arena->node(mnode)->aux = si;
         /* D-034 D3: the trait row this body fills. A trait impl's `d` is
            otherwise unused (an inherent impl keeps its `pub` flag there),
            and the emitters need the row to spell a duplicate name's vtable
            slot. -1 keeps the "no trait row" case explicit. */
-        (*ast::arena_node(h_p->wire.arena, mnode)).d = (ti >= 0
+        h_p->wire.arena->node(mnode)->d = (ti >= 0
                                        && tm_i < symbols::sym_adt(h_p->wire.sym)->traits[ti].nm)
                                       ? tm_i : -1;
         /* D-035 D3.4: the definition emitter reads the tail from this
            free `sflags` bit (`1`); the trait row owns the slot type. */
-        if (meth_variadic) (*ast::arena_node(h_p->wire.arena, mnode)).sflags |= 1;
+        if (meth_variadic) h_p->wire.arena->node(mnode)->sflags |= 1;
         return mnode;
     }
     int pim_missing_check(int node, int ti, const char *sname, int brace_line, int brace_col)
@@ -3064,8 +3064,8 @@ impl ParseImplOps for ct_ParseImpl {
         for (tm_i = 0; tm_i < symbols::sym_adt(h_p->wire.sym)->traits[ti].nm; tm_i++) {
             if (symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].body >= 0) continue;
             found = 0;
-            for (k2 = (*ast::arena_node(h_p->wire.arena, node)).a; k2 >= 0; k2 = (*ast::arena_node(h_p->wire.arena, k2)).next)
-                if (strcmp((*ast::arena_node(h_p->wire.arena, k2)).text2, symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].name) == 0) {
+            for (k2 = h_p->wire.arena->node(node)->a; k2 >= 0; k2 = h_p->wire.arena->node(k2)->next)
+                if (strcmp(h_p->wire.arena->node(k2)->text2, symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].name) == 0) {
                     found = 1;
                     break;
                 }
@@ -3087,10 +3087,10 @@ impl ParseImplOps for ct_ParseImpl {
         int mi;
 
         if (strcmp(rtrait, "Drop") != 0) return 0;
-        for (mi = (*ast::arena_node(h_p->wire.arena, node)).a; mi >= 0;
-             mi = (*ast::arena_node(h_p->wire.arena, mi)).next) {
-            if (strcmp((*ast::arena_node(h_p->wire.arena, mi)).text2, "drop") != 0) continue;
-            if (h_p->decl->drop_release_scan((*ast::arena_node(h_p->wire.arena, mi)).b) != 0)
+        for (mi = h_p->wire.arena->node(node)->a; mi >= 0;
+             mi = h_p->wire.arena->node(mi)->next) {
+            if (strcmp(h_p->wire.arena->node(mi)->text2, "drop") != 0) continue;
+            if (h_p->decl->drop_release_scan(h_p->wire.arena->node(mi)->b) != 0)
                 return -1;
             break;
         }
@@ -3133,12 +3133,12 @@ impl ParseImplOps for ct_ParseImpl {
         struct Parser *h_p = self->p;
         int dup_i;
 
-        for (dup_i = 0; dup_i < ast::arena_nnode(h_p->wire.arena); dup_i++)
-            if ((*ast::arena_node(h_p->wire.arena, dup_i)).kind == N_IMPL && (*ast::arena_node(h_p->wire.arena, dup_i)).aux == si
-                && strcmp((*ast::arena_node(h_p->wire.arena, dup_i)).text2, rtrait) == 0) {
+        for (dup_i = 0; dup_i < h_p->wire.arena->nnode(); dup_i++)
+            if (h_p->wire.arena->node(dup_i)->kind == N_IMPL && h_p->wire.arena->node(dup_i)->aux == si
+                && strcmp(h_p->wire.arena->node(dup_i)->text2, rtrait) == 0) {
                 const char *dmsg = source::ct_internf(
                          "duplicate impl of trait '%s' for struct '%s' (first at %s:%d)",
-                         tname, sname, (*ast::arena_node(h_p->wire.arena, dup_i)).text3, (*ast::arena_node(h_p->wire.arena, dup_i)).line);
+                         tname, sname, h_p->wire.arena->node(dup_i)->text3, h_p->wire.arena->node(dup_i)->line);
                 if (!dmsg) return ps_fail(h_p->wire.sup, "out of memory");
                 if (diag::ct_sem_error(source::pos_new(impl_line, 1), dmsg, ps_path()) != 0) return -1;
                 if (ps_skip_body(h_p->wire.sup) != 0) return -1;
@@ -3372,12 +3372,12 @@ impl ParseFuncOps for ct_ParseImpl {
             return -1;
         g = ps_new_node(h_p->wire.sup, N_GLOBAL);
         if (g < 0) return -1;
-        (*ast::arena_node(h_p->wire.arena, g)).text = ret;
-        (*ast::arena_node(h_p->wire.arena, g)).text2 = source::ct_intern(name);
-        if (!(*ast::arena_node(h_p->wire.arena, g)).text2) return ps_fail(h_p->wire.sup, "out of memory");
-        (*ast::arena_node(h_p->wire.arena, g)).aux = is_static;
-        (*ast::arena_node(h_p->wire.arena, g)).d = is_pub;
-        (*ast::arena_node(h_p->wire.arena, g)).line = func_line;
+        h_p->wire.arena->node(g)->text = ret;
+        h_p->wire.arena->node(g)->text2 = source::ct_intern(name);
+        if (!h_p->wire.arena->node(g)->text2) return ps_fail(h_p->wire.sup, "out of memory");
+        h_p->wire.arena->node(g)->aux = is_static;
+        h_p->wire.arena->node(g)->d = is_pub;
+        h_p->wire.arena->node(g)->line = func_line;
         /* SEC-22: register the emitted C name before the symbol row. An `extern`
            names a foreign C symbol, so it is not ours to audit. */
         if (!is_extern
@@ -3389,14 +3389,14 @@ impl ParseFuncOps for ct_ParseImpl {
         if (w11_ctx_336->declare_global(name, ret, cname, gns, 0) < 0)
             return ps_fail(h_p->wire.sup, w11_cnames_337->last_error());
         if (expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state && expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_dims[0]) {
-                (*ast::arena_node(h_p->wire.arena, g)).text3 = source::ct_intern(expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_dims);
-                if (!(*ast::arena_node(h_p->wire.arena, g)).text3) return ps_fail(h_p->wire.sup, "out of memory");
+                h_p->wire.arena->node(g)->text3 = source::ct_intern(expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_dims);
+                if (!h_p->wire.arena->node(g)->text3) return ps_fail(h_p->wire.sup, "out of memory");
         }
         {
             int dim_line = lex::ts_line(&h_p->wire.stream);
             int dim_col = lex::ts_tokstart(&h_p->wire.stream) - lex::ts_lstart(&h_p->wire.stream) + 1;
             if (h_p->wire.ex->slices.static_type->parse_array_dims(g) != 0) return -1;
-            if ((*ast::arena_node(h_p->wire.arena, g)).text3[0]) {
+            if (h_p->wire.arena->node(g)->text3[0]) {
             struct ParseCtx *w11_ctx_338 = symbols::sym_ctx(h_p->wire.sym);
                 int vi = w11_ctx_338->find_var(name);
                 if (vi >= 0) {
@@ -3407,13 +3407,13 @@ impl ParseFuncOps for ct_ParseImpl {
                        container value. */
                     w11_scope_339->var_at(vi)->is_array = 1;
                     w11_scope_339->var_at(vi)->dims =
-                        source::ct_intern((*ast::arena_node(h_p->wire.arena, g)).text3);
+                        source::ct_intern(h_p->wire.arena->node(g)->text3);
                     if (!w11_scope_339->var_at(vi)->dims)
                         return ps_fail(h_p->wire.sup, "out of memory");
                 }
             }
             /* Phase 24 L24-10: same check as the block-scope declarator */
-            if (strchr((*ast::arena_node(h_p->wire.arena, g)).text3, '$'))
+            if (strchr(h_p->wire.arena->node(g)->text3, '$'))
                 return diag::ct_sem_error(source::pos_new(dim_line, dim_col),
                                                 "'$' cannot be used in an array dimension",
                                                 ps_path());
@@ -3426,7 +3426,7 @@ impl ParseFuncOps for ct_ParseImpl {
                 return ps_fail(h_p->wire.sup, "duplicate __attribute__ on one declaration");
             attr = lead;
         }
-        if (attr >= 0) (*ast::arena_node(h_p->wire.arena, g)).attr = attr;
+        if (attr >= 0) h_p->wire.arena->node(g)->attr = attr;
         if (ps_accept(h_p->wire.sup, "=")) {
             if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, "{")) {
                 /* A keyword or message table is easily longer than the `text`
@@ -3453,7 +3453,7 @@ impl ParseFuncOps for ct_ParseImpl {
                     if (grammar::chk_brace_init(ret, raw, source::pos_new(bl, bc)) != 0)
                         return -1;
                     /* REV F10: the `{` source column for the template scan. */
-                    (*ast::arena_node(h_p->wire.arena, e)).attr = bc;
+                    h_p->wire.arena->node(e)->attr = bc;
                 }
                 fixed = (char *)0;
                 fixedcap = 0;
@@ -3469,8 +3469,8 @@ impl ParseFuncOps for ct_ParseImpl {
                     }
                 ast::strpool_end();
                 free(fixed);
-                (*ast::arena_node(h_p->wire.arena, e)).num = off;
-                (*ast::arena_node(h_p->wire.arena, e)).aux = 1;
+                h_p->wire.arena->node(e)->num = off;
+                h_p->wire.arena->node(e)->aux = 1;
             } else if (h_p->wire.st->slices.loop->range_init_ahead()) {
                 /* Phase 24: file-scope `= 0..n($…)` -- the global branch parses
                    its own initialiser, so it needs its own entry. */
@@ -3493,14 +3493,14 @@ impl ParseFuncOps for ct_ParseImpl {
             if (e >= 0
                 && ps_str_store_warn(h_p->wire.sup, e, ret, source::pos_new(func_line, func_col)) != 0)
                 return -1;
-            (*ast::arena_node(h_p->wire.arena, g)).a = e;
+            h_p->wire.arena->node(g)->a = e;
         }
         /* E2 at file scope: the environment would die with the call that created
            it while the global outlives every frame. `.h.ct` units reach the same
            rule through a `pub` global, so this also keeps a closure out of the
            header. */
-        if ((*ast::arena_node(h_p->wire.arena, g)).a >= 0
-            && h_p->wire.st->closure_global_init((*ast::arena_node(h_p->wire.arena, g)).a, name,
+        if (h_p->wire.arena->node(g)->a >= 0
+            && h_p->wire.st->closure_global_init(h_p->wire.arena->node(g)->a, name,
                                              source::pos_new(func_line, func_col)) != 0)
             return -1;
         if (ps_expect(h_p->wire.sup, ";") != 0) return -1;
@@ -3793,19 +3793,19 @@ impl ParseFuncOps for ct_ParseImpl {
 
     node = ps_new_node(h_p->wire.sup, N_IMPL);
     if (node < 0) return -1;
-    (*ast::arena_node(h_p->wire.arena, node)).line = line;
-    (*ast::arena_node(h_p->wire.arena, node)).text = source::ct_intern(tmpl);
-    if (!(*ast::arena_node(h_p->wire.arena, node)).text) return ps_fail(h_p->wire.sup, "out of memory");
-    (*ast::arena_node(h_p->wire.arena, node)).text2 = source::ct_intern(use);
-    if (!(*ast::arena_node(h_p->wire.arena, node)).text2) return ps_fail(h_p->wire.sup, "out of memory");
-    (*ast::arena_node(h_p->wire.arena, node)).text3 = source::ct_intern(ps_path());
-    if (!(*ast::arena_node(h_p->wire.arena, node)).text3) return ps_fail(h_p->wire.sup, "out of memory");
-    (*ast::arena_node(h_p->wire.arena, node)).aux = -1;   /* no struct row: this is a template */
-    (*ast::arena_node(h_p->wire.arena, node)).num = symbols::sym_adt(h_p->wire.sym)->regs->impl.ct_impl_add(tmpl, nt, tn,
+    h_p->wire.arena->node(node)->line = line;
+    h_p->wire.arena->node(node)->text = source::ct_intern(tmpl);
+    if (!h_p->wire.arena->node(node)->text) return ps_fail(h_p->wire.sup, "out of memory");
+    h_p->wire.arena->node(node)->text2 = source::ct_intern(use);
+    if (!h_p->wire.arena->node(node)->text2) return ps_fail(h_p->wire.sup, "out of memory");
+    h_p->wire.arena->node(node)->text3 = source::ct_intern(ps_path());
+    if (!h_p->wire.arena->node(node)->text3) return ps_fail(h_p->wire.sup, "out of memory");
+    h_p->wire.arena->node(node)->aux = -1;   /* no struct row: this is a template */
+    h_p->wire.arena->node(node)->num = symbols::sym_adt(h_p->wire.sym)->regs->impl.ct_impl_add(tmpl, nt, tn,
                                                              nargs, pat, use,
                                                              node, h_p->scratch.cur_unit, line);
-    if ((*ast::arena_node(h_p->wire.arena, node)).num < 0) return ps_fail(h_p->wire.sup, "out of memory");
-    if (use[0] && (*ast::arena_node(h_p->wire.arena, node)).num >= 0) {
+    if (h_p->wire.arena->node(node)->num < 0) return ps_fail(h_p->wire.sup, "out of memory");
+    if (use[0] && h_p->wire.arena->node(node)->num >= 0) {
                          struct AliasTable *w11_aliases_197 = symbols::sym_aliases(h_p->wire.sym)->table;
                      
         /* Instances that already exist adopt the trait now; the ones that
@@ -3818,7 +3818,7 @@ impl ParseFuncOps for ct_ParseImpl {
         int ii2, nins2;
         struct StructInst *ins2 = symbols::sym_adt(h_p->wire.sym)->regs->inst.ct_insts(&nins2);
         for (ii2 = 0; ii2 < nins2; ii2++)
-            if (symbols::sym_adt(h_p->wire.sym)->regs->impl.ct_impl_matches((*ast::arena_node(h_p->wire.arena, node)).num, ii2)) {
+            if (symbols::sym_adt(h_p->wire.sym)->regs->impl.ct_impl_matches(h_p->wire.arena->node(node)->num, ii2)) {
                 if (is_builtin) {
                     if (strcmp(use, "Drop") == 0) {
                     struct AdtTable *w11_adt_198 = symbols::sym_adt(h_p->wire.sym);
@@ -3857,13 +3857,13 @@ impl ParseBodyOps for ct_ParseBody {
         struct Parser *h_p = self->p;
         int si, vi;
 
-        si = self->borrow_struct_of((*ast::arena_node(h_p->wire.arena, pnode)).text,
-                              (*ast::arena_node(h_p->wire.arena, pnode)).text3[0] != 0);
+        si = self->borrow_struct_of(h_p->wire.arena->node(pnode)->text,
+                              h_p->wire.arena->node(pnode)->text3[0] != 0);
         if (si < 0)
             return diag::ct_sem_error(srcpos,
                                    "'borrow' requires a struct pointer parameter", ps_path());
                                    struct ParseCtx *w11_ctx_315 = symbols::sym_ctx(h_p->wire.sym);
-        vi = w11_ctx_315->find_var((*ast::arena_node(h_p->wire.arena, pnode)).text2);
+        vi = w11_ctx_315->find_var(h_p->wire.arena->node(pnode)->text2);
         if (vi >= 0) {
         struct Scope *w11_scope_316 = symbols::sym_scope(h_p->wire.sym);
             w11_scope_316->var_at(vi)->borrowed = 1;
@@ -3912,9 +3912,9 @@ impl ParseBodyOps for ct_ParseBody {
         ast::strpool_end();
         n = ps_new_node(h_p->wire.sup, N_RAW_TEXT);
         if (n < 0) return -1;
-        (*ast::arena_node(h_p->wire.arena, n)).line = line;
-        (*ast::arena_node(h_p->wire.arena, n)).num = off;
-        (*ast::arena_node(h_p->wire.arena, n)).a = len;
+        h_p->wire.arena->node(n)->line = line;
+        h_p->wire.arena->node(n)->num = off;
+        h_p->wire.arena->node(n)->a = len;
         /* resume lexing on the line after the marker */
         lex::ts_set_line(&h_p->wire.stream, curline);
         lex::ts_set_pos(&h_p->wire.stream, after);
@@ -3984,25 +3984,25 @@ impl ParseBodyOps for ct_ParseBody {
 
         if (n < 0) return 0;
         all = (1 << h_p->scratch.nout) - 1;
-        k = (*ast::arena_node(h_p->wire.arena, n)).kind;
+        k = h_p->wire.arena->node(n)->kind;
         /* every `return` is an exit: its expression is evaluated first, then
            every out value must be set on that path */
         if (k == N_RET) {
-            if (self->parser_out_scan((*ast::arena_node(h_p->wire.arena, n)).a, mask) < 0) return -1;
-            if (*mask != all) return self->parser_out_report(*mask, (*ast::arena_node(h_p->wire.arena, n)).line);
+            if (self->parser_out_scan(h_p->wire.arena->node(n)->a, mask) < 0) return -1;
+            if (*mask != all) return self->parser_out_report(*mask, h_p->wire.arena->node(n)->line);
             return 1;
         }
-        if (k == N_BLOCK) return self->parser_out_scan_chain((*ast::arena_node(h_p->wire.arena, n)).a, mask);
+        if (k == N_BLOCK) return self->parser_out_scan_chain(h_p->wire.arena->node(n)->a, mask);
         if (k == N_IF) {
             /* The condition always runs, so an assignment in it is exact. */
-            if (self->parser_out_scan((*ast::arena_node(h_p->wire.arena, n)).a, mask) < 0) return -1;
+            if (self->parser_out_scan(h_p->wire.arena->node(n)->a, mask) < 0) return -1;
             m0 = *mask;
             tm = m0;
-            r = self->parser_out_scan((*ast::arena_node(h_p->wire.arena, n)).b, &tm);
+            r = self->parser_out_scan(h_p->wire.arena->node(n)->b, &tm);
             if (r < 0) return -1;
-            if ((*ast::arena_node(h_p->wire.arena, n)).c >= 0) {
+            if (h_p->wire.arena->node(n)->c >= 0) {
                 em = m0;
-                i = self->parser_out_scan((*ast::arena_node(h_p->wire.arena, n)).c, &em);
+                i = self->parser_out_scan(h_p->wire.arena->node(n)->c, &em);
                 if (i < 0) return -1;
                 *mask = tm & em;
                 return (r == 1 && i == 1) ? 1 : 0;
@@ -4012,12 +4012,12 @@ impl ParseBodyOps for ct_ParseBody {
             return 0;
         }
         if (k == N_ASSIGN) {
-            int lhs = (*ast::arena_node(h_p->wire.arena, n)).a;
+            int lhs = h_p->wire.arena->node(n)->a;
             /* the right side is evaluated first (`x = (y = 1)`) */
-            if (self->parser_out_scan((*ast::arena_node(h_p->wire.arena, n)).b, mask) < 0) return -1;
-            if (lhs >= 0 && (*ast::arena_node(h_p->wire.arena, lhs)).kind == N_VAR
-                && (*ast::arena_node(h_p->wire.arena, lhs)).aux == 3) {
-                i = self->parser_out_index((*ast::arena_node(h_p->wire.arena, lhs)).text2);
+            if (self->parser_out_scan(h_p->wire.arena->node(n)->b, mask) < 0) return -1;
+            if (lhs >= 0 && h_p->wire.arena->node(lhs)->kind == N_VAR
+                && h_p->wire.arena->node(lhs)->aux == 3) {
+                i = self->parser_out_index(h_p->wire.arena->node(lhs)->text2);
                 if (i >= 0) *mask = *mask | (1 << i);
             }
             return 0;
@@ -4025,29 +4025,29 @@ impl ParseBodyOps for ct_ParseBody {
         if (k == N_DECL) {
             /* `int y = (x = 1);` -- the initialiser runs, the declared name is
                not an out parameter. */
-            return self->parser_out_scan((*ast::arena_node(h_p->wire.arena, n)).a, mask) < 0 ? -1 : 0;
+            return self->parser_out_scan(h_p->wire.arena->node(n)->a, mask) < 0 ? -1 : 0;
         }
-        if (k == N_DECLS) return self->parser_out_scan_chain((*ast::arena_node(h_p->wire.arena, n)).a, mask);
+        if (k == N_DECLS) return self->parser_out_scan_chain(h_p->wire.arena->node(n)->a, mask);
         if (k == N_EXPR || k == N_LABEL || k == N_DEFER_RUN || k == N_CASE)
-            return self->parser_out_scan_chain((*ast::arena_node(h_p->wire.arena, n)).a, mask);
+            return self->parser_out_scan_chain(h_p->wire.arena->node(n)->a, mask);
         if (k == N_MATSEQ) {
             /* PH-76: `{ x = call; … }` is one statement; both halves run. */
-            if (self->parser_out_scan_chain((*ast::arena_node(h_p->wire.arena, n)).a, mask) < 0) return -1;
-            return self->parser_out_scan((*ast::arena_node(h_p->wire.arena, n)).b, mask) < 0 ? -1 : 0;
+            if (self->parser_out_scan_chain(h_p->wire.arena->node(n)->a, mask) < 0) return -1;
+            return self->parser_out_scan(h_p->wire.arena->node(n)->b, mask) < 0 ? -1 : 0;
         }
-        if (k == N_BIN && (*ast::arena_node(h_p->wire.arena, n)).aux == 19) {
+        if (k == N_BIN && h_p->wire.arena->node(n)->aux == 19) {
             /* a comma statement runs left to right; short-circuit operators
                are deliberately not modelled (L1 limitation) */
-            if (self->parser_out_scan((*ast::arena_node(h_p->wire.arena, n)).a, mask) < 0) return -1;
-            return self->parser_out_scan((*ast::arena_node(h_p->wire.arena, n)).b, mask) < 0 ? -1 : 0;
+            if (self->parser_out_scan(h_p->wire.arena->node(n)->a, mask) < 0) return -1;
+            return self->parser_out_scan(h_p->wire.arena->node(n)->b, mask) < 0 ? -1 : 0;
         }
         if (k == N_TERN) {
-            if (self->parser_out_scan((*ast::arena_node(h_p->wire.arena, n)).a, mask) < 0) return -1;
+            if (self->parser_out_scan(h_p->wire.arena->node(n)->a, mask) < 0) return -1;
             m0 = *mask;
             tm = m0;
-            if (self->parser_out_scan((*ast::arena_node(h_p->wire.arena, n)).b, &tm) < 0) return -1;
+            if (self->parser_out_scan(h_p->wire.arena->node(n)->b, &tm) < 0) return -1;
             em = m0;
-            if (self->parser_out_scan((*ast::arena_node(h_p->wire.arena, n)).c, &em) < 0) return -1;
+            if (self->parser_out_scan(h_p->wire.arena->node(n)->c, &em) < 0) return -1;
             *mask = tm & em;
             return 0;
         }
@@ -4057,26 +4057,26 @@ impl ParseBodyOps for ct_ParseBody {
             || k == N_FOREACH) {
             m0 = *mask;
             tm = m0;
-            if (self->parser_out_scan((*ast::arena_node(h_p->wire.arena, n)).a, &tm) < 0) return -1;
-            if (self->parser_out_scan((*ast::arena_node(h_p->wire.arena, n)).b, &tm) < 0) return -1;
-            if (self->parser_out_scan((*ast::arena_node(h_p->wire.arena, n)).c, &tm) < 0) return -1;
-            if (self->parser_out_scan((*ast::arena_node(h_p->wire.arena, n)).d, &tm) < 0) return -1;
+            if (self->parser_out_scan(h_p->wire.arena->node(n)->a, &tm) < 0) return -1;
+            if (self->parser_out_scan(h_p->wire.arena->node(n)->b, &tm) < 0) return -1;
+            if (self->parser_out_scan(h_p->wire.arena->node(n)->c, &tm) < 0) return -1;
+            if (self->parser_out_scan(h_p->wire.arena->node(n)->d, &tm) < 0) return -1;
             *mask = m0;
             return 0;
         }
         if (k == N_SWITCH) {
             int blk, c, seq;
-            if (self->parser_out_scan((*ast::arena_node(h_p->wire.arena, n)).a, mask) < 0) return -1;
+            if (self->parser_out_scan(h_p->wire.arena->node(n)->a, mask) < 0) return -1;
             m0 = *mask;
-            blk = (*ast::arena_node(h_p->wire.arena, n)).b;
+            blk = h_p->wire.arena->node(n)->b;
             seq = m0;
             /* Each case is its own entry path and a `break` inside one case
                must not hide the later cases' returns. */
-            c = (blk >= 0) ? (*ast::arena_node(h_p->wire.arena, blk)).a : -1;
-            for (; c >= 0; c = (*ast::arena_node(h_p->wire.arena, c)).next) {
-                if ((*ast::arena_node(h_p->wire.arena, c)).kind == N_CASE) {
+            c = (blk >= 0) ? h_p->wire.arena->node(blk)->a : -1;
+            for (; c >= 0; c = h_p->wire.arena->node(c)->next) {
+                if (h_p->wire.arena->node(c)->kind == N_CASE) {
                     tm = m0;
-                    r = self->parser_out_scan_chain((*ast::arena_node(h_p->wire.arena, c)).a, &tm);
+                    r = self->parser_out_scan_chain(h_p->wire.arena->node(c)->a, &tm);
                 } else {
                     r = self->parser_out_scan(c, &seq);
                 }
@@ -4089,7 +4089,7 @@ impl ParseBodyOps for ct_ParseBody {
             /* A jump may land after assignments this linear walk cannot see,
                so the conservative rule is: the values must already be set at
                the jump itself. */
-            if (*mask != all) return self->parser_out_report(*mask, (*ast::arena_node(h_p->wire.arena, n)).line);
+            if (*mask != all) return self->parser_out_report(*mask, h_p->wire.arena->node(n)->line);
             return 1;
         }
         if (k == N_BREAK || k == N_CONT) return 1;
@@ -4101,7 +4101,7 @@ impl ParseBodyOps for ct_ParseBody {
     {
         struct Parser *h_p = self->p;
         int r;
-        for (; n >= 0; n = (*ast::arena_node(h_p->wire.arena, n)).next) {
+        for (; n >= 0; n = h_p->wire.arena->node(n)->next) {
             r = self->parser_out_scan(n, mask);
             if (r != 0) return r;
         }
@@ -4113,9 +4113,9 @@ impl ParseBodyOps for ct_ParseBody {
         int p, mask, r, all;
 
         h_p->scratch.nout = 0;
-        for (p = params; p > 0; p = (*ast::arena_node(h_p->wire.arena, p)).next)
-            if ((*ast::arena_node(h_p->wire.arena, p)).aux == 3 && h_p->scratch.nout < 16)
-                h_p->state.out_names[h_p->scratch.nout++] = (*ast::arena_node(h_p->wire.arena, p)).text2;
+        for (p = params; p > 0; p = h_p->wire.arena->node(p)->next)
+            if (h_p->wire.arena->node(p)->aux == 3 && h_p->scratch.nout < 16)
+                h_p->state.out_names[h_p->scratch.nout++] = h_p->wire.arena->node(p)->text2;
         if (h_p->scratch.nout == 0 || body < 0) return 0;
         all = (1 << h_p->scratch.nout) - 1;
         mask = 0;
@@ -4163,18 +4163,18 @@ impl ParseBodyOps for ct_ParseBody {
         const char *nm;
         (void)h_p;
 
-        if ((*ast::arena_node(h_p->wire.arena, m)).kind == N_FIELDS) {
+        if (h_p->wire.arena->node(m)->kind == N_FIELDS) {
             /* several declarators share one type: each name is its own row */
-            for (c = (*ast::arena_node(h_p->wire.arena, m)).a; c >= 0; c = (*ast::arena_node(h_p->wire.arena, c)).next)
+            for (c = h_p->wire.arena->node(m)->a; c >= 0; c = h_p->wire.arena->node(c)->next)
                 if (self->parser_register_field(c) != 0) return -1;
             return 0;
         }
-        if ((*ast::arena_node(h_p->wire.arena, m)).kind == N_FIELD && (*ast::arena_node(h_p->wire.arena, m)).aux == 2) {
-            for (c = (*ast::arena_node(h_p->wire.arena, m)).a; c >= 0; c = (*ast::arena_node(h_p->wire.arena, c)).next)
+        if (h_p->wire.arena->node(m)->kind == N_FIELD && h_p->wire.arena->node(m)->aux == 2) {
+            for (c = h_p->wire.arena->node(m)->a; c >= 0; c = h_p->wire.arena->node(c)->next)
                 if (self->parser_register_field(c) != 0) return -1;
             return 0;
         }
-        nm = (*ast::arena_node(h_p->wire.arena, m)).text2;
+        nm = h_p->wire.arena->node(m)->text2;
         if (!nm[0]) return 0;
         struct CNameTable *w11_cnames_355 = symbols::sym_cnames(h_p->wire.sym);
                                /* a nameless padding bit-field */
@@ -4186,7 +4186,7 @@ impl ParseBodyOps for ct_ParseBody {
             if (si < 0) return 0;
             for (i = 0; i < w11_adt_271->struct_at(si)->nfields; i++)
                 if (strcmp(w11_adt_271->struct_field_at(si, i)->name, nm) == 0)
-                    return ps_fail_at(h_p->wire.sup, (*ast::arena_node(h_p->wire.arena, m)).line,
+                    return ps_fail_at(h_p->wire.sup, h_p->wire.arena->node(m)->line,
                         source::ct_scratch_fmt("duplicate member '%s'", nm));
             if (w11_adt_271->ensure_struct_field_capacity(si,
                     w11_adt_271->struct_at(si)->nfields + 1) != 0) return -1;
@@ -4197,28 +4197,28 @@ impl ParseBodyOps for ct_ParseBody {
                 if (!w11_adt_274->struct_field_at(si, w11_adt_274->struct_at(si)->nfields)->name)
                     return ps_fail(h_p->wire.sup, "out of memory");
                 w11_adt_274->struct_field_at(si, w11_adt_274->struct_at(si)->nfields)->type =
-                    source::ct_intern((*ast::arena_node(h_p->wire.arena, m)).text);
+                    source::ct_intern(h_p->wire.arena->node(m)->text);
                 if (!w11_adt_274->struct_field_at(si, w11_adt_274->struct_at(si)->nfields)->type)
                     return ps_fail(h_p->wire.sup, "out of memory");
                 w11_adt_274->struct_field_at(si, w11_adt_274->struct_at(si)->nfields)->dims =
-                    source::ct_intern((*ast::arena_node(h_p->wire.arena, m)).text3);
+                    source::ct_intern(h_p->wire.arena->node(m)->text3);
                 if (!w11_adt_274->struct_field_at(si, w11_adt_274->struct_at(si)->nfields)->dims)
                     return ps_fail(h_p->wire.sup, "out of memory");
                 w11_adt_274->struct_field_at(si, w11_adt_274->struct_at(si)->nfields)->line =
-                    (*ast::arena_node(h_p->wire.arena, m)).line;
+                    h_p->wire.arena->node(m)->line;
                 w11_adt_274->struct_field_at(si, w11_adt_274->struct_at(si)->nfields)->is_pub =
-                    (*ast::arena_node(h_p->wire.arena, m)).d;
+                    h_p->wire.arena->node(m)->d;
                 w11_adt_274->struct_field_at(si, w11_adt_274->struct_at(si)->nfields)->col =
-                    (int)(*ast::arena_node(h_p->wire.arena, m)).num;
+                    (int)h_p->wire.arena->node(m)->num;
                 w11_adt_274->struct_field_at(si, w11_adt_274->struct_at(si)->nfields)->is_bitfield =
-                    (*ast::arena_node(h_p->wire.arena, m)).aux == 1;
+                    h_p->wire.arena->node(m)->aux == 1;
                 w11_adt_274->struct_at(si)->nfields++;
             }
             return 0;
         }
         for (i = 0; i < h_p->scratch.npend; i++)
             if (strcmp(h_p->scratch.pend_fields[i].name, nm) == 0)
-                return ps_fail_at(h_p->wire.sup, (*ast::arena_node(h_p->wire.arena, m)).line,
+                return ps_fail_at(h_p->wire.sup, h_p->wire.arena->node(m)->line,
                     source::ct_scratch_fmt("duplicate member '%s'", nm));
         if (self->parser_ensure_pend_fields(h_p->scratch.npend + 1) != 0) return -1;
         {
@@ -4226,17 +4226,17 @@ impl ParseBodyOps for ct_ParseBody {
             if (!h_p->scratch.pend_fields[h_p->scratch.npend].name)
                 return ps_fail(h_p->wire.sup, "out of memory");
             h_p->scratch.pend_fields[h_p->scratch.npend].type =
-                source::ct_intern((*ast::arena_node(h_p->wire.arena, m)).text);
+                source::ct_intern(h_p->wire.arena->node(m)->text);
             if (!h_p->scratch.pend_fields[h_p->scratch.npend].type)
                 return ps_fail(h_p->wire.sup, "out of memory");
             h_p->scratch.pend_fields[h_p->scratch.npend].dims =
-                source::ct_intern((*ast::arena_node(h_p->wire.arena, m)).text3);
+                source::ct_intern(h_p->wire.arena->node(m)->text3);
             if (!h_p->scratch.pend_fields[h_p->scratch.npend].dims)
                 return ps_fail(h_p->wire.sup, "out of memory");
-            h_p->scratch.pend_fields[h_p->scratch.npend].line = (*ast::arena_node(h_p->wire.arena, m)).line;
-            h_p->scratch.pend_fields[h_p->scratch.npend].is_pub = (*ast::arena_node(h_p->wire.arena, m)).d;
-            h_p->scratch.pend_fields[h_p->scratch.npend].col = (int)(*ast::arena_node(h_p->wire.arena, m)).num;
-            h_p->scratch.pend_fields[h_p->scratch.npend].is_bitfield = (*ast::arena_node(h_p->wire.arena, m)).aux == 1;
+            h_p->scratch.pend_fields[h_p->scratch.npend].line = h_p->wire.arena->node(m)->line;
+            h_p->scratch.pend_fields[h_p->scratch.npend].is_pub = h_p->wire.arena->node(m)->d;
+            h_p->scratch.pend_fields[h_p->scratch.npend].col = (int)h_p->wire.arena->node(m)->num;
+            h_p->scratch.pend_fields[h_p->scratch.npend].is_bitfield = h_p->wire.arena->node(m)->aux == 1;
             h_p->scratch.npend++;
         }
         return 0;
@@ -4267,12 +4267,12 @@ impl ParseBodyOps for ct_ParseBody {
 
         m = ps_new_node(h_p->wire.sup, N_FIELD);
         if (m < 0) return -1;
-        (*ast::arena_node(h_p->wire.arena, m)).text = source::ct_intern_len(lex::ts_text_ptr(&h_p->wire.stream), lex::ts_text_len(&h_p->wire.stream));
-        if (!(*ast::arena_node(h_p->wire.arena, m)).text) return ps_fail(h_p->wire.sup, "out of memory");
-        (*ast::arena_node(h_p->wire.arena, m)).aux = 2;
+        h_p->wire.arena->node(m)->text = source::ct_intern_len(lex::ts_text_ptr(&h_p->wire.stream), lex::ts_text_len(&h_p->wire.stream));
+        if (!h_p->wire.arena->node(m)->text) return ps_fail(h_p->wire.sup, "out of memory");
+        h_p->wire.arena->node(m)->aux = 2;
         ps_lex_next(h_p->wire.sup);
         if (h_p->parse_record_body(m, 0) != 0) return -1;
-        if ((*ast::arena_node(h_p->wire.arena, m)).a < 0)
+        if (h_p->wire.arena->node(m)->a < 0)
             return ps_fail(h_p->wire.sup, "an anonymous record needs a member");
         if (lex::ts_peek(&h_p->wire.stream) == T_ID)
             return ps_fail(h_p->wire.sup, "an anonymous record member cannot have a name; tag the record instead");
@@ -4367,13 +4367,13 @@ impl ParseFieldOps for ct_ParseBody {
             }
             m = ps_new_node(h_p->wire.sup, N_FIELD);
             if (m < 0) return -1;
-            (*ast::arena_node(h_p->wire.arena, m)).text = typebuf;
-            (*ast::arena_node(h_p->wire.arena, m)).text2 = name;
-            (*ast::arena_node(h_p->wire.arena, m)).d = h_p->state.field_pub;
-            (*ast::arena_node(h_p->wire.arena, m)).num = h_p->state.field_col;
+            h_p->wire.arena->node(m)->text = typebuf;
+            h_p->wire.arena->node(m)->text2 = name;
+            h_p->wire.arena->node(m)->d = h_p->state.field_pub;
+            h_p->wire.arena->node(m)->num = h_p->state.field_col;
             if (expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state && expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_dims[0]) {
-                    (*ast::arena_node(h_p->wire.arena, m)).text3 = source::ct_intern(expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_dims);
-                    if (!(*ast::arena_node(h_p->wire.arena, m)).text3) return ps_fail(h_p->wire.sup, "out of memory");
+                    h_p->wire.arena->node(m)->text3 = source::ct_intern(expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_dims);
+                    if (!h_p->wire.arena->node(m)->text3) return ps_fail(h_p->wire.sup, "out of memory");
             }
             if (h_p->wire.ex->slices.static_type->parse_array_dims(m) != 0) return -1;
             /* `int x __attribute__((aligned(8)));`: the attribute follows the
@@ -4381,9 +4381,9 @@ impl ParseFieldOps for ct_ParseBody {
             ao = -1;
             ar = ps_attr_pool(h_p->wire.sup, &ao);
             if (ar < 0) return -1;
-            if (ao >= 0) (*ast::arena_node(h_p->wire.arena, m)).attr = ao;
+            if (ao >= 0) h_p->wire.arena->node(m)->attr = ao;
             if (lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ":")) {
-                if ((*ast::arena_node(h_p->wire.arena, m)).text3[0])
+                if (h_p->wire.arena->node(m)->text3[0])
                     return ps_fail(h_p->wire.sup, "a bit-field cannot be an array");
                 /* C wants an integer; a pointer or a record spelled out here is
                    certainly wrong, while a typedef alias is left to the C compiler */
@@ -4397,14 +4397,14 @@ impl ParseFieldOps for ct_ParseBody {
                 if (w < 0) return -1;
                 /* the same constant rule a `case` label follows: a whole name is
                    allowed whether or not it is declared (it may be a macro) */
-                if (!h_p->wire.ex->slices.static_type->const_ok(w) && (*ast::arena_node(h_p->wire.arena, w)).kind != N_VAR
-                    && (*ast::arena_node(h_p->wire.arena, w)).kind != N_RAW)
+                if (!h_p->wire.ex->slices.static_type->const_ok(w) && h_p->wire.arena->node(w)->kind != N_VAR
+                    && h_p->wire.arena->node(w)->kind != N_RAW)
                     return ps_fail(h_p->wire.sup, "a bit-field width must be an integer constant");
-                (*ast::arena_node(h_p->wire.arena, m)).aux = 1;
-                (*ast::arena_node(h_p->wire.arena, m)).a = w;
+                h_p->wire.arena->node(m)->aux = 1;
+                h_p->wire.arena->node(m)->a = w;
             }
             if (head < 0) head = m;
-            else (*ast::arena_node(h_p->wire.arena, tail)).next = m;
+            else h_p->wire.arena->node(tail)->next = m;
             tail = m;
             count++;
             if (!(lex::ts_peek(&h_p->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_p->wire.stream, ","))) break;
@@ -4417,8 +4417,8 @@ impl ParseFieldOps for ct_ParseBody {
         w = ps_new_node(h_p->wire.sup, N_FIELDS);
         if (w < 0) return -1;
         /* the wrapper carries the first declarator's spelling, stars included */
-        (*ast::arena_node(h_p->wire.arena, w)).text = firsttype;
-        (*ast::arena_node(h_p->wire.arena, w)).a = head;
+        h_p->wire.arena->node(w)->text = firsttype;
+        h_p->wire.arena->node(w)->a = head;
         return w;
     }
     int parser_parse_use_list(int sindex)
@@ -4681,8 +4681,8 @@ impl ParseOps for Parser {
                     return ps_fail_at(self->wire.sup, lex::ts_line(&self->wire.stream), "#ct-endraw without #ct-raw");
                 n = ps_new_node(self->wire.sup, N_PP);
                 if (n < 0) return -1;
-                (*ast::arena_node(self->wire.arena, n)).text = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream), lex::ts_text_len(&self->wire.stream));
-                if (!(*ast::arena_node(self->wire.arena, n)).text) return ps_fail(self->wire.sup, "out of memory");
+                self->wire.arena->node(n)->text = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream), lex::ts_text_len(&self->wire.stream));
+                if (!self->wire.arena->node(n)->text) return ps_fail(self->wire.sup, "out of memory");
                 if (self->decl->append_node(prog, n) != 0) return -1;
                 ps_lex_next(self->wire.sup);
                 continue;
@@ -4882,7 +4882,7 @@ impl ParseOps for Parser {
             expr_type_spelling(self->wire.ex->slices.type_parse)->in_generic_bound = source::ct_intern(bound);
             if (!expr_type_spelling(self->wire.ex->slices.type_parse)->in_generic_bound) return ps_fail(self->wire.sup, "out of memory");
         }
-        body_start = ast::arena_nnode(self->wire.arena);
+        body_start = self->wire.arena->nnode();
         b = self->wire.st->parse_block();
         if (is_generic) self->wire.ex->slices.instantiate->in_generic = 0;
         if (is_generic) {
@@ -4938,29 +4938,29 @@ impl ParseOps for Parser {
             return -1;
         }
         w11_fns_99->fn_at(fi)->body = f;
-        (*ast::arena_node(self->wire.arena, f)).text = source::ct_intern(ret);
-        if (!(*ast::arena_node(self->wire.arena, f)).text) return ps_fail(self->wire.sup, "out of memory");
+        self->wire.arena->node(f)->text = source::ct_intern(ret);
+        if (!self->wire.arena->node(f)->text) return ps_fail(self->wire.sup, "out of memory");
         /* the C spelling only: `cur_func` and the map keep the short name */
-        (*ast::arena_node(self->wire.arena, f)).text2 = source::ct_intern(w11_fns_99->fn_at(fi)->cname);
-        if (!(*ast::arena_node(self->wire.arena, f)).text2) return ps_fail(self->wire.sup, "out of memory");
-        (*ast::arena_node(self->wire.arena, f)).aux = is_generic ? 1 : is_static;
-        (*ast::arena_node(self->wire.arena, f)).d = is_pub;
-        (*ast::arena_node(self->wire.arena, f)).line = func_line;
-        (*ast::arena_node(self->wire.arena, f)).attr = attr;
+        self->wire.arena->node(f)->text2 = source::ct_intern(w11_fns_99->fn_at(fi)->cname);
+        if (!self->wire.arena->node(f)->text2) return ps_fail(self->wire.sup, "out of memory");
+        self->wire.arena->node(f)->aux = is_generic ? 1 : is_static;
+        self->wire.arena->node(f)->d = is_pub;
+        self->wire.arena->node(f)->line = func_line;
+        self->wire.arena->node(f)->attr = attr;
         if (is_generic) {
-                (*ast::arena_node(self->wire.arena, f)).text3 = source::ct_intern(tparam);
-                if (!(*ast::arena_node(self->wire.arena, f)).text3) return ps_fail(self->wire.sup, "out of memory");
+                self->wire.arena->node(f)->text3 = source::ct_intern(tparam);
+                if (!self->wire.arena->node(f)->text3) return ps_fail(self->wire.sup, "out of memory");
         }
-        (*ast::arena_node(self->wire.arena, f)).a = params;
-        (*ast::arena_node(self->wire.arena, f)).b = b;
-        (*ast::arena_node(self->wire.arena, f)).c = self->scratch.variadic;
+        self->wire.arena->node(f)->a = params;
+        self->wire.arena->node(f)->b = b;
+        self->wire.arena->node(f)->c = self->scratch.variadic;
         /* REQ-MEM-2 S7-c: the body's node range is exactly what this
            definition allocated, so the write summary needs no second AST
            walker. The local symbol table is still live here, which is what
            tells a global from a local on the store's left-hand side. */
         if (grammar::mem2_scan_function(self->wire.arena, self->wire.sym, fi,
                                                 params, body_start,
-                                                ast::arena_nnode(self->wire.arena)) != 0) {
+                                                self->wire.arena->nnode()) != 0) {
             ps_pop_scope(self->wire.sup);
             return -1;
         }
@@ -5088,22 +5088,22 @@ impl ParseParamsOps for Parser {
                 return ps_fail(self->wire.sup, "function-pointer arrays are not supported as parameters");
             p = ps_new_node(self->wire.sup, N_PARAM);
             if (p < 0) return -1;
-            (*ast::arena_node(self->wire.arena, p)).text = typebuf;
-            (*ast::arena_node(self->wire.arena, p)).text2 = source::ct_intern(name);
-            if (!(*ast::arena_node(self->wire.arena, p)).text2) return ps_fail(self->wire.sup, "out of memory");
-            if (seen_ref) (*ast::arena_node(self->wire.arena, p)).aux = 2;
-            else if (seen_out) (*ast::arena_node(self->wire.arena, p)).aux = 3;
+            self->wire.arena->node(p)->text = typebuf;
+            self->wire.arena->node(p)->text2 = source::ct_intern(name);
+            if (!self->wire.arena->node(p)->text2) return ps_fail(self->wire.sup, "out of memory");
+            if (seen_ref) self->wire.arena->node(p)->aux = 2;
+            else if (seen_out) self->wire.arena->node(p)->aux = 3;
             if (self->wire.ex->slices.static_type->parse_array_dims(p) != 0) return -1;
             /* D-029: the functor sugar is the same abstract declarator as a
                hand-written function pointer, so its array shape is refused by
                the same parameter rule. */
-            if (strstr(typebuf, "(*)") && (*ast::arena_node(self->wire.arena, p)).text3[0])
+            if (strstr(typebuf, "(*)") && self->wire.arena->node(p)->text3[0])
                 return ps_fail(self->wire.sup, "function-pointer arrays are not supported as parameters");
             /* The pointer form is a scalar C parameter; an array or function
                pointer declarator cannot be spelled `T *` without changing the
                meaning, so both shapes are refused here. */
             if ((seen_ref || seen_out)
-                && ((*ast::arena_node(self->wire.arena, p)).text3[0] || expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_state
+                && (self->wire.arena->node(p)->text3[0] || expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_state
                     || strstr(typebuf, "(*)")))
                 return ps_fail(self->wire.sup, "ref/out parameters cannot be arrays or function pointers");
             if (seen_ref && seen_borrow)
@@ -5134,14 +5134,14 @@ impl ParseParamsOps for Parser {
                     }
                 }
             }
-            if ((*ast::arena_node(self->wire.arena, p)).text3[0]) {
+            if (self->wire.arena->node(p)->text3[0]) {
             struct ParseCtx *w11_ctx_351 = symbols::sym_ctx(self->wire.sym);
                 int vi = w11_ctx_351->find_var(name);
                 if (vi >= 0) {
                 struct Scope *w11_scope_352 = symbols::sym_scope(self->wire.sym);
                     w11_scope_352->var_at(vi)->is_array = 1;
                     w11_scope_352->var_at(vi)->dims =
-                        source::ct_intern((*ast::arena_node(self->wire.arena, p)).text3);
+                        source::ct_intern(self->wire.arena->node(p)->text3);
                     if (!w11_scope_352->var_at(vi)->dims)
                         return ps_fail(self->wire.sup, "out of memory");
                 }
@@ -5154,15 +5154,15 @@ impl ParseParamsOps for Parser {
                trait-method parser already uses). `add_func` copies it into
                `Fn.pann`, where the call-site judge reads it. 2 / 3 stay
                `ref` / `out`. */
-            if (seen_borrow) (*ast::arena_node(self->wire.arena, p)).aux = 1;
+            if (seen_borrow) self->wire.arena->node(p)->aux = 1;
             /* a trailing attribute belongs to the parameter (`int *p
                __attribute__((nonnull))`), so it rides with its name/dims */
             ao = -1;
             ar = ps_attr_pool(self->wire.sup, &ao);
             if (ar < 0) return -1;
-            if (ao >= 0) (*ast::arena_node(self->wire.arena, p)).attr = ao;
+            if (ao >= 0) self->wire.arena->node(p)->attr = ao;
             if (tail == 0) first = p;
-            else (*ast::arena_node(self->wire.arena, tail)).next = p;
+            else self->wire.arena->node(tail)->next = p;
             tail = p;
             self->scratch.nparams++;
             if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ",")) {
@@ -5205,8 +5205,8 @@ impl ParseParamsOps for Parser {
             m = self->slices.body->parser_parse_field_def();
             if (m < 0) return -1;
             if (reg && self->slices.body->parser_register_field(m) != 0) return -1;
-            if (tail < 0) (*ast::arena_node(self->wire.arena, node)).a = m;
-            else (*ast::arena_node(self->wire.arena, tail)).next = m;
+            if (tail < 0) self->wire.arena->node(node)->a = m;
+            else self->wire.arena->node(tail)->next = m;
             tail = m;
         }
         if (ps_expect(self->wire.sup, "}") != 0) return -1;
@@ -5400,8 +5400,8 @@ impl ParseRecordDeclOps for Parser {
         brace_col = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
         s = ps_new_node(self->wire.sup, kind);
         if (s < 0) return -1;
-        (*ast::arena_node(self->wire.arena, s)).line = struct_line;
-        (*ast::arena_node(self->wire.arena, s)).text2 = qname;
+        self->wire.arena->node(s)->line = struct_line;
+        self->wire.arena->node(s)->text2 = qname;
         self->scratch.npend = 0;
         /* the fields of this body (and of any anonymous member inside it) are
            registered under `cur_record`; an untagged body leaves it empty */
@@ -5494,7 +5494,7 @@ impl ParseRecordDeclOps for Parser {
         ao = -1;
         ar = ps_attr_pool(self->wire.sup, &ao);
         if (ar < 0) return -1;
-        if (ao >= 0) (*ast::arena_node(self->wire.arena, s)).attr = ao;
+        if (ao >= 0) self->wire.arena->node(s)->attr = ao;
         return s;
     }
 
@@ -5598,11 +5598,11 @@ impl ParseRecordDeclOps for Parser {
             if (lex::ts_peek(&self->wire.stream) != T_ID) return ps_fail(self->wire.sup, "expected an enum member");
             tn = ps_new_node(self->wire.sup, N_ADTMEM);
             if (tn < 0) return -1;
-            (*ast::arena_node(self->wire.arena, tn)).text = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream), lex::ts_text_len(&self->wire.stream));
-            if (!(*ast::arena_node(self->wire.arena, tn)).text) return ps_fail(self->wire.sup, "out of memory");
-            (*ast::arena_node(self->wire.arena, tn)).line = lex::ts_line(&self->wire.stream);
-            (*ast::arena_node(self->wire.arena, tn)).num = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
-            (*ast::arena_node(self->wire.arena, tn)).aux = 0;         /* 1 = payload list */
+            self->wire.arena->node(tn)->text = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream), lex::ts_text_len(&self->wire.stream));
+            if (!self->wire.arena->node(tn)->text) return ps_fail(self->wire.sup, "out of memory");
+            self->wire.arena->node(tn)->line = lex::ts_line(&self->wire.stream);
+            self->wire.arena->node(tn)->num = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
+            self->wire.arena->node(tn)->aux = 0;         /* 1 = payload list */
             ps_lex_next(self->wire.sup);
             if (ps_accept(self->wire.sup, "(")) {
                 if (self->slices.en->ped_payload(tn, &has_payload) != 0) return -1;
@@ -5615,9 +5615,9 @@ impl ParseRecordDeclOps for Parser {
                 if (!self->wire.ex->slices.static_type->const_ok(e))
                     return diag::ct_sem_error(source::pos_new(vline, vcol),
                         "an enum value must be an integer constant", ps_path());
-                (*ast::arena_node(self->wire.arena, tn)).a = e;
-                (*ast::arena_node(self->wire.arena, tn)).d = vline;
-                (*ast::arena_node(self->wire.arena, tn)).c = vcol;
+                self->wire.arena->node(tn)->a = e;
+                self->wire.arena->node(tn)->d = vline;
+                self->wire.arena->node(tn)->c = vcol;
                 if (!has_value) {
                     has_value = 1;
                     first_val_line = vline;
@@ -5627,12 +5627,12 @@ impl ParseRecordDeclOps for Parser {
             } else {
                 all_payload = 0;
                 if (first_nopay_line == 0) {
-                    first_nopay_line = (*ast::arena_node(self->wire.arena, tn)).line;
-                    first_nopay_col = (*ast::arena_node(self->wire.arena, tn)).num;
+                    first_nopay_line = self->wire.arena->node(tn)->line;
+                    first_nopay_col = self->wire.arena->node(tn)->num;
                 }
             }
             if (mem_first < 0) mem_first = tn;
-            else (*ast::arena_node(self->wire.arena, mem_last)).next = tn;
+            else self->wire.arena->node(mem_last)->next = tn;
             mem_last = tn;
             /* a trailing comma before `}` is allowed */
             if (!ps_accept(self->wire.sup, ",")) break;
@@ -5653,13 +5653,13 @@ impl ParseRecordDeclOps for Parser {
                 "generic enums are not supported", ps_path());
         s = ps_new_node(self->wire.sup, N_ENUM);
         if (s < 0) return -1;
-        (*ast::arena_node(self->wire.arena, s)).text = source::ct_intern(name);
-        if (!(*ast::arena_node(self->wire.arena, s)).text) return ps_fail(self->wire.sup, "out of memory");
-        (*ast::arena_node(self->wire.arena, s)).text2 = source::ct_intern(qname);
-        if (!(*ast::arena_node(self->wire.arena, s)).text2) return ps_fail(self->wire.sup, "out of memory");
-        (*ast::arena_node(self->wire.arena, s)).text3 = source::ct_intern("");
-        if (!(*ast::arena_node(self->wire.arena, s)).text3) return ps_fail(self->wire.sup, "out of memory");
-        (*ast::arena_node(self->wire.arena, s)).d = is_pub;
+        self->wire.arena->node(s)->text = source::ct_intern(name);
+        if (!self->wire.arena->node(s)->text) return ps_fail(self->wire.sup, "out of memory");
+        self->wire.arena->node(s)->text2 = source::ct_intern(qname);
+        if (!self->wire.arena->node(s)->text2) return ps_fail(self->wire.sup, "out of memory");
+        self->wire.arena->node(s)->text3 = source::ct_intern("");
+        if (!self->wire.arena->node(s)->text3) return ps_fail(self->wire.sup, "out of memory");
+        self->wire.arena->node(s)->d = is_pub;
         if (name[0]) {
         struct TypeTable *w11_types_43 = symbols::sym_types(self->wire.sym);
             /* the pre-scan and the real member list must agree; if they ever
@@ -5684,8 +5684,8 @@ impl ParseRecordDeclOps for Parser {
             if (adt < 0)
                 return diag::ct_sem_error(source::pos_new(tline, tcol),
                     "too many ADT types in this build (limit 65536)", ps_path());
-            (*ast::arena_node(self->wire.arena, s)).aux = 2;          /* ADT */
-            (*ast::arena_node(self->wire.arena, s)).num = adt + 1;    /* registry row + 1 */
+            self->wire.arena->node(s)->aux = 2;          /* ADT */
+            self->wire.arena->node(s)->num = adt + 1;    /* registry row + 1 */
             if (self->slices.en->ped_adt_variants(adt, name, mem_first) != 0) return -1;
             /* v1-PH-2 S6: a parameterised declaration is a template. Record
                the parameter names on the ADT row (the instance substitution
@@ -5697,7 +5697,7 @@ impl ParseRecordDeclOps for Parser {
             ao = -1;
             ar = ps_attr_pool(self->wire.sup, &ao);
             if (ar < 0) return -1;
-            if (ao >= 0) (*ast::arena_node(self->wire.arena, s)).attr = ao;
+            if (ao >= 0) self->wire.arena->node(s)->attr = ao;
             return s;
         }
         /* the constants are matched against a namespace path without the
@@ -5711,7 +5711,7 @@ impl ParseRecordDeclOps for Parser {
         ao = -1;
         ar = ps_attr_pool(self->wire.sup, &ao);
         if (ar < 0) return -1;
-        if (ao >= 0) (*ast::arena_node(self->wire.arena, s)).attr = ao;
+        if (ao >= 0) self->wire.arena->node(s)->attr = ao;
         return s;
     }
 }
@@ -5743,9 +5743,9 @@ impl ParseTypedefOps for Parser {
             ar = ps_attr_pool(self->wire.sup, &ao);
             if (ar < 0) return -1;
             if (ao >= 0) {
-                if ((*ast::arena_node(self->wire.arena, t)).attr >= 0)
+                if (self->wire.arena->node(t)->attr >= 0)
                     return ps_fail(self->wire.sup, "duplicate __attribute__ on one declaration");
-                (*ast::arena_node(self->wire.arena, t)).attr = ao;
+                self->wire.arena->node(t)->attr = ao;
             }
             if (ps_expect(self->wire.sup, ";") != 0) return -1;
             qname = ps_ns_decl_text(self->wire.sup, name);
@@ -5753,29 +5753,29 @@ impl ParseTypedefOps for Parser {
             /* SEC-22: a typedef name is an ordinary identifier, unit-local. */
             if (ps_claim_type_name(self->wire.sup, name, qname, 0) != 0) return -1;
             /* bit 1 marks the typedef half; bit 2 (an ADT) must survive it */
-            (*ast::arena_node(self->wire.arena, t)).aux = (*ast::arena_node(self->wire.arena, t)).aux | 1;
-            if (((*ast::arena_node(self->wire.arena, t)).aux & 2) && (*ast::arena_node(self->wire.arena, t)).num > 0) {
+            self->wire.arena->node(t)->aux = self->wire.arena->node(t)->aux | 1;
+            if ((self->wire.arena->node(t)->aux & 2) && self->wire.arena->node(t)->num > 0) {
                 struct Adt *adts;
                 int nadts, adi;
                 adts = symbols::sym_adt(self->wire.sym)->regs->adt.ct_adts(&nadts);
-                adi = (int)(*ast::arena_node(self->wire.arena, t)).num - 1;
+                adi = (int)self->wire.arena->node(t)->num - 1;
                 if (adts && adi >= 0 && adi < nadts) adts[adi].is_pub = is_pub;
             }
-            (*ast::arena_node(self->wire.arena, t)).text = source::ct_intern(name);
-            if (!(*ast::arena_node(self->wire.arena, t)).text) return ps_fail(self->wire.sup, "out of memory");
-            (*ast::arena_node(self->wire.arena, t)).text3 = source::ct_intern((*ast::arena_node(self->wire.arena, t)).text2);
-            if (!(*ast::arena_node(self->wire.arena, t)).text3) return ps_fail(self->wire.sup, "out of memory");
-            (*ast::arena_node(self->wire.arena, t)).text2 = source::ct_intern(qname);
-            if (!(*ast::arena_node(self->wire.arena, t)).text2) return ps_fail(self->wire.sup, "out of memory");
-            (*ast::arena_node(self->wire.arena, t)).d = is_pub;
-            (*ast::arena_node(self->wire.arena, t)).line = td_line;
+            self->wire.arena->node(t)->text = source::ct_intern(name);
+            if (!self->wire.arena->node(t)->text) return ps_fail(self->wire.sup, "out of memory");
+            self->wire.arena->node(t)->text3 = source::ct_intern(self->wire.arena->node(t)->text2);
+            if (!self->wire.arena->node(t)->text3) return ps_fail(self->wire.sup, "out of memory");
+            self->wire.arena->node(t)->text2 = source::ct_intern(qname);
+            if (!self->wire.arena->node(t)->text2) return ps_fail(self->wire.sup, "out of memory");
+            self->wire.arena->node(t)->d = is_pub;
+            self->wire.arena->node(t)->line = td_line;
             if (ps_add_type(self->wire.sup, qname, 2) != 0) return -1;
-            if (((*ast::arena_node(self->wire.arena, t)).aux & 2) && (*ast::arena_node(self->wire.arena, t)).num > 0) {
+            if ((self->wire.arena->node(t)->aux & 2) && self->wire.arena->node(t)->num > 0) {
                 struct Adt *adts;
                 int nadts, adi;
                 const char *tgt;
                 adts = symbols::sym_adt(self->wire.sym)->regs->adt.ct_adts(&nadts);
-                adi = (int)(*ast::arena_node(self->wire.arena, t)).num - 1;
+                adi = (int)self->wire.arena->node(t)->num - 1;
                 if (adts && adi >= 0 && adi < nadts) {
                     /* F1: the alias names the same sum type as the tag; the
                        C target lets a match subject / constructor spelled
@@ -5802,9 +5802,9 @@ impl ParseTypedefOps for Parser {
             ar = ps_attr_pool(self->wire.sup, &ao);
             if (ar < 0) return -1;
             if (ao >= 0) {
-                if ((*ast::arena_node(self->wire.arena, t)).attr >= 0)
+                if (self->wire.arena->node(t)->attr >= 0)
                     return ps_fail(self->wire.sup, "duplicate __attribute__ on one declaration");
-                (*ast::arena_node(self->wire.arena, t)).attr = ao;
+                self->wire.arena->node(t)->attr = ao;
             }
             if (ps_expect(self->wire.sup, ";") != 0) return -1;
             qname = ps_ns_decl_text(self->wire.sup, name);
@@ -5813,13 +5813,13 @@ impl ParseTypedefOps for Parser {
             if (ps_claim_type_name(self->wire.sup, name, qname, 0) != 0) return -1;
             /* keep the tag in `text`: `typedef struct Tag {...} Alias;` must emit
                the tag, or a `struct Tag` reference elsewhere is incomplete */
-            (*ast::arena_node(self->wire.arena, t)).text = source::ct_intern((*ast::arena_node(self->wire.arena, t)).text2);
-            if (!(*ast::arena_node(self->wire.arena, t)).text) return ps_fail(self->wire.sup, "out of memory");
-            (*ast::arena_node(self->wire.arena, t)).text2 = source::ct_intern(qname);
-            if (!(*ast::arena_node(self->wire.arena, t)).text2) return ps_fail(self->wire.sup, "out of memory");
-            (*ast::arena_node(self->wire.arena, t)).aux = 1;
-            (*ast::arena_node(self->wire.arena, t)).d = is_pub;
-            (*ast::arena_node(self->wire.arena, t)).line = td_line;
+            self->wire.arena->node(t)->text = source::ct_intern(self->wire.arena->node(t)->text2);
+            if (!self->wire.arena->node(t)->text) return ps_fail(self->wire.sup, "out of memory");
+            self->wire.arena->node(t)->text2 = source::ct_intern(qname);
+            if (!self->wire.arena->node(t)->text2) return ps_fail(self->wire.sup, "out of memory");
+            self->wire.arena->node(t)->aux = 1;
+            self->wire.arena->node(t)->d = is_pub;
+            self->wire.arena->node(t)->line = td_line;
             if (ps_add_type(self->wire.sup, qname, 2) != 0) return -1;
             if (ps_add_struct(self->wire.sup, qname) < 0) return -1;
             /* the tag and the alias are two table entries: give the alias the
@@ -5827,7 +5827,7 @@ impl ParseTypedefOps for Parser {
             {
                 int tagi = -1, ai, ui;
                 struct AdtTable *w11_adt_232 = symbols::sym_adt(self->wire.sym);
-                if ((*ast::arena_node(self->wire.arena, t)).text[0]) tagi = w11_adt_232->find_struct((*ast::arena_node(self->wire.arena, t)).text);
+                if (self->wire.arena->node(t)->text[0]) tagi = w11_adt_232->find_struct(self->wire.arena->node(t)->text);
                 ai = w11_adt_232->find_struct(qname);
                 if (tagi >= 0 && ai >= 0 && tagi != ai) {
                 struct AdtTable *w11_adt_234 = symbols::sym_adt(self->wire.sym);
@@ -5861,7 +5861,7 @@ impl ParseTypedefOps for Parser {
                         w11_adt_242->struct_field_at(ai, ui)->is_bitfield =
                             w11_adt_242->struct_field_at(tagi, ui)->is_bitfield;
                     }
-                } else if (ai >= 0 && !(*ast::arena_node(self->wire.arena, t)).text[0]) {
+                } else if (ai >= 0 && !self->wire.arena->node(t)->text[0]) {
                 struct AdtTable *w11_adt_249 = symbols::sym_adt(self->wire.sym);
                     /* an untagged body: the pending list belongs to this alias */
                     if (w11_adt_249->ensure_struct_field_capacity(ai, self->scratch.npend) != 0)
@@ -5911,14 +5911,14 @@ impl ParseTypedefOps for Parser {
         if (ps_claim_type_name(self->wire.sup, name, qname, 0) != 0) return -1;
         t = ps_new_node(self->wire.sup, N_TYPEDEF);
         if (t < 0) return -1;
-        if (ao >= 0) (*ast::arena_node(self->wire.arena, t)).attr = ao;
-        (*ast::arena_node(self->wire.arena, t)).text = typebuf;
-        (*ast::arena_node(self->wire.arena, t)).text2 = source::ct_intern(qname);
-        if (!(*ast::arena_node(self->wire.arena, t)).text2) return ps_fail(self->wire.sup, "out of memory");
-        (*ast::arena_node(self->wire.arena, t)).text3 = source::ct_intern(expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_dims);
-        if (!(*ast::arena_node(self->wire.arena, t)).text3) return ps_fail(self->wire.sup, "out of memory");
-        (*ast::arena_node(self->wire.arena, t)).d = is_pub;
-        (*ast::arena_node(self->wire.arena, t)).line = td_line;
+        if (ao >= 0) self->wire.arena->node(t)->attr = ao;
+        self->wire.arena->node(t)->text = typebuf;
+        self->wire.arena->node(t)->text2 = source::ct_intern(qname);
+        if (!self->wire.arena->node(t)->text2) return ps_fail(self->wire.sup, "out of memory");
+        self->wire.arena->node(t)->text3 = source::ct_intern(expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_dims);
+        if (!self->wire.arena->node(t)->text3) return ps_fail(self->wire.sup, "out of memory");
+        self->wire.arena->node(t)->d = is_pub;
+        self->wire.arena->node(t)->line = td_line;
         /* kind 4 marks a function-pointer alias: the type string alone is the
            abstract declarator `int (*)(int, int)`, so a field of that alias
            would otherwise look like an opaque typedef (D-2) */
@@ -5977,7 +5977,7 @@ impl ParseTypedefOps for Parser {
         }
         save_ntraits = symbols::sym_adt(self->wire.sym)->ntraits;
         save_ntype = symbols::sym_types(self->wire.sym)->ntype;
-        save_nnode = ast::arena_nnode(self->wire.arena);
+        save_nnode = self->wire.arena->nnode();
         qname = ps_ns_decl_text(self->wire.sup, name);
         if (!qname) return ps_fail(self->wire.sup, "out of memory");
         /* SEC-22: a trait's C name is an ordinary, unit-local type name. */
@@ -6061,7 +6061,7 @@ impl ParseTypedefOps for Parser {
             for (dm = 0; dm < stride; dm++)
                 if (symbols::sym_adt(self->wire.sym)->traits[ti].m[dm].body >= 0)
                     trait_default_edges(self->wire.arena,
-                                        (*ast::arena_node(self->wire.arena, symbols::sym_adt(self->wire.sym)->traits[ti].m[dm].body)).a,
+                                        self->wire.arena->node(symbols::sym_adt(self->wire.sym)->traits[ti].m[dm].body)->a,
                                         self->wire.sym, ti, dm, edge, stride);
             for (dk = 0; dk < stride; dk++)
                 for (di = 0; di < stride; di++)
@@ -6085,7 +6085,7 @@ impl ParseTypedefOps for Parser {
             /* no node from a discarded declaration may survive: literal ids
                and instance tags are arena indices, so a stray N_PARAM would
                shift every later unit's generated C. */
-            ast::arena_truncate(self->wire.arena, save_nnode);
+            self->wire.arena->truncate(save_nnode);
         }
         return NO_NODE;
     }
@@ -6249,12 +6249,12 @@ impl ParseImplDeclOps for Parser {
         if (ps_expect(self->wire.sup, "{") != 0) return -1;
         node = ps_new_node(self->wire.sup, N_IMPL);
         if (node < 0) return -1;
-        (*ast::arena_node(self->wire.arena, node)).line = impl_line;
-        (*ast::arena_node(self->wire.arena, node)).text2 = rtrait;
-        (*ast::arena_node(self->wire.arena, node)).aux = si;
-        (*ast::arena_node(self->wire.arena, node)).text = stype;
-        (*ast::arena_node(self->wire.arena, node)).text3 = source::ct_intern(ps_path());
-        if (!(*ast::arena_node(self->wire.arena, node)).text3) return ps_fail(self->wire.sup, "out of memory");
+        self->wire.arena->node(node)->line = impl_line;
+        self->wire.arena->node(node)->text2 = rtrait;
+        self->wire.arena->node(node)->aux = si;
+        self->wire.arena->node(node)->text = stype;
+        self->wire.arena->node(node)->text3 = source::ct_intern(ps_path());
+        if (!self->wire.arena->node(node)->text3) return ps_fail(self->wire.sup, "out of memory");
         tail = -1;
         while (lex::ts_peek(&self->wire.stream) != T_EOF && !(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "}"))) {
             mline = lex::ts_line(&self->wire.stream);
@@ -6374,9 +6374,9 @@ impl ParseImplDeclOps for Parser {
             ps_pop_scope(self->wire.sup);
             mnode = self->slices.imp->pim_method_node(ti, tm_i, si, mline, ret, mname, params, body, meth_variadic);
             if (mnode < 0) return -1;
-            if (has_abi) (*ast::arena_node(self->wire.arena, mnode)).sflags |= 2;
-            if (tail < 0) (*ast::arena_node(self->wire.arena, node)).a = mnode;
-            else (*ast::arena_node(self->wire.arena, tail)).next = mnode;
+            if (has_abi) self->wire.arena->node(mnode)->sflags |= 2;
+            if (tail < 0) self->wire.arena->node(node)->a = mnode;
+            else self->wire.arena->node(tail)->next = mnode;
             tail = mnode;
         }
         if (ps_expect(self->wire.sup, "}") != 0) return -1;
@@ -6441,13 +6441,13 @@ impl ParseImplDeclOps for Parser {
         if (ps_expect(self->wire.sup, "{") != 0) return -1;
         node = ps_new_node(self->wire.sup, N_IMPL);
         if (node < 0) return -1;
-        (*ast::arena_node(self->wire.arena, node)).line = impl_line;
-        (*ast::arena_node(self->wire.arena, node)).text = stype;
-        (*ast::arena_node(self->wire.arena, node)).text2 = source::ct_intern("");   /* inherent: no trait */
-        if (!(*ast::arena_node(self->wire.arena, node)).text2) return ps_fail(self->wire.sup, "out of memory");
-        (*ast::arena_node(self->wire.arena, node)).aux = si;
-        (*ast::arena_node(self->wire.arena, node)).text3 = source::ct_intern(ps_path());
-        if (!(*ast::arena_node(self->wire.arena, node)).text3) return ps_fail(self->wire.sup, "out of memory");
+        self->wire.arena->node(node)->line = impl_line;
+        self->wire.arena->node(node)->text = stype;
+        self->wire.arena->node(node)->text2 = source::ct_intern("");   /* inherent: no trait */
+        if (!self->wire.arena->node(node)->text2) return ps_fail(self->wire.sup, "out of memory");
+        self->wire.arena->node(node)->aux = si;
+        self->wire.arena->node(node)->text3 = source::ct_intern(ps_path());
+        if (!self->wire.arena->node(node)->text3) return ps_fail(self->wire.sup, "out of memory");
         tail = -1;
         while (lex::ts_peek(&self->wire.stream) != T_EOF && !(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "}"))) {
             mline = lex::ts_line(&self->wire.stream);
@@ -6530,8 +6530,8 @@ impl ParseImplDeclOps for Parser {
                 int pv = private_type_by_value(ret, stype);
                 int pcur;
                 for (pcur = params; pcur > 0 && !pv;
-                     pcur = (*ast::arena_node(self->wire.arena, pcur)).next)
-                    pv = private_type_by_value((*ast::arena_node(self->wire.arena, pcur)).text, stype);
+                     pcur = self->wire.arena->node(pcur)->next)
+                    pv = private_type_by_value(self->wire.arena->node(pcur)->text, stype);
                 if (pv) {
                     ps_pop_scope(self->wire.sup);
                     return diag::ct_sem_error(source::pos_new(mline, 1),
@@ -6547,15 +6547,15 @@ impl ParseImplDeclOps for Parser {
                for the call site (a trait impl keeps them on its MethodSig). */
             {
                 int *pa, pn = 0, pk3, pnmax = 0;
-                for (pk3 = params; pk3 > 0; pk3 = (*ast::arena_node(self->wire.arena, pk3)).next) pnmax++;
+                for (pk3 = params; pk3 > 0; pk3 = self->wire.arena->node(pk3)->next) pnmax++;
                 pa = pnmax > 0 ? (int *)calloc((size_t)pnmax, sizeof(*pa)) : 0;
                 if (pnmax > 0 && !pa) {
                     ps_pop_scope(self->wire.sup);
                     return ps_fail(self->wire.sup, "out of memory");
                 }
                 for (pk3 = params; pk3 > 0 && pn < pnmax;
-                     pk3 = (*ast::arena_node(self->wire.arena, pk3)).next)
-                    pa[pn++] = (*ast::arena_node(self->wire.arena, pk3)).aux;
+                     pk3 = self->wire.arena->node(pk3)->next)
+                    pa[pn++] = self->wire.arena->node(pk3)->aux;
                     struct ImportAliasTable *w11_imports_267 = symbols::sym_imports(self->wire.sym);
                 if (w11_imports_267->add_meth_ann(rname, mname, pa, pn,
                                             meth_variadic) != 0) {
@@ -6598,23 +6598,23 @@ impl ParseImplDeclOps for Parser {
             /* SH-130 O1: keep the method declaration line for the trace
                marker; the node is created after the body, so `new_node`'s
                current token line is the impl block's closing brace. */
-            (*ast::arena_node(self->wire.arena, mnode)).line = mline;
-            (*ast::arena_node(self->wire.arena, mnode)).text = source::ct_intern(ret);
-            if (!(*ast::arena_node(self->wire.arena, mnode)).text) return ps_fail(self->wire.sup, "out of memory");
-            (*ast::arena_node(self->wire.arena, mnode)).text2 = source::ct_intern(mname);
-            if (!(*ast::arena_node(self->wire.arena, mnode)).text2) return ps_fail(self->wire.sup, "out of memory");
-            (*ast::arena_node(self->wire.arena, mnode)).a = params;
-            (*ast::arena_node(self->wire.arena, mnode)).b = body;
-            (*ast::arena_node(self->wire.arena, mnode)).num = -1;   /* no trait */
-            (*ast::arena_node(self->wire.arena, mnode)).aux = si;
-            (*ast::arena_node(self->wire.arena, mnode)).c = is_static;
-            (*ast::arena_node(self->wire.arena, mnode)).d = is_pub;
+            self->wire.arena->node(mnode)->line = mline;
+            self->wire.arena->node(mnode)->text = source::ct_intern(ret);
+            if (!self->wire.arena->node(mnode)->text) return ps_fail(self->wire.sup, "out of memory");
+            self->wire.arena->node(mnode)->text2 = source::ct_intern(mname);
+            if (!self->wire.arena->node(mnode)->text2) return ps_fail(self->wire.sup, "out of memory");
+            self->wire.arena->node(mnode)->a = params;
+            self->wire.arena->node(mnode)->b = body;
+            self->wire.arena->node(mnode)->num = -1;   /* no trait */
+            self->wire.arena->node(mnode)->aux = si;
+            self->wire.arena->node(mnode)->c = is_static;
+            self->wire.arena->node(mnode)->d = is_pub;
             /* D-035 D3.4: definition/prototype emission reads the tail from
                this free `sflags` bit. */
-            if (meth_variadic) (*ast::arena_node(self->wire.arena, mnode)).sflags |= 1;
-            if (has_abi) (*ast::arena_node(self->wire.arena, mnode)).sflags |= 2;
-            if (tail < 0) (*ast::arena_node(self->wire.arena, node)).a = mnode;
-            else (*ast::arena_node(self->wire.arena, tail)).next = mnode;
+            if (meth_variadic) self->wire.arena->node(mnode)->sflags |= 1;
+            if (has_abi) self->wire.arena->node(mnode)->sflags |= 2;
+            if (tail < 0) self->wire.arena->node(node)->a = mnode;
+            else self->wire.arena->node(tail)->next = mnode;
             tail = mnode;
         }
         if (ps_expect(self->wire.sup, "}") != 0) return -1;
@@ -6777,15 +6777,15 @@ impl ParseImplInstOps for Parser {
                call (`Box<int>`) finds the annotation row. */
             {
                 int *pa, pn = 0, pk3, pnmax = 0;
-                for (pk3 = params; pk3 > 0; pk3 = (*ast::arena_node(self->wire.arena, pk3)).next) pnmax++;
+                for (pk3 = params; pk3 > 0; pk3 = self->wire.arena->node(pk3)->next) pnmax++;
                 pa = pnmax > 0 ? (int *)calloc((size_t)pnmax, sizeof(*pa)) : 0;
                 if (pnmax > 0 && !pa) {
                     ps_pop_scope(self->wire.sup);
                     return ps_fail(self->wire.sup, "out of memory");
                 }
                 for (pk3 = params; pk3 > 0 && pn < pnmax;
-                     pk3 = (*ast::arena_node(self->wire.arena, pk3)).next)
-                    pa[pn++] = (*ast::arena_node(self->wire.arena, pk3)).aux;
+                     pk3 = self->wire.arena->node(pk3)->next)
+                    pa[pn++] = self->wire.arena->node(pk3)->aux;
                     struct ImportAliasTable *w11_imports_270 = symbols::sym_imports(self->wire.sym);
                 if (w11_imports_270->add_meth_ann(tmpl, mname, pa, pn,
                                             meth_variadic) != 0) {
@@ -6828,23 +6828,23 @@ impl ParseImplInstOps for Parser {
             /* SH-130 O1: keep the method declaration line for the trace
                marker; the node is created after the body, so `new_node`'s
                current token line is the impl block's closing brace. */
-            (*ast::arena_node(self->wire.arena, mnode)).line = mline;
-            (*ast::arena_node(self->wire.arena, mnode)).text = source::ct_intern(ret);
-            if (!(*ast::arena_node(self->wire.arena, mnode)).text) return ps_fail(self->wire.sup, "out of memory");
-            (*ast::arena_node(self->wire.arena, mnode)).text2 = source::ct_intern(mname);
-            if (!(*ast::arena_node(self->wire.arena, mnode)).text2) return ps_fail(self->wire.sup, "out of memory");
-            (*ast::arena_node(self->wire.arena, mnode)).a = params;
-            (*ast::arena_node(self->wire.arena, mnode)).b = body;
-            (*ast::arena_node(self->wire.arena, mnode)).num = ti;
-            (*ast::arena_node(self->wire.arena, mnode)).aux = -1;
-            (*ast::arena_node(self->wire.arena, mnode)).d = is_pub;
+            self->wire.arena->node(mnode)->line = mline;
+            self->wire.arena->node(mnode)->text = source::ct_intern(ret);
+            if (!self->wire.arena->node(mnode)->text) return ps_fail(self->wire.sup, "out of memory");
+            self->wire.arena->node(mnode)->text2 = source::ct_intern(mname);
+            if (!self->wire.arena->node(mnode)->text2) return ps_fail(self->wire.sup, "out of memory");
+            self->wire.arena->node(mnode)->a = params;
+            self->wire.arena->node(mnode)->b = body;
+            self->wire.arena->node(mnode)->num = ti;
+            self->wire.arena->node(mnode)->aux = -1;
+            self->wire.arena->node(mnode)->d = is_pub;
             /* P29-2: `c` marks a receiverless method; the emitter drops the
                `void *self` parameter and the `_self` local. */
-            (*ast::arena_node(self->wire.arena, mnode)).c = is_static;
+            self->wire.arena->node(mnode)->c = is_static;
             /* D-035 D3.4: the instance copies the impl's `variadic` flag. */
-            if (meth_variadic) (*ast::arena_node(self->wire.arena, mnode)).sflags |= 1;
-            if (tail < 0) (*ast::arena_node(self->wire.arena, node)).a = mnode;
-            else (*ast::arena_node(self->wire.arena, tail)).next = mnode;
+            if (meth_variadic) self->wire.arena->node(mnode)->sflags |= 1;
+            if (tail < 0) self->wire.arena->node(node)->a = mnode;
+            else self->wire.arena->node(tail)->next = mnode;
             tail = mnode;
         }
         self->wire.ex->slices.instantiate->in_generic_tparam = 0;
@@ -6855,10 +6855,10 @@ impl ParseImplInstOps for Parser {
            twice. Walk the `drop` method's body and report the first duplicate. */
         if (strcmp(use, "Drop") == 0) {
             int mi;
-            for (mi = (*ast::arena_node(self->wire.arena, node)).a; mi >= 0;
-                 mi = (*ast::arena_node(self->wire.arena, mi)).next) {
-                if (strcmp((*ast::arena_node(self->wire.arena, mi)).text2, "drop") != 0) continue;
-                if (self->decl->drop_release_scan((*ast::arena_node(self->wire.arena, mi)).b) != 0)
+            for (mi = self->wire.arena->node(node)->a; mi >= 0;
+                 mi = self->wire.arena->node(mi)->next) {
+                if (strcmp(self->wire.arena->node(mi)->text2, "drop") != 0) continue;
+                if (self->decl->drop_release_scan(self->wire.arena->node(mi)->b) != 0)
                     return -1;
                 break;
             }

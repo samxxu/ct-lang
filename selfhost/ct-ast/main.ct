@@ -79,7 +79,7 @@ int main(int argc, char **argv)
        singleton before anything can build a node. Every facade call here is
        qualified: the entry file is at the root, and a bare call would have to
        fall back to "the only row with that name". */
-    arena = ast::arena_get();
+    arena = ast::Arena::get();
     /* likewise the source cursor and the current token */
     lex = lex::lexer_get();
     /* the cache keys carry the compiler version; seed it once here */

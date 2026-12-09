@@ -509,13 +509,13 @@ impl TbStateOps for ct_TbState {
     int line(int n)
     {
         if (n < 0) return 0;
-        return (*ast::arena_node(self->ctx->arena, n)).line;
+        return self->ctx->arena->node(n)->line;
     }
 
     int col(int n)
     {
         if (n < 0) return 0;
-        return (*ast::arena_node(self->ctx->arena, n)).num;
+        return self->ctx->arena->node(n)->num;
     }
 
     /* The latest declaration of a kind with this exact name, or 0. A linear
@@ -620,15 +620,15 @@ impl TypeBuilderOps for ct_TypeBuilder {
         ar = st->ctx->arena;
         sym = st->ctx->sym;
         ty = st->ctx->ty;
-        k = (*ast::arena_node(ar, n)).kind;
-        aux = (*ast::arena_node(ar, n)).aux;
+        k = ar->node(n)->kind;
+        aux = ar->node(n)->aux;
 
         if (k == N_VAR) {
             int vi;
-            vi = st->find_var((*ast::arena_node(ar, n)).text2);
+            vi = st->find_var(ar->node(n)->text2);
             if (vi > 0) return tir::tmod_body(st->m)->vars[vi - 1].type;
             struct ParseCtx *w11_ctx_1 = symbols::sym_ctx(sym);
-            vi = w11_ctx_1->find_var((*ast::arena_node(ar, n)).text2);
+            vi = w11_ctx_1->find_var(ar->node(n)->text2);
             if (vi >= 0) {
             struct Scope *w11_scope_2 = symbols::sym_scope(sym);
                 sp = w11_scope_2->var_at(vi)->type;
@@ -648,14 +648,14 @@ impl TypeBuilderOps for ct_TypeBuilder {
 
         switch (k) {
             case N_NUM:
-                if (strchr((*ast::arena_node(ar, n)).text, 'L') || strchr((*ast::arena_node(ar, n)).text, 'l'))
-                    return tmod_type(st->m, strchr((*ast::arena_node(ar, n)).text, 'U')
+                if (strchr(ar->node(n)->text, 'L') || strchr(ar->node(n)->text, 'l'))
+                    return tmod_type(st->m, strchr(ar->node(n)->text, 'U')
                                            ? "unsigned long" : "long", 0);
-                if (strchr((*ast::arena_node(ar, n)).text, 'U'))
+                if (strchr(ar->node(n)->text, 'U'))
                     return tmod_type(st->m, "unsigned int", 0);
                 return tmod_type(st->m, "int", 0);
             case N_FNUM:
-                sp = (*ast::arena_node(ar, n)).text;
+                sp = ar->node(n)->text;
                 if (sp[0] && (sp[strlen(sp) - 1] == 'f' || sp[strlen(sp) - 1] == 'F'))
                     return tmod_type(st->m, "float", 0);
                 if (sp[0] && (sp[strlen(sp) - 1] == 'l' || sp[strlen(sp) - 1] == 'L'))
@@ -668,22 +668,22 @@ impl TypeBuilderOps for ct_TypeBuilder {
             case N_BIN:
                 if (aux >= B_LT && aux <= B_NE) return tmod_type(st->m, "int", 0);
                 if (aux == B_AND || aux == B_OR) return tmod_type(st->m, "int", 0);
-                if (aux == B_COMMA) return self->type_of((*ast::arena_node(ar, n)).b, hint);
-                t = self->type_of((*ast::arena_node(ar, n)).a, 0);
+                if (aux == B_COMMA) return self->type_of(ar->node(n)->b, hint);
+                t = self->type_of(ar->node(n)->a, 0);
                 if (t > 0) return t;
-                return self->type_of((*ast::arena_node(ar, n)).b, hint);
+                return self->type_of(ar->node(n)->b, hint);
             case N_ASSIGN:
             case N_POST:
             case N_PRE:
-                return self->type_of((*ast::arena_node(ar, n)).a, hint);
+                return self->type_of(ar->node(n)->a, hint);
             case N_UNARY:
                 if (aux == U_NOT) return tmod_type(st->m, "int", 0);
-                return self->type_of((*ast::arena_node(ar, n)).a, hint);
+                return self->type_of(ar->node(n)->a, hint);
             case N_TERN:
-                return self->type_of((*ast::arena_node(ar, n)).b, hint);
+                return self->type_of(ar->node(n)->b, hint);
             case N_ADDR: {
                 const char *bt;
-                t = self->type_of((*ast::arena_node(ar, n)).a, 0);
+                t = self->type_of(ar->node(n)->a, 0);
                 if (t <= 0) break;
                 bt = tmod_cspell(st->m, t);
                 return tmod_type(st->m, source::ct_internf("%s%s*", bt,
@@ -692,7 +692,7 @@ impl TypeBuilderOps for ct_TypeBuilder {
             }
             case N_INDEX: {
                 const char *bt;
-                t = self->type_of((*ast::arena_node(ar, n)).a, 0);
+                t = self->type_of(ar->node(n)->a, 0);
                 if (t <= 0) break;
                 bt = tmod_cspell(st->m, t);
                 if (tir::tmod_pools(st->m)->types[t - 1].kind == TY_PTR || strchr(bt, '*'))
@@ -701,9 +701,9 @@ impl TypeBuilderOps for ct_TypeBuilder {
             }
             case N_DEREF: {
                 const char *bt;
-                if ((*ast::arena_node(ar, n)).text[0])
-                    return tmod_type(st->m, (*ast::arena_node(ar, n)).text, st->in_template);
-                t = self->type_of((*ast::arena_node(ar, n)).a, 0);
+                if (ar->node(n)->text[0])
+                    return tmod_type(st->m, ar->node(n)->text, st->in_template);
+                t = self->type_of(ar->node(n)->a, 0);
                 if (t <= 0) break;
                 bt = tmod_cspell(st->m, t);
                 if (tir::tmod_pools(st->m)->types[t - 1].free_param) return t;
@@ -712,41 +712,41 @@ impl TypeBuilderOps for ct_TypeBuilder {
             case N_MEMBER:
             case N_ARROW: {
                 const char *bt;
-                t = self->type_of((*ast::arena_node(ar, n)).a, 0);
+                t = self->type_of(ar->node(n)->a, 0);
                 if (t <= 0) break;
                 if (tir::tmod_pools(st->m)->types[t - 1].free_param) return t;
                 bt = tmod_cspell(st->m, t);
-                sp = self->member_type(bt, (*ast::arena_node(ar, n)).text2, k == N_ARROW);
+                sp = self->member_type(bt, ar->node(n)->text2, k == N_ARROW);
                 if (sp && sp[0]) return tmod_type(st->m, sp, st->in_template);
                 /* a field of a struct that is only forward-declared here: keep
                    the member's spelling unknown rather than inventing one */
                 break;
             }
             case N_CALL:
-                sp = self->call_ret((*ast::arena_node(ar, n)).text2);
+                sp = self->call_ret(ar->node(n)->text2);
                 if (sp && sp[0]) return tmod_type(st->m, sp, st->in_template);
-                if (aux == 2) return self->type_of((*ast::arena_node(ar, n)).b, hint);
-                sp = (*ast::arena_node(ar, n)).text;
+                if (aux == 2) return self->type_of(ar->node(n)->b, hint);
+                sp = ar->node(n)->text;
                 if (sp && sp[0]) return tmod_type(st->m, sp, st->in_template);
                 return hint > 0 ? hint : tmod_type(st->m, "void", 0);
             case N_MCALL: {
                 const char *tr;
                 int slot;
-                sp = (*ast::arena_node(ar, n)).text;
-                tr = self->trait_ret(sp, (*ast::arena_node(ar, n)).text2, &slot);
+                sp = ar->node(n)->text;
+                tr = self->trait_ret(sp, ar->node(n)->text2, &slot);
                 if (tr && tr[0]) return tmod_type(st->m, tr, st->in_template);
                 if (aux >= 9 && aux <= 11) {
                     const char *base;
                     const char *mr;
-                    base = (*ast::arena_node(ar, n)).text;
+                    base = ar->node(n)->text;
                     if (strncmp(base, "struct ", 7) == 0) base += 7;
-                    mr = semantics::tc_inst_method_ret_text(ty, base, (*ast::arena_node(ar, n)).text2);
+                    mr = semantics::tc_inst_method_ret_text(ty, base, ar->node(n)->text2);
                     if (mr && mr[0]) return tmod_type(st->m, mr, st->in_template);
                 }
                 return hint > 0 ? hint : tmod_type(st->m, "void", 0);
             }
             case N_OPT:
-                sp = (*ast::arena_node(ar, n)).text2;
+                sp = ar->node(n)->text2;
                 if (sp && sp[0]) return tmod_type(st->m, sp, st->in_template);
                 break;
             case N_CAST:
@@ -757,7 +757,7 @@ impl TypeBuilderOps for ct_TypeBuilder {
             case N_SLICE_GET:
             case N_INTO:
             case N_INTO_SELF:
-                sp = (*ast::arena_node(ar, n)).text;
+                sp = ar->node(n)->text;
                 if (sp && sp[0]) return tmod_type(st->m, sp, st->in_template);
                 break;
             case N_SIZEOF:
@@ -767,7 +767,7 @@ impl TypeBuilderOps for ct_TypeBuilder {
                 struct Closure *c;
                 int ci;
                 const char *params;
-                ci = (int)(*ast::arena_node(ar, n)).num;
+                ci = (int)ar->node(n)->num;
                 if (ci < 0 || ci >= symbols::sym_scope(sym)->nclosure) break;
                 c = &symbols::sym_scope(sym)->closures[ci];
                 params = "";
@@ -794,9 +794,9 @@ impl TypeBuilderOps for ct_TypeBuilder {
             }
             case N_NEWOBJ:
                 return tmod_type(st->m, source::ct_internf("struct %s *",
-                                 (*ast::arena_node(ar, n)).text2), st->in_template);
+                                 ar->node(n)->text2), st->in_template);
             case N_MATSEQ:
-                return self->type_of((*ast::arena_node(ar, n)).b, hint);
+                return self->type_of(ar->node(n)->b, hint);
             case N_RAW:
             case N_RAW_TEXT:
             case N_INIT_RANGE:
@@ -935,12 +935,12 @@ impl TypeBuilderOps for ct_TypeBuilder {
         int k, aux, t;
 
         ar = st->ctx->arena;
-        k = (*ast::arena_node(ar, n)).kind;
-        aux = (*ast::arena_node(ar, n)).aux;
-        if (k == N_ASSIGN && (*ast::arena_node(ar, n)).a >= 0) {
-            t = self->type_of((*ast::arena_node(ar, n)).a, 0);
+        k = ar->node(n)->kind;
+        aux = ar->node(n)->aux;
+        if (k == N_ASSIGN && ar->node(n)->a >= 0) {
+            t = self->type_of(ar->node(n)->a, 0);
             if (t > 0 && self->owns(tmod_cspell(st->m, t))) {
-                if (self->place_kind((*ast::arena_node(ar, (*ast::arena_node(ar, n)).b)).kind)) return OA_MOVE;
+                if (self->place_kind(ar->node(ar->node(n)->b)->kind)) return OA_MOVE;
                 if (tmod_cspell(st->m, t) && strstr(tmod_cspell(st->m, t), "String"))
                     return OA_RETAIN;
                 return OA_MOVE;
@@ -954,14 +954,14 @@ impl TypeBuilderOps for ct_TypeBuilder {
         if (k == N_RET && st->ret_type > 0 && self->owns(tmod_cspell(st->m, st->ret_type)))
             return OA_TRANSFER;
         if (k == N_CALL) {
-            name = (*ast::arena_node(ar, n)).text2;
+            name = ar->node(n)->text2;
             if (name && strstr(name, "_retain")) return OA_RETAIN;
             if (name && strstr(name, "_release")) return OA_RELEASE;
         }
-        if (k == N_DECL && (*ast::arena_node(ar, n)).a >= 0) {
+        if (k == N_DECL && ar->node(n)->a >= 0) {
             /* an `own` initialiser moves its allocation into the binding; the
                delete attribution later refines this to drop_at_exit */
-            t = self->type_of((*ast::arena_node(ar, n)).a, 0);
+            t = self->type_of(ar->node(n)->a, 0);
             if (t > 0 && self->owns(tmod_cspell(st->m, t))) return OA_MOVE;
         }
         return OA_NONE;
@@ -1209,14 +1209,14 @@ impl ExprTargetOps for ct_ExprBuilder {
         ar = st->ctx->arena;
         sym = st->ctx->sym;
         m = st->m;
-        aux = (*ast::arena_node(ar, n)).aux;
-        name = (*ast::arena_node(ar, n)).text2;
+        aux = ar->node(n)->aux;
+        name = ar->node(n)->text2;
         if (aux == 1) {
             /* `p(args)` through a function-pointer variable */
             return self->set_target(eid, RT_INDIRECT, types->type_of(n, 0), BI_NONE, name);
         }
         if (aux == 2) {
-            return self->set_target(eid, RT_INDIRECT, types->type_of((*ast::arena_node(ar, n)).b, 0),
+            return self->set_target(eid, RT_INDIRECT, types->type_of(ar->node(n)->b, 0),
                                  BI_NONE, name);
         }
         if (!name || !name[0])
@@ -1275,9 +1275,9 @@ impl ExprTargetOps for ct_ExprBuilder {
 
         ar = st->ctx->arena;
         sym = st->ctx->sym;
-        aux = (*ast::arena_node(ar, n)).aux;
-        method = (*ast::arena_node(ar, n)).text2;
-        trait = (*ast::arena_node(ar, n)).text;
+        aux = ar->node(n)->aux;
+        method = ar->node(n)->text2;
+        trait = ar->node(n)->text;
         if (aux == 5 || aux == 6 || aux == 12) {
             trait = types->trait_canon(trait);
             key = source::ct_internf("%s.%s", trait ? trait : "", method ? method : "");
@@ -1293,7 +1293,7 @@ impl ExprTargetOps for ct_ExprBuilder {
                suffix on the node; carry it so the LIR call prints the same symbol
                the AST emitter prints. */
             key = source::ct_internf("%s.%s%s", base, method ? method : "",
-                                           (*ast::arena_node(ar, n)).suffix ? (*ast::arena_node(ar, n)).suffix : "");
+                                           ar->node(n)->suffix ? ar->node(n)->suffix : "");
             if (!key) return -1;
             decl = st->find_decl(TD_FUNC, key);
             if (decl > 0) return self->set_target(eid, RT_DIRECT, decl, BI_NONE, key);
@@ -1310,9 +1310,9 @@ impl ExprTargetOps for ct_ExprBuilder {
         if (ti >= 0) {
             const char *vslot = method;
             slot = -1;
-            if ((*ast::arena_node(ar, n)).suffix && (*ast::arena_node(ar, n)).suffix[0]) {
+            if (ar->node(n)->suffix && ar->node(n)->suffix[0]) {
                 vslot = source::ct_internf("%s%s", method ? method : "",
-                                                  (*ast::arena_node(ar, n)).suffix);
+                                                  ar->node(n)->suffix);
                 if (!vslot) return -1;
             }
             if (types->trait_ret(trait, vslot, &slot) != (const char *)0 || slot >= 0) {
@@ -1346,17 +1346,17 @@ impl ExprTargetOps for ct_ExprBuilder {
 
         ar = st->ctx->arena;
         sym = st->ctx->sym;
-        vi = st->find_var((*ast::arena_node(ar, n)).text2);
+        vi = st->find_var(ar->node(n)->text2);
         if (vi > 0) return self->set_target(eid, RT_VAR, vi, BI_NONE, "");
         struct ParseCtx *w11_ctx_3 = symbols::sym_ctx(sym);
-        vi = w11_ctx_3->find_var((*ast::arena_node(ar, n)).text2);
+        vi = w11_ctx_3->find_var(ar->node(n)->text2);
         if (vi >= 0) {
         struct Scope *w11_scope_4 = symbols::sym_scope(sym);
             decl = st->find_decl(TD_GLOBAL, w11_scope_4->var_at(vi)->name);
             if (decl <= 0) decl = st->find_decl(TD_GLOBAL, w11_scope_4->var_at(vi)->cname);
             if (decl > 0) return self->set_target(eid, RT_DIRECT, decl, BI_NONE, "");
             return self->set_target(eid, RT_BUILTIN, 0, BI_EXTERNAL,
-                                 (*ast::arena_node(ar, n)).text2);
+                                 ar->node(n)->text2);
         }
         return self->set_target(eid, RT_NONE, 0, BI_NONE, "");
     }
@@ -1369,7 +1369,7 @@ impl ExprTargetOps for ct_ExprBuilder {
         const char *sp;
 
         ar = st->ctx->arena;
-        k = (*ast::arena_node(ar, n)).kind;
+        k = ar->node(n)->kind;
         switch (k) {
             case N_CALL:
                 return self->target_call(eid, n);
@@ -1378,13 +1378,13 @@ impl ExprTargetOps for ct_ExprBuilder {
             case N_VAR:
                 return self->target_var(eid, n);
             case N_ADTCTOR:
-                sp = (*ast::arena_node(ar, n)).text;
+                sp = ar->node(n)->text;
                 return self->set_target(eid, RT_BUILTIN, 0, BI_ADT_CTOR, sp);
             case N_NEWOBJ:
-                decl = st->find_decl(TD_STRUCT, (*ast::arena_node(ar, n)).text2);
+                decl = st->find_decl(TD_STRUCT, ar->node(n)->text2);
                 if (decl > 0) return self->set_target(eid, RT_DIRECT, decl, BI_NONE, "");
                 return self->set_target(eid, RT_BUILTIN, 0, BI_EXTERNAL,
-                                     (*ast::arena_node(ar, n)).text2);
+                                     ar->node(n)->text2);
             default:
                 return 0;
         }
@@ -1412,46 +1412,46 @@ impl ExprBuilderOps for ct_ExprBuilder {
         struct Arena *ar0 = st->ctx->arena;
         /* `sizeof(type)` / `alignof(type)` carries the spelling, not an operand:
            the node's child slot is not a node index in that form. */
-        if ((*ast::arena_node(ar0, n)).kind == N_SIZEOF) {
-            if ((*ast::arena_node(ar0, n)).aux != 0 && (*ast::arena_node(ar0, n)).text
-                && (*ast::arena_node(ar0, n)).text[0])
+        if (ar0->node(n)->kind == N_SIZEOF) {
+            if (ar0->node(n)->aux != 0 && ar0->node(n)->text
+                && ar0->node(n)->text[0])
                 return 0;   /* sizeof(type): the spelling, not an operand */
-            self->expr_kid(eid, self->expr((*ast::arena_node(ar0, n)).a, 0));
+            self->expr_kid(eid, self->expr(ar0->node(n)->a, 0));
             return 0;
         }
-        if ((*ast::arena_node(ar0, n)).kind == N_OFFSETOF)
+        if (ar0->node(n)->kind == N_OFFSETOF)
             return 0;
-        if ((*ast::arena_node(ar0, n)).kind == N_INIT_RANGE) {
-            self->expr_kid(eid, self->expr((*ast::arena_node(ar0, n)).a, 0));
+        if (ar0->node(n)->kind == N_INIT_RANGE) {
+            self->expr_kid(eid, self->expr(ar0->node(n)->a, 0));
             return 0;
         }
-        if ((*ast::arena_node(ar0, n)).kind == N_INIT_BRACE) {
+        if (ar0->node(n)->kind == N_INIT_BRACE) {
             int c1;
-            for (c1 = (*ast::arena_node(ar0, n)).a; c1 >= 0; c1 = (*ast::arena_node(ar0, c1)).next)
+            for (c1 = ar0->node(n)->a; c1 >= 0; c1 = ar0->node(c1)->next)
                 self->expr_kid(eid, self->expr(c1, 0));
             return 0;
         }
-        if ((*ast::arena_node(ar0, n)).kind == N_INIT_MBRACE) {
+        if (ar0->node(n)->kind == N_INIT_MBRACE) {
             int c1;
-            for (c1 = (*ast::arena_node(ar0, n)).a; c1 >= 0; c1 = (*ast::arena_node(ar0, c1)).next) {
-                self->expr_kid(eid, self->expr((*ast::arena_node(ar0, c1)).a, 0));
-                self->expr_kid(eid, self->expr((*ast::arena_node(ar0, c1)).b, 0));
+            for (c1 = ar0->node(n)->a; c1 >= 0; c1 = ar0->node(c1)->next) {
+                self->expr_kid(eid, self->expr(ar0->node(c1)->a, 0));
+                self->expr_kid(eid, self->expr(ar0->node(c1)->b, 0));
             }
             return 0;
         }
         /* A method call's arguments are a sibling chain rooted at `b` (the
            receiver is `a`); the generic four-slot walk would keep only the first
            actual. */
-        if ((*ast::arena_node(ar0, n)).kind == N_ADTCTOR) {
+        if (ar0->node(n)->kind == N_ADTCTOR) {
             int c1;
-            for (c1 = (*ast::arena_node(ar0, n)).a; c1 >= 0; c1 = (*ast::arena_node(ar0, c1)).next)
+            for (c1 = ar0->node(n)->a; c1 >= 0; c1 = ar0->node(c1)->next)
                 self->expr_kid(eid, self->expr(c1, 0));
             return 0;
         }
-        if ((*ast::arena_node(ar0, n)).kind == N_MCALL) {
+        if (ar0->node(n)->kind == N_MCALL) {
             int c0;
-            self->expr_kid(eid, self->expr((*ast::arena_node(ar0, n)).a, 0));
-            for (c0 = (*ast::arena_node(ar0, n)).b; c0 >= 0; c0 = (*ast::arena_node(ar0, c0)).next)
+            self->expr_kid(eid, self->expr(ar0->node(n)->a, 0));
+            for (c0 = ar0->node(n)->b; c0 >= 0; c0 = ar0->node(c0)->next)
                 self->expr_kid(eid, self->expr(c0, 0));
             return 0;
         }
@@ -1459,7 +1459,7 @@ impl ExprBuilderOps for ct_ExprBuilder {
         int k, c, t;
 
         ar = st->ctx->arena;
-        k = (*ast::arena_node(ar, n)).kind;
+        k = ar->node(n)->kind;
         switch (k) {
             case N_RAW:
             case N_RAW_TEXT:
@@ -1473,8 +1473,8 @@ impl ExprBuilderOps for ct_ExprBuilder {
             case N_INTO:
                 /* receiver, then every spliced statement (the parser keeps them
                    as a sibling chain, not as one block) */
-                self->expr_kid(eid, self->expr((*ast::arena_node(ar, n)).a, 0));
-                for (c = (*ast::arena_node(ar, n)).b; c >= 0; c = (*ast::arena_node(ar, c)).next) {
+                self->expr_kid(eid, self->expr(ar->node(n)->a, 0));
+                for (c = ar->node(n)->b; c >= 0; c = ar->node(c)->next) {
                     t = stmts->stmt(c);
                     if (t > 0) tmod_expr_add_kid(st->m, eid, t);
                 }
@@ -1482,54 +1482,54 @@ impl ExprBuilderOps for ct_ExprBuilder {
             case N_INTO_SELF:
                 return 0;
             case N_CLOSURE:
-                t = stmts->stmt((*ast::arena_node(ar, n)).a);
+                t = stmts->stmt(ar->node(n)->a);
                 if (t > 0) tmod_expr_add_kid(st->m, eid, t);
                 return 0;
             case N_MATCH: {
                 /* subject, then one TS_ARM per arm */
-                self->expr_kid(eid, self->expr((*ast::arena_node(ar, n)).a, 0));
-                for (c = (*ast::arena_node(ar, n)).b; c >= 0; c = (*ast::arena_node(ar, c)).next)
+                self->expr_kid(eid, self->expr(ar->node(n)->a, 0));
+                for (c = ar->node(n)->b; c >= 0; c = ar->node(c)->next)
                     tmod_expr_add_kid(st->m, eid, stmts->stmt(c));
                 return 0;
             }
             case N_OPT:
-                self->expr_kid(eid, self->expr((*ast::arena_node(ar, n)).a, 0));
-                self->expr_kid(eid, self->expr((*ast::arena_node(ar, n)).b, 0));
+                self->expr_kid(eid, self->expr(ar->node(n)->a, 0));
+                self->expr_kid(eid, self->expr(ar->node(n)->b, 0));
                 return 0;
             case N_MATSEQ:
-                for (c = (*ast::arena_node(ar, n)).a; c >= 0; c = (*ast::arena_node(ar, c)).next) {
-                    self->expr_kid(eid, self->expr((*ast::arena_node(ar, c)).b, 0));
-                    self->expr_kid(eid, self->expr((*ast::arena_node(ar, c)).a, 0));
+                for (c = ar->node(n)->a; c >= 0; c = ar->node(c)->next) {
+                    self->expr_kid(eid, self->expr(ar->node(c)->b, 0));
+                    self->expr_kid(eid, self->expr(ar->node(c)->a, 0));
                 }
-                self->expr_kid(eid, self->expr((*ast::arena_node(ar, n)).b, 0));
+                self->expr_kid(eid, self->expr(ar->node(n)->b, 0));
                 return 0;
             case N_INIT_RANGE:
             case N_INIT_BRACE:
             case N_INIT_MBRACE:
-                for (c = (*ast::arena_node(ar, n)).a; c >= 0; c = (*ast::arena_node(ar, c)).next)
+                for (c = ar->node(n)->a; c >= 0; c = ar->node(c)->next)
                     self->expr_kid(eid, self->expr(c, 0));
                 return 0;
             case N_CALL:
                 /* S1b-S2: the arguments are the `a` chain, in source order. Before
                    this, only the first argument reached TIR, which is not enough
                    for a lowering that prints the call. The callee is `text`. */
-                if ((*ast::arena_node(ar, n)).aux == 2 && (*ast::arena_node(ar, n)).b >= 0)
-                    self->expr_kid(eid, self->expr((*ast::arena_node(ar, n)).b, 0));
-                for (c = (*ast::arena_node(ar, n)).a; c >= 0; c = (*ast::arena_node(ar, c)).next)
+                if (ar->node(n)->aux == 2 && ar->node(n)->b >= 0)
+                    self->expr_kid(eid, self->expr(ar->node(n)->b, 0));
+                for (c = ar->node(n)->a; c >= 0; c = ar->node(c)->next)
                     self->expr_kid(eid, self->expr(c, 0));
                 return 0;
             case N_INIT_ITEM:
-                self->expr_kid(eid, self->expr((*ast::arena_node(ar, n)).a, 0));
-                self->expr_kid(eid, self->expr((*ast::arena_node(ar, n)).b, 0));
+                self->expr_kid(eid, self->expr(ar->node(n)->a, 0));
+                self->expr_kid(eid, self->expr(ar->node(n)->b, 0));
                 return 0;
             default:
                 break;
         }
         /* Generic expression: the four child slots, in source order. */
-        self->expr_kid(eid, self->expr((*ast::arena_node(ar, n)).a, 0));
-        self->expr_kid(eid, self->expr((*ast::arena_node(ar, n)).b, 0));
-        self->expr_kid(eid, self->expr((*ast::arena_node(ar, n)).c, 0));
-        self->expr_kid(eid, self->expr((*ast::arena_node(ar, n)).d, 0));
+        self->expr_kid(eid, self->expr(ar->node(n)->a, 0));
+        self->expr_kid(eid, self->expr(ar->node(n)->b, 0));
+        self->expr_kid(eid, self->expr(ar->node(n)->c, 0));
+        self->expr_kid(eid, self->expr(ar->node(n)->d, 0));
         return 0;
     }
 
@@ -1544,26 +1544,26 @@ impl ExprBuilderOps for ct_ExprBuilder {
         if (n < 0) return 0;
         ar = st->ctx->arena;
         m = st->m;
-        k = (*ast::arena_node(ar, n)).kind;
+        k = ar->node(n)->kind;
         if (getenv("CT_TIR_DEBUG") && k == 36)
             fprintf(stderr, "tir: raw sizeof node=%d a=%d aux=%d text='%s' text2='%s'\n",
-                    n, (*ast::arena_node(ar, n)).a, (*ast::arena_node(ar, n)).aux,
-                    (*ast::arena_node(ar, n)).text ? (*ast::arena_node(ar, n)).text : "",
-                    (*ast::arena_node(ar, n)).text2 ? (*ast::arena_node(ar, n)).text2 : "");
+                    n, ar->node(n)->a, ar->node(n)->aux,
+                    ar->node(n)->text ? ar->node(n)->text : "",
+                    ar->node(n)->text2 ? ar->node(n)->text2 : "");
         tk = types->expr_kind(k);
         if (k == N_VAR) {
             struct Symbols *sym;
             sym = st->ctx->sym;
             struct ParseCtx *w11_ctx_6 = symbols::sym_ctx(sym);
-            if (st->find_var((*ast::arena_node(ar, n)).text2) <= 0
-                && w11_ctx_6->find_var((*ast::arena_node(ar, n)).text2) >= 0)
+            if (st->find_var(ar->node(n)->text2) <= 0
+                && w11_ctx_6->find_var(ar->node(n)->text2) >= 0)
                 tk = TK_NAME_GLOBAL;
         }
         /* a call to a C/built-in symbol rather than a declared function reads as
            an intrinsic, not as a user call */
-        if (k == N_CALL && (*ast::arena_node(ar, n)).a >= 0) {
+        if (k == N_CALL && ar->node(n)->a >= 0) {
             const char *nm;
-            nm = (*ast::arena_node(ar, n)).text2;
+            nm = ar->node(n)->text2;
             struct FnRegistry *w11_fns_9 = symbols::sym_fns(st->ctx->sym);
             if (nm && nm[0] && w11_fns_9->find_func(nm) < 0
                 && types->intrinsic_class(nm) != BI_EXTERNAL)
@@ -1585,124 +1585,124 @@ impl ExprBuilderOps for ct_ExprBuilder {
            never has to re-read the node pool for it. */
         switch (k) {
             case N_NUM:
-                tir::tmod_pools(m)->exprs[eid - 1].num = (*ast::arena_node(ar, n)).num;
-                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text);
+                tir::tmod_pools(m)->exprs[eid - 1].num = ar->node(n)->num;
+                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text);
                 tir::tmod_pools(m)->exprs[eid - 1].op = 1;   /* integer literal */
                 break;
             case N_FNUM:
-                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text);
+                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text);
                 tir::tmod_pools(m)->exprs[eid - 1].op = 2;   /* floating literal */
                 break;
             case N_STR:
-                tir::tmod_pools(m)->exprs[eid - 1].text = ast::strpool_at( (*ast::arena_node(ar, n)).num);
+                tir::tmod_pools(m)->exprs[eid - 1].text = ast::strpool_at( ar->node(n)->num);
                 /* 0 plain, 1 bound to `String`, 2 bound to `Str` (PH-80); the
                    node index names the static block a `String` literal uses. */
-                tir::tmod_pools(m)->exprs[eid - 1].op = (*ast::arena_node(ar, n)).aux;
+                tir::tmod_pools(m)->exprs[eid - 1].op = ar->node(n)->aux;
                 tir::tmod_pools(m)->exprs[eid - 1].num = n;
                 break;
             case N_VAR:
-                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text2);
+                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text2);
                 /* a namespaced global's emitted symbol lives in `text3` */
                 tir::tmod_pools(m)->exprs[eid - 1].member =
-                    source::ct_intern((*ast::arena_node(ar, n)).text3
-                                                 ? (*ast::arena_node(ar, n)).text3 : "");
+                    source::ct_intern(ar->node(n)->text3
+                                                 ? ar->node(n)->text3 : "");
                 break;
             case N_MEMBER:
-                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text2);
+                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text2);
                 tir::tmod_pools(m)->exprs[eid - 1].op = 1;   /* `.` */
                 break;
             case N_ARROW:
-                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text2);
+                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text2);
                 tir::tmod_pools(m)->exprs[eid - 1].op = 2;   /* `->` */
                 break;
             case N_CAST:
-                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text);
+                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text);
                 break;
             case N_SIZEOF:
             case N_VAARG:
             case N_COMPOUND:
-                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text);
-                tir::tmod_pools(m)->exprs[eid - 1].op = (*ast::arena_node(ar, n)).aux;
+                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text);
+                tir::tmod_pools(m)->exprs[eid - 1].op = ar->node(n)->aux;
                 break;
             case N_RAW:
             case N_RAW_TEXT:
                 /* a raw spelling is either inline (`text`) or pooled (`aux` names
                    `num`); the lowering copies the C the emitter would print */
-                tir::tmod_pools(m)->exprs[eid - 1].text = (*ast::arena_node(ar, n)).aux
-                    ? source::ct_intern(ast::strpool_at( (int)(*ast::arena_node(ar, n)).num))
-                    : source::ct_intern((*ast::arena_node(ar, n)).text);
+                tir::tmod_pools(m)->exprs[eid - 1].text = ar->node(n)->aux
+                    ? source::ct_intern(ast::strpool_at( (int)ar->node(n)->num))
+                    : source::ct_intern(ar->node(n)->text);
                 break;
             case N_OFFSETOF:
-                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text);
-                tir::tmod_pools(m)->exprs[eid - 1].target_key = source::ct_intern((*ast::arena_node(ar, n)).text2);
+                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text);
+                tir::tmod_pools(m)->exprs[eid - 1].target_key = source::ct_intern(ar->node(n)->text2);
                 tir::tmod_pools(m)->exprs[eid - 1].op = 5;
                 break;
             case N_CALL:
-                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text2);
+                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text2);
                 /* 1 plain, 2 function pointer, 3 callee expression, 4 other */
-                tir::tmod_pools(m)->exprs[eid - 1].op = (*ast::arena_node(ar, n)).aux == 0 ? 1
-                                     : ((*ast::arena_node(ar, n)).aux == 1 ? 2
-                                        : ((*ast::arena_node(ar, n)).aux == 2 ? 3 : 4));
+                tir::tmod_pools(m)->exprs[eid - 1].op = ar->node(n)->aux == 0 ? 1
+                                     : (ar->node(n)->aux == 1 ? 2
+                                        : (ar->node(n)->aux == 2 ? 3 : 4));
                 break;
             case N_MCALL:
                 /* D-034 (I2): an interface subscript resolved a slot; a unique
                    trait name (the normal case) is still just `text2`. */
-                if ((*ast::arena_node(ar, n)).suffix && (*ast::arena_node(ar, n)).suffix[0])
+                if (ar->node(n)->suffix && ar->node(n)->suffix[0])
                     tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_internf(
-                        "%s%s", (*ast::arena_node(ar, n)).text2 ? (*ast::arena_node(ar, n)).text2 : "",
-                        (*ast::arena_node(ar, n)).suffix);
+                        "%s%s", ar->node(n)->text2 ? ar->node(n)->text2 : "",
+                        ar->node(n)->suffix);
                 else
-                    tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text2);
+                    tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text2);
                 tir::tmod_pools(m)->exprs[eid - 1].op = 2;   /* method call */
                 /* the dispatch form: 0 struct value, 2 pointer, 3 iface value,
                    4 iface pointer; recipes use 5/6/12 and are not this path */
-                tir::tmod_pools(m)->exprs[eid - 1].aux = (*ast::arena_node(ar, n)).aux;
+                tir::tmod_pools(m)->exprs[eid - 1].aux = ar->node(n)->aux;
                 break;
             case N_ADTCTOR:
                 /* `text` is the ADT tag, `num` the variant index; the variant's
                    union member and field names come from the TIR ADT table. */
-                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text);
-                tir::tmod_pools(m)->exprs[eid - 1].num = (*ast::arena_node(ar, n)).num;
+                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text);
+                tir::tmod_pools(m)->exprs[eid - 1].num = ar->node(n)->num;
                 break;
             case N_SLICE_INDEX:
             case N_SLICE_RANGE:
             case N_SLICE_GET:
                 /* 0 index, 1 range, 2 get; `aux` carries the range's view form
                    (1 array, 2 slice, 3 whole array). */
-                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text);
+                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text);
                 tir::tmod_pools(m)->exprs[eid - 1].op = k == N_SLICE_INDEX ? 0
                                      : (k == N_SLICE_RANGE ? 1 : 2);
-                tir::tmod_pools(m)->exprs[eid - 1].aux = (*ast::arena_node(ar, n)).aux;
+                tir::tmod_pools(m)->exprs[eid - 1].aux = ar->node(n)->aux;
                 break;
             case N_INIT_RANGE:
             case N_INIT_BRACE:
             case N_INIT_MBRACE:
-                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text);
+                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text);
                 tir::tmod_pools(m)->exprs[eid - 1].target_key =
-                    source::ct_intern((*ast::arena_node(ar, n)).text2);
-                tir::tmod_pools(m)->exprs[eid - 1].num = (*ast::arena_node(ar, n)).num;
-                tir::tmod_pools(m)->exprs[eid - 1].aux = (*ast::arena_node(ar, n)).aux;
+                    source::ct_intern(ar->node(n)->text2);
+                tir::tmod_pools(m)->exprs[eid - 1].num = ar->node(n)->num;
+                tir::tmod_pools(m)->exprs[eid - 1].aux = ar->node(n)->aux;
                 break;
             case N_BOX:
-                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text);
+                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text);
                 tir::tmod_pools(m)->exprs[eid - 1].member =
-                    source::ct_intern((*ast::arena_node(ar, n)).text2);
-                tir::tmod_pools(m)->exprs[eid - 1].aux = (*ast::arena_node(ar, n)).aux;
+                    source::ct_intern(ar->node(n)->text2);
+                tir::tmod_pools(m)->exprs[eid - 1].aux = ar->node(n)->aux;
                 break;
             case N_NEWOBJ:
-                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text2);
+                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text2);
                 tir::tmod_pools(m)->exprs[eid - 1].member =
-                    source::ct_intern((*ast::arena_node(ar, n)).text);
+                    source::ct_intern(ar->node(n)->text);
                 break;
             case N_INTO:
-                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text);
-                tir::tmod_pools(m)->exprs[eid - 1].aux = (*ast::arena_node(ar, n)).aux;
+                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text);
+                tir::tmod_pools(m)->exprs[eid - 1].aux = ar->node(n)->aux;
                 /* the AST node index: an INTO_SELF records its owner that way */
                 tir::tmod_pools(m)->exprs[eid - 1].num = n;
                 break;
             case N_INTO_SELF:
-                tir::tmod_pools(m)->exprs[eid - 1].num = (*ast::arena_node(ar, n)).num;
-                tir::tmod_pools(m)->exprs[eid - 1].aux = (*ast::arena_node(ar, n)).aux;
+                tir::tmod_pools(m)->exprs[eid - 1].num = ar->node(n)->num;
+                tir::tmod_pools(m)->exprs[eid - 1].aux = ar->node(n)->aux;
                 break;
             case N_CLOSURE: {
                 /* The environment initialiser: the capture names in order, or `0`
@@ -1711,7 +1711,7 @@ impl ExprBuilderOps for ct_ExprBuilder {
                    generated C, so the LIR only ever prints a top-level literal. */
                 struct Closure *cl;
                 struct Symbols *csym = st->ctx->sym;
-                int ci = (int)(*ast::arena_node(ar, n)).num;
+                int ci = (int)ar->node(n)->num;
                 char buf[2048];
                 int bn = 0, q;
                 if (ci >= 0 && ci < symbols::sym_scope(csym)->nclosure) {
@@ -1739,32 +1739,32 @@ impl ExprBuilderOps for ct_ExprBuilder {
                 }
                 buf[bn] = 0;
                 tir::tmod_pools(m)->exprs[eid - 1].num = ci;
-                tir::tmod_pools(m)->exprs[eid - 1].aux = (*ast::arena_node(ar, n)).aux;
+                tir::tmod_pools(m)->exprs[eid - 1].aux = ar->node(n)->aux;
                 tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(buf);
                 break;
             }
             case N_MATCH:
                 /* `text` is the ADT tag, `text2` the result type (expression
                    form), `aux` the pointer-subject flag. */
-                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text);
-                tir::tmod_pools(m)->exprs[eid - 1].member = source::ct_intern((*ast::arena_node(ar, n)).text2);
-                tir::tmod_pools(m)->exprs[eid - 1].aux = (*ast::arena_node(ar, n)).aux;
+                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text);
+                tir::tmod_pools(m)->exprs[eid - 1].member = source::ct_intern(ar->node(n)->text2);
+                tir::tmod_pools(m)->exprs[eid - 1].aux = ar->node(n)->aux;
                 break;
             case N_TRY:
                 /* the parser stamped the operand's Result spelling */
-                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text);
+                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text);
                 tir::tmod_pools(m)->exprs[eid - 1].num = n;
                 break;
             case N_OPT:
-                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text);
-                tir::tmod_pools(m)->exprs[eid - 1].aux = (*ast::arena_node(ar, n)).aux;
+                tir::tmod_pools(m)->exprs[eid - 1].text = source::ct_intern(ar->node(n)->text);
+                tir::tmod_pools(m)->exprs[eid - 1].aux = ar->node(n)->aux;
                 break;
             case N_BIN:
             case N_UNARY:
             case N_ASSIGN:
             case N_POST:
             case N_PRE:
-                tir::tmod_pools(m)->exprs[eid - 1].op = (*ast::arena_node(ar, n)).aux;
+                tir::tmod_pools(m)->exprs[eid - 1].op = ar->node(n)->aux;
                 break;
             default:
                 break;
@@ -1798,12 +1798,12 @@ impl StmtDeclOps for ct_StmtBuilder {
 
         ar = st->ctx->arena;
         m = st->m;
-        name = (*ast::arena_node(ar, n)).text2;
+        name = ar->node(n)->text2;
         if (!name || !name[0]) return 0;
         if (is_self) {
             spelling = tmod_cspell(m, st->self_type);
         } else {
-            spelling = (*ast::arena_node(ar, n)).text;
+            spelling = ar->node(n)->text;
         }
         tyid = tmod_type(m, spelling, st->in_template);
         ownk = OA_NONE;
@@ -1812,20 +1812,20 @@ impl StmtDeclOps for ct_StmtBuilder {
         /* A parameter's aux 2/3 is `ref` / `out`; a local's aux 3 is the
            `__attribute__((unused))` marker (a match binding), never a ref. */
         tir::tmod_body(m)->vars[vid - 1].is_ref = is_param
-            ? (((*ast::arena_node(ar, n)).aux == 2 || (*ast::arena_node(ar, n)).aux == 3) ? 1 : 0)
-            : ((*ast::arena_node(ar, n)).aux == 2 ? 1 : 0);
-        tir::tmod_body(m)->vars[vid - 1].dims = source::ct_intern((*ast::arena_node(ar, n)).text3);
+            ? ((ar->node(n)->aux == 2 || ar->node(n)->aux == 3) ? 1 : 0)
+            : (ar->node(n)->aux == 2 ? 1 : 0);
+        tir::tmod_body(m)->vars[vid - 1].dims = source::ct_intern(ar->node(n)->text3);
         tir::tmod_body(m)->vars[vid - 1].spelling = source::ct_intern(spelling);
-        tir::tmod_body(m)->vars[vid - 1].is_static = (*ast::arena_node(ar, n)).aux == 1 ? 1 : 0;
+        tir::tmod_body(m)->vars[vid - 1].is_static = ar->node(n)->aux == 1 ? 1 : 0;
         tir::tmod_body(m)->vars[vid - 1].is_unused =
-            (!is_param && (*ast::arena_node(ar, n)).aux == 3) ? 1 : 0;
+            (!is_param && ar->node(n)->aux == 3) ? 1 : 0;
         /* PH-80 SH-102 / D-013: the parser marked the declaration's initialiser as
            a borrowed view (`sflags` bit 2); the lowerer must not own it. */
-        tir::tmod_body(m)->vars[vid - 1].is_borrow = ((*ast::arena_node(ar, n)).sflags & 2) ? 1 : 0;
-        tir::tmod_body(m)->vars[vid - 1].has_attr = (*ast::arena_node(ar, n)).attr >= 0 ? 1 : 0;
-        tir::tmod_body(m)->vars[vid - 1].attr = (*ast::arena_node(ar, n)).attr >= 0
+        tir::tmod_body(m)->vars[vid - 1].is_borrow = (ar->node(n)->sflags & 2) ? 1 : 0;
+        tir::tmod_body(m)->vars[vid - 1].has_attr = ar->node(n)->attr >= 0 ? 1 : 0;
+        tir::tmod_body(m)->vars[vid - 1].attr = ar->node(n)->attr >= 0
                                    ? source::ct_intern(
-                                         ast::strpool_at( (*ast::arena_node(ar, n)).attr))
+                                         ast::strpool_at( ar->node(n)->attr))
                                    : "";
         if (st->func_decl > 0 && st->scope > 0)
             tir::tmod_body(m)->vars[vid - 1].decl_stmt = 0;
@@ -1846,19 +1846,19 @@ impl StmtDeclOps for ct_StmtBuilder {
         if (outvid) *outvid = 0;
         ar = st->ctx->arena;
         m = st->m;
-        if ((*ast::arena_node(ar, n)).kind != N_DELETE) return 0;
-        target = (*ast::arena_node(ar, n)).a;
-        if (target < 0 || (*ast::arena_node(ar, target)).kind != N_VAR) return 0;
-        name = (*ast::arena_node(ar, target)).text2;
+        if (ar->node(n)->kind != N_DELETE) return 0;
+        target = ar->node(n)->a;
+        if (target < 0 || ar->node(target)->kind != N_VAR) return 0;
+        name = ar->node(target)->text2;
         vid = st->find_var(name);
         if (vid <= 0) return 0;
         vi = vid - 1;
         ds = tir::tmod_body(m)->vars[vi].decl_stmt;
         if (ds <= 0 || ds > tir::tmod_pools(m)->nstmts) return 0;
         /* parser-generated: the AutoDrop copy carries the declaration's line */
-        if (tir::tmod_pools(m)->stmts[ds - 1].span.line != (*ast::arena_node(ar, n)).line) return 0;
+        if (tir::tmod_pools(m)->stmts[ds - 1].span.line != ar->node(n)->line) return 0;
         if (outvid) *outvid = vid;
-        return (*ast::arena_node(ar, n)).aux == 1 ? CL_HANDBACK : CL_DROP;
+        return ar->node(n)->aux == 1 ? CL_HANDBACK : CL_DROP;
     }
 
     /* One `N_DECL` (or the head of an `N_DECLS` chain) as a TS_DECL. */
@@ -1878,9 +1878,9 @@ impl StmtDeclOps for ct_StmtBuilder {
         if (vid < 0) return -1;
         tir::tmod_pools(m)->stmts[sid - 1].aux = vid;
         if (vid > 0) tir::tmod_body(m)->vars[vid - 1].decl_stmt = sid;
-        init = (*ast::arena_node(ar, n)).a;
+        init = ar->node(n)->a;
         if (init >= 0) {
-            t = tmod_type(m, (*ast::arena_node(ar, n)).text, st->in_template);
+            t = tmod_type(m, ar->node(n)->text, st->in_template);
             if (t <= 0) t = 0;
             tmod_stmt_add_kid(m, sid, exprs->expr(init, t));
         }
@@ -1896,7 +1896,7 @@ impl StmtDeclOps for ct_StmtBuilder {
         ar = st->ctx->arena;
         sid = tmod_new_stmt(st->m, TS_DECLS, st->file, source::pos_new(st->line(n), st->col(n)), st->scope);
         if (sid < 0) return -1;
-        for (c = (*ast::arena_node(ar, n)).a; c >= 0; c = (*ast::arena_node(ar, c)).next) {
+        for (c = ar->node(n)->a; c >= 0; c = ar->node(c)->next) {
             sub = self->stmt_decl(c);
             if (sub < 0) return -1;
             if (sub > 0) tmod_stmt_add_kid(st->m, sid, sub);
@@ -1912,8 +1912,8 @@ impl StmtDeclOps for ct_StmtBuilder {
         int kind, body;
 
         ar = st->ctx->arena;
-        kind = (*ast::arena_node(ar, n)).aux == 1 ? CL_ERRDEFER : CL_DEFER;
-        body = self->stmt((*ast::arena_node(ar, n)).a);
+        kind = ar->node(n)->aux == 1 ? CL_ERRDEFER : CL_DEFER;
+        body = self->stmt(ar->node(n)->a);
         if (body < 0) return -1;
         if (tmod_scope_add_cleanup(st->m, st->scope, kind, body,
                                    kind == CL_ERRDEFER ? 1 : 0,
@@ -1933,14 +1933,14 @@ impl StmtDeclOps for ct_StmtBuilder {
 
         ar = st->ctx->arena;
         m = st->m;
-        for (c = (*ast::arena_node(ar, arm)).a; c >= 0; c = (*ast::arena_node(ar, c)).next) {
-            decl = (*ast::arena_node(ar, c)).a;
+        for (c = ar->node(arm)->a; c >= 0; c = ar->node(c)->next) {
+            decl = ar->node(c)->a;
             if (decl < 0) continue;
             vid = self->declare(decl, 0, 0);
             if (vid < 0) return -1;
-            if ((*ast::arena_node(ar, c)).b >= 0) {
-                t = tmod_type(m, (*ast::arena_node(ar, decl)).text, st->in_template);
-                exprs->expr((*ast::arena_node(ar, c)).b, t);
+            if (ar->node(c)->b >= 0) {
+                t = tmod_type(m, ar->node(decl)->text, st->in_template);
+                exprs->expr(ar->node(c)->b, t);
             }
         }
         return 0;
@@ -1962,7 +1962,7 @@ impl StmtBuilderOps for ct_StmtBuilder {
         if (n < 0) return 0;
         ar = st->ctx->arena;
         m = st->m;
-        k = (*ast::arena_node(ar, n)).kind;
+        k = ar->node(n)->kind;
         switch (k) {
             case N_DEFER:
                 return self->stmt_defer(n);
@@ -1978,8 +1978,8 @@ impl StmtBuilderOps for ct_StmtBuilder {
             case N_EXPR:
                 sid = tmod_new_stmt(m, TS_EXPR, st->file, source::pos_new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
-                if ((*ast::arena_node(ar, n)).a >= 0)
-                    tmod_stmt_add_kid(m, sid, exprs->expr((*ast::arena_node(ar, n)).a, 0));
+                if (ar->node(n)->a >= 0)
+                    tmod_stmt_add_kid(m, sid, exprs->expr(ar->node(n)->a, 0));
                 return sid;
             /* S1b-S2: an assignment / ++ / -- statement is its own node kind; the
                emitter routes all three through the expression-statement writer. */
@@ -1990,41 +1990,41 @@ impl StmtBuilderOps for ct_StmtBuilder {
                 if (sid < 0) return -1;
                 /* D-013: a borrowed right-hand side leaves the destination owning
                    nothing (the emitter reads sflags bit 2 the same way). */
-                tir::tmod_pools(m)->stmts[sid - 1].is_borrow = ((*ast::arena_node(ar, n)).sflags & 2) ? 1 : 0;
+                tir::tmod_pools(m)->stmts[sid - 1].is_borrow = (ar->node(n)->sflags & 2) ? 1 : 0;
                 tmod_stmt_add_kid(m, sid, exprs->expr(n, 0));
                 return sid;
             case N_RET:
                 sid = tmod_new_stmt(m, TS_RET, st->file, source::pos_new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
-                tir::tmod_pools(m)->stmts[sid - 1].aux = (*ast::arena_node(ar, n)).aux;
-                tir::tmod_pools(m)->stmts[sid - 1].err_edge = (*ast::arena_node(ar, n)).text2[0] ? 1 : 0;
-                tir::tmod_pools(m)->stmts[sid - 1].is_borrow = ((*ast::arena_node(ar, n)).sflags & 2) ? 1 : 0;
-                if ((*ast::arena_node(ar, n)).b >= 0) {
-                    for (c = (*ast::arena_node(ar, n)).b; c >= 0; c = (*ast::arena_node(ar, c)).next) {
+                tir::tmod_pools(m)->stmts[sid - 1].aux = ar->node(n)->aux;
+                tir::tmod_pools(m)->stmts[sid - 1].err_edge = ar->node(n)->text2[0] ? 1 : 0;
+                tir::tmod_pools(m)->stmts[sid - 1].is_borrow = (ar->node(n)->sflags & 2) ? 1 : 0;
+                if (ar->node(n)->b >= 0) {
+                    for (c = ar->node(n)->b; c >= 0; c = ar->node(c)->next) {
                         t = self->stmt(c);
                         if (t > 0) tmod_stmt_add_kid(m, sid, t);
                     }
                 }
-                if ((*ast::arena_node(ar, n)).a >= 0)
-                    tmod_stmt_add_kid(m, sid, exprs->expr((*ast::arena_node(ar, n)).a, st->ret_type));
+                if (ar->node(n)->a >= 0)
+                    tmod_stmt_add_kid(m, sid, exprs->expr(ar->node(n)->a, st->ret_type));
                 return sid;
                     case N_IF:
                 return self->stmt_if(n);
             case N_WHILE:
                 sid = tmod_new_stmt(m, TS_WHILE, st->file, source::pos_new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
-                tmod_stmt_add_kid(m, sid, exprs->expr((*ast::arena_node(ar, n)).a, 0));
-                if ((*ast::arena_node(ar, n)).b >= 0) {
+                tmod_stmt_add_kid(m, sid, exprs->expr(ar->node(n)->a, 0));
+                if (ar->node(n)->b >= 0) {
                     tir::tmod_pools(m)->stmts[sid - 1].flags |= 1;   /* body */
-                    tmod_stmt_add_kid(m, sid, self->stmt((*ast::arena_node(ar, n)).b));
+                    tmod_stmt_add_kid(m, sid, self->stmt(ar->node(n)->b));
                 }
                 return sid;
             case N_DOWHILE:
                 sid = tmod_new_stmt(m, TS_DO, st->file, source::pos_new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
-                if ((*ast::arena_node(ar, n)).b >= 0)
-                    tmod_stmt_add_kid(m, sid, self->stmt((*ast::arena_node(ar, n)).b));
-                tmod_stmt_add_kid(m, sid, exprs->expr((*ast::arena_node(ar, n)).a, 0));
+                if (ar->node(n)->b >= 0)
+                    tmod_stmt_add_kid(m, sid, self->stmt(ar->node(n)->b));
+                tmod_stmt_add_kid(m, sid, exprs->expr(ar->node(n)->a, 0));
                 return sid;
                     case N_FOR:
                 return self->stmt_for(n);
@@ -2032,21 +2032,21 @@ impl StmtBuilderOps for ct_StmtBuilder {
                 int item_type;
                 sid = tmod_new_stmt(m, TS_FOREACH, st->file, source::pos_new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
-                tir::tmod_pools(m)->stmts[sid - 1].aux = (*ast::arena_node(ar, n)).aux;
-                tir::tmod_pools(m)->stmts[sid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text);
-                tir::tmod_pools(m)->stmts[sid - 1].text2 = source::ct_intern((*ast::arena_node(ar, n)).text2);
-                tmod_stmt_add_kid(m, sid, exprs->expr((*ast::arena_node(ar, n)).a, 0));
+                tir::tmod_pools(m)->stmts[sid - 1].aux = ar->node(n)->aux;
+                tir::tmod_pools(m)->stmts[sid - 1].text = source::ct_intern(ar->node(n)->text);
+                tir::tmod_pools(m)->stmts[sid - 1].text2 = source::ct_intern(ar->node(n)->text2);
+                tmod_stmt_add_kid(m, sid, exprs->expr(ar->node(n)->a, 0));
                 saved = st->scope;
                 if (st->push_scope(SC_BLOCK) < 0) return -1;
-                item_type = tmod_type(m, (*ast::arena_node(ar, n)).text, st->in_template);
+                item_type = tmod_type(m, ar->node(n)->text, st->in_template);
                 if (tmod_scope_add_var(m, st->scope, "item", item_type, OA_NONE, 0, 0) < 0)
                     return -1;
-                if ((*ast::arena_node(ar, n)).aux != 2
+                if (ar->node(n)->aux != 2
                     && tmod_scope_add_var(m, st->scope, "i",
                                           tmod_type(m, "int", 0), OA_NONE, 0, 0) < 0)
                     return -1;
-                if ((*ast::arena_node(ar, n)).d >= 0)
-                    tmod_stmt_add_kid(m, sid, self->stmt((*ast::arena_node(ar, n)).d));
+                if (ar->node(n)->d >= 0)
+                    tmod_stmt_add_kid(m, sid, self->stmt(ar->node(n)->d));
                 st->pop_scope();
                 st->scope = saved;
                 return sid;
@@ -2054,21 +2054,21 @@ impl StmtBuilderOps for ct_StmtBuilder {
             case N_SWITCH:
                 sid = tmod_new_stmt(m, TS_SWITCH, st->file, source::pos_new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
-                tmod_stmt_add_kid(m, sid, exprs->expr((*ast::arena_node(ar, n)).a, 0));
-                if ((*ast::arena_node(ar, n)).b >= 0)
-                    tmod_stmt_add_kid(m, sid, self->stmt((*ast::arena_node(ar, n)).b));
+                tmod_stmt_add_kid(m, sid, exprs->expr(ar->node(n)->a, 0));
+                if (ar->node(n)->b >= 0)
+                    tmod_stmt_add_kid(m, sid, self->stmt(ar->node(n)->b));
                 return sid;
             case N_CASE:
                 sid = tmod_new_stmt(m, TS_CASE, st->file, source::pos_new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
-                tir::tmod_pools(m)->stmts[sid - 1].aux = (*ast::arena_node(ar, n)).aux;
-                if ((*ast::arena_node(ar, n)).b >= 0)
-                    tmod_stmt_add_kid(m, sid, exprs->expr((*ast::arena_node(ar, n)).b, 0));
-                if ((*ast::arena_node(ar, n)).c >= 0) {
+                tir::tmod_pools(m)->stmts[sid - 1].aux = ar->node(n)->aux;
+                if (ar->node(n)->b >= 0)
+                    tmod_stmt_add_kid(m, sid, exprs->expr(ar->node(n)->b, 0));
+                if (ar->node(n)->c >= 0) {
                     tir::tmod_pools(m)->stmts[sid - 1].flags |= 1;   /* a `case lo ... hi:` range */
-                    tmod_stmt_add_kid(m, sid, exprs->expr((*ast::arena_node(ar, n)).c, 0));
+                    tmod_stmt_add_kid(m, sid, exprs->expr(ar->node(n)->c, 0));
                 }
-                for (c = (*ast::arena_node(ar, n)).a; c >= 0; c = (*ast::arena_node(ar, c)).next) {
+                for (c = ar->node(n)->a; c >= 0; c = ar->node(c)->next) {
                     t = self->stmt(c);
                     if (t > 0) tmod_stmt_add_kid(m, sid, t);
                 }
@@ -2078,9 +2078,9 @@ impl StmtBuilderOps for ct_StmtBuilder {
                 sid = tmod_new_stmt(m, k == N_BREAK ? TS_BREAK : TS_CONT,
                                     st->file, source::pos_new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
-                tir::tmod_pools(m)->stmts[sid - 1].aux = (*ast::arena_node(ar, n)).text2[0] ? 1 : 0;
-                tir::tmod_pools(m)->stmts[sid - 1].err_edge = (*ast::arena_node(ar, n)).text2[0] ? 1 : 0;
-                for (c = (*ast::arena_node(ar, n)).b; c >= 0; c = (*ast::arena_node(ar, c)).next) {
+                tir::tmod_pools(m)->stmts[sid - 1].aux = ar->node(n)->text2[0] ? 1 : 0;
+                tir::tmod_pools(m)->stmts[sid - 1].err_edge = ar->node(n)->text2[0] ? 1 : 0;
+                for (c = ar->node(n)->b; c >= 0; c = ar->node(c)->next) {
                     t = self->stmt(c);
                     if (t > 0) tmod_stmt_add_kid(m, sid, t);
                 }
@@ -2089,13 +2089,13 @@ impl StmtBuilderOps for ct_StmtBuilder {
                 sid = tmod_new_stmt(m, TS_GOTO, st->file, source::pos_new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 tir::tmod_pools(m)->stmts[sid - 1].aux = 1;
-                tir::tmod_pools(m)->stmts[sid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text2);
+                tir::tmod_pools(m)->stmts[sid - 1].text = source::ct_intern(ar->node(n)->text2);
                 return sid;
             case N_LABEL:
                 sid = tmod_new_stmt(m, TS_LABEL, st->file, source::pos_new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
-                tir::tmod_pools(m)->stmts[sid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text2);
-                for (c = (*ast::arena_node(ar, n)).a; c >= 0; c = (*ast::arena_node(ar, c)).next) {
+                tir::tmod_pools(m)->stmts[sid - 1].text = source::ct_intern(ar->node(n)->text2);
+                for (c = ar->node(n)->a; c >= 0; c = ar->node(c)->next) {
                     t = self->stmt(c);
                     if (t > 0) tmod_stmt_add_kid(m, sid, t);
                 }
@@ -2104,15 +2104,15 @@ impl StmtBuilderOps for ct_StmtBuilder {
                 /* a match statement has the same guts as the expression form */
                 sid = tmod_new_stmt(m, TS_MATCH, st->file, source::pos_new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
-                tir::tmod_pools(m)->stmts[sid - 1].aux = (*ast::arena_node(ar, n)).aux;
+                tir::tmod_pools(m)->stmts[sid - 1].aux = ar->node(n)->aux;
                 /* the emitted C tag, for `struct <full> _ct_matchN` */
-                tir::tmod_pools(m)->stmts[sid - 1].text = source::ct_intern((*ast::arena_node(ar, n)).text);
+                tir::tmod_pools(m)->stmts[sid - 1].text = source::ct_intern(ar->node(n)->text);
                 /* v1-PH-2 S4: a non-ADT statement subject carries its C type
                    spelling here; the lowering declares `%s _ct_matchN`. */
                 tir::tmod_pools(m)->stmts[sid - 1].text2 = source::ct_intern(
-                    (*ast::arena_node(ar, n)).text2 ? (*ast::arena_node(ar, n)).text2 : "");
-                tmod_stmt_add_kid(m, sid, exprs->expr((*ast::arena_node(ar, n)).a, 0));
-                for (c = (*ast::arena_node(ar, n)).b; c >= 0; c = (*ast::arena_node(ar, c)).next) {
+                    ar->node(n)->text2 ? ar->node(n)->text2 : "");
+                tmod_stmt_add_kid(m, sid, exprs->expr(ar->node(n)->a, 0));
+                for (c = ar->node(n)->b; c >= 0; c = ar->node(c)->next) {
                     t = self->stmt_match_arm(c);
                     if (t > 0) tmod_stmt_add_kid(m, sid, t);
                 }
@@ -2131,8 +2131,8 @@ impl StmtBuilderOps for ct_StmtBuilder {
                         && tir::tmod_body(m)->vars[dvid - 1].scope == st->scope
                         && tir::tmod_body(m)->vars[dvid - 1].own_kind == OA_NONE) {
                         int cid, init;
-                        init = (*ast::arena_node(ar, n)).a >= 0
-                               ? exprs->expr((*ast::arena_node(ar, n)).a,
+                        init = ar->node(n)->a >= 0
+                               ? exprs->expr(ar->node(n)->a,
                                          tir::tmod_body(m)->vars[dvid - 1].type) : 0;
                         cid = tmod_scope_add_cleanup(m, st->scope, attr, init, 0,
                                                      st->file, source::pos_new(st->line(n), st->col(n)));
@@ -2157,18 +2157,18 @@ impl StmtBuilderOps for ct_StmtBuilder {
                 }
                 sid = tmod_new_stmt(m, TS_DELETE, st->file, source::pos_new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
-                tir::tmod_pools(m)->stmts[sid - 1].aux = (*ast::arena_node(ar, n)).aux;
-                if ((*ast::arena_node(ar, n)).a >= 0) {
+                tir::tmod_pools(m)->stmts[sid - 1].aux = ar->node(n)->aux;
+                if (ar->node(n)->a >= 0) {
                     int vt;
-                    vt = types->type_of((*ast::arena_node(ar, n)).a, 0);
-                    tmod_stmt_add_kid(m, sid, exprs->expr((*ast::arena_node(ar, n)).a, vt));
+                    vt = types->type_of(ar->node(n)->a, 0);
+                    tmod_stmt_add_kid(m, sid, exprs->expr(ar->node(n)->a, vt));
                 }
                 return sid;
             }
             case N_SASSERT:
                 sid = tmod_new_stmt(m, TS_SASSERT, st->file, source::pos_new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
-                tmod_stmt_add_kid(m, sid, exprs->expr((*ast::arena_node(ar, n)).a, 0));
+                tmod_stmt_add_kid(m, sid, exprs->expr(ar->node(n)->a, 0));
                 return sid;
             case N_EMPTY:
                 return tmod_new_stmt(m, TS_EMPTY, st->file, source::pos_new(st->line(n), st->col(n)),
@@ -2188,8 +2188,8 @@ impl StmtBuilderOps for ct_StmtBuilder {
                 if (sid < 0) return -1;
                 kind = k;
                 (void)kind;
-                if ((*ast::arena_node(ar, n)).a >= 0)
-                    tmod_stmt_add_kid(m, sid, exprs->expr((*ast::arena_node(ar, n)).a, 0));
+                if (ar->node(n)->a >= 0)
+                    tmod_stmt_add_kid(m, sid, exprs->expr(ar->node(n)->a, 0));
                 return sid;
         }
     }
@@ -2204,14 +2204,14 @@ impl StmtBuilderOps for ct_StmtBuilder {
 
         sid = tmod_new_stmt(m, TS_IF, st->file, source::pos_new(st->line(n), st->col(n)), st->scope);
         if (sid < 0) return -1;
-        tmod_stmt_add_kid(m, sid, exprs->expr((*ast::arena_node(ar, n)).a, 0));
-        if ((*ast::arena_node(ar, n)).b >= 0) {
+        tmod_stmt_add_kid(m, sid, exprs->expr(ar->node(n)->a, 0));
+        if (ar->node(n)->b >= 0) {
             tir::tmod_pools(m)->stmts[sid - 1].flags |= 1;   /* then arm */
-            tmod_stmt_add_kid(m, sid, self->stmt((*ast::arena_node(ar, n)).b));
+            tmod_stmt_add_kid(m, sid, self->stmt(ar->node(n)->b));
         }
-        if ((*ast::arena_node(ar, n)).c >= 0) {
+        if (ar->node(n)->c >= 0) {
             tir::tmod_pools(m)->stmts[sid - 1].flags |= 2;   /* else arm */
-            tmod_stmt_add_kid(m, sid, self->stmt((*ast::arena_node(ar, n)).c));
+            tmod_stmt_add_kid(m, sid, self->stmt(ar->node(n)->c));
         }
         return sid;
     }
@@ -2227,30 +2227,30 @@ impl StmtBuilderOps for ct_StmtBuilder {
         if (sid < 0) return -1;
         saved = st->scope;
         if (st->push_scope(SC_FOR) < 0) return -1;
-        if ((*ast::arena_node(ar, n)).a >= 0) {
+        if (ar->node(n)->a >= 0) {
             tir::tmod_pools(m)->stmts[sid - 1].flags |= 1;   /* init: always a stmt row */
-            if ((*ast::arena_node(ar, (*ast::arena_node(ar, n)).a)).kind == N_DECL
-                || (*ast::arena_node(ar, (*ast::arena_node(ar, n)).a)).kind == N_DECLS)
-                tmod_stmt_add_kid(m, sid, self->stmt((*ast::arena_node(ar, n)).a));
+            if (ar->node(ar->node(n)->a)->kind == N_DECL
+                || ar->node(ar->node(n)->a)->kind == N_DECLS)
+                tmod_stmt_add_kid(m, sid, self->stmt(ar->node(n)->a));
             else {
                 int isid;
-                isid = tmod_new_stmt(m, TS_EXPR, st->file, source::pos_new(st->line((*ast::arena_node(ar, n)).a), st->col((*ast::arena_node(ar, n)).a)), st->scope);
+                isid = tmod_new_stmt(m, TS_EXPR, st->file, source::pos_new(st->line(ar->node(n)->a), st->col(ar->node(n)->a)), st->scope);
                 if (isid < 0) return -1;
-                tmod_stmt_add_kid(m, isid, exprs->expr((*ast::arena_node(ar, n)).a, 0));
+                tmod_stmt_add_kid(m, isid, exprs->expr(ar->node(n)->a, 0));
                 tmod_stmt_add_kid(m, sid, isid);
             }
         }
-        if ((*ast::arena_node(ar, n)).b >= 0) {
+        if (ar->node(n)->b >= 0) {
             tir::tmod_pools(m)->stmts[sid - 1].flags |= 2;   /* condition */
-            tmod_stmt_add_kid(m, sid, exprs->expr((*ast::arena_node(ar, n)).b, 0));
+            tmod_stmt_add_kid(m, sid, exprs->expr(ar->node(n)->b, 0));
         }
-        if ((*ast::arena_node(ar, n)).c >= 0) {
+        if (ar->node(n)->c >= 0) {
             tir::tmod_pools(m)->stmts[sid - 1].flags |= 4;   /* step */
-            tmod_stmt_add_kid(m, sid, exprs->expr((*ast::arena_node(ar, n)).c, 0));
+            tmod_stmt_add_kid(m, sid, exprs->expr(ar->node(n)->c, 0));
         }
-        if ((*ast::arena_node(ar, n)).d >= 0) {
+        if (ar->node(n)->d >= 0) {
             tir::tmod_pools(m)->stmts[sid - 1].flags |= 8;   /* body */
-            tmod_stmt_add_kid(m, sid, self->stmt((*ast::arena_node(ar, n)).d));
+            tmod_stmt_add_kid(m, sid, self->stmt(ar->node(n)->d));
         }
         st->pop_scope();
         st->scope = saved;
@@ -2268,11 +2268,11 @@ impl StmtBuilderOps for ct_StmtBuilder {
 
         sid = tmod_new_stmt(m, TS_LOOP, st->file, source::pos_new(st->line(n), st->col(n)), st->scope);
         if (sid < 0) return -1;
-        tmod_stmt_add_kid(m, sid, exprs->expr((*ast::arena_node(ar, n)).a, 0));
-        if ((*ast::arena_node(ar, n)).b >= 0)
-            tmod_stmt_add_kid(m, sid, exprs->expr((*ast::arena_node(ar, n)).b, 0));
-        if ((*ast::arena_node(ar, n)).d >= 0)
-            tmod_stmt_add_kid(m, sid, self->stmt((*ast::arena_node(ar, n)).d));
+        tmod_stmt_add_kid(m, sid, exprs->expr(ar->node(n)->a, 0));
+        if (ar->node(n)->b >= 0)
+            tmod_stmt_add_kid(m, sid, exprs->expr(ar->node(n)->b, 0));
+        if (ar->node(n)->d >= 0)
+            tmod_stmt_add_kid(m, sid, self->stmt(ar->node(n)->d));
         return sid;
     }
 
@@ -2286,25 +2286,25 @@ impl StmtBuilderOps for ct_StmtBuilder {
         ar = st->ctx->arena;
         sid = tmod_new_stmt(st->m, TS_ARM, st->file, source::pos_new(st->line(n), st->col(n)), st->scope);
         if (sid < 0) return -1;
-        tir::tmod_pools(st->m)->stmts[sid - 1].aux = (*ast::arena_node(ar, n)).aux;
-        tir::tmod_pools(st->m)->stmts[sid - 1].num = (*ast::arena_node(ar, n)).num;
+        tir::tmod_pools(st->m)->stmts[sid - 1].aux = ar->node(n)->aux;
+        tir::tmod_pools(st->m)->stmts[sid - 1].num = ar->node(n)->num;
         tir::tmod_pools(st->m)->stmts[sid - 1].text2 = source::ct_intern(
-            (*ast::arena_node(ar, n)).text4 ? (*ast::arena_node(ar, n)).text4 : "");
+            ar->node(n)->text4 ? ar->node(n)->text4 : "");
         /* v1-PH-2 S5: the guard expression id (`d`, -1 when unguarded). */
-        tir::tmod_pools(st->m)->stmts[sid - 1].guard = (*ast::arena_node(ar, n)).d;
+        tir::tmod_pools(st->m)->stmts[sid - 1].guard = ar->node(n)->d;
         {
             /* The binding declarations: `path|name|type;` each, in source order.
                `path` is the accessor after the match temporary (`.` / `->` / `*`);
                the lowers print the temporary at their own numbering. */
             char bbuf[4096];
             int bn = 0, bc;
-            for (bc = (*ast::arena_node(ar, n)).a; bc >= 0; bc = (*ast::arena_node(ar, bc)).next) {
-                int bd = (*ast::arena_node(ar, bc)).a;
+            for (bc = ar->node(n)->a; bc >= 0; bc = ar->node(bc)->next) {
+                int bd = ar->node(bc)->a;
                 const char *fld, *bnm, *bty;
                 if (bd < 0) continue;
-                fld = (*ast::arena_node(ar, bc)).text4 ? (*ast::arena_node(ar, bc)).text4 : "";
-                bnm = (*ast::arena_node(ar, bd)).text2 ? (*ast::arena_node(ar, bd)).text2 : "";
-                bty = (*ast::arena_node(ar, bd)).text ? (*ast::arena_node(ar, bd)).text : "";
+                fld = ar->node(bc)->text4 ? ar->node(bc)->text4 : "";
+                bnm = ar->node(bd)->text2 ? ar->node(bd)->text2 : "";
+                bty = ar->node(bd)->text ? ar->node(bd)->text : "";
                 if (bn > 0) bbuf[bn++] = ';';
                 if (bn + (int)strlen(fld) + (int)strlen(bnm) + (int)strlen(bty) + 6
                     >= (int)sizeof(bbuf)) break;
@@ -2322,17 +2322,17 @@ impl StmtBuilderOps for ct_StmtBuilder {
         }
         if (getenv("CT_TIR_DEBUG"))
             fprintf(stderr, "tir: arm node=%d num=%d aux=%d c=%d b=%d text2=%s text3=%s\n",
-                    n, (int)(*ast::arena_node(ar, n)).num, (*ast::arena_node(ar, n)).aux,
-                    (*ast::arena_node(ar, n)).c, (*ast::arena_node(ar, n)).b,
-                    (*ast::arena_node(ar, n)).text2 ? (*ast::arena_node(ar, n)).text2 : "",
-                    (*ast::arena_node(ar, n)).text3 ? (*ast::arena_node(ar, n)).text3 : "");
+                    n, (int)ar->node(n)->num, ar->node(n)->aux,
+                    ar->node(n)->c, ar->node(n)->b,
+                    ar->node(n)->text2 ? ar->node(n)->text2 : "",
+                    ar->node(n)->text3 ? ar->node(n)->text3 : "");
         if (getenv("CT_TIR_DEBUG")) {
             int q;
             fprintf(stderr, "tir:   c.kind=%d b.kind=%d",
-                    (*ast::arena_node(ar, n)).c >= 0 ? (*ast::arena_node(ar, (*ast::arena_node(ar, n)).c)).kind : -1,
-                    (*ast::arena_node(ar, n)).b >= 0 ? (*ast::arena_node(ar, (*ast::arena_node(ar, n)).b)).kind : -1);
-            for (q = (*ast::arena_node(ar, (*ast::arena_node(ar, n)).b)).a; q >= 0; q = (*ast::arena_node(ar, q)).next)
-                fprintf(stderr, " bkid=%d(k%d)", q, (*ast::arena_node(ar, q)).kind);
+                    ar->node(n)->c >= 0 ? ar->node(ar->node(n)->c)->kind : -1,
+                    ar->node(n)->b >= 0 ? ar->node(ar->node(n)->b)->kind : -1);
+            for (q = ar->node(ar->node(n)->b)->a; q >= 0; q = ar->node(q)->next)
+                fprintf(stderr, " bkid=%d(k%d)", q, ar->node(q)->kind);
             fprintf(stderr, "\n");
         }
         saved = st->scope;
@@ -2341,18 +2341,18 @@ impl StmtBuilderOps for ct_StmtBuilder {
         /* v1-PH-2 S5: the guard expression is lowered inside the arm scope so its
            operands resolve to the arm's bindings; the TIR id (not the AST id) is
            what the lowerer reads. `-1` stays the unguarded marker. */
-        if ((*ast::arena_node(ar, n)).d >= 0) {
-            int g = exprs->expr((*ast::arena_node(ar, n)).d, 0);
+        if (ar->node(n)->d >= 0) {
+            int g = exprs->expr(ar->node(n)->d, 0);
             if (g <= 0) return -1;
             tir::tmod_pools(st->m)->stmts[sid - 1].guard = g;
         }
-        if ((*ast::arena_node(ar, n)).c >= 0) {
-            int ye = exprs->expr((*ast::arena_node(ar, n)).c, 0);
+        if (ar->node(n)->c >= 0) {
+            int ye = exprs->expr(ar->node(n)->c, 0);
             if (ye > 0) tmod_stmt_add_kid(st->m, sid, ye);
         }
-        if ((*ast::arena_node(ar, n)).b >= 0) {
+        if (ar->node(n)->b >= 0) {
             int b;
-            b = self->stmt((*ast::arena_node(ar, n)).b);
+            b = self->stmt(ar->node(n)->b);
             if (b > 0) tmod_stmt_add_kid(st->m, sid, b);
         }
         if (getenv("CT_TIR_DEBUG"))
@@ -2382,20 +2382,20 @@ impl BlockBuilderOps for ct_BlockBuilder {
         saved = st->scope;
         if (st->push_scope(SC_BLOCK) < 0) return -1;
         tir::tmod_pools(st->m)->stmts[sid - 1].scope = st->scope;
-        for (c = (*ast::arena_node(ar, n)).a; c >= 0; c = (*ast::arena_node(ar, c)).next) {
-            if ((*ast::arena_node(ar, c)).kind == N_DEFER_RUN) {
+        for (c = ar->node(n)->a; c >= 0; c = ar->node(c)->next) {
+            if (ar->node(c)->kind == N_DEFER_RUN) {
                 /* S1b-S2: the block-end metadata copies (aux 3 = defer, 4 =
                    errdefer) are in source order and are the only place an
                    `errdefer` appears -- it has no normal-exit run. The ordinary
                    exit copies (aux 0/1) belong to the emitter and are skipped. */
                 int ck, cbody;
-                if ((*ast::arena_node(ar, c)).aux < 3) continue;
-                ck = (*ast::arena_node(ar, c)).aux == 4 ? CL_ERRDEFER : CL_DEFER;
-                cbody = stmts->stmt((*ast::arena_node(ar, c)).a);
+                if (ar->node(c)->aux < 3) continue;
+                ck = ar->node(c)->aux == 4 ? CL_ERRDEFER : CL_DEFER;
+                cbody = stmts->stmt(ar->node(c)->a);
                 if (cbody < 0) return -1;
                 if (tmod_scope_add_cleanup(st->m, st->scope, ck, cbody,
                                            ck == CL_ERRDEFER ? 1 : 0,
-                                           st->file, source::pos_new((*ast::arena_node(ar, c)).line, (*ast::arena_node(ar, c)).num)) < 0)
+                                           st->file, source::pos_new(ar->node(c)->line, ar->node(c)->num)) < 0)
                     return -1;
                 continue;
             }
@@ -2427,7 +2427,7 @@ impl TBuilderOps for TBuilder {
 
         t0 = clock();
         m = tmod_get();
-        self->ctx.arena = ast::arena_get();
+        self->ctx.arena = ast::Arena::get();
         self->ctx.sym = sym;
         self->ctx.ty = semantics::type_get();
         st->ctx = &self->ctx;
@@ -2470,7 +2470,7 @@ impl TBuilderOps for TBuilder {
         }
         tmod_mark(m, &mark);
         ar = st->ctx->arena;
-        for (n = (*ast::arena_node(ar, prog)).a; n >= 0; n = (*ast::arena_node(ar, n)).next) {
+        for (n = ar->node(prog)->a; n >= 0; n = ar->node(n)->next) {
             decl = self->top_decl(n);
             if (decl < 0) return 1;
             if (decl <= 0) continue;
@@ -2499,9 +2499,9 @@ impl TBuilderOps for TBuilder {
         struct Arena *ar;
 
         ar = st->ctx->arena;
-        switch ((*ast::arena_node(ar, n)).kind) {
+        switch (ar->node(n)->kind) {
             case N_FUNC:
-                return self->func_decl(n, (*ast::arena_node(ar, n)).text2, 0, 0);
+                return self->func_decl(n, ar->node(n)->text2, 0, 0);
             case N_GLOBAL:
                 return self->global_decl(n);
             case N_STRUCT:
@@ -2685,15 +2685,15 @@ impl TBuilderDeclOps for TBuilder {
         decl = tmod_new_decl(m, TD_FUNC, name, st->file, source::pos_new(st->line(n), st->col(n)), st->unit);
         if (decl < 0) return -1;
         struct FnRegistry *w11_fns_10 = symbols::sym_fns(sym);
-        fi = w11_fns_10->find_func((*ast::arena_node(ar, n)).text2);
+        fi = w11_fns_10->find_func(ar->node(n)->text2);
         tmpl = (fi >= 0 && w11_fns_10->fn_at(fi)->ntparams > 0) ? 1 : 0;
-        if (tmod_spelling_free((*ast::arena_node(ar, n)).text)) tmpl = 1;
+        if (tmod_spelling_free(ar->node(n)->text)) tmpl = 1;
         if (recv_type > 0 && tmod_spelling_free(tmod_cspell(m, recv_type))) tmpl = 1;
-        for (c = (*ast::arena_node(ar, n)).a; c > 0; c = (*ast::arena_node(ar, c)).next)
-            if (tmod_spelling_free((*ast::arena_node(ar, c)).text)) tmpl = 1;
+        for (c = ar->node(n)->a; c > 0; c = ar->node(c)->next)
+            if (tmod_spelling_free(ar->node(c)->text)) tmpl = 1;
         saved_tmpl = st->in_template;
         st->in_template += tmpl;
-        ret = tmod_type(m, (*ast::arena_node(ar, n)).text, st->in_template);
+        ret = tmod_type(m, ar->node(n)->text, st->in_template);
         tir::tmod_pools(m)->decls[decl - 1].type = ret;
         (void)impl_decl;
         saved_scope = st->scope;
@@ -2711,9 +2711,9 @@ impl TBuilderDeclOps for TBuilder {
             if (tmod_scope_add_var(m, fscope, "self", recv_type, OA_NONE, 0, 1) < 0)
                 return -1;
         }
-        for (c = (*ast::arena_node(ar, n)).a; c > 0; c = (*ast::arena_node(ar, c)).next) {
+        for (c = ar->node(n)->a; c > 0; c = ar->node(c)->next) {
             int pt;
-            pt = tmod_type(m, (*ast::arena_node(ar, c)).text, st->in_template);
+            pt = tmod_type(m, ar->node(c)->text, st->in_template);
             if (tmod_decl_add_param(m, decl, pt) != 0) return -1;
             if (stmts->declare(c, 1, 0) < 0) return -1;
         }
@@ -2722,12 +2722,12 @@ impl TBuilderDeclOps for TBuilder {
                                     : source::ct_intern(name);
         tir::tmod_pools(m)->decls[decl - 1].is_template = tmpl
             || (fi >= 0 && w11_fns_10->fn_at(fi)->ntparams > 0);
-        tir::tmod_pools(m)->decls[decl - 1].is_static = (*ast::arena_node(ar, n)).aux ? 1 : 0;
-        tir::tmod_pools(m)->decls[decl - 1].is_inline = (*ast::arena_node(ar, n)).num ? 1 : 0;
-        tir::tmod_pools(m)->decls[decl - 1].is_vararg = (*ast::arena_node(ar, n)).c ? 1 : 0;
-        if ((*ast::arena_node(ar, n)).b >= 0) {
+        tir::tmod_pools(m)->decls[decl - 1].is_static = ar->node(n)->aux ? 1 : 0;
+        tir::tmod_pools(m)->decls[decl - 1].is_inline = ar->node(n)->num ? 1 : 0;
+        tir::tmod_pools(m)->decls[decl - 1].is_vararg = ar->node(n)->c ? 1 : 0;
+        if (ar->node(n)->b >= 0) {
             int body;
-            body = stmts->stmt((*ast::arena_node(ar, n)).b);
+            body = stmts->stmt(ar->node(n)->b);
             if (body < 0) return -1;
             tir::tmod_pools(m)->decls[decl - 1].body = body;
         }
@@ -2754,26 +2754,26 @@ impl TBuilderDeclOps for TBuilder {
         ar = st->ctx->arena;
         sym = st->ctx->sym;
         m = st->m;
-        name = (*ast::arena_node(ar, n)).text2;
+        name = ar->node(n)->text2;
         decl = tmod_new_decl(m, kind, name, st->file, source::pos_new(st->line(n), st->col(n)), st->unit);
         if (decl < 0) return -1;
         struct AdtTable *w11_adt_8 = symbols::sym_adt(sym);
         si = w11_adt_8->find_struct(name);
         tmpl = (si >= 0 && w11_adt_8->struct_at(si)->is_template) ? 1 : 0;
-        for (c = (*ast::arena_node(ar, n)).a; c >= 0; c = (*ast::arena_node(ar, c)).next)
-            if ((*ast::arena_node(ar, c)).kind == N_FIELD && tmod_spelling_free((*ast::arena_node(ar, c)).text))
+        for (c = ar->node(n)->a; c >= 0; c = ar->node(c)->next)
+            if (ar->node(c)->kind == N_FIELD && tmod_spelling_free(ar->node(c)->text))
                 tmpl = 1;
         st->in_template += tmpl;
         sp = source::ct_internf("struct %s", name);
         tyid = tmod_type(m, sp, st->in_template);
         tir::tmod_pools(m)->decls[decl - 1].type = tyid;
-        for (c = (*ast::arena_node(ar, n)).a; c >= 0; c = (*ast::arena_node(ar, c)).next) {
+        for (c = ar->node(n)->a; c >= 0; c = ar->node(c)->next) {
             int ft;
-            if ((*ast::arena_node(ar, c)).kind != N_FIELD) continue;
-            ft = tmod_type(m, (*ast::arena_node(ar, c)).text, st->in_template);
+            if (ar->node(c)->kind != N_FIELD) continue;
+            ft = tmod_type(m, ar->node(c)->text, st->in_template);
             if (tmod_decl_add_param(m, decl, ft) != 0) return -1;
-            if (tmod_new_member(m, decl, (*ast::arena_node(ar, c)).text2, ft, 0,
-                                (*ast::arena_node(ar, c)).line) < 0) return -1;
+            if (tmod_new_member(m, decl, ar->node(c)->text2, ft, 0,
+                                ar->node(c)->line) < 0) return -1;
         }
         if (si >= 0) {
         struct AdtTable *w11_adt_10 = symbols::sym_adt(sym);
@@ -2800,8 +2800,8 @@ impl TBuilderDeclOps for TBuilder {
         ar = st->ctx->arena;
         sym = st->ctx->sym;
         m = st->m;
-        name = (*ast::arena_node(ar, n)).text2;
-        adt = ((*ast::arena_node(ar, n)).aux & 2) ? 1 : 0;
+        name = ar->node(n)->text2;
+        adt = (ar->node(n)->aux & 2) ? 1 : 0;
         kind = adt ? TD_ADT : TD_ENUM;
         decl = tmod_new_decl(m, kind, name, st->file, source::pos_new(st->line(n), st->col(n)), st->unit);
         if (decl < 0) return -1;
@@ -2815,19 +2815,19 @@ impl TBuilderDeclOps for TBuilder {
             adi = symbols::sym_adt(st->ctx->sym)->regs->adt.ct_adt_find(name);
             for (v = 0; adts && adi >= 0 && v < adts[adi].nvariants; v++) {
                 if (tmod_new_member(m, decl, adts[adi].variants[v].name,
-                                    tyid, v, (*ast::arena_node(ar, n)).line) < 0) return -1;
+                                    tyid, v, ar->node(n)->line) < 0) return -1;
             }
         } else {
             int it;
             it = tmod_type(m, "int", 0);
-            for (c = (*ast::arena_node(ar, n)).a; c >= 0; c = (*ast::arena_node(ar, c)).next) {
+            for (c = ar->node(n)->a; c >= 0; c = ar->node(c)->next) {
                 int val;
                 val = 0;
-                if ((*ast::arena_node(ar, c)).a >= 0
-                    && (*ast::arena_node(ar, (*ast::arena_node(ar, c)).a)).kind == N_NUM)
-                    val = (int)(*ast::arena_node(ar, (*ast::arena_node(ar, c)).a)).num;
-                if (tmod_new_member(m, decl, (*ast::arena_node(ar, c)).text2, it, val,
-                                    (*ast::arena_node(ar, c)).line) < 0) return -1;
+                if (ar->node(c)->a >= 0
+                    && ar->node(ar->node(c)->a)->kind == N_NUM)
+                    val = (int)ar->node(ar->node(c)->a)->num;
+                if (tmod_new_member(m, decl, ar->node(c)->text2, it, val,
+                                    ar->node(c)->line) < 0) return -1;
             }
         }
         (void)sym;
@@ -2843,10 +2843,10 @@ impl TBuilderDeclOps for TBuilder {
 
         ar = st->ctx->arena;
         m = st->m;
-        decl = tmod_new_decl(m, TD_TYPEDEF, (*ast::arena_node(ar, n)).text2, st->file,
+        decl = tmod_new_decl(m, TD_TYPEDEF, ar->node(n)->text2, st->file,
                              source::pos_new(st->line(n), st->col(n)), st->unit);
         if (decl < 0) return -1;
-        tir::tmod_pools(m)->decls[decl - 1].type = tmod_type(m, (*ast::arena_node(ar, n)).text, 0);
+        tir::tmod_pools(m)->decls[decl - 1].type = tmod_type(m, ar->node(n)->text, 0);
         return decl;
     }
 
@@ -2860,13 +2860,13 @@ impl TBuilderDeclOps for TBuilder {
 
         ar = st->ctx->arena;
         m = st->m;
-        decl = tmod_new_decl(m, TD_GLOBAL, (*ast::arena_node(ar, n)).text2, st->file,
+        decl = tmod_new_decl(m, TD_GLOBAL, ar->node(n)->text2, st->file,
                              source::pos_new(st->line(n), st->col(n)), st->unit);
         if (decl < 0) return -1;
-        tyid = tmod_type(m, (*ast::arena_node(ar, n)).text,
-                         st->in_template || tmod_spelling_free((*ast::arena_node(ar, n)).text));
+        tyid = tmod_type(m, ar->node(n)->text,
+                         st->in_template || tmod_spelling_free(ar->node(n)->text));
         tir::tmod_pools(m)->decls[decl - 1].type = tyid;
-        if ((*ast::arena_node(ar, n)).a >= 0) exprs->expr((*ast::arena_node(ar, n)).a, tyid);
+        if (ar->node(n)->a >= 0) exprs->expr(ar->node(n)->a, tyid);
         return decl;
     }
 
@@ -2885,9 +2885,9 @@ impl TBuilderDeclOps for TBuilder {
         ar = st->ctx->arena;
         sym = st->ctx->sym;
         m = st->m;
-        si = (*ast::arena_node(ar, n)).aux;
-        trait = (*ast::arena_node(ar, n)).text2;
-        recv = (*ast::arena_node(ar, n)).text;
+        si = ar->node(n)->aux;
+        trait = ar->node(n)->text2;
+        recv = ar->node(n)->text;
         struct AdtTable *w11_adt_13 = symbols::sym_adt(sym);
         if ((!recv || !recv[0]) && si >= 0 && si < symbols::sym_adt(sym)->nstructs)
             recv = source::ct_internf("struct %s", w11_adt_13->struct_at(si)->name);
@@ -2908,12 +2908,12 @@ impl TBuilderDeclOps for TBuilder {
         st->in_template += impl_tmpl;
         st->self_type = tmod_type(m, source::ct_internf("%s *", recv),
                                   st->in_template);
-        for (c = (*ast::arena_node(ar, n)).a; c >= 0; c = (*ast::arena_node(ar, c)).next) {
+        for (c = ar->node(n)->a; c >= 0; c = ar->node(c)->next) {
             int mdecl;
             const char *base;
             base = recv;
             if (strncmp(base, "struct ", 7) == 0) base += 7;
-            key = source::ct_internf("%s.%s", base, (*ast::arena_node(ar, c)).text2);
+            key = source::ct_internf("%s.%s", base, ar->node(c)->text2);
             if (!key) return -1;
             mdecl = self->func_decl(c, key, st->self_type, decl);
             if (mdecl < 0) return -1;
@@ -2929,7 +2929,7 @@ impl TBuilderDeclOps for TBuilder {
                    name is the bare method, unchanged. */
                 const char *msuf = (trait && trait[0]) ? ""
                                    : self->overload_suffix(n, c);
-                const char *mname2 = (*ast::arena_node(ar, c)).text2 ? (*ast::arena_node(ar, c)).text2 : "";
+                const char *mname2 = ar->node(c)->text2 ? ar->node(c)->text2 : "";
                 if (trait && trait[0]) {
                 struct AliasTable *w11_aliases_14 = symbols::sym_aliases(sym)->table;
 
@@ -2952,9 +2952,9 @@ impl TBuilderDeclOps for TBuilder {
                 if (!tir::tmod_pools(m)->decls[mdecl - 1].cname) return -1;
             }
             if (tmod_decl_add_param(m, decl, mdecl) != 0) return -1;
-            if (tmod_new_member(m, decl, (*ast::arena_node(ar, c)).text2,
-                                tmod_type(m, (*ast::arena_node(ar, c)).text, st->in_template),
-                                mdecl, (*ast::arena_node(ar, c)).line) < 0) return -1;
+            if (tmod_new_member(m, decl, ar->node(c)->text2,
+                                tmod_type(m, ar->node(c)->text, st->in_template),
+                                mdecl, ar->node(c)->line) < 0) return -1;
         }
         st->self_type = saved_self;
         st->in_template -= impl_tmpl;
@@ -2974,14 +2974,14 @@ impl TBuilderDeclOps for TBuilder {
         const char *out;
 
         ar = st->ctx->arena;
-        if (!ar || impl_node < 0 || m < 0 || m >= ast::arena_nnode(ar)) return "";
-        n = semantics::ct_overload_count(impl_node, (*ast::arena_node(ar, m)).text2);
+        if (!ar || impl_node < 0 || m < 0 || m >= ar->nnode()) return "";
+        n = semantics::ct_overload_count(impl_node, ar->node(m)->text2);
         if (n <= 1) return "";
         pos = semantics::ct_overload_pos(impl_node, m);
         if (pos <= 0) return "";
         if (source::ct_text_init(&buf, &cap, 32) != 0) return (const char *)0;
-        for (p = (*ast::arena_node(ar, m)).a; p > 0; p = (*ast::arena_node(ar, p)).next) {
-            const char *ek = semantics::ct_overload_key_text((*ast::arena_node(ar, p)).text);
+        for (p = ar->node(m)->a; p > 0; p = ar->node(p)->next) {
+            const char *ek = semantics::ct_overload_key_text(ar->node(p)->text);
             if (!ek) goto fail;
             if (source::ct_text_cat(&buf, &cap, "$") != 0) goto fail;
             if (source::ct_text_cat(&buf, &cap, ek) != 0) goto fail;

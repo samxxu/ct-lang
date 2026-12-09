@@ -200,7 +200,7 @@ pub const char *str_handle_value_text(struct Expr *self, int e)
     size_t n;
 
     if (e < 0) return (const char *)0;
-    if ((*ast::arena_node(self->wire.arena, e)).kind == N_CAST) return (const char *)0;
+    if (self->wire.arena->node(e)->kind == N_CAST) return (const char *)0;
     if (ps_expr_type_text(self->wire.sup, e, &ty) != 0) return (const char *)0;
     p = ty;
     while (*p == ' ' || *p == '\t') p++;
@@ -337,7 +337,7 @@ static int ck_callptr_args(struct ct_ExprTypes *self, const char *ftype, const c
             }
         }
         k++;
-        ai = (*ast::arena_node(self->e->wire.arena, ai)).next;
+        ai = self->e->wire.arena->node(ai)->next;
     }
     if (!variadic && ai >= 0) {
         if (ps_arity_warn(self->e->wire.sup, srcpos, callee,
@@ -526,7 +526,7 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
     {
         int nk;
 
-        nk = (*ast::arena_node(self->e->wire.arena, n)).kind;
+        nk = self->e->wire.arena->node(n)->kind;
         match ((NodeKind){ .tag = nk }) {
             NodeKind.NK_UNUSED0() => { return (const char *)0; }
             NodeKind.NK_PROG() => { return (const char *)0; }
@@ -540,30 +540,30 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
             /* D32-5: every arithmetic spelling is one class, so the literal
                stays `int` whatever its suffix. `is_zero` is the null pointer
                constant flag the caller hands to `chk_assignable`. */
-            if (is_zero) *is_zero = ((*ast::arena_node(self->e->wire.arena, n)).num == 0);
+            if (is_zero) *is_zero = (self->e->wire.arena->node(n)->num == 0);
             return "int";
             }
             NodeKind.NK_STR() => {
             /* a string literal is `char *` in a value context; a character
                literal stays the arithmetic class (`int`). PH-80: a literal
                already bound to String/Str answers that type. */
-            if ((*ast::arena_node(self->e->wire.arena, n)).aux == 1) return "String";
-            if ((*ast::arena_node(self->e->wire.arena, n)).aux == 2) return "Str";
-            return ast::strpool_at( (int)(*ast::arena_node(self->e->wire.arena, n)).num)[0] == '\''
+            if (self->e->wire.arena->node(n)->aux == 1) return "String";
+            if (self->e->wire.arena->node(n)->aux == 2) return "Str";
+            return ast::strpool_at( (int)self->e->wire.arena->node(n)->num)[0] == '\''
                    ? "int" : "char *";
             }
             NodeKind.NK_VAR() => { return chk_type_static_text(self->e, n); }
             NodeKind.NK_BIN() => {
 {
-            int op = (int)(*ast::arena_node(self->e->wire.arena, n)).aux;
+            int op = (int)self->e->wire.arena->node(n)->aux;
             if ((op >= B_LT && op <= B_NE) || op == B_AND || op == B_OR)
                 return "int";
             if ((op >= B_ADD && op <= B_MOD) || op == B_XOR
                 || op == B_BAND || op == B_BOR || op == B_SHL || op == B_SHR) {
                 int zl = 0;
                 int zr = 0;
-                const char *l = ck_type_text(self, (*ast::arena_node(self->e->wire.arena, n)).a, &zl);
-                const char *r = ck_type_text(self, (*ast::arena_node(self->e->wire.arena, n)).b, &zr);
+                const char *l = ck_type_text(self, self->e->wire.arena->node(n)->a, &zl);
+                const char *r = ck_type_text(self, self->e->wire.arena->node(n)->b, &zr);
                 if (!l || !r) return (const char *)0;
                 if (strcmp(l, "double") == 0 || strcmp(r, "double") == 0)
                     return "double";
@@ -581,11 +581,11 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
             NodeKind.NK_FOR() => { return (const char *)0; }
             NodeKind.NK_UNARY() => {
 {
-            int op = (int)(*ast::arena_node(self->e->wire.arena, n)).aux;
+            int op = (int)self->e->wire.arena->node(n)->aux;
             if (op == U_NOT || op == U_BNOT) return "int";
             if (op == U_NEG) {
                 int z = 0;
-                const char *t = ck_type_text(self, (*ast::arena_node(self->e->wire.arena, n)).a, &z);
+                const char *t = ck_type_text(self, self->e->wire.arena->node(n)->a, &z);
                 if (!t) return (const char *)0;
                 if (strcmp(t, "int") != 0 && strcmp(t, "double") != 0)
                     return (const char *)0;
@@ -613,7 +613,7 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
             NodeKind.NK_BOX() => { return (const char *)0; }
             NodeKind.NK_CAST() => {
             /* PH-68-R2: a cast's type is its target spelling. */
-            return (*ast::arena_node(self->e->wire.arena, n)).text;
+            return self->e->wire.arena->node(n)->text;
             }
             NodeKind.NK_SIZEOF() => { return (const char *)0; }
             NodeKind.NK_TERN() => {
@@ -621,8 +621,8 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
             /* Both arms must agree; the node's value type is that type. */
             int z1 = 0;
             int z2 = 0;
-            const char *t1 = ck_type_text(self, (*ast::arena_node(self->e->wire.arena, n)).b, &z1);
-            const char *t2 = ck_type_text(self, (*ast::arena_node(self->e->wire.arena, n)).c, &z2);
+            const char *t1 = ck_type_text(self, self->e->wire.arena->node(n)->b, &z1);
+            const char *t2 = ck_type_text(self, self->e->wire.arena->node(n)->c, &z2);
             if (!t1 || !t2) return (const char *)0;
             if (strcmp(t1, t2) != 0) return (const char *)0;
             return t1;
@@ -677,10 +677,10 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
             const char *rval;
             const char *rerr;
             int oi;
-            int line = (*ast::arena_node(self->e->wire.arena, n)).line;
-            int col = (int)(*ast::arena_node(self->e->wire.arena, n)).num;
+            int line = self->e->wire.arena->node(n)->line;
+            int col = (int)self->e->wire.arena->node(n)->num;
 
-            opty = self->e->slices.static_type->static_ctype_text((*ast::arena_node(self->e->wire.arena, n)).a, &ad, 0);
+            opty = self->e->slices.static_type->static_ctype_text(self->e->wire.arena->node(n)->a, &ad, 0);
             if (!opty || ad != 0) {
                 diag::ct_sem_error(source::pos_new(line, col), "'?' needs a Result operand",
                                          ps_path());
@@ -739,9 +739,9 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
             NodeKind.NK_MATCH() => {
             /* LANG-29 S4 / B5: an expression match carries its unified arm
                type; the statement form still has none here. */
-            if (((*ast::arena_node(self->e->wire.arena, n)).sflags & 8) != 0
-                && (*ast::arena_node(self->e->wire.arena, n)).text2[0])
-                return (*ast::arena_node(self->e->wire.arena, n)).text2;
+            if ((self->e->wire.arena->node(n)->sflags & 8) != 0
+                && self->e->wire.arena->node(n)->text2[0])
+                return self->e->wire.arena->node(n)->text2;
             return (const char *)0;
             }
             NodeKind.NK_ARM() => { return (const char *)0; }
@@ -852,9 +852,9 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
             if (im[ii].use[0]) continue;
             if (!symbols::sym_adt(self->e->wire.sym)->regs->impl.ct_impl_matches(ii, inst)) continue;
             score = inst_impl_score(self->e->wire.sym, ii);
-            for (m = (*ast::arena_node(self->e->wire.arena, im[ii].node)).a; m >= 0;
-                 m = (*ast::arena_node(self->e->wire.arena, m)).next)
-                if (strcmp((*ast::arena_node(self->e->wire.arena, m)).text2, fname) == 0) {
+            for (m = self->e->wire.arena->node(im[ii].node)->a; m >= 0;
+                 m = self->e->wire.arena->node(m)->next)
+                if (strcmp(self->e->wire.arena->node(m)->text2, fname) == 0) {
                     if (score > bestscore) {
                         bestscore = score;
                         found = ii;
@@ -871,28 +871,28 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
     {
         int pair_ok = 0;
         int np = 0, pk2;
-        for (pk2 = (*ast::arena_node(self->e->wire.arena, foundm)).a; pk2 > 0; pk2 = (*ast::arena_node(self->e->wire.arena, pk2)).next) np++;
+        for (pk2 = self->e->wire.arena->node(foundm)->a; pk2 > 0; pk2 = self->e->wire.arena->node(pk2)->next) np++;
         if (np == 2) {
-            pk2 = (*ast::arena_node(self->e->wire.arena, (*ast::arena_node(self->e->wire.arena, foundm)).a)).next;
-            if (pk2 > 0 && strstr((*ast::arena_node(self->e->wire.arena, pk2)).text, "void *")) pair_ok = 1;
+            pk2 = self->e->wire.arena->node(self->e->wire.arena->node(foundm)->a)->next;
+            if (pk2 > 0 && strstr(self->e->wire.arena->node(pk2)->text, "void *")) pair_ok = 1;
         }
         {
         int ca;
-        for (ca = args; ca >= 0; ca = (*ast::arena_node(self->e->wire.arena, ca)).next) {
+        for (ca = args; ca >= 0; ca = self->e->wire.arena->node(ca)->next) {
             int is_cl = 0, clnode = -1;
-            if ((*ast::arena_node(self->e->wire.arena, ca)).kind == N_CLOSURE) {
+            if (self->e->wire.arena->node(ca)->kind == N_CLOSURE) {
                 is_cl = 1;
                 clnode = ca;
-            } else if ((*ast::arena_node(self->e->wire.arena, ca)).kind == N_VAR) {
+            } else if (self->e->wire.arena->node(ca)->kind == N_VAR) {
             struct ParseCtx *w11_ctx_311 = symbols::sym_ctx(self->e->wire.sym);
-                int cv = w11_ctx_311->find_var((*ast::arena_node(self->e->wire.arena, ca)).text2);
+                int cv = w11_ctx_311->find_var(self->e->wire.arena->node(ca)->text2);
                 struct Scope *w11_scope_312 = symbols::sym_scope(self->e->wire.sym);
                 if (cv >= 0 && w11_scope_312->var_at(cv)->is_closure) is_cl = 1;
             }
             if (!is_cl) continue;
             if (clnode >= 0 && pair_ok) {
-                const char *host = (*ast::arena_node(self->e->wire.arena, (*ast::arena_node(self->e->wire.arena, foundm)).a)).text;
-                if (closure_match(self->e, (int)(*ast::arena_node(self->e->wire.arena, clnode)).num,
+                const char *host = self->e->wire.arena->node(self->e->wire.arena->node(foundm)->a)->text;
+                if (closure_match(self->e, (int)self->e->wire.arena->node(clnode)->num,
                                   host, 1, 1) != 0)
                     return -1;
                 continue;
@@ -915,10 +915,10 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
     ai = args;
     k = 0;
     {
-        int pi = (*ast::arena_node(self->e->wire.arena, foundm)).a;
+        int pi = self->e->wire.arena->node(foundm)->a;
         while (pi >= 0 && ai > 0) {
             int is_zero = 0;
-            const char *fty = subst_tparam_text((*ast::arena_node(self->e->wire.arena, pi)).text,
+            const char *fty = subst_tparam_text(self->e->wire.arena->node(pi)->text,
                                                 bn, bv, bnt);
             const char *out = fty ? ck_type_text(self, ai, &is_zero)
                                   : (const char *)0;
@@ -932,8 +932,8 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
                 grammar::chk_pos_set(&self->e->slices.static_type->pos, source::pos_new(pline, pcol), k + 1);
                 if (ck_assignable(self, fty, out, is_zero, 6) != 0) return -1;
             }
-            ai = (*ast::arena_node(self->e->wire.arena, ai)).next;
-            pi = (*ast::arena_node(self->e->wire.arena, pi)).next;
+            ai = self->e->wire.arena->node(ai)->next;
+            pi = self->e->wire.arena->node(pi)->next;
             k++;
         }
     }
@@ -987,28 +987,28 @@ impl ExprTypes for ct_ExprTypes {
         int d = 0, vi, m;
 
         if (n < 0) return n;
-        if ((*ast::arena_node(self->e->wire.arena, n)).kind == N_SLICE_RANGE
-            || (*ast::arena_node(self->e->wire.arena, n)).kind == N_SLICE_INDEX
-            || (*ast::arena_node(self->e->wire.arena, n)).kind == N_SLICE_GET)
+        if (self->e->wire.arena->node(n)->kind == N_SLICE_RANGE
+            || self->e->wire.arena->node(n)->kind == N_SLICE_INDEX
+            || self->e->wire.arena->node(n)->kind == N_SLICE_GET)
             return n;
         t = self->e->slices.static_type->static_ctype_text(n, &d, 0);
         if (!t || d != 1) return n;
-        if ((*ast::arena_node(self->e->wire.arena, n)).kind == N_VAR) {
+        if (self->e->wire.arena->node(n)->kind == N_VAR) {
         struct ParseCtx *w11_ctx_313 = symbols::sym_ctx(self->e->wire.sym);
-            vi = w11_ctx_313->find_var((*ast::arena_node(self->e->wire.arena, n)).text2);
+            vi = w11_ctx_313->find_var(self->e->wire.arena->node(n)->text2);
             struct Scope *w11_scope_314 = symbols::sym_scope(self->e->wire.sym);
             if (vi >= 0 && w11_scope_314->var_at(vi)->is_fnparam) return n;
         }
         m = ps_new_node(self->e->wire.sup, N_SLICE_RANGE);
         if (m < 0) return -1;
-        (*ast::arena_node(self->e->wire.arena, m)).text = t;
-        if (!(*ast::arena_node(self->e->wire.arena, m)).text) return ps_fail(self->e->wire.sup, "out of memory");
-        (*ast::arena_node(self->e->wire.arena, m)).aux = 3;
-        (*ast::arena_node(self->e->wire.arena, m)).a = n;
-        (*ast::arena_node(self->e->wire.arena, m)).b = -1;
-        (*ast::arena_node(self->e->wire.arena, m)).c = -1;
-        (*ast::arena_node(self->e->wire.arena, m)).line = (*ast::arena_node(self->e->wire.arena, n)).line;
-        (*ast::arena_node(self->e->wire.arena, m)).num = (*ast::arena_node(self->e->wire.arena, n)).num;
+        self->e->wire.arena->node(m)->text = t;
+        if (!self->e->wire.arena->node(m)->text) return ps_fail(self->e->wire.sup, "out of memory");
+        self->e->wire.arena->node(m)->aux = 3;
+        self->e->wire.arena->node(m)->a = n;
+        self->e->wire.arena->node(m)->b = -1;
+        self->e->wire.arena->node(m)->c = -1;
+        self->e->wire.arena->node(m)->line = self->e->wire.arena->node(n)->line;
+        self->e->wire.arena->node(m)->num = self->e->wire.arena->node(n)->num;
         return m;
     }
 
@@ -1037,12 +1037,12 @@ impl ExprTypes for ct_ExprTypes {
                 msg = source::ct_scratch_fmt(
                     "cannot convert '%s' to '%s': use cstr() at the C boundary",
                     hb, type);
-                return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, e)).line, (*ast::arena_node(self->e->wire.arena, e)).num), msg,
+                return diag::ct_sem_error(source::pos_new(self->e->wire.arena->node(e)->line, self->e->wire.arena->node(e)->num), msg,
                                                 ps_path());
             }
         }
-        if (e < 0 || (*ast::arena_node(self->e->wire.arena, e)).kind != N_STR) return 0;
-        if (ast::strpool_at( (int)(*ast::arena_node(self->e->wire.arena, e)).num)[0] == '\'')
+        if (e < 0 || self->e->wire.arena->node(e)->kind != N_STR) return 0;
+        if (ast::strpool_at( (int)self->e->wire.arena->node(e)->num)[0] == '\'')
             return 0;                          /* a character literal */
         p = type;
         while (*p == ' ' || *p == '\t') p++;
@@ -1053,15 +1053,15 @@ impl ExprTypes for ct_ExprTypes {
         if (!base) return 0;
         if (strchr(base, '*') != 0) return 0;
         if (strcmp(base, "String") == 0) {
-            (*ast::arena_node(self->e->wire.arena, e)).aux = 1;
+            self->e->wire.arena->node(e)->aux = 1;
             return 0;
         }
         if (strcmp(base, "Str") == 0) {
-            (*ast::arena_node(self->e->wire.arena, e)).aux = 2;
+            self->e->wire.arena->node(e)->aux = 2;
             return 0;
         }
         if (strcmp(base, "U16String") == 0 || strcmp(base, "U16Str") == 0) {
-            diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, e)).line, 1),
+            diag::ct_sem_error(source::pos_new(self->e->wire.arena->node(e)->line, 1),
                 "a UTF-16 string literal is not implicit; use U16String.from_utf8()",
                 ps_path());
             return -1;

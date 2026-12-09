@@ -220,7 +220,7 @@ pub int closure_walk(struct Expr *self, int ci, int n, int pstart)
     int vi;
 
     if (n < 0) return 0;
-    nd = &(*ast::arena_node(self->wire.arena, n));
+    nd = self->wire.arena->node(n);
     /* a nested literal owns its own environment (S5) */
     if (nd->kind == N_CLOSURE) return 0;
     /* calling another binding from inside a closure is the capture path the
@@ -258,7 +258,7 @@ pub int closure_walk_shadow(struct Expr *self, int ci, int n)
     int k;
 
     if (n < 0) return 0;
-    nd = &(*ast::arena_node(self->wire.arena, n));
+    nd = self->wire.arena->node(n);
     if (nd->kind == N_CLOSURE) return 0;
     if (nd->kind == N_DECL) {
         for (k = 0; k < c->ncap; k++) {
@@ -282,22 +282,22 @@ pub int closure_walk_mutate(struct Expr *self, int ci, int n)
     struct Closure *c = &symbols::sym_scope(self->wire.sym)->closures[ci];
 
     if (n < 0) return 0;
-    nd = &(*ast::arena_node(self->wire.arena, n));
+    nd = self->wire.arena->node(n);
     if (nd->kind == N_CLOSURE) return 0;
     if (nd->kind == N_ASSIGN && nd->a >= 0
-        && (*ast::arena_node(self->wire.arena, nd->a)).kind == N_VAR
-        && closure_capture_index(c, (*ast::arena_node(self->wire.arena, nd->a)).text2) >= 0)
-        return closure_capture_error(self, (*ast::arena_node(self->wire.arena, nd->a)).line,
+        && self->wire.arena->node(nd->a)->kind == N_VAR
+        && closure_capture_index(c, self->wire.arena->node(nd->a)->text2) >= 0)
+        return closure_capture_error(self, self->wire.arena->node(nd->a)->line,
                                      "a captured variable cannot be reassigned inside a closure");
     if ((nd->kind == N_PRE || nd->kind == N_POST) && nd->a >= 0
-        && (*ast::arena_node(self->wire.arena, nd->a)).kind == N_VAR
-        && closure_capture_index(c, (*ast::arena_node(self->wire.arena, nd->a)).text2) >= 0)
-        return closure_capture_error(self, (*ast::arena_node(self->wire.arena, nd->a)).line,
+        && self->wire.arena->node(nd->a)->kind == N_VAR
+        && closure_capture_index(c, self->wire.arena->node(nd->a)->text2) >= 0)
+        return closure_capture_error(self, self->wire.arena->node(nd->a)->line,
                                      "a captured variable cannot be reassigned inside a closure");
     if (nd->kind == N_ADDR && nd->a >= 0
-        && (*ast::arena_node(self->wire.arena, nd->a)).kind == N_VAR
-        && closure_capture_index(c, (*ast::arena_node(self->wire.arena, nd->a)).text2) >= 0)
-        return closure_capture_error(self, (*ast::arena_node(self->wire.arena, nd->a)).line,
+        && self->wire.arena->node(nd->a)->kind == N_VAR
+        && closure_capture_index(c, self->wire.arena->node(nd->a)->text2) >= 0)
+        return closure_capture_error(self, self->wire.arena->node(nd->a)->line,
                                      "the address of a captured variable cannot be taken inside a closure");
     if (closure_walk_mutate(self, ci, nd->a) != 0) return -1;
     if (closure_walk_mutate(self, ci, nd->b) != 0) return -1;
@@ -362,9 +362,9 @@ impl ExprClosure for ct_ExprClosure {
         int vi;
 
         if (a < 0) return 0;
-        if ((*ast::arena_node(self->e->wire.arena, a)).kind == N_CLOSURE) return 1;
-        if ((*ast::arena_node(self->e->wire.arena, a)).kind != N_VAR) return 0;
-        name = (*ast::arena_node(self->e->wire.arena, a)).text2;
+        if (self->e->wire.arena->node(a)->kind == N_CLOSURE) return 1;
+        if (self->e->wire.arena->node(a)->kind != N_VAR) return 0;
+        name = self->e->wire.arena->node(a)->text2;
         struct ParseCtx *w11_ctx_37 = symbols::sym_ctx(self->e->wire.sym);
         vi = w11_ctx_37->find_var(name);
         struct Scope *w11_scope_38 = symbols::sym_scope(self->e->wire.sym);
@@ -379,7 +379,7 @@ impl ExprClosure for ct_ExprClosure {
         n = 0;
         while (cur > 0) {
             if (self->e->slices.closure->arg_is_closure(cur)) n++;
-            cur = (*ast::arena_node(self->e->wire.arena, cur)).next;
+            cur = self->e->wire.arena->node(cur)->next;
         }
         return n;
     }
@@ -422,15 +422,15 @@ impl ExprClosure for ct_ExprClosure {
                     }
                     return -1;
                 }
-                if ((*ast::arena_node(self->e->wire.arena, cur)).kind == N_CLOSURE) {
-                    if (self->e->slices.closure->closure_arg_bind((*ast::arena_node(self->e->wire.arena, cur)).num, ft) != 0)
+                if (self->e->wire.arena->node(cur)->kind == N_CLOSURE) {
+                    if (self->e->slices.closure->closure_arg_bind(self->e->wire.arena->node(cur)->num, ft) != 0)
                         return -1;
                 } else {
                 struct ParseCtx *w11_ctx_39 = symbols::sym_ctx(self->e->wire.sym);
                     /* R03: a declared binding fills the pair as well. Its own
                        trampoline keeps the return type its declaration took, so
                        only the parameter tail is compared. */
-                    int vi = w11_ctx_39->find_var((*ast::arena_node(self->e->wire.arena, cur)).text2);
+                    int vi = w11_ctx_39->find_var(self->e->wire.arena->node(cur)->text2);
                     struct Scope *w11_scope_40 = symbols::sym_scope(self->e->wire.sym);
                     if (vi >= 0 && w11_scope_40->var_at(vi)->is_closure
                         && closure_match(self->e, w11_scope_40->var_at(vi)->closure_id, ft, 1, 0) != 0)
@@ -440,7 +440,7 @@ impl ExprClosure for ct_ExprClosure {
             } else {
                 pos++;
             }
-            cur = (*ast::arena_node(self->e->wire.arena, cur)).next;
+            cur = self->e->wire.arena->node(cur)->next;
         }
         (void)callee;
         return 0;
@@ -484,12 +484,12 @@ impl ExprClosure for ct_ExprClosure {
                                             ps_path());
                     return -1;
                 }
-                if ((*ast::arena_node(self->e->wire.arena, cur)).kind == N_CLOSURE) {
-                    if (self->e->slices.closure->closure_arg_bind((*ast::arena_node(self->e->wire.arena, cur)).num, ft) != 0)
+                if (self->e->wire.arena->node(cur)->kind == N_CLOSURE) {
+                    if (self->e->slices.closure->closure_arg_bind(self->e->wire.arena->node(cur)->num, ft) != 0)
                         return -1;
                 } else {
                 struct ParseCtx *w11_ctx_41 = symbols::sym_ctx(self->e->wire.sym);
-                    int vi = w11_ctx_41->find_var((*ast::arena_node(self->e->wire.arena, cur)).text2);
+                    int vi = w11_ctx_41->find_var(self->e->wire.arena->node(cur)->text2);
                     struct Scope *w11_scope_42 = symbols::sym_scope(self->e->wire.sym);
                     if (vi >= 0 && w11_scope_42->var_at(vi)->is_closure
                         && closure_match(self->e, w11_scope_42->var_at(vi)->closure_id, ft, 1, 0) != 0)
@@ -499,7 +499,7 @@ impl ExprClosure for ct_ExprClosure {
             } else {
                 pos++;
             }
-            cur = (*ast::arena_node(self->e->wire.arena, cur)).next;
+            cur = self->e->wire.arena->node(cur)->next;
         }
         return 0;
     }
@@ -631,8 +631,8 @@ impl ExprClosure for ct_ExprClosure {
         if (w11_scope_53->pop_scope() != 0) return ps_fail(self->e->wire.sup, w11_cnames_54->last_error());
         n = ps_new_node(self->e->wire.sup, N_CLOSURE);
         if (n < 0) return -1;
-        (*ast::arena_node(self->e->wire.arena, n)).num = ci;
-        (*ast::arena_node(self->e->wire.arena, n)).a = body;
+        self->e->wire.arena->node(n)->num = ci;
+        self->e->wire.arena->node(n)->a = body;
         return n;
     }
 }

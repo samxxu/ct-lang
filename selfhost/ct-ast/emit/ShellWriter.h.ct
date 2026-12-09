@@ -419,7 +419,7 @@ impl ShellWriterOps for ShellWriter {
                        `.c` that owns it. */
                     if ((self->ctx->plan->row_aux(r) & 1) && self->ctx->host->view.units[u].is_hdr) {
                     struct AdtTable *w11_adt_485 = symbols::sym_adt(self->ctx->host->env.sym);
-                        int si_b = w11_adt_485->find_struct((*ast::arena_node(self->ctx->host->env.arena, self->ctx->plan->row_node(r))).text2);
+                        int si_b = w11_adt_485->find_struct(self->ctx->host->env.arena->node(self->ctx->plan->row_node(r))->text2);
                         if (!(si_b >= 0
                               && w11_adt_485->struct_mixed_vis(si_b)))
                             continue;
@@ -487,8 +487,8 @@ impl ShellWriterOps for ShellWriter {
                 if (self->ctx->plan->row_aux(r) & 1) continue;   /* a generic template */
                 fn = self->ctx->plan->row_node(r);
                 /* the closure products of this function land above its definition */
-                if (self->decl->emit_closures((*ast::arena_node(self->ctx->host->env.arena, fn)).text2,
-                                  (*ast::arena_node(self->ctx->host->env.arena, fn)).line) != 0)
+                if (self->decl->emit_closures(self->ctx->host->env.arena->node(fn)->text2,
+                                  self->ctx->host->env.arena->node(fn)->line) != 0)
                     return -1;
                 if (emit_node(self->ctx->host, fn, 0) != 0) return -1;
             }
@@ -503,7 +503,7 @@ impl ShellWriterOps for ShellWriter {
         int i;
         int nl = 0;
 
-        text = ast::strpool_at( (int)(*ast::arena_node(self->ctx->host->env.arena, n)).num);
+        text = ast::strpool_at( (int)self->ctx->host->env.arena->node(n)->num);
         for (i = 0; text[i]; i++)
             if (text[i] == '\n') nl++;
         /* LANG-53 S3: copied C is opaque to the trim; bracket it as a root so a
@@ -513,7 +513,7 @@ impl ShellWriterOps for ShellWriter {
         if (i > 0 && text[i - 1] != '\n') fputc('\n', self->ctx->host->env.out);
         if (self->ctx->host->view.user_trim) fputs("/*@ct-endkeep*/\n", self->ctx->host->env.out);
         if ((*self->ctx->host->modes.line_mode))
-            fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", (*ast::arena_node(self->ctx->host->env.arena, n)).line + nl + 2, self->ctx->host->env.path);
+            fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", self->ctx->host->env.arena->node(n)->line + nl + 2, self->ctx->host->env.path);
         return 0;
     }
 
@@ -576,7 +576,7 @@ impl ShellWriterOps for ShellWriter {
             if (self->ctx->plan->row_kind(r) != LPS_STRLIT) continue;
             if (self->ctx->plan->row_unit(r) != u) continue;
             n = self->ctx->plan->row_node(r);
-            lit = ast::strpool_at( (int)(*ast::arena_node(self->ctx->host->env.arena, n)).num);
+            lit = ast::strpool_at( (int)self->ctx->host->env.arena->node(n)->num);
             if (!any) fputs("\n/* PH-80: immortal String literal headers */\n", self->ctx->host->env.out);
             fprintf(self->ctx->host->env.out,
                     "static struct { struct ct_str_hdr h; char d[sizeof(%s)]; }"
@@ -1020,10 +1020,10 @@ impl ShellHeaderWriteOps for ShellWriter {
             if (self->ctx->plan->row_unit(r) != u) continue;
             if (!(self->ctx->plan->row_aux(r) & 1)) continue;
             nnode = self->ctx->plan->row_node(r);
-            if (nnode < 0 || nnode >= ast::arena_nnode(self->ctx->host->env.arena)) continue;
-            if ((*ast::arena_node(self->ctx->host->env.arena, nnode)).kind != N_STRUCT) continue;
+            if (nnode < 0 || nnode >= self->ctx->host->env.arena->nnode()) continue;
+            if (self->ctx->host->env.arena->node(nnode)->kind != N_STRUCT) continue;
             struct AdtTable *w11_adt_503 = symbols::sym_adt(self->ctx->host->env.sym);
-            si = w11_adt_503->find_struct((*ast::arena_node(self->ctx->host->env.arena, nnode)).text2);
+            si = w11_adt_503->find_struct(self->ctx->host->env.arena->node(nnode)->text2);
             if (si < 0) continue;
             if (w11_adt_503->struct_at(si)->is_template) continue;
             /* an opaque type has no exported field list at all */
@@ -1165,14 +1165,14 @@ impl ShellHeaderWriteOps for ShellWriter {
             if (self->ctx->plan->row_unit(r) != u) continue;
             if (!(self->ctx->plan->row_aux(r) & 3)) continue;
             gn = self->ctx->plan->row_node(r);
-            if (gn < 0 || gn >= ast::arena_nnode(self->ctx->host->env.arena)) continue;
-            if ((*ast::arena_node(self->ctx->host->env.arena, gn)).kind != N_GLOBAL) continue;
-            gtype = (*ast::arena_node(self->ctx->host->env.arena, gn)).text;
-            gname = (*ast::arena_node(self->ctx->host->env.arena, gn)).text2;
+            if (gn < 0 || gn >= self->ctx->host->env.arena->nnode()) continue;
+            if (self->ctx->host->env.arena->node(gn)->kind != N_GLOBAL) continue;
+            gtype = self->ctx->host->env.arena->node(gn)->text;
+            gname = self->ctx->host->env.arena->node(gn)->text2;
             leaf = "";
             if (self->header_npub_type(gtype, &leaf, 0)) {
-                self->ctx->host->fails.failline = (*ast::arena_node(self->ctx->host->env.arena, gn)).line;
-                self->ctx->host->fails.failcol = (*ast::arena_node(self->ctx->host->env.arena, gn)).num;
+                self->ctx->host->fails.failline = self->ctx->host->env.arena->node(gn)->line;
+                self->ctx->host->fails.failcol = self->ctx->host->env.arena->node(gn)->num;
                 return self->wfail(source::ct_scratch_fmt(
                     "exported global '%s' uses non-pub type '%s'; declare '%s' pub or move this use off the exported surface",
                     gname, leaf, leaf));
@@ -1233,7 +1233,7 @@ impl ShellHeaderWriteOps for ShellWriter {
                        its header form is the tag `emit_struct_fwd` already wrote. */
                     {
                     struct AdtTable *w11_adt_508 = symbols::sym_adt(self->ctx->host->env.sym);
-                        int si_h = w11_adt_508->find_struct((*ast::arena_node(self->ctx->host->env.arena, self->ctx->plan->row_node(r))).text2);
+                        int si_h = w11_adt_508->find_struct(self->ctx->host->env.arena->node(self->ctx->plan->row_node(r))->text2);
                         if (si_h >= 0
                             && w11_adt_508->struct_mixed_vis(si_h))
                             continue;
@@ -1568,12 +1568,12 @@ impl ShellCellOps for ShellWriter {
             for (k = 0; im && k < n; k++) {
                 if (im[k].use[0]) continue;
                 if (!symbols::sym_adt(self->ctx->host->env.sym)->regs->impl.ct_impl_matches(k, inst)) continue;
-                for (m = (*ast::arena_node(self->ctx->host->env.arena, im[k].node)).a; m >= 0;
-                     m = (*ast::arena_node(self->ctx->host->env.arena, m)).next) {
-                    if (strcmp((*ast::arena_node(self->ctx->host->env.arena, m)).text2, "release") == 0) got_rel = 1;
-                    if (strcmp((*ast::arena_node(self->ctx->host->env.arena, m)).text2, "retain") == 0
-                        && (*ast::arena_node(self->ctx->host->env.arena, m)).text[0]) {
-                        const char *ret = elem_ret_ctype(self->ctx->host->env.sym, inst, (*ast::arena_node(self->ctx->host->env.arena, m)).text);
+                for (m = self->ctx->host->env.arena->node(im[k].node)->a; m >= 0;
+                     m = self->ctx->host->env.arena->node(m)->next) {
+                    if (strcmp(self->ctx->host->env.arena->node(m)->text2, "release") == 0) got_rel = 1;
+                    if (strcmp(self->ctx->host->env.arena->node(m)->text2, "retain") == 0
+                        && self->ctx->host->env.arena->node(m)->text[0]) {
+                        const char *ret = elem_ret_ctype(self->ctx->host->env.sym, inst, self->ctx->host->env.arena->node(m)->text);
                         if (ret && strcmp(ret, want) == 0) got_r = 1;
                     }
                 }
@@ -1589,17 +1589,17 @@ impl ShellCellOps for ShellWriter {
         if (si < 0) return 0;
         got_r = 0;
         got_rel = 0;
-        for (k = 0; k < ast::arena_nnode(self->ctx->host->env.arena); k++) {
-            if ((*ast::arena_node(self->ctx->host->env.arena, k)).kind != N_IMPL) continue;
-            if ((*ast::arena_node(self->ctx->host->env.arena, k)).aux != si) continue;
-            if ((*ast::arena_node(self->ctx->host->env.arena, k)).text2[0]) continue;  /* trait impl */
-            for (m = (*ast::arena_node(self->ctx->host->env.arena, k)).a; m >= 0;
-                 m = (*ast::arena_node(self->ctx->host->env.arena, m)).next) {
-                if (strcmp((*ast::arena_node(self->ctx->host->env.arena, m)).text2, "release") == 0) got_rel = 1;
-                if (strcmp((*ast::arena_node(self->ctx->host->env.arena, m)).text2, "retain") == 0
-                    && (*ast::arena_node(self->ctx->host->env.arena, m)).text[0]
-                    && (strcmp((*ast::arena_node(self->ctx->host->env.arena, m)).text, base) == 0
-                        || strcmp((*ast::arena_node(self->ctx->host->env.arena, m)).text, want) == 0))
+        for (k = 0; k < self->ctx->host->env.arena->nnode(); k++) {
+            if (self->ctx->host->env.arena->node(k)->kind != N_IMPL) continue;
+            if (self->ctx->host->env.arena->node(k)->aux != si) continue;
+            if (self->ctx->host->env.arena->node(k)->text2[0]) continue;  /* trait impl */
+            for (m = self->ctx->host->env.arena->node(k)->a; m >= 0;
+                 m = self->ctx->host->env.arena->node(m)->next) {
+                if (strcmp(self->ctx->host->env.arena->node(m)->text2, "release") == 0) got_rel = 1;
+                if (strcmp(self->ctx->host->env.arena->node(m)->text2, "retain") == 0
+                    && self->ctx->host->env.arena->node(m)->text[0]
+                    && (strcmp(self->ctx->host->env.arena->node(m)->text, base) == 0
+                        || strcmp(self->ctx->host->env.arena->node(m)->text, want) == 0))
                     got_r = 1;
             }
             if (got_r && got_rel) return 1;
@@ -1858,8 +1858,8 @@ impl ShellCellOps for ShellWriter {
                     int m, nimpls;
                     struct StructImpl *im = symbols::sym_adt(self->ctx->host->env.sym)->regs->impl.ct_impls(&nimpls);
                     if (!im || ki < 0 || ki >= nimpls) continue;
-                    for (m = (*ast::arena_node(self->ctx->host->env.arena, im[ki].node)).a; m >= 0;
-                         m = (*ast::arena_node(self->ctx->host->env.arena, m)).next)
+                    for (m = self->ctx->host->env.arena->node(im[ki].node)->a; m >= 0;
+                         m = self->ctx->host->env.arena->node(m)->next)
                         if (self->impl_emit_method(ki, ii, m, 1) != 0) return -1;
                 }
             } else if (self->impl_emit_one(ki, ii) != 0) {
@@ -1949,12 +1949,12 @@ impl ShellGlueOps for ShellWriter {
         tname = cuse;
         /* Phase 42: an inherent method is exported only when the source wrote
            `pub` on it; trait methods keep their trait/vtable rules. */
-        if (!tname[0] && (*ast::arena_node(self->ctx->host->env.arena, m)).d != 1) exported = 0;
+        if (!tname[0] && self->ctx->host->env.arena->node(m)->d != 1) exported = 0;
         /* An inherent name a more specific block already owns for this instance is
            not emitted twice (V29-1); a trait method keeps its own symbol. */
-        if (!tname[0] && self->impl_method_shadowed(ki, ii, (*ast::arena_node(self->ctx->host->env.arena, m)).text2))
+        if (!tname[0] && self->impl_method_shadowed(ki, ii, self->ctx->host->env.arena->node(m)->text2))
             return 0;
-        mret = (*ast::arena_node(self->ctx->host->env.arena, m)).text[0] ? (*ast::arena_node(self->ctx->host->env.arena, m)).text : "void";
+        mret = self->ctx->host->env.arena->node(m)->text[0] ? self->ctx->host->env.arena->node(m)->text : "void";
         /* D-028: the suffix needs the instance substitution, so bind before the
            name is built. A unique method name answers "" and keeps the symbol. */
         self->impl_inst_bind(ki, ii);
@@ -1962,7 +1962,7 @@ impl ShellGlueOps for ShellWriter {
             /* D-034 (I2): a trait that declares the name twice spells the slot
                with its key suffix; a unique name is the bare method and keeps the
                symbol byte-identical. */
-            const char *tslot = (*ast::arena_node(self->ctx->host->env.arena, m)).text2;
+            const char *tslot = self->ctx->host->env.arena->node(m)->text2;
             struct AliasTable *w11_aliases_488 = symbols::sym_aliases(self->ctx->host->env.sym)->table;
 
             int ti_e = w11_aliases_488->find_trait(tname);
@@ -1977,10 +1977,10 @@ impl ShellGlueOps for ShellWriter {
         } else {
             const char *suf = emit_overload_suffix(self->ctx->host, im[ki].node, m);
             if (!suf) return self->wfail("out of memory");
-            cname = ct_export_join(iname, (*ast::arena_node(self->ctx->host->env.arena, m)).text2, suf);
+            cname = ct_export_join(iname, self->ctx->host->env.arena->node(m)->text2, suf);
         }
         if (!cname) return self->wfail("out of memory");
-        if (!semantics::sb_begin(own_host(), (*ast::arena_node(self->ctx->host->env.arena, m)).text2, iname))
+        if (!semantics::sb_begin(own_host(), self->ctx->host->env.arena->node(m)->text2, iname))
             return self->wfail("out of memory");
         /* Phase 44: a postfix `?` in the body propagates the (instance-bound)
            return type of the method. */
@@ -1991,21 +1991,21 @@ impl ShellGlueOps for ShellWriter {
         }
         /* P29-2: `c` marks a static (receiverless) method -- `Vec_int_from` takes
            only its own parameters and gets no `_self` local. */
-        statik = (*ast::arena_node(self->ctx->host->env.arena, m)).c;
+        statik = self->ctx->host->env.arena->node(m)->c;
         if (header) {
-            if (!tname[0] && (*ast::arena_node(self->ctx->host->env.arena, m)).d != 1) return 0;
+            if (!tname[0] && self->ctx->host->env.arena->node(m)->d != 1) return 0;
             if (emit_type_name(self->ctx->host, mret, cname) != 0) return -1;
             if (statik) fputs("(", self->ctx->host->env.out);
             else fputs("(void *self", self->ctx->host->env.out);
-            for (k = (*ast::arena_node(self->ctx->host->env.arena, m)).a; k > 0; k = (*ast::arena_node(self->ctx->host->env.arena, k)).next) {
-                fputs(statik ? (k == (*ast::arena_node(self->ctx->host->env.arena, m)).a ? "" : ", ") : ", ", self->ctx->host->env.out);
-                if (emit_type_name_dims(self->ctx->host, (*ast::arena_node(self->ctx->host->env.arena, k)).text,
-                                              (*ast::arena_node(self->ctx->host->env.arena, k)).text2,
-                                              (*ast::arena_node(self->ctx->host->env.arena, k)).text3) != 0) return -1;
+            for (k = self->ctx->host->env.arena->node(m)->a; k > 0; k = self->ctx->host->env.arena->node(k)->next) {
+                fputs(statik ? (k == self->ctx->host->env.arena->node(m)->a ? "" : ", ") : ", ", self->ctx->host->env.out);
+                if (emit_type_name_dims(self->ctx->host, self->ctx->host->env.arena->node(k)->text,
+                                              self->ctx->host->env.arena->node(k)->text2,
+                                              self->ctx->host->env.arena->node(k)->text3) != 0) return -1;
             }
             /* D-035 D3.4: an instantiated impl's exported prototype carries the
                same `, ...` tail as the concrete header path (REV F2). */
-            if (((*ast::arena_node(self->ctx->host->env.arena, m)).sflags & 1) != 0) fputs(", ...", self->ctx->host->env.out);
+            if ((self->ctx->host->env.arena->node(m)->sflags & 1) != 0) fputs(", ...", self->ctx->host->env.out);
             fputs(");\n", self->ctx->host->env.out);
             return 0;
         }
@@ -2025,21 +2025,21 @@ impl ShellGlueOps for ShellWriter {
         if (emit_type_name(self->ctx->host, mret, cname) != 0) return -1;
         if (statik) fputs("(", self->ctx->host->env.out);
         else fputs("(void *self", self->ctx->host->env.out);
-        for (k = (*ast::arena_node(self->ctx->host->env.arena, m)).a; k > 0; k = (*ast::arena_node(self->ctx->host->env.arena, k)).next) {
-            fputs(statik ? (k == (*ast::arena_node(self->ctx->host->env.arena, m)).a ? "" : ", ") : ", ", self->ctx->host->env.out);
-            if ((*ast::arena_node(self->ctx->host->env.arena, k)).aux == 2 || (*ast::arena_node(self->ctx->host->env.arena, k)).aux == 3) {
+        for (k = self->ctx->host->env.arena->node(m)->a; k > 0; k = self->ctx->host->env.arena->node(k)->next) {
+            fputs(statik ? (k == self->ctx->host->env.arena->node(m)->a ? "" : ", ") : ", ", self->ctx->host->env.out);
+            if (self->ctx->host->env.arena->node(k)->aux == 2 || self->ctx->host->env.arena->node(k)->aux == 3) {
                 const char *pbuf;
-                pbuf = source::ct_scratch_fmt("%s *", (*ast::arena_node(self->ctx->host->env.arena, k)).text);
-                if (emit_type_name_dims(self->ctx->host, pbuf, (*ast::arena_node(self->ctx->host->env.arena, k)).text2,
-                                              (*ast::arena_node(self->ctx->host->env.arena, k)).text3) != 0) return -1;
-            } else if (emit_type_name_dims(self->ctx->host, (*ast::arena_node(self->ctx->host->env.arena, k)).text,
-                                                 (*ast::arena_node(self->ctx->host->env.arena, k)).text2,
-                                                 (*ast::arena_node(self->ctx->host->env.arena, k)).text3) != 0) return -1;
+                pbuf = source::ct_scratch_fmt("%s *", self->ctx->host->env.arena->node(k)->text);
+                if (emit_type_name_dims(self->ctx->host, pbuf, self->ctx->host->env.arena->node(k)->text2,
+                                              self->ctx->host->env.arena->node(k)->text3) != 0) return -1;
+            } else if (emit_type_name_dims(self->ctx->host, self->ctx->host->env.arena->node(k)->text,
+                                                 self->ctx->host->env.arena->node(k)->text2,
+                                                 self->ctx->host->env.arena->node(k)->text3) != 0) return -1;
         }
         /* D-035 D3.4: an instantiated impl's definition carries the tail too;
            without it `va_start` and the trait's vtable slot both fail in cc
            (REV F2). */
-        if (((*ast::arena_node(self->ctx->host->env.arena, m)).sflags & 1) != 0) fputs(", ...", self->ctx->host->env.out);
+        if ((self->ctx->host->env.arena->node(m)->sflags & 1) != 0) fputs(", ...", self->ctx->host->env.out);
         fputs(") {\n", self->ctx->host->env.out);
         if (!statik) {
             one = source::ct_scratch_fmt("struct %s", iname);
@@ -2047,21 +2047,21 @@ impl ShellGlueOps for ShellWriter {
         }
         /* SH-102: a by-value `String` / `U16String` parameter owns its reference
            for the body; the same list is released before the closing brace. */
-        semantics::sb_push_params(own_host(), (*ast::arena_node(self->ctx->host->env.arena, m)).a, 0,
+        semantics::sb_push_params(own_host(), self->ctx->host->env.arena->node(m)->a, 0,
                                   (statik && self->ctx->host->gen.ginst[0]) ? 1 : 0);
         semantics::sb_retain_params(own_host(), 1);
         symbols::sym_ctx(self->ctx->host->env.sym)->self_mode = statik ? 0 : 1;
-        body = (*ast::arena_node(self->ctx->host->env.arena, m)).b;
-        for (k = (*ast::arena_node(self->ctx->host->env.arena, m)).a; k > 0; k = (*ast::arena_node(self->ctx->host->env.arena, k)).next)
-            if (!node_mentions(self->ctx->host, body, (*ast::arena_node(self->ctx->host->env.arena, k)).text2))
-                fprintf(self->ctx->host->env.out, "    (void)%s;\n", (*ast::arena_node(self->ctx->host->env.arena, k)).text2);
+        body = self->ctx->host->env.arena->node(m)->b;
+        for (k = self->ctx->host->env.arena->node(m)->a; k > 0; k = self->ctx->host->env.arena->node(k)->next)
+            if (!node_mentions(self->ctx->host, body, self->ctx->host->env.arena->node(k)->text2))
+                fprintf(self->ctx->host->env.out, "    (void)%s;\n", self->ctx->host->env.arena->node(k)->text2);
         /* D-035 D3.3: a zero-named variadic method anchors `va_start(ap, self)`,
            so a body that mentions `self` only there still leaves the derived
            `_self` local unused; cast it or -Wunused-variable fires (REV F2). */
         if (!statik
             && (!node_mentions(self->ctx->host, body, "self")
-                || ((((*ast::arena_node(self->ctx->host->env.arena, m)).sflags & 1) != 0)
-                    && (*ast::arena_node(self->ctx->host->env.arena, m)).a <= 0)))
+                || (((self->ctx->host->env.arena->node(m)->sflags & 1) != 0)
+                    && self->ctx->host->env.arena->node(m)->a <= 0)))
             fputs("    (void)_self;\n", self->ctx->host->env.out);
         /* LANG-36 F3: the element-move exemption is scoped to this method body.
            `impl_inst_bind` leaves `ginst` set while the body is written, and the
@@ -2070,7 +2070,7 @@ impl ShellGlueOps for ShellWriter {
         self->ctx->host->gen.cbody = strncmp(iname, "Vec_", 4) == 0
                       || strncmp(iname, "Map_", 4) == 0;
         last = 0;
-        for (k = (*ast::arena_node(self->ctx->host->env.arena, body)).a; k >= 0; k = (*ast::arena_node(self->ctx->host->env.arena, k)).next) {
+        for (k = self->ctx->host->env.arena->node(body)->a; k >= 0; k = self->ctx->host->env.arena->node(k)->next) {
             last = k;
             if (emit_node(self->ctx->host, k, 1) != 0) {
                 symbols::sym_ctx(self->ctx->host->env.sym)->self_mode = 0;
@@ -2113,7 +2113,7 @@ impl ShellGlueOps for ShellWriter {
         im = symbols::sym_adt(self->ctx->host->env.sym)->regs->impl.ct_impls(&nimpls);
         ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&ninsts);
         if (!im || !ins || ki < 0 || ki >= nimpls || ii < 0 || ii >= ninsts) return 0;
-        for (m = (*ast::arena_node(self->ctx->host->env.arena, im[ki].node)).a; m >= 0; m = (*ast::arena_node(self->ctx->host->env.arena, m)).next)
+        for (m = self->ctx->host->env.arena->node(im[ki].node)->a; m >= 0; m = self->ctx->host->env.arena->node(m)->next)
             if (self->impl_emit_method(ki, ii, m, 0) != 0) return -1;
         if (im[ki].use[0]) {
             int first = 1;
@@ -2133,11 +2133,11 @@ impl ShellGlueOps for ShellWriter {
                     return -1;
                 fprintf(self->ctx->host->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n",
                         cuse, ct_export_join(ins[ii].name, cuse, "_vtable"));
-                for (m = (*ast::arena_node(self->ctx->host->env.arena, im[ki].node)).a; m >= 0; m = (*ast::arena_node(self->ctx->host->env.arena, m)).next) {
+                for (m = self->ctx->host->env.arena->node(im[ki].node)->a; m >= 0; m = self->ctx->host->env.arena->node(m)->next) {
                 struct AliasTable *w11_aliases_491 = symbols::sym_aliases(self->ctx->host->env.sym)->table;
 
                     int ti_e = w11_aliases_491->find_trait(cuse);
-                    const char *vsl = (*ast::arena_node(self->ctx->host->env.arena, m)).text2;
+                    const char *vsl = self->ctx->host->env.arena->node(m)->text2;
                     if (ti_e >= 0) {
                         const char *sl = semantics::ct_trait_impl_slot_text(
                                              ti_e, self->ctx->host->env.arena, m);
@@ -2217,8 +2217,8 @@ impl ShellGlueOps for ShellWriter {
             } else {
                 if (emit_impl_score(im, k) <= emit_impl_score(im, ki)) continue;
             }
-            for (m = (*ast::arena_node(self->ctx->host->env.arena, im[k].node)).a; m >= 0; m = (*ast::arena_node(self->ctx->host->env.arena, m)).next)
-                if (strcmp((*ast::arena_node(self->ctx->host->env.arena, m)).text2, fname) == 0) return 1;
+            for (m = self->ctx->host->env.arena->node(im[k].node)->a; m >= 0; m = self->ctx->host->env.arena->node(m)->next)
+                if (strcmp(self->ctx->host->env.arena->node(m)->text2, fname) == 0) return 1;
         }
         return 0;
     }
@@ -2296,12 +2296,12 @@ impl ShellGlueOps for ShellWriter {
         if (si < 0) return 0;
         want = source::ct_internf("struct %s", base);
         if (!want) return -1;
-        for (k = 0; k < ast::arena_nnode(self->ctx->host->env.arena); k++) {
-            if ((*ast::arena_node(self->ctx->host->env.arena, k)).kind != N_IMPL) continue;
-            if ((*ast::arena_node(self->ctx->host->env.arena, k)).aux != si) continue;
-            if ((*ast::arena_node(self->ctx->host->env.arena, k)).text2[0]) continue;
-            for (m = (*ast::arena_node(self->ctx->host->env.arena, k)).a; m >= 0; m = (*ast::arena_node(self->ctx->host->env.arena, m)).next) {
-                const char *mname = (*ast::arena_node(self->ctx->host->env.arena, m)).text2;
+        for (k = 0; k < self->ctx->host->env.arena->nnode(); k++) {
+            if (self->ctx->host->env.arena->node(k)->kind != N_IMPL) continue;
+            if (self->ctx->host->env.arena->node(k)->aux != si) continue;
+            if (self->ctx->host->env.arena->node(k)->text2[0]) continue;
+            for (m = self->ctx->host->env.arena->node(k)->a; m >= 0; m = self->ctx->host->env.arena->node(m)->next) {
+                const char *mname = self->ctx->host->env.arena->node(m)->text2;
                 const char *rtype;
                 if (strcmp(mname, "retain") != 0 && strcmp(mname, "release") != 0)
                     continue;
@@ -2309,12 +2309,12 @@ impl ShellGlueOps for ShellWriter {
                    same pair after the instance glue; print each once per TU. */
                 if (!self->decl->emit_life_proto_once(source::ct_scratch_fmt("%s_%s", base, mname)))
                     continue;
-                rtype = (*ast::arena_node(self->ctx->host->env.arena, m)).text[0]
-                        ? (*ast::arena_node(self->ctx->host->env.arena, m)).text : "void";
+                rtype = self->ctx->host->env.arena->node(m)->text[0]
+                        ? self->ctx->host->env.arena->node(m)->text : "void";
                 /* Match the definition's linkage: private structs emit static
                    methods, pub structs emit external-linkage ones. */
                 if (!self->decl->decl_is_pub(N_STRUCT, base)
-                    || (*ast::arena_node(self->ctx->host->env.arena, m)).d != 1)
+                    || self->ctx->host->env.arena->node(m)->d != 1)
                     fputs("static ", self->ctx->host->env.out);
                 fprintf(self->ctx->host->env.out, "%s %s(%s *);\n", rtype,
                         ct_export_join(base, mname, ""), want);

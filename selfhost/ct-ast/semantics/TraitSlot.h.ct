@@ -56,12 +56,12 @@ int ct_overload_count(int impl_node, const char *name)
     struct Arena *ar;
     int m, n;
 
-    ar = ast::arena_get();
-    if (!ar || impl_node < 0 || impl_node >= ast::arena_nnode(ar) || !name) return 0;
+    ar = ast::Arena::get();
+    if (!ar || impl_node < 0 || impl_node >= ar->nnode() || !name) return 0;
     n = 0;
-    for (m = (*ast::arena_node(ar, impl_node)).a; m >= 0; m = (*ast::arena_node(ar, m)).next)
-        if ((*ast::arena_node(ar, m)).kind == N_METHOD
-            && (*ast::arena_node(ar, m)).text2 && strcmp((*ast::arena_node(ar, m)).text2, name) == 0)
+    for (m = ar->node(impl_node)->a; m >= 0; m = ar->node(m)->next)
+        if (ar->node(m)->kind == N_METHOD
+            && ar->node(m)->text2 && strcmp(ar->node(m)->text2, name) == 0)
             n++;
     return n;
 }
@@ -71,15 +71,15 @@ int ct_overload_pos(int impl_node, int m)
     struct Arena *ar;
     int k, pos;
 
-    ar = ast::arena_get();
-    if (!ar || impl_node < 0 || impl_node >= ast::arena_nnode(ar) || m < 0 || m >= ast::arena_nnode(ar))
+    ar = ast::Arena::get();
+    if (!ar || impl_node < 0 || impl_node >= ar->nnode() || m < 0 || m >= ar->nnode())
         return -1;
-    if (!(*ast::arena_node(ar, m)).text2) return -1;
+    if (!ar->node(m)->text2) return -1;
     pos = -1;
-    for (k = (*ast::arena_node(ar, impl_node)).a; k >= 0; k = (*ast::arena_node(ar, k)).next) {
-        if ((*ast::arena_node(ar, k)).kind != N_METHOD) continue;
-        if (!(*ast::arena_node(ar, k)).text2
-            || strcmp((*ast::arena_node(ar, k)).text2, (*ast::arena_node(ar, m)).text2) != 0)
+    for (k = ar->node(impl_node)->a; k >= 0; k = ar->node(k)->next) {
+        if (ar->node(k)->kind != N_METHOD) continue;
+        if (!ar->node(k)->text2
+            || strcmp(ar->node(k)->text2, ar->node(m)->text2) != 0)
             continue;
         pos++;
         if (k == m) return pos;
@@ -217,14 +217,14 @@ const char *ct_trait_impl_slot_text(int ti, struct Arena *ar, int mnode)
     const char *txt[64];
 
     if (!sym || !ar || ti < 0 || ti >= symbols::sym_adt(sym)->ntraits) return "";
-    if (mnode < 0 || mnode >= ast::arena_nnode(ar)) return "";
-    name = (*ast::arena_node(ar, mnode)).text2;
+    if (mnode < 0 || mnode >= ar->nnode()) return "";
+    name = ar->node(mnode)->text2;
     if (!name) return "";
-    for (k = (*ast::arena_node(ar, mnode)).a; k > 0 && np < 64; k = (*ast::arena_node(ar, k)).next) {
-        txt[np] = (*ast::arena_node(ar, k)).text3[0]
-                  ? source::ct_intern_join((*ast::arena_node(ar, k)).text,
-                                                  (*ast::arena_node(ar, k)).text3)
-                  : (*ast::arena_node(ar, k)).text;
+    for (k = ar->node(mnode)->a; k > 0 && np < 64; k = ar->node(k)->next) {
+        txt[np] = ar->node(k)->text3[0]
+                  ? source::ct_intern_join(ar->node(k)->text,
+                                                  ar->node(k)->text3)
+                  : ar->node(k)->text;
         if (!txt[np]) return (const char *)0;
         np++;
     }

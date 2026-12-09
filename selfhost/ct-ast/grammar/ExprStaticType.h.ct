@@ -150,7 +150,7 @@ pub const char *ctype_adtctor(struct Expr *self, int n, int *array_depth, int de
     (void)depth;
     /* Phase 84: a constructor's value has the ADT's C struct spelling;
        `text` is the struct tag the registry holds. */
-    return source::ct_internf("struct %s", (*ast::arena_node(self->wire.arena, n)).text);
+    return source::ct_internf("struct %s", self->wire.arena->node(n)->text);
 }
 
 /* PH-87 S87a slice: `VAR` (static C type). */
@@ -161,7 +161,7 @@ pub const char *ctype_var(struct Expr *self, int n, int *array_depth, int depth)
     int i;
     (void)depth;
     struct ParseCtx *w11_ctx_55 = symbols::sym_ctx(self->wire.sym);
-    i = w11_ctx_55->find_var((*ast::arena_node(self->wire.arena, n)).text2);
+    i = w11_ctx_55->find_var(self->wire.arena->node(n)->text2);
     if (i < 0) return (const char *)0;
     struct Scope *w11_scope_56 = symbols::sym_scope(self->wire.sym);
     ty = self->slices.static_type->ctype_expand_text(w11_scope_56->var_at(i)->type, 0);
@@ -186,7 +186,7 @@ pub const char *ctype_try(struct Expr *self, int n, int *array_depth, int depth)
     /* Phase 44: `expr?` answers the operand's `value` type, so a chained form
        (`f()?.x`) resolves the same spelling the operand's payload has. The
        operand itself has to be a `Result<T, E>`. */
-    tmp = self->slices.static_type->static_ctype_text((*ast::arena_node(self->wire.arena, n)).a, &ad, depth + 1);
+    tmp = self->slices.static_type->static_ctype_text(self->wire.arena->node(n)->a, &ad, depth + 1);
     if (!tmp || ad != 0) return (const char *)0;
     qtag = self->slices.types->result_tag_text(tmp);
     if (!qtag) return (const char *)0;
@@ -203,7 +203,7 @@ pub const char *ctype_index(struct Expr *self, int n, int *array_depth, int dept
 {
     const char *tmp;
     int ad;
-    tmp = self->slices.static_type->static_ctype_text((*ast::arena_node(self->wire.arena, n)).a, &ad, depth + 1);
+    tmp = self->slices.static_type->static_ctype_text(self->wire.arena->node(n)->a, &ad, depth + 1);
     if (!tmp) return (const char *)0;
     if (ad > 0) {
         /* one array dimension: the spelling is already the element */
@@ -218,7 +218,7 @@ pub const char *ctype_deref(struct Expr *self, int n, int *array_depth, int dept
 {
     const char *tmp;
     int ad;
-    tmp = self->slices.static_type->static_ctype_text((*ast::arena_node(self->wire.arena, n)).a, &ad, depth + 1);
+    tmp = self->slices.static_type->static_ctype_text(self->wire.arena->node(n)->a, &ad, depth + 1);
     if (!tmp) return (const char *)0;
     if (ad > 0) {
         *array_depth = ad - 1;
@@ -233,7 +233,7 @@ pub const char *ctype_addr(struct Expr *self, int n, int *array_depth, int depth
     const char *tmp;
     int ad;
     (void)array_depth;
-    tmp = self->slices.static_type->static_ctype_text((*ast::arena_node(self->wire.arena, n)).a, &ad, depth + 1);
+    tmp = self->slices.static_type->static_ctype_text(self->wire.arena->node(n)->a, &ad, depth + 1);
     if (!tmp || ad != 0) return (const char *)0;
     if (!tmp[0]) return (const char *)0;
     return source::ct_internf("%s%s*", tmp,
@@ -253,17 +253,17 @@ pub const char *ctype_member_or_arrow(struct Expr *self, int n, int *array_depth
        raw pointer but reports a read-only static type, so no `char *`
        consumer can take it without a cast. `aux` 9 is the UTF-8 pair,
        11 the UTF-16 pair (see the member-access synthesis). */
-    if ((*ast::arena_node(self->wire.arena, n)).aux == 9) {
+    if (self->wire.arena->node(n)->aux == 9) {
         *array_depth = 0;
         return source::ct_intern("const char *");
     }
-    if ((*ast::arena_node(self->wire.arena, n)).aux == 11) {
+    if (self->wire.arena->node(n)->aux == 11) {
         *array_depth = 0;
         return source::ct_intern("const uint16_t *");
     }
-    tmp = self->slices.static_type->static_ctype_text((*ast::arena_node(self->wire.arena, n)).a, &ad, depth + 1);
+    tmp = self->slices.static_type->static_ctype_text(self->wire.arena->node(n)->a, &ad, depth + 1);
     if (!tmp || ad != 0) return (const char *)0;
-    if ((*ast::arena_node(self->wire.arena, n)).kind == N_ARROW) {
+    if (self->wire.arena->node(n)->kind == N_ARROW) {
         /* `->` walks through exactly one pointer */
         tmp = self->slices.static_type->peel_ptr_text(tmp);
         if (!tmp) return (const char *)0;
@@ -276,7 +276,7 @@ pub const char *ctype_member_or_arrow(struct Expr *self, int n, int *array_depth
     for (i = 0; i < w11_adt_23->struct_at(si)->nfields; i++) {
     struct AdtTable *w11_adt_25 = symbols::sym_adt(self->wire.sym);
         if (strcmp(w11_adt_25->struct_field_at(si, i)->name,
-                   (*ast::arena_node(self->wire.arena, n)).text2) != 0) continue;
+                   self->wire.arena->node(n)->text2) != 0) continue;
         f = self->slices.static_type->ctype_expand_text(w11_adt_25->struct_field_at(si, i)->type, 0);
         if (!f) return (const char *)0;
         for (ty = w11_adt_25->struct_field_at(si, i)->dims; *ty; ty++)
@@ -294,13 +294,13 @@ pub const char *ctype_call(struct Expr *self, int n, int *array_depth, int depth
     int i;
     int ad;
     (void)array_depth;
-    if ((*ast::arena_node(self->wire.arena, n)).aux == 2) {
+    if (self->wire.arena->node(n)->aux == 2) {
         /* `(*fp)()` / `o.f()`: the callee is an expression whose
            declared type is the function pointer. */
-        int ci = (*ast::arena_node(self->wire.arena, n)).b;
-        if (ci >= 0 && (*ast::arena_node(self->wire.arena, ci)).kind == N_DEREF) {
+        int ci = self->wire.arena->node(n)->b;
+        if (ci >= 0 && self->wire.arena->node(ci)->kind == N_DEREF) {
             int ad2;
-            tmp = self->slices.static_type->static_ctype_text((*ast::arena_node(self->wire.arena, ci)).a, &ad2, depth + 1);
+            tmp = self->slices.static_type->static_ctype_text(self->wire.arena->node(ci)->a, &ad2, depth + 1);
             if (!tmp || ad2 != 0) return (const char *)0;
             r = self->slices.static_type->fnptr_ret_text(tmp);
             if (r) return r;
@@ -313,7 +313,7 @@ pub const char *ctype_call(struct Expr *self, int n, int *array_depth, int depth
         return self->slices.static_type->fnptr_ret_text(tmp);
     }
     struct FnRegistry *w11_fns_22 = symbols::sym_fns(self->wire.sym);
-    i = w11_fns_22->resolve_func((*ast::arena_node(self->wire.arena, n)).text2);
+    i = w11_fns_22->resolve_func(self->wire.arena->node(n)->text2);
     if (i >= 0) {
     struct FnRegistry *w11_fns_23 = symbols::sym_fns(self->wire.sym);
         if (!w11_fns_23->fn_at(i)->ret[0] || strcmp(w11_fns_23->fn_at(i)->ret, "void") == 0)
@@ -322,7 +322,7 @@ pub const char *ctype_call(struct Expr *self, int n, int *array_depth, int depth
     }
     struct ParseCtx *w11_ctx_59 = symbols::sym_ctx(self->wire.sym);
     /* `fp()` on a function-pointer variable (a plain name). */
-    i = w11_ctx_59->find_var((*ast::arena_node(self->wire.arena, n)).text2);
+    i = w11_ctx_59->find_var(self->wire.arena->node(n)->text2);
     if (i < 0) return (const char *)0;
     struct Scope *w11_scope_60 = symbols::sym_scope(self->wire.sym);
     tmp = self->slices.static_type->ctype_expand_text(w11_scope_60->var_at(i)->type, 0);
@@ -337,8 +337,8 @@ pub const char *ctype_opt(struct Expr *self, int n, int *array_depth, int depth)
     (void)depth;
     /* PH-53: the optional result is recorded at parse time (the
        emitter and chained `?.` both need it). */
-    if (!(*ast::arena_node(self->wire.arena, n)).text2[0]) return (const char *)0;
-    return (*ast::arena_node(self->wire.arena, n)).text2;
+    if (!self->wire.arena->node(n)->text2[0]) return (const char *)0;
+    return self->wire.arena->node(n)->text2;
 }
 
 /* PH-87 S87a slice: `MCALL` (static C type). */
@@ -353,33 +353,33 @@ pub const char *ctype_mcall(struct Expr *self, int n, int *array_depth, int dept
     /* An inherent method of an instantiated struct keeps its AST node
        (`text` is the declared return type); a trait method reads the
        signature. */
-    if ((*ast::arena_node(self->wire.arena, n)).aux == 9 || (*ast::arena_node(self->wire.arena, n)).aux == 10)
-        i = self->slices.instantiate->inst_inherent_method((*ast::arena_node(self->wire.arena, n)).text,
-                                       (*ast::arena_node(self->wire.arena, n)).text2);
+    if (self->wire.arena->node(n)->aux == 9 || self->wire.arena->node(n)->aux == 10)
+        i = self->slices.instantiate->inst_inherent_method(self->wire.arena->node(n)->text,
+                                       self->wire.arena->node(n)->text2);
     else
         i = -1;
     if (i >= 0) {
-        if (!(*ast::arena_node(self->wire.arena, i)).text[0]) return (const char *)0;
+        if (!self->wire.arena->node(i)->text[0]) return (const char *)0;
         /* Phase 31 O3: the declared return type mentions the
            template's parameter (`T get(int i)`), so a chained subscript
            (`g[i][j]`) only sees `struct Vec_int` when the parameter is
            replaced by this instance's concrete argument. */
-        ib = (*ast::arena_node(self->wire.arena, n)).text;
+        ib = self->wire.arena->node(n)->text;
         if (ib[0] && strncmp(ib, "struct ", 7) != 0) {
             ib = source::ct_internf("struct %s", ib);
             if (!ib) return (const char *)0;
         }
-        rs = self->slices.instantiate->inst_subst_type_text(ib, (*ast::arena_node(self->wire.arena, i)).text);
+        rs = self->slices.instantiate->inst_subst_type_text(ib, self->wire.arena->node(i)->text);
         if (rs) return rs;
-        return self->slices.static_type->ctype_expand_text((*ast::arena_node(self->wire.arena, i)).text, 0);
+        return self->slices.static_type->ctype_expand_text(self->wire.arena->node(i)->text, 0);
     }
     struct AliasTable *w11_aliases_28 = symbols::sym_aliases(self->wire.sym)->table;
     
-    si = w11_aliases_28->find_trait((*ast::arena_node(self->wire.arena, n)).text);
+    si = w11_aliases_28->find_trait(self->wire.arena->node(n)->text);
     if (si < 0) return (const char *)0;
     for (i = 0; i < symbols::sym_adt(self->wire.sym)->traits[si].nm; i++) {
         if (strcmp(symbols::sym_adt(self->wire.sym)->traits[si].m[i].name,
-                   (*ast::arena_node(self->wire.arena, n)).text2) != 0) continue;
+                   self->wire.arena->node(n)->text2) != 0) continue;
         if (!symbols::sym_adt(self->wire.sym)->traits[si].m[i].ret[0]
             || strcmp(symbols::sym_adt(self->wire.sym)->traits[si].m[i].ret, "void") == 0) return (const char *)0;
         return self->slices.static_type->ctype_expand_text(symbols::sym_adt(self->wire.sym)->traits[si].m[i].ret, 0);
@@ -396,8 +396,8 @@ pub const char *ctype_slice_index(struct Expr *self, int n, int *array_depth, in
 {
     (void)array_depth;
     (void)depth;
-    if (!(*ast::arena_node(self->wire.arena, n)).text[0]) return (const char *)0;
-    return (*ast::arena_node(self->wire.arena, n)).text;
+    if (!self->wire.arena->node(n)->text[0]) return (const char *)0;
+    return self->wire.arena->node(n)->text;
 }
 
 /* PH-87 S87a slice: `SLICE_GET` (static C type). */
@@ -405,8 +405,8 @@ pub const char *ctype_slice_get(struct Expr *self, int n, int *array_depth, int 
 {
     (void)array_depth;
     (void)depth;
-    if (!(*ast::arena_node(self->wire.arena, n)).text[0]) return (const char *)0;
-    return source::ct_internf("%s *", (*ast::arena_node(self->wire.arena, n)).text);
+    if (!self->wire.arena->node(n)->text[0]) return (const char *)0;
+    return source::ct_internf("%s *", self->wire.arena->node(n)->text);
 }
 
 /* PH-87 S87a slice: `SLICE_RANGE` (static C type). */
@@ -628,10 +628,10 @@ impl ExprStaticType for ct_ExprStaticType {
                 return -1;
             }
             if (!dim) return ps_fail(self->e->wire.sup, "out of memory");
-            cur = source::ct_intern_join((*ast::arena_node(self->e->wire.arena, n)).text3, dim);
-            (*ast::arena_node(self->e->wire.arena, n)).text3 = cur;
-            if (!(*ast::arena_node(self->e->wire.arena, n)).text3) return ps_fail(self->e->wire.sup, "out of memory");
-            (*ast::arena_node(self->e->wire.arena, n)).num = 0;      /* text3 is the authoritative spelling */
+            cur = source::ct_intern_join(self->e->wire.arena->node(n)->text3, dim);
+            self->e->wire.arena->node(n)->text3 = cur;
+            if (!self->e->wire.arena->node(n)->text3) return ps_fail(self->e->wire.sup, "out of memory");
+            self->e->wire.arena->node(n)->num = 0;      /* text3 is the authoritative spelling */
             /* E79-1: `T a[]` is the old spelling. With an initializer it is an
                inferred-length array and stays; a parameter, field or
                uninitialised declaration is deprecated in favour of `T[]`.
@@ -883,21 +883,21 @@ impl ExprStaticType for ct_ExprStaticType {
         (void)self->e;
 
         if (n < 0) return 0;
-        k = (*ast::arena_node(self->e->wire.arena, n)).kind;
+        k = self->e->wire.arena->node(n)->kind;
         if (k == N_NUM || k == N_RAW || k == N_SIZEOF || k == N_OFFSETOF) return 1;
         if (k == N_STR) {
             /* a character literal keeps its quotes in the pool; a string does
                not form an integer constant */
-            return ast::strpool_at( (int)(*ast::arena_node(self->e->wire.arena, n)).num)[0] == '\'';
+            return ast::strpool_at( (int)self->e->wire.arena->node(n)->num)[0] == '\'';
         }
         struct ParseCtx *w11_ctx_63 = symbols::sym_ctx(self->e->wire.sym);
-        if (k == N_VAR) return w11_ctx_63->is_const_name((*ast::arena_node(self->e->wire.arena, n)).text2);
+        if (k == N_VAR) return w11_ctx_63->is_const_name(self->e->wire.arena->node(n)->text2);
         if (k == N_UNARY)
-            return ((*ast::arena_node(self->e->wire.arena, n)).aux == U_NEG || (*ast::arena_node(self->e->wire.arena, n)).aux == U_NOT
-                    || (*ast::arena_node(self->e->wire.arena, n)).aux == U_BNOT)
-                && self->e->slices.static_type->const_ok((*ast::arena_node(self->e->wire.arena, n)).a);
+            return (self->e->wire.arena->node(n)->aux == U_NEG || self->e->wire.arena->node(n)->aux == U_NOT
+                    || self->e->wire.arena->node(n)->aux == U_BNOT)
+                && self->e->slices.static_type->const_ok(self->e->wire.arena->node(n)->a);
         if (k == N_BIN)
-            return self->e->slices.static_type->const_ok((*ast::arena_node(self->e->wire.arena, n)).a) && self->e->slices.static_type->const_ok((*ast::arena_node(self->e->wire.arena, n)).b);
+            return self->e->slices.static_type->const_ok(self->e->wire.arena->node(n)->a) && self->e->slices.static_type->const_ok(self->e->wire.arena->node(n)->b);
         return 0;
     }
 
@@ -1010,10 +1010,10 @@ impl ExprStaticTypeCtypeOps for ct_ExprStaticType {
 
         *array_depth = 0;
         if (n < 0 || depth > 8) return (const char *)0;
-        k = (*ast::arena_node(self->e->wire.arena, n)).kind;
+        k = self->e->wire.arena->node(n)->kind;
         /* LANG-37: a `.format()` sink is an owning `String` value. */
-        if (k == N_BLOCK && (*ast::arena_node(self->e->wire.arena, n)).text4
-            && strcmp((*ast::arena_node(self->e->wire.arena, n)).text4,
+        if (k == N_BLOCK && self->e->wire.arena->node(n)->text4
+            && strcmp(self->e->wire.arena->node(n)->text4,
                       "_ct_template_format") == 0)
             return source::ct_intern("struct String");
         if (k == N_ADTCTOR) return ctype_adtctor(self->e, n, array_depth, depth);
@@ -1066,33 +1066,33 @@ impl ExprStaticTypeCtypeOps for ct_ExprStaticType {
     int container_subscript_kind(int n)
     {
         while (n >= 0) {
-            int k = (*ast::arena_node(self->e->wire.arena, n)).kind;
+            int k = self->e->wire.arena->node(n)->kind;
             /* PH-62 S4: a nested write's receiver is `at` (the slot-creating
                form); the write path must rewrite that node to `put` as well,
                so both names mark a writable container subscript. */
             if (k == N_MCALL
-                && ((*ast::arena_node(self->e->wire.arena, n)).aux == 9 || (*ast::arena_node(self->e->wire.arena, n)).aux == 10
+                && (self->e->wire.arena->node(n)->aux == 9 || self->e->wire.arena->node(n)->aux == 10
                     /* D-034: an interface value's subscript sugar is the
                        trait vtable call (aux 3) and only the position marks it
                        as a write target. */
-                    || (*ast::arena_node(self->e->wire.arena, n)).aux == 3)
-                && (strcmp((*ast::arena_node(self->e->wire.arena, n)).text2, "get") == 0
-                    || strcmp((*ast::arena_node(self->e->wire.arena, n)).text2, "at") == 0)) {
-                if (strncmp((*ast::arena_node(self->e->wire.arena, n)).text, "struct Vec_", 11) == 0
-                    || strncmp((*ast::arena_node(self->e->wire.arena, n)).text, "Vec_", 4) == 0)
+                    || self->e->wire.arena->node(n)->aux == 3)
+                && (strcmp(self->e->wire.arena->node(n)->text2, "get") == 0
+                    || strcmp(self->e->wire.arena->node(n)->text2, "at") == 0)) {
+                if (strncmp(self->e->wire.arena->node(n)->text, "struct Vec_", 11) == 0
+                    || strncmp(self->e->wire.arena->node(n)->text, "Vec_", 4) == 0)
                     return 1;
-                if (strncmp((*ast::arena_node(self->e->wire.arena, n)).text, "struct Map_", 11) == 0
-                    || strncmp((*ast::arena_node(self->e->wire.arena, n)).text, "Map_", 4) == 0)
+                if (strncmp(self->e->wire.arena->node(n)->text, "struct Map_", 11) == 0
+                    || strncmp(self->e->wire.arena->node(n)->text, "Map_", 4) == 0)
                     return 2;
                 /* PH-52: a sugar node carries the `[` position; an explicit
                    `x.get(k)` call does not, so it keeps the generic
                    "not assignable" wording instead of the subscript rule. */
-                if ((*ast::arena_node(self->e->wire.arena, n)).line > 0 && (*ast::arena_node(self->e->wire.arena, n)).num > 0)
-                    return (*ast::arena_node(self->e->wire.arena, n)).aux == 3 ? 4 : 3;
+                if (self->e->wire.arena->node(n)->line > 0 && self->e->wire.arena->node(n)->num > 0)
+                    return self->e->wire.arena->node(n)->aux == 3 ? 4 : 3;
                 return 0;
             }
             if (k != N_MEMBER && k != N_ARROW) return 0;
-            n = (*ast::arena_node(self->e->wire.arena, n)).a;
+            n = self->e->wire.arena->node(n)->a;
         }
         return 0;
     }
@@ -1103,25 +1103,25 @@ impl ExprStaticTypeCtypeOps for ct_ExprStaticType {
         int k = self->e->slices.static_type->container_subscript_kind(n);
         int at = n;
         if (k == 0) return 0;
-        while (at >= 0 && ((*ast::arena_node(self->e->wire.arena, at)).kind == N_MEMBER
-                           || (*ast::arena_node(self->e->wire.arena, at)).kind == N_ARROW))
-            at = (*ast::arena_node(self->e->wire.arena, at)).a;
+        while (at >= 0 && (self->e->wire.arena->node(at)->kind == N_MEMBER
+                           || self->e->wire.arena->node(at)->kind == N_ARROW))
+            at = self->e->wire.arena->node(at)->a;
         if (k == 1)
-            return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, at)).line, (*ast::arena_node(self->e->wire.arena, at)).num),
+            return diag::ct_sem_error(source::pos_new(self->e->wire.arena->node(at)->line, self->e->wire.arena->node(at)->num),
                                             "a Vec subscript is read-only; use set(i, v)",
                                             ps_path());
         if (k == 3)
-            return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, at)).line, (*ast::arena_node(self->e->wire.arena, at)).num),
+            return diag::ct_sem_error(source::pos_new(self->e->wire.arena->node(at)->line, self->e->wire.arena->node(at)->num),
                                             "a custom subscript supports only '='; use set(k, v)",
                                             ps_path());
         /* D-034 D7 (stage two): only the plain `=` statement writes through
            the indexed `set`; `+=` / `++` / `--` keep the L52-6 wording that the
            inherent protocol already uses. */
         if (k == 4)
-            return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, at)).line, (*ast::arena_node(self->e->wire.arena, at)).num),
+            return diag::ct_sem_error(source::pos_new(self->e->wire.arena->node(at)->line, self->e->wire.arena->node(at)->num),
                                             "a custom subscript supports only '='; use set(k, v)",
                                             ps_path());
-        return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, at)).line, (*ast::arena_node(self->e->wire.arena, at)).num),
+        return diag::ct_sem_error(source::pos_new(self->e->wire.arena->node(at)->line, self->e->wire.arena->node(at)->num),
                                         "a Map subscript is read-only; use put(k, v)",
                                         ps_path());
     }
@@ -1132,16 +1132,16 @@ impl ExprStaticTypeCtypeOps for ct_ExprStaticType {
         int k = self->e->slices.static_type->container_subscript_kind(n);
         int at = n;
         if (k == 0) return 0;
-        while (at >= 0 && ((*ast::arena_node(self->e->wire.arena, at)).kind == N_MEMBER
-                           || (*ast::arena_node(self->e->wire.arena, at)).kind == N_ARROW))
-            at = (*ast::arena_node(self->e->wire.arena, at)).a;
+        while (at >= 0 && (self->e->wire.arena->node(at)->kind == N_MEMBER
+                           || self->e->wire.arena->node(at)->kind == N_ARROW))
+            at = self->e->wire.arena->node(at)->a;
         /* D-034 D4: `&o[k]` keeps the v0-PH-52 L52-7 wording (the interface
            path only widens the object, not the text). */
         if (k == 3 || k == 4)
-            return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, at)).line, (*ast::arena_node(self->e->wire.arena, at)).num),
+            return diag::ct_sem_error(source::pos_new(self->e->wire.arena->node(at)->line, self->e->wire.arena->node(at)->num),
                                             "cannot take the address of a custom subscript; bind it to a local first",
                                             ps_path());
-        return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, at)).line, (*ast::arena_node(self->e->wire.arena, at)).num),
+        return diag::ct_sem_error(source::pos_new(self->e->wire.arena->node(at)->line, self->e->wire.arena->node(at)->num),
                                         "cannot take the address of a container subscript; bind it to a local first",
                                         ps_path());
     }
@@ -1180,18 +1180,18 @@ impl ExprStaticTypeCtypeOps for ct_ExprStaticType {
         cap = 0;
 
         if (e < 0) return (const char *)0;
-        k = (*ast::arena_node(self->e->wire.arena, e)).kind;
-        if (k == N_ADDR) return self->e->slices.static_type->expr_fnptr_sig((*ast::arena_node(self->e->wire.arena, e)).a);
+        k = self->e->wire.arena->node(e)->kind;
+        if (k == N_ADDR) return self->e->slices.static_type->expr_fnptr_sig(self->e->wire.arena->node(e)->a);
         if (k == N_RAW) {
             /* a bare function name is emitted as an N_RAW carrying its C name */
-            name = (*ast::arena_node(self->e->wire.arena, e)).text;
+            name = self->e->wire.arena->node(e)->text;
             struct FnRegistry *w11_fns_26 = symbols::sym_fns(self->e->wire.sym);
             fi = w11_fns_26->find_func(name);
             if (fi < 0) return (const char *)0;
             goto named_func;
         }
         if (k != N_VAR) return (const char *)0;
-        name = (*ast::arena_node(self->e->wire.arena, e)).text2;
+        name = self->e->wire.arena->node(e)->text2;
         struct ParseCtx *w11_ctx_64 = symbols::sym_ctx(self->e->wire.sym);
         vi = w11_ctx_64->find_var(name);
         if (vi >= 0) {

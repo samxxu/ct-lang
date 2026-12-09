@@ -133,13 +133,13 @@ impl StmtUninit for ct_StmtUninit {
         int k;
 
         if (n < 0) return -1;
-        k = (*ast::arena_node(self->e->wire.arena, n)).kind;
+        k = self->e->wire.arena->node(n)->kind;
         if (k == N_VAR) {
-            snprintf(out, (size_t)cap, "%s", (*ast::arena_node(self->e->wire.arena, n)).text2);
+            snprintf(out, (size_t)cap, "%s", self->e->wire.arena->node(n)->text2);
             return 0;
         }
         if (k == N_MEMBER || k == N_ARROW || k == N_INDEX || k == N_DEREF)
-            return self->e->slices.uninit->del_base((*ast::arena_node(self->e->wire.arena, n)).a, out, cap);
+            return self->e->slices.uninit->del_base(self->e->wire.arena->node(n)->a, out, cap);
         return -1;
     }
 
@@ -195,17 +195,17 @@ impl StmtUninit for ct_StmtUninit {
     int u_mark_lvalue(int n)
     {
         if (n < 0) return 0;
-        if ((*ast::arena_node(self->e->wire.arena, n)).kind == N_VAR) {
-            self->e->slices.uninit->u_add(1, (*ast::arena_node(self->e->wire.arena, n)).text2);
+        if (self->e->wire.arena->node(n)->kind == N_VAR) {
+            self->e->slices.uninit->u_add(1, self->e->wire.arena->node(n)->text2);
             return 0;
         }
-        if ((*ast::arena_node(self->e->wire.arena, n)).kind == N_ADDR)
-            return self->e->slices.uninit->u_mark_lvalue((*ast::arena_node(self->e->wire.arena, n)).a);
-        if ((*ast::arena_node(self->e->wire.arena, n)).kind == N_MEMBER
-            || (*ast::arena_node(self->e->wire.arena, n)).kind == N_ARROW
-            || (*ast::arena_node(self->e->wire.arena, n)).kind == N_INDEX
-            || (*ast::arena_node(self->e->wire.arena, n)).kind == N_DEREF)
-            return self->e->slices.uninit->u_mark_lvalue((*ast::arena_node(self->e->wire.arena, n)).a);
+        if (self->e->wire.arena->node(n)->kind == N_ADDR)
+            return self->e->slices.uninit->u_mark_lvalue(self->e->wire.arena->node(n)->a);
+        if (self->e->wire.arena->node(n)->kind == N_MEMBER
+            || self->e->wire.arena->node(n)->kind == N_ARROW
+            || self->e->wire.arena->node(n)->kind == N_INDEX
+            || self->e->wire.arena->node(n)->kind == N_DEREF)
+            return self->e->slices.uninit->u_mark_lvalue(self->e->wire.arena->node(n)->a);
         return 0;
     }
 
@@ -214,48 +214,48 @@ impl StmtUninit for ct_StmtUninit {
         int k;
 
         if (n < 0) return 0;
-        k = (*ast::arena_node(self->e->wire.arena, n)).kind;
+        k = self->e->wire.arena->node(n)->kind;
         if (k == N_DECL) {
-            if ((*ast::arena_node(self->e->wire.arena, n)).a < 0) {
-                self->e->slices.uninit->u_add(0, (*ast::arena_node(self->e->wire.arena, n)).text2);
-                self->e->slices.uninit->u_dline[self->e->slices.uninit->nu - 1] = (*ast::arena_node(self->e->wire.arena, n)).line;
+            if (self->e->wire.arena->node(n)->a < 0) {
+                self->e->slices.uninit->u_add(0, self->e->wire.arena->node(n)->text2);
+                self->e->slices.uninit->u_dline[self->e->slices.uninit->nu - 1] = self->e->wire.arena->node(n)->line;
             }
-            self->e->slices.uninit->u_scan((*ast::arena_node(self->e->wire.arena, n)).a);
-            return self->e->slices.uninit->u_scan((*ast::arena_node(self->e->wire.arena, n)).next);
+            self->e->slices.uninit->u_scan(self->e->wire.arena->node(n)->a);
+            return self->e->slices.uninit->u_scan(self->e->wire.arena->node(n)->next);
         }
         if (k == N_ASSIGN) {
-            self->e->slices.uninit->u_mark_lvalue((*ast::arena_node(self->e->wire.arena, n)).a);
-            self->e->slices.uninit->u_scan((*ast::arena_node(self->e->wire.arena, n)).b);
-            return self->e->slices.uninit->u_scan((*ast::arena_node(self->e->wire.arena, n)).next);
+            self->e->slices.uninit->u_mark_lvalue(self->e->wire.arena->node(n)->a);
+            self->e->slices.uninit->u_scan(self->e->wire.arena->node(n)->b);
+            return self->e->slices.uninit->u_scan(self->e->wire.arena->node(n)->next);
         }
         if (k == N_POST) {
-            self->e->slices.uninit->u_mark_lvalue((*ast::arena_node(self->e->wire.arena, n)).a);
-            self->e->slices.uninit->u_scan((*ast::arena_node(self->e->wire.arena, n)).b);
-            return self->e->slices.uninit->u_scan((*ast::arena_node(self->e->wire.arena, n)).next);
+            self->e->slices.uninit->u_mark_lvalue(self->e->wire.arena->node(n)->a);
+            self->e->slices.uninit->u_scan(self->e->wire.arena->node(n)->b);
+            return self->e->slices.uninit->u_scan(self->e->wire.arena->node(n)->next);
         }
         if (k == N_ADDR) {
-            if ((*ast::arena_node(self->e->wire.arena, (*ast::arena_node(self->e->wire.arena, n)).a)).kind == N_VAR)
-                self->e->slices.uninit->u_add(3, (*ast::arena_node(self->e->wire.arena, (*ast::arena_node(self->e->wire.arena, n)).a)).text2);
-            self->e->slices.uninit->u_scan((*ast::arena_node(self->e->wire.arena, n)).a);
-            return self->e->slices.uninit->u_scan((*ast::arena_node(self->e->wire.arena, n)).next);
+            if (self->e->wire.arena->node(self->e->wire.arena->node(n)->a)->kind == N_VAR)
+                self->e->slices.uninit->u_add(3, self->e->wire.arena->node(self->e->wire.arena->node(n)->a)->text2);
+            self->e->slices.uninit->u_scan(self->e->wire.arena->node(n)->a);
+            return self->e->slices.uninit->u_scan(self->e->wire.arena->node(n)->next);
         }
         if (k == N_VAR) {
-            self->e->slices.uninit->u_add(2, (*ast::arena_node(self->e->wire.arena, n)).text2);
-            return self->e->slices.uninit->u_scan((*ast::arena_node(self->e->wire.arena, n)).next);
+            self->e->slices.uninit->u_add(2, self->e->wire.arena->node(n)->text2);
+            return self->e->slices.uninit->u_scan(self->e->wire.arena->node(n)->next);
         }
         if (k == N_MEMBER || k == N_ARROW || k == N_INDEX || k == N_DEREF) {
             /* A member/subscript access may write through the base (e.g.
                `strcpy(c.name, ...)`), so treat the base as defined. */
-            self->e->slices.uninit->u_mark_lvalue((*ast::arena_node(self->e->wire.arena, n)).a);
-            self->e->slices.uninit->u_scan((*ast::arena_node(self->e->wire.arena, n)).b);
-            self->e->slices.uninit->u_scan((*ast::arena_node(self->e->wire.arena, n)).c);
-            return self->e->slices.uninit->u_scan((*ast::arena_node(self->e->wire.arena, n)).next);
+            self->e->slices.uninit->u_mark_lvalue(self->e->wire.arena->node(n)->a);
+            self->e->slices.uninit->u_scan(self->e->wire.arena->node(n)->b);
+            self->e->slices.uninit->u_scan(self->e->wire.arena->node(n)->c);
+            return self->e->slices.uninit->u_scan(self->e->wire.arena->node(n)->next);
         }
-        if (self->e->slices.uninit->u_scan((*ast::arena_node(self->e->wire.arena, n)).a)) return 1;
-        if (self->e->slices.uninit->u_scan((*ast::arena_node(self->e->wire.arena, n)).b)) return 1;
-        if (self->e->slices.uninit->u_scan((*ast::arena_node(self->e->wire.arena, n)).c)) return 1;
-        if (self->e->slices.uninit->u_scan((*ast::arena_node(self->e->wire.arena, n)).d)) return 1;
-        return self->e->slices.uninit->u_scan((*ast::arena_node(self->e->wire.arena, n)).next);
+        if (self->e->slices.uninit->u_scan(self->e->wire.arena->node(n)->a)) return 1;
+        if (self->e->slices.uninit->u_scan(self->e->wire.arena->node(n)->b)) return 1;
+        if (self->e->slices.uninit->u_scan(self->e->wire.arena->node(n)->c)) return 1;
+        if (self->e->slices.uninit->u_scan(self->e->wire.arena->node(n)->d)) return 1;
+        return self->e->slices.uninit->u_scan(self->e->wire.arena->node(n)->next);
     }
 
     int uninit_check(int body, int line)

@@ -171,9 +171,9 @@ struct Arena {
     int  nodecap;
 }
 
-/* The instance is declared before the impl: with `ArenaOps` gone there is no
-   vtable initialiser to wait for, and `Arena::get` must see it.  It starts
-   all-zero and grows its pools on first use. */
+/* The instance is declared before the impl: the old ops trait is gone, so
+   there is no vtable initialiser to wait for, and `Arena::get` must see it.
+   It starts all-zero and grows its pools on first use. */
 static struct Arena g_arena;
 
 /* Lazily give the pools their backing store. calloc keeps the zero-filled
@@ -220,7 +220,7 @@ static int arena_grow_nodes(struct Arena *self)
    four start empty. A NULL from `ct_intern` is the explicit OOM: roll the
    slot back and report -1 so the caller's existing diagnostic fires.
    D-057: the five methods below are the leaf's whole public face; the old
-   `ArenaOps` trait and its free wrappers are gone from the source. */
+   ops trait and its free wrappers are gone from the source. */
 impl Arena {
     pub static struct Arena *get(void)
     {
@@ -275,12 +275,3 @@ impl Arena {
         return &self->nodes[i];
     }
 }
-
-/* S3b compatibility layer: the 4,968 call sites move to the methods in S3c,
-   which deletes these five wrappers in the same commit.  Keeping them here
-   lets S3b land source + tool together without an unbuildable tree. */
-pub struct Arena *arena_get(void) { return Arena::get(); }
-pub struct Node *arena_node(struct Arena *a, int i) { return a->node(i); }
-pub int arena_nnode(struct Arena *a) { return a->nnode(); }
-pub void arena_truncate(struct Arena *a, int nnode) { a->truncate(nnode); }
-pub int arena_alloc(struct Arena *a, int kind, int line) { return a->make_node(kind, line); }

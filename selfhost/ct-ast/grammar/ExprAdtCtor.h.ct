@@ -180,7 +180,7 @@ impl ExprAdt for ct_ExprAdtCtor {
         adts = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
         nfields = adts[adt].variants[v].nfields;
         nargs = 0;
-        for (a = args; a > 0; a = (*ast::arena_node(self->e->wire.arena, a)).next) nargs++;
+        for (a = args; a > 0; a = self->e->wire.arena->node(a)->next) nargs++;
         if (nargs != nfields) {
             return diag::ct_sem_error(source::pos_new(tline, tcol), source::ct_scratch_fmt(
                 "'%s.%s' takes %d argument%s, but %d given",
@@ -198,7 +198,7 @@ impl ExprAdt for ct_ExprAdtCtor {
             int cur = args;
             k = 0;
             while (cur > 0 && k < nfields) {
-                int nx = (*ast::arena_node(self->e->wire.arena, cur)).next;
+                int nx = self->e->wire.arena->node(cur)->next;
                 const char *ft = adts[adt].variants[v].fields[k].type;
                 int aline = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap)
                             ? expr_call_site(self->e->slices.call_check)->arg_line[expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
@@ -210,9 +210,9 @@ impl ExprAdt for ct_ExprAdtCtor {
                     na = self->e->slices.call_check->binding_convert(cur, ft, source::pos_new(aline, acol));
                     if (na < 0) return -1;
                     if (na != cur) {
-                        (*ast::arena_node(self->e->wire.arena, na)).next = nx;
+                        self->e->wire.arena->node(na)->next = nx;
                         if (cprev < 0) args = na;
-                        else (*ast::arena_node(self->e->wire.arena, cprev)).next = na;
+                        else self->e->wire.arena->node(cprev)->next = na;
                         cur = na;
                     }
                 }
@@ -222,7 +222,7 @@ impl ExprAdt for ct_ExprAdtCtor {
             }
         }
         k = 0;
-        for (a = args; a > 0; a = (*ast::arena_node(self->e->wire.arena, a)).next, k++) {
+        for (a = args; a > 0; a = self->e->wire.arena->node(a)->next, k++) {
             const char *aty;
             const char *fb;
             const char *ab;
@@ -257,16 +257,16 @@ impl ExprAdt for ct_ExprAdtCtor {
         }
         n = ps_new_node(self->e->wire.sup, N_ADTCTOR);
         if (n < 0) return -1;
-        (*ast::arena_node(self->e->wire.arena, n)).text = source::ct_intern(
+        self->e->wire.arena->node(n)->text = source::ct_intern(
             adts[adt].is_template ? tb : adts[adt].full);
-        if (!(*ast::arena_node(self->e->wire.arena, n)).text) return ps_fail(self->e->wire.sup, "out of memory");
-        (*ast::arena_node(self->e->wire.arena, n)).text2 = source::ct_intern(adts[adt].variants[v].cname);
-        if (!(*ast::arena_node(self->e->wire.arena, n)).text2) return ps_fail(self->e->wire.sup, "out of memory");
-        (*ast::arena_node(self->e->wire.arena, n)).text3 = source::ct_intern(adts[adt].variants[v].name);
-        if (!(*ast::arena_node(self->e->wire.arena, n)).text3) return ps_fail(self->e->wire.sup, "out of memory");
-        (*ast::arena_node(self->e->wire.arena, n)).num = v;
-        (*ast::arena_node(self->e->wire.arena, n)).line = tline;
-        (*ast::arena_node(self->e->wire.arena, n)).a = args;
+        if (!self->e->wire.arena->node(n)->text) return ps_fail(self->e->wire.sup, "out of memory");
+        self->e->wire.arena->node(n)->text2 = source::ct_intern(adts[adt].variants[v].cname);
+        if (!self->e->wire.arena->node(n)->text2) return ps_fail(self->e->wire.sup, "out of memory");
+        self->e->wire.arena->node(n)->text3 = source::ct_intern(adts[adt].variants[v].name);
+        if (!self->e->wire.arena->node(n)->text3) return ps_fail(self->e->wire.sup, "out of memory");
+        self->e->wire.arena->node(n)->num = v;
+        self->e->wire.arena->node(n)->line = tline;
+        self->e->wire.arena->node(n)->a = args;
         return n;
     }
 }
@@ -315,18 +315,18 @@ impl ExprNew for ct_ExprAdtCtor {
         }
         pn = ps_new_node(self->e->wire.sup, stars > 0 ? N_ARROW : N_MEMBER);
         if (pn < 0) return -1;
-        (*ast::arena_node(self->e->wire.arena, pn)).a = recv;
-        (*ast::arena_node(self->e->wire.arena, pn)).text2 = source::ct_internf("ptr");
-        if (!(*ast::arena_node(self->e->wire.arena, pn)).text2) return ps_fail(self->e->wire.sup, "out of memory");
-        (*ast::arena_node(self->e->wire.arena, pn)).text = trimmed;
-        if (!(*ast::arena_node(self->e->wire.arena, pn)).text) return ps_fail(self->e->wire.sup, "out of memory");
+        self->e->wire.arena->node(pn)->a = recv;
+        self->e->wire.arena->node(pn)->text2 = source::ct_internf("ptr");
+        if (!self->e->wire.arena->node(pn)->text2) return ps_fail(self->e->wire.sup, "out of memory");
+        self->e->wire.arena->node(pn)->text = trimmed;
+        if (!self->e->wire.arena->node(pn)->text) return ps_fail(self->e->wire.sup, "out of memory");
         mn = ps_new_node(self->e->wire.sup, N_ARROW);
         if (mn < 0) return -1;
-        (*ast::arena_node(self->e->wire.arena, mn)).a = pn;
-        (*ast::arena_node(self->e->wire.arena, mn)).text2 = source::ct_intern(fname);
-        if (!(*ast::arena_node(self->e->wire.arena, mn)).text2) return ps_fail(self->e->wire.sup, "out of memory");
-        (*ast::arena_node(self->e->wire.arena, mn)).line = srcpos.line;
-        (*ast::arena_node(self->e->wire.arena, mn)).num = srcpos.col;
+        self->e->wire.arena->node(mn)->a = pn;
+        self->e->wire.arena->node(mn)->text2 = source::ct_intern(fname);
+        if (!self->e->wire.arena->node(mn)->text2) return ps_fail(self->e->wire.sup, "out of memory");
+        self->e->wire.arena->node(mn)->line = srcpos.line;
+        self->e->wire.arena->node(mn)->num = srcpos.col;
         *out = mn;
         return 1;
     }
@@ -512,15 +512,15 @@ impl ExprNew for ct_ExprAdtCtor {
                 }
             ast::strpool_end();
             free(fixed);
-            (*ast::arena_node(self->e->wire.arena, r)).num = off;
-            (*ast::arena_node(self->e->wire.arena, r)).aux = 1;
-            (*ast::arena_node(self->e->wire.arena, n)).a = r;
-            (*ast::arena_node(self->e->wire.arena, n)).text = tbuf;
-            (*ast::arena_node(self->e->wire.arena, n)).text2 = enc;
-            (*ast::arena_node(self->e->wire.arena, n)).text3 = source::ct_internf("struct %s", enc);
-            if (!(*ast::arena_node(self->e->wire.arena, n)).text3) return ps_fail(self->e->wire.sup, "out of memory");
-            (*ast::arena_node(self->e->wire.arena, n)).line = nline;
-            (*ast::arena_node(self->e->wire.arena, n)).num = ncol;
+            self->e->wire.arena->node(r)->num = off;
+            self->e->wire.arena->node(r)->aux = 1;
+            self->e->wire.arena->node(n)->a = r;
+            self->e->wire.arena->node(n)->text = tbuf;
+            self->e->wire.arena->node(n)->text2 = enc;
+            self->e->wire.arena->node(n)->text3 = source::ct_internf("struct %s", enc);
+            if (!self->e->wire.arena->node(n)->text3) return ps_fail(self->e->wire.sup, "out of memory");
+            self->e->wire.arena->node(n)->line = nline;
+            self->e->wire.arena->node(n)->num = ncol;
             return n;
         }
     }
