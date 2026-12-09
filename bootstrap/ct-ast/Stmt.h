@@ -570,6 +570,6 @@ struct grammar_ct_StmtSpecial {
     const struct grammar_StmtSpecialAttrOps_vtbl *__grammar_stmtspecialattrops_vptr;
 };
 void ct_grammar_ct_stmt_bind(void *, void *, void *, void *, void *);
-struct grammar_Stmt * ct_grammar_stmt_get(void);
+struct grammar_Stmt * ct_grammar_Stmt_get();
 
 #endif

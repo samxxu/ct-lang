@@ -563,6 +563,17 @@ struct build_ModuleOps_vtbl {
     int (*write_header)(void *, const char *);
     int (*write_map)(void *, const char *, int, int);
     int (*write_model)(void *, const char *, int);
+    void (*slices_init)(void *);
+    int (*c_boundary_for)(void *, const char *);
+    int (*cycle_check)(void *);
+    int (*find_builtin)(void *, const char *, const char *, char * *);
+    int (*io_call_count)(void *);
+    int (*io_first_line)(void *, int);
+    const char * (*io_first_name)(void *, int);
+    int (*io_header_mask_tail)(void *, int);
+    int (*leaks_for)(void *, const char *);
+    int (*path_dir)(void *, const char *, char * *);
+    int (*scan_forward_type_aliases)(void *, const char *, int);
 };
 struct build_ModuleOps_iface {
     void *self;
@@ -663,20 +674,9 @@ struct build_Module {
     struct build_BuiltinLayer builtins;
     const struct build_ModuleOps_vtbl *__build_moduleops_vptr;
 };
-void ct_build_module_slices_init(struct build_Module *);
-struct build_Module * ct_build_module_get(void);
 void ct_build_ct_module_free_flags(void);
 void ct_build_ct_module_bind(void *, void *, void *, void *, void *, void *, void *);
 int ct_build_ct_module_io_mask(int);
-int ct_build_module_c_boundary_for(struct build_Module *, const char *);
-int ct_build_module_cycle_check(struct build_Module *);
-int ct_build_module_find_builtin(struct build_Module *, const char *, const char *, char * *);
-int ct_build_module_io_call_count(struct build_Module *);
-int ct_build_module_io_first_line(struct build_Module *, int);
-const char * ct_build_module_io_first_name(struct build_Module *, int);
-int ct_build_module_io_header_mask_tail(struct build_Module *, int);
-int ct_build_module_leaks_for(struct build_Module *, const char *);
-int ct_build_module_path_dir(struct build_Module *, const char *, char * *);
-int ct_build_module_scan_forward_type_aliases(struct build_Module *, const char *, int);
+struct build_Module * ct_build_Module_get();
 
 #endif

@@ -433,41 +433,58 @@ struct lex_Lexer {
     int cbufcap;
     const struct lex_LexOps_vtbl *__lex_lexops_vptr;
 };
-static __attribute__((unused)) int ct_lex_view_ok(struct lex_Lexer *);
-static __attribute__((unused)) void ct_lex_tok_view(struct lex_Lexer *, int, int);
-static __attribute__((unused)) void ct_lex_suffix(struct lex_Lexer *, int, int);
-struct lex_Lexer * ct_lex_lexer_get(void);
 static __attribute__((unused)) long ct_num_accumulate(long, int, int, int *);
-static __attribute__((unused)) void ct_lex_scan_digit(struct lex_Lexer *, int);
-static __attribute__((unused)) void ct_lex_sync(struct lex_Lexer *);
-static __attribute__((unused)) void ct_lex_next_impl(struct lex_Lexer *);
-void ct_lex_lex_next(struct lex_Lexer *);
-void ct_lex_lex_init(struct lex_Lexer *, const char *, int);
-int ct_lex_lex_peek(struct lex_Lexer *);
-const struct lex_ct_LexView * ct_lex_lex_view(struct lex_Lexer *);
-void ct_lex_lex_patch(struct lex_Lexer *, const struct lex_ct_LexView *);
+int ct_lex_Lexer_view_ok(struct lex_Lexer *);
+void ct_lex_Lexer_suffix(struct lex_Lexer *, int start, int len);
+void ct_lex_Lexer_tok_view(struct lex_Lexer *, int start, int len);
+void ct_lex_Lexer_sync(struct lex_Lexer *);
+void ct_lex_Lexer_scan_digit(struct lex_Lexer *, int c);
+void ct_lex_Lexer_next_impl(struct lex_Lexer *);
+void ct_lex_Lexer_next(struct lex_Lexer *);
+void ct_lex_Lexer_init(struct lex_Lexer *, const char * src, int len);
+int ct_lex_Lexer_peek(struct lex_Lexer *);
+const struct lex_ct_LexView * ct_lex_Lexer_view(struct lex_Lexer *);
+void ct_lex_Lexer_patch(struct lex_Lexer *, const struct lex_ct_LexView * in);
+struct lex_Lexer * ct_lex_Lexer_get();
 static __attribute__((unused)) struct lex_Lexer lex_g_lexer = { .__lex_lexops_vptr = &ct_lex_Lexer_lex_LexOps_vtable };
-/* selfhost/ct-ast/lex/Lexer.h.ct:501 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:187 */
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:509 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:195 */
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:517 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:203 */
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:527 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:213 */
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:550 */
-
-/* selfhost/ct-ast/lex/Lexer.h.ct:559 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:236 */
 
 static const struct lex_LexOps_vtbl ct_lex_Lexer_lex_LexOps_vtable __attribute__((unused)) = { 0 };
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:149 */
-static __attribute__((unused)) __attribute__((unused)) int ct_lex_view_ok(struct lex_Lexer * l) {
-    return (((l->token.tokstr.len >= 0) && (l->token.tokstr.ptr >= l->cursor.src)) && ((l->token.tokstr.ptr + l->token.tokstr.len) <= (l->cursor.src + l->cursor.srclen)));
+/* selfhost/ct-ast/lex/Lexer.h.ct:268 */
+int ct_lex_Lexer_view_ok(struct lex_Lexer *self) {
+    struct lex_Lexer *_self = self;
+    return (((_self->token.tokstr.len >= 0) && (_self->token.tokstr.ptr >= _self->cursor.src)) && ((_self->token.tokstr.ptr + _self->token.tokstr.len) <= (_self->cursor.src + _self->cursor.srclen)));
 }
-/* selfhost/ct-ast/lex/Lexer.h.ct:159 */
-static __attribute__((unused)) __attribute__((unused)) void ct_lex_tok_view(struct lex_Lexer * l, int start, int len) {
-    int avail = (l->cursor.pos - start);
+
+/* selfhost/ct-ast/lex/Lexer.h.ct:274 */
+void ct_lex_Lexer_suffix(struct lex_Lexer *self, int start, int len) {
+    struct lex_Lexer *_self = self;
+    if (len < 0)     {
+        len = 0;
+    }
+    if (len > 7)     {
+        len = 7;
+    }
+    _self->token.toksuffix.ptr = (_self->cursor.src + start);
+    _self->token.toksuffix.len = len;
+    if (_self->cursor.srclen > 0)     {
+        assert(((_self->token.toksuffix.ptr >= _self->cursor.src) && ((_self->token.toksuffix.ptr + _self->token.toksuffix.len) <= (_self->cursor.src + _self->cursor.srclen))));
+    }
+}
+
+/* selfhost/ct-ast/lex/Lexer.h.ct:284 */
+void ct_lex_Lexer_tok_view(struct lex_Lexer *self, int start, int len) {
+    struct lex_Lexer *_self = self;
+    int avail = (_self->cursor.pos - start);
     if (len < 0)     {
         len = 0;
     }
@@ -475,47 +492,49 @@ static __attribute__((unused)) __attribute__((unused)) void ct_lex_tok_view(stru
         len = avail;
     }
     if (len > TEXT_LIMIT)     {
-        l->token.toktrunc = 1;
+        _self->token.toktrunc = 1;
         len = TEXT_LIMIT;
     }
-    l->token.tokstr.ptr = (l->cursor.src + start);
-    l->token.tokstr.len = len;
-    if (l->cursor.srclen > 0)     {
-        assert(ct_lex_view_ok(l));
+    _self->token.tokstr.ptr = (_self->cursor.src + start);
+    _self->token.tokstr.len = len;
+    if (_self->cursor.srclen > 0)     {
+        assert(ct_lex_Lexer_view_ok(_self));
     }
 }
-/* selfhost/ct-ast/lex/Lexer.h.ct:175 */
-static __attribute__((unused)) __attribute__((unused)) void ct_lex_suffix(struct lex_Lexer * l, int start, int len) {
-    if (len < 0)     {
-        len = 0;
-    }
-    if (len > 7)     {
-        len = 7;
-    }
-    l->token.toksuffix.ptr = (l->cursor.src + start);
-    l->token.toksuffix.len = len;
-    if (l->cursor.srclen > 0)     {
-        assert(((l->token.toksuffix.ptr >= l->cursor.src) && ((l->token.toksuffix.ptr + l->token.toksuffix.len) <= (l->cursor.src + l->cursor.srclen))));
-    }
+
+/* selfhost/ct-ast/lex/Lexer.h.ct:297 */
+void ct_lex_Lexer_sync(struct lex_Lexer *self) {
+    struct lex_Lexer *_self = self;
+    _self->view.src = _self->cursor.src;
+    _self->view.srclen = _self->cursor.srclen;
+    _self->view.pos = _self->cursor.pos;
+    _self->view.bol = _self->cursor.bol;
+    _self->view.line = _self->cursor.line;
+    _self->view.tokstart = _self->cursor.tokstart;
+    _self->view.lstart = _self->cursor.lstart;
+    _self->view.tok = _self->token.tok;
+    _self->view.toknum = _self->token.toknum;
+    _self->view.tokline = _self->token.tokline;
+    _self->view.tokfloat = _self->token.tokfloat;
+    _self->view.toktrunc = _self->token.toktrunc;
+    _self->view.tokovf = _self->token.tokovf;
+    _self->view.text_ptr = _self->token.tokstr.ptr;
+    _self->view.text_len = _self->token.tokstr.len;
+    _self->view.suffix_ptr = _self->token.toksuffix.ptr;
+    _self->view.suffix_len = _self->token.toksuffix.len;
 }
-/* selfhost/ct-ast/lex/Lexer.h.ct:191 */
-static __attribute__((unused)) __attribute__((unused)) long ct_num_accumulate(long v, int base, int d, int * ovf) {
-    if (v > ((LONG_MAX - d) / base))     {
-        (*ovf) = 1;
-        return LONG_MAX;
-    }
-    return ((v * base) + d);
-}
-/* selfhost/ct-ast/lex/Lexer.h.ct:203 */
-static __attribute__((unused)) __attribute__((unused)) void ct_lex_scan_digit(struct lex_Lexer * l, int c) {
-    l->token.toknum = 0;
-    l->token.tokfloat = 0;
-    l->token.tokovf = 0;
-    ct_lex_suffix(l, l->cursor.pos, 0);
-    if (((c == '0') && ((l->cursor.src[(l->cursor.pos + 1)] == 'x') || (l->cursor.src[(l->cursor.pos + 1)] == 'X'))))     {
-        l->cursor.pos += 2;
+
+/* selfhost/ct-ast/lex/Lexer.h.ct:317 */
+void ct_lex_Lexer_scan_digit(struct lex_Lexer *self, int c) {
+    struct lex_Lexer *_self = self;
+    _self->token.toknum = 0;
+    _self->token.tokfloat = 0;
+    _self->token.tokovf = 0;
+    ct_lex_Lexer_suffix(_self, _self->cursor.pos, 0);
+    if (((c == '0') && ((_self->cursor.src[(_self->cursor.pos + 1)] == 'x') || (_self->cursor.src[(_self->cursor.pos + 1)] == 'X'))))     {
+        _self->cursor.pos += 2;
         for (; ; )         {
-            char h = l->cursor.src[l->cursor.pos];
+            char h = _self->cursor.src[_self->cursor.pos];
             int dv;
             if (((h >= '0') && (h <= '9')))             {
                 dv = (h - '0');
@@ -533,333 +552,335 @@ static __attribute__((unused)) __attribute__((unused)) void ct_lex_scan_digit(st
                     }
                 }
             }
-            l->token.toknum = ct_num_accumulate(l->token.toknum, 16, dv, (&l->token.tokovf));
-            l->cursor.pos++;
+            _self->token.toknum = ct_num_accumulate(_self->token.toknum, 16, dv, (&_self->token.tokovf));
+            _self->cursor.pos++;
         }
     }
     else     {
-        if ((((c == '0') && (l->cursor.src[(l->cursor.pos + 1)] >= '0')) && (l->cursor.src[(l->cursor.pos + 1)] <= '7')))         {
-            l->cursor.pos++;
-            while (((l->cursor.src[l->cursor.pos] >= '0') && (l->cursor.src[l->cursor.pos] <= '7')))             {
-                l->token.toknum = ct_num_accumulate(l->token.toknum, 8, (l->cursor.src[l->cursor.pos] - '0'), (&l->token.tokovf));
-                l->cursor.pos++;
+        if ((((c == '0') && (_self->cursor.src[(_self->cursor.pos + 1)] >= '0')) && (_self->cursor.src[(_self->cursor.pos + 1)] <= '7')))         {
+            _self->cursor.pos++;
+            while (((_self->cursor.src[_self->cursor.pos] >= '0') && (_self->cursor.src[_self->cursor.pos] <= '7')))             {
+                _self->token.toknum = ct_num_accumulate(_self->token.toknum, 8, (_self->cursor.src[_self->cursor.pos] - '0'), (&_self->token.tokovf));
+                _self->cursor.pos++;
             }
         }
         else         {
             int isflt = 0;
-            while (((l->cursor.src[l->cursor.pos] >= '0') && (l->cursor.src[l->cursor.pos] <= '9')))             {
-                l->token.toknum = ct_num_accumulate(l->token.toknum, 10, (l->cursor.src[l->cursor.pos] - '0'), (&l->token.tokovf));
-                l->cursor.pos++;
+            while (((_self->cursor.src[_self->cursor.pos] >= '0') && (_self->cursor.src[_self->cursor.pos] <= '9')))             {
+                _self->token.toknum = ct_num_accumulate(_self->token.toknum, 10, (_self->cursor.src[_self->cursor.pos] - '0'), (&_self->token.tokovf));
+                _self->cursor.pos++;
             }
-            if (((l->cursor.src[l->cursor.pos] == '.') && (l->cursor.src[(l->cursor.pos + 1)] != '.')))             {
+            if (((_self->cursor.src[_self->cursor.pos] == '.') && (_self->cursor.src[(_self->cursor.pos + 1)] != '.')))             {
                 isflt = 1;
-                l->cursor.pos++;
-                while (((l->cursor.src[l->cursor.pos] >= '0') && (l->cursor.src[l->cursor.pos] <= '9')))                 {
-                    l->cursor.pos++;
+                _self->cursor.pos++;
+                while (((_self->cursor.src[_self->cursor.pos] >= '0') && (_self->cursor.src[_self->cursor.pos] <= '9')))                 {
+                    _self->cursor.pos++;
                 }
             }
-            if (((l->cursor.src[l->cursor.pos] == 'e') || (l->cursor.src[l->cursor.pos] == 'E')))             {
-                int k = (l->cursor.pos + 1);
-                if (((l->cursor.src[k] == '+') || (l->cursor.src[k] == '-')))                 {
+            if (((_self->cursor.src[_self->cursor.pos] == 'e') || (_self->cursor.src[_self->cursor.pos] == 'E')))             {
+                int k = (_self->cursor.pos + 1);
+                if (((_self->cursor.src[k] == '+') || (_self->cursor.src[k] == '-')))                 {
                     k++;
                 }
-                if (((l->cursor.src[k] >= '0') && (l->cursor.src[k] <= '9')))                 {
+                if (((_self->cursor.src[k] >= '0') && (_self->cursor.src[k] <= '9')))                 {
                     isflt = 1;
-                    l->cursor.pos = k;
-                    while (((l->cursor.src[l->cursor.pos] >= '0') && (l->cursor.src[l->cursor.pos] <= '9')))                     {
-                        l->cursor.pos++;
+                    _self->cursor.pos = k;
+                    while (((_self->cursor.src[_self->cursor.pos] >= '0') && (_self->cursor.src[_self->cursor.pos] <= '9')))                     {
+                        _self->cursor.pos++;
                     }
                 }
             }
             if (isflt)             {
-                if (((((l->cursor.src[l->cursor.pos] == 'f') || (l->cursor.src[l->cursor.pos] == 'F')) || (l->cursor.src[l->cursor.pos] == 'l')) || (l->cursor.src[l->cursor.pos] == 'L')))                 {
-                    l->cursor.pos++;
+                if (((((_self->cursor.src[_self->cursor.pos] == 'f') || (_self->cursor.src[_self->cursor.pos] == 'F')) || (_self->cursor.src[_self->cursor.pos] == 'l')) || (_self->cursor.src[_self->cursor.pos] == 'L')))                 {
+                    _self->cursor.pos++;
                 }
-                l->token.tokfloat = 1;
+                _self->token.tokfloat = 1;
             }
         }
     }
-    if ((!l->token.tokfloat))     {
-        int sstart = l->cursor.pos;
-        while (((((l->cursor.src[l->cursor.pos] == 'u') || (l->cursor.src[l->cursor.pos] == 'U')) || (l->cursor.src[l->cursor.pos] == 'l')) || (l->cursor.src[l->cursor.pos] == 'L')))         {
-            l->cursor.pos++;
+    if ((!_self->token.tokfloat))     {
+        int sstart = _self->cursor.pos;
+        while (((((_self->cursor.src[_self->cursor.pos] == 'u') || (_self->cursor.src[_self->cursor.pos] == 'U')) || (_self->cursor.src[_self->cursor.pos] == 'l')) || (_self->cursor.src[_self->cursor.pos] == 'L')))         {
+            _self->cursor.pos++;
         }
-        ct_lex_suffix(l, sstart, (l->cursor.pos - sstart));
+        ct_lex_Lexer_suffix(_self, sstart, (_self->cursor.pos - sstart));
     }
-    l->token.tok = T_NUM;
-    if (l->token.tokfloat)     {
-        ct_lex_tok_view(l, l->cursor.tokstart, (l->cursor.pos - l->cursor.tokstart));
+    _self->token.tok = T_NUM;
+    if (_self->token.tokfloat)     {
+        ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
     }
     return;
 }
-/* selfhost/ct-ast/lex/Lexer.h.ct:282 */
-static __attribute__((unused)) __attribute__((unused)) void ct_lex_sync(struct lex_Lexer * l) {
-    l->view.src = l->cursor.src;
-    l->view.srclen = l->cursor.srclen;
-    l->view.pos = l->cursor.pos;
-    l->view.bol = l->cursor.bol;
-    l->view.line = l->cursor.line;
-    l->view.tokstart = l->cursor.tokstart;
-    l->view.lstart = l->cursor.lstart;
-    l->view.tok = l->token.tok;
-    l->view.toknum = l->token.toknum;
-    l->view.tokline = l->token.tokline;
-    l->view.tokfloat = l->token.tokfloat;
-    l->view.toktrunc = l->token.toktrunc;
-    l->view.tokovf = l->token.tokovf;
-    l->view.text_ptr = l->token.tokstr.ptr;
-    l->view.text_len = l->token.tokstr.len;
-    l->view.suffix_ptr = l->token.toksuffix.ptr;
-    l->view.suffix_len = l->token.toksuffix.len;
-}
-/* selfhost/ct-ast/lex/Lexer.h.ct:305 */
-static __attribute__((unused)) __attribute__((unused)) void ct_lex_next_impl(struct lex_Lexer * l) {
+
+/* selfhost/ct-ast/lex/Lexer.h.ct:395 */
+void ct_lex_Lexer_next_impl(struct lex_Lexer *self) {
+    struct lex_Lexer *_self = self;
     int c;
-    (void)(l);
+    (void)(_self);
     for (; ; )     {
-        c = (unsigned char)(l->cursor.src[l->cursor.pos]);
+        c = (unsigned char)(_self->cursor.src[_self->cursor.pos]);
         if (c == 0)         {
-            l->token.tok = T_EOF;
-            ct_lex_tok_view(l, l->cursor.pos, 0);
+            _self->token.tok = T_EOF;
+            ct_lex_Lexer_tok_view(_self, _self->cursor.pos, 0);
             return;
         }
         if (c == '\n')         {
-            l->cursor.bol = 1;
-            l->cursor.line++;
-            l->cursor.pos++;
-            l->cursor.lstart = l->cursor.pos;
+            _self->cursor.bol = 1;
+            _self->cursor.line++;
+            _self->cursor.pos++;
+            _self->cursor.lstart = _self->cursor.pos;
             continue;
         }
         if ((((c == ' ') || (c == '\t')) || (c == '\r')))         {
-            l->cursor.pos++;
+            _self->cursor.pos++;
             continue;
         }
-        if (((c == '/') && (l->cursor.src[(l->cursor.pos + 1)] == '/')))         {
-            while ((l->cursor.src[l->cursor.pos] && (l->cursor.src[l->cursor.pos] != '\n')))             {
-                l->cursor.pos++;
+        if (((c == '/') && (_self->cursor.src[(_self->cursor.pos + 1)] == '/')))         {
+            while ((_self->cursor.src[_self->cursor.pos] && (_self->cursor.src[_self->cursor.pos] != '\n')))             {
+                _self->cursor.pos++;
             }
             continue;
         }
-        if (((c == '/') && (l->cursor.src[(l->cursor.pos + 1)] == '*')))         {
-            l->cursor.pos += 2;
-            while ((l->cursor.src[l->cursor.pos] && (!((l->cursor.src[l->cursor.pos] == '*') && (l->cursor.src[(l->cursor.pos + 1)] == '/')))))             {
-                if (l->cursor.src[l->cursor.pos] == '\n')                 {
-                    l->cursor.line++;
-                    l->cursor.lstart = (l->cursor.pos + 1);
-                    l->cursor.bol = 1;
+        if (((c == '/') && (_self->cursor.src[(_self->cursor.pos + 1)] == '*')))         {
+            _self->cursor.pos += 2;
+            while ((_self->cursor.src[_self->cursor.pos] && (!((_self->cursor.src[_self->cursor.pos] == '*') && (_self->cursor.src[(_self->cursor.pos + 1)] == '/')))))             {
+                if (_self->cursor.src[_self->cursor.pos] == '\n')                 {
+                    _self->cursor.line++;
+                    _self->cursor.lstart = (_self->cursor.pos + 1);
+                    _self->cursor.bol = 1;
                 }
-                l->cursor.pos++;
+                _self->cursor.pos++;
             }
-            if (l->cursor.src[l->cursor.pos])             {
-                l->cursor.pos += 2;
+            if (_self->cursor.src[_self->cursor.pos])             {
+                _self->cursor.pos += 2;
             }
             continue;
         }
         break;
     }
-    l->cursor.tokstart = l->cursor.pos;
-    l->token.tokline = l->cursor.line;
-    l->token.toktrunc = 0;
-    if ((l->cursor.bol && (c == '#')))     {
-        while ((l->cursor.src[l->cursor.pos] && (l->cursor.src[l->cursor.pos] != '\n')))         {
-            l->cursor.pos++;
+    _self->cursor.tokstart = _self->cursor.pos;
+    _self->token.tokline = _self->cursor.line;
+    _self->token.toktrunc = 0;
+    if ((_self->cursor.bol && (c == '#')))     {
+        while ((_self->cursor.src[_self->cursor.pos] && (_self->cursor.src[_self->cursor.pos] != '\n')))         {
+            _self->cursor.pos++;
         }
-        l->token.tok = T_PP;
-        l->cursor.bol = 0;
-        ct_lex_tok_view(l, l->cursor.tokstart, (l->cursor.pos - l->cursor.tokstart));
+        _self->token.tok = T_PP;
+        _self->cursor.bol = 0;
+        ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
         return;
     }
-    l->cursor.bol = 0;
+    _self->cursor.bol = 0;
     if (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || (c == '_')))     {
-        while ((l->cursor.src[l->cursor.pos] && (((((l->cursor.src[l->cursor.pos] >= 'a') && (l->cursor.src[l->cursor.pos] <= 'z')) || ((l->cursor.src[l->cursor.pos] >= 'A') && (l->cursor.src[l->cursor.pos] <= 'Z'))) || ((l->cursor.src[l->cursor.pos] >= '0') && (l->cursor.src[l->cursor.pos] <= '9'))) || (l->cursor.src[l->cursor.pos] == '_'))))         {
-            l->cursor.pos++;
+        while ((_self->cursor.src[_self->cursor.pos] && (((((_self->cursor.src[_self->cursor.pos] >= 'a') && (_self->cursor.src[_self->cursor.pos] <= 'z')) || ((_self->cursor.src[_self->cursor.pos] >= 'A') && (_self->cursor.src[_self->cursor.pos] <= 'Z'))) || ((_self->cursor.src[_self->cursor.pos] >= '0') && (_self->cursor.src[_self->cursor.pos] <= '9'))) || (_self->cursor.src[_self->cursor.pos] == '_'))))         {
+            _self->cursor.pos++;
         }
-        l->token.tok = T_ID;
-        ct_lex_tok_view(l, l->cursor.tokstart, (l->cursor.pos - l->cursor.tokstart));
+        _self->token.tok = T_ID;
+        ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
         return;
     }
     if (((c >= '0') && (c <= '9')))     {
-        ct_lex_scan_digit(l, c);
+        ct_lex_Lexer_scan_digit(_self, c);
         return;
     }
     if (((c == '"') || (c == '\'')))     {
         char q = (char)(c);
-        l->cursor.pos++;
-        while ((l->cursor.src[l->cursor.pos] && (l->cursor.src[l->cursor.pos] != q)))         {
-            if (((l->cursor.src[l->cursor.pos] == '\\') && l->cursor.src[(l->cursor.pos + 1)]))             {
-                l->cursor.pos++;
+        _self->cursor.pos++;
+        while ((_self->cursor.src[_self->cursor.pos] && (_self->cursor.src[_self->cursor.pos] != q)))         {
+            if (((_self->cursor.src[_self->cursor.pos] == '\\') && _self->cursor.src[(_self->cursor.pos + 1)]))             {
+                _self->cursor.pos++;
             }
-            l->cursor.pos++;
+            _self->cursor.pos++;
         }
-        if (l->cursor.src[l->cursor.pos] == q)         {
-            l->cursor.pos++;
+        if (_self->cursor.src[_self->cursor.pos] == q)         {
+            _self->cursor.pos++;
         }
-        l->token.tok = T_STR;
-        ct_lex_tok_view(l, l->cursor.tokstart, (l->cursor.pos - l->cursor.tokstart));
+        _self->token.tok = T_STR;
+        ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
         return;
     }
-    if ((((c == '.') && (l->cursor.src[(l->cursor.pos + 1)] == '.')) && (l->cursor.src[(l->cursor.pos + 2)] == '.')))     {
-        l->token.tok = T_PUNCT;
-        l->cursor.pos += 3;
-        ct_lex_tok_view(l, l->cursor.tokstart, (l->cursor.pos - l->cursor.tokstart));
+    if ((((c == '.') && (_self->cursor.src[(_self->cursor.pos + 1)] == '.')) && (_self->cursor.src[(_self->cursor.pos + 2)] == '.')))     {
+        _self->token.tok = T_PUNCT;
+        _self->cursor.pos += 3;
+        ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
         return;
     }
-    if (((c == '.') && (l->cursor.src[(l->cursor.pos + 1)] == '.')))     {
-        l->token.tok = T_PUNCT;
-        l->cursor.pos += 2;
-        ct_lex_tok_view(l, l->cursor.tokstart, (l->cursor.pos - l->cursor.tokstart));
+    if (((c == '.') && (_self->cursor.src[(_self->cursor.pos + 1)] == '.')))     {
+        _self->token.tok = T_PUNCT;
+        _self->cursor.pos += 2;
+        ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
         return;
     }
-    if ((((c == '.') && (l->cursor.src[(l->cursor.pos + 1)] >= '0')) && (l->cursor.src[(l->cursor.pos + 1)] <= '9')))     {
+    if ((((c == '.') && (_self->cursor.src[(_self->cursor.pos + 1)] >= '0')) && (_self->cursor.src[(_self->cursor.pos + 1)] <= '9')))     {
         int q = 0;
-        l->token.tokfloat = 1;
-        l->token.toknum = 0;
-        while ((((q + 1) < TEXT_LIMIT) && ((l->cursor.src[l->cursor.pos] == '.') || ((l->cursor.src[l->cursor.pos] >= '0') && (l->cursor.src[l->cursor.pos] <= '9')))))         {
+        _self->token.tokfloat = 1;
+        _self->token.toknum = 0;
+        while ((((q + 1) < TEXT_LIMIT) && ((_self->cursor.src[_self->cursor.pos] == '.') || ((_self->cursor.src[_self->cursor.pos] >= '0') && (_self->cursor.src[_self->cursor.pos] <= '9')))))         {
             q++;
-            l->cursor.pos++;
+            _self->cursor.pos++;
         }
-        if (((l->cursor.src[l->cursor.pos] == 'e') || (l->cursor.src[l->cursor.pos] == 'E')))         {
+        if (((_self->cursor.src[_self->cursor.pos] == 'e') || (_self->cursor.src[_self->cursor.pos] == 'E')))         {
             if ((q + 1) < TEXT_LIMIT)             {
                 q++;
-                l->cursor.pos++;
+                _self->cursor.pos++;
             }
-            if (((l->cursor.src[l->cursor.pos] == '+') || (l->cursor.src[l->cursor.pos] == '-')))             {
+            if (((_self->cursor.src[_self->cursor.pos] == '+') || (_self->cursor.src[_self->cursor.pos] == '-')))             {
                 if ((q + 1) < TEXT_LIMIT)                 {
                     q++;
-                    l->cursor.pos++;
+                    _self->cursor.pos++;
                 }
             }
-            while (((((q + 1) < TEXT_LIMIT) && (l->cursor.src[l->cursor.pos] >= '0')) && (l->cursor.src[l->cursor.pos] <= '9')))             {
+            while (((((q + 1) < TEXT_LIMIT) && (_self->cursor.src[_self->cursor.pos] >= '0')) && (_self->cursor.src[_self->cursor.pos] <= '9')))             {
                 q++;
-                l->cursor.pos++;
+                _self->cursor.pos++;
             }
         }
-        if (((((l->cursor.src[l->cursor.pos] == 'f') || (l->cursor.src[l->cursor.pos] == 'F')) || (l->cursor.src[l->cursor.pos] == 'l')) || (l->cursor.src[l->cursor.pos] == 'L')))         {
+        if (((((_self->cursor.src[_self->cursor.pos] == 'f') || (_self->cursor.src[_self->cursor.pos] == 'F')) || (_self->cursor.src[_self->cursor.pos] == 'l')) || (_self->cursor.src[_self->cursor.pos] == 'L')))         {
             if ((q + 1) < TEXT_LIMIT)             {
                 q++;
-                l->cursor.pos++;
+                _self->cursor.pos++;
             }
         }
-        l->token.tok = T_NUM;
-        if (l->token.tokfloat)         {
-            ct_lex_tok_view(l, l->cursor.tokstart, (l->cursor.pos - l->cursor.tokstart));
+        _self->token.tok = T_NUM;
+        if (_self->token.tokfloat)         {
+            ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
         }
         return;
     }
-    if (((c == '-') && (l->cursor.src[(l->cursor.pos + 1)] == '>')))     {
-        l->token.tok = T_PUNCT;
-        l->cursor.pos += 2;
-        ct_lex_tok_view(l, l->cursor.tokstart, (l->cursor.pos - l->cursor.tokstart));
+    if (((c == '-') && (_self->cursor.src[(_self->cursor.pos + 1)] == '>')))     {
+        _self->token.tok = T_PUNCT;
+        _self->cursor.pos += 2;
+        ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
         return;
     }
-    if (((c == ':') && (l->cursor.src[(l->cursor.pos + 1)] == ':')))     {
-        l->token.tok = T_PUNCT;
-        l->cursor.pos += 2;
-        ct_lex_tok_view(l, l->cursor.tokstart, (l->cursor.pos - l->cursor.tokstart));
+    if (((c == ':') && (_self->cursor.src[(_self->cursor.pos + 1)] == ':')))     {
+        _self->token.tok = T_PUNCT;
+        _self->cursor.pos += 2;
+        ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
         return;
     }
-    if (((c == '=') && (l->cursor.src[(l->cursor.pos + 1)] == '>')))     {
-        l->token.tok = T_PUNCT;
-        l->cursor.pos += 2;
-        ct_lex_tok_view(l, l->cursor.tokstart, (l->cursor.pos - l->cursor.tokstart));
+    if (((c == '=') && (_self->cursor.src[(_self->cursor.pos + 1)] == '>')))     {
+        _self->token.tok = T_PUNCT;
+        _self->cursor.pos += 2;
+        ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
         return;
     }
-    if ((((c == '<') || (c == '>')) && (l->cursor.src[(l->cursor.pos + 1)] == c)))     {
-        if (l->cursor.src[(l->cursor.pos + 2)] == '=')         {
-            l->token.tok = T_PUNCT;
-            l->cursor.pos += 3;
+    if ((((c == '<') || (c == '>')) && (_self->cursor.src[(_self->cursor.pos + 1)] == c)))     {
+        if (_self->cursor.src[(_self->cursor.pos + 2)] == '=')         {
+            _self->token.tok = T_PUNCT;
+            _self->cursor.pos += 3;
         }
         else         {
-            l->token.tok = T_PUNCT;
-            l->cursor.pos += 2;
+            _self->token.tok = T_PUNCT;
+            _self->cursor.pos += 2;
         }
-        ct_lex_tok_view(l, l->cursor.tokstart, (l->cursor.pos - l->cursor.tokstart));
+        ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
         return;
     }
-    if ((((((c == '=') || (c == '!')) || (c == '<')) || (c == '>')) && (l->cursor.src[(l->cursor.pos + 1)] == '=')))     {
-        l->token.tok = T_PUNCT;
-        l->cursor.pos += 2;
-        ct_lex_tok_view(l, l->cursor.tokstart, (l->cursor.pos - l->cursor.tokstart));
+    if ((((((c == '=') || (c == '!')) || (c == '<')) || (c == '>')) && (_self->cursor.src[(_self->cursor.pos + 1)] == '=')))     {
+        _self->token.tok = T_PUNCT;
+        _self->cursor.pos += 2;
+        ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
         return;
     }
-    if ((((c == '+') || (c == '-')) && (l->cursor.src[(l->cursor.pos + 1)] == c)))     {
-        l->token.tok = T_PUNCT;
-        l->cursor.pos += 2;
-        ct_lex_tok_view(l, l->cursor.tokstart, (l->cursor.pos - l->cursor.tokstart));
+    if ((((c == '+') || (c == '-')) && (_self->cursor.src[(_self->cursor.pos + 1)] == c)))     {
+        _self->token.tok = T_PUNCT;
+        _self->cursor.pos += 2;
+        ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
         return;
     }
-    if ((((c == '&') || (c == '|')) && (l->cursor.src[(l->cursor.pos + 1)] == c)))     {
-        l->token.tok = T_PUNCT;
-        l->cursor.pos += 2;
-        ct_lex_tok_view(l, l->cursor.tokstart, (l->cursor.pos - l->cursor.tokstart));
+    if ((((c == '&') || (c == '|')) && (_self->cursor.src[(_self->cursor.pos + 1)] == c)))     {
+        _self->token.tok = T_PUNCT;
+        _self->cursor.pos += 2;
+        ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
         return;
     }
-    if ((((((((((c == '+') || (c == '-')) || (c == '*')) || (c == '/')) || (c == '%')) || (c == '&')) || (c == '|')) || (c == '^')) && (l->cursor.src[(l->cursor.pos + 1)] == '=')))     {
-        l->token.tok = T_PUNCT;
-        l->cursor.pos += 2;
-        ct_lex_tok_view(l, l->cursor.tokstart, (l->cursor.pos - l->cursor.tokstart));
+    if ((((((((((c == '+') || (c == '-')) || (c == '*')) || (c == '/')) || (c == '%')) || (c == '&')) || (c == '|')) || (c == '^')) && (_self->cursor.src[(_self->cursor.pos + 1)] == '=')))     {
+        _self->token.tok = T_PUNCT;
+        _self->cursor.pos += 2;
+        ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
         return;
     }
-    l->token.tok = T_PUNCT;
-    l->cursor.pos++;
-    ct_lex_tok_view(l, l->cursor.tokstart, (l->cursor.pos - l->cursor.tokstart));
+    _self->token.tok = T_PUNCT;
+    _self->cursor.pos++;
+    ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
 }
-/* selfhost/ct-ast/lex/Lexer.h.ct:494 */
-void ct_lex_lex_next(struct lex_Lexer * l) {
-    ct_lex_next_impl(l);
-    ct_lex_sync(l);
+
+/* selfhost/ct-ast/lex/Lexer.h.ct:583 */
+void ct_lex_Lexer_next(struct lex_Lexer *self) {
+    struct lex_Lexer *_self = self;
+    ct_lex_Lexer_next_impl(_self);
+    ct_lex_Lexer_sync(_self);
 }
-/* selfhost/ct-ast/lex/Lexer.h.ct:569 */
-struct lex_Lexer * ct_lex_lexer_get(void) {
+
+/* selfhost/ct-ast/lex/Lexer.h.ct:588 */
+void ct_lex_Lexer_init(struct lex_Lexer *self, const char * src, int len) {
+    struct lex_Lexer *_self = self;
+    _self->cursor.src = src;
+    _self->cursor.srclen = len;
+    _self->cursor.pos = 0;
+    _self->cursor.bol = 1;
+    _self->cursor.line = 1;
+    _self->token.tokline = 1;
+    _self->cursor.lstart = 0;
+    _self->cursor.tokstart = 0;
+    _self->token.tok = T_EOF;
+    _self->token.toknum = 0;
+    _self->token.tokfloat = 0;
+    _self->token.toktrunc = 0;
+    _self->token.tokovf = 0;
+    _self->token.tokstr.ptr = src;
+    _self->token.tokstr.len = 0;
+    _self->token.toksuffix.ptr = src;
+    _self->token.toksuffix.len = 0;
+    ct_lex_Lexer_next(_self);
+}
+
+/* selfhost/ct-ast/lex/Lexer.h.ct:609 */
+int ct_lex_Lexer_peek(struct lex_Lexer *self) {
+    struct lex_Lexer *_self = self;
+    return _self->token.tok;
+}
+
+/* selfhost/ct-ast/lex/Lexer.h.ct:613 */
+const struct lex_ct_LexView * ct_lex_Lexer_view(struct lex_Lexer *self) {
+    struct lex_Lexer *_self = self;
+    return (&_self->view);
+}
+
+/* selfhost/ct-ast/lex/Lexer.h.ct:617 */
+void ct_lex_Lexer_patch(struct lex_Lexer *self, const struct lex_ct_LexView * in) {
+    struct lex_Lexer *_self = self;
+    _self->cursor.src = in->src;
+    _self->cursor.srclen = in->srclen;
+    _self->cursor.pos = in->pos;
+    _self->cursor.bol = in->bol;
+    _self->cursor.line = in->line;
+    _self->cursor.tokstart = in->tokstart;
+    _self->cursor.lstart = in->lstart;
+    _self->token.tok = in->tok;
+    _self->token.toknum = in->toknum;
+    _self->token.tokline = in->tokline;
+    _self->token.tokfloat = in->tokfloat;
+    _self->token.toktrunc = in->toktrunc;
+    _self->token.tokovf = in->tokovf;
+    _self->token.tokstr.ptr = in->text_ptr;
+    _self->token.tokstr.len = in->text_len;
+    _self->token.toksuffix.ptr = in->suffix_ptr;
+    _self->token.toksuffix.len = in->suffix_len;
+    ct_lex_Lexer_sync(_self);
+}
+
+/* selfhost/ct-ast/lex/Lexer.h.ct:638 */
+struct lex_Lexer * ct_lex_Lexer_get() {
     return (&lex_g_lexer);
 }
-/* selfhost/ct-ast/lex/Lexer.h.ct:586 */
-void ct_lex_lex_init(struct lex_Lexer * l, const char * src, int len) {
-    l->cursor.src = src;
-    l->cursor.srclen = len;
-    l->cursor.pos = 0;
-    l->cursor.bol = 1;
-    l->cursor.line = 1;
-    l->token.tokline = 1;
-    l->cursor.lstart = 0;
-    l->cursor.tokstart = 0;
-    l->token.tok = T_EOF;
-    l->token.toknum = 0;
-    l->token.tokfloat = 0;
-    l->token.toktrunc = 0;
-    l->token.tokovf = 0;
-    l->token.tokstr.ptr = src;
-    l->token.tokstr.len = 0;
-    l->token.toksuffix.ptr = src;
-    l->token.toksuffix.len = 0;
-    ct_lex_lex_next(l);
-}
-/* selfhost/ct-ast/lex/Lexer.h.ct:608 */
-int ct_lex_lex_peek(struct lex_Lexer * l) {
-    return l->token.tok;
-}
-/* selfhost/ct-ast/lex/Lexer.h.ct:613 */
-const struct lex_ct_LexView * ct_lex_lex_view(struct lex_Lexer * l) {
-    return (&l->view);
-}
-/* selfhost/ct-ast/lex/Lexer.h.ct:618 */
-void ct_lex_lex_patch(struct lex_Lexer * l, const struct lex_ct_LexView * in) {
-    l->cursor.src = in->src;
-    l->cursor.srclen = in->srclen;
-    l->cursor.pos = in->pos;
-    l->cursor.bol = in->bol;
-    l->cursor.line = in->line;
-    l->cursor.tokstart = in->tokstart;
-    l->cursor.lstart = in->lstart;
-    l->token.tok = in->tok;
-    l->token.toknum = in->toknum;
-    l->token.tokline = in->tokline;
-    l->token.tokfloat = in->tokfloat;
-    l->token.toktrunc = in->toktrunc;
-    l->token.tokovf = in->tokovf;
-    l->token.tokstr.ptr = in->text_ptr;
-    l->token.tokstr.len = in->text_len;
-    l->token.toksuffix.ptr = in->suffix_ptr;
-    l->token.toksuffix.len = in->suffix_len;
-    ct_lex_sync(l);
+
+/* selfhost/ct-ast/lex/Lexer.h.ct:164 */
+static __attribute__((unused)) __attribute__((unused)) long ct_num_accumulate(long v, int base, int d, int * ovf) {
+    if (v > ((LONG_MAX - d) / base))     {
+        (*ovf) = 1;
+        return LONG_MAX;
+    }
+    return ((v * base) + d);
 }

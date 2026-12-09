@@ -416,22 +416,15 @@ struct cli_Driver;
 const struct grammar_MapBuildOps_vtbl ct_grammar_MapBuild_grammar_MapBuildOps_vtable;
 const struct grammar_MapBuildParseOps_vtbl ct_grammar_MapBuild_grammar_MapBuildParseOps_vtable;
 
-static __attribute__((unused)) int ct_mapb_ensure_maps(struct grammar_MapBuild *, int);
-static __attribute__((unused)) int ct_mapb_ensure_binds(struct grammar_MapBuild *, struct program_MapTable *, int);
-static __attribute__((unused)) int ct_mapb_ensure_params(struct grammar_MapBuild *, struct program_MapBind *, int);
 static __attribute__((unused)) int ct_mapb_ident(int);
 static __attribute__((unused)) int ct_mapb_type_word(const char *);
 static __attribute__((unused)) int ct_mapb_all_caps(const char *);
 static __attribute__((unused)) int ct_mapb_param_index(struct program_MapBind *, const char *);
-static __attribute__((unused)) int ct_check_static_call(struct grammar_MapBuild *, struct program_MapTable *, struct program_MapBind *);
-static __attribute__((unused)) char * ct_mapb_capture(struct grammar_MapBuild *, int *);
-static __attribute__((unused)) int ct_mapb_host(struct grammar_MapBuild *, int, int *, int *, const char * *, const char * *, const char * *, const char * *, const char * *, struct source_Pos, int *);
-static __attribute__((unused)) int ct_mapb_cover(struct grammar_MapBuild *, struct program_MapTable *, int);
 void ct_grammar_ct_mapbuild_bind(void *, void *, void *, void *, int *, int *, int *);
-struct grammar_MapBuild * ct_grammar_mapbuild_get(void);
+struct grammar_MapBuild * ct_grammar_MapBuild_get();
 static struct grammar_MapBuild grammar_g_mapbuild = { .__grammar_mapbuildops_vptr = &ct_grammar_MapBuild_grammar_MapBuildOps_vtable,
         .__grammar_mapbuildparseops_vptr = &ct_grammar_MapBuild_grammar_MapBuildParseOps_vtable };
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:553 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:157 */
 static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char * b, const char * inst) {
     struct grammar_MapBuild *_self = self;
     char * arg;
@@ -660,7 +653,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char *
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:721 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:325 */
 static int ct_grammar_MapBuild_grammar_MapBuildOps_rewrite_globals(void *self, const char * s, const char * * out) {
     struct grammar_MapBuild *_self = self;
     char * o = ct_source_ct_scratch_alloc(TEXT_LIMIT);
@@ -764,7 +757,7 @@ const struct grammar_MapBuildOps_vtbl ct_grammar_MapBuild_grammar_MapBuildOps_vt
     .rewrite_globals = ct_grammar_MapBuild_grammar_MapBuildOps_rewrite_globals
 };
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:808 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:412 */
 static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self, struct source_Pos srcpos, int unit) {
     struct grammar_MapBuild *_self = self;
     const char * src;
@@ -824,7 +817,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
     if ((!((ct_lex_TokenStream_peek(&_self->stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->stream, "->"))))     {
         return ct_grammar_ps_fail(_self->sup, "expected '->' in a map binding");
     }
-    if (ct_mapb_ensure_maps(_self, ((*_self->nmaps) + 1)) != 0)     {
+    if (_self->__grammar_mapbuildparseops_vptr->ensure_maps(_self, ((*_self->nmaps) + 1)) != 0)     {
         return (-1);
     }
     m = (&(*_self->maps)[(*_self->nmaps)]);
@@ -863,12 +856,12 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
     }
     m->line = srcpos.line;
     m->unit = unit;
-    if (ct_mapb_ensure_binds(_self, m, 1) != 0)     {
+    if (_self->__grammar_mapbuildparseops_vptr->ensure_binds(_self, m, 1) != 0)     {
         return (-1);
     }
     m->nb = 1;
     b = (&m->b[0]);
-    if (ct_mapb_ensure_params(_self, b, 1) != 0)     {
+    if (_self->__grammar_mapbuildparseops_vptr->ensure_params(_self, b, 1) != 0)     {
         return (-1);
     }
     b->method = ct_source_ct_intern("from");
@@ -888,7 +881,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
         return ct_grammar_ps_fail(_self->sup, "out of memory");
     }
     b->line = srcpos.line;
-    callbuf = ct_mapb_capture(_self, (&i));
+    callbuf = _self->__grammar_mapbuildparseops_vptr->capture(_self, (&i));
     if ((!callbuf))     {
         return ct_grammar_ps_fail(_self->sup, "unterminated map binding recipe");
     }
@@ -901,7 +894,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
         return (-1);
     }
     b->call = callbuf;
-    if (ct_check_static_call(_self, m, b) != 0)     {
+    if (_self->__grammar_mapbuildparseops_vptr->check_static_call(_self, m, b) != 0)     {
         return (-1);
     }
     b->call = ct_source_ct_intern(callbuf);
@@ -927,7 +920,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
     return NO_NODE;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:920 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:524 */
 static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int unit) {
     struct grammar_MapBuild *_self = self;
     const char * tname;
@@ -1003,7 +996,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
         return ct_grammar_ps_fail(_self->sup, "expected 'for'");
     }
     ct_grammar_ps_lex_next(_self->sup);
-    if (ct_mapb_host(_self, ti, (&is_static), (&ns_host), (&inst), (&icn), (&hostpath), (&hostcn), (&host_type), ct_source_pos_new(line, col), (&type_host)) != 0)     {
+    if (_self->__grammar_mapbuildparseops_vptr->host(_self, ti, (&is_static), (&ns_host), (&inst), (&icn), (&hostpath), (&hostcn), (&host_type), ct_source_pos_new(line, col), (&type_host)) != 0)     {
         return (-1);
     }
     if (is_static)     {
@@ -1039,7 +1032,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
     if (ct_grammar_ps_expect(_self->sup, "{") != 0)     {
         return (-1);
     }
-    if (ct_mapb_ensure_maps(_self, ((*_self->nmaps) + 1)) != 0)     {
+    if (_self->__grammar_mapbuildparseops_vptr->ensure_maps(_self, ((*_self->nmaps) + 1)) != 0)     {
         return (-1);
     }
     m = (&(*_self->maps)[(*_self->nmaps)]);
@@ -1081,7 +1074,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
     m->line = line;
     m->unit = unit;
     while (((ct_lex_TokenStream_peek(&_self->stream) != T_EOF) && (!((ct_lex_TokenStream_peek(&_self->stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->stream, "}")))))     {
-        if (ct_mapb_ensure_binds(_self, m, (m->nb + 1)) != 0)         {
+        if (_self->__grammar_mapbuildparseops_vptr->ensure_binds(_self, m, (m->nb + 1)) != 0)         {
             return (-1);
         }
         b = (&m->b[m->nb]);
@@ -1123,7 +1116,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
                 if (ct_lex_TokenStream_peek(&_self->stream) != T_ID)                 {
                     return ct_grammar_ps_fail(_self->sup, "expected a parameter name");
                 }
-                if (ct_mapb_ensure_params(_self, b, (np + 1)) != 0)                 {
+                if (_self->__grammar_mapbuildparseops_vptr->ensure_params(_self, b, (np + 1)) != 0)                 {
                     return (-1);
                 }
                 b->params[np] = ct_source_ct_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
@@ -1163,7 +1156,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
         if ((!((ct_lex_TokenStream_peek(&_self->stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->stream, "->"))))         {
             return ct_grammar_ps_fail(_self->sup, "expected '->'");
         }
-        callbuf = ct_mapb_capture(_self, (&i));
+        callbuf = _self->__grammar_mapbuildparseops_vptr->capture(_self, (&i));
         if ((!callbuf))         {
             return ct_grammar_ps_fail(_self->sup, "unterminated map call");
         }
@@ -1172,7 +1165,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
         b->direct = 0;
         b->call = callbuf;
         if (is_static)         {
-            if (ct_check_static_call(_self, m, b) != 0)             {
+            if (_self->__grammar_mapbuildparseops_vptr->check_static_call(_self, m, b) != 0)             {
                 return (-1);
             }
         }
@@ -1228,26 +1221,22 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
     if (ct_grammar_ps_expect(_self->sup, "}") != 0)     {
         return (-1);
     }
-    if (ct_mapb_cover(_self, m, ti) != 0)     {
+    if (_self->__grammar_mapbuildparseops_vptr->cover(_self, m, ti) != 0)     {
         return (-1);
     }
     (*_self->nmaps)++;
     return NO_NODE;
 }
 
-const struct grammar_MapBuildParseOps_vtbl ct_grammar_MapBuild_grammar_MapBuildParseOps_vtable = {
-    .parse_binding = ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding,
-    .parse = ct_grammar_MapBuild_grammar_MapBuildParseOps_parse
-};
-
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:84 */
-static __attribute__((unused)) int ct_mapb_ensure_maps(struct grammar_MapBuild * self, int need) {
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:773 */
+static int ct_grammar_MapBuild_grammar_MapBuildParseOps_ensure_maps(void *self, int need) {
+    struct grammar_MapBuild *_self = self;
     int cap;
     struct program_MapTable * grown;
-    if (need <= (*self->mapcap))     {
+    if (need <= (*_self->mapcap))     {
         return 0;
     }
-    cap = (((*self->mapcap) > 0) ? (*self->mapcap) : MAX_MAPS);
+    cap = (((*_self->mapcap) > 0) ? (*_self->mapcap) : MAX_MAPS);
     while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
@@ -1255,19 +1244,21 @@ static __attribute__((unused)) int ct_mapb_ensure_maps(struct grammar_MapBuild *
         cap = CAP_LIMIT;
     }
     if (need > cap)     {
-        return ct_grammar_ps_fail(self->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->sup, "out of memory");
     }
-    grown = (struct program_MapTable *)(realloc((*self->maps), ((size_t)(cap) * sizeof((*grown)))));
+    grown = (struct program_MapTable *)(realloc((*_self->maps), ((size_t)(cap) * sizeof((*grown)))));
     if ((!grown))     {
-        return ct_grammar_ps_fail(self->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->sup, "out of memory");
     }
-    memset((grown + (*self->mapcap)), 0, ((size_t)((cap - (*self->mapcap))) * sizeof((*grown))));
-    (*self->maps) = grown;
-    (*self->mapcap) = cap;
+    memset((grown + (*_self->mapcap)), 0, ((size_t)((cap - (*_self->mapcap))) * sizeof((*grown))));
+    (*_self->maps) = grown;
+    (*_self->mapcap) = cap;
     return 0;
 }
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:105 */
-static __attribute__((unused)) int ct_mapb_ensure_binds(struct grammar_MapBuild * self, struct program_MapTable * m, int need) {
+
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:790 */
+static int ct_grammar_MapBuild_grammar_MapBuildParseOps_ensure_binds(void *self, struct program_MapTable * m, int need) {
+    struct grammar_MapBuild *_self = self;
     int cap;
     struct program_MapBind * grown;
     if (need <= m->bcap)     {
@@ -1281,19 +1272,21 @@ static __attribute__((unused)) int ct_mapb_ensure_binds(struct grammar_MapBuild 
         cap = CAP_LIMIT;
     }
     if (need > cap)     {
-        return ct_grammar_ps_fail(self->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->sup, "out of memory");
     }
     grown = (struct program_MapBind *)(realloc(m->b, ((size_t)(cap) * sizeof((*grown)))));
     if ((!grown))     {
-        return ct_grammar_ps_fail(self->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->sup, "out of memory");
     }
     memset((grown + m->bcap), 0, ((size_t)((cap - m->bcap)) * sizeof((*grown))));
     m->b = grown;
     m->bcap = cap;
     return 0;
 }
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:125 */
-static __attribute__((unused)) int ct_mapb_ensure_params(struct grammar_MapBuild * self, struct program_MapBind * b, int need) {
+
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:806 */
+static int ct_grammar_MapBuild_grammar_MapBuildParseOps_ensure_params(void *self, struct program_MapBind * b, int need) {
+    struct grammar_MapBuild *_self = self;
     int cap;
     int i;
     const char * * params;
@@ -1310,23 +1303,23 @@ static __attribute__((unused)) int ct_mapb_ensure_params(struct grammar_MapBuild
         cap = CAP_LIMIT;
     }
     if (need > cap)     {
-        return ct_grammar_ps_fail(self->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->sup, "out of memory");
     }
     params = (const char * *)(realloc((void *)(b->params), ((size_t)(cap) * sizeof((*params)))));
     if ((!params))     {
-        return ct_grammar_ps_fail(self->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->sup, "out of memory");
     }
     for (i = b->pcap; i < cap; i++)     {
         params[i] = "";
     }
     uses = (int *)(realloc(b->uses, ((size_t)(cap) * sizeof((*uses)))));
     if ((!uses))     {
-        return ct_grammar_ps_fail(self->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->sup, "out of memory");
     }
     memset((uses + b->pcap), 0, ((size_t)((cap - b->pcap)) * sizeof((*uses))));
     sizes = (int *)(realloc(b->sizeofs, ((size_t)(cap) * sizeof((*sizes)))));
     if ((!sizes))     {
-        return ct_grammar_ps_fail(self->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->sup, "out of memory");
     }
     memset((sizes + b->pcap), 0, ((size_t)((cap - b->pcap)) * sizeof((*sizes))));
     b->params = params;
@@ -1335,50 +1328,10 @@ static __attribute__((unused)) int ct_mapb_ensure_params(struct grammar_MapBuild
     b->pcap = cap;
     return 0;
 }
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:152 */
-static __attribute__((unused)) int ct_mapb_ident(int c) {
-    return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
-}
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:158 */
-static __attribute__((unused)) int ct_mapb_type_word(const char * s) {
-    static const char * words[] = {
-        "int", "char", "short", "long", "unsigned", "signed", "float", "double",
-        "void", "const", "struct", "union", "enum", "size_t", "_Bool"
-    };
-    int i;
-    for (i = 0; i < 15; i++)     {
-        if (strcmp(s, words[i]) == 0)         {
-            return 1;
-        }
-    }
-    return 0;
-}
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:167 */
-static __attribute__((unused)) int ct_mapb_all_caps(const char * s) {
-    int i;
-    if ((!s[0]))     {
-        return 0;
-    }
-    for (i = 0; s[i]; i++)     {
-        char c = s[i];
-        if ((!((((c >= 'A') && (c <= 'Z')) || ((c >= '0') && (c <= '9'))) || (c == '_'))))         {
-            return 0;
-        }
-    }
-    return 1;
-}
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:178 */
-static __attribute__((unused)) int ct_mapb_param_index(struct program_MapBind * b, const char * name) {
-    int i;
-    for (i = 0; i < b->nparams; i++)     {
-        if (strcmp(b->params[i], name) == 0)         {
-            return i;
-        }
-    }
-    return (-1);
-}
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:190 */
-static __attribute__((unused)) int ct_check_static_call(struct grammar_MapBuild * self, struct program_MapTable * m, struct program_MapBind * b) {
+
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:832 */
+static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *self, struct program_MapTable * m, struct program_MapBind * b) {
+    struct grammar_MapBuild *_self = self;
     char * tok;
     char prevbuf[2];
     const char * prev;
@@ -1400,7 +1353,7 @@ static __attribute__((unused)) int ct_check_static_call(struct grammar_MapBuild 
         p++;
     }
     if ((!(((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || ((*p) == '_'))))     {
-        return ct_grammar_ps_fail(self->sup, "a map recipe must be a single call");
+        return ct_grammar_ps_fail(_self->sup, "a map recipe must be a single call");
     }
     while (ct_mapb_ident((unsigned char)((*p))))     {
         p++;
@@ -1409,12 +1362,12 @@ static __attribute__((unused)) int ct_check_static_call(struct grammar_MapBuild 
         p++;
     }
     if ((*p) != '(')     {
-        return ct_grammar_ps_fail(self->sup, "a map recipe must be a single call");
+        return ct_grammar_ps_fail(_self->sup, "a map recipe must be a single call");
     }
     depth = 0;
     for (; ; )     {
         if ((*p) == 0)         {
-            return ct_grammar_ps_fail(self->sup, "a map recipe must be a single call");
+            return ct_grammar_ps_fail(_self->sup, "a map recipe must be a single call");
         }
         if ((((*p) == '"') || ((*p) == '\'')))         {
             int q = (unsigned char)((*p));
@@ -1449,7 +1402,7 @@ static __attribute__((unused)) int ct_check_static_call(struct grammar_MapBuild 
         p++;
     }
     if ((*p))     {
-        return ct_grammar_ps_fail(self->sup, "a map recipe must be a single call");
+        return ct_grammar_ps_fail(_self->sup, "a map recipe must be a single call");
     }
     for (i = 0; i < b->nparams; i++)     {
         b->uses[i] = 0;
@@ -1482,16 +1435,16 @@ static __attribute__((unused)) int ct_check_static_call(struct grammar_MapBuild 
         if (((((*p) == '.') && ((*(p + 1)) == '.')) && ((*(p + 2)) == '.')))         {
             const char * r = (p + 3);
             if ((!b->variadic))             {
-                return ct_grammar_ps_fail(self->sup, "a map recipe uses '...' but the binding has no variadic tail");
+                return ct_grammar_ps_fail(_self->sup, "a map recipe uses '...' but the binding has no variadic tail");
             }
             if (seen_ellipsis)             {
-                return ct_grammar_ps_fail(self->sup, "a map recipe forwards '...' once");
+                return ct_grammar_ps_fail(_self->sup, "a map recipe forwards '...' once");
             }
             while ((((((*r) == ' ') || ((*r) == '\t')) || ((*r) == '\n')) || ((*r) == '\r')))             {
                 r++;
             }
             if ((*r) != ')')             {
-                return ct_grammar_ps_fail(self->sup, "'...' must be the last recipe argument");
+                return ct_grammar_ps_fail(_self->sup, "'...' must be the last recipe argument");
             }
             seen_ellipsis = 1;
             prev = "...";
@@ -1522,7 +1475,7 @@ static __attribute__((unused)) int ct_check_static_call(struct grammar_MapBuild 
             if (i >= 0)             {
                 if ((after_inc || after_sizeof))                 {
                     if (after_inc)                     {
-                        return ct_grammar_ps_fail(self->sup, ct_source_ct_scratch_fmt("map recipe modifies binding parameter '%s'", tok));
+                        return ct_grammar_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map recipe modifies binding parameter '%s'", tok));
                     }
                     b->sizeofs[i]++;
                 }
@@ -1548,7 +1501,7 @@ static __attribute__((unused)) int ct_check_static_call(struct grammar_MapBuild 
                         inc = 1;
                     }
                     if (inc)                     {
-                        return ct_grammar_ps_fail(self->sup, ct_source_ct_scratch_fmt("map recipe modifies binding parameter '%s'", tok));
+                        return ct_grammar_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map recipe modifies binding parameter '%s'", tok));
                     }
                     b->uses[i]++;
                 }
@@ -1572,7 +1525,7 @@ static __attribute__((unused)) int ct_check_static_call(struct grammar_MapBuild 
                             if (n > 0)                             {
                                 pn = ct_source_ct_scratch_fmt("%.*s", n, r);
                                 if (ct_mapb_param_index(b, pn) >= 0)                                 {
-                                    return ct_grammar_ps_fail(self->sup, ct_source_ct_scratch_fmt("map recipe takes 'sizeof %s', not 'sizeof(%s)'", pn, pn));
+                                    return ct_grammar_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map recipe takes 'sizeof %s', not 'sizeof(%s)'", pn, pn));
                                 }
                             }
                         }
@@ -1582,7 +1535,7 @@ static __attribute__((unused)) int ct_check_static_call(struct grammar_MapBuild 
                     if (((((!seen_callee) || member) || after_type) || ct_mapb_all_caps(tok)))                     {
                     }
                     else                     {
-                        return ct_grammar_ps_fail(self->sup, ct_source_ct_scratch_fmt("map recipe names '%s' but it is not a binding parameter", tok));
+                        return ct_grammar_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map recipe names '%s' but it is not a binding parameter", tok));
                     }
                 }
             }
@@ -1606,10 +1559,12 @@ static __attribute__((unused)) int ct_check_static_call(struct grammar_MapBuild 
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:377 */
-static __attribute__((unused)) char * ct_mapb_capture(struct grammar_MapBuild * self, int * endpos) {
-    const char * src = ct_lex_TokenStream_src(&self->stream);
-    int i = ct_lex_TokenStream_pos(&self->stream);
+
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1014 */
+static char * ct_grammar_MapBuild_grammar_MapBuildParseOps_capture(void *self, int * endpos) {
+    struct grammar_MapBuild *_self = self;
+    const char * src = ct_lex_TokenStream_src(&_self->stream);
+    int i = ct_lex_TokenStream_pos(&_self->stream);
     int start;
     int end;
     int q = 0;
@@ -1665,8 +1620,10 @@ static __attribute__((unused)) char * ct_mapb_capture(struct grammar_MapBuild * 
     (*endpos) = i;
     return buf;
 }
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:407 */
-static __attribute__((unused)) int ct_mapb_host(struct grammar_MapBuild * self, int ti, int * is_static_p, int * ns_host_p, const char * * inst_p, const char * * icn_p, const char * * hostpath_p, const char * * hostcn_p, const char * * host_type_p, struct source_Pos srcpos, int * type_host_out) {
+
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1042 */
+static int ct_grammar_MapBuild_grammar_MapBuildParseOps_host(void *self, int ti, int * is_static_p, int * ns_host_p, const char * * inst_p, const char * * icn_p, const char * * hostpath_p, const char * * hostcn_p, const char * * host_type_p, struct source_Pos srcpos, int * type_host_out) {
+    struct grammar_MapBuild *_self = self;
     int is_static = (*is_static_p);
     int type_host = 0;
     int ns_host = 0;
@@ -1680,72 +1637,72 @@ static __attribute__((unused)) int ct_mapb_host(struct grammar_MapBuild * self, 
     const char * host_type = (*host_type_p);
     (void)(host_type);
     ns_host = 0;
-    if (((ct_lex_TokenStream_peek(&self->stream) == T_ID) && ct_lex_TokenStream_tok_is(&self->stream, "instance")))     {
+    if (((ct_lex_TokenStream_peek(&_self->stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->stream, "instance")))     {
         if (is_static)         {
-            return ct_grammar_ps_fail(self->sup, "a .m.ct unit cannot bind a trait to an instance");
+            return ct_grammar_ps_fail(_self->sup, "a .m.ct unit cannot bind a trait to an instance");
         }
-        ct_grammar_ps_lex_next(self->sup);
-        if (ct_lex_TokenStream_peek(&self->stream) != T_ID)         {
-            return ct_grammar_ps_fail(self->sup, "expected an instance name");
+        ct_grammar_ps_lex_next(_self->sup);
+        if (ct_lex_TokenStream_peek(&_self->stream) != T_ID)         {
+            return ct_grammar_ps_fail(_self->sup, "expected an instance name");
         }
         for (; ; )         {
-            inst = ct_source_ct_intern_len(ct_lex_TokenStream_text_ptr(&self->stream), ct_lex_TokenStream_text_len(&self->stream));
+            inst = ct_source_ct_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
             if ((!inst))             {
-                return ct_grammar_ps_fail(self->sup, "out of memory");
+                return ct_grammar_ps_fail(_self->sup, "out of memory");
             }
-            ct_grammar_ps_lex_next(self->sup);
-            if (((ct_lex_TokenStream_peek(&self->stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&self->stream, "::")))             {
-                ct_grammar_ps_lex_next(self->sup);
-                if (ct_lex_TokenStream_peek(&self->stream) != T_ID)                 {
-                    return ct_grammar_ps_fail(self->sup, "expected a name after '::'");
+            ct_grammar_ps_lex_next(_self->sup);
+            if (((ct_lex_TokenStream_peek(&_self->stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->stream, "::")))             {
+                ct_grammar_ps_lex_next(_self->sup);
+                if (ct_lex_TokenStream_peek(&_self->stream) != T_ID)                 {
+                    return ct_grammar_ps_fail(_self->sup, "expected a name after '::'");
                 }
                 continue;
             }
             break;
         }
-        struct symbols_ParseCtx * w11_ctx_307 = ct_symbols_sym_ctx(self->sym);
+        struct symbols_ParseCtx * w11_ctx_307 = ct_symbols_sym_ctx(_self->sym);
         k = w11_ctx_307->__symbols_declops_vptr->find_var(w11_ctx_307, inst);
         if (k < 0)         {
-            return ct_grammar_ps_fail(self->sup, ct_source_ct_scratch_fmt("map instance '%s' is not declared (use 'void *%s;' as its host)", inst, inst));
+            return ct_grammar_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map instance '%s' is not declared (use 'void *%s;' as its host)", inst, inst));
         }
-        struct symbols_Scope * w11_scope_308 = ct_symbols_sym_scope(self->sym);
+        struct symbols_Scope * w11_scope_308 = ct_symbols_sym_scope(_self->sym);
         icn = w11_scope_308->__symbols_scopecoreops_vptr->var_at(w11_scope_308, k)->cname;
     }
     else     {
-        if (((ct_lex_TokenStream_peek(&self->stream) == T_ID) && ct_lex_TokenStream_tok_is(&self->stream, "namespace")))         {
-            ct_grammar_ps_lex_next(self->sup);
-            if (ct_lex_TokenStream_peek(&self->stream) != T_ID)             {
-                return ct_grammar_ps_fail(self->sup, "expected a namespace name");
+        if (((ct_lex_TokenStream_peek(&_self->stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->stream, "namespace")))         {
+            ct_grammar_ps_lex_next(_self->sup);
+            if (ct_lex_TokenStream_peek(&_self->stream) != T_ID)             {
+                return ct_grammar_ps_fail(_self->sup, "expected a namespace name");
             }
             ns_host = 1;
             for (; ; )             {
-                const char * seg = ct_source_ct_intern_len(ct_lex_TokenStream_text_ptr(&self->stream), ct_lex_TokenStream_text_len(&self->stream));
+                const char * seg = ct_source_ct_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
                 if ((!seg))                 {
-                    return ct_grammar_ps_fail(self->sup, "out of memory");
+                    return ct_grammar_ps_fail(_self->sup, "out of memory");
                 }
                 if (hostpath[0])                 {
                     hostpath = ct_source_ct_intern_join(hostpath, "::");
                     if ((!hostpath))                     {
-                        return ct_grammar_ps_fail(self->sup, "out of memory");
+                        return ct_grammar_ps_fail(_self->sup, "out of memory");
                     }
                     hostcn = ct_source_ct_intern_join(hostcn, "_");
                     if ((!hostcn))                     {
-                        return ct_grammar_ps_fail(self->sup, "out of memory");
+                        return ct_grammar_ps_fail(_self->sup, "out of memory");
                     }
                 }
                 hostpath = ct_source_ct_intern_join(hostpath, seg);
                 if ((!hostpath))                 {
-                    return ct_grammar_ps_fail(self->sup, "out of memory");
+                    return ct_grammar_ps_fail(_self->sup, "out of memory");
                 }
                 hostcn = ct_source_ct_intern_join(hostcn, seg);
                 if ((!hostcn))                 {
-                    return ct_grammar_ps_fail(self->sup, "out of memory");
+                    return ct_grammar_ps_fail(_self->sup, "out of memory");
                 }
-                ct_grammar_ps_lex_next(self->sup);
-                if (((ct_lex_TokenStream_peek(&self->stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&self->stream, "::")))                 {
-                    ct_grammar_ps_lex_next(self->sup);
-                    if (ct_lex_TokenStream_peek(&self->stream) != T_ID)                     {
-                        return ct_grammar_ps_fail(self->sup, "expected a name after '::'");
+                ct_grammar_ps_lex_next(_self->sup);
+                if (((ct_lex_TokenStream_peek(&_self->stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->stream, "::")))                 {
+                    ct_grammar_ps_lex_next(_self->sup);
+                    if (ct_lex_TokenStream_peek(&_self->stream) != T_ID)                     {
+                        return ct_grammar_ps_fail(_self->sup, "expected a name after '::'");
                     }
                     continue;
                 }
@@ -1753,33 +1710,33 @@ static __attribute__((unused)) int ct_mapb_host(struct grammar_MapBuild * self, 
             }
             inst = hostpath;
             icn = hostcn;
-            if ((is_static && (strcmp(ct_symbols_sym_adt(self->sym)->traits[ti].ns, icn) != 0)))             {
+            if ((is_static && (strcmp(ct_symbols_sym_adt(_self->sym)->traits[ti].ns, icn) != 0)))             {
                 return ct_diag_ct_sem_error(ct_source_pos_new(line, col), "a static trait for a namespace host must be declared in that namespace", ct_grammar_ps_path());
             }
         }
         else         {
-            if (((ct_lex_TokenStream_peek(&self->stream) == T_ID) && ct_lex_TokenStream_tok_is(&self->stream, "type")))             {
+            if (((ct_lex_TokenStream_peek(&_self->stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->stream, "type")))             {
                 if ((!is_static))                 {
-                    return ct_grammar_ps_fail(self->sup, "a type host is only allowed in a .m.ct unit");
+                    return ct_grammar_ps_fail(_self->sup, "a type host is only allowed in a .m.ct unit");
                 }
                 type_host = 1;
                 is_static = 1;
                 ns_host = 0;
-                ct_grammar_ps_lex_next(self->sup);
-                if (((ct_lex_TokenStream_peek(&self->stream) == T_EOF) || ((ct_lex_TokenStream_peek(&self->stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&self->stream, "{"))))                 {
-                    return ct_grammar_ps_fail(self->sup, "expected a type after 'for type'");
+                ct_grammar_ps_lex_next(_self->sup);
+                if (((ct_lex_TokenStream_peek(&_self->stream) == T_EOF) || ((ct_lex_TokenStream_peek(&_self->stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->stream, "{"))))                 {
+                    return ct_grammar_ps_fail(_self->sup, "expected a type after 'for type'");
                 }
-                if (self->ex->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(self->ex->slices.type_parse, (&host_type)) != 0)                 {
+                if (_self->ex->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&host_type)) != 0)                 {
                     return (-1);
                 }
-                if (((!host_type[0]) || ((ct_lex_TokenStream_peek(&self->stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&self->stream, "["))))                 {
-                    return ct_grammar_ps_fail(self->sup, "expected a type after 'for type'");
+                if (((!host_type[0]) || ((ct_lex_TokenStream_peek(&_self->stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->stream, "["))))                 {
+                    return ct_grammar_ps_fail(_self->sup, "expected a type after 'for type'");
                 }
                 inst = host_type;
                 icn = host_type;
             }
             else             {
-                return ct_grammar_ps_fail(self->sup, "expected 'instance', 'namespace' or 'type'");
+                return ct_grammar_ps_fail(_self->sup, "expected 'instance', 'namespace' or 'type'");
             }
         }
     }
@@ -1793,8 +1750,10 @@ static __attribute__((unused)) int ct_mapb_host(struct grammar_MapBuild * self, 
     (*type_host_out) = type_host;
     return 0;
 }
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:526 */
-static __attribute__((unused)) int ct_mapb_cover(struct grammar_MapBuild * self, struct program_MapTable * m, int ti) {
+
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1159 */
+static int ct_grammar_MapBuild_grammar_MapBuildParseOps_cover(void *self, struct program_MapTable * m, int ti) {
+    struct grammar_MapBuild *_self = self;
     int i;
     int j;
     int k;
@@ -1802,25 +1761,85 @@ static __attribute__((unused)) int ct_mapb_cover(struct grammar_MapBuild * self,
     for (i = 0; i < m->nb; i++)     {
         for (j = (i + 1); j < m->nb; j++)         {
             if (strcmp(m->b[i].method, m->b[j].method) == 0)             {
-                return ct_grammar_ps_fail(self->sup, ct_source_ct_scratch_fmt("duplicate binding for method '%s'", m->b[i].method));
+                return ct_grammar_ps_fail(_self->sup, ct_source_ct_scratch_fmt("duplicate binding for method '%s'", m->b[i].method));
             }
         }
     }
-    for (k = 0; k < ct_symbols_sym_adt(self->sym)->traits[ti].nm; k++)     {
+    for (k = 0; k < ct_symbols_sym_adt(_self->sym)->traits[ti].nm; k++)     {
         bound = 0;
         for (i = 0; i < m->nb; i++)         {
-            if (strcmp(m->b[i].method, ct_symbols_sym_adt(self->sym)->traits[ti].m[k].name) == 0)             {
+            if (strcmp(m->b[i].method, ct_symbols_sym_adt(_self->sym)->traits[ti].m[k].name) == 0)             {
                 bound = 1;
                 break;
             }
         }
         if ((!bound))         {
-            return ct_grammar_ps_fail(self->sup, ct_source_ct_scratch_fmt("trait method '%s' is not bound by the map", ct_symbols_sym_adt(self->sym)->traits[ti].m[k].name));
+            return ct_grammar_ps_fail(_self->sup, ct_source_ct_scratch_fmt("trait method '%s' is not bound by the map", ct_symbols_sym_adt(_self->sym)->traits[ti].m[k].name));
         }
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:1177 */
+
+const struct grammar_MapBuildParseOps_vtbl ct_grammar_MapBuild_grammar_MapBuildParseOps_vtable = {
+    .parse_binding = ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding,
+    .parse = ct_grammar_MapBuild_grammar_MapBuildParseOps_parse,
+    .ensure_maps = ct_grammar_MapBuild_grammar_MapBuildParseOps_ensure_maps,
+    .ensure_binds = ct_grammar_MapBuild_grammar_MapBuildParseOps_ensure_binds,
+    .ensure_params = ct_grammar_MapBuild_grammar_MapBuildParseOps_ensure_params,
+    .check_static_call = ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call,
+    .capture = ct_grammar_MapBuild_grammar_MapBuildParseOps_capture,
+    .host = ct_grammar_MapBuild_grammar_MapBuildParseOps_host,
+    .cover = ct_grammar_MapBuild_grammar_MapBuildParseOps_cover
+};
+
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1208 */
+struct grammar_MapBuild * ct_grammar_MapBuild_get() {
+    return (&grammar_g_mapbuild);
+}
+
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:104 */
+static __attribute__((unused)) int ct_mapb_ident(int c) {
+    return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
+}
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:110 */
+static __attribute__((unused)) int ct_mapb_type_word(const char * s) {
+    static const char * words[] = {
+        "int", "char", "short", "long", "unsigned", "signed", "float", "double",
+        "void", "const", "struct", "union", "enum", "size_t", "_Bool"
+    };
+    int i;
+    for (i = 0; i < 15; i++)     {
+        if (strcmp(s, words[i]) == 0)         {
+            return 1;
+        }
+    }
+    return 0;
+}
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:119 */
+static __attribute__((unused)) int ct_mapb_all_caps(const char * s) {
+    int i;
+    if ((!s[0]))     {
+        return 0;
+    }
+    for (i = 0; s[i]; i++)     {
+        char c = s[i];
+        if ((!((((c >= 'A') && (c <= 'Z')) || ((c >= '0') && (c <= '9'))) || (c == '_'))))         {
+            return 0;
+        }
+    }
+    return 1;
+}
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:130 */
+static __attribute__((unused)) int ct_mapb_param_index(struct program_MapBind * b, const char * name) {
+    int i;
+    for (i = 0; i < b->nparams; i++)     {
+        if (strcmp(b->params[i], name) == 0)         {
+            return i;
+        }
+    }
+    return (-1);
+}
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1193 */
 void ct_grammar_ct_mapbuild_bind(void * lex, void * sup, void * sym, void * maps, int * nmaps, int * mapcap, int * unit_is_map) {
     grammar_g_mapbuild.lex = (struct lex_Lexer *)(lex);
     grammar_g_mapbuild.stream = ct_lex_TokenStream_new((struct lex_Lexer *)(lex));
@@ -1831,8 +1850,4 @@ void ct_grammar_ct_mapbuild_bind(void * lex, void * sup, void * sym, void * maps
     grammar_g_mapbuild.nmaps = nmaps;
     grammar_g_mapbuild.mapcap = mapcap;
     grammar_g_mapbuild.unit_is_map = unit_is_map;
-}
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:1191 */
-struct grammar_MapBuild * ct_grammar_mapbuild_get(void) {
-    return (&grammar_g_mapbuild);
 }

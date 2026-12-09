@@ -420,8 +420,8 @@ struct cli_Driver;
 extern const struct grammar_StmtSwitch_vtbl ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_vtable;
 
 int ct_grammar_map_fold_num(struct grammar_Stmt *, int, long *);
-int ct_grammar_ensure_label_capacity(struct grammar_Stmt *, int);
-int ct_grammar_ensure_goto_capacity(struct grammar_Stmt *, int);
 struct grammar_ct_StmtSwitch * ct_grammar_stmt_switch_host(void);
+int ct_grammar_Stmt_ensure_label_capacity(struct grammar_Stmt *, int need);
+int ct_grammar_Stmt_ensure_goto_capacity(struct grammar_Stmt *, int need);
 
 #endif

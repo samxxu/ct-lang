@@ -419,12 +419,13 @@ struct cli_Command;
 struct cli_Driver;
 extern const struct grammar_StmtLoop_vtbl ct_grammar_ct_StmtLoop_grammar_StmtLoop_vtable;
 
-int ct_grammar_jump_push(struct grammar_Stmt *, int, int);
-void ct_grammar_jump_pop(struct grammar_Stmt *, int);
-int ct_grammar_range_bound(struct grammar_Stmt *, long *);
-int ct_grammar_range_element_bad_text(struct grammar_Stmt *, const char *, const char *, const char * *);
-int ct_grammar_range_element_bad(struct grammar_Stmt *, const char *, const char *, char *, int);
-int ct_grammar_kw_paren_ahead(struct grammar_Stmt *, const char *);
 struct grammar_ct_StmtLoop * ct_grammar_stmt_loop_host(void);
+int ct_grammar_Stmt_jump_push(struct grammar_Stmt *, int brk, int cont);
+void ct_grammar_Stmt_jump_pop(struct grammar_Stmt *, int with_cont);
+int ct_grammar_Stmt_range_bound(struct grammar_Stmt *, long * out);
+int ct_grammar_Stmt_range_element_bad_text(struct grammar_Stmt *, const char * type, const char * dims, const char * * why);
+int ct_grammar_Stmt_range_element_bad(struct grammar_Stmt *, const char * type, const char * dims, char * why, int cap);
+int ct_grammar_Stmt_kw_paren_ahead(struct grammar_Stmt *, const char * kw);
+int ct_grammar_Stmt_pf_foreach_container_elem(struct grammar_Stmt *, int aux, int inst, struct source_Pos srcpos, const char * * elem_out);
 
 #endif

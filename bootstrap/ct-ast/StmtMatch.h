@@ -423,5 +423,12 @@ extern const struct grammar_StmtMatchExprOps_vtbl ct_grammar_ct_StmtMatch_gramma
 
 const char * ct_grammar_match_expr_type_key_text(const char *);
 struct grammar_ct_StmtMatch * ct_grammar_stmt_match_host(void);
+int ct_grammar_Stmt_pat_bind_finish(struct grammar_Stmt *, struct source_Pos srcpos);
+int ct_grammar_Stmt_pm_subject(struct grammar_Stmt *, const char * tybuf, int * is_ptr, const char * * subject);
+int ct_grammar_Stmt_pm_alloc_cover(struct grammar_Stmt *, int adt, struct symbols_Adt * * adts, int * nadts, int * * covered, int * * mention);
+int ct_grammar_Stmt_pm_arm_cover(struct grammar_Stmt *, int adt, int guarded, int arm_catch, struct symbols_Adt * adts, int * covered, int * mention, int * ncov, int * seen_catch, int * guarded_catch, int arm_line, int arm_col);
+int ct_grammar_Stmt_pme_subject(struct grammar_Stmt *, const char * tybuf, int * is_ptr, const char * * tname);
+int ct_grammar_Stmt_pme_arm_value(struct grammar_Stmt *, int pushed, int arm_line, int arm_col, int * body_out, int * yexpr_out, int * ytyped_out, int * block_form_out, int * yline_out, int * ycol_out, const char * * ytype_out);
+int ct_grammar_Stmt_pme_arm_asg(struct grammar_Stmt *, int pushed, int body, int yexpr, int yline, int ycol, const char * ytype, int arm_line, int arm_col, int ytyped, int * have_type_out, const char * * rtype_out, const char * * rkey_out, int * asg_out);
 
 #endif

@@ -449,7 +449,7 @@ int main(int argc, char * * argv) {
     struct build_Module * m;
     struct grammar_Parser * p;
     arena = ct_ast_Arena_get();
-    lex = ct_lex_lexer_get();
+    lex = ct_lex_Lexer_get();
     cache = ct_build_Cache_get();
     cache->version = CTC_VERSION;
     sym = ct_symbols_symbols_new();
@@ -457,15 +457,15 @@ int main(int argc, char * * argv) {
         fprintf(stderr, "ctc: out of memory\n");
         return 1;
     }
-    mem = ct_semantics_memory_get();
-    ct_semantics_mem_set_arena(mem, arena);
-    ct_semantics_mem_set_sym(mem, sym);
+    mem = ct_semantics_Memory_get();
+    ct_semantics_Memory_set_arena(mem, arena);
+    ct_semantics_Memory_set_sym(mem, sym);
     ty = ct_semantics_type_get();
     ty->arena = arena;
     ty->sym = sym;
     ty->lex = lex;
     ty->stream = ct_lex_TokenStream_new(lex);
-    m = ct_build_module_get();
+    m = ct_build_Module_get();
     m->opts.prog = "ct-ast";
     m->opts.line_force = (-1);
     m->opts.std_flag = "-std=c99";

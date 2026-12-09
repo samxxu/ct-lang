@@ -412,10 +412,10 @@ struct cli_Command;
 struct cli_Driver;
 const struct grammar_StmtDeferOps_vtbl ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_vtable;
 
-int ct_grammar_autodrop_append(struct grammar_Stmt *, int, int, int *);
 struct grammar_ct_StmtDefer * ct_grammar_stmt_defer_host(void);
+int ct_grammar_Stmt_autodrop_append(struct grammar_Stmt *, int blk, int base, int * tail);
 static struct grammar_ct_StmtDefer grammar_g_stmt_defer = { .__grammar_stmtdeferops_vptr = &ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_vtable };
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:117 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:122 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_ahead(void *self) {
     struct grammar_ct_StmtDefer *_self = self;
     const char * p;
@@ -433,7 +433,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_ahead(void *self) 
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:131 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:136 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_err_ahead(void *self) {
     struct grammar_ct_StmtDefer *_self = self;
     const char * p;
@@ -451,7 +451,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_err_ahead(void *self) {
     return (((*p) == ':') && (p[1] != ':'));
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:144 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:149 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_errdefer_ahead(void *self) {
     struct grammar_ct_StmtDefer *_self = self;
     const char * p;
@@ -469,7 +469,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_errdefer_ahead(void *sel
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:158 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:163 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_errdefer_own_refs(void *self, int n) {
     struct grammar_ct_StmtDefer *_self = self;
     int d;
@@ -499,7 +499,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_errdefer_own_refs(void *
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:181 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:186 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_trailing_alias(void *self, int n, const char * name) {
     struct grammar_ct_StmtDefer *_self = self;
     for (; n >= 0; n = (*ct_ast_Arena_node(_self->e->wire.arena, n)).next)     {
@@ -531,7 +531,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_trailing_alias(void *sel
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:211 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:216 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_parse_trailing_defer(void *self, int decl) {
     struct grammar_ct_StmtDefer *_self = self;
     int d;
@@ -627,7 +627,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_parse_trailing_defer(voi
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:300 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:305 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_active_depth(void *self) {
     struct grammar_ct_StmtDefer *_self = self;
     int i;
@@ -642,7 +642,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_active_depth(void 
     return n;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:310 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:315 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_mark_block(void *self) {
     struct grammar_ct_StmtDefer *_self = self;
     int b;
@@ -672,7 +672,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_mark_block(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:326 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:331 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_add(void *self, int node) {
     struct grammar_ct_StmtDefer *_self = self;
     int b;
@@ -694,7 +694,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_add(void *self, in
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:340 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:345 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_run_node(void *self, int body, int line) {
     struct grammar_ct_StmtDefer *_self = self;
     int r;
@@ -708,7 +708,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_run_node(void *sel
     return r;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:351 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:356 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_prepend(void *self, int node, int base, int on_error) {
     struct grammar_ct_StmtDefer *_self = self;
     int i;
@@ -754,7 +754,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_prepend(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:385 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:390 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_try_attach(void *self, int n) {
     struct grammar_ct_StmtDefer *_self = self;
     int blk;
@@ -770,7 +770,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_try_attach(void *self, i
         return (-1);
     }
     tail = (-1);
-    if (ct_grammar_autodrop_append(_self->e, blk, 0, (&tail)) != 0)     {
+    if (ct_grammar_Stmt_autodrop_append(_self->e, blk, 0, (&tail)) != 0)     {
         return (-1);
     }
     head = ((tail >= 0) ? (*ct_ast_Arena_node(_self->e->wire.arena, blk)).a : (-1));
@@ -786,7 +786,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_try_attach(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:413 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:418 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_flush_block(void *self, int blk, int * tail) {
     struct grammar_ct_StmtDefer *_self = self;
     int i;
@@ -859,8 +859,9 @@ const struct grammar_StmtDeferOps_vtbl ct_grammar_ct_StmtDefer_grammar_StmtDefer
     .defer_flush_block = ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_flush_block
 };
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:51 */
-int ct_grammar_autodrop_append(struct grammar_Stmt * self, int blk, int base, int * tail) {
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:53 */
+int ct_grammar_Stmt_autodrop_append(struct grammar_Stmt *self, int blk, int base, int * tail) {
+    struct grammar_Stmt *_self = self;
     int d;
     for (d = (ct_grammar_ps_mem_nowner() - 1); d >= base; d--)     {
         int del;
@@ -870,34 +871,34 @@ int ct_grammar_autodrop_append(struct grammar_Stmt * self, int blk, int base, in
         const char * tp;
         size_t bl;
         vi = ct_grammar_ps_mem_own_var(d);
-        struct symbols_Scope * w11_scope_9 = ct_symbols_sym_scope(self->wire.sym);
+        struct symbols_Scope * w11_scope_9 = ct_symbols_sym_scope(_self->wire.sym);
         if (((vi >= 0) && (!w11_scope_9->__symbols_scopecoreops_vptr->var_at(w11_scope_9, vi)->autodrop)))         {
             continue;
         }
-        del = ct_grammar_ps_new_node(self->wire.sup, N_DELETE);
-        v = ct_grammar_ps_new_node(self->wire.sup, N_VAR);
+        del = ct_grammar_ps_new_node(_self->wire.sup, N_DELETE);
+        v = ct_grammar_ps_new_node(_self->wire.sup, N_VAR);
         if (((del < 0) || (v < 0)))         {
             return (-1);
         }
-        (*ct_ast_Arena_node(self->wire.arena, del)).aux = ct_grammar_ps_mem_own_kind(d);
-        (*ct_ast_Arena_node(self->wire.arena, del)).line = (*ct_ast_Arena_node(self->wire.arena, ct_grammar_ps_mem_own_decl(d))).line;
-        name = (*ct_ast_Arena_node(self->wire.arena, ct_grammar_ps_mem_own_decl(d))).text2;
-        struct symbols_ParseCtx * w11_ctx_10 = ct_symbols_sym_ctx(self->wire.sym);
+        (*ct_ast_Arena_node(_self->wire.arena, del)).aux = ct_grammar_ps_mem_own_kind(d);
+        (*ct_ast_Arena_node(_self->wire.arena, del)).line = (*ct_ast_Arena_node(_self->wire.arena, ct_grammar_ps_mem_own_decl(d))).line;
+        name = (*ct_ast_Arena_node(_self->wire.arena, ct_grammar_ps_mem_own_decl(d))).text2;
+        struct symbols_ParseCtx * w11_ctx_10 = ct_symbols_sym_ctx(_self->wire.sym);
         if (((vi >= 0) && (w11_ctx_10->__symbols_declops_vptr->find_var(w11_ctx_10, name) != vi)))         {
-            (*ct_ast_Arena_node(self->wire.arena, ct_grammar_ps_mem_own_decl(d))).aux = 2;
-            (*ct_ast_Arena_node(self->wire.arena, v)).text2 = ct_source_ct_internf("_ct_own_%d", ct_grammar_ps_mem_own_decl(d));
-            if ((!(*ct_ast_Arena_node(self->wire.arena, v)).text2))             {
-                return ct_grammar_ps_fail(self->wire.sup, "out of memory");
+            (*ct_ast_Arena_node(_self->wire.arena, ct_grammar_ps_mem_own_decl(d))).aux = 2;
+            (*ct_ast_Arena_node(_self->wire.arena, v)).text2 = ct_source_ct_internf("_ct_own_%d", ct_grammar_ps_mem_own_decl(d));
+            if ((!(*ct_ast_Arena_node(_self->wire.arena, v)).text2))             {
+                return ct_grammar_ps_fail(_self->wire.sup, "out of memory");
             }
         }
         else         {
-            (*ct_ast_Arena_node(self->wire.arena, v)).text2 = ct_source_ct_intern(name);
-            if ((!(*ct_ast_Arena_node(self->wire.arena, v)).text2))             {
-                return ct_grammar_ps_fail(self->wire.sup, "out of memory");
+            (*ct_ast_Arena_node(_self->wire.arena, v)).text2 = ct_source_ct_intern(name);
+            if ((!(*ct_ast_Arena_node(_self->wire.arena, v)).text2))             {
+                return ct_grammar_ps_fail(_self->wire.sup, "out of memory");
             }
         }
-        (*ct_ast_Arena_node(self->wire.arena, del)).a = v;
-        tp = (*ct_ast_Arena_node(self->wire.arena, ct_grammar_ps_mem_own_decl(d))).text;
+        (*ct_ast_Arena_node(_self->wire.arena, del)).a = v;
+        tp = (*ct_ast_Arena_node(_self->wire.arena, ct_grammar_ps_mem_own_decl(d))).text;
         if (strncmp(tp, "struct ", 7) == 0)         {
             tp += 7;
         }
@@ -905,21 +906,22 @@ int ct_grammar_autodrop_append(struct grammar_Stmt * self, int blk, int base, in
         while (((bl > 0) && ((tp[(bl - 1)] == '*') || (tp[(bl - 1)] == ' '))))         {
             bl = (bl - 1);
         }
-        (*ct_ast_Arena_node(self->wire.arena, del)).text = ct_source_ct_intern_len(tp, (int)(bl));
-        if ((!(*ct_ast_Arena_node(self->wire.arena, del)).text))         {
-            return ct_grammar_ps_fail(self->wire.sup, "out of memory");
+        (*ct_ast_Arena_node(_self->wire.arena, del)).text = ct_source_ct_intern_len(tp, (int)(bl));
+        if ((!(*ct_ast_Arena_node(_self->wire.arena, del)).text))         {
+            return ct_grammar_ps_fail(_self->wire.sup, "out of memory");
         }
         if ((*tail) < 0)         {
-            (*ct_ast_Arena_node(self->wire.arena, blk)).a = del;
+            (*ct_ast_Arena_node(_self->wire.arena, blk)).a = del;
         }
         else         {
-            (*ct_ast_Arena_node(self->wire.arena, (*tail))).next = del;
+            (*ct_ast_Arena_node(_self->wire.arena, (*tail))).next = del;
         }
         (*tail) = del;
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:109 */
+
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:114 */
 struct grammar_ct_StmtDefer * ct_grammar_stmt_defer_host(void) {
     return (&grammar_g_stmt_defer);
 }

@@ -421,6 +421,13 @@ struct grammar_MapBuildOps_iface {
 struct grammar_MapBuildParseOps_vtbl {
     int (*parse_binding)(void *, struct source_Pos, int);
     int (*parse)(void *, int);
+    int (*ensure_maps)(void *, int);
+    int (*ensure_binds)(void *, struct program_MapTable *, int);
+    int (*ensure_params)(void *, struct program_MapBind *, int);
+    int (*check_static_call)(void *, struct program_MapTable *, struct program_MapBind *);
+    char * (*capture)(void *, int *);
+    int (*host)(void *, int, int *, int *, const char * *, const char * *, const char * *, const char * *, const char * *, struct source_Pos, int *);
+    int (*cover)(void *, struct program_MapTable *, int);
 };
 struct grammar_MapBuildParseOps_iface {
     void *self;
@@ -444,6 +451,6 @@ struct grammar_MapBuild {
     const struct grammar_MapBuildParseOps_vtbl *__grammar_mapbuildparseops_vptr;
 };
 void ct_grammar_ct_mapbuild_bind(void *, void *, void *, void *, int *, int *, int *);
-struct grammar_MapBuild * ct_grammar_mapbuild_get(void);
+struct grammar_MapBuild * ct_grammar_MapBuild_get();
 
 #endif

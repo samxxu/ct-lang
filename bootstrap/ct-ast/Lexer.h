@@ -402,7 +402,6 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 struct lex_LexOps_vtbl {
-    void (*next)(void *);
     int (*tok_is)(void *, const char *);
     int (*tok_prefix)(void *, const char *);
     int (*tok_copy)(void *, char *, int);
@@ -437,11 +436,17 @@ struct lex_ct_LexView {
     const char * suffix_ptr;
     int suffix_len;
 };
-struct lex_Lexer * ct_lex_lexer_get(void);
-void ct_lex_lex_next(struct lex_Lexer *);
-void ct_lex_lex_init(struct lex_Lexer *, const char *, int);
-int ct_lex_lex_peek(struct lex_Lexer *);
-const struct lex_ct_LexView * ct_lex_lex_view(struct lex_Lexer *);
-void ct_lex_lex_patch(struct lex_Lexer *, const struct lex_ct_LexView *);
+int ct_lex_Lexer_view_ok(struct lex_Lexer *);
+void ct_lex_Lexer_suffix(struct lex_Lexer *, int start, int len);
+void ct_lex_Lexer_tok_view(struct lex_Lexer *, int start, int len);
+void ct_lex_Lexer_sync(struct lex_Lexer *);
+void ct_lex_Lexer_scan_digit(struct lex_Lexer *, int c);
+void ct_lex_Lexer_next_impl(struct lex_Lexer *);
+void ct_lex_Lexer_next(struct lex_Lexer *);
+void ct_lex_Lexer_init(struct lex_Lexer *, const char * src, int len);
+int ct_lex_Lexer_peek(struct lex_Lexer *);
+const struct lex_ct_LexView * ct_lex_Lexer_view(struct lex_Lexer *);
+void ct_lex_Lexer_patch(struct lex_Lexer *, const struct lex_ct_LexView * in);
+struct lex_Lexer * ct_lex_Lexer_get();
 
 #endif

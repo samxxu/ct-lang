@@ -408,7 +408,7 @@ struct cli_Command;
 struct cli_Driver;
 extern const struct grammar_StmtDeferOps_vtbl ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_vtable;
 
-int ct_grammar_autodrop_append(struct grammar_Stmt *, int, int, int *);
 struct grammar_ct_StmtDefer * ct_grammar_stmt_defer_host(void);
+int ct_grammar_Stmt_autodrop_append(struct grammar_Stmt *, int blk, int base, int * tail);
 
 #endif

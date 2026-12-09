@@ -421,37 +421,37 @@ int ct_semantics_ct_check_entry_reset(const struct semantics_ct_CheckOpts * opts
     if (((semantics_g_ce_ty == 0) || (semantics_g_ce_mem == 0)))     {
         return (-1);
     }
-    ct_semantics_mem_set_nowner(semantics_g_ce_mem, 0);
-    ct_semantics_mem_set_leak_active(semantics_g_ce_mem, 0);
-    ct_semantics_mem_set_leak_frame(semantics_g_ce_mem, (-1));
-    ct_semantics_mem_set_leak_impl(semantics_g_ce_mem, 0);
-    ct_semantics_mem_set_ret_owned(semantics_g_ce_mem, 0);
+    ct_semantics_Memory_set_nowner(semantics_g_ce_mem, 0);
+    ct_semantics_Memory_set_leak_active(semantics_g_ce_mem, 0);
+    ct_semantics_Memory_set_leak_frame(semantics_g_ce_mem, (-1));
+    ct_semantics_Memory_set_leak_impl(semantics_g_ce_mem, 0);
+    ct_semantics_Memory_set_ret_owned(semantics_g_ce_mem, 0);
     ct_diag_ct_diag_reset();
     if (out != 0)     {
         out->units = (((opts != 0) && (opts->program != 0)) ? opts->program->unit_table.nunits : 0);
         out->check_mode = ((opts != 0) ? opts->check_mode : 0);
         out->types_level = ((opts != 0) ? opts->types_level : 0);
-        out->in_builtin_layer = ct_semantics_mem_in_builtin_layer(semantics_g_ce_mem);
+        out->in_builtin_layer = ct_semantics_Memory_in_builtin_layer(semantics_g_ce_mem);
         out->errors = ct_diag_ct_diag_nsem();
         out->warnings = ct_diag_ct_diag_nwarn();
-        out->path = ct_semantics_mem_path(semantics_g_ce_mem);
+        out->path = ct_semantics_Memory_path(semantics_g_ce_mem);
     }
     return 0;
 }
 /* selfhost/ct-ast/semantics/CheckEntry.h.ct:100 */
 void ct_semantics_ct_check_entry_set_path(const char * path) {
     if (semantics_g_ce_mem != 0)     {
-        ct_semantics_mem_set_path(semantics_g_ce_mem, path);
+        ct_semantics_Memory_set_path(semantics_g_ce_mem, path);
     }
 }
 /* selfhost/ct-ast/semantics/CheckEntry.h.ct:106 */
 int ct_semantics_ct_check_entry_in_builtin_layer(void) {
-    return ((semantics_g_ce_mem != 0) ? ct_semantics_mem_in_builtin_layer(semantics_g_ce_mem) : 0);
+    return ((semantics_g_ce_mem != 0) ? ct_semantics_Memory_in_builtin_layer(semantics_g_ce_mem) : 0);
 }
 /* selfhost/ct-ast/semantics/CheckEntry.h.ct:112 */
 void ct_semantics_ct_check_entry_set_in_builtin_layer(int on) {
     if (semantics_g_ce_mem != 0)     {
-        ct_semantics_mem_set_in_builtin_layer(semantics_g_ce_mem, on);
+        ct_semantics_Memory_set_in_builtin_layer(semantics_g_ce_mem, on);
     }
 }
 /* selfhost/ct-ast/semantics/CheckEntry.h.ct:120 */
