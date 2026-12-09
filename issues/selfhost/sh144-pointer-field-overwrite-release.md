@@ -32,3 +32,30 @@ window: "v1.4.1"
 - `set_pointer`、`set_field` 单跑 `leaks` 均为 0；
 - `r = make("new")` 现有 0 泄漏不回退；
 - 负例：未初始化目标、自赋值、嵌套 ADT 字段。
+
+## 红证（DEV，2026-12-09）
+
+`baseline: 1ba688cc6`（SH-143 修复后、SH-144 修复前）。探针
+`test/ast/sh144_ptr_field_release.sh` + 夹具
+`test/ast/327_pointer_field_overwrite`；基线由 seed 重建 `ct-ast`：
+
+```console
+$ sh test/ast/sh144_ptr_field_release.sh <baseline>/ct
+FAIL sh144: pointer target: no _ct_soldN hold of the old value
+FAIL sh144: arrow field target: no _ct_soldN hold of the old value
+FAIL sh144: String pointer target: no _ct_soldN hold of the old value
+FAIL sh144: self-assign (ct_self_assign): the write can read a released value
+FAIL sh144: self-assign (ct_self_assign_field): the write can read a released value
+FAIL sh144: program output differs
+  (-pointer len=7 live=1 / +pointer len=7 live=2, … 11 行 live 计数)
+FAIL sh144: leaks --atExit found a leak
+  Process: 9 leaks for 368 total leaked bytes.
+  ROOT LEAK: <malloc in ct_Vec_J_push>
+  ROOT LEAK: <malloc in ct_str_alloc>
+ok   sh144: regression: whole-value local rebind still uses _ct_sold (8 holds)
+rc=1
+```
+
+基线生成体：`{ (*p) = ((struct J){ … }); }` / `{ h->v = … ; }`，只写不
+释放旧值；`*p = *p` 生成 `(*p) = ct_J_retain(&(*p))`，多 retain 无
+release。

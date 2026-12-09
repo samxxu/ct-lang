@@ -6,7 +6,7 @@
 
 int main(void)
 {
-    own String *p = malloc(sizeof(struct String));
+    own String *p = calloc(1, sizeof(struct String));
     char *c;
 
     *p = "hi".to_string();

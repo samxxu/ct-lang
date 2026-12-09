@@ -1,5 +1,10 @@
-/* SH-102 round 3 C-4: `p->tag` may alias any object, so the old value is not
- * released automatically; the one leaked buffer is a registered limitation. */
+/* SH-144 (v1.4.1 / P-4 R2): `p->tag = …` releases the value it replaces.
+ *
+ * SH-102 round 3 registered the old shape as a limitation (an arrow target
+ * aliased any object, so the old value was not released); SH-144 closes it.
+ * The two targets are zero-initialised, which is the storage contract for an
+ * owning write through a pointer: the hold-then-release reads a valid value
+ * (zero releases nothing), never garbage. */
 
 
 struct Holder { String tag; }
@@ -7,8 +12,8 @@ struct Holder { String tag; }
 int main(void)
 {
     Str lit = "abc";
-    Holder a;
-    Holder b;
+    Holder a = { 0 };
+    Holder b = { 0 };
     Holder *p = &a;
     p->tag = lit.to_string();
     p = &b;

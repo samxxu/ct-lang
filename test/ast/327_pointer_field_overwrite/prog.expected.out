@@ -1,0 +1,21 @@
+pointer len=7 live=1
+after pointer live=0
+field len=5 live=1
+after field live=0
+nested before live=1
+nested len=101 live=0
+after nested live=0
+string len=11 live=1
+after string live=0
+self len=4 live=1
+after self live=0
+self-field len=10 live=1
+after self-field live=0
+zero len=7 live=1
+after zero live=0
+zero field len=5 live=1
+after zero field live=0
+rebind len=6 live=1
+after rebind live=0
+rebind adt len=6 live=1
+after rebind adt live=0

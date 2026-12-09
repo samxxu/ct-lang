@@ -15,9 +15,9 @@ impl<T> Drop for Box<T> {
 
 int main(void)
 {
-    own Box<int> *a = malloc(sizeof(struct Box_int));
+    own Box<int> *a = calloc(1, sizeof(struct Box_int));
     a->value = 42;
-    own Box<String> *b = malloc(sizeof(struct Box_String));
+    own Box<String> *b = calloc(1, sizeof(struct Box_String));
     b->value = "";
     delete a;
     delete b;

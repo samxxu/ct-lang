@@ -1,0 +1,175 @@
+/* SH-144 (P-4 R2): an owning value written through a pointer target
+   (`*p = …`) or a pointer-field target (`h->v = …`) releases the old value.
+
+   The whole-value local rebind (`r = …`) already held the old handle, retained
+   (or moved) the new one and released the old. The pointer and arrow targets
+   only wrote, so the previous owner's buffer leaked one reference per
+   overwrite. Every target below starts at the type's zero value (`JNull()` /
+   `{ 0 }`); a release must treat that as "nothing to free". The self-assign
+   functions prove the write does not read a value it has already released.
+
+   `ct_str_live_count()` counts live heap string buffers, so the per-section
+   lines are the portable assertion; the probe also pins the generated
+   `_ct_sold` shape and runs the binary under leaks(1) / LeakSanitizer.
+   License: MIT; see LICENSE.EXCEPTION */
+
+enum J {
+    JNull(),
+    JStr(String s),
+    JArr(Vec<J> items),
+}
+
+struct Holder {
+    J v;
+}
+
+struct Outer {
+    J inner;
+    J arr;
+}
+
+void set_pointer(J *p)
+{
+    *p = J.JStr("pointer".to_string());
+}
+
+void set_field(struct Holder *h)
+{
+    h->v = J.JStr("field".to_string());
+}
+
+void set_nested_field(struct Outer *o)
+{
+    Vec<J> v;
+    v.h = 0;
+    v.push(J.JNull());
+    o->arr = J.JArr(v);
+    v.release();
+}
+
+void set_string_pointer(String *p)
+{
+    *p = "str-pointer".to_string();
+}
+
+void self_assign(J *p)
+{
+    *p = *p;
+}
+
+void self_assign_field(struct Holder *h)
+{
+    h->v = h->v;
+}
+
+void clear_field(struct Holder *h)
+{
+    h->v = J.JNull();
+}
+
+void clear_outer(struct Outer *o)
+{
+    o->arr = J.JNull();
+    o->inner = J.JNull();
+}
+
+int j_len(J j)
+{
+    match (j) {
+        J.JStr(s) => { return s.len; }
+        J.JArr(items) => { return 100 + items.len(); }
+        _ => { return -1; }
+    }
+}
+
+int main(void)
+{
+    {
+        J a = J.JStr("old-pointer".to_string());
+        set_pointer(&a);
+        printf("pointer len=%d live=%d\n", j_len(a), ct_str_live_count());
+        a = J.JNull();
+    }
+    printf("after pointer live=%d\n", ct_str_live_count());
+
+    {
+        struct Holder h = { 0 };
+        h.v = J.JStr("old-field".to_string());
+        set_field(&h);
+        printf("field len=%d live=%d\n", j_len(h.v), ct_str_live_count());
+        clear_field(&h);
+    }
+    printf("after field live=%d\n", ct_str_live_count());
+
+    {
+        struct Outer o = { 0 };
+        Vec<J> oldv;
+        oldv.h = 0;
+        oldv.push(J.JStr("old-nested".to_string()));
+        o.arr = J.JArr(oldv);
+        oldv.release();
+        printf("nested before live=%d\n", ct_str_live_count());
+        set_nested_field(&o);
+        printf("nested len=%d live=%d\n", j_len(o.arr), ct_str_live_count());
+        clear_outer(&o);
+    }
+    printf("after nested live=%d\n", ct_str_live_count());
+
+    {
+        String s = "old-string".to_string();
+        set_string_pointer(&s);
+        printf("string len=%d live=%d\n", s.len, ct_str_live_count());
+    }
+    printf("after string live=%d\n", ct_str_live_count());
+
+    {
+        J keep = J.JStr("keep".to_string());
+        self_assign(&keep);
+        printf("self len=%d live=%d\n", j_len(keep), ct_str_live_count());
+        keep = J.JNull();
+    }
+    printf("after self live=%d\n", ct_str_live_count());
+
+    {
+        struct Holder hk = { 0 };
+        hk.v = J.JStr("keep-field".to_string());
+        self_assign_field(&hk);
+        printf("self-field len=%d live=%d\n", j_len(hk.v), ct_str_live_count());
+        clear_field(&hk);
+    }
+    printf("after self-field live=%d\n", ct_str_live_count());
+
+    {
+        J z = J.JNull();
+        set_pointer(&z);
+        printf("zero len=%d live=%d\n", j_len(z), ct_str_live_count());
+        z = J.JNull();
+    }
+    printf("after zero live=%d\n", ct_str_live_count());
+
+    {
+        /* the zero value is what a `{ 0 }` host field holds: releasing it must
+           free nothing (a garbage read is a C-level source error, not a
+           compiler assumption). */
+        struct Holder zf = { 0 };
+        set_field(&zf);
+        printf("zero field len=%d live=%d\n", j_len(zf.v), ct_str_live_count());
+        clear_field(&zf);
+    }
+    printf("after zero field live=%d\n", ct_str_live_count());
+
+    {
+        String r = "first".to_string();
+        r = "second".to_string();
+        printf("rebind len=%d live=%d\n", r.len, ct_str_live_count());
+    }
+    printf("after rebind live=%d\n", ct_str_live_count());
+
+    {
+        J m = J.JStr("first".to_string());
+        m = J.JStr("second".to_string());
+        printf("rebind adt len=%d live=%d\n", j_len(m), ct_str_live_count());
+    }
+    printf("after rebind adt live=%d\n", ct_str_live_count());
+    return 0;
+}

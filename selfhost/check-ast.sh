@@ -2016,6 +2016,11 @@ if sh test/ast/sh143_return_move.sh "$work/ct-ast" >"$work/sh143.out" 2>"$work/s
 else
     bad "SH-143 return-local-container move" "$(cat "$work/sh143.out" "$work/sh143.err" | tail -n 8 | tr '\n' ' ')"
 fi
+if sh test/ast/sh144_ptr_field_release.sh "$work/ct-ast" >"$work/sh144.out" 2>"$work/sh144.err"; then
+    ok "SH-144 pointer/field overwrite release (sold shape, zero/self safe, leaks)"
+else
+    bad "SH-144 pointer/field overwrite release" "$(cat "$work/sh144.out" "$work/sh144.err" | tail -n 8 | tr '\n' ' ')"
+fi
 
 # Phase 82: leak guards (S82a–S82d, D-012). `leaks` warn/error, the direct
 # `Box<X>` field cycle (depth 3, dedup), its allow-cycle suppression/negatives,

@@ -57,7 +57,7 @@ int main(void)
     Holder h;
     Vec<String> v;
     String elem;
-    own String *p = malloc(sizeof(struct String));
+    own String *p = calloc(1, sizeof(struct String));
 
     v.h = 0;
     printf("keep refs=%d live=%d\n", keep.refs(), ct_str_live_count());
