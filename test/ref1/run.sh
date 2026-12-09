@@ -622,7 +622,7 @@ section_r62d() {
         grep -q "ct_ast_Arena_$m(" bootstrap/ct-ast/Arena.h || miss="$miss $m"
     done
     if [ "$n" -eq 5 ] && [ -z "$miss" ] \
-       && ! grep -qE 'ct_ast_arena_node|ArenaOps_iface|ArenaOps_vtbl|struct ast_Arena \{' bootstrap/ct-ast/Arena.h; then
+       && ! grep -qE 'ct_ast_arena_node|Ops_iface|Ops_vtbl|struct ast_Arena \{' bootstrap/ct-ast/Arena.h; then
         ok "frozen seed Arena header: exactly 5 ct_ast_Arena_* entries"
     else
         bad "frozen seed Arena header" "count=$n missing:$miss or a stale name/layout"
