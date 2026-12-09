@@ -10,6 +10,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <dirent.h>
 #include "Module.shim.h"
 
 #include "Unit.h"
@@ -454,6 +455,7 @@ struct build_ModuleScanOps_vtbl {
     int (*base_name)(void *, const char *, char *, int, int *, int *);
     int (*path_dir)(void *, const char *, char * *);
     int (*resolve_import)(void *, const char *, const char *, char * *, int *, int *, int);
+    int (*resolve_one)(void *, const char *, const char *, char * *, int *, int *, char * *, int);
     int (*scan_forward_type_aliases)(void *, const char *, int);
     int (*src_declares_Box)(void *, const char *);
     int (*src_wants_Box)(void *, const char *);
