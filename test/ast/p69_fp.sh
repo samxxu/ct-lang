@@ -18,6 +18,13 @@ for f in $(cd "$root" && find test/ast -name '*.ct' | sort); do
         */errors/*|*/check_errors/*|*/p48_errors/*|*/p40_return_err/*) continue ;;
         */p52_private/consumer.ct) continue ;;
         */two_instance/*) continue ;;
+        # v1-PH-5 S1: these are not standalone "legal import units". The two
+        # C7 drivers resolve their probe map through the p25 module root
+        # (`static_colon.sh` passes `-I`), and badmain is the deliberate
+        # hard-error driver for the non-pub-struct pointer rule.
+        */330_static_colon/ns_host.ct) continue ;;
+        */330_static_colon/ns_host_bad.ct) continue ;;
+        */330_static_colon/badmain.ct) continue ;;
     esac
     n=$((n+1))
     out=$work/out
