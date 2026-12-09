@@ -18,6 +18,7 @@ window: W2
 | v1-PH-3 | v1-PH-3 | docs/design/v1-phase3-draft.md | docs/phases/v1-PH-3/card.md | v1.3.0 | migrated |
 | v1-PH-4 | v1-PH-4 | — | docs/phases/v1-PH-4/card.md | v1.4.0 | migrated |
 | v1-PH-5 | v1-PH-5 | — | docs/phases/v1-PH-5/card.md | v1.5.0 | migrated |
+| v1-PH-6 | v1-PH-6 | — | docs/phases/v1-PH-6/card.md | v1.6.0 | migrated |
 | PH-8 | v0-PH-8 | docs/history/design/phase8.md | docs/phases/v0-PH-8/card.md | v0.8.0 | migrated |
 | PH-9 | v0-PH-9 | docs/history/design/phase9.md | docs/phases/v0-PH-9/card.md | v0.9.0 | migrated |
 | PH-10 | v0-PH-10 | docs/history/design/phase10.md | docs/phases/v0-PH-10/card.md | v0.10.0 | migrated |
