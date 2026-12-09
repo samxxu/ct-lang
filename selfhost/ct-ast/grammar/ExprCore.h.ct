@@ -72,6 +72,16 @@ pub trait ExprQualArgsOps {
 
     int  parse_qual_path(const char *first, const char **name_out,
                          const char **cname_out, const char **qpath_out, int *form);
+
+    /* S1a (v1-PH-5): the one static-call builder. The generic instance, the
+       dot spelling and the new form 6 (`Type::name`) all land here, so a
+       formal's `Str` binding, its ref/out check, a variadic tail and the
+       arity check are the same in every spelling. The cursor sits on `(`.
+       `disp` is the source spelling the "no such method" diagnostic names;
+       `inst` is 1 for a generic instance (its by-value result goes through
+       the instance substitution, SH-151). */
+    int  pp_static_call(const char *ibase, const char *disp, const char *sm,
+                        int inst, int id_line, int id_col);
 }
 
 pub trait ExprStaticType {
