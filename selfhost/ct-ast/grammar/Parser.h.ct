@@ -984,18 +984,20 @@ impl ParseDeclOps for ct_ParseDecl {
         }
         if (self->p->wire.sup->ps_expect( ";") != 0) { rc = -1; goto done; }
         if (has_as && nseg < 2) { rc = self->p->wire.sup->ps_fail( "an imported name needs a unit"); goto done; }
-        /* The unit path: every segment, `/`-joined. The C spelling: every
-           segment, `_`-joined (`as` rebuilds it without the unit's file
-           segment below). Both grow on demand, so neither the segment count
-           nor a segment's length is capped by the old 16 x 160 rows. */
+        /* The unit path: every segment, `/`-joined. The dependency scan
+           records the WHOLE path, never a truncated one (LANG-59 B1): a unit is
+           either the parent path with the last segment as its symbol
+           (`app::model::Point`) or the whole path with the last segment as the
+           unit file name (`std::io::Stdout`). The module layer probes both.
+           The C spelling: every segment, `_`-joined. Both grow on demand, so
+           neither the segment count nor a segment's length is capped by the
+           old 16 x 160 rows. */
         for (i = 0; i < nseg; i++) {
             const char *si = source::ct_intern_len(seg[i].ptr, seg[i].len);
             if (!si) { rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
-            if (i < nseg - 1 || !has_as) {
-                if (source::ct_text_cat(&rel, &relcap, i > 0 ? "/" : "") != 0
-                    || source::ct_text_cat(&rel, &relcap, si) != 0) {
-                    rc = self->p->wire.sup->ps_fail( "import path is too long"); goto done;
-                }
+            if (source::ct_text_cat(&rel, &relcap, i > 0 ? "/" : "") != 0
+                || source::ct_text_cat(&rel, &relcap, si) != 0) {
+                rc = self->p->wire.sup->ps_fail( "import path is too long"); goto done;
             }
             if (i > 0 && source::ct_text_cat(&full, &fullcap, "_") != 0) {
                 rc = self->p->wire.sup->ps_fail( "qualified name is too long"); goto done;
@@ -1017,52 +1019,68 @@ impl ParseDeclOps for ct_ParseDecl {
         }
         /* A by-name import binds the last segment; a unit import binds the
            type named by its upper-case file name. A lower-case unit import
-           binds nothing. */
+           binds nothing. The binding probes the two import layouts (parent
+           path is the unit / whole path is the unit); two hits are ambiguous. */
         if (self->p->state.scan_only) goto done;
         if (!has_as && !(seg[nseg - 1].ptr[0] >= 'A' && seg[nseg - 1].ptr[0] <= 'Z'))
             goto done;
         {
-            const char *cn;
-            if (has_as) {
-                /* `import a::b::C::D as E;`: the C name is `a_b_D` -- the
-                   unit file segment `C` is not part of it. Rebuild the
-                   namespace prefix from segments 0..nseg-3 and append `D`. */
-                char *prefix = 0;
-                int pcap = 0;
-                char *tmp = 0;
-                int k;
-                for (k = 0; k < nseg - 2; k++) {
-                    const char *sk = source::ct_intern_len(seg[k].ptr, seg[k].len);
-                    if (!sk) { free(prefix); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
-                    if (k > 0 && source::ct_text_cat(&prefix, &pcap, "_") != 0) {
-                        free(prefix); rc = self->p->wire.sup->ps_fail( "qualified name is too long"); goto done;
-                    }
-                    if (source::ct_text_cat(&prefix, &pcap, sk) != 0) {
-                        free(prefix); rc = self->p->wire.sup->ps_fail( "qualified name is too long"); goto done;
-                    }
+            char *cnp = 0;
+            int pcap = 0;
+            const char *cn_parent, *cn_whole, *cn = 0;
+            int k, have_parent, have_whole;
+            struct TypeTable *tt = symbols::sym_types(self->p->wire.sym);
+            struct AliasTable *at = symbols::sym_aliases(self->p->wire.sym)->table;
+            struct AdtTable *adt = symbols::sym_adt(self->p->wire.sym);
+            struct FnRegistry *fns = symbols::sym_fns(self->p->wire.sym);
+
+            /* Candidate 1, the parent path is the unit (`app::model::Point` ->
+               `app_Point`): join everything before the unit's file segment,
+               then the symbol. */
+            for (k = 0; k < nseg - 2; k++) {
+                const char *sk = source::ct_intern_len(seg[k].ptr, seg[k].len);
+                if (!sk) { free(cnp); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
+                if (k > 0 && source::ct_text_cat(&cnp, &pcap, "_") != 0) {
+                    free(cnp); rc = self->p->wire.sup->ps_fail( "qualified name is too long"); goto done;
                 }
-                if (prefix && prefix[0]) {
-                    if (source::ct_text_fmt(&tmp, 1, "%s_%s", prefix, last) != 0) {
-                        free(prefix); rc = self->p->wire.sup->ps_fail( "qualified name is too long"); goto done;
-                    }
-                    cn = source::ct_intern(tmp);
-                } else {
-                    cn = last;
+                if (source::ct_text_cat(&cnp, &pcap, sk) != 0) {
+                    free(cnp); rc = self->p->wire.sup->ps_fail( "qualified name is too long"); goto done;
                 }
-                free(prefix);
-                free(tmp);
-            } else {
-                cn = source::ct_intern(full);
             }
-            if (!cn) { rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
-            struct TypeTable *w11_types_37 = symbols::sym_types(self->p->wire.sym);
-            struct AliasTable *w11_aliases_179 = symbols::sym_aliases(self->p->wire.sym)->table;
-            struct AdtTable *w11_adt_180 = symbols::sym_adt(self->p->wire.sym);
-            if (w11_types_37->find_type(cn) < 0 && w11_aliases_179->find_trait(cn) < 0
-                && w11_adt_180->find_struct(cn) < 0) {
-                if (has_as) { rc = self->p->wire.sup->ps_fail( "the imported unit does not export that name"); goto done; }
-                goto done;                       /* a unit with no such type: no alias */
+            if (cnp && cnp[0]) cn_parent = source::ct_internf("%s_%s", cnp, last);
+            else cn_parent = last;
+            if (!cn_parent) { free(cnp); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
+            /* Candidate 2, the whole path is the unit (`std::io::Stdout` ->
+               `std_io_Stdout`): every segment joined. */
+            cn_whole = source::ct_intern(full);
+            if (!cn_whole) { free(cnp); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
+            have_parent = tt->find_type(cn_parent) >= 0 || at->find_trait(cn_parent) >= 0
+                          || adt->find_struct(cn_parent) >= 0;
+            have_whole = strcmp(cn_parent, cn_whole) != 0
+                         && (tt->find_type(cn_whole) >= 0 || at->find_trait(cn_whole) >= 0
+                             || adt->find_struct(cn_whole) >= 0);
+            if (has_as && have_parent && have_whole) {
+                free(cnp);
+                rc = self->p->wire.sup->ps_fail( source::ct_internf(
+                         "import '%s' is ambiguous: both '%s' and '%s' exist",
+                         last, cn_parent, cn_whole));
+                goto done;
             }
+            if (have_parent) cn = cn_parent;
+            else if (have_whole) cn = cn_whole;
+            else {
+                free(cnp);
+                if (!has_as) goto done;      /* a unit with no such type: no alias */
+                if (fns->find_func(cn_parent) >= 0 || fns->find_func(cn_whole) >= 0) {
+                    rc = self->p->wire.sup->ps_fail( source::ct_internf(
+                             "import alias target '%s' is a function, not a type or static trait",
+                             last));
+                    goto done;
+                }
+                rc = self->p->wire.sup->ps_fail( "the imported unit does not export that name");
+                goto done;
+            }
+            free(cnp);
             struct BareTable *w11_bares_38 = symbols::sym_bares(self->p->wire.sym);
             if (w11_bares_38->add_alias(alias, cn) != 0) {
             struct CNameTable *w11_cnames_330 = symbols::sym_cnames(self->p->wire.sym);

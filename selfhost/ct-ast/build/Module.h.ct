@@ -21,6 +21,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <dirent.h>
 
 #include "Module.shim.h"
 
@@ -215,6 +216,12 @@ pub trait ModuleScanOps {
     int base_name(const char *path, char *out, int cap, int *is_hdr, int *is_map);
     int path_dir(const char *path, char **out);
     int resolve_import(const char *from, const char *rel, char **out, int *is_hdr, int *is_map, int line);
+    /* v1-PH-6 S1: resolve ONE relative path under the roots (the old
+       `resolve_import` body). `resolve_import` probes the whole path and then
+       its parent, because a unit is either the parent path with the last
+       segment as a symbol or the whole path itself. */
+    int resolve_one(const char *from, const char *rel, char **out, int *is_hdr, int *is_map,
+                    char **err, int line);
     int scan_forward_type_aliases(const char *path, int owner);
     int src_declares_Box(const char *path);
     int src_wants_Box(const char *path);
@@ -1730,6 +1737,42 @@ impl ModulePathOps for ct_ModulePaths {
     }
 }
 
+/* v1-PH-6 S1: the file system may fold case (APFS/HFS+), but an import path
+   is case-sensitive. A probed candidate only counts when its file name appears
+   under that exact spelling, so `import symbols::SymbolsTypeText` cannot also
+   resolve its parent `symbols` to `Symbols.h.ct`. `fopen` alone cannot tell:
+   on a case-folding volume it succeeds for the wrong case. */
+static int import_file_exists_cs(const char *path)
+{
+    struct dirent *e;
+    const char *slash;
+    const char *base;
+    char *dir;
+    DIR *d;
+    int found = 0;
+
+    if (!path) return 0;
+    slash = strrchr(path, '/');
+    if (!slash) {
+        /* a bare name: judged against the current directory */
+        dir = program::prog_dup(".");
+        base = path;
+    } else {
+        dir = program::prog_fmt("%.*s", (int)(slash - path), path);
+        base = slash + 1;
+    }
+    d = opendir(dir);
+    if (!d) return 0;
+    while ((e = readdir(d)) != 0) {
+        if (strcmp(e->d_name, base) == 0) {
+            found = 1;
+            break;
+        }
+    }
+    closedir(d);
+    return found;
+}
+
 impl ModuleScanOps for ct_ModuleScan {
     int lib_scan(int root_u)
     {
@@ -1921,7 +1964,77 @@ impl ModuleScanOps for ct_ModuleScan {
         *out = program::prog_fmt("%.*s", (int)n, path);
         return 0;
     }
+    /* v1-PH-6 S1 (D-059): a unit is either the whole import path
+       (`std::io::Stdout` -> `std/io/Stdout`) or the path with its last segment
+       as a symbol (`app::model::Point` -> `app/model`). Probe the whole path
+       first, then the parent; two hits are an ambiguity. Both misses keep the
+       fixed `cannot resolve import '<rel>'` wording, now with the whole path
+       instead of the old truncated `std/io`. `core/` names the built-in layer
+       only, so it never takes part in the parent probe. */
     int resolve_import(const char *from, const char *rel, char **out, int *is_hdr, int *is_map, int line)
+    {
+        struct Module *mm = (struct Module *)self->m;
+        char *fout = (char *)0;
+        char *pout = (char *)0;
+        char *ferr = (char *)0;
+        char *perr = (char *)0;
+        char *msg = (char *)0;
+        const char *slash;
+        const char *parent = (const char *)0;
+        int fst, pst, fh = 0, fm = 0, ph = 0, pm = 0, plen;
+
+        *out = (char *)0;
+        *is_hdr = 0;
+        *is_map = 0;
+        fst = self->resolve_one(from, rel, &fout, &fh, &fm, &ferr, line);
+        if (fst < 0) return -1;
+        /* core/... is the built-in layer's provenance root; the parent probe
+           would ask for the reserved `core` unit, which does not exist. */
+        if (strncmp(rel, "core/", 5) == 0) {
+            if (fst == 1) {
+                *out = fout;
+                *is_hdr = fh;
+                *is_map = fm;
+                return 0;
+            }
+            if (line > 0) return semantics::diagapi_sem_error(program::prog_pos(line, 1), ferr, from);
+            return mm->fail(ferr);
+        }
+        slash = strrchr(rel, '/');
+        plen = slash ? (int)(slash - rel) : 0;
+        if (plen > 0) {
+            parent = program::prog_intern_len(rel, plen);
+            if (!parent) return mm->fail("out of memory");
+            pst = self->resolve_one(from, parent, &pout, &ph, &pm, &perr, line);
+            if (pst < 0) return -1;
+            if (pst == 1 && !import_file_exists_cs(pout)) pst = 0;
+        } else {
+            pst = 0;
+        }
+        if (fst == 1 && pst == 1) {
+            msg = program::prog_fmt(
+                "import '%s' is ambiguous: both '%s' and '%s' are units",
+                rel, fout, pout);
+            if (line > 0) return semantics::diagapi_sem_error(program::prog_pos(line, 1), msg, from);
+            return mm->fail(msg);
+        }
+        if (fst == 1) {
+            *out = fout;
+            *is_hdr = fh;
+            *is_map = fm;
+            return 0;
+        }
+        if (pst == 1) {
+            *out = pout;
+            *is_hdr = ph;
+            *is_map = pm;
+            return 0;
+        }
+        if (line > 0) return semantics::diagapi_sem_error(program::prog_pos(line, 1), ferr, from);
+        return mm->fail(ferr);
+    }
+    int resolve_one(const char *from, const char *rel, char **out, int *is_hdr, int *is_map,
+                    char **err, int line)
     {
         struct Module *mm = (struct Module *)self->m;
         (void)mm;
@@ -1942,6 +2055,7 @@ impl ModuleScanOps for ct_ModuleScan {
         *out = (char *)0;
         *is_hdr = 0;
         *is_map = 0;
+        *err = (char *)0;
         hit = 0;
         first_local = 0;
         if (g_mslices.scan->path_dir( from, &dir) != 0) return -1;
@@ -1983,7 +2097,7 @@ impl ModuleScanOps for ct_ModuleScan {
         }
         if (hit) {
             *out = first;
-            return 0;
+            return 1;
         }
         /* D-036 D2: `core/` names the built-in layer. The importer's own
            directory and the `-I` roots keep precedence (§4.51.1 lets a user
@@ -2021,7 +2135,7 @@ impl ModuleScanOps for ct_ModuleScan {
                         *out = mm->program.unit_table.units[bi].path;
                         *is_hdr = mm->program.unit_table.units[bi].is_hdr;
                         *is_map = mm->program.unit_table.units[bi].is_map;
-                        return 0;
+                        return 1;
                     }
                 }
             }
@@ -2052,8 +2166,8 @@ impl ModuleScanOps for ct_ModuleScan {
                 }
             }
         }
-        cand = program::prog_fmt("cannot resolve import '%s'", rel);
-        return mm->fail(cand);
+        *err = program::prog_fmt("cannot resolve import '%s'", rel);
+        return 0;
     }
     int scan_forward_type_aliases(const char *path, int owner)
     {
