@@ -1,0 +1,176 @@
+/* SH-151: a static generic factory's by-value payload parameter.
+   `Result<T, E>::ok` / `err` are `Type<Args>::factory` calls: the payload
+   parameter used to stay an untracked shallow C copy, so the factory's own
+   reference and the caller's reference fell out of balance. The checks below
+   read the payload's reference count (`ct_buf.refs` for Vec, `String.refs()`
+   for String, `ct_str_live_count()` for the owning ADT) at every boundary.
+
+   ok / err x Vec / String / ADT payloads, the fresh-temporary spelling, the
+   zero value and a `?` chain are all covered. `Box<String>::of` is the other
+   Core static generic factory and shares the same protocol. */
+
+enum J {
+    JNull(),
+    JStr(String s),
+}
+
+Result<Vec<int>, int> make_vec(void)
+{
+    Vec<int> v; v.h = 0;
+    v.push(1);
+    return Result<Vec<int>, int>::ok(v);
+}
+
+Result<J, int> chain_adt(void)
+{
+    Result<J, int> r = Result<J, int>::ok(J.JStr("adtchain".to_string()));
+    J got = r?;
+    return Result<J, int>::ok(got);
+}
+
+Result<String, int> chain_str(void)
+{
+    Result<String, int> r = Result<String, int>::ok("inner".to_string());
+    String got = r?;
+    return Result<String, int>::ok(got);
+}
+
+int main(void)
+{
+    /* ---- ok: Vec payload, caller keeps its own reference ---- */
+    {
+        Vec<int> v; v.h = 0;
+        v.push(1);
+        printf("vec ok before=%d\n", v.h->refs);
+        Result<Vec<int>, int> r = Result<Vec<int>, int>::ok(v);
+        printf("vec ok during=%d\n", v.h->refs);
+        r.release();
+        printf("vec ok after=%d\n", v.h->refs);
+    }
+
+    /* ---- err: Vec payload ---- */
+    {
+        Vec<int> v; v.h = 0;
+        v.push(2);
+        printf("vec err before=%d\n", v.h->refs);
+        Result<int, Vec<int>> r = Result<int, Vec<int>>::err(v);
+        printf("vec err during=%d\n", v.h->refs);
+        r.release();
+        printf("vec err after=%d\n", v.h->refs);
+    }
+
+    /* ---- ok: String payload (local and fresh temporary) ---- */
+    {
+        String s = "s".to_string();
+        printf("str ok before=%d live=%d\n", s.refs(), ct_str_live_count());
+        Result<String, int> r = Result<String, int>::ok(s);
+        printf("str ok during=%d live=%d\n", s.refs(), ct_str_live_count());
+        r.release();
+        printf("str ok after=%d live=%d\n", s.refs(), ct_str_live_count());
+        s.release();
+        printf("str ok end live=%d\n", ct_str_live_count());
+    }
+    {
+        Result<String, int> r = Result<String, int>::ok("tmp".to_string());
+        printf("str ok tmp during live=%d\n", ct_str_live_count());
+        r.release();
+        printf("str ok tmp end live=%d\n", ct_str_live_count());
+    }
+
+    /* ---- err: String payload ---- */
+    {
+        String s = "e".to_string();
+        Result<int, String> r = Result<int, String>::err(s);
+        printf("str err during live=%d\n", ct_str_live_count());
+        r.release();
+        printf("str err after live=%d\n", ct_str_live_count());
+        s.release();
+        printf("str err end live=%d\n", ct_str_live_count());
+    }
+    {
+        Result<int, String> r = Result<int, String>::err("etmp".to_string());
+        r.release();
+        printf("str err tmp end live=%d\n", ct_str_live_count());
+    }
+
+    /* ---- ok / err: ADT payload ---- */
+    {
+        J j = J.JStr("adt".to_string());
+        printf("adt ok before live=%d\n", ct_str_live_count());
+        Result<J, J> r = Result<J, J>::ok(j);
+        printf("adt ok during live=%d\n", ct_str_live_count());
+        r.release();
+        printf("adt ok after live=%d\n", ct_str_live_count());
+    }
+    printf("adt ok end live=%d\n", ct_str_live_count());
+    {
+        Result<J, J> r = Result<J, J>::ok(J.JStr("adttmp".to_string()));
+        printf("adt ok tmp during live=%d\n", ct_str_live_count());
+        r.release();
+        printf("adt ok tmp end live=%d\n", ct_str_live_count());
+    }
+    {
+        J j = J.JStr("adterr".to_string());
+        Result<J, J> r = Result<J, J>::err(j);
+        printf("adt err during live=%d\n", ct_str_live_count());
+        r.release();
+        printf("adt err after live=%d\n", ct_str_live_count());
+    }
+    printf("adt err end live=%d\n", ct_str_live_count());
+
+    /* ---- zero value: an empty handle through the factory ---- */
+    {
+        Vec<int> v;
+        v.h = 0;
+        Result<Vec<int>, int> r = Result<Vec<int>, int>::ok(v);
+        r.release();
+        printf("vec zero end=%d\n", v.h == 0 ? 0 : 1);
+    }
+
+    /* ---- `?` propagation through the factory ---- */
+    {
+        Result<Vec<int>, int> r = make_vec();
+        Vec<int> got = r.unwrap();
+        printf("vec make len=%d refs=%d\n", got.len(), got.h->refs);
+        r.release();
+    }
+    {
+        Result<String, int> r = chain_str();
+        String got = r.unwrap();
+        printf("str chain len=%d live=%d\n", got.len(), ct_str_live_count());
+        got.release();
+        r.release();
+        printf("str chain end live=%d\n", ct_str_live_count());
+    }
+    {
+        Result<J, int> r = chain_adt();
+        J got = r.unwrap();
+        printf("adt chain live=%d\n", ct_str_live_count());
+        printf("adt chain null=%d\n", got.tag == 0);
+        r.release();
+    }
+    printf("adt chain end live=%d\n", ct_str_live_count());
+
+    /* ---- set_ok keeps the move shape (not a static factory) ---- */
+    {
+        Result<Vec<int>, int> moved = { 0 };
+        Vec<int> mv;
+        mv.h = 0;
+        mv.push(3);
+        moved.set_ok(mv);
+        printf("set_ok ok=%d refs=%d\n", moved.ok, moved.value.h->refs);
+        moved.release();
+    }
+
+    /* ---- Box::of, the same static generic factory protocol ---- */
+    {
+        String s = "box".to_string();
+        Box<String> b = Box<String>::of(s);
+        s.release();
+        String *bp = b.at();
+        printf("box len=%d live=%d\n", bp->len(), ct_str_live_count());
+        b.release();
+        printf("box end live=%d\n", ct_str_live_count());
+    }
+    return 0;
+}

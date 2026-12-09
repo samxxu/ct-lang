@@ -1,0 +1,35 @@
+vec ok before=1
+vec ok during=2
+vec ok after=1
+vec err before=1
+vec err during=2
+vec err after=1
+str ok before=1 live=1
+str ok during=2 live=1
+str ok after=1 live=1
+str ok end live=0
+str ok tmp during live=1
+str ok tmp end live=0
+str err during live=1
+str err after live=1
+str err end live=0
+str err tmp end live=0
+adt ok before live=1
+adt ok during live=1
+adt ok after live=1
+adt ok end live=0
+adt ok tmp during live=1
+adt ok tmp end live=0
+adt err during live=1
+adt err after live=1
+adt err end live=0
+vec zero end=0
+vec make len=1 refs=1
+str chain len=5 live=1
+str chain end live=0
+adt chain live=1
+adt chain null=0
+adt chain end live=0
+set_ok ok=1 refs=1
+box len=3 live=1
+box end live=0

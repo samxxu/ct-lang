@@ -1,0 +1,89 @@
+SH-151 红证（DEV，2026-12-09）
+
+baseline: 0aff40a2d5c3df5e44deaa7d19c8958da018af9e
+注意：探针与夹具属于本次 test 提交；baseline 编译器由冻结 seed 现场构建，
+      不使用工作树当前产物。
+
+$ git rev-parse HEAD
+0aff40a2d5c3df5e44deaa7d19c8958da018af9e
+
+$ sh selfhost/seed-ct.sh build .temp/build/ct-ast-base
+seed-ct: (cc -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE -I bootstrap/ct-ast bootstrap/ct-ast/*.c -o .temp/build/ct-ast-base)
+
+$ .temp/build/ct-ast-base -v
+ct-ast v1.4.1
+
+$ sh test/ast/sh151_result_byvalue.sh .temp/build/ct-ast-base
+FAIL sh151: shape: Vec ok retains its payload at entry
+  no 'ct_Vec_int_retain(&v)' in the ct_Result_Vec__int_int_ok body
+FAIL sh151: shape: Vec ok releases its payload at exit
+  no 'ct_Vec_int_release(&v)' in the ct_Result_Vec__int_int_ok body
+FAIL sh151: shape: String ok retains its payload at entry
+  no 'ct_String_retain(&v)' in the ct_Result_String_int_ok body
+FAIL sh151: shape: String ok releases its payload at exit
+  no 'ct_String_release(&v)' in the ct_Result_String_int_ok body
+FAIL sh151: shape: ADT ok retains its payload at entry
+  no 'ct_J_retain(&v)' in the ct_Result_J_J_ok body
+FAIL sh151: shape: ADT ok releases its payload at exit
+  no 'ct_J_release(&v)' in the ct_Result_J_J_ok body
+FAIL sh151: shape: ADT err retains its payload at entry
+  no 'ct_J_retain(&e)' in the ct_Result_J_J_err body
+FAIL sh151: shape: ADT err releases its payload at exit
+  no 'ct_J_release(&e)' in the ct_Result_J_J_err body
+FAIL sh151: shape: Vec err retains its payload at entry
+  no 'ct_Vec_int_retain(&e)' in the ct_Result_int_Vec__int_err body
+FAIL sh151: shape: Vec err releases its payload at exit
+  no 'ct_Vec_int_release(&e)' in the ct_Result_int_Vec__int_err body
+FAIL sh151: caller: a local Vec actual keeps its scope release
+FAIL sh151: caller: fresh owning actuals get an _ct_argtmp and are released
+  decls=0 releases=0
+ok   sh151: move: set_ok keeps the move shape (no entry retain / exit release)
+FAIL sh151: behaviour: the trace differs
+  --- /Users/samxx/dsh-ws/ct-lang/.temp/wt-v142/test/ast/330_result_byvalue/prog.expected.out	2026-12-09 09:35:02
++++ /Users/samxx/dsh-ws/ct-lang/.temp/wt-v142/.temp/tmp-v142/ct-sh151.6CKFmt/actual.out	2026-12-09 09:37:16
+@@ -9,27 +9,27 @@
+ str ok after=1 live=1
+ str ok end live=0
+ str ok tmp during live=1
+-str ok tmp end live=0
+-str err during live=1
+FAIL sh151: leak check: leaks --atExit found a leak
+  Process 37629: 9 leaks for 288 total leaked bytes.
+STACK OF 1 INSTANCE OF 'ROOT LEAK: <malloc in ct_Vec_int_push>':
+    2 (64 bytes) ROOT LEAK: <malloc in ct_Vec_int_push 0x7817024020> [32]
+STACK OF 1 INSTANCE OF 'ROOT LEAK: <malloc in ct_Vec_int_push>':
+ok   sh151: sanitizer: ASan/UBSan report nothing
+FAIL sh151 (Result by-value payload ownership)
+rc=1
+
+--- 最小复现（issue 原文）---
+$ cat .temp/red151/issue.ct
+int main(void) {
+    Vec<int> v; v.h = 0; v.push(1); v.push(2);
+    Result<Vec<int>, int> r = Result<Vec<int>, int>::ok(v);
+    return r.is_ok() ? 0 : 1;
+}
+
+$ .temp/build/ct-ast-base .temp/red151/issue.ct -o .temp/red151/issue.c && cc -std=c99 -D_DEFAULT_SOURCE .temp/red151/issue.c -o .temp/red151/issue
+rc=0
+
+$ leaks --atExit -- .temp/red151/issue
+Process 37727: 2 leaks for 64 total leaked bytes.
+STACK OF 1 INSTANCE OF 'ROOT LEAK: <malloc in ct_Vec_int_push>':
+    2 (64 bytes) ROOT LEAK: <malloc in ct_Vec_int_push 0x7684c04020> [32]
+rc=1（leaks 发现泄漏时非零）
+
+基线生成物（节选）：
+250:static __attribute__((unused)) struct Result_Vec__int_int ct_Result_Vec__int_int_ok(struct Vec_int v) {
+251-    struct Result_Vec__int_int r = { 0 };
+252-    r.ok = 1;
+253-    Result_Vec__int_int__elem_retain((&v));
+254-    r.value = v;
+255-    struct Result_Vec__int_int _ct_retval0 = r;
+256-    return _ct_retval0;
+257-}
+258-
+--
+
+结论：ok 的 by-value 形参只有 C 拷贝与显式 payload retain，没有入口 retain / 出口 release；
+      调用方的 Vec 引用无处释放，最小复现 2 leaks / 64 B。
