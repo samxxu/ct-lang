@@ -6,9 +6,13 @@
 > 探针：`p88_emit`（切片清单 + 变异自测 + 66 语料逐字节）、`p88_fixpoint`（2/3 轮）、
 > `p88_metrics`（本文数字复算）。原始输出见 [test/probes/p88_evidence.txt](../../test/probes/p88_evidence.txt)。
 
-<!-- p88-metrics: emitter_before=8876 emitter_after=1737 total_slices=76 expr_slices=34
+<!-- p88-metrics: emitter_before=8876 emitter_after=1741 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=165584 io_cap=4096
+     emitted_before=49115 emitted_after=165981 io_cap=4096
+     (REF-3b T3/T4 对象化后复测：发射 C 165584 -> 165981（+397：ParseSupport/
+      Expr/Emitter/Parser/Symbols 的自由实例改为方法后，方法原型带
+      `struct <T> *` 接收者、调用点经对象；Emitter.h.ct 1737 -> 1741
+      （+4：`emit_sync_alloc` 收进固有 impl 的包装行）；切片清单仍为 76)
      (REF-3b T2 对象化后复测：发射 C 165405 -> 165584（+179：MapBuild/
       Driver/Lexer/Stmt/Module/Memory 的自由实例改为方法后，方法原型带
       `struct <T> *` 接收者、调用点经对象；切片清单仍为 76)

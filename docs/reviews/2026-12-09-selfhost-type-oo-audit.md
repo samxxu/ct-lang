@@ -327,3 +327,43 @@ impl TokenStream {
 ## 8. 一句话
 
 **类型已经存在，但 22 个行为类型仍把工厂/实例行为挂在自由函数上；`Arena` 只是其中最清楚的一个。下一步应先做类型级基线，再按 Arena/TokenStream/Diag → Memory/Lexer/Stmt → ParseSupport/Expr/Emitter 三段对象化，最后用类型级 free-function ratchet 锁住回归。**
+
+## 9. T4 复测（2026-12-09，REF-3b 收口）
+
+基线 `d26996fa8`（v1.5.0，T2 后）→ T4 HEAD。门禁与计数：
+
+| 项 | T2 后 | T4 后 |
+| --- | ---: | ---: |
+| `type_level_check` 行为类型 | 85 | **79**（6 个纯数据 hook/输出记录转 `row`） |
+| 被 pin 的行为类型 | 16 | **0**（baseline 只剩头） |
+| 类型级例外 | 0 | **10**（9 个 Symbols 表访问器 + `symbols_new`，D-045 facade） |
+| 同模块自由实例 | 406（审计基线） | **0** |
+| 全局工厂/单例入口 | 14 | **0**（行为类型上） |
+| `free_fn_check` legacy（untagged） | 1818（基线） | **1425** |
+
+22 个候选的最终形态：
+
+| 阶段 | 类型 |
+| --- | --- |
+| T1 | `Arena`、`TokenStream`、`Diag`、`Cache`、`Init`、`AdtReg`、`ImplReg`、`InstReg`、`TmplReg` |
+| T2 | `Memory`、`Lexer`、`Stmt`（除 `map_fold_num`）、`MapBuild`、`Module`、`Driver` |
+| T3 | `ParseSupport`、`Expr`、`Parser`、`Emitter` |
+| T4 | `Symbols`、`Stmt/map_fold_num`、`ct_CheckOpts`、`ct_PsSem` |
+
+T4 的递归处置（Ct 无方法前向声明，固有方法不能自递归）：
+
+| 函数 | 处置 |
+| --- | --- |
+| `opaque_value_type`、`ps_str_escape_class(_at)`、`ps_iface_src_local` | 进 `SupportOps` trait，借 trait 原型递归 |
+| `closure_walk(_shadow/_mutate)` | 显式 `Vec<int>` 栈，保持 a→b→c→d→next 的 DFS 顺序 |
+| `impl_match` | 进 `ImplReg` 的 `ImplOps` trait |
+| `map_fold_num` | 进子对象 `ct_StmtSwitch` 的 `StmtSwitch` trait（`Stmt` 自身仍是 12 个 trait 方法） |
+
+`Symbols` 的 26 个 unit-local 转发入口在 T4 审计中确认无消费者后删除
+（24 个 `sym_*` 窄入口 + `sym_host_free` / `sym_free_registries`）；3 个共享
+行读取 helper 移到它们读的表（`FnRegistry` / `ParseCtx` / `AdtTable`），
+`impl_match` 移到 `ImplReg`。`symbols_new` 与 9 个表访问器保留为 D-045 的
+十个 facade（见 `tools/gates/type-level-exceptions.tsv` 的理由）。
+
+**复测结论：85 个行为类型全部有对象 API（79 个行为类型 0 自由实例/工厂 +
+6 个纯数据 `row`）；22 个候选清零；类型级基线清空。**

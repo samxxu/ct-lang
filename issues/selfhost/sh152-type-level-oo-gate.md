@@ -199,9 +199,115 @@ c-boundary-wrap.sh` 只对“仓外临时副本”放行 `--c-boundary=allow`；
 `sh130` 也会因绝对/相对路径判据报红。这不是产品回归；换回仓外 TMPDIR
 后同一提交 10 门全绿。
 
-### T3/T4（未开始）
+### T3 处置（DEV，2026-12-09）
 
-T3（ParseSupport/Expr/Parser/Emitter）与 T4 未开始：本轮按“做不完按类型停”
-停在 T2 边界；**未写 REF-3b 完成**。剩余候选见基线 16 pin（Emitter 33、
-Expr 69+1、ParseSupport 82+1、Parser 0+1、Stmt 1、ct_PsSem 1、
-ct_CheckOpts 1、Symbols 39+1，另 8 个空行为类型）。
+基线 `f6e8b3ae3`（T2 后，v1.5.0；不 push、不 bump、不 tag）。T3 的 4 个
+类型清零，基线 16 pin → 12 pin：
+
+| 分片 | 提交 | 结果 |
+| --- | --- | --- |
+| ParseSupport（82 + 工厂） | `e956533fd` | 79 实例进固有 `impl ParseSupport`；3 个递归 helper + `opaque_value_type` 进 `SupportOps` trait；`ParseSupport::get` |
+| Emitter（33） | `f9c05f405` | 5 个定义单元各一份固有 `impl Emitter`；DeclWriter/ShellWriter 调用改对象 |
+| Expr（69 + 工厂） | `856a05164` | 10 个单元各一份固有 `impl Expr`；3 个闭包树遍历改显式 `Vec<int>` 栈；`Expr::get` |
+| Parser（工厂） | `d31b11ef9` | `Parser::get` |
+
+递归处置：`ps_str_escape_class(_at)` / `ps_iface_src_local` /
+`opaque_value_type` 进 `SupportOps` trait（原型即前向声明）；
+`closure_walk(_shadow/_mutate)` 改显式栈，保持原 DFS 顺序。
+
+### T4 处置（DEV，2026-12-09）
+
+T4 把 12 pin 清零到 **0 pin**；`type_level-baseline.tsv` 只剩头，
+`type-level-exceptions.tsv` 按 D-045 facade 登记 10 条：
+
+| 项 | 结果 |
+| --- | --- |
+| `Symbols`（39 + 1 工厂） | 26 个无消费者的 unit-local 转发入口删除；3 个共享行读取 helper 移到 `FnRegistry` / `ParseCtx` / `AdtTable`；`impl_match` → `ImplOps` trait；`symbols_new` 保留为 D-045 facade（另有静态 `Symbols::new`） |
+| `Stmt/map_fold_num` | 直接递归挂到子对象 `ct_StmtSwitch` 的 `StmtSwitch` trait；`Stmt` 自身不改 12 方法上限 |
+| `ct_CheckOpts` | `ct_check_entry_reset` → `ct_CheckOpts.reset` |
+| `ct_PsSem` | `ps_bind_sem` → `ct_PsSem::bind` 静态方法 |
+| 6 个空行为类型 | `ct_PsLeakHooks` / `ct_PsMemProbe` / `ct_PsOwnHooks` / `ct_PsTyExtra` / `ct_PsTyHooks` / `ct_CheckPoint` 是纯数据（函数指针表 / 输出记录），`types.tsv` 改 `row`；行为类型 85 → 79 |
+| `ct_ParseTrait` / `ct_StmtAgg` | 本有 trait 方法；旧门禁被 impl 前的多行 `#define` 干扰读成 0 方法。T4 修 `type_level_check` 的归属逻辑（按 impl 行）并加回归 fixture |
+
+**10 条 `ffi` 例外（逐条理由见文件）**：9 个 Symbols 表访问器 +
+`symbols_new`。它们就是 D-045 的十个 facade；调用方把返回的表指针直接当
+接收者链式使用（`sym_scope(s)->find_var()`）。改成方法后结果是“临时值”，
+Ct 的 AST 路径（`CT_LIR=0`，TIR shadow 探针）报 “a method call on a
+temporary ...”，而自由函数返回值允许。收敛要么在调用点落临时变量
+（约 1,500 处）、要么放宽 AST 路径的接收者规则；两者都会改 C 面或用户可见
+语义，故本轮逐条登记。
+
+门禁/探针同步：`type_level_check.py` 的方法归属 + 1 条回归 fixture
+（14 例）；`test/ast/p87_parser.sh` 跟随 `ctype_*` 方法形态；
+`test/ast/p86_tokens.sh` 跟随 `self->tok_view`；
+`test/ast/test25_unit_{expr,emitter}.c` 改调方法符号；
+`test/ref1/check_check_entry.py` 改为 `ct_CheckOpts.reset`；
+`docs/history/p88_metrics.md` live pin 更新（Emitter.h.ct 1741 行、发射 C
+165981 行）。
+
+```console
+$ python3 tools/gates/type_level_check.py
+type_level_check: OK (79 behaviour type(s), 0 pinned type(s), 0 new free instance/factory)
+$ python3 tools/gates/type_level_check.py --selftest
+type_level_check selftest: ok (14 fixture(s): 7 negative(s) red, 6 exemption/green(s), shrink-only ratchet)
+$ python3 tools/gates/free_fn_check.py
+free_fn_check: OK (98 unit(s), 1425 legacy free function(s), 64 tagged exception(s))
+$ python3 test/ref1/check_type_caps.py
+check_type_caps: ok (8 behaviour type(s) within 12/12)
+$ python3 tools/sym_layout_check.py --check
+sym_layout: 10 facade(s); complete: B1,B2,B3,B4,B5; pending: -
+$ bash selfhost/check-seed.sh
+check-seed: OK (123 .c + 125 .h, two rebuild rounds byte-identical, hand-edit negative red)
+$ G7_SANITIZERS=1 bash tools/check.sh g7
+g7: OK (secret scan 0 hits; check-warnings green, sanitizers green)
+```
+
+全量：`check-all` 10 门、seed 两轮、goldens、pkg、security、sanitizer 全绿
+（证据见下方最终门禁段）。**REF-3b 的 T3/T4 完成；本条未改 status，等 REV
+复核。**
+
+### 最终门禁（T3+T4，2026-12-09/10）
+
+基线 `d26996fa8`（T2 后）；T4 HEAD `0170bef44` + `c4adb6962`（symbols_new
+原型）。分片：ParseSupport `e956533fd`、Emitter `f9c05f405`、Expr
+`856a05164`、Parser `d31b11ef9`、T4 `0170bef44` / `c4adb6962`。
+不 push、不 bump、不 tag。
+
+`TMPDIR=/tmp/dsh-ref3b3`（仓外）、`CT_C_BOUNDARY=allow`（test/cases 的
+C 互操作夹具）：
+
+```console
+$ bash selfhost/check-all.sh
+== summary: 168 passed, 0 failed ==                 # gate 7 pkg
+== summary: 1882 passed, 0 failed, 7 skipped ==     # gate 8 check-ast
+check-warnings: 756 ok, 0 failed                     # gate 9
+check-semantics: OK (24 assertions)                  # gate 10
+check-docs: OK (6170 links, v1.5.0, 10 hard gates)   # gate 11
+check-goldens-ast: 33/33                             # gate 12
+check-seed: OK (123 .c + 125 .h, two rebuild rounds byte-identical,
+              hand-edit negative red)                # gate 13
+security probes: 10 PASS, 0 EXPECTED-FAIL            # gate 14
+lib-contract: OK (27 checks)                         # gate 15
+check-all: OK (10 hard gates green)
+
+$ G7_SANITIZERS=1 bash tools/check.sh g7
+check-sanitizers: OK (721 checks, no sanitizer report)
+g7: OK (secret scan 0 hits; check-warnings green, sanitizers green)
+
+$ bash tools/check.sh g1
+free_fn_check: OK (98 unit(s), 1425 legacy free function(s), 64 tagged exception(s))
+type_level_check: OK (79 behaviour type(s), 0 pinned type(s), 0 new free instance/factory)
+
+$ bash tools/check.sh g2 ; bash tools/check.sh g8 ; bash tools/check.sh g9
+g2: OK (9 interface doc(s), 25 ACC row(s))
+g8: OK (PN-2 version coherence; 9 legacy offsets)
+g9: OK (spec 1.18.0, sha256 27a6456db1b1…, in-repo full copy)
+
+$ python3 tools/sym_layout_check.py --check
+sym_layout: 10 facade(s); complete: B1,B2,B3,B4,B5; pending: -
+$ python3 tools/sym_layout_check.py --selftest
+sym_layout selftest: OK (6 negatives red)
+```
+
+TIR shadow（`CT_LIR=0`，gate 8 的 S1b-S1）已在 1882 内通过；p87/p88/p86
+探针同步后全绿。**REF-3b 的 T3/T4 完成；本条未改 status，等 REV 复核。**

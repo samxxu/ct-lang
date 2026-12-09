@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3b`（REF-3 的类型级后续；不占 phase、不 bump） |
-| 状态 | **T0/T1/T2 完成（2026-12-09）；T2 留 1 条递归遗留；T3/T4 未开始** |
+| 状态 | **T0/T1/T2/T3/T4 完成（2026-12-09）；baseline 清空，85→79 行为类型全绿（6 个纯数据 hook/输出记录转 row）** |
 | 性质 | 结构重构 + 门禁：把“unit 级对象化”推进到“type 级 API 契约” |
 | 基线 | `0aff40a2d`（`ct v1.4.1`） |
 | 依据 | [类型级审计](../reviews/2026-12-09-selfhost-type-oo-audit.md) · [REF-3](ref3-oo-unitization.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) |
@@ -128,6 +128,60 @@ T2 的 6 个类型清零到 15 pin（T1 后 21 → T2 后 16；`Stmt` 留 1 条�
 验证：`type_level_check` 16 pin；`test/ref1/check_type_caps.py` 8 类型
 12/12 绿；整树 `--emit-c` + `cc -Wall -Wextra` 零告警；两轮 fixpoint 字节
 一致；seed 再生后 gate 13 两轮字节一致；`p88_metrics` 9/9。
+
+### 2.4 T3 落地（2026-12-09）
+
+T3 的 4 个类型清零，基线从 16 pin 缩到 12 pin：
+
+| 类型 | 落地形态 | 自由实例 | 工厂 |
+| --- | --- | ---: | --- |
+| `grammar/ParseSupport` | 79 个实例进固有 `impl ParseSupport`；3 个递归/互递归 helper（`ps_str_escape_class(_at)`、`ps_iface_src_local`）与 `opaque_value_type` 进 `SupportOps` trait | 82 → 0 | `parse_support_get` → `ParseSupport::get` |
+| `emit/Emitter` | 33 个实例按定义单元分 5 份固有 `impl Emitter`（DeclWriter/ShellWriter 的 500 余处调用改对象调用） | 33 → 0 | — |
+| `grammar/Expr` | 69 个实例按 10 个卫星单元分份固有 `impl Expr`；`static` helper 统一 `pub`（Ct 的私有方法不进生成头） | 69 → 0 | `expr_get` → `Expr::get` |
+| `grammar/Parser` | 工厂收进固有 `impl Parser` | 0 | `parse_get` → `Parser::get` |
+
+三个闭包树遍历（`closure_walk` / `_shadow` / `_mutate`）改成显式栈
+（`Vec<int>`，按 a→b→c→d→next 的 DFS 顺序逆序压栈），因为固有方法不能
+自递归。方法引用的自由函数在 impl 前补声明、`g_*` 全局随 impl 上移。
+
+验证：`type_level_check` 12 pin；`check_type_caps` 8 类型 12/12；整树
+`--emit-c` + `cc -Wall -Wextra` 零告警；两轮 fixpoint 字节一致。
+
+### 2.5 T4 落地（2026-12-09）
+
+T4 把剩余 12 pin 清零到 0 pin（`type-level-baseline.tsv` 只剩头）：
+
+| 项 | 处置 |
+| --- | --- |
+| `symbols/Symbols`（39 + 1 工厂） | 26 个无消费者的 unit-local 转发入口删除（24 个 `sym_*` 窄入口 + `sym_host_free` / `sym_free_registries`）；3 个共享行读取 helper 移到各自表（`FnRegistry.map_param_row` / `ParseCtx.map_var_row` / `AdtTable.recv_key`）；递归 `impl_match` 进 `ImplOps` trait；`symbols_new` 保留为 D-045 十个 facade 之一（下面 10 条例外） |
+| `grammar/Stmt`（1） | `map_fold_num` 的直接递归改挂到子对象 `ct_StmtSwitch` 的 `StmtSwitch` trait（`Stmt` 自己的 trait 方法数仍为 12；原型允许递归） |
+| `semantics/ct_CheckOpts`（1） | `ct_check_entry_reset` → `ct_CheckOpts.reset` 固有方法 |
+| `grammar/ct_PsSem`（1） | `ps_bind_sem` → `ct_PsSem::bind` 静态方法 |
+| 6 个空行为类型 | `ct_PsLeakHooks` / `ct_PsMemProbe` / `ct_PsOwnHooks` / `ct_PsTyExtra` / `ct_PsTyHooks` / `ct_CheckPoint` 确认是纯数据（C 函数指针表 / 输出记录），`types.tsv` 由 `host`/`value` 改 `row`；85 → 79 行为类型 |
+| `ct_ParseTrait` / `ct_StmtAgg` | 原本有 trait 方法，只是旧门禁被 impl 前的多行 `#define` 干扰而读成 0；修门禁后即为 green |
+
+`type-level-exceptions.tsv` 新增 10 条 `ffi` 例外（9 个 Symbols 表访问器 +
+`symbols_new`）：它们是 D-045 的十个 facade，调用方把返回的表指针直接当
+接收者链式使用；改成方法后结果成为“临时值”，Ct 的 AST 路径
+（`CT_LIR=0`，TIR shadow 探针）拒绝 `sym->sym_scope()->find_var(...)`
+（“a method call on a temporary ...”），而自由函数返回值允许。收敛方式：
+要么未来在调用点落临时变量（约 1,500 处），要么扩展 AST 路径的接收者规则；
+两条都不在本轮、且都会改 C 面或用户可见语义，故按逐条例外登记。
+
+门禁与探针的同步修改：
+
+- `tools/gates/type_level_check.py` 的方法归属改为按 `impl ... {` 行读取
+  （多行 `#define` 之后的 impl 不再读成 0 方法）；`--selftest` 新增该
+  回归 fixture（14 例：7 红 / 6 绿 + shrink-only）；
+- `test/ast/p87_parser.sh` 的 slice 清单/变异目标跟随 `ctype_*` 方法形态；
+- `test/ast/test25_unit_expr.c` / `test25_unit_emitter.c` 改调新的方法符号
+  （`ct_grammar_Expr_ctype_adtctor` / `ct_emit_Emitter_writers_init`）；
+- `docs/history/p88_metrics.md` 的 live pin 随 T3/T4 复测更新
+  （`Emitter.h.ct` 1741 行；发射 C 165981 行）。
+
+验证：`type_level_check` 0 pin / 10 条例外；`free_fn_check` 1425 legacy
+（基线 1818）；`check_type_caps` 8 类型 12/12；`check-all` 10 门绿（`1882 passed, 0 failed`）；seed 两轮；goldens 33/33；
+`check-warnings` 零告警；sanitizer 721 checks。
 
 ## 3. 排期（provisional）
 
