@@ -44,8 +44,6 @@ pub struct Cache {
     const char *version;        /* CTC_VERSION, seeded by the driver at start-up */
 } use CacheOps;
 
-pub struct Cache *cache_get(void);
-
 impl CacheOps for Cache {
     /* FNV-1a: folds a variable-length string into the fixed-width number a key
        carries, so dependency chains stay bounded (L2's `digest`, D41). */
@@ -269,7 +267,10 @@ done:
    forward declarations the emitter places with each impl. */
 static struct Cache g_cache;
 
-struct Cache *cache_get(void)
-{
-    return &g_cache;
+/* REF-3b T1: the factory is a static method, not a free `cache_get`. */
+impl Cache {
+    pub static struct Cache *get(void)
+    {
+        return &g_cache;
+    }
 }

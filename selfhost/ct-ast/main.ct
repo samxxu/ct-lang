@@ -83,7 +83,7 @@ int main(int argc, char **argv)
     /* likewise the source cursor and the current token */
     lex = lex::lexer_get();
     /* the cache keys carry the compiler version; seed it once here */
-    cache = build::cache_get();
+    cache = build::Cache::get();
     cache->version = CTC_VERSION;
     /* the symbol tables live in symbols; point the object at its singleton */
     sym = symbols::symbols_new();
