@@ -212,6 +212,9 @@ pub trait EmitHoistOps {
     int expr_unstable(int n);
     int hoist_rvalue(int n);
     int hoist_scan(int n, int top);
+    int hoist_receiver_root_ok(int lvl, int root);
+    const char * hoist_receiver_ctype(int hn);
+    int hoist_receiver_now(int n, int ind);
     int emit_hoists(int ind);
     int hoist_expr(int n, int ind);
     int em_hoist_matches(int n, int ind);
@@ -1463,6 +1466,138 @@ impl EmitHoistOps for ct_EmitHoist {
         ct_host->hoist.nstmt_hoists++;
         return 0;
     }
+    /* SH-147 / P-4 R5: 1 when the receiver root `root` reached from call
+       level `lvl` is a call result this unit can name. The single classifier:
+       `hoist_scan` and the argument-temporary receiver path both read it, so a
+       root shape cannot be materialisable on one path and not the other. */
+    int hoist_receiver_root_ok(int lvl, int root)
+    {
+        struct Emitter *ct_host = (struct Emitter *)self->e;
+        int ok = 0;
+        (void)ct_host;
+        if (root < 0) return 0;
+        if ((*ast::arena_node(ct_host->env.arena, root)).text3[0]) return 0;
+        if ((*ast::arena_node(ct_host->env.arena, root)).kind == N_CALL) {
+            struct FnRegistry *fns = symbols::sym_fns(ct_host->env.sym);
+            ok = fns->find_func((*ast::arena_node(ct_host->env.arena, root)).text2) >= 0;
+            /* a call through a function pointer: the parser left the result
+               type on the node, so it can be named */
+            if (!ok && (*ast::arena_node(ct_host->env.arena, root)).text[0]
+                && ((*ast::arena_node(ct_host->env.arena, lvl)).aux == 9
+                    || (*ast::arena_node(ct_host->env.arena, lvl)).aux == 10)) ok = 1;
+        }
+        /* LANG-37: a `.format()` sink is an rvalue of struct type, so a method
+           call that takes its address materialises it first, exactly like a
+           call result. */
+        if (!ok && (*ast::arena_node(ct_host->env.arena, root)).kind == N_BLOCK
+            && (*ast::arena_node(ct_host->env.arena, root)).text4
+            && strcmp((*ast::arena_node(ct_host->env.arena, root)).text4,
+                      "_ct_template_format") == 0) ok = 1;
+        /* Phase 31 O3: a chained subscript (`g[i][j]`, `b.mv()[0]`) puts the
+           inner call in receiver position; its result is an rvalue, so it must
+           be named before its address is taken. aux 5/6 reuse `text3` for their
+           own spelling and never materialise. */
+        if (!ok && (*ast::arena_node(ct_host->env.arena, root)).kind == N_MCALL
+            && (*ast::arena_node(ct_host->env.arena, root)).aux != 5
+            && (*ast::arena_node(ct_host->env.arena, root)).aux != 6) {
+            char *bt = source::ct_scratch_alloc(TEXT_LIMIT);
+            int rd = 0;
+            if (hoist_ctype(root, bt, TEXT_LIMIT, &rd) && rd == 0 && materializable_ctype(bt)) ok = 1;
+        }
+        return ok;
+    }
+    /* The declared C type of a hoisted receiver: a known function's return
+       spelling, the parser's fn-pointer result type, or the inferred call
+       chain type. One resolver for `emit_hoists` and the receiver path. */
+    const char * hoist_receiver_ctype(int hn)
+    {
+        struct Emitter *ct_host = (struct Emitter *)self->e;
+        (void)ct_host;
+        int f, hd = 0;
+        if ((*ast::arena_node(ct_host->env.arena, hn)).kind == N_CALL) {
+            struct FnRegistry *fns = symbols::sym_fns(ct_host->env.sym);
+            f = fns->find_func((*ast::arena_node(ct_host->env.arena, hn)).text2);
+            if (f >= 0) return source::ct_intern(fns->fn_at(f)->ret);
+            if ((*ast::arena_node(ct_host->env.arena, hn)).text[0])
+                return source::ct_intern((*ast::arena_node(ct_host->env.arena, hn)).text);
+        }
+        {
+            char *hbuf = source::ct_scratch_alloc(TEXT_LIMIT);
+            if (!hoist_ctype(hn, hbuf, TEXT_LIMIT, &hd) || hd != 0) return (const char *)0;
+            return source::ct_intern(hbuf);
+        }
+    }
+    /* SH-147 / P-4 R5: name the receiver chain of a method call that is about
+       to be emitted inside an owning-argument temporary. `emit_argtemp_stmts`
+       prints the temporary's initialiser with `emit_expr`, bypassing the
+       statement-level `hoist_scan` that names every other receiver, so the raw
+       `&<call>` reached C ("cannot take the address of an rvalue"). The
+       temporaries are emitted here, innermost first, so the argument temporary
+       that follows can read them. */
+    int hoist_receiver_now(int n, int ind)
+    {
+        struct Emitter *ct_host = (struct Emitter *)self->e;
+        int lvl, root, i, nc = 0, chaincap = 0, *chain = 0;
+        if (n < 0) return 0;
+        if ((*ast::arena_node(ct_host->env.arena, n)).kind != N_MCALL
+            || (*ast::arena_node(ct_host->env.arena, n)).aux == 6) return 0;
+        lvl = n;
+        for (;;) {
+            root = (*ast::arena_node(ct_host->env.arena, lvl)).a;
+            while (root >= 0 && ((*ast::arena_node(ct_host->env.arena, root)).kind == N_MEMBER
+                                 || (*ast::arena_node(ct_host->env.arena, root)).kind == N_ARROW))
+                root = (*ast::arena_node(ct_host->env.arena, root)).a;
+            if (!g_slices.hoist->hoist_receiver_root_ok( lvl, root)) break;
+            if (nc >= chaincap) {
+                int ncap = chaincap > 0 ? chaincap * 2 : MAX_HOISTS;
+                int *grown;
+                if (ncap > CAP_LIMIT) ncap = CAP_LIMIT;
+                if (nc >= ncap) {
+                    free(chain);
+                    return ct_host->fail_from(n, "out of memory");
+                }
+                grown = (int *)realloc(chain, (size_t)ncap * sizeof(*grown));
+                if (!grown) {
+                    free(chain);
+                    return ct_host->fail_from(n, "out of memory");
+                }
+                chain = grown;
+                chaincap = ncap;
+            }
+            chain[nc] = root;
+            nc++;
+            if ((*ast::arena_node(ct_host->env.arena, root)).kind != N_MCALL) break;
+            lvl = root;
+        }
+        for (i = nc - 1; i >= 0; i--) {
+            int hn = chain[i];
+            const char *hty = g_slices.hoist->hoist_receiver_ctype( hn);
+            if (!hty) {
+                free(chain);
+                return ct_host->fail_from(hn, "cannot infer the type of a hoisted receiver");
+            }
+            (*ast::arena_node(ct_host->env.arena, hn)).text3 =
+                source::ct_internf("_ct_tmp%d", ct_host->into.ntmp);
+            if (!(*ast::arena_node(ct_host->env.arena, hn)).text3) {
+                free(chain);
+                return ct_host->fail("out of memory");
+            }
+            ct_host->into.ntmp++;
+            g_slices.expr->emit_indent( ind);
+            fprintf(ct_host->env.out, "%s %s = ", hty,
+                    (*ast::arena_node(ct_host->env.arena, hn)).text3);
+            ct_host->fails.raw_call = hn;
+            if (g_slices.expr->emit_expr( hn) != 0) {
+                ct_host->fails.raw_call = -1;
+                free(chain);
+                return -1;
+            }
+            ct_host->fails.raw_call = -1;
+            fputs(";\n", ct_host->env.out);
+        }
+        free(chain);
+        return 0;
+    }
     int hoist_stmt_scan(int n)
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
@@ -1641,42 +1776,12 @@ impl EmitHoistOps for ct_EmitHoist {
                 nc = 0;
                 lvl = n;
                 for (;;) {
-                    int ok = 0;
-                    char *bt = source::ct_scratch_alloc(TEXT_LIMIT);
                     root = (*ast::arena_node(ct_host->env.arena, lvl)).a;
                     while (root >= 0 && ((*ast::arena_node(ct_host->env.arena, root)).kind == N_MEMBER
                                          || (*ast::arena_node(ct_host->env.arena, root)).kind == N_ARROW))
                         root = (*ast::arena_node(ct_host->env.arena, root)).a;
                     if (root < 0 || (*ast::arena_node(ct_host->env.arena, root)).text3[0]) break;
-                    if ((*ast::arena_node(ct_host->env.arena, root)).kind == N_CALL) {
-                    struct FnRegistry *w11_fns_133 = symbols::sym_fns(ct_host->env.sym);
-                        ok = w11_fns_133->find_func((*ast::arena_node(ct_host->env.arena, root)).text2) >= 0;
-                        /* a call through a function pointer: the parser left the
-                           result type on the node, so it can be named */
-                        if (!ok && (*ast::arena_node(ct_host->env.arena, root)).text[0]
-                            && ((*ast::arena_node(ct_host->env.arena, lvl)).aux == 9
-                                || (*ast::arena_node(ct_host->env.arena, lvl)).aux == 10)) ok = 1;
-                    }
-                    /* Phase 31 O3: a chained subscript (`g[i][j]`, `b.mv()[0]`)
-                       puts the inner call in receiver position; its result is an
-                       rvalue, so it must be named before its address is taken.
-                       aux 5/6 reuse `text3` for their own spelling and never
-                       materialise. */
-                    /* LANG-37: a `.format()` sink is an rvalue of struct type,
-                       so a method call that takes its address materialises it
-                       first, exactly like a call result. */
-                    if (!ok && (*ast::arena_node(ct_host->env.arena, root)).kind == N_BLOCK
-                        && (*ast::arena_node(ct_host->env.arena, root)).text4
-                        && strcmp((*ast::arena_node(ct_host->env.arena, root)).text4,
-                                  "_ct_template_format") == 0) ok = 1;
-                    if (!ok && (*ast::arena_node(ct_host->env.arena, root)).kind == N_MCALL
-                        && (*ast::arena_node(ct_host->env.arena, root)).aux != 5
-                        && (*ast::arena_node(ct_host->env.arena, root)).aux != 6) {
-                        int rd = 0;
-                        if (hoist_ctype(root, bt, TEXT_LIMIT, &rd) && rd == 0
-                            && materializable_ctype(bt)) ok = 1;
-                    }
-                    if (!ok) break;
+                    if (!g_slices.hoist->hoist_receiver_root_ok( lvl, root)) break;
                     /* SH-131 A3: a condition leaf may materialise a `.format()`
                        receiver (`format().len()`), but not a user call result:
                        moving that call ahead of the other operand would reorder
@@ -1754,13 +1859,10 @@ impl EmitHoistOps for ct_EmitHoist {
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
         (void)ct_host;
-            int i, f, k, cat, s;
+            int i, k, cat, s;
             /* S1a-0 C2n-3: the declared type of a hoisted receiver is pool text
-               (a type spelling), not a 160-byte row. S1a-0 C2p-8: `hbuf` is a
-               formal-limit scratch, so a 2000-byte receiver type is not cut. */
+               (a type spelling), not a 160-byte row. */
             const char *hty;
-            char *hbuf = source::ct_scratch_alloc(TEXT_LIMIT);
-            int hd;
             (void)ct_host;
 
             /* SH-111 I4: every receiver the scan decided to hoist already has a
@@ -1794,24 +1896,9 @@ impl EmitHoistOps for ct_EmitHoist {
                 }
                 /* an owning argument temporary already ran in the statement list */
                 if (((*ast::arena_node(ct_host->env.arena, hn)).sflags & 32) != 0) continue;
-                hd = 0;
-                struct FnRegistry *w11_fns_134 = symbols::sym_fns(ct_host->env.sym);
-                f = ((*ast::arena_node(ct_host->env.arena, ct_host->hoist.hoist_calls[i])).kind == N_CALL)
-                        ? w11_fns_134->find_func((*ast::arena_node(ct_host->env.arena, ct_host->hoist.hoist_calls[i])).text2)
-                        : -1;
-                if (f >= 0) {
-                struct FnRegistry *w11_fns_135 = symbols::sym_fns(ct_host->env.sym);
-                    hty = source::ct_intern(w11_fns_135->fn_at(f)->ret);
-                } else if ((*ast::arena_node(ct_host->env.arena, ct_host->hoist.hoist_calls[i])).kind == N_CALL
-                         && (*ast::arena_node(ct_host->env.arena, ct_host->hoist.hoist_calls[i])).text[0]) {
-                    hty = source::ct_intern((*ast::arena_node(ct_host->env.arena, ct_host->hoist.hoist_calls[i])).text);
-                } else {
-                    if (!hoist_ctype(ct_host->hoist.hoist_calls[i], hbuf, TEXT_LIMIT, &hd)
-                        || hd != 0)
-                        return ct_host->fail_from(ct_host->hoist.hoist_calls[i], "cannot infer the type of a hoisted receiver");
-                    hty = source::ct_intern(hbuf);
-                }
-                if (!hty) return ct_host->fail("out of memory");
+                hty = g_slices.hoist->hoist_receiver_ctype( ct_host->hoist.hoist_calls[i]);
+                if (!hty)
+                    return ct_host->fail_from(ct_host->hoist.hoist_calls[i], "cannot infer the type of a hoisted receiver");
                 g_slices.expr->emit_indent( ind);
                 fprintf(ct_host->env.out, "%s %s = ", hty, (*ast::arena_node(ct_host->env.arena, ct_host->hoist.hoist_calls[i])).text3);
                 ct_host->fails.raw_call = ct_host->hoist.hoist_calls[i];
@@ -3180,6 +3267,10 @@ impl EmitArgTempOps for ct_EmitArgTemp {
                     if (!ret) ret = "";
                 }
             fputs("({ ", ct_host->env.out);
+            for (i = 0; i < ast::calltemps_nargtemp(); i++)
+                if (ast::calltemps_argtemp_at( i)->call == n
+                    && g_slices.hoist->hoist_receiver_now( ast::calltemps_argtemp_at( i)->actual, 1) != 0)
+                    return -1;
             if (g_slices.argtemp->emit_argtemp_decls( n) != 0) return -1;
             rid = -1;
             {
@@ -3228,6 +3319,10 @@ impl EmitArgTempOps for ct_EmitArgTemp {
             discard = ((*ast::arena_node(ct_host->env.arena, n)).sflags & 64) != 0;
             for (i = 0; i < ast::calltemps_nargtemp(); i++) {
                 if (ast::calltemps_argtemp_at( i)->call != n) continue;
+                /* SH-147: the actual is printed with `emit_expr`, bypassing the
+                   statement hoister, so a call-result receiver is named here. */
+                if (g_slices.hoist->hoist_receiver_now( ast::calltemps_argtemp_at( i)->actual, ind) != 0)
+                    return -1;
                 g_slices.expr->emit_indent( ind);
                 fprintf(ct_host->env.out, "%s %s = ",
                         ast::calltemps_argtemp_at( i)->type,

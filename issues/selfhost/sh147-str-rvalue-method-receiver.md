@@ -63,3 +63,47 @@ rc=1
 根因：owning 实参的 `_ct_argtmpN` 声明用 `emit_expr` 直接打印 actual，
 绕过了语句级 `hoist_scan`；`Str`/`String`/`U16Str`/`U16String` 返回的
 方法调用接收者因此没有临时名，直接取了调用结果的地址。
+
+## 处置（DEV，2026-12-09）
+
+`fixed` 主张：接收者的物化判定收敛为一个分类器
+`hoist_receiver_root_ok`（CALL / fn-pointer 返回 / `.format()` 块 /
+`MCALL` 链）与一个类型解析器 `hoist_receiver_ctype`，语句级
+`hoist_scan` 与新增的 `hoist_receiver_now` 共用。`hoist_receiver_now`
+在 owning 实参临时（`emit_argtemp_stmts`）与内联实参临时
+（`emit_argtemp`）打印 actual 之前，把接收者链按由内到外命名为
+`_ct_tmpN` 并立即发射声明，因此 `val_of().to_string()` 生成
+
+```c
+struct Str _ct_tmpN = ct_val_of();
+struct String _ct_argtmpM = ct_Str_to_string(&_ct_tmpN);
+```
+
+不再对调用结果取址。生成 C 无任何 `&<call>`；`Str` / `String` /
+`U16Str` / `U16String` 四种返回都覆盖。`String` / `U16String` 这种
+owning 返回的接收者临时不在本 issue 范围（它在此之前就存在于非
+argtemp 路径，属既有生命周期缺口），夹具只用 codegen 形状覆盖、
+不运行它。
+
+改动：`selfhost/ct-ast/emit/EmitWriters.h.ct`；重生成
+`bootstrap/ct-ast/EmitWriters.c` 与 `bootstrap/MANIFEST.sha256`。
+
+绿证：
+
+```console
+$ sh test/ast/sh147_str_rvalue_receiver.sh .temp/build/ct-ast-v141
+ok   sh147: shape: no '&<call>' address-of in the generated C
+ok   sh147: shape: named receiver temporary (struct Str _ct_tmp)
+ok   sh147: shape: named receiver temporary (struct String _ct_tmp)
+ok   sh147: shape: named receiver temporary (struct U16Str _ct_tmp)
+ok   sh147: shape: named receiver temporary (struct U16String _ct_tmp)
+ok   sh147: shape: borrowed-view receivers pass the temporary's address
+ok   sh147: coverage: owning String / U16String receivers are hoisted
+ok   sh147: behaviour: rvalue receivers and the local-first spelling agree
+ok   sh147: leak check: leaks --atExit reports 0 leaked bytes
+rc=0
+$ bash selfhost/check-seed.sh
+check-seed: OK (123 .c + 125 .h, two rebuild rounds byte-identical, hand-edit negative red)
+```
+
+`--ir=on` 逐字节判据（test/ir）与 goldens 随最终门禁复跑。

@@ -436,6 +436,9 @@ struct emit_EmitHoistOps_vtbl {
     int (*expr_unstable)(void *, int);
     int (*hoist_rvalue)(void *, int);
     int (*hoist_scan)(void *, int, int);
+    int (*hoist_receiver_root_ok)(void *, int, int);
+    const char * (*hoist_receiver_ctype)(void *, int);
+    int (*hoist_receiver_now)(void *, int, int);
     int (*emit_hoists)(void *, int);
     int (*hoist_expr)(void *, int, int);
     int (*em_hoist_matches)(void *, int, int);
