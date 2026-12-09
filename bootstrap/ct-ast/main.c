@@ -450,7 +450,7 @@ int main(int argc, char * * argv) {
     struct grammar_Parser * p;
     arena = ct_ast_Arena_get();
     lex = ct_lex_lexer_get();
-    cache = ct_build_cache_get();
+    cache = ct_build_Cache_get();
     cache->version = CTC_VERSION;
     sym = ct_symbols_symbols_new();
     if ((!sym))     {
@@ -464,7 +464,7 @@ int main(int argc, char * * argv) {
     ty->arena = arena;
     ty->sym = sym;
     ty->lex = lex;
-    ty->stream = ct_lex_token_stream(lex);
+    ty->stream = ct_lex_TokenStream_new(lex);
     m = ct_build_module_get();
     m->opts.prog = "ct-ast";
     m->opts.line_force = (-1);

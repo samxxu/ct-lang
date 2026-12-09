@@ -878,7 +878,7 @@ void ct_emit_ct_emit_bind(void * arena, void * sym, void * ty, void * lex, const
     emit_g_emit.abi.outdir = outdir;
     emit_g_emit.abi.prog = prog;
     ct_emit_ct_init_bind(sym, (void * *)((&emit_g_emit.env.out)));
-    emit_g_emit.gen.init = ct_emit_init_get();
+    emit_g_emit.gen.init = ct_emit_Init_get();
     emit_g_emit.fails.errmsg = "";
     emit_g_emit.fails.cur_ret = "";
     emit_g_emit.gen.gtname = "";

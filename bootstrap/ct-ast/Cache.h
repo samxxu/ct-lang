@@ -421,6 +421,6 @@ struct build_Cache {
     const char * version;
     const struct build_CacheOps_vtbl *__build_cacheops_vptr;
 };
-struct build_Cache * ct_build_cache_get(void);
+struct build_Cache * ct_build_Cache_get();
 
 #endif

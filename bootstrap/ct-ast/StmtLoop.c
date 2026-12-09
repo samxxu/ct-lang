@@ -522,8 +522,8 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_loop(void *self) {
     const char * ct = "";
     const char * p;
     int bare;
-    line = ct_lex_ts_line((&_self->e->wire.stream));
-    col = ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1);
+    line = ct_lex_TokenStream_line(&_self->e->wire.stream);
+    col = ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1);
     s = ct_grammar_ps_new_node(_self->e->wire.sup, N_LOOP);
     if (s < 0)     {
         return (-1);
@@ -532,11 +532,11 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_loop(void *self) {
     if (ct_grammar_ps_expect(_self->e->wire.sup, "(") != 0)     {
         return (-1);
     }
-    if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), "..")))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), "a loop range needs both bounds", ct_grammar_ps_path());
+    if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "..")))     {
+        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "a loop range needs both bounds", ct_grammar_ps_path());
     }
-    if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), ")")))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), "loop needs a count expression", ct_grammar_ps_path());
+    if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, ")")))     {
+        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "loop needs a count expression", ct_grammar_ps_path());
     }
     _self->e->wire.ex->slices.types->assign_ok = 1;
     cnt = _self->e->wire.ex->__grammar_exprparseops_vptr->parse_expr(_self->e->wire.ex);
@@ -545,10 +545,10 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_loop(void *self) {
         return (-1);
     }
     hi = (-1);
-    if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), "..")))     {
+    if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "..")))     {
         ct_grammar_ps_lex_next(_self->e->wire.sup);
-        if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), ")")))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), "a loop range needs both bounds", ct_grammar_ps_path());
+        if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, ")")))         {
+            return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "a loop range needs both bounds", ct_grammar_ps_path());
         }
         _self->e->wire.ex->slices.types->assign_ok = 1;
         hi = _self->e->wire.ex->__grammar_exprparseops_vptr->parse_expr(_self->e->wire.ex);
@@ -561,14 +561,14 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_loop(void *self) {
             hi = (-1);
         }
     }
-    if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), ",")))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), "loop takes exactly one count; use a native for to name the counter", ct_grammar_ps_path());
+    if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, ",")))     {
+        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "loop takes exactly one count; use a native for to name the counter", ct_grammar_ps_path());
     }
     if (ct_grammar_ps_expect(_self->e->wire.sup, ")") != 0)     {
         return (-1);
     }
-    if ((!((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), "{"))))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), "loop body must be a block", ct_grammar_ps_path());
+    if ((!((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "{"))))     {
+        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "loop body must be a block", ct_grammar_ps_path());
     }
     bounds[0] = cnt;
     bounds[1] = hi;
@@ -669,8 +669,8 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_foreach(void *self) {
     const char * iname;
     const char * p;
     const char * q;
-    line = ct_lex_ts_line((&_self->e->wire.stream));
-    col = ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1);
+    line = ct_lex_TokenStream_line(&_self->e->wire.stream);
+    col = ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1);
     s = ct_grammar_ps_new_node(_self->e->wire.sup, N_FOREACH);
     if (s < 0)     {
         return (-1);
@@ -679,8 +679,8 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_foreach(void *self) {
     if (ct_grammar_ps_expect(_self->e->wire.sup, "(") != 0)     {
         return (-1);
     }
-    if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), ")")))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), "foreach needs a collection expression", ct_grammar_ps_path());
+    if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, ")")))     {
+        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "foreach needs a collection expression", ct_grammar_ps_path());
     }
     _self->e->wire.ex->slices.types->assign_ok = 1;
     c = _self->e->wire.ex->__grammar_exprparseops_vptr->parse_expr(_self->e->wire.ex);
@@ -688,14 +688,14 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_foreach(void *self) {
     if (c < 0)     {
         return (-1);
     }
-    if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), ",")))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), "foreach takes exactly one collection", ct_grammar_ps_path());
+    if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, ",")))     {
+        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "foreach takes exactly one collection", ct_grammar_ps_path());
     }
     if (ct_grammar_ps_expect(_self->e->wire.sup, ")") != 0)     {
         return (-1);
     }
-    if ((!((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), "{"))))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), "foreach body must be a block", ct_grammar_ps_path());
+    if ((!((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "{"))))     {
+        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "foreach body must be a block", ct_grammar_ps_path());
     }
     if ((*ct_ast_Arena_node(_self->e->wire.arena, c)).kind != N_VAR)     {
         return ct_diag_ct_sem_error(ct_source_pos_new(line, col), "foreach needs a plain array variable", ct_grammar_ps_path());
@@ -885,41 +885,41 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_range_init_ahead(void *self) 
     int stext_len;
     const char * ssuf_ptr;
     int ssuf_len;
-    sp = ct_lex_ts_pos((&_self->e->wire.stream));
-    sbol = ct_lex_ts_bol((&_self->e->wire.stream));
-    stok = ct_lex_ts_peek((&_self->e->wire.stream));
-    snum = ct_lex_ts_toknum((&_self->e->wire.stream));
-    sline = ct_lex_ts_cur_line((&_self->e->wire.stream));
-    stokline = ct_lex_ts_line((&_self->e->wire.stream));
-    sstart = ct_lex_ts_tokstart((&_self->e->wire.stream));
-    slstart = ct_lex_ts_lstart((&_self->e->wire.stream));
-    sfloat = ct_lex_ts_tokfloat((&_self->e->wire.stream));
-    strunc = ct_lex_ts_trunc((&_self->e->wire.stream));
-    stext_ptr = ct_lex_ts_text_ptr((&_self->e->wire.stream));
-    stext_len = ct_lex_ts_text_len((&_self->e->wire.stream));
-    ssuf_ptr = ct_lex_ts_suffix_ptr((&_self->e->wire.stream));
-    ssuf_len = ct_lex_ts_suffix_len((&_self->e->wire.stream));
+    sp = ct_lex_TokenStream_pos(&_self->e->wire.stream);
+    sbol = ct_lex_TokenStream_bol(&_self->e->wire.stream);
+    stok = ct_lex_TokenStream_peek(&_self->e->wire.stream);
+    snum = ct_lex_TokenStream_toknum(&_self->e->wire.stream);
+    sline = ct_lex_TokenStream_cur_line(&_self->e->wire.stream);
+    stokline = ct_lex_TokenStream_line(&_self->e->wire.stream);
+    sstart = ct_lex_TokenStream_tokstart(&_self->e->wire.stream);
+    slstart = ct_lex_TokenStream_lstart(&_self->e->wire.stream);
+    sfloat = ct_lex_TokenStream_tokfloat(&_self->e->wire.stream);
+    strunc = ct_lex_TokenStream_trunc(&_self->e->wire.stream);
+    stext_ptr = ct_lex_TokenStream_text_ptr(&_self->e->wire.stream);
+    stext_len = ct_lex_TokenStream_text_len(&_self->e->wire.stream);
+    ssuf_ptr = ct_lex_TokenStream_suffix_ptr(&_self->e->wire.stream);
+    ssuf_len = ct_lex_TokenStream_suffix_len(&_self->e->wire.stream);
     r = 0;
-    while (ct_lex_ts_peek((&_self->e->wire.stream)) != T_EOF)     {
-        if (ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT)         {
-            if (((ct_lex_ts_tok_is((&_self->e->wire.stream), "(") || ct_lex_ts_tok_is((&_self->e->wire.stream), "[")) || ct_lex_ts_tok_is((&_self->e->wire.stream), "{")))             {
+    while (ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_EOF)     {
+        if (ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT)         {
+            if (((ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "(") || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "[")) || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "{")))             {
                 depth++;
             }
             else             {
-                if (((ct_lex_ts_tok_is((&_self->e->wire.stream), ")") || ct_lex_ts_tok_is((&_self->e->wire.stream), "]")) || ct_lex_ts_tok_is((&_self->e->wire.stream), "}")))                 {
+                if (((ct_lex_TokenStream_tok_is(&_self->e->wire.stream, ")") || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "]")) || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "}")))                 {
                     if (depth > 0)                     {
                         depth--;
                     }
                 }
                 else                 {
-                    if (ct_lex_ts_tok_is((&_self->e->wire.stream), ".."))                     {
+                    if (ct_lex_TokenStream_tok_is(&_self->e->wire.stream, ".."))                     {
                         if (depth == 0)                         {
                             r = 1;
                             break;
                         }
                     }
                     else                     {
-                        if (((ct_lex_ts_tok_is((&_self->e->wire.stream), ",") || ct_lex_ts_tok_is((&_self->e->wire.stream), ";")) && (depth == 0)))                         {
+                        if (((ct_lex_TokenStream_tok_is(&_self->e->wire.stream, ",") || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, ";")) && (depth == 0)))                         {
                             break;
                         }
                     }
@@ -928,20 +928,20 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_range_init_ahead(void *self) 
         }
         ct_grammar_ps_lex_next(_self->e->wire.sup);
     }
-    ct_lex_ts_set_pos((&_self->e->wire.stream), sp);
-    ct_lex_ts_set_bol((&_self->e->wire.stream), sbol);
-    ct_lex_ts_set_tok((&_self->e->wire.stream), stok);
-    ct_lex_ts_set_toknum((&_self->e->wire.stream), snum);
-    ct_lex_ts_set_line((&_self->e->wire.stream), sline);
-    ct_lex_ts_set_tokline((&_self->e->wire.stream), stokline);
-    ct_lex_ts_set_tokstart((&_self->e->wire.stream), sstart);
-    ct_lex_ts_set_lstart((&_self->e->wire.stream), slstart);
-    ct_lex_ts_set_tokfloat((&_self->e->wire.stream), sfloat);
-    ct_lex_ts_set_toktrunc((&_self->e->wire.stream), strunc);
-    ct_lex_ts_set_tokstr_ptr((&_self->e->wire.stream), stext_ptr);
-    ct_lex_ts_set_tokstr_len((&_self->e->wire.stream), stext_len);
-    ct_lex_ts_set_toksuffix_ptr((&_self->e->wire.stream), ssuf_ptr);
-    ct_lex_ts_set_toksuffix_len((&_self->e->wire.stream), ssuf_len);
+    ct_lex_TokenStream_set_pos(&_self->e->wire.stream, sp);
+    ct_lex_TokenStream_set_bol(&_self->e->wire.stream, sbol);
+    ct_lex_TokenStream_set_tok(&_self->e->wire.stream, stok);
+    ct_lex_TokenStream_set_toknum(&_self->e->wire.stream, snum);
+    ct_lex_TokenStream_set_line(&_self->e->wire.stream, sline);
+    ct_lex_TokenStream_set_tokline(&_self->e->wire.stream, stokline);
+    ct_lex_TokenStream_set_tokstart(&_self->e->wire.stream, sstart);
+    ct_lex_TokenStream_set_lstart(&_self->e->wire.stream, slstart);
+    ct_lex_TokenStream_set_tokfloat(&_self->e->wire.stream, sfloat);
+    ct_lex_TokenStream_set_toktrunc(&_self->e->wire.stream, strunc);
+    ct_lex_TokenStream_set_tokstr_ptr(&_self->e->wire.stream, stext_ptr);
+    ct_lex_TokenStream_set_tokstr_len(&_self->e->wire.stream, stext_len);
+    ct_lex_TokenStream_set_toksuffix_ptr(&_self->e->wire.stream, ssuf_ptr);
+    ct_lex_TokenStream_set_toksuffix_len(&_self->e->wire.stream, ssuf_len);
     return r;
 }
 
@@ -962,8 +962,8 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_range_init(void *self, 
     const char * iname = "";
     const char * why = "";
     const char * close;
-    line = ct_lex_ts_line((&_self->e->wire.stream));
-    col = ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1);
+    line = ct_lex_TokenStream_line(&_self->e->wire.stream);
+    col = ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1);
     is_vec = 0;
     if ((!(*ct_ast_Arena_node(_self->e->wire.arena, n)).text3[0]))     {
         is_vec = ct_grammar_range_vec_target_text(_self->e->wire.sym, type, (&elemtype), (&iname));
@@ -974,7 +974,7 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_range_init(void *self, 
     if (ct_grammar_range_bound(_self->e, (&start)) != 0)     {
         return (-1);
     }
-    if ((!((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), ".."))))     {
+    if ((!((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, ".."))))     {
         return ct_grammar_ps_fail(_self->e->wire.sup, "unexpected token");
     }
     ct_grammar_ps_lex_next(_self->e->wire.sup);
@@ -994,11 +994,11 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_range_init(void *self, 
     if (ct_grammar_range_element_bad_text(_self->e, (is_vec ? elemtype : type), (is_vec ? "" : (*ct_ast_Arena_node(_self->e->wire.arena, n)).text3), (&why)))     {
         return ct_diag_ct_sem_error(ct_source_pos_new(line, col), ct_source_ct_scratch_fmt("a range initializer cannot initialize '%s' elements", why), ct_grammar_ps_path());
     }
-    if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), "(")))     {
+    if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "(")))     {
         close = ")";
     }
     else     {
-        if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), "{")))         {
+        if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "{")))         {
             close = "}";
         }
         else         {
@@ -1085,15 +1085,15 @@ int ct_grammar_range_bound(struct grammar_Stmt * self, long * out) {
     int line;
     int col;
     long v = 0;
-    line = ct_lex_ts_line((&self->wire.stream));
-    col = ((ct_lex_ts_tokstart((&self->wire.stream)) - ct_lex_ts_lstart((&self->wire.stream))) + 1);
-    if (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), "-")))     {
+    line = ct_lex_TokenStream_line(&self->wire.stream);
+    col = ((ct_lex_TokenStream_tokstart(&self->wire.stream) - ct_lex_TokenStream_lstart(&self->wire.stream)) + 1);
+    if (((ct_lex_TokenStream_peek(&self->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&self->wire.stream, "-")))     {
         neg = 1;
         ct_grammar_ps_lex_next(self->wire.sup);
-        line = ct_lex_ts_line((&self->wire.stream));
-        col = ((ct_lex_ts_tokstart((&self->wire.stream)) - ct_lex_ts_lstart((&self->wire.stream))) + 1);
+        line = ct_lex_TokenStream_line(&self->wire.stream);
+        col = ((ct_lex_TokenStream_tokstart(&self->wire.stream) - ct_lex_TokenStream_lstart(&self->wire.stream)) + 1);
     }
-    if ((((!neg) && (ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT)) && ct_lex_ts_tok_is((&self->wire.stream), "(")))     {
+    if ((((!neg) && (ct_lex_TokenStream_peek(&self->wire.stream) == T_PUNCT)) && ct_lex_TokenStream_tok_is(&self->wire.stream, "(")))     {
         return ct_diag_ct_sem_error(ct_source_pos_new(line, col), "a range initializer needs both bounds", ct_grammar_ps_path());
     }
     rc = ct_grammar_range_bound_value_text((&self->wire.stream), (&v), (&spell));
@@ -1164,37 +1164,37 @@ int ct_grammar_kw_paren_ahead(struct grammar_Stmt * self, const char * kw) {
     long snum;
     const char * stext_ptr;
     int stext_len;
-    if (ct_lex_ts_peek((&self->wire.stream)) != T_ID)     {
+    if (ct_lex_TokenStream_peek(&self->wire.stream) != T_ID)     {
         return 0;
     }
-    if ((!ct_lex_ts_tok_is((&self->wire.stream), kw)))     {
+    if ((!ct_lex_TokenStream_tok_is(&self->wire.stream, kw)))     {
         return 0;
     }
-    sp = ct_lex_ts_pos((&self->wire.stream));
-    sbol = ct_lex_ts_bol((&self->wire.stream));
-    stok = ct_lex_ts_peek((&self->wire.stream));
-    snum = ct_lex_ts_toknum((&self->wire.stream));
-    sline = ct_lex_ts_cur_line((&self->wire.stream));
-    stokline = ct_lex_ts_line((&self->wire.stream));
-    sstart = ct_lex_ts_tokstart((&self->wire.stream));
-    slstart = ct_lex_ts_lstart((&self->wire.stream));
-    stext_ptr = ct_lex_ts_text_ptr((&self->wire.stream));
-    stext_len = ct_lex_ts_text_len((&self->wire.stream));
+    sp = ct_lex_TokenStream_pos(&self->wire.stream);
+    sbol = ct_lex_TokenStream_bol(&self->wire.stream);
+    stok = ct_lex_TokenStream_peek(&self->wire.stream);
+    snum = ct_lex_TokenStream_toknum(&self->wire.stream);
+    sline = ct_lex_TokenStream_cur_line(&self->wire.stream);
+    stokline = ct_lex_TokenStream_line(&self->wire.stream);
+    sstart = ct_lex_TokenStream_tokstart(&self->wire.stream);
+    slstart = ct_lex_TokenStream_lstart(&self->wire.stream);
+    stext_ptr = ct_lex_TokenStream_text_ptr(&self->wire.stream);
+    stext_len = ct_lex_TokenStream_text_len(&self->wire.stream);
     ct_grammar_ps_lex_next(self->wire.sup);
     r = 0;
-    if (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), "(")))     {
+    if (((ct_lex_TokenStream_peek(&self->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&self->wire.stream, "(")))     {
         r = 1;
     }
-    ct_lex_ts_set_pos((&self->wire.stream), sp);
-    ct_lex_ts_set_bol((&self->wire.stream), sbol);
-    ct_lex_ts_set_tok((&self->wire.stream), stok);
-    ct_lex_ts_set_toknum((&self->wire.stream), snum);
-    ct_lex_ts_set_line((&self->wire.stream), sline);
-    ct_lex_ts_set_tokline((&self->wire.stream), stokline);
-    ct_lex_ts_set_tokstart((&self->wire.stream), sstart);
-    ct_lex_ts_set_lstart((&self->wire.stream), slstart);
-    ct_lex_ts_set_tokstr_ptr((&self->wire.stream), stext_ptr);
-    ct_lex_ts_set_tokstr_len((&self->wire.stream), stext_len);
+    ct_lex_TokenStream_set_pos(&self->wire.stream, sp);
+    ct_lex_TokenStream_set_bol(&self->wire.stream, sbol);
+    ct_lex_TokenStream_set_tok(&self->wire.stream, stok);
+    ct_lex_TokenStream_set_toknum(&self->wire.stream, snum);
+    ct_lex_TokenStream_set_line(&self->wire.stream, sline);
+    ct_lex_TokenStream_set_tokline(&self->wire.stream, stokline);
+    ct_lex_TokenStream_set_tokstart(&self->wire.stream, sstart);
+    ct_lex_TokenStream_set_lstart(&self->wire.stream, slstart);
+    ct_lex_TokenStream_set_tokstr_ptr(&self->wire.stream, stext_ptr);
+    ct_lex_TokenStream_set_tokstr_len(&self->wire.stream, stext_len);
     return r;
 }
 /* selfhost/ct-ast/grammar/StmtLoop.h.ct:245 */

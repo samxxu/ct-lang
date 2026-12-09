@@ -426,36 +426,36 @@ int ct_grammar_arg_count(struct ast_Arena * a, int first) {
 }
 /* selfhost/ct-ast/grammar/ExprPure.h.ct:52 */
 int ct_grammar_slice_range_ahead(struct lex_TokenStream * ts) {
-    int p = (ct_lex_ts_tokstart(ts) + 1);
+    int p = (ct_lex_TokenStream_tokstart(ts) + 1);
     int depth = 0;
-    while (ct_lex_ts_src(ts)[p])     {
-        char c = ct_lex_ts_src(ts)[p];
+    while (ct_lex_TokenStream_src(ts)[p])     {
+        char c = ct_lex_TokenStream_src(ts)[p];
         if (((c == '"') || (c == '\'')))         {
             char q = c;
             p++;
-            while ((ct_lex_ts_src(ts)[p] && (ct_lex_ts_src(ts)[p] != q)))             {
-                if (((ct_lex_ts_src(ts)[p] == '\\') && ct_lex_ts_src(ts)[(p + 1)]))                 {
+            while ((ct_lex_TokenStream_src(ts)[p] && (ct_lex_TokenStream_src(ts)[p] != q)))             {
+                if (((ct_lex_TokenStream_src(ts)[p] == '\\') && ct_lex_TokenStream_src(ts)[(p + 1)]))                 {
                     p++;
                 }
                 p++;
             }
-            if (ct_lex_ts_src(ts)[p])             {
+            if (ct_lex_TokenStream_src(ts)[p])             {
                 p++;
             }
         }
         else         {
-            if (((c == '/') && (ct_lex_ts_src(ts)[(p + 1)] == '*')))             {
+            if (((c == '/') && (ct_lex_TokenStream_src(ts)[(p + 1)] == '*')))             {
                 p += 2;
-                while ((ct_lex_ts_src(ts)[p] && (!((ct_lex_ts_src(ts)[p] == '*') && (ct_lex_ts_src(ts)[(p + 1)] == '/')))))                 {
+                while ((ct_lex_TokenStream_src(ts)[p] && (!((ct_lex_TokenStream_src(ts)[p] == '*') && (ct_lex_TokenStream_src(ts)[(p + 1)] == '/')))))                 {
                     p++;
                 }
-                if (ct_lex_ts_src(ts)[p])                 {
+                if (ct_lex_TokenStream_src(ts)[p])                 {
                     p += 2;
                 }
             }
             else             {
-                if (((c == '/') && (ct_lex_ts_src(ts)[(p + 1)] == '/')))                 {
-                    while ((ct_lex_ts_src(ts)[p] && (ct_lex_ts_src(ts)[p] != '\n')))                     {
+                if (((c == '/') && (ct_lex_TokenStream_src(ts)[(p + 1)] == '/')))                 {
+                    while ((ct_lex_TokenStream_src(ts)[p] && (ct_lex_TokenStream_src(ts)[p] != '\n')))                     {
                         p++;
                     }
                 }
@@ -480,7 +480,7 @@ int ct_grammar_slice_range_ahead(struct lex_TokenStream * ts) {
                                 p++;
                             }
                             else                             {
-                                if ((((c == '.') && (ct_lex_ts_src(ts)[(p + 1)] == '.')) && (depth == 0)))                                 {
+                                if ((((c == '.') && (ct_lex_TokenStream_src(ts)[(p + 1)] == '.')) && (depth == 0)))                                 {
                                     return 1;
                                 }
                                 else                                 {

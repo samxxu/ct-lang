@@ -606,8 +606,8 @@ static int ct_cli_Driver_cli_DriverOps_load_builtin(void *self, const char * in)
                     }
                 }
                 if (shimbuf)                 {
-                    src = ct_lex_ts_src((&_self->stream));
-                    srclen = (size_t)(ct_lex_ts_srclen((&_self->stream)));
+                    src = ct_lex_TokenStream_src(&_self->stream);
+                    srclen = (size_t)(ct_lex_TokenStream_srclen(&_self->stream));
                     need = srclen;
                     hits = 0;
                     used = 0;
@@ -669,18 +669,18 @@ static int ct_cli_Driver_cli_DriverOps_load_builtin(void *self, const char * in)
                             used = ((le < srclen) ? (le + 1) : srclen);
                         }
                         exp[need] = 0;
-                        ct_lex_ts_set_src((&_self->stream), exp);
-                        ct_lex_ts_set_srclen((&_self->stream), (int)(need));
+                        ct_lex_TokenStream_set_src(&_self->stream, exp);
+                        ct_lex_TokenStream_set_srclen(&_self->stream, (int)(need));
                     }
                     free(shimbuf);
                 }
             }
-            ct_lex_ts_set_pos((&_self->stream), 0);
-            ct_lex_ts_set_bol((&_self->stream), 1);
-            ct_lex_ts_set_line((&_self->stream), 1);
-            ct_lex_ts_set_tokline((&_self->stream), 1);
-            ct_lex_ts_set_lstart((&_self->stream), 0);
-            ct_lex_ts_set_tokstart((&_self->stream), 0);
+            ct_lex_TokenStream_set_pos(&_self->stream, 0);
+            ct_lex_TokenStream_set_bol(&_self->stream, 1);
+            ct_lex_TokenStream_set_line(&_self->stream, 1);
+            ct_lex_TokenStream_set_tokline(&_self->stream, 1);
+            ct_lex_TokenStream_set_lstart(&_self->stream, 0);
+            ct_lex_TokenStream_set_tokstart(&_self->stream, 0);
             _self->p->state.unit_is_hdr = 1;
             _self->p->scratch.unit_is_map = 0;
             ct_symbols_sym_scope(_self->sym)->cur_unit_is_hdr = 1;
@@ -1335,12 +1335,12 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
     ct_grammar_ct_parse_set_path(self->m->path);
     ct_symbols_sym_scope(self->sym)->path = ct_semantics_mem_path(self->mem);
     ct_emit_ct_emit_set_path(self->m->path);
-    ct_lex_ts_set_pos((&self->stream), 0);
-    ct_lex_ts_set_bol((&self->stream), 1);
-    ct_lex_ts_set_line((&self->stream), 1);
-    ct_lex_ts_set_tokline((&self->stream), 1);
-    ct_lex_ts_set_lstart((&self->stream), 0);
-    ct_lex_ts_set_tokstart((&self->stream), 0);
+    ct_lex_TokenStream_set_pos(&self->stream, 0);
+    ct_lex_TokenStream_set_bol(&self->stream, 1);
+    ct_lex_TokenStream_set_line(&self->stream, 1);
+    ct_lex_TokenStream_set_tokline(&self->stream, 1);
+    ct_lex_TokenStream_set_lstart(&self->stream, 0);
+    ct_lex_TokenStream_set_tokstart(&self->stream, 0);
     ct_diag_ct_diag_reset();
     ct_diag_ct_diag_set_leaks_error(ct_build_module_leaks_for(self->m, in));
     ct_ast_Arena_truncate(self->arena, 0);
@@ -1432,12 +1432,12 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
         }
     }
     ct_grammar_ct_parse_clear_error();
-    ct_lex_ts_set_pos((&self->stream), 0);
-    ct_lex_ts_set_bol((&self->stream), 1);
-    ct_lex_ts_set_line((&self->stream), 1);
-    ct_lex_ts_set_tokline((&self->stream), 1);
-    ct_lex_ts_set_lstart((&self->stream), 0);
-    ct_lex_ts_set_tokstart((&self->stream), 0);
+    ct_lex_TokenStream_set_pos(&self->stream, 0);
+    ct_lex_TokenStream_set_bol(&self->stream, 1);
+    ct_lex_TokenStream_set_line(&self->stream, 1);
+    ct_lex_TokenStream_set_tokline(&self->stream, 1);
+    ct_lex_TokenStream_set_lstart(&self->stream, 0);
+    ct_lex_TokenStream_set_tokstart(&self->stream, 0);
     if (self->m->__build_moduleops_vptr->read_file(self->m, in) != 0)     {
         return ct_grammar_ct_parse_report();
     }
@@ -1450,7 +1450,7 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
         prog = ct_grammar_ct_parse_program();
         if (((prog >= 0) && self->m->opts.freestanding))         {
             const char * iofn = ct_build_module_io_first_name(self->m, io_from);
-            const char * src = ct_lex_ts_src((&self->stream));
+            const char * src = ct_lex_TokenStream_src(&self->stream);
             if ((src && ((ct_cli_src_has_word(src, "malloc") || ct_cli_src_has_word(src, "calloc")) || ct_cli_src_has_word(src, "realloc"))))             {
                 iofn = "";
             }
@@ -1626,7 +1626,7 @@ static __attribute__((unused)) int ct_cmd_emit(struct cli_Driver * self, struct 
 void ct_cli_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, void * m, void * p, const char * version) {
     cli_g_driver.arena = (struct ast_Arena *)(arena);
     cli_g_driver.lex = (struct lex_Lexer *)(lex);
-    cli_g_driver.stream = ct_lex_token_stream((struct lex_Lexer *)(lex));
+    cli_g_driver.stream = ct_lex_TokenStream_new((struct lex_Lexer *)(lex));
     cli_g_driver.sym = (struct symbols_Symbols *)(sym);
     cli_g_driver.mem = (struct semantics_Memory *)(mem);
     cli_g_driver.m = (struct build_Module *)(m);

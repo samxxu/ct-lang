@@ -436,11 +436,11 @@ int ct_diag_ct_type_class_warn(struct source_Pos, const char *, const char *, co
 void ct_diag_ct_diag_set_codes(int);
 int ct_diag_ct_type_fail(struct source_Pos, const char *, const char *);
 void ct_diag_ct_diag_reset(void);
-struct diag_Diag * ct_diag_diag_session_new(void);
-void ct_diag_diag_session_free(struct diag_Diag *);
-void ct_diag_diag_session_reset(struct diag_Diag *);
-int ct_diag_diag_session_sem_error(struct diag_Diag *, struct source_Pos, const char *, const char *);
-int ct_diag_diag_session_nsem(struct diag_Diag *);
-int ct_diag_diag_session_nwarn(struct diag_Diag *);
+int ct_diag_Diag_sem_error(struct diag_Diag *, struct source_Pos srcpos, const char * msg, const char * path);
+int ct_diag_Diag_sem_count(struct diag_Diag *);
+int ct_diag_Diag_warn_count(struct diag_Diag *);
+void ct_diag_Diag_reset(struct diag_Diag *);
+struct diag_Diag * ct_diag_Diag_new();
+void ct_diag_Diag_release(struct diag_Diag *);
 
 #endif

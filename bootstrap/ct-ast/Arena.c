@@ -404,19 +404,52 @@ struct ast_Arena {
     int nnode;
     int nodecap;
 };
-static __attribute__((unused)) int ct_arena_grow_nodes(struct ast_Arena *);
 struct ast_Arena * ct_ast_Arena_get();
 int ct_ast_Arena_make_node(struct ast_Arena *, int kind, int line);
 int ct_ast_Arena_nnode(struct ast_Arena *);
 void ct_ast_Arena_truncate(struct ast_Arena *, int nnode);
 struct ast_Node * ct_ast_Arena_node(struct ast_Arena *, int i);
 static struct ast_Arena ast_g_arena;
-/* selfhost/ct-ast/ast/Arena.h.ct:225 */
+/* selfhost/ct-ast/ast/Arena.h.ct:194 */
+static __attribute__((unused)) int ct_ast_Arena_grow_nodes(struct ast_Arena *self) {
+    struct ast_Arena *_self = self;
+    int cap;
+    struct ast_Node * grown;
+    if ((_self->nodes && (_self->nnode < _self->nodecap)))     {
+        return 0;
+    }
+    if (_self->nodecap > 0)     {
+        cap = (_self->nodecap * 2);
+    }
+    else     {
+        const char * e = getenv("CT_ARENA_INIT");
+        cap = ((e && (atoi(e) > 0)) ? atoi(e) : (MAX_NODES / 64));
+    }
+    if (cap < 8)     {
+        cap = 8;
+    }
+    if (cap > NODE_LIMIT)     {
+        if (_self->nodecap >= NODE_LIMIT)         {
+            return (-1);
+        }
+        cap = NODE_LIMIT;
+    }
+    grown = (struct ast_Node *)(realloc(_self->nodes, ((size_t)(cap) * sizeof((*_self->nodes)))));
+    if ((!grown))     {
+        return (-1);
+    }
+    memset(((char *)(grown) + ((size_t)(_self->nodecap) * sizeof((*_self->nodes)))), 0, ((size_t)((cap - _self->nodecap)) * sizeof((*_self->nodes))));
+    _self->nodes = grown;
+    _self->nodecap = cap;
+    return 0;
+}
+
+/* selfhost/ct-ast/ast/Arena.h.ct:227 */
 struct ast_Arena * ct_ast_Arena_get() {
     return (&ast_g_arena);
 }
 
-/* selfhost/ct-ast/ast/Arena.h.ct:230 */
+/* selfhost/ct-ast/ast/Arena.h.ct:232 */
 int ct_ast_Arena_make_node(struct ast_Arena *self, int kind, int line) {
     struct ast_Arena *_self = self;
     int n;
@@ -424,7 +457,7 @@ int ct_ast_Arena_make_node(struct ast_Arena *self, int kind, int line) {
     if (_self->nnode >= NODE_LIMIT)     {
         return (-1);
     }
-    if (ct_arena_grow_nodes(_self) != 0)     {
+    if (ct_ast_Arena_grow_nodes(_self) != 0)     {
         return (-1);
     }
     n = _self->nnode;
@@ -451,19 +484,19 @@ int ct_ast_Arena_make_node(struct ast_Arena *self, int kind, int line) {
     return n;
 }
 
-/* selfhost/ct-ast/ast/Arena.h.ct:259 */
+/* selfhost/ct-ast/ast/Arena.h.ct:261 */
 int ct_ast_Arena_nnode(struct ast_Arena *self) {
     struct ast_Arena *_self = self;
     return _self->nnode;
 }
 
-/* selfhost/ct-ast/ast/Arena.h.ct:264 */
+/* selfhost/ct-ast/ast/Arena.h.ct:266 */
 void ct_ast_Arena_truncate(struct ast_Arena *self, int nnode) {
     struct ast_Arena *_self = self;
     _self->nnode = nnode;
 }
 
-/* selfhost/ct-ast/ast/Arena.h.ct:272 */
+/* selfhost/ct-ast/ast/Arena.h.ct:274 */
 struct ast_Node * ct_ast_Arena_node(struct ast_Arena *self, int i) {
     struct ast_Arena *_self = self;
     if ((((!_self) || (i < 0)) || (i >= _self->nnode)))     {
@@ -472,35 +505,3 @@ struct ast_Node * ct_ast_Arena_node(struct ast_Arena *self, int i) {
     return (&_self->nodes[i]);
 }
 
-/* selfhost/ct-ast/ast/Arena.h.ct:183 */
-static __attribute__((unused)) int ct_arena_grow_nodes(struct ast_Arena * self) {
-    int cap;
-    struct ast_Node * grown;
-    if ((self->nodes && (self->nnode < self->nodecap)))     {
-        return 0;
-    }
-    if (self->nodecap > 0)     {
-        cap = (self->nodecap * 2);
-    }
-    else     {
-        const char * e = getenv("CT_ARENA_INIT");
-        cap = ((e && (atoi(e) > 0)) ? atoi(e) : (MAX_NODES / 64));
-    }
-    if (cap < 8)     {
-        cap = 8;
-    }
-    if (cap > NODE_LIMIT)     {
-        if (self->nodecap >= NODE_LIMIT)         {
-            return (-1);
-        }
-        cap = NODE_LIMIT;
-    }
-    grown = (struct ast_Node *)(realloc(self->nodes, ((size_t)(cap) * sizeof((*self->nodes)))));
-    if ((!grown))     {
-        return (-1);
-    }
-    memset(((char *)(grown) + ((size_t)(self->nodecap) * sizeof((*self->nodes)))), 0, ((size_t)((cap - self->nodecap)) * sizeof((*self->nodes))));
-    self->nodes = grown;
-    self->nodecap = cap;
-    return 0;
-}

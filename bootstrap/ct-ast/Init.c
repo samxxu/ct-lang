@@ -403,7 +403,7 @@ static __attribute__((unused)) void ct_put_indent(FILE *, int);
 static __attribute__((unused)) const char * ct_unqual(const char *);
 static __attribute__((unused)) const char * ct_base_type_key(const char *, int);
 void ct_emit_ct_init_bind(void *, void * *);
-struct emit_Init * ct_emit_init_get(void);
+struct emit_Init * ct_emit_Init_get();
 static struct emit_Init emit_g_init = { .__emit_initops_vptr = &ct_emit_Init_emit_InitOps_vtable };
 /* selfhost/ct-ast/emit/Init.h.ct:75 */
 static const char * ct_emit_Init_emit_InitOps_strip_quals(void *self, const char * type) {
@@ -838,6 +838,11 @@ const struct emit_InitOps_vtbl ct_emit_Init_emit_InitOps_vtable = {
     .emit_elem_vptrs = ct_emit_Init_emit_InitOps_emit_elem_vptrs
 };
 
+/* selfhost/ct-ast/emit/Init.h.ct:430 */
+struct emit_Init * ct_emit_Init_get() {
+    return (&emit_g_init);
+}
+
 /* selfhost/ct-ast/emit/Init.h.ct:42 */
 static __attribute__((unused)) void ct_put_indent(FILE * f, int n) {
     int i;
@@ -876,8 +881,4 @@ static __attribute__((unused)) const char * ct_base_type_key(const char * type, 
 void ct_emit_ct_init_bind(void * sym, void * * out) {
     emit_g_init.sym = (struct symbols_Symbols *)(sym);
     emit_g_init.out = out;
-}
-/* selfhost/ct-ast/emit/Init.h.ct:429 */
-struct emit_Init * ct_emit_init_get(void) {
-    return (&emit_g_init);
 }

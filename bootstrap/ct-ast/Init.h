@@ -426,6 +426,6 @@ struct emit_Init {
     const struct emit_InitOps_vtbl *__emit_initops_vptr;
 };
 void ct_emit_ct_init_bind(void *, void * *);
-struct emit_Init * ct_emit_init_get(void);
+struct emit_Init * ct_emit_Init_get();
 
 #endif

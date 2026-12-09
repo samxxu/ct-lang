@@ -401,9 +401,9 @@ struct cli_Command;
 struct cli_Driver;
 const struct build_CacheOps_vtbl ct_build_Cache_build_CacheOps_vtable;
 
-struct build_Cache * ct_build_cache_get(void);
+struct build_Cache * ct_build_Cache_get();
 static struct build_Cache build_g_cache = { .__build_cacheops_vptr = &ct_build_Cache_build_CacheOps_vtable };
-/* selfhost/ct-ast/build/Cache.h.ct:52 */
+/* selfhost/ct-ast/build/Cache.h.ct:50 */
 static unsigned long ct_build_Cache_build_CacheOps_digest(void *self, const char * s) {
     struct build_Cache *_self = self;
     unsigned long h;
@@ -419,7 +419,7 @@ static unsigned long ct_build_Cache_build_CacheOps_digest(void *self, const char
     return h;
 }
 
-/* selfhost/ct-ast/build/Cache.h.ct:73 */
+/* selfhost/ct-ast/build/Cache.h.ct:71 */
 static int ct_build_Cache_build_CacheOps_key(void *self, const char * path, const char * imports, unsigned long dep, int line_force, int diag_json, int runtime_checks, const char * nsroot, unsigned long keep, char * * out, int * ocap) {
     struct build_Cache *_self = self;
     char stamp[64];
@@ -484,7 +484,7 @@ static int ct_build_Cache_build_CacheOps_key(void *self, const char * path, cons
     return 0;
 }
 
-/* selfhost/ct-ast/build/Cache.h.ct:141 */
+/* selfhost/ct-ast/build/Cache.h.ct:139 */
 static int ct_build_Cache_build_CacheOps_paths(void *self, const char * outc, char * * dir, char * * kf) {
     struct build_Cache *_self = self;
     const char * slash;
@@ -513,7 +513,7 @@ static int ct_build_Cache_build_CacheOps_paths(void *self, const char * outc, ch
     return 0;
 }
 
-/* selfhost/ct-ast/build/Cache.h.ct:170 */
+/* selfhost/ct-ast/build/Cache.h.ct:168 */
 static int ct_build_Cache_build_CacheOps_hit(void *self, const char * outc, const char * key, int need_h) {
     struct build_Cache *_self = self;
     char * dir = (char *)(0);
@@ -575,7 +575,7 @@ static int ct_build_Cache_build_CacheOps_hit(void *self, const char * outc, cons
         return ok;
 }
 
-/* selfhost/ct-ast/build/Cache.h.ct:214 */
+/* selfhost/ct-ast/build/Cache.h.ct:212 */
 static void ct_build_Cache_build_CacheOps_store(void *self, const char * outc, const char * key) {
     struct build_Cache *_self = self;
     char * dir = (char *)(0);
@@ -609,7 +609,7 @@ static void ct_build_Cache_build_CacheOps_store(void *self, const char * outc, c
     free(kf);
 }
 
-/* selfhost/ct-ast/build/Cache.h.ct:247 */
+/* selfhost/ct-ast/build/Cache.h.ct:245 */
 static unsigned long ct_build_Cache_build_CacheOps_file_digest(void *self, const char * path) {
     struct build_Cache *_self = self;
     (void)_self;
@@ -643,6 +643,7 @@ const struct build_CacheOps_vtbl ct_build_Cache_build_CacheOps_vtable = {
 };
 
 /* selfhost/ct-ast/build/Cache.h.ct:272 */
-struct build_Cache * ct_build_cache_get(void) {
+struct build_Cache * ct_build_Cache_get() {
     return (&build_g_cache);
 }
+

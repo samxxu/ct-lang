@@ -597,6 +597,7 @@ struct symbols_TmplOps_vtbl {
     struct symbols_StructTmpl * (*ct_tmpls)(void *, int *);
     int (*ct_tmpl_find)(void *, const char *, int);
     int (*ct_tmpl_add)(void *, const char *, const char *, int, char * *, char * *, int, int, const char *, int);
+    int (*grow)(void *, int);
 };
 struct symbols_TmplOps_iface {
     void *self;
@@ -608,6 +609,7 @@ struct symbols_InstOps_vtbl {
     int (*ct_inst_find)(void *, const char *);
     int (*ct_inst_add)(void *, const char *, const char *, int, char * *, char * *, int, int, struct source_Pos);
     int (*ct_inst_resolve)(void *, const char *, char *, int);
+    int (*grow)(void *, int);
 };
 struct symbols_InstOps_iface {
     void *self;
@@ -620,6 +622,7 @@ struct symbols_ImplOps_vtbl {
     int (*ct_impl_add)(void *, const char *, int, char * *, int, char * *, const char *, int, int, int);
     int (*ct_impl_matches)(void *, int, int);
     int (*ct_method_bind)(void *, int, int, char * *, char * *, int);
+    int (*grow)(void *, int);
 };
 struct symbols_ImplOps_iface {
     void *self;
@@ -637,6 +640,9 @@ struct symbols_AdtOps_vtbl {
     int (*ct_adt_set_template)(void *, int, int);
     int (*ct_adt_add_tparam)(void *, int, const char *);
     int (*ct_adt_inst_add)(void *, int, const char *, int, char * *);
+    int (*ensure)(void *, int);
+    int (*ensure_variants)(void *, int, int);
+    int (*ensure_fields)(void *, int, int, int);
 };
 struct symbols_AdtOps_iface {
     void *self;

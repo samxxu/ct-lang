@@ -765,8 +765,8 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_parse_closure(void *sel
     int line;
     int col;
     int save_assign;
-    line = ct_lex_ts_line((&_self->e->wire.stream));
-    col = ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1);
+    line = ct_lex_TokenStream_line(&_self->e->wire.stream);
+    col = ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1);
     owner = ((_self->e->tables.cur_func && (*_self->e->tables.cur_func)) ? (*_self->e->tables.cur_func) : "");
     struct symbols_Scope * w11_scope_47 = ct_symbols_sym_scope(_self->e->wire.sym);
     ci = w11_scope_47->__symbols_scopecoreops_vptr->closure_new(w11_scope_47, owner);
@@ -781,7 +781,7 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_parse_closure(void *sel
     if (w11_scope_47->__symbols_scopecoreops_vptr->push_scope(w11_scope_47) != 0)     {
         return ct_grammar_ps_fail(_self->e->wire.sup, w11_cnames_48->__symbols_cnameops_vptr->last_error(w11_cnames_48));
     }
-    if ((!((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), ")"))))     {
+    if ((!((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, ")"))))     {
         for (; ; )         {
             const char * pname_t;
             if (_self->e->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->e->slices.type_parse, (&typebuf)) != 0)             {
@@ -794,10 +794,10 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_parse_closure(void *sel
                 pname_t = ct_source_ct_intern(ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->fnptr_name);
             }
             else             {
-                if (ct_lex_ts_peek((&_self->e->wire.stream)) != T_ID)                 {
+                if (ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_ID)                 {
                     return ct_grammar_ps_fail(_self->e->wire.sup, "expected a parameter name");
                 }
-                pname_t = ct_source_ct_intern_len(ct_lex_ts_text_ptr((&_self->e->wire.stream)), ct_lex_ts_text_len((&_self->e->wire.stream)));
+                pname_t = ct_source_ct_intern_len(ct_lex_TokenStream_text_ptr(&_self->e->wire.stream), ct_lex_TokenStream_text_len(&_self->e->wire.stream));
                 ct_grammar_ps_lex_next(_self->e->wire.sup);
             }
             if ((!pname_t))             {
@@ -814,7 +814,7 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_parse_closure(void *sel
             ct_symbols_sym_scope(_self->e->wire.sym)->closures[ci].ptype[ct_symbols_sym_scope(_self->e->wire.sym)->closures[ci].nparams] = typebuf;
             ct_symbols_sym_scope(_self->e->wire.sym)->closures[ci].pname[ct_symbols_sym_scope(_self->e->wire.sym)->closures[ci].nparams] = pname_t;
             ct_symbols_sym_scope(_self->e->wire.sym)->closures[ci].nparams++;
-            if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), ",")))             {
+            if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, ",")))             {
                 ct_grammar_ps_lex_next(_self->e->wire.sup);
                 continue;
             }
@@ -824,7 +824,7 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_parse_closure(void *sel
     if (ct_grammar_ps_expect(_self->e->wire.sup, ")") != 0)     {
         return (-1);
     }
-    if (((ct_lex_ts_peek((&_self->e->wire.stream)) != T_PUNCT) || (!ct_lex_ts_tok_is((&_self->e->wire.stream), "=>"))))     {
+    if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_PUNCT) || (!ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "=>"))))     {
         return ct_grammar_ps_fail(_self->e->wire.sup, "expected '=>' after a closure's parameter list");
     }
     ct_grammar_ps_lex_next(_self->e->wire.sup);
@@ -835,7 +835,7 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_parse_closure(void *sel
     _self->e->slices.closure->cl_pstart[_self->e->slices.closure->ncl_stack] = pstart;
     _self->e->slices.closure->ncl_stack++;
     _self->e->slices.types->try_ban++;
-    if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), "{")))     {
+    if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "{")))     {
         if ((!_self->e->slices.closure->st_hook))         {
             return ct_grammar_ps_fail(_self->e->wire.sup, "a block-bodied closure needs the statement parser");
         }

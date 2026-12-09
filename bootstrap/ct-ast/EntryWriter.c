@@ -1896,7 +1896,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_unit_has_drop_impl(void *se
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_unit_init_needed(void *self, int n) {
     struct emit_EntryWriter *_self = self;
     struct ast_Arena * a = _self->arena;
-    struct emit_Init * init = ct_emit_init_get();
+    struct emit_Init * init = ct_emit_Init_get();
     const char * lit;
     int k;
     if ((*ct_ast_Arena_node(a, n)).kind != N_GLOBAL)     {

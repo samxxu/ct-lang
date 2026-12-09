@@ -420,13 +420,13 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_ahead(void *self) 
     struct grammar_ct_StmtDefer *_self = self;
     const char * p;
     (void)(_self->e);
-    if (ct_lex_ts_peek((&_self->e->wire.stream)) != T_ID)     {
+    if (ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_ID)     {
         return 0;
     }
-    if ((!ct_lex_ts_tok_is((&_self->e->wire.stream), "defer")))     {
+    if ((!ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "defer")))     {
         return 0;
     }
-    p = ((ct_lex_ts_src((&_self->e->wire.stream)) + ct_lex_ts_tokstart((&_self->e->wire.stream))) + 5);
+    p = ((ct_lex_TokenStream_src(&_self->e->wire.stream) + ct_lex_TokenStream_tokstart(&_self->e->wire.stream)) + 5);
     while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\r')) || ((*p) == '\n')))     {
         p++;
     }
@@ -438,13 +438,13 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_err_ahead(void *self) {
     struct grammar_ct_StmtDefer *_self = self;
     const char * p;
     (void)(_self->e);
-    if (ct_lex_ts_peek((&_self->e->wire.stream)) != T_ID)     {
+    if (ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_ID)     {
         return 0;
     }
-    if ((!ct_lex_ts_tok_is((&_self->e->wire.stream), "err")))     {
+    if ((!ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "err")))     {
         return 0;
     }
-    p = ((ct_lex_ts_src((&_self->e->wire.stream)) + ct_lex_ts_tokstart((&_self->e->wire.stream))) + 3);
+    p = ((ct_lex_TokenStream_src(&_self->e->wire.stream) + ct_lex_TokenStream_tokstart(&_self->e->wire.stream)) + 3);
     while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\r')) || ((*p) == '\n')))     {
         p++;
     }
@@ -456,13 +456,13 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_errdefer_ahead(void *sel
     struct grammar_ct_StmtDefer *_self = self;
     const char * p;
     (void)(_self->e);
-    if (ct_lex_ts_peek((&_self->e->wire.stream)) != T_ID)     {
+    if (ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_ID)     {
         return 0;
     }
-    if ((!ct_lex_ts_tok_is((&_self->e->wire.stream), "errdefer")))     {
+    if ((!ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "errdefer")))     {
         return 0;
     }
-    p = ((ct_lex_ts_src((&_self->e->wire.stream)) + ct_lex_ts_tokstart((&_self->e->wire.stream))) + 8);
+    p = ((ct_lex_TokenStream_src(&_self->e->wire.stream) + ct_lex_TokenStream_tokstart(&_self->e->wire.stream)) + 8);
     while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\r')) || ((*p) == '\n')))     {
         p++;
     }
@@ -544,25 +544,25 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_parse_trailing_defer(voi
         return 0;
     }
     if ((_self->e->slices.defer->in_defer || _self->e->slices.defer->in_errdefer))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), (is_err ? "an errdefer block cannot transfer control" : "a defer block cannot transfer control"), ct_grammar_ps_path());
+        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), (is_err ? "an errdefer block cannot transfer control" : "a defer block cannot transfer control"), ct_grammar_ps_path());
     }
     if (_self->e->slices.switch_->switch_depth > 0)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), (is_err ? "errdefer is not allowed here" : "defer is not allowed inside a switch"), ct_grammar_ps_path());
+        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), (is_err ? "errdefer is not allowed here" : "defer is not allowed inside a switch"), ct_grammar_ps_path());
     }
     {
         size_t pl = strlen(ct_grammar_ps_path());
         if (((pl >= 5) && (strcmp(((ct_grammar_ps_path() + pl) - 5), ".h.ct") == 0)))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), (is_err ? "errdefer is not allowed here" : "defer is not allowed in a .h.ct unit"), ct_grammar_ps_path());
+            return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), (is_err ? "errdefer is not allowed here" : "defer is not allowed in a .h.ct unit"), ct_grammar_ps_path());
         }
     }
     if ((*ct_ast_Arena_node(_self->e->wire.arena, decl)).kind == N_DECLS)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), "a trailing defer needs a single declaration", ct_grammar_ps_path());
+        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "a trailing defer needs a single declaration", ct_grammar_ps_path());
     }
     d = ct_grammar_ps_new_node(_self->e->wire.sup, N_DEFER);
     if (d < 0)     {
         return (-1);
     }
-    (*ct_ast_Arena_node(_self->e->wire.arena, d)).line = ct_lex_ts_line((&_self->e->wire.stream));
+    (*ct_ast_Arena_node(_self->e->wire.arena, d)).line = ct_lex_TokenStream_line(&_self->e->wire.stream);
     (*ct_ast_Arena_node(_self->e->wire.arena, d)).aux = (is_err ? 1 : 0);
     ct_grammar_ps_lex_next(_self->e->wire.sup);
     {

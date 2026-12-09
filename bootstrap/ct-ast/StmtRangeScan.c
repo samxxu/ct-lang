@@ -409,16 +409,16 @@ int ct_grammar_range_bound_value(struct lex_TokenStream *, long *, char *, int);
 /* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:30 */
 void ct_grammar_range_spelling(struct lex_TokenStream * ts, char * out, int cap) {
     int i = 0;
-    if (ct_lex_ts_peek(ts) == T_NUM)     {
-        int s = ct_lex_ts_tokstart(ts);
-        while ((((s + i) < ct_lex_ts_pos(ts)) && (i < (cap - 1))))         {
-            out[i] = ct_lex_ts_src(ts)[(s + i)];
+    if (ct_lex_TokenStream_peek(ts) == T_NUM)     {
+        int s = ct_lex_TokenStream_tokstart(ts);
+        while ((((s + i) < ct_lex_TokenStream_pos(ts)) && (i < (cap - 1))))         {
+            out[i] = ct_lex_TokenStream_src(ts)[(s + i)];
             i++;
         }
     }
     else     {
-        while (((i < ct_lex_ts_text_len(ts)) && (i < (cap - 1))))         {
-            out[i] = ct_lex_ts_text_ptr(ts)[i];
+        while (((i < ct_lex_TokenStream_text_len(ts)) && (i < (cap - 1))))         {
+            out[i] = ct_lex_TokenStream_text_ptr(ts)[i];
             i++;
         }
     }
@@ -430,17 +430,17 @@ void ct_grammar_range_spelling(struct lex_TokenStream * ts, char * out, int cap)
 /* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:53 */
 const char * ct_grammar_range_spelling_text(struct lex_TokenStream * ts) {
     const char * t;
-    if (ct_lex_ts_peek(ts) == T_NUM)     {
-        int n = (ct_lex_ts_pos(ts) - ct_lex_ts_tokstart(ts));
+    if (ct_lex_TokenStream_peek(ts) == T_NUM)     {
+        int n = (ct_lex_TokenStream_pos(ts) - ct_lex_TokenStream_tokstart(ts));
         if (n > 0)         {
-            t = ct_source_ct_intern_len((ct_lex_ts_src(ts) + ct_lex_ts_tokstart(ts)), n);
+            t = ct_source_ct_intern_len((ct_lex_TokenStream_src(ts) + ct_lex_TokenStream_tokstart(ts)), n);
         }
         else         {
             t = (const char *)(0);
         }
     }
     else     {
-        t = ct_source_ct_intern_len(ct_lex_ts_text_ptr(ts), ct_lex_ts_text_len(ts));
+        t = ct_source_ct_intern_len(ct_lex_TokenStream_text_ptr(ts), ct_lex_TokenStream_text_len(ts));
     }
     if ((!t))     {
         return (const char *)(0);
@@ -465,7 +465,7 @@ int ct_grammar_range_bound_value_text(struct lex_TokenStream * ts, long * out, c
     if (spell)     {
         (*spell) = text;
     }
-    if (((ct_lex_ts_peek(ts) != T_NUM) || ct_lex_ts_tokfloat(ts)))     {
+    if (((ct_lex_TokenStream_peek(ts) != T_NUM) || ct_lex_TokenStream_tokfloat(ts)))     {
         return 1;
     }
     p = text;
