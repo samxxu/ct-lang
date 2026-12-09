@@ -157,35 +157,24 @@ pub struct Node {
     int  sflags;
 }
 
-pub trait ArenaOps {
-    /* D-045: `Arena` keeps the node pool.  The literal pool moved to
-       `StrPool`, the call-rewrite tables to `CallTemps`, and the per-unit
-       reset is the free `arena_truncate`; one method keeps the vtable row
-       that `alloc` already needed. */
-    int  alloc(int kind, int line);
-}
-
 /* R2-5: not exported -- consumers hold `struct Arena *` and reach it only
-   through arena_node / arena_* (D-037: the header carries the tag). */
+   through `Arena::node` / the other `Arena` methods (D-037: the header
+   carries the tag). */
 struct Arena {
     /* The node pool is calloc'd on first use (SH-42): as an inline array in a
        file-scope `static` instance it put ~69 MB of zeroes into __DATA and
        shipped an 88 MB compiler.  The length stays a literal -- the generated
-       header carries no macros -- and `alloc` still bounds against MAX_NODES,
-       so the capacity semantics are unchanged. */
+       header carries no macros -- and `make_node` still bounds against
+       NODE_LIMIT, so the capacity semantics are unchanged. */
     struct Node *nodes;
     int  nnode;
     int  nodecap;
-} use ArenaOps;
+}
 
-pub struct Arena *arena_get(void);
-
-/* REF-1 W2 (R2-4): the one entry a consumer uses to reach a node. Before it,
-   the `nodes[i]` field view repeated the pool's representation 4,178 times across
-   35 units; the pointer API lets Arena's storage (and, in R2-5, its
-   visibility) change without touching a consumer. Out of range returns NULL,
-   so a stale index is an explicit null rather than an out-of-bounds read. */
-pub struct Node *arena_node(struct Arena *a, int i);
+/* The instance is declared before the impl: with `ArenaOps` gone there is no
+   vtable initialiser to wait for, and `Arena::get` must see it.  It starts
+   all-zero and grows its pools on first use. */
+static struct Arena g_arena;
 
 /* Lazily give the pools their backing store. calloc keeps the zero-filled
    semantics the static arrays had; a failure is reported as -1 (nodes) or a
@@ -229,9 +218,16 @@ static int arena_grow_nodes(struct Arena *self)
    left uninitialised (the parser wrote it before the emitter read it), but
    a pointer that a `!row` check reads must never be indeterminate, so all
    four start empty. A NULL from `ct_intern` is the explicit OOM: roll the
-   slot back and report -1 so the caller's existing diagnostic fires. */
-impl ArenaOps for Arena {
-    int alloc(int kind, int line)
+   slot back and report -1 so the caller's existing diagnostic fires.
+   D-057: the five methods below are the leaf's whole public face; the old
+   `ArenaOps` trait and its free wrappers are gone from the source. */
+impl Arena {
+    pub static struct Arena *get(void)
+    {
+        return &g_arena;
+    }
+
+    pub int make_node(int kind, int line)
     {
         int n;
         const char *empty;
@@ -259,38 +255,32 @@ impl ArenaOps for Arena {
         return n;
     }
 
+    /* D-045: the node count (the "len" entry). */
+    pub int nnode(void) { return self->nnode; }
 
+    /* The per-unit truncate. The old `arena_reset` (nnode = 0) and
+       `arena_set_nnode` (one rollback) are the same operation with different
+       targets, so one entry serves both. */
+    pub void truncate(int nnode) { self->nnode = nnode; }
+
+    /* REF-1 W2 (R2-4): the one entry a consumer uses to reach a node. Before
+       it, the `nodes[i]` field view repeated the pool's representation 4,178
+       times across 35 units; the pointer API lets Arena's storage (and, in
+       R2-5, its visibility) change without touching a consumer. Out of range
+       returns NULL, so a stale index is an explicit null rather than an
+       out-of-bounds read. */
+    pub struct Node *node(int i)
+    {
+        if (!self || i < 0 || i >= self->nnode) return 0;
+        return &self->nodes[i];
+    }
 }
 
-struct Node *arena_node(struct Arena *a, int i)
-{
-    if (!a || i < 0 || i >= a->nnode) return 0;
-    return &a->nodes[i];
-}
-
-/* ------------------------------------------------------------------------- *
- * REF-1 W2 (R2-5): the one external face of the arena.
- *
- * R2-4 moved the 4,178 node reads behind `arena_node`. The other storage a
- * consumer still named -- the pool count, the two rewrite tables and the
- * literal-pool primitives -- moves here for the same reason: the layout can
- * change (and, with `struct Arena` no longer exported, does) without editing a
- * consumer. `str_*` keep the ArenaOps protocol; these are the free wrappers.
- * ------------------------------------------------------------------------- */
-
-/* D-045: the node count (the "len" entry) and the per-unit truncate.  The
-   old `arena_reset` (nnode = 0) and `arena_set_nnode` (one rollback) are the
-   same operation with different targets, so one entry serves both. */
-pub int arena_nnode(struct Arena *a) { return a->nnode; }
-pub void arena_truncate(struct Arena *a, int nnode) { a->nnode = nnode; }
-pub int arena_alloc(struct Arena *a, int kind, int line) { return a->alloc(kind, line); }
-
-/* The instance lives after the impls: its vptr initialisers need the vtable
-   forward declarations the emitter places with each impl. It starts all-zero
-   and grows its pools on first use. */
-static struct Arena g_arena;
-
-struct Arena *arena_get(void)
-{
-    return &g_arena;
-}
+/* S3b compatibility layer: the 4,968 call sites move to the methods in S3c,
+   which deletes these five wrappers in the same commit.  Keeping them here
+   lets S3b land source + tool together without an unbuildable tree. */
+pub struct Arena *arena_get(void) { return Arena::get(); }
+pub struct Node *arena_node(struct Arena *a, int i) { return a->node(i); }
+pub int arena_nnode(struct Arena *a) { return a->nnode(); }
+pub void arena_truncate(struct Arena *a, int nnode) { a->truncate(nnode); }
+pub int arena_alloc(struct Arena *a, int kind, int line) { return a->make_node(kind, line); }

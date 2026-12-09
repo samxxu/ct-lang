@@ -76,6 +76,12 @@ ENUM_RE = re.compile(r"^(pub\s+)?enum\s+([A-Za-z_]\w*)\s*\{")
 TRAIT_RE = re.compile(r"^(pub\s+)?trait\s+([A-Za-z_]\w*)\s*\{")
 USE_RE = re.compile(r"^\}\s+use\s+([^;]+);")
 IMPL_RE = re.compile(r"^impl\s+([A-Za-z_]\w*)\s+for\s+([A-Za-z_]\w*)\s*\{")
+# D-045 + D-057: an inherent `impl Type {` carries the leaf's own methods; the
+# trait-only IMPL_RE above never counted them, so `--opaque` read Arena as 1
+# while its header carried 5 entries.  The pattern is deliberately the plain
+# form: the opaque leaves are not generic, and a generic inherent impl is
+# counted by the same line once the name matches.
+INHERENT_IMPL_RE = re.compile(r"^impl\s+([A-Za-z_]\w*)\s*\{")
 FIELD_RE = re.compile(r"^\s{4}[^/;{}][^;{}]*;\s*$")
 
 
@@ -288,6 +294,39 @@ def impl_methods(unit, type_name):
                     k += 1
                 if k < len(body) and body[k].strip() == "{":
                     total += 1
+            depth += text.count("{") - text.count("}")
+            j += 1
+    return total
+
+
+def inherent_pub_methods(unit, type_name):
+    """The `pub` methods of `impl <type_name> { ... }` (D-057)."""
+    lines = unit.code.splitlines()
+    total = 0
+    for i, line in enumerate(lines):
+        m = INHERENT_IMPL_RE.match(line)
+        if not m or m.group(1) != type_name:
+            continue
+        depth = line.count("{") - line.count("}")
+        body = lines[i + 1:]
+        j = 0
+        while j < len(body) and depth > 0:
+            text = body[j]
+            if depth == 1 and re.match(
+                    r"^\s{4}pub\s+[A-Za-z_][^;{}()]*\s*\([^;{}]*\)\s*",
+                    text):
+                # The body follows on the same line (`{ return ...; }`) or on
+                # the next non-blank line.
+                tail = re.sub(r"^\s{4}pub\s+[A-Za-z_][^;{}()]*\s*"
+                              r"\([^;{}]*\)\s*", "", text)
+                if tail.startswith("{"):
+                    total += 1
+                elif tail == "":
+                    k = j + 1
+                    while k < len(body) and not body[k].strip():
+                        k += 1
+                    if k < len(body) and body[k].strip() == "{":
+                        total += 1
             depth += text.count("{") - text.count("}")
             j += 1
     return total
@@ -705,7 +744,8 @@ def leaf_method_count(units, leaf):
     prototype with no impl still counts: the closure is the contract callers
     depend on.
     """
-    impl = sum(impl_methods(u, leaf) for u in units)
+    impl = sum(impl_methods(u, leaf) + inherent_pub_methods(u, leaf)
+               for u in units)
     proto = 0
     for u in units:
         for trait in struct_use_traits(u, leaf):
