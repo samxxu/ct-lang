@@ -17,7 +17,8 @@
 | 公共 shim 头 | 内部宏不暴露 | 只放 Ct 侧需要的函数/opaque 类型 |
 | 普通 `.ct` / `.h.ct` | 遵循 strict 边界 | 不写 `#define`、`#include` 只允许本单元 shim |
 
-推荐把“Ct 侧依赖”收敛到 **shim 函数 + opaque 类型**；宏作为 shim 实现细节。
+STD 已复现：map recipe 直接引用裸宏会报 `a map recipe must be a single call`。
+因此推荐把“Ct 侧依赖”收敛到 **shim 函数 + opaque 类型**；宏作为 shim 实现细节。
 这不是强制 ABI，只是最容易维护的分层。
 
 ## 2 使用建议
@@ -180,7 +181,7 @@ map trait Mmap for type char * {
   - 跨边界整数用固定宽度；
   - shim 头可被 C99 单独包含；
   - 不占用 Ct 保留符号；
-  - 宏不是 ABI；Ct 侧依赖 shim 函数/opaque 类型。
+  - 宏不是 ABI；建议 Ct 侧只依赖 shim 函数/opaque 类型。
 - **不新增宏直连能力**：纯常量仍通过 shim getter/struct；不为宏改语言。
 
 一句话：
