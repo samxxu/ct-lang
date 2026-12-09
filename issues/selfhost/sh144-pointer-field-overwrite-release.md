@@ -49,7 +49,7 @@ FAIL sh144: self-assign (ct_self_assign_field): the write can read a released va
 FAIL sh144: program output differs
   (-pointer len=7 live=1 / +pointer len=7 live=2, … 11 行 live 计数)
 FAIL sh144: leaks --atExit found a leak
-  Process: 9 leaks for 368 total leaked bytes.
+  Process: 12 leaks for 544 total leaked bytes.
   ROOT LEAK: <malloc in ct_Vec_J_push>
   ROOT LEAK: <malloc in ct_str_alloc>
 ok   sh144: regression: whole-value local rebind still uses _ct_sold (8 holds)
