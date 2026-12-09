@@ -1,0 +1,93 @@
+# LANG-60 · 静态 mapping 类型可作为普通类型使用
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | language（map trait / 类型系统） |
+| 定性 | **能力缺口**：`CharStr` 是 map trait，无布局，不能声明变量 |
+| 严重度 | P2（类型化写法/API 易用性） |
+| 锚点 | `ct v1.5.0`，2026-12-09 |
+| 状态 | **open** |
+| 提出 | USER，2026-12-09 |
+| 窗口 | `v1.6.0` 候选（新语法，MINOR） |
+| owner | ARCH（类型语义）；DEV（parser/checker）；REV（复核） |
+
+## 1 现象
+
+```ct
+CharStr cs = "some char";
+```
+
+当前 `CharStr` 是 `lib/core/CharStr.m.ct` 的：
+
+```ct
+pub trait CharStr { ... }
+map trait CharStr for type char * { ... }
+```
+
+它是静态映射 trait，不是类型；不能当变量类型用。
+
+## 2 期望
+
+允许把 **static mapping host type** 当普通类型声明：
+
+```ct
+CharStr cs = "some char";   // 透明映射为 char *cs
+cs.len();                   // 方法仍走 CharStr map
+```
+
+- 透明映射，不新增运行时布局；
+- C ABI 仍看到 `char *`；
+- 现有 `char *` 写法不回归；
+- 方法查找仍走 `map trait CharStr`。
+
+## 3 设计选项
+
+### A. 透明宿主别名（推荐）
+
+```ct
+map type CharStr for char *;   // 或等价声明
+```
+
+- `CharStr` 是 `char *` 的完全透明别名；
+- 可声明、赋值、传参、返回；
+- 方法由 map trait 提供；
+- 不改生成 C / ABI；
+- 需要解决 trait 与 type 同名冲突。
+
+### B. 名义类型（不推荐首版）
+
+```ct
+pub struct CharStr { const char *p; }
+```
+
+- 强类型、不可隐式转 `char *`；
+- 需要转换、字面量、ABI、生命周期规则；
+- 会改变 C ABI，成本高。
+
+首版建议 A；B 另议。
+
+## 4 语义要求
+
+- `CharStr cs = "some char"` 等价于 `char *cs = "some char"`；
+- `CharStr` 可作参数/返回/字段/局部变量；
+- 与 `char *` 可互操作（至少赋值/传参）；
+- 不拥有内存；生命周期与 `char *` 一致；
+- 方法解析优先 `CharStr` map，不产生 vtable/iface；
+- 与 `Str`/`String` 的转换保持显式，不自动深拷贝；
+- 与 `type` 别名、trait 同名冲突要有固定诊断。
+
+## 5 验收
+
+- `CharStr cs = "some char"; cs.len()` 通过；
+- `char *p = cs;` 或显式转换规则明确；
+- `void f(CharStr s)` 可调用；
+- 现有 `char *` 代码不变；
+- 生成 C 仍为 `char *`，ABI 不变；
+- 与 `type` 别名/trait 冲突负例。
+
+## 6 不做
+
+- 不把 map trait 变成 iface/vtable；
+- 不自动复制字符串；
+- 不改 `Str`/`String` 所有权；
+- 不在 1.5.x patch 中加语法。
