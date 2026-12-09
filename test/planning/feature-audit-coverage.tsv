@@ -1,0 +1,56 @@
+# A1: F-ID -> existing fixture mapping (2026-12-10)
+# status: candidate = path exists, not executed by A1; missing = no clear fixture; n/a = internal/compat
+fid	feature	fixture	negative	status	note
+F-01	paths 两档写法	examples/13_builder_chain	—	candidate	链式构建器示例
+F-02	trait/impl/use/默认方法	test/ast/24_trait_voidptr	test/ast/23_impl_unused	candidate	类型所有权另有 type_level
+F-03	memory own/Drop/defer/borrow	test/ast/247_own_try	test/modules/leak	candidate	泄漏门禁另有 p82
+F-04	ref/out 参数与切片	examples/50_ref_out	—	candidate	
+F-05	String/Str	test/ast/230_str_embedded_nul	test/ast/p106_str_escape.sh	candidate	
+F-06	namespace/import/pub	test/modules/alias	test/modules/alias_missing	candidate	
+F-07	map trait/shim	test/modules/map_unit_shim	test/modules/map_unwritable	candidate	
+F-08	#ct-raw 透传	test/ast/65_raw	test/ast/p65_raw_extern.sh	candidate	
+F-09	泛型函数/约束	test/ast/123_generic_identity	test/ast/129_generic_tparam_value_false_positive	candidate	
+F-10	泛型 struct/嵌套 impl	test/ast/138_generic_struct	test/modules/dup_impl	candidate	
+F-11	Vec/Map/foreach	test/ast/142_vec_api	test/ast/192_empty_handles	candidate	
+F-12	泛型 trait	test/ast/219_generic_trait	test/modules/errors/bound_trait_invisible	candidate	
+F-13	Option/Result	test/ast/215_option_basic	—	candidate	Result 见 216
+F-14	Box/new	test/ast/p81_box	test/ast/245_own_factory	candidate	
+F-15	ADT/match	test/ast/290_adt_match	test/ast/p84_errors.sh	candidate	
+F-16	C ABI --lib	test/ast/lib_contract.sh	test/modules/errors/p39_export_byvalue	candidate	
+F-17	atomic	test/ast/p41_atomic_types	test/ast/p41_errors.sh	candidate	
+F-18	impl 方法级 pub	test/ast/p42_pub.sh	—	candidate	
+F-19	errdefer/return err	test/ast/234_err_return_contract	test/ast/p40_errdefer_scope.sh	candidate	
+F-20	后缀 ?	test/ast/235_result_try	test/ast/p44_try_errors.sh	candidate	
+F-21	静态方法 Type::name	test/ast/330_static_colon	test/ast/errors/static_dot_nongeneric.ct	candidate	
+F-22	type class / mapping host	test/ast/p160_charstr.sh	—	candidate	LANG-60 新夹具
+F-23	import ... as	test/modules/alias	test/modules/alias_dup	candidate	另有 p160_alias.sh
+F-24	类型别名 type	test/ast/67_type_alias	—	candidate	
+F-25	闭包/=>/函子糖	test/ast/70_closure_basic	test/ast/p75_closure_neg.sh	candidate	
+F-26	?. / ?[	test/ast/p53_optional.sh	—	candidate	
+F-27	expr$name	test/ast/190_chain_access	—	candidate	另有 lang39_trailing_dollar_struct.sh
+F-28	into 接收者块	test/ast/148_into_ptr	—	candidate	
+F-29	loop(n) / loop(a..b)	test/ast/92_loop_basic	test/ast/94_loop_zero_negative	candidate	range 另见 102
+F-30	foreach	test/ast/132_foreach_array_values	—	candidate	Vec/Map 见 140/141
+F-31	链式构建器	test/ast/190_chain_access	—	candidate	两档路径见 F-01
+F-32	类型契约一致性	test/ast/p45_contract.sh	—	candidate	
+F-33	自定义类型下标	test/ast/24x_custom_index_read	test/ast/p52_subscript.sh	candidate	
+F-34	ct check --types	examples/57_check_types	—	candidate	
+F-35	switch/do-while	test/ast/28_switch	—	candidate	do-while 见 29
+F-36	goto/标签	test/ast/32_goto	—	candidate	
+F-37	union/位域/匿名成员	test/ast/31_union	—	candidate	另见 33/34
+F-38	static 局部/复合字面量	test/ast/35_static_local	—	candidate	另见 36
+F-39	变参/函数指针	test/ast/21_fnptr	—	candidate	另见 38/47
+F-40	attribute/inline asm	test/ast/54_attribute	—	candidate	raw 见 65
+F-41	_Static_assert/alignof/_Generic	test/ast/42_static_assert	—	candidate	另见 53
+F-42	头文件类型/顺序	test/ast/50_header_type	—	candidate	另见 56
+F-43	数组/范围/位宽表达式	test/ast/109_range_init_basic	test/ast/113_range_init_negative_bounds	candidate	C 兼容组
+F-44	字段级可见性	—	—	missing	未找到明确夹具
+F-45	libc I/O 内置补头	test/modules/map_stdout_build	test/modules/map_unwritable	candidate	
+F-46	leaks/直接环	test/modules/leak	test/ast/p82_errors.sh	candidate	
+F-47	绑定点转换	test/ast/296_binding_conv_as	—	candidate	另见 297/298
+F-48	print/println/printf	test/ast/lang30_print	—	candidate	
+F-49	常量键折叠	test/ast/320_const_key_fold	—	candidate	链/地址见 321/322
+F-50	接口值下标	test/ast/181_iface_vec	test/ast/p52_subscript.sh	candidate	
+F-51	解析器/检查器/发射器内部切片	—	—	n/a	实现内部，无用户语法
+F-52	外部 C 符号识别	test/ast/p77_external.sh	—	candidate	
+F-53	数组 range 初值	test/ast/109_range_init_basic	test/ast/113_range_init_negative_bounds	candidate	
