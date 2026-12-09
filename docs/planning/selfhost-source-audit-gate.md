@@ -6,6 +6,7 @@
 | 目标 | 阻止“Ct 外壳、C 风格”的新代码；存量只降不升；优先使用 Ct 已有语言特性 |
 | 挂靠 | G1（`g1-source-audit`），不新增门禁编号 |
 | 现有基础 | `free_fn_check` + `type_level_check` 已在 G1 |
+| 特性对照 | [特性审计覆盖矩阵](../reviews/2026-12-10-source-audit-feature-coverage.md)：多数 Ct 特性尚无审计项 |
 | 当前基线 | 79 行为类型 / 0 type-level 债；1425 legacy 自由函数；147 `g_*`；793 malloc/free；309 goto；105 switch |
 
 ## 1 为什么现有门禁不够
@@ -67,6 +68,13 @@ path<TAB>function<TAB>category<TAB>reason
 - 是否有“空壳对象/上帝函数”。
 
 不要求每个 unit 用所有特性；只判断“该用的地方是否用了”。
+
+### D. feature_usage 报告与等价警告（补充）
+
+- 按 unit 统计 Ct 正向特性使用：trait/impl、`::`、ADT/match、`own`/Drop、defer/errdefer/`?`、generic/typeclass、closure、map/shim、`?.`/`$`/`into`/`loop`/`foreach`、String/Str/Vec/Map/Box；
+- 先报告、不硬红，用于人工复核与趋势；
+- 新增 C 风格等价 warning：tag+switch/if、goto、malloc/free、`void*`+fnptr、手动错误码、`char*`+len、手写下标循环、手写判空；
+- 稳定后再逐项评估升硬门禁。
 
 ## 3 新增代码的硬规则
 
