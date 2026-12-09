@@ -588,9 +588,9 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_field(void *self,
     int inst;
     int nins;
     struct symbols_StructInst * ins;
-    if ((((((*ct_ast_arena_node(_self->e->wire.arena, recv)).kind == N_MCALL) && ((*ct_ast_arena_node(_self->e->wire.arena, recv)).aux == 9)) && (strcmp((*ct_ast_arena_node(_self->e->wire.arena, recv)).text2, "get") == 0)) && (strncmp((*ct_ast_arena_node(_self->e->wire.arena, recv)).text, "struct Map_", 11) == 0)))     {
+    if (((((ct_ast_Arena_node(_self->e->wire.arena, recv)->kind == N_MCALL) && (ct_ast_Arena_node(_self->e->wire.arena, recv)->aux == 9)) && (strcmp(ct_ast_Arena_node(_self->e->wire.arena, recv)->text2, "get") == 0)) && (strncmp(ct_ast_Arena_node(_self->e->wire.arena, recv)->text, "struct Map_", 11) == 0)))     {
         struct symbols_AdtTable * _ct_tmp45 = ct_symbols_sym_adt(_self->e->wire.sym);
-        inst = _ct_tmp45->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp45->regs->inst, ((*ct_ast_arena_node(_self->e->wire.arena, recv)).text + 7));
+        inst = _ct_tmp45->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp45->regs->inst, (ct_ast_Arena_node(_self->e->wire.arena, recv)->text + 7));
         struct symbols_AdtTable * _ct_tmp46 = ct_symbols_sym_adt(_self->e->wire.sym);
         ins = _ct_tmp46->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp46->regs->inst, (&nins));
         if ((((((inst >= 0) && ins) && (inst < nins)) && (ins[inst].nargs == 2)) && (strchr(ins[inst].ctype[1], '*') != 0)))         {
@@ -652,16 +652,16 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_field(void *self,
     if (m < 0)     {
         return (-1);
     }
-    (*ct_ast_arena_node(_self->e->wire.arena, m)).a = recv;
-    (*ct_ast_arena_node(_self->e->wire.arena, m)).aux = 1;
-    (*ct_ast_arena_node(_self->e->wire.arena, m)).line = srcpos.line;
-    (*ct_ast_arena_node(_self->e->wire.arena, m)).num = srcpos.col;
-    (*ct_ast_arena_node(_self->e->wire.arena, m)).text = ct_source_ct_intern(fname);
-    if ((!(*ct_ast_arena_node(_self->e->wire.arena, m)).text))     {
+    ct_ast_Arena_node(_self->e->wire.arena, m)->a = recv;
+    ct_ast_Arena_node(_self->e->wire.arena, m)->aux = 1;
+    ct_ast_Arena_node(_self->e->wire.arena, m)->line = srcpos.line;
+    ct_ast_Arena_node(_self->e->wire.arena, m)->num = srcpos.col;
+    ct_ast_Arena_node(_self->e->wire.arena, m)->text = ct_source_ct_intern(fname);
+    if ((!ct_ast_Arena_node(_self->e->wire.arena, m)->text))     {
         return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    (*ct_ast_arena_node(_self->e->wire.arena, m)).text2 = fty;
-    (*ct_ast_arena_node(_self->e->wire.arena, m)).text4 = rty;
+    ct_ast_Arena_node(_self->e->wire.arena, m)->text2 = fty;
+    ct_ast_Arena_node(_self->e->wire.arena, m)->text4 = rty;
     return m;
 }
 
@@ -701,11 +701,11 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_subscript(void *s
     if (m < 0)     {
         return (-1);
     }
-    (*ct_ast_arena_node(_self->e->wire.arena, m)).a = recv;
-    (*ct_ast_arena_node(_self->e->wire.arena, m)).b = idx;
-    (*ct_ast_arena_node(_self->e->wire.arena, m)).line = srcpos.line;
-    (*ct_ast_arena_node(_self->e->wire.arena, m)).num = srcpos.col;
-    (*ct_ast_arena_node(_self->e->wire.arena, m)).text4 = rty;
+    ct_ast_Arena_node(_self->e->wire.arena, m)->a = recv;
+    ct_ast_Arena_node(_self->e->wire.arena, m)->b = idx;
+    ct_ast_Arena_node(_self->e->wire.arena, m)->line = srcpos.line;
+    ct_ast_Arena_node(_self->e->wire.arena, m)->num = srcpos.col;
+    ct_ast_Arena_node(_self->e->wire.arena, m)->text4 = rty;
     if (((strncmp(base, "struct Map_", 11) == 0) && ((inst = ct_symbols_sym_adt(_self->e->wire.sym)->regs->inst.__symbols_instops_vptr->ct_inst_find(&ct_symbols_sym_adt(_self->e->wire.sym)->regs->inst, (base + 7))) >= 0)))     {
         struct symbols_AdtTable * _ct_tmp47 = ct_symbols_sym_adt(_self->e->wire.sym);
         ins = _ct_tmp47->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp47->regs->inst, (&nins));
@@ -716,19 +716,19 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_subscript(void *s
         if ((!rty2))         {
             return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
         }
-        (*ct_ast_arena_node(_self->e->wire.arena, m)).aux = 3;
-        (*ct_ast_arena_node(_self->e->wire.arena, m)).text = ct_source_ct_intern((base + 7));
-        if ((!(*ct_ast_arena_node(_self->e->wire.arena, m)).text))         {
+        ct_ast_Arena_node(_self->e->wire.arena, m)->aux = 3;
+        ct_ast_Arena_node(_self->e->wire.arena, m)->text = ct_source_ct_intern((base + 7));
+        if ((!ct_ast_Arena_node(_self->e->wire.arena, m)->text))         {
             return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
         }
-        (*ct_ast_arena_node(_self->e->wire.arena, m)).text2 = rty2;
+        ct_ast_Arena_node(_self->e->wire.arena, m)->text2 = rty2;
         return m;
     }
     if (_self->e->slices.optional->__grammar_exproptional_vptr->opt_result_ok(_self->e->slices.optional, base, 1, srcpos) != 0)     {
         return (-1);
     }
-    (*ct_ast_arena_node(_self->e->wire.arena, m)).aux = 2;
-    (*ct_ast_arena_node(_self->e->wire.arena, m)).text2 = base;
+    ct_ast_Arena_node(_self->e->wire.arena, m)->aux = 2;
+    ct_ast_Arena_node(_self->e->wire.arena, m)->text2 = base;
     return m;
 }
 
@@ -736,10 +736,10 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_subscript(void *s
 static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_lvalue_check(void *self, int n, struct source_Pos srcpos) {
     struct grammar_ct_ExprOptional *_self = self;
     int at = n;
-    while (((at >= 0) && (((*ct_ast_arena_node(_self->e->wire.arena, at)).kind == N_MEMBER) || ((*ct_ast_arena_node(_self->e->wire.arena, at)).kind == N_ARROW))))     {
-        at = (*ct_ast_arena_node(_self->e->wire.arena, at)).a;
+    while (((at >= 0) && ((ct_ast_Arena_node(_self->e->wire.arena, at)->kind == N_MEMBER) || (ct_ast_Arena_node(_self->e->wire.arena, at)->kind == N_ARROW))))     {
+        at = ct_ast_Arena_node(_self->e->wire.arena, at)->a;
     }
-    if (((at < 0) || ((*ct_ast_arena_node(_self->e->wire.arena, at)).kind != N_OPT)))     {
+    if (((at < 0) || (ct_ast_Arena_node(_self->e->wire.arena, at)->kind != N_OPT)))     {
         return 0;
     }
     return ct_diag_ct_sem_error(srcpos, "optional chain/subscript is not an lvalue; it cannot be assigned or address-taken", ct_grammar_ps_path());

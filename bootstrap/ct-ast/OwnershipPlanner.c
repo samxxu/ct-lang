@@ -1740,11 +1740,11 @@ int ct_semantics_own_decide(struct semantics_OwnershipPlanner * op, int node, in
         return 0;
     }
     srk = ((ct_semantics_sb_value_type_owns(self, (*self->cur_ret)) && ct_semantics_sb_life_prefix_text(self, (*self->cur_ret))) ? 1 : 0);
-    smove = (srk ? ct_semantics_sb_ret_move(self, (*ct_ast_arena_node(self->arena, node)).a) : (-1));
+    smove = (srk ? ct_semantics_sb_ret_move(self, ct_ast_Arena_node(self->arena, node)->a) : (-1));
     if (((smove >= 0) && (!ct_sb_live_at(smove)->own)))     {
         smove = (-1);
     }
-    sretain = (((srk && ((*ct_ast_arena_node(self->arena, node)).a >= 0)) && (smove < 0)) && ((((*ct_ast_arena_node(self->arena, node)).sflags & 2) != 0) || (!ct_semantics_sb_rhs_fresh(self, (*ct_ast_arena_node(self->arena, node)).a))));
+    sretain = (((srk && (ct_ast_Arena_node(self->arena, node)->a >= 0)) && (smove < 0)) && (((ct_ast_Arena_node(self->arena, node)->sflags & 2) != 0) || (!ct_semantics_sb_rhs_fresh(self, ct_ast_Arena_node(self->arena, node)->a))));
     if ((sretain && ((ct_semantics_sb_container_view("get") || ct_semantics_sb_container_view("entry")) || ct_semantics_sb_container_view("pop"))))     {
         sretain = 0;
     }
@@ -1985,12 +1985,12 @@ static __attribute__((unused)) int ct_sb_expr_is_zero(struct semantics_ct_OwnHos
     if (e < 0)     {
         return 0;
     }
-    k = (*ct_ast_arena_node(self->arena, e)).kind;
+    k = ct_ast_Arena_node(self->arena, e)->kind;
     if (k == N_NUM)     {
-        return ((*ct_ast_arena_node(self->arena, e)).num == 0);
+        return (ct_ast_Arena_node(self->arena, e)->num == 0);
     }
     if (k == N_CAST)     {
-        return ct_sb_expr_is_zero(self, (*ct_ast_arena_node(self->arena, e)).a);
+        return ct_sb_expr_is_zero(self, ct_ast_Arena_node(self->arena, e)->a);
     }
     if (k == N_RAW)     {
         const char * t = ct_semantics_sb_raw_text(self, e);
@@ -2032,48 +2032,48 @@ int ct_semantics_sb_assign(struct semantics_ct_OwnHost * self, int n, int ind) {
     int param_own;
     int ai;
     const char * pfx;
-    if ((((*ct_ast_arena_node(self->arena, n)).kind != N_ASSIGN) || ((*ct_ast_arena_node(self->arena, n)).aux != 0)))     {
+    if (((ct_ast_Arena_node(self->arena, n)->kind != N_ASSIGN) || (ct_ast_Arena_node(self->arena, n)->aux != 0)))     {
         return 0;
     }
-    lhs = (*ct_ast_arena_node(self->arena, n)).a;
-    rhs = (*ct_ast_arena_node(self->arena, n)).b;
+    lhs = ct_ast_Arena_node(self->arena, n)->a;
+    rhs = ct_ast_Arena_node(self->arena, n)->b;
     if (((lhs < 0) || (rhs < 0)))     {
         return 0;
     }
-    if ((((((((*ct_ast_arena_node(self->arena, lhs)).kind == N_MEMBER) && ((*ct_ast_arena_node(self->arena, lhs)).a >= 0)) && ((*ct_ast_arena_node(self->arena, (*ct_ast_arena_node(self->arena, lhs)).a)).kind == N_VAR)) && (*ct_ast_arena_node(self->arena, lhs)).text2) && ((strcmp((*ct_ast_arena_node(self->arena, lhs)).text2, "h") == 0) || (strcmp((*ct_ast_arena_node(self->arena, lhs)).text2, "ptr") == 0))) && (!ct_sb_expr_is_zero(self, rhs))))     {
-        ct_semantics_sb_autodrop_clear_name(self, (*ct_ast_arena_node(self->arena, (*ct_ast_arena_node(self->arena, lhs)).a)).text2);
+    if (((((((ct_ast_Arena_node(self->arena, lhs)->kind == N_MEMBER) && (ct_ast_Arena_node(self->arena, lhs)->a >= 0)) && (ct_ast_Arena_node(self->arena, ct_ast_Arena_node(self->arena, lhs)->a)->kind == N_VAR)) && ct_ast_Arena_node(self->arena, lhs)->text2) && ((strcmp(ct_ast_Arena_node(self->arena, lhs)->text2, "h") == 0) || (strcmp(ct_ast_Arena_node(self->arena, lhs)->text2, "ptr") == 0))) && (!ct_sb_expr_is_zero(self, rhs))))     {
+        ct_semantics_sb_autodrop_clear_name(self, ct_ast_Arena_node(self->arena, ct_ast_Arena_node(self->arena, lhs)->a)->text2);
     }
-    if ((*ct_ast_arena_node(self->arena, lhs)).kind == N_VAR)     {
-        ct_semantics_sb_autodrop_clear_name(self, (*ct_ast_arena_node(self->arena, lhs)).text2);
+    if (ct_ast_Arena_node(self->arena, lhs)->kind == N_VAR)     {
+        ct_semantics_sb_autodrop_clear_name(self, ct_ast_Arena_node(self->arena, lhs)->text2);
     }
-    if ((*ct_ast_arena_node(self->arena, rhs)).kind == N_VAR)     {
-        ct_semantics_sb_autodrop_clear_name(self, (*ct_ast_arena_node(self->arena, rhs)).text2);
+    if (ct_ast_Arena_node(self->arena, rhs)->kind == N_VAR)     {
+        ct_semantics_sb_autodrop_clear_name(self, ct_ast_Arena_node(self->arena, rhs)->text2);
     }
     else     {
-        if (((((*ct_ast_arena_node(self->arena, rhs)).kind == N_ADDR) && ((*ct_ast_arena_node(self->arena, rhs)).a >= 0)) && ((*ct_ast_arena_node(self->arena, (*ct_ast_arena_node(self->arena, rhs)).a)).kind == N_VAR)))         {
-            ct_semantics_sb_autodrop_clear_name(self, (*ct_ast_arena_node(self->arena, (*ct_ast_arena_node(self->arena, rhs)).a)).text2);
+        if ((((ct_ast_Arena_node(self->arena, rhs)->kind == N_ADDR) && (ct_ast_Arena_node(self->arena, rhs)->a >= 0)) && (ct_ast_Arena_node(self->arena, ct_ast_Arena_node(self->arena, rhs)->a)->kind == N_VAR)))         {
+            ct_semantics_sb_autodrop_clear_name(self, ct_ast_Arena_node(self->arena, ct_ast_Arena_node(self->arena, rhs)->a)->text2);
         }
         else         {
             const char * lt = ct_semantics_sb_expr_type_text(self, lhs);
             const char * rt = ct_semantics_sb_expr_type_text(self, rhs);
             int view = ((rt && (!ct_sb_scalar_text(rt))) && self->view_ret(rt));
             int tracked = (lt && ct_semantics_sb_value_autodrop_type(self, lt));
-            if (((view || tracked) || ((*ct_ast_arena_node(self->arena, rhs)).kind == N_CLOSURE)))             {
+            if (((view || tracked) || (ct_ast_Arena_node(self->arena, rhs)->kind == N_CLOSURE)))             {
                 ct_semantics_sb_autodrop_mark_expr(self, rhs);
             }
         }
     }
-    k = (*ct_ast_arena_node(self->arena, lhs)).kind;
+    k = ct_ast_Arena_node(self->arena, lhs)->kind;
     if (((((((k != N_VAR) && (k != N_MEMBER)) && (k != N_ARROW)) && (k != N_INDEX)) && (k != N_DEREF)) && (k != N_SLICE_INDEX)))     {
         return 0;
     }
     ct_own_state()->hitparam = 0;
     t = ct_semantics_sb_expr_type_text(self, lhs);
     if ((!t))     {
-        if ((!((k == N_VAR) && (*ct_ast_arena_node(self->arena, n)).text[0])))         {
+        if ((!((k == N_VAR) && ct_ast_Arena_node(self->arena, n)->text[0])))         {
             return 0;
         }
-        t = (*ct_ast_arena_node(self->arena, n)).text;
+        t = ct_ast_Arena_node(self->arena, n)->text;
     }
     kind = ct_symbols_ct_is_string_value_type(t);
     if ((!kind))     {
@@ -2100,9 +2100,9 @@ int ct_semantics_sb_assign(struct semantics_ct_OwnHost * self, int n, int ind) {
     if (self->emit_hoists(self->ctx, ind) != 0)     {
         return (-1);
     }
-    idx = ((k == N_VAR) ? ct_semantics_sb_find(self, (*ct_ast_arena_node(self->arena, lhs)).text2) : (-1));
-    param_own = ((k == N_VAR) && (((*ct_ast_arena_node(self->arena, lhs)).aux == 2) || ((*ct_ast_arena_node(self->arena, lhs)).aux == 3)));
-    borrowed = (((*ct_ast_arena_node(self->arena, n)).sflags & 2) ? 1 : 0);
+    idx = ((k == N_VAR) ? ct_semantics_sb_find(self, ct_ast_Arena_node(self->arena, lhs)->text2) : (-1));
+    param_own = ((k == N_VAR) && ((ct_ast_Arena_node(self->arena, lhs)->aux == 2) || (ct_ast_Arena_node(self->arena, lhs)->aux == 3)));
+    borrowed = ((ct_ast_Arena_node(self->arena, n)->sflags & 2) ? 1 : 0);
     if (k != N_VAR)     {
         wrap = (borrowed || ct_semantics_sb_is_place(self, rhs));
     }
@@ -2127,8 +2127,8 @@ int ct_semantics_sb_assign(struct semantics_ct_OwnHost * self, int n, int ind) {
         }
     }
     if (((!borrowed) && ((k == N_ARROW) || (k == N_DEREF))))     {
-        int pb = (*ct_ast_arena_node(self->arena, lhs)).a;
-        if (((pb >= 0) && ((*ct_ast_arena_node(self->arena, pb)).kind == N_VAR)))         {
+        int pb = ct_ast_Arena_node(self->arena, lhs)->a;
+        if (((pb >= 0) && (ct_ast_Arena_node(self->arena, pb)->kind == N_VAR)))         {
             release_old = 1;
         }
     }
@@ -2236,53 +2236,53 @@ int ct_semantics_sb_decl(struct semantics_ct_OwnHost * self, int n, int ind) {
     int pay;
     int cont;
     int cborrow;
-    if ((*ct_ast_arena_node(self->arena, n)).kind != N_DECL)     {
+    if (ct_ast_Arena_node(self->arena, n)->kind != N_DECL)     {
         return 0;
     }
     if (ct_semantics_sb_struct_decl_check(self, n) != 0)     {
         return (-1);
     }
-    tp = (*ct_ast_arena_node(self->arena, n)).text;
+    tp = ct_ast_Arena_node(self->arena, n)->text;
     kind = ct_symbols_ct_is_string_value_type(tp);
     struct symbols_AdtTable * w11_adt_315 = ct_symbols_sym_adt(self->sym);
     adt = (((!strchr(tp, '*')) && (w11_adt_315->__symbols_structops_vptr->adt_from_type(w11_adt_315, tp) >= 0)) && ct_semantics_adt_owns(self, w11_adt_315->__symbols_structops_vptr->adt_from_type(w11_adt_315, tp), 0));
-    bind = (((*ct_ast_arena_node(self->arena, n)).aux == 3) && (ct_semantics_sb_life_prefix_text(self, tp) != 0));
+    bind = ((ct_ast_Arena_node(self->arena, n)->aux == 3) && (ct_semantics_sb_life_prefix_text(self, tp) != 0));
     pay = (ct_semantics_sb_payload_autodrop_type(self, tp) != 0);
     cont = (((!pay) && (!(*self->ginst)[0])) && (ct_semantics_sb_container_autodrop_type(self, tp) != 0));
     cborrow = 0;
     if (cont)     {
         struct symbols_ParseCtx * w11_ctx_363 = ct_symbols_sym_ctx(self->sym);
-        int vi = w11_ctx_363->__symbols_declops_vptr->find_var(w11_ctx_363, (*ct_ast_arena_node(self->arena, n)).text2);
+        int vi = w11_ctx_363->__symbols_declops_vptr->find_var(w11_ctx_363, ct_ast_Arena_node(self->arena, n)->text2);
         struct symbols_Scope * w11_scope_364 = ct_symbols_sym_scope(self->sym);
-        cborrow = ((((*ct_ast_arena_node(self->arena, n)).sflags & 2) != 0) || ((vi >= 0) && w11_scope_364->__symbols_scopecoreops_vptr->var_at(w11_scope_364, vi)->cview));
+        cborrow = (((ct_ast_Arena_node(self->arena, n)->sflags & 2) != 0) || ((vi >= 0) && w11_scope_364->__symbols_scopecoreops_vptr->var_at(w11_scope_364, vi)->cview));
     }
-    if ((((*ct_ast_arena_node(self->arena, n)).aux == 1) && ((*ct_ast_arena_node(self->arena, n)).text3[0] == 0)))     {
+    if (((ct_ast_Arena_node(self->arena, n)->aux == 1) && (ct_ast_Arena_node(self->arena, n)->text3[0] == 0)))     {
         int before = ct_sb_local_len();
-        ct_semantics_sb_lpush(self, (*ct_ast_arena_node(self->arena, n)).text2, tp);
+        ct_semantics_sb_lpush(self, ct_ast_Arena_node(self->arena, n)->text2, tp);
         if (ct_sb_local_len() > before)         {
             ct_sb_local_at((ct_sb_local_len() - 1))->is_static = 1;
         }
     }
-    if ((((*ct_ast_arena_node(self->arena, n)).text3[0] || ((*ct_ast_arena_node(self->arena, n)).aux == 1)) || ((*ct_ast_arena_node(self->arena, n)).aux == 2)))     {
+    if (((ct_ast_Arena_node(self->arena, n)->text3[0] || (ct_ast_Arena_node(self->arena, n)->aux == 1)) || (ct_ast_Arena_node(self->arena, n)->aux == 2)))     {
         return 0;
     }
-    init = (*ct_ast_arena_node(self->arena, n)).a;
+    init = ct_ast_Arena_node(self->arena, n)->a;
     if ((((((!kind) && (!adt)) && (!bind)) && (!pay)) && (!cont)))     {
-        ct_semantics_sb_lpush(self, (*ct_ast_arena_node(self->arena, n)).text2, tp);
+        ct_semantics_sb_lpush(self, ct_ast_Arena_node(self->arena, n)->text2, tp);
         ct_semantics_sb_mark_aggregate(self, n);
         return 0;
     }
     if ((pay && (!bind)))     {
         if (init >= 0)         {
-            int ik = (*ct_ast_arena_node(self->arena, init)).kind;
+            int ik = ct_ast_Arena_node(self->arena, init)->kind;
             if (ik == N_VAR)             {
-                ct_semantics_sb_autodrop_clear_name(self, (*ct_ast_arena_node(self->arena, init)).text2);
-                ct_semantics_sb_lpush(self, (*ct_ast_arena_node(self->arena, n)).text2, tp);
+                ct_semantics_sb_autodrop_clear_name(self, ct_ast_Arena_node(self->arena, init)->text2);
+                ct_semantics_sb_lpush(self, ct_ast_Arena_node(self->arena, n)->text2, tp);
                 ct_semantics_sb_mark_aggregate(self, n);
                 return 0;
             }
             if (((((ik == N_RAW) || (ik == N_INIT_BRACE)) || (ik == N_INIT_MBRACE)) && (!ct_sb_raw_zero_init(self, init))))             {
-                ct_semantics_sb_lpush(self, (*ct_ast_arena_node(self->arena, n)).text2, tp);
+                ct_semantics_sb_lpush(self, ct_ast_Arena_node(self->arena, n)->text2, tp);
                 ct_semantics_sb_mark_aggregate(self, n);
                 return 0;
             }
@@ -2295,14 +2295,14 @@ int ct_semantics_sb_decl(struct semantics_ct_OwnHost * self, int n, int ind) {
         }
         else         {
             if (init >= 0)             {
-                int ik = (*ct_ast_arena_node(self->arena, init)).kind;
+                int ik = ct_ast_Arena_node(self->arena, init)->kind;
                 if (ik == N_VAR)                 {
-                    ct_semantics_sb_autodrop_clear_name(self, (*ct_ast_arena_node(self->arena, init)).text2);
+                    ct_semantics_sb_autodrop_clear_name(self, ct_ast_Arena_node(self->arena, init)->text2);
                     delegate = 1;
                 }
                 else                 {
-                    if ((((((ik == N_MCALL) && (*ct_ast_arena_node(self->arena, init)).text2) && ((((strcmp((*ct_ast_arena_node(self->arena, init)).text2, "unwrap") == 0) || (strcmp((*ct_ast_arena_node(self->arena, init)).text2, "unwrap_or") == 0)) || (strcmp((*ct_ast_arena_node(self->arena, init)).text2, "unwrap_err") == 0)) || (strcmp((*ct_ast_arena_node(self->arena, init)).text2, "unwrap_err_or") == 0))) && ((*ct_ast_arena_node(self->arena, init)).a >= 0)) && ((*ct_ast_arena_node(self->arena, (*ct_ast_arena_node(self->arena, init)).a)).kind == N_VAR)))                     {
-                        ct_semantics_sb_autodrop_clear_name(self, (*ct_ast_arena_node(self->arena, (*ct_ast_arena_node(self->arena, init)).a)).text2);
+                    if ((((((ik == N_MCALL) && ct_ast_Arena_node(self->arena, init)->text2) && ((((strcmp(ct_ast_Arena_node(self->arena, init)->text2, "unwrap") == 0) || (strcmp(ct_ast_Arena_node(self->arena, init)->text2, "unwrap_or") == 0)) || (strcmp(ct_ast_Arena_node(self->arena, init)->text2, "unwrap_err") == 0)) || (strcmp(ct_ast_Arena_node(self->arena, init)->text2, "unwrap_err_or") == 0))) && (ct_ast_Arena_node(self->arena, init)->a >= 0)) && (ct_ast_Arena_node(self->arena, ct_ast_Arena_node(self->arena, init)->a)->kind == N_VAR)))                     {
+                        ct_semantics_sb_autodrop_clear_name(self, ct_ast_Arena_node(self->arena, ct_ast_Arena_node(self->arena, init)->a)->text2);
                         delegate = 1;
                     }
                     else                     {
@@ -2324,10 +2324,10 @@ int ct_semantics_sb_decl(struct semantics_ct_OwnHost * self, int n, int ind) {
             }
         }
         if (delegate)         {
-            ct_semantics_sb_lpush(self, (*ct_ast_arena_node(self->arena, n)).text2, tp);
+            ct_semantics_sb_lpush(self, ct_ast_Arena_node(self->arena, n)->text2, tp);
             ct_semantics_sb_mark_aggregate(self, n);
             if (((delegate == 2) && (!cborrow)))             {
-                ct_semantics_sb_push(self, (*ct_ast_arena_node(self->arena, n)).text2, tp, 1);
+                ct_semantics_sb_push(self, ct_ast_Arena_node(self->arena, n)->text2, tp, 1);
                 if (ct_sb_live_len() > 0)                 {
                     ct_sb_live_at((ct_sb_live_len() - 1))->adrop = 1;
                 }
@@ -2336,14 +2336,14 @@ int ct_semantics_sb_decl(struct semantics_ct_OwnHost * self, int n, int ind) {
         }
     }
     if (((kind && (!bind)) && (init >= 0)))     {
-        int k = (*ct_ast_arena_node(self->arena, init)).kind;
+        int k = ct_ast_Arena_node(self->arena, init)->kind;
         if ((((((k == N_INIT_RANGE) || (k == N_INIT_BRACE)) || (k == N_INIT_MBRACE)) || (k == N_RAW)) || (k == N_CLOSURE)))         {
             return 0;
         }
     }
     pfx = ct_semantics_sb_life_prefix_text(self, tp);
     if ((!pfx))     {
-        ct_semantics_sb_lpush(self, (*ct_ast_arena_node(self->arena, n)).text2, tp);
+        ct_semantics_sb_lpush(self, ct_ast_Arena_node(self->arena, n)->text2, tp);
         ct_semantics_sb_mark_aggregate(self, n);
         return 0;
     }
@@ -2354,10 +2354,10 @@ int ct_semantics_sb_decl(struct semantics_ct_OwnHost * self, int n, int ind) {
         return (-1);
     }
     self->emit_indent(self->ctx, ind);
-    if (self->emit_type_name_dims(self->ctx, tp, (*ct_ast_arena_node(self->arena, n)).text2, (*ct_ast_arena_node(self->arena, n)).text3) != 0)     {
+    if (self->emit_type_name_dims(self->ctx, tp, ct_ast_Arena_node(self->arena, n)->text2, ct_ast_Arena_node(self->arena, n)->text3) != 0)     {
         return (-1);
     }
-    if ((*ct_ast_arena_node(self->arena, n)).aux == 3)     {
+    if (ct_ast_Arena_node(self->arena, n)->aux == 3)     {
         fputs(" __attribute__((unused))", (*self->out));
     }
     borrowed = 0;
@@ -2367,9 +2367,9 @@ int ct_semantics_sb_decl(struct semantics_ct_OwnHost * self, int n, int ind) {
     else     {
         int wrap;
         int ik;
-        ik = (*ct_ast_arena_node(self->arena, init)).kind;
-        borrowed = (((*ct_ast_arena_node(self->arena, n)).sflags & 2) ? 1 : 0);
-        wrap = (bind || (((!borrowed) && (!ct_semantics_sb_rhs_fresh(self, init))) && (ct_semantics_sb_is_place(self, init) || ((ik == N_RAW) && self->text_place_p(((*ct_ast_arena_node(self->arena, init)).aux ? ct_ast_strpool_at((int)((*ct_ast_arena_node(self->arena, init)).num)) : (*ct_ast_arena_node(self->arena, init)).text))))));
+        ik = ct_ast_Arena_node(self->arena, init)->kind;
+        borrowed = ((ct_ast_Arena_node(self->arena, n)->sflags & 2) ? 1 : 0);
+        wrap = (bind || (((!borrowed) && (!ct_semantics_sb_rhs_fresh(self, init))) && (ct_semantics_sb_is_place(self, init) || ((ik == N_RAW) && self->text_place_p((ct_ast_Arena_node(self->arena, init)->aux ? ct_ast_strpool_at((int)(ct_ast_Arena_node(self->arena, init)->num)) : ct_ast_Arena_node(self->arena, init)->text))))));
         fputs(" = ", (*self->out));
         if (wrap)         {
             fprintf((*self->out), "%s_retain(&", self->export_name(pfx));
@@ -2382,8 +2382,8 @@ int ct_semantics_sb_decl(struct semantics_ct_OwnHost * self, int n, int ind) {
         }
     }
     fputs(";\n", (*self->out));
-    ct_semantics_sb_lpush(self, (*ct_ast_arena_node(self->arena, n)).text2, tp);
-    ct_semantics_sb_push(self, (*ct_ast_arena_node(self->arena, n)).text2, tp, (borrowed ? 0 : 1));
+    ct_semantics_sb_lpush(self, ct_ast_Arena_node(self->arena, n)->text2, tp);
+    ct_semantics_sb_push(self, ct_ast_Arena_node(self->arena, n)->text2, tp, (borrowed ? 0 : 1));
     if (((pay || cont) && (ct_sb_live_len() > 0)))     {
         ct_sb_live_at((ct_sb_live_len() - 1))->adrop = 1;
     }
@@ -2399,9 +2399,9 @@ const char * ct_semantics_sb_expr_type_text(struct semantics_ct_OwnHost * self, 
     if (n < 0)     {
         return (const char *)(0);
     }
-    k = (*ct_ast_arena_node(self->arena, n)).kind;
+    k = ct_ast_Arena_node(self->arena, n)->kind;
     if (k == N_VAR)     {
-        i = ct_semantics_sb_lfind(self, (*ct_ast_arena_node(self->arena, n)).text2);
+        i = ct_semantics_sb_lfind(self, ct_ast_Arena_node(self->arena, n)->text2);
         if (i >= 0)         {
             if (ct_semantics_sb_is_tparam(self, ct_sb_local_at(i)->type))             {
                 ct_own_state()->hitparam = 1;
@@ -2409,7 +2409,7 @@ const char * ct_semantics_sb_expr_type_text(struct semantics_ct_OwnHost * self, 
             return ct_semantics_sb_norm_text(self, ct_sb_local_at(i)->type);
         }
         struct symbols_ParseCtx * w11_ctx_365 = ct_symbols_sym_ctx(self->sym);
-        i = w11_ctx_365->__symbols_declops_vptr->find_var(w11_ctx_365, (*ct_ast_arena_node(self->arena, n)).text2);
+        i = w11_ctx_365->__symbols_declops_vptr->find_var(w11_ctx_365, ct_ast_Arena_node(self->arena, n)->text2);
         if (i >= 0)         {
             struct symbols_Scope * w11_scope_366 = ct_symbols_sym_scope(self->sym);
             if (ct_semantics_sb_is_tparam(self, w11_scope_366->__symbols_scopecoreops_vptr->var_at(w11_scope_366, i)->type))             {
@@ -2424,7 +2424,7 @@ const char * ct_semantics_sb_expr_type_text(struct semantics_ct_OwnHost * self, 
         int is_ptr;
         int si;
         int fi;
-        t = ct_semantics_sb_expr_type_text(self, (*ct_ast_arena_node(self->arena, n)).a);
+        t = ct_semantics_sb_expr_type_text(self, ct_ast_Arena_node(self->arena, n)->a);
         if ((!t))         {
             return (const char *)(0);
         }
@@ -2438,7 +2438,7 @@ const char * ct_semantics_sb_expr_type_text(struct semantics_ct_OwnHost * self, 
             return (const char *)(0);
         }
         for (fi = 0; fi < w11_adt_316->__symbols_structops_vptr->struct_at(w11_adt_316, si)->nfields; fi++)         {
-            if (strcmp(w11_adt_316->__symbols_structops_vptr->struct_field_at(w11_adt_316, si, fi)->name, (*ct_ast_arena_node(self->arena, n)).text2) == 0)             {
+            if (strcmp(w11_adt_316->__symbols_structops_vptr->struct_field_at(w11_adt_316, si, fi)->name, ct_ast_Arena_node(self->arena, n)->text2) == 0)             {
                 struct symbols_AdtTable * w11_adt_318 = ct_symbols_sym_adt(self->sym);
                 if (w11_adt_318->__symbols_structops_vptr->struct_field_at(w11_adt_318, si, fi)->dims[0])                 {
                     return (const char *)(0);
@@ -2462,7 +2462,7 @@ const char * ct_semantics_sb_expr_type_text(struct semantics_ct_OwnHost * self, 
                         struct symbols_StructTmpl * tps2 = _ct_tmp110->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp110->regs->tmpl, (&ntm));
                         if (((tm >= 0) && tps2))                         {
                             for (tf = 0; tf < tps2[tm].nfields; tf++)                             {
-                                if (strcmp(tps2[tm].__symbols_fieldrowops_vptr->field_at(&tps2[tm], tf)->name, (*ct_ast_arena_node(self->arena, n)).text2) == 0)                                 {
+                                if (strcmp(tps2[tm].__symbols_fieldrowops_vptr->field_at(&tps2[tm], tf)->name, ct_ast_Arena_node(self->arena, n)->text2) == 0)                                 {
                                     if (ct_semantics_sb_is_tparam(self, tps2[tm].__symbols_fieldrowops_vptr->field_at(&tps2[tm], tf)->type))                                     {
                                         ct_own_state()->hitparam = 1;
                                     }
@@ -2478,7 +2478,7 @@ const char * ct_semantics_sb_expr_type_text(struct semantics_ct_OwnHost * self, 
         return (const char *)(0);
     }
     if (k == N_DEREF)     {
-        out = ct_semantics_sb_expr_type_text(self, (*ct_ast_arena_node(self->arena, n)).a);
+        out = ct_semantics_sb_expr_type_text(self, ct_ast_Arena_node(self->arena, n)->a);
         if ((!out))         {
             return (const char *)(0);
         }
@@ -2496,7 +2496,7 @@ const char * ct_semantics_sb_expr_type_text(struct semantics_ct_OwnHost * self, 
         return ct_source_ct_intern_len(out, (int)(ln));
     }
     if (k == N_INDEX)     {
-        out = ct_semantics_sb_expr_type_text(self, (*ct_ast_arena_node(self->arena, n)).a);
+        out = ct_semantics_sb_expr_type_text(self, ct_ast_Arena_node(self->arena, n)->a);
         if ((!out))         {
             return (const char *)(0);
         }
@@ -2565,15 +2565,15 @@ int ct_semantics_sb_field_key(struct semantics_ct_OwnHost * self, int lhs, const
     if (lhs < 0)     {
         return 0;
     }
-    if ((((*ct_ast_arena_node(self->arena, lhs)).kind != N_MEMBER) && ((*ct_ast_arena_node(self->arena, lhs)).kind != N_ARROW)))     {
+    if (((ct_ast_Arena_node(self->arena, lhs)->kind != N_MEMBER) && (ct_ast_Arena_node(self->arena, lhs)->kind != N_ARROW)))     {
         return 0;
     }
-    b = (*ct_ast_arena_node(self->arena, lhs)).a;
-    if (((b < 0) || ((*ct_ast_arena_node(self->arena, b)).kind != N_VAR)))     {
+    b = ct_ast_Arena_node(self->arena, lhs)->a;
+    if (((b < 0) || (ct_ast_Arena_node(self->arena, b)->kind != N_VAR)))     {
         return 0;
     }
-    (*base) = (*ct_ast_arena_node(self->arena, b)).text2;
-    (*field) = (*ct_ast_arena_node(self->arena, lhs)).text2;
+    (*base) = ct_ast_Arena_node(self->arena, b)->text2;
+    (*field) = ct_ast_Arena_node(self->arena, lhs)->text2;
     vi = ct_semantics_sb_lfind(self, (*base));
     if (vi >= 0)     {
         (*owner) = vi;
@@ -2695,7 +2695,7 @@ int ct_semantics_sb_is_place(struct semantics_ct_OwnHost * self, int n) {
     if (n < 0)     {
         return 0;
     }
-    k = (*ct_ast_arena_node(self->arena, n)).kind;
+    k = ct_ast_Arena_node(self->arena, n)->kind;
     return ((((((k == N_VAR) || (k == N_MEMBER)) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF)) || (k == N_SLICE_INDEX));
 }
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1326 */
@@ -2897,14 +2897,14 @@ void ct_semantics_sb_autodrop_arg(struct semantics_ct_OwnHost * self, int expr) 
     if (expr < 0)     {
         return;
     }
-    k = (*ct_ast_arena_node(self->arena, expr)).kind;
+    k = ct_ast_Arena_node(self->arena, expr)->kind;
     if (k == N_VAR)     {
-        ct_semantics_sb_autodrop_clear_name(self, (*ct_ast_arena_node(self->arena, expr)).text2);
+        ct_semantics_sb_autodrop_clear_name(self, ct_ast_Arena_node(self->arena, expr)->text2);
         return;
     }
     if (k == N_ADDR)     {
-        if ((((*ct_ast_arena_node(self->arena, expr)).a >= 0) && ((*ct_ast_arena_node(self->arena, (*ct_ast_arena_node(self->arena, expr)).a)).kind == N_VAR)))         {
-            ct_semantics_sb_autodrop_clear_name(self, (*ct_ast_arena_node(self->arena, (*ct_ast_arena_node(self->arena, expr)).a)).text2);
+        if (((ct_ast_Arena_node(self->arena, expr)->a >= 0) && (ct_ast_Arena_node(self->arena, ct_ast_Arena_node(self->arena, expr)->a)->kind == N_VAR)))         {
+            ct_semantics_sb_autodrop_clear_name(self, ct_ast_Arena_node(self->arena, ct_ast_Arena_node(self->arena, expr)->a)->text2);
         }
         return;
     }
@@ -2947,18 +2947,18 @@ void ct_semantics_sb_lpush(struct semantics_ct_OwnHost * self, const char * name
 }
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1521 */
 void ct_semantics_sb_mark_aggregate(struct semantics_ct_OwnHost * self, int decl) {
-    const char * tp = (*ct_ast_arena_node(self->arena, decl)).text;
+    const char * tp = ct_ast_Arena_node(self->arena, decl)->text;
     const char * txt;
     int si;
     int fi;
     int owner;
-    if ((*ct_ast_arena_node(self->arena, decl)).a < 0)     {
+    if (ct_ast_Arena_node(self->arena, decl)->a < 0)     {
         return;
     }
-    if ((*ct_ast_arena_node(self->arena, decl)).b >= 0)     {
+    if (ct_ast_Arena_node(self->arena, decl)->b >= 0)     {
         return;
     }
-    txt = ct_semantics_sb_raw_text(self, (*ct_ast_arena_node(self->arena, decl)).a);
+    txt = ct_semantics_sb_raw_text(self, ct_ast_Arena_node(self->arena, decl)->a);
     if ((!txt))     {
         return;
     }
@@ -3104,9 +3104,9 @@ int ct_semantics_sb_push_params(struct semantics_ct_OwnHost * self, int first, i
     const char * uname;
     ct_sb_rows_clear();
     ai = 0;
-    for (p = first; p >= 0; p = (*ct_ast_arena_node(self->arena, p)).next)     {
-        const char * nm = (*ct_ast_arena_node(self->arena, p)).text2;
-        const char * ft = (*ct_ast_arena_node(self->arena, p)).text;
+    for (p = first; p >= 0; p = ct_ast_Arena_node(self->arena, p)->next)     {
+        const char * nm = ct_ast_Arena_node(self->arena, p)->text2;
+        const char * ft = ct_ast_Arena_node(self->arena, p)->text;
         if (((!nm[0]) && anon))         {
             uname = ct_source_ct_scratch_fmt("__arg%d", ai);
             nm = uname;
@@ -3117,7 +3117,7 @@ int ct_semantics_sb_push_params(struct semantics_ct_OwnHost * self, int first, i
                 ft = sub;
             }
         }
-        if ((nm[0] && ((*ct_ast_arena_node(self->arena, p)).text3[0] == 0)))         {
+        if ((nm[0] && (ct_ast_Arena_node(self->arena, p)->text3[0] == 0)))         {
             {
                 int before = ct_sb_local_len();
                 ct_semantics_sb_lpush(self, nm, ft);
@@ -3125,7 +3125,7 @@ int ct_semantics_sb_push_params(struct semantics_ct_OwnHost * self, int first, i
                     ct_sb_local_at((ct_sb_local_len() - 1))->param = 1;
                 }
             }
-            if ((((*ct_ast_arena_node(self->arena, p)).aux != 2) && ((*ct_ast_arena_node(self->arena, p)).aux != 3)))             {
+            if (((ct_ast_Arena_node(self->arena, p)->aux != 2) && (ct_ast_Arena_node(self->arena, p)->aux != 3)))             {
                 struct symbols_AdtTable * w11_adt_331 = ct_symbols_sym_adt(self->sym);
                 ai2 = (strchr(ft, '*') ? (-1) : w11_adt_331->__symbols_structops_vptr->adt_from_type(w11_adt_331, ft));
                 if (((ct_symbols_ct_is_string_value_type(ft) || ((ai2 >= 0) && ct_semantics_adt_owns(self, ai2, 0))) || (inst && ct_semantics_sb_value_autodrop_type(self, ft))))                 {
@@ -3139,13 +3139,13 @@ int ct_semantics_sb_push_params(struct semantics_ct_OwnHost * self, int first, i
 }
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1677 */
 const char * ct_semantics_sb_raw_text(struct semantics_ct_OwnHost * self, int n) {
-    if (((n < 0) || ((*ct_ast_arena_node(self->arena, n)).kind != N_RAW)))     {
+    if (((n < 0) || (ct_ast_Arena_node(self->arena, n)->kind != N_RAW)))     {
         return 0;
     }
-    if ((*ct_ast_arena_node(self->arena, n)).aux)     {
-        return ct_ast_strpool_at((int)((*ct_ast_arena_node(self->arena, n)).num));
+    if (ct_ast_Arena_node(self->arena, n)->aux)     {
+        return ct_ast_strpool_at((int)(ct_ast_Arena_node(self->arena, n)->num));
     }
-    return (*ct_ast_arena_node(self->arena, n)).text;
+    return ct_ast_Arena_node(self->arena, n)->text;
 }
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1683 */
 int ct_semantics_sb_release_from(struct semantics_ct_OwnHost * self, int base, int skip, int ind) {
@@ -3182,11 +3182,11 @@ int ct_semantics_sb_ret_mentions(struct semantics_ct_OwnHost * self, int expr, c
         return 1;
     }
     r = expr;
-    if ((*ct_ast_arena_node(self->arena, r)).kind == N_COMPOUND)     {
-        r = (*ct_ast_arena_node(self->arena, r)).a;
+    if (ct_ast_Arena_node(self->arena, r)->kind == N_COMPOUND)     {
+        r = ct_ast_Arena_node(self->arena, r)->a;
     }
-    if (((r >= 0) && ((*ct_ast_arena_node(self->arena, r)).kind == N_RAW)))     {
-        const char * txt = ct_ast_strpool_at((int)((*ct_ast_arena_node(self->arena, r)).num));
+    if (((r >= 0) && (ct_ast_Arena_node(self->arena, r)->kind == N_RAW)))     {
+        const char * txt = ct_ast_strpool_at((int)(ct_ast_Arena_node(self->arena, r)->num));
         if ((txt && self->text_has_word(txt, name)))         {
             return 1;
         }
@@ -3198,10 +3198,10 @@ int ct_semantics_sb_ret_move(struct semantics_ct_OwnHost * self, int e) {
     if (e < 0)     {
         return (-1);
     }
-    if ((*ct_ast_arena_node(self->arena, e)).kind != N_VAR)     {
+    if (ct_ast_Arena_node(self->arena, e)->kind != N_VAR)     {
         return (-1);
     }
-    return ct_semantics_sb_find(self, (*ct_ast_arena_node(self->arena, e)).text2);
+    return ct_semantics_sb_find(self, ct_ast_Arena_node(self->arena, e)->text2);
 }
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1721 */
 int ct_semantics_sb_ret_release(struct semantics_ct_OwnHost * self, int expr, int view, int skip, int ind) {
@@ -3251,7 +3251,7 @@ int ct_semantics_sb_rhs_fresh(struct semantics_ct_OwnHost * self, int n) {
     if (n < 0)     {
         return 1;
     }
-    k = (*ct_ast_arena_node(self->arena, n)).kind;
+    k = ct_ast_Arena_node(self->arena, n)->kind;
     if (((((k == N_CALL) || (k == N_MCALL)) || (k == N_STR)) || (k == N_NUM)))     {
         return 1;
     }
@@ -3264,11 +3264,11 @@ int ct_semantics_sb_rhs_fresh(struct semantics_ct_OwnHost * self, int n) {
     if (k == N_MATCH)     {
         return 1;
     }
-    if ((((k == N_BLOCK) && (*ct_ast_arena_node(self->arena, n)).text4) && (strcmp((*ct_ast_arena_node(self->arena, n)).text4, "_ct_template_format") == 0)))     {
+    if ((((k == N_BLOCK) && ct_ast_Arena_node(self->arena, n)->text4) && (strcmp(ct_ast_Arena_node(self->arena, n)->text4, "_ct_template_format") == 0)))     {
         return 1;
     }
     if (k == N_CAST)     {
-        return ct_semantics_sb_rhs_fresh(self, (*ct_ast_arena_node(self->arena, n)).a);
+        return ct_semantics_sb_rhs_fresh(self, ct_ast_Arena_node(self->arena, n)->a);
     }
     return 0;
 }
@@ -3292,15 +3292,15 @@ static __attribute__((unused)) int ct_sb_rhs_place(struct semantics_ct_OwnHost *
     if (n < 0)     {
         return 0;
     }
-    k = (*ct_ast_arena_node(self->arena, n)).kind;
+    k = ct_ast_Arena_node(self->arena, n)->kind;
     if (k == N_CAST)     {
-        return ct_sb_rhs_place(self, (*ct_ast_arena_node(self->arena, n)).a);
+        return ct_sb_rhs_place(self, ct_ast_Arena_node(self->arena, n)->a);
     }
     if (k == N_TERN)     {
-        return (ct_sb_rhs_place(self, (*ct_ast_arena_node(self->arena, n)).b) || ct_sb_rhs_place(self, (*ct_ast_arena_node(self->arena, n)).c));
+        return (ct_sb_rhs_place(self, ct_ast_Arena_node(self->arena, n)->b) || ct_sb_rhs_place(self, ct_ast_Arena_node(self->arena, n)->c));
     }
-    if (((k == N_BIN) && ((*ct_ast_arena_node(self->arena, n)).aux == B_COMMA)))     {
-        return ct_sb_rhs_place(self, (*ct_ast_arena_node(self->arena, n)).b);
+    if (((k == N_BIN) && (ct_ast_Arena_node(self->arena, n)->aux == B_COMMA)))     {
+        return ct_sb_rhs_place(self, ct_ast_Arena_node(self->arena, n)->b);
     }
     return ((((((k == N_VAR) || (k == N_MEMBER)) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF)) || (k == N_SLICE_INDEX));
 }
@@ -3309,20 +3309,20 @@ int ct_semantics_sb_struct_assign_check(struct semantics_ct_OwnHost * self, int 
     const char * t;
     int lhs;
     int rhs;
-    if ((((*ct_ast_arena_node(self->arena, n)).kind != N_ASSIGN) || ((*ct_ast_arena_node(self->arena, n)).aux != 0)))     {
+    if (((ct_ast_Arena_node(self->arena, n)->kind != N_ASSIGN) || (ct_ast_Arena_node(self->arena, n)->aux != 0)))     {
         return 0;
     }
     if (ct_semantics_sb_container_glue_body(self))     {
         return 0;
     }
-    lhs = (*ct_ast_arena_node(self->arena, n)).a;
+    lhs = ct_ast_Arena_node(self->arena, n)->a;
     if (lhs < 0)     {
         return 0;
     }
     {
-        int lk = (*ct_ast_arena_node(self->arena, lhs)).kind;
+        int lk = ct_ast_Arena_node(self->arena, lhs)->kind;
         if (lk == N_VAR)         {
-            const char * ln = (*ct_ast_arena_node(self->arena, lhs)).text2;
+            const char * ln = ct_ast_Arena_node(self->arena, lhs)->text2;
             if ((ln && (strncmp(ln, "_ct_", 5) == 0)))             {
                 return 0;
             }
@@ -3344,7 +3344,7 @@ int ct_semantics_sb_struct_assign_check(struct semantics_ct_OwnHost * self, int 
     if ((!ct_semantics_sb_owning_struct_type(self, t)))     {
         return 0;
     }
-    rhs = (*ct_ast_arena_node(self->arena, n)).b;
+    rhs = ct_ast_Arena_node(self->arena, n)->b;
     if (rhs < 0)     {
         return 0;
     }
@@ -3357,19 +3357,19 @@ int ct_semantics_sb_struct_assign_check(struct semantics_ct_OwnHost * self, int 
 int ct_semantics_sb_struct_decl_check(struct semantics_ct_OwnHost * self, int n) {
     const char * t;
     int init;
-    if ((*ct_ast_arena_node(self->arena, n)).kind != N_DECL)     {
+    if (ct_ast_Arena_node(self->arena, n)->kind != N_DECL)     {
         return 0;
     }
     if (ct_semantics_sb_container_glue_body(self))     {
         return 0;
     }
-    if ((*ct_ast_arena_node(self->arena, n)).aux == 1)     {
+    if (ct_ast_Arena_node(self->arena, n)->aux == 1)     {
         return 0;
     }
-    if ((*ct_ast_arena_node(self->arena, n)).text3[0])     {
+    if (ct_ast_Arena_node(self->arena, n)->text3[0])     {
         return 0;
     }
-    t = (*ct_ast_arena_node(self->arena, n)).text;
+    t = ct_ast_Arena_node(self->arena, n)->text;
     if (((!t) || (!t[0])))     {
         return 0;
     }
@@ -3379,7 +3379,7 @@ int ct_semantics_sb_struct_decl_check(struct semantics_ct_OwnHost * self, int n)
     if ((!ct_semantics_sb_owning_struct_type(self, t)))     {
         return 0;
     }
-    init = (*ct_ast_arena_node(self->arena, n)).a;
+    init = ct_ast_Arena_node(self->arena, n)->a;
     if (init < 0)     {
         return 0;
     }
@@ -3395,18 +3395,18 @@ static __attribute__((unused)) int ct_sb_ret_place_unsafe(struct semantics_ct_Ow
     if (n < 0)     {
         return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 0 }), 0, 0);
     }
-    k = (*ct_ast_arena_node(self->arena, n)).kind;
+    k = ct_ast_Arena_node(self->arena, n)->kind;
     if (k == N_CAST)     {
-        return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 1 }), ct_sb_ret_place_unsafe(self, (*ct_ast_arena_node(self->arena, n)).a), 0);
+        return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 1 }), ct_sb_ret_place_unsafe(self, ct_ast_Arena_node(self->arena, n)->a), 0);
     }
     if (k == N_TERN)     {
-        return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 2 }), ct_sb_rhs_place(self, (*ct_ast_arena_node(self->arena, n)).b), ct_sb_rhs_place(self, (*ct_ast_arena_node(self->arena, n)).c));
+        return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 2 }), ct_sb_rhs_place(self, ct_ast_Arena_node(self->arena, n)->b), ct_sb_rhs_place(self, ct_ast_Arena_node(self->arena, n)->c));
     }
-    if (((k == N_BIN) && ((*ct_ast_arena_node(self->arena, n)).aux == B_COMMA)))     {
-        return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 3 }), ct_sb_rhs_place(self, (*ct_ast_arena_node(self->arena, n)).b), 0);
+    if (((k == N_BIN) && (ct_ast_Arena_node(self->arena, n)->aux == B_COMMA)))     {
+        return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 3 }), ct_sb_rhs_place(self, ct_ast_Arena_node(self->arena, n)->b), 0);
     }
     if (k == N_VAR)     {
-        vi = ct_semantics_sb_lfind(self, (*ct_ast_arena_node(self->arena, n)).text2);
+        vi = ct_semantics_sb_lfind(self, ct_ast_Arena_node(self->arena, n)->text2);
         if (vi >= 0)         {
             if (((!ct_sb_local_at(vi)->param) && (!ct_sb_local_at(vi)->is_static)))             {
                 return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 4 }), 0, 0);
@@ -3414,7 +3414,7 @@ static __attribute__((unused)) int ct_sb_ret_place_unsafe(struct semantics_ct_Ow
             return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 6 }), 0, 0);
         }
         struct symbols_ParseCtx * w11_ctx_370 = ct_symbols_sym_ctx(self->sym);
-        vi = w11_ctx_370->__symbols_declops_vptr->find_var(w11_ctx_370, (*ct_ast_arena_node(self->arena, n)).text2);
+        vi = w11_ctx_370->__symbols_declops_vptr->find_var(w11_ctx_370, ct_ast_Arena_node(self->arena, n)->text2);
         if (vi < 0)         {
             return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 5 }), 0, 0);
         }
@@ -3433,10 +3433,10 @@ static __attribute__((unused)) int ct_sb_ret_place_unsafe(struct semantics_ct_Ow
 int ct_semantics_sb_struct_return_check(struct semantics_ct_OwnHost * self, int n) {
     const char * t;
     int rhs;
-    if ((*ct_ast_arena_node(self->arena, n)).kind != N_RET)     {
+    if (ct_ast_Arena_node(self->arena, n)->kind != N_RET)     {
         return 0;
     }
-    if ((*ct_ast_arena_node(self->arena, n)).a < 0)     {
+    if (ct_ast_Arena_node(self->arena, n)->a < 0)     {
         return 0;
     }
     if (ct_semantics_sb_container_glue_body(self))     {
@@ -3446,7 +3446,7 @@ int ct_semantics_sb_struct_return_check(struct semantics_ct_OwnHost * self, int 
     if ((((!t) || (!t[0])) || (!ct_semantics_sb_owning_struct_type(self, t))))     {
         return 0;
     }
-    rhs = (*ct_ast_arena_node(self->arena, n)).a;
+    rhs = ct_ast_Arena_node(self->arena, n)->a;
     if ((!ct_sb_ret_place_unsafe(self, rhs)))     {
         return 0;
     }

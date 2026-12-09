@@ -398,23 +398,26 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
-static const struct ast_ArenaOps_vtbl ct_ast_Arena_ast_ArenaOps_vtable __attribute__((unused));
 
 struct ast_Arena {
     struct ast_Node * nodes;
     int nnode;
     int nodecap;
-    const struct ast_ArenaOps_vtbl *__ast_arenaops_vptr;
 };
-struct ast_Arena * ct_ast_arena_get(void);
-struct ast_Node * ct_ast_arena_node(struct ast_Arena *, int);
 static __attribute__((unused)) int ct_arena_grow_nodes(struct ast_Arena *);
-int ct_ast_arena_nnode(struct ast_Arena *);
-void ct_ast_arena_truncate(struct ast_Arena *, int);
-int ct_ast_arena_alloc(struct ast_Arena *, int, int);
-static struct ast_Arena ast_g_arena = { .__ast_arenaops_vptr = &ct_ast_Arena_ast_ArenaOps_vtable };
-/* selfhost/ct-ast/ast/Arena.h.ct:234 */
-static int ct_ast_Arena_ast_ArenaOps_alloc(void *self, int kind, int line) {
+struct ast_Arena * ct_ast_Arena_get();
+int ct_ast_Arena_make_node(struct ast_Arena *, int kind, int line);
+int ct_ast_Arena_nnode(struct ast_Arena *);
+void ct_ast_Arena_truncate(struct ast_Arena *, int nnode);
+struct ast_Node * ct_ast_Arena_node(struct ast_Arena *, int i);
+static struct ast_Arena ast_g_arena;
+/* selfhost/ct-ast/ast/Arena.h.ct:225 */
+struct ast_Arena * ct_ast_Arena_get() {
+    return (&ast_g_arena);
+}
+
+/* selfhost/ct-ast/ast/Arena.h.ct:230 */
+int ct_ast_Arena_make_node(struct ast_Arena *self, int kind, int line) {
     struct ast_Arena *_self = self;
     int n;
     const char * empty;
@@ -448,11 +451,28 @@ static int ct_ast_Arena_ast_ArenaOps_alloc(void *self, int kind, int line) {
     return n;
 }
 
-static const struct ast_ArenaOps_vtbl ct_ast_Arena_ast_ArenaOps_vtable __attribute__((unused)) = {
-    .alloc = ct_ast_Arena_ast_ArenaOps_alloc
-};
+/* selfhost/ct-ast/ast/Arena.h.ct:259 */
+int ct_ast_Arena_nnode(struct ast_Arena *self) {
+    struct ast_Arena *_self = self;
+    return _self->nnode;
+}
 
-/* selfhost/ct-ast/ast/Arena.h.ct:194 */
+/* selfhost/ct-ast/ast/Arena.h.ct:264 */
+void ct_ast_Arena_truncate(struct ast_Arena *self, int nnode) {
+    struct ast_Arena *_self = self;
+    _self->nnode = nnode;
+}
+
+/* selfhost/ct-ast/ast/Arena.h.ct:272 */
+struct ast_Node * ct_ast_Arena_node(struct ast_Arena *self, int i) {
+    struct ast_Arena *_self = self;
+    if ((((!_self) || (i < 0)) || (i >= _self->nnode)))     {
+        return 0;
+    }
+    return (&_self->nodes[i]);
+}
+
+/* selfhost/ct-ast/ast/Arena.h.ct:183 */
 static __attribute__((unused)) int ct_arena_grow_nodes(struct ast_Arena * self) {
     int cap;
     struct ast_Node * grown;
@@ -483,27 +503,4 @@ static __attribute__((unused)) int ct_arena_grow_nodes(struct ast_Arena * self) 
     self->nodes = grown;
     self->nodecap = cap;
     return 0;
-}
-/* selfhost/ct-ast/ast/Arena.h.ct:265 */
-struct ast_Node * ct_ast_arena_node(struct ast_Arena * a, int i) {
-    if ((((!a) || (i < 0)) || (i >= a->nnode)))     {
-        return 0;
-    }
-    return (&a->nodes[i]);
-}
-/* selfhost/ct-ast/ast/Arena.h.ct:284 */
-int ct_ast_arena_nnode(struct ast_Arena * a) {
-    return a->nnode;
-}
-/* selfhost/ct-ast/ast/Arena.h.ct:285 */
-void ct_ast_arena_truncate(struct ast_Arena * a, int nnode) {
-    a->nnode = nnode;
-}
-/* selfhost/ct-ast/ast/Arena.h.ct:286 */
-int ct_ast_arena_alloc(struct ast_Arena * a, int kind, int line) {
-    return a->__ast_arenaops_vptr->alloc(a, kind, line);
-}
-/* selfhost/ct-ast/ast/Arena.h.ct:293 */
-struct ast_Arena * ct_ast_arena_get(void) {
-    return (&ast_g_arena);
 }

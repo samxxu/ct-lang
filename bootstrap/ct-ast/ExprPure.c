@@ -420,7 +420,7 @@ int ct_grammar_arg_count(struct ast_Arena * a, int first) {
     int c = 0;
     while (first > 0)     {
         c++;
-        first = (*ct_ast_arena_node(a, first)).next;
+        first = ct_ast_Arena_node(a, first)->next;
     }
     return c;
 }
@@ -497,7 +497,7 @@ int ct_grammar_slice_range_ahead(struct lex_TokenStream * ts) {
 }
 /* selfhost/ct-ast/grammar/ExprPure.h.ct:91 */
 int ct_grammar_is_range_index(struct ast_Arena * a, int n) {
-    return (((n >= 0) && ((*ct_ast_arena_node(a, n)).kind == N_VAR)) && (strcmp((*ct_ast_arena_node(a, n)).text2, "$") == 0));
+    return (((n >= 0) && (ct_ast_Arena_node(a, n)->kind == N_VAR)) && (strcmp(ct_ast_Arena_node(a, n)->text2, "$") == 0));
 }
 /* selfhost/ct-ast/grammar/ExprPure.h.ct:96 */
 int ct_grammar_closure_capture_index(struct symbols_Closure * c, const char * name) {

@@ -401,14 +401,6 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
-struct ast_ArenaOps_vtbl {
-    int (*alloc)(void *, int, int);
-};
-struct ast_ArenaOps_iface {
-    void *self;
-    const struct ast_ArenaOps_vtbl *vt;
-};
-
 struct ast_NodeKind {
     int tag;
 };
@@ -432,10 +424,10 @@ struct ast_Node {
     const char * suffix;
     int sflags;
 };
-struct ast_Arena * ct_ast_arena_get(void);
-struct ast_Node * ct_ast_arena_node(struct ast_Arena *, int);
-int ct_ast_arena_nnode(struct ast_Arena *);
-void ct_ast_arena_truncate(struct ast_Arena *, int);
-int ct_ast_arena_alloc(struct ast_Arena *, int, int);
+struct ast_Arena * ct_ast_Arena_get();
+int ct_ast_Arena_make_node(struct ast_Arena *, int kind, int line);
+int ct_ast_Arena_nnode(struct ast_Arena *);
+void ct_ast_Arena_truncate(struct ast_Arena *, int nnode);
+struct ast_Node * ct_ast_Arena_node(struct ast_Arena *, int i);
 
 #endif

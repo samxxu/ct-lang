@@ -429,7 +429,7 @@ const char * ct_semantics_type_key_text(const char * in) {
 }
 /* selfhost/ct-ast/semantics/TypeCheck.h.ct:80 */
 int ct_semantics_tc_new_node(struct semantics_TypeCheck * self, int kind) {
-    int n = ct_ast_arena_alloc(self->arena, kind, ct_lex_ts_line((&self->stream)));
+    int n = ct_ast_Arena_make_node(self->arena, kind, ct_lex_ts_line((&self->stream)));
     if (n < 0)     {
         return ct_semantics_tc_fail(self, "too many AST nodes");
     }

@@ -562,13 +562,13 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_arg_is_closure(void *se
     if (a < 0)     {
         return 0;
     }
-    if ((*ct_ast_arena_node(_self->e->wire.arena, a)).kind == N_CLOSURE)     {
+    if (ct_ast_Arena_node(_self->e->wire.arena, a)->kind == N_CLOSURE)     {
         return 1;
     }
-    if ((*ct_ast_arena_node(_self->e->wire.arena, a)).kind != N_VAR)     {
+    if (ct_ast_Arena_node(_self->e->wire.arena, a)->kind != N_VAR)     {
         return 0;
     }
-    name = (*ct_ast_arena_node(_self->e->wire.arena, a)).text2;
+    name = ct_ast_Arena_node(_self->e->wire.arena, a)->text2;
     struct symbols_ParseCtx * w11_ctx_37 = ct_symbols_sym_ctx(_self->e->wire.sym);
     vi = w11_ctx_37->__symbols_declops_vptr->find_var(w11_ctx_37, name);
     struct symbols_Scope * w11_scope_38 = ct_symbols_sym_scope(_self->e->wire.sym);
@@ -586,7 +586,7 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_closure_arg_count(void 
         if (_self->e->slices.closure->__grammar_exprclosure_vptr->arg_is_closure(_self->e->slices.closure, cur))         {
             n++;
         }
-        cur = (*ct_ast_arena_node(_self->e->wire.arena, cur)).next;
+        cur = ct_ast_Arena_node(_self->e->wire.arena, cur)->next;
     }
     return n;
 }
@@ -633,14 +633,14 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_closure_arg_check(void 
                 }
                 return (-1);
             }
-            if ((*ct_ast_arena_node(_self->e->wire.arena, cur)).kind == N_CLOSURE)             {
-                if (_self->e->slices.closure->__grammar_exprclosure_vptr->closure_arg_bind(_self->e->slices.closure, (*ct_ast_arena_node(_self->e->wire.arena, cur)).num, ft) != 0)                 {
+            if (ct_ast_Arena_node(_self->e->wire.arena, cur)->kind == N_CLOSURE)             {
+                if (_self->e->slices.closure->__grammar_exprclosure_vptr->closure_arg_bind(_self->e->slices.closure, ct_ast_Arena_node(_self->e->wire.arena, cur)->num, ft) != 0)                 {
                     return (-1);
                 }
             }
             else             {
                 struct symbols_ParseCtx * w11_ctx_39 = ct_symbols_sym_ctx(_self->e->wire.sym);
-                int vi = w11_ctx_39->__symbols_declops_vptr->find_var(w11_ctx_39, (*ct_ast_arena_node(_self->e->wire.arena, cur)).text2);
+                int vi = w11_ctx_39->__symbols_declops_vptr->find_var(w11_ctx_39, ct_ast_Arena_node(_self->e->wire.arena, cur)->text2);
                 struct symbols_Scope * w11_scope_40 = ct_symbols_sym_scope(_self->e->wire.sym);
                 if ((((vi >= 0) && w11_scope_40->__symbols_scopecoreops_vptr->var_at(w11_scope_40, vi)->is_closure) && (ct_grammar_closure_match(_self->e, w11_scope_40->__symbols_scopecoreops_vptr->var_at(w11_scope_40, vi)->closure_id, ft, 1, 0) != 0)))                 {
                     return (-1);
@@ -651,7 +651,7 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_closure_arg_check(void 
         else         {
             pos++;
         }
-        cur = (*ct_ast_arena_node(_self->e->wire.arena, cur)).next;
+        cur = ct_ast_Arena_node(_self->e->wire.arena, cur)->next;
     }
     (void)(callee);
     return 0;
@@ -688,14 +688,14 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_map_closure_check(void 
                 ct_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_grammar_ps_path());
                 return (-1);
             }
-            if ((*ct_ast_arena_node(_self->e->wire.arena, cur)).kind == N_CLOSURE)             {
-                if (_self->e->slices.closure->__grammar_exprclosure_vptr->closure_arg_bind(_self->e->slices.closure, (*ct_ast_arena_node(_self->e->wire.arena, cur)).num, ft) != 0)                 {
+            if (ct_ast_Arena_node(_self->e->wire.arena, cur)->kind == N_CLOSURE)             {
+                if (_self->e->slices.closure->__grammar_exprclosure_vptr->closure_arg_bind(_self->e->slices.closure, ct_ast_Arena_node(_self->e->wire.arena, cur)->num, ft) != 0)                 {
                     return (-1);
                 }
             }
             else             {
                 struct symbols_ParseCtx * w11_ctx_41 = ct_symbols_sym_ctx(_self->e->wire.sym);
-                int vi = w11_ctx_41->__symbols_declops_vptr->find_var(w11_ctx_41, (*ct_ast_arena_node(_self->e->wire.arena, cur)).text2);
+                int vi = w11_ctx_41->__symbols_declops_vptr->find_var(w11_ctx_41, ct_ast_Arena_node(_self->e->wire.arena, cur)->text2);
                 struct symbols_Scope * w11_scope_42 = ct_symbols_sym_scope(_self->e->wire.sym);
                 if ((((vi >= 0) && w11_scope_42->__symbols_scopecoreops_vptr->var_at(w11_scope_42, vi)->is_closure) && (ct_grammar_closure_match(_self->e, w11_scope_42->__symbols_scopecoreops_vptr->var_at(w11_scope_42, vi)->closure_id, ft, 1, 0) != 0)))                 {
                     return (-1);
@@ -706,7 +706,7 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_map_closure_check(void 
         else         {
             pos++;
         }
-        cur = (*ct_ast_arena_node(_self->e->wire.arena, cur)).next;
+        cur = ct_ast_Arena_node(_self->e->wire.arena, cur)->next;
     }
     return 0;
 }
@@ -874,8 +874,8 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_parse_closure(void *sel
     if (n < 0)     {
         return (-1);
     }
-    (*ct_ast_arena_node(_self->e->wire.arena, n)).num = ci;
-    (*ct_ast_arena_node(_self->e->wire.arena, n)).a = body;
+    ct_ast_Arena_node(_self->e->wire.arena, n)->num = ci;
+    ct_ast_Arena_node(_self->e->wire.arena, n)->a = body;
     return n;
 }
 
@@ -982,7 +982,7 @@ int ct_grammar_closure_walk(struct grammar_Expr * self, int ci, int n, int pstar
     if (n < 0)     {
         return 0;
     }
-    nd = (&(*ct_ast_arena_node(self->wire.arena, n)));
+    nd = ct_ast_Arena_node(self->wire.arena, n);
     if (nd->kind == N_CLOSURE)     {
         return 0;
     }
@@ -1029,7 +1029,7 @@ int ct_grammar_closure_walk_shadow(struct grammar_Expr * self, int ci, int n) {
     if (n < 0)     {
         return 0;
     }
-    nd = (&(*ct_ast_arena_node(self->wire.arena, n)));
+    nd = ct_ast_Arena_node(self->wire.arena, n);
     if (nd->kind == N_CLOSURE)     {
         return 0;
     }
@@ -1062,18 +1062,18 @@ int ct_grammar_closure_walk_mutate(struct grammar_Expr * self, int ci, int n) {
     if (n < 0)     {
         return 0;
     }
-    nd = (&(*ct_ast_arena_node(self->wire.arena, n)));
+    nd = ct_ast_Arena_node(self->wire.arena, n);
     if (nd->kind == N_CLOSURE)     {
         return 0;
     }
-    if (((((nd->kind == N_ASSIGN) && (nd->a >= 0)) && ((*ct_ast_arena_node(self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_closure_capture_index(c, (*ct_ast_arena_node(self->wire.arena, nd->a)).text2) >= 0)))     {
-        return ct_grammar_closure_capture_error(self, (*ct_ast_arena_node(self->wire.arena, nd->a)).line, "a captured variable cannot be reassigned inside a closure");
+    if (((((nd->kind == N_ASSIGN) && (nd->a >= 0)) && (ct_ast_Arena_node(self->wire.arena, nd->a)->kind == N_VAR)) && (ct_grammar_closure_capture_index(c, ct_ast_Arena_node(self->wire.arena, nd->a)->text2) >= 0)))     {
+        return ct_grammar_closure_capture_error(self, ct_ast_Arena_node(self->wire.arena, nd->a)->line, "a captured variable cannot be reassigned inside a closure");
     }
-    if ((((((nd->kind == N_PRE) || (nd->kind == N_POST)) && (nd->a >= 0)) && ((*ct_ast_arena_node(self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_closure_capture_index(c, (*ct_ast_arena_node(self->wire.arena, nd->a)).text2) >= 0)))     {
-        return ct_grammar_closure_capture_error(self, (*ct_ast_arena_node(self->wire.arena, nd->a)).line, "a captured variable cannot be reassigned inside a closure");
+    if ((((((nd->kind == N_PRE) || (nd->kind == N_POST)) && (nd->a >= 0)) && (ct_ast_Arena_node(self->wire.arena, nd->a)->kind == N_VAR)) && (ct_grammar_closure_capture_index(c, ct_ast_Arena_node(self->wire.arena, nd->a)->text2) >= 0)))     {
+        return ct_grammar_closure_capture_error(self, ct_ast_Arena_node(self->wire.arena, nd->a)->line, "a captured variable cannot be reassigned inside a closure");
     }
-    if (((((nd->kind == N_ADDR) && (nd->a >= 0)) && ((*ct_ast_arena_node(self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_closure_capture_index(c, (*ct_ast_arena_node(self->wire.arena, nd->a)).text2) >= 0)))     {
-        return ct_grammar_closure_capture_error(self, (*ct_ast_arena_node(self->wire.arena, nd->a)).line, "the address of a captured variable cannot be taken inside a closure");
+    if (((((nd->kind == N_ADDR) && (nd->a >= 0)) && (ct_ast_Arena_node(self->wire.arena, nd->a)->kind == N_VAR)) && (ct_grammar_closure_capture_index(c, ct_ast_Arena_node(self->wire.arena, nd->a)->text2) >= 0)))     {
+        return ct_grammar_closure_capture_error(self, ct_ast_Arena_node(self->wire.arena, nd->a)->line, "the address of a captured variable cannot be taken inside a closure");
     }
     if (ct_grammar_closure_walk_mutate(self, ci, nd->a) != 0)     {
         return (-1);

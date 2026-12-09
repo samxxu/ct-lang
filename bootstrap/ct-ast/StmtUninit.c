@@ -493,13 +493,13 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_del_base(void *self, int 
     if (n < 0)     {
         return (-1);
     }
-    k = (*ct_ast_arena_node(_self->e->wire.arena, n)).kind;
+    k = ct_ast_Arena_node(_self->e->wire.arena, n)->kind;
     if (k == N_VAR)     {
-        snprintf(out, (size_t)(cap), "%s", (*ct_ast_arena_node(_self->e->wire.arena, n)).text2);
+        snprintf(out, (size_t)(cap), "%s", ct_ast_Arena_node(_self->e->wire.arena, n)->text2);
         return 0;
     }
     if (((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF)))     {
-        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->del_base(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).a, out, cap);
+        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->del_base(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->a, out, cap);
     }
     return (-1);
 }
@@ -583,15 +583,15 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_mark_lvalue(void *self,
     if (n < 0)     {
         return 0;
     }
-    if ((*ct_ast_arena_node(_self->e->wire.arena, n)).kind == N_VAR)     {
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_add(_self->e->slices.uninit, 1, (*ct_ast_arena_node(_self->e->wire.arena, n)).text2);
+    if (ct_ast_Arena_node(_self->e->wire.arena, n)->kind == N_VAR)     {
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_add(_self->e->slices.uninit, 1, ct_ast_Arena_node(_self->e->wire.arena, n)->text2);
         return 0;
     }
-    if ((*ct_ast_arena_node(_self->e->wire.arena, n)).kind == N_ADDR)     {
-        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).a);
+    if (ct_ast_Arena_node(_self->e->wire.arena, n)->kind == N_ADDR)     {
+        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->a);
     }
-    if ((((((*ct_ast_arena_node(_self->e->wire.arena, n)).kind == N_MEMBER) || ((*ct_ast_arena_node(_self->e->wire.arena, n)).kind == N_ARROW)) || ((*ct_ast_arena_node(_self->e->wire.arena, n)).kind == N_INDEX)) || ((*ct_ast_arena_node(_self->e->wire.arena, n)).kind == N_DEREF)))     {
-        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).a);
+    if (((((ct_ast_Arena_node(_self->e->wire.arena, n)->kind == N_MEMBER) || (ct_ast_Arena_node(_self->e->wire.arena, n)->kind == N_ARROW)) || (ct_ast_Arena_node(_self->e->wire.arena, n)->kind == N_INDEX)) || (ct_ast_Arena_node(_self->e->wire.arena, n)->kind == N_DEREF)))     {
+        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->a);
     }
     return 0;
 }
@@ -603,55 +603,55 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_scan(void *self, int n)
     if (n < 0)     {
         return 0;
     }
-    k = (*ct_ast_arena_node(_self->e->wire.arena, n)).kind;
+    k = ct_ast_Arena_node(_self->e->wire.arena, n)->kind;
     if (k == N_DECL)     {
-        if ((*ct_ast_arena_node(_self->e->wire.arena, n)).a < 0)         {
-            _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_add(_self->e->slices.uninit, 0, (*ct_ast_arena_node(_self->e->wire.arena, n)).text2);
-            _self->e->slices.uninit->u_dline[(_self->e->slices.uninit->nu - 1)] = (*ct_ast_arena_node(_self->e->wire.arena, n)).line;
+        if (ct_ast_Arena_node(_self->e->wire.arena, n)->a < 0)         {
+            _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_add(_self->e->slices.uninit, 0, ct_ast_Arena_node(_self->e->wire.arena, n)->text2);
+            _self->e->slices.uninit->u_dline[(_self->e->slices.uninit->nu - 1)] = ct_ast_Arena_node(_self->e->wire.arena, n)->line;
         }
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).a);
-        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->a);
+        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->next);
     }
     if (k == N_ASSIGN)     {
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).a);
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).b);
-        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->a);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->b);
+        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->next);
     }
     if (k == N_POST)     {
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).a);
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).b);
-        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->a);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->b);
+        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->next);
     }
     if (k == N_ADDR)     {
-        if ((*ct_ast_arena_node(_self->e->wire.arena, (*ct_ast_arena_node(_self->e->wire.arena, n)).a)).kind == N_VAR)         {
-            _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_add(_self->e->slices.uninit, 3, (*ct_ast_arena_node(_self->e->wire.arena, (*ct_ast_arena_node(_self->e->wire.arena, n)).a)).text2);
+        if (ct_ast_Arena_node(_self->e->wire.arena, ct_ast_Arena_node(_self->e->wire.arena, n)->a)->kind == N_VAR)         {
+            _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_add(_self->e->slices.uninit, 3, ct_ast_Arena_node(_self->e->wire.arena, ct_ast_Arena_node(_self->e->wire.arena, n)->a)->text2);
         }
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).a);
-        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->a);
+        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->next);
     }
     if (k == N_VAR)     {
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_add(_self->e->slices.uninit, 2, (*ct_ast_arena_node(_self->e->wire.arena, n)).text2);
-        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_add(_self->e->slices.uninit, 2, ct_ast_Arena_node(_self->e->wire.arena, n)->text2);
+        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->next);
     }
     if (((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF)))     {
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).a);
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).b);
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).c);
-        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->a);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->b);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->c);
+        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->next);
     }
-    if (_self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).a))     {
+    if (_self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->a))     {
         return 1;
     }
-    if (_self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).b))     {
+    if (_self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->b))     {
         return 1;
     }
-    if (_self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).c))     {
+    if (_self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->c))     {
         return 1;
     }
-    if (_self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).d))     {
+    if (_self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->d))     {
         return 1;
     }
-    return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
+    return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, ct_ast_Arena_node(_self->e->wire.arena, n)->next);
 }
 
 /* selfhost/ct-ast/grammar/StmtUninit.h.ct:261 */

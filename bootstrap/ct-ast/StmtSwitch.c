@@ -534,12 +534,12 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body(void *s
                     int lab_line = ct_lex_ts_line((&_self->e->wire.stream));
                     int lab_col = ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1);
                     s = _self->e->slices.switch_->__grammar_stmtswitch_vptr->parse_label(_self->e->slices.switch_);
-                    if (((((s >= 0) && _self->e->wire.ex->modes.check_mode) && ((*_self->e->wire.ex->modes.check_mode) == 2)) && ((*ct_ast_arena_node(_self->e->wire.arena, s)).aux == 0)))                     {
+                    if (((((s >= 0) && _self->e->wire.ex->modes.check_mode) && ((*_self->e->wire.ex->modes.check_mode) == 2)) && (ct_ast_Arena_node(_self->e->wire.arena, s)->aux == 0)))                     {
                         long lo = 0;
                         long hi = 0;
-                        if (ct_grammar_map_fold_num(_self->e, (*ct_ast_arena_node(_self->e->wire.arena, s)).b, (&lo)))                         {
+                        if (ct_grammar_map_fold_num(_self->e, ct_ast_Arena_node(_self->e->wire.arena, s)->b, (&lo)))                         {
                             hi = lo;
-                            if ((((*ct_ast_arena_node(_self->e->wire.arena, s)).c >= 0) && (!ct_grammar_map_fold_num(_self->e, (*ct_ast_arena_node(_self->e->wire.arena, s)).c, (&hi)))))                             {
+                            if (((ct_ast_Arena_node(_self->e->wire.arena, s)->c >= 0) && (!ct_grammar_map_fold_num(_self->e, ct_ast_Arena_node(_self->e->wire.arena, s)->c, (&hi)))))                             {
                                 lo = (hi + 1);
                             }
                             if (lo <= hi)                             {
@@ -569,10 +569,10 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body(void *s
                 return (-1);
             }
             if (tail < 0)             {
-                (*ct_ast_arena_node(_self->e->wire.arena, blk)).a = s;
+                ct_ast_Arena_node(_self->e->wire.arena, blk)->a = s;
             }
             else             {
-                (*ct_ast_arena_node(_self->e->wire.arena, tail)).next = s;
+                ct_ast_Arena_node(_self->e->wire.arena, tail)->next = s;
             }
             tail = s;
         }
@@ -613,15 +613,15 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_label(void *self) {
         return (-1);
     }
     is_def = ct_lex_ts_tok_is((&_self->e->wire.stream), "default");
-    (*ct_ast_arena_node(_self->e->wire.arena, s)).aux = is_def;
+    ct_ast_Arena_node(_self->e->wire.arena, s)->aux = is_def;
     ct_grammar_ps_lex_next(_self->e->wire.sup);
     if ((!is_def))     {
         val = _self->e->slices.switch_->__grammar_stmtswitch_vptr->parse_case_value(_self->e->slices.switch_);
         if (val < 0)         {
             return (-1);
         }
-        (*ct_ast_arena_node(_self->e->wire.arena, s)).b = val;
-        (*ct_ast_arena_node(_self->e->wire.arena, s)).c = _self->e->slices.switch_->case_hi;
+        ct_ast_Arena_node(_self->e->wire.arena, s)->b = val;
+        ct_ast_Arena_node(_self->e->wire.arena, s)->c = _self->e->slices.switch_->case_hi;
     }
     if (ct_grammar_ps_expect(_self->e->wire.sup, ":") != 0)     {
         return (-1);
@@ -640,14 +640,14 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_label(void *self) {
             head = c;
         }
         else         {
-            (*ct_ast_arena_node(_self->e->wire.arena, tail)).next = c;
+            ct_ast_Arena_node(_self->e->wire.arena, tail)->next = c;
         }
         tail = c;
     }
     if (((head < 0) && ((ct_lex_ts_peek((&_self->e->wire.stream)) == T_EOF) || ((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), "}")))))     {
         return ct_grammar_ps_fail(_self->e->wire.sup, "a case label needs a statement");
     }
-    (*ct_ast_arena_node(_self->e->wire.arena, s)).a = head;
+    ct_ast_Arena_node(_self->e->wire.arena, s)->a = head;
     return s;
 }
 
@@ -662,7 +662,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_case_value(void *se
     if (e < 0)     {
         return (-1);
     }
-    if ((((!_self->e->wire.ex->slices.static_type->__grammar_exprstatictype_vptr->const_ok(_self->e->wire.ex->slices.static_type, e)) && ((*ct_ast_arena_node(_self->e->wire.arena, e)).kind != N_VAR)) && ((*ct_ast_arena_node(_self->e->wire.arena, e)).kind != N_RAW)))     {
+    if ((((!_self->e->wire.ex->slices.static_type->__grammar_exprstatictype_vptr->const_ok(_self->e->wire.ex->slices.static_type, e)) && (ct_ast_Arena_node(_self->e->wire.arena, e)->kind != N_VAR)) && (ct_ast_Arena_node(_self->e->wire.arena, e)->kind != N_RAW)))     {
         return ct_grammar_ps_fail(_self->e->wire.sup, "a case label must be an integer constant");
     }
     if ((!((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), "..."))))     {
@@ -673,7 +673,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_case_value(void *se
     if (hi < 0)     {
         return (-1);
     }
-    if ((((!_self->e->wire.ex->slices.static_type->__grammar_exprstatictype_vptr->const_ok(_self->e->wire.ex->slices.static_type, hi)) && ((*ct_ast_arena_node(_self->e->wire.arena, hi)).kind != N_VAR)) && ((*ct_ast_arena_node(_self->e->wire.arena, hi)).kind != N_RAW)))     {
+    if ((((!_self->e->wire.ex->slices.static_type->__grammar_exprstatictype_vptr->const_ok(_self->e->wire.ex->slices.static_type, hi)) && (ct_ast_Arena_node(_self->e->wire.arena, hi)->kind != N_VAR)) && (ct_ast_Arena_node(_self->e->wire.arena, hi)->kind != N_RAW)))     {
         return ct_grammar_ps_fail(_self->e->wire.sup, "a case label must be an integer constant");
     }
     _self->e->slices.switch_->case_hi = hi;
@@ -776,8 +776,8 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_named_label(void *s
         _self->e->slices.control->labels[_self->e->slices.control->nlabels].has[i] = 0;
     }
     _self->e->slices.control->nlabels = (_self->e->slices.control->nlabels + 1);
-    (*ct_ast_arena_node(_self->e->wire.arena, s)).text2 = ct_source_ct_intern(name);
-    if ((!(*ct_ast_arena_node(_self->e->wire.arena, s)).text2))     {
+    ct_ast_Arena_node(_self->e->wire.arena, s)->text2 = ct_source_ct_intern(name);
+    if ((!ct_ast_Arena_node(_self->e->wire.arena, s)->text2))     {
         return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
     ct_grammar_ps_lex_next(_self->e->wire.sup);
@@ -798,14 +798,14 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_named_label(void *s
             head = c;
         }
         else         {
-            (*ct_ast_arena_node(_self->e->wire.arena, tail)).next = c;
+            ct_ast_Arena_node(_self->e->wire.arena, tail)->next = c;
         }
         tail = c;
     }
     if (head < 0)     {
         return ct_grammar_ps_fail(_self->e->wire.sup, "a label needs a statement");
     }
-    (*ct_ast_arena_node(_self->e->wire.arena, s)).a = head;
+    ct_ast_Arena_node(_self->e->wire.arena, s)->a = head;
     return s;
 }
 
@@ -837,15 +837,15 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_goto(void *self) {
     if ((!name))     {
         return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    (*ct_ast_arena_node(_self->e->wire.arena, s)).text2 = name;
-    if ((!(*ct_ast_arena_node(_self->e->wire.arena, s)).text2))     {
+    ct_ast_Arena_node(_self->e->wire.arena, s)->text2 = name;
+    if ((!ct_ast_Arena_node(_self->e->wire.arena, s)->text2))     {
         return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
     _self->e->slices.control->gotos[_self->e->slices.control->ngotos].name = name;
     if ((!_self->e->slices.control->gotos[_self->e->slices.control->ngotos].name))     {
         return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    _self->e->slices.control->gotos[_self->e->slices.control->ngotos].line = (*ct_ast_arena_node(_self->e->wire.arena, s)).line;
+    _self->e->slices.control->gotos[_self->e->slices.control->ngotos].line = ct_ast_Arena_node(_self->e->wire.arena, s)->line;
     _self->e->slices.control->gotos[_self->e->slices.control->ngotos].depth = _self->e->slices.defer->ndefer_blocks;
     for (i = 0; i < _self->e->slices.defer->ndefer_blocks; i++)     {
         _self->e->slices.control->gotos[_self->e->slices.control->ngotos].path[i] = _self->e->slices.defer->defer_ids[i];
@@ -877,7 +877,7 @@ int ct_grammar_map_fold_num(struct grammar_Stmt * self, int n, long * out) {
     if (n < 0)     {
         return 0;
     }
-    nd = (&(*ct_ast_arena_node(self->wire.arena, n)));
+    nd = ct_ast_Arena_node(self->wire.arena, n);
     if (nd->kind == N_NUM)     {
         (*out) = nd->num;
         return 1;

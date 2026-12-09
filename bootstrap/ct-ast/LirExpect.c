@@ -1163,7 +1163,7 @@ static __attribute__((unused)) void ct_lver_block(struct lir_LModule * l, struct
 }
 /* selfhost/ct-ast/lir/LirExpect.h.ct:699 */
 static __attribute__((unused)) int ct_lver_argtemp(void) {
-    struct ast_Arena * ar = ct_ast_arena_get();
+    struct ast_Arena * ar = ct_ast_Arena_get();
     int i;
     int j;
     if ((!ar))     {
@@ -1179,15 +1179,15 @@ static __attribute__((unused)) int ct_lver_argtemp(void) {
     for (i = 0; i < ct_ast_calltemps_nargtemp(); i++)     {
         struct ast_ct_ArgTemp * a = ct_ast_calltemps_argtemp_at(i);
         const char * nm;
-        if ((((a->call <= 0) || (a->call >= ct_ast_arena_nnode(ar))) || (((*ct_ast_arena_node(ar, a->call)).kind != N_CALL) && ((*ct_ast_arena_node(ar, a->call)).kind != N_MCALL))))         {
+        if ((((a->call <= 0) || (a->call >= ct_ast_Arena_nnode(ar))) || ((ct_ast_Arena_node(ar, a->call)->kind != N_CALL) && (ct_ast_Arena_node(ar, a->call)->kind != N_MCALL))))         {
             ct_lfail(0, 0, ct_source_pos_new(0, 0), "E-IR-105", "an argument temporary does not name a call node");
             continue;
         }
-        if ((((((a->actual <= 0) || (a->actual >= ct_ast_arena_nnode(ar))) || (a->temp <= 0)) || (a->temp >= ct_ast_arena_nnode(ar))) || ((*ct_ast_arena_node(ar, a->temp)).kind != N_VAR)))         {
+        if ((((((a->actual <= 0) || (a->actual >= ct_ast_Arena_nnode(ar))) || (a->temp <= 0)) || (a->temp >= ct_ast_Arena_nnode(ar))) || (ct_ast_Arena_node(ar, a->temp)->kind != N_VAR)))         {
             ct_lfail(0, 0, ct_source_pos_new(0, 0), "E-IR-105", "an argument temporary is not a declared temporary");
             continue;
         }
-        nm = (*ct_ast_arena_node(ar, a->temp)).text2;
+        nm = ct_ast_Arena_node(ar, a->temp)->text2;
         if (((!nm) || (strncmp(nm, "_ct_argtmp", 10) != 0)))         {
             ct_lfail(0, 0, ct_source_pos_new(0, 0), "E-IR-105", "an argument temporary does not use the compiler prefix");
             continue;
@@ -1197,7 +1197,7 @@ static __attribute__((unused)) int ct_lver_argtemp(void) {
             continue;
         }
         for (j = 0; j < i; j++)         {
-            if (((((ct_ast_calltemps_argtemp_at(j)->temp > 0) && (ct_ast_calltemps_argtemp_at(j)->temp < ct_ast_arena_nnode(ar))) && (*ct_ast_arena_node(ar, ct_ast_calltemps_argtemp_at(j)->temp)).text2) && (strcmp((*ct_ast_arena_node(ar, ct_ast_calltemps_argtemp_at(j)->temp)).text2, nm) == 0)))             {
+            if (((((ct_ast_calltemps_argtemp_at(j)->temp > 0) && (ct_ast_calltemps_argtemp_at(j)->temp < ct_ast_Arena_nnode(ar))) && ct_ast_Arena_node(ar, ct_ast_calltemps_argtemp_at(j)->temp)->text2) && (strcmp(ct_ast_Arena_node(ar, ct_ast_calltemps_argtemp_at(j)->temp)->text2, nm) == 0)))             {
                 ct_lfail(0, 0, ct_source_pos_new(0, 0), "E-IR-105", "two argument temporaries share one name");
                 break;
             }

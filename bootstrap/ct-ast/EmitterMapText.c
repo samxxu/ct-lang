@@ -480,7 +480,7 @@ int ct_emit_map_repeatable(struct ast_Arena * a, int n) {
     if (n < 0)     {
         return 0;
     }
-    k = (*ct_ast_arena_node(a, n)).kind;
+    k = ct_ast_Arena_node(a, n)->kind;
     if ((((k == N_VAR) || (k == N_NUM)) || (k == N_STR)))     {
         return 1;
     }
@@ -488,10 +488,10 @@ int ct_emit_map_repeatable(struct ast_Arena * a, int n) {
         return 1;
     }
     if ((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_ADDR)))     {
-        return ct_emit_map_repeatable(a, (*ct_ast_arena_node(a, n)).a);
+        return ct_emit_map_repeatable(a, ct_ast_Arena_node(a, n)->a);
     }
     if (k == N_INDEX)     {
-        return (ct_emit_map_repeatable(a, (*ct_ast_arena_node(a, n)).a) && ct_emit_map_repeatable(a, (*ct_ast_arena_node(a, n)).b));
+        return (ct_emit_map_repeatable(a, ct_ast_Arena_node(a, n)->a) && ct_emit_map_repeatable(a, ct_ast_Arena_node(a, n)->b));
     }
     return 0;
 }

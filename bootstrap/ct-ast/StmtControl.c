@@ -493,26 +493,26 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_stmt_terminates(void *s
     if (n < 0)     {
         return 0;
     }
-    k = (*ct_ast_arena_node(_self->e->wire.arena, n)).kind;
+    k = ct_ast_Arena_node(_self->e->wire.arena, n)->kind;
     if ((((k == N_RET) || (k == N_BREAK)) || (k == N_CONT)))     {
         return 1;
     }
     if (k == N_BLOCK)     {
-        m = (*ct_ast_arena_node(_self->e->wire.arena, n)).a;
+        m = ct_ast_Arena_node(_self->e->wire.arena, n)->a;
         if (m < 0)         {
             return 0;
         }
-        while ((*ct_ast_arena_node(_self->e->wire.arena, m)).next >= 0)         {
-            m = (*ct_ast_arena_node(_self->e->wire.arena, m)).next;
+        while (ct_ast_Arena_node(_self->e->wire.arena, m)->next >= 0)         {
+            m = ct_ast_Arena_node(_self->e->wire.arena, m)->next;
         }
         return _self->e->slices.control->__grammar_stmtcontrol_vptr->stmt_terminates(_self->e->slices.control, m);
     }
     if (k == N_IF)     {
-        int e = (*ct_ast_arena_node(_self->e->wire.arena, n)).c;
+        int e = ct_ast_Arena_node(_self->e->wire.arena, n)->c;
         if (e < 0)         {
             return 0;
         }
-        return (_self->e->slices.control->__grammar_stmtcontrol_vptr->stmt_terminates(_self->e->slices.control, (*ct_ast_arena_node(_self->e->wire.arena, n)).b) && _self->e->slices.control->__grammar_stmtcontrol_vptr->stmt_terminates(_self->e->slices.control, e));
+        return (_self->e->slices.control->__grammar_stmtcontrol_vptr->stmt_terminates(_self->e->slices.control, ct_ast_Arena_node(_self->e->wire.arena, n)->b) && _self->e->slices.control->__grammar_stmtcontrol_vptr->stmt_terminates(_self->e->slices.control, e));
     }
     return 0;
 }
@@ -524,24 +524,24 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_body_has_jump(void *sel
         return 0;
     }
     {
-        int k = (*ct_ast_arena_node(_self->e->wire.arena, n)).kind;
+        int k = ct_ast_Arena_node(_self->e->wire.arena, n)->kind;
         if (((((k == N_RET) || (k == N_WHILE)) || (k == N_FOR)) || (k == N_DOWHILE)))         {
             return 1;
         }
     }
-    if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_ast_arena_node(_self->e->wire.arena, n)).a))     {
+    if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, ct_ast_Arena_node(_self->e->wire.arena, n)->a))     {
         return 1;
     }
-    if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_ast_arena_node(_self->e->wire.arena, n)).b))     {
+    if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, ct_ast_Arena_node(_self->e->wire.arena, n)->b))     {
         return 1;
     }
-    if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_ast_arena_node(_self->e->wire.arena, n)).c))     {
+    if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, ct_ast_Arena_node(_self->e->wire.arena, n)->c))     {
         return 1;
     }
-    if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_ast_arena_node(_self->e->wire.arena, n)).d))     {
+    if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, ct_ast_Arena_node(_self->e->wire.arena, n)->d))     {
         return 1;
     }
-    return _self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
+    return _self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, ct_ast_Arena_node(_self->e->wire.arena, n)->next);
 }
 
 /* selfhost/ct-ast/grammar/StmtControl.h.ct:166 */

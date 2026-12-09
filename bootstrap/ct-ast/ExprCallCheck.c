@@ -625,7 +625,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprRecvM
         return 0;
     }
     why = 0;
-    k = ((recv >= 0) ? (*ct_ast_arena_node(_self->e->wire.arena, recv)).kind : (-1));
+    k = ((recv >= 0) ? ct_ast_Arena_node(_self->e->wire.arena, recv)->kind : (-1));
     if ((((k == N_STR) || (k == N_NUM)) || (k == N_FNUM)))     {
         why = 1;
     }
@@ -638,7 +638,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprRecvM
     }
     if (((!why) && (k == N_VAR)))     {
         struct symbols_ParseCtx * w11_ctx_7 = ct_symbols_sym_ctx(_self->e->wire.sym);
-        vi = w11_ctx_7->__symbols_declops_vptr->find_var(w11_ctx_7, (*ct_ast_arena_node(_self->e->wire.arena, recv)).text2);
+        vi = w11_ctx_7->__symbols_declops_vptr->find_var(w11_ctx_7, ct_ast_Arena_node(_self->e->wire.arena, recv)->text2);
         struct symbols_Scope * w11_scope_8 = ct_symbols_sym_scope(_self->e->wire.sym);
         if (((vi >= 0) && (strncmp(w11_scope_8->__symbols_scopecoreops_vptr->var_at(w11_scope_8, vi)->type, "const ", 6) == 0)))         {
             why = 2;
@@ -713,13 +713,13 @@ int ct_grammar_argtype_mismatch_text(struct grammar_Expr * self, int args, int f
                 skip = 1;
             }
         }
-        if (((!skip) && ((*ct_ast_arena_node(self->wire.arena, cur)).kind == N_CAST)))         {
+        if (((!skip) && (ct_ast_Arena_node(self->wire.arena, cur)->kind == N_CAST)))         {
             skip = 1;
         }
         if (((!skip) && self->slices.closure->__grammar_exprclosure_vptr->arg_is_closure(self->slices.closure, cur)))         {
             skip = 1;
         }
-        if (((((!skip) && ((*ct_ast_arena_node(self->wire.arena, cur)).kind == N_NUM)) && ((*ct_ast_arena_node(self->wire.arena, cur)).num == 0)) && strchr(ft, '*')))         {
+        if (((((!skip) && (ct_ast_Arena_node(self->wire.arena, cur)->kind == N_NUM)) && (ct_ast_Arena_node(self->wire.arena, cur)->num == 0)) && strchr(ft, '*')))         {
             skip = 1;
         }
         if (((!skip) && (ct_grammar_ps_expr_ctype_text(self->wire.sup, cur, (&at)) != 0)))         {
@@ -776,7 +776,7 @@ int ct_grammar_argtype_mismatch_text(struct grammar_Expr * self, int args, int f
         else         {
             k++;
         }
-        cur = (*ct_ast_arena_node(self->wire.arena, cur)).next;
+        cur = ct_ast_Arena_node(self->wire.arena, cur)->next;
     }
     return 0;
 }

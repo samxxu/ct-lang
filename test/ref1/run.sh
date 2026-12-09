@@ -613,6 +613,20 @@ section_r62d() {
     else
         bad "Arena methods" "missing:$miss or a stale free entry"
     fi
+    # C8: the frozen seed's Arena header is gate 13's byte-identical product;
+    # it carries exactly the five entries, no old free name and no trait or
+    # layout residue.
+    n=$(grep -oE 'ct_ast_Arena_[a-z_]+' bootstrap/ct-ast/Arena.h | sort -u | wc -l | tr -d ' ')
+    miss=""
+    for m in get make_node nnode truncate node; do
+        grep -q "ct_ast_Arena_$m(" bootstrap/ct-ast/Arena.h || miss="$miss $m"
+    done
+    if [ "$n" -eq 5 ] && [ -z "$miss" ] \
+       && ! grep -qE 'ct_ast_arena_node|ArenaOps_iface|ArenaOps_vtbl|struct ast_Arena \{' bootstrap/ct-ast/Arena.h; then
+        ok "frozen seed Arena header: exactly 5 ct_ast_Arena_* entries"
+    else
+        bad "frozen seed Arena header" "count=$n missing:$miss or a stale name/layout"
+    fi
     run "exports narrow face <=3" \
         python3 tools/module_check.py --exports --max 3
     run "two-instance fixtures present" \

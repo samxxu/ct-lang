@@ -448,7 +448,7 @@ int main(int argc, char * * argv) {
     struct semantics_TypeCheck * ty;
     struct build_Module * m;
     struct grammar_Parser * p;
-    arena = ct_ast_arena_get();
+    arena = ct_ast_Arena_get();
     lex = ct_lex_lexer_get();
     cache = ct_build_cache_get();
     cache->version = CTC_VERSION;

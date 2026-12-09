@@ -760,7 +760,7 @@ static int ct_emit_Emitter_emit_EmitOps_emit_program(void *self, int prog) {
                     continue;
                 }
                 fn = _self->env.plan->__lir_lmoduleplanops_vptr->row_node(_self->env.plan, r);
-                if (dw.__emit_declemitops_vptr->emit_closures(&dw, (*ct_ast_arena_node(_self->env.arena, fn)).text2, (*ct_ast_arena_node(_self->env.arena, fn)).line) != 0)                 {
+                if (dw.__emit_declemitops_vptr->emit_closures(&dw, ct_ast_Arena_node(_self->env.arena, fn)->text2, ct_ast_Arena_node(_self->env.arena, fn)->line) != 0)                 {
                     return (-1);
                 }
                 if (ct_emit_emit_node(_self, fn, 0) != 0)                 {
@@ -843,7 +843,7 @@ static int ct_emit_Emitter_emit_EmitOps_fail_from(void *self, int n, const char 
     struct emit_Emitter *_self = self;
     (void)(_self);
     if (((n >= 0) && (!_self->fails.errmsg[0])))     {
-        _self->fails.failline = (*ct_ast_arena_node(_self->env.arena, n)).line;
+        _self->fails.failline = ct_ast_Arena_node(_self->env.arena, n)->line;
     }
     return _self->__emit_emitops_vptr->fail(_self, msg);
 }
@@ -853,7 +853,7 @@ static int ct_emit_Emitter_emit_EmitOps_fail_from_col(void *self, int n, int col
     struct emit_Emitter *_self = self;
     (void)(_self);
     if (((n >= 0) && (!_self->fails.errmsg[0])))     {
-        _self->fails.failline = (*ct_ast_arena_node(_self->env.arena, n)).line;
+        _self->fails.failline = ct_ast_Arena_node(_self->env.arena, n)->line;
         _self->fails.failcol = col;
     }
     return _self->__emit_emitops_vptr->fail(_self, msg);

@@ -452,31 +452,31 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
     inst = _ct_tmp113->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp113->regs->inst, base);
     struct symbols_AdtTable * _ct_tmp114 = ct_symbols_sym_adt(_self->env.sym);
     ins = _ct_tmp114->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp114->regs->inst, (&ninst));
-    for (n = 0; n < ct_ast_arena_nnode(_self->env.arena); n++)     {
-        if ((*ct_ast_arena_node(_self->env.arena, n)).kind != N_IMPL)         {
+    for (n = 0; n < ct_ast_Arena_nnode(_self->env.arena); n++)     {
+        if (ct_ast_Arena_node(_self->env.arena, n)->kind != N_IMPL)         {
             continue;
         }
-        if ((*ct_ast_arena_node(_self->env.arena, n)).text2[0])         {
+        if (ct_ast_Arena_node(_self->env.arena, n)->text2[0])         {
             continue;
         }
-        if ((*ct_ast_arena_node(_self->env.arena, n)).aux == si)         {
+        if (ct_ast_Arena_node(_self->env.arena, n)->aux == si)         {
         }
         else         {
-            if ((((((*ct_ast_arena_node(_self->env.arena, n)).aux == (-1)) && (inst >= 0)) && (inst < ninst)) && (strcmp((*ct_ast_arena_node(_self->env.arena, n)).text, ins[inst].tmpl) == 0)))             {
+            if (((((ct_ast_Arena_node(_self->env.arena, n)->aux == (-1)) && (inst >= 0)) && (inst < ninst)) && (strcmp(ct_ast_Arena_node(_self->env.arena, n)->text, ins[inst].tmpl) == 0)))             {
             }
             else             {
                 continue;
             }
         }
-        for (m = (*ct_ast_arena_node(_self->env.arena, n)).a; m >= 0; m = (*ct_ast_arena_node(_self->env.arena, m)).next)         {
-            if (strcmp((*ct_ast_arena_node(_self->env.arena, m)).text2, "release") != 0)             {
+        for (m = ct_ast_Arena_node(_self->env.arena, n)->a; m >= 0; m = ct_ast_Arena_node(_self->env.arena, m)->next)         {
+            if (strcmp(ct_ast_Arena_node(_self->env.arena, m)->text2, "release") != 0)             {
                 continue;
             }
-            if ((((*ct_ast_arena_node(_self->env.arena, m)).a > 0) || (*ct_ast_arena_node(_self->env.arena, m)).c))             {
+            if (((ct_ast_Arena_node(_self->env.arena, m)->a > 0) || ct_ast_Arena_node(_self->env.arena, m)->c))             {
                 continue;
             }
             struct symbols_AdtTable * w11_adt_414 = ct_symbols_sym_adt(_self->env.sym);
-            if ((!((((*ct_ast_arena_node(_self->env.arena, m)).d == 1) || (_self->view.cur_unit == (-1))) || (w11_adt_414->__symbols_structops_vptr->struct_at(w11_adt_414, si)->owner == _self->view.cur_unit))))             {
+            if ((!(((ct_ast_Arena_node(_self->env.arena, m)->d == 1) || (_self->view.cur_unit == (-1))) || (w11_adt_414->__symbols_structops_vptr->struct_at(w11_adt_414, si)->owner == _self->view.cur_unit))))             {
                 continue;
             }
             fprintf(_self->env.out, "%s_release(&%s.%s); ", ct_emit_ct_export_name(base), tmp, field);

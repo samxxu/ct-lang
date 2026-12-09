@@ -476,7 +476,7 @@ int ct_emit_emit_user_marker(struct emit_Emitter * self, int n) {
     if (((n < self->view.units[self->view.cur_unit].node_start) || (n >= self->view.units[self->view.cur_unit].node_end)))     {
         return 0;
     }
-    fprintf(self->env.out, "/* %s:%d */\n", ct_source_ct_stable_path(self->env.path), (*ct_ast_arena_node(self->env.arena, n)).line);
+    fprintf(self->env.out, "/* %s:%d */\n", ct_source_ct_stable_path(self->env.path), ct_ast_Arena_node(self->env.arena, n)->line);
     return 0;
 }
 /* selfhost/ct-ast/emit/EmitterCore.h.ct:361 */
