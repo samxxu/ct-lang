@@ -76,6 +76,7 @@
 - [4.40 `borrow` 与 `Handback`（Phase 5 续，仅 ct-ast）](#440-borrow-与-handbackphase-5-续仅-ct-ast)
 - [4.41 raw 透传（`#ct-raw`，Phase 17.3，仅 ct-ast）](#441-raw-透传ct-rawphase-173仅-ct-ast)
 - [4.42 类型别名 `type`（Phase 20，仅 ct-ast）](#442-类型别名-typephase-20仅-ct-ast)
+- [4.42.1 `import ... as` 的目标与两条 import 路径（v1.6.0）](#4421-import--as-的目标与两条-import-路径v160)
 - [4.43 外部 C 符号：Ct 认识哪些、不认识哪些（DOC-64）](#443-外部-c-符号ct-认识哪些不认识哪些doc-64)
 - [4.44 闭包（Phase 21，仅 ct-ast）](#444-闭包phase-21仅-ct-ast)
 - [5. 命名规则（稳定契约）](#5-命名规则稳定契约)
@@ -138,6 +139,7 @@
 - [4.81 内置层宿主映射与 `CharStr`（LANG-33 / D-036，仅 ct-ast）](#481-内置层宿主映射与-charstrlang-33--d-036仅-ct-ast)
 - [4.82 模板字面量：唯一入口 `.format()`（LANG-32 / LANG-37 / D-035，仅 ct-ast）](#482-模板字面量唯一入口-formatlang-32--lang-37--d-035仅-ct-ast)
 - [4.83 方法可变参数（LANG-32 / D-035，仅 ct-ast）](#483-方法可变参数lang-32--d-035仅-ct-ast)
+- [4.84 静态 type class：`CharStr` 的局部推断（LANG-60 / D-058 / v1.6.0）](#484-静态-type-classcharstr-的局部推断lang-60--d-058--v160)
 - [附录 A：历史编译器代际（已退役，仅追溯）](#附录-a历史编译器代际已退役仅追溯)
 - [A.1 三代模型与差异表](#a1-三代模型与差异表)
 - [A.2 接口多态的历史限制](#a2-接口多态的历史限制)
@@ -2055,7 +2057,8 @@ map trait Reader for type PngReader { width(r) -> ct_png_width(r); }
   `type alias 'X' cannot name a trait`。
 - **与 `import ... as` 的分工**：`import a::b::C as D;` 给**已导出的类型名**换一个本地引用名；
   `type D = C;` 给**任意类型拼写**（包括不透明 C 类型、指针）起同义词。前者只能指向被导入单元
-  导出的名字，后者不看导出表；两者同名时按上一条报冲突。
+  导出的名字，后者不看导出表；两者同名时按上一条报冲突。v1.6.0 起 `as` 还可绑定静态 map trait
+  （type class），见 §4.42.1。
 - **不产生 C**：别名不发射 typedef、不进 `--emit-map`、不改变生成的 `.h`；消费者的 `.h` / `.c`
   里看到的始终是底层拼写。单文件编译（不解析 import）只能看到同一单元内的别名。
 
@@ -2072,6 +2075,39 @@ map trait Reader for type PngReader { width(r) -> ct_png_width(r); }
 | 同单元重复 | `duplicate type alias 'X'` |
 | 循环 | `type alias cycle: '<first>' -> … -> '<first>'` |
 | 目标为 trait | `type alias 'X' cannot name a trait` |
+
+### 4.42.1 `import ... as` 的目标与两条 import 路径（v1.6.0）
+
+`import a::b::C as D;` 的 `C` 可以是导入单元导出的任何可导入名字：struct / union / enum /
+typedef / trait / `.m.ct` 静态 map trait。别名行保存 `D -> {C 的 C 名, 目标源全名, 种类}`，
+种类取 type / trait / static trait。
+
+- **类型位置**：只换本地引用名，行为同 §4.42；
+- **静态 trait 的 `D.m(...)`**：还原为 `a::b::C.m(...)` 的既有静态 trait 调用（§4.10 的
+  namespace host 形态），不产生 iface / vtable。目标没有 namespace host（如 `CharStr`）时给
+  固定文案 `a static trait alias has no host to call '<m>'; call it on a concrete value`；
+- **动态 trait**：仍只作 iface 类型，别名不做运行时多态。
+
+**两条 import 路径**。一个 import 路径有两种合法布局，解析器都探测：
+
+| 布局 | 例 | unit |
+| --- | --- | --- |
+| 整条路径是 unit | `std::io::Stdout` | `std/io/Stdout.m.ct` |
+| 父路径是 unit、最后一段是导出名 | `app::model::Point` | `app/model.h.ct` |
+
+两条都存在时报 `import '<path>' is ambiguous: both '<A>' and '<B>' are units`；都不存在时
+保留 `cannot resolve import '<path>'`，`<path>` 是整条源码路径（不再是被截断的 `std/io`）。
+`core/` 只按整条路径走内置层（§4.81），不参与父路径探测。
+
+诊断（固定文案，不新增 `E-*`）：
+
+| 情形 | 消息 |
+| --- | --- |
+| 两条路径都缺 | `cannot resolve import '<path>'` |
+| unit 与整条路径 unit 同名 | `import '<path>' is ambiguous: both '<A>' and '<B>' are units` |
+| `as` 目标是函数 / 全局 | `import alias target '<X>' is a function, not a type or static trait` |
+| `as` 目标未导出 | `the imported unit does not export that name` |
+| 同一别名两个目标 | `one alias names two imports` |
 
 ### 4.43 外部 C 符号：Ct 认识哪些、不认识哪些（DOC-64）
 
@@ -4531,6 +4567,9 @@ trait 的 map，是迁移期逃生口；core 不注册 `std::str::CharStr` 别�
 | D036-5 | 内置层成员 include 了同目录缺失的 `<base>.shim.h` |
 | D036-6 | freestanding 下 `char *` 方法没有候选 |
 
+v1.6.0 起 `CharStr` 还可按 **静态 type class** 在局部声明处物化（`CharStr cs = "...";`
+→ `char *cs`），见 §4.84。它仍不是运行时类型。
+
 **不做。** `CharStr` 宿主类型（仍是 `char *`）、隐式 `char * ↔ Str` 转换、`Map<char *>` 键语义、
 宽字符、vtable / ABI（静态映射零 vtable）。方法变参与模板字面量见 §4.82 / §4.83。
 
@@ -4741,6 +4780,41 @@ int main(void)
 **freestanding。** 方法变参只需要 C 变参，不依赖内置层；freestanding 下可用，D035-W1 照常。
 
 ---
+
+## 4.84 静态 type class：`CharStr` 的局部推断（LANG-60 / D-058 / v1.6.0）
+
+静态 mapping trait（`map trait T for type H`）是**约束（type class）**，不是运行时类型。
+首版只在**局部声明 + 初始化式**处物化（[D-058](decisions/D-058.md) / [D-059](decisions/D-059.md)）：
+
+```ct
+import core::CharStr;
+
+int main(void)
+{
+    CharStr cs = "some char";   /* 推断宿主 char * */
+    printf("%d\n", cs.len());     /* map trait CharStr for type char * */
+    return 0;
+}
+```
+
+生成 C 是 `char * cs = "some char";` 与 `ct_str_len((cs))`：不生成 struct / iface / vtable /
+装箱，C ABI 只看到宿主类型。宿主从初始化式的静态类型匹配该 trait 的 type-host 行；只有一个
+宿主时作回退。别名同样可用（§4.42.1）：`import core::CharStr as cs; cs s = "x";`。
+
+固定诊断：
+
+| 写法 | 诊断 |
+| --- | --- |
+| `CharStr cs;` | `the type class 'CharStr' needs an initializer to infer its host type; declare a concrete type instead` |
+| `CharStr *p;` | `a type class constrains a value; it cannot be a pointer` |
+| `CharStr cs = 1;` | 初始化式与宿主不兼容（`initializer:` 类） |
+| `CharStr f(CharStr s)` / 返回值 / 字段 | `a static trait has no interface value`（首版不物化，泛型化另立卡） |
+| `Vec<CharStr>` | 同上（容器元素不物化；异构容器不支持） |
+| trait 无 type-host 行 | `the type class '<T>' has no host type; no static map binds it` |
+| 多宿主且初始化式不匹配 | `cannot infer the host type of type class '<T>' from this initializer` |
+
+**不做。** 动态接口值、fat pointer、异构 `Vec<CharStr>`、未初始化推断、隐式泛型参数、
+参数 / 返回值 / 字段的泛型物化（另立卡）。
 
 ## 附录 A：历史编译器代际（已退役，仅追溯）
 

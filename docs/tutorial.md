@@ -1955,6 +1955,38 @@ ct build bin.ct -o bin && ./bin
 - 完整样例：[examples/66_functor](../examples/66_functor)（样例运行输出 `5 9 42`）。
 - 规范：[spec §4.77](language-spec.md)。
 
+### 10.21 `import ... as` 与静态 type class（v1.6.0）
+
+v1.6.0 把两件相关的事一起交付：`import ... as` 能绑定静态 map trait（namespace host），
+静态 mapping trait 也能按 **type class** 在局部声明处物化。
+
+```ct
+import std::io::Stdout as out;
+import core::CharStr;
+
+int main(void)
+{
+    out.puts("hi");             /* = std::io::Stdout.puts("hi") */
+    CharStr cs = "some char";   /* 推断宿主 char * */
+    printf("%d\n", cs.len());     /* = ct_str_len(cs) */
+    return 0;
+}
+```
+
+要点：
+
+- `out.puts` 展开成 `std::io::Stdout.puts` 的既有 recipe，生成 C 就是 `puts("hi")`；别名不产生
+  iface / vtable，`std::io::Stdout.puts(...)` 的限定写法不受影响。
+- `CharStr cs = "...";` 生成 `char * cs = "...";`，方法仍走 `map trait CharStr for type char *`；
+  不生成 struct、不装箱，C ABI 只看到 `char *`。
+- 只有**局部变量 + 初始化式**会物化：`CharStr cs;`、参数/返回值/字段、`Vec<CharStr>` 都是固定
+  诊断（首版不做泛型物化）。
+- import 路径支持两种布局：整条路径是 unit（`std::io::Stdout` → `std/io/Stdout.m.ct`）或父路径
+  是 unit（`app::model::Point` → `app/model.h.ct`）；两条都在时报歧义。
+- 别名目标必须是导入单元导出的类型 / trait / 静态 trait；函数目标有单独固定文案。
+
+权威定义见 [spec §4.42.1](language-spec.md) 与 [spec §4.84](language-spec.md)。
+
 ## 11. 命令行速查
 
 | 命令 | 作用 |
@@ -2645,7 +2677,8 @@ ct build sum.ct -o sum && ./sum
 - [architecture.md](architecture.md) —— 编译器内部怎么按行改写
 - [roadmap.md](roadmap.md) —— 已落地与后续阶段
 - 新特性专章：§14 可选链、§15 `ref` / `out`、§16 `ct check --types`、§17 `Box`、§18 ADT/`match`、
-  §22 `String` / `Str`、§23 切片 `T[]`（先看顶层「入门路径」/「按层阅读」选层）
+  §22 `String` / `Str`、§23 切片 `T[]`、§10.21 `import ... as` 与静态 type class
+  （先看顶层「入门路径」/「按层阅读」选层）
 - `examples/**` —— 71 个示例目录（`find examples -mindepth 1 -maxdepth 1 -type d | wc -l` 实测；
   其中 `49_socket` 为文档型；完整索引见 [examples/README.md](../examples/README.md)）；
   `test/cases/**` —— 每个语法点的最小快照

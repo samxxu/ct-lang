@@ -2,6 +2,47 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.6.0（2026-12-10）
+
+> minor：**新增语言能力**（v1-PH-6）——`import ... as` 覆盖静态宿主，静态 mapping
+> trait 按 type class 在局部物化。无破坏性变更、无兼容窗：旧写法（限定调用、`char *`、
+> 既有类型别名）逐字不变。C ABI 与 `ABI_VERSION` 不变；不新增 `E-*` 诊断码。
+
+### `import ... as` 覆盖所有可导入的已导出名字
+
+- 目标可以是 struct / union / enum / typedef / trait / `.m.ct` 静态 map trait（namespace host）；
+- `import std::io::Stdout as out; out.puts("hi");` 展开为
+  `std::io::Stdout.puts("hi")` 的既有 recipe，不产生 iface / vtable；
+- import 路径支持两种布局：整条路径是 unit（`std::io::Stdout` → `std/io/Stdout.m.ct`）
+  或父路径是 unit（`app::model::Point` → `app/model.h.ct`）。两条都在时报
+  `import '<path>' is ambiguous: both '<A>' and '<B>' are units`；都不在时保留
+  `cannot resolve import '<path>'`（整条路径，不再是被截断的 `std/io`）；
+- 固定诊断：函数目标 `import alias target '<X>' is a function, not a type or static trait`、
+  未导出 `the imported unit does not export that name`、别名冲突 `one alias names two imports`。
+  静态 trait 没有 namespace host（如 `CharStr`）时，别名调用报
+  `a static trait alias has no host to call '<m>'; call it on a concrete value`。
+
+### 静态 mapping trait 是 type class（`CharStr` 局部推断）
+
+- `CharStr cs = "some char";` 推断宿主 `char *`，生成 C `char * cs = "some char";`，
+  方法仍走 `map trait CharStr for type char *`；不生成 struct / iface / vtable / 装箱；
+- 宿主按初始化式的静态类型匹配该 trait 的 type-host 行，单宿主为回退；第二个静态映射
+  trait（自定义 `for type` 宿主）同样可声明；
+- 首版只做**局部变量 + 初始化式**：`CharStr cs;` 报
+  `the type class 'CharStr' needs an initializer to infer its host type; declare a concrete type instead`；
+  参数 / 返回值 / 字段 / 容器元素继续报既有的 `a static trait has no interface value`（泛型物化另立卡）；
+- `import core::CharStr as cs; cs s = "x";` 与别名组合可用；
+- 不做动态接口值、fat pointer、异构 `Vec<CharStr>`、未初始化推断、隐式泛型参数。
+
+### 文档与证据
+
+- spec：§4.42.1（alias 目标与两条 import 路径）、§4.84（静态 type class 局部推断）；
+- tutorial：§10.21；决策 [D-059](docs/decisions/D-059.md)、设计
+  [v160-import-alias-type-class](docs/design/v160-import-alias-type-class.md)；
+- 探针：`test/ast/p160_alias.sh`、`test/ast/p160_charstr.sh`（先红后绿，
+  红证见 [LANG-59](issues/lang/lang-59-import-alias-namespace-host.md) §7/§8 与
+  [LANG-60](issues/lang/lang-60-mapping-host-type.md) §7）。
+
 ## v1.5.0（2026-12-09）
 
 > minor：**破坏性语言语法变更**（v1-PH-5）——静态方法调用统一为 `::`，旧点形态

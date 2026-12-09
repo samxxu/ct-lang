@@ -145,6 +145,7 @@ Chinese is normative. This is the informative English mirror of the Chinese orig
 - [4.80 Interface Value Subscript (v1.2 / D-034, ct-ast Only)](#480-interface-value-subscript-v12--d-034-ct-ast-only)
 - [4.82 Template Literals: the only entry is `.format()` (LANG-32 / LANG-37 / D-035, ct-ast Only)](#482-template-literals-the-only-entry-is-format-lang-32--lang-37--d-035-ct-ast-only)
 - [4.83 Variadic Methods (LANG-32 / D-035, ct-ast Only)](#483-variadic-methods-lang-32--d-035-ct-ast-only)
+- [4.84 Static type class: local inference for `CharStr` (LANG-60 / D-058 / v1.6.0)](#484-static-type-class-local-inference-for-charstr-lang-60--d-058--v160)
 - [Appendix A: Historical Compiler Generations (Retired, for Reference Only)](#appendix-a-historical-compiler-generations-retired-for-reference-only)
 - [A.1 Three-Generation Model and Difference Table](#a1-three-generation-model-and-difference-table)
 - [A.2 Historical Limits of Interface Polymorphism](#a2-historical-limits-of-interface-polymorphism)
@@ -2499,6 +2500,35 @@ Diagnostics at a glance:
 | Duplicate in one unit | `duplicate type alias 'X'` |
 | Cycle | `type alias cycle: '<first>' -> … -> '<first>'` |
 | Target is a trait | `type alias 'X' cannot name a trait` |
+
+### 4.42.1 `import ... as` targets and the two import paths (v1.6.0)
+
+`import a::b::C as D;` may bind any importable exported name of the imported unit: struct / union /
+enum / typedef / trait / `.m.ct` static map trait. The alias row keeps `D -> {C's C name, target
+source full name, kind}`, where kind is type / trait / static trait.
+
+- **Type position**: only the local reference name changes, as in §4.42.
+- **`D.m(...)` on a static trait**: expands to the existing `a::b::C.m(...)` static-trait call
+  (§4.10 namespace-host form); no iface or vtable is created. A trait with no namespace host (for
+  example `CharStr`) reports `a static trait alias has no host to call '<m>'; call it on a concrete value`.
+- **Dynamic trait**: still only an iface type; aliases add no runtime polymorphism.
+
+**Two import paths.** Both legal layouts are probed: the whole path is the unit
+(`std::io::Stdout` -> `std/io/Stdout.m.ct`), or the parent path is the unit and the last segment is
+an exported name (`app::model::Point` -> `app/model.h.ct`). Two hits report
+`import '<path>' is ambiguous: both '<A>' and '<B>' are units`; two misses keep
+`cannot resolve import '<path>'`, with the whole source path (never the old truncated `std/io`).
+`core/` resolves only through the built-in layer (§4.81) and takes no parent probe.
+
+Diagnostics (fixed wording, no new `E-*` code):
+
+| Case | Message |
+| --- | --- |
+| both paths missing | `cannot resolve import '<path>'` |
+| unit and whole-path unit with one name | `import '<path>' is ambiguous: both '<A>' and '<B>' are units` |
+| `as` target is a function / global | `import alias target '<X>' is a function, not a type or static trait` |
+| `as` target not exported | `the imported unit does not export that name` |
+| one alias, two targets | `one alias names two imports` |
 
 ### 4.43 External C Symbols: What Ct Knows and Does Not Know (DOC-64)
 
@@ -5815,6 +5845,44 @@ case.
 
 **Freestanding.** Method variadics need only C varargs and no built-in layer, so they are
 available under freestanding, with D035-W1 as usual.
+
+## 4.84 Static type class: local inference for `CharStr` (LANG-60 / D-058 / v1.6.0)
+
+A static mapping trait (`map trait T for type H`) is a **constraint (type class)**, not a runtime
+type. This first slice materialises it only at a **local declaration with an initializer**
+([D-058（中文）](decisions/D-058.md) / [D-059（中文）](decisions/D-059.md)):
+
+```ct
+import core::CharStr;
+
+int main(void)
+{
+    CharStr cs = "some char";   /* infers the host char * */
+    printf("%d\n", cs.len());     /* map trait CharStr for type char * */
+    return 0;
+}
+```
+
+The generated C is `char * cs = "some char";` and `ct_str_len((cs))`: no struct, no iface, no
+vtable, no boxing, and the C ABI sees only the host type. The host is picked by matching the
+initializer's static type against the trait's type-host rows; a single host is the fallback. The
+alias form works too (§4.42.1): `import core::CharStr as cs; cs s = "x";`.
+
+Fixed diagnostics:
+
+| Form | Diagnostic |
+| --- | --- |
+| `CharStr cs;` | `the type class 'CharStr' needs an initializer to infer its host type; declare a concrete type instead` |
+| `CharStr *p;` | `a type class constrains a value; it cannot be a pointer` |
+| `CharStr cs = 1;` | the initializer does not fit the host (`initializer:` class) |
+| `CharStr f(CharStr s)` / return / field | `a static trait has no interface value` (not materialised in v1; a later card) |
+| `Vec<CharStr>` | the same (container elements are not materialised; heterogeneous containers unsupported) |
+| trait with no type-host row | `the type class '<T>' has no host type; no static map binds it` |
+| several hosts and no match | `cannot infer the host type of type class '<T>' from this initializer` |
+
+**Not done.** Dynamic interface values, fat pointers, heterogeneous `Vec<CharStr>`, uninitialized
+inference, implicit generic parameters, and generic materialisation for parameters / returns /
+fields (a later card).
 
 ## Appendix A: Historical Compiler Generations (Retired, for Reference Only)
 
