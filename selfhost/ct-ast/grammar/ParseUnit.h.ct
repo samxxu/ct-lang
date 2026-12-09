@@ -98,7 +98,7 @@ void parse_entry_init(void)
 {
     if (g_pe_inited) return;
     g_pe_arena = ast::Arena::get();
-    g_pe_lex = lex::lexer_get();
+    g_pe_lex = lex::Lexer::get();
     g_pe_stream = lex::TokenStream::new(g_pe_lex);
     g_pe_parse = parse_get();
     g_pe_sup = parse_support_get();

@@ -18,12 +18,12 @@ static char big[70010];
 
 static int one(void)
 {
-    struct Lexer *l = lex::lexer_get();
+    struct Lexer *l = lex::Lexer::get();
     struct TokenStream ts;
     struct Span sp;
     int bad = 0;
 
-    lex::lex_init(l, "let x = 41;\n", 12);
+    (l)->init("let x = 41;\n", 12);
     ts = lex::TokenStream::new(l);
     if (ts.peek() != 1) bad++;
     if (!ts.tok_is("let")) bad++;
@@ -52,12 +52,12 @@ static int one(void)
 /* R2-8: reset is only valid after a mark, and only the latest mark survives. */
 static int snapshots(void)
 {
-    struct Lexer *l = lex::lexer_get();
+    struct Lexer *l = lex::Lexer::get();
     struct TokenStream ts;
     struct TokenStream ts2;
     int bad = 0;
 
-    lex::lex_init(l, "let x = 41;\n", 12);
+    (l)->init("let x = 41;\n", 12);
     ts = lex::TokenStream::new(l);
 
     /* No mark yet: reset must report failure, not silently restore the
@@ -97,7 +97,7 @@ static int snapshots(void)
 /* R2-8: a truncated token's span covers the whole source spelling. */
 static int trunc_span(void)
 {
-    struct Lexer *l = lex::lexer_get();
+    struct Lexer *l = lex::Lexer::get();
     struct TokenStream ts;
     struct Span sp;
     int i;
@@ -105,7 +105,7 @@ static int trunc_span(void)
 
     for (i = 0; i < 70000; i++) big[i] = 'a';
     big[70000] = 0;
-    lex::lex_init(l, big, 70000);
+    (l)->init(big, 70000);
     ts = lex::TokenStream::new(l);
     if (ts.peek() != 1) bad++;
     if (!ts.trunc()) bad++;

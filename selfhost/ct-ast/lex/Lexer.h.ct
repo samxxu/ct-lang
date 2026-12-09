@@ -73,7 +73,6 @@ pub struct ct_LexView {
 }
 
 pub trait LexOps {
-    void next(void);
     /* Compare the token with a NUL-terminated C string by length, never by
        `strcmp` on the view (the view is not terminated). */
     int  tok_is(const char *s);
@@ -146,44 +145,18 @@ struct Lexer {
 
 /* The view has to stay inside the source buffer. `srclen` is set by
    `read_file`, so the check is skipped only before a buffer exists. */
-static int lex_view_ok(struct Lexer *l)
-{
-    return l->token.tokstr.len >= 0
-        && l->token.tokstr.ptr >= l->cursor.src
-        && l->token.tokstr.ptr + l->token.tokstr.len <= l->cursor.src + l->cursor.srclen;
-}
+
 
 /* Record the token as `[start, start+len)` of `src`. `len` is clamped to what
    the cursor actually consumed and to the formal TEXT_LIMIT; a longer token
    sets `toktrunc` so the parser reports it instead of reading a cut name. */
-static void lex_tok_view(struct Lexer *l, int start, int len)
-{
-    int avail = l->cursor.pos - start;
-    if (len < 0) len = 0;
-    if (len > avail) len = avail;
-    if (len > TEXT_LIMIT) {
-        l->token.toktrunc = 1;
-        len = TEXT_LIMIT;
-    }
-    l->token.tokstr.ptr = l->cursor.src + start;
-    l->token.tokstr.len = len;
-    if (l->cursor.srclen > 0) assert(lex_view_ok(l));
-}
+
 
 /* The integer suffix keeps at most 7 bytes, the old `toksuffix[8]` capacity;
    the parser still rejects more than U + LL from the view length. */
-static void lex_suffix(struct Lexer *l, int start, int len)
-{
-    if (len < 0) len = 0;
-    if (len > 7) len = 7;
-    l->token.toksuffix.ptr = l->cursor.src + start;
-    l->token.toksuffix.len = len;
-    if (l->cursor.srclen > 0)
-        assert(l->token.toksuffix.ptr >= l->cursor.src
-               && l->token.toksuffix.ptr + l->token.toksuffix.len <= l->cursor.src + l->cursor.srclen);
-}
 
-pub struct Lexer *lexer_get(void);
+
+
 
 /* A literal wider than `long` is reported by whoever needs the value
    (`range_bound_value` re-reads the spelling); the scanner itself must not
@@ -200,302 +173,15 @@ static long num_accumulate(long v, int base, int d, int *ovf)
 /* R2-5: the integer/float literal scanner, one helper so `lex_next` stays
    under the wave's new-function cap; the branches and their `return`s are
    the original code moved verbatim. */
-static void lex_scan_digit(struct Lexer *l, int c)
-{
 
-            l->token.toknum = 0;
-            l->token.tokfloat = 0;
-            l->token.tokovf = 0;
-            lex_suffix(l, l->cursor.pos, 0);
-            if (c == '0' && (l->cursor.src[l->cursor.pos + 1] == 'x' || l->cursor.src[l->cursor.pos + 1] == 'X')) {
-                l->cursor.pos += 2;
-                for (;;) {
-                    char h = l->cursor.src[l->cursor.pos];
-                    int dv;
-                    if (h >= '0' && h <= '9') dv = h - '0';
-                    else if (h >= 'a' && h <= 'f') dv = h - 'a' + 10;
-                    else if (h >= 'A' && h <= 'F') dv = h - 'A' + 10;
-                    else break;
-                    l->token.toknum = num_accumulate(l->token.toknum, 16, dv, &l->token.tokovf);
-                    l->cursor.pos++;
-                }
-            } else if (c == '0' && l->cursor.src[l->cursor.pos + 1] >= '0' && l->cursor.src[l->cursor.pos + 1] <= '7') {
-                /* a leading zero makes the literal octal in C; reading it as
-                   decimal changed 0755 into 755 (a mode argument silently became
-                   a decimal value) */
-                l->cursor.pos++;
-                while (l->cursor.src[l->cursor.pos] >= '0' && l->cursor.src[l->cursor.pos] <= '7') {
-                    l->token.toknum = num_accumulate(l->token.toknum, 8, l->cursor.src[l->cursor.pos] - '0', &l->token.tokovf);
-                    l->cursor.pos++;
-                }
-            } else {
-                int isflt = 0;
-                while (l->cursor.src[l->cursor.pos] >= '0' && l->cursor.src[l->cursor.pos] <= '9') {
-                    l->token.toknum = num_accumulate(l->token.toknum, 10, l->cursor.src[l->cursor.pos] - '0', &l->token.tokovf);
-                    l->cursor.pos++;
-                }
-                /* A fraction or an exponent makes the literal floating. `1...5`
-                   stays an integer: three dots are a range or a variadic tail,
-                   not a decimal point. */
-                if (l->cursor.src[l->cursor.pos] == '.' && l->cursor.src[l->cursor.pos + 1] != '.') {
-                    isflt = 1;
-                    l->cursor.pos++;
-                    while (l->cursor.src[l->cursor.pos] >= '0' && l->cursor.src[l->cursor.pos] <= '9') l->cursor.pos++;
-                }
-                if (l->cursor.src[l->cursor.pos] == 'e' || l->cursor.src[l->cursor.pos] == 'E') {
-                    int k = l->cursor.pos + 1;
-                    if (l->cursor.src[k] == '+' || l->cursor.src[k] == '-') k++;
-                    if (l->cursor.src[k] >= '0' && l->cursor.src[k] <= '9') {
-                        isflt = 1;
-                        l->cursor.pos = k;
-                        while (l->cursor.src[l->cursor.pos] >= '0' && l->cursor.src[l->cursor.pos] <= '9') l->cursor.pos++;
-                    }
-                }
-                if (isflt) {
-                    if (l->cursor.src[l->cursor.pos] == 'f' || l->cursor.src[l->cursor.pos] == 'F'
-                        || l->cursor.src[l->cursor.pos] == 'l' || l->cursor.src[l->cursor.pos] == 'L')
-                        l->cursor.pos++;
-                    /* keep the spelling: the parser stores floats as text */
-                    l->token.tokfloat = 1;
-                }
-            }
-            /* An integer literal may carry `U` / `L` letters (case-insensitive,
-               in any order). They do not affect the value, so they are collected
-               verbatim for the parser; the spelling is what the emitter keeps. */
-            if (!l->token.tokfloat) {
-                int sstart = l->cursor.pos;
-                while (l->cursor.src[l->cursor.pos] == 'u' || l->cursor.src[l->cursor.pos] == 'U'
-                       || l->cursor.src[l->cursor.pos] == 'l' || l->cursor.src[l->cursor.pos] == 'L')
-                    l->cursor.pos++;
-                lex_suffix(l, sstart, l->cursor.pos - sstart);
-            }
-            l->token.tok = T_NUM;
-            /* An integer literal's value is in `toknum`; its text keeps the
-               previous token's view, exactly what the old buffer did (the
-               integer scanner never wrote it). A float keeps its spelling. */
-            if (l->token.tokfloat)
-                lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
-            return;
-        
-}
 
-static void lex_sync(struct Lexer *l)
-{
-    l->view.src = l->cursor.src;
-    l->view.srclen = l->cursor.srclen;
-    l->view.pos = l->cursor.pos;
-    l->view.bol = l->cursor.bol;
-    l->view.line = l->cursor.line;
-    l->view.tokstart = l->cursor.tokstart;
-    l->view.lstart = l->cursor.lstart;
-    l->view.tok = l->token.tok;
-    l->view.toknum = l->token.toknum;
-    l->view.tokline = l->token.tokline;
-    l->view.tokfloat = l->token.tokfloat;
-    l->view.toktrunc = l->token.toktrunc;
-    l->view.tokovf = l->token.tokovf;
-    l->view.text_ptr = l->token.tokstr.ptr;
-    l->view.text_len = l->token.tokstr.len;
-    l->view.suffix_ptr = l->token.toksuffix.ptr;
-    l->view.suffix_len = l->token.toksuffix.len;
-}
+
 
 /* The scanner body.  Every exit leaves the cursor and token set; the public
    entry syncs the session snapshot once, so a caller sees a coherent view. */
-static void lex_next_impl(struct Lexer *l)
-{
 
-        int c;
-        (void)l;
 
-        for (;;) {
-            c = (unsigned char)l->cursor.src[l->cursor.pos];
-            if (c == 0) { l->token.tok = T_EOF; lex_tok_view(l, l->cursor.pos, 0); return; }
-            if (c == '\n') { l->cursor.bol = 1; l->cursor.line++; l->cursor.pos++; l->cursor.lstart = l->cursor.pos; continue; }
-            if (c == ' ' || c == '\t' || c == '\r') { l->cursor.pos++; continue; }
-            if (c == '/' && l->cursor.src[l->cursor.pos + 1] == '/') {
-                while (l->cursor.src[l->cursor.pos] && l->cursor.src[l->cursor.pos] != '\n') l->cursor.pos++;
-                continue;
-            }
-            if (c == '/' && l->cursor.src[l->cursor.pos + 1] == '*') {
-                l->cursor.pos += 2;
-                while (l->cursor.src[l->cursor.pos] && !(l->cursor.src[l->cursor.pos] == '*' && l->cursor.src[l->cursor.pos + 1] == '/')) {
-                    if (l->cursor.src[l->cursor.pos] == '\n') {
-                        l->cursor.line++;
-                        /* LANG-16: the next line starts here, so a token after
-                           the comment must not inherit the old line's column. */
-                        l->cursor.lstart = l->cursor.pos + 1;
-                        l->cursor.bol = 1;
-                    }
-                    l->cursor.pos++;
-                }
-                if (l->cursor.src[l->cursor.pos]) l->cursor.pos += 2;
-                continue;
-            }
-            break;
-        }
-        l->cursor.tokstart = l->cursor.pos;
-        l->token.tokline = l->cursor.line;
-        l->token.toktrunc = 0;
-        if (l->cursor.bol && c == '#') {
-            while (l->cursor.src[l->cursor.pos] && l->cursor.src[l->cursor.pos] != '\n') l->cursor.pos++;
-            l->token.tok = T_PP;
-            l->cursor.bol = 0;
-            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
-            return;
-        }
-        l->cursor.bol = 0;
-        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_') {
-            while (l->cursor.src[l->cursor.pos] && ((l->cursor.src[l->cursor.pos] >= 'a' && l->cursor.src[l->cursor.pos] <= 'z')
-                   || (l->cursor.src[l->cursor.pos] >= 'A' && l->cursor.src[l->cursor.pos] <= 'Z')
-                   || (l->cursor.src[l->cursor.pos] >= '0' && l->cursor.src[l->cursor.pos] <= '9')
-                   || l->cursor.src[l->cursor.pos] == '_')) l->cursor.pos++;
-            l->token.tok = T_ID;
-            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
-            return;
-        }
-        if (c >= '0' && c <= '9') {
-            lex_scan_digit(l, c);
-            return;
-        }
-        if (c == '"' || c == '\'') {
-            char q = (char)c;
-            l->cursor.pos++;
-            while (l->cursor.src[l->cursor.pos] && l->cursor.src[l->cursor.pos] != q) {
-                if (l->cursor.src[l->cursor.pos] == '\\' && l->cursor.src[l->cursor.pos + 1])
-                    l->cursor.pos++;
-                l->cursor.pos++;
-            }
-            if (l->cursor.src[l->cursor.pos] == q) l->cursor.pos++;
-            l->token.tok = T_STR;
-            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
-            return;
-        }
-        /* `...` (a variadic parameter list) has to be one token: the parser
-           cannot tell three `.` tokens from three field accesses */
-        if (c == '.' && l->cursor.src[l->cursor.pos + 1] == '.' && l->cursor.src[l->cursor.pos + 2] == '.') {
-            l->token.tok = T_PUNCT;
-            l->cursor.pos += 3;
-            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
-            return;
-        }
-        /* `..` (a half-open range bound in `loop(a..b)`) has to be one token,
-           and it must be tried after `...` and before `.5`: `...` already owns
-           the three-dot form, and a number scanner only treats a trailing `.`
-           as a float when the next character is not a `.`. */
-        if (c == '.' && l->cursor.src[l->cursor.pos + 1] == '.') {
-            l->token.tok = T_PUNCT;
-            l->cursor.pos += 2;
-            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
-            return;
-        }
-        /* `.5` -- a floating literal that starts with the point. The `...` and
-           `..` cases above already took the multi-dot forms, so this one is
-           unambiguous. */
-        if (c == '.' && l->cursor.src[l->cursor.pos + 1] >= '0' && l->cursor.src[l->cursor.pos + 1] <= '9') {
-            int q = 0;
-            l->token.tokfloat = 1;
-            l->token.toknum = 0;
-            while (q + 1 < TEXT_LIMIT && (l->cursor.src[l->cursor.pos] == '.'
-                   || (l->cursor.src[l->cursor.pos] >= '0' && l->cursor.src[l->cursor.pos] <= '9'))) {
-                q++;
-                l->cursor.pos++;
-            }
-            if (l->cursor.src[l->cursor.pos] == 'e' || l->cursor.src[l->cursor.pos] == 'E') {
-                if (q + 1 < TEXT_LIMIT) { q++; l->cursor.pos++; }
-                if (l->cursor.src[l->cursor.pos] == '+' || l->cursor.src[l->cursor.pos] == '-') {
-                    if (q + 1 < TEXT_LIMIT) { q++; l->cursor.pos++; }
-                }
-                while (q + 1 < TEXT_LIMIT && l->cursor.src[l->cursor.pos] >= '0' && l->cursor.src[l->cursor.pos] <= '9') {
-                    q++;
-                    l->cursor.pos++;
-                }
-            }
-            if (l->cursor.src[l->cursor.pos] == 'f' || l->cursor.src[l->cursor.pos] == 'F'
-                || l->cursor.src[l->cursor.pos] == 'l' || l->cursor.src[l->cursor.pos] == 'L') {
-                if (q + 1 < TEXT_LIMIT) { q++; l->cursor.pos++; }
-            }
-            l->token.tok = T_NUM;
-            /* An integer literal's value is in `toknum`; its text keeps the
-               previous token's view, exactly what the old buffer did (the
-               integer scanner never wrote it). A float keeps its spelling. */
-            if (l->token.tokfloat)
-                lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
-            return;
-        }
-        if (c == '-' && l->cursor.src[l->cursor.pos + 1] == '>') {
-            l->token.tok = T_PUNCT;
-            l->cursor.pos += 2;
-            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
-            return;
-        }
-        if (c == ':' && l->cursor.src[l->cursor.pos + 1] == ':') {
-            l->token.tok = T_PUNCT;
-            l->cursor.pos += 2;
-            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
-            return;
-        }
-        /* `=>` opens a closure body. It is lexed on its own, before the
-           two-character comparisons below, because those only take `=` as their
-           second character (`==`, `<=`, `>=`); `->` keeps the branch above. */
-        if (c == '=' && l->cursor.src[l->cursor.pos + 1] == '>') {
-            l->token.tok = T_PUNCT;
-            l->cursor.pos += 2;
-            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
-            return;
-        }
-        /* shifts: `<<=` / `>>=` first, then `<<` / `>>`, then the comparisons
-           `<=` / `>=` below must not swallow the first character */
-        if ((c == '<' || c == '>') && l->cursor.src[l->cursor.pos + 1] == c) {
-            if (l->cursor.src[l->cursor.pos + 2] == '=') {
-                l->token.tok = T_PUNCT;
-                l->cursor.pos += 3;
-            } else {
-                l->token.tok = T_PUNCT;
-                l->cursor.pos += 2;
-            }
-            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
-            return;
-        }
-        if ((c == '=' || c == '!' || c == '<' || c == '>') && l->cursor.src[l->cursor.pos + 1] == '=') {
-            l->token.tok = T_PUNCT;
-            l->cursor.pos += 2;
-            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
-            return;
-        }
-        if ((c == '+' || c == '-') && l->cursor.src[l->cursor.pos + 1] == c) {
-            l->token.tok = T_PUNCT;
-            l->cursor.pos += 2;
-            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
-            return;
-        }
-        /* `&&` and `||` are their own tokens; a lone `&` / `|` stays literal */
-        if ((c == '&' || c == '|') && l->cursor.src[l->cursor.pos + 1] == c) {
-            l->token.tok = T_PUNCT;
-            l->cursor.pos += 2;
-            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
-            return;
-        }
-        /* compound assignment: `+=` `-=` `*=` `/=` `%=` `&=` `|=` `^=` */
-        if ((c == '+' || c == '-' || c == '*' || c == '/' || c == '%'
-             || c == '&' || c == '|' || c == '^')
-            && l->cursor.src[l->cursor.pos + 1] == '=') {
-            l->token.tok = T_PUNCT;
-            l->cursor.pos += 2;
-            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
-            return;
-        }
-        l->token.tok = T_PUNCT;
-        l->cursor.pos++;
-        lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
-    
-}
 
-pub void lex_next(struct Lexer *l)
-{
-    lex_next_impl(l);
-    lex_sync(l);
-}
 
 impl LexOps for Lexer {
     int tok_is(const char *s)
@@ -556,20 +242,13 @@ impl LexOps for Lexer {
     /* Whitespace, comments and preprocessor lines are skipped before the token
        starts; every branch leaves `tok` / `tokstr` and, where it applies,
        `toknum` set for the parser to read. */
-        void next(void)
-    {
-        lex_next(self);
-    }
 }
 
 /* The instance lives after the impls: its vptr initialisers need the vtable
    forward declarations the emitter places with each impl. */
 static struct Lexer g_lexer;
 
-struct Lexer *lexer_get(void)
-{
-    return &g_lexer;
-}
+
 
 /* ------------------------------------------------------------------------- *
  * REF-1 W2/R6-2e (D-045): the six-entry external face of the lexer.
@@ -583,56 +262,381 @@ struct Lexer *lexer_get(void)
 /* Reset the cursor over a new borrowed buffer. `len` excludes the final NUL
    the caller must provide. The token is read once so a caller may immediately
    peek. */
-pub void lex_init(struct Lexer *l, const char *src, int len)
-{
-    l->cursor.src = src;
-    l->cursor.srclen = len;
-    l->cursor.pos = 0;
-    l->cursor.bol = 1;
-    l->cursor.line = 1;
-    l->token.tokline = 1;
-    l->cursor.lstart = 0;
-    l->cursor.tokstart = 0;
-    l->token.tok = T_EOF;
-    l->token.toknum = 0;
-    l->token.tokfloat = 0;
-    l->token.toktrunc = 0;
-    l->token.tokovf = 0;
-    l->token.tokstr.ptr = src;
-    l->token.tokstr.len = 0;
-    l->token.toksuffix.ptr = src;
-    l->token.toksuffix.len = 0;
-    lex_next(l);
-}
 
-pub int lex_peek(struct Lexer *l)
+/* REF-3b: the former free lexer/cursor entries are methods. */
+impl Lexer {
+    pub int view_ok()
 {
-    return l->token.tok;
+    return self->token.tokstr.len >= 0
+        && self->token.tokstr.ptr >= self->cursor.src
+        && self->token.tokstr.ptr + self->token.tokstr.len <= self->cursor.src + self->cursor.srclen;
 }
-
-pub const struct ct_LexView *lex_view(struct Lexer *l)
+    pub void suffix(int start, int len)
 {
-    return &l->view;
+    if (len < 0) len = 0;
+    if (len > 7) len = 7;
+    self->token.toksuffix.ptr = self->cursor.src + start;
+    self->token.toksuffix.len = len;
+    if (self->cursor.srclen > 0)
+        assert(self->token.toksuffix.ptr >= self->cursor.src
+               && self->token.toksuffix.ptr + self->token.toksuffix.len <= self->cursor.src + self->cursor.srclen);
 }
-
-pub void lex_patch(struct Lexer *l, const struct ct_LexView *in)
+    pub void tok_view(int start, int len)
 {
-    l->cursor.src = in->src;
-    l->cursor.srclen = in->srclen;
-    l->cursor.pos = in->pos;
-    l->cursor.bol = in->bol;
-    l->cursor.line = in->line;
-    l->cursor.tokstart = in->tokstart;
-    l->cursor.lstart = in->lstart;
-    l->token.tok = in->tok;
-    l->token.toknum = in->toknum;
-    l->token.tokline = in->tokline;
-    l->token.tokfloat = in->tokfloat;
-    l->token.toktrunc = in->toktrunc;
-    l->token.tokovf = in->tokovf;
-    l->token.tokstr.ptr = in->text_ptr;
-    l->token.tokstr.len = in->text_len;
-    l->token.toksuffix.ptr = in->suffix_ptr;
-    l->token.toksuffix.len = in->suffix_len;
-    lex_sync(l);
+    int avail = self->cursor.pos - start;
+    if (len < 0) len = 0;
+    if (len > avail) len = avail;
+    if (len > TEXT_LIMIT) {
+        self->token.toktrunc = 1;
+        len = TEXT_LIMIT;
+    }
+    self->token.tokstr.ptr = self->cursor.src + start;
+    self->token.tokstr.len = len;
+    if (self->cursor.srclen > 0) assert((self)->view_ok());
+}
+    pub void sync()
+{
+    self->view.src = self->cursor.src;
+    self->view.srclen = self->cursor.srclen;
+    self->view.pos = self->cursor.pos;
+    self->view.bol = self->cursor.bol;
+    self->view.line = self->cursor.line;
+    self->view.tokstart = self->cursor.tokstart;
+    self->view.lstart = self->cursor.lstart;
+    self->view.tok = self->token.tok;
+    self->view.toknum = self->token.toknum;
+    self->view.tokline = self->token.tokline;
+    self->view.tokfloat = self->token.tokfloat;
+    self->view.toktrunc = self->token.toktrunc;
+    self->view.tokovf = self->token.tokovf;
+    self->view.text_ptr = self->token.tokstr.ptr;
+    self->view.text_len = self->token.tokstr.len;
+    self->view.suffix_ptr = self->token.toksuffix.ptr;
+    self->view.suffix_len = self->token.toksuffix.len;
+}
+    pub void scan_digit(int c)
+{
+
+            self->token.toknum = 0;
+            self->token.tokfloat = 0;
+            self->token.tokovf = 0;
+            (self)->suffix(self->cursor.pos, 0);
+            if (c == '0' && (self->cursor.src[self->cursor.pos + 1] == 'x' || self->cursor.src[self->cursor.pos + 1] == 'X')) {
+                self->cursor.pos += 2;
+                for (;;) {
+                    char h = self->cursor.src[self->cursor.pos];
+                    int dv;
+                    if (h >= '0' && h <= '9') dv = h - '0';
+                    else if (h >= 'a' && h <= 'f') dv = h - 'a' + 10;
+                    else if (h >= 'A' && h <= 'F') dv = h - 'A' + 10;
+                    else break;
+                    self->token.toknum = num_accumulate(self->token.toknum, 16, dv, &self->token.tokovf);
+                    self->cursor.pos++;
+                }
+            } else if (c == '0' && self->cursor.src[self->cursor.pos + 1] >= '0' && self->cursor.src[self->cursor.pos + 1] <= '7') {
+                /* a leading zero makes the literal octal in C; reading it as
+                   decimal changed 0755 into 755 (a mode argument silently became
+                   a decimal value) */
+                self->cursor.pos++;
+                while (self->cursor.src[self->cursor.pos] >= '0' && self->cursor.src[self->cursor.pos] <= '7') {
+                    self->token.toknum = num_accumulate(self->token.toknum, 8, self->cursor.src[self->cursor.pos] - '0', &self->token.tokovf);
+                    self->cursor.pos++;
+                }
+            } else {
+                int isflt = 0;
+                while (self->cursor.src[self->cursor.pos] >= '0' && self->cursor.src[self->cursor.pos] <= '9') {
+                    self->token.toknum = num_accumulate(self->token.toknum, 10, self->cursor.src[self->cursor.pos] - '0', &self->token.tokovf);
+                    self->cursor.pos++;
+                }
+                /* A fraction or an exponent makes the literal floating. `1...5`
+                   stays an integer: three dots are a range or a variadic tail,
+                   not a decimal point. */
+                if (self->cursor.src[self->cursor.pos] == '.' && self->cursor.src[self->cursor.pos + 1] != '.') {
+                    isflt = 1;
+                    self->cursor.pos++;
+                    while (self->cursor.src[self->cursor.pos] >= '0' && self->cursor.src[self->cursor.pos] <= '9') self->cursor.pos++;
+                }
+                if (self->cursor.src[self->cursor.pos] == 'e' || self->cursor.src[self->cursor.pos] == 'E') {
+                    int k = self->cursor.pos + 1;
+                    if (self->cursor.src[k] == '+' || self->cursor.src[k] == '-') k++;
+                    if (self->cursor.src[k] >= '0' && self->cursor.src[k] <= '9') {
+                        isflt = 1;
+                        self->cursor.pos = k;
+                        while (self->cursor.src[self->cursor.pos] >= '0' && self->cursor.src[self->cursor.pos] <= '9') self->cursor.pos++;
+                    }
+                }
+                if (isflt) {
+                    if (self->cursor.src[self->cursor.pos] == 'f' || self->cursor.src[self->cursor.pos] == 'F'
+                        || self->cursor.src[self->cursor.pos] == 'l' || self->cursor.src[self->cursor.pos] == 'L')
+                        self->cursor.pos++;
+                    /* keep the spelling: the parser stores floats as text */
+                    self->token.tokfloat = 1;
+                }
+            }
+            /* An integer literal may carry `U` / `L` letters (case-insensitive,
+               in any order). They do not affect the value, so they are collected
+               verbatim for the parser; the spelling is what the emitter keeps. */
+            if (!self->token.tokfloat) {
+                int sstart = self->cursor.pos;
+                while (self->cursor.src[self->cursor.pos] == 'u' || self->cursor.src[self->cursor.pos] == 'U'
+                       || self->cursor.src[self->cursor.pos] == 'l' || self->cursor.src[self->cursor.pos] == 'L')
+                    self->cursor.pos++;
+                (self)->suffix(sstart, self->cursor.pos - sstart);
+            }
+            self->token.tok = T_NUM;
+            /* An integer literal's value is in `toknum`; its text keeps the
+               previous token's view, exactly what the old buffer did (the
+               integer scanner never wrote it). A float keeps its spelling. */
+            if (self->token.tokfloat)
+                (self)->tok_view(self->cursor.tokstart, self->cursor.pos - self->cursor.tokstart);
+            return;
+        
+}
+    pub void next_impl()
+{
+
+        int c;
+        (void)self;
+
+        for (;;) {
+            c = (unsigned char)self->cursor.src[self->cursor.pos];
+            if (c == 0) { self->token.tok = T_EOF; (self)->tok_view(self->cursor.pos, 0); return; }
+            if (c == '\n') { self->cursor.bol = 1; self->cursor.line++; self->cursor.pos++; self->cursor.lstart = self->cursor.pos; continue; }
+            if (c == ' ' || c == '\t' || c == '\r') { self->cursor.pos++; continue; }
+            if (c == '/' && self->cursor.src[self->cursor.pos + 1] == '/') {
+                while (self->cursor.src[self->cursor.pos] && self->cursor.src[self->cursor.pos] != '\n') self->cursor.pos++;
+                continue;
+            }
+            if (c == '/' && self->cursor.src[self->cursor.pos + 1] == '*') {
+                self->cursor.pos += 2;
+                while (self->cursor.src[self->cursor.pos] && !(self->cursor.src[self->cursor.pos] == '*' && self->cursor.src[self->cursor.pos + 1] == '/')) {
+                    if (self->cursor.src[self->cursor.pos] == '\n') {
+                        self->cursor.line++;
+                        /* LANG-16: the next line starts here, so a token after
+                           the comment must not inherit the old line's column. */
+                        self->cursor.lstart = self->cursor.pos + 1;
+                        self->cursor.bol = 1;
+                    }
+                    self->cursor.pos++;
+                }
+                if (self->cursor.src[self->cursor.pos]) self->cursor.pos += 2;
+                continue;
+            }
+            break;
+        }
+        self->cursor.tokstart = self->cursor.pos;
+        self->token.tokline = self->cursor.line;
+        self->token.toktrunc = 0;
+        if (self->cursor.bol && c == '#') {
+            while (self->cursor.src[self->cursor.pos] && self->cursor.src[self->cursor.pos] != '\n') self->cursor.pos++;
+            self->token.tok = T_PP;
+            self->cursor.bol = 0;
+            (self)->tok_view(self->cursor.tokstart, self->cursor.pos - self->cursor.tokstart);
+            return;
+        }
+        self->cursor.bol = 0;
+        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_') {
+            while (self->cursor.src[self->cursor.pos] && ((self->cursor.src[self->cursor.pos] >= 'a' && self->cursor.src[self->cursor.pos] <= 'z')
+                   || (self->cursor.src[self->cursor.pos] >= 'A' && self->cursor.src[self->cursor.pos] <= 'Z')
+                   || (self->cursor.src[self->cursor.pos] >= '0' && self->cursor.src[self->cursor.pos] <= '9')
+                   || self->cursor.src[self->cursor.pos] == '_')) self->cursor.pos++;
+            self->token.tok = T_ID;
+            (self)->tok_view(self->cursor.tokstart, self->cursor.pos - self->cursor.tokstart);
+            return;
+        }
+        if (c >= '0' && c <= '9') {
+            (self)->scan_digit(c);
+            return;
+        }
+        if (c == '"' || c == '\'') {
+            char q = (char)c;
+            self->cursor.pos++;
+            while (self->cursor.src[self->cursor.pos] && self->cursor.src[self->cursor.pos] != q) {
+                if (self->cursor.src[self->cursor.pos] == '\\' && self->cursor.src[self->cursor.pos + 1])
+                    self->cursor.pos++;
+                self->cursor.pos++;
+            }
+            if (self->cursor.src[self->cursor.pos] == q) self->cursor.pos++;
+            self->token.tok = T_STR;
+            (self)->tok_view(self->cursor.tokstart, self->cursor.pos - self->cursor.tokstart);
+            return;
+        }
+        /* `...` (a variadic parameter list) has to be one token: the parser
+           cannot tell three `.` tokens from three field accesses */
+        if (c == '.' && self->cursor.src[self->cursor.pos + 1] == '.' && self->cursor.src[self->cursor.pos + 2] == '.') {
+            self->token.tok = T_PUNCT;
+            self->cursor.pos += 3;
+            (self)->tok_view(self->cursor.tokstart, self->cursor.pos - self->cursor.tokstart);
+            return;
+        }
+        /* `..` (a half-open range bound in `loop(a..b)`) has to be one token,
+           and it must be tried after `...` and before `.5`: `...` already owns
+           the three-dot form, and a number scanner only treats a trailing `.`
+           as a float when the next character is not a `.`. */
+        if (c == '.' && self->cursor.src[self->cursor.pos + 1] == '.') {
+            self->token.tok = T_PUNCT;
+            self->cursor.pos += 2;
+            (self)->tok_view(self->cursor.tokstart, self->cursor.pos - self->cursor.tokstart);
+            return;
+        }
+        /* `.5` -- a floating literal that starts with the point. The `...` and
+           `..` cases above already took the multi-dot forms, so this one is
+           unambiguous. */
+        if (c == '.' && self->cursor.src[self->cursor.pos + 1] >= '0' && self->cursor.src[self->cursor.pos + 1] <= '9') {
+            int q = 0;
+            self->token.tokfloat = 1;
+            self->token.toknum = 0;
+            while (q + 1 < TEXT_LIMIT && (self->cursor.src[self->cursor.pos] == '.'
+                   || (self->cursor.src[self->cursor.pos] >= '0' && self->cursor.src[self->cursor.pos] <= '9'))) {
+                q++;
+                self->cursor.pos++;
+            }
+            if (self->cursor.src[self->cursor.pos] == 'e' || self->cursor.src[self->cursor.pos] == 'E') {
+                if (q + 1 < TEXT_LIMIT) { q++; self->cursor.pos++; }
+                if (self->cursor.src[self->cursor.pos] == '+' || self->cursor.src[self->cursor.pos] == '-') {
+                    if (q + 1 < TEXT_LIMIT) { q++; self->cursor.pos++; }
+                }
+                while (q + 1 < TEXT_LIMIT && self->cursor.src[self->cursor.pos] >= '0' && self->cursor.src[self->cursor.pos] <= '9') {
+                    q++;
+                    self->cursor.pos++;
+                }
+            }
+            if (self->cursor.src[self->cursor.pos] == 'f' || self->cursor.src[self->cursor.pos] == 'F'
+                || self->cursor.src[self->cursor.pos] == 'l' || self->cursor.src[self->cursor.pos] == 'L') {
+                if (q + 1 < TEXT_LIMIT) { q++; self->cursor.pos++; }
+            }
+            self->token.tok = T_NUM;
+            /* An integer literal's value is in `toknum`; its text keeps the
+               previous token's view, exactly what the old buffer did (the
+               integer scanner never wrote it). A float keeps its spelling. */
+            if (self->token.tokfloat)
+                (self)->tok_view(self->cursor.tokstart, self->cursor.pos - self->cursor.tokstart);
+            return;
+        }
+        if (c == '-' && self->cursor.src[self->cursor.pos + 1] == '>') {
+            self->token.tok = T_PUNCT;
+            self->cursor.pos += 2;
+            (self)->tok_view(self->cursor.tokstart, self->cursor.pos - self->cursor.tokstart);
+            return;
+        }
+        if (c == ':' && self->cursor.src[self->cursor.pos + 1] == ':') {
+            self->token.tok = T_PUNCT;
+            self->cursor.pos += 2;
+            (self)->tok_view(self->cursor.tokstart, self->cursor.pos - self->cursor.tokstart);
+            return;
+        }
+        /* `=>` opens a closure body. It is lexed on its own, before the
+           two-character comparisons below, because those only take `=` as their
+           second character (`==`, `<=`, `>=`); `->` keeps the branch above. */
+        if (c == '=' && self->cursor.src[self->cursor.pos + 1] == '>') {
+            self->token.tok = T_PUNCT;
+            self->cursor.pos += 2;
+            (self)->tok_view(self->cursor.tokstart, self->cursor.pos - self->cursor.tokstart);
+            return;
+        }
+        /* shifts: `<<=` / `>>=` first, then `<<` / `>>`, then the comparisons
+           `<=` / `>=` below must not swallow the first character */
+        if ((c == '<' || c == '>') && self->cursor.src[self->cursor.pos + 1] == c) {
+            if (self->cursor.src[self->cursor.pos + 2] == '=') {
+                self->token.tok = T_PUNCT;
+                self->cursor.pos += 3;
+            } else {
+                self->token.tok = T_PUNCT;
+                self->cursor.pos += 2;
+            }
+            (self)->tok_view(self->cursor.tokstart, self->cursor.pos - self->cursor.tokstart);
+            return;
+        }
+        if ((c == '=' || c == '!' || c == '<' || c == '>') && self->cursor.src[self->cursor.pos + 1] == '=') {
+            self->token.tok = T_PUNCT;
+            self->cursor.pos += 2;
+            (self)->tok_view(self->cursor.tokstart, self->cursor.pos - self->cursor.tokstart);
+            return;
+        }
+        if ((c == '+' || c == '-') && self->cursor.src[self->cursor.pos + 1] == c) {
+            self->token.tok = T_PUNCT;
+            self->cursor.pos += 2;
+            (self)->tok_view(self->cursor.tokstart, self->cursor.pos - self->cursor.tokstart);
+            return;
+        }
+        /* `&&` and `||` are their own tokens; a lone `&` / `|` stays literal */
+        if ((c == '&' || c == '|') && self->cursor.src[self->cursor.pos + 1] == c) {
+            self->token.tok = T_PUNCT;
+            self->cursor.pos += 2;
+            (self)->tok_view(self->cursor.tokstart, self->cursor.pos - self->cursor.tokstart);
+            return;
+        }
+        /* compound assignment: `+=` `-=` `*=` `/=` `%=` `&=` `|=` `^=` */
+        if ((c == '+' || c == '-' || c == '*' || c == '/' || c == '%'
+             || c == '&' || c == '|' || c == '^')
+            && self->cursor.src[self->cursor.pos + 1] == '=') {
+            self->token.tok = T_PUNCT;
+            self->cursor.pos += 2;
+            (self)->tok_view(self->cursor.tokstart, self->cursor.pos - self->cursor.tokstart);
+            return;
+        }
+        self->token.tok = T_PUNCT;
+        self->cursor.pos++;
+        (self)->tok_view(self->cursor.tokstart, self->cursor.pos - self->cursor.tokstart);
+    
+}
+    pub void next()
+{
+    (self)->next_impl();
+    (self)->sync();
+}
+    pub void init(const char *src, int len)
+{
+    self->cursor.src = src;
+    self->cursor.srclen = len;
+    self->cursor.pos = 0;
+    self->cursor.bol = 1;
+    self->cursor.line = 1;
+    self->token.tokline = 1;
+    self->cursor.lstart = 0;
+    self->cursor.tokstart = 0;
+    self->token.tok = T_EOF;
+    self->token.toknum = 0;
+    self->token.tokfloat = 0;
+    self->token.toktrunc = 0;
+    self->token.tokovf = 0;
+    self->token.tokstr.ptr = src;
+    self->token.tokstr.len = 0;
+    self->token.toksuffix.ptr = src;
+    self->token.toksuffix.len = 0;
+    (self)->next();
+}
+    pub int peek()
+{
+    return self->token.tok;
+}
+    pub const struct ct_LexView * view()
+{
+    return &self->view;
+}
+    pub void patch(const struct ct_LexView *in)
+{
+    self->cursor.src = in->src;
+    self->cursor.srclen = in->srclen;
+    self->cursor.pos = in->pos;
+    self->cursor.bol = in->bol;
+    self->cursor.line = in->line;
+    self->cursor.tokstart = in->tokstart;
+    self->cursor.lstart = in->lstart;
+    self->token.tok = in->tok;
+    self->token.toknum = in->toknum;
+    self->token.tokline = in->tokline;
+    self->token.tokfloat = in->tokfloat;
+    self->token.toktrunc = in->toktrunc;
+    self->token.tokovf = in->tokovf;
+    self->token.tokstr.ptr = in->text_ptr;
+    self->token.tokstr.len = in->text_len;
+    self->token.toksuffix.ptr = in->suffix_ptr;
+    self->token.toksuffix.len = in->suffix_len;
+    (self)->sync();
+}
+    pub static struct Lexer * get()
+{
+    return &g_lexer;
+}
 }

@@ -112,14 +112,14 @@ impl TokenStream {
 
     pub void next()
     {
-        if (self && self->lex) lex::lex_next(self->lex);
+        if (self && self->lex) (self->lex)->next();
     }
 
 
     pub int peek()
     {
         if (!self || !self->lex) return 0;   /* T_EOF */
-        return lex::lex_peek(self->lex);
+        return (self->lex)->peek();
     }
 
 
@@ -128,7 +128,7 @@ impl TokenStream {
         const struct ct_LexView *v;
 
         if (!self || !self->lex) return;
-        v = lex::lex_view(self->lex);
+        v = (self->lex)->view();
         self->snap.pos = v->pos;
         self->snap.line = v->line;
         self->snap.bol = v->bol;
@@ -156,7 +156,7 @@ impl TokenStream {
 
         if (!self || !self->lex) return 0;
         if (!self->marked) return 0;
-        v = *lex::lex_view(self->lex);
+        v = *(self->lex)->view();
         v.pos = self->snap.pos;
         v.line = self->snap.line;
         v.bol = self->snap.bol;
@@ -172,7 +172,7 @@ impl TokenStream {
         v.text_len = self->snap.text_len;
         v.suffix_ptr = self->snap.suffix_ptr;
         v.suffix_len = self->snap.suffix_len;
-        lex::lex_patch(self->lex, &v);
+        (self->lex)->patch(&v);
         return 1;
     }
 
@@ -183,7 +183,7 @@ impl TokenStream {
         int n;
 
         if (!self || !self->lex || !s) return 0;
-        v = lex::lex_view(self->lex);
+        v = (self->lex)->view();
         n = (int)strlen(s);
         if (v->text_len != n) return 0;
         if (n == 0) return 1;
@@ -220,7 +220,7 @@ impl TokenStream {
 
         if (!out) return;
         if (self && self->lex) {
-            v = lex::lex_view(self->lex);
+            v = (self->lex)->view();
             line = v->tokline;
             col = v->tokstart - v->lstart + 1;
             if (col < 1) col = 1;
@@ -239,7 +239,7 @@ impl TokenStream {
     pub int line()
     {
         if (!self || !self->lex) return 1;
-        return lex::lex_view(self->lex)->tokline;
+        return (self->lex)->view()->tokline;
     }
 
 
@@ -249,7 +249,7 @@ impl TokenStream {
         int col;
 
         if (!self || !self->lex) return 1;
-        v = lex::lex_view(self->lex);
+        v = (self->lex)->view();
         col = v->tokstart - v->lstart + 1;
         return col < 1 ? 1 : col;
     }
@@ -258,7 +258,7 @@ impl TokenStream {
     pub int trunc()
     {
         if (!self || !self->lex) return 0;
-        return lex::lex_view(self->lex)->toktrunc;
+        return (self->lex)->view()->toktrunc;
     }
 
 
@@ -267,9 +267,9 @@ impl TokenStream {
         struct ct_LexView v;
 
         if (!self || !self->lex) return;
-        v = *lex::lex_view(self->lex);
+        v = *(self->lex)->view();
         v.toktrunc = 0;
-        lex::lex_patch(self->lex, &v);
+        (self->lex)->patch(&v);
     }
 
 
@@ -278,9 +278,9 @@ impl TokenStream {
         struct ct_LexView v;
 
         if (!self || !self->lex) return;
-        v = *lex::lex_view(self->lex);
+        v = *(self->lex)->view();
         v.tok = kind;
-        lex::lex_patch(self->lex, &v);
+        (self->lex)->patch(&v);
     }
 
 /* D-045: the token/cursor reads the grammar used to spell as `lex_*`. */
@@ -288,98 +288,98 @@ impl TokenStream {
     pub long toknum()
     {
         if (!self || !self->lex) return 0;
-        return lex::lex_view(self->lex)->toknum;
+        return (self->lex)->view()->toknum;
     }
 
 
     pub int tokfloat()
     {
         if (!self || !self->lex) return 0;
-        return lex::lex_view(self->lex)->tokfloat;
+        return (self->lex)->view()->tokfloat;
     }
 
 
     pub int tokovf()
     {
         if (!self || !self->lex) return 0;
-        return lex::lex_view(self->lex)->tokovf;
+        return (self->lex)->view()->tokovf;
     }
 
 
     pub int tokstart()
     {
         if (!self || !self->lex) return 0;
-        return lex::lex_view(self->lex)->tokstart;
+        return (self->lex)->view()->tokstart;
     }
 
 
     pub int lstart()
     {
         if (!self || !self->lex) return 0;
-        return lex::lex_view(self->lex)->lstart;
+        return (self->lex)->view()->lstart;
     }
 
 
     pub int bol()
     {
         if (!self || !self->lex) return 1;
-        return lex::lex_view(self->lex)->bol;
+        return (self->lex)->view()->bol;
     }
 
 
     pub int cur_line()
     {
         if (!self || !self->lex) return 1;
-        return lex::lex_view(self->lex)->line;
+        return (self->lex)->view()->line;
     }
 
 
     pub const char * src()
     {
         if (!self || !self->lex) return "";
-        return lex::lex_view(self->lex)->src;
+        return (self->lex)->view()->src;
     }
 
 
     pub int srclen()
     {
         if (!self || !self->lex) return 0;
-        return lex::lex_view(self->lex)->srclen;
+        return (self->lex)->view()->srclen;
     }
 
 
     pub int pos()
     {
         if (!self || !self->lex) return 0;
-        return lex::lex_view(self->lex)->pos;
+        return (self->lex)->view()->pos;
     }
 
 
     pub const char * text_ptr()
     {
         if (!self || !self->lex) return "";
-        return lex::lex_view(self->lex)->text_ptr;
+        return (self->lex)->view()->text_ptr;
     }
 
 
     pub int text_len()
     {
         if (!self || !self->lex) return 0;
-        return lex::lex_view(self->lex)->text_len;
+        return (self->lex)->view()->text_len;
     }
 
 
     pub const char * suffix_ptr()
     {
         if (!self || !self->lex) return "";
-        return lex::lex_view(self->lex)->suffix_ptr;
+        return (self->lex)->view()->suffix_ptr;
     }
 
 
     pub int suffix_len()
     {
         if (!self || !self->lex) return 0;
-        return lex::lex_view(self->lex)->suffix_len;
+        return (self->lex)->view()->suffix_len;
     }
 
 
@@ -391,7 +391,7 @@ impl TokenStream {
         out.ptr = "";
         out.len = 0;
         if (!self || !self->lex) return out;
-        v = lex::lex_view(self->lex);
+        v = (self->lex)->view();
         out.ptr = v->text_ptr;
         out.len = v->text_len;
         return out;
@@ -404,7 +404,7 @@ impl TokenStream {
         int n;
 
         if (!self || !self->lex || !s) return 0;
-        v = lex::lex_view(self->lex);
+        v = (self->lex)->view();
         n = (int)strlen(s);
         if (v->text_len < n) return 0;
         if (n == 0) return 1;
@@ -421,7 +421,7 @@ impl TokenStream {
             if (out && cap > 0) out[0] = 0;
             return 1;
         }
-        v = lex::lex_view(self->lex);
+        v = (self->lex)->view();
         n = v->text_len;
         if (cap <= 0) return 1;
         if (n > cap - 1) n = cap - 1;
@@ -438,7 +438,7 @@ impl TokenStream {
         char *grown;
 
         if (!self || !self->lex) return "";
-        v = lex::lex_view(self->lex);
+        v = (self->lex)->view();
         n = v->text_len;
         if (n < 0) n = 0;
         if (n + 1 > self->cbufcap) {
@@ -461,7 +461,7 @@ impl TokenStream {
         const struct ct_LexView *v;
 
         if (!self || !self->lex) return 0;
-        v = lex::lex_view(self->lex);
+        v = (self->lex)->view();
         if (v->text_len <= 0) return 0;
         return (unsigned char)v->text_ptr[0];
     }
@@ -476,9 +476,9 @@ impl TokenStream {
     {
         struct ct_LexView s;
         if (!self || !self->lex) return;
-        s = *lex::lex_view(self->lex);
+        s = *(self->lex)->view();
         s.pos = v;
-        lex::lex_patch(self->lex, &s);
+        (self->lex)->patch(&s);
     }
 
 
@@ -486,9 +486,9 @@ impl TokenStream {
     {
         struct ct_LexView s;
         if (!self || !self->lex) return;
-        s = *lex::lex_view(self->lex);
+        s = *(self->lex)->view();
         s.line = v;
-        lex::lex_patch(self->lex, &s);
+        (self->lex)->patch(&s);
     }
 
 
@@ -496,9 +496,9 @@ impl TokenStream {
     {
         struct ct_LexView s;
         if (!self || !self->lex) return;
-        s = *lex::lex_view(self->lex);
+        s = *(self->lex)->view();
         s.bol = v;
-        lex::lex_patch(self->lex, &s);
+        (self->lex)->patch(&s);
     }
 
 
@@ -506,9 +506,9 @@ impl TokenStream {
     {
         struct ct_LexView s;
         if (!self || !self->lex) return;
-        s = *lex::lex_view(self->lex);
+        s = *(self->lex)->view();
         s.tokstart = v;
-        lex::lex_patch(self->lex, &s);
+        (self->lex)->patch(&s);
     }
 
 
@@ -516,9 +516,9 @@ impl TokenStream {
     {
         struct ct_LexView s;
         if (!self || !self->lex) return;
-        s = *lex::lex_view(self->lex);
+        s = *(self->lex)->view();
         s.lstart = v;
-        lex::lex_patch(self->lex, &s);
+        (self->lex)->patch(&s);
     }
 
 
@@ -526,9 +526,9 @@ impl TokenStream {
     {
         struct ct_LexView s;
         if (!self || !self->lex) return;
-        s = *lex::lex_view(self->lex);
+        s = *(self->lex)->view();
         s.tokline = v;
-        lex::lex_patch(self->lex, &s);
+        (self->lex)->patch(&s);
     }
 
 
@@ -536,9 +536,9 @@ impl TokenStream {
     {
         struct ct_LexView s;
         if (!self || !self->lex) return;
-        s = *lex::lex_view(self->lex);
+        s = *(self->lex)->view();
         s.toknum = v;
-        lex::lex_patch(self->lex, &s);
+        (self->lex)->patch(&s);
     }
 
 
@@ -546,9 +546,9 @@ impl TokenStream {
     {
         struct ct_LexView s;
         if (!self || !self->lex) return;
-        s = *lex::lex_view(self->lex);
+        s = *(self->lex)->view();
         s.tokfloat = v;
-        lex::lex_patch(self->lex, &s);
+        (self->lex)->patch(&s);
     }
 
 
@@ -556,9 +556,9 @@ impl TokenStream {
     {
         struct ct_LexView s;
         if (!self || !self->lex) return;
-        s = *lex::lex_view(self->lex);
+        s = *(self->lex)->view();
         s.toktrunc = v;
-        lex::lex_patch(self->lex, &s);
+        (self->lex)->patch(&s);
     }
 
 
@@ -566,9 +566,9 @@ impl TokenStream {
     {
         struct ct_LexView s;
         if (!self || !self->lex) return;
-        s = *lex::lex_view(self->lex);
+        s = *(self->lex)->view();
         s.tokovf = v;
-        lex::lex_patch(self->lex, &s);
+        (self->lex)->patch(&s);
     }
 
 
@@ -576,9 +576,9 @@ impl TokenStream {
     {
         struct ct_LexView s;
         if (!self || !self->lex) return;
-        s = *lex::lex_view(self->lex);
+        s = *(self->lex)->view();
         s.text_ptr = v;
-        lex::lex_patch(self->lex, &s);
+        (self->lex)->patch(&s);
     }
 
 
@@ -586,9 +586,9 @@ impl TokenStream {
     {
         struct ct_LexView s;
         if (!self || !self->lex) return;
-        s = *lex::lex_view(self->lex);
+        s = *(self->lex)->view();
         s.text_len = v;
-        lex::lex_patch(self->lex, &s);
+        (self->lex)->patch(&s);
     }
 
 
@@ -596,9 +596,9 @@ impl TokenStream {
     {
         struct ct_LexView s;
         if (!self || !self->lex) return;
-        s = *lex::lex_view(self->lex);
+        s = *(self->lex)->view();
         s.suffix_ptr = v;
-        lex::lex_patch(self->lex, &s);
+        (self->lex)->patch(&s);
     }
 
 
@@ -606,9 +606,9 @@ impl TokenStream {
     {
         struct ct_LexView s;
         if (!self || !self->lex) return;
-        s = *lex::lex_view(self->lex);
+        s = *(self->lex)->view();
         s.suffix_len = v;
-        lex::lex_patch(self->lex, &s);
+        (self->lex)->patch(&s);
     }
 
 
@@ -616,9 +616,9 @@ impl TokenStream {
     {
         struct ct_LexView s;
         if (!self || !self->lex) return;
-        s = *lex::lex_view(self->lex);
+        s = *(self->lex)->view();
         s.src = v;
-        lex::lex_patch(self->lex, &s);
+        (self->lex)->patch(&s);
     }
 
 
@@ -626,23 +626,23 @@ impl TokenStream {
     {
         struct ct_LexView s;
         if (!self || !self->lex) return;
-        s = *lex::lex_view(self->lex);
+        s = *(self->lex)->view();
         s.srclen = v;
-        lex::lex_patch(self->lex, &s);
+        (self->lex)->patch(&s);
     }
 
 
     pub void save(struct ct_LexView *out)
     {
         if (!self || !self->lex || !out) return;
-        *out = *lex::lex_view(self->lex);
+        *out = *(self->lex)->view();
     }
 
 
     pub void load(const struct ct_LexView *in)
     {
         if (!self || !self->lex || !in) return;
-        lex::lex_patch(self->lex, in);
+        (self->lex)->patch(in);
     }
 
 
@@ -651,7 +651,7 @@ impl TokenStream {
         struct ct_LexView v;
 
         if (!self || !self->lex) return;
-        v = *lex::lex_view(self->lex);
+        v = *(self->lex)->view();
         v.pos = 0;
         v.bol = 1;
         v.line = 1;
@@ -659,7 +659,7 @@ impl TokenStream {
         v.lstart = 0;
         v.tokstart = 0;
         v.tok = 0;
-        lex::lex_patch(self->lex, &v);
+        (self->lex)->patch(&v);
     }
 
 
@@ -668,9 +668,9 @@ impl TokenStream {
         struct ct_LexView v;
 
         if (!self || !self->lex) return;
-        v = *lex::lex_view(self->lex);
+        v = *(self->lex)->view();
         v.pos++;
-        lex::lex_patch(self->lex, &v);
+        (self->lex)->patch(&v);
     }
 
 
@@ -679,10 +679,10 @@ impl TokenStream {
         struct ct_LexView v;
 
         if (!self || !self->lex) return;
-        v = *lex::lex_view(self->lex);
+        v = *(self->lex)->view();
         v.src = src;
         v.srclen = len;
-        lex::lex_patch(self->lex, &v);
+        (self->lex)->patch(&v);
     }
 
 }

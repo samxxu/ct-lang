@@ -17,7 +17,6 @@ grammar	ct_PsSem	host	1	0	0
 grammar	ct_PsTyExtra	host	0	0	0
 grammar	ct_PsTyHooks	host	0	0	0
 grammar	ct_StmtAgg	host	0	0	0
-lex	Lexer	host	11	1	6
 semantics	Memory	host	30	1	12
 semantics	ct_CheckOpts	value	1	0	0
 semantics	ct_CheckPoint	value	0	0	0

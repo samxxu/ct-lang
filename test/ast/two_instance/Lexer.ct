@@ -4,8 +4,8 @@
 import lex::Lexer;
 static int one(void)
 {
-    struct Lexer *a = lex::lexer_get();
-    struct Lexer *b = lex::lexer_get();
+    struct Lexer *a = lex::Lexer::get();
+    struct Lexer *b = lex::Lexer::get();
     if (!a || !b) return 1;
     if (a != b) return 1;
     return 0;

@@ -81,7 +81,7 @@ int main(int argc, char **argv)
        fall back to "the only row with that name". */
     arena = ast::Arena::get();
     /* likewise the source cursor and the current token */
-    lex = lex::lexer_get();
+    lex = lex::Lexer::get();
     /* the cache keys carry the compiler version; seed it once here */
     cache = build::Cache::get();
     cache->version = CTC_VERSION;
