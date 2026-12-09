@@ -81,3 +81,29 @@ import core::CharStr as cs;   // LANG-60 后
 - 不把 `Stdout` 改成类型；
 - 不支持任意 namespace 别名；
 - 不改 map trait 的运行时形状。
+
+## 7 红证（DEV，v1-PH-6 S1 test 提交，先于实现）
+
+`baseline: d523683ac`（v1.5.0；本 test 提交是实现提交的父提交）。
+
+```console
+$ git archive d523683ac | tar -x -C /tmp/v160base
+$ cc -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE -I /tmp/v160base/bootstrap/ct-ast \
+      /tmp/v160base/bootstrap/ct-ast/*.c -o /tmp/v160base/ctc
+$ /tmp/v160base/ctc -v
+ctc v1.5.0
+$ TMPDIR=/tmp/v160tmp bash test/ast/p160_alias.sh /tmp/v160base/ctc
+FAIL p160alias: S1 build: ctc: cannot resolve import 'std/io'
+FAIL p160alias: S1: the truncated 'std/io' path is still reported
+FAIL p160alias: S1 missing unit diagnostic: ctc: cannot resolve import 'std/io'
+FAIL p160alias: S1 ambiguity diagnostic: main.ct:3:1: error: the imported unit does not export that name
+FAIL p160alias: S1 function target diagnostic: main.ct:3:1: error: the imported unit does not export that name
+ok   S1: a plain unit import and the qualified call are unchanged
+p160alias: 1 passed, 5 failed
+$ echo exit=$?
+exit=1
+```
+
+六条里唯一在基线为绿的是“普通 unit import + 限定调用不回归”，它是既有能力的守门断言；
+其余五条是 S1 的交付：整条路径是 unit 的布局（`std::io::Stdout`）在依赖解析就失败，
+缺路径/歧义/函数目标分别落到被截断的 import 或“没有导出该名字”，都不是固定诊断。

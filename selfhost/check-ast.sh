@@ -1178,6 +1178,15 @@ for pr in emit helpers fixpoint metrics docs; do
     fi
 done
 
+# v1-PH-6 S1/S2: `import ... as` onto a whole-path unit (a `.m.ct` static trait
+# whose unit file name is also the trait name) and the alias-call expansion. The
+# probe pins both import layouts, the ambiguity rule and the fixed diagnostics.
+if bash test/ast/p160_alias.sh "$work/ct-ast" >"$work/p160alias.out" 2>"$work/p160alias.err"; then
+    ok "p160/alias ($(tail -1 "$work/p160alias.out"))"
+else
+    bad "p160/alias" "$(cat "$work/p160alias.out" "$work/p160alias.err" | head -8)"
+fi
+
 # TEST-25: white-box unit tests for the pure slice helpers. ct-ast is Ct
 # source, so the probe takes the emitted C tree and reaches the `static`
 # `em_*` / `ctype_*` / `tc_expr_*` functions the same way test/unit reaches
