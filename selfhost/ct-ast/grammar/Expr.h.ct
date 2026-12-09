@@ -2643,6 +2643,11 @@ impl ExprAtomOps for ct_ExprAtom {
             const char *ibase;
             const char *sm;
             if (h_expr->slices.type_parse->parse_inst_type_text(&ibase) != 0) return -1;
+            if (lex::ts_peek(&h_expr->wire.stream) == T_PUNCT
+                && lex::ts_tok_is(&h_expr->wire.stream, "."))
+                return ps_fail_at_col(h_expr->wire.sup,
+                    source::pos_new(id_line, id_col),
+                    "generic static methods use '::'; write 'Type<Args>::name(...)'");
             if (!(lex::ts_peek(&h_expr->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_expr->wire.stream, "::")))
                 return ps_fail(h_expr->wire.sup, "expected '::' after the instance type");
             ps_lex_next(h_expr->wire.sup);
@@ -2702,7 +2707,6 @@ impl ExprAtomOps for ct_ExprAtom {
             int sp2, sbol2, stok2, sline2, stokline2, sstart2, slstart2;
             long snum2;
             int sfloat2, strunc2;
-            const char *stext2;
             int stext2_len;
             const char *ssuf2_ptr; int ssuf2_len;
             sp2 = lex::ts_pos(&h_expr->wire.stream); sbol2 = lex::ts_bol(&h_expr->wire.stream);
@@ -2710,28 +2714,21 @@ impl ExprAtomOps for ct_ExprAtom {
             sline2 = lex::ts_cur_line(&h_expr->wire.stream); stokline2 = lex::ts_line(&h_expr->wire.stream);
             sstart2 = lex::ts_tokstart(&h_expr->wire.stream); slstart2 = lex::ts_lstart(&h_expr->wire.stream);
             sfloat2 = lex::ts_tokfloat(&h_expr->wire.stream); strunc2 = lex::ts_trunc(&h_expr->wire.stream);
-            stext2 = source::ct_intern_len(lex::ts_text_ptr(&h_expr->wire.stream),
-                                                  lex::ts_text_len(&h_expr->wire.stream));
-            if (!stext2) return ps_fail(h_expr->wire.sup, "out of memory");
             stext2_len = lex::ts_text_len(&h_expr->wire.stream);
             ssuf2_ptr = lex::ts_suffix_ptr(&h_expr->wire.stream); ssuf2_len = lex::ts_suffix_len(&h_expr->wire.stream);
             ps_lex_next(h_expr->wire.sup);   /* the struct name */
             if (lex::ts_peek(&h_expr->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_expr->wire.stream, ".")) {
                 ps_lex_next(h_expr->wire.sup);
                 if (lex::ts_peek(&h_expr->wire.stream) == T_ID) {
-                    const char *sibase;
-                    const char *sm2;
-                    sm2 = source::ct_intern_len(lex::ts_text_ptr(&h_expr->wire.stream),
-                                                       lex::ts_text_len(&h_expr->wire.stream));
-                    if (!sm2) return ps_fail(h_expr->wire.sup, "out of memory");
                     ps_lex_next(h_expr->wire.sup);
                     if (lex::ts_peek(&h_expr->wire.stream) == T_PUNCT && lex::ts_tok_is(&h_expr->wire.stream, "(")) {
-                        sibase = source::ct_internf("struct %s", sres2);
-                        if (!sibase) return ps_fail(h_expr->wire.sup, "out of memory");
-                        /* S1a: the dot spelling shares the static-call
-                           builder; `stext2` keeps its source-name diagnostic.
-                           The dot form itself is removed in S4. */
-                        return h_expr->pp_static_call(sibase, stext2, sm2, 0, id_line, id_col);
+                        /* S4a (v1-PH-5): `Type.name(...)` is no longer a
+                           static call.  The rewrite is mechanical, so name
+                           it at the type instead of letting the variable
+                           path report the dot as an undeclared variable. */
+                        return ps_fail_at_col(h_expr->wire.sup,
+                            source::pos_new(id_line, id_col),
+                            "'.' is not the static call form; write 'Type::name(...)'");
                     }
                 }
             }
@@ -6985,6 +6982,38 @@ static int expr_static_method_target(struct Expr *self, const char **seg, int ns
     }
 }
 
+/* v1-PH-5 S4a: the cursor sits on `.`; answer 1 when the spelling is
+   `.name(` -- the removed static-call form. The check is a pure lookahead so
+   the caller reports at the same position and no token is consumed. */
+static int expr_dot_call_ahead(struct Expr *self)
+{
+    int sp, sbol, stok, sline, stokline, sstart, slstart, sfloat, strunc, r = 0;
+    long snum;
+    const char *stext_ptr; int stext_len;
+    const char *ssuf_ptr; int ssuf_len;
+    sp = lex::ts_pos(&self->wire.stream); sbol = lex::ts_bol(&self->wire.stream);
+    stok = lex::ts_peek(&self->wire.stream); snum = lex::ts_toknum(&self->wire.stream);
+    sline = lex::ts_cur_line(&self->wire.stream); stokline = lex::ts_line(&self->wire.stream);
+    sstart = lex::ts_tokstart(&self->wire.stream); slstart = lex::ts_lstart(&self->wire.stream);
+    sfloat = lex::ts_tokfloat(&self->wire.stream); strunc = lex::ts_trunc(&self->wire.stream);
+    stext_ptr = lex::ts_text_ptr(&self->wire.stream); stext_len = lex::ts_text_len(&self->wire.stream);
+    ssuf_ptr = lex::ts_suffix_ptr(&self->wire.stream); ssuf_len = lex::ts_suffix_len(&self->wire.stream);
+    ps_lex_next(self->wire.sup);
+    if (lex::ts_peek(&self->wire.stream) == T_ID) {
+        ps_lex_next(self->wire.sup);
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT
+            && lex::ts_tok_is(&self->wire.stream, "(")) r = 1;
+    }
+    lex::ts_set_pos(&self->wire.stream, sp); lex::ts_set_bol(&self->wire.stream, sbol);
+    lex::ts_set_tok(&self->wire.stream, stok); lex::ts_set_toknum(&self->wire.stream, snum);
+    lex::ts_set_line(&self->wire.stream, sline); lex::ts_set_tokline(&self->wire.stream, stokline);
+    lex::ts_set_tokstart(&self->wire.stream, sstart); lex::ts_set_lstart(&self->wire.stream, slstart);
+    lex::ts_set_tokfloat(&self->wire.stream, sfloat); lex::ts_set_toktrunc(&self->wire.stream, strunc);
+    lex::ts_set_tokstr_ptr(&self->wire.stream, stext_ptr); lex::ts_set_tokstr_len(&self->wire.stream, stext_len);
+    lex::ts_set_toksuffix_ptr(&self->wire.stream, ssuf_ptr); lex::ts_set_toksuffix_len(&self->wire.stream, ssuf_len);
+    return r;
+}
+
 impl ExprQualArgsOps for Expr {
     /* Consume the rest of a `Qual::name` path -- the cursor sits on its first
        '::'. Returns the last segment in `*name_out`, the qualifier in
@@ -7124,6 +7153,27 @@ impl ExprQualArgsOps for Expr {
                 rc = 0;
                 goto done;
             }
+        }
+        /* S4a (v1-PH-5): `ns::Type.name(` is the removed qualified static-call
+           spelling. Only a path whose joined segments name a struct claims it,
+           so a qualified variable and a static trait keep their old path. The
+           variable path's "qualified type names are not supported" sends the
+           reader to an import; the rewrite is mechanical, so name it. */
+        if (!is_call && nseg >= 2 && lex::ts_peek(&self->wire.stream) == T_PUNCT
+            && lex::ts_tok_is(&self->wire.stream, ".") && expr_dot_call_ahead(self)) {
+            char *dtag = 0;
+            int dtagcap = 0, di, dtype = 0;
+            if (source::ct_text_init(&dtag, &dtagcap, 160) == 0) {
+                for (di = 0; di < nseg; di++) {
+                    if (di > 0 && source::ct_text_cat(&dtag, &dtagcap, "_") != 0) break;
+                    if (source::ct_text_cat(&dtag, &dtagcap, seg[di]) != 0) break;
+                }
+                if (di == nseg && symbols::sym_adt(self->wire.sym)->find_struct(dtag) >= 0)
+                    dtype = 1;
+                source::ct_text_free(&dtag, &dtagcap);
+            }
+            if (dtype)
+                return ps_fail(self->wire.sup, "write 'ns::Type::name(...)'");
         }
         if (is_call) {
             /* S1a (v1-PH-5): a two-segment `Type::name(...)` whose qualifier

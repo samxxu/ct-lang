@@ -863,13 +863,18 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
             }
             ps_lex_next(self->e->wire.sup);
         }
+        /* S4a (v1-PH-5): answer 2 for the removed `.name(` spelling so the
+           caller can report the migration hint instead of "undeclared
+           variable"; 1 stays the supported `::name(` shape. */
         if (depth == 0 && lex::ts_peek(&self->e->wire.stream) == T_PUNCT
-            && lex::ts_tok_is(&self->e->wire.stream, "::")) {
+            && (lex::ts_tok_is(&self->e->wire.stream, "::")
+                || lex::ts_tok_is(&self->e->wire.stream, "."))) {
+            int is_dot = lex::ts_tok_is(&self->e->wire.stream, ".");
             ps_lex_next(self->e->wire.sup);
             if (lex::ts_peek(&self->e->wire.stream) == T_ID) {
                 ps_lex_next(self->e->wire.sup);
                 if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT
-                    && lex::ts_tok_is(&self->e->wire.stream, "(")) r = 1;
+                    && lex::ts_tok_is(&self->e->wire.stream, "(")) r = is_dot ? 2 : 1;
             }
         }
         lex::ts_set_pos(&self->e->wire.stream, sp);
