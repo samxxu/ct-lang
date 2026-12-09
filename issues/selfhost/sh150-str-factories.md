@@ -77,3 +77,74 @@ exit=1
 
 三条先绿的断言是 SH-106 既有的逃逸 lint 守卫（工厂落地前就应成立），不是本卡的交付；
 其余 13 条在 `7393010c4` 全红：三个入口不存在，且 `char *` 没有 `to_str`。
+
+## 处置（DEV，CORE-STR；主张 fixed，状态待 REV）
+
+### 交付
+
+| 项 | 落点 |
+| --- | --- |
+| 工厂 | `lib/core/Str.h.ct`：`pub static Str from_char_str(const char *)`、`pub static Str from_bytes(const char *, int)` |
+| `char *` 入口 | `lib/core/CharStr.m.ct`：`Str to_str()` 映射到同一 `ct_Str_from_char_str` |
+| 归一 | NULL（以及 `from_bytes` 的 `len < 0`）→ `{ptr=0,len=0}`；`from_bytes` 保留内嵌 `\0` |
+| 生命周期 | 工厂注释、spec §4.70、guide、c-shim-contract、`lib/core/README.md` 均写明：只借用、不复制、不得越过源，需要持有时 `.to_string()` |
+| `ct_str_view` | 从 spec / guide / c-shim-contract / `lib/core/README.md` / examples 撤下；仍是 core 内部构造基座，调用点未扩大 |
+
+行为验收（bound 形式；`"hello".to_str().len()` 见「已知边界」）：
+`Str s = "hello".to_str(); s.len() == 5`；`Str.from_char_str("hello").len() == 5`；
+`Str.from_char_str(0).len() == 0`；`Str.from_bytes("a\0b", 3).len() == 3` 且字节为 `a`/`\0`/`b`；
+`from_char_str` 与 `to_str()` 等长等字节；改源字节后视图可见（借用而非复制）。
+
+### 提交（baseline `7393010c4`）
+
+| sha | 提交 |
+| --- | --- |
+| `2efd728ff` | `test(core): SH-150 红 — Str 工厂与 CharStr.to_str 缺失`（feat 的父提交，只含夹具与红证） |
+| `254264465` | `feat(core): SH-150 Str.from_char_str / from_bytes / CharStr.to_str` |
+| `26439a6ed` | `test(ast): SH-150 接入工厂夹具并刷新 G6 契约面计数` |
+| `9fae81564` | `docs(core): SH-150 工厂入规范/指南，ct_str_view 退出公开面` |
+| `c15ff789f` | `test(goldens): SH-150 重生成内建层快照与 --lib 内部符号表` |
+| `ea9c0aefd` | `test(core): SH-150 更新 CharStr 绑定计数与语料 pin` |
+
+### 验证（原始输出摘要）
+
+```console
+$ TMPDIR=/tmp/core-str bash test/ast/core_str_factories.sh <ct-ast>
+core-str: OK (20 checks, 0 skipped)          # macOS 15 / Apple clang 21.0.0
+
+$ CC=gcc bash test/ast/core_str_factories.sh <ct-ast>   # Ubuntu 24.04 / GCC 13.3
+core-str: OK (19 checks, 1 skipped)          # GCC 无 stack-use-after-return 检测，显式 skip
+
+$ bash selfhost/check-all.sh 2>&1 | tail -1
+check-all: OK (10 hard gates green)
+
+$ bash selfhost/check-goldens-ast.sh <ct-ast> | tail -1
+check-goldens-ast: 33/33
+$ bash selfhost/check-codegen-quality.sh <ct-ast> | tail -1
+check-codegen-quality: OK (15 corpus, clang 21.0.0)
+$ sh test/ast/lib_contract.sh <ct-ast> | tail -1
+lib-contract: OK (27 checks)
+$ bash test/modules/p39_lib/r5_probe.sh <ct-ast> | tail -1
+p39_r5: OK
+$ bash selfhost/check-emit-size.sh <ct-ast> | tail -1
+check-emit-size: OK (37 checks)
+$ bash selfhost/check-sanitizers.sh; echo exit=$?
+exit=0
+```
+
+治理门禁：`tools/check.sh g0 g1 g2 g4 g5 g6 g7 g8 g9` 全绿（项目无 `g3` 子命令，构建/单测由
+`check-all` gate 1/8 覆盖）；`python3 test/docs/check-docs.py` OK；版本仍为 **1.4.0**，
+未改 `bootstrap/**`、未改版本号、未 push、未打 tag、未触碰 STD 包。
+
+### 已知边界
+
+- **单表达式链不成立**：`"hello".to_str().len()` 在本语言面内不可写——方法调用在临时量上只允许
+  语句/赋值起点，且对工厂结果再取方法会 emit `&rvalue` 非法 C（既有 rvalue-receiver 限制，
+  与本卡无关）。等价 bound 形式 `Str s = "hello".to_str(); s.len()` 已验证为 5；`from_char_str`
+  同样先绑定再取长度。若 REQ 要求链式写法，应另立语言层条目，不在 CORE-STR 内改发射器。
+- `from_bytes` 信任调用方给出的 `len`（借用视图契约）；长度越界是调用方责任。
+- 从 owning `String` 取借用视图仍只能走 `.as_str()`（受 SH-106 逃逸 lint）或 `.cstr()`（独立副本）；
+  工厂不接受 `String`，C 侧会以 `incompatible pointer` 拒绝，工厂不能静默持有未跟踪的 owner。
+- 本卡在 Linux/GCC 上单独跑 core 夹具（19+1 skip）、goldens 33/33、lib_contract、lang33、
+  p39 r5 全绿；Linux 容器全量 `check-all` 未作为本卡判据：GCC 13 在既有 flexible-array 夹具上红，
+  且 self-host 编译被容器 OOM kill，与本卡改动无关。
