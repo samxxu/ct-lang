@@ -797,7 +797,7 @@ Comparison<int>::min(__args);
 | 字段 | 值 |
 | --- | --- |
 | `id` | `REQ-STATIC-UNIFY-1` |
-| `what` | 非泛型静态方法一律写 `Type::name(args)`，泛型写 `Type<Args>::name(args)`，限定写 `ns::Type::name(args)`；`Type.name(args)`（含泛型与限定点形态）一律硬错并给出迁移文案。Arena 作为首个试点：`arena_get/arena_alloc/arena_nnode/arena_truncate` 改为 `Arena::get` / `a->make_node` / `a->nnode` / `a->truncate`，保留 `arena_node` 自由函数；不透明 struct 的 `pub` 方法按指针形态放宽。 |
+| `what` | 非泛型静态方法一律写 `Type::name(args)`，泛型写 `Type<Args>::name(args)`，限定写 `ns::Type::name(args)`；`Type.name(args)`（含泛型与限定点形态）一律硬错并给出迁移文案。Arena 作为首个试点：`arena_get/arena_alloc/arena_nnode/arena_truncate/arena_node` 改为 `Arena::get` / `a->make_node` / `a->nnode` / `a->truncate` / `a->node(i)`，5 个 C 符号全部改为 `ct_ast_Arena_*`；删除 `pub trait ArenaOps`，`alloc` 并入 `make_node`，公开方法面正好 5 个；不透明 struct 的 `pub` 方法按指针形态放宽。 |
 | `why` | 同一语义（类型静态方法）现在有泛型 `::` 与非泛型 `.` 两种写法；点形态是 `pp_struct_static` 的成员访问兜底，`Type.name` 与变量成员访问二义，LANG-2 的 `use of an undeclared variable` 即由此产生。统一为 `::` 消除实现分叉，并让 Arena 的对外面回到类型方法。 |
 | `priority` | P1（破坏性 MINOR，须单独 phase；不并入 PATCH） |
 | `status` | `in-phase`（[v1-PH-5](../phases/v1-PH-5/card.md)，`v1.5.0`） |
@@ -806,8 +806,8 @@ Comparison<int>::min(__args);
 | `block` | `v1.4.1` 收口后开工（与 REF-4 R4-4 串行：`v1.4.1 → v1-PH-5 → REF-4`） |
 
 > 决策：[D-057](../decisions/D-057.md)（2026-12-09，已签发：`v1.5.0` MINOR、硬切、
-> 4 个 C 符号直接改名、保留 `arena_node`、恢复 `v1-PH-5` 的 PN-7 登记偏离）。
+> 5 个 C 符号全部改为 `ct_ast_Arena_*`、删除 `ArenaOps`、恢复 `v1-PH-5` 的 PN-7 登记偏离）。
 > 设计与迁移清单：[ARCH 方案](../design/static-method-unify.md) §2–§6。
-> 不做什么：不改 ADT 构造 `Type.Variant`、不改 `.abi.h` 导出面、本批不改 `arena_node`、
-> 不提供 `ct migrate`、不把 Arena 方法塞进 `.abi.h`。
+> 不做什么：不改 ADT 构造 `Type.Variant`、不改 `.abi.h` 导出面、不提供 `ct migrate`、
+> 不把 Arena 方法塞进 `.abi.h`。
 

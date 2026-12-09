@@ -7,7 +7,7 @@
 | 性质 | 破坏性语言语法变更 + 首个试点（Arena） |
 | 状态 | 设计稿；**未修改仓库任何文件**；原型与命令全部在 `/tmp` |
 | 被测编译器 | 由冻结 seed 现场构建：`cc -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE -I bootstrap/ct-ast bootstrap/ct-ast/*.c -o /tmp/ctseed/ct`，0 warning，`ct v1.4.0` |
-| 决议落点 | [D-057](../decisions/D-057.md)（2026-12-09）：`v1.5.0` MINOR、直接改名（无仓外 C 消费者）、恢复 `v1-PH-5`（PN-7 登记偏离）；§7 的 Q1/Q2/Q3/Q5/Q6/Q7 已裁定；**`arena_node` 不保留，改为实例方法 `a->node(i)`（2026-12-09 所有者改判）** |
+| 决议落点 | [D-057](../decisions/D-057.md)（2026-12-09）：`v1.5.0` MINOR、直接改名（无仓外 C 消费者）、恢复 `v1-PH-5`（PN-7 登记偏离）；§7 的 Q1/Q2/Q3/Q5/Q6/Q7 已裁定；**`arena_node` 不保留，改为实例方法 `a->node(i)`（2026-12-09 所有者改判）**；**删除 `pub trait ArenaOps`（`alloc` 并入 `make_node`），公开方法面正好 5 个固有方法（2026-12-09 所有者确认）** |
 | 使用注意 | 本报告基线为 `7393010c4` / `v1.4.0`；落点工作树为 `main@dc2c11799`（`v1.4.1` 收口前），行号可能漂移。迁移计数与夹具名以 v1-PH-5 卡 §2/§3.1 为准（`arena_node` 4915/42；卡内夹具为 `330_static_colon` / `static_colon.sh` 等，本报告 §6.4 的 326/327/328 为草案名） |
 
 ---
@@ -19,8 +19,8 @@
    - 2 段 `X::name(...)` 现在已被“类型名→其命名空间自由函数”占用（`Point::size(p)` → `app_size`，测试 `test/modules/ns_qual/src/main.ct:9` 钉住）。静态固有方法必须在这条规则**之后**兜底，而不是并列。
    - 3 段 `ns::Trait::method(...)` 现在已被 P20-01 的“receiver 显式”形态占用（`a::ALen::len(s)`，`test/modules/p20_qual_arity/ok.ct:10`）。必须用 `.m.ct` 的宿主种类（`ns_host` / `type_host`）区分“无 receiver 的命名空间宿主调用”和“有 receiver 的类型宿主调用”；实测 `probe::Q::g(42)` 现在会被当成 receiver 显式调用并报 `arity mismatch`。
 3. **Arena 试点被一条现行规则整体挡住**：private struct 上的 `pub` 方法在声明处就被拒（`selfhost/ct-ast/grammar/Parser.h.ct:6463-6468`、`:6687-6692`）；非 `pub` 方法跨单元调用又被拒（`Expr.h.ct:2608-2613`、`:2747-2752`）。S0 已用当前编译器逐项复现（§4.1）。**Arena 试点要么先放宽这条可见性规则，要么不能做**——这是本方案唯一必须由所有者/EDITOR 拍板才能继续的前置。
-4. **ABI 面“零增减”，5 项全部方法化（Option A）**：把 `arena_get/arena_alloc/arena_nnode/arena_truncate/arena_node` 全部改写成 `Arena::get` / `a->make_node` / `a->nnode` / `a->truncate` / `a->node`。生成头仍恰好 5 个外部声明（D-045 的 Arena cap 5 不变），且 5 个名字**全部**是 `ct_ast_Arena_*`，不再有 `ct_ast_arena_node`。`arena_node` 的 4915 处 / 42 单元调用点全部迁移到 `a->node(i)`；实测接收者是函数返回/临时量的点为 **0**，见 §5.2。
-5. **`--opaque` 确实不能当“达标”证据**：实测 `Arena methods 1 (cap 5)`，而头里有 5 个外部函数；原因是 `tools/module_check.py:78` 的 `IMPL_RE` 只认 `impl Trait for Type`。修复方式与边界见 §3.3。
+4. **ABI 面“零增减”，5 项全部方法化（Option A）**：把 `arena_get/arena_alloc/arena_nnode/arena_truncate/arena_node` 全部改写成 `Arena::get` / `a->make_node` / `a->nnode` / `a->truncate` / `a->node`，并**删除 `pub trait ArenaOps`**（`alloc` 的逻辑并入 `make_node`）。生成头仍恰好 5 个外部声明（D-045 的 Arena cap 5 不变），且 5 个名字**全部**是 `ct_ast_Arena_*`，不再有 `ct_ast_arena_node`，也不再有 `ArenaOps_iface` / `ArenaOps_vtbl`。`arena_node` 的 4915 处 / 42 单元调用点全部迁移到 `a->node(i)`；实测接收者是函数返回/临时量的点为 **0**，见 §5.2。
+5. **`--opaque` 的旧计数不能当“达标”证据**：实测 `Arena methods 1 (cap 5)`，而头里有 5 个外部函数；原因是 `tools/module_check.py:78` 的 `IMPL_RE` 只认 `impl Trait for Type`，固有 `impl Arena {}` 的方法完全不计。修复分两步：工具加 `INHERENT_IMPL_RE`，并**删除 `ArenaOps`**，使 Arena 变成 5 个固有 `pub` 方法 + 0 个 trait 原型 = **5 (cap 5)**（见 §3.3、[D-057](../decisions/D-057.md):48,53）。
 6. **版本落点**：不能进 `v1.4.1`（该版明文“不改语言语法、不改 C ABI”，`docs/planning/v141-json-p4-fixes.md:7`）。建议新开 `v1-PH-5`，收口 `v1.5.0`（破坏性 MINOR；先例 `v1.3.0`，`CHANGELOG.md:121-125`），并由所有者签一条 decision 明确“不升 MAJOR”。排期与 bootstrap 的先后顺序见 §6。
 
 ---
@@ -85,11 +85,11 @@
 
 | 项 | 位置/值 |
 | --- | --- |
-| 结构体 | `selfhost/ct-ast/ast/Arena.h.ct:170-179`：`struct Arena { struct Node *nodes; int nnode; int nodecap; } use ArenaOps;`（**非 `pub`**） |
-| trait | `Arena.h.ct:160-166`：`pub trait ArenaOps { int alloc(int kind, int line); }` |
+| 结构体 | `selfhost/ct-ast/ast/Arena.h.ct:170-179`：`struct Arena { struct Node *nodes; int nnode; int nodecap; } use ArenaOps;`（**非 `pub`**；现状，试点删除 `use ArenaOps`，见 §4.3） |
+| trait | `Arena.h.ct:160-166`：`pub trait ArenaOps { int alloc(int kind, int line); }`（**现状；试点删除**，`alloc` 并入 `impl Arena::make_node`，见 §4.3） |
 | 单例 | `Arena.h.ct:181`、`:291-296`：`pub struct Arena *arena_get(void)`，`static struct Arena g_arena` |
 | 节点读取 | `Arena.h.ct:188` `pub struct Node *arena_node(...)`；`NodeRef.h.ct:14-17` |
-| 自用包装 | `Arena.h.ct:284-286`：`arena_nnode` / `arena_truncate` / `arena_alloc` |
+| 自用包装 | `Arena.h.ct:284-286`：`arena_nnode` / `arena_truncate` / `arena_alloc`（现状；`arena_alloc` 的 2 个调用者迁到 `a->make_node`） |
 | 生成头 | `bootstrap/ct-ast/Arena.h:435-439`：5 个 `ct_ast_arena_*` 声明（**现状**；试点后全部变 `ct_ast_Arena_*`，见 §4.3） |
 | 模块清单 | `selfhost/ct-ast/ast/module.toml`：`exports = ["Arena", "NodeRef"]` |
 | 类型分类 | `selfhost/types.tsv:34`：`ast Arena session`（`--two-instance` 要求夹具） |
@@ -235,21 +235,21 @@ m = inst_static_method(ibase, seg[nseg-1])
 
 | 命令 | 口径 | 现状实测 | 试点后 |
 | --- | --- | --- | --- |
-| `--externals` | 读 `bootstrap/ct-ast/<leaf>.h` 的声明行（`tools/module_check.py:753-774`；默认目录 `:1769`） | `Arena externals 5 (cap 5) baseline 5` | 仍 5，但 5 个名字全部改名为 `ct_ast_Arena_*`，无 `ct_ast_arena_node` → 基线行数值不用改，只随 seed 再生变内容 |
-| `--opaque` | `leaf_method_count = max(impl_methods, trait_prototypes)`（`module_check.py:700-713`） | `Arena methods 1 (cap 5)` | 工具修复前仍为 1（`IMPL_RE`，`:78`，只匹配 `impl Trait for Type`，固有 `impl Arena {}` 的方法完全不计，是计数盲区）。若修工具后按“trait impl + 固有 impl 直接相加”，Option A 是 1（`ArenaOps::alloc`）+ 5（`get/make_node/nnode/truncate/node`）= **6 > cap 5**；因此工具修复必须同时定口径：opaque leaf 的对外方法面取 `max(固有方法数, trait 原型数)` = `max(5,1)` = 5（依据：跨单元 trait 方法在 opaque leaf 上不可用——`cc` 需要 vptr 字段，见 §4.1-M），或由 EDITOR 把 D-045 的 Arena cap 改为 6。**在这一口径钉死之前，`--opaque` 仍不能作为达标证据。** |
+| `--externals` | 读 `bootstrap/ct-ast/<leaf>.h` 的声明行（`tools/module_check.py:753-774`；默认目录 `:1769`） | `Arena externals 5 (cap 5) baseline 5` | 仍 5，但 5 个名字全部改名为 `ct_ast_Arena_*`，无 `ct_ast_arena_node`；`ArenaOps_iface`/`ArenaOps_vtbl` 随 trait 删除而消失（这两行本来就被 `header_externals` 的 `(*`/`struct … {` 过滤，不影响 5 这个数）→ 基线行数值不用改，只随 seed 再生变内容 |
+| `--opaque` | `leaf_method_count = max(impl_methods, trait_prototypes)`（`module_check.py:700-713`） | `Arena methods 1 (cap 5)` | 工具修复前仍为 1（`IMPL_RE`，`:78`，只匹配 `impl Trait for Type`，固有 `impl Arena {}` 的方法完全不计，是计数盲区）。修复分两步：① 加 `INHERENT_IMPL_RE` 计入固有 `impl Arena {}`；② **删除 `ArenaOps`**（`alloc` 并入 `make_node`）。删除后 Arena 只有 5 个固有 `pub` 方法（`get/make_node/nnode/truncate/node`），trait 原型 0，`--opaque` 读 **5 (cap 5)**（[D-057](../decisions/D-057.md):48,53）。注意：若先删 `ArenaOps` 而工具未修，计数会变成 0（同样不能当证据），因此工具改动随 S3 与删除/新增方法同批落地 |
 | `--two-instance` | 夹具文本（`module_check.py:1105-1177`） | `test/ast/two_instance/Arena.ct` 通过 | 继续通过（§4.5） |
 
 **结论（写进方案，避免误当达标证据）**：
 
 1. `--opaque` 的 `Arena methods 1` 是**计数盲区**，不能证明 `Arena::get/make_node/nnode/truncate/node` 没让方法面变宽。
-2. 可执行的修复（低风险）：在 `module_check.py` 增加 `INHERENT_IMPL_RE = r"^impl\s+([A-Za-z_]\w*)\s*\{"`，只对 `struct` 非 `pub` 的 leaf 计入固有方法，并给 `--selftest` 补一条固有 impl 的红/绿用例（现有 5b 只覆盖 trait 面，`tools/module_check.py:1429-1449`）。**口径必须同时定死**：直接相加会得到 1+5=6；建议按 `max(固有方法数, trait 原型数)` 计（`max(5,1)=5`，依据 §4.1-M），或把 Arena cap 改 6（需 EDITOR 改 D-045）。已核对：`Symbols.h.ct` 与 `Lexer.h.ct` 当前**没有任何**固有 `impl Type {` 块（全部是 `impl XxxOps for Type`），所以不会把 Symbols 的 10 cap 打爆。
-3. 另一条独立的硬门禁建议：断言 `bootstrap/ct-ast/Arena.h` 的声明集合**恰好等于** `{ct_ast_Arena_get, ct_ast_Arena_make_node, ct_ast_Arena_nnode, ct_ast_Arena_truncate, ct_ast_Arena_node}`，且不含 `struct ast_Arena {`、不含 `ct_ast_arena_node`。这比 `--opaque` 的方法计数更贴近 D-037 的“tag + pointer API”。
+2. 可执行的修复（低风险）：在 `module_check.py` 增加 `INHERENT_IMPL_RE = r"^impl\s+([A-Za-z_]\w*)\s*\{"`，只对 `struct` 非 `pub` 的 leaf 计入固有方法，并给 `--selftest` 补一条固有 impl 的红/绿用例（现有 5b 只覆盖 trait 面，`tools/module_check.py:1429-1449`）。**同时删除 `ArenaOps`**：`alloc` 的逻辑并入 `make_node`，`impl Arena` 内不再有 trait impl；Arena 的方法面就是 5 个固有 `pub` 方法，trait 原型 0，`--opaque` 读 **5 (cap 5)**（[D-057](../decisions/D-057.md):48,53）。已核对：`Symbols.h.ct` 与 `Lexer.h.ct` 当前**没有任何**固有 `impl Type {` 块（全部是 `impl XxxOps for Type`），所以不会把 Symbols 的 10 cap 打爆。
+3. 另一条独立的硬门禁建议：断言 `bootstrap/ct-ast/Arena.h` 的声明集合**恰好等于** `{ct_ast_Arena_get, ct_ast_Arena_make_node, ct_ast_Arena_nnode, ct_ast_Arena_truncate, ct_ast_Arena_node}`，且不含 `struct ast_Arena {`、不含 `ct_ast_arena_node`、不含 `ArenaOps_iface` / `ArenaOps_vtbl`。这比 `--opaque` 的方法计数更贴近 D-037 的“tag + pointer API”。
 
 ### 3.4 `--lib` / ABI 边界（D-055）
 
 - `--lib` 的公共出口由专用 `.abi.h` + `.abi.c` 生成（[D-055](../decisions/D-055.md) §D3：每项目至多各一个；ABI pass 扫描 `ABI` 方法，需要在 `.abi.c` 生成 wrapper）。`D-005 / SH-78` 说的是 `.abi.h` 的**导出面**，不是 CT 源码必须写自由函数。
 - 因此源码统一 `Type::name` **不受** `--lib` 影响；Arena 是 selfhost 内部单元，不是任何 `--lib` 项目的根单元，`Arena::get` 不进入 `.abi.h`。若未来要把 Arena 暴露给 C，按 D-055 的 `ABI` / `ABI pub` 在 `.abi.c` 生成 wrapper，不靠源码自由函数。
-- `arena_node` 改为 `a->node(i)` 与 `--lib` 无关；迁移成本是 4915 处 / 42 单元，机械模式与接收者例外见 §5.2。`--lib` 的 `.abi.h` 仍不含任何 Arena 方法。
+- `arena_node` 改为 `a->node(i)` 与 `--lib` 无关；迁移成本是 4915 处 / 42 单元，机械模式与接收者例外见 §5.2。生成头层面：5 条全是 `ct_ast_Arena_*`，`ArenaOps_iface`/`ArenaOps_vtbl` 随 trait 删除而消失；`--lib` 的 `.abi.h` 仍不含任何 Arena 方法。
 - 试点不改变 D-005/SH-78 的契约面；若未来要重新定义 `.abi.h` 的导出规则，那是新的导出面设计，不夹带进本 phase。
 
 ---
@@ -378,7 +378,7 @@ main.ct:6:21: error: incomplete definition of type 'struct ast_A'
 1 error generated.
 ```
 
-trait 方法派发要读 receiver 内部的 `__<trait>_vptr` 字段；不透明 struct 的公开头只有 tag，`cc` 必然失败。因此 opaque leaf 的**可用对外面**是固有方法（Arena 的 5 个），不是 `ArenaOps` 的 trait 方法。这是 §3.3 里 `--opaque` 取 `max(固有方法, trait 原型)` 的依据；若 EDITOR 认为“声明面”应把 trait 方法也算上，则 Arena cap 需要从 5 改为 6。
+trait 方法派发要读 receiver 内部的 `__<trait>_vptr` 字段；不透明 struct 的公开头只有 tag，`cc` 必然失败。因此 Arena 选择“5 个固有 `pub` 方法”而不是 trait 方法，并**删除 `ArenaOps`**；这也让 `--opaque` 的方法面正好 **5 (cap 5)**（固有 5、trait 原型 0）（[D-057](../decisions/D-057.md):48,53）。
 
 ### 4.2 S0 结论：三处阻塞与必须的规则放宽
 
@@ -388,13 +388,15 @@ trait 方法派发要读 receiver 内部的 `__<trait>_vptr` 字段；不透明 
 | B2 | 非 `pub` 方法不能跨单元调用 | `Expr.h.ct:2608-2613`（泛型）、`:2747-2752`（非泛型）；判定在 `ExprInstantiate.h.ct:734-738`、`:792-796` | 即使绕过 B1，消费单元也拿不到 |
 | B3 | 发射器只为 `pub` struct 发固有方法原型 | `EntryWriter.h.ct:1337-1342`；`DeclWriter.h.ct:438` | 即使 B1/B2 放开，头里没有原型 |
 
+删除 `ArenaOps` 后，Arena 只有 `impl Arena` 一个固有块，不再有 `impl Trait for Arena`；因此 `--opaque` 的 trait 原型为 0，方法面就是 5 个固有 `pub` 方法（§3.3）。
+
 **放宽规则（建议原文）**：
 
 > 在 `.h.ct` 单元里，非 `pub` struct 可以声明 `pub` 方法；实例方法的 receiver 固定是 `struct X *`，静态方法的参数/返回若出现本类型只允许以指针（`struct X *`）形式，不得按值。生成头仍只发 `struct X;` 与指针原型，不发字段布局。调用方按方法节点的 `d == 1` 放行跨单元调用；发射器按“该固有 impl 块至少有一个 `d == 1` 方法”决定是否发布原型，而不是按 struct 是否 `pub`。
 
-这与 D-037 的“不透明 = tag + pointer API”一致，也与今天 `pub struct Arena *arena_get(void)`（`Arena.h.ct:181`）的 C 面完全同构，不新增任何 C 级暴露。代价是改两条 parser 规则 + 一处发射器挑选条件，属于**语言规则变更**，必须由所有者/EDITOR 签字（§7-Q1）。
+这与 D-037 的“不透明 = tag + pointer API”一致，也与今天 `pub struct Arena *arena_get(void)`（`Arena.h.ct:181`）的 C 面完全同构，不新增任何 C 级暴露。代价是改两条 parser 规则 + 一处发射器挑选条件；该**语言规则变更已由所有者 2026-12-09 签收**（D-057；§7-Q1）。
 
-若不放宽：Arena 试点整体不可落地（5 个方法在声明处即失败），只能保留今天的 `ct_ast_arena_*` 自由函数面，`::` 在 private 类型上的行为无法验证。所有者已要求 `arena_node` 也迁移，因此 Q1 不放宽等于试点取消；建议不要这样半途而废。
+若回退放宽：Arena 试点整体不可落地（5 个方法在声明处即失败），只能保留今天的 `ct_ast_arena_*` 自由函数面，`::` 在 private 类型上的行为无法验证。该回退已被所有者 2026-12-09 否决（Q1 签 (a)）。
 
 ### 4.3 推荐的精确声明与 ABI 签名（Option A：5 个方法全部化）
 
@@ -403,24 +405,25 @@ trait 方法派发要读 receiver 内部的 `__<trait>_vptr` 字段；不透明 
 ```ct
 namespace ast;
 
-pub trait ArenaOps { int alloc(int kind, int line); }
-
 struct Arena {
     struct Node *nodes;
     int  nnode;
     int  nodecap;
-} use ArenaOps;
+};                                          // 不再 `use ArenaOps`
 
 impl Arena {
     pub static Arena *get(void);              // 原 arena_get
-    pub int  make_node(int kind, int line);   // 原 arena_alloc
+    pub int  make_node(int kind, int line);   // 原 arena_alloc；alloc 的逻辑并入此方法体
     pub int  nnode(void);                     // 原 arena_nnode
     pub void truncate(int nnode);             // 原 arena_truncate
     pub struct Node *node(int i);             // 原 arena_node（2026-12-09 改判）
 }
 ```
 
-C 面（生成头正好 5 条，cap 5 不变；**全部是 `ct_ast_Arena_*`，没有 `ct_ast_arena_node`**）：
+- **删除 `pub trait ArenaOps`**（原 `Arena.h.ct:160-166`），`impl ArenaOps for Arena` 的 `alloc` 方法体整体搬到 `impl Arena::make_node`（或抽成同一 `impl Arena` 内的私有助手，由 `make_node` 调用）；`arena_alloc(a, kind, line)` 的 2 个调用者（`grammar/ParseSupport.h.ct:1016`、`semantics/TypeCheck.h.ct:82`）改为 `a->make_node(kind, line)`；`Arena.h.ct:286` 的自由包装 `arena_alloc` 删除。
+- 结构体声明不再有 `use` 后缀，`struct Arena` 保持非 `pub`；`Arena.h.ct:278` 的 `str_* keep the ArenaOps protocol` 注释同步删除/改写为“free wrappers”。
+
+C 面（生成头正好 5 条，cap 5 不变；**全部是 `ct_ast_Arena_*`，没有 `ct_ast_arena_node`，也没有 `ArenaOps_iface`/`ArenaOps_vtbl`**）：
 
 ```c
 struct ast_Arena;                                  /* tag，不导出布局 */
@@ -526,7 +529,7 @@ a->node(i);                              // 原 ast::arena_node(a, i)
 | `arena_get` | 6 | 6 |
 | `arena_nnode` | 55 | — |
 | `arena_truncate` | 3 | — |
-| `arena_alloc` | 2 | — |
+| `arena_alloc` | 2（迁移后 `a->make_node`） | — |
 | **非 node 小计** | **66** | **23** |
 | `arena_node` | **4915** | **42** |
 | 合计 | 4981 | **44**（并集；`main.ct` 与 `semantics/TypeCheck.h.ct` 只出现在非 node 组） |
@@ -576,6 +579,8 @@ tir/TBuilder.h.ct                get=1 nnode=1
 tir/TGraph.h.ct                  nnode=2
 ```
 
+非 node 66 处的目标写法：`arena_get` → `Arena::get()`（6 处）；`arena_nnode` → `a->nnode()`（55 处）；`arena_truncate` → `a->truncate(n)`（3 处）；`arena_alloc` → `a->make_node(kind, line)`（2 处：`grammar/ParseSupport.h.ct:1016`、`semantics/TypeCheck.h.ct:82`）。
+
 任务书的“23 个单元约 197 处”只吻合非 node 的单元数；按调用表达式实测：非 node 66 处，`arena_node` 4915 处，合计 4981 处 / 44 单元。
 
 **`arena_node` → `a->node(i)` 的可执行迁移模式**（全部 4915 处都是 `ast::arena_node(R, I)` 形态）：
@@ -609,7 +614,10 @@ tir/TGraph.h.ct                  nnode=2
 | `test/ast/two_instance/Arena.ct:7-8` | 改 `ast::Arena::get()`（§4.4）；该夹具不含 `arena_node` |
 | `test/ast/261_ns_static_method` | `prog.ct:7` 改 `Box::make(3)`；`lib/lib.h.ct:4` 注释改 |
 | `test/probes/j5_leaf_overhead.sh:80,116` | C 探针直接写 `ct_ast_arena_get()` → 改 `ct_ast_Arena_get()`；`:142-145` 的标签也要改（该探针不使用 `arena_node`） |
-| `tools/ref1-externals-baseline.tsv` / C8 / C10 | Arena 行数值仍是 5，但 5 个名字全部变成 `ct_ast_Arena_*` 且无 `ct_ast_arena_node`；`--opaque` 的口径问题见 §3.3（直接相加会 6 > 5） |
+| `tools/ref1-externals-baseline.tsv` / C8 / C10 | Arena 行数值仍是 5，但 5 个名字全部变成 `ct_ast_Arena_*`，且无 `ct_ast_arena_node`、无 `ArenaOps_iface`/`ArenaOps_vtbl`；删除 `ArenaOps` 后 `--opaque` 是 **5 (cap 5)**（trait 原型 0）（§3.3） |
+| `selfhost/ct-ast/ast/Arena.h.ct` | 删除 `pub trait ArenaOps`（`:160-166`）、`use ArenaOps`（`:179`）、`impl ArenaOps for Arena`（`:233`）、`arena_alloc` 包装（`:286`）；把 `alloc` 方法体搬进 `impl Arena::make_node`；`:278` 的 `ArenaOps` 注释同步改 |
+| `arena_alloc` 调用者 | 2 处：`grammar/ParseSupport.h.ct:1016`、`semantics/TypeCheck.h.ct:82` → `a->make_node(kind, line)`；`test/ref1/w2_ast.ct:17-18` 同步 |
+| `ArenaOps` / `->alloc(` 残留 | 删除后必须为 0：`grep -rn "ArenaOps" selfhost bootstrap test tools`（仅允许 `docs/**` 历史记录）、`grep -rn -- "->alloc(" selfhost`、`grep -rn "arena_alloc" selfhost test`。已扫描：`test/**`、`selfhost/check-*.sh`、`tools/**` 当前**没有** `ArenaOps` 引用，不存在测试侧额外依赖；`selfhost/ct-ast/ast/module.toml` 的 `types`/`exports` 本来就不含 `ArenaOps`，无需改 |
 | `tools/module_check.py` | 需加 `INHERENT_IMPL_RE`（§3.3），否则 `--opaque` 继续空过 |
 | `.ctbuild`（工作树） | 不入库；测试运行后重生成 |
 
@@ -634,18 +642,19 @@ tir/TGraph.h.ct                  nnode=2
 - D-005 分类（`docs/decisions/D-005.md:26` 第 3 条）：要动符号表/代码生成的语言能力即使 issue 早存在也判 **B（新特性）→ 新 phase → 一个 phase 一个 MINOR**，不能按 patch。
 - 破坏性 MINOR 有先例：`v1.2.3`（`CHANGELOG.md:413-420`）、`v1.3.0`（`CHANGELOG.md:121-125`，“破坏性 MINOR，不是 patch”）。
 - 下一个可用 phase 号：`v1-PH-5`（`docs/phases/` 只有 `v1-PH-0..4`）。
-- REF-1 的 Arena 债：`docs/planning/selfhost-refactor-roadmap.md:146`（R6-2d 含 `ArenaOps 8→5`、`--two-instance`）、`:157-164`；D-045 §4 的两类债（`docs/planning/ref2-v134-plan.md:43-45`）。本次试点顺带清掉“Arena 对外面”的一部分，但**不宣称**清掉 D-045 的方法计数（见 §3.3）。
+- REF-1 的 Arena 债：`docs/planning/selfhost-refactor-roadmap.md:146`（R6-2d 含 `ArenaOps 8→5`、`--two-instance`）、`:157-164`；D-045 §4 的两类债（`docs/planning/ref2-v134-plan.md:43-45`）。本次试点通过“**删除 `ArenaOps` + 固有方法计数**”把 Arena 的方法面收敛到 **5 (cap 5)**，D-045 的 Arena 方法计数从盲区变成真实门禁（见 §3.3）。
 - `docs/planning/selfhost-refactor-roadmap.md:22`（`Lexer/Arena` 不透明）、`:102`（R2-5）提供“私有 struct + 对外 tag”的既定目标，本次放宽与之一致。
 
 ### 6.2 建议：新 phase `v1-PH-5`，收口 `v1.5.0`（破坏性 MINOR）
 
 - **不升 MAJOR**：变更只改“静态方法的书写形式 + 部分内部 C 符号名”，有机械迁移路径，且本仓已有两次“破坏性 MINOR”先例；MAJOR 会把 phase 号重置为 `v2-PH-0`，代价与收益不匹配。
-- **必须由所有者签一条 decision**（编号顺延，当前最后是 D-056，建议 `D-057`），内容至少包含：
+- **决定已落库**：[D-057](../decisions/D-057.md)（2026-12-09）。内容至少包含：
   1. 硬切 `Type.name` → `Type::name`，无兼容期；
   2. 明确“破坏性 MINOR”而非 MAJOR；
   3. Arena 的可见性放宽（§4.2）是否批准；
   4. ADT 构造 `Type.Variant` 不随本批改（§7-Q2）；
-  5. **`arena_node` 不保留、改为 `a->node(i)`**（所有者 2026-12-09 改判；取代原“保留自由函数”的建议）。
+  5. **`arena_node` 不保留、改为 `a->node(i)`**（所有者 2026-12-09 改判；取代原“保留自由函数”的建议）；
+  6. **删除 `pub trait ArenaOps`**（`alloc` 并入 `make_node`），公开方法面 5 个固有方法，cap 5 不变；生成头不再有 `ArenaOps_iface`/`ArenaOps_vtbl`（所有者 2026-12-09 确认）。
 - 若所有者坚持按 `AGENTS.md:138` 的 MAJOR 字面执行，则改为 `v2-PH-0` / `v2.0.0`，并把本文的 phase 切片原样迁移；但需同时接受“MINOR 与 phase 号重新起算”的运营成本。
 - 若所有者希望先落语法、Arena 后置：可以同 phase 内拆成两个交付物（语法 + 试点），**不要**拆成两个 phase（MINOR 会连跳，违反 V-1）。
 
@@ -656,9 +665,9 @@ tir/TGraph.h.ct                  nnode=2
 | 切片 | 内容 | seed 动作 | 验收 |
 | --- | --- | --- | --- |
 | S0 | 本设计 + D-057（规则、版本、放宽） | 无 | decision 签收；S0 证据（§4.1）入库 |
-| S1 | 编译器**新增** `::` 静态调用（form 6 + 3 段宿主 form 3 + 诊断），点形态暂时保留 | 用旧 seed 构建；然后 `CT_BOOTSTRAP_CT=<新编译器> bash selfhost/gen-seed.sh` 再生一次 | 新语法正例/负例红绿；`--externals`/`--opaque` 不变；check-all 10 门绿 |
+| S1 | 编译器**新增** `::` 静态调用（form 6 + 3 段宿主 form 3 + 诊断），点形态暂时保留 | 用旧 seed 构建；然后 `CT_BOOTSTRAP_CT=<新编译器> bash selfhost/gen-seed.sh` 再生一次 | 新语法正例/负例红绿；`--externals` 不变；`--opaque` 仍为 1（工具改动留到 S3）；check-all 10 门绿 |
 | S2 | 迁移 **examples/test/docs** 到 `::`（§5.1/§5.4） | 无（新 seed 已认识 `::`） | gate 1/8/12/13 绿；`261`、`p25`、`p34`、`72`、`55` 运行输出不变 |
-| S3 | 迁移 **selfhost** 到 `::`（Arena 试点：5 个方法 + **4915 处 `arena_node` → `a->node(i)`（42 单元）** + 66 处非 node（23 单元）；同步 tests/probes） | 用 S1 的新 seed 构建新编译器；再 `gen-seed.sh` 再生第二次 | `check-seed.sh` 两轮一致；`bootstrap/Arena.h` 恰好 5 条且全部 `ct_ast_Arena_*`、无 `ct_ast_arena_node`；`w2_opaque`/`w2_ast`/`two_instance` 绿 |
+| S3 | 迁移 **selfhost** 到 `::`（Arena 试点：5 个方法 + **4915 处 `arena_node` → `a->node(i)`（42 单元）** + 66 处非 node（23 单元）；**删除 `ArenaOps` + `alloc` 内联到 `make_node`**；同步 tests/probes） | 用 S1 的新 seed 构建新编译器；再 `gen-seed.sh` 再生第二次 | `check-seed.sh` 两轮一致；`bootstrap/Arena.h` 恰好 5 条且全部 `ct_ast_Arena_*`、无 `ct_ast_arena_node`、无 `ArenaOps_iface`/`ArenaOps_vtbl`；`--opaque` Arena 为 **5 (cap 5)**；`ArenaOps`/`->alloc(` 残留 0；`w2_opaque`/`w2_ast`/`two_instance` 绿 |
 | S4 | **删除点形态**（`pp_struct_static` 的点分支改为迁移错误；泛型点形态同理） | 用 S3 的 seed（仍认识点）构建 S4 编译器；再再生一次（第三次） | 负例：`Type.name` / `Type<Args>.name` / `ns::Type.name` 全部固定文案；正例：`::` 全绿 |
 | S5 | 文档收口 + CHANGELOG + 版本落点 `CTC_VERSION 1.5.0` + 迁移说明 | 随收口提交 | `test/docs/check-docs.py`、`g4-version`、`g8-version` |
 
@@ -675,9 +684,9 @@ tir/TGraph.h.ct                  nnode=2
 | C5 | `Type::Member` 零回归 | `test/ast/271/272/273` + `p72_qualified.sh` | 全绿 |
 | C6 | form 5 / form 4 零回归 | `p20_qual_arity`、`p25_static_argtype`（q4/q5）、`p25_static_closure` | 全绿 |
 | C7 | 3 段宿主按宿主种类分流 | `probe::Q::g(42)`（ns_host）编译并落 `ct_probe_g(42)`；`a::ALen::len(s)` 仍是 form 5 | 两条同时绿；`q3` 不再报 arity |
-| C8 | Arena 声明与外部面 | `bootstrap/ct-ast/Arena.h` 声明集合 == `{ct_ast_Arena_get, ct_ast_Arena_make_node, ct_ast_Arena_nnode, ct_ast_Arena_truncate, ct_ast_Arena_node}`，且无 `ct_ast_arena_node`、无 `struct ast_Arena {` | 逐字比对 |
-| C9 | Arena 运行语义 | `test/ast/two_instance/Arena.ct`、`test/ref1/w2_ast.ct`（改用 `a->node`） | 同一指针；越界返回 0；rc=0 |
-| C10 | `--externals` / `--opaque` | `python3 tools/module_check.py --externals --leaves Lexer,Arena,Symbols`；`--opaque ...` | `--externals` 5/6/10；`--opaque` 的 Arena 方法数按 `max(固有方法, trait 原型)=5` 计（直接相加会 6 > 5，口径见 §3.3） |
+| C8 | Arena 声明与外部面 | `bootstrap/ct-ast/Arena.h` 声明集合 == `{ct_ast_Arena_get, ct_ast_Arena_make_node, ct_ast_Arena_nnode, ct_ast_Arena_truncate, ct_ast_Arena_node}`，且无 `ct_ast_arena_node`、无 `struct ast_Arena {`、无 `ArenaOps_iface` / `ArenaOps_vtbl` | 逐字比对 |
+| C9 | Arena 运行语义 | `test/ast/two_instance/Arena.ct`、`test/ref1/w2_ast.ct`（改用 `a->node` / `a->make_node`） | 同一指针；越界返回 0；rc=0 |
+| C10 | `--externals` / `--opaque` | `python3 tools/module_check.py --externals --leaves Lexer,Arena,Symbols`；`--opaque ...` | `--externals` 5/6/10；`--opaque` 的 Arena 为 **5 (cap 5)**（5 个固有 `pub` 方法、trait 原型 0） |
 | C11 | seed 可自举 | `bash selfhost/check-seed.sh` | 两轮字节一致 |
 | C12 | 全量回归 | `bash selfhost/check-all.sh` | 10 门 + goldens 33/33 + `--lib` 契约绿 |
 | C13 | 迁移面清零 | `grep -rnE '\b[A-Z]\w*\.[a-z_]\w*\s*\(' --include='*.ct' examples test selfhost lib`；`grep -rn 'ast::arena_node' selfhost` | 点形态仅剩注释/诊断字符串；`ast::arena_node` 只剩 `Arena.h.ct` 的定义（**不再给 `arena_node` 豁免**） |
@@ -688,12 +697,12 @@ tir/TGraph.h.ct                  nnode=2
 
 | # | 问题 | 选项 | ARCH 建议 |
 | --- | --- | --- | --- |
-| Q1 | **私有 struct 的 `pub` 方法**（Arena 试点的前置） | (a) 放开为“指针不透明可导出”；(b) 让 Arena 变 `pub struct`（实测会导出完整布局，违反“保持不导出”）；(c) 放弃 Arena 试点 | **(a)**；规则文本见 §4.2；需 D-057 + EDITOR 措辞签收 |
+| Q1 | **私有 struct 的 `pub` 方法**（Arena 试点的前置）——**已签** | (a) 放开为“指针不透明可导出”；(b) 让 Arena 变 `pub struct`（实测会导出完整布局，违反“保持不导出”）；(c) 放弃 Arena 试点 | **(a)，所有者 2026-12-09 确认可见性放宽（D-057）**；规则文本见 §4.2。`ArenaOps` 删除后 Arena 只有 5 个固有 `pub` 方法、无 trait impl，规则只需覆盖固有方法 |
 | Q2 | ADT 构造是否也改 `::` | (a) 本批不改；(b) 同步改 | **(a)**：`Type.Variant` 不是静态方法，`ExprAdtCtor.h.ct:68-119` 与 `parse_postfix`（`Expr.h.ct:6819`）自成一条路径；改它会把 `312/313/314/304/30` 等大批夹具拖进来，超出“静态方法”范围 |
 | Q3 | 2 段 `Type::name` 与同名自由函数的优先级 | (a) 类型静态方法优先、自由函数兜底；(b) 反序；(c) 报歧义 | **(a)**：保住 `Point::size`（`ns_qual/src/main.ct:9`）又让静态方法可达；spec 需写死“类型方法遮蔽同名命名空间函数，逃生写 `ns::name`” |
 | Q4 | 3 段 `ns::Trait::method` 的宿主判定 | (a) 按 `ns_host`/`type_host`；(b) 按实参类型；(c) 禁止 3 段宿主调用 | **(a)**：`MapTable.h.ct:54-56` 已有字段；实测 arity 不能区分（§4.1-K） |
 | Q5 | 版本位 | (a) 破坏性 MINOR `v1.5.0`；(b) MAJOR `v2.0.0` | **(a)**，先例 `v1.3.0`；需所有者签 D-057 明确不升 MAJOR |
-| Q6 | `arena_node` 是否本批改方法（**所有者 2026-12-09 改判：不保留，转 `a->node(i)`**） | (a) 保留；(b) 一并转成实例方法 | **(b)**，已改判：4915 处 / 42 单元，接收者例外 0 处；5 个方法全部化后生成头 5 条全是 `ct_ast_Arena_*`、无 `ct_ast_arena_node`。原 ARCH 建议 (a) 作废，原保留理由不再适用。注意 `--opaque` 口径：直接相加 6 > 5，需按 §3.3 的 `max` 口径或改 cap |
+| Q6 | `arena_node` 是否本批改方法（**所有者 2026-12-09 改判：不保留，转 `a->node(i)`**） | (a) 保留；(b) 一并转成实例方法 | **(b)**，已改判：4915 处 / 42 单元，接收者例外 0 处；5 个方法全部化后生成头 5 条全是 `ct_ast_Arena_*`、无 `ct_ast_arena_node`。原 ARCH 建议 (a) 作废。**所有者 2026-12-09 同时确认删除 `pub trait ArenaOps`**（`alloc` 并入 `make_node`）：删除后 `--opaque` 为 **5 (cap 5)**（固有 5、trait 原型 0） |
 | Q7 | 旧 C 符号改名（`ct_ast_arena_*` → `ct_ast_Arena_*`）是否有外部消费者 | (a) 确认无外部消费者，直接改；(b) 保留旧别名为 wrapper | 仓内只有 selfhost 自用；`--lib` 不导出 Arena 方法，`.abi.h` 不受影响；建议 (a)，但需所有者确认没有仓外 C 消费者 |
 | Q8 | 新诊断是否需要 `E-*` 码 | (a) 只做固定文案；(b) 注册新码 | 现有 `no function ...` / `qualified type names ...` 都没有码（`DiagRegistry.h.ct` 只登记了 `use of an undeclared variable`），建议先按 (a)，避免为 3 条迁移错误新增码表项 |
 | Q9 | 仓外用户项目的迁移工具 | (a) 文档给 sed 配方；(b) 提供 `ct migrate` 子命令 | 建议 (a) 首发；`ct migrate` 若做，另立需求（不要在语法 phase 里夹带） |

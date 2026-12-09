@@ -2,6 +2,13 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.4.2（2026-12-09）
+
+> patch：Result 静态泛型工厂 by-value 载荷所有权修复。
+
+- SH-151：`Result<T,E>::ok/err` 的泛型 by-value 载荷按普通方法入口 retain / 出口 release；`Vec`/`String`/ADT/`?` 传播 0 泄漏。
+- 版本落点、seed、goldens 更新到 1.4.2。
+
 ## v1.4.1（2026-12-09）
 
 > patch：JSON P-4 Ct 侧所有权修复合集。
