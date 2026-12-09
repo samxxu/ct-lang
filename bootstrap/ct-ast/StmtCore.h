@@ -427,6 +427,7 @@ struct grammar_StmtFormOps_iface {
 
 struct grammar_StmtDeclNodeOps_vtbl {
     int (*parse_decl_node)(void *);
+    int (*parse_type_class_decl)(void *);
     int (*string_raw_write_check)(void *, int);
     int (*parse_expr_stmt_node)(void *);
     int (*closure_global_init)(void *, int, const char *, struct source_Pos);

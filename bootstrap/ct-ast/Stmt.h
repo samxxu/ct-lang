@@ -33,6 +33,7 @@
 #include "StmtUninit.h"
 #include "Pos.h"
 #include "TypeChk.h"
+#include "MapTable.h"
 
 #include "ct_runtime.h"
 
