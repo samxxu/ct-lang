@@ -113,7 +113,7 @@
 | `QUEUE` | **selfhost 单写者队列**：REF-4 → REF-3 O2–O6；同一窗口只一个写者 | 🟨 生效（2026-12-08 排） | — | [队列](planning/selfhost-writer-queue.md) |
 | `REF-3b` | **类型级 OO 契约**：85 行为类型全部对象 API；22 候选清零；项目单 ABI 例外 | ✅ **完成（2026-12-10）**：T0–T4 全交付；`type-level` 0 pin、79 行为类型全绿 | —（不 bump） | [计划](planning/ref3b-type-level-oo.md) · [SH-152](../issues/selfhost/sh152-type-level-oo-gate.md) |
 | `REF-4` | **`pub` 声明去重**：`pub` 定义即契约；只删同文件同签名声明；static 按调用图保留前向声明；不占 phase、不 bump | 🟨 **已排期（2026-12-08 排）**：R4-0/R4-1 只读（12-08～12-10）→ R4-2（12-11 起）→ R4-5（2027-01-05 收口） | —（不 bump） | [计划](planning/ref4-pub-declaration-elision.md) · [提案](proposals/ct-pub-declaration-elision.md) |
-| `THREAD-1` | **多线程语言支撑**：只做 move/原子/函数指针+context 契约与探针；线程实现归包 | 🟨 **继续（2026-12-10 复核；待重排）**；T0/T1 先做 | —（不 bump） | [计划](planning/thread-language-support.md) |
+| `THREAD-1` | **多线程语言支撑**：只做 move/原子/函数指针+context 契约与探针；线程实现归包 | 🟨 **T0/T2 完成（2026-12-10）；T1/T3 待 DEV** | —（不 bump） | [计划](planning/thread-language-support.md) |
 | `CQ-1` | **生成 C 品位项软门禁**：可读性/前奏/行宽报告 + 只降不升基线；不阻断构建 | ⏸ **backlog（2026-12-10 降级）**；下次质量评审再启 | —（不 bump） | [计划](planning/generated-c-soft-gates.md) |
 | `JSON-P4` | **JSON 存储 P-4 判据**：外部交接给 JSON 包/Jason 组；Ct 不排期 | ⬜ 外部（2026-12-08 交接） | — | [交接](planning/json-p4-handoff.md) |
 | `HW-1` | **真板 pilot**（REQ-HW-020：真实板卡 + 厂商 HAL + RTOS；含 [TEST-22](../issues/testing/test22-dma-real-transfer-hardware-gated.md) DMA 真实搬运） | ⬜ 外部依赖（无硬件，不阻塞开发） | — | [需求](planning/hardware-readiness-requirements.md) · [TEST-22](../issues/testing/test22-dma-real-transfer-hardware-gated.md) |
