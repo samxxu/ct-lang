@@ -1,0 +1,9 @@
+$ python3 tools/migration_scan.py --arena --scope selfhost
+selfhost/ct-ast/main.ct:82: arena_get(
+selfhost/ct-ast/ast/NodeRef.h.ct:36: ast::arena_node(
+selfhost/ct-ast/cli/Driver.h.ct:441: ast::arena_node(
+selfhost/ct-ast/cli/Driver.h.ct:443: ast::arena_node(
+selfhost/ct-ast/cli/Driver.h.ct:443: ast::arena_node(
+... (4968 行；node 4902 + get 6 + alloc 2 + nnode 55 + truncate 3)
+migration_scan: 4968 finding(s)
+rc=1

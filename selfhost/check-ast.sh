@@ -380,6 +380,18 @@ else
 fi
 
 echo
+echo "== v1-PH-5 S3: selfhost calls the Arena methods, not the free functions =="
+# S3c's migration surface: `ast::arena_node(...)` plus the four non-node free
+# calls, with `ast/Arena.h.ct` excluded (it owns the definitions).  Comments
+# and string literals are stripped, so a stale mention is not a finding.
+if python3 tools/migration_scan.py --arena --scope selfhost; then
+    ok "selfhost uses Arena::get / a->make_node / a->nnode / a->truncate / a->node"
+else
+    bad "selfhost still calls arena_*" \
+        "$(python3 tools/migration_scan.py --arena --scope selfhost | head -3 | tr '\n' ' ')"
+fi
+
+echo
 echo "== the AST compiler's own sources carry no raw blocks (17.3) =="
 # ct-ast is built by L2, which does not know `#ct-raw`; a marker line here
 # would break the bootstrap chain, so the marker is banned from this tree.
