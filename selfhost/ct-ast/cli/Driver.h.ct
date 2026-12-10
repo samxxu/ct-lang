@@ -589,7 +589,7 @@ impl DriverOps for Driver {
             }
             /* help/version must not depend on the project's lock being valid */
             if (want_help) return self->m->build_main(argc - 1, argv + 1);
-            if (pkg::ct_pkg_lock_roots(self->version, locked,
+            if (pkg::ct_PkgCommandNs::ct_pkg_lock_roots(self->version, locked,
                                               &roots, &nroots, &rootcap,
                                               &notes, &nnotes, &notecap) != 0)
                 return 1;

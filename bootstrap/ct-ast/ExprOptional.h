@@ -553,6 +553,7 @@ struct pkg_ct_Fetched;
 struct pkg_ct_GitFetcher;
 struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
+struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 extern const struct grammar_ExprOptional_vtbl ct_grammar_ct_ExprOptional_grammar_ExprOptional_vtable;

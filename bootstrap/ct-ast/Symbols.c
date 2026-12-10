@@ -557,6 +557,7 @@ struct pkg_ct_Fetched;
 struct pkg_ct_GitFetcher;
 struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
+struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 const struct symbols_MethodSigOps_vtbl ct_symbols_MethodSig_symbols_MethodSigOps_vtable;

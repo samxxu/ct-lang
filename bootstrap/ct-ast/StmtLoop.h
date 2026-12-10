@@ -554,6 +554,7 @@ struct pkg_ct_Fetched;
 struct pkg_ct_GitFetcher;
 struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
+struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 extern const struct grammar_StmtLoop_vtbl ct_grammar_ct_StmtLoop_grammar_StmtLoop_vtable;

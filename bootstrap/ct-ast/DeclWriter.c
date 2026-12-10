@@ -579,6 +579,7 @@ struct pkg_ct_Fetched;
 struct pkg_ct_GitFetcher;
 struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
+struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 const struct emit_DeclWriterOps_vtbl ct_emit_DeclWriter_emit_DeclWriterOps_vtable;

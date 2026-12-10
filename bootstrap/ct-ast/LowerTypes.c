@@ -562,6 +562,7 @@ struct pkg_ct_Fetched;
 struct pkg_ct_GitFetcher;
 struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
+struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 const struct lir_LwTypesRec_vtbl ct_lir_LowerSession_lir_LwTypesRec_vtable;

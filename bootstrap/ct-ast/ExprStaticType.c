@@ -628,6 +628,7 @@ struct pkg_ct_Fetched;
 struct pkg_ct_GitFetcher;
 struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
+struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 const struct grammar_ExprStaticType_vtbl ct_grammar_ct_ExprStaticType_grammar_ExprStaticType_vtable;

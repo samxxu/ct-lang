@@ -550,10 +550,11 @@ struct pkg_ct_Fetched;
 struct pkg_ct_GitFetcher;
 struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
+struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
-int ct_pkg_pkg_index_refresh(int, char * *, const char *, const char *);
-int ct_pkg_ct_pkg_lock_roots(const char *, int, char * * *, int *, int *, char * * *, int *, int *);
+struct pkg_ct_PkgCommandNs {
+};
 int ct_pkg_ct_pkg_get(int, char * *, const char *, const char *);
 int ct_pkg_ct_pkg_install(int, char * *, const char *, const char *);
 int ct_pkg_ct_pkg_update(int, char * *, const char *, const char *);
@@ -561,5 +562,7 @@ int ct_pkg_ct_pkg_verify(int, char * *, const char *, const char *);
 int ct_pkg_ct_pkg_migrate(int, char * *, const char *, const char *);
 int ct_pkg_ct_index_verify(int, char * *, const char *, const char *);
 int ct_pkg_ct_index_refresh(int, char * *, const char *, const char *);
+int ct_pkg_ct_PkgCommandNs_pkg_index_refresh(int argc, char * * argv, const char * prog, const char * version);
+int ct_pkg_ct_PkgCommandNs_ct_pkg_lock_roots(const char * prog, int locked, char * * * roots, int * nroots, int * rootcap, char * * * notes, int * nnotes, int * notecap);
 
 #endif

@@ -45,6 +45,11 @@ import pkg::PkgText;
 namespace pkg;
 
 
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_PkgCommandNs {
+}
+
 /* The package manager (Phase 8, ported in 10.6). `get`/`install` never reach the
    compile core: only `get` may run `git`, and `install` is offline (D42). */
 
@@ -53,11 +58,9 @@ namespace pkg;
    static that names it directly reads the same. */
 /* PH-83: the legacy-row text is shared with `ct get` so both commands give the
    same diagnostic (contract §4.4). */
-static int pkg_index_verify(int argc, char **argv, const char *prog, const char *version);
 /* PKG-18: rebuild rows from local package trees. It shares `index_row_parse`,
    `index_row_check` and `dir_digest` with verify/get, so a generated row is
    accepted by exactly the code that will later consume it. */
-pub int pkg_index_refresh(int argc, char **argv, const char *prog, const char *version);
 /* S1 shared store: identity fields, $CT_HOME layout, and the digest-preserving
    commit. The helpers stay file-static because they need no vtable slot. */
 /* S1a-0 C2k: the store helpers return exact-size strings owned by the Pkg
@@ -206,6 +209,8 @@ pub int pkg_index_refresh(int argc, char **argv, const char *prog, const char *v
    PKG-14: the path must be a *regular file*; `stat` runs before `fopen`, so a
    FIFO is never opened (opening it would block), and a read error (`ferror`)
    is exit 2 as well. */
+struct ct_PkgCommandNs;
+impl ct_PkgCommandNs {
 static int pkg_index_verify(int argc, char **argv, const char *prog, const char *version)
 {
     /* S1a-0 C2k: the index path is a pointer into argv/env or an exact-size
@@ -414,6 +419,7 @@ oom:
     fprintf(stderr, "%s: out of memory while verifying '%s'\n", prog, path);
     return 2;
 }
+}
 
 /* `ct index refresh --packages <list> --out <index> [--check]` (PKG-18).
    The package list is a local stand-in for the index repo's fixed repo set:
@@ -431,6 +437,8 @@ oom:
    same SHA-256 stream the contract publishes. Nothing here fetches: the
    caller has already materialised the package trees, so this slice can be
    accepted without network or credentials. */
+struct ct_PkgCommandNs;
+impl ct_PkgCommandNs {
 static int pir_parse_args(int argc, char **argv, const char *prog,
                            const char *version, int *check,
                            char **list_path, char **out_path)
@@ -494,7 +502,10 @@ static int pir_parse_args(int argc, char **argv, const char *prog,
     }
     return 0;
 }
+}
 
+struct ct_PkgCommandNs;
+impl ct_PkgCommandNs {
 static int pir_load_rows(const char *list_path, const char *prog,
                          const char *out_path, struct IndexRow **rows_out,
                          int *nrows_out, int *seen_out, int *nerr_out,
@@ -718,7 +729,10 @@ refresh_oom:
     fprintf(stderr, "%s: out of memory while refreshing '%s'\n", prog, out_path);
     return 2;
 }
+}
 
+struct ct_PkgCommandNs;
+impl ct_PkgCommandNs {
 static void pir_print_errors(char *errs, int nerr, int seen)
 {
     int i;
@@ -731,7 +745,10 @@ static void pir_print_errors(char *errs, int nerr, int seen)
     }
     printf("index refresh: FAIL (%d error(s) in %d package row(s))\n", nerr, seen);
 }
+}
 
+struct ct_PkgCommandNs;
+impl ct_PkgCommandNs {
 static void pir_sort_rows(struct IndexRow *rows, int nrows)
 {
     struct IndexRow tmp;
@@ -760,7 +777,10 @@ static void pir_sort_rows(struct IndexRow *rows, int nrows)
         memcpy(&rows[j + 1], &tmp, sizeof tmp);
     }
 }
+}
 
+struct ct_PkgCommandNs;
+impl ct_PkgCommandNs {
 static int pir_format_rows(struct IndexRow *rows, int nrows,
                            char **buf_out, size_t *off_out,
                            const char *prog, const char *out_path)
@@ -797,7 +817,10 @@ static int pir_format_rows(struct IndexRow *rows, int nrows,
     *off_out = off;
     return 0;
 }
+}
 
+struct ct_PkgCommandNs;
+impl ct_PkgCommandNs {
 static int pir_check_index(const char *out_path, const char *buf, size_t off,
                            int nrows, const char *prog)
 {
@@ -858,7 +881,10 @@ static int pir_check_index(const char *out_path, const char *buf, size_t off,
     printf("index refresh: FAIL (index differs)\n");
     return 1;
 }
+}
 
+struct ct_PkgCommandNs;
+impl ct_PkgCommandNs {
 static int pir_write_index(const char *out_path, const char *buf, size_t off,
                            int nrows, const char *prog)
 {
@@ -899,15 +925,18 @@ static int pir_write_index(const char *out_path, const char *buf, size_t off,
     printf("index refresh: OK (%d rows)\n", nrows);
     return 0;
 }
+}
 
-int pkg_index_refresh(int argc, char **argv, const char *prog, const char *version)
+struct ct_PkgCommandNs;
+impl ct_PkgCommandNs {
+pub static int pkg_index_refresh(int argc, char **argv, const char *prog, const char *version)
 {
     int check, rc, nrows, seen, nerr;
     char *list_path, *out_path, *errs, *buf;
     struct IndexRow *rows;
     size_t off;
 
-    rc = pir_parse_args(argc, argv, prog, version, &check, &list_path, &out_path);
+    rc = ct_PkgCommandNs::pir_parse_args(argc, argv, prog, version, &check, &list_path, &out_path);
     if (rc == 1) return 0;
     if (rc != 0) return rc;
 
@@ -916,24 +945,25 @@ int pkg_index_refresh(int argc, char **argv, const char *prog, const char *versi
     nrows = 0;
     seen = 0;
     nerr = 0;
-    rc = pir_load_rows(list_path, prog, out_path, &rows, &nrows, &seen, &nerr, &errs);
+    rc = ct_PkgCommandNs::pir_load_rows(list_path, prog, out_path, &rows, &nrows, &seen, &nerr, &errs);
     if (rc != 0) return rc;
     printf("index: %s\n", out_path);
     if (nerr > 0) {
-        pir_print_errors(errs, nerr, seen);
+        ct_PkgCommandNs::pir_print_errors(errs, nerr, seen);
         free(errs);
         free(rows);
         return 1;
     }
-    pir_sort_rows(rows, nrows);
-    rc = pir_format_rows(rows, nrows, &buf, &off, prog, out_path);
+    ct_PkgCommandNs::pir_sort_rows(rows, nrows);
+    rc = ct_PkgCommandNs::pir_format_rows(rows, nrows, &buf, &off, prog, out_path);
     free(errs);
     free(rows);
     if (rc != 0) return rc;
-    rc = check ? pir_check_index(out_path, buf, off, nrows, prog)
-               : pir_write_index(out_path, buf, off, nrows, prog);
+    rc = check ? ct_PkgCommandNs::pir_check_index(out_path, buf, off, nrows, prog)
+               : ct_PkgCommandNs::pir_write_index(out_path, buf, off, nrows, prog);
     free(buf);
     return rc;
+}
 }
 
 /* `ct index refresh --packages <list> --out <index> [--check]` (PKG-18).
@@ -962,9 +992,9 @@ int pkg_index_refresh(int argc, char **argv, const char *prog, const char *versi
    `locked` is `--locked`: store presence and digest are then strict. */
 /* S1a-0 C2k: `roots`/`notes` are row-of-pointer tables (each entry an
    exact-size owned string), so a deep store or package path is not cut. */
-pub int ct_pkg_lock_roots(const char *prog, int locked, char ***roots, int *nroots,
-                          int *rootcap, char ***notes, int *nnotes, int *notecap);
-int ct_pkg_lock_roots(const char *prog, int locked, char ***roots, int *nroots,
+struct ct_PkgCommandNs;
+impl ct_PkgCommandNs {
+pub static int ct_pkg_lock_roots(const char *prog, int locked, char ***roots, int *nroots,
                       int *rootcap, char ***notes, int *nnotes, int *notecap)
 {
     FILE *f;
@@ -1150,9 +1180,11 @@ int ct_pkg_lock_roots(const char *prog, int locked, char ***roots, int *nroots,
     (void)prog;
     return 0;
 }
+}
 /* Only primitives cross the unit boundary (the same shape L2 uses for core.ct):
    the driver hands over its name and the version string, then dispatches. */
 pub int ct_pkg_get(int argc, char **argv, const char *prog, const char *version);
+/* ct-free: ffi -- pkg command/ABI entry kept free for the historical surface */
 int ct_pkg_get(int argc, char **argv, const char *prog, const char *version)
 {
     struct PkgInstall inst;
@@ -1168,6 +1200,7 @@ int ct_pkg_get(int argc, char **argv, const char *prog, const char *version)
 }
 
 pub int ct_pkg_install(int argc, char **argv, const char *prog, const char *version);
+/* ct-free: ffi -- pkg command/ABI entry kept free for the historical surface */
 int ct_pkg_install(int argc, char **argv, const char *prog, const char *version)
 {
     struct PkgInstall inst;
@@ -1181,6 +1214,7 @@ int ct_pkg_install(int argc, char **argv, const char *prog, const char *version)
 }
 
 pub int ct_pkg_update(int argc, char **argv, const char *prog, const char *version);
+/* ct-free: ffi -- pkg command/ABI entry kept free for the historical surface */
 int ct_pkg_update(int argc, char **argv, const char *prog, const char *version)
 {
     int ai;
@@ -1211,6 +1245,7 @@ int ct_pkg_update(int argc, char **argv, const char *prog, const char *version)
 }
 
 pub int ct_pkg_verify(int argc, char **argv, const char *prog, const char *version);
+/* ct-free: ffi -- pkg command/ABI entry kept free for the historical surface */
 int ct_pkg_verify(int argc, char **argv, const char *prog, const char *version)
 {
     int ai, strict = 0;
@@ -1246,6 +1281,7 @@ int ct_pkg_verify(int argc, char **argv, const char *prog, const char *version)
 }
 
 pub int ct_pkg_migrate(int argc, char **argv, const char *prog, const char *version);
+/* ct-free: ffi -- pkg command/ABI entry kept free for the historical surface */
 int ct_pkg_migrate(int argc, char **argv, const char *prog, const char *version)
 {
     struct PkgInstall inst;
@@ -1276,11 +1312,12 @@ int ct_pkg_migrate(int argc, char **argv, const char *prog, const char *version)
 }
 
 pub int ct_index_verify(int argc, char **argv, const char *prog, const char *version);
+/* ct-free: entry -- pkg command/ABI entry kept free for the historical surface */
 int ct_index_verify(int argc, char **argv, const char *prog, const char *version)
 {
     int rc;
 
-    rc = pkg_index_verify(argc, argv, prog, version);
+    rc = ct_PkgCommandNs::pkg_index_verify(argc, argv, prog, version);
     ct_PkgTextNs::pkgo_owned_free(&g_pkg);
     return rc;
 }
@@ -1288,11 +1325,12 @@ int ct_index_verify(int argc, char **argv, const char *prog, const char *version
 /* S1a-0 C2h: the refresh entry owns a command scope too (its line/row/message
    builders are `pkg_text_*`), so the wrapper frees them on every return. */
 pub int ct_index_refresh(int argc, char **argv, const char *prog, const char *version);
+/* ct-free: entry -- pkg command/ABI entry kept free for the historical surface */
 int ct_index_refresh(int argc, char **argv, const char *prog, const char *version)
 {
     int rc;
 
-    rc = pkg_index_refresh(argc, argv, prog, version);
+    rc = ct_PkgCommandNs::pkg_index_refresh(argc, argv, prog, version);
     ct_PkgTextNs::pkgo_owned_free(&g_pkg);
     return rc;
 }

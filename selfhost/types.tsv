@@ -534,6 +534,7 @@ pkg	ct_PkgGitNs	host
 pkg	ct_PkgLockNs	host
 pkg	ct_PkgTextBufNs	host
 pkg	ct_PkgTextNs	host
+pkg	ct_PkgCommandNs	host
 cli	Command	row
 cli	Driver	session
 cli	SourceScan	row

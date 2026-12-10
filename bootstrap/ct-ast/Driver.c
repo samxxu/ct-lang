@@ -552,6 +552,7 @@ struct pkg_ct_Fetched;
 struct pkg_ct_GitFetcher;
 struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
+struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct cli_DriverOps_vtbl {
@@ -990,7 +991,7 @@ static int ct_cli_Driver_cli_DriverOps_build(void *self, int argc, char * * argv
     if (want_help)     {
         return _self->m->__build_moduleops_vptr->build_main(_self->m, (argc - 1), (argv + 1));
     }
-    if (ct_pkg_ct_pkg_lock_roots(_self->version, locked, (&roots), (&nroots), (&rootcap), (&notes), (&nnotes), (&notecap)) != 0)     {
+    if (ct_pkg_ct_PkgCommandNs_ct_pkg_lock_roots(_self->version, locked, (&roots), (&nroots), (&rootcap), (&notes), (&nnotes), (&notecap)) != 0)     {
         return 1;
     }
     for (ai = 0; ai < nnotes; ai++)     {
