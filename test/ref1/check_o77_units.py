@@ -34,7 +34,7 @@ import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
 # Units already converted, one per red/green pair.
-LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText", "ExprPure", "Mem2Writes", "TypeChk", "ExprAdtCtor", "Stmt"]
+LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText", "ExprPure", "Mem2Writes", "TypeChk", "ExprAdtCtor", "Stmt", "ExprCallCheck"]
 
 UNIT_PATH = {
     "StmtControl": "grammar/StmtControl.h.ct",
@@ -69,6 +69,15 @@ UNIT_PATH = {
 # unit -> {old free function: (new method, owner, static) | None}
 # None means the helper is inlined away and must not survive as a function.
 UNITS = {
+    "ExprCallCheck": {
+        "expr_call_check_host": ("host", "ct_ExprCallCheckNs", True),
+        "arity_check": ("arity_check", "ct_ExprCallCheckNs", True),
+        "map_arity": ("map_arity", "ct_ExprCallCheckNs", True),
+        "argtype_mismatch": ("argtype_mismatch", "ct_ExprCallCheckNs", True),
+        "argtype_check": ("argtype_check", "ct_ExprCallCheckNs", True),
+        "argtype_check_static": ("argtype_check_static", "ct_ExprCallCheckNs", True),
+        "record_call": ("record_call", "ct_ExprCallCheckNs", True),
+    },
     "Stmt": {
         "agg_span_end": ("agg_span_end", "ct_StmtAggNs", True),
         "agg_lookahead_has_method": ("agg_lookahead_has_method", "ct_StmtAgg", False),
