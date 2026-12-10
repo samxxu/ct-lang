@@ -26,7 +26,7 @@
 | LANG-61 | 2026-12-18 ～ 12-24（provisional；owner DEV） | LANG-61 / [v1-PH-7](../phases/v1-PH-7/card.md) 指针型临时接收者 | 写 selfhost + `test/ast` | ✅ **已完成（2026-12-10 提前收口；未打 tag / 未 push）**：只放宽指针型临时接收者，值型仍拒；`E-LOWER-001` 文案/码不变；ABI/值接收者不变；E7-6 满足，REF-3c.6 可开窗 |
 | REF-3c.1 | **已交付 2026-12-10**（提前；原 provisional 12-25 ～ 2027-01-05） | REF-3c O7.1 解析支撑与边界 | 写 selfhost | 178 条 → 0（1,425 → 1,247）；6 个 ParseSupport + 5 个 ParseUnit + 5 个 ParseBoundary companion、`ct_PeEntry`；[落地记录](ref3c-o71-landing.md) |
 | REF-3c.2 | **已交付 2026-12-10**（提前；原 provisional 2027-01-06 ～ 01-15） | REF-3c O7.2 所有权与类型推断 | 写 selfhost | 137 条 → 0（1,247 → 1,110）；`ct_OwnPlanner` 宿主 + 11 companion、`ct_TypeInfer` 子对象 + 5 companion；[落地记录](ref3c-o72-landing.md) |
-| REF-3c.3 | 2027-01-18 ～ 01-29（provisional） | REF-3c O7.3 LIR 降级 | 写 selfhost | 236 条；递归面最大 |
+| REF-3c.3 | **已交付 2026-12-10**（提前；原 provisional 2027-01-18 ～ 01-29） | REF-3c O7.3 LIR 降级 | 写 selfhost | 236 条 → 0（1,110 → 874）；`LowerSession` 收 153 方法 + 6 静态，4 个递归 trait，10 个 `ct_` companion；[落地记录](ref3c-o73-landing.md) |
 | REF-3c.4 | 2027-02-01 ～ 02-09（provisional） | REF-3c O7.4 模块与 TIR | 写 selfhost | 116 条；`LModule`/`TModule` 默认不升 kind |
 | REF-3c.5 | 2027-02-10 ～ 02-23（provisional） | REF-3c O7.5 发射与发射边界 | 写 selfhost | 150 条；`ct_EmitBind`/`ct_EntryText`/`ct_EntryMap` |
 | REF-3c.6 | 2027-02-24 ～ 03-04（provisional；依赖 LANG-61 E7-6） | REF-3c O7.6 诊断、符号与源位置 | 写 selfhost | 134 条；`Symbols` 方法化（9 方法 + 14 inline + 6 private `ct_SymRows`、删 10 条 facade 例外、1,058 处调用点不改）；前置 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) |
