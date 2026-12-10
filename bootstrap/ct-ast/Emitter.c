@@ -320,7 +320,6 @@ struct semantics_ct_TypeInferNode;
 struct semantics_ct_TypeInferNodeExtra;
 struct semantics_ct_TypeInferQuery;
 struct semantics_ct_OwnHost;
-struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
 struct semantics_sb_live_row;
 struct semantics_sb_block_row;
@@ -331,6 +330,18 @@ struct Vec_semantics__sb__live__row;
 struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
+struct semantics_ct_OwnPlanner;
+struct semantics_ct_OwnRec;
+struct semantics_ct_OwnRows;
+struct semantics_ct_OwnRowsPush;
+struct semantics_ct_OwnSession;
+struct semantics_ct_OwnBlock;
+struct semantics_ct_OwnText;
+struct semantics_ct_OwnType;
+struct semantics_ct_OwnDecl;
+struct semantics_ct_OwnRet;
+struct semantics_ct_OwnFind;
+struct semantics_ct_OwnClass;
 struct emit_EmitterTry;
 struct program_AbiPlan;
 struct program_AbiMethod;
@@ -958,7 +969,7 @@ void ct_emit_ct_emit_bind(void * arena, void * sym, void * ty, void * lex, const
     emit_g_emit.view.user_trim = 0;
     ct_emit_Emitter_own_host_init((&emit_g_emit));
     ct_emit_Emitter_writers_init((&emit_g_emit));
-    ct_semantics_sb_clear(ct_emit_own_host());
+    ct_semantics_ct_OwnSession_sb_clear(ct_emit_own_host());
 }
 /* selfhost/ct-ast/emit/Emitter.h.ct:1485 */
 void ct_emit_ct_emit_bind_tables(void * units, int * nunits, void * maps, int * nmaps, void * calls, int * ncalls, int * build_mode, int * line_mode, int * runtime_checks, int * abi_mode, int * abi_root, int * abi_exports, int * abi_n) {

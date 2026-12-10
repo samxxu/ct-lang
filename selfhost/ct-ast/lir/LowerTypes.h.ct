@@ -1179,44 +1179,44 @@ pub int lw_ret_unsafe_place(struct LowerSession *w, int te)
     struct ct_texpr *t;
 
     if (lw_container_body(w))
-        return semantics::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
+        return semantics::ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
     if (te <= 0 || te > tir::tmod_pools(w->cursor.m)->nexprs)
-        return semantics::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
+        return semantics::ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
     t = &tir::tmod_pools(w->cursor.m)->exprs[te - 1];
     if (t->kind == TK_CAST && t->nkids >= 1)
-        return semantics::own_ret_place_decide(OwnPlaceKind.OWN_PK_CAST(),
+        return semantics::ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_CAST(),
                                     lw_ret_unsafe_place(w, t->kids[0]), 0);
     /* LANG-36 F4: a conditional / comma return supplies one of its operands.
        The shared table ORs the two arm facts; every place arm is unsafe. */
     if (t->kind == TK_TERNARY) {
         if (t->nkids < 3)
-            return semantics::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
-        return semantics::own_ret_place_decide(
+            return semantics::ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
+        return semantics::ct_OwnClass::own_ret_place_decide(
             OwnPlaceKind.OWN_PK_TERN(),
             lw_tir_rhs_place(w, &tir::tmod_pools(w->cursor.m)->exprs[t->kids[1] - 1]),
             lw_tir_rhs_place(w, &tir::tmod_pools(w->cursor.m)->exprs[t->kids[2] - 1]));
     }
     if (t->kind == TK_BINARY && t->op == LB_COMMA && t->nkids >= 2)
-        return semantics::own_ret_place_decide(
+        return semantics::ct_OwnClass::own_ret_place_decide(
             OwnPlaceKind.OWN_PK_COMMA(),
             lw_tir_rhs_place(w, &tir::tmod_pools(w->cursor.m)->exprs[t->kids[t->nkids - 1] - 1]),
             0);
     switch (t->kind) {
         case TK_NAME_LOCAL:
             if (lw_internal_name(t->text))
-                return semantics::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNTRACKED(), 0, 0);
+                return semantics::ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNTRACKED(), 0, 0);
             if (t->target_a > 0 && t->target_a <= tir::tmod_body(w->cursor.m)->nvars) {
                 struct ct_tvar *v = &tir::tmod_body(w->cursor.m)->vars[t->target_a - 1];
                 if (v->is_param || v->is_static || v->decl != 0)
-                    return semantics::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNSAFE(), 0, 0);
+                    return semantics::ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNSAFE(), 0, 0);
             }
-            return semantics::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_MOVE(), 0, 0);
+            return semantics::ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_MOVE(), 0, 0);
         case TK_NAME_GLOBAL:
         case TK_FIELD:
         case TK_INDEX:
         case TK_DEREF:
-            return semantics::own_ret_place_decide(OwnPlaceKind.OWN_PK_PLACE(), 0, 0);
+            return semantics::ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_PLACE(), 0, 0);
         default:
-            return semantics::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
+            return semantics::ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
     }
 }

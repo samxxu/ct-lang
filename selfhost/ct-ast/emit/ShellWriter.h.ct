@@ -1307,7 +1307,7 @@ impl ShellCellOps for ShellWriter {
             fprintf(self->ctx->host->env.out, "    *(%s) = *(%s);\n", dst, src);
             return 0;
         }
-        base = semantics::base_type_text(b);
+        base = semantics::ct_OwnType::base_type_text(b);
         if (!base) return 0;
         if (strcmp(base, "String") == 0 || strcmp(base, "U16String") == 0) {
             fprintf(self->ctx->host->env.out, "    *(%s) = *(%s);\n", dst, src);
@@ -1380,7 +1380,7 @@ impl ShellCellOps for ShellWriter {
         if (!self->Box_type_owns(ctype, depth) || depth > 16) return 0;
         b = ctype;
         if (strncmp(b, "struct ", 7) == 0) b += 7;
-        base = semantics::base_type_text(b);
+        base = semantics::ct_OwnType::base_type_text(b);
         if (!base) return 0;
         if (strcmp(base, "String") == 0 || strcmp(base, "U16String") == 0) {
             fprintf(self->ctx->host->env.out, "    ct_%s_Drop_drop(%s);\n", base, expr);
@@ -1458,7 +1458,7 @@ impl ShellCellOps for ShellWriter {
         if (strncmp(b, "struct ", 7) == 0) b += 7;
         else if (strncmp(b, "union ", 6) == 0) return 0;
         else if (strncmp(b, "enum ", 5) == 0) return 0;
-        base = semantics::base_type_text(b);
+        base = semantics::ct_OwnType::base_type_text(b);
         if (!base) return 0;
         if (strcmp(base, "String") == 0 || strcmp(base, "U16String") == 0) return 1;
         if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
@@ -1502,7 +1502,7 @@ impl ShellCellOps for ShellWriter {
         if (symbols::ct_is_container_type(ctype)) return 1;
         struct AdtTable *w11_adt_472 = symbols::sym_adt(self->ctx->host->env.sym);
         ai = w11_adt_472->adt_from_type(ctype);
-        if (ai >= 0) return semantics::adt_owns(own_host(), ai, depth);
+        if (ai >= 0) return semantics::ct_OwnRec::adt_owns(own_host(), ai, depth);
         base = ctype;
         if (strncmp(base, "struct ", 7) == 0) base += 7;
         if (inst_is_builtin_Box(self->ctx->host->env.sym, base)) return 1;
@@ -1552,7 +1552,7 @@ impl ShellCellOps for ShellWriter {
         {
         struct AdtTable *w11_adt_478 = symbols::sym_adt(self->ctx->host->env.sym);
             int adi = w11_adt_478->adt_from_type(elem);
-            if (adi >= 0) return semantics::adt_owns(own_host(), adi, 0);
+            if (adi >= 0) return semantics::ct_OwnRec::adt_owns(own_host(), adi, 0);
         }
         if (strncmp(elem, "struct ", 7) != 0) return 0;
         /* S1a-0 C2p-8: a view of the element spelling plus one interned prefix,
@@ -1624,7 +1624,7 @@ impl ShellCellOps for ShellWriter {
 
         if (!ctype || !ctype[0] || depth > 16) return 0;
         if (strchr(ctype, '*')) return 0;
-        pfx = semantics::sb_life_prefix_text(own_host(), ctype);
+        pfx = semantics::ct_OwnText::sb_life_prefix_text(own_host(), ctype);
         if (pfx) {
             if (!retain && (strncmp(pfx, "Vec_", 4) == 0 || strncmp(pfx, "Map_", 4) == 0))
                 fprintf(self->ctx->host->env.out, "    if ((%s)->h != 0) (void)%s_release(%s);\n",
@@ -1980,12 +1980,12 @@ impl ShellGlueOps for ShellWriter {
             cname = ct_export_join(iname, (*self->ctx->host->env.arena->node(m)).text2, suf);
         }
         if (!cname) return self->wfail("out of memory");
-        if (!semantics::sb_begin(own_host(), (*self->ctx->host->env.arena->node(m)).text2, iname))
+        if (!semantics::ct_OwnSession::sb_begin(own_host(), (*self->ctx->host->env.arena->node(m)).text2, iname))
             return self->wfail("out of memory");
         /* Phase 44: a postfix `?` in the body propagates the (instance-bound)
            return type of the method. */
         {
-            const char *sub = semantics::emit_gsub_type_text(own_host(), mret);
+            const char *sub = semantics::ct_OwnText::emit_gsub_type_text(own_host(), mret);
             self->ctx->host->fails.cur_ret = sub ? sub : source::ct_intern(mret);
             if (!self->ctx->host->fails.cur_ret) return self->wfail("out of memory");
         }
@@ -2047,9 +2047,9 @@ impl ShellGlueOps for ShellWriter {
         }
         /* SH-102: a by-value `String` / `U16String` parameter owns its reference
            for the body; the same list is released before the closing brace. */
-        semantics::sb_push_params(own_host(), (*self->ctx->host->env.arena->node(m)).a, 0,
+        semantics::ct_OwnDecl::sb_push_params(own_host(), (*self->ctx->host->env.arena->node(m)).a, 0,
                                   (statik && self->ctx->host->gen.ginst[0]) ? 1 : 0);
-        semantics::sb_retain_params(own_host(), 1);
+        semantics::ct_OwnDecl::sb_retain_params(own_host(), 1);
         symbols::sym_ctx(self->ctx->host->env.sym)->self_mode = statik ? 0 : 1;
         body = (*self->ctx->host->env.arena->node(m)).b;
         for (k = (*self->ctx->host->env.arena->node(m)).a; k > 0; k = (*self->ctx->host->env.arena->node(k)).next)

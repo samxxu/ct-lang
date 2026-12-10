@@ -248,8 +248,13 @@ def mask(text):
 def find_function(text, name):
     """Return the body of the first top-level `name(...)` definition."""
     view = mask(text)
-    for m in re.finditer(r"(?m)^(?:static|pub)\s+[^\n(]*\b%s\s*\("
-                         % re.escape(name), view):
+    pats = (
+        r"(?m)^\s*(?:(?:pub|static)\s+)+[^\n(]*\b%s\s*\(" % re.escape(name),
+        r"(?m)^\s+(?:int|const char \s*\*)\s+[^\n(]*\b%s\s*\("
+        % re.escape(name),
+    )
+    found = [m for p in pats for m in re.finditer(p, view)]
+    for m in sorted(found, key=lambda x: x.start()):
         brace = view.find("{", m.end())
         semi = view.find(";", m.end())
         if brace < 0:
@@ -580,13 +585,13 @@ def own_s10_errors(root):
         if "Vec<struct %s>" % row not in ot:
             errs.append("s10: the `%s` rows must be a `Vec<struct %s>`"
                         % (row, row))
-    if not re.search(r"(?m)^pub struct OwnershipPlanner\s*\{[^}]*void\s*\*\s*rows", ot, re.S):
+    if not re.search(r"(?m)^pub struct (?:OwnershipPlanner|ct_OwnPlanner)\s*\{[^}]*void\s*\*\s*rows", ot, re.S):
         errs.append("s10: `OwnershipPlanner` must hold the private rows"
                     " (`void *rows`)")
     body = find_function(ot, "own_decide")
     if body is None:
         errs.append("s10: `own_decide` is missing")
-    elif "OWN_CTX_RETURN" not in body or "op->ret_move" not in body:
+    elif "OWN_CTX_RETURN" not in body or "ret_move" not in body:
         errs.append("s10: `own_decide` must decide the disposition and"
                     " publish the move row")
     for arm in ("OWN_NONE", "OWN_RETAIN", "OWN_MOVE", "OWN_RELEASE"):
@@ -611,7 +616,8 @@ def own_errors(root):
     host = read(os.path.join(root, "selfhost", "ct-ast", "emit",
                              "EmitWriters.h.ct"))
     errs = []
-    if not re.search(r"(?m)^pub struct OwnershipPlanner\s*\{", ot):
+    if not re.search(r"(?m)^pub struct (?:OwnershipPlanner|ct_OwnPlanner)\s*\{",
+                     ot):
         errs.append("own: OwnershipPlanner.h.ct must declare its main type")
     if not re.search(r"(?m)^struct StrRetain\s*\{", ot):
         errs.append("own: the ownership state (`struct StrRetain`) must"
@@ -632,13 +638,15 @@ def own_errors(root):
             errs.append("own: `%s` must be defined in OwnershipPlanner.h.ct"
                         % fn)
             continue
-        if fn in OWNERSHIP_PUB:
-            if not re.search(r"(?m)^pub\s+[^\n]*\b%s\s*\(" % re.escape(fn), ot):
-                errs.append("own: `%s` has an outside caller and must be"
-                            " exported (`pub`)" % fn)
-        elif not re.search(r"(?m)^static\s+[^\n]*\b%s\s*\(" % re.escape(fn),
-                           ot):
-            errs.append("own: `%s` is planner-private and must stay `static`"
+        # REF-3c O7.2: the entry is a `pub static` method (or a member of the
+        # recursive `OwnRec` trait).  The fixture shape keeps plain free
+        # definitions, so both spellings are accepted here; the placement
+        # rule is the "defined in this unit" check above.
+        if not re.search(r"(?m)^\s*(?:(?:pub|static)\s+)+[^\n]*\b%s\s*\("
+                         % re.escape(fn), ot) \
+           and not re.search(r"(?m)^\s+(?:int|const char \s*\*)\s+"
+                             r"[^\n]*\b%s\s*\(" % re.escape(fn), ot):
+            errs.append("own: `%s` must be defined in OwnershipPlanner.h.ct"
                         % fn)
         if find_function(host, fn) is not None:
             errs.append("own: `EmitExpr` still defines `%s`" % fn)

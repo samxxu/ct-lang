@@ -1478,7 +1478,7 @@ void ct_emit_bind(void *arena, void *sym, void *ty, void *lex,
     g_emit.view.user_trim = 0;
     (&g_emit)->own_host_init();
     (&g_emit)->writers_init();
-    semantics::sb_clear(own_host());
+    semantics::ct_OwnSession::sb_clear(own_host());
 }
 
 pub void ct_emit_bind_tables(void *units, int *nunits, void *maps, int *nmaps, void *calls, int *ncalls, int *build_mode, int *line_mode, int *runtime_checks, int *abi_mode, int *abi_root, int *abi_exports, int *abi_n);

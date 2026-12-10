@@ -247,7 +247,6 @@ struct semantics_ct_TypeInferNode;
 struct semantics_ct_TypeInferNodeExtra;
 struct semantics_ct_TypeInferQuery;
 struct semantics_ct_OwnHost;
-struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
 struct semantics_sb_live_row;
 struct semantics_sb_block_row;
@@ -258,6 +257,18 @@ struct Vec_semantics__sb__live__row;
 struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
+struct semantics_ct_OwnPlanner;
+struct semantics_ct_OwnRec;
+struct semantics_ct_OwnRows;
+struct semantics_ct_OwnRowsPush;
+struct semantics_ct_OwnSession;
+struct semantics_ct_OwnBlock;
+struct semantics_ct_OwnText;
+struct semantics_ct_OwnType;
+struct semantics_ct_OwnDecl;
+struct semantics_ct_OwnRet;
+struct semantics_ct_OwnFind;
+struct semantics_ct_OwnClass;
 struct emit_EmitterTry;
 struct program_AbiPlan;
 struct program_AbiMethod;
@@ -1813,7 +1824,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
             return 0;
         }
     }
-    base = ct_semantics_base_type_text(b);
+    base = ct_semantics_ct_OwnType_base_type_text(b);
     if ((!base))     {
         return 0;
     }
@@ -1885,7 +1896,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     if (strncmp(b, "struct ", 7) == 0)     {
         b += 7;
     }
-    base = ct_semantics_base_type_text(b);
+    base = ct_semantics_ct_OwnType_base_type_text(b);
     if ((!base))     {
         return 0;
     }
@@ -1977,7 +1988,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
             }
         }
     }
-    base = ct_semantics_base_type_text(b);
+    base = ct_semantics_ct_OwnType_base_type_text(b);
     if ((!base))     {
         return 0;
     }
@@ -2041,7 +2052,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     struct symbols_AdtTable * w11_adt_472 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
     ai = w11_adt_472->__symbols_structops_vptr->adt_from_type(w11_adt_472, ctype);
     if (ai >= 0)     {
-        return ct_semantics_adt_owns(ct_emit_own_host(), ai, depth);
+        return ct_semantics_ct_OwnRec_adt_owns(ct_emit_own_host(), ai, depth);
     }
     base = ctype;
     if (strncmp(base, "struct ", 7) == 0)     {
@@ -2117,7 +2128,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         struct symbols_AdtTable * w11_adt_478 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
         int adi = w11_adt_478->__symbols_structops_vptr->adt_from_type(w11_adt_478, elem);
         if (adi >= 0)         {
-            return ct_semantics_adt_owns(ct_emit_own_host(), adi, 0);
+            return ct_semantics_ct_OwnRec_adt_owns(ct_emit_own_host(), adi, 0);
         }
     }
     if (strncmp(elem, "struct ", 7) != 0)     {
@@ -2206,7 +2217,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     if (strchr(ctype, '*'))     {
         return 0;
     }
-    pfx = ct_semantics_sb_life_prefix_text(ct_emit_own_host(), ctype);
+    pfx = ct_semantics_ct_OwnText_sb_life_prefix_text(ct_emit_own_host(), ctype);
     if (pfx)     {
         if (((!retain) && ((strncmp(pfx, "Vec_", 4) == 0) || (strncmp(pfx, "Map_", 4) == 0))))         {
             fprintf(_self->ctx->host->env.out, "    if ((%s)->h != 0) (void)%s_release(%s);\n", expr, ct_emit_ct_export_name(pfx), expr);
@@ -2648,11 +2659,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     if ((!cname))     {
         return _self->__emit_shellwriterops_vptr->wfail(_self, "out of memory");
     }
-    if ((!ct_semantics_sb_begin(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, iname)))     {
+    if ((!ct_semantics_ct_OwnSession_sb_begin(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, iname)))     {
         return _self->__emit_shellwriterops_vptr->wfail(_self, "out of memory");
     }
     {
-        const char * sub = ct_semantics_emit_gsub_type_text(ct_emit_own_host(), mret);
+        const char * sub = ct_semantics_ct_OwnText_emit_gsub_type_text(ct_emit_own_host(), mret);
         _self->ctx->host->fails.cur_ret = (sub ? sub : ct_source_ct_intern(mret));
         if ((!_self->ctx->host->fails.cur_ret))         {
             return _self->__emit_shellwriterops_vptr->wfail(_self, "out of memory");
@@ -2726,8 +2737,8 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         one = ct_source_ct_scratch_fmt("struct %s", iname);
         fprintf(_self->ctx->host->env.out, "    %s *_self = self;\n", one);
     }
-    ct_semantics_sb_push_params(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a, 0, ((statik && _self->ctx->host->gen.ginst[0]) ? 1 : 0));
-    ct_semantics_sb_retain_params(ct_emit_own_host(), 1);
+    ct_semantics_ct_OwnDecl_sb_push_params(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a, 0, ((statik && _self->ctx->host->gen.ginst[0]) ? 1 : 0));
+    ct_semantics_ct_OwnDecl_sb_retain_params(ct_emit_own_host(), 1);
     ct_symbols_sym_ctx(_self->ctx->host->env.sym)->self_mode = (statik ? 0 : 1);
     body = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).b;
     for (k = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a; k > 0; k = (*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).next)     {

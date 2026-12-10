@@ -127,7 +127,9 @@ def main():
     # The enum and the decision are module exports, so the adapters can reach them.
     toml = open(os.path.join(CT, "semantics", "module.toml"),
                 encoding="utf-8", errors="replace").read()
-    for key in ("OwnPlaceKind", "own_ret_place_decide"):
+    # REF-3c O7.2: the decision is a `ct_OwnClass` static method; the export
+    # face is the type (its methods reach the adapters), not a bare function.
+    for key in ("OwnPlaceKind", "ct_OwnClass"):
         if key not in toml:
             fails.append("semantics/module.toml does not export %s" % key)
 

@@ -118,7 +118,7 @@ INTERNF_RX = re.compile(r"\bct_internf\s*\(")
 def find_def(text, name):
     """Line number of the first file-scope definition of `name`, or -1."""
     for i, line in enumerate(text.splitlines()):
-        if re.match(r"^(?:pub\s+)?(?:static\s+)?[^;=]*\b%s\s*\("
+        if re.match(r"^\s*(?:pub\s+)?(?:static\s+)?[^;=]*\b%s\s*\("
                     % re.escape(name), line):
             return i
     return -1
@@ -367,8 +367,8 @@ def emit_errors(root):
     if not re.search(r"(?m)^struct\s+StrRetain\s*\{", otext):
         errs.append("emit: `struct StrRetain` must be the planner's private"
                     " state")
-    if not re.search(r"(?m)^pub struct OwnershipPlanner\s*\{[^}]*void\s*"
-                     r"\*\s*rows", otext, re.S):
+    if not re.search(r"(?m)^pub struct (?:OwnershipPlanner|ct_OwnPlanner)"
+                     r"\s*\{[^}]*void\s*\*\s*rows", otext, re.S):
         errs.append("emit: `OwnershipPlanner` must hold the private row"
                     " state (`void *rows`)")
     for arr in ("name[256]", "type[256]", "own[256]", "adrop[256]",
@@ -386,10 +386,13 @@ def emit_errors(root):
             errs.append("emit: the `OwnDecision` arm `%s()` is missing" % arm)
     ofuncs = funcs(inv.parse_unit(root, OWNERSHIP))
     for name in SB_ENTRY:
-        defs = [f for f in ofuncs.get(name, []) if f["kind"] == "free"]
+        # REF-3c O7.2: the entry is a companion method now; the fixture shape
+        # keeps the free spelling, so both kinds count.
+        defs = [f for f in ofuncs.get(name, [])
+                if f["kind"] in ("free", "method")]
         if len(defs) != 1:
-            errs.append("emit: `%s` must have exactly one file-scope"
-                        " definition in OwnershipPlanner.h.ct, found %d"
+            errs.append("emit: `%s` must have exactly one definition"
+                        " in OwnershipPlanner.h.ct, found %d"
                         % (name, len(defs)))
         elif not STATE_RX.search(defs[0]["body"]):
             errs.append("emit: `%s` must be the narrow entry over the"
@@ -398,10 +401,13 @@ def emit_errors(root):
         errs.append("emit: `EmitExpr` still names `g_sb`; it must read /"
                     " write the state through the planner's narrow entry")
     for name in SB_BLOCK_ENTRY:
-        defs = [f for f in ofuncs.get(name, []) if f["kind"] == "free"]
+        # REF-3c O7.2: the entry is a companion method now; the fixture shape
+        # keeps the free spelling, so both kinds count.
+        defs = [f for f in ofuncs.get(name, [])
+                if f["kind"] in ("free", "method")]
         if len(defs) != 1:
-            errs.append("emit: `%s` must have exactly one file-scope"
-                        " definition in OwnershipPlanner.h.ct, found %d"
+            errs.append("emit: `%s` must have exactly one definition"
+                        " in OwnershipPlanner.h.ct, found %d"
                         % (name, len(defs)))
         elif not STATE_RX.search(defs[0]["body"]):
             errs.append("emit: `%s` must be the narrow entry over the"

@@ -226,7 +226,6 @@ struct semantics_ct_TypeInferNode;
 struct semantics_ct_TypeInferNodeExtra;
 struct semantics_ct_TypeInferQuery;
 struct semantics_ct_OwnHost;
-struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
 struct semantics_sb_live_row;
 struct semantics_sb_block_row;
@@ -237,6 +236,18 @@ struct Vec_semantics__sb__live__row;
 struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
+struct semantics_ct_OwnPlanner;
+struct semantics_ct_OwnRec;
+struct semantics_ct_OwnRows;
+struct semantics_ct_OwnRowsPush;
+struct semantics_ct_OwnSession;
+struct semantics_ct_OwnBlock;
+struct semantics_ct_OwnText;
+struct semantics_ct_OwnType;
+struct semantics_ct_OwnDecl;
+struct semantics_ct_OwnRet;
+struct semantics_ct_OwnFind;
+struct semantics_ct_OwnClass;
 struct emit_EmitterTry;
 struct program_AbiPlan;
 struct program_AbiMethod;
@@ -1339,7 +1350,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclTypeOps_emit_adt_
             fprintf(_self->ctx->host->env.out, "typedef char _ct_sassert%d[\n    (sizeof(struct %s) >= offsetof(struct %s, u) + sizeof(((struct %s *)0)->u)) ? 1 : -1] __attribute__((unused));"" /* %s: the payload must fit */\n", sassert_n++, tag, tag, tag, tag);
         }
     }
-    if (ct_semantics_adt_owns(ct_emit_own_host(), adi, 0))     {
+    if (ct_semantics_ct_OwnRec_adt_owns(ct_emit_own_host(), adi, 0))     {
         int link = ((adts[adi].is_pub && (_self->ctx->plan->__lir_lmoduleplanops_vptr->shell_u(_self->ctx->plan) >= 0)) ? 0 : 1);
         fputs((link ? "static " : ""), _self->ctx->host->env.out);
         fprintf(_self->ctx->host->env.out, "struct %s %s_retain(struct %s *);\n", tag, ct_emit_ct_export_name(tag), tag);
@@ -1792,11 +1803,11 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
             }
             fputs(") {\n", _self->ctx->host->env.out);
             fprintf(_self->ctx->host->env.out, "    %s *_self = self;\n", sname);
-            if ((!ct_semantics_sb_begin(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, sname)))             {
+            if ((!ct_semantics_ct_OwnSession_sb_begin(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, sname)))             {
                 return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory");
             }
-            ct_semantics_sb_push_params(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a, 0, 0);
-            ct_semantics_sb_retain_params(ct_emit_own_host(), 1);
+            ct_semantics_ct_OwnDecl_sb_push_params(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a, 0, 0);
+            ct_semantics_ct_OwnDecl_sb_retain_params(ct_emit_own_host(), 1);
             ct_symbols_sym_ctx(_self->ctx->host->env.sym)->self_mode = 1;
             _self->ctx->host->fails.cur_ret = ct_source_ct_intern(mret);
             if ((!_self->ctx->host->fails.cur_ret))             {
@@ -2005,11 +2016,11 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
             if ((!is_static))             {
                 fprintf(_self->ctx->host->env.out, "    %s *_self = self;\n", sname);
             }
-            if ((!ct_semantics_sb_begin(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, sname)))             {
+            if ((!ct_semantics_ct_OwnSession_sb_begin(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, sname)))             {
                 return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory");
             }
-            ct_semantics_sb_push_params(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a, 0, 0);
-            ct_semantics_sb_retain_params(ct_emit_own_host(), 1);
+            ct_semantics_ct_OwnDecl_sb_push_params(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a, 0, 0);
+            ct_semantics_ct_OwnDecl_sb_retain_params(ct_emit_own_host(), 1);
             ct_symbols_sym_ctx(_self->ctx->host->env.sym)->self_mode = (is_static ? 0 : 1);
             _self->ctx->host->fails.cur_ret = ct_source_ct_intern(mret);
             if ((!_self->ctx->host->fails.cur_ret))             {
@@ -2222,7 +2233,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                 size_t bl;
                 int ci;
                 if (strchr(ft, '<'))                 {
-                    const char * sub = ct_semantics_sb_norm_text(ct_emit_own_host(), ft);
+                    const char * sub = ct_semantics_ct_OwnText_sb_norm_text(ct_emit_own_host(), ft);
                     if (sub)                     {
                         ft = sub;
                     }
@@ -2288,7 +2299,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                     int nadt2;
                     struct symbols_AdtTable * _ct_tmp155 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
                     adts2 = _ct_tmp155->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp155->regs->adt, (&nadt2));
-                    if ((((((ai2 >= 0) && adts2) && (ai2 < nadt2)) && (!adts2[ai2].is_template)) && ct_semantics_adt_owns(ct_emit_own_host(), ai2, 0)))                     {
+                    if ((((((ai2 >= 0) && adts2) && (ai2 < nadt2)) && (!adts2[ai2].is_template)) && ct_semantics_ct_OwnRec_adt_owns(ct_emit_own_host(), ai2, 0)))                     {
                         fprintf(_self->ctx->host->env.out, "    %s(&_self->%s);\n", ct_emit_ct_export_join(adts2[ai2].full, "release", ""), w11_adt_550->__symbols_structops_vptr->struct_field_at(w11_adt_550, si, fi)->name);
                         used = 1;
                     }
@@ -2903,9 +2914,9 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_sb_end_bo
         r = 0;
     }
     else     {
-        r = ct_semantics_sb_release_from(ct_emit_own_host(), 0, (-1), ind);
+        r = ct_semantics_ct_OwnDecl_sb_release_from(ct_emit_own_host(), 0, (-1), ind);
     }
-    ct_semantics_sb_reset(ct_emit_own_host());
+    ct_semantics_ct_OwnSession_sb_reset(ct_emit_own_host());
     return r;
 }
 
@@ -3101,11 +3112,11 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclEmitOps_emit_defa
     }
     fputs(") {\n", _self->ctx->host->env.out);
     fprintf(_self->ctx->host->env.out, "    %s *_self = self;\n", stype);
-    if ((!ct_semantics_sb_begin(ct_emit_own_host(), sig->name, stype)))     {
+    if ((!ct_semantics_ct_OwnSession_sb_begin(ct_emit_own_host(), sig->name, stype)))     {
         return _self->ctx->host->__emit_emitops_vptr->fail(_self->ctx->host, "out of memory");
     }
-    ct_semantics_sb_push_params(ct_emit_own_host(), sig->pnode, 1, 0);
-    ct_semantics_sb_retain_params(ct_emit_own_host(), 1);
+    ct_semantics_ct_OwnDecl_sb_push_params(ct_emit_own_host(), sig->pnode, 1, 0);
+    ct_semantics_ct_OwnDecl_sb_retain_params(ct_emit_own_host(), 1);
     ct_symbols_sym_ctx(_self->ctx->host->env.sym)->self_mode = 1;
     ai = 0;
     for (p = sig->pnode; p >= 0; p = (*ct_ast_Arena_node(_self->ctx->host->env.arena, p)).next)     {

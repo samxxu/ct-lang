@@ -150,7 +150,9 @@ def main():
     # through the `semantics::sb_*` / `own_decide` entries only.
     planner = os.path.join(SEM, "OwnershipPlanner.h.ct")
     pl_text = open(planner, encoding="utf-8").read() if os.path.isfile(planner) else ""
-    for name in ("namespace semantics", "pub struct OwnershipPlanner",
+    # REF-3c O7.2: `OwnershipPlanner` is the `ct_OwnPlanner` host object now;
+    # the decision entries are its methods (or `ct_OwnRec` forwarders).
+    for name in ("namespace semantics", "pub struct ct_OwnPlanner",
                  "pub struct ct_OwnHost", "sb_assign(", "own_decide(",
                  "own_move_index("):
         if name not in pl_text:
@@ -163,7 +165,8 @@ def main():
     emit_calls = 0
     for f in tree_files():
         text = open(f, encoding="utf-8", errors="replace").read()
-        emit_calls += len(re.findall(r"\bsemantics::sb_[a-z_]+\(", text))
+        emit_calls += len(re.findall(
+            r"\bsemantics::(?:ct_Own[A-Za-z]+::)?sb_[a-z_]+\(", text))
     if emit_calls < 40:
         fails.append("only %d semantics::sb_* calls from the emitter (expected >= 40)"
                      % emit_calls)

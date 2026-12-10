@@ -1,5 +1,5 @@
 /*
- * OwnershipPlanner.h.ct - the owning-handle decisions (semantics slice)
+ * ct_OwnPlanner.h.ct - the owning-handle decisions (semantics slice)
  * (SH-126 B4, OO §5.4 / D0 step 4).
  *
  * `EmitExpr` used to carry the ownership bookkeeping inline: the `StrRetain`
@@ -73,16 +73,6 @@ pub struct ct_OwnHost {
     int (*is_builtin_box)(const char *name);
 };
 
-/* The ownership planner is the stateful object: it holds the private row
-   tables (through a `void *`, so the generated header needs no `Vec`), the
-   emitter it was bound to, and the last decision. The narrow entry below
-   still presents the old `sb_*` names to the shell / decl / expr units. */
-pub struct OwnershipPlanner {
-    void *rows;              /* private `struct StrRetain *` */
-    struct ct_OwnHost *host; /* bound by `sb_begin` / `sb_clear` */
-    int decision;            /* the last `own_decide` tag */
-    int ret_move;            /* move row index from the RETURN decision */
-}
 
 /* A snapshot of the field-definition table, used to merge the two arms of an
    `if` (`defined_after = defined_before || (then_defined && else_defined)`). */
@@ -143,161 +133,7 @@ struct StrRetain {
 }
 
 static struct StrRetain g_own_rows;
-static struct OwnershipPlanner g_own;
 
-static struct OwnershipPlanner *own_obj(void)
-{
-    if (!g_own.rows) g_own.rows = &g_own_rows;
-    return &g_own;
-}
-
-static struct StrRetain *own_state(void)
-{
-    return (struct StrRetain *)own_obj()->rows;
-}
-
-pub struct OwnershipPlanner *own_planner(void)
-{
-    return own_obj();
-}
-
-static struct sb_live_row *sb_live_at(int i)
-{
-    struct StrRetain *st = own_state();
-    return st->live.at(i);
-}
-
-static struct sb_block_row *sb_block_at(int i)
-{
-    struct StrRetain *st = own_state();
-    return st->blocks.at(i);
-}
-
-static struct sb_field_row *sb_field_at(int i)
-{
-    struct StrRetain *st = own_state();
-    return st->fields.at(i);
-}
-
-static struct sb_local_row *sb_local_at(int i)
-{
-    struct StrRetain *st = own_state();
-    return st->locals.at(i);
-}
-
-static int sb_live_len(void)
-{
-    struct StrRetain *st = own_state();
-    return st->live.len();
-}
-
-static int sb_block_len(void)
-{
-    struct StrRetain *st = own_state();
-    return st->blocks.len();
-}
-
-static int sb_field_len(void)
-{
-    struct StrRetain *st = own_state();
-    return st->fields.len();
-}
-
-static int sb_local_len(void)
-{
-    struct StrRetain *st = own_state();
-    return st->locals.len();
-}
-
-static void sb_rows_clear(void)
-{
-    struct StrRetain *st = own_state();
-    st->live.clear();
-    st->locals.clear();
-    st->blocks.clear();
-}
-
-static void sb_fields_clear(void)
-{
-    struct StrRetain *st = own_state();
-    st->fields.clear();
-}
-
-static void sb_block_push_row(int blk, int lblk, int kind)
-{
-    struct StrRetain *st = own_state();
-    struct sb_block_row r;
-    r.blk = blk;
-    r.lblk = lblk;
-    r.kind = kind;
-    st->blocks.push(r);
-}
-
-static void sb_live_truncate(int n)
-{
-    struct StrRetain *st = own_state();
-    while (st->live.len() > n) st->live.pop();
-}
-
-static void sb_local_truncate(int n)
-{
-    struct StrRetain *st = own_state();
-    while (st->locals.len() > n) st->locals.pop();
-}
-
-static void sb_block_pop(void)
-{
-    struct StrRetain *st = own_state();
-    if (st->blocks.len() > 0) st->blocks.pop();
-}
-
-static void sb_field_truncate(int n)
-{
-    struct StrRetain *st = own_state();
-    while (st->fields.len() > n) st->fields.pop();
-}
-static void sb_field_push(const char *path, int owner, int depth, int maybe)
-{
-    struct sb_field_row r;
-    r.path = path;
-    r.owner = owner;
-    r.depth = depth;
-    r.maybe = maybe;
-    {
-        struct StrRetain *st = own_state();
-        st->fields.push(r);
-    }
-}
-
-static void sb_live_push(const char *name, const char *type, int own, int adrop)
-{
-    struct sb_live_row r;
-    r.name = name;
-    r.type = type;
-    r.own = own;
-    r.adrop = adrop;
-    {
-        struct StrRetain *st = own_state();
-        st->live.push(r);
-    }
-}
-
-static void sb_local_push(const char *name, const char *type)
-{
-    struct sb_local_row r;
-    r.name = name;
-    r.type = type;
-    r.param = 0;
-    r.is_static = 0;
-    {
-        struct StrRetain *st = own_state();
-        st->locals.push(r);
-    }
-}
-
-/* SH-126 B4 O3 / OO §5.4: the single ownership decision entry. The printer
-   asks `own_decide` once per disposition and consumes the enum; the decision
-   rules (including the container-view suppression) stay in this unit. */
 pub enum OwnDecision {
     OWN_NONE(),
     OWN_RETAIN(),
@@ -307,39 +143,18 @@ pub enum OwnDecision {
 
 #define OWN_CTX_RETURN 1
 
-/* R6-4a / D-047 §3.1: the single return-place decision table. The two
-   representations feed it through adapters that only classify: the AST
-   adapter `sb_ret_place_unsafe` and the LIR adapter `lw_ret_unsafe_place`.
-   Every "is this returned place unsafe?" branch lives in `own_ret_place_decide`
-   below; an adapter that returns a literal 0/1 has taken a decision back. */
+
 pub enum OwnPlaceKind {
-    OWN_PK_OTHER(),           /* not a tracked place: safe */
-    OWN_PK_CAST(),            /* decision = the cast operand */
-    OWN_PK_TERN(),            /* decision = either arm */
-    OWN_PK_COMMA(),           /* decision = the last operand */
-    OWN_PK_NAME_MOVE(),       /* a local that is the documented move: safe */
-    OWN_PK_NAME_UNTRACKED(),  /* not a tracked variable: safe */
-    OWN_PK_NAME_UNSAFE(),     /* parameter / static / global: unsafe */
-    OWN_PK_PLACE(),           /* member / arrow / deref / index: unsafe */
+    OWN_PK_OTHER(),           
+    OWN_PK_CAST(),            
+    OWN_PK_TERN(),            
+    OWN_PK_COMMA(),           
+    OWN_PK_NAME_MOVE(),       
+    OWN_PK_NAME_UNTRACKED(),  
+    OWN_PK_NAME_UNSAFE(),     
+    OWN_PK_PLACE(),           
 }
 
-pub int own_ret_place_decide(struct OwnPlaceKind k, int a, int b)
-{
-    match (k) {
-        OwnPlaceKind.OWN_PK_CAST() => { return a; }
-        OwnPlaceKind.OWN_PK_TERN() => { return a || b; }
-        OwnPlaceKind.OWN_PK_COMMA() => { return a; }
-        OwnPlaceKind.OWN_PK_NAME_MOVE() => { return 0; }
-        OwnPlaceKind.OWN_PK_NAME_UNTRACKED() => { return 0; }
-        OwnPlaceKind.OWN_PK_NAME_UNSAFE() => { return 1; }
-        OwnPlaceKind.OWN_PK_PLACE() => { return 1; }
-        OwnPlaceKind.OWN_PK_OTHER() => { return 0; }
-    }
-    return 0;
-}
-
-
-/* kind mirrors (a #define does not cross a unit). */
 #define B_COMMA   19
 #define N_ADDR    27
 #define N_ADTCTOR 81
@@ -370,7 +185,7 @@ pub int own_ret_place_decide(struct OwnPlaceKind k, int a, int b)
 #define N_VAR     10
 #define TEXT_LIMIT 65536
 
-/* exported / forward prototypes: a callee may be defined after its caller */
+
 static int sb_scalar_text(const char *t);
 static int sb_expr_is_zero(struct ct_OwnHost *self, int e);
 pub int sb_container_view(const char *method);
@@ -411,16 +226,310 @@ pub int adt_owns(struct ct_OwnHost *self, int adi, int depth);
 pub const char *base_type_text(const char *type);
 pub const char *emit_gsub_type_text(struct ct_OwnHost *self, const char *type);
 
-/* S10: the scalar-typedef vocabulary is one C data block. The predicate used
-   to spell twelve `n == <len> && strncmp(...)` tests out; the rows are the
-   single implementation, and the exact-length match keeps `int` from
-   accepting `integer`. */
+
 static const char *g_scalar_types[] = {
     "void", "char", "short", "int", "long", "float", "double",
     "bool", "unsigned", "signed", "size_t", "ssize_t", 0
 };
 
-static int sb_scalar_text(const char *t)
+static const char *g_life_prefixes[] = {
+    "Vec_", "Map_", "Option_", "Result_", 0
+};
+
+/* REF-3c O7.2: the ownership planner is the stateful host object.  It holds
+   the `ct_OwnHost *` it was bound to, the private row tables and the last
+   decision (the old `ct_OwnPlanner` row plus the singleton entry).  The
+   recursive decision cluster is a trait impl on it: Ct has no method forward
+   declaration, so a recursive method cannot call itself from an inherent impl.
+   `ct_OwnRec` forwards the old explicit-host spelling for every caller. */
+pub trait OwnRec {
+    int sb_expr_is_zero(struct ct_OwnHost *h, int e);
+    const char * sb_expr_type_text(struct ct_OwnHost *h, int n);
+    int sb_ret_place_unsafe(struct ct_OwnHost *h, int n);
+    int sb_rhs_fresh(struct ct_OwnHost *h, int n);
+    int sb_rhs_place(struct ct_OwnHost *h, int n);
+    int adt_owns(struct ct_OwnHost *h, int adi, int depth);
+    int adt_own_kind(struct ct_OwnHost *h, const char *type, int depth);
+}
+
+pub struct ct_OwnPlanner {
+    void *rows;              /* private `struct StrRetain *` */
+    struct ct_OwnHost *host; /* bound by `sb_begin` / `sb_clear` */
+    int decision;            /* the last `own_decide` tag */
+    int ret_move;            /* move row index from the RETURN decision */
+} use OwnRec;
+
+static struct ct_OwnPlanner g_own;
+
+impl ct_OwnPlanner {
+    pub static struct ct_OwnPlanner * get()
+    {
+        return &g_own;
+    }
+}
+
+pub struct ct_OwnRec {
+}
+
+pub struct ct_OwnRows {
+}
+
+pub struct ct_OwnRowsPush {
+}
+
+pub struct ct_OwnSession {
+}
+
+pub struct ct_OwnBlock {
+}
+
+pub struct ct_OwnText {
+}
+
+pub struct ct_OwnType {
+}
+
+pub struct ct_OwnDecl {
+}
+
+pub struct ct_OwnRet {
+}
+
+pub struct ct_OwnFind {
+}
+
+pub struct ct_OwnClass {
+}
+
+impl ct_OwnRows {
+    pub static struct ct_OwnPlanner * own_obj(void)
+{
+    if (!g_own.rows) g_own.rows = &g_own_rows;
+    return &g_own;
+}
+}
+
+impl ct_OwnRows {
+    pub static struct StrRetain * own_state(void)
+{
+    return (struct StrRetain *)ct_OwnRows::own_obj()->rows;
+}
+}
+
+impl ct_OwnRows {
+    pub static struct sb_live_row * sb_live_at(int i)
+{
+    struct StrRetain *st = ct_OwnRows::own_state();
+    return st->live.at(i);
+}
+}
+
+impl ct_OwnRows {
+    pub static struct sb_block_row * sb_block_at(int i)
+{
+    struct StrRetain *st = ct_OwnRows::own_state();
+    return st->blocks.at(i);
+}
+}
+
+impl ct_OwnRows {
+    pub static struct sb_field_row * sb_field_at(int i)
+{
+    struct StrRetain *st = ct_OwnRows::own_state();
+    return st->fields.at(i);
+}
+}
+
+impl ct_OwnRows {
+    pub static struct sb_local_row * sb_local_at(int i)
+{
+    struct StrRetain *st = ct_OwnRows::own_state();
+    return st->locals.at(i);
+}
+}
+
+impl ct_OwnRows {
+    pub static int sb_live_len(void)
+{
+    struct StrRetain *st = ct_OwnRows::own_state();
+    return st->live.len();
+}
+}
+
+impl ct_OwnRows {
+    pub static int sb_block_len(void)
+{
+    struct StrRetain *st = ct_OwnRows::own_state();
+    return st->blocks.len();
+}
+}
+
+impl ct_OwnRows {
+    pub static int sb_field_len(void)
+{
+    struct StrRetain *st = ct_OwnRows::own_state();
+    return st->fields.len();
+}
+}
+
+impl ct_OwnRows {
+    pub static int sb_local_len(void)
+{
+    struct StrRetain *st = ct_OwnRows::own_state();
+    return st->locals.len();
+}
+}
+
+impl ct_OwnRows {
+    pub static void sb_rows_clear(void)
+{
+    struct StrRetain *st = ct_OwnRows::own_state();
+    st->live.clear();
+    st->locals.clear();
+    st->blocks.clear();
+}
+}
+
+impl ct_OwnRows {
+    pub static void sb_fields_clear(void)
+{
+    struct StrRetain *st = ct_OwnRows::own_state();
+    st->fields.clear();
+}
+}
+
+impl ct_OwnRowsPush {
+    pub static void sb_block_push_row(int blk, int lblk, int kind)
+{
+    struct StrRetain *st = ct_OwnRows::own_state();
+    struct sb_block_row r;
+    r.blk = blk;
+    r.lblk = lblk;
+    r.kind = kind;
+    st->blocks.push(r);
+}
+}
+
+impl ct_OwnRowsPush {
+    pub static void sb_live_truncate(int n)
+{
+    struct StrRetain *st = ct_OwnRows::own_state();
+    while (st->live.len() > n) st->live.pop();
+}
+}
+
+impl ct_OwnRowsPush {
+    pub static void sb_local_truncate(int n)
+{
+    struct StrRetain *st = ct_OwnRows::own_state();
+    while (st->locals.len() > n) st->locals.pop();
+}
+}
+
+impl ct_OwnRowsPush {
+    pub static void sb_block_pop(void)
+{
+    struct StrRetain *st = ct_OwnRows::own_state();
+    if (st->blocks.len() > 0) st->blocks.pop();
+}
+}
+
+impl ct_OwnRowsPush {
+    pub static void sb_field_truncate(int n)
+{
+    struct StrRetain *st = ct_OwnRows::own_state();
+    while (st->fields.len() > n) st->fields.pop();
+}
+}
+
+impl ct_OwnRowsPush {
+    pub static void sb_field_push(const char *path, int owner, int depth, int maybe)
+{
+    struct sb_field_row r;
+    r.path = path;
+    r.owner = owner;
+    r.depth = depth;
+    r.maybe = maybe;
+    {
+        struct StrRetain *st = ct_OwnRows::own_state();
+        st->fields.push(r);
+    }
+}
+}
+
+impl ct_OwnRowsPush {
+    pub static void sb_live_push(const char *name, const char *type, int own, int adrop)
+{
+    struct sb_live_row r;
+    r.name = name;
+    r.type = type;
+    r.own = own;
+    r.adrop = adrop;
+    {
+        struct StrRetain *st = ct_OwnRows::own_state();
+        st->live.push(r);
+    }
+}
+}
+
+impl ct_OwnRowsPush {
+    pub static void sb_local_push(const char *name, const char *type)
+{
+    struct sb_local_row r;
+    r.name = name;
+    r.type = type;
+    r.param = 0;
+    r.is_static = 0;
+    {
+        struct StrRetain *st = ct_OwnRows::own_state();
+        st->locals.push(r);
+    }
+}
+}
+
+/* SH-126 B4 O3 / OO §5.4: the single ownership decision entry. The printer
+   asks `own_decide` once per disposition and consumes the enum; the decision
+   rules (including the container-view suppression) stay in this unit. */
+/* R6-4a / D-047 §3.1: the single return-place decision table. The two
+   representations feed it through adapters that only classify: the AST
+   adapter `sb_ret_place_unsafe` and the LIR adapter `lw_ret_unsafe_place`.
+   Every "is this returned place unsafe?" branch lives in `own_ret_place_decide`
+   below; an adapter that returns a literal 0/1 has taken a decision back. */
+/* not a tracked place: safe */
+/* decision = the cast operand */
+/* decision = either arm */
+/* decision = the last operand */
+/* a local that is the documented move: safe */
+/* not a tracked variable: safe */
+/* parameter / static / global: unsafe */
+/* member / arrow / deref / index: unsafe */
+
+impl ct_OwnClass {
+    pub static int own_ret_place_decide(struct OwnPlaceKind k, int a, int b)
+{
+    match (k) {
+        OwnPlaceKind.OWN_PK_CAST() => { return a; }
+        OwnPlaceKind.OWN_PK_TERN() => { return a || b; }
+        OwnPlaceKind.OWN_PK_COMMA() => { return a; }
+        OwnPlaceKind.OWN_PK_NAME_MOVE() => { return 0; }
+        OwnPlaceKind.OWN_PK_NAME_UNTRACKED() => { return 0; }
+        OwnPlaceKind.OWN_PK_NAME_UNSAFE() => { return 1; }
+        OwnPlaceKind.OWN_PK_PLACE() => { return 1; }
+        OwnPlaceKind.OWN_PK_OTHER() => { return 0; }
+    }
+    return 0;
+}
+}
+
+/* kind mirrors (a #define does not cross a unit). */
+/* exported / forward prototypes: a callee may be defined after its caller */
+/* S10: the scalar-typedef vocabulary is one C data block. The predicate used
+   to spell twelve `n == <len> && strncmp(...)` tests out; the rows are the
+   single implementation, and the exact-length match keeps `int` from
+   accepting `integer`. */
+
+impl ct_OwnText {
+    pub static int sb_scalar_text(const char *t)
 {
     const char *b;
     size_t n;
@@ -438,229 +547,37 @@ static int sb_scalar_text(const char *t)
             return 1;
     return 0;
 }
-pub int sb_begin(struct ct_OwnHost *self, const char *method, const char *recv)
-{
-    own_obj()->host = self;
-    own_state()->method = source::ct_intern(method ? method : "");
-    own_state()->recv = source::ct_intern(recv ? recv : "");
-    return own_state()->method && own_state()->recv;
-}
-pub void sb_clear(struct ct_OwnHost *self)
-{
-    own_obj()->host = self;
-    own_state()->method = "";
-    own_state()->recv = "";
-}
-pub void sb_reset(struct ct_OwnHost *self)
-{
-    (void)self;
-    sb_rows_clear();
-}
-/* The single decision entry. `ctx` names the disposition being decided; the
-   caller reads the returned `OwnDecision` tag and, for a move, the row index
-   through `own_move_index`. The body is the return decision `em_node_ret`
-   used to spell inline (SH-102 / LANG-36 / LANG-43/44); the container-view
-   suppression moved here with it. */
-pub int own_decide(struct OwnershipPlanner *op, int node, int ctx)
-{
-    struct ct_OwnHost *self = op->host;
-    int srk, smove, sretain;
-
-    op->decision = 0;
-    op->ret_move = -1;
-    if (!self) return 0;
-    if (ctx != OWN_CTX_RETURN) return 0;
-    srk = (sb_value_type_owns(self, (*self->cur_ret))
-           && sb_life_prefix_text(self, (*self->cur_ret))) ? 1 : 0;
-    smove = srk ? sb_ret_move(self, (*self->arena->node(node)).a) : -1;
-    if (smove >= 0 && !sb_live_at(smove)->own) smove = -1;
-    sretain = (srk && (*self->arena->node(node)).a >= 0 && smove < 0
-               && ((((*self->arena->node(node)).sflags & 2) != 0)
-                   || !sb_rhs_fresh(self, (*self->arena->node(node)).a)));
-    if (sretain && (sb_container_view("get")
-                    || sb_container_view("entry")
-                    || sb_container_view("pop")))
-        sretain = 0;
-    op->ret_move = smove;
-    op->decision = !srk ? 0 : (smove >= 0 ? 2 : (sretain ? 1 : 0));
-    return op->decision;
 }
 
-pub int own_move_index(struct OwnershipPlanner *op)
+impl ct_OwnSession {
+    pub static int sb_begin(struct ct_OwnHost *h, const char *method, const char *recv)
 {
-    return op->ret_move;
+    ct_OwnRows::own_obj()->host = h;
+    ct_OwnRows::own_state()->method = source::ct_intern(method ? method : "");
+    ct_OwnRows::own_state()->recv = source::ct_intern(recv ? recv : "");
+    return ct_OwnRows::own_state()->method && ct_OwnRows::own_state()->recv;
+}
 }
 
-/* SH-126 B4 O3: the narrow block / pending / row entry `EmitExpr` calls.
-   The state stays in this unit; the printer never names a `StrRetain` field. */
-/* The block / pending / row entry. Bodies are the ones `EmitExpr` carried
-   inline; only the receiver and the unit changed (SH-126 B4 O3, segment ①). */
-pub int sb_funcbody_take(struct ct_OwnHost *self)
+impl ct_OwnSession {
+    pub static void sb_clear(struct ct_OwnHost *h)
 {
-    int v;
-    (void)self;
-    v = own_state()->pending;
-    own_state()->pending = 0;
-    return v;
+    ct_OwnRows::own_obj()->host = h;
+    ct_OwnRows::own_state()->method = "";
+    ct_OwnRows::own_state()->recv = "";
 }
-pub int sb_branch_hold_take(struct ct_OwnHost *self)
-{
-    int v;
-    (void)self;
-    v = (own_state()->branch_hold == sb_block_len() + 1);
-    if (v) own_state()->branch_hold = 0;
-    return v;
 }
-pub int sb_mark_n(struct ct_OwnHost *self)
-{
-    (void)self;
-    return sb_live_len();
-}
-pub int sb_mark_ln(struct ct_OwnHost *self)
-{
-    (void)self;
-    return sb_local_len();
-}
-pub void sb_block_push_kind(struct ct_OwnHost *self, int save_sb, int save_l,
-                            int bk)
-{
-    (void)self;
-    sb_block_push_row(save_sb, save_l, bk);
-}
-pub void sb_block_push_pending(struct ct_OwnHost *self, int save_sb, int save_l)
-{
-    int bk = 0;
-    if (own_state()->loop_pending) { bk = 1; own_state()->loop_pending = 0; }
-    else if (own_state()->switch_pending) { bk = 2; own_state()->switch_pending = 0; }
-    sb_block_push_kind(self, save_sb, save_l, bk);
-}
-pub void sb_block_leave(struct ct_OwnHost *self, int save_sb, int save_l,
-                        int holdblk)
-{
-    sb_block_pop();
-    sb_live_truncate(save_sb);
-    sb_local_truncate(save_l);
-    if (holdblk) {
-        /* the if-arm keeps its marks (their depth stays inside the arm) for
-           `sb_field_if_merge`; only dead locals are dropped */
-        int i2, j2 = 0;
-        for (i2 = 0; i2 < sb_field_len(); i2++) {
-            if (sb_field_at(i2)->owner >= save_l && sb_field_at(i2)->owner >= 0) continue;
-            sb_field_at(j2)->path = sb_field_at(i2)->path;
-            sb_field_at(j2)->owner = sb_field_at(i2)->owner;
-            sb_field_at(j2)->depth = sb_field_at(i2)->depth;
-            sb_field_at(j2)->maybe = sb_field_at(i2)->maybe;
-            j2++;
-        }
-        sb_field_truncate(j2);
-    } else {
-        sb_field_merge(self, sb_block_len(), save_l);
-    }
-}
-pub void sb_block_leave_plain(struct ct_OwnHost *self, int save_sb, int save_l)
-{
-    sb_live_truncate(save_sb);
-    sb_local_truncate(save_l);
-    sb_block_pop();
-    sb_field_merge(self, sb_block_len(), save_l);
-}
-pub void sb_loop_pending(struct ct_OwnHost *self, int v)
-{
-    (void)self;
-    own_state()->loop_pending = v;
-}
-pub void sb_switch_pending(struct ct_OwnHost *self, int v)
-{
-    (void)self;
-    own_state()->switch_pending = v;
-}
-pub int sb_branch_hold_next(struct ct_OwnHost *self)
-{
-    (void)self;
-    own_state()->branch_hold = sb_block_len() + 1;
-    return own_state()->branch_hold;
-}
-pub void sb_branch_hold(struct ct_OwnHost *self, int v)
-{
-    (void)self;
-    own_state()->branch_hold = v;
-}
-pub int sb_method_begin(struct ct_OwnHost *self, const char *text)
-{
-    const char *m;
-    (void)self;
-    m = source::ct_intern(text ? text : "");
-    if (!m) return 0;
-    own_state()->method = m;
-    own_state()->recv = "";
-    own_state()->pending = 1;
-    return 1;
-}
-pub int sb_live_count(struct ct_OwnHost *self)
-{
-    (void)self;
-    return sb_live_len();
-}
-pub int sb_own_row(struct ct_OwnHost *self, int i)
-{
-    (void)self;
-    return sb_live_at(i)->own;
-}
-pub void sb_own_row_set(struct ct_OwnHost *self, int i, int v)
-{
-    (void)self;
-    sb_live_at(i)->own = v;
-}
-pub int sb_adrop_row(struct ct_OwnHost *self, int i)
-{
-    (void)self;
-    return sb_live_at(i)->adrop;
-}
-pub const char *sb_ltype_row(struct ct_OwnHost *self, int i)
-{
-    (void)self;
-    return sb_local_at(i)->type;
-}
-pub const char *adt_base_type_text(struct ct_OwnHost *self, const char *type)
-{
-    const char *t = sb_norm_text(self, type);
 
-    if (!t) return (const char *)0;
-    return base_type_text(t);
-}
-/* 1 when an ADT field / value of this spelling carries an owning leaf. */
-pub int adt_own_kind(struct ct_OwnHost *self, const char *type, int depth)
+impl ct_OwnSession {
+    pub static void sb_reset(struct ct_OwnHost *h)
 {
-    const char *base;
-    int ai;
-    if (!type || !type[0] || depth > 16) return 0;
-    if (strchr(type, '*') || strchr(type, '[')) return 0;
-    if (symbols::ct_is_string_value_type(type)) return 1;
-    base = adt_base_type_text(self, type);
-    if (base && (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0)) return 1;
-    if (base && self->is_builtin_box(base)) return 1;
-    struct AdtTable *w11_adt_313 = symbols::sym_adt(self->sym);
-    ai = w11_adt_313->adt_from_type(type);
-    if (ai >= 0 && adt_owns(self, ai, depth + 1)) return 1;
-    return 0;
+    (void)h;
+    ct_OwnRows::sb_rows_clear();
 }
-/* 1 when any variant of this ADT carries an owning payload field. */
-pub int adt_owns(struct ct_OwnHost *self, int adi, int depth)
-{
-    int v, f, n;
-    struct Adt *adts;
-    adts = symbols::sym_adt(self->sym)->regs->adt.ct_adts(&n);
-    if (!adts || adi < 0 || adi >= n || depth > 16) return 0;
-    /* v1-PH-2 S6: a template's payloads are symbolic (`T`) and it has no C
-       value of its own, so it never owns anything. */
-    if (adts[adi].is_template) return 0;
-    for (v = 0; v < adts[adi].nvariants; v++)
-        for (f = 0; f < adts[adi].variants[v].nfields; f++)
-            if (adt_own_kind(self, adts[adi].variants[v].fields[f].type, depth))
-                return 1;
-    return 0;
 }
-pub const char *base_type_text(const char *type)
+
+impl ct_OwnType {
+    pub static const char * base_type_text(const char *type)
 {
     const char *b;
     size_t n;
@@ -674,16 +591,121 @@ pub const char *base_type_text(const char *type)
     while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t')) n--;
     return source::ct_intern_len(b, (int)n);
 }
-static int sb_expr_is_zero(struct ct_OwnHost *self, int e)
+}
+
+impl ct_OwnText {
+    pub static const char * emit_gsub_type_text(struct ct_OwnHost *h, const char *type)
+{
+    const char *cur;
+    int i;
+
+    if ((*h->gtntparam) <= 0) return (const char *)0;
+    cur = type ? type : "";
+    for (i = 0; i < (*h->gtntparam); i++) {
+        if (!(*h->gtparam)[i] || !(*h->gtparam)[i][0]) continue;
+        if (!(*h->gtarg)[i]) continue;
+        cur = symbols::ct_generic_subst_text(cur, (*h->gtparam)[i],
+                                                    (*h->gtarg)[i]);
+        if (!cur) return (const char *)0;
+    }
+    /* A substituted spelling may still name an instance. The char* reader is
+       given a formal-limit block so an ordinary instance still resolves; a
+       spelling past it keeps the template-shaped answer, exactly as before. */
+    if (strchr(cur, '<')) {
+        char *res = (char *)malloc(TEXT_LIMIT);
+        const char *pooled;
+        if (!res) return (const char *)0;
+        if (symbols::sym_adt(h->sym)->regs->inst.ct_inst_resolve(cur, res, TEXT_LIMIT) != 0) {
+            free(res);
+            return (const char *)0;
+        }
+        pooled = source::ct_intern(res);
+        free(res);
+        return pooled;
+    }
+    return cur;
+}
+}
+
+impl ct_OwnText {
+    pub static const char * sb_norm_text(struct ct_OwnHost *h, const char *in)
+{
+    const char *t = in;
+    const char *sub = ct_OwnText::emit_gsub_type_text(h, in);
+    if (sub) t = sub;
+    if (strchr(t, '<')) {
+        char *res = (char *)malloc(TEXT_LIMIT);
+        const char *pooled;
+        if (!res) return (const char *)0;
+        if (symbols::sym_adt(h->sym)->regs->inst.ct_inst_resolve(t, res, TEXT_LIMIT) == 0) {
+            pooled = source::ct_intern(res);
+            free(res);
+            return pooled;
+        }
+        free(res);
+    }
+    return t;
+}
+}
+
+impl ct_OwnType {
+    pub static const char * adt_base_type_text(struct ct_OwnHost *h, const char *type)
+{
+    const char *t = ct_OwnText::sb_norm_text(h, type);
+
+    if (!t) return (const char *)0;
+    return ct_OwnType::base_type_text(t);
+}
+}
+
+impl ct_OwnText {
+    pub static int sb_is_tparam(struct ct_OwnHost *h, const char *raw)
+{
+    size_t n;
+    int i;
+    if (!raw) return 0;
+    n = strlen(raw);
+    while (n > 0 && (raw[n - 1] == ' ' || raw[n - 1] == '\t' || raw[n - 1] == '*')) n--;
+    if (n == 0) return 0;
+    for (i = 0; i < (*h->gtntparam); i++)
+        if ((*h->gtparam)[i] && (*h->gtparam)[i][0]
+            && strlen((*h->gtparam)[i]) == n
+            && strncmp(raw, (*h->gtparam)[i], n) == 0) return 1;
+    return 0;
+}
+}
+
+impl ct_OwnFind {
+    pub static int sb_lfind(struct ct_OwnHost *h, const char *name)
+{
+    (void)h;
+    int i;
+    for (i = ct_OwnRows::sb_local_len() - 1; i >= 0; i--)
+        if (strcmp(ct_OwnRows::sb_local_at(i)->name, name) == 0) return i;
+    return -1;
+}
+}
+
+impl ct_OwnText {
+    pub static const char * sb_raw_text(struct ct_OwnHost *h, int n)
+{
+    if (n < 0 || (*h->arena->node(n)).kind != N_RAW) return 0;
+    if ((*h->arena->node(n)).aux) return ast::strpool_at( (int)(*h->arena->node(n)).num);
+    return (*h->arena->node(n)).text;
+}
+}
+
+impl OwnRec for ct_OwnPlanner {
+    int sb_expr_is_zero(struct ct_OwnHost *h, int e)
 {
     int k;
 
     if (e < 0) return 0;
-    k = (*self->arena->node(e)).kind;
-    if (k == N_NUM) return (*self->arena->node(e)).num == 0;
-    if (k == N_CAST) return sb_expr_is_zero(self, (*self->arena->node(e)).a);
+    k = (*h->arena->node(e)).kind;
+    if (k == N_NUM) return (*h->arena->node(e)).num == 0;
+    if (k == N_CAST) return self->sb_expr_is_zero(h, (*h->arena->node(e)).a);
     if (k == N_RAW) {
-        const char *t = sb_raw_text(self, e);
+        const char *t = ct_OwnText::sb_raw_text(h, e);
         if (!t) return 0;
         while (*t == ' ' || *t == '\t') t++;
         if (*t == '(') {
@@ -699,85 +721,867 @@ static int sb_expr_is_zero(struct ct_OwnHost *self, int e)
     }
     return 0;
 }
-pub int sb_assign(struct ct_OwnHost *self, int n, int ind)
+
+    const char * sb_expr_type_text(struct ct_OwnHost *h, int n)
+{
+    const char *t;
+    const char *out;
+    int k, i;
+    size_t ln;
+
+    if (n < 0) return (const char *)0;
+    k = (*h->arena->node(n)).kind;
+    if (k == N_VAR) {
+        i = ct_OwnFind::sb_lfind(h, (*h->arena->node(n)).text2);
+        if (i >= 0) {
+            if (ct_OwnText::sb_is_tparam(h, ct_OwnRows::sb_local_at(i)->type)) ct_OwnRows::own_state()->hitparam = 1;
+            return ct_OwnText::sb_norm_text(h, ct_OwnRows::sb_local_at(i)->type);
+        }
+        struct ParseCtx *w11_ctx_365 = symbols::sym_ctx(h->sym);
+        i = w11_ctx_365->find_var((*h->arena->node(n)).text2);
+        if (i >= 0) {
+        struct Scope *w11_scope_366 = symbols::sym_scope(h->sym);
+            if (ct_OwnText::sb_is_tparam(h, w11_scope_366->var_at(i)->type)) ct_OwnRows::own_state()->hitparam = 1;
+            return ct_OwnText::sb_norm_text(h, w11_scope_366->var_at(i)->type);
+        }
+        return (const char *)0;
+    }
+    if (k == N_MEMBER || k == N_ARROW) {
+        const char *sname;
+        int is_ptr, si, fi;
+        t = self->sb_expr_type_text(h, (*h->arena->node(n)).a);
+        if (!t) return (const char *)0;
+        is_ptr = (k == N_ARROW);
+        if (!semantics::ct_TypeInferIface::tc_concrete_struct_text(h->ty, t, &sname, &is_ptr)) return (const char *)0;
+        struct AdtTable *w11_adt_316 = symbols::sym_adt(h->sym);
+        si = w11_adt_316->find_struct(sname);
+        if (si < 0) return (const char *)0;
+        for (fi = 0; fi < w11_adt_316->struct_at(si)->nfields; fi++)
+            if (strcmp(w11_adt_316->struct_field_at(si, fi)->name,
+                       (*h->arena->node(n)).text2) == 0) {
+                       struct AdtTable *w11_adt_318 = symbols::sym_adt(h->sym);
+                if (w11_adt_318->struct_field_at(si, fi)->dims[0]) return (const char *)0;
+                /* an instance row carries substituted field types; the
+                   template row keeps `T` / `V`, which is how a container
+                   element assignment is recognised */
+                if (w11_adt_318->struct_at(si)->is_inst) {
+                    int i2, nt;
+                    struct StructInst *ins2 = symbols::sym_adt(h->sym)->regs->inst.ct_insts(&nt);
+                    int k2 = -1;
+                    struct AdtTable *w11_adt_320 = symbols::sym_adt(h->sym);
+                    if (ins2)
+                        k2 = symbols::sym_adt(h->sym)->regs->inst.ct_inst_find(w11_adt_320->struct_at(si)->name);
+                    if (k2 >= 0) {
+                        int tm = ins2[k2].tmpl_row;
+                        int ntm, tf;
+                        struct StructTmpl *tps2 = symbols::sym_adt(h->sym)->regs->tmpl.ct_tmpls(&ntm);
+                        if (tm >= 0 && tps2) {
+                            for (tf = 0; tf < tps2[tm].nfields; tf++)
+                                if (strcmp(tps2[tm].field_at(tf)->name, (*h->arena->node(n)).text2) == 0)
+                                    if (ct_OwnText::sb_is_tparam(h, tps2[tm].field_at(tf)->type))
+                                        ct_OwnRows::own_state()->hitparam = 1;
+                        }
+                        (void)i2;
+                    }
+                }
+                return ct_OwnText::sb_norm_text(h, w11_adt_318->struct_field_at(si, fi)->type);
+            }
+        return (const char *)0;
+    }
+    if (k == N_DEREF) {
+        out = self->sb_expr_type_text(h, (*h->arena->node(n)).a);
+        if (!out) return (const char *)0;
+        ln = strlen(out);
+        while (ln > 0 && out[ln - 1] == ' ') ln--;
+        if (ln == 0 || out[ln - 1] != '*') return (const char *)0;
+        ln--;
+        while (ln > 0 && out[ln - 1] == ' ') ln--;
+        return source::ct_intern_len(out, (int)ln);
+    }
+    if (k == N_INDEX) {
+        out = self->sb_expr_type_text(h, (*h->arena->node(n)).a);
+        if (!out) return (const char *)0;
+        /* an array declarator's type carries no star, so only a pointer base
+           loses one; an array base already names the element */
+        ln = strlen(out);
+        while (ln > 0 && out[ln - 1] == ' ') ln--;
+        if (ln > 0 && out[ln - 1] == '*') {
+            ln--;
+            while (ln > 0 && out[ln - 1] == ' ') ln--;
+            return source::ct_intern_len(out, (int)ln);
+        }
+        return out;
+    }
+    return (const char *)0;
+}
+
+    int sb_ret_place_unsafe(struct ct_OwnHost *h, int n)
+{
+    int k, vi;
+    if (n < 0)
+        return ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
+    k = (*h->arena->node(n)).kind;
+    if (k == N_CAST)
+        return ct_OwnClass::own_ret_place_decide(
+            OwnPlaceKind.OWN_PK_CAST(),
+            self->sb_ret_place_unsafe(h, (*h->arena->node(n)).a),
+            0);
+    if (k == N_TERN)
+        return ct_OwnClass::own_ret_place_decide(
+            OwnPlaceKind.OWN_PK_TERN(),
+            self->sb_rhs_place(h, (*h->arena->node(n)).b),
+            self->sb_rhs_place(h, (*h->arena->node(n)).c));
+    if (k == N_BIN && (*h->arena->node(n)).aux == B_COMMA)
+        return ct_OwnClass::own_ret_place_decide(
+            OwnPlaceKind.OWN_PK_COMMA(),
+            self->sb_rhs_place(h, (*h->arena->node(n)).b),
+            0);
+    if (k == N_VAR) {
+        /* The emitter keeps its own local / parameter table: a function
+           parameter is not in `sym->find_var`, so the parameter mark travels
+           with the row (`sb_local_row.param`). A local row is the documented move. */
+        vi = ct_OwnFind::sb_lfind(h, (*h->arena->node(n)).text2);
+        if (vi >= 0) {
+            if (!ct_OwnRows::sb_local_at(vi)->param && !ct_OwnRows::sb_local_at(vi)->is_static)
+                return ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_MOVE(), 0, 0);
+            return ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNSAFE(), 0, 0);
+        }
+        struct ParseCtx *w11_ctx_370 = symbols::sym_ctx(h->sym);
+        vi = w11_ctx_370->find_var((*h->arena->node(n)).text2);
+        if (vi < 0)   /* not a tracked variable: leave it alone */
+            return ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNTRACKED(), 0, 0);
+            struct Scope *w11_scope_371 = symbols::sym_scope(h->sym);
+        if (w11_scope_371->var_at(vi)->is_fnparam
+            || w11_scope_371->var_at(vi)->is_param
+            || w11_scope_371->var_at(vi)->is_global
+            || w11_scope_371->var_at(vi)->is_static)
+            return ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNSAFE(), 0, 0);
+        return ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_MOVE(), 0, 0);
+    }
+    if (k == N_MEMBER || k == N_ARROW || k == N_DEREF || k == N_INDEX
+        || k == N_SLICE_INDEX)
+        return ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_PLACE(), 0, 0);
+    return ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
+}
+
+    int sb_rhs_fresh(struct ct_OwnHost *h, int n)
+{
+    int k;
+    if (n < 0) return 1;
+    k = (*h->arena->node(n)).kind;
+    if (k == N_CALL || k == N_MCALL || k == N_STR || k == N_NUM) return 1;
+    /* LANG-29 S2 / B3: a constructor result is a freshly built ADT value, so
+       its own reference (and its payload's) moves into the destination. */
+    if (k == N_ADTCTOR) return 1;
+    /* the postfix `?` hands its payload over (it clears the carrier) */
+    if (k == N_TRY) return 1;
+    /* LANG-29 S4 / B5: an expression match hands over the value its result
+       temporary already owns; the temporary is raw C, so no release follows. */
+    if (k == N_MATCH) return 1;
+    /* LANG-37: the `.format()` sink is a fresh owning String (the statement
+       expression's temporary moves out), so a binding must not retain it. */
+    if (k == N_BLOCK && (*h->arena->node(n)).text4
+        && strcmp((*h->arena->node(n)).text4, "_ct_template_format") == 0)
+        return 1;
+    if (k == N_CAST) return self->sb_rhs_fresh(h, (*h->arena->node(n)).a);
+    return 0;
+}
+
+    int sb_rhs_place(struct ct_OwnHost *h, int n)
+{
+    int k;
+    if (n < 0) return 0;
+    k = (*h->arena->node(n)).kind;
+    if (k == N_CAST) return self->sb_rhs_place(h, (*h->arena->node(n)).a);
+    if (k == N_TERN)
+        return self->sb_rhs_place(h, (*h->arena->node(n)).b)
+            || self->sb_rhs_place(h, (*h->arena->node(n)).c);
+    if (k == N_BIN && (*h->arena->node(n)).aux == B_COMMA)
+        return self->sb_rhs_place(h, (*h->arena->node(n)).b);
+    return k == N_VAR || k == N_MEMBER || k == N_ARROW || k == N_INDEX
+        || k == N_DEREF || k == N_SLICE_INDEX;
+}
+
+    int adt_owns(struct ct_OwnHost *h, int adi, int depth)
+{
+    int v, f, n;
+    struct Adt *adts;
+    adts = symbols::sym_adt(h->sym)->regs->adt.ct_adts(&n);
+    if (!adts || adi < 0 || adi >= n || depth > 16) return 0;
+    /* v1-PH-2 S6: a template's payloads are symbolic (`T`) and it has no C
+       value of its own, so it never owns anything. */
+    if (adts[adi].is_template) return 0;
+    for (v = 0; v < adts[adi].nvariants; v++)
+        for (f = 0; f < adts[adi].variants[v].nfields; f++)
+            if (self->adt_own_kind(h, adts[adi].variants[v].fields[f].type, depth))
+                return 1;
+    return 0;
+}
+
+    int adt_own_kind(struct ct_OwnHost *h, const char *type, int depth)
+{
+    const char *base;
+    int ai;
+    if (!type || !type[0] || depth > 16) return 0;
+    if (strchr(type, '*') || strchr(type, '[')) return 0;
+    if (symbols::ct_is_string_value_type(type)) return 1;
+    base = ct_OwnType::adt_base_type_text(h, type);
+    if (base && (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0)) return 1;
+    if (base && h->is_builtin_box(base)) return 1;
+    struct AdtTable *w11_adt_313 = symbols::sym_adt(h->sym);
+    ai = w11_adt_313->adt_from_type(type);
+    if (ai >= 0 && self->adt_owns(h, ai, depth + 1)) return 1;
+    return 0;
+}
+
+}
+
+impl ct_OwnRec {
+    pub static int sb_expr_is_zero(struct ct_OwnHost *h, int e)
+    {
+        struct ct_OwnPlanner *pl = ct_OwnPlanner::get();
+        return pl->sb_expr_is_zero(h, e);
+    }
+
+    pub static const char * sb_expr_type_text(struct ct_OwnHost *h, int n)
+    {
+        struct ct_OwnPlanner *pl = ct_OwnPlanner::get();
+        return pl->sb_expr_type_text(h, n);
+    }
+
+    pub static int sb_ret_place_unsafe(struct ct_OwnHost *h, int n)
+    {
+        struct ct_OwnPlanner *pl = ct_OwnPlanner::get();
+        return pl->sb_ret_place_unsafe(h, n);
+    }
+
+    pub static int sb_rhs_fresh(struct ct_OwnHost *h, int n)
+    {
+        struct ct_OwnPlanner *pl = ct_OwnPlanner::get();
+        return pl->sb_rhs_fresh(h, n);
+    }
+
+    pub static int sb_rhs_place(struct ct_OwnHost *h, int n)
+    {
+        struct ct_OwnPlanner *pl = ct_OwnPlanner::get();
+        return pl->sb_rhs_place(h, n);
+    }
+
+    pub static int adt_owns(struct ct_OwnHost *h, int adi, int depth)
+    {
+        struct ct_OwnPlanner *pl = ct_OwnPlanner::get();
+        return pl->adt_owns(h, adi, depth);
+    }
+
+    pub static int adt_own_kind(struct ct_OwnHost *h, const char *type, int depth)
+    {
+        struct ct_OwnPlanner *pl = ct_OwnPlanner::get();
+        return pl->adt_own_kind(h, type, depth);
+    }
+
+}
+
+impl ct_OwnText {
+    pub static int sb_container_view(const char *method)
+{
+    if (!ct_OwnRows::own_state()->recv[0]) return 0;
+    if (strncmp(ct_OwnRows::own_state()->recv, "Vec_", 4) != 0 && strncmp(ct_OwnRows::own_state()->recv, "Map_", 4) != 0)
+        return 0;
+    return strcmp(ct_OwnRows::own_state()->method, method) == 0;
+}
+}
+
+/* S10: the container-lifecycle spellings are one row block; the Box check is
+   the symbol-table predicate, not another prefix. */
+
+impl ct_OwnText {
+    pub static int sb_life_prefix_base(struct ct_OwnHost *h, const char *base)
+{
+    int i;
+
+    if (!base) return 0;
+    for (i = 0; g_life_prefixes[i]; i++)
+        if (strncmp(base, g_life_prefixes[i],
+                    strlen(g_life_prefixes[i])) == 0)
+            return 1;
+    return h->is_builtin_box(base);
+}
+}
+
+impl ct_OwnText {
+    pub static const char * sb_life_prefix_text(struct ct_OwnHost *h, const char *type)
+{
+    const char *base;
+    int k, ai, n;
+    struct Adt *adts;
+    if (!type || !type[0] || strchr(type, '*')) return 0;
+    k = symbols::ct_is_string_value_type(type);
+    if (k) return h->prefix(k);
+    base = ct_OwnType::adt_base_type_text(h, type);
+    if (ct_OwnText::sb_life_prefix_base(h, base)) return base;
+    struct AdtTable *w11_adt_322 = symbols::sym_adt(h->sym);
+    ai = w11_adt_322->adt_from_type(type);
+    if (ai < 0 || !ct_OwnRec::adt_owns(h, ai, 0)) return 0;
+    adts = symbols::sym_adt(h->sym)->regs->adt.ct_adts(&n);
+    if (!adts || ai >= n) return 0;
+    return adts[ai].full;
+}
+}
+
+impl ct_OwnFind {
+    pub static int sb_find(struct ct_OwnHost *h, const char *name)
+{
+    (void)h;
+    int i;
+    for (i = ct_OwnRows::sb_live_len() - 1; i >= 0; i--)
+        if (strcmp(ct_OwnRows::sb_live_at(i)->name, name) == 0) return i;
+    return -1;
+}
+}
+
+impl ct_OwnRet {
+    pub static int sb_ret_move(struct ct_OwnHost *h, int e)
+{
+    if (e < 0) return -1;
+    if ((*h->arena->node(e)).kind != N_VAR) return -1;
+    return ct_OwnFind::sb_find(h, (*h->arena->node(e)).text2);
+}
+}
+
+impl ct_OwnType {
+    pub static int sb_payload_autodrop_type(struct ct_OwnHost *h, const char *type)
+{
+    const char *base;
+
+    if (!type || !type[0] || strchr(type, '*') || strchr(type, '[')) return 0;
+    /* the template spelling inside `impl<T> Option<T>`'s own body */
+    if (strncmp(type, "Option<", 7) == 0 || strncmp(type, "Result<", 7) == 0)
+        return 1;
+    if (strncmp(type, "struct Option<", 14) == 0
+        || strncmp(type, "struct Result<", 14) == 0)
+        return 1;
+    base = ct_OwnType::adt_base_type_text(h, type);
+    if (!base) return 0;
+    if (strncmp(base, "Option_", 7) == 0) return 1;
+    if (strncmp(base, "Result_", 7) == 0) return 1;
+    return 0;
+}
+}
+
+impl ct_OwnType {
+    pub static int sb_value_type_owns(struct ct_OwnHost *h, const char *type)
+{
+    int ai;
+    if (!type || !type[0] || strchr(type, '*')) return 0;
+    if (symbols::ct_is_string_value_type(type)) return 1;
+    /* LANG-43/44: an `Option` / `Result` value and a local container / Box
+       handle own their payload, so a by-value return materialises and moves
+       them exactly like a `String` handle. */
+    if (ct_OwnType::sb_payload_autodrop_type(h, type)) return 1;
+    struct AdtTable *w11_adt_332 = symbols::sym_adt(h->sym);
+    ai = w11_adt_332->adt_from_type(type);
+    return ai >= 0 && ct_OwnRec::adt_owns(h, ai, 0);
+}
+}
+
+impl ct_OwnPlanner {
+    pub int own_decide(int node, int ctx)
+{
+    struct ct_OwnHost *h = self->host;
+    int srk, smove, sretain;
+
+    self->decision = 0;
+    self->ret_move = -1;
+    if (!h) return 0;
+    if (ctx != OWN_CTX_RETURN) return 0;
+    srk = (ct_OwnType::sb_value_type_owns(h, (*h->cur_ret))
+           && ct_OwnText::sb_life_prefix_text(h, (*h->cur_ret))) ? 1 : 0;
+    smove = srk ? ct_OwnRet::sb_ret_move(h, (*h->arena->node(node)).a) : -1;
+    if (smove >= 0 && !ct_OwnRows::sb_live_at(smove)->own) smove = -1;
+    sretain = (srk && (*h->arena->node(node)).a >= 0 && smove < 0
+               && ((((*h->arena->node(node)).sflags & 2) != 0)
+                   || !ct_OwnRec::sb_rhs_fresh(h, (*h->arena->node(node)).a)));
+    if (sretain && (ct_OwnText::sb_container_view("get")
+                    || ct_OwnText::sb_container_view("entry")
+                    || ct_OwnText::sb_container_view("pop")))
+        sretain = 0;
+    self->ret_move = smove;
+    self->decision = !srk ? 0 : (smove >= 0 ? 2 : (sretain ? 1 : 0));
+    return self->decision;
+}
+
+    pub int own_move_index()
+{
+    return self->ret_move;
+}
+
+}
+
+impl ct_OwnSession {
+    pub static int sb_funcbody_take(struct ct_OwnHost *h)
+{
+    int v;
+    (void)h;
+    v = ct_OwnRows::own_state()->pending;
+    ct_OwnRows::own_state()->pending = 0;
+    return v;
+}
+}
+
+impl ct_OwnSession {
+    pub static int sb_branch_hold_take(struct ct_OwnHost *h)
+{
+    int v;
+    (void)h;
+    v = (ct_OwnRows::own_state()->branch_hold == ct_OwnRows::sb_block_len() + 1);
+    if (v) ct_OwnRows::own_state()->branch_hold = 0;
+    return v;
+}
+}
+
+impl ct_OwnSession {
+    pub static int sb_mark_n(struct ct_OwnHost *h)
+{
+    (void)h;
+    return ct_OwnRows::sb_live_len();
+}
+}
+
+impl ct_OwnSession {
+    pub static int sb_mark_ln(struct ct_OwnHost *h)
+{
+    (void)h;
+    return ct_OwnRows::sb_local_len();
+}
+}
+
+impl ct_OwnBlock {
+    pub static void sb_block_push_kind(struct ct_OwnHost *h, int save_sb, int save_l,
+                            int bk)
+{
+    (void)h;
+    ct_OwnRowsPush::sb_block_push_row(save_sb, save_l, bk);
+}
+}
+
+impl ct_OwnBlock {
+    pub static void sb_block_push_pending(struct ct_OwnHost *h, int save_sb, int save_l)
+{
+    int bk = 0;
+    if (ct_OwnRows::own_state()->loop_pending) { bk = 1; ct_OwnRows::own_state()->loop_pending = 0; }
+    else if (ct_OwnRows::own_state()->switch_pending) { bk = 2; ct_OwnRows::own_state()->switch_pending = 0; }
+    ct_OwnBlock::sb_block_push_kind(h, save_sb, save_l, bk);
+}
+}
+
+impl ct_OwnRet {
+    pub static void sb_field_merge(struct ct_OwnHost *h, int keep_depth, int keep_ln)
+{
+    int i, j = 0;
+    (void)h;
+    for (i = 0; i < ct_OwnRows::sb_field_len(); i++) {
+        if (ct_OwnRows::sb_field_at(i)->owner >= keep_ln && ct_OwnRows::sb_field_at(i)->owner >= 0) continue;
+        if (ct_OwnRows::sb_field_at(i)->depth > keep_depth) {
+            ct_OwnRows::sb_field_at(i)->depth = keep_depth;
+            ct_OwnRows::sb_field_at(i)->maybe = 1;
+        }
+        /* the pool owns the text: compacting only moves the pointer */
+        ct_OwnRows::sb_field_at(j)->path = ct_OwnRows::sb_field_at(i)->path;
+        ct_OwnRows::sb_field_at(j)->owner = ct_OwnRows::sb_field_at(i)->owner;
+        ct_OwnRows::sb_field_at(j)->depth = ct_OwnRows::sb_field_at(i)->depth;
+        ct_OwnRows::sb_field_at(j)->maybe = ct_OwnRows::sb_field_at(i)->maybe;
+        j++;
+    }
+    ct_OwnRowsPush::sb_field_truncate(j);
+}
+}
+
+impl ct_OwnBlock {
+    pub static void sb_block_leave(struct ct_OwnHost *h, int save_sb, int save_l,
+                        int holdblk)
+{
+    ct_OwnRowsPush::sb_block_pop();
+    ct_OwnRowsPush::sb_live_truncate(save_sb);
+    ct_OwnRowsPush::sb_local_truncate(save_l);
+    if (holdblk) {
+        /* the if-arm keeps its marks (their depth stays inside the arm) for
+           `sb_field_if_merge`; only dead locals are dropped */
+        int i2, j2 = 0;
+        for (i2 = 0; i2 < ct_OwnRows::sb_field_len(); i2++) {
+            if (ct_OwnRows::sb_field_at(i2)->owner >= save_l && ct_OwnRows::sb_field_at(i2)->owner >= 0) continue;
+            ct_OwnRows::sb_field_at(j2)->path = ct_OwnRows::sb_field_at(i2)->path;
+            ct_OwnRows::sb_field_at(j2)->owner = ct_OwnRows::sb_field_at(i2)->owner;
+            ct_OwnRows::sb_field_at(j2)->depth = ct_OwnRows::sb_field_at(i2)->depth;
+            ct_OwnRows::sb_field_at(j2)->maybe = ct_OwnRows::sb_field_at(i2)->maybe;
+            j2++;
+        }
+        ct_OwnRowsPush::sb_field_truncate(j2);
+    } else {
+        ct_OwnRet::sb_field_merge(h, ct_OwnRows::sb_block_len(), save_l);
+    }
+}
+}
+
+impl ct_OwnBlock {
+    pub static void sb_block_leave_plain(struct ct_OwnHost *h, int save_sb, int save_l)
+{
+    ct_OwnRowsPush::sb_live_truncate(save_sb);
+    ct_OwnRowsPush::sb_local_truncate(save_l);
+    ct_OwnRowsPush::sb_block_pop();
+    ct_OwnRet::sb_field_merge(h, ct_OwnRows::sb_block_len(), save_l);
+}
+}
+
+impl ct_OwnBlock {
+    pub static void sb_loop_pending(struct ct_OwnHost *h, int v)
+{
+    (void)h;
+    ct_OwnRows::own_state()->loop_pending = v;
+}
+}
+
+impl ct_OwnBlock {
+    pub static void sb_switch_pending(struct ct_OwnHost *h, int v)
+{
+    (void)h;
+    ct_OwnRows::own_state()->switch_pending = v;
+}
+}
+
+impl ct_OwnBlock {
+    pub static int sb_branch_hold_next(struct ct_OwnHost *h)
+{
+    (void)h;
+    ct_OwnRows::own_state()->branch_hold = ct_OwnRows::sb_block_len() + 1;
+    return ct_OwnRows::own_state()->branch_hold;
+}
+}
+
+impl ct_OwnBlock {
+    pub static void sb_branch_hold(struct ct_OwnHost *h, int v)
+{
+    (void)h;
+    ct_OwnRows::own_state()->branch_hold = v;
+}
+}
+
+impl ct_OwnSession {
+    pub static int sb_method_begin(struct ct_OwnHost *h, const char *text)
+{
+    const char *m;
+    (void)h;
+    m = source::ct_intern(text ? text : "");
+    if (!m) return 0;
+    ct_OwnRows::own_state()->method = m;
+    ct_OwnRows::own_state()->recv = "";
+    ct_OwnRows::own_state()->pending = 1;
+    return 1;
+}
+}
+
+impl ct_OwnSession {
+    pub static int sb_live_count(struct ct_OwnHost *h)
+{
+    (void)h;
+    return ct_OwnRows::sb_live_len();
+}
+}
+
+impl ct_OwnSession {
+    pub static int sb_own_row(struct ct_OwnHost *h, int i)
+{
+    (void)h;
+    return ct_OwnRows::sb_live_at(i)->own;
+}
+}
+
+impl ct_OwnSession {
+    pub static void sb_own_row_set(struct ct_OwnHost *h, int i, int v)
+{
+    (void)h;
+    ct_OwnRows::sb_live_at(i)->own = v;
+}
+}
+
+impl ct_OwnSession {
+    pub static int sb_adrop_row(struct ct_OwnHost *h, int i)
+{
+    (void)h;
+    return ct_OwnRows::sb_live_at(i)->adrop;
+}
+}
+
+impl ct_OwnBlock {
+    pub static const char * sb_ltype_row(struct ct_OwnHost *h, int i)
+{
+    (void)h;
+    return ct_OwnRows::sb_local_at(i)->type;
+}
+}
+
+impl ct_OwnType {
+    pub static void sb_autodrop_clear_name(struct ct_OwnHost *h, const char *name)
+{
+    int i;
+
+    if (!name || !name[0]) return;
+    i = ct_OwnFind::sb_find(h, name);
+    if (i >= 0 && ct_OwnRows::sb_live_at(i)->adrop) ct_OwnRows::sb_live_at(i)->own = 0;
+}
+}
+
+impl ct_OwnType {
+    pub static void sb_autodrop_mark_expr(struct ct_OwnHost *h, int expr)
+{
+    int i;
+
+    if (expr < 0) return;
+    for (i = ct_OwnRows::sb_live_len() - 1; i >= 0; i--) {
+        if (!ct_OwnRows::sb_live_at(i)->adrop || !ct_OwnRows::sb_live_at(i)->own) continue;
+        if (h->node_mentions(h->ctx, expr, ct_OwnRows::sb_live_at(i)->name)) ct_OwnRows::sb_live_at(i)->own = 0;
+    }
+}
+}
+
+impl ct_OwnText {
+    pub static int sb_field_key(struct ct_OwnHost *h, int lhs, const char **base,
+                        const char **field, int *owner)
+{
+    int b, vi;
+    if (lhs < 0) return 0;
+    if ((*h->arena->node(lhs)).kind != N_MEMBER && (*h->arena->node(lhs)).kind != N_ARROW)
+        return 0;
+    b = (*h->arena->node(lhs)).a;
+    if (b < 0 || (*h->arena->node(b)).kind != N_VAR) return 0;
+    /* S1a-0 C2p-8: both halves are already pool texts; hand them out as
+       views so a 2000-byte local / field name is not cut at a 160 row. */
+    *base = (*h->arena->node(b)).text2;
+    *field = (*h->arena->node(lhs)).text2;
+    vi = ct_OwnFind::sb_lfind(h, *base);
+    if (vi >= 0) {
+        *owner = vi;
+        return 1;
+    }
+    struct ParseCtx *w11_ctx_368 = symbols::sym_ctx(h->sym);
+    vi = w11_ctx_368->find_var(*base);
+    struct Scope *w11_scope_369 = symbols::sym_scope(h->sym);
+    if (vi >= 0 && w11_scope_369->var_at(vi)->is_global) {
+        *owner = -1;
+        return 1;
+    }
+    return 0;
+}
+}
+
+impl ct_OwnRet {
+    pub static int sb_field_loop_unsafe(struct ct_OwnHost *h, int owner)
+{
+    int i;
+    (void)h;
+    if (owner < 0) return 0;
+    for (i = ct_OwnRows::sb_block_len() - 1; i >= 0; i--) {
+        if (ct_OwnRows::sb_block_at(i)->kind != 1) continue;
+        if (owner < ct_OwnRows::sb_block_at(i)->lblk) return 1;
+    }
+    return 0;
+}
+}
+
+impl ct_OwnText {
+    pub static int sb_path_is(const char *path, const char *base, const char *field)
+{
+    size_t lb, lf;
+    if (!path) return 0;
+    lb = strlen(base);
+    lf = strlen(field);
+    return strlen(path) == lb + 1 + lf
+        && strncmp(path, base, lb) == 0
+        && path[lb] == '.'
+        && strcmp(path + lb + 1, field) == 0;
+}
+}
+
+impl ct_OwnRowsPush {
+    pub static int sb_field_find(struct ct_OwnHost *h, int owner, const char *base, const char *field)
+{
+    int i;
+    (void)h;
+    for (i = ct_OwnRows::sb_field_len() - 1; i >= 0; i--)
+        if (ct_OwnRows::sb_field_at(i)->owner == owner && ct_OwnText::sb_path_is(ct_OwnRows::sb_field_at(i)->path, base, field)) return i;
+    return -1;
+}
+}
+
+impl ct_OwnRet {
+    pub static void sb_field_mark(struct ct_OwnHost *h, const char *base, const char *field, int owner)
+{
+    int i;
+    const char *want;
+    i = ct_OwnRowsPush::sb_field_find(h, owner, base, field);
+    if (i >= 0) {
+        /* a field already definitely defined at this or a shallower depth
+           keeps that definition; only a conditional one is upgraded here */
+        if (ct_OwnRows::sb_field_at(i)->maybe || ct_OwnRows::sb_field_at(i)->depth > ct_OwnRows::sb_block_len()) {
+            ct_OwnRows::sb_field_at(i)->depth = ct_OwnRows::sb_block_len();
+            ct_OwnRows::sb_field_at(i)->maybe = 0;
+        }
+        return;
+    }
+    want = source::ct_intern_join(base, ".");
+    want = want ? source::ct_intern_join(want, field) : (const char *)0;
+    if (!want) return;              /* OOM: the field is not tracked */
+    ct_OwnRowsPush::sb_field_push(want, owner, ct_OwnRows::sb_block_len(), 0);
+}
+}
+
+impl ct_OwnRet {
+    pub static int sb_field_state(struct ct_OwnHost *h, int owner, const char *base, const char *field, int *maybe)
+{
+    int i = ct_OwnRowsPush::sb_field_find(h, owner, base, field);
+    *maybe = 0;
+    if (i < 0) return -1;
+    *maybe = ct_OwnRows::sb_field_at(i)->maybe || ct_OwnRows::sb_field_at(i)->depth > ct_OwnRows::sb_block_len();
+    return i;
+}
+}
+
+impl ct_OwnFind {
+    pub static int sb_is_place(struct ct_OwnHost *h, int n)
+{
+    int k;
+    if (n < 0) return 0;
+    k = (*h->arena->node(n)).kind;
+    return k == N_VAR || k == N_MEMBER || k == N_ARROW || k == N_INDEX
+           || k == N_DEREF || k == N_SLICE_INDEX;
+}
+}
+
+impl ct_OwnText {
+    pub static const char * sb_norm_own_type_text(struct ct_OwnHost *h, const char *t)
+{
+    int ai, n;
+    struct Adt *adts;
+    (void)h;
+    if (strncmp(t, "struct ", 7) == 0) return t;
+    struct AdtTable *w11_adt_328 = symbols::sym_adt(h->sym);
+    ai = w11_adt_328->adt_from_type(t);
+    if (ai < 0) return t;
+    adts = symbols::sym_adt(h->sym)->regs->adt.ct_adts(&n);
+    if (!adts || ai >= n) return t;
+    return source::ct_internf("struct %s", adts[ai].full);
+}
+}
+
+impl ct_OwnType {
+    pub static int sb_container_autodrop_type(struct ct_OwnHost *h, const char *type)
+{
+    const char *base;
+
+    if (!type || !type[0] || strchr(type, '*') || strchr(type, '[')) return 0;
+    if (strncmp(type, "Vec<", 4) == 0 || strncmp(type, "Map<", 4) == 0
+        || strncmp(type, "Box<", 4) == 0)
+        return 1;
+    if (strncmp(type, "struct Vec<", 11) == 0
+        || strncmp(type, "struct Map<", 11) == 0
+        || strncmp(type, "struct Box<", 11) == 0)
+        return 1;
+    base = ct_OwnType::adt_base_type_text(h, type);
+    if (!base) return 0;
+    if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0)
+        return 1;
+    if (h->is_builtin_box(base)) return 1;
+    return 0;
+}
+}
+
+impl ct_OwnType {
+    pub static int sb_value_autodrop_type(struct ct_OwnHost *h, const char *type)
+{
+    return ct_OwnType::sb_payload_autodrop_type(h, type)
+           || ct_OwnType::sb_container_autodrop_type(h, type);
+}
+}
+
+impl ct_OwnDecl {
+    pub static int sb_assign(struct ct_OwnHost *h, int n, int ind)
 {
     const char *t;
     const char *fbase, *ffield;
     int kind, lhs, rhs, idx, borrowed, wrap, release_old, needsrc, k, fowner, param_own, ai;
     const char *pfx;
 
-    if ((*self->arena->node(n)).kind != N_ASSIGN || (*self->arena->node(n)).aux != 0)
+    if ((*h->arena->node(n)).kind != N_ASSIGN || (*h->arena->node(n)).aux != 0)
         return 0;
-    lhs = (*self->arena->node(n)).a;
-    rhs = (*self->arena->node(n)).b;
+    lhs = (*h->arena->node(n)).a;
+    rhs = (*h->arena->node(n)).b;
     if (lhs < 0 || rhs < 0) return 0;
     /* LANG-43/44: a value assigned to a field / global / alias, or a local
        rebound, transfers (or invalidates) its handle. The conservative answer
        is to stop auto-releasing the source: a leak is recoverable, a second
        release of a container aborts and a freed view is a UAF. */
-    if ((*self->arena->node(lhs)).kind == N_MEMBER
-        && (*self->arena->node(lhs)).a >= 0
-        && (*self->arena->node((*self->arena->node(lhs)).a)).kind == N_VAR
-        && (*self->arena->node(lhs)).text2
-        && (strcmp((*self->arena->node(lhs)).text2, "h") == 0
-            || strcmp((*self->arena->node(lhs)).text2, "ptr") == 0)
-        && !sb_expr_is_zero(self, rhs)) {
+    if ((*h->arena->node(lhs)).kind == N_MEMBER
+        && (*h->arena->node(lhs)).a >= 0
+        && (*h->arena->node((*h->arena->node(lhs)).a)).kind == N_VAR
+        && (*h->arena->node(lhs)).text2
+        && (strcmp((*h->arena->node(lhs)).text2, "h") == 0
+            || strcmp((*h->arena->node(lhs)).text2, "ptr") == 0)
+        && !ct_OwnRec::sb_expr_is_zero(h, rhs)) {
         /* a raw handle write adopts/aliases another owner: the local is no
            longer the release site (`view.h = d.slots.h` is the LANG-27 view
            shape; releasing it would abort on the second release). */
-        sb_autodrop_clear_name(self,
-            (*self->arena->node((*self->arena->node(lhs)).a)).text2);
+        ct_OwnType::sb_autodrop_clear_name(h,
+            (*h->arena->node((*h->arena->node(lhs)).a)).text2);
     }
-    if ((*self->arena->node(lhs)).kind == N_VAR)
-        sb_autodrop_clear_name(self, (*self->arena->node(lhs)).text2);
-    if ((*self->arena->node(rhs)).kind == N_VAR)
-        sb_autodrop_clear_name(self, (*self->arena->node(rhs)).text2);
-    else if ((*self->arena->node(rhs)).kind == N_ADDR
-             && (*self->arena->node(rhs)).a >= 0
-             && (*self->arena->node((*self->arena->node(rhs)).a)).kind == N_VAR)
-        sb_autodrop_clear_name(self,
-                               (*self->arena->node((*self->arena->node(rhs)).a)).text2);
+    if ((*h->arena->node(lhs)).kind == N_VAR)
+        ct_OwnType::sb_autodrop_clear_name(h, (*h->arena->node(lhs)).text2);
+    if ((*h->arena->node(rhs)).kind == N_VAR)
+        ct_OwnType::sb_autodrop_clear_name(h, (*h->arena->node(rhs)).text2);
+    else if ((*h->arena->node(rhs)).kind == N_ADDR
+             && (*h->arena->node(rhs)).a >= 0
+             && (*h->arena->node((*h->arena->node(rhs)).a)).kind == N_VAR)
+        ct_OwnType::sb_autodrop_clear_name(h,
+                               (*h->arena->node((*h->arena->node(rhs)).a)).text2);
     else {
-        const char *lt = sb_expr_type_text(self, lhs);
-        const char *rt = sb_expr_type_text(self, rhs);
-        int view = rt && !sb_scalar_text(rt) && self->view_ret(rt);
-        int tracked = lt && sb_value_autodrop_type(self, lt);
+        const char *lt = ct_OwnRec::sb_expr_type_text(h, lhs);
+        const char *rt = ct_OwnRec::sb_expr_type_text(h, rhs);
+        int view = rt && !ct_OwnText::sb_scalar_text(rt) && h->view_ret(rt);
+        int tracked = lt && ct_OwnType::sb_value_autodrop_type(h, lt);
         /* a view of the handle reaches another variable, or an owning
            destination takes the value; a plain `String v = a.unwrap()` is a
            retained copy and leaves `a` alone. A closure captures whatever it
            names and may outlive this scope. */
-        if (view || tracked || (*self->arena->node(rhs)).kind == N_CLOSURE)
-            sb_autodrop_mark_expr(self, rhs);
+        if (view || tracked || (*h->arena->node(rhs)).kind == N_CLOSURE)
+            ct_OwnType::sb_autodrop_mark_expr(h, rhs);
     }
-    k = (*self->arena->node(lhs)).kind;
+    k = (*h->arena->node(lhs)).kind;
     if (k != N_VAR && k != N_MEMBER && k != N_ARROW && k != N_INDEX
         && k != N_DEREF && k != N_SLICE_INDEX) return 0;
-    own_state()->hitparam = 0;
-    t = sb_expr_type_text(self, lhs);
+    ct_OwnRows::own_state()->hitparam = 0;
+    t = ct_OwnRec::sb_expr_type_text(h, lhs);
     if (!t) {
         /* LANG-29 S4 / B5: the expression-match result temporary is declared
            by the compiler's own statement expression, so it is not in the
            symbol table; the parser stamped its type on the assignment. */
-        if (!(k == N_VAR && (*self->arena->node(n)).text[0])) return 0;
-        t = (*self->arena->node(n)).text;
+        if (!(k == N_VAR && (*h->arena->node(n)).text[0])) return 0;
+        t = (*h->arena->node(n)).text;
     }
     kind = symbols::ct_is_string_value_type(t);
     /* LANG-29 S2 / B3: rebinding an owning ADT follows the same contract as a
        String rebind (hold the old value, retain or move the source, release
        the old). A container local still releases explicitly (unchanged). */
     if (!kind) {
-    struct AdtTable *w11_adt_314 = symbols::sym_adt(self->sym);
+    struct AdtTable *w11_adt_314 = symbols::sym_adt(h->sym);
         ai = w11_adt_314->adt_from_type(t);
-        if (ai < 0 || !adt_owns(self, ai, 0)) return 0;
+        if (ai < 0 || !ct_OwnRec::adt_owns(h, ai, 0)) return 0;
     }
-    if (own_state()->hitparam) return 0;
-    pfx = sb_life_prefix_text(self, t);
+    if (ct_OwnRows::own_state()->hitparam) return 0;
+    pfx = ct_OwnText::sb_life_prefix_text(h, t);
     if (!pfx) return 0;
-    t = sb_norm_own_type_text(self, t);
+    t = ct_OwnText::sb_norm_own_type_text(h, t);
     if (!t) return -1;
-    if (self->hoist_rvalue(self->ctx, n) != 0) return -1;
-    if (self->emit_hoists(self->ctx, ind) != 0) return -1;
-    idx = (k == N_VAR) ? sb_find(self, (*self->arena->node(lhs)).text2) : -1;
+    if (h->hoist_rvalue(h->ctx, n) != 0) return -1;
+    if (h->emit_hoists(h->ctx, ind) != 0) return -1;
+    idx = (k == N_VAR) ? ct_OwnFind::sb_find(h, (*h->arena->node(lhs)).text2) : -1;
     /* P-5.2 (SH-117): an `out` / `ref` owning string target is the caller's
        storage, not a tracked local. The caller-side rule already requires an
        owning `out` actual to hold a value, and a `ref` alias names the
@@ -787,16 +1591,16 @@ pub int sb_assign(struct ct_OwnHost *self, int n, int ind)
        caller's previous buffer leaks; without the retain two handles share one
        reference. */
     param_own = (k == N_VAR
-                 && ((*self->arena->node(lhs)).aux == 2
-                     || (*self->arena->node(lhs)).aux == 3));
-    borrowed = ((*self->arena->node(n)).sflags & 2) ? 1 : 0;
+                 && ((*h->arena->node(lhs)).aux == 2
+                     || (*h->arena->node(lhs)).aux == 3));
+    borrowed = ((*h->arena->node(n)).sflags & 2) ? 1 : 0;
     /* a storage position owns a reference even for a borrowed source; a local
        keeps the borrow. Only a place can be address-taken directly, so a
        borrowed rvalue (`h.tag = v.get(0)`) goes through a temporary. */
-    if (k != N_VAR) wrap = (borrowed || sb_is_place(self, rhs));
-    else wrap = (!borrowed && sb_is_place(self, rhs));
-    needsrc = wrap && !sb_is_place(self, rhs);
-    release_old = (idx >= 0 && sb_live_at(idx)->own && !borrowed) || param_own;
+    if (k != N_VAR) wrap = (borrowed || ct_OwnFind::sb_is_place(h, rhs));
+    else wrap = (!borrowed && ct_OwnFind::sb_is_place(h, rhs));
+    needsrc = wrap && !ct_OwnFind::sb_is_place(h, rhs);
+    release_old = (idx >= 0 && ct_OwnRows::sb_live_at(idx)->own && !borrowed) || param_own;
     fbase = "";
     ffield = "";
     fowner = -1;
@@ -804,9 +1608,9 @@ pub int sb_assign(struct ct_OwnHost *self, int n, int ind)
        machine (`h.tag`): a definitely defined field releases its old value, a
        conditional definition is a hard error. An arrow / deref target is
        handled below (SH-144). */
-    if (!borrowed && k == N_MEMBER && sb_field_key(self, lhs, &fbase, &ffield, &fowner)) {
-        int maybe = 0, st = sb_field_state(self, fowner, fbase, ffield, &maybe);
-        if (fowner >= 0 && (maybe || (st < 0 && sb_field_loop_unsafe(self, fowner)))) {
+    if (!borrowed && k == N_MEMBER && ct_OwnText::sb_field_key(h, lhs, &fbase, &ffield, &fowner)) {
+        int maybe = 0, st = ct_OwnRet::sb_field_state(h, fowner, fbase, ffield, &maybe);
+        if (fowner >= 0 && (maybe || (st < 0 && ct_OwnRet::sb_field_loop_unsafe(h, fowner)))) {
             /* S1a-0 C2n-3: the message repeats a generated `base.field`
                key; both halves can be 159 bytes, so the 320-byte row cut it. */
             const char *fmsg;
@@ -815,7 +1619,7 @@ pub int sb_assign(struct ct_OwnHost *self, int n, int ind)
                      " the compiler cannot release the old owning value safely"
                      " (initialise the struct with '{ 0 }', or release it explicitly)",
                      fbase, ffield);
-            return self->fail_from(self->ctx, n, fmsg);
+            return h->fail_from(h->ctx, n, fmsg);
         }
         if (st >= 0 && !maybe) release_old = 1;
     }
@@ -829,53 +1633,47 @@ pub int sb_assign(struct ct_OwnHost *self, int n, int ind)
        a target whose storage was never written is the C-level initialisation
        contract, exactly as for a local rebind. */
     if (!borrowed && (k == N_ARROW || k == N_DEREF)) {
-        int pb = (*self->arena->node(lhs)).a;
-        if (pb >= 0 && (*self->arena->node(pb)).kind == N_VAR)
+        int pb = (*h->arena->node(lhs)).a;
+        if (pb >= 0 && (*h->arena->node(pb)).kind == N_VAR)
             release_old = 1;
     }
-    self->emit_indent(self->ctx, ind);
-    fputs("{ ", (*self->out));
+    h->emit_indent(h->ctx, ind);
+    fputs("{ ", (*h->out));
     if (release_old) {
-        fprintf((*self->out), "%s _ct_sold%d = ", t, (*self->ntmp));
-        if (self->emit_expr(self->ctx, lhs) != 0) return -1;
-        fputs("; ", (*self->out));
-        (*self->ntmp)++;
+        fprintf((*h->out), "%s _ct_sold%d = ", t, (*h->ntmp));
+        if (h->emit_expr(h->ctx, lhs) != 0) return -1;
+        fputs("; ", (*h->out));
+        (*h->ntmp)++;
     }
     if (needsrc) {
-        fprintf((*self->out), "%s _ct_src%d = ", t, (*self->ntmp));
-        if (self->emit_expr(self->ctx, rhs) != 0) return -1;
-        fputs("; ", (*self->out));
-        (*self->ntmp)++;
+        fprintf((*h->out), "%s _ct_src%d = ", t, (*h->ntmp));
+        if (h->emit_expr(h->ctx, rhs) != 0) return -1;
+        fputs("; ", (*h->out));
+        (*h->ntmp)++;
     }
-    if (self->emit_expr(self->ctx, lhs) != 0) return -1;
-    fputs(" = ", (*self->out));
-    if (wrap) fprintf((*self->out), "%s_retain(&", self->export_name(pfx));
-    if (needsrc) fprintf((*self->out), "_ct_src%d", (*self->ntmp) - 1);
-    else if (self->emit_expr(self->ctx, rhs) != 0) return -1;
-    if (wrap) fputs(")", (*self->out));
-    fputs("; ", (*self->out));
+    if (h->emit_expr(h->ctx, lhs) != 0) return -1;
+    fputs(" = ", (*h->out));
+    if (wrap) fprintf((*h->out), "%s_retain(&", h->export_name(pfx));
+    if (needsrc) fprintf((*h->out), "_ct_src%d", (*h->ntmp) - 1);
+    else if (h->emit_expr(h->ctx, rhs) != 0) return -1;
+    if (wrap) fputs(")", (*h->out));
+    fputs("; ", (*h->out));
     if (release_old)
-        fprintf((*self->out), "%s_release(&_ct_sold%d); ", self->export_name(pfx), (*self->ntmp) - 1);
-    fputs("}\n", (*self->out));
-    if (idx >= 0) sb_live_at(idx)->own = borrowed ? 0 : 1;
+        fprintf((*h->out), "%s_release(&_ct_sold%d); ", h->export_name(pfx), (*h->ntmp) - 1);
+    fputs("}\n", (*h->out));
+    if (idx >= 0) ct_OwnRows::sb_live_at(idx)->own = borrowed ? 0 : 1;
     if ((k == N_MEMBER || k == N_ARROW) && fbase[0])
-        sb_field_mark(self, fbase, ffield, fowner);
+        ct_OwnRet::sb_field_mark(h, fbase, ffield, fowner);
     return 1;
 }
-pub int sb_container_view(const char *method)
-{
-    if (!own_state()->recv[0]) return 0;
-    if (strncmp(own_state()->recv, "Vec_", 4) != 0 && strncmp(own_state()->recv, "Map_", 4) != 0)
-        return 0;
-    return strcmp(own_state()->method, method) == 0;
 }
-/* LANG-43: 1 when a raw aggregate initialiser can only spell a zero payload
-   (`{ 0 }`, `{ 0, 0 }`, empty braces). Anything else may name a place. */
-static int sb_raw_zero_init(struct ct_OwnHost *self, int init)
+
+impl ct_OwnDecl {
+    pub static int sb_raw_zero_init(struct ct_OwnHost *h, int init)
 {
     const char *t;
 
-    t = sb_raw_text(self, init);
+    t = ct_OwnText::sb_raw_text(h, init);
     if (!t) return 0;
     while (*t == ' ' || *t == '\t' || *t == '\n' || *t == '\r') t++;
     if (*t != '{') return 0;
@@ -897,61 +1695,180 @@ static int sb_raw_zero_init(struct ct_OwnHost *self, int init)
         return 0;
     }
 }
-pub int sb_decl(struct ct_OwnHost *self, int n, int ind)
+}
+
+impl ct_OwnDecl {
+    pub static void sb_lpush(struct ct_OwnHost *h, const char *name, const char *type)
+{
+    (void)h;
+    const char *pname, *ptype;
+    pname = source::ct_intern(name);
+    ptype = source::ct_intern(type);
+    if (!pname || !ptype) return;   /* OOM: the row is not pushed */
+    ct_OwnRowsPush::sb_local_push(pname, ptype);
+}
+}
+
+impl ct_OwnDecl {
+    pub static void sb_mark_aggregate(struct ct_OwnHost *h, int decl)
+{
+    const char *tp = (*h->arena->node(decl)).text;
+    const char *txt;
+    int si, fi, owner;
+    if ((*h->arena->node(decl)).a < 0) return;
+    /* LANG-45: a structured aggregate declaration keeps `{ 0 }` and writes its
+       fields right after the declaration (`decl.b`). The initializer therefore
+       does not define an owning field; marking it would make the first write
+       release a pseudo old value, which the card forbids. The write itself
+       marks the field for any later reassignment. */
+    if ((*h->arena->node(decl)).b >= 0) return;
+    txt = ct_OwnText::sb_raw_text(h, (*h->arena->node(decl)).a);
+    if (!txt) return;
+    while (*txt == ' ' || *txt == '\t' || *txt == '\n' || *txt == '\r') txt++;
+    if (*txt != '{') return;
+    /* S1a-0 C2p-8: a view of the declared spelling, not a 160-byte copy. */
+    txt = tp;
+    if (strncmp(txt, "struct ", 7) == 0) txt += 7;
+    while (*txt == ' ') txt++;
+    struct AdtTable *w11_adt_323 = symbols::sym_adt(h->sym);
+    si = w11_adt_323->find_struct(txt);
+    if (si < 0) return;
+    owner = ct_OwnRows::sb_local_len() - 1;
+    if (owner < 0) return;
+    for (fi = 0; fi < w11_adt_323->struct_at(si)->nfields; fi++) {
+    struct AdtTable *w11_adt_325 = symbols::sym_adt(h->sym);
+        if (w11_adt_325->struct_field_at(si, fi)->dims[0]) continue;
+        if (!symbols::ct_is_string_value_type(w11_adt_325->struct_field_at(si, fi)->type))
+            continue;
+        ct_OwnRet::sb_field_mark(h, ct_OwnRows::sb_local_at(owner)->name, w11_adt_325->struct_field_at(si, fi)->name, owner);
+    }
+}
+}
+
+impl ct_OwnDecl {
+    pub static void sb_push(struct ct_OwnHost *h, const char *name, const char *type, int own)
+{
+    (void)h;
+    const char *pname, *ptype;
+    pname = source::ct_intern(name);
+    ptype = source::ct_intern(type);
+    if (!pname || !ptype) return;   /* OOM: the row is not pushed */
+    ct_OwnRowsPush::sb_live_push(pname, ptype, own, 0);
+}
+}
+
+impl ct_OwnBlock {
+    pub static int sb_container_glue_body(struct ct_OwnHost *h)
+{
+    return (*h->cbody) != 0;
+}
+}
+
+impl ct_OwnText {
+    pub static int sb_owning_struct_type(struct ct_OwnHost *h, const char *type)
+{
+    const char *t, *sname;
+    int is_ptr, si, fi;
+    if (!type || !type[0]) return 0;
+    if (strchr(type, '*') || strchr(type, '[')) return 0;
+    t = ct_OwnText::sb_norm_text(h, type);
+    if (!t) return 0;
+    if (!semantics::ct_TypeInferIface::tc_concrete_struct_text(h->ty, t, &sname, &is_ptr)) return 0;
+    if (is_ptr) return 0;
+    struct AdtTable *w11_adt_329 = symbols::sym_adt(h->sym);
+    si = w11_adt_329->find_struct(sname);
+    if (si < 0) return 0;
+    for (fi = 0; fi < w11_adt_329->struct_at(si)->nfields; fi++)
+        if (!w11_adt_329->struct_field_at(si, fi)->dims[0]
+            && symbols::ct_is_string_value_type(w11_adt_329->struct_field_at(si, fi)->type))
+            return 1;
+    return 0;
+}
+}
+
+impl ct_OwnDecl {
+    pub static int sb_struct_decl_check(struct ct_OwnHost *h, int n)
+{
+    const char *t;
+    int init;
+    if ((*h->arena->node(n)).kind != N_DECL) return 0;
+    /* LANG-36 S1 / SH-102: a built-in container instance body is element glue
+       (the `T` / `K` / `V` element moves and copies). */
+    if (ct_OwnBlock::sb_container_glue_body(h)) return 0;
+    if ((*h->arena->node(n)).aux == 1) return 0;        /* static storage */
+    if ((*h->arena->node(n)).text3[0]) return 0;        /* array declarator */
+    t = (*h->arena->node(n)).text;
+    if (!t || !t[0]) return 0;
+    /* SH-102 / LANG-36 S1: a `T` / `K` / `V`-position local in a generic
+       instance is container glue, not a user alias. */
+    if (ct_OwnText::sb_is_tparam(h, t) && ct_OwnBlock::sb_container_glue_body(h)) return 0;
+    if (!ct_OwnText::sb_owning_struct_type(h, t)) return 0;
+    init = (*h->arena->node(n)).a;
+    if (init < 0) return 0;
+    if (!ct_OwnRec::sb_rhs_place(h, init)) return 0;
+    return h->fail_from(h->ctx, n,
+        "whole-struct declaration initialiser would shallow-copy its owning String field;"
+        " initialise it from a call result or copy each owning field explicitly"
+        " (for example dst.s = src.s.copy())");
+}
+}
+
+impl ct_OwnDecl {
+    pub static int sb_decl(struct ct_OwnHost *h, int n, int ind)
 {
     const char *tp;
     const char *pfx;
     int kind, init, borrowed, adt, bind, pay, cont, cborrow;
-    if ((*self->arena->node(n)).kind != N_DECL) return 0;
+    if ((*h->arena->node(n)).kind != N_DECL) return 0;
     /* LANG-36 S2: a declaration initialiser copies a stored place exactly like
        a whole-struct assignment; the same guard applies before the declaration
        is written. */
-    if (sb_struct_decl_check(self, n) != 0) return -1;
-    tp = (*self->arena->node(n)).text;
+    if (ct_OwnDecl::sb_struct_decl_check(h, n) != 0) return -1;
+    tp = (*h->arena->node(n)).text;
     kind = symbols::ct_is_string_value_type(tp);
-    struct AdtTable *w11_adt_315 = symbols::sym_adt(self->sym);
+    struct AdtTable *w11_adt_315 = symbols::sym_adt(h->sym);
     /* LANG-29 S2 / B3: an ADT local is an owning binding; a match binding
        (aux 3) owns its payload copy for every owning payload type, including
        the containers and Box that an ordinary local still releases explicitly. */
     adt = !strchr(tp, '*') && (w11_adt_315->adt_from_type(tp) >= 0)
-          && adt_owns(self, w11_adt_315->adt_from_type(tp), 0);
-    bind = ((*self->arena->node(n)).aux == 3) && sb_life_prefix_text(self, tp) != 0;
+          && ct_OwnRec::adt_owns(h, w11_adt_315->adt_from_type(tp), 0);
+    bind = ((*h->arena->node(n)).aux == 3) && ct_OwnText::sb_life_prefix_text(h, tp) != 0;
     /* LANG-43: an `Option` / `Result` value owns its payload and is released
        at its scope exit. The template spelling resolves to the concrete
        instance through the same substitution the container path uses. */
-    pay = sb_payload_autodrop_type(self, tp) != 0;
+    pay = ct_OwnType::sb_payload_autodrop_type(h, tp) != 0;
     /* LANG-44: a generic instance body keeps the old shape -- the instance's
        own `release` may be defined later in the unit and has no forward
        prototype inside the body, so a scope-exit call there would not build.
        Such a local stays on the conservative side (leak, never abort). */
-    cont = !pay && !(*self->ginst)[0] && sb_container_autodrop_type(self, tp) != 0;
+    cont = !pay && !(*h->ginst)[0] && ct_OwnType::sb_container_autodrop_type(h, tp) != 0;
     cborrow = 0;
     if (cont) {
-    struct ParseCtx *w11_ctx_363 = symbols::sym_ctx(self->sym);
-        int vi = w11_ctx_363->find_var((*self->arena->node(n)).text2);
-        struct Scope *w11_scope_364 = symbols::sym_scope(self->sym);
-        cborrow = ((*self->arena->node(n)).sflags & 2) != 0
+    struct ParseCtx *w11_ctx_363 = symbols::sym_ctx(h->sym);
+        int vi = w11_ctx_363->find_var((*h->arena->node(n)).text2);
+        struct Scope *w11_scope_364 = symbols::sym_scope(h->sym);
+        cborrow = ((*h->arena->node(n)).sflags & 2) != 0
                   || (vi >= 0 && w11_scope_364->var_at(vi)->cview);
     }
     /* a static local outlives the block; a shadowed auto-drop alias is not a
        plain binding; an array is not a value */
-    if ((*self->arena->node(n)).aux == 1
-        && (*self->arena->node(n)).text3[0] == 0) {
+    if ((*h->arena->node(n)).aux == 1
+        && (*h->arena->node(n)).text3[0] == 0) {
         /* LANG-36 F2: record the block-scope static so a bare `return a` can
            tell it from a movable local; the row is not an owning binding. */
-        int before = sb_local_len();
-        sb_lpush(self, (*self->arena->node(n)).text2, tp);
-        if (sb_local_len() > before) sb_local_at(sb_local_len() - 1)->is_static = 1;
+        int before = ct_OwnRows::sb_local_len();
+        ct_OwnDecl::sb_lpush(h, (*h->arena->node(n)).text2, tp);
+        if (ct_OwnRows::sb_local_len() > before) ct_OwnRows::sb_local_at(ct_OwnRows::sb_local_len() - 1)->is_static = 1;
     }
-    if ((*self->arena->node(n)).text3[0] || (*self->arena->node(n)).aux == 1
-        || (*self->arena->node(n)).aux == 2) return 0;
-    init = (*self->arena->node(n)).a;
+    if ((*h->arena->node(n)).text3[0] || (*h->arena->node(n)).aux == 1
+        || (*h->arena->node(n)).aux == 2) return 0;
+    init = (*h->arena->node(n)).a;
     if (!kind && !adt && !bind && !pay && !cont) {
         /* a plain local still records its declared type: `h.tag = s` needs it,
            and an aggregate initialiser defines every owning field (C zero-fills
            the omitted members) */
-        sb_lpush(self, (*self->arena->node(n)).text2, tp);
-        sb_mark_aggregate(self, n);
+        ct_OwnDecl::sb_lpush(h, (*h->arena->node(n)).text2, tp);
+        ct_OwnDecl::sb_mark_aggregate(h, n);
         return 0;
     }
     if (pay && !bind) {
@@ -960,18 +1877,18 @@ pub int sb_decl(struct ct_OwnHost *self, int n, int ind)
            initialiser may carry a place, so both stay on the conservative
            side: neither binding is released (leak, never a wrong free). */
         if (init >= 0) {
-            int ik = (*self->arena->node(init)).kind;
+            int ik = (*h->arena->node(init)).kind;
             if (ik == N_VAR) {
-                sb_autodrop_clear_name(self,
-                                       (*self->arena->node(init)).text2);
-                sb_lpush(self, (*self->arena->node(n)).text2, tp);
-                sb_mark_aggregate(self, n);
+                ct_OwnType::sb_autodrop_clear_name(h,
+                                       (*h->arena->node(init)).text2);
+                ct_OwnDecl::sb_lpush(h, (*h->arena->node(n)).text2, tp);
+                ct_OwnDecl::sb_mark_aggregate(h, n);
                 return 0;
             }
             if ((ik == N_RAW || ik == N_INIT_BRACE || ik == N_INIT_MBRACE)
-                && !sb_raw_zero_init(self, init)) {
-                sb_lpush(self, (*self->arena->node(n)).text2, tp);
-                sb_mark_aggregate(self, n);
+                && !ct_OwnDecl::sb_raw_zero_init(h, init)) {
+                ct_OwnDecl::sb_lpush(h, (*h->arena->node(n)).text2, tp);
+                ct_OwnDecl::sb_mark_aggregate(h, n);
                 return 0;
             }
         }
@@ -987,516 +1904,250 @@ pub int sb_decl(struct ct_OwnHost *self, int n, int ind)
         if (cborrow) {
             delegate = 1;
         } else if (init >= 0) {
-            int ik = (*self->arena->node(init)).kind;
+            int ik = (*h->arena->node(init)).kind;
             if (ik == N_VAR) {
-                sb_autodrop_clear_name(self,
-                                       (*self->arena->node(init)).text2);
+                ct_OwnType::sb_autodrop_clear_name(h,
+                                       (*h->arena->node(init)).text2);
                 delegate = 1;
-            } else if (ik == N_MCALL && (*self->arena->node(init)).text2
-                       && (strcmp((*self->arena->node(init)).text2, "unwrap") == 0
-                           || strcmp((*self->arena->node(init)).text2, "unwrap_or") == 0
-                           || strcmp((*self->arena->node(init)).text2, "unwrap_err") == 0
-                           || strcmp((*self->arena->node(init)).text2, "unwrap_err_or") == 0)
-                       && (*self->arena->node(init)).a >= 0
-                       && (*self->arena->node((*self->arena->node(init)).a)).kind == N_VAR) {
+            } else if (ik == N_MCALL && (*h->arena->node(init)).text2
+                       && (strcmp((*h->arena->node(init)).text2, "unwrap") == 0
+                           || strcmp((*h->arena->node(init)).text2, "unwrap_or") == 0
+                           || strcmp((*h->arena->node(init)).text2, "unwrap_err") == 0
+                           || strcmp((*h->arena->node(init)).text2, "unwrap_err_or") == 0)
+                       && (*h->arena->node(init)).a >= 0
+                       && (*h->arena->node((*h->arena->node(init)).a)).kind == N_VAR) {
                 /* LANG-43: a container payload read out of an `Option` /
                    `Result` is a shallow copy (D-013 does not own-retain
                    containers); registering both the destination and the
                    carrier would release the same buffer twice. Keep the
                    carrier alive instead (leak, never a double free). */
-                sb_autodrop_clear_name(self,
-                    (*self->arena->node((*self->arena->node(init)).a)).text2);
+                ct_OwnType::sb_autodrop_clear_name(h,
+                    (*h->arena->node((*h->arena->node(init)).a)).text2);
                 delegate = 1;
             } else if (ik == N_INIT_RANGE) {
                 delegate = 2;
             } else if (ik == N_RAW || ik == N_INIT_BRACE || ik == N_INIT_MBRACE) {
-                if (!sb_raw_zero_init(self, init)) delegate = 1;
+                if (!ct_OwnDecl::sb_raw_zero_init(h, init)) delegate = 1;
                 else delegate = 2;
             }
         }
         if (delegate) {
-            sb_lpush(self, (*self->arena->node(n)).text2, tp);
-            sb_mark_aggregate(self, n);
+            ct_OwnDecl::sb_lpush(h, (*h->arena->node(n)).text2, tp);
+            ct_OwnDecl::sb_mark_aggregate(h, n);
             if (delegate == 2 && !cborrow) {
-                sb_push(self, (*self->arena->node(n)).text2, tp, 1);
-                if (sb_live_len() > 0) sb_live_at(sb_live_len() - 1)->adrop = 1;
+                ct_OwnDecl::sb_push(h, (*h->arena->node(n)).text2, tp, 1);
+                if (ct_OwnRows::sb_live_len() > 0) ct_OwnRows::sb_live_at(ct_OwnRows::sb_live_len() - 1)->adrop = 1;
             }
             return 0;
         }
     }
     if (kind && !bind && init >= 0) {
-        int k = (*self->arena->node(init)).kind;
+        int k = (*h->arena->node(init)).kind;
         if (k == N_INIT_RANGE || k == N_INIT_BRACE || k == N_INIT_MBRACE
             || k == N_RAW || k == N_CLOSURE) return 0;
     }
-    pfx = sb_life_prefix_text(self, tp);
+    pfx = ct_OwnText::sb_life_prefix_text(h, tp);
     if (!pfx) {
         /* a pointer / otherwise untracked spelling is still a local whose type
            later member assignments resolve: fall back to the plain record. */
-        sb_lpush(self, (*self->arena->node(n)).text2, tp);
-        sb_mark_aggregate(self, n);
+        ct_OwnDecl::sb_lpush(h, (*h->arena->node(n)).text2, tp);
+        ct_OwnDecl::sb_mark_aggregate(h, n);
         return 0;
     }
-    if (self->hoist_rvalue(self->ctx, n) != 0) return -1;
-    if (self->emit_hoists(self->ctx, ind) != 0) return -1;
-    self->emit_indent(self->ctx, ind);
-    if (self->emit_type_name_dims(self->ctx, tp, (*self->arena->node(n)).text2,
-                                  (*self->arena->node(n)).text3) != 0) return -1;
-    if ((*self->arena->node(n)).aux == 3)
-        fputs(" __attribute__((unused))", (*self->out));
+    if (h->hoist_rvalue(h->ctx, n) != 0) return -1;
+    if (h->emit_hoists(h->ctx, ind) != 0) return -1;
+    h->emit_indent(h->ctx, ind);
+    if (h->emit_type_name_dims(h->ctx, tp, (*h->arena->node(n)).text2,
+                                  (*h->arena->node(n)).text3) != 0) return -1;
+    if ((*h->arena->node(n)).aux == 3)
+        fputs(" __attribute__((unused))", (*h->out));
     borrowed = 0;
     if (init < 0) {
-        fputs(" = { 0 }", (*self->out));
+        fputs(" = { 0 }", (*h->out));
     } else {
         int wrap, ik;
-        ik = (*self->arena->node(init)).kind;
-        borrowed = ((*self->arena->node(n)).sflags & 2) ? 1 : 0;
+        ik = (*h->arena->node(init)).kind;
+        borrowed = ((*h->arena->node(n)).sflags & 2) ? 1 : 0;
         /* LANG-56: an arm binding is an owning copy of the subject's payload.
            Every owning payload -- String, Vec, Map, Box, Option/Result, ADT --
            takes its own reference here and the arm/block tail releases it, so
            the helper pair is the same one the type already uses. The copy is
            unconditional: an or-pattern's conditional initialiser is not a C
            place, but it still aliases a live payload. */
-        wrap = bind || (!borrowed && !sb_rhs_fresh(self, init)
-               && (sb_is_place(self, init)
+        wrap = bind || (!borrowed && !ct_OwnRec::sb_rhs_fresh(h, init)
+               && (ct_OwnFind::sb_is_place(h, init)
                    || (ik == N_RAW
-                       && self->text_place_p((*self->arena->node(init)).aux
-                              ? ast::strpool_at( (int)(*self->arena->node(init)).num)
-                              : (*self->arena->node(init)).text))));
-        fputs(" = ", (*self->out));
-        if (wrap) fprintf((*self->out), "%s_retain(&", self->export_name(pfx));
-        if (self->emit_expr(self->ctx, init) != 0) return -1;
-        if (wrap) fputs(")", (*self->out));
+                       && h->text_place_p((*h->arena->node(init)).aux
+                              ? ast::strpool_at( (int)(*h->arena->node(init)).num)
+                              : (*h->arena->node(init)).text))));
+        fputs(" = ", (*h->out));
+        if (wrap) fprintf((*h->out), "%s_retain(&", h->export_name(pfx));
+        if (h->emit_expr(h->ctx, init) != 0) return -1;
+        if (wrap) fputs(")", (*h->out));
     }
-    fputs(";\n", (*self->out));
-    sb_lpush(self, (*self->arena->node(n)).text2, tp);
-    sb_push(self, (*self->arena->node(n)).text2, tp, borrowed ? 0 : 1);
-    if ((pay || cont) && sb_live_len() > 0) sb_live_at(sb_live_len() - 1)->adrop = 1;
+    fputs(";\n", (*h->out));
+    ct_OwnDecl::sb_lpush(h, (*h->arena->node(n)).text2, tp);
+    ct_OwnDecl::sb_push(h, (*h->arena->node(n)).text2, tp, borrowed ? 0 : 1);
+    if ((pay || cont) && ct_OwnRows::sb_live_len() > 0) ct_OwnRows::sb_live_at(ct_OwnRows::sb_live_len() - 1)->adrop = 1;
     return 1;
 }
-pub const char *sb_expr_type_text(struct ct_OwnHost *self, int n)
-{
-    const char *t;
-    const char *out;
-    int k, i;
-    size_t ln;
-
-    if (n < 0) return (const char *)0;
-    k = (*self->arena->node(n)).kind;
-    if (k == N_VAR) {
-        i = sb_lfind(self, (*self->arena->node(n)).text2);
-        if (i >= 0) {
-            if (sb_is_tparam(self, sb_local_at(i)->type)) own_state()->hitparam = 1;
-            return sb_norm_text(self, sb_local_at(i)->type);
-        }
-        struct ParseCtx *w11_ctx_365 = symbols::sym_ctx(self->sym);
-        i = w11_ctx_365->find_var((*self->arena->node(n)).text2);
-        if (i >= 0) {
-        struct Scope *w11_scope_366 = symbols::sym_scope(self->sym);
-            if (sb_is_tparam(self, w11_scope_366->var_at(i)->type)) own_state()->hitparam = 1;
-            return sb_norm_text(self, w11_scope_366->var_at(i)->type);
-        }
-        return (const char *)0;
-    }
-    if (k == N_MEMBER || k == N_ARROW) {
-        const char *sname;
-        int is_ptr, si, fi;
-        t = sb_expr_type_text(self, (*self->arena->node(n)).a);
-        if (!t) return (const char *)0;
-        is_ptr = (k == N_ARROW);
-        if (!semantics::ct_TypeInferIface::tc_concrete_struct_text(self->ty, t, &sname, &is_ptr)) return (const char *)0;
-        struct AdtTable *w11_adt_316 = symbols::sym_adt(self->sym);
-        si = w11_adt_316->find_struct(sname);
-        if (si < 0) return (const char *)0;
-        for (fi = 0; fi < w11_adt_316->struct_at(si)->nfields; fi++)
-            if (strcmp(w11_adt_316->struct_field_at(si, fi)->name,
-                       (*self->arena->node(n)).text2) == 0) {
-                       struct AdtTable *w11_adt_318 = symbols::sym_adt(self->sym);
-                if (w11_adt_318->struct_field_at(si, fi)->dims[0]) return (const char *)0;
-                /* an instance row carries substituted field types; the
-                   template row keeps `T` / `V`, which is how a container
-                   element assignment is recognised */
-                if (w11_adt_318->struct_at(si)->is_inst) {
-                    int i2, nt;
-                    struct StructInst *ins2 = symbols::sym_adt(self->sym)->regs->inst.ct_insts(&nt);
-                    int k2 = -1;
-                    struct AdtTable *w11_adt_320 = symbols::sym_adt(self->sym);
-                    if (ins2)
-                        k2 = symbols::sym_adt(self->sym)->regs->inst.ct_inst_find(w11_adt_320->struct_at(si)->name);
-                    if (k2 >= 0) {
-                        int tm = ins2[k2].tmpl_row;
-                        int ntm, tf;
-                        struct StructTmpl *tps2 = symbols::sym_adt(self->sym)->regs->tmpl.ct_tmpls(&ntm);
-                        if (tm >= 0 && tps2) {
-                            for (tf = 0; tf < tps2[tm].nfields; tf++)
-                                if (strcmp(tps2[tm].field_at(tf)->name, (*self->arena->node(n)).text2) == 0)
-                                    if (sb_is_tparam(self, tps2[tm].field_at(tf)->type))
-                                        own_state()->hitparam = 1;
-                        }
-                        (void)i2;
-                    }
-                }
-                return sb_norm_text(self, w11_adt_318->struct_field_at(si, fi)->type);
-            }
-        return (const char *)0;
-    }
-    if (k == N_DEREF) {
-        out = sb_expr_type_text(self, (*self->arena->node(n)).a);
-        if (!out) return (const char *)0;
-        ln = strlen(out);
-        while (ln > 0 && out[ln - 1] == ' ') ln--;
-        if (ln == 0 || out[ln - 1] != '*') return (const char *)0;
-        ln--;
-        while (ln > 0 && out[ln - 1] == ' ') ln--;
-        return source::ct_intern_len(out, (int)ln);
-    }
-    if (k == N_INDEX) {
-        out = sb_expr_type_text(self, (*self->arena->node(n)).a);
-        if (!out) return (const char *)0;
-        /* an array declarator's type carries no star, so only a pointer base
-           loses one; an array base already names the element */
-        ln = strlen(out);
-        while (ln > 0 && out[ln - 1] == ' ') ln--;
-        if (ln > 0 && out[ln - 1] == '*') {
-            ln--;
-            while (ln > 0 && out[ln - 1] == ' ') ln--;
-            return source::ct_intern_len(out, (int)ln);
-        }
-        return out;
-    }
-    return (const char *)0;
 }
-pub int sb_field_find(struct ct_OwnHost *self, int owner, const char *base, const char *field)
+
+impl ct_OwnClass {
+    pub static int sb_snap_find(struct FldSnap *s, int owner, const char *path)
 {
     int i;
-    (void)self;
-    for (i = sb_field_len() - 1; i >= 0; i--)
-        if (sb_field_at(i)->owner == owner && sb_path_is(sb_field_at(i)->path, base, field)) return i;
+    for (i = 0; i < s->n; i++)
+        if (s->owner[i] == owner && strcmp(s->path[i], path) == 0) return i;
     return -1;
 }
-pub void sb_field_if_merge(struct ct_OwnHost *self, struct FldSnap *pre, struct FldSnap *thn, struct FldSnap *els)
+}
+
+impl ct_OwnRet {
+    pub static void sb_field_if_merge(struct ct_OwnHost *h, struct FldSnap *pre, struct FldSnap *thn, struct FldSnap *els)
 {
     int i, j;
-    (void)self;
-    sb_fields_clear();
+    (void)h;
+    ct_OwnRows::sb_fields_clear();
     for (i = 0; i < pre->n; i++) {
-        int ti = sb_snap_find(thn, pre->owner[i], pre->path[i]);
-        int ei = sb_snap_find(els, pre->owner[i], pre->path[i]);
+        int ti = ct_OwnClass::sb_snap_find(thn, pre->owner[i], pre->path[i]);
+        int ei = ct_OwnClass::sb_snap_find(els, pre->owner[i], pre->path[i]);
         int def = pre->defined[i] || ((ti >= 0 && thn->defined[ti]) && (ei >= 0 && els->defined[ei]));
-        sb_field_push(pre->path[i], pre->owner[i], sb_block_len(),
+        ct_OwnRowsPush::sb_field_push(pre->path[i], pre->owner[i], ct_OwnRows::sb_block_len(),
                       def ? 0 : 1);
     }
     for (i = 0; i < thn->n; i++) {
-        int pi = sb_snap_find(pre, thn->owner[i], thn->path[i]);
-        int ei = sb_snap_find(els, thn->owner[i], thn->path[i]);
+        int pi = ct_OwnClass::sb_snap_find(pre, thn->owner[i], thn->path[i]);
+        int ei = ct_OwnClass::sb_snap_find(els, thn->owner[i], thn->path[i]);
         int def;
         if (pi >= 0) continue;   /* already merged with the pre state */
         def = (thn->defined[i] && ei >= 0 && els->defined[ei]);
-        sb_field_push(thn->path[i], thn->owner[i], sb_block_len(),
+        ct_OwnRowsPush::sb_field_push(thn->path[i], thn->owner[i], ct_OwnRows::sb_block_len(),
                       def ? 0 : 1);
     }
     for (i = 0; i < els->n; i++) {
-        int pi = sb_snap_find(pre, els->owner[i], els->path[i]);
-        int ti = sb_snap_find(thn, els->owner[i], els->path[i]);
+        int pi = ct_OwnClass::sb_snap_find(pre, els->owner[i], els->path[i]);
+        int ti = ct_OwnClass::sb_snap_find(thn, els->owner[i], els->path[i]);
         if (pi >= 0 || ti >= 0) continue;   /* merged above */
-        sb_field_push(els->path[i], els->owner[i], sb_block_len(), 1);
+        ct_OwnRowsPush::sb_field_push(els->path[i], els->owner[i], ct_OwnRows::sb_block_len(), 1);
     }
     (void)j;
 }
-pub int sb_field_key(struct ct_OwnHost *self, int lhs, const char **base,
-                        const char **field, int *owner)
-{
-    int b, vi;
-    if (lhs < 0) return 0;
-    if ((*self->arena->node(lhs)).kind != N_MEMBER && (*self->arena->node(lhs)).kind != N_ARROW)
-        return 0;
-    b = (*self->arena->node(lhs)).a;
-    if (b < 0 || (*self->arena->node(b)).kind != N_VAR) return 0;
-    /* S1a-0 C2p-8: both halves are already pool texts; hand them out as
-       views so a 2000-byte local / field name is not cut at a 160 row. */
-    *base = (*self->arena->node(b)).text2;
-    *field = (*self->arena->node(lhs)).text2;
-    vi = sb_lfind(self, *base);
-    if (vi >= 0) {
-        *owner = vi;
-        return 1;
-    }
-    struct ParseCtx *w11_ctx_368 = symbols::sym_ctx(self->sym);
-    vi = w11_ctx_368->find_var(*base);
-    struct Scope *w11_scope_369 = symbols::sym_scope(self->sym);
-    if (vi >= 0 && w11_scope_369->var_at(vi)->is_global) {
-        *owner = -1;
-        return 1;
-    }
-    return 0;
 }
-pub int sb_field_loop_unsafe(struct ct_OwnHost *self, int owner)
+
+impl ct_OwnRowsPush {
+    pub static void sb_field_restore(struct ct_OwnHost *h, struct FldSnap *s)
 {
     int i;
-    (void)self;
-    if (owner < 0) return 0;
-    for (i = sb_block_len() - 1; i >= 0; i--) {
-        if (sb_block_at(i)->kind != 1) continue;
-        if (owner < sb_block_at(i)->lblk) return 1;
-    }
-    return 0;
-}
-pub void sb_field_mark(struct ct_OwnHost *self, const char *base, const char *field, int owner)
-{
-    int i;
-    const char *want;
-    i = sb_field_find(self, owner, base, field);
-    if (i >= 0) {
-        /* a field already definitely defined at this or a shallower depth
-           keeps that definition; only a conditional one is upgraded here */
-        if (sb_field_at(i)->maybe || sb_field_at(i)->depth > sb_block_len()) {
-            sb_field_at(i)->depth = sb_block_len();
-            sb_field_at(i)->maybe = 0;
-        }
-        return;
-    }
-    want = source::ct_intern_join(base, ".");
-    want = want ? source::ct_intern_join(want, field) : (const char *)0;
-    if (!want) return;              /* OOM: the field is not tracked */
-    sb_field_push(want, owner, sb_block_len(), 0);
-}
-pub void sb_field_merge(struct ct_OwnHost *self, int keep_depth, int keep_ln)
-{
-    int i, j = 0;
-    (void)self;
-    for (i = 0; i < sb_field_len(); i++) {
-        if (sb_field_at(i)->owner >= keep_ln && sb_field_at(i)->owner >= 0) continue;
-        if (sb_field_at(i)->depth > keep_depth) {
-            sb_field_at(i)->depth = keep_depth;
-            sb_field_at(i)->maybe = 1;
-        }
-        /* the pool owns the text: compacting only moves the pointer */
-        sb_field_at(j)->path = sb_field_at(i)->path;
-        sb_field_at(j)->owner = sb_field_at(i)->owner;
-        sb_field_at(j)->depth = sb_field_at(i)->depth;
-        sb_field_at(j)->maybe = sb_field_at(i)->maybe;
-        j++;
-    }
-    sb_field_truncate(j);
-}
-pub void sb_field_restore(struct ct_OwnHost *self, struct FldSnap *s)
-{
-    int i;
-    (void)self;
-    sb_fields_clear();
+    (void)h;
+    ct_OwnRows::sb_fields_clear();
     for (i = 0; i < s->n && i < 128; i++)
-        sb_field_push(s->path[i], s->owner[i], sb_block_len(),
+        ct_OwnRowsPush::sb_field_push(s->path[i], s->owner[i], ct_OwnRows::sb_block_len(),
                       s->defined[i] ? 0 : 1);
 }
-/* Snapshot the field table for an if-arm merge. */
-pub void sb_field_snap(struct ct_OwnHost *self, struct FldSnap *s)
+}
+
+impl ct_OwnRowsPush {
+    pub static void sb_field_snap(struct ct_OwnHost *h, struct FldSnap *s)
 {
     int i;
-    (void)self;
-    s->n = sb_field_len();
+    (void)h;
+    s->n = ct_OwnRows::sb_field_len();
     if (s->n > 128) s->n = 128;
     for (i = 0; i < s->n; i++) {
-        s->path[i] = sb_field_at(i)->path;
-        s->owner[i] = sb_field_at(i)->owner;
-        s->defined[i] = sb_field_at(i)->maybe ? 0 : 1;
+        s->path[i] = ct_OwnRows::sb_field_at(i)->path;
+        s->owner[i] = ct_OwnRows::sb_field_at(i)->owner;
+        s->defined[i] = ct_OwnRows::sb_field_at(i)->maybe ? 0 : 1;
     }
 }
-pub int sb_field_state(struct ct_OwnHost *self, int owner, const char *base, const char *field, int *maybe)
-{
-    int i = sb_field_find(self, owner, base, field);
-    *maybe = 0;
-    if (i < 0) return -1;
-    *maybe = sb_field_at(i)->maybe || sb_field_at(i)->depth > sb_block_len();
-    return i;
 }
-/* The innermost tracked binding named `name`, or -1. */
-pub int sb_find(struct ct_OwnHost *self, const char *name)
-{
-    (void)self;
-    int i;
-    for (i = sb_live_len() - 1; i >= 0; i--)
-        if (strcmp(sb_live_at(i)->name, name) == 0) return i;
-    return -1;
-}
-pub int sb_is_place(struct ct_OwnHost *self, int n)
-{
-    int k;
-    if (n < 0) return 0;
-    k = (*self->arena->node(n)).kind;
-    return k == N_VAR || k == N_MEMBER || k == N_ARROW || k == N_INDEX
-           || k == N_DEREF || k == N_SLICE_INDEX;
-}
-pub int sb_is_tparam(struct ct_OwnHost *self, const char *raw)
-{
-    size_t n;
-    int i;
-    if (!raw) return 0;
-    n = strlen(raw);
-    while (n > 0 && (raw[n - 1] == ' ' || raw[n - 1] == '\t' || raw[n - 1] == '*')) n--;
-    if (n == 0) return 0;
-    for (i = 0; i < (*self->gtntparam); i++)
-        if ((*self->gtparam)[i] && (*self->gtparam)[i][0]
-            && strlen((*self->gtparam)[i]) == n
-            && strncmp(raw, (*self->gtparam)[i], n) == 0) return 1;
-    return 0;
-}
-pub int sb_jump_base(struct ct_OwnHost *self, int is_cont)
+
+impl ct_OwnRet {
+    pub static int sb_jump_base(struct ct_OwnHost *h, int is_cont)
 {
     int i;
-    (void)self;
-    for (i = sb_block_len() - 1; i >= 0; i--) {
+    (void)h;
+    for (i = ct_OwnRows::sb_block_len() - 1; i >= 0; i--) {
         if (is_cont) {
-            if (sb_block_at(i)->kind == 1) return sb_block_at(i)->blk;
+            if (ct_OwnRows::sb_block_at(i)->kind == 1) return ct_OwnRows::sb_block_at(i)->blk;
         } else {
-            if (sb_block_at(i)->kind == 1 || sb_block_at(i)->kind == 2) return sb_block_at(i)->blk;
+            if (ct_OwnRows::sb_block_at(i)->kind == 1 || ct_OwnRows::sb_block_at(i)->kind == 2) return ct_OwnRows::sb_block_at(i)->blk;
         }
     }
-    if (sb_block_len() > 0) return sb_block_at(sb_block_len() - 1)->blk;
+    if (ct_OwnRows::sb_block_len() > 0) return ct_OwnRows::sb_block_at(ct_OwnRows::sb_block_len() - 1)->blk;
     return 0;
 }
-pub int sb_jump_release(struct ct_OwnHost *self, int ind, int is_cont)
-{
-    return sb_release_from(self, sb_jump_base(self, is_cont), -1, ind);
 }
-/* The innermost local / parameter of `name`, or -1. */
-pub int sb_lfind(struct ct_OwnHost *self, const char *name)
-{
-    (void)self;
-    int i;
-    for (i = sb_local_len() - 1; i >= 0; i--)
-        if (strcmp(sb_local_at(i)->name, name) == 0) return i;
-    return -1;
-}
-/* S10: the container-lifecycle spellings are one row block; the Box check is
-   the symbol-table predicate, not another prefix. */
-static const char *g_life_prefixes[] = {
-    "Vec_", "Map_", "Option_", "Result_", 0
-};
 
-static int sb_life_prefix_base(struct ct_OwnHost *self, const char *base)
+impl ct_OwnDecl {
+    pub static int sb_release_from(struct ct_OwnHost *h, int base, int skip, int ind)
 {
     int i;
+    const char *pfx;
+    if (base < 0) base = 0;
 
-    if (!base) return 0;
-    for (i = 0; g_life_prefixes[i]; i++)
-        if (strncmp(base, g_life_prefixes[i],
-                    strlen(g_life_prefixes[i])) == 0)
-            return 1;
-    return self->is_builtin_box(base);
-}
-
-pub const char *sb_life_prefix_text(struct ct_OwnHost *self, const char *type)
-{
-    const char *base;
-    int k, ai, n;
-    struct Adt *adts;
-    if (!type || !type[0] || strchr(type, '*')) return 0;
-    k = symbols::ct_is_string_value_type(type);
-    if (k) return self->prefix(k);
-    base = adt_base_type_text(self, type);
-    if (sb_life_prefix_base(self, base)) return base;
-    struct AdtTable *w11_adt_322 = symbols::sym_adt(self->sym);
-    ai = w11_adt_322->adt_from_type(type);
-    if (ai < 0 || !adt_owns(self, ai, 0)) return 0;
-    adts = symbols::sym_adt(self->sym)->regs->adt.ct_adts(&n);
-    if (!adts || ai >= n) return 0;
-    return adts[ai].full;
-}
-pub int sb_payload_autodrop_type(struct ct_OwnHost *self, const char *type)
-{
-    const char *base;
-
-    if (!type || !type[0] || strchr(type, '*') || strchr(type, '[')) return 0;
-    /* the template spelling inside `impl<T> Option<T>`'s own body */
-    if (strncmp(type, "Option<", 7) == 0 || strncmp(type, "Result<", 7) == 0)
-        return 1;
-    if (strncmp(type, "struct Option<", 14) == 0
-        || strncmp(type, "struct Result<", 14) == 0)
-        return 1;
-    base = adt_base_type_text(self, type);
-    if (!base) return 0;
-    if (strncmp(base, "Option_", 7) == 0) return 1;
-    if (strncmp(base, "Result_", 7) == 0) return 1;
+    for (i = ct_OwnRows::sb_live_len() - 1; i >= base; i--) {
+        if (i == skip || !ct_OwnRows::sb_live_at(i)->own) continue;
+        pfx = ct_OwnText::sb_life_prefix_text(h, ct_OwnRows::sb_live_at(i)->type);
+        if (!pfx) continue;
+        h->emit_indent(h->ctx, ind);
+        if (h->life_needs_handle_guard(pfx))
+            fprintf((*h->out), "if (%s.h != 0) (void)%s_release(&%s);\n",
+                    ct_OwnRows::sb_live_at(i)->name, h->export_name(pfx), ct_OwnRows::sb_live_at(i)->name);
+        else
+            fprintf((*h->out), "%s_release(&%s);\n", h->export_name(pfx), ct_OwnRows::sb_live_at(i)->name);
+    }
     return 0;
 }
-pub int sb_container_autodrop_type(struct ct_OwnHost *self, const char *type)
-{
-    const char *base;
+}
 
-    if (!type || !type[0] || strchr(type, '*') || strchr(type, '[')) return 0;
-    if (strncmp(type, "Vec<", 4) == 0 || strncmp(type, "Map<", 4) == 0
-        || strncmp(type, "Box<", 4) == 0)
-        return 1;
-    if (strncmp(type, "struct Vec<", 11) == 0
-        || strncmp(type, "struct Map<", 11) == 0
-        || strncmp(type, "struct Box<", 11) == 0)
-        return 1;
-    base = adt_base_type_text(self, type);
-    if (!base) return 0;
-    if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0)
-        return 1;
-    if (self->is_builtin_box(base)) return 1;
-    return 0;
-}
-pub int sb_value_autodrop_type(struct ct_OwnHost *self, const char *type)
+impl ct_OwnRet {
+    pub static int sb_jump_release(struct ct_OwnHost *h, int ind, int is_cont)
 {
-    return sb_payload_autodrop_type(self, type)
-           || sb_container_autodrop_type(self, type);
+    return ct_OwnDecl::sb_release_from(h, ct_OwnRet::sb_jump_base(h, is_cont), -1, ind);
 }
-pub void sb_autodrop_clear_name(struct ct_OwnHost *self, const char *name)
+}
+
+impl ct_OwnType {
+    pub static void sb_own_clear_name(struct ct_OwnHost *h, const char *name)
 {
     int i;
 
+    (void)h;
     if (!name || !name[0]) return;
-    i = sb_find(self, name);
-    if (i >= 0 && sb_live_at(i)->adrop) sb_live_at(i)->own = 0;
-}
-pub void sb_own_clear_name(struct ct_OwnHost *self, const char *name)
-{
-    int i;
-
-    (void)self;
-    if (!name || !name[0]) return;
-    for (i = sb_live_len() - 1; i >= 0; i--)
-        if (sb_live_at(i)->name && strcmp(sb_live_at(i)->name, name) == 0) {
-            sb_live_at(i)->own = 0;
+    for (i = ct_OwnRows::sb_live_len() - 1; i >= 0; i--)
+        if (ct_OwnRows::sb_live_at(i)->name && strcmp(ct_OwnRows::sb_live_at(i)->name, name) == 0) {
+            ct_OwnRows::sb_live_at(i)->own = 0;
             return;
         }
 }
-pub void sb_autodrop_mark_expr(struct ct_OwnHost *self, int expr)
-{
-    int i;
-
-    if (expr < 0) return;
-    for (i = sb_live_len() - 1; i >= 0; i--) {
-        if (!sb_live_at(i)->adrop || !sb_live_at(i)->own) continue;
-        if (self->node_mentions(self->ctx, expr, sb_live_at(i)->name)) sb_live_at(i)->own = 0;
-    }
 }
-pub void sb_autodrop_arg(struct ct_OwnHost *self, int expr)
+
+impl ct_OwnType {
+    pub static void sb_autodrop_arg(struct ct_OwnHost *h, int expr)
 {
     int k;
     const char *t;
 
     if (expr < 0) return;
-    k = (*self->arena->node(expr)).kind;
+    k = (*h->arena->node(expr)).kind;
     if (k == N_VAR) {
-        sb_autodrop_clear_name(self, (*self->arena->node(expr)).text2);
+        ct_OwnType::sb_autodrop_clear_name(h, (*h->arena->node(expr)).text2);
         return;
     }
     if (k == N_ADDR) {
         /* `&v` hands the handle out; `&v.field` names a subobject for the
            duration of the call (the element glue writes through it), so it
            does not transfer the handle. */
-        if ((*self->arena->node(expr)).a >= 0
-            && (*self->arena->node((*self->arena->node(expr)).a)).kind == N_VAR)
-            sb_autodrop_clear_name(self,
-                (*self->arena->node((*self->arena->node(expr)).a)).text2);
+        if ((*h->arena->node(expr)).a >= 0
+            && (*h->arena->node((*h->arena->node(expr)).a)).kind == N_VAR)
+            ct_OwnType::sb_autodrop_clear_name(h,
+                (*h->arena->node((*h->arena->node(expr)).a)).text2);
         return;
     }
-    t = sb_expr_type_text(self, expr);
+    t = ct_OwnRec::sb_expr_type_text(h, expr);
     if (t) {
-        if (!sb_scalar_text(t)) sb_autodrop_mark_expr(self, expr);
+        if (!ct_OwnText::sb_scalar_text(t)) ct_OwnType::sb_autodrop_mark_expr(h, expr);
         return;
     }
     /* The expression type is unknown (a call/method node): a method result is
@@ -1508,134 +2159,24 @@ pub void sb_autodrop_arg(struct ct_OwnHost *self, int expr)
     case N_COMPOUND:
     case N_BIN:
     case N_CLOSURE:
-        sb_autodrop_mark_expr(self, expr);
+        ct_OwnType::sb_autodrop_mark_expr(h, expr);
         break;
     default:
         break;
     }
 }
-pub void sb_lpush(struct ct_OwnHost *self, const char *name, const char *type)
-{
-    (void)self;
-    const char *pname, *ptype;
-    pname = source::ct_intern(name);
-    ptype = source::ct_intern(type);
-    if (!pname || !ptype) return;   /* OOM: the row is not pushed */
-    sb_local_push(pname, ptype);
 }
-pub void sb_mark_aggregate(struct ct_OwnHost *self, int decl)
-{
-    const char *tp = (*self->arena->node(decl)).text;
-    const char *txt;
-    int si, fi, owner;
-    if ((*self->arena->node(decl)).a < 0) return;
-    /* LANG-45: a structured aggregate declaration keeps `{ 0 }` and writes its
-       fields right after the declaration (`decl.b`). The initializer therefore
-       does not define an owning field; marking it would make the first write
-       release a pseudo old value, which the card forbids. The write itself
-       marks the field for any later reassignment. */
-    if ((*self->arena->node(decl)).b >= 0) return;
-    txt = sb_raw_text(self, (*self->arena->node(decl)).a);
-    if (!txt) return;
-    while (*txt == ' ' || *txt == '\t' || *txt == '\n' || *txt == '\r') txt++;
-    if (*txt != '{') return;
-    /* S1a-0 C2p-8: a view of the declared spelling, not a 160-byte copy. */
-    txt = tp;
-    if (strncmp(txt, "struct ", 7) == 0) txt += 7;
-    while (*txt == ' ') txt++;
-    struct AdtTable *w11_adt_323 = symbols::sym_adt(self->sym);
-    si = w11_adt_323->find_struct(txt);
-    if (si < 0) return;
-    owner = sb_local_len() - 1;
-    if (owner < 0) return;
-    for (fi = 0; fi < w11_adt_323->struct_at(si)->nfields; fi++) {
-    struct AdtTable *w11_adt_325 = symbols::sym_adt(self->sym);
-        if (w11_adt_325->struct_field_at(si, fi)->dims[0]) continue;
-        if (!symbols::ct_is_string_value_type(w11_adt_325->struct_field_at(si, fi)->type))
-            continue;
-        sb_field_mark(self, sb_local_at(owner)->name, w11_adt_325->struct_field_at(si, fi)->name, owner);
-    }
-}
-pub const char *sb_norm_own_type_text(struct ct_OwnHost *self, const char *t)
-{
-    int ai, n;
-    struct Adt *adts;
-    (void)self;
-    if (strncmp(t, "struct ", 7) == 0) return t;
-    struct AdtTable *w11_adt_328 = symbols::sym_adt(self->sym);
-    ai = w11_adt_328->adt_from_type(t);
-    if (ai < 0) return t;
-    adts = symbols::sym_adt(self->sym)->regs->adt.ct_adts(&n);
-    if (!adts || ai >= n) return t;
-    return source::ct_internf("struct %s", adts[ai].full);
-}
-pub const char *sb_norm_text(struct ct_OwnHost *self, const char *in)
-{
-    const char *t = in;
-    const char *sub = emit_gsub_type_text(self, in);
-    if (sub) t = sub;
-    if (strchr(t, '<')) {
-        char *res = (char *)malloc(TEXT_LIMIT);
-        const char *pooled;
-        if (!res) return (const char *)0;
-        if (symbols::sym_adt(self->sym)->regs->inst.ct_inst_resolve(t, res, TEXT_LIMIT) == 0) {
-            pooled = source::ct_intern(res);
-            free(res);
-            return pooled;
-        }
-        free(res);
-    }
-    return t;
-}
-/* 1 when `type` is a by-value struct carrying an owning String-typed field. */
-pub int sb_owning_struct_type(struct ct_OwnHost *self, const char *type)
-{
-    const char *t, *sname;
-    int is_ptr, si, fi;
-    if (!type || !type[0]) return 0;
-    if (strchr(type, '*') || strchr(type, '[')) return 0;
-    t = sb_norm_text(self, type);
-    if (!t) return 0;
-    if (!semantics::ct_TypeInferIface::tc_concrete_struct_text(self->ty, t, &sname, &is_ptr)) return 0;
-    if (is_ptr) return 0;
-    struct AdtTable *w11_adt_329 = symbols::sym_adt(self->sym);
-    si = w11_adt_329->find_struct(sname);
-    if (si < 0) return 0;
-    for (fi = 0; fi < w11_adt_329->struct_at(si)->nfields; fi++)
-        if (!w11_adt_329->struct_field_at(si, fi)->dims[0]
-            && symbols::ct_is_string_value_type(w11_adt_329->struct_field_at(si, fi)->type))
-            return 1;
-    return 0;
-}
-pub int sb_path_is(const char *path, const char *base, const char *field)
-{
-    size_t lb, lf;
-    if (!path) return 0;
-    lb = strlen(base);
-    lf = strlen(field);
-    return strlen(path) == lb + 1 + lf
-        && strncmp(path, base, lb) == 0
-        && path[lb] == '.'
-        && strcmp(path + lb + 1, field) == 0;
-}
-pub void sb_push(struct ct_OwnHost *self, const char *name, const char *type, int own)
-{
-    (void)self;
-    const char *pname, *ptype;
-    pname = source::ct_intern(name);
-    ptype = source::ct_intern(type);
-    if (!pname || !ptype) return;   /* OOM: the row is not pushed */
-    sb_live_push(pname, ptype, own, 0);
-}
-pub int sb_push_params(struct ct_OwnHost *self, int first, int anon, int inst)
+
+impl ct_OwnDecl {
+    pub static int sb_push_params(struct ct_OwnHost *h, int first, int anon, int inst)
 {
     int p, ai, ai2;
     const char *uname;
-    sb_rows_clear();
+    ct_OwnRows::sb_rows_clear();
     ai = 0;
-    for (p = first; p >= 0; p = (*self->arena->node(p)).next) {
-        const char *nm = (*self->arena->node(p)).text2;
-        const char *ft = (*self->arena->node(p)).text;
+    for (p = first; p >= 0; p = (*h->arena->node(p)).next) {
+        const char *nm = (*h->arena->node(p)).text2;
+        const char *ft = (*h->arena->node(p)).text;
         if (!nm[0] && anon) {
             uname = source::ct_scratch_fmt("__arg%d", ai);
             nm = uname;
@@ -1646,89 +2187,63 @@ pub int sb_push_params(struct ct_OwnHost *self, int first, int anon, int inst)
            the payload parameter joins the entry-retain / exit-release rows
            instead of staying an untracked shallow C copy. */
         if (inst && ft && ft[0]) {
-            const char *sub = sb_norm_text(self, ft);
+            const char *sub = ct_OwnText::sb_norm_text(h, ft);
             if (sub && sub[0]) ft = sub;
         }
-        if (nm[0] && (*self->arena->node(p)).text3[0] == 0) {
+        if (nm[0] && (*h->arena->node(p)).text3[0] == 0) {
             /* P-5.2 (SH-117): a `ref` / `out` parameter is not an owning
                binding (no entry retain, no scope release), but its base type
                must stay resolvable: the assignment to `(*name)` is an owning
                assignment for `sb_assign`, exactly like a local rebind. */
             {
-                int before = sb_local_len();
-                sb_lpush(self, nm, ft);
-                if (sb_local_len() > before) sb_local_at(sb_local_len() - 1)->param = 1;
+                int before = ct_OwnRows::sb_local_len();
+                ct_OwnDecl::sb_lpush(h, nm, ft);
+                if (ct_OwnRows::sb_local_len() > before) ct_OwnRows::sb_local_at(ct_OwnRows::sb_local_len() - 1)->param = 1;
             }
-            if ((*self->arena->node(p)).aux != 2 && (*self->arena->node(p)).aux != 3) {
-            struct AdtTable *w11_adt_331 = symbols::sym_adt(self->sym);
+            if ((*h->arena->node(p)).aux != 2 && (*h->arena->node(p)).aux != 3) {
+            struct AdtTable *w11_adt_331 = symbols::sym_adt(h->sym);
                 /* LANG-29 S2 / B3: a by-value ADT parameter owns a reference
                    for the duration of the body, exactly like a String one. */
                 ai2 = strchr(ft, '*') ? -1 : w11_adt_331->adt_from_type(ft);
                 if (symbols::ct_is_string_value_type(ft)
-                    || (ai2 >= 0 && adt_owns(self, ai2, 0))
+                    || (ai2 >= 0 && ct_OwnRec::adt_owns(h, ai2, 0))
                     /* SH-151: a static generic factory's payload is an owning
                        value type too (container / Box / Option / Result); it
                        takes the normal by-value protocol rather than being
                        skipped because the template spelling hid the type. */
-                    || (inst && sb_value_autodrop_type(self, ft)))
-                    sb_push(self, nm, ft, 1);
+                    || (inst && ct_OwnType::sb_value_autodrop_type(h, ft)))
+                    ct_OwnDecl::sb_push(h, nm, ft, 1);
             }
         }
         ai++;
     }
     return 0;
 }
-/* The captured text of an N_RAW initialiser. */
-pub const char *sb_raw_text(struct ct_OwnHost *self, int n)
-{
-    if (n < 0 || (*self->arena->node(n)).kind != N_RAW) return 0;
-    if ((*self->arena->node(n)).aux) return ast::strpool_at( (int)(*self->arena->node(n)).num);
-    return (*self->arena->node(n)).text;
 }
-pub int sb_release_from(struct ct_OwnHost *self, int base, int skip, int ind)
-{
-    int i;
-    const char *pfx;
-    if (base < 0) base = 0;
 
-    for (i = sb_live_len() - 1; i >= base; i--) {
-        if (i == skip || !sb_live_at(i)->own) continue;
-        pfx = sb_life_prefix_text(self, sb_live_at(i)->type);
-        if (!pfx) continue;
-        self->emit_indent(self->ctx, ind);
-        if (self->life_needs_handle_guard(pfx))
-            fprintf((*self->out), "if (%s.h != 0) (void)%s_release(&%s);\n",
-                    sb_live_at(i)->name, self->export_name(pfx), sb_live_at(i)->name);
-        else
-            fprintf((*self->out), "%s_release(&%s);\n", self->export_name(pfx), sb_live_at(i)->name);
-    }
-    return 0;
-}
-pub int sb_ret_mentions(struct ct_OwnHost *self, int expr, const char *name)
+impl ct_OwnRet {
+    pub static int sb_ret_mentions(struct ct_OwnHost *h, int expr, const char *name)
 {
     int r;
     if (expr < 0) return 0;
-    if (self->node_mentions(self->ctx, expr, name)) return 1;
+    if (h->node_mentions(h->ctx, expr, name)) return 1;
     r = expr;
-    if ((*self->arena->node(r)).kind == N_COMPOUND) r = (*self->arena->node(r)).a;
-    if (r >= 0 && (*self->arena->node(r)).kind == N_RAW) {
-        const char *txt = ast::strpool_at( (int)(*self->arena->node(r)).num);
-        if (txt && self->text_has_word(txt, name)) return 1;
+    if ((*h->arena->node(r)).kind == N_COMPOUND) r = (*h->arena->node(r)).a;
+    if (r >= 0 && (*h->arena->node(r)).kind == N_RAW) {
+        const char *txt = ast::strpool_at( (int)(*h->arena->node(r)).num);
+        if (txt && h->text_has_word(txt, name)) return 1;
     }
     return 0;
 }
-pub int sb_ret_move(struct ct_OwnHost *self, int e)
-{
-    if (e < 0) return -1;
-    if ((*self->arena->node(e)).kind != N_VAR) return -1;
-    return sb_find(self, (*self->arena->node(e)).text2);
 }
-pub int sb_ret_release(struct ct_OwnHost *self, int expr, int view, int skip, int ind)
+
+impl ct_OwnRet {
+    pub static int sb_ret_release(struct ct_OwnHost *h, int expr, int view, int skip, int ind)
 {
     int i;
     const char *pfx;
-    for (i = sb_live_len() - 1; i >= 0; i--) {
-        if (i == skip || !sb_live_at(i)->own) continue;
+    for (i = ct_OwnRows::sb_live_len() - 1; i >= 0; i--) {
+        if (i == skip || !ct_OwnRows::sb_live_at(i)->own) continue;
         /* LANG-42: an owner the returned view still names is a local whose
            buffer the view borrows; releasing it here would leave the caller
            with a dangling view. Keep the leak (the view's lifetime contract is
@@ -1736,83 +2251,40 @@ pub int sb_ret_release(struct ct_OwnHost *self, int expr, int view, int skip, in
            only this frame's retained reference: the caller's reference keeps
            the buffer alive, so its release moves before the return like every
            other owner. */
-        if (view && !sb_local_at(i)->param
-            && sb_ret_mentions(self, expr, sb_live_at(i)->name)) continue;
-        pfx = sb_life_prefix_text(self, sb_live_at(i)->type);
+        if (view && !ct_OwnRows::sb_local_at(i)->param
+            && ct_OwnRet::sb_ret_mentions(h, expr, ct_OwnRows::sb_live_at(i)->name)) continue;
+        pfx = ct_OwnText::sb_life_prefix_text(h, ct_OwnRows::sb_live_at(i)->type);
         if (!pfx) continue;
-        self->emit_indent(self->ctx, ind);
-        if (self->life_needs_handle_guard(pfx))
-            fprintf((*self->out), "if (%s.h != 0) (void)%s_release(&%s);\n",
-                    sb_live_at(i)->name, self->export_name(pfx), sb_live_at(i)->name);
+        h->emit_indent(h->ctx, ind);
+        if (h->life_needs_handle_guard(pfx))
+            fprintf((*h->out), "if (%s.h != 0) (void)%s_release(&%s);\n",
+                    ct_OwnRows::sb_live_at(i)->name, h->export_name(pfx), ct_OwnRows::sb_live_at(i)->name);
         else
-            fprintf((*self->out), "%s_release(&%s);\n", self->export_name(pfx), sb_live_at(i)->name);
+            fprintf((*h->out), "%s_release(&%s);\n", h->export_name(pfx), ct_OwnRows::sb_live_at(i)->name);
     }
     return 0;
 }
-/* The entry retain of every registered by-value owning parameter. */
-pub int sb_retain_params(struct ct_OwnHost *self, int ind)
+}
+
+impl ct_OwnDecl {
+    pub static int sb_retain_params(struct ct_OwnHost *h, int ind)
 {
     int i;
     const char *pfx;
-    for (i = 0; i < sb_live_len(); i++) {
-        if (!sb_live_at(i)->own) continue;
-        pfx = sb_life_prefix_text(self, sb_live_at(i)->type);
+    for (i = 0; i < ct_OwnRows::sb_live_len(); i++) {
+        if (!ct_OwnRows::sb_live_at(i)->own) continue;
+        pfx = ct_OwnText::sb_life_prefix_text(h, ct_OwnRows::sb_live_at(i)->type);
         if (!pfx) continue;
-        self->emit_indent(self->ctx, ind);
-        fprintf((*self->out), "%s = %s_retain(&%s);\n", sb_live_at(i)->name,
-                self->export_name(pfx), sb_live_at(i)->name);
+        h->emit_indent(h->ctx, ind);
+        fprintf((*h->out), "%s = %s_retain(&%s);\n", ct_OwnRows::sb_live_at(i)->name,
+                h->export_name(pfx), ct_OwnRows::sb_live_at(i)->name);
     }
     return 0;
 }
-pub int sb_rhs_fresh(struct ct_OwnHost *self, int n)
-{
-    int k;
-    if (n < 0) return 1;
-    k = (*self->arena->node(n)).kind;
-    if (k == N_CALL || k == N_MCALL || k == N_STR || k == N_NUM) return 1;
-    /* LANG-29 S2 / B3: a constructor result is a freshly built ADT value, so
-       its own reference (and its payload's) moves into the destination. */
-    if (k == N_ADTCTOR) return 1;
-    /* the postfix `?` hands its payload over (it clears the carrier) */
-    if (k == N_TRY) return 1;
-    /* LANG-29 S4 / B5: an expression match hands over the value its result
-       temporary already owns; the temporary is raw C, so no release follows. */
-    if (k == N_MATCH) return 1;
-    /* LANG-37: the `.format()` sink is a fresh owning String (the statement
-       expression's temporary moves out), so a binding must not retain it. */
-    if (k == N_BLOCK && (*self->arena->node(n)).text4
-        && strcmp((*self->arena->node(n)).text4, "_ct_template_format") == 0)
-        return 1;
-    if (k == N_CAST) return sb_rhs_fresh(self, (*self->arena->node(n)).a);
-    return 0;
 }
-/* Look a key up in a snapshot; -1 when absent. */
-pub int sb_snap_find(struct FldSnap *s, int owner, const char *path)
-{
-    int i;
-    for (i = 0; i < s->n; i++)
-        if (s->owner[i] == owner && strcmp(s->path[i], path) == 0) return i;
-    return -1;
-}
-pub int sb_container_glue_body(struct ct_OwnHost *self)
-{
-    return (*self->cbody) != 0;
-}
-static int sb_rhs_place(struct ct_OwnHost *self, int n)
-{
-    int k;
-    if (n < 0) return 0;
-    k = (*self->arena->node(n)).kind;
-    if (k == N_CAST) return sb_rhs_place(self, (*self->arena->node(n)).a);
-    if (k == N_TERN)
-        return sb_rhs_place(self, (*self->arena->node(n)).b)
-            || sb_rhs_place(self, (*self->arena->node(n)).c);
-    if (k == N_BIN && (*self->arena->node(n)).aux == B_COMMA)
-        return sb_rhs_place(self, (*self->arena->node(n)).b);
-    return k == N_VAR || k == N_MEMBER || k == N_ARROW || k == N_INDEX
-        || k == N_DEREF || k == N_SLICE_INDEX;
-}
-pub int sb_struct_assign_check(struct ct_OwnHost *self, int n)
+
+impl ct_OwnDecl {
+    pub static int sb_struct_assign_check(struct ct_OwnHost *h, int n)
 {
     const char *t;
     int lhs, rhs;
@@ -1821,26 +2293,26 @@ pub int sb_struct_assign_check(struct ct_OwnHost *self, int n)
        deref / index place. A `for (b = a; …)` initialiser reaches this check
        through the inline writer, so the target list cannot be limited to
        `N_VAR` any more. */
-    if ((*self->arena->node(n)).kind != N_ASSIGN || (*self->arena->node(n)).aux != 0) return 0;
+    if ((*h->arena->node(n)).kind != N_ASSIGN || (*h->arena->node(n)).aux != 0) return 0;
     /* LANG-36 S1 / SH-102: a built-in container instance body is element glue;
        its element moves are the container's protocol, not a user alias. */
-    if (sb_container_glue_body(self)) return 0;
-    lhs = (*self->arena->node(n)).a;
+    if (ct_OwnBlock::sb_container_glue_body(h)) return 0;
+    lhs = (*h->arena->node(n)).a;
     if (lhs < 0) return 0;
     {
-        int lk = (*self->arena->node(lhs)).kind;
+        int lk = (*h->arena->node(lhs)).kind;
         if (lk == N_VAR) {
             /* a compiler-owned match yield (`_ct_mres`) moves an arm value
                into an internal result row; it is not a user alias */
-            const char *ln = (*self->arena->node(lhs)).text2;
+            const char *ln = (*h->arena->node(lhs)).text2;
             if (ln && strncmp(ln, "_ct_", 5) == 0) return 0;
         } else if (lk != N_MEMBER && lk != N_ARROW && lk != N_DEREF
                    && lk != N_INDEX && lk != N_SLICE_INDEX) {
             return 0;
         }
     }
-    own_state()->hitparam = 0;
-    t = sb_expr_type_text(self, lhs);
+    ct_OwnRows::own_state()->hitparam = 0;
+    t = ct_OwnRec::sb_expr_type_text(h, lhs);
     if (!t) return 0;
     /* LANG-36 S1 / SH-102: inside a built-in container instance a local
        declared as the template's type parameter (`T` / `K` / `V`) is the
@@ -1848,150 +2320,40 @@ pub int sb_struct_assign_check(struct ct_OwnHost *self, int n)
        the site -- not a user alias copy. A concrete user type (`struct N`) in
        the same body is still refused, and so is a type-parameter local in a
        user generic: only the built-in container protocol is exempt. */
-    if (own_state()->hitparam && sb_container_glue_body(self)) return 0;
-    if (!sb_owning_struct_type(self, t)) return 0;
+    if (ct_OwnRows::own_state()->hitparam && ct_OwnBlock::sb_container_glue_body(h)) return 0;
+    if (!ct_OwnText::sb_owning_struct_type(h, t)) return 0;
     /* a call result is a view / freshly handed-over aggregate (the documented
        `Map.entry` copy, a returned Result payload); only copying a stored
        place aliases an owning handle the source still owns */
-    rhs = (*self->arena->node(n)).b;
+    rhs = (*h->arena->node(n)).b;
     if (rhs < 0) return 0;
-    if (!sb_rhs_place(self, rhs)) return 0;
-    return self->fail_from(self->ctx, n,
+    if (!ct_OwnRec::sb_rhs_place(h, rhs)) return 0;
+    return h->fail_from(h->ctx, n,
         "whole-struct assignment would shallow-copy its owning String field;"
         " copy each owning field explicitly (for example dst.s = src.s.copy())");
 }
-pub int sb_struct_decl_check(struct ct_OwnHost *self, int n)
-{
-    const char *t;
-    int init;
-    if ((*self->arena->node(n)).kind != N_DECL) return 0;
-    /* LANG-36 S1 / SH-102: a built-in container instance body is element glue
-       (the `T` / `K` / `V` element moves and copies). */
-    if (sb_container_glue_body(self)) return 0;
-    if ((*self->arena->node(n)).aux == 1) return 0;        /* static storage */
-    if ((*self->arena->node(n)).text3[0]) return 0;        /* array declarator */
-    t = (*self->arena->node(n)).text;
-    if (!t || !t[0]) return 0;
-    /* SH-102 / LANG-36 S1: a `T` / `K` / `V`-position local in a generic
-       instance is container glue, not a user alias. */
-    if (sb_is_tparam(self, t) && sb_container_glue_body(self)) return 0;
-    if (!sb_owning_struct_type(self, t)) return 0;
-    init = (*self->arena->node(n)).a;
-    if (init < 0) return 0;
-    if (!sb_rhs_place(self, init)) return 0;
-    return self->fail_from(self->ctx, n,
-        "whole-struct declaration initialiser would shallow-copy its owning String field;"
-        " initialise it from a call result or copy each owning field explicitly"
-        " (for example dst.s = src.s.copy())");
 }
-static int sb_ret_place_unsafe(struct ct_OwnHost *self, int n)
-{
-    int k, vi;
-    if (n < 0)
-        return own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
-    k = (*self->arena->node(n)).kind;
-    if (k == N_CAST)
-        return own_ret_place_decide(
-            OwnPlaceKind.OWN_PK_CAST(),
-            sb_ret_place_unsafe(self, (*self->arena->node(n)).a),
-            0);
-    if (k == N_TERN)
-        return own_ret_place_decide(
-            OwnPlaceKind.OWN_PK_TERN(),
-            sb_rhs_place(self, (*self->arena->node(n)).b),
-            sb_rhs_place(self, (*self->arena->node(n)).c));
-    if (k == N_BIN && (*self->arena->node(n)).aux == B_COMMA)
-        return own_ret_place_decide(
-            OwnPlaceKind.OWN_PK_COMMA(),
-            sb_rhs_place(self, (*self->arena->node(n)).b),
-            0);
-    if (k == N_VAR) {
-        /* The emitter keeps its own local / parameter table: a function
-           parameter is not in `sym->find_var`, so the parameter mark travels
-           with the row (`sb_local_row.param`). A local row is the documented move. */
-        vi = sb_lfind(self, (*self->arena->node(n)).text2);
-        if (vi >= 0) {
-            if (!sb_local_at(vi)->param && !sb_local_at(vi)->is_static)
-                return own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_MOVE(), 0, 0);
-            return own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNSAFE(), 0, 0);
-        }
-        struct ParseCtx *w11_ctx_370 = symbols::sym_ctx(self->sym);
-        vi = w11_ctx_370->find_var((*self->arena->node(n)).text2);
-        if (vi < 0)   /* not a tracked variable: leave it alone */
-            return own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNTRACKED(), 0, 0);
-            struct Scope *w11_scope_371 = symbols::sym_scope(self->sym);
-        if (w11_scope_371->var_at(vi)->is_fnparam
-            || w11_scope_371->var_at(vi)->is_param
-            || w11_scope_371->var_at(vi)->is_global
-            || w11_scope_371->var_at(vi)->is_static)
-            return own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNSAFE(), 0, 0);
-        return own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_MOVE(), 0, 0);
-    }
-    if (k == N_MEMBER || k == N_ARROW || k == N_DEREF || k == N_INDEX
-        || k == N_SLICE_INDEX)
-        return own_ret_place_decide(OwnPlaceKind.OWN_PK_PLACE(), 0, 0);
-    return own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
-}
-pub int sb_struct_return_check(struct ct_OwnHost *self, int n)
+
+impl ct_OwnDecl {
+    pub static int sb_struct_return_check(struct ct_OwnHost *h, int n)
 {
     const char *t;
     int rhs;
-    if ((*self->arena->node(n)).kind != N_RET) return 0;
-    if ((*self->arena->node(n)).a < 0) return 0;
+    if ((*h->arena->node(n)).kind != N_RET) return 0;
+    if ((*h->arena->node(n)).a < 0) return 0;
     /* LANG-36 S1 / SH-102: a built-in container instance body is element glue.
        Its `get` / `pop` return an element value by copy by design (the caller
        must not release a `get` view), so the user alias rule does not apply. */
-    if (sb_container_glue_body(self)) return 0;
-    t = (*self->cur_ret);
-    if (!t || !t[0] || !sb_owning_struct_type(self, t)) return 0;
-    rhs = (*self->arena->node(n)).a;
-    if (!sb_ret_place_unsafe(self, rhs)) return 0;
-    return self->fail_from(self->ctx, n,
+    if (ct_OwnBlock::sb_container_glue_body(h)) return 0;
+    t = (*h->cur_ret);
+    if (!t || !t[0] || !ct_OwnText::sb_owning_struct_type(h, t)) return 0;
+    rhs = (*h->arena->node(n)).a;
+    if (!ct_OwnRec::sb_ret_place_unsafe(h, rhs)) return 0;
+    return h->fail_from(h->ctx, n,
         "whole-struct return would shallow-copy its owning String field;"
         " return a call result or copy each owning field explicitly"
         " (for example dst.s = src.s.copy())");
 }
-pub int sb_value_type_owns(struct ct_OwnHost *self, const char *type)
-{
-    int ai;
-    if (!type || !type[0] || strchr(type, '*')) return 0;
-    if (symbols::ct_is_string_value_type(type)) return 1;
-    /* LANG-43/44: an `Option` / `Result` value and a local container / Box
-       handle own their payload, so a by-value return materialises and moves
-       them exactly like a `String` handle. */
-    if (sb_payload_autodrop_type(self, type)) return 1;
-    struct AdtTable *w11_adt_332 = symbols::sym_adt(self->sym);
-    ai = w11_adt_332->adt_from_type(type);
-    return ai >= 0 && adt_owns(self, ai, 0);
 }
-pub const char *emit_gsub_type_text(struct ct_OwnHost *self, const char *type)
-{
-    const char *cur;
-    int i;
 
-    if ((*self->gtntparam) <= 0) return (const char *)0;
-    cur = type ? type : "";
-    for (i = 0; i < (*self->gtntparam); i++) {
-        if (!(*self->gtparam)[i] || !(*self->gtparam)[i][0]) continue;
-        if (!(*self->gtarg)[i]) continue;
-        cur = symbols::ct_generic_subst_text(cur, (*self->gtparam)[i],
-                                                    (*self->gtarg)[i]);
-        if (!cur) return (const char *)0;
-    }
-    /* A substituted spelling may still name an instance. The char* reader is
-       given a formal-limit block so an ordinary instance still resolves; a
-       spelling past it keeps the template-shaped answer, exactly as before. */
-    if (strchr(cur, '<')) {
-        char *res = (char *)malloc(TEXT_LIMIT);
-        const char *pooled;
-        if (!res) return (const char *)0;
-        if (symbols::sym_adt(self->sym)->regs->inst.ct_inst_resolve(cur, res, TEXT_LIMIT) != 0) {
-            free(res);
-            return (const char *)0;
-        }
-        pooled = source::ct_intern(res);
-        free(res);
-        return pooled;
-    }
-    return cur;
-}
+

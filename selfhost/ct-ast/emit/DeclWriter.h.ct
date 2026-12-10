@@ -819,7 +819,7 @@ impl DeclTypeOps for DeclWriter {
            both sides stay static. The shell writer flag only said which file was
            being written, so keying `static` off it made every exported consumer
            reference an internal symbol (`Undefined symbols`). */
-        if (semantics::adt_owns(own_host(), adi, 0)) {
+        if (semantics::ct_OwnRec::adt_owns(own_host(), adi, 0)) {
             int link = (adts[adi].is_pub && self->ctx->plan->shell_u() >= 0) ? 0 : 1;
             fputs(link ? "static " : "", self->ctx->host->env.out);
             fprintf(self->ctx->host->env.out, "struct %s %s_retain(struct %s *);\n", tag,
@@ -1207,10 +1207,10 @@ impl DeclImplOps for DeclWriter {
                 fputs(") {\n", self->ctx->host->env.out);
                 fprintf(self->ctx->host->env.out, "    %s *_self = self;\n", sname);
                 /* SH-102: retain the by-value string parameters at entry. */
-                if (!semantics::sb_begin(own_host(), (*self->ctx->host->env.arena->node(m)).text2, sname))
+                if (!semantics::ct_OwnSession::sb_begin(own_host(), (*self->ctx->host->env.arena->node(m)).text2, sname))
                     return self->dfail("out of memory");
-                semantics::sb_push_params(own_host(), (*self->ctx->host->env.arena->node(m)).a, 0, 0);
-                semantics::sb_retain_params(own_host(), 1);
+                semantics::ct_OwnDecl::sb_push_params(own_host(), (*self->ctx->host->env.arena->node(m)).a, 0, 0);
+                semantics::ct_OwnDecl::sb_retain_params(own_host(), 1);
                 symbols::sym_ctx(self->ctx->host->env.sym)->self_mode = 1;
                 /* Phase 44: a postfix `?` in an impl body propagates the
                    method's declared return type. */
@@ -1427,10 +1427,10 @@ impl DeclImplOps for DeclWriter {
                 if (!is_static)
                     fprintf(self->ctx->host->env.out, "    %s *_self = self;\n", sname);
                 /* SH-102: retain the by-value string parameters at entry. */
-                if (!semantics::sb_begin(own_host(), (*self->ctx->host->env.arena->node(m)).text2, sname))
+                if (!semantics::ct_OwnSession::sb_begin(own_host(), (*self->ctx->host->env.arena->node(m)).text2, sname))
                     return self->dfail("out of memory");
-                semantics::sb_push_params(own_host(), (*self->ctx->host->env.arena->node(m)).a, 0, 0);
-                semantics::sb_retain_params(own_host(), 1);
+                semantics::ct_OwnDecl::sb_push_params(own_host(), (*self->ctx->host->env.arena->node(m)).a, 0, 0);
+                semantics::ct_OwnDecl::sb_retain_params(own_host(), 1);
                 symbols::sym_ctx(self->ctx->host->env.sym)->self_mode = is_static ? 0 : 1;
                 /* Phase 44: a postfix `?` in an inherent method body
                    propagates the method's declared return type. */
@@ -1628,7 +1628,7 @@ impl DeclImplOps for DeclWriter {
                        generic field (`Vec<int>`), so resolve it to the concrete
                        `struct Vec_int` before the field is classified. */
                     if (strchr(ft, '<')) {
-                        const char *sub = semantics::sb_norm_text(own_host(), ft);
+                        const char *sub = semantics::ct_OwnText::sb_norm_text(own_host(), ft);
                         if (sub) ft = sub;
                     }
                     for (q = ft; *q; q++)
@@ -1700,7 +1700,7 @@ impl DeclImplOps for DeclWriter {
                         int nadt2;
                         adts2 = symbols::sym_adt(self->ctx->host->env.sym)->regs->adt.ct_adts(&nadt2);
                         if (ai2 >= 0 && adts2 && ai2 < nadt2 && !adts2[ai2].is_template
-                            && semantics::adt_owns(own_host(), ai2, 0)) {
+                            && semantics::ct_OwnRec::adt_owns(own_host(), ai2, 0)) {
                             fprintf(self->ctx->host->env.out,
                                     "    %s(&_self->%s);\n",
                                     ct_export_join(adts2[ai2].full, "release", ""),
@@ -2174,8 +2174,8 @@ impl DeclInstOps for DeclWriter {
            dead code after the return -- and a `view` return would read as one more
            release after the value left. Reset the bookkeeping either way. */
         if (last > 0 && (*self->ctx->host->env.arena->node(last)).kind == N_RET) r = 0;
-        else r = semantics::sb_release_from(own_host(), 0, -1, ind);
-        semantics::sb_reset(own_host());
+        else r = semantics::ct_OwnDecl::sb_release_from(own_host(), 0, -1, ind);
+        semantics::ct_OwnSession::sb_reset(own_host());
         return r;
     }
 }
@@ -2325,9 +2325,9 @@ impl DeclEmitOps for DeclWriter {
         fputs(") {\n", self->ctx->host->env.out);
         fprintf(self->ctx->host->env.out, "    %s *_self = self;\n", stype);
         /* SH-102: retain the method's by-value string parameters at entry. */
-        if (!semantics::sb_begin(own_host(), sig->name, stype)) return self->ctx->host->fail("out of memory");
-        semantics::sb_push_params(own_host(), sig->pnode, 1, 0);
-        semantics::sb_retain_params(own_host(), 1);
+        if (!semantics::ct_OwnSession::sb_begin(own_host(), sig->name, stype)) return self->ctx->host->fail("out of memory");
+        semantics::ct_OwnDecl::sb_push_params(own_host(), sig->pnode, 1, 0);
+        semantics::ct_OwnDecl::sb_retain_params(own_host(), 1);
         symbols::sym_ctx(self->ctx->host->env.sym)->self_mode = 1;
         ai = 0;
         for (p = sig->pnode; p >= 0; p = (*self->ctx->host->env.arena->node(p)).next) {

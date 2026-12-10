@@ -209,7 +209,6 @@ struct semantics_ct_TypeInferNode;
 struct semantics_ct_TypeInferNodeExtra;
 struct semantics_ct_TypeInferQuery;
 struct semantics_ct_OwnHost;
-struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
 struct semantics_sb_live_row;
 struct semantics_sb_block_row;
@@ -220,6 +219,18 @@ struct Vec_semantics__sb__live__row;
 struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
+struct semantics_ct_OwnPlanner;
+struct semantics_ct_OwnRec;
+struct semantics_ct_OwnRows;
+struct semantics_ct_OwnRowsPush;
+struct semantics_ct_OwnSession;
+struct semantics_ct_OwnBlock;
+struct semantics_ct_OwnText;
+struct semantics_ct_OwnType;
+struct semantics_ct_OwnDecl;
+struct semantics_ct_OwnRet;
+struct semantics_ct_OwnFind;
+struct semantics_ct_OwnClass;
 struct emit_EmitterTry;
 struct program_AbiPlan;
 struct program_AbiMethod;
@@ -1995,37 +2006,37 @@ static __attribute__((unused)) int ct_lw_container_body(struct lir_LowerSession 
 int ct_lir_lw_ret_unsafe_place(struct lir_LowerSession * w, int te) {
     struct tir_ct_texpr * t;
     if (ct_lw_container_body(w))     {
-        return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 0 }), 0, 0);
+        return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 0 }), 0, 0);
     }
     if (((te <= 0) || (te > ct_tir_tmod_pools(w->cursor.m)->nexprs)))     {
-        return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 0 }), 0, 0);
+        return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 0 }), 0, 0);
     }
     t = (&ct_tir_tmod_pools(w->cursor.m)->exprs[(te - 1)]);
     if (((t->kind == TK_CAST) && (t->nkids >= 1)))     {
-        return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 1 }), ct_lir_lw_ret_unsafe_place(w, t->kids[0]), 0);
+        return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 1 }), ct_lir_lw_ret_unsafe_place(w, t->kids[0]), 0);
     }
     if (t->kind == TK_TERNARY)     {
         if (t->nkids < 3)         {
-            return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 0 }), 0, 0);
+            return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 0 }), 0, 0);
         }
-        return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 2 }), ct_lw_tir_rhs_place(w, (&ct_tir_tmod_pools(w->cursor.m)->exprs[(t->kids[1] - 1)])), ct_lw_tir_rhs_place(w, (&ct_tir_tmod_pools(w->cursor.m)->exprs[(t->kids[2] - 1)])));
+        return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 2 }), ct_lw_tir_rhs_place(w, (&ct_tir_tmod_pools(w->cursor.m)->exprs[(t->kids[1] - 1)])), ct_lw_tir_rhs_place(w, (&ct_tir_tmod_pools(w->cursor.m)->exprs[(t->kids[2] - 1)])));
     }
     if ((((t->kind == TK_BINARY) && (t->op == LB_COMMA)) && (t->nkids >= 2)))     {
-        return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 3 }), ct_lw_tir_rhs_place(w, (&ct_tir_tmod_pools(w->cursor.m)->exprs[(t->kids[(t->nkids - 1)] - 1)])), 0);
+        return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 3 }), ct_lw_tir_rhs_place(w, (&ct_tir_tmod_pools(w->cursor.m)->exprs[(t->kids[(t->nkids - 1)] - 1)])), 0);
     }
     switch (t->kind)     {
         case TK_NAME_LOCAL:
             ;
             if (ct_lir_lw_internal_name(t->text))             {
-                return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 5 }), 0, 0);
+                return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 5 }), 0, 0);
             }
             if (((t->target_a > 0) && (t->target_a <= ct_tir_tmod_body(w->cursor.m)->nvars)))             {
                 struct tir_ct_tvar * v = (&ct_tir_tmod_body(w->cursor.m)->vars[(t->target_a - 1)]);
                 if (((v->is_param || v->is_static) || (v->decl != 0)))                 {
-                    return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 6 }), 0, 0);
+                    return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 6 }), 0, 0);
                 }
             }
-            return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 4 }), 0, 0);
+            return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 4 }), 0, 0);
         case TK_NAME_GLOBAL:
             ;
         case TK_FIELD:
@@ -2034,9 +2045,9 @@ int ct_lir_lw_ret_unsafe_place(struct lir_LowerSession * w, int te) {
             ;
         case TK_DEREF:
             ;
-            return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 7 }), 0, 0);
+            return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 7 }), 0, 0);
         default:
             ;
-            return ct_semantics_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 0 }), 0, 0);
+            return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 0 }), 0, 0);
     }
 }
