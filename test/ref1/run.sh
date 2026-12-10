@@ -876,6 +876,13 @@ section_ref3c() {
     # red/green pair; the last one also checks 277 -> 190.
     run "O7.8 semantics/program unit shape" \
         python3 test/ref1/check_o78_units.py
+    # O7.9 (pkg closeout): the seven row units land their helpers on
+    # explicit static-only namespaces; `ct_pkg_*` keep `ffi` and the two
+    # `ct_index_*` command entries keep `entry`; self-recursive helpers get a
+    # trait prototype plus a static wrapper.  `LANDED` grows one unit per
+    # red/green pair; the last one also checks 190 -> 87.
+    run "O7.9 pkg unit shape" \
+        python3 test/ref1/check_o79_units.py
 }
 
 section_r6revdep() {
