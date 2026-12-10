@@ -5,7 +5,7 @@ version-minor: 7
 
 # v1-PH-7 — v1.7.0：指针型临时接收者的方法调用（LANG-61）
 
-> **状态：冻结（待排期/所有者解冻）。** 本卡只占位与冻结口径，S0 尚未开工；未改 `CTC_VERSION`、未动 `selfhost/**`。
+> **状态：解冻（2026-12-10）；S0/S1 开工。**
 > **性质**：语言行为放宽（MINOR），不是 bug fix：只放宽指针型临时接收者，值型临时量仍按原规则拒绝。
 > **依据**：[LANG-61](../../../issues/lang/lang-61-method-on-temporary.md) ·
 > [D-064](../../decisions/D-064.md) · [D-067](../../decisions/D-067.md) B5 ·
