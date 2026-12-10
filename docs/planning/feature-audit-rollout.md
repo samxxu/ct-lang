@@ -29,8 +29,8 @@
 ## 1.1 A1 结果（2026-12-10）
 
 - 映射表：[feature-audit-coverage.tsv](../../test/planning/feature-audit-coverage.tsv)；
-- 53 个 F-ID：51 个 `candidate`（路径存在、尚未执行）、1 个 `missing`（F-44 字段级可见性）、1 个 `n/a`（F-51 内部切片）；
-- 下一步先补 F-44 夹具，再进入 A2 H 规则。
+- 57 个 F-ID：56 个 `candidate`（路径存在、尚未执行）、1 个 `n/a`（F-51 内部切片）；F-44 已映射到 `p73_export.sh`；
+- 下一步进入 A2 H 规则；F-44 数据项已补齐。
 
 ## 2 分批实施
 

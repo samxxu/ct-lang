@@ -44,7 +44,7 @@ F-40	attribute/inline asm	test/ast/54_attribute	—	candidate	raw 见 65
 F-41	_Static_assert/alignof/_Generic	test/ast/42_static_assert	—	candidate	另见 53
 F-42	头文件类型/顺序	test/ast/50_header_type	—	candidate	另见 56
 F-43	数组/范围/位宽表达式	test/ast/109_range_init_basic	test/ast/113_range_init_negative_bounds	candidate	C 兼容组
-F-44	字段级可见性	—	—	missing	未找到明确夹具
+F-44	字段级可见性	test/ast/p73_export.sh	test/ast/lang51_export_layout.sh	candidate	p73_export 覆盖 pub/混合字段；lang51 覆盖不透明/私有字段
 F-45	libc I/O 内置补头	test/modules/map_stdout_build	test/modules/map_unwritable	candidate	
 F-46	leaks/直接环	test/modules/leak	test/ast/p82_errors.sh	candidate	
 F-47	绑定点转换	test/ast/296_binding_conv_as	—	candidate	另见 297/298
