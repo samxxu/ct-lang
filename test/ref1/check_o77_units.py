@@ -34,7 +34,7 @@ import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
 # Units already converted, one per red/green pair.
-LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText"]
+LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText", "ExprPure"]
 
 UNIT_PATH = {
     "StmtControl": "grammar/StmtControl.h.ct",
@@ -69,6 +69,19 @@ UNIT_PATH = {
 # unit -> {old free function: (new method, owner, static) | None}
 # None means the helper is inlined away and must not survive as a function.
 UNITS = {
+    "ExprPure": {
+        "arg_count": ("arg_count", "ct_ExprPureNs", True),
+        "slice_range_ahead": ("slice_range_ahead", "ct_ExprPureNs", True),
+        "is_range_index": ("is_range_index", "ct_ExprPureNs", True),
+        "closure_capture_index": ("closure_capture_index", "ct_ExprPureNs", True),
+        "bind_conv_key": ("bind_conv_key", "ct_ExprPureNs", True),
+        "bind_conv_key_text": ("bind_conv_key_text", "ct_ExprPureNs", True),
+        "bind_conv_on": ("bind_conv_on", "ct_ExprPureNs", True),
+        "expr_is_builtin_Box_type": ("expr_is_builtin_Box_type", "ct_ExprPureNs", True),
+        "bplus_space": ("bplus_space", "ct_ExprPureNs", True),
+        "bplus_id": ("bplus_id", "ct_ExprPureNs", True),
+        "bplus_lit_type_text": ("bplus_lit_type_text", "ct_ExprPureNs", True),
+    },
     "StmtRangeText": {
         "range_word_is": ("range_word_is", "ct_StmtRangeTextNs", True),
         "loop_count_class": ("loop_count_class", "ct_StmtRangeTextNs", True),
