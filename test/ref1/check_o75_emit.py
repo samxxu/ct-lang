@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "gates"))
 import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
-LANDED = ["EmitterCore"]
+LANDED = ["EmitterCore", "Init"]
 
 # unit -> {old free function: (method, owner, static?)}
 UNITS = {
@@ -36,9 +36,24 @@ UNITS = {
         "ct_export_join": ("export_join", "ct_EmitName", True),
         "ct_export_join3": ("export_join3", "ct_EmitName", True),
     },
+    "Init": {
+        "put_indent": ("indent", "ct_InitNs", True),
+        "unqual": ("unqualify", "ct_InitNs", True),
+        "base_type_key": ("type_key", "ct_InitNs", True),
+        "ct_init_bind": ("bind", "ct_InitNs", True),
+    },
 }
 UNIT_PATH = {
     "EmitterCore": "emit/EmitterCore.h.ct",
+    "Init": "emit/Init.h.ct",
+    "EmitterMapText": "emit/EmitterMapText.h.ct",
+    "EmitHeader": "emit/EmitHeader.h.ct",
+    "EmitterText": "emit/EmitterText.h.ct",
+    "EmitterQuery": "emit/EmitterQuery.h.ct",
+    "EntryWriter": "emit/EntryWriter.h.ct",
+    "EmitBoundary": "build/EmitBoundary.h.ct",
+    "Emitter": "emit/Emitter.h.ct",
+    "LirPrint": "emit/LirPrint.h.ct",
 }
 ALL = ["EmitterCore", "Init", "EmitterMapText", "EmitHeader", "EmitterText",
        "EmitterQuery", "EntryWriter", "EmitBoundary", "Emitter", "LirPrint"]
@@ -48,6 +63,16 @@ PREEXISTING = {
                     "EmitModes", "EmitAlloc", "EmitAbi", "EmitParseScratch",
                     "EmitHoistScratch", "EmitIntoScratch", "EmitFail",
                     "EmitGeneric", "EmitClosure", "EmitMapScratch"},
+    "Init": {"Init"},
+    "EmitterMapText": {"EmitterMapText"},
+    "EmitHeader": {"EmitHeader"},
+    "EmitterText": {"EmitterText"},
+    "EmitterQuery": {"EmitterQuery"},
+    "EntryWriter": {"EntryWriter"},
+    "EmitBoundary": {"EmitBoundary"},
+    "Emitter": {"Emitter"},
+    "LirPrint": {"LirPrint", "LirPrinter", "ct_LirCond", "ct_LirExpr",
+                 "ct_LirExprLeaf", "ct_LirStmt", "ct_LirStmtArm"},
 }
 
 
