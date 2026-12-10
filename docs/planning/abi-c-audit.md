@@ -9,6 +9,7 @@
 | 原则 | ABI 契约优先；不混普通 C 质量门禁 |
 | 强度 | [D-080](../decisions/D-080.md)：新产物硬零；存量 baseline 只降 |
 | 所有权夹具 | [ABI 所有权/错误路径](abi-ownership-fixtures.md) |
+| 符号面 | [D-081](../decisions/D-081.md)：每 fixture 精确 allowlist |
 
 ## 1 检查项
 
