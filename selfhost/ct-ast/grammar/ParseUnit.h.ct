@@ -82,19 +82,32 @@ static struct ParseSupport *g_pe_sup;
 static struct Symbols *g_pe_sym;
 static int g_pe_inited;
 
-/* The import slice this unit last scanned. Recursive loads append to the same
-   parser block, so the loader keeps its own base and restores it; the entry
-   exposes the slice by index instead of the table pointer. */
+/* REF-3c O7.1: static-only companion namespaces (0 fields). */
+pub struct ct_PuCfg {
+}
 
-pub void parse_entry_set_sym(void *symp);
-void parse_entry_set_sym(void *symp)
+pub struct ct_PuImports {
+}
+
+pub struct ct_PuUnit {
+}
+
+pub struct ct_PuFail {
+}
+
+pub struct ct_PuTables {
+}
+
+impl ct_PuCfg {
+    pub static void set_sym(void *symp)
 {
     g_pe_sym = (struct Symbols *)symp;
     g_pe_inited = 0;
 }
+}
 
-pub void parse_entry_init(void);
-void parse_entry_init(void)
+impl ct_PuCfg {
+    pub static void init(void)
 {
     if (g_pe_inited) return;
     g_pe_arena = ast::Arena::get();
@@ -104,49 +117,47 @@ void parse_entry_init(void)
     g_pe_sup = ParseSupport::get();
     g_pe_inited = 1;
 }
+}
 
-/* -- source -------------------------------------------------------------- */
-
-pub void parse_entry_set_path(const char *path);
-void parse_entry_set_path(const char *path)
+impl ct_PuCfg {
+    pub static void set_path(const char *path)
 {
-    parse_entry_init();
+    ct_PuCfg::init();
     ct_PsUtilNs::set_path(path);
     symbols::sym_scope(g_pe_sym)->path = path;
 }
+}
 
-pub int parse_entry_set_source(const char *src, int len);
-int parse_entry_set_source(const char *src, int len)
+impl ct_PuCfg {
+    pub static int set_source(const char *src, int len)
 {
-    parse_entry_init();
+    ct_PuCfg::init();
     g_pe_stream.set_src(src);
     g_pe_stream.set_srclen(len);
     return 0;
 }
+}
 
-pub const char *parse_entry_source(void);
-const char *parse_entry_source(void)
+impl ct_PuCfg {
+    pub static const char * source(void)
 {
-    parse_entry_init();
+    ct_PuCfg::init();
     return g_pe_stream.src();
 }
-
-pub int parse_entry_source_len(void);
-int parse_entry_source_len(void)
-{
-    parse_entry_init();
-    return g_pe_stream.srclen();
 }
 
-/* -- run / unit state ---------------------------------------------------- */
-
-/* The run-wide reset `Module` used to spell: the C-name registry spans the
-   run, but every per-unit symbol/parser table starts empty. The memory
-   ledger reset stays on the build side (it is a `semantics` call in S1). */
-pub void parse_entry_reset_run(void);
-void parse_entry_reset_run(void)
+impl ct_PuCfg {
+    pub static int source_len(void)
 {
-    parse_entry_init();
+    ct_PuCfg::init();
+    return g_pe_stream.srclen();
+}
+}
+
+impl ct_PuCfg {
+    pub static void reset_run(void)
+{
+    ct_PuCfg::init();
     struct CNameTable *w11_cnames_184 = symbols::sym_cnames(g_pe_sym);
     w11_cnames_184->cname_reset();
     symbols::sym_scope(g_pe_sym)->cur_unit = 0;
@@ -182,33 +193,31 @@ void parse_entry_reset_run(void)
     g_pe_stream.set_tokstart(0);
     g_pe_parse->tables.ncalls = 0;
 }
-
-pub void parse_entry_set_types_mode(int v);
-void parse_entry_set_types_mode(int v)
-{
-    parse_entry_init();
-    g_pe_parse->state.types_mode = v;
 }
 
-pub void parse_entry_set_unit_mode(int is_map, int is_hdr, int c_strict, const char *base);
-void parse_entry_set_unit_mode(int is_map, int is_hdr, int c_strict, const char *base)
+impl ct_PuCfg {
+    pub static void set_types_mode(int v)
 {
-    parse_entry_init();
+    ct_PuCfg::init();
+    g_pe_parse->state.types_mode = v;
+}
+}
+
+impl ct_PuCfg {
+    pub static void set_unit_mode(int is_map, int is_hdr, int c_strict, const char *base)
+{
+    ct_PuCfg::init();
     g_pe_parse->scratch.unit_is_map = is_map;
     g_pe_parse->state.unit_is_hdr = is_hdr;
     g_pe_parse->state.c_strict = c_strict ? 1 : 0;
     g_pe_parse->state.c_base = base;
 }
+}
 
-/* -- imports ------------------------------------------------------------- */
-
-/* The leading declarations are the import list; a dependency is not parsed
-   yet, so this pass only records the source spellings (`scan_only` keeps
-   `skip_import` from resolving aliases against an incomplete symbol table). */
-pub int parse_entry_scan_imports(const char *from);
-int parse_entry_scan_imports(const char *from)
+impl ct_PuImports {
+    pub static int scan_imports(const char *from)
 {
-    parse_entry_init();
+    ct_PuCfg::init();
     g_pe_parse->state.scan_only = 1;
     ct_PsUtilNs::set_path(from);
     symbols::sym_scope(g_pe_sym)->path = from;
@@ -236,60 +245,62 @@ int parse_entry_scan_imports(const char *from)
     g_pe_parse->state.scan_only = 0;
     return 0;
 }
+}
 
-pub int parse_entry_imports_base(void);
-int parse_entry_imports_base(void)
+impl ct_PuImports {
+    pub static int imports_base(void)
 {
-    parse_entry_init();
+    ct_PuCfg::init();
     return g_pe_parse->tables.nrels;
 }
+}
 
-pub int parse_entry_import_count(int base);
-int parse_entry_import_count(int base)
+impl ct_PuImports {
+    pub static int import_count(int base)
 {
-    parse_entry_init();
+    ct_PuCfg::init();
     return g_pe_parse->tables.nrels - base;
 }
+}
 
-pub const char *parse_entry_import_rel(int base, int i);
-const char *parse_entry_import_rel(int base, int i)
+impl ct_PuImports {
+    pub static const char * import_rel(int base, int i)
 {
-    parse_entry_init();
+    ct_PuCfg::init();
     return g_pe_parse->tables.rels[base + i];
 }
+}
 
-pub int parse_entry_import_line(int base, int i);
-int parse_entry_import_line(int base, int i)
+impl ct_PuImports {
+    pub static int import_line(int base, int i)
 {
-    parse_entry_init();
+    ct_PuCfg::init();
     return g_pe_parse->state.rel_line[base + i];
 }
+}
 
-pub void parse_entry_imports_restore(int base, int count);
-void parse_entry_imports_restore(int base, int count)
+impl ct_PuImports {
+    pub static void imports_restore(int base, int count)
 {
-    parse_entry_init();
+    ct_PuCfg::init();
     g_pe_parse->tables.nrels = base + count;
 }
-
-pub void parse_entry_imports_drop(int base);
-void parse_entry_imports_drop(int base)
-{
-    parse_entry_init();
-    g_pe_parse->tables.nrels = base;
 }
 
-/* -- per-unit load stages ------------------------------------------------ */
+impl ct_PuImports {
+    pub static void imports_drop(int base)
+{
+    ct_PuCfg::init();
+    g_pe_parse->tables.nrels = base;
+}
+}
 
-/* Reset the shared parser/symbol state for one unit and capture the row
-   boundaries the emitter reads. The memory ledger reset and the emitter path
-   stay with the build (S2/S3 edges). */
-pub int parse_entry_begin_unit(struct Program *prog, int u, const char *path, int c_strict);
-int parse_entry_begin_unit(struct Program *prog, int u, const char *path, int c_strict)
+impl ct_PuUnit {
+    pub static int begin_unit(struct Program *prog, int u, const char *path, int c_strict)
 {
     struct Unit *un;
 
-    parse_entry_init();
+    ct_PuCfg::init();
     g_pe_stream.set_pos(0);
     g_pe_stream.set_bol(1);
     g_pe_stream.set_line(1);
@@ -333,15 +344,14 @@ int parse_entry_begin_unit(struct Program *prog, int u, const char *path, int c_
     g_pe_parse->state.c_base = un->base;
     return 0;
 }
+}
 
-/* Re-export a loaded dependency's `pub` globals, enum constants, types and
-   traits into the importing unit's tables (R6-2's `mod_lu_dep_exports`). */
-pub int parse_entry_dep_exports(struct Program *prog, int u);
-int parse_entry_dep_exports(struct Program *prog, int u)
+impl ct_PuUnit {
+    pub static int dep_exports(struct Program *prog, int u)
 {
     int i, dn, gn;
 
-    parse_entry_init();
+    ct_PuCfg::init();
     for (i = 0; i < prog->unit_table.units[u].ndep; i++) {
         const char *gcn;
         const char *gns;
@@ -478,41 +488,10 @@ int parse_entry_dep_exports(struct Program *prog, int u)
     }
     return 0;
 }
-
-/* Register every `pub` alias of a reachable unit into this unit's visible
-   table (`module_register_visible_type_aliases`). */
-pub int parse_entry_visible_aliases(struct Program *prog, int u,
-        int (*reaches)(void *env, int from, int to), void *env);
-int parse_entry_visible_aliases(struct Program *prog, int u,
-        int (*reaches)(void *env, int from, int to), void *env)
-{
-    (void)prog;
-    int i;
-
-    parse_entry_init();
-    for (i = 0; i < symbols::sym_aliases(g_pe_sym)->table->ngtalias; i++) {
-        int owner = symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].owner;
-        if (owner < 0 || owner == u) continue;
-        if (!symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].is_pub) continue;
-        if (!reaches(env, u, owner)) continue;
-        struct CNameTable *w11_cnames_198 = symbols::sym_cnames(g_pe_sym);
-        struct AliasExport *w11_alias_export_6 = symbols::sym_aliases(g_pe_sym);
-        if (w11_alias_export_6->add_visible_type_alias(symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].name,
-                                              symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].target,
-                                              symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].path,
-                                              symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].line,
-                                              owner) != 0)
-            return ct_parse_fail_driver(w11_cnames_198->last_error());
-    }
-    return 0;
 }
 
-/* Record every top-level `type IDENT =` before parsing, so a use that comes
-   earlier names the alias rule instead of an opaque C type. The scan restores
-   the cursor; it drives the raw lexer on purpose (no lexical complaint is
-   raised before the parser reaches it). */
-pub int parse_entry_scan_forward_aliases(const char *path, int owner);
-int parse_entry_scan_forward_aliases(const char *path, int owner)
+impl ct_PuUnit {
+    pub static int scan_forward_aliases(const char *path, int owner)
 {
     int pos, bol, line, tokline, tokstart, lstart, tok, tokfloat, toktrunc;
     long num;
@@ -522,7 +501,7 @@ int parse_entry_scan_forward_aliases(const char *path, int owner)
     const char *prev2;
     int prev_line, prev2_line, depth;
 
-    parse_entry_init();
+    ct_PuCfg::init();
     pos = g_pe_stream.pos();
     bol = g_pe_stream.bol();
     line = g_pe_stream.cur_line();
@@ -613,16 +592,15 @@ int parse_entry_scan_forward_aliases(const char *path, int owner)
     g_pe_stream.set_toksuffix_ptr(suffix_ptr); g_pe_stream.set_toksuffix_len(suffix_len);
     return 0;
 }
+}
 
-/* One unit's parse (R6-2's `mod_lu_parse`): parse the unit into `out_program`
-   and record the node range and the four body-path flags the emitter reads. */
-pub int parse_unit(const char *path, const struct ct_ParseUnitOpts *opts, struct Program *out_program);
-int parse_unit(const char *path, const struct ct_ParseUnitOpts *opts, struct Program *out_program)
+impl ct_PuUnit {
+    pub static int parse_unit(const char *path, const struct ct_ParseUnitOpts *opts, struct Program *out_program)
 {
     struct Unit *un;
     int oc0, at0, nn;
 
-    parse_entry_init();
+    ct_PuCfg::init();
     (void)path;
     un = &out_program->unit_table.units[opts->unit];
     un->node_start = g_pe_arena->nnode();
@@ -647,15 +625,14 @@ int parse_unit(const char *path, const struct ct_ParseUnitOpts *opts, struct Pro
             un->has_anon_typedef = 1;
     return 0;
 }
+}
 
-/* Close the unit row after its parse: node range, symbol slices, namespace
-   and the exported-alias rewrite. */
-pub int parse_entry_finish_unit(struct Program *out_program, int u);
-int parse_entry_finish_unit(struct Program *out_program, int u)
+impl ct_PuUnit {
+    pub static int finish_unit(struct Program *out_program, int u)
 {
     struct Unit *un;
 
-    parse_entry_init();
+    ct_PuCfg::init();
     un = &out_program->unit_table.units[u];
     un->node_end = g_pe_arena->nnode();
     if (un->prog < 0) return -1;
@@ -676,151 +653,274 @@ int parse_entry_finish_unit(struct Program *out_program, int u)
     if (!un->nsprefix) return ct_parse_fail_driver("out of memory");
     return 0;
 }
+}
 
-/* -- the rest of the parse-time surface Module used ---------------------- */
-
-pub int parse_entry_mem2_finish(struct Program *out_program, int u, int strict, int level);
-int parse_entry_mem2_finish(struct Program *out_program, int u, int strict, int level)
+impl ct_PuUnit {
+    pub static int mem2_finish(struct Program *out_program, int u, int strict, int level)
 {
     struct Unit *un;
 
-    parse_entry_init();
+    ct_PuCfg::init();
     un = &out_program->unit_table.units[u];
     return mem2_finish_unit(g_pe_arena, g_pe_sym, un->fn_start, un->fn_end,
                             strict, level, un->path);
 }
+}
 
-pub int parse_entry_elem_foreign(const char *type, int tmpl);
-int parse_entry_elem_foreign(const char *type, int tmpl)
+impl ct_PuUnit {
+    pub static int elem_foreign(const char *type, int tmpl)
 {
     struct Expr *ex;
 
-    parse_entry_init();
+    ct_PuCfg::init();
     ex = Expr::get();
     return ex->slices.instantiate->container_elem_foreign(type, tmpl);
 }
+}
 
-pub int parse_entry_atomic_used(void);
-int parse_entry_atomic_used(void)
+impl ct_PuUnit {
+    pub static int atomic_used(void)
 {
-    parse_entry_init();
+    ct_PuCfg::init();
     return symbols::sym_fns(g_pe_sym)->atomic_used;
 }
-
-pub void parse_entry_set_builtin_tmpl_hi(int hi);
-void parse_entry_set_builtin_tmpl_hi(int hi)
-{
-    parse_entry_init();
-    symbols::sym_adt(g_pe_sym)->builtin_tmpl_hi = hi;
 }
 
-pub int parse_entry_builtin_tmpl_hi(void);
-int parse_entry_builtin_tmpl_hi(void)
+impl ct_PuUnit {
+    pub static void set_builtin_tmpl_hi(int hi)
+{
+    ct_PuCfg::init();
+    symbols::sym_adt(g_pe_sym)->builtin_tmpl_hi = hi;
+}
+}
+
+impl ct_PuUnit {
+    pub static int builtin_tmpl_hi(void)
 {
     int n;
 
-    parse_entry_init();
+    ct_PuCfg::init();
     symbols::sym_adt(g_pe_sym)->regs->tmpl.ct_tmpls(&n);
     return n;
 }
-
-pub void parse_entry_mark_func_base(void);
-void parse_entry_mark_func_base(void)
-{
-    parse_entry_init();
-    symbols::sym_fns(g_pe_sym)->nfunc_base = symbols::sym_fns(g_pe_sym)->nfunc;
 }
 
-pub int parse_entry_report(void);
-int parse_entry_report(void)
+impl ct_PuUnit {
+    pub static void mark_func_base(void)
+{
+    ct_PuCfg::init();
+    symbols::sym_fns(g_pe_sym)->nfunc_base = symbols::sym_fns(g_pe_sym)->nfunc;
+}
+}
+
+impl ct_PuFail {
+    pub static int report(void)
 {
     return ct_parse_report();
 }
+}
 
-pub int parse_entry_fail_driver(const char *msg);
-int parse_entry_fail_driver(const char *msg)
+impl ct_PuFail {
+    pub static int fail_driver(const char *msg)
 {
     return ct_parse_fail_driver(msg);
 }
+}
 
-pub int parse_entry_fail_at_col(struct Pos srcpos, const char *msg);
-int parse_entry_fail_at_col(struct Pos srcpos, const char *msg)
+impl ct_PuFail {
+    pub static int fail_at_col(struct Pos srcpos, const char *msg)
 {
     return ct_parse_fail_at_col(srcpos, msg);
 }
+}
 
-pub void parse_entry_set_json(int on, int to_stderr, int codes);
-void parse_entry_set_json(int on, int to_stderr, int codes)
+impl ct_PuFail {
+    pub static void set_json(int on, int to_stderr, int codes)
 {
-    parse_entry_init();
+    ct_PuCfg::init();
     ct_parse_set_json(on, to_stderr, codes);
 }
+}
 
-pub void parse_entry_clear_error(void);
-void parse_entry_clear_error(void)
+impl ct_PuFail {
+    pub static void clear_error(void)
 {
-    parse_entry_init();
+    ct_PuCfg::init();
     ct_parse_clear_error();
 }
+}
 
-/* -- map / call tables (pure `program` data) ----------------------------- */
-
-pub int parse_entry_map_count(void);
-int parse_entry_map_count(void)
+impl ct_PuTables {
+    pub static int map_count(void)
 {
-    parse_entry_init();
+    ct_PuCfg::init();
     return g_pe_parse->tables.nmaps;
 }
+}
 
-pub struct MapTable *parse_entry_map_at(int i);
-struct MapTable *parse_entry_map_at(int i)
+impl ct_PuTables {
+    pub static struct MapTable * map_at(int i)
 {
-    parse_entry_init();
+    ct_PuCfg::init();
     return &g_pe_parse->tables.maps[i];
 }
+}
 
-pub int parse_entry_call_count(void);
-int parse_entry_call_count(void)
+impl ct_PuTables {
+    pub static int call_count(void)
 {
-    parse_entry_init();
+    ct_PuCfg::init();
     return g_pe_parse->tables.ncalls;
 }
-
-pub struct Call *parse_entry_call_at(int i);
-struct Call *parse_entry_call_at(int i)
-{
-    parse_entry_init();
-    return &g_pe_parse->tables.calls[i];
 }
 
-/* -- I/O call registry --------------------------------------------------- */
+impl ct_PuTables {
+    pub static struct Call * call_at(int i)
+{
+    ct_PuCfg::init();
+    return &g_pe_parse->tables.calls[i];
+}
+}
 
-pub int parse_entry_io_call_count(void);
-int parse_entry_io_call_count(void)
+impl ct_PuTables {
+    pub static int io_call_count(void)
 {
     return ct_parse_io_call_count();
 }
+}
 
-pub const char *parse_entry_io_call_name(int i);
-const char *parse_entry_io_call_name(int i)
+impl ct_PuTables {
+    pub static const char * io_call_name(int i)
 {
     return ct_parse_io_call_name(i);
 }
+}
 
-pub int parse_entry_io_call_unit(int i);
-int parse_entry_io_call_unit(int i)
+impl ct_PuTables {
+    pub static int io_call_unit(int i)
 {
     return ct_parse_io_call_unit(i);
 }
+}
 
-pub int parse_entry_io_call_known(int i);
-int parse_entry_io_call_known(int i)
+impl ct_PuTables {
+    pub static int io_call_known(int i)
 {
     return ct_parse_io_call_known(i);
 }
+}
 
-pub int parse_entry_io_call_line(int i);
-int parse_entry_io_call_line(int i)
+impl ct_PuTables {
+    pub static int io_call_line(int i)
 {
     return ct_parse_io_call_line(i);
 }
+}
+
+
+/* The import slice this unit last scanned. Recursive loads append to the same
+   parser block, so the loader keeps its own base and restores it; the entry
+   exposes the slice by index instead of the table pointer. */
+
+
+
+/* -- source -------------------------------------------------------------- */
+
+
+
+
+
+/* -- run / unit state ---------------------------------------------------- */
+
+/* The run-wide reset `Module` used to spell: the C-name registry spans the
+   run, but every per-unit symbol/parser table starts empty. The memory
+   ledger reset stays on the build side (it is a `semantics` call in S1). */
+
+
+
+/* -- imports ------------------------------------------------------------- */
+
+/* The leading declarations are the import list; a dependency is not parsed
+   yet, so this pass only records the source spellings (`scan_only` keeps
+   `skip_import` from resolving aliases against an incomplete symbol table). */
+
+
+
+
+
+
+
+/* -- per-unit load stages ------------------------------------------------ */
+
+/* Reset the shared parser/symbol state for one unit and capture the row
+   boundaries the emitter reads. The memory ledger reset and the emitter path
+   stay with the build (S2/S3 edges). */
+
+/* Re-export a loaded dependency's `pub` globals, enum constants, types and
+   traits into the importing unit's tables (R6-2's `mod_lu_dep_exports`). */
+
+/* Register every `pub` alias of a reachable unit into this unit's visible
+   table (`module_register_visible_type_aliases`). */
+pub int parse_entry_visible_aliases(struct Program *prog, int u,
+        int (*reaches)(void *env, int from, int to), void *env);
+int parse_entry_visible_aliases(struct Program *prog, int u,
+        int (*reaches)(void *env, int from, int to), void *env)
+{
+    (void)prog;
+    int i;
+
+    ct_PuCfg::init();
+    for (i = 0; i < symbols::sym_aliases(g_pe_sym)->table->ngtalias; i++) {
+        int owner = symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].owner;
+        if (owner < 0 || owner == u) continue;
+        if (!symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].is_pub) continue;
+        if (!reaches(env, u, owner)) continue;
+        struct CNameTable *w11_cnames_198 = symbols::sym_cnames(g_pe_sym);
+        struct AliasExport *w11_alias_export_6 = symbols::sym_aliases(g_pe_sym);
+        if (w11_alias_export_6->add_visible_type_alias(symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].name,
+                                              symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].target,
+                                              symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].path,
+                                              symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].line,
+                                              owner) != 0)
+            return ct_parse_fail_driver(w11_cnames_198->last_error());
+    }
+    return 0;
+}
+
+/* Record every top-level `type IDENT =` before parsing, so a use that comes
+   earlier names the alias rule instead of an opaque C type. The scan restores
+   the cursor; it drives the raw lexer on purpose (no lexical complaint is
+   raised before the parser reaches it). */
+
+/* One unit's parse (R6-2's `mod_lu_parse`): parse the unit into `out_program`
+   and record the node range and the four body-path flags the emitter reads. */
+
+/* Close the unit row after its parse: node range, symbol slices, namespace
+   and the exported-alias rewrite. */
+
+/* -- the rest of the parse-time surface Module used ---------------------- */
+
+
+
+
+
+
+
+
+
+
+
+
+/* -- map / call tables (pure `program` data) ----------------------------- */
+
+
+
+
+
+/* -- I/O call registry --------------------------------------------------- */
+
+
+
+
+
+

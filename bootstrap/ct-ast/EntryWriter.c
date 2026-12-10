@@ -373,6 +373,11 @@ struct grammar_ct_ParserScratch;
 struct grammar_ct_ParseSlices;
 struct grammar_ParseUnit;
 struct grammar_ct_ParseUnitOpts;
+struct grammar_ct_PuCfg;
+struct grammar_ct_PuImports;
+struct grammar_ct_PuUnit;
+struct grammar_ct_PuFail;
+struct grammar_ct_PuTables;
 struct semantics_ParseBoundary;
 struct semantics_ct_BndCfg;
 struct semantics_ct_BndUnit;
@@ -794,14 +799,14 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ee_io_header_mask(void *self, 
     int i;
     int mask = 0;
     (void)(_self);
-    for (i = 0; i < ct_grammar_parse_entry_io_call_count(); i++)     {
-        if (((unit >= 0) && (ct_grammar_parse_entry_io_call_unit(i) != unit)))         {
+    for (i = 0; i < ct_grammar_ct_PuTables_io_call_count(); i++)     {
+        if (((unit >= 0) && (ct_grammar_ct_PuTables_io_call_unit(i) != unit)))         {
             continue;
         }
-        if (ct_grammar_parse_entry_io_call_known(i))         {
+        if (ct_grammar_ct_PuTables_io_call_known(i))         {
             continue;
         }
-        h = ct_ee_io_header_for(ct_grammar_parse_entry_io_call_name(i));
+        h = ct_ee_io_header_for(ct_grammar_ct_PuTables_io_call_name(i));
         if (h == 0)         {
             continue;
         }
@@ -3030,23 +3035,23 @@ const struct emit_EntryGlueOps_vtbl ct_emit_EntryWriter_emit_EntryGlueOps_vtable
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:148 */
 static __attribute__((unused)) int ct_ee_map_count(void) {
-    return ct_grammar_parse_entry_map_count();
+    return ct_grammar_ct_PuTables_map_count();
 }
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:153 */
 static __attribute__((unused)) struct program_MapTable * ct_ee_map_at(int i) {
-    return ct_grammar_parse_entry_map_at(i);
+    return ct_grammar_ct_PuTables_map_at(i);
 }
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:158 */
 static __attribute__((unused)) int ct_ee_call_count(void) {
-    return ct_grammar_parse_entry_call_count();
+    return ct_grammar_ct_PuTables_call_count();
 }
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:163 */
 static __attribute__((unused)) struct program_Call * ct_ee_call_at(int i) {
-    return ct_grammar_parse_entry_call_at(i);
+    return ct_grammar_ct_PuTables_call_at(i);
 }
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:168 */
 static __attribute__((unused)) int ct_ee_elem_foreign(const char * type, int tmpl) {
-    return ct_grammar_parse_entry_elem_foreign(type, tmpl);
+    return ct_grammar_ct_PuUnit_elem_foreign(type, tmpl);
 }
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:173 */
 static __attribute__((unused)) int ct_ee_iface_type_text(const char * type, const char * * tout) {

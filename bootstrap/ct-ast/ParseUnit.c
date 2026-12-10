@@ -304,6 +304,11 @@ struct grammar_ct_ParserScratch;
 struct grammar_ct_ParseSlices;
 struct grammar_ParseUnit;
 struct grammar_ct_ParseUnitOpts;
+struct grammar_ct_PuCfg;
+struct grammar_ct_PuImports;
+struct grammar_ct_PuUnit;
+struct grammar_ct_PuFail;
+struct grammar_ct_PuTables;
 struct semantics_ParseBoundary;
 struct semantics_ct_BndCfg;
 struct semantics_ct_BndUnit;
@@ -429,48 +434,48 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-void ct_grammar_parse_entry_set_sym(void *);
-void ct_grammar_parse_entry_init(void);
-void ct_grammar_parse_entry_set_path(const char *);
-int ct_grammar_parse_entry_set_source(const char *, int);
-const char * ct_grammar_parse_entry_source(void);
-int ct_grammar_parse_entry_source_len(void);
-void ct_grammar_parse_entry_reset_run(void);
-void ct_grammar_parse_entry_set_types_mode(int);
-void ct_grammar_parse_entry_set_unit_mode(int, int, int, const char *);
-int ct_grammar_parse_entry_scan_imports(const char *);
-int ct_grammar_parse_entry_imports_base(void);
-int ct_grammar_parse_entry_import_count(int);
-const char * ct_grammar_parse_entry_import_rel(int, int);
-int ct_grammar_parse_entry_import_line(int, int);
-void ct_grammar_parse_entry_imports_restore(int, int);
-void ct_grammar_parse_entry_imports_drop(int);
-int ct_grammar_parse_entry_begin_unit(struct program_Program *, int, const char *, int);
-int ct_grammar_parse_entry_dep_exports(struct program_Program *, int);
 int ct_grammar_parse_entry_visible_aliases(struct program_Program *, int, int (*)(void *, int, int), void *);
-int ct_grammar_parse_entry_scan_forward_aliases(const char *, int);
-int ct_grammar_parse_unit(const char *, const struct grammar_ct_ParseUnitOpts *, struct program_Program *);
-int ct_grammar_parse_entry_finish_unit(struct program_Program *, int);
-int ct_grammar_parse_entry_mem2_finish(struct program_Program *, int, int, int);
-int ct_grammar_parse_entry_elem_foreign(const char *, int);
-int ct_grammar_parse_entry_atomic_used(void);
-void ct_grammar_parse_entry_set_builtin_tmpl_hi(int);
-int ct_grammar_parse_entry_builtin_tmpl_hi(void);
-void ct_grammar_parse_entry_mark_func_base(void);
-int ct_grammar_parse_entry_report(void);
-int ct_grammar_parse_entry_fail_driver(const char *);
-int ct_grammar_parse_entry_fail_at_col(struct source_Pos, const char *);
-void ct_grammar_parse_entry_set_json(int, int, int);
-void ct_grammar_parse_entry_clear_error(void);
-int ct_grammar_parse_entry_map_count(void);
-struct program_MapTable * ct_grammar_parse_entry_map_at(int);
-int ct_grammar_parse_entry_call_count(void);
-struct program_Call * ct_grammar_parse_entry_call_at(int);
-int ct_grammar_parse_entry_io_call_count(void);
-const char * ct_grammar_parse_entry_io_call_name(int);
-int ct_grammar_parse_entry_io_call_unit(int);
-int ct_grammar_parse_entry_io_call_known(int);
-int ct_grammar_parse_entry_io_call_line(int);
+void ct_grammar_ct_PuCfg_set_sym(void * symp);
+void ct_grammar_ct_PuCfg_init();
+void ct_grammar_ct_PuCfg_set_path(const char * path);
+int ct_grammar_ct_PuCfg_set_source(const char * src, int len);
+const char * ct_grammar_ct_PuCfg_source();
+int ct_grammar_ct_PuCfg_source_len();
+void ct_grammar_ct_PuCfg_reset_run();
+void ct_grammar_ct_PuCfg_set_types_mode(int v);
+void ct_grammar_ct_PuCfg_set_unit_mode(int is_map, int is_hdr, int c_strict, const char * base);
+int ct_grammar_ct_PuImports_scan_imports(const char * from);
+int ct_grammar_ct_PuImports_imports_base();
+int ct_grammar_ct_PuImports_import_count(int base);
+const char * ct_grammar_ct_PuImports_import_rel(int base, int i);
+int ct_grammar_ct_PuImports_import_line(int base, int i);
+void ct_grammar_ct_PuImports_imports_restore(int base, int count);
+void ct_grammar_ct_PuImports_imports_drop(int base);
+int ct_grammar_ct_PuUnit_begin_unit(struct program_Program * prog, int u, const char * path, int c_strict);
+int ct_grammar_ct_PuUnit_dep_exports(struct program_Program * prog, int u);
+int ct_grammar_ct_PuUnit_scan_forward_aliases(const char * path, int owner);
+int ct_grammar_ct_PuUnit_parse_unit(const char * path, const struct grammar_ct_ParseUnitOpts * opts, struct program_Program * out_program);
+int ct_grammar_ct_PuUnit_finish_unit(struct program_Program * out_program, int u);
+int ct_grammar_ct_PuUnit_mem2_finish(struct program_Program * out_program, int u, int strict, int level);
+int ct_grammar_ct_PuUnit_elem_foreign(const char * type, int tmpl);
+int ct_grammar_ct_PuUnit_atomic_used();
+void ct_grammar_ct_PuUnit_set_builtin_tmpl_hi(int hi);
+int ct_grammar_ct_PuUnit_builtin_tmpl_hi();
+void ct_grammar_ct_PuUnit_mark_func_base();
+int ct_grammar_ct_PuFail_report();
+int ct_grammar_ct_PuFail_fail_driver(const char * msg);
+int ct_grammar_ct_PuFail_fail_at_col(struct source_Pos srcpos, const char * msg);
+void ct_grammar_ct_PuFail_set_json(int on, int to_stderr, int codes);
+void ct_grammar_ct_PuFail_clear_error();
+int ct_grammar_ct_PuTables_map_count();
+struct program_MapTable * ct_grammar_ct_PuTables_map_at(int i);
+int ct_grammar_ct_PuTables_call_count();
+struct program_Call * ct_grammar_ct_PuTables_call_at(int i);
+int ct_grammar_ct_PuTables_io_call_count();
+const char * ct_grammar_ct_PuTables_io_call_name(int i);
+int ct_grammar_ct_PuTables_io_call_unit(int i);
+int ct_grammar_ct_PuTables_io_call_known(int i);
+int ct_grammar_ct_PuTables_io_call_line(int i);
 static struct ast_Arena * grammar_g_pe_arena;
 static struct lex_Lexer * grammar_g_pe_lex;
 static struct lex_TokenStream grammar_g_pe_stream;
@@ -478,14 +483,14 @@ static struct grammar_Parser * grammar_g_pe_parse;
 static struct grammar_ParseSupport * grammar_g_pe_sup;
 static struct symbols_Symbols * grammar_g_pe_sym;
 static int grammar_g_pe_inited;
-
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:90 */
-void ct_grammar_parse_entry_set_sym(void * symp) {
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:102 */
+void ct_grammar_ct_PuCfg_set_sym(void * symp) {
     grammar_g_pe_sym = (struct symbols_Symbols *)(symp);
     grammar_g_pe_inited = 0;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:97 */
-void ct_grammar_parse_entry_init(void) {
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:110 */
+void ct_grammar_ct_PuCfg_init() {
     if (grammar_g_pe_inited)     {
         return;
     }
@@ -496,32 +501,37 @@ void ct_grammar_parse_entry_init(void) {
     grammar_g_pe_sup = ct_grammar_ParseSupport_get();
     grammar_g_pe_inited = 1;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:111 */
-void ct_grammar_parse_entry_set_path(const char * path) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:123 */
+void ct_grammar_ct_PuCfg_set_path(const char * path) {
+    ct_grammar_ct_PuCfg_init();
     ct_grammar_ct_PsUtilNs_set_path(path);
     ct_symbols_sym_scope(grammar_g_pe_sym)->path = path;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:119 */
-int ct_grammar_parse_entry_set_source(const char * src, int len) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:132 */
+int ct_grammar_ct_PuCfg_set_source(const char * src, int len) {
+    ct_grammar_ct_PuCfg_init();
     ct_lex_TokenStream_set_src(&grammar_g_pe_stream, src);
     ct_lex_TokenStream_set_srclen(&grammar_g_pe_stream, len);
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:128 */
-const char * ct_grammar_parse_entry_source(void) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:142 */
+const char * ct_grammar_ct_PuCfg_source() {
+    ct_grammar_ct_PuCfg_init();
     return ct_lex_TokenStream_src(&grammar_g_pe_stream);
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:135 */
-int ct_grammar_parse_entry_source_len(void) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:150 */
+int ct_grammar_ct_PuCfg_source_len() {
+    ct_grammar_ct_PuCfg_init();
     return ct_lex_TokenStream_srclen(&grammar_g_pe_stream);
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:147 */
-void ct_grammar_parse_entry_reset_run(void) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:158 */
+void ct_grammar_ct_PuCfg_reset_run() {
+    ct_grammar_ct_PuCfg_init();
     struct symbols_CNameTable * w11_cnames_184 = ct_symbols_sym_cnames(grammar_g_pe_sym);
     w11_cnames_184->__symbols_cnameops_vptr->cname_reset(w11_cnames_184);
     ct_symbols_sym_scope(grammar_g_pe_sym)->cur_unit = 0;
@@ -557,22 +567,25 @@ void ct_grammar_parse_entry_reset_run(void) {
     ct_lex_TokenStream_set_tokstart(&grammar_g_pe_stream, 0);
     grammar_g_pe_parse->tables.ncalls = 0;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:187 */
-void ct_grammar_parse_entry_set_types_mode(int v) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:199 */
+void ct_grammar_ct_PuCfg_set_types_mode(int v) {
+    ct_grammar_ct_PuCfg_init();
     grammar_g_pe_parse->state.types_mode = v;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:194 */
-void ct_grammar_parse_entry_set_unit_mode(int is_map, int is_hdr, int c_strict, const char * base) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:207 */
+void ct_grammar_ct_PuCfg_set_unit_mode(int is_map, int is_hdr, int c_strict, const char * base) {
+    ct_grammar_ct_PuCfg_init();
     grammar_g_pe_parse->scratch.unit_is_map = is_map;
     grammar_g_pe_parse->state.unit_is_hdr = is_hdr;
     grammar_g_pe_parse->state.c_strict = (c_strict ? 1 : 0);
     grammar_g_pe_parse->state.c_base = base;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:209 */
-int ct_grammar_parse_entry_scan_imports(const char * from) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:218 */
+int ct_grammar_ct_PuImports_scan_imports(const char * from) {
+    ct_grammar_ct_PuCfg_init();
     grammar_g_pe_parse->state.scan_only = 1;
     ct_grammar_ct_PsUtilNs_set_path(from);
     ct_symbols_sym_scope(grammar_g_pe_sym)->path = from;
@@ -600,40 +613,47 @@ int ct_grammar_parse_entry_scan_imports(const char * from) {
     grammar_g_pe_parse->state.scan_only = 0;
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:241 */
-int ct_grammar_parse_entry_imports_base(void) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:251 */
+int ct_grammar_ct_PuImports_imports_base() {
+    ct_grammar_ct_PuCfg_init();
     return grammar_g_pe_parse->tables.nrels;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:248 */
-int ct_grammar_parse_entry_import_count(int base) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:259 */
+int ct_grammar_ct_PuImports_import_count(int base) {
+    ct_grammar_ct_PuCfg_init();
     return (grammar_g_pe_parse->tables.nrels - base);
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:255 */
-const char * ct_grammar_parse_entry_import_rel(int base, int i) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:267 */
+const char * ct_grammar_ct_PuImports_import_rel(int base, int i) {
+    ct_grammar_ct_PuCfg_init();
     return grammar_g_pe_parse->tables.rels[(base + i)];
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:262 */
-int ct_grammar_parse_entry_import_line(int base, int i) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:275 */
+int ct_grammar_ct_PuImports_import_line(int base, int i) {
+    ct_grammar_ct_PuCfg_init();
     return grammar_g_pe_parse->state.rel_line[(base + i)];
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:269 */
-void ct_grammar_parse_entry_imports_restore(int base, int count) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:283 */
+void ct_grammar_ct_PuImports_imports_restore(int base, int count) {
+    ct_grammar_ct_PuCfg_init();
     grammar_g_pe_parse->tables.nrels = (base + count);
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:276 */
-void ct_grammar_parse_entry_imports_drop(int base) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:291 */
+void ct_grammar_ct_PuImports_imports_drop(int base) {
+    ct_grammar_ct_PuCfg_init();
     grammar_g_pe_parse->tables.nrels = base;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:288 */
-int ct_grammar_parse_entry_begin_unit(struct program_Program * prog, int u, const char * path, int c_strict) {
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:299 */
+int ct_grammar_ct_PuUnit_begin_unit(struct program_Program * prog, int u, const char * path, int c_strict) {
     struct program_Unit * un;
-    ct_grammar_parse_entry_init();
+    ct_grammar_ct_PuCfg_init();
     ct_lex_TokenStream_set_pos(&grammar_g_pe_stream, 0);
     ct_lex_TokenStream_set_bol(&grammar_g_pe_stream, 1);
     ct_lex_TokenStream_set_line(&grammar_g_pe_stream, 1);
@@ -675,12 +695,13 @@ int ct_grammar_parse_entry_begin_unit(struct program_Program * prog, int u, cons
     grammar_g_pe_parse->state.c_base = un->base;
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:340 */
-int ct_grammar_parse_entry_dep_exports(struct program_Program * prog, int u) {
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:350 */
+int ct_grammar_ct_PuUnit_dep_exports(struct program_Program * prog, int u) {
     int i;
     int dn;
     int gn;
-    ct_grammar_parse_entry_init();
+    ct_grammar_ct_PuCfg_init();
     for (i = 0; i < prog->unit_table.units[u].ndep; i++)     {
         const char * gcn;
         const char * gns;
@@ -827,32 +848,9 @@ int ct_grammar_parse_entry_dep_exports(struct program_Program * prog, int u) {
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:486 */
-int ct_grammar_parse_entry_visible_aliases(struct program_Program * prog, int u, int (*reaches)(void *, int, int), void * env) {
-    (void)(prog);
-    int i;
-    ct_grammar_parse_entry_init();
-    for (i = 0; i < ct_symbols_sym_aliases(grammar_g_pe_sym)->table->ngtalias; i++)     {
-        int owner = ct_symbols_sym_aliases(grammar_g_pe_sym)->table->gtaliases[i].owner;
-        if (((owner < 0) || (owner == u)))         {
-            continue;
-        }
-        if ((!ct_symbols_sym_aliases(grammar_g_pe_sym)->table->gtaliases[i].is_pub))         {
-            continue;
-        }
-        if ((!(*reaches)(env, u, owner)))         {
-            continue;
-        }
-        struct symbols_CNameTable * w11_cnames_198 = ct_symbols_sym_cnames(grammar_g_pe_sym);
-        struct symbols_AliasExport * w11_alias_export_6 = ct_symbols_sym_aliases(grammar_g_pe_sym);
-        if (w11_alias_export_6->__symbols_typealiasops_vptr->add_visible_type_alias(w11_alias_export_6, ct_symbols_sym_aliases(grammar_g_pe_sym)->table->gtaliases[i].name, ct_symbols_sym_aliases(grammar_g_pe_sym)->table->gtaliases[i].target, ct_symbols_sym_aliases(grammar_g_pe_sym)->table->gtaliases[i].path, ct_symbols_sym_aliases(grammar_g_pe_sym)->table->gtaliases[i].line, owner) != 0)         {
-            return ct_grammar_ct_parse_fail_driver(w11_cnames_198->__symbols_cnameops_vptr->last_error(w11_cnames_198));
-        }
-    }
-    return 0;
-}
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:515 */
-int ct_grammar_parse_entry_scan_forward_aliases(const char * path, int owner) {
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:494 */
+int ct_grammar_ct_PuUnit_scan_forward_aliases(const char * path, int owner) {
     int pos;
     int bol;
     int line;
@@ -872,7 +870,7 @@ int ct_grammar_parse_entry_scan_forward_aliases(const char * path, int owner) {
     int prev_line;
     int prev2_line;
     int depth;
-    ct_grammar_parse_entry_init();
+    ct_grammar_ct_PuCfg_init();
     pos = ct_lex_TokenStream_pos(&grammar_g_pe_stream);
     bol = ct_lex_TokenStream_bol(&grammar_g_pe_stream);
     line = ct_lex_TokenStream_cur_line(&grammar_g_pe_stream);
@@ -964,13 +962,14 @@ int ct_grammar_parse_entry_scan_forward_aliases(const char * path, int owner) {
     ct_lex_TokenStream_set_toksuffix_len(&grammar_g_pe_stream, suffix_len);
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:620 */
-int ct_grammar_parse_unit(const char * path, const struct grammar_ct_ParseUnitOpts * opts, struct program_Program * out_program) {
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:598 */
+int ct_grammar_ct_PuUnit_parse_unit(const char * path, const struct grammar_ct_ParseUnitOpts * opts, struct program_Program * out_program) {
     struct program_Unit * un;
     int oc0;
     int at0;
     int nn;
-    ct_grammar_parse_entry_init();
+    ct_grammar_ct_PuCfg_init();
     (void)(path);
     un = (&out_program->unit_table.units[opts->unit]);
     un->node_start = ct_ast_Arena_nnode(grammar_g_pe_arena);
@@ -993,10 +992,11 @@ int ct_grammar_parse_unit(const char * path, const struct grammar_ct_ParseUnitOp
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:654 */
-int ct_grammar_parse_entry_finish_unit(struct program_Program * out_program, int u) {
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:631 */
+int ct_grammar_ct_PuUnit_finish_unit(struct program_Program * out_program, int u) {
     struct program_Unit * un;
-    ct_grammar_parse_entry_init();
+    ct_grammar_ct_PuCfg_init();
     un = (&out_program->unit_table.units[u]);
     un->node_end = ct_ast_Arena_nnode(grammar_g_pe_arena);
     if (un->prog < 0)     {
@@ -1020,102 +1020,147 @@ int ct_grammar_parse_entry_finish_unit(struct program_Program * out_program, int
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:683 */
-int ct_grammar_parse_entry_mem2_finish(struct program_Program * out_program, int u, int strict, int level) {
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:659 */
+int ct_grammar_ct_PuUnit_mem2_finish(struct program_Program * out_program, int u, int strict, int level) {
     struct program_Unit * un;
-    ct_grammar_parse_entry_init();
+    ct_grammar_ct_PuCfg_init();
     un = (&out_program->unit_table.units[u]);
     return ct_grammar_mem2_finish_unit(grammar_g_pe_arena, grammar_g_pe_sym, un->fn_start, un->fn_end, strict, level, un->path);
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:694 */
-int ct_grammar_parse_entry_elem_foreign(const char * type, int tmpl) {
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:671 */
+int ct_grammar_ct_PuUnit_elem_foreign(const char * type, int tmpl) {
     struct grammar_Expr * ex;
-    ct_grammar_parse_entry_init();
+    ct_grammar_ct_PuCfg_init();
     ex = ct_grammar_Expr_get();
     return ex->slices.instantiate->__grammar_exprinstantiatecallops_vptr->container_elem_foreign(ex->slices.instantiate, type, tmpl);
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:704 */
-int ct_grammar_parse_entry_atomic_used(void) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:682 */
+int ct_grammar_ct_PuUnit_atomic_used() {
+    ct_grammar_ct_PuCfg_init();
     return ct_symbols_sym_fns(grammar_g_pe_sym)->atomic_used;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:711 */
-void ct_grammar_parse_entry_set_builtin_tmpl_hi(int hi) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:690 */
+void ct_grammar_ct_PuUnit_set_builtin_tmpl_hi(int hi) {
+    ct_grammar_ct_PuCfg_init();
     ct_symbols_sym_adt(grammar_g_pe_sym)->builtin_tmpl_hi = hi;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:718 */
-int ct_grammar_parse_entry_builtin_tmpl_hi(void) {
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:698 */
+int ct_grammar_ct_PuUnit_builtin_tmpl_hi() {
     int n;
-    ct_grammar_parse_entry_init();
+    ct_grammar_ct_PuCfg_init();
     struct symbols_AdtTable * _ct_tmp280 = ct_symbols_sym_adt(grammar_g_pe_sym);
     _ct_tmp280->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp280->regs->tmpl, (&n));
     return n;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:728 */
-void ct_grammar_parse_entry_mark_func_base(void) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:709 */
+void ct_grammar_ct_PuUnit_mark_func_base() {
+    ct_grammar_ct_PuCfg_init();
     ct_symbols_sym_fns(grammar_g_pe_sym)->nfunc_base = ct_symbols_sym_fns(grammar_g_pe_sym)->nfunc;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:735 */
-int ct_grammar_parse_entry_report(void) {
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:717 */
+int ct_grammar_ct_PuFail_report() {
     return ct_grammar_ct_parse_report();
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:741 */
-int ct_grammar_parse_entry_fail_driver(const char * msg) {
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:724 */
+int ct_grammar_ct_PuFail_fail_driver(const char * msg) {
     return ct_grammar_ct_parse_fail_driver(msg);
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:747 */
-int ct_grammar_parse_entry_fail_at_col(struct source_Pos srcpos, const char * msg) {
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:731 */
+int ct_grammar_ct_PuFail_fail_at_col(struct source_Pos srcpos, const char * msg) {
     return ct_grammar_ct_parse_fail_at_col(srcpos, msg);
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:753 */
-void ct_grammar_parse_entry_set_json(int on, int to_stderr, int codes) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:738 */
+void ct_grammar_ct_PuFail_set_json(int on, int to_stderr, int codes) {
+    ct_grammar_ct_PuCfg_init();
     ct_grammar_ct_parse_set_json(on, to_stderr, codes);
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:760 */
-void ct_grammar_parse_entry_clear_error(void) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:746 */
+void ct_grammar_ct_PuFail_clear_error() {
+    ct_grammar_ct_PuCfg_init();
     ct_grammar_ct_parse_clear_error();
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:769 */
-int ct_grammar_parse_entry_map_count(void) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:754 */
+int ct_grammar_ct_PuTables_map_count() {
+    ct_grammar_ct_PuCfg_init();
     return grammar_g_pe_parse->tables.nmaps;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:776 */
-struct program_MapTable * ct_grammar_parse_entry_map_at(int i) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:762 */
+struct program_MapTable * ct_grammar_ct_PuTables_map_at(int i) {
+    ct_grammar_ct_PuCfg_init();
     return (&grammar_g_pe_parse->tables.maps[i]);
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:783 */
-int ct_grammar_parse_entry_call_count(void) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:770 */
+int ct_grammar_ct_PuTables_call_count() {
+    ct_grammar_ct_PuCfg_init();
     return grammar_g_pe_parse->tables.ncalls;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:790 */
-struct program_Call * ct_grammar_parse_entry_call_at(int i) {
-    ct_grammar_parse_entry_init();
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:778 */
+struct program_Call * ct_grammar_ct_PuTables_call_at(int i) {
+    ct_grammar_ct_PuCfg_init();
     return (&grammar_g_pe_parse->tables.calls[i]);
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:799 */
-int ct_grammar_parse_entry_io_call_count(void) {
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:786 */
+int ct_grammar_ct_PuTables_io_call_count() {
     return ct_grammar_ct_parse_io_call_count();
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:805 */
-const char * ct_grammar_parse_entry_io_call_name(int i) {
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:793 */
+const char * ct_grammar_ct_PuTables_io_call_name(int i) {
     return ct_grammar_ct_parse_io_call_name(i);
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:811 */
-int ct_grammar_parse_entry_io_call_unit(int i) {
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:800 */
+int ct_grammar_ct_PuTables_io_call_unit(int i) {
     return ct_grammar_ct_parse_io_call_unit(i);
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:817 */
-int ct_grammar_parse_entry_io_call_known(int i) {
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:807 */
+int ct_grammar_ct_PuTables_io_call_known(int i) {
     return ct_grammar_ct_parse_io_call_known(i);
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:823 */
-int ct_grammar_parse_entry_io_call_line(int i) {
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:814 */
+int ct_grammar_ct_PuTables_io_call_line(int i) {
     return ct_grammar_ct_parse_io_call_line(i);
+}
+
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:866 */
+int ct_grammar_parse_entry_visible_aliases(struct program_Program * prog, int u, int (*reaches)(void *, int, int), void * env) {
+    (void)(prog);
+    int i;
+    ct_grammar_ct_PuCfg_init();
+    for (i = 0; i < ct_symbols_sym_aliases(grammar_g_pe_sym)->table->ngtalias; i++)     {
+        int owner = ct_symbols_sym_aliases(grammar_g_pe_sym)->table->gtaliases[i].owner;
+        if (((owner < 0) || (owner == u)))         {
+            continue;
+        }
+        if ((!ct_symbols_sym_aliases(grammar_g_pe_sym)->table->gtaliases[i].is_pub))         {
+            continue;
+        }
+        if ((!(*reaches)(env, u, owner)))         {
+            continue;
+        }
+        struct symbols_CNameTable * w11_cnames_198 = ct_symbols_sym_cnames(grammar_g_pe_sym);
+        struct symbols_AliasExport * w11_alias_export_6 = ct_symbols_sym_aliases(grammar_g_pe_sym);
+        if (w11_alias_export_6->__symbols_typealiasops_vptr->add_visible_type_alias(w11_alias_export_6, ct_symbols_sym_aliases(grammar_g_pe_sym)->table->gtaliases[i].name, ct_symbols_sym_aliases(grammar_g_pe_sym)->table->gtaliases[i].target, ct_symbols_sym_aliases(grammar_g_pe_sym)->table->gtaliases[i].path, ct_symbols_sym_aliases(grammar_g_pe_sym)->table->gtaliases[i].line, owner) != 0)         {
+            return ct_grammar_ct_parse_fail_driver(w11_cnames_198->__symbols_cnameops_vptr->last_error(w11_cnames_198));
+        }
+    }
+    return 0;
 }

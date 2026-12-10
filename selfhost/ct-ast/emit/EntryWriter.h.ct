@@ -147,27 +147,27 @@ namespace emit;
 /* ct-free: pure -- stateless helper; reads only its arguments */
 int ee_map_count(void)
 {
-    return grammar::parse_entry_map_count();
+    return ct_PuTables::map_count();
 }
 /* ct-free: pure -- stateless helper; reads only its arguments */
 struct MapTable *ee_map_at(int i)
 {
-    return grammar::parse_entry_map_at(i);
+    return ct_PuTables::map_at(i);
 }
 /* ct-free: pure -- stateless helper; reads only its arguments */
 int ee_call_count(void)
 {
-    return grammar::parse_entry_call_count();
+    return ct_PuTables::call_count();
 }
 /* ct-free: pure -- stateless helper; reads only its arguments */
 struct Call *ee_call_at(int i)
 {
-    return grammar::parse_entry_call_at(i);
+    return ct_PuTables::call_at(i);
 }
 /* ct-free: pure -- stateless helper; reads only its arguments */
 int ee_elem_foreign(const char *type, int tmpl)
 {
-    return grammar::parse_entry_elem_foreign(type, tmpl);
+    return ct_PuUnit::elem_foreign(type, tmpl);
 }
 /* ct-free: pure -- stateless helper; reads only its arguments */
 int ee_iface_type_text(const char *type, const char **tout)
@@ -585,10 +585,10 @@ impl EntryLayerOps for EntryWriter {
         int i, mask = 0;
 
         (void)self;
-        for (i = 0; i < grammar::parse_entry_io_call_count(); i++) {
-            if (unit >= 0 && grammar::parse_entry_io_call_unit(i) != unit) continue;
-            if (grammar::parse_entry_io_call_known(i)) continue;
-            h = ee_io_header_for(grammar::parse_entry_io_call_name(i));
+        for (i = 0; i < ct_PuTables::io_call_count(); i++) {
+            if (unit >= 0 && ct_PuTables::io_call_unit(i) != unit) continue;
+            if (ct_PuTables::io_call_known(i)) continue;
+            h = ee_io_header_for(ct_PuTables::io_call_name(i));
             if (h == 0) continue;
             if (strcmp(h, "stdio.h") == 0) mask |= 1;
             else mask |= 2;

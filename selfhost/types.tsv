@@ -60,6 +60,11 @@ grammar	Mem2Writes	row
 grammar	ParseSupport	host
 grammar	ParseUnit	row
 grammar	ct_ParseUnitOpts	row
+grammar	ct_PuCfg	host
+grammar	ct_PuImports	host
+grammar	ct_PuUnit	host
+grammar	ct_PuFail	host
+grammar	ct_PuTables	host
 grammar	Parser	host
 grammar	PatBind	row
 grammar	PatCtx	row
