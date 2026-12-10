@@ -31,7 +31,7 @@ import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
 # Units already converted, one per red/green pair (oldest first).
-LANDED = ["BuildCtx", "TypeCheck", "BuildApi", "DiagApi", "AbiPlan"]
+LANDED = ["BuildCtx", "TypeCheck", "BuildApi", "DiagApi", "AbiPlan", "CheckEntry"]
 
 UNIT_PATH = {
     "BuildCtx": "program/BuildCtx.h.ct",
@@ -157,6 +157,7 @@ UNITS = {
 ALLOWED_FREE = {unit: {} for unit in UNIT_PATH}
 
 PREEXISTING = {unit: set() for unit in UNIT_PATH}
+PREEXISTING["CheckEntry"] = {"ct_CheckOpts"}
 
 ALL = ["BuildCtx", "TypeCheck", "TypeInitRewrite", "AbiPlan", "CheckEntry",
        "TraitSlot", "DiagApi", "BuildApi", "BuildChecks"]
