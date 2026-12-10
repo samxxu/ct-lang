@@ -143,6 +143,7 @@ grammar	ct_StmtSlices	row
 grammar	ct_StmtSwitch	row
 grammar	ct_StmtSwitchNs	host
 grammar	ct_StmtUninit	row
+grammar	ct_StmtUninitNs	host
 grammar	ct_StmtWire	row
 symbols	Adt	row
 symbols	AdtReg	session

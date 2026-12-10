@@ -4362,7 +4362,7 @@ void ct_stmt_bind(void *arena, void *lex, void *sym, void *sup, void *ex)
     g_special.own = &g_own;
     g_special.brace = &g_brace;
     g_special.assign = &g_assign;
-    g_stmt.slices.uninit = stmt_uninit_host();
+    g_stmt.slices.uninit = ct_StmtUninitNs::host();
     g_stmt.slices.uninit->e = &g_stmt;
     g_stmt.slices.control = ct_StmtControlNs::host();
     g_stmt.slices.control->e = &g_stmt;

@@ -402,6 +402,7 @@ struct grammar_PatCtx;
 struct grammar_ct_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
 struct grammar_ct_StmtControlNs;
+struct grammar_ct_StmtUninitNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
 struct grammar_ct_ParseGeneric;
@@ -577,9 +578,9 @@ struct cli_Command;
 struct cli_Driver;
 const struct grammar_StmtUninit_vtbl ct_grammar_ct_StmtUninit_grammar_StmtUninit_vtable;
 
-struct grammar_ct_StmtUninit * ct_grammar_stmt_uninit_host(void);
+struct grammar_ct_StmtUninit * ct_grammar_ct_StmtUninitNs_host();
 static struct grammar_ct_StmtUninit grammar_g_stmt_uninit = { .__grammar_stmtuninit_vptr = &ct_grammar_ct_StmtUninit_grammar_StmtUninit_vtable };
-/* selfhost/ct-ast/grammar/StmtUninit.h.ct:131 */
+/* selfhost/ct-ast/grammar/StmtUninit.h.ct:138 */
 static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_del_base(void *self, int n, char * out, int cap) {
     struct grammar_ct_StmtUninit *_self = self;
     int k;
@@ -597,7 +598,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_del_base(void *self, int 
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/StmtUninit.h.ct:148 */
+/* selfhost/ct-ast/grammar/StmtUninit.h.ct:155 */
 static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_del_take(void *self, const char * name) {
     struct grammar_ct_StmtUninit *_self = self;
     int i;
@@ -616,7 +617,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_del_take(void *self, cons
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtUninit.h.ct:162 */
+/* selfhost/ct-ast/grammar/StmtUninit.h.ct:169 */
 static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_reset(void *self) {
     struct grammar_ct_StmtUninit *_self = self;
     _self->e->slices.uninit->nu = 0;
@@ -626,7 +627,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_reset(void *self) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtUninit.h.ct:174 */
+/* selfhost/ct-ast/grammar/StmtUninit.h.ct:181 */
 static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_add(void *self, int which, const char * s) {
     struct grammar_ct_StmtUninit *_self = self;
     const char * * names;
@@ -670,7 +671,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_add(void *self, int whi
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtUninit.h.ct:195 */
+/* selfhost/ct-ast/grammar/StmtUninit.h.ct:202 */
 static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_mark_lvalue(void *self, int n) {
     struct grammar_ct_StmtUninit *_self = self;
     if (n < 0)     {
@@ -689,7 +690,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_mark_lvalue(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtUninit.h.ct:212 */
+/* selfhost/ct-ast/grammar/StmtUninit.h.ct:219 */
 static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_scan(void *self, int n) {
     struct grammar_ct_StmtUninit *_self = self;
     int k;
@@ -747,7 +748,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_scan(void *self, int n)
     return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_Arena_node(_self->e->wire.arena, n)).next);
 }
 
-/* selfhost/ct-ast/grammar/StmtUninit.h.ct:261 */
+/* selfhost/ct-ast/grammar/StmtUninit.h.ct:268 */
 static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_uninit_check(void *self, int body, int line) {
     struct grammar_ct_StmtUninit *_self = self;
     int i;
@@ -801,7 +802,8 @@ const struct grammar_StmtUninit_vtbl ct_grammar_ct_StmtUninit_grammar_StmtUninit
     .uninit_check = ct_grammar_ct_StmtUninit_grammar_StmtUninit_uninit_check
 };
 
-/* selfhost/ct-ast/grammar/StmtUninit.h.ct:124 */
-struct grammar_ct_StmtUninit * ct_grammar_stmt_uninit_host(void) {
+/* selfhost/ct-ast/grammar/StmtUninit.h.ct:130 */
+struct grammar_ct_StmtUninit * ct_grammar_ct_StmtUninitNs_host() {
     return (&grammar_g_stmt_uninit);
 }
+

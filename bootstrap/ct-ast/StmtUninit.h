@@ -338,6 +338,7 @@ struct grammar_PatCtx;
 struct grammar_ct_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
 struct grammar_ct_StmtControlNs;
+struct grammar_ct_StmtUninitNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
 struct grammar_ct_ParseGeneric;
@@ -513,6 +514,8 @@ struct cli_Command;
 struct cli_Driver;
 extern const struct grammar_StmtUninit_vtbl ct_grammar_ct_StmtUninit_grammar_StmtUninit_vtable;
 
-struct grammar_ct_StmtUninit * ct_grammar_stmt_uninit_host(void);
+struct grammar_ct_StmtUninitNs {
+};
+struct grammar_ct_StmtUninit * ct_grammar_ct_StmtUninitNs_host();
 
 #endif

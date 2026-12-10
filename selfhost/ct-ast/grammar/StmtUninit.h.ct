@@ -120,10 +120,17 @@ namespace grammar;
    methods move onto this record. */
 static struct ct_StmtUninit g_stmt_uninit;
 
-pub struct ct_StmtUninit *stmt_uninit_host(void);
-struct ct_StmtUninit *stmt_uninit_host(void)
-{
-    return &g_stmt_uninit;
+/* REF-3c O7.7: the one host instance is reached through an explicit
+   static-only namespace. no-state: the namespace carries no state of its
+   own; the instance and the role's state stay on `ct_StmtUninit`. */
+pub struct ct_StmtUninitNs {
+}
+
+impl ct_StmtUninitNs {
+    pub static struct ct_StmtUninit *host()
+    {
+        return &g_stmt_uninit;
+    }
 }
 
 impl StmtUninit for ct_StmtUninit {
