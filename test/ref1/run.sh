@@ -863,6 +863,13 @@ section_ref3c() {
     # red/green pair; the last unit also checks 608 -> 474.
     run "O7.6 diag/symbols/source unit shape" \
         python3 test/ref1/check_o76_units.py
+    # O7.7 (grammar closeout): the remaining grammar units land their helpers
+    # on explicit static namespaces (`ct_<Unit>Ns`), the singleton accessors
+    # become `host()` statics, and `StmtMatch` pattern buffers move to the
+    # `ct_MatchPat` child object.  `LANDED` grows one unit per red/green pair;
+    # the last one also checks 474 -> 277.
+    run "O7.7 grammar unit shape" \
+        python3 test/ref1/check_o77_units.py
 }
 
 section_r6revdep() {

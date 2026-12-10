@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""check_o77_units.py - REF-3c O7.7 grammar closeout (shapes).
+
+O7.7 closes the remaining grammar units.  The shape follows the batch rulings:
+
+  * helpers that belong to a stateless unit land on an explicit static
+    namespace (`ct_<Unit>Ns`) with a `no-state` reason; the singleton host
+    accessors (`*_host`) become `host()` statics on the same namespace;
+  * `parse_*`/trait helpers do not grow `Parser` (its real face is already
+    pinned), so the trait body helpers move to `ct_ParserNs` / `ct_ParserTrNs`
+    and the driver wrappers to `ct_ParserApiNs`;
+  * `StmtMatch` pattern buffers land on the `ct_MatchPat` child object;
+  * C dispatch hooks (`ct_ChkHost` function pointers, the statement-layer
+    `st_hook`) stay free `callback`s; the cross-unit `ct_*_bind` entries stay
+    free `ffi`;
+  * Arena/Pos helpers land on static namespaces.
+
+`LANDED` names the units already converted; every landed unit must have no
+untagged free function, each old free function must be gone, and each new
+owner must carry the expected method/static.  When the last unit lands the
+global baseline is checked too (474 -> 277).
+
+Exit: 0 green, 1 a shape mismatch.
+"""
+
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "tools", "gates"))
+import p85_inventory as inv  # noqa: E402
+from free_fn_check import labels_for  # noqa: E402
+
+# Units already converted, one per red/green pair.
+LANDED = ["StmtControl"]
+
+UNIT_PATH = {
+    "StmtControl": "grammar/StmtControl.h.ct",
+    "StmtDefer": "grammar/StmtDefer.h.ct",
+    "StmtLoop": "grammar/StmtLoop.h.ct",
+    "StmtSwitch": "grammar/StmtSwitch.h.ct",
+    "StmtUninit": "grammar/StmtUninit.h.ct",
+    "ExprClosure": "grammar/ExprClosure.h.ct",
+    "ExprInstantiate": "grammar/ExprInstantiate.h.ct",
+    "ExprOptional": "grammar/ExprOptional.h.ct",
+    "ExprCore": "grammar/ExprCore.h.ct",
+    "StmtScope": "grammar/StmtScope.h.ct",
+    "StmtRangeScan": "grammar/StmtRangeScan.h.ct",
+    "ExprStaticType": "grammar/ExprStaticType.h.ct",
+    "ExprTypeParse": "grammar/ExprTypeParse.h.ct",
+    "MapBuild": "grammar/MapBuild.h.ct",
+    "StmtRangeText": "grammar/StmtRangeText.h.ct",
+    "ExprPure": "grammar/ExprPure.h.ct",
+    "Mem2Writes": "grammar/Mem2Writes.h.ct",
+    "TypeChk": "grammar/TypeChk.h.ct",
+    "ExprTypes": "grammar/ExprTypes.h.ct",
+    "ExprSubscript": "grammar/ExprSubscript.h.ct",
+    "ExprTypeText": "grammar/ExprTypeText.h.ct",
+    "ExprCallCheck": "grammar/ExprCallCheck.h.ct",
+    "ExprAdtCtor": "grammar/ExprAdtCtor.h.ct",
+    "Expr": "grammar/Expr.h.ct",
+    "Stmt": "grammar/Stmt.h.ct",
+    "StmtMatch": "grammar/StmtMatch.h.ct",
+    "Parser": "grammar/Parser.h.ct",
+}
+
+# unit -> {old free function: (new method, owner, static) | None}
+# None means the helper is inlined away and must not survive as a function.
+UNITS = {
+    "StmtControl": {
+        "stmt_control_host": ("host", "ct_StmtControlNs", True),
+    },
+}
+
+# Free functions that legitimately stay free, with their required category.
+ALLOWED_FREE = {
+    "StmtControl": {},
+    "StmtDefer": {},
+    "StmtLoop": {},
+    "StmtSwitch": {},
+    "StmtUninit": {},
+    "ExprClosure": {},
+    "ExprInstantiate": {},
+    "ExprOptional": {},
+    "ExprCore": {},
+    "StmtScope": {},
+    "StmtRangeScan": {},
+    "ExprStaticType": {},
+    "ExprTypeParse": {},
+    "MapBuild": {"ct_mapbuild_bind": "ffi"},
+    "StmtRangeText": {},
+    "ExprPure": {},
+    "Mem2Writes": {},
+    "TypeChk": {},
+    "ExprTypes": {
+        "chk_h_type": "callback",
+        "chk_h_type_text": "callback",
+        "chk_h_assignable": "callback",
+        "chk_h_mcall_args": "callback",
+        "chk_h_callptr_args": "callback",
+        "chk_h_brace_init": "callback",
+    },
+    "ExprSubscript": {},
+    "ExprTypeText": {},
+    "ExprCallCheck": {},
+    "ExprAdtCtor": {},
+    "Expr": {},
+    "Stmt": {},
+    "StmtMatch": {},
+    "Parser": {
+        "parser_st_hook": "callback",
+        "ct_parse_bind": "ffi",
+    },
+}
+
+# Owners that predate the batch and are allowed to keep their methods.
+PREEXISTING = {
+    "StmtControl": {"ct_StmtControl"},
+    "StmtDefer": {"Stmt", "ct_StmtDefer"},
+    "StmtLoop": {"Stmt", "ct_StmtLoop"},
+    "StmtSwitch": {"Stmt", "ct_StmtSwitch"},
+    "StmtUninit": {"ct_StmtUninit"},
+    "ExprClosure": {"Expr", "ct_ExprClosure"},
+    "ExprInstantiate": {"Expr", "ct_ExprInstantiate"},
+    "ExprOptional": {"ct_ExprOptional"},
+    "ExprCore": {"Expr"},
+    "StmtScope": set(),
+    "StmtRangeScan": set(),
+    "ExprStaticType": {"Expr", "ct_ExprStaticType"},
+    "ExprTypeParse": {"Expr", "ct_ExprTypeParse"},
+    "MapBuild": {"MapBuild"},
+    "StmtRangeText": set(),
+    "ExprPure": set(),
+    "Mem2Writes": set(),
+    "TypeChk": set(),
+    "ExprTypes": {"Expr", "ct_ExprTypes"},
+    "ExprSubscript": {"ct_ExprSubscript"},
+    "ExprTypeText": set(),
+    "ExprCallCheck": {"Expr", "ct_ExprCallCheck"},
+    "ExprAdtCtor": {"ct_ExprAdtCtor"},
+    "Expr": {"Expr", "ct_ExprAtom", "ct_ExprChain", "ct_ExprConvert",
+             "ct_ExprPostfix", "ct_ExprScan", "ct_ExprTemplate"},
+    "Stmt": {"Stmt", "ct_StmtAssign", "ct_StmtBrace", "ct_StmtOwn",
+             "ct_StmtSpecial"},
+    "StmtMatch": {"Stmt", "ct_StmtMatch"},
+    "Parser": {"Parser", "ct_ParseBody", "ct_ParseDecl", "ct_ParseEnum",
+               "ct_ParseGeneric", "ct_ParseImpl"},
+}
+
+ALL = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit",
+       "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore",
+       "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse",
+       "MapBuild", "StmtRangeText", "ExprPure", "Mem2Writes", "TypeChk",
+       "ExprTypes", "ExprSubscript", "ExprTypeText", "ExprCallCheck",
+       "ExprAdtCtor", "Expr", "Stmt", "StmtMatch", "Parser"]
+
+
+def header_of(src, fn):
+    lines = src.splitlines()
+    return " ".join(lines[fn["hdr_line"] - 1:fn["line"] - 1]).strip()
+
+
+def main():
+    errors = []
+    scanned = {u["path"]: u for u in inv.scan(ROOT)}
+    tsv = open(os.path.join(ROOT, "selfhost", "types.tsv"),
+               encoding="utf-8").read()
+    baseline = open(os.path.join(ROOT, "tools", "gates",
+                                 "ct-free-baseline.tsv"),
+                    encoding="utf-8").read()
+    for unit in LANDED:
+        rel = "selfhost/ct-ast/" + UNIT_PATH[unit]
+        u = scanned.get(rel)
+        if u is None:
+            errors.append("%s: unit is missing" % rel)
+            continue
+        src = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+        fns = u["functions"]
+        allowed_free = ALLOWED_FREE.get(unit, {})
+        for f in fns:
+            if f["kind"] != "free":
+                continue
+            labels = labels_for(src.splitlines(),
+                                max(0, f["hdr_line"] - 1))
+            want_label = allowed_free.get(f["name"])
+            if want_label is None or not labels or labels[0][0] != want_label:
+                errors.append("%s:%d: '%s' is still an untagged free function"
+                              % (rel, f["line"], f["name"]))
+        if "ct-free:" in src and unit not in ALLOWED_FREE:
+            errors.append("%s: a ct-free tag is still present" % rel)
+        want = UNITS.get(unit, {})
+        owners = {v[1] for v in want.values() if v is not None and v[1] is not None}
+        pre = PREEXISTING.get(unit, set())
+        if (rel + "\t") in baseline:
+            errors.append("%s: ct-free-baseline still pins the unit" % rel)
+        for old, spec in sorted(want.items()):
+            if any(f["kind"] == "free" and f["name"] == old for f in fns):
+                if old not in allowed_free:
+                    errors.append("%s: old free function '%s' survives"
+                                  % (rel, old))
+            if (spec is None or spec[0] != old) and old not in allowed_free:
+                if any(f["name"] == old for f in fns):
+                    errors.append("%s: old name '%s' still exists" % (rel, old))
+            if spec is None:
+                continue
+            method, owner, is_static = spec
+            cand = [f for f in fns
+                    if f["name"] == method and f["kind"] == "method"
+                    and (f.get("owner") or "") == owner]
+            if not cand:
+                errors.append("%s: method '%s' on %r (from '%s') is missing"
+                              % (rel, method, owner, old))
+                continue
+            f = cand[0]
+            static_seen = bool(re.search(r"\bstatic\b", header_of(src, f)))
+            if static_seen != is_static:
+                errors.append("%s: '%s' static is %r, expected %r"
+                              % (rel, method, static_seen, is_static))
+        for f in fns:
+            if f["kind"] != "method":
+                continue
+            owner = f.get("owner") or ""
+            if owner in pre or owner in owners:
+                continue
+            errors.append("%s:%d: '%s' has an unexpected owner %r"
+                          % (rel, f["line"], f["name"], owner))
+        counts = {}
+        for f in fns:
+            if f["kind"] == "method" and (f.get("owner") or "").startswith("ct_"):
+                counts[f["owner"]] = counts.get(f["owner"], 0) + 1
+        for owner in sorted({v[1] for v in want.values()
+                             if v is not None and v[1] is not None
+                             and v[1].startswith("ct_")}):
+            n = counts.get(owner, 0)
+            if n > 12:
+                errors.append("%s: companion %s has %d methods (>12)"
+                              % (rel, owner, n))
+            if n == 0:
+                errors.append("%s: companion %s carries no method"
+                              % (rel, owner))
+            if ("\t%s\t" % owner) not in tsv:
+                errors.append("%s: companion %s is not declared in types.tsv"
+                              % (UNIT_PATH[unit], owner))
+    if sorted(LANDED) == sorted(ALL):
+        free = 0
+        tagged = 0
+        for rel, u in scanned.items():
+            lines = open(os.path.join(ROOT, rel),
+                         encoding="utf-8").read().splitlines()
+            for f in u["functions"]:
+                if f["kind"] != "free":
+                    continue
+                free += 1
+                if labels_for(lines, max(0, f["hdr_line"] - 1)):
+                    tagged += 1
+        legacy = free - tagged
+        if legacy > 277:
+            errors.append("legacy free functions is %d, above the O7.7 "
+                          "exit 277" % legacy)
+    for e in errors:
+        print("check_o77_units: FAIL: %s" % e, file=sys.stderr)
+    if errors:
+        print("check_o77_units: FAIL (%d problem(s))" % len(errors))
+        return 1
+    print("check_o77_units: ok (%d landed unit(s); O7.7 shape)" % len(LANDED))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
