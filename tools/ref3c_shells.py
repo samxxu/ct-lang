@@ -166,7 +166,7 @@ def check(root, table_path):
     problems = []
     by_host = defaultdict(list)
     for row in rows:
-        if row["status"] not in ("registered", "planned"):
+        if row["status"] not in ("registered", "planned", "landed"):
             problems.append("%s/%s: bad status %r"
                             % (row["host"], row["method"], row["status"]))
         by_host[row["host"]].append(row)

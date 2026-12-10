@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1741 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=166913 io_cap=4096
+     emitted_before=49115 emitted_after=169011 io_cap=4096
      (v1-PH-7 S1–S3 后复测：发射 C 166704 -> 166913（+209：LANG-61 的
       指针型接收者判定 `hoist_chain_pointer_receiver` / `hoist_order_unstable` /
       `cond_receiver_check`、左到右副作用屏障与 LIR 条件回落；切片清单仍为
@@ -1401,3 +1401,10 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `Emitter.h.ct` **1735 → 1737**（+1 import、+1 `env.plan` 注入）。用户语料
   逐字节（12 产物 sha256、L31-14 诊断 transcript）、自举与 seed 两轮不变，
   切片清单仍为 76。
+
+- **REF-3c O7.1（解析四 unit 自由函数方法化）后的 live 校准**：`ParseSupport`
+  49 条进 6 个 0 字段 companion，`ParseBoundary` 40 条进 5 个、`ParseUnit`
+  41 条进 5 个、`ParseEntry` 1 条 bind 进 `ct_PeEntry`（其余 47 条是
+  `ct_Ps*Hooks` 的 C 函数指针，保持 `callback`）。发射 C **166913 → 169011**
+  （+2098：companion 的静态方法原型/定义与 `#line` 单元尾部）；`Emitter.h.ct`
+  1741 不变。用户语料与诊断逐字不变，自举两轮/seed 两轮不变，切片清单仍为 76。

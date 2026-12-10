@@ -1,58 +1,59 @@
-# REF-3c O7.0 companion shell registry (D-067 B2/B4).
-# One row per planned static companion method; source landing is a
-# O7.1/O7.5 unit commit (blocked in O7.0 by module_check --types:
-# its method_count does not see inherent impls, so a new 0-field
-# companion reads as an empty shell).  `tools/ref3c_shells.py
-# --check` validates this table; --emit prints the Ct skeleton.
+# REF-3c companion shell registry (D-067 B2/B4).
+# One row per companion method.  O7.1 rows are `landed` (source is in the
+# unit commit); O7.5 rows stay `registered` until their unit commit.
+# O7.0 was blocked because module_check --types did not count inherent
+# impls, so a 0-field companion read as an empty shell; O7.1 fixed that.
+# `tools/ref3c_shells.py --check` validates this table; --emit prints the
+# Ct skeleton for the rows that have not landed yet.
 # batch<TAB>host<TAB>kind<TAB>method<TAB>free<TAB>unit<TAB>status
-O7.1	ct_PsSem	host	maybe_box	ps_tc_maybe_box	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsSem	host	last_error	ps_tc_last_error	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsSem	host	inst_method_ret_text	ps_tc_inst_method_ret_text	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsSem	host	rewrite_init_text	ps_tc_rewrite_init_text	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsSem	host	clear_error	ps_tc_clear_error	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsSem	host	overload_count	ps_ct_overload_count	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsSem	host	overload_pos	ps_ct_overload_pos	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsSem	host	overload_key_text	ps_ct_overload_key_text	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsSem	host	trait_slot_suffix	ps_ct_trait_slot_suffix	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsOwnNs	host	nowner	ps_mem_nowner	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsOwnNs	host	set_nowner	ps_mem_set_nowner	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsOwnNs	host	own_decl	ps_mem_own_decl	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsOwnNs	host	set_own_decl	ps_mem_set_own_decl	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsOwnNs	host	own_kind	ps_mem_own_kind	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsOwnNs	host	set_own_kind	ps_mem_set_own_kind	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsOwnNs	host	own_var	ps_mem_own_var	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsOwnNs	host	set_own_var	ps_mem_set_own_var	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsOwnNs	host	own_base	ps_mem_own_base	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsOwnNs	host	set_own_base	ps_mem_set_own_base	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsOwnNs	host	own_reserve	ps_mem_own_reserve	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsOwnNs	host	mark_owned	ps_mem_mark_owned	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsLeakNs	host	leak_active	ps_mem_leak_active	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsLeakNs	host	set_leak_active	ps_mem_set_leak_active	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsLeakNs	host	leak_frame	ps_mem_leak_frame	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsLeakNs	host	set_leak_frame	ps_mem_set_leak_frame	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsLeakNs	host	set_leak_impl	ps_mem_set_leak_impl	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsLeakNs	host	ret_owned	ps_mem_ret_owned	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsLeakNs	host	set_ret_owned	ps_mem_set_ret_owned	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsLeakNs	host	leak_return	ps_mem_leak_return	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsLeakNs	host	leak_delete	ps_mem_leak_delete	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsProbeNs	host	in_builtin_layer	ps_mem_in_builtin_layer	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsProbeNs	host	in_layer_file	ps_mem_in_layer_file	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsProbeNs	host	fail	ps_mem_fail	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsProbeNs	host	last_error	ps_mem_last_error	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsProbeNs	host	expr_mentions	ps_mem_expr_mentions	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsProbeNs	host	expr_returns	ps_mem_expr_returns	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsTyNs	host	expr_type	ps_tc_expr_type	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsTyNs	host	expr_type_text	ps_tc_expr_type_text	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsTyNs	host	expr_ctype	ps_tc_expr_ctype	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsTyNs	host	expr_ctype_text	ps_tc_expr_ctype_text	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsTyNs	host	is_iface_type	ps_tc_is_iface_type	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsTyNs	host	is_iface_type_text	ps_tc_is_iface_type_text	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsTyNs	host	iface_ref_type	ps_tc_iface_ref_type	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsTyNs	host	iface_ref_type_text	ps_tc_iface_ref_type_text	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsUtilNs	value	path	ps_path	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsUtilNs	value	set_path	ps_set_path	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsUtilNs	value	name_c_reserved	name_c_reserved	grammar/ParseSupport.h.ct	registered
-O7.1	ct_PsUtilNs	value	opaque_type_base	opaque_type_base	grammar/ParseSupport.h.ct	registered
+O7.1	ct_PsSem	host	maybe_box	ps_tc_maybe_box	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsSem	host	last_error	ps_tc_last_error	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsSem	host	inst_method_ret_text	ps_tc_inst_method_ret_text	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsSem	host	rewrite_init_text	ps_tc_rewrite_init_text	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsSem	host	clear_error	ps_tc_clear_error	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsSem	host	overload_count	ps_ct_overload_count	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsSem	host	overload_pos	ps_ct_overload_pos	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsSem	host	overload_key_text	ps_ct_overload_key_text	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsSem	host	trait_slot_suffix	ps_ct_trait_slot_suffix	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsOwnNs	host	nowner	ps_mem_nowner	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsOwnNs	host	set_nowner	ps_mem_set_nowner	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsOwnNs	host	own_decl	ps_mem_own_decl	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsOwnNs	host	set_own_decl	ps_mem_set_own_decl	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsOwnNs	host	own_kind	ps_mem_own_kind	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsOwnNs	host	set_own_kind	ps_mem_set_own_kind	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsOwnNs	host	own_var	ps_mem_own_var	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsOwnNs	host	set_own_var	ps_mem_set_own_var	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsOwnNs	host	own_base	ps_mem_own_base	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsOwnNs	host	set_own_base	ps_mem_set_own_base	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsOwnNs	host	own_reserve	ps_mem_own_reserve	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsOwnNs	host	mark_owned	ps_mem_mark_owned	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsLeakNs	host	leak_active	ps_mem_leak_active	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsLeakNs	host	set_leak_active	ps_mem_set_leak_active	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsLeakNs	host	leak_frame	ps_mem_leak_frame	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsLeakNs	host	set_leak_frame	ps_mem_set_leak_frame	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsLeakNs	host	set_leak_impl	ps_mem_set_leak_impl	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsLeakNs	host	ret_owned	ps_mem_ret_owned	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsLeakNs	host	set_ret_owned	ps_mem_set_ret_owned	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsLeakNs	host	leak_return	ps_mem_leak_return	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsLeakNs	host	leak_delete	ps_mem_leak_delete	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsProbeNs	host	in_builtin_layer	ps_mem_in_builtin_layer	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsProbeNs	host	in_layer_file	ps_mem_in_layer_file	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsProbeNs	host	fail	ps_mem_fail	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsProbeNs	host	last_error	ps_mem_last_error	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsProbeNs	host	expr_mentions	ps_mem_expr_mentions	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsProbeNs	host	expr_returns	ps_mem_expr_returns	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsTyNs	host	expr_type	ps_tc_expr_type	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsTyNs	host	expr_type_text	ps_tc_expr_type_text	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsTyNs	host	expr_ctype	ps_tc_expr_ctype	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsTyNs	host	expr_ctype_text	ps_tc_expr_ctype_text	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsTyNs	host	is_iface_type	ps_tc_is_iface_type	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsTyNs	host	is_iface_type_text	ps_tc_is_iface_type_text	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsTyNs	host	iface_ref_type	ps_tc_iface_ref_type	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsTyNs	host	iface_ref_type_text	ps_tc_iface_ref_type_text	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsUtilNs	value	path	ps_path	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsUtilNs	value	set_path	ps_set_path	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsUtilNs	value	name_c_reserved	name_c_reserved	grammar/ParseSupport.h.ct	landed
+O7.1	ct_PsUtilNs	value	opaque_type_base	opaque_type_base	grammar/ParseSupport.h.ct	landed
 O7.5	ct_EmitBind	host	bind	ct_emit_bind	emit/Emitter.h.ct	registered
 O7.5	ct_EmitBind	host	bind_tables	ct_emit_bind_tables	emit/Emitter.h.ct	registered
 O7.5	ct_EmitBind	host	bind_units	ct_emit_bind_units	emit/Emitter.h.ct	registered

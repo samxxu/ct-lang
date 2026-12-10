@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3c`（REF-3 的 unit 级收口；无 phase 号、不 bump、不打 tag） |
-| 状态 | **计划（2026-12-10）；O7.0 裁定已签（[D-067](../decisions/D-067.md)）；工具/口径/壳登记已落地（[O7.0 落地记录](ref3c-o70-landing.md)）；companion **源码壳本批未落地**（`module_check --types` 空壳判据阻塞，归 O7.1/O7.5 unit commit）；B5 已改判方法化，LANG-61 已于 2026-12-10 收口（v1.7.0），O7.6 规则前置满足、可开窗** |
+| 状态 | **计划（2026-12-10）；O7.0 裁定已签（[D-067](../decisions/D-067.md)）；工具/口径/壳登记已落地（[O7.0 落地记录](ref3c-o70-landing.md)）；O7.1 已交付（2026-12-10）：`method_count` 读固有 impl、178 条 → 0、1,425 → 1,247（[O7.1 落地记录](ref3c-o71-landing.md)）；B5 已改判方法化，LANG-61 已于 2026-12-10 收口（v1.7.0），O7.6 规则前置满足、可开窗** |
 | 性质 | selfhost 结构重构；不改语言特性、C ABI、诊断、用户可见行为 |
 | 基线 | `v1.6.0` 线；审计时 HEAD `64873bb76`（`v1.6.0-6-g64873bb76`）；`ct-free-baseline.tsv` 头 `# baseline: d31b11ef9` |
 | 依据 | [REF-3](ref3-oo-unitization.md) · [REF-3b](ref3b-type-level-oo.md) · [类型级审计](../reviews/2026-12-09-selfhost-type-oo-audit.md) · [开工前阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [SH-152](../../issues/selfhost/sh152-type-level-oo-gate.md) |
@@ -98,7 +98,7 @@ type_level_check: OK (79 behaviour type(s), 0 pinned type(s), 0 new free instanc
 | 批次 | 判定 | 依据 |
 | --- | --- | --- |
 | O7.0 | **工具/口径/壳登记已落地；源码壳本批不做** | D-067 裁定 B1–B4、B6–B12；B1/B7/B10 工具与 121 方法壳登记已落地（[O7.0 落地记录](ref3c-o70-landing.md)）；companion 源码壳被 `module_check --types` 空壳判据挡住，归 O7.1/O7.5 unit commit |
-| O7.1 | **裁定已签（D-067），待 O7.0 落地** | B2/B7 已裁定：5 个 `ct_Ps*` companion + `ct_PsSem`；fixture 同 commit |
+| O7.1 | **已交付（2026-12-10）** | 178 条 → 0；`method_count` 修好；6 个 ParseSupport companion、5 个 ParseUnit、5 个 ParseBoundary、1 个 ParseEntry + 47 条 C callback；[落地记录](ref3c-o71-landing.md) |
 | O7.2 | **可开工** | 两单元都是 `row`，不受 A9/类型级约束；递归按 B8 清单补入 unit 卡 |
 | O7.3 | **带条件** | `LowerSession` 是 `row`，A9 不挡；但递归面最大，须先定统一规则（B8） |
 | O7.4 | **裁定已签（D-067），待 O7.0 落地** | B3 默认不升 kind；B10 A2 按实测 |
@@ -144,7 +144,7 @@ O7.0 的工具/口径/壳登记已落地（[落地记录](ref3c-o70-landing.md)�
 最终二值判据（`0 legacy + pure = 0`）：
 
 - `ct-free-baseline.tsv` 只剩注释头，没有数据行；tagged 例外不写入 baseline（O7.11 的 26 条本来就不在 1,425 内，不影响该账）；
-- `free_fn_check` 输出 `0 legacy free function(s)`，tagged 只剩 32 条（`ffi` 13、`entry` 5、`callback` 14）；`bed998899` 实测 `entry` 7，多出的 2 条 `LirPrint` 内部入口须在 O7.5 复核后转方法/`callback`/`ffi`，否则 `entry` 不会回到 5；
+- `free_fn_check` 输出 `0 legacy free function(s)`，tagged 只剩 32 条（`ffi` 13、`entry` 5、`callback` 14）；**O7.1 实测修正：`ParseEntry` 的 47 条 `sem_*` 是 `ct_Ps*Hooks` 的 C 函数指针，Ct 没有方法值形态，不能方法化，必须计 `callback`；最终 tagged 因此是 79 而非 32（callback 61），见 [O7.1 落地记录](ref3c-o71-landing.md) §4**；`bed998899` 实测 `entry` 7，多出的 2 条 `LirPrint` 内部入口须在 O7.5 复核后转方法/`callback`/`ffi`，否则 `entry` 不会回到 5；
 - tagged 集合是 `ffi`/`entry`/`callback`/`test` 的子集，`pure`/`factory` 为 0；其中 `pure` **38 → 0** 由 O7.3（`LowerExpr` 1）、O7.5（`EntryWriter` 10 + `LirPrint` 1）与 O7.11（`AmalgamWriter` 16、`Module` 3、`EmitWriters` 7）共同完成；
 - `type_level_check` 输出 `0 pinned type(s), 0 new free instance/factory`；行为类型数按实测记录（默认 79；若 O7.4 改 kind 则为 81）；
 - 项目只有一个生成的 `<base>.abi.c`，其他 `.ct` 不因“可能被 C 调用”而豁免。
