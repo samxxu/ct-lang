@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "gates"))
 import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
-LANDED = ["EmitterCore", "Init", "EmitterMapText", "EmitHeader"]
+LANDED = ["EmitterCore", "Init", "EmitterMapText", "EmitHeader", "EmitterText"]
 
 # unit -> {old free function: (method, owner, static?)}
 UNITS = {
@@ -35,6 +35,17 @@ UNITS = {
         "ct_export_name": ("export_name", "ct_EmitName", True),
         "ct_export_join": ("export_join", "ct_EmitName", True),
         "ct_export_join3": ("export_join3", "ct_EmitName", True),
+    },
+    "EmitterText": {
+        "dims_depth": ("dims", "ct_EmitTextNs", True),
+        "hoist_ctype": ("hoist", "ct_EmitTextNs", True),
+        "sb_prefix": ("prefix", "ct_EmitTextNs", True),
+        "sb_text_has_word": ("has_word", "ct_EmitTextNs", True),
+        "sb_text_place_p": ("is_place", "ct_EmitTextNs", True),
+        "sb_view_ret": ("view_ret", "ct_EmitTextNs", True),
+        "unit_has_adt": ("has_adt", "ct_EmitTextNs", True),
+        "init_has_elem_groups": ("has_elem_groups", "ct_EmitTextNs", True),
+        "elem_ret_ctype": ("ret_ctype", "ct_EmitTextNs", True),
     },
     "EmitHeader": {
         "abi_param_row": ("param_row", "ct_EmitHeaderNs", True),
@@ -80,6 +91,17 @@ PREEXISTING = {
                     "EmitModes", "EmitAlloc", "EmitAbi", "EmitParseScratch",
                     "EmitHoistScratch", "EmitIntoScratch", "EmitFail",
                     "EmitGeneric", "EmitClosure", "EmitMapScratch"},
+    "EmitterText": {
+        "dims_depth": ("dims", "ct_EmitTextNs", True),
+        "hoist_ctype": ("hoist", "ct_EmitTextNs", True),
+        "sb_prefix": ("prefix", "ct_EmitTextNs", True),
+        "sb_text_has_word": ("has_word", "ct_EmitTextNs", True),
+        "sb_text_place_p": ("is_place", "ct_EmitTextNs", True),
+        "sb_view_ret": ("view_ret", "ct_EmitTextNs", True),
+        "unit_has_adt": ("has_adt", "ct_EmitTextNs", True),
+        "init_has_elem_groups": ("has_elem_groups", "ct_EmitTextNs", True),
+        "elem_ret_ctype": ("ret_ctype", "ct_EmitTextNs", True),
+    },
     "EmitHeader": {
         "abi_param_row": ("param_row", "ct_EmitHeaderNs", True),
         "abi_write_param": ("write_param", "ct_EmitHeaderNs", True),
@@ -98,6 +120,17 @@ PREEXISTING = {
         "map_repeatable": ("repeatable", "ct_EmitMapTextNs", True),
     },
     "Init": {"Init"},
+    "EmitterText": {
+        "dims_depth": ("dims", "ct_EmitTextNs", True),
+        "hoist_ctype": ("hoist", "ct_EmitTextNs", True),
+        "sb_prefix": ("prefix", "ct_EmitTextNs", True),
+        "sb_text_has_word": ("has_word", "ct_EmitTextNs", True),
+        "sb_text_place_p": ("is_place", "ct_EmitTextNs", True),
+        "sb_view_ret": ("view_ret", "ct_EmitTextNs", True),
+        "unit_has_adt": ("has_adt", "ct_EmitTextNs", True),
+        "init_has_elem_groups": ("has_elem_groups", "ct_EmitTextNs", True),
+        "elem_ret_ctype": ("ret_ctype", "ct_EmitTextNs", True),
+    },
     "EmitHeader": {
         "abi_param_row": ("param_row", "ct_EmitHeaderNs", True),
         "abi_write_param": ("write_param", "ct_EmitHeaderNs", True),
@@ -108,6 +141,17 @@ PREEXISTING = {
         "abi_build_groups": ("build_groups", "ct_EmitHeaderNs", True),
     },
     "EmitterMapText": {"EmitterMapText"},
+    "EmitterText": {
+        "dims_depth": ("dims", "ct_EmitTextNs", True),
+        "hoist_ctype": ("hoist", "ct_EmitTextNs", True),
+        "sb_prefix": ("prefix", "ct_EmitTextNs", True),
+        "sb_text_has_word": ("has_word", "ct_EmitTextNs", True),
+        "sb_text_place_p": ("is_place", "ct_EmitTextNs", True),
+        "sb_view_ret": ("view_ret", "ct_EmitTextNs", True),
+        "unit_has_adt": ("has_adt", "ct_EmitTextNs", True),
+        "init_has_elem_groups": ("has_elem_groups", "ct_EmitTextNs", True),
+        "elem_ret_ctype": ("ret_ctype", "ct_EmitTextNs", True),
+    },
     "EmitHeader": {"EmitHeader", "Emitter"},
     "EmitterText": {"EmitterText"},
     "EmitterQuery": {"EmitterQuery"},
