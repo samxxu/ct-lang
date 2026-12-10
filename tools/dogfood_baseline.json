@@ -97,15 +97,15 @@
   },
   "lir": {
     "array_field": 28,
-    "errdefer": 6,
+    "errdefer": 4,
     "fixed_buf": 29,
     "global_state": 0,
     "intern": 46,
     "match": 2,
     "snprintf": 12,
     "switch": 6,
-    "vec": 26,
-    "vec_op": 70
+    "vec": 22,
+    "vec_op": 69
   },
   "pkg": {
     "array_field": 26,
