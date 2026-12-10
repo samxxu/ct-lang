@@ -117,6 +117,8 @@ grammar	ct_ExprSlices	row
 grammar	ct_ExprStaticType	row
 grammar	ct_ExprStaticTypeNs	host
 grammar	ct_ExprSubscript	row
+grammar	ct_ExprSubscriptNs	host
+grammar	ct_ExprSubscriptLookupNs	host
 grammar	ct_ExprTables	row
 grammar	ct_ExprTypeParse	row
 grammar	ct_ExprTypeParseNs	host

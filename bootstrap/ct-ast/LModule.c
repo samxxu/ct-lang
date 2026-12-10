@@ -362,6 +362,8 @@ struct grammar_ct_ExprModes;
 struct grammar_ct_ExprCoreNs;
 struct grammar_ct_ExprAdtCtorNs;
 struct grammar_ExprNewObject;
+struct grammar_ct_ExprSubscriptNs;
+struct grammar_ct_ExprSubscriptLookupNs;
 struct grammar_ct_ExprOptionalNs;
 struct grammar_ExprRecvMut;
 struct grammar_ct_ExprCallCheckNs;

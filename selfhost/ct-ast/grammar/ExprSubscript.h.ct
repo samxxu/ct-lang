@@ -130,30 +130,45 @@ namespace grammar;
 #define CI_MAX_CAND 64
 
 
-impl Expr {
-pub int ci_param_count( int m){
-    int p, n = 0;
+static struct ct_ExprSubscript g_expr_subscript;
 
-    for (p = (*self->wire.arena->node(m)).a; p > 0; p = (*self->wire.arena->node(p)).next) n++;
-    return n;
+/* REF-3c O7.7: the method-lookup helpers take the `Expr` host and keep no
+   state of their own, so they live on explicit static-only namespaces.
+   no-state: the namespaces have no fields. */
+pub struct ct_ExprSubscriptNs {
 }
 
-pub const char *ci_subst_type( const char *bty, int row,
-                                 const char *type){
+impl ct_ExprSubscriptNs {
+    pub static struct ct_ExprSubscript *host()
+    {
+        return &g_expr_subscript;
+    }
+
+    pub static int ci_param_count(struct Expr *host,  int m)
+    {
+    int p, n = 0;
+
+    for (p = (*host->wire.arena->node(m)).a; p > 0; p = (*host->wire.arena->node(p)).next) n++;
+    return n;
+    }
+
+    pub static const char * ci_subst_type(struct Expr *host,  const char *bty, int row,
+                                 const char *type)
+    {
     const char *base, *pt;
     int inst, nimpls, nins, j, k;
     struct StructImpl *im;
     struct StructInst *ins;
 
-    (void)self;
+    (void)host;
     if (!type) return type;
     pt = type;
     if (row < 0) return pt;
     base = (strncmp(bty, "struct ", 7) == 0) ? bty + 7 : bty;
-    inst = self->wire.sym->adt()->regs->inst.ct_inst_find(base);
+    inst = host->wire.sym->adt()->regs->inst.ct_inst_find(base);
     if (inst < 0) return pt;
-    im = self->wire.sym->adt()->regs->impl.ct_impls(&nimpls);
-    ins = self->wire.sym->adt()->regs->inst.ct_insts(&nins);
+    im = host->wire.sym->adt()->regs->impl.ct_impls(&nimpls);
+    ins = host->wire.sym->adt()->regs->inst.ct_insts(&nins);
     if (!im || !ins || row >= nimpls || inst >= nins) return pt;
     for (j = 0; j < im[row].ntparams; j++) {
         if (!im[row].tparam[j]) continue;
@@ -169,33 +184,36 @@ pub const char *ci_subst_type( const char *bty, int row,
         }
     }
     return pt;
-}
+    }
 
-pub const char *ci_param_type( const char *bty, int m,
-                                 int row, int pi){
+    pub static const char * ci_param_type(struct Expr *host,  const char *bty, int m,
+                                 int row, int pi)
+    {
     int p, k;
 
-    p = (*self->wire.arena->node(m)).a;
+    p = (*host->wire.arena->node(m)).a;
     k = 0;
     while (p > 0 && k < pi) {
-        p = (*self->wire.arena->node(p)).next;
+        p = (*host->wire.arena->node(p)).next;
         k++;
     }
     if (p <= 0) return (const char *)0;
-    return self->ci_subst_type( bty, row, (*self->wire.arena->node(p)).text);
-}
+    return ct_ExprSubscriptNs::ci_subst_type(host,  bty, row, (*host->wire.arena->node(p)).text);
+    }
 
-pub int ci_is_private( int m, int inode){
+    pub static int ci_is_private(struct Expr *host,  int m, int inode)
+    {
     const char *owner;
 
-    if ((*self->wire.arena->node(m)).d == 1) return 0;
-    owner = (*self->wire.arena->node(inode)).text3;
+    if ((*host->wire.arena->node(m)).d == 1) return 0;
+    owner = (*host->wire.arena->node(inode)).text3;
     if (!owner || !owner[0]) return 1;
     return strcmp(owner, ct_PsUtilNs::path()) != 0;
-}
+    }
 
-pub int ci_collect( const char *bty, const char *name,
-                      int *om, int *orow, int *onode, int cap){
+    pub static int ci_collect(struct Expr *host,  const char *bty, const char *name,
+                      int *om, int *orow, int *onode, int cap)
+    {
     const char *base;
     int inst, nimpls, ii, m, ni, n = 0, best = -1, bestscore = -1;
     struct StructImpl *im;
@@ -203,33 +221,33 @@ pub int ci_collect( const char *bty, const char *name,
     if (!bty || !name) return 0;
     if (strncmp(bty, "struct ", 7) != 0) return 0;
     base = bty + 7;
-    inst = self->wire.sym->adt()->regs->inst.ct_inst_find(base);
+    inst = host->wire.sym->adt()->regs->inst.ct_inst_find(base);
     if (inst >= 0) {
-        im = self->wire.sym->adt()->regs->impl.ct_impls(&nimpls);
+        im = host->wire.sym->adt()->regs->impl.ct_impls(&nimpls);
         for (ii = 0; im && ii < nimpls; ii++) {
             int declares = 0;
             if (im[ii].use[0]) continue;
-            if (!self->wire.sym->adt()->regs->impl.ct_impl_matches(ii, inst)) continue;
-            for (m = (*self->wire.arena->node(im[ii].node)).a; m >= 0;
-                 m = (*self->wire.arena->node(m)).next)
-                if ((*self->wire.arena->node(m)).kind == N_METHOD
-                    && (*self->wire.arena->node(m)).text2
-                    && strcmp((*self->wire.arena->node(m)).text2, name) == 0) {
+            if (!host->wire.sym->adt()->regs->impl.ct_impl_matches(ii, inst)) continue;
+            for (m = (*host->wire.arena->node(im[ii].node)).a; m >= 0;
+                 m = (*host->wire.arena->node(m)).next)
+                if ((*host->wire.arena->node(m)).kind == N_METHOD
+                    && (*host->wire.arena->node(m)).text2
+                    && strcmp((*host->wire.arena->node(m)).text2, name) == 0) {
                     declares = 1;
                     break;
                 }
             if (!declares) continue;
-            if (inst_impl_score(self->wire.sym, ii) > bestscore) {
-                bestscore = inst_impl_score(self->wire.sym, ii);
+            if (inst_impl_score(host->wire.sym, ii) > bestscore) {
+                bestscore = inst_impl_score(host->wire.sym, ii);
                 best = ii;
             }
         }
         if (best >= 0) {
-            for (m = (*self->wire.arena->node(im[best].node)).a; m >= 0;
-                 m = (*self->wire.arena->node(m)).next) {
-                if ((*self->wire.arena->node(m)).kind != N_METHOD) continue;
-                if (!(*self->wire.arena->node(m)).text2
-                    || strcmp((*self->wire.arena->node(m)).text2, name) != 0)
+            for (m = (*host->wire.arena->node(im[best].node)).a; m >= 0;
+                 m = (*host->wire.arena->node(m)).next) {
+                if ((*host->wire.arena->node(m)).kind != N_METHOD) continue;
+                if (!(*host->wire.arena->node(m)).text2
+                    || strcmp((*host->wire.arena->node(m)).text2, name) != 0)
                     continue;
                 if (n < cap) {
                     om[n] = m;
@@ -241,16 +259,16 @@ pub int ci_collect( const char *bty, const char *name,
         }
         return n;
     }
-    for (ni = 0; ni < self->wire.arena->nnode(); ni++) {
-        if ((*self->wire.arena->node(ni)).kind != N_IMPL) continue;
-        if ((*self->wire.arena->node(ni)).aux == -1) continue;   /* template impl */
-        if ((*self->wire.arena->node(ni)).text2[0]) continue;    /* trait impl */
-        if (!(*self->wire.arena->node(ni)).text
-            || strcmp((*self->wire.arena->node(ni)).text, bty) != 0) continue;
-        for (m = (*self->wire.arena->node(ni)).a; m >= 0; m = (*self->wire.arena->node(m)).next) {
-            if ((*self->wire.arena->node(m)).kind != N_METHOD) continue;
-            if (!(*self->wire.arena->node(m)).text2
-                || strcmp((*self->wire.arena->node(m)).text2, name) != 0)
+    for (ni = 0; ni < host->wire.arena->nnode(); ni++) {
+        if ((*host->wire.arena->node(ni)).kind != N_IMPL) continue;
+        if ((*host->wire.arena->node(ni)).aux == -1) continue;   /* template impl */
+        if ((*host->wire.arena->node(ni)).text2[0]) continue;    /* trait impl */
+        if (!(*host->wire.arena->node(ni)).text
+            || strcmp((*host->wire.arena->node(ni)).text, bty) != 0) continue;
+        for (m = (*host->wire.arena->node(ni)).a; m >= 0; m = (*host->wire.arena->node(m)).next) {
+            if ((*host->wire.arena->node(m)).kind != N_METHOD) continue;
+            if (!(*host->wire.arena->node(m)).text2
+                || strcmp((*host->wire.arena->node(m)).text2, name) != 0)
                 continue;
             if (n < cap) {
                 om[n] = m;
@@ -262,81 +280,28 @@ pub int ci_collect( const char *bty, const char *name,
         break;
     }
     return n;
-}
-
-pub int ci_probe( const char *bty, const char *name,
-                    int want, int idx_node, int writable,
-                    int *out_m, int *out_row, int *out_node){
-    int om[CI_MAX_CAND], orow[CI_MAX_CAND], onode[CI_MAX_CAND];
-    int cand[CI_MAX_CAND];
-    int n, i, nonstatic = 0, arity = 0, priv = 0, matches = 0, zero = 0;
-    const char *actual, *ak;
-
-    (void)writable;
-    *out_m = -1;
-    *out_row = -1;
-    *out_node = -1;
-    n = self->ci_collect( bty, name, om, orow, onode, CI_MAX_CAND);
-    if (n == 0) return CI_NONAME;
-    if (n > CI_MAX_CAND) return CI_AMBIG;
-    for (i = 0; i < n; i++)
-        if (self->ci_is_private( om[i], onode[i])) priv = 1;
-    if (priv) return CI_PRIVATE;
-    for (i = 0; i < n; i++) {
-        if ((*self->wire.arena->node(om[i])).c) continue;
-        nonstatic++;
-        if (self->ci_param_count( om[i]) != want) continue;
-        if (arity < CI_MAX_CAND) cand[arity] = i;
-        arity++;
     }
-    if (nonstatic == 0) return CI_STATIC;
-    if (arity == 0) return CI_ARITY;
-    if (idx_node < 0) {
-        *out_m = om[cand[0]];
-        *out_row = orow[cand[0]];
-        *out_node = onode[cand[0]];
-        return CI_OK;
-    }
-    actual = grammar::ct_TypeChkNs::chk_type_text(idx_node, &zero);
-    if (!actual || !actual[0]) return CI_INFER;
-    ak = symbols::ct_TypeInstNs::type_key_low(actual);
-    if (!ak) return CI_INFER;
-    for (i = 0; i < arity && i < CI_MAX_CAND; i++) {
-        const char *pt = self->ci_param_type( bty, om[cand[i]],
-                                       orow[cand[i]], 0);
-        const char *pk;
-        if (!pt || !pt[0]) continue;
-        pk = symbols::ct_TypeInstNs::type_key_low(pt);
-        if (!pk || strcmp(pk, ak) != 0) continue;
-        *out_m = om[cand[i]];
-        *out_row = orow[cand[i]];
-        *out_node = onode[cand[i]];
-        matches++;
-    }
-    if (matches == 0) return CI_NOMATCH;
-    if (matches > 1) return CI_AMBIG;
-    return CI_OK;
-}
 
-pub const char *ci_signature_text( const char *bty,
-                                     int m, int row){
+    pub static const char * ci_signature_text(struct Expr *host,  const char *bty,
+                                     int m, int row)
+    {
     const char *ret, *pt;
     int pi, n;
     char *buf = 0;
     int cap = 0;
     const char *out;
 
-    ret = (*self->wire.arena->node(m)).text[0] ? (*self->wire.arena->node(m)).text : "void";
-    ret = self->ci_subst_type( bty, row, ret);
+    ret = (*host->wire.arena->node(m)).text[0] ? (*host->wire.arena->node(m)).text : "void";
+    ret = ct_ExprSubscriptNs::ci_subst_type(host,  bty, row, ret);
     if (!ret) return (const char *)0;
     if (source::ct_TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
     /* C declarator spacing: `char *get(...)`, `int get(...)`. */
     if (source::ct_text_printf(
             &buf, &cap, strchr(ret, '*') ? "%s%s(" : "%s %s(",
-            ret, (*self->wire.arena->node(m)).text2) != 0) goto fail;
-    n = self->ci_param_count( m);
+            ret, (*host->wire.arena->node(m)).text2) != 0) goto fail;
+    n = ct_ExprSubscriptNs::ci_param_count(host,  m);
     for (pi = 0; pi < n; pi++) {
-        pt = self->ci_param_type( bty, m, row, pi);
+        pt = ct_ExprSubscriptNs::ci_param_type(host,  bty, m, row, pi);
         if (!pt) goto fail;
         if (pi > 0 && source::ct_TextNs::cat(&buf, &cap, ", ") != 0) goto fail;
         if (source::ct_TextNs::cat(&buf, &cap, pt) != 0) goto fail;
@@ -345,14 +310,15 @@ pub const char *ci_signature_text( const char *bty,
     out = source::ct_InternNs::intern(buf);
     source::ct_TextNs::release(&buf, &cap);
     return out ? out : (const char *)0;
-fail:
+    fail:
     source::ct_TextNs::release(&buf, &cap);
     return (const char *)0;
-}
+    }
 
-pub const char *ci_candidates_text( const char *bty,
+    pub static const char * ci_candidates_text(struct Expr *host,  const char *bty,
                                       const char *name, int want,
-                                      int only_matching, int idx_node){
+                                      int only_matching, int idx_node)
+    {
     int om[CI_MAX_CAND], orow[CI_MAX_CAND], onode[CI_MAX_CAND];
     int n, i, no = 0, zero = 0;
     const char *actual = 0, *ak = 0, *sig;
@@ -364,20 +330,20 @@ pub const char *ci_candidates_text( const char *bty,
         actual = grammar::ct_TypeChkNs::chk_type_text(idx_node, &zero);
         if (actual && actual[0]) ak = symbols::ct_TypeInstNs::type_key_low(actual);
     }
-    n = self->ci_collect( bty, name, om, orow, onode, CI_MAX_CAND);
+    n = ct_ExprSubscriptNs::ci_collect(host,  bty, name, om, orow, onode, CI_MAX_CAND);
     if (source::ct_TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
     for (i = 0; i < n && i < CI_MAX_CAND; i++) {
         const char *pt, *pk;
-        if ((*self->wire.arena->node(om[i])).c) continue;
-        if (self->ci_param_count( om[i]) != want) continue;
+        if ((*host->wire.arena->node(om[i])).c) continue;
+        if (ct_ExprSubscriptNs::ci_param_count(host,  om[i]) != want) continue;
         if (only_matching) {
             if (!ak) continue;
-            pt = self->ci_param_type( bty, om[i], orow[i], 0);
+            pt = ct_ExprSubscriptNs::ci_param_type(host,  bty, om[i], orow[i], 0);
             if (!pt || !pt[0]) continue;
             pk = symbols::ct_TypeInstNs::type_key_low(pt);
             if (!pk || strcmp(pk, ak) != 0) continue;
         }
-        sig = self->ci_signature_text( bty, om[i], orow[i]);
+        sig = ct_ExprSubscriptNs::ci_signature_text(host,  bty, om[i], orow[i]);
         if (!sig) goto fail;
         if (no > 0 && source::ct_TextNs::cat(&buf, &cap, ", ") != 0) goto fail;
         if (source::ct_TextNs::cat(&buf, &cap, "'") != 0) goto fail;
@@ -388,20 +354,21 @@ pub const char *ci_candidates_text( const char *bty,
     out = source::ct_InternNs::intern(buf);
     source::ct_TextNs::release(&buf, &cap);
     return out ? out : (const char *)0;
-fail:
+    fail:
     source::ct_TextNs::release(&buf, &cap);
     return (const char *)0;
-}
+    }
 
-pub int ci_emit_failure( int code, const char *bty,
+    pub static int ci_emit_failure(struct Expr *host,  int code, const char *bty,
                            const char *name, int want, int writable,
-                           int idx_node, struct Pos srcpos){
+                           int idx_node, struct Pos srcpos)
+    {
     const char *label, *msg, *cands, *actual;
     const char *path = ct_PsUtilNs::path();
     int zero = 0;
 
-    label = self->slices.subscript->custom_index_label_text(bty);
-    if (!label) return self->wire.sup->ps_fail( "out of memory");
+    label = host->slices.subscript->custom_index_label_text(bty);
+    if (!label) return host->wire.sup->ps_fail( "out of memory");
     if (code == CI_PRIVATE) {
         if (writable)
             msg = source::ct_scratch_fmt(
@@ -429,9 +396,9 @@ pub int ci_emit_failure( int code, const char *bty,
             "type '%s' has no subscript: cannot infer the subscript type; bind it to a local first",
             label);
     } else if (code == CI_NOMATCH || code == CI_AMBIG) {
-        cands = self->ci_candidates_text( bty, name, want,
+        cands = ct_ExprSubscriptNs::ci_candidates_text(host,  bty, name, want,
                                    code == CI_AMBIG, idx_node);
-        if (!cands) return self->wire.sup->ps_fail( "out of memory");
+        if (!cands) return host->wire.sup->ps_fail( "out of memory");
         if (code == CI_AMBIG) {
             msg = source::ct_scratch_fmt(
                 "type '%s' has an ambiguous subscript: candidates are %s",
@@ -460,49 +427,126 @@ pub int ci_emit_failure( int code, const char *bty,
                 label, label);
     }
     return diag::ct_DiagBanner::sem_error(srcpos, msg, path);
+    }
+
+    pub static int ci_probe(struct Expr *host,  const char *bty, const char *name,
+                    int want, int idx_node, int writable,
+                    int *out_m, int *out_row, int *out_node)
+    {
+    int om[CI_MAX_CAND], orow[CI_MAX_CAND], onode[CI_MAX_CAND];
+    int cand[CI_MAX_CAND];
+    int n, i, nonstatic = 0, arity = 0, priv = 0, matches = 0, zero = 0;
+    const char *actual, *ak;
+
+    (void)writable;
+    *out_m = -1;
+    *out_row = -1;
+    *out_node = -1;
+    n = ct_ExprSubscriptNs::ci_collect(host,  bty, name, om, orow, onode, CI_MAX_CAND);
+    if (n == 0) return CI_NONAME;
+    if (n > CI_MAX_CAND) return CI_AMBIG;
+    for (i = 0; i < n; i++)
+        if (ct_ExprSubscriptNs::ci_is_private(host,  om[i], onode[i])) priv = 1;
+    if (priv) return CI_PRIVATE;
+    for (i = 0; i < n; i++) {
+        if ((*host->wire.arena->node(om[i])).c) continue;
+        nonstatic++;
+        if (ct_ExprSubscriptNs::ci_param_count(host,  om[i]) != want) continue;
+        if (arity < CI_MAX_CAND) cand[arity] = i;
+        arity++;
+    }
+    if (nonstatic == 0) return CI_STATIC;
+    if (arity == 0) return CI_ARITY;
+    if (idx_node < 0) {
+        *out_m = om[cand[0]];
+        *out_row = orow[cand[0]];
+        *out_node = onode[cand[0]];
+        return CI_OK;
+    }
+    actual = grammar::ct_TypeChkNs::chk_type_text(idx_node, &zero);
+    if (!actual || !actual[0]) return CI_INFER;
+    ak = symbols::ct_TypeInstNs::type_key_low(actual);
+    if (!ak) return CI_INFER;
+    for (i = 0; i < arity && i < CI_MAX_CAND; i++) {
+        const char *pt = ct_ExprSubscriptNs::ci_param_type(host,  bty, om[cand[i]],
+                                       orow[cand[i]], 0);
+        const char *pk;
+        if (!pt || !pt[0]) continue;
+        pk = symbols::ct_TypeInstNs::type_key_low(pt);
+        if (!pk || strcmp(pk, ak) != 0) continue;
+        *out_m = om[cand[i]];
+        *out_row = orow[cand[i]];
+        *out_node = onode[cand[i]];
+        matches++;
+    }
+    if (matches == 0) return CI_NOMATCH;
+    if (matches > 1) return CI_AMBIG;
+    return CI_OK;
+    }
 }
 
-pub int ckf_is_adt( const char *base){
+
+pub struct ct_ExprSubscriptLookupNs {
+}
+
+impl ct_ExprSubscriptLookupNs {
+    pub static int ckf_builtin_base(const char *base)
+    {
+    if (strcmp(base, "Str") == 0 || strcmp(base, "String") == 0
+        || strcmp(base, "U16Str") == 0 || strcmp(base, "U16String") == 0
+        || strcmp(base, "ct_buf") == 0 || strcmp(base, "ct_Box_hdr") == 0)
+        return 1;
+    if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
+        || strncmp(base, "Box_", 4) == 0 || strncmp(base, "Option_", 7) == 0
+        || strncmp(base, "Result_", 7) == 0)
+        return 1;
+    return 0;
+    }
+
+    pub static int ckf_is_adt(struct Expr *host,  const char *base)
+    {
     int ti, ii, ni, nti, tr;
     struct StructInst *ins;
     struct StructTmpl *tps;
-    struct TypeTable *w11_types_36 = self->wire.sym->types();
+    struct TypeTable *w11_types_36 = host->wire.sym->types();
     ti = w11_types_36->find_type(base);
-    if (ti >= 0 && self->wire.sym->types()->types[ti].kind == 7) return 1;
-    ii = self->wire.sym->adt()->regs->inst.ct_inst_find(base);
+    if (ti >= 0 && host->wire.sym->types()->types[ti].kind == 7) return 1;
+    ii = host->wire.sym->adt()->regs->inst.ct_inst_find(base);
     if (ii < 0) return 0;
-    ins = self->wire.sym->adt()->regs->inst.ct_insts(&ni);
+    ins = host->wire.sym->adt()->regs->inst.ct_insts(&ni);
     if (!ins || ii >= ni) return 0;
     tr = ins[ii].tmpl_row;
-    if (tr < 0) tr = self->wire.sym->adt()->regs->tmpl.ct_tmpl_find(ins[ii].tmpl, self->modes.cur_unit);
-    tps = self->wire.sym->adt()->regs->tmpl.ct_tmpls(&nti);
+    if (tr < 0) tr = host->wire.sym->adt()->regs->tmpl.ct_tmpl_find(ins[ii].tmpl, host->modes.cur_unit);
+    tps = host->wire.sym->adt()->regs->tmpl.ct_tmpls(&nti);
     return tps && tr >= 0 && tr < nti && tps[tr].is_adt;
-}
+    }
 
-pub int ckf_receiver_ok( int n){
+    pub static int ckf_receiver_ok(struct Expr *host,  int n)
+    {
     int k, guard = 0;
 
-    while (n >= 0 && n < self->wire.arena->nnode() && guard++ < 64) {
-        k = (*self->wire.arena->node(n)).kind;
+    while (n >= 0 && n < host->wire.arena->nnode() && guard++ < 64) {
+        k = (*host->wire.arena->node(n)).kind;
         if (k == N_MEMBER || k == N_ARROW || k == N_DEREF
             || k == N_INDEX || k == N_SLICE_INDEX) {
-            n = (*self->wire.arena->node(n)).a;
+            n = (*host->wire.arena->node(n)).a;
             continue;
         }
         return k == N_VAR;
     }
     return 0;
-}
+    }
 
-pub const char *ckf_candidates_text( int si){
+    pub static const char *ckf_candidates_text(struct Expr *host,  int si)
+    {
     char *buf = 0;
     int cap = 0, i, nf;
     const char *out;
-    struct AdtTable *w11_adt_169 = self->wire.sym->adt();
+    struct AdtTable *w11_adt_169 = host->wire.sym->adt();
     nf = w11_adt_169->struct_at(si)->nfields;
     if (source::ct_TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
     for (i = 0; i < nf; i++) {
-    struct AdtTable *w11_adt_170 = self->wire.sym->adt();
+    struct AdtTable *w11_adt_170 = host->wire.sym->adt();
         const char *nm = w11_adt_170->struct_field_at(si, i)->name;
         if (i > 0 && source::ct_TextNs::cat(&buf, &cap, ", ") != 0) goto fail;
         if (source::ct_TextNs::cat(&buf, &cap, "'") != 0) goto fail;
@@ -512,11 +556,12 @@ pub const char *ckf_candidates_text( int si){
     out = source::ct_InternNs::intern(buf);
     source::ct_TextNs::release(&buf, &cap);
     return out ? out : (const char *)0;
-fail:
+    fail:
     source::ct_TextNs::release(&buf, &cap);
     return (const char *)0;
+    }
 }
-}
+
 
 
 
@@ -557,18 +602,6 @@ fail:
    implementation detail (`.ptr` / `.h` / `tag` / `u`), so a literal key must
    never bypass the dedicated member rules for them. Plain user structs are
    the whole scope. */
-static int ckf_builtin_base(const char *base)
-{
-    if (strcmp(base, "Str") == 0 || strcmp(base, "String") == 0
-        || strcmp(base, "U16Str") == 0 || strcmp(base, "U16String") == 0
-        || strcmp(base, "ct_buf") == 0 || strcmp(base, "ct_Box_hdr") == 0)
-        return 1;
-    if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
-        || strncmp(base, "Box_", 4) == 0 || strncmp(base, "Option_", 7) == 0
-        || strncmp(base, "Result_", 7) == 0)
-        return 1;
-    return 0;
-}
 
 /* 1 for an ADT (enum-with-payload), generic or not. An ADT's C fields are the
    `tag` + `u` layout, not the payload names the user writes in a pattern; a
@@ -588,13 +621,7 @@ static int ckf_builtin_base(const char *base)
 /* R3-1: the one host instance. File scope so the emitter writes the
    trait vptr initialisers into the static initialiser once the family's
    methods move onto this record. */
-static struct ct_ExprSubscript g_expr_subscript;
 
-pub struct ct_ExprSubscript *expr_subscript_host(void);
-struct ct_ExprSubscript *expr_subscript_host(void)
-{
-    return &g_expr_subscript;
-}
 
 impl ExprSubscript for ct_ExprSubscript {
     /* PH-52 D52-2: the diagnostics name the user's spelling, not the encoded
@@ -643,7 +670,7 @@ impl ExprSubscript for ct_ExprSubscript {
     {
         int m, row, inode, code;
 
-        code = self->e->ci_probe( bty, name, want, idx_node, writable,
+        code = ct_ExprSubscriptNs::ci_probe(self->e,  bty, name, want, idx_node, writable,
                         &m, &row, &inode);
         if (code != CI_OK && defer) {
             /* The key does not fit the read side, but the sugar is about to be
@@ -660,7 +687,7 @@ impl ExprSubscript for ct_ExprSubscript {
                 (*self->e->wire.arena->node(call_node)).suffix = suf;
             return m;
         }
-        return self->e->ci_emit_failure( code, bty, name, want, writable,
+        return ct_ExprSubscriptNs::ci_emit_failure(self->e,  code, bty, name, want, writable,
                                idx_node, srcpos);
     }
 
@@ -803,7 +830,7 @@ oom:
         if (e < 0 || e >= self->e->wire.arena->nnode()) return self->e->wire.sup->ps_fail( "a subscript node is missing");
         bty = (*self->e->wire.arena->node(e)).text;
         idx = (*self->e->wire.arena->node(e)).b;
-        code = self->e->ci_probe( bty, "set", 2, idx, 1, &m, &row, &inode);
+        code = ct_ExprSubscriptNs::ci_probe(self->e,  bty, "set", 2, idx, 1, &m, &row, &inode);
         if (code == CI_OK) {
             suf = self->e->slices.subscript->custom_index_suffix(bty, m, row, inode);
             if (!suf) return self->e->wire.sup->ps_fail( "out of memory");
@@ -812,7 +839,7 @@ oom:
         }
         /* A read-only type whose `get` answers a pointer is written through
            the returned storage: `x[k] = v` becomes `*x[k] = v`. */
-        g = self->e->ci_probe( bty, "get", 1, idx, 0, &m, &grow, &gnode);
+        g = ct_ExprSubscriptNs::ci_probe(self->e,  bty, "get", 1, idx, 0, &m, &grow, &gnode);
         if (g == CI_OK && (*self->e->wire.arena->node(m)).text[0]
             && strchr((*self->e->wire.arena->node(m)).text, '*')) {
             suf = self->e->slices.subscript->custom_index_suffix(bty, m, grow, gnode);
@@ -822,7 +849,7 @@ oom:
         }
         /* The set-side probe owns the wording: no set at all stays L52-2,
            a set whose key type differs is the new no-match text. */
-        return self->e->ci_emit_failure( code, bty, "set", 2, 1, idx, srcpos);
+        return ct_ExprSubscriptNs::ci_emit_failure(self->e,  code, bty, "set", 2, 1, idx, srcpos);
     }
 
     /* D-028 §1.3: the C-symbol suffix for the chosen method. The first
@@ -841,8 +868,8 @@ oom:
         pos = ct_PsSem::overload_pos(node, m);
         if (pos <= 0) return "";
         if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
-        for (pi = 0; pi < self->e->ci_param_count( m); pi++) {
-            const char *pt = self->e->ci_param_type( bty, m, row, pi);
+        for (pi = 0; pi < ct_ExprSubscriptNs::ci_param_count(self->e,  m); pi++) {
+            const char *pt = ct_ExprSubscriptNs::ci_param_type(self->e,  bty, m, row, pi);
             const char *ek = ct_PsSem::overload_key_text(pt);
             if (!ek) goto fail;
             if (source::ct_TextNs::cat(&buf, &cap, "$") != 0) goto fail;
@@ -887,11 +914,11 @@ fail:
         fname = source::ct_InternNs::intern_len(lit + 1, (int)n - 2);
         if (!fname) return self->e->wire.sup->ps_fail( "out of memory");
         if (!fname[0]) return 0;
-        if (!self->e->ckf_receiver_ok( recv)) return 0;
+        if (!ct_ExprSubscriptLookupNs::ckf_receiver_ok(self->e,  recv)) return 0;
         base = bty;
         if (strncmp(base, "struct ", 7) == 0) base += 7;
         else if (strncmp(base, "union ", 6) == 0) base += 6;
-        if (ckf_builtin_base(base)) return 0;
+        if (ct_ExprSubscriptLookupNs::ckf_builtin_base(base)) return 0;
         /* LANG-51 / D-037: a mixed-visibility exported type is opaque in the
            public header even when the project owns its field rows, so the
            symbol table may still know the private fields. A constant-key read
@@ -906,7 +933,7 @@ fail:
         /* A forward declaration has no field rows yet; leave it to the
            existing L52-1 wording instead of inventing a field list. */
         if (!w11_adt_172->struct_at(si)->defined) return 0;
-        if (self->e->ckf_is_adt( base)) return 0;
+        if (ct_ExprSubscriptLookupNs::ckf_is_adt(self->e,  base)) return 0;
         fi = -1;
         for (i = 0; i < w11_adt_172->struct_at(si)->nfields; i++)
             if (strcmp(w11_adt_172->struct_field_at(si, i)->name, fname) == 0) {
@@ -916,7 +943,7 @@ fail:
         /* Probe without emitting: only a matching, visible, instance `get`
            competes with the field. Private / static / wrong-key / missing
            `get` leaves the field as the only answer. */
-        code = self->e->ci_probe( bty, "get", 1, idx, 0, &m, &row, &node);
+        code = ct_ExprSubscriptNs::ci_probe(self->e,  bty, "get", 1, idx, 0, &m, &row, &node);
         if (fi >= 0) {
             if (code == CI_OK || code == CI_AMBIG) {
                 label = self->e->slices.subscript->custom_index_label_text(bty);
@@ -944,7 +971,7 @@ fail:
         label = self->e->slices.subscript->custom_index_label_text(bty);
         if (!label) return self->e->wire.sup->ps_fail( "out of memory");
         if (w11_adt_172->struct_at(si)->nfields > 0) {
-            const char *cands = self->e->ckf_candidates_text( si);
+            const char *cands = ct_ExprSubscriptLookupNs::ckf_candidates_text(self->e,  si);
             if (!cands) return self->e->wire.sup->ps_fail( "out of memory");
             msg = source::ct_scratch_fmt(
                 "type '%s' has no field '%s': candidates are %s",
