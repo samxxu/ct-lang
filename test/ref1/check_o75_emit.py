@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "gates"))
 import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
-LANDED = ["EmitterCore", "Init", "EmitterMapText"]
+LANDED = ["EmitterCore", "Init", "EmitterMapText", "EmitHeader"]
 
 # unit -> {old free function: (method, owner, static?)}
 UNITS = {
@@ -35,6 +35,15 @@ UNITS = {
         "ct_export_name": ("export_name", "ct_EmitName", True),
         "ct_export_join": ("export_join", "ct_EmitName", True),
         "ct_export_join3": ("export_join3", "ct_EmitName", True),
+    },
+    "EmitHeader": {
+        "abi_param_row": ("param_row", "ct_EmitHeaderNs", True),
+        "abi_write_param": ("write_param", "ct_EmitHeaderNs", True),
+        "abi_write_sig": ("write_sig", "ct_EmitHeaderNs", True),
+        "abi_fwd_add": ("fwd_add", "ct_EmitHeaderNs", True),
+        "abi_obj_name": ("obj_name", "ct_EmitHeaderNs", True),
+        "abi_sig_same": ("sig_same", "ct_EmitHeaderNs", True),
+        "abi_build_groups": ("build_groups", "ct_EmitHeaderNs", True),
     },
     "EmitterMapText": {
         "map_path_base": ("path_base", "ct_EmitMapTextNs", True),
@@ -71,6 +80,15 @@ PREEXISTING = {
                     "EmitModes", "EmitAlloc", "EmitAbi", "EmitParseScratch",
                     "EmitHoistScratch", "EmitIntoScratch", "EmitFail",
                     "EmitGeneric", "EmitClosure", "EmitMapScratch"},
+    "EmitHeader": {
+        "abi_param_row": ("param_row", "ct_EmitHeaderNs", True),
+        "abi_write_param": ("write_param", "ct_EmitHeaderNs", True),
+        "abi_write_sig": ("write_sig", "ct_EmitHeaderNs", True),
+        "abi_fwd_add": ("fwd_add", "ct_EmitHeaderNs", True),
+        "abi_obj_name": ("obj_name", "ct_EmitHeaderNs", True),
+        "abi_sig_same": ("sig_same", "ct_EmitHeaderNs", True),
+        "abi_build_groups": ("build_groups", "ct_EmitHeaderNs", True),
+    },
     "EmitterMapText": {
         "map_path_base": ("path_base", "ct_EmitMapTextNs", True),
         "map_bind_key_text": ("bind_key_text", "ct_EmitMapTextNs", True),
@@ -80,6 +98,15 @@ PREEXISTING = {
         "map_repeatable": ("repeatable", "ct_EmitMapTextNs", True),
     },
     "Init": {"Init"},
+    "EmitHeader": {
+        "abi_param_row": ("param_row", "ct_EmitHeaderNs", True),
+        "abi_write_param": ("write_param", "ct_EmitHeaderNs", True),
+        "abi_write_sig": ("write_sig", "ct_EmitHeaderNs", True),
+        "abi_fwd_add": ("fwd_add", "ct_EmitHeaderNs", True),
+        "abi_obj_name": ("obj_name", "ct_EmitHeaderNs", True),
+        "abi_sig_same": ("sig_same", "ct_EmitHeaderNs", True),
+        "abi_build_groups": ("build_groups", "ct_EmitHeaderNs", True),
+    },
     "EmitterMapText": {"EmitterMapText"},
     "EmitHeader": {"EmitHeader"},
     "EmitterText": {"EmitterText"},
