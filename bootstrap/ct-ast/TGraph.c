@@ -349,6 +349,7 @@ struct tir_ct_lneed;
 struct tir_ct_tedge;
 struct tir_TGraph;
 struct tir_ct_layers;
+struct tir_ct_TgNs;
 struct tir_TModuleTypes;
 struct tir_ct_tspan;
 struct tir_ct_tunit;
@@ -476,25 +477,14 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-static __attribute__((unused)) int ct_tg_reserve(void * *, int *, int, int);
-void ct_tir_tgraph_reset(struct tir_TGraph *);
-void ct_tir_tgraph_free(struct tir_TGraph *);
-int ct_tir_tgraph_node(struct tir_TGraph *, int, int);
-int ct_tir_tgraph_edge(struct tir_TGraph *, int, int, int, const char *, int);
-static __attribute__((unused)) int ct_tg_dfs(struct tir_TGraph *, int, int, int *);
-int ct_tir_tgraph_has_cycle(struct tir_TGraph *, int);
-static __attribute__((unused)) int ct_tg_word(const char *, const char *);
-static __attribute__((unused)) void ct_tg_layers_init(struct tir_ct_layers *, struct program_Unit *, int *, int);
-static __attribute__((unused)) int ct_tg_slot_type(struct tir_ct_layers *, int, const char *);
-static __attribute__((unused)) int ct_tg_slot_fn(struct symbols_Symbols *, struct program_Unit *, int, const char *);
-static __attribute__((unused)) int ct_tg_scan_node(struct tir_ct_layers *, struct tir_TGraph *, struct ast_Arena *, struct symbols_Symbols *, struct program_Unit *, int, int);
-static __attribute__((unused)) int ct_tg_layer_needs(struct tir_ct_layers *, struct tir_TGraph *);
-static __attribute__((unused)) int ct_tg_instances(struct tir_ct_layers *, struct tir_TGraph *, struct symbols_Symbols *, int *, int);
-static __attribute__((unused)) int ct_tg_reach(struct tir_ct_layers *, struct tir_TGraph *, int *);
-int ct_tir_tgraph_builtin_live(struct program_Unit *, int, int *, int, struct ast_Arena *, struct symbols_Symbols *, int *);
-
-/* selfhost/ct-ast/tir/TGraph.h.ct:99 */
-static __attribute__((unused)) int ct_tg_reserve(void * * slot, int * cap, int need, int row) {
+void ct_tir_TGraph_reset(struct tir_TGraph *);
+void ct_tir_TGraph_dispose(struct tir_TGraph *);
+int ct_tir_TGraph_node(struct tir_TGraph *, int kind, int id);
+int ct_tir_TGraph_edge(struct tir_TGraph *, int from, int to, int kind, const char * key, int approximate);
+int ct_tir_TGraph_has_cycle(struct tir_TGraph *, int kind);
+int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bunit, int nbuiltin, struct ast_Arena * arena, struct symbols_Symbols * sym, int * live);
+/* selfhost/ct-ast/tir/TGraph.h.ct:122 */
+static __attribute__((unused)) int ct_tir_ct_TgNs_tg_reserve(void * * slot, int * cap, int need, int row) {
     int ncap;
     void * grown;
     if (need <= (*cap))     {
@@ -519,127 +509,181 @@ static __attribute__((unused)) int ct_tg_reserve(void * * slot, int * cap, int n
     (*cap) = ncap;
     return 0;
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:118 */
-void ct_tir_tgraph_reset(struct tir_TGraph * self) {
-    int i;
-    for (i = 0; i < self->nedges; i++)     {
+
+/* selfhost/ct-ast/tir/TGraph.h.ct:146 */
+static __attribute__((unused)) int ct_tir_ct_TgNs_tg_dfs(struct tir_TGraph * g, int start, int kind, int * mark) {
+    int * snode;
+    int * sedge;
+    int sp;
+    int rc;
+    if (((start < 0) || (start >= g->nnodes)))     {
+        return 0;
     }
-    self->nnodes = 0;
-    self->nedges = 0;
+    snode = (int *)(calloc((size_t)(g->nnodes), sizeof(int)));
+    sedge = (int *)(calloc((size_t)(g->nnodes), sizeof(int)));
+    if (((!snode) || (!sedge)))     {
+        free(snode);
+        free(sedge);
+        return (-1);
+    }
+    sp = 0;
+    snode[0] = start;
+    sedge[0] = 0;
+    mark[start] = 1;
+    rc = 0;
+    while (((sp >= 0) && (rc == 0)))     {
+        int node = snode[sp];
+        int e = sedge[sp];
+        while (e < g->nedges)         {
+            int to;
+            if (g->edges[e].from != node)             {
+                e++;
+                continue;
+            }
+            if (g->edges[e].kind != kind)             {
+                e++;
+                continue;
+            }
+            to = g->edges[e].to;
+            if (((to < 0) || (to >= g->nnodes)))             {
+                e++;
+                continue;
+            }
+            if (mark[to] == 1)             {
+                rc = 1;
+                break;
+            }
+            if (mark[to] == 0)             {
+                break;
+            }
+            e++;
+        }
+        if (rc != 0)         {
+            break;
+        }
+        if (e >= g->nedges)         {
+            mark[node] = 2;
+            sp--;
+        }
+        else         {
+            int to = g->edges[e].to;
+            sedge[sp] = (e + 1);
+            sp++;
+            snode[sp] = to;
+            sedge[sp] = 0;
+            mark[to] = 1;
+        }
+    }
+    free(snode);
+    free(sedge);
+    return rc;
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:129 */
-void ct_tir_tgraph_free(struct tir_TGraph * self) {
-    free(self->nodes);
-    free(self->edges);
-    self->nodes = (struct tir_ct_tnode *)(0);
-    self->edges = (struct tir_ct_tedge *)(0);
-    self->nnodes = 0;
-    self->nedges = 0;
-    self->ncap = 0;
-    self->ecap = 0;
+
+/* selfhost/ct-ast/tir/TGraph.h.ct:203 */
+void ct_tir_TGraph_reset(struct tir_TGraph *self) {
+    struct tir_TGraph *_self = self;
+    int i;
+    for (i = 0; i < _self->nedges; i++)     {
+    }
+    _self->nnodes = 0;
+    _self->nedges = 0;
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:142 */
-int ct_tir_tgraph_node(struct tir_TGraph * self, int kind, int id) {
+
+/* selfhost/ct-ast/tir/TGraph.h.ct:213 */
+void ct_tir_TGraph_dispose(struct tir_TGraph *self) {
+    struct tir_TGraph *_self = self;
+    free(_self->nodes);
+    free(_self->edges);
+    _self->nodes = (struct tir_ct_tnode *)(0);
+    _self->edges = (struct tir_ct_tedge *)(0);
+    _self->nnodes = 0;
+    _self->nedges = 0;
+    _self->ncap = 0;
+    _self->ecap = 0;
+}
+
+/* selfhost/ct-ast/tir/TGraph.h.ct:224 */
+int ct_tir_TGraph_node(struct tir_TGraph *self, int kind, int id) {
+    struct tir_TGraph *_self = self;
     int i;
     int slot;
-    for (i = 0; i < self->nnodes; i++)     {
-        if (((self->nodes[i].kind == kind) && (self->nodes[i].id == id)))         {
+    for (i = 0; i < _self->nnodes; i++)     {
+        if (((_self->nodes[i].kind == kind) && (_self->nodes[i].id == id)))         {
             return i;
         }
     }
-    if (ct_tg_reserve((void * *)((&self->nodes)), (&self->ncap), (self->nnodes + 1), (int)(sizeof(struct tir_ct_tnode))) != 0)     {
+    if (ct_tir_ct_TgNs_tg_reserve((void * *)((&_self->nodes)), (&_self->ncap), (_self->nnodes + 1), (int)(sizeof(struct tir_ct_tnode))) != 0)     {
         return (-1);
     }
-    slot = self->nnodes;
-    self->nodes[slot].kind = kind;
-    self->nodes[slot].id = id;
-    self->nnodes++;
+    slot = _self->nnodes;
+    _self->nodes[slot].kind = kind;
+    _self->nodes[slot].id = id;
+    _self->nnodes++;
     return slot;
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:159 */
-int ct_tir_tgraph_edge(struct tir_TGraph * self, int from, int to, int kind, const char * key, int approximate) {
+
+/* selfhost/ct-ast/tir/TGraph.h.ct:239 */
+int ct_tir_TGraph_edge(struct tir_TGraph *self, int from, int to, int kind, const char * key, int approximate) {
+    struct tir_TGraph *_self = self;
     int slot;
     const char * pooled;
     if (((from < 0) || (to < 0)))     {
         return 0;
     }
-    for (slot = 0; slot < self->nedges; slot++)     {
-        if (self->edges[slot].from != from)         {
+    for (slot = 0; slot < _self->nedges; slot++)     {
+        if (_self->edges[slot].from != from)         {
             continue;
         }
-        if (self->edges[slot].to != to)         {
+        if (_self->edges[slot].to != to)         {
             continue;
         }
-        if (self->edges[slot].kind != kind)         {
+        if (_self->edges[slot].kind != kind)         {
             continue;
         }
         return 0;
     }
-    if (ct_tg_reserve((void * *)((&self->edges)), (&self->ecap), (self->nedges + 1), (int)(sizeof(struct tir_ct_tedge))) != 0)     {
+    if (ct_tir_ct_TgNs_tg_reserve((void * *)((&_self->edges)), (&_self->ecap), (_self->nedges + 1), (int)(sizeof(struct tir_ct_tedge))) != 0)     {
         return (-1);
     }
     pooled = ct_source_ct_intern((key ? key : ""));
     if ((!pooled))     {
         return (-1);
     }
-    slot = self->nedges;
-    self->edges[slot].from = from;
-    self->edges[slot].to = to;
-    self->edges[slot].kind = kind;
-    self->edges[slot].key = pooled;
-    self->edges[slot].approximate = approximate;
-    self->nedges++;
+    slot = _self->nedges;
+    _self->edges[slot].from = from;
+    _self->edges[slot].to = to;
+    _self->edges[slot].kind = kind;
+    _self->edges[slot].key = pooled;
+    _self->edges[slot].approximate = approximate;
+    _self->nedges++;
     return 0;
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:189 */
-static __attribute__((unused)) int ct_tg_dfs(struct tir_TGraph * self, int node, int kind, int * mark) {
-    int e;
-    mark[node] = 1;
-    for (e = 0; e < self->nedges; e++)     {
-        int to;
-        if (self->edges[e].from != node)         {
-            continue;
-        }
-        if (self->edges[e].kind != kind)         {
-            continue;
-        }
-        to = self->edges[e].to;
-        if (((to < 0) || (to >= self->nnodes)))         {
-            continue;
-        }
-        if (mark[to] == 1)         {
-            return 1;
-        }
-        if (((mark[to] == 0) && (ct_tg_dfs(self, to, kind, mark) != 0)))         {
-            return 1;
-        }
-    }
-    mark[node] = 2;
-    return 0;
-}
-/* selfhost/ct-ast/tir/TGraph.h.ct:209 */
-int ct_tir_tgraph_has_cycle(struct tir_TGraph * self, int kind) {
+
+/* selfhost/ct-ast/tir/TGraph.h.ct:265 */
+int ct_tir_TGraph_has_cycle(struct tir_TGraph *self, int kind) {
+    struct tir_TGraph *_self = self;
     int * mark;
     int i;
     int rc;
-    if (self->nnodes <= 0)     {
+    if (_self->nnodes <= 0)     {
         return 0;
     }
-    mark = (int *)(calloc((size_t)(self->nnodes), sizeof(int)));
+    mark = (int *)(calloc((size_t)(_self->nnodes), sizeof(int)));
     if ((!mark))     {
         return (-1);
     }
     rc = 0;
-    for (i = 0; ((i < self->nnodes) && (rc == 0)); i++)     {
+    for (i = 0; ((i < _self->nnodes) && (rc == 0)); i++)     {
         if (mark[i] == 0)         {
-            rc = ct_tg_dfs(self, i, kind, mark);
+            rc = ct_tir_ct_TgNs_tg_dfs(_self, i, kind, mark);
         }
     }
     free(mark);
     return rc;
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:226 */
-static __attribute__((unused)) int ct_tg_word(const char * text, const char * name) {
+
+/* selfhost/ct-ast/tir/TGraph.h.ct:286 */
+static __attribute__((unused)) int ct_tir_ct_TgNs_tg_word(const char * text, const char * name) {
     size_t nl;
     const char * p;
     if ((((!text) || (!name)) || (!name[0])))     {
@@ -664,8 +708,9 @@ static __attribute__((unused)) int ct_tg_word(const char * text, const char * na
     }
     return 0;
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:269 */
-static __attribute__((unused)) void ct_tg_layers_init(struct tir_ct_layers * l, struct program_Unit * units, int * bunit, int nbuiltin) {
+
+/* selfhost/ct-ast/tir/TGraph.h.ct:311 */
+static __attribute__((unused)) void ct_tir_ct_TgNs_tg_layers_init(struct tir_ct_layers * l, struct program_Unit * units, int * bunit, int nbuiltin) {
     int i;
     l->n = ((nbuiltin > 16) ? 16 : nbuiltin);
     l->s_vec = (-1);
@@ -721,15 +766,17 @@ static __attribute__((unused)) void ct_tg_layers_init(struct tir_ct_layers * l, 
         }
     }
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:301 */
-static __attribute__((unused)) int ct_tg_slot_type(struct tir_ct_layers * l, int slot, const char * word) {
+
+/* selfhost/ct-ast/tir/TGraph.h.ct:342 */
+static __attribute__((unused)) int ct_tir_ct_TgNs_tg_slot_type(struct tir_ct_layers * l, int slot, const char * word) {
     if (slot == l->s_vec)     {
-        return (ct_tg_word(word, "Vec") || ct_tg_word(word, "Map"));
+        return (ct_tir_ct_TgNs_tg_word(word, "Vec") || ct_tir_ct_TgNs_tg_word(word, "Map"));
     }
-    return ct_tg_word(word, l->base[slot]);
+    return ct_tir_ct_TgNs_tg_word(word, l->base[slot]);
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:309 */
-static __attribute__((unused)) int ct_tg_slot_fn(struct symbols_Symbols * sym, struct program_Unit * units, int unit, const char * word) {
+
+/* selfhost/ct-ast/tir/TGraph.h.ct:349 */
+static __attribute__((unused)) int ct_tir_ct_TgNs_tg_slot_fn(struct symbols_Symbols * sym, struct program_Unit * units, int unit, const char * word) {
     int i;
     struct program_Unit * u;
     if (unit < 0)     {
@@ -747,8 +794,9 @@ static __attribute__((unused)) int ct_tg_slot_fn(struct symbols_Symbols * sym, s
     }
     return 0;
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:326 */
-static __attribute__((unused)) int ct_tg_scan_node(struct tir_ct_layers * l, struct tir_TGraph * g, struct ast_Arena * ar, struct symbols_Symbols * sym, struct program_Unit * units, int u, int n) {
+
+/* selfhost/ct-ast/tir/TGraph.h.ct:365 */
+static __attribute__((unused)) int ct_tir_ct_TgNs_tg_scan_node(struct tir_ct_layers * l, struct tir_TGraph * g, struct ast_Arena * ar, struct symbols_Symbols * sym, struct program_Unit * units, int u, int n) {
     int k;
     int i;
     const char * row[4];
@@ -757,7 +805,7 @@ static __attribute__((unused)) int ct_tg_scan_node(struct tir_ct_layers * l, str
     if ((((k == TG_N_STR) || (k == TG_N_RAW)) || (k == TG_N_PP)))     {
         return 0;
     }
-    from = ct_tir_tgraph_node(g, GN_UNIT, u);
+    from = ct_tir_TGraph_node(g, GN_UNIT, u);
     if (from < 0)     {
         return (-1);
     }
@@ -771,10 +819,10 @@ static __attribute__((unused)) int ct_tg_scan_node(struct tir_ct_layers * l, str
             continue;
         }
         for (s = 0; s < l->n; s++)         {
-            if ((!ct_tg_slot_type(l, s, row[i])))             {
+            if ((!ct_tir_ct_TgNs_tg_slot_type(l, s, row[i])))             {
                 continue;
             }
-            if (ct_tir_tgraph_edge(g, from, ct_tir_tgraph_node(g, GN_LAYER, s), TE_TYPE_REF, l->base[s], 0) != 0)             {
+            if (ct_tir_TGraph_edge(g, from, ct_tir_TGraph_node(g, GN_LAYER, s), TE_TYPE_REF, l->base[s], 0) != 0)             {
                 return (-1);
             }
         }
@@ -782,27 +830,28 @@ static __attribute__((unused)) int ct_tg_scan_node(struct tir_ct_layers * l, str
     if (k == TG_N_CALL)     {
         int s;
         for (s = 0; s < l->n; s++)         {
-            if ((!ct_tg_slot_fn(sym, units, l->unit[s], (row[1] ? row[1] : ""))))             {
+            if ((!ct_tir_ct_TgNs_tg_slot_fn(sym, units, l->unit[s], (row[1] ? row[1] : ""))))             {
                 continue;
             }
-            if (ct_tir_tgraph_edge(g, from, ct_tir_tgraph_node(g, GN_LAYER, s), TE_CALL, l->base[s], 0) != 0)             {
+            if (ct_tir_TGraph_edge(g, from, ct_tir_TGraph_node(g, GN_LAYER, s), TE_CALL, l->base[s], 0) != 0)             {
                 return (-1);
             }
             continue;
         }
         for (s = 0; s < l->n; s++)         {
-            if ((!ct_tg_slot_fn(sym, units, l->unit[s], (row[2] ? row[2] : ""))))             {
+            if ((!ct_tir_ct_TgNs_tg_slot_fn(sym, units, l->unit[s], (row[2] ? row[2] : ""))))             {
                 continue;
             }
-            if (ct_tir_tgraph_edge(g, from, ct_tir_tgraph_node(g, GN_LAYER, s), TE_CALL, l->base[s], 0) != 0)             {
+            if (ct_tir_TGraph_edge(g, from, ct_tir_TGraph_node(g, GN_LAYER, s), TE_CALL, l->base[s], 0) != 0)             {
                 return (-1);
             }
         }
     }
     return 0;
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:377 */
-static __attribute__((unused)) int ct_tg_layer_needs(struct tir_ct_layers * l, struct tir_TGraph * g) {
+
+/* selfhost/ct-ast/tir/TGraph.h.ct:415 */
+static __attribute__((unused)) int ct_tir_ct_TgNs_tg_layer_needs(struct tir_ct_layers * l, struct tir_TGraph * g) {
     struct tir_ct_lneed e[16];
     int n = 0;
     int i;
@@ -861,16 +910,17 @@ static __attribute__((unused)) int ct_tg_layer_needs(struct tir_ct_layers * l, s
         }
     }
     for (i = 0; i < n; i++)     {
-        int from = ct_tir_tgraph_node(g, GN_LAYER, e[i].from);
-        int to = ct_tir_tgraph_node(g, GN_LAYER, e[i].to);
-        if (ct_tir_tgraph_edge(g, from, to, TE_LAYER_NEEDS, l->base[e[i].to], 0) != 0)         {
+        int from = ct_tir_TGraph_node(g, GN_LAYER, e[i].from);
+        int to = ct_tir_TGraph_node(g, GN_LAYER, e[i].to);
+        if (ct_tir_TGraph_edge(g, from, to, TE_LAYER_NEEDS, l->base[e[i].to], 0) != 0)         {
             return (-1);
         }
     }
     return 0;
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:408 */
-static __attribute__((unused)) int ct_tg_instances(struct tir_ct_layers * l, struct tir_TGraph * g, struct symbols_Symbols * sym, int * is_builtin, int nunits) {
+
+/* selfhost/ct-ast/tir/TGraph.h.ct:445 */
+static __attribute__((unused)) int ct_tir_ct_TgNs_tg_instances(struct tir_ct_layers * l, struct tir_TGraph * g, struct symbols_Symbols * sym, int * is_builtin, int nunits) {
     struct symbols_StructInst * ins;
     int n;
     int i;
@@ -887,7 +937,7 @@ static __attribute__((unused)) int ct_tg_instances(struct tir_ct_layers * l, str
         if (is_builtin[owner])         {
             continue;
         }
-        from = ct_tir_tgraph_node(g, GN_UNIT, owner);
+        from = ct_tir_TGraph_node(g, GN_UNIT, owner);
         s = (-1);
         if ((ins[i].tmpl && (strcmp(ins[i].tmpl, "Vec") == 0)))         {
             s = l->s_vec;
@@ -913,32 +963,33 @@ static __attribute__((unused)) int ct_tg_instances(struct tir_ct_layers * l, str
             }
         }
         if (s >= 0)         {
-            if (ct_tir_tgraph_edge(g, from, ct_tir_tgraph_node(g, GN_LAYER, s), TE_INSTANTIATE, l->base[s], 0) != 0)             {
+            if (ct_tir_TGraph_edge(g, from, ct_tir_TGraph_node(g, GN_LAYER, s), TE_INSTANTIATE, l->base[s], 0) != 0)             {
                 return (-1);
             }
         }
         for (s = 0; s < l->n; s++)         {
             int hit = 0;
             if (s == l->s_str)             {
-                hit = (ct_tg_word(ins[i].ctype[0], "Str") || ct_tg_word(ins[i].carg[0], "Str"));
+                hit = (ct_tir_ct_TgNs_tg_word(ins[i].ctype[0], "Str") || ct_tir_ct_TgNs_tg_word(ins[i].carg[0], "Str"));
             }
             else             {
                 if (s == l->s_u16string)                 {
-                    hit = (ct_tg_word(ins[i].ctype[0], "U16String") || ct_tg_word(ins[i].carg[0], "U16String"));
+                    hit = (ct_tir_ct_TgNs_tg_word(ins[i].ctype[0], "U16String") || ct_tir_ct_TgNs_tg_word(ins[i].carg[0], "U16String"));
                 }
             }
             if ((!hit))             {
                 continue;
             }
-            if (ct_tir_tgraph_edge(g, from, ct_tir_tgraph_node(g, GN_LAYER, s), TE_INSTANTIATE, l->base[s], 0) != 0)             {
+            if (ct_tir_TGraph_edge(g, from, ct_tir_TGraph_node(g, GN_LAYER, s), TE_INSTANTIATE, l->base[s], 0) != 0)             {
                 return (-1);
             }
         }
     }
     return 0;
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:454 */
-static __attribute__((unused)) int ct_tg_reach(struct tir_ct_layers * l, struct tir_TGraph * g, int * live) {
+
+/* selfhost/ct-ast/tir/TGraph.h.ct:490 */
+static __attribute__((unused)) int ct_tir_ct_TgNs_tg_reach(struct tir_ct_layers * l, struct tir_TGraph * g, int * live) {
     int * seen;
     int * queue;
     int head;
@@ -1001,8 +1052,9 @@ static __attribute__((unused)) int ct_tg_reach(struct tir_ct_layers * l, struct 
     free(queue);
     return rc;
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:510 */
-int ct_tir_tgraph_builtin_live(struct program_Unit * units, int nunits, int * bunit, int nbuiltin, struct ast_Arena * arena, struct symbols_Symbols * sym, int * live) {
+
+/* selfhost/ct-ast/tir/TGraph.h.ct:546 */
+int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bunit, int nbuiltin, struct ast_Arena * arena, struct symbols_Symbols * sym, int * live) {
     struct tir_TGraph g;
     struct tir_ct_layers l;
     int * is_builtin;
@@ -1013,7 +1065,7 @@ int ct_tir_tgraph_builtin_live(struct program_Unit * units, int nunits, int * bu
     if (((((!units) || (!arena)) || (!sym)) || (!live)))     {
         return (-1);
     }
-    ct_tg_layers_init((&l), units, bunit, nbuiltin);
+    ct_tir_ct_TgNs_tg_layers_init((&l), units, bunit, nbuiltin);
     for (i = 0; i < l.n; i++)     {
         live[i] = 0;
     }
@@ -1043,24 +1095,25 @@ int ct_tir_tgraph_builtin_live(struct program_Unit * units, int nunits, int * bu
             end = ct_ast_Arena_nnode(arena);
         }
         for (n = units[u].node_start; ((n < end) && (rc == 0)); n++)         {
-            rc = ct_tg_scan_node((&l), (&g), arena, sym, units, u, n);
+            rc = ct_tir_ct_TgNs_tg_scan_node((&l), (&g), arena, sym, units, u, n);
         }
     }
     if (rc == 0)     {
-        rc = ct_tg_layer_needs((&l), (&g));
+        rc = ct_tir_ct_TgNs_tg_layer_needs((&l), (&g));
     }
     if (rc == 0)     {
-        rc = ct_tg_instances((&l), (&g), sym, is_builtin, nunits);
+        rc = ct_tir_ct_TgNs_tg_instances((&l), (&g), sym, is_builtin, nunits);
     }
     if (rc == 0)     {
-        rc = ct_tg_reach((&l), (&g), live);
+        rc = ct_tir_ct_TgNs_tg_reach((&l), (&g), live);
     }
     if (rc != 0)     {
         for (i = 0; i < l.n; i++)         {
             live[i] = 1;
         }
     }
-    ct_tir_tgraph_free((&g));
+    ct_tir_TGraph_dispose(&g);
     free(is_builtin);
     return rc;
 }
+

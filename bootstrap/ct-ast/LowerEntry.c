@@ -330,6 +330,7 @@ struct tir_ct_lneed;
 struct tir_ct_tedge;
 struct tir_TGraph;
 struct tir_ct_layers;
+struct tir_ct_TgNs;
 struct tir_TModuleTypes;
 struct tir_ct_tspan;
 struct tir_ct_tunit;
@@ -534,7 +535,7 @@ void ct_lir_ct_LwEntryNs1_ct_lower_entry_set_switch(int mode) {
 
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:134 */
 int ct_lir_ct_LwEntryNs1_ct_lower_entry_tgraph_builtin_live(void * units, int nunits, int * bunit, int nbuiltin, void * arena, void * sym, int * live) {
-    return ct_tir_tgraph_builtin_live((struct program_Unit *)(units), nunits, bunit, nbuiltin, (struct ast_Arena *)(arena), (struct symbols_Symbols *)(sym), live);
+    return ct_tir_TGraph_builtin_live((struct program_Unit *)(units), nunits, bunit, nbuiltin, (struct ast_Arena *)(arena), (struct symbols_Symbols *)(sym), live);
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:143 */

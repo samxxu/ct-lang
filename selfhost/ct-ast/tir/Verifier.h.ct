@@ -254,7 +254,9 @@ static int v_check_instances(struct TModule *m, struct ct_tmark *mark)
         }
     }
     if (tir::ct_TmodLinks::tmod_graph(m)->nnodes > 0) {
-        rc = tir::tgraph_has_cycle(tir::ct_TmodLinks::tmod_graph(m), TE_INSTANTIATE);
+        struct TGraph *g = tir::ct_TmodLinks::tmod_graph(m);
+
+        rc = g->has_cycle(TE_INSTANTIATE);
         if (rc < 0) {
             vfail(m, 0, source::pos_new(0, 0), "E-IR-104", "cannot allocate the instance-cycle mark");
             return 0;

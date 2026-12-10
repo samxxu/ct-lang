@@ -380,6 +380,7 @@ struct tir_ct_lneed;
 struct tir_ct_tedge;
 struct tir_TGraph;
 struct tir_ct_layers;
+struct tir_ct_TgNs;
 struct tir_TModuleTypes;
 struct tir_ct_tspan;
 struct tir_ct_tunit;
@@ -657,7 +658,8 @@ static __attribute__((unused)) int ct_v_check_instances(struct tir_TModule * m, 
         }
     }
     if (ct_tir_ct_TmodLinks_tmod_graph(m)->nnodes > 0)     {
-        rc = ct_tir_tgraph_has_cycle(ct_tir_ct_TmodLinks_tmod_graph(m), TE_INSTANTIATE);
+        struct tir_TGraph * g = ct_tir_ct_TmodLinks_tmod_graph(m);
+        rc = ct_tir_TGraph_has_cycle(g, TE_INSTANTIATE);
         if (rc < 0)         {
             ct_vfail(m, 0, ct_source_pos_new(0, 0), "E-IR-104", "cannot allocate the instance-cycle mark");
             return 0;
@@ -668,11 +670,11 @@ static __attribute__((unused)) int ct_v_check_instances(struct tir_TModule * m, 
     }
     return 0;
 }
-/* selfhost/ct-ast/tir/Verifier.h.ct:268 */
+/* selfhost/ct-ast/tir/Verifier.h.ct:270 */
 int ct_tir_ct_verifier_errors(void) {
     return tir_g_verifier.errors;
 }
-/* selfhost/ct-ast/tir/Verifier.h.ct:275 */
+/* selfhost/ct-ast/tir/Verifier.h.ct:277 */
 int ct_tir_ct_verifier_run(struct tir_TModule * m, int unit, struct tir_ct_tmark * mark) {
     tir_g_verifier.errors = 0;
     (void)(unit);

@@ -259,6 +259,7 @@ tir	ct_tstruct	row
 tir	ct_ttype	row
 tir	ct_tunit	row
 tir	ct_tvar	row
+tir	ct_TgNs	host
 tir	ct_TmodAdt	host
 tir	ct_TmodInsts	host
 tir	ct_TmodBody	host

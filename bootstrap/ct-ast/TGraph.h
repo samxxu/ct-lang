@@ -333,6 +333,7 @@ struct tir_ct_lneed;
 struct tir_ct_tedge;
 struct tir_TGraph;
 struct tir_ct_layers;
+struct tir_ct_TgNs;
 struct tir_TModuleTypes;
 struct tir_ct_tspan;
 struct tir_ct_tunit;
@@ -495,11 +496,13 @@ struct tir_ct_layers {
     int s_u16str;
     int s_u16string;
 };
-void ct_tir_tgraph_reset(struct tir_TGraph *);
-void ct_tir_tgraph_free(struct tir_TGraph *);
-int ct_tir_tgraph_node(struct tir_TGraph *, int, int);
-int ct_tir_tgraph_edge(struct tir_TGraph *, int, int, int, const char *, int);
-int ct_tir_tgraph_has_cycle(struct tir_TGraph *, int);
-int ct_tir_tgraph_builtin_live(struct program_Unit *, int, int *, int, struct ast_Arena *, struct symbols_Symbols *, int *);
+struct tir_ct_TgNs {
+};
+void ct_tir_TGraph_reset(struct tir_TGraph *);
+void ct_tir_TGraph_dispose(struct tir_TGraph *);
+int ct_tir_TGraph_node(struct tir_TGraph *, int kind, int id);
+int ct_tir_TGraph_edge(struct tir_TGraph *, int from, int to, int kind, const char * key, int approximate);
+int ct_tir_TGraph_has_cycle(struct tir_TGraph *, int kind);
+int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bunit, int nbuiltin, struct ast_Arena * arena, struct symbols_Symbols * sym, int * live);
 
 #endif

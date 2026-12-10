@@ -133,7 +133,7 @@ impl ct_LwEntryNs1 {
 impl ct_LwEntryNs1 {
     pub static int ct_lower_entry_tgraph_builtin_live(void *units, int nunits, int *bunit, int nbuiltin, void *arena, void *sym, int *live)
 {
-    return tir::tgraph_builtin_live((struct Unit *)units, nunits, bunit,
+    return tir::TGraph::builtin_live((struct Unit *)units, nunits, bunit,
                                    nbuiltin, (struct Arena *)arena,
                                    (struct Symbols *)sym, live);
 }
