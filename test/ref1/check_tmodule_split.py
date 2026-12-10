@@ -124,8 +124,12 @@ def has_entry(units, name):
     unit = tmodule_impl_unit(units)
     if unit is None:
         return False
-    pat = re.compile(r"^pub\s+struct\s+(\w+)\s+\*\s*%s\s*\(\s*struct\s+TModule\s+\*"
-                     % re.escape(name), re.M)
+    # R4-2 defined the entries as free functions; REF-3c O7.4 moved the six
+    # record accessors onto `ct_TmodLinks` as static methods, so accept both
+    # spellings (the shape assertion, not the semantics, follows the unit).
+    pat = re.compile(r"^\s*(?:pub\s+)?static\s+struct\s+(\w+)\s+\*\s*%s"
+                     r"\s*\(\s*struct\s+TModule\s+\*" % re.escape(name),
+                     re.M)
     m = pat.search(unit.code)
     return m is not None
 

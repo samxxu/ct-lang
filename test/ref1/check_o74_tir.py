@@ -257,8 +257,12 @@ def main():
     if sorted(LANDED) == sorted(ALL):
         legacy = sum(1 for u in scanned.values() for f in u["functions"]
                      if f["kind"] == "free")
-        if legacy != 758:
-            errors.append("legacy free functions is %d, expected 758" % legacy)
+        # The batch exit is 874 -> 758; later batches (O7.5+) may only shrink
+        # the tree further, so assert "at most 758" here (free_fn_check's
+        # ratchet owns exact growth).
+        if legacy > 758:
+            errors.append("legacy free functions is %d, above the O7.4 exit 758"
+                          % legacy)
     for e in errors:
         print("check_o74_tir: FAIL: %s" % e, file=sys.stderr)
     if errors:

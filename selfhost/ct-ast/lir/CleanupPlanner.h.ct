@@ -163,10 +163,10 @@ impl LowerSession {
     int teid = c->body_stmt;
 
     *base = "";
-    if (teid <= 0 || teid > tir::tmod_pools(self->cursor.m)->nexprs) return -1;
+    if (teid <= 0 || teid > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) return -1;
     {
-        int tid = tir::tmod_pools(self->cursor.m)->exprs[teid - 1].type;
-        const char *sp = tir::tmod_cspell(self->cursor.m, tid);
+        int tid = tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[teid - 1].type;
+        const char *sp = tir::ct_TmodTypes::tmod_cspell(self->cursor.m, tid);
         size_t n;
         if (strncmp(sp, "struct ", 7) == 0) sp += 7;
         n = strlen(sp);
@@ -184,14 +184,14 @@ impl LowerSession {
     int i, k;
 
     if (func_scope <= 0) return 0;
-    for (i = 0; i < tir::tmod_body(self->cursor.m)->nscopes; i++) {
-        struct ct_tscope *sc = &tir::tmod_body(self->cursor.m)->scopes[i];
+    for (i = 0; i < tir::ct_TmodLinks::tmod_body(self->cursor.m)->nscopes; i++) {
+        struct ct_tscope *sc = &tir::ct_TmodLinks::tmod_body(self->cursor.m)->scopes[i];
         int s = sc->id;
         while (s > 0 && s != func_scope) s = self->lw_scope_parent( s);
         if (s != func_scope) continue;
         for (k = 0; k < sc->ncleanups; k++) {
             int cid = sc->cleanups[k];
-            if (cid <= 0 || cid > tir::tmod_body(self->cursor.m)->ncleanups) continue;
+            if (cid <= 0 || cid > tir::ct_TmodLinks::tmod_body(self->cursor.m)->ncleanups) continue;
             return 1;
         }
     }
@@ -251,7 +251,7 @@ impl LowerSession {
             ex = (*self->hooks.cb_expr)(self, c->body_stmt);
             if (ex <= 0) return -1;
             if (self->lw_drop_base( c, &base) != 0) { self->flags.aborted = 1; return -1; }
-            ty = self->lw_type( tir::tmod_pools(self->cursor.m)->exprs[c->body_stmt - 1].type);
+            ty = self->lw_type( tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[c->body_stmt - 1].type);
             sid = lmod_new_stmt(self->cursor.l, LS_DROP, c->span.file, source::pos_new(c->span.line, c->span.col));
             if (sid <= 0) { self->flags.hard = 1; return -1; }
             self->cursor.l->stmts[sid - 1].expr = ex;
@@ -465,9 +465,9 @@ impl LowerSession {
             if (c->kind != CL_DROP && c->kind != CL_RELEASE
                 && c->kind != CL_HANDBACK) continue;
             if (ret_expr <= 0 || c->body_stmt <= 0
-                || c->body_stmt > tir::tmod_pools(self->cursor.m)->nexprs) continue;
-            if (tir::tmod_pools(self->cursor.m)->exprs[c->body_stmt - 1].kind != TK_NAME_LOCAL) continue;
-            nm = tir::tmod_pools(self->cursor.m)->exprs[c->body_stmt - 1].text;
+                || c->body_stmt > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) continue;
+            if (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[c->body_stmt - 1].kind != TK_NAME_LOCAL) continue;
+            nm = tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[c->body_stmt - 1].text;
             if (self->lw_lir_mentions( ret_expr, nm)
                 && !self->lw_lir_returns( ret_expr, nm)) {
                 hit = 1;

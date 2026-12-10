@@ -407,6 +407,12 @@ struct tir_TirPools;
 struct tir_TirBody;
 struct tir_TirAdt;
 struct tir_TModule;
+struct tir_ct_TmodTypes;
+struct tir_ct_TmodLinks;
+struct tir_ct_TmodStore;
+struct tir_ct_TmodBody;
+struct tir_ct_TmodInsts;
+struct tir_ct_TmodAdt;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_ct_TbState;
@@ -537,10 +543,10 @@ void ct_lir_ct_LverNs1_lfail(struct lir_LModule * l, int file, struct source_Pos
     struct tir_TModule * m;
     const char * path;
     (void)(l);
-    m = ct_tir_tmod_get();
+    m = ct_tir_TModule_get();
     path = "?";
-    if (((m && (file > 0)) && (file <= ct_tir_tmod_files(m)->nfiles)))     {
-        path = ct_tir_tmod_files(m)->files[(file - 1)];
+    if (((m && (file > 0)) && (file <= ct_tir_ct_TmodLinks_tmod_files(m)->nfiles)))     {
+        path = ct_tir_ct_TmodLinks_tmod_files(m)->files[(file - 1)];
     }
     if ((!lir_g_lir_quiet))     {
         fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);

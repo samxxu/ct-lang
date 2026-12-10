@@ -117,9 +117,9 @@ impl LowerSession {
     int id;
 
     if (!name || !name[0]) return 0;
-    id = tir::tmod_find_adt(self->cursor.m, name);
+    id = tir::ct_TmodAdt::tmod_find_adt(self->cursor.m, name);
     if (id <= 0) return 0;
-    return &tir::tmod_adt(self->cursor.m)->adts[id - 1];
+    return &tir::ct_TmodLinks::tmod_adt(self->cursor.m)->adts[id - 1];
 }
 }
 
@@ -132,8 +132,8 @@ impl LowerSession {
 
     if (!self->cursor.l || self->cursor.func <= 0 || self->cursor.func > self->cursor.l->nfuncs) return 0;
     f = &self->cursor.l->funcs[self->cursor.func - 1];
-    if (f->decl <= 0 || f->decl > tir::tmod_pools(self->cursor.m)->ndecls) return 0;
-    d = &tir::tmod_pools(self->cursor.m)->decls[f->decl - 1];
+    if (f->decl <= 0 || f->decl > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->ndecls) return 0;
+    d = &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->decls[f->decl - 1];
     if (!d->is_method) return 0;
     n = (f->cname && f->cname[0]) ? f->cname : f->name;
     if (!n) return 0;
@@ -173,9 +173,9 @@ impl LowerSession {
             if (strncmp(d->name, builtin[bi], strlen(builtin[bi])) == 0)
                 return 1;
     }
-    if (tir::tmod_has_free_param(self->cursor.m, d->type)) return 1;
+    if (tir::ct_TmodTypes::tmod_has_free_param(self->cursor.m, d->type)) return 1;
     for (i = 0; i < d->nparams; i++)
-        if (tir::tmod_has_free_param(self->cursor.m, d->params[i])) return 1;
+        if (tir::ct_TmodTypes::tmod_has_free_param(self->cursor.m, d->params[i])) return 1;
     return 0;
 }
 }
@@ -189,15 +189,15 @@ impl LowerSession {
     struct ct_tscope *sc;
     int i, n = 0;
 
-    if (decl <= 0 || decl > tir::tmod_pools(self->cursor.m)->ndecls) return 0;
-    d = &tir::tmod_pools(self->cursor.m)->decls[decl - 1];
-    if (d->scope <= 0 || d->scope > tir::tmod_body(self->cursor.m)->nscopes) return 0;
-    sc = &tir::tmod_body(self->cursor.m)->scopes[d->scope - 1];
+    if (decl <= 0 || decl > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->ndecls) return 0;
+    d = &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->decls[decl - 1];
+    if (d->scope <= 0 || d->scope > tir::ct_TmodLinks::tmod_body(self->cursor.m)->nscopes) return 0;
+    sc = &tir::ct_TmodLinks::tmod_body(self->cursor.m)->scopes[d->scope - 1];
     for (i = 0; i < sc->nvars; i++) {
         struct ct_tvar *v;
         int vi = sc->vars[i];
-        if (vi <= 0 || vi > tir::tmod_body(self->cursor.m)->nvars) continue;
-        v = &tir::tmod_body(self->cursor.m)->vars[vi - 1];
+        if (vi <= 0 || vi > tir::ct_TmodLinks::tmod_body(self->cursor.m)->nvars) continue;
+        v = &tir::ct_TmodLinks::tmod_body(self->cursor.m)->vars[vi - 1];
         if (!v->is_param) continue;
         if (n == idx) return v->is_ref;
         n++;
@@ -400,16 +400,16 @@ impl ct_LwTypesNs1 {
 impl LowerSession {
     pub int lw_scope_kind(int scope)
 {
-    if (scope <= 0 || scope > tir::tmod_body(self->cursor.m)->nscopes) return 0;
-    return tir::tmod_body(self->cursor.m)->scopes[scope - 1].kind;
+    if (scope <= 0 || scope > tir::ct_TmodLinks::tmod_body(self->cursor.m)->nscopes) return 0;
+    return tir::ct_TmodLinks::tmod_body(self->cursor.m)->scopes[scope - 1].kind;
 }
 }
 
 impl LowerSession {
     pub int lw_scope_parent(int scope)
 {
-    if (scope <= 0 || scope > tir::tmod_body(self->cursor.m)->nscopes) return 0;
-    return tir::tmod_body(self->cursor.m)->scopes[scope - 1].parent;
+    if (scope <= 0 || scope > tir::ct_TmodLinks::tmod_body(self->cursor.m)->nscopes) return 0;
+    return tir::ct_TmodLinks::tmod_body(self->cursor.m)->scopes[scope - 1].parent;
 }
 }
 
@@ -419,8 +419,8 @@ impl LowerSession {
     int i;
 
     if (!name || !name[0]) return 0;
-    for (i = tir::tmod_body(self->cursor.m)->nvars - 1; i >= 0; i--) {
-        struct ct_tvar *v = &tir::tmod_body(self->cursor.m)->vars[i];
+    for (i = tir::ct_TmodLinks::tmod_body(self->cursor.m)->nvars - 1; i >= 0; i--) {
+        struct ct_tvar *v = &tir::ct_TmodLinks::tmod_body(self->cursor.m)->vars[i];
         int scope;
         if (!v->name || strcmp(v->name, name) != 0) continue;
         if (self->flags.func_scope > 0) {
@@ -467,10 +467,10 @@ impl LowerSession {
     }
     {
         int i;
-        for (i = 0; i < tir::tmod_pools(self->cursor.m)->ndecls; i++)
-            if (tir::tmod_pools(self->cursor.m)->decls[i].kind == 7 /* TD_TRAIT */
-                && tir::tmod_pools(self->cursor.m)->decls[i].name
-                && strcmp(tir::tmod_pools(self->cursor.m)->decls[i].name, tag) == 0)
+        for (i = 0; i < tir::ct_TmodLinks::tmod_pools(self->cursor.m)->ndecls; i++)
+            if (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->decls[i].kind == 7 /* TD_TRAIT */
+                && tir::ct_TmodLinks::tmod_pools(self->cursor.m)->decls[i].name
+                && strcmp(tir::ct_TmodLinks::tmod_pools(self->cursor.m)->decls[i].name, tag) == 0)
                 return 1;
     }
     return 0;
@@ -511,9 +511,9 @@ impl LowerSession {
 
     *out = 0;
     if (ct_LwTypesNs1::lw_spelling_tag(sp, tag, (int)sizeof(tag)) != 0) return 0;
-    id = tir::tmod_find_struct(self->cursor.m, tag);
+    id = tir::ct_TmodAdt::tmod_find_struct(self->cursor.m, tag);
     if (id <= 0) return 0;
-    *out = &tir::tmod_adt(self->cursor.m)->structs[id - 1];
+    *out = &tir::ct_TmodLinks::tmod_adt(self->cursor.m)->structs[id - 1];
     return 1;
 }
 }
@@ -549,9 +549,9 @@ impl LowerSession {
     int id;
 
     if (!tag || !tag[0]) return 0;
-    id = tir::tmod_find_struct(self->cursor.m, tag);
+    id = tir::ct_TmodAdt::tmod_find_struct(self->cursor.m, tag);
     if (id <= 0) return 0;
-    return &tir::tmod_adt(self->cursor.m)->structs[id - 1];
+    return &tir::ct_TmodLinks::tmod_adt(self->cursor.m)->structs[id - 1];
 }
 }
 
@@ -927,7 +927,7 @@ impl ct_LwTypesNs2 {
 impl LowerSession {
     pub int lw_type(int tir_type)
 {
-    return lmod_type(self->cursor.l, tir::tmod_cspell(self->cursor.m, tir_type));
+    return lmod_type(self->cursor.l, tir::ct_TmodTypes::tmod_cspell(self->cursor.m, tir_type));
 }
 }
 
@@ -968,8 +968,8 @@ impl LwTypesRec for LowerSession {
 {
     struct ct_texpr *t;
 
-    if (teid <= 0 || teid > tir::tmod_pools(self->cursor.m)->nexprs) return 0;
-    t = &tir::tmod_pools(self->cursor.m)->exprs[teid - 1];
+    if (teid <= 0 || teid > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) return 0;
+    t = &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[teid - 1];
     switch (t->kind) {
         case TK_CALL:
         case TK_INTRINSIC:
@@ -984,7 +984,7 @@ impl LwTypesRec for LowerSession {
             return t->nkids > 0 ? self->lw_ret_is_fresh( t->kids[0]) : 0;
         case TK_DEREF:
             if (t->nkids > 0) {
-                struct ct_texpr *k = &tir::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1];
+                struct ct_texpr *k = &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1];
                 if (k->kind == TK_CALL && k->text
                     && (strcmp(k->text, "get") == 0
                         || strcmp(k->text, "entry") == 0
@@ -1005,9 +1005,9 @@ impl LwTypesRec for LowerSession {
 
     if (self->lw_container_body())
         return semantics::ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
-    if (te <= 0 || te > tir::tmod_pools(self->cursor.m)->nexprs)
+    if (te <= 0 || te > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs)
         return semantics::ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
-    t = &tir::tmod_pools(self->cursor.m)->exprs[te - 1];
+    t = &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[te - 1];
     if (t->kind == TK_CAST && t->nkids >= 1)
         return semantics::ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_CAST(),
                                     self->lw_ret_unsafe_place( t->kids[0]), 0);
@@ -1018,20 +1018,20 @@ impl LwTypesRec for LowerSession {
             return semantics::ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
         return semantics::ct_OwnClass::own_ret_place_decide(
             OwnPlaceKind.OWN_PK_TERN(),
-            self->lw_tir_rhs_place( &tir::tmod_pools(self->cursor.m)->exprs[t->kids[1] - 1]),
-            self->lw_tir_rhs_place( &tir::tmod_pools(self->cursor.m)->exprs[t->kids[2] - 1]));
+            self->lw_tir_rhs_place( &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[1] - 1]),
+            self->lw_tir_rhs_place( &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[2] - 1]));
     }
     if (t->kind == TK_BINARY && t->op == LB_COMMA && t->nkids >= 2)
         return semantics::ct_OwnClass::own_ret_place_decide(
             OwnPlaceKind.OWN_PK_COMMA(),
-            self->lw_tir_rhs_place( &tir::tmod_pools(self->cursor.m)->exprs[t->kids[t->nkids - 1] - 1]),
+            self->lw_tir_rhs_place( &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[t->nkids - 1] - 1]),
             0);
     switch (t->kind) {
         case TK_NAME_LOCAL:
             if (ct_LwTypesNs1::lw_internal_name(t->text))
                 return semantics::ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNTRACKED(), 0, 0);
-            if (t->target_a > 0 && t->target_a <= tir::tmod_body(self->cursor.m)->nvars) {
-                struct ct_tvar *v = &tir::tmod_body(self->cursor.m)->vars[t->target_a - 1];
+            if (t->target_a > 0 && t->target_a <= tir::ct_TmodLinks::tmod_body(self->cursor.m)->nvars) {
+                struct ct_tvar *v = &tir::ct_TmodLinks::tmod_body(self->cursor.m)->vars[t->target_a - 1];
                 if (v->is_param || v->is_static || v->decl != 0)
                     return semantics::ct_OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNSAFE(), 0, 0);
             }
@@ -1092,15 +1092,15 @@ impl LwTypesRec for LowerSession {
     switch (t->kind) {
         case TK_CAST:
             if (t->nkids < 1) return 0;
-            return self->lw_tir_rhs_place( &tir::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1]);
+            return self->lw_tir_rhs_place( &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1]);
         case TK_TERNARY:
             if (t->nkids < 3) return 0;
-            return self->lw_tir_rhs_place( &tir::tmod_pools(self->cursor.m)->exprs[t->kids[1] - 1])
-                || self->lw_tir_rhs_place( &tir::tmod_pools(self->cursor.m)->exprs[t->kids[2] - 1]);
+            return self->lw_tir_rhs_place( &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[1] - 1])
+                || self->lw_tir_rhs_place( &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[2] - 1]);
         case TK_BINARY:
             if (t->op == LB_COMMA && t->nkids >= 2)
                 return self->lw_tir_rhs_place(
-                        &tir::tmod_pools(self->cursor.m)->exprs[t->kids[t->nkids - 1] - 1]);
+                        &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[t->nkids - 1] - 1]);
             return ct_LwTypesNs2::lw_tir_is_place(t);
         default:
             return ct_LwTypesNs2::lw_tir_is_place(t);
@@ -1239,16 +1239,16 @@ impl LowerSession {
     char base[512];
     int n;
 
-    if (lhs_te <= 0 || lhs_te > tir::tmod_pools(self->cursor.m)->nexprs) return 0;
-    lt = &tir::tmod_pools(self->cursor.m)->exprs[lhs_te - 1];
+    if (lhs_te <= 0 || lhs_te > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) return 0;
+    lt = &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[lhs_te - 1];
     if (lt->type <= 0) return 0;
-    ltsp = tir::tmod_cspell(self->cursor.m, lt->type);
+    ltsp = tir::ct_TmodTypes::tmod_cspell(self->cursor.m, lt->type);
     if (self->lw_own_kind( ltsp) == 0) return 0;
     if (lt->kind == TK_NAME_LOCAL) return 1;
     if (lt->kind != TK_FIELD || lt->op != 2 || lt->nkids < 1) return 0;
-    if (lt->kids[0] <= 0 || lt->kids[0] > tir::tmod_pools(self->cursor.m)->nexprs) return 0;
-    if (tir::tmod_pools(self->cursor.m)->exprs[lt->kids[0] - 1].type <= 0) return 0;
-    bt = tir::tmod_cspell(self->cursor.m, tir::tmod_pools(self->cursor.m)->exprs[lt->kids[0] - 1].type);
+    if (lt->kids[0] <= 0 || lt->kids[0] > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) return 0;
+    if (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[lt->kids[0] - 1].type <= 0) return 0;
+    bt = tir::ct_TmodTypes::tmod_cspell(self->cursor.m, tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[lt->kids[0] - 1].type);
     if (!bt) return 0;
     if (strncmp(bt, "struct ", 7) == 0) bt += 7;
     else if (strncmp(bt, "union ", 6) == 0) bt += 6;
@@ -1269,8 +1269,8 @@ impl LowerSession {
     if (self->lw_container_body()) return 0;
     if (!ct_LwTypesNs1::lw_spelling_by_value(sp) || !self->lw_struct_has_owning_field( sp))
         return 0;
-    if (te <= 0 || te > tir::tmod_pools(self->cursor.m)->nexprs) return 0;
-    return self->lw_tir_rhs_place( &tir::tmod_pools(self->cursor.m)->exprs[te - 1]);
+    if (te <= 0 || te > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) return 0;
+    return self->lw_tir_rhs_place( &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[te - 1]);
 }
 }
 
@@ -1317,7 +1317,7 @@ impl LowerSession {
     int n;
     char buf[256];
 
-    sp = tir::tmod_cspell(self->cursor.m, tir_type);
+    sp = tir::ct_TmodTypes::tmod_cspell(self->cursor.m, tir_type);
     if (!sp) return 0;
     if (strncmp(sp, "struct ", 7) == 0) tag = sp + 7;
     else if (strncmp(sp, "union ", 6) == 0) tag = sp + 6;

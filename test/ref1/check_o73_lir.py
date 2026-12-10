@@ -148,8 +148,11 @@ def main():
                 if f["kind"] == "free" and labels_for(
                         lines, max(0, f["hdr_line"] - 1)):
                     tagged += 1
-        if legacy - tagged != 874:
-            errors.append("legacy free functions is %d, expected 874"
+        # O7.3's exit is 874; later batches may only shrink the tree, so the
+        # check is "at most the batch exit" and free_fn_check's ratchet owns
+        # exact growth.
+        if legacy - tagged > 874:
+            errors.append("legacy free functions is %d, above the O7.3 exit 874"
                           % (legacy - tagged))
     for e in errors:
         print("check_o73_lir: FAIL: %s" % e, file=sys.stderr)

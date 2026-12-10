@@ -259,6 +259,12 @@ tir	ct_tstruct	row
 tir	ct_ttype	row
 tir	ct_tunit	row
 tir	ct_tvar	row
+tir	ct_TmodAdt	host
+tir	ct_TmodInsts	host
+tir	ct_TmodBody	host
+tir	ct_TmodStore	host
+tir	ct_TmodLinks	host
+tir	ct_TmodTypes	host
 lir	CleanupPlanner	row
 lir	LowerEntry	row
 lir	LMapRow	row
