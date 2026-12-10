@@ -250,3 +250,12 @@ hop 各一次）、`= ct_Symbols_fns(sym);` 1 次、`= ct_Scope_owner(` 1 次。
 
 `docs/diagnostics/codes.md` 与 `test/ast/errors/diag-codes.tsv` 无新增行（复用
 `E-LOWER-001`；`DiagRegistry` 未改）。
+
+### 7.4 spec / 诊断同步（S2）
+
+- `docs/language-spec.md` §4.5（英文镜像 §4.5）：总则把“只允许两种位置”限定为**值型**
+  接收者，新增“指针型临时接收者”条款——允许位置、`T * __ct_tmpN = <receiver>;` 的 hoist
+  形态、求值顺序边界（左侧无未物化副作用；循环条件保持内联）与仍拒清单；
+- `E-LOWER-001` 文案与码不变：`diag/DiagRegistry.h.ct:60` 未改，`docs/diagnostics/codes.md:80`
+  与 `test/ast/errors/diag-codes.tsv:199` 无新增行；
+- 负例夹具在 `test/ast/p161_ptrtmp.sh` 内逐字断言文案与 `[E-LOWER-001]` 码。

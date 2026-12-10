@@ -576,9 +576,10 @@ Rewriting details:
   `q.__greeter_vptr->add(&q, 1, q.__greeter_vptr->add(&q, 2, 3))`.
 - **General rule**: dynamic dispatch requires the receiver's **static type to be known**; when
   lowering must repeat the receiver or take its address, it first materializes it as
-  `__ct_tmp<N>`, and materialization is **allowed only** at the start of a statement line or at
-  the start of the right-hand side of an assignment / declaration initializer (position and
-  semantic conditions follow). When the receiver itself is a **method call** (`a.m().n()`, an
+  `__ct_tmp<N>`. A **value** receiver is materialized **only** at the start of a statement line
+  or at the start of the right-hand side of an assignment / declaration initializer (position and
+  semantic conditions follow); a **pointer** receiver follows the "pointer temporary receiver"
+  bullet. When the receiver itself is a **method call** (`a.m().n()`, an
   `N_MCALL` in the AST), as long as its static type can be materialized (value / pointer /
   interface, see below) **each hop materializes once**, so `a.m(x)->n(y)->status()` is legal;
   results whose static type is an array or function pointer have no simple declaration that can
@@ -594,10 +595,30 @@ Rewriting details:
     `__ct_tmp0.__t_vptr->m(&__ct_tmp0, a)`;
   - Pointer return: `mk()->m(a)` → previous line `struct S *__ct_tmp0 = mk();`, this line
     `__ct_tmp0->__t_vptr->m(__ct_tmp0, a)`.
-  - Hoisting is **allowed only** in two positions: the receiver at the **start of a statement
-    line** (`f().m();`), or at the **start of the right-hand side of an assignment / declaration
-    initializer** (`int r = f().m();`). Evaluation in these positions is unconditional and
-    ordered, so hoisting to the previous line **does not change semantics**.
+  - A **value** receiver is hoisted **only** in two positions: the receiver at the **start of a
+    statement line** (`f().m();`), or at the **start of the right-hand side of an assignment /
+    declaration initializer** (`int r = f().m();`). Evaluation in these positions is
+    unconditional and ordered, so hoisting to the previous line **does not change semantics**.
+  - **Pointer temporary receiver** (v1.7.0 / LANG-61, D-064): when the receiver's static type is
+    a **pointer** (`T *`, an interface pointer, a built-in `ct_*` pointer, …) and the pointer
+    chain is rooted in **existing storage** (`self`, a parameter, a local, a heap object or a
+    field of an existing object), not in a value temporary created by this expression, the
+    receiver is also allowed in: a chained middle segment; an **argument**; an `if` / `while` /
+    `for` / `do-while` condition; a `return` expression; an operand of `&&` / `||` or of a
+    comparison. Lowering materializes each hop as `T * __ct_tmpN = <receiver>;` (declared at the
+    head of the statement, ordered inside-out, evaluated once per receiver) and dispatches with
+    `__ct_tmpN->m(...)`; the pointed-to object's lifetime stays with its original owner — the
+    hoist neither copies it, nor `retain`s / `release`s it, nor lengthens / shortens its life.
+  - Pointer receivers and **evaluation order**: a receiver with an unmaterialized side-effecting
+    operand (a method call, an assignment, `++` / `--`) to its left in the same statement is
+    still refused as a positional error; otherwise hoisting does not change left-to-right
+    evaluation order. A pointer receiver in a loop condition stays inline (evaluated once per
+    condition test), never lifted out of the loop.
+  - **Pointer receivers still refused**: a pointer rooted in a value temporary
+    (`f().field->m()`); taking the address of a value temporary (`&f()`); an unmaterialized
+    side-effecting operand to the left (`g(h(), s->scope()->find_var(n))`); an array or
+    function-pointer declarator result. These share `E-LOWER-001` with the value-temporary
+    positional error; the text and the code are unchanged, only the trigger is narrowed.
   - A method-call result used as a receiver (`a.m()->n()`) is likewise materialized per hop:
     declarations are ordered **inside-out**, so runtime order matches source left-to-right,
     each receiver is evaluated once, and neither arguments nor hops are reordered:
