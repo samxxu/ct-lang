@@ -329,6 +329,9 @@ lir	ct_LverNs2	host
 lir	ct_LwHostNs1	host
 lir	ct_LwHostNs2	host
 emit	EmitAbi	row
+emit	ct_EmitBind	host
+emit	ct_EmitCfg	host
+emit	ct_EmitRun	host
 emit	ct_EmitArgTemp	session
 emit	ct_EmitCall	session
 emit	ct_EmitCallTail	value

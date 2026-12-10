@@ -243,6 +243,9 @@ struct emit_ct_EmitSupport;
 struct emit_ct_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
+struct emit_ct_EmitRun;
+struct emit_ct_EmitCfg;
+struct emit_ct_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
@@ -514,7 +517,7 @@ int ct_build_ct_EmitBoundaryPlan_plan_program(int prog, int unit, int is_header)
 
 /* selfhost/ct-ast/build/EmitBoundary.h.ct:81 */
 int ct_build_ct_EmitBoundaryPlan_abi_source(const char * path) {
-    return ct_emit_ct_emit_abi_source(path);
+    return ct_emit_ct_EmitRun_abi_source(path);
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.h.ct:90 */

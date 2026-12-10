@@ -80,7 +80,7 @@ impl ct_EmitBoundaryPlan {
 impl ct_EmitBoundaryPlan {
     pub static int abi_source(const char *path)
     {
-    return emit::ct_emit_abi_source(path);
+    return emit::ct_EmitRun::abi_source(path);
 }
 }
 

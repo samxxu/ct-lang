@@ -136,11 +136,11 @@ int main(int argc, char **argv)
        tables, the options and the version; `out`/`path` follow through the
        setters as the driver re-points them. Bind after the entry-name branch
        because `prog` is part of the wired state. */
-    emit::ct_emit_bind(arena, sym, ty, lex, CTC_VERSION, &m->program.outdir, m->opts.prog);
-    emit::ct_emit_bind_layout(&m->opts.emit_layout);
-    emit::ct_emit_bind_tables(m->program.unit_table.units, &m->program.unit_table.nunits, &p->tables.maps, &p->tables.nmaps, &p->tables.calls, &p->tables.ncalls, &m->program.build_mode, &m->opts.line_mode, &m->opts.runtime_checks, &m->opts.abi_mode, &m->opts.lib_root, m->opts.abi_exports, &m->opts.abi_n);
-    emit::ct_emit_bind_flags(&m->opts.freestanding, m->opts.alloc_map, &p->state.slice_used);
-    emit::ct_emit_bind_parse(&p->scratch.nparams, p->scratch.pend_fields, &p->scratch.npend);
+    emit::ct_EmitBind::bind(arena, sym, ty, lex, CTC_VERSION, &m->program.outdir, m->opts.prog);
+    emit::ct_EmitBind::bind_layout(&m->opts.emit_layout);
+    emit::ct_EmitBind::bind_tables(m->program.unit_table.units, &m->program.unit_table.nunits, &p->tables.maps, &p->tables.nmaps, &p->tables.calls, &p->tables.ncalls, &m->program.build_mode, &m->opts.line_mode, &m->opts.runtime_checks, &m->opts.abi_mode, &m->opts.lib_root, m->opts.abi_exports, &m->opts.abi_n);
+    emit::ct_EmitBind::bind_flags(&m->opts.freestanding, m->opts.alloc_map, &p->state.slice_used);
+    emit::ct_EmitBind::bind_parse(&p->scratch.nparams, p->scratch.pend_fields, &p->scratch.npend);
     /* the compile-mode driver (cli) holds the output sink and the
        collaborators of one run; bind it once they are all in place. */
     cli::ct_driver_bind(arena, lex, sym, mem, m, p, CTC_VERSION);

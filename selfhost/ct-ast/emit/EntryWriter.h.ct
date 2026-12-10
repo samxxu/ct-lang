@@ -505,71 +505,71 @@ impl EntryWriterOps for EntryWriter {
             self->plan->set_prog(prog);
             if (self->ct_shell_plan_add_program(prog, -1, 0) != 0) return 1;
         }
-        return ct_emit_program(prog);
+        return ct_EmitRun::program(prog);
     }
     int header(const char *outc)
     {
-        return ct_emit_header(outc);
+        return ct_EmitRun::header(outc);
     }
     int map(const char *dest, int prog, int u)
     {
-        return ct_emit_map(dest, prog, u);
+        return ct_EmitRun::map(dest, prog, u);
     }
     int model(const char *dest, int prog)
     {
-        return ct_emit_model(dest, prog);
+        return ct_EmitRun::model(dest, prog);
     }
     int unit(int u)
     {
-        return ct_emit_unit(u);
+        return ct_EmitRun::unit(u);
     }
     int unit_header(int u)
     {
-        return ct_emit_unit_header(u);
+        return ct_EmitRun::unit_header(u);
     }
     const char *last_error(void)
     {
-        return ct_emit_last_error();
+        return ct_EmitRun::last_error();
     }
     int error_line(void)
     {
-        return ct_emit_error_line();
+        return ct_EmitRun::error_line();
     }
     int error_col(void)
     {
-        return ct_emit_error_col();
+        return ct_EmitRun::error_col();
     }
     void set_path(const char *path)
     {
-        ct_emit_set_path(path);
+        ct_EmitCfg::set_path(path);
     }
     void bind_units(void *units)
     {
-        ct_emit_bind_units(units);
+        ct_EmitBind::bind_units(units);
     }
     void bind_io_mask(int mask)
     {
-        ct_emit_bind_io_mask(mask);
+        ct_EmitBind::bind_io_mask(mask);
     }
     void clear_builtins(void)
     {
-        ct_emit_clear_builtins();
+        ct_EmitCfg::clear_builtins();
     }
     void add_builtin(int u)
     {
-        ct_emit_add_builtin(u);
+        ct_EmitCfg::add_builtin(u);
     }
     int no_write(void)
     {
-        return ct_emit_no_write();
+        return ct_EmitCfg::no_write();
     }
     int ntmp(void)
     {
-        return ct_emit_ntmp();
+        return ct_EmitCfg::ntmp();
     }
     void set_user_trim(int on)
     {
-        ct_emit_set_user_trim(on);
+        ct_EmitCfg::set_user_trim(on);
     }
     void set_lir_body_hook(void)
     {

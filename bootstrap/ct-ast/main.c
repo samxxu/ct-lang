@@ -258,6 +258,9 @@ struct emit_ct_EmitSupport;
 struct emit_ct_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
+struct emit_ct_EmitRun;
+struct emit_ct_EmitCfg;
+struct emit_ct_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
@@ -556,11 +559,11 @@ int main(int argc, char * * argv) {
             m->opts.prog = "ctc";
         }
     }
-    ct_emit_ct_emit_bind(arena, sym, ty, lex, CTC_VERSION, (&m->program.outdir), m->opts.prog);
-    ct_emit_ct_emit_bind_layout((&m->opts.emit_layout));
-    ct_emit_ct_emit_bind_tables(m->program.unit_table.units, (&m->program.unit_table.nunits), (&p->tables.maps), (&p->tables.nmaps), (&p->tables.calls), (&p->tables.ncalls), (&m->program.build_mode), (&m->opts.line_mode), (&m->opts.runtime_checks), (&m->opts.abi_mode), (&m->opts.lib_root), m->opts.abi_exports, (&m->opts.abi_n));
-    ct_emit_ct_emit_bind_flags((&m->opts.freestanding), m->opts.alloc_map, (&p->state.slice_used));
-    ct_emit_ct_emit_bind_parse((&p->scratch.nparams), p->scratch.pend_fields, (&p->scratch.npend));
+    ct_emit_ct_EmitBind_bind(arena, sym, ty, lex, CTC_VERSION, (&m->program.outdir), m->opts.prog);
+    ct_emit_ct_EmitBind_bind_layout((&m->opts.emit_layout));
+    ct_emit_ct_EmitBind_bind_tables(m->program.unit_table.units, (&m->program.unit_table.nunits), (&p->tables.maps), (&p->tables.nmaps), (&p->tables.calls), (&p->tables.ncalls), (&m->program.build_mode), (&m->opts.line_mode), (&m->opts.runtime_checks), (&m->opts.abi_mode), (&m->opts.lib_root), m->opts.abi_exports, (&m->opts.abi_n));
+    ct_emit_ct_EmitBind_bind_flags((&m->opts.freestanding), m->opts.alloc_map, (&p->state.slice_used));
+    ct_emit_ct_EmitBind_bind_parse((&p->scratch.nparams), p->scratch.pend_fields, (&p->scratch.npend));
     ct_cli_ct_driver_bind(arena, lex, sym, mem, m, p, CTC_VERSION);
     if (((argc > 1) && ct_main_eq(argv[1], "index")))     {
         if (((argc > 2) && ct_main_eq(argv[2], "verify")))         {

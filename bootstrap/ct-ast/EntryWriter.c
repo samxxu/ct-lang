@@ -335,6 +335,9 @@ struct emit_ct_EmitSupport;
 struct emit_ct_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
+struct emit_ct_EmitRun;
+struct emit_ct_EmitCfg;
+struct emit_ct_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
@@ -656,119 +659,119 @@ static int ct_emit_EntryWriter_emit_EntryWriterOps_program(void *self, int prog)
             return 1;
         }
     }
-    return ct_emit_ct_emit_program(prog);
+    return ct_emit_ct_EmitRun_program(prog);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:504 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_header(void *self, const char * outc) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    return ct_emit_ct_emit_header(outc);
+    return ct_emit_ct_EmitRun_header(outc);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:508 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_map(void *self, const char * dest, int prog, int u) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    return ct_emit_ct_emit_map(dest, prog, u);
+    return ct_emit_ct_EmitRun_map(dest, prog, u);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:512 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_model(void *self, const char * dest, int prog) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    return ct_emit_ct_emit_model(dest, prog);
+    return ct_emit_ct_EmitRun_model(dest, prog);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:516 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_unit(void *self, int u) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    return ct_emit_ct_emit_unit(u);
+    return ct_emit_ct_EmitRun_unit(u);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:520 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_unit_header(void *self, int u) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    return ct_emit_ct_emit_unit_header(u);
+    return ct_emit_ct_EmitRun_unit_header(u);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:524 */
 static const char * ct_emit_EntryWriter_emit_EntryWriterOps_last_error(void *self) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    return ct_emit_ct_emit_last_error();
+    return ct_emit_ct_EmitRun_last_error();
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:528 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_error_line(void *self) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    return ct_emit_ct_emit_error_line();
+    return ct_emit_ct_EmitRun_error_line();
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:532 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_error_col(void *self) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    return ct_emit_ct_emit_error_col();
+    return ct_emit_ct_EmitRun_error_col();
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:536 */
 static void ct_emit_EntryWriter_emit_EntryWriterOps_set_path(void *self, const char * path) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    ct_emit_ct_emit_set_path(path);
+    ct_emit_ct_EmitCfg_set_path(path);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:540 */
 static void ct_emit_EntryWriter_emit_EntryWriterOps_bind_units(void *self, void * units) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    ct_emit_ct_emit_bind_units(units);
+    ct_emit_ct_EmitBind_bind_units(units);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:544 */
 static void ct_emit_EntryWriter_emit_EntryWriterOps_bind_io_mask(void *self, int mask) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    ct_emit_ct_emit_bind_io_mask(mask);
+    ct_emit_ct_EmitBind_bind_io_mask(mask);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:548 */
 static void ct_emit_EntryWriter_emit_EntryWriterOps_clear_builtins(void *self) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    ct_emit_ct_emit_clear_builtins();
+    ct_emit_ct_EmitCfg_clear_builtins();
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:552 */
 static void ct_emit_EntryWriter_emit_EntryWriterOps_add_builtin(void *self, int u) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    ct_emit_ct_emit_add_builtin(u);
+    ct_emit_ct_EmitCfg_add_builtin(u);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:556 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_no_write(void *self) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    return ct_emit_ct_emit_no_write();
+    return ct_emit_ct_EmitCfg_no_write();
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:560 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_ntmp(void *self) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    return ct_emit_ct_emit_ntmp();
+    return ct_emit_ct_EmitCfg_ntmp();
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:564 */
 static void ct_emit_EntryWriter_emit_EntryWriterOps_set_user_trim(void *self, int on) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    ct_emit_ct_emit_set_user_trim(on);
+    ct_emit_ct_EmitCfg_set_user_trim(on);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:568 */

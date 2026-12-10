@@ -666,7 +666,7 @@ impl DriverOps for Driver {
                     }
                     if (self->m->opts.diag_codes) barg[bi++] = (char *)"--diag-codes";
                     barg[bi] = 0;
-                    emit::ct_emit_set_no_write(1);
+                    emit::ct_EmitCfg::set_no_write(1);
                     {
                         int rc = self->m->build_main(bi, barg);
                         /* `ct check`: every finding is a failure, even when the
@@ -1071,7 +1071,7 @@ impl DriverOps for Driver {
         self->mem->set_path(self->m->path);
         grammar::ct_parse_set_path(self->m->path);
         symbols::sym_scope(self->sym)->path = self->mem->path();
-        emit::ct_emit_set_path(self->m->path);
+        emit::ct_EmitCfg::set_path(self->m->path);
         self->stream.set_pos(0);
         self->stream.set_bol(1);
         self->stream.set_line(1);
@@ -1207,7 +1207,7 @@ impl DriverOps for Driver {
                layer (its own shim included); the input program starts here.
                The emitter reads this watermark to tag a layer function body
                for the compile-mode self-consumption trim. */
-            emit::ct_emit_set_user_node_start(self->arena->nnode());
+            emit::ct_EmitCfg::set_user_node_start(self->arena->nnode());
             fn_start = symbols::sym_fns(self->sym)->nfunc;
             prog = grammar::ct_parse_program();
             if (prog >= 0 && self->m->opts.freestanding) {
@@ -1350,7 +1350,7 @@ impl DriverOps for Driver {
                           && !self->m->program.have_map && !self->m->program.have_model
                           && !self->m->opts.abi_mode && !self->m->opts.line_mode
                           && !self->p->state.unit_is_hdr && !self->p->scratch.unit_is_map;
-            emit::ct_emit_set_self_trim(do_trim);
+            emit::ct_EmitCfg::set_self_trim(do_trim);
         }
         f = fopen(out, "w");
         if (!f) {
@@ -1359,7 +1359,7 @@ impl DriverOps for Driver {
             return 1;
         }
         self->out = f;
-        emit::ct_emit_set_out(self->out);
+        emit::ct_EmitCfg::set_out(self->out);
         {
             char banner_path[4096];
             source::ct_comment_text(self->m->path, banner_path, sizeof banner_path);
@@ -1372,7 +1372,7 @@ impl DriverOps for Driver {
             int mask = self->m->io_header_mask_tail(io_from);
             int adn = 0;
             if (self->m->opts.freestanding) mask = 0;
-            emit::ct_emit_bind_io_mask(mask);
+            emit::ct_EmitBind::bind_io_mask(mask);
             if (mask & 1) fputs("#include <stdio.h>\n", self->out);
             if (mask & 2) fputs("#include <wchar.h>\n", self->out);
             /* Phase 84: an ADT layout carries offsetof-based assertions. */

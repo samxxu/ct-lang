@@ -15,7 +15,6 @@ selfhost/ct-ast/cli/Driver.h.ct	3
 selfhost/ct-ast/cli/SourceScan.h.ct	12
 selfhost/ct-ast/diag/Diag.h.ct	36
 selfhost/ct-ast/diag/DiagRegistry.h.ct	2
-selfhost/ct-ast/emit/Emitter.h.ct	29
 selfhost/ct-ast/emit/LirPrint.h.ct	47
 selfhost/ct-ast/grammar/Expr.h.ct	11
 selfhost/ct-ast/grammar/ExprAdtCtor.h.ct	3

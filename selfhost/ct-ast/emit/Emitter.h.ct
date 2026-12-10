@@ -208,6 +208,15 @@ import lir::LModuleTypes::LModulePlan as LModulePlan;
 import emit::EmitWriters;
 namespace emit;
 
+pub struct ct_EmitRun {
+}
+
+pub struct ct_EmitCfg {
+}
+
+pub struct ct_EmitBind {
+}
+
 /* PH-64 / P-7.2: the parser's slice-use flag. REF-3 O3 moves the declaration
    out of the shell unit: the facade owns the binding and injects it into the
    writer context; the shell no longer reads a cross-unit global. */
@@ -957,6 +966,20 @@ void emit_sync_alloc(){
 }
 }
 
+impl ct_EmitCfg {
+    pub static void shell_ctx_init(struct WriterContext *ctx, borrow struct Emitter *e,
+                           int unit, int header)
+    {
+    ctx->host = e;
+    ctx->plan = lir::LModule::plan();
+    ctx->out = e->env.out;
+    ctx->path = e->env.path;
+    ctx->unit = unit;
+    ctx->header = header;
+    ctx->slice_used = g_slice_used;
+}
+}
+
 impl EmitOps for Emitter {
     /* Phase 38 battle p38-1: a receiver is unstable when evaluating it twice
        can observe a different value. Calls are stable once the hoist pass has
@@ -1000,7 +1023,7 @@ impl EmitOps for Emitter {
             struct ShellWriter sw;
             struct DeclWriter dw;
 
-            shell_ctx_init(&ctx, self, -1, 0);
+            ct_EmitCfg::shell_ctx_init(&ctx, self, -1, 0);
             dw.init(&ctx);
             dw.emit_life_proto_reset();
             sw.init(&ctx, &dw);
@@ -1355,7 +1378,7 @@ impl EmitOps for Emitter {
             struct ShellWriter w;
             struct DeclWriter dw;
 
-            shell_ctx_init(&ctx, self, u, 0);
+            ct_EmitCfg::shell_ctx_init(&ctx, self, u, 0);
             dw.init(&ctx);
             dw.emit_life_proto_reset();
             w.init(&ctx, &dw);
@@ -1449,10 +1472,11 @@ static struct Emitter g_emit;
    no #include and a prototype that named `struct Symbols *` would
    scope a fresh, incompatible type. The bind calls are split so no signature
    exceeds MAX_PARAMS. */
-pub void ct_emit_bind(void *arena, void *sym, void *ty, void *lex, const char *version, char **outdir, const char *prog);
-void ct_emit_bind(void *arena, void *sym, void *ty, void *lex,
+
+impl ct_EmitBind {
+    pub static void bind(void *arena, void *sym, void *ty, void *lex,
                   const char *version, char **outdir, const char *prog)
-{
+    {
     g_emit.env.arena = (struct Arena *)arena;
     g_emit.env.sym = (struct Symbols *)sym;
     g_emit.env.ty = (struct TypeCheck *)ty;
@@ -1480,13 +1504,16 @@ void ct_emit_bind(void *arena, void *sym, void *ty, void *lex,
     (&g_emit)->writers_init();
     semantics::ct_OwnSession::sb_clear(own_host());
 }
+}
 
-pub void ct_emit_bind_tables(void *units, int *nunits, void *maps, int *nmaps, void *calls, int *ncalls, int *build_mode, int *line_mode, int *runtime_checks, int *abi_mode, int *abi_root, int *abi_exports, int *abi_n);
-void ct_emit_bind_tables(void *units, int *nunits, void *maps, int *nmaps,
+
+
+impl ct_EmitBind {
+    pub static void bind_tables(void *units, int *nunits, void *maps, int *nmaps,
                          void *calls, int *ncalls, int *build_mode, int *line_mode,
                          int *runtime_checks, int *abi_mode, int *abi_root,
                          int *abi_exports, int *abi_n)
-{
+    {
     g_emit.view.units = (struct Unit *)units;
     g_emit.view.nunits = nunits;
     g_emit.maps.maps = (struct MapTable **)maps;
@@ -1502,65 +1529,88 @@ void ct_emit_bind_tables(void *units, int *nunits, void *maps, int *nmaps,
     g_emit.abi.abi_exports = abi_exports;
     g_emit.abi.abi_n = abi_n;
 }
+}
+
 
 /* S1a-0 C1: the module layer's unit table grows; a realloc moves it, so the
    emitter (which holds it as a pointer) is re-pointed after every move. */
 /* v1-PH-4 S2: write the project-level `.abi.c` from the ABI plan rows. The
    build boundary calls this once per `--lib` run, after the ABI plan rows are
    filled; 0 = written, 1 = not needed, -1 = hard failure. */
-pub int ct_emit_abi_source(const char *path);
-int ct_emit_abi_source(const char *path)
-{
+
+impl ct_EmitRun {
+    pub static int abi_source(const char *path)
+    {
     return (&g_emit)->write_abi_source( path);
 }
+}
 
-pub void ct_emit_bind_units(void *units);
-void ct_emit_bind_units(void *units)
-{
+
+
+impl ct_EmitBind {
+    pub static void bind_units(void *units)
+    {
     g_emit.view.units = (struct Unit *)units;
 }
+}
+
 
 /* PH-64: the bare-metal flags live in their own bind, so the long table
    signature above does not grow for two scalars. */
-pub void ct_emit_bind_layout(int *emit_layout);
-pub void ct_emit_bind_flags(int *freestanding, char *alloc_map, int *slice_used);
-void ct_emit_bind_flags(int *freestanding, char *alloc_map, int *slice_used)
-{
+
+
+impl ct_EmitBind {
+    pub static void bind_flags(int *freestanding, char *alloc_map, int *slice_used)
+    {
     g_emit.modes.freestanding = freestanding;
     g_emit.alloc.alloc_map = alloc_map;
     g_slice_used = slice_used;
 }
+}
 
-void ct_emit_bind_layout(int *emit_layout)
-{
+
+impl ct_EmitBind {
+    pub static void bind_layout(int *emit_layout)
+    {
     g_emit.modes.emit_layout = emit_layout;
 }
-pub void ct_emit_bind_io_mask(int mask);
+}
+
+
 
 
 /* `--alloc A[,B[,C[,D]]]` is parsed at emission time, not at bind time: the
    bind runs before the driver has read the command line. Defaults keep libc, so
    a build without --alloc is byte-identical to before. */
 
-pub void ct_emit_bind_parse(int *nparams, void *pend_fields, int *npend);
-void ct_emit_bind_parse(int *nparams, void *pend_fields, int *npend)
-{
+
+impl ct_EmitBind {
+    pub static void bind_parse(int *nparams, void *pend_fields, int *npend)
+    {
     g_emit.parse.nparams = nparams;
     g_emit.parse.pend_fields = (struct Field *)pend_fields;
     g_emit.parse.npend = npend;
 }
+}
 
-pub int ct_emit_ntmp(void);
-int ct_emit_ntmp(void)
-{
+
+
+impl ct_EmitCfg {
+    pub static int ntmp(void)
+    {
     return g_emit.into.ntmp;
 }
+}
 
-pub void ct_emit_set_out(void *out);
-void ct_emit_set_out(void *out)
-{
+
+
+impl ct_EmitCfg {
+    pub static void set_out(void *out)
+    {
     g_emit.env.out = (FILE *)out;
 }
+}
+
 
 /* S1b-S2b: the body seam. When set, a function whose body the LIR lowerer
    covered end to end is printed from LIR; the signature, attributes and every
@@ -1573,29 +1623,35 @@ void ct_emit_set_body_hook((const char *, void *, int, int, int *, int) => int f
     g_body_hook = fn;
 }
 
-pub int ct_emit_body_hook(const char *name, void *out, int ind, int ntmp,
-                          int *new_ntmp, int stmts);
-int ct_emit_body_hook(const char *name, void *out, int ind, int ntmp,
+
+impl ct_EmitCfg {
+    pub static int body_hook(const char *name, void *out, int ind, int ntmp,
                       int *new_ntmp, int stmts)
-{
+    {
     {
         (const char *, void *, int, int, int *, int) => int body_hook = g_body_hook;
         if (!body_hook) return 0;
         return body_hook(name, out, ind, ntmp, new_ntmp, stmts);
     }
 }
+}
+
 
 /* Phase 29 E29-5 / P34 S9a: the built-in layer units. The module layer clears
    the set when a run starts and adds one index per layer file it loaded. */
-pub void ct_emit_clear_builtins(void);
-void ct_emit_clear_builtins(void)
-{
+
+impl ct_EmitCfg {
+    pub static void clear_builtins(void)
+    {
     g_emit.view.nbuiltin = 0;
 }
+}
 
-pub void ct_emit_add_builtin(int u);
-void ct_emit_add_builtin(int u)
-{
+
+
+impl ct_EmitCfg {
+    pub static void add_builtin(int u)
+    {
     /* SH-116: the array holds every layer unit; the cap once said four, so Box
        was loaded and then dropped here, and a user unit never included
        `Box.h` (its instances stayed local, with only a forward declaration of
@@ -1606,37 +1662,51 @@ void ct_emit_add_builtin(int u)
         g_emit.view.nbuiltin += 1;
     }
 }
+}
 
-pub void ct_emit_set_path(const char *path);
-void ct_emit_set_path(const char *path)
-{
+
+
+impl ct_EmitCfg {
+    pub static void set_path(const char *path)
+    {
     g_emit.env.path = path;
 }
+}
+
 
 /* LANG-53 S2: the compile-mode run records the arena node watermark between
    the built-in layer and the input program, so a function definition can be
    told apart without re-reading the source tree. */
-pub void ct_emit_set_user_node_start(int n);
-void ct_emit_set_user_node_start(int n)
-{
+
+impl ct_EmitCfg {
+    pub static void set_user_node_start(int n)
+    {
     g_emit.view.user_node_start = n;
 }
+}
+
 
 /* LANG-53 S2: the driver binds 1 only for the compile-mode product it will
    trim; every tag emitter reads this instead of re-deriving the condition. */
-pub void ct_emit_set_self_trim(int on);
-void ct_emit_set_self_trim(int on)
-{
+
+impl ct_EmitCfg {
+    pub static void set_self_trim(int on)
+    {
     g_emit.view.self_trim = on;
 }
+}
+
 
 /* LANG-53 S3: the build side binds this for an `--emit-c` product whose user
    units will be pruned; raw text is bracketed so it is always a root. */
-pub void ct_emit_set_user_trim(int on);
-void ct_emit_set_user_trim(int on)
-{
+
+impl ct_EmitCfg {
+    pub static void set_user_trim(int on)
+    {
     g_emit.view.user_trim = on;
 }
+}
+
 
 /* PH-64: resolve `--alloc` once per run. REF-3 O3 moves this host-side
    allocator binding out of the shell unit; it is a facade concern, not a
@@ -1646,96 +1716,123 @@ void ct_emit_set_user_trim(int on)
 /* REF-3 O3: build the per-product writer context. `unit` is -1 in compile
    mode; `header` is 1 for the header writer. The plan is injected by pointer
    (never owned by the writer). */
-static void shell_ctx_init(struct WriterContext *ctx, borrow struct Emitter *e,
-                           int unit, int header)
-{
-    ctx->host = e;
-    ctx->plan = lir::LModule::plan();
-    ctx->out = e->env.out;
-    ctx->path = e->env.path;
-    ctx->unit = unit;
-    ctx->header = header;
-    ctx->slice_used = g_slice_used;
-}
 
-pub int ct_emit_program(int prog);
-int ct_emit_program(int prog)
-{
+
+
+
+impl ct_EmitRun {
+    pub static int program(int prog)
+    {
     (&g_emit)->emit_sync_alloc();
     return g_emit.emit_program(prog);
 }
+}
 
-pub int ct_emit_unit(int u);
-int ct_emit_unit(int u)
-{
+
+
+impl ct_EmitRun {
+    pub static int unit(int u)
+    {
     (&g_emit)->emit_sync_alloc();
     return g_emit.emit_unit(u);
 }
+}
 
-pub int ct_emit_unit_header(int u);
-int ct_emit_unit_header(int u)
-{
+
+
+impl ct_EmitRun {
+    pub static int unit_header(int u)
+    {
     struct WriterContext ctx;
     struct ShellWriter w;
     struct DeclWriter dw;
 
-    shell_ctx_init(&ctx, &g_emit, -1, 1);
+    ct_EmitCfg::shell_ctx_init(&ctx, &g_emit, -1, 1);
     dw.init(&ctx);
     w.init(&ctx, &dw);
     return w.write_unit_header(u);
 }
+}
 
-pub int ct_emit_header(const char *outc);
-int ct_emit_header(const char *outc)
-{
+
+
+impl ct_EmitRun {
+    pub static int header(const char *outc)
+    {
     return (&g_emit)->write_header( outc);
 }
+}
 
-pub int ct_emit_map(const char *dest, int prog, int u);
-int ct_emit_map(const char *dest, int prog, int u)
-{
+
+
+impl ct_EmitRun {
+    pub static int map(const char *dest, int prog, int u)
+    {
     return (&g_emit)->write_map( dest, prog, u);
 }
+}
 
-pub int ct_emit_model(const char *dest, int prog);
-int ct_emit_model(const char *dest, int prog)
-{
+
+
+impl ct_EmitRun {
+    pub static int model(const char *dest, int prog)
+    {
     return (&g_emit)->write_model( dest, prog);
 }
+}
 
-pub const char *ct_emit_last_error(void);
-const char *ct_emit_last_error(void)
-{
+
+
+impl ct_EmitRun {
+    pub static const char * last_error(void)
+    {
     return g_emit.fails.errmsg;
 }
+}
+
 
 /* The source line the failure blames; 0 means it is not about the source. */
-pub int ct_emit_error_line(void);
-int ct_emit_error_line(void)
-{
+
+impl ct_EmitRun {
+    pub static int error_line(void)
+    {
     return g_emit.fails.failline;
 }
+}
+
 
 /* The source column beside `ct_emit_error_line`; 0 means "not known". */
-pub int ct_emit_error_col(void);
-int ct_emit_error_col(void)
-{
+
+impl ct_EmitRun {
+    pub static int error_col(void)
+    {
     return g_emit.fails.failcol;
 }
+}
 
-void ct_emit_bind_io_mask(int mask)
-{
+
+impl ct_EmitBind {
+    pub static void bind_io_mask(int mask)
+    {
     g_emit.modes.io_mask = mask;
 }
+}
 
-pub void ct_emit_set_no_write(int on);
-void ct_emit_set_no_write(int on)
-{
+
+
+impl ct_EmitCfg {
+    pub static void set_no_write(int on)
+    {
     g_emit.modes.no_write = on;
 }
+}
 
-pub int ct_emit_no_write(void);
-int ct_emit_no_write(void)
-{
+
+
+impl ct_EmitCfg {
+    pub static int no_write(void)
+    {
     return g_emit.modes.no_write;
 }
+}
+
