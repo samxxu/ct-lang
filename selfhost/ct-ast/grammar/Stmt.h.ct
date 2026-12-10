@@ -52,6 +52,7 @@ import program::MapTable;
 /* S1a-0 C2p-6: the formal text bound (mirror of Symbols/Limits); the _Alignas
    prefix is built in a block of this size instead of a 160-byte row. */
 #define TEXT_LIMIT 65536
+#define CT_CLOSURE_HINT "tier 1: trait Op { int call(int x); } struct A { int n; } use Op; impl Op for A { int call(int x) { return x + self->n; } }"
 /* S1a-0 C4: the formal counting-table bound (OOM guard only). */
 
 #define B_COMMA 19
@@ -261,38 +262,46 @@ static struct ct_StmtSpecial g_special;
    or comment does not move the end. The lexer keeps the whole source, so this
    is a non-consuming lookahead: the caller decides *before* `init_raw` consumes
    the list whether the structured parser or the legacy text path runs. */
-static const char *agg_span_end(const char *p)
-{
-    int depth;
-    int quote;
+/* REF-3c O7.7: the brace-span lookahead is stateless over the source
+   pointer it is given, so it lives on an explicit static-only namespace.
+   no-state: the namespace has no fields. */
+pub struct ct_StmtAggNs {
+}
 
-    depth = 0;
-    quote = 0;
-    for (; *p; p++) {
-        int c = (int)(unsigned char)*p;
-        if (quote) {
-            if (c == '\\' && p[1]) { p++; continue; }
-            if (c == quote) quote = 0;
-            continue;
+impl ct_StmtAggNs {
+    pub static const char *agg_span_end(const char *p)
+    {
+        int depth;
+        int quote;
+
+        depth = 0;
+        quote = 0;
+        for (; *p; p++) {
+            int c = (int)(unsigned char)*p;
+            if (quote) {
+                if (c == '\\' && p[1]) { p++; continue; }
+                if (c == quote) quote = 0;
+                continue;
+            }
+            if (c == '"' || c == '\'') { quote = c; continue; }
+            if (c == '/' && p[1] == '/') {
+                while (p[1] && p[1] != '\n') p++;
+                continue;
+            }
+            if (c == '/' && p[1] == '*') {
+                p += 2;
+                while (*p && !(p[0] == '*' && p[1] == '/')) p++;
+                if (*p) p++;
+                continue;
+            }
+            if (c == '{') depth++;
+            else if (c == '}') {
+                depth--;
+                if (depth <= 0) return p + 1;
+            }
         }
-        if (c == '"' || c == '\'') { quote = c; continue; }
-        if (c == '/' && p[1] == '/') {
-            while (p[1] && p[1] != '\n') p++;
-            continue;
-        }
-        if (c == '/' && p[1] == '*') {
-            p += 2;
-            while (*p && !(p[0] == '*' && p[1] == '/')) p++;
-            if (*p) p++;
-            continue;
-        }
-        if (c == '{') depth++;
-        else if (c == '}') {
-            depth--;
-            if (depth <= 0) return p + 1;
-        }
+        return p;
     }
-    return p;
 }
 
 /* The brace span starting at the current `{` token: 1 when a top-level item
@@ -359,7 +368,6 @@ static const char *agg_span_end(const char *p)
    hint spells a self-contained trait + struct + impl instead. It stays inside
    the 160-byte preprocessor token: a longer `#define` line is truncated when
    the compiler reads its own source. */
-#define CT_CLOSURE_HINT "tier 1: trait Op { int call(int x); } struct A { int n; } use Op; impl Op for A { int call(int x) { return x + self->n; } }"
 
 
 
@@ -554,6 +562,7 @@ static const char *agg_span_end(const char *p)
    interface boxing, provenance bookkeeping). */
 
 
+
 /* R6-types (D-050): the thirteen statement-kind readers are called from
    `parse_stmt` only and do not dispatch through the vtable; they become
    stmt_ps_* free functions. StmtOps keeps 12 methods. */
@@ -566,7 +575,7 @@ impl StmtAggOps for ct_StmtAgg {
 
         if (!(h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is("{"))) return 0;
         p = h_e->wire.stream.text_ptr();
-        end = agg_span_end(p);
+        end = ct_StmtAggNs::agg_span_end(p);
         return h_e->wire.sup->ps_raw_method_call_n( p, (int)(end - p));
     }
     int agg_struct_index(const char *typebuf)
@@ -4322,6 +4331,7 @@ static struct Stmt g_stmt;
 /* Only primitives cross the unit boundary (a generated header carries no
    #include, so the collaborators arrive as `void *` and are cast here). */
 pub void ct_stmt_bind(void *arena, void *lex, void *sym, void *sup, void *ex);
+/* ct-free: ffi -- cross-unit C binder; generated headers carry no #include so the void-pointer entry stays C-shaped */
 void ct_stmt_bind(void *arena, void *lex, void *sym, void *sup, void *ex)
 {
     g_stmt.wire.arena = (struct Arena *)arena;

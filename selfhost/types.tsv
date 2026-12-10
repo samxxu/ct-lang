@@ -92,6 +92,7 @@ grammar	ct_StmtRangeTextNs	host
 grammar	StmtScope	row
 grammar	ct_StmtScopeNs	host
 grammar	ct_StmtAgg	host
+grammar	ct_StmtAggNs	host
 grammar	ct_StmtOwn	host
 grammar	ct_StmtBrace	host
 grammar	ct_StmtAssign	host

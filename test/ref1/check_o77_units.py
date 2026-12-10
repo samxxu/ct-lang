@@ -70,7 +70,7 @@ UNIT_PATH = {
 # None means the helper is inlined away and must not survive as a function.
 UNITS = {
     "Stmt": {
-        "agg_span_end": ("agg_span_end", "ct_StmtAgg", False),
+        "agg_span_end": ("agg_span_end", "ct_StmtAggNs", True),
         "agg_lookahead_has_method": ("agg_lookahead_has_method", "ct_StmtAgg", False),
         "agg_struct_index": ("agg_struct_index", "ct_StmtAgg", False),
         "parse_struct_agg_init": ("parse_struct_agg_init", "ct_StmtAgg", False),

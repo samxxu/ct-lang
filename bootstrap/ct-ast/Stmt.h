@@ -361,6 +361,7 @@ struct grammar_ct_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
 struct grammar_ct_StmtControlNs;
 struct grammar_ct_StmtUninitNs;
+struct grammar_ct_StmtAggNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
 struct grammar_ct_ParseGeneric;
@@ -679,7 +680,10 @@ struct grammar_ct_StmtSpecial {
     const struct grammar_StmtSpecialOps_vtbl *__grammar_stmtspecialops_vptr;
     const struct grammar_StmtSpecialAttrOps_vtbl *__grammar_stmtspecialattrops_vptr;
 };
+struct grammar_ct_StmtAggNs {
+};
 void ct_grammar_ct_stmt_bind(void *, void *, void *, void *, void *);
+const char * ct_grammar_ct_StmtAggNs_agg_span_end(const char * p);
 struct grammar_Stmt * ct_grammar_Stmt_get();
 
 #endif
