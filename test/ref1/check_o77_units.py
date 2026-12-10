@@ -34,7 +34,7 @@ import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
 # Units already converted, one per red/green pair.
-LANDED = ["StmtControl", "StmtDefer", "StmtLoop"]
+LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch"]
 
 UNIT_PATH = {
     "StmtControl": "grammar/StmtControl.h.ct",
@@ -69,6 +69,9 @@ UNIT_PATH = {
 # unit -> {old free function: (new method, owner, static) | None}
 # None means the helper is inlined away and must not survive as a function.
 UNITS = {
+    "StmtSwitch": {
+        "stmt_switch_host": ("host", "ct_StmtSwitchNs", True),
+    },
     "StmtControl": {
         "stmt_control_host": ("host", "ct_StmtControlNs", True),
     },
