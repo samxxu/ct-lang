@@ -9,6 +9,7 @@
 | 事实源 | [D-060](../decisions/D-060.md)：`ct audit --json` 输出事实，规则在外部分析器 |
 | JSON 粒度 | [D-061](../decisions/D-061.md)：schema v1，策展事实 + 选中节点，不输出完整 AST |
 | 基线/豁免 | [D-062](../decisions/D-062.md)：unit+规则；REV 批 90 天 |
+| 规则升级 | [D-063](../decisions/D-063.md)：2 phase + FP<5% |
 
 ## 1 为什么现在人工多
 
