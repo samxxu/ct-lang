@@ -137,6 +137,7 @@ grammar	ct_StmtDefer	row
 grammar	ct_StmtDeferNs	host
 grammar	ct_StmtJump	row
 grammar	ct_StmtLoop	row
+grammar	ct_StmtLoopNs	host
 grammar	ct_StmtMatch	row
 grammar	ct_StmtSlices	row
 grammar	ct_StmtSwitch	row

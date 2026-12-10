@@ -75,6 +75,9 @@ UNITS = {
     "StmtDefer": {
         "stmt_defer_host": ("host", "ct_StmtDeferNs", True),
     },
+    "StmtLoop": {
+        "stmt_loop_host": ("host", "ct_StmtLoopNs", True),
+    },
 }
 
 # Free functions that legitimately stay free, with their required category.

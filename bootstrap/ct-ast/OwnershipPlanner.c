@@ -352,6 +352,7 @@ struct grammar_ct_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
+struct grammar_ct_StmtLoopNs;
 struct grammar_ct_StmtControlNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;

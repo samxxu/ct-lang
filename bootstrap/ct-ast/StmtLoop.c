@@ -398,6 +398,7 @@ struct grammar_ct_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
+struct grammar_ct_StmtLoopNs;
 struct grammar_ct_StmtControlNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
@@ -574,7 +575,6 @@ struct cli_Command;
 struct cli_Driver;
 const struct grammar_StmtLoop_vtbl ct_grammar_ct_StmtLoop_grammar_StmtLoop_vtable;
 
-struct grammar_ct_StmtLoop * ct_grammar_stmt_loop_host(void);
 int ct_grammar_Stmt_jump_push(struct grammar_Stmt *, int brk, int cont);
 void ct_grammar_Stmt_jump_pop(struct grammar_Stmt *, int with_cont);
 int ct_grammar_Stmt_range_bound(struct grammar_Stmt *, long * out);
@@ -582,20 +582,21 @@ int ct_grammar_Stmt_range_element_bad_text(struct grammar_Stmt *, const char * t
 int ct_grammar_Stmt_range_element_bad(struct grammar_Stmt *, const char * type, const char * dims, char * why, int cap);
 int ct_grammar_Stmt_kw_paren_ahead(struct grammar_Stmt *, const char * kw);
 int ct_grammar_Stmt_pf_foreach_container_elem(struct grammar_Stmt *, int aux, int inst, struct source_Pos srcpos, const char * * elem_out);
+struct grammar_ct_StmtLoop * ct_grammar_ct_StmtLoopNs_host();
 static struct grammar_ct_StmtLoop grammar_g_stmt_loop = { .__grammar_stmtloop_vptr = &ct_grammar_ct_StmtLoop_grammar_StmtLoop_vtable };
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:305 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:312 */
 static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_loop_ahead(void *self) {
     struct grammar_ct_StmtLoop *_self = self;
     return ct_grammar_Stmt_kw_paren_ahead(_self->e, "loop");
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:311 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:318 */
 static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_foreach_ahead(void *self) {
     struct grammar_ct_StmtLoop *_self = self;
     return ct_grammar_Stmt_kw_paren_ahead(_self->e, "foreach");
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:316 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:323 */
 static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_loop(void *self) {
     struct grammar_ct_StmtLoop *_self = self;
     int s;
@@ -738,7 +739,7 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_loop(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:476 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:483 */
 static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_foreach(void *self) {
     struct grammar_ct_StmtLoop *_self = self;
     int s;
@@ -957,7 +958,7 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_foreach(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:721 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:728 */
 static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_range_init_ahead(void *self) {
     struct grammar_ct_StmtLoop *_self = self;
     int sp;
@@ -1036,7 +1037,7 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_range_init_ahead(void *self) 
     return r;
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:775 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:782 */
 static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_range_init(void *self, int n, const char * type) {
     struct grammar_ct_StmtLoop *_self = self;
     long start;
@@ -1333,7 +1334,8 @@ int ct_grammar_Stmt_pf_foreach_container_elem(struct grammar_Stmt *self, int aux
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:291 */
-struct grammar_ct_StmtLoop * ct_grammar_stmt_loop_host(void) {
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:297 */
+struct grammar_ct_StmtLoop * ct_grammar_ct_StmtLoopNs_host() {
     return (&grammar_g_stmt_loop);
 }
+

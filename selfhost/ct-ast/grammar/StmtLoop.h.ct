@@ -287,10 +287,17 @@ impl Stmt {
    methods move onto this record. */
 static struct ct_StmtLoop g_stmt_loop;
 
-pub struct ct_StmtLoop *stmt_loop_host(void);
-struct ct_StmtLoop *stmt_loop_host(void)
-{
-    return &g_stmt_loop;
+/* REF-3c O7.7: the one host instance is reached through an explicit
+   static-only namespace. no-state: the namespace carries no state of its
+   own; the instance and the role's state stay on `ct_StmtLoop`. */
+pub struct ct_StmtLoopNs {
+}
+
+impl ct_StmtLoopNs {
+    pub static struct ct_StmtLoop *host()
+    {
+        return &g_stmt_loop;
+    }
 }
 
 /* Phase 29/31: a container loop's element rule. `aux` 1 = Vec, 2 = Map; a

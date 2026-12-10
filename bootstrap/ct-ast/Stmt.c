@@ -410,6 +410,7 @@ struct grammar_ct_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
+struct grammar_ct_StmtLoopNs;
 struct grammar_ct_StmtControlNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
@@ -4950,7 +4951,7 @@ void ct_grammar_ct_stmt_bind(void * arena, void * lex, void * sym, void * sup, v
     grammar_g_stmt.slices.control->e = (&grammar_g_stmt);
     grammar_g_stmt.slices.switch_ = ct_grammar_stmt_switch_host();
     grammar_g_stmt.slices.switch_->e = (&grammar_g_stmt);
-    grammar_g_stmt.slices.loop = ct_grammar_stmt_loop_host();
+    grammar_g_stmt.slices.loop = ct_grammar_ct_StmtLoopNs_host();
     grammar_g_stmt.slices.loop->e = (&grammar_g_stmt);
     grammar_g_stmt.slices.match = ct_grammar_stmt_match_host();
     grammar_g_stmt.slices.match->e = (&grammar_g_stmt);
