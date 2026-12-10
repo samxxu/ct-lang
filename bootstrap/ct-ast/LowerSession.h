@@ -501,6 +501,32 @@ struct lir_LwExprRec_iface {
     const struct lir_LwExprRec_vtbl *vt;
 };
 
+struct lir_LwStmtRec_vtbl {
+    int (*lw_block_finish)(void *, int, int, int);
+    int (*lw_block_stmt)(void *, int, int, int);
+    int (*lw_emit_hoists)(void *, int);
+    int (*lw_fill_block)(void *, int, int);
+    int (*lw_hoist_for)(void *, int, int, int, int);
+    int (*lw_one_stmt)(void *, int, int, int *);
+    int (*lw_stmt_case)(void *, struct tir_ct_tstmt *, int, int, int *);
+    int (*lw_stmt_decl)(void *, struct tir_ct_tstmt *, int, int, int *);
+    int (*lw_stmt_decls)(void *, struct tir_ct_tstmt *, int, int, int *);
+    int (*lw_stmt_do)(void *, struct tir_ct_tstmt *, int, int, int *);
+    int (*lw_stmt_expr)(void *, struct tir_ct_tstmt *, int, int, int *);
+    int (*lw_stmt_for)(void *, struct tir_ct_tstmt *, int, int, int *);
+    int (*lw_stmt_foreach)(void *, struct tir_ct_tstmt *, int, int, int *);
+    int (*lw_stmt_if)(void *, struct tir_ct_tstmt *, int, int, int *);
+    int (*lw_stmt_label)(void *, struct tir_ct_tstmt *, int, int, int *);
+    int (*lw_stmt_loop)(void *, struct tir_ct_tstmt *, int, int, int *);
+    int (*lw_stmt_ret)(void *, struct tir_ct_tstmt *, int, int, int *);
+    int (*lw_stmt_switch)(void *, struct tir_ct_tstmt *, int, int, int *);
+    int (*lw_stmt_while)(void *, struct tir_ct_tstmt *, int, int, int *);
+};
+struct lir_LwStmtRec_iface {
+    void *self;
+    const struct lir_LwStmtRec_vtbl *vt;
+};
+
 struct lir_ct_hoist_ref {
     int te;
     int tmp;
@@ -596,6 +622,7 @@ struct lir_LowerSession {
     const struct lir_LwTypesRec_vtbl *__lir_lwtypesrec_vptr;
     const struct lir_LwCleanupRec_vtbl *__lir_lwcleanuprec_vptr;
     const struct lir_LwExprRec_vtbl *__lir_lwexprrec_vptr;
+    const struct lir_LwStmtRec_vtbl *__lir_lwstmtrec_vptr;
 };
 struct Vec_lir__ct__hoist__ref ct_Vec_lir__ct__hoist__ref_from(struct lir_ct_hoist_ref * items, int n);
 int ct_Vec_lir__ct__hoist__ref_len(void *self);

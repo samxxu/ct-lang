@@ -223,6 +223,28 @@ pub trait LwExprRec {
     int lw_hoist_scan_body(int teid, int top);
 }
 
+pub trait LwStmtRec {
+    int lw_block_finish(int tsid, int blk, int kind);
+    int lw_block_stmt(int tsid, int kind, int parent);
+    int lw_emit_hoists(int block);
+    int lw_fill_block(int tsid, int blk);
+    int lw_hoist_for(int block, int teid, int top, int temps);
+    int lw_one_stmt(int tsid, int block, int *out);
+    int lw_stmt_case(struct ct_tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_decl(struct ct_tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_decls(struct ct_tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_do(struct ct_tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_expr(struct ct_tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_for(struct ct_tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_foreach(struct ct_tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_if(struct ct_tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_label(struct ct_tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_loop(struct ct_tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_ret(struct ct_tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_switch(struct ct_tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_while(struct ct_tstmt *s, int tsid, int block, int *out);
+}
+
 pub struct LowerSession {
     struct LowerCursor cursor;
     struct LowerLoops loops;
@@ -234,7 +256,7 @@ pub struct LowerSession {
        `lw_session_take` at the lowering entry; the run never reads a process
        singleton for the template/instance/impl/ADT rows. */
     struct Symbols *sym;
-} use LwTypesRec, LwCleanupRec, LwExprRec;
+} use LwTypesRec, LwCleanupRec, LwExprRec, LwStmtRec;
 /* ------------------------------------------------------------------------- */
 /* Lifecycle                                                                  */
 

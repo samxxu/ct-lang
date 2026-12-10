@@ -683,7 +683,8 @@ void ct_lir_ct_lir_free(void);
 struct lir_LowerSession * ct_lir_ct_LwSessionFactory_lw_session_new();
 static struct lir_LowerSession lir_g_lw_proto = { .__lir_lwtypesrec_vptr = &ct_lir_LowerSession_lir_LwTypesRec_vtable,
         .__lir_lwcleanuprec_vptr = &ct_lir_LowerSession_lir_LwCleanupRec_vtable,
-        .__lir_lwexprrec_vptr = &ct_lir_LowerSession_lir_LwExprRec_vtable };
+        .__lir_lwexprrec_vptr = &ct_lir_LowerSession_lir_LwExprRec_vtable,
+        .__lir_lwstmtrec_vptr = &ct_lir_LowerSession_lir_LwStmtRec_vtable };
 static struct lir_LowerConfig lir_g_lir_config;
 /* selfhost/ct-ast/lir/Lower.h.ct:312 */
 struct lir_LowerSession * ct_lir_ct_LwSessionFactory_lw_session_new() {
@@ -983,7 +984,7 @@ static __attribute__((unused)) int ct_lw_lower_func(struct lir_LowerSession * w,
     }
     if ((!w->flags.aborted))     {
         int rloop = 0;
-        root = ct_lir_lw_block_new(w, d->body, LB_ROOT, 0, (&rloop));
+        root = ct_lir_LowerSession_lw_block_new(w, d->body, LB_ROOT, 0, (&rloop));
         if (root <= 0)         {
             w->flags.hard = 1;
             return 0;
@@ -1008,7 +1009,7 @@ static __attribute__((unused)) int ct_lw_lower_func(struct lir_LowerSession * w,
                 return 0;
             }
         }
-        if (ct_lir_lw_block_finish(w, d->body, root, LB_ROOT) <= 0)         {
+        if (w->__lir_lwstmtrec_vptr->lw_block_finish(w, d->body, root, LB_ROOT) <= 0)         {
             w->flags.hard = 1;
             return 0;
         }
@@ -1109,11 +1110,11 @@ static __attribute__((unused)) int ct_lw_cb_expr(struct lir_LowerSession * w, in
 }
 /* selfhost/ct-ast/lir/Lower.h.ct:1055 */
 static __attribute__((unused)) int ct_lw_cb_block_stmt(struct lir_LowerSession * w, int tsid, int kind, int parent) {
-    return ct_lir_lw_block_stmt(w, tsid, kind, parent);
+    return w->__lir_lwstmtrec_vptr->lw_block_stmt(w, tsid, kind, parent);
 }
 /* selfhost/ct-ast/lir/Lower.h.ct:1061 */
 static __attribute__((unused)) int ct_lw_cb_match_arm(struct lir_LowerSession * w, int arm_tsid, int match_temp, int is_expr, int parent, int ext, int set_matched) {
-    return ct_lir_lw_match_arm_block(w, arm_tsid, match_temp, is_expr, parent, ext, set_matched);
+    return ct_lir_LowerSession_lw_match_arm_block(w, arm_tsid, match_temp, is_expr, parent, ext, set_matched);
 }
 /* selfhost/ct-ast/lir/Lower.h.ct:1071 */
 static __attribute__((unused)) struct lir_LowerSession * ct_lw_session_take(struct lir_LModule * l, void * symp) {

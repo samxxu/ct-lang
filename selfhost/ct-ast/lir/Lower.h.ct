@@ -921,7 +921,7 @@ static int lw_lower_func(struct LowerSession *w, int decl)
     }
     if (!w->flags.aborted) {
         int rloop = 0;
-        root = lir::lw_block_new(w, d->body, LB_ROOT, 0, &rloop);
+        root = w->lw_block_new( d->body, LB_ROOT, 0, &rloop);
         if (root <= 0) { w->flags.hard = 1; return 0; }
         w->cursor.root = root;
         w->cursor.l->funcs[f - 1].root = root;
@@ -951,7 +951,7 @@ static int lw_lower_func(struct LowerSession *w, int decl)
                 return 0;
             }
         }
-        if (lir::lw_block_finish(w, d->body, root, LB_ROOT) <= 0) {
+        if (w->lw_block_finish( d->body, root, LB_ROOT) <= 0) {
             w->flags.hard = 1;
             return 0;
         }
@@ -1055,13 +1055,13 @@ static int lw_cb_expr(struct LowerSession *w, int teid)
 static int lw_cb_block_stmt(struct LowerSession *w, int tsid, int kind,
                             int parent)
 {
-    return lir::lw_block_stmt(w, tsid, kind, parent);
+    return w->lw_block_stmt( tsid, kind, parent);
 }
 
 static int lw_cb_match_arm(struct LowerSession *w, int arm_tsid, int match_temp,
                            int is_expr, int parent, int ext, int set_matched)
 {
-    return lir::lw_match_arm_block(w, arm_tsid, match_temp, is_expr, parent, ext,
+    return w->lw_match_arm_block( arm_tsid, match_temp, is_expr, parent, ext,
                               set_matched);
 }
 

@@ -446,12 +446,20 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+extern const struct lir_LwStmtRec_vtbl ct_lir_LowerSession_lir_LwStmtRec_vtable;
+
 struct lir_LowerStmt {
     int unused;
 };
-int ct_lir_lw_block_stmt(struct lir_LowerSession *, int, int, int);
-int ct_lir_lw_match_arm_block(struct lir_LowerSession *, int, int, int, int, int, int);
-int ct_lir_lw_block_new(struct lir_LowerSession *, int, int, int, int *);
-int ct_lir_lw_block_finish(struct lir_LowerSession *, int, int, int);
+int ct_lir_LowerSession_lw_block_new(struct lir_LowerSession *, int tsid, int kind, int parent, int * loop);
+int ct_lir_LowerSession_lw_decl_array_vptr(struct lir_LowerSession *, struct tir_ct_tstmt * s, int sid, struct tir_ct_tvar * v, const char * tag);
+int ct_lir_LowerSession_lw_decl_ptr_vptr(struct lir_LowerSession *, struct tir_ct_tstmt * s, int sid, struct tir_ct_tvar * v, const char * tag);
+int ct_lir_LowerSession_lw_is_match_yield(struct lir_LowerSession *, int tsid);
+int ct_lir_LowerSession_lw_match_bind_stmt(struct lir_LowerSession *, const char * type, const char * name, const char * path, int match_temp, const char * conds);
+int ct_lir_LowerSession_lw_stmt_delete(struct lir_LowerSession *, struct tir_ct_tstmt * s, int tsid, int block, int * out);
+int ct_lir_LowerSession_lw_stmt_goto(struct lir_LowerSession *, struct tir_ct_tstmt * s, int tsid, int block, int * out);
+int ct_lir_LowerSession_lw_stmt_jump(struct lir_LowerSession *, struct tir_ct_tstmt * s, int tsid, int block, int * out);
+int ct_lir_LowerSession_lw_match_arm_block(struct lir_LowerSession *, int arm_tsid, int match_temp, int is_expr, int parent, int ext, int set_matched);
+int ct_lir_LowerSession_lw_stmt_match(struct lir_LowerSession *, struct tir_ct_tstmt * s, int tsid, int block, int * out);
 
 #endif
