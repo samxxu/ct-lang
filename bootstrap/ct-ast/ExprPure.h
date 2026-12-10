@@ -134,6 +134,7 @@ struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
+struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ct_ChkPos;
 struct grammar_ct_ChkHost;
@@ -514,16 +515,18 @@ struct cli_Driver;
 struct grammar_ExprPure {
     int unused;
 };
-const char * ct_grammar_bind_conv_key_text(const char *);
-int ct_grammar_arg_count(struct ast_Arena *, int);
-int ct_grammar_slice_range_ahead(struct lex_TokenStream *);
-int ct_grammar_is_range_index(struct ast_Arena *, int);
-int ct_grammar_closure_capture_index(struct symbols_Closure *, const char *);
-void ct_grammar_bind_conv_key(const char *, char *, int);
-int ct_grammar_bind_conv_on(void);
-int ct_grammar_expr_is_builtin_Box_type(struct symbols_Symbols *, const char *);
-int ct_grammar_bplus_space(int);
-int ct_grammar_bplus_id(int);
-const char * ct_grammar_bplus_lit_type_text(const char *, int, int *);
+struct grammar_ct_ExprPureNs {
+};
+int ct_grammar_ct_ExprPureNs_arg_count(struct ast_Arena * a, int first);
+int ct_grammar_ct_ExprPureNs_slice_range_ahead(struct lex_TokenStream * ts);
+int ct_grammar_ct_ExprPureNs_is_range_index(struct ast_Arena * a, int n);
+int ct_grammar_ct_ExprPureNs_closure_capture_index(struct symbols_Closure * c, const char * name);
+const char * ct_grammar_ct_ExprPureNs_bind_conv_key_text(const char * in);
+void ct_grammar_ct_ExprPureNs_bind_conv_key(const char * in, char * out, int cap);
+int ct_grammar_ct_ExprPureNs_bind_conv_on();
+int ct_grammar_ct_ExprPureNs_expr_is_builtin_Box_type(struct symbols_Symbols * sym, const char * type);
+int ct_grammar_ct_ExprPureNs_bplus_space(int c);
+int ct_grammar_ct_ExprPureNs_bplus_id(int c);
+const char * ct_grammar_ct_ExprPureNs_bplus_lit_type_text(const char * s, int n, int * is_zero);
 
 #endif

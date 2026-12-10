@@ -142,6 +142,7 @@ struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
+struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ct_ChkPos;
 struct grammar_ct_ChkHost;
@@ -684,7 +685,7 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprAdt_parse_adt_ctor(void *self) 
     if (nargs != nfields)     {
         return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(tline, tcol), ct_source_ct_scratch_fmt("'%s.%s' takes %d argument%s, but %d given", adts[adt].name, vname, nfields, ((nfields == 1) ? "" : "s"), nargs), ct_grammar_ct_PsUtilNs_path());
     }
-    if (ct_grammar_bind_conv_on())     {
+    if (ct_grammar_ct_ExprPureNs_bind_conv_on())     {
         int cprev = (-1);
         int cur = args;
         k = 0;
@@ -827,7 +828,7 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_Box_member_deref(void *self
     if (((strncmp(p, "struct Box_", 11) != 0) || (strchr(p, '<') != 0)))     {
         return 0;
     }
-    if ((!ct_grammar_expr_is_builtin_Box_type(_self->e->wire.sym, p)))     {
+    if ((!ct_grammar_ct_ExprPureNs_expr_is_builtin_Box_type(_self->e->wire.sym, p)))     {
         return 0;
     }
     in_layer = ct_grammar_ct_PsProbeNs_in_layer_file("Vec.h.ct");

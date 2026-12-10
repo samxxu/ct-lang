@@ -214,6 +214,7 @@ struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
+struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ct_ChkPos;
 struct grammar_ct_ChkHost;
@@ -1042,7 +1043,7 @@ int ct_grammar_Expr_closure_capture_add(struct grammar_Expr *self, int ci, int v
         snprintf(msg, sizeof(msg), "a closure cannot capture the slice '%s' (a view cannot outlive its array)", name);
         return ct_grammar_Expr_closure_capture_error(_self, line, msg);
     }
-    if (ct_grammar_closure_capture_index(c, name) >= 0)     {
+    if (ct_grammar_ct_ExprPureNs_closure_capture_index(c, name) >= 0)     {
         return 0;
     }
     if (c->ncap >= 16)     {
@@ -1218,17 +1219,17 @@ int ct_grammar_Expr_closure_walk_mutate(struct grammar_Expr *self, int ci, int n
         if (nd->kind == N_CLOSURE)         {
             continue;
         }
-        if (((((nd->kind == N_ASSIGN) && (nd->a >= 0)) && ((*ct_ast_Arena_node(_self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_closure_capture_index(c, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).text2) >= 0)))         {
+        if (((((nd->kind == N_ASSIGN) && (nd->a >= 0)) && ((*ct_ast_Arena_node(_self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_ct_ExprPureNs_closure_capture_index(c, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).text2) >= 0)))         {
             ct_Vec_int_release(&todo);
             int _ct_retval61 = ct_grammar_Expr_closure_capture_error(_self, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).line, "a captured variable cannot be reassigned inside a closure");
             return _ct_retval61;
         }
-        if ((((((nd->kind == N_PRE) || (nd->kind == N_POST)) && (nd->a >= 0)) && ((*ct_ast_Arena_node(_self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_closure_capture_index(c, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).text2) >= 0)))         {
+        if ((((((nd->kind == N_PRE) || (nd->kind == N_POST)) && (nd->a >= 0)) && ((*ct_ast_Arena_node(_self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_ct_ExprPureNs_closure_capture_index(c, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).text2) >= 0)))         {
             ct_Vec_int_release(&todo);
             int _ct_retval62 = ct_grammar_Expr_closure_capture_error(_self, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).line, "a captured variable cannot be reassigned inside a closure");
             return _ct_retval62;
         }
-        if (((((nd->kind == N_ADDR) && (nd->a >= 0)) && ((*ct_ast_Arena_node(_self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_closure_capture_index(c, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).text2) >= 0)))         {
+        if (((((nd->kind == N_ADDR) && (nd->a >= 0)) && ((*ct_ast_Arena_node(_self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_ct_ExprPureNs_closure_capture_index(c, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).text2) >= 0)))         {
             ct_Vec_int_release(&todo);
             int _ct_retval63 = ct_grammar_Expr_closure_capture_error(_self, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).line, "the address of a captured variable cannot be taken inside a closure");
             return _ct_retval63;

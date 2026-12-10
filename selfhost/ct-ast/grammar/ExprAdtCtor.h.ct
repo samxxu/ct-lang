@@ -193,7 +193,7 @@ impl ExprAdt for ct_ExprAdtCtor {
            declared `as` conversion runs here as well. `CT_BINDING_CONVERSION=0`
            keeps v1.0's bare expected/got behaviour, so the rollback switch
            covers this site too. */
-        if (bind_conv_on()) {
+        if (ct_ExprPureNs::bind_conv_on()) {
             int cprev = -1;
             int cur = args;
             k = 0;
@@ -303,7 +303,7 @@ impl ExprNew for ct_ExprAdtCtor {
         if (!trimmed) return 0;
         p = trimmed;
         if (strncmp(p, "struct Box_", 11) != 0 || strchr(p, '<') != 0) return 0;
-        if (!expr_is_builtin_Box_type(self->e->wire.sym, p)) return 0;
+        if (!ct_ExprPureNs::expr_is_builtin_Box_type(self->e->wire.sym, p)) return 0;
         /* SH-125 F2: the layer's own bodies belong to the Vec unit, recognized
            by provenance and leaf name rather than a `lib/core/` prefix. */
         in_layer = ct_PsProbeNs::in_layer_file("Vec.h.ct");

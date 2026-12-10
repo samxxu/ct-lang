@@ -211,6 +211,7 @@ struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
+struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ct_ChkPos;
 struct grammar_ct_ChkHost;
@@ -736,7 +737,7 @@ int ct_grammar_Expr_bind_conv_maps_text(struct grammar_Expr *self, const char * 
     if (ret)     {
         (*ret) = "";
     }
-    sk = ct_grammar_bind_conv_key_text(stype);
+    sk = ct_grammar_ct_ExprPureNs_bind_conv_key_text(stype);
     if ((!sk))     {
         return (-1);
     }
@@ -747,7 +748,7 @@ int ct_grammar_Expr_bind_conv_maps_text(struct grammar_Expr *self, const char * 
         if (((!(*_self->tables.maps)[i].is_static) || (!(*_self->tables.maps)[i].type_host)))         {
             continue;
         }
-        hk = ct_grammar_bind_conv_key_text((*_self->tables.maps)[i].host_type);
+        hk = ct_grammar_ct_ExprPureNs_bind_conv_key_text((*_self->tables.maps)[i].host_type);
         if ((!hk))         {
             return (-1);
         }
@@ -805,8 +806,8 @@ int ct_grammar_Expr_bind_conv_binding(struct grammar_Expr *self, const char * st
     const char * dk;
     int i;
     int seen = 0;
-    sk = ct_grammar_bind_conv_key_text(stype);
-    tk = ct_grammar_bind_conv_key_text(target);
+    sk = ct_grammar_ct_ExprPureNs_bind_conv_key_text(stype);
+    tk = ct_grammar_ct_ExprPureNs_bind_conv_key_text(target);
     if (((!sk) || (!tk)))     {
         return (-1);
     }
@@ -814,14 +815,14 @@ int ct_grammar_Expr_bind_conv_binding(struct grammar_Expr *self, const char * st
         if ((!(*_self->tables.maps)[i].is_binding))         {
             continue;
         }
-        hk = ct_grammar_bind_conv_key_text((*_self->tables.maps)[i].host_type);
+        hk = ct_grammar_ct_ExprPureNs_bind_conv_key_text((*_self->tables.maps)[i].host_type);
         if ((!hk))         {
             return (-1);
         }
         if (strcmp(hk, sk) != 0)         {
             continue;
         }
-        dk = ct_grammar_bind_conv_key_text((*_self->tables.maps)[i].bind_dst);
+        dk = ct_grammar_ct_ExprPureNs_bind_conv_key_text((*_self->tables.maps)[i].bind_dst);
         if ((!dk))         {
             return (-1);
         }
@@ -951,7 +952,7 @@ int ct_grammar_Expr_bind_conv_site(struct grammar_Expr *self, int expr, const ch
     int nm;
     int ip = 0;
     int mm;
-    if ((!ct_grammar_bind_conv_on()))     {
+    if ((!ct_grammar_ct_ExprPureNs_bind_conv_on()))     {
         return expr;
     }
     if ((((expr < 0) || (!target)) || (!target[0])))     {
@@ -969,8 +970,8 @@ int ct_grammar_Expr_bind_conv_site(struct grammar_Expr *self, int expr, const ch
     if (strchr(st, '*'))     {
         return expr;
     }
-    sk = ct_grammar_bind_conv_key_text(st);
-    tk = ct_grammar_bind_conv_key_text(target);
+    sk = ct_grammar_ct_ExprPureNs_bind_conv_key_text(st);
+    tk = ct_grammar_ct_ExprPureNs_bind_conv_key_text(target);
     if (((!sk) || (!tk)))     {
         return expr;
     }
@@ -983,7 +984,7 @@ int ct_grammar_Expr_bind_conv_site(struct grammar_Expr *self, int expr, const ch
     }
     mm = ct_grammar_Expr_bind_conv_inherent_text(_self, st, "as", (&ret), (&ptr));
     if (mm >= 0)     {
-        const char * rk = ct_grammar_bind_conv_key_text(ret);
+        const char * rk = ct_grammar_ct_ExprPureNs_bind_conv_key_text(ret);
         if ((!rk))         {
             return expr;
         }

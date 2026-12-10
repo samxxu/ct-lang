@@ -203,12 +203,12 @@ pub int bind_conv_maps_text( const char *stype, const char *method, const char *
     int i, j, seen = 0;
 
     if (ret) *ret = "";
-    sk = bind_conv_key_text(stype);
+    sk = ct_ExprPureNs::bind_conv_key_text(stype);
     if (!sk) return -1;
     for (i = 0; i < *self->tables.nmaps; i++) {
         if ((*self->tables.maps)[i].is_binding) continue;
         if (!(*self->tables.maps)[i].is_static || !(*self->tables.maps)[i].type_host) continue;
-        hk = bind_conv_key_text((*self->tables.maps)[i].host_type);
+        hk = ct_ExprPureNs::bind_conv_key_text((*self->tables.maps)[i].host_type);
         if (!hk) return -1;
         if (strcmp(hk, sk) != 0) continue;
         for (j = 0; j < (*self->tables.maps)[i].nb; j++) {
@@ -244,15 +244,15 @@ pub int bind_conv_binding( const char *stype, const char *target){
     const char *dk;
     int i, seen = 0;
 
-    sk = bind_conv_key_text(stype);
-    tk = bind_conv_key_text(target);
+    sk = ct_ExprPureNs::bind_conv_key_text(stype);
+    tk = ct_ExprPureNs::bind_conv_key_text(target);
     if (!sk || !tk) return -1;
     for (i = 0; i < *self->tables.nmaps; i++) {
         if (!(*self->tables.maps)[i].is_binding) continue;
-        hk = bind_conv_key_text((*self->tables.maps)[i].host_type);
+        hk = ct_ExprPureNs::bind_conv_key_text((*self->tables.maps)[i].host_type);
         if (!hk) return -1;
         if (strcmp(hk, sk) != 0) continue;
-        dk = bind_conv_key_text((*self->tables.maps)[i].bind_dst);
+        dk = ct_ExprPureNs::bind_conv_key_text((*self->tables.maps)[i].bind_dst);
         if (!dk) return -1;
         if (strcmp(dk, tk) != 0) continue;
         seen++;
@@ -345,14 +345,14 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
     int ptr = 0, nm, ip = 0, mm;
 
     /* D-020 §6.3: off means v1.0 -- no implicit conversion at any binding site */
-    if (!bind_conv_on()) return expr;
+    if (!ct_ExprPureNs::bind_conv_on()) return expr;
     if (expr < 0 || !target || !target[0]) return expr;
     if (strcmp(target, "void") == 0) return expr;
     if (strchr(target, '*')) return expr;
     if (self->wire.sup->ps_expr_type_text( expr, &st) != 0 || !st[0]) return expr;
     if (strchr(st, '*')) return expr;
-    sk = bind_conv_key_text(st);
-    tk = bind_conv_key_text(target);
+    sk = ct_ExprPureNs::bind_conv_key_text(st);
+    tk = ct_ExprPureNs::bind_conv_key_text(target);
     if (!sk || !tk) return expr;
     if (strcmp(sk, tk) == 0) return expr;
     struct AliasTable *w11_aliases_168 = self->wire.sym->aliases()->table;
@@ -363,7 +363,7 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
         return expr;
     mm = self->bind_conv_inherent_text( st, "as", &ret, &ptr);
     if (mm >= 0) {
-        const char *rk = bind_conv_key_text(ret);
+        const char *rk = ct_ExprPureNs::bind_conv_key_text(ret);
         if (!rk) return expr;
         if (strcmp(rk, tk) == 0)
             return self->bind_conv_call( expr, st, "as", target, srcpos);

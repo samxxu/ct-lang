@@ -53,6 +53,7 @@ grammar	ct_ExprCoreNs	host
 grammar	ExprBinding	row
 grammar	ExprNewObject	row
 grammar	ExprPure	row
+grammar	ct_ExprPureNs	host
 grammar	ExprRecvMut	row
 grammar	ExprTraitInst	row
 grammar	ExprTry	row

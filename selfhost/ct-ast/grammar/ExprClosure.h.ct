@@ -172,7 +172,7 @@ pub int closure_capture_add( int ci, int vi, int line){
                  "a closure cannot capture the slice '%s' (a view cannot outlive its array)", name);
         return self->closure_capture_error( line, msg);
     }
-    if (closure_capture_index(c, name) >= 0) return 0;
+    if (ct_ExprPureNs::closure_capture_index(c, name) >= 0) return 0;
     if (c->ncap >= 16)
         return self->wire.sup->ps_fail( "a closure takes too many captures (limit 16)");
     if (self->closure_copy( &c->cap_name[c->ncap], name, "a captured name") != 0) return -1;
@@ -298,21 +298,21 @@ pub int closure_walk_mutate( int ci, int n){
         if (nd->kind == N_CLOSURE) continue;
         if (nd->kind == N_ASSIGN && nd->a >= 0
             && (*self->wire.arena->node(nd->a)).kind == N_VAR
-            && closure_capture_index(c, (*self->wire.arena->node(nd->a)).text2) >= 0) {
+            && ct_ExprPureNs::closure_capture_index(c, (*self->wire.arena->node(nd->a)).text2) >= 0) {
             todo.release();
             return self->closure_capture_error( (*self->wire.arena->node(nd->a)).line,
                                          "a captured variable cannot be reassigned inside a closure");
         }
         if ((nd->kind == N_PRE || nd->kind == N_POST) && nd->a >= 0
             && (*self->wire.arena->node(nd->a)).kind == N_VAR
-            && closure_capture_index(c, (*self->wire.arena->node(nd->a)).text2) >= 0) {
+            && ct_ExprPureNs::closure_capture_index(c, (*self->wire.arena->node(nd->a)).text2) >= 0) {
             todo.release();
             return self->closure_capture_error( (*self->wire.arena->node(nd->a)).line,
                                          "a captured variable cannot be reassigned inside a closure");
         }
         if (nd->kind == N_ADDR && nd->a >= 0
             && (*self->wire.arena->node(nd->a)).kind == N_VAR
-            && closure_capture_index(c, (*self->wire.arena->node(nd->a)).text2) >= 0) {
+            && ct_ExprPureNs::closure_capture_index(c, (*self->wire.arena->node(nd->a)).text2) >= 0) {
             todo.release();
             return self->closure_capture_error( (*self->wire.arena->node(nd->a)).line,
                                          "the address of a captured variable cannot be taken inside a closure");

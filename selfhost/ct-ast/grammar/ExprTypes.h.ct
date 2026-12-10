@@ -393,7 +393,7 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
     /* the first item's shape decides the whole list: C forbids mixing a
        positional item with a designator */
     i = 1;
-    while (i < n - 1 && bplus_space(raw[i])) i++;
+    while (i < n - 1 && ct_ExprPureNs::bplus_space(raw[i])) i++;
     designated = (i < n - 1 && raw[i] == '.') ? 1 : 0;
     /* F06 / SEC-17 (O3): a handle owns a private header, so a brace list
        cannot write it -- not by designator (`{ .ptr = buf, .len = 4 }`) and
@@ -405,7 +405,7 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
         || w11_adt_156->struct_at(si)->has_drop_impl) {
         int only_zero = 1;
         for (k = 1; k < n - 1; k++) {
-            if (!bplus_space(raw[k]) && raw[k] != '0') {
+            if (!ct_ExprPureNs::bplus_space(raw[k]) && raw[k] != '0') {
                 only_zero = 0;
                 break;
             }
@@ -445,20 +445,20 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
         if (i < n - 1) i++;            /* skip the comma */
         s0 = item_start;
         e0 = item_end;
-        while (s0 < e0 && bplus_space(raw[s0])) s0++;
-        while (e0 > s0 && bplus_space(raw[e0 - 1])) e0--;
+        while (s0 < e0 && ct_ExprPureNs::bplus_space(raw[s0])) s0++;
+        while (e0 > s0 && ct_ExprPureNs::bplus_space(raw[e0 - 1])) e0--;
         fi = -1;
         vstart = e0;
         if (s0 < e0 && raw[s0] == '.') {
             int fn = 0;
             k = s0 + 1;
-            while (k < e0 && bplus_id(raw[k])) {
+            while (k < e0 && ct_ExprPureNs::bplus_id(raw[k])) {
                 fn++;
                 k++;
             }
             fname = source::ct_InternNs::intern_len(raw + s0 + 1, fn);
             if (!fname) return self->e->wire.sup->ps_fail( "out of memory");
-            while (k < e0 && bplus_space(raw[k])) k++;
+            while (k < e0 && ct_ExprPureNs::bplus_space(raw[k])) k++;
             if (fn > 0 && k < e0 && raw[k] == '=') {
                 k++;
                 struct AdtTable *w11_adt_158 = self->e->wire.sym->adt();
@@ -476,10 +476,10 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
         struct AdtTable *w11_adt_160 = self->e->wire.sym->adt();
         if (fi < 0 || fi >= w11_adt_160->struct_at(si)->nfields) continue;
         if (w11_adt_160->struct_field_at(si, fi)->dims[0]) continue;
-        while (vstart < e0 && bplus_space(raw[vstart])) vstart++;
-        while (e0 > vstart && bplus_space(raw[e0 - 1])) e0--;
+        while (vstart < e0 && ct_ExprPureNs::bplus_space(raw[vstart])) vstart++;
+        while (e0 > vstart && ct_ExprPureNs::bplus_space(raw[e0 - 1])) e0--;
         if (vstart >= e0) continue;
-        actual = bplus_lit_type_text(raw + vstart, e0 - vstart, &is_zero);
+        actual = ct_ExprPureNs::bplus_lit_type_text(raw + vstart, e0 - vstart, &is_zero);
         if (!actual) continue;
         /* the item's own source position, counted from the `{` the caller
            passed in; the diagnostic then names the item, not the brace */

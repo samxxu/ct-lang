@@ -1483,8 +1483,8 @@ impl ExprConvertOps for ct_ExprConvert {
         if (h_expr->wire.sup->ps_expr_type_text( recv, &st) != 0 || !st[0])
             return diag::ct_DiagBanner::sem_error(srcpos,
                 "cannot resolve the source type of this conversion", ct_PsUtilNs::path());
-        sk = bind_conv_key_text(st);
-        tk = bind_conv_key_text(target);
+        sk = ct_ExprPureNs::bind_conv_key_text(st);
+        tk = ct_ExprPureNs::bind_conv_key_text(target);
         if (!sk || !tk) return h_expr->wire.sup->ps_fail( "out of memory");
         if (strcmp(sk, tk) == 0) return recv;
         ret = "";
@@ -1496,7 +1496,7 @@ impl ExprConvertOps for ct_ExprConvert {
             return diag::ct_DiagBanner::sem_error(srcpos,
                 "an 'as' conversion takes no arguments", ct_PsUtilNs::path());
         if (mm >= 0) {
-            const char *rk = bind_conv_key_text(ret);
+            const char *rk = ct_ExprPureNs::bind_conv_key_text(ret);
             if (!rk) return h_expr->wire.sup->ps_fail( "out of memory");
             if (strcmp(rk, tk) != 0)
                 return diag::ct_DiagBanner::sem_error(srcpos, source::ct_scratch_fmt(
@@ -1548,7 +1548,7 @@ impl ExprConvertOps for ct_ExprConvert {
         if (!expect)
             return diag::ct_DiagBanner::sem_error(srcpos,
                 "the strict conversion target is too long", ct_PsUtilNs::path());
-        ek = bind_conv_key_text(expect);
+        ek = ct_ExprPureNs::bind_conv_key_text(expect);
         if (!ek) return h_expr->wire.sup->ps_fail( "out of memory");
         ret = "";
         mm = h_expr->bind_conv_inherent_text( st, "to", &ret, &ptr);
@@ -1559,7 +1559,7 @@ impl ExprConvertOps for ct_ExprConvert {
             return diag::ct_DiagBanner::sem_error(srcpos,
                 "a 'to' conversion takes no arguments", ct_PsUtilNs::path());
         if (mm >= 0) {
-            rk = bind_conv_key_text(ret);
+            rk = ct_ExprPureNs::bind_conv_key_text(ret);
             if (!rk) return h_expr->wire.sup->ps_fail( "out of memory");
             if (strcmp(rk, ek) != 0)
                 return diag::ct_DiagBanner::sem_error(srcpos, source::ct_scratch_fmt(
@@ -1798,7 +1798,7 @@ impl ExprConvertOps for ct_ExprConvert {
             }
             _ => { return args; }
         }
-        if (!bind_conv_on() || call < 0 || args <= 0 || np <= 0) return args;
+        if (!ct_ExprPureNs::bind_conv_on() || call < 0 || args <= 0 || np <= 0) return args;
         ret = "";
         struct FnRegistry *w11_fns_44 = h_expr->wire.sym->fns();
         if (kind == 0) ret = w11_fns_44->fn_at(a)->ret;
@@ -1821,8 +1821,8 @@ impl ExprConvertOps for ct_ExprConvert {
                 && !strchr(at, '*')) {
                 int ip = 0;
                 const char *itr;
-                ak = bind_conv_key_text(at);
-                fk = bind_conv_key_text(ft);
+                ak = ct_ExprPureNs::bind_conv_key_text(at);
+                fk = ct_ExprPureNs::bind_conv_key_text(ft);
                 if (!ak || !fk) return h_expr->wire.sup->ps_fail( "out of memory");
                 struct AliasTable *w11_aliases_74 = h_expr->wire.sym->aliases()->table;
             
@@ -2045,7 +2045,7 @@ impl ExprConvertOps for ct_ExprConvert {
         const char *rt = "";
         int lc = 0, rc = 0;
 
-        if (!bind_conv_on()) return 0;
+        if (!ct_ExprPureNs::bind_conv_on()) return 0;
         if (left >= 0 && h_expr->wire.sup->ps_expr_type_text( left, &lt) == 0 && lt[0]
             && h_expr->bind_conv_struct_like( lt))
             lc = h_expr->bind_conv_any( lt, "as");
@@ -3055,7 +3055,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
         (*h_expr->wire.arena->node(mn)).text3 = qv;
         if (!(*h_expr->wire.arena->node(mn)).text3) return h_expr->wire.sup->ps_fail( "out of memory");
         if (h_expr->slices.call_check->map_arity(source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
-                            mname, arg_count(h_expr->wire.arena, args)
+                            mname, ct_ExprPureNs::arg_count(h_expr->wire.arena, args)
                             + h_expr->slices.closure->closure_arg_count(args)) != 0)
             return -1;
         /* 25.1: the trait segment is explicit, so the signature
@@ -3111,7 +3111,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
         (*h_expr->wire.arena->node(mn)).text3 = qv;
         if (!(*h_expr->wire.arena->node(mn)).text3) return h_expr->wire.sup->ps_fail( "out of memory");
         if (h_expr->slices.call_check->map_arity(source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
-                            qc, arg_count(h_expr->wire.arena, args)
+                            qc, ct_ExprPureNs::arg_count(h_expr->wire.arena, args)
                             + h_expr->slices.closure->closure_arg_count(args)) != 0)
             return -1;
         /* 25.1: the namespace host resolved a unique trait, so its
@@ -3157,7 +3157,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
             return h_expr->wire.sup->ps_fail( "a qualified method call needs a receiver argument");
         /* the receiver stands apart from the trait method's own
            parameters, exactly as in `Trait::ns.method(...)` */
-        got = arg_count(h_expr->wire.arena, args) - 1;
+        got = ct_ExprPureNs::arg_count(h_expr->wire.arena, args) - 1;
         if (h_expr->wire.sup->ps_expr_type_text( args, &rtype) != 0)
             return h_expr->wire.sup->ps_fail( "cannot infer the receiver type of a qualified method call");
         if ((*h_expr->wire.arena->node(args)).kind == N_VAR) {
@@ -3343,7 +3343,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
                 "unsigned long", "long long", "unsigned long long",
                 "_Bool", NULL
             };
-            got = arg_count(h_expr->wire.arena, args);
+            got = ct_ExprPureNs::arg_count(h_expr->wire.arena, args);
             a1 = args;
             a2 = a1 >= 0 ? (*h_expr->wire.arena->node(a1)).next : -1;
             a3 = a2 >= 0 ? (*h_expr->wire.arena->node(a2)).next : -1;
@@ -3601,7 +3601,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
            parameters. The message keeps the name the source wrote. */
         if (fi >= 0) {
             int got, want, tail_ok;
-            got = arg_count(h_expr->wire.arena, args) + h_expr->slices.closure->closure_arg_count(args);
+            got = ct_ExprPureNs::arg_count(h_expr->wire.arena, args) + h_expr->slices.closure->closure_arg_count(args);
             want = w11_fns_55->fn_at(fi)->nparams;
             tail_ok = w11_fns_55->fn_at(fi)->variadic && got > want;
             if (!tail_ok && h_expr->slices.call_check->arity_check(source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
@@ -3629,7 +3629,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
            actual occupies a `(fn, env)` pair, so the index walk is
            skipped when one is present. */
         if (fi >= 0 && args > 0 && h_expr->slices.closure->closure_arg_count(args) == 0
-            && bind_conv_on()) {
+            && ct_ExprPureNs::bind_conv_on()) {
             int pc2 = args, pk3 = 0;
             while (pc2 > 0 && pk3 < w11_fns_55->fn_at(fi)->nparams) {
                 int apos = ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_base + pk3;
@@ -3642,8 +3642,8 @@ impl ExprAtomPathOps for ct_ExprAtom {
                     if (h_expr->wire.sup->ps_expr_type_text( pc2, &at) == 0 && at[0]
                         && h_expr->bind_conv_struct_like( at)
                         && h_expr->bind_conv_any( at, "as")) {
-                        ak = bind_conv_key_text(at);
-                        fk = bind_conv_key_text(w11_fns_55->fn_ptype(fi, pk3));
+                        ak = ct_ExprPureNs::bind_conv_key_text(at);
+                        fk = ct_ExprPureNs::bind_conv_key_text(w11_fns_55->fn_ptype(fi, pk3));
                         if (!ak || !fk) return h_expr->wire.sup->ps_fail( "out of memory");
                         if (strcmp(ak, fk) != 0) {
                             return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(aline2, acol2),
@@ -4244,7 +4244,7 @@ impl ExprPostfixOps for ct_ExprPostfix {
                           && !w11_scope_250->var_at(svi)->is_fnparam;
             }
         }
-        if (s_slice || (s_array && slice_range_ahead(&h_expr->wire.stream))) {
+        if (s_slice || (s_array && ct_ExprPureNs::slice_range_ahead(&h_expr->wire.stream))) {
             int bl = h_expr->wire.stream.line();
             h_expr->wire.sup->ps_note_slice();
             int bc = h_expr->wire.stream.tokstart() - h_expr->wire.stream.lstart() + 1;
@@ -4706,7 +4706,7 @@ impl ExprCallOps for ct_ExprPostfix {
                 h_expr->wire.sup->ps_note_slice();
                 args = h_expr->parse_args();
                 if (args < 0) return -1;
-                if (arg_count(h_expr->wire.arena, args) != 1)
+                if (ct_ExprPureNs::arg_count(h_expr->wire.arena, args) != 1)
                     return h_expr->wire.sup->ps_fail( "slice get() takes exactly one index");
                 m = h_expr->wire.sup->ps_new_node( N_SLICE_GET);
                 if (m < 0) return -1;
@@ -4905,7 +4905,7 @@ impl ExprCallOps for ct_ExprPostfix {
                 if (mi < h_expr->wire.sym->adt()->traits[t].nm
                     && !h_expr->wire.sym->adt()->traits[t].is_static
                     && h_expr->wire.sym->adt()->traits[t].m[mi].variadic) {
-                    int vgot = arg_count(h_expr->wire.arena, args)
+                    int vgot = ct_ExprPureNs::arg_count(h_expr->wire.arena, args)
                                + h_expr->slices.closure->closure_arg_count(args);
                     if (vgot > h_expr->wire.sym->adt()->traits[t].m[mi].nparams) {
                         if (self->scan->vararg_closure_tail(args,
@@ -4919,7 +4919,7 @@ impl ExprCallOps for ct_ExprPostfix {
                    surplus is only legal when the recipe forwards it */
                 if (mi < h_expr->wire.sym->adt()->traits[t].nm
                     && h_expr->slices.call_check->map_arity(source::ct_PosNs::new(mline, mcol), (*h_expr->wire.arena->node(m)).text,
-                                       fname, arg_count(h_expr->wire.arena, args)
+                                       fname, ct_ExprPureNs::arg_count(h_expr->wire.arena, args)
                                              + h_expr->slices.closure->closure_arg_count(args)) != 0)
                     return -1;
                 /* SH-65/SH-67: refuse a closure on a struct/trait method
@@ -5021,7 +5021,7 @@ impl ExprCallOps for ct_ExprPostfix {
                     "trait '%s' has no method '%s'",
                     ct_ExprCoreNs::expr_type_spelling(h_expr->slices.type_parse)->in_generic_bound, fname),
                 ct_PsUtilNs::path());
-        bgot = arg_count(h_expr->wire.arena, args) + h_expr->slices.closure->closure_arg_count(args);
+        bgot = ct_ExprPureNs::arg_count(h_expr->wire.arena, args) + h_expr->slices.closure->closure_arg_count(args);
         /* LANG-32 S3 / D-035 D3.5: a bounded trait method
            follows the dynamic-trait rule (`self` is also
            the receiver here). */
@@ -5157,7 +5157,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                            announced once per callee. A non-variadic
                            method keeps its exact warning. */
                         {
-                            int got = arg_count(h_expr->wire.arena, args)
+                            int got = ct_ExprPureNs::arg_count(h_expr->wire.arena, args)
                                       + h_expr->slices.closure->closure_arg_count(args);
                                       struct ImportAliasTable *w11_imports_104 = h_expr->wire.sym->imports();
                             if (w11_imports_104->meth_variadic(ibase, fname)
@@ -5419,7 +5419,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                    one non-`mut` candidate keeps the call
                    quiet (the emitter may pick it). */
                 int mut_any = 0, mut_plain = 0;
-                int got2 = arg_count(h_expr->wire.arena, args)
+                int got2 = ct_ExprPureNs::arg_count(h_expr->wire.arena, args)
                            + h_expr->slices.closure->closure_arg_count(args);
                 const char *rk;
                 const char *tk;
@@ -6861,7 +6861,7 @@ impl ExprPostfixParseOps for Expr {
             self->wire.sup->ps_lex_next();
             e = self->parse_unary();
             if (e < 0) return -1;
-            if (is_range_index(self->wire.arena, e))
+            if (ct_ExprPureNs::is_range_index(self->wire.arena, e))
                 return self->wire.sup->ps_fail( "the range index '$' is not a variable");
             /* PH-53 L53-6. */
             if (self->slices.optional->opt_lvalue_check(e, source::ct_PosNs::new((*self->wire.arena->node(e)).line, (*self->wire.arena->node(e)).num)) != 0)
@@ -6895,7 +6895,7 @@ impl ExprPostfixParseOps for Expr {
             e = self->parse_unary();
             ct_ExprCoreNs::expr_call_site(self->slices.call_check)->fnval_ok = save;
             if (e < 0) return -1;
-            if (is_range_index(self->wire.arena, e))
+            if (ct_ExprPureNs::is_range_index(self->wire.arena, e))
                 return self->wire.sup->ps_fail( "the range index '$' is not a variable");
             /* PH-53 L53-6. */
             if (self->slices.optional->opt_lvalue_check(e, source::ct_PosNs::new((*self->wire.arena->node(e)).line, (*self->wire.arena->node(e)).num)) != 0)
@@ -7095,7 +7095,7 @@ impl ExprPostfixParseOps for Expr {
         }
         if (self->wire.stream.peek() == T_PUNCT && (self->wire.stream.tok_is("++") || self->wire.stream.tok_is("--"))) {
             int k;
-            if (is_range_index(self->wire.arena, n))
+            if (ct_ExprPureNs::is_range_index(self->wire.arena, n))
                 return self->wire.sup->ps_fail( "the range index '$' is not a variable");
             /* PH-53 L53-6. */
             if (self->slices.optional->opt_lvalue_check(n, source::ct_PosNs::new((*self->wire.arena->node(n)).line, (*self->wire.arena->node(n)).num)) != 0)
@@ -7684,7 +7684,7 @@ impl ExprQualArgsOps for Expr {
         for (spi = (*self->wire.arena->node(smi)).a; spi > 0;
              spi = (*self->wire.arena->node(spi)).next)
             swant++;
-        sgot = arg_count(self->wire.arena, args)
+        sgot = ct_ExprPureNs::arg_count(self->wire.arena, args)
                + self->slices.closure->closure_arg_count(args);
         imports = self->wire.sym->imports();
         if (imports->meth_variadic(ibase, sm) && sgot > swant) {
@@ -7694,7 +7694,7 @@ impl ExprQualArgsOps for Expr {
             self->slices.scan->vararg_warn(sm);
         }
         if (self->slices.call_check->map_arity(source::ct_PosNs::new(id_line, id_col), ibase, sm,
-                            arg_count(self->wire.arena, args)
+                            ct_ExprPureNs::arg_count(self->wire.arena, args)
                             + self->slices.closure->closure_arg_count(args)) != 0)
             return -1;
         mn = self->wire.sup->ps_new_node( N_MCALL);
