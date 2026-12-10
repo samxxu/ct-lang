@@ -812,6 +812,15 @@ section_r6types() {
         python3 tools/type_cap_report.py --root . --check
 }
 
+section_ref3c() {
+    echo "== REF-3c O7.0: free/type merged report (D-067 B1/B10) =="
+    # O7.0 exit is "nine items have a conclusion, free/type numbers agree".
+    # One tool reads the three existing axes; this fixture keeps a batch from
+    # quoting 1,425 without the type-level and cap numbers (or vice versa).
+    run "merged free/type/cap report" \
+        python3 test/ref1/check_ref3c_report.py
+}
+
 section_r6revdep() {
     echo "== R6-revdep: lir/tir must not import grammar (slot-text sink) =="
     # The trait-slot / overload text helpers are a symbol-table concern, so
@@ -887,6 +896,7 @@ run_section() {
         R6-4a) section_r64a ;;
         R6-types) section_r6types ;;
         R6-revdep) section_r6revdep ;;
+        REF-3C) section_ref3c ;;
         R6-2c) section_r62c ;;
         R6-2d) section_r62d ;;
         R2-W9) section_ref2w9 ;;
@@ -929,6 +939,7 @@ run_section() {
             section_r64a
             section_r6types
             section_r6revdep
+            section_ref3c
             section_r62c
             section_r62d
             section_ref2w9
@@ -937,7 +948,7 @@ run_section() {
             section_ref2w12
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-cycle|R6-tree|R6-fn|R6-DOD|R6-4a|R6-types|R6-revdep|R6-2c|R6-2d|R2-W9|R2-W11|R2-W12]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-cycle|R6-tree|R6-fn|R6-DOD|R6-4a|R6-types|R6-revdep|REF-3C|R6-2c|R6-2d|R2-W9|R2-W11|R2-W12]\n' "$0" >&2
             exit 2
             ;;
     esac
