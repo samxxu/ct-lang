@@ -14,6 +14,7 @@
 | baseline/豁免 | [D-062](../decisions/D-062.md)：unit+规则计数；REV 批 90 天豁免 |
 | 规则升级 | [D-063](../decisions/D-063.md)：2 phase、FP<5% 才升 H |
 | 门禁执行 | [D-065](../decisions/D-065.md)：挂 G1，全量 facts + diff，H 阻断/W 报告 |
+| 实施顺序 | [D-066](../decisions/D-066.md)：S0 spike → S1 facts → H → W → R → G1 |
 | 当前基线 | 79 行为类型 / 0 type-level 债；1425 legacy 自由函数；147 `g_*`；793 malloc/free；309 goto；105 switch |
 
 ## 1 为什么现有门禁不够
