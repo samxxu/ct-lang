@@ -156,7 +156,7 @@ impl ct_LwEntryNs2 {
 impl ct_LwEntryNs2 {
     pub static int ct_lower_entry_verifier_errors(void)
 {
-    return tir::ct_verifier_errors();
+    return tir::Verifier::error_count();
 }
 }
 

@@ -3226,7 +3226,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_build(void *s
     if (_self->__tir_tbuilderops_vptr->fault(_self) != 0)     {
         return 1;
     }
-    if (ct_tir_ct_verifier_run(m, u, (&mark)) != 0)     {
+    if (ct_tir_Verifier_run(m, u, (&mark)) != 0)     {
         return 1;
     }
     t1 = clock();

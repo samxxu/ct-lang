@@ -70,6 +70,7 @@ symbols	StructTmpl	row	21	1
 symbols	TypeTable	row	6	10
 tir	TBuilder	host	6	14
 tir	TGraph	row	6	6
+tir	Verifier	row	2	9
 tir	TModule	row	6	1
 tir	ct_TbState	session	14	9
 tir	ct_TypeBuilder	value	1	15

@@ -461,9 +461,16 @@ struct cli_Command;
 struct cli_Driver;
 struct tir_Verifier {
     int errors;
+    int quiet;
 };
-void ct_tir_ct_verifier_set_quiet(int);
-int ct_tir_ct_verifier_errors(void);
-int ct_tir_ct_verifier_run(struct tir_TModule *, int, struct tir_ct_tmark *);
+void ct_tir_Verifier_set_quiet(int quiet);
+int ct_tir_Verifier_error_count();
+void ct_tir_Verifier_fail(struct tir_Verifier *, struct tir_TModule * m, int file, struct source_Pos srcpos, const char * code, const char * msg);
+int ct_tir_Verifier_decl_kind(struct tir_Verifier *, struct tir_TModule * m, int decl);
+int ct_tir_Verifier_check_types(struct tir_Verifier *, struct tir_TModule * m, struct tir_ct_tmark * mark);
+int ct_tir_Verifier_check_value_class(struct tir_Verifier *, struct tir_TModule * m, struct tir_ct_tmark * mark);
+int ct_tir_Verifier_check_targets(struct tir_Verifier *, struct tir_TModule * m, struct tir_ct_tmark * mark);
+int ct_tir_Verifier_check_instances(struct tir_Verifier *, struct tir_TModule * m, struct tir_ct_tmark * mark);
+int ct_tir_Verifier_run(struct tir_TModule * m, int unit, struct tir_ct_tmark * mark);
 
 #endif

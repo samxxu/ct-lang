@@ -550,6 +550,6 @@ int ct_lir_ct_LwEntryNs2_ct_lower_entry_tir_shadow_unit(void * up, int mod_unit,
 
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:157 */
 int ct_lir_ct_LwEntryNs2_ct_lower_entry_verifier_errors() {
-    return ct_tir_ct_verifier_errors();
+    return ct_tir_Verifier_error_count();
 }
 

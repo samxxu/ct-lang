@@ -61,6 +61,7 @@ import tir::TModuleTypes::ct_tadtfield as ct_tadtfield;
 import tir::TModuleTypes::ct_tcleanup as ct_tcleanup;
 import tir::TModuleTypes::TModule as TModule;
 import tir::TBuilder;
+import tir::Verifier;
 import lir::LModule;
 import lir::LowerSession;
 import symbols::Symbols;
@@ -903,9 +904,9 @@ impl ct_LwHostNs2 {
            finding the AST path would not print. */
         int quiet = ct_LwHostNs1::ct_lir_quiet_fallback();
         int trc;
-        tir::ct_verifier_set_quiet(quiet);
+        tir::Verifier::set_quiet(quiet);
         trc = tir::ct_tir_build_program(prog, path, base, ns, is_hdr, is_map, (void *)sym);
-        tir::ct_verifier_set_quiet(0);
+        tir::Verifier::set_quiet(0);
         if (trc != 0) return quiet ? 2 : 1;
     }
     unit = tir::ct_TmodLinks::tmod_pools(m)->nunits;

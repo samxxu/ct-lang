@@ -2488,7 +2488,7 @@ impl TBuilderOps for TBuilder {
             return 1;
         }
         if (self->fault() != 0) return 1;
-        if (tir::ct_verifier_run(m, u, &mark) != 0) return 1;
+        if (tir::Verifier::run(m, u, &mark) != 0) return 1;
         t1 = clock();
         ct_TmodLinks::tmod_report(m, base, ((double)(t1 - t0)) * 1000.0 / (double)CLOCKS_PER_SEC);
         return 0;

@@ -16,6 +16,7 @@
 #include "TModule.h"
 #include "TModuleTypes.h"
 #include "TBuilder.h"
+#include "Verifier.h"
 #include "LModule.h"
 #include "LowerSession.h"
 #include "Symbols.h"
