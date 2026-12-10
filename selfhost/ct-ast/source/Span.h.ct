@@ -16,25 +16,33 @@ pub struct Span {
     struct Pos end;
 }
 
-pub struct Span span_new(struct Pos start, struct Pos end)
-{
-    struct Span s;
-    s.start = start;
-    s.end = end;
-    return s;
+/* REF-3c O7.6: the value type stays a `row` record (REF-3b §6), so the
+   constructors/readers live on a 0-field static namespace; the record itself
+   gains no method. */
+pub struct ct_SpanNs {
 }
 
-pub int span_eq(struct Span a, struct Span b)
-{
-    return source::ct_PosNs::eq(a.start, b.start)
-        && source::ct_PosNs::eq(a.end, b.end);
-}
+impl ct_SpanNs {
+    pub static struct Span new(struct Pos start, struct Pos end)
+    {
+        struct Span s;
+        s.start = start;
+        s.end = end;
+        return s;
+    }
 
-/* The columns covered by a same-line span; 0 when the span crosses a line
-   boundary or is empty (callers that need a byte count use the offsets). */
-pub int span_cols(struct Span s)
-{
-    if (s.start.line != s.end.line) return 0;
-    if (s.end.col <= s.start.col) return 0;
-    return s.end.col - s.start.col;
+    pub static int eq(struct Span a, struct Span b)
+    {
+        return source::ct_PosNs::eq(a.start, b.start)
+            && source::ct_PosNs::eq(a.end, b.end);
+    }
+
+    /* The columns covered by a same-line span; 0 when the span crosses a line
+       boundary or is empty (callers that need a byte count use the offsets). */
+    pub static int cols(struct Span s)
+    {
+        if (s.start.line != s.end.line) return 0;
+        if (s.end.col <= s.start.col) return 0;
+        return s.end.col - s.start.col;
+    }
 }

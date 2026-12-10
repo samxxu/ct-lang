@@ -39,11 +39,11 @@ static int one(void)
     source::source_file_pos(fa, 4, &p);
     if (!source::ct_PosNs::eq(p, source::ct_PosNs::new(2, 2))) bad++;
     source::source_file_span(fa, 1, 5, &s);
-    if (!source::span_eq(s,
-            source::span_new(source::ct_PosNs::new(1, 2),
+    if (!source::ct_SpanNs::eq(s,
+            source::ct_SpanNs::new(source::ct_PosNs::new(1, 2),
                                     source::ct_PosNs::new(2, 3)))) bad++;
-    if (source::span_cols(
-            source::span_new(source::ct_PosNs::new(1, 2),
+    if (source::ct_SpanNs::cols(
+            source::ct_SpanNs::new(source::ct_PosNs::new(1, 2),
                                     source::ct_PosNs::new(1, 5))) != 3) bad++;
     sl = source::source_file_slice(fa, 3, 5, &n);
     if (n != 2 || sl[0] != 'c' || sl[1] != 'd') bad++;
@@ -80,8 +80,8 @@ static int two(void)
     source::source_file_pos(fc, 5, &p);
     if (!source::ct_PosNs::eq(p, source::ct_PosNs::new(2, 3))) bad++;
     source::source_file_span(fc, 0, 5, &s);
-    if (!source::span_eq(s,
-            source::span_new(source::ct_PosNs::new(1, 1),
+    if (!source::ct_SpanNs::eq(s,
+            source::ct_SpanNs::new(source::ct_PosNs::new(1, 1),
                                     source::ct_PosNs::new(2, 3)))) bad++;
     /* An offset past the end clamps to the same one-past position. */
     source::line_index_pos(&ic, 99, &p);

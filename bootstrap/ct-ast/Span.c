@@ -77,6 +77,7 @@ struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
 struct source_Span;
+struct source_ct_SpanNs;
 struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
@@ -471,23 +472,24 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-struct source_Span ct_source_span_new(struct source_Pos, struct source_Pos);
-int ct_source_span_eq(struct source_Span, struct source_Span);
-int ct_source_span_cols(struct source_Span);
-
-/* selfhost/ct-ast/source/Span.h.ct:19 */
-struct source_Span ct_source_span_new(struct source_Pos start, struct source_Pos end) {
+struct source_Span ct_source_ct_SpanNs_new(struct source_Pos start, struct source_Pos end);
+int ct_source_ct_SpanNs_eq(struct source_Span a, struct source_Span b);
+int ct_source_ct_SpanNs_cols(struct source_Span s);
+/* selfhost/ct-ast/source/Span.h.ct:26 */
+struct source_Span ct_source_ct_SpanNs_new(struct source_Pos start, struct source_Pos end) {
     struct source_Span s;
     s.start = start;
     s.end = end;
     return s;
 }
-/* selfhost/ct-ast/source/Span.h.ct:27 */
-int ct_source_span_eq(struct source_Span a, struct source_Span b) {
+
+/* selfhost/ct-ast/source/Span.h.ct:34 */
+int ct_source_ct_SpanNs_eq(struct source_Span a, struct source_Span b) {
     return (ct_source_ct_PosNs_eq(a.start, b.start) && ct_source_ct_PosNs_eq(a.end, b.end));
 }
-/* selfhost/ct-ast/source/Span.h.ct:35 */
-int ct_source_span_cols(struct source_Span s) {
+
+/* selfhost/ct-ast/source/Span.h.ct:42 */
+int ct_source_ct_SpanNs_cols(struct source_Span s) {
     if (s.start.line != s.end.line)     {
         return 0;
     }
@@ -496,3 +498,4 @@ int ct_source_span_cols(struct source_Span s) {
     }
     return (s.end.col - s.start.col);
 }
+

@@ -68,7 +68,7 @@ pub void source_file_span(struct SourceFile *f, int start, int end, struct Span 
 {
     if (!out) return;
     if (!f) {
-        *out = source::span_new(source::ct_PosNs::new(1, 1),
+        *out = source::ct_SpanNs::new(source::ct_PosNs::new(1, 1),
                                        source::ct_PosNs::new(1, 1));
         return;
     }

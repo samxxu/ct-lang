@@ -81,6 +81,7 @@ struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
 struct source_Span;
+struct source_ct_SpanNs;
 struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
@@ -478,8 +479,10 @@ struct source_Span {
     struct source_Pos start;
     struct source_Pos end;
 };
-struct source_Span ct_source_span_new(struct source_Pos, struct source_Pos);
-int ct_source_span_eq(struct source_Span, struct source_Span);
-int ct_source_span_cols(struct source_Span);
+struct source_ct_SpanNs {
+};
+struct source_Span ct_source_ct_SpanNs_new(struct source_Pos start, struct source_Pos end);
+int ct_source_ct_SpanNs_eq(struct source_Span a, struct source_Span b);
+int ct_source_ct_SpanNs_cols(struct source_Span s);
 
 #endif
