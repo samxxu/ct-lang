@@ -349,21 +349,36 @@ def check(root):
 
         for fn, owner in scope["owner"].items():
             hits = defs.get(fn, [])
-            if len(hits) != 1:
-                where = ", ".join(u for u, _ in hits) or "none"
-                errs.append("%s: %s must have exactly one definition, found %d (%s)"
-                            % (key, fn, len(hits), where))
+            if not hits:
+                errs.append("%s: %s must have exactly one definition, found 0 "
+                            "(none)" % (key, fn))
                 continue
-            unit, rec = hits[0]
-            if unit != owner:
+            # REF-3c O7.2: a unit function may be a method now, and a
+            # forwarder companion may carry the same name on another type
+            # (that is the explicit-session spelling).  The placement rule is
+            # "the owner unit defines it, and there is no second *free*
+            # definition elsewhere".
+            free_hits = [(u, r) for u, r in hits if r.get("kind") == "free"]
+            if len(free_hits) > 1:
+                where = ", ".join(u for u, _ in free_hits)
+                errs.append("%s: %s must have exactly one definition, found %d (%s)"
+                            % (key, fn, len(free_hits), where))
+                continue
+            units = {u for u, _ in hits}
+            if owner not in units:
                 errs.append("%s: %s is defined in %s, expected %s"
-                            % (key, fn, unit, owner))
+                            % (key, fn, ", ".join(sorted(units)) or "none", owner))
+                continue
+            unit, rec = next((u, r) for u, r in hits if u == owner)
             # Exported means a `pub` prototype reaches the generated header;
             # the definition itself stays plain (the B1 free-function style).
             line = texts[unit].splitlines()[rec["hdr_line"] - 1]
             proto = re.search(
                 r"(?m)^pub\s+[^;\n]*\b%s\s*\(" % re.escape(fn), texts[unit])
-            if not proto and not line.lstrip().startswith(("pub ", "static ")):
+            if (not proto and not line.lstrip().startswith(("pub ", "static "))
+                    and not re.search(
+                        r"(?ms)^pub trait\s+\w+\s*\{.*?\b%s\s*\("
+                        % re.escape(fn), texts[unit])):
                 errs.append("%s: %s has no `pub` prototype in %s"
                             % (key, fn, unit))
 

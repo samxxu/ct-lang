@@ -50,6 +50,7 @@ import symbols::Symbols::GenericInst as GenericInst;
 import symbols::Symbols::StructInst as StructInst;
 import symbols::Symbols::StructTmpl as StructTmpl;
 import semantics::TypeCheck;
+import semantics::TypeInfer;
 import tir::TModule;
 import tir::TModuleTypes::ct_tunit as ct_tunit;
 import tir::TModuleTypes::ct_tdecl as ct_tdecl;
@@ -643,7 +644,7 @@ impl TypeBuilderOps for ct_TypeBuilder {
            symbol tables (members of a known struct, calls, casts, ...). Locals
            are already popped, so those fall through to the walker below. */
         s = "";
-        if (semantics::tc_expr_type_text(ty, n, &s) == 0 && s && s[0])
+        if (semantics::ct_TypeInferQuery::tc_expr_type_text(ty, n, &s) == 0 && s && s[0])
             return tmod_type(st->m, s, st->in_template);
 
         switch (k) {
@@ -740,7 +741,7 @@ impl TypeBuilderOps for ct_TypeBuilder {
                     const char *mr;
                     base = (*ar->node(n)).text;
                     if (strncmp(base, "struct ", 7) == 0) base += 7;
-                    mr = semantics::tc_inst_method_ret_text(ty, base, (*ar->node(n)).text2);
+                    mr = semantics::ct_TypeInferIface::tc_inst_method_ret_text(ty, base, (*ar->node(n)).text2);
                     if (mr && mr[0]) return tmod_type(st->m, mr, st->in_template);
                 }
                 return hint > 0 ? hint : tmod_type(st->m, "void", 0);

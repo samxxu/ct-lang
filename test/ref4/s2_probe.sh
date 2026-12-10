@@ -133,24 +133,31 @@ fi
 
 # ---------------------------------------------------------------- V3 --------
 seed="$root/bootstrap/ct-ast"
-if grep -q 'ct_semantics_tc_is_iface_type' "$seed/TypeCheck.h" 2>/dev/null; then
-    ok "V3 TypeCheck.h publishes tc_is_iface_type"
+# REF-3c O7.2 moved the 11 inference entry points onto the `ct_TypeInfer*`
+# companions.  The narrow TypeCheck.h.ct facade they used to ride is gone
+# (a declaration without a definition would dangle), so V3 now asserts the
+# landed arrangement: TypeCheck.h publishes no inference symbol, TypeInfer.h
+# publishes the companion methods, and the one consumer that calls them
+# imports the TypeInfer unit.
+if ! grep -q 'ct_semantics_tc_is_iface_type\b' "$seed/TypeCheck.h" 2>/dev/null; then
+    ok "V3 TypeCheck.h does not publish the removed inference facade"
 else
-    bad "V3 TypeCheck.h misses tc_is_iface_type"
+    bad "V3 TypeCheck.h still publishes the removed inference facade"
 fi
-if grep -q 'tc_is_iface_type' "$seed/TypeInfer.h" 2>/dev/null; then
-    bad "V3 TypeInfer.h must not publish the facade symbol"
+if grep -q 'ct_semantics_ct_TypeInferIface_tc_is_iface_type' "$seed/TypeInfer.h" 2>/dev/null \
+   && ! grep -qE 'ct_semantics_tc_is_iface_type\b' "$seed/TypeInfer.h" 2>/dev/null; then
+    ok "V3 TypeInfer.h publishes the companion method, not the bare free symbol"
 else
-    ok "V3 TypeInfer.h does not publish the facade symbol"
+    bad "V3 TypeInfer.h companion method shape changed"
 fi
 if grep -q 'import semantics::TypeCheck' "$root/selfhost/ct-ast/tir/TBuilder.h.ct" \
-   && ! grep -q 'import semantics::TypeInfer' "$root/selfhost/ct-ast/tir/TBuilder.h.ct"; then
-    ok "V3 TBuilder imports TypeCheck only: the facade declaration is its prototype"
+   && grep -q 'import semantics::TypeInfer' "$root/selfhost/ct-ast/tir/TBuilder.h.ct"; then
+    ok "V3 TBuilder imports TypeCheck + TypeInfer (the companions are cross-unit)"
 else
     bad "V3 TBuilder import set changed"
 fi
-if [ "$(sed -n '53,68p' "$root/selfhost/ct-ast/semantics/TypeCheck.h.ct" | grep -c '^pub ')" -eq 16 ]; then
-    ok "V3 TypeCheck.h.ct still carries the 16 facade declarations"
+if [ "$(grep -cE '^pub int  ?tc_(type_has_array_init|needs_init|init_item_text|rewrite_init_text|rewrite_init_names)\(' "$root/selfhost/ct-ast/semantics/TypeCheck.h.ct")" -eq 5 ]; then
+    ok "V3 TypeCheck.h.ct keeps the 5 remaining rewrite facade declarations"
 else
     bad "V3 TypeCheck.h.ct facade count changed"
 fi

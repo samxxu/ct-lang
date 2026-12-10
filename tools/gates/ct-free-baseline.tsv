@@ -1,7 +1,7 @@
 # SH-137 free-function ratchet (REF-3 O0-b section 6).
 # One row per unit with untagged free functions: path<TAB>count.
 # Regenerate: python3 tools/gates/free_fn_check.py --write-baseline
-# baseline: 0d95ec908
+# baseline: 6a9b6320a
 selfhost/ct-ast/ast/CallTemps.h.ct	7
 selfhost/ct-ast/ast/NodeRef.h.ct	3
 selfhost/ct-ast/ast/StrPool.h.ct	5
@@ -79,7 +79,6 @@ selfhost/ct-ast/semantics/DiagApi.h.ct	14
 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	104
 selfhost/ct-ast/semantics/TraitSlot.h.ct	8
 selfhost/ct-ast/semantics/TypeCheck.h.ct	5
-selfhost/ct-ast/semantics/TypeInfer.h.ct	33
 selfhost/ct-ast/semantics/TypeInitRewrite.h.ct	6
 selfhost/ct-ast/source/Intern.h.ct	6
 selfhost/ct-ast/source/LineIndex.h.ct	6

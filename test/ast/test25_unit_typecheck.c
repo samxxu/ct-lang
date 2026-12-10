@@ -14,6 +14,10 @@
  * `type_key_text`, which is already `pub` and is here as the spelling oracle
  * the whole type layer compares with.
  *
+ * REF-3c O7.2: `tc_expr_num` / `tc_expr_fnum` are `ct_TypeInferNode` static
+ * methods now, so the direct-call symbols carry the companion prefix
+ * (`ct_semantics_ct_TypeInferNode_*`); the parameters are unchanged.
+ *
  * Run directly (from the repo root, after a ct-ast build):
  *   cc -Wall -Wextra -std=c99 -I <generated-src> test/ast/test25_unit_typecheck.c \
  *      the generated-src objects ... (minus TypeCheck.c and main.c)
@@ -80,37 +84,37 @@ int main(void)
     memset(&tc, 0, sizeof tc);
     tc.arena = &arena;
 
-    /* ---- ct_tc_expr_num: the normalised suffix picks the C type ---- */
+    /* ---- ct_semantics_ct_TypeInferNode_tc_expr_num: the normalised suffix picks the C type ---- */
     nodes[0].text = "";
-    ct_tc_expr_num(&tc, 0, out, sizeof out);
-    eq_str("ct_tc_expr_num no suffix", out, "int");
+    ct_semantics_ct_TypeInferNode_tc_expr_num(&tc, 0, out, sizeof out);
+    eq_str("ct_semantics_ct_TypeInferNode_tc_expr_num no suffix", out, "int");
     nodes[1].text = "U";
-    ct_tc_expr_num(&tc, 1, out, sizeof out);
-    eq_str("ct_tc_expr_num U", out, "unsigned");
+    ct_semantics_ct_TypeInferNode_tc_expr_num(&tc, 1, out, sizeof out);
+    eq_str("ct_semantics_ct_TypeInferNode_tc_expr_num U", out, "unsigned");
     nodes[2].text = "L";
-    ct_tc_expr_num(&tc, 2, out, sizeof out);
-    eq_str("ct_tc_expr_num L", out, "long");
+    ct_semantics_ct_TypeInferNode_tc_expr_num(&tc, 2, out, sizeof out);
+    eq_str("ct_semantics_ct_TypeInferNode_tc_expr_num L", out, "long");
     nodes[3].text = "UL";
-    ct_tc_expr_num(&tc, 3, out, sizeof out);
-    eq_str("ct_tc_expr_num UL", out, "unsigned long");
+    ct_semantics_ct_TypeInferNode_tc_expr_num(&tc, 3, out, sizeof out);
+    eq_str("ct_semantics_ct_TypeInferNode_tc_expr_num UL", out, "unsigned long");
     nodes[4].text = "LL";
-    ct_tc_expr_num(&tc, 4, out, sizeof out);
-    eq_str("ct_tc_expr_num LL", out, "long long");
+    ct_semantics_ct_TypeInferNode_tc_expr_num(&tc, 4, out, sizeof out);
+    eq_str("ct_semantics_ct_TypeInferNode_tc_expr_num LL", out, "long long");
     nodes[5].text = "ULL";
-    ct_tc_expr_num(&tc, 5, out, sizeof out);
-    eq_str("ct_tc_expr_num ULL", out, "unsigned long long");
+    ct_semantics_ct_TypeInferNode_tc_expr_num(&tc, 5, out, sizeof out);
+    eq_str("ct_semantics_ct_TypeInferNode_tc_expr_num ULL", out, "unsigned long long");
     /* the buffer is bounded: a cap that cannot hold "unsigned long" refuses */
-    eq_int("ct_tc_expr_num cap", ct_tc_expr_num(&tc, 3, out, 4), -1);
+    eq_int("ct_semantics_ct_TypeInferNode_tc_expr_num cap", ct_semantics_ct_TypeInferNode_tc_expr_num(&tc, 3, out, 4), -1);
 
     /* ---- tc_expr_fnum: the literal's suffix picks the float type ---- */
     nodes[0].text = "1.5";
-    ct_tc_expr_fnum(&tc, 0, out, sizeof out);
+    ct_semantics_ct_TypeInferNode_tc_expr_fnum(&tc, 0, out, sizeof out);
     eq_str("tc_expr_fnum plain", out, "double");
     nodes[1].text = "1.5f";
-    ct_tc_expr_fnum(&tc, 1, out, sizeof out);
+    ct_semantics_ct_TypeInferNode_tc_expr_fnum(&tc, 1, out, sizeof out);
     eq_str("tc_expr_fnum f", out, "float");
     nodes[2].text = "1.5L";
-    ct_tc_expr_fnum(&tc, 2, out, sizeof out);
+    ct_semantics_ct_TypeInferNode_tc_expr_fnum(&tc, 2, out, sizeof out);
     eq_str("tc_expr_fnum L", out, "long double");
 
     /* ---- type_key_text: one canonical spelling for the type-host lookup ---- */

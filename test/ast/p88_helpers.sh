@@ -85,7 +85,9 @@ def match_brace(s, i):
     raise SystemExit("unbalanced braces")
 
 def body_of(src, fn):
-    m = re.search(r"^\s*(?:pub\s+|static\s+)?(?:int\s+|const char \*)" + fn + r"\([^;\n]*\)\n\s*\{", src, re.M)
+    # REF-3c O7.2: the inference helpers are `pub static` methods (or trait
+# methods) now; the shape assertions below are unchanged.
+    m = re.search(r"^\s*(?:(?:pub|static)\s+)*(?:int\s+|const char \*)" + fn + r"\([^;\n]*\)\n\s*\{", src, re.M)
     if not m:
         return None
     j = src.index("{", m.end() - 1)

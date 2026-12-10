@@ -36,7 +36,10 @@ import re, sys
 path = sys.argv[1]
 src = open(path, encoding="utf-8").read()
 problems = []
-m = re.search(r'^pub int tc_expr_type\(struct TypeCheck \*self, int n, char \*out, int cap\)\n    \{\n(.*?)\n    \}\n', src, re.S | re.M)
+# REF-3c O7.2: the dispatch slice is a method on the recursive trait now
+# (`impl TypeInferRec for ct_TypeInfer`), with the session read through the
+# host object; the shape assertions below are unchanged.
+m = re.search(r'^    int tc_expr_type\(int n, char \*out, int cap\)\n\{\n(.*?)\n    \}\n', src, re.S | re.M)
 if not m:
     print("the expr_type definition is missing", file=sys.stderr)
     sys.exit(1)
@@ -49,17 +52,18 @@ if "switch (" in body:
     problems.append("a switch is still in the dispatch")
 if re.search(r'case N_', body):
     problems.append("a case label is still in the dispatch")
-helpers = sorted(set(re.findall(r'^static int (tc_expr_\w+)\(struct TypeCheck \*self', src, re.M)))
+calls = sorted(set(re.findall(r'\b(tc_expr_\w+)\s*\(', body)))
+helpers = calls
 want_helpers = sorted(["tc_expr_adtctor", "tc_expr_var", "tc_expr_index", "tc_expr_addr",
                        "tc_expr_deref", "tc_expr_mcall", "tc_expr_call",
                        "tc_expr_member_or_arrow", "tc_expr_box", "tc_expr_newobj",
                        "tc_expr_num", "tc_expr_fnum", "tc_expr_str", "tc_expr_cast",
                        "tc_expr_sizeof", "tc_expr_into", "tc_expr_match"])
+for h in want_helpers:
+    if not re.search(r'\bint %s\s*\(' % re.escape(h), src):
+        problems.append("slice %s has no method definition" % h)
 if helpers != want_helpers:
     problems.append("the slice set drifted: %s" % ",".join(helpers))
-calls = sorted(set(re.findall(r'\b(tc_expr_\w+)\(self', body)))
-if calls != helpers:
-    problems.append("dispatch calls and helpers differ: calls=%s helpers=%s" % (calls, helpers))
 kinds = sorted(set(re.findall(r'NodeKind\.NK_(\w+)\(\)', body)))
 want_kinds = sorted(["ADTCTOR", "VAR", "INDEX", "ADDR", "DEREF", "MCALL", "CALL",
                      "MEMBER", "ARROW", "BOX", "NEWOBJ", "NUM", "FNUM",
@@ -85,7 +89,8 @@ fi
 python3 - "$tc" "$tmp/mutated.h.ct" <<'PY'
 import sys
 src = open(sys.argv[1], encoding="utf-8").read()
-needle = "            NodeKind.NK_VAR() => { return tc_expr_var(self, n, out, cap); }\n"
+needle = ("            NodeKind.NK_VAR() => { return "
+          "ct_TypeInferNode::tc_expr_var(self->ty, n, out, cap); }\n")
 if needle not in src:
     print("the mutation target is missing", file=sys.stderr)
     sys.exit(2)

@@ -176,6 +176,12 @@ struct emit_EmitMapScratch;
 struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
+struct semantics_ct_TypeInfer;
+struct semantics_ct_TypeInferIface;
+struct semantics_ct_TypeInferBox;
+struct semantics_ct_TypeInferNode;
+struct semantics_ct_TypeInferNodeExtra;
+struct semantics_ct_TypeInferQuery;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -479,7 +485,7 @@ int ct_semantics_ct_check_entry_iface_type_text(const char * type, const char * 
         }
         return 0;
     }
-    return ct_semantics_tc_is_iface_type_text(semantics_g_ce_ty, type, tout);
+    return ct_semantics_ct_TypeInferIface_tc_is_iface_type_text(semantics_g_ce_ty, type, tout);
 }
 /* selfhost/ct-ast/semantics/CheckEntry.h.ct:132 */
 int ct_semantics_ct_check_entry_type_has_array_init(const char * type) {

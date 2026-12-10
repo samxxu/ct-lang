@@ -212,6 +212,12 @@ struct emit_EmitMapScratch;
 struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
+struct semantics_ct_TypeInfer;
+struct semantics_ct_TypeInferIface;
+struct semantics_ct_TypeInferBox;
+struct semantics_ct_TypeInferNode;
+struct semantics_ct_TypeInferNodeExtra;
+struct semantics_ct_TypeInferQuery;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -2445,7 +2451,7 @@ const char * ct_semantics_sb_expr_type_text(struct semantics_ct_OwnHost * self, 
             return (const char *)(0);
         }
         is_ptr = (k == N_ARROW);
-        if ((!ct_semantics_tc_concrete_struct_text(self->ty, t, (&sname), (&is_ptr))))         {
+        if ((!ct_semantics_ct_TypeInferIface_tc_concrete_struct_text(self->ty, t, (&sname), (&is_ptr))))         {
             return (const char *)(0);
         }
         struct symbols_AdtTable * w11_adt_316 = ct_symbols_sym_adt(self->sym);
@@ -3071,7 +3077,7 @@ int ct_semantics_sb_owning_struct_type(struct semantics_ct_OwnHost * self, const
     if ((!t))     {
         return 0;
     }
-    if ((!ct_semantics_tc_concrete_struct_text(self->ty, t, (&sname), (&is_ptr))))     {
+    if ((!ct_semantics_ct_TypeInferIface_tc_concrete_struct_text(self->ty, t, (&sname), (&is_ptr))))     {
         return 0;
     }
     if (is_ptr)     {

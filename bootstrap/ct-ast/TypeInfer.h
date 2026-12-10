@@ -185,6 +185,12 @@ struct emit_EmitMapScratch;
 struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
+struct semantics_ct_TypeInfer;
+struct semantics_ct_TypeInferIface;
+struct semantics_ct_TypeInferBox;
+struct semantics_ct_TypeInferNode;
+struct semantics_ct_TypeInferNodeExtra;
+struct semantics_ct_TypeInferQuery;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -424,8 +430,73 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct semantics_TypeInferRec_vtbl {
+    int (*tc_expr_type)(void *, int, char *, int);
+    int (*tc_expr_ctype)(void *, int, char *, int);
+    int (*tc_expr_type_text)(void *, int, const char * *);
+    int (*tc_expr_index)(void *, int, char *, int);
+    int (*tc_expr_addr)(void *, int, char *, int);
+    int (*tc_expr_deref)(void *, int, char *, int);
+    int (*tc_expr_member_or_arrow)(void *, int, char *, int);
+    int (*ctype_member)(void *, int, char *, int, int);
+};
+struct semantics_TypeInferRec_iface {
+    void *self;
+    const struct semantics_TypeInferRec_vtbl *vt;
+};
+
+extern const struct semantics_TypeInferRec_vtbl ct_semantics_ct_TypeInfer_semantics_TypeInferRec_vtable;
+
 struct semantics_TypeInfer {
     int unused;
 };
+struct semantics_ct_TypeInfer {
+    struct semantics_TypeCheck * ty;
+    const struct semantics_TypeInferRec_vtbl *__semantics_typeinferrec_vptr;
+};
+struct semantics_ct_TypeInferIface {
+};
+struct semantics_ct_TypeInferBox {
+};
+struct semantics_ct_TypeInferNode {
+};
+struct semantics_ct_TypeInferNodeExtra {
+};
+struct semantics_ct_TypeInferQuery {
+};
+int ct_semantics_ct_TypeInferIface_tc_is_iface_type_text(struct semantics_TypeCheck * h, const char * type, const char * * tout);
+int ct_semantics_ct_TypeInferIface_tc_is_iface_type(struct semantics_TypeCheck * h, const char * type, char * tout, int tcap);
+int ct_semantics_ct_TypeInferIface_tc_iface_ref_type_text(struct semantics_TypeCheck * h, const char * type, const char * * tout, int * is_ptr);
+int ct_semantics_ct_TypeInferIface_tc_iface_ref_type(struct semantics_TypeCheck * h, const char * type, char * tout, int tcap, int * is_ptr);
+int ct_semantics_ct_TypeInferIface_tc_concrete_struct_text(struct semantics_TypeCheck * h, const char * type, const char * * sout, int * is_ptr);
+int ct_semantics_ct_TypeInferNode_tc_expr_adtctor(struct semantics_TypeCheck * h, int n, char * out, int cap);
+int ct_semantics_ct_TypeInferNode_tc_expr_box(struct semantics_TypeCheck * h, int n, char * out, int cap);
+int ct_semantics_ct_TypeInferNode_tc_expr_call(struct semantics_TypeCheck * h, int n, char * out, int cap);
+int ct_semantics_ct_TypeInferNode_tc_expr_cast(struct semantics_TypeCheck * h, int n, char * out, int cap);
+int ct_semantics_ct_TypeInferNode_tc_expr_fnum(struct semantics_TypeCheck * h, int n, char * out, int cap);
+int ct_semantics_ct_TypeInferNodeExtra_tc_expr_into(struct semantics_TypeCheck * h, int n, char * out, int cap);
+int ct_semantics_ct_TypeInferNodeExtra_tc_expr_match(struct semantics_TypeCheck * h, int n, char * out, int cap);
+const char * ct_semantics_ct_TypeInferIface_tc_inst_method_ret_text(struct semantics_TypeCheck * h, const char * ibase, const char * fname);
+int ct_semantics_ct_TypeInferNode_tc_expr_mcall(struct semantics_TypeCheck * h, int n, char * out, int cap);
+int ct_semantics_ct_TypeInferNode_tc_expr_newobj(struct semantics_TypeCheck * h, int n, char * out, int cap);
+int ct_semantics_ct_TypeInferNode_tc_expr_num(struct semantics_TypeCheck * h, int n, char * out, int cap);
+int ct_semantics_ct_TypeInferNode_tc_expr_sizeof(struct semantics_TypeCheck * h, int n, char * out, int cap);
+int ct_semantics_ct_TypeInferNode_tc_expr_str(struct semantics_TypeCheck * h, int n, char * out, int cap);
+int ct_semantics_ct_TypeInferNode_tc_expr_var(struct semantics_TypeCheck * h, int n, char * out, int cap);
+int ct_semantics_ct_TypeInferNodeExtra_tc_format_value(struct semantics_TypeCheck * h, int n);
+int ct_semantics_ct_TypeInferNode_tc_template_carrier(struct semantics_TypeCheck * h, int n);
+struct semantics_ct_TypeInfer * ct_semantics_ct_TypeInfer_of(struct semantics_TypeCheck * tc);
+int ct_semantics_ct_TypeInferQuery_tc_expr_type(struct semantics_TypeCheck * h, int n, char * out, int cap);
+int ct_semantics_ct_TypeInferQuery_tc_expr_ctype(struct semantics_TypeCheck * h, int n, char * out, int cap);
+int ct_semantics_ct_TypeInferQuery_tc_expr_type_text(struct semantics_TypeCheck * h, int n, const char * * out);
+int ct_semantics_ct_TypeInferQuery_tc_expr_index(struct semantics_TypeCheck * h, int n, char * out, int cap);
+int ct_semantics_ct_TypeInferQuery_tc_expr_addr(struct semantics_TypeCheck * h, int n, char * out, int cap);
+int ct_semantics_ct_TypeInferQuery_tc_expr_deref(struct semantics_TypeCheck * h, int n, char * out, int cap);
+int ct_semantics_ct_TypeInferQuery_tc_expr_member_or_arrow(struct semantics_TypeCheck * h, int n, char * out, int cap);
+int ct_semantics_ct_TypeInferQuery_ctype_member(struct semantics_TypeCheck * h, int n, char * out, int cap, int is_ptr);
+int ct_semantics_ct_TypeInferNodeExtra_tc_expr_ctype_text(struct semantics_TypeCheck * h, int n, const char * * out);
+int ct_semantics_ct_TypeInferBox_tc_mb_addr_ok(struct semantics_TypeCheck * h, int n);
+int ct_semantics_ct_TypeInferBox_tc_mb_iface_array_ok(struct semantics_TypeCheck * h, int n);
+int ct_semantics_ct_TypeInferBox_tc_maybe_box(struct semantics_TypeCheck * h, int n, const char * trait, int addr);
 
 #endif

@@ -8,6 +8,7 @@
 #include "Symbols.h"
 #include "TraitSlot.h"
 #include "TypeCheck.h"
+#include "TypeInfer.h"
 #include "TModule.h"
 #include "TModuleTypes.h"
 #include "Verifier.h"
@@ -423,6 +424,12 @@ struct emit_EmitMapScratch;
 struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
+struct semantics_ct_TypeInfer;
+struct semantics_ct_TypeInferIface;
+struct semantics_ct_TypeInferBox;
+struct semantics_ct_TypeInferNode;
+struct semantics_ct_TypeInferNodeExtra;
+struct semantics_ct_TypeInferQuery;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -688,7 +695,7 @@ static __attribute__((unused)) struct tir_TBuilder tir_g_tb = { .__tir_tbuildero
         .stmts.__tir_stmtdeclops_vptr = &ct_tir_ct_StmtBuilder_tir_StmtDeclOps_vtable,
         .stmts.__tir_stmtbuilderops_vptr = &ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_vtable,
         .blocks.__tir_blockbuilderops_vptr = &ct_tir_ct_BlockBuilder_tir_BlockBuilderOps_vtable };
-/* selfhost/ct-ast/tir/TBuilder.h.ct:490 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:491 */
 static __attribute__((unused)) int ct_tir_ct_TbState_tir_TbStateOps_reserve(void *self, void * * slot, int * cap, int need, int row) {
     struct tir_ct_TbState *_self = self;
     (void)_self;
@@ -717,7 +724,7 @@ static __attribute__((unused)) int ct_tir_ct_TbState_tir_TbStateOps_reserve(void
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:509 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:510 */
 static __attribute__((unused)) int ct_tir_ct_TbState_tir_TbStateOps_line(void *self, int n) {
     struct tir_ct_TbState *_self = self;
     if (n < 0)     {
@@ -726,7 +733,7 @@ static __attribute__((unused)) int ct_tir_ct_TbState_tir_TbStateOps_line(void *s
     return (*ct_ast_Arena_node(_self->ctx->arena, n)).line;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:515 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:516 */
 static __attribute__((unused)) int ct_tir_ct_TbState_tir_TbStateOps_col(void *self, int n) {
     struct tir_ct_TbState *_self = self;
     if (n < 0)     {
@@ -735,7 +742,7 @@ static __attribute__((unused)) int ct_tir_ct_TbState_tir_TbStateOps_col(void *se
     return (*ct_ast_Arena_node(_self->ctx->arena, n)).num;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:524 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:525 */
 static __attribute__((unused)) int ct_tir_ct_TbState_tir_TbStateOps_find_decl(void *self, int kind, const char * name) {
     struct tir_ct_TbState *_self = self;
     struct tir_TModule * m = _self->m;
@@ -754,7 +761,7 @@ static __attribute__((unused)) int ct_tir_ct_TbState_tir_TbStateOps_find_decl(vo
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:537 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:538 */
 static __attribute__((unused)) int ct_tir_ct_TbState_tir_TbStateOps_find_unit(void *self, const char * name) {
     struct tir_ct_TbState *_self = self;
     struct tir_TModule * m = _self->m;
@@ -770,7 +777,7 @@ static __attribute__((unused)) int ct_tir_ct_TbState_tir_TbStateOps_find_unit(vo
     return (-1);
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:548 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:549 */
 static __attribute__((unused)) int ct_tir_ct_TbState_tir_TbStateOps_find_inst(void *self, int tmpl, int * args, int nargs) {
     struct tir_ct_TbState *_self = self;
     struct tir_TModule * m = _self->m;
@@ -795,7 +802,7 @@ static __attribute__((unused)) int ct_tir_ct_TbState_tir_TbStateOps_find_inst(vo
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:563 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:564 */
 static __attribute__((unused)) int ct_tir_ct_TbState_tir_TbStateOps_push_scope(void *self, int kind) {
     struct tir_ct_TbState *_self = self;
     int sc;
@@ -812,7 +819,7 @@ static __attribute__((unused)) int ct_tir_ct_TbState_tir_TbStateOps_push_scope(v
     return sc;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:577 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:578 */
 static __attribute__((unused)) void ct_tir_ct_TbState_tir_TbStateOps_pop_scope(void *self) {
     struct tir_ct_TbState *_self = self;
     if (_self->nstack <= 0)     {
@@ -823,7 +830,7 @@ static __attribute__((unused)) void ct_tir_ct_TbState_tir_TbStateOps_pop_scope(v
     _self->scope = ((_self->nstack > 0) ? _self->stack[(_self->nstack - 1)] : 0);
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:588 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:589 */
 static __attribute__((unused)) int ct_tir_ct_TbState_tir_TbStateOps_find_var(void *self, const char * name) {
     struct tir_ct_TbState *_self = self;
     struct tir_TModule * m;
@@ -862,7 +869,7 @@ const struct tir_TbStateOps_vtbl ct_tir_ct_TbState_tir_TbStateOps_vtable = {
     .find_var = ct_tir_ct_TbState_tir_TbStateOps_find_var
 };
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:609 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:610 */
 static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_type_of(void *self, int n, int hint) {
     struct tir_ct_TypeBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -902,7 +909,7 @@ static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_type
         return ct_tir_tmod_type_void(st->m);
     }
     s = "";
-    if ((((ct_semantics_tc_expr_type_text(ty, n, (&s)) == 0) && s) && s[0]))     {
+    if ((((ct_semantics_ct_TypeInferQuery_tc_expr_type_text(ty, n, (&s)) == 0) && s) && s[0]))     {
         return ct_tir_tmod_type(st->m, s, st->in_template);
     }
     switch (k)     {
@@ -1059,7 +1066,7 @@ static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_type
                     if (strncmp(base, "struct ", 7) == 0)                     {
                         base += 7;
                     }
-                    mr = ct_semantics_tc_inst_method_ret_text(ty, base, (*ct_ast_Arena_node(ar, n)).text2);
+                    mr = ct_semantics_ct_TypeInferIface_tc_inst_method_ret_text(ty, base, (*ct_ast_Arena_node(ar, n)).text2);
                     if ((mr && mr[0]))                     {
                         return ct_tir_tmod_type(st->m, mr, st->in_template);
                     }
@@ -1184,7 +1191,7 @@ static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_type
     return ct_tir_tmod_type_void(st->m);
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:827 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:828 */
 static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_vclass(void *self, int k) {
     struct tir_ct_TypeBuilder *_self = self;
     (void)_self;
@@ -1215,7 +1222,7 @@ static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_vcla
     }
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:846 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:847 */
 static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_expr_kind(void *self, int k) {
     struct tir_ct_TypeBuilder *_self = self;
     (void)_self;
@@ -1340,7 +1347,7 @@ static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_expr
     }
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:930 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:931 */
 static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_own_of(void *self, int n) {
     struct tir_ct_TypeBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -1392,7 +1399,7 @@ static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_own_
     return OA_NONE;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:971 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:972 */
 static __attribute__((unused)) const char * ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_member_type(void *self, const char * base, const char * field, int arrow) {
     struct tir_ct_TypeBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -1422,7 +1429,7 @@ static __attribute__((unused)) const char * ct_tir_ct_TypeBuilder_tir_TypeBuilde
     return (const char *)(0);
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:997 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:998 */
 static __attribute__((unused)) const char * ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_call_ret(void *self, const char * name) {
     struct tir_ct_TypeBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -1440,7 +1447,7 @@ static __attribute__((unused)) const char * ct_tir_ct_TypeBuilder_tir_TypeBuilde
     return w11_fns_3->__symbols_fnops_vptr->fn_at(w11_fns_3, fi)->ret;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1013 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1014 */
 static __attribute__((unused)) const char * ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_trait_canon(void *self, const char * name) {
     struct tir_ct_TypeBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -1456,7 +1463,7 @@ static __attribute__((unused)) const char * ct_tir_ct_TypeBuilder_tir_TypeBuilde
     return ct_symbols_sym_adt(st->ctx->sym)->traits[ti].name;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1027 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1028 */
 static __attribute__((unused)) const char * ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_trait_ret(void *self, const char * trait, const char * method, int * slot) {
     struct tir_ct_TypeBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -1502,14 +1509,14 @@ const struct tir_TypeBuilderOps_vtbl ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_vt
     .trait_ret = ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_trait_ret
 };
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1059 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1060 */
 static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeAuxOps_place_kind(void *self, int k) {
     struct tir_ct_TypeBuilder *_self = self;
     (void)_self;
     return ((((((k == N_VAR) || (k == N_MEMBER)) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF)) || (k == N_SLICE_INDEX));
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1065 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1066 */
 static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeAuxOps_owns(void *self, const char * t) {
     struct tir_ct_TypeBuilder *_self = self;
     (void)_self;
@@ -1527,7 +1534,7 @@ static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeAuxOps_owns(voi
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1077 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1078 */
 static __attribute__((unused)) const char * ct_tir_ct_TypeBuilder_tir_TypeAuxOps_peel_star(void *self, const char * s) {
     struct tir_ct_TypeBuilder *_self = self;
     (void)_self;
@@ -1542,7 +1549,7 @@ static __attribute__((unused)) const char * ct_tir_ct_TypeBuilder_tir_TypeAuxOps
     return ct_source_ct_intern_len(s, (int)(n));
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1088 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1089 */
 static __attribute__((unused)) const char * ct_tir_ct_TypeBuilder_tir_TypeAuxOps_tag_of(void *self, const char * s) {
     struct tir_ct_TypeBuilder *_self = self;
     (void)_self;
@@ -1561,7 +1568,7 @@ static __attribute__((unused)) const char * ct_tir_ct_TypeBuilder_tir_TypeAuxOps
     return s;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1097 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1098 */
 static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeAuxOps_intrinsic_class(void *self, const char * name) {
     struct tir_ct_TypeBuilder *_self = self;
     (void)_self;
@@ -1589,7 +1596,7 @@ static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeAuxOps_intrinsi
     return BI_EXTERNAL;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1133 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1134 */
 static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeAuxOps_trait_decl(void *self, int ti) {
     struct tir_ct_TypeBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -1618,7 +1625,7 @@ static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeAuxOps_trait_de
     return decl;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1160 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1161 */
 static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeAuxOps_ensure_trait(void *self, const char * name) {
     struct tir_ct_TypeBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -1646,7 +1653,7 @@ const struct tir_TypeAuxOps_vtbl ct_tir_ct_TypeBuilder_tir_TypeAuxOps_vtable = {
     .ensure_trait = ct_tir_ct_TypeBuilder_tir_TypeAuxOps_ensure_trait
 };
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1177 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1178 */
 static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_set_target(void *self, int eid, int kind, int a, int b, const char * key) {
     struct tir_ct_ExprBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -1669,7 +1676,7 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_set_t
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1198 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1199 */
 static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_target_call(void *self, int eid, int n) {
     struct tir_ct_ExprBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -1733,7 +1740,7 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_targe
     return _self->__tir_exprtargetops_vptr->set_target(_self, eid, RT_BUILTIN, 0, bi, name);
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1263 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1264 */
 static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_target_mcall(void *self, int eid, int n) {
     struct tir_ct_ExprBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -1818,7 +1825,7 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_targe
     return _self->__tir_exprtargetops_vptr->set_target(_self, eid, RT_NONE, 0, BI_NONE, "");
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1340 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1341 */
 static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_target_var(void *self, int eid, int n) {
     struct tir_ct_ExprBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -1848,7 +1855,7 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_targe
     return _self->__tir_exprtargetops_vptr->set_target(_self, eid, RT_NONE, 0, BI_NONE, "");
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1364 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1365 */
 static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_target(void *self, int eid, int n) {
     struct tir_ct_ExprBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -1893,7 +1900,7 @@ const struct tir_ExprTargetOps_vtbl ct_tir_ct_ExprBuilder_tir_ExprTargetOps_vtab
     .target = ct_tir_ct_ExprBuilder_tir_ExprTargetOps_target
 };
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1398 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1399 */
 static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr_kid(void *self, int parent, int kid) {
     struct tir_ct_ExprBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -1903,7 +1910,7 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr
     return ct_tir_tmod_expr_add_kid(st->m, parent, kid);
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1408 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1409 */
 static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr_children(void *self, int eid, int n) {
     struct tir_ct_ExprBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -2054,7 +2061,7 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1536 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1537 */
 static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr(void *self, int n, int hint) {
     struct tir_ct_ExprBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -2326,7 +2333,7 @@ const struct tir_ExprBuilderOps_vtbl ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_vt
     .expr = ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr
 };
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1790 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1791 */
 static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtDeclOps_declare(void *self, int n, int is_param, int is_self) {
     struct tir_ct_StmtBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -2369,7 +2376,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtDeclOps_declare
     return vid;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1838 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1839 */
 static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtDeclOps_attr_delete(void *self, int n, int * outvid) {
     struct tir_ct_StmtBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -2411,7 +2418,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtDeclOps_attr_de
     return (((*ct_ast_Arena_node(ar, n)).aux == 1) ? CL_HANDBACK : CL_DROP);
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1865 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1866 */
 static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtDeclOps_stmt_decl(void *self, int n) {
     struct tir_ct_StmtBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -2447,7 +2454,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtDeclOps_stmt_de
     return sid;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1890 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1891 */
 static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtDeclOps_stmt_decls(void *self, int n) {
     struct tir_ct_StmtBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -2472,7 +2479,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtDeclOps_stmt_de
     return sid;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1908 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1909 */
 static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtDeclOps_stmt_defer(void *self, int n) {
     struct tir_ct_StmtBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -2491,7 +2498,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtDeclOps_stmt_de
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1926 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1927 */
 static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtDeclOps_arm_bindings(void *self, int arm) {
     struct tir_ct_StmtBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -2530,7 +2537,7 @@ const struct tir_StmtDeclOps_vtbl ct_tir_ct_StmtBuilder_tir_StmtDeclOps_vtable =
     .arm_bindings = ct_tir_ct_StmtBuilder_tir_StmtDeclOps_arm_bindings
 };
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:1952 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:1953 */
 static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt(void *self, int n) {
     struct tir_ct_StmtBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -2842,7 +2849,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt
     }
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2197 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2198 */
 static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt_if(void *self, int n) {
     struct tir_ct_StmtBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -2866,7 +2873,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt
     return sid;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2219 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2220 */
 static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt_for(void *self, int n) {
     struct tir_ct_StmtBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -2916,9 +2923,9 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt
     return sid;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2261 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2262 */
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2279 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2280 */
 static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt_match_arm(void *self, int n) {
     struct tir_ct_StmtBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -3021,7 +3028,7 @@ const struct tir_StmtBuilderOps_vtbl ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_vt
     .stmt_match_arm = ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt_match_arm
 };
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2372 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2373 */
 static __attribute__((unused)) int ct_tir_ct_BlockBuilder_tir_BlockBuilderOps_block(void *self, int n, int kind) {
     struct tir_ct_BlockBuilder *_self = self;
     struct tir_ct_TbState * st = _self->st;
@@ -3075,7 +3082,7 @@ const struct tir_BlockBuilderOps_vtbl ct_tir_ct_BlockBuilder_tir_BlockBuilderOps
     .block = ct_tir_ct_BlockBuilder_tir_BlockBuilderOps_block
 };
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2414 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2415 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_build(void *self, int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, int mod_unit, int ndep, const char * dep, void * symp) {
     struct tir_TBuilder *_self = self;
     struct tir_ct_TbState * st = (&_self->st);
@@ -3194,7 +3201,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_build(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2496 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2497 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_top_decl(void *self, int n) {
     struct tir_TBuilder *_self = self;
     struct tir_ct_TbState * st = (&_self->st);
@@ -3228,7 +3235,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_top_decl(void
     }
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2522 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2523 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_instances(void *self) {
     struct tir_TBuilder *_self = self;
     struct tir_ct_TbState * st = (&_self->st);
@@ -3286,7 +3293,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_instances(voi
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2559 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2560 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_fault(void *self) {
     struct tir_TBuilder *_self = self;
     struct tir_ct_TbState * st = (&_self->st);
@@ -3344,7 +3351,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_fault(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2609 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2610 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_record_structs(void *self) {
     struct tir_TBuilder *_self = self;
     struct tir_ct_TbState * st = (&_self->st);
@@ -3384,7 +3391,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_record_struct
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2639 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2640 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_record_adts(void *self) {
     struct tir_TBuilder *_self = self;
     struct tir_ct_TbState * st = (&_self->st);
@@ -3430,7 +3437,7 @@ const struct tir_TBuilderOps_vtbl ct_tir_TBuilder_tir_TBuilderOps_vtable = {
     .record_adts = ct_tir_TBuilder_tir_TBuilderOps_record_adts
 };
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2671 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2672 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_func_decl(void *self, int n, const char * name, int recv_type, int impl_decl) {
     struct tir_TBuilder *_self = self;
     struct tir_ct_TbState * st = (&_self->st);
@@ -3525,7 +3532,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_func_decl
     return decl;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2743 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2744 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_struct_decl(void *self, int n, int kind) {
     struct tir_TBuilder *_self = self;
     struct tir_ct_TbState * st = (&_self->st);
@@ -3589,7 +3596,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_struct_de
     return decl;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2791 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2792 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_enum_decl(void *self, int n) {
     struct tir_TBuilder *_self = self;
     struct tir_ct_TbState * st = (&_self->st);
@@ -3652,7 +3659,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_enum_decl
     return decl;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2837 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2838 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_typedef_decl(void *self, int n) {
     struct tir_TBuilder *_self = self;
     struct tir_ct_TbState * st = (&_self->st);
@@ -3669,7 +3676,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_typedef_d
     return decl;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2853 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2854 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_global_decl(void *self, int n) {
     struct tir_TBuilder *_self = self;
     struct tir_ct_TbState * st = (&_self->st);
@@ -3692,7 +3699,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_global_de
     return decl;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2873 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2874 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_impl_decl(void *self, int n) {
     struct tir_TBuilder *_self = self;
     struct tir_ct_TbState * st = (&_self->st);
@@ -3796,7 +3803,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_impl_decl
     return decl;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2968 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2969 */
 static __attribute__((unused)) const char * ct_tir_TBuilder_tir_TBuilderDeclOps_overload_suffix(void *self, int impl_node, int m) {
     struct tir_TBuilder *_self = self;
     struct tir_ct_TbState * st = (&_self->st);
@@ -3843,7 +3850,7 @@ static __attribute__((unused)) const char * ct_tir_TBuilder_tir_TBuilderDeclOps_
         return (const char *)(0);
 }
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:2997 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:2998 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_add_inst(void *self, int tmpl, int * args, int nargs) {
     struct tir_TBuilder *_self = self;
     struct tir_ct_TbState * st = (&_self->st);
@@ -3890,7 +3897,7 @@ const struct tir_TBuilderDeclOps_vtbl ct_tir_TBuilder_tir_TBuilderDeclOps_vtable
     .add_inst = ct_tir_TBuilder_tir_TBuilderDeclOps_add_inst
 };
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:3024 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:3025 */
 int ct_tir_ct_tir_shadow_on(void) {
     const char * e;
     e = getenv("CT_TIR");
@@ -3903,19 +3910,19 @@ int ct_tir_ct_tir_shadow_on(void) {
     }
     return 0;
 }
-/* selfhost/ct-ast/tir/TBuilder.h.ct:3038 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:3039 */
 int ct_tir_ct_tir_build_program(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp) {
     struct tir_TBuilder * root = (&tir_g_tb);
     return root->__tir_tbuilderops_vptr->build(root, prog, path, base, ns, is_hdr, is_map, (-1), 0, (const char *)(0), symp);
 }
-/* selfhost/ct-ast/tir/TBuilder.h.ct:3047 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:3048 */
 int ct_tir_ct_tir_shadow_program(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp) {
     if ((!ct_tir_ct_tir_shadow_on()))     {
         return 0;
     }
     return ct_tir_ct_tir_build_program(prog, path, base, ns, is_hdr, is_map, symp);
 }
-/* selfhost/ct-ast/tir/TBuilder.h.ct:3058 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:3059 */
 int ct_tir_ct_tir_build_unit(void * up, int mod_unit, void * symp) {
     struct program_Unit * u;
     u = (struct program_Unit *)(up);
@@ -3925,7 +3932,7 @@ int ct_tir_ct_tir_build_unit(void * up, int mod_unit, void * symp) {
     struct tir_TBuilder * root = (&tir_g_tb);
     return root->__tir_tbuilderops_vptr->build(root, u->prog, u->path, u->base, u->ns, u->is_hdr, u->is_map, mod_unit, u->ndep, u->dep, symp);
 }
-/* selfhost/ct-ast/tir/TBuilder.h.ct:3069 */
+/* selfhost/ct-ast/tir/TBuilder.h.ct:3070 */
 int ct_tir_ct_tir_shadow_unit(void * up, int mod_unit, void * symp) {
     struct program_Unit * u;
     if ((!ct_tir_ct_tir_shadow_on()))     {

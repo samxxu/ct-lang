@@ -181,6 +181,12 @@ struct emit_EmitMapScratch;
 struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
+struct semantics_ct_TypeInfer;
+struct semantics_ct_TypeInferIface;
+struct semantics_ct_TypeInferBox;
+struct semantics_ct_TypeInferNode;
+struct semantics_ct_TypeInferNodeExtra;
+struct semantics_ct_TypeInferQuery;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -582,7 +588,7 @@ int ct_semantics_tc_init_item_text(struct semantics_TypeCheck * self, const char
     if (ok)     {
         struct symbols_AdtTable * w11_adt_351 = ct_symbols_sym_adt(self->sym);
         ftype = w11_adt_351->__symbols_structops_vptr->struct_field_at(w11_adt_351, si, fi)->type;
-        if ((!ct_semantics_tc_iface_ref_type_text(self, ftype, (&tname), (&is_ptr))))         {
+        if ((!ct_semantics_ct_TypeInferIface_tc_iface_ref_type_text(self, ftype, (&tname), (&is_ptr))))         {
             ok = 0;
         }
     }
@@ -627,7 +633,7 @@ int ct_semantics_tc_init_item_text(struct semantics_TypeCheck * self, const char
             ok = 0;
         }
     }
-    if ((ok && (!ct_semantics_tc_concrete_struct_text(self, vtype, (&sname), (&vptr)))))     {
+    if ((ok && (!ct_semantics_ct_TypeInferIface_tc_concrete_struct_text(self, vtype, (&sname), (&vptr)))))     {
         ok = 0;
     }
     if (((ok && srcptr) && vptr))     {

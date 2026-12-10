@@ -146,7 +146,7 @@ pub int tc_init_item_text(struct TypeCheck *self, const char *stype, const char 
         if (ok) {
         struct AdtTable *w11_adt_351 = symbols::sym_adt(self->sym);
             ftype = w11_adt_351->struct_field_at(si, fi)->type;
-            if (!tc_iface_ref_type_text(self, ftype, &tname, &is_ptr)) ok = 0;
+            if (!ct_TypeInferIface::tc_iface_ref_type_text(self, ftype, &tname, &is_ptr)) ok = 0;
         }
 
         /* the operand must be a bare variable, optionally addressed */
@@ -180,7 +180,7 @@ pub int tc_init_item_text(struct TypeCheck *self, const char *stype, const char 
             vtype = w11_ctx_408->var_type_text(vname);
             if (!vtype) ok = 0;
         }
-        if (ok && !tc_concrete_struct_text(self, vtype, &sname, &vptr)) ok = 0;
+        if (ok && !ct_TypeInferIface::tc_concrete_struct_text(self, vtype, &sname, &vptr)) ok = 0;
         if (ok && srcptr && vptr) ok = 0;     /* `&p` on a struct pointer is not an interface-box source */
         found = 0;
         si = ok ? w11_adt_348->find_struct(sname) : -1;

@@ -125,7 +125,7 @@ int ct_check_entry_iface_type_text(const char *type, const char **tout)
         if (tout != 0) *tout = "";
         return 0;
     }
-    return tc_is_iface_type_text(g_ce_ty, type, tout);
+    return ct_TypeInferIface::tc_is_iface_type_text(g_ce_ty, type, tout);
 }
 
 pub int ct_check_entry_type_has_array_init(const char *type);

@@ -45,22 +45,13 @@ pub struct TypeCheck {
 pub const char *type_key_text(const char *in);
 pub struct TypeCheck *type_get(void);
 
-/* SH-126 B2: the cross-unit entry points are re-declared here as a narrow
-   facade, so a consumer that already imports `TypeCheck` (every backend unit
-   does) keeps one import and the SH-128 backend->frontend budget does not
-   grow. The definitions link from `TypeInfer.h.ct` / `TypeInitRewrite.h.ct`;
-   this block declares, it does not implement. */
-pub int  tc_is_iface_type(const char *type, char *tout, int tcap);
-pub int  tc_iface_ref_type(const char *type, char *tout, int tcap, int *is_ptr);
-pub int  tc_is_iface_type_text(const char *type, const char **tout);
-pub int  tc_iface_ref_type_text(const char *type, const char **tout, int *is_ptr);
-pub int  tc_concrete_struct_text(const char *type, const char **sout, int *is_ptr);
-pub int  tc_expr_type(int n, char *out, int cap);
-pub int  tc_expr_ctype(int n, char *out, int cap);
-pub int  tc_expr_type_text(int n, const char **out);
-pub int  tc_expr_ctype_text(int n, const char **out);
-pub int  tc_maybe_box(int n, const char *trait, int addr);
-pub const char *tc_inst_method_ret_text(const char *ibase, const char *fname);
+/* SH-126 B2: the initializer-rewrite entry points are re-declared here as a
+   narrow facade, so a consumer that already imports `TypeCheck` (every
+   backend unit does) keeps one import and the SH-128 backend->frontend
+   budget does not grow. The definitions link from `TypeInitRewrite.h.ct`; the inference
+   entry points moved to the `ct_TypeInfer*` companions in REF-3c O7.2, so
+   this block no longer declares them (a declaration without a definition
+   would dangle). This block declares, it does not implement. */
 pub int  tc_type_has_array_init(const char *type);
 pub int  tc_needs_init(const char *type);
 pub int  tc_init_item_text(const char *stype, const char *item, char *out, int cap);

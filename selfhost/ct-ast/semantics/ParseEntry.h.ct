@@ -233,56 +233,56 @@ static void sem_set_nowner(void *env, int v)
 /* ct-free: callback -- ct_PsTyHooks.expr_type_text C callback */
 static int sem_expr_type_text(void *env, int n, const char **out)
 {
-    return tc_expr_type_text((struct TypeCheck *)env, n, out);
+    return ct_TypeInferQuery::tc_expr_type_text((struct TypeCheck *)env, n, out);
 }
 
 /* ct-free: callback -- ct_PsTyHooks.expr_type C callback */
 static int sem_expr_type(void *env, int n, char *out, int cap)
 {
-    return tc_expr_type((struct TypeCheck *)env, n, out, cap);
+    return ct_TypeInferQuery::tc_expr_type((struct TypeCheck *)env, n, out, cap);
 }
 
 /* ct-free: callback -- ct_PsTyHooks.expr_ctype C callback */
 static int sem_expr_ctype(void *env, int n, char *out, int cap)
 {
-    return tc_expr_ctype((struct TypeCheck *)env, n, out, cap);
+    return ct_TypeInferQuery::tc_expr_ctype((struct TypeCheck *)env, n, out, cap);
 }
 
 /* ct-free: callback -- ct_PsTyHooks.expr_ctype_text C callback */
 static int sem_expr_ctype_text(void *env, int n, const char **out)
 {
-    return tc_expr_ctype_text((struct TypeCheck *)env, n, out);
+    return ct_TypeInferNodeExtra::tc_expr_ctype_text((struct TypeCheck *)env, n, out);
 }
 
 /* ct-free: callback -- ct_PsTyHooks.is_iface_type C callback */
 static int sem_is_iface_type(void *env, const char *type, char *tout, int tcap)
 {
-    return tc_is_iface_type((struct TypeCheck *)env, type, tout, tcap);
+    return ct_TypeInferIface::tc_is_iface_type((struct TypeCheck *)env, type, tout, tcap);
 }
 
 /* ct-free: callback -- ct_PsTyHooks.is_iface_type_text C callback */
 static int sem_is_iface_type_text(void *env, const char *type, const char **tout)
 {
-    return tc_is_iface_type_text((struct TypeCheck *)env, type, tout);
+    return ct_TypeInferIface::tc_is_iface_type_text((struct TypeCheck *)env, type, tout);
 }
 
 /* ct-free: callback -- ct_PsTyHooks.iface_ref_type C callback */
 static int sem_iface_ref_type(void *env, const char *type, char *tout, int tcap, int *is_ptr)
 {
-    return tc_iface_ref_type((struct TypeCheck *)env, type, tout, tcap, is_ptr);
+    return ct_TypeInferIface::tc_iface_ref_type((struct TypeCheck *)env, type, tout, tcap, is_ptr);
 }
 
 /* ct-free: callback -- ct_PsTyHooks.iface_ref_type_text C callback */
 static int sem_iface_ref_type_text(void *env, const char *type, const char **tout, int *is_ptr)
 {
-    return tc_iface_ref_type_text((struct TypeCheck *)env, type, tout, is_ptr);
+    return ct_TypeInferIface::tc_iface_ref_type_text((struct TypeCheck *)env, type, tout, is_ptr);
 }
 
 /* -- inference extras and the initializer rewrite ------------------------ */
 /* ct-free: callback -- ct_PsTyExtra.maybe_box C callback */
 static int sem_maybe_box(void *env, int n, const char *trait, int addr)
 {
-    return tc_maybe_box((struct TypeCheck *)env, n, trait, addr);
+    return ct_TypeInferBox::tc_maybe_box((struct TypeCheck *)env, n, trait, addr);
 }
 
 /* ct-free: callback -- ct_PsTyExtra.last_error C callback */
@@ -294,7 +294,7 @@ static const char *sem_tc_last_error(void *env)
 /* ct-free: callback -- ct_PsTyExtra.inst_method_ret_text C callback */
 static const char *sem_inst_method_ret_text(void *env, const char *ibase, const char *fname)
 {
-    return tc_inst_method_ret_text((struct TypeCheck *)env, ibase, fname);
+    return ct_TypeInferIface::tc_inst_method_ret_text((struct TypeCheck *)env, ibase, fname);
 }
 
 /* ct-free: callback -- ct_PsTyExtra.rewrite_init_text C callback */

@@ -176,6 +176,12 @@ struct emit_EmitMapScratch;
 struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
+struct semantics_ct_TypeInfer;
+struct semantics_ct_TypeInferIface;
+struct semantics_ct_TypeInferBox;
+struct semantics_ct_TypeInferNode;
+struct semantics_ct_TypeInferNodeExtra;
+struct semantics_ct_TypeInferQuery;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -418,17 +424,6 @@ struct cli_Driver;
 
 const char * ct_semantics_type_key_text(const char *);
 struct semantics_TypeCheck * ct_semantics_type_get(void);
-int ct_semantics_tc_is_iface_type(struct semantics_TypeCheck *, const char *, char *, int);
-int ct_semantics_tc_iface_ref_type(struct semantics_TypeCheck *, const char *, char *, int, int *);
-int ct_semantics_tc_is_iface_type_text(struct semantics_TypeCheck *, const char *, const char * *);
-int ct_semantics_tc_iface_ref_type_text(struct semantics_TypeCheck *, const char *, const char * *, int *);
-int ct_semantics_tc_concrete_struct_text(struct semantics_TypeCheck *, const char *, const char * *, int *);
-int ct_semantics_tc_expr_type(struct semantics_TypeCheck *, int, char *, int);
-int ct_semantics_tc_expr_ctype(struct semantics_TypeCheck *, int, char *, int);
-int ct_semantics_tc_expr_type_text(struct semantics_TypeCheck *, int, const char * *);
-int ct_semantics_tc_expr_ctype_text(struct semantics_TypeCheck *, int, const char * *);
-int ct_semantics_tc_maybe_box(struct semantics_TypeCheck *, int, const char *, int);
-const char * ct_semantics_tc_inst_method_ret_text(struct semantics_TypeCheck *, const char *, const char *);
 int ct_semantics_tc_type_has_array_init(struct semantics_TypeCheck *, const char *);
 int ct_semantics_tc_needs_init(struct semantics_TypeCheck *, const char *);
 int ct_semantics_tc_init_item_text(struct semantics_TypeCheck *, const char *, const char *, char *, int);
@@ -439,11 +434,11 @@ int ct_semantics_tc_new_node(struct semantics_TypeCheck *, int);
 const char * ct_semantics_tc_last_error(struct semantics_TypeCheck *);
 static struct semantics_TypeCheck semantics_g_type;
 
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:74 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:65 */
 const char * ct_semantics_type_key_text(const char * in) {
     return ct_symbols_type_key_text_low(in);
 }
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:80 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:71 */
 int ct_semantics_tc_new_node(struct semantics_TypeCheck * self, int kind) {
     int n = ct_ast_Arena_make_node(self->arena, kind, ct_lex_TokenStream_line(&self->stream));
     if (n < 0)     {
@@ -451,7 +446,7 @@ int ct_semantics_tc_new_node(struct semantics_TypeCheck * self, int kind) {
     }
     return n;
 }
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:88 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:79 */
 int ct_semantics_tc_fail(struct semantics_TypeCheck * self, const char * msg) {
     (void)(self);
     if (((!self->errmsg) || (!self->errmsg[0])))     {
@@ -459,12 +454,12 @@ int ct_semantics_tc_fail(struct semantics_TypeCheck * self, const char * msg) {
     }
     return (-1);
 }
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:97 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:88 */
 const char * ct_semantics_tc_last_error(struct semantics_TypeCheck * self) {
     (void)(self);
     return (self->errmsg ? self->errmsg : "");
 }
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:106 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:97 */
 struct semantics_TypeCheck * ct_semantics_type_get(void) {
     return (&semantics_g_type);
 }

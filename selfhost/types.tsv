@@ -192,6 +192,12 @@ semantics	ct_PeEntry	host
 semantics	StrRetain	row
 semantics	TypeCheck	row
 semantics	TypeInfer	row
+semantics	ct_TypeInfer	host
+semantics	ct_TypeInferBox	host
+semantics	ct_TypeInferIface	host
+semantics	ct_TypeInferNode	host
+semantics	ct_TypeInferNodeExtra	host
+semantics	ct_TypeInferQuery	host
 semantics	TypeInitRewrite	row
 semantics	ct_CheckOpts	value
 semantics	ct_CheckPoint	row

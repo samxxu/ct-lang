@@ -1104,7 +1104,7 @@ pub const char *sb_expr_type_text(struct ct_OwnHost *self, int n)
         t = sb_expr_type_text(self, (*self->arena->node(n)).a);
         if (!t) return (const char *)0;
         is_ptr = (k == N_ARROW);
-        if (!semantics::tc_concrete_struct_text(self->ty, t, &sname, &is_ptr)) return (const char *)0;
+        if (!semantics::ct_TypeInferIface::tc_concrete_struct_text(self->ty, t, &sname, &is_ptr)) return (const char *)0;
         struct AdtTable *w11_adt_316 = symbols::sym_adt(self->sym);
         si = w11_adt_316->find_struct(sname);
         if (si < 0) return (const char *)0;
@@ -1596,7 +1596,7 @@ pub int sb_owning_struct_type(struct ct_OwnHost *self, const char *type)
     if (strchr(type, '*') || strchr(type, '[')) return 0;
     t = sb_norm_text(self, type);
     if (!t) return 0;
-    if (!semantics::tc_concrete_struct_text(self->ty, t, &sname, &is_ptr)) return 0;
+    if (!semantics::ct_TypeInferIface::tc_concrete_struct_text(self->ty, t, &sname, &is_ptr)) return 0;
     if (is_ptr) return 0;
     struct AdtTable *w11_adt_329 = symbols::sym_adt(self->sym);
     si = w11_adt_329->find_struct(sname);

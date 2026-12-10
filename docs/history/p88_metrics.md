@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1741 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=169011 io_cap=4096
+     emitted_before=49115 emitted_after=169858 io_cap=4096
      (v1-PH-7 S1–S3 后复测：发射 C 166704 -> 166913（+209：LANG-61 的
       指针型接收者判定 `hoist_chain_pointer_receiver` / `hoist_order_unstable` /
       `cond_receiver_check`、左到右副作用屏障与 LIR 条件回落；切片清单仍为
@@ -672,6 +672,7 @@
       helper 改为 16 个子对象的窄 trait 方法，vtable/转发与对象注入进入
       编译器自身 C；发射 C 157051 -> 159932（+2881 行）；79 用户语料、
       25 goldens、seed 两轮与切片清单（76）不变)
+     (REF-3c O7.2 TypeInfer 对象化后复测：33 条 `tc_*` 从自由函数改为 `ct_TypeInfer` 宿主的方法与 5 个 companion 静态方法，发射 C 169011 -> 169858（+847：trait 原型/方法原型、companion 方法原型与调用点前缀）；切片清单仍为 76，seed 两轮逐字节不变)
      -->
 
 ## 1 切片清单

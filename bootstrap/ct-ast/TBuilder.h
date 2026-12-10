@@ -17,6 +17,7 @@
 #include "Symbols.h"
 #include "TraitSlot.h"
 #include "TypeCheck.h"
+#include "TypeInfer.h"
 #include "TModule.h"
 #include "TModuleTypes.h"
 #include "Verifier.h"
@@ -189,6 +190,12 @@ struct emit_EmitMapScratch;
 struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
+struct semantics_ct_TypeInfer;
+struct semantics_ct_TypeInferIface;
+struct semantics_ct_TypeInferBox;
+struct semantics_ct_TypeInferNode;
+struct semantics_ct_TypeInferNodeExtra;
+struct semantics_ct_TypeInferQuery;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
