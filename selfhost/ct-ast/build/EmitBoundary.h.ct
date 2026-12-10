@@ -20,6 +20,15 @@ import emit::EntryWriter;
 
 namespace build;
 
+pub struct ct_EmitBoundaryRun {
+}
+
+pub struct ct_EmitBoundaryPlan {
+}
+
+pub struct ct_EmitBoundaryCfg {
+}
+
 /* A stateless unit: the type exists only because a unit file is named after
    its main type. Nothing instantiates it. */
 pub struct EmitBoundary {
@@ -33,182 +42,263 @@ static struct EntryWriter g_entry;
 /* Hand the entry the run's collaborators once per emission stage.  The
    built-in rows travel as pointers so a liveness update is visible without a
    second bind; `abi_n` is refreshed after `module_lib_scan` fills the set. */
-pub void emit_boundary_bind(struct Program *prog, void *sym, void *arena,
-                            int *lay_units, int *lay_lives, int nlay,
-                            int emit_layout, int lib_root, int abi_n,
-                            const int *abi_exports);
-void emit_boundary_bind(struct Program *prog, void *sym, void *arena,
+
+impl ct_EmitBoundaryCfg {
+    pub static void bind(struct Program *prog, void *sym, void *arena,
                         int *lay_units, int *lay_lives, int nlay,
                         int emit_layout, int lib_root, int abi_n,
                         const int *abi_exports)
-{
+    {
     g_entry.bind(prog, sym, arena, lay_units, lay_lives, nlay,
                              emit_layout, lib_root, abi_n, abi_exports);
 }
+}
+
 
 /* -- planning ------------------------------------------------------------ */
 
-pub void emit_boundary_plan_reset(void);
-void emit_boundary_plan_reset(void)
-{
+
+impl ct_EmitBoundaryPlan {
+    pub static void plan_reset(void)
+    {
     g_entry.plan_reset();
 }
+}
 
-pub int emit_boundary_plan_program(int prog, int unit, int is_header);
-int emit_boundary_plan_program(int prog, int unit, int is_header)
-{
+
+
+impl ct_EmitBoundaryPlan {
+    pub static int plan_program(int prog, int unit, int is_header)
+    {
     return g_entry.plan_program(prog, unit, is_header);
 }
+}
+
 
 /* v1-PH-4 S2: the project-level `.abi.c`; 0 = written, 1 = not needed. */
-pub int emit_boundary_abi_source(const char *path);
-int emit_boundary_abi_source(const char *path)
-{
+
+impl ct_EmitBoundaryPlan {
+    pub static int abi_source(const char *path)
+    {
     return emit::ct_emit_abi_source(path);
 }
+}
 
-pub int emit_boundary_plan_abi(void);
-int emit_boundary_plan_abi(void)
-{
+
+
+impl ct_EmitBoundaryPlan {
+    pub static int plan_abi(void)
+    {
     return g_entry.plan_abi();
 }
+}
 
-pub int emit_boundary_plan_map(int prog, int u);
-int emit_boundary_plan_map(int prog, int u)
-{
+
+
+impl ct_EmitBoundaryPlan {
+    pub static int plan_map(int prog, int u)
+    {
     return g_entry.plan_map(prog, u);
 }
+}
 
-pub int emit_boundary_plan_model(int prog);
-int emit_boundary_plan_model(int prog)
-{
+
+
+impl ct_EmitBoundaryPlan {
+    pub static int plan_model(int prog)
+    {
     return g_entry.plan_model(prog);
 }
+}
 
-pub int emit_boundary_unit_needs_layer(int unit, int lu);
-int emit_boundary_unit_needs_layer(int unit, int lu)
-{
+
+
+impl ct_EmitBoundaryPlan {
+    pub static int unit_needs_layer(int unit, int lu)
+    {
     return g_entry.unit_needs_layer(unit, lu);
 }
+}
 
-pub int emit_boundary_unit_dead_builtin(int unit);
-int emit_boundary_unit_dead_builtin(int unit)
-{
+
+
+impl ct_EmitBoundaryPlan {
+    pub static int unit_dead_builtin(int unit)
+    {
     return g_entry.unit_dead_builtin(unit);
 }
+}
 
-pub int emit_boundary_inst_layout_owner(int ii);
-int emit_boundary_inst_layout_owner(int ii)
-{
+
+
+impl ct_EmitBoundaryPlan {
+    pub static int inst_layout_owner(int ii)
+    {
     return g_entry.inst_layout_owner(ii);
 }
+}
+
 
 /* -- emission primitives -------------------------------------------------- */
 
-pub int emit_boundary_program(int prog);
-int emit_boundary_program(int prog)
-{
+
+impl ct_EmitBoundaryRun {
+    pub static int program(int prog)
+    {
     return g_entry.program(prog);
 }
+}
 
-pub int emit_boundary_header(const char *outc);
-int emit_boundary_header(const char *outc)
-{
+
+
+impl ct_EmitBoundaryRun {
+    pub static int header(const char *outc)
+    {
     return g_entry.header(outc);
 }
+}
 
-pub int emit_boundary_map(const char *dest, int prog, int u);
-int emit_boundary_map(const char *dest, int prog, int u)
-{
+
+
+impl ct_EmitBoundaryRun {
+    pub static int map(const char *dest, int prog, int u)
+    {
     return g_entry.map(dest, prog, u);
 }
+}
 
-pub int emit_boundary_model(const char *dest, int prog);
-int emit_boundary_model(const char *dest, int prog)
-{
+
+
+impl ct_EmitBoundaryRun {
+    pub static int model(const char *dest, int prog)
+    {
     return g_entry.model(dest, prog);
 }
+}
 
-pub int emit_boundary_unit(int u);
-int emit_boundary_unit(int u)
-{
+
+
+impl ct_EmitBoundaryRun {
+    pub static int unit(int u)
+    {
     return g_entry.unit(u);
 }
+}
 
-pub int emit_boundary_unit_header(int u);
-int emit_boundary_unit_header(int u)
-{
+
+
+impl ct_EmitBoundaryRun {
+    pub static int unit_header(int u)
+    {
     return g_entry.unit_header(u);
 }
+}
 
-pub const char *emit_boundary_last_error(void);
-const char *emit_boundary_last_error(void)
-{
+
+
+impl ct_EmitBoundaryRun {
+    pub static const char * last_error(void)
+    {
     return g_entry.last_error();
 }
+}
 
-pub int emit_boundary_error_line(void);
-int emit_boundary_error_line(void)
-{
+
+
+impl ct_EmitBoundaryRun {
+    pub static int error_line(void)
+    {
     return g_entry.error_line();
 }
+}
 
-pub int emit_boundary_error_col(void);
-int emit_boundary_error_col(void)
-{
+
+
+impl ct_EmitBoundaryRun {
+    pub static int error_col(void)
+    {
     return g_entry.error_col();
 }
+}
 
-pub void emit_boundary_set_path(const char *path);
-void emit_boundary_set_path(const char *path)
-{
+
+
+impl ct_EmitBoundaryCfg {
+    pub static void set_path(const char *path)
+    {
     g_entry.set_path(path);
 }
+}
 
-pub void emit_boundary_bind_units(void *units);
-void emit_boundary_bind_units(void *units)
-{
+
+
+impl ct_EmitBoundaryCfg {
+    pub static void bind_units(void *units)
+    {
     g_entry.bind_units(units);
 }
+}
 
-pub void emit_boundary_bind_io_mask(int mask);
-void emit_boundary_bind_io_mask(int mask)
-{
+
+
+impl ct_EmitBoundaryCfg {
+    pub static void bind_io_mask(int mask)
+    {
     g_entry.bind_io_mask(mask);
 }
+}
 
-pub void emit_boundary_clear_builtins(void);
-void emit_boundary_clear_builtins(void)
-{
+
+
+impl ct_EmitBoundaryCfg {
+    pub static void clear_builtins(void)
+    {
     g_entry.clear_builtins();
 }
+}
 
-pub void emit_boundary_add_builtin(int u);
-void emit_boundary_add_builtin(int u)
-{
+
+
+impl ct_EmitBoundaryCfg {
+    pub static void add_builtin(int u)
+    {
     g_entry.add_builtin(u);
 }
+}
 
-pub int emit_boundary_no_write(void);
-int emit_boundary_no_write(void)
-{
+
+
+impl ct_EmitBoundaryCfg {
+    pub static int no_write(void)
+    {
     return g_entry.no_write();
 }
+}
 
-pub int emit_boundary_ntmp(void);
-int emit_boundary_ntmp(void)
-{
+
+
+impl ct_EmitBoundaryCfg {
+    pub static int ntmp(void)
+    {
     return g_entry.ntmp();
 }
+}
 
-pub void emit_boundary_set_user_trim(int on);
-void emit_boundary_set_user_trim(int on)
-{
+
+
+impl ct_EmitBoundaryCfg {
+    pub static void set_user_trim(int on)
+    {
     g_entry.set_user_trim(on);
 }
+}
 
-pub void emit_boundary_set_lir_body_hook(void);
-void emit_boundary_set_lir_body_hook(void)
-{
+
+
+impl ct_EmitBoundaryCfg {
+    pub static void set_lir_body_hook(void)
+    {
     g_entry.set_lir_body_hook();
 }
+}
+

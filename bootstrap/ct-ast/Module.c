@@ -522,6 +522,9 @@ struct emit_LirPrint;
 struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
+struct build_ct_EmitBoundaryRun;
+struct build_ct_EmitBoundaryPlan;
+struct build_ct_EmitBoundaryCfg;
 struct build_EmitBoundary;
 struct lir_ct_LwEntryNs1;
 struct lir_ct_LwEntryNs2;
@@ -607,8 +610,8 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_fail_emit(voi
     int line;
     int col;
     (void)(_self);
-    line = ct_build_emit_boundary_error_line();
-    col = ct_build_emit_boundary_error_col();
+    line = ct_build_ct_EmitBoundaryRun_error_line();
+    col = ct_build_ct_EmitBoundaryRun_error_col();
     if (line > 0)     {
         return ct_semantics_ct_BndCfg_fail_at_col(ct_program_prog_pos(line, col), msg);
     }
@@ -697,7 +700,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
     rb = ct_semantics_ct_BndImports_imports_base();
     _self->path = path;
     ct_build_check_boundary_set_path(_self->path);
-    ct_build_emit_boundary_set_path(_self->path);
+    ct_build_ct_EmitBoundaryCfg_set_path(_self->path);
     if (ct_semantics_ct_BndImports_scan_imports(path) != 0)     {
         return (-1);
     }
@@ -744,7 +747,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
     ct_semantics_ct_BndImports_imports_restore(rb, nrels);
     _self->path = path;
     ct_build_check_boundary_set_path(_self->path);
-    ct_build_emit_boundary_set_path(_self->path);
+    ct_build_ct_EmitBoundaryCfg_set_path(_self->path);
     {
         struct build_UnitGraph g;
         g.units = _self->program.unit_table.units;
@@ -821,12 +824,12 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_emit_program(
     const char * why;
     int rc;
     build_g_mslices.units->__build_moduleunitsops_vptr->emit_bind(build_g_mslices.units);
-    rc = ct_build_emit_boundary_program(prog);
+    rc = ct_build_ct_EmitBoundaryRun_program(prog);
     if (rc == 1)     {
         return _self->__build_moduleops_vptr->fail(_self, "cannot build the emission plan");
     }
     if (rc != 0)     {
-        why = ct_build_emit_boundary_last_error();
+        why = ct_build_ct_EmitBoundaryRun_last_error();
         if (why[0])         {
             return _self->__build_moduleops_vptr->fail_emit(_self, why);
         }
@@ -863,7 +866,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_setup_builtin
                     if (ct_build_builtin_layer_live((&_self->builtins), fl))                     {
                         continue;
                     }
-                    if ((!ct_build_emit_boundary_unit_needs_layer(fu, lu)))                     {
+                    if ((!ct_build_ct_EmitBoundaryPlan_unit_needs_layer(fu, lu)))                     {
                         continue;
                     }
                     ct_build_builtin_layer_set_live((&_self->builtins), fl, 1);
@@ -909,8 +912,8 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_write_header(
     if ((!((pl > 5) && (strcmp(((_self->path + pl) - 5), ".h.ct") == 0))))     {
         return 0;
     }
-    if (ct_build_emit_boundary_header(outc) != 0)     {
-        why = ct_build_emit_boundary_last_error();
+    if (ct_build_ct_EmitBoundaryRun_header(outc) != 0)     {
+        why = ct_build_ct_EmitBoundaryRun_last_error();
         if (why[0])         {
             return _self->__build_moduleops_vptr->fail(_self, why);
         }
@@ -924,11 +927,11 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_write_map(voi
     struct build_Module *_self = self;
     const char * why;
     build_g_mslices.units->__build_moduleunitsops_vptr->emit_bind(build_g_mslices.units);
-    if (ct_build_emit_boundary_plan_map(prog, u) != 0)     {
+    if (ct_build_ct_EmitBoundaryPlan_plan_map(prog, u) != 0)     {
         return _self->__build_moduleops_vptr->fail(_self, "out of memory");
     }
-    if (ct_build_emit_boundary_map(dest, prog, u) != 0)     {
-        why = ct_build_emit_boundary_last_error();
+    if (ct_build_ct_EmitBoundaryRun_map(dest, prog, u) != 0)     {
+        why = ct_build_ct_EmitBoundaryRun_last_error();
         if (why[0])         {
             return _self->__build_moduleops_vptr->fail(_self, why);
         }
@@ -942,11 +945,11 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_write_model(v
     struct build_Module *_self = self;
     const char * why;
     build_g_mslices.units->__build_moduleunitsops_vptr->emit_bind(build_g_mslices.units);
-    if (ct_build_emit_boundary_plan_model(prog) != 0)     {
+    if (ct_build_ct_EmitBoundaryPlan_plan_model(prog) != 0)     {
         return _self->__build_moduleops_vptr->fail(_self, "out of memory");
     }
-    if (ct_build_emit_boundary_model(dest, prog) != 0)     {
-        why = ct_build_emit_boundary_last_error();
+    if (ct_build_ct_EmitBoundaryRun_model(dest, prog) != 0)     {
+        why = ct_build_ct_EmitBoundaryRun_last_error();
         if (why[0])         {
             return _self->__build_moduleops_vptr->fail(_self, why);
         }
@@ -2300,7 +2303,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleLayout_build_ModuleLayoutOp
     }
     n = ct_semantics_build_checks_inst_count(mm->ctx.sym);
     for (i = 0; i < n; i++)     {
-        ct_semantics_build_checks_layout_owner_set(mm->ctx.sym, i, ct_build_emit_boundary_inst_layout_owner(i));
+        ct_semantics_build_checks_layout_owner_set(mm->ctx.sym, i, ct_build_ct_EmitBoundaryPlan_inst_layout_owner(i));
     }
     return 0;
 }
@@ -2321,7 +2324,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleLayout_build_ModuleLayoutOp
         return v;
     }
     build_g_mslices.units->__build_moduleunitsops_vptr->emit_bind(build_g_mslices.units);
-    v = ct_build_emit_boundary_inst_layout_owner(ii);
+    v = ct_build_ct_EmitBoundaryPlan_inst_layout_owner(ii);
     ct_semantics_build_checks_layout_owner_set(mm->ctx.sym, ii, v);
     return v;
 }
@@ -2524,7 +2527,7 @@ static __attribute__((unused)) void ct_build_ct_ModuleUnits_build_ModuleUnitsOps
     struct build_ct_ModuleUnits *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
-    ct_build_emit_boundary_bind((&mm->program), mm->ctx.sym, mm->ctx.arena, ct_build_builtin_layer_units((&mm->builtins)), ct_build_builtin_layer_lives((&mm->builtins)), ct_build_builtin_layer_count((&mm->builtins)), mm->opts.emit_layout, mm->opts.lib_root, mm->opts.abi_n, mm->opts.abi_exports);
+    ct_build_ct_EmitBoundaryCfg_bind((&mm->program), mm->ctx.sym, mm->ctx.arena, ct_build_builtin_layer_units((&mm->builtins)), ct_build_builtin_layer_lives((&mm->builtins)), ct_build_builtin_layer_count((&mm->builtins)), mm->opts.emit_layout, mm->opts.lib_root, mm->opts.abi_n, mm->opts.abi_exports);
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:2530 */
@@ -2728,7 +2731,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleUnits_build_ModuleUnitsOps_
     memset((grown + m->program.unit_table.unitcap), 0, ((size_t)((cap - m->program.unit_table.unitcap)) * sizeof((*grown))));
     m->program.unit_table.units = grown;
     m->program.unit_table.unitcap = cap;
-    ct_build_emit_boundary_bind_units(grown);
+    ct_build_ct_EmitBoundaryCfg_bind_units(grown);
     return 0;
 }
 
@@ -2882,8 +2885,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleUnits_build_ModuleUnitsOps_
         }
     }
     const char * why;
-    if (ct_build_emit_boundary_unit_header(u) != 0)     {
-        why = ct_build_emit_boundary_last_error();
+    if (ct_build_ct_EmitBoundaryRun_unit_header(u) != 0)     {
+        why = ct_build_ct_EmitBoundaryRun_last_error();
         if (why[0])         {
             return m->__build_moduleops_vptr->fail_emit(m, why);
         }
@@ -2907,9 +2910,9 @@ static __attribute__((unused)) int ct_build_ct_ModuleUnits_build_ModuleUnitsOps_
     m->path = m->program.unit_table.units[u].path;
     ct_build_check_boundary_set_path(m->path);
     ct_semantics_ct_BndCfg_set_path(m->path);
-    ct_build_emit_boundary_bind_io_mask(build_g_mslices.units->__build_moduleunitsops_vptr->io_header_mask(build_g_mslices.units, u));
-    if (ct_build_emit_boundary_unit(u) != 0)     {
-        why = ct_build_emit_boundary_last_error();
+    ct_build_ct_EmitBoundaryCfg_bind_io_mask(build_g_mslices.units->__build_moduleunitsops_vptr->io_header_mask(build_g_mslices.units, u));
+    if (ct_build_ct_EmitBoundaryRun_unit(u) != 0)     {
+        why = ct_build_ct_EmitBoundaryRun_last_error();
         if (why[0])         {
             return m->__build_moduleops_vptr->fail_emit(m, why);
         }
@@ -3750,7 +3753,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
             if (mm->program.unit_table.units[r->u].is_map)             {
                 continue;
             }
-            if (ct_build_emit_boundary_plan_program(mm->program.unit_table.units[r->u].prog, r->u, mm->program.unit_table.units[r->u].is_hdr) != 0)             {
+            if (ct_build_ct_EmitBoundaryPlan_plan_program(mm->program.unit_table.units[r->u].prog, r->u, mm->program.unit_table.units[r->u].is_hdr) != 0)             {
                 r->rc = 1;
                 return 1;
             }
@@ -3760,7 +3763,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
             return 1;
         }
         build_g_mslices.units->__build_moduleunitsops_vptr->emit_bind(build_g_mslices.units);
-        if (ct_build_emit_boundary_plan_abi() != 0)         {
+        if (ct_build_ct_EmitBoundaryPlan_plan_abi() != 0)         {
             r->rc = 1;
             return 1;
         }
@@ -3774,13 +3777,13 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
         }
         hp = ct_program_prog_fmt("%s/%s.abi.h", mm->program.outdir, mm->program.unit_table.units[r->root_u].base);
         mm->opts.abi_mode = 1;
-        if (ct_build_emit_boundary_header(hp) != 0)         {
+        if (ct_build_ct_EmitBoundaryRun_header(hp) != 0)         {
             r->rc = 1;
             return 1;
         }
         {
             char * cp = ct_program_prog_fmt("%s/%s.abi.c", mm->program.outdir, mm->program.unit_table.units[r->root_u].base);
-            int cs = ct_build_emit_boundary_abi_source(cp);
+            int cs = ct_build_ct_EmitBoundaryPlan_abi_source(cp);
             if (cs < 0)             {
                 r->rc = 1;
                 return 1;
@@ -3799,7 +3802,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
             if (mm->program.unit_table.units[r->u].is_map)             {
                 continue;
             }
-            if (ct_build_emit_boundary_unit_dead_builtin(r->u))             {
+            if (ct_build_ct_EmitBoundaryPlan_unit_dead_builtin(r->u))             {
                 continue;
             }
             if (build_g_mslices.units->__build_moduleunitsops_vptr->emit_unit(build_g_mslices.units, r->u) != 0)             {
@@ -3831,7 +3834,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
             if (mm->program.unit_table.units[r->u].is_map)             {
                 continue;
             }
-            if (ct_build_emit_boundary_unit_dead_builtin(r->u))             {
+            if (ct_build_ct_EmitBoundaryPlan_unit_dead_builtin(r->u))             {
                 continue;
             }
             cstd = (mm->opts.std_flag ? mm->opts.std_flag : "-std=c99");
@@ -4371,7 +4374,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
     ct_build_check_boundary_set_in_builtin_layer(0);
     mm->program.computed_live = 0;
     mm->program.tgraph_done = 0;
-    ct_build_emit_boundary_clear_builtins();
+    ct_build_ct_EmitBoundaryCfg_clear_builtins();
     ct_build_check_boundary_set_in_builtin_layer(1);
     {
         char * bpath;
@@ -4403,7 +4406,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
                     return 1;
                 }
                 ct_build_builtin_layer_add((&mm->builtins), bu);
-                ct_build_emit_boundary_add_builtin(bu);
+                ct_build_ct_EmitBoundaryCfg_add_builtin(bu);
                 if (mm->program.unit_table.units[bu].is_map)                 {
                     int mi;
                     for (mi = 0; mi < ct_semantics_ct_BndTables_map_count(); mi++)                     {
@@ -4556,13 +4559,13 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
         }
         ct_build_lower_boundary_plan_set_builtin_headers(bu, bh, nb);
     }
-    ct_build_emit_boundary_set_user_trim((!mm->opts.lib_mode));
+    ct_build_ct_EmitBoundaryCfg_set_user_trim((!mm->opts.lib_mode));
     ct_build_lower_boundary_plan_reset();
     for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++)     {
         if (mm->program.unit_table.units[r->u].is_map)         {
             continue;
         }
-        if (ct_build_emit_boundary_plan_program(mm->program.unit_table.units[r->u].prog, r->u, mm->program.unit_table.units[r->u].is_hdr) != 0)         {
+        if (ct_build_ct_EmitBoundaryPlan_plan_program(mm->program.unit_table.units[r->u].prog, r->u, mm->program.unit_table.units[r->u].is_hdr) != 0)         {
             r->rc = ct_semantics_ct_BndCfg_report();
             return 1;
         }
@@ -4583,7 +4586,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
         }
         if ((ct_build_lower_boundary_on() && ct_build_lower_boundary_emit_on()))         {
             int verr = ct_build_lower_boundary_verifier_errors();
-            if (ct_build_lower_boundary_build_unit((void *)((&mm->program.unit_table.units[r->u])), r->u, ct_build_emit_boundary_ntmp(), (void *)(mm->ctx.sym)) != 0)             {
+            if (ct_build_lower_boundary_build_unit((void *)((&mm->program.unit_table.units[r->u])), r->u, ct_build_ct_EmitBoundaryCfg_ntmp(), (void *)(mm->ctx.sym)) != 0)             {
                 if (((ct_build_lower_boundary_verifier_errors() > verr) && (!getenv("CT_LIR_STRICT"))))                 {
                     ct_build_lower_boundary_set_switch(0);
                 }
@@ -4597,7 +4600,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
                 }
             }
             else             {
-                ct_build_emit_boundary_set_lir_body_hook();
+                ct_build_ct_EmitBoundaryCfg_set_lir_body_hook();
             }
         }
         if (build_g_mslices.units->__build_moduleunitsops_vptr->emit_unit(build_g_mslices.units, r->u) != 0)         {
@@ -4949,7 +4952,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleFinish_build_ModuleFinishOp
         if (mm->program.unit_table.units[u].is_map)         {
             continue;
         }
-        if (ct_build_emit_boundary_unit_dead_builtin(u))         {
+        if (ct_build_ct_EmitBoundaryPlan_unit_dead_builtin(u))         {
             continue;
         }
         obj = ct_program_prog_fmt("%s/%s.o", mm->program.outdir, mm->program.unit_table.units[u].base);
@@ -4977,7 +4980,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleFinish_build_ModuleFinishOp
         return 1;
     }
     if (mm->opts.emit_c)     {
-        if (ct_build_emit_boundary_no_write())         {
+        if (ct_build_ct_EmitBoundaryCfg_no_write())         {
             return 0;
         }
         if (build_g_mslices.build->__build_modulebuildops_vptr->br_amalgam(build_g_mslices.build, r) != 0)         {

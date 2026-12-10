@@ -416,6 +416,9 @@ struct emit_LirPrint;
 struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
+struct build_ct_EmitBoundaryRun;
+struct build_ct_EmitBoundaryPlan;
+struct build_ct_EmitBoundaryCfg;
 struct build_EmitBoundary;
 struct lir_ct_LwEntryNs1;
 struct lir_ct_LwEntryNs2;
@@ -460,150 +463,177 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-void ct_build_emit_boundary_bind(struct program_Program *, void *, void *, int *, int *, int, int, int, int, const int *);
-void ct_build_emit_boundary_plan_reset(void);
-int ct_build_emit_boundary_plan_program(int, int, int);
-int ct_build_emit_boundary_abi_source(const char *);
-int ct_build_emit_boundary_plan_abi(void);
-int ct_build_emit_boundary_plan_map(int, int);
-int ct_build_emit_boundary_plan_model(int);
-int ct_build_emit_boundary_unit_needs_layer(int, int);
-int ct_build_emit_boundary_unit_dead_builtin(int);
-int ct_build_emit_boundary_inst_layout_owner(int);
-int ct_build_emit_boundary_program(int);
-int ct_build_emit_boundary_header(const char *);
-int ct_build_emit_boundary_map(const char *, int, int);
-int ct_build_emit_boundary_model(const char *, int);
-int ct_build_emit_boundary_unit(int);
-int ct_build_emit_boundary_unit_header(int);
-const char * ct_build_emit_boundary_last_error(void);
-int ct_build_emit_boundary_error_line(void);
-int ct_build_emit_boundary_error_col(void);
-void ct_build_emit_boundary_set_path(const char *);
-void ct_build_emit_boundary_bind_units(void *);
-void ct_build_emit_boundary_bind_io_mask(int);
-void ct_build_emit_boundary_clear_builtins(void);
-void ct_build_emit_boundary_add_builtin(int);
-int ct_build_emit_boundary_no_write(void);
-int ct_build_emit_boundary_ntmp(void);
-void ct_build_emit_boundary_set_user_trim(int);
-void ct_build_emit_boundary_set_lir_body_hook(void);
+void ct_build_ct_EmitBoundaryCfg_bind(struct program_Program * prog, void * sym, void * arena, int * lay_units, int * lay_lives, int nlay, int emit_layout, int lib_root, int abi_n, const int * abi_exports);
+void ct_build_ct_EmitBoundaryPlan_plan_reset();
+int ct_build_ct_EmitBoundaryPlan_plan_program(int prog, int unit, int is_header);
+int ct_build_ct_EmitBoundaryPlan_abi_source(const char * path);
+int ct_build_ct_EmitBoundaryPlan_plan_abi();
+int ct_build_ct_EmitBoundaryPlan_plan_map(int prog, int u);
+int ct_build_ct_EmitBoundaryPlan_plan_model(int prog);
+int ct_build_ct_EmitBoundaryPlan_unit_needs_layer(int unit, int lu);
+int ct_build_ct_EmitBoundaryPlan_unit_dead_builtin(int unit);
+int ct_build_ct_EmitBoundaryPlan_inst_layout_owner(int ii);
+int ct_build_ct_EmitBoundaryRun_program(int prog);
+int ct_build_ct_EmitBoundaryRun_header(const char * outc);
+int ct_build_ct_EmitBoundaryRun_map(const char * dest, int prog, int u);
+int ct_build_ct_EmitBoundaryRun_model(const char * dest, int prog);
+int ct_build_ct_EmitBoundaryRun_unit(int u);
+int ct_build_ct_EmitBoundaryRun_unit_header(int u);
+const char * ct_build_ct_EmitBoundaryRun_last_error();
+int ct_build_ct_EmitBoundaryRun_error_line();
+int ct_build_ct_EmitBoundaryRun_error_col();
+void ct_build_ct_EmitBoundaryCfg_set_path(const char * path);
+void ct_build_ct_EmitBoundaryCfg_bind_units(void * units);
+void ct_build_ct_EmitBoundaryCfg_bind_io_mask(int mask);
+void ct_build_ct_EmitBoundaryCfg_clear_builtins();
+void ct_build_ct_EmitBoundaryCfg_add_builtin(int u);
+int ct_build_ct_EmitBoundaryCfg_no_write();
+int ct_build_ct_EmitBoundaryCfg_ntmp();
+void ct_build_ct_EmitBoundaryCfg_set_user_trim(int on);
+void ct_build_ct_EmitBoundaryCfg_set_lir_body_hook();
 static struct emit_EntryWriter build_g_entry = { .__emit_entrywriterops_vptr = &ct_emit_EntryWriter_emit_EntryWriterOps_vtable,
         .__emit_entrylayerops_vptr = &ct_emit_EntryWriter_emit_EntryLayerOps_vtable,
         .__emit_entryshellops_vptr = &ct_emit_EntryWriter_emit_EntryShellOps_vtable,
         .__emit_entrysurfaceops_vptr = &ct_emit_EntryWriter_emit_EntrySurfaceOps_vtable,
         .__emit_entryplanops_vptr = &ct_emit_EntryWriter_emit_EntryPlanOps_vtable,
         .__emit_entryglueops_vptr = &ct_emit_EntryWriter_emit_EntryGlueOps_vtable };
-
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:40 */
-void ct_build_emit_boundary_bind(struct program_Program * prog, void * sym, void * arena, int * lay_units, int * lay_lives, int nlay, int emit_layout, int lib_root, int abi_n, const int * abi_exports) {
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:47 */
+void ct_build_ct_EmitBoundaryCfg_bind(struct program_Program * prog, void * sym, void * arena, int * lay_units, int * lay_lives, int nlay, int emit_layout, int lib_root, int abi_n, const int * abi_exports) {
     build_g_entry.__emit_entrywriterops_vptr->bind(&build_g_entry, prog, sym, arena, lay_units, lay_lives, nlay, emit_layout, lib_root, abi_n, abi_exports);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:52 */
-void ct_build_emit_boundary_plan_reset(void) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:62 */
+void ct_build_ct_EmitBoundaryPlan_plan_reset() {
     build_g_entry.__emit_entrywriterops_vptr->plan_reset(&build_g_entry);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:58 */
-int ct_build_emit_boundary_plan_program(int prog, int unit, int is_header) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:71 */
+int ct_build_ct_EmitBoundaryPlan_plan_program(int prog, int unit, int is_header) {
     return build_g_entry.__emit_entrywriterops_vptr->plan_program(&build_g_entry, prog, unit, is_header);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:65 */
-int ct_build_emit_boundary_abi_source(const char * path) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:81 */
+int ct_build_ct_EmitBoundaryPlan_abi_source(const char * path) {
     return ct_emit_ct_emit_abi_source(path);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:71 */
-int ct_build_emit_boundary_plan_abi(void) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:90 */
+int ct_build_ct_EmitBoundaryPlan_plan_abi() {
     return build_g_entry.__emit_entrywriterops_vptr->plan_abi(&build_g_entry);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:77 */
-int ct_build_emit_boundary_plan_map(int prog, int u) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:99 */
+int ct_build_ct_EmitBoundaryPlan_plan_map(int prog, int u) {
     return build_g_entry.__emit_entrywriterops_vptr->plan_map(&build_g_entry, prog, u);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:83 */
-int ct_build_emit_boundary_plan_model(int prog) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:108 */
+int ct_build_ct_EmitBoundaryPlan_plan_model(int prog) {
     return build_g_entry.__emit_entrywriterops_vptr->plan_model(&build_g_entry, prog);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:89 */
-int ct_build_emit_boundary_unit_needs_layer(int unit, int lu) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:117 */
+int ct_build_ct_EmitBoundaryPlan_unit_needs_layer(int unit, int lu) {
     return build_g_entry.__emit_entrywriterops_vptr->unit_needs_layer(&build_g_entry, unit, lu);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:95 */
-int ct_build_emit_boundary_unit_dead_builtin(int unit) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:126 */
+int ct_build_ct_EmitBoundaryPlan_unit_dead_builtin(int unit) {
     return build_g_entry.__emit_entrywriterops_vptr->unit_dead_builtin(&build_g_entry, unit);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:101 */
-int ct_build_emit_boundary_inst_layout_owner(int ii) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:135 */
+int ct_build_ct_EmitBoundaryPlan_inst_layout_owner(int ii) {
     return build_g_entry.__emit_entrywriterops_vptr->inst_layout_owner(&build_g_entry, ii);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:109 */
-int ct_build_emit_boundary_program(int prog) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:146 */
+int ct_build_ct_EmitBoundaryRun_program(int prog) {
     return build_g_entry.__emit_entrywriterops_vptr->program(&build_g_entry, prog);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:115 */
-int ct_build_emit_boundary_header(const char * outc) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:155 */
+int ct_build_ct_EmitBoundaryRun_header(const char * outc) {
     return build_g_entry.__emit_entrywriterops_vptr->header(&build_g_entry, outc);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:121 */
-int ct_build_emit_boundary_map(const char * dest, int prog, int u) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:164 */
+int ct_build_ct_EmitBoundaryRun_map(const char * dest, int prog, int u) {
     return build_g_entry.__emit_entrywriterops_vptr->map(&build_g_entry, dest, prog, u);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:127 */
-int ct_build_emit_boundary_model(const char * dest, int prog) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:173 */
+int ct_build_ct_EmitBoundaryRun_model(const char * dest, int prog) {
     return build_g_entry.__emit_entrywriterops_vptr->model(&build_g_entry, dest, prog);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:133 */
-int ct_build_emit_boundary_unit(int u) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:182 */
+int ct_build_ct_EmitBoundaryRun_unit(int u) {
     return build_g_entry.__emit_entrywriterops_vptr->unit(&build_g_entry, u);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:139 */
-int ct_build_emit_boundary_unit_header(int u) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:191 */
+int ct_build_ct_EmitBoundaryRun_unit_header(int u) {
     return build_g_entry.__emit_entrywriterops_vptr->unit_header(&build_g_entry, u);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:145 */
-const char * ct_build_emit_boundary_last_error(void) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:200 */
+const char * ct_build_ct_EmitBoundaryRun_last_error() {
     return build_g_entry.__emit_entrywriterops_vptr->last_error(&build_g_entry);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:151 */
-int ct_build_emit_boundary_error_line(void) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:209 */
+int ct_build_ct_EmitBoundaryRun_error_line() {
     return build_g_entry.__emit_entrywriterops_vptr->error_line(&build_g_entry);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:157 */
-int ct_build_emit_boundary_error_col(void) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:218 */
+int ct_build_ct_EmitBoundaryRun_error_col() {
     return build_g_entry.__emit_entrywriterops_vptr->error_col(&build_g_entry);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:163 */
-void ct_build_emit_boundary_set_path(const char * path) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:227 */
+void ct_build_ct_EmitBoundaryCfg_set_path(const char * path) {
     build_g_entry.__emit_entrywriterops_vptr->set_path(&build_g_entry, path);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:169 */
-void ct_build_emit_boundary_bind_units(void * units) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:236 */
+void ct_build_ct_EmitBoundaryCfg_bind_units(void * units) {
     build_g_entry.__emit_entrywriterops_vptr->bind_units(&build_g_entry, units);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:175 */
-void ct_build_emit_boundary_bind_io_mask(int mask) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:245 */
+void ct_build_ct_EmitBoundaryCfg_bind_io_mask(int mask) {
     build_g_entry.__emit_entrywriterops_vptr->bind_io_mask(&build_g_entry, mask);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:181 */
-void ct_build_emit_boundary_clear_builtins(void) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:254 */
+void ct_build_ct_EmitBoundaryCfg_clear_builtins() {
     build_g_entry.__emit_entrywriterops_vptr->clear_builtins(&build_g_entry);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:187 */
-void ct_build_emit_boundary_add_builtin(int u) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:263 */
+void ct_build_ct_EmitBoundaryCfg_add_builtin(int u) {
     build_g_entry.__emit_entrywriterops_vptr->add_builtin(&build_g_entry, u);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:193 */
-int ct_build_emit_boundary_no_write(void) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:272 */
+int ct_build_ct_EmitBoundaryCfg_no_write() {
     return build_g_entry.__emit_entrywriterops_vptr->no_write(&build_g_entry);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:199 */
-int ct_build_emit_boundary_ntmp(void) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:281 */
+int ct_build_ct_EmitBoundaryCfg_ntmp() {
     return build_g_entry.__emit_entrywriterops_vptr->ntmp(&build_g_entry);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:205 */
-void ct_build_emit_boundary_set_user_trim(int on) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:290 */
+void ct_build_ct_EmitBoundaryCfg_set_user_trim(int on) {
     build_g_entry.__emit_entrywriterops_vptr->set_user_trim(&build_g_entry, on);
 }
-/* selfhost/ct-ast/build/EmitBoundary.h.ct:211 */
-void ct_build_emit_boundary_set_lir_body_hook(void) {
+
+/* selfhost/ct-ast/build/EmitBoundary.h.ct:299 */
+void ct_build_ct_EmitBoundaryCfg_set_lir_body_hook() {
     build_g_entry.__emit_entrywriterops_vptr->set_lir_body_hook(&build_g_entry);
 }
+

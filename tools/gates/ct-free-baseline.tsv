@@ -8,7 +8,6 @@ selfhost/ct-ast/ast/StrPool.h.ct	5
 selfhost/ct-ast/build/BuiltinLayer.h.ct	12
 selfhost/ct-ast/build/CcCommand.h.ct	1
 selfhost/ct-ast/build/CheckBoundary.h.ct	8
-selfhost/ct-ast/build/EmitBoundary.h.ct	28
 selfhost/ct-ast/build/LowerBoundary.h.ct	15
 selfhost/ct-ast/build/ModuleBoundary.h.ct	15
 selfhost/ct-ast/build/UnitGraph.h.ct	2

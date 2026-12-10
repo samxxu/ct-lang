@@ -541,8 +541,8 @@ impl ModuleOps for Module {
     {
         int line, col;
         (void)self;
-        line = emit_boundary_error_line();
-        col = emit_boundary_error_col();
+        line = ct_EmitBoundaryRun::error_line();
+        col = ct_EmitBoundaryRun::error_col();
         if (line > 0) return ct_BndCfg::fail_at_col(program::prog_pos(line, col), msg);
         return ct_BndCfg::fail_driver(msg);
     }
@@ -667,7 +667,7 @@ impl ModuleOps for Module {
         rb = ct_BndImports::imports_base();
         self->path = path;
         check_boundary_set_path(self->path);
-        emit_boundary_set_path(self->path);
+        ct_EmitBoundaryCfg::set_path(self->path);
         if (ct_BndImports::scan_imports(path) != 0) return -1;
         nrels = ct_BndImports::import_count(rb);
         for (i = 0; i < nrels; i++) {
@@ -725,7 +725,7 @@ impl ModuleOps for Module {
         ct_BndImports::imports_restore(rb, nrels);
         self->path = path;
         check_boundary_set_path(self->path);
-        emit_boundary_set_path(self->path);
+        ct_EmitBoundaryCfg::set_path(self->path);
         /* Type aliases visible here: every `pub` alias of a unit in this unit's
            transitive import closure (the same reachability the map lookup and
            the generated C headers use). Then the unit's own top-level aliases
@@ -877,10 +877,10 @@ impl ModuleOps for Module {
            plan, builds the one program's rows (when the mode is not a build)
            and emits, so build only maps its two failure kinds. */
         g_mslices.units->emit_bind();
-        rc = emit_boundary_program(prog);
+        rc = ct_EmitBoundaryRun::program(prog);
         if (rc == 1) return self->fail("cannot build the emission plan");
         if (rc != 0) {
-            why = emit_boundary_last_error();
+            why = ct_EmitBoundaryRun::last_error();
             if (why[0]) return self->fail_emit(why);
             return -1;
         }
@@ -919,7 +919,7 @@ impl ModuleOps for Module {
                         int lu = builtin_layer_unit(&self->builtins, fl);
                         if (lu < 0 || lu == fu) continue;
                         if (builtin_layer_live(&self->builtins, fl)) continue;
-                        if (!emit_boundary_unit_needs_layer(fu, lu)) continue;
+                        if (!ct_EmitBoundaryPlan::unit_needs_layer(fu, lu)) continue;
                         builtin_layer_set_live(&self->builtins, fl, 1);
                         changed = 1;
                     }
@@ -1007,8 +1007,8 @@ impl ModuleOps for Module {
         (void)self;
         pl = strlen(self->path);
         if (!(pl > 5 && strcmp(self->path + pl - 5, ".h.ct") == 0)) return 0;
-        if (emit_boundary_header(outc) != 0) {
-            why = emit_boundary_last_error();
+        if (ct_EmitBoundaryRun::header(outc) != 0) {
+            why = ct_EmitBoundaryRun::last_error();
             if (why[0]) return self->fail(why);
             return -1;
         }
@@ -1021,9 +1021,9 @@ impl ModuleOps for Module {
         /* S8 closeout: the emit entry selects the six JSON sections; the
            writer renders plan rows only (no symbol table / AST read). */
         g_mslices.units->emit_bind();
-        if (emit_boundary_plan_map(prog, u) != 0) return self->fail("out of memory");
-        if (emit_boundary_map(dest, prog, u) != 0) {
-            why = emit_boundary_last_error();
+        if (ct_EmitBoundaryPlan::plan_map(prog, u) != 0) return self->fail("out of memory");
+        if (ct_EmitBoundaryRun::map(dest, prog, u) != 0) {
+            why = ct_EmitBoundaryRun::last_error();
             if (why[0]) return self->fail(why);
             return -1;
         }
@@ -1035,9 +1035,9 @@ impl ModuleOps for Module {
         const char *why;
         /* S8 closeout: same contract for the model's three sections. */
         g_mslices.units->emit_bind();
-        if (emit_boundary_plan_model(prog) != 0) return self->fail("out of memory");
-        if (emit_boundary_model(dest, prog) != 0) {
-            why = emit_boundary_last_error();
+        if (ct_EmitBoundaryPlan::plan_model(prog) != 0) return self->fail("out of memory");
+        if (ct_EmitBoundaryRun::model(dest, prog) != 0) {
+            why = ct_EmitBoundaryRun::last_error();
             if (why[0]) return self->fail(why);
             return -1;
         }
@@ -2329,7 +2329,7 @@ impl ModuleLayoutOps for ct_ModuleLayout {
         n = semantics::build_checks_inst_count(mm->ctx.sym);
         for (i = 0; i < n; i++)
             semantics::build_checks_layout_owner_set(mm->ctx.sym, i,
-                                           emit_boundary_inst_layout_owner(i));
+                                           ct_EmitBoundaryPlan::inst_layout_owner(i));
         return 0;
     }
     int inst_layout_owner(int ii)
@@ -2343,7 +2343,7 @@ impl ModuleLayoutOps for ct_ModuleLayout {
         v = semantics::build_checks_layout_owner(mm->ctx.sym, ii);
         if (v >= 0) return v;
         g_mslices.units->emit_bind();
-        v = emit_boundary_inst_layout_owner(ii);
+        v = ct_EmitBoundaryPlan::inst_layout_owner(ii);
         semantics::build_checks_layout_owner_set(mm->ctx.sym, ii, v);
         return v;
     }
@@ -2520,7 +2520,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
     {
         struct Module *mm = (struct Module *)self->m;
         (void)mm;
-        emit_boundary_bind(&mm->program, mm->ctx.sym, mm->ctx.arena,
+        ct_EmitBoundaryCfg::bind(&mm->program, mm->ctx.sym, mm->ctx.arena,
                            builtin_layer_units(&mm->builtins),
                            builtin_layer_lives(&mm->builtins),
                            builtin_layer_count(&mm->builtins),
@@ -2691,7 +2691,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
                (size_t)(cap - m->program.unit_table.unitcap) * sizeof(*grown));
         m->program.unit_table.units = grown;
         m->program.unit_table.unitcap = cap;
-        emit_boundary_bind_units(grown);
+        ct_EmitBoundaryCfg::bind_units(grown);
         return 0;
     }
     int ensure_incdir_capacity(int need)
@@ -2803,8 +2803,8 @@ impl ModuleUnitsOps for ct_ModuleUnits {
             if (bs >= 0 && m->program.computed_live && !builtin_layer_live(&m->builtins, bs)) return 0;
         }
         const char *why;
-        if (emit_boundary_unit_header(u) != 0) {
-            why = emit_boundary_last_error();
+        if (ct_EmitBoundaryRun::unit_header(u) != 0) {
+            why = ct_EmitBoundaryRun::last_error();
             if (why[0]) return m->fail_emit(why);
             return -1;
         }
@@ -2824,9 +2824,9 @@ impl ModuleUnitsOps for ct_ModuleUnits {
         m->path = m->program.unit_table.units[u].path;
         check_boundary_set_path(m->path);
         ct_BndCfg::set_path(m->path);
-        emit_boundary_bind_io_mask(g_mslices.units->io_header_mask( u));
-        if (emit_boundary_unit(u) != 0) {
-            why = emit_boundary_last_error();
+        ct_EmitBoundaryCfg::bind_io_mask(g_mslices.units->io_header_mask( u));
+        if (ct_EmitBoundaryRun::unit(u) != 0) {
+            why = ct_EmitBoundaryRun::last_error();
             if (why[0]) return m->fail_emit(why);
             return -1;
         }
@@ -3491,14 +3491,14 @@ impl ModuleBuildOps for ct_ModuleBuild {
                 lower_boundary_plan_reset();
                 for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++) {
                     if (mm->program.unit_table.units[r->u].is_map) continue;
-                    if (emit_boundary_plan_program(mm->program.unit_table.units[r->u].prog, r->u,
+                    if (ct_EmitBoundaryPlan::plan_program(mm->program.unit_table.units[r->u].prog, r->u,
                                                    mm->program.unit_table.units[r->u].is_hdr) != 0)
                         { r->rc = 1; return 1; }
                 }
                 if (g_mslices.scan->lib_scan( r->root_u) != 0) { r->rc = 1; return 1; }
                 /* the export set is filled by the scan: refresh the bound ABI */
                 g_mslices.units->emit_bind();
-                if (emit_boundary_plan_abi() != 0) { r->rc = 1; return 1; }
+                if (ct_EmitBoundaryPlan::plan_abi() != 0) { r->rc = 1; return 1; }
                 mm->program.outdir = program::prog_dup(od);
                 if (ct_ensure_dir(mm->program.outdir) != 0) {
                     fprintf(stderr, "ctc: cannot create '%s'%s\n", mm->program.outdir,
@@ -3508,14 +3508,14 @@ impl ModuleBuildOps for ct_ModuleBuild {
                 hp = program::prog_fmt("%s/%s.abi.h", mm->program.outdir,
                                               mm->program.unit_table.units[r->root_u].base);
                 mm->opts.abi_mode = 1;
-                if (emit_boundary_header(hp) != 0) { r->rc = 1; return 1; }
+                if (ct_EmitBoundaryRun::header(hp) != 0) { r->rc = 1; return 1; }
                 /* v1-PH-4 S2: one project-level `.abi.c` for the wrapper / B
                    surface. Only an `ABI pub`-only project (or a project with no
                    ABI method) skips it, keeping the old product set. */
                 {
                     char *cp = program::prog_fmt("%s/%s.abi.c", mm->program.outdir,
                                                  mm->program.unit_table.units[r->root_u].base);
-                    int cs = emit_boundary_abi_source(cp);
+                    int cs = ct_EmitBoundaryPlan::abi_source(cp);
                     if (cs < 0) { r->rc = 1; return 1; }
                     mm->opts.abi_src_written = (cs == 0);
                 }
@@ -3532,7 +3532,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                    visibility; R5 folds these objects into the archive. */
                 for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++) {
                     if (mm->program.unit_table.units[r->u].is_map) continue;
-                    if (emit_boundary_unit_dead_builtin(r->u)) continue;
+                    if (ct_EmitBoundaryPlan::unit_dead_builtin(r->u)) continue;
                     if (g_mslices.units->emit_unit( r->u) != 0) { r->rc = 1; return 1; }
                     if (mm->program.unit_table.units[r->u].is_hdr && g_mslices.units->write_unit_header( r->u) != 0) { r->rc = 1; return 1; }
                 }
@@ -3554,7 +3554,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                     cmd = 0;
                     cmdcap = 0;
                     if (mm->program.unit_table.units[r->u].is_map) continue;
-                    if (emit_boundary_unit_dead_builtin(r->u)) continue;
+                    if (ct_EmitBoundaryPlan::unit_dead_builtin(r->u)) continue;
                     /* Phase 41: _Atomic needs C11. Keep the user's explicit
                        gnu99/c11 choice; lift the default c99 only when an
                        atomic builtin was actually lowered. */
@@ -4021,7 +4021,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
         check_boundary_set_in_builtin_layer(0);
         mm->program.computed_live = 0;
         mm->program.tgraph_done = 0;
-        emit_boundary_clear_builtins();
+        ct_EmitBoundaryCfg::clear_builtins();
         check_boundary_set_in_builtin_layer(1);
         {
             char *bpath;
@@ -4045,7 +4045,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
                     bu = mm->load_unit(bpath);
                     if (bu < 0) { r->rc = ct_BndCfg::report(); return 1; }
                     builtin_layer_add(&mm->builtins, bu);
-                    emit_boundary_add_builtin(bu);
+                    ct_EmitBoundaryCfg::add_builtin(bu);
                     /* D-036 D3/D4: the mapping rows of the layer's own
                        `.m.ct` are marked so visibility, priority and the
                        activation gate can tell them apart from a package's. */
@@ -4200,13 +4200,13 @@ impl ModuleLoadOps for ct_ModuleLoad {
         /* LANG-53 S3: bind the user-unit trim for an `--emit-c` product. It
            only makes the emitter bracket raw text with the keep tags; the
            pruning itself happens in `br_amalgam`, after the products exist. */
-        emit_boundary_set_user_trim(!mm->opts.lib_mode);
+        ct_EmitBoundaryCfg::set_user_trim(!mm->opts.lib_mode);
         /* S8 emitter contract: the shell plan is built once, after every unit
            and the symbol table are final. The shell writers only render it. */
         lower_boundary_plan_reset();
         for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++) {
             if (mm->program.unit_table.units[r->u].is_map) continue;
-            if (emit_boundary_plan_program(mm->program.unit_table.units[r->u].prog, r->u,
+            if (ct_EmitBoundaryPlan::plan_program(mm->program.unit_table.units[r->u].prog, r->u,
                                            mm->program.unit_table.units[r->u].is_hdr) != 0)
                 { r->rc = ct_BndCfg::report(); return 1; }
         }
@@ -4223,7 +4223,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
             if (lower_boundary_on() && lower_boundary_emit_on()) {
                 int verr = lower_boundary_verifier_errors();
                 if (lower_boundary_build_unit((void *)&mm->program.unit_table.units[r->u], r->u,
-                        emit_boundary_ntmp(), (void *)mm->ctx.sym) != 0) {
+                        ct_EmitBoundaryCfg::ntmp(), (void *)mm->ctx.sym) != 0) {
                     /* S8: the TIR/LIR verifier and the emitter still own
                        different diagnostics. A program the AST path rejects
                        with a richer message (an unknown method receiver, a
@@ -4242,7 +4242,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
                         { r->rc = ct_BndCfg::report(); return 1; }
                     }
                 } else {
-                    emit_boundary_set_lir_body_hook();
+                    ct_EmitBoundaryCfg::set_lir_body_hook();
                 }
             }
             if (g_mslices.units->emit_unit( r->u) != 0) {
@@ -4564,7 +4564,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
         for (u = 0; u < mm->program.unit_table.nunits; u++) {
             char *obj;
             if (mm->program.unit_table.units[u].is_map) continue;
-            if (emit_boundary_unit_dead_builtin(u)) continue;
+            if (ct_EmitBoundaryPlan::unit_dead_builtin(u)) continue;
             obj = program::prog_fmt("%s/%s.o", mm->program.outdir,
                                            mm->program.unit_table.units[u].base);
             if (ct_cmd_token(cmd, cap, obj) != 0) {
@@ -4590,7 +4590,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
         if (mm->opts.emit_c) {
             /* PH-69-R1: `ct check` reuses this path only for the unit graph;
                the suggested cc line is not part of check output. */
-            if (emit_boundary_no_write()) return 0;
+            if (ct_EmitBoundaryCfg::no_write()) return 0;
             /* SH-130: fold the per-unit products into the requested shape
                before the cc line names them. */
             if (g_mslices.build->br_amalgam( r) != 0) { r->rc = 1; return 1; }

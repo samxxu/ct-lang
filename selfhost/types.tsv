@@ -415,6 +415,9 @@ build	ct_ModuleSlices	row
 build	ct_ModuleUnits	session
 build	BuiltinLayer	row
 build	CheckBoundary	row
+build	ct_EmitBoundaryCfg	host
+build	ct_EmitBoundaryPlan	host
+build	ct_EmitBoundaryRun	host
 build	EmitBoundary	row
 build	LowerBoundary	row
 build	Cache	value
