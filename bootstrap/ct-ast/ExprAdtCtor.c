@@ -174,6 +174,8 @@ struct grammar_ct_ExprCoreNs;
 struct grammar_ct_ExprAdtCtorNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprOptionalNs;
+struct grammar_ExprRecvMut;
+struct grammar_ct_ExprCallCheckNs;
 struct Vec_int;
 struct grammar_ct_ExprClosureNs;
 struct grammar_ct_ExprInstantiateNs;

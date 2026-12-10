@@ -282,27 +282,6 @@ pub trait ExprClosure {
 }
 
 
-pub trait ExprCallCheck {
-    int  record_call(const char *callee, int line);
-
-    int  arity_check(struct Pos srcpos, const char *callee, int got, int want);
-
-    int  map_arity(struct Pos srcpos, const char *trait, const char *method, int got);
-
-    int  argtype_check(struct Pos srcpos, const char *callee, int args, int fi, int ti, int mi);
-
-    /* SH-60: a static map's actuals are compared with the host trait's
-       signature (same rules as 19.2) but a confident mismatch is a hard error,
-       not a warning: the recipe splices the actual into the generated call, so
-       nothing else can catch it, and `ct check` never sees an imported
-       mapping unit. */
-    int  argtype_check_static(struct Pos srcpos, const char *callee, int args, int ti, int mi);
-
-    /* 25.1: the silent half of `argtype_check` -- 0 compatible / undecidable,
-       1 a confident mismatch written to `msg`. A type host with several
-       candidate maps asks every candidate before it warns. */
-    int  argtype_mismatch(int args, int fi, int ti, int mi, char *msg, int cap);
-}
 
 
 /* Phase 35: `ExprOps` is at MAX_METHODS; trait-instance type reading gets the
@@ -375,10 +354,6 @@ pub trait ExprNew {
    severity policy as 19.2. The annotation is the author's contract; this is
    not a dataflow analysis. The generated C is untouched. The helper lives in
    its own small trait because `ExprOps` is at MAX_METHODS. */
-pub trait ExprRecvMut {
-    int  recv_mut_check(int recv, const char *rtype, int is_mut, struct Pos srcpos,
-                        const char *method);
-}
 
 pub trait ExprTypes {
     /* PH-79 fix SH-100: an array value where a `T[]` is expected becomes a
@@ -464,7 +439,7 @@ pub struct ct_ExprCallCheck {
     /* R4-4: the call-site facts (direct-call table, call position, argument
        position frames, fn-value flag) live in the grammar record. */
     struct CallSite site;
-} use ExprCallCheck, ExprRecvMut, ExprBinding;
+} use ExprBinding;
 
 
 

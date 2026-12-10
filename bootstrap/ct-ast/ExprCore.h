@@ -167,6 +167,8 @@ struct grammar_ct_ExprCoreNs;
 struct grammar_ct_ExprAdtCtorNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprOptionalNs;
+struct grammar_ExprRecvMut;
+struct grammar_ct_ExprCallCheckNs;
 struct Vec_int;
 struct grammar_ct_ExprClosureNs;
 struct grammar_ct_ExprInstantiateNs;
@@ -666,19 +668,6 @@ struct grammar_ExprClosure_iface {
     const struct grammar_ExprClosure_vtbl *vt;
 };
 
-struct grammar_ExprCallCheck_vtbl {
-    int (*record_call)(void *, const char *, int);
-    int (*arity_check)(void *, struct source_Pos, const char *, int, int);
-    int (*map_arity)(void *, struct source_Pos, const char *, const char *, int);
-    int (*argtype_check)(void *, struct source_Pos, const char *, int, int, int, int);
-    int (*argtype_check_static)(void *, struct source_Pos, const char *, int, int, int);
-    int (*argtype_mismatch)(void *, int, int, int, int, char *, int);
-};
-struct grammar_ExprCallCheck_iface {
-    void *self;
-    const struct grammar_ExprCallCheck_vtbl *vt;
-};
-
 struct grammar_ExprTraitInst_vtbl {
     int (*parse_trait_inst_type)(void *, char *, int);
 };
@@ -721,14 +710,6 @@ struct grammar_ExprNew_vtbl {
 struct grammar_ExprNew_iface {
     void *self;
     const struct grammar_ExprNew_vtbl *vt;
-};
-
-struct grammar_ExprRecvMut_vtbl {
-    int (*recv_mut_check)(void *, int, const char *, int, struct source_Pos, const char *);
-};
-struct grammar_ExprRecvMut_iface {
-    void *self;
-    const struct grammar_ExprRecvMut_vtbl *vt;
 };
 
 struct grammar_ExprTypes_vtbl {
@@ -783,8 +764,6 @@ struct grammar_ct_ExprInstantiate {
 struct grammar_ct_ExprCallCheck {
     struct grammar_Expr * e;
     struct grammar_CallSite site;
-    const struct grammar_ExprCallCheck_vtbl *__grammar_exprcallcheck_vptr;
-    const struct grammar_ExprRecvMut_vtbl *__grammar_exprrecvmut_vptr;
     const struct grammar_ExprBinding_vtbl *__grammar_exprbinding_vptr;
 };
 struct grammar_ct_ExprClosure {

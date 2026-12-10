@@ -77,6 +77,7 @@ UNITS = {
         "argtype_check": ("argtype_check", "ct_ExprCallCheckNs", True),
         "argtype_check_static": ("argtype_check_static", "ct_ExprCallCheckNs", True),
         "record_call": ("record_call", "ct_ExprCallCheckNs", True),
+        "recv_mut_check": ("recv_mut_check", "ct_ExprCallCheckNs", True),
     },
     "Stmt": {
         "agg_span_end": ("agg_span_end", "ct_StmtAggNs", True),

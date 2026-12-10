@@ -116,6 +116,7 @@ import source::Pos;
 #define U_BNOT 3
 #define CT_EXPR_CLOSURE_HINT "tier 1: trait Op { int call(int x); } struct A { int n; } use Op; impl Op for A { int call(int x) { return x + self->n; } }"
 
+#define MAX_TEXT 160
 namespace grammar;
 /* REF-3 O5b: no `int unused` placeholder. The unit's object is
    `ct_ExprCallCheck` (layout in ExprCore.h.ct so sibling units see it; the
@@ -217,55 +218,57 @@ pub int argtype_mismatch_text( int args, int fi, int ti, int mi, const char **ou
    methods move onto this record. */
 static struct ct_ExprCallCheck g_expr_call_check;
 
-pub struct ct_ExprCallCheck *expr_call_check_host(void);
-struct ct_ExprCallCheck *expr_call_check_host(void)
-{
-    return &g_expr_call_check;
+/* REF-3c O7.7: the singleton accessor and the call judgement / receiver
+   mutability entries take the `ct_ExprCallCheck` host and keep no state of
+   their own, so they live on an explicit static-only namespace. no-state:
+   the namespace has no fields. */
+pub struct ct_ExprCallCheckNs {
 }
 
-/* R3-1: macros the moved family bodies use; a macro does not
-   cross a unit boundary, so the host unit carries them. */
-#define MAX_TEXT 160
+impl ct_ExprCallCheckNs {
+    pub static struct ct_ExprCallCheck *host()
+    {
+        return &g_expr_call_check;
+    }
 
-impl ExprCallCheck for ct_ExprCallCheck {
-    int arity_check(struct Pos srcpos, const char *callee, int got, int want)
+    pub static int arity_check(struct ct_ExprCallCheck *host, struct Pos srcpos, const char *callee, int got, int want)
     {
         if (got == want) return 0;
-        if (self->e->wire.sup->ps_arity_warn( srcpos, callee,
+        if (host->e->wire.sup->ps_arity_warn( srcpos, callee,
                 source::ct_scratch_fmt("takes %d argument(s), %d given", want, got)) != 0)
-            return self->e->wire.sup->ps_fail( "too many warnings");
+            return host->e->wire.sup->ps_fail( "too many warnings");
         return 0;
     }
 
-    int map_arity(struct Pos srcpos, const char *trait, const char *method, int got)
+    pub static int map_arity(struct ct_ExprCallCheck *host, struct Pos srcpos, const char *trait, const char *method, int got)
     {
         int ti, mi, want;
-        struct AliasTable *w11_aliases_19 = self->e->wire.sym->aliases()->table;
-        
+        struct AliasTable *w11_aliases_19 = host->e->wire.sym->aliases()->table;
+    
         ti = w11_aliases_19->find_trait(trait);
         if (ti < 0) return 0;
-        for (mi = 0; mi < self->e->wire.sym->adt()->traits[ti].nm; mi++)
-            if (strcmp(self->e->wire.sym->adt()->traits[ti].m[mi].name, method) == 0) break;
-        if (mi >= self->e->wire.sym->adt()->traits[ti].nm) return 0;
-        want = self->e->wire.sym->adt()->traits[ti].m[mi].nparams;
-        if (self->e->wire.sym->adt()->traits[ti].m[mi].variadic && got >= want) return 0;
-        return self->e->slices.call_check->arity_check(srcpos, method, got, want);
+        for (mi = 0; mi < host->e->wire.sym->adt()->traits[ti].nm; mi++)
+            if (strcmp(host->e->wire.sym->adt()->traits[ti].m[mi].name, method) == 0) break;
+        if (mi >= host->e->wire.sym->adt()->traits[ti].nm) return 0;
+        want = host->e->wire.sym->adt()->traits[ti].m[mi].nparams;
+        if (host->e->wire.sym->adt()->traits[ti].m[mi].variadic && got >= want) return 0;
+        return ct_ExprCallCheckNs::arity_check(host->e->slices.call_check, srcpos, method, got, want);
     }
 
-    int argtype_mismatch(int args, int fi, int ti, int mi, char *msg, int cap)
+    pub static int argtype_mismatch(struct ct_ExprCallCheck *host, int args, int fi, int ti, int mi, char *msg, int cap)
     {
         const char *m = "";
-        int r = self->e->argtype_mismatch_text( args, fi, ti, mi, &m);
+        int r = host->e->argtype_mismatch_text( args, fi, ti, mi, &m);
         if (msg) snprintf(msg, (size_t)cap, "%s", m);
         return r;
     }
 
-    int argtype_check(struct Pos srcpos, const char *callee, int args, int fi, int ti, int mi)
+    pub static int argtype_check(struct ct_ExprCallCheck *host, struct Pos srcpos, const char *callee, int args, int fi, int ti, int mi)
     {
         const char *msg = "";
         int r;
 
-        r = self->e->argtype_mismatch_text( args, fi, ti, mi, &msg);
+        r = host->e->argtype_mismatch_text( args, fi, ti, mi, &msg);
         if (r == 2) {
             /* LANG-14: a struct on either side cannot be converted by C, so
                this is a hard error with the same wording the static-recipe
@@ -277,17 +280,17 @@ impl ExprCallCheck for ct_ExprCallCheck {
                 ct_PsUtilNs::path());
         }
         if (r == 1) {
-            if (self->e->wire.sup->ps_type_warn( srcpos, callee, msg) != 0)
-                return self->e->wire.sup->ps_fail( "too many warnings");
+            if (host->e->wire.sup->ps_type_warn( srcpos, callee, msg) != 0)
+                return host->e->wire.sup->ps_fail( "too many warnings");
         }
         return 0;
     }
 
-    int argtype_check_static(struct Pos srcpos, const char *callee, int args, int ti, int mi)
+    pub static int argtype_check_static(struct ct_ExprCallCheck *host, struct Pos srcpos, const char *callee, int args, int ti, int mi)
     {
         const char *msg = "";
 
-        if (!self->e->argtype_mismatch_text( args, -1, ti, mi, &msg))
+        if (!host->e->argtype_mismatch_text( args, -1, ti, mi, &msg))
             return 0;
         /* SH-115: hard at every level -- the recipe may splice the actual into
            the generated call and cc will not necessarily reject it. */
@@ -296,40 +299,37 @@ impl ExprCallCheck for ct_ExprCallCheck {
             ct_PsUtilNs::path());
     }
 
-    int record_call(const char *callee, int line)
+    pub static int record_call(struct ct_ExprCallCheck *host, const char *callee, int line)
     {
-        (void)self->e;
-        if (!self->e->tables.cur_func || !(*self->e->tables.cur_func)[0]) return 0;
-        if (*self->e->tables.ncalls >= *self->e->tables.callcap) {
+        (void)host->e;
+        if (!host->e->tables.cur_func || !(*host->e->tables.cur_func)[0]) return 0;
+        if (*host->e->tables.ncalls >= *host->e->tables.callcap) {
             int cap;
             struct Call *grown;
-            if (*self->e->tables.ncalls >= CAP_LIMIT) return self->e->wire.sup->ps_fail( "out of memory");
-            cap = *self->e->tables.callcap > 0 ? *self->e->tables.callcap : MAX_CALLS;
-            while (cap <= *self->e->tables.ncalls && cap < CAP_LIMIT) cap *= 2;
+            if (*host->e->tables.ncalls >= CAP_LIMIT) return host->e->wire.sup->ps_fail( "out of memory");
+            cap = *host->e->tables.callcap > 0 ? *host->e->tables.callcap : MAX_CALLS;
+            while (cap <= *host->e->tables.ncalls && cap < CAP_LIMIT) cap *= 2;
             if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-            grown = (struct Call *)realloc(*self->e->tables.calls, (size_t)cap * sizeof(*grown));
-            if (!grown) return self->e->wire.sup->ps_fail( "out of memory");
-            memset(grown + *self->e->tables.callcap, 0,
-                   (size_t)(cap - *self->e->tables.callcap) * sizeof(*grown));
-            *self->e->tables.calls = grown;
-            *self->e->tables.callcap = cap;
+            grown = (struct Call *)realloc(*host->e->tables.calls, (size_t)cap * sizeof(*grown));
+            if (!grown) return host->e->wire.sup->ps_fail( "out of memory");
+            memset(grown + *host->e->tables.callcap, 0,
+                   (size_t)(cap - *host->e->tables.callcap) * sizeof(*grown));
+            *host->e->tables.calls = grown;
+            *host->e->tables.callcap = cap;
         }
-        (*self->e->tables.calls)[*self->e->tables.ncalls].caller =
-            source::ct_InternNs::intern(*self->e->tables.cur_func);
-        if (!(*self->e->tables.calls)[*self->e->tables.ncalls].caller)
-            return self->e->wire.sup->ps_fail( "out of memory");
-        (*self->e->tables.calls)[*self->e->tables.ncalls].callee = source::ct_InternNs::intern(callee);
-        if (!(*self->e->tables.calls)[*self->e->tables.ncalls].callee)
-            return self->e->wire.sup->ps_fail( "out of memory");
-        (*self->e->tables.calls)[*self->e->tables.ncalls].line = line;
-        (*self->e->tables.ncalls)++;
+        (*host->e->tables.calls)[*host->e->tables.ncalls].caller =
+            source::ct_InternNs::intern(*host->e->tables.cur_func);
+        if (!(*host->e->tables.calls)[*host->e->tables.ncalls].caller)
+            return host->e->wire.sup->ps_fail( "out of memory");
+        (*host->e->tables.calls)[*host->e->tables.ncalls].callee = source::ct_InternNs::intern(callee);
+        if (!(*host->e->tables.calls)[*host->e->tables.ncalls].callee)
+            return host->e->wire.sup->ps_fail( "out of memory");
+        (*host->e->tables.calls)[*host->e->tables.ncalls].line = line;
+        (*host->e->tables.ncalls)++;
         return 0;
     }
-}
 
-
-impl ExprRecvMut for ct_ExprCallCheck {
-    int recv_mut_check(int recv, const char *rtype, int is_mut, struct Pos srcpos,
+    pub static int recv_mut_check(struct ct_ExprCallCheck *host, int recv, const char *rtype, int is_mut, struct Pos srcpos,
                        const char *method)
     {
         char msg[MAX_TEXT * 2];
@@ -338,25 +338,32 @@ impl ExprRecvMut for ct_ExprCallCheck {
 
         if (!is_mut) return 0;
         why = 0;
-        k = (recv >= 0) ? (*self->e->wire.arena->node(recv)).kind : -1;
+        k = (recv >= 0) ? (*host->e->wire.arena->node(recv)).kind : -1;
         if (k == N_STR || k == N_NUM || k == N_FNUM) why = 1;
         t = rtype ? rtype : "";
         while (*t == ' ' || *t == '\t') t++;
         if (!why && strncmp(t, "const ", 6) == 0) why = 2;
         if (!why && k == N_VAR) {
-        struct ParseCtx *w11_ctx_7 = self->e->wire.sym->ctx();
-            vi = w11_ctx_7->find_var((*self->e->wire.arena->node(recv)).text2);
-            struct Scope *w11_scope_8 = self->e->wire.sym->scope();
+        struct ParseCtx *w11_ctx_7 = host->e->wire.sym->ctx();
+            vi = w11_ctx_7->find_var((*host->e->wire.arena->node(recv)).text2);
+            struct Scope *w11_scope_8 = host->e->wire.sym->scope();
             if (vi >= 0 && strncmp(w11_scope_8->var_at(vi)->type, "const ", 6) == 0) why = 2;
         }
         if (!why) return 0;
         snprintf(msg, sizeof msg, "'%s' writes its receiver, but the receiver is %s",
                  method, why == 1 ? "a literal" : "a top-level const value");
         if (diag::ct_DiagBanner::recv_warn(srcpos, method, msg, ct_PsUtilNs::path()) != 0)
-            return self->e->wire.sup->ps_fail( "too many warnings");
+            return host->e->wire.sup->ps_fail( "too many warnings");
         return 0;
     }
 }
+
+
+/* R3-1: macros the moved family bodies use; a macro does not
+   cross a unit boundary, so the host unit carries them. */
+
+
+
 
 
 impl ExprBinding for ct_ExprCallCheck {

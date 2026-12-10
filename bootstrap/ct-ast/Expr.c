@@ -267,6 +267,8 @@ struct grammar_ct_ExprCoreNs;
 struct grammar_ct_ExprAdtCtorNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprOptionalNs;
+struct grammar_ExprRecvMut;
+struct grammar_ct_ExprCallCheckNs;
 struct Vec_int;
 struct grammar_ct_ExprClosureNs;
 struct grammar_ct_ExprInstantiateNs;
@@ -3295,7 +3297,7 @@ static int ct_grammar_ct_ExprAtom_grammar_ExprAtomNameOps_pp_qual_trait_ns(void 
     if ((!(*ct_ast_Arena_node(h_expr->wire.arena, mn)).text3))     {
         return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "out of memory");
     }
-    if (h_expr->slices.call_check->__grammar_exprcallcheck_vptr->map_arity(h_expr->slices.call_check, ct_source_ct_PosNs_new(id_line, id_col), (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2, mname, (ct_grammar_ct_ExprPureNs_arg_count(h_expr->wire.arena, args) + h_expr->slices.closure->__grammar_exprclosure_vptr->closure_arg_count(h_expr->slices.closure, args))) != 0)     {
+    if (ct_grammar_ct_ExprCallCheckNs_map_arity(h_expr->slices.call_check, ct_source_ct_PosNs_new(id_line, id_col), (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2, mname, (ct_grammar_ct_ExprPureNs_arg_count(h_expr->wire.arena, args) + h_expr->slices.closure->__grammar_exprclosure_vptr->closure_arg_count(h_expr->slices.closure, args))) != 0)     {
         return (-1);
     }
     {
@@ -3321,7 +3323,7 @@ static int ct_grammar_ct_ExprAtom_grammar_ExprAtomNameOps_pp_qual_trait_ns(void 
                     args = na;
                     (*ct_ast_Arena_node(h_expr->wire.arena, mn)).b = args;
                 }
-                if (h_expr->slices.call_check->__grammar_exprcallcheck_vptr->argtype_check_static(h_expr->slices.call_check, ct_source_ct_PosNs_new(id_line, id_col), mname, args, ti3, mi3) != 0)                 {
+                if (ct_grammar_ct_ExprCallCheckNs_argtype_check_static(h_expr->slices.call_check, ct_source_ct_PosNs_new(id_line, id_col), mname, args, ti3, mi3) != 0)                 {
                     return (-1);
                 }
             }
@@ -3359,7 +3361,7 @@ static int ct_grammar_ct_ExprAtom_grammar_ExprAtomNameOps_pp_qual_elided(void *s
     if ((!(*ct_ast_Arena_node(h_expr->wire.arena, mn)).text3))     {
         return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "out of memory");
     }
-    if (h_expr->slices.call_check->__grammar_exprcallcheck_vptr->map_arity(h_expr->slices.call_check, ct_source_ct_PosNs_new(id_line, id_col), (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2, qc, (ct_grammar_ct_ExprPureNs_arg_count(h_expr->wire.arena, args) + h_expr->slices.closure->__grammar_exprclosure_vptr->closure_arg_count(h_expr->slices.closure, args))) != 0)     {
+    if (ct_grammar_ct_ExprCallCheckNs_map_arity(h_expr->slices.call_check, ct_source_ct_PosNs_new(id_line, id_col), (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2, qc, (ct_grammar_ct_ExprPureNs_arg_count(h_expr->wire.arena, args) + h_expr->slices.closure->__grammar_exprclosure_vptr->closure_arg_count(h_expr->slices.closure, args))) != 0)     {
         return (-1);
     }
     {
@@ -3385,7 +3387,7 @@ static int ct_grammar_ct_ExprAtom_grammar_ExprAtomNameOps_pp_qual_elided(void *s
                     args = na;
                     (*ct_ast_Arena_node(h_expr->wire.arena, mn)).b = args;
                 }
-                if (h_expr->slices.call_check->__grammar_exprcallcheck_vptr->argtype_check_static(h_expr->slices.call_check, ct_source_ct_PosNs_new(id_line, id_col), qc, args, ti3, mi3) != 0)                 {
+                if (ct_grammar_ct_ExprCallCheckNs_argtype_check_static(h_expr->slices.call_check, ct_source_ct_PosNs_new(id_line, id_col), qc, args, ti3, mi3) != 0)                 {
                     return (-1);
                 }
             }
@@ -3459,7 +3461,7 @@ static int ct_grammar_ct_ExprAtom_grammar_ExprAtomNameOps_pp_qual_recv(void *sel
                 }
             }
             if (mi3 < ct_symbols_Symbols_adt(h_expr->wire.sym)->traits[ti3].nm)             {
-                if (((!(ct_symbols_Symbols_adt(h_expr->wire.sym)->traits[ti3].m[mi3].variadic && (got >= ct_symbols_Symbols_adt(h_expr->wire.sym)->traits[ti3].m[mi3].nparams))) && (h_expr->slices.call_check->__grammar_exprcallcheck_vptr->arity_check(h_expr->slices.call_check, ct_source_ct_PosNs_new(id_line, id_col), qc, got, ct_symbols_Symbols_adt(h_expr->wire.sym)->traits[ti3].m[mi3].nparams) != 0)))                 {
+                if (((!(ct_symbols_Symbols_adt(h_expr->wire.sym)->traits[ti3].m[mi3].variadic && (got >= ct_symbols_Symbols_adt(h_expr->wire.sym)->traits[ti3].m[mi3].nparams))) && (ct_grammar_ct_ExprCallCheckNs_arity_check(h_expr->slices.call_check, ct_source_ct_PosNs_new(id_line, id_col), qc, got, ct_symbols_Symbols_adt(h_expr->wire.sym)->traits[ti3].m[mi3].nparams) != 0)))                 {
                     return (-1);
                 }
                 if (h_expr->slices.closure->__grammar_exprclosure_vptr->map_closure_check(h_expr->slices.closure, ct_source_ct_PosNs_new(id_line, id_col), rest, ti3, mi3) != 0)                 {
@@ -3473,10 +3475,10 @@ static int ct_grammar_ct_ExprAtom_grammar_ExprAtomNameOps_pp_qual_recv(void *sel
                     rest = na;
                     (*ct_ast_Arena_node(h_expr->wire.arena, mn)).b = rest;
                 }
-                if (h_expr->slices.call_check->__grammar_exprcallcheck_vptr->argtype_check_static(h_expr->slices.call_check, ct_source_ct_PosNs_new(id_line, id_col), qc, rest, ti3, mi3) != 0)                 {
+                if (ct_grammar_ct_ExprCallCheckNs_argtype_check_static(h_expr->slices.call_check, ct_source_ct_PosNs_new(id_line, id_col), qc, rest, ti3, mi3) != 0)                 {
                     return (-1);
                 }
-                if (h_expr->slices.call_check->__grammar_exprrecvmut_vptr->recv_mut_check(h_expr->slices.call_check, args, rtype, ct_symbols_Symbols_adt(h_expr->wire.sym)->traits[ti3].m[mi3].is_mut, ct_source_ct_PosNs_new(id_line, id_col), qc) != 0)                 {
+                if (ct_grammar_ct_ExprCallCheckNs_recv_mut_check(h_expr->slices.call_check, args, rtype, ct_symbols_Symbols_adt(h_expr->wire.sym)->traits[ti3].m[mi3].is_mut, ct_source_ct_PosNs_new(id_line, id_col), qc) != 0)                 {
                     return (-1);
                 }
             }
@@ -3901,7 +3903,7 @@ static int ct_grammar_ct_ExprAtom_grammar_ExprAtomPathOps_pp_call(void *self, in
             hcur = (*ct_ast_Arena_node(h_expr->wire.arena, hcur)).next;
         }
     }
-    if (((fi >= 0) && (h_expr->slices.call_check->__grammar_exprcallcheck_vptr->record_call(h_expr->slices.call_check, (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2, id_line) != 0)))     {
+    if (((fi >= 0) && (ct_grammar_ct_ExprCallCheckNs_record_call(h_expr->slices.call_check, (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2, id_line) != 0)))     {
         return (-1);
     }
     if (((args > 0) && (h_expr->slices.closure->__grammar_exprclosure_vptr->closure_arg_check(h_expr->slices.closure, ct_source_ct_PosNs_new(id_line, id_col), (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2, args, fi) != 0)))     {
@@ -3914,7 +3916,7 @@ static int ct_grammar_ct_ExprAtom_grammar_ExprAtomPathOps_pp_call(void *self, in
         got = (ct_grammar_ct_ExprPureNs_arg_count(h_expr->wire.arena, args) + h_expr->slices.closure->__grammar_exprclosure_vptr->closure_arg_count(h_expr->slices.closure, args));
         want = w11_fns_55->__symbols_fnops_vptr->fn_at(w11_fns_55, fi)->nparams;
         tail_ok = (w11_fns_55->__symbols_fnops_vptr->fn_at(w11_fns_55, fi)->variadic && (got > want));
-        if (((!tail_ok) && (h_expr->slices.call_check->__grammar_exprcallcheck_vptr->arity_check(h_expr->slices.call_check, ct_source_ct_PosNs_new(id_line, id_col), (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2, got, want) != 0)))         {
+        if (((!tail_ok) && (ct_grammar_ct_ExprCallCheckNs_arity_check(h_expr->slices.call_check, ct_source_ct_PosNs_new(id_line, id_col), (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2, got, want) != 0)))         {
             return (-1);
         }
     }
@@ -3962,7 +3964,7 @@ static int ct_grammar_ct_ExprAtom_grammar_ExprAtomPathOps_pp_call(void *self, in
         args = na;
         (*ct_ast_Arena_node(h_expr->wire.arena, n)).a = args;
     }
-    if (((fi >= 0) && (h_expr->slices.call_check->__grammar_exprcallcheck_vptr->argtype_check(h_expr->slices.call_check, ct_source_ct_PosNs_new(id_line, id_col), (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2, args, fi, (-1), (-1)) != 0)))     {
+    if (((fi >= 0) && (ct_grammar_ct_ExprCallCheckNs_argtype_check(h_expr->slices.call_check, ct_source_ct_PosNs_new(id_line, id_col), (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2, args, fi, (-1), (-1)) != 0)))     {
         return (-1);
     }
     if (fi >= 0)     {
@@ -5205,7 +5207,7 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprCallOps_pf_member_call(void *se
                     _self->scan->__grammar_exprscanops_vptr->vararg_warn(_self->scan, fname);
                 }
             }
-            if (((mi < ct_symbols_Symbols_adt(h_expr->wire.sym)->traits[t].nm) && (h_expr->slices.call_check->__grammar_exprcallcheck_vptr->map_arity(h_expr->slices.call_check, ct_source_ct_PosNs_new(mline, mcol), (*ct_ast_Arena_node(h_expr->wire.arena, m)).text, fname, (ct_grammar_ct_ExprPureNs_arg_count(h_expr->wire.arena, args) + h_expr->slices.closure->__grammar_exprclosure_vptr->closure_arg_count(h_expr->slices.closure, args))) != 0)))             {
+            if (((mi < ct_symbols_Symbols_adt(h_expr->wire.sym)->traits[t].nm) && (ct_grammar_ct_ExprCallCheckNs_map_arity(h_expr->slices.call_check, ct_source_ct_PosNs_new(mline, mcol), (*ct_ast_Arena_node(h_expr->wire.arena, m)).text, fname, (ct_grammar_ct_ExprPureNs_arg_count(h_expr->wire.arena, args) + h_expr->slices.closure->__grammar_exprclosure_vptr->closure_arg_count(h_expr->slices.closure, args))) != 0)))             {
                 return (-1);
             }
             {
@@ -5259,7 +5261,7 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprCallOps_pf_member_call(void *se
                     args = na;
                     (*ct_ast_Arena_node(h_expr->wire.arena, m)).b = args;
                 }
-                if (h_expr->slices.call_check->__grammar_exprcallcheck_vptr->argtype_check(h_expr->slices.call_check, ct_source_ct_PosNs_new(mline, mcol), fname, args, (-1), t, mi) != 0)                 {
+                if (ct_grammar_ct_ExprCallCheckNs_argtype_check(h_expr->slices.call_check, ct_source_ct_PosNs_new(mline, mcol), fname, args, (-1), t, mi) != 0)                 {
                     return (-1);
                 }
             }
@@ -5309,7 +5311,7 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprCallOps_pf_call_generic(void *s
         }
     }
     else     {
-        if (h_expr->slices.call_check->__grammar_exprcallcheck_vptr->arity_check(h_expr->slices.call_check, ct_source_ct_PosNs_new(mline, mcol), fname, bgot, ct_symbols_Symbols_adt(h_expr->wire.sym)->traits[bt].m[bmi].nparams) != 0)         {
+        if (ct_grammar_ct_ExprCallCheckNs_arity_check(h_expr->slices.call_check, ct_source_ct_PosNs_new(mline, mcol), fname, bgot, ct_symbols_Symbols_adt(h_expr->wire.sym)->traits[bt].m[bmi].nparams) != 0)         {
             return (-1);
         }
     }
@@ -5329,7 +5331,7 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprCallOps_pf_call_generic(void *s
         args = na;
         (*ct_ast_Arena_node(h_expr->wire.arena, m)).b = args;
     }
-    if (h_expr->slices.call_check->__grammar_exprcallcheck_vptr->argtype_check(h_expr->slices.call_check, ct_source_ct_PosNs_new(mline, mcol), fname, args, (-1), bt, bmi) != 0)     {
+    if (ct_grammar_ct_ExprCallCheckNs_argtype_check(h_expr->slices.call_check, ct_source_ct_PosNs_new(mline, mcol), fname, args, (-1), bt, bmi) != 0)     {
         return (-1);
     }
     {
@@ -5395,7 +5397,7 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprMemberOps_pf_call_inherent(void
             }
         }
         else         {
-            if (h_expr->slices.call_check->__grammar_exprcallcheck_vptr->arity_check(h_expr->slices.call_check, ct_source_ct_PosNs_new(mline, mcol), fname, got, want) != 0)             {
+            if (ct_grammar_ct_ExprCallCheckNs_arity_check(h_expr->slices.call_check, ct_source_ct_PosNs_new(mline, mcol), fname, got, want) != 0)             {
                 return (-1);
             }
         }
@@ -5727,7 +5729,7 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprMemberOps_pf_call_static(void *
                     return (-1);
                 }
             }
-            if ((((mut_any > 0) && (mut_plain == 0)) && (h_expr->slices.call_check->__grammar_exprrecvmut_vptr->recv_mut_check(h_expr->slices.call_check, n, rt2, 1, ct_source_ct_PosNs_new(mline, mcol), fname) != 0)))             {
+            if ((((mut_any > 0) && (mut_plain == 0)) && (ct_grammar_ct_ExprCallCheckNs_recv_mut_check(h_expr->slices.call_check, n, rt2, 1, ct_source_ct_PosNs_new(mline, mcol), fname) != 0)))             {
                 return (-1);
             }
         }
@@ -7873,7 +7875,7 @@ static int ct_grammar_Expr_grammar_ExprQualArgsOps_pp_static_call(void *self, co
         }
         _self->slices.scan->__grammar_exprscanops_vptr->vararg_warn(_self->slices.scan, sm);
     }
-    if (_self->slices.call_check->__grammar_exprcallcheck_vptr->map_arity(_self->slices.call_check, ct_source_ct_PosNs_new(id_line, id_col), ibase, sm, (ct_grammar_ct_ExprPureNs_arg_count(_self->wire.arena, args) + _self->slices.closure->__grammar_exprclosure_vptr->closure_arg_count(_self->slices.closure, args))) != 0)     {
+    if (ct_grammar_ct_ExprCallCheckNs_map_arity(_self->slices.call_check, ct_source_ct_PosNs_new(id_line, id_col), ibase, sm, (ct_grammar_ct_ExprPureNs_arg_count(_self->wire.arena, args) + _self->slices.closure->__grammar_exprclosure_vptr->closure_arg_count(_self->slices.closure, args))) != 0)     {
         return (-1);
     }
     mn = ct_grammar_ParseSupport_ps_new_node(_self->wire.sup, N_MCALL);
@@ -8371,7 +8373,7 @@ void ct_grammar_ct_expr_bind(void * arena, void * lex, void * sym, void * sup, v
     grammar_g_expr.slices.type_parse->e = (&grammar_g_expr);
     grammar_g_expr.slices.instantiate = ct_grammar_ct_ExprInstantiateNs_host();
     grammar_g_expr.slices.instantiate->e = (&grammar_g_expr);
-    grammar_g_expr.slices.call_check = ct_grammar_expr_call_check_host();
+    grammar_g_expr.slices.call_check = ct_grammar_ct_ExprCallCheckNs_host();
     grammar_g_expr.slices.call_check->e = (&grammar_g_expr);
     grammar_g_expr.slices.closure = ct_grammar_ct_ExprClosureNs_host();
     grammar_g_expr.slices.closure->e = (&grammar_g_expr);

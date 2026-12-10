@@ -3054,7 +3054,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
         if (!(*h_expr->wire.arena->node(mn)).text2) return h_expr->wire.sup->ps_fail( "out of memory");
         (*h_expr->wire.arena->node(mn)).text3 = qv;
         if (!(*h_expr->wire.arena->node(mn)).text3) return h_expr->wire.sup->ps_fail( "out of memory");
-        if (h_expr->slices.call_check->map_arity(source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
+        if (ct_ExprCallCheckNs::map_arity(h_expr->slices.call_check, source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
                             mname, ct_ExprPureNs::arg_count(h_expr->wire.arena, args)
                             + h_expr->slices.closure->closure_arg_count(args)) != 0)
             return -1;
@@ -3083,7 +3083,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
                         args = na;
                         (*h_expr->wire.arena->node(mn)).b = args;
                     }
-                    if (h_expr->slices.call_check->argtype_check_static(source::ct_PosNs::new(id_line, id_col), mname, args,
+                    if (ct_ExprCallCheckNs::argtype_check_static(h_expr->slices.call_check, source::ct_PosNs::new(id_line, id_col), mname, args,
                                                    ti3, mi3) != 0)
                         return -1;
                 }
@@ -3110,7 +3110,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
         if (!(*h_expr->wire.arena->node(mn)).text2) return h_expr->wire.sup->ps_fail( "out of memory");
         (*h_expr->wire.arena->node(mn)).text3 = qv;
         if (!(*h_expr->wire.arena->node(mn)).text3) return h_expr->wire.sup->ps_fail( "out of memory");
-        if (h_expr->slices.call_check->map_arity(source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
+        if (ct_ExprCallCheckNs::map_arity(h_expr->slices.call_check, source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
                             qc, ct_ExprPureNs::arg_count(h_expr->wire.arena, args)
                             + h_expr->slices.closure->closure_arg_count(args)) != 0)
             return -1;
@@ -3136,7 +3136,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
                         args = na;
                         (*h_expr->wire.arena->node(mn)).b = args;
                     }
-                    if (h_expr->slices.call_check->argtype_check_static(source::ct_PosNs::new(id_line, id_col), qc, args,
+                    if (ct_ExprCallCheckNs::argtype_check_static(h_expr->slices.call_check, source::ct_PosNs::new(id_line, id_col), qc, args,
                                                    ti3, mi3) != 0)
                         return -1;
                 }
@@ -3199,7 +3199,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
                 if (mi3 < h_expr->wire.sym->adt()->traits[ti3].nm) {
                     if (!(h_expr->wire.sym->adt()->traits[ti3].m[mi3].variadic
                           && got >= h_expr->wire.sym->adt()->traits[ti3].m[mi3].nparams)
-                        && h_expr->slices.call_check->arity_check(source::ct_PosNs::new(id_line, id_col), qc, got,
+                        && ct_ExprCallCheckNs::arity_check(h_expr->slices.call_check, source::ct_PosNs::new(id_line, id_col), qc, got,
                                              h_expr->wire.sym->adt()->traits[ti3].m[mi3].nparams) != 0)
                         return -1;
                     /* 25.1: the receiver stays apart, so the
@@ -3215,14 +3215,14 @@ impl ExprAtomNameOps for ct_ExprAtom {
                         rest = na;
                         (*h_expr->wire.arena->node(mn)).b = rest;
                     }
-                    if (h_expr->slices.call_check->argtype_check_static(source::ct_PosNs::new(id_line, id_col), qc, rest,
+                    if (ct_ExprCallCheckNs::argtype_check_static(h_expr->slices.call_check, source::ct_PosNs::new(id_line, id_col), qc, rest,
                                                    ti3, mi3) != 0)
                         return -1;
                     /* SH-60 / D-60-1: `Trait::method(recv, ...)`
                        keeps the receiver as the first actual, so
                        the same literal / top-level-const rule
                        applies. */
-                    if (h_expr->slices.call_check->recv_mut_check(args, rtype,
+                    if (ct_ExprCallCheckNs::recv_mut_check(h_expr->slices.call_check, args, rtype,
                                              h_expr->wire.sym->adt()->traits[ti3].m[mi3].is_mut,
                                              source::ct_PosNs::new(id_line, id_col), qc) != 0)
                         return -1;
@@ -3589,7 +3589,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
             }
         }
         /* the call graph keeps the name the source wrote */
-        if (fi >= 0 && h_expr->slices.call_check->record_call((*h_expr->wire.arena->node(n)).text2, id_line) != 0) return -1;
+        if (fi >= 0 && ct_ExprCallCheckNs::record_call(h_expr->slices.call_check, (*h_expr->wire.arena->node(n)).text2, id_line) != 0) return -1;
         /* Phase 21 S4: a closure actual must fill the callee's
            `(fn, env)` pair; an unresolved callee cannot be verified. */
         if (args > 0
@@ -3604,7 +3604,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
             got = ct_ExprPureNs::arg_count(h_expr->wire.arena, args) + h_expr->slices.closure->closure_arg_count(args);
             want = w11_fns_55->fn_at(fi)->nparams;
             tail_ok = w11_fns_55->fn_at(fi)->variadic && got > want;
-            if (!tail_ok && h_expr->slices.call_check->arity_check(source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
+            if (!tail_ok && ct_ExprCallCheckNs::arity_check(h_expr->slices.call_check, source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
                                               got, want) != 0)
                 return -1;
         }
@@ -3672,7 +3672,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
            the boxing pass rewrites interface arguments (an interface
            formal is skipped here, boxing owns it). */
         if (fi >= 0
-            && h_expr->slices.call_check->argtype_check(source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
+            && ct_ExprCallCheckNs::argtype_check(h_expr->slices.call_check, source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
                                    args, fi, -1, -1) != 0)
             return -1;
         /* Phase 78 S2a: a ref/out actual is a place, and an owning
@@ -4918,7 +4918,7 @@ impl ExprCallOps for ct_ExprPostfix {
                 /* a static recipe must still agree on the count: the
                    surplus is only legal when the recipe forwards it */
                 if (mi < h_expr->wire.sym->adt()->traits[t].nm
-                    && h_expr->slices.call_check->map_arity(source::ct_PosNs::new(mline, mcol), (*h_expr->wire.arena->node(m)).text,
+                    && ct_ExprCallCheckNs::map_arity(h_expr->slices.call_check, source::ct_PosNs::new(mline, mcol), (*h_expr->wire.arena->node(m)).text,
                                        fname, ct_ExprPureNs::arg_count(h_expr->wire.arena, args)
                                              + h_expr->slices.closure->closure_arg_count(args)) != 0)
                     return -1;
@@ -4980,7 +4980,7 @@ impl ExprCallOps for ct_ExprPostfix {
                         args = na;
                         (*h_expr->wire.arena->node(m)).b = args;
                     }
-                    if (h_expr->slices.call_check->argtype_check(source::ct_PosNs::new(mline, mcol), fname, args, -1, t, mi) != 0)
+                    if (ct_ExprCallCheckNs::argtype_check(h_expr->slices.call_check, source::ct_PosNs::new(mline, mcol), fname, args, -1, t, mi) != 0)
                         return -1;
                 }
                 /* Phase 78 S2b: a trait method's ref/out actuals obey
@@ -5034,7 +5034,7 @@ impl ExprCallOps for ct_ExprPostfix {
                     return -1;
                 self->scan->vararg_warn(fname);
             }
-        } else if (h_expr->slices.call_check->arity_check(source::ct_PosNs::new(mline, mcol), fname, bgot,
+        } else if (ct_ExprCallCheckNs::arity_check(h_expr->slices.call_check, source::ct_PosNs::new(mline, mcol), fname, bgot,
                               h_expr->wire.sym->adt()->traits[bt].m[bmi].nparams) != 0) {
             return -1;
         }
@@ -5057,7 +5057,7 @@ impl ExprCallOps for ct_ExprPostfix {
             args = na;
             (*h_expr->wire.arena->node(m)).b = args;
         }
-        if (h_expr->slices.call_check->argtype_check(source::ct_PosNs::new(mline, mcol), fname, args, -1, bt, bmi) != 0)
+        if (ct_ExprCallCheckNs::argtype_check(h_expr->slices.call_check, source::ct_PosNs::new(mline, mcol), fname, args, -1, bt, bmi) != 0)
             return -1;
         /* Phase 78 S2b: the bound trait's annotations
            decide the actuals on a constrained call too. */
@@ -5168,7 +5168,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                                         return -1;
                                     self->scan->vararg_warn(fname);
                                 }
-                            } else if (h_expr->slices.call_check->arity_check(source::ct_PosNs::new(mline, mcol), fname,
+                            } else if (ct_ExprCallCheckNs::arity_check(h_expr->slices.call_check, source::ct_PosNs::new(mline, mcol), fname,
                                                          got, want) != 0) {
                                 return -1;
                             }
@@ -5562,7 +5562,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                    its receiver cannot target a literal or
                    a top-level const value. */
                 if (mut_any > 0 && mut_plain == 0
-                    && h_expr->slices.call_check->recv_mut_check(n, rt2, 1,
+                    && ct_ExprCallCheckNs::recv_mut_check(h_expr->slices.call_check, n, rt2, 1,
                                             source::ct_PosNs::new(mline, mcol), fname) != 0)
                     return -1;
             }
@@ -7693,7 +7693,7 @@ impl ExprQualArgsOps for Expr {
                 return -1;
             self->slices.scan->vararg_warn(sm);
         }
-        if (self->slices.call_check->map_arity(source::ct_PosNs::new(id_line, id_col), ibase, sm,
+        if (ct_ExprCallCheckNs::map_arity(self->slices.call_check, source::ct_PosNs::new(id_line, id_col), ibase, sm,
                             ct_ExprPureNs::arg_count(self->wire.arena, args)
                             + self->slices.closure->closure_arg_count(args)) != 0)
             return -1;
@@ -7841,7 +7841,7 @@ void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, 
     g_expr.slices.type_parse->e = &g_expr;
     g_expr.slices.instantiate = ct_ExprInstantiateNs::host();
     g_expr.slices.instantiate->e = &g_expr;
-    g_expr.slices.call_check = expr_call_check_host();
+    g_expr.slices.call_check = ct_ExprCallCheckNs::host();
     g_expr.slices.call_check->e = &g_expr;
     g_expr.slices.closure = ct_ExprClosureNs::host();
     g_expr.slices.closure->e = &g_expr;
