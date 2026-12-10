@@ -22,3 +22,5 @@ selfhost/ct-ast/symbols/Symbols.h.ct	sym_adt	ffi	D-045 Symbols facade: callers c
 selfhost/ct-ast/symbols/Symbols.h.ct	sym_fns	ffi	D-045 Symbols facade: callers chain the table pointer; a method receiver would be a temporary rejected by the AST path
 selfhost/ct-ast/symbols/Symbols.h.ct	sym_cnames	ffi	D-045 Symbols facade: callers chain the table pointer; a method receiver would be a temporary rejected by the AST path
 selfhost/ct-ast/symbols/Symbols.h.ct	symbols_new	ffi	D-045 Symbols host constructor: W10/W11 pin the ten-slot facade surface as free entries; the probe and the header cap read it there
+selfhost/ct-ast/emit/EmitWriters.h.ct	em_cast_write	abi	cast C spelling helper for generated C; no Ct type API
+selfhost/ct-ast/emit/EmitWriters.h.ct	em_postfix_base	abi	postfix base C spelling helper for generated C; no Ct type API
