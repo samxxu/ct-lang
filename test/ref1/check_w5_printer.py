@@ -34,7 +34,8 @@ def main():
     if p.returncode == 0:
         fails.append("g_lir_out still appears in %d place(s)"
                      % len(p.stdout.splitlines()))
-    # 2. lw_pw_* and ct_lir_try_body live in emit.
+    # 2. O7.5: the printer is the `LirPrinter` object in emit; no old free
+    #    `lw_pw_*` / `lw_pws_*` / `ct_lir_try_body` definition may remain.
     def scan_defs(path):
         out = []
         for i, line in enumerate(open(path, encoding="utf-8", errors="replace"), 1):
@@ -48,14 +49,23 @@ def main():
                 continue
             path = os.path.join(dirpath, name)
             rel = os.path.relpath(path, CT)
-            defs = scan_defs(path)
-            for fn in defs:
-                if fn.startswith("lw_pw_") and not rel.startswith("emit/"):
-                    fails.append("%s is defined in %s (expected emit/)"
+            for fn in scan_defs(path):
+                if fn.startswith("lw_pw_") or fn.startswith("lw_pws_"):
+                    fails.append("%s is still a free function in %s"
                                  % (fn, rel))
-                if fn == "ct_lir_try_body" and not rel.startswith("emit/"):
-                    fails.append("ct_lir_try_body is defined in %s (expected emit/)"
-                                 % rel)
+                if fn in ("ct_lir_try_body", "ct_lir_emit"):
+                    fails.append("%s is still a free function in %s"
+                                 % (fn, rel))
+    lp = os.path.join(CT, "emit", "LirPrint.h.ct")
+    text = open(lp, encoding="utf-8", errors="replace").read()
+    for needle in ("pub struct ct_LirPrinter", "pub static int try_body(",
+                   "pub static int emit(", "impl LirCondOps for ct_LirCond",
+                   "impl LirExprOps for ct_LirExpr",
+                   "impl LirExprLeafOps for ct_LirExprLeaf",
+                   "impl LirStmtOps for ct_LirStmt",
+                   "impl LirStmtArmOps for ct_LirStmtArm"):
+        if needle not in text:
+            fails.append("LirPrint is missing %r" % needle)
     # 3. the split pieces and the two remaining giants are <=250.
     fn = subprocess.run(["python3", "tools/fn_size.py", "--all", "--max",
                          "250", "--json"], cwd=ROOT, capture_output=True,
@@ -66,7 +76,7 @@ def main():
         fails.append("fn_size did not return JSON")
         items = []
     for it in items:
-        if (it["name"].startswith("lw_pw_") or it["name"].startswith("lw_pws_")):
+        if it.get("file") == "emit/LirPrint.h.ct":
             if it["lines"] > 250:
                 fails.append("%s is %d lines (cap 250)"
                              % (it["name"], it["lines"]))

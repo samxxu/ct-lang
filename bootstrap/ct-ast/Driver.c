@@ -436,6 +436,12 @@ struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct lir_LowerConfig;
 struct emit_LirPrint;
+struct emit_ct_LirPrinter;
+struct emit_ct_LirCond;
+struct emit_ct_LirExpr;
+struct emit_ct_LirExprLeaf;
+struct emit_ct_LirStmt;
+struct emit_ct_LirStmtArm;
 struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
@@ -1714,7 +1720,7 @@ static const struct cli_DriverOps_vtbl ct_cli_Driver_cli_DriverOps_vtable __attr
 
 /* selfhost/ct-ast/cli/Driver.h.ct:119 */
 static __attribute__((unused)) int ct_drv_lir_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
-    return ct_emit_ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
+    return ct_emit_ct_LirPrinter_try_body(name, out, ind, ntmp, new_ntmp, stmts);
 }
 /* selfhost/ct-ast/cli/Driver.h.ct:1469 */
 void ct_cli_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, void * m, void * p, const char * version) {

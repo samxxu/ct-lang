@@ -435,6 +435,12 @@ struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct lir_LowerConfig;
 struct emit_LirPrint;
+struct emit_ct_LirPrinter;
+struct emit_ct_LirCond;
+struct emit_ct_LirExpr;
+struct emit_ct_LirExprLeaf;
+struct emit_ct_LirStmt;
+struct emit_ct_LirStmtArm;
 struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
@@ -484,10 +490,133 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct emit_LirCondOps_vtbl {
+    int (*cond_group)(void *, const char *, int, const char * *, const char * *);
+    int (*cond_row)(void *, const char *, const char *, const char *, int, FILE *);
+    int (*cond_rows)(void *, const char *, const char *, const char *, FILE *);
+    int (*or_bind)(void *, const char *, const char *, const char *, FILE *);
+    int (*conds)(void *, const char *, const char *, FILE *);
+    void (*ind)(void *, int, FILE *);
+    const char * (*bin_op)(void *, int);
+    const char * (*assign_op)(void *, int);
+};
+struct emit_LirCondOps_iface {
+    void *self;
+    const struct emit_LirCondOps_vtbl *vt;
+};
+
+struct emit_LirExprOps_vtbl {
+    int (*kid)(void *, struct lir_ct_lexpr *, int, int);
+    int (*match_ternary)(void *, struct lir_ct_lexpr *);
+    int (*expr)(void *, int, int);
+    int (*expr_0)(void *, struct lir_ct_lexpr *, int);
+    int (*expr_1)(void *, struct lir_ct_lexpr *, int);
+    int (*expr_2)(void *, struct lir_ct_lexpr *, int);
+    int (*expr_3)(void *, struct lir_ct_lexpr *, int);
+    int (*expr_4)(void *, struct lir_ct_lexpr *, int);
+    int (*expr_5)(void *, struct lir_ct_lexpr *, int);
+    int (*expr_6)(void *, struct lir_ct_lexpr *, int);
+    int (*expr_7)(void *, struct lir_ct_lexpr *, int);
+};
+struct emit_LirExprOps_iface {
+    void *self;
+    const struct emit_LirExprOps_vtbl *vt;
+};
+
+struct emit_LirExprLeafOps_vtbl {
+    int (*expr_8)(void *, struct lir_ct_lexpr *, int);
+    int (*expr_9)(void *, struct lir_ct_lexpr *, int);
+    int (*expr_10)(void *, struct lir_ct_lexpr *, int);
+    int (*expr_11)(void *, struct lir_ct_lexpr *, int);
+    int (*expr_12)(void *, struct lir_ct_lexpr *, int);
+    int (*expr_13)(void *, struct lir_ct_lexpr *, int);
+    int (*cast_operand_primary)(void *, struct lir_ct_lexpr *);
+    int (*cast)(void *, struct lir_ct_lexpr *, int);
+    int (*postfix_base)(void *, struct lir_ct_lexpr *, int);
+};
+struct emit_LirExprLeafOps_iface {
+    void *self;
+    const struct emit_LirExprLeafOps_vtbl *vt;
+};
+
+struct emit_LirStmtOps_vtbl {
+    int (*block)(void *, int, int);
+    int (*cleanups)(void *, int *, int, int);
+    int (*decl)(void *, struct lir_ct_lstmt *, int, int);
+    int (*stmt)(void *, int, int);
+    int (*stmts_only)(void *, int, int);
+    int (*ret)(void *, struct lir_ct_lblock *, int);
+    int (*match_stmts)(void *, int, int, char *, int);
+    int (*try_stmts)(void *, int, int, char *, int);
+    int (*params)(void *, struct lir_ct_lfunc *, int);
+};
+struct emit_LirStmtOps_iface {
+    void *self;
+    const struct emit_LirStmtOps_vtbl *vt;
+};
+
+struct emit_LirStmtArmOps_vtbl {
+    int (*stmt_0)(void *, struct lir_ct_lstmt *, int);
+    int (*stmt_1)(void *, struct lir_ct_lstmt *, int);
+    int (*stmt_2)(void *, struct lir_ct_lstmt *, int);
+    int (*stmt_3)(void *, struct lir_ct_lstmt *, int);
+    int (*stmt_4)(void *, struct lir_ct_lstmt *, int);
+    int (*stmt_5)(void *, struct lir_ct_lstmt *, int);
+    int (*stmt_6)(void *, struct lir_ct_lstmt *, int);
+    int (*stmt_7)(void *, struct lir_ct_lstmt *, int);
+    int (*stmt_8)(void *, struct lir_ct_lstmt *, int);
+    int (*stmt_9)(void *, struct lir_ct_lstmt *, int);
+    int (*stmt_10)(void *, struct lir_ct_lstmt *, int);
+};
+struct emit_LirStmtArmOps_iface {
+    void *self;
+    const struct emit_LirStmtArmOps_vtbl *vt;
+};
+
+extern const struct emit_LirCondOps_vtbl ct_emit_ct_LirCond_emit_LirCondOps_vtable;
+extern const struct emit_LirExprOps_vtbl ct_emit_ct_LirExpr_emit_LirExprOps_vtable;
+extern const struct emit_LirExprLeafOps_vtbl ct_emit_ct_LirExprLeaf_emit_LirExprLeafOps_vtable;
+extern const struct emit_LirStmtOps_vtbl ct_emit_ct_LirStmt_emit_LirStmtOps_vtable;
+extern const struct emit_LirStmtArmOps_vtbl ct_emit_ct_LirStmtArm_emit_LirStmtArmOps_vtable;
+
 struct emit_LirPrint {
     int unused;
 };
-int ct_emit_ct_lir_try_body(const char *, void *, int, int, int *, int);
-int ct_emit_ct_lir_emit(FILE *);
+struct emit_ct_LirCond {
+    struct lir_LowerSession * w;
+    struct emit_ct_LirPrinter * p;
+    const struct emit_LirCondOps_vtbl *__emit_lircondops_vptr;
+};
+struct emit_ct_LirExpr {
+    struct lir_LowerSession * w;
+    struct emit_ct_LirPrinter * p;
+    const struct emit_LirExprOps_vtbl *__emit_lirexprops_vptr;
+};
+struct emit_ct_LirExprLeaf {
+    struct lir_LowerSession * w;
+    struct emit_ct_LirPrinter * p;
+    const struct emit_LirExprLeafOps_vtbl *__emit_lirexprleafops_vptr;
+};
+struct emit_ct_LirStmt {
+    struct lir_LowerSession * w;
+    struct emit_ct_LirPrinter * p;
+    const struct emit_LirStmtOps_vtbl *__emit_lirstmtops_vptr;
+};
+struct emit_ct_LirStmtArm {
+    struct lir_LowerSession * w;
+    struct emit_ct_LirPrinter * p;
+    const struct emit_LirStmtArmOps_vtbl *__emit_lirstmtarmops_vptr;
+};
+struct emit_ct_LirPrinter {
+    struct lir_LowerSession * w;
+    struct emit_ct_LirCond cond;
+    struct emit_ct_LirExpr ex;
+    struct emit_ct_LirExprLeaf leaf;
+    struct emit_ct_LirStmt st;
+    struct emit_ct_LirStmtArm arm;
+};
+void ct_emit_ct_LirPrinter_init(struct emit_ct_LirPrinter * pp, struct lir_LowerSession * w);
+int ct_emit_ct_LirPrinter_try_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts);
+int ct_emit_ct_LirPrinter_emit(FILE * out);
 
 #endif

@@ -128,7 +128,7 @@ static const char *g_layer_files[] = {
 static int drv_lir_body(const char *name, void *out, int ind, int ntmp,
                         int *new_ntmp, int stmts)
 {
-    return emit::ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
+    return emit::ct_LirPrinter::try_body(name, out, ind, ntmp, new_ntmp, stmts);
 }
 
 

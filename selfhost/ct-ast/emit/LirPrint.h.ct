@@ -262,9 +262,286 @@ pub struct LirPrint {
 
 
 /* Find group `gi` of a `|`-separated cond encoding (the S5 or-pattern). */
-static int lw_cond_group(const char *enc, int gi, const char **start,
+
+
+/* One test row: `<path> == <value>;` -> `(m<path> == <value>)`. */
+
+
+/* One group's rows, joined by `&&`, without a leading operator; empty = `1`. */
+
+
+/* An or-pattern binding's value: one nested ternary over the groups, each
+   group selecting the same name from its own variant path. `enc` is the
+   `gi:path,gi:path` encoding; `conds` is the arm's `|`-separated tests. */
+
+
+
+static int g_lir_range_k;   /* the range initialiser's current index */
+
+
+
+
+
+
+
+
+
+
+
+/* SH-131: a guard match whose every arm is a plain value (`Flag.On() => 1`)
+   is a C99 ternary, so a condition never carries a statement expression. Only
+   a stable operand (a name) is accepted: repeating a call in each comparison
+   would evaluate it more than once. */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* T3-C1: a cast that is the base of `->`, `.`, `[]` or a call keeps its outer
+   parentheses, so the postfix operator applies to the cast result. A primary
+   operand needs no second pair, so the emitted text keeps the source shape
+   (`((struct Ctx *)context)->n`). */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* SH-131: a match expression as ordinary statements. The arm bodies keep
+   their own blocks; the result is left in `_ct_mresK`, named in `out`. */
+
+
+/* SH-131: the `?` unwrap as ordinary statements at the statement head. The
+   old GNU statement expression is the same code; this form is C99 and keeps
+   the error `return` on the caller's function. `out` receives the temp that
+   carries the success value. */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* The body seam (contract §4.1, stage S2b): the emitter prints the banner,
+   signatures, declarations and prototypes; this prints one body it lowered end
+   to end. `ntmp` is the emitter's module-wide `_ct_*N` counter at body entry;
+   an exact match proves the two walkers allocated the same numbers, and the
+   returned `new_ntmp` lets the emitter resume where the unswitched program
+   would have been. A mismatch falls back to the AST body: the seam must never
+   print a body whose temporaries would renumber the rest of the file. */
+/* The statements of a root block without its braces (an impl method body). */
+
+/* REF-3c O7.5: the LIR printer is one object (`ct_LirPrinter`) holding the
+   lowering session, with five static-only sub-objects; the recursive
+   expr/stmt walk lives in `use` traits so no method needs a forward
+   declaration (B8).  No `lw_pw_*` free function is left. */
+pub struct ct_LirPrinter;
+
+pub trait LirCondOps {
+    int cond_group(const char *enc, int gi, const char **start,
+                         const char **end);
+    int cond_row(const char *m, const char *p, const char *end,
+                          int leading_and, FILE *out);
+    int cond_rows(const char *m, const char *p, const char *end,
+                           FILE *out);
+    int or_bind(const char *m, const char *enc, const char *conds,
+                         FILE *out);
+    int conds(const char *m, const char *seg, FILE *out);
+    void ind(int ind, FILE *out);
+    const char * bin_op(int op);
+    const char * assign_op(int op);
+}
+
+pub trait LirExprOps {
+    int kid(struct ct_lexpr *e, int i, int ctx);
+    int match_ternary(struct ct_lexpr *e);
+    int expr(int eid, int ctx);
+    int expr_0(struct ct_lexpr *e, int ctx);
+    int expr_1(struct ct_lexpr *e, int ctx);
+    int expr_2(struct ct_lexpr *e, int ctx);
+    int expr_3(struct ct_lexpr *e, int ctx);
+    int expr_4(struct ct_lexpr *e, int ctx);
+    int expr_5(struct ct_lexpr *e, int ctx);
+    int expr_6(struct ct_lexpr *e, int ctx);
+    int expr_7(struct ct_lexpr *e, int ctx);
+}
+
+pub trait LirExprLeafOps {
+    int expr_8(struct ct_lexpr *e, int ctx);
+    int expr_9(struct ct_lexpr *e, int ctx);
+    int expr_10(struct ct_lexpr *e, int ctx);
+    int expr_11(struct ct_lexpr *e, int ctx);
+    int expr_12(struct ct_lexpr *e, int ctx);
+    int expr_13(struct ct_lexpr *e, int ctx);
+    int cast_operand_primary(struct ct_lexpr *e);
+    int cast(struct ct_lexpr *e, int tight);
+    int postfix_base(struct ct_lexpr *e, int i);
+}
+
+pub trait LirStmtOps {
+    int block(int blk, int ind);
+    int cleanups(int *ids, int n, int ind);
+    int decl(struct ct_lstmt *s, int ind, int inline_form);
+    int stmt(int sid, int ind);
+    int stmts_only(int blk, int ind);
+    int ret(struct ct_lblock *b, int ind);
+    int match_stmts(int eid, int ind,
+                             char *out, int cap);
+    int try_stmts(int eid, int ind,
+                           char *out, int cap);
+    int params(struct ct_lfunc *f, int names);
+}
+
+pub trait LirStmtArmOps {
+    int stmt_0(struct ct_lstmt *s, int ind);
+    int stmt_1(struct ct_lstmt *s, int ind);
+    int stmt_2(struct ct_lstmt *s, int ind);
+    int stmt_3(struct ct_lstmt *s, int ind);
+    int stmt_4(struct ct_lstmt *s, int ind);
+    int stmt_5(struct ct_lstmt *s, int ind);
+    int stmt_6(struct ct_lstmt *s, int ind);
+    int stmt_7(struct ct_lstmt *s, int ind);
+    int stmt_8(struct ct_lstmt *s, int ind);
+    int stmt_9(struct ct_lstmt *s, int ind);
+    int stmt_10(struct ct_lstmt *s, int ind);
+}
+
+
+pub struct ct_LirCond {
+    struct LowerSession *w;
+    struct ct_LirPrinter *p;
+} use LirCondOps;
+
+pub struct ct_LirExpr {
+    struct LowerSession *w;
+    struct ct_LirPrinter *p;
+} use LirExprOps;
+
+pub struct ct_LirExprLeaf {
+    struct LowerSession *w;
+    struct ct_LirPrinter *p;
+} use LirExprLeafOps;
+
+pub struct ct_LirStmt {
+    struct LowerSession *w;
+    struct ct_LirPrinter *p;
+} use LirStmtOps;
+
+pub struct ct_LirStmtArm {
+    struct LowerSession *w;
+    struct ct_LirPrinter *p;
+} use LirStmtArmOps;
+
+pub struct ct_LirPrinter {
+    struct LowerSession *w;
+    struct ct_LirCond cond;
+    struct ct_LirExpr ex;
+    struct ct_LirExprLeaf leaf;
+    struct ct_LirStmt st;
+    struct ct_LirStmtArm arm;
+}
+
+impl ct_LirPrinter {
+    pub static void init(struct ct_LirPrinter *pp, struct LowerSession *w)
+    {
+        pp->w = w;
+        pp->cond.w = w; pp->cond.p = pp;
+        pp->ex.w = w; pp->ex.p = pp;
+        pp->leaf.w = w; pp->leaf.p = pp;
+        pp->st.w = w; pp->st.p = pp;
+        pp->arm.w = w; pp->arm.p = pp;
+    }
+}
+
+impl LirCondOps for ct_LirCond {
+    int cond_group(const char *enc, int gi, const char **start,
                          const char **end)
-{
+    {
+
     const char *p = enc;
     int i;
     (void)i;
@@ -279,12 +556,11 @@ static int lw_cond_group(const char *enc, int gi, const char **start,
         if (!bar) return -1;
         p = bar + 1;
     }
-}
-
-/* One test row: `<path> == <value>;` -> `(m<path> == <value>)`. */
-static int lw_pw_cond_row(const char *m, const char *p, const char *end,
+    }
+    int cond_row(const char *m, const char *p, const char *end,
                           int leading_and, FILE *out)
-{
+    {
+
     const char *eq = 0, *semi = 0, *q;
 
     for (q = p; q < end; q++) {
@@ -300,32 +576,28 @@ static int lw_pw_cond_row(const char *m, const char *p, const char *end,
     fwrite(eq + 1, 1, (size_t)(semi - eq - 1), out);
     fputs(")", out);
     return 0;
-}
-
-/* One group's rows, joined by `&&`, without a leading operator; empty = `1`. */
-static int lw_pw_cond_rows(const char *m, const char *p, const char *end,
+    }
+    int cond_rows(const char *m, const char *p, const char *end,
                            FILE *out)
-{
+    {
+
     int first = 1;
 
     if (p >= end) { fputs("1", out); return 0; }
     while (p < end) {
         const char *semi;
-        if (lw_pw_cond_row(m, p, end, !first, out) != 0) return -1;
+        if (self->cond_row(m, p, end, !first, out) != 0) return -1;
         first = 0;
         semi = p;
         while (semi < end && *semi != ';') semi++;
         p = semi + 1;
     }
     return 0;
-}
-
-/* An or-pattern binding's value: one nested ternary over the groups, each
-   group selecting the same name from its own variant path. `enc` is the
-   `gi:path,gi:path` encoding; `conds` is the arm's `|`-separated tests. */
-static int lw_pw_or_bind(const char *m, const char *enc, const char *conds,
+    }
+    int or_bind(const char *m, const char *enc, const char *conds,
                          FILE *out)
-{
+    {
+
     const char *p = enc;
     int nentry = 1, i;
 
@@ -342,9 +614,9 @@ static int lw_pw_or_bind(const char *m, const char *enc, const char *conds,
             if (*q < '0' || *q > '9') return -1;
             gi = gi * 10 + (*q - '0');
         }
-        if (lw_cond_group(conds, gi, &gs, &ge) != 0) return -1;
+        if (self->cond_group(conds, gi, &gs, &ge) != 0) return -1;
         fputs("(", out);
-        if (lw_pw_cond_rows(m, gs, ge, out) != 0) return -1;
+        if (self->cond_rows(m, gs, ge, out) != 0) return -1;
         fputs(" ? ", out);
         fputs(m, out);
         if (comma) fwrite(colon + 1, 1, (size_t)(comma - colon - 1), out);
@@ -361,20 +633,20 @@ static int lw_pw_or_bind(const char *m, const char *enc, const char *conds,
     }
     for (i = 0; i < nentry; i++) fputs(")", out);
     return 0;
-}
+    }
+    int conds(const char *m, const char *seg, FILE *out)
+    {
 
-static int lw_pw_conds(const char *m, const char *seg, FILE *out)
-{
     if (!seg) return 0;
     if (strchr(seg, '|')) {
         int gi = 0;
         fputs(" && (", out);
         for (;;) {
             const char *gs, *ge;
-            if (lw_cond_group(seg, gi, &gs, &ge) != 0) break;
+            if (self->cond_group(seg, gi, &gs, &ge) != 0) break;
             if (gi > 0) fputs(" || ", out);
             fputs("(", out);
-            if (lw_pw_cond_rows(m, gs, ge, out) != 0) return -1;
+            if (self->cond_rows(m, gs, ge, out) != 0) return -1;
             fputs(")", out);
             gi++;
         }
@@ -397,18 +669,17 @@ static int lw_pw_conds(const char *m, const char *seg, FILE *out)
         seg = semi + 1;
     }
     return 0;
-}
-static int g_lir_range_k;   /* the range initialiser's current index */
+    }
+    void ind(int ind, FILE *out)
+    {
 
-static void lw_ind(int ind, FILE *out)
-{
     int i;
     (void)i;
     for (i = 0; i < ind; i++) fputs("    ", out);
-}
+    }
+    const char * bin_op(int op)
+    {
 
-static const char *lw_bin_op(int op)
-{
     switch (op) {
         case LB_SUB: return "-";
         case LB_MUL: return "*";
@@ -430,10 +701,10 @@ static const char *lw_bin_op(int op)
         case LB_COMMA: return ",";
         default: return "+";
     }
-}
+    }
+    const char * assign_op(int op)
+    {
 
-static const char *lw_assign_op(int op)
-{
     switch (op) {
         case 1: return " += ";
         case 2: return " -= ";
@@ -447,22 +718,20 @@ static const char *lw_assign_op(int op)
         case 10: return " >>= ";
         default: return " = ";
     }
+    }
 }
 
-static int lw_pw_expr(struct LowerSession *w, int eid, int ctx);
+impl LirExprOps for ct_LirExpr {
+    int kid(struct ct_lexpr *e, int i, int ctx)
+    {
 
-static int lw_pw_kid(struct LowerSession *w, struct ct_lexpr *e, int i, int ctx)
-{
     if (i < 0 || i >= e->nkids) return -1;
-    return lw_pw_expr(w, e->kids[i], ctx);
-}
+    return self->expr(e->kids[i], ctx);
+    }
+    int match_ternary(struct ct_lexpr *e)
+    {
+    struct LowerSession *w = self->w;
 
-/* SH-131: a guard match whose every arm is a plain value (`Flag.On() => 1`)
-   is a C99 ternary, so a condition never carries a statement expression. Only
-   a stable operand (a name) is accepted: repeating a call in each comparison
-   would evaluate it more than once. */
-static int lw_pw_match_ternary(struct LowerSession *w, struct ct_lexpr *e)
-{
     int narm, j, last = -1;
     struct ct_lexpr *op;
 
@@ -504,22 +773,23 @@ static int lw_pw_match_ternary(struct LowerSession *w, struct ct_lexpr *e)
         int stexpr = st->kind == LS_MATCHYIELD ? st->expr : st->rhs;
         if (variant >= 0) {
             if (j > 0) fputs(" : ", w->cursor.out);
-            if (lw_pw_expr(w, e->kids[0], PW_EXPR) != 0) return -1;
+            if (self->expr(e->kids[0], PW_EXPR) != 0) return -1;
             fprintf(w->cursor.out, "%stag == %d ? ",
                     (e->op & 1) ? "->" : ".", variant);
-            if (lw_pw_expr(w, stexpr, PW_EXPR) != 0) return -1;
+            if (self->expr(stexpr, PW_EXPR) != 0) return -1;
         } else {
             if (j > 0) fputs(" : ", w->cursor.out);
-            if (lw_pw_expr(w, stexpr, PW_EXPR) != 0) return -1;
+            if (self->expr(stexpr, PW_EXPR) != 0) return -1;
         }
     }
     if (last < 0) fputs(" : 0", w->cursor.out);
     fputs(")", w->cursor.out);
     return 1;
-}
+    }
+    int expr(int eid, int ctx)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
-{
     struct ct_lexpr *e;
 
     if (eid <= 0 || eid > w->cursor.l->nexprs) return -1;
@@ -529,25 +799,25 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
         case LE_FNUM:
         case LE_STR:
         case LE_NAME:
-            return lw_pws_expr_0(w, e, ctx);
+            return self->expr_0(e, ctx);
         case LE_SLICE:
-            return lw_pws_expr_1(w, e, ctx);
+            return self->expr_1(e, ctx);
         case LE_COMPOUND:
         case LE_STRLIT:
-            return lw_pws_expr_2(w, e, ctx);
+            return self->expr_2(e, ctx);
         case LE_TEMP:
         case LE_CLOSURE_ARG:
         case LE_CLOSURE_PAIR:
         case LE_CLOSURE_CALL:
-            return lw_pws_expr_3(w, e, ctx);
+            return self->expr_3(e, ctx);
         case LE_ADTCTOR:
-            return lw_pws_expr_4(w, e, ctx);
+            return self->expr_4(e, ctx);
         case LE_MATCHEXPR:
-            return lw_pws_expr_5(w, e, ctx);
+            return self->expr_5(e, ctx);
         case LE_TRY:
-            return lw_pws_expr_6(w, e, ctx);
+            return self->expr_6(e, ctx);
         case LE_OPT:
-            return lw_pws_expr_7(w, e, ctx);
+            return self->expr_7(e, ctx);
         case LE_FIELD:
         case LE_ARROW:
         case LE_INDEX:
@@ -560,38 +830,39 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
         case LE_BINARY:
         case LE_ASSIGN:
         case LE_TERN:
-            return lw_pws_expr_8(w, e, ctx);
+            return self->p->leaf.expr_8(e, ctx);
         case LE_MCALL:
         case LE_RANGEK:
-            return lw_pws_expr_9(w, e, ctx);
+            return self->p->leaf.expr_9(e, ctx);
         case LE_INIT_RANGE:
         case LE_INIT_BRACE:
         case LE_INIT_MBRACE:
-            return lw_pws_expr_10(w, e, ctx);
+            return self->p->leaf.expr_10(e, ctx);
         case LE_BOX:
         case LE_NEWOBJ:
-            return lw_pws_expr_11(w, e, ctx);
+            return self->p->leaf.expr_11(e, ctx);
         case LE_VMCALL:
         case LE_FNCALL:
         case LE_CALLEXPR:
         case LE_RAW:
         case LE_SIZEOF:
-            return lw_pws_expr_12(w, e, ctx);
+            return self->p->leaf.expr_12(e, ctx);
         case LE_REF:
         case LE_OFFSETOF:
         case LE_CALL:
         case LE_INTRINSIC:
-            return lw_pws_expr_13(w, e, ctx);
+            return self->p->leaf.expr_13(e, ctx);
         default:
             if (getenv("CT_LIR_DEBUG"))
                 fprintf(stderr, "lir: cannot print LE kind=%d\n", e->kind);
             return -1;
     }
     return -1;
-}
+    }
+    int expr_0(struct ct_lexpr *e, int ctx)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_expr_0(struct LowerSession *w, struct ct_lexpr *e, int ctx)
-{
     (void)ctx;
     switch (e->kind) {
         case LE_NUM:
@@ -604,10 +875,11 @@ static int lw_pws_expr_0(struct LowerSession *w, struct ct_lexpr *e, int ctx)
             return 0;
     }
     return -1;
-}
+    }
+    int expr_1(struct ct_lexpr *e, int ctx)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_expr_1(struct LowerSession *w, struct ct_lexpr *e, int ctx)
-{
     (void)ctx;
     switch (e->kind) {
         case LE_SLICE: {
@@ -617,9 +889,9 @@ static int lw_pws_expr_1(struct LowerSession *w, struct ct_lexpr *e, int ctx)
                 fputs("(*(", w->cursor.out);
                 fputs(et, w->cursor.out);
                 fputs(" *)_ct_slice_at(&(", w->cursor.out);
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->kid(e, 0, PW_EXPR) != 0) return -1;
                 fputs("), ", w->cursor.out);
-                if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) return -1;
+                if (self->kid(e, 1, PW_EXPR) != 0) return -1;
                 fputs(", sizeof(", w->cursor.out);
                 fputs(et, w->cursor.out);
                 fputs(")))", w->cursor.out);
@@ -629,9 +901,9 @@ static int lw_pws_expr_1(struct LowerSession *w, struct ct_lexpr *e, int ctx)
                 fputs("((", w->cursor.out);
                 fputs(et, w->cursor.out);
                 fputs(" *)_ct_slice_get(", w->cursor.out);
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->kid(e, 0, PW_EXPR) != 0) return -1;
                 fputs(", ", w->cursor.out);
-                if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) return -1;
+                if (self->kid(e, 1, PW_EXPR) != 0) return -1;
                 fputs(", sizeof(", w->cursor.out);
                 fputs(et, w->cursor.out);
                 fputs(")))", w->cursor.out);
@@ -639,42 +911,42 @@ static int lw_pws_expr_1(struct LowerSession *w, struct ct_lexpr *e, int ctx)
             }
             if (aux == 3) {
                 fputs("(struct _ct_slice){ (void *)(", w->cursor.out);
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->kid(e, 0, PW_EXPR) != 0) return -1;
                 fputs("), (int)(sizeof(", w->cursor.out);
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->kid(e, 0, PW_EXPR) != 0) return -1;
                 fputs(") / sizeof((", w->cursor.out);
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->kid(e, 0, PW_EXPR) != 0) return -1;
                 fputs(")[0])) }", w->cursor.out);
                 return 0;
             }
             fputs("_ct_slice_range((void *)(", w->cursor.out);
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+            if (self->kid(e, 0, PW_EXPR) != 0) return -1;
             fputs(aux == 1 ? "), " : ").ptr, ", w->cursor.out);
             if (aux == 1) {
                 fputs("(int)(sizeof(", w->cursor.out);
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->kid(e, 0, PW_EXPR) != 0) return -1;
                 fputs(") / sizeof((", w->cursor.out);
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->kid(e, 0, PW_EXPR) != 0) return -1;
                 fputs(")[0]))", w->cursor.out);
             } else {
                 fputs("(", w->cursor.out);
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->kid(e, 0, PW_EXPR) != 0) return -1;
                 fputs(").len", w->cursor.out);
             }
             fputs(", ", w->cursor.out);
-            if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) return -1;
+            if (self->kid(e, 1, PW_EXPR) != 0) return -1;
             fputs(", ", w->cursor.out);
             if (e->nkids > 2) {
-                if (lw_pw_kid(w, e, 2, PW_EXPR) != 0) return -1;
+                if (self->kid(e, 2, PW_EXPR) != 0) return -1;
             } else if (aux == 1) {
                 fputs("(int)(sizeof(", w->cursor.out);
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->kid(e, 0, PW_EXPR) != 0) return -1;
                 fputs(") / sizeof((", w->cursor.out);
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->kid(e, 0, PW_EXPR) != 0) return -1;
                 fputs(")[0]))", w->cursor.out);
             } else {
                 fputs("(", w->cursor.out);
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->kid(e, 0, PW_EXPR) != 0) return -1;
                 fputs(").len", w->cursor.out);
             }
             fprintf(w->cursor.out, ", sizeof(%s), \"%s:%d\")", et,
@@ -683,10 +955,11 @@ static int lw_pws_expr_1(struct LowerSession *w, struct ct_lexpr *e, int ctx)
         }
     }
     return -1;
-}
+    }
+    int expr_2(struct ct_lexpr *e, int ctx)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_expr_2(struct LowerSession *w, struct ct_lexpr *e, int ctx)
-{
     (void)ctx;
     int i;
     (void)i;
@@ -739,7 +1012,7 @@ static int lw_pws_expr_2(struct LowerSession *w, struct ct_lexpr *e, int ctx)
                 }
             }
             for (i = 0; i < e->nkids; i++)
-                if (lw_pw_kid(w, e, i, PW_EXPR) != 0) return -1;
+                if (self->kid(e, i, PW_EXPR) != 0) return -1;
             return 0;
         }
         case LE_STRLIT:
@@ -761,10 +1034,11 @@ static int lw_pws_expr_2(struct LowerSession *w, struct ct_lexpr *e, int ctx)
             return 0;
     }
     return -1;
-}
+    }
+    int expr_3(struct ct_lexpr *e, int ctx)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_expr_3(struct LowerSession *w, struct ct_lexpr *e, int ctx)
-{
     (void)ctx;
     int i;
     (void)i;
@@ -790,16 +1064,17 @@ static int lw_pws_expr_3(struct LowerSession *w, struct ct_lexpr *e, int ctx)
                     e->num, e->num);
             for (i = 0; i < e->nkids; i++) {
                 fputs(", ", w->cursor.out);
-                if (lw_pw_kid(w, e, i, PW_EXPR) != 0) return -1;
+                if (self->kid(e, i, PW_EXPR) != 0) return -1;
             }
             fputs(")", w->cursor.out);
             return 0;
     }
     return -1;
-}
+    }
+    int expr_4(struct ct_lexpr *e, int ctx)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_expr_4(struct LowerSession *w, struct ct_lexpr *e, int ctx)
-{
     (void)ctx;
     switch (e->kind) {
         case LE_ADTCTOR: {
@@ -814,7 +1089,7 @@ static int lw_pws_expr_4(struct LowerSession *w, struct ct_lexpr *e, int ctx)
                 for (j = 0; j < e->nkids && j < v->nfields; j++) {
                     if (j > 0) fputs(", ", w->cursor.out);
                     fprintf(w->cursor.out, ".%s = (", v->fields[j].name);
-                    if (lw_pw_kid(w, e, j, PW_EXPR) != 0) return -1;
+                    if (self->kid(e, j, PW_EXPR) != 0) return -1;
                     fputs(")", w->cursor.out);
                 }
                 fputs(" } }", w->cursor.out);
@@ -824,14 +1099,15 @@ static int lw_pws_expr_4(struct LowerSession *w, struct ct_lexpr *e, int ctx)
         }
     }
     return -1;
-}
+    }
+    int expr_5(struct ct_lexpr *e, int ctx)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_expr_5(struct LowerSession *w, struct ct_lexpr *e, int ctx)
-{
     (void)ctx;
     switch (e->kind) {
         case LE_MATCHEXPR: {
-            if (lw_pw_match_ternary(w, e) > 0) return 0;
+            if (self->match_ternary(e) > 0) return 0;
             int kn = (int)e->num;
             int k = lir::ct_LmodFunc::lmod_temp_num(w->cursor.l, kn, w->flags.tmp_delta);
             char mbuf[64];
@@ -842,7 +1118,7 @@ static int lw_pws_expr_5(struct LowerSession *w, struct ct_lexpr *e, int ctx)
             int ext = (e->op & 2) != 0;
             const char *cs = e->extra ? e->extra : "";
             fprintf(w->cursor.out, "({ struct %s %s = (", e->text ? e->text : "", m);
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+            if (self->kid(e, 0, PW_EXPR) != 0) return -1;
             fprintf(w->cursor.out, "); %s _ct_mres%d = (%s){0}; ",
                     e->member ? e->member : "int", k,
                     e->member ? e->member : "int");
@@ -857,7 +1133,7 @@ static int lw_pws_expr_5(struct LowerSession *w, struct ct_lexpr *e, int ctx)
                 if (ext) {
                     if (narm == 1) {
                         fputs("{\n", w->cursor.out);
-                        if (lw_pw_block(w, blk, 1) != 0) return -1;
+                        if (self->p->st.block(blk, 1) != 0) return -1;
                         cs = line_end ? line_end + 1 : cs + strlen(cs);
                         continue;
                     }
@@ -874,10 +1150,10 @@ static int lw_pws_expr_5(struct LowerSession *w, struct ct_lexpr *e, int ctx)
                                && sn < (int)sizeof(seg) - 1)
                             seg[sn++] = *line++;
                         seg[sn] = 0;
-                        if (lw_pw_conds(m, seg, w->cursor.out) != 0) return -1;
+                        if (self->p->cond.conds(m, seg, w->cursor.out) != 0) return -1;
                     }
                     fputs(")) ", w->cursor.out);
-                    if (lw_pw_block(w, blk, 0) != 0) return -1;
+                    if (self->p->st.block(blk, 0) != 0) return -1;
                     cs = line_end ? line_end + 1 : cs + strlen(cs);
                     continue;
                 }
@@ -896,10 +1172,10 @@ static int lw_pws_expr_5(struct LowerSession *w, struct ct_lexpr *e, int ctx)
                            && sn < (int)sizeof(seg) - 1)
                         seg[sn++] = *line++;
                     seg[sn] = 0;
-                    if (lw_pw_conds(m, seg, w->cursor.out) != 0) return -1;
+                    if (self->p->cond.conds(m, seg, w->cursor.out) != 0) return -1;
                     fputs(") ", w->cursor.out);
                 }
-                if (lw_pw_block(w, blk, 0) != 0) return -1;
+                if (self->p->st.block(blk, 0) != 0) return -1;
                 cs = line_end ? line_end + 1 : cs + strlen(cs);
             }
             fprintf(w->cursor.out, "_ct_mres%d; })", k);
@@ -907,10 +1183,11 @@ static int lw_pws_expr_5(struct LowerSession *w, struct ct_lexpr *e, int ctx)
         }
     }
     return -1;
-}
+    }
+    int expr_6(struct ct_lexpr *e, int ctx)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_expr_6(struct LowerSession *w, struct ct_lexpr *e, int ctx)
-{
     (void)ctx;
     switch (e->kind) {
         case LE_TRY: {
@@ -932,32 +1209,33 @@ static int lw_pws_expr_6(struct LowerSession *w, struct ct_lexpr *e, int ctx)
                 ety[0] = 0;
             }
             fprintf(w->cursor.out, "({ %s %s = ", e->text ? e->text : "", q);
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+            if (self->kid(e, 0, PW_EXPR) != 0) return -1;
             fprintf(w->cursor.out, ";\nif (!%s.ok) {\n", q);
-            lw_ind(1, w->cursor.out);
+            self->p->cond.ind(1, w->cursor.out);
             fprintf(w->cursor.out, "%s _ct_e%d = %s.err;\n", ety, qn, q);
-            lw_ind(1, w->cursor.out);
+            self->p->cond.ind(1, w->cursor.out);
             fprintf(w->cursor.out, "%s = (%s){0};\n", q,
                     e->text ? e->text : "");
-            lw_ind(1, w->cursor.out);
+            self->p->cond.ind(1, w->cursor.out);
             fprintf(w->cursor.out, "return ct_%s_err(_ct_e%d);\n",
                     e->member ? e->member : "", qn);
             fputs("}\n", w->cursor.out);
-            lw_ind(1, w->cursor.out);
+            self->p->cond.ind(1, w->cursor.out);
             fprintf(w->cursor.out, "%s _ct_v%d = %s.value;\n", vty, qn, q);
-            lw_ind(1, w->cursor.out);
+            self->p->cond.ind(1, w->cursor.out);
             fprintf(w->cursor.out, "%s = (%s){0};\n", q,
                     e->text ? e->text : "");
-            lw_ind(1, w->cursor.out);
+            self->p->cond.ind(1, w->cursor.out);
             fprintf(w->cursor.out, "_ct_v%d;\n})", qn);
             return 0;
         }
     }
     return -1;
-}
+    }
+    int expr_7(struct ct_lexpr *e, int ctx)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_expr_7(struct LowerSession *w, struct ct_lexpr *e, int ctx)
-{
     (void)ctx;
     switch (e->kind) {
         case LE_OPT: {
@@ -968,28 +1246,28 @@ static int lw_pws_expr_7(struct LowerSession *w, struct ct_lexpr *e, int ctx)
             fputs("(", w->cursor.out);
             if (temp > 0) {
                 fprintf(w->cursor.out, "(%s = ", obuf);
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->kid(e, 0, PW_EXPR) != 0) return -1;
                 fputs(")", w->cursor.out);
-            } else if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+            } else if (self->kid(e, 0, PW_EXPR) != 0) {
                 return -1;
             }
             fputs(" ? ", w->cursor.out);
             if (e->op == 1) {
                 if (temp > 0) fputs(obuf, w->cursor.out);
-                else if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                else if (self->kid(e, 0, PW_EXPR) != 0) return -1;
                 fprintf(w->cursor.out, "->%s", e->text ? e->text : "");
             } else if (e->op == 2) {
                 if (temp > 0) fputs(obuf, w->cursor.out);
-                else if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                else if (self->kid(e, 0, PW_EXPR) != 0) return -1;
                 fputs("[", w->cursor.out);
-                if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) return -1;
+                if (self->kid(e, 1, PW_EXPR) != 0) return -1;
                 fputs("]", w->cursor.out);
             } else {
                 fprintf(w->cursor.out, "%s_get(", e->text ? e->text : "");
                 if (temp > 0) fputs(obuf, w->cursor.out);
-                else if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                else if (self->kid(e, 0, PW_EXPR) != 0) return -1;
                 fputs(", ", w->cursor.out);
-                if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) return -1;
+                if (self->kid(e, 1, PW_EXPR) != 0) return -1;
                 fputs(")", w->cursor.out);
             }
             fputs(" : 0)", w->cursor.out);
@@ -997,99 +1275,58 @@ static int lw_pws_expr_7(struct LowerSession *w, struct ct_lexpr *e, int ctx)
         }
     }
     return -1;
-}
-
-/* T3-C1: a cast that is the base of `->`, `.`, `[]` or a call keeps its outer
-   parentheses, so the postfix operator applies to the cast result. A primary
-   operand needs no second pair, so the emitted text keeps the source shape
-   (`((struct Ctx *)context)->n`). */
-static int lw_cast_operand_primary(struct LowerSession *w, struct ct_lexpr *e)
-{
-    int kid;
-    struct ct_lexpr *b;
-
-    if (!e || e->nkids < 1) return 0;
-    kid = e->kids[0];
-    if (kid <= 0 || kid > w->cursor.l->nexprs) return 0;
-    b = &w->cursor.l->exprs[kid - 1];
-    return b->kind == LE_NAME || b->kind == LE_NUM
-        || b->kind == LE_FNUM || b->kind == LE_STR;
-}
-
-static int lw_pw_cast(struct LowerSession *w, struct ct_lexpr *e, int tight)
-{
-    fprintf(w->cursor.out, "(%s)", e->text ? e->text : "");
-    if (!tight) fputs("(", w->cursor.out);
-    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
-    if (!tight) fputs(")", w->cursor.out);
-    return 0;
-}
-
-static int lw_pw_postfix_base(struct LowerSession *w, struct ct_lexpr *e, int i)
-{
-    int kid;
-    struct ct_lexpr *b;
-
-    if (i < 0 || i >= e->nkids) return -1;
-    kid = e->kids[i];
-    if (kid > 0 && kid <= w->cursor.l->nexprs) {
-        b = &w->cursor.l->exprs[kid - 1];
-        if (b->kind == LE_CAST) {
-            fputs("(", w->cursor.out);
-            if (lw_pw_cast(w, b, lw_cast_operand_primary(w, b)) != 0) return -1;
-            fputs(")", w->cursor.out);
-            return 0;
-        }
     }
-    return lw_pw_kid(w, e, i, PW_EXPR);
 }
 
-static int lw_pws_expr_8(struct LowerSession *w, struct ct_lexpr *e, int ctx)
-{
+impl LirExprLeafOps for ct_LirExprLeaf {
+    int expr_8(struct ct_lexpr *e, int ctx)
+    {
+    struct LowerSession *w = self->w;
+
     (void)ctx;
     int i;
     (void)i;
     (void)i;
     switch (e->kind) {
         case LE_FIELD:
-            if (lw_pw_postfix_base(w, e, 0) != 0) return -1;
+            if (self->postfix_base(e, 0) != 0) return -1;
             fprintf(w->cursor.out, ".%s", e->text ? e->text : "");
             return 0;
         case LE_ARROW:
-            if (lw_pw_postfix_base(w, e, 0) != 0) return -1;
+            if (self->postfix_base(e, 0) != 0) return -1;
             fprintf(w->cursor.out, "->%s", e->text ? e->text : "");
             return 0;
         case LE_INDEX:
-            if (lw_pw_postfix_base(w, e, 0) != 0) return -1;
+            if (self->postfix_base(e, 0) != 0) return -1;
             fputs("[", w->cursor.out);
-            if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) return -1;
+            if (self->p->ex.kid(e, 1, PW_EXPR) != 0) return -1;
             fputs("]", w->cursor.out);
             return 0;
         case LE_DEREF:
             fputs("(*", w->cursor.out);
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+            if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             fputs(")", w->cursor.out);
             return 0;
         case LE_ADDR:
             fputs("(&", w->cursor.out);
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+            if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             fputs(")", w->cursor.out);
             return 0;
         case LE_CAST:
-            return lw_pw_cast(w, e, 0);
+            return self->cast(e, 0);
         case LE_UNARY:
             fputs(e->op == LU_NEG ? "(-" : (e->op == LU_BNOT ? "(~" : "(!"),
                   w->cursor.out);
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+            if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             fputs(")", w->cursor.out);
             return 0;
         case LE_POST:
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+            if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             fputs(e->op == LP_INC ? "++" : "--", w->cursor.out);
             return 0;
         case LE_PRE:
             fputs(e->op == LP_INC ? "++" : "--", w->cursor.out);
-            return lw_pw_kid(w, e, 0, PW_EXPR);
+            return self->p->ex.kid(e, 0, PW_EXPR);
         case LE_BINARY:
             if (e->op == LB_COMMA) {
                 /* The AST comma writer uses the surrounding context for its
@@ -1098,45 +1335,46 @@ static int lw_pws_expr_8(struct LowerSession *w, struct ct_lexpr *e, int ctx)
                    inline (`(m = x, i = 0)`). Mirror that so bytes agree. */
                 int kctx = ctx == PW_INLINE ? PW_INLINE : PW_EXPR;
                 fputs("(", w->cursor.out);
-                if (lw_pw_kid(w, e, 0, kctx) != 0) return -1;
+                if (self->p->ex.kid(e, 0, kctx) != 0) return -1;
                 fputs(", ", w->cursor.out);
-                if (lw_pw_kid(w, e, 1, kctx) != 0) return -1;
+                if (self->p->ex.kid(e, 1, kctx) != 0) return -1;
                 fputs(")", w->cursor.out);
                 return 0;
             }
             if (ctx == PW_COND && e->op >= LB_LT && e->op <= LB_NE) {
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
-                fprintf(w->cursor.out, " %s ", lw_bin_op(e->op));
-                return lw_pw_kid(w, e, 1, PW_EXPR);
+                if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
+                fprintf(w->cursor.out, " %s ", self->p->cond.bin_op(e->op));
+                return self->p->ex.kid(e, 1, PW_EXPR);
             }
             fputs("(", w->cursor.out);
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
-            fprintf(w->cursor.out, " %s ", lw_bin_op(e->op));
-            if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) return -1;
+            if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
+            fprintf(w->cursor.out, " %s ", self->p->cond.bin_op(e->op));
+            if (self->p->ex.kid(e, 1, PW_EXPR) != 0) return -1;
             fputs(")", w->cursor.out);
             return 0;
         case LE_ASSIGN:
             if (ctx != PW_INLINE) fputs("(", w->cursor.out);
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
-            fputs(lw_assign_op(e->op), w->cursor.out);
-            if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) return -1;
+            if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
+            fputs(self->p->cond.assign_op(e->op), w->cursor.out);
+            if (self->p->ex.kid(e, 1, PW_EXPR) != 0) return -1;
             if (ctx != PW_INLINE) fputs(")", w->cursor.out);
             return 0;
         case LE_TERN:
             fputs("(", w->cursor.out);
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+            if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             fputs(" ? ", w->cursor.out);
-            if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) return -1;
+            if (self->p->ex.kid(e, 1, PW_EXPR) != 0) return -1;
             fputs(" : ", w->cursor.out);
-            if (lw_pw_kid(w, e, 2, PW_EXPR) != 0) return -1;
+            if (self->p->ex.kid(e, 2, PW_EXPR) != 0) return -1;
             fputs(")", w->cursor.out);
             return 0;
     }
     return -1;
-}
+    }
+    int expr_9(struct ct_lexpr *e, int ctx)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_expr_9(struct LowerSession *w, struct ct_lexpr *e, int ctx)
-{
     (void)ctx;
     switch (e->kind) {
         case LE_MCALL: {
@@ -1146,7 +1384,7 @@ static int lw_pws_expr_9(struct LowerSession *w, struct ct_lexpr *e, int ctx)
             if (e->op == 11) {
                 for (j = 0; j < e->nkids; j++) {
                     if (j > 0) fputs(", ", w->cursor.out);
-                    if (lw_pw_kid(w, e, j, PW_EXPR) != 0) return -1;
+                    if (self->p->ex.kid(e, j, PW_EXPR) != 0) return -1;
                 }
             } else {
                 if (e->op == 9) {
@@ -1159,10 +1397,10 @@ static int lw_pws_expr_9(struct LowerSession *w, struct ct_lexpr *e, int ctx)
                     }
                     if (!no_amp) fputs("&", w->cursor.out);
                 }
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
                 for (j = 1; j < e->nkids; j++) {
                     fputs(", ", w->cursor.out);
-                    if (lw_pw_kid(w, e, j, PW_EXPR) != 0) return -1;
+                    if (self->p->ex.kid(e, j, PW_EXPR) != 0) return -1;
                 }
             }
             fputs(")", w->cursor.out);
@@ -1173,10 +1411,11 @@ static int lw_pws_expr_9(struct LowerSession *w, struct ct_lexpr *e, int ctx)
             return 0;
     }
     return -1;
-}
+    }
+    int expr_10(struct ct_lexpr *e, int ctx)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_expr_10(struct LowerSession *w, struct ct_lexpr *e, int ctx)
-{
     (void)ctx;
     switch (e->kind) {
         case LE_INIT_RANGE: {
@@ -1191,7 +1430,7 @@ static int lw_pws_expr_10(struct LowerSession *w, struct ct_lexpr *e, int ctx)
             for (k = start; k < start + cnt; k++) {
                 if (k != start) fputs(", ", w->cursor.out);
                 g_lir_range_k = k;
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             }
             if (has_name) fprintf(w->cursor.out, " }, %d)", cnt);
             else fputs(" }", w->cursor.out);
@@ -1207,7 +1446,7 @@ static int lw_pws_expr_10(struct LowerSession *w, struct ct_lexpr *e, int ctx)
                     e->member ? e->member : "", e->text ? e->text : "", cnt);
             for (j = 0; j < e->nkids; j++) {
                 if (j > 0) fputs(", ", w->cursor.out);
-                if (lw_pw_kid(w, e, j, PW_EXPR) != 0) return -1;
+                if (self->p->ex.kid(e, j, PW_EXPR) != 0) return -1;
             }
             fprintf(w->cursor.out, " }, %d)", cnt);
             return 0;
@@ -1223,9 +1462,9 @@ static int lw_pws_expr_10(struct LowerSession *w, struct ct_lexpr *e, int ctx)
             for (j = 0; j + 1 < e->nkids; j += 2) {
                 if (j > 0) fputs(", ", w->cursor.out);
                 fputs("{", w->cursor.out);
-                if (lw_pw_kid(w, e, j, PW_EXPR) != 0) return -1;
+                if (self->p->ex.kid(e, j, PW_EXPR) != 0) return -1;
                 fputs(", ", w->cursor.out);
-                if (lw_pw_kid(w, e, j + 1, PW_EXPR) != 0) return -1;
+                if (self->p->ex.kid(e, j + 1, PW_EXPR) != 0) return -1;
                 fputs("}", w->cursor.out);
             }
             fprintf(w->cursor.out, " }, %d)", cnt);
@@ -1233,10 +1472,11 @@ static int lw_pws_expr_10(struct LowerSession *w, struct ct_lexpr *e, int ctx)
         }
     }
     return -1;
-}
+    }
+    int expr_11(struct ct_lexpr *e, int ctx)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_expr_11(struct LowerSession *w, struct ct_lexpr *e, int ctx)
-{
     (void)ctx;
     switch (e->kind) {
         case LE_BOX: {
@@ -1259,7 +1499,7 @@ static int lw_pws_expr_11(struct LowerSession *w, struct ct_lexpr *e, int ctx)
                         no_amp = 1;
                 }
                 if (!no_amp) fputs("&", w->cursor.out);
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             }
             fprintf(w->cursor.out, ", &ct_%s_%s_vtable }",
                     e->member ? e->member : "", e->text ? e->text : "");
@@ -1268,16 +1508,17 @@ static int lw_pws_expr_11(struct LowerSession *w, struct ct_lexpr *e, int ctx)
         case LE_NEWOBJ: {
             fprintf(w->cursor.out, "%s__new(&(%s)",
                     e->text ? e->text : "", e->member ? e->member : "");
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+            if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             fputs(")", w->cursor.out);
             return 0;
         }
     }
     return -1;
-}
+    }
+    int expr_12(struct ct_lexpr *e, int ctx)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_expr_12(struct LowerSession *w, struct ct_lexpr *e, int ctx)
-{
     (void)ctx;
     int i;
     (void)i;
@@ -1286,29 +1527,29 @@ static int lw_pws_expr_12(struct LowerSession *w, struct ct_lexpr *e, int ctx)
         case LE_VMCALL: {
             char low[256];
             lir::ct_LwTypesNs1::lw_low_text(e->member, low, (int)sizeof(low));
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+            if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             if (e->op == 0 || e->op == 1) {
                 fprintf(w->cursor.out, ".__%s_vptr->%s(&", low,
                         e->text ? e->text : "");
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             } else if (e->op == 2) {
                 fprintf(w->cursor.out, "->__%s_vptr->%s(", low,
                         e->text ? e->text : "");
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             } else if (e->op == 3) {
                 fprintf(w->cursor.out, ".vt->%s(", e->text ? e->text : "");
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
                 fputs(".self", w->cursor.out);
             } else if (e->op == 4) {
                 fprintf(w->cursor.out, "->vt->%s(", e->text ? e->text : "");
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
                 fputs("->self", w->cursor.out);
             } else {
                 return -1;
             }
             for (i = 1; i < e->nkids; i++) {
                 fputs(", ", w->cursor.out);
-                if (lw_pw_kid(w, e, i, PW_EXPR) != 0) return -1;
+                if (self->p->ex.kid(e, i, PW_EXPR) != 0) return -1;
             }
             fputs(")", w->cursor.out);
             return 0;
@@ -1317,17 +1558,17 @@ static int lw_pws_expr_12(struct LowerSession *w, struct ct_lexpr *e, int ctx)
             fprintf(w->cursor.out, "(*%s)(", e->text ? e->text : "");
             for (i = 0; i < e->nkids; i++) {
                 if (i > 0) fputs(", ", w->cursor.out);
-                if (lw_pw_kid(w, e, i, PW_EXPR) != 0) return -1;
+                if (self->p->ex.kid(e, i, PW_EXPR) != 0) return -1;
             }
             fputs(")", w->cursor.out);
             return 0;
         case LE_CALLEXPR:
             if (e->nkids < 1) return -1;
-            if (lw_pw_postfix_base(w, e, 0) != 0) return -1;
+            if (self->postfix_base(e, 0) != 0) return -1;
             fputs("(", w->cursor.out);
             for (i = 1; i < e->nkids; i++) {
                 if (i > 1) fputs(", ", w->cursor.out);
-                if (lw_pw_kid(w, e, i, PW_EXPR) != 0) return -1;
+                if (self->p->ex.kid(e, i, PW_EXPR) != 0) return -1;
             }
             fputs(")", w->cursor.out);
             return 0;
@@ -1342,17 +1583,18 @@ static int lw_pws_expr_12(struct LowerSession *w, struct ct_lexpr *e, int ctx)
                         e->text ? e->text : "");
             } else {
                 fputs(e->op == 3 ? "alignof(" : "sizeof(", w->cursor.out);
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
+                if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
                 fputs(")", w->cursor.out);
             }
             return 0;
         }
     }
     return -1;
-}
+    }
+    int expr_13(struct ct_lexpr *e, int ctx)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_expr_13(struct LowerSession *w, struct ct_lexpr *e, int ctx)
-{
     (void)ctx;
     int i;
     (void)i;
@@ -1360,7 +1602,7 @@ static int lw_pws_expr_13(struct LowerSession *w, struct ct_lexpr *e, int ctx)
     switch (e->kind) {
         case LE_REF:
             fputs("&", w->cursor.out);
-            return lw_pw_kid(w, e, 0, PW_EXPR);
+            return self->p->ex.kid(e, 0, PW_EXPR);
         case LE_OFFSETOF:
             fprintf(w->cursor.out, "offsetof(%s, %s)", e->text ? e->text : "",
                     e->member ? e->member : "");
@@ -1383,46 +1625,90 @@ static int lw_pws_expr_13(struct LowerSession *w, struct ct_lexpr *e, int ctx)
             fprintf(w->cursor.out, "%s(", cn);
             for (i = 0; i < e->nkids; i++) {
                 if (i > 0) fputs(", ", w->cursor.out);
-                if (lw_pw_kid(w, e, i, PW_EXPR) != 0) return -1;
+                if (self->p->ex.kid(e, i, PW_EXPR) != 0) return -1;
             }
             fputs(")", w->cursor.out);
             return 0;
         }
     }
     return -1;
+    }
+    int cast_operand_primary(struct ct_lexpr *e)
+    {
+    struct LowerSession *w = self->w;
+
+    int kid;
+    struct ct_lexpr *b;
+
+    if (!e || e->nkids < 1) return 0;
+    kid = e->kids[0];
+    if (kid <= 0 || kid > w->cursor.l->nexprs) return 0;
+    b = &w->cursor.l->exprs[kid - 1];
+    return b->kind == LE_NAME || b->kind == LE_NUM
+        || b->kind == LE_FNUM || b->kind == LE_STR;
+    }
+    int cast(struct ct_lexpr *e, int tight)
+    {
+    struct LowerSession *w = self->w;
+
+    fprintf(w->cursor.out, "(%s)", e->text ? e->text : "");
+    if (!tight) fputs("(", w->cursor.out);
+    if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
+    if (!tight) fputs(")", w->cursor.out);
+    return 0;
+    }
+    int postfix_base(struct ct_lexpr *e, int i)
+    {
+    struct LowerSession *w = self->w;
+
+    int kid;
+    struct ct_lexpr *b;
+
+    if (i < 0 || i >= e->nkids) return -1;
+    kid = e->kids[i];
+    if (kid > 0 && kid <= w->cursor.l->nexprs) {
+        b = &w->cursor.l->exprs[kid - 1];
+        if (b->kind == LE_CAST) {
+            fputs("(", w->cursor.out);
+            if (self->cast(b, self->cast_operand_primary(b)) != 0) return -1;
+            fputs(")", w->cursor.out);
+            return 0;
+        }
+    }
+    return self->p->ex.kid(e, i, PW_EXPR);
+    }
 }
 
+impl LirStmtOps for ct_LirStmt {
+    int block(int blk, int ind)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pw_block(struct LowerSession *w, int blk, int ind);
-static int lw_pw_stmt(struct LowerSession *w, int sid, int ind);
-static int lw_pws_expr_0(struct LowerSession *w, struct ct_lexpr *e, int ctx);
-static int lw_pws_expr_1(struct LowerSession *w, struct ct_lexpr *e, int ctx);
-static int lw_pws_expr_2(struct LowerSession *w, struct ct_lexpr *e, int ctx);
-static int lw_pws_expr_3(struct LowerSession *w, struct ct_lexpr *e, int ctx);
-static int lw_pws_expr_4(struct LowerSession *w, struct ct_lexpr *e, int ctx);
-static int lw_pws_expr_5(struct LowerSession *w, struct ct_lexpr *e, int ctx);
-static int lw_pws_expr_6(struct LowerSession *w, struct ct_lexpr *e, int ctx);
-static int lw_pws_expr_7(struct LowerSession *w, struct ct_lexpr *e, int ctx);
-static int lw_pws_expr_8(struct LowerSession *w, struct ct_lexpr *e, int ctx);
-static int lw_pws_expr_9(struct LowerSession *w, struct ct_lexpr *e, int ctx);
-static int lw_pws_expr_10(struct LowerSession *w, struct ct_lexpr *e, int ctx);
-static int lw_pws_expr_11(struct LowerSession *w, struct ct_lexpr *e, int ctx);
-static int lw_pws_expr_12(struct LowerSession *w, struct ct_lexpr *e, int ctx);
-static int lw_pws_expr_13(struct LowerSession *w, struct ct_lexpr *e, int ctx);
-static int lw_pws_stmt_0(struct LowerSession *w, struct ct_lstmt *s, int ind);
-static int lw_pws_stmt_1(struct LowerSession *w, struct ct_lstmt *s, int ind);
-static int lw_pws_stmt_2(struct LowerSession *w, struct ct_lstmt *s, int ind);
-static int lw_pws_stmt_3(struct LowerSession *w, struct ct_lstmt *s, int ind);
-static int lw_pws_stmt_4(struct LowerSession *w, struct ct_lstmt *s, int ind);
-static int lw_pws_stmt_5(struct LowerSession *w, struct ct_lstmt *s, int ind);
-static int lw_pws_stmt_6(struct LowerSession *w, struct ct_lstmt *s, int ind);
-static int lw_pws_stmt_7(struct LowerSession *w, struct ct_lstmt *s, int ind);
-static int lw_pws_stmt_8(struct LowerSession *w, struct ct_lstmt *s, int ind);
-static int lw_pws_stmt_9(struct LowerSession *w, struct ct_lstmt *s, int ind);
-static int lw_pws_stmt_10(struct LowerSession *w, struct ct_lstmt *s, int ind);
+    struct ct_lblock *b;
+    int i;
+    (void)i;
 
-static int lw_pw_cleanups(struct LowerSession *w, int *ids, int n, int ind)
-{
+    if (blk <= 0 || blk > w->cursor.l->nblocks) return -1;
+    b = &w->cursor.l->blocks[blk - 1];
+    self->p->cond.ind(ind, w->cursor.out);
+    fputs("{\n", w->cursor.out);
+    for (i = 0; i < b->nstmts; i++)
+        if (self->stmt(b->stmts[i], ind + 1) != 0) return -1;
+    if (b->term == LT_RETURN) {
+        if (self->ret(b, ind + 1) != 0) return -1;
+    } else if (b->term == LT_GOTO) {
+        self->p->cond.ind(ind + 1, w->cursor.out);
+        fputs("goto;\n", w->cursor.out);
+        return -1;
+    }
+    if (self->cleanups(b->tail_cleanups, b->ntail, ind + 1) != 0) return -1;
+    self->p->cond.ind(ind, w->cursor.out);
+    fputs("}\n", w->cursor.out);
+    return 0;
+    }
+    int cleanups(int *ids, int n, int ind)
+    {
+
     (void)ind;
     (void)ind;
     (void)ind;
@@ -1438,152 +1724,13 @@ static int lw_pw_cleanups(struct LowerSession *w, int *ids, int n, int ind)
     (void)i;
     (void)i;
     for (i = 0; i < n; i++)
-        if (lw_pw_stmt(w, ids[i], ind) != 0) return -1;
+        if (self->stmt(ids[i], ind) != 0) return -1;
     return 0;
-}
-
-/* SH-131: a match expression as ordinary statements. The arm bodies keep
-   their own blocks; the result is left in `_ct_mresK`, named in `out`. */
-static int lw_pw_match_stmts(struct LowerSession *w, int eid, int ind,
-                             char *out, int cap)
-{
-    struct ct_lexpr *e;
-    int kn, k, narm, j, ext;
-    const char *m;
-    const char *cs;
-
-    if (eid <= 0 || eid > w->cursor.l->nexprs) return -1;
-    e = &w->cursor.l->exprs[eid - 1];
-    kn = (int)e->num;
-    k = lir::ct_LmodFunc::lmod_temp_num(w->cursor.l, kn, w->flags.tmp_delta);
-    m = lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, kn, w->flags.tmp_delta);
-    narm = (e->nkids - 1) / 2;
-    ext = (e->op & 2) != 0;
-    cs = e->extra ? e->extra : "";
-    lw_ind(ind, w->cursor.out);
-    fprintf(w->cursor.out, "struct %s %s = (", e->text ? e->text : "", m);
-    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
-    fputs(");\n", w->cursor.out);
-    lw_ind(ind, w->cursor.out);
-    fprintf(w->cursor.out, "%s _ct_mres%d = (%s){0};\n",
-            e->member ? e->member : "int", k,
-            e->member ? e->member : "int");
-    if (ext) {
-        lw_ind(ind, w->cursor.out);
-        fprintf(w->cursor.out,
-                "int _ct_matched%d __attribute__((unused)) = 0;\n", k);
     }
-    for (j = 0; j < narm; j++) {
-        int variant = e->kids[1 + 2 * j];
-        int blk = e->kids[2 + 2 * j];
-        const char *line_end = strchr(cs, '\n');
-        if (ext) {
-            if (narm == 1) {
-                if (lw_pw_block(w, blk, ind) != 0) return -1;
-                cs = line_end ? line_end + 1 : cs + strlen(cs);
-                continue;
-            }
-            lw_ind(ind, w->cursor.out);
-            fputs("if (", w->cursor.out);
-            fprintf(w->cursor.out, "!_ct_matched%d && (", k);
-            if (variant < 0) fputs("1", w->cursor.out);
-            else fprintf(w->cursor.out, "%s%stag == %d", m,
-                         (e->op & 1) ? "->" : ".", variant);
-            {
-                char seg[4096];
-                const char *line = cs;
-                int sn = 0;
-                while (line < (line_end ? line_end : cs + strlen(cs))
-                       && sn < (int)sizeof(seg) - 1)
-                    seg[sn++] = *line++;
-                seg[sn] = 0;
-                if (lw_pw_conds(m, seg, w->cursor.out) != 0) return -1;
-            }
-            fputs(")) ", w->cursor.out);
-            if (lw_pw_block(w, blk, ind) != 0) return -1;
-            cs = line_end ? line_end + 1 : cs + strlen(cs);
-            continue;
-        }
-        lw_ind(ind, w->cursor.out);
-        if (j == narm - 1) {
-            if (narm > 1) fputs("else ", w->cursor.out);
-        } else {
-            char seg[4096];
-            const char *line = cs;
-            int sn;
-            fputs(j == 0 ? "if (" : "else if (", w->cursor.out);
-            if (variant < 0) fputs("1", w->cursor.out);
-            else fprintf(w->cursor.out, "%s%stag == %d", m,
-                         (e->op & 1) ? "->" : ".", variant);
-            sn = 0;
-            while (line < (line_end ? line_end : cs + strlen(cs))
-                   && sn < (int)sizeof(seg) - 1)
-                seg[sn++] = *line++;
-            seg[sn] = 0;
-            if (lw_pw_conds(m, seg, w->cursor.out) != 0) return -1;
-            fputs(") ", w->cursor.out);
-        }
-        if (lw_pw_block(w, blk, ind) != 0) return -1;
-        cs = line_end ? line_end + 1 : cs + strlen(cs);
-    }
-    snprintf(out, (size_t)cap, "_ct_mres%d", k);
-    return 0;
-}
+    int decl(struct ct_lstmt *s, int ind, int inline_form)
+    {
+    struct LowerSession *w = self->w;
 
-/* SH-131: the `?` unwrap as ordinary statements at the statement head. The
-   old GNU statement expression is the same code; this form is C99 and keeps
-   the error `return` on the caller's function. `out` receives the temp that
-   carries the success value. */
-static int lw_pw_try_stmts(struct LowerSession *w, int eid, int ind,
-                           char *out, int cap)
-{
-    struct ct_lexpr *e;
-    char qbuf[64];
-    const char *q = qbuf;
-    int qn;
-    char vty[512], ety[512];
-    const char *sep;
-    int k;
-
-    if (eid <= 0 || eid > w->cursor.l->nexprs) return -1;
-    e = &w->cursor.l->exprs[eid - 1];
-    snprintf(qbuf, sizeof(qbuf), "%s",
-             lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, (int)e->num, w->flags.tmp_delta));
-    qn = lir::ct_LmodFunc::lmod_temp_num(w->cursor.l, (int)e->num, w->flags.tmp_delta);
-    snprintf(vty, sizeof(vty), "%s", e->extra ? e->extra : "");
-    sep = strchr(vty, '\n');
-    if (sep) {
-        k = (int)(sep - vty);
-        snprintf(ety, sizeof(ety), "%s", sep + 1);
-        vty[k] = 0;
-    } else {
-        ety[0] = 0;
-    }
-    lw_ind(ind, w->cursor.out);
-    fprintf(w->cursor.out, "%s %s = ", e->text ? e->text : "", q);
-    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
-    fputs(";\n", w->cursor.out);
-    lw_ind(ind, w->cursor.out);
-    fprintf(w->cursor.out, "if (!%s.ok) {\n", q);
-    lw_ind(ind + 1, w->cursor.out);
-    fprintf(w->cursor.out, "%s _ct_e%d = %s.err;\n", ety, qn, q);
-    lw_ind(ind + 1, w->cursor.out);
-    fprintf(w->cursor.out, "%s = (%s){0};\n", q, e->text ? e->text : "");
-    lw_ind(ind + 1, w->cursor.out);
-    fprintf(w->cursor.out, "return ct_%s_err(_ct_e%d);\n",
-            e->member ? e->member : "", qn);
-    lw_ind(ind, w->cursor.out);
-    fputs("}\n", w->cursor.out);
-    lw_ind(ind, w->cursor.out);
-    fprintf(w->cursor.out, "%s _ct_v%d = %s.value;\n", vty, qn, q);
-    lw_ind(ind, w->cursor.out);
-    fprintf(w->cursor.out, "%s = (%s){0};\n", q, e->text ? e->text : "");
-    snprintf(out, (size_t)cap, "_ct_v%d", qn);
-    return 0;
-}
-
-static int lw_pw_decl(struct LowerSession *w, struct ct_lstmt *s, int ind, int inline_form)
-{
     char pre[64];
     int pre_ok = 0;
     pre[0] = 0;
@@ -1593,15 +1740,13 @@ static int lw_pw_decl(struct LowerSession *w, struct ct_lstmt *s, int ind, int i
         struct ct_lexpr *pe = &w->cursor.l->exprs[s->expr - 1];
         if (pe->kind == LE_TRY || pe->kind == LE_MATCHEXPR) {
             int prc = pe->kind == LE_TRY
-                          ? lw_pw_try_stmts(w, s->expr, ind, pre,
-                                            (int)sizeof pre)
-                          : lw_pw_match_stmts(w, s->expr, ind, pre,
-                                              (int)sizeof pre);
+                          ? self->try_stmts(s->expr, ind, pre, (int)sizeof pre)
+                          : self->match_stmts(s->expr, ind, pre, (int)sizeof pre);
             if (prc != 0) return -1;
             pre_ok = 1;
         }
     }
-    if (!inline_form) lw_ind(ind, w->cursor.out);
+    if (!inline_form) self->p->cond.ind(ind, w->cursor.out);
     if (!inline_form && s->aux == 1) fputs("static ", w->cursor.out);
     {
         const char *sp = (s->spelling && s->spelling[0])
@@ -1636,16 +1781,17 @@ static int lw_pw_decl(struct LowerSession *w, struct ct_lstmt *s, int ind, int i
             if (s->retain_rhs)
                 fprintf(w->cursor.out, "ct_%s_retain(&",
                         s->retain_pfx ? s->retain_pfx : "String");
-            if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+            if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
             if (s->retain_rhs) fputs(")", w->cursor.out);
         }
     }
     if (!inline_form) fputs(";\n", w->cursor.out);
     return 0;
-}
+    }
+    int stmt(int sid, int ind)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
-{
     struct ct_lstmt *s;
 
     if (sid <= 0 || sid > w->cursor.l->nstmts) return -1;
@@ -1653,85 +1799,317 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
     switch (s->kind) {
         case LS_EMPTY:
         case LS_DECL:
-            return lw_pws_stmt_0(w, s, ind);
+            return self->p->arm.stmt_0(s, ind);
         case LS_DECLS:
-            return lw_pws_stmt_1(w, s, ind);
+            return self->p->arm.stmt_1(s, ind);
         case LS_ASSIGN:
         case LS_EXPR:
         case LS_CLOSURE_DECL:
-            return lw_pws_stmt_2(w, s, ind);
+            return self->p->arm.stmt_2(s, ind);
         case LS_SWITCH:
         case LS_CASE:
         case LS_DO:
-            return lw_pws_stmt_3(w, s, ind);
+            return self->p->arm.stmt_3(s, ind);
         case LS_MATCH:
-            return lw_pws_stmt_4(w, s, ind);
+            return self->p->arm.stmt_4(s, ind);
         case LS_MATCHBIND:
         case LS_MATCHWRAP:
-            return lw_pws_stmt_5(w, s, ind);
+            return self->p->arm.stmt_5(s, ind);
         case LS_MATCHYIELD:
         case LS_RETBLOCK:
         case LS_RELEASE:
         case LS_RETAINPARAM:
         case LS_TEMPDECL:
-            return lw_pws_stmt_6(w, s, ind);
+            return self->p->arm.stmt_6(s, ind);
         case LS_DROP:
         case LS_DEFER_RUN:
         case LS_ERRDEFER_RUN:
-            return lw_pws_stmt_7(w, s, ind);
+            return self->p->arm.stmt_7(s, ind);
         case LS_BLOCK:
         case LS_IF:
         case LS_WHILE:
         case LS_FOR:
-            return lw_pws_stmt_8(w, s, ind);
+            return self->p->arm.stmt_8(s, ind);
         case LS_FOREACH:
-            return lw_pws_stmt_9(w, s, ind);
+            return self->p->arm.stmt_9(s, ind);
         case LS_LOOP:
         case LS_JUMP:
         case LS_GOTO:
         case LS_LABEL:
-            return lw_pws_stmt_10(w, s, ind);
+            return self->p->arm.stmt_10(s, ind);
         default:
             if (getenv("CT_LIR_DEBUG"))
                 fprintf(stderr, "lir: cannot print LS kind=%d\n", s->kind);
             return -1;
     }
     return -1;
+    }
+    int stmts_only(int blk, int ind)
+    {
+    struct LowerSession *w = self->w;
+
+    struct ct_lblock *b;
+    int i;
+    (void)i;
+
+    if (blk <= 0 || blk > w->cursor.l->nblocks) return -1;
+    b = &w->cursor.l->blocks[blk - 1];
+    for (i = 0; i < b->nstmts; i++)
+        if (self->stmt(b->stmts[i], ind) != 0) return -1;
+    if (b->term == LT_RETURN) {
+        if (self->ret(b, ind) != 0) return -1;
+    } else if (b->term == LT_GOTO) {
+        return -1;
+    }
+    if (self->cleanups(b->tail_cleanups, b->ntail, ind) != 0) return -1;
+    return 0;
+    }
+    int ret(struct ct_lblock *b, int ind)
+    {
+    struct LowerSession *w = self->w;
+
+    int wrap = b->ret_temp > 0;
+    struct ct_ltemp *t = 0;
+    const char *tname = "";
+
+    if (!wrap && b->ret_expr > 0
+        && b->ret_expr <= w->cursor.l->nexprs
+        && w->cursor.l->exprs[b->ret_expr - 1].kind == LE_MATCHEXPR) {
+        char mretval[64];
+        if (self->match_stmts(b->ret_expr, ind, mretval, (int)sizeof mretval) != 0)
+            return -1;
+        if (self->cleanups(b->term_cleanups, b->ntermc, ind) != 0) return -1;
+        self->p->cond.ind(ind, w->cursor.out);
+        fprintf(w->cursor.out, "return %s;\n", mretval);
+        return 0;
+    }
+    if (wrap) {
+        if (b->ret_temp <= 0 || b->ret_temp > w->cursor.l->ntemps) return -1;
+        t = &w->cursor.l->temps[b->ret_temp - 1];
+        tname = lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, b->ret_temp, w->flags.tmp_delta);
+        self->p->cond.ind(ind, w->cursor.out);
+        fprintf(w->cursor.out, "%s %s = ", lir::ct_LmodTypes::lmod_cspell(w->cursor.l, t->type), tname);
+        if (self->p->ex.expr(b->ret_expr, PW_EXPR) != 0) return -1;
+        fputs(";\n", w->cursor.out);
+        if (b->ret_retain) {
+            self->p->cond.ind(ind, w->cursor.out);
+            fprintf(w->cursor.out, "%s = ct_%s_retain(&%s);\n", tname,
+                    b->ret_pfx ? b->ret_pfx : "String", tname);
+        }
+    }
+    if (self->cleanups(b->term_cleanups, b->ntermc, ind) != 0) return -1;
+    if (wrap) {
+        self->p->cond.ind(ind, w->cursor.out);
+        fprintf(w->cursor.out, "return %s;\n", tname);
+        return 0;
+    }
+    self->p->cond.ind(ind, w->cursor.out);
+    if (b->ret_expr <= 0) {
+        fputs("return;\n", w->cursor.out);
+        return 0;
+    }
+    fputs("return ", w->cursor.out);
+    if (self->p->ex.expr(b->ret_expr, PW_EXPR) != 0) return -1;
+    fputs(";\n", w->cursor.out);
+    return 0;
+    }
+    int match_stmts(int eid, int ind,
+                             char *out, int cap)
+    {
+    struct LowerSession *w = self->w;
+
+    struct ct_lexpr *e;
+    int kn, k, narm, j, ext;
+    const char *m;
+    const char *cs;
+
+    if (eid <= 0 || eid > w->cursor.l->nexprs) return -1;
+    e = &w->cursor.l->exprs[eid - 1];
+    kn = (int)e->num;
+    k = lir::ct_LmodFunc::lmod_temp_num(w->cursor.l, kn, w->flags.tmp_delta);
+    m = lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, kn, w->flags.tmp_delta);
+    narm = (e->nkids - 1) / 2;
+    ext = (e->op & 2) != 0;
+    cs = e->extra ? e->extra : "";
+    self->p->cond.ind(ind, w->cursor.out);
+    fprintf(w->cursor.out, "struct %s %s = (", e->text ? e->text : "", m);
+    if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
+    fputs(");\n", w->cursor.out);
+    self->p->cond.ind(ind, w->cursor.out);
+    fprintf(w->cursor.out, "%s _ct_mres%d = (%s){0};\n",
+            e->member ? e->member : "int", k,
+            e->member ? e->member : "int");
+    if (ext) {
+        self->p->cond.ind(ind, w->cursor.out);
+        fprintf(w->cursor.out,
+                "int _ct_matched%d __attribute__((unused)) = 0;\n", k);
+    }
+    for (j = 0; j < narm; j++) {
+        int variant = e->kids[1 + 2 * j];
+        int blk = e->kids[2 + 2 * j];
+        const char *line_end = strchr(cs, '\n');
+        if (ext) {
+            if (narm == 1) {
+                if (self->block(blk, ind) != 0) return -1;
+                cs = line_end ? line_end + 1 : cs + strlen(cs);
+                continue;
+            }
+            self->p->cond.ind(ind, w->cursor.out);
+            fputs("if (", w->cursor.out);
+            fprintf(w->cursor.out, "!_ct_matched%d && (", k);
+            if (variant < 0) fputs("1", w->cursor.out);
+            else fprintf(w->cursor.out, "%s%stag == %d", m,
+                         (e->op & 1) ? "->" : ".", variant);
+            {
+                char seg[4096];
+                const char *line = cs;
+                int sn = 0;
+                while (line < (line_end ? line_end : cs + strlen(cs))
+                       && sn < (int)sizeof(seg) - 1)
+                    seg[sn++] = *line++;
+                seg[sn] = 0;
+                if (self->p->cond.conds(m, seg, w->cursor.out) != 0) return -1;
+            }
+            fputs(")) ", w->cursor.out);
+            if (self->block(blk, ind) != 0) return -1;
+            cs = line_end ? line_end + 1 : cs + strlen(cs);
+            continue;
+        }
+        self->p->cond.ind(ind, w->cursor.out);
+        if (j == narm - 1) {
+            if (narm > 1) fputs("else ", w->cursor.out);
+        } else {
+            char seg[4096];
+            const char *line = cs;
+            int sn;
+            fputs(j == 0 ? "if (" : "else if (", w->cursor.out);
+            if (variant < 0) fputs("1", w->cursor.out);
+            else fprintf(w->cursor.out, "%s%stag == %d", m,
+                         (e->op & 1) ? "->" : ".", variant);
+            sn = 0;
+            while (line < (line_end ? line_end : cs + strlen(cs))
+                   && sn < (int)sizeof(seg) - 1)
+                seg[sn++] = *line++;
+            seg[sn] = 0;
+            if (self->p->cond.conds(m, seg, w->cursor.out) != 0) return -1;
+            fputs(") ", w->cursor.out);
+        }
+        if (self->block(blk, ind) != 0) return -1;
+        cs = line_end ? line_end + 1 : cs + strlen(cs);
+    }
+    snprintf(out, (size_t)cap, "_ct_mres%d", k);
+    return 0;
+    }
+    int try_stmts(int eid, int ind,
+                           char *out, int cap)
+    {
+    struct LowerSession *w = self->w;
+
+    struct ct_lexpr *e;
+    char qbuf[64];
+    const char *q = qbuf;
+    int qn;
+    char vty[512], ety[512];
+    const char *sep;
+    int k;
+
+    if (eid <= 0 || eid > w->cursor.l->nexprs) return -1;
+    e = &w->cursor.l->exprs[eid - 1];
+    snprintf(qbuf, sizeof(qbuf), "%s",
+             lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, (int)e->num, w->flags.tmp_delta));
+    qn = lir::ct_LmodFunc::lmod_temp_num(w->cursor.l, (int)e->num, w->flags.tmp_delta);
+    snprintf(vty, sizeof(vty), "%s", e->extra ? e->extra : "");
+    sep = strchr(vty, '\n');
+    if (sep) {
+        k = (int)(sep - vty);
+        snprintf(ety, sizeof(ety), "%s", sep + 1);
+        vty[k] = 0;
+    } else {
+        ety[0] = 0;
+    }
+    self->p->cond.ind(ind, w->cursor.out);
+    fprintf(w->cursor.out, "%s %s = ", e->text ? e->text : "", q);
+    if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
+    fputs(";\n", w->cursor.out);
+    self->p->cond.ind(ind, w->cursor.out);
+    fprintf(w->cursor.out, "if (!%s.ok) {\n", q);
+    self->p->cond.ind(ind + 1, w->cursor.out);
+    fprintf(w->cursor.out, "%s _ct_e%d = %s.err;\n", ety, qn, q);
+    self->p->cond.ind(ind + 1, w->cursor.out);
+    fprintf(w->cursor.out, "%s = (%s){0};\n", q, e->text ? e->text : "");
+    self->p->cond.ind(ind + 1, w->cursor.out);
+    fprintf(w->cursor.out, "return ct_%s_err(_ct_e%d);\n",
+            e->member ? e->member : "", qn);
+    self->p->cond.ind(ind, w->cursor.out);
+    fputs("}\n", w->cursor.out);
+    self->p->cond.ind(ind, w->cursor.out);
+    fprintf(w->cursor.out, "%s _ct_v%d = %s.value;\n", vty, qn, q);
+    self->p->cond.ind(ind, w->cursor.out);
+    fprintf(w->cursor.out, "%s = (%s){0};\n", q, e->text ? e->text : "");
+    snprintf(out, (size_t)cap, "_ct_v%d", qn);
+    return 0;
+    }
+    int params(struct ct_lfunc *f, int names)
+    {
+    struct LowerSession *w = self->w;
+
+    int i;
+    (void)i;
+
+    if (f->nparams == 0) {
+        fputs(names ? "void) " : "void)", w->cursor.out);
+        return 0;
+    }
+    for (i = 0; i < f->nparams; i++) {
+        if (i > 0) fputs(", ", w->cursor.out);
+        if (names) {
+            fprintf(w->cursor.out, "%s %s", lir::ct_LmodTypes::lmod_cspell(w->cursor.l, f->params[i].type),
+                    f->params[i].name ? f->params[i].name : "");
+        } else {
+            fputs(lir::ct_LmodTypes::lmod_cspell(w->cursor.l, f->params[i].type), w->cursor.out);
+        }
+    }
+    fputs(names ? ") " : ")", w->cursor.out);
+    return 0;
+    }
 }
 
-static int lw_pws_stmt_0(struct LowerSession *w, struct ct_lstmt *s, int ind)
-{
+impl LirStmtArmOps for ct_LirStmtArm {
+    int stmt_0(struct ct_lstmt *s, int ind)
+    {
+    struct LowerSession *w = self->w;
+
     switch (s->kind) {
         case LS_EMPTY:
             return 0;
         case LS_DECL:
-            if (lw_pw_decl(w, s, ind, 0) != 0) return -1;
+            if (self->p->st.decl(s, ind, 0) != 0) return -1;
             if (s->vptr && s->vptr_loop) {
                 const char *p = s->vptr;
-                lw_ind(ind, w->cursor.out);
+                self->p->cond.ind(ind, w->cursor.out);
                 fprintf(w->cursor.out,
                         "for (unsigned long _ct_i = 0; _ct_i < %s; _ct_i++) {\n",
                         s->count ? s->count : "");
-                lw_ind(ind + 1, w->cursor.out);
+                self->p->cond.ind(ind + 1, w->cursor.out);
                 while (*p) {
                     if (*p == '\n') {
                         fputs("\n", w->cursor.out);
-                        lw_ind(ind + 1, w->cursor.out);
+                        self->p->cond.ind(ind + 1, w->cursor.out);
                     } else {
                         fputc(*p, w->cursor.out);
                     }
                     p++;
                 }
                 fputs("\n", w->cursor.out);
-                lw_ind(ind, w->cursor.out);
+                self->p->cond.ind(ind, w->cursor.out);
                 fputs("}\n", w->cursor.out);
             } else if (s->vptr) {
                 const char *p = s->vptr;
-                lw_ind(ind, w->cursor.out);
+                self->p->cond.ind(ind, w->cursor.out);
                 while (*p) {
                     if (*p == '\n') {
                         fputs("\n", w->cursor.out);
-                        lw_ind(ind, w->cursor.out);
+                        self->p->cond.ind(ind, w->cursor.out);
                     } else {
                         fputc(*p, w->cursor.out);
                     }
@@ -1742,10 +2120,11 @@ static int lw_pws_stmt_0(struct LowerSession *w, struct ct_lstmt *s, int ind)
             return 0;
     }
     return -1;
-}
+    }
+    int stmt_1(struct ct_lstmt *s, int ind)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_stmt_1(struct LowerSession *w, struct ct_lstmt *s, int ind)
-{
     int i;
     (void)i;
     switch (s->kind) {
@@ -1756,16 +2135,17 @@ static int lw_pws_stmt_1(struct LowerSession *w, struct ct_lstmt *s, int ind)
                 if (s->kids[i] <= 0 || s->kids[i] > w->cursor.l->nstmts) return -1;
                 sub = &w->cursor.l->stmts[s->kids[i] - 1];
                 if (sub->kind != LS_DECL) return -1;
-                if (lw_pw_decl(w, sub, ind, 0) != 0) return -1;
+                if (self->p->st.decl(sub, ind, 0) != 0) return -1;
             }
             return 0;
         }
     }
     return -1;
-}
+    }
+    int stmt_2(struct ct_lstmt *s, int ind)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_stmt_2(struct LowerSession *w, struct ct_lstmt *s, int ind)
-{
     switch (s->kind) {
         case LS_ASSIGN:
             if (s->sold_temp > 0 || s->retain_rhs) {
@@ -1777,19 +2157,19 @@ static int lw_pws_stmt_2(struct LowerSession *w, struct ct_lstmt *s, int ind)
                 if (s->sold_temp > 0)
                     snprintf(soldbuf, sizeof(soldbuf), "%s",
                              lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, s->sold_temp, w->flags.tmp_delta));
-                lw_ind(ind, w->cursor.out);
+                self->p->cond.ind(ind, w->cursor.out);
                 fputs("{ ", w->cursor.out);
                 if (s->sold_temp > 0)
                     fprintf(w->cursor.out, "%s %s = ",
                             s->value_type ? s->value_type : "void", sold);
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+                if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
                 fputs("; ", w->cursor.out);
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
-                fputs(lw_assign_op(s->aux), w->cursor.out);
+                if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
+                fputs(self->p->cond.assign_op(s->aux), w->cursor.out);
                 if (s->retain_rhs)
                     fprintf(w->cursor.out, "ct_%s_retain(&",
                             s->retain_pfx ? s->retain_pfx : "String");
-                if (lw_pw_expr(w, s->rhs, PW_EXPR) != 0) return -1;
+                if (self->p->ex.expr(s->rhs, PW_EXPR) != 0) return -1;
                 if (s->retain_rhs) fputs(")", w->cursor.out);
                 fputs("; ", w->cursor.out);
                 if (s->sold_temp > 0)
@@ -1798,21 +2178,21 @@ static int lw_pws_stmt_2(struct LowerSession *w, struct ct_lstmt *s, int ind)
                 fputs("}\n", w->cursor.out);
                 return 0;
             }
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             if (s->brace) fputs("{ ", w->cursor.out);
-            if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
-            fputs(lw_assign_op(s->aux), w->cursor.out);
-            if (lw_pw_expr(w, s->rhs, PW_EXPR) != 0) return -1;
+            if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
+            fputs(self->p->cond.assign_op(s->aux), w->cursor.out);
+            if (self->p->ex.expr(s->rhs, PW_EXPR) != 0) return -1;
             if (s->brace) fputs("; }\n", w->cursor.out);
             else fputs(";\n", w->cursor.out);
             return 0;
         case LS_EXPR:
-            lw_ind(ind, w->cursor.out);
-            if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+            self->p->cond.ind(ind, w->cursor.out);
+            if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
             fputs(";\n", w->cursor.out);
             return 0;
         case LS_CLOSURE_DECL:
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             fprintf(w->cursor.out,
                     "struct _ct_cl_env_%d __attribute__((unused)) "
                     "_ct_cl_env_v_%d = { %s };\n", s->origin, s->origin,
@@ -1820,52 +2200,54 @@ static int lw_pws_stmt_2(struct LowerSession *w, struct ct_lstmt *s, int ind)
             return 0;
     }
     return -1;
-}
+    }
+    int stmt_3(struct ct_lstmt *s, int ind)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_stmt_3(struct LowerSession *w, struct ct_lstmt *s, int ind)
-{
     switch (s->kind) {
         case LS_SWITCH:
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             fputs("switch (", w->cursor.out);
-            if (lw_pw_expr(w, s->cond, PW_COND) != 0) return -1;
+            if (self->p->ex.expr(s->cond, PW_COND) != 0) return -1;
             fputs(") ", w->cursor.out);
-            return lw_pw_block(w, s->body_blk, ind);
+            return self->p->st.block(s->body_blk, ind);
         case LS_CASE:
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             if (s->aux) {
                 fputs("default:", w->cursor.out);
             } else {
                 fputs("case ", w->cursor.out);
-                if (s->expr > 0 && lw_pw_expr(w, s->expr, PW_EXPR) != 0)
+                if (s->expr > 0 && self->p->ex.expr(s->expr, PW_EXPR) != 0)
                     return -1;
                 if (s->rhs > 0) {
                     fputs(" ... ", w->cursor.out);
-                    if (lw_pw_expr(w, s->rhs, PW_EXPR) != 0) return -1;
+                    if (self->p->ex.expr(s->rhs, PW_EXPR) != 0) return -1;
                 }
                 fputs(":", w->cursor.out);
             }
             fputs("\n", w->cursor.out);
-            lw_ind(ind + 1, w->cursor.out);
+            self->p->cond.ind(ind + 1, w->cursor.out);
             fputs(";\n", w->cursor.out);
             if (s->body_blk > 0)
-                return lw_pw_stmts_only(w, s->body_blk, ind + 1);
+                return self->p->st.stmts_only(s->body_blk, ind + 1);
             return 0;
         case LS_DO:
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             fputs("do {\n", w->cursor.out);
-            if (lw_pw_stmts_only(w, s->body_blk, ind + 1) != 0) return -1;
-            lw_ind(ind, w->cursor.out);
+            if (self->p->st.stmts_only(s->body_blk, ind + 1) != 0) return -1;
+            self->p->cond.ind(ind, w->cursor.out);
             fputs("} while (", w->cursor.out);
-            if (lw_pw_expr(w, s->cond, PW_COND) != 0) return -1;
+            if (self->p->ex.expr(s->cond, PW_COND) != 0) return -1;
             fputs(");\n", w->cursor.out);
             return 0;
     }
     return -1;
-}
+    }
+    int stmt_4(struct ct_lstmt *s, int ind)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_stmt_4(struct LowerSession *w, struct ct_lstmt *s, int ind)
-{
     switch (s->kind) {
         case LS_MATCH: {
             char mbuf[64];
@@ -1878,17 +2260,17 @@ static int lw_pws_stmt_4(struct LowerSession *w, struct ct_lstmt *s, int ind)
             int ptr = s->aux & 1;
             int ext = s->aux & 8;
             const char *cs = s->spelling ? s->spelling : "";
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             if (nonadt)
                 fprintf(w->cursor.out, "%s%s%s __attribute__((unused)) = (",
                         s->name ? s->name : "", ptr ? " *" : " ", m);
             else
                 fprintf(w->cursor.out, "struct %s%s%s __attribute__((unused)) = (",
                         s->name ? s->name : "", ptr ? " *" : " ", m);
-            if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+            if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
             fputs(");\n", w->cursor.out);
             if (ext) {
-                lw_ind(ind, w->cursor.out);
+                self->p->cond.ind(ind, w->cursor.out);
                 fprintf(w->cursor.out,
                         "int _ct_matched%d __attribute__((unused)) = 0;\n",
                         kn);
@@ -1902,15 +2284,15 @@ static int lw_pws_stmt_4(struct LowerSession *w, struct ct_lstmt *s, int ind)
                 line_end = strchr(cs, '\n');
                 if (ext) {
                     if (narm == 1) {
-                        lw_ind(ind, w->cursor.out);
+                        self->p->cond.ind(ind, w->cursor.out);
                         fputs("{\n", w->cursor.out);
-                        if (lw_pw_block(w, blk, ind + 1) != 0) return -1;
-                        lw_ind(ind, w->cursor.out);
+                        if (self->p->st.block(blk, ind + 1) != 0) return -1;
+                        self->p->cond.ind(ind, w->cursor.out);
                         fputs("}\n", w->cursor.out);
                         cs = line_end ? line_end + 1 : cs + strlen(cs);
                         continue;
                     }
-                    lw_ind(ind, w->cursor.out);
+                    self->p->cond.ind(ind, w->cursor.out);
                     fprintf(w->cursor.out, "if (!_ct_matched%d && (", kn);
                     if (nonadt || variant < 0) fputs("1", w->cursor.out);
                     else fprintf(w->cursor.out, "%s%stag == %d", m,
@@ -1922,14 +2304,14 @@ static int lw_pws_stmt_4(struct LowerSession *w, struct ct_lstmt *s, int ind)
                                && sn < (int)sizeof(seg) - 1)
                             seg[sn++] = *line++;
                         seg[sn] = 0;
-                        if (lw_pw_conds(m, seg, w->cursor.out) != 0) return -1;
+                        if (self->p->cond.conds(m, seg, w->cursor.out) != 0) return -1;
                     }
                     fputs(")) ", w->cursor.out);
-                    if (lw_pw_block(w, blk, ind) != 0) return -1;
+                    if (self->p->st.block(blk, ind) != 0) return -1;
                     cs = line_end ? line_end + 1 : cs + strlen(cs);
                     continue;
                 }
-                lw_ind(ind, w->cursor.out);
+                self->p->cond.ind(ind, w->cursor.out);
                 if (j == narm - 1) {
                     if (narm > 1) fputs("else ", w->cursor.out);
                 } else {
@@ -1945,26 +2327,27 @@ static int lw_pws_stmt_4(struct LowerSession *w, struct ct_lstmt *s, int ind)
                                && sn < (int)sizeof(seg) - 1)
                             seg[sn++] = *line++;
                         seg[sn] = 0;
-                        if (lw_pw_conds(m, seg, w->cursor.out) != 0) return -1;
+                        if (self->p->cond.conds(m, seg, w->cursor.out) != 0) return -1;
                     }
                     fputs(") ", w->cursor.out);
                 }
-                if (lw_pw_block(w, blk, ind) != 0) return -1;
+                if (self->p->st.block(blk, ind) != 0) return -1;
                 cs = line_end ? line_end + 1 : cs + strlen(cs);
             }
             return 0;
         }
     }
     return -1;
-}
+    }
+    int stmt_5(struct ct_lstmt *s, int ind)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_stmt_5(struct LowerSession *w, struct ct_lstmt *s, int ind)
-{
     switch (s->kind) {
         case LS_MATCHBIND: {
             const char *m = lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, s->target, w->flags.tmp_delta);
             const char *path = s->member ? s->member : "";
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             fprintf(w->cursor.out, "%s %s __attribute__((unused)) = ",
                     s->spelling ? s->spelling : "int",
                     s->name ? s->name : "");
@@ -1973,7 +2356,7 @@ static int lw_pws_stmt_5(struct LowerSession *w, struct ct_lstmt *s, int ind)
                         s->fname && s->fname[0] ? s->fname
                             : (s->aux == 2 ? "U16String" : "String"));
             if (path[0] == '?') {
-                if (lw_pw_or_bind(m, path + 1, s->text, w->cursor.out) != 0) return -1;
+                if (self->p->cond.or_bind(m, path + 1, s->text, w->cursor.out) != 0) return -1;
             } else if (strcmp(path, "*") == 0) {
                 fprintf(w->cursor.out, "(*%s)", m);
             } else {
@@ -1987,50 +2370,51 @@ static int lw_pws_stmt_5(struct LowerSession *w, struct ct_lstmt *s, int ind)
             int kn = lir::ct_LmodFunc::lmod_temp_num(w->cursor.l, s->target, w->flags.tmp_delta);
             int level = ind;
             if (s->expr > 0) {
-                lw_ind(ind, w->cursor.out);
+                self->p->cond.ind(ind, w->cursor.out);
                 fputs("if (", w->cursor.out);
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+                if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
                 fputs(") {\n", w->cursor.out);
                 level = ind + 1;
             }
             if (s->aux) {
-                lw_ind(level, w->cursor.out);
+                self->p->cond.ind(level, w->cursor.out);
                 fprintf(w->cursor.out, "_ct_matched%d = 1;\n", kn);
             }
-            lw_ind(level, w->cursor.out);
-            if (lw_pw_block(w, s->body_blk, level) != 0) return -1;
+            self->p->cond.ind(level, w->cursor.out);
+            if (self->p->st.block(s->body_blk, level) != 0) return -1;
             if (s->expr > 0) {
-                lw_ind(ind, w->cursor.out);
+                self->p->cond.ind(ind, w->cursor.out);
                 fputs("}\n", w->cursor.out);
             }
             return 0;
         }
     }
     return -1;
-}
+    }
+    int stmt_6(struct ct_lstmt *s, int ind)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_stmt_6(struct LowerSession *w, struct ct_lstmt *s, int ind)
-{
     switch (s->kind) {
         case LS_MATCHYIELD: {
             int k = lir::ct_LmodFunc::lmod_temp_num(w->cursor.l, s->target, w->flags.tmp_delta);
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             fprintf(w->cursor.out, "_ct_mres%d = ", k);
-            if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+            if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
             fputs(";\n", w->cursor.out);
             return 0;
         }
         case LS_RETBLOCK:
             if (s->body_blk <= 0 || s->body_blk > w->cursor.l->nblocks) return -1;
-            return lw_pw_return(w, &w->cursor.l->blocks[s->body_blk - 1], ind);
+            return self->p->st.ret(&w->cursor.l->blocks[s->body_blk - 1], ind);
         case LS_RELEASE:
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             fprintf(w->cursor.out, "ct_%s_release(&", s->name ? s->name : "String");
-            if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+            if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
             fputs(");\n", w->cursor.out);
             return 0;
         case LS_RETAINPARAM:
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             fprintf(w->cursor.out, "%s = ct_%s_retain(&%s);\n",
                     s->name ? s->name : "",
                     s->retain_pfx ? s->retain_pfx : "String",
@@ -2038,60 +2422,61 @@ static int lw_pws_stmt_6(struct LowerSession *w, struct ct_lstmt *s, int ind)
             return 0;
         case LS_TEMPDECL: {
             const char *nm = lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, s->origin, w->flags.tmp_delta);
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             if (s->aux == 2) {
                 fprintf(w->cursor.out, "%s * %s = &(", lir::ct_LmodTypes::lmod_cspell(w->cursor.l, s->type),
                         nm);
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+                if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
                 fputs(");\n", w->cursor.out);
             } else {
                 fprintf(w->cursor.out, "%s %s", lir::ct_LmodTypes::lmod_cspell(w->cursor.l, s->type), nm);
                 if (s->expr > 0) {
                     fputs(" = ", w->cursor.out);
-                    if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+                    if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
                 }
                 fputs(";\n", w->cursor.out);
             }
             if (s->body_blk > 0) {
-                if (lw_pw_stmts_only(w, s->body_blk, ind) != 0) return -1;
+                if (self->p->st.stmts_only(s->body_blk, ind) != 0) return -1;
             }
             return 0;
         }
     }
     return -1;
-}
+    }
+    int stmt_7(struct ct_lstmt *s, int ind)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_stmt_7(struct LowerSession *w, struct ct_lstmt *s, int ind)
-{
     switch (s->kind) {
         case LS_DROP: {
             /* `if (x) { <T>_Drop_drop(x); free(x); x = 0; }` -- a user delete
                and an AutoDrop cleanup share this shape; the struct row decides
                whether a Drop body runs first. */
             struct ct_tstruct *row = w->lw_struct_row( s->name);
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             fputs("if (", w->cursor.out);
-            if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+            if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
             fputs(") { ", w->cursor.out);
             if (s->aux == 1) {
                 fprintf(w->cursor.out, "ct_%s_Handback_handback(",
                         s->name ? s->name : "");
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+                if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
                 fputs("); ", w->cursor.out);
             } else {
                 if (row && row->uses_drop) {
                     fprintf(w->cursor.out, "ct_%s_Drop_drop(",
                             s->name ? s->name : "");
-                    if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+                    if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
                     fputs("); ", w->cursor.out);
                 }
                 fprintf(w->cursor.out, "%s(",
                         w->cursor.l->free_sym ? w->cursor.l->free_sym : "free");
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+                if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
                 fputs("); ", w->cursor.out);
             }
             if (s->assignable) {
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+                if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
                 fputs(" = 0; ", w->cursor.out);
             }
             fputs("}\n", w->cursor.out);
@@ -2099,36 +2484,37 @@ static int lw_pws_stmt_7(struct LowerSession *w, struct ct_lstmt *s, int ind)
         }
         case LS_DEFER_RUN:
         case LS_ERRDEFER_RUN:
-            return lw_pw_block(w, s->body_blk, ind);
+            return self->p->st.block(s->body_blk, ind);
     }
     return -1;
-}
+    }
+    int stmt_8(struct ct_lstmt *s, int ind)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_stmt_8(struct LowerSession *w, struct ct_lstmt *s, int ind)
-{
     int i;
     (void)i;
     switch (s->kind) {
         case LS_BLOCK:
-            return lw_pw_block(w, s->body_blk, ind);
+            return self->p->st.block(s->body_blk, ind);
         case LS_IF:
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             fputs("if (", w->cursor.out);
-            if (lw_pw_expr(w, s->cond, PW_COND) != 0) return -1;
+            if (self->p->ex.expr(s->cond, PW_COND) != 0) return -1;
             fputs(") ", w->cursor.out);
-            if (s->then_blk > 0 && lw_pw_block(w, s->then_blk, ind) != 0) return -1;
+            if (s->then_blk > 0 && self->p->st.block(s->then_blk, ind) != 0) return -1;
             if (s->else_blk > 0) {
-                lw_ind(ind, w->cursor.out);
+                self->p->cond.ind(ind, w->cursor.out);
                 fputs("else ", w->cursor.out);
-                if (lw_pw_block(w, s->else_blk, ind) != 0) return -1;
+                if (self->p->st.block(s->else_blk, ind) != 0) return -1;
             }
             return 0;
         case LS_WHILE:
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             fputs("while (", w->cursor.out);
-            if (lw_pw_expr(w, s->cond, PW_COND) != 0) return -1;
+            if (self->p->ex.expr(s->cond, PW_COND) != 0) return -1;
             fputs(") ", w->cursor.out);
-            return lw_pw_block(w, s->body_blk, ind);
+            return self->p->st.block(s->body_blk, ind);
         case LS_FOR:
             if (s->aux == 1) {
                 /* `for (static int i = …; …)`: C99 forbids the storage class
@@ -2140,48 +2526,49 @@ static int lw_pws_stmt_8(struct LowerSession *w, struct ct_lstmt *s, int ind)
                     return -1;
                 is = &w->cursor.l->stmts[s->init_stmt - 1];
                 if (is->kind != LS_DECL) return -1;
-                lw_ind(ind, w->cursor.out);
+                self->p->cond.ind(ind, w->cursor.out);
                 fputs("{\n", w->cursor.out);
-                if (lw_pw_decl(w, is, ind + 1, 0) != 0) return -1;
-                lw_ind(ind + 1, w->cursor.out);
+                if (self->p->st.decl(is, ind + 1, 0) != 0) return -1;
+                self->p->cond.ind(ind + 1, w->cursor.out);
                 fputs("for (; ", w->cursor.out);
-                if (s->cond > 0 && lw_pw_expr(w, s->cond, PW_COND) != 0)
+                if (s->cond > 0 && self->p->ex.expr(s->cond, PW_COND) != 0)
                     return -1;
                 fputs("; ", w->cursor.out);
-                if (s->step > 0 && lw_pw_expr(w, s->step, PW_INLINE) != 0)
+                if (s->step > 0 && self->p->ex.expr(s->step, PW_INLINE) != 0)
                     return -1;
                 fputs(") ", w->cursor.out);
-                if (lw_pw_block(w, s->body_blk, ind + 1) != 0) return -1;
-                lw_ind(ind, w->cursor.out);
+                if (self->p->st.block(s->body_blk, ind + 1) != 0) return -1;
+                self->p->cond.ind(ind, w->cursor.out);
                 fputs("}\n", w->cursor.out);
                 return 0;
             }
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             fputs("for (", w->cursor.out);
             if (s->init_stmt > 0) {
                 struct ct_lstmt *is = &w->cursor.l->stmts[s->init_stmt - 1];
                 if (is->kind == LS_DECL) {
-                    if (lw_pw_decl(w, is, ind, 1) != 0) return -1;
+                    if (self->p->st.decl(is, ind, 1) != 0) return -1;
                 } else if (is->kind == LS_ASSIGN) {
-                    if (lw_pw_expr(w, is->expr, PW_INLINE) != 0) return -1;
-                    fputs(lw_assign_op(is->aux), w->cursor.out);
-                    if (lw_pw_expr(w, is->rhs, PW_INLINE) != 0) return -1;
+                    if (self->p->ex.expr(is->expr, PW_INLINE) != 0) return -1;
+                    fputs(self->p->cond.assign_op(is->aux), w->cursor.out);
+                    if (self->p->ex.expr(is->rhs, PW_INLINE) != 0) return -1;
                 } else {
-                    if (lw_pw_expr(w, is->expr, PW_INLINE) != 0) return -1;
+                    if (self->p->ex.expr(is->expr, PW_INLINE) != 0) return -1;
                 }
             }
             fputs("; ", w->cursor.out);
-            if (s->cond > 0 && lw_pw_expr(w, s->cond, PW_COND) != 0) return -1;
+            if (s->cond > 0 && self->p->ex.expr(s->cond, PW_COND) != 0) return -1;
             fputs("; ", w->cursor.out);
-            if (s->step > 0 && lw_pw_expr(w, s->step, PW_INLINE) != 0) return -1;
+            if (s->step > 0 && self->p->ex.expr(s->step, PW_INLINE) != 0) return -1;
             fputs(") ", w->cursor.out);
-            return lw_pw_block(w, s->body_blk, ind);
+            return self->p->st.block(s->body_blk, ind);
     }
     return -1;
-}
+    }
+    int stmt_9(struct ct_lstmt *s, int ind)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_stmt_9(struct LowerSession *w, struct ct_lstmt *s, int ind)
-{
     int i;
     (void)i;
     switch (s->kind) {
@@ -2190,45 +2577,45 @@ static int lw_pws_stmt_9(struct LowerSession *w, struct ct_lstmt *s, int ind)
             const char *it = s->item_type ? s->item_type : "int";
             const char *fn = s->fname ? s->fname : "";
             int k2;
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             fputs("{\n", w->cursor.out);
             if (s->aux == 3) {
-                lw_ind(ind + 1, w->cursor.out);
+                self->p->cond.ind(ind + 1, w->cursor.out);
                 fprintf(w->cursor.out,
                         "struct _ct_slice *_ct_foreach_c_%d = &(", k);
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+                if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
                 fputs(");\n", w->cursor.out);
-                lw_ind(ind + 1, w->cursor.out);
+                self->p->cond.ind(ind + 1, w->cursor.out);
                 fprintf(w->cursor.out,
                         "int _ct_foreach_n_%d = _ct_foreach_c_%d->len;\n", k, k);
             } else if (s->aux == 1 || s->aux == 2) {
-                lw_ind(ind + 1, w->cursor.out);
+                self->p->cond.ind(ind + 1, w->cursor.out);
                 fprintf(w->cursor.out,
                         "struct %s *_ct_foreach_c_%d = &(", fn, k);
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+                if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
                 fputs(");\n", w->cursor.out);
-                lw_ind(ind + 1, w->cursor.out);
+                self->p->cond.ind(ind + 1, w->cursor.out);
                 fprintf(w->cursor.out,
                         "int _ct_foreach_n_%d = %s_len(_ct_foreach_c_%d);\n",
                         k, fn, k);
             } else {
-                lw_ind(ind + 1, w->cursor.out);
+                self->p->cond.ind(ind + 1, w->cursor.out);
                 fprintf(w->cursor.out,
                         "int _ct_foreach_n_%d = (int)(sizeof(", k);
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+                if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
                 fputs(") / sizeof((", w->cursor.out);
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+                if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
                 fputs(")[0]));\n", w->cursor.out);
             }
-            lw_ind(ind + 1, w->cursor.out);
+            self->p->cond.ind(ind + 1, w->cursor.out);
             fprintf(w->cursor.out,
                     "for (int _ct_foreach_i_%d = 0; _ct_foreach_i_%d < _ct_foreach_n_%d; _ct_foreach_i_%d++) {\n",
                     k, k, k, k);
             if (s->aux != 2) {
-                lw_ind(ind + 2, w->cursor.out);
+                self->p->cond.ind(ind + 2, w->cursor.out);
                 fprintf(w->cursor.out, "int i = _ct_foreach_i_%d;\n", k);
             }
-            lw_ind(ind + 2, w->cursor.out);
+            self->p->cond.ind(ind + 2, w->cursor.out);
             if (s->aux == 1)
                 fprintf(w->cursor.out, "%s item = %s_get(_ct_foreach_c_%d, _ct_foreach_i_%d);\n",
                         it, fn, k, k);
@@ -2241,187 +2628,90 @@ static int lw_pws_stmt_9(struct LowerSession *w, struct ct_lstmt *s, int ind)
                         it, it, k, k, it);
             else {
                 fprintf(w->cursor.out, "%s item = (", it);
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+                if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
                 fprintf(w->cursor.out, ")[_ct_foreach_i_%d];\n", k);
             }
-            lw_ind(ind + 2, w->cursor.out);
+            self->p->cond.ind(ind + 2, w->cursor.out);
             fputs("(void)item;\n", w->cursor.out);
             if (s->aux != 2) {
-                lw_ind(ind + 2, w->cursor.out);
+                self->p->cond.ind(ind + 2, w->cursor.out);
                 fputs("(void)i;\n", w->cursor.out);
             }
             if (s->body_blk > 0 && s->body_blk <= w->cursor.l->nblocks) {
                 struct ct_lblock *b = &w->cursor.l->blocks[s->body_blk - 1];
                 for (k2 = 0; k2 < b->nstmts; k2++)
-                    if (lw_pw_stmt(w, b->stmts[k2], ind + 2) != 0) return -1;
-                if (lw_pw_cleanups(w, b->tail_cleanups, b->ntail, ind + 2) != 0)
+                    if (self->p->st.stmt(b->stmts[k2], ind + 2) != 0) return -1;
+                if (self->p->st.cleanups(b->tail_cleanups, b->ntail, ind + 2) != 0)
                     return -1;
             }
-            lw_ind(ind + 1, w->cursor.out);
+            self->p->cond.ind(ind + 1, w->cursor.out);
             fputs("}\n", w->cursor.out);
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             fputs("}\n", w->cursor.out);
             return 0;
         }
     }
     return -1;
-}
+    }
+    int stmt_10(struct ct_lstmt *s, int ind)
+    {
+    struct LowerSession *w = self->w;
 
-static int lw_pws_stmt_10(struct LowerSession *w, struct ct_lstmt *s, int ind)
-{
     int i;
     (void)i;
     switch (s->kind) {
         case LS_LOOP: {
             int k = s->loop_k + w->flags.tmp_delta;
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             if (!s->aux) {
                 fprintf(w->cursor.out, "for (int i = 0, _ct_loop_n_%d = (", k);
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+                if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
                 fprintf(w->cursor.out, "); i < _ct_loop_n_%d; i++) ", k);
             } else {
                 fprintf(w->cursor.out,
                         "for (int _ct_loop_n_%d, _ct_loop_hi_%d, i = ((_ct_loop_n_%d = (",
                         k, k, k);
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
+                if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
                 fprintf(w->cursor.out, ")), (_ct_loop_hi_%d = (", k);
-                if (lw_pw_expr(w, s->rhs, PW_EXPR) != 0) return -1;
+                if (self->p->ex.expr(s->rhs, PW_EXPR) != 0) return -1;
                 fprintf(w->cursor.out,
                         ")), _ct_loop_n_%d); i < _ct_loop_hi_%d; i++) ", k, k);
             }
-            return lw_pw_block(w, s->body_blk, ind);
+            return self->p->st.block(s->body_blk, ind);
         }
         case LS_JUMP:
-            if (lw_pw_cleanups(w, s->cleanups, s->ncleanups, ind) != 0) return -1;
-            lw_ind(ind, w->cursor.out);
+            if (self->p->st.cleanups(s->cleanups, s->ncleanups, ind) != 0) return -1;
+            self->p->cond.ind(ind, w->cursor.out);
             fputs(s->aux == LJ_BREAK ? "break;\n" : "continue;\n", w->cursor.out);
             return 0;
         case LS_GOTO:
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             fprintf(w->cursor.out, "goto %s;\n", s->name ? s->name : "");
             return 0;
         case LS_LABEL:
-            lw_ind(ind, w->cursor.out);
+            self->p->cond.ind(ind, w->cursor.out);
             fprintf(w->cursor.out, "%s:\n", s->name ? s->name : "");
-            lw_ind(ind + 1, w->cursor.out);
+            self->p->cond.ind(ind + 1, w->cursor.out);
             fputs(";\n", w->cursor.out);
             if (s->body_blk > 0)
-                return lw_pw_stmts_only(w, s->body_blk, ind + 1);
+                return self->p->st.stmts_only(s->body_blk, ind + 1);
             return 0;
     }
     return -1;
+    }
 }
 
-
-static int lw_pw_return(struct LowerSession *w, struct ct_lblock *b, int ind)
-{
-    int wrap = b->ret_temp > 0;
-    struct ct_ltemp *t = 0;
-    const char *tname = "";
-
-    if (!wrap && b->ret_expr > 0
-        && b->ret_expr <= w->cursor.l->nexprs
-        && w->cursor.l->exprs[b->ret_expr - 1].kind == LE_MATCHEXPR) {
-        char mretval[64];
-        if (lw_pw_match_stmts(w, b->ret_expr, ind, mretval,
-                              (int)sizeof mretval) != 0)
-            return -1;
-        if (lw_pw_cleanups(w, b->term_cleanups, b->ntermc, ind) != 0) return -1;
-        lw_ind(ind, w->cursor.out);
-        fprintf(w->cursor.out, "return %s;\n", mretval);
-        return 0;
-    }
-    if (wrap) {
-        if (b->ret_temp <= 0 || b->ret_temp > w->cursor.l->ntemps) return -1;
-        t = &w->cursor.l->temps[b->ret_temp - 1];
-        tname = lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, b->ret_temp, w->flags.tmp_delta);
-        lw_ind(ind, w->cursor.out);
-        fprintf(w->cursor.out, "%s %s = ", lir::ct_LmodTypes::lmod_cspell(w->cursor.l, t->type), tname);
-        if (lw_pw_expr(w, b->ret_expr, PW_EXPR) != 0) return -1;
-        fputs(";\n", w->cursor.out);
-        if (b->ret_retain) {
-            lw_ind(ind, w->cursor.out);
-            fprintf(w->cursor.out, "%s = ct_%s_retain(&%s);\n", tname,
-                    b->ret_pfx ? b->ret_pfx : "String", tname);
-        }
-    }
-    if (lw_pw_cleanups(w, b->term_cleanups, b->ntermc, ind) != 0) return -1;
-    if (wrap) {
-        lw_ind(ind, w->cursor.out);
-        fprintf(w->cursor.out, "return %s;\n", tname);
-        return 0;
-    }
-    lw_ind(ind, w->cursor.out);
-    if (b->ret_expr <= 0) {
-        fputs("return;\n", w->cursor.out);
-        return 0;
-    }
-    fputs("return ", w->cursor.out);
-    if (lw_pw_expr(w, b->ret_expr, PW_EXPR) != 0) return -1;
-    fputs(";\n", w->cursor.out);
-    return 0;
-}
-
-static int lw_pw_block(struct LowerSession *w, int blk, int ind)
-{
-    struct ct_lblock *b;
-    int i;
-    (void)i;
-
-    if (blk <= 0 || blk > w->cursor.l->nblocks) return -1;
-    b = &w->cursor.l->blocks[blk - 1];
-    lw_ind(ind, w->cursor.out);
-    fputs("{\n", w->cursor.out);
-    for (i = 0; i < b->nstmts; i++)
-        if (lw_pw_stmt(w, b->stmts[i], ind + 1) != 0) return -1;
-    if (b->term == LT_RETURN) {
-        if (lw_pw_return(w, b, ind + 1) != 0) return -1;
-    } else if (b->term == LT_GOTO) {
-        lw_ind(ind + 1, w->cursor.out);
-        fputs("goto;\n", w->cursor.out);
-        return -1;
-    }
-    if (lw_pw_cleanups(w, b->tail_cleanups, b->ntail, ind + 1) != 0) return -1;
-    lw_ind(ind, w->cursor.out);
-    fputs("}\n", w->cursor.out);
-    return 0;
-}
-
-/* The body seam (contract §4.1, stage S2b): the emitter prints the banner,
-   signatures, declarations and prototypes; this prints one body it lowered end
-   to end. `ntmp` is the emitter's module-wide `_ct_*N` counter at body entry;
-   an exact match proves the two walkers allocated the same numbers, and the
-   returned `new_ntmp` lets the emitter resume where the unswitched program
-   would have been. A mismatch falls back to the AST body: the seam must never
-   print a body whose temporaries would renumber the rest of the file. */
-/* The statements of a root block without its braces (an impl method body). */
-static int lw_pw_stmts_only(struct LowerSession *w, int blk, int ind)
-{
-    struct ct_lblock *b;
-    int i;
-    (void)i;
-
-    if (blk <= 0 || blk > w->cursor.l->nblocks) return -1;
-    b = &w->cursor.l->blocks[blk - 1];
-    for (i = 0; i < b->nstmts; i++)
-        if (lw_pw_stmt(w, b->stmts[i], ind) != 0) return -1;
-    if (b->term == LT_RETURN) {
-        if (lw_pw_return(w, b, ind) != 0) return -1;
-    } else if (b->term == LT_GOTO) {
-        return -1;
-    }
-    if (lw_pw_cleanups(w, b->tail_cleanups, b->ntail, ind) != 0) return -1;
-    return 0;
-}
-
-/* ct-free: entry -- LIR body emission entry called by the emitter */
-pub int ct_lir_try_body(const char *name, void *out, int ind, int ntmp,
+impl ct_LirPrinter {
+    pub static int try_body(const char *name, void *out, int ind, int ntmp,
                         int *new_ntmp, int stmts)
-{
+    {
+
     struct LModule *l = lir::LModule::get();
     struct LowerSession *w = (struct LowerSession *)l->lower;
     int i;
     (void)i;
+    struct ct_LirPrinter pp;
+    ct_LirPrinter::init(&pp, w);
 
     if (!w || !l->enabled || lir::ct_LwHostNs1::ct_lir_mode() == 2) return 0;
     /* the SH-111 negative probes inject an AST fault and expect the emitter's
@@ -2447,8 +2737,8 @@ pub int ct_lir_try_body(const char *name, void *out, int ind, int ntmp,
             /* an impl method: the emitter already wrote the signature, the
                `_self` cast and the `(void)` prologue, so only the statement
                list is printed here -- no braces. */
-            if (lw_pw_stmts_only(w, f->root, ind) != 0) return -1;
-        } else if (lw_pw_block(w, f->root, ind) != 0) {
+            if (pp.st.stmts_only(f->root, ind) != 0) return -1;
+        } else if (pp.st.block(f->root, ind) != 0) {
             return -1;
         }
         l->stat_printed++;
@@ -2461,38 +2751,19 @@ pub int ct_lir_try_body(const char *name, void *out, int ind, int ntmp,
     if (getenv("CT_LIR_DEBUG"))
         fprintf(stderr, "lir: body '%s' not in this unit's lowered set\n", name);
     return 0;
+    }
 }
 
-/* ct-free: pure -- parameter spelling helper; reads lfunc only */
-static int lw_pw_params(struct LowerSession *w, struct ct_lfunc *f, int names)
-{
-    int i;
-    (void)i;
+impl ct_LirPrinter {
+    pub static int emit(FILE *out)
+    {
 
-    if (f->nparams == 0) {
-        fputs(names ? "void) " : "void)", w->cursor.out);
-        return 0;
-    }
-    for (i = 0; i < f->nparams; i++) {
-        if (i > 0) fputs(", ", w->cursor.out);
-        if (names) {
-            fprintf(w->cursor.out, "%s %s", lir::ct_LmodTypes::lmod_cspell(w->cursor.l, f->params[i].type),
-                    f->params[i].name ? f->params[i].name : "");
-        } else {
-            fputs(lir::ct_LmodTypes::lmod_cspell(w->cursor.l, f->params[i].type), w->cursor.out);
-        }
-    }
-    fputs(names ? ") " : ")", w->cursor.out);
-    return 0;
-}
-
-/* ct-free: entry -- LIR translation-unit emission entry */
-pub int ct_lir_emit(FILE *out)
-{
     struct LModule *l = lir::LModule::get();
     struct LowerSession *w = (struct LowerSession *)l->lower;
     int i;
     (void)i;
+    struct ct_LirPrinter pp;
+    ct_LirPrinter::init(&pp, w);
 
     if (!out || !w) return 1;
     w->cursor.out = out;
@@ -2504,7 +2775,7 @@ pub int ct_lir_emit(FILE *out)
         if (f->is_static) fputs("static ", out);
         fprintf(out, "%s %s(", lir::ct_LmodTypes::lmod_cspell(l, f->ret),
                 f->name ? f->name : "");
-        if (lw_pw_params(w, f, 0) != 0) return 1;
+        if (pp.st.params(f, 0) != 0) return 1;
         fputs(";\n", out);
     }
     /* definitions, in program order */
@@ -2513,10 +2784,11 @@ pub int ct_lir_emit(FILE *out)
         if (f->is_static) fputs("static ", out);
         fprintf(out, "%s %s(", lir::ct_LmodTypes::lmod_cspell(l, f->ret),
                 f->name ? f->name : "");
-        if (lw_pw_params(w, f, 1) != 0) return 1;
-        if (lw_pw_block(w, f->root, 0) != 0) return 1;
+        if (pp.st.params(f, 1) != 0) return 1;
+        if (pp.st.block(f->root, 0) != 0) return 1;
     }
     l->emitting = 0;
     return 0;
+    }
 }
 

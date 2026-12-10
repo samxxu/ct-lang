@@ -387,6 +387,12 @@ emit	EmitterText	row
 emit	EmitterTry	row
 emit	ct_InitNs	host
 emit	Init	session
+emit	ct_LirPrinter	host
+emit	ct_LirCond	host
+emit	ct_LirExpr	host
+emit	ct_LirExprLeaf	host
+emit	ct_LirStmt	host
+emit	ct_LirStmtArm	host
 emit	LirPrint	row
 program	Call	row
 program	ImportTable	row

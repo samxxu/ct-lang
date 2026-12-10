@@ -327,7 +327,7 @@ impl ct_EntryMap {
 pub int ee_lir_body(const char *name, void *out, int ind, int ntmp,
                     int *new_ntmp, int stmts)
 {
-    return ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
+    return ct_LirPrinter::try_body(name, out, ind, ntmp, new_ntmp, stmts);
 }
 
 
