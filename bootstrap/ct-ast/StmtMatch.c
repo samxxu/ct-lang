@@ -386,6 +386,8 @@ struct program_RunOptions;
 struct program_UnitTable;
 struct program_ImportTable;
 struct program_Program;
+struct program_ct_BuildTextNs;
+struct program_ct_BuildApiNs;
 struct program_BuildApi;
 struct build_ct_amal_buf;
 struct build_ct_amal_item;

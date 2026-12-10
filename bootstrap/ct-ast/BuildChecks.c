@@ -304,6 +304,8 @@ struct program_RunOptions;
 struct program_UnitTable;
 struct program_ImportTable;
 struct program_Program;
+struct program_ct_BuildTextNs;
+struct program_ct_BuildApiNs;
 struct program_BuildApi;
 struct build_ct_amal_buf;
 struct build_ct_amal_item;
@@ -652,7 +654,7 @@ static __attribute__((unused)) int ct_bc_cycle_Box_target(struct symbols_Symbols
     while (((n > 0) && ((t[(n - 1)] == ' ') || (t[(n - 1)] == '\t'))))     {
         n--;
     }
-    ptype = ct_program_prog_intern_len(t, n);
+    ptype = ct_program_ct_BuildApiNs_prog_intern_len(t, n);
     if ((!ptype))     {
         return (-1);
     }
@@ -697,9 +699,9 @@ static __attribute__((unused)) int ct_bc_cycle_emit(struct symbols_Symbols * sym
     chain = "";
     struct symbols_AdtTable * w11_adt_379 = ct_symbols_Symbols_adt(sym);
     for (i = 0; i < n; i++)     {
-        chain = ct_program_prog_fmt("%s%s%s", chain, (i ? " -> " : ""), w11_adt_379->__symbols_structops_vptr->struct_at(w11_adt_379, nodes[i])->name);
+        chain = ct_program_ct_BuildApiNs_prog_fmt("%s%s%s", chain, (i ? " -> " : ""), w11_adt_379->__symbols_structops_vptr->struct_at(w11_adt_379, nodes[i])->name);
     }
-    chain = ct_program_prog_fmt("%s -> %s", chain, w11_adt_379->__symbols_structops_vptr->struct_at(w11_adt_379, a)->name);
+    chain = ct_program_ct_BuildApiNs_prog_fmt("%s -> %s", chain, w11_adt_379->__symbols_structops_vptr->struct_at(w11_adt_379, a)->name);
     mark = (-1);
     for (i = 0; i < n; i++)     {
         if (w11_adt_379->__symbols_structops_vptr->struct_at(w11_adt_379, nodes[i])->allow_cycle)         {
@@ -711,13 +713,13 @@ static __attribute__((unused)) int ct_bc_cycle_emit(struct symbols_Symbols * sym
         if ((!opts->check_mode))         {
             return 0;
         }
-        msg = ct_program_prog_fmt("reference cycle suppressed by 'ct: allow-cycle': %s", chain);
+        msg = ct_program_ct_BuildApiNs_prog_fmt("reference cycle suppressed by 'ct: allow-cycle': %s", chain);
         struct symbols_AdtTable * w11_adt_382 = ct_symbols_Symbols_adt(sym);
-        return ct_semantics_diagapi_sem_note(ct_program_prog_pos(w11_adt_382->__symbols_structops_vptr->struct_at(w11_adt_382, mark)->line, w11_adt_382->__symbols_structops_vptr->struct_at(w11_adt_382, mark)->col), msg, ct_bc_cycle_file(prog, sym, path, mark));
+        return ct_semantics_diagapi_sem_note(ct_program_ct_BuildApiNs_prog_pos(w11_adt_382->__symbols_structops_vptr->struct_at(w11_adt_382, mark)->line, w11_adt_382->__symbols_structops_vptr->struct_at(w11_adt_382, mark)->col), msg, ct_bc_cycle_file(prog, sym, path, mark));
     }
-    msg = ct_program_prog_fmt("potential reference cycle: %s; instances may leak unless the cycle is broken by hand", chain);
+    msg = ct_program_ct_BuildApiNs_prog_fmt("potential reference cycle: %s; instances may leak unless the cycle is broken by hand", chain);
     file = ct_bc_cycle_file(prog, sym, path, a);
-    return ct_semantics_diagapi_cycle_warn(ct_program_prog_pos(w11_adt_379->__symbols_structops_vptr->struct_at(w11_adt_379, a)->line, w11_adt_379->__symbols_structops_vptr->struct_at(w11_adt_379, a)->col), msg, file);
+    return ct_semantics_diagapi_cycle_warn(ct_program_ct_BuildApiNs_prog_pos(w11_adt_379->__symbols_structops_vptr->struct_at(w11_adt_379, a)->line, w11_adt_379->__symbols_structops_vptr->struct_at(w11_adt_379, a)->col), msg, file);
 }
 /* selfhost/ct-ast/semantics/BuildChecks.h.ct:194 */
 static __attribute__((unused)) int ct_bc_forward_struct_row(struct program_Program * prog, struct symbols_Symbols * sym, const char * base) {
@@ -738,7 +740,7 @@ static __attribute__((unused)) int ct_bc_forward_struct_row(struct program_Progr
         if (((!pfx) || (!pfx[0])))         {
             continue;
         }
-        qn = ct_program_prog_intern_join(pfx, base);
+        qn = ct_program_ct_BuildApiNs_prog_intern_join(pfx, base);
         if ((!qn))         {
             continue;
         }
@@ -792,13 +794,13 @@ static __attribute__((unused)) const char * ct_bc_forward_ptr_tag(struct program
         return type;
     }
     n = (int)((b - p));
-    base = ct_program_prog_alloc((n + 1));
+    base = ct_program_ct_BuildApiNs_prog_alloc((n + 1));
     if ((!base))     {
         return type;
     }
     memcpy(base, p, (size_t)(n));
     base[n] = 0;
-    base = (char *)(ct_program_prog_intern(base));
+    base = (char *)(ct_program_ct_BuildApiNs_prog_intern(base));
     if ((!base))     {
         return type;
     }
@@ -813,7 +815,7 @@ static __attribute__((unused)) const char * ct_bc_forward_ptr_tag(struct program
     if (((ti < 0) || (ct_symbols_Symbols_types(sym)->types[ti].kind != 1)))     {
         return type;
     }
-    return ct_program_prog_fmt("struct %s %s", name, rest);
+    return ct_program_ct_BuildApiNs_prog_fmt("struct %s %s", name, rest);
 }
 /* selfhost/ct-ast/semantics/BuildChecks.h.ct:267 */
 int ct_semantics_build_checks_tag_forward_ptrs(struct program_Program * prog, void * symp) {
@@ -1020,7 +1022,7 @@ int ct_semantics_build_checks_check_drop_visibility(struct program_Program * pro
             if (((pl > 0) && (strncmp(name, prog->unit_table.units[u].nsprefix, pl) == 0)))             {
                 shown = (name + pl);
             }
-            return ct_semantics_diagapi_sem_error(ct_program_prog_pos(line, 1), ct_program_prog_fmt("Drop body for 'struct %s' is not visible through its header;"" move 'impl Drop for %s' into the unit that declares the struct", shown, shown), prog->unit_table.units[u].path);
+            return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), ct_program_ct_BuildApiNs_prog_fmt("Drop body for 'struct %s' is not visible through its header;"" move 'impl Drop for %s' into the unit that declares the struct", shown, shown), prog->unit_table.units[u].path);
         }
     }
     return 0;
@@ -1135,7 +1137,7 @@ static __attribute__((unused)) int ct_bca_one_method(struct program_Program * pr
     }
     dcol = 1;
     if (((*ct_ast_Arena_node(arena, m)).sflags & 1) != 0)     {
-        return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), ct_program_prog_fmt("'%s' cannot be ABI-exported: variadic method", mname), path);
+        return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(dline, dcol), ct_program_ct_BuildApiNs_prog_fmt("'%s' cannot be ABI-exported: variadic method", mname), path);
     }
     if (ti >= 0)     {
         for (k = 0; k < adt_tab->traits[ti].nm; k++)         {
@@ -1148,7 +1150,7 @@ static __attribute__((unused)) int ct_bca_one_method(struct program_Program * pr
             overloaded = (overloaded + 1);
         }
         if (is_index)         {
-            return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), "an ABI marker is not allowed on this method", path);
+            return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(dline, dcol), "an ABI marker is not allowed on this method", path);
         }
     }
     else     {
@@ -1157,37 +1159,37 @@ static __attribute__((unused)) int ct_bca_one_method(struct program_Program * pr
     if (overloaded > 1)     {
         symbol = ct_bca_sym(tag, mname, "");
         if ((!symbol))         {
-            return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), "out of memory", path);
+            return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(dline, dcol), "out of memory", path);
         }
-        return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), ct_program_prog_fmt("ABI method '%s' is overloaded; ABI names must be unique", symbol), path);
+        return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(dline, dcol), ct_program_ct_BuildApiNs_prog_fmt("ABI method '%s' is overloaded; ABI names must be unique", symbol), path);
     }
     reason = ct_bca_type_reason(sym, mret);
     if (reason)     {
-        return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), ct_program_prog_fmt("'%s' cannot be ABI-exported: %s", mname, reason), path);
+        return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(dline, dcol), ct_program_ct_BuildApiNs_prog_fmt("'%s' cannot be ABI-exported: %s", mname, reason), path);
     }
     nparams = 0;
     for (p = (*ct_ast_Arena_node(arena, m)).a; p > 0; p = (*ct_ast_Arena_node(arena, p)).next)     {
         nparams++;
     }
     if (nparams > BCA_MAX_PARAMS)     {
-        return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), ct_program_prog_fmt("'%s' cannot be ABI-exported: too many parameters", mname), path);
+        return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(dline, dcol), ct_program_ct_BuildApiNs_prog_fmt("'%s' cannot be ABI-exported: too many parameters", mname), path);
     }
     for (p = (*ct_ast_Arena_node(arena, m)).a; p > 0; p = (*ct_ast_Arena_node(arena, p)).next)     {
         int ann = (*ct_ast_Arena_node(arena, p)).aux;
         reason = ct_bca_type_reason(sym, (*ct_ast_Arena_node(arena, p)).text);
         if (reason)         {
             dcol = 1;
-            return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), ct_program_prog_fmt("'%s' cannot be ABI-exported: %s", mname, reason), path);
+            return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(dline, dcol), ct_program_ct_BuildApiNs_prog_fmt("'%s' cannot be ABI-exported: %s", mname, reason), path);
         }
         if (((ann == 2) || (ann == 3)))         {
             if (((*ct_ast_Arena_node(arena, p)).text3[0] || strstr((*ct_ast_Arena_node(arena, p)).text, "(*)")))             {
-                return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), ct_program_prog_fmt("'%s' cannot be ABI-exported: by-ref array", mname), path);
+                return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(dline, dcol), ct_program_ct_BuildApiNs_prog_fmt("'%s' cannot be ABI-exported: by-ref array", mname), path);
             }
         }
     }
     if (ti >= 0)     {
         if (strchr(trait, '<') != 0)         {
-            return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), "an ABI method cannot be generic", path);
+            return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(dline, dcol), "an ABI method cannot be generic", path);
         }
         symbol = ct_bca_sym(tag, ct_source_ct_internf("%s_%s", trait, mname), "");
         cname = ct_bca_sym(tag, mname, "");
@@ -1207,16 +1209,16 @@ static __attribute__((unused)) int ct_bca_one_method(struct program_Program * pr
         }
     }
     if ((((!symbol) || (!cname)) || (!bridge)))     {
-        return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), "out of memory", path);
+        return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(dline, dcol), "out of memory", path);
     }
     row = ct_program_abi_plan_add(tag, trait, mname, symbol, cname, bridge, mret, nparams, u, dline, is_static, is_pub);
     if (row < 0)     {
-        return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), "too many ABI methods in one project", path);
+        return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(dline, dcol), "too many ABI methods in one project", path);
     }
     k = 0;
     for (p = (*ct_ast_Arena_node(arena, m)).a; p > 0; p = (*ct_ast_Arena_node(arena, p)).next)     {
         if (ct_program_abi_plan_param(row, k, (*ct_ast_Arena_node(arena, p)).text, (*ct_ast_Arena_node(arena, p)).text2, (*ct_ast_Arena_node(arena, p)).text3, (*ct_ast_Arena_node(arena, p)).aux) != 0)         {
-            return ct_semantics_diagapi_sem_error(ct_program_prog_pos(dline, dcol), "out of memory", path);
+            return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(dline, dcol), "out of memory", path);
         }
         k++;
     }
@@ -1262,7 +1264,7 @@ static __attribute__((unused)) int ct_bca_scan_abi(struct program_Program * prog
                     if (((*ct_ast_Arena_node(arena, m)).sflags & 2) == 0)                     {
                         continue;
                     }
-                    return ct_semantics_diagapi_sem_error(ct_program_prog_pos((*ct_ast_Arena_node(arena, m)).line, 1), ct_program_prog_fmt("ABI receiver '%s' must be a non-generic struct", tag), prog->unit_table.units[u].path);
+                    return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos((*ct_ast_Arena_node(arena, m)).line, 1), ct_program_ct_BuildApiNs_prog_fmt("ABI receiver '%s' must be a non-generic struct", tag), prog->unit_table.units[u].path);
                 }
                 continue;
             }
@@ -1279,7 +1281,7 @@ static __attribute__((unused)) int ct_bca_scan_abi(struct program_Program * prog
                 if ((!any))                 {
                     continue;
                 }
-                return ct_semantics_diagapi_sem_error(ct_program_prog_pos((*ct_ast_Arena_node(arena, n)).line, 1), ct_program_prog_fmt("ABI receiver '%s' must be a non-generic struct", adt_tab->__symbols_structops_vptr->struct_at(adt_tab, si)->name), prog->unit_table.units[u].path);
+                return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos((*ct_ast_Arena_node(arena, n)).line, 1), ct_program_ct_BuildApiNs_prog_fmt("ABI receiver '%s' must be a non-generic struct", adt_tab->__symbols_structops_vptr->struct_at(adt_tab, si)->name), prog->unit_table.units[u].path);
             }
             tag = adt_tab->__symbols_structops_vptr->struct_at(adt_tab, si)->name;
             ti = (-1);
@@ -1289,7 +1291,7 @@ static __attribute__((unused)) int ct_bca_scan_abi(struct program_Program * prog
                 if (((ti >= 0) && adt_tab->traits[ti].is_static))                 {
                     for (m = (*ct_ast_Arena_node(arena, n)).a; m >= 0; m = (*ct_ast_Arena_node(arena, m)).next)                     {
                         if (((*ct_ast_Arena_node(arena, m)).sflags & 2) != 0)                         {
-                            return ct_semantics_diagapi_sem_error(ct_program_prog_pos((*ct_ast_Arena_node(arena, m)).line, 1), "a static trait is mapping-only and cannot be ABI-exported", prog->unit_table.units[u].path);
+                            return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos((*ct_ast_Arena_node(arena, m)).line, 1), "a static trait is mapping-only and cannot be ABI-exported", prog->unit_table.units[u].path);
                         }
                     }
                 }
@@ -1319,27 +1321,27 @@ static __attribute__((unused)) int ct_bca_scan_abi(struct program_Program * prog
                 continue;
             }
             if (((strcmp(a->cname, b->cname) == 0) && (j < i)))             {
-                return ct_semantics_diagapi_sem_error(ct_program_prog_pos(a->line, 1), ct_program_prog_fmt("ABI method '%s' is overloaded; ABI names must be unique", a->cname), apath);
+                return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(a->line, 1), ct_program_ct_BuildApiNs_prog_fmt("ABI method '%s' is overloaded; ABI names must be unique", a->cname), apath);
             }
             if ((a->bridge[0] && (strcmp(a->bridge, b->cname) == 0)))             {
-                return ct_semantics_diagapi_sem_error(ct_program_prog_pos(a->line, 1), ct_program_prog_fmt("ABI wrapper '%s' collides with an existing C symbol", a->bridge), apath);
+                return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(a->line, 1), ct_program_ct_BuildApiNs_prog_fmt("ABI wrapper '%s' collides with an existing C symbol", a->bridge), apath);
             }
             if ((((a->bridge[0] && b->bridge[0]) && (strcmp(a->bridge, b->bridge) == 0)) && (j < i)))             {
-                return ct_semantics_diagapi_sem_error(ct_program_prog_pos(a->line, 1), ct_program_prog_fmt("ABI wrapper '%s' collides with an existing C symbol", a->bridge), apath);
+                return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(a->line, 1), ct_program_ct_BuildApiNs_prog_fmt("ABI wrapper '%s' collides with an existing C symbol", a->bridge), apath);
             }
         }
         for (j = 0; j < nexports; j++)         {
             if (strcmp(fns->__symbols_fnops_vptr->fn_at(fns, exports[j])->cname, a->cname) == 0)             {
-                return ct_semantics_diagapi_sem_error(ct_program_prog_pos(a->line, 1), ct_program_prog_fmt("ABI wrapper '%s' collides with an existing C symbol", a->cname), apath);
+                return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(a->line, 1), ct_program_ct_BuildApiNs_prog_fmt("ABI wrapper '%s' collides with an existing C symbol", a->cname), apath);
             }
         }
         for (j = 0; j < fns->nfunc; j++)         {
             const char * cn = fns->__symbols_fnops_vptr->fn_at(fns, j)->cname;
             if ((cn && (strncmp(cn, "ct_abi_bridge_", 14) == 0)))             {
-                return ct_semantics_diagapi_sem_error(ct_program_prog_pos(a->line, 1), ct_program_prog_fmt("ABI wrapper '%s' collides with an existing C symbol", cn), apath);
+                return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(a->line, 1), ct_program_ct_BuildApiNs_prog_fmt("ABI wrapper '%s' collides with an existing C symbol", cn), apath);
             }
             if ((cn && (strcmp(cn, a->cname) == 0)))             {
-                return ct_semantics_diagapi_sem_error(ct_program_prog_pos(a->line, 1), ct_program_prog_fmt("ABI wrapper '%s' collides with an existing C symbol", a->cname), apath);
+                return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(a->line, 1), ct_program_ct_BuildApiNs_prog_fmt("ABI wrapper '%s' collides with an existing C symbol", a->cname), apath);
             }
         }
     }
@@ -1380,22 +1382,22 @@ int ct_semantics_build_checks_lib_scan(struct program_Program * prog, struct pro
     }
     for (u = 0; u < prog->unit_table.nunits; u++)     {
         if ((prog->unit_table.units[u].is_map && prog->unit_table.units[u].has_shim))         {
-            msg = ct_program_prog_fmt("a --lib build cannot include the C shim of '%s'", prog->unit_table.units[u].path);
-            return ct_semantics_diagapi_sem_error(ct_program_prog_pos(1, 1), msg, root_path);
+            msg = ct_program_ct_BuildApiNs_prog_fmt("a --lib build cannot include the C shim of '%s'", prog->unit_table.units[u].path);
+            return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(1, 1), msg, root_path);
         }
         for (fi = prog->unit_table.units[u].fn_start; fi < prog->unit_table.units[u].fn_end; fi++)         {
             struct symbols_FnRegistry * w11_fns_120 = ct_symbols_Symbols_fns(sym);
             if (((strcmp(w11_fns_120->__symbols_fnops_vptr->fn_at(w11_fns_120, fi)->name, "main") == 0) && (w11_fns_120->__symbols_fnops_vptr->fn_at(w11_fns_120, fi)->body >= 0)))             {
                 struct symbols_FnRegistry * w11_fns_121 = ct_symbols_Symbols_fns(sym);
-                return ct_semantics_diagapi_sem_error(ct_program_prog_pos(w11_fns_121->__symbols_fnops_vptr->fn_at(w11_fns_121, fi)->line, 1), "a --lib build cannot contain 'main'", prog->unit_table.units[u].path);
+                return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(w11_fns_121->__symbols_fnops_vptr->fn_at(w11_fns_121, fi)->line, 1), "a --lib build cannot contain 'main'", prog->unit_table.units[u].path);
             }
         }
         for (gi = (*ct_ast_Arena_node(arena, prog->unit_table.units[u].prog)).a; gi >= 0; gi = (*ct_ast_Arena_node(arena, gi)).next)         {
             if ((((*ct_ast_Arena_node(arena, gi)).kind != N_GLOBAL) || ((*ct_ast_Arena_node(arena, gi)).d != 1)))             {
                 continue;
             }
-            msg = ct_program_prog_fmt("'%s' cannot be exported: pub globals are not supported", (*ct_ast_Arena_node(arena, gi)).text2);
-            return ct_semantics_diagapi_sem_error(ct_program_prog_pos((*ct_ast_Arena_node(arena, gi)).line, 1), msg, prog->unit_table.units[u].path);
+            msg = ct_program_ct_BuildApiNs_prog_fmt("'%s' cannot be exported: pub globals are not supported", (*ct_ast_Arena_node(arena, gi)).text2);
+            return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos((*ct_ast_Arena_node(arena, gi)).line, 1), msg, prog->unit_table.units[u].path);
         }
     }
     count = 0;
@@ -1419,14 +1421,14 @@ int ct_semantics_build_checks_lib_scan(struct program_Program * prog, struct pro
             count++;
             if (w11_fns_122->__symbols_fnops_vptr->fn_at(w11_fns_122, fi)->ntparams > 0)             {
                 struct symbols_FnRegistry * w11_fns_125 = ct_symbols_Symbols_fns(sym);
-                msg = ct_program_prog_fmt("'%s' not exported: generic template has no external symbol", w11_fns_125->__symbols_fnops_vptr->fn_at(w11_fns_125, fi)->name);
-                if (ct_semantics_diagapi_type_warn(ct_program_prog_pos(w11_fns_125->__symbols_fnops_vptr->fn_at(w11_fns_125, fi)->line, 1), "", msg, root_path) != 0)                 {
+                msg = ct_program_ct_BuildApiNs_prog_fmt("'%s' not exported: generic template has no external symbol", w11_fns_125->__symbols_fnops_vptr->fn_at(w11_fns_125, fi)->name);
+                if (ct_semantics_diagapi_type_warn(ct_program_ct_BuildApiNs_prog_pos(w11_fns_125->__symbols_fnops_vptr->fn_at(w11_fns_125, fi)->line, 1), "", msg, root_path) != 0)                 {
                     return 1;
                 }
                 continue;
             }
             bad = 0;
-            msg = ct_program_prog_fmt("'%s' cannot be exported: ", w11_fns_122->__symbols_fnops_vptr->fn_at(w11_fns_122, fi)->name);
+            msg = ct_program_ct_BuildApiNs_prog_fmt("'%s' cannot be exported: ", w11_fns_122->__symbols_fnops_vptr->fn_at(w11_fns_122, fi)->name);
             {
                 struct symbols_FnRegistry * w11_fns_128 = ct_symbols_Symbols_fns(sym);
                 for (k = (-1); k < w11_fns_128->__symbols_fnops_vptr->fn_at(w11_fns_128, fi)->nparams; k++)                 {
@@ -1442,30 +1444,30 @@ int ct_semantics_build_checks_lib_scan(struct program_Program * prog, struct pro
                         }
                     }
                     if (strstr(tp, "own "))                     {
-                        msg = ct_program_prog_fmt("%sown", msg);
+                        msg = ct_program_ct_BuildApiNs_prog_fmt("%sown", msg);
                         bad = 1;
                         break;
                     }
                     struct symbols_AliasTable * w11_aliases_401 = ct_symbols_Symbols_aliases(sym)->table;
                     if ((strstr(tp, "_iface") || (w11_aliases_401->__symbols_traitops_vptr->find_trait(w11_aliases_401, base) >= 0)))                     {
-                        msg = ct_program_prog_fmt("%strait value", msg);
+                        msg = ct_program_ct_BuildApiNs_prog_fmt("%strait value", msg);
                         bad = 1;
                         break;
                     }
                     if ((((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)) || ((strncmp(base, "Str", 3) == 0) && ((((base[3] == 0) || (base[3] == ' ')) || (base[3] == '*')) || (base[3] == '[')))))                     {
-                        msg = ct_program_prog_fmt("%sstd type", msg);
+                        msg = ct_program_ct_BuildApiNs_prog_fmt("%sstd type", msg);
                         bad = 1;
                         break;
                     }
                     if ((((strncmp(tp, "struct ", 7) == 0) || (strncmp(tp, "union ", 6) == 0)) && (strchr(tp, '*') == 0)))                     {
-                        msg = ct_program_prog_fmt("%sby-value struct", msg);
+                        msg = ct_program_ct_BuildApiNs_prog_fmt("%sby-value struct", msg);
                         bad = 1;
                         break;
                     }
                 }
             }
             if (bad)             {
-                return ct_semantics_diagapi_sem_error(ct_program_prog_pos(w11_fns_122->__symbols_fnops_vptr->fn_at(w11_fns_122, fi)->line, 1), msg, root_path);
+                return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(w11_fns_122->__symbols_fnops_vptr->fn_at(w11_fns_122, fi)->line, 1), msg, root_path);
             }
             if (opts->abi_n < 256)             {
                 opts->abi_exports[opts->abi_n++] = fi;
@@ -1476,12 +1478,12 @@ int ct_semantics_build_checks_lib_scan(struct program_Program * prog, struct pro
         return 1;
     }
     if (((count == 0) && (ct_program_abi_plan_count() == 0)))     {
-        msg = ct_program_prog_fmt("no exported functions in '%s'", root_path);
-        return ct_semantics_diagapi_sem_error(ct_program_prog_pos(1, 1), msg, root_path);
+        msg = ct_program_ct_BuildApiNs_prog_fmt("no exported functions in '%s'", root_path);
+        return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(1, 1), msg, root_path);
     }
     if (nonroot > 0)     {
-        msg = ct_program_prog_fmt("%d pub function(s) are not part of the ABI surface (imported or extern)", nonroot);
-        if (ct_semantics_diagapi_type_warn(ct_program_prog_pos(1, 1), "", msg, root_path) != 0)         {
+        msg = ct_program_ct_BuildApiNs_prog_fmt("%d pub function(s) are not part of the ABI surface (imported or extern)", nonroot);
+        if (ct_semantics_diagapi_type_warn(ct_program_ct_BuildApiNs_prog_pos(1, 1), "", msg, root_path) != 0)         {
             return 1;
         }
     }
@@ -1518,7 +1520,7 @@ int ct_semantics_build_checks_cycle_check(struct program_Program * prog, void * 
         if (((!start) || (!len)))         {
             free(start);
             free(len);
-            ct_semantics_diagapi_cycle_limit_warn(ct_program_prog_pos(1, 1), "out of memory while allocating the direct-cycle graph; the analysis is incomplete", path);
+            ct_semantics_diagapi_cycle_limit_warn(ct_program_ct_BuildApiNs_prog_pos(1, 1), "out of memory while allocating the direct-cycle graph; the analysis is incomplete", path);
             return 1;
         }
     }
@@ -1552,7 +1554,7 @@ int ct_semantics_build_checks_cycle_check(struct program_Program * prog, void * 
             if (len[i] >= CYCLE_DEGREE)             {
                 if ((!dropped))                 {
                     struct symbols_AdtTable * w11_adt_406 = ct_symbols_Symbols_adt(sym);
-                    const char * dmsg = ct_program_prog_fmt("the direct-cycle analysis keeps at most %d Box<X> edges per struct; '%s' has more, so a cycle through an excess edge is not reported", CYCLE_DEGREE, w11_adt_406->__symbols_structops_vptr->struct_at(w11_adt_406, i)->name);
+                    const char * dmsg = ct_program_ct_BuildApiNs_prog_fmt("the direct-cycle analysis keeps at most %d Box<X> edges per struct; '%s' has more, so a cycle through an excess edge is not reported", CYCLE_DEGREE, w11_adt_406->__symbols_structops_vptr->struct_at(w11_adt_406, i)->name);
                     int dline = w11_adt_406->__symbols_structops_vptr->struct_at(w11_adt_406, i)->line;
                     int dcol = w11_adt_406->__symbols_structops_vptr->struct_at(w11_adt_406, i)->col;
                     if (dline < 1)                     {
@@ -1561,7 +1563,7 @@ int ct_semantics_build_checks_cycle_check(struct program_Program * prog, void * 
                     if (dcol < 1)                     {
                         dcol = 1;
                     }
-                    if (ct_semantics_diagapi_cycle_limit_warn(ct_program_prog_pos(dline, dcol), dmsg, ct_bc_cycle_file(prog, sym, path, i)) != 0)                     {
+                    if (ct_semantics_diagapi_cycle_limit_warn(ct_program_ct_BuildApiNs_prog_pos(dline, dcol), dmsg, ct_bc_cycle_file(prog, sym, path, i)) != 0)                     {
                         rc = 1;
                     }
                     dropped = 1;
@@ -1575,7 +1577,7 @@ int ct_semantics_build_checks_cycle_check(struct program_Program * prog, void * 
                 next = ((adj_cap > 0) ? (adj_cap * 2) : 256);
                 grown = (int *)(realloc(adj, ((size_t)(next) * sizeof(int))));
                 if ((!grown))                 {
-                    ct_semantics_diagapi_cycle_limit_warn(ct_program_prog_pos(1, 1), "out of memory while growing the direct-cycle analysis; a cycle through an unrecorded edge is not reported", path);
+                    ct_semantics_diagapi_cycle_limit_warn(ct_program_ct_BuildApiNs_prog_pos(1, 1), "out of memory while growing the direct-cycle analysis; a cycle through an unrecorded edge is not reported", path);
                     rc = 1;
                     break;
                 }

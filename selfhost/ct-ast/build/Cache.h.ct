@@ -147,12 +147,12 @@ impl CacheOps for Cache {
         slash = strrchr(outc, '/');
         base = slash ? slash + 1 : outc;
         if (slash)
-            rc = program::prog_text_fmt(dir, CAP_LIMIT, "%.*s/.ctcache",
+            rc = program::ct_BuildTextNs::prog_text_fmt(dir, CAP_LIMIT, "%.*s/.ctcache",
                                        (int)(slash - outc), outc);
         else
-            rc = program::prog_text_fmt(dir, CAP_LIMIT, ".ctcache");
+            rc = program::ct_BuildTextNs::prog_text_fmt(dir, CAP_LIMIT, ".ctcache");
         if (rc != 0) return rc;
-        rc = program::prog_text_fmt(kf, CAP_LIMIT, "%s/%s.key", *dir, base);
+        rc = program::ct_BuildTextNs::prog_text_fmt(kf, CAP_LIMIT, "%s/%s.key", *dir, base);
         if (rc != 0) {
             free(*dir);
             *dir = (char *)0;
@@ -192,7 +192,7 @@ impl CacheOps for Cache {
         if (sscanf(buf + kl + 1, "%lu\n%lu", &want_c, &want_h) != 2) goto done;
         if (self->file_digest(outc) != want_c) goto done;
         if (need_h) {
-            if (program::prog_text_dup(outc, &hp) != 0) goto done;
+            if (program::ct_BuildTextNs::prog_text_dup(outc, &hp) != 0) goto done;
             hl = strlen(hp);
             if (hl < 3 || hp[hl - 1] != 'c' || hp[hl - 2] != '.') goto done;
             hp[hl - 1] = 'h';
@@ -221,7 +221,7 @@ done:
         if (self->paths(outc, &dir, &kf) != 0) return;
         dc = self->file_digest(outc);
         dh = 0;
-        if (program::prog_text_dup(outc, &hp) == 0) {
+        if (program::ct_BuildTextNs::prog_text_dup(outc, &hp) == 0) {
             hl = strlen(hp);
             if (hl >= 3 && hp[hl - 1] == 'c' && hp[hl - 2] == '.') {
                 hp[hl - 1] = 'h';

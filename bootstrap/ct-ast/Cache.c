@@ -290,6 +290,8 @@ struct program_RunOptions;
 struct program_UnitTable;
 struct program_ImportTable;
 struct program_Program;
+struct program_ct_BuildTextNs;
+struct program_ct_BuildApiNs;
 struct program_BuildApi;
 struct build_ct_amal_buf;
 struct build_ct_amal_item;
@@ -620,15 +622,15 @@ static int ct_build_Cache_build_CacheOps_paths(void *self, const char * outc, ch
     slash = strrchr(outc, '/');
     base = (slash ? (slash + 1) : outc);
     if (slash)     {
-        rc = ct_program_prog_text_fmt(dir, CAP_LIMIT, "%.*s/.ctcache", (int)((slash - outc)), outc);
+        rc = ct_program_ct_BuildTextNs_prog_text_fmt(dir, CAP_LIMIT, "%.*s/.ctcache", (int)((slash - outc)), outc);
     }
     else     {
-        rc = ct_program_prog_text_fmt(dir, CAP_LIMIT, ".ctcache");
+        rc = ct_program_ct_BuildTextNs_prog_text_fmt(dir, CAP_LIMIT, ".ctcache");
     }
     if (rc != 0)     {
         return rc;
     }
-    rc = ct_program_prog_text_fmt(kf, CAP_LIMIT, "%s/%s.key", (*dir), base);
+    rc = ct_program_ct_BuildTextNs_prog_text_fmt(kf, CAP_LIMIT, "%s/%s.key", (*dir), base);
     if (rc != 0)     {
         free((*dir));
         (*dir) = (char *)(0);
@@ -677,7 +679,7 @@ static int ct_build_Cache_build_CacheOps_hit(void *self, const char * outc, cons
         goto done;
     }
     if (need_h)     {
-        if (ct_program_prog_text_dup(outc, (&hp)) != 0)         {
+        if (ct_program_ct_BuildTextNs_prog_text_dup(outc, (&hp)) != 0)         {
             goto done;
         }
         hl = strlen(hp);
@@ -715,7 +717,7 @@ static void ct_build_Cache_build_CacheOps_store(void *self, const char * outc, c
     }
     dc = _self->__build_cacheops_vptr->file_digest(_self, outc);
     dh = 0;
-    if (ct_program_prog_text_dup(outc, (&hp)) == 0)     {
+    if (ct_program_ct_BuildTextNs_prog_text_dup(outc, (&hp)) == 0)     {
         hl = strlen(hp);
         if ((((hl >= 3) && (hp[(hl - 1)] == 'c')) && (hp[(hl - 2)] == '.')))         {
             hp[(hl - 1)] = 'h';

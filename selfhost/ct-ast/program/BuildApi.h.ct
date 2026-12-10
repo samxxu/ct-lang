@@ -29,6 +29,16 @@ import source::Sh;
 
 namespace program;
 
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_BuildTextNs {
+}
+
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_BuildApiNs {
+}
+
 /* A unit file is named after its main type. */
 pub struct BuildApi {
     int unused;
@@ -36,8 +46,8 @@ pub struct BuildApi {
 
 /* -- run-scoped text ----------------------------------------------------- */
 
-pub char *prog_fmt(const char *fmt, ...);
-char *prog_fmt(const char *fmt, ...)
+impl ct_BuildApiNs {
+pub static char *prog_fmt(const char *fmt, ...)
 {
     va_list ap;
     char *buf;
@@ -54,70 +64,80 @@ char *prog_fmt(const char *fmt, ...)
     va_end(ap);
     return buf;
 }
+}
 
-pub char *prog_dup(const char *s);
-char *prog_dup(const char *s)
+impl ct_BuildApiNs {
+pub static char *prog_dup(const char *s)
 {
     return source::ct_ScratchNs::scratch_dup(s);
 }
+}
 
-pub char *prog_alloc(int size);
-char *prog_alloc(int size)
+impl ct_BuildApiNs {
+pub static char *prog_alloc(int size)
 {
     return source::ct_ScratchNs::scratch_alloc(size);
+}
 }
 
 /* A source position, built from the two coordinates Module has.  `program`
    may import `source`, `build` may not; the caller only passes the value on
    to a semantics diagnostic. */
-pub struct Pos prog_pos(int ln, int cl);
-struct Pos prog_pos(int ln, int cl)
+impl ct_BuildApiNs {
+pub static struct Pos prog_pos(int ln, int cl)
 {
     return source::ct_PosNs::new(ln, cl);
+}
 }
 
 /* -- interned / stable text ---------------------------------------------- */
 
-pub const char *prog_intern(const char *s);
-const char *prog_intern(const char *s)
+impl ct_BuildApiNs {
+pub static const char *prog_intern(const char *s)
 {
     return source::ct_InternNs::intern(s);
 }
+}
 
-pub const char *prog_intern_len(const char *s, int n);
-const char *prog_intern_len(const char *s, int n)
+impl ct_BuildApiNs {
+pub static const char *prog_intern_len(const char *s, int n)
 {
     return source::ct_InternNs::intern_len(s, n);
 }
+}
 
-pub const char *prog_intern_join(const char *a, const char *b);
-const char *prog_intern_join(const char *a, const char *b)
+impl ct_BuildApiNs {
+pub static const char *prog_intern_join(const char *a, const char *b)
 {
     return source::ct_InternNs::join(a, b);
 }
+}
 
-pub const char *prog_stable_path(const char *path);
-const char *prog_stable_path(const char *path)
+impl ct_BuildApiNs {
+pub static const char *prog_stable_path(const char *path)
 {
     return source::ct_ScratchNs::stable_path(path);
+}
 }
 
 /* -- the `char **` + capacity builder ------------------------------------ */
 
-pub int prog_text_init(char **buf, int *cap, int init);
-int prog_text_init(char **buf, int *cap, int init)
+impl ct_BuildTextNs {
+pub static int prog_text_init(char **buf, int *cap, int init)
 {
     return source::ct_TextNs::init(buf, cap, init);
 }
+}
 
-pub int prog_text_reset(char **buf, int *cap, int init);
-int prog_text_reset(char **buf, int *cap, int init)
+impl ct_BuildTextNs {
+pub static int prog_text_reset(char **buf, int *cap, int init)
 {
     return source::ct_TextNs::reset(buf, cap, init);
 }
+}
 
-pub int prog_text_fmt(char **out, int init, const char *fmt, ...);
-int prog_text_fmt(char **out, int init, const char *fmt, ...)
+impl ct_BuildTextNs {
+pub static int prog_text_fmt(char **out, int init, const char *fmt, ...)
 {
     va_list ap;
     char *tmp;
@@ -136,37 +156,42 @@ int prog_text_fmt(char **out, int init, const char *fmt, ...)
     free(tmp);
     return rc;
 }
+}
 
-pub int prog_text_dup(const char *s, char **out);
-int prog_text_dup(const char *s, char **out)
+impl ct_BuildTextNs {
+pub static int prog_text_dup(const char *s, char **out)
 {
     return source::ct_TextNs::copy(s, out);
 }
+}
 
-pub int prog_text_cat(char **buf, int *cap, const char *s);
-int prog_text_cat(char **buf, int *cap, const char *s)
+impl ct_BuildTextNs {
+pub static int prog_text_cat(char **buf, int *cap, const char *s)
 {
     return source::ct_TextNs::cat(buf, cap, s);
 }
+}
 
-pub int prog_text_quote(char **buf, int *cap, const char *s);
-int prog_text_quote(char **buf, int *cap, const char *s)
+impl ct_BuildTextNs {
+pub static int prog_text_quote(char **buf, int *cap, const char *s)
 {
     return source::ct_TextNs::quote(buf, cap, s);
 }
+}
 
-pub void prog_text_free(char **buf, int *cap);
-void prog_text_free(char **buf, int *cap)
+impl ct_BuildTextNs {
+pub static void prog_text_free(char **buf, int *cap)
 {
     source::ct_TextNs::release(buf, cap);
+}
 }
 
 /* `source::ct_text_printf` cannot be forwarded (it owns its `va_list`), so
    the adapter formats a temporary block and appends it through the same
    builder.  The block is not a scratch-pool block: `prog_text_free` frees it
    through `ct_text_free`, and the pool must not free it a second time. */
-pub int prog_text_printf(char **buf, int *cap, const char *fmt, ...);
-int prog_text_printf(char **buf, int *cap, const char *fmt, ...)
+impl ct_BuildTextNs {
+pub static int prog_text_printf(char **buf, int *cap, const char *fmt, ...)
 {
     va_list ap;
     char *tmp;
@@ -188,4 +213,5 @@ int prog_text_printf(char **buf, int *cap, const char *fmt, ...)
     rc = source::ct_TextNs::cat(buf, cap, tmp);
     free(tmp);
     return rc;
+}
 }

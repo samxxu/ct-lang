@@ -543,7 +543,7 @@ impl ModuleOps for Module {
         (void)self;
         line = ct_EmitBoundaryRun::error_line();
         col = ct_EmitBoundaryRun::error_col();
-        if (line > 0) return ct_BndCfg::fail_at_col(program::prog_pos(line, col), msg);
+        if (line > 0) return ct_BndCfg::fail_at_col(program::ct_BuildApiNs::prog_pos(line, col), msg);
         return ct_BndCfg::fail_driver(msg);
     }
 
@@ -651,12 +651,12 @@ impl ModuleOps for Module {
            the generated C would fail later, in cc, with no source position. */
         if (check_boundary_in_builtin_layer() && self->program.unit_table.units[u].is_hdr
             && !self->program.unit_table.units[u].has_shim) {
-            char *needle = program::prog_fmt(
+            char *needle = program::ct_BuildApiNs::prog_fmt(
                 "#include \"%s.shim.h\"", self->program.unit_table.units[u].base);
             if (strstr(mysrc, needle) != 0) {
                 char *dir;
                 if (g_mslices.scan->path_dir( path, &dir) != 0) return -1;
-                return semantics::diagapi_sem_error(program::prog_pos(1, 1), program::prog_fmt(
+                return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), program::ct_BuildApiNs::prog_fmt(
                         "the built-in layer is incomplete: '%s' includes '%s.shim.h', which is not next to it (%s/%s.shim.h)",
                         path, self->program.unit_table.units[u].base, dir, self->program.unit_table.units[u].base), path);
             }
@@ -694,10 +694,10 @@ impl ModuleOps for Module {
                instead of walking into the crash. */
             if (self->program.unit_table.units[d].prog < 0) {
                 char *cmsg;
-                cmsg = program::prog_fmt(
+                cmsg = program::ct_BuildApiNs::prog_fmt(
                     "circular import: '%s' imports '%s', which is still being loaded",
                     self->program.unit_table.units[u].path, self->program.unit_table.units[d].path);
-                return semantics::diagapi_sem_error(program::prog_pos(ct_BndImports::import_line(rb, i), 1), cmsg, path);
+                return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(ct_BndImports::import_line(rb, i), 1), cmsg, path);
             }
             /* Two `import` lines may name the same unit; a dependency is listed
                once, so the generated `#include` is emitted once. */
@@ -1369,7 +1369,7 @@ impl ModulePathOps for ct_ModulePaths {
         bl = strlen(base);
         if (cl <= bl + 1) return;
         if (cand[cl - bl - 1] != '/') return;
-        g_mslices.paths->builtin = program::prog_fmt("%.*s",
+        g_mslices.paths->builtin = program::ct_BuildApiNs::prog_fmt("%.*s",
                                                      (int)(cl - bl - 1), cand);
     }
     int pkgroot_under(const char *path, const char *root, size_t *len)
@@ -1396,7 +1396,7 @@ impl ModulePathOps for ct_ModulePaths {
         FILE *f;
 
         if (dir == 0 || dir[0] == 0) return 0;
-        p = program::prog_fmt("%s/ct.pkg", dir);
+        p = program::ct_BuildApiNs::prog_fmt("%s/ct.pkg", dir);
         f = fopen(p, "rb");
         if (!f) return 0;
         fclose(f);
@@ -1409,8 +1409,8 @@ impl ModulePathOps for ct_ModulePaths {
         if (dir == 0 || strcmp(dir, "/") == 0) return (char *)0;
         slash = strrchr(dir, '/');
         if (slash == 0) return (char *)0;
-        if (slash == dir) return program::prog_dup("/");
-        return program::prog_fmt("%.*s", (int)(slash - dir), dir);
+        if (slash == dir) return program::ct_BuildApiNs::prog_dup("/");
+        return program::ct_BuildApiNs::prog_fmt("%.*s", (int)(slash - dir), dir);
     }
     const char * pkgroot_cwd(void)
     {
@@ -1418,7 +1418,7 @@ impl ModulePathOps for ct_ModulePaths {
 
         if (g_mslices.paths->cwd == 0) {
             if (getcwd(buf, sizeof buf) == 0) return (const char *)0;
-            g_mslices.paths->cwd = program::prog_dup(buf);
+            g_mslices.paths->cwd = program::ct_BuildApiNs::prog_dup(buf);
         }
         return g_mslices.paths->cwd;
     }
@@ -1452,7 +1452,7 @@ impl ModulePathOps for ct_ModulePaths {
         slash = strrchr(path, '/');
         if (slash == 0) dir = ".";
         else if (slash == path) dir = "/";
-        else dir = program::prog_fmt("%.*s", (int)(slash - path), path);
+        else dir = program::ct_BuildApiNs::prog_fmt("%.*s", (int)(slash - path), path);
         ct_norm_path(dir, &ndir);
         root = 0;
         best = 0;
@@ -1529,7 +1529,7 @@ impl ModulePathOps for ct_ModulePaths {
             unsigned char c = (unsigned char)b[i];
 
             if (c == 0)
-                return semantics::diagapi_sem_error(program::prog_pos(line, col), "the source contains an embedded NUL byte", path);
+                return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, col), "the source contains an embedded NUL byte", path);
             if (block) {
                 if (c == '*' && i + 1 < n && b[i + 1] == '/') {
                     i++;
@@ -1555,9 +1555,9 @@ impl ModulePathOps for ct_ModulePaths {
                     continue;
                 }
                 if (c == '\n')
-                    return semantics::diagapi_sem_error(program::prog_pos(line, col), "a string or character literal contains a bare newline; use '\\n'", path);
+                    return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, col), "a string or character literal contains a bare newline; use '\\n'", path);
                 if (c == '?' && i + 1 < n && b[i + 1] == '?')
-                    return semantics::diagapi_sem_error(program::prog_pos(line, col), "a literal contains two '?' characters, which C may read as a trigraph; escape one", path);
+                    return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, col), "a literal contains two '?' characters, which C may read as a trigraph; escape one", path);
                 if (c == q) { str = 0; chr = 0; col++; continue; }
                 col++;
                 continue;
@@ -1589,9 +1589,9 @@ impl ModulePathOps for ct_ModulePaths {
             col++;
         }
         if (block)
-            return semantics::diagapi_sem_error(program::prog_pos(blk_line, blk_col), "an unterminated block comment reaches the end of the file", path);
+            return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(blk_line, blk_col), "an unterminated block comment reaches the end of the file", path);
         if (str || chr)
-            return semantics::diagapi_sem_error(program::prog_pos(lit_line, lit_col), "an unterminated string or character literal reaches the end of the file", path);
+            return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(lit_line, lit_col), "an unterminated string or character literal reaches the end of the file", path);
         return 0;
     }
     int ct_shim_ambiguity(const struct Unit *units, int n)
@@ -1756,10 +1756,10 @@ static int import_file_exists_cs(const char *path)
     slash = strrchr(path, '/');
     if (!slash) {
         /* a bare name: judged against the current directory */
-        dir = program::prog_dup(".");
+        dir = program::ct_BuildApiNs::prog_dup(".");
         base = path;
     } else {
-        dir = program::prog_fmt("%.*s", (int)(slash - path), path);
+        dir = program::ct_BuildApiNs::prog_fmt("%.*s", (int)(slash - path), path);
         base = slash + 1;
     }
     d = opendir(dir);
@@ -1814,7 +1814,7 @@ impl ModuleScanOps for ct_ModuleScan {
             ok = stat(env_core, &st);
             if (ok == 0) ok = S_ISDIR(st.st_mode); else ok = 0;
             if (!ok) {
-                msg = program::prog_fmt(
+                msg = program::ct_BuildApiNs::prog_fmt(
                     "CT_CORE_DIR points to a missing directory: %s", env_core);
                 mm->fail(msg);
                 return -2;
@@ -1824,7 +1824,7 @@ impl ModuleScanOps for ct_ModuleScan {
                 g_mslices.scan->env_warned = 1;
                 fprintf(stderr, "ctc: warning: CT_STD_DIR is deprecated; use CT_CORE_DIR\n");
             }
-            cand = program::prog_fmt("%s/%s", env_core, base);
+            cand = program::ct_BuildApiNs::prog_fmt("%s/%s", env_core, base);
             if (strcmp(cand, in) == 0) return -1;
             probe = fopen(cand, "r");
             if (!probe) return -1;
@@ -1840,7 +1840,7 @@ impl ModuleScanOps for ct_ModuleScan {
                 fprintf(stderr, "ctc: warning: CT_STD_DIR is deprecated; use CT_CORE_DIR\n");
             }
             if (stat(env_std, &st) == 0 && S_ISDIR(st.st_mode)) {
-                cand = program::prog_fmt("%s/%s", env_std, base);
+                cand = program::ct_BuildApiNs::prog_fmt("%s/%s", env_std, base);
                 if (strcmp(cand, in) != 0) {
                     probe = fopen(cand, "r");
                     if (probe) {
@@ -1855,7 +1855,7 @@ impl ModuleScanOps for ct_ModuleScan {
         /* 5: ./lib/core, the input's sibling ../lib/core, then the old
            ./lib/std / sibling spellings (the old hit never resolves silently; DOC-87 迁移回退). */
         if (stat("lib/core", &st) == 0 && S_ISDIR(st.st_mode)) {
-            cand = program::prog_fmt("lib/core/%s", base);
+            cand = program::ct_BuildApiNs::prog_fmt("lib/core/%s", base);
             if (strcmp(cand, in) != 0) {
                 probe = fopen(cand, "r");
                 if (probe) {
@@ -1868,8 +1868,8 @@ impl ModuleScanOps for ct_ModuleScan {
         }
         slash = strrchr(in, '/');
         if (slash) {
-            alt = program::prog_fmt("%.*s", (int)(slash - in), in);
-            cand = program::prog_fmt("%s/../lib/core/%s", alt, base);
+            alt = program::ct_BuildApiNs::prog_fmt("%.*s", (int)(slash - in), in);
+            cand = program::ct_BuildApiNs::prog_fmt("%s/../lib/core/%s", alt, base);
             if (strcmp(cand, in) != 0) {
                 probe = fopen(cand, "r");
                 if (probe) {
@@ -1881,7 +1881,7 @@ impl ModuleScanOps for ct_ModuleScan {
             }
         }
         if (stat("lib/std", &st) == 0 && S_ISDIR(st.st_mode)) { /* DOC-87 迁移回退 */
-            cand = program::prog_fmt("lib/std/%s", base); /* DOC-87 迁移回退 */
+            cand = program::ct_BuildApiNs::prog_fmt("lib/std/%s", base); /* DOC-87 迁移回退 */
             if (strcmp(cand, in) != 0) {
                 probe = fopen(cand, "r");
                 if (probe) {
@@ -1897,7 +1897,7 @@ impl ModuleScanOps for ct_ModuleScan {
             }
         }
         if (slash) {
-            cand = program::prog_fmt("%s/../lib/std/%s", alt, base); /* DOC-87 迁移回退 */
+            cand = program::ct_BuildApiNs::prog_fmt("%s/../lib/std/%s", alt, base); /* DOC-87 迁移回退 */
             if (strcmp(cand, in) != 0) {
                 probe = fopen(cand, "r");
                 if (probe) {
@@ -1957,12 +1957,12 @@ impl ModuleScanOps for ct_ModuleScan {
         *out = (char *)0;
         slash = strrchr(path, '/');
         if (!slash) {
-            *out = program::prog_dup(".");
+            *out = program::ct_BuildApiNs::prog_dup(".");
             return 0;
         }
         n = (size_t)(slash - path);
         if (n == 0) n = 1;   /* "/x" -> "/" */
-        *out = program::prog_fmt("%.*s", (int)n, path);
+        *out = program::ct_BuildApiNs::prog_fmt("%.*s", (int)n, path);
         return 0;
     }
     /* v1-PH-6 S1 (D-059): a unit is either the whole import path
@@ -2000,13 +2000,13 @@ impl ModuleScanOps for ct_ModuleScan {
                 *is_map = fm;
                 return 0;
             }
-            if (line > 0) return semantics::diagapi_sem_error(program::prog_pos(line, 1), ferr, from);
+            if (line > 0) return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), ferr, from);
             return mm->fail(ferr);
         }
         slash = strrchr(rel, '/');
         plen = slash ? (int)(slash - rel) : 0;
         if (plen > 0) {
-            parent = program::prog_intern_len(rel, plen);
+            parent = program::ct_BuildApiNs::prog_intern_len(rel, plen);
             if (!parent) return mm->fail("out of memory");
             pst = self->resolve_one(from, parent, &pout, &ph, &pm, &perr, line);
             if (pst < 0) return -1;
@@ -2024,10 +2024,10 @@ impl ModuleScanOps for ct_ModuleScan {
             if (strcmp(nfout, npout) == 0) pst = 0;
         }
         if (fst == 1 && pst == 1) {
-            msg = program::prog_fmt(
+            msg = program::ct_BuildApiNs::prog_fmt(
                 "import '%s' is ambiguous: both '%s' and '%s' are units",
                 rel, fout, pout);
-            if (line > 0) return semantics::diagapi_sem_error(program::prog_pos(line, 1), msg, from);
+            if (line > 0) return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), msg, from);
             return mm->fail(msg);
         }
         if (fst == 1) {
@@ -2042,7 +2042,7 @@ impl ModuleScanOps for ct_ModuleScan {
             *is_map = pm;
             return 0;
         }
-        if (line > 0) return semantics::diagapi_sem_error(program::prog_pos(line, 1), ferr, from);
+        if (line > 0) return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), ferr, from);
         return mm->fail(ferr);
     }
     int resolve_one(const char *from, const char *rel, char **out, int *is_hdr, int *is_map,
@@ -2075,15 +2075,15 @@ impl ModuleScanOps for ct_ModuleScan {
             root = (r < 0) ? dir : mm->program.imports.incdirs[r];
             st = ct_root_find(root, rel, &cand, &cand_hdr, &cand_map, &msg);
             if (st < 0) {
-                if (line > 0) return semantics::diagapi_sem_error(program::prog_pos(line, 1), msg, from);
+                if (line > 0) return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), msg, from);
                 return mm->fail(msg);
             }
             if (st == 0) continue;
             if (!hit) {
                 hit = 1;
                 first_local = (r < 0);
-                first = program::prog_dup(cand);
-                firstroot = program::prog_dup(root);
+                first = program::ct_BuildApiNs::prog_dup(cand);
+                firstroot = program::ct_BuildApiNs::prog_dup(root);
                 *is_hdr = cand_hdr;
                 *is_map = cand_map;
                 continue;
@@ -2101,10 +2101,10 @@ impl ModuleScanOps for ct_ModuleScan {
             ct_norm_path(firstroot, &nfirstroot);
             if (strcmp(nroot, nfirstroot) == 0) continue;
             if (first_local) continue;
-            msg = program::prog_fmt(
+            msg = program::ct_BuildApiNs::prog_fmt(
                 "unit '%s' exists in two import roots: '%s' and '%s'",
                 rel, first, cand);
-            if (line > 0) return semantics::diagapi_sem_error(program::prog_pos(line, 1), msg, from);
+            if (line > 0) return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), msg, from);
             return mm->fail(msg);
         }
         if (hit) {
@@ -2125,16 +2125,16 @@ impl ModuleScanOps for ct_ModuleScan {
             char *bmsg = (char *)0;
             int bhdr = 0, bmap = 0, bst, bi;
             if (mm->opts.freestanding) {
-                bmsg = program::prog_fmt(
+                bmsg = program::ct_BuildApiNs::prog_fmt(
                     "import '%s' is not available in a freestanding build: the built-in layer is not loaded",
                     rel);
-                if (line > 0) return semantics::diagapi_sem_error(program::prog_pos(line, 1), bmsg, from);
+                if (line > 0) return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), bmsg, from);
                 return mm->fail(bmsg);
             }
             broot = g_mslices.paths->builtin_provenance_root();
             bst = ct_root_find(broot, sub, &bcand, &bhdr, &bmap, &bmsg);
             if (bst < 0) {
-                if (line > 0) return semantics::diagapi_sem_error(program::prog_pos(line, 1), bmsg, from);
+                if (line > 0) return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), bmsg, from);
                 return mm->fail(bmsg);
             }
             if (bst > 0 && (bhdr || bmap)) {
@@ -2151,10 +2151,10 @@ impl ModuleScanOps for ct_ModuleScan {
                     }
                 }
             }
-            bmsg = program::prog_fmt(
+            bmsg = program::ct_BuildApiNs::prog_fmt(
                 "cannot resolve import '%s': 'core' is the built-in layer and has no loaded unit '%s' (searched %s)",
                 rel, sub, broot);
-            if (line > 0) return semantics::diagapi_sem_error(program::prog_pos(line, 1), bmsg, from);
+            if (line > 0) return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), bmsg, from);
             return mm->fail(bmsg);
         }
         for (r = -1; r < mm->program.imports.ninc; r++) {
@@ -2167,18 +2167,18 @@ impl ModuleScanOps for ct_ModuleScan {
                 const char *c;
                 if (ci == 0) c = flat;
                 else c = doubled;
-                cand = program::prog_fmt("%s/%s.ct", root, c);
+                cand = program::ct_BuildApiNs::prog_fmt("%s/%s.ct", root, c);
                 f = fopen(cand, "rb");
                 if (f) {
                     fclose(f);
-                    cand = program::prog_fmt(
+                    cand = program::ct_BuildApiNs::prog_fmt(
                         "only a .h.ct unit can be imported: rename '%s.ct' to '%s.h.ct'",
                         rel, rel);
                     return mm->fail(cand);
                 }
             }
         }
-        *err = program::prog_fmt("cannot resolve import '%s'", rel);
+        *err = program::ct_BuildApiNs::prog_fmt("cannot resolve import '%s'", rel);
         return 0;
     }
     int scan_forward_type_aliases(const char *path, int owner)
@@ -2390,7 +2390,7 @@ impl ModuleLayoutOps for ct_ModuleLayout {
         k = strlen(rest);
         while (k > 0 && rest[k - 1] != '/') k--;
         if (k > 0) k--;                    /* drop the slash before the basename */
-        dir = program::prog_fmt("%.*s", (int)k, rest);
+        dir = program::ct_BuildApiNs::prog_fmt("%.*s", (int)k, rest);
 
         /* S1a-0 C2p-11: compare the namespace with the directory in place
            (`::` counts as `/`), so a long namespace needs no fixed row. */
@@ -2407,7 +2407,7 @@ impl ModuleLayoutOps for ct_ModuleLayout {
             wi++;
         }
         if (mm->program.unit_table.units[u].ns[ni] || dir[wi] != 0) {
-            msg = program::prog_fmt(
+            msg = program::ct_BuildApiNs::prog_fmt(
                 "namespace '%s' does not match the directory '%s'",
                 mm->program.unit_table.units[u].ns, dir);
             return mm->fail(msg);
@@ -2536,7 +2536,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
         if (g_mslices.units->ensure_unit_capacity( mm->program.unit_table.nunits + 1) != 0) return -1;
         u = mm->program.unit_table.nunits;
         mm->program.unit_table.nunits++;
-        mm->program.unit_table.units[u].path = program::prog_dup(path);
+        mm->program.unit_table.units[u].path = program::ct_BuildApiNs::prog_dup(path);
         mm->program.unit_table.units[u].ndep = 0;
         mm->program.unit_table.units[u].prog = -1;
         mm->program.unit_table.units[u].node_start = 0;
@@ -2546,17 +2546,17 @@ impl ModuleUnitsOps for ct_ModuleUnits {
         mm->program.unit_table.units[u].has_stmt_expr = 0;
         mm->program.unit_table.units[u].has_anon_typedef = 0;
         mm->program.unit_table.units[u].digest = 0;
-        mm->program.unit_table.units[u].ns = program::prog_intern("");
+        mm->program.unit_table.units[u].ns = program::ct_BuildApiNs::prog_intern("");
         if (!mm->program.unit_table.units[u].ns) return mm->fail("out of memory");
-        mm->program.unit_table.units[u].nsprefix = program::prog_intern("");
+        mm->program.unit_table.units[u].nsprefix = program::ct_BuildApiNs::prog_intern("");
         if (!mm->program.unit_table.units[u].nsprefix) return mm->fail("out of memory");
         {
             /* S1a-0 C2p-11: the base is a file-name component, but a deep path
                still reaches this row; give the extractor the formal bound. */
-            char *basebuf = program::prog_alloc(1024);
+            char *basebuf = program::ct_BuildApiNs::prog_alloc(1024);
             if (g_mslices.scan->base_name( path, basebuf, 1024, &is_hdr, &is_map) != 0)
                 return -1;
-            mm->program.unit_table.units[u].base = program::prog_intern(basebuf);
+            mm->program.unit_table.units[u].base = program::ct_BuildApiNs::prog_intern(basebuf);
             if (!mm->program.unit_table.units[u].base) return mm->fail("out of memory");
         }
         mm->program.unit_table.units[u].is_hdr = is_hdr;
@@ -2574,7 +2574,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
                     const char *p2 = strrchr(path, '/');
                     if (p1) p1++; else p1 = mm->program.unit_table.units[k].path;
                     if (p2) p2++; else p2 = path;
-                    mm->fail(program::prog_fmt(
+                    mm->fail(program::ct_BuildApiNs::prog_fmt(
                         "units '%s' and '%s' both emit '%s.c'; rename one",
                         p1, p2, mm->program.unit_table.units[u].base));
                     return -1;
@@ -2601,28 +2601,28 @@ impl ModuleUnitsOps for ct_ModuleUnits {
             /* The diagnostic names the file the user has to add, so it holds a
                path; `sem_error` prints the message directly (no 160-byte cap). */
             if (g_mslices.scan->path_dir( path, &dir) != 0) return -1;
-            h = program::prog_fmt("%s/%s.shim.h", dir, mm->program.unit_table.units[u].base);
-            c = program::prog_fmt("%s/%s.shim.c", dir, mm->program.unit_table.units[u].base);
+            h = program::ct_BuildApiNs::prog_fmt("%s/%s.shim.h", dir, mm->program.unit_table.units[u].base);
+            c = program::ct_BuildApiNs::prog_fmt("%s/%s.shim.c", dir, mm->program.unit_table.units[u].base);
             if (stat(h, &st) == 0) {
                 if (!S_ISREG(st.st_mode) || access(h, R_OK) != 0) {
-                    msg = program::prog_fmt(
+                    msg = program::ct_BuildApiNs::prog_fmt(
                         "a shim header is not a readable file: %s", h);
-                    return semantics::diagapi_sem_error(program::prog_pos(1, 1), msg, path);
+                    return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), msg, path);
                 }
                 mm->program.unit_table.units[u].shim_h = h;
             }
             if (stat(c, &st) == 0) {
                 if (!S_ISREG(st.st_mode)) {
-                    msg = program::prog_fmt(
+                    msg = program::ct_BuildApiNs::prog_fmt(
                         "a shim source is not a regular file: %s", c);
-                    return semantics::diagapi_sem_error(program::prog_pos(1, 1), msg, path);
+                    return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), msg, path);
                 }
                 mm->program.unit_table.units[u].shim_c = c;
             }
             if (is_map && mm->program.unit_table.units[u].shim_c && !mm->program.unit_table.units[u].shim_h) {
-                msg = program::prog_fmt(
+                msg = program::ct_BuildApiNs::prog_fmt(
                     "a shim source needs a matching .shim.h: %s", h);
-                return semantics::diagapi_sem_error(program::prog_pos(1, 1), msg, path);
+                return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), msg, path);
             }
             if (mm->program.unit_table.units[u].shim_h) {
                 mm->program.unit_table.units[u].has_shim = 1;
@@ -2854,10 +2854,10 @@ impl ModuleUnitsOps for ct_ModuleUnits {
                    clash with itself. */
                 ct_norm_path(m->program.imports.incdirs[j], &nother);
                 if (strcmp(nroot, nother) == 0) continue;
-                *msg = program::prog_fmt(
+                *msg = program::ct_BuildApiNs::prog_fmt(
                     "package namespace '%s' is declared by two import roots: '%s' and '%s'",
                     ns, m->program.imports.incdirs[j], m->program.imports.incdirs[i]);
-                *file = program::prog_fmt("%s/ct.pkg", m->program.imports.incdirs[i]);
+                *file = program::ct_BuildApiNs::prog_fmt("%s/ct.pkg", m->program.imports.incdirs[i]);
                 return 1;
             }
         }
@@ -2934,7 +2934,7 @@ impl ModuleCcOps for ct_ModuleCc {
         if (mm->opts.emit_c && mm->opts.emit_layout == 2) {
             char *one;
             if (mm->opts.model_unit < 0 || mm->opts.model_unit >= mm->program.unit_table.nunits) return 1;
-            one = program::prog_fmt("%s/%s.c", mm->program.outdir,
+            one = program::ct_BuildApiNs::prog_fmt("%s/%s.c", mm->program.outdir,
                                            mm->program.unit_table.units[mm->opts.model_unit].base);
             if (!one) return 1;
             o->srcs[o->nsrcs++] = one;
@@ -2946,14 +2946,14 @@ impl ModuleCcOps for ct_ModuleCc {
                 bs = g_mslices.units->builtin_slot( u);
                 if (mm->opts.emit_c && bs >= 0) continue;
                 if (bs >= 0 && !builtin_layer_live(&mm->builtins, bs)) continue;
-                src = program::prog_fmt("%s/%s.c", mm->program.outdir,
+                src = program::ct_BuildApiNs::prog_fmt("%s/%s.c", mm->program.outdir,
                                                mm->program.unit_table.units[u].base);
                 if (!src) return 1;
                 o->srcs[o->nsrcs++] = src;
             }
             if (mm->opts.emit_c) {
                 char *rt;
-                rt = program::prog_fmt("%s/ct_runtime.c", mm->program.outdir);
+                rt = program::ct_BuildApiNs::prog_fmt("%s/ct_runtime.c", mm->program.outdir);
                 if (!rt) return 1;
                 o->srcs[o->nsrcs++] = rt;
             }
@@ -3024,7 +3024,7 @@ impl ModuleCcOps for ct_ModuleCc {
             if (bs >= 0 && !builtin_layer_live(&mm->builtins, bs)) continue;
             hb = strcmp(mm->program.unit_table.units[u].base, "String") == 0
                  ? "String_" : mm->program.unit_table.units[u].base;
-            hp = program::prog_fmt("%s/%s.h", mm->program.outdir, hb);
+            hp = program::ct_BuildApiNs::prog_fmt("%s/%s.h", mm->program.outdir, hb);
             ct_cstd_scan_file(hp, &m);
             if (m) { mask = m; where = hp; any = 1; }
         }
@@ -3032,7 +3032,7 @@ impl ModuleCcOps for ct_ModuleCc {
            header; the single-file shape folds them into the one `.c` above. */
         if (!any && mm->opts.emit_c && mm->opts.emit_layout != 2) {
             int m = 0;
-            char *hp = program::prog_fmt("%s/ct_runtime.h", mm->program.outdir);
+            char *hp = program::ct_BuildApiNs::prog_fmt("%s/ct_runtime.h", mm->program.outdir);
             ct_cstd_scan_file(hp, &m);
             if (m) { mask = m; where = hp; any = 1; }
         }
@@ -3154,7 +3154,7 @@ impl ModuleOptionsOps for ct_ModuleOptions {
             mm->opts.exe = r->oarg ? r->oarg : "a.out";
             r->outdir = mm->opts.outdir_opt ? mm->opts.outdir_opt : ".ctbuild";
         }
-        mm->program.outdir = program::prog_dup(r->outdir);
+        mm->program.outdir = program::ct_BuildApiNs::prog_dup(r->outdir);
         if (!mm->opts.emit_c && ct_ensure_dir(mm->program.outdir) != 0) {
             fprintf(stderr, "ctc: cannot create '%s'%s\n", mm->program.outdir,
                     mm->opts.diag_codes ? " [E-DRIVER-004]" : "");
@@ -3173,7 +3173,7 @@ impl ModuleOptionsOps for ct_ModuleOptions {
             char *nmsg;
             char *nfile;
             if (g_mslices.units->ct_pkg_ns_clash( &nmsg, &nfile)) {
-                semantics::diagapi_sem_error(program::prog_pos(1, 1), nmsg, nfile);
+                semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), nmsg, nfile);
                 fprintf(stderr, "ctc: %d error(s) generated\n", semantics::diagapi_nsem());
                 { r->rc = 1; return 1; }
             }
@@ -3392,7 +3392,7 @@ impl ModuleOptionsOps for ct_ModuleOptions {
                 { r->rc = 1; return -1; }
             }
             r->i++;
-            mm->program.map_path = program::prog_dup(argv[r->i]);
+            mm->program.map_path = program::ct_BuildApiNs::prog_dup(argv[r->i]);
             mm->program.have_map = 1;
             return 0;
         }
@@ -3402,7 +3402,7 @@ impl ModuleOptionsOps for ct_ModuleOptions {
                 { r->rc = 1; return -1; }
             }
             r->i++;
-            mm->program.model_path = program::prog_dup(argv[r->i]);
+            mm->program.model_path = program::ct_BuildApiNs::prog_dup(argv[r->i]);
             mm->program.have_model = 1;
             return 0;
         }
@@ -3499,13 +3499,13 @@ impl ModuleBuildOps for ct_ModuleBuild {
                 /* the export set is filled by the scan: refresh the bound ABI */
                 g_mslices.units->emit_bind();
                 if (ct_EmitBoundaryPlan::plan_abi() != 0) { r->rc = 1; return 1; }
-                mm->program.outdir = program::prog_dup(od);
+                mm->program.outdir = program::ct_BuildApiNs::prog_dup(od);
                 if (ct_ensure_dir(mm->program.outdir) != 0) {
                     fprintf(stderr, "ctc: cannot create '%s'%s\n", mm->program.outdir,
                     mm->opts.diag_codes ? " [E-DRIVER-004]" : "");
                     { r->rc = 1; return 1; }
                 }
-                hp = program::prog_fmt("%s/%s.abi.h", mm->program.outdir,
+                hp = program::ct_BuildApiNs::prog_fmt("%s/%s.abi.h", mm->program.outdir,
                                               mm->program.unit_table.units[r->root_u].base);
                 mm->opts.abi_mode = 1;
                 if (ct_EmitBoundaryRun::header(hp) != 0) { r->rc = 1; return 1; }
@@ -3513,7 +3513,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                    surface. Only an `ABI pub`-only project (or a project with no
                    ABI method) skips it, keeping the old product set. */
                 {
-                    char *cp = program::prog_fmt("%s/%s.abi.c", mm->program.outdir,
+                    char *cp = program::ct_BuildApiNs::prog_fmt("%s/%s.abi.c", mm->program.outdir,
                                                  mm->program.unit_table.units[r->root_u].base);
                     int cs = ct_EmitBoundaryPlan::abi_source(cp);
                     if (cs < 0) { r->rc = 1; return 1; }
@@ -3561,10 +3561,10 @@ impl ModuleBuildOps for ct_ModuleBuild {
                     cstd = mm->opts.std_flag ? mm->opts.std_flag : "-std=c99";
                     if (ct_BndScan::atomic_used() && strcmp(cstd, "-std=c99") == 0)
                         cstd = "-std=c11";
-                    src = program::prog_fmt("%s/%s.c", mm->program.outdir, mm->program.unit_table.units[r->u].base);
-                    obj = program::prog_fmt("%s/%s.o", mm->program.outdir, mm->program.unit_table.units[r->u].base);
+                    src = program::ct_BuildApiNs::prog_fmt("%s/%s.c", mm->program.outdir, mm->program.unit_table.units[r->u].base);
+                    obj = program::ct_BuildApiNs::prog_fmt("%s/%s.o", mm->program.outdir, mm->program.unit_table.units[r->u].base);
                     if (!ccp || !ccp[0]) ccp = "cc";
-                    if (program::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
+                    if (program::ct_BuildTextNs::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
                     if (ct_cmd_token(&cmd, &cmdcap, ccp) != 0
                         || ct_cmd_token(&cmd, &cmdcap,
                                         cstd) != 0
@@ -3572,7 +3572,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                         || ct_cmd_token(&cmd, &cmdcap, "-I") != 0
                         || ct_cmd_token(&cmd, &cmdcap, mm->program.outdir) != 0) {
                         fprintf(stderr, "ctc: the cc command line is too long\n");
-                        program::prog_text_free(&cmd, &cmdcap);
+                        program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
                     {
@@ -3586,7 +3586,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                                 || ct_cmd_token(&cmd, &cmdcap,
                                                 mm->program.unit_table.units[kk].shim_dir) != 0) {
                                 fprintf(stderr, "ctc: the cc command line is too long\n");
-                                program::prog_text_free(&cmd, &cmdcap);
+                                program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
                                 { r->rc = 1; return 1; }
                             }
                         }
@@ -3596,13 +3596,13 @@ impl ModuleBuildOps for ct_ModuleBuild {
                         || ct_cmd_token(&cmd, &cmdcap, "-o") != 0
                         || ct_cmd_token(&cmd, &cmdcap, obj) != 0) {
                         fprintf(stderr, "ctc: the cc command line is too long\n");
-                        program::prog_text_free(&cmd, &cmdcap);
+                        program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
                     printf("%s\n", cmd);
                     fflush(stdout);
                     st2 = system(cmd);
-                    program::prog_text_free(&cmd, &cmdcap);
+                    program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
                     if (st2 < 0) {
                         fprintf(stderr, "ctc: cannot run '%s'\n", ccp);
                         { r->rc = 1; return 1; }
@@ -3619,20 +3619,20 @@ impl ModuleBuildOps for ct_ModuleBuild {
                     const char *ccp = mm->opts.cc;
                     const char *cstd = mm->opts.std_flag ? mm->opts.std_flag : "-std=c99";
                     if (!ccp || !ccp[0]) ccp = "cc";
-                    src = program::prog_fmt("%s/%s.abi.c", mm->program.outdir,
+                    src = program::ct_BuildApiNs::prog_fmt("%s/%s.abi.c", mm->program.outdir,
                                             mm->program.unit_table.units[r->root_u].base);
-                    obj = program::prog_fmt("%s/%s.abi.o", mm->program.outdir,
+                    obj = program::ct_BuildApiNs::prog_fmt("%s/%s.abi.o", mm->program.outdir,
                                             mm->program.unit_table.units[r->root_u].base);
                     cmd = 0;
                     cmdcap = 0;
-                    if (program::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
+                    if (program::ct_BuildTextNs::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
                     if (ct_cmd_token(&cmd, &cmdcap, ccp) != 0
                         || ct_cmd_token(&cmd, &cmdcap, cstd) != 0
                         || ct_cmd_token(&cmd, &cmdcap, "-fvisibility=hidden") != 0
                         || ct_cmd_token(&cmd, &cmdcap, "-I") != 0
                         || ct_cmd_token(&cmd, &cmdcap, mm->program.outdir) != 0) {
                         fprintf(stderr, "ctc: the cc command line is too long\n");
-                        program::prog_text_free(&cmd, &cmdcap);
+                        program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
                     {
@@ -3644,7 +3644,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                                 || ct_cmd_token(&cmd, &cmdcap,
                                                 mm->program.unit_table.units[kk].shim_dir) != 0) {
                                 fprintf(stderr, "ctc: the cc command line is too long\n");
-                                program::prog_text_free(&cmd, &cmdcap);
+                                program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
                                 { r->rc = 1; return 1; }
                             }
                         }
@@ -3654,13 +3654,13 @@ impl ModuleBuildOps for ct_ModuleBuild {
                         || ct_cmd_token(&cmd, &cmdcap, "-o") != 0
                         || ct_cmd_token(&cmd, &cmdcap, obj) != 0) {
                         fprintf(stderr, "ctc: the cc command line is too long\n");
-                        program::prog_text_free(&cmd, &cmdcap);
+                        program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
                     printf("%s\n", cmd);
                     fflush(stdout);
                     st3 = system(cmd);
-                    program::prog_text_free(&cmd, &cmdcap);
+                    program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
                     if (st3 < 0) {
                         fprintf(stderr, "ctc: cannot run '%s'\n", ccp);
                         { r->rc = 1; return 1; }
@@ -3679,21 +3679,21 @@ impl ModuleBuildOps for ct_ModuleBuild {
                     cmd = 0;
                     cmdcap = 0;
                     if (!arp || !arp[0]) arp = "ar";
-                    if (r->oarg) archive = program::prog_dup(r->oarg);
-                    else archive = program::prog_fmt("%s/lib%s.a",
+                    if (r->oarg) archive = program::ct_BuildApiNs::prog_dup(r->oarg);
+                    else archive = program::ct_BuildApiNs::prog_fmt("%s/lib%s.a",
                                                             mm->program.outdir,
                                                             mm->program.unit_table.units[r->root_u].base);
                     remove(archive);
-                    if (program::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
+                    if (program::ct_BuildTextNs::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
                     if (ct_cmd_token(&cmd, &cmdcap, arp) != 0
                         || ct_cmd_token(&cmd, &cmdcap, "rcsD") != 0
                         || ct_cmd_token(&cmd, &cmdcap, archive) != 0) {
                         fprintf(stderr, "ctc: the ar command line is too long\n");
-                        program::prog_text_free(&cmd, &cmdcap);
+                        program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
                     if (g_mslices.finish->br_ar_objects( &cmd, &cmdcap) != 0) {
-                        program::prog_text_free(&cmd, &cmdcap);
+                        program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
                     {
@@ -3701,27 +3701,27 @@ impl ModuleBuildOps for ct_ModuleBuild {
                         int qcap;
                         qcmd = 0;
                         qcap = 0;
-                        if (program::prog_text_printf(&qcmd, &qcap, "%s 2>/dev/null", cmd) != 0) {
-                            program::prog_text_free(&qcmd, &qcap);
-                            program::prog_text_free(&cmd, &cmdcap);
+                        if (program::ct_BuildTextNs::prog_text_printf(&qcmd, &qcap, "%s 2>/dev/null", cmd) != 0) {
+                            program::ct_BuildTextNs::prog_text_free(&qcmd, &qcap);
+                            program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
                         }
                         st2 = system(qcmd);
-                        program::prog_text_free(&qcmd, &qcap);
+                        program::ct_BuildTextNs::prog_text_free(&qcmd, &qcap);
                     }
                     if (st2 < 0 || br_status_code(st2) != 0) {
                         /* fallback: non-deterministic ar, fixed timestamp via
                            the shell's environment assignment (C99 has no setenv) */
-                        program::prog_text_reset(&cmd, &cmdcap, MAX_CMD);
+                        program::ct_BuildTextNs::prog_text_reset(&cmd, &cmdcap, MAX_CMD);
                         if (ct_cmd_token(&cmd, &cmdcap, arp) != 0
                             || ct_cmd_token(&cmd, &cmdcap, "rcs") != 0
                             || ct_cmd_token(&cmd, &cmdcap, archive) != 0) {
                             fprintf(stderr, "ctc: the ar command line is too long\n");
-                            program::prog_text_free(&cmd, &cmdcap);
+                            program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
                         }
                         if (g_mslices.finish->br_ar_objects( &cmd, &cmdcap) != 0) {
-                            program::prog_text_free(&cmd, &cmdcap);
+                            program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
                         }
                         {
@@ -3729,29 +3729,29 @@ impl ModuleBuildOps for ct_ModuleBuild {
                             int envcap;
                             envcmd = 0;
                             envcap = 0;
-                            if (program::prog_text_printf(&envcmd, &envcap,
+                            if (program::ct_BuildTextNs::prog_text_printf(&envcmd, &envcap,
                                                          "ZERO_AR_DATE=1 %s", cmd) != 0) {
-                                program::prog_text_free(&envcmd, &envcap);
-                                program::prog_text_free(&cmd, &cmdcap);
+                                program::ct_BuildTextNs::prog_text_free(&envcmd, &envcap);
+                                program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
                                 { r->rc = 1; return 1; }
                             }
                             st2 = system(envcmd);
-                            program::prog_text_free(&envcmd, &envcap);
+                            program::ct_BuildTextNs::prog_text_free(&envcmd, &envcap);
                         }
                         if (st2 < 0) {
-                            program::prog_text_free(&cmd, &cmdcap);
+                            program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
                         }
                         code2 = br_status_code(st2);
                         if (code2 != 0) {
                             fprintf(stderr, "ctc: ar failed\n");
-                            program::prog_text_free(&cmd, &cmdcap);
+                            program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
                         }
                         printf("%s\n", cmd);
                         fflush(stdout);
                     }
-                    program::prog_text_free(&cmd, &cmdcap);
+                    program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
                 }
                 { r->rc = 0; return 1; }
             }
@@ -3796,9 +3796,9 @@ impl ModuleBuildOps for ct_ModuleBuild {
             bs = g_mslices.units->builtin_slot( u);
             base = mm->program.unit_table.units[u].base;
             hb = strcmp(base, "String") == 0 ? "String_" : base;
-            cpath = program::prog_fmt("%s/%s.c", mm->program.outdir, base);
-            hpath = program::prog_fmt("%s/%s.h", mm->program.outdir, hb);
-            drop[ndrop++] = program::prog_fmt("%s.h", hb);
+            cpath = program::ct_BuildApiNs::prog_fmt("%s/%s.c", mm->program.outdir, base);
+            hpath = program::ct_BuildApiNs::prog_fmt("%s/%s.h", mm->program.outdir, hb);
+            drop[ndrop++] = program::ct_BuildApiNs::prog_fmt("%s.h", hb);
             if (bs >= 0) {
                 live = builtin_layer_live(&mm->builtins, bs);
                 if (!live) continue;
@@ -3814,11 +3814,11 @@ impl ModuleBuildOps for ct_ModuleBuild {
             }
         }
         entry = mm->program.unit_table.units[mm->opts.model_unit].base;
-        entrypath = program::prog_stable_path(mm->program.unit_table.units[mm->opts.model_unit].path);
+        entrypath = program::ct_BuildApiNs::prog_stable_path(mm->program.unit_table.units[mm->opts.model_unit].path);
         rc = 0;
         if (single) {
-            outc = program::prog_fmt("%s/%s.c", mm->program.outdir, entry);
-            banner = program::prog_fmt(
+            outc = program::ct_BuildApiNs::prog_fmt("%s/%s.c", mm->program.outdir, entry);
+            banner = program::ct_BuildApiNs::prog_fmt(
                 "/* Generated by ct v%s from %s -- single-file --emit-c product; the user code\n"
                 "   comes first and the lib/core runtime follows at the end. */",
                 mm->opts.version, entrypath);
@@ -3833,22 +3833,22 @@ impl ModuleBuildOps for ct_ModuleBuild {
                     if (mm->program.unit_table.units[u].is_map) continue;
                     base = mm->program.unit_table.units[u].base;
                     hb = strcmp(base, "String") == 0 ? "String_" : base;
-                    cpath = program::prog_fmt("%s/%s.c", mm->program.outdir, base);
-                    hpath = program::prog_fmt("%s/%s.h", mm->program.outdir, hb);
+                    cpath = program::ct_BuildApiNs::prog_fmt("%s/%s.c", mm->program.outdir, base);
+                    hpath = program::ct_BuildApiNs::prog_fmt("%s/%s.h", mm->program.outdir, hb);
                     if (strcmp(cpath, outc) != 0) remove(cpath);
                     if (strcmp(hpath, outc) != 0) remove(hpath);
                 }
             }
         } else {
-            outc = program::prog_fmt("%s/ct_runtime.c", mm->program.outdir);
-            outh = program::prog_fmt("%s/ct_runtime.h", mm->program.outdir);
-            banner = program::prog_fmt(
+            outc = program::ct_BuildApiNs::prog_fmt("%s/ct_runtime.c", mm->program.outdir);
+            outh = program::ct_BuildApiNs::prog_fmt("%s/ct_runtime.h", mm->program.outdir);
+            banner = program::ct_BuildApiNs::prog_fmt(
                 "/* Generated by ct v%s -- ct_runtime.c: the lib/core units this product\n"
                 "   reaches, merged into one translation unit. Do not edit. */\n"
                 "#include \"ct_runtime.h\"", mm->opts.version);
             rc = ct_amalgam_source(outc, banner, rtc, nrtc, drop, ndrop);
             if (rc == 0) {
-                hbanner = program::prog_fmt(
+                hbanner = program::ct_BuildApiNs::prog_fmt(
                     "/* Generated by ct v%s -- ct_runtime.h: the lib/core surface this\n"
                     "   product reaches. Do not edit. */", mm->opts.version);
                 rc = ct_amalgam_header(outh, hbanner, rth, nrth, drop, ndrop);
@@ -3861,8 +3861,8 @@ impl ModuleBuildOps for ct_ModuleBuild {
                     if (g_mslices.units->builtin_slot( u) < 0) continue;
                     base = mm->program.unit_table.units[u].base;
                     hb = strcmp(base, "String") == 0 ? "String_" : base;
-                    cpath = program::prog_fmt("%s/%s.c", mm->program.outdir, base);
-                    hpath = program::prog_fmt("%s/%s.h", mm->program.outdir, hb);
+                    cpath = program::ct_BuildApiNs::prog_fmt("%s/%s.c", mm->program.outdir, base);
+                    hpath = program::ct_BuildApiNs::prog_fmt("%s/%s.h", mm->program.outdir, hb);
                     remove(cpath);
                     remove(hpath);
                 }
@@ -3919,7 +3919,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                 if (g_mslices.units->builtin_slot( u) >= 0) continue;
                 if (!r->dirty[u]) continue;
                 base = mm->program.unit_table.units[u].base;
-                cpath = program::prog_fmt("%s/%s.c", mm->program.outdir, base);
+                cpath = program::ct_BuildApiNs::prog_fmt("%s/%s.c", mm->program.outdir, base);
                 if (!g_mslices.options->br_file_ok( cpath)) continue;
                 key = (char *)0;
                 if (g_mslices.layout->cache_key_of( u, &key) == 0)
@@ -4061,7 +4061,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
                     FILE *vs = fopen("vendor/std", "r");
                     if (vs) {
                         fclose(vs);
-                        if (semantics::diagapi_std_shadow_warn(program::prog_pos(1, 1), "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)",
+                        if (semantics::diagapi_std_shadow_warn(program::ct_BuildApiNs::prog_pos(1, 1), "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)",
                                 "vendor/std") != 0) {
                             mm->fail("too many warnings");
                             { r->rc = ct_BndCfg::report(); return 1; }
@@ -4236,7 +4236,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
                         && !getenv("CT_LIR_STRICT")) {
                         lower_boundary_set_switch(0);
                     } else {
-                        outc = program::prog_fmt("%s/%s.c", mm->program.outdir,
+                        outc = program::ct_BuildApiNs::prog_fmt("%s/%s.c", mm->program.outdir,
                                                         mm->program.unit_table.units[r->u].base);
                         remove(outc);
                         { r->rc = ct_BndCfg::report(); return 1; }
@@ -4248,7 +4248,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
             if (g_mslices.units->emit_unit( r->u) != 0) {
                 /* the `.c` was already opened, so a failure leaves half a file;
                    a failed unit must not leave an artefact behind */
-                outc = program::prog_fmt("%s/%s.c", mm->program.outdir,
+                outc = program::ct_BuildApiNs::prog_fmt("%s/%s.c", mm->program.outdir,
                                                 mm->program.unit_table.units[r->u].base);
                 remove(outc);
                 { r->rc = ct_BndCfg::report(); return 1; }
@@ -4257,7 +4257,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
             if (mm->program.unit_table.units[r->u].is_hdr && g_mslices.units->write_unit_header( r->u) != 0) {
                 /* symmetric with the `.c` above: a half-written `.h` looks like
                    a real artefact, so drop it too */
-                outc = program::prog_fmt("%s/%s.h", mm->program.outdir,
+                outc = program::ct_BuildApiNs::prog_fmt("%s/%s.h", mm->program.outdir,
                                                 mm->program.unit_table.units[r->u].base);
                 remove(outc);
                 { r->rc = ct_BndCfg::report(); return 1; }
@@ -4267,7 +4267,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
                run the moment the product exists; a cache hit skips this block
                with the rest of the emission, so the cached `.c` is already the
                final, trimmed bytes and its digest matches the key file. */
-            outc = program::prog_fmt("%s/%s.c", mm->program.outdir,
+            outc = program::ct_BuildApiNs::prog_fmt("%s/%s.c", mm->program.outdir,
                                             mm->program.unit_table.units[r->u].base);
             if (!mm->opts.emit_c && g_mslices.units->builtin_slot( r->u) < 0
                 && g_mslices.options->br_file_ok( outc)
@@ -4417,7 +4417,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
                 free(key);
                 continue;
             }
-            outc = program::prog_fmt("%s/%s.c", mm->program.outdir,
+            outc = program::ct_BuildApiNs::prog_fmt("%s/%s.c", mm->program.outdir,
                                             mm->program.unit_table.units[r->u].base);
             key = (char *)0;
             if (!mm->program.have_map && g_mslices.layout->cache_key_of( r->u, &key) == 0
@@ -4480,8 +4480,8 @@ impl ModuleFinishOps for ct_ModuleFinish {
             if (mm->program.unit_table.units[u].is_map) continue;
             base = mm->program.unit_table.units[u].base;
             hb = strcmp(base, "String") == 0 ? "String_" : base;
-            cpath = program::prog_fmt("%s/%s.c", mm->program.outdir, base);
-            hpath = program::prog_fmt("%s/%s.h", mm->program.outdir, hb);
+            cpath = program::ct_BuildApiNs::prog_fmt("%s/%s.c", mm->program.outdir, base);
+            hpath = program::ct_BuildApiNs::prog_fmt("%s/%s.h", mm->program.outdir, hb);
             bs = g_mslices.units->builtin_slot( u);
             if (bs >= 0) {
                 /* a dead layer unit has no product to trim */
@@ -4536,7 +4536,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
         }
         sf = fopen(mm->program.unit_table.units[u].shim_h, "rb");
         if (!sf) return 0;              /* discovery already stat()ed it */
-        dst = program::prog_fmt("%s/%s.shim.h", mm->program.outdir,
+        dst = program::ct_BuildApiNs::prog_fmt("%s/%s.shim.h", mm->program.outdir,
                                        mm->program.unit_table.units[u].base);
         df = fopen(dst, "wb");
         if (!df) {
@@ -4565,7 +4565,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
             char *obj;
             if (mm->program.unit_table.units[u].is_map) continue;
             if (ct_EmitBoundaryPlan::unit_dead_builtin(u)) continue;
-            obj = program::prog_fmt("%s/%s.o", mm->program.outdir,
+            obj = program::ct_BuildApiNs::prog_fmt("%s/%s.o", mm->program.outdir,
                                            mm->program.unit_table.units[u].base);
             if (ct_cmd_token(cmd, cap, obj) != 0) {
                 fprintf(stderr, "ctc: the ar command line is too long\n");
@@ -4573,7 +4573,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
             }
         }
         if (mm->opts.abi_src_written) {
-            char *obj = program::prog_fmt("%s/%s.abi.o", mm->program.outdir,
+            char *obj = program::ct_BuildApiNs::prog_fmt("%s/%s.abi.o", mm->program.outdir,
                                           mm->program.unit_table.units[mm->opts.lib_root].base);
             if (ct_cmd_token(cmd, cap, obj) != 0) {
                 fprintf(stderr, "ctc: the ar command line is too long\n");
@@ -4609,13 +4609,13 @@ impl ModuleFinishOps for ct_ModuleFinish {
                 rc = cc_compose(&o, &r->cmd, &r->cmdcap);
                 g_mslices.cc->cc_options_free( &o);
                 if (rc == 2) {
-                    program::prog_text_free(&r->cmd, &r->cmdcap);
+                    program::ct_BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
                     return 2;
                 }
                 if (rc != 0) goto cmd_too_long;
             }
             printf("%s\n", r->cmd);
-            program::prog_text_free(&r->cmd, &r->cmdcap);
+            program::ct_BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
             return 0;
         }
         /* The default form (D17-9): compose the line from the same value
@@ -4635,7 +4635,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
             rc = cc_compose(&o, &r->cmd, &r->cmdcap);
             g_mslices.cc->cc_options_free( &o);
             if (rc == 2) {
-                program::prog_text_free(&r->cmd, &r->cmdcap);
+                program::ct_BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
                 return 2;
             }
             if (rc != 0) goto cmd_too_long;
@@ -4643,7 +4643,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
         printf("%s\n", r->cmd);
         fflush(stdout);
         r->st = system(r->cmd);
-        program::prog_text_free(&r->cmd, &r->cmdcap);
+        program::ct_BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
         if (r->st < 0) {
             fprintf(stderr, "ctc: cannot run '%s'\n", r->ccpath);
             return 1;
@@ -4652,7 +4652,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
         if (r->code == 127) fprintf(stderr, "ctc: cannot run '%s'\n", r->ccpath);
         return r->code;
     cmd_too_long:
-        program::prog_text_free(&r->cmd, &r->cmdcap);
+        program::ct_BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
         fprintf(stderr, "ctc: the cc command line is too long\n");
         return 1;
     }

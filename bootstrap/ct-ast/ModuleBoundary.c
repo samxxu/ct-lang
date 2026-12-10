@@ -297,6 +297,8 @@ struct program_RunOptions;
 struct program_UnitTable;
 struct program_ImportTable;
 struct program_Program;
+struct program_ct_BuildTextNs;
+struct program_ct_BuildApiNs;
 struct program_BuildApi;
 struct build_ct_amal_buf;
 struct build_ct_amal_item;
@@ -556,7 +558,7 @@ int ct_build_c_manifest_boundary(const char * dir) {
     if (((dir == 0) || (dir[0] == 0)))     {
         return (-1);
     }
-    p = ct_program_prog_fmt("%s/ct.pkg", dir);
+    p = ct_program_ct_BuildApiNs_prog_fmt("%s/ct.pkg", dir);
     f = fopen(p, "r");
     if ((!f))     {
         return (-1);
@@ -608,30 +610,30 @@ int ct_build_ct_append_flags(char * * buf, int * cap, int init, const char * val
     if (((!val) || (!val[0])))     {
         return 0;
     }
-    if ((((*buf) == 0) && (ct_program_prog_text_init(buf, cap, init) != 0)))     {
+    if ((((*buf) == 0) && (ct_program_ct_BuildTextNs_prog_text_init(buf, cap, init) != 0)))     {
         return (-1);
     }
-    if ((((*buf)[0] != 0) && (ct_program_prog_text_cat(buf, cap, " ") != 0)))     {
+    if ((((*buf)[0] != 0) && (ct_program_ct_BuildTextNs_prog_text_cat(buf, cap, " ") != 0)))     {
         return (-1);
     }
-    return ct_program_prog_text_cat(buf, cap, val);
+    return ct_program_ct_BuildTextNs_prog_text_cat(buf, cap, val);
 }
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:113 */
 int ct_build_ct_cmd_raw(char * * cmd, int * cap, const char * frag) {
     if (((!frag) || (!frag[0])))     {
         return 0;
     }
-    if (((((*cmd) != 0) && ((*cmd)[0] != 0)) && (ct_program_prog_text_cat(cmd, cap, " ") != 0)))     {
+    if (((((*cmd) != 0) && ((*cmd)[0] != 0)) && (ct_program_ct_BuildTextNs_prog_text_cat(cmd, cap, " ") != 0)))     {
         return (-1);
     }
-    return ct_program_prog_text_cat(cmd, cap, frag);
+    return ct_program_ct_BuildTextNs_prog_text_cat(cmd, cap, frag);
 }
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:124 */
 int ct_build_ct_cmd_token(char * * cmd, int * cap, const char * tok) {
-    if (((((*cmd) != 0) && ((*cmd)[0] != 0)) && (ct_program_prog_text_cat(cmd, cap, " ") != 0)))     {
+    if (((((*cmd) != 0) && ((*cmd)[0] != 0)) && (ct_program_ct_BuildTextNs_prog_text_cat(cmd, cap, " ") != 0)))     {
         return (-1);
     }
-    return ct_program_prog_text_quote(cmd, cap, tok);
+    return ct_program_ct_BuildTextNs_prog_text_quote(cmd, cap, tok);
 }
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:138 */
 int ct_build_ct_cmd_flags(char * * cmd, int * cap, const char * flags) {
@@ -683,10 +685,10 @@ int ct_build_ct_ensure_dir(const char * path) {
 int ct_build_ct_norm_path(const char * in, char * * out) {
     char buf[4096];
     if (realpath(in, buf))     {
-        (*out) = ct_program_prog_dup(buf);
+        (*out) = ct_program_ct_BuildApiNs_prog_dup(buf);
     }
     else     {
-        (*out) = ct_program_prog_dup(in);
+        (*out) = ct_program_ct_BuildApiNs_prog_dup(in);
     }
     return 0;
 }
@@ -700,7 +702,7 @@ int ct_build_ct_pkg_key(const char * root, const char * key, const char * * out)
     size_t got;
     int found;
     (*out) = "";
-    path = ct_program_prog_fmt("%s/ct.pkg", root);
+    path = ct_program_ct_BuildApiNs_prog_fmt("%s/ct.pkg", root);
     f = fopen(path, "rb");
     if ((!f))     {
         return 0;
@@ -710,7 +712,7 @@ int ct_build_ct_pkg_key(const char * root, const char * key, const char * * out)
         return 0;
     }
     rewind(f);
-    buf = ct_program_prog_alloc(((int)(sz) + 1));
+    buf = ct_program_ct_BuildApiNs_prog_alloc(((int)(sz) + 1));
     got = fread(buf, 1, (size_t)(sz), f);
     buf[got] = 0;
     fclose(f);
@@ -745,7 +747,7 @@ int ct_build_ct_pkg_key(const char * root, const char * key, const char * * out)
                     }
                     (*p) = 0;
                     if (v[0])                     {
-                        (*out) = ct_program_prog_intern(v);
+                        (*out) = ct_program_ct_BuildApiNs_prog_intern(v);
                         found = 1;
                     }
                     break;
@@ -763,7 +765,7 @@ int ct_build_ct_pkg_key(const char * root, const char * key, const char * * out)
 int ct_build_ct_rel_cands(const char * root, const char * rel, char * * first, char * * fallback) {
     const char * ns;
     size_t nl;
-    (*first) = ct_program_prog_dup(rel);
+    (*first) = ct_program_ct_BuildApiNs_prog_dup(rel);
     (*fallback) = (char *)(0);
     if ((!ct_build_ct_pkg_key(root, "namespace", (&ns))))     {
         return 1;
@@ -772,8 +774,8 @@ int ct_build_ct_rel_cands(const char * root, const char * rel, char * * first, c
     if (((((nl == 0) || (strncmp(rel, ns, nl) != 0)) || (rel[nl] != '/')) || (rel[(nl + 1)] == 0)))     {
         return 1;
     }
-    (*first) = ct_program_prog_dup(((rel + nl) + 1));
-    (*fallback) = ct_program_prog_dup(rel);
+    (*first) = ct_program_ct_BuildApiNs_prog_dup(((rel + nl) + 1));
+    (*fallback) = ct_program_ct_BuildApiNs_prog_dup(rel);
     return 2;
 }
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:279 */
@@ -807,8 +809,8 @@ int ct_build_ct_root_find(const char * root, const char * rel, char * * out, int
         else         {
             c = doubled;
         }
-        hdr = ct_program_prog_fmt("%s/%s.h.ct", root, c);
-        map = ct_program_prog_fmt("%s/%s.m.ct", root, c);
+        hdr = ct_program_ct_BuildApiNs_prog_fmt("%s/%s.h.ct", root, c);
+        map = ct_program_ct_BuildApiNs_prog_fmt("%s/%s.m.ct", root, c);
         f = fopen(hdr, "rb");
         has_h = (f != NULL);
         if (f)         {
@@ -820,17 +822,17 @@ int ct_build_ct_root_find(const char * root, const char * rel, char * * out, int
             fclose(f);
         }
         if ((has_h && has_m))         {
-            (*err) = ct_program_prog_fmt("import '%s' is ambiguous: both %s and %s exist", rel, hdr, map);
+            (*err) = ct_program_ct_BuildApiNs_prog_fmt("import '%s' is ambiguous: both %s and %s exist", rel, hdr, map);
             return (-1);
         }
         if (((!has_h) && (!has_m)))         {
             continue;
         }
         if (nhit > 0)         {
-            (*err) = ct_program_prog_fmt("import '%s' is ambiguous: both %s and %s exist", rel, first_hit, (has_h ? hdr : map));
+            (*err) = ct_program_ct_BuildApiNs_prog_fmt("import '%s' is ambiguous: both %s and %s exist", rel, first_hit, (has_h ? hdr : map));
             return (-1);
         }
-        first_hit = ct_program_prog_dup((has_h ? hdr : map));
+        first_hit = ct_program_ct_BuildApiNs_prog_dup((has_h ? hdr : map));
         first_hdr = has_h;
         first_map = has_m;
         nhit = 1;

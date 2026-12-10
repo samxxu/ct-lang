@@ -295,6 +295,8 @@ struct program_RunOptions;
 struct program_UnitTable;
 struct program_ImportTable;
 struct program_Program;
+struct program_ct_BuildTextNs;
+struct program_ct_BuildApiNs;
 struct program_BuildApi;
 struct build_ct_amal_buf;
 struct build_ct_amal_item;
@@ -528,24 +530,28 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct program_ct_BuildTextNs {
+};
+struct program_ct_BuildApiNs {
+};
 struct program_BuildApi {
     int unused;
 };
-char * ct_program_prog_fmt(const char *, ...);
-char * ct_program_prog_dup(const char *);
-char * ct_program_prog_alloc(int);
-struct source_Pos ct_program_prog_pos(int, int);
-const char * ct_program_prog_intern(const char *);
-const char * ct_program_prog_intern_len(const char *, int);
-const char * ct_program_prog_intern_join(const char *, const char *);
-const char * ct_program_prog_stable_path(const char *);
-int ct_program_prog_text_init(char * *, int *, int);
-int ct_program_prog_text_reset(char * *, int *, int);
-int ct_program_prog_text_fmt(char * *, int, const char *, ...);
-int ct_program_prog_text_dup(const char *, char * *);
-int ct_program_prog_text_cat(char * *, int *, const char *);
-int ct_program_prog_text_quote(char * *, int *, const char *);
-void ct_program_prog_text_free(char * *, int *);
-int ct_program_prog_text_printf(char * *, int *, const char *, ...);
+char * ct_program_ct_BuildApiNs_prog_fmt(const char * fmt, ...);
+char * ct_program_ct_BuildApiNs_prog_dup(const char * s);
+char * ct_program_ct_BuildApiNs_prog_alloc(int size);
+struct source_Pos ct_program_ct_BuildApiNs_prog_pos(int ln, int cl);
+const char * ct_program_ct_BuildApiNs_prog_intern(const char * s);
+const char * ct_program_ct_BuildApiNs_prog_intern_len(const char * s, int n);
+const char * ct_program_ct_BuildApiNs_prog_intern_join(const char * a, const char * b);
+const char * ct_program_ct_BuildApiNs_prog_stable_path(const char * path);
+int ct_program_ct_BuildTextNs_prog_text_init(char * * buf, int * cap, int init);
+int ct_program_ct_BuildTextNs_prog_text_reset(char * * buf, int * cap, int init);
+int ct_program_ct_BuildTextNs_prog_text_fmt(char * * out, int init, const char * fmt, ...);
+int ct_program_ct_BuildTextNs_prog_text_dup(const char * s, char * * out);
+int ct_program_ct_BuildTextNs_prog_text_cat(char * * buf, int * cap, const char * s);
+int ct_program_ct_BuildTextNs_prog_text_quote(char * * buf, int * cap, const char * s);
+void ct_program_ct_BuildTextNs_prog_text_free(char * * buf, int * cap);
+int ct_program_ct_BuildTextNs_prog_text_printf(char * * buf, int * cap, const char * fmt, ...);
 
 #endif

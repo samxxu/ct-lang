@@ -61,7 +61,7 @@ pub int cc_compose(struct CcOptions *o, char **cmd, int *cap)
     int i;
     int rc;
 
-    if (program::prog_text_init(cmd, cap, MAX_CMD) != 0) return 1;
+    if (program::ct_BuildTextNs::prog_text_init(cmd, cap, MAX_CMD) != 0) return 1;
     if (ct_cmd_token(cmd, cap, o->cc) != 0) return 1;
     if (ct_cmd_raw(cmd, cap, o->std_flag) != 0) return 1;
     /* F03 / SEC-02: a passed-through flag string is split and quoted token by

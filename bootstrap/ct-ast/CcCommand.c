@@ -287,6 +287,8 @@ struct program_RunOptions;
 struct program_UnitTable;
 struct program_ImportTable;
 struct program_Program;
+struct program_ct_BuildTextNs;
+struct program_ct_BuildApiNs;
 struct program_BuildApi;
 struct build_ct_amal_buf;
 struct build_ct_amal_item;
@@ -527,7 +529,7 @@ int ct_build_cc_compose(struct build_CcOptions *, char * *, int *);
 int ct_build_cc_compose(struct build_CcOptions * o, char * * cmd, int * cap) {
     int i;
     int rc;
-    if (ct_program_prog_text_init(cmd, cap, MAX_CMD) != 0)     {
+    if (ct_program_ct_BuildTextNs_prog_text_init(cmd, cap, MAX_CMD) != 0)     {
         return 1;
     }
     if (ct_build_ct_cmd_token(cmd, cap, o->cc) != 0)     {
