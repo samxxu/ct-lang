@@ -856,6 +856,13 @@ section_ref3c() {
     # red/green pair; the last unit also checks 758 -> 608.
     run "O7.5 emit/build unit shape" \
         python3 test/ref1/check_o75_emit.py
+    # O7.6 (diag/symbols/source closeout): `Symbols` is methodized per
+    # D-045/D-064 (9 accessors + `new`, 14 inline, 6 private `ct_SymRows`),
+    # Diag's Pos entries land on <=12 static namespaces, and the source
+    # helpers land on static namespaces.  `LANDED` grows one unit per
+    # red/green pair; the last unit also checks 608 -> 474.
+    run "O7.6 diag/symbols/source unit shape" \
+        python3 test/ref1/check_o76_units.py
 }
 
 section_r6revdep() {
