@@ -56,6 +56,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -1397,7 +1399,7 @@ const char * ct_semantics_ct_TypeInferIface_tc_inst_method_ret_text(struct seman
             if (((!tp[ti].tparam[j]) || (!ins[inst].ctype[j])))             {
                 continue;
             }
-            ret = ct_symbols_ct_generic_subst_text(ret, tp[ti].tparam[j], ins[inst].ctype[j]);
+            ret = ct_symbols_ct_TypeTextNs_generic_subst_text(ret, tp[ti].tparam[j], ins[inst].ctype[j]);
             if ((!ret))             {
                 return (const char *)(0);
             }

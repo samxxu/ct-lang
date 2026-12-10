@@ -37,6 +37,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -659,7 +661,7 @@ static __attribute__((unused)) int ct_mem2_receiver_is_container(struct ast_Aren
         return 0;
     }
     struct symbols_Scope * w11_scope_94 = ct_symbols_sym_scope(sym);
-    return ct_symbols_ct_is_container_type(w11_scope_94->__symbols_scopecoreops_vptr->var_at(w11_scope_94, vi)->type);
+    return ct_symbols_ct_TypeTextNs_is_container(w11_scope_94->__symbols_scopecoreops_vptr->var_at(w11_scope_94, vi)->type);
 }
 /* selfhost/ct-ast/grammar/Mem2Writes.h.ct:207 */
 static __attribute__((unused)) void ct_mem2_mark_direct(struct ast_Arena * ar, int pnode, int line) {

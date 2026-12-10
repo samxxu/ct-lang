@@ -135,6 +135,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -1235,7 +1237,7 @@ static int ct_grammar_ct_ExprConvert_grammar_ExprConvertOps_bind_conv_explicit_t
         if (((((oti >= 0) && otp) && otp[oti].shadow) && otp[oti].cbase))         {
             obase = otp[oti].cbase;
         }
-        enc = ct_symbols_ct_inst_encode_text(obase, 1, aa);
+        enc = ct_symbols_ct_TypeInstNs_inst_encode_text(obase, 1, aa);
         if ((!enc))         {
             return ct_diag_ct_DiagBanner_sem_error(srcpos, "the strict conversion target is too long", ct_grammar_ct_PsUtilNs_path());
         }
@@ -1294,7 +1296,7 @@ static int ct_grammar_ct_ExprConvert_grammar_ExprConvertOps_argtemp_adt_owns(voi
         for (f = 0; f < adts[ai].variants[v].nfields; f++)         {
             const char * ft = adts[ai].variants[v].fields[f].type;
             int dep;
-            if (ct_symbols_ct_is_string_value_type(ft))             {
+            if (ct_symbols_ct_TypeTextNs_is_string_value(ft))             {
                 return 1;
             }
             if ((ft && ((((strstr(ft, "Vec_") || strstr(ft, "Map_")) || strstr(ft, "Option_")) || strstr(ft, "Result_")) || strstr(ft, "Box_"))))             {
@@ -1318,7 +1320,7 @@ static int ct_grammar_ct_ExprConvert_grammar_ExprConvertOps_argtemp_formal_owns(
     if ((((!ft) || (!ft[0])) || strchr(ft, '*')))     {
         return 0;
     }
-    if (ct_symbols_ct_is_string_value_type(ft))     {
+    if (ct_symbols_ct_TypeTextNs_is_string_value(ft))     {
         return 1;
     }
     struct symbols_AdtTable * w11_adt_72 = ct_symbols_sym_adt(h_expr->wire.sym);
@@ -1396,7 +1398,7 @@ static const char * ct_grammar_ct_ExprConvert_grammar_ExprConvertOps_argtemp_c_t
     int n;
     (void)(h_expr);
     struct symbols_Adt * adts;
-    k = ct_symbols_ct_is_string_value_type(ft);
+    k = ct_symbols_ct_TypeTextNs_is_string_value(ft);
     if (k == 1)     {
         return ct_source_ct_InternNs_intern("struct String");
     }
@@ -1600,7 +1602,7 @@ static int ct_grammar_ct_ExprConvert_grammar_ExprConvertOps_bind_outconv_rewrite
                 return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "out of memory");
             }
             struct symbols_AliasTable * w11_aliases_74 = ct_symbols_sym_aliases(h_expr->wire.sym)->table;
-            if ((((((((((strcmp(ak, fk) != 0) && (!(ct_grammar_ParseSupport_ps_iface_ref_type_text(h_expr->wire.sup, ft, (&itr), (&ip)) && (w11_aliases_74->__symbols_traitops_vptr->find_trait(w11_aliases_74, itr) >= 0)))) && (!ct_symbols_ct_is_string_value_type(at))) && (!ct_symbols_ct_is_string_value_type(ft))) && (!ct_symbols_ct_is_container_type(at))) && (!ct_symbols_ct_is_container_type(ft))) && (strstr(at, "Box_") == 0)) && (strstr(ft, "Box_") == 0)) && (ct_grammar_Expr_bind_conv_any(h_expr, at, "as") || (ct_grammar_Expr_bind_conv_struct_like(h_expr, at) && ct_grammar_Expr_bind_conv_struct_like(h_expr, ft)))))             {
+            if ((((((((((strcmp(ak, fk) != 0) && (!(ct_grammar_ParseSupport_ps_iface_ref_type_text(h_expr->wire.sup, ft, (&itr), (&ip)) && (w11_aliases_74->__symbols_traitops_vptr->find_trait(w11_aliases_74, itr) >= 0)))) && (!ct_symbols_ct_TypeTextNs_is_string_value(at))) && (!ct_symbols_ct_TypeTextNs_is_string_value(ft))) && (!ct_symbols_ct_TypeTextNs_is_container(at))) && (!ct_symbols_ct_TypeTextNs_is_container(ft))) && (strstr(at, "Box_") == 0)) && (strstr(ft, "Box_") == 0)) && (ct_grammar_Expr_bind_conv_any(h_expr, at, "as") || (ct_grammar_Expr_bind_conv_struct_like(h_expr, at) && ct_grammar_Expr_bind_conv_struct_like(h_expr, ft)))))             {
                 do_conv = 1;
             }
         }
@@ -2378,7 +2380,7 @@ static int ct_grammar_ct_ExprScan_grammar_ExprScanOps_r2_charptr_candidate(void 
         if (((!hm[mi].is_static) || (!hm[mi].type_host)))         {
             continue;
         }
-        tk = ct_symbols_type_key_text_low(hm[mi].host_type);
+        tk = ct_symbols_ct_TypeInstNs_type_key_low(hm[mi].host_type);
         if ((!tk))         {
             continue;
         }
@@ -2447,7 +2449,7 @@ static int ct_grammar_ct_ExprScan_grammar_ExprScanOps_member_recv_check(void *se
         return 0;
     }
     struct symbols_AliasTable * w11_aliases_69 = ct_symbols_sym_aliases(h_expr->wire.sym)->table;
-    if (((((!ct_symbols_ct_is_container_type(frty)) && (strcmp(fname, "self") != 0)) && ct_grammar_ParseSupport_ps_iface_ref_type_text(h_expr->wire.sup, frty, (&ifn), (&ifp))) && (w11_aliases_69->__symbols_traitops_vptr->find_trait(w11_aliases_69, ifn) >= 0)))     {
+    if (((((!ct_symbols_ct_TypeTextNs_is_container(frty)) && (strcmp(fname, "self") != 0)) && ct_grammar_ParseSupport_ps_iface_ref_type_text(h_expr->wire.sup, frty, (&ifn), (&ifp))) && (w11_aliases_69->__symbols_traitops_vptr->find_trait(w11_aliases_69, ifn) >= 0)))     {
         return ct_diag_ct_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("'.' cannot access field '%s': '%s' is an interface value; ""it has methods, not fields", fname, ifn), ct_grammar_ct_PsUtilNs_path());
     }
     {
@@ -3460,7 +3462,7 @@ static int ct_grammar_ct_ExprAtom_grammar_ExprAtomNameOps_pp_qual_recv(void *sel
     {
         int mi;
         int bi;
-        const char * rk3 = ct_symbols_type_key_text_low(rtype);
+        const char * rk3 = ct_symbols_ct_TypeInstNs_type_key_low(rtype);
         for (mi = 0; (rk3 && (mi < (*h_expr->tables.nmaps))); mi++)         {
             struct program_MapTable * hm3 = (&(*h_expr->tables.maps)[mi]);
             const char * hk3;
@@ -3473,7 +3475,7 @@ static int ct_grammar_ct_ExprAtom_grammar_ExprAtomNameOps_pp_qual_recv(void *sel
             if (strcmp(hm3->trait, nbuf) != 0)             {
                 continue;
             }
-            hk3 = ct_symbols_type_key_text_low(hm3->host_type);
+            hk3 = ct_symbols_ct_TypeInstNs_type_key_low(hm3->host_type);
             if (((!hk3) || (strcmp(hk3, rk3) != 0)))             {
                 continue;
             }
@@ -5212,7 +5214,7 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprCallOps_pf_member_call(void *se
                         }
                         continue;
                     }
-                    if ((!ct_symbols_ct_is_container_type(rtype)))                     {
+                    if ((!ct_symbols_ct_TypeTextNs_is_container(rtype)))                     {
                         return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(mline, mcol), "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly", ct_grammar_ct_PsUtilNs_path());
                     }
                 }
@@ -5406,7 +5408,7 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprMemberOps_pf_call_inherent(void
             return (-1);
         }
     }
-    if ((ct_symbols_ct_is_container_type(ibase) && (((strcmp(fname, "push") == 0) || (strcmp(fname, "set") == 0)) || (strcmp(fname, "put") == 0))))     {
+    if ((ct_symbols_ct_TypeTextNs_is_container(ibase) && (((strcmp(fname, "push") == 0) || (strcmp(fname, "set") == 0)) || (strcmp(fname, "put") == 0))))     {
         int ai;
         int vi;
         for (ai = args; ai > 0; ai = (*ct_ast_Arena_node(h_expr->wire.arena, ai)).next)         {
@@ -5583,7 +5585,7 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprMemberOps_pf_call_static(void *
             int hb = 0;
             hm = (*h_expr->tables.maps);
             hn = (*h_expr->tables.nmaps);
-            rk = ct_symbols_type_key_text_low(rt2);
+            rk = ct_symbols_ct_TypeInstNs_type_key_low(rt2);
             if ((!rk))             {
                 return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "out of memory");
             }
@@ -5594,7 +5596,7 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprMemberOps_pf_call_static(void *
                 if ((((!hm[mi2].is_static) || (!hm[mi2].type_host)) || (!hm[mi2].is_builtin)))                 {
                     continue;
                 }
-                tk = ct_symbols_type_key_text_low(hm[mi2].host_type);
+                tk = ct_symbols_ct_TypeInstNs_type_key_low(hm[mi2].host_type);
                 if ((!tk))                 {
                     return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "out of memory");
                 }
@@ -5618,7 +5620,7 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprMemberOps_pf_call_static(void *
                 if (((!hm[mi2].is_static) || (!hm[mi2].type_host)))                 {
                     continue;
                 }
-                tk = ct_symbols_type_key_text_low(hm[mi2].host_type);
+                tk = ct_symbols_ct_TypeInstNs_type_key_low(hm[mi2].host_type);
                 if ((!tk))                 {
                     return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "out of memory");
                 }
@@ -6674,7 +6676,7 @@ static int ct_grammar_Expr_grammar_ExprParseOps_parse_expr_inner(void *self) {
             int vi = w11_ctx_224->__symbols_declops_vptr->find_var(w11_ctx_224, (*ct_ast_Arena_node(_self->wire.arena, left)).text2);
             int vj = w11_ctx_224->__symbols_declops_vptr->find_var(w11_ctx_224, (*ct_ast_Arena_node(_self->wire.arena, right)).text2);
             struct symbols_Scope * w11_scope_226 = ct_symbols_sym_scope(_self->wire.sym);
-            if ((((((vi >= 0) && (vj >= 0)) && (!w11_scope_226->__symbols_scopecoreops_vptr->var_at(w11_scope_226, vj)->cview)) && ct_symbols_ct_is_container_type(w11_scope_226->__symbols_scopecoreops_vptr->var_at(w11_scope_226, vi)->type)) && (strcmp(w11_scope_226->__symbols_scopecoreops_vptr->var_at(w11_scope_226, vi)->type, w11_scope_226->__symbols_scopecoreops_vptr->var_at(w11_scope_226, vj)->type) == 0)))             {
+            if ((((((vi >= 0) && (vj >= 0)) && (!w11_scope_226->__symbols_scopecoreops_vptr->var_at(w11_scope_226, vj)->cview)) && ct_symbols_ct_TypeTextNs_is_container(w11_scope_226->__symbols_scopecoreops_vptr->var_at(w11_scope_226, vi)->type)) && (strcmp(w11_scope_226->__symbols_scopecoreops_vptr->var_at(w11_scope_226, vi)->type, w11_scope_226->__symbols_scopecoreops_vptr->var_at(w11_scope_226, vj)->type) == 0)))             {
                 return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(aline, acol), "a container is moved, not copied; use retain() or a function result", ct_grammar_ct_PsUtilNs_path());
             }
         }
@@ -8183,7 +8185,7 @@ static __attribute__((unused)) const char * ct_tmpl_type_key(const char * t) {
             p += 6;
         }
     }
-    return ct_symbols_type_key_text_low(p);
+    return ct_symbols_ct_TypeInstNs_type_key_low(p);
 }
 /* selfhost/ct-ast/grammar/Expr.h.ct:913 */
 static __attribute__((unused)) int ct_strview_type_is(const char * t, const char * want) {

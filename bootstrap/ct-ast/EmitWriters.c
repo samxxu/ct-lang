@@ -154,6 +154,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -2133,7 +2135,7 @@ static int ct_emit_ct_EmitInit_emit_EmitInitOps_sb_rewrite_init(void *self, cons
         if (w11_adt_421->__symbols_structops_vptr->struct_field_at(w11_adt_421, si, fi)->dims[0])         {
             continue;
         }
-        kind = ct_symbols_ct_is_string_value_type(w11_adt_421->__symbols_structops_vptr->struct_field_at(w11_adt_421, si, fi)->type);
+        kind = ct_symbols_ct_TypeTextNs_is_string_value(w11_adt_421->__symbols_structops_vptr->struct_field_at(w11_adt_421, si, fi)->type);
         if ((!kind))         {
             continue;
         }
@@ -2190,7 +2192,7 @@ static int ct_emit_ct_EmitInit_emit_EmitInitOps_sb_rewrite_init(void *self, cons
             }
         }
         struct symbols_AdtTable * w11_adt_423 = ct_symbols_sym_adt(ct_host->env.sym);
-        kind = (w11_adt_423->__symbols_structops_vptr->struct_field_at(w11_adt_423, si, fi)->dims[0] ? 0 : ct_symbols_ct_is_string_value_type(w11_adt_423->__symbols_structops_vptr->struct_field_at(w11_adt_423, si, fi)->type));
+        kind = (w11_adt_423->__symbols_structops_vptr->struct_field_at(w11_adt_423, si, fi)->dims[0] ? 0 : ct_symbols_ct_TypeTextNs_is_string_value(w11_adt_423->__symbols_structops_vptr->struct_field_at(w11_adt_423, si, fi)->type));
         if (litmode[i])         {
             fputs("ct_str_alloc(", ct_host->env.out);
             fwrite((t + fs), 1, (size_t)((e0 - fs)), ct_host->env.out);
@@ -4199,7 +4201,7 @@ static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_decl_field(void *s
             }
         }
         else         {
-            if (((ct_symbols_ct_is_string_value_type((*ct_ast_Arena_node(ct_host->env.arena, n)).text) && (!(*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0])) && ((*ct_ast_Arena_node(ct_host->env.arena, n)).aux != 1)))             {
+            if (((ct_symbols_ct_TypeTextNs_is_string_value((*ct_ast_Arena_node(ct_host->env.arena, n)).text) && (!(*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0])) && ((*ct_ast_Arena_node(ct_host->env.arena, n)).aux != 1)))             {
                 fputs(" = { 0 }", ct_host->env.out);
             }
             else             {
@@ -6747,7 +6749,7 @@ static int ct_emit_ct_EmitFunc_emit_EmitFuncOps_em_node_ret(void *self, int n, i
     }
     if (((srk && ((*ct_ast_Arena_node(ct_host->env.arena, n)).a >= 0)) && ((*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).kind == N_VAR)))     {
         const char * et = ct_semantics_ct_OwnRec_sb_expr_type_text(ct_emit_own_host(), (*ct_ast_Arena_node(ct_host->env.arena, n)).a);
-        if ((((et && ct_emit_ct_EmitTextNs_view_ret(et)) && (!strchr(et, '*'))) && (ct_symbols_ct_is_string_value_type(et) == 0)))         {
+        if ((((et && ct_emit_ct_EmitTextNs_view_ret(et)) && (!strchr(et, '*'))) && (ct_symbols_ct_TypeTextNs_is_string_value(et) == 0)))         {
             return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "cannot return a borrowed view as an owning string; call to_string()");
         }
     }

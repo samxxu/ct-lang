@@ -904,7 +904,7 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
                     return -1;
                 continue;
             }
-            if (!symbols::ct_is_container_type(ibase))
+            if (!symbols::ct_TypeTextNs::is_container(ibase))
                 return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(grammar::chk_pos_line(&self->e->slices.static_type->pos), grammar::chk_pos_col(&self->e->slices.static_type->pos)),
                     "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
                     ct_PsUtilNs::path());
@@ -913,8 +913,8 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
     }
     bnt = im[found].ntparams;
     if (bnt > 0) {
-        bn = symbols::ct_rows_reserve(bn, bcap, bnt, &bcap);
-        bv = symbols::ct_rows_reserve(bv, bvcap, bnt, &bvcap);
+        bn = symbols::ct_TypeInstNs::rows_reserve(bn, bcap, bnt, &bcap);
+        bv = symbols::ct_TypeInstNs::rows_reserve(bv, bvcap, bnt, &bvcap);
         if (!bn || bcap < bnt || !bv || bvcap < bnt) return 0;
     }
     if (symbols::sym_adt(self->e->wire.sym)->regs->impl.ct_method_bind(found, inst, bn, bv, bnt) < 0)

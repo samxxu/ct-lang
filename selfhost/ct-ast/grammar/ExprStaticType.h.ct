@@ -1285,8 +1285,8 @@ impl ExprStaticTypeFnptrOps for ct_ExprStaticType {
                 source::ct_internf(
                     "function pointer arity mismatch: expected '%s', got '%s'",
                     formal, actual), ct_PsUtilNs::path());
-        fk = symbols::type_key_text_low(fret);
-        ak = symbols::type_key_text_low(aret);
+        fk = symbols::ct_TypeInstNs::type_key_low(fret);
+        ak = symbols::ct_TypeInstNs::type_key_low(aret);
         if (!fk || !ak) return 0;
         if (strcmp(fk, ak) != 0)
             return diag::ct_DiagBanner::sem_error(srcpos,

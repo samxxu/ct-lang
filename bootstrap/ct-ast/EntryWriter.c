@@ -115,6 +115,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -1297,7 +1299,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_adt_own_kind(void *self, co
     if ((strchr(type, '*') || strchr(type, '[')))     {
         return 0;
     }
-    if (ct_symbols_ct_is_string_value_type(type))     {
+    if (ct_symbols_ct_TypeTextNs_is_string_value(type))     {
         return 1;
     }
     base = ct_emit_ct_EntryText_base_type_text(ct_emit_ct_EntryText_norm_type_text(_self->sym, type));
@@ -1351,7 +1353,7 @@ static const char * ct_emit_EntryWriter_emit_EntryLayerOps_ct_spell_life_prefix(
     if ((((!type) || (!type[0])) || strchr(type, '*')))     {
         return 0;
     }
-    k = ct_symbols_ct_is_string_value_type(type);
+    k = ct_symbols_ct_TypeTextNs_is_string_value(type);
     if (k)     {
         return ((k == 2) ? "U16String" : "String");
     }
@@ -1763,7 +1765,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_plan_hdr_insts(void *self, 
         }
     }
     if (((strcmp(ins[ii].tmpl, "Map") == 0) && (ins[ii].nargs > 1)))     {
-        const char * enc = ct_symbols_ct_inst_encode_text("MapEntry", ins[ii].nargs, ins[ii].carg);
+        const char * enc = ct_symbols_ct_TypeInstNs_inst_encode_text("MapEntry", ins[ii].nargs, ins[ii].carg);
         int mi = (-1);
         if (enc)         {
             struct symbols_AdtTable * _ct_tmp345 = ct_symbols_sym_adt(_self->sym);

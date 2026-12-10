@@ -119,6 +119,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -805,8 +807,8 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type(voi
     pline = 0;
     pcol = 1;
     for (; ; )     {
-        carg = ct_symbols_ct_rows_reserve(carg, ccap, (nargs + 1), (&ccap));
-        ctype = ct_symbols_ct_rows_reserve(ctype, tccap, (nargs + 1), (&tccap));
+        carg = ct_symbols_ct_TypeInstNs_rows_reserve(carg, ccap, (nargs + 1), (&ccap));
+        ctype = ct_symbols_ct_TypeInstNs_rows_reserve(ctype, tccap, (nargs + 1), (&tccap));
         if (((((!carg) || (ccap < (nargs + 1))) || (!ctype)) || (tccap < (nargs + 1))))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "a generic struct has too many type arguments");
         }
@@ -837,20 +839,20 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type(voi
         if ((((((((!abuf[0]) || (strcmp(abuf, "void") == 0)) || strchr(abuf, '[')) || strchr(abuf, '(')) || strchr(abuf, ')')) || (strncmp(abuf, "const ", 6) == 0)) || (strncmp(abuf, "volatile ", 9) == 0)))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, ct_source_ct_internf("type argument '%s' cannot instantiate a generic struct", abuf));
         }
-        if (ct_symbols_ct_row_set(ctype, nargs, abuf) != 0)         {
+        if (ct_symbols_ct_TypeInstNs_row_set(ctype, nargs, abuf) != 0)         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
         if ((ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->inst_canon && ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->inst_canon[0]))         {
-            if (ct_symbols_ct_row_set(carg, nargs, abuf) != 0)             {
+            if (ct_symbols_ct_TypeInstNs_row_set(carg, nargs, abuf) != 0)             {
                 return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
             }
         }
         else         {
-            const char * cn = ct_symbols_ct_type_canon_text(abuf);
+            const char * cn = ct_symbols_ct_TypeTextNs_type_canon_text(abuf);
             if ((!cn))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
             }
-            if (ct_symbols_ct_row_set(carg, nargs, cn) != 0)             {
+            if (ct_symbols_ct_TypeInstNs_row_set(carg, nargs, cn) != 0)             {
                 return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
             }
         }
@@ -901,7 +903,7 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type(voi
     if (((((((strcmp(tname, "Map") == 0) && (nargs >= 1)) && (strcmp(carg[0], "int") != 0)) && (strcmp(carg[0], "long") != 0)) && (strcmp(carg[0], "char*") != 0)) && (strcmp(carg[0], "struct String") != 0)))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, ct_source_ct_internf("Map does not support key type '%s' (key types: int, long, char *, String)", carg[0]));
     }
-    enc = ct_symbols_ct_inst_encode_text(((tp[ti2].shadow && tp[ti2].cbase) ? tp[ti2].cbase : tname), nargs, carg);
+    enc = ct_symbols_ct_TypeInstNs_inst_encode_text(((tp[ti2].shadow && tp[ti2].cbase) ? tp[ti2].cbase : tname), nargs, carg);
     if ((!enc))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }

@@ -31,6 +31,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -492,27 +494,25 @@ struct cli_Driver;
 struct symbols_SymbolsTypeText {
     int unused;
 };
-void ct_symbols_adt_strip_type(const char *, char *, int);
-const char * ct_symbols_adt_strip_type_text(const char *);
-int ct_symbols_ct_generic_subst(const char *, const char *, const char *, char *, int);
-char * * ct_symbols_ct_rows_reserve(char * *, int, int, int *);
-const char * * ct_symbols_ct_text_rows_reserve(const char * *, int, int, int *);
-int ct_symbols_ct_inst_arg_count(const char *);
-int ct_symbols_ct_inst_encode(const char *, int, char * *, char *, int);
-const char * ct_symbols_ct_inst_encode_text(const char *, int, char * *);
-int ct_symbols_ct_inst_split(const char *, const char * *, int *, char * *, int, const char * *);
-int ct_symbols_ct_is_container_type(const char *);
-int ct_symbols_ct_is_string_value_type(const char *);
-int ct_symbols_ct_type_canon(const char *, char *, int);
-const char * ct_symbols_ct_type_canon_text(const char *);
-const char * ct_symbols_ct_generic_subst_text(const char *, const char *, const char *);
-int ct_symbols_ct_row_set(char * *, int, const char *);
-int ct_symbols_generic_tag_prefix(const char *, const char *);
-int ct_symbols_generic_word_char(int);
-const char * ct_symbols_impl_arg_canon_text(const char *);
-int ct_symbols_impl_pat_split(const char *, const char * *, char * *, int, int *);
-int ct_symbols_inst_enc_one(const char *, char *, int);
-void ct_symbols_meth_host_key(const char *, char *, int);
-const char * ct_symbols_type_key_text_low(const char *);
+struct symbols_ct_TypeTextNs {
+};
+struct symbols_ct_TypeInstNs {
+};
+const char * ct_symbols_ct_TypeTextNs_adt_strip_text(const char * in);
+const char * ct_symbols_ct_TypeTextNs_generic_subst_text(const char * in, const char * word, const char * repl);
+int ct_symbols_ct_TypeTextNs_type_canon(const char * in, char * out, int cap);
+const char * ct_symbols_ct_TypeTextNs_type_canon_text(const char * in);
+int ct_symbols_ct_TypeTextNs_is_container(const char * type);
+int ct_symbols_ct_TypeTextNs_is_string_value(const char * type);
+const char * ct_symbols_ct_TypeTextNs_impl_arg_canon(const char * arg);
+void ct_symbols_ct_TypeTextNs_meth_host_key(const char * host, char * out, int cap);
+char * * ct_symbols_ct_TypeInstNs_rows_reserve(char * * rows, int have, int need, int * got);
+const char * * ct_symbols_ct_TypeInstNs_text_rows_reserve(const char * * rows, int have, int need, int * got);
+int ct_symbols_ct_TypeInstNs_inst_arg_count(const char * in);
+const char * ct_symbols_ct_TypeInstNs_inst_encode_text(const char * tmpl, int nargs, char * * args);
+int ct_symbols_ct_TypeInstNs_row_set(char * * rows, int i, const char * s);
+int ct_symbols_ct_TypeInstNs_inst_split(const char * in, const char * * name, int * nargs, char * * args, int argcap, const char * * tail);
+int ct_symbols_ct_TypeInstNs_impl_pat_split(const char * pat, const char * * name, char * * args, int argcap, int * na);
+const char * ct_symbols_ct_TypeInstNs_type_key_low(const char * in);
 
 #endif

@@ -936,7 +936,7 @@ impl EntryLayerOps for EntryWriter {
 
         if (!type || !type[0] || depth > 16) return 0;
         if (strchr(type, '*') || strchr(type, '[')) return 0;
-        if (symbols::ct_is_string_value_type(type)) return 1;
+        if (symbols::ct_TypeTextNs::is_string_value(type)) return 1;
         base = ct_EntryText::base_type_text(ct_EntryText::norm_type_text(self->sym, type));
         if (base && (strncmp(base, "Vec_", 4) == 0
                      || strncmp(base, "Map_", 4) == 0)) return 1;
@@ -973,7 +973,7 @@ impl EntryLayerOps for EntryWriter {
         struct Adt *adts;
 
         if (!type || !type[0] || strchr(type, '*')) return 0;
-        k = symbols::ct_is_string_value_type(type);
+        k = symbols::ct_TypeTextNs::is_string_value(type);
         if (k) return k == 2 ? "U16String" : "String";
         base = ct_EntryText::base_type_text(ct_EntryText::norm_type_text(self->sym, type));
         if (base && (strncmp(base, "Vec_", 4) == 0
@@ -1295,7 +1295,7 @@ impl EntryShellOps for EntryWriter {
         /* Map's own argument layout is `MapEntry`; the issue fixes entry before
            map even though the Map struct itself only holds the buffer handle. */
         if (strcmp(ins[ii].tmpl, "Map") == 0 && ins[ii].nargs > 1) {
-            const char *enc = symbols::ct_inst_encode_text(
+            const char *enc = symbols::ct_TypeInstNs::inst_encode_text(
                                   "MapEntry", ins[ii].nargs, ins[ii].carg);
             int mi = -1;
             if (enc)

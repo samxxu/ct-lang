@@ -70,6 +70,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -2299,7 +2301,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                 if (((stars > 0) && w11_adt_550->__symbols_structops_vptr->struct_field_at(w11_adt_550, si, fi)->dims[0]))                 {
                     continue;
                 }
-                if ((((stars == 0) && (!w11_adt_550->__symbols_structops_vptr->struct_field_at(w11_adt_550, si, fi)->dims[0])) && ct_symbols_ct_is_container_type(ft)))                 {
+                if ((((stars == 0) && (!w11_adt_550->__symbols_structops_vptr->struct_field_at(w11_adt_550, si, fi)->dims[0])) && ct_symbols_ct_TypeTextNs_is_container(ft)))                 {
                     const char * cn = ((strncmp(ft, "struct ", 7) == 0) ? (ft + 7) : ft);
                     bl = strlen(cn);
                     while (((bl > 0) && ((cn[(bl - 1)] == ' ') || (cn[(bl - 1)] == '\t'))))                     {

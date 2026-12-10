@@ -27,6 +27,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -500,7 +502,7 @@ static struct semantics_TypeCheck semantics_g_type;
 
 /* selfhost/ct-ast/semantics/TypeCheck.h.ct:65 */
 const char * ct_semantics_type_key_text(const char * in) {
-    return ct_symbols_type_key_text_low(in);
+    return ct_symbols_ct_TypeInstNs_type_key_low(in);
 }
 /* selfhost/ct-ast/semantics/TypeCheck.h.ct:71 */
 int ct_semantics_tc_new_node(struct semantics_TypeCheck * self, int kind) {

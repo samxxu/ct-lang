@@ -605,7 +605,7 @@ impl StmtAggOps for ct_StmtAgg {
             if (strchr(ft, '[') || strstr(ft, "Vec_") || strstr(ft, "Map_")
                 || strchr(ft, '*') || strchr(ft, '('))
                 return -1;
-            if (symbols::ct_is_string_value_type(ft)) continue;
+            if (symbols::ct_TypeTextNs::is_string_value(ft)) continue;
             if (strcmp(ft, "Str") == 0 || strcmp(ft, "U16Str") == 0) return -1;
             /* an interface slot needs the vptr helper, and a struct-typed field is
                a value copy with its own ownership rules; both stay on the legacy
@@ -1188,7 +1188,7 @@ impl StmtOwnOps for ct_StmtOwn {
         if (si < 0) return 0;
         for (fi = 0; fi < w11_adt_53->struct_at(si)->nfields; fi++)
             if (!w11_adt_53->struct_field_at(si, fi)->dims[0]
-                && symbols::ct_is_string_value_type(w11_adt_53->struct_field_at(si, fi)->type))
+                && symbols::ct_TypeTextNs::is_string_value(w11_adt_53->struct_field_at(si, fi)->type))
                 return 1;
         return 0;
     }
@@ -1501,7 +1501,7 @@ impl StmtAssignOps for ct_StmtAssign {
                    copy; a function result (or `retain()`) is a move. */
                 if ((*h_e->wire.arena->node(n)).a >= 0
                     && (*h_e->wire.arena->node(n)).text3[0] == 0
-                    && symbols::ct_is_container_type(typebuf)
+                    && symbols::ct_TypeTextNs::is_container(typebuf)
                     && (*h_e->wire.arena->node((*h_e->wire.arena->node(n)).a)).kind == N_VAR) {
                     struct ParseCtx *w11_ctx_132 = symbols::sym_ctx(h_e->wire.sym);
                     int vi = w11_ctx_132->find_var((*h_e->wire.arena->node((*h_e->wire.arena->node(n)).a)).text2);
@@ -1516,8 +1516,8 @@ impl StmtAssignOps for ct_StmtAssign {
                    that provenance, so its later `release` is refused. An owning
                    initialiser (`from`, `{}`, `retain`, `pop`, a call result) leaves
                    the bit clear. */
-                if (symbols::ct_is_container_type(typebuf)
-                    || symbols::ct_is_string_value_type(typebuf)) {
+                if (symbols::ct_TypeTextNs::is_container(typebuf)
+                    || symbols::ct_TypeTextNs::is_string_value(typebuf)) {
                     struct ParseCtx *w11_ctx_134 = symbols::sym_ctx(h_e->wire.sym);
                     int vi = w11_ctx_134->find_var(name);
                     if (vi >= 0) {
@@ -1531,7 +1531,7 @@ impl StmtAssignOps for ct_StmtAssign {
                            bit instead of re-deriving the provenance after the
                            parse-time scope is gone. */
                         if (w11_scope_135->var_at(vi)->cview
-                            && symbols::ct_is_container_type(typebuf))
+                            && symbols::ct_TypeTextNs::is_container(typebuf))
                             (*h_e->wire.arena->node(n)).sflags |= 2;
                     }
                 }
@@ -1540,7 +1540,7 @@ impl StmtAssignOps for ct_StmtAssign {
                    remember the declaration and refuse at `func_end`. */
                 if (!h_e->decl.static_decl
                     && (*h_e->wire.arena->node(n)).text3[0] == 0
-                    && (symbols::ct_is_string_value_type(typebuf)
+                    && (symbols::ct_TypeTextNs::is_string_value(typebuf)
                         || self->own->stmt_owning_struct(typebuf)))
                     h_e->slices.control->f_string_local = 1;
                     struct AdtTable *w11_adt_55 = symbols::sym_adt(h_e->wire.sym);
@@ -1550,7 +1550,7 @@ impl StmtAssignOps for ct_StmtAssign {
                    an initialiser whose variables are gone by then. LANG-29 S2 / B3
                    follows the same rule for an owning ADT local (`Msg m = v.get(0)`). */
                 if ((*h_e->wire.arena->node(n)).text3[0] == 0
-                    && (symbols::ct_is_string_value_type(typebuf)
+                    && (symbols::ct_TypeTextNs::is_string_value(typebuf)
                         || w11_adt_55->adt_from_type(typebuf) >= 0)
                     && h_e->wire.ex->expr_borrow_root(
                                                          (*h_e->wire.arena->node(n)).a))
@@ -2059,8 +2059,8 @@ impl StmtAssignBodyOps for ct_StmtAssign {
                only way to hold a value). */
             if (vi >= 0) w11_scope_166->var_at(vi)->initialized = 1;
             if (vi >= 0
-                && (symbols::ct_is_container_type(w11_scope_166->var_at(vi)->type)
-                    || symbols::ct_is_string_value_type(w11_scope_166->var_at(vi)->type)))
+                && (symbols::ct_TypeTextNs::is_container(w11_scope_166->var_at(vi)->type)
+                    || symbols::ct_TypeTextNs::is_string_value(w11_scope_166->var_at(vi)->type)))
                 w11_scope_166->var_at(vi)->cview =
                     h_e->wire.ex->expr_borrow_root( rhs);
             /* Phase 31 S23b (L31-23): rebinding a view follows the source. */
@@ -2071,7 +2071,7 @@ impl StmtAssignBodyOps for ct_StmtAssign {
         /* PH-80 SH-102 (D-013 §3): the same provenance fact for a string
            handle assignment, whichever place the target names. LANG-29 S2 /
            B3 repeats it for an owning ADT target. */
-        if ((symbols::ct_is_string_value_type(tt)
+        if ((symbols::ct_TypeTextNs::is_string_value(tt)
              || w11_adt_59->adt_from_type(tt) >= 0)
             && h_e->wire.ex->expr_borrow_root( rhs))
             (*h_e->wire.arena->node(n)).sflags |= 2;
@@ -2409,7 +2409,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
         /* PH-80 SH-102 (D-013 §3): handing back a borrowed string view as
            an owning handle needs a retain; the emitter reads this bit. */
         if (e >= 0
-            && symbols::ct_is_string_value_type(symbols::sym_ctx(h_e->wire.sym)->ret_type)
+            && symbols::ct_TypeTextNs::is_string_value(symbols::sym_ctx(h_e->wire.sym)->ret_type)
             && h_e->wire.ex->expr_borrow_root( e))
             (*h_e->wire.arena->node(s)).sflags |= 2;
         if (ct_PsLeakNs::leak_active() && self->own->borrow_escape(e, rline) != 0)

@@ -258,7 +258,7 @@ impl ct_EmitTextNs {
         for (j = 0; j < tps[ti].ntparams; j++) {
             if (j >= ins[inst].nargs) break;
             if (tps[ti].tparam[j] && ins[inst].ctype[j]) {
-                cur = symbols::ct_generic_subst_text(cur, tps[ti].tparam[j],
+                cur = symbols::ct_TypeTextNs::generic_subst_text(cur, tps[ti].tparam[j],
                                                            ins[inst].ctype[j]);
                 if (!cur) return (const char *)0;
             }

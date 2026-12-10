@@ -113,6 +113,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -1893,7 +1895,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_mcall_args(stru
                     }
                     continue;
                 }
-                if ((!ct_symbols_ct_is_container_type(ibase)))                 {
+                if ((!ct_symbols_ct_TypeTextNs_is_container(ibase)))                 {
                     return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_grammar_chk_pos_line((&self->e->slices.static_type->pos)), ct_grammar_chk_pos_col((&self->e->slices.static_type->pos))), "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly", ct_grammar_ct_PsUtilNs_path());
                 }
             }
@@ -1901,8 +1903,8 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_mcall_args(stru
     }
     bnt = im[found].ntparams;
     if (bnt > 0)     {
-        bn = ct_symbols_ct_rows_reserve(bn, bcap, bnt, (&bcap));
-        bv = ct_symbols_ct_rows_reserve(bv, bvcap, bnt, (&bvcap));
+        bn = ct_symbols_ct_TypeInstNs_rows_reserve(bn, bcap, bnt, (&bcap));
+        bv = ct_symbols_ct_TypeInstNs_rows_reserve(bv, bvcap, bnt, (&bvcap));
         if (((((!bn) || (bcap < bnt)) || (!bv)) || (bvcap < bnt)))         {
             return 0;
         }

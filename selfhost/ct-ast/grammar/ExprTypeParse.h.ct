@@ -1226,8 +1226,8 @@ impl ExprTypeParse for ct_ExprTypeParse {
         pline = 0;
         pcol = 1;
         for (;;) {
-            carg = symbols::ct_rows_reserve(carg, ccap, nargs + 1, &ccap);
-            ctype = symbols::ct_rows_reserve(ctype, tccap, nargs + 1, &tccap);
+            carg = symbols::ct_TypeInstNs::rows_reserve(carg, ccap, nargs + 1, &ccap);
+            ctype = symbols::ct_TypeInstNs::rows_reserve(ctype, tccap, nargs + 1, &tccap);
             if (!carg || ccap < nargs + 1 || !ctype || tccap < nargs + 1)
                 return self->e->wire.sup->ps_fail( "a generic struct has too many type arguments");
             if (nargs == 0) {
@@ -1271,7 +1271,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
             }
             /* S1a-0 C2p-3: exact rows, not 160-byte strides, so a 2000-byte
                type argument instantiates. */
-            if (symbols::ct_row_set(ctype, nargs, abuf) != 0)
+            if (symbols::ct_TypeInstNs::row_set(ctype, nargs, abuf) != 0)
                 return self->e->wire.sup->ps_fail( "out of memory");
             if (expr_type_spelling(self->e->slices.type_parse)->inst_canon && expr_type_spelling(self->e->slices.type_parse)->inst_canon[0]) {
                 /* S20b: the argument is itself an instance (`Vec<int>` inside
@@ -1280,12 +1280,12 @@ impl ExprTypeParse for ct_ExprTypeParse {
                    encoder sees one form here and in the nested `MapEntry`
                    registration -- encoding the source spelling would spell the
                    same type two ways (`Vec_lint_r` vs `Vec__int`). */
-                if (symbols::ct_row_set(carg, nargs, abuf) != 0)
+                if (symbols::ct_TypeInstNs::row_set(carg, nargs, abuf) != 0)
                     return self->e->wire.sup->ps_fail( "out of memory");
             } else {
-                const char *cn = symbols::ct_type_canon_text(abuf);
+                const char *cn = symbols::ct_TypeTextNs::type_canon_text(abuf);
                 if (!cn) return self->e->wire.sup->ps_fail( "out of memory");
-                if (symbols::ct_row_set(carg, nargs, cn) != 0)
+                if (symbols::ct_TypeInstNs::row_set(carg, nargs, cn) != 0)
                     return self->e->wire.sup->ps_fail( "out of memory");
             }
             nargs++;
@@ -1362,7 +1362,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
         /* v1-PH-2 S6b: a shadowing template encodes its instances with the
            `__adt` base, so the built-in `Option_int` / `Result_int_char_p` and
            the user's layout never share a C tag. */
-        enc = symbols::ct_inst_encode_text(
+        enc = symbols::ct_TypeInstNs::inst_encode_text(
                   (tp[ti2].shadow && tp[ti2].cbase) ? tp[ti2].cbase : tname,
                   nargs, carg);
         if (!enc) return self->e->wire.sup->ps_fail( "out of memory");

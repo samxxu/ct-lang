@@ -119,6 +119,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -1547,8 +1549,8 @@ static __attribute__((unused)) int ct_grammar_ct_ExprStaticType_grammar_ExprStat
     if (fn != an)     {
         return ct_diag_ct_DiagBanner_sem_error(srcpos, ct_source_ct_internf("function pointer arity mismatch: expected '%s', got '%s'", formal, actual), ct_grammar_ct_PsUtilNs_path());
     }
-    fk = ct_symbols_type_key_text_low(fret);
-    ak = ct_symbols_type_key_text_low(aret);
+    fk = ct_symbols_ct_TypeInstNs_type_key_low(fret);
+    ak = ct_symbols_ct_TypeInstNs_type_key_low(aret);
     if (((!fk) || (!ak)))     {
         return 0;
     }

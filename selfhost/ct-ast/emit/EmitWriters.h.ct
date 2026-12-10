@@ -2680,7 +2680,7 @@ impl EmitInitOps for ct_EmitInit {
             ends[i] = e0;
             struct AdtTable *w11_adt_421 = symbols::sym_adt(ct_host->env.sym);
             if (w11_adt_421->struct_field_at(si, fi)->dims[0]) continue;
-            kind = symbols::ct_is_string_value_type(w11_adt_421->struct_field_at(si, fi)->type);
+            kind = symbols::ct_TypeTextNs::is_string_value(w11_adt_421->struct_field_at(si, fi)->type);
             if (!kind) continue;
             /* S1a-0 C2n-3: an item used to be skipped once it passed the 160-byte
                row (`if (e0 - fs >= MAX_TEXT) continue;`), which left a long literal
@@ -2733,7 +2733,7 @@ impl EmitInitOps for ct_EmitInit {
             }
             struct AdtTable *w11_adt_423 = symbols::sym_adt(ct_host->env.sym);
             kind = w11_adt_423->struct_field_at(si, fi)->dims[0] ? 0
-                   : symbols::ct_is_string_value_type(w11_adt_423->struct_field_at(si, fi)->type);
+                   : symbols::ct_TypeTextNs::is_string_value(w11_adt_423->struct_field_at(si, fi)->type);
             if (litmode[i]) {
                 fputs("ct_str_alloc(", ct_host->env.out);
                 fwrite(t + fs, 1, (size_t)(e0 - fs), ct_host->env.out);
@@ -4043,7 +4043,7 @@ impl EmitInlineOps for ct_EmitInline {
                         if (g_slices.expr->emit_expr( iv) != 0) return -1;
                     }
                 }
-            } else if (symbols::ct_is_string_value_type((*ct_host->env.arena->node(n)).text)
+            } else if (symbols::ct_TypeTextNs::is_string_value((*ct_host->env.arena->node(n)).text)
                        && !(*ct_host->env.arena->node(n)).text3[0]
                        && (*ct_host->env.arena->node(n)).aux != 1) {
                 /* SH-102: a bare handle is a null handle, so a scope release
@@ -6333,7 +6333,7 @@ impl EmitFuncOps for ct_EmitFunc {
             const char *et = semantics::ct_OwnRec::sb_expr_type_text(own_host(), (*ct_host->env.arena->node(n)).a);
             if (et
                 && ct_EmitTextNs::view_ret(et) && !strchr(et, '*')
-                && symbols::ct_is_string_value_type(et) == 0)
+                && symbols::ct_TypeTextNs::is_string_value(et) == 0)
                 return ct_host->fail_from(n,
                     "cannot return a borrowed view as an owning string; call to_string()");
         }

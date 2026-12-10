@@ -117,6 +117,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -700,7 +702,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
         msg = ct_source_ct_scratch_fmt("type '%s' has no subscript: cannot infer the subscript type; bind it to a local first", label);
         return ct_diag_ct_DiagBanner_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
     }
-    ak = ct_symbols_type_key_text_low(actual);
+    ak = ct_symbols_ct_TypeInstNs_type_key_low(actual);
     if ((!ak))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }
@@ -713,7 +715,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
         if (((m->nparams != want) || (!m->__symbols_methodsigops_vptr->has_params(m))))         {
             continue;
         }
-        pk = ct_symbols_type_key_text_low(m->__symbols_methodsigops_vptr->type_at(m, 0));
+        pk = ct_symbols_ct_TypeInstNs_type_key_low(m->__symbols_methodsigops_vptr->type_at(m, 0));
         if ((!pk))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
@@ -1053,7 +1055,7 @@ const char * ct_grammar_Expr_ci_subst_type(struct grammar_Expr *self, const char
                 continue;
             }
             if (ins[inst].ctype[k])             {
-                const char * nx = ct_symbols_ct_generic_subst_text(pt, im[row].tparam[j], ins[inst].ctype[k]);
+                const char * nx = ct_symbols_ct_TypeTextNs_generic_subst_text(pt, im[row].tparam[j], ins[inst].ctype[k]);
                 if (nx)                 {
                     pt = nx;
                 }
@@ -1256,7 +1258,7 @@ int ct_grammar_Expr_ci_probe(struct grammar_Expr *self, const char * bty, const 
     if (((!actual) || (!actual[0])))     {
         return CI_INFER;
     }
-    ak = ct_symbols_type_key_text_low(actual);
+    ak = ct_symbols_ct_TypeInstNs_type_key_low(actual);
     if ((!ak))     {
         return CI_INFER;
     }
@@ -1266,7 +1268,7 @@ int ct_grammar_Expr_ci_probe(struct grammar_Expr *self, const char * bty, const 
         if (((!pt) || (!pt[0])))         {
             continue;
         }
-        pk = ct_symbols_type_key_text_low(pt);
+        pk = ct_symbols_ct_TypeInstNs_type_key_low(pt);
         if (((!pk) || (strcmp(pk, ak) != 0)))         {
             continue;
         }
@@ -1349,7 +1351,7 @@ const char * ct_grammar_Expr_ci_candidates_text(struct grammar_Expr *self, const
     if ((only_matching && (idx_node >= 0)))     {
         actual = ct_grammar_chk_type_text(idx_node, (&zero));
         if ((actual && actual[0]))         {
-            ak = ct_symbols_type_key_text_low(actual);
+            ak = ct_symbols_ct_TypeInstNs_type_key_low(actual);
         }
     }
     n = ct_grammar_Expr_ci_collect(_self, bty, name, om, orow, onode, CI_MAX_CAND);
@@ -1373,7 +1375,7 @@ const char * ct_grammar_Expr_ci_candidates_text(struct grammar_Expr *self, const
             if (((!pt) || (!pt[0])))             {
                 continue;
             }
-            pk = ct_symbols_type_key_text_low(pt);
+            pk = ct_symbols_ct_TypeInstNs_type_key_low(pt);
             if (((!pk) || (strcmp(pk, ak) != 0)))             {
                 continue;
             }

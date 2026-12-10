@@ -30,6 +30,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -608,7 +610,7 @@ void ct_grammar_bind_conv_key(const char * in, char * out, int cap) {
 }
 /* selfhost/ct-ast/grammar/ExprPure.h.ct:116 */
 const char * ct_grammar_bind_conv_key_text(const char * in) {
-    const char * k = ct_symbols_type_key_text_low(in);
+    const char * k = ct_symbols_ct_TypeInstNs_type_key_low(in);
     if ((!k))     {
         return (const char *)(0);
     }

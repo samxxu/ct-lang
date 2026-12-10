@@ -48,6 +48,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -1883,7 +1885,7 @@ static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_trait_
     if ((((owner >= 0) && (_self->owner->adt.traits[ti].owner >= 0)) && (_self->owner->adt.traits[ti].owner != owner)))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "a generic trait instance must be created in its owner unit");
     }
-    enc = ct_symbols_ct_inst_encode_text(tname, nargs, args);
+    enc = ct_symbols_ct_TypeInstNs_inst_encode_text(tname, nargs, args);
     if ((!enc))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -1918,12 +1920,12 @@ static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_trait_
     _self->owner->adt.traits[ni].tmpl = ti;
     _self->owner->adt.traits[ni].ntparams = 0;
     _self->owner->adt.traits[ni].nargs = nargs;
-    _self->owner->adt.traits[ni].carg = ct_symbols_ct_rows_reserve(_self->owner->adt.traits[ni].carg, _self->owner->adt.traits[ni].cacap, nargs, (&_self->owner->adt.traits[ni].cacap));
+    _self->owner->adt.traits[ni].carg = ct_symbols_ct_TypeInstNs_rows_reserve(_self->owner->adt.traits[ni].carg, _self->owner->adt.traits[ni].cacap, nargs, (&_self->owner->adt.traits[ni].cacap));
     if ((((nargs > 0) && (!_self->owner->adt.traits[ni].carg)) || (_self->owner->adt.traits[ni].cacap < nargs)))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
     for (pi = 0; pi < nargs; pi++)     {
-        if (ct_symbols_ct_row_set(_self->owner->adt.traits[ni].carg, pi, ((args && args[pi]) ? args[pi] : "")) != 0)         {
+        if (ct_symbols_ct_TypeInstNs_row_set(_self->owner->adt.traits[ni].carg, pi, ((args && args[pi]) ? args[pi] : "")) != 0)         {
             return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
         }
     }
@@ -1952,7 +1954,7 @@ static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_trait_
         }
         for (pi = 0; pi < nargs; pi++)         {
             const char * sub = ((cargs && cargs[pi]) ? cargs[pi] : "");
-            const char * nret = ct_symbols_ct_generic_subst_text(_self->owner->adt.traits[ni].m[mi].ret, _self->owner->adt.traits[ti].tparam[pi], sub);
+            const char * nret = ct_symbols_ct_TypeTextNs_generic_subst_text(_self->owner->adt.traits[ni].m[mi].ret, _self->owner->adt.traits[ti].tparam[pi], sub);
             if ((!nret))             {
                 return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
             }
@@ -1960,7 +1962,7 @@ static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_trait_
             for (pk = 0; pk < _self->owner->adt.traits[ni].m[mi].nparams; pk++)             {
                 const char * pt = _self->owner->adt.traits[ni].m[mi].__symbols_methodsigops_vptr->type_at(&_self->owner->adt.traits[ni].m[mi], pk);
                 int ann = _self->owner->adt.traits[ni].m[mi].__symbols_methodsigops_vptr->ann_at(&_self->owner->adt.traits[ni].m[mi], pk);
-                const char * ntype = ct_symbols_ct_generic_subst_text(pt, _self->owner->adt.traits[ti].tparam[pi], sub);
+                const char * ntype = ct_symbols_ct_TypeTextNs_generic_subst_text(pt, _self->owner->adt.traits[ti].tparam[pi], sub);
                 if ((!ntype))                 {
                     return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
                 }
@@ -1984,8 +1986,8 @@ static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_trait_
                     same = 0;
                     break;
                 }
-                a = ct_symbols_type_key_text_low(_self->owner->adt.traits[ni].m[mi].__symbols_methodsigops_vptr->type_at(&_self->owner->adt.traits[ni].m[mi], mk));
-                b = ct_symbols_type_key_text_low(_self->owner->adt.traits[ni].m[mj].__symbols_methodsigops_vptr->type_at(&_self->owner->adt.traits[ni].m[mj], mk));
+                a = ct_symbols_ct_TypeInstNs_type_key_low(_self->owner->adt.traits[ni].m[mi].__symbols_methodsigops_vptr->type_at(&_self->owner->adt.traits[ni].m[mi], mk));
+                b = ct_symbols_ct_TypeInstNs_type_key_low(_self->owner->adt.traits[ni].m[mj].__symbols_methodsigops_vptr->type_at(&_self->owner->adt.traits[ni].m[mj], mk));
                 if (((!a) || (!b)))                 {
                     same = 0;
                     break;
@@ -2039,7 +2041,7 @@ static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_impl_u
     if (nargs < 1)     {
         return (-1);
     }
-    enc = ct_symbols_ct_inst_encode_text(tname, nargs, args);
+    enc = ct_symbols_ct_TypeInstNs_inst_encode_text(tname, nargs, args);
     if ((!enc))     {
         return (-1);
     }
@@ -2074,7 +2076,7 @@ static __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_a
     int i;
     int k;
     (void)(_self);
-    ct_symbols_meth_host_key(host, key, sizeof(key));
+    ct_symbols_ct_TypeTextNs_meth_host_key(host, key, sizeof(key));
     if (((!key[0]) || (!name[0])))     {
         return 0;
     }
@@ -2116,7 +2118,7 @@ static __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_m
     struct symbols_ImportAliasTable *_self = self;
     char key[160];
     int i;
-    ct_symbols_meth_host_key(host, key, sizeof(key));
+    ct_symbols_ct_TypeTextNs_meth_host_key(host, key, sizeof(key));
     for (i = 0; i < _self->owner->adt.nmeth; i++)     {
         size_t hl = strlen(_self->owner->adt.meth[i].host);
         int hit = (strcmp(_self->owner->adt.meth[i].host, key) == 0);
@@ -2138,7 +2140,7 @@ static __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_f
     int i;
     int k;
     (void)(_self);
-    ct_symbols_meth_host_key(host, key, sizeof(key));
+    ct_symbols_ct_TypeTextNs_meth_host_key(host, key, sizeof(key));
     for (i = 0; i < _self->owner->adt.nmeth; i++)     {
         size_t hl = strlen(_self->owner->adt.meth[i].host);
         int hit = (strcmp(_self->owner->adt.meth[i].host, key) == 0);
@@ -2626,7 +2628,7 @@ static __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_adt_fro
     if (((!spelling) || (!spelling[0])))     {
         return (-1);
     }
-    raw = ct_symbols_adt_strip_type_text(spelling);
+    raw = ct_symbols_ct_TypeTextNs_adt_strip_text(spelling);
     if (((!raw) || (!raw[0])))     {
         return (-1);
     }
@@ -2636,7 +2638,7 @@ static __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_adt_fro
     }
     rn = _self->owner->bares.__symbols_nameops_vptr->resolve_type_text(&_self->owner->bares, raw);
     if (((rn && rn[0]) && (strcmp(rn, raw) != 0)))     {
-        base = ct_symbols_adt_strip_type_text(rn);
+        base = ct_symbols_ct_TypeTextNs_adt_strip_text(rn);
         if (base)         {
             a = _self->owner->registries.adt.__symbols_adtops_vptr->ct_adt_find(&_self->owner->registries.adt, base);
             if (a >= 0)             {
@@ -2646,7 +2648,7 @@ static __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_adt_fro
     }
     tgt = _self->owner->types.__symbols_typeops_vptr->type_target_text(&_self->owner->types, raw);
     if (tgt)     {
-        base = ct_symbols_adt_strip_type_text(tgt);
+        base = ct_symbols_ct_TypeTextNs_adt_strip_text(tgt);
         if (base)         {
             a = _self->owner->registries.adt.__symbols_adtops_vptr->ct_adt_find(&_self->owner->registries.adt, base);
             if (a >= 0)             {
@@ -2657,7 +2659,7 @@ static __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_adt_fro
     if (((rn && rn[0]) && (strcmp(rn, raw) != 0)))     {
         tgt = _self->owner->types.__symbols_typeops_vptr->type_target_text(&_self->owner->types, rn);
         if (tgt)         {
-            base = ct_symbols_adt_strip_type_text(tgt);
+            base = ct_symbols_ct_TypeTextNs_adt_strip_text(tgt);
             if (base)             {
                 a = _self->owner->registries.adt.__symbols_adtops_vptr->ct_adt_find(&_self->owner->registries.adt, base);
                 if (a >= 0)                 {
@@ -3687,11 +3689,11 @@ static __attribute__((unused)) int ct_symbols_TmplReg_symbols_TmplOps_ct_tmpl_ad
         return (-1);
     }
     t[n].ntparams = ntprm;
-    t[n].tparam = ct_symbols_ct_rows_reserve(t[n].tparam, t[n].tcap, ntprm, (&t[n].tcap));
+    t[n].tparam = ct_symbols_ct_TypeInstNs_rows_reserve(t[n].tparam, t[n].tcap, ntprm, (&t[n].tcap));
     if (((ntprm > 0) && ((!t[n].tparam) || (t[n].tcap < ntprm))))     {
         return (-1);
     }
-    t[n].bound = ct_symbols_ct_rows_reserve(t[n].bound, t[n].bcap, ntprm, (&t[n].bcap));
+    t[n].bound = ct_symbols_ct_TypeInstNs_rows_reserve(t[n].bound, t[n].bcap, ntprm, (&t[n].bcap));
     if (((ntprm > 0) && ((!t[n].bound) || (t[n].bcap < ntprm))))     {
         return (-1);
     }
@@ -3840,19 +3842,19 @@ static __attribute__((unused)) int ct_symbols_InstReg_symbols_InstOps_ct_inst_ad
     }
     t[n].tmpl_row = row;
     t[n].nargs = nargs;
-    t[n].carg = ct_symbols_ct_rows_reserve(t[n].carg, t[n].acap, nargs, (&t[n].acap));
+    t[n].carg = ct_symbols_ct_TypeInstNs_rows_reserve(t[n].carg, t[n].acap, nargs, (&t[n].acap));
     if (((nargs > 0) && ((!t[n].carg) || (t[n].acap < nargs))))     {
         return (-1);
     }
-    t[n].ctype = ct_symbols_ct_rows_reserve(t[n].ctype, t[n].ccap, nargs, (&t[n].ccap));
+    t[n].ctype = ct_symbols_ct_TypeInstNs_rows_reserve(t[n].ctype, t[n].ccap, nargs, (&t[n].ccap));
     if (((nargs > 0) && ((!t[n].ctype) || (t[n].ccap < nargs))))     {
         return (-1);
     }
     for (k = 0; k < nargs; k++)     {
-        if (ct_symbols_ct_row_set(t[n].carg, k, ((args && args[k]) ? args[k] : "")) != 0)         {
+        if (ct_symbols_ct_TypeInstNs_row_set(t[n].carg, k, ((args && args[k]) ? args[k] : "")) != 0)         {
             return (-1);
         }
-        if (ct_symbols_ct_row_set(t[n].ctype, k, ((cargs && cargs[k]) ? cargs[k] : "")) != 0)         {
+        if (ct_symbols_ct_TypeInstNs_row_set(t[n].ctype, k, ((cargs && cargs[k]) ? cargs[k] : "")) != 0)         {
             return (-1);
         }
     }
@@ -3882,21 +3884,21 @@ static __attribute__((unused)) int ct_symbols_InstReg_symbols_InstOps_ct_inst_re
     int nins;
     int ok;
     struct symbols_StructInst * ins;
-    need = ct_symbols_ct_inst_arg_count(in);
+    need = ct_symbols_ct_TypeInstNs_inst_arg_count(in);
     if (need <= 0)     {
         return (-1);
     }
-    args = ct_symbols_ct_rows_reserve(0, 0, need, (&acap));
+    args = ct_symbols_ct_TypeInstNs_rows_reserve(0, 0, need, (&acap));
     if (((!args) || (acap < need)))     {
         return (-1);
     }
-    if (ct_symbols_ct_inst_split(in, (&name), (&nargs), args, acap, (&tail)) != 0)     {
+    if (ct_symbols_ct_TypeInstNs_inst_split(in, (&name), (&nargs), args, acap, (&tail)) != 0)     {
         return (-1);
     }
     if (nargs <= 0)     {
         return (-1);
     }
-    enc = ct_symbols_ct_inst_encode_text(name, nargs, args);
+    enc = ct_symbols_ct_TypeInstNs_inst_encode_text(name, nargs, args);
     if ((!enc))     {
         return (-1);
     }
@@ -3910,7 +3912,7 @@ static __attribute__((unused)) int ct_symbols_InstReg_symbols_InstOps_ct_inst_re
             if ((((!stps[sti].shadow) || (!stps[sti].cbase)) || (strcmp(stps[sti].name, name) != 0)))             {
                 continue;
             }
-            senc = ct_symbols_ct_inst_encode_text(stps[sti].cbase, nargs, args);
+            senc = ct_symbols_ct_TypeInstNs_inst_encode_text(stps[sti].cbase, nargs, args);
             if ((!senc))             {
                 continue;
             }
@@ -3929,7 +3931,7 @@ static __attribute__((unused)) int ct_symbols_InstReg_symbols_InstOps_ct_inst_re
             }
             ok = 1;
             for (j = 0; j < nargs; j++)             {
-                cc = (ins[k].ctype[j] ? ct_symbols_ct_type_canon_text(ins[k].ctype[j]) : 0);
+                cc = (ins[k].ctype[j] ? ct_symbols_ct_TypeTextNs_type_canon_text(ins[k].ctype[j]) : 0);
                 if (((((!ins[k].ctype[j]) || (!args[j])) || (!cc)) || (strcmp(cc, args[j]) != 0)))                 {
                     ok = 0;
                     break;
@@ -3994,23 +3996,23 @@ static __attribute__((unused)) int ct_symbols_ImplReg_symbols_ImplOps_impl_match
         snprintf(vals[pi], MAX_TEXT, "%s", cspell);
         return 1;
     }
-    need = ct_symbols_ct_inst_arg_count(pat);
+    need = ct_symbols_ct_TypeInstNs_inst_arg_count(pat);
     if (need <= 0)     {
-        base = ct_symbols_impl_arg_canon_text(pat);
-        cbase = ct_symbols_impl_arg_canon_text(arg);
+        base = ct_symbols_ct_TypeTextNs_impl_arg_canon(pat);
+        cbase = ct_symbols_ct_TypeTextNs_impl_arg_canon(arg);
         if (((!base) || (!cbase)))         {
             return 0;
         }
         return (strcmp(base, cbase) == 0);
     }
-    pargs = ct_symbols_ct_rows_reserve(0, 0, need, (&pcap));
+    pargs = ct_symbols_ct_TypeInstNs_rows_reserve(0, 0, need, (&pcap));
     if (((!pargs) || (pcap < need)))     {
         return 0;
     }
-    if ((!ct_symbols_impl_pat_split(pat, (&name), pargs, pcap, (&na))))     {
+    if ((!ct_symbols_ct_TypeInstNs_impl_pat_split(pat, (&name), pargs, pcap, (&na))))     {
         return 0;
     }
-    cbase = ct_symbols_impl_arg_canon_text(arg);
+    cbase = ct_symbols_ct_TypeTextNs_impl_arg_canon(arg);
     if ((!cbase))     {
         return 0;
     }
@@ -4150,12 +4152,12 @@ static __attribute__((unused)) int ct_symbols_ImplReg_symbols_ImplOps_ct_impl_ad
     }
     t[n].tmpl_row = row;
     t[n].ntparams = ntprm;
-    t[n].tparam = ct_symbols_ct_rows_reserve(t[n].tparam, t[n].tcap, ntprm, (&t[n].tcap));
+    t[n].tparam = ct_symbols_ct_TypeInstNs_rows_reserve(t[n].tparam, t[n].tcap, ntprm, (&t[n].tcap));
     if (((ntprm > 0) && ((!t[n].tparam) || (t[n].tcap < ntprm))))     {
         return (-1);
     }
     t[n].nargs = nargs;
-    t[n].pat = ct_symbols_ct_rows_reserve(t[n].pat, t[n].pcap, nargs, (&t[n].pcap));
+    t[n].pat = ct_symbols_ct_TypeInstNs_rows_reserve(t[n].pat, t[n].pcap, nargs, (&t[n].pcap));
     if (((nargs > 0) && ((!t[n].pat) || (t[n].pcap < nargs))))     {
         return (-1);
     }
@@ -4205,7 +4207,7 @@ static __attribute__((unused)) int ct_symbols_ImplReg_symbols_ImplOps_ct_impl_ma
     set = 0;
     rc = 0;
     if (nt > 0)     {
-        vals = ct_symbols_ct_rows_reserve(0, 0, nt, (&vcap));
+        vals = ct_symbols_ct_TypeInstNs_rows_reserve(0, 0, nt, (&vcap));
         set = (int *)(calloc((size_t)(nt), sizeof((*set))));
         if ((((!vals) || (vcap < nt)) || (!set)))         {
             goto done;
@@ -4259,7 +4261,7 @@ static __attribute__((unused)) int ct_symbols_ImplReg_symbols_ImplOps_ct_method_
     set = 0;
     rc = (-1);
     if (nt > 0)     {
-        vals = ct_symbols_ct_rows_reserve(0, 0, nt, (&vcap));
+        vals = ct_symbols_ct_TypeInstNs_rows_reserve(0, 0, nt, (&vcap));
         set = (int *)(calloc((size_t)(nt), sizeof((*set))));
         if ((((!vals) || (vcap < nt)) || (!set)))         {
             goto done;
@@ -4645,7 +4647,7 @@ static __attribute__((unused)) int ct_symbols_AdtReg_symbols_AdtOps_ct_adt_inst_
         for (f = 0; f < a[tmpl].variants[v].nfields; f++)         {
             sub = a[tmpl].variants[v].fields[f].type;
             for (k = 0; k < nargs; k++)             {
-                sub = ct_symbols_ct_generic_subst_text(sub, a[tmpl].tparams[k], ((cargs && cargs[k]) ? cargs[k] : ""));
+                sub = ct_symbols_ct_TypeTextNs_generic_subst_text(sub, a[tmpl].tparams[k], ((cargs && cargs[k]) ? cargs[k] : ""));
                 if ((!sub))                 {
                     return (-1);
                 }

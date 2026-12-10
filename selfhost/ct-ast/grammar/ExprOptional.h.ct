@@ -406,8 +406,8 @@ impl ExprTraitInst for ct_ExprOptional {
         self->e->wire.sup->ps_lex_next();
         nargs = 0;
         for (;;) {
-            carg = symbols::ct_rows_reserve(carg, ccap, nargs + 1, &ccap);
-            ctype = symbols::ct_rows_reserve(ctype, tccap, nargs + 1, &tccap);
+            carg = symbols::ct_TypeInstNs::rows_reserve(carg, ccap, nargs + 1, &ccap);
+            ctype = symbols::ct_TypeInstNs::rows_reserve(ctype, tccap, nargs + 1, &tccap);
             if (!carg || ccap < nargs + 1 || !ctype || tccap < nargs + 1)
                 return self->e->wire.sup->ps_fail( "a generic trait has too many type arguments");
             expr_type_spelling(self->e->slices.type_parse)->inst_canon = "";
@@ -441,13 +441,13 @@ impl ExprTraitInst for ct_ExprOptional {
             for (gpi = 0; gpi < self->e->slices.instantiate->in_generic_ntparam; gpi++) {
                 const char *sym;
                 if (!self->e->slices.instantiate->in_generic_tparam[gpi]) continue;
-                sym = symbols::ct_generic_subst_text(abuf,
+                sym = symbols::ct_TypeTextNs::generic_subst_text(abuf,
                                                            self->e->slices.instantiate->in_generic_tparam[gpi], "");
                 if (!sym) return self->e->wire.sup->ps_fail( "out of memory");
                 if (strcmp(sym, abuf) != 0)
                     return self->e->wire.sup->ps_fail( "symbolic trait type arguments are not supported yet");
             }
-            if (symbols::ct_row_set(ctype, nargs, abuf) != 0)
+            if (symbols::ct_TypeInstNs::row_set(ctype, nargs, abuf) != 0)
                 return self->e->wire.sup->ps_fail( "out of memory");
             if (expr_type_spelling(self->e->slices.type_parse)->inst_canon && expr_type_spelling(self->e->slices.type_parse)->inst_canon[0]) {
                 /* Keep `Vec<int>` rather than its C tag; a pointer suffix still
@@ -455,20 +455,20 @@ impl ExprTraitInst for ct_ExprOptional {
                 const char *tailt = "";
                 base_len = strlen(expr_type_spelling(self->e->slices.type_parse)->last_bare_tag ? expr_type_spelling(self->e->slices.type_parse)->last_bare_tag : "");
                 if (base_len > 0 && strncmp(abuf, expr_type_spelling(self->e->slices.type_parse)->last_bare_tag, base_len) == 0) {
-                    tailt = symbols::ct_type_canon_text(abuf + base_len);
+                    tailt = symbols::ct_TypeTextNs::type_canon_text(abuf + base_len);
                     if (!tailt) return self->e->wire.sup->ps_fail( "out of memory");
                 }
                 {
                     const char *ct = source::ct_internf("%s%s",
                                         expr_type_spelling(self->e->slices.type_parse)->inst_canon, tailt);
                     if (!ct) return self->e->wire.sup->ps_fail( "out of memory");
-                    if (symbols::ct_row_set(carg, nargs, ct) != 0)
+                    if (symbols::ct_TypeInstNs::row_set(carg, nargs, ct) != 0)
                         return self->e->wire.sup->ps_fail( "out of memory");
                 }
             } else {
-                const char *cn = symbols::ct_type_canon_text(abuf);
+                const char *cn = symbols::ct_TypeTextNs::type_canon_text(abuf);
                 if (!cn) return self->e->wire.sup->ps_fail( "out of memory");
-                if (symbols::ct_row_set(carg, nargs, cn) != 0)
+                if (symbols::ct_TypeInstNs::row_set(carg, nargs, cn) != 0)
                     return self->e->wire.sup->ps_fail( "out of memory");
             }
             nargs++;

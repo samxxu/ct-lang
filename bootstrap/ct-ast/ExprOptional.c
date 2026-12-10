@@ -107,6 +107,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -880,8 +882,8 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_parse_trait_inst_typ
     ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
     nargs = 0;
     for (; ; )     {
-        carg = ct_symbols_ct_rows_reserve(carg, ccap, (nargs + 1), (&ccap));
-        ctype = ct_symbols_ct_rows_reserve(ctype, tccap, (nargs + 1), (&tccap));
+        carg = ct_symbols_ct_TypeInstNs_rows_reserve(carg, ccap, (nargs + 1), (&ccap));
+        ctype = ct_symbols_ct_TypeInstNs_rows_reserve(ctype, tccap, (nargs + 1), (&tccap));
         if (((((!carg) || (ccap < (nargs + 1))) || (!ctype)) || (tccap < (nargs + 1))))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "a generic trait has too many type arguments");
         }
@@ -913,7 +915,7 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_parse_trait_inst_typ
             if ((!_self->e->slices.instantiate->in_generic_tparam[gpi]))             {
                 continue;
             }
-            sym = ct_symbols_ct_generic_subst_text(abuf, _self->e->slices.instantiate->in_generic_tparam[gpi], "");
+            sym = ct_symbols_ct_TypeTextNs_generic_subst_text(abuf, _self->e->slices.instantiate->in_generic_tparam[gpi], "");
             if ((!sym))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
             }
@@ -921,14 +923,14 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_parse_trait_inst_typ
                 return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "symbolic trait type arguments are not supported yet");
             }
         }
-        if (ct_symbols_ct_row_set(ctype, nargs, abuf) != 0)         {
+        if (ct_symbols_ct_TypeInstNs_row_set(ctype, nargs, abuf) != 0)         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
         if ((ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->inst_canon && ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->inst_canon[0]))         {
             const char * tailt = "";
             base_len = strlen((ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag ? ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag : ""));
             if (((base_len > 0) && (strncmp(abuf, ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag, base_len) == 0)))             {
-                tailt = ct_symbols_ct_type_canon_text((abuf + base_len));
+                tailt = ct_symbols_ct_TypeTextNs_type_canon_text((abuf + base_len));
                 if ((!tailt))                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
                 }
@@ -938,17 +940,17 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_parse_trait_inst_typ
                 if ((!ct))                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
                 }
-                if (ct_symbols_ct_row_set(carg, nargs, ct) != 0)                 {
+                if (ct_symbols_ct_TypeInstNs_row_set(carg, nargs, ct) != 0)                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
                 }
             }
         }
         else         {
-            const char * cn = ct_symbols_ct_type_canon_text(abuf);
+            const char * cn = ct_symbols_ct_TypeTextNs_type_canon_text(abuf);
             if ((!cn))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
             }
-            if (ct_symbols_ct_row_set(carg, nargs, cn) != 0)             {
+            if (ct_symbols_ct_TypeInstNs_row_set(carg, nargs, cn) != 0)             {
                 return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
             }
         }

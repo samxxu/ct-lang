@@ -103,7 +103,7 @@ const char *ct_overload_key_text(const char *type)
     char hexb[4];
     unsigned int h;
 
-    key = symbols::type_key_text_low(type ? type : "");
+    key = symbols::ct_TypeInstNs::type_key_low(type ? type : "");
     if (!key) return (const char *)0;
     if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
     for (i = 0; key[i]; i++) {

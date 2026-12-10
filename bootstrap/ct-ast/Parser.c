@@ -101,6 +101,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -1692,16 +1694,16 @@ static int ct_grammar_ct_ParseTrait_grammar_ParseTraitOps_trait_method_params_ma
             if ((!jt))             {
                 return 0;
             }
-            ik = ct_symbols_type_key_text_low(jt);
+            ik = ct_symbols_ct_TypeInstNs_type_key_low(jt);
         }
         else         {
-            ik = ct_symbols_type_key_text_low((*ct_ast_Arena_node(h_p->wire.arena, k)).text);
+            ik = ct_symbols_ct_TypeInstNs_type_key_low((*ct_ast_Arena_node(h_p->wire.arena, k)).text);
         }
         if ((!ik))         {
             return 0;
         }
         {
-            const char * tk = ct_symbols_type_key_text_low(pt);
+            const char * tk = ct_symbols_ct_TypeInstNs_type_key_low(pt);
             if ((!tk))             {
                 return 0;
             }
@@ -1744,8 +1746,8 @@ static int ct_grammar_ct_ParseTrait_grammar_ParseTraitOps_trait_method_dup(void 
                 same = 0;
                 break;
             }
-            a = ct_symbols_type_key_text_low(pa);
-            b = ct_symbols_type_key_text_low(pb);
+            a = ct_symbols_ct_TypeInstNs_type_key_low(pa);
+            b = ct_symbols_ct_TypeInstNs_type_key_low(pb);
             if (((!a) || (!b)))             {
                 return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
             }
@@ -1810,7 +1812,7 @@ static int ct_grammar_ct_ParseTrait_grammar_ParseTraitOps_trait_index_marker(voi
     }
     want = ((strcmp(m->name, "get") == 0) ? 1 : ((strcmp(m->name, "set") == 0) ? 2 : (-1)));
     if ((((want > 0) && (m->nparams == want)) && m->__symbols_methodsigops_vptr->has_params(m)))     {
-        key = ct_symbols_type_key_text_low(m->__symbols_methodsigops_vptr->type_at(m, 0));
+        key = ct_symbols_ct_TypeInstNs_type_key_low(m->__symbols_methodsigops_vptr->type_at(m, 0));
         if ((!key))         {
             return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
         }
@@ -1823,7 +1825,7 @@ static int ct_grammar_ct_ParseTrait_grammar_ParseTraitOps_trait_index_marker(voi
             if (strcmp(prev->name, m->name) != 0)             {
                 continue;
             }
-            pk = ct_symbols_type_key_text_low(prev->__symbols_methodsigops_vptr->type_at(prev, 0));
+            pk = ct_symbols_ct_TypeInstNs_type_key_low(prev->__symbols_methodsigops_vptr->type_at(prev, 0));
             if ((!pk))             {
                 return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
             }
@@ -2708,8 +2710,8 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_parse_trait_inst_a
         return (-1);
     }
     for (; ; )     {
-        arg = ct_symbols_ct_rows_reserve(arg, acap, (nargs + 1), (&acap));
-        ctype = ct_symbols_ct_rows_reserve(ctype, ccap, (nargs + 1), (&ccap));
+        arg = ct_symbols_ct_TypeInstNs_rows_reserve(arg, acap, (nargs + 1), (&acap));
+        ctype = ct_symbols_ct_TypeInstNs_rows_reserve(ctype, ccap, (nargs + 1), (&ccap));
         if (((((!arg) || (acap < (nargs + 1))) || (!ctype)) || (ccap < (nargs + 1))))         {
             return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "a generic trait has too many type arguments");
         }
@@ -2717,7 +2719,7 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_parse_trait_inst_a
         if (h_p->wire.ex->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(h_p->wire.ex->slices.type_parse, (&abuf)) != 0)         {
             return (-1);
         }
-        if (ct_symbols_ct_type_canon(((ct_grammar_expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon && ct_grammar_expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon[0]) ? ct_grammar_expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon : abuf), arg[nargs], MAX_TEXT) != 0)         {
+        if (ct_symbols_ct_TypeTextNs_type_canon(((ct_grammar_expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon && ct_grammar_expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon[0]) ? ct_grammar_expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon : abuf), arg[nargs], MAX_TEXT) != 0)         {
             return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "type is too long");
         }
         snprintf(ctype[nargs], MAX_TEXT, "%s", abuf);
@@ -2955,8 +2957,8 @@ static int ct_grammar_ct_ParseEnum_grammar_ParseEnumOps_ped_tparams(void *self, 
     ltcol = ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1);
     ct_grammar_ParseSupport_ps_lex_next(h_p->wire.sup);
     for (; ; )     {
-        tparam = ct_symbols_ct_rows_reserve(tparam, tcap, (nt + 1), (&tcap));
-        bound = ct_symbols_ct_rows_reserve(bound, bcap, (nt + 1), (&bcap));
+        tparam = ct_symbols_ct_TypeInstNs_rows_reserve(tparam, tcap, (nt + 1), (&tcap));
+        bound = ct_symbols_ct_TypeInstNs_rows_reserve(bound, bcap, (nt + 1), (&bcap));
         if (((((!tparam) || (tcap < (nt + 1))) || (!bound)) || (bcap < (nt + 1))))         {
             return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "a generic ADT has too many type parameters");
         }
@@ -3515,8 +3517,8 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseImplOps_ptr_tparams(void *self, 
     int pi;
     ct_grammar_ParseSupport_ps_lex_next(h_p->wire.sup);
     for (; ; )     {
-        (*tparam) = ct_symbols_ct_rows_reserve((*tparam), (*tcap), ((*ntp) + 1), tcap);
-        (*tbound) = ct_symbols_ct_rows_reserve((*tbound), (*bcap), ((*ntp) + 1), bcap);
+        (*tparam) = ct_symbols_ct_TypeInstNs_rows_reserve((*tparam), (*tcap), ((*ntp) + 1), tcap);
+        (*tbound) = ct_symbols_ct_TypeInstNs_rows_reserve((*tbound), (*bcap), ((*ntp) + 1), bcap);
         if (((((!(*tparam)) || ((*tcap) < ((*ntp) + 1))) || (!(*tbound))) || ((*bcap) < ((*ntp) + 1))))         {
             return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "a trait has too many type parameters");
         }
@@ -3886,7 +3888,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_pii_type_args(void *self
     struct grammar_Parser * h_p = _self->p;
     ct_grammar_ParseSupport_ps_lex_next(h_p->wire.sup);
     for (; ; )     {
-        (*pat) = ct_symbols_ct_rows_reserve((*pat), (*pcap), ((*nargs) + 1), pcap);
+        (*pat) = ct_symbols_ct_TypeInstNs_rows_reserve((*pat), (*pcap), ((*nargs) + 1), pcap);
         if (((!(*pat)) || ((*pcap) < ((*nargs) + 1))))         {
             return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "a generic struct has too many type arguments");
         }
@@ -4053,7 +4055,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_pii_tparams(void *self, 
     if (have_name)     {
         ct_grammar_ParseSupport_ps_lex_next(h_p->wire.sup);
         for (; ; )         {
-            tn = ct_symbols_ct_rows_reserve(tn, tcap, (nt + 1), (&tcap));
+            tn = ct_symbols_ct_TypeInstNs_rows_reserve(tn, tcap, (nt + 1), (&tcap));
             if (((!tn) || (tcap < (nt + 1))))             {
                 return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "a generic struct has too many type parameters");
             }
@@ -6003,8 +6005,8 @@ static int ct_grammar_Parser_grammar_ParseRecordDeclOps_parse_record_def(void *s
     if ((((name[0] && (!is_union)) && (ct_lex_TokenStream_peek(&_self->wire.stream) == T_PUNCT)) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "<")))     {
         ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
         for (; ; )         {
-            tparam = ct_symbols_ct_rows_reserve(tparam, tcap, (nt + 1), (&tcap));
-            bound = ct_symbols_ct_rows_reserve(bound, bcap, (nt + 1), (&bcap));
+            tparam = ct_symbols_ct_TypeInstNs_rows_reserve(tparam, tcap, (nt + 1), (&tcap));
+            bound = ct_symbols_ct_TypeInstNs_rows_reserve(bound, bcap, (nt + 1), (&bcap));
             if (((((!tparam) || (tcap < (nt + 1))) || (!bound)) || (bcap < (nt + 1))))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "a generic struct has too many type parameters");
             }
@@ -6144,7 +6146,7 @@ static int ct_grammar_Parser_grammar_ParseRecordDeclOps_parse_record_def(void *s
             }
             w11_adt_217->__symbols_structops_vptr->struct_at(w11_adt_217, di)->is_template = 1;
             w11_adt_217->__symbols_structops_vptr->struct_at(w11_adt_217, di)->ntparams = nt;
-            w11_adt_217->__symbols_structops_vptr->struct_at(w11_adt_217, di)->tparam = ct_symbols_ct_rows_reserve(w11_adt_217->__symbols_structops_vptr->struct_at(w11_adt_217, di)->tparam, w11_adt_217->__symbols_structops_vptr->struct_at(w11_adt_217, di)->tcap, nt, (&w11_adt_217->__symbols_structops_vptr->struct_at(w11_adt_217, di)->tcap));
+            w11_adt_217->__symbols_structops_vptr->struct_at(w11_adt_217, di)->tparam = ct_symbols_ct_TypeInstNs_rows_reserve(w11_adt_217->__symbols_structops_vptr->struct_at(w11_adt_217, di)->tparam, w11_adt_217->__symbols_structops_vptr->struct_at(w11_adt_217, di)->tcap, nt, (&w11_adt_217->__symbols_structops_vptr->struct_at(w11_adt_217, di)->tcap));
             if (((nt > 0) && ((!w11_adt_217->__symbols_structops_vptr->struct_at(w11_adt_217, di)->tparam) || (w11_adt_217->__symbols_structops_vptr->struct_at(w11_adt_217, di)->tcap < nt))))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
             }
@@ -6800,8 +6802,8 @@ static int ct_grammar_Parser_grammar_ParseTypedefOps_parse_trait(void *self, int
         ct_symbols_sym_adt(_self->wire.sym)->traits[ti].ns = nsbuf;
     }
     ct_symbols_sym_adt(_self->wire.sym)->traits[ti].ntparams = ntp;
-    ct_symbols_sym_adt(_self->wire.sym)->traits[ti].tparam = ct_symbols_ct_rows_reserve(ct_symbols_sym_adt(_self->wire.sym)->traits[ti].tparam, ct_symbols_sym_adt(_self->wire.sym)->traits[ti].tcap, ntp, (&ct_symbols_sym_adt(_self->wire.sym)->traits[ti].tcap));
-    ct_symbols_sym_adt(_self->wire.sym)->traits[ti].bound = ct_symbols_ct_rows_reserve(ct_symbols_sym_adt(_self->wire.sym)->traits[ti].bound, ct_symbols_sym_adt(_self->wire.sym)->traits[ti].bcap, ntp, (&ct_symbols_sym_adt(_self->wire.sym)->traits[ti].bcap));
+    ct_symbols_sym_adt(_self->wire.sym)->traits[ti].tparam = ct_symbols_ct_TypeInstNs_rows_reserve(ct_symbols_sym_adt(_self->wire.sym)->traits[ti].tparam, ct_symbols_sym_adt(_self->wire.sym)->traits[ti].tcap, ntp, (&ct_symbols_sym_adt(_self->wire.sym)->traits[ti].tcap));
+    ct_symbols_sym_adt(_self->wire.sym)->traits[ti].bound = ct_symbols_ct_TypeInstNs_rows_reserve(ct_symbols_sym_adt(_self->wire.sym)->traits[ti].bound, ct_symbols_sym_adt(_self->wire.sym)->traits[ti].bcap, ntp, (&ct_symbols_sym_adt(_self->wire.sym)->traits[ti].bcap));
     if (((ntp > 0) && ((((!ct_symbols_sym_adt(_self->wire.sym)->traits[ti].tparam) || (!ct_symbols_sym_adt(_self->wire.sym)->traits[ti].bound)) || (ct_symbols_sym_adt(_self->wire.sym)->traits[ti].tcap < ntp)) || (ct_symbols_sym_adt(_self->wire.sym)->traits[ti].bcap < ntp))))     {
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
     }

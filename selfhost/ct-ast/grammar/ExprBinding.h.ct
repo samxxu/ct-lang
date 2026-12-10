@@ -397,10 +397,10 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
     /* The owning-string and container types have their own binding
        diagnostics (escape, copy/move, element type). A conversion error here
        would preempt them, so those families keep the existing behaviour. */
-    if (symbols::ct_is_string_value_type(st)
-        || symbols::ct_is_string_value_type(target)
-        || symbols::ct_is_container_type(st)
-        || symbols::ct_is_container_type(target)
+    if (symbols::ct_TypeTextNs::is_string_value(st)
+        || symbols::ct_TypeTextNs::is_string_value(target)
+        || symbols::ct_TypeTextNs::is_container(st)
+        || symbols::ct_TypeTextNs::is_container(target)
         || strstr(st, "Box_") != 0 || strstr(target, "Box_") != 0)
         return expr;
     if (self->bind_conv_struct_like( st) && self->bind_conv_struct_like( target)) {

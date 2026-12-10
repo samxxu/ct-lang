@@ -161,7 +161,7 @@ pub const char *ci_subst_type( const char *bty, int row,
             if (!im[row].pat[k] || strcmp(im[row].pat[k], im[row].tparam[j]) != 0)
                 continue;
             if (ins[inst].ctype[k]) {
-                const char *nx = symbols::ct_generic_subst_text(
+                const char *nx = symbols::ct_TypeTextNs::generic_subst_text(
                     pt, im[row].tparam[j], ins[inst].ctype[k]);
                 if (nx) pt = nx;
             }
@@ -299,14 +299,14 @@ pub int ci_probe( const char *bty, const char *name,
     }
     actual = grammar::chk_type_text(idx_node, &zero);
     if (!actual || !actual[0]) return CI_INFER;
-    ak = symbols::type_key_text_low(actual);
+    ak = symbols::ct_TypeInstNs::type_key_low(actual);
     if (!ak) return CI_INFER;
     for (i = 0; i < arity && i < CI_MAX_CAND; i++) {
         const char *pt = self->ci_param_type( bty, om[cand[i]],
                                        orow[cand[i]], 0);
         const char *pk;
         if (!pt || !pt[0]) continue;
-        pk = symbols::type_key_text_low(pt);
+        pk = symbols::ct_TypeInstNs::type_key_low(pt);
         if (!pk || strcmp(pk, ak) != 0) continue;
         *out_m = om[cand[i]];
         *out_row = orow[cand[i]];
@@ -362,7 +362,7 @@ pub const char *ci_candidates_text( const char *bty,
 
     if (only_matching && idx_node >= 0) {
         actual = grammar::chk_type_text(idx_node, &zero);
-        if (actual && actual[0]) ak = symbols::type_key_text_low(actual);
+        if (actual && actual[0]) ak = symbols::ct_TypeInstNs::type_key_low(actual);
     }
     n = self->ci_collect( bty, name, om, orow, onode, CI_MAX_CAND);
     if (source::ct_TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
@@ -374,7 +374,7 @@ pub const char *ci_candidates_text( const char *bty,
             if (!ak) continue;
             pt = self->ci_param_type( bty, om[i], orow[i], 0);
             if (!pt || !pt[0]) continue;
-            pk = symbols::type_key_text_low(pt);
+            pk = symbols::ct_TypeInstNs::type_key_low(pt);
             if (!pk || strcmp(pk, ak) != 0) continue;
         }
         sig = self->ci_signature_text( bty, om[i], orow[i]);
@@ -727,7 +727,7 @@ impl ExprSubscript for ct_ExprSubscript {
                 label);
             return diag::ct_DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
         }
-        ak = symbols::type_key_text_low(actual);
+        ak = symbols::ct_TypeInstNs::type_key_low(actual);
         if (!ak) return self->e->wire.sup->ps_fail( "out of memory");
         for (j = 0; j < symbols::sym_adt(self->e->wire.sym)->traits[ti].nm; j++) {
             struct MethodSig *m =
@@ -736,7 +736,7 @@ impl ExprSubscript for ct_ExprSubscript {
             if (!m->is_index || !m->name || strcmp(m->name, name) != 0)
                 continue;
             if (m->nparams != want || !m->has_params()) continue;
-            pk = symbols::type_key_text_low(m->type_at(0));
+            pk = symbols::ct_TypeInstNs::type_key_low(m->type_at(0));
             if (!pk) return self->e->wire.sup->ps_fail( "out of memory");
             if (strcmp(pk, ak) != 0) continue;
             match = j;

@@ -35,6 +35,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -710,7 +712,7 @@ const char * ct_emit_ct_EmitTextNs_ret_ctype(struct symbols_Symbols * sym, int i
                 break;
             }
             if ((tps[ti].tparam[j] && ins[inst].ctype[j]))             {
-                cur = ct_symbols_ct_generic_subst_text(cur, tps[ti].tparam[j], ins[inst].ctype[j]);
+                cur = ct_symbols_ct_TypeTextNs_generic_subst_text(cur, tps[ti].tparam[j], ins[inst].ctype[j]);
                 if ((!cur))                 {
                     return (const char *)(0);
                 }

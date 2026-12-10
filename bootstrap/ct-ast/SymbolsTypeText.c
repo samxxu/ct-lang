@@ -29,6 +29,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -488,80 +490,48 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-void ct_symbols_adt_strip_type(const char *, char *, int);
-const char * ct_symbols_adt_strip_type_text(const char *);
-int ct_symbols_ct_generic_subst(const char *, const char *, const char *, char *, int);
-char * * ct_symbols_ct_rows_reserve(char * *, int, int, int *);
-const char * * ct_symbols_ct_text_rows_reserve(const char * *, int, int, int *);
-int ct_symbols_ct_inst_arg_count(const char *);
-int ct_symbols_ct_inst_encode(const char *, int, char * *, char *, int);
-const char * ct_symbols_ct_inst_encode_text(const char *, int, char * *);
-int ct_symbols_ct_inst_split(const char *, const char * *, int *, char * *, int, const char * *);
-int ct_symbols_ct_is_container_type(const char *);
-int ct_symbols_ct_is_string_value_type(const char *);
-int ct_symbols_ct_type_canon(const char *, char *, int);
-const char * ct_symbols_ct_type_canon_text(const char *);
-const char * ct_symbols_ct_generic_subst_text(const char *, const char *, const char *);
-int ct_symbols_ct_row_set(char * *, int, const char *);
-int ct_symbols_generic_tag_prefix(const char *, const char *);
-int ct_symbols_generic_word_char(int);
-const char * ct_symbols_impl_arg_canon_text(const char *);
-int ct_symbols_impl_pat_split(const char *, const char * *, char * *, int, int *);
-int ct_symbols_inst_enc_one(const char *, char *, int);
-void ct_symbols_meth_host_key(const char *, char *, int);
-static __attribute__((unused)) const char * ct_inst_enc_one_text(const char *);
-const char * ct_symbols_type_key_text_low(const char *);
-
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:78 */
-void ct_symbols_adt_strip_type(const char * in, char * out, int cap) {
-    const char * b;
-    size_t n;
-    b = (in ? in : "");
-    while ((((((*b) == ' ') || ((*b) == '\t')) || ((*b) == '\n')) || ((*b) == '\r')))     {
-        b++;
-    }
-    n = strlen(b);
-    while (((n > 0) && (((((b[(n - 1)] == ' ') || (b[(n - 1)] == '\t')) || (b[(n - 1)] == '\n')) || (b[(n - 1)] == '\r')) || (b[(n - 1)] == '*'))))     {
-        n--;
-    }
-    if (n >= (size_t)(cap))     {
-        n = ((size_t)(cap) - 1);
-    }
-    memcpy(out, b, n);
-    out[n] = 0;
-    b = out;
-    for (; ; )     {
-        if (strncmp(b, "const ", 6) == 0)         {
-            b += 6;
-        }
-        else         {
-            if (strncmp(b, "volatile ", 9) == 0)             {
-                b += 9;
-            }
-            else             {
-                if (strncmp(b, "struct ", 7) == 0)                 {
-                    b += 7;
-                }
-                else                 {
-                    if (strncmp(b, "union ", 6) == 0)                     {
-                        b += 6;
-                    }
-                    else                     {
-                        break;
-                    }
-                }
-            }
-        }
-        while ((((*b) == ' ') || ((*b) == '\t')))         {
-            b++;
-        }
-    }
-    if (b != out)     {
-        memmove(out, b, (strlen(b) + 1));
-    }
+const char * ct_symbols_ct_TypeTextNs_adt_strip_text(const char * in);
+const char * ct_symbols_ct_TypeTextNs_generic_subst_text(const char * in, const char * word, const char * repl);
+int ct_symbols_ct_TypeTextNs_type_canon(const char * in, char * out, int cap);
+const char * ct_symbols_ct_TypeTextNs_type_canon_text(const char * in);
+int ct_symbols_ct_TypeTextNs_is_container(const char * type);
+int ct_symbols_ct_TypeTextNs_is_string_value(const char * type);
+const char * ct_symbols_ct_TypeTextNs_impl_arg_canon(const char * arg);
+void ct_symbols_ct_TypeTextNs_meth_host_key(const char * host, char * out, int cap);
+char * * ct_symbols_ct_TypeInstNs_rows_reserve(char * * rows, int have, int need, int * got);
+const char * * ct_symbols_ct_TypeInstNs_text_rows_reserve(const char * * rows, int have, int need, int * got);
+int ct_symbols_ct_TypeInstNs_inst_arg_count(const char * in);
+const char * ct_symbols_ct_TypeInstNs_inst_encode_text(const char * tmpl, int nargs, char * * args);
+int ct_symbols_ct_TypeInstNs_row_set(char * * rows, int i, const char * s);
+int ct_symbols_ct_TypeInstNs_inst_split(const char * in, const char * * name, int * nargs, char * * args, int argcap, const char * * tail);
+int ct_symbols_ct_TypeInstNs_impl_pat_split(const char * pat, const char * * name, char * * args, int argcap, int * na);
+const char * ct_symbols_ct_TypeInstNs_type_key_low(const char * in);
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:64 */
+static __attribute__((unused)) int ct_symbols_ct_TypeTextNs_word_char(int c) {
+    return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:104 */
-const char * ct_symbols_adt_strip_type_text(const char * in) {
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:72 */
+static __attribute__((unused)) int ct_symbols_ct_TypeTextNs_tag_prefix(const char * in, const char * p) {
+    const char * e;
+    const char * s;
+    int n;
+    e = p;
+    while (((e > in) && ((e[(-1)] == ' ') || (e[(-1)] == '\t'))))     {
+        e--;
+    }
+    s = e;
+    while (((s > in) && ct_symbols_ct_TypeTextNs_word_char((unsigned char)(s[(-1)]))))     {
+        s--;
+    }
+    n = (int)((e - s));
+    return ((((n == 6) && (strncmp(s, "struct", 6) == 0)) || ((n == 5) && (strncmp(s, "union", 5) == 0))) || ((n == 4) && (strncmp(s, "enum", 4) == 0)));
+}
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:86 */
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:111 */
+const char * ct_symbols_ct_TypeTextNs_adt_strip_text(const char * in) {
     const char * b;
     size_t n;
     b = (in ? in : "");
@@ -605,46 +575,240 @@ const char * ct_symbols_adt_strip_type_text(const char * in) {
     }
     return ct_source_ct_InternNs_intern_len(b, (int)(n));
 }
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:126 */
-int ct_symbols_ct_generic_subst(const char * in, const char * word, const char * repl, char * out, int cap) {
-    int n;
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:132 */
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:171 */
+const char * ct_symbols_ct_TypeTextNs_generic_subst_text(const char * in, const char * word, const char * repl) {
+    char * buf = 0;
+    int cap = 0;
     int wl;
-    int rl;
-    const char * p;
+    const char * p = (in ? in : "");
+    const char * pooled;
+    char one[2];
+    if (((!word) || (!word[0])))     {
+        return ct_source_ct_InternNs_intern(p);
+    }
+    if ((!repl))     {
+        repl = "";
+    }
     wl = (int)(strlen(word));
-    rl = (int)(strlen(repl));
-    n = 0;
-    p = in;
-    if (wl == 0)     {
-        if (((int)(strlen(in)) + 1) > cap)         {
-            return (-1);
-        }
-        snprintf(out, (size_t)(cap), "%s", in);
-        return 0;
+    if (ct_source_ct_TextNs_init((&buf), (&cap), 32) != 0)     {
+        return (const char *)(0);
     }
     while ((*p))     {
-        if ((((((p == in) || (!ct_symbols_generic_word_char((unsigned char)(p[(-1)])))) && (strncmp(p, word, (size_t)(wl)) == 0)) && (!ct_symbols_generic_word_char((unsigned char)(p[wl])))) && (!ct_symbols_generic_tag_prefix(in, p))))         {
-            if (((n + rl) + 1) > cap)             {
-                return (-1);
+        if ((((((p == in) || (!ct_symbols_ct_TypeTextNs_word_char((unsigned char)(p[(-1)])))) && (strncmp(p, word, (size_t)(wl)) == 0)) && (!ct_symbols_ct_TypeTextNs_word_char((unsigned char)(p[wl])))) && (!ct_symbols_ct_TypeTextNs_tag_prefix(in, p))))         {
+            if (ct_source_ct_TextNs_cat((&buf), (&cap), repl) != 0)             {
+                goto fail;
             }
-            memcpy((out + n), repl, (size_t)(rl));
-            n += rl;
             p += wl;
         }
         else         {
+            one[0] = (*p);
+            one[1] = 0;
+            if (ct_source_ct_TextNs_cat((&buf), (&cap), one) != 0)             {
+                goto fail;
+            }
+            p++;
+        }
+    }
+    pooled = ct_source_ct_InternNs_intern(buf);
+    ct_source_ct_TextNs_release((&buf), (&cap));
+    return pooled;
+    fail:
+        ;
+        ct_source_ct_TextNs_release((&buf), (&cap));
+        return (const char *)(0);
+}
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:205 */
+int ct_symbols_ct_TypeTextNs_type_canon(const char * in, char * out, int cap) {
+    int n = 0;
+    int sp = 0;
+    const char * p = in;
+    while ((((*p) == ' ') || ((*p) == '\t')))     {
+        p++;
+    }
+    while ((*p))     {
+        if ((((*p) == ' ') || ((*p) == '\t')))         {
+            sp = 1;
+            p++;
+            continue;
+        }
+        if ((*p) == '*')         {
+            sp = 0;
             if ((n + 2) > cap)             {
                 return (-1);
             }
-            out[n] = (*p);
+            out[n] = '*';
             n++;
             p++;
+            continue;
         }
+        if ((sp && (n > 0)))         {
+            if ((n + 2) > cap)             {
+                return (-1);
+            }
+            out[n] = ' ';
+            n++;
+        }
+        sp = 0;
+        if ((n + 2) > cap)         {
+            return (-1);
+        }
+        out[n] = (*p);
+        n++;
+        p++;
     }
     out[n] = 0;
     return 0;
 }
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:165 */
-char * * ct_symbols_ct_rows_reserve(char * * rows, int have, int need, int * got) {
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:241 */
+const char * ct_symbols_ct_TypeTextNs_type_canon_text(const char * in) {
+    char * buf = 0;
+    int cap = 0;
+    int sp = 0;
+    const char * p = (in ? in : "");
+    const char * pooled;
+    char one[2];
+    if (ct_source_ct_TextNs_init((&buf), (&cap), 32) != 0)     {
+        return (const char *)(0);
+    }
+    while ((((*p) == ' ') || ((*p) == '\t')))     {
+        p++;
+    }
+    while ((*p))     {
+        if ((((*p) == ' ') || ((*p) == '\t')))         {
+            sp = 1;
+            p++;
+            continue;
+        }
+        if ((*p) == '*')         {
+            sp = 0;
+            if (ct_source_ct_TextNs_cat((&buf), (&cap), "*") != 0)             {
+                goto fail;
+            }
+            p++;
+            continue;
+        }
+        if ((sp && (strlen(buf) > 0)))         {
+            if (ct_source_ct_TextNs_cat((&buf), (&cap), " ") != 0)             {
+                goto fail;
+            }
+        }
+        sp = 0;
+        one[0] = (*p);
+        one[1] = 0;
+        if (ct_source_ct_TextNs_cat((&buf), (&cap), one) != 0)         {
+            goto fail;
+        }
+        p++;
+    }
+    pooled = ct_source_ct_InternNs_intern(buf);
+    ct_source_ct_TextNs_release((&buf), (&cap));
+    return pooled;
+    fail:
+        ;
+        ct_source_ct_TextNs_release((&buf), (&cap));
+        return (const char *)(0);
+}
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:281 */
+int ct_symbols_ct_TypeTextNs_is_container(const char * type) {
+    size_t n;
+    if (type == 0)     {
+        return 0;
+    }
+    n = strlen(type);
+    while (((n > 0) && ((type[(n - 1)] == ' ') || (type[(n - 1)] == '\t'))))     {
+        n--;
+    }
+    if (((n > 0) && (type[(n - 1)] == '*')))     {
+        return 0;
+    }
+    if (strncmp(type, "struct Vec_", 11) == 0)     {
+        return 1;
+    }
+    if (strncmp(type, "struct Map_", 11) == 0)     {
+        return 1;
+    }
+    return 0;
+}
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:297 */
+int ct_symbols_ct_TypeTextNs_is_string_value(const char * type) {
+    const char * b;
+    size_t n;
+    if (type == 0)     {
+        return 0;
+    }
+    b = type;
+    if (strncmp(b, "struct ", 7) == 0)     {
+        b += 7;
+    }
+    while ((((*b) == ' ') || ((*b) == '\t')))     {
+        b++;
+    }
+    n = strlen(b);
+    while (((n > 0) && ((b[(n - 1)] == ' ') || (b[(n - 1)] == '\t'))))     {
+        n--;
+    }
+    if ((((n == 0) || (b[(n - 1)] == '*')) || (b[(n - 1)] == ']')))     {
+        return 0;
+    }
+    if (((n == 6) && (strncmp(b, "String", 6) == 0)))     {
+        return 1;
+    }
+    if (((n == 9) && (strncmp(b, "U16String", 9) == 0)))     {
+        return 2;
+    }
+    return 0;
+}
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:317 */
+const char * ct_symbols_ct_TypeTextNs_impl_arg_canon(const char * arg) {
+    const char * s = arg;
+    char * out;
+    int n = 0;
+    if (strncmp(s, "struct ", 7) == 0)     {
+        s += 7;
+    }
+    out = ct_source_ct_ScratchNs_scratch_alloc(((int)(strlen(s)) + 1));
+    while ((*s))     {
+        if ((((*s) != ' ') && ((*s) != '\t')))         {
+            out[n++] = (*s);
+        }
+        s++;
+    }
+    out[n] = 0;
+    return ct_source_ct_InternNs_intern(out);
+}
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:335 */
+void ct_symbols_ct_TypeTextNs_meth_host_key(const char * host, char * out, int cap) {
+    const char * p;
+    int i;
+    p = host;
+    if (strncmp(p, "struct ", 7) == 0)     {
+        p += 7;
+    }
+    else     {
+        if (strncmp(p, "union ", 6) == 0)         {
+            p += 6;
+        }
+    }
+    i = 0;
+    while ((((((*p) && ((*p) != '<')) && ((*p) != ' ')) && ((*p) != '*')) && ((i + 1) < cap)))     {
+        out[i] = (*p);
+        i++;
+        p++;
+    }
+    out[i] = 0;
+}
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:362 */
+char * * ct_symbols_ct_TypeInstNs_rows_reserve(char * * rows, int have, int need, int * got) {
     char * * grown;
     int cap;
     int i;
@@ -697,8 +861,9 @@ char * * ct_symbols_ct_rows_reserve(char * * rows, int have, int need, int * got
     }
     return grown;
 }
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:205 */
-const char * * ct_symbols_ct_text_rows_reserve(const char * * rows, int have, int need, int * got) {
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:402 */
+const char * * ct_symbols_ct_TypeInstNs_text_rows_reserve(const char * * rows, int have, int need, int * got) {
     const char * * grown;
     int cap;
     int i;
@@ -745,8 +910,9 @@ const char * * ct_symbols_ct_text_rows_reserve(const char * * rows, int have, in
     }
     return grown;
 }
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:239 */
-int ct_symbols_ct_inst_arg_count(const char * in) {
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:436 */
+int ct_symbols_ct_TypeInstNs_inst_arg_count(const char * in) {
     const char * p;
     const char * lt;
     int depth;
@@ -787,8 +953,9 @@ int ct_symbols_ct_inst_arg_count(const char * in) {
     }
     return 0;
 }
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:263 */
-static __attribute__((unused)) const char * ct_inst_enc_one_text(const char * arg) {
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:460 */
+static __attribute__((unused)) const char * ct_symbols_ct_TypeInstNs_enc_one_text(const char * arg) {
     char * buf = 0;
     int cap = 0;
     const char * pooled;
@@ -868,8 +1035,9 @@ static __attribute__((unused)) const char * ct_inst_enc_one_text(const char * ar
         ct_source_ct_TextNs_release((&buf), (&cap));
         return (const char *)(0);
 }
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:306 */
-const char * ct_symbols_ct_inst_encode_text(const char * tmpl, int nargs, char * * args) {
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:502 */
+const char * ct_symbols_ct_TypeInstNs_inst_encode_text(const char * tmpl, int nargs, char * * args) {
     char * buf = 0;
     int cap = 0;
     int i;
@@ -888,7 +1056,7 @@ const char * ct_symbols_ct_inst_encode_text(const char * tmpl, int nargs, char *
         goto fail;
     }
     for (i = 0; i < nargs; i++)     {
-        enc = ct_inst_enc_one_text(((args && args[i]) ? args[i] : ""));
+        enc = ct_symbols_ct_TypeInstNs_enc_one_text(((args && args[i]) ? args[i] : ""));
         if ((!enc))         {
             goto fail;
         }
@@ -914,23 +1082,32 @@ const char * ct_symbols_ct_inst_encode_text(const char * tmpl, int nargs, char *
         ct_source_ct_TextNs_release((&buf), (&cap));
         return (const char *)(0);
 }
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:340 */
-int ct_symbols_ct_inst_encode(const char * tmpl, int nargs, char * * args, char * out, int cap) {
-    const char * enc;
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:535 */
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:553 */
+int ct_symbols_ct_TypeInstNs_row_set(char * * rows, int i, const char * s) {
+    char * p;
     size_t n;
-    enc = ct_symbols_ct_inst_encode_text(tmpl, nargs, args);
-    if ((!enc))     {
+    if (((!rows) || (i < 0)))     {
         return (-1);
     }
-    n = strlen(enc);
-    if ((n + 1) > (size_t)(cap))     {
+    if ((!s))     {
+        s = "";
+    }
+    n = strlen(s);
+    p = (char *)(malloc((n + 1)));
+    if ((!p))     {
         return (-1);
     }
-    memcpy(out, enc, (n + 1));
+    memcpy(p, s, (n + 1));
+    free(rows[i]);
+    rows[i] = p;
     return 0;
 }
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:358 */
-int ct_symbols_ct_inst_split(const char * in, const char * * name, int * nargs, char * * args, int argcap, const char * * tail) {
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:571 */
+int ct_symbols_ct_TypeInstNs_inst_split(const char * in, const char * * name, int * nargs, char * * args, int argcap, const char * * tail) {
     const char * p;
     const char * lt;
     const char * gt;
@@ -997,14 +1174,14 @@ int ct_symbols_ct_inst_split(const char * in, const char * * name, int * nargs, 
                 if ((!raw))                 {
                     return (-1);
                 }
-                canon = ct_symbols_ct_type_canon_text(raw);
+                canon = ct_symbols_ct_TypeTextNs_type_canon_text(raw);
                 if ((!canon))                 {
                     return (-1);
                 }
                 if (((!args) || (!args[(*nargs)])))                 {
                     return (-1);
                 }
-                if (ct_symbols_ct_row_set(args, (*nargs), canon) != 0)                 {
+                if (ct_symbols_ct_TypeInstNs_row_set(args, (*nargs), canon) != 0)                 {
                     return (-1);
                 }
                 (*nargs) = ((*nargs) + 1);
@@ -1032,249 +1209,9 @@ int ct_symbols_ct_inst_split(const char * in, const char * * name, int * nargs, 
     }
     return 0;
 }
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:423 */
-int ct_symbols_ct_is_container_type(const char * type) {
-    size_t n;
-    if (type == 0)     {
-        return 0;
-    }
-    n = strlen(type);
-    while (((n > 0) && ((type[(n - 1)] == ' ') || (type[(n - 1)] == '\t'))))     {
-        n--;
-    }
-    if (((n > 0) && (type[(n - 1)] == '*')))     {
-        return 0;
-    }
-    if (strncmp(type, "struct Vec_", 11) == 0)     {
-        return 1;
-    }
-    if (strncmp(type, "struct Map_", 11) == 0)     {
-        return 1;
-    }
-    return 0;
-}
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:439 */
-int ct_symbols_ct_is_string_value_type(const char * type) {
-    const char * b;
-    size_t n;
-    if (type == 0)     {
-        return 0;
-    }
-    b = type;
-    if (strncmp(b, "struct ", 7) == 0)     {
-        b += 7;
-    }
-    while ((((*b) == ' ') || ((*b) == '\t')))     {
-        b++;
-    }
-    n = strlen(b);
-    while (((n > 0) && ((b[(n - 1)] == ' ') || (b[(n - 1)] == '\t'))))     {
-        n--;
-    }
-    if ((((n == 0) || (b[(n - 1)] == '*')) || (b[(n - 1)] == ']')))     {
-        return 0;
-    }
-    if (((n == 6) && (strncmp(b, "String", 6) == 0)))     {
-        return 1;
-    }
-    if (((n == 9) && (strncmp(b, "U16String", 9) == 0)))     {
-        return 2;
-    }
-    return 0;
-}
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:459 */
-int ct_symbols_ct_type_canon(const char * in, char * out, int cap) {
-    int n = 0;
-    int sp = 0;
-    const char * p = in;
-    while ((((*p) == ' ') || ((*p) == '\t')))     {
-        p++;
-    }
-    while ((*p))     {
-        if ((((*p) == ' ') || ((*p) == '\t')))         {
-            sp = 1;
-            p++;
-            continue;
-        }
-        if ((*p) == '*')         {
-            sp = 0;
-            if ((n + 2) > cap)             {
-                return (-1);
-            }
-            out[n] = '*';
-            n++;
-            p++;
-            continue;
-        }
-        if ((sp && (n > 0)))         {
-            if ((n + 2) > cap)             {
-                return (-1);
-            }
-            out[n] = ' ';
-            n++;
-        }
-        sp = 0;
-        if ((n + 2) > cap)         {
-            return (-1);
-        }
-        out[n] = (*p);
-        n++;
-        p++;
-    }
-    out[n] = 0;
-    return 0;
-}
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:495 */
-const char * ct_symbols_ct_type_canon_text(const char * in) {
-    char * buf = 0;
-    int cap = 0;
-    int sp = 0;
-    const char * p = (in ? in : "");
-    const char * pooled;
-    char one[2];
-    if (ct_source_ct_TextNs_init((&buf), (&cap), 32) != 0)     {
-        return (const char *)(0);
-    }
-    while ((((*p) == ' ') || ((*p) == '\t')))     {
-        p++;
-    }
-    while ((*p))     {
-        if ((((*p) == ' ') || ((*p) == '\t')))         {
-            sp = 1;
-            p++;
-            continue;
-        }
-        if ((*p) == '*')         {
-            sp = 0;
-            if (ct_source_ct_TextNs_cat((&buf), (&cap), "*") != 0)             {
-                goto fail;
-            }
-            p++;
-            continue;
-        }
-        if ((sp && (strlen(buf) > 0)))         {
-            if (ct_source_ct_TextNs_cat((&buf), (&cap), " ") != 0)             {
-                goto fail;
-            }
-        }
-        sp = 0;
-        one[0] = (*p);
-        one[1] = 0;
-        if (ct_source_ct_TextNs_cat((&buf), (&cap), one) != 0)         {
-            goto fail;
-        }
-        p++;
-    }
-    pooled = ct_source_ct_InternNs_intern(buf);
-    ct_source_ct_TextNs_release((&buf), (&cap));
-    return pooled;
-    fail:
-        ;
-        ct_source_ct_TextNs_release((&buf), (&cap));
-        return (const char *)(0);
-}
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:535 */
-const char * ct_symbols_ct_generic_subst_text(const char * in, const char * word, const char * repl) {
-    char * buf = 0;
-    int cap = 0;
-    int wl;
-    const char * p = (in ? in : "");
-    const char * pooled;
-    char one[2];
-    if (((!word) || (!word[0])))     {
-        return ct_source_ct_InternNs_intern(p);
-    }
-    if ((!repl))     {
-        repl = "";
-    }
-    wl = (int)(strlen(word));
-    if (ct_source_ct_TextNs_init((&buf), (&cap), 32) != 0)     {
-        return (const char *)(0);
-    }
-    while ((*p))     {
-        if ((((((p == in) || (!ct_symbols_generic_word_char((unsigned char)(p[(-1)])))) && (strncmp(p, word, (size_t)(wl)) == 0)) && (!ct_symbols_generic_word_char((unsigned char)(p[wl])))) && (!ct_symbols_generic_tag_prefix(in, p))))         {
-            if (ct_source_ct_TextNs_cat((&buf), (&cap), repl) != 0)             {
-                goto fail;
-            }
-            p += wl;
-        }
-        else         {
-            one[0] = (*p);
-            one[1] = 0;
-            if (ct_source_ct_TextNs_cat((&buf), (&cap), one) != 0)             {
-                goto fail;
-            }
-            p++;
-        }
-    }
-    pooled = ct_source_ct_InternNs_intern(buf);
-    ct_source_ct_TextNs_release((&buf), (&cap));
-    return pooled;
-    fail:
-        ;
-        ct_source_ct_TextNs_release((&buf), (&cap));
-        return (const char *)(0);
-}
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:570 */
-int ct_symbols_ct_row_set(char * * rows, int i, const char * s) {
-    char * p;
-    size_t n;
-    if (((!rows) || (i < 0)))     {
-        return (-1);
-    }
-    if ((!s))     {
-        s = "";
-    }
-    n = strlen(s);
-    p = (char *)(malloc((n + 1)));
-    if ((!p))     {
-        return (-1);
-    }
-    memcpy(p, s, (n + 1));
-    free(rows[i]);
-    rows[i] = p;
-    return 0;
-}
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:588 */
-int ct_symbols_generic_tag_prefix(const char * in, const char * p) {
-    const char * e;
-    const char * s;
-    int n;
-    e = p;
-    while (((e > in) && ((e[(-1)] == ' ') || (e[(-1)] == '\t'))))     {
-        e--;
-    }
-    s = e;
-    while (((s > in) && ct_symbols_generic_word_char((unsigned char)(s[(-1)]))))     {
-        s--;
-    }
-    n = (int)((e - s));
-    return ((((n == 6) && (strncmp(s, "struct", 6) == 0)) || ((n == 5) && (strncmp(s, "union", 5) == 0))) || ((n == 4) && (strncmp(s, "enum", 4) == 0)));
-}
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:603 */
-int ct_symbols_generic_word_char(int c) {
-    return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
-}
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:611 */
-const char * ct_symbols_impl_arg_canon_text(const char * arg) {
-    const char * s = arg;
-    char * out;
-    int n = 0;
-    if (strncmp(s, "struct ", 7) == 0)     {
-        s += 7;
-    }
-    out = ct_source_ct_ScratchNs_scratch_alloc(((int)(strlen(s)) + 1));
-    while ((*s))     {
-        if ((((*s) != ' ') && ((*s) != '\t')))         {
-            out[n++] = (*s);
-        }
-        s++;
-    }
-    out[n] = 0;
-    return ct_source_ct_InternNs_intern(out);
-}
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:629 */
-int ct_symbols_impl_pat_split(const char * pat, const char * * name, char * * args, int argcap, int * na) {
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:636 */
+int ct_symbols_ct_TypeInstNs_impl_pat_split(const char * pat, const char * * name, char * * args, int argcap, int * na) {
     const char * lt = strchr(pat, '<');
     const char * end;
     const char * p;
@@ -1316,7 +1253,7 @@ int ct_symbols_impl_pat_split(const char * pat, const char * * name, char * * ar
             if ((!arg))             {
                 return 0;
             }
-            if (ct_symbols_ct_row_set(args, n, arg) != 0)             {
+            if (ct_symbols_ct_TypeInstNs_row_set(args, n, arg) != 0)             {
                 return 0;
             }
             n++;
@@ -1335,110 +1272,11 @@ int ct_symbols_impl_pat_split(const char * pat, const char * * name, char * * ar
     (*na) = n;
     return (n > 0);
 }
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:670 */
-int ct_symbols_inst_enc_one(const char * arg, char * out, int cap) {
-    int n = 0;
-    int rl;
-    const char * p = arg;
-    const char * rep;
-    if (strncmp(p, "struct ", 7) == 0)     {
-        p += 7;
-    }
-    else     {
-        if (strncmp(p, "union ", 6) == 0)         {
-            if ((n + 3) > cap)             {
-                return (-1);
-            }
-            out[n] = 'u';
-            out[(n + 1)] = '_';
-            n += 2;
-            p += 6;
-        }
-        else         {
-            if (strncmp(p, "enum ", 5) == 0)             {
-                if ((n + 3) > cap)                 {
-                    return (-1);
-                }
-                out[n] = 'e';
-                out[(n + 1)] = '_';
-                n += 2;
-                p += 5;
-            }
-        }
-    }
-    while ((*p))     {
-        rep = "";
-        if ((*p) == '*')         {
-            rep = "_p";
-        }
-        else         {
-            if ((*p) == ' ')             {
-                rep = "_";
-            }
-            else             {
-                if ((*p) == '_')                 {
-                    rep = "__";
-                }
-                else                 {
-                    if ((*p) == '<')                     {
-                        rep = "_l";
-                    }
-                    else                     {
-                        if ((*p) == '>')                         {
-                            rep = "_r";
-                        }
-                        else                         {
-                            if ((*p) == ',')                             {
-                                rep = "_c";
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        rl = (int)(strlen(rep));
-        if (rl > 0)         {
-            if (((n + rl) + 1) > cap)             {
-                return (-1);
-            }
-            memcpy((out + n), rep, (size_t)(rl));
-            n += rl;
-        }
-        else         {
-            if ((n + 2) > cap)             {
-                return (-1);
-            }
-            out[n] = (*p);
-            n++;
-        }
-        p++;
-    }
-    out[n] = 0;
-    return n;
-}
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:718 */
-void ct_symbols_meth_host_key(const char * host, char * out, int cap) {
-    const char * p;
-    int i;
-    p = host;
-    if (strncmp(p, "struct ", 7) == 0)     {
-        p += 7;
-    }
-    else     {
-        if (strncmp(p, "union ", 6) == 0)         {
-            p += 6;
-        }
-    }
-    i = 0;
-    while ((((((*p) && ((*p) != '<')) && ((*p) != ' ')) && ((*p) != '*')) && ((i + 1) < cap)))     {
-        out[i] = (*p);
-        i++;
-        p++;
-    }
-    out[i] = 0;
-}
-/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:739 */
-const char * ct_symbols_type_key_text_low(const char * in) {
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:677 */
+
+/* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:725 */
+const char * ct_symbols_ct_TypeInstNs_type_key_low(const char * in) {
     char * raw = 0;
     char * w = 0;
     char one[2];
@@ -1533,3 +1371,4 @@ const char * ct_symbols_type_key_text_low(const char * in) {
         ct_source_ct_TextNs_release((&raw), (&rawcap));
         return (const char *)(0);
 }
+

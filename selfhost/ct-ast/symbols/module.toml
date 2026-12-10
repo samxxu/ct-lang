@@ -1,6 +1,6 @@
 # REF-1 W6d: one module directory, one declaration (D-040 D2).
 module = "symbols"
 owns = ["Limits.h.ct", "Symbols.h.ct", "SymbolsTypeText.h.ct"]
-types = ["Adt", "AdtField", "AdtReg", "AdtTable", "AdtVariant", "AliasExport", "AliasRow", "AliasTable", "BareTable", "BareTypeRow", "CNameRow", "CNameTable", "Closure", "Field", "FieldSet", "Fn", "FnParam", "FnParamSet", "FnRegistry", "FnTable", "GenericInst", "ImplReg", "InstReg", "ImportAliasTable", "Limits", "MethAnn", "MethParam", "MethParamSet", "MethodSig", "ParseCtx", "Registries", "Scope", "ScopeStack", "StructDef", "StructImpl", "StructInst", "StructTable", "StructTmpl", "Symbols", "TmplReg", "SymbolsTypeText", "Trait", "TypeAlias", "TypeRow", "TypeTable", "Var", "VarTable"]
+types = ["Adt", "AdtField", "AdtReg", "AdtTable", "AdtVariant", "AliasExport", "AliasRow", "AliasTable", "BareTable", "BareTypeRow", "CNameRow", "CNameTable", "Closure", "Field", "FieldSet", "Fn", "FnParam", "FnParamSet", "FnRegistry", "FnTable", "GenericInst", "ImplReg", "InstReg", "ImportAliasTable", "Limits", "MethAnn", "MethParam", "MethParamSet", "MethodSig", "ParseCtx", "Registries", "Scope", "ScopeStack", "StructDef", "StructImpl", "StructInst", "StructTable", "StructTmpl", "Symbols", "TmplReg", "SymbolsTypeText", "ct_TypeTextNs", "ct_TypeInstNs", "Trait", "TypeAlias", "TypeRow", "TypeTable", "Var", "VarTable"]
 exports = ["Symbols", "SymbolsTypeText"]
 deps = ["source"]

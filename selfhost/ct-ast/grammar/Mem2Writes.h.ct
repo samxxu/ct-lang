@@ -199,7 +199,7 @@ static int mem2_receiver_is_container(struct Arena *ar, struct Symbols *sym, int
     vi = w11_ctx_93->find_var((*ar->node(recv)).text2);
     if (vi < 0) return 0;
     struct Scope *w11_scope_94 = symbols::sym_scope(sym);
-    return symbols::ct_is_container_type(w11_scope_94->var_at(vi)->type);
+    return symbols::ct_TypeTextNs::is_container(w11_scope_94->var_at(vi)->type);
 }
 
 /* Mark one parameter as directly escaping. First write wins so the diagnostic

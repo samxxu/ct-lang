@@ -776,7 +776,7 @@ static const char *tmpl_type_key(const char *t)
     while (*p == ' ' || *p == '\t') p++;
     if (strncmp(p, "struct ", 7) == 0) p += 7;
     else if (strncmp(p, "union ", 6) == 0) p += 6;
-    return symbols::type_key_text_low(p);
+    return symbols::ct_TypeInstNs::type_key_low(p);
 }
 
 /* LANG-37: one item of a `format()` sink. `tag` selects the append kernel;
@@ -1517,7 +1517,7 @@ impl ExprConvertOps for ct_ExprConvert {
             otp = symbols::sym_adt(h_expr->wire.sym)->regs->tmpl.ct_tmpls(&otn);
             if (oti >= 0 && otp && otp[oti].shadow && otp[oti].cbase)
                 obase = otp[oti].cbase;
-            enc = symbols::ct_inst_encode_text(obase, 1, aa);
+            enc = symbols::ct_TypeInstNs::inst_encode_text(obase, 1, aa);
             if (!enc)
                 return diag::ct_DiagBanner::sem_error(srcpos,
                     "the strict conversion target is too long", ct_PsUtilNs::path());
@@ -1565,7 +1565,7 @@ impl ExprConvertOps for ct_ExprConvert {
             for (f = 0; f < adts[ai].variants[v].nfields; f++) {
                 const char *ft = adts[ai].variants[v].fields[f].type;
                 int dep;
-                if (symbols::ct_is_string_value_type(ft)) return 1;
+                if (symbols::ct_TypeTextNs::is_string_value(ft)) return 1;
                 if (ft && (strstr(ft, "Vec_") || strstr(ft, "Map_")
                            || strstr(ft, "Option_") || strstr(ft, "Result_")
                            || strstr(ft, "Box_")))
@@ -1583,7 +1583,7 @@ impl ExprConvertOps for ct_ExprConvert {
         int ai;
 
         if (!ft || !ft[0] || strchr(ft, '*')) return 0;
-        if (symbols::ct_is_string_value_type(ft)) return 1;
+        if (symbols::ct_TypeTextNs::is_string_value(ft)) return 1;
         struct AdtTable *w11_adt_72 = symbols::sym_adt(h_expr->wire.sym);
         ai = w11_adt_72->adt_from_type(ft);
         return ai >= 0 && self->argtemp_adt_owns(ai, 0);
@@ -1644,7 +1644,7 @@ impl ExprConvertOps for ct_ExprConvert {
         (void)h_expr;
         struct Adt *adts;
 
-        k = symbols::ct_is_string_value_type(ft);
+        k = symbols::ct_TypeTextNs::is_string_value(ft);
         if (k == 1) return source::ct_InternNs::intern("struct String");
         if (k == 2) return source::ct_InternNs::intern("struct U16String");
         struct AdtTable *w11_adt_73 = symbols::sym_adt(h_expr->wire.sym);
@@ -1807,10 +1807,10 @@ impl ExprConvertOps for ct_ExprConvert {
                 if (strcmp(ak, fk) != 0
                     && !(h_expr->wire.sup->ps_iface_ref_type_text( ft, &itr, &ip)
                          && w11_aliases_74->find_trait(itr) >= 0)
-                    && !symbols::ct_is_string_value_type(at)
-                    && !symbols::ct_is_string_value_type(ft)
-                    && !symbols::ct_is_container_type(at)
-                    && !symbols::ct_is_container_type(ft)
+                    && !symbols::ct_TypeTextNs::is_string_value(at)
+                    && !symbols::ct_TypeTextNs::is_string_value(ft)
+                    && !symbols::ct_TypeTextNs::is_container(at)
+                    && !symbols::ct_TypeTextNs::is_container(ft)
                     && strstr(at, "Box_") == 0 && strstr(ft, "Box_") == 0
                     /* A source type that declares `as` is a conversion site,
                        and so is an aggregate-to-aggregate pair (that is where the
@@ -2367,7 +2367,7 @@ impl ExprScanOps for ct_ExprScan {
         for (mi = 0; mi < hn; mi++) {
             if (hm[mi].is_binding) continue;
             if (!hm[mi].is_static || !hm[mi].type_host) continue;
-            tk = symbols::type_key_text_low(hm[mi].host_type);
+            tk = symbols::ct_TypeInstNs::type_key_low(hm[mi].host_type);
             if (!tk) continue;
             if (strcmp(tk, "char*") != 0) continue;
             for (bj = 0; bj < hm[mi].nb; bj++)
@@ -2422,7 +2422,7 @@ impl ExprScanOps for ct_ExprScan {
         /* `struct Vec_Show__iface` also ends in `_iface` (a container of an
            interface element), so the suffix alone is not an interface value; and
            an interface value keeps one real field, `.self`. */
-        if (!symbols::ct_is_container_type(frty)
+        if (!symbols::ct_TypeTextNs::is_container(frty)
             && strcmp(fname, "self") != 0
             && h_expr->wire.sup->ps_iface_ref_type_text( frty, &ifn, &ifp)
             && w11_aliases_69->find_trait(ifn) >= 0)
@@ -3211,14 +3211,14 @@ impl ExprAtomNameOps for ct_ExprAtom {
            the D4.4 escape hatch must stay compilable. */
         {
             int mi, bi;
-            const char *rk3 = symbols::type_key_text_low(rtype);
+            const char *rk3 = symbols::ct_TypeInstNs::type_key_low(rtype);
             for (mi = 0; rk3 && mi < *h_expr->tables.nmaps; mi++) {
                 struct MapTable *hm3 = &(*h_expr->tables.maps)[mi];
                 const char *hk3;
                 if (!hm3->is_static || !hm3->type_host) continue;
                 if (!hm3->is_builtin && !hm3->shadowed) continue;
                 if (strcmp(hm3->trait, nbuf) != 0) continue;
-                hk3 = symbols::type_key_text_low(hm3->host_type);
+                hk3 = symbols::ct_TypeInstNs::type_key_low(hm3->host_type);
                 if (!hk3 || strcmp(hk3, rk3) != 0) continue;
                 for (bi = 0; bi < hm3->nb; bi++)
                     if (strcmp(hm3->b[bi].method, qc) == 0) {
@@ -4924,7 +4924,7 @@ impl ExprCallOps for ct_ExprPostfix {
                                 return -1;
                             continue;
                         }
-                        if (!symbols::ct_is_container_type(rtype))
+                        if (!symbols::ct_TypeTextNs::is_container(rtype))
                             return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, mcol),
                                 "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
                                 ct_PsUtilNs::path());
@@ -5205,7 +5205,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                         }
                         /* L29-10 / L29-11: a container never stores an
                            `own` / `borrow` value, nor another container. */
-                        if (symbols::ct_is_container_type(ibase)
+                        if (symbols::ct_TypeTextNs::is_container(ibase)
                             && (strcmp(fname, "push") == 0
                                 || strcmp(fname, "set") == 0
                                 || strcmp(fname, "put") == 0)) {
@@ -5407,7 +5407,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                    `unsigned int` would miss each other
                    here while the recipe still expands,
                    dropping a surplus actual in silence */
-                rk = symbols::type_key_text_low(rt2);
+                rk = symbols::ct_TypeInstNs::type_key_low(rt2);
                 if (!rk) return h_expr->wire.sup->ps_fail( "out of memory");
                 /* D-036 D4.1: the same priority the
                    emitter applies. When the built-in
@@ -5421,7 +5421,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                     if (!hm[mi2].is_static
                         || !hm[mi2].type_host
                         || !hm[mi2].is_builtin) continue;
-                    tk = symbols::type_key_text_low(
+                    tk = symbols::ct_TypeInstNs::type_key_low(
                             hm[mi2].host_type);
                     if (!tk) return h_expr->wire.sup->ps_fail( "out of memory");
                     if (strcmp(tk, rk) != 0) continue;
@@ -5437,7 +5437,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                     if (hm[mi2].is_binding) continue;
                     if (!hm[mi2].is_static
                         || !hm[mi2].type_host) continue;
-                    tk = symbols::type_key_text_low(hm[mi2].host_type);
+                    tk = symbols::ct_TypeInstNs::type_key_low(hm[mi2].host_type);
                     if (!tk) return h_expr->wire.sup->ps_fail( "out of memory");
                     if (strcmp(tk, rk) != 0) continue;
                     if (hb && !hm[mi2].is_builtin) continue;
@@ -6469,7 +6469,7 @@ impl ExprParseOps for Expr {
                 int vj = w11_ctx_224->find_var((*self->wire.arena->node(right)).text2);
                 struct Scope *w11_scope_226 = symbols::sym_scope(self->wire.sym);
                 if (vi >= 0 && vj >= 0 && !w11_scope_226->var_at(vj)->cview
-                    && symbols::ct_is_container_type(w11_scope_226->var_at(vi)->type)
+                    && symbols::ct_TypeTextNs::is_container(w11_scope_226->var_at(vi)->type)
                     && strcmp(w11_scope_226->var_at(vi)->type,
                               w11_scope_226->var_at(vj)->type) == 0)
                     return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(aline, acol),

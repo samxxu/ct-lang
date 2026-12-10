@@ -123,6 +123,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -2437,7 +2439,7 @@ int ct_grammar_Stmt_pme_arm_asg(struct grammar_Stmt *self, int pushed, int body,
 /* selfhost/ct-ast/grammar/StmtMatch.h.ct:120 */
 const char * ct_grammar_match_expr_type_key_text(const char * in) {
     const char * k;
-    k = ct_symbols_type_key_text_low(in);
+    k = ct_symbols_ct_TypeInstNs_type_key_low(in);
     if ((!k))     {
         return (const char *)(0);
     }

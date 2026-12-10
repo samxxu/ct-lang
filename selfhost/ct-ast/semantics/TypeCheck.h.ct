@@ -64,7 +64,7 @@ pub int tc_fail(struct TypeCheck *self, const char *msg);
    let the component units and the one-session wiring see them. */
 const char *type_key_text(const char *in)
 {
-    return symbols::type_key_text_low(in);
+    return symbols::ct_TypeInstNs::type_key_low(in);
 }
 
 /* The session-level helpers: one node factory and one error text. */

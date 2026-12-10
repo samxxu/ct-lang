@@ -63,6 +63,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -1925,7 +1927,7 @@ static int ct_semantics_ct_OwnPlanner_semantics_OwnRec_adt_own_kind(void *self, 
     if ((strchr(type, '*') || strchr(type, '[')))     {
         return 0;
     }
-    if (ct_symbols_ct_is_string_value_type(type))     {
+    if (ct_symbols_ct_TypeTextNs_is_string_value(type))     {
         return 1;
     }
     base = ct_semantics_ct_OwnType_adt_base_type_text(h, type);
@@ -2237,7 +2239,7 @@ const char * ct_semantics_ct_OwnText_emit_gsub_type_text(struct semantics_ct_Own
         if ((!(*h->gtarg)[i]))         {
             continue;
         }
-        cur = ct_symbols_ct_generic_subst_text(cur, (*h->gtparam)[i], (*h->gtarg)[i]);
+        cur = ct_symbols_ct_TypeTextNs_generic_subst_text(cur, (*h->gtparam)[i], (*h->gtarg)[i]);
         if ((!cur))         {
             return (const char *)(0);
         }
@@ -2413,7 +2415,7 @@ const char * ct_semantics_ct_OwnText_sb_life_prefix_text(struct semantics_ct_Own
     if ((((!type) || (!type[0])) || strchr(type, '*')))     {
         return 0;
     }
-    k = ct_symbols_ct_is_string_value_type(type);
+    k = ct_symbols_ct_TypeTextNs_is_string_value(type);
     if (k)     {
         return h->prefix(k);
     }
@@ -2488,7 +2490,7 @@ int ct_semantics_ct_OwnType_sb_value_type_owns(struct semantics_ct_OwnHost * h, 
     if ((((!type) || (!type[0])) || strchr(type, '*')))     {
         return 0;
     }
-    if (ct_symbols_ct_is_string_value_type(type))     {
+    if (ct_symbols_ct_TypeTextNs_is_string_value(type))     {
         return 1;
     }
     if (ct_semantics_ct_OwnType_sb_payload_autodrop_type(h, type))     {
@@ -2967,7 +2969,7 @@ int ct_semantics_ct_OwnDecl_sb_assign(struct semantics_ct_OwnHost * h, int n, in
         }
         t = (*ct_ast_Arena_node(h->arena, n)).text;
     }
-    kind = ct_symbols_ct_is_string_value_type(t);
+    kind = ct_symbols_ct_TypeTextNs_is_string_value(t);
     if ((!kind))     {
         struct symbols_AdtTable * w11_adt_314 = ct_symbols_sym_adt(h->sym);
         ai = w11_adt_314->__symbols_structops_vptr->adt_from_type(w11_adt_314, t);
@@ -3165,7 +3167,7 @@ void ct_semantics_ct_OwnDecl_sb_mark_aggregate(struct semantics_ct_OwnHost * h, 
         if (w11_adt_325->__symbols_structops_vptr->struct_field_at(w11_adt_325, si, fi)->dims[0])         {
             continue;
         }
-        if ((!ct_symbols_ct_is_string_value_type(w11_adt_325->__symbols_structops_vptr->struct_field_at(w11_adt_325, si, fi)->type)))         {
+        if ((!ct_symbols_ct_TypeTextNs_is_string_value(w11_adt_325->__symbols_structops_vptr->struct_field_at(w11_adt_325, si, fi)->type)))         {
             continue;
         }
         ct_semantics_ct_OwnRet_sb_field_mark(h, ct_semantics_ct_OwnRows_sb_local_at(owner)->name, w11_adt_325->__symbols_structops_vptr->struct_field_at(w11_adt_325, si, fi)->name, owner);
@@ -3219,7 +3221,7 @@ int ct_semantics_ct_OwnText_sb_owning_struct_type(struct semantics_ct_OwnHost * 
         return 0;
     }
     for (fi = 0; fi < w11_adt_329->__symbols_structops_vptr->struct_at(w11_adt_329, si)->nfields; fi++)     {
-        if (((!w11_adt_329->__symbols_structops_vptr->struct_field_at(w11_adt_329, si, fi)->dims[0]) && ct_symbols_ct_is_string_value_type(w11_adt_329->__symbols_structops_vptr->struct_field_at(w11_adt_329, si, fi)->type)))         {
+        if (((!w11_adt_329->__symbols_structops_vptr->struct_field_at(w11_adt_329, si, fi)->dims[0]) && ct_symbols_ct_TypeTextNs_is_string_value(w11_adt_329->__symbols_structops_vptr->struct_field_at(w11_adt_329, si, fi)->type)))         {
             return 1;
         }
     }
@@ -3281,7 +3283,7 @@ int ct_semantics_ct_OwnDecl_sb_decl(struct semantics_ct_OwnHost * h, int n, int 
         return (-1);
     }
     tp = (*ct_ast_Arena_node(h->arena, n)).text;
-    kind = ct_symbols_ct_is_string_value_type(tp);
+    kind = ct_symbols_ct_TypeTextNs_is_string_value(tp);
     struct symbols_AdtTable * w11_adt_315 = ct_symbols_sym_adt(h->sym);
     adt = (((!strchr(tp, '*')) && (w11_adt_315->__symbols_structops_vptr->adt_from_type(w11_adt_315, tp) >= 0)) && ct_semantics_ct_OwnRec_adt_owns(h, w11_adt_315->__symbols_structops_vptr->adt_from_type(w11_adt_315, tp), 0));
     bind = (((*ct_ast_Arena_node(h->arena, n)).aux == 3) && (ct_semantics_ct_OwnText_sb_life_prefix_text(h, tp) != 0));
@@ -3641,7 +3643,7 @@ int ct_semantics_ct_OwnDecl_sb_push_params(struct semantics_ct_OwnHost * h, int 
             if ((((*ct_ast_Arena_node(h->arena, p)).aux != 2) && ((*ct_ast_Arena_node(h->arena, p)).aux != 3)))             {
                 struct symbols_AdtTable * w11_adt_331 = ct_symbols_sym_adt(h->sym);
                 ai2 = (strchr(ft, '*') ? (-1) : w11_adt_331->__symbols_structops_vptr->adt_from_type(w11_adt_331, ft));
-                if (((ct_symbols_ct_is_string_value_type(ft) || ((ai2 >= 0) && ct_semantics_ct_OwnRec_adt_owns(h, ai2, 0))) || (inst && ct_semantics_ct_OwnType_sb_value_autodrop_type(h, ft))))                 {
+                if (((ct_symbols_ct_TypeTextNs_is_string_value(ft) || ((ai2 >= 0) && ct_semantics_ct_OwnRec_adt_owns(h, ai2, 0))) || (inst && ct_semantics_ct_OwnType_sb_value_autodrop_type(h, ft))))                 {
                     ct_semantics_ct_OwnDecl_sb_push(h, nm, ft, 1);
                 }
             }

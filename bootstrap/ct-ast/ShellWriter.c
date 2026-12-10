@@ -91,6 +91,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -949,8 +951,8 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         if (t < 0)         {
             continue;
         }
-        _self->ctx->host->gen.gtparam = ct_symbols_ct_text_rows_reserve(_self->ctx->host->gen.gtparam, _self->ctx->host->gen.gtcap, 1, (&_self->ctx->host->gen.gtcap));
-        _self->ctx->host->gen.gtarg = ct_symbols_ct_text_rows_reserve(_self->ctx->host->gen.gtarg, _self->ctx->host->gen.gtacap, 1, (&_self->ctx->host->gen.gtacap));
+        _self->ctx->host->gen.gtparam = ct_symbols_ct_TypeInstNs_text_rows_reserve(_self->ctx->host->gen.gtparam, _self->ctx->host->gen.gtcap, 1, (&_self->ctx->host->gen.gtcap));
+        _self->ctx->host->gen.gtarg = ct_symbols_ct_TypeInstNs_text_rows_reserve(_self->ctx->host->gen.gtarg, _self->ctx->host->gen.gtacap, 1, (&_self->ctx->host->gen.gtacap));
         if (((((!_self->ctx->host->gen.gtparam) || (_self->ctx->host->gen.gtcap < 1)) || (!_self->ctx->host->gen.gtarg)) || (_self->ctx->host->gen.gtacap < 1)))         {
             return _self->__emit_shellwriterops_vptr->wfail(_self, "out of memory");
         }
@@ -1404,7 +1406,7 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_emit_Shel
         free(args);
         return ins[ii].name;
     }
-    enc = ct_symbols_ct_inst_encode_text(ins[ii].tmpl, nargs, args);
+    enc = ct_symbols_ct_TypeInstNs_inst_encode_text(ins[ii].tmpl, nargs, args);
     free(args);
     return (enc ? enc : ins[ii].name);
 }
@@ -2096,10 +2098,10 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     if ((strchr(ctype, '*') || strchr(ctype, '[')))     {
         return 0;
     }
-    if (ct_symbols_ct_is_string_value_type(ctype))     {
+    if (ct_symbols_ct_TypeTextNs_is_string_value(ctype))     {
         return 1;
     }
-    if (ct_symbols_ct_is_container_type(ctype))     {
+    if (ct_symbols_ct_TypeTextNs_is_container(ctype))     {
         return 1;
     }
     struct symbols_AdtTable * w11_adt_472 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
@@ -2141,10 +2143,10 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     if ((strchr(elem, '*') || strchr(elem, '[')))     {
         return 0;
     }
-    if (ct_symbols_ct_is_string_value_type(elem))     {
+    if (ct_symbols_ct_TypeTextNs_is_string_value(elem))     {
         return 0;
     }
-    if (ct_symbols_ct_is_container_type(elem))     {
+    if (ct_symbols_ct_TypeTextNs_is_container(elem))     {
         return 0;
     }
     struct symbols_AdtTable * w11_adt_477 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
@@ -2174,7 +2176,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     int got_r;
     int got_rel;
     struct symbols_StructImpl * im;
-    if (ct_symbols_ct_is_container_type(elem))     {
+    if (ct_symbols_ct_TypeTextNs_is_container(elem))     {
         return 1;
     }
     {
@@ -2908,8 +2910,8 @@ static __attribute__((unused)) __attribute__((unused)) void ct_emit_ShellWriter_
         return;
     }
     nt = im[ki].ntparams;
-    _self->ctx->host->gen.gtparam = ct_symbols_ct_text_rows_reserve(_self->ctx->host->gen.gtparam, _self->ctx->host->gen.gtcap, nt, (&_self->ctx->host->gen.gtcap));
-    _self->ctx->host->gen.gtarg = ct_symbols_ct_text_rows_reserve(_self->ctx->host->gen.gtarg, _self->ctx->host->gen.gtacap, nt, (&_self->ctx->host->gen.gtacap));
+    _self->ctx->host->gen.gtparam = ct_symbols_ct_TypeInstNs_text_rows_reserve(_self->ctx->host->gen.gtparam, _self->ctx->host->gen.gtcap, nt, (&_self->ctx->host->gen.gtcap));
+    _self->ctx->host->gen.gtarg = ct_symbols_ct_TypeInstNs_text_rows_reserve(_self->ctx->host->gen.gtarg, _self->ctx->host->gen.gtacap, nt, (&_self->ctx->host->gen.gtacap));
     if (((nt > 0) && ((((!_self->ctx->host->gen.gtparam) || (_self->ctx->host->gen.gtcap < nt)) || (!_self->ctx->host->gen.gtarg)) || (_self->ctx->host->gen.gtacap < nt))))     {
         return;
     }
@@ -2988,7 +2990,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     int protocol;
     int fieldwise;
     const char * ename;
-    handle = ct_symbols_ct_is_container_type(elem);
+    handle = ct_symbols_ct_TypeTextNs_is_container(elem);
     protocol = _self->__emit_shellcellops_vptr->elem_has_protocol(_self, elem);
     fieldwise = ((!protocol) && _self->__emit_shellcellops_vptr->elem_field_owns(_self, elem));
     ename = elem;
@@ -3086,7 +3088,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     int si;
     int k;
     int m;
-    if (ct_symbols_ct_is_container_type(elem))     {
+    if (ct_symbols_ct_TypeTextNs_is_container(elem))     {
         return 0;
     }
     if (strncmp(elem, "struct ", 7) != 0)     {

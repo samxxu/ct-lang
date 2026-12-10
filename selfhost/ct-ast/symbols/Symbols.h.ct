@@ -2625,7 +2625,7 @@ impl TraitOps for AliasTable {
             return self->owner->cnames.fail("a generic trait instance must be created in its owner unit");
         /* `Iter<char *>` and `Iter<char*>` must land on the same row. Nested
            instances keep their source-canonical spelling (`Vec<int>`). */
-        enc = ct_inst_encode_text(tname, nargs, args);
+        enc = ct_TypeInstNs::inst_encode_text(tname, nargs, args);
         if (!enc) return self->owner->cnames.fail("out of memory");
         ni = self->find_trait(enc);
         if (ni >= 0) {
@@ -2658,14 +2658,14 @@ impl TraitOps for AliasTable {
         self->owner->adt.traits[ni].tmpl = ti;
         self->owner->adt.traits[ni].ntparams = 0;
         self->owner->adt.traits[ni].nargs = nargs;
-        self->owner->adt.traits[ni].carg = ct_rows_reserve(self->owner->adt.traits[ni].carg,
+        self->owner->adt.traits[ni].carg = ct_TypeInstNs::rows_reserve(self->owner->adt.traits[ni].carg,
                                                 self->owner->adt.traits[ni].cacap,
                                                 nargs, &self->owner->adt.traits[ni].cacap);
         if ((nargs > 0 && !self->owner->adt.traits[ni].carg)
             || self->owner->adt.traits[ni].cacap < nargs)
             return self->owner->cnames.fail("out of memory");
         for (pi = 0; pi < nargs; pi++)
-            if (ct_row_set(self->owner->adt.traits[ni].carg, pi,
+            if (ct_TypeInstNs::row_set(self->owner->adt.traits[ni].carg, pi,
                            args && args[pi] ? args[pi] : "") != 0)
                 return self->owner->cnames.fail("out of memory");
         /* The instance owns its signatures: grow its own block and copy the
@@ -2702,14 +2702,14 @@ impl TraitOps for AliasTable {
                2000-byte argument is not cut at a MAX_TEXT scratch row. */
             for (pi = 0; pi < nargs; pi++) {
                 const char *sub = cargs && cargs[pi] ? cargs[pi] : "";
-                const char *nret = ct_generic_subst_text(self->owner->adt.traits[ni].m[mi].ret,
+                const char *nret = ct_TypeTextNs::generic_subst_text(self->owner->adt.traits[ni].m[mi].ret,
                                                          self->owner->adt.traits[ti].tparam[pi], sub);
                 if (!nret) return self->owner->cnames.fail("out of memory");
                 self->owner->adt.traits[ni].m[mi].ret = nret;
                 for (pk = 0; pk < self->owner->adt.traits[ni].m[mi].nparams; pk++) {
                     const char *pt = self->owner->adt.traits[ni].m[mi].type_at(pk);
                     int ann = self->owner->adt.traits[ni].m[mi].ann_at(pk);
-                    const char *ntype = ct_generic_subst_text(
+                    const char *ntype = ct_TypeTextNs::generic_subst_text(
                         pt, self->owner->adt.traits[ti].tparam[pi], sub);
                     if (!ntype) return self->owner->cnames.fail("out of memory");
                     self->owner->adt.traits[ni].m[mi].set_param(pk, ntype, ann);
@@ -2732,9 +2732,9 @@ impl TraitOps for AliasTable {
                     const char *a, *b;
                     if (!self->owner->adt.traits[ni].m[mi].pset
                         || !self->owner->adt.traits[ni].m[mj].pset) { same = 0; break; }
-                    a = type_key_text_low(
+                    a = ct_TypeInstNs::type_key_low(
                         self->owner->adt.traits[ni].m[mi].type_at(mk));
-                    b = type_key_text_low(
+                    b = ct_TypeInstNs::type_key_low(
                         self->owner->adt.traits[ni].m[mj].type_at(mk));
                     if (!a || !b) { same = 0; break; }
                     if (strcmp(a, b) != 0) { same = 0; break; }
@@ -2777,7 +2777,7 @@ impl TraitOps for AliasTable {
         tname = source::ct_InternNs::intern_len(use, (int)nl);
         if (!tname) return -1;
         if (nargs < 1) return -1;
-        enc = ct_inst_encode_text(tname, nargs, args);
+        enc = ct_TypeInstNs::inst_encode_text(tname, nargs, args);
         if (!enc) return -1;
         ni = self->find_trait(enc);
         if (ni < 0 && owner >= 0)
@@ -2799,7 +2799,7 @@ impl MethOps for ImportAliasTable {
         int i, k;
         (void)self;
 
-        meth_host_key(host, key, sizeof key);
+        ct_TypeTextNs::meth_host_key(host, key, sizeof key);
         if (!key[0] || !name[0]) return 0;
         i = -1;
         for (k = 0; k < self->owner->adt.nmeth; k++)
@@ -2833,7 +2833,7 @@ impl MethOps for ImportAliasTable {
         char key[160];
         int i;
 
-        meth_host_key(host, key, sizeof key);
+        ct_TypeTextNs::meth_host_key(host, key, sizeof key);
         for (i = 0; i < self->owner->adt.nmeth; i++) {
             size_t hl = strlen(self->owner->adt.meth[i].host);
             int hit = strcmp(self->owner->adt.meth[i].host, key) == 0;
@@ -2853,7 +2853,7 @@ impl MethOps for ImportAliasTable {
         int i, k;
         (void)self;
 
-        meth_host_key(host, key, sizeof key);
+        ct_TypeTextNs::meth_host_key(host, key, sizeof key);
         for (i = 0; i < self->owner->adt.nmeth; i++) {
             size_t hl = strlen(self->owner->adt.meth[i].host);
             int hit = strcmp(self->owner->adt.meth[i].host, key) == 0;
@@ -3196,13 +3196,13 @@ impl StructOps for AdtTable {
         int a;
 
         if (!spelling || !spelling[0]) return -1;
-        raw = adt_strip_type_text(spelling);
+        raw = ct_TypeTextNs::adt_strip_text(spelling);
         if (!raw || !raw[0]) return -1;
         a = self->owner->registries.adt.ct_adt_find(raw);
         if (a >= 0) return a;
         rn = self->owner->bares.resolve_type_text(raw);
         if (rn && rn[0] && strcmp(rn, raw) != 0) {
-            base = adt_strip_type_text(rn);
+            base = ct_TypeTextNs::adt_strip_text(rn);
             if (base) {
                 a = self->owner->registries.adt.ct_adt_find(base);
                 if (a >= 0) return a;
@@ -3211,7 +3211,7 @@ impl StructOps for AdtTable {
         /* a typedef alias records `struct <tag>` as its target (F1) */
         tgt = self->owner->types.type_target_text(raw);
         if (tgt) {
-            base = adt_strip_type_text(tgt);
+            base = ct_TypeTextNs::adt_strip_text(tgt);
             if (base) {
                 a = self->owner->registries.adt.ct_adt_find(base);
                 if (a >= 0) return a;
@@ -3220,7 +3220,7 @@ impl StructOps for AdtTable {
         if (rn && rn[0] && strcmp(rn, raw) != 0) {
             tgt = self->owner->types.type_target_text(rn);
             if (tgt) {
-                base = adt_strip_type_text(tgt);
+                base = ct_TypeTextNs::adt_strip_text(tgt);
                 if (base) {
                     a = self->owner->registries.adt.ct_adt_find(base);
                     if (a >= 0) return a;
@@ -4050,9 +4050,9 @@ impl TmplOps for TmplReg {
         t[n].full = source::ct_InternNs::intern(full);
         if (!t[n].full) return -1;
         t[n].ntparams = ntprm;
-        t[n].tparam = ct_rows_reserve(t[n].tparam, t[n].tcap, ntprm, &t[n].tcap);
+        t[n].tparam = ct_TypeInstNs::rows_reserve(t[n].tparam, t[n].tcap, ntprm, &t[n].tcap);
         if (ntprm > 0 && (!t[n].tparam || t[n].tcap < ntprm)) return -1;
-        t[n].bound = ct_rows_reserve(t[n].bound, t[n].bcap, ntprm, &t[n].bcap);
+        t[n].bound = ct_TypeInstNs::rows_reserve(t[n].bound, t[n].bcap, ntprm, &t[n].bcap);
         if (ntprm > 0 && (!t[n].bound || t[n].bcap < ntprm)) return -1;
         for (k = 0; k < ntprm; k++) {
             snprintf(t[n].tparam[k], MAX_TEXT, "%s", tparams && tparams[k] ? tparams[k] : "");
@@ -4161,14 +4161,14 @@ impl InstOps for InstReg {
         if (!t[n].tmpl) return -1;
         t[n].tmpl_row = row;
         t[n].nargs = nargs;
-        t[n].carg = ct_rows_reserve(t[n].carg, t[n].acap, nargs, &t[n].acap);
+        t[n].carg = ct_TypeInstNs::rows_reserve(t[n].carg, t[n].acap, nargs, &t[n].acap);
         if (nargs > 0 && (!t[n].carg || t[n].acap < nargs)) return -1;
-        t[n].ctype = ct_rows_reserve(t[n].ctype, t[n].ccap, nargs, &t[n].ccap);
+        t[n].ctype = ct_TypeInstNs::rows_reserve(t[n].ctype, t[n].ccap, nargs, &t[n].ccap);
         if (nargs > 0 && (!t[n].ctype || t[n].ccap < nargs)) return -1;
         for (k = 0; k < nargs; k++) {
-            if (ct_row_set(t[n].carg, k, args && args[k] ? args[k] : "") != 0)
+            if (ct_TypeInstNs::row_set(t[n].carg, k, args && args[k] ? args[k] : "") != 0)
                 return -1;
-            if (ct_row_set(t[n].ctype, k, cargs && cargs[k] ? cargs[k] : "") != 0)
+            if (ct_TypeInstNs::row_set(t[n].ctype, k, cargs && cargs[k] ? cargs[k] : "") != 0)
                 return -1;
         }
         t[n].owner = owner;
@@ -4194,13 +4194,13 @@ impl InstOps for InstReg {
         int need, nargs, found, k, j, nins, ok;
         struct StructInst *ins;
 
-        need = ct_inst_arg_count(in);
+        need = ct_TypeInstNs::inst_arg_count(in);
         if (need <= 0) return -1;
-        args = ct_rows_reserve(0, 0, need, &acap);
+        args = ct_TypeInstNs::rows_reserve(0, 0, need, &acap);
         if (!args || acap < need) return -1;
-        if (ct_inst_split(in, &name, &nargs, args, acap, &tail) != 0) return -1;
+        if (ct_TypeInstNs::inst_split(in, &name, &nargs, args, acap, &tail) != 0) return -1;
         if (nargs <= 0) return -1;
-        enc = ct_inst_encode_text(name, nargs, args);
+        enc = ct_TypeInstNs::inst_encode_text(name, nargs, args);
         if (!enc) return -1;
         found = self->ct_inst_find(enc);
         if (found < 0) {
@@ -4213,7 +4213,7 @@ impl InstOps for InstReg {
                 const char *senc;
                 if (!stps[sti].shadow || !stps[sti].cbase
                     || strcmp(stps[sti].name, name) != 0) continue;
-                senc = ct_inst_encode_text(stps[sti].cbase, nargs, args);
+                senc = ct_TypeInstNs::inst_encode_text(stps[sti].cbase, nargs, args);
                 if (!senc) continue;
                 found = self->ct_inst_find(senc);
                 if (found >= 0) {
@@ -4233,7 +4233,7 @@ impl InstOps for InstReg {
                 if (strcmp(ins[k].tmpl, name) != 0 || ins[k].nargs != nargs) continue;
                 ok = 1;
                 for (j = 0; j < nargs; j++) {
-                    cc = ins[k].ctype[j] ? ct_type_canon_text(ins[k].ctype[j]) : 0;
+                    cc = ins[k].ctype[j] ? ct_TypeTextNs::type_canon_text(ins[k].ctype[j]) : 0;
                     if (!ins[k].ctype[j] || !args[j] || !cc
                         || strcmp(cc, args[j]) != 0) {
                         ok = 0;
@@ -4294,17 +4294,17 @@ impl ImplOps for ImplReg {
         snprintf(vals[pi], MAX_TEXT, "%s", cspell);
         return 1;
     }
-    need = ct_inst_arg_count(pat);
+    need = ct_TypeInstNs::inst_arg_count(pat);
     if (need <= 0) {
-        base = impl_arg_canon_text(pat);
-        cbase = impl_arg_canon_text(arg);
+        base = ct_TypeTextNs::impl_arg_canon(pat);
+        cbase = ct_TypeTextNs::impl_arg_canon(arg);
         if (!base || !cbase) return 0;
         return strcmp(base, cbase) == 0;
     }
-    pargs = ct_rows_reserve(0, 0, need, &pcap);
+    pargs = ct_TypeInstNs::rows_reserve(0, 0, need, &pcap);
     if (!pargs || pcap < need) return 0;
-    if (!impl_pat_split(pat, &name, pargs, pcap, &na)) return 0;
-    cbase = impl_arg_canon_text(arg);
+    if (!ct_TypeInstNs::impl_pat_split(pat, &name, pargs, pcap, &na)) return 0;
+    cbase = ct_TypeTextNs::impl_arg_canon(arg);
     if (!cbase) return 0;
     ai = self->owner->registries.inst.ct_inst_find(cbase);
     if (ai < 0) return 0;
@@ -4396,10 +4396,10 @@ impl ImplOps for ImplReg {
         if (!t[n].tmpl) return -1;
         t[n].tmpl_row = row;
         t[n].ntparams = ntprm;
-        t[n].tparam = ct_rows_reserve(t[n].tparam, t[n].tcap, ntprm, &t[n].tcap);
+        t[n].tparam = ct_TypeInstNs::rows_reserve(t[n].tparam, t[n].tcap, ntprm, &t[n].tcap);
         if (ntprm > 0 && (!t[n].tparam || t[n].tcap < ntprm)) return -1;
         t[n].nargs = nargs;
-        t[n].pat = ct_rows_reserve(t[n].pat, t[n].pcap, nargs, &t[n].pcap);
+        t[n].pat = ct_TypeInstNs::rows_reserve(t[n].pat, t[n].pcap, nargs, &t[n].pcap);
         if (nargs > 0 && (!t[n].pat || t[n].pcap < nargs)) return -1;
         for (k = 0; k < ntprm; k++)
             snprintf(t[n].tparam[k], MAX_TEXT, "%s",
@@ -4438,7 +4438,7 @@ impl ImplOps for ImplReg {
         set = 0;
         rc = 0;
         if (nt > 0) {
-            vals = ct_rows_reserve(0, 0, nt, &vcap);
+            vals = ct_TypeInstNs::rows_reserve(0, 0, nt, &vcap);
             set = (int *)calloc((size_t)nt, sizeof(*set));
             if (!vals || vcap < nt || !set) goto done;
         }
@@ -4477,7 +4477,7 @@ impl ImplOps for ImplReg {
         set = 0;
         rc = -1;
         if (nt > 0) {
-            vals = ct_rows_reserve(0, 0, nt, &vcap);
+            vals = ct_TypeInstNs::rows_reserve(0, 0, nt, &vcap);
             set = (int *)calloc((size_t)nt, sizeof(*set));
             if (!vals || vcap < nt || !set) goto done;
         }
@@ -4770,7 +4770,7 @@ impl AdtOps for AdtReg {
             for (f = 0; f < a[tmpl].variants[v].nfields; f++) {
                 sub = a[tmpl].variants[v].fields[f].type;
                 for (k = 0; k < nargs; k++) {
-                    sub = ct_generic_subst_text(sub, a[tmpl].tparams[k],
+                    sub = ct_TypeTextNs::generic_subst_text(sub, a[tmpl].tparams[k],
                                                 cargs && cargs[k] ? cargs[k] : "");
                     if (!sub) return -1;
                 }

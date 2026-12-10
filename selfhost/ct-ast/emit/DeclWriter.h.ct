@@ -1645,7 +1645,7 @@ impl DeclImplOps for DeclWriter {
                        the author still owns it. An array of containers has no
                        single handle and stays with the explicit Drop body. */
                     if (stars == 0 && !w11_adt_550->struct_field_at(si, fi)->dims[0]
-                        && symbols::ct_is_container_type(ft)) {
+                        && symbols::ct_TypeTextNs::is_container(ft)) {
                         const char *cn = strncmp(ft, "struct ", 7) == 0 ? ft + 7 : ft;
                         bl = strlen(cn);
                         while (bl > 0 && (cn[bl - 1] == ' ' || cn[bl - 1] == '\t')) bl--;

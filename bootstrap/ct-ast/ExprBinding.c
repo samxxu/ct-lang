@@ -111,6 +111,8 @@ struct Vec_char_p;
 struct source_ct_TextNs;
 struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
+struct symbols_ct_TypeTextNs;
+struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
 struct symbols_TypeAlias;
@@ -989,7 +991,7 @@ int ct_grammar_Expr_bind_conv_site(struct grammar_Expr *self, int expr, const ch
     if (((_self->modes.types_mode && (*_self->modes.types_mode)) && (!(_self->modes.build_mode && (*_self->modes.build_mode)))))     {
         return expr;
     }
-    if ((((((ct_symbols_ct_is_string_value_type(st) || ct_symbols_ct_is_string_value_type(target)) || ct_symbols_ct_is_container_type(st)) || ct_symbols_ct_is_container_type(target)) || (strstr(st, "Box_") != 0)) || (strstr(target, "Box_") != 0)))     {
+    if ((((((ct_symbols_ct_TypeTextNs_is_string_value(st) || ct_symbols_ct_TypeTextNs_is_string_value(target)) || ct_symbols_ct_TypeTextNs_is_container(st)) || ct_symbols_ct_TypeTextNs_is_container(target)) || (strstr(st, "Box_") != 0)) || (strstr(target, "Box_") != 0)))     {
         return expr;
     }
     if ((ct_grammar_Expr_bind_conv_struct_like(_self, st) && ct_grammar_Expr_bind_conv_struct_like(_self, target)))     {

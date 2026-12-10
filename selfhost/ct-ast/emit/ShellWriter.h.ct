@@ -615,9 +615,9 @@ impl ShellWriterOps for ShellWriter {
             struct FnRegistry *w11_fns_147 = symbols::sym_fns(self->ctx->host->env.sym);
             t = w11_fns_147->fn_at(symbols::sym_fns(self->ctx->host->env.sym)->ginsts[i].func)->body;
             if (t < 0) continue;
-            self->ctx->host->gen.gtparam = symbols::ct_text_rows_reserve(self->ctx->host->gen.gtparam, self->ctx->host->gen.gtcap,
+            self->ctx->host->gen.gtparam = symbols::ct_TypeInstNs::text_rows_reserve(self->ctx->host->gen.gtparam, self->ctx->host->gen.gtcap,
                                                                 1, &self->ctx->host->gen.gtcap);
-            self->ctx->host->gen.gtarg = symbols::ct_text_rows_reserve(self->ctx->host->gen.gtarg, self->ctx->host->gen.gtacap,
+            self->ctx->host->gen.gtarg = symbols::ct_TypeInstNs::text_rows_reserve(self->ctx->host->gen.gtarg, self->ctx->host->gen.gtacap,
                                                               1, &self->ctx->host->gen.gtacap);
             if (!self->ctx->host->gen.gtparam || self->ctx->host->gen.gtcap < 1 || !self->ctx->host->gen.gtarg || self->ctx->host->gen.gtacap < 1)
                 return self->wfail("out of memory");
@@ -905,7 +905,7 @@ impl ShellHeaderOps for ShellWriter {
             free(args);
             return ins[ii].name;
         }
-        enc = symbols::ct_inst_encode_text(ins[ii].tmpl, nargs, args);
+        enc = symbols::ct_TypeInstNs::inst_encode_text(ins[ii].tmpl, nargs, args);
         free(args);
         return enc ? enc : ins[ii].name;
     }
@@ -1498,8 +1498,8 @@ impl ShellCellOps for ShellWriter {
 
         if (!ctype || !ctype[0] || depth > 16) return 0;
         if (strchr(ctype, '*') || strchr(ctype, '[')) return 0;
-        if (symbols::ct_is_string_value_type(ctype)) return 1;
-        if (symbols::ct_is_container_type(ctype)) return 1;
+        if (symbols::ct_TypeTextNs::is_string_value(ctype)) return 1;
+        if (symbols::ct_TypeTextNs::is_container(ctype)) return 1;
         struct AdtTable *w11_adt_472 = symbols::sym_adt(self->ctx->host->env.sym);
         ai = w11_adt_472->adt_from_type(ctype);
         if (ai >= 0) return semantics::ct_OwnRec::adt_owns(own_host(), ai, depth);
@@ -1526,8 +1526,8 @@ impl ShellCellOps for ShellWriter {
 
         if (!elem || !elem[0]) return 0;
         if (strchr(elem, '*') || strchr(elem, '[')) return 0;
-        if (symbols::ct_is_string_value_type(elem)) return 0;
-        if (symbols::ct_is_container_type(elem)) return 0;
+        if (symbols::ct_TypeTextNs::is_string_value(elem)) return 0;
+        if (symbols::ct_TypeTextNs::is_container(elem)) return 0;
         struct AdtTable *w11_adt_477 = symbols::sym_adt(self->ctx->host->env.sym);
         if (w11_adt_477->adt_from_type(elem) >= 0) return 0;
         base = elem;
@@ -1546,7 +1546,7 @@ impl ShellCellOps for ShellWriter {
         int inst, si, k, n, m, got_r, got_rel;
         struct StructImpl *im;
 
-        if (symbols::ct_is_container_type(elem)) return 1;
+        if (symbols::ct_TypeTextNs::is_container(elem)) return 1;
         /* LANG-29 S2 / B3: an ADT element carries the compiler-written
            `T_retain` / `T_release` pair, so the container glue binds to it. */
         {
@@ -2167,9 +2167,9 @@ impl ShellGlueOps for ShellWriter {
         self->ctx->host->gen.ginst = "";
         if (!im || !ins || ki < 0 || ki >= n || ii < 0 || ii >= nins) return;
         nt = im[ki].ntparams;
-        self->ctx->host->gen.gtparam = symbols::ct_text_rows_reserve(self->ctx->host->gen.gtparam, self->ctx->host->gen.gtcap,
+        self->ctx->host->gen.gtparam = symbols::ct_TypeInstNs::text_rows_reserve(self->ctx->host->gen.gtparam, self->ctx->host->gen.gtcap,
                                                             nt, &self->ctx->host->gen.gtcap);
-        self->ctx->host->gen.gtarg = symbols::ct_text_rows_reserve(self->ctx->host->gen.gtarg, self->ctx->host->gen.gtacap,
+        self->ctx->host->gen.gtarg = symbols::ct_TypeInstNs::text_rows_reserve(self->ctx->host->gen.gtarg, self->ctx->host->gen.gtacap,
                                                           nt, &self->ctx->host->gen.gtacap);
         if (nt > 0 && (!self->ctx->host->gen.gtparam || self->ctx->host->gen.gtcap < nt
                        || !self->ctx->host->gen.gtarg || self->ctx->host->gen.gtacap < nt)) return;
@@ -2232,7 +2232,7 @@ impl ShellGlueOps for ShellWriter {
         int handle, protocol, fieldwise;
         const char *ename;
 
-        handle = symbols::ct_is_container_type(elem);
+        handle = symbols::ct_TypeTextNs::is_container(elem);
         protocol = self->elem_has_protocol(elem);
         fieldwise = !protocol && self->elem_field_owns(elem);
         ename = elem;
@@ -2288,7 +2288,7 @@ impl ShellGlueOps for ShellWriter {
         const char *want;
         int si, k, m;
 
-        if (symbols::ct_is_container_type(elem)) return 0;
+        if (symbols::ct_TypeTextNs::is_container(elem)) return 0;
         if (strncmp(elem, "struct ", 7) != 0) return 0;
         base = elem + 7;
         struct AdtTable *w11_adt_492 = symbols::sym_adt(self->ctx->host->env.sym);
