@@ -34,7 +34,7 @@ import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
 # Units already converted, one per red/green pair.
-LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild"]
+LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr"]
 
 UNIT_PATH = {
     "StmtControl": "grammar/StmtControl.h.ct",
@@ -69,6 +69,19 @@ UNIT_PATH = {
 # unit -> {old free function: (new method, owner, static) | None}
 # None means the helper is inlined away and must not survive as a function.
 UNITS = {
+    "Expr": {
+        "tmpl_path_dot": ("tmpl_path_dot", "ct_ExprNs", True),
+        "tmpl_type_key": ("tmpl_type_key", "ct_ExprNs", True),
+        "strview_type_is": ("strview_type_is", "ct_ExprNs", True),
+        "cast_qualifier_word": ("cast_qualifier_word", "ct_ExprNs", True),
+        "cast_word_is": ("cast_word_is", "ct_ExprNs", True),
+        "cast_scalar_word": ("cast_scalar_word", "ct_ExprNs", True),
+        "cast_trim_lead": ("cast_trim_lead", "ct_ExprNs", True),
+        "cast_trim_tail": ("cast_trim_tail", "ct_ExprNs", True),
+        "cast_scalar_spelling": ("cast_scalar_spelling", "ct_ExprNs", True),
+        "cast_std_opaque": ("cast_std_opaque", "ct_ExprNs", True),
+        "ct_expr_bind": None,
+    },
     "MapBuild": {
         "mapb_ident": ("mapb_ident", "ct_MapBuildNs", True),
         "mapb_type_word": ("mapb_type_word", "ct_MapBuildNs", True),
@@ -159,7 +172,7 @@ ALLOWED_FREE = {
     "ExprTypeText": {},
     "ExprCallCheck": {},
     "ExprAdtCtor": {},
-    "Expr": {},
+    "Expr": {"ct_expr_bind": "ffi"},
     "Stmt": {},
     "StmtMatch": {},
     "Parser": {
