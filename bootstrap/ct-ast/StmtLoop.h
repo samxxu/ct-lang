@@ -179,6 +179,7 @@ struct grammar_ct_ExprClosureNs;
 struct grammar_ct_ExprInstantiateNs;
 struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
+struct grammar_ct_ExprNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;

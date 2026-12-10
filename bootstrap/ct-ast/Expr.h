@@ -193,6 +193,7 @@ struct grammar_ct_ExprClosureNs;
 struct grammar_ct_ExprInstantiateNs;
 struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
+struct grammar_ct_ExprNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
@@ -796,6 +797,8 @@ struct grammar_ct_ExprChain {
     struct grammar_ct_ExprPostfix * postfix;
     const struct grammar_ExprChainOps_vtbl *__grammar_exprchainops_vptr;
 };
+struct grammar_ct_ExprNs {
+};
 void ct_grammar_ct_expr_bind(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 void ct_grammar_Expr_expr_view_bind(struct grammar_Expr *, const char * name, int init);
 void ct_grammar_Expr_expr_iter_push(struct grammar_Expr *, const char * name);
@@ -804,5 +807,15 @@ int ct_grammar_Expr_expr_static_method_target(struct grammar_Expr *, const char 
 int ct_grammar_Expr_expr_dot_call_ahead(struct grammar_Expr *);
 struct grammar_Expr * ct_grammar_Expr_get();
 int ct_grammar_Expr_expr_borrow_root(struct grammar_Expr *, int n);
+int ct_grammar_ct_ExprNs_tmpl_path_dot(char * * path, int * pathcap);
+const char * ct_grammar_ct_ExprNs_tmpl_type_key(const char * t);
+int ct_grammar_ct_ExprNs_strview_type_is(const char * t, const char * want);
+int ct_grammar_ct_ExprNs_cast_qualifier_word(const char * p, int n);
+int ct_grammar_ct_ExprNs_cast_word_is(const char * p, int n, const char * w);
+int ct_grammar_ct_ExprNs_cast_scalar_word(const char * p, int n);
+int ct_grammar_ct_ExprNs_cast_trim_lead(const char * t, int begin, int end);
+int ct_grammar_ct_ExprNs_cast_trim_tail(const char * t, int begin, int end);
+int ct_grammar_ct_ExprNs_cast_scalar_spelling(const char * t, int begin, int end);
+int ct_grammar_ct_ExprNs_cast_std_opaque(const char * name);
 
 #endif

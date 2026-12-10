@@ -708,11 +708,172 @@ pub int expr_borrow_root( int n){
 
 /* LANG-32 S2 / REV F9: append `.field` to the whole path the placeholder
    diagnostics name, so a miss reads `o.inner.nope`, not `oinnernope`. */
-static int tmpl_path_dot(char **path, int *pathcap)
-{
-    if (source::ct_TextNs::cat(path, pathcap, ".") != 0) return -1;
-    return 0;
+/* REF-3c O7.7: the template/cast helpers are stateless predicates and
+   trimmers over their arguments, so they live on an explicit static-only
+   namespace. no-state: the namespace has no fields. */
+/* LANG-37: the `format()` sink item tags (kept above the namespace so the
+   impl delimiter below stays a plain impl for the inventory). */
+#define TMPL_FMT_LIT  0
+#define TMPL_FMT_STR  1
+#define TMPL_FMT_STG  2
+#define TMPL_FMT_CSTR 3
+#define TMPL_FMT_INT  4
+#define TMPL_FMT_LONG 5
+#define TMPL_FMT_BOOL 6
+
+pub struct ct_ExprNs {
 }
+
+impl ct_ExprNs {
+    pub static int tmpl_path_dot(char **path, int *pathcap)
+    {
+        if (source::ct_TextNs::cat(path, pathcap, ".") != 0) return -1;
+        return 0;
+    }
+
+    pub static const char *tmpl_type_key(const char *t)
+    {
+        const char *p = t;
+
+        while (*p == ' ' || *p == '\t') p++;
+        if (strncmp(p, "struct ", 7) == 0) p += 7;
+        else if (strncmp(p, "union ", 6) == 0) p += 6;
+        return symbols::ct_TypeInstNs::type_key_low(p);
+    }
+
+    pub static int strview_type_is(const char *t, const char *want)
+    {
+        const char *p;
+        size_t n;
+
+        if (!t) return 0;
+        p = t;
+        while (*p == ' ' || *p == '\t') p++;
+        if (strncmp(p, "struct ", 7) == 0) p += 7;
+        n = strlen(p);
+        while (n > 0 && (p[n - 1] == ' ' || p[n - 1] == '\t')) n--;
+        if (n == 0 || memchr(p, '*', n) != 0) return 0;
+        return strlen(want) == n && strncmp(p, want, n) == 0;
+    }
+
+    pub static int cast_qualifier_word(const char *p, int n)
+    {
+        return (n == 5 && strncmp(p, "const", 5) == 0)
+            || (n == 8 && strncmp(p, "volatile", 8) == 0)
+            || (n == 8 && strncmp(p, "restrict", 8) == 0)
+            || (n == 10 && strncmp(p, "__restrict", 10) == 0)
+            || (n == 12 && strncmp(p, "__restrict__", 12) == 0);
+    }
+
+    pub static int cast_word_is(const char *p, int n, const char *w)
+    {
+        int wn;
+
+        wn = (int)strlen(w);
+        return n == wn && strncmp(p, w, (size_t)n) == 0;
+    }
+
+    pub static int cast_scalar_word(const char *p, int n)
+    {
+        return ct_ExprNs::cast_word_is(p, n, "void")
+            || ct_ExprNs::cast_word_is(p, n, "char")
+            || ct_ExprNs::cast_word_is(p, n, "short")
+            || ct_ExprNs::cast_word_is(p, n, "int")
+            || ct_ExprNs::cast_word_is(p, n, "long")
+            || ct_ExprNs::cast_word_is(p, n, "float")
+            || ct_ExprNs::cast_word_is(p, n, "double")
+            || ct_ExprNs::cast_word_is(p, n, "signed")
+            || ct_ExprNs::cast_word_is(p, n, "unsigned")
+            || ct_ExprNs::cast_word_is(p, n, "_Bool")
+            || ct_ExprNs::cast_word_is(p, n, "bool")
+            || ct_ExprNs::cast_word_is(p, n, "size_t")
+            || ct_ExprNs::cast_word_is(p, n, "ssize_t")
+            || ct_ExprNs::cast_word_is(p, n, "ptrdiff_t")
+            || ct_ExprNs::cast_word_is(p, n, "wchar_t")
+            || ct_ExprNs::cast_word_is(p, n, "int8_t")
+            || ct_ExprNs::cast_word_is(p, n, "int16_t")
+            || ct_ExprNs::cast_word_is(p, n, "int32_t")
+            || ct_ExprNs::cast_word_is(p, n, "int64_t")
+            || ct_ExprNs::cast_word_is(p, n, "uint8_t")
+            || ct_ExprNs::cast_word_is(p, n, "uint16_t")
+            || ct_ExprNs::cast_word_is(p, n, "uint32_t")
+            || ct_ExprNs::cast_word_is(p, n, "uint64_t");
+    }
+
+    pub static int cast_trim_lead(const char *t, int begin, int end)
+    {
+        for (;;) {
+            int s, i;
+
+            while (begin < end && (t[begin] == ' ' || t[begin] == '\t')) begin++;
+            s = begin;
+            i = begin;
+            while (i < end && ((t[i] >= 'a' && t[i] <= 'z') || t[i] == '_')) i++;
+            if (i == s || !ct_ExprNs::cast_qualifier_word(t + s, i - s)) break;
+            if (i >= end) return end;
+            if (t[i] != ' ' && t[i] != '\t') break;
+            begin = i;
+        }
+        return begin;
+    }
+
+    pub static int cast_trim_tail(const char *t, int begin, int end)
+    {
+        for (;;) {
+            int s, e;
+
+            e = end;
+            while (e > begin && (t[e - 1] == ' ' || t[e - 1] == '\t')) e--;
+            s = e;
+            while (s > begin && ((t[s - 1] >= 'a' && t[s - 1] <= 'z') || t[s - 1] == '_')) s--;
+            if (s == e || !ct_ExprNs::cast_qualifier_word(t + s, e - s)) {
+                end = e;
+                break;
+            }
+            end = s;
+        }
+        return end;
+    }
+
+    pub static int cast_scalar_spelling(const char *t, int begin, int end)
+    {
+        int words, i;
+
+        words = 0;
+        i = begin;
+        while (i < end) {
+            int s;
+
+            while (i < end && (t[i] == ' ' || t[i] == '\t')) i++;
+            if (i >= end) break;
+            s = i;
+            while (i < end && ((t[i] >= 'a' && t[i] <= 'z')
+                               || (t[i] >= 'A' && t[i] <= 'Z')
+                               || (t[i] >= '0' && t[i] <= '9') || t[i] == '_')) i++;
+            if (s == i) return 0;
+            if (!ct_ExprNs::cast_scalar_word(t + s, i - s)) return 0;
+            words++;
+        }
+        return words > 0;
+    }
+
+    pub static int cast_std_opaque(const char *name)
+    {
+        static const char *opaque[] = {
+            "FILE", "fpos_t", "max_align_t", "div_t", "ldiv_t", "lldiv_t",
+            "imaxdiv_t", "mbstate_t", "fenv_t", "locale_t", "va_list",
+            "pthread_t", "pthread_mutex_t", "pthread_cond_t", "pthread_attr_t",
+            "pthread_key_t", "pthread_rwlock_t", "pthread_barrier_t",
+            "pthread_spinlock_t", "DIR", 0
+        };
+        int i;
+
+        for (i = 0; opaque[i]; i++)
+            if (strcmp(opaque[i], name) == 0) return 1;
+        return 0;
+    }
+}
+
 
 /* D-035 D2.4: every malformed placeholder is a compile-time error with one
    `<detail>`; the escape hint is part of the frozen text. */
@@ -770,26 +931,10 @@ static int tmpl_path_dot(char **path, int *pathcap)
 /* The type key the placeholder whitelist compares. `type_key_text` folds
    qualifiers, whitespace and the integer aliases but keeps the `struct` tag
    (`struct Str` -> `structStr`), so the tag is dropped first. */
-static const char *tmpl_type_key(const char *t)
-{
-    const char *p = t;
-
-    while (*p == ' ' || *p == '\t') p++;
-    if (strncmp(p, "struct ", 7) == 0) p += 7;
-    else if (strncmp(p, "union ", 6) == 0) p += 6;
-    return symbols::ct_TypeInstNs::type_key_low(p);
-}
 
 /* LANG-37: one item of a `format()` sink. `tag` selects the append kernel;
    `a` is the value (or the literal `N_STR`) and `b` the literal's byte-count
    expression. The block's list is threaded through `next`, in source order. */
-#define TMPL_FMT_LIT  0
-#define TMPL_FMT_STR  1
-#define TMPL_FMT_STG  2
-#define TMPL_FMT_CSTR 3
-#define TMPL_FMT_INT  4
-#define TMPL_FMT_LONG 5
-#define TMPL_FMT_BOOL 6
 
 
 
@@ -911,20 +1056,6 @@ static const char *tmpl_type_key(const char *t)
    owns that window). `ref` / `out` slots keep their existing rules because
    the write direction is not a view. A variadic tail is never visited: the
    walk stops at `nparams`. */
-static int strview_type_is(const char *t, const char *want)
-{
-    const char *p;
-    size_t n;
-
-    if (!t) return 0;
-    p = t;
-    while (*p == ' ' || *p == '\t') p++;
-    if (strncmp(p, "struct ", 7) == 0) p += 7;
-    n = strlen(p);
-    while (n > 0 && (p[n - 1] == ' ' || p[n - 1] == '\t')) n--;
-    if (n == 0 || memchr(p, '*', n) != 0) return 0;
-    return strlen(want) == n && strncmp(p, want, n) == 0;
-}
 
 /* LANG-49: a static method enters the view pass only when one of its formals
    is a by-value `Str`. An instantiated generic such as
@@ -969,129 +1100,19 @@ static int strview_type_is(const char *t, const char *want)
    `time.h` (`map_std_typedef` is the same written evidence SH-60 uses). A bare
    name with no table row and no include evidence is an unknown type, not an
    opaque C spelling. */
-static int cast_qualifier_word(const char *p, int n)
-{
-    return (n == 5 && strncmp(p, "const", 5) == 0)
-        || (n == 8 && strncmp(p, "volatile", 8) == 0)
-        || (n == 8 && strncmp(p, "restrict", 8) == 0)
-        || (n == 10 && strncmp(p, "__restrict", 10) == 0)
-        || (n == 12 && strncmp(p, "__restrict__", 12) == 0);
-}
 
-static int cast_word_is(const char *p, int n, const char *w)
-{
-    int wn;
 
-    wn = (int)strlen(w);
-    return n == wn && strncmp(p, w, (size_t)n) == 0;
-}
-
-static int cast_scalar_word(const char *p, int n)
-{
-    return cast_word_is(p, n, "void")
-        || cast_word_is(p, n, "char")
-        || cast_word_is(p, n, "short")
-        || cast_word_is(p, n, "int")
-        || cast_word_is(p, n, "long")
-        || cast_word_is(p, n, "float")
-        || cast_word_is(p, n, "double")
-        || cast_word_is(p, n, "signed")
-        || cast_word_is(p, n, "unsigned")
-        || cast_word_is(p, n, "_Bool")
-        || cast_word_is(p, n, "bool")
-        || cast_word_is(p, n, "size_t")
-        || cast_word_is(p, n, "ssize_t")
-        || cast_word_is(p, n, "ptrdiff_t")
-        || cast_word_is(p, n, "wchar_t")
-        || cast_word_is(p, n, "int8_t")
-        || cast_word_is(p, n, "int16_t")
-        || cast_word_is(p, n, "int32_t")
-        || cast_word_is(p, n, "int64_t")
-        || cast_word_is(p, n, "uint8_t")
-        || cast_word_is(p, n, "uint16_t")
-        || cast_word_is(p, n, "uint32_t")
-        || cast_word_is(p, n, "uint64_t");
-}
 
 /* Skip `const` / `volatile` / `restrict` at the front of [begin, end). */
-static int cast_trim_lead(const char *t, int begin, int end)
-{
-    for (;;) {
-        int s, i;
-
-        while (begin < end && (t[begin] == ' ' || t[begin] == '\t')) begin++;
-        s = begin;
-        i = begin;
-        while (i < end && ((t[i] >= 'a' && t[i] <= 'z') || t[i] == '_')) i++;
-        if (i == s || !cast_qualifier_word(t + s, i - s)) break;
-        if (i >= end) return end;
-        if (t[i] != ' ' && t[i] != '\t') break;
-        begin = i;
-    }
-    return begin;
-}
 
 /* Drop trailing qualifiers and blanks from [begin, end). */
-static int cast_trim_tail(const char *t, int begin, int end)
-{
-    for (;;) {
-        int s, e;
-
-        e = end;
-        while (e > begin && (t[e - 1] == ' ' || t[e - 1] == '\t')) e--;
-        s = e;
-        while (s > begin && ((t[s - 1] >= 'a' && t[s - 1] <= 'z') || t[s - 1] == '_')) s--;
-        if (s == e || !cast_qualifier_word(t + s, e - s)) {
-            end = e;
-            break;
-        }
-        end = s;
-    }
-    return end;
-}
 
 /* Every word is a scalar spelling (so `unsigned long` and `const int` pass and
    `time_t` does not: a header typedef is answered by the table, not here). */
-static int cast_scalar_spelling(const char *t, int begin, int end)
-{
-    int words, i;
-
-    words = 0;
-    i = begin;
-    while (i < end) {
-        int s;
-
-        while (i < end && (t[i] == ' ' || t[i] == '\t')) i++;
-        if (i >= end) break;
-        s = i;
-        while (i < end && ((t[i] >= 'a' && t[i] <= 'z')
-                           || (t[i] >= 'A' && t[i] <= 'Z')
-                           || (t[i] >= '0' && t[i] <= '9') || t[i] == '_')) i++;
-        if (s == i) return 0;
-        if (!cast_scalar_word(t + s, i - s)) return 0;
-        words++;
-    }
-    return words > 0;
-}
 
 /* The standard typedefs that are structs, unions or arrays: `(FILE)`, `(DIR)`
    and `(va_list)` are not scalar casts even though the header table knows the
    names. */
-static int cast_std_opaque(const char *name)
-{
-    static const char *opaque[] = {
-        "FILE", "fpos_t", "max_align_t", "div_t", "ldiv_t", "lldiv_t",
-        "imaxdiv_t", "mbstate_t", "fenv_t", "locale_t", "va_list",
-        "pthread_t", "pthread_mutex_t", "pthread_cond_t", "pthread_attr_t",
-        "pthread_key_t", "pthread_rwlock_t", "pthread_barrier_t",
-        "pthread_spinlock_t", "DIR", 0
-    };
-    int i;
-
-    for (i = 0; opaque[i]; i++)
-        if (strcmp(opaque[i], name) == 0) return 1;
-    return 0;
-}
 
 /* 0 = allowed, 1 = a non-scalar target, 2 = an unknown type. */
 
@@ -1390,7 +1411,7 @@ impl ExprTemplateOps for ct_ExprTemplate {
                 ct_PsUtilNs::path());
             return -1;
         }
-        key = tmpl_type_key(tp);
+        key = ct_ExprNs::tmpl_type_key(tp);
         if (!key) return h_expr->wire.sup->ps_fail( "out of memory");
         if (strcmp(key, "Str") == 0) {
             if (fmt) return self->tmpl_fmt_item(blk, tail, e, -1, TMPL_FMT_STR, srcpos);
@@ -1905,7 +1926,7 @@ impl ExprConvertOps for ct_ExprConvert {
         int pi;
 
         for (pi = params; pi > 0; pi = (*h_expr->wire.arena->node(pi)).next)
-            if (strview_type_is((*h_expr->wire.arena->node(pi)).text, "Str")) return 1;
+            if (ct_ExprNs::strview_type_is((*h_expr->wire.arena->node(pi)).text, "Str")) return 1;
         return 0;
     }
     int strview_place(int n)
@@ -1974,15 +1995,15 @@ impl ExprConvertOps for ct_ExprConvert {
                 if (h_expr->slices.types->lit_coerce(ft, cur) != 0) return -1;
                 if ((*h_expr->wire.arena->node(cur)).kind != N_STR
                     && anns[k] != 2 && anns[k] != 3
-                    && strview_type_is(ft, "Str")) {
+                    && ct_ExprNs::strview_type_is(ft, "Str")) {
                     const char *at = "";
                     int mi;
                     if (self->strview_place(cur)
                         && h_expr->wire.sup->ps_expr_type_text( cur, &at) == 0
-                        && strview_type_is(at, "String")) {
+                        && ct_ExprNs::strview_type_is(at, "String")) {
                         mi = h_expr->slices.instantiate->inst_inherent_method("struct String", "as_str");
                         if (mi >= 0 && (*h_expr->wire.arena->node(mi)).a <= 0
-                            && strview_type_is((*h_expr->wire.arena->node(mi)).text, "Str")) {
+                            && ct_ExprNs::strview_type_is((*h_expr->wire.arena->node(mi)).text, "Str")) {
                             int mn = h_expr->wire.sup->ps_new_node( N_MCALL);
                             const char *sh;
                             const char *sm;
@@ -2460,8 +2481,8 @@ impl ExprScanOps for ct_ExprScan {
             if (!cur || !cur[0]) return 2;
             begin = 0;
             end = (int)strlen(cur);
-            begin = cast_trim_lead(cur, begin, end);
-            end = cast_trim_tail(cur, begin, end);
+            begin = ct_ExprNs::cast_trim_lead(cur, begin, end);
+            end = ct_ExprNs::cast_trim_tail(cur, begin, end);
             if (begin >= end) return 2;
             /* Any pointer is a legal target -- including `T *` with leading
                qualifiers and the `R (*)(A)` function-pointer spelling. */
@@ -2473,7 +2494,7 @@ impl ExprScanOps for ct_ExprScan {
             if (end - begin >= 7 && strncmp(cur + begin, "struct ", 7) == 0) return 1;
             if (end - begin >= 6 && strncmp(cur + begin, "union ", 6) == 0) return 1;
             if (end - begin >= 5 && strncmp(cur + begin, "enum ", 5) == 0) return 0;
-            if (cast_scalar_spelling(cur, begin, end)) return 0;
+            if (ct_ExprNs::cast_scalar_spelling(cur, begin, end)) return 0;
             core = source::ct_InternNs::intern_len(cur + begin, end - begin);
             if (!core) return 2;
             /* A type parameter is a type name; its instantiation decides the
@@ -2506,7 +2527,7 @@ impl ExprScanOps for ct_ExprScan {
                 }
                 return 2;
             }
-            if (h_expr->wire.sup->map_std_typedef( core) && !cast_std_opaque(core)) return 0;
+            if (h_expr->wire.sup->map_std_typedef( core) && !ct_ExprNs::cast_std_opaque(core)) return 0;
             return 2;
         }
         return 2;
@@ -6056,7 +6077,7 @@ impl ExprTemplateExpandOps for Expr {
                     }
                     /* REV F9: the whole path, dot included, is what a miss
                        names (`o.inner.nope`, not `oinnernope`). */
-                    if (tmpl_path_dot(&path, &pathcap) != 0) { err = 1; break; }
+                    if (ct_ExprNs::tmpl_path_dot(&path, &pathcap) != 0) { err = 1; break; }
                     while ((flat[i] >= 'a' && flat[i] <= 'z')
                            || (flat[i] >= 'A' && flat[i] <= 'Z')
                            || (flat[i] >= '0' && flat[i] <= '9') || flat[i] == '_') {
@@ -7794,6 +7815,7 @@ impl ExprQualArgsOps for Expr {
 /* Only primitives cross the unit boundary (a generated header carries no
    #include, so the collaborators arrive as `void *` and are cast here). */
 pub void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, void *calls, void *ncalls, void *callcap, void *maps, void *nmaps);
+/* ct-free: ffi -- cross-unit C binder; generated headers carry no #include so the void-pointer entry stays C-shaped */
 void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, void *calls, void *ncalls, void *callcap, void *maps, void *nmaps)
 {
     g_expr.wire.arena = (struct Arena *)arena;
