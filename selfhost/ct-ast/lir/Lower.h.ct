@@ -1167,9 +1167,9 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
     {
         int quiet = ct_lir_quiet_fallback();
         int vrc;
-        lir::ct_lir_verify_set_quiet(quiet);
-        vrc = lir::ct_lir_verify(l);
-        lir::ct_lir_verify_set_quiet(0);
+        ct_LverNs1::ct_lir_verify_set_quiet(quiet);
+        vrc = ct_LverNs2::ct_lir_verify(l);
+        ct_LverNs1::ct_lir_verify_set_quiet(0);
         if (vrc != 0) return quiet ? 2 : 1;
     }
     lmod_report(l, base ? base : path);
@@ -1246,7 +1246,7 @@ pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
         return 1;
     }
     if (lw_lower_slice(w, unit, start) != 0) return 1;
-    if (lir::ct_lir_verify(l) != 0) return 1;
+    if (ct_LverNs2::ct_lir_verify(l) != 0) return 1;
     lmod_report(l, "build-unit");
     free(w->loops.loops);
     w->loops.loops = 0;

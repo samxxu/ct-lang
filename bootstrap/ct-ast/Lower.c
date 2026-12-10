@@ -603,6 +603,8 @@ struct lir_ct_LwExprNs;
 struct lir_ct_cond_text;
 struct lir_LowerExpr;
 struct lir_LowerStmt;
+struct lir_ct_LverNs1;
+struct lir_ct_LverNs2;
 struct lir_LirExpect;
 struct lir_ct_LwSessionFactory;
 struct lir_LowerConfig;
@@ -1216,9 +1218,9 @@ int ct_lir_ct_lir_build_program(int prog, const char * path, const char * base, 
     {
         int quiet = ct_lir_ct_lir_quiet_fallback();
         int vrc;
-        ct_lir_ct_lir_verify_set_quiet(quiet);
-        vrc = ct_lir_ct_lir_verify(l);
-        ct_lir_ct_lir_verify_set_quiet(0);
+        ct_lir_ct_LverNs1_ct_lir_verify_set_quiet(quiet);
+        vrc = ct_lir_ct_LverNs2_ct_lir_verify(l);
+        ct_lir_ct_LverNs1_ct_lir_verify_set_quiet(0);
         if (vrc != 0)         {
             return (quiet ? 2 : 1);
         }
@@ -1302,7 +1304,7 @@ int ct_lir_ct_lir_build_unit(void * up, int mod_unit, int tmp_base, void * symp)
     if (ct_lw_lower_slice(w, unit, start) != 0)     {
         return 1;
     }
-    if (ct_lir_ct_lir_verify(l) != 0)     {
+    if (ct_lir_ct_LverNs2_ct_lir_verify(l) != 0)     {
         return 1;
     }
     ct_lir_lmod_report(l, "build-unit");

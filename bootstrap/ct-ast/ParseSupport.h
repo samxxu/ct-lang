@@ -399,6 +399,8 @@ struct lir_ct_LwExprNs;
 struct lir_ct_cond_text;
 struct lir_LowerExpr;
 struct lir_LowerStmt;
+struct lir_ct_LverNs1;
+struct lir_ct_LverNs2;
 struct lir_LirExpect;
 struct lir_ct_LwSessionFactory;
 struct lir_LowerConfig;

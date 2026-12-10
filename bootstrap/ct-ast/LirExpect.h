@@ -398,6 +398,8 @@ struct lir_ct_LwExprNs;
 struct lir_ct_cond_text;
 struct lir_LowerExpr;
 struct lir_LowerStmt;
+struct lir_ct_LverNs1;
+struct lir_ct_LverNs2;
 struct lir_LirExpect;
 struct lir_ct_LwSessionFactory;
 struct lir_LowerConfig;
@@ -446,11 +448,35 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct lir_ct_LverNs1 {
+};
+struct lir_ct_LverNs2 {
+};
 struct lir_LirExpect {
     int kind;
     int origin;
 };
-void ct_lir_ct_lir_verify_set_quiet(int);
-int ct_lir_ct_lir_verify(struct lir_LModule *);
+void ct_lir_ct_LverNs1_ct_lir_verify_set_quiet(int quiet);
+void ct_lir_ct_LverNs1_lfail(struct lir_LModule * l, int file, struct source_Pos srcpos, const char * code, const char * msg);
+int ct_lir_ct_LverNs1_lver_active(struct lir_ct_lcleanup * c, struct source_Pos srcpos, int all);
+int ct_lir_ct_LverNs1_lver_argtemp();
+int ct_lir_ct_LverNs1_lver_cmp(struct lir_LModule * l, struct lir_LirExpect * exp, int nexp, int * ids, int nids, int file, struct source_Pos srcpos);
+int ct_lir_ct_LverNs1_lver_declared(struct lir_LModule * l, struct lir_ct_lfunc * f, const char * name);
+const char * ct_lir_ct_LverNs1_lver_drop_object(struct lir_LModule * l, struct lir_ct_lstmt * s);
+int ct_lir_ct_LverNs1_lver_expect(struct lir_LModule * l, int * chain, int nchain, int edge, int all, struct source_Pos srcpos, struct lir_LirExpect * out, int * nout);
+void ct_lir_ct_LverNs1_lver_fault(struct lir_LModule * l, const char * key);
+int ct_lir_ct_LverNs1_lver_loop_kind(int kind);
+int ct_lir_ct_LverNs1_lver_scope_kind(struct lir_LModule * l, int scope);
+int ct_lir_ct_LverNs1_lver_scope_parent(struct lir_LModule * l, int scope);
+int ct_lir_ct_LverNs2_lver_chain(struct lir_LModule * l, int scope, int stop_scope, int stop_kind, int * out, int * nout);
+int ct_lir_ct_LverNs2_lver_temp_func(struct lir_LModule * l, int block);
+int ct_lir_ct_LverNs2_lver_tmp_prefix_ok(const char * nm);
+int ct_lir_ct_LverNs2_lver_v10(struct lir_LModule * l);
+int ct_lir_ct_LverNs2_lver_v5(struct lir_LModule * l);
+int ct_lir_ct_LverNs2_lver_v7_set(struct lir_LModule * l, int * ids, int nids, int error_edge, int file, struct source_Pos srcpos);
+int ct_lir_ct_LverNs2_lver_v8_set(struct lir_LModule * l, struct lir_ct_lfunc * f, int * ids, int nids, int file, struct source_Pos srcpos);
+void ct_lir_ct_LverNs2_lver_block(struct lir_LModule * l, struct lir_ct_lfunc * f, int bid);
+int ct_lir_ct_LverNs2_lver_v9(struct lir_LModule * l);
+int ct_lir_ct_LverNs2_ct_lir_verify(struct lir_LModule * l);
 
 #endif
