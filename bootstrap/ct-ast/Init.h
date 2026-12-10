@@ -73,6 +73,7 @@ struct symbols_TmplReg;
 struct symbols_InstReg;
 struct symbols_ImplReg;
 struct symbols_AdtReg;
+struct emit_ct_InitNs;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -477,12 +478,17 @@ struct emit_InitOps_iface {
 
 extern const struct emit_InitOps_vtbl ct_emit_Init_emit_InitOps_vtable;
 
+struct emit_ct_InitNs {
+};
 struct emit_Init {
     struct symbols_Symbols * sym;
     void * * out;
     const struct emit_InitOps_vtbl *__emit_initops_vptr;
 };
-void ct_emit_ct_init_bind(void *, void * *);
+void ct_emit_ct_InitNs_indent(FILE * f, int n);
+const char * ct_emit_ct_InitNs_unqualify(const char * type);
+const char * ct_emit_ct_InitNs_type_key(const char * type, int strip_stars);
+void ct_emit_ct_InitNs_bind(void * sym, void * * out);
 struct emit_Init * ct_emit_Init_get();
 
 #endif

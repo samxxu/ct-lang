@@ -376,6 +376,7 @@ emit	EmitterMapText	row
 emit	EmitterQuery	row
 emit	EmitterText	row
 emit	EmitterTry	row
+emit	ct_InitNs	host
 emit	Init	session
 emit	LirPrint	row
 program	Call	row

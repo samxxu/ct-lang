@@ -1463,7 +1463,7 @@ void ct_emit_bind(void *arena, void *sym, void *ty, void *lex,
     g_emit.abi.prog = prog;
     /* the vptr writer follows the emitter's output stream, which changes per
        unit, so it holds the address of the field rather than a copy */
-    ct_init_bind(sym, (void **)&g_emit.env.out);
+    ct_InitNs::bind(sym, (void **)&g_emit.env.out);
     g_emit.gen.init = Init::get();
     /* S1a-0 C2n-3: an unset pool text reads as the empty string, so the
        `text[0]` / `strcmp(text, "void")` readers keep their meaning. */

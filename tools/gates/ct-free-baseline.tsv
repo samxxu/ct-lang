@@ -22,7 +22,6 @@ selfhost/ct-ast/emit/EmitterMapText.h.ct	6
 selfhost/ct-ast/emit/EmitterQuery.h.ct	11
 selfhost/ct-ast/emit/EmitterText.h.ct	9
 selfhost/ct-ast/emit/EntryWriter.h.ct	6
-selfhost/ct-ast/emit/Init.h.ct	4
 selfhost/ct-ast/emit/LirPrint.h.ct	47
 selfhost/ct-ast/grammar/Expr.h.ct	11
 selfhost/ct-ast/grammar/ExprAdtCtor.h.ct	3

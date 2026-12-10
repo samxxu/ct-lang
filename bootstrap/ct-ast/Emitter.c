@@ -207,6 +207,7 @@ struct symbols_TmplReg;
 struct symbols_InstReg;
 struct symbols_ImplReg;
 struct symbols_AdtReg;
+struct emit_ct_InitNs;
 struct emit_Init;
 struct lex_TokView;
 struct lex_ct_LexView;
@@ -980,7 +981,7 @@ void ct_emit_ct_emit_bind(void * arena, void * sym, void * ty, void * lex, const
     emit_g_emit.env.plan = ct_lir_LModule_plan();
     emit_g_emit.abi.outdir = outdir;
     emit_g_emit.abi.prog = prog;
-    ct_emit_ct_init_bind(sym, (void * *)((&emit_g_emit.env.out)));
+    ct_emit_ct_InitNs_bind(sym, (void * *)((&emit_g_emit.env.out)));
     emit_g_emit.gen.init = ct_emit_Init_get();
     emit_g_emit.fails.errmsg = "";
     emit_g_emit.fails.cur_ret = "";
