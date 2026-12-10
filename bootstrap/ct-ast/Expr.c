@@ -262,6 +262,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct grammar_ct_ExprOptionalNs;
 struct Vec_int;
 struct grammar_ct_ExprClosureNs;
 struct grammar_ct_ExprInstantiateNs;
@@ -8353,7 +8354,7 @@ void ct_grammar_ct_expr_bind(void * arena, void * lex, void * sym, void * sup, v
     grammar_g_expr.slices.closure->e = (&grammar_g_expr);
     grammar_g_expr.slices.subscript = ct_grammar_expr_subscript_host();
     grammar_g_expr.slices.subscript->e = (&grammar_g_expr);
-    grammar_g_expr.slices.optional = ct_grammar_expr_optional_host();
+    grammar_g_expr.slices.optional = ct_grammar_ct_ExprOptionalNs_host();
     grammar_g_expr.slices.optional->e = (&grammar_g_expr);
     grammar_g_expr.slices.adt_ctor = ct_grammar_expr_adt_ctor_host();
     grammar_g_expr.slices.adt_ctor->e = (&grammar_g_expr);

@@ -122,16 +122,23 @@ namespace grammar;
    methods move onto this record. */
 static struct ct_ExprOptional g_expr_optional;
 
-pub struct ct_ExprOptional *expr_optional_host(void);
-struct ct_ExprOptional *expr_optional_host(void)
-{
-    return &g_expr_optional;
+/* REF-3c O7.7: the one host instance and the unit's stateless pool-text
+   helper are reached through an explicit static-only namespace. no-state:
+   the namespace carries no state of its own; the instance and the role's
+   state stay on `ct_ExprOptional`. */
+pub struct ct_ExprOptionalNs {
 }
 
 /* S1a-0 C2p-3: `<trait><a[, b]>` as one pool text, so a long trait name is
    not cut at the old 160-byte canon row. */
-static const char *trait_inst_spell(const char *tname, int nargs, char **args)
-{
+impl ct_ExprOptionalNs {
+    pub static struct ct_ExprOptional *host()
+    {
+        return &g_expr_optional;
+    }
+
+    pub static const char *trait_inst_spell(const char *tname, int nargs, char **args)
+    {
     char *buf = 0;
     int cap = 0, i;
     const char *pooled;
@@ -154,6 +161,7 @@ static const char *trait_inst_spell(const char *tname, int nargs, char **args)
     pooled = source::ct_InternNs::intern(buf);
     source::ct_TextNs::release(&buf, &cap);
     return pooled;
+    }
 }
 
 impl ExprOptional for ct_ExprOptional {
@@ -492,7 +500,7 @@ impl ExprTraitInst for ct_ExprOptional {
         ni = w11_aliases_40->trait_inst(tname, nargs, carg, ctype, self->e->modes.cur_unit);
         struct CNameTable *w11_cnames_90 = self->e->wire.sym->cnames();
         if (ni < 0) return self->e->wire.sup->ps_fail( w11_cnames_90->last_error());
-        canon = trait_inst_spell(tname, nargs, carg);
+        canon = ct_ExprOptionalNs::trait_inst_spell(tname, nargs, carg);
         if (!canon) return self->e->wire.sup->ps_fail( "out of memory");
         iface = source::ct_internf("%s_iface", self->e->wire.sym->adt()->traits[ni].name);
         if (!iface) return self->e->wire.sup->ps_fail( "out of memory");

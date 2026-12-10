@@ -171,6 +171,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
+struct grammar_ct_ExprOptionalNs;
 struct Vec_int;
 struct grammar_ct_ExprClosureNs;
 struct grammar_ct_ExprInstantiateNs;
@@ -515,6 +516,9 @@ struct cli_Driver;
 extern const struct grammar_ExprOptional_vtbl ct_grammar_ct_ExprOptional_grammar_ExprOptional_vtable;
 extern const struct grammar_ExprTraitInst_vtbl ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_vtable;
 
-struct grammar_ct_ExprOptional * ct_grammar_expr_optional_host(void);
+struct grammar_ct_ExprOptionalNs {
+};
+struct grammar_ct_ExprOptional * ct_grammar_ct_ExprOptionalNs_host();
+const char * ct_grammar_ct_ExprOptionalNs_trait_inst_spell(const char * tname, int nargs, char * * args);
 
 #endif
