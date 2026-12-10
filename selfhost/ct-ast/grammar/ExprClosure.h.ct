@@ -346,10 +346,17 @@ pub int closure_walk_mutate( int ci, int n){
    methods move onto this record. */
 static struct ct_ExprClosure g_expr_closure;
 
-pub struct ct_ExprClosure *expr_closure_host(void);
-struct ct_ExprClosure *expr_closure_host(void)
-{
-    return &g_expr_closure;
+/* REF-3c O7.7: the one host instance is reached through an explicit
+   static-only namespace. no-state: the namespace carries no state of its
+   own; the instance and the role's state stay on `ct_ExprClosure`. */
+pub struct ct_ExprClosureNs {
+}
+
+impl ct_ExprClosureNs {
+    pub static struct ct_ExprClosure *host()
+    {
+        return &g_expr_closure;
+    }
 }
 
 impl ExprClosure for ct_ExprClosure {

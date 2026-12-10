@@ -16,7 +16,6 @@ selfhost/ct-ast/cli/SourceScan.h.ct	12
 selfhost/ct-ast/grammar/Expr.h.ct	11
 selfhost/ct-ast/grammar/ExprAdtCtor.h.ct	3
 selfhost/ct-ast/grammar/ExprCallCheck.h.ct	7
-selfhost/ct-ast/grammar/ExprClosure.h.ct	1
 selfhost/ct-ast/grammar/ExprCore.h.ct	2
 selfhost/ct-ast/grammar/ExprInstantiate.h.ct	1
 selfhost/ct-ast/grammar/ExprOptional.h.ct	2
