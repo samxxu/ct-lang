@@ -23,8 +23,9 @@ import sys
 
 path = sys.argv[1]
 text = open(path, encoding="utf-8").read()
-marker = "pub int hoist_scan(struct Emitter *self, int n, int top)"
-m = re.search(r"pub int hoist_scan\([^;]*\)\s*\{", text)
+m = re.search(r"int hoist_scan_seen\([^;]*\)\s*\{", text)
+if not m:
+    m = re.search(r"int hoist_scan\([^;]*\)\s*\{", text)
 if not m:
     print("FAIL sh141: hoist_scan definition not found")
     sys.exit(1)

@@ -145,3 +145,50 @@ int at = __ct_tmp0->find_var(...)->slot;
   需求条目 [`REQ-LANG-61-1`](../../docs/planning/requirements-pool.md)；
 - 窗口 provisional `2026-12-18 ～ 12-24`：与 REF-3c 单写者串行，上一项未收口不因日期自动开工；
 - REF-3c 只是消费方：**O7.6 冻结（依赖 LANG-61）**，本卡 E7-6 满足前不开窗；`Symbols` 方法化与 1,058 处调用点不改属于 O7.6，不在本卡实现。
+
+## 7 红证 / 绿证
+
+### 7.1 红证（baseline `1a28bc8ef`，先于实现）
+
+`baseline: 1a28bc8ef`（`git merge-base --is-ancestor 1a28bc8ef HEAD` 成立）。
+三条最小红例分别编译；每个都退出 1，报**逐字同一句** `E-LOWER-001` 文案。条件例带
+`.format()`，使 AST 条件降级路径参与（LIR 在纯表达式条件上会内联指针接收者，不产生该诊断）。
+
+```console
+$ export CT_CORE_DIR=<repo>/lib/core
+$ <baseline>/ct-ast red_arg.ct -o red_arg.c
+red_arg.ct:25:1: error: a method call on a temporary is only allowed at the start of a statement or of an assignment
+exit=1
+
+$ <baseline>/ct-ast red_cond.ct -o red_cond.c
+red_cond.ct:25:1: error: a method call on a temporary is only allowed at the start of a statement or of an assignment
+exit=1
+
+$ <baseline>/ct-ast red_hop.ct -o red_hop.c
+red_hop.ct:25:1: error: a method call on a temporary is only allowed at the start of a statement or of an assignment
+exit=1
+```
+
+三个用例体内核（完整夹具为同文件 `impl` 头 + `main`）：
+
+```ct
+int at = use(sym->scope()->find_var(3));                                  /* 实参 */
+if (use(sym->fns()->fn_at(1)) != 0 && "v={n}".format().len() > 0) { }     /* if 条件 */
+int at = use(sym->scope()->owner()->fn_at(5));                            /* 两级 hop */
+```
+
+脚本级红证（三条红例在 baseline 上被拒，正例块报错；负例 `if (f().m())` 与
+`(&f())->m()` 在 baseline 上**未**被拒，属 S1 要收窄的触发条件）：
+
+```console
+$ bash test/ast/p161_ptrtmp.sh <baseline>/ct-ast
+FAIL p161/ptr-tmp: the pointer-temporary receivers were refused
+  chain.ct:34:1: error: a method call on a temporary is only allowed at the start of a statement or of an assignment
+FAIL p161/ptr-tmp: no pointer-receiver hoist in the generated C
+FAIL p161/ptr-tmp: a hop was evaluated more than once
+FAIL p161/ptr-tmp: neg_value_cond is refused
+  exit 0; expected E-LOWER-001
+FAIL p161/ptr-tmp: neg_addr is refused
+  exit 0; expected E-LOWER-001
+rc=1
+```

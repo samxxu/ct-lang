@@ -43,7 +43,7 @@ version-minor: 7
 
 | 任务 | 目标窗口 | 交付 | 验收（verify） | effort | 状态 |
 | --- | --- | --- | --- | --- | --- |
-| S0 | 2026-12-18 ～ 12-19（provisional） | 规则边界定稿：允许位置、指针根、未物化副作用判定；`test/ast/p161_ptrtmp.sh` 红证（实参/条件/两级 hop） | 三条红例在当前编译器上均报 `E-LOWER-001`；记录 `baseline` sha 与原始输出；`python3 tools/gates/phase_id.py .` | S | 待开工（冻结） |
+| S0 | 2026-12-18 ～ 12-19（provisional） | 规则边界定稿：允许位置、指针根、未物化副作用判定；`test/ast/p161_ptrtmp.sh` 红证（实参/条件/两级 hop） | 三条红例在当前编译器上均报 `E-LOWER-001`；记录 `baseline` sha 与原始输出；`python3 tools/gates/phase_id.py .` | S | 红证已提交（baseline `1a28bc8ef`；见 LANG-61 §7.1） |
 | S1 | 2026-12-21 ～ 12-22（provisional） | AST 降级实现：指针型临时接收者 hoist 为 `T * __ct_tmpN = <receiver>;`，只求值一次；保留 `top == 0` 快速路径 | `bash test/ast/p161_ptrtmp.sh "$CT"` 三条转绿；生成 C 含 `struct Scope * __ct_tmpN = s->scope();` 且 `s->scope()` 只求值一次 | M | 待开工（冻结） |
 | S2 | 2026-12-23（provisional） | spec §4.5 增补指针型接收者条款；负例夹具；`E-LOWER-001` 触发条件收窄的文档同步 | 值型/`&f()`/`f().field`/副作用操作数负例逐字报错；`docs/diagnostics/codes.md` 与 `test/ast/errors/diag-codes.tsv` 无新增行 | M | 待开工（冻结） |
 | S3 | 2026-12-24（provisional） | 收口：`CTC_VERSION "1.7.0"`、goldens/seed 重钉、卡/账本/需求池/roadmap 同步 | `bash selfhost/check-all.sh`；goldens 全绿；`bash selfhost/check-seed.sh` 两轮逐字节；`python3 test/docs/check-docs.py`；`g4-version` | M | 待开工（冻结） |
@@ -79,4 +79,6 @@ version-minor: 7
 
 ## 6 收口记录
 
-待解冻后按 §2 S0–S3 补录；本卡冻结期间不写实现证据。
+- 2026-12-10 S0：规则边界按 D-064 §2–§4 定稿（允许位置/指针根/未物化副作用）；
+  `test/ast/p161_ptrtmp.sh` 三条红例在 `baseline 1a28bc8ef` 上均报 `E-LOWER-001`（rc=1），
+  原始输出见 [LANG-61 §7.1](../../../issues/lang/lang-61-method-on-temporary.md)。

@@ -1933,6 +1933,17 @@ else
     bad "SH-110 dispatch chain" "$(sed -n '1,10p' "$work/p110chain.out")"
 fi
 
+# LANG-61 / v1-PH-7: a pointer-typed temporary receiver is materialised once at
+# the statement head (`T * __ct_tmpN = <receiver>;`) in an argument, an `if`
+# condition and a two-level hop; value receivers, `&f()`, `f().field` and a
+# receiver to the right of an unmaterialised side effect keep E-LOWER-001.
+sh test/ast/p161_ptrtmp.sh "$work/ct-ast" >"$work/p161ptrtmp.out" 2>&1
+if [ $? -eq 0 ]; then
+    ok "LANG-61 pointer temporary receiver (three forms, negatives, once per hop)"
+else
+    bad "LANG-61 pointer temporary receiver" "$(sed -n '1,12p' "$work/p161ptrtmp.out")"
+fi
+
 # SH-111: the lowering invariants the emitter may assume, asserted before the
 # first byte. Five positive classes (return / break / continue / errdefer /
 # receiver chain) plus one injected AST fault per mechanical rule I1-I4.
