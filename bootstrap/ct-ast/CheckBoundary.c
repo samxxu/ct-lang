@@ -376,6 +376,7 @@ struct semantics_ct_BndUnit;
 struct semantics_ct_BndScan;
 struct semantics_ct_BndImports;
 struct semantics_ct_BndTables;
+struct semantics_ct_CheckEntryNs;
 struct semantics_CheckEntry;
 struct semantics_ct_CheckOpts;
 struct semantics_ct_CheckPoint;
@@ -536,7 +537,7 @@ const char * ct_build_check_boundary_type_key_text(const char *);
 
 /* selfhost/ct-ast/build/CheckBoundary.h.ct:31 */
 void ct_build_check_boundary_bind(void * ty, void * mem) {
-    ct_semantics_ct_check_entry_bind(ty, mem);
+    ct_semantics_ct_CheckEntryNs_ct_check_entry_bind(ty, mem);
 }
 /* selfhost/ct-ast/build/CheckBoundary.h.ct:40 */
 int ct_build_check_boundary_reset(struct program_Program * prog, int check_mode, int types_level) {
@@ -555,25 +556,25 @@ int ct_build_check_boundary_reset(struct program_Program * prog, int check_mode,
 }
 /* selfhost/ct-ast/build/CheckBoundary.h.ct:56 */
 void ct_build_check_boundary_set_path(const char * path) {
-    ct_semantics_ct_check_entry_set_path(path);
+    ct_semantics_ct_CheckEntryNs_ct_check_entry_set_path(path);
 }
 /* selfhost/ct-ast/build/CheckBoundary.h.ct:62 */
 int ct_build_check_boundary_in_builtin_layer(void) {
-    return ct_semantics_ct_check_entry_in_builtin_layer();
+    return ct_semantics_ct_CheckEntryNs_ct_check_entry_in_builtin_layer();
 }
 /* selfhost/ct-ast/build/CheckBoundary.h.ct:68 */
 void ct_build_check_boundary_set_in_builtin_layer(int on) {
-    ct_semantics_ct_check_entry_set_in_builtin_layer(on);
+    ct_semantics_ct_CheckEntryNs_ct_check_entry_set_in_builtin_layer(on);
 }
 /* selfhost/ct-ast/build/CheckBoundary.h.ct:76 */
 int ct_build_check_boundary_iface_type_text(const char * type, const char * * tout) {
-    return ct_semantics_ct_check_entry_iface_type_text(type, tout);
+    return ct_semantics_ct_CheckEntryNs_ct_check_entry_iface_type_text(type, tout);
 }
 /* selfhost/ct-ast/build/CheckBoundary.h.ct:82 */
 int ct_build_check_boundary_type_has_array_init(const char * type) {
-    return ct_semantics_ct_check_entry_type_has_array_init(type);
+    return ct_semantics_ct_CheckEntryNs_ct_check_entry_type_has_array_init(type);
 }
 /* selfhost/ct-ast/build/CheckBoundary.h.ct:88 */
 const char * ct_build_check_boundary_type_key_text(const char * in) {
-    return ct_semantics_ct_check_entry_type_key_text(in);
+    return ct_semantics_ct_CheckEntryNs_ct_check_entry_type_key_text(in);
 }

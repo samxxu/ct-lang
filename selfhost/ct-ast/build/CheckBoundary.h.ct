@@ -30,7 +30,7 @@ pub struct CheckBoundary {
 pub void check_boundary_bind(void *ty, void *mem);
 void check_boundary_bind(void *ty, void *mem)
 {
-    semantics::ct_check_entry_bind(ty, mem);
+    semantics::ct_CheckEntryNs::ct_check_entry_bind(ty, mem);
 }
 
 /* Reset one build run's own/leak ledger and diagnostic store.  The entry
@@ -55,19 +55,19 @@ int check_boundary_reset(struct Program *prog, int check_mode, int types_level)
 pub void check_boundary_set_path(const char *path);
 void check_boundary_set_path(const char *path)
 {
-    semantics::ct_check_entry_set_path(path);
+    semantics::ct_CheckEntryNs::ct_check_entry_set_path(path);
 }
 
 pub int check_boundary_in_builtin_layer(void);
 int check_boundary_in_builtin_layer(void)
 {
-    return semantics::ct_check_entry_in_builtin_layer();
+    return semantics::ct_CheckEntryNs::ct_check_entry_in_builtin_layer();
 }
 
 pub void check_boundary_set_in_builtin_layer(int on);
 void check_boundary_set_in_builtin_layer(int on)
 {
-    semantics::ct_check_entry_set_in_builtin_layer(on);
+    semantics::ct_CheckEntryNs::ct_check_entry_set_in_builtin_layer(on);
 }
 
 /* -- type queries --------------------------------------------------------- */
@@ -75,17 +75,17 @@ void check_boundary_set_in_builtin_layer(int on)
 pub int check_boundary_iface_type_text(const char *type, const char **tout);
 int check_boundary_iface_type_text(const char *type, const char **tout)
 {
-    return semantics::ct_check_entry_iface_type_text(type, tout);
+    return semantics::ct_CheckEntryNs::ct_check_entry_iface_type_text(type, tout);
 }
 
 pub int check_boundary_type_has_array_init(const char *type);
 int check_boundary_type_has_array_init(const char *type)
 {
-    return semantics::ct_check_entry_type_has_array_init(type);
+    return semantics::ct_CheckEntryNs::ct_check_entry_type_has_array_init(type);
 }
 
 pub const char *check_boundary_type_key_text(const char *in);
 const char *check_boundary_type_key_text(const char *in)
 {
-    return semantics::ct_check_entry_type_key_text(in);
+    return semantics::ct_CheckEntryNs::ct_check_entry_type_key_text(in);
 }

@@ -507,6 +507,7 @@ struct semantics_ct_BndUnit;
 struct semantics_ct_BndScan;
 struct semantics_ct_BndImports;
 struct semantics_ct_BndTables;
+struct semantics_ct_CheckEntryNs;
 struct semantics_CheckEntry;
 struct semantics_ct_CheckOpts;
 struct semantics_ct_CheckPoint;

@@ -183,13 +183,13 @@ impl ct_EntryMap {
 impl ct_EntryText {
     pub static int iface_type_text(const char *type, const char **tout)
     {
-    return semantics::ct_check_entry_iface_type_text(type, tout);
+    return semantics::ct_CheckEntryNs::ct_check_entry_iface_type_text(type, tout);
 }
 }
 impl ct_EntryText {
     pub static int type_has_array_init(const char *type)
     {
-    return semantics::ct_check_entry_type_has_array_init(type);
+    return semantics::ct_CheckEntryNs::ct_check_entry_type_has_array_init(type);
 }
 }
 /* PH-66 R1/R2: bit0 = <stdio.h>, bit1 = <wchar.h>. The I/O names are the parse

@@ -380,6 +380,7 @@ struct semantics_ct_BndUnit;
 struct semantics_ct_BndScan;
 struct semantics_ct_BndImports;
 struct semantics_ct_BndTables;
+struct semantics_ct_CheckEntryNs;
 struct semantics_CheckEntry;
 struct semantics_ct_CheckOpts;
 struct semantics_ct_CheckPoint;
@@ -529,17 +530,23 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-void ct_semantics_ct_check_entry_bind(void *, void *);
-void ct_semantics_ct_check_entry_set_path(const char *);
-int ct_semantics_ct_check_entry_in_builtin_layer(void);
-void ct_semantics_ct_check_entry_set_in_builtin_layer(int);
-int ct_semantics_ct_check_entry_iface_type_text(const char *, const char * *);
-int ct_semantics_ct_check_entry_type_has_array_init(const char *);
-const char * ct_semantics_ct_check_entry_type_key_text(const char *);
+void ct_semantics_ct_CheckEntryNs_ct_check_entry_bind(void * ty, void * mem);
 int ct_semantics_ct_CheckOpts_reset(struct semantics_ct_CheckOpts *, struct semantics_ct_CheckPoint * out);
+void ct_semantics_ct_CheckEntryNs_ct_check_entry_set_path(const char * path);
+int ct_semantics_ct_CheckEntryNs_ct_check_entry_in_builtin_layer();
+void ct_semantics_ct_CheckEntryNs_ct_check_entry_set_in_builtin_layer(int on);
+int ct_semantics_ct_CheckEntryNs_ct_check_entry_iface_type_text(const char * type, const char * * tout);
+int ct_semantics_ct_CheckEntryNs_ct_check_entry_type_has_array_init(const char * type);
+const char * ct_semantics_ct_CheckEntryNs_ct_check_entry_type_key_text(const char * in);
 static struct semantics_TypeCheck * semantics_g_ce_ty;
 static struct semantics_Memory * semantics_g_ce_mem;
-/* selfhost/ct-ast/semantics/CheckEntry.h.ct:75 */
+/* selfhost/ct-ast/semantics/CheckEntry.h.ct:70 */
+void ct_semantics_ct_CheckEntryNs_ct_check_entry_bind(void * ty, void * mem) {
+    semantics_g_ce_ty = (struct semantics_TypeCheck *)(ty);
+    semantics_g_ce_mem = (struct semantics_Memory *)(mem);
+}
+
+/* selfhost/ct-ast/semantics/CheckEntry.h.ct:81 */
 int ct_semantics_ct_CheckOpts_reset(struct semantics_ct_CheckOpts *self, struct semantics_ct_CheckPoint * out) {
     struct semantics_ct_CheckOpts *_self = self;
     if (((semantics_g_ce_ty == 0) || (semantics_g_ce_mem == 0)))     {
@@ -563,29 +570,27 @@ int ct_semantics_ct_CheckOpts_reset(struct semantics_ct_CheckOpts *self, struct 
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/CheckEntry.h.ct:65 */
-void ct_semantics_ct_check_entry_bind(void * ty, void * mem) {
-    semantics_g_ce_ty = (struct semantics_TypeCheck *)(ty);
-    semantics_g_ce_mem = (struct semantics_Memory *)(mem);
-}
-/* selfhost/ct-ast/semantics/CheckEntry.h.ct:102 */
-void ct_semantics_ct_check_entry_set_path(const char * path) {
+/* selfhost/ct-ast/semantics/CheckEntry.h.ct:108 */
+void ct_semantics_ct_CheckEntryNs_ct_check_entry_set_path(const char * path) {
     if (semantics_g_ce_mem != 0)     {
         ct_semantics_Memory_set_path(semantics_g_ce_mem, path);
     }
 }
-/* selfhost/ct-ast/semantics/CheckEntry.h.ct:108 */
-int ct_semantics_ct_check_entry_in_builtin_layer(void) {
+
+/* selfhost/ct-ast/semantics/CheckEntry.h.ct:115 */
+int ct_semantics_ct_CheckEntryNs_ct_check_entry_in_builtin_layer() {
     return ((semantics_g_ce_mem != 0) ? ct_semantics_Memory_in_builtin_layer(semantics_g_ce_mem) : 0);
 }
-/* selfhost/ct-ast/semantics/CheckEntry.h.ct:114 */
-void ct_semantics_ct_check_entry_set_in_builtin_layer(int on) {
+
+/* selfhost/ct-ast/semantics/CheckEntry.h.ct:122 */
+void ct_semantics_ct_CheckEntryNs_ct_check_entry_set_in_builtin_layer(int on) {
     if (semantics_g_ce_mem != 0)     {
         ct_semantics_Memory_set_in_builtin_layer(semantics_g_ce_mem, on);
     }
 }
-/* selfhost/ct-ast/semantics/CheckEntry.h.ct:122 */
-int ct_semantics_ct_check_entry_iface_type_text(const char * type, const char * * tout) {
+
+/* selfhost/ct-ast/semantics/CheckEntry.h.ct:131 */
+int ct_semantics_ct_CheckEntryNs_ct_check_entry_iface_type_text(const char * type, const char * * tout) {
     if (semantics_g_ce_ty == 0)     {
         if (tout != 0)         {
             (*tout) = "";
@@ -594,14 +599,17 @@ int ct_semantics_ct_check_entry_iface_type_text(const char * type, const char * 
     }
     return ct_semantics_ct_TypeInferIface_tc_is_iface_type_text(semantics_g_ce_ty, type, tout);
 }
-/* selfhost/ct-ast/semantics/CheckEntry.h.ct:132 */
-int ct_semantics_ct_check_entry_type_has_array_init(const char * type) {
+
+/* selfhost/ct-ast/semantics/CheckEntry.h.ct:142 */
+int ct_semantics_ct_CheckEntryNs_ct_check_entry_type_has_array_init(const char * type) {
     if (semantics_g_ce_ty == 0)     {
         return 0;
     }
     return ct_semantics_tc_type_has_array_init(semantics_g_ce_ty, type);
 }
-/* selfhost/ct-ast/semantics/CheckEntry.h.ct:139 */
-const char * ct_semantics_ct_check_entry_type_key_text(const char * in) {
+
+/* selfhost/ct-ast/semantics/CheckEntry.h.ct:150 */
+const char * ct_semantics_ct_CheckEntryNs_ct_check_entry_type_key_text(const char * in) {
     return ct_semantics_ct_TypeCheckNs_type_key_text(in);
 }
+

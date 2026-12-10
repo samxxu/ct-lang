@@ -468,6 +468,7 @@ struct semantics_ct_BndUnit;
 struct semantics_ct_BndScan;
 struct semantics_ct_BndImports;
 struct semantics_ct_BndTables;
+struct semantics_ct_CheckEntryNs;
 struct semantics_CheckEntry;
 struct semantics_ct_CheckOpts;
 struct semantics_ct_CheckPoint;
@@ -3174,12 +3175,12 @@ int ct_emit_ct_EntryMap_elem_foreign(const char * type, int tmpl) {
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:184 */
 int ct_emit_ct_EntryText_iface_type_text(const char * type, const char * * tout) {
-    return ct_semantics_ct_check_entry_iface_type_text(type, tout);
+    return ct_semantics_ct_CheckEntryNs_ct_check_entry_iface_type_text(type, tout);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:190 */
 int ct_emit_ct_EntryText_type_has_array_init(const char * type) {
-    return ct_semantics_ct_check_entry_type_has_array_init(type);
+    return ct_semantics_ct_CheckEntryNs_ct_check_entry_type_has_array_init(type);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:200 */
