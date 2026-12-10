@@ -9,6 +9,7 @@
 | 原则 | 不手改 bootstrap；finding → emitter/Ct 源；硬/软分离 |
 | B1 策略 | [D-078](../decisions/D-078.md)：基础 -Werror 硬；严格告警 baseline |
 | B2 策略 | [D-079](../decisions/D-079.md)：P1 硬、P2 baseline、unconfirmed 单列 |
+| 算法质量 | [D-083](../decisions/D-083.md)：8 个热点 + ALG + 基准 |
 
 ## 1 硬门禁
 
