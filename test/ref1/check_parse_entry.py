@@ -122,6 +122,25 @@ def main():
         if n > 12:
             fails.append("%s has %d methods (cap 12)" % (host, n))
 
+    # Same shape for the build-side parse boundary: 40 forwarders become
+    # static methods on five companions, each <= 12.
+    boundary_rel = "selfhost/ct-ast/semantics/ParseBoundary.h.ct"
+    boundary_legacy = [f for f in free
+                       if f["path"] == boundary_rel and not f["labels"]]
+    if boundary_legacy:
+        fails.append("semantics/ParseBoundary.h.ct still has %d untagged "
+                     "free function(s): %s" %
+                     (len(boundary_legacy),
+                      " ".join(f["name"] for f in boundary_legacy[:6])))
+    bnd = {"ct_BndCfg": 12, "ct_BndUnit": 8, "ct_BndScan": 4,
+           "ct_BndImports": 7, "ct_BndTables": 9}
+    for host, want in bnd.items():
+        n = sum(module_check.inherent_methods(u, host) for u in units)
+        if n != want:
+            fails.append("%s has %d methods (expected %d)" % (host, n, want))
+        if n > 12:
+            fails.append("%s has %d methods (cap 12)" % (host, n))
+
     if os.path.isfile(ENTRY):
         entry = read(ENTRY)
         if not re.search(r"\bpub\b[^\n]*\bparse_unit\s*\(", entry):
