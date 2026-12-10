@@ -54,3 +54,8 @@ F-50	接口值下标	test/ast/181_iface_vec	test/ast/p52_subscript.sh	candidate
 F-51	解析器/检查器/发射器内部切片	—	—	n/a	实现内部，无用户语法
 F-52	外部 C 符号识别	test/ast/p77_external.sh	—	candidate	
 F-53	数组 range 初值	test/ast/109_range_init_basic	test/ast/113_range_init_negative_bounds	candidate	
+F-54	内置层宿主映射/CharStr	test/ast/lang33_charstr.sh	—	candidate	
+F-55	模板字面量 .format()	test/ast/lang37_format.sh	—	candidate	
+F-56	方法可变参数	test/ast/lang32_v.sh	—	candidate	
+F-57	静态 type class CharStr	test/ast/p160_charstr.sh	—	candidate	
+

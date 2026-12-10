@@ -1,0 +1,23 @@
+# 20 capabilities -> F-ID (2026-12-10)
+# 不改 capabilities.tsv 的 6 列契约；由 feature_audit_check 读取本表。
+capability	fid
+paths	F-01
+traits	F-02
+memory	F-03
+params-slices	F-04
+strings	F-05
+modules	F-06
+mapping	F-07
+passthrough	F-08
+generic-fn	F-09
+generic-struct	F-10
+containers	F-11
+generic-trait	F-12
+option-result	F-13
+box	F-14
+adt	F-15
+abi	F-16
+atomics	F-17
+method-pub	F-18
+return-err	F-19
+try	F-20

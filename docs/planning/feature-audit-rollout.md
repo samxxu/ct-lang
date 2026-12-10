@@ -117,7 +117,7 @@
 
 | 项 | 窗口 | 交付 |
 | --- | --- | --- |
-| 数据补齐 | **12-10 ～ 12-12（立即）** | F-54～F-57 coverage 行；capabilities.tsv 补 fid |
+| 数据补齐 | **12-10 ～ 12-12（立即）** | F-54～F-57 coverage 行；capability-fid-map.tsv |
 | S0 spike | 12-22 ～ 12-23 | `ct audit --json Parser.h.ct` |
 | F-44 夹具 | 12-12 ～ 12-14 | 字段可见性正/负例；coverage 转 candidate |
 | S1 | 12-29 ～ 12-31 | schema v1 全量 facts |
