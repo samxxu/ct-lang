@@ -1680,7 +1680,7 @@ impl ModulePathOps for ct_ModulePaths {
     {
         struct Module *mm = (struct Module *)self->m;
         (void)mm;
-        return semantics::build_checks_cycle_check(&mm->program, mm->ctx.sym,
+        return semantics::ct_BuildChecksNs::build_checks_cycle_check(&mm->program, mm->ctx.sym,
                                          &mm->opts, mm->path);
     }
     int io_header_mask_tail(int from)
@@ -1779,7 +1779,7 @@ impl ModuleScanOps for ct_ModuleScan {
     {
         struct Module *mm = (struct Module *)self->m;
         (void)mm;
-        if (semantics::build_checks_lib_scan(&mm->program, &mm->opts,
+        if (semantics::ct_BuildChecksNs::build_checks_lib_scan(&mm->program, &mm->opts,
                                    mm->ctx.sym, mm->ctx.arena,
                                    builtin_layer_units(&mm->builtins),
                                    builtin_layer_count(&mm->builtins),
@@ -2325,10 +2325,10 @@ impl ModuleLayoutOps for ct_ModuleLayout {
         int n, i;
 
         g_mslices.units->emit_bind();
-        if (semantics::build_checks_tag_forward_ptrs(&mm->program, mm->ctx.sym) != 0) return 1;
-        n = semantics::build_checks_inst_count(mm->ctx.sym);
+        if (semantics::ct_BuildChecksAbiNs::build_checks_tag_forward_ptrs(&mm->program, mm->ctx.sym) != 0) return 1;
+        n = semantics::ct_BuildChecksAbiNs::build_checks_inst_count(mm->ctx.sym);
         for (i = 0; i < n; i++)
-            semantics::build_checks_layout_owner_set(mm->ctx.sym, i,
+            semantics::ct_BuildChecksNs::build_checks_layout_owner_set(mm->ctx.sym, i,
                                            ct_EmitBoundaryPlan::inst_layout_owner(i));
         return 0;
     }
@@ -2338,32 +2338,32 @@ impl ModuleLayoutOps for ct_ModuleLayout {
         (void)mm;
         int n, v;
 
-        n = semantics::build_checks_inst_count(mm->ctx.sym);
+        n = semantics::ct_BuildChecksAbiNs::build_checks_inst_count(mm->ctx.sym);
         if (ii < 0 || ii >= n) return -1;
-        v = semantics::build_checks_layout_owner(mm->ctx.sym, ii);
+        v = semantics::ct_BuildChecksAbiNs::build_checks_layout_owner(mm->ctx.sym, ii);
         if (v >= 0) return v;
         g_mslices.units->emit_bind();
         v = ct_EmitBoundaryPlan::inst_layout_owner(ii);
-        semantics::build_checks_layout_owner_set(mm->ctx.sym, ii, v);
+        semantics::ct_BuildChecksNs::build_checks_layout_owner_set(mm->ctx.sym, ii, v);
         return v;
     }
     int struct_header_form(int si)
     {
         struct Module *mm = (struct Module *)self->m;
         (void)mm;
-        return semantics::build_checks_struct_header_form(&mm->program, mm->ctx.sym, si);
+        return semantics::ct_BuildChecksNs::build_checks_struct_header_form(&mm->program, mm->ctx.sym, si);
     }
     int inst_header_form(int ii)
     {
         struct Module *mm = (struct Module *)self->m;
         (void)mm;
-        return semantics::build_checks_inst_header_form(&mm->program, mm->ctx.sym, ii);
+        return semantics::ct_BuildChecksNs::build_checks_inst_header_form(&mm->program, mm->ctx.sym, ii);
     }
     int check_drop_visibility()
     {
         struct Module *mm = (struct Module *)self->m;
         (void)mm;
-        return semantics::build_checks_check_drop_visibility(&mm->program, mm->ctx.sym,
+        return semantics::ct_BuildChecksNs::build_checks_check_drop_visibility(&mm->program, mm->ctx.sym,
                                                   mm->ctx.arena);
     }
     int check_ns_dir(int u)
@@ -3947,7 +3947,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
         struct Module *mm = (struct Module *)self->m;
         (void)mm;
         mm->program.unit_table.nunits = 0;
-        semantics::build_checks_arena_reset(mm->ctx.arena);
+        semantics::ct_BuildChecksNs::build_checks_arena_reset(mm->ctx.arena);
         /* SEC-22: the C-name registry spans the whole run (every unit is
            parsed even on a cache hit; the cache only skips emission). The parse
            entry owns the symbol/parser/lexer reset; the memory ledger reset stays

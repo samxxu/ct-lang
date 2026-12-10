@@ -41,6 +41,16 @@ import program::Unit;
 
 namespace semantics;
 
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_BuildChecksAbiNs {
+}
+
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_BuildChecksNs {
+}
+
 /* A unit file is named after its main type. */
 pub struct BuildChecks {
     int unused;
@@ -66,6 +76,8 @@ pub struct BuildChecks {
 /* The unit that declared `si`, so a finding (and a suppression point) names the
    right file after the build walked every unit; `path` is the fallback for a
    compile-mode row whose owner index is not in `units[]`. */
+struct ct_BuildChecksNs;
+impl ct_BuildChecksNs {
 static const char *bc_cycle_file(struct Program *prog, struct Symbols *sym, const char *path, int si)
 {
     struct AdtTable *w11_adt_369 = sym->adt();
@@ -74,6 +86,7 @@ static const char *bc_cycle_file(struct Program *prog, struct Symbols *sym, cons
     if (o >= 0 && o < prog->unit_table.nunits && prog->unit_table.units[o].path && prog->unit_table.units[o].path[0])
         return prog->unit_table.units[o].path;
     return path;
+}
 }
 
 /* One `Box<X>` edge: the field's spelling is `struct Box_<enc>`, and the
@@ -86,6 +99,8 @@ static const char *bc_cycle_file(struct Program *prog, struct Symbols *sym, cons
    `Box_` prefix but is an ordinary struct. SH-125 F2: the template row's
    provenance is `builtin_tmpl_hi` (rows below it were created while the layer
    was parsed), not the spelling of the layer's directory. */
+struct ct_BuildChecksNs;
+impl ct_BuildChecksNs {
 static int bc_cycle_is_builtin_Box(struct Symbols *sym, const char *name)
 {
     int inst, ti, tn;
@@ -106,7 +121,10 @@ static int bc_cycle_is_builtin_Box(struct Symbols *sym, const char *name)
     return ti < sym->adt()->builtin_tmpl_hi
         && tps[ti].name != 0 && strcmp(tps[ti].name, "Box") == 0;
 }
+}
 
+struct ct_BuildChecksNs;
+impl ct_BuildChecksNs {
 static int bc_cycle_Box_target(struct Symbols *sym, int si, int fi)
 {
     const char *t;
@@ -116,7 +134,7 @@ static int bc_cycle_Box_target(struct Symbols *sym, int si, int fi)
     t = w11_adt_370->struct_field_at(si, fi)->type;
     if (strncmp(t, "struct Box_", 11) == 0) t += 7;
     else if (strncmp(t, "Box_", 4) != 0) return -1;
-    if (!bc_cycle_is_builtin_Box(sym, t)) return -1;
+    if (!ct_BuildChecksNs::bc_cycle_is_builtin_Box(sym, t)) return -1;
     bx = w11_adt_370->find_struct(t);
     if (bx < 0 || !w11_adt_370->struct_at(bx)->is_inst) return -1;
     for (pi = 0; pi < w11_adt_370->struct_at(bx)->nfields; pi++)
@@ -141,12 +159,15 @@ static int bc_cycle_Box_target(struct Symbols *sym, int si, int fi)
     if (w11_adt_370->struct_at(ti)->is_template || w11_adt_370->struct_at(ti)->is_inst) return -1;
     return ti;
 }
+}
 
 /* Report one cycle once; `b`/`c` are -1 for a self loop / a two-edge cycle.
    The wording says "may leak ... unless the cycle is broken by hand", never
    "will leak" (D-012). A participant whose declaration line carries the
    ct: allow-cycle marker suppresses the finding; `ct check` still names the
    suppression point so the exemption is auditable. */
+struct ct_BuildChecksNs;
+impl ct_BuildChecksNs {
 static int bc_cycle_emit(struct Symbols *sym, struct Program *prog,
                            struct RunOptions *opts, const char *path,
                            int a, int b, int c)
@@ -176,13 +197,14 @@ static int bc_cycle_emit(struct Symbols *sym, struct Program *prog,
             "reference cycle suppressed by 'ct: allow-cycle': %s", chain);
             struct AdtTable *w11_adt_382 = sym->adt();
         return ct_DiagWarnNs::diagapi_sem_note(program::ct_BuildApiNs::prog_pos(w11_adt_382->struct_at(mark)->line, w11_adt_382->struct_at(mark)->col), msg,
-                                       bc_cycle_file(prog, sym, path, mark));
+                                       ct_BuildChecksNs::bc_cycle_file(prog, sym, path, mark));
     }
     msg = program::ct_BuildApiNs::prog_fmt(
         "potential reference cycle: %s; instances may leak unless the cycle is broken by hand",
         chain);
-    file = bc_cycle_file(prog, sym, path, a);
+    file = ct_BuildChecksNs::bc_cycle_file(prog, sym, path, a);
     return ct_DiagWarnNs::diagapi_cycle_warn(program::ct_BuildApiNs::prog_pos(w11_adt_379->struct_at(a)->line, w11_adt_379->struct_at(a)->col), msg, file);
+}
 }
 
 
@@ -191,6 +213,8 @@ static int bc_cycle_emit(struct Symbols *sym, struct Program *prog,
    declared under the unit's namespace (`lib_B`). With every unit loaded, the
    exact name wins; otherwise a unique namespace join is accepted, so the
    spelling does not depend on which unit happened to create the instance. */
+struct ct_BuildChecksAbiNs;
+impl ct_BuildChecksAbiNs {
 static int bc_forward_struct_row(struct Program *prog, struct Symbols *sym, const char *base)
 {
     int si, u, hit = -1;
@@ -213,6 +237,7 @@ static int bc_forward_struct_row(struct Program *prog, struct Symbols *sym, cons
     }
     return hit;
 }
+}
 
 /* LANG-51 / D-037: a pointer actual argument only needs the element's tag, so
    a forward reference (`Vec<B *>` above `struct B`) is legal C once the tag is
@@ -221,6 +246,8 @@ static int bc_forward_struct_row(struct Program *prog, struct Symbols *sym, cons
    (`struct lib_B *`) now that every unit has been parsed. Only a bare
    identifier followed by `*` is touched: a tagged, array, function-pointer or
    by-value spelling stays exactly as it was. */
+struct ct_BuildChecksAbiNs;
+impl ct_BuildChecksAbiNs {
 static const char *bc_forward_ptr_tag(struct Program *prog, struct Symbols *sym, const char *type)
 {
     const char *p, *b, *rest, *name;
@@ -248,7 +275,7 @@ static const char *bc_forward_ptr_tag(struct Program *prog, struct Symbols *sym,
     base[n] = 0;
     base = (char *)program::ct_BuildApiNs::prog_intern(base);
     if (!base) return type;
-    si = bc_forward_struct_row(prog, sym, base);
+    si = ct_BuildChecksAbiNs::bc_forward_struct_row(prog, sym, base);
     if (si < 0) return type;
     struct AdtTable *w11_adt_386 = sym->adt();
     name = w11_adt_386->struct_at(si)->name;
@@ -258,13 +285,15 @@ static const char *bc_forward_ptr_tag(struct Program *prog, struct Symbols *sym,
         return type;                    /* union / enum rows keep their keyword */
     return program::ct_BuildApiNs::prog_fmt("struct %s %s", name, rest);
 }
+}
 
 /* LANG-51: apply the tag spelling to every C slot a forward pointer argument
    reached: the instance's own argument rows (element helpers / method
    signatures) and the concrete struct / ADT fields substituted from them
    (`MapEntry.value`). Instance names and `carg` are identities, never edited. */
-pub int build_checks_tag_forward_ptrs(struct Program *prog, void *symp);
-int build_checks_tag_forward_ptrs(struct Program *prog, void *symp)
+struct ct_BuildChecksAbiNs;
+impl ct_BuildChecksAbiNs {
+pub static int build_checks_tag_forward_ptrs(struct Program *prog, void *symp)
 {
     struct Symbols *sym = (struct Symbols *)symp;
     int n, i, k, nadt;
@@ -275,7 +304,7 @@ int build_checks_tag_forward_ptrs(struct Program *prog, void *symp)
         int si;
         for (k = 0; k < ins[i].nargs; k++) {
             const char *t = ins[i].ctype[k];
-            const char *r = bc_forward_ptr_tag(prog, sym, t);
+            const char *r = ct_BuildChecksAbiNs::bc_forward_ptr_tag(prog, sym, t);
             if (r && r != t) ins[i].ctype[k] = (char *)r;
         }
         struct AdtTable *w11_adt_387 = sym->adt();
@@ -288,7 +317,7 @@ int build_checks_tag_forward_ptrs(struct Program *prog, void *symp)
                 struct Field *f = w11_adt_390->struct_field_at(si, fi);
                 const char *r;
                 if (!f || !f->type) continue;
-                r = bc_forward_ptr_tag(prog, sym, f->type);
+                r = ct_BuildChecksAbiNs::bc_forward_ptr_tag(prog, sym, f->type);
                 if (r && r != f->type) f->type = r;
             }
         }
@@ -301,15 +330,17 @@ int build_checks_tag_forward_ptrs(struct Program *prog, void *symp)
                 const char *r;
                 const char *ft = adts[i].variants[v].fields[fi].type;
                 if (!ft) continue;
-                r = bc_forward_ptr_tag(prog, sym, ft);
+                r = ct_BuildChecksAbiNs::bc_forward_ptr_tag(prog, sym, ft);
                 if (r && r != ft) adts[i].variants[v].fields[fi].type = r;
             }
     }
     return 0;
 }
+}
 
-pub int build_checks_inst_count(void *symp);
-int build_checks_inst_count(void *symp)
+struct ct_BuildChecksAbiNs;
+impl ct_BuildChecksAbiNs {
+pub static int build_checks_inst_count(void *symp)
 {
     int n;
     struct Symbols *sym = (struct Symbols *)symp;
@@ -317,9 +348,11 @@ int build_checks_inst_count(void *symp)
     if (!ins) return 0;
     return n;
 }
+}
 
-pub int build_checks_layout_owner(void *symp, int ii);
-int build_checks_layout_owner(void *symp, int ii)
+struct ct_BuildChecksAbiNs;
+impl ct_BuildChecksAbiNs {
+pub static int build_checks_layout_owner(void *symp, int ii)
 {
     int n;
     struct Symbols *sym = (struct Symbols *)symp;
@@ -327,9 +360,11 @@ int build_checks_layout_owner(void *symp, int ii)
     if (!ins || ii < 0 || ii >= n) return -1;
     return ins[ii].layout_owner;
 }
+}
 
-pub void build_checks_layout_owner_set(void *symp, int ii, int owner);
-void build_checks_layout_owner_set(void *symp, int ii, int owner)
+struct ct_BuildChecksNs;
+impl ct_BuildChecksNs {
+pub static void build_checks_layout_owner_set(void *symp, int ii, int owner)
 {
     int n;
     struct Symbols *sym = (struct Symbols *)symp;
@@ -337,9 +372,11 @@ void build_checks_layout_owner_set(void *symp, int ii, int owner)
     if (!ins || ii < 0 || ii >= n) return;
     ins[ii].layout_owner = owner;
 }
+}
 
-pub int build_checks_struct_header_form(struct Program *prog, void *symp, int si);
-int build_checks_struct_header_form(struct Program *prog, void *symp, int si)
+struct ct_BuildChecksNs;
+impl ct_BuildChecksNs {
+pub static int build_checks_struct_header_form(struct Program *prog, void *symp, int si)
 {
     struct Symbols *sym = (struct Symbols *)symp;
     struct StructDef *sd;
@@ -354,9 +391,11 @@ int build_checks_struct_header_form(struct Program *prog, void *symp, int si)
     if (w11_adt_391->struct_mixed_vis(si)) return 0;
     return 1;
 }
+}
 
-pub int build_checks_inst_header_form(struct Program *prog, void *symp, int ii);
-int build_checks_inst_header_form(struct Program *prog, void *symp, int ii)
+struct ct_BuildChecksNs;
+impl ct_BuildChecksNs {
+pub static int build_checks_inst_header_form(struct Program *prog, void *symp, int ii)
 {
     struct Symbols *sym = (struct Symbols *)symp;
     int n, tn, tmpl, si;
@@ -375,10 +414,11 @@ int build_checks_inst_header_form(struct Program *prog, void *symp, int ii)
     if (w11_adt_393->struct_mixed_vis(si)) return 0;
     return 1;
 }
+}
 
-pub int build_checks_check_drop_visibility(struct Program *prog, void *symp,
-                                   void *arenap);
-int build_checks_check_drop_visibility(struct Program *prog, void *symp,
+struct ct_BuildChecksNs;
+impl ct_BuildChecksNs {
+pub static int build_checks_check_drop_visibility(struct Program *prog, void *symp,
                                        void *arenap)
 {
     struct Symbols *sym = (struct Symbols *)symp;
@@ -427,11 +467,11 @@ int build_checks_check_drop_visibility(struct Program *prog, void *symp,
     }
     return 0;
 }
+}
 
 
 #define BCA_MAX_PARAMS 16
 
-static int bc_is_builtin_unit(int *bunit, int nbuiltin, int u);
 
 /* v1-PH-4 S2 / D-055: the ABI-adapter scan. It validates every explicit
    `ABI` impl method of the loaded user units and records the plan rows the
@@ -440,6 +480,8 @@ static int bc_is_builtin_unit(int *bunit, int nbuiltin, int u);
 
 /* The `ct_` prefix rule of `emit::ct_export_name`, mirrored here because
    semantics may not import emit (the dependency would cycle). */
+struct ct_BuildChecksAbiNs;
+impl ct_BuildChecksAbiNs {
 static int bca_needs_prefix(const char *s)
 {
     if (!s || !s[0]) return 0;
@@ -448,18 +490,24 @@ static int bca_needs_prefix(const char *s)
         || strncmp(s, "__ct_", 5) == 0) return 0;
     return 1;
 }
+}
 
+struct ct_BuildChecksAbiNs;
+impl ct_BuildChecksAbiNs {
 static const char *bca_sym(const char *a, const char *b, const char *c)
 {
     const char *j = source::ct_internf("%s_%s%s", a ? a : "", b ? b : "",
                                        c ? c : "");
     if (!j) return 0;
-    if (!bca_needs_prefix(j)) return j;
+    if (!ct_BuildChecksAbiNs::bca_needs_prefix(j)) return j;
     return source::ct_internf("ct_%s", j);
+}
 }
 
 /* `name` followed by end/space/star/bracket: the layer types are prefixes
    (`Str` vs `String`), so a bare strncmp would misclassify. */
+struct ct_BuildChecksAbiNs;
+impl ct_BuildChecksAbiNs {
 static int bca_name_boundary(const char *s, const char *name)
 {
     size_t l = strlen(name);
@@ -467,9 +515,12 @@ static int bca_name_boundary(const char *s, const char *name)
     return s[l] == 0 || s[l] == ' ' || s[l] == '*' || s[l] == '['
         || s[l] == ')';
 }
+}
 
 /* The stable rejection reason of D-055 D8, or 0 when the spelling is inside
    the C ABI white list. `tp` is the parser's C spelling (`struct X *`). */
+struct ct_BuildChecksAbiNs;
+impl ct_BuildChecksAbiNs {
 static const char *bca_type_reason(struct Symbols *sym, const char *tp)
 {
     const char *base;
@@ -488,15 +539,18 @@ static const char *bca_type_reason(struct Symbols *sym, const char *tp)
     if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
         || strncmp(base, "Option_", 7) == 0
         || strncmp(base, "Result_", 7) == 0) return "std type";
-    if (bca_name_boundary(base, "Str") || bca_name_boundary(base, "String")
-        || bca_name_boundary(base, "U16Str")
-        || bca_name_boundary(base, "U16String")) return "std type";
+    if (ct_BuildChecksAbiNs::bca_name_boundary(base, "Str") || ct_BuildChecksAbiNs::bca_name_boundary(base, "String")
+        || ct_BuildChecksAbiNs::bca_name_boundary(base, "U16Str")
+        || ct_BuildChecksAbiNs::bca_name_boundary(base, "U16String")) return "std type";
     if ((strncmp(tp, "struct ", 7) == 0 || strncmp(tp, "union ", 6) == 0)
         && strchr(tp, '*') == 0) return "by-value struct";
     return 0;
 }
+}
 
 /* The number of method rows of the block whose source name is `name`. */
+struct ct_BuildChecksAbiNs;
+impl ct_BuildChecksAbiNs {
 static int bca_method_count(struct Arena *arena, int impl_node, const char *name)
 {
     int m, n = 0;
@@ -506,9 +560,12 @@ static int bca_method_count(struct Arena *arena, int impl_node, const char *name
         if (strcmp((*arena->node(m)).text2, name) == 0) n++;
     return n;
 }
+}
 
 /* One ABI method. Returns 0/1; on an error the diagnostic is already raised
    (the caller returns 1 immediately). */
+struct ct_BuildChecksAbiNs;
+impl ct_BuildChecksAbiNs {
 static int bca_one_method(struct Program *prog, struct Symbols *sym,
                           struct Arena *arena, int u, int impl_node, int m,
                           int si, int ti, const char *tag, const char *trait,
@@ -543,17 +600,17 @@ static int bca_one_method(struct Program *prog, struct Symbols *sym,
             return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
                 "an ABI marker is not allowed on this method", path);
     } else {
-        overloaded = bca_method_count(arena, impl_node, mname);
+        overloaded = ct_BuildChecksAbiNs::bca_method_count(arena, impl_node, mname);
     }
     if (overloaded > 1) {
-        symbol = bca_sym(tag, mname, "");
+        symbol = ct_BuildChecksAbiNs::bca_sym(tag, mname, "");
         if (!symbol) return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
             "out of memory", path);
         return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
             program::ct_BuildApiNs::prog_fmt("ABI method '%s' is overloaded; ABI names must be unique",
                               symbol), path);
     }
-    reason = bca_type_reason(sym, mret);
+    reason = ct_BuildChecksAbiNs::bca_type_reason(sym, mret);
     if (reason)
         return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
             program::ct_BuildApiNs::prog_fmt("'%s' cannot be ABI-exported: %s", mname, reason),
@@ -568,7 +625,7 @@ static int bca_one_method(struct Program *prog, struct Symbols *sym,
     for (p = (*arena->node(m)).a; p > 0;
          p = (*arena->node(p)).next) {
         int ann = (*arena->node(p)).aux;
-        reason = bca_type_reason(sym, (*arena->node(p)).text);
+        reason = ct_BuildChecksAbiNs::bca_type_reason(sym, (*arena->node(p)).text);
         if (reason) {
             dcol = 1;
             return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
@@ -587,16 +644,16 @@ static int bca_one_method(struct Program *prog, struct Symbols *sym,
         if (strchr(trait, '<') != 0)
             return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
                 "an ABI method cannot be generic", path);
-        symbol = bca_sym(tag, source::ct_internf("%s_%s", trait, mname), "");
-        cname = bca_sym(tag, mname, "");
+        symbol = ct_BuildChecksAbiNs::bca_sym(tag, source::ct_internf("%s_%s", trait, mname), "");
+        cname = ct_BuildChecksAbiNs::bca_sym(tag, mname, "");
         bridge = source::ct_internf("ct_abi_bridge_%s_%s_%s", tag, trait, mname);
         is_pub = 0;
     } else if (is_pub) {
-        symbol = bca_sym(tag, mname, "");
+        symbol = ct_BuildChecksAbiNs::bca_sym(tag, mname, "");
         cname = symbol;
         bridge = "";
     } else {
-        symbol = bca_sym(tag, mname, "");
+        symbol = ct_BuildChecksAbiNs::bca_sym(tag, mname, "");
         cname = symbol;
         bridge = source::ct_internf("ct_abi_bridge_%s_%s", tag, mname);
     }
@@ -622,8 +679,25 @@ static int bca_one_method(struct Program *prog, struct Symbols *sym,
     }
     return 0;
 }
+}
 
+
+/* The built-in layer's slot rows are a `build` type; this entry only needs
+   the membership question, so Module passes the unit rows as data. */
+struct ct_BuildChecksNs;
+impl ct_BuildChecksNs {
+static int bc_is_builtin_unit(int *bunit, int nbuiltin, int u)
+{
+    int i;
+
+    for (i = 0; i < nbuiltin; i++)
+        if (bunit && bunit[i] == u) return 1;
+    return 0;
+}
+}
 /* Scan every loaded user unit. `bunit` is the built-in layer's unit set. */
+struct ct_BuildChecksAbiNs;
+impl ct_BuildChecksAbiNs {
 static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
                         struct Arena *arena, int *bunit, int nbuiltin,
                         int *exports, int nexports)
@@ -638,7 +712,7 @@ static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
     program::ct_AbiPlanNs::abi_plan_reset();
     adts = adt_tab->regs->adt.ct_adts(&nadts);
     for (u = 0; u < prog->unit_table.nunits; u++) {
-        if (bc_is_builtin_unit(bunit, nbuiltin, u)) continue;
+        if (ct_BuildChecksNs::bc_is_builtin_unit(bunit, nbuiltin, u)) continue;
         for (n = (*arena->node(prog->unit_table.units[u].prog)).a; n >= 0;
              n = (*arena->node(n)).next) {
             if ((*arena->node(n)).kind != N_IMPL) continue;
@@ -695,7 +769,7 @@ static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
                 if (((*arena->node(m)).sflags & 2) == 0) continue;
                 is_static = ((*arena->node(m)).c == 1);
                 is_pub = (*arena->node(m)).d;
-                rc = bca_one_method(prog, sym, arena, u, n, m, si, ti, tag,
+                rc = ct_BuildChecksAbiNs::bca_one_method(prog, sym, arena, u, n, m, si, ti, tag,
                                     trait, is_static, is_pub);
                 if (rc != 0) return 1;
             }
@@ -743,22 +817,11 @@ static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
     }
     return 0;
 }
-
-/* The built-in layer's slot rows are a `build` type; this entry only needs
-   the membership question, so Module passes the unit rows as data. */
-static int bc_is_builtin_unit(int *bunit, int nbuiltin, int u)
-{
-    int i;
-
-    for (i = 0; i < nbuiltin; i++)
-        if (bunit && bunit[i] == u) return 1;
-    return 0;
 }
 
-pub int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
-                      void *symp, void *arenap,
-                      int *bunit, int nbuiltin, int root_u);
-int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
+struct ct_BuildChecksNs;
+impl ct_BuildChecksNs {
+pub static int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
                           void *symp, void *arenap,
                           int *bunit, int nbuiltin, int root_u)
 {
@@ -808,7 +871,7 @@ int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
     count = 0;
     nonroot = 0;
     for (u = 0; u < prog->unit_table.nunits; u++) {
-        if (bc_is_builtin_unit(bunit, nbuiltin, u)) continue;
+        if (ct_BuildChecksNs::bc_is_builtin_unit(bunit, nbuiltin, u)) continue;
         for (fi = prog->unit_table.units[u].fn_start; fi < prog->unit_table.units[u].fn_end; fi++) {
             int k, is_root_candidate;
             struct FnRegistry *w11_fns_122 = sym->fns();
@@ -882,7 +945,7 @@ int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
     /* v1-PH-4 S2: record and validate the explicit `ABI` methods of every
        loaded user unit. The D3 minimum-export rule becomes
        `pub free functions union ABI methods`. */
-    if (bca_scan_abi(prog, sym, arena, bunit, nbuiltin,
+    if (ct_BuildChecksAbiNs::bca_scan_abi(prog, sym, arena, bunit, nbuiltin,
                      opts->abi_exports, opts->abi_n) != 0)
         return 1;
     if (count == 0 && program::ct_AbiPlanNs::abi_plan_count() == 0) {
@@ -899,10 +962,11 @@ int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
         && ct_DiagApiNs::diagapi_emit(opts->diag_json, 1) != 0) return 1;
     return 0;
 }
+}
 
-pub int build_checks_cycle_check(struct Program *prog, void *symp,
-                         struct RunOptions *opts, const char *path);
-int build_checks_cycle_check(struct Program *prog, void *symp,
+struct ct_BuildChecksNs;
+impl ct_BuildChecksNs {
+pub static int build_checks_cycle_check(struct Program *prog, void *symp,
                              struct RunOptions *opts, const char *path)
 {
     struct Symbols *sym = (struct Symbols *)symp;
@@ -936,7 +1000,7 @@ int build_checks_cycle_check(struct Program *prog, void *symp,
         if (w11_adt_402->struct_at(i)->is_inst) continue;
         dropped = 0;
         for (fi = 0; fi < w11_adt_402->struct_at(i)->nfields; fi++) {
-            k = bc_cycle_Box_target(sym, i, fi);
+            k = ct_BuildChecksNs::bc_cycle_Box_target(sym, i, fi);
             if (k < 0) continue;
             for (j = 0; j < len[i]; j++)
                 if (adj[start[i] + j] == k) break;
@@ -953,7 +1017,7 @@ int build_checks_cycle_check(struct Program *prog, void *symp,
                     int dcol = w11_adt_406->struct_at(i)->col;
                     if (dline < 1) dline = 1;
                     if (dcol < 1) dcol = 1;
-                    if (ct_DiagWarnNs::diagapi_cycle_limit_warn(program::ct_BuildApiNs::prog_pos(dline, dcol), dmsg, bc_cycle_file(prog, sym, path, i)) != 0)
+                    if (ct_DiagWarnNs::diagapi_cycle_limit_warn(program::ct_BuildApiNs::prog_pos(dline, dcol), dmsg, ct_BuildChecksNs::bc_cycle_file(prog, sym, path, i)) != 0)
                         rc = 1;
                     dropped = 1;
                 }
@@ -983,20 +1047,20 @@ int build_checks_cycle_check(struct Program *prog, void *symp,
         for (j = 0; j < len[a]; j++) {
             b = adj[start[a] + j];
             if (b == a) {
-                if (bc_cycle_emit(sym, prog, opts, path, a, -1, -1) != 0) { rc = 1; break; }
+                if (ct_BuildChecksNs::bc_cycle_emit(sym, prog, opts, path, a, -1, -1) != 0) { rc = 1; break; }
                 continue;
             }
             for (k = 0; k < len[b]; k++) {
                 c = adj[start[b] + k];
                 if (c == a) {
-                    if (a < b && bc_cycle_emit(sym, prog, opts, path, a, b, -1) != 0) { rc = 1; break; }
+                    if (a < b && ct_BuildChecksNs::bc_cycle_emit(sym, prog, opts, path, a, b, -1) != 0) { rc = 1; break; }
                     continue;
                 }
                 if (c == b) continue;
                 for (n = 0; n < len[c]; n++)
                     if (adj[start[c] + n] == a) break;
                 if (n < len[c] && a < b && a < c
-                    && bc_cycle_emit(sym, prog, opts, path, a, b, c) != 0) { rc = 1; break; }
+                    && ct_BuildChecksNs::bc_cycle_emit(sym, prog, opts, path, a, b, c) != 0) { rc = 1; break; }
             }
             if (rc != 0) break;
         }
@@ -1006,14 +1070,17 @@ int build_checks_cycle_check(struct Program *prog, void *symp,
     free(len);
     return rc;
 }
+}
 
 /* The per-unit arena reset `module_br_prepare` used to call through
    `ast::arena_truncate`; the arena is program-owned but opaque there. */
-pub void build_checks_arena_reset(void *arenap);
-void build_checks_arena_reset(void *arenap)
+struct ct_BuildChecksNs;
+impl ct_BuildChecksNs {
+pub static void build_checks_arena_reset(void *arenap)
 {
     if (arenap) {
         ((struct Arena *)arenap)->truncate(0);
         ast::calltemps_reset();
     }
+}
 }

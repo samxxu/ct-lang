@@ -415,6 +415,8 @@ struct program_BuildCtx;
 struct semantics_ct_DiagApiNs;
 struct semantics_ct_DiagWarnNs;
 struct semantics_DiagApi;
+struct semantics_ct_BuildChecksAbiNs;
+struct semantics_ct_BuildChecksNs;
 struct semantics_BuildChecks;
 struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;
@@ -1605,7 +1607,7 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_c
     struct build_ct_ModulePaths *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
-    return ct_semantics_build_checks_cycle_check((&mm->program), mm->ctx.sym, (&mm->opts), mm->path);
+    return ct_semantics_ct_BuildChecksNs_build_checks_cycle_check((&mm->program), mm->ctx.sym, (&mm->opts), mm->path);
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1686 */
@@ -1707,7 +1709,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_li
     struct build_ct_ModuleScan *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
-    if (ct_semantics_build_checks_lib_scan((&mm->program), (&mm->opts), mm->ctx.sym, mm->ctx.arena, ct_build_builtin_layer_units((&mm->builtins)), ct_build_builtin_layer_count((&mm->builtins)), root_u) != 0)     {
+    if (ct_semantics_ct_BuildChecksNs_build_checks_lib_scan((&mm->program), (&mm->opts), mm->ctx.sym, mm->ctx.arena, ct_build_builtin_layer_units((&mm->builtins)), ct_build_builtin_layer_count((&mm->builtins)), root_u) != 0)     {
         return 1;
     }
     ct_build_lower_boundary_plan_set_abi(mm->opts.lib_root, mm->opts.abi_exports, mm->opts.abi_n);
@@ -2363,12 +2365,12 @@ static __attribute__((unused)) int ct_build_ct_ModuleLayout_build_ModuleLayoutOp
     int n;
     int i;
     build_g_mslices.units->__build_moduleunitsops_vptr->emit_bind(build_g_mslices.units);
-    if (ct_semantics_build_checks_tag_forward_ptrs((&mm->program), mm->ctx.sym) != 0)     {
+    if (ct_semantics_ct_BuildChecksAbiNs_build_checks_tag_forward_ptrs((&mm->program), mm->ctx.sym) != 0)     {
         return 1;
     }
-    n = ct_semantics_build_checks_inst_count(mm->ctx.sym);
+    n = ct_semantics_ct_BuildChecksAbiNs_build_checks_inst_count(mm->ctx.sym);
     for (i = 0; i < n; i++)     {
-        ct_semantics_build_checks_layout_owner_set(mm->ctx.sym, i, ct_build_ct_EmitBoundaryPlan_inst_layout_owner(i));
+        ct_semantics_ct_BuildChecksNs_build_checks_layout_owner_set(mm->ctx.sym, i, ct_build_ct_EmitBoundaryPlan_inst_layout_owner(i));
     }
     return 0;
 }
@@ -2380,17 +2382,17 @@ static __attribute__((unused)) int ct_build_ct_ModuleLayout_build_ModuleLayoutOp
     (void)(mm);
     int n;
     int v;
-    n = ct_semantics_build_checks_inst_count(mm->ctx.sym);
+    n = ct_semantics_ct_BuildChecksAbiNs_build_checks_inst_count(mm->ctx.sym);
     if (((ii < 0) || (ii >= n)))     {
         return (-1);
     }
-    v = ct_semantics_build_checks_layout_owner(mm->ctx.sym, ii);
+    v = ct_semantics_ct_BuildChecksAbiNs_build_checks_layout_owner(mm->ctx.sym, ii);
     if (v >= 0)     {
         return v;
     }
     build_g_mslices.units->__build_moduleunitsops_vptr->emit_bind(build_g_mslices.units);
     v = ct_build_ct_EmitBoundaryPlan_inst_layout_owner(ii);
-    ct_semantics_build_checks_layout_owner_set(mm->ctx.sym, ii, v);
+    ct_semantics_ct_BuildChecksNs_build_checks_layout_owner_set(mm->ctx.sym, ii, v);
     return v;
 }
 
@@ -2403,7 +2405,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleLayout_build_ModuleLayoutOp
     struct build_ct_ModuleLayout *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
-    return ct_semantics_build_checks_check_drop_visibility((&mm->program), mm->ctx.sym, mm->ctx.arena);
+    return ct_semantics_ct_BuildChecksNs_build_checks_check_drop_visibility((&mm->program), mm->ctx.sym, mm->ctx.arena);
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:2369 */
@@ -4399,7 +4401,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     mm->program.unit_table.nunits = 0;
-    ct_semantics_build_checks_arena_reset(mm->ctx.arena);
+    ct_semantics_ct_BuildChecksNs_build_checks_arena_reset(mm->ctx.arena);
     ct_semantics_ct_BndCfg_reset_run();
     if (ct_build_check_boundary_reset((&mm->program), mm->opts.check_mode, mm->opts.types_level) != 0)     {
         fprintf(stderr, "ctc: the check session is not bound\n");

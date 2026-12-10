@@ -409,6 +409,8 @@ struct program_BuildCtx;
 struct semantics_ct_DiagApiNs;
 struct semantics_ct_DiagWarnNs;
 struct semantics_DiagApi;
+struct semantics_ct_BuildChecksAbiNs;
+struct semantics_ct_BuildChecksNs;
 struct semantics_BuildChecks;
 struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;

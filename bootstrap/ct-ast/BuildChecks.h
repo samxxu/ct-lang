@@ -326,6 +326,8 @@ struct program_BuildCtx;
 struct semantics_ct_DiagApiNs;
 struct semantics_ct_DiagWarnNs;
 struct semantics_DiagApi;
+struct semantics_ct_BuildChecksAbiNs;
+struct semantics_ct_BuildChecksNs;
 struct semantics_BuildChecks;
 struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;
@@ -544,18 +546,22 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct semantics_ct_BuildChecksAbiNs {
+};
+struct semantics_ct_BuildChecksNs {
+};
 struct semantics_BuildChecks {
     int unused;
 };
-int ct_semantics_build_checks_tag_forward_ptrs(struct program_Program *, void *);
-int ct_semantics_build_checks_inst_count(void *);
-int ct_semantics_build_checks_layout_owner(void *, int);
-void ct_semantics_build_checks_layout_owner_set(void *, int, int);
-int ct_semantics_build_checks_struct_header_form(struct program_Program *, void *, int);
-int ct_semantics_build_checks_inst_header_form(struct program_Program *, void *, int);
-int ct_semantics_build_checks_check_drop_visibility(struct program_Program *, void *, void *);
-int ct_semantics_build_checks_lib_scan(struct program_Program *, struct program_RunOptions *, void *, void *, int *, int, int);
-int ct_semantics_build_checks_cycle_check(struct program_Program *, void *, struct program_RunOptions *, const char *);
-void ct_semantics_build_checks_arena_reset(void *);
+int ct_semantics_ct_BuildChecksAbiNs_build_checks_tag_forward_ptrs(struct program_Program * prog, void * symp);
+int ct_semantics_ct_BuildChecksAbiNs_build_checks_inst_count(void * symp);
+int ct_semantics_ct_BuildChecksAbiNs_build_checks_layout_owner(void * symp, int ii);
+void ct_semantics_ct_BuildChecksNs_build_checks_layout_owner_set(void * symp, int ii, int owner);
+int ct_semantics_ct_BuildChecksNs_build_checks_struct_header_form(struct program_Program * prog, void * symp, int si);
+int ct_semantics_ct_BuildChecksNs_build_checks_inst_header_form(struct program_Program * prog, void * symp, int ii);
+int ct_semantics_ct_BuildChecksNs_build_checks_check_drop_visibility(struct program_Program * prog, void * symp, void * arenap);
+int ct_semantics_ct_BuildChecksNs_build_checks_lib_scan(struct program_Program * prog, struct program_RunOptions * opts, void * symp, void * arenap, int * bunit, int nbuiltin, int root_u);
+int ct_semantics_ct_BuildChecksNs_build_checks_cycle_check(struct program_Program * prog, void * symp, struct program_RunOptions * opts, const char * path);
+void ct_semantics_ct_BuildChecksNs_build_checks_arena_reset(void * arenap);
 
 #endif
