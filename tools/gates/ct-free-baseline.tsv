@@ -60,7 +60,6 @@ selfhost/ct-ast/lir/Lower.h.ct	24
 selfhost/ct-ast/lir/LowerEntry.h.ct	15
 selfhost/ct-ast/lir/LowerExpr.h.ct	45
 selfhost/ct-ast/lir/LowerStmt.h.ct	29
-selfhost/ct-ast/lir/LowerTypes.h.ct	50
 selfhost/ct-ast/main.ct	3
 selfhost/ct-ast/pkg/Pkg.h.ct	17
 selfhost/ct-ast/pkg/PkgGit.h.ct	8

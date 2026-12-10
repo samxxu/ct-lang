@@ -628,6 +628,8 @@ struct lir_LowerWalk;
 struct lir_LowerTables;
 struct lir_LowerSession;
 struct lir_LowerHooks;
+struct lir_ct_LwTypesNs1;
+struct lir_ct_LwTypesNs2;
 struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;

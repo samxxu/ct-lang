@@ -13,6 +13,9 @@
 #include "Symbols.h"
 #include "TModule.h"
 #include "LModule.h"
+#include "LModuleTypes.h"
+#include "Pos.h"
+#include "TModuleTypes.h"
 
 #include "ct_runtime.h"
 
@@ -385,6 +388,8 @@ struct lir_LowerWalk;
 struct lir_LowerTables;
 struct lir_LowerSession;
 struct lir_LowerHooks;
+struct lir_ct_LwTypesNs1;
+struct lir_ct_LwTypesNs2;
 struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
@@ -438,6 +443,21 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct lir_LwTypesRec_vtbl {
+    int (*lw_adt_owns)(void *, const char *, int);
+    int (*lw_ret_is_fresh)(void *, int);
+    int (*lw_ret_unsafe_place)(void *, int);
+    int (*lw_spelling_glue)(void *, const char *, int);
+    int (*lw_struct_needs_init)(void *, const char *, int);
+    int (*lw_tir_rhs_place)(void *, struct tir_ct_texpr *);
+    int (*lw_vptr_items)(void *, const char *, const char *, char *, int, int *, int);
+    int (*lw_vptr_stmts)(void *, const char *, const char *, char *, int, int *, int);
+};
+struct lir_LwTypesRec_iface {
+    void *self;
+    const struct lir_LwTypesRec_vtbl *vt;
+};
+
 struct lir_ct_hoist_ref {
     int te;
     int tmp;
@@ -530,6 +550,7 @@ struct lir_LowerSession {
     struct lir_LowerTables tables;
     struct lir_LowerHooks hooks;
     struct symbols_Symbols * sym;
+    const struct lir_LwTypesRec_vtbl *__lir_lwtypesrec_vptr;
 };
 struct Vec_lir__ct__hoist__ref ct_Vec_lir__ct__hoist__ref_from(struct lir_ct_hoist_ref * items, int n);
 int ct_Vec_lir__ct__hoist__ref_len(void *self);

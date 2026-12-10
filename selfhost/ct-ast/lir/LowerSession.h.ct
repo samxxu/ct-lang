@@ -31,6 +31,11 @@ import symbols::Symbols;
 import tir::TModule;
 import lir::LModule;
 
+import lir::LModuleTypes::ct_lcleanup as ct_lcleanup;
+import source::Pos;
+import tir::TModuleTypes::ct_texpr as ct_texpr;
+import tir::TModuleTypes::ct_tstmt as ct_tstmt;
+
 namespace lir;
 
 /* One record per former parallel-array row. `ct_`-prefixed records are the
@@ -173,6 +178,17 @@ pub struct LowerHooks {
    disjoint tables, which is the D5 "two sessions can coexist" property the old
    `g_lower` singleton could not provide. R5-2 groups the fields by role so the
    host type stays at the W5 ceiling; layout only, behavior unchanged. */
+pub trait LwTypesRec {
+    int lw_adt_owns(const char *tag, int depth);
+    int lw_ret_is_fresh(int teid);
+    int lw_ret_unsafe_place(int te);
+    int lw_spelling_glue(const char *sp, int depth);
+    int lw_struct_needs_init(const char *tag, int depth);
+    int lw_tir_rhs_place(struct ct_texpr *t);
+    int lw_vptr_items(const char *tag, const char *prefix, char *buf, int cap, int *used, int depth);
+    int lw_vptr_stmts(const char *tag, const char *recv, char *buf, int cap, int *used, int depth);
+}
+
 pub struct LowerSession {
     struct LowerCursor cursor;
     struct LowerLoops loops;
@@ -184,7 +200,7 @@ pub struct LowerSession {
        `lw_session_take` at the lowering entry; the run never reads a process
        singleton for the template/instance/impl/ADT rows. */
     struct Symbols *sym;
-}
+} use LwTypesRec;
 /* ------------------------------------------------------------------------- */
 /* Lifecycle                                                                  */
 

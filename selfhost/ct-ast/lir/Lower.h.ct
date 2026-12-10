@@ -292,6 +292,12 @@ import lir::LirExpect;
 
 namespace lir;
 
+/* REF-3c O7.3: the vptr prototype. A heap session cannot have its
+trait vtable pointers initialised by a static initialiser, so `lw_session_new`
+copies this zeroed prototype (compiler-emitted vptr fields) into the fresh
+object. */
+static struct LowerSession g_lw_proto;
+
 /* REF-3c O7.3: the session factory lives in the lowering host, not in
    LowerSession.h.ct. `LowerSession` is the trait-carrying object (its
    recursive methods dispatch through a compiler-emitted vtable pointer), and a
@@ -308,6 +314,7 @@ impl ct_LwSessionFactory {
     struct LowerSession *w;
 
     w = (struct LowerSession *)calloc(1, sizeof(struct LowerSession));
+    *w = g_lw_proto;
     if (!w) return 0;
     w->tables.hrefs = LowerSession::href_table_new();
     w->tables.hoist = LowerSession::slot_table_new();
@@ -620,7 +627,7 @@ static int lw_tables_have_long_text(struct LowerSession *w, struct ct_tmark *mar
     int i, j, k;
 
     for (i = mark->ndecls; i < tir::tmod_pools(m)->ndecls; i++)
-        if (lir::lw_text_long(tir::tmod_pools(m)->decls[i].name) || lir::lw_text_long(tir::tmod_pools(m)->decls[i].cname))
+        if (ct_LwTypesNs1::lw_text_long(tir::tmod_pools(m)->decls[i].name) || ct_LwTypesNs1::lw_text_long(tir::tmod_pools(m)->decls[i].cname))
             return 1;
     for (i = mark->nexprs; i < tir::tmod_pools(m)->nexprs; i++) {
         /* `text` also carries payloads the bounded scratch rows never copy:
@@ -630,40 +637,40 @@ static int lw_tables_have_long_text(struct LowerSession *w, struct ct_tmark *mar
            guard stays for the name / spelling / member rows it protects. */
         if (tir::tmod_pools(m)->exprs[i].kind == TK_STRING_LIT || tir::tmod_pools(m)->exprs[i].kind == TK_RAW)
             continue;
-        if (lir::lw_text_long(tir::tmod_pools(m)->exprs[i].text) || lir::lw_text_long(tir::tmod_pools(m)->exprs[i].member)
-            || lir::lw_text_long(tir::tmod_pools(m)->exprs[i].target_key))
+        if (ct_LwTypesNs1::lw_text_long(tir::tmod_pools(m)->exprs[i].text) || ct_LwTypesNs1::lw_text_long(tir::tmod_pools(m)->exprs[i].member)
+            || ct_LwTypesNs1::lw_text_long(tir::tmod_pools(m)->exprs[i].target_key))
             return 1;
     }
     for (i = mark->nstmts; i < tir::tmod_pools(m)->nstmts; i++)
-        if (lir::lw_text_long(tir::tmod_pools(m)->stmts[i].text) || lir::lw_text_long(tir::tmod_pools(m)->stmts[i].text2))
+        if (ct_LwTypesNs1::lw_text_long(tir::tmod_pools(m)->stmts[i].text) || ct_LwTypesNs1::lw_text_long(tir::tmod_pools(m)->stmts[i].text2))
             return 1;
     for (i = mark->nvars; i < tir::tmod_body(m)->nvars; i++)
-        if (lir::lw_text_long(tir::tmod_body(m)->vars[i].name) || lir::lw_text_long(tir::tmod_body(m)->vars[i].spelling)
-            || lir::lw_text_long(tir::tmod_body(m)->vars[i].dims))
+        if (ct_LwTypesNs1::lw_text_long(tir::tmod_body(m)->vars[i].name) || ct_LwTypesNs1::lw_text_long(tir::tmod_body(m)->vars[i].spelling)
+            || ct_LwTypesNs1::lw_text_long(tir::tmod_body(m)->vars[i].dims))
             return 1;
     for (i = mark->ntypes; i < tir::tmod_pools(m)->ntypes; i++)
-        if (lir::lw_text_long(tir::tmod_pools(m)->types[i].key) || lir::lw_text_long(tir::tmod_pools(m)->types[i].cspell))
+        if (ct_LwTypesNs1::lw_text_long(tir::tmod_pools(m)->types[i].key) || ct_LwTypesNs1::lw_text_long(tir::tmod_pools(m)->types[i].cspell))
             return 1;
     for (i = 0; i < tir::tmod_adt(m)->nstructs; i++) {
         struct ct_tstruct *s = &tir::tmod_adt(m)->structs[i];
-        if (lir::lw_text_long(s->name)) return 1;
+        if (ct_LwTypesNs1::lw_text_long(s->name)) return 1;
         for (j = 0; j < s->nuses; j++)
-            if (lir::lw_text_long(s->uses[j])) return 1;
+            if (ct_LwTypesNs1::lw_text_long(s->uses[j])) return 1;
         for (j = 0; j < s->nfields; j++)
-            if (lir::lw_text_long(s->fields[j].name)
-                || lir::lw_text_long(s->fields[j].type)
-                || lir::lw_text_long(s->fields[j].dims))
+            if (ct_LwTypesNs1::lw_text_long(s->fields[j].name)
+                || ct_LwTypesNs1::lw_text_long(s->fields[j].type)
+                || ct_LwTypesNs1::lw_text_long(s->fields[j].dims))
                 return 1;
     }
     for (i = 0; i < tir::tmod_adt(m)->nadts; i++) {
         struct ct_tadt *a = &tir::tmod_adt(m)->adts[i];
-        if (lir::lw_text_long(a->name) || lir::lw_text_long(a->full)) return 1;
+        if (ct_LwTypesNs1::lw_text_long(a->name) || ct_LwTypesNs1::lw_text_long(a->full)) return 1;
         for (j = 0; j < a->nvariants; j++) {
-            if (lir::lw_text_long(a->variants[j].name)
-                || lir::lw_text_long(a->variants[j].cname)) return 1;
+            if (ct_LwTypesNs1::lw_text_long(a->variants[j].name)
+                || ct_LwTypesNs1::lw_text_long(a->variants[j].cname)) return 1;
             for (k = 0; k < a->variants[j].nfields; k++)
-                if (lir::lw_text_long(a->variants[j].fields[k].name)
-                    || lir::lw_text_long(a->variants[j].fields[k].type))
+                if (ct_LwTypesNs1::lw_text_long(a->variants[j].fields[k].name)
+                    || ct_LwTypesNs1::lw_text_long(a->variants[j].fields[k].type))
                     return 1;
         }
     }
@@ -815,7 +822,7 @@ static int lw_lower_func(struct LowerSession *w, int decl)
     const char *rs;
 
     if (d->body <= 0) return 0;            /* prototype only; the shell prints it */
-    if (lir::lw_decl_is_template(w, d)) return 0;  /* no C body of its own */
+    if (w->lw_decl_is_template( d)) return 0;  /* no C body of its own */
     w->cursor.l->stat_funcs++;
     rs = tir::tmod_cspell(w->cursor.m, d->type);
     if (!rs) rs = "void";
@@ -825,10 +832,10 @@ static int lw_lower_func(struct LowerSession *w, int decl)
        `--ir=off` keep emitting the same C. */
     if (!strchr(rs, '*')
         && (strstr(rs, "Option_") || strstr(rs, "Result_"))) {
-        lir::lw_abort(w, "Loptret");
+        w->lw_abort( "Loptret");
         return 0;
     }
-    f = lmod_new_func(w->cursor.l, d->name, lir::lw_type_text(w, rs), decl);
+    f = lmod_new_func(w->cursor.l, d->name, w->lw_type_text( rs), decl);
     if (f <= 0) { w->flags.hard = 1; return 0; }
     w->cursor.l->funcs[f - 1].is_static = d->is_static;
     if (d->cname && d->cname[0])
@@ -842,7 +849,7 @@ static int lw_lower_func(struct LowerSession *w, int decl)
     w->lw_rows_clear();
     w->cursor.ret_type = w->cursor.l->funcs[f - 1].ret;
     if ((strstr(rs, "_iface") != 0)
-        || (lir::lw_spelling_by_value(rs) && lir::lw_own_kind(w, rs) != 0)) {
+        || (ct_LwTypesNs1::lw_spelling_by_value(rs) && w->lw_own_kind( rs) != 0)) {
         /* D-013: a by-value owning result is materialised into _ct_sretN and
            the live handles are released first; an interface of a local value
            is boxed by the AST writer. */
@@ -882,29 +889,29 @@ static int lw_lower_func(struct LowerSession *w, int decl)
             {
                 const char *psp = tir::tmod_cspell(w->cursor.m, v->type);
                 int pk;
-                if (v->is_ref && lir::lw_spelling_by_value(psp)
-                    && lir::lw_own_kind(w, psp) != 0) {
+                if (v->is_ref && ct_LwTypesNs1::lw_spelling_by_value(psp)
+                    && w->lw_own_kind( psp) != 0) {
                     /* a `ref` / `out` owning handle target is the caller's
                        storage; the emitter's param_own rebind contract is not
                        part of this slice */
                     w->flags.aborted = 1;
                     break;
                 }
-                pk = (!v->is_ref && lir::lw_spelling_by_value(psp))
-                         ? lir::lw_own_kind(w, psp) : 0;
+                pk = (!v->is_ref && ct_LwTypesNs1::lw_spelling_by_value(psp))
+                         ? w->lw_own_kind( psp) : 0;
                 if (pk) {
                     /* D-013 §3: a by-value owning parameter is retained at
                        entry (the caller keeps its own reference) and the
                        callee releases it on every exit. Registered before the
                        body so exits see it; the root block is created first. */
-                    if (w->lw_param_add( v->name, lir::lw_own_prefix(w, psp, pk),
+                    if (w->lw_param_add( v->name, w->lw_own_prefix( psp, pk),
                                      pk) == 0) {
                         w->flags.hard = 1;
                         return 0;
                     }
                 }
             }
-            if (lmod_func_add_param(w->cursor.l, f, v->name, lir::lw_type(w, v->type), 0) != 0) {
+            if (lmod_func_add_param(w->cursor.l, f, v->name, w->lw_type( v->type), 0) != 0) {
                 w->flags.hard = 1;
                 return 0;
             }

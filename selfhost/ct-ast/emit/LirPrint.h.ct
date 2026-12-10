@@ -705,10 +705,10 @@ static int lw_pws_expr_2(struct LowerSession *w, struct ct_lexpr *e, int ctx)
                 struct ct_tstruct *row;
                 memcpy(base, tag, (size_t)bl);
                 base[bl] = 0;
-                row = lir::lw_struct_row(w, base);
+                row = w->lw_struct_row( base);
                 if (row && row->nuses > 0) {
                     nuses = 1;
-                    if (lir::lw_vptr_items(w, base, "", items, (int)sizeof(items),
+                    if (w->lw_vptr_items( base, "", items, (int)sizeof(items),
                                       &iused, 0) != 0) return -1;
                 }
             }
@@ -803,7 +803,7 @@ static int lw_pws_expr_4(struct LowerSession *w, struct ct_lexpr *e, int ctx)
     (void)ctx;
     switch (e->kind) {
         case LE_ADTCTOR: {
-            struct ct_tadt *a = lir::lw_adt_row(w, e->text);
+            struct ct_tadt *a = w->lw_adt_row( e->text);
             struct ct_tadvariant *v;
             int j;
             if (!a || e->num < 0 || e->num >= a->nvariants) return -1;
@@ -1285,7 +1285,7 @@ static int lw_pws_expr_12(struct LowerSession *w, struct ct_lexpr *e, int ctx)
     switch (e->kind) {
         case LE_VMCALL: {
             char low[256];
-            lir::lw_low_text(e->member, low, (int)sizeof(low));
+            lir::ct_LwTypesNs1::lw_low_text(e->member, low, (int)sizeof(low));
             if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
             if (e->op == 0 || e->op == 1) {
                 fprintf(w->cursor.out, ".__%s_vptr->%s(&", low,
@@ -2068,7 +2068,7 @@ static int lw_pws_stmt_7(struct LowerSession *w, struct ct_lstmt *s, int ind)
             /* `if (x) { <T>_Drop_drop(x); free(x); x = 0; }` -- a user delete
                and an AutoDrop cleanup share this shape; the struct row decides
                whether a Drop body runs first. */
-            struct ct_tstruct *row = lir::lw_struct_row(w, s->name);
+            struct ct_tstruct *row = w->lw_struct_row( s->name);
             lw_ind(ind, w->cursor.out);
             fputs("if (", w->cursor.out);
             if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;

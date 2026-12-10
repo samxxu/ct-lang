@@ -404,6 +404,8 @@ struct lir_LowerWalk;
 struct lir_LowerTables;
 struct lir_LowerSession;
 struct lir_LowerHooks;
+struct lir_ct_LwTypesNs1;
+struct lir_ct_LwTypesNs2;
 struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
@@ -491,7 +493,7 @@ int ct_lir_lw_func_has_cleanup(struct lir_LowerSession * w, int func_scope) {
         struct tir_ct_tscope * sc = (&ct_tir_tmod_body(w->cursor.m)->scopes[i]);
         int s = sc->id;
         while (((s > 0) && (s != func_scope)))         {
-            s = ct_lir_lw_scope_parent(w, s);
+            s = ct_lir_LowerSession_lw_scope_parent(w, s);
         }
         if (s != func_scope)         {
             continue;
@@ -576,7 +578,7 @@ static __attribute__((unused)) int ct_lw_chain(struct lir_LowerSession * w, int 
             }
             break;
         }
-        if (((stop_kind > 0) && (ct_lir_lw_scope_kind(w, scope) == stop_kind)))         {
+        if (((stop_kind > 0) && (ct_lir_LowerSession_lw_scope_kind(w, scope) == stop_kind)))         {
             break;
         }
         if (ct_Vec_int_push(out, scope) == 0)         {
@@ -586,7 +588,7 @@ static __attribute__((unused)) int ct_lw_chain(struct lir_LowerSession * w, int 
         if (((stop_scope == 0) && (stop_kind == 0)))         {
             break;
         }
-        scope = ct_lir_lw_scope_parent(w, scope);
+        scope = ct_lir_LowerSession_lw_scope_parent(w, scope);
     }
     return 0;
 }
@@ -673,7 +675,7 @@ static __attribute__((unused)) int ct_lw_materialise(struct lir_LowerSession * w
                 w->flags.aborted = 1;
                 return (-1);
             }
-            ty = ct_lir_lw_type(w, ct_tir_tmod_pools(w->cursor.m)->exprs[(c->body_stmt - 1)].type);
+            ty = ct_lir_LowerSession_lw_type(w, ct_tir_tmod_pools(w->cursor.m)->exprs[(c->body_stmt - 1)].type);
             sid = ct_lir_lmod_new_stmt(w->cursor.l, LS_DROP, c->span.file, ct_source_pos_new(c->span.line, c->span.col));
             if (sid <= 0)             {
                 w->flags.hard = 1;

@@ -85,7 +85,7 @@ pub int lw_func_has_cleanup(struct LowerSession *w, int func_scope)
     for (i = 0; i < tir::tmod_body(w->cursor.m)->nscopes; i++) {
         struct ct_tscope *sc = &tir::tmod_body(w->cursor.m)->scopes[i];
         int s = sc->id;
-        while (s > 0 && s != func_scope) s = lir::lw_scope_parent(w, s);
+        while (s > 0 && s != func_scope) s = w->lw_scope_parent( s);
         if (s != func_scope) continue;
         for (k = 0; k < sc->ncleanups; k++) {
             int cid = sc->cleanups[k];
@@ -150,10 +150,10 @@ static int lw_chain(struct LowerSession *w, int scope, int stop_scope, int stop_
             if (out->push(scope) == 0) { w->flags.hard = 1; return -1; }
             break;
         }
-        if (stop_kind > 0 && lir::lw_scope_kind(w, scope) == stop_kind) break;
+        if (stop_kind > 0 && w->lw_scope_kind( scope) == stop_kind) break;
         if (out->push(scope) == 0) { w->flags.hard = 1; return -1; }
         if (stop_scope == 0 && stop_kind == 0) break;
-        scope = lir::lw_scope_parent(w, scope);
+        scope = w->lw_scope_parent( scope);
     }
     return 0;
 }
@@ -220,7 +220,7 @@ static int lw_materialise(struct LowerSession *w, Vec<int> *chain, int edge,
             ex = (*w->hooks.cb_expr)(w, c->body_stmt);
             if (ex <= 0) return -1;
             if (lw_drop_base(w, c, &base) != 0) { w->flags.aborted = 1; return -1; }
-            ty = lir::lw_type(w, tir::tmod_pools(w->cursor.m)->exprs[c->body_stmt - 1].type);
+            ty = w->lw_type( tir::tmod_pools(w->cursor.m)->exprs[c->body_stmt - 1].type);
             sid = lmod_new_stmt(w->cursor.l, LS_DROP, c->span.file, source::pos_new(c->span.line, c->span.col));
             if (sid <= 0) { w->flags.hard = 1; return -1; }
             w->cursor.l->stmts[sid - 1].expr = ex;

@@ -592,6 +592,8 @@ struct lir_LowerWalk;
 struct lir_LowerTables;
 struct lir_LowerSession;
 struct lir_LowerHooks;
+struct lir_ct_LwTypesNs1;
+struct lir_ct_LwTypesNs2;
 struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
@@ -1358,10 +1360,10 @@ static __attribute__((unused)) int ct_lw_pws_expr_2(struct lir_LowerSession * w,
                     struct tir_ct_tstruct * row;
                     memcpy(base, tag, (size_t)(bl));
                     base[bl] = 0;
-                    row = ct_lir_lw_struct_row(w, base);
+                    row = ct_lir_LowerSession_lw_struct_row(w, base);
                     if ((row && (row->nuses > 0)))                     {
                         nuses = 1;
-                        if (ct_lir_lw_vptr_items(w, base, "", items, (int)(sizeof(items)), (&iused), 0) != 0)                         {
+                        if (w->__lir_lwtypesrec_vptr->lw_vptr_items(w, base, "", items, (int)(sizeof(items)), (&iused), 0) != 0)                         {
                             return (-1);
                         }
                     }
@@ -1468,7 +1470,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_4(struct lir_LowerSession * w,
         case LE_ADTCTOR:
             ;
             {
-                struct tir_ct_tadt * a = ct_lir_lw_adt_row(w, e->text);
+                struct tir_ct_tadt * a = ct_lir_LowerSession_lw_adt_row(w, e->text);
                 struct tir_ct_tadvariant * v;
                 int j;
                 if ((((!a) || (e->num < 0)) || (e->num >= a->nvariants)))                 {
@@ -2107,7 +2109,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_12(struct lir_LowerSession * w
             ;
             {
                 char low[256];
-                ct_lir_lw_low_text(e->member, low, (int)(sizeof(low)));
+                ct_lir_ct_LwTypesNs1_lw_low_text(e->member, low, (int)(sizeof(low)));
                 if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                 {
                     return (-1);
                 }
@@ -3046,7 +3048,7 @@ static __attribute__((unused)) int ct_lw_pws_stmt_7(struct lir_LowerSession * w,
         case LS_DROP:
             ;
             {
-                struct tir_ct_tstruct * row = ct_lir_lw_struct_row(w, s->name);
+                struct tir_ct_tstruct * row = ct_lir_LowerSession_lw_struct_row(w, s->name);
                 ct_lw_ind(ind, w->cursor.out);
                 fputs("if (", w->cursor.out);
                 if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                 {
