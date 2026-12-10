@@ -34,7 +34,7 @@ import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
 # Units already converted, one per red/green pair.
-LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText", "ExprPure", "Mem2Writes", "TypeChk", "ExprAdtCtor", "Stmt", "ExprCallCheck", "ExprSubscript", "ExprTypeText", "StmtMatch"]
+LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText", "ExprPure", "Mem2Writes", "TypeChk", "ExprAdtCtor", "Stmt", "ExprCallCheck", "ExprSubscript", "ExprTypeText", "StmtMatch", "Parser"]
 
 UNIT_PATH = {
     "StmtControl": "grammar/StmtControl.h.ct",
@@ -69,6 +69,37 @@ UNIT_PATH = {
 # unit -> {old free function: (new method, owner, static) | None}
 # None means the helper is inlined away and must not survive as a function.
 UNITS = {
+    "Parser": {
+        "ct_parse_set_path": ("ct_parse_set_path", "ct_ParserApiNs", True),
+        "ct_parse_program": ("ct_parse_program", "ct_ParserApiNs", True),
+        "ct_parse_skip_import": ("ct_parse_skip_import", "ct_ParserApiNs", True),
+        "ct_parse_fail": ("ct_parse_fail", "ct_ParserApiNs", True),
+        "ct_parse_fail_at": ("ct_parse_fail_at", "ct_ParserApiNs", True),
+        "ct_parse_fail_at_col": ("ct_parse_fail_at_col", "ct_ParserApiNs", True),
+        "ct_parse_fail_driver": ("ct_parse_fail_driver", "ct_ParserApiNs", True),
+        "ct_parse_report": ("ct_parse_report", "ct_ParserApiNs", True),
+        "ct_parse_set_json": ("ct_parse_set_json", "ct_ParserApiNs", True),
+        "ct_parse_lex_next": ("ct_parse_lex_next", "ct_ParserApiNs", True),
+        "ct_parse_last_error": ("ct_parse_last_error", "ct_ParserApiNs", True),
+        "ct_parse_clear_error": ("ct_parse_clear_error", "ct_ParserApiNs", True),
+        "ct_parse_io_call_count": ("ct_parse_io_call_count", "ct_ParserCallNs", True),
+        "ct_parse_io_call_name": ("ct_parse_io_call_name", "ct_ParserCallNs", True),
+        "ct_parse_io_call_unit": ("ct_parse_io_call_unit", "ct_ParserCallNs", True),
+        "ct_parse_io_call_known": ("ct_parse_io_call_known", "ct_ParserCallNs", True),
+        "struct_name_text": ("struct_name_text", "ct_ParserCallNs", True),
+        "pp_is": ("pp_is", "ct_ParserCallNs", True),
+        "tmpl_raw_receiver": ("tmpl_raw_receiver", "ct_ParserCallNs", True),
+        "private_type_by_value": ("private_type_by_value", "ct_ParserCallNs", True),
+        "trait_default_edges": ("trait_default_edges", "ct_ParserCallNs", True),
+        "trait_sig_text": ("trait_sig_text", "ct_ParseTrait", False),
+        "trait_method_params_match": ("trait_method_params_match", "ct_ParseTrait", False),
+        "trait_method_dup": ("trait_method_dup", "ct_ParseTrait", False),
+        "trait_index_marker": ("trait_index_marker", "ct_ParseTrait", False),
+        "parse_trait_body": ("parse_trait_body", "ct_ParseTrait", False),
+        "ptr_method": ("ptr_method", "ct_ParseTrait", False),
+        "parser_st_hook": None,
+        "ct_parse_bind": None,
+    },
     "StmtMatch": {
         "pat_buf_put": ("pat_buf_put", "ct_MatchGroupNs", True),
         "pat_group_clear": ("pat_group_clear", "ct_MatchGroupNs", True),
