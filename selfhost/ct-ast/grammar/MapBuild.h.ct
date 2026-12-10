@@ -101,42 +101,6 @@ pub struct MapBuild {
    it names parameters by, so a half-grown set would be a silent mismatch. */
 
 
-static int mapb_ident(int c)
-{
-    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
-        || c == '_';
-}
-
-static int mapb_type_word(const char *s)
-{
-    static const char *words[] = {
-        "int", "char", "short", "long", "unsigned", "signed", "float", "double",
-        "void", "const", "struct", "union", "enum", "size_t", "_Bool"
-    };
-    int i;
-    for (i = 0; i < 15; i++)
-        if (strcmp(s, words[i]) == 0) return 1;
-    return 0;
-}
-
-static int mapb_all_caps(const char *s)
-{
-    int i;
-    if (!s[0]) return 0;
-    for (i = 0; s[i]; i++) {
-        char c = s[i];
-        if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_')) return 0;
-    }
-    return 1;
-}
-
-static int mapb_param_index(struct MapBind *b, const char *name)
-{
-    int i;
-    for (i = 0; i < b->nparams; i++)
-        if (strcmp(b->params[i], name) == 0) return i;
-    return -1;
-}
 
 /* Validate one static recipe (spec §4.10): a single top-level call, every
    identifier is the callee / a binding parameter / a C type word / ALL_CAPS /
@@ -155,6 +119,51 @@ static int mapb_param_index(struct MapBind *b, const char *name)
 
 /* R6-fn: a map must bind every trait method exactly once. */
 
+
+/* REF-3c O7.7: the four recipe predicates take only their arguments and
+   keep no state, so they live on an explicit static-only namespace.
+   no-state: the namespace has no fields. */
+pub struct ct_MapBuildNs {
+}
+
+impl ct_MapBuildNs {
+    pub static int mapb_ident(int c)
+    {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+            || c == '_';
+    }
+
+    pub static int mapb_type_word(const char *s)
+    {
+        static const char *words[] = {
+            "int", "char", "short", "long", "unsigned", "signed", "float", "double",
+            "void", "const", "struct", "union", "enum", "size_t", "_Bool"
+        };
+        int i;
+        for (i = 0; i < 15; i++)
+            if (strcmp(s, words[i]) == 0) return 1;
+        return 0;
+    }
+
+    pub static int mapb_all_caps(const char *s)
+    {
+        int i;
+        if (!s[0]) return 0;
+        for (i = 0; s[i]; i++) {
+            char c = s[i];
+            if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_')) return 0;
+        }
+        return 1;
+    }
+
+    pub static int mapb_param_index(struct MapBind *b, const char *name)
+    {
+        int i;
+        for (i = 0; i < b->nparams; i++)
+            if (strcmp(b->params[i], name) == 0) return i;
+        return -1;
+    }
+}
 
 impl MapBuildOps for MapBuild {
     int check_call(char *b, const char *inst)
@@ -851,7 +860,7 @@ impl MapBuildParseOps for MapBuild {
     while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
     if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || *p == '_'))
         return self->sup->ps_fail( "a map recipe must be a single call");
-    while (mapb_ident((unsigned char)*p)) p++;
+    while (ct_MapBuildNs::mapb_ident((unsigned char)*p)) p++;
     while (*p == ' ' || *p == '\t') p++;
     if (*p != '(') return self->sup->ps_fail( "a map recipe must be a single call");
     depth = 0;
@@ -932,13 +941,13 @@ impl MapBuildParseOps for MapBuild {
         }
         if ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || *p == '_') {
             const char *tstart = p;
-            while (mapb_ident((unsigned char)*p)) p++;
+            while (ct_MapBuildNs::mapb_ident((unsigned char)*p)) p++;
             tok = source::ct_scratch_fmt("%.*s", (int)(p - tstart), tstart);
             member = (strcmp(prev, ".") == 0 || strcmp(prev, "->") == 0);
-            after_type = mapb_type_word(prev);
+            after_type = ct_MapBuildNs::mapb_type_word(prev);
             after_sizeof = (strcmp(prev, "sizeof") == 0);
             after_inc = (strcmp(prev, "++") == 0 || strcmp(prev, "--") == 0);
-            i = mapb_param_index(b, tok);
+            i = ct_MapBuildNs::mapb_param_index(b, tok);
             if (i >= 0) {
                 if (after_inc || after_sizeof) {
                     if (after_inc) {
@@ -962,7 +971,7 @@ impl MapBuildParseOps for MapBuild {
                     }
                     b->uses[i]++;
                 }
-            } else if (strcmp(tok, "sizeof") == 0 || mapb_type_word(tok)) {
+            } else if (strcmp(tok, "sizeof") == 0 || ct_MapBuildNs::mapb_type_word(tok)) {
                 /* context words: the next token decides how it reads. A
                    binding parameter is named directly (`sizeof s`); the
                    parenthesised form would emit `sizeof((actual))` -- the
@@ -975,17 +984,17 @@ impl MapBuildParseOps for MapBuild {
                         r++;
                         while (*r == ' ' || *r == '\t' || *r == '\n' || *r == '\r') r++;
                         n = 0;
-                        while (mapb_ident((unsigned char)r[n])) n++;
+                        while (ct_MapBuildNs::mapb_ident((unsigned char)r[n])) n++;
                         if (n > 0) {
                             pn = source::ct_scratch_fmt("%.*s", n, r);
-                            if (mapb_param_index(b, pn) >= 0) {
+                            if (ct_MapBuildNs::mapb_param_index(b, pn) >= 0) {
                                 return self->sup->ps_fail( source::ct_scratch_fmt(
                                     "map recipe takes 'sizeof %s', not 'sizeof(%s)'", pn, pn));
                             }
                         }
                     }
                 }
-            } else if (!seen_callee || member || after_type || mapb_all_caps(tok)) {
+            } else if (!seen_callee || member || after_type || ct_MapBuildNs::mapb_all_caps(tok)) {
                 /* the callee, a member name, a type word's tag, or a macro */
             } else {
                 return self->sup->ps_fail( source::ct_scratch_fmt(
@@ -1194,6 +1203,7 @@ static struct MapBuild g_mapbuild;
 /* Only primitives cross the unit boundary (a generated header carries no
    #include, so the collaborators arrive as `void *` and are cast here). */
 pub void ct_mapbuild_bind(void *lex, void *sup, void *sym, void *maps, int *nmaps, int *mapcap, int *unit_is_map);
+/* ct-free: ffi -- cross-unit C binder; generated headers carry no #include so the void-pointer entry stays C-shaped */
 void ct_mapbuild_bind(void *lex, void *sup, void *sym, void *maps, int *nmaps, int *mapcap, int *unit_is_map)
 {
     g_mapbuild.lex = (struct Lexer *)lex;

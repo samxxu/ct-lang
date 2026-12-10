@@ -308,6 +308,7 @@ struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
 struct grammar_MapBuild;
+struct grammar_ct_MapBuildNs;
 struct grammar_StmtRangeText;
 struct grammar_StmtRangeScan;
 struct grammar_ct_StmtRangeScanNs;
@@ -552,7 +553,13 @@ struct grammar_MapBuild {
     const struct grammar_MapBuildOps_vtbl *__grammar_mapbuildops_vptr;
     const struct grammar_MapBuildParseOps_vtbl *__grammar_mapbuildparseops_vptr;
 };
+struct grammar_ct_MapBuildNs {
+};
 void ct_grammar_ct_mapbuild_bind(void *, void *, void *, void *, int *, int *, int *);
+int ct_grammar_ct_MapBuildNs_mapb_ident(int c);
+int ct_grammar_ct_MapBuildNs_mapb_type_word(const char * s);
+int ct_grammar_ct_MapBuildNs_mapb_all_caps(const char * s);
+int ct_grammar_ct_MapBuildNs_mapb_param_index(struct program_MapBind * b, const char * name);
 struct grammar_MapBuild * ct_grammar_MapBuild_get();
 
 #endif

@@ -20,7 +20,6 @@ selfhost/ct-ast/grammar/ExprPure.h.ct	11
 selfhost/ct-ast/grammar/ExprSubscript.h.ct	14
 selfhost/ct-ast/grammar/ExprTypeText.h.ct	19
 selfhost/ct-ast/grammar/ExprTypes.h.ct	13
-selfhost/ct-ast/grammar/MapBuild.h.ct	5
 selfhost/ct-ast/grammar/Mem2Writes.h.ct	11
 selfhost/ct-ast/grammar/Parser.h.ct	29
 selfhost/ct-ast/grammar/Stmt.h.ct	5
