@@ -34,7 +34,7 @@ import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
 # Units already converted, one per red/green pair.
-LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr"]
+LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText"]
 
 UNIT_PATH = {
     "StmtControl": "grammar/StmtControl.h.ct",
@@ -69,6 +69,19 @@ UNIT_PATH = {
 # unit -> {old free function: (new method, owner, static) | None}
 # None means the helper is inlined away and must not survive as a function.
 UNITS = {
+    "StmtRangeText": {
+        "range_word_is": ("range_word_is", "ct_StmtRangeTextNs", True),
+        "loop_count_class": ("loop_count_class", "ct_StmtRangeTextNs", True),
+        "map_brace_target_text": ("map_brace_target_text", "ct_StmtRangeTextNs", True),
+        "map_brace_target": ("map_brace_target", "ct_StmtRangeTextNs", True),
+        "range_digit": ("range_digit", "ct_StmtRangeTextNs", True),
+        "range_dim_value": ("range_dim_value", "ct_StmtRangeTextNs", True),
+        "range_element_spelling": ("range_element_spelling", "ct_StmtRangeTextNs", True),
+        "range_element_spelling_text": ("range_element_spelling_text", "ct_StmtRangeTextNs", True),
+        "range_vec_target_text": ("range_vec_target_text", "ct_StmtRangeTextNs", True),
+        "range_vec_target": ("range_vec_target", "ct_StmtRangeTextNs", True),
+        "vbrace_type_same": ("vbrace_type_same", "ct_StmtRangeTextNs", True),
+    },
     "Expr": {
         "tmpl_path_dot": ("tmpl_path_dot", "ct_ExprNs", True),
         "tmpl_type_key": ("tmpl_type_key", "ct_ExprNs", True),
