@@ -34,7 +34,7 @@ import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
 # Units already converted, one per red/green pair.
-LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText", "ExprPure", "Mem2Writes", "TypeChk", "ExprAdtCtor", "Stmt", "ExprCallCheck", "ExprSubscript", "ExprTypeText"]
+LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText", "ExprPure", "Mem2Writes", "TypeChk", "ExprAdtCtor", "Stmt", "ExprCallCheck", "ExprSubscript", "ExprTypeText", "StmtMatch"]
 
 UNIT_PATH = {
     "StmtControl": "grammar/StmtControl.h.ct",
@@ -69,6 +69,31 @@ UNIT_PATH = {
 # unit -> {old free function: (new method, owner, static) | None}
 # None means the helper is inlined away and must not survive as a function.
 UNITS = {
+    "StmtMatch": {
+        "pat_buf_put": ("pat_buf_put", "ct_MatchGroupNs", True),
+        "pat_group_clear": ("pat_group_clear", "ct_MatchGroupNs", True),
+        "pat_groups_clear": ("pat_groups_clear", "ct_MatchGroupNs", True),
+        "pat_group_init": ("pat_group_init", "ct_MatchGroupNs", True),
+        "pat_groups_alloc": ("pat_groups_alloc", "ct_MatchGroupNs", True),
+        "pat_group_copy": ("pat_group_copy", "ct_MatchGroupNs", True),
+        "pat_groups_copy": ("pat_groups_copy", "ct_MatchGroupNs", True),
+        "pat_groups_append": ("pat_groups_append", "ct_MatchGroupNs", True),
+        "pat_cond_add": ("pat_cond_add", "ct_MatchGroupNs", True),
+        "pat_sig_add": ("pat_sig_add", "ct_MatchGroupNs", True),
+        "pat_group_bind_add": ("pat_group_bind_add", "ct_MatchGroupNs", True),
+        "pat_root_set": ("pat_root_set", "ct_MatchGroupNs", True),
+        "pat_int_base": ("pat_int_base", "ct_MatchArmNs", True),
+        "pat_char_value": ("pat_char_value", "ct_MatchArmNs", True),
+        "pat_group_variant": ("pat_group_variant", "ct_MatchArmNs", True),
+        "pat_group_mention": ("pat_group_mention", "ct_MatchArmNs", True),
+        "pat_group_catch": ("pat_group_catch", "ct_MatchArmNs", True),
+        "pat_arm_finish": ("pat_arm_finish", "ct_MatchArmNs", True),
+        "pat_cond_bind_ok": ("pat_cond_bind_ok", "ct_MatchArmNs", True),
+        "stmt_match_host": ("host", "ct_StmtMatchNs", True),
+        "match_expr_type_key_text": ("match_expr_type_key_text", "ct_StmtMatchNs", True),
+        "ppa_variant": ("ppa_variant", "ct_StmtMatchNs", True),
+        "ppa_struct_pattern": ("ppa_struct_pattern", "ct_StmtMatchNs", True),
+    },
     "ExprTypeText": {
         "id_char": ("id_char", "ct_ExprTypeTextNs", True),
         "qual_at": ("qual_at", "ct_ExprTypeTextNs", True),
