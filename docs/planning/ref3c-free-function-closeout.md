@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3c`（REF-3 的 unit 级收口；无 phase 号、不 bump、不打 tag） |
-| 状态 | **计划（2026-12-10）；O7.0 裁定已签（[D-067](../decisions/D-067.md)）；工具/口径/壳登记已落地（[O7.0 落地记录](ref3c-o70-landing.md)）；O7.1 已交付（2026-12-10）：`method_count` 读固有 impl、178 条 → 0、1,425 → 1,247（[O7.1 落地记录](ref3c-o71-landing.md)）；O7.2 已交付（2026-12-10）：137 条 → 0、1,247 → 1,110（[O7.2 落地记录](ref3c-o72-landing.md)）；O7.3 已交付（2026-12-10）：236 条 → 0、1,110 → 874（[O7.3 落地记录](ref3c-o73-landing.md)）；B5 已改判方法化，LANG-61 已于 2026-12-10 收口（v1.7.0），O7.6 规则前置满足、可开窗** |
+| 状态 | **计划（2026-12-10）；O7.0 裁定已签（[D-067](../decisions/D-067.md)）；工具/口径/壳登记已落地（[O7.0 落地记录](ref3c-o70-landing.md)）；O7.1 已交付（2026-12-10）：`method_count` 读固有 impl、178 条 → 0、1,425 → 1,247（[O7.1 落地记录](ref3c-o71-landing.md)）；O7.2 已交付（2026-12-10）：137 条 → 0、1,247 → 1,110（[O7.2 落地记录](ref3c-o72-landing.md)）；O7.3 已交付（2026-12-10）：236 条 → 0、1,110 → 874（[O7.3 落地记录](ref3c-o73-landing.md)）；O7.4 已交付（2026-12-10）：116 条 → 0、874 → 758（[O7.4 落地记录](ref3c-o74-landing.md)）；B5 已改判方法化，LANG-61 已于 2026-12-10 收口（v1.7.0），O7.6 规则前置满足、可开窗** |
 | 性质 | selfhost 结构重构；不改语言特性、C ABI、诊断、用户可见行为 |
 | 基线 | `v1.6.0` 线；审计时 HEAD `64873bb76`（`v1.6.0-6-g64873bb76`）；`ct-free-baseline.tsv` 头 `# baseline: d31b11ef9` |
 | 依据 | [REF-3](ref3-oo-unitization.md) · [REF-3b](ref3b-type-level-oo.md) · [类型级审计](../reviews/2026-12-09-selfhost-type-oo-audit.md) · [开工前阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [SH-152](../../issues/selfhost/sh152-type-level-oo-gate.md) |
@@ -101,7 +101,7 @@ type_level_check: OK (79 behaviour type(s), 0 pinned type(s), 0 new free instanc
 | O7.1 | **已交付（2026-12-10）** | 178 条 → 0；`method_count` 修好；6 个 ParseSupport companion、5 个 ParseUnit、5 个 ParseBoundary、1 个 ParseEntry + 47 条 C callback；[落地记录](ref3c-o71-landing.md) |
 | O7.2 | **已交付（2026-12-10）** | 104 + 33 → 0；`ct_OwnPlanner` 宿主对象（持 `ct_OwnHost *` 与状态）+ `ct_TypeInfer` 子对象（持 `TypeCheck *`）；递归各进一个 trait impl；[落地记录](ref3c-o72-landing.md) |
 | O7.3 | **已交付（2026-12-10）** | 236 条 → 0；`LowerSession` 收 153 条 session-first 方法 + 6 条表构造静态，4 个递归簇各进一个 trait impl，10 个 `ct_` companion；`pure` 38 → 37（本批 1 条）；[落地记录](ref3c-o73-landing.md) |
-| O7.4 | **裁定已签（D-067），待 O7.0 落地** | B3 默认不升 kind；B10 A2 按实测 |
+| O7.4 | **已交付（2026-12-10）** | 116 条 → 0；`TModule`/`LModule` 保持 `row`，`get`/`plan`/`reset` + 11 个 companion；`TGraph`/`Verifier` 薄方法面，`TBuilder` 5 条落 `ct_TirEntry`；[落地记录](ref3c-o74-landing.md) |
 | O7.5 | **裁定已签（D-067），待 O7.0 落地** | B4 子对象落点已定（`ct_EmitBind`/`ct_EntryText`/`ct_EntryMap`）；B7 fixture 同 commit |
 | O7.6 | **可开窗（规则前置已满足）** | B5 已裁为方法化（所有者 2026-12-10）：`Symbols` 改 10 个公开方法，1,058 处链式调用不改；规则前置 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) 已于 2026-12-10 收口（v1.7.0，E7-6 满足） |
 | O7.7 | **裁定已签（D-067），待 O7.0 落地** | B1 计数基线 + B7 fixture 同 commit |
