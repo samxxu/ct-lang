@@ -273,6 +273,11 @@ struct emit_EmitterTry;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
+struct lir_ct_LmodBase;
+struct lir_ct_LmodTypes;
+struct lir_ct_LmodBody;
+struct lir_ct_LmodFunc;
+struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
 struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
@@ -875,11 +880,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
 /* selfhost/ct-ast/emit/ShellWriter.h.ct:591 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_emit_map_prologues(void *self, int u) {
     struct emit_ShellWriter *_self = self;
-    int nr = ct_lir_lmod_spell_count();
+    int nr = ct_lir_ct_LmodPlanRows_lmod_spell_count();
     int r;
     int any = 0;
     for (r = 0; r < nr; r++)     {
-        struct lir_LSpellRow * row = ct_lir_lmod_spell_row(r);
+        struct lir_LSpellRow * row = ct_lir_ct_LmodPlanRows_lmod_spell_row(r);
         if ((((!row) || (row->kind != LSP_MAPPL)) || (row->unit != u)))         {
             continue;
         }
@@ -2378,7 +2383,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_emit_adt_life_defs(void *self, int u) {
     struct emit_ShellWriter *_self = self;
     int nrow = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
-    int nr = ct_lir_lmod_spell_count();
+    int nr = ct_lir_ct_LmodPlanRows_lmod_spell_count();
     int sr;
     int r;
     int j;
@@ -2395,7 +2400,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         }
         adi = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, sr);
         for (r = 0; r < nr; r++)         {
-            struct lir_LSpellRow * c = ct_lir_lmod_spell_row(r);
+            struct lir_LSpellRow * c = ct_lir_ct_LmodPlanRows_lmod_spell_row(r);
             if ((((!c) || (c->kind != LSP_ADTDEF)) || (c->unit != u)))             {
                 continue;
             }
@@ -2408,7 +2413,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         if (def < 0)         {
             return _self->__emit_shellwriterops_vptr->wfail(_self, "cannot spell the ADT lifecycle");
         }
-        d = ct_lir_lmod_spell_row(def);
+        d = ct_lir_ct_LmodPlanRows_lmod_spell_row(def);
         r = def;
         if (d->a)         {
             fprintf(_self->ctx->host->env.out, "static __attribute__((unused)) struct %s %s_retain(struct %s *self) {\n", d->t1, ct_emit_ct_export_name(d->t1), d->t1);
@@ -2417,13 +2422,13 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
             fprintf(_self->ctx->host->env.out, "struct %s %s_retain(struct %s *self) {\n", d->t1, ct_emit_ct_export_name(d->t1), d->t1);
         }
         for (j = 0; j < nr; j++)         {
-            struct lir_LSpellRow * vr = ct_lir_lmod_spell_row(j);
+            struct lir_LSpellRow * vr = ct_lir_ct_LmodPlanRows_lmod_spell_row(j);
             if ((((!vr) || (vr->kind != LSP_ADTVAR)) || (vr->parent != r)))             {
                 continue;
             }
             fprintf(_self->ctx->host->env.out, "    if (self->tag == %d) {\n", vr->a);
             for (f = 0; f < nr; f++)             {
-                struct lir_LSpellRow * fr = ct_lir_lmod_spell_row(f);
+                struct lir_LSpellRow * fr = ct_lir_ct_LmodPlanRows_lmod_spell_row(f);
                 if ((((!fr) || (fr->kind != LSP_ADTFIELD)) || (fr->parent != j)))                 {
                     continue;
                 }
@@ -2440,13 +2445,13 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         }
         fputs("    if (self == 0) return;\n", _self->ctx->host->env.out);
         for (j = 0; j < nr; j++)         {
-            struct lir_LSpellRow * vr = ct_lir_lmod_spell_row(j);
+            struct lir_LSpellRow * vr = ct_lir_ct_LmodPlanRows_lmod_spell_row(j);
             if ((((!vr) || (vr->kind != LSP_ADTVAR)) || (vr->parent != r)))             {
                 continue;
             }
             fprintf(_self->ctx->host->env.out, "    if (self->tag == %d) {\n", vr->a);
             for (f = 0; f < nr; f++)             {
-                struct lir_LSpellRow * fr = ct_lir_lmod_spell_row(f);
+                struct lir_LSpellRow * fr = ct_lir_ct_LmodPlanRows_lmod_spell_row(f);
                 if ((((!fr) || (fr->kind != LSP_ADTFIELD)) || (fr->parent != j)))                 {
                     continue;
                 }

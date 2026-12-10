@@ -371,7 +371,7 @@ impl ct_LwHostNs1 {
     if (e && e[0]) return;
     g_lir_config.mode = 1;
     g_lir_config.defaulted = 1;
-    lmod_get()->enabled = 1;
+    LModule::get()->enabled = 1;
 }
 }
 
@@ -391,7 +391,7 @@ impl ct_LwHostNs1 {
     if (e && e[0]) return;
     g_lir_config.mode = 1;
     g_lir_config.defaulted = 1;
-    lmod_get()->enabled = 1;
+    LModule::get()->enabled = 1;
 }
 }
 
@@ -415,7 +415,7 @@ impl ct_LwHostNs1 {
 impl ct_LwHostNs1 {
     pub static void ct_lir_free(void)
 {
-    struct LModule *l = lmod_get();
+    struct LModule *l = LModule::get();
     struct LowerSession *w = (struct LowerSession *)l->lower;
 
     if (w) w->lw_session_free();
@@ -443,7 +443,7 @@ impl ct_LwHostNs1 {
 impl ct_LwHostNs1 {
     pub static int ct_lir_ready(void)
 {
-    return lmod_get()->ready;
+    return LModule::get()->ready;
 }
 }
 
@@ -453,7 +453,7 @@ impl ct_LwHostNs1 {
    path even though it lowered, so a "ready" unit still needs this count. */
     pub static void ct_lir_report_printed(void)
 {
-    struct LModule *l = lmod_get();
+    struct LModule *l = LModule::get();
     const char *e;
 
     e = getenv("CT_LIR_REPORT");
@@ -471,7 +471,7 @@ impl ct_LwHostNs1 {
     if (mode > 2) mode = 2;
     g_lir_config.mode = mode;
     g_lir_config.forced = 1;
-    lmod_get()->enabled = mode != 0;
+    LModule::get()->enabled = mode != 0;
 }
 }
 
@@ -510,7 +510,7 @@ impl LowerSession {
 
     for (i = 0; i < tir::ct_TmodLinks::tmod_body(self->cursor.m)->nscopes; i++) {
         struct ct_tscope *s = &tir::ct_TmodLinks::tmod_body(self->cursor.m)->scopes[i];
-        int ls = lmod_new_scope(self->cursor.l, s->parent, s->kind);
+        int ls = ct_LmodBody::lmod_new_scope(self->cursor.l, s->parent, s->kind);
         if (ls <= 0) return -1;
         if (getenv("CT_LIR_DEBUG"))
             fprintf(stderr, "lir: scope %d kind=%d parent=%d ncleanups=%d\n",
@@ -520,7 +520,7 @@ impl LowerSession {
             struct ct_tcleanup *c;
             if (cid <= 0 || cid > tir::ct_TmodLinks::tmod_body(self->cursor.m)->ncleanups) return -1;
             c = &tir::ct_TmodLinks::tmod_body(self->cursor.m)->cleanups[cid - 1];
-            if (lmod_scope_add_cleanup(self->cursor.l, ls, c->kind, c->body, c->on_error,
+            if (ct_LmodBody::lmod_scope_add_cleanup(self->cursor.l, ls, c->kind, c->body, c->on_error,
                                        c->span.file, source::pos_new(c->span.line, c->span.col)) <= 0)
                 return -1;
         }
@@ -545,7 +545,7 @@ impl ct_LwHostNs1 {
 impl ct_LwHostNs1 {
     pub static int ct_lir_on(void)
 {
-    struct LModule *l = lmod_get();
+    struct LModule *l = LModule::get();
 
     if (!g_lir_config.forced && !g_lir_config.defaulted) g_lir_config.mode = ct_LwHostNs1::lw_env_switch();
     l->enabled = g_lir_config.mode != 0;
@@ -582,7 +582,7 @@ impl LowerSession {
         self->lw_abort( "Loptret");
         return 0;
     }
-    f = lmod_new_func(self->cursor.l, d->name, self->lw_type_text( rs), decl);
+    f = ct_LmodFunc::lmod_new_func(self->cursor.l, d->name, self->lw_type_text( rs), decl);
     if (f <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->funcs[f - 1].is_static = d->is_static;
     if (d->cname && d->cname[0])
@@ -658,7 +658,7 @@ impl LowerSession {
                     }
                 }
             }
-            if (lmod_func_add_param(self->cursor.l, f, v->name, self->lw_type( v->type), 0) != 0) {
+            if (ct_LmodFunc::lmod_func_add_param(self->cursor.l, f, v->name, self->lw_type( v->type), 0) != 0) {
                 self->flags.hard = 1;
                 return 0;
             }
@@ -674,7 +674,7 @@ impl LowerSession {
         self->cursor.l->funcs[f - 1].root = root;
         /* the parameter retains come before every body statement */
         for (i = 0; i < self->lw_param_count(); i++) {
-            int rsid = lmod_new_stmt(self->cursor.l, LS_RETAINPARAM,
+            int rsid = ct_LmodBody::lmod_new_stmt(self->cursor.l, LS_RETAINPARAM,
                                      self->cursor.l->blocks[root - 1].span.file,
                                      source::pos_new(self->cursor.l->blocks[root - 1].span.line, self->cursor.l->blocks[root - 1].span.col));
             if (rsid <= 0) { self->flags.hard = 1; return 0; }
@@ -693,7 +693,7 @@ impl LowerSession {
                writes its own `sb_retain_params`; only a plain function body
                owes the entry retains. The scope tracking is the same. */
             if (!d->is_method
-                && lmod_block_add_stmt(self->cursor.l, root, rsid) != 0) {
+                && ct_LmodBody::lmod_block_add_stmt(self->cursor.l, root, rsid) != 0) {
                 self->flags.hard = 1;
                 return 0;
             }
@@ -704,7 +704,7 @@ impl LowerSession {
         }
     }
     for (i = start_blocks; i < self->cursor.l->nblocks; i++)
-        if (lmod_func_add_block(self->cursor.l, f, i + 1) != 0) { self->flags.hard = 1; return 0; }
+        if (ct_LmodFunc::lmod_func_add_block(self->cursor.l, f, i + 1) != 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->funcs[f - 1].temp_end = self->cursor.l->tmp_next;
     if (self->flags.aborted || self->flags.hard || self->flags.drop_seen || self->flags.no_bodies) {
         if (getenv("CT_LIR_DEBUG"))
@@ -725,7 +725,7 @@ impl LowerSession {
             fprintf(stderr, "lir: lowered '%s' seam='%s'\n",
                     d->name ? d->name : "",
                     self->cursor.l->funcs[f - 1].seam ? self->cursor.l->funcs[f - 1].seam : "");
-        if (lmod_add_decl(self->cursor.l, f) != 0) { self->flags.hard = 1; return -1; }
+        if (ct_LmodBody::lmod_add_decl(self->cursor.l, f) != 0) { self->flags.hard = 1; return -1; }
     }
     return 0;
 }
@@ -869,7 +869,7 @@ impl ct_LwHostNs2 {
 {
     struct Symbols *sym = (struct Symbols *)symp;
     struct LowerSession *w;
-    struct LModule *l = lmod_get();
+    struct LModule *l = LModule::get();
     struct TModule *m;
     struct ct_tmark mark;
     int unit, start;
@@ -877,7 +877,7 @@ impl ct_LwHostNs2 {
     if (!ct_LwHostNs1::ct_lir_on()) return 0;
     w = (struct LowerSession *)l->lower;
     if (w) w->lw_session_free();
-    lmod_reset(l);
+    l->reset();
     w = ct_LwHostNs2::lw_session_take(l, (void *)sym);
     if (!w) return 1;
     /* the reset clears `enabled`; the switch is on (just checked) and the
@@ -948,7 +948,7 @@ impl ct_LwHostNs2 {
         ct_LverNs1::ct_lir_verify_set_quiet(0);
         if (vrc != 0) return quiet ? 2 : 1;
     }
-    lmod_report(l, base ? base : path);
+    ct_LmodBase::lmod_report(l, base ? base : path);
     free(w->loops.loops);
     w->loops.loops = 0;
     w->loops.nloops = 0;
@@ -971,7 +971,7 @@ impl ct_LwHostNs2 {
 {
     struct Symbols *sym = (struct Symbols *)symp;
     struct LowerSession *w;
-    struct LModule *l = lmod_get();
+    struct LModule *l = LModule::get();
     struct TModule *m;
     struct ct_tmark mark;
     int unit, start;
@@ -979,7 +979,7 @@ impl ct_LwHostNs2 {
     if (!ct_LwHostNs1::ct_lir_on()) return 0;
     w = (struct LowerSession *)l->lower;
     if (w) w->lw_session_free();
-    lmod_reset(l);
+    l->reset();
     w = ct_LwHostNs2::lw_session_take(l, (void *)sym);
     if (!w) return 1;
     /* the reset clears `enabled`; the switch is on (just checked) and the
@@ -1025,7 +1025,7 @@ impl ct_LwHostNs2 {
     }
     if (w->lw_lower_slice( unit, start) != 0) return 1;
     if (ct_LverNs2::ct_lir_verify(l) != 0) return 1;
-    lmod_report(l, "build-unit");
+    ct_LmodBase::lmod_report(l, "build-unit");
     free(w->loops.loops);
     w->loops.loops = 0;
     w->loops.nloops = 0;

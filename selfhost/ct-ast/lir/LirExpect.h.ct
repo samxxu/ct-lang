@@ -354,13 +354,13 @@ impl ct_LverNs1 {
             struct ct_lblock *b = &l->blocks[i];
             int blk, sid;
             if (b->ntail == 0 && b->ntermc == 0) continue;
-            blk = lir::lmod_new_block(l, LB_DEFER_BODY, c->scope, 0);
-            sid = lir::lmod_new_stmt(l, LS_ERRDEFER_RUN, 0, source::pos_new(0, 0));
+            blk = lir::ct_LmodBody::lmod_new_block(l, LB_DEFER_BODY, c->scope, 0);
+            sid = lir::ct_LmodBody::lmod_new_stmt(l, LS_ERRDEFER_RUN, 0, source::pos_new(0, 0));
             if (blk <= 0 || sid <= 0) return;
             l->stmts[sid - 1].body_blk = blk;
             l->stmts[sid - 1].origin = c->id;
-            if (b->ntail > 0) lir::lmod_block_add_tail(l, i + 1, sid);
-            else lir::lmod_block_add_cleanup(l, i + 1, sid);
+            if (b->ntail > 0) lir::ct_LmodBody::lmod_block_add_tail(l, i + 1, sid);
+            else lir::ct_LmodBody::lmod_block_add_cleanup(l, i + 1, sid);
             return;
         }
         return;
@@ -396,7 +396,7 @@ impl ct_LverNs1 {
         return;
     }
     if (strcmp(key, "ir-v10-raw-local") == 0) {
-        int rid = lir::lmod_new_rawc(l, LR_INTRINSIC, 0,
+        int rid = lir::ct_LmodFunc::lmod_new_rawc(l, LR_INTRINSIC, 0,
                                               "_ct_secret_helper()");
         (void)rid;
         return;
@@ -422,10 +422,10 @@ impl ct_LverNs1 {
                 }
             if (!name) continue;
             for (j = 0; j < 2; j++) {
-                int sid = lir::lmod_new_stmt(l, LS_DROP, 0, source::pos_new(0, 0));
+                int sid = lir::ct_LmodBody::lmod_new_stmt(l, LS_DROP, 0, source::pos_new(0, 0));
                 if (sid <= 0) return;
                 l->stmts[sid - 1].name = name;
-                lir::lmod_block_add_tail(l, f->root, sid);
+                lir::ct_LmodBody::lmod_block_add_tail(l, f->root, sid);
             }
             return;
         }
@@ -769,7 +769,7 @@ impl ct_LverNs2 {
             b = &l->blocks[f->blocks[j] - 1];
             if (b->term == LT_RETURN && b->ret_expr > 0 && f->ret > 0
                 && !b->term_err
-                && strcmp(lir::lmod_cspell(l, f->ret), "void") == 0) {
+                && strcmp(lir::ct_LmodTypes::lmod_cspell(l, f->ret), "void") == 0) {
                 ct_LverNs1::lfail(l, b->span.file, source::pos_new(b->span.line, b->span.col), "E-IR-109",
                       "a void function returns a value");
             }

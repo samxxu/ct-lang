@@ -263,6 +263,11 @@ struct emit_EmitterTry;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
+struct lir_ct_LmodBase;
+struct lir_ct_LmodTypes;
+struct lir_ct_LmodBody;
+struct lir_ct_LmodFunc;
+struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
 struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
@@ -776,7 +781,7 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
         }
     }
     path = _self->env.path;
-    nrows = ct_lir_lmod_map_plan_count();
+    nrows = ct_lir_ct_LmodPlanRows_lmod_map_plan_count();
     fputs("{\n  \"schema\": \"ct.model\",\n  \"schema_version\": 1,\n", f);
     fputs("  \"compiler\": \"ct v", f);
     ct_emit_Emitter_emit_json_str(_self, f, _self->env.version);
@@ -785,7 +790,7 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
     fputs("\",\n  \"structs\": [", f);
     first = 1;
     for (i = 0; i < nrows; i++)     {
-        struct lir_LMapRow * r = ct_lir_lmod_map_plan_row(i);
+        struct lir_LMapRow * r = ct_lir_ct_LmodPlanRows_lmod_map_plan_row(i);
         int ffirst = 1;
         if (((!r) || (r->kind != LMP_MSTRUCT)))         {
             continue;
@@ -801,7 +806,7 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
         ct_emit_Emitter_emit_json_str(_self, f, path);
         fprintf(f, "\",\"line\":%d,\"fields\":[", r->line);
         for (j = 0; j < nrows; j++)         {
-            struct lir_LMapRow * c = ct_lir_lmod_map_plan_row(j);
+            struct lir_LMapRow * c = ct_lir_ct_LmodPlanRows_lmod_map_plan_row(j);
             if ((((!c) || (c->kind != LMP_MSTRUCT_FIELD)) || (c->parent != i)))             {
                 continue;
             }
@@ -823,7 +828,7 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
     fputs("],\n  \"enums\": [", f);
     first = 1;
     for (i = 0; i < nrows; i++)     {
-        struct lir_LMapRow * r = ct_lir_lmod_map_plan_row(i);
+        struct lir_LMapRow * r = ct_lir_ct_LmodPlanRows_lmod_map_plan_row(i);
         int ffirst = 1;
         if (((!r) || (r->kind != LMP_MENUM)))         {
             continue;
@@ -837,7 +842,7 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
         ct_emit_Emitter_emit_json_str(_self, f, path);
         fprintf(f, "\",\"line\":%d,\"members\":[", r->line);
         for (j = 0; j < nrows; j++)         {
-            struct lir_LMapRow * c = ct_lir_lmod_map_plan_row(j);
+            struct lir_LMapRow * c = ct_lir_ct_LmodPlanRows_lmod_map_plan_row(j);
             if ((((!c) || (c->kind != LMP_MENUM_M)) || (c->parent != i)))             {
                 continue;
             }
@@ -855,7 +860,7 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
     fputs("],\n  \"functions\": [", f);
     first = 1;
     for (i = 0; i < nrows; i++)     {
-        struct lir_LMapRow * r = ct_lir_lmod_map_plan_row(i);
+        struct lir_LMapRow * r = ct_lir_ct_LmodPlanRows_lmod_map_plan_row(i);
         int ffirst = 1;
         if (((!r) || (r->kind != LMP_MFUNC)))         {
             continue;
@@ -871,7 +876,7 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
         ct_emit_Emitter_emit_json_str(_self, f, r->t3);
         fprintf(f, "\",\"line\":%d,\"params\":[", r->line);
         for (j = 0; j < nrows; j++)         {
-            struct lir_LMapRow * c = ct_lir_lmod_map_plan_row(j);
+            struct lir_LMapRow * c = ct_lir_ct_LmodPlanRows_lmod_map_plan_row(j);
             if ((((!c) || (c->kind != LMP_MFUNC_PARAM)) || (c->parent != i)))             {
                 continue;
             }
@@ -917,7 +922,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
         }
     }
     path = _self->env.path;
-    nrows = ct_lir_lmod_map_plan_count();
+    nrows = ct_lir_ct_LmodPlanRows_lmod_map_plan_count();
     fputs("{\n", f);
     fprintf(f, "  \"compiler\": \"ct v%s\",\n", _self->env.version);
     fputs("  \"file\": \"", f);
@@ -926,7 +931,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
     fputs("  \"traits\": [", f);
     first = 1;
     for (i = 0; i < nrows; i++)     {
-        struct lir_LMapRow * r = ct_lir_lmod_map_plan_row(i);
+        struct lir_LMapRow * r = ct_lir_ct_LmodPlanRows_lmod_map_plan_row(i);
         int mfirst = 1;
         if ((((!r) || (r->kind != LMP_TRAIT)) || (r->unit != u)))         {
             continue;
@@ -942,7 +947,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
         ct_emit_Emitter_emit_json_str(_self, f, path);
         fprintf(f, "\",\"line\":%d,\"methods\":[", r->line);
         for (j = 0; j < nrows; j++)         {
-            struct lir_LMapRow * c = ct_lir_lmod_map_plan_row(j);
+            struct lir_LMapRow * c = ct_lir_ct_LmodPlanRows_lmod_map_plan_row(j);
             if ((((!c) || (c->kind != LMP_TRAIT_M)) || (c->parent != i)))             {
                 continue;
             }
@@ -963,7 +968,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
     fputs("  \"structs\": [", f);
     first = 1;
     for (i = 0; i < nrows; i++)     {
-        struct lir_LMapRow * r = ct_lir_lmod_map_plan_row(i);
+        struct lir_LMapRow * r = ct_lir_ct_LmodPlanRows_lmod_map_plan_row(i);
         int ufirst = 1;
         if ((((!r) || (r->kind != LMP_STRUCT)) || (r->unit != u)))         {
             continue;
@@ -979,7 +984,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
         ct_emit_Emitter_emit_json_str(_self, f, path);
         fprintf(f, "\",\"line\":%d,\"uses\":[", r->line);
         for (j = 0; j < nrows; j++)         {
-            struct lir_LMapRow * c = ct_lir_lmod_map_plan_row(j);
+            struct lir_LMapRow * c = ct_lir_ct_LmodPlanRows_lmod_map_plan_row(j);
             if ((((!c) || (c->kind != LMP_STRUCT_USE)) || (c->parent != i)))             {
                 continue;
             }
@@ -998,7 +1003,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
     fputs("  \"functions\": [", f);
     first = 1;
     for (i = 0; i < nrows; i++)     {
-        struct lir_LMapRow * r = ct_lir_lmod_map_plan_row(i);
+        struct lir_LMapRow * r = ct_lir_ct_LmodPlanRows_lmod_map_plan_row(i);
         if ((((!r) || (r->kind != LMP_FUNC)) || (r->unit != u)))         {
             continue;
         }
@@ -1018,7 +1023,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
     fputs("  \"impls\": [", f);
     first = 1;
     for (i = 0; i < nrows; i++)     {
-        struct lir_LMapRow * r = ct_lir_lmod_map_plan_row(i);
+        struct lir_LMapRow * r = ct_lir_ct_LmodPlanRows_lmod_map_plan_row(i);
         if ((((!r) || (r->kind != LMP_IMPL)) || (r->unit != u)))         {
             continue;
         }
@@ -1044,7 +1049,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
     fputs("  \"calls\": [", f);
     first = 1;
     for (i = 0; i < nrows; i++)     {
-        struct lir_LMapRow * r = ct_lir_lmod_map_plan_row(i);
+        struct lir_LMapRow * r = ct_lir_ct_LmodPlanRows_lmod_map_plan_row(i);
         if ((((!r) || (r->kind != LMP_CALL)) || (r->unit != u)))         {
             continue;
         }
@@ -1064,7 +1069,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
     fputs("  \"maps\": [", f);
     first = 1;
     for (i = 0; i < nrows; i++)     {
-        struct lir_LMapRow * r = ct_lir_lmod_map_plan_row(i);
+        struct lir_LMapRow * r = ct_lir_ct_LmodPlanRows_lmod_map_plan_row(i);
         int bfirst = 1;
         if (((!r) || (r->kind != LMP_MAP)))         {
             continue;
@@ -1111,7 +1116,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
         ct_emit_Emitter_emit_json_str(_self, f, path);
         fprintf(f, "\",\"line\":%d,\"bindings\":[", r->line);
         for (j = 0; j < nrows; j++)         {
-            struct lir_LMapRow * c = ct_lir_lmod_map_plan_row(j);
+            struct lir_LMapRow * c = ct_lir_ct_LmodPlanRows_lmod_map_plan_row(j);
             if ((((!c) || (c->kind != LMP_MAP_BIND)) || (c->parent != i)))             {
                 continue;
             }
@@ -1172,13 +1177,13 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
     struct lir_LSpellRow * fr;
     (void)(_self);
     root = _self->env.plan->__lir_lmoduleplanops_vptr->abi_root(_self->env.plan);
-    nr = ct_lir_lmod_spell_count();
+    nr = ct_lir_ct_LmodPlanRows_lmod_spell_count();
     if (root < 0)     {
         return _self->__emit_emitops_vptr->fail(_self, "cannot spell the ABI header");
     }
     ne = 0;
     for (i = 0; i < nr; i++)     {
-        struct lir_LSpellRow * r = ct_lir_lmod_spell_row(i);
+        struct lir_LSpellRow * r = ct_lir_ct_LmodPlanRows_lmod_spell_row(i);
         if ((((!r) || (r->kind != LSP_FUNC)) || (r->unit != root)))         {
             continue;
         }
@@ -1308,7 +1313,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
     }
     h = 2166136261UL;
     for (i = 0; i < ne; i++)     {
-        const char * s = ((ekind[i] == 0) ? ct_lir_lmod_spell_row(eidx[i])->t1 : ((strncmp(ekey[i], "ct_", 3) == 0) ? (ekey[i] + 3) : ekey[i]));
+        const char * s = ((ekind[i] == 0) ? ct_lir_ct_LmodPlanRows_lmod_spell_row(eidx[i])->t1 : ((strncmp(ekey[i], "ct_", 3) == 0) ? (ekey[i] + 3) : ekey[i]));
         while ((*s))         {
             h = ((h ^ (unsigned char)((*s))) * 16777619UL);
             h = (h & 4294967295UL);
@@ -1318,7 +1323,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
     ns = 0;
     for (i = 0; i < ne; i++)     {
         if (ekind[i] == 0)         {
-            fr = ct_lir_lmod_spell_row(eidx[i]);
+            fr = ct_lir_ct_LmodPlanRows_lmod_spell_row(eidx[i]);
             for (p = (-1); p < fr->a; p++)             {
                 const char * tp;
                 if (p < 0)                 {
@@ -1424,7 +1429,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
     }
     for (i = 0; i < ne; i++)     {
         if (ekind[i] == 0)         {
-            fr = ct_lir_lmod_spell_row(eidx[i]);
+            fr = ct_lir_ct_LmodPlanRows_lmod_spell_row(eidx[i]);
             fprintf(f, "%s %s(", fr->t2, ekey[i]);
             if (fr->a == 0)             {
                 fputs("void", f);
@@ -1760,11 +1765,11 @@ int ct_emit_Emitter_write_header(struct emit_Emitter *self, const char * outc) {
 
 /* selfhost/ct-ast/emit/EmitHeader.h.ct:1031 */
 static __attribute__((unused)) struct lir_LSpellRow * ct_abi_param_row(int funrow, int k) {
-    int nr = ct_lir_lmod_spell_count();
+    int nr = ct_lir_ct_LmodPlanRows_lmod_spell_count();
     int i;
     int got = 0;
     for (i = 0; i < nr; i++)     {
-        struct lir_LSpellRow * r = ct_lir_lmod_spell_row(i);
+        struct lir_LSpellRow * r = ct_lir_ct_LmodPlanRows_lmod_spell_row(i);
         if ((((!r) || (r->kind != LSP_PARAM)) || (r->parent != funrow)))         {
             continue;
         }

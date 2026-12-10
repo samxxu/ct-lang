@@ -219,8 +219,9 @@ int ee_map_row_live(const struct MapTable *m)
    so the blank-line grouping stays with the decision, not the renderer. */
 int ct_shell_inc(int unit, int pos, const char *line)
 {
-    return lir::lmod_plan_get()->shell_add_stage(LPS_INC, unit, 0, pos, 0,
-                                                   line);
+    struct LModulePlan *plan = lir::LModule::plan();
+
+    return plan->shell_add_stage(LPS_INC, unit, 0, pos, 0, line);
 }
 /* ct-free: pure -- stateless helper; reads only its arguments */
 /* The bare C tag behind a type spelling (leading `struct` / `union` / `enum`
@@ -291,7 +292,7 @@ int ct_map_plan_add(int kind, int unit, int parent, int line, int a,
                            int b, const char *t1, const char *t2,
                            const char *t3, const char *t4, const char *t5)
 {
-    if (lir::lmod_map_plan_add(kind, unit, parent, line, a, b,
+    if (lir::ct_LmodPlanRows::lmod_map_plan_add(kind, unit, parent, line, a, b,
                                         t1, t2, t3, t4, t5) != 0)
         return 1;
     return 0;
@@ -422,7 +423,7 @@ impl EntryWriterOps for EntryWriter {
                 int emit_layout, int lib_root, int abi_n,
                 const int *abi_exports)
     {
-        self->plan = lir::lmod_plan_get();
+        self->plan = lir::LModule::plan();
         self->program = prog;
         self->sym = (struct Symbols *)sym;
         self->arena = (struct Arena *)arena;
@@ -440,7 +441,7 @@ impl EntryWriterOps for EntryWriter {
     void plan_reset(void)
     {
         self->plan->shell_reset();
-        lir::lmod_spell_reset();
+        lir::ct_LmodPlanRows::lmod_spell_reset();
         self->plan_hdr_unit = -1;
     }
     int plan_program(int prog, int unit, int is_header)
@@ -475,7 +476,7 @@ impl EntryWriterOps for EntryWriter {
     {
         if (!self->program->build_mode) {
             self->plan->shell_reset();
-            lir::lmod_spell_reset();
+            lir::ct_LmodPlanRows::lmod_spell_reset();
             self->plan->set_prog(prog);
             if (self->ct_shell_plan_add_program(prog, -1, 0) != 0) return 1;
         }
@@ -1848,7 +1849,7 @@ impl EntryPlanOps for EntryWriter {
         int trs, tre, fns, fne, cls, cle;
         int i, j, m, n, si, parent;
 
-        lir::lmod_map_plan_reset();
+        lir::ct_LmodPlanRows::lmod_map_plan_reset();
         if (u >= 0) {
             trs = self->program->unit_table.units[u].tr_start;
             tre = self->program->unit_table.units[u].tr_end;
@@ -1866,7 +1867,7 @@ impl EntryPlanOps for EntryWriter {
         }
         /* traits, with their method rows */
         for (i = trs; i < tre; i++) {
-            parent = lir::lmod_map_plan_count();
+            parent = lir::ct_LmodPlanRows::lmod_map_plan_count();
             if (ct_map_plan_add(LMP_TRAIT, u, -1, symbols::sym_adt(self->sym)->traits[i].line,
                                 0, 0, symbols::sym_adt(self->sym)->traits[i].name,
                                 symbols::sym_adt(self->sym)->traits[i].name, 0, 0, 0) != 0)
@@ -1882,7 +1883,7 @@ impl EntryPlanOps for EntryWriter {
         for (n = (prog >= 0) ? (*self->arena->node(prog)).a : -1; n >= 0;
              n = (*self->arena->node(n)).next) {
             if ((*self->arena->node(n)).kind != N_STRUCT) continue;
-            parent = lir::lmod_map_plan_count();
+            parent = lir::ct_LmodPlanRows::lmod_map_plan_count();
             if (ct_map_plan_add(LMP_STRUCT, u, -1, (*self->arena->node(n)).line,
                                 0, 0, (*self->arena->node(n)).text2,
                                 (*self->arena->node(n)).text2, 0, 0, 0) != 0)
@@ -1967,7 +1968,7 @@ impl EntryPlanOps for EntryWriter {
                     if (self->program->unit_table.units[su].shim_c) flags |= LMP_MAP_SHIM_SRC;
                 }
             }
-            parent = lir::lmod_map_plan_count();
+            parent = lir::ct_LmodPlanRows::lmod_map_plan_count();
             if (ct_map_plan_add(LMP_MAP, u, -1, maps[i].line, 0, flags,
                                 maps[i].trait, maps[i].inst,
                                 maps[i].type_host ? maps[i].host_type : 0,
@@ -2004,7 +2005,7 @@ impl EntryPlanOps for EntryWriter {
     {
         int n, i, j, si, bi, bn, skip, parent;
 
-        lir::lmod_map_plan_reset();
+        lir::ct_LmodPlanRows::lmod_map_plan_reset();
         for (n = (prog >= 0) ? (*self->arena->node(prog)).a : -1; n >= 0;
              n = (*self->arena->node(n)).next) {
             int k = (*self->arena->node(n)).kind;
@@ -2025,7 +2026,7 @@ impl EntryPlanOps for EntryWriter {
                 || strcmp((*self->arena->node(n)).text2, "Option") == 0
                 || strcmp((*self->arena->node(n)).text2, "Result") == 0
                 || strcmp((*self->arena->node(n)).text2, "Str") == 0) continue;
-            parent = lir::lmod_map_plan_count();
+            parent = lir::ct_LmodPlanRows::lmod_map_plan_count();
             if (ct_map_plan_add(LMP_MSTRUCT, -1, -1, (*self->arena->node(n)).line,
                                 0, k == N_UNION,
                                 (*self->arena->node(n)).text2, 0, 0, 0, 0) != 0)
@@ -2058,7 +2059,7 @@ impl EntryPlanOps for EntryWriter {
                     if (bn == n) { skip = 1; break; }
             }
             if (skip) continue;
-            parent = lir::lmod_map_plan_count();
+            parent = lir::ct_LmodPlanRows::lmod_map_plan_count();
             if (ct_map_plan_add(LMP_MENUM, -1, -1, (*self->arena->node(n)).line,
                                 0, 0, (*self->arena->node(n)).text, 0, 0, 0, 0) != 0)
                 return 1;
@@ -2080,7 +2081,7 @@ impl EntryPlanOps for EntryWriter {
                 || strncmp(w11_fns_170->fn_at(i)->name, "map_", 4) == 0
                 || strncmp(w11_fns_170->fn_at(i)->name, "option_", 7) == 0
                 || strncmp(w11_fns_170->fn_at(i)->name, "result_", 7) == 0) continue;
-            parent = lir::lmod_map_plan_count();
+            parent = lir::ct_LmodPlanRows::lmod_map_plan_count();
             if (ct_map_plan_add(LMP_MFUNC, -1, -1, w11_fns_170->fn_at(i)->line,
                                 0, 0, w11_fns_170->fn_at(i)->name,
                                 w11_fns_170->fn_at(i)->cname,
@@ -2106,13 +2107,13 @@ impl EntryPlanOps for EntryWriter {
             int fi = self->abi_exports[i];
             if (fi < 0) continue;
             struct FnRegistry *w11_fns_163 = symbols::sym_fns(self->sym);
-            nrow = lir::lmod_spell_add(LSP_FUNC, self->lib_root, fi, -1,
+            nrow = lir::ct_LmodPlanRows::lmod_spell_add(LSP_FUNC, self->lib_root, fi, -1,
                                                 w11_fns_163->fn_at(fi)->nparams, 0,
                                                 w11_fns_163->fn_at(fi)->cname,
                                                 w11_fns_163->fn_at(fi)->ret, 0);
             if (nrow < 0) return 1;
             for (j = 0; j < w11_fns_163->fn_at(fi)->nparams; j++)
-                if (lir::lmod_spell_add(LSP_PARAM, self->lib_root, fi,
+                if (lir::ct_LmodPlanRows::lmod_spell_add(LSP_PARAM, self->lib_root, fi,
                                                  nrow,
                                                  w11_fns_163->fn_pann(fi, j), 0,
                                                  w11_fns_163->fn_ptype(fi, j),
@@ -2193,7 +2194,7 @@ impl EntryPlanOps for EntryWriter {
                         seencap = ncap;
                     }
                     seen[nseen++] = shim;
-                    if (lir::lmod_spell_add(LSP_MAPPL, unit, 0, -1, 0, 0,
+                    if (lir::ct_LmodPlanRows::lmod_spell_add(LSP_MAPPL, unit, 0, -1, 0, 0,
                                                      shim, 0, 0) < 0) {
                         free((void *)seen);
                         free(reach);
@@ -2227,7 +2228,7 @@ impl EntryPlanOps for EntryWriter {
                     seencap = ncap;
                 }
                 seen[nseen++] = t;
-                if (lir::lmod_spell_add(LSP_MAPPL, unit, n, -1, 0, 0,
+                if (lir::ct_LmodPlanRows::lmod_spell_add(LSP_MAPPL, unit, n, -1, 0, 0,
                                                  t, 0, 0) < 0) {
                     free((void *)seen);
                     free(reach);
@@ -2367,7 +2368,7 @@ impl EntryGlueOps for EntryWriter {
                     return 1;
                 /* D-033 / Q-7: the lifecycle spelling, one ADTDEF row per ADT and
                    one ADTVAR / ADTFIELD row per owning variant / field. */
-                defrow = lir::lmod_spell_add(
+                defrow = lir::ct_LmodPlanRows::lmod_spell_add(
                     LSP_ADTDEF, unit, adi, -1,
                     (unit >= 0 && adts[adi].is_pub) ? 0 : 1, 0,
                     adts[adi].full, 0, 0);
@@ -2379,14 +2380,14 @@ impl EntryGlueOps for EntryWriter {
                         const char *pfx;
                         if (!self->ct_adt_own_kind(ft, 0)) continue;
                         if (varrow < 0) {
-                            varrow = lir::lmod_spell_add(
+                            varrow = lir::ct_LmodPlanRows::lmod_spell_add(
                                 LSP_ADTVAR, unit, adi, defrow, v, 0,
                                 adts[adi].variants[v].cname, 0, 0);
                             if (varrow < 0) return 1;
                         }
                         pfx = self->ct_spell_life_prefix(ft);
                         if (!pfx) continue;
-                        if (lir::lmod_spell_add(
+                        if (lir::ct_LmodPlanRows::lmod_spell_add(
                                 LSP_ADTFIELD, unit, adi, varrow, f,
                                 ct_spell_container_release(self->sym, ft),
                                 adts[adi].variants[v].fields[f].name, pfx, 0) < 0)

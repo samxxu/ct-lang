@@ -421,6 +421,11 @@ struct emit_EmitterTry;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
+struct lir_ct_LmodBase;
+struct lir_ct_LmodTypes;
+struct lir_ct_LmodBody;
+struct lir_ct_LmodFunc;
+struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
 struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
@@ -1444,7 +1449,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_3(struct lir_LowerSession * w,
         case LE_TEMP:
             ;
             {
-                const char * nm = ct_lir_lmod_temp_name(w->cursor.l, (int)(e->num), w->flags.tmp_delta);
+                const char * nm = ct_lir_ct_LmodFunc_lmod_temp_name(w->cursor.l, (int)(e->num), w->flags.tmp_delta);
                 if (e->op == 1)                 {
                     fputs("(*", w->cursor.out);
                 }
@@ -1522,12 +1527,12 @@ static __attribute__((unused)) int ct_lw_pws_expr_5(struct lir_LowerSession * w,
                     return 0;
                 }
                 int kn = (int)(e->num);
-                int k = ct_lir_lmod_temp_num(w->cursor.l, kn, w->flags.tmp_delta);
+                int k = ct_lir_ct_LmodFunc_lmod_temp_num(w->cursor.l, kn, w->flags.tmp_delta);
                 char mbuf[64];
                 const char * m = mbuf;
                 int narm = ((e->nkids - 1) / 2);
                 int j;
-                snprintf(mbuf, sizeof(mbuf), "%s", ct_lir_lmod_temp_name(w->cursor.l, kn, w->flags.tmp_delta));
+                snprintf(mbuf, sizeof(mbuf), "%s", ct_lir_ct_LmodFunc_lmod_temp_name(w->cursor.l, kn, w->flags.tmp_delta));
                 int ext = ((e->op & 2) != 0);
                 const char * cs = (e->extra ? e->extra : "");
                 fprintf(w->cursor.out, "({ struct %s %s = (", (e->text ? e->text : ""), m);
@@ -1625,8 +1630,8 @@ static __attribute__((unused)) int ct_lw_pws_expr_6(struct lir_LowerSession * w,
             {
                 char qbuf[64];
                 const char * q = qbuf;
-                snprintf(qbuf, sizeof(qbuf), "%s", ct_lir_lmod_temp_name(w->cursor.l, (int)(e->num), w->flags.tmp_delta));
-                int qn = ct_lir_lmod_temp_num(w->cursor.l, (int)(e->num), w->flags.tmp_delta);
+                snprintf(qbuf, sizeof(qbuf), "%s", ct_lir_ct_LmodFunc_lmod_temp_name(w->cursor.l, (int)(e->num), w->flags.tmp_delta));
+                int qn = ct_lir_ct_LmodFunc_lmod_temp_num(w->cursor.l, (int)(e->num), w->flags.tmp_delta);
                 char vty[512];
                 char ety[512];
                 const char * sep;
@@ -1673,7 +1678,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_7(struct lir_LowerSession * w,
             {
                 int temp = (int)(e->num);
                 char obuf[64];
-                snprintf(obuf, sizeof(obuf), "%s", ((temp > 0) ? ct_lir_lmod_temp_name(w->cursor.l, temp, w->flags.tmp_delta) : ""));
+                snprintf(obuf, sizeof(obuf), "%s", ((temp > 0) ? ct_lir_ct_LmodFunc_lmod_temp_name(w->cursor.l, temp, w->flags.tmp_delta) : ""));
                 fputs("(", w->cursor.out);
                 if (temp > 0)                 {
                     fprintf(w->cursor.out, "(%s = ", obuf);
@@ -2309,8 +2314,8 @@ static __attribute__((unused)) int ct_lw_pw_match_stmts(struct lir_LowerSession 
     }
     e = (&w->cursor.l->exprs[(eid - 1)]);
     kn = (int)(e->num);
-    k = ct_lir_lmod_temp_num(w->cursor.l, kn, w->flags.tmp_delta);
-    m = ct_lir_lmod_temp_name(w->cursor.l, kn, w->flags.tmp_delta);
+    k = ct_lir_ct_LmodFunc_lmod_temp_num(w->cursor.l, kn, w->flags.tmp_delta);
+    m = ct_lir_ct_LmodFunc_lmod_temp_name(w->cursor.l, kn, w->flags.tmp_delta);
     narm = ((e->nkids - 1) / 2);
     ext = ((e->op & 2) != 0);
     cs = (e->extra ? e->extra : "");
@@ -2415,8 +2420,8 @@ static __attribute__((unused)) int ct_lw_pw_try_stmts(struct lir_LowerSession * 
         return (-1);
     }
     e = (&w->cursor.l->exprs[(eid - 1)]);
-    snprintf(qbuf, sizeof(qbuf), "%s", ct_lir_lmod_temp_name(w->cursor.l, (int)(e->num), w->flags.tmp_delta));
-    qn = ct_lir_lmod_temp_num(w->cursor.l, (int)(e->num), w->flags.tmp_delta);
+    snprintf(qbuf, sizeof(qbuf), "%s", ct_lir_ct_LmodFunc_lmod_temp_name(w->cursor.l, (int)(e->num), w->flags.tmp_delta));
+    qn = ct_lir_ct_LmodFunc_lmod_temp_num(w->cursor.l, (int)(e->num), w->flags.tmp_delta);
     snprintf(vty, sizeof(vty), "%s", (e->extra ? e->extra : ""));
     sep = strchr(vty, '\n');
     if (sep)     {
@@ -2472,7 +2477,7 @@ static __attribute__((unused)) int ct_lw_pw_decl(struct lir_LowerSession * w, st
         fputs("static ", w->cursor.out);
     }
     {
-        const char * sp = ((s->spelling && s->spelling[0]) ? s->spelling : ct_lir_lmod_cspell(w->cursor.l, s->type));
+        const char * sp = ((s->spelling && s->spelling[0]) ? s->spelling : ct_lir_ct_LmodTypes_lmod_cspell(w->cursor.l, s->type));
         const char * star = (sp ? strstr(sp, "(*)") : 0);
         if (star)         {
             fprintf(w->cursor.out, "%.*s(*%s%s)%s", (int)((star - sp)), sp, (s->name ? s->name : ""), (s->dims ? s->dims : ""), (star + 3));
@@ -2691,7 +2696,7 @@ static __attribute__((unused)) int ct_lw_pws_stmt_2(struct lir_LowerSession * w,
                 const char * sold = soldbuf;
                 soldbuf[0] = 0;
                 if (s->sold_temp > 0)                 {
-                    snprintf(soldbuf, sizeof(soldbuf), "%s", ct_lir_lmod_temp_name(w->cursor.l, s->sold_temp, w->flags.tmp_delta));
+                    snprintf(soldbuf, sizeof(soldbuf), "%s", ct_lir_ct_LmodFunc_lmod_temp_name(w->cursor.l, s->sold_temp, w->flags.tmp_delta));
                 }
                 ct_lw_ind(ind, w->cursor.out);
                 fputs("{ ", w->cursor.out);
@@ -2819,8 +2824,8 @@ static __attribute__((unused)) int ct_lw_pws_stmt_4(struct lir_LowerSession * w,
             {
                 char mbuf[64];
                 const char * m = mbuf;
-                int kn = ct_lir_lmod_temp_num(w->cursor.l, s->origin, w->flags.tmp_delta);
-                snprintf(mbuf, sizeof(mbuf), "%s", ct_lir_lmod_temp_name(w->cursor.l, s->origin, w->flags.tmp_delta));
+                int kn = ct_lir_ct_LmodFunc_lmod_temp_num(w->cursor.l, s->origin, w->flags.tmp_delta);
+                snprintf(mbuf, sizeof(mbuf), "%s", ct_lir_ct_LmodFunc_lmod_temp_name(w->cursor.l, s->origin, w->flags.tmp_delta));
                 int narm = (s->nkids / 2);
                 int j;
                 int nonadt = (s->aux & 4);
@@ -2931,7 +2936,7 @@ static __attribute__((unused)) int ct_lw_pws_stmt_5(struct lir_LowerSession * w,
         case LS_MATCHBIND:
             ;
             {
-                const char * m = ct_lir_lmod_temp_name(w->cursor.l, s->target, w->flags.tmp_delta);
+                const char * m = ct_lir_ct_LmodFunc_lmod_temp_name(w->cursor.l, s->target, w->flags.tmp_delta);
                 const char * path = (s->member ? s->member : "");
                 ct_lw_ind(ind, w->cursor.out);
                 fprintf(w->cursor.out, "%s %s __attribute__((unused)) = ", (s->spelling ? s->spelling : "int"), (s->name ? s->name : ""));
@@ -2960,7 +2965,7 @@ static __attribute__((unused)) int ct_lw_pws_stmt_5(struct lir_LowerSession * w,
         case LS_MATCHWRAP:
             ;
             {
-                int kn = ct_lir_lmod_temp_num(w->cursor.l, s->target, w->flags.tmp_delta);
+                int kn = ct_lir_ct_LmodFunc_lmod_temp_num(w->cursor.l, s->target, w->flags.tmp_delta);
                 int level = ind;
                 if (s->expr > 0)                 {
                     ct_lw_ind(ind, w->cursor.out);
@@ -2994,7 +2999,7 @@ static __attribute__((unused)) int ct_lw_pws_stmt_6(struct lir_LowerSession * w,
         case LS_MATCHYIELD:
             ;
             {
-                int k = ct_lir_lmod_temp_num(w->cursor.l, s->target, w->flags.tmp_delta);
+                int k = ct_lir_ct_LmodFunc_lmod_temp_num(w->cursor.l, s->target, w->flags.tmp_delta);
                 ct_lw_ind(ind, w->cursor.out);
                 fprintf(w->cursor.out, "_ct_mres%d = ", k);
                 if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                 {
@@ -3026,17 +3031,17 @@ static __attribute__((unused)) int ct_lw_pws_stmt_6(struct lir_LowerSession * w,
         case LS_TEMPDECL:
             ;
             {
-                const char * nm = ct_lir_lmod_temp_name(w->cursor.l, s->origin, w->flags.tmp_delta);
+                const char * nm = ct_lir_ct_LmodFunc_lmod_temp_name(w->cursor.l, s->origin, w->flags.tmp_delta);
                 ct_lw_ind(ind, w->cursor.out);
                 if (s->aux == 2)                 {
-                    fprintf(w->cursor.out, "%s * %s = &(", ct_lir_lmod_cspell(w->cursor.l, s->type), nm);
+                    fprintf(w->cursor.out, "%s * %s = &(", ct_lir_ct_LmodTypes_lmod_cspell(w->cursor.l, s->type), nm);
                     if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs(");\n", w->cursor.out);
                 }
                 else                 {
-                    fprintf(w->cursor.out, "%s %s", ct_lir_lmod_cspell(w->cursor.l, s->type), nm);
+                    fprintf(w->cursor.out, "%s %s", ct_lir_ct_LmodTypes_lmod_cspell(w->cursor.l, s->type), nm);
                     if (s->expr > 0)                     {
                         fputs(" = ", w->cursor.out);
                         if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                         {
@@ -3393,9 +3398,9 @@ static __attribute__((unused)) int ct_lw_pw_return(struct lir_LowerSession * w, 
             return (-1);
         }
         t = (&w->cursor.l->temps[(b->ret_temp - 1)]);
-        tname = ct_lir_lmod_temp_name(w->cursor.l, b->ret_temp, w->flags.tmp_delta);
+        tname = ct_lir_ct_LmodFunc_lmod_temp_name(w->cursor.l, b->ret_temp, w->flags.tmp_delta);
         ct_lw_ind(ind, w->cursor.out);
-        fprintf(w->cursor.out, "%s %s = ", ct_lir_lmod_cspell(w->cursor.l, t->type), tname);
+        fprintf(w->cursor.out, "%s %s = ", ct_lir_ct_LmodTypes_lmod_cspell(w->cursor.l, t->type), tname);
         if (ct_lw_pw_expr(w, b->ret_expr, PW_EXPR) != 0)         {
             return (-1);
         }
@@ -3491,7 +3496,7 @@ static __attribute__((unused)) int ct_lw_pw_stmts_only(struct lir_LowerSession *
 }
 /* selfhost/ct-ast/emit/LirPrint.h.ct:2417 */
 int ct_emit_ct_lir_try_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
-    struct lir_LModule * l = ct_lir_lmod_get();
+    struct lir_LModule * l = ct_lir_LModule_get();
     struct lir_LowerSession * w = (struct lir_LowerSession *)(l->lower);
     int i;
     (void)(i);
@@ -3552,10 +3557,10 @@ static __attribute__((unused)) int ct_lw_pw_params(struct lir_LowerSession * w, 
             fputs(", ", w->cursor.out);
         }
         if (names)         {
-            fprintf(w->cursor.out, "%s %s", ct_lir_lmod_cspell(w->cursor.l, f->params[i].type), (f->params[i].name ? f->params[i].name : ""));
+            fprintf(w->cursor.out, "%s %s", ct_lir_ct_LmodTypes_lmod_cspell(w->cursor.l, f->params[i].type), (f->params[i].name ? f->params[i].name : ""));
         }
         else         {
-            fputs(ct_lir_lmod_cspell(w->cursor.l, f->params[i].type), w->cursor.out);
+            fputs(ct_lir_ct_LmodTypes_lmod_cspell(w->cursor.l, f->params[i].type), w->cursor.out);
         }
     }
     fputs((names ? ") " : ")"), w->cursor.out);
@@ -3563,7 +3568,7 @@ static __attribute__((unused)) int ct_lw_pw_params(struct lir_LowerSession * w, 
 }
 /* selfhost/ct-ast/emit/LirPrint.h.ct:2489 */
 int ct_emit_ct_lir_emit(FILE * out) {
-    struct lir_LModule * l = ct_lir_lmod_get();
+    struct lir_LModule * l = ct_lir_LModule_get();
     struct lir_LowerSession * w = (struct lir_LowerSession *)(l->lower);
     int i;
     (void)(i);
@@ -3578,7 +3583,7 @@ int ct_emit_ct_lir_emit(FILE * out) {
         if (f->is_static)         {
             fputs("static ", out);
         }
-        fprintf(out, "%s %s(", ct_lir_lmod_cspell(l, f->ret), (f->name ? f->name : ""));
+        fprintf(out, "%s %s(", ct_lir_ct_LmodTypes_lmod_cspell(l, f->ret), (f->name ? f->name : ""));
         if (ct_lw_pw_params(w, f, 0) != 0)         {
             return 1;
         }
@@ -3589,7 +3594,7 @@ int ct_emit_ct_lir_emit(FILE * out) {
         if (f->is_static)         {
             fputs("static ", out);
         }
-        fprintf(out, "%s %s(", ct_lir_lmod_cspell(l, f->ret), (f->name ? f->name : ""));
+        fprintf(out, "%s %s(", ct_lir_ct_LmodTypes_lmod_cspell(l, f->ret), (f->name ? f->name : ""));
         if (ct_lw_pw_params(w, f, 1) != 0)         {
             return 1;
         }

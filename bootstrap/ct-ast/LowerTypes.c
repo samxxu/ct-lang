@@ -235,6 +235,11 @@ struct emit_EmitterTry;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
+struct lir_ct_LmodBase;
+struct lir_ct_LmodTypes;
+struct lir_ct_LmodBody;
+struct lir_ct_LmodFunc;
+struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
 struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
@@ -1154,13 +1159,13 @@ int ct_lir_LowerSession_lw_actual_ref(struct lir_LowerSession *self, struct tir_
         kk->text = nn;
         return kid;
     }
-    aref = ct_lir_lmod_new_expr(_self->cursor.l, LE_REF, t->span.file, ct_source_pos_new(t->span.line, t->span.col));
+    aref = ct_lir_ct_LmodBody_lmod_new_expr(_self->cursor.l, LE_REF, t->span.file, ct_source_pos_new(t->span.line, t->span.col));
     if (aref <= 0)     {
         _self->flags.hard = 1;
         return 0;
     }
     _self->cursor.l->exprs[(aref - 1)].type = _self->cursor.l->exprs[(kid - 1)].type;
-    if (ct_lir_lmod_expr_add_kid(_self->cursor.l, aref, kid) != 0)     {
+    if (ct_lir_ct_LmodBody_lmod_expr_add_kid(_self->cursor.l, aref, kid) != 0)     {
         _self->flags.hard = 1;
         return 0;
     }
@@ -1951,13 +1956,13 @@ int ct_lir_ct_LwTypesNs2_lw_tir_is_place(struct tir_ct_texpr * t) {
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:914 */
 int ct_lir_LowerSession_lw_type(struct lir_LowerSession *self, int tir_type) {
     struct lir_LowerSession *_self = self;
-    return ct_lir_lmod_type(_self->cursor.l, ct_tir_ct_TmodTypes_tmod_cspell(_self->cursor.m, tir_type));
+    return ct_lir_ct_LmodTypes_lmod_type(_self->cursor.l, ct_tir_ct_TmodTypes_tmod_cspell(_self->cursor.m, tir_type));
 }
 
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:921 */
 int ct_lir_LowerSession_lw_type_text(struct lir_LowerSession *self, const char * spelling) {
     struct lir_LowerSession *_self = self;
-    return ct_lir_lmod_type(_self->cursor.l, (spelling ? spelling : "void"));
+    return ct_lir_ct_LmodTypes_lmod_type(_self->cursor.l, (spelling ? spelling : "void"));
 }
 
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:928 */

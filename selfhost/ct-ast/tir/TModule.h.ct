@@ -500,12 +500,12 @@ impl ct_TmodLinks {
 }
     pub static int tmod_graph_node(struct TModule *m, int kind, int id)
 {
-    return tgraph_node(&m->graph, kind, id);
+    return tgraph_node(ct_TmodLinks::tmod_graph(m), kind, id);
 }
     pub static int tmod_graph_edge(struct TModule *m, int from, int to, int kind,
                         const char *key, int approximate)
 {
-    return tgraph_edge(&m->graph, from, to, kind, key, approximate);
+    return tgraph_edge(ct_TmodLinks::tmod_graph(m), from, to, kind, key, approximate);
 }
 /* The coverage / timing line. Debug only: `CT_TIR_REPORT=1`. One line per
    unit plus the running total, so a build's last line is the whole run. */

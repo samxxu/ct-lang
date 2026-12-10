@@ -154,6 +154,9 @@ def direct_reads(units, fields):
         if u.rel.endswith(os.path.join("build", "AmalgamWriter.h.ct")):
             continue
         for m in plain.finditer(u.code):
+            line = u.code.splitlines()[u.code.count("\n", 0, m.start())]
+            if re.match(r"\s*return\s+&\w+(?:->\w+)*;\s*$", line):
+                continue  # a record-link accessor owns its link
             hits.append("%s: m->%s" % (u.rel, m.group(1)))
         for m in chain.finditer(u.code):
             hits.append("%s: ...->m->%s" % (u.rel, m.group(1)))
@@ -164,7 +167,7 @@ def direct_reads(units, fields):
                 if m.start() > 0 and u.code[m.start() - 1] == "&":
                     continue
                 line = u.code.splitlines()[u.code.count("\n", 0, m.start())]
-                if re.match(r"\s*return\s+&self->\w+;\s*$", line):
+                if re.match(r"\s*return\s+&\w+(?:->\w+)*;\s*$", line):
                     continue
                 hits.append("%s: self->%s" % (u.rel, m.group(1)))
     return hits

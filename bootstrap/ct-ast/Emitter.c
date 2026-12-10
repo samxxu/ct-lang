@@ -346,6 +346,11 @@ struct emit_EmitterTry;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
+struct lir_ct_LmodBase;
+struct lir_ct_LmodTypes;
+struct lir_ct_LmodBody;
+struct lir_ct_LmodFunc;
+struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
 struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
@@ -969,7 +974,7 @@ void ct_emit_ct_emit_bind(void * arena, void * sym, void * ty, void * lex, const
     emit_g_emit.env.ty = (struct semantics_TypeCheck *)(ty);
     emit_g_emit.env.lex = (struct lex_Lexer *)(lex);
     emit_g_emit.env.version = version;
-    emit_g_emit.env.plan = ct_lir_lmod_plan_get();
+    emit_g_emit.env.plan = ct_lir_LModule_plan();
     emit_g_emit.abi.outdir = outdir;
     emit_g_emit.abi.prog = prog;
     ct_emit_ct_init_bind(sym, (void * *)((&emit_g_emit.env.out)));
@@ -1080,7 +1085,7 @@ void ct_emit_ct_emit_set_user_trim(int on) {
 /* selfhost/ct-ast/emit/Emitter.h.ct:1649 */
 static __attribute__((unused)) void ct_shell_ctx_init(struct emit_WriterContext * ctx, struct emit_Emitter * e, int unit, int header) {
     ctx->host = e;
-    ctx->plan = ct_lir_lmod_plan_get();
+    ctx->plan = ct_lir_LModule_plan();
     ctx->out = e->env.out;
     ctx->path = e->env.path;
     ctx->unit = unit;

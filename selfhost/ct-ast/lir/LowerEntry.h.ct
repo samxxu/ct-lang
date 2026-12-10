@@ -82,29 +82,37 @@ impl ct_LwEntryNs1 {
 impl ct_LwEntryNs1 {
     pub static void ct_lower_entry_plan_reset(void)
 {
-    lmod_plan_get()->shell_reset();
-    lmod_spell_reset();
+    struct LModulePlan *plan = LModule::plan();
+
+    plan->shell_reset();
+    ct_LmodPlanRows::lmod_spell_reset();
 }
 }
 
 impl ct_LwEntryNs1 {
     pub static void ct_lower_entry_plan_set_abi(int root, int *exports, int n)
 {
-    lmod_plan_get()->set_abi(root, exports, n);
+    struct LModulePlan *plan = LModule::plan();
+
+    plan->set_abi(root, exports, n);
 }
 }
 
 impl ct_LwEntryNs1 {
     pub static void ct_lower_entry_plan_set_builtin_headers(int *bunit, const char **bhead, int n)
 {
-    lmod_plan_get()->set_builtin_headers(bunit, bhead, n);
+    struct LModulePlan *plan = LModule::plan();
+
+    plan->set_builtin_headers(bunit, bhead, n);
 }
 }
 
 impl ct_LwEntryNs1 {
     pub static void ct_lower_entry_plan_set_live(int *live, int n)
 {
-    lmod_plan_get()->set_live(live, n);
+    struct LModulePlan *plan = LModule::plan();
+
+    plan->set_live(live, n);
 }
 }
 

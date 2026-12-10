@@ -316,10 +316,10 @@ impl LowerSession {
         kk->text = nn;
         return kid;
     }
-    aref = lmod_new_expr(self->cursor.l, LE_REF, t->span.file, source::pos_new(t->span.line, t->span.col));
+    aref = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_REF, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (aref <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[aref - 1].type = self->cursor.l->exprs[kid - 1].type;
-    if (lmod_expr_add_kid(self->cursor.l, aref, kid) != 0) { self->flags.hard = 1; return 0; }
+    if (ct_LmodBody::lmod_expr_add_kid(self->cursor.l, aref, kid) != 0) { self->flags.hard = 1; return 0; }
     return aref;
 }
 }
@@ -927,14 +927,14 @@ impl ct_LwTypesNs2 {
 impl LowerSession {
     pub int lw_type(int tir_type)
 {
-    return lmod_type(self->cursor.l, tir::ct_TmodTypes::tmod_cspell(self->cursor.m, tir_type));
+    return ct_LmodTypes::lmod_type(self->cursor.l, tir::ct_TmodTypes::tmod_cspell(self->cursor.m, tir_type));
 }
 }
 
 impl LowerSession {
     pub int lw_type_text(const char *spelling)
 {
-    return lmod_type(self->cursor.l, spelling ? spelling : "void");
+    return ct_LmodTypes::lmod_type(self->cursor.l, spelling ? spelling : "void");
 }
 }
 

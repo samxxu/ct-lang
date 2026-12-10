@@ -359,6 +359,11 @@ struct emit_EmitterTry;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
+struct lir_ct_LmodBase;
+struct lir_ct_LmodTypes;
+struct lir_ct_LmodBody;
+struct lir_ct_LmodFunc;
+struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
 struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
@@ -945,12 +950,12 @@ void ct_tir_ct_TmodLinks_tmod_mark(struct tir_TModule * m, struct tir_ct_tmark *
 
 /* selfhost/ct-ast/tir/TModule.h.ct:501 */
 int ct_tir_ct_TmodLinks_tmod_graph_node(struct tir_TModule * m, int kind, int id) {
-    return ct_tir_tgraph_node((&m->graph), kind, id);
+    return ct_tir_tgraph_node(ct_tir_ct_TmodLinks_tmod_graph(m), kind, id);
 }
 
 /* selfhost/ct-ast/tir/TModule.h.ct:505 */
 int ct_tir_ct_TmodLinks_tmod_graph_edge(struct tir_TModule * m, int from, int to, int kind, const char * key, int approximate) {
-    return ct_tir_tgraph_edge((&m->graph), from, to, kind, key, approximate);
+    return ct_tir_tgraph_edge(ct_tir_ct_TmodLinks_tmod_graph(m), from, to, kind, key, approximate);
 }
 
 /* selfhost/ct-ast/tir/TModule.h.ct:512 */

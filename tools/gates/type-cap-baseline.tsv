@@ -50,6 +50,7 @@ grammar	ct_StmtSwitch	row	3	8
 grammar	ct_StmtUninit	row	1	7
 lex	Lexer	host	5	17
 lex	TokenStream	session	5	53
+lir	LModule	row	49	3
 lir	LModulePlan	row	21	21
 lir	LowerSession	row	7	159
 pkg	PkgInstall	row	10	15

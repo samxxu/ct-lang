@@ -1458,7 +1458,7 @@ void ct_emit_bind(void *arena, void *sym, void *ty, void *lex,
     g_emit.env.ty = (struct TypeCheck *)ty;
     g_emit.env.lex = (struct Lexer *)lex;
     g_emit.env.version = version;
-    g_emit.env.plan = lir::lmod_plan_get();
+    g_emit.env.plan = lir::LModule::plan();
     g_emit.abi.outdir = outdir;
     g_emit.abi.prog = prog;
     /* the vptr writer follows the emitter's output stream, which changes per
@@ -1650,7 +1650,7 @@ static void shell_ctx_init(struct WriterContext *ctx, borrow struct Emitter *e,
                            int unit, int header)
 {
     ctx->host = e;
-    ctx->plan = lir::lmod_plan_get();
+    ctx->plan = lir::LModule::plan();
     ctx->out = e->env.out;
     ctx->path = e->env.path;
     ctx->unit = unit;

@@ -233,6 +233,11 @@ struct emit_EmitterTry;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
+struct lir_ct_LmodBase;
+struct lir_ct_LmodTypes;
+struct lir_ct_LmodBody;
+struct lir_ct_LmodFunc;
+struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
 struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
@@ -573,7 +578,7 @@ int ct_lir_LowerSession_lw_add_cleanups_to_block(struct lir_LowerSession *self, 
     struct lir_LowerSession *_self = self;
     int i;
     for (i = 0; i < ct_Vec_int_len(ids); i++)     {
-        if (ct_lir_lmod_block_add_cleanup(_self->cursor.l, blk, ct_Vec_int_get(ids, i)) != 0)         {
+        if (ct_lir_ct_LmodBody_lmod_block_add_cleanup(_self->cursor.l, blk, ct_Vec_int_get(ids, i)) != 0)         {
             _self->flags.hard = 1;
             return (-1);
         }
@@ -586,7 +591,7 @@ int ct_lir_LowerSession_lw_add_cleanups_to_stmt(struct lir_LowerSession *self, i
     struct lir_LowerSession *_self = self;
     int i;
     for (i = 0; i < ct_Vec_int_len(ids); i++)     {
-        if (ct_lir_lmod_stmt_add_cleanup(_self->cursor.l, sid, ct_Vec_int_get(ids, i)) != 0)         {
+        if (ct_lir_ct_LmodBody_lmod_stmt_add_cleanup(_self->cursor.l, sid, ct_Vec_int_get(ids, i)) != 0)         {
             _self->flags.hard = 1;
             return (-1);
         }
@@ -599,7 +604,7 @@ int ct_lir_LowerSession_lw_add_tail_to_block(struct lir_LowerSession *self, int 
     struct lir_LowerSession *_self = self;
     int i;
     for (i = 0; i < ct_Vec_int_len(ids); i++)     {
-        if (ct_lir_lmod_block_add_tail(_self->cursor.l, blk, ct_Vec_int_get(ids, i)) != 0)         {
+        if (ct_lir_ct_LmodBody_lmod_block_add_tail(_self->cursor.l, blk, ct_Vec_int_get(ids, i)) != 0)         {
             _self->flags.hard = 1;
             return (-1);
         }
@@ -742,7 +747,7 @@ int ct_lir_LowerSession_lw_materialise(struct lir_LowerSession *self, struct Vec
             if (body <= 0)             {
                 return (-1);
             }
-            sid = ct_lir_lmod_new_stmt(_self->cursor.l, ((c->kind == CL_ERRDEFER) ? LS_ERRDEFER_RUN : LS_DEFER_RUN), c->span.file, ct_source_pos_new(c->span.line, c->span.col));
+            sid = ct_lir_ct_LmodBody_lmod_new_stmt(_self->cursor.l, ((c->kind == CL_ERRDEFER) ? LS_ERRDEFER_RUN : LS_DEFER_RUN), c->span.file, ct_source_pos_new(c->span.line, c->span.col));
             if (sid <= 0)             {
                 _self->flags.hard = 1;
                 return (-1);
@@ -778,7 +783,7 @@ int ct_lir_LowerSession_lw_materialise(struct lir_LowerSession *self, struct Vec
                 return (-1);
             }
             ty = ct_lir_LowerSession_lw_type(_self, ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(c->body_stmt - 1)].type);
-            sid = ct_lir_lmod_new_stmt(_self->cursor.l, LS_DROP, c->span.file, ct_source_pos_new(c->span.line, c->span.col));
+            sid = ct_lir_ct_LmodBody_lmod_new_stmt(_self->cursor.l, LS_DROP, c->span.file, ct_source_pos_new(c->span.line, c->span.col));
             if (sid <= 0)             {
                 _self->flags.hard = 1;
                 return (-1);
@@ -883,14 +888,14 @@ int ct_lir_LowerSession_lw_sb_release_stmt(struct lir_LowerSession *self, int i,
     int sid;
     (void)(ind_span);
     (void)(kind);
-    e = ct_lir_lmod_new_expr(_self->cursor.l, LE_NAME, 0, ct_source_pos_new(0, 0));
+    e = ct_lir_ct_LmodBody_lmod_new_expr(_self->cursor.l, LE_NAME, 0, ct_source_pos_new(0, 0));
     if (e <= 0)     {
         _self->flags.hard = 1;
         return (-1);
     }
     _self->cursor.l->exprs[(e - 1)].text = ct_lir_LowerSession_lw_own_at(_self, i)->name;
-    _self->cursor.l->exprs[(e - 1)].type = ct_lir_lmod_type(_self->cursor.l, "void");
-    sid = ct_lir_lmod_new_stmt(_self->cursor.l, LS_RELEASE, 0, ct_source_pos_new(0, 0));
+    _self->cursor.l->exprs[(e - 1)].type = ct_lir_ct_LmodTypes_lmod_type(_self->cursor.l, "void");
+    sid = ct_lir_ct_LmodBody_lmod_new_stmt(_self->cursor.l, LS_RELEASE, 0, ct_source_pos_new(0, 0));
     if (sid <= 0)     {
         _self->flags.hard = 1;
         return (-1);
@@ -916,7 +921,7 @@ int ct_lir_LowerSession_lw_sb_tail(struct lir_LowerSession *self, int blk) {
         if (rsid <= 0)         {
             return (-1);
         }
-        if (ct_lir_lmod_block_add_tail(_self->cursor.l, blk, rsid) != 0)         {
+        if (ct_lir_ct_LmodBody_lmod_block_add_tail(_self->cursor.l, blk, rsid) != 0)         {
             _self->flags.hard = 1;
             return (-1);
         }

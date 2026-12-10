@@ -589,13 +589,13 @@ impl ShellWriterOps for ShellWriter {
     }
 
     int emit_map_prologues( int u)     {
-        int nr = lir::lmod_spell_count(), r, any = 0;
+        int nr = lir::ct_LmodPlanRows::lmod_spell_count(), r, any = 0;
 
         /* D-033 / Q-7: the module layer selected the mapping units, applied the
            shadow / I/O filters and deduped the lines; print the final rows. The
            trailing blank line stays a property of "did this unit print any row". */
         for (r = 0; r < nr; r++) {
-            struct LSpellRow *row = lir::lmod_spell_row(r);
+            struct LSpellRow *row = lir::ct_LmodPlanRows::lmod_spell_row(r);
             if (!row || row->kind != LSP_MAPPL || row->unit != u) continue;
             fprintf(self->ctx->host->env.out, "%s\n", row->t1);
             any = 1;
@@ -1758,7 +1758,7 @@ impl ShellCellOps for ShellWriter {
 
     int emit_adt_life_defs( int u)     {
         int nrow = self->ctx->plan->row_count();
-        int nr = lir::lmod_spell_count(), sr, r, j, f;
+        int nr = lir::ct_LmodPlanRows::lmod_spell_count(), sr, r, j, f;
 
         /* D-033 / Q-7: the module layer spelled every retain / release body as
            LSP_ADTDEF -> LSP_ADTVAR -> LSP_ADTFIELD rows; this writer only prints
@@ -1771,14 +1771,14 @@ impl ShellCellOps for ShellWriter {
             if (self->ctx->plan->row_unit(sr) != u) continue;
             adi = self->ctx->plan->row_node(sr);
             for (r = 0; r < nr; r++) {
-                struct LSpellRow *c = lir::lmod_spell_row(r);
+                struct LSpellRow *c = lir::ct_LmodPlanRows::lmod_spell_row(r);
                 if (!c || c->kind != LSP_ADTDEF || c->unit != u) continue;
                 if (c->node != adi) continue;
                 def = r;
                 break;
             }
             if (def < 0) return self->wfail("cannot spell the ADT lifecycle");
-            d = lir::lmod_spell_row(def);
+            d = lir::ct_LmodPlanRows::lmod_spell_row(def);
             r = def;
             if (d->a)
                 fprintf(self->ctx->host->env.out, "static __attribute__((unused)) struct %s %s_retain(struct %s *self) {\n",
@@ -1787,11 +1787,11 @@ impl ShellCellOps for ShellWriter {
                 fprintf(self->ctx->host->env.out, "struct %s %s_retain(struct %s *self) {\n",
                         d->t1, ct_export_name(d->t1), d->t1);
             for (j = 0; j < nr; j++) {
-                struct LSpellRow *vr = lir::lmod_spell_row(j);
+                struct LSpellRow *vr = lir::ct_LmodPlanRows::lmod_spell_row(j);
                 if (!vr || vr->kind != LSP_ADTVAR || vr->parent != r) continue;
                 fprintf(self->ctx->host->env.out, "    if (self->tag == %d) {\n", vr->a);
                 for (f = 0; f < nr; f++) {
-                    struct LSpellRow *fr = lir::lmod_spell_row(f);
+                    struct LSpellRow *fr = lir::ct_LmodPlanRows::lmod_spell_row(f);
                     if (!fr || fr->kind != LSP_ADTFIELD || fr->parent != j) continue;
                     fprintf(self->ctx->host->env.out, "        self->u.%s.%s = %s_retain(&self->u.%s.%s);\n",
                             vr->t1, fr->t1, ct_export_name(fr->t2), vr->t1, fr->t1);
@@ -1807,11 +1807,11 @@ impl ShellCellOps for ShellWriter {
                         ct_export_name(d->t1), d->t1);
             fputs("    if (self == 0) return;\n", self->ctx->host->env.out);
             for (j = 0; j < nr; j++) {
-                struct LSpellRow *vr = lir::lmod_spell_row(j);
+                struct LSpellRow *vr = lir::ct_LmodPlanRows::lmod_spell_row(j);
                 if (!vr || vr->kind != LSP_ADTVAR || vr->parent != r) continue;
                 fprintf(self->ctx->host->env.out, "    if (self->tag == %d) {\n", vr->a);
                 for (f = 0; f < nr; f++) {
-                    struct LSpellRow *fr = lir::lmod_spell_row(f);
+                    struct LSpellRow *fr = lir::ct_LmodPlanRows::lmod_spell_row(f);
                     if (!fr || fr->kind != LSP_ADTFIELD || fr->parent != j) continue;
                     if (fr->b)
                         fprintf(self->ctx->host->env.out, "        if ((self->u.%s.%s).h != 0) (void)%s_release(&self->u.%s.%s);\n",

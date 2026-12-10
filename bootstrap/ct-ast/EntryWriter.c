@@ -297,6 +297,11 @@ struct emit_EmitterTry;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
+struct lir_ct_LmodBase;
+struct lir_ct_LmodTypes;
+struct lir_ct_LmodBody;
+struct lir_ct_LmodFunc;
+struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
 struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
@@ -559,10 +564,10 @@ static __attribute__((unused)) const char * ct_base_type_text(const char *);
 static __attribute__((unused)) int ct_spell_container_release(struct symbols_Symbols *, const char *);
 static __attribute__((unused)) int ct_map_plan_add(int, int, int, int, int, int, const char *, const char *, const char *, const char *, const char *);
 static __attribute__((unused)) int ct_ee_lir_body(const char *, void *, int, int, int *, int);
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:414 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:415 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_bind(void *self, struct program_Program * prog, void * sym, void * arena, int * lay_units, int * lay_lives, int nlay, int emit_layout, int lib_root, int abi_n, const int * abi_exports) {
     struct emit_EntryWriter *_self = self;
-    _self->plan = ct_lir_lmod_plan_get();
+    _self->plan = ct_lir_LModule_plan();
     _self->program = prog;
     _self->sym = (struct symbols_Symbols *)(sym);
     _self->arena = (struct ast_Arena *)(arena);
@@ -577,62 +582,62 @@ static int ct_emit_EntryWriter_emit_EntryWriterOps_bind(void *self, struct progr
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:434 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:435 */
 static void ct_emit_EntryWriter_emit_EntryWriterOps_plan_reset(void *self) {
     struct emit_EntryWriter *_self = self;
     _self->plan->__lir_lmoduleplanops_vptr->shell_reset(_self->plan);
-    ct_lir_lmod_spell_reset();
+    ct_lir_ct_LmodPlanRows_lmod_spell_reset();
     _self->plan_hdr_unit = (-1);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:440 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:441 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_plan_program(void *self, int prog, int unit, int is_header) {
     struct emit_EntryWriter *_self = self;
     return _self->__emit_entrysurfaceops_vptr->ct_shell_plan_add_program(_self, prog, unit, is_header);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:444 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:445 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_plan_abi(void *self) {
     struct emit_EntryWriter *_self = self;
     return _self->__emit_entryplanops_vptr->ct_spell_plan_add_abi(_self);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:448 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:449 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_plan_map(void *self, int prog, int u) {
     struct emit_EntryWriter *_self = self;
     return _self->__emit_entryplanops_vptr->ct_map_plan_build(_self, prog, u);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:452 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:453 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_plan_model(void *self, int prog) {
     struct emit_EntryWriter *_self = self;
     return _self->__emit_entryplanops_vptr->ct_model_plan_build(_self, prog);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:456 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:457 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_unit_needs_layer(void *self, int unit, int lu) {
     struct emit_EntryWriter *_self = self;
     return _self->__emit_entrylayerops_vptr->ct_unit_needs_layer(_self, unit, lu);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:460 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:461 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_unit_dead_builtin(void *self, int unit) {
     struct emit_EntryWriter *_self = self;
     return _self->__emit_entrylayerops_vptr->ct_unit_dead_builtin(_self, unit);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:464 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:465 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_inst_layout_owner(void *self, int ii) {
     struct emit_EntryWriter *_self = self;
     return _self->__emit_entrylayerops_vptr->ct_inst_layout_owner_rec(_self, ii, 0);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:468 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:469 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_program(void *self, int prog) {
     struct emit_EntryWriter *_self = self;
     if ((!_self->program->build_mode))     {
         _self->plan->__lir_lmoduleplanops_vptr->shell_reset(_self->plan);
-        ct_lir_lmod_spell_reset();
+        ct_lir_ct_LmodPlanRows_lmod_spell_reset();
         _self->plan->__lir_lmoduleplanops_vptr->set_prog(_self->plan, prog);
         if (_self->__emit_entrysurfaceops_vptr->ct_shell_plan_add_program(_self, prog, (-1), 0) != 0)         {
             return 1;
@@ -641,119 +646,119 @@ static int ct_emit_EntryWriter_emit_EntryWriterOps_program(void *self, int prog)
     return ct_emit_ct_emit_program(prog);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:478 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:479 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_header(void *self, const char * outc) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
     return ct_emit_ct_emit_header(outc);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:482 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:483 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_map(void *self, const char * dest, int prog, int u) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
     return ct_emit_ct_emit_map(dest, prog, u);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:486 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:487 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_model(void *self, const char * dest, int prog) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
     return ct_emit_ct_emit_model(dest, prog);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:490 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:491 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_unit(void *self, int u) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
     return ct_emit_ct_emit_unit(u);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:494 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:495 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_unit_header(void *self, int u) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
     return ct_emit_ct_emit_unit_header(u);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:498 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:499 */
 static const char * ct_emit_EntryWriter_emit_EntryWriterOps_last_error(void *self) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
     return ct_emit_ct_emit_last_error();
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:502 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:503 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_error_line(void *self) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
     return ct_emit_ct_emit_error_line();
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:506 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:507 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_error_col(void *self) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
     return ct_emit_ct_emit_error_col();
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:510 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:511 */
 static void ct_emit_EntryWriter_emit_EntryWriterOps_set_path(void *self, const char * path) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
     ct_emit_ct_emit_set_path(path);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:514 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:515 */
 static void ct_emit_EntryWriter_emit_EntryWriterOps_bind_units(void *self, void * units) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
     ct_emit_ct_emit_bind_units(units);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:518 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:519 */
 static void ct_emit_EntryWriter_emit_EntryWriterOps_bind_io_mask(void *self, int mask) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
     ct_emit_ct_emit_bind_io_mask(mask);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:522 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:523 */
 static void ct_emit_EntryWriter_emit_EntryWriterOps_clear_builtins(void *self) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
     ct_emit_ct_emit_clear_builtins();
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:526 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:527 */
 static void ct_emit_EntryWriter_emit_EntryWriterOps_add_builtin(void *self, int u) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
     ct_emit_ct_emit_add_builtin(u);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:530 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:531 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_no_write(void *self) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
     return ct_emit_ct_emit_no_write();
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:534 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:535 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_ntmp(void *self) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
     return ct_emit_ct_emit_ntmp();
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:538 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:539 */
 static void ct_emit_EntryWriter_emit_EntryWriterOps_set_user_trim(void *self, int on) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
     ct_emit_ct_emit_set_user_trim(on);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:542 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:543 */
 static void ct_emit_EntryWriter_emit_EntryWriterOps_set_lir_body_hook(void *self) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
@@ -790,13 +795,13 @@ const struct emit_EntryWriterOps_vtbl ct_emit_EntryWriter_emit_EntryWriterOps_vt
     .set_lir_body_hook = ct_emit_EntryWriter_emit_EntryWriterOps_set_lir_body_hook
 };
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:551 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:552 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ee_layer_count(void *self) {
     struct emit_EntryWriter *_self = self;
     return _self->nlay;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:556 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:557 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ee_layer_unit(void *self, int i) {
     struct emit_EntryWriter *_self = self;
     if (((i < 0) || (i >= _self->nlay)))     {
@@ -805,7 +810,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ee_layer_unit(void *self, int 
     return _self->lay_units[i];
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:562 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:563 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ee_layer_live(void *self, int i) {
     struct emit_EntryWriter *_self = self;
     if (((i < 0) || (i >= _self->nlay)))     {
@@ -814,7 +819,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ee_layer_live(void *self, int 
     return _self->lay_lives[i];
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:568 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:569 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ee_builtin_slot(void *self, int u) {
     struct emit_EntryWriter *_self = self;
     int i;
@@ -826,7 +831,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ee_builtin_slot(void *self, in
     return (-1);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:576 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:577 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ee_io_header_mask(void *self, int unit) {
     struct emit_EntryWriter *_self = self;
     const char * h;
@@ -854,7 +859,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ee_io_header_mask(void *self, 
     return mask;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:595 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:596 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ee_unit_shadow_skip(void *self, int u) {
     struct emit_EntryWriter *_self = self;
     int mi;
@@ -883,7 +888,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ee_unit_shadow_skip(void *self
     return ((any && (!live)) && (!used));
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:612 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:613 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ee_struct_header_form(void *self, int si) {
     struct emit_EntryWriter *_self = self;
     struct symbols_StructDef * sd;
@@ -906,7 +911,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ee_struct_header_form(void *se
     return 1;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:629 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:630 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_unit_has_adt(void *self, int u, int pub_only) {
     struct emit_EntryWriter *_self = self;
     int i;
@@ -926,7 +931,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_unit_has_adt(void *self, in
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:647 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:648 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_type_uses_layer(void *self, const char * type, int lu, int depth) {
     struct emit_EntryWriter *_self = self;
     const char * b;
@@ -976,7 +981,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_type_uses_layer(void *self,
     return (sd && (sd->owner == lu));
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:679 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:680 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_unit_needs_layer(void *self, int unit, int lu) {
     struct emit_EntryWriter *_self = self;
     int n;
@@ -1016,7 +1021,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_unit_needs_layer(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:710 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:711 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_unit_dead_builtin(void *self, int u) {
     struct emit_EntryWriter *_self = self;
     int bs = _self->__emit_entrylayerops_vptr->ee_builtin_slot(_self, u);
@@ -1026,7 +1031,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_unit_dead_builtin(void *sel
     return (!_self->__emit_entrylayerops_vptr->ee_layer_live(_self, bs));
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:723 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:724 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_dead_layer(void *self, int ii) {
     struct emit_EntryWriter *_self = self;
     int n;
@@ -1051,7 +1056,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_dead_layer(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:740 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:741 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_unit_is_builtin(void *self, int u) {
     struct emit_EntryWriter *_self = self;
     int bi;
@@ -1063,7 +1068,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_unit_is_builtin(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:754 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:755 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_type_string_value(void *self, const char * type, int depth) {
     struct emit_EntryWriter *_self = self;
     const char * b;
@@ -1106,7 +1111,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_type_string_value(void *sel
     return rank;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:788 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:789 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_layout_owner_rec(void *self, int ii, int depth) {
     struct emit_EntryWriter *_self = self;
     int n;
@@ -1249,7 +1254,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_layout_owner_rec(void 
     return (-1);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:900 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:901 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_adt_own_kind(void *self, const char * type, int depth) {
     struct emit_EntryWriter *_self = self;
     const char * base;
@@ -1278,7 +1283,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_adt_own_kind(void *self, co
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:918 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:919 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_adt_owns(void *self, int adi, int depth) {
     struct emit_EntryWriter *_self = self;
     int v;
@@ -1303,7 +1308,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_adt_owns(void *self, int ad
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:937 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:938 */
 static const char * ct_emit_EntryWriter_emit_EntryLayerOps_ct_spell_life_prefix(void *self, const char * type) {
     struct emit_EntryWriter *_self = self;
     const char * base;
@@ -1335,7 +1340,7 @@ static const char * ct_emit_EntryWriter_emit_EntryLayerOps_ct_spell_life_prefix(
     return adts[ai].full;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:961 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:962 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_elem_plain_owner(void *self, const char * ctype) {
     struct emit_EntryWriter *_self = self;
     const char * base;
@@ -1355,7 +1360,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_elem_plain_owner(void *self
     return w11_adt_601->__symbols_structops_vptr->struct_at(w11_adt_601, si)->owner;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:978 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:979 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_elem_foreign(void *self, int ii) {
     struct emit_EntryWriter *_self = self;
     int n;
@@ -1400,7 +1405,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_elem_foreign(void *sel
     return ((o2 >= 0) && (o2 != tps[tmpl].owner));
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1008 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1009 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_touched(void *self, int u, int ii) {
     struct emit_EntryWriter *_self = self;
     int k;
@@ -1423,7 +1428,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_touched(void *self, in
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1025 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1026 */
 static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_writes_helpers(void *self, int u, int ii) {
     struct emit_EntryWriter *_self = self;
     int n;
@@ -1470,7 +1475,7 @@ const struct emit_EntryLayerOps_vtbl ct_emit_EntryWriter_emit_EntryLayerOps_vtab
     .ct_inst_writes_helpers = ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_writes_helpers
 };
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1047 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1048 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_add_layer_headers(void *self, int unit, int pos) {
     struct emit_EntryWriter *_self = self;
     int i;
@@ -1536,7 +1541,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_add_layer_headers(voi
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1112 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1113 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_includes(void *self, int prog, int unit, int is_header) {
     struct emit_EntryWriter *_self = self;
     int i;
@@ -1631,7 +1636,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_includes(voi
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1187 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1188 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_plan_hdr_state(void *self, int unit, int ninst) {
     struct emit_EntryWriter *_self = self;
     int cap;
@@ -1671,7 +1676,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_plan_hdr_state(void *self, 
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1221 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1222 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_plan_hdr_insts(void *self, int unit, int ii, int depth) {
     struct emit_EntryWriter *_self = self;
     int n;
@@ -1743,7 +1748,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_plan_hdr_insts(void *self, 
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1283 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1284 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_header_insts(void *self, int unit, int n) {
     struct emit_EntryWriter *_self = self;
     int si;
@@ -1779,7 +1784,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_header_insts
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1304 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1305 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_decl_is_pub(void *self, int kind, const char * name) {
     struct emit_EntryWriter *_self = self;
     int n;
@@ -1791,7 +1796,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_decl_is_pub(void *self, int
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1316 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1317 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_inprots(void *self, int prog, int unit) {
     struct emit_EntryWriter *_self = self;
     int n;
@@ -1843,7 +1848,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_inprots(void
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1356 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1357 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_protos(void *self, int unit) {
     struct emit_EntryWriter *_self = self;
     int i;
@@ -1871,7 +1876,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_protos(void 
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1383 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1384 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_vtable_exported(void *self, int si, const char * tname) {
     struct emit_EntryWriter *_self = self;
     int t;
@@ -1887,7 +1892,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_vtable_exported(void *self,
     return _self->__emit_entryshellops_vptr->ct_decl_is_pub(_self, N_STRUCT, w11_adt_605->__symbols_structops_vptr->struct_at(w11_adt_605, si)->name);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1396 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1397 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_map_vtable_exported(void *self, int i) {
     struct emit_EntryWriter *_self = self;
     int t;
@@ -1902,7 +1907,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_map_vtable_exported(void *s
     return _self->__emit_entryshellops_vptr->ct_decl_is_pub(_self, N_GLOBAL, (*ct_ee_map_at(i)).inst);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1412 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1413 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_adoption_default_only(void *self, int si, const char * tname) {
     struct emit_EntryWriter *_self = self;
     int ti;
@@ -1926,7 +1931,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_adoption_default_only(void 
     return 1;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1427 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1428 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_unit_has_drop_impl(void *self, int u, int si) {
     struct emit_EntryWriter *_self = self;
     int n;
@@ -1941,7 +1946,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_unit_has_drop_impl(void *se
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1443 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1444 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_unit_init_needed(void *self, int n) {
     struct emit_EntryWriter *_self = self;
     struct ast_Arena * a = _self->arena;
@@ -1983,7 +1988,7 @@ const struct emit_EntryShellOps_vtbl ct_emit_EntryWriter_emit_EntryShellOps_vtab
     .ct_unit_init_needed = ct_emit_EntryWriter_emit_EntryShellOps_ct_unit_init_needed
 };
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1467 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1468 */
 static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_surface(void *self, int prog, int unit, int is_header) {
     struct emit_EntryWriter *_self = self;
     int n;
@@ -2252,7 +2257,7 @@ static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_surface(vo
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1698 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1699 */
 static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_program(void *self, int prog, int unit, int is_header) {
     struct emit_EntryWriter *_self = self;
     struct ast_Arena * ar = _self->arena;
@@ -2412,7 +2417,7 @@ const struct emit_EntrySurfaceOps_vtbl ct_emit_EntryWriter_emit_EntrySurfaceOps_
     .ct_shell_plan_add_program = ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_program
 };
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1837 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1838 */
 static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, int prog, int u) {
     struct emit_EntryWriter *_self = self;
     struct program_MapTable * maps = ct_ee_map_at(0);
@@ -2430,7 +2435,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, i
     int n;
     int si;
     int parent;
-    ct_lir_lmod_map_plan_reset();
+    ct_lir_ct_LmodPlanRows_lmod_map_plan_reset();
     if (u >= 0)     {
         trs = _self->program->unit_table.units[u].tr_start;
         tre = _self->program->unit_table.units[u].tr_end;
@@ -2448,7 +2453,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, i
         cle = ct_ee_call_count();
     }
     for (i = trs; i < tre; i++)     {
-        parent = ct_lir_lmod_map_plan_count();
+        parent = ct_lir_ct_LmodPlanRows_lmod_map_plan_count();
         if (ct_map_plan_add(LMP_TRAIT, u, (-1), ct_symbols_sym_adt(_self->sym)->traits[i].line, 0, 0, ct_symbols_sym_adt(_self->sym)->traits[i].name, ct_symbols_sym_adt(_self->sym)->traits[i].name, 0, 0, 0) != 0)         {
             return 1;
         }
@@ -2462,7 +2467,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, i
         if ((*ct_ast_Arena_node(_self->arena, n)).kind != N_STRUCT)         {
             continue;
         }
-        parent = ct_lir_lmod_map_plan_count();
+        parent = ct_lir_ct_LmodPlanRows_lmod_map_plan_count();
         if (ct_map_plan_add(LMP_STRUCT, u, (-1), (*ct_ast_Arena_node(_self->arena, n)).line, 0, 0, (*ct_ast_Arena_node(_self->arena, n)).text2, (*ct_ast_Arena_node(_self->arena, n)).text2, 0, 0, 0) != 0)         {
             return 1;
         }
@@ -2553,7 +2558,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, i
                 }
             }
         }
-        parent = ct_lir_lmod_map_plan_count();
+        parent = ct_lir_ct_LmodPlanRows_lmod_map_plan_count();
         if (ct_map_plan_add(LMP_MAP, u, (-1), maps[i].line, 0, flags, maps[i].trait, maps[i].inst, (maps[i].type_host ? maps[i].host_type : 0), ((flags & LMP_MAP_SHIM) ? _self->program->unit_table.units[maps[i].unit].shim_h : 0), ((flags & LMP_MAP_SHIM_SRC) ? _self->program->unit_table.units[maps[i].unit].shim_c : 0)) != 0)         {
             return 1;
         }
@@ -2579,7 +2584,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1997 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1998 */
 static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self, int prog) {
     struct emit_EntryWriter *_self = self;
     int n;
@@ -2590,7 +2595,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self,
     int bn;
     int skip;
     int parent;
-    ct_lir_lmod_map_plan_reset();
+    ct_lir_ct_LmodPlanRows_lmod_map_plan_reset();
     for (n = ((prog >= 0) ? (*ct_ast_Arena_node(_self->arena, prog)).a : (-1)); n >= 0; n = (*ct_ast_Arena_node(_self->arena, n)).next)     {
         int k = (*ct_ast_Arena_node(_self->arena, n)).kind;
         if (((k != N_STRUCT) && (k != N_UNION)))         {
@@ -2615,7 +2620,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self,
         if ((((((((strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "ct_buf") == 0) || (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "Vec") == 0)) || (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "Map") == 0)) || (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "MapEntry") == 0)) || (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "Option") == 0)) || (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "Result") == 0)) || (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "Str") == 0)))         {
             continue;
         }
-        parent = ct_lir_lmod_map_plan_count();
+        parent = ct_lir_ct_LmodPlanRows_lmod_map_plan_count();
         if (ct_map_plan_add(LMP_MSTRUCT, (-1), (-1), (*ct_ast_Arena_node(_self->arena, n)).line, 0, (k == N_UNION), (*ct_ast_Arena_node(_self->arena, n)).text2, 0, 0, 0, 0) != 0)         {
             return 1;
         }
@@ -2653,7 +2658,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self,
         if (skip)         {
             continue;
         }
-        parent = ct_lir_lmod_map_plan_count();
+        parent = ct_lir_ct_LmodPlanRows_lmod_map_plan_count();
         if (ct_map_plan_add(LMP_MENUM, (-1), (-1), (*ct_ast_Arena_node(_self->arena, n)).line, 0, 0, (*ct_ast_Arena_node(_self->arena, n)).text, 0, 0, 0, 0) != 0)         {
             return 1;
         }
@@ -2672,7 +2677,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self,
         if ((((((strncmp(w11_fns_170->__symbols_fnops_vptr->fn_at(w11_fns_170, i)->name, "str_", 4) == 0) || (strncmp(w11_fns_170->__symbols_fnops_vptr->fn_at(w11_fns_170, i)->name, "vec_", 4) == 0)) || (strncmp(w11_fns_170->__symbols_fnops_vptr->fn_at(w11_fns_170, i)->name, "map_", 4) == 0)) || (strncmp(w11_fns_170->__symbols_fnops_vptr->fn_at(w11_fns_170, i)->name, "option_", 7) == 0)) || (strncmp(w11_fns_170->__symbols_fnops_vptr->fn_at(w11_fns_170, i)->name, "result_", 7) == 0)))         {
             continue;
         }
-        parent = ct_lir_lmod_map_plan_count();
+        parent = ct_lir_ct_LmodPlanRows_lmod_map_plan_count();
         if (ct_map_plan_add(LMP_MFUNC, (-1), (-1), w11_fns_170->__symbols_fnops_vptr->fn_at(w11_fns_170, i)->line, 0, 0, w11_fns_170->__symbols_fnops_vptr->fn_at(w11_fns_170, i)->name, w11_fns_170->__symbols_fnops_vptr->fn_at(w11_fns_170, i)->cname, w11_fns_170->__symbols_fnops_vptr->fn_at(w11_fns_170, i)->ret, 0, 0) != 0)         {
             return 1;
         }
@@ -2685,7 +2690,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:2095 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:2096 */
 static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_abi(void *self) {
     struct emit_EntryWriter *_self = self;
     int i;
@@ -2697,12 +2702,12 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_abi(void *sel
             continue;
         }
         struct symbols_FnRegistry * w11_fns_163 = ct_symbols_sym_fns(_self->sym);
-        nrow = ct_lir_lmod_spell_add(LSP_FUNC, _self->lib_root, fi, (-1), w11_fns_163->__symbols_fnops_vptr->fn_at(w11_fns_163, fi)->nparams, 0, w11_fns_163->__symbols_fnops_vptr->fn_at(w11_fns_163, fi)->cname, w11_fns_163->__symbols_fnops_vptr->fn_at(w11_fns_163, fi)->ret, 0);
+        nrow = ct_lir_ct_LmodPlanRows_lmod_spell_add(LSP_FUNC, _self->lib_root, fi, (-1), w11_fns_163->__symbols_fnops_vptr->fn_at(w11_fns_163, fi)->nparams, 0, w11_fns_163->__symbols_fnops_vptr->fn_at(w11_fns_163, fi)->cname, w11_fns_163->__symbols_fnops_vptr->fn_at(w11_fns_163, fi)->ret, 0);
         if (nrow < 0)         {
             return 1;
         }
         for (j = 0; j < w11_fns_163->__symbols_fnops_vptr->fn_at(w11_fns_163, fi)->nparams; j++)         {
-            if (ct_lir_lmod_spell_add(LSP_PARAM, _self->lib_root, fi, nrow, w11_fns_163->__symbols_fnops_vptr->fn_pann(w11_fns_163, fi, j), 0, w11_fns_163->__symbols_fnops_vptr->fn_ptype(w11_fns_163, fi, j), 0, 0) < 0)             {
+            if (ct_lir_ct_LmodPlanRows_lmod_spell_add(LSP_PARAM, _self->lib_root, fi, nrow, w11_fns_163->__symbols_fnops_vptr->fn_pann(w11_fns_163, fi, j), 0, w11_fns_163->__symbols_fnops_vptr->fn_ptype(w11_fns_163, fi, j), 0, 0) < 0)             {
                 return 1;
             }
         }
@@ -2710,7 +2715,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_abi(void *sel
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:2125 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:2126 */
 static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *self, int unit) {
     struct emit_EntryWriter *_self = self;
     const char * * seen;
@@ -2793,7 +2798,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
                     seencap = ncap;
                 }
                 seen[nseen++] = shim;
-                if (ct_lir_lmod_spell_add(LSP_MAPPL, unit, 0, (-1), 0, 0, shim, 0, 0) < 0)                 {
+                if (ct_lir_ct_LmodPlanRows_lmod_spell_add(LSP_MAPPL, unit, 0, (-1), 0, 0, shim, 0, 0) < 0)                 {
                     free((void *)(seen));
                     free(reach);
                     return 1;
@@ -2833,7 +2838,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
                 seencap = ncap;
             }
             seen[nseen++] = t;
-            if (ct_lir_lmod_spell_add(LSP_MAPPL, unit, n, (-1), 0, 0, t, 0, 0) < 0)             {
+            if (ct_lir_ct_LmodPlanRows_lmod_spell_add(LSP_MAPPL, unit, n, (-1), 0, 0, t, 0, 0) < 0)             {
                 free((void *)(seen));
                 free(reach);
                 return 1;
@@ -2852,7 +2857,7 @@ const struct emit_EntryPlanOps_vtbl ct_emit_EntryWriter_emit_EntryPlanOps_vtable
     .ct_spell_plan_add_mappro = ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro
 };
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:2241 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:2242 */
 static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *self, int unit, int is_header) {
     struct emit_EntryWriter *_self = self;
     int i;
@@ -3031,7 +3036,7 @@ static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *se
             if (_self->plan->__lir_lmoduleplanops_vptr->shell_add_stage(_self->plan, LPS_ADTLIFE, unit, adi, 0, 0, 0) != 0)             {
                 return 1;
             }
-            defrow = ct_lir_lmod_spell_add(LSP_ADTDEF, unit, adi, (-1), (((unit >= 0) && adts[adi].is_pub) ? 0 : 1), 0, adts[adi].full, 0, 0);
+            defrow = ct_lir_ct_LmodPlanRows_lmod_spell_add(LSP_ADTDEF, unit, adi, (-1), (((unit >= 0) && adts[adi].is_pub) ? 0 : 1), 0, adts[adi].full, 0, 0);
             if (defrow < 0)             {
                 return 1;
             }
@@ -3044,7 +3049,7 @@ static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *se
                         continue;
                     }
                     if (varrow < 0)                     {
-                        varrow = ct_lir_lmod_spell_add(LSP_ADTVAR, unit, adi, defrow, v, 0, adts[adi].variants[v].cname, 0, 0);
+                        varrow = ct_lir_ct_LmodPlanRows_lmod_spell_add(LSP_ADTVAR, unit, adi, defrow, v, 0, adts[adi].variants[v].cname, 0, 0);
                         if (varrow < 0)                         {
                             return 1;
                         }
@@ -3053,7 +3058,7 @@ static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *se
                     if ((!pfx))                     {
                         continue;
                     }
-                    if (ct_lir_lmod_spell_add(LSP_ADTFIELD, unit, adi, varrow, f, ct_spell_container_release(_self->sym, ft), adts[adi].variants[v].fields[f].name, pfx, 0) < 0)                     {
+                    if (ct_lir_ct_LmodPlanRows_lmod_spell_add(LSP_ADTFIELD, unit, adi, varrow, f, ct_spell_container_release(_self->sym, ft), adts[adi].variants[v].fields[f].name, pfx, 0) < 0)                     {
                         return 1;
                     }
                 }
@@ -3133,10 +3138,10 @@ static __attribute__((unused)) int ct_ee_map_row_live(const struct program_MapTa
 }
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:214 */
 static __attribute__((unused)) int ct_shell_inc(int unit, int pos, const char * line) {
-    struct lir_LModulePlan * _ct_tmp352 = ct_lir_lmod_plan_get();
-    return _ct_tmp352->__lir_lmoduleplanops_vptr->shell_add_stage(_ct_tmp352, LPS_INC, unit, 0, pos, 0, line);
+    struct lir_LModulePlan * plan = ct_lir_LModule_plan();
+    return plan->__lir_lmoduleplanops_vptr->shell_add_stage(plan, LPS_INC, unit, 0, pos, 0, line);
 }
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:222 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:223 */
 static __attribute__((unused)) const char * ct_layout_base(const char * ctype) {
     const char * b = ctype;
     if ((!b))     {
@@ -3160,7 +3165,7 @@ static __attribute__((unused)) const char * ct_layout_base(const char * ctype) {
     }
     return b;
 }
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:237 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:238 */
 static __attribute__((unused)) const char * ct_norm_type_text(struct symbols_Symbols * sym, const char * type) {
     char * res;
     const char * pooled;
@@ -3182,7 +3187,7 @@ static __attribute__((unused)) const char * ct_norm_type_text(struct symbols_Sym
     free(res);
     return (pooled ? pooled : type);
 }
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:255 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:256 */
 static __attribute__((unused)) const char * ct_base_type_text(const char * type) {
     const char * b;
     size_t n;
@@ -3209,19 +3214,19 @@ static __attribute__((unused)) const char * ct_base_type_text(const char * type)
     }
     return ct_source_ct_intern_len(b, (int)(n));
 }
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:272 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:273 */
 static __attribute__((unused)) int ct_spell_container_release(struct symbols_Symbols * sym, const char * type) {
     const char * base = ct_base_type_text(ct_norm_type_text(sym, type));
     return (base && ((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)));
 }
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:284 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:285 */
 static __attribute__((unused)) int ct_map_plan_add(int kind, int unit, int parent, int line, int a, int b, const char * t1, const char * t2, const char * t3, const char * t4, const char * t5) {
-    if (ct_lir_lmod_map_plan_add(kind, unit, parent, line, a, b, t1, t2, t3, t4, t5) != 0)     {
+    if (ct_lir_ct_LmodPlanRows_lmod_map_plan_add(kind, unit, parent, line, a, b, t1, t2, t3, t4, t5) != 0)     {
         return 1;
     }
     return 0;
 }
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:296 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:297 */
 static __attribute__((unused)) int ct_ee_lir_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
     return ct_emit_ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
 }

@@ -186,10 +186,10 @@ impl LowerSession {
     int e;
 
     if (for_pair) {
-        e = lmod_new_expr(self->cursor.l, LE_CLOSURE_PAIR, t->span.file, source::pos_new(t->span.line, t->span.col));
+        e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_CLOSURE_PAIR, t->span.file, source::pos_new(t->span.line, t->span.col));
         if (e > 0) self->cursor.l->exprs[e - 1].num = self->lw_closure_var( t->text);
     } else {
-        e = lmod_new_expr(self->cursor.l, LE_CLOSURE_ARG, t->span.file, source::pos_new(t->span.line, t->span.col));
+        e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_CLOSURE_ARG, t->span.file, source::pos_new(t->span.line, t->span.col));
         if (e > 0) {
             self->cursor.l->exprs[e - 1].num = t->num;
             self->cursor.l->exprs[e - 1].text = t->text;
@@ -270,7 +270,7 @@ impl LowerSession {
     int owner = (int)t->num;
     int temp = self->lw_hoist_into_lookup( owner);
     if (temp <= 0) { self->lw_abort( "L7640"); return 0; }
-    e = lmod_new_expr(self->cursor.l, LE_TEMP, t->span.file, source::pos_new(t->span.line, t->span.col));
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_TEMP, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].num = temp;
     if (t->aux == 1) self->cursor.l->exprs[e - 1].op = 0;
@@ -292,7 +292,7 @@ impl LowerSession {
        were emitted at the statement head. */
     int temp = self->lw_hoist_into_lookup( (int)t->num);
     if (temp <= 0) { self->lw_abort( "L7630"); return 0; }
-    e = lmod_new_expr(self->cursor.l, LE_TEMP, t->span.file, source::pos_new(t->span.line, t->span.col));
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_TEMP, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].num = temp;
     self->cursor.l->exprs[e - 1].op = t->aux == 2 ? 1 : 0;
@@ -306,9 +306,9 @@ impl LowerSession {
     pub int lw_eb_literal(struct ct_texpr *t)
 {
     int e;
-    if (t->op == 1) e = lmod_new_expr(self->cursor.l, LE_NUM, t->span.file,
+    if (t->op == 1) e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_NUM, t->span.file,
                                      source::pos_new(t->span.line, t->span.col));
-    else if (t->op == 2) e = lmod_new_expr(self->cursor.l, LE_FNUM, t->span.file,
+    else if (t->op == 2) e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_FNUM, t->span.file,
                                            source::pos_new(t->span.line, t->span.col));
     else { self->lw_abort( "L374"); return 0; }
     if (e <= 0) { self->flags.hard = 1; return 0; }
@@ -337,7 +337,7 @@ impl LowerSession {
     /* PH-80: a literal bound to `String` / `Str` becomes the matching
        handle; the emitter's shapes are two compound literals the LIR
        carries as their own kind. */
-    e = lmod_new_expr(self->cursor.l, LE_STRLIT, t->span.file, source::pos_new(t->span.line, t->span.col));
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_STRLIT, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].text = t->text;
     self->cursor.l->exprs[e - 1].op = t->op;
@@ -421,7 +421,7 @@ impl LowerSession {
 {
     int e;
     const char *ntext = t->text;
-    e = lmod_new_expr(self->cursor.l, LE_NAME, t->span.file, source::pos_new(t->span.line, t->span.col));
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_NAME, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     /* SH-131: a global name that is a program function (a function
        used as a value, e.g. a function-pointer field) spells the
@@ -453,10 +453,10 @@ impl LowerSession {
              && t->target_a <= tir::ct_TmodLinks::tmod_body(self->cursor.m)->nvars
              && tir::ct_TmodLinks::tmod_body(self->cursor.m)->vars[t->target_a - 1].is_ref)
             || self->lw_name_is_ref( t->text))) {
-        int d = lmod_new_expr(self->cursor.l, LE_DEREF, t->span.file, source::pos_new(t->span.line, t->span.col));
+        int d = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_DEREF, t->span.file, source::pos_new(t->span.line, t->span.col));
         if (d <= 0) { self->flags.hard = 1; return 0; }
         self->cursor.l->exprs[d - 1].type = self->cursor.l->exprs[e - 1].type;
-        if (lmod_expr_add_kid(self->cursor.l, d, e) != 0) { self->flags.hard = 1; return 0; }
+        if (ct_LmodBody::lmod_expr_add_kid(self->cursor.l, d, e) != 0) { self->flags.hard = 1; return 0; }
         return d;
     }
     return e;
@@ -596,7 +596,7 @@ impl LowerSession {
             }
         }
     }
-    e = lmod_new_expr(self->cursor.l, LE_RAW, t->span.file, source::pos_new(t->span.line, t->span.col));
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_RAW, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].text = self->lw_rewrite_raw( t->text);
     self->cursor.l->exprs[e - 1].type = self->lw_type( t->type);
@@ -617,7 +617,7 @@ impl LwExprRec for LowerSession {
         return 0;
     }
     v = &a->variants[(int)t->num];
-    e = lmod_new_expr(self->cursor.l, LE_ADTCTOR, t->span.file, source::pos_new(t->span.line, t->span.col));
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_ADTCTOR, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].text = a->full;
     self->cursor.l->exprs[e - 1].num = t->num;
@@ -662,11 +662,11 @@ impl LwExprRec for LowerSession {
             return 0;
         }
     }
-    if (t->kind == TK_BINARY) e = lmod_new_expr(self->cursor.l, LE_BINARY, t->span.file,
+    if (t->kind == TK_BINARY) e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_BINARY, t->span.file,
                                                 source::pos_new(t->span.line, t->span.col));
-    else if (t->kind == TK_ASSIGN) e = lmod_new_expr(self->cursor.l, LE_ASSIGN, t->span.file,
+    else if (t->kind == TK_ASSIGN) e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_ASSIGN, t->span.file,
                                                      source::pos_new(t->span.line, t->span.col));
-    else e = lmod_new_expr(self->cursor.l, LE_TERN, t->span.file, source::pos_new(t->span.line, t->span.col));
+    else e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_TERN, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].type = self->lw_type( t->type);
     self->cursor.l->exprs[e - 1].op = t->op;
@@ -684,7 +684,7 @@ impl LwExprRec for LowerSession {
         self->lw_abort( "Lnsmap");
         return 0;
     }
-    e = lmod_new_expr(self->cursor.l, LE_BOX, t->span.file, source::pos_new(t->span.line, t->span.col));
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_BOX, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].text = t->text;    /* trait */
     self->cursor.l->exprs[e - 1].member = t->member; /* struct */
@@ -693,7 +693,7 @@ impl LwExprRec for LowerSession {
     if (t->nkids >= 1) {
         int kid = self->lw_expr( t->kids[0]);
         if (kid <= 0) return 0;
-        if (lmod_expr_add_kid(self->cursor.l, e, kid) != 0) { self->flags.hard = 1; return 0; }
+        if (ct_LmodBody::lmod_expr_add_kid(self->cursor.l, e, kid) != 0) { self->flags.hard = 1; return 0; }
     }
     return e;
 }
@@ -737,7 +737,7 @@ impl LwExprRec for LowerSession {
     int i;
     /* `f(args)` on a closure binding: the trampoline plus its
        stack environment, then the actuals (D21-14). */
-    e = lmod_new_expr(self->cursor.l, LE_CLOSURE_CALL, t->span.file,
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_CLOSURE_CALL, t->span.file,
                       source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].num = self->lw_closure_var( t->text);
@@ -745,7 +745,7 @@ impl LwExprRec for LowerSession {
     for (i = 0; i < t->nkids; i++) {
         int kid = self->lw_expr_actual( t->kids[i]);
         if (kid <= 0) return 0;
-        if (lmod_expr_add_kid(self->cursor.l, e, kid) != 0) {
+        if (ct_LmodBody::lmod_expr_add_kid(self->cursor.l, e, kid) != 0) {
             self->flags.hard = 1;
             return 0;
         }
@@ -760,7 +760,7 @@ if (t->op != 1) {
     self->lw_abort( "L453");
     return 0;
 }
-e = lmod_new_expr(self->cursor.l, t->kind == TK_CALL ? LE_CALL : LE_INTRINSIC,
+e = ct_LmodBody::lmod_new_expr(self->cursor.l, t->kind == TK_CALL ? LE_CALL : LE_INTRINSIC,
                   t->span.file, source::pos_new(t->span.line, t->span.col));
 if (e <= 0) { self->flags.hard = 1; return 0; }
 if (t->target_kind == RT_DIRECT) {
@@ -840,18 +840,18 @@ for (i = 0; i < t->nkids; i++) {
             need_ref = 0;
         }
         if (need_ref) {
-            int aref = lmod_new_expr(self->cursor.l, LE_REF, t->span.file,
+            int aref = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_REF, t->span.file,
                                      source::pos_new(t->span.line, t->span.col));
             if (aref <= 0) { self->flags.hard = 1; return 0; }
             self->cursor.l->exprs[aref - 1].type = self->cursor.l->exprs[kid - 1].type;
-            if (lmod_expr_add_kid(self->cursor.l, aref, kid) != 0) {
+            if (ct_LmodBody::lmod_expr_add_kid(self->cursor.l, aref, kid) != 0) {
                 self->flags.hard = 1;
                 return 0;
             }
             kid = aref;
         }
     }
-    if (lmod_expr_add_kid(self->cursor.l, e, kid) != 0) { self->flags.hard = 1; return 0; }
+    if (ct_LmodBody::lmod_expr_add_kid(self->cursor.l, e, kid) != 0) { self->flags.hard = 1; return 0; }
 }
 return e;
 }
@@ -862,7 +862,7 @@ return e;
     /* `p(args)` through a function pointer prints `(*p)(args)`;
        a callee expression prints `<expr>(args)` and its first
        child is that callee. */
-    e = lmod_new_expr(self->cursor.l, t->op == 2 ? LE_FNCALL : LE_CALLEXPR,
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, t->op == 2 ? LE_FNCALL : LE_CALLEXPR,
                       t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].text = t->text;
@@ -870,7 +870,7 @@ return e;
     for (i = 0; i < t->nkids; i++) {
         int kid = self->lw_expr_actual( t->kids[i]);
         if (kid <= 0) return 0;
-        if (lmod_expr_add_kid(self->cursor.l, e, kid) != 0) {
+        if (ct_LmodBody::lmod_expr_add_kid(self->cursor.l, e, kid) != 0) {
             self->flags.hard = 1;
             return 0;
         }
@@ -898,7 +898,7 @@ return e;
     while (t->target_key[trait_len] && t->target_key[trait_len] != '.')
         trait_len++;
     if (trait_len == 0) { self->lw_abort( "L4532"); return 0; }
-    e = lmod_new_expr(self->cursor.l, LE_VMCALL, t->span.file, source::pos_new(t->span.line, t->span.col));
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_VMCALL, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].text = t->text;
     self->cursor.l->exprs[e - 1].member =
@@ -912,7 +912,7 @@ return e;
             if (i >= base) kid = self->lw_actual_ref( t, kid, i - base);
         }
         if (kid <= 0) return 0;
-        if (lmod_expr_add_kid(self->cursor.l, e, kid) != 0) {
+        if (ct_LmodBody::lmod_expr_add_kid(self->cursor.l, e, kid) != 0) {
             self->flags.hard = 1;
             return 0;
         }
@@ -966,20 +966,20 @@ return e;
                 }
             }
         }
-        e = lmod_new_expr(self->cursor.l, LE_COMPOUND, t->span.file, source::pos_new(t->span.line, t->span.col));
+        e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_COMPOUND, t->span.file, source::pos_new(t->span.line, t->span.col));
         if (e <= 0) { self->flags.hard = 1; return 0; }
         self->cursor.l->exprs[e - 1].text = t->text;
         self->cursor.l->exprs[e - 1].op = t->op;
         self->cursor.l->exprs[e - 1].type = self->lw_type( t->type);
         for (i = 0; i < t->nkids; i++) {
             if (i == rw_kid) {
-                int ke = lmod_new_expr(self->cursor.l, LE_RAW, t->span.file,
+                int ke = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_RAW, t->span.file,
                                        source::pos_new(t->span.line, t->span.col));
                 if (ke <= 0) { self->flags.hard = 1; return 0; }
                 self->cursor.l->exprs[ke - 1].text = rewritten;
                 self->cursor.l->exprs[ke - 1].type =
                     self->lw_type( tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[i] - 1].type);
-                if (lmod_expr_add_kid(self->cursor.l, e, ke) != 0) {
+                if (ct_LmodBody::lmod_expr_add_kid(self->cursor.l, e, ke) != 0) {
                     self->flags.hard = 1; return 0;
                 }
             } else if (self->lw_expr_kid( e, t->kids[i]) != 0) {
@@ -1006,7 +1006,7 @@ return e;
         k++;
     }
     nm[j] = 0;
-    e = lmod_new_expr(self->cursor.l, LE_MCALL, t->span.file, source::pos_new(t->span.line, t->span.col));
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_MCALL, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].text = source::ct_internf("ct_%s", nm);
     self->cursor.l->exprs[e - 1].op = t->aux;
@@ -1018,7 +1018,7 @@ return e;
             if (i >= base) kid = self->lw_actual_ref( t, kid, i - base);
         }
         if (kid <= 0) return 0;
-        if (lmod_expr_add_kid(self->cursor.l, e, kid) != 0) {
+        if (ct_LmodBody::lmod_expr_add_kid(self->cursor.l, e, kid) != 0) {
             self->flags.hard = 1;
             return 0;
         }
@@ -1041,7 +1041,7 @@ return e;
             && tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1].text
             && strcmp(tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1].text, "self") == 0)
             arrow = 1;
-        e = lmod_new_expr(self->cursor.l, arrow ? LE_ARROW : LE_FIELD,
+        e = ct_LmodBody::lmod_new_expr(self->cursor.l, arrow ? LE_ARROW : LE_FIELD,
                           t->span.file, source::pos_new(t->span.line, t->span.col));
     }
     if (e <= 0) { self->flags.hard = 1; return 0; }
@@ -1063,7 +1063,7 @@ return e;
         self->lw_abort( "Lglueinit");
         return 0;
     }
-    e = lmod_new_expr(self->cursor.l, kind, t->span.file, source::pos_new(t->span.line, t->span.col));
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, kind, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].text = t->text;
     self->cursor.l->exprs[e - 1].member = t->target_key;
@@ -1096,10 +1096,10 @@ return e;
     ext = 0;
     for (j = 1; j < t->nkids; j++)
         if (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->stmts[t->kids[j] - 1].guard >= 0) ext = 1;
-    temp = lmod_new_temp(self->cursor.l, LTK_MATCH, self->lw_type( t->type),
+    temp = ct_LmodFunc::lmod_new_temp(self->cursor.l, LTK_MATCH, self->lw_type( t->type),
                          self->walk.hoist_block);
     if (temp <= 0) { self->flags.hard = 1; return 0; }
-    e = lmod_new_expr(self->cursor.l, LE_MATCHEXPR, t->span.file, source::pos_new(t->span.line, t->span.col));
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_MATCHEXPR, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].text = a->full;
     self->cursor.l->exprs[e - 1].member = t->member;   /* result type spelling */
@@ -1109,7 +1109,7 @@ return e;
     {
         int sub = self->lw_expr( t->kids[0]);
         if (sub <= 0) return 0;
-        if (lmod_expr_add_kid(self->cursor.l, e, sub) != 0) { self->flags.hard = 1; return 0; }
+        if (ct_LmodBody::lmod_expr_add_kid(self->cursor.l, e, sub) != 0) { self->flags.hard = 1; return 0; }
     }
     {
         struct ct_cond_text cacc;
@@ -1130,8 +1130,8 @@ return e;
                 self->lw_abort( "L7821");
                 return 0;
             }
-            if (lmod_expr_add_kid(self->cursor.l, e, (int)arm->num) != 0
-                || lmod_expr_add_kid(self->cursor.l, e, blk) != 0) {
+            if (ct_LmodBody::lmod_expr_add_kid(self->cursor.l, e, (int)arm->num) != 0
+                || ct_LmodBody::lmod_expr_add_kid(self->cursor.l, e, blk) != 0) {
                 ct_LwExprNs::lw_conds_free(&cacc);
                 self->flags.hard = 1;
                 return 0;
@@ -1160,7 +1160,7 @@ return e;
     }
     int kid;
     self->cursor.l->tmp_next++;
-    e = lmod_new_expr(self->cursor.l, LE_NEWOBJ, t->span.file, source::pos_new(t->span.line, t->span.col));
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_NEWOBJ, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].text = t->text;     /* struct name */
     self->cursor.l->exprs[e - 1].member = t->member; /* payload type */
@@ -1169,7 +1169,7 @@ return e;
     if (t->nkids >= 1) {
         kid = self->lw_expr( t->kids[0]);
         if (kid <= 0) return 0;
-        if (lmod_expr_add_kid(self->cursor.l, e, kid) != 0) { self->flags.hard = 1; return 0; }
+        if (ct_LmodBody::lmod_expr_add_kid(self->cursor.l, e, kid) != 0) { self->flags.hard = 1; return 0; }
     }
     (void)buf;
     return e;
@@ -1186,7 +1186,7 @@ return e;
        hoist map must not replace it here. */
     int temp = t->nkids >= 1 ? self->lw_hoist_lookup( t->kids[0]) : 0;
     int saved = self->walk.bypass_te;
-    e = lmod_new_expr(self->cursor.l, LE_OPT, t->span.file, source::pos_new(t->span.line, t->span.col));
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_OPT, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     if (temp > 0) self->walk.bypass_te = t->kids[0];
     self->cursor.l->exprs[e - 1].text = t->text;
@@ -1203,7 +1203,7 @@ return e;
 {
     int e;
     if (t->nkids < 1) { self->lw_abort( "L443"); return 0; }
-    e = lmod_new_expr(self->cursor.l, t->kind == TK_POSTFIX ? LE_POST : LE_PRE,
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, t->kind == TK_POSTFIX ? LE_POST : LE_PRE,
                       t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].type = self->lw_type( t->type);
@@ -1215,14 +1215,14 @@ return e;
 {
     int e;
     if (t->target_key && t->target_key[0]) {
-        e = lmod_new_expr(self->cursor.l, LE_OFFSETOF, t->span.file, source::pos_new(t->span.line, t->span.col));
+        e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_OFFSETOF, t->span.file, source::pos_new(t->span.line, t->span.col));
         if (e <= 0) { self->flags.hard = 1; return 0; }
         self->cursor.l->exprs[e - 1].text = t->text;
         self->cursor.l->exprs[e - 1].member = t->target_key;
         self->cursor.l->exprs[e - 1].type = self->lw_type( t->type);
         return e;
     }
-    e = lmod_new_expr(self->cursor.l, LE_SIZEOF, t->span.file, source::pos_new(t->span.line, t->span.col));
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_SIZEOF, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].text = t->text;
     self->cursor.l->exprs[e - 1].op = t->op;
@@ -1238,7 +1238,7 @@ return e;
     /* P-7.2 slice forms: index (`_ct_slice_at`), get (`_ct_slice_get`)
        and range (`_ct_slice_range`, or the plain `{ptr,len}` pair for
        a whole-array view). `op` is the form, `num` the range's view. */
-    e = lmod_new_expr(self->cursor.l, LE_SLICE, t->span.file, source::pos_new(t->span.line, t->span.col));
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_SLICE, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].text = t->text;
     self->cursor.l->exprs[e - 1].op = t->op;
@@ -1266,7 +1266,7 @@ return e;
     otag = self->lw_result_tag( t->text);
     if (!otag[0]) { self->lw_abort( "L7701"); return 0; }
     if (!self->cursor.ret_type) { self->lw_abort( "L7702"); return 0; }
-    rtag = self->lw_result_tag( lmod_cspell(self->cursor.l, self->cursor.ret_type));
+    rtag = self->lw_result_tag( ct_LmodTypes::lmod_cspell(self->cursor.l, self->cursor.ret_type));
     if (!rtag[0]) { self->lw_abort( "L7703"); return 0; }
     vty = self->lw_struct_field_type( otag, "value");
     ety = self->lw_struct_field_type( otag, "err");
@@ -1276,11 +1276,11 @@ return e;
         self->lw_abort( "L7704");
         return 0;
     }
-    temp = lmod_new_temp(self->cursor.l, LTK_Q,
-                         lmod_type(self->cursor.l, t->text ? t->text : ""),
+    temp = ct_LmodFunc::lmod_new_temp(self->cursor.l, LTK_Q,
+                         ct_LmodTypes::lmod_type(self->cursor.l, t->text ? t->text : ""),
                          self->walk.hoist_block);
     if (temp <= 0) { self->flags.hard = 1; return 0; }
-    e = lmod_new_expr(self->cursor.l, LE_TRY, t->span.file, source::pos_new(t->span.line, t->span.col));
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_TRY, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].num = temp;
     self->cursor.l->exprs[e - 1].text = source::ct_intern(
@@ -1328,22 +1328,22 @@ return e;
             }
             /* not the expected shape: fall back to the safe wrap by
                building a fresh LE_ADDR around the lowered child */
-            e = lmod_new_expr(self->cursor.l, LE_ADDR, t->span.file, source::pos_new(t->span.line, t->span.col));
+            e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_ADDR, t->span.file, source::pos_new(t->span.line, t->span.col));
             if (e <= 0) { self->flags.hard = 1; return 0; }
             self->cursor.l->exprs[e - 1].type = self->lw_type( t->type);
-            if (lmod_expr_add_kid(self->cursor.l, e, kid) != 0) { self->flags.hard = 1; return 0; }
+            if (ct_LmodBody::lmod_expr_add_kid(self->cursor.l, e, kid) != 0) { self->flags.hard = 1; return 0; }
             return e;
         }
     }
-    if (t->kind == TK_INDEX) e = lmod_new_expr(self->cursor.l, LE_INDEX, t->span.file,
+    if (t->kind == TK_INDEX) e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_INDEX, t->span.file,
                                                source::pos_new(t->span.line, t->span.col));
-    else if (t->kind == TK_DEREF) e = lmod_new_expr(self->cursor.l, LE_DEREF, t->span.file,
+    else if (t->kind == TK_DEREF) e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_DEREF, t->span.file,
                                                     source::pos_new(t->span.line, t->span.col));
-    else if (t->kind == TK_ADDR) e = lmod_new_expr(self->cursor.l, LE_ADDR, t->span.file,
+    else if (t->kind == TK_ADDR) e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_ADDR, t->span.file,
                                                    source::pos_new(t->span.line, t->span.col));
-    else if (t->kind == TK_UNARY) e = lmod_new_expr(self->cursor.l, LE_UNARY, t->span.file,
+    else if (t->kind == TK_UNARY) e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_UNARY, t->span.file,
                                                     source::pos_new(t->span.line, t->span.col));
-    else e = lmod_new_expr(self->cursor.l, LE_CAST, t->span.file, source::pos_new(t->span.line, t->span.col));
+    else e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_CAST, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].type = self->lw_type( t->type);
     self->cursor.l->exprs[e - 1].op = t->op;
@@ -1398,7 +1398,7 @@ return e;
     if (teid != self->walk.bypass_te && t->kind != TK_INTO_TARGET) {
         int ht = self->lw_hoist_lookup( teid);
         if (ht > 0) {
-            e = lmod_new_expr(self->cursor.l, LE_TEMP, t->span.file, source::pos_new(t->span.line, t->span.col));
+            e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_TEMP, t->span.file, source::pos_new(t->span.line, t->span.col));
             if (e <= 0) { self->flags.hard = 1; return 0; }
             /* an `into` that addressed its receiver in place is read as the
                value: `(*_ct_recvN)`; every other temp prints as itself. */
@@ -1493,7 +1493,7 @@ return e;
     if (kid <= 0) return 0;
     e = self->lw_expr( kid);
     if (e <= 0) return -1;
-    return lmod_expr_add_kid(self->cursor.l, parent, e);
+    return ct_LmodBody::lmod_expr_add_kid(self->cursor.l, parent, e);
 }
     int lw_hoist_scan(int teid, int top)
 {
@@ -1522,7 +1522,7 @@ return e;
     if (t->nkids > 0 && !t->kids) { self->lw_abort( "Lkids"); return -1; }
     if (t->kind == TK_OPTIONAL_CHAIN) {
         if (t->nkids >= 1 && !ct_LwTypesNs1::lw_is_name_kind(tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1].kind)) {
-            int temp = lmod_new_temp(self->cursor.l, LTK_OPT,
+            int temp = ct_LmodFunc::lmod_new_temp(self->cursor.l, LTK_OPT,
                                      self->lw_hoist_type( t->kids[0]),
                                      self->walk.hoist_block);
             if (temp <= 0) { self->flags.hard = 1; return -1; }
@@ -1540,7 +1540,7 @@ return e;
         ty = self->lw_type( t->text && t->text[0]
                         ? tir::ct_TmodTypes::tmod_type(self->cursor.m, t->text, 0)
                         : t->type);
-        temp = lmod_new_temp(self->cursor.l, LTK_RECV, ty, self->walk.hoist_block);
+        temp = ct_LmodFunc::lmod_new_temp(self->cursor.l, LTK_RECV, ty, self->walk.hoist_block);
         if (temp <= 0) { self->flags.hard = 1; return -1; }
         if (self->lw_hoist_into_add( (int)t->num, temp, t->aux == 2 ? 2 : 0) != 0
             || self->lw_hoist_entry( 3, temp, t->nkids >= 1 ? t->kids[0] : 0,
@@ -1644,12 +1644,12 @@ return e;
                     /* A function-pointer call's TIR type is the field's pointer
                        type; a `T (*name)(...)` temp declaration is not the C a
                        value declaration takes, so this shape stays on AST. */
-                    if (hty > 0 && strstr(lmod_cspell(self->cursor.l, hty), "(*)")) {
+                    if (hty > 0 && strstr(ct_LmodTypes::lmod_cspell(self->cursor.l, hty), "(*)")) {
                         self->lw_abort( "Lhoistfnptr");
                         return -1;
                     }
                     {
-                        int temp = lmod_new_temp(self->cursor.l, LTK_TMP, hty,
+                        int temp = ct_LmodFunc::lmod_new_temp(self->cursor.l, LTK_TMP, hty,
                                                  self->walk.hoist_block);
                         if (temp <= 0) { self->flags.hard = 1; return -1; }
                         if (self->lw_hoist_add( chain[i], temp) != 0

@@ -225,6 +225,11 @@ struct emit_EmitterTry;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
+struct lir_ct_LmodBase;
+struct lir_ct_LmodTypes;
+struct lir_ct_LmodBody;
+struct lir_ct_LmodFunc;
+struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
 struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
@@ -1434,8 +1439,8 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
     }
     {
         int btn;
-        struct symbols_AdtTable * _ct_tmp358 = ct_symbols_sym_adt(_self->sym);
-        _ct_tmp358->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp358->regs->tmpl, (&btn));
+        struct symbols_AdtTable * _ct_tmp353 = ct_symbols_sym_adt(_self->sym);
+        _ct_tmp353->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp353->regs->tmpl, (&btn));
         ct_symbols_sym_adt(_self->sym)->builtin_tmpl_hi = btn;
     }
     ct_symbols_sym_fns(_self->sym)->nfunc_base = ct_symbols_sym_fns(_self->sym)->nfunc;
@@ -1635,8 +1640,8 @@ static int ct_cli_Driver_cli_DriverOps_emit(void *self, struct cli_Command * cmd
         if ((mask & 2))         {
             fputs("#include <wchar.h>\n", _self->out);
         }
-        struct symbols_AdtTable * _ct_tmp359 = ct_symbols_sym_adt(_self->sym);
-        _ct_tmp359->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp359->regs->adt, (&adn));
+        struct symbols_AdtTable * _ct_tmp354 = ct_symbols_sym_adt(_self->sym);
+        _ct_tmp354->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp354->regs->adt, (&adn));
         if (adn > 0)         {
             fputs("#include <stddef.h>\n", _self->out);
         }

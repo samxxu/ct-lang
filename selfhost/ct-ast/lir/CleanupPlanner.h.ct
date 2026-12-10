@@ -86,7 +86,7 @@ impl LowerSession {
 {
     int i;
     for (i = 0; i < ids->len(); i++)
-        if (lmod_block_add_cleanup(self->cursor.l, blk, ids->get(i)) != 0) {
+        if (ct_LmodBody::lmod_block_add_cleanup(self->cursor.l, blk, ids->get(i)) != 0) {
             self->flags.hard = 1;
             return -1;
         }
@@ -99,7 +99,7 @@ impl LowerSession {
 {
     int i;
     for (i = 0; i < ids->len(); i++)
-        if (lmod_stmt_add_cleanup(self->cursor.l, sid, ids->get(i)) != 0) {
+        if (ct_LmodBody::lmod_stmt_add_cleanup(self->cursor.l, sid, ids->get(i)) != 0) {
             self->flags.hard = 1;
             return -1;
         }
@@ -112,7 +112,7 @@ impl LowerSession {
 {
     int i;
     for (i = 0; i < ids->len(); i++)
-        if (lmod_block_add_tail(self->cursor.l, blk, ids->get(i)) != 0) {
+        if (ct_LmodBody::lmod_block_add_tail(self->cursor.l, blk, ids->get(i)) != 0) {
             self->flags.hard = 1;
             return -1;
         }
@@ -224,7 +224,7 @@ impl LowerSession {
             body = (*self->hooks.cb_block_stmt)(self, c->body_stmt, LB_DEFER_BODY,
                                        parent_block);
             if (body <= 0) return -1;
-            sid = lmod_new_stmt(self->cursor.l, c->kind == CL_ERRDEFER ? LS_ERRDEFER_RUN
+            sid = ct_LmodBody::lmod_new_stmt(self->cursor.l, c->kind == CL_ERRDEFER ? LS_ERRDEFER_RUN
                                                              : LS_DEFER_RUN,
                                 c->span.file, source::pos_new(c->span.line, c->span.col));
             if (sid <= 0) { self->flags.hard = 1; return -1; }
@@ -252,7 +252,7 @@ impl LowerSession {
             if (ex <= 0) return -1;
             if (self->lw_drop_base( c, &base) != 0) { self->flags.aborted = 1; return -1; }
             ty = self->lw_type( tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[c->body_stmt - 1].type);
-            sid = lmod_new_stmt(self->cursor.l, LS_DROP, c->span.file, source::pos_new(c->span.line, c->span.col));
+            sid = ct_LmodBody::lmod_new_stmt(self->cursor.l, LS_DROP, c->span.file, source::pos_new(c->span.line, c->span.col));
             if (sid <= 0) { self->flags.hard = 1; return -1; }
             self->cursor.l->stmts[sid - 1].expr = ex;
             self->cursor.l->stmts[sid - 1].type = ty;
@@ -339,11 +339,11 @@ impl LowerSession {
     int e, sid;
     (void)ind_span;
     (void)kind;
-    e = lmod_new_expr(self->cursor.l, LE_NAME, 0, source::pos_new(0, 0));
+    e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_NAME, 0, source::pos_new(0, 0));
     if (e <= 0) { self->flags.hard = 1; return -1; }
     self->cursor.l->exprs[e - 1].text = self->lw_own_at( i)->name;
-    self->cursor.l->exprs[e - 1].type = lmod_type(self->cursor.l, "void");
-    sid = lmod_new_stmt(self->cursor.l, LS_RELEASE, 0, source::pos_new(0, 0));
+    self->cursor.l->exprs[e - 1].type = ct_LmodTypes::lmod_type(self->cursor.l, "void");
+    sid = ct_LmodBody::lmod_new_stmt(self->cursor.l, LS_RELEASE, 0, source::pos_new(0, 0));
     if (sid <= 0) { self->flags.hard = 1; return -1; }
     self->cursor.l->stmts[sid - 1].expr = e;
     self->cursor.l->stmts[sid - 1].name = self->lw_own_at( i)->prefix;
@@ -370,7 +370,7 @@ impl LowerSession {
             || self->lw_own_at( q)->notail) continue;
         rsid = self->lw_sb_release_stmt( q, self->lw_own_at( q)->kind, 0);
         if (rsid <= 0) return -1;
-        if (lmod_block_add_tail(self->cursor.l, blk, rsid) != 0) {
+        if (ct_LmodBody::lmod_block_add_tail(self->cursor.l, blk, rsid) != 0) {
             self->flags.hard = 1;
             return -1;
         }
