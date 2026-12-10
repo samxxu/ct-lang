@@ -141,6 +141,25 @@ def main():
         if n > 12:
             fails.append("%s has %d methods (cap 12)" % (host, n))
 
+    # The per-unit parse session's 41 free entries become static methods on
+    # five companions; the module-private `g_pe_*` session stays in the unit.
+    entry_rel = "selfhost/ct-ast/grammar/ParseUnit.h.ct"
+    entry_legacy = [f for f in free
+                    if f["path"] == entry_rel and not f["labels"]]
+    if entry_legacy:
+        fails.append("grammar/ParseUnit.h.ct still has %d untagged free "
+                     "function(s): %s" %
+                     (len(entry_legacy),
+                      " ".join(f["name"] for f in entry_legacy[:6])))
+    pu = {"ct_PuCfg": 9, "ct_PuImports": 7, "ct_PuUnit": 11,
+          "ct_PuFail": 5, "ct_PuTables": 9}
+    for host, want in pu.items():
+        n = sum(module_check.inherent_methods(u, host) for u in units)
+        if n != want:
+            fails.append("%s has %d methods (expected %d)" % (host, n, want))
+        if n > 12:
+            fails.append("%s has %d methods (cap 12)" % (host, n))
+
     if os.path.isfile(ENTRY):
         entry = read(ENTRY)
         if not re.search(r"\bpub\b[^\n]*\bparse_unit\s*\(", entry):
