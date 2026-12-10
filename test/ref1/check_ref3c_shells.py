@@ -66,16 +66,16 @@ def main():
     for needle in ("pub struct ct_PsOwnNs", "ps_mem_own_decl", "MISSING"):
         if needle in landed.stdout:
             problems.append("--emit (landed) still prints %r" % needle)
-    # O7.5 is the not-yet-landed batch: the skeleton still names the future
-    # companion and the free function it forwards to.
+    # O7.5 landed too: every registered host is a source method now, so
+    # `--emit` has nothing left to skeleton for the Emitter unit.
     em = run("--emit", "--unit", "emit/Emitter.h.ct")
     if em.returncode != 0:
         problems.append("--emit (O7.5) exited %d" % em.returncode)
     else:
         for needle in ("pub struct ct_EmitBind", "pub static void bind",
                        "ct_emit_bind"):
-            if needle not in em.stdout:
-                problems.append("--emit (O7.5) is missing %r" % needle)
+            if needle in em.stdout:
+                problems.append("--emit (O7.5) still prints %r" % needle)
     # `--json --check` must stay machine-readable: the human check output
     # belongs on stderr, not in the JSON document.
     jc = run("--json", "--check")
