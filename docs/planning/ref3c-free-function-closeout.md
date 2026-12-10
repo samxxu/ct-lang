@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3c`（REF-3 的 unit 级收口；无 phase 号、不 bump、不打 tag） |
-| 状态 | **计划（2026-12-10）；O7.0 裁定已签（[D-067](../decisions/D-067.md)）；工具/口径/壳登记已落地（[O7.0 落地记录](ref3c-o70-landing.md)）；O7.1 已交付（2026-12-10）：`method_count` 读固有 impl、178 条 → 0、1,425 → 1,247（[O7.1 落地记录](ref3c-o71-landing.md)）；O7.2 已交付（2026-12-10）：137 条 → 0、1,247 → 1,110（[O7.2 落地记录](ref3c-o72-landing.md)）；O7.3 已交付（2026-12-10）：236 条 → 0、1,110 → 874（[O7.3 落地记录](ref3c-o73-landing.md)）；O7.4 已交付（2026-12-10）：116 条 → 0、874 → 758（[O7.4 落地记录](ref3c-o74-landing.md)）；O7.5 已交付（2026-12-10）：150 条 → 0、758 → 608（[O7.5 落地记录](ref3c-o75-landing.md)）；O7.6 已交付（2026-12-10）：134 条 → 0、608 → 474（[O7.6 落地记录](ref3c-o76-landing.md)）** |
+| 状态 | **计划（2026-12-10）；O7.0 裁定已签（[D-067](../decisions/D-067.md)）；工具/口径/壳登记已落地（[O7.0 落地记录](ref3c-o70-landing.md)）；O7.1 已交付（2026-12-10）：`method_count` 读固有 impl、178 条 → 0、1,425 → 1,247（[O7.1 落地记录](ref3c-o71-landing.md)）；O7.2 已交付（2026-12-10）：137 条 → 0、1,247 → 1,110（[O7.2 落地记录](ref3c-o72-landing.md)）；O7.3 已交付（2026-12-10）：236 条 → 0、1,110 → 874（[O7.3 落地记录](ref3c-o73-landing.md)）；O7.4 已交付（2026-12-10）：116 条 → 0、874 → 758（[O7.4 落地记录](ref3c-o74-landing.md)）；O7.5 已交付（2026-12-10）：150 条 → 0、758 → 608（[O7.5 落地记录](ref3c-o75-landing.md)）；O7.6 已交付（2026-12-10）：134 条 → 0、608 → 474（[O7.6 落地记录](ref3c-o76-landing.md)）；O7.7 已交付（2026-12-11）：197 条 → 0、474 → 277（[O7.7 落地记录](ref3c-o77-landing.md)）** |
 | 性质 | selfhost 结构重构；不改语言特性、C ABI、诊断、用户可见行为 |
 | 基线 | `v1.6.0` 线；审计时 HEAD `64873bb76`（`v1.6.0-6-g64873bb76`）；`ct-free-baseline.tsv` 头 `# baseline: d31b11ef9` |
 | 依据 | [REF-3](ref3-oo-unitization.md) · [REF-3b](ref3b-type-level-oo.md) · [类型级审计](../reviews/2026-12-09-selfhost-type-oo-audit.md) · [开工前阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [SH-152](../../issues/selfhost/sh152-type-level-oo-gate.md) |
@@ -104,13 +104,13 @@ type_level_check: OK (79 behaviour type(s), 0 pinned type(s), 0 new free instanc
 | O7.4 | **已交付（2026-12-10）** | 116 条 → 0；`TModule`/`LModule` 保持 `row`，`get`/`plan`/`reset` + 11 个 companion；`TGraph`/`Verifier` 薄方法面，`TBuilder` 5 条落 `ct_TirEntry`；[落地记录](ref3c-o74-landing.md) |
 | O7.5 | **已交付（2026-12-10）** | 150 条 → 0；`ct_LirPrinter` + 5 个 `<=12` 子对象，`ct_EmitBind`/`Cfg`/`Run`、`ct_EntryText`/`Map`、3 个 `ct_EmitBoundary*`；`pure` 37 → 26、`entry` 7 → 5；[落地记录](ref3c-o75-landing.md) |
 | O7.6 | **已交付（2026-12-10）** | 134 条 → 0、608 → 474；`Symbols` 10 个公开方法（9 accessor + `new`），14 条行 helper 内联、6 条进 `ct_SymRows`；`Diag` 4 个 <=12 companion + `FILE *` callback；source/SymbolsTypeText/DiagRegistry 静态 namespace，4 个变参入口保留 `ffi`；[落地记录](ref3c-o76-landing.md) |
-| O7.7 | **裁定已签（D-067），待 O7.0 落地** | B1 计数基线 + B7 fixture 同 commit |
+| O7.7 | **已交付（2026-12-11）** | 197 条 → 0、474 → 277；27 个 unit 的静态 namespace / 单例 accessor / B8 递归（Parser 显式栈、ExprTypes trait proto）；[落地记录](ref3c-o77-landing.md) |
 | O7.8 | **带条件** | 单元多为 `row`；同 commit 更新 `check_check_entry` |
 | O7.9 | **可开工** | pkg 7 单元全 `row`；`ct_pkg_*` 保留 `ffi` |
 | O7.10 | **带条件** | 11 个 `lower_boundary_*` 被 fixture 钉住、`Lexer` 在 pin 列表 |
 | O7.11 | **B6 已裁定，待 O7.0/O7.5** | O7.11 按实测承接 **26** 条 `pure`（`AmalgamWriter` 16 / `Module` 3 / `EmitWriters` 7）；计划基线 23 条是 `v1.6.0` 线数字 |
 
-O7.0 的工具/口径/壳登记已落地（[落地记录](ref3c-o70-landing.md)），O7.1 / O7.4 / O7.5 / O7.6 / O7.7 的裁定已签并交付，**源码壳与 fixture 随各 unit commit 落地**；O7.2 / O7.9 可开工；O7.3 / O7.8 / O7.10 / O7.11 按各自条件执行。
+O7.0 的工具/口径/壳登记已落地（[落地记录](ref3c-o70-landing.md)），O7.1 / O7.2 / O7.3 / O7.4 / O7.5 / O7.6 / O7.7 已交付，**源码壳与 fixture 随各 unit commit 落地**；O7.9 可开工；O7.8 / O7.10 / O7.11 按各自条件执行。
 
 ### 2.1 范围
 
