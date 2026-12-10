@@ -4380,7 +4380,7 @@ void ct_stmt_bind(void *arena, void *lex, void *sym, void *sup, void *ex)
     g_stmt.slices.switch_->e = &g_stmt;
     g_stmt.slices.loop = ct_StmtLoopNs::host();
     g_stmt.slices.loop->e = &g_stmt;
-    g_stmt.slices.match = stmt_match_host();
+    g_stmt.slices.match = ct_StmtMatchNs::host();
     g_stmt.slices.match->e = &g_stmt;
     g_stmt.slices.defer = ct_StmtDeferNs::host();
     g_stmt.slices.defer->e = &g_stmt;

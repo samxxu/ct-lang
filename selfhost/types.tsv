@@ -160,6 +160,9 @@ grammar	ct_StmtJump	row
 grammar	ct_StmtLoop	row
 grammar	ct_StmtLoopNs	host
 grammar	ct_StmtMatch	row
+grammar	ct_MatchGroupNs	host
+grammar	ct_MatchArmNs	host
+grammar	ct_StmtMatchNs	host
 grammar	ct_StmtSlices	row
 grammar	ct_StmtSwitch	row
 grammar	ct_StmtSwitchNs	host

@@ -355,6 +355,9 @@ struct grammar_ct_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
+struct grammar_ct_MatchGroupNs;
+struct grammar_ct_MatchArmNs;
+struct grammar_ct_StmtMatchNs;
 struct grammar_ct_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
 struct grammar_ct_StmtControlNs;
@@ -537,8 +540,35 @@ extern const struct grammar_StmtMatchPatternOps_vtbl ct_grammar_ct_StmtMatch_gra
 extern const struct grammar_StmtMatch_vtbl ct_grammar_ct_StmtMatch_grammar_StmtMatch_vtable;
 extern const struct grammar_StmtMatchExprOps_vtbl ct_grammar_ct_StmtMatch_grammar_StmtMatchExprOps_vtable;
 
-const char * ct_grammar_match_expr_type_key_text(const char *);
-struct grammar_ct_StmtMatch * ct_grammar_stmt_match_host(void);
+struct grammar_ct_MatchGroupNs {
+};
+struct grammar_ct_MatchArmNs {
+};
+struct grammar_ct_StmtMatchNs {
+};
+int ct_grammar_ct_MatchGroupNs_pat_buf_put(char * * buf, int * len, int * cap, const char * s);
+void ct_grammar_ct_MatchGroupNs_pat_group_clear(struct grammar_PatGroup * g);
+void ct_grammar_ct_MatchGroupNs_pat_groups_clear(struct grammar_PatGroup * grp, int n);
+int ct_grammar_ct_MatchGroupNs_pat_group_init(struct grammar_PatGroup * g);
+int ct_grammar_ct_MatchGroupNs_pat_groups_alloc(int n, struct grammar_PatGroup * * out);
+int ct_grammar_ct_MatchGroupNs_pat_group_copy(struct grammar_PatGroup * dst, const struct grammar_PatGroup * src);
+int ct_grammar_ct_MatchGroupNs_pat_groups_copy(struct grammar_PatGroup * * out, int * nout, const struct grammar_PatGroup * src, int n);
+int ct_grammar_ct_MatchGroupNs_pat_groups_append(struct grammar_PatGroup * * acc, int * nacc, const struct grammar_PatGroup * src, int n);
+int ct_grammar_ct_MatchGroupNs_pat_cond_add(const char * row);
+int ct_grammar_ct_MatchGroupNs_pat_sig_add(const char * s);
+int ct_grammar_ct_MatchGroupNs_pat_group_bind_add(const char * name, const char * type, const char * path);
+void ct_grammar_ct_MatchGroupNs_pat_root_set(int form, int variant);
+int ct_grammar_ct_MatchArmNs_pat_int_base(const char * b);
+int ct_grammar_ct_MatchArmNs_pat_char_value(const char * p, int len);
+int ct_grammar_ct_MatchArmNs_pat_group_variant(int gi);
+int ct_grammar_ct_MatchArmNs_pat_group_mention(int gi);
+int ct_grammar_ct_MatchArmNs_pat_group_catch(int gi);
+int ct_grammar_ct_MatchArmNs_pat_arm_finish(int * arm_num);
+int ct_grammar_ct_MatchArmNs_pat_cond_bind_ok(struct symbols_Symbols * sym, const char * type);
+struct grammar_ct_StmtMatch * ct_grammar_ct_StmtMatchNs_host();
+const char * ct_grammar_ct_StmtMatchNs_match_expr_type_key_text(const char * in);
+int ct_grammar_ct_StmtMatchNs_ppa_variant(struct grammar_ct_StmtMatch * host, const char * type, const char * path, int kind, int adt, const char * bname, struct source_Pos srcpos);
+int ct_grammar_ct_StmtMatchNs_ppa_struct_pattern(struct grammar_ct_StmtMatch * host, const char * type, const char * path, int kind, int si, const char * bname, struct source_Pos srcpos);
 int ct_grammar_Stmt_pat_bind_finish(struct grammar_Stmt *, struct source_Pos srcpos);
 int ct_grammar_Stmt_pm_subject(struct grammar_Stmt *, const char * tybuf, int * is_ptr, const char * * subject);
 int ct_grammar_Stmt_pm_alloc_cover(struct grammar_Stmt *, int adt, struct symbols_Adt * * adts, int * nadts, int * * covered, int * * mention);

@@ -117,35 +117,6 @@ namespace grammar;
 /* S1a-0 C2p-6: the comparison key as a pool text. The old fixed 160-byte key
    row cut two arm types that differ after byte 159 down to one key; the
    growable `type_key_text` keeps them apart. */
-pub const char *match_expr_type_key_text(const char *in)
-{
-    const char *k;
-
-    k = symbols::ct_TypeInstNs::type_key_low(in);
-    if (!k) return (const char *)0;
-    if (strncmp(k, "struct", 6) == 0) k += 6;
-    else if (strncmp(k, "union", 5) == 0) k += 5;
-    else if (strncmp(k, "enum", 4) == 0) k += 4;
-    return source::ct_InternNs::intern(k);
-}
-
-/* ------------------------------------------------------------------------- */
-/* v1-PH-2 S5: the pattern scratch is a DNF of alternatives.                  */
-/*                                                                            */
-/* One arm at a time: the subject kind is fixed by `pat_begin`; the recursive */
-/* reader appends runtime tests (`path=value;` rows) and bindings (name /     */
-/* type / access path) to every alternative in the current set, and `|` forks */
-/* the set. An `|` at any depth multiplies the alternatives, so the final     */
-/* set is the disjunctive normal form of the arm's pattern: each group is one */
-/* conjunction of tests. `pat_bind_finish` checks that all alternatives bind  */
-/* the same names with the same types; `pat_commit` turns the prepared rows   */
-/* into the N_BIND -> N_DECL/N_RAW chain the emitter already reads.            */
-/*                                                                            */
-/* The emitter ORs the group conditions and picks a binding accessor per      */
-/* group when the alternatives read the same name from different payloads.    */
-/* The pattern descriptors are N_BIND rows hung off `N_ARM.d` only; no        */
-/* statement or expression walker reaches them.                               */
-/* ------------------------------------------------------------------------- */
 #define PAT_VARIANT 1
 #define PAT_STRUCT  2
 #define PAT_LITERAL 3
@@ -153,15 +124,13 @@ pub const char *match_expr_type_key_text(const char *in)
 #define PAT_BINDER  5
 #define PAT_FIELD   6
 #define PAT_OR      7
-
 #define PAT_K_OTHER 0
 #define PAT_K_ADT   1
 #define PAT_K_STRUCT 2
 #define PAT_K_INT   3
 #define PAT_K_PTR   4
+static struct ct_StmtMatch g_stmt_match;
 
-/* One binding of one alternative: name, declared type and the accessor after
-   the match temporary (`.` / `->`, `*` for a pointer subject bound whole). */
 struct PatBind {
     const char *name;
     const char *type;
@@ -205,241 +174,808 @@ struct PatCtx {
 
 static struct PatCtx g_pat;
 
-static int pat_int_base(const char *b);
+/* REF-3c O7.7: the pattern buffers, the arm/variant helpers and the
+   pattern-application entries are stateless over their arguments, so they
+   live on explicit static-only namespaces. no-state: no namespace has
+   fields. */
+pub struct ct_MatchGroupNs {
+}
 
-static int pat_buf_put(char **buf, int *len, int *cap, const char *s)
-{
-    int n, need, ncap;
-    char *grown;
+impl ct_MatchGroupNs {
+    pub static int pat_buf_put(char **buf, int *len, int *cap, const char *s)
+    {
+        int n, need, ncap;
+        char *grown;
 
-    n = (int)strlen(s);
-    need = *len + n + 1;
-    if (need > *cap) {
-        ncap = *cap > 0 ? *cap : 128;
-        while (ncap < need && ncap < CAP_LIMIT) ncap *= 2;
-        if (ncap < need) return -1;
-        grown = (char *)realloc(*buf, (size_t)ncap);
-        if (!grown) return -1;
-        *buf = grown;
-        *cap = ncap;
+        n = (int)strlen(s);
+        need = *len + n + 1;
+        if (need > *cap) {
+            ncap = *cap > 0 ? *cap : 128;
+            while (ncap < need && ncap < CAP_LIMIT) ncap *= 2;
+            if (ncap < need) return -1;
+            grown = (char *)realloc(*buf, (size_t)ncap);
+            if (!grown) return -1;
+            *buf = grown;
+            *cap = ncap;
+        }
+        memcpy(*buf + *len, s, (size_t)n);
+        *len += n;
+        (*buf)[*len] = 0;
+        return 0;
     }
-    memcpy(*buf + *len, s, (size_t)n);
-    *len += n;
-    (*buf)[*len] = 0;
-    return 0;
+
+    pub static void pat_group_clear(struct PatGroup *g)
+    {
+        free(g->conds);
+        free(g->sig);
+        free((void *)g->binds);
+        g->conds = (char *)0;
+        g->condlen = 0;
+        g->condcap = 0;
+        g->sig = (char *)0;
+        g->siglen = 0;
+        g->sigcap = 0;
+        g->binds = (struct PatBind *)0;
+        g->nbinds = 0;
+        g->bcap = 0;
+        g->root_form = 0;
+        g->root_variant = -1;
+    }
+
+    pub static void pat_groups_clear(struct PatGroup *grp, int n)
+    {
+        int i;
+
+        if (!grp) return;
+        for (i = 0; i < n; i++) ct_MatchGroupNs::pat_group_clear(&grp[i]);
+        free(grp);
+    }
+
+    pub static int pat_group_init(struct PatGroup *g)
+    {
+        g->conds = (char *)0;
+        g->condlen = 0;
+        g->condcap = 0;
+        g->sig = (char *)0;
+        g->siglen = 0;
+        g->sigcap = 0;
+        g->binds = (struct PatBind *)0;
+        g->nbinds = 0;
+        g->bcap = 0;
+        g->root_form = 0;
+        g->root_variant = -1;
+        if (ct_MatchGroupNs::pat_buf_put(&g->conds, &g->condlen, &g->condcap, "")) return -1;
+        if (ct_MatchGroupNs::pat_buf_put(&g->sig, &g->siglen, &g->sigcap, "")) return -1;
+        return 0;
+    }
+
+    pub static int pat_groups_alloc(int n, struct PatGroup **out)
+    {
+        struct PatGroup *g;
+        int i;
+
+        if (n <= 0) n = 1;
+        g = (struct PatGroup *)calloc((size_t)n, sizeof(*g));
+        if (!g) return -1;
+        for (i = 0; i < n; i++)
+            if (ct_MatchGroupNs::pat_group_init(&g[i])) { ct_MatchGroupNs::pat_groups_clear(g, n); return -1; }
+        *out = g;
+        return 0;
+    }
+
+    pub static int pat_group_copy(struct PatGroup *dst, const struct PatGroup *src)
+    {
+        dst->conds = (char *)0;
+        dst->condlen = 0;
+        dst->condcap = 0;
+        dst->sig = (char *)0;
+        dst->siglen = 0;
+        dst->sigcap = 0;
+        dst->binds = (struct PatBind *)0;
+        dst->nbinds = 0;
+        dst->bcap = 0;
+        dst->root_form = src->root_form;
+        dst->root_variant = src->root_variant;
+        if (ct_MatchGroupNs::pat_buf_put(&dst->conds, &dst->condlen, &dst->condcap,
+                        src->conds ? src->conds : "")) return -1;
+        if (ct_MatchGroupNs::pat_buf_put(&dst->sig, &dst->siglen, &dst->sigcap,
+                        src->sig ? src->sig : "")) return -1;
+        if (src->nbinds > 0) {
+            dst->binds = (struct PatBind *)malloc(
+                (size_t)src->nbinds * sizeof(*dst->binds));
+            if (!dst->binds) return -1;
+            memcpy(dst->binds, src->binds,
+                   (size_t)src->nbinds * sizeof(*dst->binds));
+            dst->nbinds = src->nbinds;
+            dst->bcap = src->nbinds;
+        }
+        return 0;
+    }
+
+    pub static int pat_groups_copy(struct PatGroup **out, int *nout,
+                               const struct PatGroup *src, int n)
+    {
+        struct PatGroup *g;
+        int i;
+
+        if (n <= 0) n = 1;
+        g = (struct PatGroup *)calloc((size_t)n, sizeof(*g));
+        if (!g) return -1;
+        for (i = 0; i < n; i++) {
+            if (ct_MatchGroupNs::pat_group_copy(&g[i], &src[i])) {
+                ct_MatchGroupNs::pat_groups_clear(g, n);
+                return -1;
+            }
+        }
+        *out = g;
+        *nout = n;
+        return 0;
+    }
+
+    pub static int pat_groups_append(struct PatGroup **acc, int *nacc,
+                                 const struct PatGroup *src, int n)
+    {
+        struct PatGroup *grown;
+        int i, base;
+
+        if (n <= 0) return 0;
+        grown = (struct PatGroup *)realloc(*acc,
+                    (size_t)(*nacc + n) * sizeof(*grown));
+        if (!grown) return -1;
+        base = *nacc;
+        memset(grown + base, 0, (size_t)n * sizeof(*grown));
+        for (i = 0; i < n; i++) {
+            if (ct_MatchGroupNs::pat_group_copy(&grown[base + i], &src[i])) {
+                ct_MatchGroupNs::pat_groups_clear(grown + base, i);
+                *acc = grown;
+                return -1;
+            }
+        }
+        *acc = grown;
+        *nacc = base + n;
+        return 0;
+    }
+
+    pub static int pat_cond_add(const char *row)
+    {
+        int i;
+
+        for (i = 0; i < g_pat.ngrp; i++)
+            if (ct_MatchGroupNs::pat_buf_put(&g_pat.grp[i].conds, &g_pat.grp[i].condlen,
+                            &g_pat.grp[i].condcap, row)) return -1;
+        return 0;
+    }
+
+    pub static int pat_sig_add(const char *s)
+    {
+        int i;
+
+        for (i = 0; i < g_pat.ngrp; i++)
+            if (ct_MatchGroupNs::pat_buf_put(&g_pat.grp[i].sig, &g_pat.grp[i].siglen,
+                            &g_pat.grp[i].sigcap, s)) return -1;
+        return 0;
+    }
+
+    pub static int pat_group_bind_add(const char *name, const char *type,
+                                  const char *path)
+    {
+        int i, j;
+
+        for (i = 0; i < g_pat.ngrp; i++) {
+            struct PatGroup *g = &g_pat.grp[i];
+            struct PatBind *grown;
+            int ncap;
+
+            for (j = 0; j < g->nbinds; j++)
+                if (strcmp(g->binds[j].name, name) == 0) return -2;
+            if (g->nbinds >= g->bcap) {
+                ncap = g->bcap > 0 ? g->bcap * 2 : 8;
+                if (ncap > CAP_LIMIT) return -1;
+                grown = (struct PatBind *)realloc(g->binds,
+                            (size_t)ncap * sizeof(*grown));
+                if (!grown) return -1;
+                g->binds = grown;
+                g->bcap = ncap;
+            }
+            g->binds[g->nbinds].name = name;
+            g->binds[g->nbinds].type = type;
+            g->binds[g->nbinds].path = path;
+            g->nbinds++;
+        }
+        return 0;
+    }
+
+    pub static void pat_root_set(int form, int variant)
+    {
+        int i;
+
+        for (i = 0; i < g_pat.ngrp; i++) {
+            g_pat.grp[i].root_form = form;
+            g_pat.grp[i].root_variant = variant;
+        }
+    }
 }
 
-static void pat_group_clear(struct PatGroup *g)
-{
-    free(g->conds);
-    free(g->sig);
-    free((void *)g->binds);
-    g->conds = (char *)0;
-    g->condlen = 0;
-    g->condcap = 0;
-    g->sig = (char *)0;
-    g->siglen = 0;
-    g->sigcap = 0;
-    g->binds = (struct PatBind *)0;
-    g->nbinds = 0;
-    g->bcap = 0;
-    g->root_form = 0;
-    g->root_variant = -1;
+pub struct ct_MatchArmNs {
 }
 
-static void pat_groups_clear(struct PatGroup *grp, int n)
-{
-    int i;
+impl ct_MatchArmNs {
+    pub static int pat_int_base(const char *b)
+    {
+        static const char *names[] = {
+            "int", "char", "bool", "_Bool", "short", "long", "signed",
+            "unsigned", "int8_t", "int16_t", "int32_t", "int64_t",
+            "uint8_t", "uint16_t", "uint32_t", "uint64_t",
+            "size_t", "ssize_t", "ptrdiff_t", "intptr_t", "uintptr_t",
+            "char16_t", "char32_t", (const char *)0
+        };
+        int i, j;
+        char buf[256];
+        int n;
 
-    if (!grp) return;
-    for (i = 0; i < n; i++) pat_group_clear(&grp[i]);
-    free(grp);
+        n = (int)strlen(b);
+        if (n <= 0 || n >= (int)sizeof(buf)) return 0;
+        for (i = 0; i <= n; i++) {
+            char c = (i < n) ? b[i] : ' ';
+            buf[i] = (c == '\t' || c == '\n' || c == '\r') ? ' ' : c;
+        }
+        /* collapse repeated spaces so `unsigned   long` matches the table */
+        j = 0;
+        for (i = 0; i < n; i++) {
+            if (buf[i] == ' ' && j > 0 && buf[j - 1] == ' ') continue;
+            buf[j++] = buf[i];
+        }
+        buf[j] = 0;
+        while (j > 0 && buf[j - 1] == ' ') buf[--j] = 0;
+        for (i = 0; names[i]; i++)
+            if (strcmp(buf, names[i]) == 0) return 1;
+        /* the multi-word integer spellings */
+        if (strcmp(buf, "unsigned int") == 0 || strcmp(buf, "unsigned char") == 0
+            || strcmp(buf, "unsigned short") == 0 || strcmp(buf, "unsigned long") == 0
+            || strcmp(buf, "long long") == 0 || strcmp(buf, "unsigned long long") == 0
+            || strcmp(buf, "signed int") == 0 || strcmp(buf, "signed char") == 0
+            || strcmp(buf, "signed short") == 0 || strcmp(buf, "signed long") == 0
+            || strcmp(buf, "long int") == 0 || strcmp(buf, "short int") == 0)
+            return 1;
+        return 0;
+    }
+
+    pub static int pat_char_value(const char *p, int len)
+    {
+        char c;
+
+        if (len < 3 || p[0] != '\'' || p[len - 1] != '\'') return -1;
+        if (len == 3) return (unsigned char)p[1];
+        if (p[1] != '\\' || len != 4) return -1;
+        c = p[2];
+        if (c == 'n') return '\n';
+        if (c == 't') return '\t';
+        if (c == 'r') return '\r';
+        if (c == '0') return 0;
+        if (c == '\\') return '\\';
+        if (c == '\'') return '\'';
+        if (c == '"') return '"';
+        if (c == 'a') return 7;
+        if (c == 'b') return 8;
+        if (c == 'f') return 12;
+        if (c == 'v') return 11;
+        return -1;
+    }
+
+    pub static int pat_group_variant(int gi)
+    {
+        struct PatGroup *g;
+
+        if (gi < 0 || gi >= g_pat.ngrp) return -1;
+        g = &g_pat.grp[gi];
+        if (g->root_form != PAT_VARIANT || g->root_variant < 0) return -1;
+        if (g->condlen != 0) return -1;
+        return g->root_variant;
+    }
+
+    pub static int pat_group_mention(int gi)
+    {
+        struct PatGroup *g;
+
+        if (gi < 0 || gi >= g_pat.ngrp) return -1;
+        g = &g_pat.grp[gi];
+        if (g->root_form != PAT_VARIANT || g->root_variant < 0) return -1;
+        return g->root_variant;
+    }
+
+    pub static int pat_group_catch(int gi)
+    {
+        struct PatGroup *g;
+
+        if (gi < 0 || gi >= g_pat.ngrp) return 0;
+        g = &g_pat.grp[gi];
+        if (g->root_form == PAT_WILD || g->root_form == PAT_BINDER) return 1;
+        /* a struct pattern with every field unconstrained (or `..`) is a catch */
+        if (g_pat.adt < 0 && g->root_form == PAT_STRUCT && g->condlen == 0) return 1;
+        return 0;
+    }
+
+    pub static int pat_arm_finish(int *arm_num)
+    {
+        struct PatGroup *grp;
+        char *out;
+        int i, len, cap, all_same, firstv;
+
+        grp = g_pat.grp;
+        *arm_num = -1;
+        if (g_pat.ngrp <= 0) {
+            g_pat.arm_conds = source::ct_InternNs::intern("");
+            g_pat.arm_sig = source::ct_InternNs::intern("");
+            return 0;
+        }
+        if (g_pat.ngrp == 1) {
+            if (g_pat.adt >= 0 && grp[0].root_form == PAT_VARIANT)
+                *arm_num = grp[0].root_variant;
+            g_pat.arm_conds = source::ct_InternNs::intern(grp[0].conds ? grp[0].conds : "");
+            g_pat.arm_sig = source::ct_InternNs::intern(grp[0].sig ? grp[0].sig : "");
+            if (!g_pat.arm_conds || !g_pat.arm_sig) return -1;
+            return 0;
+        }
+        all_same = 1;
+        firstv = -1;
+        for (i = 0; i < g_pat.ngrp; i++) {
+            if (grp[i].root_form != PAT_VARIANT) { all_same = 0; continue; }
+            if (firstv < 0) firstv = grp[i].root_variant;
+            else if (firstv != grp[i].root_variant) all_same = 0;
+        }
+        if (all_same && g_pat.adt >= 0 && firstv >= 0) *arm_num = firstv;
+        out = (char *)0;
+        len = 0;
+        cap = 0;
+        for (i = 0; i < g_pat.ngrp; i++) {
+            if (i > 0 && ct_MatchGroupNs::pat_buf_put(&out, &len, &cap, "|")) {
+                free(out);
+                return -1;
+            }
+            if (!all_same && grp[i].root_form == PAT_VARIANT) {
+                char row[64];
+                snprintf(row, sizeof row, "%stag=%d;",
+                         g_pat.is_ptr ? "->" : ".", grp[i].root_variant);
+                if (ct_MatchGroupNs::pat_buf_put(&out, &len, &cap, row)) { free(out); return -1; }
+            }
+            if (ct_MatchGroupNs::pat_buf_put(&out, &len, &cap, grp[i].conds ? grp[i].conds : "")) {
+                free(out);
+                return -1;
+            }
+        }
+        g_pat.arm_conds = source::ct_InternNs::intern(out ? out : "");
+        free(out);
+        out = (char *)0;
+        len = 0;
+        cap = 0;
+        for (i = 0; i < g_pat.ngrp; i++) {
+            if (i > 0 && ct_MatchGroupNs::pat_buf_put(&out, &len, &cap, "|")) {
+                free(out);
+                return -1;
+            }
+            if (ct_MatchGroupNs::pat_buf_put(&out, &len, &cap, grp[i].sig ? grp[i].sig : "")) {
+                free(out);
+                return -1;
+            }
+        }
+        g_pat.arm_sig = source::ct_InternNs::intern(out ? out : "");
+        free(out);
+        if (!g_pat.arm_conds || !g_pat.arm_sig) return -1;
+        return 0;
+    }
+
+    pub static int pat_cond_bind_ok(struct Symbols *sym, const char *type)
+    {
+        const char *r;
+
+        if (ct_MatchArmNs::pat_int_base(type)) return 1;
+        struct BareTable *w11_bares_55 = sym->bares();
+        r = w11_bares_55->resolve_type_text(type);
+        if (r && ct_MatchArmNs::pat_int_base(r)) return 1;
+        return 0;
+    }
 }
 
-static int pat_group_init(struct PatGroup *g)
-{
-    g->conds = (char *)0;
-    g->condlen = 0;
-    g->condcap = 0;
-    g->sig = (char *)0;
-    g->siglen = 0;
-    g->sigcap = 0;
-    g->binds = (struct PatBind *)0;
-    g->nbinds = 0;
-    g->bcap = 0;
-    g->root_form = 0;
-    g->root_variant = -1;
-    if (pat_buf_put(&g->conds, &g->condlen, &g->condcap, "")) return -1;
-    if (pat_buf_put(&g->sig, &g->siglen, &g->sigcap, "")) return -1;
-    return 0;
+pub struct ct_StmtMatchNs {
 }
+
+impl ct_StmtMatchNs {
+    pub static struct ct_StmtMatch *host()
+    {
+        return &g_stmt_match;
+    }
+
+    pub static const char *match_expr_type_key_text(const char *in)
+    {
+        const char *k;
+
+        k = symbols::ct_TypeInstNs::type_key_low(in);
+        if (!k) return (const char *)0;
+        if (strncmp(k, "struct", 6) == 0) k += 6;
+        else if (strncmp(k, "union", 5) == 0) k += 5;
+        else if (strncmp(k, "enum", 4) == 0) k += 4;
+        return source::ct_InternNs::intern(k);
+    }
+
+    pub static int ppa_variant(struct ct_StmtMatch *host, const char *type, const char *path, int kind, int adt, const char *bname, struct Pos srcpos)
+    {
+        int first, last, i, rc, id;
+        int line = srcpos.line, col = srcpos.col;
+        char msgbuf[3 * MAX_TEXT];
+
+    if (host->e->wire.stream.peek() == T_PUNCT && host->e->wire.stream.tok_is(".")) {
+        /* a variant pattern */
+        const char *vname;
+        int v;
+        struct Adt *adts;
+        int nadts;
+
+        if (kind != PAT_K_ADT) {
+            int other;
+            struct AdtTable *w11_adt_298 = host->e->wire.sym->adt();
+            other = w11_adt_298->adt_from_type(bname);
+            if (other < 0)
+                snprintf(msgbuf, sizeof msgbuf,
+                         "match arm names '%s', which is not an ADT", bname);
+            else
+                snprintf(msgbuf, sizeof msgbuf,
+                         "match arm names ADT '%s', but the subject is '%s'",
+                         bname, type);
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf, ct_PsUtilNs::path());
+        }
+        {
+            const char *rn;
+            int other;
+            struct BareTable *w11_bares_56 = host->e->wire.sym->bares();
+            rn = w11_bares_56->resolve_type_text(bname);
+            if (!rn) rn = bname;
+            struct AdtTable *w11_adt_299 = host->e->wire.sym->adt();
+            other = w11_adt_299->adt_from_type(rn);
+            if (other < 0) {
+                snprintf(msgbuf, sizeof msgbuf,
+                         "match arm names '%s', which is not an ADT", bname);
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf,
+                                                ct_PsUtilNs::path());
+            }
+            if (other != adt) {
+                adts = host->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
+                /* v1-PH-2 S6: `Opt.Some(v)` names the template while the
+                   subject is `Opt<int>`. The pattern is about the same
+                   declared sum type, so it reads the subject's concrete
+                   variant rows (the variant order is the template's). */
+                if (adts && other >= 0 && other < nadts
+                    && adt >= 0 && adt < nadts
+                    && adts[other].is_template
+                    && adts[adt].tmpl == other) {
+                    other = adt;
+                } else if (adts && other >= 0 && other < nadts
+                           && adt >= 0 && adt < nadts
+                           && adts[adt].is_template
+                           && adts[other].tmpl == adt) {
+                    other = adt;
+                }
+            }
+            if (other != adt) {
+                adts = host->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
+                snprintf(msgbuf, sizeof msgbuf,
+                         "match arm names ADT '%s', but the subject is '%s'",
+                         adts[other].name, adts[adt].name);
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf,
+                                                ct_PsUtilNs::path());
+            }
+        }
+        host->e->wire.sup->ps_lex_next();
+        if (host->e->wire.stream.peek() != T_ID)
+            return host->e->wire.sup->ps_fail( "expected a variant name");
+        vname = source::ct_InternNs::intern_len(host->e->wire.stream.text_ptr(),
+                                             host->e->wire.stream.text_len());
+        if (!vname) return host->e->wire.sup->ps_fail( "out of memory");
+        v = host->e->wire.sym->adt()->regs->adt.ct_adt_variant(adt, vname);
+        if (v < 0) {
+            adts = host->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
+            snprintf(msgbuf, sizeof msgbuf, "unknown variant '%s' of ADT '%s'",
+                     vname, adts[adt].name);
+            return diag::ct_DiagBanner::sem_error(
+                source::ct_PosNs::new(host->e->wire.stream.line(), host->e->wire.stream.tokstart() - host->e->wire.stream.lstart() + 1), msgbuf,
+                ct_PsUtilNs::path());
+        }
+        adts = host->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
+        host->e->wire.sup->ps_lex_next();
+        if (!(host->e->wire.stream.peek() == T_PUNCT && host->e->wire.stream.tok_is("(")))
+            return host->e->wire.sup->ps_fail( "expected '(' after a variant name");
+        host->e->wire.sup->ps_lex_next();
+        id = host->e->slices.match->pat_desc(PAT_VARIANT, vname,
+                            adts[adt].variants[v].cname, v);
+        if (id < 0) return -1;
+        first = -1;
+        last = -1;
+        snprintf(msgbuf, sizeof msgbuf, "V%d(", v);
+        if (ct_MatchGroupNs::pat_sig_add(msgbuf)) return -1;
+        if (path[0] != 0) {
+            /* the inner tag test goes before the payload tests so the C
+               union read always follows its discriminator */
+            rc = ct_MatchGroupNs::pat_cond_add(source::ct_scratch_fmt("%s.tag=%d;", path, v));
+            if (rc) return -1;
+        }
+        for (i = 0; i < adts[adt].variants[v].nfields; i++) {
+            const char *cp;
+            const char *sep;
+            int child;
+
+            if (i > 0) {
+                if (!host->e->wire.sup->ps_accept( ",")) {
+                    snprintf(msgbuf, sizeof msgbuf,
+                             "match arm for '%s.%s' binds %d name%s, but the variant has %d field%s",
+                             adts[adt].name, vname, i, i == 1 ? "" : "s",
+                             adts[adt].variants[v].nfields,
+                             adts[adt].variants[v].nfields == 1 ? "" : "s");
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf,
+                                                    ct_PsUtilNs::path());
+                }
+            }
+            sep = (path[0] == 0) ? (g_pat.is_ptr ? "->" : ".") : ".";
+            cp = source::ct_scratch_fmt("%s%su.%s.%s", path, sep,
+                     adts[adt].variants[v].cname,
+                     adts[adt].variants[v].fields[i].name);
+            child = host->e->slices.match->pat_parse_one(adts[adt].variants[v].fields[i].type, cp);
+            if (child < 0) return -1;
+            if (first < 0) first = child;
+            else (*host->e->wire.arena->node(last)).next = child;
+            last = child;
+            if (!(*host->e->wire.arena->node(child)).b) (*host->e->wire.arena->node(id)).b = 0;
+            else if (i == 0 && adts[adt].variants[v].nfields > 0) {
+                /* keep the flag; a later refutable child clears it */
+            }
+        }
+        if (host->e->wire.sup->ps_accept( ",")) { /* trailing comma */ }
+        if (!(host->e->wire.stream.peek() == T_PUNCT && host->e->wire.stream.tok_is(")"))) {
+            snprintf(msgbuf, sizeof msgbuf,
+                     "match arm for '%s.%s' binds %d name%s, but the variant has %d field%s",
+                     adts[adt].name, vname,
+                     adts[adt].variants[v].nfields + 1,
+                     adts[adt].variants[v].nfields + 1 == 1 ? "" : "s",
+                     adts[adt].variants[v].nfields,
+                     adts[adt].variants[v].nfields == 1 ? "" : "s");
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf, ct_PsUtilNs::path());
+        }
+        if (host->e->wire.sup->ps_expect( ")") != 0) return -1;
+        if (adts[adt].variants[v].nfields > 0) {
+            int all = 1;
+            int q;
+            for (q = first; q >= 0; q = (*host->e->wire.arena->node(q)).next) {
+                if (!(*host->e->wire.arena->node(q)).b) all = 0;
+            }
+            (*host->e->wire.arena->node(id)).b = all;
+        } else {
+            (*host->e->wire.arena->node(id)).b = 1;
+        }
+        /* A nested variant pattern is refutable unless the inner ADT has a
+           single variant: `One(Val.Leaf(n))` says nothing about the other
+           `Val` variants. At the arm root the flag means "covers this
+           variant", so the single-variant restriction does not apply. */
+        if (path[0] != 0 && adts[adt].nvariants > 1)
+            (*host->e->wire.arena->node(id)).b = 0;
+        (*host->e->wire.arena->node(id)).a = first;
+        if (ct_MatchGroupNs::pat_sig_add(")")) return -1;
+        if (path[0] == 0) ct_MatchGroupNs::pat_root_set(PAT_VARIANT, v);
+        return id;
+        }
+        return -1;
+    }
+
+    pub static int ppa_struct_pattern(struct ct_StmtMatch *host, const char *type, const char *path,
+                                  int kind, int si, const char *bname, struct Pos srcpos)
+    {
+        char msgbuf[3 * MAX_TEXT];
+        int id, first, last;
+        int line = srcpos.line;
+        int col = srcpos.col;
+
+                struct StructDef *sd;
+                int seen_n, rest, any_refutable;
+                int *seen;
+
+                if (kind != PAT_K_STRUCT) {
+                    int other;
+                    struct AdtTable *w11_adt_300 = host->e->wire.sym->adt();
+                    other = w11_adt_300->find_struct(bname);
+                    if (other < 0)
+                        snprintf(msgbuf, sizeof msgbuf,
+                                 "struct pattern names '%s', which is not a declared struct",
+                                 bname);
+                    else
+                        snprintf(msgbuf, sizeof msgbuf,
+                                 "struct pattern names '%s', but the subject is '%s'",
+                                 bname, type);
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf, ct_PsUtilNs::path());
+                }
+                struct AdtTable *w11_adt_301 = host->e->wire.sym->adt();
+                sd = w11_adt_301->struct_at(si);
+                if (strcmp(bname, sd->name) != 0 && strcmp(bname, g_pat.cbase) != 0) {
+                    /* an alias spelling (`typedef struct Point P`) is legal too */
+                    const char *rr;
+                    struct BareTable *w11_bares_57 = host->e->wire.sym->bares();
+                    rr = w11_bares_57->resolve_type_text(bname);
+                    if (!rr) rr = bname;
+                    if (strncmp(rr, "struct ", 7) == 0) rr += 7;
+                    /* S8b D3: `rr` is already NUL-terminated (a pool text or the
+                       token), so the 512-byte copy bought nothing. */
+                    if (strcmp(rr, sd->name) != 0) {
+                        snprintf(msgbuf, sizeof msgbuf,
+                                 "struct pattern names '%s', but the subject is '%s'",
+                                 bname, type);
+                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf,
+                                                        ct_PsUtilNs::path());
+                    }
+                }
+                host->e->wire.sup->ps_lex_next();
+                id = host->e->slices.match->pat_desc(PAT_STRUCT, sd->name, type, 0);
+                if (id < 0) return -1;
+                snprintf(msgbuf, sizeof msgbuf, "S%d{", si);
+                if (ct_MatchGroupNs::pat_sig_add(msgbuf)) return -1;
+                seen = (int *)calloc((size_t)(sd->nfields > 0 ? sd->nfields : 1),
+                                     sizeof(*seen));
+                if (!seen) return host->e->wire.sup->ps_fail( "out of memory");
+                first = -1;
+                last = -1;
+                seen_n = 0;
+                rest = 0;
+                any_refutable = 0;
+                for (;;) {
+                    int fi, child, wrap;
+                    const char *fname;
+
+                    if (host->e->wire.stream.peek() == T_PUNCT && host->e->wire.stream.tok_is("..")) {
+                        host->e->wire.sup->ps_lex_next();
+                        rest = 1;
+                        break;
+                    }
+                    if (host->e->wire.stream.peek() == T_PUNCT && host->e->wire.stream.tok_is("}")) break;
+                    if (host->e->wire.stream.peek() != T_ID) {
+                        free(seen);
+                        return host->e->wire.sup->ps_fail( "expected a struct pattern field");
+                    }
+                    fname = source::ct_InternNs::intern_len(host->e->wire.stream.text_ptr(),
+                                                         host->e->wire.stream.text_len());
+                    if (!fname) { free(seen); return host->e->wire.sup->ps_fail( "out of memory"); }
+                    fi = -1;
+                    {
+                        int q;
+                        for (q = 0; q < sd->nfields; q++)
+                            if (strcmp(sd->field_at(q)->name, fname) == 0) { fi = q; break; }
+                    }
+                    if (fi < 0) {
+                        snprintf(msgbuf, sizeof msgbuf,
+                                 "unknown field '%s' in a struct pattern for '%s'",
+                                 fname, sd->name);
+                        free(seen);
+                        return diag::ct_DiagBanner::sem_error(
+                            source::ct_PosNs::new(host->e->wire.stream.line(), host->e->wire.stream.tokstart() - host->e->wire.stream.lstart() + 1), msgbuf,
+                            ct_PsUtilNs::path());
+                    }
+                    if (seen[fi]) {
+                        snprintf(msgbuf, sizeof msgbuf,
+                                 "duplicate field '%s' in a struct pattern", fname);
+                        free(seen);
+                        return diag::ct_DiagBanner::sem_error(
+                            source::ct_PosNs::new(host->e->wire.stream.line(), host->e->wire.stream.tokstart() - host->e->wire.stream.lstart() + 1), msgbuf,
+                            ct_PsUtilNs::path());
+                    }
+                    seen[fi] = 1;
+                    seen_n++;
+                    host->e->wire.sup->ps_lex_next();
+                    if (host->e->wire.stream.peek() == T_PUNCT && host->e->wire.stream.tok_is(":")) {
+                        const char *fp;
+                        const char *sep;
+                        host->e->wire.sup->ps_lex_next();
+                        sep = (path[0] == 0) ? (g_pat.is_ptr ? "->" : ".") : ".";
+                        fp = source::ct_scratch_fmt("%s%s%s", path, sep, sd->field_at(fi)->name);
+                        child = host->e->slices.match->pat_parse_one(sd->field_at(fi)->type, fp);
+                    } else {
+                        const char *fp;
+                        const char *sep;
+                        sep = (path[0] == 0) ? (g_pat.is_ptr ? "->" : ".") : ".";
+                        fp = source::ct_scratch_fmt("%s%s%s", path, sep, sd->field_at(fi)->name);
+                        child = host->e->slices.match->pat_desc(PAT_BINDER, fname, sd->field_at(fi)->type, 0);
+                        if (child >= 0 && ct_MatchGroupNs::pat_group_bind_add(fname, sd->field_at(fi)->type,
+                                                       source::ct_InternNs::intern(fp)) == -2) {
+                            free(seen);
+                            snprintf(msgbuf, sizeof msgbuf,
+                                     "duplicate binding '%s' in a match arm", fname);
+                            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf,
+                                                            ct_PsUtilNs::path());
+                        }
+                        if (child >= 0) (*host->e->wire.arena->node(child)).b = 1;
+                        if (ct_MatchGroupNs::pat_sig_add("*")) {
+                            free(seen);
+                            return -1;
+                        }
+                    }
+                    if (child < 0) { free(seen); return -1; }
+                    wrap = host->e->slices.match->pat_desc(PAT_FIELD, fname, sd->field_at(fi)->type, fi);
+                    if (wrap < 0) { free(seen); return -1; }
+                    (*host->e->wire.arena->node(wrap)).a = child;
+                    (*host->e->wire.arena->node(wrap)).b = (*host->e->wire.arena->node(child)).b;
+                    if (!(*host->e->wire.arena->node(child)).b) any_refutable = 1;
+                    snprintf(msgbuf, sizeof msgbuf, "%d:", fi);
+                    if (ct_MatchGroupNs::pat_sig_add(msgbuf)) {
+                        free(seen);
+                        return -1;
+                    }
+                    if (first < 0) first = wrap;
+                    else (*host->e->wire.arena->node(last)).next = wrap;
+                    last = wrap;
+                    if (host->e->wire.sup->ps_accept( ",")) continue;
+                    break;
+                }
+                if (host->e->wire.sup->ps_expect( "}") != 0) { free(seen); return -1; }
+                if (!rest && seen_n != sd->nfields) {
+                    int q;
+                    for (q = 0; q < sd->nfields; q++)
+                        if (!seen[q]) break;
+                    snprintf(msgbuf, sizeof msgbuf,
+                             "struct pattern for '%s' is missing field '%s' (name it or write '..')",
+                             sd->name, sd->field_at(q)->name);
+                    free(seen);
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf, ct_PsUtilNs::path());
+                }
+                free(seen);            /* A struct pattern is irrefutable when every field is constrained
+                   by an irrefutable subpattern; `..` leaves the rest unconstrained
+                   and is therefore still irrefutable. */
+                (*host->e->wire.arena->node(id)).b = any_refutable ? 0 : 1;
+                (*host->e->wire.arena->node(id)).a = first;
+                if (ct_MatchGroupNs::pat_sig_add("}")) return -1;
+                if (path[0] == 0) ct_MatchGroupNs::pat_root_set(PAT_STRUCT, -1);
+                return id;
+    }
+}
+
+
+/* ------------------------------------------------------------------------- */
+/* v1-PH-2 S5: the pattern scratch is a DNF of alternatives.                  */
+/*                                                                            */
+/* One arm at a time: the subject kind is fixed by `pat_begin`; the recursive */
+/* reader appends runtime tests (`path=value;` rows) and bindings (name /     */
+/* type / access path) to every alternative in the current set, and `|` forks */
+/* the set. An `|` at any depth multiplies the alternatives, so the final     */
+/* set is the disjunctive normal form of the arm's pattern: each group is one */
+/* conjunction of tests. `pat_bind_finish` checks that all alternatives bind  */
+/* the same names with the same types; `pat_commit` turns the prepared rows   */
+/* into the N_BIND -> N_DECL/N_RAW chain the emitter already reads.            */
+/*                                                                            */
+/* The emitter ORs the group conditions and picks a binding accessor per      */
+/* group when the alternatives read the same name from different payloads.    */
+/* The pattern descriptors are N_BIND rows hung off `N_ARM.d` only; no        */
+/* statement or expression walker reaches them.                               */
+/* ------------------------------------------------------------------------- */
+
+
+/* One binding of one alternative: name, declared type and the accessor after
+   the match temporary (`.` / `->`, `*` for a pointer subject bound whole). */
+
+
+
+
+
 
 /* Allocate `n` empty groups (a fresh alternative set). */
-static int pat_groups_alloc(int n, struct PatGroup **out)
-{
-    struct PatGroup *g;
-    int i;
 
-    if (n <= 0) n = 1;
-    g = (struct PatGroup *)calloc((size_t)n, sizeof(*g));
-    if (!g) return -1;
-    for (i = 0; i < n; i++)
-        if (pat_group_init(&g[i])) { pat_groups_clear(g, n); return -1; }
-    *out = g;
-    return 0;
-}
-
-static int pat_group_copy(struct PatGroup *dst, const struct PatGroup *src)
-{
-    dst->conds = (char *)0;
-    dst->condlen = 0;
-    dst->condcap = 0;
-    dst->sig = (char *)0;
-    dst->siglen = 0;
-    dst->sigcap = 0;
-    dst->binds = (struct PatBind *)0;
-    dst->nbinds = 0;
-    dst->bcap = 0;
-    dst->root_form = src->root_form;
-    dst->root_variant = src->root_variant;
-    if (pat_buf_put(&dst->conds, &dst->condlen, &dst->condcap,
-                    src->conds ? src->conds : "")) return -1;
-    if (pat_buf_put(&dst->sig, &dst->siglen, &dst->sigcap,
-                    src->sig ? src->sig : "")) return -1;
-    if (src->nbinds > 0) {
-        dst->binds = (struct PatBind *)malloc(
-            (size_t)src->nbinds * sizeof(*dst->binds));
-        if (!dst->binds) return -1;
-        memcpy(dst->binds, src->binds,
-               (size_t)src->nbinds * sizeof(*dst->binds));
-        dst->nbinds = src->nbinds;
-        dst->bcap = src->nbinds;
-    }
-    return 0;
-}
 
 /* Deep copy of a whole alternative set. */
-static int pat_groups_copy(struct PatGroup **out, int *nout,
-                           const struct PatGroup *src, int n)
-{
-    struct PatGroup *g;
-    int i;
-
-    if (n <= 0) n = 1;
-    g = (struct PatGroup *)calloc((size_t)n, sizeof(*g));
-    if (!g) return -1;
-    for (i = 0; i < n; i++) {
-        if (pat_group_copy(&g[i], &src[i])) {
-            pat_groups_clear(g, n);
-            return -1;
-        }
-    }
-    *out = g;
-    *nout = n;
-    return 0;
-}
 
 /* Append copies of `src` to the accumulation set. */
-static int pat_groups_append(struct PatGroup **acc, int *nacc,
-                             const struct PatGroup *src, int n)
-{
-    struct PatGroup *grown;
-    int i, base;
-
-    if (n <= 0) return 0;
-    grown = (struct PatGroup *)realloc(*acc,
-                (size_t)(*nacc + n) * sizeof(*grown));
-    if (!grown) return -1;
-    base = *nacc;
-    memset(grown + base, 0, (size_t)n * sizeof(*grown));
-    for (i = 0; i < n; i++) {
-        if (pat_group_copy(&grown[base + i], &src[i])) {
-            pat_groups_clear(grown + base, i);
-            *acc = grown;
-            return -1;
-        }
-    }
-    *acc = grown;
-    *nacc = base + n;
-    return 0;
-}
 
 /* Append one runtime test row to every alternative. */
-static int pat_cond_add(const char *row)
-{
-    int i;
-
-    for (i = 0; i < g_pat.ngrp; i++)
-        if (pat_buf_put(&g_pat.grp[i].conds, &g_pat.grp[i].condlen,
-                        &g_pat.grp[i].condcap, row)) return -1;
-    return 0;
-}
 
 /* Append one canonical-spelling token to every alternative. */
-static int pat_sig_add(const char *s)
-{
-    int i;
-
-    for (i = 0; i < g_pat.ngrp; i++)
-        if (pat_buf_put(&g_pat.grp[i].sig, &g_pat.grp[i].siglen,
-                        &g_pat.grp[i].sigcap, s)) return -1;
-    return 0;
-}
 
 /* Record the root atom form of the current alternative(s). */
-static void pat_root_set(int form, int variant)
-{
-    int i;
-
-    for (i = 0; i < g_pat.ngrp; i++) {
-        g_pat.grp[i].root_form = form;
-        g_pat.grp[i].root_variant = variant;
-    }
-}
 
 /* A binding of the current alternative set: duplicate names within one
    alternative are an error (-2). */
-static int pat_group_bind_add(const char *name, const char *type,
-                              const char *path)
-{
-    int i, j;
-
-    for (i = 0; i < g_pat.ngrp; i++) {
-        struct PatGroup *g = &g_pat.grp[i];
-        struct PatBind *grown;
-        int ncap;
-
-        for (j = 0; j < g->nbinds; j++)
-            if (strcmp(g->binds[j].name, name) == 0) return -2;
-        if (g->nbinds >= g->bcap) {
-            ncap = g->bcap > 0 ? g->bcap * 2 : 8;
-            if (ncap > CAP_LIMIT) return -1;
-            grown = (struct PatBind *)realloc(g->binds,
-                        (size_t)ncap * sizeof(*grown));
-            if (!grown) return -1;
-            g->binds = grown;
-            g->bcap = ncap;
-        }
-        g->binds[g->nbinds].name = name;
-        g->binds[g->nbinds].type = type;
-        g->binds[g->nbinds].path = path;
-        g->nbinds++;
-    }
-    return 0;
-}
 
 /* The test's existing type surface: only an integer-family payload can be
    re-read through a different union member for an or-pattern binding. */
-static int pat_cond_bind_ok(struct Symbols *sym, const char *type)
-{
-    const char *r;
-
-    if (pat_int_base(type)) return 1;
-    struct BareTable *w11_bares_55 = sym->bares();
-    r = w11_bares_55->resolve_type_text(type);
-    if (r && pat_int_base(r)) return 1;
-    return 0;
-}
 
 /* Cross-alternative binding consistency and the prepared accessor rows.
    The DNF groups are the alternatives: every group must bind the same name
@@ -505,7 +1041,7 @@ impl Stmt {
         if (!same) {
             char *enc;
             int elen, ecap;
-            if (!pat_cond_bind_ok(self->wire.sym, ty)) {
+            if (!ct_MatchArmNs::pat_cond_bind_ok(self->wire.sym, ty)) {
                 snprintf(msgbuf, sizeof msgbuf,
                          "an or-pattern cannot bind '%s' of type '%s' at different offsets"
                          " (S5: integer payloads only)", nm, ty);
@@ -524,8 +1060,8 @@ impl Stmt {
                         break;
                     }
                 snprintf(head, sizeof head, "%s%d:", k == 0 ? "?" : ",", k);
-                if (pat_buf_put(&enc, &elen, &ecap, head)
-                    || pat_buf_put(&enc, &elen, &ecap,
+                if (ct_MatchGroupNs::pat_buf_put(&enc, &elen, &ecap, head)
+                    || ct_MatchGroupNs::pat_buf_put(&enc, &elen, &ecap,
                                    found >= 0 ? g_pat.grp[k].binds[found].path : "")) {
                     free(enc);
                     return self->wire.sup->ps_fail( "out of memory");
@@ -612,7 +1148,7 @@ impl Stmt {
         if (!guarded) {
             if (adt >= 0) {
                 for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
-                    int v = pat_group_variant(ngi);
+                    int v = ct_MatchArmNs::pat_group_variant(ngi);
                     if (v < 0) continue;
                     if (covered[v]) {
                         snprintf(msg, sizeof msg,
@@ -632,7 +1168,7 @@ impl Stmt {
                at run time, so the next arm must still be able to take it */
             if (adt >= 0) {
                 for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
-                    int v = pat_group_mention(ngi);
+                    int v = ct_MatchArmNs::pat_group_mention(ngi);
                     if (v >= 0) mention[v] = 1;
                 }
             }
@@ -766,7 +1302,7 @@ impl Stmt {
                     "cannot determine the type yielded by this match arm",
                     ct_PsUtilNs::path());
             }
-            ykey = match_expr_type_key_text(ytype);
+            ykey = ct_StmtMatchNs::match_expr_type_key_text(ytype);
             if (!ykey) return self->wire.sup->ps_fail( "out of memory");
             if (!have_type) {
                 /* `ytype` may still point at the arm's `ybuf` fallback;
@@ -823,529 +1359,35 @@ impl Stmt {
 /* Which variant does this alternative cover? A root variant pattern covers
    its variant only when every nested test is irrefutable, i.e. the group has
    no runtime rows left. Returns -1 when the group covers no single variant. */
-static int pat_group_variant(int gi)
-{
-    struct PatGroup *g;
-
-    if (gi < 0 || gi >= g_pat.ngrp) return -1;
-    g = &g_pat.grp[gi];
-    if (g->root_form != PAT_VARIANT || g->root_variant < 0) return -1;
-    if (g->condlen != 0) return -1;
-    return g->root_variant;
-}
 
 /* The variant the alternative names, covered or not (for diagnostics). */
-static int pat_group_mention(int gi)
-{
-    struct PatGroup *g;
-
-    if (gi < 0 || gi >= g_pat.ngrp) return -1;
-    g = &g_pat.grp[gi];
-    if (g->root_form != PAT_VARIANT || g->root_variant < 0) return -1;
-    return g->root_variant;
-}
 
 /* Does this alternative catch every value of the subject? */
-static int pat_group_catch(int gi)
-{
-    struct PatGroup *g;
-
-    if (gi < 0 || gi >= g_pat.ngrp) return 0;
-    g = &g_pat.grp[gi];
-    if (g->root_form == PAT_WILD || g->root_form == PAT_BINDER) return 1;
-    /* a struct pattern with every field unconstrained (or `..`) is a catch */
-    if (g_pat.adt < 0 && g->root_form == PAT_STRUCT && g->condlen == 0) return 1;
-    return 0;
-}
 
 /* Build the arm's runtime condition text and duplicate signature.
    `*arm_num` is the single root variant when every alternative names the same
    one (the caller still prints that tag test); otherwise it becomes -1 and
    every variant alternative carries its own `.tag=<v>` row so the OR set
    stays self-contained. */
-static int pat_arm_finish(int *arm_num)
-{
-    struct PatGroup *grp;
-    char *out;
-    int i, len, cap, all_same, firstv;
-
-    grp = g_pat.grp;
-    *arm_num = -1;
-    if (g_pat.ngrp <= 0) {
-        g_pat.arm_conds = source::ct_InternNs::intern("");
-        g_pat.arm_sig = source::ct_InternNs::intern("");
-        return 0;
-    }
-    if (g_pat.ngrp == 1) {
-        if (g_pat.adt >= 0 && grp[0].root_form == PAT_VARIANT)
-            *arm_num = grp[0].root_variant;
-        g_pat.arm_conds = source::ct_InternNs::intern(grp[0].conds ? grp[0].conds : "");
-        g_pat.arm_sig = source::ct_InternNs::intern(grp[0].sig ? grp[0].sig : "");
-        if (!g_pat.arm_conds || !g_pat.arm_sig) return -1;
-        return 0;
-    }
-    all_same = 1;
-    firstv = -1;
-    for (i = 0; i < g_pat.ngrp; i++) {
-        if (grp[i].root_form != PAT_VARIANT) { all_same = 0; continue; }
-        if (firstv < 0) firstv = grp[i].root_variant;
-        else if (firstv != grp[i].root_variant) all_same = 0;
-    }
-    if (all_same && g_pat.adt >= 0 && firstv >= 0) *arm_num = firstv;
-    out = (char *)0;
-    len = 0;
-    cap = 0;
-    for (i = 0; i < g_pat.ngrp; i++) {
-        if (i > 0 && pat_buf_put(&out, &len, &cap, "|")) {
-            free(out);
-            return -1;
-        }
-        if (!all_same && grp[i].root_form == PAT_VARIANT) {
-            char row[64];
-            snprintf(row, sizeof row, "%stag=%d;",
-                     g_pat.is_ptr ? "->" : ".", grp[i].root_variant);
-            if (pat_buf_put(&out, &len, &cap, row)) { free(out); return -1; }
-        }
-        if (pat_buf_put(&out, &len, &cap, grp[i].conds ? grp[i].conds : "")) {
-            free(out);
-            return -1;
-        }
-    }
-    g_pat.arm_conds = source::ct_InternNs::intern(out ? out : "");
-    free(out);
-    out = (char *)0;
-    len = 0;
-    cap = 0;
-    for (i = 0; i < g_pat.ngrp; i++) {
-        if (i > 0 && pat_buf_put(&out, &len, &cap, "|")) {
-            free(out);
-            return -1;
-        }
-        if (pat_buf_put(&out, &len, &cap, grp[i].sig ? grp[i].sig : "")) {
-            free(out);
-            return -1;
-        }
-    }
-    g_pat.arm_sig = source::ct_InternNs::intern(out ? out : "");
-    free(out);
-    if (!g_pat.arm_conds || !g_pat.arm_sig) return -1;
-    return 0;
-}
 
 /* A single-byte character literal: `'a'`, `'\n'`, `'\0'`. Returns the byte
    value, or -1 when the spelling is not one character / a known escape. */
-static int pat_char_value(const char *p, int len)
-{
-    char c;
-
-    if (len < 3 || p[0] != '\'' || p[len - 1] != '\'') return -1;
-    if (len == 3) return (unsigned char)p[1];
-    if (p[1] != '\\' || len != 4) return -1;
-    c = p[2];
-    if (c == 'n') return '\n';
-    if (c == 't') return '\t';
-    if (c == 'r') return '\r';
-    if (c == '0') return 0;
-    if (c == '\\') return '\\';
-    if (c == '\'') return '\'';
-    if (c == '"') return '"';
-    if (c == 'a') return 7;
-    if (c == 'b') return 8;
-    if (c == 'f') return 12;
-    if (c == 'v') return 11;
-    return -1;
-}
 
 /* Is the stripped base spelling an integer-family C type? The list is the
    type surface `match` accepts for a literal pattern; a typedef alias that
    resolves to one of these reaches the same row through `resolve_type_text`
    only for the spellings Ct itself emits. */
-static int pat_int_base(const char *b)
-{
-    static const char *names[] = {
-        "int", "char", "bool", "_Bool", "short", "long", "signed",
-        "unsigned", "int8_t", "int16_t", "int32_t", "int64_t",
-        "uint8_t", "uint16_t", "uint32_t", "uint64_t",
-        "size_t", "ssize_t", "ptrdiff_t", "intptr_t", "uintptr_t",
-        "char16_t", "char32_t", (const char *)0
-    };
-    int i, j;
-    char buf[256];
-    int n;
-
-    n = (int)strlen(b);
-    if (n <= 0 || n >= (int)sizeof(buf)) return 0;
-    for (i = 0; i <= n; i++) {
-        char c = (i < n) ? b[i] : ' ';
-        buf[i] = (c == '\t' || c == '\n' || c == '\r') ? ' ' : c;
-    }
-    /* collapse repeated spaces so `unsigned   long` matches the table */
-    j = 0;
-    for (i = 0; i < n; i++) {
-        if (buf[i] == ' ' && j > 0 && buf[j - 1] == ' ') continue;
-        buf[j++] = buf[i];
-    }
-    buf[j] = 0;
-    while (j > 0 && buf[j - 1] == ' ') buf[--j] = 0;
-    for (i = 0; names[i]; i++)
-        if (strcmp(buf, names[i]) == 0) return 1;
-    /* the multi-word integer spellings */
-    if (strcmp(buf, "unsigned int") == 0 || strcmp(buf, "unsigned char") == 0
-        || strcmp(buf, "unsigned short") == 0 || strcmp(buf, "unsigned long") == 0
-        || strcmp(buf, "long long") == 0 || strcmp(buf, "unsigned long long") == 0
-        || strcmp(buf, "signed int") == 0 || strcmp(buf, "signed char") == 0
-        || strcmp(buf, "signed short") == 0 || strcmp(buf, "signed long") == 0
-        || strcmp(buf, "long int") == 0 || strcmp(buf, "short int") == 0)
-        return 1;
-    return 0;
-}
 
 
 /* R3-3: the one host instance. File scope so the emitter writes the
    trait vptr initialisers into the static initialiser once the family's
    methods move onto this record. */
-static struct ct_StmtMatch g_stmt_match;
 
-pub struct ct_StmtMatch *stmt_match_host(void);
-struct ct_StmtMatch *stmt_match_host(void)
-{
-    return &g_stmt_match;
-}
 
 /* R3-2: the `{ field: pat, .. }` struct pattern branch of pat_parse_atom.
    The caller has already resolved the subject type and read the struct name. */
 /* R6-fn: the `Variant(field, ...)` form of a pattern atom. */
-static int ppa_variant(struct ct_StmtMatch *self, const char *type, const char *path, int kind, int adt, const char *bname, struct Pos srcpos)
-{
-    int first, last, i, rc, id;
-    int line = srcpos.line, col = srcpos.col;
-    char msgbuf[3 * MAX_TEXT];
 
-if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(".")) {
-    /* a variant pattern */
-    const char *vname;
-    int v;
-    struct Adt *adts;
-    int nadts;
-
-    if (kind != PAT_K_ADT) {
-        int other;
-        struct AdtTable *w11_adt_298 = self->e->wire.sym->adt();
-        other = w11_adt_298->adt_from_type(bname);
-        if (other < 0)
-            snprintf(msgbuf, sizeof msgbuf,
-                     "match arm names '%s', which is not an ADT", bname);
-        else
-            snprintf(msgbuf, sizeof msgbuf,
-                     "match arm names ADT '%s', but the subject is '%s'",
-                     bname, type);
-        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf, ct_PsUtilNs::path());
-    }
-    {
-        const char *rn;
-        int other;
-        struct BareTable *w11_bares_56 = self->e->wire.sym->bares();
-        rn = w11_bares_56->resolve_type_text(bname);
-        if (!rn) rn = bname;
-        struct AdtTable *w11_adt_299 = self->e->wire.sym->adt();
-        other = w11_adt_299->adt_from_type(rn);
-        if (other < 0) {
-            snprintf(msgbuf, sizeof msgbuf,
-                     "match arm names '%s', which is not an ADT", bname);
-            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf,
-                                            ct_PsUtilNs::path());
-        }
-        if (other != adt) {
-            adts = self->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
-            /* v1-PH-2 S6: `Opt.Some(v)` names the template while the
-               subject is `Opt<int>`. The pattern is about the same
-               declared sum type, so it reads the subject's concrete
-               variant rows (the variant order is the template's). */
-            if (adts && other >= 0 && other < nadts
-                && adt >= 0 && adt < nadts
-                && adts[other].is_template
-                && adts[adt].tmpl == other) {
-                other = adt;
-            } else if (adts && other >= 0 && other < nadts
-                       && adt >= 0 && adt < nadts
-                       && adts[adt].is_template
-                       && adts[other].tmpl == adt) {
-                other = adt;
-            }
-        }
-        if (other != adt) {
-            adts = self->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
-            snprintf(msgbuf, sizeof msgbuf,
-                     "match arm names ADT '%s', but the subject is '%s'",
-                     adts[other].name, adts[adt].name);
-            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf,
-                                            ct_PsUtilNs::path());
-        }
-    }
-    self->e->wire.sup->ps_lex_next();
-    if (self->e->wire.stream.peek() != T_ID)
-        return self->e->wire.sup->ps_fail( "expected a variant name");
-    vname = source::ct_InternNs::intern_len(self->e->wire.stream.text_ptr(),
-                                         self->e->wire.stream.text_len());
-    if (!vname) return self->e->wire.sup->ps_fail( "out of memory");
-    v = self->e->wire.sym->adt()->regs->adt.ct_adt_variant(adt, vname);
-    if (v < 0) {
-        adts = self->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
-        snprintf(msgbuf, sizeof msgbuf, "unknown variant '%s' of ADT '%s'",
-                 vname, adts[adt].name);
-        return diag::ct_DiagBanner::sem_error(
-            source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1), msgbuf,
-            ct_PsUtilNs::path());
-    }
-    adts = self->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
-    self->e->wire.sup->ps_lex_next();
-    if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("(")))
-        return self->e->wire.sup->ps_fail( "expected '(' after a variant name");
-    self->e->wire.sup->ps_lex_next();
-    id = self->e->slices.match->pat_desc(PAT_VARIANT, vname,
-                        adts[adt].variants[v].cname, v);
-    if (id < 0) return -1;
-    first = -1;
-    last = -1;
-    snprintf(msgbuf, sizeof msgbuf, "V%d(", v);
-    if (pat_sig_add(msgbuf)) return -1;
-    if (path[0] != 0) {
-        /* the inner tag test goes before the payload tests so the C
-           union read always follows its discriminator */
-        rc = pat_cond_add(source::ct_scratch_fmt("%s.tag=%d;", path, v));
-        if (rc) return -1;
-    }
-    for (i = 0; i < adts[adt].variants[v].nfields; i++) {
-        const char *cp;
-        const char *sep;
-        int child;
-
-        if (i > 0) {
-            if (!self->e->wire.sup->ps_accept( ",")) {
-                snprintf(msgbuf, sizeof msgbuf,
-                         "match arm for '%s.%s' binds %d name%s, but the variant has %d field%s",
-                         adts[adt].name, vname, i, i == 1 ? "" : "s",
-                         adts[adt].variants[v].nfields,
-                         adts[adt].variants[v].nfields == 1 ? "" : "s");
-                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf,
-                                                ct_PsUtilNs::path());
-            }
-        }
-        sep = (path[0] == 0) ? (g_pat.is_ptr ? "->" : ".") : ".";
-        cp = source::ct_scratch_fmt("%s%su.%s.%s", path, sep,
-                 adts[adt].variants[v].cname,
-                 adts[adt].variants[v].fields[i].name);
-        child = self->e->slices.match->pat_parse_one(adts[adt].variants[v].fields[i].type, cp);
-        if (child < 0) return -1;
-        if (first < 0) first = child;
-        else (*self->e->wire.arena->node(last)).next = child;
-        last = child;
-        if (!(*self->e->wire.arena->node(child)).b) (*self->e->wire.arena->node(id)).b = 0;
-        else if (i == 0 && adts[adt].variants[v].nfields > 0) {
-            /* keep the flag; a later refutable child clears it */
-        }
-    }
-    if (self->e->wire.sup->ps_accept( ",")) { /* trailing comma */ }
-    if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(")"))) {
-        snprintf(msgbuf, sizeof msgbuf,
-                 "match arm for '%s.%s' binds %d name%s, but the variant has %d field%s",
-                 adts[adt].name, vname,
-                 adts[adt].variants[v].nfields + 1,
-                 adts[adt].variants[v].nfields + 1 == 1 ? "" : "s",
-                 adts[adt].variants[v].nfields,
-                 adts[adt].variants[v].nfields == 1 ? "" : "s");
-        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf, ct_PsUtilNs::path());
-    }
-    if (self->e->wire.sup->ps_expect( ")") != 0) return -1;
-    if (adts[adt].variants[v].nfields > 0) {
-        int all = 1;
-        int q;
-        for (q = first; q >= 0; q = (*self->e->wire.arena->node(q)).next) {
-            if (!(*self->e->wire.arena->node(q)).b) all = 0;
-        }
-        (*self->e->wire.arena->node(id)).b = all;
-    } else {
-        (*self->e->wire.arena->node(id)).b = 1;
-    }
-    /* A nested variant pattern is refutable unless the inner ADT has a
-       single variant: `One(Val.Leaf(n))` says nothing about the other
-       `Val` variants. At the arm root the flag means "covers this
-       variant", so the single-variant restriction does not apply. */
-    if (path[0] != 0 && adts[adt].nvariants > 1)
-        (*self->e->wire.arena->node(id)).b = 0;
-    (*self->e->wire.arena->node(id)).a = first;
-    if (pat_sig_add(")")) return -1;
-    if (path[0] == 0) pat_root_set(PAT_VARIANT, v);
-    return id;
-    }
-    return -1;
-}
-
-static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const char *path,
-                              int kind, int si, const char *bname, struct Pos srcpos)
-{
-    char msgbuf[3 * MAX_TEXT];
-    int id, first, last;
-    int line = srcpos.line;
-    int col = srcpos.col;
-
-            struct StructDef *sd;
-            int seen_n, rest, any_refutable;
-            int *seen;
-
-            if (kind != PAT_K_STRUCT) {
-                int other;
-                struct AdtTable *w11_adt_300 = self->e->wire.sym->adt();
-                other = w11_adt_300->find_struct(bname);
-                if (other < 0)
-                    snprintf(msgbuf, sizeof msgbuf,
-                             "struct pattern names '%s', which is not a declared struct",
-                             bname);
-                else
-                    snprintf(msgbuf, sizeof msgbuf,
-                             "struct pattern names '%s', but the subject is '%s'",
-                             bname, type);
-                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf, ct_PsUtilNs::path());
-            }
-            struct AdtTable *w11_adt_301 = self->e->wire.sym->adt();
-            sd = w11_adt_301->struct_at(si);
-            if (strcmp(bname, sd->name) != 0 && strcmp(bname, g_pat.cbase) != 0) {
-                /* an alias spelling (`typedef struct Point P`) is legal too */
-                const char *rr;
-                struct BareTable *w11_bares_57 = self->e->wire.sym->bares();
-                rr = w11_bares_57->resolve_type_text(bname);
-                if (!rr) rr = bname;
-                if (strncmp(rr, "struct ", 7) == 0) rr += 7;
-                /* S8b D3: `rr` is already NUL-terminated (a pool text or the
-                   token), so the 512-byte copy bought nothing. */
-                if (strcmp(rr, sd->name) != 0) {
-                    snprintf(msgbuf, sizeof msgbuf,
-                             "struct pattern names '%s', but the subject is '%s'",
-                             bname, type);
-                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf,
-                                                    ct_PsUtilNs::path());
-                }
-            }
-            self->e->wire.sup->ps_lex_next();
-            id = self->e->slices.match->pat_desc(PAT_STRUCT, sd->name, type, 0);
-            if (id < 0) return -1;
-            snprintf(msgbuf, sizeof msgbuf, "S%d{", si);
-            if (pat_sig_add(msgbuf)) return -1;
-            seen = (int *)calloc((size_t)(sd->nfields > 0 ? sd->nfields : 1),
-                                 sizeof(*seen));
-            if (!seen) return self->e->wire.sup->ps_fail( "out of memory");
-            first = -1;
-            last = -1;
-            seen_n = 0;
-            rest = 0;
-            any_refutable = 0;
-            for (;;) {
-                int fi, child, wrap;
-                const char *fname;
-
-                if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("..")) {
-                    self->e->wire.sup->ps_lex_next();
-                    rest = 1;
-                    break;
-                }
-                if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("}")) break;
-                if (self->e->wire.stream.peek() != T_ID) {
-                    free(seen);
-                    return self->e->wire.sup->ps_fail( "expected a struct pattern field");
-                }
-                fname = source::ct_InternNs::intern_len(self->e->wire.stream.text_ptr(),
-                                                     self->e->wire.stream.text_len());
-                if (!fname) { free(seen); return self->e->wire.sup->ps_fail( "out of memory"); }
-                fi = -1;
-                {
-                    int q;
-                    for (q = 0; q < sd->nfields; q++)
-                        if (strcmp(sd->field_at(q)->name, fname) == 0) { fi = q; break; }
-                }
-                if (fi < 0) {
-                    snprintf(msgbuf, sizeof msgbuf,
-                             "unknown field '%s' in a struct pattern for '%s'",
-                             fname, sd->name);
-                    free(seen);
-                    return diag::ct_DiagBanner::sem_error(
-                        source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1), msgbuf,
-                        ct_PsUtilNs::path());
-                }
-                if (seen[fi]) {
-                    snprintf(msgbuf, sizeof msgbuf,
-                             "duplicate field '%s' in a struct pattern", fname);
-                    free(seen);
-                    return diag::ct_DiagBanner::sem_error(
-                        source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1), msgbuf,
-                        ct_PsUtilNs::path());
-                }
-                seen[fi] = 1;
-                seen_n++;
-                self->e->wire.sup->ps_lex_next();
-                if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(":")) {
-                    const char *fp;
-                    const char *sep;
-                    self->e->wire.sup->ps_lex_next();
-                    sep = (path[0] == 0) ? (g_pat.is_ptr ? "->" : ".") : ".";
-                    fp = source::ct_scratch_fmt("%s%s%s", path, sep, sd->field_at(fi)->name);
-                    child = self->e->slices.match->pat_parse_one(sd->field_at(fi)->type, fp);
-                } else {
-                    const char *fp;
-                    const char *sep;
-                    sep = (path[0] == 0) ? (g_pat.is_ptr ? "->" : ".") : ".";
-                    fp = source::ct_scratch_fmt("%s%s%s", path, sep, sd->field_at(fi)->name);
-                    child = self->e->slices.match->pat_desc(PAT_BINDER, fname, sd->field_at(fi)->type, 0);
-                    if (child >= 0 && pat_group_bind_add(fname, sd->field_at(fi)->type,
-                                                   source::ct_InternNs::intern(fp)) == -2) {
-                        free(seen);
-                        snprintf(msgbuf, sizeof msgbuf,
-                                 "duplicate binding '%s' in a match arm", fname);
-                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf,
-                                                        ct_PsUtilNs::path());
-                    }
-                    if (child >= 0) (*self->e->wire.arena->node(child)).b = 1;
-                    if (pat_sig_add("*")) {
-                        free(seen);
-                        return -1;
-                    }
-                }
-                if (child < 0) { free(seen); return -1; }
-                wrap = self->e->slices.match->pat_desc(PAT_FIELD, fname, sd->field_at(fi)->type, fi);
-                if (wrap < 0) { free(seen); return -1; }
-                (*self->e->wire.arena->node(wrap)).a = child;
-                (*self->e->wire.arena->node(wrap)).b = (*self->e->wire.arena->node(child)).b;
-                if (!(*self->e->wire.arena->node(child)).b) any_refutable = 1;
-                snprintf(msgbuf, sizeof msgbuf, "%d:", fi);
-                if (pat_sig_add(msgbuf)) {
-                    free(seen);
-                    return -1;
-                }
-                if (first < 0) first = wrap;
-                else (*self->e->wire.arena->node(last)).next = wrap;
-                last = wrap;
-                if (self->e->wire.sup->ps_accept( ",")) continue;
-                break;
-            }
-            if (self->e->wire.sup->ps_expect( "}") != 0) { free(seen); return -1; }
-            if (!rest && seen_n != sd->nfields) {
-                int q;
-                for (q = 0; q < sd->nfields; q++)
-                    if (!seen[q]) break;
-                snprintf(msgbuf, sizeof msgbuf,
-                         "struct pattern for '%s' is missing field '%s' (name it or write '..')",
-                         sd->name, sd->field_at(q)->name);
-                free(seen);
-                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf, ct_PsUtilNs::path());
-            }
-            free(seen);            /* A struct pattern is irrefutable when every field is constrained
-               by an irrefutable subpattern; `..` leaves the rest unconstrained
-               and is therefore still irrefutable. */
-            (*self->e->wire.arena->node(id)).b = any_refutable ? 0 : 1;
-            (*self->e->wire.arena->node(id)).a = first;
-            if (pat_sig_add("}")) return -1;
-            if (path[0] == 0) pat_root_set(PAT_STRUCT, -1);
-            return id;
-}
 
 /* The match subject's C spelling without its stars (the ADT/struct name the
    pattern layer classifies); `is_ptr` records a trailing `*`. */
@@ -1375,7 +1417,7 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
 impl StmtMatchPatternOps for ct_StmtMatch {
     int pat_begin(int adt, const char *subject_type, int is_ptr)
     {
-        pat_groups_clear(g_pat.grp, g_pat.ngrp);
+        ct_MatchGroupNs::pat_groups_clear(g_pat.grp, g_pat.ngrp);
         free((void *)g_pat.bname);
         free((void *)g_pat.btype);
         free((void *)g_pat.bpath);
@@ -1395,7 +1437,7 @@ impl StmtMatchPatternOps for ct_StmtMatch {
         g_pat.arm_conds = "";
         g_pat.arm_sig = "";
         g_pat.cbase = "";
-        if (pat_groups_alloc(1, &g_pat.grp)) return -1;
+        if (ct_MatchGroupNs::pat_groups_alloc(1, &g_pat.grp)) return -1;
         g_pat.ngrp = 1;
         g_pat.grpcap = 1;
         return 0;
@@ -1486,7 +1528,7 @@ impl StmtMatchPatternOps for ct_StmtMatch {
         if (adt >= 0) result = PAT_K_ADT;
         else if (si >= 0) result = PAT_K_STRUCT;
         else if (ptr) result = PAT_K_PTR;
-        else if (pat_int_base(b)) result = PAT_K_INT;
+        else if (ct_MatchArmNs::pat_int_base(b)) result = PAT_K_INT;
         free(buf);
         return result;
     }
@@ -1519,44 +1561,44 @@ impl StmtMatchPatternOps for ct_StmtMatch {
         struct PatGroup *acc;
         int nbase, nacc, rc;
 
-        if (pat_groups_copy(&base, &nbase, g_pat.grp, g_pat.ngrp)) return -1;
+        if (ct_MatchGroupNs::pat_groups_copy(&base, &nbase, g_pat.grp, g_pat.ngrp)) return -1;
         rc = self->e->slices.match->pat_parse_atom(type, path);
-        if (rc < 0) { pat_groups_clear(base, nbase); return -1; }
+        if (rc < 0) { ct_MatchGroupNs::pat_groups_clear(base, nbase); return -1; }
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("|")))
-            { pat_groups_clear(base, nbase); return rc; }
+            { ct_MatchGroupNs::pat_groups_clear(base, nbase); return rc; }
         acc = (struct PatGroup *)0;
         nacc = 0;
-        if (pat_groups_append(&acc, &nacc, g_pat.grp, g_pat.ngrp)) {
-            pat_groups_clear(base, nbase);
+        if (ct_MatchGroupNs::pat_groups_append(&acc, &nacc, g_pat.grp, g_pat.ngrp)) {
+            ct_MatchGroupNs::pat_groups_clear(base, nbase);
             return -1;
         }
         while (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("|")) {
             self->e->wire.sup->ps_lex_next();
-            pat_groups_clear(g_pat.grp, g_pat.ngrp);
+            ct_MatchGroupNs::pat_groups_clear(g_pat.grp, g_pat.ngrp);
             g_pat.grp = (struct PatGroup *)0;
             g_pat.ngrp = 0;
-            if (pat_groups_copy(&g_pat.grp, &g_pat.ngrp, base, nbase)) {
-                pat_groups_clear(acc, nacc);
-                pat_groups_clear(base, nbase);
+            if (ct_MatchGroupNs::pat_groups_copy(&g_pat.grp, &g_pat.ngrp, base, nbase)) {
+                ct_MatchGroupNs::pat_groups_clear(acc, nacc);
+                ct_MatchGroupNs::pat_groups_clear(base, nbase);
                 return -1;
             }
             rc = self->e->slices.match->pat_parse_atom(type, path);
             if (rc < 0) {
-                pat_groups_clear(acc, nacc);
-                pat_groups_clear(base, nbase);
+                ct_MatchGroupNs::pat_groups_clear(acc, nacc);
+                ct_MatchGroupNs::pat_groups_clear(base, nbase);
                 return -1;
             }
-            if (pat_groups_append(&acc, &nacc, g_pat.grp, g_pat.ngrp)) {
-                pat_groups_clear(acc, nacc);
-                pat_groups_clear(base, nbase);
+            if (ct_MatchGroupNs::pat_groups_append(&acc, &nacc, g_pat.grp, g_pat.ngrp)) {
+                ct_MatchGroupNs::pat_groups_clear(acc, nacc);
+                ct_MatchGroupNs::pat_groups_clear(base, nbase);
                 return -1;
             }
         }
-        pat_groups_clear(g_pat.grp, g_pat.ngrp);
+        ct_MatchGroupNs::pat_groups_clear(g_pat.grp, g_pat.ngrp);
         g_pat.grp = acc;
         g_pat.ngrp = nacc;
         g_pat.grpcap = nacc;
-        pat_groups_clear(base, nbase);
+        ct_MatchGroupNs::pat_groups_clear(base, nbase);
         return rc;
     }
 
@@ -1588,8 +1630,8 @@ impl StmtMatchPatternOps for ct_StmtMatch {
             id = self->e->slices.match->pat_desc(PAT_WILD, "", "", 0);
             if (id < 0) return -1;
             (*self->e->wire.arena->node(id)).b = 1;
-            if (pat_sig_add("*")) return -1;
-            if (path[0] == 0) pat_root_set(PAT_WILD, -1);
+            if (ct_MatchGroupNs::pat_sig_add("*")) return -1;
+            if (path[0] == 0) ct_MatchGroupNs::pat_root_set(PAT_WILD, -1);
             return id;
         }
         if (self->e->wire.stream.peek() == T_NUM
@@ -1610,7 +1652,7 @@ impl StmtMatchPatternOps for ct_StmtMatch {
             is_char = !neg && self->e->wire.stream.peek() == T_STR;
             if (is_char) {
                 char cview[MAX_TEXT];
-                val = pat_char_value(self->e->wire.stream.text_ptr(), self->e->wire.stream.text_len());
+                val = ct_MatchArmNs::pat_char_value(self->e->wire.stream.text_ptr(), self->e->wire.stream.text_len());
                 if (val < 0)
                     return self->e->wire.sup->ps_fail( "expected a one-character pattern literal");
                 if (self->e->wire.stream.tok_copy(cview, (int)sizeof cview) != 0)
@@ -1633,17 +1675,17 @@ impl StmtMatchPatternOps for ct_StmtMatch {
             if (id < 0) return -1;
             (*self->e->wire.arena->node(id)).b = 0;
             snprintf(msgbuf, sizeof msgbuf, "#%ld", val);
-            if (pat_sig_add(msgbuf)) return -1;
+            if (ct_MatchGroupNs::pat_sig_add(msgbuf)) return -1;
             if (path[0] != 0) {
                 /* S8b D3: the path row is a run-scoped text, not a hand-sized
                    malloc + snprintf + free triple. */
-                rc = pat_cond_add(source::ct_scratch_fmt("%s=%ld;", path, val));
+                rc = ct_MatchGroupNs::pat_cond_add(source::ct_scratch_fmt("%s=%ld;", path, val));
                 if (rc) return -1;
             } else {
                 snprintf(msgbuf, sizeof msgbuf, "=%ld;", val);
-                if (g_pat.non_adt && pat_cond_add(msgbuf)) return -1;
+                if (g_pat.non_adt && ct_MatchGroupNs::pat_cond_add(msgbuf)) return -1;
             }
-            if (path[0] == 0) pat_root_set(PAT_LITERAL, -1);
+            if (path[0] == 0) ct_MatchGroupNs::pat_root_set(PAT_LITERAL, -1);
             return id;
         }
         if (self->e->wire.stream.peek() == T_STR && self->e->wire.stream.text_len() > 0
@@ -1711,10 +1753,10 @@ impl StmtMatchPatternOps for ct_StmtMatch {
             self->e->wire.sup->ps_lex_next();
         }
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("."))
-            return ppa_variant(self, type, path, kind, adt, bname,
+            return ct_StmtMatchNs::ppa_variant(self, type, path, kind, adt, bname,
                                source::ct_PosNs::new(line, col));
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{")) {
-            return ppa_struct_pattern(self, type, path, kind, si, bname,
+            return ct_StmtMatchNs::ppa_struct_pattern(self, type, path, kind, si, bname,
                                       source::ct_PosNs::new(line, col));
         }
         /* a binder */
@@ -1728,7 +1770,7 @@ impl StmtMatchPatternOps for ct_StmtMatch {
             const char *bp;
             if (path[0] == 0 && g_pat.is_ptr) bp = "*";
             else bp = path[0] != 0 ? source::ct_InternNs::intern(path) : "";
-            rc = pat_group_bind_add(bname, type, bp);
+            rc = ct_MatchGroupNs::pat_group_bind_add(bname, type, bp);
         }
         if (rc == -2) {
             snprintf(msgbuf, sizeof msgbuf,
@@ -1736,8 +1778,8 @@ impl StmtMatchPatternOps for ct_StmtMatch {
             return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf, ct_PsUtilNs::path());
         }
         if (rc < 0) return self->e->wire.sup->ps_fail( "out of memory");
-        if (pat_sig_add("*")) return -1;
-        if (path[0] == 0) pat_root_set(PAT_BINDER, -1);
+        if (ct_MatchGroupNs::pat_sig_add("*")) return -1;
+        if (path[0] == 0) ct_MatchGroupNs::pat_root_set(PAT_BINDER, -1);
         return id;
     }
 
@@ -1970,7 +2012,7 @@ impl StmtMatch for ct_StmtMatch {
             if (self->e->slices.match->pat_begin(adt, subject, is_ptr) != 0) { free(covered); return -1; }
             if (self->e->slices.match->pat_parse_top() != 0) { free(covered); return -1; }
             for (ngi = 0; ngi < g_pat.ngrp; ngi++)
-                if (pat_group_catch(ngi)) ncatch++;
+                if (ct_MatchArmNs::pat_group_catch(ngi)) ncatch++;
             arm_catch = ncatch > 0;
             arm_wild = (g_pat.ngrp == 1 && g_pat.grp[0].root_form == PAT_WILD);
             if (seen_catch) {
@@ -1997,7 +2039,7 @@ impl StmtMatch for ct_StmtMatch {
             }
             /* Freeze the arm's facts before the guard or body parses a nested
                match: that parser reuses this same scratch. */
-            if (pat_arm_finish(&arm_num) != 0) {
+            if (ct_MatchArmNs::pat_arm_finish(&arm_num) != 0) {
                 self->e->wire.sup->ps_pop_scope();
                 free(covered);
                 return -1;
@@ -2256,7 +2298,7 @@ impl StmtMatchExprOps for ct_StmtMatch {
             if (self->e->slices.match->pat_begin(adt, tname, is_ptr) != 0) return -1;
             if (self->e->slices.match->pat_parse_top() != 0) return -1;
             for (ngi = 0; ngi < g_pat.ngrp; ngi++)
-                if (pat_group_catch(ngi)) ncatch++;
+                if (ct_MatchArmNs::pat_group_catch(ngi)) ncatch++;
             arm_catch = ncatch > 0;
             arm_wild = (g_pat.ngrp == 1 && g_pat.grp[0].root_form == PAT_WILD);
             if (seen_wild) {
@@ -2273,7 +2315,7 @@ impl StmtMatchExprOps for ct_StmtMatch {
             guarded = (self->e->wire.stream.peek() == T_ID && self->e->wire.stream.tok_is("if"));
             if (!guarded) {
                 for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
-                    int v = pat_group_variant(ngi);
+                    int v = ct_MatchArmNs::pat_group_variant(ngi);
                     if (v < 0) continue;
                     if (covered[v]) {
                         snprintf(msg, sizeof msg,
@@ -2290,13 +2332,13 @@ impl StmtMatchExprOps for ct_StmtMatch {
             } else {
                 /* a guarded arm never covers a variant (S5) */
                 for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
-                    int v = pat_group_mention(ngi);
+                    int v = ct_MatchArmNs::pat_group_mention(ngi);
                     if (v >= 0) mention[v] = 1;
                 }
             }
             /* Freeze the arm's facts before the guard or body parses a nested
                match: that parser reuses this same scratch. */
-            if (pat_arm_finish(&variant) != 0) {
+            if (ct_MatchArmNs::pat_arm_finish(&variant) != 0) {
                 self->e->wire.sup->ps_pop_scope();
                 return -1;
             }
