@@ -34,7 +34,7 @@ import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
 # Units already converted, one per red/green pair.
-LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText", "ExprPure", "Mem2Writes", "TypeChk", "ExprAdtCtor", "Stmt", "ExprCallCheck"]
+LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText", "ExprPure", "Mem2Writes", "TypeChk", "ExprAdtCtor", "Stmt", "ExprCallCheck", "ExprSubscript"]
 
 UNIT_PATH = {
     "StmtControl": "grammar/StmtControl.h.ct",
@@ -69,6 +69,22 @@ UNIT_PATH = {
 # unit -> {old free function: (new method, owner, static) | None}
 # None means the helper is inlined away and must not survive as a function.
 UNITS = {
+    "ExprSubscript": {
+        "expr_subscript_host": ("host", "ct_ExprSubscriptNs", True),
+        "ci_param_count": ("ci_param_count", "ct_ExprSubscriptNs", True),
+        "ci_subst_type": ("ci_subst_type", "ct_ExprSubscriptNs", True),
+        "ci_param_type": ("ci_param_type", "ct_ExprSubscriptNs", True),
+        "ci_is_private": ("ci_is_private", "ct_ExprSubscriptNs", True),
+        "ci_collect": ("ci_collect", "ct_ExprSubscriptNs", True),
+        "ci_probe": ("ci_probe", "ct_ExprSubscriptNs", True),
+        "ci_signature_text": ("ci_signature_text", "ct_ExprSubscriptNs", True),
+        "ci_candidates_text": ("ci_candidates_text", "ct_ExprSubscriptNs", True),
+        "ci_emit_failure": ("ci_emit_failure", "ct_ExprSubscriptNs", True),
+        "ckf_is_adt": ("ckf_is_adt", "ct_ExprSubscriptLookupNs", True),
+        "ckf_receiver_ok": ("ckf_receiver_ok", "ct_ExprSubscriptLookupNs", True),
+        "ckf_candidates_text": ("ckf_candidates_text", "ct_ExprSubscriptLookupNs", True),
+        "ckf_builtin_base": ("ckf_builtin_base", "ct_ExprSubscriptLookupNs", True),
+    },
     "ExprCallCheck": {
         "expr_call_check_host": ("host", "ct_ExprCallCheckNs", True),
         "arity_check": ("arity_check", "ct_ExprCallCheckNs", True),
