@@ -298,6 +298,7 @@ struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
 struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
+struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
@@ -730,7 +731,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclWriterOps_unit_in
     if ((!_self->ctx->host->gen.init->__emit_initops_vptr->type_needs_init(_self->ctx->host->gen.init, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text)))     {
         return 0;
     }
-    if (((!(*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text3[0]) && (!ct_semantics_tc_type_has_array_init(_self->ctx->host->env.ty, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text))))     {
+    if (((!(*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text3[0]) && (!ct_semantics_ct_TypeInitRewriteNs_tc_type_has_array_init(_self->ctx->host->env.ty, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text))))     {
         return 0;
     }
     a = (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).a;
@@ -1772,7 +1773,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_u
         }
         n = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
         if ((!(*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text3[0]))         {
-            if ((ct_semantics_tc_type_has_array_init(_self->ctx->host->env.ty, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text) && (_self->ctx->host->gen.init->__emit_initops_vptr->emit_vptr_stmts(_self->ctx->host->gen.init, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text2, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text, 2) != 0)))             {
+            if ((ct_semantics_ct_TypeInitRewriteNs_tc_type_has_array_init(_self->ctx->host->env.ty, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text) && (_self->ctx->host->gen.init->__emit_initops_vptr->emit_vptr_stmts(_self->ctx->host->gen.init, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text2, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text, 2) != 0)))             {
                 return (-1);
             }
             continue;

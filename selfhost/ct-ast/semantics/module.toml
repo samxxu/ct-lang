@@ -6,7 +6,7 @@ types = ["BuildChecks", "DiagApi", "ParseBoundary", "ct_BndCfg", "ct_BndUnit", "
  "ct_TypeInferNode", "ct_TypeInferNodeExtra", "ct_TypeInferQuery", "FldSnap", "Memory", "ct_OwnTable", "ct_LeakState", "OwnDecision", "OwnPlaceKind", "ct_OwnPlanner",
  "ct_OwnRec", "ct_OwnRows", "ct_OwnRowsPush", "ct_OwnSession",
  "ct_OwnBlock", "ct_OwnText", "ct_OwnType", "ct_OwnDecl",
- "ct_OwnRet", "ct_OwnFind", "ct_OwnClass", "ParseEntry", "ct_PeEntry", "CheckEntry", "ct_CheckOpts", "ct_CheckPoint", "StrRetain", "ct_OwnHost", "sb_block_row", "sb_field_row", "sb_live_row", "sb_local_row", "ct_TypeCheckNs", "ct_DiagApiNs", "ct_DiagWarnNs", "ct_CheckEntryNs", "ct_TraitSlotNs"]
+ "ct_OwnRet", "ct_OwnFind", "ct_OwnClass", "ParseEntry", "ct_PeEntry", "CheckEntry", "ct_CheckOpts", "ct_CheckPoint", "StrRetain", "ct_OwnHost", "sb_block_row", "sb_field_row", "sb_live_row", "sb_local_row", "ct_TypeCheckNs", "ct_DiagApiNs", "ct_DiagWarnNs", "ct_CheckEntryNs", "ct_TraitSlotNs", "ct_TypeInitRewriteNs"]
 exports = ["CheckEntry", "OwnPlaceKind", "ct_OwnClass"]
 deps = ["ast", "diag", "grammar", "lex", "program", "source", "symbols"]
 rows = ["ct_OwnHost"]

@@ -280,7 +280,7 @@ impl DeclWriterOps for DeclWriter {
 
         if ((*self->ctx->host->env.arena->node(n)).kind != N_GLOBAL) return 0;
         if (!self->ctx->host->gen.init->type_needs_init((*self->ctx->host->env.arena->node(n)).text)) return 0;
-        if (!(*self->ctx->host->env.arena->node(n)).text3[0] && !semantics::tc_type_has_array_init(self->ctx->host->env.ty, (*self->ctx->host->env.arena->node(n)).text)) return 0;
+        if (!(*self->ctx->host->env.arena->node(n)).text3[0] && !semantics::ct_TypeInitRewriteNs::tc_type_has_array_init(self->ctx->host->env.ty, (*self->ctx->host->env.arena->node(n)).text)) return 0;
         a = (*self->ctx->host->env.arena->node(n)).a;
         if (a >= 0 && (*self->ctx->host->env.arena->node(a)).kind == N_RAW && (*self->ctx->host->env.arena->node(n)).text3[0]
             && self->ctx->host->gen.init->type_has_vptr((*self->ctx->host->env.arena->node(n)).text)
@@ -1088,7 +1088,7 @@ impl DeclSurfaceOps for DeclWriter {
                 n = self->ctx->plan->row_node(r);
                 if (!(*self->ctx->host->env.arena->node(n)).text3[0]) {
                     /* a scalar object whose struct has array fields */
-                    if (semantics::tc_type_has_array_init(self->ctx->host->env.ty, (*self->ctx->host->env.arena->node(n)).text)
+                    if (semantics::ct_TypeInitRewriteNs::tc_type_has_array_init(self->ctx->host->env.ty, (*self->ctx->host->env.arena->node(n)).text)
                         && self->ctx->host->gen.init->emit_vptr_stmts((*self->ctx->host->env.arena->node(n)).text2, (*self->ctx->host->env.arena->node(n)).text, 2) != 0)
                         return -1;
                     continue;

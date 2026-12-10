@@ -32,6 +32,33 @@ import semantics::TypeInfer;
 #define MAX_INIT_TEXT 16384
 
 namespace semantics;
+/* REF-3c O7.8: `tc_needs_init` is self-recursive; the trait declaration is
+   the forward prototype Ct methods otherwise lack (B8). */
+pub trait ct_TypeInitRewriteOps {
+    int tc_needs_init_rec(struct TypeCheck *self_, const char *type);
+}
+
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_TypeInitRewriteNs {
+} use ct_TypeInitRewriteOps;
+
+static struct ct_TypeInitRewriteNs g_ct_TypeInitRewriteNs;
+
+impl ct_TypeInitRewriteNs {
+    pub static struct ct_TypeInitRewriteNs *get()
+    {
+        return &g_ct_TypeInitRewriteNs;
+    }
+
+    /* Public static face of the recursive trait method. */
+    pub static int tc_needs_init(struct TypeCheck *self_, const char *type)
+    {
+        struct ct_TypeInitRewriteNs *ns = ct_TypeInitRewriteNs::get();
+        return ns->tc_needs_init_rec(self_, type);
+    }
+}
+
 /* A unit file is named after its main type. */
 pub struct TypeInitRewrite {
     int unused;
@@ -39,42 +66,17 @@ pub struct TypeInitRewrite {
 
 /* The rewrite entry points; `init_text_reserve` is their private grower. */
 
-pub int tc_type_has_array_init(struct TypeCheck *self, const char *type);
-pub int tc_needs_init(struct TypeCheck *self, const char *type);
-pub int tc_init_item_text(struct TypeCheck *self, const char *stype, const char *item, char *out, int cap);
-pub int tc_rewrite_init_text(struct TypeCheck *self, const char *stype, const char *raw, char **out, int *ocap);
-pub int tc_rewrite_init_names(struct TypeCheck *self, const char *in, char *out, int cap);
-static int init_text_reserve(char **buf, int *cap, int need);
-
-pub int tc_type_has_array_init(struct TypeCheck *self, const char *type)
-    {
-        const char *base;
-        int si, fi;
-        (void)self;
-
-        base = type;
-        if (strncmp(base, "struct ", 7) == 0) base += 7;
-        while (*base == ' ') base++;
-        struct AdtTable *w11_adt_340 = self->sym->adt();
-        si = w11_adt_340->find_struct(base);
-        for (fi = 0; si >= 0 && fi < w11_adt_340->struct_at(si)->nfields; fi++) {
-        struct AdtTable *w11_adt_342 = self->sym->adt();
-            const char *ft = w11_adt_342->struct_field_at(si, fi)->type;
-            if (!w11_adt_342->struct_field_at(si, fi)->dims[0]) continue;
-            if (strchr(ft, '*') != 0) continue;
-            if (tc_needs_init(self, ft)) return 1;
-        }
-        return 0;
-    }
 
 
-pub int tc_needs_init(struct TypeCheck *self, const char *type)
+
+impl ct_TypeInitRewriteOps for ct_TypeInitRewriteNs {
+int tc_needs_init_rec(struct TypeCheck *self_, const char *type)
     {
         const char *base;
         const char *tb;
         size_t tl;
         int si, fi;
-        (void)self;
+        (void)self_;
 
         base = type;
         if (strncmp(base, "struct ", 7) == 0) base += 7;
@@ -84,21 +86,45 @@ pub int tc_needs_init(struct TypeCheck *self, const char *type)
         tb = source::ct_InternNs::intern_len(base, (int)tl);
         if (!tb) return 0;
         if (strchr(tb, '*') != 0) return 0;
-        struct AdtTable *w11_adt_344 = self->sym->adt();
+        struct AdtTable *w11_adt_344 = self_->sym->adt();
         si = w11_adt_344->find_struct(tb);
         if (si < 0) return 0;
         if (w11_adt_344->struct_at(si)->nuse > 0) return 1;
         for (fi = 0; fi < w11_adt_344->struct_at(si)->nfields; fi++) {
-        struct AdtTable *w11_adt_347 = self->sym->adt();
+        struct AdtTable *w11_adt_347 = self_->sym->adt();
             const char *ft = w11_adt_347->struct_field_at(si, fi)->type;
             if (strchr(ft, '*') != 0) continue;
-            if (tc_needs_init(self, ft)) return 1;
+            if (self->tc_needs_init_rec(self_, ft)) return 1;
         }
         return 0;
     }
+}
+impl ct_TypeInitRewriteNs {
+pub static int tc_type_has_array_init(struct TypeCheck *self_, const char *type)
+    {
+        const char *base;
+        int si, fi;
+        (void)self_;
+
+        base = type;
+        if (strncmp(base, "struct ", 7) == 0) base += 7;
+        while (*base == ' ') base++;
+        struct AdtTable *w11_adt_340 = self_->sym->adt();
+        si = w11_adt_340->find_struct(base);
+        for (fi = 0; si >= 0 && fi < w11_adt_340->struct_at(si)->nfields; fi++) {
+        struct AdtTable *w11_adt_342 = self_->sym->adt();
+            const char *ft = w11_adt_342->struct_field_at(si, fi)->type;
+            if (!w11_adt_342->struct_field_at(si, fi)->dims[0]) continue;
+            if (strchr(ft, '*') != 0) continue;
+            if (ct_TypeInitRewriteNs::tc_needs_init(self_, ft)) return 1;
+        }
+        return 0;
+    }
+}
 
 
-pub int tc_init_item_text(struct TypeCheck *self, const char *stype, const char *item, char *out, int cap)
+impl ct_TypeInitRewriteNs {
+pub static int tc_init_item_text(struct TypeCheck *self_, const char *stype, const char *item, char *out, int cap)
     {
         const char *p, *rhs, *base, *idstart;
         const char *fname, *ftype, *sname, *tname, *vname, *vtype;
@@ -135,7 +161,7 @@ pub int tc_init_item_text(struct TypeCheck *self, const char *stype, const char 
         /* the field must be an interface (value or pointer) of a known struct */
         if (ok && strncmp(base, "struct ", 7) == 0) base += 7;
         while (ok && *base == ' ') base++;
-        struct AdtTable *w11_adt_348 = self->sym->adt();
+        struct AdtTable *w11_adt_348 = self_->sym->adt();
         si = ok ? w11_adt_348->find_struct(base) : -1;
         if (si < 0) ok = 0;
         fi = -1;
@@ -144,9 +170,9 @@ pub int tc_init_item_text(struct TypeCheck *self, const char *stype, const char 
         if (ok && (fi < 0 || w11_adt_348->struct_field_at(si, fi)->dims[0])) ok = 0;
         is_ptr = 0;
         if (ok) {
-        struct AdtTable *w11_adt_351 = self->sym->adt();
+        struct AdtTable *w11_adt_351 = self_->sym->adt();
             ftype = w11_adt_351->struct_field_at(si, fi)->type;
-            if (!ct_TypeInferIface::tc_iface_ref_type_text(self, ftype, &tname, &is_ptr)) ok = 0;
+            if (!ct_TypeInferIface::tc_iface_ref_type_text(self_, ftype, &tname, &is_ptr)) ok = 0;
         }
 
         /* the operand must be a bare variable, optionally addressed */
@@ -175,12 +201,12 @@ pub int tc_init_item_text(struct TypeCheck *self, const char *stype, const char 
         /* ... of a struct that implements the trait, with matching indirection */
         vptr = 0;
         if (ok) {
-            self->sym->scope()->errmsg = "";
-            struct ParseCtx *w11_ctx_408 = self->sym->ctx();
+            self_->sym->scope()->errmsg = "";
+            struct ParseCtx *w11_ctx_408 = self_->sym->ctx();
             vtype = w11_ctx_408->var_type_text(vname);
             if (!vtype) ok = 0;
         }
-        if (ok && !ct_TypeInferIface::tc_concrete_struct_text(self, vtype, &sname, &vptr)) ok = 0;
+        if (ok && !ct_TypeInferIface::tc_concrete_struct_text(self_, vtype, &sname, &vptr)) ok = 0;
         if (ok && srcptr && vptr) ok = 0;     /* `&p` on a struct pointer is not an interface-box source */
         found = 0;
         si = ok ? w11_adt_348->find_struct(sname) : -1;
@@ -198,170 +224,13 @@ pub int tc_init_item_text(struct TypeCheck *self, const char *stype, const char 
                      (srcptr || !vptr) ? "&" : "", vname, sname, tname) >= cap) return -1;
         return 0;
     }
+}
 
 
-pub int tc_rewrite_init_text(struct TypeCheck *self, const char *stype, const char *raw, char **out, int *ocap)
-    {
-        int len, i, depth, in_str, start, seg, need, cap, fixedcap, namedcap, had;
-        char *buf, *item, *fixed, *named;
-        (void)self;
-
-        *out = (char *)0;
-        *ocap = 0;
-        buf = (char *)0;
-        cap = 0;
-        len = (int)strlen(raw);
-        if (len < 2 || raw[len - 1] != '}') {
-            need = len + 1;
-            if (need > CAP_LIMIT)
-                return ct_TypeCheckNs::tc_fail(self, "initializer text exceeds 65536 bytes");
-            if (init_text_reserve(&buf, &cap, need) != 0)
-                return ct_TypeCheckNs::tc_fail(self, "out of memory");
-            snprintf(buf, (size_t)cap, "%s", raw);
-            *out = buf;
-            *ocap = cap;
-            return 0;
-        }
-        /* S1a-0 C1: one item may exceed the old MAX_INIT_ITEM (4096); the
-           scratch only has to hold this line's captured text, so it is sized
-           from `len` and freed before returning. S1a-0 C2c: the rewritten
-           single item's own buffer is sized the same way (a boxing rewrite
-           adds at most a few hundred bytes of fixed text). */
-        item = (char *)malloc((size_t)len + 1);
-        if (!item) return ct_TypeCheckNs::tc_fail(self, "out of memory");
-        /* S1a-0 C2p-11: a boxing rewrite names the value struct's C tag and its
-           vtable, so with pooled 2000-byte names the result is longer than the
-           captured item by more than a fixed thousand bytes. Size the per-item
-           row at the formal text bound instead of `len + 1024`. */
-        fixedcap = CAP_LIMIT;
-        fixed = (char *)malloc((size_t)fixedcap);
-        if (!fixed) {
-            free(item);
-            return ct_TypeCheckNs::tc_fail(self, "out of memory");
-        }
-        if (init_text_reserve(&buf, &cap, 3) != 0) {
-            free(item);
-            free(fixed);
-            return ct_TypeCheckNs::tc_fail(self, "out of memory");
-        }
-        buf[0] = '{';
-        buf[1] = 0;
-        start = 1;
-        depth = 0;
-        in_str = 0;
-        for (i = 1; i < len - 1; i++) {
-            char c = raw[i];
-            if (in_str) {
-                if (c == '\\' && raw[i + 1]) i++;
-                else if (c == '"') in_str = 0;
-                continue;
-            }
-            if (c == '"') { in_str = 1; continue; }
-            if (c == '{' || c == '[' || c == '(') depth++;
-            else if (c == '}' || c == ']' || c == ')') depth--;
-            else if (c == ',' && depth == 0) {
-                seg = i - start;
-                memcpy(item, raw + start, (size_t)seg);
-                item[seg] = 0;
-                if (tc_init_item_text(self, stype, item, fixed, fixedcap) != 0) {
-                    free(item);
-                    free(fixed);
-                    free(buf);
-                    return ct_TypeCheckNs::tc_fail(self, "initializer text exceeds 65536 bytes");
-                }
-                need = (int)strlen(buf) + (int)strlen(fixed) + 3;
-                if (need > CAP_LIMIT) {
-                    free(item);
-                    free(fixed);
-                    free(buf);
-                    return ct_TypeCheckNs::tc_fail(self, "initializer text exceeds 65536 bytes");
-                }
-                if (init_text_reserve(&buf, &cap, need) != 0) {
-                    free(item);
-                    free(fixed);
-                    free(buf);
-                    return ct_TypeCheckNs::tc_fail(self, "out of memory");
-                }
-                strcat(buf, fixed);
-                strcat(buf, ",");
-                start = i + 1;
-            }
-        }
-        seg = len - 1 - start;
-        if (seg < 0) seg = 0;
-        memcpy(item, raw + start, (size_t)seg);
-        item[seg] = 0;
-        if (tc_init_item_text(self, stype, item, fixed, fixedcap) != 0) {
-            free(item);
-            free(fixed);
-            free(buf);
-            return ct_TypeCheckNs::tc_fail(self, "initializer text exceeds 65536 bytes");
-        }
-        need = (int)strlen(buf) + (int)strlen(fixed) + 3;
-        if (need > CAP_LIMIT) {
-            free(item);
-            free(fixed);
-            free(buf);
-            return ct_TypeCheckNs::tc_fail(self, "initializer text exceeds 65536 bytes");
-        }
-        if (init_text_reserve(&buf, &cap, need) != 0) {
-            free(item);
-            free(fixed);
-            free(buf);
-            return ct_TypeCheckNs::tc_fail(self, "out of memory");
-        }
-        strcat(buf, fixed);
-        strcat(buf, "}");
-        /* The captured text still spells a namespaced global the way the source
-           did, while its declaration is emitted under the mangled name (SH-52).
-           Substituting here keeps the initialiser and the declaration in step.
-           The name rewrite can lengthen a name, so its scratch is the formal
-           bound; a real semantic failure has already set errmsg and must not be
-           overwritten with a resource message. */
-        namedcap = CAP_LIMIT;
-        named = (char *)malloc((size_t)namedcap);
-        if (!named) {
-            free(item);
-            free(fixed);
-            free(buf);
-            return ct_TypeCheckNs::tc_fail(self, "out of memory");
-        }
-        self->errmsg = "";
-        if (tc_rewrite_init_names(self, buf, named, namedcap) != 0) {
-            had = self->errmsg[0] != 0;
-            free(item);
-            free(fixed);
-            free(named);
-            free(buf);
-            if (had) return -1;
-            return ct_TypeCheckNs::tc_fail(self, "initializer text exceeds 65536 bytes");
-        }
-        need = (int)strlen(named) + 1;
-        if (need > CAP_LIMIT) {
-            free(item);
-            free(fixed);
-            free(named);
-            free(buf);
-            return ct_TypeCheckNs::tc_fail(self, "initializer text exceeds 65536 bytes");
-        }
-        if (init_text_reserve(&buf, &cap, need) != 0) {
-            free(item);
-            free(fixed);
-            free(named);
-            free(buf);
-            return ct_TypeCheckNs::tc_fail(self, "out of memory");
-        }
-        snprintf(buf, (size_t)cap, "%s", named);
-        free(item);
-        free(fixed);
-        free(named);
-        *out = buf;
-        *ocap = cap;
-        return 0;
-    }
 
 
-pub int tc_rewrite_init_names(struct TypeCheck *self, const char *in, char *out, int cap)
+impl ct_TypeInitRewriteNs {
+pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, char *out, int cap)
     {
         const char *id;
         const char *last;
@@ -369,7 +238,7 @@ pub int tc_rewrite_init_names(struct TypeCheck *self, const char *in, char *out,
         const char *msg;
         int i, i0, n, w, vi, fi, fn_hits, fn_bad;
         char c;
-        (void)self;
+        (void)self_;
 
         i = 0;
         w = 0;
@@ -421,7 +290,7 @@ pub int tc_rewrite_init_names(struct TypeCheck *self, const char *in, char *out,
                 i++;
             n = i - i0;
             id = source::ct_InternNs::intern_len(in + i0, n);
-            if (!id) return ct_TypeCheckNs::tc_fail(self, "out of memory");
+            if (!id) return ct_TypeCheckNs::tc_fail(self_, "out of memory");
             /* a member name and a struct / enum / union tag are not variables */
             if (last[0] == '.' || last[0] == '>' || strcmp(last, "struct") == 0
                 || strcmp(last, "enum") == 0 || strcmp(last, "union") == 0) {
@@ -431,9 +300,9 @@ pub int tc_rewrite_init_names(struct TypeCheck *self, const char *in, char *out,
                 last = id;
                 continue;
             }
-            struct ParseCtx *w11_ctx_409 = self->sym->ctx();
+            struct ParseCtx *w11_ctx_409 = self_->sym->ctx();
             vi = w11_ctx_409->find_var(id);
-            struct Scope *w11_scope_410 = self->sym->scope();
+            struct Scope *w11_scope_410 = self_->sym->scope();
             /* M4: a bare name two imports spell differently has no single C
                spelling, so emitting it verbatim only moves the failure to `cc`.
                Diagnose it here instead. */
@@ -441,10 +310,10 @@ pub int tc_rewrite_init_names(struct TypeCheck *self, const char *in, char *out,
                 msg = source::ct_scratch_fmt(
                     "global '%s' is declared by more than one import and"
                     " cannot be named in a static initializer", id);
-                return ct_TypeCheckNs::tc_fail(self, msg);
+                return ct_TypeCheckNs::tc_fail(self_, msg);
             }
             if (vi >= 0 && strcmp(w11_scope_410->var_at(vi)->cname, id) != 0) {
-            struct Scope *w11_scope_412 = self->sym->scope();
+            struct Scope *w11_scope_412 = self_->sym->scope();
                 snprintf(out + w, (size_t)(cap - w), "%s", w11_scope_412->var_at(vi)->cname);
                 w += (int)strlen(w11_scope_412->var_at(vi)->cname);
                 last = id;
@@ -456,8 +325,8 @@ pub int tc_rewrite_init_names(struct TypeCheck *self, const char *in, char *out,
             fn_hits = 0;
             fn_bad = 0;
             fn_cn = "";
-            for (fi = 0; fi < self->sym->fns()->nfunc; fi++) {
-            struct FnRegistry *w11_fns_116 = self->sym->fns();
+            for (fi = 0; fi < self_->sym->fns()->nfunc; fi++) {
+            struct FnRegistry *w11_fns_116 = self_->sym->fns();
                 if (strcmp(w11_fns_116->fn_at(fi)->name, id) != 0) continue;
                 if (fn_hits == 0)
                     fn_cn = w11_fns_116->fn_at(fi)->cname;
@@ -469,7 +338,7 @@ pub int tc_rewrite_init_names(struct TypeCheck *self, const char *in, char *out,
                 msg = source::ct_scratch_fmt(
                     "function '%s' is declared by more than one namespace and"
                     " cannot be named in a static initializer", id);
-                return ct_TypeCheckNs::tc_fail(self, msg);
+                return ct_TypeCheckNs::tc_fail(self_, msg);
             }
             if (fn_hits > 0 && strcmp(fn_cn, id) != 0) {
                 snprintf(out + w, (size_t)(cap - w), "%s", fn_cn);
@@ -485,9 +354,11 @@ pub int tc_rewrite_init_names(struct TypeCheck *self, const char *in, char *out,
         out[w] = 0;
         return 0;
     }
+}
 
 
 
+impl ct_TypeInitRewriteNs {
 static int init_text_reserve(char **buf, int *cap, int need)
 {
     int ncap;
@@ -503,6 +374,168 @@ static int init_text_reserve(char **buf, int *cap, int need)
     *buf = grown;
     *cap = ncap;
     return 0;
+}
+}
+impl ct_TypeInitRewriteNs {
+pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, const char *raw, char **out, int *ocap)
+    {
+        int len, i, depth, in_str, start, seg, need, cap, fixedcap, namedcap, had;
+        char *buf, *item, *fixed, *named;
+        (void)self_;
+
+        *out = (char *)0;
+        *ocap = 0;
+        buf = (char *)0;
+        cap = 0;
+        len = (int)strlen(raw);
+        if (len < 2 || raw[len - 1] != '}') {
+            need = len + 1;
+            if (need > CAP_LIMIT)
+                return ct_TypeCheckNs::tc_fail(self_, "initializer text exceeds 65536 bytes");
+            if (ct_TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0)
+                return ct_TypeCheckNs::tc_fail(self_, "out of memory");
+            snprintf(buf, (size_t)cap, "%s", raw);
+            *out = buf;
+            *ocap = cap;
+            return 0;
+        }
+        /* S1a-0 C1: one item may exceed the old MAX_INIT_ITEM (4096); the
+           scratch only has to hold this line's captured text, so it is sized
+           from `len` and freed before returning. S1a-0 C2c: the rewritten
+           single item's own buffer is sized the same way (a boxing rewrite
+           adds at most a few hundred bytes of fixed text). */
+        item = (char *)malloc((size_t)len + 1);
+        if (!item) return ct_TypeCheckNs::tc_fail(self_, "out of memory");
+        /* S1a-0 C2p-11: a boxing rewrite names the value struct's C tag and its
+           vtable, so with pooled 2000-byte names the result is longer than the
+           captured item by more than a fixed thousand bytes. Size the per-item
+           row at the formal text bound instead of `len + 1024`. */
+        fixedcap = CAP_LIMIT;
+        fixed = (char *)malloc((size_t)fixedcap);
+        if (!fixed) {
+            free(item);
+            return ct_TypeCheckNs::tc_fail(self_, "out of memory");
+        }
+        if (ct_TypeInitRewriteNs::init_text_reserve(&buf, &cap, 3) != 0) {
+            free(item);
+            free(fixed);
+            return ct_TypeCheckNs::tc_fail(self_, "out of memory");
+        }
+        buf[0] = '{';
+        buf[1] = 0;
+        start = 1;
+        depth = 0;
+        in_str = 0;
+        for (i = 1; i < len - 1; i++) {
+            char c = raw[i];
+            if (in_str) {
+                if (c == '\\' && raw[i + 1]) i++;
+                else if (c == '"') in_str = 0;
+                continue;
+            }
+            if (c == '"') { in_str = 1; continue; }
+            if (c == '{' || c == '[' || c == '(') depth++;
+            else if (c == '}' || c == ']' || c == ')') depth--;
+            else if (c == ',' && depth == 0) {
+                seg = i - start;
+                memcpy(item, raw + start, (size_t)seg);
+                item[seg] = 0;
+                if (ct_TypeInitRewriteNs::tc_init_item_text(self_, stype, item, fixed, fixedcap) != 0) {
+                    free(item);
+                    free(fixed);
+                    free(buf);
+                    return ct_TypeCheckNs::tc_fail(self_, "initializer text exceeds 65536 bytes");
+                }
+                need = (int)strlen(buf) + (int)strlen(fixed) + 3;
+                if (need > CAP_LIMIT) {
+                    free(item);
+                    free(fixed);
+                    free(buf);
+                    return ct_TypeCheckNs::tc_fail(self_, "initializer text exceeds 65536 bytes");
+                }
+                if (ct_TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0) {
+                    free(item);
+                    free(fixed);
+                    free(buf);
+                    return ct_TypeCheckNs::tc_fail(self_, "out of memory");
+                }
+                strcat(buf, fixed);
+                strcat(buf, ",");
+                start = i + 1;
+            }
+        }
+        seg = len - 1 - start;
+        if (seg < 0) seg = 0;
+        memcpy(item, raw + start, (size_t)seg);
+        item[seg] = 0;
+        if (ct_TypeInitRewriteNs::tc_init_item_text(self_, stype, item, fixed, fixedcap) != 0) {
+            free(item);
+            free(fixed);
+            free(buf);
+            return ct_TypeCheckNs::tc_fail(self_, "initializer text exceeds 65536 bytes");
+        }
+        need = (int)strlen(buf) + (int)strlen(fixed) + 3;
+        if (need > CAP_LIMIT) {
+            free(item);
+            free(fixed);
+            free(buf);
+            return ct_TypeCheckNs::tc_fail(self_, "initializer text exceeds 65536 bytes");
+        }
+        if (ct_TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0) {
+            free(item);
+            free(fixed);
+            free(buf);
+            return ct_TypeCheckNs::tc_fail(self_, "out of memory");
+        }
+        strcat(buf, fixed);
+        strcat(buf, "}");
+        /* The captured text still spells a namespaced global the way the source
+           did, while its declaration is emitted under the mangled name (SH-52).
+           Substituting here keeps the initialiser and the declaration in step.
+           The name rewrite can lengthen a name, so its scratch is the formal
+           bound; a real semantic failure has already set errmsg and must not be
+           overwritten with a resource message. */
+        namedcap = CAP_LIMIT;
+        named = (char *)malloc((size_t)namedcap);
+        if (!named) {
+            free(item);
+            free(fixed);
+            free(buf);
+            return ct_TypeCheckNs::tc_fail(self_, "out of memory");
+        }
+        self_->errmsg = "";
+        if (ct_TypeInitRewriteNs::tc_rewrite_init_names(self_, buf, named, namedcap) != 0) {
+            had = self_->errmsg[0] != 0;
+            free(item);
+            free(fixed);
+            free(named);
+            free(buf);
+            if (had) return -1;
+            return ct_TypeCheckNs::tc_fail(self_, "initializer text exceeds 65536 bytes");
+        }
+        need = (int)strlen(named) + 1;
+        if (need > CAP_LIMIT) {
+            free(item);
+            free(fixed);
+            free(named);
+            free(buf);
+            return ct_TypeCheckNs::tc_fail(self_, "initializer text exceeds 65536 bytes");
+        }
+        if (ct_TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0) {
+            free(item);
+            free(fixed);
+            free(named);
+            free(buf);
+            return ct_TypeCheckNs::tc_fail(self_, "out of memory");
+        }
+        snprintf(buf, (size_t)cap, "%s", named);
+        free(item);
+        free(fixed);
+        free(named);
+        *out = buf;
+        *ocap = cap;
+        return 0;
+    }
 }
 
 

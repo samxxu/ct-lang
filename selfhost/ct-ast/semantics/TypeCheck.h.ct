@@ -55,11 +55,6 @@ pub struct TypeCheck {
    entry points moved to the `ct_TypeInfer*` companions in REF-3c O7.2, so
    this block no longer declares them (a declaration without a definition
    would dangle). This block declares, it does not implement. */
-pub int  tc_type_has_array_init(const char *type);
-pub int  tc_needs_init(const char *type);
-pub int  tc_init_item_text(const char *stype, const char *item, char *out, int cap);
-pub int  tc_rewrite_init_text(const char *stype, const char *raw, char **out, int *ocap);
-pub int  tc_rewrite_init_names(const char *in, char *out, int cap);
 
 
 /* SH-126 B2: the demoted methods are plain functions; the prototypes above

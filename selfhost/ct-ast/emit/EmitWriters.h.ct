@@ -5954,7 +5954,7 @@ impl EmitStmtDeclOps for ct_EmitStmtDecl {
         if (!(*ct_host->env.arena->node(n)).text3[0] && ct_host->gen.init->type_needs_init(tp)
             && ((*ct_host->env.arena->node(n)).a < 0
                 || (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_RAW)
-            && semantics::tc_type_has_array_init(ct_host->env.ty, tp)) {
+            && semantics::ct_TypeInitRewriteNs::tc_type_has_array_init(ct_host->env.ty, tp)) {
             /* a struct-typed array field cannot be reached by a designator,
                so its elements get their vptrs on the lines after */
             const char *base = tp;

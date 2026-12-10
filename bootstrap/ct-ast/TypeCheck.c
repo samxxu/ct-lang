@@ -255,6 +255,7 @@ struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
 struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
+struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
@@ -531,23 +532,18 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-int ct_semantics_tc_type_has_array_init(struct semantics_TypeCheck *, const char *);
-int ct_semantics_tc_needs_init(struct semantics_TypeCheck *, const char *);
-int ct_semantics_tc_init_item_text(struct semantics_TypeCheck *, const char *, const char *, char *, int);
-int ct_semantics_tc_rewrite_init_text(struct semantics_TypeCheck *, const char *, const char *, char * *, int *);
-int ct_semantics_tc_rewrite_init_names(struct semantics_TypeCheck *, const char *, char *, int);
 const char * ct_semantics_ct_TypeCheckNs_type_key_text(const char * in);
 int ct_semantics_ct_TypeCheckNs_tc_fail(struct semantics_TypeCheck * self_, const char * msg);
 int ct_semantics_ct_TypeCheckNs_tc_new_node(struct semantics_TypeCheck * self_, int kind);
 const char * ct_semantics_ct_TypeCheckNs_tc_last_error(struct semantics_TypeCheck * self_);
 struct semantics_TypeCheck * ct_semantics_ct_TypeCheckNs_type_get();
 static struct semantics_TypeCheck semantics_g_type;
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:68 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:63 */
 const char * ct_semantics_ct_TypeCheckNs_type_key_text(const char * in) {
     return ct_symbols_ct_TypeInstNs_type_key_low(in);
 }
 
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:77 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:72 */
 int ct_semantics_ct_TypeCheckNs_tc_fail(struct semantics_TypeCheck * self_, const char * msg) {
     (void)(self_);
     if (((!self_->errmsg) || (!self_->errmsg[0])))     {
@@ -556,7 +552,7 @@ int ct_semantics_ct_TypeCheckNs_tc_fail(struct semantics_TypeCheck * self_, cons
     return (-1);
 }
 
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:87 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:82 */
 int ct_semantics_ct_TypeCheckNs_tc_new_node(struct semantics_TypeCheck * self_, int kind) {
     int n = ct_ast_Arena_make_node(self_->arena, kind, ct_lex_TokenStream_line(&self_->stream));
     if (n < 0)     {
@@ -565,13 +561,13 @@ int ct_semantics_ct_TypeCheckNs_tc_new_node(struct semantics_TypeCheck * self_, 
     return n;
 }
 
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:97 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:92 */
 const char * ct_semantics_ct_TypeCheckNs_tc_last_error(struct semantics_TypeCheck * self_) {
     (void)(self_);
     return (self_->errmsg ? self_->errmsg : "");
 }
 
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:108 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:103 */
 struct semantics_TypeCheck * ct_semantics_ct_TypeCheckNs_type_get() {
     return (&semantics_g_type);
 }

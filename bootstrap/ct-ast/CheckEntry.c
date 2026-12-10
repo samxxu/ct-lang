@@ -255,6 +255,7 @@ struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
 struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
+struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
@@ -606,7 +607,7 @@ int ct_semantics_ct_CheckEntryNs_ct_check_entry_type_has_array_init(const char *
     if (semantics_g_ce_ty == 0)     {
         return 0;
     }
-    return ct_semantics_tc_type_has_array_init(semantics_g_ce_ty, type);
+    return ct_semantics_ct_TypeInitRewriteNs_tc_type_has_array_init(semantics_g_ce_ty, type);
 }
 
 /* selfhost/ct-ast/semantics/CheckEntry.h.ct:150 */

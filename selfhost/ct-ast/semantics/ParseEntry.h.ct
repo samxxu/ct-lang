@@ -300,7 +300,7 @@ static const char *sem_inst_method_ret_text(void *env, const char *ibase, const 
 /* ct-free: callback -- ct_PsTyExtra.rewrite_init_text C callback */
 static int sem_rewrite_init_text(void *env, const char *stype, const char *raw, char **out, int *ocap)
 {
-    return tc_rewrite_init_text((struct TypeCheck *)env, stype, raw, out, ocap);
+    return ct_TypeInitRewriteNs::tc_rewrite_init_text((struct TypeCheck *)env, stype, raw, out, ocap);
 }
 
 /* ct-free: callback -- ct_PsTyExtra.overload_count C callback */

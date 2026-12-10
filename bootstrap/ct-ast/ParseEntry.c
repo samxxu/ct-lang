@@ -255,6 +255,7 @@ struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
 struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
+struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
@@ -823,7 +824,7 @@ static __attribute__((unused)) const char * ct_sem_inst_method_ret_text(void * e
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:301 */
 static __attribute__((unused)) int ct_sem_rewrite_init_text(void * env, const char * stype, const char * raw, char * * out, int * ocap) {
-    return ct_semantics_tc_rewrite_init_text((struct semantics_TypeCheck *)(env), stype, raw, out, ocap);
+    return ct_semantics_ct_TypeInitRewriteNs_tc_rewrite_init_text((struct semantics_TypeCheck *)(env), stype, raw, out, ocap);
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:307 */
 static __attribute__((unused)) int ct_sem_overload_count(void * env, int impl_node, const char * name) {

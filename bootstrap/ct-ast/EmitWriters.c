@@ -382,6 +382,7 @@ struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
 struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
+struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
@@ -6446,7 +6447,7 @@ static int ct_emit_ct_EmitStmtDecl_emit_EmitStmtDeclOps_em_node_decl(void *self,
         fputs("}\n", ct_host->env.out);
         return 0;
     }
-    if (((((!(*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0]) && ct_host->gen.init->__emit_initops_vptr->type_needs_init(ct_host->gen.init, tp)) && (((*ct_ast_Arena_node(ct_host->env.arena, n)).a < 0) || ((*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).kind == N_RAW))) && ct_semantics_tc_type_has_array_init(ct_host->env.ty, tp)))     {
+    if (((((!(*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0]) && ct_host->gen.init->__emit_initops_vptr->type_needs_init(ct_host->gen.init, tp)) && (((*ct_ast_Arena_node(ct_host->env.arena, n)).a < 0) || ((*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).kind == N_RAW))) && ct_semantics_ct_TypeInitRewriteNs_tc_type_has_array_init(ct_host->env.ty, tp)))     {
         const char * base = tp;
         int si;
         if (strncmp(base, "struct ", 7) == 0)         {

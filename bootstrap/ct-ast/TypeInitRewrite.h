@@ -263,6 +263,7 @@ struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
 struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
+struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
@@ -538,8 +539,27 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct semantics_ct_TypeInitRewriteOps_vtbl {
+    int (*tc_needs_init_rec)(void *, struct semantics_TypeCheck *, const char *);
+};
+struct semantics_ct_TypeInitRewriteOps_iface {
+    void *self;
+    const struct semantics_ct_TypeInitRewriteOps_vtbl *vt;
+};
+
+extern const struct semantics_ct_TypeInitRewriteOps_vtbl ct_semantics_ct_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_vtable;
+
+struct semantics_ct_TypeInitRewriteNs {
+    const struct semantics_ct_TypeInitRewriteOps_vtbl *__semantics_ct_typeinitrewriteops_vptr;
+};
 struct semantics_TypeInitRewrite {
     int unused;
 };
+struct semantics_ct_TypeInitRewriteNs * ct_semantics_ct_TypeInitRewriteNs_get();
+int ct_semantics_ct_TypeInitRewriteNs_tc_needs_init(struct semantics_TypeCheck * self_, const char * type);
+int ct_semantics_ct_TypeInitRewriteNs_tc_type_has_array_init(struct semantics_TypeCheck * self_, const char * type);
+int ct_semantics_ct_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck * self_, const char * stype, const char * item, char * out, int cap);
+int ct_semantics_ct_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCheck * self_, const char * in, char * out, int cap);
+int ct_semantics_ct_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeCheck * self_, const char * stype, const char * raw, char * * out, int * ocap);
 
 #endif

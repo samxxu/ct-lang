@@ -142,7 +142,7 @@ impl ct_CheckEntryNs {
 pub static int ct_check_entry_type_has_array_init(const char *type)
 {
     if (g_ce_ty == 0) return 0;
-    return tc_type_has_array_init(g_ce_ty, type);
+    return ct_TypeInitRewriteNs::tc_type_has_array_init(g_ce_ty, type);
 }
 }
 
