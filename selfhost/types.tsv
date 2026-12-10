@@ -358,6 +358,8 @@ emit	EmitAlloc	row
 emit	EmitBuf	row
 emit	EmitClosure	row
 emit	DeclWriter	row
+emit	ct_EntryText	host
+emit	ct_EntryMap	host
 emit	EntryWriter	value
 emit	EmitEnv	row
 emit	EmitFail	row

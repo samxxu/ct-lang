@@ -52,7 +52,6 @@ UNITS = {
         "ee_map_row_live": ("map_row_live", "ct_EntryMap", True),
         "ct_shell_inc": ("shell_inc", "ct_EntryMap", True),
         "ct_map_plan_add": ("map_plan_add", "ct_EntryMap", True),
-        "ee_lir_body": ("lir_body", "ct_EntryMap", True),
     },
     "EmitterQuery": {
         "sb_life_needs_handle_guard": ("needs_handle_guard", "ct_EmitQueryNs", True),
@@ -102,6 +101,11 @@ UNITS = {
         "ct_init_bind": ("bind", "ct_InitNs", True),
     },
 }
+# Free functions that legitimately stay free (a C function pointer / entry).
+ALLOWED_FREE = {
+    "EntryWriter": {"ee_lir_body": "callback"},
+}
+
 UNIT_PATH = {
     "EmitterCore": "emit/EmitterCore.h.ct",
     "Init": "emit/Init.h.ct",
@@ -138,7 +142,6 @@ PREEXISTING = {
         "ee_map_row_live": ("map_row_live", "ct_EntryMap", True),
         "ct_shell_inc": ("shell_inc", "ct_EntryMap", True),
         "ct_map_plan_add": ("map_plan_add", "ct_EntryMap", True),
-        "ee_lir_body": ("lir_body", "ct_EntryMap", True),
     },
     "EmitterQuery": {
         "sb_life_needs_handle_guard": ("needs_handle_guard", "ct_EmitQueryNs", True),
@@ -198,7 +201,6 @@ PREEXISTING = {
         "ee_map_row_live": ("map_row_live", "ct_EntryMap", True),
         "ct_shell_inc": ("shell_inc", "ct_EntryMap", True),
         "ct_map_plan_add": ("map_plan_add", "ct_EntryMap", True),
-        "ee_lir_body": ("lir_body", "ct_EntryMap", True),
     },
     "EmitterQuery": {
         "sb_life_needs_handle_guard": ("needs_handle_guard", "ct_EmitQueryNs", True),
@@ -250,7 +252,6 @@ PREEXISTING = {
         "ee_map_row_live": ("map_row_live", "ct_EntryMap", True),
         "ct_shell_inc": ("shell_inc", "ct_EntryMap", True),
         "ct_map_plan_add": ("map_plan_add", "ct_EntryMap", True),
-        "ee_lir_body": ("lir_body", "ct_EntryMap", True),
     },
     "EmitterQuery": {
         "sb_life_needs_handle_guard": ("needs_handle_guard", "ct_EmitQueryNs", True),
@@ -293,7 +294,6 @@ PREEXISTING = {
         "ee_map_row_live": ("map_row_live", "ct_EntryMap", True),
         "ct_shell_inc": ("shell_inc", "ct_EntryMap", True),
         "ct_map_plan_add": ("map_plan_add", "ct_EntryMap", True),
-        "ee_lir_body": ("lir_body", "ct_EntryMap", True),
     },
     "EmitterQuery": {
         "sb_life_needs_handle_guard": ("needs_handle_guard", "ct_EmitQueryNs", True),
@@ -325,7 +325,6 @@ PREEXISTING = {
         "ee_map_row_live": ("map_row_live", "ct_EntryMap", True),
         "ct_shell_inc": ("shell_inc", "ct_EntryMap", True),
         "ct_map_plan_add": ("map_plan_add", "ct_EntryMap", True),
-        "ee_lir_body": ("lir_body", "ct_EntryMap", True),
     },
     "EmitterQuery": {"EmitterQuery"},
     "EntryWriter": {"EntryWriter"},
@@ -354,12 +353,17 @@ def main():
             continue
         src = open(os.path.join(ROOT, rel), encoding="utf-8").read()
         fns = u["functions"]
+        allowed_free = ALLOWED_FREE.get(unit, {})
         for f in fns:
             if f["kind"] != "free":
                 continue
-            errors.append("%s:%d: '%s' is still a free function"
-                          % (rel, f["line"], f["name"]))
-        if "ct-free:" in src:
+            labels = labels_for(src.splitlines(),
+                                max(0, f["hdr_line"] - 1))
+            want_label = allowed_free.get(f["name"])
+            if want_label is None or not labels or labels[0][0] != want_label:
+                errors.append("%s:%d: '%s' is still an untagged free function"
+                              % (rel, f["line"], f["name"]))
+        if "ct-free:" in src and unit not in ALLOWED_FREE:
             errors.append("%s: a ct-free tag is still present" % rel)
         by_name = {f["name"]: f for f in fns}
         want = UNITS[unit]

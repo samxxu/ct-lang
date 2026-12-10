@@ -17,7 +17,7 @@
  *   - every planning body is a method; the method table is split into six
  *     narrow traits so each `impl` block stays under the 600-line rule. The
  *     stateless grammar / spelling adapters stay file-scope functions with a
- *     `ct-free: pure` tag (they hold no entry state).
+ *     `ct_EntryText`/`ct_EntryMap` statics now (they hold no entry state).
  *   - `build/EmitBoundary.h.ct` owns one `EntryWriter` and calls its methods;
  *     the exported C-product signatures it exposes are unchanged, and the
  *     planning rows still come back as pure data.
@@ -139,53 +139,66 @@ import lir::LModuleTypes::LModulePlan as LModulePlan;
 
 namespace emit;
 
+pub struct ct_EntryMap {
+}
+
+pub struct ct_EntryText {
+}
+
 
 /* -- stateless grammar / spelling adapters ------------------------------- */
 
-/* These read no entry state; they stay free functions (ct-free: pure) so
+/* These read no entry state; they are static helpers on the entry now so
    the entry object holds only the bound planning context. */
-/* ct-free: pure -- stateless helper; reads only its arguments */
-int ee_map_count(void)
-{
+impl ct_EntryMap {
+    pub static int map_count(void)
+    {
     return ct_PuTables::map_count();
 }
-/* ct-free: pure -- stateless helper; reads only its arguments */
-struct MapTable *ee_map_at(int i)
-{
+}
+impl ct_EntryMap {
+    pub static struct MapTable * map_at(int i)
+    {
     return ct_PuTables::map_at(i);
 }
-/* ct-free: pure -- stateless helper; reads only its arguments */
-int ee_call_count(void)
-{
+}
+impl ct_EntryMap {
+    pub static int call_count(void)
+    {
     return ct_PuTables::call_count();
 }
-/* ct-free: pure -- stateless helper; reads only its arguments */
-struct Call *ee_call_at(int i)
-{
+}
+impl ct_EntryMap {
+    pub static struct Call * call_at(int i)
+    {
     return ct_PuTables::call_at(i);
 }
-/* ct-free: pure -- stateless helper; reads only its arguments */
-int ee_elem_foreign(const char *type, int tmpl)
-{
+}
+impl ct_EntryMap {
+    pub static int elem_foreign(const char *type, int tmpl)
+    {
     return ct_PuUnit::elem_foreign(type, tmpl);
 }
-/* ct-free: pure -- stateless helper; reads only its arguments */
-int ee_iface_type_text(const char *type, const char **tout)
-{
+}
+impl ct_EntryText {
+    pub static int iface_type_text(const char *type, const char **tout)
+    {
     return semantics::ct_check_entry_iface_type_text(type, tout);
 }
-/* ct-free: pure -- stateless helper; reads only its arguments */
-int ee_type_has_array_init(const char *type)
-{
+}
+impl ct_EntryText {
+    pub static int type_has_array_init(const char *type)
+    {
     return semantics::ct_check_entry_type_has_array_init(type);
 }
-/* ct-free: pure -- stateless helper; reads only its arguments */
+}
 /* PH-66 R1/R2: bit0 = <stdio.h>, bit1 = <wchar.h>. The I/O names are the parse
    session's registry; the header table is the same one the build diagnostics
    use, mirrored here because a macro/function does not cross a unit and build
    must not be imported by emit. */
-const char *ee_io_header_for(const char *name)
-{
+impl ct_EntryMap {
+    pub static const char * io_header_for(const char *name)
+    {
     static const char *const stdio_fns[13] = {
         "printf", "fprintf", "sprintf", "snprintf",
         "scanf", "fscanf", "sscanf",
@@ -202,10 +215,11 @@ const char *ee_io_header_for(const char *name)
         if (strcmp(name, wchar_fns[i]) == 0) return "wchar.h";
     return 0;
 }
-/* ct-free: pure -- stateless helper; reads only its arguments */
+}
 /* D-036 D4.6: 1 when the map row still carries an unshadowed binding. */
-int ee_map_row_live(const struct MapTable *m)
-{
+impl ct_EntryMap {
+    pub static int map_row_live(const struct MapTable *m)
+    {
     int b;
 
     if (!m->shadowed) return 1;
@@ -213,21 +227,23 @@ int ee_map_row_live(const struct MapTable *m)
         if (!m->b[b].shadowed) return 1;
     return 0;
 }
-/* ct-free: pure -- stateless helper; reads only its arguments */
+}
 /* S8 shell finishing: the include block is a planning decision. One row per
    printed line, `pos` says where the shell prints it and "" is a blank line,
    so the blank-line grouping stays with the decision, not the renderer. */
-int ct_shell_inc(int unit, int pos, const char *line)
-{
+impl ct_EntryMap {
+    pub static int shell_inc(int unit, int pos, const char *line)
+    {
     struct LModulePlan *plan = lir::LModule::plan();
 
     return plan->shell_add_stage(LPS_INC, unit, 0, pos, 0, line);
 }
-/* ct-free: pure -- stateless helper; reads only its arguments */
+}
 /* The bare C tag behind a type spelling (leading `struct` / `union` / `enum`
    and whitespace dropped). */
-const char *ct_layout_base(const char *ctype)
-{
+impl ct_EntryText {
+    pub static const char * layout_base(const char *ctype)
+    {
     const char *b = ctype;
     if (!b) return "";
     while (*b == ' ' || *b == '\t') b++;
@@ -236,13 +252,14 @@ const char *ct_layout_base(const char *ctype)
     else if (strncmp(b, "enum ", 5) == 0) b += 5;
     return b;
 }
-/* ct-free: pure -- stateless helper; reads only its arguments */
+}
 /* S8 shell finishing: the glue tables the emitter used to walk are selected
    here as well. These predicates are the module layer's copy of the ones in
    `EmitDecl` / `EmitExpr`; they answer "which row does this product write",
    which is exactly the decision the plan carries. */
-const char *ct_norm_type_text(struct Symbols *sym, const char *type)
-{
+impl ct_EntryText {
+    pub static const char * norm_type_text(struct Symbols *sym, const char *type)
+    {
     char *res;
     const char *pooled;
 
@@ -258,9 +275,10 @@ const char *ct_norm_type_text(struct Symbols *sym, const char *type)
     free(res);
     return pooled ? pooled : type;
 }
-/* ct-free: pure -- stateless helper; reads only its arguments */
-const char *ct_base_type_text(const char *type)
-{
+}
+impl ct_EntryText {
+    pub static const char * base_type_text(const char *type)
+    {
     const char *b;
     size_t n;
 
@@ -273,38 +291,45 @@ const char *ct_base_type_text(const char *type)
     while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t')) n--;
     return source::ct_intern_len(b, (int)n);
 }
-/* ct-free: pure -- stateless helper; reads only its arguments */
+}
 /* D-033 / Q-7: the release shape of one owning field: 1 when the old writer
    took the `Vec_` / `Map_` handle branch (`if ((lv).h != 0) ...`), else 0. */
-int ct_spell_container_release(struct Symbols *sym, const char *type)
-{
-    const char *base = ct_base_type_text(ct_norm_type_text(sym, type));
+impl ct_EntryText {
+    pub static int spell_container_release(struct Symbols *sym, const char *type)
+    {
+    const char *base = ct_EntryText::base_type_text(ct_EntryText::norm_type_text(sym, type));
 
     return base && (strncmp(base, "Vec_", 4) == 0
                     || strncmp(base, "Map_", 4) == 0);
 }
-/* ct-free: pure -- stateless helper; reads only its arguments */
+}
 /* S8 closeout: the map / model JSON records. The module layer picks every
    record and nested list item here -- the predicates the writers used to run
    themselves -- and the writers render plan rows only (no symbol table, no
    AST). `parent` is the plan row of the enclosing record, -1 at top level. */
-int ct_map_plan_add(int kind, int unit, int parent, int line, int a,
+impl ct_EntryMap {
+    pub static int map_plan_add(int kind, int unit, int parent, int line, int a,
                            int b, const char *t1, const char *t2,
                            const char *t3, const char *t4, const char *t5)
-{
+    {
     if (lir::ct_LmodPlanRows::lmod_map_plan_add(kind, unit, parent, line, a, b,
                                         t1, t2, t3, t4, t5) != 0)
         return 1;
     return 0;
 }
-/* ct-free: pure -- stateless helper; reads only its arguments */
+}
 /* -- the S1b-S2b body seam ----------------------------------------------- */
 
-int ee_lir_body(const char *name, void *out, int ind, int ntmp,
-                       int *new_ntmp, int stmts)
+/* Installed as the emitter's body hook function pointer
+   (`ct_emit_set_body_hook`); Ct has no method-value form, so it stays a free
+   function (REF-3c O7.5, same caliber as the ParseEntry hooks). */
+/* ct-free: callback -- installed as the emitter body-hook function pointer */
+pub int ee_lir_body(const char *name, void *out, int ind, int ntmp,
+                    int *new_ntmp, int stmts)
 {
     return ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
 }
+
 
 pub trait EntryWriterOps {
     int bind(struct Program *prog, void *sym, void *arena,
@@ -589,7 +614,7 @@ impl EntryLayerOps for EntryWriter {
         for (i = 0; i < ct_PuTables::io_call_count(); i++) {
             if (unit >= 0 && ct_PuTables::io_call_unit(i) != unit) continue;
             if (ct_PuTables::io_call_known(i)) continue;
-            h = ee_io_header_for(ct_PuTables::io_call_name(i));
+            h = ct_EntryMap::io_header_for(ct_PuTables::io_call_name(i));
             if (h == 0) continue;
             if (strcmp(h, "stdio.h") == 0) mask |= 1;
             else mask |= 2;
@@ -605,12 +630,12 @@ impl EntryLayerOps for EntryWriter {
 
         (void)self;
         if (u < 0) return 0;
-        for (mi = 0; mi < ee_map_count(); mi++) {
-            if ((*ee_map_at(mi)).unit != u) continue;
-            if ((*ee_map_at(mi)).is_binding) continue;
+        for (mi = 0; mi < ct_EntryMap::map_count(); mi++) {
+            if ((*ct_EntryMap::map_at(mi)).unit != u) continue;
+            if ((*ct_EntryMap::map_at(mi)).is_binding) continue;
             any = 1;
-            if (ee_map_row_live(ee_map_at(mi))) live = 1;
-            if ((*ee_map_at(mi)).used) used = 1;
+            if (ct_EntryMap::map_row_live(ct_EntryMap::map_at(mi))) live = 1;
+            if ((*ct_EntryMap::map_at(mi)).used) used = 1;
         }
         return any && !live && !used;
     }
@@ -661,7 +686,7 @@ impl EntryLayerOps for EntryWriter {
 
         if (!type || !type[0] || depth > 16) return 0;
         if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
-        b = ct_layout_base(type);
+        b = ct_EntryText::layout_base(type);
         jj = symbols::sym_adt(self->sym)->regs->inst.ct_inst_find(b);
         if (jj >= 0) {
             ins = symbols::sym_adt(self->sym)->regs->inst.ct_insts(&n);
@@ -766,7 +791,7 @@ impl EntryLayerOps for EntryWriter {
 
         if (!type || !type[0] || depth > 16) return 0;
         if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
-        b = ct_layout_base(type);
+        b = ct_EntryText::layout_base(type);
         if (strcmp(b, "String") == 0) return 1;
         if (strcmp(b, "U16String") == 0) return 2;
         jj = symbols::sym_adt(self->sym)->regs->inst.ct_inst_find(b);
@@ -827,12 +852,12 @@ impl EntryLayerOps for EntryWriter {
                    consumer that converts the value, so no layer/owner header can
                    publish the instance; keep the Phase-33 consumer-static path. */
                 const char *itr = "";
-                if (ee_iface_type_text(ct, &itr)) {
+                if (ct_EntryText::iface_type_text(ct, &itr)) {
                     blocked = 1;
                     continue;
                 }
             }
-            base = ct_layout_base(ct);
+            base = ct_EntryText::layout_base(ct);
             jj = symbols::sym_adt(self->sym)->regs->inst.ct_inst_find(base);
             if (jj == ii) return -1;
             if (jj >= 0) {
@@ -912,7 +937,7 @@ impl EntryLayerOps for EntryWriter {
         if (!type || !type[0] || depth > 16) return 0;
         if (strchr(type, '*') || strchr(type, '[')) return 0;
         if (symbols::ct_is_string_value_type(type)) return 1;
-        base = ct_base_type_text(ct_norm_type_text(self->sym, type));
+        base = ct_EntryText::base_type_text(ct_EntryText::norm_type_text(self->sym, type));
         if (base && (strncmp(base, "Vec_", 4) == 0
                      || strncmp(base, "Map_", 4) == 0)) return 1;
         if (base && ct_EmitQueryNs::is_builtin_Box(self->sym, base)) return 1;
@@ -950,7 +975,7 @@ impl EntryLayerOps for EntryWriter {
         if (!type || !type[0] || strchr(type, '*')) return 0;
         k = symbols::ct_is_string_value_type(type);
         if (k) return k == 2 ? "U16String" : "String";
-        base = ct_base_type_text(ct_norm_type_text(self->sym, type));
+        base = ct_EntryText::base_type_text(ct_EntryText::norm_type_text(self->sym, type));
         if (base && (strncmp(base, "Vec_", 4) == 0
                      || strncmp(base, "Map_", 4) == 0
                      || strncmp(base, "Option_", 7) == 0
@@ -1002,8 +1027,8 @@ impl EntryLayerOps for EntryWriter {
         e1 = ins[ii].ctype[0];
         e2 = ((strcmp(ins[ii].tmpl, "Map") == 0 || strcmp(ins[ii].tmpl, "MapEntry") == 0)
               && ins[ii].nargs > 1) ? ins[ii].ctype[1] : 0;
-        if (ee_elem_foreign(e1, tmpl)) return 1;
-        if (e2 != 0 && ee_elem_foreign(e2, tmpl)) return 1;
+        if (ct_EntryMap::elem_foreign(e1, tmpl)) return 1;
+        if (e2 != 0 && ct_EntryMap::elem_foreign(e2, tmpl)) return 1;
         o1 = self->ct_elem_plain_owner(e1);
         if (o1 >= 0 && o1 != tps[tmpl].owner) return 1;
         o2 = (e2 != 0) ? self->ct_elem_plain_owner(e2) : -1;
@@ -1062,7 +1087,7 @@ impl EntryShellOps for EntryWriter {
         if (self->emit_layout != 0 && self->ee_builtin_slot(unit) < 0) {
             /* `--emit-c` always publishes ct_runtime.h (an empty layer still has
                the guard), so the user TU has one stable include. */
-            return ct_shell_inc(unit, pos, "#include \"ct_runtime.h\"");
+            return ct_EntryMap::shell_inc(unit, pos, "#include \"ct_runtime.h\"");
         }
         if (self->program->computed_live) {
             int nlay = self->ee_layer_count();
@@ -1074,7 +1099,7 @@ impl EntryShellOps for EntryWriter {
                    contributes a layer header (it is a mapping, not a type unit). */
                 if (self->program->unit_table.units[self->ee_layer_unit(i)].is_map) continue;
                 base = self->program->unit_table.units[self->ee_layer_unit(i)].base;
-                if (ct_shell_inc(unit, pos, source::ct_scratch_fmt(
+                if (ct_EntryMap::shell_inc(unit, pos, source::ct_scratch_fmt(
                                      "#include \"%s.h\"",
                                      strcmp(base, "String") == 0 ? "String_" : base)) != 0)
                     return 1;
@@ -1092,7 +1117,7 @@ impl EntryShellOps for EntryWriter {
                 if (self->program->unit_table.units[bu].is_map) continue;
                 if (!self->ct_unit_needs_layer(unit, bu)) continue;
                 base = self->program->unit_table.units[bu].base;
-                if (ct_shell_inc(unit, pos, source::ct_scratch_fmt(
+                if (ct_EntryMap::shell_inc(unit, pos, source::ct_scratch_fmt(
                                      "#include \"%s.h\"",
                                      strcmp(base, "String") == 0 ? "String_" : base)) != 0)
                     return 1;
@@ -1104,7 +1129,7 @@ impl EntryShellOps for EntryWriter {
                 if (bu < 0 || bu >= self->program->unit_table.nunits || bu == unit) continue;
                 if (self->program->unit_table.units[bu].is_map) continue;
                 base = self->program->unit_table.units[bu].base;
-                if (ct_shell_inc(unit, pos, source::ct_scratch_fmt(
+                if (ct_EntryMap::shell_inc(unit, pos, source::ct_scratch_fmt(
                                      "#include \"%s.h\"",
                                      strcmp(base, "String") == 0 ? "String_" : base)) != 0)
                     return 1;
@@ -1126,15 +1151,15 @@ impl EntryShellOps for EntryWriter {
 
         if (!is_header) {
             int mask = self->ee_io_header_mask(unit);
-            if ((mask & 1) && ct_shell_inc(unit, LINC_C_IO, "#include <stdio.h>") != 0)
+            if ((mask & 1) && ct_EntryMap::shell_inc(unit, LINC_C_IO, "#include <stdio.h>") != 0)
                 return 1;
-            if ((mask & 2) && ct_shell_inc(unit, LINC_C_IO, "#include <wchar.h>") != 0)
+            if ((mask & 2) && ct_EntryMap::shell_inc(unit, LINC_C_IO, "#include <wchar.h>") != 0)
                 return 1;
             if (self->ct_unit_has_adt(unit, 0)
-                && ct_shell_inc(unit, LINC_C_PRE, "#include <stddef.h>") != 0)
+                && ct_EntryMap::shell_inc(unit, LINC_C_PRE, "#include <stddef.h>") != 0)
                 return 1;
             if (uu->is_hdr) {
-                if (ct_shell_inc(unit, LINC_C_POST, source::ct_scratch_fmt(
+                if (ct_EntryMap::shell_inc(unit, LINC_C_POST, source::ct_scratch_fmt(
                                      "#include \"%s.h\"",
                                      strcmp(uu->base, "String") == 0
                                          ? "String_" : uu->base)) != 0)
@@ -1142,27 +1167,27 @@ impl EntryShellOps for EntryWriter {
             }
             for (i = 0; i < uu->ndep; i++) {
                 if (self->program->unit_table.units[uu->depu[i]].is_map) continue;
-                if (ct_shell_inc(unit, LINC_C_POST, source::ct_scratch_fmt(
+                if (ct_EntryMap::shell_inc(unit, LINC_C_POST, source::ct_scratch_fmt(
                                      "#include \"%s.h\"",
                                      strcmp(self->program->unit_table.units[uu->depu[i]].base, "String") == 0
                                          ? "String_" : self->program->unit_table.units[uu->depu[i]].base)) != 0)
                     return 1;
             }
             if (self->ct_shell_add_layer_headers(unit, LINC_C_POST) != 0) return 1;
-            if (ct_shell_inc(unit, LINC_C_POST, "") != 0) return 1;
+            if (ct_EntryMap::shell_inc(unit, LINC_C_POST, "") != 0) return 1;
             return 0;
         }
         /* `.h`: the author's C includes lead the header, then the published shim
            (unless the author already included it), then deps and layer headers. */
         if (self->ct_unit_has_adt(unit, 1)
-            && ct_shell_inc(unit, LINC_H_PRE, "#include <stddef.h>") != 0)
+            && ct_EntryMap::shell_inc(unit, LINC_H_PRE, "#include <stddef.h>") != 0)
             return 1;
         pp = 0;
         for (n = (prog >= 0) ? (*ar->node(prog)).a : -1; n >= 0;
              n = (*ar->node(n)).next) {
             if ((*ar->node(n)).kind != N_PP) continue;
             if (strncmp((*ar->node(n)).text, "#include", 8) != 0) continue;
-            if (ct_shell_inc(unit, LINC_H_POST, (*ar->node(n)).text) != 0) return 1;
+            if (ct_EntryMap::shell_inc(unit, LINC_H_POST, (*ar->node(n)).text) != 0) return 1;
             pp++;
         }
         if (uu->has_shim) {
@@ -1174,20 +1199,20 @@ impl EntryShellOps for EntryWriter {
                 if ((*ar->node(n)).kind != N_PP) continue;
                 if (strcmp((*ar->node(n)).text, shimline) == 0) { dup = 1; break; }
             }
-            if (!dup && ct_shell_inc(unit, LINC_H_POST, shimline) != 0) return 1;
+            if (!dup && ct_EntryMap::shell_inc(unit, LINC_H_POST, shimline) != 0) return 1;
         }
-        if (pp > 0 && ct_shell_inc(unit, LINC_H_POST, "") != 0) return 1;
+        if (pp > 0 && ct_EntryMap::shell_inc(unit, LINC_H_POST, "") != 0) return 1;
         for (i = 0; i < uu->ndep; i++) {
             if (self->program->unit_table.units[uu->depu[i]].is_map) continue;
-            if (ct_shell_inc(unit, LINC_H_POST, source::ct_scratch_fmt(
+            if (ct_EntryMap::shell_inc(unit, LINC_H_POST, source::ct_scratch_fmt(
                                  "#include \"%s.h\"",
                                  strcmp(self->program->unit_table.units[uu->depu[i]].base, "String") == 0
                                      ? "String_" : self->program->unit_table.units[uu->depu[i]].base)) != 0)
                 return 1;
         }
-        if (uu->ndep > 0 && ct_shell_inc(unit, LINC_H_POST, "") != 0) return 1;
+        if (uu->ndep > 0 && ct_EntryMap::shell_inc(unit, LINC_H_POST, "") != 0) return 1;
         if (self->ct_shell_add_layer_headers(unit, LINC_H_POST) != 0) return 1;
-        if (self->ee_layer_count() > 0 && ct_shell_inc(unit, LINC_H_POST, "") != 0) return 1;
+        if (self->ee_layer_count() > 0 && ct_EntryMap::shell_inc(unit, LINC_H_POST, "") != 0) return 1;
         return 0;
     }
 
@@ -1260,7 +1285,7 @@ impl EntryShellOps for EntryWriter {
                 int jj;
                 if (!ct || !ct[0]) continue;
                 if (strchr(ct, '*') || strchr(ct, '[') || strchr(ct, '(')) continue;
-                b = ct_layout_base(ct);
+                b = ct_EntryText::layout_base(ct);
                 jj = symbols::sym_adt(self->sym)->regs->inst.ct_inst_find(b);
                 if (jj >= 0 && jj != ii
                     && self->ct_plan_hdr_insts(unit, jj, depth + 1) != 0)
@@ -1406,12 +1431,12 @@ impl EntryShellOps for EntryWriter {
         struct AliasTable *w11_aliases_606 = symbols::sym_aliases(self->sym)->table;
     
 
-        t = w11_aliases_606->find_trait((*ee_map_at(i)).trait);
+        t = w11_aliases_606->find_trait((*ct_EntryMap::map_at(i)).trait);
         if (t < 0 || !symbols::sym_adt(self->sym)->traits[t].is_pub) return 0;
         /* a namespace host has no object to be private: `pub trait` is the whole
            contract (SH-20) */
-        if ((*ee_map_at(i)).ns_host) return 1;
-        return self->ct_decl_is_pub(N_GLOBAL, (*ee_map_at(i)).inst);
+        if ((*ct_EntryMap::map_at(i)).ns_host) return 1;
+        return self->ct_decl_is_pub(N_GLOBAL, (*ct_EntryMap::map_at(i)).inst);
     }
 
     /* An all-default trait fills its own slots, so an adoption `impl` with no
@@ -1457,7 +1482,7 @@ impl EntryShellOps for EntryWriter {
         if ((*a->node(n)).kind != N_GLOBAL) return 0;
         if (!init->type_needs_init((*a->node(n)).text)) return 0;
         if (!(*a->node(n)).text3[0]
-            && !ee_type_has_array_init((*a->node(n)).text)) return 0;
+            && !ct_EntryText::type_has_array_init((*a->node(n)).text)) return 0;
         k = (*a->node(n)).a;
         if (k >= 0 && (*a->node(k)).kind == N_RAW && (*a->node(n)).text3[0]
             && init->type_has_vptr((*a->node(n)).text)
@@ -1629,13 +1654,13 @@ impl EntrySurfaceOps for EntryWriter {
                         return 1;
                 }
             }
-            for (i = 0; i < ee_map_count(); i++) {
-                if ((*ee_map_at(i)).unit != unit) continue;
-                if ((*ee_map_at(i)).is_static) continue;
+            for (i = 0; i < ct_EntryMap::map_count(); i++) {
+                if ((*ct_EntryMap::map_at(i)).unit != unit) continue;
+                if ((*ct_EntryMap::map_at(i)).is_static) continue;
                 if (!self->ct_map_vtable_exported(i)) continue;
                 if (self->plan->shell_add_stage(
                         LPS_LINKEXTERN, unit, i, 1, 1,
-                        (*ee_map_at(i)).trait) != 0)
+                        (*ct_EntryMap::map_at(i)).trait) != 0)
                     return 1;
             }
         }
@@ -1664,9 +1689,9 @@ impl EntrySurfaceOps for EntryWriter {
                     return 1;
             }
         }
-        for (i = 0; i < ee_map_count(); i++) {
-            if (unit >= 0 && (*ee_map_at(i)).unit != unit) continue;
-            if ((*ee_map_at(i)).is_static) continue;
+        for (i = 0; i < ct_EntryMap::map_count(); i++) {
+            if (unit >= 0 && (*ct_EntryMap::map_at(i)).unit != unit) continue;
+            if ((*ct_EntryMap::map_at(i)).is_static) continue;
             if (self->plan->shell_add_stage(
                     LPS_MAPDEF, unit, i, self->ct_map_vtable_exported(i), 0, 0) != 0)
                 return 1;
@@ -1843,9 +1868,9 @@ impl EntryPlanOps for EntryWriter {
        where the ranges are the whole symbol table / call graph). */
     int ct_map_plan_build(int prog, int u)
     {
-        struct MapTable *maps = ee_map_at(0);
-        struct Call *calls = ee_call_at(0);
-        int nmaps = ee_map_count();
+        struct MapTable *maps = ct_EntryMap::map_at(0);
+        struct Call *calls = ct_EntryMap::call_at(0);
+        int nmaps = ct_EntryMap::map_count();
         int trs, tre, fns, fne, cls, cle;
         int i, j, m, n, si, parent;
 
@@ -1863,17 +1888,17 @@ impl EntryPlanOps for EntryWriter {
             fns = 0;
             fne = symbols::sym_fns(self->sym)->nfunc;
             cls = 0;
-            cle = ee_call_count();
+            cle = ct_EntryMap::call_count();
         }
         /* traits, with their method rows */
         for (i = trs; i < tre; i++) {
             parent = lir::ct_LmodPlanRows::lmod_map_plan_count();
-            if (ct_map_plan_add(LMP_TRAIT, u, -1, symbols::sym_adt(self->sym)->traits[i].line,
+            if (ct_EntryMap::map_plan_add(LMP_TRAIT, u, -1, symbols::sym_adt(self->sym)->traits[i].line,
                                 0, 0, symbols::sym_adt(self->sym)->traits[i].name,
                                 symbols::sym_adt(self->sym)->traits[i].name, 0, 0, 0) != 0)
                 return 1;
             for (m = 0; m < symbols::sym_adt(self->sym)->traits[i].nm; m++)
-                if (ct_map_plan_add(LMP_TRAIT_M, u, parent, 0,
+                if (ct_EntryMap::map_plan_add(LMP_TRAIT_M, u, parent, 0,
                                     symbols::sym_adt(self->sym)->traits[i].m[m].nparams, 0,
                                     symbols::sym_adt(self->sym)->traits[i].m[m].name,
                                     symbols::sym_adt(self->sym)->traits[i].m[m].ret, 0, 0, 0) != 0)
@@ -1884,7 +1909,7 @@ impl EntryPlanOps for EntryWriter {
              n = (*self->arena->node(n)).next) {
             if ((*self->arena->node(n)).kind != N_STRUCT) continue;
             parent = lir::ct_LmodPlanRows::lmod_map_plan_count();
-            if (ct_map_plan_add(LMP_STRUCT, u, -1, (*self->arena->node(n)).line,
+            if (ct_EntryMap::map_plan_add(LMP_STRUCT, u, -1, (*self->arena->node(n)).line,
                                 0, 0, (*self->arena->node(n)).text2,
                                 (*self->arena->node(n)).text2, 0, 0, 0) != 0)
                 return 1;
@@ -1892,7 +1917,7 @@ impl EntryPlanOps for EntryWriter {
             si = w11_adt_629->find_struct((*self->arena->node(n)).text2);
             if (si >= 0)
                 for (i = 0; i < w11_adt_629->struct_at(si)->nuse; i++)
-                    if (ct_map_plan_add(LMP_STRUCT_USE, u, parent, 0, 0, 0,
+                    if (ct_EntryMap::map_plan_add(LMP_STRUCT_USE, u, parent, 0, 0, 0,
                                         w11_adt_629->struct_at(si)->use[i],
                                         0, 0, 0, 0) != 0)
                         return 1;
@@ -1900,7 +1925,7 @@ impl EntryPlanOps for EntryWriter {
         struct FnRegistry *w11_fns_169 = symbols::sym_fns(self->sym);
         /* functions */
         for (i = fns; i < fne; i++)
-            if (ct_map_plan_add(LMP_FUNC, u, -1, w11_fns_169->fn_at(i)->line, 0,
+            if (ct_EntryMap::map_plan_add(LMP_FUNC, u, -1, w11_fns_169->fn_at(i)->line, 0,
                                 w11_fns_169->fn_at(i)->nparams,
                                 w11_fns_169->fn_at(i)->name,
                                 w11_fns_169->fn_at(i)->ret, 0, 0, 0) != 0)
@@ -1920,7 +1945,7 @@ impl EntryPlanOps for EntryWriter {
                 for (i = (*self->arena->node(m)).a; i > 0;
                      i = (*self->arena->node(i)).next) count++;
                      struct AdtTable *w11_adt_631 = symbols::sym_adt(self->sym);
-                if (ct_map_plan_add(LMP_IMPL, u, -1,
+                if (ct_EntryMap::map_plan_add(LMP_IMPL, u, -1,
                                     (*self->arena->node(n)).line, count, 0,
                                     w11_adt_631->struct_at(si)->name, tname,
                                     (*self->arena->node(m)).text2,
@@ -1930,7 +1955,7 @@ impl EntryPlanOps for EntryWriter {
         }
         /* the call graph edges */
         for (i = cls; i < cle; i++)
-            if (ct_map_plan_add(LMP_CALL, u, -1, calls[i].line, 0, 0,
+            if (ct_EntryMap::map_plan_add(LMP_CALL, u, -1, calls[i].line, 0, 0,
                                 calls[i].caller, calls[i].callee, 0, 0, 0) != 0)
                 return 1;
         /* the map table (global, not per unit); `is_binding` rows are conversion
@@ -1969,7 +1994,7 @@ impl EntryPlanOps for EntryWriter {
                 }
             }
             parent = lir::ct_LmodPlanRows::lmod_map_plan_count();
-            if (ct_map_plan_add(LMP_MAP, u, -1, maps[i].line, 0, flags,
+            if (ct_EntryMap::map_plan_add(LMP_MAP, u, -1, maps[i].line, 0, flags,
                                 maps[i].trait, maps[i].inst,
                                 maps[i].type_host ? maps[i].host_type : 0,
                                 (flags & LMP_MAP_SHIM)
@@ -1988,7 +2013,7 @@ impl EntryPlanOps for EntryWriter {
                     sym = maps[i].b[j].direct ? maps[i].b[j].call
                                               : maps[i].b[j].wrapper;
                 }
-                if (ct_map_plan_add(LMP_MAP_BIND, u, parent, 0, 0,
+                if (ct_EntryMap::map_plan_add(LMP_MAP_BIND, u, parent, 0, 0,
                                     maps[i].b[j].direct,
                                     maps[i].b[j].method, sym, 0, 0, 0) != 0)
                     return 1;
@@ -2027,7 +2052,7 @@ impl EntryPlanOps for EntryWriter {
                 || strcmp((*self->arena->node(n)).text2, "Result") == 0
                 || strcmp((*self->arena->node(n)).text2, "Str") == 0) continue;
             parent = lir::ct_LmodPlanRows::lmod_map_plan_count();
-            if (ct_map_plan_add(LMP_MSTRUCT, -1, -1, (*self->arena->node(n)).line,
+            if (ct_EntryMap::map_plan_add(LMP_MSTRUCT, -1, -1, (*self->arena->node(n)).line,
                                 0, k == N_UNION,
                                 (*self->arena->node(n)).text2, 0, 0, 0, 0) != 0)
                 return 1;
@@ -2035,7 +2060,7 @@ impl EntryPlanOps for EntryWriter {
             si = w11_adt_632->find_struct((*self->arena->node(n)).text2);
             if (si >= 0)
                 for (i = 0; i < w11_adt_632->struct_at(si)->nfields; i++)
-                    if (ct_map_plan_add(LMP_MSTRUCT_FIELD, -1, parent, 0,
+                    if (ct_EntryMap::map_plan_add(LMP_MSTRUCT_FIELD, -1, parent, 0,
                                         w11_adt_632->struct_field_at(si, i)->line,
                                         w11_adt_632->struct_field_at(si, i)->col,
                                         w11_adt_632->struct_field_at(si, i)->name,
@@ -2060,7 +2085,7 @@ impl EntryPlanOps for EntryWriter {
             }
             if (skip) continue;
             parent = lir::ct_LmodPlanRows::lmod_map_plan_count();
-            if (ct_map_plan_add(LMP_MENUM, -1, -1, (*self->arena->node(n)).line,
+            if (ct_EntryMap::map_plan_add(LMP_MENUM, -1, -1, (*self->arena->node(n)).line,
                                 0, 0, (*self->arena->node(n)).text, 0, 0, 0, 0) != 0)
                 return 1;
             for (m = (*self->arena->node(n)).a, i = 0; m >= 0;
@@ -2069,7 +2094,7 @@ impl EntryPlanOps for EntryWriter {
                 if ((*self->arena->node(m)).a >= 0
                     && (*self->arena->node((*self->arena->node(m)).a)).kind == N_NUM)
                     val = (int)(*self->arena->node((*self->arena->node(m)).a)).num;
-                if (ct_map_plan_add(LMP_MENUM_M, -1, parent, 0, val, 0,
+                if (ct_EntryMap::map_plan_add(LMP_MENUM_M, -1, parent, 0, val, 0,
                                     (*self->arena->node(m)).text2, 0, 0, 0, 0) != 0)
                     return 1;
             }
@@ -2082,13 +2107,13 @@ impl EntryPlanOps for EntryWriter {
                 || strncmp(w11_fns_170->fn_at(i)->name, "option_", 7) == 0
                 || strncmp(w11_fns_170->fn_at(i)->name, "result_", 7) == 0) continue;
             parent = lir::ct_LmodPlanRows::lmod_map_plan_count();
-            if (ct_map_plan_add(LMP_MFUNC, -1, -1, w11_fns_170->fn_at(i)->line,
+            if (ct_EntryMap::map_plan_add(LMP_MFUNC, -1, -1, w11_fns_170->fn_at(i)->line,
                                 0, 0, w11_fns_170->fn_at(i)->name,
                                 w11_fns_170->fn_at(i)->cname,
                                 w11_fns_170->fn_at(i)->ret, 0, 0) != 0)
                 return 1;
             for (j = 0; j < w11_fns_170->fn_at(i)->nparams; j++)
-                if (ct_map_plan_add(LMP_MFUNC_PARAM, -1, parent, 0, 0, 0,
+                if (ct_EntryMap::map_plan_add(LMP_MFUNC_PARAM, -1, parent, 0, 0, 0,
                                     w11_fns_170->fn_ptype(i, j), 0, 0, 0, 0) != 0)
                     return 1;
         }
@@ -2389,7 +2414,7 @@ impl EntryGlueOps for EntryWriter {
                         if (!pfx) continue;
                         if (lir::ct_LmodPlanRows::lmod_spell_add(
                                 LSP_ADTFIELD, unit, adi, varrow, f,
-                                ct_spell_container_release(self->sym, ft),
+                                ct_EntryText::spell_container_release(self->sym, ft),
                                 adts[adi].variants[v].fields[f].name, pfx, 0) < 0)
                             return 1;
                     }

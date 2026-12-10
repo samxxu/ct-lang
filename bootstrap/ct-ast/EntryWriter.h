@@ -435,6 +435,8 @@ struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct lir_LowerConfig;
 struct emit_LirPrint;
+struct emit_ct_EntryMap;
+struct emit_ct_EntryText;
 struct emit_EntryWriter;
 struct build_EmitBoundary;
 struct lir_ct_LwEntryNs1;
@@ -597,6 +599,10 @@ extern const struct emit_EntrySurfaceOps_vtbl ct_emit_EntryWriter_emit_EntrySurf
 extern const struct emit_EntryPlanOps_vtbl ct_emit_EntryWriter_emit_EntryPlanOps_vtable;
 extern const struct emit_EntryGlueOps_vtbl ct_emit_EntryWriter_emit_EntryGlueOps_vtable;
 
+struct emit_ct_EntryMap {
+};
+struct emit_ct_EntryText {
+};
 struct emit_EntryWriter {
     struct lir_LModulePlan * plan;
     struct program_Program * program;
@@ -619,5 +625,21 @@ struct emit_EntryWriter {
     const struct emit_EntryPlanOps_vtbl *__emit_entryplanops_vptr;
     const struct emit_EntryGlueOps_vtbl *__emit_entryglueops_vptr;
 };
+int ct_emit_ee_lir_body(const char *, void *, int, int, int *, int);
+int ct_emit_ct_EntryMap_map_count();
+struct program_MapTable * ct_emit_ct_EntryMap_map_at(int i);
+int ct_emit_ct_EntryMap_call_count();
+struct program_Call * ct_emit_ct_EntryMap_call_at(int i);
+int ct_emit_ct_EntryMap_elem_foreign(const char * type, int tmpl);
+int ct_emit_ct_EntryText_iface_type_text(const char * type, const char * * tout);
+int ct_emit_ct_EntryText_type_has_array_init(const char * type);
+const char * ct_emit_ct_EntryMap_io_header_for(const char * name);
+int ct_emit_ct_EntryMap_map_row_live(const struct program_MapTable * m);
+int ct_emit_ct_EntryMap_shell_inc(int unit, int pos, const char * line);
+const char * ct_emit_ct_EntryText_layout_base(const char * ctype);
+const char * ct_emit_ct_EntryText_norm_type_text(struct symbols_Symbols * sym, const char * type);
+const char * ct_emit_ct_EntryText_base_type_text(const char * type);
+int ct_emit_ct_EntryText_spell_container_release(struct symbols_Symbols * sym, const char * type);
+int ct_emit_ct_EntryMap_map_plan_add(int kind, int unit, int parent, int line, int a, int b, const char * t1, const char * t2, const char * t3, const char * t4, const char * t5);
 
 #endif

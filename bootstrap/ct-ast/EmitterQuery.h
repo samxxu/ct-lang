@@ -422,6 +422,8 @@ struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct lir_LowerConfig;
 struct emit_LirPrint;
+struct emit_ct_EntryMap;
+struct emit_ct_EntryText;
 struct emit_EntryWriter;
 struct build_EmitBoundary;
 struct lir_ct_LwEntryNs1;
