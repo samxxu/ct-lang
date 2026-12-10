@@ -99,7 +99,7 @@ impl ct_EmitQueryNs {
                 if ((*arena->node(r)).kind == N_VAR
                     && strcmp((*arena->node(r)).text2, "self") == 0) {
                     int fi, found = 0;
-                    struct AdtTable *w11_adt_511 = symbols::sym_adt(sym);
+                    struct AdtTable *w11_adt_511 = sym->adt();
                     for (fi = 0; fi < w11_adt_511->struct_at(si)->nfields; fi++)
                         if (strcmp(w11_adt_511->struct_field_at(si, fi)->name,
                                    (*arena->node(cur)).text2) == 0) found = 1;
@@ -134,7 +134,7 @@ impl ct_EmitQueryNs {
 impl ct_EmitQueryNs {
     pub static void qual_name(struct Symbols *sym, int ti, char *out, int cap)
     {
-    snprintf(out, (size_t)cap, "%s", symbols::sym_adt(sym)->traits[ti].name);
+    snprintf(out, (size_t)cap, "%s", sym->adt()->traits[ti].name);
 }
 }
 
@@ -149,17 +149,17 @@ impl ct_EmitQueryNs {
 
     if (!b || !b[0]) return 0;
     if (strncmp(b, "struct ", 7) == 0) b += 7;
-    inst = symbols::sym_adt(sym)->regs->inst.ct_inst_find(b);
+    inst = sym->adt()->regs->inst.ct_inst_find(b);
     if (inst < 0) return 0;
-    ins = symbols::sym_adt(sym)->regs->inst.ct_insts(&tn);
+    ins = sym->adt()->regs->inst.ct_insts(&tn);
     if (!ins) return 0;
     ti = ins[inst].tmpl_row;
-    tps = symbols::sym_adt(sym)->regs->tmpl.ct_tmpls(&tn);
+    tps = sym->adt()->regs->tmpl.ct_tmpls(&tn);
     if (ti < 0 || !tps) return 0;
     /* SH-125 F2: provenance (`builtin_tmpl_hi`), not the layer's directory
        spelling, says whether this is the built-in Box template; the name check
        keeps the predicate about `Box` and not every built-in template. */
-    return ti < symbols::sym_adt(sym)->builtin_tmpl_hi
+    return ti < sym->adt()->builtin_tmpl_hi
         && tps[ti].name != 0 && strcmp(tps[ti].name, "Box") == 0;
 }
 }
@@ -211,7 +211,7 @@ impl ct_EmitQueryNs {
     int i, n;
     struct StructInst *ins;
 
-    ins = symbols::sym_adt(sym)->regs->inst.ct_insts(&n);
+    ins = sym->adt()->regs->inst.ct_insts(&n);
     if (!ins) return -1;
     for (i = 0; i < n; i++)
         if (ct_EmitQueryNs::needs_layout(type, ins[i].name)) return i;

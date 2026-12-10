@@ -115,6 +115,7 @@ struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
+struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -597,7 +598,7 @@ int ct_grammar_Expr_bind_conv_struct_like(struct grammar_Expr *self, const char 
     if (strstr(t, "_iface") != 0)     {
         return 1;
     }
-    struct symbols_AdtTable * w11_adt_166 = ct_symbols_sym_adt(_self->wire.sym);
+    struct symbols_AdtTable * w11_adt_166 = ct_symbols_Symbols_adt(_self->wire.sym);
     return (w11_adt_166->__symbols_structops_vptr->find_struct(w11_adt_166, t) >= 0);
 }
 
@@ -623,7 +624,7 @@ const char * ct_grammar_Expr_bind_conv_ibase_text(struct grammar_Expr *self, con
         return (const char *)(0);
     }
     if (((strncmp(base, "struct ", 7) != 0) && (strncmp(base, "union ", 6) != 0)))     {
-        struct symbols_AdtTable * w11_adt_167 = ct_symbols_sym_adt(_self->wire.sym);
+        struct symbols_AdtTable * w11_adt_167 = ct_symbols_Symbols_adt(_self->wire.sym);
         if (w11_adt_167->__symbols_structops_vptr->find_struct(w11_adt_167, base) < 0)         {
             return (const char *)(0);
         }
@@ -749,11 +750,11 @@ int ct_grammar_Expr_bind_conv_maps_text(struct grammar_Expr *self, const char * 
             if (((*_self->tables.maps)[i].b[j].nparams - (*_self->tables.maps)[i].b[j].recv) != 0)             {
                 continue;
             }
-            if ((((ti < 0) || (mi < 0)) || (mi >= ct_symbols_sym_adt(_self->wire.sym)->traits[ti].nm)))             {
+            if ((((ti < 0) || (mi < 0)) || (mi >= ct_symbols_Symbols_adt(_self->wire.sym)->traits[ti].nm)))             {
                 continue;
             }
             if ((!hit))             {
-                hit = ct_symbols_sym_adt(_self->wire.sym)->traits[ti].m[mi].ret;
+                hit = ct_symbols_Symbols_adt(_self->wire.sym)->traits[ti].m[mi].ret;
             }
             seen++;
         }
@@ -960,7 +961,7 @@ int ct_grammar_Expr_bind_conv_site(struct grammar_Expr *self, int expr, const ch
     if (strcmp(sk, tk) == 0)     {
         return expr;
     }
-    struct symbols_AliasTable * w11_aliases_168 = ct_symbols_sym_aliases(_self->wire.sym)->table;
+    struct symbols_AliasTable * w11_aliases_168 = ct_symbols_Symbols_aliases(_self->wire.sym)->table;
     if ((ct_grammar_ParseSupport_ps_iface_ref_type_text(_self->wire.sup, target, (&tr), (&ip)) && (w11_aliases_168->__symbols_traitops_vptr->find_trait(w11_aliases_168, tr) >= 0)))     {
         return expr;
     }

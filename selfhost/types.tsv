@@ -182,6 +182,7 @@ symbols	Symbols	host
 symbols	SymbolsTypeText	row
 symbols	ct_TypeTextNs	host
 symbols	ct_TypeInstNs	host
+symbols	ct_SymRows	host
 symbols	TmplReg	session
 symbols	Trait	row
 semantics	TraitSlot	row

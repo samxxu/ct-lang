@@ -78,6 +78,7 @@ def check(root, expect=None, require_all=False):
     state, calls, remaining, pub_records, externals = tree_state(root)
     text = read(root, slc.SYMBOLS)
     protos = slc.proto_map(text)
+    methods = slc.method_map(text)
 
     for name in sorted(state):
         b = state[name]
@@ -100,7 +101,10 @@ def check(root, expect=None, require_all=False):
 
     for fc, batch in sorted(slc.FACADE_BATCH.items()):
         if batch in state and state[batch]["st"] == "complete":
-            if fc not in protos:
+            # REF-3c O7.6: the facade may be the methodized form
+            # (`s->scope()` / `Symbols::new()`).
+            meth = "new" if fc == "symbols_new" else fc[len("sym_"):]
+            if fc not in protos and meth not in methods:
                 fails.append("%s complete but facade %s is missing"
                              % (batch, fc))
         elif batch in state and state[batch]["st"] == "pending":
@@ -170,9 +174,9 @@ def selftest():
 
         # 1. a completed batch becomes torn (B1's first entry re-published)
         fresh()
-        mutate(slc.SYMBOLS, "/* D-054 W10: the real host constructor.",
+        mutate(slc.SYMBOLS, "impl Symbols {\n",
                "pub int sym_type_find(struct Symbols *self, const char *name);\n"
-               "/* D-054 W10: the real host constructor.")
+               "impl Symbols {\n")
         if not check(work, "B1")[0]:
             fails.append("torn B1 did not turn red")
         # 2. a retired entry still called
@@ -186,9 +190,9 @@ def selftest():
             fails.append("retired-entry call did not turn red")
         # 3. --require-all rejects a torn tree (re-publish B1's first entry)
         fresh()
-        mutate(slc.SYMBOLS, "/* D-054 W10: the real host constructor.",
+        mutate(slc.SYMBOLS, "impl Symbols {\n",
                "pub int sym_type_find(struct Symbols *self, const char *name);\n"
-               "/* D-054 W10: the real host constructor.")
+               "impl Symbols {\n")
         if not check(work, None, True)[0]:
             fails.append("--require-all on a torn tree stayed green")
     except RuntimeError as exc:

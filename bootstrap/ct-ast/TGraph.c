@@ -53,6 +53,7 @@ struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
+struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -817,7 +818,7 @@ static __attribute__((unused)) int ct_tir_ct_TgNs_tg_slot_fn(struct symbols_Symb
     }
     u = (&units[unit]);
     for (i = u->fn_start; i < u->fn_end; i++)     {
-        struct symbols_FnRegistry * w11_fns_1 = ct_symbols_sym_fns(sym);
+        struct symbols_FnRegistry * w11_fns_1 = ct_symbols_Symbols_fns(sym);
         if ((w11_fns_1->__symbols_fnops_vptr->fn_at(w11_fns_1, i)->name && (strcmp(w11_fns_1->__symbols_fnops_vptr->fn_at(w11_fns_1, i)->name, word) == 0)))         {
             return 1;
         }
@@ -957,8 +958,8 @@ static __attribute__((unused)) int ct_tir_ct_TgNs_tg_instances(struct tir_ct_lay
     struct symbols_StructInst * ins;
     int n;
     int i;
-    struct symbols_AdtTable * _ct_tmp281 = ct_symbols_sym_adt(sym);
-    ins = _ct_tmp281->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp281->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp275 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp275->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp275->regs->inst, (&n));
     for (i = 0; ((i < n) && ins); i++)     {
         int owner;
         int from;

@@ -53,13 +53,13 @@ pub const char *emit_try_result_tag( const char *ctype){
     }
     if (strncmp(buf, "struct ", 7) == 0) memmove(buf, buf + 7, strlen(buf + 7) + 1);
     else if (strncmp(buf, "union ", 6) == 0 || strncmp(buf, "enum ", 5) == 0) return (const char *)0;
-    inst = symbols::sym_adt(self->env.sym)->regs->inst.ct_inst_find(buf);
+    inst = self->env.sym->adt()->regs->inst.ct_inst_find(buf);
     if (inst < 0) return (const char *)0;
-    ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&ninst);
+    ins = self->env.sym->adt()->regs->inst.ct_insts(&ninst);
     if (!ins || inst >= ninst) return (const char *)0;
     if (strcmp(ins[inst].tmpl, "Result") != 0 || ins[inst].nargs != 2) return (const char *)0;
     if (ins[inst].tmpl_row < 0
-        || ins[inst].tmpl_row >= symbols::sym_adt(self->env.sym)->builtin_tmpl_hi) return (const char *)0;
+        || ins[inst].tmpl_row >= self->env.sym->adt()->builtin_tmpl_hi) return (const char *)0;
     return source::ct_InternNs::intern(buf);
 }
 
@@ -69,11 +69,11 @@ pub int emit_try_result_cols( int inst, char *val,
     struct StructInst *ins;
 
     (void)self;
-    ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&ninst);
+    ins = self->env.sym->adt()->regs->inst.ct_insts(&ninst);
     if (!ins || inst < 0 || inst >= ninst) return 0;
     if (strcmp(ins[inst].tmpl, "Result") != 0 || ins[inst].nargs != 2) return 0;
     if (ins[inst].tmpl_row < 0
-        || ins[inst].tmpl_row >= symbols::sym_adt(self->env.sym)->builtin_tmpl_hi) return 0;
+        || ins[inst].tmpl_row >= self->env.sym->adt()->builtin_tmpl_hi) return 0;
     if (snprintf(val, (size_t)vcap, "%s", ins[inst].ctype[0]) >= vcap) return 0;
     if (snprintf(err, (size_t)ecap, "%s", ins[inst].carg[1]) >= ecap) return 0;
     return 1;
@@ -122,11 +122,11 @@ impl EmitterTryOps for Emitter {
                 base[bl] = 0;
             }
         }
-        struct AdtTable *w11_adt_413 = symbols::sym_adt(self->env.sym);
+        struct AdtTable *w11_adt_413 = self->env.sym->adt();
         si = w11_adt_413->find_struct(base);
         if (si < 0) return 0;
-        inst = symbols::sym_adt(self->env.sym)->regs->inst.ct_inst_find(base);
-        ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&ninst);
+        inst = self->env.sym->adt()->regs->inst.ct_inst_find(base);
+        ins = self->env.sym->adt()->regs->inst.ct_insts(&ninst);
         for (n = 0; n < self->env.arena->nnode(); n++) {
             if ((*self->env.arena->node(n)).kind != N_IMPL) continue;
             if ((*self->env.arena->node(n)).text2[0]) continue;   /* trait impl */
@@ -143,7 +143,7 @@ impl EmitterTryOps for Emitter {
                 /* an instance method: 0 (the empty chain) or -1 means no
                    parameters beyond the receiver */
                 if ((*self->env.arena->node(m)).a > 0 || (*self->env.arena->node(m)).c) continue;
-                struct AdtTable *w11_adt_414 = symbols::sym_adt(self->env.sym);
+                struct AdtTable *w11_adt_414 = self->env.sym->adt();
                 /* an exported method is callable from another unit; a private
                    one only when its struct lives in this unit */
                 if (!((*self->env.arena->node(m)).d == 1 || self->view.cur_unit == -1

@@ -42,6 +42,7 @@ struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
+struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -540,7 +541,7 @@ int main(int argc, char * * argv) {
     lex = ct_lex_Lexer_get();
     cache = ct_build_Cache_get();
     cache->version = CTC_VERSION;
-    sym = ct_symbols_symbols_new();
+    sym = ct_symbols_Symbols_new();
     if ((!sym))     {
         fprintf(stderr, "ctc: out of memory\n");
         return 1;

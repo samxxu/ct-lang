@@ -1184,9 +1184,9 @@ CONSTRUCT_RE = re.compile(
     re.M)
 ASSERT_RE = re.compile(r"\b(?:if|assert)\s*\(")
 REAL_RE = re.compile(r"TWO-INSTANCE-REAL:\s*([A-Za-z_]\w*)")
-NEW_RE = re.compile(r"\bsymbols_new\s*\(")
+NEW_RE = re.compile(r"\bSymbols::new\s*\(")
 # D-053 W12: the Symbols host and the five sessions it owns are the types whose
-# two-instance proof is a *construction* (two `symbols_new` hosts), not two
+# two-instance proof is a *construction* (two `Symbols::new` hosts), not two
 # aliases of one singleton. Their fixtures must carry the REAL marker.
 REAL_REQUIRED = frozenset(("Symbols", "TmplReg", "InstReg", "ImplReg",
                            "AdtReg", "AliasExport"))
@@ -1233,7 +1233,7 @@ def check_two_instance(root, fixture_dir=TWO_INSTANCE_DIR):
                               % (rel, real.group(1), name))
             if len(NEW_RE.findall(text)) < 2:
                 errors.append("%s: real fixture does not construct two "
-                              "symbols_new hosts" % rel)
+                              "Symbols::new hosts" % rel)
             if "symbols_get" in text:
                 errors.append("%s: real fixture still uses symbols_get"
                               % rel)
@@ -1676,8 +1676,8 @@ def selftest():
         "   TWO-INSTANCE-REAL: TokenStream */\n"
         "static int one(void)\n"
         "{\n"
-        "    struct H *a = symbols_new();\n"
-        "    struct H *b = symbols_new();\n"
+        "    struct H *a = Symbols::new();\n"
+        "    struct H *b = Symbols::new();\n"
         "    if (a == b) return 1;\n"
         "    if (a->regs == b->regs) return 1;\n"
         "    if (a->n != b->n) return 1;\n"
@@ -1702,21 +1702,21 @@ def selftest():
     with tempfile.TemporaryDirectory() as root:
         write_two_tree(root, {"TokenStream.ct": real_alias})
         errors, _ = check_two_instance(root, "test/ast/two_instance")
-        if not any("TokenStream" in e and "symbols_new" in e for e in errors):
+        if not any("TokenStream" in e and "Symbols::new" in e for e in errors):
             fails.append("two-instance real alias: expected red")
     real_one = (
         "/* TWO-INSTANCE: TokenStream\n"
         "   TWO-INSTANCE-REAL: TokenStream */\n"
         "static int one(void)\n"
         "{\n"
-        "    struct H *a = symbols_new();\n"
+        "    struct H *a = Symbols::new();\n"
         "    if (!a) return 1;\n"
         "    return 0;\n"
         "}\n")
     with tempfile.TemporaryDirectory() as root:
         write_two_tree(root, {"TokenStream.ct": real_one})
         errors, _ = check_two_instance(root, "test/ast/two_instance")
-        if not any("TokenStream" in e and "two symbols_new" in e for e in errors):
+        if not any("TokenStream" in e and "two Symbols::new" in e for e in errors):
             fails.append("two-instance real single host: expected red")
 
     # D-053 W12: a required real host without the marker is red even when its
@@ -1725,8 +1725,8 @@ def selftest():
         "/* TWO-INSTANCE: Symbols */\n"
         "static int one(void)\n"
         "{\n"
-        "    struct Symbols *a = symbols_new();\n"
-        "    struct Symbols *b = symbols_new();\n"
+        "    struct Symbols *a = Symbols::new();\n"
+        "    struct Symbols *b = Symbols::new();\n"
         "    if (!a || !b || a->regs == b->regs) return 1;\n"
         "    return 0;\n"
         "}\n")

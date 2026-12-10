@@ -48,7 +48,7 @@ UP = [
     ("match", re.compile(r"\bmatch\s*\(")),
     ("vec", re.compile(r"\bVec\s*<")),
     ("vec_op", re.compile(r"\.\s*(?:push|len|release|at|get)\s*\(")),
-    ("intern", re.compile(r"\bct_intern(?:f|_len)?\s*\(")),
+    ("intern", re.compile(r"\b(?:ct_intern(?:f|_len)?|ct_InternNs::intern(?:_len)?)\s*\(")),
     ("errdefer", re.compile(r"\berrdefer\b")),
 ]
 

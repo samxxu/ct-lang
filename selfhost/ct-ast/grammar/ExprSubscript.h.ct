@@ -150,10 +150,10 @@ pub const char *ci_subst_type( const char *bty, int row,
     pt = type;
     if (row < 0) return pt;
     base = (strncmp(bty, "struct ", 7) == 0) ? bty + 7 : bty;
-    inst = symbols::sym_adt(self->wire.sym)->regs->inst.ct_inst_find(base);
+    inst = self->wire.sym->adt()->regs->inst.ct_inst_find(base);
     if (inst < 0) return pt;
-    im = symbols::sym_adt(self->wire.sym)->regs->impl.ct_impls(&nimpls);
-    ins = symbols::sym_adt(self->wire.sym)->regs->inst.ct_insts(&nins);
+    im = self->wire.sym->adt()->regs->impl.ct_impls(&nimpls);
+    ins = self->wire.sym->adt()->regs->inst.ct_insts(&nins);
     if (!im || !ins || row >= nimpls || inst >= nins) return pt;
     for (j = 0; j < im[row].ntparams; j++) {
         if (!im[row].tparam[j]) continue;
@@ -203,13 +203,13 @@ pub int ci_collect( const char *bty, const char *name,
     if (!bty || !name) return 0;
     if (strncmp(bty, "struct ", 7) != 0) return 0;
     base = bty + 7;
-    inst = symbols::sym_adt(self->wire.sym)->regs->inst.ct_inst_find(base);
+    inst = self->wire.sym->adt()->regs->inst.ct_inst_find(base);
     if (inst >= 0) {
-        im = symbols::sym_adt(self->wire.sym)->regs->impl.ct_impls(&nimpls);
+        im = self->wire.sym->adt()->regs->impl.ct_impls(&nimpls);
         for (ii = 0; im && ii < nimpls; ii++) {
             int declares = 0;
             if (im[ii].use[0]) continue;
-            if (!symbols::sym_adt(self->wire.sym)->regs->impl.ct_impl_matches(ii, inst)) continue;
+            if (!self->wire.sym->adt()->regs->impl.ct_impl_matches(ii, inst)) continue;
             for (m = (*self->wire.arena->node(im[ii].node)).a; m >= 0;
                  m = (*self->wire.arena->node(m)).next)
                 if ((*self->wire.arena->node(m)).kind == N_METHOD
@@ -466,16 +466,16 @@ pub int ckf_is_adt( const char *base){
     int ti, ii, ni, nti, tr;
     struct StructInst *ins;
     struct StructTmpl *tps;
-    struct TypeTable *w11_types_36 = symbols::sym_types(self->wire.sym);
+    struct TypeTable *w11_types_36 = self->wire.sym->types();
     ti = w11_types_36->find_type(base);
-    if (ti >= 0 && symbols::sym_types(self->wire.sym)->types[ti].kind == 7) return 1;
-    ii = symbols::sym_adt(self->wire.sym)->regs->inst.ct_inst_find(base);
+    if (ti >= 0 && self->wire.sym->types()->types[ti].kind == 7) return 1;
+    ii = self->wire.sym->adt()->regs->inst.ct_inst_find(base);
     if (ii < 0) return 0;
-    ins = symbols::sym_adt(self->wire.sym)->regs->inst.ct_insts(&ni);
+    ins = self->wire.sym->adt()->regs->inst.ct_insts(&ni);
     if (!ins || ii >= ni) return 0;
     tr = ins[ii].tmpl_row;
-    if (tr < 0) tr = symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_find(ins[ii].tmpl, self->modes.cur_unit);
-    tps = symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpls(&nti);
+    if (tr < 0) tr = self->wire.sym->adt()->regs->tmpl.ct_tmpl_find(ins[ii].tmpl, self->modes.cur_unit);
+    tps = self->wire.sym->adt()->regs->tmpl.ct_tmpls(&nti);
     return tps && tr >= 0 && tr < nti && tps[tr].is_adt;
 }
 
@@ -498,11 +498,11 @@ pub const char *ckf_candidates_text( int si){
     char *buf = 0;
     int cap = 0, i, nf;
     const char *out;
-    struct AdtTable *w11_adt_169 = symbols::sym_adt(self->wire.sym);
+    struct AdtTable *w11_adt_169 = self->wire.sym->adt();
     nf = w11_adt_169->struct_at(si)->nfields;
     if (source::ct_TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
     for (i = 0; i < nf; i++) {
-    struct AdtTable *w11_adt_170 = symbols::sym_adt(self->wire.sym);
+    struct AdtTable *w11_adt_170 = self->wire.sym->adt();
         const char *nm = w11_adt_170->struct_field_at(si, i)->name;
         if (i > 0 && source::ct_TextNs::cat(&buf, &cap, ", ") != 0) goto fail;
         if (source::ct_TextNs::cat(&buf, &cap, "'") != 0) goto fail;
@@ -608,9 +608,9 @@ impl ExprSubscript for ct_ExprSubscript {
 
         (void)self->e;
         base = (strncmp(bty, "struct ", 7) == 0) ? bty + 7 : bty;
-        inst = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(base);
+        inst = self->e->wire.sym->adt()->regs->inst.ct_inst_find(base);
         if (inst >= 0) {
-            ins = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_insts(&n);
+            ins = self->e->wire.sym->adt()->regs->inst.ct_insts(&n);
             if (ins && inst < n && ins[inst].nargs > 0) {
                 if (ins[inst].nargs > 1)
                     return source::ct_internf("%s<%s, %s>", ins[inst].tmpl,
@@ -682,16 +682,16 @@ impl ExprSubscript for ct_ExprSubscript {
         const char *actual, *ak, *msg, *label;
         char *buf = 0;
         int cap = 0, ncand = 0;
-        struct AliasTable *w11_aliases_171 = symbols::sym_aliases(self->e->wire.sym)->table;
+        struct AliasTable *w11_aliases_171 = self->e->wire.sym->aliases()->table;
         
 
         ti = w11_aliases_171->find_trait(trname);
         label = trname ? trname : "";
         /* D034-1 / D034-8: nothing marked `index` for this operation. */
         if (ti >= 0)
-            for (j = 0; j < symbols::sym_adt(self->e->wire.sym)->traits[ti].nm; j++) {
+            for (j = 0; j < self->e->wire.sym->adt()->traits[ti].nm; j++) {
                 struct MethodSig *m =
-                    &symbols::sym_adt(self->e->wire.sym)->traits[ti].m[j];
+                    &self->e->wire.sym->adt()->traits[ti].m[j];
                 if (!m->is_index || !m->name || strcmp(m->name, name) != 0)
                     continue;
                 nidx++;
@@ -729,9 +729,9 @@ impl ExprSubscript for ct_ExprSubscript {
         }
         ak = symbols::ct_TypeInstNs::type_key_low(actual);
         if (!ak) return self->e->wire.sup->ps_fail( "out of memory");
-        for (j = 0; j < symbols::sym_adt(self->e->wire.sym)->traits[ti].nm; j++) {
+        for (j = 0; j < self->e->wire.sym->adt()->traits[ti].nm; j++) {
             struct MethodSig *m =
-                &symbols::sym_adt(self->e->wire.sym)->traits[ti].m[j];
+                &self->e->wire.sym->adt()->traits[ti].m[j];
             const char *pk;
             if (!m->is_index || !m->name || strcmp(m->name, name) != 0)
                 continue;
@@ -746,9 +746,9 @@ impl ExprSubscript for ct_ExprSubscript {
             /* D034-2: list the declared key types of the indexed candidates. */
             if (source::ct_TextNs::init(&buf, &cap, 64) != 0)
                 return self->e->wire.sup->ps_fail( "out of memory");
-            for (j = 0; j < symbols::sym_adt(self->e->wire.sym)->traits[ti].nm; j++) {
+            for (j = 0; j < self->e->wire.sym->adt()->traits[ti].nm; j++) {
                 struct MethodSig *m =
-                    &symbols::sym_adt(self->e->wire.sym)->traits[ti].m[j];
+                    &self->e->wire.sym->adt()->traits[ti].m[j];
                 if (!m->is_index || !m->name || strcmp(m->name, name) != 0)
                     continue;
                 if (m->nparams != want || !m->has_params()) continue;
@@ -775,7 +775,7 @@ impl ExprSubscript for ct_ExprSubscript {
                well-formed trait; keep one wording instead of picking a slot. */
             msg = source::ct_scratch_fmt(
                 "trait '%s' marks more than one indexed '%s' for key type '%s'",
-                label, name, symbols::sym_adt(self->e->wire.sym)->traits[ti].m[match].type_at(0));
+                label, name, self->e->wire.sym->adt()->traits[ti].m[match].type_at(0));
             return diag::ct_DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
         }
         if (call_node >= 0 && call_node < self->e->wire.arena->nnode()) {
@@ -900,7 +900,7 @@ fail:
            type. A complete-layout type and a plain forward declaration fall
            through unchanged (the latter keeps the L52-1 wording below). */
         if (self->e->wire.sup->ps_opaque_value_check( bty, srcpos) != 0) return -1;
-        struct AdtTable *w11_adt_172 = symbols::sym_adt(self->e->wire.sym);
+        struct AdtTable *w11_adt_172 = self->e->wire.sym->adt();
         si = w11_adt_172->find_struct(base);
         if (si < 0) return 0;
         /* A forward declaration has no field rows yet; leave it to the

@@ -27,6 +27,7 @@ struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
+struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -490,8 +491,8 @@ int ct_grammar_outlives(struct symbols_Symbols *, int, int);
 /* selfhost/ct-ast/grammar/StmtScope.h.ct:24 */
 int ct_grammar_var_scope(struct symbols_Symbols * sym, int vi) {
     int s;
-    struct symbols_Scope * w11_scope_357 = ct_symbols_sym_scope(sym);
-    for (s = (ct_symbols_sym_scope(sym)->nscope - 1); s >= 0; s--)     {
+    struct symbols_Scope * w11_scope_357 = ct_symbols_Symbols_scope(sym);
+    for (s = (ct_symbols_Symbols_scope(sym)->nscope - 1); s >= 0; s--)     {
         if (w11_scope_357->__symbols_scopecoreops_vptr->scope_at(w11_scope_357, s) <= vi)         {
             return s;
         }
@@ -503,7 +504,7 @@ int ct_grammar_outlives(struct symbols_Symbols * sym, int target, int source) {
     if (((target < 0) || (source < 0)))     {
         return 0;
     }
-    struct symbols_Scope * w11_scope_358 = ct_symbols_sym_scope(sym);
+    struct symbols_Scope * w11_scope_358 = ct_symbols_Symbols_scope(sym);
     if ((w11_scope_358->__symbols_scopecoreops_vptr->var_at(w11_scope_358, target)->is_global || w11_scope_358->__symbols_scopecoreops_vptr->var_at(w11_scope_358, target)->is_static))     {
         return 1;
     }

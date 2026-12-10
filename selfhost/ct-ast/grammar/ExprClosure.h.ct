@@ -138,8 +138,8 @@ pub int closure_copy( const char **dst, const char *src, const char *what){
 }
 
 pub int closure_capture_add( int ci, int vi, int line){
-    struct Closure *c = &symbols::sym_scope(self->wire.sym)->closures[ci];
-    struct Scope *w11_scope_26 = symbols::sym_scope(self->wire.sym);
+    struct Closure *c = &self->wire.sym->scope()->closures[ci];
+    struct Scope *w11_scope_26 = self->wire.sym->scope();
     const char *name = w11_scope_26->var_at(vi)->name;
     char msg[512];
     int k;
@@ -186,7 +186,7 @@ pub int closure_capture_add( int ci, int vi, int line){
        stays a plain local and is not copied up. */
     for (k = self->slices.closure->ncl_stack - 2; k >= 0; k--) {
         int oi = self->slices.closure->cl_stack[k];
-        struct Closure *oc = &symbols::sym_scope(self->wire.sym)->closures[oi];
+        struct Closure *oc = &self->wire.sym->scope()->closures[oi];
         int j, dup = 0;
 
         if (vi >= self->slices.closure->cl_pstart[k]) continue;
@@ -196,7 +196,7 @@ pub int closure_capture_add( int ci, int vi, int line){
         if (oc->ncap >= 16)
             return self->wire.sup->ps_fail( "a closure takes too many captures (limit 16)");
         if (self->closure_copy( &oc->cap_name[oc->ncap], name, "a captured name") != 0) return -1;
-        struct Scope *w11_scope_32 = symbols::sym_scope(self->wire.sym);
+        struct Scope *w11_scope_32 = self->wire.sym->scope();
         if (self->closure_copy( &oc->cap_type[oc->ncap], w11_scope_32->var_at(vi)->type,
                          "a captured type") != 0) return -1;
         oc->ncap++;
@@ -220,9 +220,9 @@ pub int closure_walk( int ci, int n, int pstart){
            call node spells in `text2`, not in a child: a closure cannot capture
            another closure (E7). */
         if (nd->kind == N_CALL) {
-            struct ParseCtx *w11_ctx_33 = symbols::sym_ctx(self->wire.sym);
+            struct ParseCtx *w11_ctx_33 = self->wire.sym->ctx();
             vi = w11_ctx_33->find_var(nd->text2);
-            struct Scope *w11_scope_34 = symbols::sym_scope(self->wire.sym);
+            struct Scope *w11_scope_34 = self->wire.sym->scope();
             if (vi >= 0 && vi < pstart && !w11_scope_34->var_at(vi)->is_global
                 && w11_scope_34->var_at(vi)->is_closure) {
                 todo.release();
@@ -231,10 +231,10 @@ pub int closure_walk( int ci, int n, int pstart){
             }
         }
         if (nd->kind == N_VAR) {
-            struct ParseCtx *w11_ctx_35 = symbols::sym_ctx(self->wire.sym);
+            struct ParseCtx *w11_ctx_35 = self->wire.sym->ctx();
             vi = w11_ctx_35->find_var(nd->text2);
             if (vi < 0 || vi >= pstart) continue;
-            struct Scope *w11_scope_36 = symbols::sym_scope(self->wire.sym);
+            struct Scope *w11_scope_36 = self->wire.sym->scope();
             if (w11_scope_36->var_at(vi)->is_global) continue;
             rc = self->closure_capture_add( ci, vi, nd->line);
             if (rc != 0) {
@@ -256,7 +256,7 @@ pub int closure_walk( int ci, int n, int pstart){
 
 pub int closure_walk_shadow( int ci, int n){
     struct Node *nd;
-    struct Closure *c = &symbols::sym_scope(self->wire.sym)->closures[ci];
+    struct Closure *c = &self->wire.sym->scope()->closures[ci];
     char msg[512];
     int k;
     Vec<int> todo;
@@ -288,7 +288,7 @@ pub int closure_walk_shadow( int ci, int n){
 
 pub int closure_walk_mutate( int ci, int n){
     struct Node *nd;
-    struct Closure *c = &symbols::sym_scope(self->wire.sym)->closures[ci];
+    struct Closure *c = &self->wire.sym->scope()->closures[ci];
     Vec<int> todo;
 
     if (n >= 0) todo.push(n);
@@ -399,9 +399,9 @@ impl ExprClosure for ct_ExprClosure {
         if ((*self->e->wire.arena->node(a)).kind == N_CLOSURE) return 1;
         if ((*self->e->wire.arena->node(a)).kind != N_VAR) return 0;
         name = (*self->e->wire.arena->node(a)).text2;
-        struct ParseCtx *w11_ctx_37 = symbols::sym_ctx(self->e->wire.sym);
+        struct ParseCtx *w11_ctx_37 = self->e->wire.sym->ctx();
         vi = w11_ctx_37->find_var(name);
-        struct Scope *w11_scope_38 = symbols::sym_scope(self->e->wire.sym);
+        struct Scope *w11_scope_38 = self->e->wire.sym->scope();
         return vi >= 0 && w11_scope_38->var_at(vi)->is_closure;
     }
 
@@ -425,7 +425,7 @@ impl ExprClosure for ct_ExprClosure {
         const char *ft;
 
         e8 = "the compiler cannot see whether the callee keeps the environment; the environment dies with this frame";
-        struct FnRegistry *w11_fns_19 = symbols::sym_fns(self->e->wire.sym);
+        struct FnRegistry *w11_fns_19 = self->e->wire.sym->fns();
         if (fi >= 0) np = w11_fns_19->fn_at(fi)->nparams;
         else np = 0;
         cur = args;
@@ -434,7 +434,7 @@ impl ExprClosure for ct_ExprClosure {
             if (self->e->slices.closure->arg_is_closure(cur)) {
                 ok = 0;
                 ft = "";
-                struct FnRegistry *w11_fns_20 = symbols::sym_fns(self->e->wire.sym);
+                struct FnRegistry *w11_fns_20 = self->e->wire.sym->fns();
                 if (fi >= 0 && pos < np) ft = w11_fns_20->fn_ptype(fi, pos);
                 if (fi >= 0 && pos + 1 < np)
                     ok = self->e->slices.closure->formal_is_env_fn(ft)
@@ -460,12 +460,12 @@ impl ExprClosure for ct_ExprClosure {
                     if (self->e->slices.closure->closure_arg_bind((*self->e->wire.arena->node(cur)).num, ft) != 0)
                         return -1;
                 } else {
-                struct ParseCtx *w11_ctx_39 = symbols::sym_ctx(self->e->wire.sym);
+                struct ParseCtx *w11_ctx_39 = self->e->wire.sym->ctx();
                     /* R03: a declared binding fills the pair as well. Its own
                        trampoline keeps the return type its declaration took, so
                        only the parameter tail is compared. */
                     int vi = w11_ctx_39->find_var((*self->e->wire.arena->node(cur)).text2);
-                    struct Scope *w11_scope_40 = symbols::sym_scope(self->e->wire.sym);
+                    struct Scope *w11_scope_40 = self->e->wire.sym->scope();
                     if (vi >= 0 && w11_scope_40->var_at(vi)->is_closure
                         && self->e->closure_match( w11_scope_40->var_at(vi)->closure_id, ft, 1, 0) != 0)
                         return -1;
@@ -485,20 +485,20 @@ impl ExprClosure for ct_ExprClosure {
         const char *ft;
         int cur, pos, ok, np;
 
-        np = symbols::sym_adt(self->e->wire.sym)->traits[ti].m[mi].nparams;
+        np = self->e->wire.sym->adt()->traits[ti].m[mi].nparams;
         cur = args;
         pos = 0;
         while (cur > 0) {
             if (self->e->slices.closure->arg_is_closure(cur)) {
                 ok = 0;
                 ft = "";
-                if (pos < np) ft = symbols::sym_adt(self->e->wire.sym)->traits[ti].m[mi].type_at(pos);
+                if (pos < np) ft = self->e->wire.sym->adt()->traits[ti].m[mi].type_at(pos);
                 /* D25-5: the `...` tail has no fixed slot pair. When the
                    method is variadic and the pair would run past its named
                    parameters, that is L25-3 -- a case of its own, not the
                    generic non-pair L25-1 (the wording would otherwise say
                    got ''). */
-                if (symbols::sym_adt(self->e->wire.sym)->traits[ti].m[mi].variadic
+                if (self->e->wire.sym->adt()->traits[ti].m[mi].variadic
                     && (pos >= np || pos + 1 >= np)) {
                     diag::ct_DiagBanner::sem_error(srcpos,
                         "a map recipe cannot pass a closure through '...'",
@@ -509,7 +509,7 @@ impl ExprClosure for ct_ExprClosure {
                 }
                 if (pos + 1 < np)
                     ok = self->e->slices.closure->formal_is_env_fn(ft)
-                         && self->e->slices.closure->type_is_void_ptr(symbols::sym_adt(self->e->wire.sym)->traits[ti].m[mi].type_at(pos + 1));
+                         && self->e->slices.closure->type_is_void_ptr(self->e->wire.sym->adt()->traits[ti].m[mi].type_at(pos + 1));
                 if (!ok) {
                     diag::ct_DiagBanner::sem_error(srcpos, source::ct_scratch_fmt(
                         "a closure argument must fill a '(fn, env)' parameter pair (got '%s')",
@@ -522,9 +522,9 @@ impl ExprClosure for ct_ExprClosure {
                     if (self->e->slices.closure->closure_arg_bind((*self->e->wire.arena->node(cur)).num, ft) != 0)
                         return -1;
                 } else {
-                struct ParseCtx *w11_ctx_41 = symbols::sym_ctx(self->e->wire.sym);
+                struct ParseCtx *w11_ctx_41 = self->e->wire.sym->ctx();
                     int vi = w11_ctx_41->find_var((*self->e->wire.arena->node(cur)).text2);
-                    struct Scope *w11_scope_42 = symbols::sym_scope(self->e->wire.sym);
+                    struct Scope *w11_scope_42 = self->e->wire.sym->scope();
                     if (vi >= 0 && w11_scope_42->var_at(vi)->is_closure
                         && self->e->closure_match( w11_scope_42->var_at(vi)->closure_id, ft, 1, 0) != 0)
                         return -1;
@@ -544,7 +544,7 @@ impl ExprClosure for ct_ExprClosure {
         const char *ab;
         int r = arg_class_text(formal, actual, &fb, &ab);
         if (r == 2) {
-        struct AdtTable *w11_adt_21 = symbols::sym_adt(self->e->wire.sym);
+        struct AdtTable *w11_adt_21 = self->e->wire.sym->adt();
             int fs = w11_adt_21->find_struct(fb + 6);
             int as = w11_adt_21->find_struct(ab + 6);
             r = (fs < 0 || as < 0) ? -1 : (fs != as);
@@ -557,11 +557,11 @@ impl ExprClosure for ct_ExprClosure {
         int vi;
 
         if (self->e->closure_match( ci, host, 0, 1) != 0) return -1;
-        struct ParseCtx *w11_ctx_43 = symbols::sym_ctx(self->e->wire.sym);
+        struct ParseCtx *w11_ctx_43 = self->e->wire.sym->ctx();
         vi = w11_ctx_43->find_var(vname);
         if (vi < 0)
             return self->e->wire.sup->ps_fail( "a closure cannot be used where a plain function pointer is expected");
-            struct Scope *w11_scope_44 = symbols::sym_scope(self->e->wire.sym);
+            struct Scope *w11_scope_44 = self->e->wire.sym->scope();
         if (w11_scope_44->var_at(vi)->is_global || w11_scope_44->var_at(vi)->is_static)
             return self->e->wire.sup->ps_fail( source::ct_scratch_fmt(
                 "a closure cannot be stored in '%s' (its scope outlives the closure)", vname));
@@ -584,14 +584,14 @@ impl ExprClosure for ct_ExprClosure {
         line = self->e->wire.stream.line();
         col = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
         owner = (self->e->tables.cur_func && *self->e->tables.cur_func) ? *self->e->tables.cur_func : "";
-        struct Scope *w11_scope_47 = symbols::sym_scope(self->e->wire.sym);
+        struct Scope *w11_scope_47 = self->e->wire.sym->scope();
         ci = w11_scope_47->closure_new(owner);
-        struct CNameTable *w11_cnames_48 = symbols::sym_cnames(self->e->wire.sym);
+        struct CNameTable *w11_cnames_48 = self->e->wire.sym->cnames();
         if (ci < 0) return self->e->wire.sup->ps_fail( w11_cnames_48->last_error());
-        symbols::sym_scope(self->e->wire.sym)->closures[ci].line = line;
-        symbols::sym_scope(self->e->wire.sym)->closures[ci].col = col;
+        self->e->wire.sym->scope()->closures[ci].line = line;
+        self->e->wire.sym->scope()->closures[ci].col = col;
         self->e->wire.sup->ps_lex_next();                       /* the `(` */
-        pstart = symbols::sym_scope(self->e->wire.sym)->nvar;
+        pstart = self->e->wire.sym->scope()->nvar;
         if (w11_scope_47->push_scope() != 0) return self->e->wire.sup->ps_fail( w11_cnames_48->last_error());
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(")"))) {
             for (;;) {
@@ -609,15 +609,15 @@ impl ExprClosure for ct_ExprClosure {
                     self->e->wire.sup->ps_lex_next();
                 }
                 if (!pname_t) return self->e->wire.sup->ps_fail( "out of memory");
-                struct Scope *w11_scope_51 = symbols::sym_scope(self->e->wire.sym);
-                struct CNameTable *w11_cnames_52 = symbols::sym_cnames(self->e->wire.sym);
+                struct Scope *w11_scope_51 = self->e->wire.sym->scope();
+                struct CNameTable *w11_cnames_52 = self->e->wire.sym->cnames();
                 if (w11_scope_51->declare_var(pname_t, typebuf) != 0)
                     return self->e->wire.sup->ps_fail( w11_cnames_52->last_error());
-                if (symbols::sym_scope(self->e->wire.sym)->closures[ci].nparams >= 16)
+                if (self->e->wire.sym->scope()->closures[ci].nparams >= 16)
                     return self->e->wire.sup->ps_fail( "a closure takes too many parameters (limit 16)");
-                symbols::sym_scope(self->e->wire.sym)->closures[ci].ptype[symbols::sym_scope(self->e->wire.sym)->closures[ci].nparams] = typebuf;
-                symbols::sym_scope(self->e->wire.sym)->closures[ci].pname[symbols::sym_scope(self->e->wire.sym)->closures[ci].nparams] = pname_t;
-                symbols::sym_scope(self->e->wire.sym)->closures[ci].nparams++;
+                self->e->wire.sym->scope()->closures[ci].ptype[self->e->wire.sym->scope()->closures[ci].nparams] = typebuf;
+                self->e->wire.sym->scope()->closures[ci].pname[self->e->wire.sym->scope()->closures[ci].nparams] = pname_t;
+                self->e->wire.sym->scope()->closures[ci].nparams++;
                 if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(",")) {
                     self->e->wire.sup->ps_lex_next();
                     continue;
@@ -645,7 +645,7 @@ impl ExprClosure for ct_ExprClosure {
             if (!self->e->slices.closure->st_hook)
                 return self->e->wire.sup->ps_fail( "a block-bodied closure needs the statement parser");
             body = self->e->slices.closure->st_hook(0, 0);
-            symbols::sym_scope(self->e->wire.sym)->closures[ci].is_block = 1;
+            self->e->wire.sym->scope()->closures[ci].is_block = 1;
         } else {
             save_assign = self->e->slices.types->assign_ok;
             self->e->slices.types->assign_ok = 1;
@@ -654,14 +654,14 @@ impl ExprClosure for ct_ExprClosure {
         }
         self->e->slices.types->try_ban--;
         if (body < 0) return -1;
-        symbols::sym_scope(self->e->wire.sym)->closures[ci].body = body;
+        self->e->wire.sym->scope()->closures[ci].body = body;
         if (self->e->closure_walk( ci, body, pstart) != 0) return -1;
         if (self->e->closure_walk_shadow( ci, body) != 0) return -1;
         if (self->e->closure_walk_mutate( ci, body) != 0) return -1;
         if (self->e->slices.closure->ncl_stack > 0 && self->e->slices.closure->cl_stack[self->e->slices.closure->ncl_stack - 1] == ci)
             self->e->slices.closure->ncl_stack--;
-            struct Scope *w11_scope_53 = symbols::sym_scope(self->e->wire.sym);
-            struct CNameTable *w11_cnames_54 = symbols::sym_cnames(self->e->wire.sym);
+            struct Scope *w11_scope_53 = self->e->wire.sym->scope();
+            struct CNameTable *w11_cnames_54 = self->e->wire.sym->cnames();
         if (w11_scope_53->pop_scope() != 0) return self->e->wire.sup->ps_fail( w11_cnames_54->last_error());
         n = self->e->wire.sup->ps_new_node( N_CLOSURE);
         if (n < 0) return -1;

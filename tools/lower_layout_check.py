@@ -841,9 +841,9 @@ def s10_errors(root):
         if 'ct_internf(\n                        "%s[_ct_i]"' not in st:
             errs.append("s10: the loop receiver spelling must be"
                         " `ct_internf(\"%s[_ct_i]\", ...)`")
-        if "ct_intern_len(tag, bl)" not in st:
+        if "source::ct_InternNs::intern_len(tag, bl)" not in st:
             errs.append("s10: the vptr base tag must be"
-                        " `ct_intern_len(tag, bl)`")
+                        " `source::ct_InternNs::intern_len(tag, bl)`")
     return errs
 
 
@@ -1135,7 +1135,7 @@ pub void ct_lir_free(void)
                 "static int lw_stmt_decl(struct LowerSession *w, int tsid)\n"
                 "{\n    const char *base, *recv;\n    int bl = 0;\n"
                 "    (void)w; (void)tsid;\n"
-                "    base = ct_intern_len(tag, bl);\n"
+                "    base = source::ct_InternNs::intern_len(tag, bl);\n"
                 "    recv = ct_internf(\"(*%s)\", \"x\");\n"
                 "    (void)ct_internf(\n                        "
                 "\"%s[_ct_i]\", \"x\");\n"
@@ -1456,7 +1456,7 @@ def selftest():
                mutate_file(LOWER_EXPR, "pub struct ct_cond_text {", "x {"),
                True)
     expect_s10("a re-added fixed-buffer base is red",
-               mutate_file(LOWER_STMT, "ct_intern_len(tag, bl)",
+               mutate_file(LOWER_STMT, "source::ct_InternNs::intern_len(tag, bl)",
                            "snprintf(base, 512, \"%s\", tag)"), True)
     expect_s10("a re-added fixed-buffer receiver is red",
                mutate_file(LOWER_STMT, 'ct_internf("(*%s)"',

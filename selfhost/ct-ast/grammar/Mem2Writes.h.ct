@@ -139,8 +139,8 @@ static int mem2_param_node(struct Arena *ar, int params, int idx)
 static int mem2_fn_params(struct Arena *ar, struct Symbols *sym, int fi)
 {
     int body;
-    if (fi < 0 || fi >= symbols::sym_fns(sym)->nfunc) return -1;
-    struct FnRegistry *w11_fns_32 = symbols::sym_fns(sym);
+    if (fi < 0 || fi >= sym->fns()->nfunc) return -1;
+    struct FnRegistry *w11_fns_32 = sym->fns();
     body = w11_fns_32->fn_at(fi)->body;
     if (body < 0 || body >= ar->nnode()) return -1;
     if ((*ar->node(body)).kind != 3) return -1;
@@ -172,10 +172,10 @@ static int mem2_lhs_escapes(struct Arena *ar, struct Symbols *sym, int lhs)
     if (lhs < 0 || lhs >= ar->nnode()) return 0;
     k = (*ar->node(lhs)).kind;
     if (k == N_VAR) {
-    struct ParseCtx *w11_ctx_91 = symbols::sym_ctx(sym);
+    struct ParseCtx *w11_ctx_91 = sym->ctx();
         vi = w11_ctx_91->find_var((*ar->node(lhs)).text2);
         if (vi < 0) return 0;
-        struct Scope *w11_scope_92 = symbols::sym_scope(sym);
+        struct Scope *w11_scope_92 = sym->scope();
         return w11_scope_92->var_at(vi)->is_global || w11_scope_92->var_at(vi)->is_static;
     }
     return k == N_ARROW || k == N_MEMBER || k == N_INDEX || k == N_DEREF;
@@ -195,10 +195,10 @@ static int mem2_receiver_is_container(struct Arena *ar, struct Symbols *sym, int
     int vi;
     if (recv < 0 || recv >= ar->nnode()) return 0;
     if ((*ar->node(recv)).kind != N_VAR) return 0;
-    struct ParseCtx *w11_ctx_93 = symbols::sym_ctx(sym);
+    struct ParseCtx *w11_ctx_93 = sym->ctx();
     vi = w11_ctx_93->find_var((*ar->node(recv)).text2);
     if (vi < 0) return 0;
-    struct Scope *w11_scope_94 = symbols::sym_scope(sym);
+    struct Scope *w11_scope_94 = sym->scope();
     return symbols::ct_TypeTextNs::is_container(w11_scope_94->var_at(vi)->type);
 }
 
@@ -261,7 +261,7 @@ pub int mem2_scan_function(struct Arena *ar, struct Symbols *sym, int fi,
             /* aux 0 is a resolved named call; 1/2 are calls through a pointer
                and stay outside the summary (baseline §5 P5). */
             if ((*ar->node(n)).aux != 0) continue;
-            struct FnRegistry *w11_fns_33 = symbols::sym_fns(sym);
+            struct FnRegistry *w11_fns_33 = sym->fns();
             callee = w11_fns_33->find_func((*ar->node(n)).text2);
             if (callee < 0) continue;
             if (mem2_add_call(fi, callee, (int)(*ar->node(n)).line) != 0) return -1;
@@ -334,7 +334,7 @@ pub int mem2_finish_unit(struct Arena *ar, struct Symbols *sym,
         if (callee < fn_start || callee >= fn_end) continue;   /* cross-unit: pass */
         if (caller < fn_start || caller >= fn_end) continue;
         if (caller == callee) continue;
-        struct FnRegistry *w11_fns_34 = symbols::sym_fns(sym);
+        struct FnRegistry *w11_fns_34 = sym->fns();
                                 /* recursion: pass */
         if (w11_fns_34->fn_at(callee)->ntparams > 0) continue;         /* template: pass */
         cparams = mem2_fn_params(ar, sym, callee);
@@ -343,7 +343,7 @@ pub int mem2_finish_unit(struct Arena *ar, struct Symbols *sym,
             p = mem2_param_node(ar, cparams, j);
             if (p < 0) continue;
             if ((*ar->node(p)).num == 0 && (*ar->node(p)).sflags == 0) continue;
-            struct FnRegistry *w11_fns_36 = symbols::sym_fns(sym);
+            struct FnRegistry *w11_fns_36 = sym->fns();
             if ((int)(unsigned char)w11_fns_36->fn_pann(callee, j) == 1) continue;
              /* borrow */
             ptype = w11_fns_36->fn_ptype(callee, j);

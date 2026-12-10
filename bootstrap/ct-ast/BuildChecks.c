@@ -45,6 +45,7 @@ struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
+struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -529,7 +530,7 @@ void ct_semantics_build_checks_arena_reset(void *);
 
 /* selfhost/ct-ast/semantics/BuildChecks.h.ct:69 */
 static __attribute__((unused)) const char * ct_bc_cycle_file(struct program_Program * prog, struct symbols_Symbols * sym, const char * path, int si) {
-    struct symbols_AdtTable * w11_adt_369 = ct_symbols_sym_adt(sym);
+    struct symbols_AdtTable * w11_adt_369 = ct_symbols_Symbols_adt(sym);
     int o = w11_adt_369->__symbols_structops_vptr->struct_at(w11_adt_369, si)->owner;
     if (((((o >= 0) && (o < prog->unit_table.nunits)) && prog->unit_table.units[o].path) && prog->unit_table.units[o].path[0]))     {
         return prog->unit_table.units[o].path;
@@ -553,23 +554,23 @@ static __attribute__((unused)) int ct_bc_cycle_is_builtin_Box(struct symbols_Sym
     if (strncmp(b, "struct ", 7) == 0)     {
         b += 7;
     }
-    struct symbols_AdtTable * _ct_tmp212 = ct_symbols_sym_adt(sym);
-    inst = _ct_tmp212->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp212->regs->inst, b);
+    struct symbols_AdtTable * _ct_tmp208 = ct_symbols_Symbols_adt(sym);
+    inst = _ct_tmp208->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp208->regs->inst, b);
     if (inst < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp213 = ct_symbols_sym_adt(sym);
-    ins = _ct_tmp213->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp213->regs->inst, (&tn));
+    struct symbols_AdtTable * _ct_tmp209 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp209->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp209->regs->inst, (&tn));
     if ((!ins))     {
         return 0;
     }
     ti = ins[inst].tmpl_row;
-    struct symbols_AdtTable * _ct_tmp214 = ct_symbols_sym_adt(sym);
-    tps = _ct_tmp214->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp214->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp210 = ct_symbols_Symbols_adt(sym);
+    tps = _ct_tmp210->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp210->regs->tmpl, (&tn));
     if (((ti < 0) || (!tps)))     {
         return 0;
     }
-    return (((ti < ct_symbols_sym_adt(sym)->builtin_tmpl_hi) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
+    return (((ti < ct_symbols_Symbols_adt(sym)->builtin_tmpl_hi) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
 }
 /* selfhost/ct-ast/semantics/BuildChecks.h.ct:110 */
 static __attribute__((unused)) int ct_bc_cycle_Box_target(struct symbols_Symbols * sym, int si, int fi) {
@@ -579,7 +580,7 @@ static __attribute__((unused)) int ct_bc_cycle_Box_target(struct symbols_Symbols
     int pi;
     int n;
     int ti;
-    struct symbols_AdtTable * w11_adt_370 = ct_symbols_sym_adt(sym);
+    struct symbols_AdtTable * w11_adt_370 = ct_symbols_Symbols_adt(sym);
     t = w11_adt_370->__symbols_structops_vptr->struct_field_at(w11_adt_370, si, fi)->type;
     if (strncmp(t, "struct Box_", 11) == 0)     {
         t += 7;
@@ -659,7 +660,7 @@ static __attribute__((unused)) int ct_bc_cycle_emit(struct symbols_Symbols * sym
         nodes[n++] = c;
     }
     chain = "";
-    struct symbols_AdtTable * w11_adt_379 = ct_symbols_sym_adt(sym);
+    struct symbols_AdtTable * w11_adt_379 = ct_symbols_Symbols_adt(sym);
     for (i = 0; i < n; i++)     {
         chain = ct_program_prog_fmt("%s%s%s", chain, (i ? " -> " : ""), w11_adt_379->__symbols_structops_vptr->struct_at(w11_adt_379, nodes[i])->name);
     }
@@ -676,7 +677,7 @@ static __attribute__((unused)) int ct_bc_cycle_emit(struct symbols_Symbols * sym
             return 0;
         }
         msg = ct_program_prog_fmt("reference cycle suppressed by 'ct: allow-cycle': %s", chain);
-        struct symbols_AdtTable * w11_adt_382 = ct_symbols_sym_adt(sym);
+        struct symbols_AdtTable * w11_adt_382 = ct_symbols_Symbols_adt(sym);
         return ct_semantics_diagapi_sem_note(ct_program_prog_pos(w11_adt_382->__symbols_structops_vptr->struct_at(w11_adt_382, mark)->line, w11_adt_382->__symbols_structops_vptr->struct_at(w11_adt_382, mark)->col), msg, ct_bc_cycle_file(prog, sym, path, mark));
     }
     msg = ct_program_prog_fmt("potential reference cycle: %s; instances may leak unless the cycle is broken by hand", chain);
@@ -692,7 +693,7 @@ static __attribute__((unused)) int ct_bc_forward_struct_row(struct program_Progr
     if (((!base) || (!base[0])))     {
         return (-1);
     }
-    struct symbols_AdtTable * w11_adt_384 = ct_symbols_sym_adt(sym);
+    struct symbols_AdtTable * w11_adt_384 = ct_symbols_Symbols_adt(sym);
     si = w11_adt_384->__symbols_structops_vptr->find_struct(w11_adt_384, base);
     if (si >= 0)     {
         return si;
@@ -706,7 +707,7 @@ static __attribute__((unused)) int ct_bc_forward_struct_row(struct program_Progr
         if ((!qn))         {
             continue;
         }
-        struct symbols_AdtTable * w11_adt_385 = ct_symbols_sym_adt(sym);
+        struct symbols_AdtTable * w11_adt_385 = ct_symbols_Symbols_adt(sym);
         si = w11_adt_385->__symbols_structops_vptr->find_struct(w11_adt_385, qn);
         if (si < 0)         {
             continue;
@@ -770,11 +771,11 @@ static __attribute__((unused)) const char * ct_bc_forward_ptr_tag(struct program
     if (si < 0)     {
         return type;
     }
-    struct symbols_AdtTable * w11_adt_386 = ct_symbols_sym_adt(sym);
+    struct symbols_AdtTable * w11_adt_386 = ct_symbols_Symbols_adt(sym);
     name = w11_adt_386->__symbols_structops_vptr->struct_at(w11_adt_386, si)->name;
-    struct symbols_TypeTable * w11_types_60 = ct_symbols_sym_types(sym);
+    struct symbols_TypeTable * w11_types_60 = ct_symbols_Symbols_types(sym);
     ti = w11_types_60->__symbols_typeops_vptr->find_type(w11_types_60, name);
-    if (((ti < 0) || (ct_symbols_sym_types(sym)->types[ti].kind != 1)))     {
+    if (((ti < 0) || (ct_symbols_Symbols_types(sym)->types[ti].kind != 1)))     {
         return type;
     }
     return ct_program_prog_fmt("struct %s %s", name, rest);
@@ -786,10 +787,10 @@ int ct_semantics_build_checks_tag_forward_ptrs(struct program_Program * prog, vo
     int i;
     int k;
     int nadt;
-    struct symbols_AdtTable * _ct_tmp215 = ct_symbols_sym_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp215->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp215->regs->inst, (&n));
-    struct symbols_AdtTable * _ct_tmp216 = ct_symbols_sym_adt(sym);
-    struct symbols_Adt * adts = _ct_tmp216->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp216->regs->adt, (&nadt));
+    struct symbols_AdtTable * _ct_tmp211 = ct_symbols_Symbols_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp211->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp211->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp212 = ct_symbols_Symbols_adt(sym);
+    struct symbols_Adt * adts = _ct_tmp212->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp212->regs->adt, (&nadt));
     for (i = 0; (ins && (i < n)); i++)     {
         int si;
         for (k = 0; k < ins[i].nargs; k++)         {
@@ -799,14 +800,14 @@ int ct_semantics_build_checks_tag_forward_ptrs(struct program_Program * prog, vo
                 ins[i].ctype[k] = (char *)(r);
             }
         }
-        struct symbols_AdtTable * w11_adt_387 = ct_symbols_sym_adt(sym);
+        struct symbols_AdtTable * w11_adt_387 = ct_symbols_Symbols_adt(sym);
         si = w11_adt_387->__symbols_structops_vptr->find_struct(w11_adt_387, ins[i].name);
         if (((si >= 0) && w11_adt_387->__symbols_structops_vptr->struct_at(w11_adt_387, si)->is_inst))         {
-            struct symbols_AdtTable * w11_adt_389 = ct_symbols_sym_adt(sym);
+            struct symbols_AdtTable * w11_adt_389 = ct_symbols_Symbols_adt(sym);
             int fi;
             int nf = w11_adt_389->__symbols_structops_vptr->struct_at(w11_adt_389, si)->nfields;
             for (fi = 0; fi < nf; fi++)             {
-                struct symbols_AdtTable * w11_adt_390 = ct_symbols_sym_adt(sym);
+                struct symbols_AdtTable * w11_adt_390 = ct_symbols_Symbols_adt(sym);
                 struct symbols_Field * f = w11_adt_390->__symbols_structops_vptr->struct_field_at(w11_adt_390, si, fi);
                 const char * r;
                 if (((!f) || (!f->type)))                 {
@@ -845,8 +846,8 @@ int ct_semantics_build_checks_tag_forward_ptrs(struct program_Program * prog, vo
 int ct_semantics_build_checks_inst_count(void * symp) {
     int n;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
-    struct symbols_AdtTable * _ct_tmp217 = ct_symbols_sym_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp217->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp217->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp213 = ct_symbols_Symbols_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp213->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp213->regs->inst, (&n));
     if ((!ins))     {
         return 0;
     }
@@ -856,8 +857,8 @@ int ct_semantics_build_checks_inst_count(void * symp) {
 int ct_semantics_build_checks_layout_owner(void * symp, int ii) {
     int n;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
-    struct symbols_AdtTable * _ct_tmp218 = ct_symbols_sym_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp218->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp218->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp214 = ct_symbols_Symbols_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp214->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp214->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return (-1);
     }
@@ -867,8 +868,8 @@ int ct_semantics_build_checks_layout_owner(void * symp, int ii) {
 void ct_semantics_build_checks_layout_owner_set(void * symp, int ii, int owner) {
     int n;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
-    struct symbols_AdtTable * _ct_tmp219 = ct_symbols_sym_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp219->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp219->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp215 = ct_symbols_Symbols_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp215->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp215->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return;
     }
@@ -879,10 +880,10 @@ int ct_semantics_build_checks_struct_header_form(struct program_Program * prog, 
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
     struct symbols_StructDef * sd;
     int u;
-    if (((si < 0) || (si >= ct_symbols_sym_adt(sym)->nstructs)))     {
+    if (((si < 0) || (si >= ct_symbols_Symbols_adt(sym)->nstructs)))     {
         return 2;
     }
-    struct symbols_AdtTable * w11_adt_391 = ct_symbols_sym_adt(sym);
+    struct symbols_AdtTable * w11_adt_391 = ct_symbols_Symbols_adt(sym);
     sd = w11_adt_391->__symbols_structops_vptr->struct_at(w11_adt_391, si);
     if (((!sd) || sd->is_template))     {
         return 2;
@@ -905,10 +906,10 @@ int ct_semantics_build_checks_inst_header_form(struct program_Program * prog, vo
     int si;
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
-    struct symbols_AdtTable * _ct_tmp220 = ct_symbols_sym_adt(sym);
-    ins = _ct_tmp220->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp220->regs->inst, (&n));
-    struct symbols_AdtTable * _ct_tmp221 = ct_symbols_sym_adt(sym);
-    tps = _ct_tmp221->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp221->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp216 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp216->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp216->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp217 = ct_symbols_Symbols_adt(sym);
+    tps = _ct_tmp217->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp217->regs->tmpl, (&tn));
     if (((((!ins) || (!tps)) || (ii < 0)) || (ii >= n)))     {
         return 2;
     }
@@ -919,7 +920,7 @@ int ct_semantics_build_checks_inst_header_form(struct program_Program * prog, vo
     if ((((tps[tmpl].owner < 0) || (tps[tmpl].owner >= prog->unit_table.nunits)) || (!prog->unit_table.units[tps[tmpl].owner].is_hdr)))     {
         return 2;
     }
-    struct symbols_AdtTable * w11_adt_393 = ct_symbols_sym_adt(sym);
+    struct symbols_AdtTable * w11_adt_393 = ct_symbols_Symbols_adt(sym);
     si = w11_adt_393->__symbols_structops_vptr->find_struct(w11_adt_393, ins[ii].name);
     if (si < 0)     {
         return 2;
@@ -939,8 +940,8 @@ int ct_semantics_build_checks_check_drop_visibility(struct program_Program * pro
     int found;
     int line;
     const char * name;
-    for (si = 0; si < ct_symbols_sym_adt(sym)->nstructs; si++)     {
-        struct symbols_AdtTable * w11_adt_395 = ct_symbols_sym_adt(sym);
+    for (si = 0; si < ct_symbols_Symbols_adt(sym)->nstructs; si++)     {
+        struct symbols_AdtTable * w11_adt_395 = ct_symbols_Symbols_adt(sym);
         if ((!w11_adt_395->__symbols_structops_vptr->struct_at(w11_adt_395, si)->uses_drop))         {
             continue;
         }
@@ -1043,7 +1044,7 @@ static __attribute__((unused)) const char * ct_bca_type_reason(struct symbols_Sy
     if (strstr(base, "_iface"))     {
         return "trait value";
     }
-    aliases = ct_symbols_sym_aliases(sym)->table;
+    aliases = ct_symbols_Symbols_aliases(sym)->table;
     if ((aliases && (aliases->__symbols_traitops_vptr->find_trait(aliases, base) >= 0)))     {
         return "trait value";
     }
@@ -1089,7 +1090,7 @@ static __attribute__((unused)) int ct_bca_one_method(struct program_Program * pr
     const char * bridge;
     const char * reason;
     const char * path = prog->unit_table.units[u].path;
-    struct symbols_AdtTable * adt_tab = ct_symbols_sym_adt(sym);
+    struct symbols_AdtTable * adt_tab = ct_symbols_Symbols_adt(sym);
     (void)(si);
     mname = (*ct_ast_Arena_node(arena, m)).text2;
     mret = ((*ct_ast_Arena_node(arena, m)).text3[0] ? (*ct_ast_Arena_node(arena, m)).text3 : (*ct_ast_Arena_node(arena, m)).text);
@@ -1199,8 +1200,8 @@ static __attribute__((unused)) int ct_bca_scan_abi(struct program_Program * prog
     const char * tag;
     struct symbols_Adt * adts;
     int nadts;
-    struct symbols_AdtTable * adt_tab = ct_symbols_sym_adt(sym);
-    struct symbols_FnRegistry * fns = ct_symbols_sym_fns(sym);
+    struct symbols_AdtTable * adt_tab = ct_symbols_Symbols_adt(sym);
+    struct symbols_FnRegistry * fns = ct_symbols_Symbols_fns(sym);
     ct_program_abi_plan_reset();
     adts = adt_tab->regs->adt.__symbols_adtops_vptr->ct_adts(&adt_tab->regs->adt, (&nadts));
     for (u = 0; u < prog->unit_table.nunits; u++)     {
@@ -1248,7 +1249,7 @@ static __attribute__((unused)) int ct_bca_scan_abi(struct program_Program * prog
             tag = adt_tab->__symbols_structops_vptr->struct_at(adt_tab, si)->name;
             ti = (-1);
             if (trait[0])             {
-                struct symbols_AliasTable * aliases = ct_symbols_sym_aliases(sym)->table;
+                struct symbols_AliasTable * aliases = ct_symbols_Symbols_aliases(sym)->table;
                 ti = aliases->__symbols_traitops_vptr->find_trait(aliases, trait);
                 if (((ti >= 0) && adt_tab->traits[ti].is_static))                 {
                     for (m = (*ct_ast_Arena_node(arena, n)).a; m >= 0; m = (*ct_ast_Arena_node(arena, m)).next)                     {
@@ -1348,9 +1349,9 @@ int ct_semantics_build_checks_lib_scan(struct program_Program * prog, struct pro
             return ct_semantics_diagapi_sem_error(ct_program_prog_pos(1, 1), msg, root_path);
         }
         for (fi = prog->unit_table.units[u].fn_start; fi < prog->unit_table.units[u].fn_end; fi++)         {
-            struct symbols_FnRegistry * w11_fns_120 = ct_symbols_sym_fns(sym);
+            struct symbols_FnRegistry * w11_fns_120 = ct_symbols_Symbols_fns(sym);
             if (((strcmp(w11_fns_120->__symbols_fnops_vptr->fn_at(w11_fns_120, fi)->name, "main") == 0) && (w11_fns_120->__symbols_fnops_vptr->fn_at(w11_fns_120, fi)->body >= 0)))             {
-                struct symbols_FnRegistry * w11_fns_121 = ct_symbols_sym_fns(sym);
+                struct symbols_FnRegistry * w11_fns_121 = ct_symbols_Symbols_fns(sym);
                 return ct_semantics_diagapi_sem_error(ct_program_prog_pos(w11_fns_121->__symbols_fnops_vptr->fn_at(w11_fns_121, fi)->line, 1), "a --lib build cannot contain 'main'", prog->unit_table.units[u].path);
             }
         }
@@ -1371,7 +1372,7 @@ int ct_semantics_build_checks_lib_scan(struct program_Program * prog, struct pro
         for (fi = prog->unit_table.units[u].fn_start; fi < prog->unit_table.units[u].fn_end; fi++)         {
             int k;
             int is_root_candidate;
-            struct symbols_FnRegistry * w11_fns_122 = ct_symbols_sym_fns(sym);
+            struct symbols_FnRegistry * w11_fns_122 = ct_symbols_Symbols_fns(sym);
             if ((!w11_fns_122->__symbols_fnops_vptr->fn_at(w11_fns_122, fi)->is_pub))             {
                 continue;
             }
@@ -1382,7 +1383,7 @@ int ct_semantics_build_checks_lib_scan(struct program_Program * prog, struct pro
             }
             count++;
             if (w11_fns_122->__symbols_fnops_vptr->fn_at(w11_fns_122, fi)->ntparams > 0)             {
-                struct symbols_FnRegistry * w11_fns_125 = ct_symbols_sym_fns(sym);
+                struct symbols_FnRegistry * w11_fns_125 = ct_symbols_Symbols_fns(sym);
                 msg = ct_program_prog_fmt("'%s' not exported: generic template has no external symbol", w11_fns_125->__symbols_fnops_vptr->fn_at(w11_fns_125, fi)->name);
                 if (ct_semantics_diagapi_type_warn(ct_program_prog_pos(w11_fns_125->__symbols_fnops_vptr->fn_at(w11_fns_125, fi)->line, 1), "", msg, root_path) != 0)                 {
                     return 1;
@@ -1392,9 +1393,9 @@ int ct_semantics_build_checks_lib_scan(struct program_Program * prog, struct pro
             bad = 0;
             msg = ct_program_prog_fmt("'%s' cannot be exported: ", w11_fns_122->__symbols_fnops_vptr->fn_at(w11_fns_122, fi)->name);
             {
-                struct symbols_FnRegistry * w11_fns_128 = ct_symbols_sym_fns(sym);
+                struct symbols_FnRegistry * w11_fns_128 = ct_symbols_Symbols_fns(sym);
                 for (k = (-1); k < w11_fns_128->__symbols_fnops_vptr->fn_at(w11_fns_128, fi)->nparams; k++)                 {
-                    struct symbols_FnRegistry * w11_fns_129 = ct_symbols_sym_fns(sym);
+                    struct symbols_FnRegistry * w11_fns_129 = ct_symbols_Symbols_fns(sym);
                     const char * tp = ((k < 0) ? w11_fns_129->__symbols_fnops_vptr->fn_at(w11_fns_129, fi)->ret : w11_fns_129->__symbols_fnops_vptr->fn_ptype(w11_fns_129, fi, k));
                     const char * base = tp;
                     if (strncmp(base, "struct ", 7) == 0)                     {
@@ -1410,7 +1411,7 @@ int ct_semantics_build_checks_lib_scan(struct program_Program * prog, struct pro
                         bad = 1;
                         break;
                     }
-                    struct symbols_AliasTable * w11_aliases_401 = ct_symbols_sym_aliases(sym)->table;
+                    struct symbols_AliasTable * w11_aliases_401 = ct_symbols_Symbols_aliases(sym)->table;
                     if ((strstr(tp, "_iface") || (w11_aliases_401->__symbols_traitops_vptr->find_trait(w11_aliases_401, base) >= 0)))                     {
                         msg = ct_program_prog_fmt("%strait value", msg);
                         bad = 1;
@@ -1475,7 +1476,7 @@ int ct_semantics_build_checks_cycle_check(struct program_Program * prog, void * 
     int next = 0;
     int rc = 0;
     int * grown;
-    nrows = ct_symbols_sym_adt(sym)->nstructs;
+    nrows = ct_symbols_Symbols_adt(sym)->nstructs;
     if (nrows > 0)     {
         start = (int *)(calloc((size_t)(nrows), sizeof(int)));
         len = (int *)(calloc((size_t)(nrows), sizeof(int)));
@@ -1489,7 +1490,7 @@ int ct_semantics_build_checks_cycle_check(struct program_Program * prog, void * 
     for (i = 0; ((i < nrows) && (rc == 0)); i++)     {
         start[i] = adj_n;
         len[i] = 0;
-        struct symbols_AdtTable * w11_adt_402 = ct_symbols_sym_adt(sym);
+        struct symbols_AdtTable * w11_adt_402 = ct_symbols_Symbols_adt(sym);
         if ((!w11_adt_402->__symbols_structops_vptr->struct_at(w11_adt_402, i)->defined))         {
             continue;
         }
@@ -1515,7 +1516,7 @@ int ct_semantics_build_checks_cycle_check(struct program_Program * prog, void * 
             }
             if (len[i] >= CYCLE_DEGREE)             {
                 if ((!dropped))                 {
-                    struct symbols_AdtTable * w11_adt_406 = ct_symbols_sym_adt(sym);
+                    struct symbols_AdtTable * w11_adt_406 = ct_symbols_Symbols_adt(sym);
                     const char * dmsg = ct_program_prog_fmt("the direct-cycle analysis keeps at most %d Box<X> edges per struct; '%s' has more, so a cycle through an excess edge is not reported", CYCLE_DEGREE, w11_adt_406->__symbols_structops_vptr->struct_at(w11_adt_406, i)->name);
                     int dline = w11_adt_406->__symbols_structops_vptr->struct_at(w11_adt_406, i)->line;
                     int dcol = w11_adt_406->__symbols_structops_vptr->struct_at(w11_adt_406, i)->col;
@@ -1551,7 +1552,7 @@ int ct_semantics_build_checks_cycle_check(struct program_Program * prog, void * 
         }
     }
     for (a = 0; ((a < nrows) && (rc == 0)); a++)     {
-        struct symbols_AdtTable * w11_adt_409 = ct_symbols_sym_adt(sym);
+        struct symbols_AdtTable * w11_adt_409 = ct_symbols_Symbols_adt(sym);
         if ((!w11_adt_409->__symbols_structops_vptr->struct_at(w11_adt_409, a)->defined))         {
             continue;
         }

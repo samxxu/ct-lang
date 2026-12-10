@@ -39,6 +39,7 @@ struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
+struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -642,8 +643,8 @@ int ct_emit_ct_EmitTextNs_view_ret(const char * t) {
 int ct_emit_ct_EmitTextNs_has_adt(struct symbols_Symbols * sym, int u, int pub_only) {
     int i;
     int n;
-    struct symbols_AdtTable * _ct_tmp102 = ct_symbols_sym_adt(sym);
-    struct symbols_Adt * adts = _ct_tmp102->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp102->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp99 = ct_symbols_Symbols_adt(sym);
+    struct symbols_Adt * adts = _ct_tmp99->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp99->regs->adt, (&n));
     for (i = 0; (adts && (i < n)); i++)     {
         if (adts[i].owner != u)         {
             continue;
@@ -697,14 +698,14 @@ const char * ct_emit_ct_EmitTextNs_ret_ctype(struct symbols_Symbols * sym, int i
     int j;
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
-    struct symbols_AdtTable * _ct_tmp103 = ct_symbols_sym_adt(sym);
-    ins = _ct_tmp103->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp103->regs->inst, (&k));
+    struct symbols_AdtTable * _ct_tmp100 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp100->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp100->regs->inst, (&k));
     if ((((!ins) || (inst < 0)) || (inst >= k)))     {
         return (const char *)(0);
     }
     ti = ins[inst].tmpl_row;
-    struct symbols_AdtTable * _ct_tmp104 = ct_symbols_sym_adt(sym);
-    tps = _ct_tmp104->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp104->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp101 = ct_symbols_Symbols_adt(sym);
+    tps = _ct_tmp101->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp101->regs->tmpl, (&tn));
     cur = (text ? text : "");
     if (((ti >= 0) && tps))     {
         for (j = 0; j < tps[ti].ntparams; j++)         {
@@ -725,7 +726,7 @@ const char * ct_emit_ct_EmitTextNs_ret_ctype(struct symbols_Symbols * sym, int i
         if ((!res))         {
             return (const char *)(0);
         }
-        if (ct_symbols_sym_adt(sym)->regs->inst.__symbols_instops_vptr->ct_inst_resolve(&ct_symbols_sym_adt(sym)->regs->inst, cur, res, TEXT_LIMIT) != 0)         {
+        if (ct_symbols_Symbols_adt(sym)->regs->inst.__symbols_instops_vptr->ct_inst_resolve(&ct_symbols_Symbols_adt(sym)->regs->inst, cur, res, TEXT_LIMIT) != 0)         {
             free(res);
             return (const char *)(0);
         }

@@ -115,6 +115,7 @@ struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
+struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -708,7 +709,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body(void *s
         ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
         return (-1);
     }
-    if (ct_grammar_Stmt_jump_push(_self->e, ct_grammar_ct_PsOwnNs_own_base((ct_symbols_sym_scope(_self->e->wire.sym)->nscope - 1)), (-1)) != 0)     {
+    if (ct_grammar_Stmt_jump_push(_self->e, ct_grammar_ct_PsOwnNs_own_base((ct_symbols_Symbols_scope(_self->e->wire.sym)->nscope - 1)), (-1)) != 0)     {
         ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
         return (-1);
     }

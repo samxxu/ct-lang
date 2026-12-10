@@ -99,7 +99,7 @@ impl InitOps for Init {
         base = ct_InitNs::unqualify(type);
         if (strncmp(base, "struct ", 7) == 0) base += 7;
         while (*base == ' ') base++;
-        struct AdtTable *w11_adt_634 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_634 = self->sym->adt();
         si = w11_adt_634->find_struct(base);
         return (si >= 0 && w11_adt_634->struct_at(si)->nuse > 0) ? 1 : 0;
     }
@@ -116,12 +116,12 @@ impl InitOps for Init {
         tb = ct_InitNs::type_key(type, 0);
         if (!tb) return 0;
         if (strchr(tb, '*') != 0) return 0;
-        struct AdtTable *w11_adt_636 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_636 = self->sym->adt();
         si = w11_adt_636->find_struct(tb);
         if (si < 0) return 0;
         if (w11_adt_636->struct_at(si)->nuse > 0) return 1;
         for (fi = 0; fi < w11_adt_636->struct_at(si)->nfields; fi++) {
-        struct AdtTable *w11_adt_639 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_639 = self->sym->adt();
             const char *ft = w11_adt_639->struct_field_at(si, fi)->type;
             if (strchr(ft, '*') != 0) continue;
             if (self->type_needs_init(ft)) return 1;
@@ -139,15 +139,15 @@ impl InitOps for Init {
         base = ct_InitNs::unqualify(type);
         if (strncmp(base, "struct ", 7) == 0) base += 7;
         while (*base == ' ') base++;
-        struct AdtTable *w11_adt_640 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_640 = self->sym->adt();
         si = w11_adt_640->find_struct(base);
         if (si < 0) return 0;
         for (u = 0; u < w11_adt_640->struct_at(si)->nuse; u++) {
-        struct AdtTable *w11_adt_642 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_642 = self->sym->adt();
             char *low = source::ct_ScratchNs::scratch_alloc(
                 (int)strlen(w11_adt_642->struct_at(si)->use[u]) + 1);
             for (i = 0; w11_adt_642->struct_at(si)->use[u][i]; i++) {
-            struct AdtTable *w11_adt_644 = symbols::sym_adt(self->sym);
+            struct AdtTable *w11_adt_644 = self->sym->adt();
                 char c = w11_adt_644->struct_at(si)->use[u][i];
                 if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
                 low[i] = c;
@@ -172,15 +172,15 @@ impl InitOps for Init {
 
         tb = ct_InitNs::type_key(type, 1);
         if (!tb) return 0;
-        struct AdtTable *w11_adt_646 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_646 = self->sym->adt();
         si = w11_adt_646->find_struct(tb);
         if (si < 0) return 0;
         for (u = 0; u < w11_adt_646->struct_at(si)->nuse; u++) {
-        struct AdtTable *w11_adt_648 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_648 = self->sym->adt();
             char *low = source::ct_ScratchNs::scratch_alloc(
                 (int)strlen(w11_adt_648->struct_at(si)->use[u]) + 1);
             for (i = 0; w11_adt_648->struct_at(si)->use[u][i]; i++) {
-            struct AdtTable *w11_adt_650 = symbols::sym_adt(self->sym);
+            struct AdtTable *w11_adt_650 = self->sym->adt();
                 char c = w11_adt_650->struct_at(si)->use[u][i];
                 if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
                 low[i] = c;
@@ -193,7 +193,7 @@ impl InitOps for Init {
         for (fi = 0; fi < w11_adt_646->struct_at(si)->nfields; fi++) {
             const char *ft;
             const char *sub;
-            struct AdtTable *w11_adt_653 = symbols::sym_adt(self->sym);
+            struct AdtTable *w11_adt_653 = self->sym->adt();
             ft = w11_adt_653->struct_field_at(si, fi)->type;
             if (strchr(ft, '*') != 0) continue;
             if (w11_adt_653->struct_field_at(si, fi)->dims[0]) continue;  /* handled by the loop form */
@@ -224,11 +224,11 @@ impl InitOps for Init {
         FILE *f = (FILE *)(*self->out);
         int fi, i, j, n, depth, skip;
         (void)self;
-        struct AdtTable *w11_adt_656 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_656 = self->sym->adt();
         for (fi = 0; fi < w11_adt_656->struct_at(si)->nfields; fi++) {
             const char *ft;
             const char *prefix;
-            struct AdtTable *w11_adt_657 = symbols::sym_adt(self->sym);
+            struct AdtTable *w11_adt_657 = self->sym->adt();
             ft = w11_adt_657->struct_field_at(si, fi)->type;
             if (strchr(ft, '*') != 0) continue;
                       /* a borrowed pointer, not a value */
@@ -261,7 +261,7 @@ impl InitOps for Init {
                    plus the dot would not fit the old row. */
                 i = j - 1;
                 {
-                struct AdtTable *w11_adt_659 = symbols::sym_adt(self->sym);
+                struct AdtTable *w11_adt_659 = self->sym->adt();
                     const char *fname = w11_adt_659->struct_field_at(si, fi)->name;
                     size_t nl = (size_t)(j - n);
                     if (nl == 0 || nl != strlen(fname)
@@ -275,7 +275,7 @@ impl InitOps for Init {
                 break;
             }
             if (skip) continue;
-            struct AdtTable *w11_adt_660 = symbols::sym_adt(self->sym);
+            struct AdtTable *w11_adt_660 = self->sym->adt();
             /* `.field` is generated text (`1 + 159` exceeds the old row). */
             prefix = source::ct_scratch_fmt(".%s", w11_adt_660->struct_field_at(si, fi)->name);
             if (started == 2) fputs(", ", f);
@@ -294,14 +294,14 @@ impl InitOps for Init {
         FILE *f = (FILE *)(*self->out);
         int fi;
         (void)self;
-        struct AdtTable *w11_adt_661 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_661 = self->sym->adt();
         for (fi = 0; fi < w11_adt_661->struct_at(si)->nfields; fi++) {
             const char *ft;
             const char *sub;
             const char *next;
             const char *d;
             int depth, started;
-            struct AdtTable *w11_adt_662 = symbols::sym_adt(self->sym);
+            struct AdtTable *w11_adt_662 = self->sym->adt();
             if (!w11_adt_662->struct_field_at(si, fi)->dims[0]) continue;
             ft = w11_adt_662->struct_field_at(si, fi)->type;
             if (strchr(ft, '*') != 0) continue;
@@ -356,12 +356,12 @@ impl InitOps for Init {
         tb = ct_InitNs::type_key(type, 0);
         if (!tb) return 0;
         if (strchr(tb, '*') != 0) return 0;
-        struct AdtTable *w11_adt_666 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_666 = self->sym->adt();
         si = w11_adt_666->find_struct(tb);
         if (si < 0) return 0;
         for (fi = 0; fi < w11_adt_666->struct_at(si)->nfields; fi++) {
             const char *ft;
-            struct AdtTable *w11_adt_668 = symbols::sym_adt(self->sym);
+            struct AdtTable *w11_adt_668 = self->sym->adt();
             if (w11_adt_668->struct_field_at(si, fi)->dims[0]) continue;
             ft = w11_adt_668->struct_field_at(si, fi)->type;
             if (strchr(ft, '*') != 0) continue;

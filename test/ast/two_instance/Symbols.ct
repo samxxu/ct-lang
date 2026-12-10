@@ -6,19 +6,19 @@
 import symbols::Symbols;
 int main(void)
 {
-    struct Symbols *a = symbols::symbols_new();
-    struct Symbols *b = symbols::symbols_new();
+    struct Symbols *a = symbols::Symbols::new();
+    struct Symbols *b = symbols::Symbols::new();
     int ta, tb;
     if (!a || !b) return 1;
     if (a == b) return 1;
-    if (symbols::sym_adt(a)->regs == symbols::sym_adt(b)->regs) return 1;
-    struct TypeTable *w11_types_64 = symbols::sym_types(a);
+    if (a->adt()->regs == b->adt()->regs) return 1;
+    struct TypeTable *w11_types_64 = a->types();
     
     if (w11_types_64->add_type("TwoInstanceOnly", 1) != 0) return 1;
-    struct TypeTable *w11_types_65 = symbols::sym_types(a);
+    struct TypeTable *w11_types_65 = a->types();
     
     ta = w11_types_65->find_type("TwoInstanceOnly");
-    struct TypeTable *w11_types_66 = symbols::sym_types(b);
+    struct TypeTable *w11_types_66 = b->types();
     
     tb = w11_types_66->find_type("TwoInstanceOnly");
     if (ta < 0 || tb >= 0) return 1;

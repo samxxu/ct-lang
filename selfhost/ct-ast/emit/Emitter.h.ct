@@ -1028,7 +1028,7 @@ impl EmitOps for Emitter {
             dw.emit_life_proto_reset();
             sw.init(&ctx, &dw);
         /* compile mode is one file: the parser's prefix is this file's */
-        self->gen.gprefix = symbols::sym_scope(self->env.sym)->ns;
+        self->gen.gprefix = self->env.sym->scope()->ns;
         {
             int nr = self->env.plan->row_count(), r;
             for (r = 0; r < nr; r++) {
@@ -1047,7 +1047,7 @@ impl EmitOps for Emitter {
             fprintf(self->env.out, "extern void *%s(__SIZE_TYPE__);\n", self->alloc.alloc_m);
             fprintf(self->env.out, "extern void %s(void *);\n", self->alloc.alloc_f);
         }
-        if (symbols::sym_fns(self->env.sym)->atomic_used) {
+        if (self->env.sym->fns()->atomic_used) {
         fputs(
 "/* C99: an atomic object is a plain object driven by the __atomic builtins. */\n"
 "#define _Atomic(T) T\n"

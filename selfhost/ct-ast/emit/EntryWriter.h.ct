@@ -267,7 +267,7 @@ impl ct_EntryText {
     if (!strchr(type, '<')) return type;
     res = (char *)malloc(CAP_LIMIT);
     if (!res) return type;
-    if (symbols::sym_adt(sym)->regs->inst.ct_inst_resolve(type, res, CAP_LIMIT) != 0) {
+    if (sym->adt()->regs->inst.ct_inst_resolve(type, res, CAP_LIMIT) != 0) {
         free(res);
         return type;
     }
@@ -645,8 +645,8 @@ impl EntryLayerOps for EntryWriter {
     {
         struct StructDef *sd;
         int u;
-        if (si < 0 || si >= symbols::sym_adt(self->sym)->nstructs) return 2;
-        struct AdtTable *w11_adt_583 = symbols::sym_adt(self->sym);
+        if (si < 0 || si >= self->sym->adt()->nstructs) return 2;
+        struct AdtTable *w11_adt_583 = self->sym->adt();
         sd = w11_adt_583->struct_at(si);
         if (!sd || sd->is_template) return 2;
         u = sd->owner;
@@ -661,7 +661,7 @@ impl EntryLayerOps for EntryWriter {
     int ct_unit_has_adt(int u, int pub_only)
     {
         int i, n;
-        struct Adt *adts = symbols::sym_adt(self->sym)->regs->adt.ct_adts(&n);
+        struct Adt *adts = self->sym->adt()->regs->adt.ct_adts(&n);
 
         (void)self;
 
@@ -687,10 +687,10 @@ impl EntryLayerOps for EntryWriter {
         if (!type || !type[0] || depth > 16) return 0;
         if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
         b = ct_EntryText::layout_base(type);
-        jj = symbols::sym_adt(self->sym)->regs->inst.ct_inst_find(b);
+        jj = self->sym->adt()->regs->inst.ct_inst_find(b);
         if (jj >= 0) {
-            ins = symbols::sym_adt(self->sym)->regs->inst.ct_insts(&n);
-            tps = symbols::sym_adt(self->sym)->regs->tmpl.ct_tmpls(&tn);
+            ins = self->sym->adt()->regs->inst.ct_insts(&n);
+            tps = self->sym->adt()->regs->tmpl.ct_tmpls(&tn);
             if (!ins || !tps) return 0;
             tmpl = ins[jj].tmpl_row;
             if (tmpl >= 0 && tmpl < tn && tps[tmpl].owner == lu) return 1;
@@ -698,7 +698,7 @@ impl EntryLayerOps for EntryWriter {
                 if (self->ct_type_uses_layer(ins[jj].ctype[k], lu, depth + 1)) return 1;
             return 0;
         }
-        struct AdtTable *w11_adt_585 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_585 = self->sym->adt();
         si = w11_adt_585->find_struct(b);
         if (si < 0) return 0;
         sd = w11_adt_585->struct_at(si);
@@ -714,8 +714,8 @@ impl EntryLayerOps for EntryWriter {
         struct StructInst *ins;
         struct StructTmpl *tps;
 
-        ins = symbols::sym_adt(self->sym)->regs->inst.ct_insts(&n);
-        tps = symbols::sym_adt(self->sym)->regs->tmpl.ct_tmpls(&tn);
+        ins = self->sym->adt()->regs->inst.ct_insts(&n);
+        tps = self->sym->adt()->regs->tmpl.ct_tmpls(&tn);
         if (!ins || !tps) return 0;
         for (i = 0; i < n; i++) {
             if (ins[i].layout_owner != unit && ins[i].owner != unit) continue;
@@ -758,7 +758,7 @@ impl EntryLayerOps for EntryWriter {
         struct StructInst *ins;
 
         if (!self->program->computed_live) return 0;
-        ins = symbols::sym_adt(self->sym)->regs->inst.ct_insts(&n);
+        ins = self->sym->adt()->regs->inst.ct_insts(&n);
         if (!ins || ii < 0 || ii >= n) return 0;
         if (ins[ii].owner < 0 || !self->ct_unit_is_builtin(ins[ii].owner)) return 0;
         for (bi = 0; bi < self->ee_layer_count(); bi++)
@@ -794,9 +794,9 @@ impl EntryLayerOps for EntryWriter {
         b = ct_EntryText::layout_base(type);
         if (strcmp(b, "String") == 0) return 1;
         if (strcmp(b, "U16String") == 0) return 2;
-        jj = symbols::sym_adt(self->sym)->regs->inst.ct_inst_find(b);
+        jj = self->sym->adt()->regs->inst.ct_inst_find(b);
         if (jj < 0) return 0;
-        ins = symbols::sym_adt(self->sym)->regs->inst.ct_insts(&n);
+        ins = self->sym->adt()->regs->inst.ct_insts(&n);
         if (!ins) return 0;
         rank = 0;
         for (k = 0; k < ins[jj].nargs; k++) {
@@ -823,8 +823,8 @@ impl EntryLayerOps for EntryWriter {
         struct StructInst *ins;
         struct StructTmpl *tps;
 
-        ins = symbols::sym_adt(self->sym)->regs->inst.ct_insts(&n);
-        tps = symbols::sym_adt(self->sym)->regs->tmpl.ct_tmpls(&tn);
+        ins = self->sym->adt()->regs->inst.ct_insts(&n);
+        tps = self->sym->adt()->regs->tmpl.ct_tmpls(&tn);
         if (!ins || !tps || ii < 0 || ii >= n || depth > 32) return -1;
         tmpl = ins[ii].tmpl_row;
         if (tmpl < 0 || tmpl >= tn || tps[tmpl].owner < 0) return -1;
@@ -858,7 +858,7 @@ impl EntryLayerOps for EntryWriter {
                 }
             }
             base = ct_EntryText::layout_base(ct);
-            jj = symbols::sym_adt(self->sym)->regs->inst.ct_inst_find(base);
+            jj = self->sym->adt()->regs->inst.ct_inst_find(base);
             if (jj == ii) return -1;
             if (jj >= 0) {
                 o = self->ct_inst_layout_owner_rec(jj, depth + 1);
@@ -866,7 +866,7 @@ impl EntryLayerOps for EntryWriter {
                 struct StructDef *sd;
                 int ai, na = 0;
                 struct Adt *adts;
-                struct AdtTable *w11_adt_587 = symbols::sym_adt(self->sym);
+                struct AdtTable *w11_adt_587 = self->sym->adt();
                 /* LANG-36 J7 / LANG-51: an ADT payload (`JsonNode`) is a plain
                    by-value layout too; its declaring unit is the owner candidate
                    when that unit is a header, and a plain `.ct` ADT leaves the
@@ -874,7 +874,7 @@ impl EntryLayerOps for EntryWriter {
                    before the struct table: an ADT may also own a synthetic struct
                    row whose `owner` is not the declaring unit. */
                 ai = w11_adt_587->adt_from_type(ct);
-                adts = symbols::sym_adt(self->sym)->regs->adt.ct_adts(&na);
+                adts = self->sym->adt()->regs->adt.ct_adts(&na);
                 if (adts && ai >= 0 && ai < na && adts[ai].tmpl < 0
                     && !adts[ai].is_template && adts[ai].owner >= 0) {
                     o = adts[ai].owner;
@@ -913,10 +913,10 @@ impl EntryLayerOps for EntryWriter {
         if (owner >= 0)
             return (owner < self->program->unit_table.nunits && self->program->unit_table.units[owner].is_hdr) ? owner : -1;
         if (stre != 0) {
-        struct AdtTable *w11_adt_591 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_591 = self->sym->adt();
             int si_s = w11_adt_591->find_struct(stre == 2 ? "U16String" : "String");
             if (si_s >= 0) {
-            struct AdtTable *w11_adt_592 = symbols::sym_adt(self->sym);
+            struct AdtTable *w11_adt_592 = self->sym->adt();
                 int so = w11_adt_592->struct_at(si_s)->owner;
                 if (so >= 0 && so < self->program->unit_table.nunits && self->program->unit_table.units[so].is_hdr) return so;
             }
@@ -941,7 +941,7 @@ impl EntryLayerOps for EntryWriter {
         if (base && (strncmp(base, "Vec_", 4) == 0
                      || strncmp(base, "Map_", 4) == 0)) return 1;
         if (base && ct_EmitQueryNs::is_builtin_Box(self->sym, base)) return 1;
-        struct AdtTable *w11_adt_599 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_599 = self->sym->adt();
         ai = w11_adt_599->adt_from_type(type);
         if (ai >= 0 && self->ct_adt_owns(ai, depth + 1)) return 1;
         return 0;
@@ -950,7 +950,7 @@ impl EntryLayerOps for EntryWriter {
     int ct_adt_owns(int adi, int depth)
     {
         int v, f, n;
-        struct Adt *adts = symbols::sym_adt(self->sym)->regs->adt.ct_adts(&n);
+        struct Adt *adts = self->sym->adt()->regs->adt.ct_adts(&n);
 
         (void)self;
         if (!adts || adi < 0 || adi >= n || depth > 16) return 0;
@@ -982,10 +982,10 @@ impl EntryLayerOps for EntryWriter {
                      || strncmp(base, "Result_", 7) == 0
                      || ct_EmitQueryNs::is_builtin_Box(self->sym, base)))
             return base;
-            struct AdtTable *w11_adt_600 = symbols::sym_adt(self->sym);
+            struct AdtTable *w11_adt_600 = self->sym->adt();
         ai = w11_adt_600->adt_from_type(type);
         if (ai < 0 || !self->ct_adt_owns(ai, 0)) return 0;
-        adts = symbols::sym_adt(self->sym)->regs->adt.ct_adts(&n);
+        adts = self->sym->adt()->regs->adt.ct_adts(&n);
         if (!adts || ai >= n) return 0;
         return adts[ai].full;
     }
@@ -997,8 +997,8 @@ impl EntryLayerOps for EntryWriter {
 
         if (strncmp(ctype, "struct ", 7) != 0) return -1;
         base = ctype + 7;
-        if (symbols::sym_adt(self->sym)->regs->inst.ct_inst_find(base) >= 0) return -1;
-        struct AdtTable *w11_adt_601 = symbols::sym_adt(self->sym);
+        if (self->sym->adt()->regs->inst.ct_inst_find(base) >= 0) return -1;
+        struct AdtTable *w11_adt_601 = self->sym->adt();
         si = w11_adt_601->find_struct(base);
         if (si < 0) return -1;
         return w11_adt_601->struct_at(si)->owner;
@@ -1014,8 +1014,8 @@ impl EntryLayerOps for EntryWriter {
         struct StructTmpl *tps;
         const char *e1, *e2;
 
-        ins = symbols::sym_adt(self->sym)->regs->inst.ct_insts(&n);
-        tps = symbols::sym_adt(self->sym)->regs->tmpl.ct_tmpls(&tn);
+        ins = self->sym->adt()->regs->inst.ct_insts(&n);
+        tps = self->sym->adt()->regs->tmpl.ct_tmpls(&tn);
         if (!ins || !tps || ii < 0 || ii >= n) return 0;
         if (ct_EmitQueryNs::is_builtin_Box(self->sym, ins[ii].name)) return 1;
         if (strcmp(ins[ii].tmpl, "Vec") != 0 && strcmp(ins[ii].tmpl, "Map") != 0
@@ -1044,10 +1044,10 @@ impl EntryLayerOps for EntryWriter {
 
         (void)self;
         if (u < 0) return 1;
-        im = symbols::sym_adt(self->sym)->regs->impl.ct_impls(&n);
+        im = self->sym->adt()->regs->impl.ct_impls(&n);
         for (k = 0; im && k < n; k++) {
             if (im[k].owner != u) continue;
-            if (symbols::sym_adt(self->sym)->regs->impl.ct_impl_matches(k, ii)) return 1;
+            if (self->sym->adt()->regs->impl.ct_impl_matches(k, ii)) return 1;
         }
         return 0;
     }
@@ -1059,7 +1059,7 @@ impl EntryLayerOps for EntryWriter {
         int n;
         struct StructInst *ins;
 
-        ins = symbols::sym_adt(self->sym)->regs->inst.ct_insts(&n);
+        ins = self->sym->adt()->regs->inst.ct_insts(&n);
         if (!ins || ii < 0 || ii >= n) return 0;
         /* LANG-51: a complete-layout instance's helpers live with its layout
            owner, so exactly one `.c` defines them and the owner header can
@@ -1255,18 +1255,18 @@ impl EntryShellOps for EntryWriter {
         int n, ti, fi;
         struct StructInst *ins;
 
-        ins = symbols::sym_adt(self->sym)->regs->inst.ct_insts(&n);
+        ins = self->sym->adt()->regs->inst.ct_insts(&n);
         if (!ins || ii < 0 || ii >= n) return 0;
         if (depth > 32) return 1;
         if (self->plan_hdr_state[ii] == 2) return 0;
         if (self->plan_hdr_state[ii] == 1) return 0;
         self->plan_hdr_state[ii] = 1;
-        struct AdtTable *w11_adt_593 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_593 = self->sym->adt();
         ti = w11_adt_593->find_struct(ins[ii].name);
         if (ti >= 0) {
-        struct AdtTable *w11_adt_594 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_594 = self->sym->adt();
             for (fi = 0; fi < w11_adt_594->struct_at(ti)->nfields; fi++) {
-            struct AdtTable *w11_adt_595 = symbols::sym_adt(self->sym);
+            struct AdtTable *w11_adt_595 = self->sym->adt();
                 int dep = ct_EmitQueryNs::inst_index(self->sym,
                     w11_adt_595->struct_field_at(ti, fi)->type);
                 if (dep >= 0 && self->ct_plan_hdr_insts(unit, dep, depth + 1) != 0)
@@ -1286,7 +1286,7 @@ impl EntryShellOps for EntryWriter {
                 if (!ct || !ct[0]) continue;
                 if (strchr(ct, '*') || strchr(ct, '[') || strchr(ct, '(')) continue;
                 b = ct_EntryText::layout_base(ct);
-                jj = symbols::sym_adt(self->sym)->regs->inst.ct_inst_find(b);
+                jj = self->sym->adt()->regs->inst.ct_inst_find(b);
                 if (jj >= 0 && jj != ii
                     && self->ct_plan_hdr_insts(unit, jj, depth + 1) != 0)
                     return 1;
@@ -1299,7 +1299,7 @@ impl EntryShellOps for EntryWriter {
                                   "MapEntry", ins[ii].nargs, ins[ii].carg);
             int mi = -1;
             if (enc)
-                mi = symbols::sym_adt(self->sym)->regs->inst.ct_inst_find(enc);
+                mi = self->sym->adt()->regs->inst.ct_inst_find(enc);
             if (mi >= 0 && mi != ii && self->ct_plan_hdr_insts(unit, mi, depth + 1) != 0)
                 return 1;
         }
@@ -1316,15 +1316,15 @@ impl EntryShellOps for EntryWriter {
     {
         int si, fi, n2;
         struct StructInst *ins;
-        struct AdtTable *w11_adt_596 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_596 = self->sym->adt();
         si = w11_adt_596->find_struct((*self->arena->node(n)).text2);
         if (si < 0) return 0;
         if (self->ee_struct_header_form(si) != 1) return 0;
-        ins = symbols::sym_adt(self->sym)->regs->inst.ct_insts(&n2);
+        ins = self->sym->adt()->regs->inst.ct_insts(&n2);
         if (!ins) return 0;
         if (self->ct_plan_hdr_state(unit, n2) != 0) return 1;
         for (fi = 0; fi < w11_adt_596->struct_at(si)->nfields; fi++) {
-        struct AdtTable *w11_adt_598 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_598 = self->sym->adt();
             int ii = ct_EmitQueryNs::inst_index(self->sym,
                 w11_adt_598->struct_field_at(si, fi)->type);
             if (ii < 0) continue;
@@ -1348,7 +1348,7 @@ impl EntryShellOps for EntryWriter {
     int ct_shell_plan_add_inprots(int prog, int unit)
     {
         int n, si, adi, nadts;
-        struct Adt *adts = symbols::sym_adt(self->sym)->regs->adt.ct_adts(&nadts);
+        struct Adt *adts = self->sym->adt()->regs->adt.ct_adts(&nadts);
 
         for (n = (prog >= 0) ? (*self->arena->node(prog)).a : -1; n >= 0;
              n = (*self->arena->node(n)).next) {
@@ -1362,7 +1362,7 @@ impl EntryShellOps for EntryWriter {
                 if (!adts[adi].is_pub) continue;
             } else {
                 int m, has_pub = 0;
-                if (si < 0 || si >= symbols::sym_adt(self->sym)->nstructs) continue;
+                if (si < 0 || si >= self->sym->adt()->nstructs) continue;
                 /* v1-PH-5 S1b: select the block by its methods' `pub` bit,
                    not by the struct's. A non-pub struct publishes exactly the
                    prototypes its `pub` methods need, while the header still
@@ -1391,7 +1391,7 @@ impl EntryShellOps for EntryWriter {
 
         if (unit < 0) {
             lo = 0;
-            hi = symbols::sym_fns(self->sym)->nfunc;
+            hi = self->sym->fns()->nfunc;
         } else {
             lo = self->program->unit_table.units[unit].fn_start;
             hi = self->program->unit_table.units[unit].fn_end;
@@ -1400,7 +1400,7 @@ impl EntryShellOps for EntryWriter {
             if (self->plan->shell_add_stage(LPS_PROTO, unit, i, 0, 0,
                                                         0) != 0)
                 return 1;
-                struct FnRegistry *w11_fns_165 = symbols::sym_fns(self->sym);
+                struct FnRegistry *w11_fns_165 = self->sym->fns();
             if (unit >= 0 && w11_fns_165->fn_at(i)->is_pub
                 && !w11_fns_165->fn_at(i)->is_static)
                 if (self->plan->shell_add_stage(LPS_PROTO, unit, i, 0,
@@ -1417,22 +1417,22 @@ impl EntryShellOps for EntryWriter {
         int t;
 
         if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0) return 0;
-        struct AliasTable *w11_aliases_604 = symbols::sym_aliases(self->sym)->table;
+        struct AliasTable *w11_aliases_604 = self->sym->aliases()->table;
     
         t = w11_aliases_604->find_trait(tname);
-        if (t < 0 || !symbols::sym_adt(self->sym)->traits[t].is_pub) return 0;
-        struct AdtTable *w11_adt_605 = symbols::sym_adt(self->sym);
+        if (t < 0 || !self->sym->adt()->traits[t].is_pub) return 0;
+        struct AdtTable *w11_adt_605 = self->sym->adt();
         return self->ct_decl_is_pub(N_STRUCT, w11_adt_605->struct_at(si)->name);
     }
 
     int ct_map_vtable_exported(int i)
     {
         int t;
-        struct AliasTable *w11_aliases_606 = symbols::sym_aliases(self->sym)->table;
+        struct AliasTable *w11_aliases_606 = self->sym->aliases()->table;
     
 
         t = w11_aliases_606->find_trait((*ct_EntryMap::map_at(i)).trait);
-        if (t < 0 || !symbols::sym_adt(self->sym)->traits[t].is_pub) return 0;
+        if (t < 0 || !self->sym->adt()->traits[t].is_pub) return 0;
         /* a namespace host has no object to be private: `pub trait` is the whole
            contract (SH-20) */
         if ((*ct_EntryMap::map_at(i)).ns_host) return 1;
@@ -1444,15 +1444,15 @@ impl EntryShellOps for EntryWriter {
     int ct_adoption_default_only(int si, const char *tname)
     {
         int ti, mi;
-        struct AliasTable *w11_aliases_607 = symbols::sym_aliases(self->sym)->table;
+        struct AliasTable *w11_aliases_607 = self->sym->aliases()->table;
     
 
         ti = w11_aliases_607->find_trait(tname);
         if (ti < 0) return 0;
         if (ct_EmitQueryNs::exists_anywhere(self->arena, si, tname)) return 0;
-        if (symbols::sym_adt(self->sym)->traits[ti].nm == 0) return 0;
-        for (mi = 0; mi < symbols::sym_adt(self->sym)->traits[ti].nm; mi++)
-            if (symbols::sym_adt(self->sym)->traits[ti].m[mi].body < 0) return 0;
+        if (self->sym->adt()->traits[ti].nm == 0) return 0;
+        for (mi = 0; mi < self->sym->adt()->traits[ti].nm; mi++)
+            if (self->sym->adt()->traits[ti].m[mi].body < 0) return 0;
         return 1;
     }
 
@@ -1504,26 +1504,26 @@ impl EntrySurfaceOps for EntryWriter {
 
         /* forward declarations: every non-template struct row of the run (every
            product prints them, so the row is per unit) */
-        for (i = 0; i < symbols::sym_adt(self->sym)->nstructs; i++) {
+        for (i = 0; i < self->sym->adt()->nstructs; i++) {
             int ti;
-            struct AdtTable *w11_adt_608 = symbols::sym_adt(self->sym);
+            struct AdtTable *w11_adt_608 = self->sym->adt();
             if (w11_adt_608->struct_at(i)->is_template) continue;
-            struct TypeTable *w11_types_63 = symbols::sym_types(self->sym);
+            struct TypeTable *w11_types_63 = self->sym->types();
             ti = w11_types_63->find_type(w11_adt_608->struct_at(i)->name);
             if (ti < 0) continue;
-            if (symbols::sym_types(self->sym)->types[ti].kind != 1 && symbols::sym_types(self->sym)->types[ti].kind != 6)
+            if (self->sym->types()->types[ti].kind != 1 && self->sym->types()->types[ti].kind != 6)
                 continue;
             if (self->plan->shell_add_stage(
                     LPS_STRUCTFWD, unit, i,
-                    symbols::sym_types(self->sym)->types[ti].kind == 6 ? 1 : 0, 0, 0) != 0)
+                    self->sym->types()->types[ti].kind == 6 ? 1 : 0, 0, 0) != 0)
                 return 1;
         }
         /* trait vtables: compile mode prints all; a unit's `.c` the private ones
            and its `.h` the `pub` ones */
         if (unit < 0) {
-            for (i = 0; i < symbols::sym_adt(self->sym)->ntraits; i++) {
-                if (symbols::sym_adt(self->sym)->traits[i].is_static
-                    || symbols::sym_adt(self->sym)->traits[i].ntparams > 0) continue;
+            for (i = 0; i < self->sym->adt()->ntraits; i++) {
+                if (self->sym->adt()->traits[i].is_static
+                    || self->sym->adt()->traits[i].ntparams > 0) continue;
                 if (self->plan->shell_add_stage(
                         LPS_TRAITDECL, unit, i, 0, 0, 0) != 0)
                     return 1;
@@ -1532,13 +1532,13 @@ impl EntrySurfaceOps for EntryWriter {
             trs = self->program->unit_table.units[unit].tr_start;
             tre = self->program->unit_table.units[unit].tr_end;
             for (i = trs; i < tre; i++) {
-                if (symbols::sym_adt(self->sym)->traits[i].is_static
-                    || symbols::sym_adt(self->sym)->traits[i].ntparams > 0) continue;
-                if (!symbols::sym_adt(self->sym)->traits[i].is_pub)
+                if (self->sym->adt()->traits[i].is_static
+                    || self->sym->adt()->traits[i].ntparams > 0) continue;
+                if (!self->sym->adt()->traits[i].is_pub)
                     if (self->plan->shell_add_stage(
                             LPS_TRAITDECL, unit, i, 2, 0, 0) != 0)
                         return 1;
-                if (is_header && symbols::sym_adt(self->sym)->traits[i].is_pub)
+                if (is_header && self->sym->adt()->traits[i].is_pub)
                     if (self->plan->shell_add_stage(
                             LPS_TRAITDECL, unit, i, 1, 1, 0) != 0)
                         return 1;
@@ -1563,11 +1563,11 @@ impl EntrySurfaceOps for EntryWriter {
              n = (*self->arena->node(n)).next) {
             if ((*self->arena->node(n)).kind != N_STRUCT
                 || !(*self->arena->node(n)).text2[0]) continue;
-                struct AdtTable *w11_adt_610 = symbols::sym_adt(self->sym);
+                struct AdtTable *w11_adt_610 = self->sym->adt();
             si = w11_adt_610->find_struct((*self->arena->node(n)).text2);
             if (si < 0) continue;
             for (i = 0; i < w11_adt_610->struct_at(si)->nuse; i++) {
-            struct AdtTable *w11_adt_612 = symbols::sym_adt(self->sym);
+            struct AdtTable *w11_adt_612 = self->sym->adt();
                 tname = w11_adt_612->struct_at(si)->use[i];
                 if (!self->ct_adoption_default_only(si, tname)) continue;
                 if (self->plan->shell_add_stage(
@@ -1578,9 +1578,9 @@ impl EntrySurfaceOps for EntryWriter {
         }
         /* `Drop` / `Handback` prototypes: the static/export split is a module
            decision (PH-48 D48-2) */
-        for (si = 0; si < symbols::sym_adt(self->sym)->nstructs; si++) {
+        for (si = 0; si < self->sym->adt()->nstructs; si++) {
             int owner, legacy, kind;
-            struct AdtTable *w11_adt_613 = symbols::sym_adt(self->sym);
+            struct AdtTable *w11_adt_613 = self->sym->adt();
             if (!w11_adt_613->struct_at(si)->uses_drop
                 || w11_adt_613->struct_at(si)->is_template) continue;
             owner = w11_adt_613->struct_at(si)->owner;
@@ -1588,14 +1588,14 @@ impl EntrySurfaceOps for EntryWriter {
             if (unit < 0) {
                 kind = 0;
             } else if (legacy) {
-            struct AdtTable *w11_adt_615 = symbols::sym_adt(self->sym);
+            struct AdtTable *w11_adt_615 = self->sym->adt();
                 /* LANG-51: an instance's recursive Drop glue is still a static
                    helper, but its prototype must precede the host struct's glue
                    (`Holder { Option<int> v; } use Drop` reads it). The old writer
                    skipped the row and relied on emission order. */
                 kind = w11_adt_615->struct_at(si)->is_inst ? 0 : 1;
             } else if (owner == unit) {
-            struct AdtTable *w11_adt_616 = symbols::sym_adt(self->sym);
+            struct AdtTable *w11_adt_616 = self->sym->adt();
                 if (w11_adt_616->struct_at(si)->has_drop_impl
                     && !self->ct_unit_has_drop_impl(unit, si)) continue;
                 kind = 2;
@@ -1617,8 +1617,8 @@ impl EntrySurfaceOps for EntryWriter {
                                                         kind, 0, 0) != 0)
                 return 1;
         }
-        struct AdtTable *w11_adt_617 = symbols::sym_adt(self->sym);
-        for (si = 0; si < symbols::sym_adt(self->sym)->nstructs; si++)
+        struct AdtTable *w11_adt_617 = self->sym->adt();
+        for (si = 0; si < self->sym->adt()->nstructs; si++)
             if (w11_adt_617->struct_at(si)->has_handback_impl)
                 if (self->plan->shell_add_stage(LPS_HANDBAK, unit, si,
                                                             0, 0, 0) != 0)
@@ -1641,11 +1641,11 @@ impl EntrySurfaceOps for EntryWriter {
                  n = (*self->arena->node(n)).next) {
                 if ((*self->arena->node(n)).kind != N_STRUCT
                     || !(*self->arena->node(n)).text2[0]) continue;
-                    struct AdtTable *w11_adt_618 = symbols::sym_adt(self->sym);
+                    struct AdtTable *w11_adt_618 = self->sym->adt();
                 si = w11_adt_618->find_struct((*self->arena->node(n)).text2);
                 if (si < 0) continue;
                 for (i = 0; i < w11_adt_618->struct_at(si)->nuse; i++) {
-                struct AdtTable *w11_adt_620 = symbols::sym_adt(self->sym);
+                struct AdtTable *w11_adt_620 = self->sym->adt();
                     tname = w11_adt_620->struct_at(si)->use[i];
                     if (!self->ct_adoption_default_only(si, tname)) continue;
                     if (!self->ct_vtable_exported(si, tname)) continue;
@@ -1696,10 +1696,10 @@ impl EntrySurfaceOps for EntryWriter {
                     LPS_MAPDEF, unit, i, self->ct_map_vtable_exported(i), 0, 0) != 0)
                 return 1;
         }
-        for (i = 0; i < symbols::sym_fns(self->sym)->nginsts; i++) {
-            if (unit >= 0 && symbols::sym_fns(self->sym)->ginsts[i].owner != unit) continue;
-            struct FnRegistry *w11_fns_166 = symbols::sym_fns(self->sym);
-            if (w11_fns_166->fn_at(symbols::sym_fns(self->sym)->ginsts[i].func)->body < 0) continue;
+        for (i = 0; i < self->sym->fns()->nginsts; i++) {
+            if (unit >= 0 && self->sym->fns()->ginsts[i].owner != unit) continue;
+            struct FnRegistry *w11_fns_166 = self->sym->fns();
+            if (w11_fns_166->fn_at(self->sym->fns()->ginsts[i].func)->body < 0) continue;
             if (self->plan->shell_add_stage(LPS_GINIT, unit, i, 0, 0,
                                                         0) != 0)
                 return 1;
@@ -1788,7 +1788,7 @@ impl EntrySurfaceOps for EntryWriter {
                                                       unit, n, 0, 0) != 0)
                     return 1;
             } else if (k == N_FUNC) {
-            struct FnRegistry *w11_fns_167 = symbols::sym_fns(self->sym);
+            struct FnRegistry *w11_fns_167 = self->sym->fns();
                 int cur = w11_fns_167->find_func((*ar->node(n)).text2);
                 int aux = (cur >= 0 && w11_fns_167->fn_at(cur)->ntparams > 0) ? 1 : 0;
                 if (self->plan->shell_add(LPS_FUNC, unit,
@@ -1809,7 +1809,7 @@ impl EntrySurfaceOps for EntryWriter {
                 return 1;
         }
         if (unit < 0) {
-        struct AdtTable *w11_adt_621 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_621 = self->sym->adt();
             /* SH-120: compile mode merges the layer into one file, so the owning
                handle entry points are declared before the instance glue. CQ-7
                (SH-132): the inherent-method pass would declare the same pair
@@ -1836,9 +1836,9 @@ impl EntrySurfaceOps for EntryWriter {
            whose real body this unit emits) is a lifetime decision. */
         {
             int si;
-            for (si = 0; si < symbols::sym_adt(self->sym)->nstructs; si++) {
+            for (si = 0; si < self->sym->adt()->nstructs; si++) {
                 int has_body = 0;
-                struct AdtTable *w11_adt_623 = symbols::sym_adt(self->sym);
+                struct AdtTable *w11_adt_623 = self->sym->adt();
                 if (!w11_adt_623->struct_at(si)->uses_drop) continue;
                 if (w11_adt_623->struct_at(si)->is_template) continue;
                 if (w11_adt_623->struct_at(si)->is_inst) continue;
@@ -1884,24 +1884,24 @@ impl EntryPlanOps for EntryWriter {
             cle = self->program->unit_table.units[u].call_end;
         } else {
             trs = 0;
-            tre = symbols::sym_adt(self->sym)->ntraits;
+            tre = self->sym->adt()->ntraits;
             fns = 0;
-            fne = symbols::sym_fns(self->sym)->nfunc;
+            fne = self->sym->fns()->nfunc;
             cls = 0;
             cle = ct_EntryMap::call_count();
         }
         /* traits, with their method rows */
         for (i = trs; i < tre; i++) {
             parent = lir::ct_LmodPlanRows::lmod_map_plan_count();
-            if (ct_EntryMap::map_plan_add(LMP_TRAIT, u, -1, symbols::sym_adt(self->sym)->traits[i].line,
-                                0, 0, symbols::sym_adt(self->sym)->traits[i].name,
-                                symbols::sym_adt(self->sym)->traits[i].name, 0, 0, 0) != 0)
+            if (ct_EntryMap::map_plan_add(LMP_TRAIT, u, -1, self->sym->adt()->traits[i].line,
+                                0, 0, self->sym->adt()->traits[i].name,
+                                self->sym->adt()->traits[i].name, 0, 0, 0) != 0)
                 return 1;
-            for (m = 0; m < symbols::sym_adt(self->sym)->traits[i].nm; m++)
+            for (m = 0; m < self->sym->adt()->traits[i].nm; m++)
                 if (ct_EntryMap::map_plan_add(LMP_TRAIT_M, u, parent, 0,
-                                    symbols::sym_adt(self->sym)->traits[i].m[m].nparams, 0,
-                                    symbols::sym_adt(self->sym)->traits[i].m[m].name,
-                                    symbols::sym_adt(self->sym)->traits[i].m[m].ret, 0, 0, 0) != 0)
+                                    self->sym->adt()->traits[i].m[m].nparams, 0,
+                                    self->sym->adt()->traits[i].m[m].name,
+                                    self->sym->adt()->traits[i].m[m].ret, 0, 0, 0) != 0)
                     return 1;
         }
         /* structs, with the traits each one uses */
@@ -1913,7 +1913,7 @@ impl EntryPlanOps for EntryWriter {
                                 0, 0, (*self->arena->node(n)).text2,
                                 (*self->arena->node(n)).text2, 0, 0, 0) != 0)
                 return 1;
-                struct AdtTable *w11_adt_629 = symbols::sym_adt(self->sym);
+                struct AdtTable *w11_adt_629 = self->sym->adt();
             si = w11_adt_629->find_struct((*self->arena->node(n)).text2);
             if (si >= 0)
                 for (i = 0; i < w11_adt_629->struct_at(si)->nuse; i++)
@@ -1922,7 +1922,7 @@ impl EntryPlanOps for EntryWriter {
                                         0, 0, 0, 0) != 0)
                         return 1;
         }
-        struct FnRegistry *w11_fns_169 = symbols::sym_fns(self->sym);
+        struct FnRegistry *w11_fns_169 = self->sym->fns();
         /* functions */
         for (i = fns; i < fne; i++)
             if (ct_EntryMap::map_plan_add(LMP_FUNC, u, -1, w11_fns_169->fn_at(i)->line, 0,
@@ -1944,7 +1944,7 @@ impl EntryPlanOps for EntryWriter {
                 int count = 0;
                 for (i = (*self->arena->node(m)).a; i > 0;
                      i = (*self->arena->node(i)).next) count++;
-                     struct AdtTable *w11_adt_631 = symbols::sym_adt(self->sym);
+                     struct AdtTable *w11_adt_631 = self->sym->adt();
                 if (ct_EntryMap::map_plan_add(LMP_IMPL, u, -1,
                                     (*self->arena->node(n)).line, count, 0,
                                     w11_adt_631->struct_at(si)->name, tname,
@@ -2056,7 +2056,7 @@ impl EntryPlanOps for EntryWriter {
                                 0, k == N_UNION,
                                 (*self->arena->node(n)).text2, 0, 0, 0, 0) != 0)
                 return 1;
-                struct AdtTable *w11_adt_632 = symbols::sym_adt(self->sym);
+                struct AdtTable *w11_adt_632 = self->sym->adt();
             si = w11_adt_632->find_struct((*self->arena->node(n)).text2);
             if (si >= 0)
                 for (i = 0; i < w11_adt_632->struct_at(si)->nfields; i++)
@@ -2099,8 +2099,8 @@ impl EntryPlanOps for EntryWriter {
                     return 1;
             }
         }
-        for (i = 0; i < symbols::sym_fns(self->sym)->nfunc; i++) {
-        struct FnRegistry *w11_fns_170 = symbols::sym_fns(self->sym);
+        for (i = 0; i < self->sym->fns()->nfunc; i++) {
+        struct FnRegistry *w11_fns_170 = self->sym->fns();
             if (strncmp(w11_fns_170->fn_at(i)->name, "str_", 4) == 0
                 || strncmp(w11_fns_170->fn_at(i)->name, "vec_", 4) == 0
                 || strncmp(w11_fns_170->fn_at(i)->name, "map_", 4) == 0
@@ -2131,7 +2131,7 @@ impl EntryPlanOps for EntryWriter {
         for (i = 0; i < self->abi_n; i++) {
             int fi = self->abi_exports[i];
             if (fi < 0) continue;
-            struct FnRegistry *w11_fns_163 = symbols::sym_fns(self->sym);
+            struct FnRegistry *w11_fns_163 = self->sym->fns();
             nrow = lir::ct_LmodPlanRows::lmod_spell_add(LSP_FUNC, self->lib_root, fi, -1,
                                                 w11_fns_163->fn_at(fi)->nparams, 0,
                                                 w11_fns_163->fn_at(fi)->cname,
@@ -2277,9 +2277,9 @@ impl EntryGlueOps for EntryWriter {
         struct StructTmpl *tps;
         struct StructImpl *im;
 
-        im = symbols::sym_adt(self->sym)->regs->impl.ct_impls(&n);
-        ins = symbols::sym_adt(self->sym)->regs->inst.ct_insts(&ninst);
-        tps = symbols::sym_adt(self->sym)->regs->tmpl.ct_tmpls(&tn);
+        im = self->sym->adt()->regs->impl.ct_impls(&n);
+        ins = self->sym->adt()->regs->inst.ct_insts(&ninst);
+        tps = self->sym->adt()->regs->tmpl.ct_tmpls(&tn);
         (void)ninst2;
         if (!ins || !tps) return 0;
         for (i = 0; i < ninst; i++) {
@@ -2321,7 +2321,7 @@ impl EntryGlueOps for EntryWriter {
                        template's unit. */
                     if (tmpl < 0) continue;
                     for (i = 0; i < ninst; i++) {
-                        if (!symbols::sym_adt(self->sym)->regs->impl.ct_impl_matches(ki, i)) continue;
+                        if (!self->sym->adt()->regs->impl.ct_impl_matches(ki, i)) continue;
                         if (self->ct_inst_dead_layer(i)) continue;
                         /* LANG-51: the layout owner publishes the method
                            prototypes for the instances its header carries. */
@@ -2340,7 +2340,7 @@ impl EntryGlueOps for EntryWriter {
                     continue;
                 }
                 for (i = 0; i < ninst; i++) {
-                    if (!symbols::sym_adt(self->sym)->regs->impl.ct_impl_matches(ki, i)) continue;
+                    if (!self->sym->adt()->regs->impl.ct_impl_matches(ki, i)) continue;
                     if (self->ct_inst_dead_layer(i)) continue;
                     if (ins[i].layout_owner >= 0) {
                         if (unit >= 0 && ins[i].layout_owner != unit) continue;
@@ -2382,7 +2382,7 @@ impl EntryGlueOps for EntryWriter {
         /* LANG-29 S2 / B3: the per-ADT retain / release definitions. */
         {
             int adi, nadts;
-            struct Adt *adts = symbols::sym_adt(self->sym)->regs->adt.ct_adts(&nadts);
+            struct Adt *adts = self->sym->adt()->regs->adt.ct_adts(&nadts);
             for (adi = 0; adts && adi < nadts; adi++) {
                 int defrow, v, f;
                 if (unit >= 0 && adts[adi].owner != unit) continue;

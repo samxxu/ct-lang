@@ -197,7 +197,7 @@ pub trait ExprInstantiate {
     /* Phase 29: a substituted field spelling may itself name an instance
        (`MapEntry<K, V>`); register it so the emitter can print its layout. */
     /* Phase 26: register (or reuse) the instance of template `gfi` for the
-       concrete type spelling `targ`; returns its index in `symbols::sym_fns(sym)->ginsts`. */
+       concrete type spelling `targ`; returns its index in `sym->fns()->ginsts`. */
     int  generic_instance(int gfi, const char *targ, struct Pos srcpos);
 
     /* Phase 29: the method node `impl<T> Name<Args>` declares for the receiver

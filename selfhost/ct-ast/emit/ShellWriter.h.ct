@@ -352,7 +352,7 @@ impl ShellWriterOps for ShellWriter {
                 fprintf(self->ctx->host->env.out, "%s\n", t);
             }
         }
-        if (symbols::sym_fns(self->ctx->host->env.sym)->atomic_used) {
+        if (self->ctx->host->env.sym->fns()->atomic_used) {
             fputs(
     "/* C99: an atomic object is a plain object driven by the __atomic builtins. */\n"
     "#define _Atomic(T) T\n"
@@ -418,7 +418,7 @@ impl ShellWriterOps for ShellWriter {
                        header, so its full layout is defined here, in the one
                        `.c` that owns it. */
                     if ((self->ctx->plan->row_aux(r) & 1) && self->ctx->host->view.units[u].is_hdr) {
-                    struct AdtTable *w11_adt_485 = symbols::sym_adt(self->ctx->host->env.sym);
+                    struct AdtTable *w11_adt_485 = self->ctx->host->env.sym->adt();
                         int si_b = w11_adt_485->find_struct((*self->ctx->host->env.arena->node(self->ctx->plan->row_node(r))).text2);
                         if (!(si_b >= 0
                               && w11_adt_485->struct_mixed_vis(si_b)))
@@ -612,8 +612,8 @@ impl ShellWriterOps for ShellWriter {
             if (self->ctx->plan->row_kind(r) != LPS_GINIT) continue;
             if (self->ctx->plan->row_unit(r) != u) continue;
             i = self->ctx->plan->row_node(r);
-            struct FnRegistry *w11_fns_147 = symbols::sym_fns(self->ctx->host->env.sym);
-            t = w11_fns_147->fn_at(symbols::sym_fns(self->ctx->host->env.sym)->ginsts[i].func)->body;
+            struct FnRegistry *w11_fns_147 = self->ctx->host->env.sym->fns();
+            t = w11_fns_147->fn_at(self->ctx->host->env.sym->fns()->ginsts[i].func)->body;
             if (t < 0) continue;
             self->ctx->host->gen.gtparam = symbols::ct_TypeInstNs::text_rows_reserve(self->ctx->host->gen.gtparam, self->ctx->host->gen.gtcap,
                                                                 1, &self->ctx->host->gen.gtcap);
@@ -623,10 +623,10 @@ impl ShellWriterOps for ShellWriter {
                 return self->wfail("out of memory");
             /* S1a-0 C2p-6: `Func.tparam` / `GenericInst.targ` are pool texts, so
                the row is a reference and the whole 2000-byte argument survives. */
-            self->ctx->host->gen.gtparam[0] = w11_fns_147->fn_at(symbols::sym_fns(self->ctx->host->env.sym)->ginsts[i].func)->tparam;
-            self->ctx->host->gen.gtarg[0] = symbols::sym_fns(self->ctx->host->env.sym)->ginsts[i].targ;
+            self->ctx->host->gen.gtparam[0] = w11_fns_147->fn_at(self->ctx->host->env.sym->fns()->ginsts[i].func)->tparam;
+            self->ctx->host->gen.gtarg[0] = self->ctx->host->env.sym->fns()->ginsts[i].targ;
             self->ctx->host->gen.gtntparam = 1;
-            self->ctx->host->gen.gtname = source::ct_InternNs::intern(symbols::sym_fns(self->ctx->host->env.sym)->ginsts[i].cname);
+            self->ctx->host->gen.gtname = source::ct_InternNs::intern(self->ctx->host->env.sym->fns()->ginsts[i].cname);
             if (!self->ctx->host->gen.gtname) return self->wfail("out of memory");
             if (self->ctx->host->emit_node( t, 0) != 0) {
                 self->ctx->host->gen.gtntparam = 0;
@@ -651,8 +651,8 @@ impl ShellHeaderOps for ShellWriter {
         struct StructTmpl *tps;
 
         if (u < 0) return 0;
-        ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&n);
-        tps = symbols::sym_adt(self->ctx->host->env.sym)->regs->tmpl.ct_tmpls(&tn);
+        ins = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&n);
+        tps = self->ctx->host->env.sym->adt()->regs->tmpl.ct_tmpls(&tn);
         if (!ins || !tps || ii < 0 || ii >= n) return 0;
         tmpl = ins[ii].tmpl_row;
         if (tmpl < 0 || tmpl >= tn) return 0;
@@ -735,25 +735,25 @@ impl ShellHeaderOps for ShellWriter {
         if (strncmp(b, "struct ", 7) == 0) b += 7;
         else if (strncmp(b, "union ", 6) == 0) b += 6;
         else if (strncmp(b, "enum ", 5) == 0) b += 5;
-        jj = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_inst_find(b);
+        jj = self->ctx->host->env.sym->adt()->regs->inst.ct_inst_find(b);
         if (jj >= 0) {
-            ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&nins);
+            ins = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&nins);
             if (!ins) return 0;
             for (k = 0; k < ins[jj].nargs; k++)
                 if (self->header_type_opaque(ins[jj].ctype[k], name, depth + 1)) return 1;
             tmpl = ins[jj].tmpl_row;
-            tps = symbols::sym_adt(self->ctx->host->env.sym)->regs->tmpl.ct_tmpls(&tn);
+            tps = self->ctx->host->env.sym->adt()->regs->tmpl.ct_tmpls(&tn);
             if (!tps || tmpl < 0 || tmpl >= tn || !tps[tmpl].is_pub) return 0;
             if (tps[tmpl].owner < 0 || tps[tmpl].owner >= *self->ctx->host->view.nunits
                 || !self->ctx->host->view.units[tps[tmpl].owner].is_hdr) return 0;
-                struct AdtTable *w11_adt_493 = symbols::sym_adt(self->ctx->host->env.sym);
+                struct AdtTable *w11_adt_493 = self->ctx->host->env.sym->adt();
             si = w11_adt_493->find_struct(ins[jj].name);
             if (si < 0) return 0;
             if (!w11_adt_493->struct_mixed_vis(si)) return 0;
             *name = ins[jj].name;
             return 1;
         }
-        struct AdtTable *w11_adt_495 = symbols::sym_adt(self->ctx->host->env.sym);
+        struct AdtTable *w11_adt_495 = self->ctx->host->env.sym->adt();
         si = w11_adt_495->find_struct(b);
         if (si < 0) return 0;
         if (!w11_adt_495->struct_mixed_vis(si)) return 0;
@@ -779,7 +779,7 @@ impl ShellHeaderOps for ShellWriter {
         const char *qn;
 
         if (!name || !name[0]) return -1;
-        struct AdtTable *w11_adt_498 = symbols::sym_adt(self->ctx->host->env.sym);
+        struct AdtTable *w11_adt_498 = self->ctx->host->env.sym->adt();
         si = w11_adt_498->find_struct(name);
         if (si >= 0) return si;
         if (owner < 0 || owner >= *self->ctx->host->view.nunits) return -1;
@@ -810,24 +810,25 @@ impl ShellHeaderOps for ShellWriter {
         else if (strncmp(b, "union ", 6) == 0) b += 6;
         else if (strncmp(b, "enum ", 5) == 0) b += 5;
         while (*b == ' ' || *b == '\t') b++;
-        jj = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_inst_find(b);
+        jj = self->ctx->host->env.sym->adt()->regs->inst.ct_inst_find(b);
         if (jj >= 0) {
-            ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&nins);
+            ins = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&nins);
             if (!ins) return 0;
             for (k = 0; k < ins[jj].nargs; k++)
                 if (self->header_npub_type(ins[jj].ctype[k], leaf, depth + 1)) return 1;
             return 0;
         }
-        adi = symbols::sym_adt(self->ctx->host->env.sym)->adt_from_type(b);
+        struct AdtTable *adt_821 = self->ctx->host->env.sym->adt();
+        adi = adt_821->adt_from_type(b);
         if (adi >= 0) {
-            adts = symbols::sym_adt(self->ctx->host->env.sym)->regs->adt.ct_adts(&nads);
+            adts = self->ctx->host->env.sym->adt()->regs->adt.ct_adts(&nads);
             if (adts && adi < nads && !adts[adi].is_pub) {
                 *leaf = adts[adi].name && adts[adi].name[0] ? adts[adi].name : adts[adi].full;
                 return 1;
             }
             return 0;
         }
-        struct AdtTable *w11_adt_497 = symbols::sym_adt(self->ctx->host->env.sym);
+        struct AdtTable *w11_adt_497 = self->ctx->host->env.sym->adt();
         si = w11_adt_497->find_struct(b);
         if (si < 0) return 0;
         sd = w11_adt_497->struct_at(si);
@@ -851,7 +852,7 @@ impl ShellHeaderOps for ShellWriter {
         int n, k, nargs, changed, tagged;
         const char *enc;
 
-        ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&n);
+        ins = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&n);
         if (!ins || ii < 0 || ii >= n) return (const char *)0;
         if (depth > 16) return ins[ii].name;
         nargs = ins[ii].nargs;
@@ -875,7 +876,7 @@ impl ShellHeaderOps for ShellWriter {
             else if (strncmp(b, "enum ", 5) == 0) { b += 5; tagged = 1; }
             while (*b == ' ' || *b == '\t') b++;
             /* a by-value instance argument contributes its own display spelling */
-            jj = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_inst_find(b);
+            jj = self->ctx->host->env.sym->adt()->regs->inst.ct_inst_find(b);
             if (jj >= 0 && jj != ii) {
                 const char *iname = self->header_inst_display_at(jj, depth + 1);
                 const char *sp;
@@ -891,7 +892,7 @@ impl ShellHeaderOps for ShellWriter {
             si = self->header_elem_struct(ins[ii].owner, b);
             if (si < 0) continue;
             {
-            struct AdtTable *w11_adt_500 = symbols::sym_adt(self->ctx->host->env.sym);
+            struct AdtTable *w11_adt_500 = self->ctx->host->env.sym->adt();
                 struct StructDef *sd = w11_adt_500->struct_at(si);
                 const char *sp;
                 if (!sd || !sd->name || !sd->name[0]) continue;
@@ -928,7 +929,7 @@ impl ShellHeaderOps for ShellWriter {
         int n, k;
         struct StructInst *ins;
 
-        ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&n);
+        ins = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&n);
         if (!ins || ii < 0 || ii >= n || depth > 16) return 0;
         for (k = 0; k < ins[ii].nargs; k++) {
             const char *ct = ins[ii].ctype[k];
@@ -945,7 +946,7 @@ impl ShellHeaderOps for ShellWriter {
             else if (strncmp(b, "union ", 6) == 0) { b += 6; tagged = 1; }
             else if (strncmp(b, "enum ", 5) == 0) { b += 5; tagged = 1; }
             while (*b == ' ' || *b == '\t') b++;
-            jj = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_inst_find(b);
+            jj = self->ctx->host->env.sym->adt()->regs->inst.ct_inst_find(b);
             if (jj >= 0) {
                 if (jj != ii && self->header_inst_forward(jj, depth + 1)) return 1;
                 continue;
@@ -967,7 +968,7 @@ impl ShellHeaderOps for ShellWriter {
         struct StructInst *ins;
 
         if (depth > 16) return 0;
-        ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&ninst);
+        ins = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&ninst);
         if (!ins || ii < 0 || ii >= ninst) return 0;
         for (k = 0; k < ins[ii].nargs; k++) {
             const char *ct = ins[ii].ctype[k];
@@ -978,7 +979,7 @@ impl ShellHeaderOps for ShellWriter {
             b = ct;
             while (*b == ' ' || *b == '\t') b++;
             if (strncmp(b, "struct ", 7) == 0) b += 7;
-            jj = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_inst_find(b);
+            jj = self->ctx->host->env.sym->adt()->regs->inst.ct_inst_find(b);
             if (jj >= 0) {
                 if (self->header_elem_cycle(root_si, jj, depth + 1)) return 1;
                 continue;
@@ -986,9 +987,9 @@ impl ShellHeaderOps for ShellWriter {
             si = self->header_elem_struct(ins[ii].owner, b);
             if (si < 0) continue;
             if (si == root_si) return 1;
-            struct AdtTable *w11_adt_501 = symbols::sym_adt(self->ctx->host->env.sym);
+            struct AdtTable *w11_adt_501 = self->ctx->host->env.sym->adt();
             for (fi = 0; fi < w11_adt_501->struct_at(si)->nfields; fi++) {
-            struct AdtTable *w11_adt_502 = symbols::sym_adt(self->ctx->host->env.sym);
+            struct AdtTable *w11_adt_502 = self->ctx->host->env.sym->adt();
                 int dep = ct_EmitQueryNs::inst_index(self->ctx->host->env.sym,
                     w11_adt_502->struct_field_at(si, fi)->type);
                 if (dep >= 0 && self->header_elem_cycle(root_si, dep, depth + 1))
@@ -1011,7 +1012,7 @@ impl ShellHeaderWriteOps for ShellWriter {
     int header_layout_check( int u)     {
         int nr = self->ctx->plan->row_count(), r;
         int ninst = 0;
-        struct StructInst *ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&ninst);
+        struct StructInst *ins = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&ninst);
 
         for (r = 0; r < nr; r++) {
             int si, fi;
@@ -1022,7 +1023,7 @@ impl ShellHeaderWriteOps for ShellWriter {
             nnode = self->ctx->plan->row_node(r);
             if (nnode < 0 || nnode >= self->ctx->host->env.arena->nnode()) continue;
             if ((*self->ctx->host->env.arena->node(nnode)).kind != N_STRUCT) continue;
-            struct AdtTable *w11_adt_503 = symbols::sym_adt(self->ctx->host->env.sym);
+            struct AdtTable *w11_adt_503 = self->ctx->host->env.sym->adt();
             si = w11_adt_503->find_struct((*self->ctx->host->env.arena->node(nnode)).text2);
             if (si < 0) continue;
             if (w11_adt_503->struct_at(si)->is_template) continue;
@@ -1033,7 +1034,7 @@ impl ShellHeaderWriteOps for ShellWriter {
                 const char *msg;
                 const char *leaf;
                 int ii, lo;
-                struct AdtTable *w11_adt_507 = symbols::sym_adt(self->ctx->host->env.sym);
+                struct AdtTable *w11_adt_507 = self->ctx->host->env.sym->adt();
                 f = w11_adt_507->struct_field_at(si, fi);
                 if (!f || !f->type || !f->type[0]) continue;
                 leaf = "";
@@ -1117,7 +1118,7 @@ impl ShellHeaderWriteOps for ShellWriter {
             if (self->ctx->plan->row_unit(r) != u) continue;
             if (self->ctx->plan->row_hdr(r) != 1) continue;
             fn = self->ctx->plan->row_node(r);
-            struct FnRegistry *w11_fns_149 = symbols::sym_fns(self->ctx->host->env.sym);
+            struct FnRegistry *w11_fns_149 = self->ctx->host->env.sym->fns();
             f = w11_fns_149->fn_at(fn);
             if (!f) continue;
             leaf = "";
@@ -1136,7 +1137,7 @@ impl ShellHeaderWriteOps for ShellWriter {
                     leaf && leaf[0] ? leaf : "?"));
             }
             for (k = 0; k < f->nparams; k++) {
-            struct FnRegistry *w11_fns_150 = symbols::sym_fns(self->ctx->host->env.sym);
+            struct FnRegistry *w11_fns_150 = self->ctx->host->env.sym->fns();
                 const char *pt = w11_fns_150->fn_ptype(fn, k);
                 leaf = "";
                 if (self->header_npub_type(pt, &leaf, 0)) {
@@ -1232,7 +1233,7 @@ impl ShellHeaderWriteOps for ShellWriter {
                     /* LANG-51 / D-037: a mixed-visibility exported type is opaque;
                        its header form is the tag `emit_struct_fwd` already wrote. */
                     {
-                    struct AdtTable *w11_adt_508 = symbols::sym_adt(self->ctx->host->env.sym);
+                    struct AdtTable *w11_adt_508 = self->ctx->host->env.sym->adt();
                         int si_h = w11_adt_508->find_struct((*self->ctx->host->env.arena->node(self->ctx->plan->row_node(r))).text2);
                         if (si_h >= 0
                             && w11_adt_508->struct_mixed_vis(si_h))
@@ -1258,7 +1259,7 @@ impl ShellHeaderWriteOps for ShellWriter {
             int nr = self->ctx->plan->row_count(), r;
             for (r = 0; r < nr; r++) {
                 if (self->ctx->plan->row_kind(r) != LPS_DROP || self->ctx->plan->row_unit(r) != u) continue;
-                struct AdtTable *w11_adt_510 = symbols::sym_adt(self->ctx->host->env.sym);
+                struct AdtTable *w11_adt_510 = self->ctx->host->env.sym->adt();
                 fprintf(self->ctx->host->env.out, "void ct_%s_Drop_drop(void *);\n",
                         w11_adt_510->struct_at(self->ctx->plan->row_node(r))->name);
             }
@@ -1326,7 +1327,7 @@ impl ShellCellOps for ShellWriter {
             fprintf(self->ctx->host->env.out, "    *(%s) = %s_retain(%s);\n", dst, ct_EmitName::export_name(base), src);
             return 0;
         }
-        struct AdtTable *w11_adt_455 = symbols::sym_adt(self->ctx->host->env.sym);
+        struct AdtTable *w11_adt_455 = self->ctx->host->env.sym->adt();
         si = w11_adt_455->find_struct(base);
         if (si < 0) {
             fprintf(self->ctx->host->env.out, "    *(%s) = *(%s);\n", dst, src);
@@ -1341,7 +1342,7 @@ impl ShellCellOps for ShellWriter {
             return -1;
         }
         for (fi = 0; fi < w11_adt_455->struct_at(si)->nfields; fi++) {
-        struct AdtTable *w11_adt_457 = symbols::sym_adt(self->ctx->host->env.sym);
+        struct AdtTable *w11_adt_457 = self->ctx->host->env.sym->adt();
             const char *ft = w11_adt_457->struct_field_at(si, fi)->type;
             const char *dims = w11_adt_457->struct_field_at(si, fi)->dims;
             const char *fn = w11_adt_457->struct_field_at(si, fi)->name;
@@ -1393,7 +1394,7 @@ impl ShellCellOps for ShellWriter {
             fprintf(self->ctx->host->env.out, "    %s_release(%s);\n", ct_EmitName::export_name(base), expr);
             return 0;
         }
-        struct AdtTable *w11_adt_460 = symbols::sym_adt(self->ctx->host->env.sym);
+        struct AdtTable *w11_adt_460 = self->ctx->host->env.sym->adt();
         si = w11_adt_460->find_struct(base);
         if (si < 0) return 0;
         if (!w11_adt_460->struct_at(si)->is_inst && w11_adt_460->struct_at(si)->has_drop_impl) {
@@ -1404,7 +1405,7 @@ impl ShellCellOps for ShellWriter {
            is the payload's, so it is built in a growable block, not a row. */
         if (source::ct_TextNs::init(&at, &acap, 64) != 0) return -1;
         for (fi = 0; fi < w11_adt_460->struct_at(si)->nfields; fi++) {
-        struct AdtTable *w11_adt_463 = symbols::sym_adt(self->ctx->host->env.sym);
+        struct AdtTable *w11_adt_463 = self->ctx->host->env.sym->adt();
             const char *ft = w11_adt_463->struct_field_at(si, fi)->type;
             const char *dims = w11_adt_463->struct_field_at(si, fi)->dims;
             const char *fn = w11_adt_463->struct_field_at(si, fi)->name;
@@ -1447,7 +1448,7 @@ impl ShellCellOps for ShellWriter {
     }
 
     int Box_type_owns( const char *ctype, int depth)     {
-        struct AdtTable *w11_adt_468 = symbols::sym_adt(self->ctx->host->env.sym);
+        struct AdtTable *w11_adt_468 = self->ctx->host->env.sym->adt();
         const char *base;
         const char *b;
         int si, fi;
@@ -1474,7 +1475,7 @@ impl ShellCellOps for ShellWriter {
             return 1;
         }
         for (fi = 0; fi < w11_adt_468->struct_at(si)->nfields; fi++) {
-        struct AdtTable *w11_adt_470 = symbols::sym_adt(self->ctx->host->env.sym);
+        struct AdtTable *w11_adt_470 = self->ctx->host->env.sym->adt();
             const char *ft = w11_adt_470->struct_field_at(si, fi)->type;
             const char *dims = w11_adt_470->struct_field_at(si, fi)->dims;
             if (dims[0]) {
@@ -1500,7 +1501,7 @@ impl ShellCellOps for ShellWriter {
         if (strchr(ctype, '*') || strchr(ctype, '[')) return 0;
         if (symbols::ct_TypeTextNs::is_string_value(ctype)) return 1;
         if (symbols::ct_TypeTextNs::is_container(ctype)) return 1;
-        struct AdtTable *w11_adt_472 = symbols::sym_adt(self->ctx->host->env.sym);
+        struct AdtTable *w11_adt_472 = self->ctx->host->env.sym->adt();
         ai = w11_adt_472->adt_from_type(ctype);
         if (ai >= 0) return semantics::ct_OwnRec::adt_owns(own_host(), ai, depth);
         base = ctype;
@@ -1509,7 +1510,7 @@ impl ShellCellOps for ShellWriter {
         si = w11_adt_472->find_struct(base);
         if (si < 0) return 0;
         for (fi = 0; fi < w11_adt_472->struct_at(si)->nfields; fi++) {
-        struct AdtTable *w11_adt_475 = symbols::sym_adt(self->ctx->host->env.sym);
+        struct AdtTable *w11_adt_475 = self->ctx->host->env.sym->adt();
             const char *ft = w11_adt_475->struct_field_at(si, fi)->type;
             if (w11_adt_475->struct_field_at(si, fi)->dims[0]) continue;
             if (self->elem_type_owns(ft, depth + 1)) return 1;
@@ -1528,7 +1529,7 @@ impl ShellCellOps for ShellWriter {
         if (strchr(elem, '*') || strchr(elem, '[')) return 0;
         if (symbols::ct_TypeTextNs::is_string_value(elem)) return 0;
         if (symbols::ct_TypeTextNs::is_container(elem)) return 0;
-        struct AdtTable *w11_adt_477 = symbols::sym_adt(self->ctx->host->env.sym);
+        struct AdtTable *w11_adt_477 = self->ctx->host->env.sym->adt();
         if (w11_adt_477->adt_from_type(elem) >= 0) return 0;
         base = elem;
         if (strncmp(base, "struct ", 7) == 0) base += 7;
@@ -1550,7 +1551,7 @@ impl ShellCellOps for ShellWriter {
         /* LANG-29 S2 / B3: an ADT element carries the compiler-written
            `T_retain` / `T_release` pair, so the container glue binds to it. */
         {
-        struct AdtTable *w11_adt_478 = symbols::sym_adt(self->ctx->host->env.sym);
+        struct AdtTable *w11_adt_478 = self->ctx->host->env.sym->adt();
             int adi = w11_adt_478->adt_from_type(elem);
             if (adi >= 0) return semantics::ct_OwnRec::adt_owns(own_host(), adi, 0);
         }
@@ -1560,14 +1561,14 @@ impl ShellCellOps for ShellWriter {
         base = elem + 7;
         want = source::ct_internf("struct %s", base);
         if (!want) return 0;
-        im = symbols::sym_adt(self->ctx->host->env.sym)->regs->impl.ct_impls(&n);
-        inst = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_inst_find(base);
+        im = self->ctx->host->env.sym->adt()->regs->impl.ct_impls(&n);
+        inst = self->ctx->host->env.sym->adt()->regs->inst.ct_inst_find(base);
         if (inst >= 0) {
             got_r = 0;
             got_rel = 0;
             for (k = 0; im && k < n; k++) {
                 if (im[k].use[0]) continue;
-                if (!symbols::sym_adt(self->ctx->host->env.sym)->regs->impl.ct_impl_matches(k, inst)) continue;
+                if (!self->ctx->host->env.sym->adt()->regs->impl.ct_impl_matches(k, inst)) continue;
                 for (m = (*self->ctx->host->env.arena->node(im[k].node)).a; m >= 0;
                      m = (*self->ctx->host->env.arena->node(m)).next) {
                     if (strcmp((*self->ctx->host->env.arena->node(m)).text2, "release") == 0) got_rel = 1;
@@ -1581,7 +1582,7 @@ impl ShellCellOps for ShellWriter {
             }
             return 0;
         }
-        struct AdtTable *w11_adt_479 = symbols::sym_adt(self->ctx->host->env.sym);
+        struct AdtTable *w11_adt_479 = self->ctx->host->env.sym->adt();
         /* Plain struct: inherent impls are N_IMPL nodes in the arena (they are not
            registered in the global ct_impls table, which only holds generic
            impls). Walk the arena for N_IMPL nodes whose aux is this struct row. */
@@ -1641,12 +1642,12 @@ impl ShellCellOps for ShellWriter {
                     retain ? "retain" : "release", expr);
             return 0;
         }
-        struct AdtTable *w11_adt_480 = symbols::sym_adt(self->ctx->host->env.sym);
+        struct AdtTable *w11_adt_480 = self->ctx->host->env.sym->adt();
         si = w11_adt_480->find_struct(base);
         if (si < 0) return 0;
         if (source::ct_TextNs::init(&at, &acap, 64) != 0) return -1;
         for (fi = 0; fi < w11_adt_480->struct_at(si)->nfields; fi++) {
-        struct AdtTable *w11_adt_482 = symbols::sym_adt(self->ctx->host->env.sym);
+        struct AdtTable *w11_adt_482 = self->ctx->host->env.sym->adt();
             const char *ft = w11_adt_482->struct_field_at(si, fi)->type;
             const char *fn = w11_adt_482->struct_field_at(si, fi)->name;
             if (w11_adt_482->struct_field_at(si, fi)->dims[0]) continue;
@@ -1670,7 +1671,7 @@ impl ShellCellOps for ShellWriter {
         struct StructInst *ins;
         int n;
 
-        ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&n);
+        ins = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&n);
         if (!ins) return 0;
         nr = self->ctx->plan->row_count();
         for (r = 0; r < nr; r++) {
@@ -1734,7 +1735,7 @@ impl ShellCellOps for ShellWriter {
         int nr, r, n;
         struct StructInst *ins;
 
-        ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&n);
+        ins = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&n);
         if (!ins) return 0;
         nr = self->ctx->plan->row_count();
         for (r = 0; r < nr; r++) {
@@ -1856,7 +1857,7 @@ impl ShellCellOps for ShellWriter {
                 /* the pub template's exported method prototypes */
                 {
                     int m, nimpls;
-                    struct StructImpl *im = symbols::sym_adt(self->ctx->host->env.sym)->regs->impl.ct_impls(&nimpls);
+                    struct StructImpl *im = self->ctx->host->env.sym->adt()->regs->impl.ct_impls(&nimpls);
                     if (!im || ki < 0 || ki >= nimpls) continue;
                     for (m = (*self->ctx->host->env.arena->node(im[ki].node)).a; m >= 0;
                          m = (*self->ctx->host->env.arena->node(m)).next)
@@ -1912,9 +1913,9 @@ impl ShellGlueOps for ShellWriter {
         int exported;
         int statik;
 
-        ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&ninsts);
-        tps = symbols::sym_adt(self->ctx->host->env.sym)->regs->tmpl.ct_tmpls(&ntmpls);
-        im = symbols::sym_adt(self->ctx->host->env.sym)->regs->impl.ct_impls(&nimpls);
+        ins = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&ninsts);
+        tps = self->ctx->host->env.sym->adt()->regs->tmpl.ct_tmpls(&ntmpls);
+        im = self->ctx->host->env.sym->adt()->regs->impl.ct_impls(&nimpls);
         (void)nimpls;
         (void)ntmpls;
         iname = ins[ii].name;
@@ -1933,14 +1934,14 @@ impl ShellGlueOps for ShellWriter {
             exported = 0;
         }
         {
-            struct StructImpl *impls = symbols::sym_adt(self->ctx->host->env.sym)->regs->impl.ct_impls(&nimpls);
+            struct StructImpl *impls = self->ctx->host->env.sym->adt()->regs->impl.ct_impls(&nimpls);
             tname = impls[ki].use;
         }
         /* Phase 35 S5a: a template impl's `use Iter<T>` is spelled per instance.
            S1a-0 C2p-8: a formal-limit scratch block, so a 2000-byte trait
            argument is not cut at the old 160-byte caller row. */
         cuse = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
-        struct AliasTable *w11_aliases_487 = symbols::sym_aliases(self->ctx->host->env.sym)->table;
+        struct AliasTable *w11_aliases_487 = self->ctx->host->env.sym->aliases()->table;
 
         if (w11_aliases_487->impl_use_concrete(tname, ins[ii].nargs,
                                  ins[ii].carg, ins[ii].ctype, -1,
@@ -1963,7 +1964,7 @@ impl ShellGlueOps for ShellWriter {
                with its key suffix; a unique name is the bare method and keeps the
                symbol byte-identical. */
             const char *tslot = (*self->ctx->host->env.arena->node(m)).text2;
-            struct AliasTable *w11_aliases_488 = symbols::sym_aliases(self->ctx->host->env.sym)->table;
+            struct AliasTable *w11_aliases_488 = self->ctx->host->env.sym->aliases()->table;
 
             int ti_e = w11_aliases_488->find_trait(tname);
             if (ti_e >= 0) {
@@ -2050,7 +2051,7 @@ impl ShellGlueOps for ShellWriter {
         semantics::ct_OwnDecl::sb_push_params(own_host(), (*self->ctx->host->env.arena->node(m)).a, 0,
                                   (statik && self->ctx->host->gen.ginst[0]) ? 1 : 0);
         semantics::ct_OwnDecl::sb_retain_params(own_host(), 1);
-        symbols::sym_ctx(self->ctx->host->env.sym)->self_mode = statik ? 0 : 1;
+        self->ctx->host->env.sym->ctx()->self_mode = statik ? 0 : 1;
         body = (*self->ctx->host->env.arena->node(m)).b;
         for (k = (*self->ctx->host->env.arena->node(m)).a; k > 0; k = (*self->ctx->host->env.arena->node(k)).next)
             if (!self->ctx->host->node_mentions( body, (*self->ctx->host->env.arena->node(k)).text2))
@@ -2073,12 +2074,12 @@ impl ShellGlueOps for ShellWriter {
         for (k = (*self->ctx->host->env.arena->node(body)).a; k >= 0; k = (*self->ctx->host->env.arena->node(k)).next) {
             last = k;
             if (self->ctx->host->emit_node( k, 1) != 0) {
-                symbols::sym_ctx(self->ctx->host->env.sym)->self_mode = 0;
+                self->ctx->host->env.sym->ctx()->self_mode = 0;
                 return -1;
             }
         }
         self->decl->sb_end_body(1, last);
-        symbols::sym_ctx(self->ctx->host->env.sym)->self_mode = 0;
+        self->ctx->host->env.sym->ctx()->self_mode = 0;
         fputs("}\n\n", self->ctx->host->env.out);
         return 0;
     }
@@ -2110,14 +2111,14 @@ impl ShellGlueOps for ShellWriter {
         struct StructImpl *im;
         struct StructInst *ins;
 
-        im = symbols::sym_adt(self->ctx->host->env.sym)->regs->impl.ct_impls(&nimpls);
-        ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&ninsts);
+        im = self->ctx->host->env.sym->adt()->regs->impl.ct_impls(&nimpls);
+        ins = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&ninsts);
         if (!im || !ins || ki < 0 || ki >= nimpls || ii < 0 || ii >= ninsts) return 0;
         for (m = (*self->ctx->host->env.arena->node(im[ki].node)).a; m >= 0; m = (*self->ctx->host->env.arena->node(m)).next)
             if (self->impl_emit_method(ki, ii, m, 0) != 0) return -1;
         if (im[ki].use[0]) {
             int first = 1;
-            struct AliasTable *w11_aliases_489 = symbols::sym_aliases(self->ctx->host->env.sym)->table;
+            struct AliasTable *w11_aliases_489 = self->ctx->host->env.sym->aliases()->table;
 
             int builtin = (strcmp(im[ki].use, "Drop") == 0 || strcmp(im[ki].use, "Handback") == 0)
                           && w11_aliases_489->find_trait(im[ki].use) < 0;
@@ -2125,7 +2126,7 @@ impl ShellGlueOps for ShellWriter {
                no vtable type, so a generic impl of them emits only the methods. */
             if (!builtin) {
                 cuse = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
-                struct AliasTable *w11_aliases_490 = symbols::sym_aliases(self->ctx->host->env.sym)->table;
+                struct AliasTable *w11_aliases_490 = self->ctx->host->env.sym->aliases()->table;
 
                 if (w11_aliases_490->impl_use_concrete(im[ki].use, ins[ii].nargs,
                                          ins[ii].carg, ins[ii].ctype, -1,
@@ -2134,7 +2135,7 @@ impl ShellGlueOps for ShellWriter {
                 fprintf(self->ctx->host->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n",
                         cuse, ct_EmitName::export_join(ins[ii].name, cuse, "_vtable"));
                 for (m = (*self->ctx->host->env.arena->node(im[ki].node)).a; m >= 0; m = (*self->ctx->host->env.arena->node(m)).next) {
-                struct AliasTable *w11_aliases_491 = symbols::sym_aliases(self->ctx->host->env.sym)->table;
+                struct AliasTable *w11_aliases_491 = self->ctx->host->env.sym->aliases()->table;
 
                     int ti_e = w11_aliases_491->find_trait(cuse);
                     const char *vsl = (*self->ctx->host->env.arena->node(m)).text2;
@@ -2161,8 +2162,8 @@ impl ShellGlueOps for ShellWriter {
         struct StructImpl *im;
         struct StructInst *ins;
 
-        im = symbols::sym_adt(self->ctx->host->env.sym)->regs->impl.ct_impls(&n);
-        ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&nins);
+        im = self->ctx->host->env.sym->adt()->regs->impl.ct_impls(&n);
+        ins = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&nins);
         self->ctx->host->gen.gtntparam = 0;
         self->ctx->host->gen.ginst = "";
         if (!im || !ins || ki < 0 || ki >= n || ii < 0 || ii >= nins) return;
@@ -2202,12 +2203,12 @@ impl ShellGlueOps for ShellWriter {
         int k, m, nimpls;
         struct StructImpl *im;
 
-        im = symbols::sym_adt(self->ctx->host->env.sym)->regs->impl.ct_impls(&nimpls);
+        im = self->ctx->host->env.sym->adt()->regs->impl.ct_impls(&nimpls);
         if (!im) return 0;
         for (k = 0; k < nimpls; k++) {
             if (k == ki) continue;
             if (im[k].use[0]) continue;
-            if (!symbols::sym_adt(self->ctx->host->env.sym)->regs->impl.ct_impl_matches(k, ii)) continue;
+            if (!self->ctx->host->env.sym->adt()->regs->impl.ct_impl_matches(k, ii)) continue;
             /* Earlier blocks shadow only when they are at least as specific; a
                later block shadows only when it is strictly more specific. This
                lets the concrete `Map<String,V>` key block own the name no matter
@@ -2266,7 +2267,7 @@ impl ShellGlueOps for ShellWriter {
         const char *elem;
         const char *elem2;
 
-        ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&n);
+        ins = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&n);
         if (!ins || ii < 0 || ii >= n) return 0;
         elem = (const char *)0;
         elem2 = (const char *)0;
@@ -2291,7 +2292,7 @@ impl ShellGlueOps for ShellWriter {
         if (symbols::ct_TypeTextNs::is_container(elem)) return 0;
         if (strncmp(elem, "struct ", 7) != 0) return 0;
         base = elem + 7;
-        struct AdtTable *w11_adt_492 = symbols::sym_adt(self->ctx->host->env.sym);
+        struct AdtTable *w11_adt_492 = self->ctx->host->env.sym->adt();
         si = w11_adt_492->find_struct(base);
         if (si < 0) return 0;
         want = source::ct_internf("struct %s", base);
@@ -2341,7 +2342,7 @@ impl ShellGlueOps for ShellWriter {
         const char *elem;
         const char *elem2;
 
-        ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&n);
+        ins = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&n);
         if (!ins || ii < 0 || ii >= n) return 0;
         elem = (const char *)0;
         elem2 = (const char *)0;
@@ -2375,10 +2376,10 @@ impl ShellGlueOps for ShellWriter {
 
         (void)self;
         if (u < 0) return 1;
-        im = symbols::sym_adt(self->ctx->host->env.sym)->regs->impl.ct_impls(&n);
+        im = self->ctx->host->env.sym->adt()->regs->impl.ct_impls(&n);
         for (k = 0; im && k < n; k++) {
             if (im[k].owner != u) continue;
-            if (symbols::sym_adt(self->ctx->host->env.sym)->regs->impl.ct_impl_matches(k, ii)) return 1;
+            if (self->ctx->host->env.sym->adt()->regs->impl.ct_impl_matches(k, ii)) return 1;
         }
         return 0;
     }
@@ -2387,7 +2388,7 @@ impl ShellGlueOps for ShellWriter {
         int n;
         struct StructInst *ins;
 
-        ins = symbols::sym_adt(self->ctx->host->env.sym)->regs->inst.ct_insts(&n);
+        ins = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&n);
         if (!ins || ii < 0 || ii >= n) return 0;
         if (!self->decl->inst_elem_foreign(ii)) return self->inst_touched_by_unit(u, ii);
         if (u < 0) return 1;

@@ -112,6 +112,7 @@ struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
+struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -747,8 +748,8 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_one_stmt(void *self, int tsid, i
     if (getenv("CT_LIR_DEBUG"))     {
         fprintf(stderr, "lir: stmt %d kind=%d kids=%d\n", tsid, s->kind, s->nkids);
     }
-    struct tir_TStmtKind _ct_match298 __attribute__((unused)) = ((struct tir_TStmtKind){ .tag = s->kind });
-    if (_ct_match298.tag == 22)     {
+    struct tir_TStmtKind _ct_match292 __attribute__((unused)) = ((struct tir_TStmtKind){ .tag = s->kind });
+    if (_ct_match292.tag == 22)     {
         sid = ct_lir_ct_LmodBody_lmod_new_stmt(_self->cursor.l, LS_EMPTY, s->span.file, ct_source_ct_PosNs_new(s->span.line, s->span.col));
         if (sid <= 0)         {
             _self->flags.hard = 1;
@@ -757,59 +758,59 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_one_stmt(void *self, int tsid, i
         (*out) = sid;
         return 0;
     }
-    else if (_ct_match298.tag == 3)     {
+    else if (_ct_match292.tag == 3)     {
         return _self->__lir_lwstmtrec_vptr->lw_stmt_decl(_self, s, tsid, block, out);
     }
-    else if (_ct_match298.tag == 4)     {
+    else if (_ct_match292.tag == 4)     {
         return _self->__lir_lwstmtrec_vptr->lw_stmt_decls(_self, s, tsid, block, out);
     }
-    else if (_ct_match298.tag == 2)     {
+    else if (_ct_match292.tag == 2)     {
         return _self->__lir_lwstmtrec_vptr->lw_stmt_expr(_self, s, tsid, block, out);
     }
-    else if (_ct_match298.tag == 5)     {
+    else if (_ct_match292.tag == 5)     {
         return _self->__lir_lwstmtrec_vptr->lw_stmt_ret(_self, s, tsid, block, out);
     }
-    else if (_ct_match298.tag == 6)     {
+    else if (_ct_match292.tag == 6)     {
         return _self->__lir_lwstmtrec_vptr->lw_stmt_if(_self, s, tsid, block, out);
     }
-    else if (_ct_match298.tag == 7)     {
+    else if (_ct_match292.tag == 7)     {
         return _self->__lir_lwstmtrec_vptr->lw_stmt_while(_self, s, tsid, block, out);
     }
-    else if (_ct_match298.tag == 8)     {
+    else if (_ct_match292.tag == 8)     {
         return _self->__lir_lwstmtrec_vptr->lw_stmt_for(_self, s, tsid, block, out);
     }
-    else if (_ct_match298.tag == 9)     {
+    else if (_ct_match292.tag == 9)     {
         return _self->__lir_lwstmtrec_vptr->lw_stmt_loop(_self, s, tsid, block, out);
     }
-    else if (_ct_match298.tag == 10)     {
+    else if (_ct_match292.tag == 10)     {
         return _self->__lir_lwstmtrec_vptr->lw_stmt_foreach(_self, s, tsid, block, out);
     }
-    else if (1 && (((_ct_match298.tag == 13)) || ((_ct_match298.tag == 14))))     {
+    else if (1 && (((_ct_match292.tag == 13)) || ((_ct_match292.tag == 14))))     {
         return ct_lir_LowerSession_lw_stmt_jump(_self, s, tsid, block, out);
     }
-    else if (_ct_match298.tag == 20)     {
+    else if (_ct_match292.tag == 20)     {
         return ct_lir_LowerSession_lw_stmt_delete(_self, s, tsid, block, out);
     }
-    else if (_ct_match298.tag == 11)     {
+    else if (_ct_match292.tag == 11)     {
         return _self->__lir_lwstmtrec_vptr->lw_stmt_switch(_self, s, tsid, block, out);
     }
-    else if (_ct_match298.tag == 12)     {
+    else if (_ct_match292.tag == 12)     {
         return _self->__lir_lwstmtrec_vptr->lw_stmt_case(_self, s, tsid, block, out);
     }
-    else if (_ct_match298.tag == 17)     {
+    else if (_ct_match292.tag == 17)     {
         return _self->__lir_lwstmtrec_vptr->lw_stmt_do(_self, s, tsid, block, out);
     }
-    else if (_ct_match298.tag == 18)     {
+    else if (_ct_match292.tag == 18)     {
         ct_lir_LowerSession_lw_abort(_self, "Lmatchport");
         return 0;
     }
-    else if (_ct_match298.tag == 15)     {
+    else if (_ct_match292.tag == 15)     {
         return ct_lir_LowerSession_lw_stmt_goto(_self, s, tsid, block, out);
     }
-    else if (_ct_match298.tag == 16)     {
+    else if (_ct_match292.tag == 16)     {
         return _self->__lir_lwstmtrec_vptr->lw_stmt_label(_self, s, tsid, block, out);
     }
-    else if (_ct_match298.tag == 1)     {
+    else if (_ct_match292.tag == 1)     {
         blk = _self->__lir_lwstmtrec_vptr->lw_block_stmt(_self, tsid, LB_BLOCK, block);
         if (blk <= 0)         {
             return 0;
@@ -823,7 +824,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_one_stmt(void *self, int tsid, i
         (*out) = sid;
         return 0;
     }
-    else if (1 && (((_ct_match298.tag == 0)) || ((_ct_match298.tag == 19)) || ((_ct_match298.tag == 21)) || ((_ct_match298.tag == 23)) || ((_ct_match298.tag == 24)) || ((_ct_match298.tag == 25))))     {
+    else if (1 && (((_ct_match292.tag == 0)) || ((_ct_match292.tag == 19)) || ((_ct_match292.tag == 21)) || ((_ct_match292.tag == 23)) || ((_ct_match292.tag == 24)) || ((_ct_match292.tag == 25))))     {
         if (getenv("CT_LIR_DEBUG"))         {
             fprintf(stderr, "lir: unsupported TStmt kind=%d\n", s->kind);
         }
@@ -1593,37 +1594,37 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_ret(void *self, struct tir_
     struct lir_ct_lblock * b = (&_self->cursor.l->blocks[(bid - 1)]);
     if (b->term != LT_NONE)     {
         ct_lir_LowerSession_lw_abort(_self, "L783");
-        int _ct_retval299 = 0;
+        int _ct_retval293 = 0;
         if (ids.h != 0) (void)ct_Vec_int_release(&ids);
-        return _ct_retval299;
+        return _ct_retval293;
     }
     if (s->nkids > 1)     {
         ct_lir_LowerSession_lw_abort(_self, "L784");
-        int _ct_retval300 = 0;
+        int _ct_retval294 = 0;
         if (ids.h != 0) (void)ct_Vec_int_release(&ids);
-        return _ct_retval300;
+        return _ct_retval294;
     }
     if (((s->nkids == 1) && (_self->cursor.ret_type > 0)))     {
         const char * rsp = ct_lir_ct_LmodTypes_lmod_cspell(_self->cursor.l, _self->cursor.ret_type);
         if (((ct_lir_ct_LwTypesNs1_lw_spelling_by_value(rsp) && ct_lir_LowerSession_lw_struct_has_owning_field(_self, rsp)) && _self->__lir_lwtypesrec_vptr->lw_ret_unsafe_place(_self, s->kids[0])))         {
             ct_lir_LowerSession_lw_abort(_self, "Lstructret");
-            int _ct_retval301 = 0;
+            int _ct_retval295 = 0;
             if (ids.h != 0) (void)ct_Vec_int_release(&ids);
-            return _ct_retval301;
+            return _ct_retval295;
         }
     }
     if (((s->nkids == 1) && (_self->__lir_lwstmtrec_vptr->lw_hoist_for(_self, block, s->kids[0], 1, 1) != 0)))     {
-        int _ct_retval302 = 0;
+        int _ct_retval296 = 0;
         if (ids.h != 0) (void)ct_Vec_int_release(&ids);
-        return _ct_retval302;
+        return _ct_retval296;
     }
     if ((!_self->flags.stmt_is_last))     {
         bid = ct_lir_ct_LmodBody_lmod_new_block(_self->cursor.l, LB_BLOCK, s->scope, block);
         if (bid <= 0)         {
             _self->flags.hard = 1;
-            int _ct_retval303 = 0;
+            int _ct_retval297 = 0;
             if (ids.h != 0) (void)ct_Vec_int_release(&ids);
-            return _ct_retval303;
+            return _ct_retval297;
         }
         b = (&_self->cursor.l->blocks[(bid - 1)]);
         b->span.file = s->span.file;
@@ -1638,20 +1639,20 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_ret(void *self, struct tir_
     if (s->nkids == 1)     {
         e = _self->__lir_lwexprrec_vptr->lw_expr(_self, s->kids[0]);
         if (e <= 0)         {
-            int _ct_retval304 = 0;
+            int _ct_retval298 = 0;
             if (ids.h != 0) (void)ct_Vec_int_release(&ids);
-            return _ct_retval304;
+            return _ct_retval298;
         }
         b = (&_self->cursor.l->blocks[(bid - 1)]);
         b->ret_expr = e;
     }
     if (ct_lir_LowerSession_lw_return_cleanups(_self, block, s->err_edge, ct_source_ct_PosNs_new(s->span.line, s->span.col), (&ids)) != 0)     {
-        int _ct_retval305 = 0;
-        return _ct_retval305;
+        int _ct_retval299 = 0;
+        return _ct_retval299;
     }
     if (ct_lir_LowerSession_lw_add_cleanups_to_block(_self, block, (&ids)) != 0)     {
-        int _ct_retval306 = 0;
-        return _ct_retval306;
+        int _ct_retval300 = 0;
+        return _ct_retval300;
     }
     if (ct_Vec_int_len(&ids) > 0)     {
         ct_Vec_int_release(&ids);
@@ -1685,15 +1686,15 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_ret(void *self, struct tir_
                 }
                 if ((!ptr))                 {
                     ct_lir_LowerSession_lw_abort(_self, "Lifaceret");
-                    int _ct_retval307 = 0;
-                    return _ct_retval307;
+                    int _ct_retval301 = 0;
+                    return _ct_retval301;
                 }
             }
         }
         if (((ret_own && (s->nkids == 1)) && ct_lir_ct_LwTypesNs1_lw_spelling_view(ct_tir_ct_TmodTypes_tmod_cspell(_self->cursor.m, ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(s->kids[0] - 1)].type))))         {
             ct_lir_LowerSession_lw_abort(_self, "Lviewret");
-            int _ct_retval308 = 0;
-            return _ct_retval308;
+            int _ct_retval302 = 0;
+            return _ct_retval302;
         }
         for (q = 0; q < ct_lir_LowerSession_lw_own_count(_self); q++)         {
             if (ct_lir_LowerSession_lw_block_within(_self, block, ct_lir_LowerSession_lw_own_at(_self, q)->block))             {
@@ -1717,8 +1718,8 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_ret(void *self, struct tir_
                 int t = ct_lir_ct_LmodFunc_lmod_new_temp(_self->cursor.l, LTK_SRET, _self->cursor.ret_type, block);
                 if (t <= 0)                 {
                     _self->flags.hard = 1;
-                    int _ct_retval309 = 0;
-                    return _ct_retval309;
+                    int _ct_retval303 = 0;
+                    return _ct_retval303;
                 }
                 b = (&_self->cursor.l->blocks[(bid - 1)]);
                 b->ret_temp = t;
@@ -1739,13 +1740,13 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_ret(void *self, struct tir_
                 }
                 rsid = ct_lir_LowerSession_lw_sb_release_stmt(_self, q, 1, 0);
                 if (rsid <= 0)                 {
-                    int _ct_retval310 = 0;
-                    return _ct_retval310;
+                    int _ct_retval304 = 0;
+                    return _ct_retval304;
                 }
                 if (ct_lir_ct_LmodBody_lmod_block_add_cleanup(_self->cursor.l, block, rsid) != 0)                 {
                     _self->flags.hard = 1;
-                    int _ct_retval311 = 0;
-                    return _ct_retval311;
+                    int _ct_retval305 = 0;
+                    return _ct_retval305;
                 }
             }
         }
@@ -1754,8 +1755,8 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_ret(void *self, struct tir_
                 int t = ct_lir_ct_LmodFunc_lmod_new_temp(_self->cursor.l, LTK_SRET, _self->cursor.ret_type, block);
                 if (t <= 0)                 {
                     _self->flags.hard = 1;
-                    int _ct_retval312 = 0;
-                    return _ct_retval312;
+                    int _ct_retval306 = 0;
+                    return _ct_retval306;
                 }
                 b = (&_self->cursor.l->blocks[(bid - 1)]);
                 b->ret_temp = t;
@@ -1767,8 +1768,8 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_ret(void *self, struct tir_
                     int t = ct_lir_ct_LmodFunc_lmod_new_temp(_self->cursor.l, LTK_RET, _self->cursor.ret_type, block);
                     if (t <= 0)                     {
                         _self->flags.hard = 1;
-                        int _ct_retval313 = 0;
-                        return _ct_retval313;
+                        int _ct_retval307 = 0;
+                        return _ct_retval307;
                     }
                     b = (&_self->cursor.l->blocks[(bid - 1)]);
                     b->ret_temp = t;
@@ -1780,17 +1781,17 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_ret(void *self, struct tir_
         sid = ct_lir_ct_LmodBody_lmod_new_stmt(_self->cursor.l, LS_RETBLOCK, s->span.file, ct_source_ct_PosNs_new(s->span.line, s->span.col));
         if (sid <= 0)         {
             _self->flags.hard = 1;
-            int _ct_retval314 = 0;
-            return _ct_retval314;
+            int _ct_retval308 = 0;
+            return _ct_retval308;
         }
         _self->cursor.l->stmts[(sid - 1)].body_blk = ((int)((b - _self->cursor.l->blocks)) + 1);
         (*out) = sid;
-        int _ct_retval315 = 0;
-        return _ct_retval315;
+        int _ct_retval309 = 0;
+        return _ct_retval309;
     }
     (*out) = 0;
-    int _ct_retval316 = 0;
-    return _ct_retval316;
+    int _ct_retval310 = 0;
+    return _ct_retval310;
 }
 
 /* selfhost/ct-ast/lir/LowerStmt.h.ct:1468 */
@@ -2139,28 +2140,28 @@ int ct_lir_LowerSession_lw_stmt_jump(struct lir_LowerSession *self, struct tir_c
     struct Vec_int ids = { 0 };
     if (s->nkids != 0)     {
         ct_lir_LowerSession_lw_abort(_self, "L885");
-        int _ct_retval317 = 0;
+        int _ct_retval311 = 0;
         if (ids.h != 0) (void)ct_Vec_int_release(&ids);
-        return _ct_retval317;
+        return _ct_retval311;
     }
     sid = ct_lir_ct_LmodBody_lmod_new_stmt(_self->cursor.l, LS_JUMP, s->span.file, ct_source_ct_PosNs_new(s->span.line, s->span.col));
     if (sid <= 0)     {
         _self->flags.hard = 1;
-        int _ct_retval318 = 0;
+        int _ct_retval312 = 0;
         if (ids.h != 0) (void)ct_Vec_int_release(&ids);
-        return _ct_retval318;
+        return _ct_retval312;
     }
     _self->cursor.l->stmts[(sid - 1)].aux = ((s->kind == TS_BREAK) ? LJ_BREAK : LJ_CONTINUE);
     _self->cursor.l->stmts[(sid - 1)].err_edge = s->err_edge;
     _self->cursor.l->stmts[(sid - 1)].target = ((s->kind == TS_BREAK) ? ct_lir_LowerSession_lw_break_id(_self) : ct_lir_LowerSession_lw_loop_id(_self));
     _self->cursor.l->stmts[(sid - 1)].scope = s->scope;
     if (ct_lir_LowerSession_lw_jump_cleanups(_self, block, s->err_edge, (s->kind == TS_CONT), ct_source_ct_PosNs_new(s->span.line, s->span.col), (&ids)) != 0)     {
-        int _ct_retval319 = 0;
-        return _ct_retval319;
+        int _ct_retval313 = 0;
+        return _ct_retval313;
     }
     if (ct_lir_LowerSession_lw_add_cleanups_to_stmt(_self, sid, (&ids)) != 0)     {
-        int _ct_retval320 = 0;
-        return _ct_retval320;
+        int _ct_retval314 = 0;
+        return _ct_retval314;
     }
     if (ct_Vec_int_len(&ids) > 0)     {
         ct_Vec_int_release(&ids);
@@ -2188,19 +2189,19 @@ int ct_lir_LowerSession_lw_stmt_jump(struct lir_LowerSession *self, struct tir_c
             }
             rsid = ct_lir_LowerSession_lw_sb_release_stmt(_self, q, ct_lir_LowerSession_lw_own_at(_self, q)->kind, 0);
             if (rsid <= 0)             {
-                int _ct_retval321 = 0;
-                return _ct_retval321;
+                int _ct_retval315 = 0;
+                return _ct_retval315;
             }
             if (ct_lir_ct_LmodBody_lmod_stmt_add_cleanup(_self->cursor.l, sid, rsid) != 0)             {
                 _self->flags.hard = 1;
-                int _ct_retval322 = 0;
-                return _ct_retval322;
+                int _ct_retval316 = 0;
+                return _ct_retval316;
             }
         }
     }
     (*out) = sid;
-    int _ct_retval323 = 0;
-    return _ct_retval323;
+    int _ct_retval317 = 0;
+    return _ct_retval317;
 }
 
 /* selfhost/ct-ast/lir/LowerStmt.h.ct:1510 */

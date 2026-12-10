@@ -64,7 +64,7 @@ impl Stmt {
            innermost binding now, and asking by name would judge (and release)
            that one instead. */
         vi = ct_PsOwnNs::own_var(d);
-        struct Scope *w11_scope_9 = symbols::sym_scope(self->wire.sym);
+        struct Scope *w11_scope_9 = self->wire.sym->scope();
         if (vi >= 0 && !w11_scope_9->var_at(vi)->autodrop) continue;
         del = self->wire.sup->ps_new_node( N_DELETE);
         v = self->wire.sup->ps_new_node( N_VAR);
@@ -72,7 +72,7 @@ impl Stmt {
         (*self->wire.arena->node(del)).aux = ct_PsOwnNs::own_kind(d);
         (*self->wire.arena->node(del)).line = (*self->wire.arena->node(ct_PsOwnNs::own_decl(d))).line;
         name = (*self->wire.arena->node(ct_PsOwnNs::own_decl(d))).text2;
-        struct ParseCtx *w11_ctx_10 = symbols::sym_ctx(self->wire.sym);
+        struct ParseCtx *w11_ctx_10 = self->wire.sym->ctx();
         if (vi >= 0 && w11_ctx_10->find_var(name) != vi) {
             /* the name is shadowed at this release site, so the deletion cannot
                address the declared object through the source spelling. A private
@@ -165,7 +165,7 @@ impl StmtDeferOps for ct_StmtDefer {
         int d;
         for (; n >= 0; n = (*self->e->wire.arena->node(n)).next) {
             if ((*self->e->wire.arena->node(n)).kind == N_VAR) {
-            struct ParseCtx *w11_ctx_11 = symbols::sym_ctx(self->e->wire.sym);
+            struct ParseCtx *w11_ctx_11 = self->e->wire.sym->ctx();
                 int vi = w11_ctx_11->find_var((*self->e->wire.arena->node(n)).text2);
                 for (d = 0; vi >= 0 && d < ct_PsOwnNs::nowner(); d++)
                     if (ct_PsOwnNs::own_var(d) == vi)
@@ -263,13 +263,13 @@ impl StmtDeferOps for ct_StmtDefer {
                 self->e->wire.sup->ps_pop_scope();
                 return -1;
             }
-            struct ParseCtx *w11_ctx_12 = symbols::sym_ctx(self->e->wire.sym);
+            struct ParseCtx *w11_ctx_12 = self->e->wire.sym->ctx();
             dvi = w11_ctx_12->find_var("$");
             {
-            struct ParseCtx *w11_ctx_13 = symbols::sym_ctx(self->e->wire.sym);
+            struct ParseCtx *w11_ctx_13 = self->e->wire.sym->ctx();
                 int svi = w11_ctx_13->find_var((*self->e->wire.arena->node(decl)).text2);
                 if (dvi >= 0 && svi >= 0) {
-                struct Scope *w11_scope_14 = symbols::sym_scope(self->e->wire.sym);
+                struct Scope *w11_scope_14 = self->e->wire.sym->scope();
                     w11_scope_14->var_at(dvi)->is_array = w11_scope_14->var_at(svi)->is_array;
                     w11_scope_14->var_at(dvi)->dims = w11_scope_14->var_at(svi)->dims;
                     w11_scope_14->var_at(dvi)->is_slice = w11_scope_14->var_at(svi)->is_slice;

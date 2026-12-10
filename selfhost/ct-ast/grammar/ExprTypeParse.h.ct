@@ -147,7 +147,7 @@ pub const char *type_resolve_name( const char *name){
             return (const char *)0;
         return source::ct_InternNs::intern(buf);
     }
-    struct BareTable *w11_bares_1 = symbols::sym_bares(self->wire.sym);
+    struct BareTable *w11_bares_1 = self->wire.sym->bares();
     return w11_bares_1->resolve_type_text(name);
 }
 
@@ -361,7 +361,7 @@ pub int tp_type_word( char *out, int cap, int *n){
                     self->wire.sup->ps_lex_next();
                     /* Phase 29: `struct Stack<int>` is the same type as
                        `Stack<int>`; the instance reader owns the spelling. */
-                    if (self->wire.stream.peek() == T_ID && symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_find(self->wire.stream.tok_cstr(), self->modes.cur_unit) >= 0) {
+                    if (self->wire.stream.peek() == T_ID && self->wire.sym->adt()->regs->tmpl.ct_tmpl_find(self->wire.stream.tok_cstr(), self->modes.cur_unit) >= 0) {
                         if (self->slices.type_parse->parse_inst_type(out, cap) != 0) return -1;
                         *n = (int)strlen(out);
                         return 0;
@@ -617,7 +617,7 @@ pub int tp_qualified( char *out, int cap, int *np){
                        deprecated alias as the root spelling. */
                     if (strcmp(resq, "box") == 0)
                         return self->wire.sup->ps_fail( "'box<T>' is no longer supported; write 'Box<T>'");
-                    if (symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_find(resq, self->modes.cur_unit) >= 0) {
+                    if (self->wire.sym->adt()->regs->tmpl.ct_tmpl_find(resq, self->modes.cur_unit) >= 0) {
                         g_expr_inst_override = source::ct_InternNs::intern(resq);
                         if (!g_expr_inst_override)
                             return self->wire.sup->ps_fail( "out of memory");
@@ -632,13 +632,13 @@ pub int tp_qualified( char *out, int cap, int *np){
                 if (!rname)
                     return self->wire.sup->ps_fail( "unknown qualified type name");
             }
-            struct TypeTable *w11_types_2 = symbols::sym_types(self->wire.sym);
+            struct TypeTable *w11_types_2 = self->wire.sym->types();
             qti = w11_types_2->find_type(rname);
             if (qti < 0) return self->wire.sup->ps_fail( "unknown qualified type name");
             /* TypeRow.kind: 1 struct tag, 5 enum tag, 6 union tag,
                7 ADT tag. S8B-REM-1 R8 / D4: same subject, four
                arms; the keyword is the only per-kind effect. */
-            match (symbols::sym_types(self->wire.sym)->types[qti].kind) {
+            match (self->wire.sym->types()->types[qti].kind) {
                 1 => {
                     if (self->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
                 }
@@ -655,7 +655,7 @@ pub int tp_qualified( char *out, int cap, int *np){
                 _ => { }
             }
             if (self->slices.type_parse->type_append(out, cap, &n, rname) != 0) return -1;
-            self->wire.sup->ps_add_type( rname, symbols::sym_types(self->wire.sym)->types[qti].kind);
+            self->wire.sup->ps_add_type( rname, self->wire.sym->types()->types[qti].kind);
             *np = n;
             return 1;
         }
@@ -704,7 +704,7 @@ pub int tp_ident_bare( char *out, int cap, int *np){
             }
         }
         if (!bclosed) return 0;
-        if (symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_find("Box", self->modes.cur_unit) < 0) return 0;
+        if (self->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", self->modes.cur_unit) < 0) return 0;
         if (self->slices.type_parse->parse_inst_type(out, cap) != 0) return -1;
         n = (int)strlen(out);
         *np = n;
@@ -712,7 +712,7 @@ pub int tp_ident_bare( char *out, int cap, int *np){
     }
     /* Phase 29: `Name<arg[, arg]>` names one monomorphised instance
        of a generic struct; the reader lives in `parse_inst_type`. */
-    if (symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_find(self->wire.stream.tok_cstr(), self->modes.cur_unit) >= 0) {
+    if (self->wire.sym->adt()->regs->tmpl.ct_tmpl_find(self->wire.stream.tok_cstr(), self->modes.cur_unit) >= 0) {
         if (self->slices.type_parse->parse_inst_type(out, cap) != 0) return -1;
         n = (int)strlen(out);
         *np = n;
@@ -743,14 +743,14 @@ pub int tp_ident_bare( char *out, int cap, int *np){
                      self->wire.stream.text_len(), self->wire.stream.text_ptr()));
         }
     }
-    struct AliasExport *w11_alias_export_1 = symbols::sym_aliases(self->wire.sym);
+    struct AliasExport *w11_alias_export_1 = self->wire.sym->aliases();
     /* A visible type alias expands before any name resolution: the
        alias is a compile-time synonym, so the type spelling (and
        therefore the host key) is the underlying one. */
     if (w11_alias_export_1->find_type_alias(self->wire.stream.tok_cstr()) >= 0) {
         const char *etext;
-        struct CNameTable *w11_cnames_25 = symbols::sym_cnames(self->wire.sym);
-        struct AliasExport *w11_alias_export_2 = symbols::sym_aliases(self->wire.sym);
+        struct CNameTable *w11_cnames_25 = self->wire.sym->cnames();
+        struct AliasExport *w11_alias_export_2 = self->wire.sym->aliases();
         if (w11_alias_export_2->expand_type_alias_text(self->wire.stream.tok_cstr(), &etext) != 0)
             return self->wire.sup->ps_fail( w11_cnames_25->last_error());
         if (self->slices.type_parse->type_append(out, cap, &n, etext) != 0) return -1;
@@ -772,7 +772,7 @@ pub int tp_ident_bare( char *out, int cap, int *np){
     if (n > 0 && self->wire.stream.text_len() >= MAX_TEXT) return 0;
     rname = self->type_resolve_token();
     if (!rname) return -1;
-    struct TypeTable *w11_types_3 = symbols::sym_types(self->wire.sym);
+    struct TypeTable *w11_types_3 = self->wire.sym->types();
     ti = w11_types_3->find_type(rname);
     if (ti < 0) {
         /* A declared-but-not-imported alias must not fall through to
@@ -781,7 +781,7 @@ pub int tp_ident_bare( char *out, int cap, int *np){
         {
             char apath[1024];
             int aline = 0;
-            struct AliasExport *w11_alias_export_3 = symbols::sym_aliases(self->wire.sym);
+            struct AliasExport *w11_alias_export_3 = self->wire.sym->aliases();
             if (w11_alias_export_3->find_global_type_alias(self->wire.stream.tok_cstr(), apath,
                                                   sizeof apath, &aline) == 0) {
                 return self->wire.sup->ps_fail( source::ct_internf(
@@ -832,7 +832,7 @@ pub int tp_ident_bare( char *out, int cap, int *np){
        6 union, 7 ADT. S8B-REM-1 R8 / D4: same subject, five arms.
        The 1/5/6/7 arms fall through to the shared tail below; the
        trait arm writes its iface and continues. */
-    match (symbols::sym_types(self->wire.sym)->types[ti].kind) {
+    match (self->wire.sym->types()->types[ti].kind) {
         1 => {
             if (self->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
             expr_type_spelling(self->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", rname);
@@ -856,13 +856,13 @@ pub int tp_ident_bare( char *out, int cap, int *np){
             if (!expr_type_spelling(self->slices.type_parse)->last_bare_tag) return self->wire.sup->ps_fail( "out of memory");
         }
         3 => {
-        struct AliasTable *w11_aliases_20 = symbols::sym_aliases(self->wire.sym)->table;
+        struct AliasTable *w11_aliases_20 = self->wire.sym->aliases()->table;
         
             int sti = w11_aliases_20->find_trait(rname);
             expr_type_spelling(self->slices.type_parse)->saw_trait = 1;
-            if (sti >= 0 && symbols::sym_adt(self->wire.sym)->traits[sti].is_static)
+            if (sti >= 0 && self->wire.sym->adt()->traits[sti].is_static)
                 return self->wire.sup->ps_fail( "a static trait has no interface value");
-            if (sti >= 0 && symbols::sym_adt(self->wire.sym)->traits[sti].ntparams > 0) {
+            if (sti >= 0 && self->wire.sym->adt()->traits[sti].ntparams > 0) {
                 if (self->slices.optional->parse_trait_inst_type(out, cap) != 0) return -1;
                 n = (int)strlen(out);
                 *np = n;
@@ -1210,8 +1210,8 @@ impl ExprTypeParse for ct_ExprTypeParse {
         if (!tname[0]) return self->e->wire.sup->ps_fail( "expected a generic type name");
         if (strcmp(tname, "box") == 0)
             return self->e->wire.sup->ps_fail( "'box<T>' is no longer supported; write 'Box<T>'");
-        ti2 = symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpl_find(tname, self->e->modes.cur_unit);
-        tp = symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpls(&tn);
+        ti2 = self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find(tname, self->e->modes.cur_unit);
+        tp = self->e->wire.sym->adt()->regs->tmpl.ct_tmpls(&tn);
         if (!tp || ti2 < 0) return self->e->wire.sup->ps_fail( "internal: template row vanished");
         nt2 = tp[ti2].ntparams;
         if (self->e->wire.stream.peek() != T_PUNCT || !self->e->wire.stream.tok_is("<")) {

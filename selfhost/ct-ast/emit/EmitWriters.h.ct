@@ -642,8 +642,8 @@ pub const char *map_param_type_text( struct MapTable *m,
     int k;
     if (m->type_host && i == 0) return m->host_type;
     k = m->type_host ? i - 1 : i;
-    if (k < 0 || k >= symbols::sym_adt(self->env.sym)->traits[b->ti].m[b->mi].nparams) return (const char *)0;
-    return symbols::sym_adt(self->env.sym)->traits[b->ti].m[b->mi].type_at(k);
+    if (k < 0 || k >= self->env.sym->adt()->traits[b->ti].m[b->mi].nparams) return (const char *)0;
+    return self->env.sym->adt()->traits[b->ti].m[b->mi].type_at(k);
 }
 
 pub int emit_expr( int n){
@@ -1526,7 +1526,7 @@ impl EmitHoistOps for ct_EmitHoist {
         if (root < 0) return 0;
         if ((*ct_host->env.arena->node(root)).text3[0]) return 0;
         if ((*ct_host->env.arena->node(root)).kind == N_CALL) {
-            struct FnRegistry *fns = symbols::sym_fns(ct_host->env.sym);
+            struct FnRegistry *fns = ct_host->env.sym->fns();
             ok = fns->find_func((*ct_host->env.arena->node(root)).text2) >= 0;
             /* a call through a function pointer: the parser left the result
                type on the node, so it can be named */
@@ -1563,7 +1563,7 @@ impl EmitHoistOps for ct_EmitHoist {
         (void)ct_host;
         int f, hd = 0;
         if ((*ct_host->env.arena->node(hn)).kind == N_CALL) {
-            struct FnRegistry *fns = symbols::sym_fns(ct_host->env.sym);
+            struct FnRegistry *fns = ct_host->env.sym->fns();
             f = fns->find_func((*ct_host->env.arena->node(hn)).text2);
             if (f >= 0) return source::ct_InternNs::intern(fns->fn_at(f)->ret);
             if ((*ct_host->env.arena->node(hn)).text[0])
@@ -2584,7 +2584,7 @@ impl EmitInitOps for ct_EmitInit {
         const char *et;
 
         if (len < 2 || t[0] != '{' || t[len - 1] != '}') return 0;
-        struct AdtTable *w11_adt_416 = symbols::sym_adt(ct_host->env.sym);
+        struct AdtTable *w11_adt_416 = ct_host->env.sym->adt();
         if (si < 0 || w11_adt_416->struct_at(si)->nfields <= 0
             || w11_adt_416->struct_at(si)->nfields > 64) return 0;
         nitem = 0;
@@ -2653,7 +2653,7 @@ impl EmitInitOps for ct_EmitInit {
                 if (!fname) return -1;
                 while (ne < e0 && (t[ne] == ' ' || t[ne] == '\t')) ne++;
                 if (ne >= e0 || t[ne] != '=') return 0;
-                struct AdtTable *w11_adt_418 = symbols::sym_adt(ct_host->env.sym);
+                struct AdtTable *w11_adt_418 = ct_host->env.sym->adt();
                    /* unexpected designator */
                 for (fi = 0; fi < w11_adt_418->struct_at(si)->nfields; fi++)
                     if (strcmp(w11_adt_418->struct_field_at(si, fi)->name, fname) == 0) break;
@@ -2667,7 +2667,7 @@ impl EmitInitOps for ct_EmitInit {
             } else {
                 fi = count;
                 count++;
-                struct AdtTable *w11_adt_420 = symbols::sym_adt(ct_host->env.sym);
+                struct AdtTable *w11_adt_420 = ct_host->env.sym->adt();
                 if (fi >= w11_adt_420->struct_at(si)->nfields) return 0;
             }
             fields[i] = fi;
@@ -2678,7 +2678,7 @@ impl EmitInitOps for ct_EmitInit {
                `,  .f` and `v  ,`. */
             starts[i] = s0;
             ends[i] = e0;
-            struct AdtTable *w11_adt_421 = symbols::sym_adt(ct_host->env.sym);
+            struct AdtTable *w11_adt_421 = ct_host->env.sym->adt();
             if (w11_adt_421->struct_field_at(si, fi)->dims[0]) continue;
             kind = symbols::ct_TypeTextNs::is_string_value(w11_adt_421->struct_field_at(si, fi)->type);
             if (!kind) continue;
@@ -2731,7 +2731,7 @@ impl EmitInitOps for ct_EmitInit {
                     fwrite(t + s0, 1, (size_t)(fs - s0), ct_host->env.out);
                 }
             }
-            struct AdtTable *w11_adt_423 = symbols::sym_adt(ct_host->env.sym);
+            struct AdtTable *w11_adt_423 = ct_host->env.sym->adt();
             kind = w11_adt_423->struct_field_at(si, fi)->dims[0] ? 0
                    : symbols::ct_TypeTextNs::is_string_value(w11_adt_423->struct_field_at(si, fi)->type);
             if (litmode[i]) {
@@ -2783,7 +2783,7 @@ impl EmitInitOps for ct_EmitInit {
             base = ct_host->gen.init->strip_quals(type);
             if (strncmp(base, "struct ", 7) == 0) base += 7;
             while (*base == ' ') base++;
-            struct AdtTable *w11_adt_424 = symbols::sym_adt(ct_host->env.sym);
+            struct AdtTable *w11_adt_424 = ct_host->env.sym->adt();
             si = w11_adt_424->find_struct(base);
             if (assign) fputs(" = ", ct_host->env.out);
             if (len < 2 || t[len - 1] != '}') {
@@ -2945,7 +2945,7 @@ impl EmitExprOps for ct_EmitExpr {
                 /* An instance spelling that reached the emitter without a template
                    substitution (a field of a monomorphised struct, say). */
                 char *ibuf = (char *)malloc(TEXT_LIMIT);
-                if (ibuf && symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_resolve(type, ibuf, TEXT_LIMIT) == 0) {
+                if (ibuf && ct_host->env.sym->adt()->regs->inst.ct_inst_resolve(type, ibuf, TEXT_LIMIT) == 0) {
                     const char *pooled = source::ct_InternNs::intern(ibuf);
                     if (pooled) type = pooled;
                 }
@@ -2981,7 +2981,7 @@ impl EmitExprOps for ct_EmitExpr {
             /* Phase 78 fix SH-96: `self` is already the receiver pointer in the
                emitted C (`_self`), so `self.bump(self)` must pass `_self`, not
                `&_self` (which would be `S **`). */
-            if (k == N_VAR && symbols::sym_ctx(ct_host->env.sym)->self_mode
+            if (k == N_VAR && ct_host->env.sym->ctx()->self_mode
                 && strcmp((*ct_host->env.arena->node(n)).text2, "self") == 0)
                 return g_slices.expr->emit_expr( n);
             fputs("&", ct_host->env.out);
@@ -2997,9 +2997,9 @@ impl EmitExprOps for ct_EmitExpr {
 
             if (want && strcmp(want, "struct _ct_slice") == 0 && n >= 0) {
                 if ((*ct_host->env.arena->node(n)).kind == N_VAR) {
-                struct ParseCtx *w11_ctx_421 = symbols::sym_ctx(ct_host->env.sym);
+                struct ParseCtx *w11_ctx_421 = ct_host->env.sym->ctx();
                     vi = w11_ctx_421->find_var((*ct_host->env.arena->node(n)).text2);
-                    struct Scope *w11_scope_422 = symbols::sym_scope(ct_host->env.sym);
+                    struct Scope *w11_scope_422 = ct_host->env.sym->scope();
                     if (vi >= 0 && w11_scope_422->var_at(vi)->is_fnparam)
                         return g_slices.expr->emit_expr( n);
                 }
@@ -4053,7 +4053,7 @@ impl EmitInlineOps for ct_EmitInline {
             } else if (ct_host->gen.init->type_needs_init((*ct_host->env.arena->node(n)).text) && !(*ct_host->env.arena->node(n)).text3[0]) {
                 fputs(" = { ", ct_host->env.out);
                 if (ct_host->gen.init->emit_vptr_items("", (*ct_host->env.arena->node(n)).text) != 0) return -1;
-                struct AdtTable *w11_adt_444 = symbols::sym_adt(ct_host->env.sym);
+                struct AdtTable *w11_adt_444 = ct_host->env.sym->adt();
                 if (ct_host->gen.init->emit_field_vptrs(w11_adt_444->find_struct(strncmp((*ct_host->env.arena->node(n)).text, "struct ", 7) == 0
                             ? (*ct_host->env.arena->node(n)).text + 7 : (*ct_host->env.arena->node(n)).text),
                         ct_host->gen.init->type_has_vptr((*ct_host->env.arena->node(n)).text), 0) != 0) return -1;
@@ -4266,7 +4266,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
         struct Adt *adts2;
         int nadts2;
         adi2 = g_slices.support->adt_row_for_emit( (*ct_host->env.arena->node(n)).text);
-        adts2 = symbols::sym_adt(ct_host->env.sym)->regs->adt.ct_adts(&nadts2);
+        adts2 = ct_host->env.sym->adt()->regs->adt.ct_adts(&nadts2);
         if (!adts2 || adi2 < 0 || adi2 >= nadts2)
             return ct_host->fail_from(n, "the ADT row is missing");
         v2 = (int)(*ct_host->env.arena->node(n)).num;
@@ -4424,7 +4424,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
            address of the local `_self` slot (`&_self`), which dies with
            the method frame. `&self` names the object itself, so it is
            the same pointer. */
-        if (symbols::sym_ctx(ct_host->env.sym)->self_mode && !(a & 4) && src >= 0) {
+        if (ct_host->env.sym->ctx()->self_mode && !(a & 4) && src >= 0) {
             int inner = src;
             if ((*ct_host->env.arena->node(inner)).kind == N_ADDR
                 && (*ct_host->env.arena->node(inner)).a >= 0)
@@ -4580,7 +4580,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
         /* P34 S5a: inside an inherent impl method `self` is a struct value
            in the source but a pointer (`_self`) in the emitted C, so the
            first member access on `self` spells `->`; deeper links keep `.`. */
-        int self_arrow = symbols::sym_ctx(ct_host->env.sym)->self_mode && a >= 0
+        int self_arrow = ct_host->env.sym->ctx()->self_mode && a >= 0
                          && (*ct_host->env.arena->node(a)).kind == N_VAR
                          && strcmp((*ct_host->env.arena->node(a)).text2, "self") == 0;
         if (em_postfix_base(ct_host, a) != 0) return -1;
@@ -4885,7 +4885,7 @@ impl EmitCallOps for ct_EmitCall {
             fprintf(ct_host->env.out, "%s(", ct_host->alloc.alloc_f);
         } else {
             const char *callee = (*ct_host->env.arena->node(n)).text2;
-            struct FnRegistry *w11_fns_136 = symbols::sym_fns(ct_host->env.sym);
+            struct FnRegistry *w11_fns_136 = ct_host->env.sym->fns();
             int cfi = w11_fns_136->find_func(callee);
             if (cfi >= 0
                 && !w11_fns_136->fn_at(cfi)->is_extern
@@ -4894,12 +4894,12 @@ impl EmitCallOps for ct_EmitCall {
             fprintf(ct_host->env.out, "%s(", callee);
         }
         c = (*ct_host->env.arena->node(n)).a;
-        struct FnRegistry *w11_fns_138 = symbols::sym_fns(ct_host->env.sym);
+        struct FnRegistry *w11_fns_138 = ct_host->env.sym->fns();
         fi = (*ct_host->env.arena->node(n)).aux == 0
                  ? w11_fns_138->find_func((*ct_host->env.arena->node(n)).text2) : -1;
         ai = 0;
         while (c >= 0) {
-        struct FnRegistry *w11_fns_139 = symbols::sym_fns(ct_host->env.sym);
+        struct FnRegistry *w11_fns_139 = ct_host->env.sym->fns();
             int cv;
             /* S5: an inline literal is two C arguments, the trampoline and
                the address of its stack environment (D21-14). R03: a declared
@@ -4916,10 +4916,10 @@ impl EmitCallOps for ct_EmitCall {
                            || w11_fns_139->fn_pann(fi, ai) == 3)) {
                 if (g_slices.expr->emit_ref_arg( c) != 0) return -1;
             } else if (fi >= 0 && ai < w11_fns_139->fn_at(fi)->nparams) {
-            struct FnRegistry *w11_fns_140 = symbols::sym_fns(ct_host->env.sym);
+            struct FnRegistry *w11_fns_140 = ct_host->env.sym->fns();
                 if (g_slices.expr->emit_value_for( w11_fns_140->fn_ptype(fi, ai), c) != 0)
                     return -1;
-            } else if (symbols::sym_ctx(ct_host->env.sym)->self_mode && ai == 1
+            } else if (ct_host->env.sym->ctx()->self_mode && ai == 1
                        && (*ct_host->env.arena->node(n)).aux == 0
                        && strcmp((*ct_host->env.arena->node(n)).text2, "va_start") == 0
                        && (*ct_host->env.arena->node(c)).kind == N_VAR
@@ -5215,8 +5215,8 @@ impl EmitCallOps for ct_EmitCall {
         const char *q1, *q2, *m1, *m2;
         int t1 = (*ct_host->maps.maps)[cand].b[bind].ti;
         int t2 = (*ct_host->maps.maps)[cand2].b[bind2].ti;
-        q1 = symbols::sym_adt(ct_host->env.sym)->traits[t1].name;
-        q2 = symbols::sym_adt(ct_host->env.sym)->traits[t2].name;
+        q1 = ct_host->env.sym->adt()->traits[t1].name;
+        q2 = ct_host->env.sym->adt()->traits[t2].name;
         m1 = source::ct_scratch_fmt("%s::%s", q1, (*ct_host->env.arena->node(n)).text2);
         m2 = source::ct_scratch_fmt("%s::%s", q2, (*ct_host->env.arena->node(n)).text2);
         /* The hint leads: the two map paths are the part that may be
@@ -5256,7 +5256,7 @@ impl EmitCallTailOps for ct_EmitCallTail {
     else
         base = source::ct_InternNs::intern_len(tg, (int)tl);
     if (!base) return ct_host->fail_from(n, "out of memory");
-    struct AdtTable *w11_adt_425 = symbols::sym_adt(ct_host->env.sym);
+    struct AdtTable *w11_adt_425 = ct_host->env.sym->adt();
     si = w11_adt_425->find_struct(base);
     if (si < 0) {
         return ct_host->fail_from(n, source::ct_scratch_fmt(
@@ -5271,19 +5271,19 @@ impl EmitCallTailOps for ct_EmitCallTail {
        pointer (`_self`), so a method call on it must not take the
        address of the local slot (`&_self` would be `T **`). */
     if ((*ct_host->env.arena->node(n)).aux == 7
-        && !(symbols::sym_ctx(ct_host->env.sym)->self_mode
+        && !(ct_host->env.sym->ctx()->self_mode
              && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_VAR
              && strcmp((*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2, "self") == 0))
         fputs("&", ct_host->env.out);
     if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
     {
-        struct AliasTable *w11_aliases_427 = symbols::sym_aliases(ct_host->env.sym)->table;
+        struct AliasTable *w11_aliases_427 = ct_host->env.sym->aliases()->table;
         
         int bt2 = w11_aliases_427->find_trait((*ct_host->env.arena->node(n)).text);
         int bm2 = -1, ai = 0, j;
         if (bt2 >= 0)
-            for (j = 0; j < symbols::sym_adt(ct_host->env.sym)->traits[bt2].nm; j++)
-                if (strcmp(symbols::sym_adt(ct_host->env.sym)->traits[bt2].m[j].name,
+            for (j = 0; j < ct_host->env.sym->adt()->traits[bt2].nm; j++)
+                if (strcmp(ct_host->env.sym->adt()->traits[bt2].m[j].name,
                            (*ct_host->env.arena->node(n)).text2) == 0) {
                     bm2 = j;
                     break;
@@ -5291,13 +5291,13 @@ impl EmitCallTailOps for ct_EmitCallTail {
         c2 = (*ct_host->env.arena->node(n)).b;
         while (c2 >= 0) {
             fputs(", ", ct_host->env.out);
-            if (bm2 >= 0 && ai < symbols::sym_adt(ct_host->env.sym)->traits[bt2].m[bm2].nparams
-                && (symbols::sym_adt(ct_host->env.sym)->traits[bt2].m[bm2].ann_at(ai) == 2
-                    || symbols::sym_adt(ct_host->env.sym)->traits[bt2].m[bm2].ann_at(ai) == 3)) {
+            if (bm2 >= 0 && ai < ct_host->env.sym->adt()->traits[bt2].m[bm2].nparams
+                && (ct_host->env.sym->adt()->traits[bt2].m[bm2].ann_at(ai) == 2
+                    || ct_host->env.sym->adt()->traits[bt2].m[bm2].ann_at(ai) == 3)) {
                 if (g_slices.expr->emit_ref_arg( c2) != 0) return -1;
-            } else if (bm2 >= 0 && ai < symbols::sym_adt(ct_host->env.sym)->traits[bt2].m[bm2].nparams) {
+            } else if (bm2 >= 0 && ai < ct_host->env.sym->adt()->traits[bt2].m[bm2].nparams) {
                 if (g_slices.expr->emit_value_for( 
-                        symbols::sym_adt(ct_host->env.sym)->traits[bt2].m[bm2].type_at(ai), c2) != 0)
+                        ct_host->env.sym->adt()->traits[bt2].m[bm2].type_at(ai), c2) != 0)
                     return -1;
             } else if (g_slices.expr->emit_expr( c2) != 0) {
                 return -1;
@@ -5325,10 +5325,10 @@ impl EmitCallTailOps for ct_EmitCallTail {
     }
     base = (*ct_host->env.arena->node(n)).text;
     if (strncmp(base, "struct ", 7) == 0) base += 7;
-    struct AdtTable *w11_adt_428 = symbols::sym_adt(ct_host->env.sym);
+    struct AdtTable *w11_adt_428 = ct_host->env.sym->adt();
     si = w11_adt_428->find_struct(base);
     if (si < 0) {
-        struct AdtTable *w11_adt_429 = symbols::sym_adt(ct_host->env.sym);
+        struct AdtTable *w11_adt_429 = ct_host->env.sym->adt();
         /* LANG-29 S3 / B2: an enum ADT is not in the struct table, but its
            inherent methods are named by the ADT's C tag (`<tag>_<method>`). */
         int adi = w11_adt_429->adt_from_type((*ct_host->env.arena->node(n)).text);
@@ -5339,21 +5339,21 @@ impl EmitCallTailOps for ct_EmitCallTail {
                      "no method '%s' for type '%s'",
                      (*ct_host->env.arena->node(n)).text2, (*ct_host->env.arena->node(n)).text));
         }
-        adts = symbols::sym_adt(ct_host->env.sym)->regs->adt.ct_adts(&nadts);
+        adts = ct_host->env.sym->adt()->regs->adt.ct_adts(&nadts);
         if (!adts || adi >= nadts)
             return ct_host->fail_from(n, "the ADT row is missing");
         fprintf(ct_host->env.out, "%s(", ct_EmitName::export_join(adts[adi].full,
                 (*ct_host->env.arena->node(n)).text2,
                 (*ct_host->env.arena->node(n)).suffix ? (*ct_host->env.arena->node(n)).suffix : ""));
     } else {
-                struct AdtTable *w11_adt_430 = symbols::sym_adt(ct_host->env.sym);
+                struct AdtTable *w11_adt_430 = ct_host->env.sym->adt();
         fprintf(ct_host->env.out, "%s(", ct_EmitName::export_join(
                 w11_adt_430->struct_at(si)->name,
                 (*ct_host->env.arena->node(n)).text2,
                 (*ct_host->env.arena->node(n)).suffix ? (*ct_host->env.arena->node(n)).suffix : ""));
     }
     if ((*ct_host->env.arena->node(n)).aux == 9
-        && !(symbols::sym_ctx(ct_host->env.sym)->self_mode
+        && !(ct_host->env.sym->ctx()->self_mode
              && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_VAR
              && strcmp((*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2, "self") == 0))
         fputs("&", ct_host->env.out);
@@ -5368,7 +5368,7 @@ impl EmitCallTailOps for ct_EmitCallTail {
             pann = (int *)calloc((size_t)nargs, sizeof(*pann));
             if (!pann) return ct_host->fail("out of memory");
         }
-        struct ImportAliasTable *w11_imports_431 = symbols::sym_imports(ct_host->env.sym);
+        struct ImportAliasTable *w11_imports_431 = ct_host->env.sym->imports();
         has = w11_imports_431->find_meth_ann((*ct_host->env.arena->node(n)).text,
                                        (*ct_host->env.arena->node(n)).text2,
                                        pann, nargs);
@@ -5397,10 +5397,10 @@ impl EmitCallTailOps for ct_EmitCallTail {
     int si;
     base = (*ct_host->env.arena->node(n)).text;
     if (strncmp(base, "struct ", 7) == 0) base += 7;
-    struct AdtTable *w11_adt_432 = symbols::sym_adt(ct_host->env.sym);
+    struct AdtTable *w11_adt_432 = ct_host->env.sym->adt();
     si = w11_adt_432->find_struct(base);
     if (si < 0) {
-        struct AdtTable *w11_adt_433 = symbols::sym_adt(ct_host->env.sym);
+        struct AdtTable *w11_adt_433 = ct_host->env.sym->adt();
         int adi = w11_adt_433->adt_from_type((*ct_host->env.arena->node(n)).text);
         struct Adt *adts;
         int nadts;
@@ -5409,13 +5409,13 @@ impl EmitCallTailOps for ct_EmitCallTail {
                      "no static method '%s' for type '%s'",
                      (*ct_host->env.arena->node(n)).text2, (*ct_host->env.arena->node(n)).text));
         }
-        adts = symbols::sym_adt(ct_host->env.sym)->regs->adt.ct_adts(&nadts);
+        adts = ct_host->env.sym->adt()->regs->adt.ct_adts(&nadts);
         if (!adts || adi >= nadts)
             return ct_host->fail_from(n, "the ADT row is missing");
         fprintf(ct_host->env.out, "%s(", ct_EmitName::export_join(adts[adi].full,
                 (*ct_host->env.arena->node(n)).text2, ""));
     } else {
-                struct AdtTable *w11_adt_434 = symbols::sym_adt(ct_host->env.sym);
+                struct AdtTable *w11_adt_434 = ct_host->env.sym->adt();
         fprintf(ct_host->env.out, "%s(", ct_EmitName::export_join(
                 w11_adt_434->struct_at(si)->name,
                 (*ct_host->env.arena->node(n)).text2, ""));
@@ -5428,7 +5428,7 @@ impl EmitCallTailOps for ct_EmitCallTail {
             pann = (int *)calloc((size_t)nargs, sizeof(*pann));
             if (!pann) return ct_host->fail("out of memory");
         }
-        struct ImportAliasTable *w11_imports_435 = symbols::sym_imports(ct_host->env.sym);
+        struct ImportAliasTable *w11_imports_435 = ct_host->env.sym->imports();
         has = w11_imports_435->find_meth_ann((*ct_host->env.arena->node(n)).text,
                                        (*ct_host->env.arena->node(n)).text2,
                                        pann, nargs);
@@ -5508,12 +5508,12 @@ impl EmitCallTailOps for ct_EmitCallTail {
                                              (*ct_host->env.arena->node(n)).suffix);
             if (!slot) return ct_host->fail("out of memory");
         } else if ((*ct_host->env.arena->node(n)).aux == 3 || (*ct_host->env.arena->node(n)).aux == 4) {
-        struct AliasTable *w11_aliases_436 = symbols::sym_aliases(ct_host->env.sym)->table;
+        struct AliasTable *w11_aliases_436 = ct_host->env.sym->aliases()->table;
         
             ti_e = w11_aliases_436->find_trait(tname);
-            for (i_e = 0; ti_e >= 0 && i_e < symbols::sym_adt(ct_host->env.sym)->traits[ti_e].nm; i_e++)
-                if (symbols::sym_adt(ct_host->env.sym)->traits[ti_e].m[i_e].name
-                    && strcmp(symbols::sym_adt(ct_host->env.sym)->traits[ti_e].m[i_e].name,
+            for (i_e = 0; ti_e >= 0 && i_e < ct_host->env.sym->adt()->traits[ti_e].nm; i_e++)
+                if (ct_host->env.sym->adt()->traits[ti_e].m[i_e].name
+                    && strcmp(ct_host->env.sym->adt()->traits[ti_e].m[i_e].name,
                               (*ct_host->env.arena->node(n)).text2) == 0) {
                     mi_e = i_e;
                     break;
@@ -5600,7 +5600,7 @@ impl EmitCallTailOps for ct_EmitCallTail {
             if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
         }
     }
-    struct AliasTable *w11_aliases_437 = symbols::sym_aliases(ct_host->env.sym)->table;
+    struct AliasTable *w11_aliases_437 = ct_host->env.sym->aliases()->table;
 
     /* Phase 78 S2b: resolve the trait method's ref/out annotations
        once; the call site takes the address of each such actual. */
@@ -5608,7 +5608,7 @@ impl EmitCallTailOps for ct_EmitCallTail {
     mm2 = -1;
     ai2 = 0;
     if (tm2 >= 0)
-        for (i = 0; i < symbols::sym_adt(ct_host->env.sym)->traits[tm2].nm; i++) {
+        for (i = 0; i < ct_host->env.sym->adt()->traits[tm2].nm; i++) {
             const char *sl = semantics::ct_trait_slot_text(tm2, i);
             if (sl && strcmp(sl, slot) == 0) {
                 mm2 = i;
@@ -5628,13 +5628,13 @@ impl EmitCallTailOps for ct_EmitCallTail {
                 cv2 = g_slices.support->closure_var_lookup( (*ct_host->env.arena->node(c2)).text2);
             if (cv2 >= 0) {
                 fprintf(ct_host->env.out, "_ct_cl_tramp_%d, &_ct_cl_env_v_%d", cv2, cv2);
-            } else if (mm2 >= 0 && ai2 < symbols::sym_adt(ct_host->env.sym)->traits[tm2].m[mm2].nparams
-                       && (symbols::sym_adt(ct_host->env.sym)->traits[tm2].m[mm2].ann_at(ai2) == 2
-                           || symbols::sym_adt(ct_host->env.sym)->traits[tm2].m[mm2].ann_at(ai2) == 3)) {
+            } else if (mm2 >= 0 && ai2 < ct_host->env.sym->adt()->traits[tm2].m[mm2].nparams
+                       && (ct_host->env.sym->adt()->traits[tm2].m[mm2].ann_at(ai2) == 2
+                           || ct_host->env.sym->adt()->traits[tm2].m[mm2].ann_at(ai2) == 3)) {
                 if (g_slices.expr->emit_ref_arg( c2) != 0) return -1;
-            } else if (mm2 >= 0 && ai2 < symbols::sym_adt(ct_host->env.sym)->traits[tm2].m[mm2].nparams) {
+            } else if (mm2 >= 0 && ai2 < ct_host->env.sym->adt()->traits[tm2].m[mm2].nparams) {
                 if (g_slices.expr->emit_value_for( 
-                        symbols::sym_adt(ct_host->env.sym)->traits[tm2].m[mm2].type_at(ai2), c2) != 0)
+                        ct_host->env.sym->adt()->traits[tm2].m[mm2].type_at(ai2), c2) != 0)
                     return -1;
             } else if (g_slices.expr->emit_expr( c2) != 0) {
                 return -1;
@@ -5687,7 +5687,7 @@ impl EmitTryOps for ct_EmitTry {
         oval = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
         oerr = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
         if (!otag
-            || !ct_host->emit_try_result_cols( symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(otag),
+            || !ct_host->emit_try_result_cols( ct_host->env.sym->adt()->regs->inst.ct_inst_find(otag),
                                       oval, TEXT_LIMIT, oerr, TEXT_LIMIT))
             return ct_host->fail_from(n, "'?' needs a Result operand");
         if (!ct_host->fails.cur_ret[0])
@@ -5696,10 +5696,10 @@ impl EmitTryOps for ct_EmitTry {
            zero that invalidates the temporary */
         vty = "";
         ety = "";
-        struct AdtTable *w11_adt_438 = symbols::sym_adt(ct_host->env.sym);
+        struct AdtTable *w11_adt_438 = ct_host->env.sym->adt();
         si = w11_adt_438->find_struct(otag);
         for (fi = 0; si >= 0 && fi < w11_adt_438->struct_at(si)->nfields; fi++) {
-        struct AdtTable *w11_adt_440 = symbols::sym_adt(ct_host->env.sym);
+        struct AdtTable *w11_adt_440 = ct_host->env.sym->adt();
             if (strcmp(w11_adt_440->struct_field_at(si, fi)->name, "value") == 0)
                 vty = w11_adt_440->struct_field_at(si, fi)->type;
             else if (strcmp(w11_adt_440->struct_field_at(si, fi)->name, "err") == 0)
@@ -5710,7 +5710,7 @@ impl EmitTryOps for ct_EmitTry {
             rval = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
             rerr = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
             if (!rtag
-                || !ct_host->emit_try_result_cols( symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(rtag),
+                || !ct_host->emit_try_result_cols( ct_host->env.sym->adt()->regs->inst.ct_inst_find(rtag),
                                           rval, TEXT_LIMIT, rerr, TEXT_LIMIT))
                 return ct_host->fail_from(n,
                     "postfix '?' needs a function returning Result");
@@ -5813,17 +5813,17 @@ impl EmitTryOps for ct_EmitTry {
         oval = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
         oerr = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
         if (!otag
-            || !ct_host->emit_try_result_cols( symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(otag),
+            || !ct_host->emit_try_result_cols( ct_host->env.sym->adt()->regs->inst.ct_inst_find(otag),
                                       oval, TEXT_LIMIT, oerr, TEXT_LIMIT))
             return ct_host->fail_from(n, "'?' needs a Result operand");
         if (!ct_host->fails.cur_ret[0])
             return ct_host->fail_from(n, "'?' is not allowed here");
         vty = "";
         ety = "";
-        struct AdtTable *w11_adt_441 = symbols::sym_adt(ct_host->env.sym);
+        struct AdtTable *w11_adt_441 = ct_host->env.sym->adt();
         si = w11_adt_441->find_struct(otag);
         for (fi = 0; si >= 0 && fi < w11_adt_441->struct_at(si)->nfields; fi++) {
-        struct AdtTable *w11_adt_443 = symbols::sym_adt(ct_host->env.sym);
+        struct AdtTable *w11_adt_443 = ct_host->env.sym->adt();
             if (strcmp(w11_adt_443->struct_field_at(si, fi)->name, "value") == 0)
                 vty = w11_adt_443->struct_field_at(si, fi)->type;
             else if (strcmp(w11_adt_443->struct_field_at(si, fi)->name, "err") == 0)
@@ -5834,7 +5834,7 @@ impl EmitTryOps for ct_EmitTry {
             rval = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
             rerr = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
             if (!rtag
-                || !ct_host->emit_try_result_cols( symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(rtag),
+                || !ct_host->emit_try_result_cols( ct_host->env.sym->adt()->regs->inst.ct_inst_find(rtag),
                                           rval, TEXT_LIMIT, rerr, TEXT_LIMIT))
                 return ct_host->fail_from(n,
                     "postfix '?' needs a function returning Result");
@@ -5960,7 +5960,7 @@ impl EmitStmtDeclOps for ct_EmitStmtDecl {
             const char *base = tp;
             int si;
             if (strncmp(base, "struct ", 7) == 0) base += 7;
-            struct AdtTable *w11_adt_445 = symbols::sym_adt(ct_host->env.sym);
+            struct AdtTable *w11_adt_445 = ct_host->env.sym->adt();
             si = w11_adt_445->find_struct(base);
             g_slices.expr->emit_indent( ind);
             if (g_slices.inl->emit_inline( n) != 0) return -1;
@@ -6109,7 +6109,7 @@ impl EmitFuncOps for ct_EmitFunc {
            is layer text, so tag it for the self-consumption trim. User bodies and
            the compiler-written glue stay untagged roots. */
         if (ct_host->view.cur_unit < 0 && ct_host->view.self_trim) {
-        struct FnRegistry *w11_fns_143 = symbols::sym_fns(ct_host->env.sym);
+        struct FnRegistry *w11_fns_143 = ct_host->env.sym->fns();
             /* Two origins: a node parsed before the input watermark, or a row
                the layer registered in the symbol table (`nfunc_base` is the
                layer's function count). Inherent methods are rewritten into fresh
@@ -6117,7 +6117,7 @@ impl EmitFuncOps for ct_EmitFunc {
                the symbol row still names the layer. */
             int lfi = w11_fns_143->find_func((*ct_host->env.arena->node(n)).text2);
             if ((ct_host->view.user_node_start >= 0 && n < ct_host->view.user_node_start)
-                || (lfi >= 0 && lfi < symbols::sym_fns(ct_host->env.sym)->nfunc_base))
+                || (lfi >= 0 && lfi < ct_host->env.sym->fns()->nfunc_base))
                 fputs("/*@ct-lib*/\n", ct_host->env.out);
         }
 
@@ -6133,11 +6133,11 @@ impl EmitFuncOps for ct_EmitFunc {
            repeats only the signature must both stay external; read the row, not
            the definition node. `main` stays external. */
         {
-        struct FnRegistry *w11_fns_144 = symbols::sym_fns(ct_host->env.sym);
+        struct FnRegistry *w11_fns_144 = ct_host->env.sym->fns();
             int dfi = w11_fns_144->find_func((*ct_host->env.arena->node(n)).text2);
             int dstatic = (*ct_host->env.arena->node(n)).aux;
             if (dfi >= 0) {
-            struct FnRegistry *w11_fns_145 = symbols::sym_fns(ct_host->env.sym);
+            struct FnRegistry *w11_fns_145 = ct_host->env.sym->fns();
                 if (!w11_fns_145->fn_at(dfi)->is_pub
                     && !w11_fns_145->fn_at(dfi)->is_extern
                     && strcmp((*ct_host->env.arena->node(n)).text2, "main") != 0)
@@ -6159,7 +6159,7 @@ impl EmitFuncOps for ct_EmitFunc {
             for (ai = 0; ai < an; ai++) {
                 int fi = ct_host->env.plan->abi_export(ai);
                 if (fi < 0) continue;
-                struct FnRegistry *w11_fns_146 = symbols::sym_fns(ct_host->env.sym);
+                struct FnRegistry *w11_fns_146 = ct_host->env.sym->fns();
                 if (strcmp(w11_fns_146->fn_at(fi)->cname,
                            (*ct_host->env.arena->node(n)).text2) == 0) {
                     fputs("__attribute__((visibility(\"default\"))) ", ct_host->env.out);
@@ -6985,7 +6985,7 @@ impl EmitStmtMiscOps for ct_EmitStmtMisc {
                           || (*ct_host->env.arena->node(e0)).kind == N_ARROW
                           || (*ct_host->env.arena->node(e0)).kind == N_INDEX
                           || (*ct_host->env.arena->node(e0)).kind == N_DEREF);
-                          struct AdtTable *w11_adt_446 = symbols::sym_adt(ct_host->env.sym);
+                          struct AdtTable *w11_adt_446 = ct_host->env.sym->adt();
         if ((*ct_host->env.arena->node(n)).text[0]) si = w11_adt_446->find_struct((*ct_host->env.arena->node(n)).text);
         /* a `borrow` release hands the object back to its pool: the
            memory is not ours to free, and an unresolvable type must fail
@@ -6996,7 +6996,7 @@ impl EmitStmtMiscOps for ct_EmitStmtMisc {
             g_slices.expr->emit_indent( ind);
             fputs("if (", ct_host->env.out);
             if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            struct AdtTable *w11_adt_447 = symbols::sym_adt(ct_host->env.sym);
+            struct AdtTable *w11_adt_447 = ct_host->env.sym->adt();
             fprintf(ct_host->env.out, ") { ct_%s_Handback_handback(", w11_adt_447->struct_at(si)->name);
             if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
             fputs("); ", ct_host->env.out);
@@ -7014,7 +7014,7 @@ impl EmitStmtMiscOps for ct_EmitStmtMisc {
                emission; this guard covers a row reached some other way. */
             if (!g_slices.support->drop_visible( si)) {
                 const char *vmsg;
-                struct AdtTable *w11_adt_449 = symbols::sym_adt(ct_host->env.sym);
+                struct AdtTable *w11_adt_449 = ct_host->env.sym->adt();
                 vmsg = source::ct_scratch_fmt(
                          "Drop body for 'struct %s' is not visible in this unit;"
                          " move 'impl Drop for %s' into the unit that declares the struct",
@@ -7024,7 +7024,7 @@ impl EmitStmtMiscOps for ct_EmitStmtMisc {
             /* a Drop struct runs its drop before the memory goes away */
             fputs("if (", ct_host->env.out);
             if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            struct AdtTable *w11_adt_450 = symbols::sym_adt(ct_host->env.sym);
+            struct AdtTable *w11_adt_450 = ct_host->env.sym->adt();
             fprintf(ct_host->env.out, ") { ct_%s_Drop_drop(", w11_adt_450->struct_at(si)->name);
             if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
             if (ct_host->modes.freestanding && *ct_host->modes.freestanding
@@ -7338,7 +7338,7 @@ impl EmitMatchOps for ct_EmitMatch {
         struct Adt *adts;
         int nadts;
 
-        adts = symbols::sym_adt(ct_host->env.sym)->regs->adt.ct_adts(&nadts);
+        adts = ct_host->env.sym->adt()->regs->adt.ct_adts(&nadts);
         tagi = -1;
         nonadt = (*ct_host->env.arena->node(n)).aux & 4;
         if (!nonadt) {
@@ -7349,7 +7349,7 @@ impl EmitMatchOps for ct_EmitMatch {
         k = ct_host->into.ntmp;
         ct_host->into.ntmp++;
         ptr = (*ct_host->env.arena->node(n)).aux & 1;
-        self_deref = symbols::sym_ctx(ct_host->env.sym)->self_mode
+        self_deref = ct_host->env.sym->ctx()->self_mode
             && (*ct_host->env.arena->node(n)).a >= 0
             && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_VAR
             && strcmp((*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2,
@@ -7723,7 +7723,7 @@ impl EmitMatchOps for ct_EmitMatch {
 
         if (((*ct_host->env.arena->node(n)).sflags & 8) == 0)
             return ct_host->fail_from(n, "a statement match is not an expression");
-        adts = symbols::sym_adt(ct_host->env.sym)->regs->adt.ct_adts(&nadts);
+        adts = ct_host->env.sym->adt()->regs->adt.ct_adts(&nadts);
         tagi = g_slices.support->adt_row_for_emit( (*ct_host->env.arena->node(n)).text);
         if (!adts || tagi < 0 || tagi >= nadts)
             return ct_host->fail_from(n, "the ADT row is missing");
@@ -7751,7 +7751,7 @@ impl EmitMatchOps for ct_EmitMatch {
             fprintf(ct_host->env.out, "struct %s%s_ct_match%d = (", adts[tagi].full,
                     ptr ? " *" : " ", k);
         }
-        self_deref = symbols::sym_ctx(ct_host->env.sym)->self_mode
+        self_deref = ct_host->env.sym->ctx()->self_mode
             && (*ct_host->env.arena->node(n)).a >= 0
             && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_VAR
             && strcmp((*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2, "self") == 0;
@@ -8299,7 +8299,7 @@ impl EmitClosureOps for ct_EmitClosure {
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
         (void)ct_host;
-        struct Closure *c = &symbols::sym_scope(ct_host->env.sym)->closures[ci];
+        struct Closure *c = &ct_host->env.sym->scope()->closures[ci];
         int k, j;
 
         if (c->ncap == 0) {
@@ -8309,7 +8309,7 @@ impl EmitClosureOps for ct_EmitClosure {
         for (k = 0; k < c->ncap; k++) {
             if (k > 0) fputs(", ", ct_host->env.out);
             if (ct_host->closure.closure_ci > 0) {
-                struct Closure *oc = &symbols::sym_scope(ct_host->env.sym)->closures[ct_host->closure.closure_ci - 1];
+                struct Closure *oc = &ct_host->env.sym->scope()->closures[ct_host->closure.closure_ci - 1];
                 int found = 0;
                 for (j = 0; j < oc->ncap; j++)
                     if (strcmp(oc->cap_name[j], c->cap_name[k]) == 0) found = 1;
@@ -8319,7 +8319,7 @@ impl EmitClosureOps for ct_EmitClosure {
                 }
             }
             /* `self` has no C spelling of its own in an impl body */
-            if (symbols::sym_ctx(ct_host->env.sym)->self_mode && strcmp(c->cap_name[k], "self") == 0)
+            if (ct_host->env.sym->ctx()->self_mode && strcmp(c->cap_name[k], "self") == 0)
                 fputs("_self", ct_host->env.out);
             else
                 fputs(c->cap_name[k], ct_host->env.out);
@@ -8585,8 +8585,8 @@ impl EmitSupportOps for ct_EmitSupport {
             int owner;
 
             if (ct_host->view.cur_unit < 0) return 1;
-            if (si < 0 || si >= symbols::sym_adt(ct_host->env.sym)->nstructs) return 1;
-            struct AdtTable *w11_adt_451 = symbols::sym_adt(ct_host->env.sym);
+            if (si < 0 || si >= ct_host->env.sym->adt()->nstructs) return 1;
+            struct AdtTable *w11_adt_451 = ct_host->env.sym->adt();
             if (!w11_adt_451->struct_at(si)->uses_drop) return 1;
             if (w11_adt_451->struct_at(si)->is_inst) return 1;
             owner = w11_adt_451->struct_at(si)->owner;
@@ -8614,15 +8614,15 @@ impl EmitSupportOps for ct_EmitSupport {
                 tag = base;
             }
         }
-        a = symbols::sym_adt(ct_host->env.sym)->regs->adt.ct_adt_find(tag);
-        adts = symbols::sym_adt(ct_host->env.sym)->regs->adt.ct_adts(&n);
+        a = ct_host->env.sym->adt()->regs->adt.ct_adt_find(tag);
+        adts = ct_host->env.sym->adt()->regs->adt.ct_adts(&n);
         if (!adts || a < 0 || a >= n) return a;
         if (!adts[a].is_template) return a;
         if (!ct_host->gen.ginst[0]) return a;
-        ii = symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_find(ct_host->gen.ginst);
-        ins = symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_insts(&nn);
+        ii = ct_host->env.sym->adt()->regs->inst.ct_inst_find(ct_host->gen.ginst);
+        ins = ct_host->env.sym->adt()->regs->inst.ct_insts(&nn);
         if (ii < 0 || !ins) return a;
-        b = symbols::sym_adt(ct_host->env.sym)->regs->adt.ct_adt_find(ins[ii].name);
+        b = ct_host->env.sym->adt()->regs->adt.ct_adt_find(ins[ii].name);
         if (b >= 0 && b < n) return b;
         return a;
     }
@@ -8684,14 +8684,14 @@ impl EmitSupportOps for ct_EmitSupport {
            environment (Phase 21 S3) */
         ci = ct_host->closure.closure_ci;
         if (ci > 0) {
-            struct Closure *cc = &symbols::sym_scope(ct_host->env.sym)->closures[ci - 1];
+            struct Closure *cc = &ct_host->env.sym->scope()->closures[ci - 1];
             for (k = 0; k < cc->ncap; k++)
                 if (strcmp(cc->cap_name[k], (*ct_host->env.arena->node(n)).text2) == 0) {
                     fprintf(ct_host->env.out, "_ct_cl_e->%s", (*ct_host->env.arena->node(n)).text2);
                     return 0;
                 }
         }
-        if (symbols::sym_ctx(ct_host->env.sym)->self_mode && strcmp((*ct_host->env.arena->node(n)).text2, "self") == 0) {
+        if (ct_host->env.sym->ctx()->self_mode && strcmp((*ct_host->env.arena->node(n)).text2, "self") == 0) {
             fputs("_self", ct_host->env.out);
         } else if ((*ct_host->env.arena->node(n)).aux == 2
                    || (*ct_host->env.arena->node(n)).aux == 3) {
@@ -8703,9 +8703,9 @@ impl EmitSupportOps for ct_EmitSupport {
             fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out);
         } else {
             const char *vn = (*ct_host->env.arena->node(n)).text2;
-            struct FnRegistry *w11_fns_141 = symbols::sym_fns(ct_host->env.sym);
+            struct FnRegistry *w11_fns_141 = ct_host->env.sym->fns();
             int vfi = w11_fns_141->find_func(vn);
-            struct ParseCtx *w11_ctx_423 = symbols::sym_ctx(ct_host->env.sym);
+            struct ParseCtx *w11_ctx_423 = ct_host->env.sym->ctx();
             /* a bare function name in value position (a function pointer
                initialiser, an argument) must spell the same prefixed symbol the
                call and the definition use. A local/global variable that shadows

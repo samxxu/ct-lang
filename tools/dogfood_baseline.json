@@ -160,7 +160,7 @@
     "errdefer": 2,
     "fixed_buf": 0,
     "global_state": 0,
-    "intern": 9,
+    "intern": 4,
     "match": 0,
     "snprintf": 1,
     "switch": 0,

@@ -111,6 +111,7 @@ struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
+struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -677,9 +678,9 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_field(void *self,
     int nins;
     struct symbols_StructInst * ins;
     if ((((((*ct_ast_Arena_node(_self->e->wire.arena, recv)).kind == N_MCALL) && ((*ct_ast_Arena_node(_self->e->wire.arena, recv)).aux == 9)) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, recv)).text2, "get") == 0)) && (strncmp((*ct_ast_Arena_node(_self->e->wire.arena, recv)).text, "struct Map_", 11) == 0)))     {
-        struct symbols_AdtTable * _ct_tmp45 = ct_symbols_sym_adt(_self->e->wire.sym);
+        struct symbols_AdtTable * _ct_tmp45 = ct_symbols_Symbols_adt(_self->e->wire.sym);
         inst = _ct_tmp45->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp45->regs->inst, ((*ct_ast_Arena_node(_self->e->wire.arena, recv)).text + 7));
-        struct symbols_AdtTable * _ct_tmp46 = ct_symbols_sym_adt(_self->e->wire.sym);
+        struct symbols_AdtTable * _ct_tmp46 = ct_symbols_Symbols_adt(_self->e->wire.sym);
         ins = _ct_tmp46->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp46->regs->inst, (&nins));
         if ((((((inst >= 0) && ins) && (inst < nins)) && (ins[inst].nargs == 2)) && (strchr(ins[inst].ctype[1], '*') != 0)))         {
             return ct_diag_ct_DiagBanner_sem_error(srcpos, "optional chain on a map lookup requires a value-typed V; got pointer value type; use a map of values or guard the inner pointer", ct_grammar_ct_PsUtilNs_path());
@@ -714,7 +715,7 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_field(void *self,
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
     }
-    struct symbols_AdtTable * w11_adt_36 = ct_symbols_sym_adt(_self->e->wire.sym);
+    struct symbols_AdtTable * w11_adt_36 = ct_symbols_Symbols_adt(_self->e->wire.sym);
     si = w11_adt_36->__symbols_structops_vptr->find_struct(w11_adt_36, base);
     if (si < 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "the '?.' receiver is not a struct pointer");
@@ -794,8 +795,8 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_subscript(void *s
     (*ct_ast_Arena_node(_self->e->wire.arena, m)).line = srcpos.line;
     (*ct_ast_Arena_node(_self->e->wire.arena, m)).num = srcpos.col;
     (*ct_ast_Arena_node(_self->e->wire.arena, m)).text4 = rty;
-    if (((strncmp(base, "struct Map_", 11) == 0) && ((inst = ct_symbols_sym_adt(_self->e->wire.sym)->regs->inst.__symbols_instops_vptr->ct_inst_find(&ct_symbols_sym_adt(_self->e->wire.sym)->regs->inst, (base + 7))) >= 0)))     {
-        struct symbols_AdtTable * _ct_tmp47 = ct_symbols_sym_adt(_self->e->wire.sym);
+    if (((strncmp(base, "struct Map_", 11) == 0) && ((inst = ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->inst.__symbols_instops_vptr->ct_inst_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->inst, (base + 7))) >= 0)))     {
+        struct symbols_AdtTable * _ct_tmp47 = ct_symbols_Symbols_adt(_self->e->wire.sym);
         ins = _ct_tmp47->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp47->regs->inst, (&nins));
         if ((((!ins) || (inst >= nins)) || (ins[inst].nargs != 2)))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "cannot resolve the Map value type");
@@ -864,15 +865,15 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_parse_trait_inst_typ
         if ((!tok))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
-        struct symbols_BareTable * w11_bares_8 = ct_symbols_sym_bares(_self->e->wire.sym);
+        struct symbols_BareTable * w11_bares_8 = ct_symbols_Symbols_bares(_self->e->wire.sym);
         tname = w11_bares_8->__symbols_nameops_vptr->resolve_type_text(w11_bares_8, tok);
     }
     if ((!tname))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    struct symbols_AliasTable * w11_aliases_39 = ct_symbols_sym_aliases(_self->e->wire.sym)->table;
+    struct symbols_AliasTable * w11_aliases_39 = ct_symbols_Symbols_aliases(_self->e->wire.sym)->table;
     sti = w11_aliases_39->__symbols_traitops_vptr->find_trait(w11_aliases_39, tname);
-    if (((sti < 0) || (ct_symbols_sym_adt(_self->e->wire.sym)->traits[sti].ntparams == 0)))     {
+    if (((sti < 0) || (ct_symbols_Symbols_adt(_self->e->wire.sym)->traits[sti].ntparams == 0)))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "internal: generic trait row vanished");
     }
     ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
@@ -971,9 +972,9 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_parse_trait_inst_typ
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "expected '>' after the type arguments");
     }
     ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
-    struct symbols_AliasTable * w11_aliases_40 = ct_symbols_sym_aliases(_self->e->wire.sym)->table;
+    struct symbols_AliasTable * w11_aliases_40 = ct_symbols_Symbols_aliases(_self->e->wire.sym)->table;
     ni = w11_aliases_40->__symbols_traitops_vptr->trait_inst(w11_aliases_40, tname, nargs, carg, ctype, _self->e->modes.cur_unit);
-    struct symbols_CNameTable * w11_cnames_90 = ct_symbols_sym_cnames(_self->e->wire.sym);
+    struct symbols_CNameTable * w11_cnames_90 = ct_symbols_Symbols_cnames(_self->e->wire.sym);
     if (ni < 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, w11_cnames_90->__symbols_cnameops_vptr->last_error(w11_cnames_90));
     }
@@ -981,7 +982,7 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_parse_trait_inst_typ
     if ((!canon))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    iface = ct_source_ct_internf("%s_iface", ct_symbols_sym_adt(_self->e->wire.sym)->traits[ni].name);
+    iface = ct_source_ct_internf("%s_iface", ct_symbols_Symbols_adt(_self->e->wire.sym)->traits[ni].name);
     if ((!iface))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }

@@ -249,12 +249,12 @@ impl LowerSession {
             tl++;
         }
         tn[tl < (int)sizeof(tn) ? tl : (int)sizeof(tn) - 1] = 0;
-        struct AliasTable *w11_aliases_311 = symbols::sym_aliases(sym)->table;
+        struct AliasTable *w11_aliases_311 = sym->aliases()->table;
         
         ti = w11_aliases_311->find_trait(tn);
         if (ti >= 0) {
-            for (mi = 0; mi < symbols::sym_adt(sym)->traits[ti].nm; mi++) {
-                struct MethodSig *ms = &symbols::sym_adt(sym)->traits[ti].m[mi];
+            for (mi = 0; mi < sym->adt()->traits[ti].nm; mi++) {
+                struct MethodSig *ms = &sym->adt()->traits[ti].m[mi];
                 /* D-034 (I2): a duplicate trait name spells its slot with a
                    key suffix; a unique name is the bare method. */
                 const char *sl = semantics::ct_trait_slot_text(ti, mi);
@@ -284,7 +284,7 @@ impl LowerSession {
         if (hl > (int)sizeof(host) - 1) hl = (int)sizeof(host) - 1;
         memcpy(host, t->target_key, (size_t)hl);
         host[hl] = 0;
-        struct ImportAliasTable *w11_imports_312 = symbols::sym_imports(sym);
+        struct ImportAliasTable *w11_imports_312 = sym->imports();
         if (w11_imports_312->find_meth_ann(host, dot + 1, pann, 16) == 0 && idx < 16)
             return pann[idx] == 2 || pann[idx] == 3;
     }
@@ -1258,7 +1258,7 @@ impl LowerSession {
     if (n <= 0 || n >= (int)sizeof(base)) return 0;
     memcpy(base, bt, (size_t)n);
     base[n] = 0;
-    if (symbols::sym_adt(self->sym)->regs->inst.ct_inst_find(base) >= 0) return 0;
+    if (self->sym->adt()->regs->inst.ct_inst_find(base) >= 0) return 0;
     return 1;
 }
 }

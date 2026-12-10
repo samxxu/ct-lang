@@ -73,12 +73,12 @@ impl ExprAdt for ct_ExprAdtCtor {
         (void)self->e;
 
         if (self->e->wire.stream.peek() != T_ID) return 0;
-        struct ParseCtx *w11_ctx_356 = symbols::sym_ctx(self->e->wire.sym);
+        struct ParseCtx *w11_ctx_356 = self->e->wire.sym->ctx();
         if (w11_ctx_356->find_var(self->e->wire.stream.tok_cstr()) >= 0) return 0;
-        struct BareTable *w11_bares_52 = symbols::sym_bares(self->e->wire.sym);
+        struct BareTable *w11_bares_52 = self->e->wire.sym->bares();
         rn = w11_bares_52->resolve_type_text(source::ct_InternNs::intern_len(self->e->wire.stream.text_ptr(), self->e->wire.stream.text_len()));
         if (!rn) return 0;
-        struct AdtTable *w11_adt_292 = symbols::sym_adt(self->e->wire.sym);
+        struct AdtTable *w11_adt_292 = self->e->wire.sym->adt();
         if (w11_adt_292->adt_from_type(rn) < 0) return 0;
         p = self->e->wire.stream.src() + self->e->wire.stream.tokstart() + self->e->wire.stream.text_len();
         while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
@@ -143,7 +143,7 @@ impl ExprAdt for ct_ExprAdtCtor {
                                              self->e->wire.stream.text_len());
         if (!vname) return self->e->wire.sup->ps_fail( "out of memory");
         self->e->wire.sup->ps_lex_next();
-        struct AdtTable *w11_adt_293 = symbols::sym_adt(self->e->wire.sym);
+        struct AdtTable *w11_adt_293 = self->e->wire.sym->adt();
         adt = w11_adt_293->adt_from_type(rn);
         if (adt < 0) {
             /* a symbolic template spelling (`Opt<T>`) has no instance row yet;
@@ -152,7 +152,7 @@ impl ExprAdt for ct_ExprAdtCtor {
             if (lt) {
                 rn = source::ct_InternNs::intern_len(rn, (int)(lt - rn));
                 if (!rn) return self->e->wire.sup->ps_fail( "out of memory");
-                adt = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adt_find(rn);
+                adt = self->e->wire.sym->adt()->regs->adt.ct_adt_find(rn);
             }
         }
         if (adt < 0) {
@@ -160,15 +160,15 @@ impl ExprAdt for ct_ExprAdtCtor {
                 source::ct_scratch_fmt("'%s' is not an ADT", rn),
                 ct_PsUtilNs::path());
         }
-        v = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adt_variant(adt, vname);
+        v = self->e->wire.sym->adt()->regs->adt.ct_adt_variant(adt, vname);
         if (v < 0) {
-            adts = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
+            adts = self->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
             return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(vline, vcol), source::ct_scratch_fmt(
                 "unknown variant '%s' of ADT '%s'", vname, adts[adt].name),
                 ct_PsUtilNs::path());
         }
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("("))) {
-            adts = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
+            adts = self->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
             return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                 source::ct_scratch_fmt("expected '(' after '%s.%s'",
                                          adts[adt].name, vname),
@@ -177,7 +177,7 @@ impl ExprAdt for ct_ExprAdtCtor {
         args = self->e->parse_args();
         if (args < 0) return -1;
         if (args == 0) args = -1;              /* an empty list is a real value */
-        adts = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
+        adts = self->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
         nfields = adts[adt].variants[v].nfields;
         nargs = 0;
         for (a = args; a > 0; a = (*self->e->wire.arena->node(a)).next) nargs++;
@@ -242,7 +242,7 @@ impl ExprAdt for ct_ExprAdtCtor {
             rc = arg_class_text(adts[adt].variants[v].fields[k].type, aty, &fb, &ab);
             if (rc == 2) {
                 int fs, as;
-                struct AdtTable *w11_adt_294 = symbols::sym_adt(self->e->wire.sym);
+                struct AdtTable *w11_adt_294 = self->e->wire.sym->adt();
                 fs = w11_adt_294->find_struct(fb + 6);
                 as = w11_adt_294->find_struct(ab + 6);
                 if (fs < 0 || as < 0 || fs == as) rc = 0;
@@ -338,7 +338,7 @@ impl ExprNew for ct_ExprAdtCtor {
        the malformed `new { ... }`) enters the construction path. */
     int new_ahead(void)
     {
-    struct AliasExport *w11_alias_export_18 = symbols::sym_aliases(self->e->wire.sym);
+    struct AliasExport *w11_alias_export_18 = self->e->wire.sym->aliases();
         int save_tok, save_line, save_bol, save_srcline, res, save_start, save_lstart;
         long save_num;
         size_t save_pos;
@@ -370,14 +370,14 @@ impl ExprNew for ct_ExprAdtCtor {
             res = 1;
         } else if (self->e->wire.stream.tok_is("Box") || self->e->wire.stream.tok_is("box")) {
             res = 1;
-        } else if (symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpl_find(self->e->wire.stream.tok_cstr(), self->e->modes.cur_unit) >= 0) {
+        } else if (self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find(self->e->wire.stream.tok_cstr(), self->e->modes.cur_unit) >= 0) {
             res = 1;
         } else if (w11_alias_export_18->find_type_alias(self->e->wire.stream.tok_cstr()) >= 0) {
             res = 1;
         } else {
-        struct BareTable *w11_bares_53 = symbols::sym_bares(self->e->wire.sym);
+        struct BareTable *w11_bares_53 = self->e->wire.sym->bares();
             const char *rn = w11_bares_53->resolve_type_text(source::ct_InternNs::intern_len(self->e->wire.stream.text_ptr(), self->e->wire.stream.text_len()));
-            struct TypeTable *w11_types_54 = symbols::sym_types(self->e->wire.sym);
+            struct TypeTable *w11_types_54 = self->e->wire.sym->types();
             if (rn && w11_types_54->find_type(rn) >= 0)
                 res = 1;
         }
@@ -429,7 +429,7 @@ impl ExprNew for ct_ExprAdtCtor {
             return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(nline, ncol),
                 "'new' only accepts a plain named struct type; pointers, arrays and generic instances are not boxed",
                 ct_PsUtilNs::path());
-                struct AdtTable *w11_adt_296 = symbols::sym_adt(self->e->wire.sym);
+                struct AdtTable *w11_adt_296 = self->e->wire.sym->adt();
         si = w11_adt_296->find_struct(base);
         if (si < 0)
             return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(nline, ncol),
@@ -450,7 +450,7 @@ impl ExprNew for ct_ExprAdtCtor {
             return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(nline, ncol),
                 "'new String' / 'new Str' is not supported; use the literal, 'to_string()' or 'as_str()'",
                 ct_PsUtilNs::path());
-        if (symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpl_find("Box", self->e->modes.cur_unit) < 0)
+        if (self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", self->e->modes.cur_unit) < 0)
             return self->e->wire.sup->ps_fail(
                 "the built-in `Box` layer is missing (set CT_CORE_DIR, or the legacy CT_STD_DIR)");
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{"))) {

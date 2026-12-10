@@ -32,6 +32,8 @@ pub struct Sh {
 }
 /* REF-3c O7.6: the row record gains no method; the text/scratch helpers live
    on a 0-field static namespace, the three variadic C entries stay free. */
+/* S8b D2: one `Vec<char *>` replaces the hand-written `char **` + count +
+   capacity triple. The pool still owns each block it hands out. */
 static Vec<char *> g_scratch;
 /* The text builder lives on `ct_TextNs` (`init` / `reset` / `cat` / `copy` /
    `quote` / `release` / `sh_quote` / `comment_text`) and the run-scoped path

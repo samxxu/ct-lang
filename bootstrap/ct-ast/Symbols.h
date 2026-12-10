@@ -37,6 +37,7 @@ struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
+struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -760,6 +761,8 @@ extern const struct symbols_InstOps_vtbl ct_symbols_InstReg_symbols_InstOps_vtab
 extern const struct symbols_ImplOps_vtbl ct_symbols_ImplReg_symbols_ImplOps_vtable;
 extern const struct symbols_AdtOps_vtbl ct_symbols_AdtReg_symbols_AdtOps_vtable;
 
+struct symbols_ct_SymRows {
+};
 struct symbols_TypeAlias {
     const char * name;
     const char * target;
@@ -1165,19 +1168,24 @@ struct symbols_Registries {
     struct symbols_ImplReg impl;
     struct symbols_AdtReg adt;
 };
-struct symbols_Symbols * ct_symbols_symbols_new(void);
-struct symbols_Scope * ct_symbols_sym_scope(struct symbols_Symbols *);
-struct symbols_ParseCtx * ct_symbols_sym_ctx(struct symbols_Symbols *);
-struct symbols_TypeTable * ct_symbols_sym_types(struct symbols_Symbols *);
-struct symbols_BareTable * ct_symbols_sym_bares(struct symbols_Symbols *);
-struct symbols_AliasExport * ct_symbols_sym_aliases(struct symbols_Symbols *);
-struct symbols_ImportAliasTable * ct_symbols_sym_imports(struct symbols_Symbols *);
-struct symbols_AdtTable * ct_symbols_sym_adt(struct symbols_Symbols *);
-struct symbols_FnRegistry * ct_symbols_sym_fns(struct symbols_Symbols *);
-struct symbols_CNameTable * ct_symbols_sym_cnames(struct symbols_Symbols *);
+unsigned ct_symbols_ct_SymRows_type_index_hash(const char * s);
+int ct_symbols_ct_SymRows_rows_ensure(void * * rows, int * cap, int need, int size, int initial);
 struct symbols_Symbols * ct_symbols_Symbols_new();
+struct symbols_Scope * ct_symbols_Symbols_scope(struct symbols_Symbols *);
+struct symbols_ParseCtx * ct_symbols_Symbols_ctx(struct symbols_Symbols *);
+struct symbols_TypeTable * ct_symbols_Symbols_types(struct symbols_Symbols *);
+struct symbols_BareTable * ct_symbols_Symbols_bares(struct symbols_Symbols *);
+struct symbols_AliasExport * ct_symbols_Symbols_aliases(struct symbols_Symbols *);
+struct symbols_ImportAliasTable * ct_symbols_Symbols_imports(struct symbols_Symbols *);
+struct symbols_AdtTable * ct_symbols_Symbols_adt(struct symbols_Symbols *);
+struct symbols_FnRegistry * ct_symbols_Symbols_fns(struct symbols_Symbols *);
+struct symbols_CNameTable * ct_symbols_Symbols_cnames(struct symbols_Symbols *);
 struct symbols_FnParam * ct_symbols_FnRegistry_map_param_row(struct symbols_FnRegistry *, int fi, int k);
 struct symbols_Var * ct_symbols_ParseCtx_map_var_row(struct symbols_ParseCtx *, const char * name);
 const char * ct_symbols_AdtTable_recv_key(const char * stype);
+void ct_symbols_ct_SymRows_free_char_rows(char * * rows, int cap);
+void ct_symbols_ct_SymRows_free_pset(struct symbols_FnParamSet * ps);
+void ct_symbols_ct_SymRows_free_fieldset(struct symbols_FieldSet * fs);
+int ct_symbols_ct_SymRows_impl_tparam(struct symbols_StructImpl * t, const char * pat);
 
 #endif

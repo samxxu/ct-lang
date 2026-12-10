@@ -87,7 +87,7 @@
 | --- | --- | --- |
 | `ast/Arena` | `arena_get` | `Arena.h.ct:294`（v1.4.1 基线行号） |
 | `build/Cache` | `cache_get` | [Cache.h.ct:273](../../selfhost/ct-ast/build/Cache.h.ct#L273) |
-| `diag/Diag` | `diag_session_new` | [Diag.h.ct:1225](../../selfhost/ct-ast/diag/Diag.h.ct#L1225) |
+| `diag/Diag` | `diag_session_new` | [Diag.h.ct:1225](../../selfhost/ct-ast/diag/Diag.h.ct#L1187) |
 | `grammar/Expr` | `expr_get` | [Expr.h.ct:7613](../../selfhost/ct-ast/grammar/Expr.h.ct#L7613) |
 | `emit/Init` | `init_get` | [Init.h.ct:430](../../selfhost/ct-ast/emit/Init.h.ct#L430) |
 | `lex/Lexer` | `lexer_get` | [Lexer.h.ct:570](../../selfhost/ct-ast/lex/Lexer.h.ct#L570) |
@@ -204,7 +204,7 @@ impl TokenStream {
 
 ### 5.4 Diag（0 / 34）
 
-[Diag.h.ct:1225](../../selfhost/ct-ast/diag/Diag.h.ct#L1225) 的 `diag_session_new` 是工厂；`diag_sem_error`/`diag_type_fail`/`diag_record_*`/`diag_put_json` 是自由函数。应把诊断会话作为对象，工厂静态化/注入。
+[Diag.h.ct:1225](../../selfhost/ct-ast/diag/Diag.h.ct#L1187) 的 `diag_session_new` 是工厂；`diag_sem_error`/`diag_type_fail`/`diag_record_*`/`diag_put_json` 是自由函数。应把诊断会话作为对象，工厂静态化/注入。
 
 ### 5.5 ParseSupport（1 / 82）
 

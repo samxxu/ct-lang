@@ -277,12 +277,12 @@ impl DriverOps for Driver {
                 self->m->path = cand;
                 self->mem->set_path(cand);
                 grammar::ct_parse_set_path(cand);
-                symbols::sym_scope(self->sym)->path = cand;
+                self->sym->scope()->path = cand;
                 if (self->m->read_file(cand) != 0) {
                     self->m->path = savepath;
                     self->mem->set_path(savepath);
                     grammar::ct_parse_set_path(savepath);
-                    symbols::sym_scope(self->sym)->path = savepath;
+                    self->sym->scope()->path = savepath;
                     if (insrc) free(insrc);
                     return -1;
                 }
@@ -426,7 +426,7 @@ impl DriverOps for Driver {
                 self->stream.set_tokstart(0);
                 self->p->state.unit_is_hdr = 1;
                 self->p->scratch.unit_is_map = 0;
-                symbols::sym_scope(self->sym)->cur_unit_is_hdr = 1;
+                self->sym->scope()->cur_unit_is_hdr = 1;
                 /* SH-125 F2: `find_builtin` resolved this file, so it is the
                    built-in layer no matter what its directory is called; the
                    parser's layer allowances key off this provenance. */
@@ -436,7 +436,7 @@ impl DriverOps for Driver {
                 self->m->path = savepath;
                 self->mem->set_path(savepath);
                 grammar::ct_parse_set_path(savepath);
-                symbols::sym_scope(self->sym)->path = savepath;
+                self->sym->scope()->path = savepath;
                 if (prog < 0) {
                     fprintf(stderr, "ctc: the built-in layer failed to parse: %s\n", cand);
                     grammar::ct_parse_report();
@@ -1070,7 +1070,7 @@ impl DriverOps for Driver {
         diag::ct_DiagCfg::codes(self->m->opts.diag_codes);
         self->mem->set_path(self->m->path);
         grammar::ct_parse_set_path(self->m->path);
-        symbols::sym_scope(self->sym)->path = self->mem->path();
+        self->sym->scope()->path = self->mem->path();
         emit::ct_EmitCfg::set_path(self->m->path);
         self->stream.set_pos(0);
         self->stream.set_bol(1);
@@ -1084,34 +1084,34 @@ impl DriverOps for Driver {
         diag::ct_DiagCfg::leaks_error(self->m->leaks_for(in));
         self->arena->truncate(0);
         ast::calltemps_reset();
-        struct CNameTable *w11_cnames_420 = symbols::sym_cnames(self->sym);
+        struct CNameTable *w11_cnames_420 = self->sym->cnames();
         /* SEC-22: one registration pass per compile run. */
         w11_cnames_420->cname_reset();
-        symbols::sym_scope(self->sym)->cur_unit = 0;
-        symbols::sym_scope(self->sym)->cur_unit_is_hdr = 0;
-        symbols::sym_scope(self->sym)->ns_src = "";
-        symbols::sym_fns(self->sym)->nfunc = 0;
-        symbols::sym_scope(self->sym)->nvar = 0;
-        symbols::sym_scope(self->sym)->nscope = 0;
+        self->sym->scope()->cur_unit = 0;
+        self->sym->scope()->cur_unit_is_hdr = 0;
+        self->sym->scope()->ns_src = "";
+        self->sym->fns()->nfunc = 0;
+        self->sym->scope()->nvar = 0;
+        self->sym->scope()->nscope = 0;
         self->mem->set_nowner(0);
         self->mem->set_leak_active(0);
         self->mem->set_leak_frame(-1);
         self->mem->set_leak_impl(0);
         self->mem->set_ret_owned(0);
-        symbols::sym_types(self->sym)->ntype = 0;
-        struct TypeTable *w11_types_61 = symbols::sym_types(self->sym);
+        self->sym->types()->ntype = 0;
+        struct TypeTable *w11_types_61 = self->sym->types();
         w11_types_61->tindex_drop();
-        struct AdtTable *w11_adt_412 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_412 = self->sym->adt();
         w11_adt_412->sindex_drop();
-        symbols::sym_adt(self->sym)->ntraits = 0;
-        symbols::sym_adt(self->sym)->nstructs = 0;
-        symbols::sym_adt(self->sym)->nstruct_inst = 0;
-        symbols::sym_bares(self->sym)->ntb = 0;
-        symbols::sym_imports(self->sym)->nalias = 0;
-        symbols::sym_aliases(self->sym)->table->ntalias = 0;
-        symbols::sym_aliases(self->sym)->table->ntachain = 0;
-        symbols::sym_aliases(self->sym)->table->alias_decl = 0;
-        symbols::sym_ctx(self->sym)->self_mode = 0;
+        self->sym->adt()->ntraits = 0;
+        self->sym->adt()->nstructs = 0;
+        self->sym->adt()->nstruct_inst = 0;
+        self->sym->bares()->ntb = 0;
+        self->sym->imports()->nalias = 0;
+        self->sym->aliases()->table->ntalias = 0;
+        self->sym->aliases()->table->ntachain = 0;
+        self->sym->aliases()->table->alias_decl = 0;
+        self->sym->ctx()->self_mode = 0;
         self->p->scratch.nparams = 0;
         self->p->tables.ncalls = 0;
         self->p->scratch.cur_func = "";
@@ -1119,7 +1119,7 @@ impl DriverOps for Driver {
            `Map`, which lives in `Vec.h.ct`) must see the built-in rows while
            the layer is parsed; the ceiling is replaced with the real count
            right after the loop. */
-        symbols::sym_adt(self->sym)->builtin_tmpl_hi = 65536;
+        self->sym->adt()->builtin_tmpl_hi = 65536;
         /* Phase 29: the built-in container layer is parsed first so `Vec` /
            `Map` need neither an import nor an `-I`; its nodes are spliced in
            front of the input's below. A missing layer is not an error. */
@@ -1136,12 +1136,12 @@ impl DriverOps for Driver {
            multi-file build (which never enter this path). */
         {
             int btn;
-            symbols::sym_adt(self->sym)->regs->tmpl.ct_tmpls(&btn);
-            symbols::sym_adt(self->sym)->builtin_tmpl_hi = btn;
+            self->sym->adt()->regs->tmpl.ct_tmpls(&btn);
+            self->sym->adt()->builtin_tmpl_hi = btn;
         }
         /* P36 S4a2: the built-in layer's functions do not count against the
            user program's `MAX_FUNCS` budget. */
-        symbols::sym_fns(self->sym)->nfunc_base = symbols::sym_fns(self->sym)->nfunc;
+        self->sym->fns()->nfunc_base = self->sym->fns()->nfunc;
         /* PH-66 R3: calls recorded from here on belong to the product (the
            layer may be parsed but not spliced). */
         io_from = self->m->io_call_count();
@@ -1158,8 +1158,8 @@ impl DriverOps for Driver {
             }
         }
         /* The layer opens a namespace; the input starts at the root again. */
-        symbols::sym_scope(self->sym)->ns = "";
-        symbols::sym_scope(self->sym)->ns_src = "";
+        self->sym->scope()->ns = "";
+        self->sym->scope()->ns_src = "";
         self->p->tables.ns_decl = "";
         /* A `.m.ct` input is a mapping unit even when it is fed to `ct check`,
            which skips the build path that normally marks it. */
@@ -1167,7 +1167,7 @@ impl DriverOps for Driver {
             size_t pl = strlen(in);
             self->p->scratch.unit_is_map = (pl > 5 && strcmp(in + pl - 5, ".m.ct") == 0) ? 1 : 0;
             self->p->state.unit_is_hdr = (pl > 5 && strcmp(in + pl - 5, ".h.ct") == 0) ? 1 : 0;
-            symbols::sym_scope(self->sym)->cur_unit_is_hdr = self->p->state.unit_is_hdr;
+            self->sym->scope()->cur_unit_is_hdr = self->p->state.unit_is_hdr;
             self->p->state.c_strict = (!self->p->scratch.unit_is_map
                                  && self->m->c_boundary_for(in)) ? 1 : 0;
             {
@@ -1208,7 +1208,7 @@ impl DriverOps for Driver {
                The emitter reads this watermark to tag a layer function body
                for the compile-mode self-consumption trim. */
             emit::ct_EmitCfg::set_user_node_start(self->arena->nnode());
-            fn_start = symbols::sym_fns(self->sym)->nfunc;
+            fn_start = self->sym->fns()->nfunc;
             prog = grammar::ct_parse_program();
             if (prog >= 0 && self->m->opts.freestanding) {
                 const char *iofn = self->m->io_first_name(io_from);
@@ -1273,7 +1273,7 @@ impl DriverOps for Driver {
             /* `compile` / `check` are always strict here; the `warn`/`off`
                levels belong to the multi-unit build path in `Module`. */
             if (grammar::mem2_finish_unit(self->arena, self->sym,
-                    fn_start, symbols::sym_fns(self->sym)->nfunc, 1, self->m->opts.types_level, in) != 0) {
+                    fn_start, self->sym->fns()->nfunc, 1, self->m->opts.types_level, in) != 0) {
                 if (diag::ct_DiagStats::nsem())
                     fprintf(stderr, "ctc: %d error(s) generated\n",
                             diag::ct_DiagStats::nsem());
@@ -1376,7 +1376,7 @@ impl DriverOps for Driver {
             if (mask & 1) fputs("#include <stdio.h>\n", self->out);
             if (mask & 2) fputs("#include <wchar.h>\n", self->out);
             /* Phase 84: an ADT layout carries offsetof-based assertions. */
-            symbols::sym_adt(self->sym)->regs->adt.ct_adts(&adn);
+            self->sym->adt()->regs->adt.ct_adts(&adn);
             if (adn > 0) fputs("#include <stddef.h>\n", self->out);
         }
         if (self->m->opts.line_mode) fprintf(self->out, "#line 1 \"%s\"\n",

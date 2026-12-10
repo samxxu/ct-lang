@@ -42,6 +42,7 @@ struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
+struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -563,7 +564,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_errdefer_own_refs(void *
     int d;
     for (; n >= 0; n = (*ct_ast_Arena_node(_self->e->wire.arena, n)).next)     {
         if ((*ct_ast_Arena_node(_self->e->wire.arena, n)).kind == N_VAR)         {
-            struct symbols_ParseCtx * w11_ctx_11 = ct_symbols_sym_ctx(_self->e->wire.sym);
+            struct symbols_ParseCtx * w11_ctx_11 = ct_symbols_Symbols_ctx(_self->e->wire.sym);
             int vi = w11_ctx_11->__symbols_declops_vptr->find_var(w11_ctx_11, (*ct_ast_Arena_node(_self->e->wire.arena, n)).text2);
             for (d = 0; ((vi >= 0) && (d < ct_grammar_ct_PsOwnNs_nowner())); d++)             {
                 if (ct_grammar_ct_PsOwnNs_own_var(d) == vi)                 {
@@ -668,13 +669,13 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_parse_trailing_defer(voi
             ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
             return (-1);
         }
-        struct symbols_ParseCtx * w11_ctx_12 = ct_symbols_sym_ctx(_self->e->wire.sym);
+        struct symbols_ParseCtx * w11_ctx_12 = ct_symbols_Symbols_ctx(_self->e->wire.sym);
         dvi = w11_ctx_12->__symbols_declops_vptr->find_var(w11_ctx_12, "$");
         {
-            struct symbols_ParseCtx * w11_ctx_13 = ct_symbols_sym_ctx(_self->e->wire.sym);
+            struct symbols_ParseCtx * w11_ctx_13 = ct_symbols_Symbols_ctx(_self->e->wire.sym);
             int svi = w11_ctx_13->__symbols_declops_vptr->find_var(w11_ctx_13, (*ct_ast_Arena_node(_self->e->wire.arena, decl)).text2);
             if (((dvi >= 0) && (svi >= 0)))             {
-                struct symbols_Scope * w11_scope_14 = ct_symbols_sym_scope(_self->e->wire.sym);
+                struct symbols_Scope * w11_scope_14 = ct_symbols_Symbols_scope(_self->e->wire.sym);
                 w11_scope_14->__symbols_scopecoreops_vptr->var_at(w11_scope_14, dvi)->is_array = w11_scope_14->__symbols_scopecoreops_vptr->var_at(w11_scope_14, svi)->is_array;
                 w11_scope_14->__symbols_scopecoreops_vptr->var_at(w11_scope_14, dvi)->dims = w11_scope_14->__symbols_scopecoreops_vptr->var_at(w11_scope_14, svi)->dims;
                 w11_scope_14->__symbols_scopecoreops_vptr->var_at(w11_scope_14, dvi)->is_slice = w11_scope_14->__symbols_scopecoreops_vptr->var_at(w11_scope_14, svi)->is_slice;
@@ -959,7 +960,7 @@ int ct_grammar_Stmt_autodrop_append(struct grammar_Stmt *self, int blk, int base
         const char * tp;
         size_t bl;
         vi = ct_grammar_ct_PsOwnNs_own_var(d);
-        struct symbols_Scope * w11_scope_9 = ct_symbols_sym_scope(_self->wire.sym);
+        struct symbols_Scope * w11_scope_9 = ct_symbols_Symbols_scope(_self->wire.sym);
         if (((vi >= 0) && (!w11_scope_9->__symbols_scopecoreops_vptr->var_at(w11_scope_9, vi)->autodrop)))         {
             continue;
         }
@@ -971,7 +972,7 @@ int ct_grammar_Stmt_autodrop_append(struct grammar_Stmt *self, int blk, int base
         (*ct_ast_Arena_node(_self->wire.arena, del)).aux = ct_grammar_ct_PsOwnNs_own_kind(d);
         (*ct_ast_Arena_node(_self->wire.arena, del)).line = (*ct_ast_Arena_node(_self->wire.arena, ct_grammar_ct_PsOwnNs_own_decl(d))).line;
         name = (*ct_ast_Arena_node(_self->wire.arena, ct_grammar_ct_PsOwnNs_own_decl(d))).text2;
-        struct symbols_ParseCtx * w11_ctx_10 = ct_symbols_sym_ctx(_self->wire.sym);
+        struct symbols_ParseCtx * w11_ctx_10 = ct_symbols_Symbols_ctx(_self->wire.sym);
         if (((vi >= 0) && (w11_ctx_10->__symbols_declops_vptr->find_var(w11_ctx_10, name) != vi)))         {
             (*ct_ast_Arena_node(_self->wire.arena, ct_grammar_ct_PsOwnNs_own_decl(d))).aux = 2;
             (*ct_ast_Arena_node(_self->wire.arena, v)).text2 = ct_source_ct_internf("_ct_own_%d", ct_grammar_ct_PsOwnNs_own_decl(d));

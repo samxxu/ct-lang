@@ -41,6 +41,7 @@ struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
+struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -595,10 +596,10 @@ static __attribute__((unused)) int ct_mem2_param_node(struct ast_Arena * ar, int
 /* selfhost/ct-ast/grammar/Mem2Writes.h.ct:139 */
 static __attribute__((unused)) int ct_mem2_fn_params(struct ast_Arena * ar, struct symbols_Symbols * sym, int fi) {
     int body;
-    if (((fi < 0) || (fi >= ct_symbols_sym_fns(sym)->nfunc)))     {
+    if (((fi < 0) || (fi >= ct_symbols_Symbols_fns(sym)->nfunc)))     {
         return (-1);
     }
-    struct symbols_FnRegistry * w11_fns_32 = ct_symbols_sym_fns(sym);
+    struct symbols_FnRegistry * w11_fns_32 = ct_symbols_Symbols_fns(sym);
     body = w11_fns_32->__symbols_fnops_vptr->fn_at(w11_fns_32, fi)->body;
     if (((body < 0) || (body >= ct_ast_Arena_nnode(ar))))     {
         return (-1);
@@ -632,12 +633,12 @@ static __attribute__((unused)) int ct_mem2_lhs_escapes(struct ast_Arena * ar, st
     }
     k = (*ct_ast_Arena_node(ar, lhs)).kind;
     if (k == N_VAR)     {
-        struct symbols_ParseCtx * w11_ctx_91 = ct_symbols_sym_ctx(sym);
+        struct symbols_ParseCtx * w11_ctx_91 = ct_symbols_Symbols_ctx(sym);
         vi = w11_ctx_91->__symbols_declops_vptr->find_var(w11_ctx_91, (*ct_ast_Arena_node(ar, lhs)).text2);
         if (vi < 0)         {
             return 0;
         }
-        struct symbols_Scope * w11_scope_92 = ct_symbols_sym_scope(sym);
+        struct symbols_Scope * w11_scope_92 = ct_symbols_Symbols_scope(sym);
         return (w11_scope_92->__symbols_scopecoreops_vptr->var_at(w11_scope_92, vi)->is_global || w11_scope_92->__symbols_scopecoreops_vptr->var_at(w11_scope_92, vi)->is_static);
     }
     return ((((k == N_ARROW) || (k == N_MEMBER)) || (k == N_INDEX)) || (k == N_DEREF));
@@ -655,12 +656,12 @@ static __attribute__((unused)) int ct_mem2_receiver_is_container(struct ast_Aren
     if ((*ct_ast_Arena_node(ar, recv)).kind != N_VAR)     {
         return 0;
     }
-    struct symbols_ParseCtx * w11_ctx_93 = ct_symbols_sym_ctx(sym);
+    struct symbols_ParseCtx * w11_ctx_93 = ct_symbols_Symbols_ctx(sym);
     vi = w11_ctx_93->__symbols_declops_vptr->find_var(w11_ctx_93, (*ct_ast_Arena_node(ar, recv)).text2);
     if (vi < 0)     {
         return 0;
     }
-    struct symbols_Scope * w11_scope_94 = ct_symbols_sym_scope(sym);
+    struct symbols_Scope * w11_scope_94 = ct_symbols_Symbols_scope(sym);
     return ct_symbols_ct_TypeTextNs_is_container(w11_scope_94->__symbols_scopecoreops_vptr->var_at(w11_scope_94, vi)->type);
 }
 /* selfhost/ct-ast/grammar/Mem2Writes.h.ct:207 */
@@ -741,7 +742,7 @@ int ct_grammar_mem2_scan_function(struct ast_Arena * ar, struct symbols_Symbols 
             if ((*ct_ast_Arena_node(ar, n)).aux != 0)             {
                 continue;
             }
-            struct symbols_FnRegistry * w11_fns_33 = ct_symbols_sym_fns(sym);
+            struct symbols_FnRegistry * w11_fns_33 = ct_symbols_Symbols_fns(sym);
             callee = w11_fns_33->__symbols_fnops_vptr->find_func(w11_fns_33, (*ct_ast_Arena_node(ar, n)).text2);
             if (callee < 0)             {
                 continue;
@@ -829,7 +830,7 @@ int ct_grammar_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * 
         if (caller == callee)         {
             continue;
         }
-        struct symbols_FnRegistry * w11_fns_34 = ct_symbols_sym_fns(sym);
+        struct symbols_FnRegistry * w11_fns_34 = ct_symbols_Symbols_fns(sym);
         if (w11_fns_34->__symbols_fnops_vptr->fn_at(w11_fns_34, callee)->ntparams > 0)         {
             continue;
         }
@@ -845,7 +846,7 @@ int ct_grammar_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * 
             if ((((*ct_ast_Arena_node(ar, p)).num == 0) && ((*ct_ast_Arena_node(ar, p)).sflags == 0)))             {
                 continue;
             }
-            struct symbols_FnRegistry * w11_fns_36 = ct_symbols_sym_fns(sym);
+            struct symbols_FnRegistry * w11_fns_36 = ct_symbols_Symbols_fns(sym);
             if ((int)((unsigned char)(w11_fns_36->__symbols_fnops_vptr->fn_pann(w11_fns_36, callee, j))) == 1)             {
                 continue;
             }

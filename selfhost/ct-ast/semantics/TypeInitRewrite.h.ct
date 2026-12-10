@@ -55,10 +55,10 @@ pub int tc_type_has_array_init(struct TypeCheck *self, const char *type)
         base = type;
         if (strncmp(base, "struct ", 7) == 0) base += 7;
         while (*base == ' ') base++;
-        struct AdtTable *w11_adt_340 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_340 = self->sym->adt();
         si = w11_adt_340->find_struct(base);
         for (fi = 0; si >= 0 && fi < w11_adt_340->struct_at(si)->nfields; fi++) {
-        struct AdtTable *w11_adt_342 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_342 = self->sym->adt();
             const char *ft = w11_adt_342->struct_field_at(si, fi)->type;
             if (!w11_adt_342->struct_field_at(si, fi)->dims[0]) continue;
             if (strchr(ft, '*') != 0) continue;
@@ -84,12 +84,12 @@ pub int tc_needs_init(struct TypeCheck *self, const char *type)
         tb = source::ct_InternNs::intern_len(base, (int)tl);
         if (!tb) return 0;
         if (strchr(tb, '*') != 0) return 0;
-        struct AdtTable *w11_adt_344 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_344 = self->sym->adt();
         si = w11_adt_344->find_struct(tb);
         if (si < 0) return 0;
         if (w11_adt_344->struct_at(si)->nuse > 0) return 1;
         for (fi = 0; fi < w11_adt_344->struct_at(si)->nfields; fi++) {
-        struct AdtTable *w11_adt_347 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_347 = self->sym->adt();
             const char *ft = w11_adt_347->struct_field_at(si, fi)->type;
             if (strchr(ft, '*') != 0) continue;
             if (tc_needs_init(self, ft)) return 1;
@@ -135,7 +135,7 @@ pub int tc_init_item_text(struct TypeCheck *self, const char *stype, const char 
         /* the field must be an interface (value or pointer) of a known struct */
         if (ok && strncmp(base, "struct ", 7) == 0) base += 7;
         while (ok && *base == ' ') base++;
-        struct AdtTable *w11_adt_348 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_348 = self->sym->adt();
         si = ok ? w11_adt_348->find_struct(base) : -1;
         if (si < 0) ok = 0;
         fi = -1;
@@ -144,7 +144,7 @@ pub int tc_init_item_text(struct TypeCheck *self, const char *stype, const char 
         if (ok && (fi < 0 || w11_adt_348->struct_field_at(si, fi)->dims[0])) ok = 0;
         is_ptr = 0;
         if (ok) {
-        struct AdtTable *w11_adt_351 = symbols::sym_adt(self->sym);
+        struct AdtTable *w11_adt_351 = self->sym->adt();
             ftype = w11_adt_351->struct_field_at(si, fi)->type;
             if (!ct_TypeInferIface::tc_iface_ref_type_text(self, ftype, &tname, &is_ptr)) ok = 0;
         }
@@ -175,8 +175,8 @@ pub int tc_init_item_text(struct TypeCheck *self, const char *stype, const char 
         /* ... of a struct that implements the trait, with matching indirection */
         vptr = 0;
         if (ok) {
-            symbols::sym_scope(self->sym)->errmsg = "";
-            struct ParseCtx *w11_ctx_408 = symbols::sym_ctx(self->sym);
+            self->sym->scope()->errmsg = "";
+            struct ParseCtx *w11_ctx_408 = self->sym->ctx();
             vtype = w11_ctx_408->var_type_text(vname);
             if (!vtype) ok = 0;
         }
@@ -431,9 +431,9 @@ pub int tc_rewrite_init_names(struct TypeCheck *self, const char *in, char *out,
                 last = id;
                 continue;
             }
-            struct ParseCtx *w11_ctx_409 = symbols::sym_ctx(self->sym);
+            struct ParseCtx *w11_ctx_409 = self->sym->ctx();
             vi = w11_ctx_409->find_var(id);
-            struct Scope *w11_scope_410 = symbols::sym_scope(self->sym);
+            struct Scope *w11_scope_410 = self->sym->scope();
             /* M4: a bare name two imports spell differently has no single C
                spelling, so emitting it verbatim only moves the failure to `cc`.
                Diagnose it here instead. */
@@ -444,7 +444,7 @@ pub int tc_rewrite_init_names(struct TypeCheck *self, const char *in, char *out,
                 return tc_fail(self, msg);
             }
             if (vi >= 0 && strcmp(w11_scope_410->var_at(vi)->cname, id) != 0) {
-            struct Scope *w11_scope_412 = symbols::sym_scope(self->sym);
+            struct Scope *w11_scope_412 = self->sym->scope();
                 snprintf(out + w, (size_t)(cap - w), "%s", w11_scope_412->var_at(vi)->cname);
                 w += (int)strlen(w11_scope_412->var_at(vi)->cname);
                 last = id;
@@ -456,8 +456,8 @@ pub int tc_rewrite_init_names(struct TypeCheck *self, const char *in, char *out,
             fn_hits = 0;
             fn_bad = 0;
             fn_cn = "";
-            for (fi = 0; fi < symbols::sym_fns(self->sym)->nfunc; fi++) {
-            struct FnRegistry *w11_fns_116 = symbols::sym_fns(self->sym);
+            for (fi = 0; fi < self->sym->fns()->nfunc; fi++) {
+            struct FnRegistry *w11_fns_116 = self->sym->fns();
                 if (strcmp(w11_fns_116->fn_at(fi)->name, id) != 0) continue;
                 if (fn_hits == 0)
                     fn_cn = w11_fns_116->fn_at(fi)->cname;

@@ -22,7 +22,7 @@ int main(void)
 
     for (i = 0; i < 1500; i++) path[i] = 'p';
     path[1500] = 0;
-    if (ct_diag_ct_sig_warn((struct source_Pos){ 1, 1 }, "m", "t", "s", "msg", path) != 0) {
+    if (ct_diag_ct_DiagBanner_sig_warn((struct source_Pos){ 1, 1 }, "m", "t", "s", "msg", path) != 0) {
         fprintf(stderr, "FAIL diag: the record was rejected\n");
         return 1;
     }
@@ -30,11 +30,11 @@ int main(void)
      * A short path too: the probe must show the exact bytes, not a prefix of
      * the long one (the block is per record).
      */
-    if (ct_diag_ct_sig_warn((struct source_Pos){ 2, 2 }, "m", "t", "s", "msg", "a/b.ct") != 0) {
+    if (ct_diag_ct_DiagBanner_sig_warn((struct source_Pos){ 2, 2 }, "m", "t", "s", "msg", "a/b.ct") != 0) {
         fprintf(stderr, "FAIL diag: the short record was rejected\n");
         return 1;
     }
-    if (ct_diag_ct_diag_emit(0, 1) != 0) {
+    if (ct_diag_ct_DiagCfg_emit_all(0, 1) != 0) {
         fprintf(stderr, "FAIL diag: text emit failed\n");
         return 1;
     }

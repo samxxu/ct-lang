@@ -54,6 +54,7 @@ struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
+struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -671,10 +672,10 @@ static int ct_grammar_ParseSupport_grammar_SupportOps_opaque_value_type(void *se
         return 0;
     }
     b = ct_grammar_ct_PsUtilNs_opaque_type_base(type);
-    struct symbols_AdtTable * _ct_tmp22 = ct_symbols_sym_adt(_self->wire.sym);
+    struct symbols_AdtTable * _ct_tmp22 = ct_symbols_Symbols_adt(_self->wire.sym);
     jj = _ct_tmp22->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp22->regs->inst, b);
     if (jj >= 0)     {
-        struct symbols_AdtTable * _ct_tmp23 = ct_symbols_sym_adt(_self->wire.sym);
+        struct symbols_AdtTable * _ct_tmp23 = ct_symbols_Symbols_adt(_self->wire.sym);
         ins = _ct_tmp23->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp23->regs->inst, (&n));
         if ((!ins))         {
             return 0;
@@ -685,12 +686,12 @@ static int ct_grammar_ParseSupport_grammar_SupportOps_opaque_value_type(void *se
             }
         }
         tmpl = ins[jj].tmpl_row;
-        struct symbols_AdtTable * _ct_tmp24 = ct_symbols_sym_adt(_self->wire.sym);
+        struct symbols_AdtTable * _ct_tmp24 = ct_symbols_Symbols_adt(_self->wire.sym);
         tps = _ct_tmp24->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp24->regs->tmpl, (&tn));
         if (((((!tps) || (tmpl < 0)) || (tmpl >= tn)) || (!tps[tmpl].is_pub)))         {
             return 0;
         }
-        struct symbols_AdtTable * w11_adt_137 = ct_symbols_sym_adt(_self->wire.sym);
+        struct symbols_AdtTable * w11_adt_137 = ct_symbols_Symbols_adt(_self->wire.sym);
         si = w11_adt_137->__symbols_structops_vptr->find_struct(w11_adt_137, ins[jj].name);
         if (si < 0)         {
             return 0;
@@ -698,16 +699,16 @@ static int ct_grammar_ParseSupport_grammar_SupportOps_opaque_value_type(void *se
         if ((!w11_adt_137->__symbols_structops_vptr->struct_mixed_vis(w11_adt_137, si)))         {
             return 0;
         }
-        if (tps[tmpl].owner != ct_symbols_sym_scope(_self->wire.sym)->cur_unit)         {
+        if (tps[tmpl].owner != ct_symbols_Symbols_scope(_self->wire.sym)->cur_unit)         {
             return 1;
         }
-        if ((!ct_symbols_sym_scope(_self->wire.sym)->cur_unit_is_hdr))         {
+        if ((!ct_symbols_Symbols_scope(_self->wire.sym)->cur_unit_is_hdr))         {
             return 0;
         }
         (*name) = ins[jj].name;
         return 1;
     }
-    struct symbols_AdtTable * w11_adt_139 = ct_symbols_sym_adt(_self->wire.sym);
+    struct symbols_AdtTable * w11_adt_139 = ct_symbols_Symbols_adt(_self->wire.sym);
     si = w11_adt_139->__symbols_structops_vptr->find_struct(w11_adt_139, b);
     if (si < 0)     {
         return 0;
@@ -719,11 +720,11 @@ static int ct_grammar_ParseSupport_grammar_SupportOps_opaque_value_type(void *se
     if (((!sd) || (!sd->is_pub)))     {
         return 0;
     }
-    if (sd->owner != ct_symbols_sym_scope(_self->wire.sym)->cur_unit)     {
+    if (sd->owner != ct_symbols_Symbols_scope(_self->wire.sym)->cur_unit)     {
         (*name) = sd->name;
         return 1;
     }
-    if ((!ct_symbols_sym_scope(_self->wire.sym)->cur_unit_is_hdr))     {
+    if ((!ct_symbols_Symbols_scope(_self->wire.sym)->cur_unit_is_hdr))     {
         return 0;
     }
     (*name) = sd->name;
@@ -759,12 +760,12 @@ static int ct_grammar_ParseSupport_grammar_SupportOps_ps_str_escape_class_at(voi
         return 0;
     }
     if (k == N_VAR)     {
-        struct symbols_ParseCtx * w11_ctx_277 = ct_symbols_sym_ctx(_self->wire.sym);
+        struct symbols_ParseCtx * w11_ctx_277 = ct_symbols_Symbols_ctx(_self->wire.sym);
         vi = w11_ctx_277->__symbols_declops_vptr->find_var(w11_ctx_277, (*ct_ast_Arena_node(_self->wire.arena, e)).text2);
         if (vi < 0)         {
             return 0;
         }
-        struct symbols_Scope * w11_scope_278 = ct_symbols_sym_scope(_self->wire.sym);
+        struct symbols_Scope * w11_scope_278 = ct_symbols_Symbols_scope(_self->wire.sym);
         return w11_scope_278->__symbols_scopecoreops_vptr->var_at(w11_scope_278, vi)->str_escape;
     }
     if (k == N_MCALL)     {
@@ -793,12 +794,12 @@ static int ct_grammar_ParseSupport_grammar_SupportOps_ps_str_escape_class_at(voi
             if (strcmp((*ct_ast_Arena_node(_self->wire.arena, r)).text2, "self") == 0)             {
                 return 0;
             }
-            struct symbols_ParseCtx * w11_ctx_279 = ct_symbols_sym_ctx(_self->wire.sym);
+            struct symbols_ParseCtx * w11_ctx_279 = ct_symbols_Symbols_ctx(_self->wire.sym);
             vi = w11_ctx_279->__symbols_declops_vptr->find_var(w11_ctx_279, (*ct_ast_Arena_node(_self->wire.arena, r)).text2);
             if (vi < 0)             {
                 return 0;
             }
-            struct symbols_Scope * w11_scope_280 = ct_symbols_sym_scope(_self->wire.sym);
+            struct symbols_Scope * w11_scope_280 = ct_symbols_Symbols_scope(_self->wire.sym);
             if ((w11_scope_280->__symbols_scopecoreops_vptr->var_at(w11_scope_280, vi)->is_global || w11_scope_280->__symbols_scopecoreops_vptr->var_at(w11_scope_280, vi)->is_static))             {
                 return 0;
             }
@@ -836,12 +837,12 @@ static int ct_grammar_ParseSupport_grammar_SupportOps_ps_iface_src_local(void *s
     if (k != N_VAR)     {
         return 1;
     }
-    struct symbols_ParseCtx * w11_ctx_284 = ct_symbols_sym_ctx(_self->wire.sym);
+    struct symbols_ParseCtx * w11_ctx_284 = ct_symbols_Symbols_ctx(_self->wire.sym);
     (*vi) = w11_ctx_284->__symbols_declops_vptr->find_var(w11_ctx_284, (*ct_ast_Arena_node(_self->wire.arena, e)).text2);
     if ((*vi) < 0)     {
         return 1;
     }
-    struct symbols_Scope * w11_scope_285 = ct_symbols_sym_scope(_self->wire.sym);
+    struct symbols_Scope * w11_scope_285 = ct_symbols_Symbols_scope(_self->wire.sym);
     if ((((w11_scope_285->__symbols_scopecoreops_vptr->var_at(w11_scope_285, (*vi))->is_global || w11_scope_285->__symbols_scopecoreops_vptr->var_at(w11_scope_285, (*vi))->is_static) || w11_scope_285->__symbols_scopecoreops_vptr->var_at(w11_scope_285, (*vi))->is_param) || w11_scope_285->__symbols_scopecoreops_vptr->var_at(w11_scope_285, (*vi))->is_fnparam))     {
         (*vi) = (-1);
         return 1;
@@ -1355,7 +1356,7 @@ int ct_grammar_ParseSupport_ps_claim_type_name(struct grammar_ParseSupport *self
     if (((!qname) || (!qname[0])))     {
         return 0;
     }
-    struct symbols_CNameTable * w11_cnames_271 = ct_symbols_sym_cnames(_self->wire.sym);
+    struct symbols_CNameTable * w11_cnames_271 = ct_symbols_Symbols_cnames(_self->wire.sym);
     src = w11_cnames_271->__symbols_cnameops_vptr->cname_src(w11_cnames_271, name);
     if ((!src))     {
         return ct_grammar_ParseSupport_ps_fail(_self, "out of memory");
@@ -1373,7 +1374,7 @@ int ct_grammar_ParseSupport_ps_claim_value_name(struct grammar_ParseSupport *sel
     if (((!cname) || (!cname[0])))     {
         return 0;
     }
-    struct symbols_CNameTable * w11_cnames_273 = ct_symbols_sym_cnames(_self->wire.sym);
+    struct symbols_CNameTable * w11_cnames_273 = ct_symbols_Symbols_cnames(_self->wire.sym);
     src = w11_cnames_273->__symbols_cnameops_vptr->cname_src(w11_cnames_273, name);
     if ((!src))     {
         return ct_grammar_ParseSupport_ps_fail(_self, "out of memory");
@@ -1409,9 +1410,9 @@ int ct_grammar_ParseSupport_ps_expr_is_slice(struct grammar_ParseSupport *self, 
         return 0;
     }
     if ((*ct_ast_Arena_node(_self->wire.arena, n)).kind == N_VAR)     {
-        struct symbols_ParseCtx * w11_ctx_275 = ct_symbols_sym_ctx(_self->wire.sym);
+        struct symbols_ParseCtx * w11_ctx_275 = ct_symbols_Symbols_ctx(_self->wire.sym);
         vi = w11_ctx_275->__symbols_declops_vptr->find_var(w11_ctx_275, (*ct_ast_Arena_node(_self->wire.arena, n)).text2);
-        struct symbols_Scope * w11_scope_276 = ct_symbols_sym_scope(_self->wire.sym);
+        struct symbols_Scope * w11_scope_276 = ct_symbols_Symbols_scope(_self->wire.sym);
         return ((vi >= 0) && w11_scope_276->__symbols_scopecoreops_vptr->var_at(w11_scope_276, vi)->is_slice);
     }
     if ((*ct_ast_Arena_node(_self->wire.arena, n)).kind == N_SLICE_RANGE)     {
@@ -1519,8 +1520,8 @@ int ct_grammar_ParseSupport_ps_allow_escape_marker(struct grammar_ParseSupport *
 int ct_grammar_ParseSupport_ps_var_scope_index(struct grammar_ParseSupport *self, int vi) {
     struct grammar_ParseSupport *_self = self;
     int i;
-    struct symbols_Scope * w11_scope_283 = ct_symbols_sym_scope(_self->wire.sym);
-    for (i = (ct_symbols_sym_scope(_self->wire.sym)->nscope - 1); i >= 0; i--)     {
+    struct symbols_Scope * w11_scope_283 = ct_symbols_Symbols_scope(_self->wire.sym);
+    for (i = (ct_symbols_Symbols_scope(_self->wire.sym)->nscope - 1); i >= 0; i--)     {
         if (w11_scope_283->__symbols_scopecoreops_vptr->scope_at(w11_scope_283, i) <= vi)         {
             return i;
         }
@@ -1555,17 +1556,17 @@ int ct_grammar_ParseSupport_ps_iface_dst_class(struct grammar_ParseSupport *self
         return ((lhs_kind == N_DEREF) ? 1 : 0);
     }
     {
-        struct symbols_ParseCtx * w11_ctx_286 = ct_symbols_sym_ctx(_self->wire.sym);
+        struct symbols_ParseCtx * w11_ctx_286 = ct_symbols_Symbols_ctx(_self->wire.sym);
         int di = w11_ctx_286->__symbols_declops_vptr->find_var(w11_ctx_286, (*ct_ast_Arena_node(_self->wire.arena, n)).text2);
         if (di < 0)         {
             return 0;
         }
-        struct symbols_Scope * w11_scope_287 = ct_symbols_sym_scope(_self->wire.sym);
+        struct symbols_Scope * w11_scope_287 = ct_symbols_Symbols_scope(_self->wire.sym);
         if ((w11_scope_287->__symbols_scopecoreops_vptr->var_at(w11_scope_287, di)->is_global || w11_scope_287->__symbols_scopecoreops_vptr->var_at(w11_scope_287, di)->is_static))         {
             return 2;
         }
         if ((w11_scope_287->__symbols_scopecoreops_vptr->var_at(w11_scope_287, di)->is_param || w11_scope_287->__symbols_scopecoreops_vptr->var_at(w11_scope_287, di)->is_fnparam))         {
-            struct symbols_Scope * w11_scope_289 = ct_symbols_sym_scope(_self->wire.sym);
+            struct symbols_Scope * w11_scope_289 = ct_symbols_Symbols_scope(_self->wire.sym);
             if (((w11_scope_289->__symbols_scopecoreops_vptr->var_at(w11_scope_289, di)->ref_param || w11_scope_289->__symbols_scopecoreops_vptr->var_at(w11_scope_289, di)->out_param) || (lhs_kind != N_VAR)))             {
                 return 1;
             }
@@ -1801,35 +1802,35 @@ int ct_grammar_ParseSupport_ps_expect(struct grammar_ParseSupport *self, const c
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:1108 */
 int ct_grammar_ParseSupport_ps_push_scope(struct grammar_ParseSupport *self) {
     struct grammar_ParseSupport *_self = self;
-    if (ct_grammar_ct_PsOwnNs_own_reserve((ct_symbols_sym_scope(_self->wire.sym)->nscope + 1)) != 0)     {
+    if (ct_grammar_ct_PsOwnNs_own_reserve((ct_symbols_Symbols_scope(_self->wire.sym)->nscope + 1)) != 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self, "too many nested scopes");
     }
-    struct symbols_Scope * w11_scope_290 = ct_symbols_sym_scope(_self->wire.sym);
-    struct symbols_CNameTable * w11_cnames_291 = ct_symbols_sym_cnames(_self->wire.sym);
+    struct symbols_Scope * w11_scope_290 = ct_symbols_Symbols_scope(_self->wire.sym);
+    struct symbols_CNameTable * w11_cnames_291 = ct_symbols_Symbols_cnames(_self->wire.sym);
     if (w11_scope_290->__symbols_scopecoreops_vptr->push_scope(w11_scope_290) != 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self, w11_cnames_291->__symbols_cnameops_vptr->last_error(w11_cnames_291));
     }
-    ct_grammar_ct_PsOwnNs_set_own_base((ct_symbols_sym_scope(_self->wire.sym)->nscope - 1), ct_grammar_ct_PsOwnNs_nowner());
+    ct_grammar_ct_PsOwnNs_set_own_base((ct_symbols_Symbols_scope(_self->wire.sym)->nscope - 1), ct_grammar_ct_PsOwnNs_nowner());
     return 0;
 }
 
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:1120 */
 int ct_grammar_ParseSupport_ps_pop_scope(struct grammar_ParseSupport *self) {
     struct grammar_ParseSupport *_self = self;
-    struct symbols_Scope * w11_scope_292 = ct_symbols_sym_scope(_self->wire.sym);
-    struct symbols_CNameTable * w11_cnames_293 = ct_symbols_sym_cnames(_self->wire.sym);
+    struct symbols_Scope * w11_scope_292 = ct_symbols_Symbols_scope(_self->wire.sym);
+    struct symbols_CNameTable * w11_cnames_293 = ct_symbols_Symbols_cnames(_self->wire.sym);
     if (w11_scope_292->__symbols_scopecoreops_vptr->pop_scope(w11_scope_292) != 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self, w11_cnames_293->__symbols_cnameops_vptr->last_error(w11_cnames_293));
     }
-    ct_grammar_ct_PsOwnNs_set_nowner(ct_grammar_ct_PsOwnNs_own_base(ct_symbols_sym_scope(_self->wire.sym)->nscope));
+    ct_grammar_ct_PsOwnNs_set_nowner(ct_grammar_ct_PsOwnNs_own_base(ct_symbols_Symbols_scope(_self->wire.sym)->nscope));
     return 0;
 }
 
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:1128 */
 int ct_grammar_ParseSupport_ps_declare_var(struct grammar_ParseSupport *self, const char * name, const char * type) {
     struct grammar_ParseSupport *_self = self;
-    struct symbols_Scope * w11_scope_294 = ct_symbols_sym_scope(_self->wire.sym);
-    struct symbols_CNameTable * w11_cnames_295 = ct_symbols_sym_cnames(_self->wire.sym);
+    struct symbols_Scope * w11_scope_294 = ct_symbols_Symbols_scope(_self->wire.sym);
+    struct symbols_CNameTable * w11_cnames_295 = ct_symbols_Symbols_cnames(_self->wire.sym);
     if (w11_scope_294->__symbols_scopecoreops_vptr->declare_var(w11_scope_294, name, type) != 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self, w11_cnames_295->__symbols_cnameops_vptr->last_error(w11_cnames_295));
     }
@@ -1840,10 +1841,10 @@ int ct_grammar_ParseSupport_ps_declare_var(struct grammar_ParseSupport *self, co
 int ct_grammar_ParseSupport_ps_var_type(struct grammar_ParseSupport *self, const char * name, char * out, int cap) {
     struct grammar_ParseSupport *_self = self;
     const char * why;
-    ct_symbols_sym_scope(_self->wire.sym)->errmsg = "";
-    struct symbols_ParseCtx * w11_ctx_296 = ct_symbols_sym_ctx(_self->wire.sym);
+    ct_symbols_Symbols_scope(_self->wire.sym)->errmsg = "";
+    struct symbols_ParseCtx * w11_ctx_296 = ct_symbols_Symbols_ctx(_self->wire.sym);
     if (w11_ctx_296->__symbols_declops_vptr->var_type(w11_ctx_296, name, out, (int)(cap)) != 0)     {
-        struct symbols_CNameTable * w11_cnames_297 = ct_symbols_sym_cnames(_self->wire.sym);
+        struct symbols_CNameTable * w11_cnames_297 = ct_symbols_Symbols_cnames(_self->wire.sym);
         why = w11_cnames_297->__symbols_cnameops_vptr->last_error(w11_cnames_297);
         if (why[0])         {
             return ct_grammar_ParseSupport_ps_fail(_self, why);
@@ -1869,15 +1870,15 @@ int ct_grammar_ParseSupport_ps_add_func(struct grammar_ParseSupport *self, const
     }
     i = (-1);
     cname = (const char *)(0);
-    if ((ct_symbols_sym_scope(_self->wire.sym)->ns && ct_symbols_sym_scope(_self->wire.sym)->ns[0]))     {
-        cname = ct_source_ct_InternNs_join(ct_symbols_sym_scope(_self->wire.sym)->ns, name);
+    if ((ct_symbols_Symbols_scope(_self->wire.sym)->ns && ct_symbols_Symbols_scope(_self->wire.sym)->ns[0]))     {
+        cname = ct_source_ct_InternNs_join(ct_symbols_Symbols_scope(_self->wire.sym)->ns, name);
         if ((!cname))         {
             return ct_grammar_ParseSupport_ps_fail(_self, "out of memory");
         }
-        struct symbols_FnRegistry * w11_fns_83 = ct_symbols_sym_fns(_self->wire.sym);
+        struct symbols_FnRegistry * w11_fns_83 = ct_symbols_Symbols_fns(_self->wire.sym);
         i = w11_fns_83->__symbols_fnops_vptr->find_func(w11_fns_83, cname);
     }
-    struct symbols_FnRegistry * w11_fns_84 = ct_symbols_sym_fns(_self->wire.sym);
+    struct symbols_FnRegistry * w11_fns_84 = ct_symbols_Symbols_fns(_self->wire.sym);
     if (((i < 0) && (!is_pub)))     {
         i = w11_fns_84->__symbols_fnops_vptr->find_func(w11_fns_84, name);
     }
@@ -1887,12 +1888,12 @@ int ct_grammar_ParseSupport_ps_add_func(struct grammar_ParseSupport *self, const
     }
     fresh = 0;
     if (i < 0)     {
-        struct symbols_FnRegistry * w11_fns_86 = ct_symbols_sym_fns(_self->wire.sym);
-        if (w11_fns_86->__symbols_fnops_vptr->ensure_fn_capacity(w11_fns_86, (ct_symbols_sym_fns(_self->wire.sym)->nfunc + 1)) != 0)         {
+        struct symbols_FnRegistry * w11_fns_86 = ct_symbols_Symbols_fns(_self->wire.sym);
+        if (w11_fns_86->__symbols_fnops_vptr->ensure_fn_capacity(w11_fns_86, (ct_symbols_Symbols_fns(_self->wire.sym)->nfunc + 1)) != 0)         {
             return ct_grammar_ParseSupport_ps_fail(_self, ct_source_ct_scratch_fmt("too many functions (limit %d, whole program)", CAP_LIMIT));
         }
-        i = ct_symbols_sym_fns(_self->wire.sym)->nfunc;
-        ct_symbols_sym_fns(_self->wire.sym)->nfunc++;
+        i = ct_symbols_Symbols_fns(_self->wire.sym)->nfunc;
+        ct_symbols_Symbols_fns(_self->wire.sym)->nfunc++;
         fresh = 1;
     }
     fn = w11_fns_84->__symbols_fnops_vptr->fn_at(w11_fns_84, i);
@@ -1922,13 +1923,13 @@ int ct_grammar_ParseSupport_ps_add_func(struct grammar_ParseSupport *self, const
         fn->is_pub = 1;
     }
     fn->is_extern = is_extern;
-    if ((!((pub_now && ct_symbols_sym_scope(_self->wire.sym)->ns) && ct_symbols_sym_scope(_self->wire.sym)->ns[0])))     {
+    if ((!((pub_now && ct_symbols_Symbols_scope(_self->wire.sym)->ns) && ct_symbols_Symbols_scope(_self->wire.sym)->ns[0])))     {
         cname = ct_source_ct_InternNs_intern(name);
         if ((!cname))         {
             return ct_grammar_ParseSupport_ps_fail(_self, "out of memory");
         }
     }
-    struct symbols_CNameTable * w11_cnames_298 = ct_symbols_sym_cnames(_self->wire.sym);
+    struct symbols_CNameTable * w11_cnames_298 = ct_symbols_Symbols_cnames(_self->wire.sym);
     if (((!is_extern) && (w11_cnames_298->__symbols_cnameops_vptr->cname_claim(w11_cnames_298, cname, w11_cnames_298->__symbols_cnameops_vptr->cname_src(w11_cnames_298, name), ct_grammar_ct_PsUtilNs_path(), line, 0, (is_static ? 1 : 0)) != 0)))     {
         return ct_grammar_ParseSupport_ps_fail(_self, w11_cnames_298->__symbols_cnameops_vptr->last_error(w11_cnames_298));
     }
@@ -1951,7 +1952,7 @@ int ct_grammar_ParseSupport_ps_add_func(struct grammar_ParseSupport *self, const
         if (((!pty) || (!pdm)))         {
             return ct_grammar_ParseSupport_ps_fail(_self, "out of memory");
         }
-        struct symbols_FnRegistry * w11_fns_88 = ct_symbols_sym_fns(_self->wire.sym);
+        struct symbols_FnRegistry * w11_fns_88 = ct_symbols_Symbols_fns(_self->wire.sym);
         if ((((!fresh) && (k < prev_nparams)) && (w11_fns_88->__symbols_fnops_vptr->fn_pann(w11_fns_88, i, k) != (char)(ann))))         {
             return ct_grammar_ParseSupport_ps_fail(_self, ct_source_ct_scratch_fmt("redeclaration of '%s' changes the ref/out annotation of parameter %d", name, (k + 1)));
         }
@@ -1961,7 +1962,7 @@ int ct_grammar_ParseSupport_ps_add_func(struct grammar_ParseSupport *self, const
                 return ct_grammar_ParseSupport_ps_fail(_self, "out of memory");
             }
         }
-        struct symbols_CNameTable * w11_cnames_299 = ct_symbols_sym_cnames(_self->wire.sym);
+        struct symbols_CNameTable * w11_cnames_299 = ct_symbols_Symbols_cnames(_self->wire.sym);
         if (w11_fns_88->__symbols_fnops_vptr->fn_set_param(w11_fns_88, i, k, pty, pdm, ann) != 0)         {
             return ct_grammar_ParseSupport_ps_fail(_self, w11_cnames_299->__symbols_cnameops_vptr->last_error(w11_cnames_299));
         }
@@ -2059,8 +2060,8 @@ int ct_grammar_ParseSupport_ps_attr_pool(struct grammar_ParseSupport *self, int 
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:1334 */
 int ct_grammar_ParseSupport_ps_add_type(struct grammar_ParseSupport *self, const char * name, int kind) {
     struct grammar_ParseSupport *_self = self;
-    struct symbols_TypeTable * w11_types_31 = ct_symbols_sym_types(_self->wire.sym);
-    struct symbols_CNameTable * w11_cnames_300 = ct_symbols_sym_cnames(_self->wire.sym);
+    struct symbols_TypeTable * w11_types_31 = ct_symbols_Symbols_types(_self->wire.sym);
+    struct symbols_CNameTable * w11_cnames_300 = ct_symbols_Symbols_cnames(_self->wire.sym);
     if (w11_types_31->__symbols_typeops_vptr->add_type(w11_types_31, name, kind) != 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self, w11_cnames_300->__symbols_cnameops_vptr->last_error(w11_cnames_300));
     }
@@ -2075,11 +2076,11 @@ int ct_grammar_ParseSupport_ps_add_struct(struct grammar_ParseSupport *self, con
     if ((!strncmp(name, "__ct_", 5)))     {
         return ct_grammar_ParseSupport_ps_fail(_self, "identifier '__ct_' is reserved for the compiler");
     }
-    ct_symbols_sym_scope(_self->wire.sym)->errmsg = "";
-    struct symbols_AdtTable * w11_adt_142 = ct_symbols_sym_adt(_self->wire.sym);
+    ct_symbols_Symbols_scope(_self->wire.sym)->errmsg = "";
+    struct symbols_AdtTable * w11_adt_142 = ct_symbols_Symbols_adt(_self->wire.sym);
     i = w11_adt_142->__symbols_structops_vptr->add_struct(w11_adt_142, name);
     if (i < 0)     {
-        struct symbols_CNameTable * w11_cnames_301 = ct_symbols_sym_cnames(_self->wire.sym);
+        struct symbols_CNameTable * w11_cnames_301 = ct_symbols_Symbols_cnames(_self->wire.sym);
         why = w11_cnames_301->__symbols_cnameops_vptr->last_error(w11_cnames_301);
         if (why[0])         {
             return ct_grammar_ParseSupport_ps_fail(_self, why);
@@ -2096,9 +2097,9 @@ int ct_grammar_ParseSupport_ps_add_trait(struct grammar_ParseSupport *self, cons
     if ((!strncmp(name, "__ct_", 5)))     {
         return ct_grammar_ParseSupport_ps_fail(_self, "identifier '__ct_' is reserved for the compiler");
     }
-    struct symbols_AliasTable * w11_aliases_143 = ct_symbols_sym_aliases(_self->wire.sym)->table;
+    struct symbols_AliasTable * w11_aliases_143 = ct_symbols_Symbols_aliases(_self->wire.sym)->table;
     i = w11_aliases_143->__symbols_traitops_vptr->add_trait(w11_aliases_143, name);
-    struct symbols_CNameTable * w11_cnames_302 = ct_symbols_sym_cnames(_self->wire.sym);
+    struct symbols_CNameTable * w11_cnames_302 = ct_symbols_Symbols_cnames(_self->wire.sym);
     if (i < 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self, w11_cnames_302->__symbols_cnameops_vptr->last_error(w11_cnames_302));
     }
@@ -2109,10 +2110,10 @@ int ct_grammar_ParseSupport_ps_add_trait(struct grammar_ParseSupport *self, cons
 int ct_grammar_ParseSupport_ps_method_trait(struct grammar_ParseSupport *self, const char * stype, const char * method, char * tout, int tcap) {
     struct grammar_ParseSupport *_self = self;
     const char * why;
-    ct_symbols_sym_scope(_self->wire.sym)->errmsg = "";
-    struct symbols_ImportAliasTable * w11_imports_144 = ct_symbols_sym_imports(_self->wire.sym);
+    ct_symbols_Symbols_scope(_self->wire.sym)->errmsg = "";
+    struct symbols_ImportAliasTable * w11_imports_144 = ct_symbols_Symbols_imports(_self->wire.sym);
     if (w11_imports_144->__symbols_methops_vptr->method_trait(w11_imports_144, stype, method, tout, (int)(tcap)) != 0)     {
-        struct symbols_CNameTable * w11_cnames_303 = ct_symbols_sym_cnames(_self->wire.sym);
+        struct symbols_CNameTable * w11_cnames_303 = ct_symbols_Symbols_cnames(_self->wire.sym);
         why = w11_cnames_303->__symbols_cnameops_vptr->last_error(w11_cnames_303);
         if (why[0])         {
             return ct_grammar_ParseSupport_ps_fail(_self, why);
@@ -2125,7 +2126,7 @@ int ct_grammar_ParseSupport_ps_method_trait(struct grammar_ParseSupport *self, c
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:1384 */
 const char * ct_grammar_ParseSupport_ps_method_trait_amb_text(struct grammar_ParseSupport *self, const char * stype, const char * method, const char * first) {
     struct grammar_ParseSupport *_self = self;
-    struct symbols_ImportAliasTable * w11_imports_145 = ct_symbols_sym_imports(_self->wire.sym);
+    struct symbols_ImportAliasTable * w11_imports_145 = ct_symbols_Symbols_imports(_self->wire.sym);
     return w11_imports_145->__symbols_methops_vptr->method_trait_amb_text(w11_imports_145, stype, method, first);
 }
 
@@ -2133,10 +2134,10 @@ const char * ct_grammar_ParseSupport_ps_method_trait_amb_text(struct grammar_Par
 int ct_grammar_ParseSupport_ps_method_trait_amb(struct grammar_ParseSupport *self, const char * stype, const char * method, const char * first, char * other, int ocap) {
     struct grammar_ParseSupport *_self = self;
     const char * why;
-    ct_symbols_sym_scope(_self->wire.sym)->errmsg = "";
-    struct symbols_ImportAliasTable * w11_imports_146 = ct_symbols_sym_imports(_self->wire.sym);
+    ct_symbols_Symbols_scope(_self->wire.sym)->errmsg = "";
+    struct symbols_ImportAliasTable * w11_imports_146 = ct_symbols_Symbols_imports(_self->wire.sym);
     if (w11_imports_146->__symbols_methops_vptr->method_trait_amb(w11_imports_146, stype, method, first, other, (int)(ocap)) != 0)     {
-        struct symbols_CNameTable * w11_cnames_304 = ct_symbols_sym_cnames(_self->wire.sym);
+        struct symbols_CNameTable * w11_cnames_304 = ct_symbols_Symbols_cnames(_self->wire.sym);
         why = w11_cnames_304->__symbols_cnameops_vptr->last_error(w11_cnames_304);
         if (why[0])         {
             return ct_grammar_ParseSupport_ps_fail(_self, why);
@@ -2170,7 +2171,7 @@ int ct_grammar_ParseSupport_ps_amb_warn(struct grammar_ParseSupport *self, struc
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:1417 */
 const char * ct_grammar_ParseSupport_ps_ns_decl_text(struct grammar_ParseSupport *self, const char * name) {
     struct grammar_ParseSupport *_self = self;
-    struct symbols_BareTable * w11_bares_32 = ct_symbols_sym_bares(_self->wire.sym);
+    struct symbols_BareTable * w11_bares_32 = ct_symbols_Symbols_bares(_self->wire.sym);
     const char * q = w11_bares_32->__symbols_nameops_vptr->ns_decl_text(w11_bares_32, name);
     if ((!q))     {
         ct_grammar_ParseSupport_ps_fail(_self, "out of memory");
@@ -2181,8 +2182,8 @@ const char * ct_grammar_ParseSupport_ps_ns_decl_text(struct grammar_ParseSupport
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:1424 */
 int ct_grammar_ParseSupport_ps_ns_decl_name(struct grammar_ParseSupport *self, const char * name, char * out, int cap) {
     struct grammar_ParseSupport *_self = self;
-    struct symbols_BareTable * w11_bares_33 = ct_symbols_sym_bares(_self->wire.sym);
-    struct symbols_CNameTable * w11_cnames_305 = ct_symbols_sym_cnames(_self->wire.sym);
+    struct symbols_BareTable * w11_bares_33 = ct_symbols_Symbols_bares(_self->wire.sym);
+    struct symbols_CNameTable * w11_cnames_305 = ct_symbols_Symbols_cnames(_self->wire.sym);
     if (w11_bares_33->__symbols_nameops_vptr->ns_decl_name(w11_bares_33, name, out, (int)(cap)) != 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self, w11_cnames_305->__symbols_cnameops_vptr->last_error(w11_cnames_305));
     }
@@ -2192,8 +2193,8 @@ int ct_grammar_ParseSupport_ps_ns_decl_name(struct grammar_ParseSupport *self, c
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:1432 */
 int ct_grammar_ParseSupport_ps_resolve_type(struct grammar_ParseSupport *self, const char * name, char * out, int cap) {
     struct grammar_ParseSupport *_self = self;
-    struct symbols_BareTable * w11_bares_34 = ct_symbols_sym_bares(_self->wire.sym);
-    struct symbols_CNameTable * w11_cnames_306 = ct_symbols_sym_cnames(_self->wire.sym);
+    struct symbols_BareTable * w11_bares_34 = ct_symbols_Symbols_bares(_self->wire.sym);
+    struct symbols_CNameTable * w11_cnames_306 = ct_symbols_Symbols_cnames(_self->wire.sym);
     if (w11_bares_34->__symbols_nameops_vptr->resolve_type(w11_bares_34, name, out, (int)(cap)) != 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self, w11_cnames_306->__symbols_cnameops_vptr->last_error(w11_cnames_306));
     }
@@ -2236,7 +2237,7 @@ int ct_grammar_ParseSupport_ps_adopt_use(struct grammar_ParseSupport *self, cons
     if (((!_self->wire.sym) || (!trait[0])))     {
         return 0;
     }
-    struct symbols_AdtTable * w11_adt_147 = ct_symbols_sym_adt(_self->wire.sym);
+    struct symbols_AdtTable * w11_adt_147 = ct_symbols_Symbols_adt(_self->wire.sym);
     si = w11_adt_147->__symbols_structops_vptr->find_struct(w11_adt_147, name);
     if (si < 0)     {
         return 0;

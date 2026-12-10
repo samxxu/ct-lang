@@ -140,19 +140,19 @@ pub int expr_is_builtin_Box_type(struct Symbols *sym, const char *type)
     if (!type || !type[0]) return 0;
     base = type;
     if (strncmp(base, "struct ", 7) == 0) base += 7;
-    inst = symbols::sym_adt(sym)->regs->inst.ct_inst_find(base);
+    inst = sym->adt()->regs->inst.ct_inst_find(base);
     if (inst < 0) return 0;
-    ins = symbols::sym_adt(sym)->regs->inst.ct_insts(&tn);
+    ins = sym->adt()->regs->inst.ct_insts(&tn);
     if (!ins) return 0;
     ti = ins[inst].tmpl_row;
-    tps = symbols::sym_adt(sym)->regs->tmpl.ct_tmpls(&tn);
+    tps = sym->adt()->regs->tmpl.ct_tmpls(&tn);
     if (ti < 0 || !tps) return 0;
     /* SH-125 F2: the template row's provenance is `builtin_tmpl_hi` (rows below
        it were created while the layer was parsed), so a relocated layer keeps
        its identity without a `lib/core/Box.h.ct` spelling. The name check keeps
        the predicate about `Box` itself: other layer templates are built-in too
        but are not this handle. */
-    return ti < symbols::sym_adt(sym)->builtin_tmpl_hi
+    return ti < sym->adt()->builtin_tmpl_hi
         && tps[ti].name != 0 && strcmp(tps[ti].name, "Box") == 0;
 }
 

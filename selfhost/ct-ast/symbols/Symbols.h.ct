@@ -24,19 +24,6 @@ import source::Intern;
 import source::Sh;
 import source::Pos;
 
-/* F11 / SEC-08: FNV-1a over a name, shared by the `tindex` and `sindex`
-   bucket tables. */
-static unsigned type_index_hash(const char *s)
-{
-    unsigned h;
-    h = 2166136261u;
-    while (s && *s) {
-        h ^= (unsigned char)*s++;
-        h *= 16777619u;
-    }
-    return h;
-}
-
 /* TEST-9 / S1a-0 C4: the counting caps start at the initial value and grow on
    demand. The generated fixtures assert growth past the old value
    (`check-ast.sh` capacity section, `test/ast/cap_*.sh`); only the formal
@@ -70,12 +57,55 @@ static unsigned type_index_hash(const char *s)
 
 namespace symbols;
 
+/* F11 / SEC-08: FNV-1a over a name, shared by the `tindex` and `sindex`
+   bucket tables.  REF-3c O7.6: the six private row helpers live on this
+   0-field, static-only companion (B5; not part of the public face). */
+pub struct ct_SymRows {
+}
+
+impl ct_SymRows {
+    pub static unsigned type_index_hash(const char *s)
+    {
+        unsigned h;
+        h = 2166136261u;
+        while (s && *s) {
+            h ^= (unsigned char)*s++;
+            h *= 16777619u;
+        }
+        return h;
+    }
+
+    /* SH-126 B3 S10: one row-block grower for the type role. The five tables
+       (`types` / `bares` / `aliases` / `taliases` / `gtaliases`) differ only in
+       row type and initial cap; this is the same geometric grow to `CAP_LIMIT`,
+       zero-fills the new rows, and leaves the caller its one OOM message. Same
+       shape as `TModule`'s `tir_reserve`. */
+    pub static int rows_ensure(void **rows, int *cap, int need, int size, int initial)
+    {
+        int next;
+        void *grown;
+
+        if (need <= *cap) return 0;
+        next = *cap > 0 ? *cap : initial;
+        while (next < need && next < CAP_LIMIT) next *= 2;
+        if (next > CAP_LIMIT) next = CAP_LIMIT;
+        if (need > next) return -1;
+        grown = realloc(*rows, (size_t)next * (size_t)size);
+        if (!grown) return -1;
+        memset((char *)grown + (size_t)(*cap) * (size_t)size, 0,
+               (size_t)(next - *cap) * (size_t)size);
+        *rows = grown;
+        *cap = next;
+        return 0;
+    }
+}
+
+
 /* D-045: the six per-type row blocks are raw arrays.  The generic `Vec`
    instances they used to instantiate were published into this unit's header
    (66 functions) even though every table is private storage, so the vectors
    are replaced by the typed blocks below; the helpers keep the old
    at/len/push/clear semantics. */
-static int sym_rows_ensure(void **rows, int *cap, int need, int size, int initial);
 /* A compile-time synonym for a type spelling. It never reaches the generated C;
    `target` is the canonical spelling the type parser would have emitted for the
    alias. `forward` marks a declaration found by the pre-scan but not parsed yet;
@@ -139,8 +169,6 @@ struct FnParamSet {
     int nrows;
     int cap;
 }
-static struct FnParam *fnparam_rows_at(struct FnParamSet *t, int i);
-static int fnparam_rows_push(struct FnParamSet *t, struct FnParam v);
 
 pub struct Fn {
     /* S1a-0 C2n-1: the row's spellings are interned texts owned by
@@ -193,8 +221,6 @@ struct FnTable {
     int nrows;
     int cap;
 }
-static struct Fn *fn_rows_at(struct FnTable *t, int i);
-static int fn_rows_push(struct FnTable *t, struct Fn v);
 
 pub struct Var {
     const char *name;
@@ -286,8 +312,6 @@ struct VarTable {
     int nrows;
     int cap;
 }
-static struct Var *var_rows_at(struct VarTable *t, int i);
-static int var_rows_push(struct VarTable *t, struct Var v);
 
 /* S8b R6: the scope stack. A row remembers `nvar` at `push_scope`, so
    `pop_scope` restores the outer variable count. It is an opaque pointer for
@@ -298,8 +322,6 @@ struct ScopeStack {
     int nrows;
     int cap;
 }
-static int *scope_rows_at(struct ScopeStack *t, int i);
-static int scope_rows_push(struct ScopeStack *t, int v);
 
 /* One non-escaping closure literal. The parser fills this table; the emitter
    reads it in S3. Parameter and capture lists are copied by value because the
@@ -361,8 +383,6 @@ struct MethParamSet {
     int nrows;
     int cap;
 }
-static struct MethParam *methparam_rows_at(struct MethParamSet *t, int i);
-static int methparam_rows_push(struct MethParamSet *t, struct MethParam v);
 
 /* D-054 W11 B6: the MethodSig row readers used to be `pub` inherent methods,
    which the emitter publishes as header functions.  As a `pub` trait they are
@@ -417,7 +437,7 @@ impl MethodSigOps for MethodSig {
     {
         struct MethParam *p;
         if (!self->pset || k < 0) return "";
-        p = methparam_rows_at(self->pset, k);
+        p = (!self->pset || k < 0 || k >= self->pset->nrows) ? (struct MethParam *)0 : &self->pset->rows[k];
         return p ? p->type : "";
     }
 
@@ -425,7 +445,7 @@ impl MethodSigOps for MethodSig {
     {
         struct MethParam *p;
         if (!self->pset || k < 0) return 0;
-        p = methparam_rows_at(self->pset, k);
+        p = (!self->pset || k < 0 || k >= self->pset->nrows) ? (struct MethParam *)0 : &self->pset->rows[k];
         return p ? (int)(unsigned char)p->ann : 0;
     }
 
@@ -446,7 +466,7 @@ impl MethodSigOps for MethodSig {
     {
         struct MethParam *p;
         if (!self->pset || k < 0) return;
-        p = methparam_rows_at(self->pset, k);
+        p = (!self->pset || k < 0 || k >= self->pset->nrows) ? (struct MethParam *)0 : &self->pset->rows[k];
         if (!p) return;
         p->type = type;
         p->ann = (char)ann;
@@ -521,8 +541,6 @@ struct FieldSet {
     int nrows;
     int cap;
 }
-static struct Field *field_rows_at(struct FieldSet *t, int i);
-static int field_rows_push(struct FieldSet *t, struct Field v);
 
 pub struct StructDef {
     const char *name;
@@ -573,7 +591,7 @@ impl FieldRowOps for StructDef {
     struct Field *field_at(int i)
     {
         if (!self->fset || i < 0) return (struct Field *)0;
-        return field_rows_at(self->fset, i);
+        return (!self->fset || i < 0 || i >= self->fset->nrows) ? (struct Field *)0 : &self->fset->rows[i];
     }
 }
 
@@ -587,116 +605,6 @@ struct StructTable {
     struct StructDef *rows;
     int nrows;
     int cap;
-}
-static struct StructDef *struct_rows_at(struct StructTable *t, int i);
-static int struct_rows_push(struct StructTable *t, struct StructDef v);
-
-/* D-045: the typed row blocks, one `at` and one zeroing `push` per record.
-   `sym_rows_ensure` grows geometrically and zero-fills the new tail, so push
-   only assigns the one row the caller handed in. */
-static struct FnParam *fnparam_rows_at(struct FnParamSet *t, int i)
-{
-    if (!t || i < 0 || i >= t->nrows) return (struct FnParam *)0;
-    return &t->rows[i];
-}
-
-static int fnparam_rows_push(struct FnParamSet *t, struct FnParam v)
-{
-    if (!t) return 0;
-    if (sym_rows_ensure((void **)&t->rows, &t->cap, t->nrows + 1,
-                        (int)sizeof(*t->rows), 8) != 0) return 0;
-    t->rows[t->nrows++] = v;
-    return 1;
-}
-
-static struct Fn *fn_rows_at(struct FnTable *t, int i)
-{
-    if (!t || i < 0 || i >= t->nrows) return (struct Fn *)0;
-    return &t->rows[i];
-}
-
-static int fn_rows_push(struct FnTable *t, struct Fn v)
-{
-    if (!t) return 0;
-    if (sym_rows_ensure((void **)&t->rows, &t->cap, t->nrows + 1,
-                        (int)sizeof(*t->rows), 8) != 0) return 0;
-    t->rows[t->nrows++] = v;
-    return 1;
-}
-
-static struct Var *var_rows_at(struct VarTable *t, int i)
-{
-    if (!t || i < 0 || i >= t->nrows) return (struct Var *)0;
-    return &t->rows[i];
-}
-
-static int var_rows_push(struct VarTable *t, struct Var v)
-{
-    if (!t) return 0;
-    if (sym_rows_ensure((void **)&t->rows, &t->cap, t->nrows + 1,
-                        (int)sizeof(*t->rows), 8) != 0) return 0;
-    t->rows[t->nrows++] = v;
-    return 1;
-}
-
-static int *scope_rows_at(struct ScopeStack *t, int i)
-{
-    if (!t || i < 0 || i >= t->nrows) return (int *)0;
-    return &t->rows[i];
-}
-
-static int scope_rows_push(struct ScopeStack *t, int v)
-{
-    if (!t) return 0;
-    if (sym_rows_ensure((void **)&t->rows, &t->cap, t->nrows + 1,
-                        (int)sizeof(*t->rows), 8) != 0) return 0;
-    t->rows[t->nrows++] = v;
-    return 1;
-}
-
-static struct MethParam *methparam_rows_at(struct MethParamSet *t, int i)
-{
-    if (!t || i < 0 || i >= t->nrows) return (struct MethParam *)0;
-    return &t->rows[i];
-}
-
-static int methparam_rows_push(struct MethParamSet *t, struct MethParam v)
-{
-    if (!t) return 0;
-    if (sym_rows_ensure((void **)&t->rows, &t->cap, t->nrows + 1,
-                        (int)sizeof(*t->rows), 8) != 0) return 0;
-    t->rows[t->nrows++] = v;
-    return 1;
-}
-
-static struct Field *field_rows_at(struct FieldSet *t, int i)
-{
-    if (!t || i < 0 || i >= t->nrows) return (struct Field *)0;
-    return &t->rows[i];
-}
-
-static int field_rows_push(struct FieldSet *t, struct Field v)
-{
-    if (!t) return 0;
-    if (sym_rows_ensure((void **)&t->rows, &t->cap, t->nrows + 1,
-                        (int)sizeof(*t->rows), 8) != 0) return 0;
-    t->rows[t->nrows++] = v;
-    return 1;
-}
-
-static struct StructDef *struct_rows_at(struct StructTable *t, int i)
-{
-    if (!t || i < 0 || i >= t->nrows) return (struct StructDef *)0;
-    return &t->rows[i];
-}
-
-static int struct_rows_push(struct StructTable *t, struct StructDef v)
-{
-    if (!t) return 0;
-    if (sym_rows_ensure((void **)&t->rows, &t->cap, t->nrows + 1,
-                        (int)sizeof(*t->rows), 8) != 0) return 0;
-    t->rows[t->nrows++] = v;
-    return 1;
 }
 
 /* R4-1b: forward declaration so every record's `struct Symbols *owner`
@@ -1089,7 +997,7 @@ impl FieldRowOps for StructTmpl {
     struct Field *field_at(int i)
     {
         if (!self->fset || i < 0) return (struct Field *)0;
-        return field_rows_at(self->fset, i);
+        return (!self->fset || i < 0 || i >= self->fset->nrows) ? (struct Field *)0 : &self->fset->rows[i];
     }
 }
 
@@ -1435,7 +1343,7 @@ pub struct AliasTable {
 
 /* D-054 W11 B4: the alias-export session. `TypeAliasOps` moves off the
    `Symbols` host to this owner-pointer record, so the host keeps zero
-   methods; `sym_aliases(sym)` publishes both the alias table (`->table`,
+   methods; `sym->aliases()` publishes both the alias table (`->table`,
    `TraitOps`) and the nine type-alias operations. */
 pub struct AliasExport {
     struct Symbols *owner;
@@ -1484,8 +1392,8 @@ pub struct AdtTable {
     int  builtin_tmpl_hi;
     /* D-054 W10: non-owning handle to the host's registry block. A field, not
        a trait method: the language forbids a method call on a temporary
-       (`sym_adt(sym)->regs()`), and every consumer reaches it through
-       `sym_adt(sym)`. The host owns the block. */
+       (`sym->adt()->regs()`), and every consumer reaches it through
+       `sym->adt()`. The host owns the block. */
     struct Registries *regs;
 } use StructOps;
 
@@ -1530,7 +1438,7 @@ pub struct CNameTable {
    `Registries` block; the four records below own their row tables and caps, so
    two hosts never share a template/instance/impl/ADT row. `AdtTable.regs` is
    the non-owning handle consumers read (a field, not a method: Ct forbids a
-   method call on the temporary `sym_adt(sym)`). */
+   method call on the temporary `sym->adt()`). */
 pub struct TmplReg {
     struct Symbols *owner;
     struct StructTmpl *rows;
@@ -1590,8 +1498,12 @@ static struct AdtReg g_adt_reg_template;
 
 
 impl Symbols {
-    /* REF-3b T4: the real constructor is the type's static factory; the
-       free `symbols_new` below stays as the D-045 facade wrapper. */
+    /* REF-3c O7.6 (D-045/D-064): the ten public methods are the nine table
+       accessors plus the factory.  The accessors keep the exact
+       `return &self-><table>` body the old `sym_*` free functions had; the
+       1,058 `sym_*(s)->...` call sites keep their chain shape and only
+       re-spell the accessor (`s->scope()->...`), which LANG-61 permits for a
+       pointer-valued temporary receiver. */
     pub static struct Symbols *new()
 {
     struct Symbols *p = (struct Symbols *)calloc(1, sizeof(*p));
@@ -1627,11 +1539,16 @@ impl Symbols {
     }
     return p;
 }
-}
 
-pub struct Symbols *symbols_new(void)
-{
-    return Symbols::new();
+    pub struct Scope *scope() { return &self->scope; }
+    pub struct ParseCtx *ctx() { return &self->ctx; }
+    pub struct TypeTable *types() { return &self->types; }
+    pub struct BareTable *bares() { return &self->bares; }
+    pub struct AliasExport *aliases() { return &self->alias_export; }
+    pub struct ImportAliasTable *imports() { return &self->imports; }
+    pub struct AdtTable *adt() { return &self->adt; }
+    pub struct FnRegistry *fns() { return &self->fns; }
+    pub struct CNameTable *cnames() { return &self->cnames; }
 }
 
 
@@ -1641,7 +1558,7 @@ impl FnRegistry {
     struct Fn *r;
     r = self->fn_at(fi);
     if (!r || !r->pset) return (struct FnParam *)0;
-    return fnparam_rows_at(r->pset, k);
+    return (!r->pset || k < 0 || k >= r->pset->nrows) ? (struct FnParam *)0 : &r->pset->rows[k];
 }
 }
 
@@ -1670,18 +1587,6 @@ impl AdtTable {
 
 
 
-/* R4-1: the table entries. A consumer takes one table pointer and reads its
-   row records; the singleton's storage layout stays in this unit, so the
-   generated header carries the records but never `struct Symbols`. */
-pub struct Scope *sym_scope(struct Symbols *self) { return &self->scope; }
-pub struct ParseCtx *sym_ctx(struct Symbols *self) { return &self->ctx; }
-pub struct TypeTable *sym_types(struct Symbols *self) { return &self->types; }
-pub struct BareTable *sym_bares(struct Symbols *self) { return &self->bares; }
-pub struct AliasExport *sym_aliases(struct Symbols *self) { return &self->alias_export; }
-pub struct ImportAliasTable *sym_imports(struct Symbols *self) { return &self->imports; }
-pub struct AdtTable *sym_adt(struct Symbols *self) { return &self->adt; }
-pub struct FnRegistry *sym_fns(struct Symbols *self) { return &self->fns; }
-pub struct CNameTable *sym_cnames(struct Symbols *self) { return &self->cnames; }
 
 
 
@@ -1690,29 +1595,6 @@ pub struct CNameTable *sym_cnames(struct Symbols *self) { return &self->cnames; 
 
 
 
-/* SH-126 B3 S10: one row-block grower for the type role. The five tables
-   (`types` / `bares` / `aliases` / `taliases` / `gtaliases`) differ only in
-   row type and initial cap; this is the same geometric grow to `CAP_LIMIT`,
-   zero-fills the new rows, and leaves the caller its one OOM message. Same
-   shape as `TModule`'s `tir_reserve`. */
-static int sym_rows_ensure(void **rows, int *cap, int need, int size, int initial)
-{
-    int next;
-    void *grown;
-
-    if (need <= *cap) return 0;
-    next = *cap > 0 ? *cap : initial;
-    while (next < need && next < CAP_LIMIT) next *= 2;
-    if (next > CAP_LIMIT) next = CAP_LIMIT;
-    if (need > next) return -1;
-    grown = realloc(*rows, (size_t)next * (size_t)size);
-    if (!grown) return -1;
-    memset((char *)grown + (size_t)(*cap) * (size_t)size, 0,
-           (size_t)(next - *cap) * (size_t)size);
-    *rows = grown;
-    *cap = next;
-    return 0;
-}
 
 
 /* SH-126 B3 S10: the three parameter-column readers (`fn_ptype` / `fn_pdim` /
@@ -1813,7 +1695,8 @@ impl ScopeCoreOps for Scope {
         }
         while (self->owner->scope.vtab->nrows < need) {
             memset(&z, 0, sizeof(z));
-            if (var_rows_push(self->owner->scope.vtab, z) == 0) return self->owner->cnames.fail("out of memory");
+            if (!self->owner->scope.vtab || ct_SymRows::rows_ensure((void **)&self->owner->scope.vtab->rows, &self->owner->scope.vtab->cap, self->owner->scope.vtab->nrows + 1, (int)sizeof(*self->owner->scope.vtab->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
+            self->owner->scope.vtab->rows[self->owner->scope.vtab->nrows++] = z;
         }
         return 0;
     }
@@ -1826,7 +1709,8 @@ impl ScopeCoreOps for Scope {
             if (!self->owner->scope.sstack) return self->owner->cnames.fail("out of memory");
         }
         while (self->owner->scope.sstack->nrows < need) {
-            if (scope_rows_push(self->owner->scope.sstack, 0) == 0) return self->owner->cnames.fail("out of memory");
+            if (!self->owner->scope.sstack || ct_SymRows::rows_ensure((void **)&self->owner->scope.sstack->rows, &self->owner->scope.sstack->cap, self->owner->scope.sstack->nrows + 1, (int)sizeof(*self->owner->scope.sstack->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
+            self->owner->scope.sstack->rows[self->owner->scope.sstack->nrows++] = 0;
         }
         return 0;
     }
@@ -1868,7 +1752,7 @@ impl ScopeCoreOps for Scope {
     struct Var *var_at(int i)
     {
         if (!self->owner->scope.vtab || i < 0) return (struct Var *)0;
-        return var_rows_at(self->owner->scope.vtab, i);
+        return (!self->owner->scope.vtab || i < 0 || i >= self->owner->scope.vtab->nrows) ? (struct Var *)0 : &self->owner->scope.vtab->rows[i];
     }
     /* S8b R6: the scope-stack reader. 0 for a slot with no row, the value the
        zeroed block answered before the table became a `Vec`. */
@@ -1876,7 +1760,7 @@ impl ScopeCoreOps for Scope {
     {
         int *p;
         if (!self->owner->scope.sstack || i < 0) return 0;
-        p = scope_rows_at(self->owner->scope.sstack, i);
+        p = (!self->owner->scope.sstack || i < 0 || i >= self->owner->scope.sstack->nrows) ? (int *)0 : &self->owner->scope.sstack->rows[i];
         return p ? *p : 0;
     }
     int closure_new(const char *owner)
@@ -2125,7 +2009,7 @@ impl TypeOps for TypeTable {
             return -1;
         }
         mask = (unsigned)self->owner->types.tindexcap - 1;
-        h = type_index_hash(name) & mask;
+        h = ct_SymRows::type_index_hash(name) & mask;
         for (k = 0; k < (unsigned)self->owner->types.tindexcap; k++) {
             int e = self->owner->types.tindex[(h + k) & mask];
             if (e == 0) return -1;
@@ -2157,7 +2041,7 @@ impl TypeOps for TypeTable {
         n = self->owner->types.types[ti].name;
         if (!n) return;
         mask = (unsigned)self->owner->types.tindexcap - 1;
-        h = type_index_hash(n) & mask;
+        h = ct_SymRows::type_index_hash(n) & mask;
         for (k = 0; k < (unsigned)self->owner->types.tindexcap; k++) {
             if (self->owner->types.tindex[(h + k) & mask] == 0) {
                 self->owner->types.tindex[(h + k) & mask] = ti + 1;
@@ -2242,7 +2126,7 @@ impl TypeOps for TypeTable {
        a row block either grows or stays put. */
     int ensure_type_capacity(int need)
     {
-        if (sym_rows_ensure((void **)&self->owner->types.types, &self->owner->types.typecap, need,
+        if (ct_SymRows::rows_ensure((void **)&self->owner->types.types, &self->owner->types.typecap, need,
                             (int)sizeof(*self->owner->types.types), MAX_TYPES) != 0)
             return self->owner->cnames.fail("out of memory");
         return 0;
@@ -2298,7 +2182,7 @@ impl NameOps for BareTable {
        128-row size to the formal ceiling (S1a-0 C2o). */
     int ensure_bare_capacity(int need)
     {
-        if (sym_rows_ensure((void **)&self->owner->bares.bares, &self->owner->bares.tbcap, need,
+        if (ct_SymRows::rows_ensure((void **)&self->owner->bares.bares, &self->owner->bares.tbcap, need,
                             (int)sizeof(*self->owner->bares.bares), MAX_EXPORTED_TYPES) != 0)
             return self->owner->cnames.fail("out of memory");
         return 0;
@@ -2453,21 +2337,21 @@ impl NameOps for BareTable {
        CAP_LIMIT, and fail with the OOM message past that. */
     int ensure_alias_capacity(int need)
     {
-        if (sym_rows_ensure((void **)&self->owner->imports.aliases, &self->owner->imports.aliascap, need,
+        if (ct_SymRows::rows_ensure((void **)&self->owner->imports.aliases, &self->owner->imports.aliascap, need,
                             (int)sizeof(*self->owner->imports.aliases), MAX_IMPORT_ALIASES) != 0)
             return self->owner->cnames.fail("out of memory");
         return 0;
     }
     int ensure_type_alias_capacity(int need)
     {
-        if (sym_rows_ensure((void **)&self->owner->aliases.taliases, &self->owner->aliases.taliascap, need,
+        if (ct_SymRows::rows_ensure((void **)&self->owner->aliases.taliases, &self->owner->aliases.taliascap, need,
                             (int)sizeof(*self->owner->aliases.taliases), MAX_TYPE_ALIASES) != 0)
             return self->owner->cnames.fail("out of memory");
         return 0;
     }
     int ensure_global_type_alias_capacity(int need)
     {
-        if (sym_rows_ensure((void **)&self->owner->aliases.gtaliases, &self->owner->aliases.gtaliascap, need,
+        if (ct_SymRows::rows_ensure((void **)&self->owner->aliases.gtaliases, &self->owner->aliases.gtaliascap, need,
                             (int)sizeof(*self->owner->aliases.gtaliases), MAX_GLOBAL_TYPE_ALIASES) != 0)
             return self->owner->cnames.fail("out of memory");
         return 0;
@@ -2578,7 +2462,8 @@ impl TraitOps for AliasTable {
         }
         while (set->nrows < need) {
             memset(&p, 0, sizeof(p));
-            if (methparam_rows_push(set, p) == 0) return self->owner->cnames.fail("out of memory");
+            if (!set || ct_SymRows::rows_ensure((void **)&set->rows, &set->cap, set->nrows + 1, (int)sizeof(*set->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
+            set->rows[set->nrows++] = p;
         }
         return 0;
     }
@@ -2599,7 +2484,8 @@ impl TraitOps for AliasTable {
         }
         while (t[ti].fset->nrows < need) {
             memset(&z, 0, sizeof(z));
-            if (field_rows_push(t[ti].fset, z) == 0) return self->owner->cnames.fail("out of memory");
+            if (!t[ti].fset || ct_SymRows::rows_ensure((void **)&t[ti].fset->rows, &t[ti].fset->cap, t[ti].fset->nrows + 1, (int)sizeof(*t[ti].fset->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
+            t[ti].fset->rows[t[ti].fset->nrows++] = z;
         }
         return 0;
     }
@@ -3009,7 +2895,7 @@ impl StructOps for AdtTable {
             return -1;
         }
         mask = (unsigned)self->owner->adt.sindexcap - 1;
-        h = type_index_hash(name) & mask;
+        h = ct_SymRows::type_index_hash(name) & mask;
         for (k = 0; k < (unsigned)self->owner->adt.sindexcap; k++) {
             int e = self->owner->adt.sindex[(h + k) & mask];
             if (e == 0) return -1;
@@ -3042,7 +2928,7 @@ impl StructOps for AdtTable {
         n = self->struct_at(si)->name;
         if (!n) return;
         mask = (unsigned)self->owner->adt.sindexcap - 1;
-        h = type_index_hash(n) & mask;
+        h = ct_SymRows::type_index_hash(n) & mask;
         for (k = 0; k < (unsigned)self->owner->adt.sindexcap; k++) {
             if (self->owner->adt.sindex[(h + k) & mask] == 0) {
                 self->owner->adt.sindex[(h + k) & mask] = si + 1;
@@ -3098,7 +2984,7 @@ impl StructOps for AdtTable {
     struct StructDef *struct_at(int i)
     {
         if (!self->owner->adt.stab || i < 0) return (struct StructDef *)0;
-        return struct_rows_at(self->owner->adt.stab, i);
+        return (!self->owner->adt.stab || i < 0 || i >= self->owner->adt.stab->nrows) ? (struct StructDef *)0 : &self->owner->adt.stab->rows[i];
     }
     /* S8b R7: the field row of struct `si`, the reader for a call site that
        has an index but no `StructDef *` local. 0 for an index with no row. */
@@ -3108,7 +2994,7 @@ impl StructOps for AdtTable {
         if (si < 0 || si >= self->owner->adt.nstructs) return (struct Field *)0;
         r = self->struct_at(si);
         if (!r || !r->fset) return (struct Field *)0;
-        return field_rows_at(r->fset, fi);
+        return (!r->fset || fi < 0 || fi >= r->fset->nrows) ? (struct Field *)0 : &r->fset->rows[fi];
     }
     /* S8b R7: the per-unit struct table is one `Vec` row block behind `stab`,
        holding plain declaration rows and instance rows in insertion order. A
@@ -3127,7 +3013,8 @@ impl StructOps for AdtTable {
         }
         while (self->owner->adt.stab->nrows < need) {
             z = g_structdef_template;
-            if (struct_rows_push(self->owner->adt.stab, z) == 0) return self->owner->cnames.fail("out of memory");
+            if (!self->owner->adt.stab || ct_SymRows::rows_ensure((void **)&self->owner->adt.stab->rows, &self->owner->adt.stab->cap, self->owner->adt.stab->nrows + 1, (int)sizeof(*self->owner->adt.stab->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
+            self->owner->adt.stab->rows[self->owner->adt.stab->nrows++] = z;
         }
         return 0;
     }
@@ -3149,7 +3036,8 @@ impl StructOps for AdtTable {
         }
         while (r->fset->nrows < need) {
             memset(&z, 0, sizeof(z));
-            if (field_rows_push(r->fset, z) == 0) return self->owner->cnames.fail("out of memory");
+            if (!r->fset || ct_SymRows::rows_ensure((void **)&r->fset->rows, &r->fset->cap, r->fset->nrows + 1, (int)sizeof(*r->fset->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
+            r->fset->rows[r->fset->nrows++] = z;
         }
         return 0;
     }
@@ -3292,7 +3180,8 @@ impl FnOps for FnRegistry {
             memset(&z, 0, sizeof(z));
             z.body = -1;            /* Phase 26: no definition node yet */
             z.attr = -1;            /* no GNU attribute yet */
-            if (fn_rows_push(self->owner->fns.ftab, z) == 0) return -1;
+            if (!self->owner->fns.ftab || ct_SymRows::rows_ensure((void **)&self->owner->fns.ftab->rows, &self->owner->fns.ftab->cap, self->owner->fns.ftab->nrows + 1, (int)sizeof(*self->owner->fns.ftab->rows), 8) != 0) return -1;
+            self->owner->fns.ftab->rows[self->owner->fns.ftab->nrows++] = z;
         }
         return 0;
     }
@@ -3300,7 +3189,7 @@ impl FnOps for FnRegistry {
     struct Fn *fn_at(int i)
     {
         if (!self->owner->fns.ftab || i < 0) return (struct Fn *)0;
-        return fn_rows_at(self->owner->fns.ftab, i);
+        return (!self->owner->fns.ftab || i < 0 || i >= self->owner->fns.ftab->nrows) ? (struct Fn *)0 : &self->owner->fns.ftab->rows[i];
     }
     /* S8b R5: the three parameter columns. Each answers the zero value the
        old parallel rows answered for a missing position ("" / 0). */
@@ -3331,7 +3220,7 @@ impl FnOps for FnRegistry {
         if (self->ensure_fn_param_capacity(fi, k + 1) != 0) return -1;
         r = self->fn_at(fi);
         if (!r || !r->pset) return self->owner->cnames.fail("function table out of range");
-        p = fnparam_rows_at(r->pset, k);
+        p = (!r->pset || k < 0 || k >= r->pset->nrows) ? (struct FnParam *)0 : &r->pset->rows[k];
         if (!p) return self->owner->cnames.fail("function table out of range");
         p->type = type;
         p->dim = dim;
@@ -3376,7 +3265,8 @@ impl FnOps for FnRegistry {
         }
         while (r->pset->nrows < need) {
             memset(&p, 0, sizeof(p));
-            if (fnparam_rows_push(r->pset, p) == 0) return self->owner->cnames.fail("out of memory");
+            if (!r->pset || ct_SymRows::rows_ensure((void **)&r->pset->rows, &r->pset->cap, r->pset->nrows + 1, (int)sizeof(*r->pset->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
+            r->pset->rows[r->pset->nrows++] = p;
         }
         return 0;
     }
@@ -3449,7 +3339,7 @@ impl CNameOps for CNameTable {
         n = self->owner->cnames.cnames[ci].cname;
         if (!n) return;
         mask = (unsigned)self->owner->cnames.cindexcap - 1;
-        h = type_index_hash(n) & mask;
+        h = ct_SymRows::type_index_hash(n) & mask;
         for (k = 0; k < (unsigned)self->owner->cnames.cindexcap; k++) {
             if (self->owner->cnames.cindex[(h + k) & mask] == 0) {
                 self->owner->cnames.cindex[(h + k) & mask] = ci + 1;
@@ -3490,7 +3380,7 @@ impl CNameOps for CNameTable {
             if (self->cname_reindex() != 0) return self->fail("out of memory");
         }
         mask = (unsigned)self->owner->cnames.cindexcap - 1;
-        h = type_index_hash(cname) & mask;
+        h = ct_SymRows::type_index_hash(cname) & mask;
         for (k = 0; k < (unsigned)self->owner->cnames.cindexcap; k++) {
             int e = self->owner->cnames.cindex[(h + k) & mask];
             if (e == 0) break;
@@ -3884,47 +3774,44 @@ impl TypeAliasOps for AliasExport {
 
 
 
-static void sym_free_char_rows(char **rows, int cap)
-{
-    int i;
-    if (!rows) return;
-    for (i = 0; i < cap; i++) free(rows[i]);
-    free(rows);
+impl ct_SymRows {
+    pub static void free_char_rows(char **rows, int cap)
+    {
+        int i;
+
+        if (!rows) return;
+        for (i = 0; i < cap; i++) free(rows[i]);
+        free(rows);
+    }
+
+    pub static void free_pset(struct FnParamSet *ps)
+    {
+        if (!ps) return;
+        free(ps->rows);
+        free(ps);
+    }
+
+    pub static void free_fieldset(struct FieldSet *fs)
+    {
+        if (!fs) return;
+        free(fs->rows);
+        free(fs);
+    }
 }
 
-static void sym_free_pset(struct FnParamSet *ps)
-{
-    if (!ps) return;
-    free(ps->rows);
-    free(ps);
+impl ct_SymRows {
+    pub static int impl_tparam(struct StructImpl *t, const char *pat)
+    {
+        int i;
+        for (i = 0; i < t->ntparams; i++)
+            if (t->tparam[i] && strcmp(pat, t->tparam[i]) == 0) return i;
+        return -1;
+    }
 }
 
-static void sym_free_fieldset(struct FieldSet *fs)
-{
-    if (!fs) return;
-    free(fs->rows);
-    free(fs);
-}
-
-
-
-/* D-054 W10: the real host constructor. Each call returns an independent
-   `struct Symbols` and its own `Registries`; the old `symbols_get` singleton
-   slot is gone. `sym_host_free` is the matching release and stays unit-local
-   so the ten-facade header does not grow an eleventh entry. */
-
-
-
-
-/* ---- Phase 29: generic struct templates and instances, build-wide ----
-
-   D-054 W10: the four build-wide registries are host-owned records (one
-   `Registries` block per `symbols_new` host), not file-level globals. Each
-   record owns its row table and capacity; the growth helpers are private
-   methods on each record (REF-3b T1) so the trait method surface stays
-   ten-or-fewer. */
-
-
+/* S1a-0 C3: `vals`/`set` are indexed by type-parameter position, so the walk
+   is no longer fixed at two slots. A nested pattern gets its own row block, so
+   a recursive `impl_match` never invalidates the parent's arguments. */
 
 
 impl TmplOps for TmplReg {
@@ -4257,24 +4144,6 @@ impl InstOps for InstReg {
     }
 }
 
-/* Phase 33 S5: patterns nest (`Box<T>`, `Pair<int, Box<T>>`). The matcher walks
-   the pattern spelling and the instance's argument spellings together; a
-   parameter binds the *C spelling* of whatever it matched, however deep, which
-   is what a method body's `T` has to become. */
-
-static int impl_tparam(struct StructImpl *t, const char *pat)
-{
-    int i;
-    for (i = 0; i < t->ntparams; i++)
-        if (t->tparam[i] && strcmp(pat, t->tparam[i]) == 0) return i;
-    return -1;
-}
-
-/* S1a-0 C3: `vals`/`set` are indexed by type-parameter position, so the walk
-   is no longer fixed at two slots. A nested pattern gets its own row block, so
-   a recursive `impl_match` never invalidates the parent's arguments. */
-
-
 impl ImplOps for ImplReg {
     /* The recursive pattern walk; trait-hosted so the prototype carries
        the recursive call (an inherent method cannot recurse in Ct). */
@@ -4287,7 +4156,7 @@ impl ImplOps for ImplReg {
     struct StructImpl *t = self->owner->registries.impl.ct_impls(&n);
 
     if (!t || ii < 0 || ii >= n || depth > 8) return 0;
-    pi = impl_tparam(&t[ii], pat);
+    pi = ct_SymRows::impl_tparam(&t[ii], pat);
     if (pi >= 0) {
         if (set[pi]) return strcmp(vals[pi], cspell) == 0;
         set[pi] = 1;
@@ -4452,7 +4321,7 @@ impl ImplOps for ImplReg {
     done:
         /* SH-140: both temporaries belong to this call, including the rows
            `ct_rows_reserve` already allocated when it stops short of `nt`. */
-        sym_free_char_rows(vals, vcap);
+        ct_SymRows::free_char_rows(vals, vcap);
         free(set);
         return rc;
     }
@@ -4496,7 +4365,7 @@ impl ImplOps for ImplReg {
     done:
         /* SH-140: same ownership as `ct_impl_matches`; `names`/`values` are
            the caller's rows and stay untouched. */
-        sym_free_char_rows(vals, vcap);
+        ct_SymRows::free_char_rows(vals, vcap);
         free(set);
         return rc;
     }

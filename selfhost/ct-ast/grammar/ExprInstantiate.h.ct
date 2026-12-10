@@ -163,17 +163,17 @@ impl ExprInstantiate for ct_ExprInstantiate {
         int i, k, ni, fi, suffix, taken, seq;
 
         seq = 1;
-        for (i = 0; i < symbols::sym_fns(self->e->wire.sym)->nginsts; i++) {
-            if (symbols::sym_fns(self->e->wire.sym)->ginsts[i].owner != self->e->modes.cur_unit) continue;
-            if (symbols::sym_fns(self->e->wire.sym)->ginsts[i].func == gfi
-                && strcmp(symbols::sym_fns(self->e->wire.sym)->ginsts[i].targ, targ) == 0)
+        for (i = 0; i < self->e->wire.sym->fns()->nginsts; i++) {
+            if (self->e->wire.sym->fns()->ginsts[i].owner != self->e->modes.cur_unit) continue;
+            if (self->e->wire.sym->fns()->ginsts[i].func == gfi
+                && strcmp(self->e->wire.sym->fns()->ginsts[i].targ, targ) == 0)
                 return i;
             seq++;
         }
-        struct TypeTable *w11_types_75 = symbols::sym_types(self->e->wire.sym);
-        if (w11_types_75->ensure_ginst_capacity(symbols::sym_fns(self->e->wire.sym)->nginsts + 1) != 0) return -1;
-        struct FnRegistry *w11_fns_76 = symbols::sym_fns(self->e->wire.sym);
-        if (w11_fns_76->ensure_fn_capacity(symbols::sym_fns(self->e->wire.sym)->nfunc + 1) != 0)
+        struct TypeTable *w11_types_75 = self->e->wire.sym->types();
+        if (w11_types_75->ensure_ginst_capacity(self->e->wire.sym->fns()->nginsts + 1) != 0) return -1;
+        struct FnRegistry *w11_fns_76 = self->e->wire.sym->fns();
+        if (w11_fns_76->ensure_fn_capacity(self->e->wire.sym->fns()->nfunc + 1) != 0)
             return self->e->wire.sup->ps_fail( source::ct_scratch_fmt(
                 "too many functions (limit %d, whole program)", CAP_LIMIT));
         tmpl = w11_fns_76->fn_at(gfi);
@@ -188,17 +188,17 @@ impl ExprInstantiate for ct_ExprInstantiate {
             else
                 cname = source::ct_internf("%s__ct%d_%d", tmpl->cname, seq, suffix);
             if (!cname) return self->e->wire.sup->ps_fail( "out of memory");
-            struct FnRegistry *w11_fns_78 = symbols::sym_fns(self->e->wire.sym);
+            struct FnRegistry *w11_fns_78 = self->e->wire.sym->fns();
             fi = w11_fns_78->find_func(cname);
             taken = (fi >= 0);
-            for (i = 0; taken && i < symbols::sym_fns(self->e->wire.sym)->nginsts; i++)
-                if (symbols::sym_fns(self->e->wire.sym)->ginsts[i].row == fi
-                    && symbols::sym_fns(self->e->wire.sym)->ginsts[i].owner != self->e->modes.cur_unit)
+            for (i = 0; taken && i < self->e->wire.sym->fns()->nginsts; i++)
+                if (self->e->wire.sym->fns()->ginsts[i].row == fi
+                    && self->e->wire.sym->fns()->ginsts[i].owner != self->e->modes.cur_unit)
                     taken = 0;
         }
         if (taken) return self->e->wire.sup->ps_fail( "cannot name a generic instance uniquely");
-        ni = symbols::sym_fns(self->e->wire.sym)->nfunc;
-        symbols::sym_fns(self->e->wire.sym)->nfunc++;
+        ni = self->e->wire.sym->fns()->nfunc;
+        self->e->wire.sym->fns()->nfunc++;
         /* S8b R5: the row clone copies the scalars and deep-copies the
            parameter rows into the instance's own block, so the substitution
            below cannot write into the template's rows. `tmpl` stays valid:
@@ -221,26 +221,26 @@ impl ExprInstantiate for ct_ExprInstantiate {
         if (!itxt) return self->e->wire.sup->ps_fail( "out of memory");
         inst->ret = itxt;
         for (k = 0; k < tmpl->nparams; k++) {
-        struct FnRegistry *w11_fns_81 = symbols::sym_fns(self->e->wire.sym);
+        struct FnRegistry *w11_fns_81 = self->e->wire.sym->fns();
             const char *sub = symbols::ct_TypeTextNs::generic_subst_text(
                                   w11_fns_81->fn_ptype(gfi, k), tmpl->tparam, targ);
             if (!sub) return self->e->wire.sup->ps_fail( "out of memory");
-            struct CNameTable *w11_cnames_269 = symbols::sym_cnames(self->e->wire.sym);
+            struct CNameTable *w11_cnames_269 = self->e->wire.sym->cnames();
             if (w11_fns_81->fn_set_param(ni, k, sub, w11_fns_81->fn_pdim(gfi, k),
                                         w11_fns_81->fn_pann(gfi, k)) != 0)
                 return self->e->wire.sup->ps_fail( w11_cnames_269->last_error());
         }
         inst->nparams = tmpl->nparams;
-        i = symbols::sym_fns(self->e->wire.sym)->nginsts;
-        symbols::sym_fns(self->e->wire.sym)->ginsts[i].func = gfi;
-        symbols::sym_fns(self->e->wire.sym)->ginsts[i].row = ni;
-        symbols::sym_fns(self->e->wire.sym)->ginsts[i].owner = self->e->modes.cur_unit;
-        symbols::sym_fns(self->e->wire.sym)->ginsts[i].targ = source::ct_InternNs::intern(targ);
-        if (!symbols::sym_fns(self->e->wire.sym)->ginsts[i].targ) return self->e->wire.sup->ps_fail( "out of memory");
-        symbols::sym_fns(self->e->wire.sym)->ginsts[i].cname = inst->cname;
-        symbols::sym_fns(self->e->wire.sym)->ginsts[i].line = srcpos.line;
-        symbols::sym_fns(self->e->wire.sym)->ginsts[i].col = srcpos.col;
-        symbols::sym_fns(self->e->wire.sym)->nginsts++;
+        i = self->e->wire.sym->fns()->nginsts;
+        self->e->wire.sym->fns()->ginsts[i].func = gfi;
+        self->e->wire.sym->fns()->ginsts[i].row = ni;
+        self->e->wire.sym->fns()->ginsts[i].owner = self->e->modes.cur_unit;
+        self->e->wire.sym->fns()->ginsts[i].targ = source::ct_InternNs::intern(targ);
+        if (!self->e->wire.sym->fns()->ginsts[i].targ) return self->e->wire.sup->ps_fail( "out of memory");
+        self->e->wire.sym->fns()->ginsts[i].cname = inst->cname;
+        self->e->wire.sym->fns()->ginsts[i].line = srcpos.line;
+        self->e->wire.sym->fns()->ginsts[i].col = srcpos.col;
+        self->e->wire.sym->fns()->nginsts++;
         return i;
     }
 
@@ -256,7 +256,7 @@ impl ExprInstantiate for ct_ExprInstantiate {
         if (strncmp(p, "struct ", 7) == 0) p += 7;
         base = p;
         if (strchr(base, '*') != 0) return 0;
-        struct AdtTable *w11_adt_108 = symbols::sym_adt(self->e->wire.sym);
+        struct AdtTable *w11_adt_108 = self->e->wire.sym->adt();
         si = w11_adt_108->find_struct(base);
         if (si < 0) return 0;
         if (w11_adt_108->struct_at(si)->is_template) return 0;
@@ -303,11 +303,11 @@ impl ExprInstantiate for ct_ExprInstantiate {
         if (!cur) return (const char *)0;
         if (strncmp(ibase, "struct ", 7) == 0) {
             base = ibase + 7;
-            inst = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(base);
+            inst = self->e->wire.sym->adt()->regs->inst.ct_inst_find(base);
             if (inst >= 0) {
-                ins = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_insts(&k);
+                ins = self->e->wire.sym->adt()->regs->inst.ct_insts(&k);
                 ti = ins[inst].tmpl_row;
-                tp = symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpls(&tn);
+                tp = self->e->wire.sym->adt()->regs->tmpl.ct_tmpls(&tn);
                 if (ti >= 0 && tp) {
                     for (k = 0; k < tp[ti].ntparams; k++) {
                         if (k >= ins[inst].nargs) break;
@@ -348,10 +348,10 @@ impl ExprInstantiate for ct_ExprInstantiate {
         base = ctype;
         if (strncmp(base, "struct ", 7) == 0) base += 7;
         while (*base == ' ') base++;
-        inst = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(base);
+        inst = self->e->wire.sym->adt()->regs->inst.ct_inst_find(base);
         if (inst >= 0) {
-            ins = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_insts(&n);
-            tps = symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpls(&tn);
+            ins = self->e->wire.sym->adt()->regs->inst.ct_insts(&n);
+            tps = self->e->wire.sym->adt()->regs->tmpl.ct_tmpls(&tn);
             if (!ins || !tps || inst >= n) return 0;
             ai = ins[inst].tmpl_row;
             if (ai < 0 || ai >= tn) return 0;
@@ -363,8 +363,8 @@ impl ExprInstantiate for ct_ExprInstantiate {
                     return 1;
             return 0;
         }
-        adts = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&nadt);
-        struct AdtTable *w11_adt_112 = symbols::sym_adt(self->e->wire.sym);
+        adts = self->e->wire.sym->adt()->regs->adt.ct_adts(&nadt);
+        struct AdtTable *w11_adt_112 = self->e->wire.sym->adt();
         ai = w11_adt_112->adt_from_type(ctype);
         if (ai >= 0) {
             if (adts && ai < nadt && adts[ai].owner >= 0 && adts[ai].owner != owner)
@@ -389,35 +389,35 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
         struct StructTmpl *tps;
         struct Adt *adts;
 
-        tps = symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpls(&tn);
+        tps = self->e->wire.sym->adt()->regs->tmpl.ct_tmpls(&tn);
         if (!tps || container_tmpl < 0) return 0;
         if (self->e->wire.sup->ps_iface_ref_type_text( ctype, &tr, &ip)) {
-        struct AliasTable *w11_aliases_115 = symbols::sym_aliases(self->e->wire.sym)->table;
+        struct AliasTable *w11_aliases_115 = self->e->wire.sym->aliases()->table;
         
             ti = w11_aliases_115->find_trait(tr);
-            if (ti >= 0 && symbols::sym_adt(self->e->wire.sym)->traits[ti].path[0]
-                && strcmp(symbols::sym_adt(self->e->wire.sym)->traits[ti].path, tps[container_tmpl].path) != 0)
+            if (ti >= 0 && self->e->wire.sym->adt()->traits[ti].path[0]
+                && strcmp(self->e->wire.sym->adt()->traits[ti].path, tps[container_tmpl].path) != 0)
                 return 1;
             return 0;
         }
         if (strncmp(ctype, "struct ", 7) != 0) return 0;
         base = ctype + 7;
-        struct AdtTable *w11_adt_116 = symbols::sym_adt(self->e->wire.sym);
+        struct AdtTable *w11_adt_116 = self->e->wire.sym->adt();
         /* LANG-36 S1c: a concrete ADT stores its layout in the unit that
            declared it (or that unit's header). An element from another unit
            moves to the naming unit, exactly like a plain struct; the template
            unit cannot write a body over the missing layout. */
         ai = w11_adt_116->adt_from_type(ctype);
-        if (ai >= 0 && symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(base) < 0) {
-            adts = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&nadt);
+        if (ai >= 0 && self->e->wire.sym->adt()->regs->inst.ct_inst_find(base) < 0) {
+            adts = self->e->wire.sym->adt()->regs->adt.ct_adts(&nadt);
             if (!adts || ai >= nadt) return 0;
             if (adts[ai].owner >= 0 && adts[ai].owner != tps[container_tmpl].owner)
                 return 1;
             return 0;
         }
-        inst = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(base);
+        inst = self->e->wire.sym->adt()->regs->inst.ct_inst_find(base);
         if (inst < 0) return 0;
-        ins = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_insts(&k);
+        ins = self->e->wire.sym->adt()->regs->inst.ct_insts(&k);
         ti2 = ins[inst].tmpl_row;
         if (ti2 < 0 || tps[ti2].owner < 0) return 0;
         if (tps[ti2].owner == tps[container_tmpl].owner) {
@@ -450,8 +450,8 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
         const char *enc;
         int tn, ti2, k, si2, fi2, pi2, nt2, carried2;
 
-        ti2 = symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpl_find(tname, self->e->modes.cur_unit);
-        tp = symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpls(&tn);
+        ti2 = self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find(tname, self->e->modes.cur_unit);
+        tp = self->e->wire.sym->adt()->regs->tmpl.ct_tmpls(&tn);
         if (!tp || ti2 < 0) return self->e->wire.sup->ps_fail( "internal: template row vanished");
         nt2 = tp[ti2].ntparams;
         if (nargs != nt2) {
@@ -501,7 +501,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
            name a struct the user declared. Without this the two definitions
            collide and only cc notices, after the layouts have been merged. */
         {
-        struct AdtTable *w11_adt_117 = symbols::sym_adt(self->e->wire.sym);
+        struct AdtTable *w11_adt_117 = self->e->wire.sym->adt();
             int cx = w11_adt_117->find_struct(enc);
             if (cx >= 0 && !w11_adt_117->struct_at(cx)->is_inst) {
                 return self->e->wire.sup->ps_fail( source::ct_internf(
@@ -509,7 +509,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
             }
         }
         carried2 = (tp[ti2].is_pub && tp[ti2].owner == self->e->modes.cur_unit) ? 1 : 0;
-        k = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_add(enc, tname, nargs, args, cargs,
+        k = self->e->wire.sym->adt()->regs->inst.ct_inst_add(enc, tname, nargs, args, cargs,
                                        self->e->modes.cur_unit, carried2, srcpos);
         if (k == -2) {
             return self->e->wire.sup->ps_fail( source::ct_internf(
@@ -529,7 +529,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
             int adn, av, af, ak;
             struct Adt *adtmpl;
             for (av = 0; ; av++) {
-                adtmpl = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&adn);
+                adtmpl = self->e->wire.sym->adt()->regs->adt.ct_adts(&adn);
                 if (!adtmpl || tp[ti2].adt < 0 || tp[ti2].adt >= adn) break;
                 if (av >= adtmpl[tp[ti2].adt].nvariants) break;
                 for (af = 0; af < adtmpl[tp[ti2].adt].variants[av].nfields; af++) {
@@ -543,20 +543,20 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
                         if (self->e->slices.instantiate->inst_register_nested(sub, depth + 1) != 0)
                             return -1;
                     }
-                    adtmpl = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&adn);
+                    adtmpl = self->e->wire.sym->adt()->regs->adt.ct_adts(&adn);
                     if (!adtmpl) break;
                 }
             }
-            if (symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adt_inst_add(tp[ti2].adt, enc, nargs, cargs) < 0)
+            if (self->e->wire.sym->adt()->regs->adt.ct_adt_inst_add(tp[ti2].adt, enc, nargs, cargs) < 0)
                 return self->e->wire.sup->ps_fail( source::ct_internf(
                          "cannot instantiate generic ADT '%s'", tname));
         }
-        struct AdtTable *w11_adt_119 = symbols::sym_adt(self->e->wire.sym);
+        struct AdtTable *w11_adt_119 = self->e->wire.sym->adt();
         si2 = w11_adt_119->add_struct_inst(enc);
-        struct CNameTable *w11_cnames_270 = symbols::sym_cnames(self->e->wire.sym);
+        struct CNameTable *w11_cnames_270 = self->e->wire.sym->cnames();
         if (si2 < 0) return self->e->wire.sup->ps_fail( w11_cnames_270->last_error());
         if (w11_adt_119->struct_at(si2)->nfields == 0) {
-        struct AdtTable *w11_adt_121 = symbols::sym_adt(self->e->wire.sym);
+        struct AdtTable *w11_adt_121 = self->e->wire.sym->adt();
             if (w11_adt_121->ensure_struct_field_capacity(si2, tp[ti2].nfields) != 0)
                 return -1;
             for (fi2 = 0; fi2 < tp[ti2].nfields; fi2++) {
@@ -568,7 +568,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
                                sub2, tp[ti2].tparam[pi2], cargs[pi2]);
                     if (!sub2) return self->e->wire.sup->ps_fail( "out of memory");
                 }
-                struct AdtTable *w11_adt_122 = symbols::sym_adt(self->e->wire.sym);
+                struct AdtTable *w11_adt_122 = self->e->wire.sym->adt();
                 w11_adt_122->struct_field_at(si2, fi2)->name =
                     tp[ti2].field_at(fi2)->name;
                 w11_adt_122->struct_field_at(si2, fi2)->type = sub2;
@@ -596,10 +596,10 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
            instance, whichever was written first */
         {
             int ii3, nimpls3;
-            struct StructImpl *im3 = symbols::sym_adt(self->e->wire.sym)->regs->impl.ct_impls(&nimpls3);
+            struct StructImpl *im3 = self->e->wire.sym->adt()->regs->impl.ct_impls(&nimpls3);
             for (ii3 = 0; im3 && ii3 < nimpls3; ii3++)
-                if (im3[ii3].use[0] && symbols::sym_adt(self->e->wire.sym)->regs->impl.ct_impl_matches(ii3, k)) {
-                struct AliasTable *w11_aliases_135 = symbols::sym_aliases(self->e->wire.sym)->table;
+                if (im3[ii3].use[0] && self->e->wire.sym->adt()->regs->impl.ct_impl_matches(ii3, k)) {
+                struct AliasTable *w11_aliases_135 = self->e->wire.sym->aliases()->table;
                 
                     int is_builtin = (strcmp(im3[ii3].use, "Drop") == 0
                                       || strcmp(im3[ii3].use, "Handback") == 0)
@@ -609,7 +609,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
                     char *cuse = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
                     if (!cuse) return self->e->wire.sup->ps_fail( "out of memory");
                     if (is_builtin) {
-                    struct AdtTable *w11_adt_136 = symbols::sym_adt(self->e->wire.sym);
+                    struct AdtTable *w11_adt_136 = self->e->wire.sym->adt();
                         if (strcmp(im3[ii3].use, "Drop") == 0)
                             w11_adt_136->struct_at(si2)->has_drop_impl = 1;
                         /* Handback has no vptr either; the flag is read by the
@@ -672,18 +672,18 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
                 || symbols::ct_TypeInstNs::row_set(cargs, k, canon) != 0)
                 return 0;
         }
-        ti2 = symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpl_find(name, self->e->modes.cur_unit);
+        ti2 = self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find(name, self->e->modes.cur_unit);
         if (ti2 < 0) return 0;
         {
             int tn2;
-            struct StructTmpl *tp2 = symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpls(&tn2);
+            struct StructTmpl *tp2 = self->e->wire.sym->adt()->regs->tmpl.ct_tmpls(&tn2);
             if (!tp2) return 0;
             enc = symbols::ct_TypeInstNs::inst_encode_text(
                       (tp2[ti2].shadow && tp2[ti2].cbase) ? tp2[ti2].cbase : name,
                       nargs, cargs);
         }
         if (!enc) return 0;
-        if (symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(enc) >= 0) return 0;
+        if (self->e->wire.sym->adt()->regs->inst.ct_inst_find(enc) >= 0) return 0;
         return self->e->slices.instantiate->inst_make(name, nargs, cargs, cargs, &enc, depth,
                                source::ct_PosNs::new(0, 0));
     }
@@ -696,14 +696,14 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
 
         if (strncmp(ibase, "struct ", 7) != 0) return -1;
         base = ibase + 7;
-        inst = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(base);
+        inst = self->e->wire.sym->adt()->regs->inst.ct_inst_find(base);
         if (inst >= 0) {
             int best = -1, bestscore = -1;
-            im = symbols::sym_adt(self->e->wire.sym)->regs->impl.ct_impls(&nimpls);
+            im = self->e->wire.sym->adt()->regs->impl.ct_impls(&nimpls);
             for (ii = 0; im && ii < nimpls; ii++) {
                 int score;
                 if (im[ii].use[0]) continue;
-                if (!symbols::sym_adt(self->e->wire.sym)->regs->impl.ct_impl_matches(ii, inst)) continue;
+                if (!self->e->wire.sym->adt()->regs->impl.ct_impl_matches(ii, inst)) continue;
                 score = inst_impl_score(self->e->wire.sym, ii);
                 for (m = (*self->e->wire.arena->node(im[ii].node)).a; m >= 0;
                      m = (*self->e->wire.arena->node(m)).next)
@@ -753,14 +753,14 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
 
         if (strncmp(ibase, "struct ", 7) != 0) return -1;
         base = ibase + 7;
-        inst = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(base);
+        inst = self->e->wire.sym->adt()->regs->inst.ct_inst_find(base);
         if (inst >= 0) {
             int best = -1, bestscore = -1;
-            im = symbols::sym_adt(self->e->wire.sym)->regs->impl.ct_impls(&nimpls);
+            im = self->e->wire.sym->adt()->regs->impl.ct_impls(&nimpls);
             for (ii = 0; im && ii < nimpls; ii++) {
                 int score;
                 if (im[ii].use[0]) continue;
-                if (!symbols::sym_adt(self->e->wire.sym)->regs->impl.ct_impl_matches(ii, inst)) continue;
+                if (!self->e->wire.sym->adt()->regs->impl.ct_impl_matches(ii, inst)) continue;
                 score = inst_impl_score(self->e->wire.sym, ii);
                 for (m = (*self->e->wire.arena->node(im[ii].node)).a; m >= 0;
                      m = (*self->e->wire.arena->node(m)).next)

@@ -86,7 +86,7 @@ int main(int argc, char **argv)
     cache = build::Cache::get();
     cache->version = CTC_VERSION;
     /* the symbol tables live in symbols; point the object at its singleton */
-    sym = symbols::symbols_new();
+    sym = symbols::Symbols::new();
     if (!sym) {
         fprintf(stderr, "ctc: out of memory\n");
         return 1;

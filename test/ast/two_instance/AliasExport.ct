@@ -6,14 +6,14 @@
 import symbols::Symbols;
 int main(void)
 {
-    struct Symbols *a = symbols::symbols_new();
-    struct Symbols *b = symbols::symbols_new();
+    struct Symbols *a = symbols::Symbols::new();
+    struct Symbols *b = symbols::Symbols::new();
     struct AliasExport *ea;
     struct AliasExport *eb;
     if (!a || !b) return 1;
-    if (symbols::sym_adt(a)->regs == symbols::sym_adt(b)->regs) return 1;
-    ea = symbols::sym_aliases(a);
-    eb = symbols::sym_aliases(b);
+    if (a->adt()->regs == b->adt()->regs) return 1;
+    ea = a->aliases();
+    eb = b->aliases();
     if (!ea || !eb) return 1;
     if (ea == eb) return 1;
     if (ea->table == eb->table) return 1;

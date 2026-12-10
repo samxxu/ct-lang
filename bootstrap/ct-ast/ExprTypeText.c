@@ -35,6 +35,7 @@ struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
+struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -673,7 +674,7 @@ int ct_grammar_inst_impl_score(struct symbols_Symbols * sym, int ii) {
     int tp;
     struct symbols_StructImpl * im;
     int nimpls;
-    struct symbols_AdtTable * _ct_tmp25 = ct_symbols_sym_adt(sym);
+    struct symbols_AdtTable * _ct_tmp25 = ct_symbols_Symbols_adt(sym);
     im = _ct_tmp25->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp25->regs->impl, (&nimpls));
     if ((((!im) || (ii < 0)) || (ii >= nimpls)))     {
         return 0;

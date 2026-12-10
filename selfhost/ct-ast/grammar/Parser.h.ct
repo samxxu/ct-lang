@@ -546,9 +546,9 @@ static void trait_default_edges(struct Arena *arena, int n, struct Symbols *sym,
 
     for (; n >= 0; n = (*arena->node(n)).next) {
         if ((*arena->node(n)).kind == N_MCALL
-            && strcmp((*arena->node(n)).text, symbols::sym_adt(sym)->traits[ti].name) == 0) {
-            for (mi = 0; mi < symbols::sym_adt(sym)->traits[ti].nm; mi++)
-                if (strcmp(symbols::sym_adt(sym)->traits[ti].m[mi].name, (*arena->node(n)).text2) == 0) {
+            && strcmp((*arena->node(n)).text, sym->adt()->traits[ti].name) == 0) {
+            for (mi = 0; mi < sym->adt()->traits[ti].nm; mi++)
+                if (strcmp(sym->adt()->traits[ti].m[mi].name, (*arena->node(n)).text2) == 0) {
                     edge[from * stride + mi] = 1;
                     break;
                 }
@@ -811,30 +811,30 @@ impl ParseDeclAheadOps for ct_ParseDecl {
         self->p->wire.sup->ps_lex_next();
         if (!(self->p->wire.stream.peek() == T_PUNCT && self->p->wire.stream.tok_is("=")))
             return self->p->wire.sup->ps_fail( "expected '=' in a type alias declaration");
-            struct CNameTable *w11_cnames_328 = symbols::sym_cnames(self->p->wire.sym);
-            struct AliasExport *w11_alias_export_11 = symbols::sym_aliases(self->p->wire.sym);
+            struct CNameTable *w11_cnames_328 = self->p->wire.sym->cnames();
+            struct AliasExport *w11_alias_export_11 = self->p->wire.sym->aliases();
         if (w11_alias_export_11->begin_type_alias(name, ct_PsUtilNs::path(), line, is_pub,
                                         self->p->scratch.cur_unit) != 0)
             return self->p->wire.sup->ps_fail( w11_cnames_328->last_error());
         self->p->wire.sup->ps_lex_next();                       /* consume `=` */
-        symbols::sym_aliases(self->p->wire.sym)->table->alias_decl++;
+        self->p->wire.sym->aliases()->table->alias_decl++;
         expr_type_spelling(self->p->wire.ex->slices.type_parse)->saw_atomic = 0;
         if (self->p->wire.ex->slices.type_parse->parse_type_text(&target) != 0) {
-            symbols::sym_aliases(self->p->wire.sym)->table->alias_decl--;
-            struct AliasExport *w11_alias_export_12 = symbols::sym_aliases(self->p->wire.sym);
+            self->p->wire.sym->aliases()->table->alias_decl--;
+            struct AliasExport *w11_alias_export_12 = self->p->wire.sym->aliases();
             w11_alias_export_12->abort_type_alias();
             return -1;
         }
         if (expr_type_spelling(self->p->wire.ex->slices.type_parse)->saw_atomic) {
-            symbols::sym_aliases(self->p->wire.sym)->table->alias_decl--;
-            struct AliasExport *w11_alias_export_13 = symbols::sym_aliases(self->p->wire.sym);
+            self->p->wire.sym->aliases()->table->alias_decl--;
+            struct AliasExport *w11_alias_export_13 = self->p->wire.sym->aliases();
             w11_alias_export_13->abort_type_alias();
             return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                 "an atomic value cannot be a typedef target", ct_PsUtilNs::path());
         }
-        symbols::sym_aliases(self->p->wire.sym)->table->alias_decl--;
+        self->p->wire.sym->aliases()->table->alias_decl--;
         if (expr_type_spelling(self->p->wire.ex->slices.type_parse)->saw_trait) {
-        struct AliasExport *w11_alias_export_14 = symbols::sym_aliases(self->p->wire.sym);
+        struct AliasExport *w11_alias_export_14 = self->p->wire.sym->aliases();
             w11_alias_export_14->abort_type_alias();
             {
                 char msg[512];
@@ -843,12 +843,12 @@ impl ParseDeclAheadOps for ct_ParseDecl {
             }
         }
         if (!target[0]) {
-        struct AliasExport *w11_alias_export_15 = symbols::sym_aliases(self->p->wire.sym);
+        struct AliasExport *w11_alias_export_15 = self->p->wire.sym->aliases();
             w11_alias_export_15->abort_type_alias();
             return self->p->wire.sup->ps_fail( "expected a type after '=' in a type alias declaration");
         }
         if (self->p->wire.sup->ps_expect( ";") != 0) {
-        struct AliasExport *w11_alias_export_16 = symbols::sym_aliases(self->p->wire.sym);
+        struct AliasExport *w11_alias_export_16 = self->p->wire.sym->aliases();
             w11_alias_export_16->abort_type_alias();
             return -1;
         }
@@ -1031,10 +1031,10 @@ impl ParseDeclOps for ct_ParseDecl {
             int pcap = 0, tcap = 0;
             const char *cn_parent, *cn_whole, *cn = 0;
             int k, base, have_parent, have_whole, kind, tri;
-            struct TypeTable *tt = symbols::sym_types(self->p->wire.sym);
-            struct AliasTable *at = symbols::sym_aliases(self->p->wire.sym)->table;
-            struct AdtTable *adt = symbols::sym_adt(self->p->wire.sym);
-            struct FnRegistry *fns = symbols::sym_fns(self->p->wire.sym);
+            struct TypeTable *tt = self->p->wire.sym->types();
+            struct AliasTable *at = self->p->wire.sym->aliases()->table;
+            struct AdtTable *adt = self->p->wire.sym->adt();
+            struct FnRegistry *fns = self->p->wire.sym->fns();
 
             /* Candidate 1, the parent path is the unit (`app::model::Point` ->
                `app_Point`): join everything before the unit's file segment,
@@ -1106,9 +1106,9 @@ impl ParseDeclOps for ct_ParseDecl {
             } else if (source::ct_TextNs::cat(&tgt, &tcap, last) != 0) {
                 free(tgt); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done;
             }
-            struct BareTable *w11_bares_38 = symbols::sym_bares(self->p->wire.sym);
+            struct BareTable *w11_bares_38 = self->p->wire.sym->bares();
             if (w11_bares_38->add_alias_kind(alias, cn, tgt, kind) != 0) {
-            struct CNameTable *w11_cnames_330 = symbols::sym_cnames(self->p->wire.sym);
+            struct CNameTable *w11_cnames_330 = self->p->wire.sym->cnames();
                 free(tgt);
                 rc = self->p->wire.sup->ps_fail( w11_cnames_330->last_error());
                 goto done;
@@ -1364,7 +1364,7 @@ impl ParseDeclOps for ct_ParseDecl {
             }
             break;
         }
-        if (!symbols::sym_scope(self->p->wire.sym)->ns || !symbols::sym_scope(self->p->wire.sym)->ns[0]) {
+        if (!self->p->wire.sym->scope()->ns || !self->p->wire.sym->scope()->ns[0]) {
             self->p->tables.ns_decl = source::ct_InternNs::intern(path);
             if (!self->p->tables.ns_decl) { rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
         }
@@ -1385,17 +1385,17 @@ impl ParseDeclOps for ct_ParseDecl {
         if (ct_PsProbeNs::in_builtin_layer())
             goto done;
         if (prefix && prefix[0]) {
-            const char *joined = source::ct_InternNs::join(symbols::sym_scope(self->p->wire.sym)->ns, prefix);
+            const char *joined = source::ct_InternNs::join(self->p->wire.sym->scope()->ns, prefix);
             if (!joined) { rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
-            symbols::sym_scope(self->p->wire.sym)->ns = joined;
+            self->p->wire.sym->scope()->ns = joined;
             /* SEC-22: keep the source spelling beside the C prefix, so a
                collision message names `a::b::c` and not `a_b_c`. */
-            if (symbols::sym_scope(self->p->wire.sym)->ns_src && symbols::sym_scope(self->p->wire.sym)->ns_src[0])
-                symbols::sym_scope(self->p->wire.sym)->ns_src =
-                    source::ct_internf("%s::%s", symbols::sym_scope(self->p->wire.sym)->ns_src, path);
+            if (self->p->wire.sym->scope()->ns_src && self->p->wire.sym->scope()->ns_src[0])
+                self->p->wire.sym->scope()->ns_src =
+                    source::ct_internf("%s::%s", self->p->wire.sym->scope()->ns_src, path);
             else
-                symbols::sym_scope(self->p->wire.sym)->ns_src = source::ct_InternNs::intern(path);
-            if (!symbols::sym_scope(self->p->wire.sym)->ns_src) { rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
+                self->p->wire.sym->scope()->ns_src = source::ct_InternNs::intern(path);
+            if (!self->p->wire.sym->scope()->ns_src) { rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
         }
     done:
         free(path);
@@ -1645,7 +1645,7 @@ impl ParseTraitOps for ct_ParseTrait {
         const char *ret;
         const char *out;
 
-        m = &symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi];
+        m = &h_p->wire.sym->adt()->traits[ti].m[mi];
         ret = (m->ret && m->ret[0]) ? m->ret : "void";
         if (source::ct_TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
         if (source::ct_text_printf(&buf, &cap, strchr(ret, '*') ? "%s%s(" : "%s %s(",
@@ -1669,7 +1669,7 @@ impl ParseTraitOps for ct_ParseTrait {
         int k, pk;
         const char *ik;
 
-        m = &symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi];
+        m = &h_p->wire.sym->adt()->traits[ti].m[mi];
         if (m->nparams != nimpl) return 0;
         for (k = params, pk = 0; k > 0;
              k = (*h_p->wire.arena->node(k)).next, pk++) {
@@ -1699,10 +1699,10 @@ impl ParseTraitOps for ct_ParseTrait {
         const char *mname;
 
         if (h_p->scratch.unit_is_map) return 0;
-        mname = symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].name;
+        mname = h_p->wire.sym->adt()->traits[ti].m[mi].name;
         for (j = 0; j < mi; j++) {
-            struct MethodSig *mprev = &symbols::sym_adt(h_p->wire.sym)->traits[ti].m[j];
-            struct MethodSig *mcur = &symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi];
+            struct MethodSig *mprev = &h_p->wire.sym->adt()->traits[ti].m[j];
+            struct MethodSig *mcur = &h_p->wire.sym->adt()->traits[ti].m[mi];
             if (strcmp(mprev->name, mname) != 0) continue;
             if (mprev->nparams != mcur->nparams) continue;
             same = 1;
@@ -1721,7 +1721,7 @@ impl ParseTraitOps for ct_ParseTrait {
             {
                 const char *msg = source::ct_scratch_fmt(
                     "trait '%s' declares duplicate method '%s' with the same parameter types",
-                    symbols::sym_adt(h_p->wire.sym)->traits[ti].name, mname);
+                    h_p->wire.sym->adt()->traits[ti].name, mname);
                 return diag::ct_DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
             }
         }
@@ -1736,8 +1736,8 @@ impl ParseTraitOps for ct_ParseTrait {
 
         if (h_p->scratch.unit_is_map) return 0;
         if (!(h_p->wire.stream.peek() == T_ID && h_p->wire.stream.tok_is("index"))) return 0;
-        m = &symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi];
-        tname = symbols::sym_adt(h_p->wire.sym)->traits[ti].name;
+        m = &h_p->wire.sym->adt()->traits[ti].m[mi];
+        tname = h_p->wire.sym->adt()->traits[ti].name;
         mname = m->name;
         decl = m->type_at(0);
         mkline = h_p->wire.stream.line();
@@ -1767,7 +1767,7 @@ impl ParseTraitOps for ct_ParseTrait {
             if (!key) return h_p->wire.sup->ps_fail( "out of memory");
             for (j = 0; j < mi; j++) {
                 const char *pk;
-                prev = &symbols::sym_adt(h_p->wire.sym)->traits[ti].m[j];
+                prev = &h_p->wire.sym->adt()->traits[ti].m[j];
                 if (!prev->is_index || prev->nparams != want || !prev->has_params()) continue;
                 if (strcmp(prev->name, m->name) != 0) continue;
                 pk = symbols::ct_TypeInstNs::type_key_low(prev->type_at(0));
@@ -1793,7 +1793,7 @@ impl ParseTraitOps for ct_ParseTrait {
         (void)h_p;
 
         if (h_p->wire.sup->ps_push_scope() != 0) return -1;
-        sig = &symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi];
+        sig = &h_p->wire.sym->adt()->traits[ti].m[mi];
         pi = 0;
         for (p = sig->pnode; p >= 0;
              p = (*h_p->wire.arena->node(p)).next, pi++) {
@@ -1810,10 +1810,10 @@ impl ParseTraitOps for ct_ParseTrait {
                 return -1;
             }
             {
-            struct ParseCtx *w11_ctx_319 = symbols::sym_ctx(h_p->wire.sym);
+            struct ParseCtx *w11_ctx_319 = h_p->wire.sym->ctx();
                 int vi = w11_ctx_319->find_var((*h_p->wire.arena->node(p)).text2);
                 if (vi >= 0) {
-                struct Scope *w11_scope_320 = symbols::sym_scope(h_p->wire.sym);
+                struct Scope *w11_scope_320 = h_p->wire.sym->scope();
                     w11_scope_320->var_at(vi)->is_fnparam = 1;
                     /* The default body is the only place a trait signature's
                        parameter becomes a variable, so the ref/out flags come from
@@ -1824,10 +1824,10 @@ impl ParseTraitOps for ct_ParseTrait {
                 }
             }
             if ((*h_p->wire.arena->node(p)).text3[0]) {
-            struct ParseCtx *w11_ctx_324 = symbols::sym_ctx(h_p->wire.sym);
+            struct ParseCtx *w11_ctx_324 = h_p->wire.sym->ctx();
                 int vi = w11_ctx_324->find_var((*h_p->wire.arena->node(p)).text2);
                 if (vi >= 0) {
-                struct Scope *w11_scope_325 = symbols::sym_scope(h_p->wire.sym);
+                struct Scope *w11_scope_325 = h_p->wire.sym->scope();
                     w11_scope_325->var_at(vi)->is_array = 1;
                     w11_scope_325->var_at(vi)->dims =
                         source::ct_InternNs::intern((*h_p->wire.arena->node(p)).text3);
@@ -1848,26 +1848,26 @@ impl ParseTraitOps for ct_ParseTrait {
             h_p->wire.sup->ps_pop_scope();
             return -1;
         }
-        save_trait = symbols::sym_ctx(h_p->wire.sym)->trait_default;
-        save_ret = symbols::sym_ctx(h_p->wire.sym)->ret_type;
-        symbols::sym_ctx(h_p->wire.sym)->ret_type = ret;
-        symbols::sym_ctx(h_p->wire.sym)->trait_default = symbols::sym_adt(h_p->wire.sym)->traits[ti].name;
+        save_trait = h_p->wire.sym->ctx()->trait_default;
+        save_ret = h_p->wire.sym->ctx()->ret_type;
+        h_p->wire.sym->ctx()->ret_type = ret;
+        h_p->wire.sym->ctx()->trait_default = h_p->wire.sym->adt()->traits[ti].name;
         ct_PsLeakNs::set_leak_active(1);
-        ct_PsLeakNs::set_leak_frame(symbols::sym_scope(h_p->wire.sym)->nscope + 1);
+        ct_PsLeakNs::set_leak_frame(h_p->wire.sym->scope()->nscope + 1);
         ct_PsLeakNs::set_leak_impl(1);
         h_p->wire.st->slices.control->func_begin();
         body = h_p->wire.st->parse_block();
         ct_PsLeakNs::set_leak_active(0);
         ct_PsLeakNs::set_leak_frame(-1);
         ct_PsLeakNs::set_leak_impl(0);
-        symbols::sym_ctx(h_p->wire.sym)->ret_type = save_ret;
-        symbols::sym_ctx(h_p->wire.sym)->trait_default = save_trait;
+        h_p->wire.sym->ctx()->ret_type = save_ret;
+        h_p->wire.sym->ctx()->trait_default = save_trait;
         h_p->wire.sup->ps_pop_scope();
         if (body < 0) return -1;
-        if (self->body->parser_out_check_body(body, symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].pnode,
-                                 symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].line) != 0) return -1;
+        if (self->body->parser_out_check_body(body, h_p->wire.sym->adt()->traits[ti].m[mi].pnode,
+                                 h_p->wire.sym->adt()->traits[ti].m[mi].line) != 0) return -1;
         if (h_p->wire.st->slices.control->func_end() != 0) return -1;
-        symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].body = body;
+        h_p->wire.sym->adt()->traits[ti].m[mi].body = body;
         return 0;
     }
     int ptr_method(int ti, int ntp)
@@ -1914,24 +1914,24 @@ impl ParseTraitOps for ct_ParseTrait {
         if (h_p->wire.stream.peek() != T_ID) return h_p->wire.sup->ps_fail( "expected a method name");
         mname_line = h_p->wire.stream.line();
         mname_col = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
-        struct AliasTable *w11_aliases_177 = symbols::sym_aliases(h_p->wire.sym)->table;
+        struct AliasTable *w11_aliases_177 = h_p->wire.sym->aliases()->table;
     
         /* S1a-0 C1: the method block grows on demand; only the OOM valve
            (CAP_LIMIT) can stop it now. */
-        if (w11_aliases_177->ensure_trait_capacity(ti, symbols::sym_adt(h_p->wire.sym)->traits[ti].nm + 1) != 0)
+        if (w11_aliases_177->ensure_trait_capacity(ti, h_p->wire.sym->adt()->traits[ti].nm + 1) != 0)
             return -1;
-        mi = symbols::sym_adt(h_p->wire.sym)->traits[ti].nm;
-        symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].name = source::ct_InternNs::intern_len(
+        mi = h_p->wire.sym->adt()->traits[ti].nm;
+        h_p->wire.sym->adt()->traits[ti].m[mi].name = source::ct_InternNs::intern_len(
             h_p->wire.stream.text_ptr(), h_p->wire.stream.text_len());
-        if (!symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].name)
+        if (!h_p->wire.sym->adt()->traits[ti].m[mi].name)
             return h_p->wire.sup->ps_fail( "out of memory");
-        symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].ret = ret;
-        symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].nparams = 0;
-        symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].body = -1;
-        symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].pnode = -1;
-        symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].line = mline;
-        symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].is_mut = 0;
-        symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].is_index = 0;
+        h_p->wire.sym->adt()->traits[ti].m[mi].ret = ret;
+        h_p->wire.sym->adt()->traits[ti].m[mi].nparams = 0;
+        h_p->wire.sym->adt()->traits[ti].m[mi].body = -1;
+        h_p->wire.sym->adt()->traits[ti].m[mi].pnode = -1;
+        h_p->wire.sym->adt()->traits[ti].m[mi].line = mline;
+        h_p->wire.sym->adt()->traits[ti].m[mi].is_mut = 0;
+        h_p->wire.sym->adt()->traits[ti].m[mi].is_index = 0;
         pfirst = -1;
         ptail = -1;
         h_p->wire.sup->ps_lex_next();
@@ -1960,7 +1960,7 @@ impl ParseTraitOps for ct_ParseTrait {
                         return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                             "receiver mutability is only valid on a .m.ct trait method",
                             ct_PsUtilNs::path());
-                    symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].is_mut = 1;
+                    h_p->wire.sym->adt()->traits[ti].m[mi].is_mut = 1;
                     h_p->wire.sup->ps_lex_next();
                 }
                 if (self->trait_index_marker(ti, mi, mname_line,
@@ -1979,7 +1979,7 @@ impl ParseTraitOps for ct_ParseTrait {
                 } else if (h_p->wire.sup->ps_expect( ";") != 0) {
                     return -1;
                 }
-                symbols::sym_adt(h_p->wire.sym)->traits[ti].nm++;
+                h_p->wire.sym->adt()->traits[ti].nm++;
                 return 0;
             }
             h_p->wire.stream.set_tok(save_tok);
@@ -1991,7 +1991,7 @@ impl ParseTraitOps for ct_ParseTrait {
             h_p->wire.stream.set_tokstr_ptr(save_text_ptr); h_p->wire.stream.set_tokstr_len(save_text_len);
         }
         np = 0;
-        symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].variadic = 0;
+        h_p->wire.sym->adt()->traits[ti].m[mi].variadic = 0;
         if (!(h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(")"))) {
             for (;;) {
                 /* D-035 D3.1: a `.m.ct` static trait's recipe forwards
@@ -1999,7 +1999,7 @@ impl ParseTraitOps for ct_ParseTrait {
                    as `ret (*)(void *, <named...>, ...)`. Both spell the
                    tail as `...`; the flag is the one MethodSig field. */
                 if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("...")) {
-                    symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].variadic = 1;
+                    h_p->wire.sym->adt()->traits[ti].m[mi].variadic = 1;
                     h_p->wire.sup->ps_lex_next();
                     if (!(h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(")")))
                         return h_p->wire.sup->ps_fail( "'...' must be the last parameter");
@@ -2068,13 +2068,13 @@ impl ParseTraitOps for ct_ParseTrait {
                     else (*h_p->wire.arena->node(ptail)).next = sp;
                     ptail = sp;
                 }
-                struct AliasTable *w11_aliases_178 = symbols::sym_aliases(h_p->wire.sym)->table;
+                struct AliasTable *w11_aliases_178 = h_p->wire.sym->aliases()->table;
             
                 if (w11_aliases_178->ensure_meth_param_capacity(ti, mi, np + 1) != 0)
                     return -1;
                 {
                     int ann = seen_ref ? 2 : (seen_out ? 3 : 0);
-                    symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].set_param(np, ptype, ann);
+                    h_p->wire.sym->adt()->traits[ti].m[mi].set_param(np, ptype, ann);
                 }
                 np++;
                 if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(",")) {
@@ -2091,11 +2091,11 @@ impl ParseTraitOps for ct_ParseTrait {
                 return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                     "receiver mutability is only valid on a .m.ct trait method",
                     ct_PsUtilNs::path());
-            symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].is_mut = 1;
+            h_p->wire.sym->adt()->traits[ti].m[mi].is_mut = 1;
             h_p->wire.sup->ps_lex_next();
         }
-        symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].nparams = np;
-        symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].pnode = pfirst;
+        h_p->wire.sym->adt()->traits[ti].m[mi].nparams = np;
+        h_p->wire.sym->adt()->traits[ti].m[mi].pnode = pfirst;
         if (self->trait_index_marker(ti, mi, mname_line, mname_col) != 0)
             return -1;
         if (self->trait_method_dup(ti, mi, source::ct_PosNs::new(mname_line, mname_col)) != 0)
@@ -2114,7 +2114,7 @@ impl ParseTraitOps for ct_ParseTrait {
         } else if (h_p->wire.sup->ps_expect( ";") != 0) {
             return -1;
         }
-        symbols::sym_adt(h_p->wire.sym)->traits[ti].nm++;
+        h_p->wire.sym->adt()->traits[ti].nm++;
         return 0;
     }
 }
@@ -2138,17 +2138,17 @@ impl ParseGenericOps for ct_ParseGeneric {
         char msg[512];
 
         base = diag::ct_DiagStats::nsem();
-        for (i = 0; i < symbols::sym_fns(h_p->wire.sym)->nginsts; i++) {
-            int f = symbols::sym_fns(h_p->wire.sym)->ginsts[i].func;
+        for (i = 0; i < h_p->wire.sym->fns()->nginsts; i++) {
+            int f = h_p->wire.sym->fns()->ginsts[i].func;
             const char *targ;
             const char *tbase;
             size_t tl;
             int ok;
-            if (symbols::sym_fns(h_p->wire.sym)->ginsts[i].checked) continue;
-            symbols::sym_fns(h_p->wire.sym)->ginsts[i].checked = 1;
-            struct FnRegistry *w11_fns_90 = symbols::sym_fns(h_p->wire.sym);
+            if (h_p->wire.sym->fns()->ginsts[i].checked) continue;
+            h_p->wire.sym->fns()->ginsts[i].checked = 1;
+            struct FnRegistry *w11_fns_90 = h_p->wire.sym->fns();
             if (!w11_fns_90->fn_at(f)->bound[0]) continue;
-            targ = symbols::sym_fns(h_p->wire.sym)->ginsts[i].targ ? symbols::sym_fns(h_p->wire.sym)->ginsts[i].targ : "";
+            targ = h_p->wire.sym->fns()->ginsts[i].targ ? h_p->wire.sym->fns()->ginsts[i].targ : "";
             tl = strlen(targ);
             while (tl > 0 && (targ[tl - 1] == ' ' || targ[tl - 1] == '*')) tl--;
             targ = source::ct_InternNs::intern_len(targ, (int)tl);
@@ -2156,14 +2156,14 @@ impl ParseGenericOps for ct_ParseGeneric {
             if (strncmp(targ, "struct ", 7) == 0) tbase = targ + 7;
             else if (strncmp(targ, "union ", 6) == 0) tbase = targ + 6;
             else tbase = targ;
-            struct AdtTable *w11_adt_181 = symbols::sym_adt(h_p->wire.sym);
+            struct AdtTable *w11_adt_181 = h_p->wire.sym->adt();
             si = w11_adt_181->find_struct(tbase);
             if (si < 0) {
-            struct FnRegistry *w11_fns_91 = symbols::sym_fns(h_p->wire.sym);
+            struct FnRegistry *w11_fns_91 = h_p->wire.sym->fns();
                 snprintf(msg, sizeof msg,
                          "type argument '%s' cannot satisfy trait '%s' (not a struct)",
-                         symbols::sym_fns(h_p->wire.sym)->ginsts[i].targ, w11_fns_91->fn_at(f)->bound);
-                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(symbols::sym_fns(h_p->wire.sym)->ginsts[i].line, symbols::sym_fns(h_p->wire.sym)->ginsts[i].col),
+                         h_p->wire.sym->fns()->ginsts[i].targ, w11_fns_91->fn_at(f)->bound);
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.sym->fns()->ginsts[i].line, h_p->wire.sym->fns()->ginsts[i].col),
                                          msg, ct_PsUtilNs::path());
                 continue;
             }
@@ -2173,12 +2173,12 @@ impl ParseGenericOps for ct_ParseGeneric {
                 if (strcmp(w11_adt_181->struct_at(si)->use[k], w11_fns_90->fn_at(f)->bound) == 0)
                     ok = 1;
             if (!ok) {
-            struct FnRegistry *w11_fns_94 = symbols::sym_fns(h_p->wire.sym);
-            struct AdtTable *w11_adt_183 = symbols::sym_adt(h_p->wire.sym);
+            struct FnRegistry *w11_fns_94 = h_p->wire.sym->fns();
+            struct AdtTable *w11_adt_183 = h_p->wire.sym->adt();
                 snprintf(msg, sizeof msg,
                          "type argument '%s' does not implement trait '%s'",
                          w11_adt_183->struct_at(si)->name, w11_fns_94->fn_at(f)->bound);
-                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(symbols::sym_fns(h_p->wire.sym)->ginsts[i].line, symbols::sym_fns(h_p->wire.sym)->ginsts[i].col),
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.sym->fns()->ginsts[i].line, h_p->wire.sym->fns()->ginsts[i].col),
                                          msg, ct_PsUtilNs::path());
             }
         }
@@ -2188,8 +2188,8 @@ impl ParseGenericOps for ct_ParseGeneric {
     {
         struct Parser *h_p = self->p;
         int i, k, k2, base, n, ntm;
-        struct StructInst *ins = symbols::sym_adt(h_p->wire.sym)->regs->inst.ct_insts(&n);
-        struct StructTmpl *tp = symbols::sym_adt(h_p->wire.sym)->regs->tmpl.ct_tmpls(&ntm);
+        struct StructInst *ins = h_p->wire.sym->adt()->regs->inst.ct_insts(&n);
+        struct StructTmpl *tp = h_p->wire.sym->adt()->regs->tmpl.ct_tmpls(&ntm);
         char msg[512];
 
         base = diag::ct_DiagStats::nsem();
@@ -2205,7 +2205,7 @@ impl ParseGenericOps for ct_ParseGeneric {
             for (k = 0; k < ins[i].nargs; k++) {
                 if (!tp[ti].bound[k][0]) continue;
                 arg = ins[i].carg[k];
-                struct AliasTable *w11_aliases_184 = symbols::sym_aliases(h_p->wire.sym)->table;
+                struct AliasTable *w11_aliases_184 = h_p->wire.sym->aliases()->table;
             
                 if (w11_aliases_184->find_trait(tp[ti].bound[k]) < 0) {
                     snprintf(msg, sizeof msg, "unknown trait '%s' in a generic bound",
@@ -2215,12 +2215,12 @@ impl ParseGenericOps for ct_ParseGeneric {
                 }
                 tbase = struct_name_text(arg);
                 if (!tbase) return h_p->wire.sup->ps_fail( "out of memory");
-                struct AdtTable *w11_adt_185 = symbols::sym_adt(h_p->wire.sym);
+                struct AdtTable *w11_adt_185 = h_p->wire.sym->adt();
                 si = w11_adt_185->find_struct(tbase);
                 ok = 0;
                 if (si >= 0) {
                     ok = self->impl_declares(si, tp[ti].bound[k]);
-                    struct AdtTable *w11_adt_186 = symbols::sym_adt(h_p->wire.sym);
+                    struct AdtTable *w11_adt_186 = h_p->wire.sym->adt();
                     for (k2 = 0; !ok && k2 < w11_adt_186->struct_at(si)->nuse; k2++)
                         if (strcmp(w11_adt_186->struct_at(si)->use[k2], tp[ti].bound[k]) == 0)
                             ok = 1;
@@ -2229,8 +2229,8 @@ impl ParseGenericOps for ct_ParseGeneric {
                        emitter only misses the per-instance vtable, which this
                        check never needs. */
                     if (!ok) {
-                        int ii = symbols::sym_adt(h_p->wire.sym)->regs->inst.ct_inst_find(tbase);
-                        struct AdtTable *w11_adt_187 = symbols::sym_adt(h_p->wire.sym);
+                        int ii = h_p->wire.sym->adt()->regs->inst.ct_inst_find(tbase);
+                        struct AdtTable *w11_adt_187 = h_p->wire.sym->adt();
                         int sj = ii >= 0 ? w11_adt_187->find_struct(ins[ii].tmpl) : -1;
                         if (sj >= 0) ok = self->impl_declares(sj, tp[ti].bound[k]);
                     }
@@ -2253,41 +2253,41 @@ impl ParseGenericOps for ct_ParseGeneric {
         const char *tbase;
 
         base = diag::ct_DiagStats::nsem();
-        for (i = 0; i < symbols::sym_adt(h_p->wire.sym)->ntraits; i++) {
-            if (symbols::sym_adt(h_p->wire.sym)->traits[i].tmpl < 0) continue;
-            if (symbols::sym_adt(h_p->wire.sym)->traits[i].owner != h_p->scratch.cur_unit) continue;
-            ti = symbols::sym_adt(h_p->wire.sym)->traits[i].tmpl;
-            for (k = 0; k < symbols::sym_adt(h_p->wire.sym)->traits[i].nargs; k++) {
+        for (i = 0; i < h_p->wire.sym->adt()->ntraits; i++) {
+            if (h_p->wire.sym->adt()->traits[i].tmpl < 0) continue;
+            if (h_p->wire.sym->adt()->traits[i].owner != h_p->scratch.cur_unit) continue;
+            ti = h_p->wire.sym->adt()->traits[i].tmpl;
+            for (k = 0; k < h_p->wire.sym->adt()->traits[i].nargs; k++) {
                 const char *arg;
-                if (!symbols::sym_adt(h_p->wire.sym)->traits[ti].bound[k][0]) continue;
-                arg = symbols::sym_adt(h_p->wire.sym)->traits[i].carg[k];
-                struct AliasTable *w11_aliases_188 = symbols::sym_aliases(h_p->wire.sym)->table;
+                if (!h_p->wire.sym->adt()->traits[ti].bound[k][0]) continue;
+                arg = h_p->wire.sym->adt()->traits[i].carg[k];
+                struct AliasTable *w11_aliases_188 = h_p->wire.sym->aliases()->table;
             
-                if (w11_aliases_188->find_trait(symbols::sym_adt(h_p->wire.sym)->traits[ti].bound[k]) < 0) {
+                if (w11_aliases_188->find_trait(h_p->wire.sym->adt()->traits[ti].bound[k]) < 0) {
                     snprintf(msg, sizeof msg, "unknown trait '%s' in a generic bound",
-                             symbols::sym_adt(h_p->wire.sym)->traits[ti].bound[k]);
-                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(symbols::sym_adt(h_p->wire.sym)->traits[i].line, 1), msg, ct_PsUtilNs::path());
+                             h_p->wire.sym->adt()->traits[ti].bound[k]);
+                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.sym->adt()->traits[i].line, 1), msg, ct_PsUtilNs::path());
                     continue;
                 }
                 tbase = struct_name_text(arg);
                 if (!tbase) return h_p->wire.sup->ps_fail( "out of memory");
-                struct AdtTable *w11_adt_189 = symbols::sym_adt(h_p->wire.sym);
+                struct AdtTable *w11_adt_189 = h_p->wire.sym->adt();
                 si = w11_adt_189->find_struct(tbase);
                 ok = 0;
                 if (si >= 0) {
-                    ok = self->impl_declares(si, symbols::sym_adt(h_p->wire.sym)->traits[ti].bound[k]);
-                    struct AdtTable *w11_adt_190 = symbols::sym_adt(h_p->wire.sym);
+                    ok = self->impl_declares(si, h_p->wire.sym->adt()->traits[ti].bound[k]);
+                    struct AdtTable *w11_adt_190 = h_p->wire.sym->adt();
                     for (k2 = 0; !ok && k2 < w11_adt_190->struct_at(si)->nuse; k2++)
                         if (strcmp(w11_adt_190->struct_at(si)->use[k2],
-                                   symbols::sym_adt(h_p->wire.sym)->traits[ti].bound[k]) == 0)
+                                   h_p->wire.sym->adt()->traits[ti].bound[k]) == 0)
                             ok = 1;
                 }
                 if (!ok) {
                     snprintf(msg, sizeof msg,
                              "'%s' does not satisfy the bound '%s' of '%s'",
-                             tbase, symbols::sym_adt(h_p->wire.sym)->traits[ti].bound[k],
-                             symbols::sym_adt(h_p->wire.sym)->traits[ti].name);
-                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(symbols::sym_adt(h_p->wire.sym)->traits[i].line, 1), msg, ct_PsUtilNs::path());
+                             tbase, h_p->wire.sym->adt()->traits[ti].bound[k],
+                             h_p->wire.sym->adt()->traits[ti].name);
+                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.sym->adt()->traits[i].line, 1), msg, ct_PsUtilNs::path());
                 }
             }
         }
@@ -2549,12 +2549,12 @@ impl ParseGenericOps for ct_ParseGeneric {
             h_p->wire.stream.set_tokstart(h_p->wire.stream.tokstart() + 1);
         }
         if (h_p->wire.sup->ps_expect( ">") != 0) return -1;
-        struct AliasTable *w11_aliases_191 = symbols::sym_aliases(h_p->wire.sym)->table;
+        struct AliasTable *w11_aliases_191 = h_p->wire.sym->aliases()->table;
     
         ti = w11_aliases_191->trait_inst(tname, nargs, arg, ctype, h_p->scratch.cur_unit);
-        struct CNameTable *w11_cnames_331 = symbols::sym_cnames(h_p->wire.sym);
+        struct CNameTable *w11_cnames_331 = h_p->wire.sym->cnames();
         if (ti < 0) return h_p->wire.sup->ps_fail( w11_cnames_331->last_error());
-        if (snprintf(tname, (size_t)cap, "%s", symbols::sym_adt(h_p->wire.sym)->traits[ti].name) >= cap)
+        if (snprintf(tname, (size_t)cap, "%s", h_p->wire.sym->adt()->traits[ti].name) >= cap)
             return h_p->wire.sup->ps_fail( "type name is too long");
         return ti;
     }
@@ -2652,26 +2652,26 @@ impl ParseEnumOps for ct_ParseEnum {
         /* v1-PH-2 S6b: `Option` / `Result` may shadow the built-in generic struct
            of the same name in this unit; every other visible template of that
            name is still a hard conflict. */
-        tbx_e = symbols::sym_adt(h_p->wire.sym)->regs->tmpl.ct_tmpl_find(name, h_p->scratch.cur_unit);
-        tps_e = symbols::sym_adt(h_p->wire.sym)->regs->tmpl.ct_tmpls(&tn_e);
-        shadowable_e = tbx_e >= 0 && tbx_e < symbols::sym_adt(h_p->wire.sym)->builtin_tmpl_hi
+        tbx_e = h_p->wire.sym->adt()->regs->tmpl.ct_tmpl_find(name, h_p->scratch.cur_unit);
+        tps_e = h_p->wire.sym->adt()->regs->tmpl.ct_tmpls(&tn_e);
+        shadowable_e = tbx_e >= 0 && tbx_e < h_p->wire.sym->adt()->builtin_tmpl_hi
                        && (strcmp(name, "Option") == 0
                            || strcmp(name, "Result") == 0);
         if (tbx_e >= 0
             && (!tps_e
                 || (tps_e[tbx_e].owner == h_p->scratch.cur_unit
-                    && tbx_e >= symbols::sym_adt(h_p->wire.sym)->builtin_tmpl_hi)
+                    && tbx_e >= h_p->wire.sym->adt()->builtin_tmpl_hi)
                 || !shadowable_e))
             return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(ltline, ltcol),
                 source::ct_scratch_fmt(
                     "generic ADT '%s' conflicts with an existing generic type of the same name",
                     name),
                 ct_PsUtilNs::path());
-        early_ti = symbols::sym_adt(h_p->wire.sym)->regs->tmpl.ct_tmpl_add(name, qname, nt, tparam, bound,
+        early_ti = h_p->wire.sym->adt()->regs->tmpl.ct_tmpl_add(name, qname, nt, tparam, bound,
                                               is_pub, h_p->scratch.cur_unit,
                                               ct_PsUtilNs::path(), tline);
         if (early_ti < 0) return h_p->wire.sup->ps_fail( "out of memory");
-        tps_e = symbols::sym_adt(h_p->wire.sym)->regs->tmpl.ct_tmpls(&tn_e);
+        tps_e = h_p->wire.sym->adt()->regs->tmpl.ct_tmpls(&tn_e);
         if (!tps_e) return h_p->wire.sup->ps_fail( "out of memory");
         tps_e[early_ti].is_adt = 1;
         tps_e[early_ti].adt = -1;
@@ -2716,10 +2716,10 @@ impl ParseEnumOps for ct_ParseEnum {
                                                    h_p->wire.stream.text_len());
                 if (!raw) return h_p->wire.sup->ps_fail( "out of memory");
                 h_p->wire.sup->ps_lex_next();
-                struct AliasTable *w11_aliases_192 = symbols::sym_aliases(h_p->wire.sym)->table;
+                struct AliasTable *w11_aliases_192 = h_p->wire.sym->aliases()->table;
             
                 bi = w11_aliases_192->find_trait(raw);
-                if ((bi >= 0 && symbols::sym_adt(h_p->wire.sym)->traits[bi].is_static)
+                if ((bi >= 0 && h_p->wire.sym->adt()->traits[bi].is_static)
                     || strcmp(raw, "Drop") == 0 || strcmp(raw, "Handback") == 0)
                     return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                         source::ct_scratch_fmt(
@@ -2802,14 +2802,14 @@ impl ParseEnumOps for ct_ParseEnum {
             int v, fld, seen;
             struct Adt *adts;
             int nadts;
-            v = symbols::sym_adt(h_p->wire.sym)->regs->adt.ct_adt_add_variant(adt, (*h_p->wire.arena->node(tn)).text,
+            v = h_p->wire.sym->adt()->regs->adt.ct_adt_add_variant(adt, (*h_p->wire.arena->node(tn)).text,
                     (*h_p->wire.arena->node(tn)).text, source::ct_PosNs::new((*h_p->wire.arena->node(tn)).line, (*h_p->wire.arena->node(tn)).num));
             if (v < 0)
                 return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*h_p->wire.arena->node(tn)).line, (*h_p->wire.arena->node(tn)).num),
                     source::ct_scratch_fmt(
                         "too many variants for ADT '%s' (limit 65536)", name),
                     ct_PsUtilNs::path());
-            adts = symbols::sym_adt(h_p->wire.sym)->regs->adt.ct_adts(&nadts);
+            adts = h_p->wire.sym->adt()->regs->adt.ct_adts(&nadts);
             for (fld = (*h_p->wire.arena->node(tn)).a; fld >= 0;
                  fld = (*h_p->wire.arena->node(fld)).next) {
                 for (seen = 0; seen < adts[adt].variants[v].nfields; seen++)
@@ -2820,7 +2820,7 @@ impl ParseEnumOps for ct_ParseEnum {
                                 "duplicate payload field '%s'",
                                 (*h_p->wire.arena->node(fld)).text2),
                             ct_PsUtilNs::path());
-                if (symbols::sym_adt(h_p->wire.sym)->regs->adt.ct_adt_add_field(adt, v, (*h_p->wire.arena->node(fld)).text2,
+                if (h_p->wire.sym->adt()->regs->adt.ct_adt_add_field(adt, v, (*h_p->wire.arena->node(fld)).text2,
                         (*h_p->wire.arena->node(fld)).text) < 0)
                     return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*h_p->wire.arena->node(fld)).line, (*h_p->wire.arena->node(fld)).num),
                         source::ct_scratch_fmt(
@@ -2850,26 +2850,26 @@ impl ParseEnumOps for ct_ParseEnum {
         int ti5, tn5, pi5;
         struct StructTmpl *tps5;
 
-        if (symbols::sym_adt(h_p->wire.sym)->regs->adt.ct_adt_set_template(adt, 0) != 0)
+        if (h_p->wire.sym->adt()->regs->adt.ct_adt_set_template(adt, 0) != 0)
             return h_p->wire.sup->ps_fail( "out of memory");
         for (pi5 = 0; pi5 < nt; pi5++)
-            if (symbols::sym_adt(h_p->wire.sym)->regs->adt.ct_adt_add_tparam(adt, tparam[pi5]) < 0)
+            if (h_p->wire.sym->adt()->regs->adt.ct_adt_add_tparam(adt, tparam[pi5]) < 0)
                 return h_p->wire.sup->ps_fail( "out of memory");
         /* The row was registered before the body when the pre-scan
            saw an ADT; only its ADT index was unknown. A declaration
            the scan missed still gets its row here. */
         if (early_ti < 0) {
-            int tbx_l = symbols::sym_adt(h_p->wire.sym)->regs->tmpl.ct_tmpl_find(name, h_p->scratch.cur_unit);
+            int tbx_l = h_p->wire.sym->adt()->regs->tmpl.ct_tmpl_find(name, h_p->scratch.cur_unit);
             int tn_l;
-            struct StructTmpl *tps_l = symbols::sym_adt(h_p->wire.sym)->regs->tmpl.ct_tmpls(&tn_l);
+            struct StructTmpl *tps_l = h_p->wire.sym->adt()->regs->tmpl.ct_tmpls(&tn_l);
             int shadowable_l = tbx_l >= 0
-                && tbx_l < symbols::sym_adt(h_p->wire.sym)->builtin_tmpl_hi
+                && tbx_l < h_p->wire.sym->adt()->builtin_tmpl_hi
                 && (strcmp(name, "Option") == 0
                     || strcmp(name, "Result") == 0);
             if (tbx_l >= 0
                 && (!tps_l
                     || (tps_l[tbx_l].owner == h_p->scratch.cur_unit
-                        && tbx_l >= symbols::sym_adt(h_p->wire.sym)->builtin_tmpl_hi)
+                        && tbx_l >= h_p->wire.sym->adt()->builtin_tmpl_hi)
                     || !shadowable_l))
                 return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(tline, tcol),
                     source::ct_scratch_fmt(
@@ -2878,14 +2878,14 @@ impl ParseEnumOps for ct_ParseEnum {
                     ct_PsUtilNs::path());
         }
         if (early_ti < 0) {
-            ti5 = symbols::sym_adt(h_p->wire.sym)->regs->tmpl.ct_tmpl_add(name, qname, nt, tparam, bound,
+            ti5 = h_p->wire.sym->adt()->regs->tmpl.ct_tmpl_add(name, qname, nt, tparam, bound,
                                              is_pub, h_p->scratch.cur_unit,
                                              ct_PsUtilNs::path(), tline);
             if (ti5 < 0) return h_p->wire.sup->ps_fail( "out of memory");
         } else {
             ti5 = early_ti;
         }
-        tps5 = symbols::sym_adt(h_p->wire.sym)->regs->tmpl.ct_tmpls(&tn5);
+        tps5 = h_p->wire.sym->adt()->regs->tmpl.ct_tmpls(&tn5);
         if (!tps5) return h_p->wire.sup->ps_fail( "out of memory");
         tps5[ti5].is_adt = 1;
         tps5[ti5].adt = adt;
@@ -2917,8 +2917,8 @@ impl ParseEnumOps for ct_ParseEnum {
             (*h_p->wire.arena->node(m)).text2 = source::ct_InternNs::intern(mname);
             if (!(*h_p->wire.arena->node(m)).text2) return h_p->wire.sup->ps_fail( "out of memory");
             (*h_p->wire.arena->node(m)).line = (*h_p->wire.arena->node(tn)).line;
-            struct ParseCtx *w11_ctx_332 = symbols::sym_ctx(h_p->wire.sym);
-            struct CNameTable *w11_cnames_333 = symbols::sym_cnames(h_p->wire.sym);
+            struct ParseCtx *w11_ctx_332 = h_p->wire.sym->ctx();
+            struct CNameTable *w11_cnames_333 = h_p->wire.sym->cnames();
             if (w11_ctx_332->declare_const(mname, cname, nsbuf, 0) < 0)
                 return h_p->wire.sup->ps_fail( w11_cnames_333->last_error());
             /* PH-57: also key the member by its source enum tag so the value
@@ -2947,9 +2947,9 @@ impl ParseImplOps for ct_ParseImpl {
                matching signature always wins over the first name match. A
                unique name resolves exactly as before. */
             int first = -1, pick = -1, cand;
-            tm_i = symbols::sym_adt(h_p->wire.sym)->traits[ti].nm;
-            for (cand = 0; cand < symbols::sym_adt(h_p->wire.sym)->traits[ti].nm; cand++) {
-                if (strcmp(symbols::sym_adt(h_p->wire.sym)->traits[ti].m[cand].name, mname) != 0)
+            tm_i = h_p->wire.sym->adt()->traits[ti].nm;
+            for (cand = 0; cand < h_p->wire.sym->adt()->traits[ti].nm; cand++) {
+                if (strcmp(h_p->wire.sym->adt()->traits[ti].m[cand].name, mname) != 0)
                     continue;
                 if (first < 0) first = cand;
                 if (pick < 0
@@ -2963,27 +2963,27 @@ impl ParseImplOps for ct_ParseImpl {
            function-pointer type, so the trait and the impl must agree.
            A missing/mismatched pair would otherwise fill one slot with the
            other shape. */
-        if (ti >= 0 && tm_i < symbols::sym_adt(h_p->wire.sym)->traits[ti].nm
-            && (meth_variadic ? 1 : 0) != symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].variadic) {
+        if (ti >= 0 && tm_i < h_p->wire.sym->adt()->traits[ti].nm
+            && (meth_variadic ? 1 : 0) != h_p->wire.sym->adt()->traits[ti].m[tm_i].variadic) {
             return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, mcol),
                 source::ct_scratch_fmt(
                     "'%s' is variadic in the trait but not in the impl (or the reverse)",
                     mname),
                 ct_PsUtilNs::path());
         }
-        if (ti >= 0 && tm_i < symbols::sym_adt(h_p->wire.sym)->traits[ti].nm) {
+        if (ti >= 0 && tm_i < h_p->wire.sym->adt()->traits[ti].nm) {
             const char *wmsg;
-            if (ret[0] && strcmp(ret, symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].ret) != 0) {
+            if (ret[0] && strcmp(ret, h_p->wire.sym->adt()->traits[ti].m[tm_i].ret) != 0) {
                 wmsg = source::ct_internf(
                          "return type '%s' does not match the trait's '%s'",
-                         ret, symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].ret);
+                         ret, h_p->wire.sym->adt()->traits[ti].m[tm_i].ret);
                 if (!wmsg) return h_p->wire.sup->ps_fail( "out of memory");
                 if (diag::ct_DiagBanner::sig_warn(source::ct_PosNs::new(mline, mcol), mname, rtrait, rstruct, wmsg, ct_PsUtilNs::path()) != 0)
                     return -1;
-            } else if (nimpl != symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].nparams) {
+            } else if (nimpl != h_p->wire.sym->adt()->traits[ti].m[tm_i].nparams) {
                 wmsg = source::ct_internf(
                          "takes %d parameter(s), the trait declares %d",
-                         nimpl, symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].nparams);
+                         nimpl, h_p->wire.sym->adt()->traits[ti].m[tm_i].nparams);
                 if (!wmsg) return h_p->wire.sup->ps_fail( "out of memory");
                 if (diag::ct_DiagBanner::sig_warn(source::ct_PosNs::new(mline, mcol), mname, rtrait, rstruct, wmsg, ct_PsUtilNs::path()) != 0)
                     return -1;
@@ -2996,7 +2996,7 @@ impl ParseImplOps for ct_ParseImpl {
                    stays unknown; the first mismatching position is enough. */
                 int pk = 0;
                 for (k2 = params; k2 > 0; k2 = (*h_p->wire.arena->node(k2)).next) {
-                    const char *ft = symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].type_at(pk);
+                    const char *ft = h_p->wire.sym->adt()->traits[ti].m[tm_i].type_at(pk);
                     if (!strchr(ft, '[') && !(*h_p->wire.arena->node(k2)).text3[0]
                         && h_p->wire.ex->slices.closure->decl_type_compat(ft, (*h_p->wire.arena->node(k2)).text) == 1) {
                         wmsg = source::ct_internf(
@@ -3017,13 +3017,13 @@ impl ParseImplOps for ct_ParseImpl {
                compile as an incompatible function pointer and misread the
                arguments, so this one is a hard error rather than the
                forgiving signature warning above. */
-            if (tm_i < symbols::sym_adt(h_p->wire.sym)->traits[ti].nm) {
+            if (tm_i < h_p->wire.sym->adt()->traits[ti].nm) {
                 int pk2 = 0;
                 for (k2 = params; k2 > 0
-                     && pk2 < symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].nparams;
+                     && pk2 < h_p->wire.sym->adt()->traits[ti].m[tm_i].nparams;
                      k2 = (*h_p->wire.arena->node(k2)).next, pk2++) {
                     int impl_ann = (*h_p->wire.arena->node(k2)).aux;
-                    int trait_ann = symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].ann_at(pk2);
+                    int trait_ann = h_p->wire.sym->adt()->traits[ti].m[tm_i].ann_at(pk2);
                     if (impl_ann != trait_ann) {
                         char amsg[MAX_TEXT + 96];
                         snprintf(amsg, sizeof amsg,
@@ -3092,8 +3092,8 @@ impl ParseImplOps for ct_ParseImpl {
         /* The emitted function takes the trait's return type (L2 does the
            same), so a mismatching impl still yields C that compiles; the
            map keeps the impl's written type in `text`. */
-        if (ti >= 0 && tm_i < symbols::sym_adt(h_p->wire.sym)->traits[ti].nm) {
-                (*h_p->wire.arena->node(mnode)).text3 = source::ct_InternNs::intern(symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].ret);
+        if (ti >= 0 && tm_i < h_p->wire.sym->adt()->traits[ti].nm) {
+                (*h_p->wire.arena->node(mnode)).text3 = source::ct_InternNs::intern(h_p->wire.sym->adt()->traits[ti].m[tm_i].ret);
                 if (!(*h_p->wire.arena->node(mnode)).text3) return h_p->wire.sup->ps_fail( "out of memory");
         }
         (*h_p->wire.arena->node(mnode)).a = params;
@@ -3105,7 +3105,7 @@ impl ParseImplOps for ct_ParseImpl {
            and the emitters need the row to spell a duplicate name's vtable
            slot. -1 keeps the "no trait row" case explicit. */
         (*h_p->wire.arena->node(mnode)).d = (ti >= 0
-                                       && tm_i < symbols::sym_adt(h_p->wire.sym)->traits[ti].nm)
+                                       && tm_i < h_p->wire.sym->adt()->traits[ti].nm)
                                       ? tm_i : -1;
         /* D-035 D3.4: the definition emitter reads the tail from this
            free `sflags` bit (`1`); the trait row owns the slot type. */
@@ -3118,11 +3118,11 @@ impl ParseImplOps for ct_ParseImpl {
         int tm_i, k2, found;
 
         if (ti < 0) return 0;
-        for (tm_i = 0; tm_i < symbols::sym_adt(h_p->wire.sym)->traits[ti].nm; tm_i++) {
-            if (symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].body >= 0) continue;
+        for (tm_i = 0; tm_i < h_p->wire.sym->adt()->traits[ti].nm; tm_i++) {
+            if (h_p->wire.sym->adt()->traits[ti].m[tm_i].body >= 0) continue;
             found = 0;
             for (k2 = (*h_p->wire.arena->node(node)).a; k2 >= 0; k2 = (*h_p->wire.arena->node(k2)).next)
-                if (strcmp((*h_p->wire.arena->node(k2)).text2, symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].name) == 0) {
+                if (strcmp((*h_p->wire.arena->node(k2)).text2, h_p->wire.sym->adt()->traits[ti].m[tm_i].name) == 0) {
                     found = 1;
                     break;
                 }
@@ -3132,7 +3132,7 @@ impl ParseImplOps for ct_ParseImpl {
                 diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(brace_line, brace_col),
                     source::ct_scratch_fmt(
                         "trait method '%s' is not implemented for struct '%s'",
-                        symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].name, sname),
+                        h_p->wire.sym->adt()->traits[ti].m[tm_i].name, sname),
                     ct_PsUtilNs::path());
             }
         }
@@ -3162,10 +3162,10 @@ impl ParseImplOps for ct_ParseImpl {
         *node_out = NO_NODE;
         if (h_p->wire.stream.peek() != T_PUNCT
             || !h_p->wire.stream.tok_is("{")) return 0;
-            struct BareTable *w11_bares_39 = symbols::sym_bares(h_p->wire.sym);
+            struct BareTable *w11_bares_39 = h_p->wire.sym->bares();
         rinh = w11_bares_39->resolve_type_text(tname);
         if (!rinh) { *node_out = -1; return 1; }
-        struct AdtTable *w11_adt_193 = symbols::sym_adt(h_p->wire.sym);
+        struct AdtTable *w11_adt_193 = h_p->wire.sym->adt();
         si_inh = w11_adt_193->find_struct(rinh);
         if (si_inh >= 0) {
             *node_out = h_p->parse_impl_inherent(rinh, si_inh, impl_line);
@@ -3176,8 +3176,8 @@ impl ParseImplOps for ct_ParseImpl {
            negative for an ADT (see parse_impl_inherent); `-2 - adt` keeps template
            impls (-1) distinct. */
         {
-            int adi_inh = symbols::sym_adt(h_p->wire.sym)->regs->adt.ct_adt_find(rinh);
-            if (adi_inh < 0) adi_inh = symbols::sym_adt(h_p->wire.sym)->regs->adt.ct_adt_find(tname);
+            int adi_inh = h_p->wire.sym->adt()->regs->adt.ct_adt_find(rinh);
+            if (adi_inh < 0) adi_inh = h_p->wire.sym->adt()->regs->adt.ct_adt_find(tname);
             if (adi_inh >= 0) {
                 *node_out = h_p->parse_impl_inherent(rinh, -2 - adi_inh, impl_line);
                 return 1;
@@ -3294,10 +3294,10 @@ impl ParseImplOps for ct_ParseImpl {
                                                    h_p->wire.stream.text_len());
                 if (!raw) return h_p->wire.sup->ps_fail( "out of memory");
                 h_p->wire.sup->ps_lex_next();
-                struct BareTable *w11_bares_40 = symbols::sym_bares(h_p->wire.sym);
+                struct BareTable *w11_bares_40 = h_p->wire.sym->bares();
                 bound = w11_bares_40->resolve_type_text(raw);
                 if (!bound) return h_p->wire.sup->ps_fail( "out of memory");
-                struct AliasTable *w11_aliases_194 = symbols::sym_aliases(h_p->wire.sym)->table;
+                struct AliasTable *w11_aliases_194 = h_p->wire.sym->aliases()->table;
             
                 bi = w11_aliases_194->find_trait(bound);
                 if (bi < 0 && strcmp(bound, "Drop") != 0 && strcmp(bound, "Handback") != 0)
@@ -3308,7 +3308,7 @@ impl ParseImplOps for ct_ParseImpl {
                 /* L28-3: a `.m.ct` static trait has no vtable slot, and the two
                    built-in traits have no vtable at all; a bound would emit a
                    symbol nobody defines. */
-                if ((bi >= 0 && symbols::sym_adt(h_p->wire.sym)->traits[bi].is_static)
+                if ((bi >= 0 && h_p->wire.sym->adt()->traits[bi].is_static)
                     || strcmp(bound, "Drop") == 0 || strcmp(bound, "Handback") == 0)
                     return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(bline, bcol),
                         source::ct_scratch_fmt(
@@ -3376,7 +3376,7 @@ impl ParseImplOps for ct_ParseImpl {
             h_p->wire.sup->ps_pop_scope();
             return -1;
         }
-        struct FnRegistry *w11_fns_95 = symbols::sym_fns(h_p->wire.sym);
+        struct FnRegistry *w11_fns_95 = h_p->wire.sym->fns();
         if (attr >= 0) w11_fns_95->fn_at(fi)->attr = attr;
         /* `extern` names a C library symbol: never mangled, even when the
            prototype is exported to the header */
@@ -3407,7 +3407,7 @@ impl ParseFuncOps for ct_ParseImpl {
            `pub` functions follow; `extern` is exempt because the symbol belongs to
            the C library and keeps its own spelling. `gns` is the underscore form a
            qualified reference matches (`a_b`). */
-        if (is_extern || !symbols::sym_scope(h_p->wire.sym)->ns || !symbols::sym_scope(h_p->wire.sym)->ns[0]) {
+        if (is_extern || !h_p->wire.sym->scope()->ns || !h_p->wire.sym->scope()->ns[0]) {
             cname = source::ct_InternNs::intern(name);
             gns = "";
         } else {
@@ -3416,10 +3416,10 @@ impl ParseFuncOps for ct_ParseImpl {
                longer than 159 bytes, and a qualified reference could then no
                longer match it. */
             size_t nl;
-            cname = source::ct_InternNs::join(symbols::sym_scope(h_p->wire.sym)->ns, name);
+            cname = source::ct_InternNs::join(h_p->wire.sym->scope()->ns, name);
             if (!cname) return h_p->wire.sup->ps_fail( "out of memory");
-            nl = strlen(symbols::sym_scope(h_p->wire.sym)->ns);
-            gns = source::ct_InternNs::intern_len(symbols::sym_scope(h_p->wire.sym)->ns, (int)nl - 1);
+            nl = strlen(h_p->wire.sym->scope()->ns);
+            gns = source::ct_InternNs::intern_len(h_p->wire.sym->scope()->ns, (int)nl - 1);
             if (!gns) return h_p->wire.sup->ps_fail( "out of memory");
         }
         if (!cname) return h_p->wire.sup->ps_fail( "out of memory");
@@ -3440,8 +3440,8 @@ impl ParseFuncOps for ct_ParseImpl {
         if (!is_extern
             && h_p->wire.sup->ps_claim_value_name( name, cname, is_static) != 0)
             return -1;
-            struct ParseCtx *w11_ctx_336 = symbols::sym_ctx(h_p->wire.sym);
-            struct CNameTable *w11_cnames_337 = symbols::sym_cnames(h_p->wire.sym);
+            struct ParseCtx *w11_ctx_336 = h_p->wire.sym->ctx();
+            struct CNameTable *w11_cnames_337 = h_p->wire.sym->cnames();
         /* a file-scope name is visible to every function body */
         if (w11_ctx_336->declare_global(name, ret, cname, gns, 0) < 0)
             return h_p->wire.sup->ps_fail( w11_cnames_337->last_error());
@@ -3454,10 +3454,10 @@ impl ParseFuncOps for ct_ParseImpl {
             int dim_col = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
             if (h_p->wire.ex->slices.static_type->parse_array_dims(g) != 0) return -1;
             if ((*h_p->wire.arena->node(g)).text3[0]) {
-            struct ParseCtx *w11_ctx_338 = symbols::sym_ctx(h_p->wire.sym);
+            struct ParseCtx *w11_ctx_338 = h_p->wire.sym->ctx();
                 int vi = w11_ctx_338->find_var(name);
                 if (vi >= 0) {
-                struct Scope *w11_scope_339 = symbols::sym_scope(h_p->wire.sym);
+                struct Scope *w11_scope_339 = h_p->wire.sym->scope();
                     /* V29-4e: a file-scope array is an array too. The subscript
                        checker counts dimensions from `is_array`, so leaving it
                        clear made `Vec<int> g[2]; g[0]` look like indexing a
@@ -3644,11 +3644,11 @@ impl ParseFuncOps for ct_ParseImpl {
                 *use = source::ct_InternNs::intern_len(h_p->wire.stream.text_ptr(),
                                                    h_p->wire.stream.text_len());
                 if (!*use) return h_p->wire.sup->ps_fail( "out of memory");
-                struct BareTable *w11_bares_41 = symbols::sym_bares(h_p->wire.sym);
+                struct BareTable *w11_bares_41 = h_p->wire.sym->bares();
                 ruse = w11_bares_41->resolve_type_text((*use));
                 if (!ruse) return -1;
                 *use = ruse;
-                struct AliasTable *w11_aliases_195 = symbols::sym_aliases(h_p->wire.sym)->table;
+                struct AliasTable *w11_aliases_195 = h_p->wire.sym->aliases()->table;
             
                 *ti = w11_aliases_195->find_trait((*use));
                 if (*ti < 0 && strcmp((*use), "Drop") != 0 && strcmp((*use), "Handback") != 0)
@@ -3776,7 +3776,7 @@ impl ParseFuncOps for ct_ParseImpl {
             if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0) {
                 ti = -1;
             } else {
-            struct AliasTable *w11_aliases_196 = symbols::sym_aliases(h_p->wire.sym)->table;
+            struct AliasTable *w11_aliases_196 = h_p->wire.sym->aliases()->table;
         
                 ti = w11_aliases_196->find_trait(tname);
                 if (ti < 0) return h_p->wire.sup->ps_fail( "impl of an unknown trait");
@@ -3798,9 +3798,9 @@ impl ParseFuncOps for ct_ParseImpl {
 
     expr_type_spelling(h_p->wire.ex->slices.type_parse)->in_generic_bound = "";
     {
-        int tbi = symbols::sym_adt(h_p->wire.sym)->regs->tmpl.ct_tmpl_find(tmpl, h_p->scratch.cur_unit);
+        int tbi = h_p->wire.sym->adt()->regs->tmpl.ct_tmpl_find(tmpl, h_p->scratch.cur_unit);
         int tbn, kb;
-        struct StructTmpl *tps = symbols::sym_adt(h_p->wire.sym)->regs->tmpl.ct_tmpls(&tbn);
+        struct StructTmpl *tps = h_p->wire.sym->adt()->regs->tmpl.ct_tmpls(&tbn);
         (void)tbn;
         if (tbi >= 0 && tps && tps[tbi].ntparams > 0 && tn[0][0]) {
             for (kb = 0; kb < nargs; kb++)
@@ -3826,13 +3826,13 @@ impl ParseFuncOps for ct_ParseImpl {
        name the template's variants. The emitted C still spells the
        receiver `void *` and casts, exactly like the bounded-struct path. */
     {
-        int tbi2 = symbols::sym_adt(h_p->wire.sym)->regs->tmpl.ct_tmpl_find(tmpl, h_p->scratch.cur_unit);
+        int tbi2 = h_p->wire.sym->adt()->regs->tmpl.ct_tmpl_find(tmpl, h_p->scratch.cur_unit);
         int tbn2;
-        struct StructTmpl *tps2 = symbols::sym_adt(h_p->wire.sym)->regs->tmpl.ct_tmpls(&tbn2);
+        struct StructTmpl *tps2 = h_p->wire.sym->adt()->regs->tmpl.ct_tmpls(&tbn2);
         (void)tbn2;
         if (tbi2 >= 0 && tps2 && tps2[tbi2].is_adt) {
             int adn2;
-            struct Adt *ad2 = symbols::sym_adt(h_p->wire.sym)->regs->adt.ct_adts(&adn2);
+            struct Adt *ad2 = h_p->wire.sym->adt()->regs->adt.ct_adts(&adn2);
             int ai2 = tps2[tbi2].adt;
             if (!ad2 || ai2 < 0 || ai2 >= adn2)
                 return h_p->wire.sup->ps_fail( "the ADT row is missing");
@@ -3858,12 +3858,12 @@ impl ParseFuncOps for ct_ParseImpl {
     (*h_p->wire.arena->node(node)).text3 = source::ct_InternNs::intern(ct_PsUtilNs::path());
     if (!(*h_p->wire.arena->node(node)).text3) return h_p->wire.sup->ps_fail( "out of memory");
     (*h_p->wire.arena->node(node)).aux = -1;   /* no struct row: this is a template */
-    (*h_p->wire.arena->node(node)).num = symbols::sym_adt(h_p->wire.sym)->regs->impl.ct_impl_add(tmpl, nt, tn,
+    (*h_p->wire.arena->node(node)).num = h_p->wire.sym->adt()->regs->impl.ct_impl_add(tmpl, nt, tn,
                                                              nargs, pat, use,
                                                              node, h_p->scratch.cur_unit, line);
     if ((*h_p->wire.arena->node(node)).num < 0) return h_p->wire.sup->ps_fail( "out of memory");
     if (use[0] && (*h_p->wire.arena->node(node)).num >= 0) {
-                         struct AliasTable *w11_aliases_197 = symbols::sym_aliases(h_p->wire.sym)->table;
+                         struct AliasTable *w11_aliases_197 = h_p->wire.sym->aliases()->table;
                      
         /* Instances that already exist adopt the trait now; the ones that
            appear later adopt it in `parse_inst_type`. Both fill the use
@@ -3873,12 +3873,12 @@ impl ParseFuncOps for ct_ParseImpl {
         int is_builtin = (strcmp(use, "Drop") == 0 || strcmp(use, "Handback") == 0)
                          && w11_aliases_197->find_trait(use) < 0;
         int ii2, nins2;
-        struct StructInst *ins2 = symbols::sym_adt(h_p->wire.sym)->regs->inst.ct_insts(&nins2);
+        struct StructInst *ins2 = h_p->wire.sym->adt()->regs->inst.ct_insts(&nins2);
         for (ii2 = 0; ii2 < nins2; ii2++)
-            if (symbols::sym_adt(h_p->wire.sym)->regs->impl.ct_impl_matches((*h_p->wire.arena->node(node)).num, ii2)) {
+            if (h_p->wire.sym->adt()->regs->impl.ct_impl_matches((*h_p->wire.arena->node(node)).num, ii2)) {
                 if (is_builtin) {
                     if (strcmp(use, "Drop") == 0) {
-                    struct AdtTable *w11_adt_198 = symbols::sym_adt(h_p->wire.sym);
+                    struct AdtTable *w11_adt_198 = h_p->wire.sym->adt();
                         int si_d = w11_adt_198->find_struct(ins2[ii2].name);
                         if (si_d >= 0)
                             w11_adt_198->struct_at(si_d)->has_drop_impl = 1;
@@ -3906,7 +3906,7 @@ impl ParseBodyOps for ct_ParseBody {
         t = source::ct_InternNs::intern_len(type, (int)bl);
         if (!t) return -1;
         if (strncmp(t, "struct ", 7) == 0) t += 7;
-        struct AdtTable *w11_adt_176 = symbols::sym_adt(h_p->wire.sym);
+        struct AdtTable *w11_adt_176 = h_p->wire.sym->adt();
         return w11_adt_176->find_struct(t);
     }
     int check_borrow_param(int pnode, struct Pos srcpos)
@@ -3919,10 +3919,10 @@ impl ParseBodyOps for ct_ParseBody {
         if (si < 0)
             return diag::ct_DiagBanner::sem_error(srcpos,
                                    "'borrow' requires a struct pointer parameter", ct_PsUtilNs::path());
-                                   struct ParseCtx *w11_ctx_315 = symbols::sym_ctx(h_p->wire.sym);
+                                   struct ParseCtx *w11_ctx_315 = h_p->wire.sym->ctx();
         vi = w11_ctx_315->find_var((*h_p->wire.arena->node(pnode)).text2);
         if (vi >= 0) {
-        struct Scope *w11_scope_316 = symbols::sym_scope(h_p->wire.sym);
+        struct Scope *w11_scope_316 = h_p->wire.sym->scope();
             w11_scope_316->var_at(vi)->borrowed = 1;
             w11_scope_316->var_at(vi)->is_param = 1;
             w11_scope_316->var_at(vi)->own_line = srcpos.line;
@@ -3986,20 +3986,20 @@ impl ParseBodyOps for ct_ParseBody {
             return h_p->wire.sup->ps_fail( "a union cannot use a trait");
         if (!is_union && h_p->wire.stream.peek() == T_ID && h_p->wire.stream.tok_is("use")) {
             h_p->wire.sup->ps_lex_next();
-            struct AdtTable *w11_adt_203 = symbols::sym_adt(h_p->wire.sym);
+            struct AdtTable *w11_adt_203 = h_p->wire.sym->adt();
             if (qname[0] && self->parser_parse_use_list(w11_adt_203->find_struct(qname)) != 0) return -1;
             /* every trait named in `use` must already be defined (the built-in
                Drop never joins the list); L2 reports the first miss at the
                struct's '{', so the remembered position is what is used here */
             if (qname[0]) {
                 int si3, ui3;
-                struct AdtTable *w11_adt_204 = symbols::sym_adt(h_p->wire.sym);
+                struct AdtTable *w11_adt_204 = h_p->wire.sym->adt();
                 si3 = w11_adt_204->find_struct(qname);
                 if (si3 >= 0) {
-                struct AdtTable *w11_adt_205 = symbols::sym_adt(h_p->wire.sym);
+                struct AdtTable *w11_adt_205 = h_p->wire.sym->adt();
                     for (ui3 = 0; ui3 < w11_adt_205->struct_at(si3)->nuse; ui3++) {
-                    struct AliasTable *w11_aliases_206 = symbols::sym_aliases(h_p->wire.sym)->table;
-                    struct AdtTable *w11_adt_207 = symbols::sym_adt(h_p->wire.sym);
+                    struct AliasTable *w11_aliases_206 = h_p->wire.sym->aliases()->table;
+                    struct AdtTable *w11_adt_207 = h_p->wire.sym->adt();
                         if (w11_aliases_206->find_trait(w11_adt_207->struct_at(si3)->use[ui3]) < 0)
                             return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(brace_line, brace_col),
                                 source::ct_scratch_fmt(
@@ -4233,12 +4233,12 @@ impl ParseBodyOps for ct_ParseBody {
         }
         nm = (*h_p->wire.arena->node(m)).text2;
         if (!nm[0]) return 0;
-        struct CNameTable *w11_cnames_355 = symbols::sym_cnames(h_p->wire.sym);
+        struct CNameTable *w11_cnames_355 = h_p->wire.sym->cnames();
                                /* a nameless padding bit-field */
         if (w11_cnames_355->reserved_name(nm))
             return h_p->wire.sup->ps_fail( "identifier '__ct_' is reserved for the compiler");
         if (h_p->state.cur_record && h_p->state.cur_record[0]) {
-        struct AdtTable *w11_adt_271 = symbols::sym_adt(h_p->wire.sym);
+        struct AdtTable *w11_adt_271 = h_p->wire.sym->adt();
             si = w11_adt_271->find_struct(h_p->state.cur_record);
             if (si < 0) return 0;
             for (i = 0; i < w11_adt_271->struct_at(si)->nfields; i++)
@@ -4248,7 +4248,7 @@ impl ParseBodyOps for ct_ParseBody {
             if (w11_adt_271->ensure_struct_field_capacity(si,
                     w11_adt_271->struct_at(si)->nfields + 1) != 0) return -1;
             {
-            struct AdtTable *w11_adt_274 = symbols::sym_adt(h_p->wire.sym);
+            struct AdtTable *w11_adt_274 = h_p->wire.sym->adt();
                 w11_adt_274->struct_field_at(si, w11_adt_274->struct_at(si)->nfields)->name =
                     source::ct_InternNs::intern(nm);
                 if (!w11_adt_274->struct_field_at(si, w11_adt_274->struct_at(si)->nfields)->name)
@@ -4487,13 +4487,13 @@ impl ParseFieldOps for ct_ParseBody {
         if (sindex < 0) return h_p->wire.sup->ps_fail( "unknown struct in 'use'");
         for (;;) {
             if (h_p->wire.stream.peek() != T_ID) return h_p->wire.sup->ps_fail( "expected a trait name");
-            struct BareTable *w11_bares_51 = symbols::sym_bares(h_p->wire.sym);
+            struct BareTable *w11_bares_51 = h_p->wire.sym->bares();
             tname = w11_bares_51->resolve_type_text(source::ct_InternNs::intern_len(h_p->wire.stream.text_ptr(), h_p->wire.stream.text_len()));
             if (!tname) return h_p->wire.sup->ps_fail( "out of memory");
-            struct AliasTable *w11_aliases_285 = symbols::sym_aliases(h_p->wire.sym)->table;
+            struct AliasTable *w11_aliases_285 = h_p->wire.sym->aliases()->table;
         
             uti = w11_aliases_285->find_trait(tname);
-            if (uti >= 0 && symbols::sym_adt(h_p->wire.sym)->traits[uti].is_static)
+            if (uti >= 0 && h_p->wire.sym->adt()->traits[uti].is_static)
                 return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                     "a static trait cannot be adopted", ct_PsUtilNs::path());
             h_p->wire.sup->ps_lex_next();
@@ -4508,16 +4508,16 @@ impl ParseFieldOps for ct_ParseBody {
             /* `Drop` is built in (Phase 5): it carries no vptr or vtable, so it
                never joins the `use` list -- only the flag matters */
             if (strcmp(tname, "Drop") == 0) {
-            struct AdtTable *w11_adt_286 = symbols::sym_adt(h_p->wire.sym);
+            struct AdtTable *w11_adt_286 = h_p->wire.sym->adt();
                 w11_adt_286->struct_at(sindex)->uses_drop = 1;
             /* `Handback` is built in as well: a borrowed object is handed back
                to its pool, so it carries no vptr or vtable and never joins the
                `use` list -- only the flag matters */
             } else if (strcmp(tname, "Handback") == 0) {
-            struct AdtTable *w11_adt_287 = symbols::sym_adt(h_p->wire.sym);
+            struct AdtTable *w11_adt_287 = h_p->wire.sym->adt();
                 w11_adt_287->struct_at(sindex)->uses_handback = 1;
             } else {
-            struct AdtTable *w11_adt_288 = symbols::sym_adt(h_p->wire.sym);
+            struct AdtTable *w11_adt_288 = h_p->wire.sym->adt();
                 if (w11_adt_288->struct_at(sindex)->nuse >= MAX_TRAITS)
                     return h_p->wire.sup->ps_fail( "too many used traits");
                 w11_adt_288->struct_at(sindex)->use[w11_adt_288->struct_at(sindex)->nuse] =
@@ -4917,12 +4917,12 @@ impl ParseOps for Parser {
             if (pr < 0) return -1;
             if (pr) return NO_NODE;
         }
-        symbols::sym_ctx(self->wire.sym)->ret_type = ret;
+        self->wire.sym->ctx()->ret_type = ret;
         self->scratch.cur_func = name;
         /* the body is the leak analysis window; its own scope is the frame a
            deeper return counts as conditional against */
         ct_PsLeakNs::set_leak_active(1);
-        ct_PsLeakNs::set_leak_frame(symbols::sym_scope(self->wire.sym)->nscope + 1);
+        ct_PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
         ct_PsLeakNs::set_leak_impl(0);
         ct_PsLeakNs::set_ret_owned(0);
         self->wire.st->slices.control->func_begin();
@@ -4950,7 +4950,7 @@ impl ParseOps for Parser {
         ct_PsLeakNs::set_leak_active(0);
         ct_PsLeakNs::set_leak_frame(-1);
         self->scratch.cur_func = "";
-        symbols::sym_ctx(self->wire.sym)->ret_type = "";
+        self->wire.sym->ctx()->ret_type = "";
         if (b < 0) {
             self->wire.sup->ps_pop_scope();
             return -1;
@@ -4974,13 +4974,13 @@ impl ParseOps for Parser {
             self->wire.sup->ps_pop_scope();
             return -1;
         }
-        struct FnRegistry *w11_fns_99 = symbols::sym_fns(self->wire.sym);
+        struct FnRegistry *w11_fns_99 = self->wire.sym->fns();
         if (attr >= 0) w11_fns_99->fn_at(fi)->attr = attr;
         w11_fns_99->fn_at(fi)->ret_owned = ct_PsLeakNs::ret_owned();
         w11_fns_99->fn_at(fi)->variadic = self->scratch.variadic;
         w11_fns_99->fn_at(fi)->line = func_line;
         if (is_generic) {
-        struct FnRegistry *w11_fns_103 = symbols::sym_fns(self->wire.sym);
+        struct FnRegistry *w11_fns_103 = self->wire.sym->fns();
             w11_fns_103->fn_at(fi)->ntparams = 1;
             w11_fns_103->fn_at(fi)->is_static = 1;
                /* D26-4: instances stay in this unit */
@@ -5177,10 +5177,10 @@ impl ParseParamsOps for Parser {
             if (self->wire.sup->ps_decl_name_check( name) != 0) return -1;
             if (self->wire.sup->ps_declare_var( name, typebuf) != 0) return -1;
             {
-            struct ParseCtx *w11_ctx_342 = symbols::sym_ctx(self->wire.sym);
+            struct ParseCtx *w11_ctx_342 = self->wire.sym->ctx();
                 int vi = w11_ctx_342->find_var(name);
                 if (vi >= 0) {
-                struct Scope *w11_scope_343 = symbols::sym_scope(self->wire.sym);
+                struct Scope *w11_scope_343 = self->wire.sym->scope();
                     w11_scope_343->var_at(vi)->is_fnparam = 1;
                     w11_scope_343->var_at(vi)->ref_param = seen_ref;
                     w11_scope_343->var_at(vi)->out_param = seen_out;
@@ -5188,7 +5188,7 @@ impl ParseParamsOps for Parser {
                        parameter is bound by the caller. */
                     w11_scope_343->var_at(vi)->initialized = seen_out ? 0 : 1;
                     if (is_slice) {
-                    struct Scope *w11_scope_347 = symbols::sym_scope(self->wire.sym);
+                    struct Scope *w11_scope_347 = self->wire.sym->scope();
                         w11_scope_347->var_at(vi)->is_slice = 1;
                         w11_scope_347->var_at(vi)->slice_elem =
                             source::ct_InternNs::intern(slice_elem);
@@ -5199,10 +5199,10 @@ impl ParseParamsOps for Parser {
                 }
             }
             if ((*self->wire.arena->node(p)).text3[0]) {
-            struct ParseCtx *w11_ctx_351 = symbols::sym_ctx(self->wire.sym);
+            struct ParseCtx *w11_ctx_351 = self->wire.sym->ctx();
                 int vi = w11_ctx_351->find_var(name);
                 if (vi >= 0) {
-                struct Scope *w11_scope_352 = symbols::sym_scope(self->wire.sym);
+                struct Scope *w11_scope_352 = self->wire.sym->scope();
                     w11_scope_352->var_at(vi)->is_array = 1;
                     w11_scope_352->var_at(vi)->dims =
                         source::ct_InternNs::intern((*self->wire.arena->node(p)).text3);
@@ -5410,7 +5410,7 @@ impl ParseRecordDeclOps for Parser {
                                                        self->wire.stream.text_len());
                     if (!raw) return self->wire.sup->ps_fail( "out of memory");
                     self->wire.sup->ps_lex_next();
-                    struct AliasTable *w11_aliases_200 = symbols::sym_aliases(self->wire.sym)->table;
+                    struct AliasTable *w11_aliases_200 = self->wire.sym->aliases()->table;
                     
                     /* L28-3 (unchanged text): the two built-in traits carry no
                        vtable at all and a `.m.ct` static trait has no slot, so
@@ -5418,7 +5418,7 @@ impl ParseRecordDeclOps for Parser {
                        by name for the built-ins, whether or not the user has
                        declared a same-named trait. */
                     bi = w11_aliases_200->find_trait(raw);
-                    if ((bi >= 0 && symbols::sym_adt(self->wire.sym)->traits[bi].is_static)
+                    if ((bi >= 0 && self->wire.sym->adt()->traits[bi].is_static)
                         || strcmp(raw, "Drop") == 0 || strcmp(raw, "Handback") == 0)
                         return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(bline, bcol),
                             source::ct_scratch_fmt(
@@ -5451,7 +5451,7 @@ impl ParseRecordDeclOps for Parser {
         /* A second body for an already-defined tag is a hard error; a forward
            declaration above it is fine. L2 reports it at the '{'. */
         if (qname[0]) {
-        struct AdtTable *w11_adt_201 = symbols::sym_adt(self->wire.sym);
+        struct AdtTable *w11_adt_201 = self->wire.sym->adt();
             int ex = w11_adt_201->find_struct(qname);
             if (ex >= 0 && w11_adt_201->struct_at(ex)->defined)
                 return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
@@ -5490,10 +5490,10 @@ impl ParseRecordDeclOps for Parser {
             return -1;
 
         if (qname[0]) {
-        struct AdtTable *w11_adt_208 = symbols::sym_adt(self->wire.sym);
+        struct AdtTable *w11_adt_208 = self->wire.sym->adt();
             int di = w11_adt_208->find_struct(qname);
             if (di >= 0) {
-            struct AdtTable *w11_adt_209 = symbols::sym_adt(self->wire.sym);
+            struct AdtTable *w11_adt_209 = self->wire.sym->adt();
                 w11_adt_209->struct_at(di)->defined = 1;
                 w11_adt_209->struct_at(di)->is_pub = self->state.decl_pub;
                 w11_adt_209->struct_at(di)->line = struct_line;
@@ -5511,22 +5511,22 @@ impl ParseRecordDeclOps for Parser {
         if (templ && qname[0]) {
             int di, ti4, tn4, fi4, ui4;
             struct StructTmpl *tps;
-            struct AdtTable *w11_adt_215 = symbols::sym_adt(self->wire.sym);
+            struct AdtTable *w11_adt_215 = self->wire.sym->adt();
             di = w11_adt_215->find_struct(qname);
-            ti4 = symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_add(name, qname, nt, tparam, bound,
+            ti4 = self->wire.sym->adt()->regs->tmpl.ct_tmpl_add(name, qname, nt, tparam, bound,
                               self->state.decl_pub, self->scratch.cur_unit, ct_PsUtilNs::path(),
                               struct_line);
             if (ti4 < 0) return self->wire.sup->ps_fail( "out of memory");
-            tps = symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpls(&tn4);
+            tps = self->wire.sym->adt()->regs->tmpl.ct_tmpls(&tn4);
             if (di >= 0 && tps) {
-            struct AliasTable *w11_aliases_216 = symbols::sym_aliases(self->wire.sym)->table;
-            struct AdtTable *w11_adt_217 = symbols::sym_adt(self->wire.sym);
+            struct AliasTable *w11_aliases_216 = self->wire.sym->aliases()->table;
+            struct AdtTable *w11_adt_217 = self->wire.sym->adt();
                 if (w11_aliases_216->ensure_tmpl_field_capacity(ti4,
                         w11_adt_217->struct_at(di)->nfields) != 0) return -1;
-                tps = symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpls(&tn4);
+                tps = self->wire.sym->adt()->regs->tmpl.ct_tmpls(&tn4);
                 tps[ti4].nfields = w11_adt_217->struct_at(di)->nfields;
                 for (fi4 = 0; fi4 < tps[ti4].nfields; fi4++) {
-                struct AdtTable *w11_adt_219 = symbols::sym_adt(self->wire.sym);
+                struct AdtTable *w11_adt_219 = self->wire.sym->adt();
                     tps[ti4].field_at(fi4)->name = w11_adt_219->struct_field_at(di, fi4)->name;
                     tps[ti4].field_at(fi4)->type = w11_adt_219->struct_field_at(di, fi4)->type;
                     tps[ti4].field_at(fi4)->dims = w11_adt_219->struct_field_at(di, fi4)->dims;
@@ -5612,13 +5612,13 @@ impl ParseRecordDeclOps for Parser {
             qname = self->wire.sup->ps_ns_decl_text( name);
             if (!qname) return self->wire.sup->ps_fail( "out of memory");
             if (self->wire.sup->ps_claim_type_name( name, qname, 1) != 0) return -1;
-            struct TypeTable *w11_types_42 = symbols::sym_types(self->wire.sym);
+            struct TypeTable *w11_types_42 = self->wire.sym->types();
             ti = w11_types_42->find_type(qname);
-            if (ti >= 0 && symbols::sym_types(self->wire.sym)->types[ti].kind == 5)
+            if (ti >= 0 && self->wire.sym->types()->types[ti].kind == 5)
                 return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     source::ct_scratch_fmt("duplicate enum '%s'", name),
                     ct_PsUtilNs::path());
-            if (ti >= 0 && symbols::sym_types(self->wire.sym)->types[ti].kind == 7)
+            if (ti >= 0 && self->wire.sym->types()->types[ti].kind == 7)
                 return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     source::ct_scratch_fmt("duplicate ADT '%s'", name),
                     ct_PsUtilNs::path());
@@ -5725,12 +5725,12 @@ impl ParseRecordDeclOps for Parser {
         if (!(*self->wire.arena->node(s)).text3) return self->wire.sup->ps_fail( "out of memory");
         (*self->wire.arena->node(s)).d = is_pub;
         if (name[0]) {
-        struct TypeTable *w11_types_43 = symbols::sym_types(self->wire.sym);
+        struct TypeTable *w11_types_43 = self->wire.sym->types();
             /* the pre-scan and the real member list must agree; if they ever
                do not, the parsed form wins and the table follows it */
             ti = w11_types_43->find_type(qname);
-            if (ti >= 0 && symbols::sym_types(self->wire.sym)->types[ti].kind != (is_adt ? 7 : 5))
-                symbols::sym_types(self->wire.sym)->types[ti].kind = is_adt ? 7 : 5;
+            if (ti >= 0 && self->wire.sym->types()->types[ti].kind != (is_adt ? 7 : 5))
+                self->wire.sym->types()->types[ti].kind = is_adt ? 7 : 5;
         }
         if (is_adt) {
             if (has_value)
@@ -5739,7 +5739,7 @@ impl ParseRecordDeclOps for Parser {
             if (!all_payload)
                 return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(first_nopay_line, first_nopay_col),
                     "every variant of an ADT must carry a payload list", ct_PsUtilNs::path());
-            adt = symbols::sym_adt(self->wire.sym)->regs->adt.ct_adt_add(name, qname, is_pub, self->scratch.cur_unit,
+            adt = self->wire.sym->adt()->regs->adt.ct_adt_add(name, qname, is_pub, self->scratch.cur_unit,
                                             ct_PsUtilNs::path(), tline);
             if (adt == -2)
                 return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(tline, tcol),
@@ -5766,9 +5766,9 @@ impl ParseRecordDeclOps for Parser {
         }
         /* the constants are matched against a namespace path without the
            trailing separator, like every other global */
-        nl = (symbols::sym_scope(self->wire.sym)->ns && symbols::sym_scope(self->wire.sym)->ns[0]) ? strlen(symbols::sym_scope(self->wire.sym)->ns) : 0;
+        nl = (self->wire.sym->scope()->ns && self->wire.sym->scope()->ns[0]) ? strlen(self->wire.sym->scope()->ns) : 0;
         if (nl > 0) nl--;
-        nsbuf = source::ct_InternNs::intern_len(symbols::sym_scope(self->wire.sym)->ns ? symbols::sym_scope(self->wire.sym)->ns : "",
+        nsbuf = source::ct_InternNs::intern_len(self->wire.sym->scope()->ns ? self->wire.sym->scope()->ns : "",
                                              (int)nl);
         if (!nsbuf) return self->wire.sup->ps_fail( "out of memory");
         if (self->slices.en->ped_enum_consts(s, name, mem_first, nsbuf) != 0) return -1;
@@ -5821,7 +5821,7 @@ impl ParseTypedefOps for Parser {
             if (((*self->wire.arena->node(t)).aux & 2) && (*self->wire.arena->node(t)).num > 0) {
                 struct Adt *adts;
                 int nadts, adi;
-                adts = symbols::sym_adt(self->wire.sym)->regs->adt.ct_adts(&nadts);
+                adts = self->wire.sym->adt()->regs->adt.ct_adts(&nadts);
                 adi = (int)(*self->wire.arena->node(t)).num - 1;
                 if (adts && adi >= 0 && adi < nadts) adts[adi].is_pub = is_pub;
             }
@@ -5838,7 +5838,7 @@ impl ParseTypedefOps for Parser {
                 struct Adt *adts;
                 int nadts, adi;
                 const char *tgt;
-                adts = symbols::sym_adt(self->wire.sym)->regs->adt.ct_adts(&nadts);
+                adts = self->wire.sym->adt()->regs->adt.ct_adts(&nadts);
                 adi = (int)(*self->wire.arena->node(t)).num - 1;
                 if (adts && adi >= 0 && adi < nadts) {
                     /* F1: the alias names the same sum type as the tag; the
@@ -5846,7 +5846,7 @@ impl ParseTypedefOps for Parser {
                        with the alias resolve back to the ADT row. */
                     tgt = source::ct_internf("struct %s", adts[adi].full);
                     if (!tgt) return self->wire.sup->ps_fail( "out of memory");
-                    struct TypeTable *w11_types_44 = symbols::sym_types(self->wire.sym);
+                    struct TypeTable *w11_types_44 = self->wire.sym->types();
                     w11_types_44->set_type_target(qname, tgt);
                 }
             }
@@ -5890,11 +5890,11 @@ impl ParseTypedefOps for Parser {
                `use` list the body attached to the tag, or its vptr fields vanish */
             {
                 int tagi = -1, ai, ui;
-                struct AdtTable *w11_adt_232 = symbols::sym_adt(self->wire.sym);
+                struct AdtTable *w11_adt_232 = self->wire.sym->adt();
                 if ((*self->wire.arena->node(t)).text[0]) tagi = w11_adt_232->find_struct((*self->wire.arena->node(t)).text);
                 ai = w11_adt_232->find_struct(qname);
                 if (tagi >= 0 && ai >= 0 && tagi != ai) {
-                struct AdtTable *w11_adt_234 = symbols::sym_adt(self->wire.sym);
+                struct AdtTable *w11_adt_234 = self->wire.sym->adt();
                     w11_adt_234->struct_at(ai)->nuse = w11_adt_234->struct_at(tagi)->nuse;
                     w11_adt_234->struct_at(ai)->uses_drop = w11_adt_234->struct_at(tagi)->uses_drop;
                     w11_adt_234->struct_at(ai)->uses_handback = w11_adt_234->struct_at(tagi)->uses_handback;
@@ -5905,7 +5905,7 @@ impl ParseTypedefOps for Parser {
                             w11_adt_234->struct_at(tagi)->nfields) != 0) return -1;
                     w11_adt_234->struct_at(ai)->nfields = w11_adt_234->struct_at(tagi)->nfields;
                     for (ui = 0; ui < w11_adt_234->struct_at(tagi)->nfields; ui++) {
-                    struct AdtTable *w11_adt_242 = symbols::sym_adt(self->wire.sym);
+                    struct AdtTable *w11_adt_242 = self->wire.sym->adt();
                         w11_adt_242->struct_field_at(ai, ui)->name =
                             w11_adt_242->struct_field_at(tagi, ui)->name;
                         w11_adt_242->struct_field_at(ai, ui)->type =
@@ -5926,13 +5926,13 @@ impl ParseTypedefOps for Parser {
                             w11_adt_242->struct_field_at(tagi, ui)->is_bitfield;
                     }
                 } else if (ai >= 0 && !(*self->wire.arena->node(t)).text[0]) {
-                struct AdtTable *w11_adt_249 = symbols::sym_adt(self->wire.sym);
+                struct AdtTable *w11_adt_249 = self->wire.sym->adt();
                     /* an untagged body: the pending list belongs to this alias */
                     if (w11_adt_249->ensure_struct_field_capacity(ai, self->scratch.npend) != 0)
                         return -1;
                     w11_adt_249->struct_at(ai)->nfields = self->scratch.npend;
                     for (ui = 0; ui < self->scratch.npend; ui++) {
-                    struct AdtTable *w11_adt_251 = symbols::sym_adt(self->wire.sym);
+                    struct AdtTable *w11_adt_251 = self->wire.sym->adt();
                         w11_adt_251->struct_field_at(ai, ui)->name =
                             self->scratch.pend_fields[ui].name;
                         w11_adt_251->struct_field_at(ai, ui)->type =
@@ -5987,7 +5987,7 @@ impl ParseTypedefOps for Parser {
            abstract declarator `int (*)(int, int)`, so a field of that alias
            would otherwise look like an opaque typedef (D-2) */
         if (self->wire.sup->ps_add_type( qname, strstr(typebuf, "(*") ? 4 : 2) != 0) return -1;
-        struct TypeTable *w11_types_45 = symbols::sym_types(self->wire.sym);
+        struct TypeTable *w11_types_45 = self->wire.sym->types();
         /* V29-4: keep the spelling so an alias used as a subscript base or a
            callee resolves to its real type, not to the alias name. */
         w11_types_45->set_type_target(qname, typebuf);
@@ -6039,8 +6039,8 @@ impl ParseTypedefOps for Parser {
                     ct_PsUtilNs::path());
             }
         }
-        save_ntraits = symbols::sym_adt(self->wire.sym)->ntraits;
-        save_ntype = symbols::sym_types(self->wire.sym)->ntype;
+        save_ntraits = self->wire.sym->adt()->ntraits;
+        save_ntype = self->wire.sym->types()->ntype;
         save_nnode = self->wire.arena->nnode();
         qname = self->wire.sup->ps_ns_decl_text( name);
         if (!qname) return self->wire.sup->ps_fail( "out of memory");
@@ -6057,7 +6057,7 @@ impl ParseTypedefOps for Parser {
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("<")) {
             if (self->slices.imp->ptr_tparams(&tparam, &tbound, &tcap, &bcap, &ntp) != 0) return -1;
         }
-        struct AliasTable *w11_aliases_258 = symbols::sym_aliases(self->wire.sym)->table;
+        struct AliasTable *w11_aliases_258 = self->wire.sym->aliases()->table;
         
         /* A second body for the same trait is a hard error. L2 reports it at the
            opening '{', which is where the cursor sits now. */
@@ -6067,45 +6067,45 @@ impl ParseTypedefOps for Parser {
                 ct_PsUtilNs::path());
         ti = self->wire.sup->ps_add_trait( qname);
         if (ti < 0) return -1;
-        symbols::sym_adt(self->wire.sym)->traits[ti].is_pub = is_pub;
-        symbols::sym_adt(self->wire.sym)->traits[ti].is_static = self->scratch.unit_is_map;
-        symbols::sym_adt(self->wire.sym)->traits[ti].line = trait_line;
-        symbols::sym_adt(self->wire.sym)->traits[ti].path = source::ct_InternNs::intern(ct_PsUtilNs::path());
-        if (!symbols::sym_adt(self->wire.sym)->traits[ti].path) return self->wire.sup->ps_fail( "out of memory");
+        self->wire.sym->adt()->traits[ti].is_pub = is_pub;
+        self->wire.sym->adt()->traits[ti].is_static = self->scratch.unit_is_map;
+        self->wire.sym->adt()->traits[ti].line = trait_line;
+        self->wire.sym->adt()->traits[ti].path = source::ct_InternNs::intern(ct_PsUtilNs::path());
+        if (!self->wire.sym->adt()->traits[ti].path) return self->wire.sup->ps_fail( "out of memory");
         {
             const char *nsbuf;
             size_t nl;
-            nl = (symbols::sym_scope(self->wire.sym)->ns && symbols::sym_scope(self->wire.sym)->ns[0]) ? strlen(symbols::sym_scope(self->wire.sym)->ns) : 0;
-            if (nl > 0 && symbols::sym_scope(self->wire.sym)->ns[nl - 1] == '_') nl--;
-            nsbuf = source::ct_InternNs::intern_len(symbols::sym_scope(self->wire.sym)->ns ? symbols::sym_scope(self->wire.sym)->ns : "",
+            nl = (self->wire.sym->scope()->ns && self->wire.sym->scope()->ns[0]) ? strlen(self->wire.sym->scope()->ns) : 0;
+            if (nl > 0 && self->wire.sym->scope()->ns[nl - 1] == '_') nl--;
+            nsbuf = source::ct_InternNs::intern_len(self->wire.sym->scope()->ns ? self->wire.sym->scope()->ns : "",
                                                  (int)nl);
             if (!nsbuf) return self->wire.sup->ps_fail( "out of memory");
-            symbols::sym_adt(self->wire.sym)->traits[ti].ns = nsbuf;
+            self->wire.sym->adt()->traits[ti].ns = nsbuf;
         }
-        symbols::sym_adt(self->wire.sym)->traits[ti].ntparams = ntp;
-        symbols::sym_adt(self->wire.sym)->traits[ti].tparam =
-            symbols::ct_TypeInstNs::rows_reserve(symbols::sym_adt(self->wire.sym)->traits[ti].tparam,
-                symbols::sym_adt(self->wire.sym)->traits[ti].tcap, ntp, &symbols::sym_adt(self->wire.sym)->traits[ti].tcap);
-        symbols::sym_adt(self->wire.sym)->traits[ti].bound =
-            symbols::ct_TypeInstNs::rows_reserve(symbols::sym_adt(self->wire.sym)->traits[ti].bound,
-                symbols::sym_adt(self->wire.sym)->traits[ti].bcap, ntp, &symbols::sym_adt(self->wire.sym)->traits[ti].bcap);
-        if (ntp > 0 && (!symbols::sym_adt(self->wire.sym)->traits[ti].tparam
-                        || !symbols::sym_adt(self->wire.sym)->traits[ti].bound
-                        || symbols::sym_adt(self->wire.sym)->traits[ti].tcap < ntp
-                        || symbols::sym_adt(self->wire.sym)->traits[ti].bcap < ntp))
+        self->wire.sym->adt()->traits[ti].ntparams = ntp;
+        self->wire.sym->adt()->traits[ti].tparam =
+            symbols::ct_TypeInstNs::rows_reserve(self->wire.sym->adt()->traits[ti].tparam,
+                self->wire.sym->adt()->traits[ti].tcap, ntp, &self->wire.sym->adt()->traits[ti].tcap);
+        self->wire.sym->adt()->traits[ti].bound =
+            symbols::ct_TypeInstNs::rows_reserve(self->wire.sym->adt()->traits[ti].bound,
+                self->wire.sym->adt()->traits[ti].bcap, ntp, &self->wire.sym->adt()->traits[ti].bcap);
+        if (ntp > 0 && (!self->wire.sym->adt()->traits[ti].tparam
+                        || !self->wire.sym->adt()->traits[ti].bound
+                        || self->wire.sym->adt()->traits[ti].tcap < ntp
+                        || self->wire.sym->adt()->traits[ti].bcap < ntp))
             return self->wire.sup->ps_fail( "out of memory");
         for (pi = 0; pi < ntp; pi++) {
-            snprintf(symbols::sym_adt(self->wire.sym)->traits[ti].tparam[pi], MAX_TEXT, "%s", tparam[pi]);
-            snprintf(symbols::sym_adt(self->wire.sym)->traits[ti].bound[pi], MAX_TEXT, "%s", tbound[pi]);
+            snprintf(self->wire.sym->adt()->traits[ti].tparam[pi], MAX_TEXT, "%s", tparam[pi]);
+            snprintf(self->wire.sym->adt()->traits[ti].bound[pi], MAX_TEXT, "%s", tbound[pi]);
         }
-        symbols::sym_adt(self->wire.sym)->traits[ti].tmpl = -1;
-        symbols::sym_adt(self->wire.sym)->traits[ti].owner = self->scratch.cur_unit;
+        self->wire.sym->adt()->traits[ti].tmpl = -1;
+        self->wire.sym->adt()->traits[ti].owner = self->scratch.cur_unit;
         if (self->wire.sup->ps_add_type( qname, 3) != 0) return -1;   /* trait = iface type */
         if (self->wire.sup->ps_expect( "{") != 0) return -1;
         while (self->wire.stream.peek() != T_EOF && !(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}"))) {
-        struct AliasTable *w11_aliases_259 = symbols::sym_aliases(self->wire.sym)->table;
+        struct AliasTable *w11_aliases_259 = self->wire.sym->aliases()->table;
         
-            if (w11_aliases_259->ensure_trait_capacity(ti, symbols::sym_adt(self->wire.sym)->traits[ti].nm + 1) != 0)
+            if (w11_aliases_259->ensure_trait_capacity(ti, self->wire.sym->adt()->traits[ti].nm + 1) != 0)
                 return -1;
             if (self->slices.tr->ptr_method(ti, ntp) != 0) return -1;
             continue;
@@ -6116,16 +6116,16 @@ impl ParseTypedefOps for Parser {
            the diagnostic belongs. S1a-0 C1: the adjacency matrix is sized by
            the trait's final method count (the old fixed 64x64 stack block was
            the MAX_METHODS cap); it is zeroed and released here. */
-        stride = symbols::sym_adt(self->wire.sym)->traits[ti].nm;
+        stride = self->wire.sym->adt()->traits[ti].nm;
         dcycle = 0;
         if (stride > 0) {
             size_t cells = (size_t)stride * (size_t)stride;
             edge = (char *)calloc(cells, 1);
             if (!edge) return self->wire.sup->ps_fail( "out of memory");
             for (dm = 0; dm < stride; dm++)
-                if (symbols::sym_adt(self->wire.sym)->traits[ti].m[dm].body >= 0)
+                if (self->wire.sym->adt()->traits[ti].m[dm].body >= 0)
                     trait_default_edges(self->wire.arena,
-                                        (*self->wire.arena->node(symbols::sym_adt(self->wire.sym)->traits[ti].m[dm].body)).a,
+                                        (*self->wire.arena->node(self->wire.sym->adt()->traits[ti].m[dm].body)).a,
                                         self->wire.sym, ti, dm, edge, stride);
             for (dk = 0; dk < stride; dk++)
                 for (di = 0; di < stride; di++)
@@ -6144,8 +6144,8 @@ impl ParseTypedefOps for Parser {
         /* LANG-23: the built-in declaration is visible in lib/core but creates
            no dispatch row and no type entry. */
         if (discard) {
-            symbols::sym_adt(self->wire.sym)->ntraits = save_ntraits;
-            symbols::sym_types(self->wire.sym)->ntype = save_ntype;
+            self->wire.sym->adt()->ntraits = save_ntraits;
+            self->wire.sym->types()->ntype = save_ntype;
             /* no node from a discarded declaration may survive: literal ids
                and instance tags are arena indices, so a stray N_PARAM would
                shift every later unit's generated C. */
@@ -6216,16 +6216,16 @@ impl ParseImplDeclOps for Parser {
         if (!tname) return self->wire.sup->ps_fail( "out of memory");
         self->wire.sup->ps_lex_next();
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("<")) {
-        struct BareTable *w11_bares_46 = symbols::sym_bares(self->wire.sym);
+        struct BareTable *w11_bares_46 = self->wire.sym->bares();
             /* S1a-0 C2p-3: the receiver spelling is a pool text, so a
                2000-byte struct/trait name survives the resolver. The encoded
                generic-trait name still uses the trait helper's own row. */
             rtrait = w11_bares_46->resolve_type_text(tname);
             if (!rtrait) return -1;
-            struct AliasTable *w11_aliases_260 = symbols::sym_aliases(self->wire.sym)->table;
+            struct AliasTable *w11_aliases_260 = self->wire.sym->aliases()->table;
             
             ti = w11_aliases_260->find_trait(rtrait);
-            if (ti < 0 || symbols::sym_adt(self->wire.sym)->traits[ti].ntparams == 0)
+            if (ti < 0 || self->wire.sym->adt()->traits[ti].ntparams == 0)
                 return self->parse_impl_inst(tname, 0);
             {
                 char *rb = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
@@ -6237,10 +6237,10 @@ impl ParseImplDeclOps for Parser {
                 if (!rtrait) return self->wire.sup->ps_fail( "out of memory");
             }
         } else {
-        struct BareTable *w11_bares_47 = symbols::sym_bares(self->wire.sym);
+        struct BareTable *w11_bares_47 = self->wire.sym->bares();
             rtrait = w11_bares_47->resolve_type_text(tname);
             if (!rtrait) return -1;
-            struct AliasTable *w11_aliases_261 = symbols::sym_aliases(self->wire.sym)->table;
+            struct AliasTable *w11_aliases_261 = self->wire.sym->aliases()->table;
             
             ti = w11_aliases_261->find_trait(rtrait);
         }
@@ -6250,7 +6250,7 @@ impl ParseImplDeclOps for Parser {
         }
         /* A static trait has no iface and no vtable: it is bound by a `map`,
            never implemented. */
-        if (ti >= 0 && symbols::sym_adt(self->wire.sym)->traits[ti].is_static) {
+        if (ti >= 0 && self->wire.sym->adt()->traits[ti].is_static) {
             if (diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(impl_line, 1),
                     "a static trait cannot be implemented", ct_PsUtilNs::path()) != 0) return -1;
             if (self->wire.sup->ps_skip_body() != 0) return -1;
@@ -6267,10 +6267,10 @@ impl ParseImplDeclOps for Parser {
         sname = source::ct_InternNs::intern_len(self->wire.stream.text_ptr(),
                                              self->wire.stream.text_len());
         if (!sname) return self->wire.sup->ps_fail( "out of memory");
-        struct BareTable *w11_bares_48 = symbols::sym_bares(self->wire.sym);
+        struct BareTable *w11_bares_48 = self->wire.sym->bares();
         rstruct = w11_bares_48->resolve_type_text(sname);
         if (!rstruct) return -1;
-        struct AdtTable *w11_adt_262 = symbols::sym_adt(self->wire.sym);
+        struct AdtTable *w11_adt_262 = self->wire.sym->adt();
         /* the struct must exist (a forward declaration is enough); an undefined
            one is reported at the body's `{`, like L2, and the body is skipped so
            the declarations after it are still parsed (Phase 10.4 recovery) */
@@ -6285,9 +6285,9 @@ impl ParseImplDeclOps for Parser {
             if (self->wire.sup->ps_skip_body() != 0) return -1;
             return NO_NODE;
         }
-        struct TypeTable *w11_types_49 = symbols::sym_types(self->wire.sym);
+        struct TypeTable *w11_types_49 = self->wire.sym->types();
         type_index = w11_types_49->find_type(rstruct);
-        if (type_index >= 0 && symbols::sym_types(self->wire.sym)->types[type_index].kind == 1) {
+        if (type_index >= 0 && self->wire.sym->types()->types[type_index].kind == 1) {
             stype = source::ct_internf("struct %s", rstruct);
             if (!stype) return self->wire.sup->ps_fail( "out of memory");
         } else {
@@ -6298,7 +6298,7 @@ impl ParseImplDeclOps for Parser {
             if (dup < 0) return -1;
             if (dup) return NO_NODE;
         }
-        struct AdtTable *w11_adt_263 = symbols::sym_adt(self->wire.sym);
+        struct AdtTable *w11_adt_263 = self->wire.sym->adt();
         /* the borrow declaration needs to know that this unit wrote the handback
            body: `use Handback` alone would hand back to nothing */
         if (strcmp(rtrait, "Handback") == 0) w11_adt_263->struct_at(si)->has_handback_impl = 1;
@@ -6398,21 +6398,21 @@ impl ParseImplDeclOps for Parser {
                 return -1;
             }
             if (has_abi && ti >= 0 && tm_i >= 0
-                && tm_i < symbols::sym_adt(self->wire.sym)->traits[ti].nm
-                && symbols::sym_adt(self->wire.sym)->traits[ti].m[tm_i].is_index) {
+                && tm_i < self->wire.sym->adt()->traits[ti].nm
+                && self->wire.sym->adt()->traits[ti].m[tm_i].is_index) {
                 self->wire.sup->ps_pop_scope();
                 return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, 1),
                     "an ABI marker is not allowed on this method", ct_PsUtilNs::path());
             }
-            symbols::sym_ctx(self->wire.sym)->ret_type = ret;
-            struct AdtTable *w11_adt_265 = symbols::sym_adt(self->wire.sym);
+            self->wire.sym->ctx()->ret_type = ret;
+            struct AdtTable *w11_adt_265 = self->wire.sym->adt();
             self->scratch.cur_func = source::ct_internf("%s_%s_%s",
                      w11_adt_265->struct_at(si)->name, rtrait, mname);
             if (!self->scratch.cur_func) return self->wire.sup->ps_fail( "out of memory");
             /* the method body tracks leaks too; a method symbol is not in the
                function table, so nothing feeds `ret_owned` back to callers */
             ct_PsLeakNs::set_leak_active(1);
-            ct_PsLeakNs::set_leak_frame(symbols::sym_scope(self->wire.sym)->nscope + 1);
+            ct_PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
             ct_PsLeakNs::set_leak_impl(1);
             self->wire.st->slices.control->func_begin();
             body = self->wire.st->parse_block();
@@ -6420,7 +6420,7 @@ impl ParseImplDeclOps for Parser {
             ct_PsLeakNs::set_leak_frame(-1);
             ct_PsLeakNs::set_leak_impl(0);
             self->scratch.cur_func = "";
-            symbols::sym_ctx(self->wire.sym)->ret_type = "";
+            self->wire.sym->ctx()->ret_type = "";
             if (body < 0) {
                 self->wire.sup->ps_pop_scope();
                 return -1;
@@ -6483,7 +6483,7 @@ impl ParseImplDeclOps for Parser {
         if (adt >= 0) {
             struct Adt *adts;
             int nadts;
-            adts = symbols::sym_adt(self->wire.sym)->regs->adt.ct_adts(&nadts);
+            adts = self->wire.sym->adt()->regs->adt.ct_adts(&nadts);
             if (!adts || adt >= nadts)
                 return self->wire.sup->ps_fail( "the ADT row is missing");
             adt_tag = adts[adt].full;
@@ -6491,15 +6491,15 @@ impl ParseImplDeclOps for Parser {
             if (!stype) return self->wire.sup->ps_fail( "out of memory");
             type_is_pub = adts[adt].is_pub;
         } else {
-        struct TypeTable *w11_types_50 = symbols::sym_types(self->wire.sym);
+        struct TypeTable *w11_types_50 = self->wire.sym->types();
             type_index = w11_types_50->find_type(rname);
-            if (type_index >= 0 && symbols::sym_types(self->wire.sym)->types[type_index].kind == 1) {
+            if (type_index >= 0 && self->wire.sym->types()->types[type_index].kind == 1) {
                 stype = source::ct_internf("struct %s", rname);
                 if (!stype) return self->wire.sup->ps_fail( "out of memory");
             } else {
                 stype = rname;
             }
-            struct AdtTable *w11_adt_266 = symbols::sym_adt(self->wire.sym);
+            struct AdtTable *w11_adt_266 = self->wire.sym->adt();
             type_is_pub = w11_adt_266->struct_at(si)->is_pub;
         }
         if (self->wire.sup->ps_expect( "{") != 0) return -1;
@@ -6620,7 +6620,7 @@ impl ParseImplDeclOps for Parser {
                 for (pk3 = params; pk3 > 0 && pn < pnmax;
                      pk3 = (*self->wire.arena->node(pk3)).next)
                     pa[pn++] = (*self->wire.arena->node(pk3)).aux;
-                    struct ImportAliasTable *w11_imports_267 = symbols::sym_imports(self->wire.sym);
+                    struct ImportAliasTable *w11_imports_267 = self->wire.sym->imports();
                 if (w11_imports_267->add_meth_ann(rname, mname, pa, pn,
                                             meth_variadic) != 0) {
                     free(pa);
@@ -6629,11 +6629,11 @@ impl ParseImplDeclOps for Parser {
                 }
                 free(pa);
             }
-            symbols::sym_ctx(self->wire.sym)->ret_type = ret;
+            self->wire.sym->ctx()->ret_type = ret;
             self->scratch.cur_func = source::ct_internf("%s_%s", rname, mname);
             if (!self->scratch.cur_func) return self->wire.sup->ps_fail( "out of memory");
             ct_PsLeakNs::set_leak_active(1);
-            ct_PsLeakNs::set_leak_frame(symbols::sym_scope(self->wire.sym)->nscope + 1);
+            ct_PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
             ct_PsLeakNs::set_leak_impl(1);
             self->wire.st->slices.control->func_begin();
             body = self->wire.st->parse_block();
@@ -6641,7 +6641,7 @@ impl ParseImplDeclOps for Parser {
             ct_PsLeakNs::set_leak_frame(-1);
             ct_PsLeakNs::set_leak_impl(0);
             self->scratch.cur_func = "";
-            symbols::sym_ctx(self->wire.sym)->ret_type = "";
+            self->wire.sym->ctx()->ret_type = "";
             if (body < 0) {
                 self->wire.sup->ps_pop_scope();
                 return -1;
@@ -6774,22 +6774,22 @@ impl ParseImplInstOps for Parser {
                     "the 'index' marker belongs to the trait declaration, not the impl",
                     ct_PsUtilNs::path());
             if (is_pub) {
-            struct AdtTable *w11_adt_268 = symbols::sym_adt(self->wire.sym);
+            struct AdtTable *w11_adt_268 = self->wire.sym->adt();
                 int tsi = w11_adt_268->find_struct(tmpl);
                 int tpub = 0;
                 int is_adt_t = 0;
                 if (tsi >= 0) {
-                struct AdtTable *w11_adt_269 = symbols::sym_adt(self->wire.sym);
+                struct AdtTable *w11_adt_269 = self->wire.sym->adt();
                     tpub = w11_adt_269->struct_at(tsi)->is_pub;
                 } else {
                     /* v1-PH-2 S6: a generic ADT template has no struct row;
                        its ADT row carries the `pub` flag. */
-                    int tbi3 = symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_find(tmpl, self->scratch.cur_unit);
+                    int tbi3 = self->wire.sym->adt()->regs->tmpl.ct_tmpl_find(tmpl, self->scratch.cur_unit);
                     int tbn3;
-                    struct StructTmpl *tps3 = symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpls(&tbn3);
+                    struct StructTmpl *tps3 = self->wire.sym->adt()->regs->tmpl.ct_tmpls(&tbn3);
                     if (tbi3 >= 0 && tps3 && tps3[tbi3].is_adt) {
                         int adn3;
-                        struct Adt *ad3 = symbols::sym_adt(self->wire.sym)->regs->adt.ct_adts(&adn3);
+                        struct Adt *ad3 = self->wire.sym->adt()->regs->adt.ct_adts(&adn3);
                         int ai3 = tps3[tbi3].adt;
                         if (ad3 && ai3 >= 0 && ai3 < adn3) {
                             tpub = ad3[ai3].is_pub;
@@ -6850,7 +6850,7 @@ impl ParseImplInstOps for Parser {
                 for (pk3 = params; pk3 > 0 && pn < pnmax;
                      pk3 = (*self->wire.arena->node(pk3)).next)
                     pa[pn++] = (*self->wire.arena->node(pk3)).aux;
-                    struct ImportAliasTable *w11_imports_270 = symbols::sym_imports(self->wire.sym);
+                    struct ImportAliasTable *w11_imports_270 = self->wire.sym->imports();
                 if (w11_imports_270->add_meth_ann(tmpl, mname, pa, pn,
                                             meth_variadic) != 0) {
                     free(pa);
@@ -6859,11 +6859,11 @@ impl ParseImplInstOps for Parser {
                 }
                 free(pa);
             }
-            symbols::sym_ctx(self->wire.sym)->ret_type = ret;
+            self->wire.sym->ctx()->ret_type = ret;
             self->scratch.cur_func = source::ct_internf("%s_%s", tmpl, mname);
             if (!self->scratch.cur_func) return self->wire.sup->ps_fail( "out of memory");
             ct_PsLeakNs::set_leak_active(1);
-            ct_PsLeakNs::set_leak_frame(symbols::sym_scope(self->wire.sym)->nscope + 1);
+            ct_PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
             ct_PsLeakNs::set_leak_impl(1);
             self->wire.st->slices.control->func_begin();
             body = self->wire.st->parse_block();
@@ -6871,7 +6871,7 @@ impl ParseImplInstOps for Parser {
             ct_PsLeakNs::set_leak_frame(-1);
             ct_PsLeakNs::set_leak_impl(0);
             self->scratch.cur_func = "";
-            symbols::sym_ctx(self->wire.sym)->ret_type = "";
+            self->wire.sym->ctx()->ret_type = "";
             if (body < 0) {
                 self->wire.sup->ps_pop_scope();
                 return -1;

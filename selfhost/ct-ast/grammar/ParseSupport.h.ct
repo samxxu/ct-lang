@@ -788,7 +788,7 @@ pub int ps_decl_name_check( const char *name){
 pub int ps_claim_type_name( const char *name, const char *qname, int space){
     const char *src;
     if (!qname || !qname[0]) return 0;
-    struct CNameTable *w11_cnames_271 = symbols::sym_cnames(self->wire.sym);
+    struct CNameTable *w11_cnames_271 = self->wire.sym->cnames();
     src = w11_cnames_271->cname_src(name);
     if (!src) return self->ps_fail( "out of memory");
     if (w11_cnames_271->cname_claim(qname, src, ct_PsUtilNs::path(),
@@ -800,7 +800,7 @@ pub int ps_claim_type_name( const char *name, const char *qname, int space){
 pub int ps_claim_value_name( const char *name, const char *cname, int is_static){
     const char *src;
     if (!cname || !cname[0]) return 0;
-    struct CNameTable *w11_cnames_273 = symbols::sym_cnames(self->wire.sym);
+    struct CNameTable *w11_cnames_273 = self->wire.sym->cnames();
     src = w11_cnames_273->cname_src(name);
     if (!src) return self->ps_fail( "out of memory");
     if (w11_cnames_273->cname_claim(cname, src, ct_PsUtilNs::path(),
@@ -825,9 +825,9 @@ pub int ps_expr_is_slice( int n){
     const char *rt;
     if (n < 0) return 0;
     if ((*self->wire.arena->node(n)).kind == N_VAR) {
-    struct ParseCtx *w11_ctx_275 = symbols::sym_ctx(self->wire.sym);
+    struct ParseCtx *w11_ctx_275 = self->wire.sym->ctx();
         vi = w11_ctx_275->find_var((*self->wire.arena->node(n)).text2);
-        struct Scope *w11_scope_276 = symbols::sym_scope(self->wire.sym);
+        struct Scope *w11_scope_276 = self->wire.sym->scope();
         return vi >= 0 && w11_scope_276->var_at(vi)->is_slice;
     }
     if ((*self->wire.arena->node(n)).kind == N_SLICE_RANGE) return 1;
@@ -897,8 +897,8 @@ pub int ps_allow_escape_marker( int line){
 
 pub int ps_var_scope_index( int vi){
     int i;
-    struct Scope *w11_scope_283 = symbols::sym_scope(self->wire.sym);
-    for (i = symbols::sym_scope(self->wire.sym)->nscope - 1; i >= 0; i--)
+    struct Scope *w11_scope_283 = self->wire.sym->scope();
+    for (i = self->wire.sym->scope()->nscope - 1; i >= 0; i--)
         if (w11_scope_283->scope_at(i) <= vi) return i;
     return -1;
 }
@@ -922,16 +922,16 @@ pub int ps_iface_dst_class( int lhs, int lhs_kind, int vi){
     if ((*self->wire.arena->node(n)).kind != N_VAR)
         return lhs_kind == N_DEREF ? 1 : 0;
     {
-    struct ParseCtx *w11_ctx_286 = symbols::sym_ctx(self->wire.sym);
+    struct ParseCtx *w11_ctx_286 = self->wire.sym->ctx();
         int di = w11_ctx_286->find_var((*self->wire.arena->node(n)).text2);
         if (di < 0) return 0;
-        struct Scope *w11_scope_287 = symbols::sym_scope(self->wire.sym);
+        struct Scope *w11_scope_287 = self->wire.sym->scope();
         if (w11_scope_287->var_at(di)->is_global
             || w11_scope_287->var_at(di)->is_static)
             return 2;
         if (w11_scope_287->var_at(di)->is_param
             || w11_scope_287->var_at(di)->is_fnparam) {
-            struct Scope *w11_scope_289 = symbols::sym_scope(self->wire.sym);
+            struct Scope *w11_scope_289 = self->wire.sym->scope();
             if (w11_scope_289->var_at(di)->ref_param
                 || w11_scope_289->var_at(di)->out_param
                 || lhs_kind != N_VAR)
@@ -1115,26 +1115,26 @@ pub int ps_expect( const char *p){
 pub int ps_push_scope(){
     /* F01 / SEC-01: reserve before the push, so a refused scope leaves the
        symbol stack unchanged and the parser's error path never writes. */
-    if (ct_PsOwnNs::own_reserve(symbols::sym_scope(self->wire.sym)->nscope + 1) != 0)
+    if (ct_PsOwnNs::own_reserve(self->wire.sym->scope()->nscope + 1) != 0)
         return self->ps_fail( "too many nested scopes");
-        struct Scope *w11_scope_290 = symbols::sym_scope(self->wire.sym);
-        struct CNameTable *w11_cnames_291 = symbols::sym_cnames(self->wire.sym);
+        struct Scope *w11_scope_290 = self->wire.sym->scope();
+        struct CNameTable *w11_cnames_291 = self->wire.sym->cnames();
     if (w11_scope_290->push_scope() != 0) return self->ps_fail( w11_cnames_291->last_error());
-    ct_PsOwnNs::set_own_base(symbols::sym_scope(self->wire.sym)->nscope - 1, ct_PsOwnNs::nowner());
+    ct_PsOwnNs::set_own_base(self->wire.sym->scope()->nscope - 1, ct_PsOwnNs::nowner());
     return 0;
 }
 
 pub int ps_pop_scope(){
-    struct Scope *w11_scope_292 = symbols::sym_scope(self->wire.sym);
-    struct CNameTable *w11_cnames_293 = symbols::sym_cnames(self->wire.sym);
+    struct Scope *w11_scope_292 = self->wire.sym->scope();
+    struct CNameTable *w11_cnames_293 = self->wire.sym->cnames();
     if (w11_scope_292->pop_scope() != 0) return self->ps_fail( w11_cnames_293->last_error());
-    ct_PsOwnNs::set_nowner(ct_PsOwnNs::own_base(symbols::sym_scope(self->wire.sym)->nscope));
+    ct_PsOwnNs::set_nowner(ct_PsOwnNs::own_base(self->wire.sym->scope()->nscope));
     return 0;
 }
 
 pub int ps_declare_var( const char *name, const char *type){
-    struct Scope *w11_scope_294 = symbols::sym_scope(self->wire.sym);
-    struct CNameTable *w11_cnames_295 = symbols::sym_cnames(self->wire.sym);
+    struct Scope *w11_scope_294 = self->wire.sym->scope();
+    struct CNameTable *w11_cnames_295 = self->wire.sym->cnames();
     if (w11_scope_294->declare_var(name, type) != 0)
         return self->ps_fail( w11_cnames_295->last_error());
     return 0;
@@ -1142,10 +1142,10 @@ pub int ps_declare_var( const char *name, const char *type){
 
 pub int ps_var_type( const char *name, char *out, int cap){
     const char *why;
-    symbols::sym_scope(self->wire.sym)->errmsg = "";
-    struct ParseCtx *w11_ctx_296 = symbols::sym_ctx(self->wire.sym);
+    self->wire.sym->scope()->errmsg = "";
+    struct ParseCtx *w11_ctx_296 = self->wire.sym->ctx();
     if (w11_ctx_296->var_type(name, out, (int)cap) != 0) {
-    struct CNameTable *w11_cnames_297 = symbols::sym_cnames(self->wire.sym);
+    struct CNameTable *w11_cnames_297 = self->wire.sym->cnames();
         why = w11_cnames_297->last_error();
         if (why[0]) return self->ps_fail( why);
         return -1;
@@ -1171,24 +1171,24 @@ pub int ps_add_func( const char *name, const char *ret, int is_static, int is_pu
        same C name -- so a prefixed row is found from either line. */
     i = -1;
     cname = (const char *)0;
-    if (symbols::sym_scope(self->wire.sym)->ns && symbols::sym_scope(self->wire.sym)->ns[0]) {
-        cname = source::ct_InternNs::join(symbols::sym_scope(self->wire.sym)->ns, name);
+    if (self->wire.sym->scope()->ns && self->wire.sym->scope()->ns[0]) {
+        cname = source::ct_InternNs::join(self->wire.sym->scope()->ns, name);
         if (!cname) return self->ps_fail( "out of memory");
-        struct FnRegistry *w11_fns_83 = symbols::sym_fns(self->wire.sym);
+        struct FnRegistry *w11_fns_83 = self->wire.sym->fns();
         i = w11_fns_83->find_func(cname);
     }
-    struct FnRegistry *w11_fns_84 = symbols::sym_fns(self->wire.sym);
+    struct FnRegistry *w11_fns_84 = self->wire.sym->fns();
     if (i < 0 && !is_pub) i = w11_fns_84->find_func(name);
     pub_now = is_pub;
     if (i >= 0 && w11_fns_84->fn_at(i)->is_pub) pub_now = 1;
     fresh = 0;
     if (i < 0) {
-    struct FnRegistry *w11_fns_86 = symbols::sym_fns(self->wire.sym);
-        if (w11_fns_86->ensure_fn_capacity(symbols::sym_fns(self->wire.sym)->nfunc + 1) != 0)
+    struct FnRegistry *w11_fns_86 = self->wire.sym->fns();
+        if (w11_fns_86->ensure_fn_capacity(self->wire.sym->fns()->nfunc + 1) != 0)
             return self->ps_fail( source::ct_scratch_fmt(
                 "too many functions (limit %d, whole program)", CAP_LIMIT));
-        i = symbols::sym_fns(self->wire.sym)->nfunc;
-        symbols::sym_fns(self->wire.sym)->nfunc++;
+        i = self->wire.sym->fns()->nfunc;
+        self->wire.sym->fns()->nfunc++;
         fresh = 1;
     }
     /* S8b R5: the row is fetched once. Every later grow in this function
@@ -1212,7 +1212,7 @@ pub int ps_add_func( const char *name, const char *ret, int is_static, int is_pu
     }
     if (pub_now) fn->is_pub = 1;
     fn->is_extern = is_extern;
-    if (!(pub_now && symbols::sym_scope(self->wire.sym)->ns && symbols::sym_scope(self->wire.sym)->ns[0])) {
+    if (!(pub_now && self->wire.sym->scope()->ns && self->wire.sym->scope()->ns[0])) {
         /* A static helper keeps its plain name even inside a namespace.
            SH-131 prefixes the *emitted* C spelling (ct_export_name); the
            lookup key stays the source spelling so resolve_func keeps
@@ -1220,7 +1220,7 @@ pub int ps_add_func( const char *name, const char *ret, int is_static, int is_pu
         cname = source::ct_InternNs::intern(name);
         if (!cname) return self->ps_fail( "out of memory");
     }
-    struct CNameTable *w11_cnames_298 = symbols::sym_cnames(self->wire.sym);
+    struct CNameTable *w11_cnames_298 = self->wire.sym->cnames();
     /* SEC-22: register the C name before the row is written, so two source
        names that land on one C spelling are reported even though the
        merge below would keep a single row. */
@@ -1247,7 +1247,7 @@ pub int ps_add_func( const char *name, const char *ret, int is_static, int is_pu
         const char *pdm = source::ct_InternNs::intern((*self->wire.arena->node(p)).text3);
         int ann = (int)(*self->wire.arena->node(p)).aux;
         if (!pty || !pdm) return self->ps_fail( "out of memory");
-        struct FnRegistry *w11_fns_88 = symbols::sym_fns(self->wire.sym);
+        struct FnRegistry *w11_fns_88 = self->wire.sym->fns();
         /* Phase 78 S2a: `ref` / `out` is part of the C signature (the
            emitter spells `T *`), so a prototype and its definition must
            agree; silently taking the last one would emit two conflicting
@@ -1264,7 +1264,7 @@ pub int ps_add_func( const char *name, const char *ret, int is_static, int is_pu
                       ast::strpool_at( (*self->wire.arena->node(p)).attr));
             if (!pdm) return self->ps_fail( "out of memory");
         }
-        struct CNameTable *w11_cnames_299 = symbols::sym_cnames(self->wire.sym);
+        struct CNameTable *w11_cnames_299 = self->wire.sym->cnames();
         if (w11_fns_88->fn_set_param(i, k, pty, pdm, ann) != 0)
             return self->ps_fail( w11_cnames_299->last_error());
         k++;
@@ -1339,8 +1339,8 @@ pub int ps_attr_pool( int *out){
 }
 
 pub int ps_add_type( const char *name, int kind){
-    struct TypeTable *w11_types_31 = symbols::sym_types(self->wire.sym);
-    struct CNameTable *w11_cnames_300 = symbols::sym_cnames(self->wire.sym);
+    struct TypeTable *w11_types_31 = self->wire.sym->types();
+    struct CNameTable *w11_cnames_300 = self->wire.sym->cnames();
     if (w11_types_31->add_type(name, kind) != 0)
         return self->ps_fail( w11_cnames_300->last_error());
     return 0;
@@ -1351,11 +1351,11 @@ pub int ps_add_struct( const char *name){
     int i;
     if (!strncmp(name, "__ct_", 5))
         return self->ps_fail( "identifier '__ct_' is reserved for the compiler");
-    symbols::sym_scope(self->wire.sym)->errmsg = "";
-    struct AdtTable *w11_adt_142 = symbols::sym_adt(self->wire.sym);
+    self->wire.sym->scope()->errmsg = "";
+    struct AdtTable *w11_adt_142 = self->wire.sym->adt();
     i = w11_adt_142->add_struct(name);
     if (i < 0) {
-    struct CNameTable *w11_cnames_301 = symbols::sym_cnames(self->wire.sym);
+    struct CNameTable *w11_cnames_301 = self->wire.sym->cnames();
         why = w11_cnames_301->last_error();
         if (why[0]) return self->ps_fail( why);
         return -1;
@@ -1367,20 +1367,20 @@ pub int ps_add_trait( const char *name){
     int i;
     if (!strncmp(name, "__ct_", 5))
         return self->ps_fail( "identifier '__ct_' is reserved for the compiler");
-        struct AliasTable *w11_aliases_143 = symbols::sym_aliases(self->wire.sym)->table;
+        struct AliasTable *w11_aliases_143 = self->wire.sym->aliases()->table;
         
     i = w11_aliases_143->add_trait(name);
-    struct CNameTable *w11_cnames_302 = symbols::sym_cnames(self->wire.sym);
+    struct CNameTable *w11_cnames_302 = self->wire.sym->cnames();
     if (i < 0) return self->ps_fail( w11_cnames_302->last_error());
     return i;
 }
 
 pub int ps_method_trait( const char *stype, const char *method, char *tout, int tcap){
     const char *why;
-    symbols::sym_scope(self->wire.sym)->errmsg = "";
-    struct ImportAliasTable *w11_imports_144 = symbols::sym_imports(self->wire.sym);
+    self->wire.sym->scope()->errmsg = "";
+    struct ImportAliasTable *w11_imports_144 = self->wire.sym->imports();
     if (w11_imports_144->method_trait(stype, method, tout, (int)tcap) != 0) {
-    struct CNameTable *w11_cnames_303 = symbols::sym_cnames(self->wire.sym);
+    struct CNameTable *w11_cnames_303 = self->wire.sym->cnames();
         why = w11_cnames_303->last_error();
         if (why[0]) return self->ps_fail( why);
         return -1;
@@ -1389,16 +1389,16 @@ pub int ps_method_trait( const char *stype, const char *method, char *tout, int 
 }
 
 pub const char * ps_method_trait_amb_text( const char *stype, const char *method, const char *first){
-    struct ImportAliasTable *w11_imports_145 = symbols::sym_imports(self->wire.sym);
+    struct ImportAliasTable *w11_imports_145 = self->wire.sym->imports();
     return w11_imports_145->method_trait_amb_text(stype, method, first);
 }
 
 pub int ps_method_trait_amb( const char *stype, const char *method, const char *first, char *other, int ocap){
     const char *why;
-    symbols::sym_scope(self->wire.sym)->errmsg = "";
-    struct ImportAliasTable *w11_imports_146 = symbols::sym_imports(self->wire.sym);
+    self->wire.sym->scope()->errmsg = "";
+    struct ImportAliasTable *w11_imports_146 = self->wire.sym->imports();
     if (w11_imports_146->method_trait_amb(stype, method, first, other, (int)ocap) != 0) {
-    struct CNameTable *w11_cnames_304 = symbols::sym_cnames(self->wire.sym);
+    struct CNameTable *w11_cnames_304 = self->wire.sym->cnames();
         why = w11_cnames_304->last_error();
         if (why[0]) return self->ps_fail( why);
         return -1;
@@ -1422,23 +1422,23 @@ pub int ps_amb_warn( struct Pos srcpos, const char *method, const char *msg){
 }
 
 pub const char * ps_ns_decl_text( const char *name){
-    struct BareTable *w11_bares_32 = symbols::sym_bares(self->wire.sym);
+    struct BareTable *w11_bares_32 = self->wire.sym->bares();
     const char *q = w11_bares_32->ns_decl_text(name);
     if (!q) self->ps_fail( "out of memory");
     return q;
 }
 
 pub int ps_ns_decl_name( const char *name, char *out, int cap){
-    struct BareTable *w11_bares_33 = symbols::sym_bares(self->wire.sym);
-    struct CNameTable *w11_cnames_305 = symbols::sym_cnames(self->wire.sym);
+    struct BareTable *w11_bares_33 = self->wire.sym->bares();
+    struct CNameTable *w11_cnames_305 = self->wire.sym->cnames();
     if (w11_bares_33->ns_decl_name(name, out, (int)cap) != 0)
         return self->ps_fail( w11_cnames_305->last_error());
     return 0;
 }
 
 pub int ps_resolve_type( const char *name, char *out, int cap){
-    struct BareTable *w11_bares_34 = symbols::sym_bares(self->wire.sym);
-    struct CNameTable *w11_cnames_306 = symbols::sym_cnames(self->wire.sym);
+    struct BareTable *w11_bares_34 = self->wire.sym->bares();
+    struct CNameTable *w11_cnames_306 = self->wire.sym->cnames();
     if (w11_bares_34->resolve_type(name, out, (int)cap) != 0)
         return self->ps_fail( w11_cnames_306->last_error());
     return 0;
@@ -1467,7 +1467,7 @@ pub int ps_iface_ref_type_text( const char *type, const char **tout, int *is_ptr
 pub int ps_adopt_use( const char *name, const char *trait){
     int si, k;
     if (!self->wire.sym || !trait[0]) return 0;
-    struct AdtTable *w11_adt_147 = symbols::sym_adt(self->wire.sym);
+    struct AdtTable *w11_adt_147 = self->wire.sym->adt();
     si = w11_adt_147->find_struct(name);
     if (si < 0) return 0;
     for (k = 0; k < w11_adt_147->struct_at(si)->nuse; k++)
@@ -2042,35 +2042,35 @@ impl SupportOps for ParseSupport {
         if (!type || !type[0] || depth > 16) return 0;
         if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
         b = ct_PsUtilNs::opaque_type_base(type);
-        jj = symbols::sym_adt(self->wire.sym)->regs->inst.ct_inst_find(b);
+        jj = self->wire.sym->adt()->regs->inst.ct_inst_find(b);
         if (jj >= 0) {
-            ins = symbols::sym_adt(self->wire.sym)->regs->inst.ct_insts(&n);
+            ins = self->wire.sym->adt()->regs->inst.ct_insts(&n);
             if (!ins) return 0;
             for (k = 0; k < ins[jj].nargs; k++)
                 if (self->opaque_value_type(ins[jj].ctype[k], depth + 1, name)) return 1;
             tmpl = ins[jj].tmpl_row;
-            tps = symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpls(&tn);
+            tps = self->wire.sym->adt()->regs->tmpl.ct_tmpls(&tn);
             if (!tps || tmpl < 0 || tmpl >= tn || !tps[tmpl].is_pub) return 0;
-            struct AdtTable *w11_adt_137 = symbols::sym_adt(self->wire.sym);
+            struct AdtTable *w11_adt_137 = self->wire.sym->adt();
             si = w11_adt_137->find_struct(ins[jj].name);
             if (si < 0) return 0;
             if (!w11_adt_137->struct_mixed_vis(si)) return 0;
-            if (tps[tmpl].owner != symbols::sym_scope(self->wire.sym)->cur_unit) return 1;
-            if (!symbols::sym_scope(self->wire.sym)->cur_unit_is_hdr) return 0;
+            if (tps[tmpl].owner != self->wire.sym->scope()->cur_unit) return 1;
+            if (!self->wire.sym->scope()->cur_unit_is_hdr) return 0;
             *name = ins[jj].name;
             return 1;
         }
-        struct AdtTable *w11_adt_139 = symbols::sym_adt(self->wire.sym);
+        struct AdtTable *w11_adt_139 = self->wire.sym->adt();
         si = w11_adt_139->find_struct(b);
         if (si < 0) return 0;
         if (!w11_adt_139->struct_mixed_vis(si)) return 0;
         sd = w11_adt_139->struct_at(si);
         if (!sd || !sd->is_pub) return 0;
-        if (sd->owner != symbols::sym_scope(self->wire.sym)->cur_unit) {
+        if (sd->owner != self->wire.sym->scope()->cur_unit) {
             *name = sd->name;
             return 1;
         }
-        if (!symbols::sym_scope(self->wire.sym)->cur_unit_is_hdr) return 0;
+        if (!self->wire.sym->scope()->cur_unit_is_hdr) return 0;
         *name = sd->name;
         return 1;
     }
@@ -2090,10 +2090,10 @@ impl SupportOps for ParseSupport {
     k = (*self->wire.arena->node(e)).kind;
     if (k == N_STR) return 0;          /* immortal literal view */
     if (k == N_VAR) {
-    struct ParseCtx *w11_ctx_277 = symbols::sym_ctx(self->wire.sym);
+    struct ParseCtx *w11_ctx_277 = self->wire.sym->ctx();
         vi = w11_ctx_277->find_var((*self->wire.arena->node(e)).text2);
         if (vi < 0) return 0;
-        struct Scope *w11_scope_278 = symbols::sym_scope(self->wire.sym);
+        struct Scope *w11_scope_278 = self->wire.sym->scope();
         return w11_scope_278->var_at(vi)->str_escape;
     }
     if (k == N_MCALL) {
@@ -2112,10 +2112,10 @@ impl SupportOps for ParseSupport {
         if ((*self->wire.arena->node(r)).kind == N_STR) return 0;
         if ((*self->wire.arena->node(r)).kind == N_VAR) {
             if (strcmp((*self->wire.arena->node(r)).text2, "self") == 0) return 0;
-            struct ParseCtx *w11_ctx_279 = symbols::sym_ctx(self->wire.sym);
+            struct ParseCtx *w11_ctx_279 = self->wire.sym->ctx();
             vi = w11_ctx_279->find_var((*self->wire.arena->node(r)).text2);
             if (vi < 0) return 0;
-            struct Scope *w11_scope_280 = symbols::sym_scope(self->wire.sym);
+            struct Scope *w11_scope_280 = self->wire.sym->scope();
             if (w11_scope_280->var_at(vi)->is_global || w11_scope_280->var_at(vi)->is_static)
                 return 0;
             if (w11_scope_280->var_at(vi)->is_fnparam || w11_scope_280->var_at(vi)->is_param)
@@ -2143,10 +2143,10 @@ impl SupportOps for ParseSupport {
     k = (*self->wire.arena->node(e)).kind;
     if (k == N_ADDR) return self->ps_iface_src_local( (*self->wire.arena->node(e)).a, vi);
     if (k != N_VAR) return 1;
-    struct ParseCtx *w11_ctx_284 = symbols::sym_ctx(self->wire.sym);
+    struct ParseCtx *w11_ctx_284 = self->wire.sym->ctx();
     *vi = w11_ctx_284->find_var((*self->wire.arena->node(e)).text2);
     if (*vi < 0) return 1;
-    struct Scope *w11_scope_285 = symbols::sym_scope(self->wire.sym);
+    struct Scope *w11_scope_285 = self->wire.sym->scope();
     if (w11_scope_285->var_at(*vi)->is_global
         || w11_scope_285->var_at(*vi)->is_static
         || w11_scope_285->var_at(*vi)->is_param

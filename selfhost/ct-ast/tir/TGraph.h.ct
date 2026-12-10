@@ -355,7 +355,7 @@ impl ct_TgNs {
     if (unit < 0) return 0;
     u = &units[unit];
     for (i = u->fn_start; i < u->fn_end; i++) {
-    struct FnRegistry *w11_fns_1 = symbols::sym_fns(sym);
+    struct FnRegistry *w11_fns_1 = sym->fns();
         if (w11_fns_1->fn_at(i)->name && strcmp(w11_fns_1->fn_at(i)->name, word) == 0) return 1;
         if (w11_fns_1->fn_at(i)->cname && strcmp(w11_fns_1->fn_at(i)->cname, word) == 0) return 1;
     }
@@ -448,7 +448,7 @@ impl ct_TgNs {
     struct StructInst *ins;
     int n, i;
 
-    ins = symbols::sym_adt(sym)->regs->inst.ct_insts(&n);
+    ins = sym->adt()->regs->inst.ct_insts(&n);
     for (i = 0; i < n && ins; i++) {
         int owner, from, s;
 

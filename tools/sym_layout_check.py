@@ -129,7 +129,7 @@ IMPL_PUB_RE = re.compile(r"^\s+pub\s+[^;{}]*?\b([A-Za-z_]\w*)\s*\([^;{}]*\)\s*$"
 CALL_RE = re.compile(r"symbols::([A-Za-z_]\w*)\s*\(")
 HOST_FIELD_RE = re.compile(
     r"\b(?:sym|csym|host|sp)\s*->\s*(scope|ctx|types|bares|aliases|imports|"
-    r"adt|fns|cnames|registries)\b")
+    r"adt|fns|cnames|registries)\b(?!\s*\()")
 
 
 def read(root, rel):
@@ -149,6 +149,16 @@ def units(root):
 
 def proto_map(text):
     return {m.group(2): (m.group(1).strip(), m.group(3)) for m in FREE_PROTO_RE.finditer(text)}
+
+
+# REF-3c O7.6: a facade may be the methodized form (`s->scope()`,
+# `Symbols::new()`) instead of a free prototype.
+IMPL_METHOD_RE = re.compile(
+    r"(?m)^\s+pub\s+(?:static\s+)?[^;{}]*?\b([A-Za-z_]\w*)\s*\([^;{}]*\)\s*(?:\{|$)")
+
+
+def method_map(text):
+    return set(IMPL_METHOD_RE.findall(text))
 
 
 MASK_RE = re.compile(
@@ -180,6 +190,7 @@ def check(root):
     errors = []
     text = read(root, SYMBOLS)
     protos = proto_map(text)
+    methods = method_map(text)
     calls = consumer_calls(root)
 
     # Batch state: all entries present = pending; none = complete; else torn.
@@ -250,6 +261,9 @@ def check(root):
                 errors.append("%s is pending but %s is missing" % (batch, old))
             continue
         if fn not in protos:
+            meth = "new" if fn == "symbols_new" else fn[len("sym_"):]
+            if meth in methods:
+                continue
             errors.append("facade %s is missing" % fn)
             continue
         got_ret, got_args = protos[fn]
@@ -308,9 +322,9 @@ def selftest():
 
         # 1. an eleventh facade / new free function
         fresh()
-        mutate(SYMBOLS, "pub struct Symbols *symbols_new(void)\n",
+        mutate(SYMBOLS, "impl Symbols {\n",
                "pub int sym_bogus(struct Symbols *self);\n"
-               "pub struct Symbols *symbols_new(void)\n")
+               "impl Symbols {\n")
         count[0] += 1
         if not check(work)[0]:
             fails.append("extra pub free function did not turn red")
@@ -332,7 +346,8 @@ def selftest():
         path = os.path.join(work, SYMBOLS)
         text = open(path, encoding="utf-8").read()
         open(path, "w", encoding="utf-8").write(
-            text.replace("symbols_new", "symbols_new_gone"))
+            text.replace("pub struct Scope *scope()",
+                         "pub struct Scope *scope_gone()"))
         count[0] += 1
         if not check(work)[0]:
             fails.append("missing facade did not turn red")
@@ -376,16 +391,16 @@ def selftest():
         if retired_batch is not None:
             name, entries, accessors = retired_batch
             fresh()
-            mutate(SYMBOLS, "/* D-054 W10: the real host constructor.",
+            mutate(SYMBOLS, "impl Symbols {\n",
                    "pub int %s(struct Symbols *self, const char *name);\n"
-                   "/* D-054 W10: the real host constructor." % entries[0])
+                   "impl Symbols {\n" % entries[0])
             count[0] += 1
             if not check(work)[0]:
                 fails.append("re-published %s entry did not turn red" % name)
             fresh()
-            mutate(SYMBOLS, "/* D-054 W10: the real host constructor.",
+            mutate(SYMBOLS, "impl Symbols {\n",
                    "pub struct TypeTable *%s(struct Symbols *self);\n"
-                   "/* D-054 W10: the real host constructor." % accessors[0])
+                   "impl Symbols {\n" % accessors[0])
             count[0] += 1
             if not check(work)[0]:
                 fails.append("re-declared %s accessor did not turn red" % name)

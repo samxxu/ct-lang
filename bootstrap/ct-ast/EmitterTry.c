@@ -33,6 +33,7 @@ struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
+struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -533,15 +534,15 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
             base[bl] = 0;
         }
     }
-    struct symbols_AdtTable * w11_adt_413 = ct_symbols_sym_adt(_self->env.sym);
+    struct symbols_AdtTable * w11_adt_413 = ct_symbols_Symbols_adt(_self->env.sym);
     si = w11_adt_413->__symbols_structops_vptr->find_struct(w11_adt_413, base);
     if (si < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp125 = ct_symbols_sym_adt(_self->env.sym);
-    inst = _ct_tmp125->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp125->regs->inst, base);
-    struct symbols_AdtTable * _ct_tmp126 = ct_symbols_sym_adt(_self->env.sym);
-    ins = _ct_tmp126->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp126->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp122 = ct_symbols_Symbols_adt(_self->env.sym);
+    inst = _ct_tmp122->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp122->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp123 = ct_symbols_Symbols_adt(_self->env.sym);
+    ins = _ct_tmp123->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp123->regs->inst, (&ninst));
     for (n = 0; n < ct_ast_Arena_nnode(_self->env.arena); n++)     {
         if ((*ct_ast_Arena_node(_self->env.arena, n)).kind != N_IMPL)         {
             continue;
@@ -565,7 +566,7 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
             if ((((*ct_ast_Arena_node(_self->env.arena, m)).a > 0) || (*ct_ast_Arena_node(_self->env.arena, m)).c))             {
                 continue;
             }
-            struct symbols_AdtTable * w11_adt_414 = ct_symbols_sym_adt(_self->env.sym);
+            struct symbols_AdtTable * w11_adt_414 = ct_symbols_Symbols_adt(_self->env.sym);
             if ((!((((*ct_ast_Arena_node(_self->env.arena, m)).d == 1) || (_self->view.cur_unit == (-1))) || (w11_adt_414->__symbols_structops_vptr->struct_at(w11_adt_414, si)->owner == _self->view.cur_unit))))             {
                 continue;
             }
@@ -612,20 +613,20 @@ const char * ct_emit_Emitter_emit_try_result_tag(struct emit_Emitter *self, cons
             return (const char *)(0);
         }
     }
-    struct symbols_AdtTable * _ct_tmp127 = ct_symbols_sym_adt(_self->env.sym);
-    inst = _ct_tmp127->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp127->regs->inst, buf);
+    struct symbols_AdtTable * _ct_tmp124 = ct_symbols_Symbols_adt(_self->env.sym);
+    inst = _ct_tmp124->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp124->regs->inst, buf);
     if (inst < 0)     {
         return (const char *)(0);
     }
-    struct symbols_AdtTable * _ct_tmp128 = ct_symbols_sym_adt(_self->env.sym);
-    ins = _ct_tmp128->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp128->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp125 = ct_symbols_Symbols_adt(_self->env.sym);
+    ins = _ct_tmp125->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp125->regs->inst, (&ninst));
     if (((!ins) || (inst >= ninst)))     {
         return (const char *)(0);
     }
     if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2)))     {
         return (const char *)(0);
     }
-    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= ct_symbols_sym_adt(_self->env.sym)->builtin_tmpl_hi)))     {
+    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= ct_symbols_Symbols_adt(_self->env.sym)->builtin_tmpl_hi)))     {
         return (const char *)(0);
     }
     return ct_source_ct_InternNs_intern(buf);
@@ -637,15 +638,15 @@ int ct_emit_Emitter_emit_try_result_cols(struct emit_Emitter *self, int inst, ch
     int ninst;
     struct symbols_StructInst * ins;
     (void)(_self);
-    struct symbols_AdtTable * _ct_tmp129 = ct_symbols_sym_adt(_self->env.sym);
-    ins = _ct_tmp129->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp129->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp126 = ct_symbols_Symbols_adt(_self->env.sym);
+    ins = _ct_tmp126->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp126->regs->inst, (&ninst));
     if ((((!ins) || (inst < 0)) || (inst >= ninst)))     {
         return 0;
     }
     if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2)))     {
         return 0;
     }
-    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= ct_symbols_sym_adt(_self->env.sym)->builtin_tmpl_hi)))     {
+    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= ct_symbols_Symbols_adt(_self->env.sym)->builtin_tmpl_hi)))     {
         return 0;
     }
     if (snprintf(val, (size_t)(vcap), "%s", ins[inst].ctype[0]) >= vcap)     {

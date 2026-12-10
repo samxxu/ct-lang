@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=177718 io_cap=4096
+     emitted_before=49115 emitted_after=179110 io_cap=4096
      (v1-PH-7 S1–S3 后复测：发射 C 166704 -> 166913（+209：LANG-61 的
       指针型接收者判定 `hoist_chain_pointer_receiver` / `hoist_order_unstable` /
       `cond_receiver_check`、左到右副作用屏障与 LIR 条件回落；切片清单仍为
@@ -19,6 +19,10 @@
      (REF-3c O7.4 后复测：发射 C 173121 -> 174902（+1781：TModule/LModule 的
       companion/静态方法名与内联的模板参数行、TGraph/Verifier 的方法面；
       切片清单仍为 76，seed 两轮逐字节不变）
+     (REF-3c O7.6 后复测：发射 C 177718 -> 179110（+1392：source/diag/
+      symbols 的 15 个静态宿主与 Symbols 的 9 条方法、6 条 ct_SymRows
+      方法；9 处 accessor-result 链落局部绑定以满足 CT_LIR=0 的 AST
+      自举；Emitter.h.ct 仍 1838；切片清单仍为 76，seed 两轮逐字节不变）
      (REF-3c O7.5 后复测：发射 C 174902 -> 177718（+2816：LirPrint 的
       `LirPrinter` + 五个 trait 子对象、Emitter/EntryWriter/EmitBoundary
       的 8 个伴生宿主与 6 个小单元的静态 namespace；Emitter.h.ct 1741 ->

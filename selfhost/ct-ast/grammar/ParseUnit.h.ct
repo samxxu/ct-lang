@@ -124,7 +124,7 @@ impl ct_PuCfg {
 {
     ct_PuCfg::init();
     ct_PsUtilNs::set_path(path);
-    symbols::sym_scope(g_pe_sym)->path = path;
+    g_pe_sym->scope()->path = path;
 }
 }
 
@@ -158,34 +158,34 @@ impl ct_PuCfg {
     pub static void reset_run(void)
 {
     ct_PuCfg::init();
-    struct CNameTable *w11_cnames_184 = symbols::sym_cnames(g_pe_sym);
+    struct CNameTable *w11_cnames_184 = g_pe_sym->cnames();
     w11_cnames_184->cname_reset();
-    symbols::sym_scope(g_pe_sym)->cur_unit = 0;
-    symbols::sym_scope(g_pe_sym)->cur_unit_is_hdr = g_pe_parse->state.unit_is_hdr;
-    symbols::sym_scope(g_pe_sym)->ns_src = "";
-    symbols::sym_fns(g_pe_sym)->nfunc = 0;
-    symbols::sym_scope(g_pe_sym)->nvar = 0;
-    symbols::sym_scope(g_pe_sym)->nscope = 0;
-    symbols::sym_types(g_pe_sym)->ntype = 0;
-    struct TypeTable *w11_types_17 = symbols::sym_types(g_pe_sym);
+    g_pe_sym->scope()->cur_unit = 0;
+    g_pe_sym->scope()->cur_unit_is_hdr = g_pe_parse->state.unit_is_hdr;
+    g_pe_sym->scope()->ns_src = "";
+    g_pe_sym->fns()->nfunc = 0;
+    g_pe_sym->scope()->nvar = 0;
+    g_pe_sym->scope()->nscope = 0;
+    g_pe_sym->types()->ntype = 0;
+    struct TypeTable *w11_types_17 = g_pe_sym->types();
     w11_types_17->tindex_drop();
-    struct AdtTable *w11_adt_62 = symbols::sym_adt(g_pe_sym);
+    struct AdtTable *w11_adt_62 = g_pe_sym->adt();
     w11_adt_62->sindex_drop();
-    symbols::sym_adt(g_pe_sym)->ntraits = 0;
-    symbols::sym_adt(g_pe_sym)->nstructs = 0;
-    symbols::sym_adt(g_pe_sym)->nstruct_inst = 0;
-    symbols::sym_bares(g_pe_sym)->ntb = 0;
+    g_pe_sym->adt()->ntraits = 0;
+    g_pe_sym->adt()->nstructs = 0;
+    g_pe_sym->adt()->nstruct_inst = 0;
+    g_pe_sym->bares()->ntb = 0;
     g_pe_parse->tables.nrels = 0;
     g_pe_parse->state.scan_only = 0;
     g_pe_parse->scratch.nparams = 0;
-    symbols::sym_ctx(g_pe_sym)->self_mode = 0;
-    symbols::sym_ctx(g_pe_sym)->ret_type = "";
-    symbols::sym_scope(g_pe_sym)->ns = "";
-    symbols::sym_scope(g_pe_sym)->ns_src = "";
-    symbols::sym_imports(g_pe_sym)->nalias = 0;
-    symbols::sym_aliases(g_pe_sym)->table->ntalias = 0;
-    symbols::sym_aliases(g_pe_sym)->table->ntachain = 0;
-    symbols::sym_aliases(g_pe_sym)->table->alias_decl = 0;
+    g_pe_sym->ctx()->self_mode = 0;
+    g_pe_sym->ctx()->ret_type = "";
+    g_pe_sym->scope()->ns = "";
+    g_pe_sym->scope()->ns_src = "";
+    g_pe_sym->imports()->nalias = 0;
+    g_pe_sym->aliases()->table->ntalias = 0;
+    g_pe_sym->aliases()->table->ntachain = 0;
+    g_pe_sym->aliases()->table->alias_decl = 0;
     g_pe_parse->tables.ns_decl = "";
     g_pe_stream.set_line(1);
     g_pe_stream.set_tokline(1);
@@ -220,7 +220,7 @@ impl ct_PuImports {
     ct_PuCfg::init();
     g_pe_parse->state.scan_only = 1;
     ct_PsUtilNs::set_path(from);
-    symbols::sym_scope(g_pe_sym)->path = from;
+    g_pe_sym->scope()->path = from;
     g_pe_stream.set_pos(0);
     g_pe_stream.set_bol(1);
     g_pe_stream.set_line(1);
@@ -307,37 +307,37 @@ impl ct_PuUnit {
     g_pe_stream.set_lstart(0);
     g_pe_stream.set_tokline(1);
     g_pe_stream.set_tok(0);
-    symbols::sym_scope(g_pe_sym)->nvar = 0;
-    symbols::sym_scope(g_pe_sym)->nscope = 0;
+    g_pe_sym->scope()->nvar = 0;
+    g_pe_sym->scope()->nscope = 0;
     /* the bare-name table for exported types is rebuilt from this unit's
        direct dependencies below */
-    symbols::sym_bares(g_pe_sym)->ntb = 0;
+    g_pe_sym->bares()->ntb = 0;
     ct_PsOwnNs::set_nowner(0);
     ct_PsLeakNs::set_leak_active(0);
     ct_PsLeakNs::set_leak_frame(-1);
     ct_PsLeakNs::set_leak_impl(0);
     ct_PsLeakNs::set_ret_owned(0);
-    symbols::sym_scope(g_pe_sym)->ns = "";
-    symbols::sym_scope(g_pe_sym)->ns_src = "";
-    symbols::sym_imports(g_pe_sym)->nalias = 0;
-    symbols::sym_aliases(g_pe_sym)->table->ntalias = 0;
-    symbols::sym_aliases(g_pe_sym)->table->ntachain = 0;
-    symbols::sym_aliases(g_pe_sym)->table->alias_decl = 0;
+    g_pe_sym->scope()->ns = "";
+    g_pe_sym->scope()->ns_src = "";
+    g_pe_sym->imports()->nalias = 0;
+    g_pe_sym->aliases()->table->ntalias = 0;
+    g_pe_sym->aliases()->table->ntachain = 0;
+    g_pe_sym->aliases()->table->alias_decl = 0;
     g_pe_parse->tables.ns_decl = "";
-    symbols::sym_ctx(g_pe_sym)->self_mode = 0;
-    symbols::sym_ctx(g_pe_sym)->ret_type = "";
+    g_pe_sym->ctx()->self_mode = 0;
+    g_pe_sym->ctx()->ret_type = "";
     g_pe_parse->scratch.cur_func = "";
     g_pe_parse->scratch.nparams = 0;
     g_pe_parse->state.scan_only = 0;
     ct_PsUtilNs::set_path(path);
-    symbols::sym_scope(g_pe_sym)->path = path;
+    g_pe_sym->scope()->path = path;
     un = &prog->unit_table.units[u];
-    un->fn_start = symbols::sym_fns(g_pe_sym)->nfunc;
-    un->tr_start = symbols::sym_adt(g_pe_sym)->ntraits;
+    un->fn_start = g_pe_sym->fns()->nfunc;
+    un->tr_start = g_pe_sym->adt()->ntraits;
     un->call_start = g_pe_parse->tables.ncalls;
     g_pe_parse->scratch.cur_unit = u;
-    symbols::sym_scope(g_pe_sym)->cur_unit = u;
-    symbols::sym_scope(g_pe_sym)->cur_unit_is_hdr = un->is_hdr;
+    g_pe_sym->scope()->cur_unit = u;
+    g_pe_sym->scope()->cur_unit_is_hdr = un->is_hdr;
     g_pe_parse->scratch.unit_is_map = un->is_map;
     g_pe_parse->state.unit_is_hdr = un->is_hdr;
     g_pe_parse->state.c_strict = c_strict ? 1 : 0;
@@ -375,18 +375,18 @@ impl ct_PuUnit {
                 if (!gns) return ct_parse_fail_driver("out of memory");
             }
             if (!gcn) return ct_parse_fail_driver("out of memory");
-            struct ParseCtx *w11_ctx_185 = symbols::sym_ctx(g_pe_sym);
-            struct CNameTable *w11_cnames_186 = symbols::sym_cnames(g_pe_sym);
+            struct ParseCtx *w11_ctx_185 = g_pe_sym->ctx();
+            struct CNameTable *w11_cnames_186 = g_pe_sym->cnames();
             if (w11_ctx_185->declare_global(gname, (*g_pe_arena->node(gn)).text,
                                           gcn, gns, 1) < 0)
                 return ct_parse_fail_driver(w11_cnames_186->last_error());
             /* V29-4e: an imported pub array keeps its dimensions, so the
                subscript checker still sees `table[0]` as one element. */
             if ((*g_pe_arena->node(gn)).text3[0]) {
-            struct ParseCtx *w11_ctx_187 = symbols::sym_ctx(g_pe_sym);
+            struct ParseCtx *w11_ctx_187 = g_pe_sym->ctx();
                 int vi = w11_ctx_187->find_var(gname);
                 if (vi >= 0) {
-                struct Scope *w11_scope_188 = symbols::sym_scope(g_pe_sym);
+                struct Scope *w11_scope_188 = g_pe_sym->scope();
                     w11_scope_188->var_at(vi)->is_array = 1;
                     w11_scope_188->var_at(vi)->dims =
                         source::ct_InternNs::intern((*g_pe_arena->node(gn)).text3);
@@ -423,8 +423,8 @@ impl ct_PuUnit {
                     if (!cns) return ct_parse_fail_driver("out of memory");
                 }
                 if (!ccn) return ct_parse_fail_driver("out of memory");
-                struct ParseCtx *w11_ctx_191 = symbols::sym_ctx(g_pe_sym);
-                struct CNameTable *w11_cnames_192 = symbols::sym_cnames(g_pe_sym);
+                struct ParseCtx *w11_ctx_191 = g_pe_sym->ctx();
+                struct CNameTable *w11_cnames_192 = g_pe_sym->cnames();
                 if (w11_ctx_191->declare_const(cmn, ccn, cns, 1) < 0)
                     return ct_parse_fail_driver(w11_cnames_192->last_error());
                 if (w11_ctx_191->declare_const(cmn, ccn,
@@ -449,8 +449,8 @@ impl ct_PuUnit {
             bare = full;
             pl = strlen(prog->unit_table.units[dn].nsprefix);
             if (pl > 0 && strncmp(full, prog->unit_table.units[dn].nsprefix, pl) == 0) bare = full + pl;
-            struct BareTable *w11_bares_18 = symbols::sym_bares(g_pe_sym);
-            struct CNameTable *w11_cnames_195 = symbols::sym_cnames(g_pe_sym);
+            struct BareTable *w11_bares_18 = g_pe_sym->bares();
+            struct CNameTable *w11_cnames_195 = g_pe_sym->cnames();
             if (w11_bares_18->add_bare_type(bare, full) != 0)
                 return ct_parse_fail_driver(w11_cnames_195->last_error());
             /* Phase 84 fix (F2): a `pub typedef enum Tag { … } Alias;`
@@ -462,10 +462,10 @@ impl ct_PuUnit {
                 && (*g_pe_arena->node(gn)).num > 0) {
                 struct Adt *adts;
                 int nadts, adi;
-                adts = symbols::sym_adt(g_pe_sym)->regs->adt.ct_adts(&nadts);
+                adts = g_pe_sym->adt()->regs->adt.ct_adts(&nadts);
                 adi = (int)(*g_pe_arena->node(gn)).num - 1;
-                struct BareTable *w11_bares_19 = symbols::sym_bares(g_pe_sym);
-                struct CNameTable *w11_cnames_196 = symbols::sym_cnames(g_pe_sym);
+                struct BareTable *w11_bares_19 = g_pe_sym->bares();
+                struct CNameTable *w11_cnames_196 = g_pe_sym->cnames();
                 if (adts && adi >= 0 && adi < nadts
                     && w11_bares_19->add_bare_type(adts[adi].name, adts[adi].full) != 0)
                     return ct_parse_fail_driver(w11_cnames_196->last_error());
@@ -475,13 +475,13 @@ impl ct_PuUnit {
             const char *full;
             const char *bare;
             size_t pl;
-            if (!symbols::sym_adt(g_pe_sym)->traits[gn].is_pub) continue;
-            full = symbols::sym_adt(g_pe_sym)->traits[gn].name;
+            if (!g_pe_sym->adt()->traits[gn].is_pub) continue;
+            full = g_pe_sym->adt()->traits[gn].name;
             bare = full;
             pl = strlen(prog->unit_table.units[dn].nsprefix);
             if (pl > 0 && strncmp(full, prog->unit_table.units[dn].nsprefix, pl) == 0) bare = full + pl;
-            struct BareTable *w11_bares_20 = symbols::sym_bares(g_pe_sym);
-            struct CNameTable *w11_cnames_197 = symbols::sym_cnames(g_pe_sym);
+            struct BareTable *w11_bares_20 = g_pe_sym->bares();
+            struct CNameTable *w11_cnames_197 = g_pe_sym->cnames();
             if (w11_bares_20->add_bare_type(bare, full) != 0)
                 return ct_parse_fail_driver(w11_cnames_197->last_error());
         }
@@ -564,8 +564,8 @@ impl ct_PuUnit {
             && strcmp(prev2, "type") == 0
             && ((prev[0] >= 'a' && prev[0] <= 'z') || (prev[0] >= 'A' && prev[0] <= 'Z')
                 || prev[0] == '_')) {
-                struct CNameTable *w11_cnames_199 = symbols::sym_cnames(g_pe_sym);
-                struct AliasExport *w11_alias_export_7 = symbols::sym_aliases(g_pe_sym);
+                struct CNameTable *w11_cnames_199 = g_pe_sym->cnames();
+                struct AliasExport *w11_alias_export_7 = g_pe_sym->aliases();
             if (w11_alias_export_7->add_forward_type_alias(prev, path, prev2_line, owner) != 0)
                 return ct_parse_fail_driver(w11_cnames_199->last_error());
         }
@@ -636,20 +636,20 @@ impl ct_PuUnit {
     un = &out_program->unit_table.units[u];
     un->node_end = g_pe_arena->nnode();
     if (un->prog < 0) return -1;
-    struct CNameTable *w11_cnames_200 = symbols::sym_cnames(g_pe_sym);
-    struct AliasExport *w11_alias_export_8 = symbols::sym_aliases(g_pe_sym);
+    struct CNameTable *w11_cnames_200 = g_pe_sym->cnames();
+    struct AliasExport *w11_alias_export_8 = g_pe_sym->aliases();
     /* Every local alias now exists: rewrite the exported targets in terms of
        the underlying spelling so an importer never depends on a private one. */
     if (w11_alias_export_8->resolve_exported_type_aliases(u) != 0)
         return ct_parse_fail_driver(w11_cnames_200->last_error());
-    un->fn_end = symbols::sym_fns(g_pe_sym)->nfunc;
-    un->tr_end = symbols::sym_adt(g_pe_sym)->ntraits;
+    un->fn_end = g_pe_sym->fns()->nfunc;
+    un->tr_end = g_pe_sym->adt()->ntraits;
     un->call_end = g_pe_parse->tables.ncalls;
     un->ns = source::ct_InternNs::intern(g_pe_parse->tables.ns_decl);
     if (!un->ns) return ct_parse_fail_driver("out of memory");
-    /* `sym_scope(sym)->ns` is the mangled prefix the unit's parser used for
+    /* `sym->scope()->ns` is the mangled prefix the unit's parser used for
        its exported names; its globals need the same prefix here. */
-    un->nsprefix = source::ct_InternNs::intern(symbols::sym_scope(g_pe_sym)->ns);
+    un->nsprefix = source::ct_InternNs::intern(g_pe_sym->scope()->ns);
     if (!un->nsprefix) return ct_parse_fail_driver("out of memory");
     return 0;
 }
@@ -682,7 +682,7 @@ impl ct_PuUnit {
     pub static int atomic_used(void)
 {
     ct_PuCfg::init();
-    return symbols::sym_fns(g_pe_sym)->atomic_used;
+    return g_pe_sym->fns()->atomic_used;
 }
 }
 
@@ -690,7 +690,7 @@ impl ct_PuUnit {
     pub static void set_builtin_tmpl_hi(int hi)
 {
     ct_PuCfg::init();
-    symbols::sym_adt(g_pe_sym)->builtin_tmpl_hi = hi;
+    g_pe_sym->adt()->builtin_tmpl_hi = hi;
 }
 }
 
@@ -700,7 +700,7 @@ impl ct_PuUnit {
     int n;
 
     ct_PuCfg::init();
-    symbols::sym_adt(g_pe_sym)->regs->tmpl.ct_tmpls(&n);
+    g_pe_sym->adt()->regs->tmpl.ct_tmpls(&n);
     return n;
 }
 }
@@ -709,7 +709,7 @@ impl ct_PuUnit {
     pub static void mark_func_base(void)
 {
     ct_PuCfg::init();
-    symbols::sym_fns(g_pe_sym)->nfunc_base = symbols::sym_fns(g_pe_sym)->nfunc;
+    g_pe_sym->fns()->nfunc_base = g_pe_sym->fns()->nfunc;
 }
 }
 
@@ -870,17 +870,17 @@ int parse_entry_visible_aliases(struct Program *prog, int u,
     int i;
 
     ct_PuCfg::init();
-    for (i = 0; i < symbols::sym_aliases(g_pe_sym)->table->ngtalias; i++) {
-        int owner = symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].owner;
+    for (i = 0; i < g_pe_sym->aliases()->table->ngtalias; i++) {
+        int owner = g_pe_sym->aliases()->table->gtaliases[i].owner;
         if (owner < 0 || owner == u) continue;
-        if (!symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].is_pub) continue;
+        if (!g_pe_sym->aliases()->table->gtaliases[i].is_pub) continue;
         if (!reaches(env, u, owner)) continue;
-        struct CNameTable *w11_cnames_198 = symbols::sym_cnames(g_pe_sym);
-        struct AliasExport *w11_alias_export_6 = symbols::sym_aliases(g_pe_sym);
-        if (w11_alias_export_6->add_visible_type_alias(symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].name,
-                                              symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].target,
-                                              symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].path,
-                                              symbols::sym_aliases(g_pe_sym)->table->gtaliases[i].line,
+        struct CNameTable *w11_cnames_198 = g_pe_sym->cnames();
+        struct AliasExport *w11_alias_export_6 = g_pe_sym->aliases();
+        if (w11_alias_export_6->add_visible_type_alias(g_pe_sym->aliases()->table->gtaliases[i].name,
+                                              g_pe_sym->aliases()->table->gtaliases[i].target,
+                                              g_pe_sym->aliases()->table->gtaliases[i].path,
+                                              g_pe_sym->aliases()->table->gtaliases[i].line,
                                               owner) != 0)
             return ct_parse_fail_driver(w11_cnames_198->last_error());
     }

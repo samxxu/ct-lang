@@ -57,6 +57,7 @@ struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
+struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -1121,11 +1122,11 @@ int ct_lir_LowerSession_lw_method_param_ref(struct lir_LowerSession *self, struc
             tl++;
         }
         tn[((tl < (int)(sizeof(tn))) ? tl : ((int)(sizeof(tn)) - 1))] = 0;
-        struct symbols_AliasTable * w11_aliases_311 = ct_symbols_sym_aliases(sym)->table;
+        struct symbols_AliasTable * w11_aliases_311 = ct_symbols_Symbols_aliases(sym)->table;
         ti = w11_aliases_311->__symbols_traitops_vptr->find_trait(w11_aliases_311, tn);
         if (ti >= 0)         {
-            for (mi = 0; mi < ct_symbols_sym_adt(sym)->traits[ti].nm; mi++)             {
-                struct symbols_MethodSig * ms = (&ct_symbols_sym_adt(sym)->traits[ti].m[mi]);
+            for (mi = 0; mi < ct_symbols_Symbols_adt(sym)->traits[ti].nm; mi++)             {
+                struct symbols_MethodSig * ms = (&ct_symbols_Symbols_adt(sym)->traits[ti].m[mi]);
                 const char * sl = ct_semantics_ct_trait_slot_text(ti, mi);
                 if ((((!sl) || (!t->text)) || (strcmp(sl, t->text) != 0)))                 {
                     continue;
@@ -1159,7 +1160,7 @@ int ct_lir_LowerSession_lw_method_param_ref(struct lir_LowerSession *self, struc
         }
         memcpy(host, t->target_key, (size_t)(hl));
         host[hl] = 0;
-        struct symbols_ImportAliasTable * w11_imports_312 = ct_symbols_sym_imports(sym);
+        struct symbols_ImportAliasTable * w11_imports_312 = ct_symbols_Symbols_imports(sym);
         if (((w11_imports_312->__symbols_methops_vptr->find_meth_ann(w11_imports_312, host, (dot + 1), pann, 16) == 0) && (idx < 16)))         {
             return ((pann[idx] == 2) || (pann[idx] == 3));
         }
@@ -2102,7 +2103,7 @@ int ct_lir_LowerSession_lw_assign_brace(struct lir_LowerSession *self, int lhs_t
     }
     memcpy(base, bt, (size_t)(n));
     base[n] = 0;
-    if (ct_symbols_sym_adt(_self->sym)->regs->inst.__symbols_instops_vptr->ct_inst_find(&ct_symbols_sym_adt(_self->sym)->regs->inst, base) >= 0)     {
+    if (ct_symbols_Symbols_adt(_self->sym)->regs->inst.__symbols_instops_vptr->ct_inst_find(&ct_symbols_Symbols_adt(_self->sym)->regs->inst, base) >= 0)     {
         return 0;
     }
     return 1;

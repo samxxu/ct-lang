@@ -190,7 +190,7 @@ impl ct_TypeInferIface {
         while (n > 0 && b[n - 1] == ' ') n--;
         base = source::ct_InternNs::intern_len(b, (int)n);
         if (!base) return 0;
-        struct AdtTable *w11_adt_354 = symbols::sym_adt(h->sym);
+        struct AdtTable *w11_adt_354 = h->sym->adt();
         if (w11_adt_354->find_struct(base) < 0) return 0;
         *sout = base;
         return 1;
@@ -219,7 +219,7 @@ impl ct_TypeInferNode {
     pub static int tc_expr_call(struct TypeCheck *h, int n, char *out, int cap)
 {
     int i;
-    struct FnRegistry *w11_fns_118 = symbols::sym_fns(h->sym);
+    struct FnRegistry *w11_fns_118 = h->sym->fns();
             i = w11_fns_118->find_func((*h->arena->node(n)).text2);
             if (i < 0) return -1;
             if (snprintf(out, (size_t)cap, "%s", w11_fns_118->fn_at(i)->ret) >= cap) return -1;
@@ -283,7 +283,7 @@ impl ct_TypeInferIface {
 
         if (strncmp(ibase, "struct ", 7) != 0) return (const char *)0;
         base = ibase + 7;
-        inst = symbols::sym_adt(h->sym)->regs->inst.ct_inst_find(base);
+        inst = h->sym->adt()->regs->inst.ct_inst_find(base);
         if (inst < 0) {
             int ni2, mi2;
             for (ni2 = 0; ni2 < h->arena->nnode(); ni2++) {
@@ -298,7 +298,7 @@ impl ct_TypeInferIface {
                 if (!(*h->arena->node(mi2)).text[0]) return (const char *)0;
                 ret = (*h->arena->node(mi2)).text;
                 if (strcmp(ret, "void") == 0) return (const char *)0;
-                struct AdtTable *w11_adt_359 = symbols::sym_adt(h->sym);
+                struct AdtTable *w11_adt_359 = h->sym->adt();
                 if (!strchr(ret, ' ') && !strchr(ret, '*')
                     && w11_adt_359->find_struct(ret) >= 0)
                     return source::ct_internf("struct %s", ret);
@@ -307,10 +307,10 @@ impl ct_TypeInferIface {
             return (const char *)0;
         }
         m = -1;
-        im = symbols::sym_adt(h->sym)->regs->impl.ct_impls(&nimpls);
+        im = h->sym->adt()->regs->impl.ct_impls(&nimpls);
         for (ii = 0; im && ii < nimpls && m < 0; ii++) {
             if (im[ii].use[0]) continue;
-            if (!symbols::sym_adt(h->sym)->regs->impl.ct_impl_matches(ii, inst)) continue;
+            if (!h->sym->adt()->regs->impl.ct_impl_matches(ii, inst)) continue;
             for (ni = (*h->arena->node(im[ii].node)).a; ni >= 0;
                  ni = (*h->arena->node(ni)).next)
                 if (strcmp((*h->arena->node(ni)).text2, fname) == 0) {
@@ -320,9 +320,9 @@ impl ct_TypeInferIface {
         }
         if (m < 0 || !(*h->arena->node(m)).text[0]) return (const char *)0;
         ret = (*h->arena->node(m)).text;
-        ins = symbols::sym_adt(h->sym)->regs->inst.ct_insts(&k);
+        ins = h->sym->adt()->regs->inst.ct_insts(&k);
         ti = ins[inst].tmpl_row;
-        tp = symbols::sym_adt(h->sym)->regs->tmpl.ct_tmpls(&tn);
+        tp = h->sym->adt()->regs->tmpl.ct_tmpls(&tn);
         if (ti >= 0 && tp) {
             for (j = 0; j < tp[ti].ntparams; j++) {
                 if (j >= ins[inst].nargs) break;
@@ -344,16 +344,16 @@ impl ct_TypeInferNode {
                method signature. `aux == 5` names the trait directly; `aux == 6`
                is a type host and the receiver's static type finds it. */
             if ((*h->arena->node(n)).aux == 5) {
-            struct AliasTable *w11_aliases_360 = symbols::sym_aliases(h->sym)->table;
+            struct AliasTable *w11_aliases_360 = h->sym->aliases()->table;
             
                 int ti = w11_aliases_360->find_trait((*h->arena->node(n)).text);
                 int mi;
                 if (ti < 0) return -1;
-                for (mi = 0; mi < symbols::sym_adt(h->sym)->traits[ti].nm; mi++)
-                    if (strcmp(symbols::sym_adt(h->sym)->traits[ti].m[mi].name,
+                for (mi = 0; mi < h->sym->adt()->traits[ti].nm; mi++)
+                    if (strcmp(h->sym->adt()->traits[ti].m[mi].name,
                                (*h->arena->node(n)).text2) == 0) {
                         if (snprintf(out, (size_t)cap, "%s",
-                                     symbols::sym_adt(h->sym)->traits[ti].m[mi].ret) >= cap) return -1;
+                                     h->sym->adt()->traits[ti].m[mi].ret) >= cap) return -1;
                         return 0;
                     }
                 return -1;
@@ -394,7 +394,7 @@ impl ct_TypeInferNode {
                             if (!(*h->arena->node(n)).text3[0]
                                 && (*h->maps)[i].b[j].shadowed) break;
                             if (snprintf(out, (size_t)cap, "%s",
-                                         symbols::sym_adt(h->sym)->traits[(*h->maps)[i].b[j].ti]
+                                         h->sym->adt()->traits[(*h->maps)[i].b[j].ti]
                                              .m[(*h->maps)[i].b[j].mi].ret) >= cap) return -1;
                             return 0;
                         }
@@ -408,16 +408,16 @@ impl ct_TypeInferNode {
                and the boxing decision reported `cannot infer the type to box`
                even though both sides name the same interface. */
             if ((*h->arena->node(n)).aux == 3 || (*h->arena->node(n)).aux == 4) {
-            struct AliasTable *w11_aliases_361 = symbols::sym_aliases(h->sym)->table;
+            struct AliasTable *w11_aliases_361 = h->sym->aliases()->table;
             
                 int ti = w11_aliases_361->find_trait((*h->arena->node(n)).text);
                 int mi;
                 if (ti < 0) return -1;
-                for (mi = 0; mi < symbols::sym_adt(h->sym)->traits[ti].nm; mi++)
-                    if (strcmp(symbols::sym_adt(h->sym)->traits[ti].m[mi].name,
+                for (mi = 0; mi < h->sym->adt()->traits[ti].nm; mi++)
+                    if (strcmp(h->sym->adt()->traits[ti].m[mi].name,
                                (*h->arena->node(n)).text2) == 0) {
                         if (snprintf(out, (size_t)cap, "%s",
-                                     symbols::sym_adt(h->sym)->traits[ti].m[mi].ret) >= cap) return -1;
+                                     h->sym->adt()->traits[ti].m[mi].ret) >= cap) return -1;
                         return 0;
                     }
                 return -1;
@@ -496,11 +496,11 @@ impl ct_TypeInferNode {
 {
     int i;
             const char *why;
-            symbols::sym_scope(h->sym)->errmsg = "";
-            struct ParseCtx *w11_ctx_416 = symbols::sym_ctx(h->sym);
+            h->sym->scope()->errmsg = "";
+            struct ParseCtx *w11_ctx_416 = h->sym->ctx();
             i = w11_ctx_416->var_type((*h->arena->node(n)).text2, out, cap);
             if (i < 0) {
-            struct CNameTable *w11_cnames_417 = symbols::sym_cnames(h->sym);
+            struct CNameTable *w11_cnames_417 = h->sym->cnames();
                 why = w11_cnames_417->last_error();
                 if (why[0]) return tc_fail(h, why);
                 return -1;
@@ -553,7 +553,7 @@ impl TypeInferRec for ct_TypeInfer {
                 (*self->ty->arena->node(n)).sflags |= 16;
                 diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*self->ty->arena->node(n)).line, (*self->ty->arena->node(n)).num),
                                          "a template print is a statement and does not produce a value",
-                                         symbols::sym_scope(self->ty->sym)->path);
+                                         self->ty->sym->scope()->path);
             }
             return tc_fail(self->ty, "a template print is a statement and does not produce a value");
         }
@@ -600,11 +600,11 @@ impl TypeInferRec for ct_TypeInfer {
             NodeKind.NK_NUM() => { return self->tc_expr_type(n, out, cap); }
             NodeKind.NK_STR() => { return self->tc_expr_type(n, out, cap); }
             NodeKind.NK_VAR() => {
-            struct ParseCtx *w11_ctx_414 = symbols::sym_ctx(self->ty->sym);
+            struct ParseCtx *w11_ctx_414 = self->ty->sym->ctx();
                 int vi = w11_ctx_414->find_var((*self->ty->arena->node(n)).text2);
                 int w;
                 if (vi < 0) return -1;
-                struct Scope *w11_scope_415 = symbols::sym_scope(self->ty->sym);
+                struct Scope *w11_scope_415 = self->ty->sym->scope();
                 w = snprintf(out, (size_t)cap, "%s%s%s", w11_scope_415->var_at(vi)->type,
                              (strcmp((*self->ty->arena->node(n)).text2, "self") == 0
                               && strncmp(w11_scope_415->var_at(vi)->type, "struct ", 7) == 0
@@ -745,9 +745,9 @@ impl TypeInferRec for ct_TypeInfer {
             size_t ln;
             if (self->tc_expr_type((*self->ty->arena->node(n)).a, out, cap) != 0) return -1;
             if ((*self->ty->arena->node(n)).a >= 0 && (*self->ty->arena->node((*self->ty->arena->node(n)).a)).kind == N_VAR) {
-            struct ParseCtx *w11_ctx_418 = symbols::sym_ctx(self->ty->sym);
+            struct ParseCtx *w11_ctx_418 = self->ty->sym->ctx();
                 int vi = w11_ctx_418->find_var((*self->ty->arena->node((*self->ty->arena->node(n)).a)).text2);
-                struct Scope *w11_scope_419 = symbols::sym_scope(self->ty->sym);
+                struct Scope *w11_scope_419 = self->ty->sym->scope();
                 if (vi >= 0 && w11_scope_419->var_at(vi)->is_array) return 0;
             }
             ln = strlen(out);
@@ -790,12 +790,12 @@ impl TypeInferRec for ct_TypeInfer {
             if (self->tc_expr_type_text((*self->ty->arena->node(n)).a, &rt) != 0) return -1;
             is_ptr = ((*self->ty->arena->node(n)).kind == N_ARROW);
             if (!ct_TypeInferIface::tc_concrete_struct_text(self->ty, rt, &sname, &is_ptr)) return -1;
-            struct AdtTable *w11_adt_362 = symbols::sym_adt(self->ty->sym);
+            struct AdtTable *w11_adt_362 = self->ty->sym->adt();
             si = w11_adt_362->find_struct(sname);
             if (si < 0) return -1;
             for (fi = 0; fi < w11_adt_362->struct_at(si)->nfields; fi++)
                 if (strcmp(w11_adt_362->struct_field_at(si, fi)->name, (*self->ty->arena->node(n)).text2) == 0) {
-                struct AdtTable *w11_adt_364 = symbols::sym_adt(self->ty->sym);
+                struct AdtTable *w11_adt_364 = self->ty->sym->adt();
                     /* an array field decays to a pointer to its element, the
                        same way an array variable does at the call site -- but
                        only a one-dimensional array has a single element type
@@ -825,13 +825,13 @@ impl TypeInferRec for ct_TypeInfer {
 
     if (self->tc_expr_type_text((*self->ty->arena->node(n)).a, &rt) != 0) return -1;
     if (!ct_TypeInferIface::tc_concrete_struct_text(self->ty, rt, &sname, &is_ptr)) return -1;
-    struct AdtTable *w11_adt_366 = symbols::sym_adt(self->ty->sym);
+    struct AdtTable *w11_adt_366 = self->ty->sym->adt();
     si = w11_adt_366->find_struct(sname);
     if (si < 0) return -1;
     for (fi = 0; fi < w11_adt_366->struct_at(si)->nfields; fi++)
         if (strcmp(w11_adt_366->struct_field_at(si, fi)->name,
                    (*self->ty->arena->node(n)).text2) == 0) {
-                   struct AdtTable *w11_adt_368 = symbols::sym_adt(self->ty->sym);
+                   struct AdtTable *w11_adt_368 = self->ty->sym->adt();
             w = snprintf(out, (size_t)cap, "%s%s",
                          w11_adt_368->struct_field_at(si, fi)->type,
                          w11_adt_368->struct_field_at(si, fi)->dims);
@@ -1122,10 +1122,10 @@ impl ct_TypeInferBox {
         (void)h;
 
         {
-        struct AliasTable *w11_aliases_355 = symbols::sym_aliases(h->sym)->table;
+        struct AliasTable *w11_aliases_355 = h->sym->aliases()->table;
         
             int st = w11_aliases_355->find_trait(trait);
-            if (st >= 0 && symbols::sym_adt(h->sym)->traits[st].is_static)
+            if (st >= 0 && h->sym->adt()->traits[st].is_static)
                 return tc_fail(h, "a static trait has no interface value");
         }
         nk = (*h->arena->node(n)).kind;
@@ -1285,7 +1285,7 @@ impl ct_TypeInferBox {
             sname = source::ct_InternNs::intern_len(base, (int)bn);
             if (!sname) return tc_fail(h, "out of memory");
         }
-        struct AdtTable *w11_adt_356 = symbols::sym_adt(h->sym);
+        struct AdtTable *w11_adt_356 = h->sym->adt();
         if (w11_adt_356->find_struct(sname) < 0)
             return tc_fail(h, "cannot box this expression");
         si = w11_adt_356->find_struct(sname);

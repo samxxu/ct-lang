@@ -279,6 +279,7 @@ struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
+struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -961,10 +962,10 @@ static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_type
         if (vi > 0)         {
             return ct_tir_ct_TmodLinks_tmod_body(st->m)->vars[(vi - 1)].type;
         }
-        struct symbols_ParseCtx * w11_ctx_1 = ct_symbols_sym_ctx(sym);
+        struct symbols_ParseCtx * w11_ctx_1 = ct_symbols_Symbols_ctx(sym);
         vi = w11_ctx_1->__symbols_declops_vptr->find_var(w11_ctx_1, (*ct_ast_Arena_node(ar, n)).text2);
         if (vi >= 0)         {
-            struct symbols_Scope * w11_scope_2 = ct_symbols_sym_scope(sym);
+            struct symbols_Scope * w11_scope_2 = ct_symbols_Symbols_scope(sym);
             sp = w11_scope_2->__symbols_scopecoreops_vptr->var_at(w11_scope_2, vi)->type;
             return ct_tir_ct_TmodTypes_tmod_type(st->m, sp, (st->in_template || ct_tir_ct_TmodTypes_tmod_spelling_free(sp)));
         }
@@ -1179,10 +1180,10 @@ static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_type
                 int ci;
                 const char * params;
                 ci = (int)((*ct_ast_Arena_node(ar, n)).num);
-                if (((ci < 0) || (ci >= ct_symbols_sym_scope(sym)->nclosure)))                 {
+                if (((ci < 0) || (ci >= ct_symbols_Symbols_scope(sym)->nclosure)))                 {
                     break;
                 }
-                c = (&ct_symbols_sym_scope(sym)->closures[ci]);
+                c = (&ct_symbols_Symbols_scope(sym)->closures[ci]);
                 params = "";
                 {
                     int pi;
@@ -1480,13 +1481,13 @@ static __attribute__((unused)) const char * ct_tir_ct_TypeBuilder_tir_TypeBuilde
     sym = st->ctx->sym;
     base = _self->__tir_typeauxops_vptr->peel_star(_self, base);
     tag = _self->__tir_typeauxops_vptr->tag_of(_self, base);
-    struct symbols_AdtTable * w11_adt_1 = ct_symbols_sym_adt(sym);
+    struct symbols_AdtTable * w11_adt_1 = ct_symbols_Symbols_adt(sym);
     si = w11_adt_1->__symbols_structops_vptr->find_struct(w11_adt_1, tag);
     if (si < 0)     {
         return (const char *)(0);
     }
     for (fi = 0; fi < w11_adt_1->__symbols_structops_vptr->struct_at(w11_adt_1, si)->nfields; fi++)     {
-        struct symbols_AdtTable * w11_adt_3 = ct_symbols_sym_adt(sym);
+        struct symbols_AdtTable * w11_adt_3 = ct_symbols_Symbols_adt(sym);
         if (strcmp(w11_adt_3->__symbols_structops_vptr->struct_field_at(w11_adt_3, si, fi)->name, field) != 0)         {
             continue;
         }
@@ -1505,7 +1506,7 @@ static __attribute__((unused)) const char * ct_tir_ct_TypeBuilder_tir_TypeBuilde
         return (const char *)(0);
     }
     sym = st->ctx->sym;
-    struct symbols_FnRegistry * w11_fns_3 = ct_symbols_sym_fns(sym);
+    struct symbols_FnRegistry * w11_fns_3 = ct_symbols_Symbols_fns(sym);
     fi = w11_fns_3->__symbols_fnops_vptr->find_func(w11_fns_3, name);
     if (fi < 0)     {
         return (const char *)(0);
@@ -1521,12 +1522,12 @@ static __attribute__((unused)) const char * ct_tir_ct_TypeBuilder_tir_TypeBuilde
     if (((!name) || (!name[0])))     {
         return name;
     }
-    struct symbols_AliasTable * w11_aliases_5 = ct_symbols_sym_aliases(st->ctx->sym)->table;
+    struct symbols_AliasTable * w11_aliases_5 = ct_symbols_Symbols_aliases(st->ctx->sym)->table;
     ti = w11_aliases_5->__symbols_traitops_vptr->find_trait(w11_aliases_5, name);
     if (ti < 0)     {
         return name;
     }
-    return ct_symbols_sym_adt(st->ctx->sym)->traits[ti].name;
+    return ct_symbols_Symbols_adt(st->ctx->sym)->traits[ti].name;
 }
 
 /* selfhost/ct-ast/tir/TBuilder.h.ct:1028 */
@@ -1543,12 +1544,12 @@ static __attribute__((unused)) const char * ct_tir_ct_TypeBuilder_tir_TypeBuilde
         return (const char *)(0);
     }
     sym = st->ctx->sym;
-    struct symbols_AliasTable * w11_aliases_6 = ct_symbols_sym_aliases(sym)->table;
+    struct symbols_AliasTable * w11_aliases_6 = ct_symbols_Symbols_aliases(sym)->table;
     ti = w11_aliases_6->__symbols_traitops_vptr->find_trait(w11_aliases_6, trait);
     if (ti < 0)     {
         return (const char *)(0);
     }
-    for (mi = 0; mi < ct_symbols_sym_adt(sym)->traits[ti].nm; mi++)     {
+    for (mi = 0; mi < ct_symbols_Symbols_adt(sym)->traits[ti].nm; mi++)     {
         const char * sl = ct_semantics_ct_trait_slot_text(ti, mi);
         if ((!sl))         {
             continue;
@@ -1559,7 +1560,7 @@ static __attribute__((unused)) const char * ct_tir_ct_TypeBuilder_tir_TypeBuilde
         if (slot)         {
             (*slot) = mi;
         }
-        return ct_symbols_sym_adt(sym)->traits[ti].m[mi].ret;
+        return ct_symbols_Symbols_adt(sym)->traits[ti].m[mi].ret;
     }
     return (const char *)(0);
 }
@@ -1673,7 +1674,7 @@ static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeAuxOps_trait_de
     int mi;
     sym = st->ctx->sym;
     m = st->m;
-    tr = (&ct_symbols_sym_adt(sym)->traits[ti]);
+    tr = (&ct_symbols_Symbols_adt(sym)->traits[ti]);
     decl = ct_tir_ct_TmodStore_tmod_new_decl(m, TD_TRAIT, tr->name, st->file, ct_source_ct_PosNs_new(tr->line, 0), st->unit);
     if (decl < 0)     {
         return (-1);
@@ -1697,12 +1698,12 @@ static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeAuxOps_ensure_t
     struct tir_ct_TbState * st = _self->st;
     int ti;
     int decl;
-    struct symbols_AliasTable * w11_aliases_12 = ct_symbols_sym_aliases(st->ctx->sym)->table;
+    struct symbols_AliasTable * w11_aliases_12 = ct_symbols_Symbols_aliases(st->ctx->sym)->table;
     ti = w11_aliases_12->__symbols_traitops_vptr->find_trait(w11_aliases_12, name);
     if (ti < 0)     {
         return 0;
     }
-    decl = st->__tir_tbstateops_vptr->find_decl(st, TD_TRAIT, ct_symbols_sym_adt(st->ctx->sym)->traits[ti].name);
+    decl = st->__tir_tbstateops_vptr->find_decl(st, TD_TRAIT, ct_symbols_Symbols_adt(st->ctx->sym)->traits[ti].name);
     if (decl > 0)     {
         return decl;
     }
@@ -1769,15 +1770,15 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_targe
     if (((!name) || (!name[0])))     {
         return _self->__tir_exprtargetops_vptr->set_target(_self, eid, RT_NONE, 0, BI_NONE, "");
     }
-    struct symbols_FnRegistry * w11_fns_5 = ct_symbols_sym_fns(sym);
+    struct symbols_FnRegistry * w11_fns_5 = ct_symbols_Symbols_fns(sym);
     fi = w11_fns_5->__symbols_fnops_vptr->find_func(w11_fns_5, name);
     if (fi >= 0)     {
         const char * fn;
-        struct symbols_FnRegistry * w11_fns_6 = ct_symbols_sym_fns(sym);
+        struct symbols_FnRegistry * w11_fns_6 = ct_symbols_Symbols_fns(sym);
         fn = w11_fns_6->__symbols_fnops_vptr->fn_at(w11_fns_6, fi)->name;
         decl = st->__tir_tbstateops_vptr->find_decl(st, TD_FUNC, fn);
         if (decl <= 0)         {
-            struct symbols_FnRegistry * w11_fns_7 = ct_symbols_sym_fns(sym);
+            struct symbols_FnRegistry * w11_fns_7 = ct_symbols_Symbols_fns(sym);
             fn = w11_fns_7->__symbols_fnops_vptr->fn_at(w11_fns_7, fi)->cname;
             decl = st->__tir_tbstateops_vptr->find_decl(st, TD_FUNC, fn);
         }
@@ -1853,14 +1854,14 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_targe
         if (decl > 0)         {
             return _self->__tir_exprtargetops_vptr->set_target(_self, eid, RT_DIRECT, decl, BI_NONE, key);
         }
-        struct symbols_FnRegistry * w11_fns_8 = ct_symbols_sym_fns(sym);
+        struct symbols_FnRegistry * w11_fns_8 = ct_symbols_Symbols_fns(sym);
         fid = w11_fns_8->__symbols_fnops_vptr->find_func(w11_fns_8, key);
         if (fid >= 0)         {
             return _self->__tir_exprtargetops_vptr->set_target(_self, eid, RT_BUILTIN, 0, BI_CONTAINER, key);
         }
         return _self->__tir_exprtargetops_vptr->set_target(_self, eid, RT_BUILTIN, 0, BI_EXTERNAL, key);
     }
-    struct symbols_AliasTable * w11_aliases_7 = ct_symbols_sym_aliases(sym)->table;
+    struct symbols_AliasTable * w11_aliases_7 = ct_symbols_Symbols_aliases(sym)->table;
     ti = (trait ? w11_aliases_7->__symbols_traitops_vptr->find_trait(w11_aliases_7, trait) : (-1));
     if (ti >= 0)     {
         const char * vslot = method;
@@ -1905,10 +1906,10 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_targe
     if (vi > 0)     {
         return _self->__tir_exprtargetops_vptr->set_target(_self, eid, RT_VAR, vi, BI_NONE, "");
     }
-    struct symbols_ParseCtx * w11_ctx_3 = ct_symbols_sym_ctx(sym);
+    struct symbols_ParseCtx * w11_ctx_3 = ct_symbols_Symbols_ctx(sym);
     vi = w11_ctx_3->__symbols_declops_vptr->find_var(w11_ctx_3, (*ct_ast_Arena_node(ar, n)).text2);
     if (vi >= 0)     {
-        struct symbols_Scope * w11_scope_4 = ct_symbols_sym_scope(sym);
+        struct symbols_Scope * w11_scope_4 = ct_symbols_Symbols_scope(sym);
         decl = st->__tir_tbstateops_vptr->find_decl(st, TD_GLOBAL, w11_scope_4->__symbols_scopecoreops_vptr->var_at(w11_scope_4, vi)->name);
         if (decl <= 0)         {
             decl = st->__tir_tbstateops_vptr->find_decl(st, TD_GLOBAL, w11_scope_4->__symbols_scopecoreops_vptr->var_at(w11_scope_4, vi)->cname);
@@ -2151,7 +2152,7 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr
     if (k == N_VAR)     {
         struct symbols_Symbols * sym;
         sym = st->ctx->sym;
-        struct symbols_ParseCtx * w11_ctx_6 = ct_symbols_sym_ctx(sym);
+        struct symbols_ParseCtx * w11_ctx_6 = ct_symbols_Symbols_ctx(sym);
         if (((st->__tir_tbstateops_vptr->find_var(st, (*ct_ast_Arena_node(ar, n)).text2) <= 0) && (w11_ctx_6->__symbols_declops_vptr->find_var(w11_ctx_6, (*ct_ast_Arena_node(ar, n)).text2) >= 0)))         {
             tk = TK_NAME_GLOBAL;
         }
@@ -2159,7 +2160,7 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr
     if (((k == N_CALL) && ((*ct_ast_Arena_node(ar, n)).a >= 0)))     {
         const char * nm;
         nm = (*ct_ast_Arena_node(ar, n)).text2;
-        struct symbols_FnRegistry * w11_fns_9 = ct_symbols_sym_fns(st->ctx->sym);
+        struct symbols_FnRegistry * w11_fns_9 = ct_symbols_Symbols_fns(st->ctx->sym);
         if ((((nm && nm[0]) && (w11_fns_9->__symbols_fnops_vptr->find_func(w11_fns_9, nm) < 0)) && (types->__tir_typeauxops_vptr->intrinsic_class(types, nm) != BI_EXTERNAL)))         {
             tk = TK_INTRINSIC;
         }
@@ -2310,8 +2311,8 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr
                 char buf[2048];
                 int bn = 0;
                 int q;
-                if (((ci >= 0) && (ci < ct_symbols_sym_scope(csym)->nclosure)))                 {
-                    cl = (&ct_symbols_sym_scope(csym)->closures[ci]);
+                if (((ci >= 0) && (ci < ct_symbols_Symbols_scope(csym)->nclosure)))                 {
+                    cl = (&ct_symbols_Symbols_scope(csym)->closures[ci]);
                     if (cl->ncap == 0)                     {
                         buf[bn++] = '0';
                     }
@@ -3316,13 +3317,13 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_instances(voi
     int args[16];
     sym = st->ctx->sym;
     m = st->m;
-    for (i = 0; i < ct_symbols_sym_fns(sym)->nginsts; i++)     {
+    for (i = 0; i < ct_symbols_Symbols_fns(sym)->nginsts; i++)     {
         struct symbols_GenericInst * g;
-        g = (&ct_symbols_sym_fns(sym)->ginsts[i]);
-        if (((g->func < 0) || (g->func >= ct_symbols_sym_fns(sym)->nfunc)))         {
+        g = (&ct_symbols_Symbols_fns(sym)->ginsts[i]);
+        if (((g->func < 0) || (g->func >= ct_symbols_Symbols_fns(sym)->nfunc)))         {
             continue;
         }
-        struct symbols_FnRegistry * w11_fns_14 = ct_symbols_sym_fns(sym);
+        struct symbols_FnRegistry * w11_fns_14 = ct_symbols_Symbols_fns(sym);
         tmpl = st->__tir_tbstateops_vptr->find_decl(st, TD_FUNC, w11_fns_14->__symbols_fnops_vptr->fn_at(w11_fns_14, g->func)->name);
         if (tmpl <= 0)         {
             tmpl = st->__tir_tbstateops_vptr->find_decl(st, TD_FUNC, w11_fns_14->__symbols_fnops_vptr->fn_at(w11_fns_14, g->func)->cname);
@@ -3338,8 +3339,8 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_instances(voi
             return (-1);
         }
     }
-    struct symbols_AdtTable * _ct_tmp282 = ct_symbols_sym_adt(st->ctx->sym);
-    sins = _ct_tmp282->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp282->regs->inst, (&nins));
+    struct symbols_AdtTable * _ct_tmp276 = ct_symbols_Symbols_adt(st->ctx->sym);
+    sins = _ct_tmp276->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp276->regs->inst, (&nins));
     for (i = 0; i < nins; i++)     {
         tmpl = st->__tir_tbstateops_vptr->find_decl(st, TD_STRUCT, sins[i].tmpl);
         if (tmpl <= 0)         {
@@ -3427,8 +3428,8 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_record_struct
     int j;
     int srow;
     sym = st->ctx->sym;
-    for (i = 0; i < ct_symbols_sym_adt(sym)->nstructs; i++)     {
-        struct symbols_AdtTable * w11_adt_16 = ct_symbols_sym_adt(sym);
+    for (i = 0; i < ct_symbols_Symbols_adt(sym)->nstructs; i++)     {
+        struct symbols_AdtTable * w11_adt_16 = ct_symbols_Symbols_adt(sym);
         sd = w11_adt_16->__symbols_structops_vptr->struct_at(w11_adt_16, i);
         if (((!sd->name) || (!sd->name[0])))         {
             continue;
@@ -3467,8 +3468,8 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_record_adts(v
     int j;
     int arow;
     int vrow;
-    struct symbols_AdtTable * _ct_tmp283 = ct_symbols_sym_adt(st->ctx->sym);
-    adts = _ct_tmp283->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp283->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp277 = ct_symbols_Symbols_adt(st->ctx->sym);
+    adts = _ct_tmp277->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp277->regs->adt, (&n));
     for (i = 0; (adts && (i < n)); i++)     {
         if (((!adts[i].name) || (!adts[i].name[0])))         {
             continue;
@@ -3529,7 +3530,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_func_decl
     if (decl < 0)     {
         return (-1);
     }
-    struct symbols_FnRegistry * w11_fns_10 = ct_symbols_sym_fns(sym);
+    struct symbols_FnRegistry * w11_fns_10 = ct_symbols_Symbols_fns(sym);
     fi = w11_fns_10->__symbols_fnops_vptr->find_func(w11_fns_10, (*ct_ast_Arena_node(ar, n)).text2);
     tmpl = (((fi >= 0) && (w11_fns_10->__symbols_fnops_vptr->fn_at(w11_fns_10, fi)->ntparams > 0)) ? 1 : 0);
     if (ct_tir_ct_TmodTypes_tmod_spelling_free((*ct_ast_Arena_node(ar, n)).text))     {
@@ -3622,7 +3623,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_struct_de
     if (decl < 0)     {
         return (-1);
     }
-    struct symbols_AdtTable * w11_adt_8 = ct_symbols_sym_adt(sym);
+    struct symbols_AdtTable * w11_adt_8 = ct_symbols_Symbols_adt(sym);
     si = w11_adt_8->__symbols_structops_vptr->find_struct(w11_adt_8, name);
     tmpl = (((si >= 0) && w11_adt_8->__symbols_structops_vptr->struct_at(w11_adt_8, si)->is_template) ? 1 : 0);
     for (c = (*ct_ast_Arena_node(ar, n)).a; c >= 0; c = (*ct_ast_Arena_node(ar, c)).next)     {
@@ -3648,10 +3649,10 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_struct_de
         }
     }
     if (si >= 0)     {
-        struct symbols_AdtTable * w11_adt_10 = ct_symbols_sym_adt(sym);
+        struct symbols_AdtTable * w11_adt_10 = ct_symbols_Symbols_adt(sym);
         for (u = 0; u < w11_adt_10->__symbols_structops_vptr->struct_at(w11_adt_10, si)->nuse; u++)         {
             int td;
-            struct symbols_AdtTable * w11_adt_11 = ct_symbols_sym_adt(sym);
+            struct symbols_AdtTable * w11_adt_11 = ct_symbols_Symbols_adt(sym);
             td = types->__tir_typeauxops_vptr->ensure_trait(types, w11_adt_11->__symbols_structops_vptr->struct_at(w11_adt_11, si)->use[u]);
             if (td > 0)             {
                 ct_tir_ct_TmodStore_tmod_decl_add_trait(m, decl, td);
@@ -3697,10 +3698,10 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_enum_decl
         int nad;
         int v;
         struct symbols_Adt * adts;
-        struct symbols_AdtTable * _ct_tmp284 = ct_symbols_sym_adt(st->ctx->sym);
-        adts = _ct_tmp284->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp284->regs->adt, (&nad));
-        struct symbols_AdtTable * _ct_tmp285 = ct_symbols_sym_adt(st->ctx->sym);
-        adi = _ct_tmp285->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp285->regs->adt, name);
+        struct symbols_AdtTable * _ct_tmp278 = ct_symbols_Symbols_adt(st->ctx->sym);
+        adts = _ct_tmp278->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp278->regs->adt, (&nad));
+        struct symbols_AdtTable * _ct_tmp279 = ct_symbols_Symbols_adt(st->ctx->sym);
+        adi = _ct_tmp279->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp279->regs->adt, name);
         for (v = 0; ((adts && (adi >= 0)) && (v < adts[adi].nvariants)); v++)         {
             if (ct_tir_ct_TmodInsts_tmod_new_member(m, decl, adts[adi].variants[v].name, tyid, v, (*ct_ast_Arena_node(ar, n)).line) < 0)             {
                 return (-1);
@@ -3789,8 +3790,8 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_impl_decl
     si = (*ct_ast_Arena_node(ar, n)).aux;
     trait = (*ct_ast_Arena_node(ar, n)).text2;
     recv = (*ct_ast_Arena_node(ar, n)).text;
-    struct symbols_AdtTable * w11_adt_13 = ct_symbols_sym_adt(sym);
-    if (((((!recv) || (!recv[0])) && (si >= 0)) && (si < ct_symbols_sym_adt(sym)->nstructs)))     {
+    struct symbols_AdtTable * w11_adt_13 = ct_symbols_Symbols_adt(sym);
+    if (((((!recv) || (!recv[0])) && (si >= 0)) && (si < ct_symbols_Symbols_adt(sym)->nstructs)))     {
         recv = ct_source_ct_internf("struct %s", w11_adt_13->__symbols_structops_vptr->struct_at(w11_adt_13, si)->name);
     }
     if ((!recv))     {
@@ -3836,11 +3837,11 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_impl_decl
         if (impl_tmpl)         {
             ct_tir_ct_TmodLinks_tmod_pools(m)->decls[(mdecl - 1)].is_template = 1;
         }
-        if (((si >= 0) && (si < ct_symbols_sym_adt(sym)->nstructs)))         {
+        if (((si >= 0) && (si < ct_symbols_Symbols_adt(sym)->nstructs)))         {
             const char * msuf = ((trait && trait[0]) ? "" : _self->__tir_tbuilderdeclops_vptr->overload_suffix(_self, n, c));
             const char * mname2 = ((*ct_ast_Arena_node(ar, c)).text2 ? (*ct_ast_Arena_node(ar, c)).text2 : "");
             if ((trait && trait[0]))             {
-                struct symbols_AliasTable * w11_aliases_14 = ct_symbols_sym_aliases(sym)->table;
+                struct symbols_AliasTable * w11_aliases_14 = ct_symbols_Symbols_aliases(sym)->table;
                 int ti_l = w11_aliases_14->__symbols_traitops_vptr->find_trait(w11_aliases_14, trait);
                 if (ti_l >= 0)                 {
                     const char * sl = ct_semantics_ct_trait_impl_slot_text(ti_l, ar, c);
@@ -3851,7 +3852,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_impl_decl
                 }
             }
             ct_tir_ct_TmodLinks_tmod_pools(m)->decls[(mdecl - 1)].is_method = 1;
-            struct symbols_AdtTable * w11_adt_15 = ct_symbols_sym_adt(sym);
+            struct symbols_AdtTable * w11_adt_15 = ct_symbols_Symbols_adt(sym);
             ct_tir_ct_TmodLinks_tmod_pools(m)->decls[(mdecl - 1)].cname = ct_source_ct_internf("%s_%s%s%s%s", w11_adt_15->__symbols_structops_vptr->struct_at(w11_adt_15, si)->name, ((trait && trait[0]) ? trait : ""), ((trait && trait[0]) ? "_" : ""), mname2, (msuf ? msuf : ""));
             if ((!ct_tir_ct_TmodLinks_tmod_pools(m)->decls[(mdecl - 1)].cname))             {
                 return (-1);

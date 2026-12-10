@@ -179,6 +179,10 @@ def main():
                 os.path.join("symbols", "Symbols.h.ct")):
             continue
         for m in sym_re.finditer(u.code):
+            # REF-3c O7.6: `sym->scope()` is the methodized accessor, not a
+            # field read; only a bare `sym-><field>` is a direct access.
+            if u.code[m.end():].lstrip().startswith("("):
+                continue
             if m.group(1) in field_set:
                 direct.append("%s: sym->%s" % (u.rel, m.group(1)))
     if direct:

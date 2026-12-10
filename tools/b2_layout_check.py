@@ -55,8 +55,8 @@ SCOPES = {
             "Diag.h.ct": ("Diag", ["DiagRegistry"]),
         },
         "owner": {
-            "ct_diag_code_for_error": "DiagRegistry.h.ct",
-            "ct_diag_warn_code": "DiagRegistry.h.ct",
+            "code_for_error": "DiagRegistry.h.ct",
+            "warn_code": "DiagRegistry.h.ct",
         },
         "s10": None,
     },
@@ -370,6 +370,14 @@ def check(root):
                             % (key, fn, ", ".join(sorted(units)) or "none", owner))
                 continue
             unit, rec = next((u, r) for u, r in hits if u == owner)
+            # REF-3c O7.6: when the owner defines a method, a free definition
+            # of the same name on any other unit is a re-added body (the old
+            # "two free definitions" rule cannot see it).
+            if free_hits and rec.get("kind") != "free":
+                where = ", ".join(u for u, _ in free_hits)
+                errs.append("%s: %s is a method in %s but is re-added free in %s"
+                            % (key, fn, owner, where))
+                continue
             # Exported means a `pub` prototype reaches the generated header;
             # the definition itself stays plain (the B1 free-function style).
             line = texts[unit].splitlines()[rec["hdr_line"] - 1]
@@ -417,7 +425,7 @@ def selftest():
         elif kind == "host_readd":
             host = os.path.join(root, DIAG_DIR, "Diag.h.ct")
             with open(host, "a", encoding="utf-8") as fh:
-                fh.write("\npub const char *ct_diag_code_for_error(const char *m)\n"
+                fh.write("\npub const char *code_for_error(const char *m)\n"
                          "{\n    (void)m;\n    return \"\";\n}\n")
         elif kind == "reverse_import":
             base = os.path.join(root, DIAG_DIR, "DiagRegistry.h.ct")

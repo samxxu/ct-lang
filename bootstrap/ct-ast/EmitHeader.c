@@ -85,6 +85,7 @@ struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
 struct source_ct_PosNs;
+struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -848,7 +849,7 @@ int ct_emit_Emitter_adoption_default_only(struct emit_Emitter *self, int si, con
     struct emit_Emitter *_self = self;
     int ti;
     int mi;
-    struct symbols_AliasTable * w11_aliases_512 = ct_symbols_sym_aliases(_self->env.sym)->table;
+    struct symbols_AliasTable * w11_aliases_512 = ct_symbols_Symbols_aliases(_self->env.sym)->table;
     ti = w11_aliases_512->__symbols_traitops_vptr->find_trait(w11_aliases_512, tname);
     if (ti < 0)     {
         return 0;
@@ -856,11 +857,11 @@ int ct_emit_Emitter_adoption_default_only(struct emit_Emitter *self, int si, con
     if (ct_emit_ct_EmitQueryNs_exists_anywhere(_self->env.arena, si, tname))     {
         return 0;
     }
-    if (ct_symbols_sym_adt(_self->env.sym)->traits[ti].nm == 0)     {
+    if (ct_symbols_Symbols_adt(_self->env.sym)->traits[ti].nm == 0)     {
         return 0;
     }
-    for (mi = 0; mi < ct_symbols_sym_adt(_self->env.sym)->traits[ti].nm; mi++)     {
-        if (ct_symbols_sym_adt(_self->env.sym)->traits[ti].m[mi].body < 0)         {
+    for (mi = 0; mi < ct_symbols_Symbols_adt(_self->env.sym)->traits[ti].nm; mi++)     {
+        if (ct_symbols_Symbols_adt(_self->env.sym)->traits[ti].m[mi].body < 0)         {
             return 0;
         }
     }
@@ -872,10 +873,10 @@ int ct_emit_Emitter_emit_proto(struct emit_Emitter *self, int i) {
     struct emit_Emitter *_self = self;
     int k;
     (void)(_self);
-    if (((((_self->view.cur_unit < 0) && _self->view.self_trim) && (i >= 0)) && (i < ct_symbols_sym_fns(_self->env.sym)->nfunc_base)))     {
+    if (((((_self->view.cur_unit < 0) && _self->view.self_trim) && (i >= 0)) && (i < ct_symbols_Symbols_fns(_self->env.sym)->nfunc_base)))     {
         fputs("/*@ct-lib*/\n", _self->env.out);
     }
-    struct symbols_FnRegistry * w11_fns_151 = ct_symbols_sym_fns(_self->env.sym);
+    struct symbols_FnRegistry * w11_fns_151 = ct_symbols_Symbols_fns(_self->env.sym);
     if (w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->ntparams > 0)     {
         return 0;
     }
@@ -887,12 +888,12 @@ int ct_emit_Emitter_emit_proto(struct emit_Emitter *self, int i) {
         fputs("void", _self->env.out);
     }
     else     {
-        struct symbols_FnRegistry * w11_fns_155 = ct_symbols_sym_fns(_self->env.sym);
+        struct symbols_FnRegistry * w11_fns_155 = ct_symbols_Symbols_fns(_self->env.sym);
         for (k = 0; k < w11_fns_155->__symbols_fnops_vptr->fn_at(w11_fns_155, i)->nparams; k++)         {
             if (k > 0)             {
                 fputs(", ", _self->env.out);
             }
-            struct symbols_FnRegistry * w11_fns_156 = ct_symbols_sym_fns(_self->env.sym);
+            struct symbols_FnRegistry * w11_fns_156 = ct_symbols_Symbols_fns(_self->env.sym);
             fputs(w11_fns_156->__symbols_fnops_vptr->fn_ptype(w11_fns_156, i, k), _self->env.out);
             if (((w11_fns_156->__symbols_fnops_vptr->fn_pann(w11_fns_156, i, k) == 2) || (w11_fns_156->__symbols_fnops_vptr->fn_pann(w11_fns_156, i, k) == 3)))             {
                 fputs(" *", _self->env.out);
@@ -929,8 +930,8 @@ int ct_emit_Emitter_emit_vtable_fwd(struct emit_Emitter *self, int prog) {
         kind = _self->env.plan->__lir_lmoduleplanops_vptr->row_kind(_self->env.plan, r);
         si = _self->env.plan->__lir_lmoduleplanops_vptr->row_node(_self->env.plan, r);
         if (kind == LPS_VTBLFWD)         {
-            struct symbols_AdtTable * w11_adt_514 = ct_symbols_sym_adt(_self->env.sym);
-            if (((si < 0) || (si >= ct_symbols_sym_adt(_self->env.sym)->nstructs)))             {
+            struct symbols_AdtTable * w11_adt_514 = ct_symbols_Symbols_adt(_self->env.sym);
+            if (((si < 0) || (si >= ct_symbols_Symbols_adt(_self->env.sym)->nstructs)))             {
                 continue;
             }
             tname = _self->env.plan->__lir_lmoduleplanops_vptr->row_text(_self->env.plan, r);
@@ -943,8 +944,8 @@ int ct_emit_Emitter_emit_vtable_fwd(struct emit_Emitter *self, int prog) {
         }
         else         {
             if (kind == LPS_DROPPROTO)             {
-                struct symbols_AdtTable * w11_adt_516 = ct_symbols_sym_adt(_self->env.sym);
-                if (((si < 0) || (si >= ct_symbols_sym_adt(_self->env.sym)->nstructs)))                 {
+                struct symbols_AdtTable * w11_adt_516 = ct_symbols_Symbols_adt(_self->env.sym);
+                if (((si < 0) || (si >= ct_symbols_Symbols_adt(_self->env.sym)->nstructs)))                 {
                     continue;
                 }
                 if (((_self->view.cur_unit < 0) && _self->view.self_trim))                 {
@@ -964,16 +965,16 @@ int ct_emit_Emitter_emit_vtable_fwd(struct emit_Emitter *self, int prog) {
             }
             else             {
                 if (kind == LPS_HANDBAK)                 {
-                    if (((si < 0) || (si >= ct_symbols_sym_adt(_self->env.sym)->nstructs)))                     {
+                    if (((si < 0) || (si >= ct_symbols_Symbols_adt(_self->env.sym)->nstructs)))                     {
                         continue;
                     }
-                    struct symbols_AdtTable * w11_adt_517 = ct_symbols_sym_adt(_self->env.sym);
+                    struct symbols_AdtTable * w11_adt_517 = ct_symbols_Symbols_adt(_self->env.sym);
                     fprintf(_self->env.out, "static void __attribute__((unused)) ct_%s_Handback_handback(void *self);\n", w11_adt_517->__symbols_structops_vptr->struct_at(w11_adt_517, si)->name);
                 }
             }
         }
     }
-    if (ct_symbols_sym_adt(_self->env.sym)->nstructs)     {
+    if (ct_symbols_Symbols_adt(_self->env.sym)->nstructs)     {
         fputs("\n", _self->env.out);
     }
     return 0;
@@ -987,7 +988,7 @@ int ct_emit_Emitter_emit_struct_fwd(struct emit_Emitter *self) {
     int u = _self->env.plan->__lir_lmoduleplanops_vptr->shell_u(_self->env.plan);
     (void)(_self);
     for (r = 0; r < nr; r++)     {
-        struct symbols_AdtTable * w11_adt_519 = ct_symbols_sym_adt(_self->env.sym);
+        struct symbols_AdtTable * w11_adt_519 = ct_symbols_Symbols_adt(_self->env.sym);
         int si;
         if (_self->env.plan->__lir_lmoduleplanops_vptr->row_kind(_self->env.plan, r) != LPS_STRUCTFWD)         {
             continue;
@@ -996,7 +997,7 @@ int ct_emit_Emitter_emit_struct_fwd(struct emit_Emitter *self) {
             continue;
         }
         si = _self->env.plan->__lir_lmoduleplanops_vptr->row_node(_self->env.plan, r);
-        if (((si < 0) || (si >= ct_symbols_sym_adt(_self->env.sym)->nstructs)))         {
+        if (((si < 0) || (si >= ct_symbols_Symbols_adt(_self->env.sym)->nstructs)))         {
             continue;
         }
         if (_self->env.plan->__lir_lmoduleplanops_vptr->row_aux(_self->env.plan, r))         {

@@ -129,7 +129,7 @@ pub int bind_conv_struct_like( const char *t){
         || strncmp(p, "enum ", 5) == 0)
         return 1;
     if (strstr(t, "_iface") != 0) return 1;
-    struct AdtTable *w11_adt_166 = symbols::sym_adt(self->wire.sym);
+    struct AdtTable *w11_adt_166 = self->wire.sym->adt();
     return w11_adt_166->find_struct(t) >= 0;
 }
 
@@ -148,7 +148,7 @@ pub const char *bind_conv_ibase_text( const char *stype, int *is_ptr){
     base = source::ct_InternNs::intern_len(b, (int)n);
     if (!base) return (const char *)0;
     if (strncmp(base, "struct ", 7) != 0 && strncmp(base, "union ", 6) != 0) {
-    struct AdtTable *w11_adt_167 = symbols::sym_adt(self->wire.sym);
+    struct AdtTable *w11_adt_167 = self->wire.sym->adt();
         if (w11_adt_167->find_struct(base) < 0) return (const char *)0;
         base = source::ct_internf("struct %s", base);
         if (!base) return (const char *)0;
@@ -219,8 +219,8 @@ pub int bind_conv_maps_text( const char *stype, const char *method, const char *
                skips only the binding the built-in layer shadows. */
             if ((*self->tables.maps)[i].b[j].shadowed) continue;
             if ((*self->tables.maps)[i].b[j].nparams - (*self->tables.maps)[i].b[j].recv != 0) continue;
-            if (ti < 0 || mi < 0 || mi >= symbols::sym_adt(self->wire.sym)->traits[ti].nm) continue;
-            if (!hit) hit = symbols::sym_adt(self->wire.sym)->traits[ti].m[mi].ret;
+            if (ti < 0 || mi < 0 || mi >= self->wire.sym->adt()->traits[ti].nm) continue;
+            if (!hit) hit = self->wire.sym->adt()->traits[ti].m[mi].ret;
             seen++;
         }
     }
@@ -355,7 +355,7 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
     tk = bind_conv_key_text(target);
     if (!sk || !tk) return expr;
     if (strcmp(sk, tk) == 0) return expr;
-    struct AliasTable *w11_aliases_168 = symbols::sym_aliases(self->wire.sym)->table;
+    struct AliasTable *w11_aliases_168 = self->wire.sym->aliases()->table;
     
     /* an interface target is filled by the boxing pass, not by a conversion */
     if (self->wire.sup->ps_iface_ref_type_text( target, &tr, &ip)

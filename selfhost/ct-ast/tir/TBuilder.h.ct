@@ -628,10 +628,10 @@ impl TypeBuilderOps for ct_TypeBuilder {
             int vi;
             vi = st->find_var((*ar->node(n)).text2);
             if (vi > 0) return tir::ct_TmodLinks::tmod_body(st->m)->vars[vi - 1].type;
-            struct ParseCtx *w11_ctx_1 = symbols::sym_ctx(sym);
+            struct ParseCtx *w11_ctx_1 = sym->ctx();
             vi = w11_ctx_1->find_var((*ar->node(n)).text2);
             if (vi >= 0) {
-            struct Scope *w11_scope_2 = symbols::sym_scope(sym);
+            struct Scope *w11_scope_2 = sym->scope();
                 sp = w11_scope_2->var_at(vi)->type;
                 return ct_TmodTypes::tmod_type(st->m, sp,
                                  st->in_template || ct_TmodTypes::tmod_spelling_free(sp));
@@ -769,8 +769,8 @@ impl TypeBuilderOps for ct_TypeBuilder {
                 int ci;
                 const char *params;
                 ci = (int)(*ar->node(n)).num;
-                if (ci < 0 || ci >= symbols::sym_scope(sym)->nclosure) break;
-                c = &symbols::sym_scope(sym)->closures[ci];
+                if (ci < 0 || ci >= sym->scope()->nclosure) break;
+                c = &sym->scope()->closures[ci];
                 params = "";
                 {
                     int pi;
@@ -983,11 +983,11 @@ impl TypeBuilderOps for ct_TypeBuilder {
            both forms may present a pointer base. */
         base = self->peel_star(base);
         tag = self->tag_of(base);
-        struct AdtTable *w11_adt_1 = symbols::sym_adt(sym);
+        struct AdtTable *w11_adt_1 = sym->adt();
         si = w11_adt_1->find_struct(tag);
         if (si < 0) return (const char *)0;
         for (fi = 0; fi < w11_adt_1->struct_at(si)->nfields; fi++) {
-        struct AdtTable *w11_adt_3 = symbols::sym_adt(sym);
+        struct AdtTable *w11_adt_3 = sym->adt();
             if (strcmp(w11_adt_3->struct_field_at(si, fi)->name, field) != 0) continue;
             return w11_adt_3->struct_field_at(si, fi)->type;
         }
@@ -1003,7 +1003,7 @@ impl TypeBuilderOps for ct_TypeBuilder {
 
         if (!name || !name[0]) return (const char *)0;
         sym = st->ctx->sym;
-        struct FnRegistry *w11_fns_3 = symbols::sym_fns(sym);
+        struct FnRegistry *w11_fns_3 = sym->fns();
         fi = w11_fns_3->find_func(name);
         if (fi < 0) return (const char *)0;
         return w11_fns_3->fn_at(fi)->ret;
@@ -1017,11 +1017,11 @@ impl TypeBuilderOps for ct_TypeBuilder {
         int ti;
 
         if (!name || !name[0]) return name;
-        struct AliasTable *w11_aliases_5 = symbols::sym_aliases(st->ctx->sym)->table;
+        struct AliasTable *w11_aliases_5 = st->ctx->sym->aliases()->table;
 
         ti = w11_aliases_5->find_trait(name);
         if (ti < 0) return name;
-        return symbols::sym_adt(st->ctx->sym)->traits[ti].name;
+        return st->ctx->sym->adt()->traits[ti].name;
     }
 
     /* A trait method's return type, or 0. */
@@ -1034,11 +1034,11 @@ impl TypeBuilderOps for ct_TypeBuilder {
         if (slot) *slot = -1;
         if (!trait || !method) return (const char *)0;
         sym = st->ctx->sym;
-        struct AliasTable *w11_aliases_6 = symbols::sym_aliases(sym)->table;
+        struct AliasTable *w11_aliases_6 = sym->aliases()->table;
 
         ti = w11_aliases_6->find_trait(trait);
         if (ti < 0) return (const char *)0;
-        for (mi = 0; mi < symbols::sym_adt(sym)->traits[ti].nm; mi++) {
+        for (mi = 0; mi < sym->adt()->traits[ti].nm; mi++) {
             /* D-034 (I2): the parser records the chosen slot, which for a
                duplicate name carries its key suffix; a unique name is the bare
                method spelling, exactly as before. */
@@ -1046,7 +1046,7 @@ impl TypeBuilderOps for ct_TypeBuilder {
             if (!sl) continue;
             if (strcmp(sl, method) != 0) continue;
             if (slot) *slot = mi;
-            return symbols::sym_adt(sym)->traits[ti].m[mi].ret;
+            return sym->adt()->traits[ti].m[mi].ret;
         }
         return (const char *)0;
     }
@@ -1141,7 +1141,7 @@ impl TypeAuxOps for ct_TypeBuilder {
 
         sym = st->ctx->sym;
         m = st->m;
-        tr = &symbols::sym_adt(sym)->traits[ti];
+        tr = &sym->adt()->traits[ti];
         decl = ct_TmodStore::tmod_new_decl(m, TD_TRAIT, tr->name, st->file, source::ct_PosNs::new(tr->line, 0), st->unit);
         if (decl < 0) return -1;
         for (mi = 0; mi < tr->nm; mi++) {
@@ -1162,12 +1162,12 @@ impl TypeAuxOps for ct_TypeBuilder {
     {
         struct ct_TbState *st = self->st;
         int ti, decl;
-        struct AliasTable *w11_aliases_12 = symbols::sym_aliases(st->ctx->sym)->table;
+        struct AliasTable *w11_aliases_12 = st->ctx->sym->aliases()->table;
 
 
         ti = w11_aliases_12->find_trait(name);
         if (ti < 0) return 0;
-        decl = st->find_decl(TD_TRAIT, symbols::sym_adt(st->ctx->sym)->traits[ti].name);
+        decl = st->find_decl(TD_TRAIT, st->ctx->sym->adt()->traits[ti].name);
         if (decl > 0) return decl;
         return self->trait_decl(ti);
     }
@@ -1222,15 +1222,15 @@ impl ExprTargetOps for ct_ExprBuilder {
         }
         if (!name || !name[0])
             return self->set_target(eid, RT_NONE, 0, BI_NONE, "");
-            struct FnRegistry *w11_fns_5 = symbols::sym_fns(sym);
+            struct FnRegistry *w11_fns_5 = sym->fns();
         fi = w11_fns_5->find_func(name);
         if (fi >= 0) {
             const char *fn;
-            struct FnRegistry *w11_fns_6 = symbols::sym_fns(sym);
+            struct FnRegistry *w11_fns_6 = sym->fns();
             fn = w11_fns_6->fn_at(fi)->name;
             decl = st->find_decl(TD_FUNC, fn);
             if (decl <= 0) {
-            struct FnRegistry *w11_fns_7 = symbols::sym_fns(sym);
+            struct FnRegistry *w11_fns_7 = sym->fns();
                 fn = w11_fns_7->fn_at(fi)->cname;
                 decl = st->find_decl(TD_FUNC, fn);
             }
@@ -1298,12 +1298,12 @@ impl ExprTargetOps for ct_ExprBuilder {
             if (!key) return -1;
             decl = st->find_decl(TD_FUNC, key);
             if (decl > 0) return self->set_target(eid, RT_DIRECT, decl, BI_NONE, key);
-            struct FnRegistry *w11_fns_8 = symbols::sym_fns(sym);
+            struct FnRegistry *w11_fns_8 = sym->fns();
             fid = w11_fns_8->find_func(key);
             if (fid >= 0) return self->set_target(eid, RT_BUILTIN, 0, BI_CONTAINER, key);
             return self->set_target(eid, RT_BUILTIN, 0, BI_EXTERNAL, key);
         }
-        struct AliasTable *w11_aliases_7 = symbols::sym_aliases(sym)->table;
+        struct AliasTable *w11_aliases_7 = sym->aliases()->table;
 
         /* dynamic dispatch: the parser recorded the trait name in `text`; the
            slot is `text2` plus the D-034 key suffix the subscript resolved. */
@@ -1349,10 +1349,10 @@ impl ExprTargetOps for ct_ExprBuilder {
         sym = st->ctx->sym;
         vi = st->find_var((*ar->node(n)).text2);
         if (vi > 0) return self->set_target(eid, RT_VAR, vi, BI_NONE, "");
-        struct ParseCtx *w11_ctx_3 = symbols::sym_ctx(sym);
+        struct ParseCtx *w11_ctx_3 = sym->ctx();
         vi = w11_ctx_3->find_var((*ar->node(n)).text2);
         if (vi >= 0) {
-        struct Scope *w11_scope_4 = symbols::sym_scope(sym);
+        struct Scope *w11_scope_4 = sym->scope();
             decl = st->find_decl(TD_GLOBAL, w11_scope_4->var_at(vi)->name);
             if (decl <= 0) decl = st->find_decl(TD_GLOBAL, w11_scope_4->var_at(vi)->cname);
             if (decl > 0) return self->set_target(eid, RT_DIRECT, decl, BI_NONE, "");
@@ -1555,7 +1555,7 @@ impl ExprBuilderOps for ct_ExprBuilder {
         if (k == N_VAR) {
             struct Symbols *sym;
             sym = st->ctx->sym;
-            struct ParseCtx *w11_ctx_6 = symbols::sym_ctx(sym);
+            struct ParseCtx *w11_ctx_6 = sym->ctx();
             if (st->find_var((*ar->node(n)).text2) <= 0
                 && w11_ctx_6->find_var((*ar->node(n)).text2) >= 0)
                 tk = TK_NAME_GLOBAL;
@@ -1565,7 +1565,7 @@ impl ExprBuilderOps for ct_ExprBuilder {
         if (k == N_CALL && (*ar->node(n)).a >= 0) {
             const char *nm;
             nm = (*ar->node(n)).text2;
-            struct FnRegistry *w11_fns_9 = symbols::sym_fns(st->ctx->sym);
+            struct FnRegistry *w11_fns_9 = st->ctx->sym->fns();
             if (nm && nm[0] && w11_fns_9->find_func(nm) < 0
                 && types->intrinsic_class(nm) != BI_EXTERNAL)
                 tk = TK_INTRINSIC;
@@ -1715,8 +1715,8 @@ impl ExprBuilderOps for ct_ExprBuilder {
                 int ci = (int)(*ar->node(n)).num;
                 char buf[2048];
                 int bn = 0, q;
-                if (ci >= 0 && ci < symbols::sym_scope(csym)->nclosure) {
-                    cl = &symbols::sym_scope(csym)->closures[ci];
+                if (ci >= 0 && ci < csym->scope()->nclosure) {
+                    cl = &csym->scope()->closures[ci];
                     if (cl->ncap == 0) {
                         buf[bn++] = '0';
                     } else {
@@ -2530,11 +2530,11 @@ impl TBuilderOps for TBuilder {
 
         sym = st->ctx->sym;
         m = st->m;
-        for (i = 0; i < symbols::sym_fns(sym)->nginsts; i++) {
+        for (i = 0; i < sym->fns()->nginsts; i++) {
             struct GenericInst *g;
-            g = &symbols::sym_fns(sym)->ginsts[i];
-            if (g->func < 0 || g->func >= symbols::sym_fns(sym)->nfunc) continue;
-            struct FnRegistry *w11_fns_14 = symbols::sym_fns(sym);
+            g = &sym->fns()->ginsts[i];
+            if (g->func < 0 || g->func >= sym->fns()->nfunc) continue;
+            struct FnRegistry *w11_fns_14 = sym->fns();
             tmpl = st->find_decl(TD_FUNC, w11_fns_14->fn_at(g->func)->name);
             if (tmpl <= 0) tmpl = st->find_decl(TD_FUNC, w11_fns_14->fn_at(g->func)->cname);
             if (tmpl <= 0) continue;
@@ -2542,7 +2542,7 @@ impl TBuilderOps for TBuilder {
             if (args[0] <= 0) continue;
             if (self->add_inst(tmpl, args, 1) < 0) return -1;
         }
-        sins = symbols::sym_adt(st->ctx->sym)->regs->inst.ct_insts(&nins);
+        sins = st->ctx->sym->adt()->regs->inst.ct_insts(&nins);
         for (i = 0; i < nins; i++) {
             tmpl = st->find_decl(TD_STRUCT, sins[i].tmpl);
             if (tmpl <= 0) continue;
@@ -2615,8 +2615,8 @@ impl TBuilderOps for TBuilder {
         int i, j, srow;
 
         sym = st->ctx->sym;
-        for (i = 0; i < symbols::sym_adt(sym)->nstructs; i++) {
-        struct AdtTable *w11_adt_16 = symbols::sym_adt(sym);
+        for (i = 0; i < sym->adt()->nstructs; i++) {
+        struct AdtTable *w11_adt_16 = sym->adt();
             sd = w11_adt_16->struct_at(i);
             if (!sd->name || !sd->name[0]) continue;
             if (ct_TmodAdt::tmod_find_struct(st->m, sd->name) > 0) continue;
@@ -2643,7 +2643,7 @@ impl TBuilderOps for TBuilder {
         struct Adt *adts;
         int n, i, j, arow, vrow;
 
-        adts = symbols::sym_adt(st->ctx->sym)->regs->adt.ct_adts(&n);
+        adts = st->ctx->sym->adt()->regs->adt.ct_adts(&n);
         for (i = 0; adts && i < n; i++) {
             if (!adts[i].name || !adts[i].name[0]) continue;
             if (ct_TmodAdt::tmod_find_adt(st->m, adts[i].name) > 0) continue;
@@ -2685,7 +2685,7 @@ impl TBuilderDeclOps for TBuilder {
         m = st->m;
         decl = ct_TmodStore::tmod_new_decl(m, TD_FUNC, name, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->unit);
         if (decl < 0) return -1;
-        struct FnRegistry *w11_fns_10 = symbols::sym_fns(sym);
+        struct FnRegistry *w11_fns_10 = sym->fns();
         fi = w11_fns_10->find_func((*ar->node(n)).text2);
         tmpl = (fi >= 0 && w11_fns_10->fn_at(fi)->ntparams > 0) ? 1 : 0;
         if (ct_TmodTypes::tmod_spelling_free((*ar->node(n)).text)) tmpl = 1;
@@ -2758,7 +2758,7 @@ impl TBuilderDeclOps for TBuilder {
         name = (*ar->node(n)).text2;
         decl = ct_TmodStore::tmod_new_decl(m, kind, name, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->unit);
         if (decl < 0) return -1;
-        struct AdtTable *w11_adt_8 = symbols::sym_adt(sym);
+        struct AdtTable *w11_adt_8 = sym->adt();
         si = w11_adt_8->find_struct(name);
         tmpl = (si >= 0 && w11_adt_8->struct_at(si)->is_template) ? 1 : 0;
         for (c = (*ar->node(n)).a; c >= 0; c = (*ar->node(c)).next)
@@ -2777,10 +2777,10 @@ impl TBuilderDeclOps for TBuilder {
                                 (*ar->node(c)).line) < 0) return -1;
         }
         if (si >= 0) {
-        struct AdtTable *w11_adt_10 = symbols::sym_adt(sym);
+        struct AdtTable *w11_adt_10 = sym->adt();
             for (u = 0; u < w11_adt_10->struct_at(si)->nuse; u++) {
                 int td;
-                struct AdtTable *w11_adt_11 = symbols::sym_adt(sym);
+                struct AdtTable *w11_adt_11 = sym->adt();
                 td = types->ensure_trait(w11_adt_11->struct_at(si)->use[u]);
                 if (td > 0) ct_TmodStore::tmod_decl_add_trait(m, decl, td);
             }
@@ -2812,8 +2812,8 @@ impl TBuilderDeclOps for TBuilder {
         if (adt) {
             int adi, nad, v;
             struct Adt *adts;
-            adts = symbols::sym_adt(st->ctx->sym)->regs->adt.ct_adts(&nad);
-            adi = symbols::sym_adt(st->ctx->sym)->regs->adt.ct_adt_find(name);
+            adts = st->ctx->sym->adt()->regs->adt.ct_adts(&nad);
+            adi = st->ctx->sym->adt()->regs->adt.ct_adt_find(name);
             for (v = 0; adts && adi >= 0 && v < adts[adi].nvariants; v++) {
                 if (ct_TmodInsts::tmod_new_member(m, decl, adts[adi].variants[v].name,
                                     tyid, v, (*ar->node(n)).line) < 0) return -1;
@@ -2889,8 +2889,8 @@ impl TBuilderDeclOps for TBuilder {
         si = (*ar->node(n)).aux;
         trait = (*ar->node(n)).text2;
         recv = (*ar->node(n)).text;
-        struct AdtTable *w11_adt_13 = symbols::sym_adt(sym);
-        if ((!recv || !recv[0]) && si >= 0 && si < symbols::sym_adt(sym)->nstructs)
+        struct AdtTable *w11_adt_13 = sym->adt();
+        if ((!recv || !recv[0]) && si >= 0 && si < sym->adt()->nstructs)
             recv = source::ct_internf("struct %s", w11_adt_13->struct_at(si)->name);
         if (!recv) recv = "";
         decl = ct_TmodStore::tmod_new_decl(m, TD_IMPL, source::ct_internf("impl %s for %s",
@@ -2923,7 +2923,7 @@ impl TBuilderDeclOps for TBuilder {
                the same method on one struct, so the TIR key alone is ambiguous.
                `cname` is the exact seam key the emitter can pass back. */
             if (impl_tmpl) tir::ct_TmodLinks::tmod_pools(m)->decls[mdecl - 1].is_template = 1;
-            if (si >= 0 && si < symbols::sym_adt(sym)->nstructs) {
+            if (si >= 0 && si < sym->adt()->nstructs) {
                 /* D-034 (I2): a trait may declare the same method name twice (two
                    indexed `get`s); the slot spelling then carries its key suffix,
                    so the seam key must be the slot the emitter writes. A unique
@@ -2932,7 +2932,7 @@ impl TBuilderDeclOps for TBuilder {
                                    : self->overload_suffix(n, c);
                 const char *mname2 = (*ar->node(c)).text2 ? (*ar->node(c)).text2 : "";
                 if (trait && trait[0]) {
-                struct AliasTable *w11_aliases_14 = symbols::sym_aliases(sym)->table;
+                struct AliasTable *w11_aliases_14 = sym->aliases()->table;
 
                     int ti_l = w11_aliases_14->find_trait(trait);
                     if (ti_l >= 0) {
@@ -2943,7 +2943,7 @@ impl TBuilderDeclOps for TBuilder {
                     }
                 }
                 tir::ct_TmodLinks::tmod_pools(m)->decls[mdecl - 1].is_method = 1;
-                struct AdtTable *w11_adt_15 = symbols::sym_adt(sym);
+                struct AdtTable *w11_adt_15 = sym->adt();
                 tir::ct_TmodLinks::tmod_pools(m)->decls[mdecl - 1].cname = source::ct_internf("%s_%s%s%s%s",
                     w11_adt_15->struct_at(si)->name,
                     (trait && trait[0]) ? trait : "",
