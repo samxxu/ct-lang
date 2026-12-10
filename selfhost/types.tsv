@@ -346,6 +346,7 @@ emit	ct_EmitHeaderNs	host
 emit	ct_EmitMapTextNs	host
 emit	ct_EmitName	host
 emit	ct_EmitNode	value
+emit	ct_EmitQueryNs	host
 emit	ct_EmitRecipe	session
 emit	ct_EmitSlices	row
 emit	ct_EmitStmtDecl	value

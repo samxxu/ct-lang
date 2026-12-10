@@ -188,6 +188,7 @@ struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
+struct emit_ct_EmitQueryNs;
 struct emit_EmitterQuery;
 struct emit_ct_EmitMapTextNs;
 struct emit_EmitterMapText;
@@ -1889,7 +1890,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                 if (ct_symbols_sym_adt(_self->ctx->host->env.sym)->traits[ti].m[dm].body < 0)                 {
                     continue;
                 }
-                if (ct_emit_impl_writes(_self->ctx->host->env.arena, n, ct_symbols_sym_adt(_self->ctx->host->env.sym)->traits[ti].m[dm].name))                 {
+                if (ct_emit_ct_EmitQueryNs_writes(_self->ctx->host->env.arena, n, ct_symbols_sym_adt(_self->ctx->host->env.sym)->traits[ti].m[dm].name))                 {
                     continue;
                 }
                 if (_self->__emit_declemitops_vptr->emit_default_method(_self, si, sname, ti, dm, n) != 0)                 {
@@ -1923,7 +1924,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                     if (ct_symbols_sym_adt(_self->ctx->host->env.sym)->traits[ti].m[dm].body < 0)                     {
                         continue;
                     }
-                    if (ct_emit_impl_writes(_self->ctx->host->env.arena, n, ct_symbols_sym_adt(_self->ctx->host->env.sym)->traits[ti].m[dm].name))                     {
+                    if (ct_emit_ct_EmitQueryNs_writes(_self->ctx->host->env.arena, n, ct_symbols_sym_adt(_self->ctx->host->env.sym)->traits[ti].m[dm].name))                     {
                         continue;
                     }
                     const char * dsl = ct_semantics_ct_trait_slot_text(ti, dm);
@@ -2144,7 +2145,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
             if (ti < 0)             {
                 continue;
             }
-            if (ct_emit_impl_exists_anywhere(_self->ctx->host->env.arena, si, tname))             {
+            if (ct_emit_ct_EmitQueryNs_exists_anywhere(_self->ctx->host->env.arena, si, tname))             {
                 continue;
             }
             if (ct_symbols_sym_adt(_self->ctx->host->env.sym)->traits[ti].nm == 0)             {
@@ -2554,7 +2555,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_inst_elem
     if (((((!ins) || (!tps)) || (ii < 0)) || (ii >= n)))     {
         return 0;
     }
-    if (ct_emit_inst_is_builtin_Box(_self->ctx->host->env.sym, ins[ii].name))     {
+    if (ct_emit_ct_EmitQueryNs_is_builtin_Box(_self->ctx->host->env.sym, ins[ii].name))     {
         return 1;
     }
     if ((((((strcmp(ins[ii].tmpl, "Vec") != 0) && (strcmp(ins[ii].tmpl, "Map") != 0)) && (strcmp(ins[ii].tmpl, "MapEntry") != 0)) && (strcmp(ins[ii].tmpl, "Option") != 0)) && (strcmp(ins[ii].tmpl, "Result") != 0)))     {
@@ -2797,7 +2798,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_preemit_a
             struct symbols_AdtTable * _ct_tmp170 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
             adts = _ct_tmp170->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp170->regs->adt, (&nadts));
             for (i = 0; i < n; i++)             {
-                if ((!ct_emit_type_needs_layout(adts[adi].variants[v].fields[f].type, ins[i].name)))                 {
+                if ((!ct_emit_ct_EmitQueryNs_needs_layout(adts[adi].variants[v].fields[f].type, ins[i].name)))                 {
                     continue;
                 }
                 if (_self->__emit_declinstops_vptr->shell_preemit(_self, i, 0) != 0)                 {
@@ -2899,7 +2900,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_shell_pre
         struct symbols_AdtTable * w11_adt_579 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
         for (j = 0; j < w11_adt_579->__symbols_structops_vptr->struct_at(w11_adt_579, ti)->nfields; j++)         {
             struct symbols_AdtTable * w11_adt_580 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
-            int dep = ct_emit_type_inst_index(_self->ctx->host->env.sym, w11_adt_580->__symbols_structops_vptr->struct_field_at(w11_adt_580, ti, j)->type);
+            int dep = ct_emit_ct_EmitQueryNs_inst_index(_self->ctx->host->env.sym, w11_adt_580->__symbols_structops_vptr->struct_field_at(w11_adt_580, ti, j)->type);
             if (((dep >= 0) && (_self->__emit_declinstops_vptr->shell_preemit(_self, dep, (depth + 1)) != 0)))             {
                 return (-1);
             }
@@ -2927,7 +2928,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_type_layo
     if (ai >= 0)     {
         return _self->__emit_declinstops_vptr->adt_layout_closure(_self, ai, depth);
     }
-    ii = ct_emit_type_inst_index(_self->ctx->host->env.sym, type);
+    ii = ct_emit_ct_EmitQueryNs_inst_index(_self->ctx->host->env.sym, type);
     if (ii >= 0)     {
         return _self->__emit_declinstops_vptr->inst_layout_closure(_self, ii, depth);
     }
@@ -3086,7 +3087,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclEmitOps_emit_defa
     const char * fld;
     const char * msg;
     sig = (&ct_symbols_sym_adt(_self->ctx->host->env.sym)->traits[ti].m[mi]);
-    fld = ct_emit_default_missing_field_text(_self->ctx->host->env.arena, sig->body, _self->ctx->host->env.sym, si);
+    fld = ct_emit_ct_EmitQueryNs_missing_field_text(_self->ctx->host->env.arena, sig->body, _self->ctx->host->env.sym, si);
     if (fld)     {
         struct symbols_AdtTable * w11_adt_566 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
         msg = ct_source_ct_scratch_fmt("trait %s::%s (declared at %s:%d) cannot be expanded for struct %s: no field '%s'", ct_symbols_sym_adt(_self->ctx->host->env.sym)->traits[ti].name, sig->name, ct_symbols_sym_adt(_self->ctx->host->env.sym)->traits[ti].path, sig->line, w11_adt_566->__symbols_structops_vptr->struct_at(w11_adt_566, si)->name, fld);

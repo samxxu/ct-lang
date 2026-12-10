@@ -209,6 +209,7 @@ struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
+struct emit_ct_EmitQueryNs;
 struct emit_EmitterQuery;
 struct emit_ct_EmitMapTextNs;
 struct emit_EmitterMapText;
@@ -1508,7 +1509,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         struct symbols_AdtTable * w11_adt_501 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
         for (fi = 0; fi < w11_adt_501->__symbols_structops_vptr->struct_at(w11_adt_501, si)->nfields; fi++)         {
             struct symbols_AdtTable * w11_adt_502 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
-            int dep = ct_emit_type_inst_index(_self->ctx->host->env.sym, w11_adt_502->__symbols_structops_vptr->struct_field_at(w11_adt_502, si, fi)->type);
+            int dep = ct_emit_ct_EmitQueryNs_inst_index(_self->ctx->host->env.sym, w11_adt_502->__symbols_structops_vptr->struct_field_at(w11_adt_502, si, fi)->type);
             if (((dep >= 0) && _self->__emit_shellheaderops_vptr->header_elem_cycle(_self, root_si, dep, (depth + 1))))             {
                 return 1;
             }
@@ -1598,7 +1599,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
                 }
                 return _self->__emit_shellwriterops_vptr->wfail(_self, msg);
             }
-            ii = ct_emit_type_inst_index(_self->ctx->host->env.sym, f->type);
+            ii = ct_emit_ct_EmitQueryNs_inst_index(_self->ctx->host->env.sym, f->type);
             if ((((ii < 0) || (!ins)) || (ii >= ninst)))             {
                 continue;
             }
@@ -1861,7 +1862,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         fprintf(_self->ctx->host->env.out, "    if ((*(%s)).ptr != 0) {\n""        struct ct_str_hdr *_ct_h = (struct ct_str_hdr *)""((char *)(*(%s)).ptr - sizeof(struct ct_str_hdr));\n""        if (_ct_h->refs >= 0) _ct_h->refs = _ct_h->refs + 1;\n""    }\n", src, src);
         return 0;
     }
-    if ((((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)) || ct_emit_inst_is_builtin_Box(_self->ctx->host->env.sym, base)))     {
+    if ((((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)) || ct_emit_ct_EmitQueryNs_is_builtin_Box(_self->ctx->host->env.sym, base)))     {
         fprintf(_self->ctx->host->env.out, "    *(%s) = %s_retain(%s);\n", dst, ct_emit_ct_EmitName_export_name(base), src);
         return 0;
     }
@@ -1932,7 +1933,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         fprintf(_self->ctx->host->env.out, "    ct_%s_Drop_drop(%s);\n", base, expr);
         return 0;
     }
-    if ((((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)) || ct_emit_inst_is_builtin_Box(_self->ctx->host->env.sym, base)))     {
+    if ((((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)) || ct_emit_ct_EmitQueryNs_is_builtin_Box(_self->ctx->host->env.sym, base)))     {
         fprintf(_self->ctx->host->env.out, "    %s_release(%s);\n", ct_emit_ct_EmitName_export_name(base), expr);
         return 0;
     }
@@ -2026,7 +2027,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     if (((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)))     {
         return 1;
     }
-    if (ct_emit_inst_is_builtin_Box(_self->ctx->host->env.sym, base))     {
+    if (ct_emit_ct_EmitQueryNs_is_builtin_Box(_self->ctx->host->env.sym, base))     {
         return 1;
     }
     si = w11_adt_468->__symbols_structops_vptr->find_struct(w11_adt_468, base);
@@ -2086,7 +2087,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     if (strncmp(base, "struct ", 7) == 0)     {
         base += 7;
     }
-    if (ct_emit_inst_is_builtin_Box(_self->ctx->host->env.sym, base))     {
+    if (ct_emit_ct_EmitQueryNs_is_builtin_Box(_self->ctx->host->env.sym, base))     {
         return 1;
     }
     si = w11_adt_472->__symbols_structops_vptr->find_struct(w11_adt_472, base);
@@ -2130,7 +2131,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     if (strncmp(base, "struct ", 7) == 0)     {
         base += 7;
     }
-    if (ct_emit_inst_is_builtin_Box(_self->ctx->host->env.sym, base))     {
+    if (ct_emit_ct_EmitQueryNs_is_builtin_Box(_self->ctx->host->env.sym, base))     {
         return 0;
     }
     return _self->__emit_shellcellops_vptr->elem_type_owns(_self, elem, 0);
@@ -2938,12 +2939,12 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
             continue;
         }
         if (k < ki)         {
-            if (ct_emit_emit_impl_score(im, k) < ct_emit_emit_impl_score(im, ki))             {
+            if (ct_emit_ct_EmitQueryNs_impl_score(im, k) < ct_emit_ct_EmitQueryNs_impl_score(im, ki))             {
                 continue;
             }
         }
         else         {
-            if (ct_emit_emit_impl_score(im, k) <= ct_emit_emit_impl_score(im, ki))             {
+            if (ct_emit_ct_EmitQueryNs_impl_score(im, k) <= ct_emit_ct_EmitQueryNs_impl_score(im, ki))             {
                 continue;
             }
         }

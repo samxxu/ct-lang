@@ -811,13 +811,13 @@ static int oh_text_has_word(const char *txt, const char *w)
 /* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static int oh_life_needs_handle_guard(const char *prefix)
 {
-    return sb_life_needs_handle_guard(prefix);
+    return ct_EmitQueryNs::needs_handle_guard(prefix);
 }
 
 /* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static int oh_is_builtin_box(const char *name)
 {
-    return inst_is_builtin_Box(g_own_host.sym, name);
+    return ct_EmitQueryNs::is_builtin_Box(g_own_host.sym, name);
 }
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
@@ -1550,7 +1550,7 @@ impl EmitHoistOps for ct_EmitHoist {
             && (*ct_host->env.arena->node(root)).aux != 6) {
             char *bt = source::ct_scratch_alloc(TEXT_LIMIT);
             int rd = 0;
-            if (ct_EmitTextNs::hoist(root, bt, TEXT_LIMIT, &rd) && rd == 0 && materializable_ctype(bt)) ok = 1;
+            if (ct_EmitTextNs::hoist(root, bt, TEXT_LIMIT, &rd) && rd == 0 && ct_EmitQueryNs::materializable(bt)) ok = 1;
         }
         return ok;
     }
@@ -3452,7 +3452,7 @@ impl EmitArgTempOps for ct_EmitArgTemp {
                 pfx = semantics::ct_OwnText::sb_life_prefix_text(own_host(), ast::calltemps_argtemp_at( i)->type);
                 if (!pfx) continue;
                 name = (*ct_host->env.arena->node(ast::calltemps_argtemp_at( i)->temp)).text2;
-                if (sb_life_needs_handle_guard(pfx))
+                if (ct_EmitQueryNs::needs_handle_guard(pfx))
                     fprintf(ct_host->env.out, "if (%s.h != 0) (void)%s_release(&%s); ",
                             name, ct_EmitName::export_name(pfx), name);
                 else
@@ -3565,7 +3565,7 @@ impl EmitArgTempOps for ct_EmitArgTemp {
                 if (!pfx) continue;
                 name = (*ct_host->env.arena->node(ast::calltemps_argtemp_at( i)->temp)).text2;
                 g_slices.expr->emit_indent( ind);
-                if (sb_life_needs_handle_guard(pfx))
+                if (ct_EmitQueryNs::needs_handle_guard(pfx))
                     fprintf(ct_host->env.out, "if (%s.h != 0) (void)%s_release(&%s);\n",
                             name, ct_EmitName::export_name(pfx), name);
                 else
@@ -8101,7 +8101,7 @@ impl EmitRecipeOps for ct_EmitRecipe {
                 while (ct_EmitMapTextNs::is_ident((unsigned char)q[n])) n++;
                 tok = n > 0 ? source::ct_intern_len(q, n) : (const char *)0;
                 if (n > 0 && !tok) return -1;
-                i = (n > 0) ? map_param_index(b, tok) : -1;
+                i = (n > 0) ? ct_EmitQueryNs::param_index(b, tok) : -1;
                 if (i >= 0) {
                     const char *r = q + n;
                     const char *clean;
@@ -8147,7 +8147,7 @@ impl EmitRecipeOps for ct_EmitRecipe {
                     while (ct_EmitMapTextNs::is_ident((unsigned char)q[nn])) nn++;
                     nm = nn > 0 ? source::ct_intern_len(q, nn) : (const char *)0;
                     if (nn > 0 && !nm) return -1;
-                    i = (nn > 0) ? map_param_index(b, nm) : -1;
+                    i = (nn > 0) ? ct_EmitQueryNs::param_index(b, nm) : -1;
                     if (i >= 0) {
                         const char *clean;
                         tp = e->map_param_type_text( m, b, i);
@@ -8161,7 +8161,7 @@ impl EmitRecipeOps for ct_EmitRecipe {
                     fputs("sizeof", e->env.out);
                     continue;
                 }
-                i = map_param_index(b, tok);
+                i = ct_EmitQueryNs::param_index(b, tok);
                 if (i < 0) {
                     fputs(tok, e->env.out);
                     continue;

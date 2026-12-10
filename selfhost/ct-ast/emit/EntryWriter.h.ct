@@ -812,7 +812,7 @@ impl EntryLayerOps for EntryWriter {
             return -1;
         /* Box is documented as not an ABI type (§4.71): its per-instance helpers
            stay with the unit that named it. */
-        if (inst_is_builtin_Box(self->sym, ins[ii].name)) return -1;
+        if (ct_EmitQueryNs::is_builtin_Box(self->sym, ins[ii].name)) return -1;
         for (k = 0; k < ins[ii].nargs; k++) {
             const char *ct = ins[ii].ctype[k];
             const char *base;
@@ -915,7 +915,7 @@ impl EntryLayerOps for EntryWriter {
         base = ct_base_type_text(ct_norm_type_text(self->sym, type));
         if (base && (strncmp(base, "Vec_", 4) == 0
                      || strncmp(base, "Map_", 4) == 0)) return 1;
-        if (base && inst_is_builtin_Box(self->sym, base)) return 1;
+        if (base && ct_EmitQueryNs::is_builtin_Box(self->sym, base)) return 1;
         struct AdtTable *w11_adt_599 = symbols::sym_adt(self->sym);
         ai = w11_adt_599->adt_from_type(type);
         if (ai >= 0 && self->ct_adt_owns(ai, depth + 1)) return 1;
@@ -955,7 +955,7 @@ impl EntryLayerOps for EntryWriter {
                      || strncmp(base, "Map_", 4) == 0
                      || strncmp(base, "Option_", 7) == 0
                      || strncmp(base, "Result_", 7) == 0
-                     || inst_is_builtin_Box(self->sym, base)))
+                     || ct_EmitQueryNs::is_builtin_Box(self->sym, base)))
             return base;
             struct AdtTable *w11_adt_600 = symbols::sym_adt(self->sym);
         ai = w11_adt_600->adt_from_type(type);
@@ -992,7 +992,7 @@ impl EntryLayerOps for EntryWriter {
         ins = symbols::sym_adt(self->sym)->regs->inst.ct_insts(&n);
         tps = symbols::sym_adt(self->sym)->regs->tmpl.ct_tmpls(&tn);
         if (!ins || !tps || ii < 0 || ii >= n) return 0;
-        if (inst_is_builtin_Box(self->sym, ins[ii].name)) return 1;
+        if (ct_EmitQueryNs::is_builtin_Box(self->sym, ins[ii].name)) return 1;
         if (strcmp(ins[ii].tmpl, "Vec") != 0 && strcmp(ins[ii].tmpl, "Map") != 0
             && strcmp(ins[ii].tmpl, "MapEntry") != 0
             && strcmp(ins[ii].tmpl, "Option") != 0 && strcmp(ins[ii].tmpl, "Result") != 0)
@@ -1242,7 +1242,7 @@ impl EntryShellOps for EntryWriter {
         struct AdtTable *w11_adt_594 = symbols::sym_adt(self->sym);
             for (fi = 0; fi < w11_adt_594->struct_at(ti)->nfields; fi++) {
             struct AdtTable *w11_adt_595 = symbols::sym_adt(self->sym);
-                int dep = type_inst_index(self->sym,
+                int dep = ct_EmitQueryNs::inst_index(self->sym,
                     w11_adt_595->struct_field_at(ti, fi)->type);
                 if (dep >= 0 && self->ct_plan_hdr_insts(unit, dep, depth + 1) != 0)
                     return 1;
@@ -1300,7 +1300,7 @@ impl EntryShellOps for EntryWriter {
         if (self->ct_plan_hdr_state(unit, n2) != 0) return 1;
         for (fi = 0; fi < w11_adt_596->struct_at(si)->nfields; fi++) {
         struct AdtTable *w11_adt_598 = symbols::sym_adt(self->sym);
-            int ii = type_inst_index(self->sym,
+            int ii = ct_EmitQueryNs::inst_index(self->sym,
                 w11_adt_598->struct_field_at(si, fi)->type);
             if (ii < 0) continue;
             if (self->ct_plan_hdr_insts(unit, ii, 0) != 0) return 1;
@@ -1424,7 +1424,7 @@ impl EntryShellOps for EntryWriter {
 
         ti = w11_aliases_607->find_trait(tname);
         if (ti < 0) return 0;
-        if (impl_exists_anywhere(self->arena, si, tname)) return 0;
+        if (ct_EmitQueryNs::exists_anywhere(self->arena, si, tname)) return 0;
         if (symbols::sym_adt(self->sym)->traits[ti].nm == 0) return 0;
         for (mi = 0; mi < symbols::sym_adt(self->sym)->traits[ti].nm; mi++)
             if (symbols::sym_adt(self->sym)->traits[ti].m[mi].body < 0) return 0;
@@ -2345,7 +2345,7 @@ impl EntryGlueOps for EntryWriter {
         /* PH-81: the per-instance Box helpers are written by the unit that named
            the instance. */
         for (i = 0; i < ninst; i++) {
-            if (!inst_is_builtin_Box(self->sym, ins[i].name)) continue;
+            if (!ct_EmitQueryNs::is_builtin_Box(self->sym, ins[i].name)) continue;
             if (unit >= 0 && ins[i].owner != unit) continue;
             if (self->plan->shell_add_stage(
                     LPS_BOXPROTO, unit, i, 0, 0, 0) != 0)

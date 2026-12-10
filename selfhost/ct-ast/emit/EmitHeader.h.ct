@@ -310,7 +310,7 @@ pub int adoption_default_only( int si, const char *tname){
     
     ti = w11_aliases_512->find_trait(tname);
     if (ti < 0) return 0;
-    if (impl_exists_anywhere(self->env.arena, si, tname)) return 0;
+    if (ct_EmitQueryNs::exists_anywhere(self->env.arena, si, tname)) return 0;
     if (symbols::sym_adt(self->env.sym)->traits[ti].nm == 0) return 0;
     for (mi = 0; mi < symbols::sym_adt(self->env.sym)->traits[ti].nm; mi++)
         if (symbols::sym_adt(self->env.sym)->traits[ti].m[mi].body < 0) return 0;

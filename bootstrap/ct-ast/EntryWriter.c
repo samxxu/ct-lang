@@ -233,6 +233,7 @@ struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
+struct emit_ct_EmitQueryNs;
 struct emit_EmitterQuery;
 struct emit_ct_EmitMapTextNs;
 struct emit_EmitterMapText;
@@ -1146,7 +1147,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_layout_owner_rec(void 
     if (((!_self->__emit_entrylayerops_vptr->ct_unit_is_builtin(_self, tps[tmpl].owner)) && ((tps[tmpl].owner >= _self->program->unit_table.nunits) || (!_self->program->unit_table.units[tps[tmpl].owner].is_hdr))))     {
         return (-1);
     }
-    if (ct_emit_inst_is_builtin_Box(_self->sym, ins[ii].name))     {
+    if (ct_emit_ct_EmitQueryNs_is_builtin_Box(_self->sym, ins[ii].name))     {
         return (-1);
     }
     for (k = 0; k < ins[ii].nargs; k++)     {
@@ -1279,7 +1280,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_adt_own_kind(void *self, co
     if ((base && ((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0))))     {
         return 1;
     }
-    if ((base && ct_emit_inst_is_builtin_Box(_self->sym, base)))     {
+    if ((base && ct_emit_ct_EmitQueryNs_is_builtin_Box(_self->sym, base)))     {
         return 1;
     }
     struct symbols_AdtTable * w11_adt_599 = ct_symbols_sym_adt(_self->sym);
@@ -1331,7 +1332,7 @@ static const char * ct_emit_EntryWriter_emit_EntryLayerOps_ct_spell_life_prefix(
         return ((k == 2) ? "U16String" : "String");
     }
     base = ct_base_type_text(ct_norm_type_text(_self->sym, type));
-    if ((base && (((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)) || ct_emit_inst_is_builtin_Box(_self->sym, base))))     {
+    if ((base && (((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)) || ct_emit_ct_EmitQueryNs_is_builtin_Box(_self->sym, base))))     {
         return base;
     }
     struct symbols_AdtTable * w11_adt_600 = ct_symbols_sym_adt(_self->sym);
@@ -1386,7 +1387,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_elem_foreign(void *sel
     if (((((!ins) || (!tps)) || (ii < 0)) || (ii >= n)))     {
         return 0;
     }
-    if (ct_emit_inst_is_builtin_Box(_self->sym, ins[ii].name))     {
+    if (ct_emit_ct_EmitQueryNs_is_builtin_Box(_self->sym, ins[ii].name))     {
         return 1;
     }
     if ((((((strcmp(ins[ii].tmpl, "Vec") != 0) && (strcmp(ins[ii].tmpl, "Map") != 0)) && (strcmp(ins[ii].tmpl, "MapEntry") != 0)) && (strcmp(ins[ii].tmpl, "Option") != 0)) && (strcmp(ins[ii].tmpl, "Result") != 0)))     {
@@ -1711,7 +1712,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_plan_hdr_insts(void *self, 
         struct symbols_AdtTable * w11_adt_594 = ct_symbols_sym_adt(_self->sym);
         for (fi = 0; fi < w11_adt_594->__symbols_structops_vptr->struct_at(w11_adt_594, ti)->nfields; fi++)         {
             struct symbols_AdtTable * w11_adt_595 = ct_symbols_sym_adt(_self->sym);
-            int dep = ct_emit_type_inst_index(_self->sym, w11_adt_595->__symbols_structops_vptr->struct_field_at(w11_adt_595, ti, fi)->type);
+            int dep = ct_emit_ct_EmitQueryNs_inst_index(_self->sym, w11_adt_595->__symbols_structops_vptr->struct_field_at(w11_adt_595, ti, fi)->type);
             if (((dep >= 0) && (_self->__emit_entryshellops_vptr->ct_plan_hdr_insts(_self, unit, dep, (depth + 1)) != 0)))             {
                 return 1;
             }
@@ -1780,7 +1781,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_header_insts
     }
     for (fi = 0; fi < w11_adt_596->__symbols_structops_vptr->struct_at(w11_adt_596, si)->nfields; fi++)     {
         struct symbols_AdtTable * w11_adt_598 = ct_symbols_sym_adt(_self->sym);
-        int ii = ct_emit_type_inst_index(_self->sym, w11_adt_598->__symbols_structops_vptr->struct_field_at(w11_adt_598, si, fi)->type);
+        int ii = ct_emit_ct_EmitQueryNs_inst_index(_self->sym, w11_adt_598->__symbols_structops_vptr->struct_field_at(w11_adt_598, si, fi)->type);
         if (ii < 0)         {
             continue;
         }
@@ -1924,7 +1925,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_adoption_default_only(void 
     if (ti < 0)     {
         return 0;
     }
-    if (ct_emit_impl_exists_anywhere(_self->arena, si, tname))     {
+    if (ct_emit_ct_EmitQueryNs_exists_anywhere(_self->arena, si, tname))     {
         return 0;
     }
     if (ct_symbols_sym_adt(_self->sym)->traits[ti].nm == 0)     {
@@ -3009,7 +3010,7 @@ static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *se
         }
     }
     for (i = 0; i < ninst; i++)     {
-        if ((!ct_emit_inst_is_builtin_Box(_self->sym, ins[i].name)))         {
+        if ((!ct_emit_ct_EmitQueryNs_is_builtin_Box(_self->sym, ins[i].name)))         {
             continue;
         }
         if (((unit >= 0) && (ins[i].owner != unit)))         {

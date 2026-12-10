@@ -199,6 +199,7 @@ struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
+struct emit_ct_EmitQueryNs;
 struct emit_EmitterQuery;
 struct emit_ct_EmitMapTextNs;
 struct emit_EmitterMapText;
@@ -826,7 +827,7 @@ int ct_emit_Emitter_adoption_default_only(struct emit_Emitter *self, int si, con
     if (ti < 0)     {
         return 0;
     }
-    if (ct_emit_impl_exists_anywhere(_self->env.arena, si, tname))     {
+    if (ct_emit_ct_EmitQueryNs_exists_anywhere(_self->env.arena, si, tname))     {
         return 0;
     }
     if (ct_symbols_sym_adt(_self->env.sym)->traits[ti].nm == 0)     {

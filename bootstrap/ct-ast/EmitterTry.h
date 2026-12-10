@@ -151,6 +151,7 @@ struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
+struct emit_ct_EmitQueryNs;
 struct emit_EmitterQuery;
 struct emit_ct_EmitMapTextNs;
 struct emit_EmitterMapText;

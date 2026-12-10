@@ -272,6 +272,7 @@ struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
+struct emit_ct_EmitQueryNs;
 struct emit_EmitterQuery;
 struct emit_ct_EmitMapTextNs;
 struct emit_EmitterMapText;
@@ -797,7 +798,7 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_receiver_root_ok(void *s
     if (((((!ok) && ((*ct_ast_Arena_node(ct_host->env.arena, root)).kind == N_MCALL)) && ((*ct_ast_Arena_node(ct_host->env.arena, root)).aux != 5)) && ((*ct_ast_Arena_node(ct_host->env.arena, root)).aux != 6)))     {
         char * bt = ct_source_ct_scratch_alloc(TEXT_LIMIT);
         int rd = 0;
-        if (((ct_emit_ct_EmitTextNs_hoist(root, bt, TEXT_LIMIT, (&rd)) && (rd == 0)) && ct_emit_materializable_ctype(bt)))         {
+        if (((ct_emit_ct_EmitTextNs_hoist(root, bt, TEXT_LIMIT, (&rd)) && (rd == 0)) && ct_emit_ct_EmitQueryNs_materializable(bt)))         {
             ok = 1;
         }
     }
@@ -3118,7 +3119,7 @@ static int ct_emit_ct_EmitArgTemp_emit_EmitArgTempOps_emit_argtemp_releases(void
             continue;
         }
         name = (*ct_ast_Arena_node(ct_host->env.arena, ct_ast_calltemps_argtemp_at(i)->temp)).text2;
-        if (ct_emit_sb_life_needs_handle_guard(pfx))         {
+        if (ct_emit_ct_EmitQueryNs_needs_handle_guard(pfx))         {
             fprintf(ct_host->env.out, "if (%s.h != 0) (void)%s_release(&%s); ", name, ct_emit_ct_EmitName_export_name(pfx), name);
         }
         else         {
@@ -3258,7 +3259,7 @@ static int ct_emit_ct_EmitArgTemp_emit_EmitArgTempOps_emit_argtemp_stmts(void *s
         }
         name = (*ct_ast_Arena_node(ct_host->env.arena, ct_ast_calltemps_argtemp_at(i)->temp)).text2;
         emit_g_slices.expr->__emit_emitexprops_vptr->emit_indent(emit_g_slices.expr, ind);
-        if (ct_emit_sb_life_needs_handle_guard(pfx))         {
+        if (ct_emit_ct_EmitQueryNs_needs_handle_guard(pfx))         {
             fprintf(ct_host->env.out, "if (%s.h != 0) (void)%s_release(&%s);\n", name, ct_emit_ct_EmitName_export_name(pfx), name);
         }
         else         {
@@ -8789,7 +8790,7 @@ static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_subst_arg(void *self, co
             if (((n > 0) && (!tok)))             {
                 return (-1);
             }
-            i = ((n > 0) ? ct_emit_map_param_index(b, tok) : (-1));
+            i = ((n > 0) ? ct_emit_ct_EmitQueryNs_param_index(b, tok) : (-1));
             if (i >= 0)             {
                 const char * r = (q + n);
                 const char * clean;
@@ -8853,7 +8854,7 @@ static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_subst_arg(void *self, co
                 if (((nn > 0) && (!nm)))                 {
                     return (-1);
                 }
-                i = ((nn > 0) ? ct_emit_map_param_index(b, nm) : (-1));
+                i = ((nn > 0) ? ct_emit_ct_EmitQueryNs_param_index(b, nm) : (-1));
                 if (i >= 0)                 {
                     const char * clean;
                     tp = ct_emit_Emitter_map_param_type_text(e, m, b, i);
@@ -8871,7 +8872,7 @@ static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_subst_arg(void *self, co
                 fputs("sizeof", e->env.out);
                 continue;
             }
-            i = ct_emit_map_param_index(b, tok);
+            i = ct_emit_ct_EmitQueryNs_param_index(b, tok);
             if (i < 0)             {
                 fputs(tok, e->env.out);
                 continue;
@@ -10073,11 +10074,11 @@ static __attribute__((unused)) int ct_oh_text_has_word(const char * txt, const c
 }
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:812 */
 static __attribute__((unused)) int ct_oh_life_needs_handle_guard(const char * prefix) {
-    return ct_emit_sb_life_needs_handle_guard(prefix);
+    return ct_emit_ct_EmitQueryNs_needs_handle_guard(prefix);
 }
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:818 */
 static __attribute__((unused)) int ct_oh_is_builtin_box(const char * name) {
-    return ct_emit_inst_is_builtin_Box(emit_g_own_host.sym, name);
+    return ct_emit_ct_EmitQueryNs_is_builtin_Box(emit_g_own_host.sym, name);
 }
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:829 */
 struct semantics_ct_OwnHost * ct_emit_own_host(void) {

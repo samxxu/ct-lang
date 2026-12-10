@@ -6,6 +6,7 @@
    Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "MapTable.h"
@@ -149,6 +150,7 @@ struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
+struct emit_ct_EmitQueryNs;
 struct emit_EmitterQuery;
 struct emit_ct_EmitMapTextNs;
 struct emit_EmitterMapText;
@@ -464,19 +466,21 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct emit_ct_EmitQueryNs {
+};
 struct emit_EmitterQuery {
     int unused;
 };
-const char * ct_emit_default_missing_field_text(struct ast_Arena *, int, struct symbols_Symbols *, int);
-int ct_emit_sb_life_needs_handle_guard(const char *);
-int ct_emit_impl_writes(struct ast_Arena *, int, const char *);
-int ct_emit_impl_exists_anywhere(struct ast_Arena *, int, const char *);
-int ct_emit_map_param_index(struct program_MapBind *, const char *);
-void ct_emit_trait_qual_name(struct symbols_Symbols *, int, char *, int);
-int ct_emit_inst_is_builtin_Box(struct symbols_Symbols *, const char *);
-int ct_emit_emit_impl_score(struct symbols_StructImpl *, int);
-int ct_emit_type_needs_layout(const char *, const char *);
-int ct_emit_type_inst_index(struct symbols_Symbols *, const char *);
-int ct_emit_materializable_ctype(const char *);
+int ct_emit_ct_EmitQueryNs_needs_handle_guard(const char * prefix);
+int ct_emit_ct_EmitQueryNs_writes(struct ast_Arena * arena, int node, const char * name);
+int ct_emit_ct_EmitQueryNs_exists_anywhere(struct ast_Arena * arena, int si, const char * tname);
+const char * ct_emit_ct_EmitQueryNs_missing_field_text(struct ast_Arena * arena, int n, struct symbols_Symbols * sym, int si);
+int ct_emit_ct_EmitQueryNs_param_index(struct program_MapBind * b, const char * name);
+void ct_emit_ct_EmitQueryNs_qual_name(struct symbols_Symbols * sym, int ti, char * out, int cap);
+int ct_emit_ct_EmitQueryNs_is_builtin_Box(struct symbols_Symbols * sym, const char * name);
+int ct_emit_ct_EmitQueryNs_impl_score(struct symbols_StructImpl * im, int ki);
+int ct_emit_ct_EmitQueryNs_needs_layout(const char * type, const char * name);
+int ct_emit_ct_EmitQueryNs_inst_index(struct symbols_Symbols * sym, const char * type);
+int ct_emit_ct_EmitQueryNs_materializable(const char * t);
 
 #endif

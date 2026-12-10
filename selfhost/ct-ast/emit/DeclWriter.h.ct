@@ -1275,7 +1275,7 @@ impl DeclImplOps for DeclWriter {
             if (ti >= 0)
                 for (dm = 0; dm < symbols::sym_adt(self->ctx->host->env.sym)->traits[ti].nm; dm++) {
                     if (symbols::sym_adt(self->ctx->host->env.sym)->traits[ti].m[dm].body < 0) continue;
-                    if (impl_writes(self->ctx->host->env.arena, n, symbols::sym_adt(self->ctx->host->env.sym)->traits[ti].m[dm].name)) continue;
+                    if (ct_EmitQueryNs::writes(self->ctx->host->env.arena, n, symbols::sym_adt(self->ctx->host->env.sym)->traits[ti].m[dm].name)) continue;
                     if (self->emit_default_method(si, sname, ti, dm, n) != 0) return -1;
                 }
             if (strcmp(tname, "Drop") != 0 && strcmp(tname, "Handback") != 0) {
@@ -1307,7 +1307,7 @@ impl DeclImplOps for DeclWriter {
                 if (ti >= 0)
                     for (dm = 0; dm < symbols::sym_adt(self->ctx->host->env.sym)->traits[ti].nm; dm++) {
                         if (symbols::sym_adt(self->ctx->host->env.sym)->traits[ti].m[dm].body < 0) continue;
-                        if (impl_writes(self->ctx->host->env.arena, n, symbols::sym_adt(self->ctx->host->env.sym)->traits[ti].m[dm].name)) continue;
+                        if (ct_EmitQueryNs::writes(self->ctx->host->env.arena, n, symbols::sym_adt(self->ctx->host->env.sym)->traits[ti].m[dm].name)) continue;
                         const char *dsl = semantics::ct_trait_slot_text(ti, dm);
                         if (!dsl) return self->dfail("out of memory");
                         if (u > 0) fputs(",\n", self->ctx->host->env.out);
@@ -1512,7 +1512,7 @@ impl DeclImplOps for DeclWriter {
                 
                     ti = w11_aliases_534->find_trait(tname);
                     if (ti < 0) continue;
-                    if (impl_exists_anywhere(self->ctx->host->env.arena, si, tname)) continue;
+                    if (ct_EmitQueryNs::exists_anywhere(self->ctx->host->env.arena, si, tname)) continue;
                     if (symbols::sym_adt(self->ctx->host->env.sym)->traits[ti].nm == 0) continue;
                     for (dm = 0; dm < symbols::sym_adt(self->ctx->host->env.sym)->traits[ti].nm; dm++)
                         if (symbols::sym_adt(self->ctx->host->env.sym)->traits[ti].m[dm].body < 0) {
@@ -1870,7 +1870,7 @@ impl DeclInstOps for DeclWriter {
            Phase 33 rule. */
         /* PH-81: a built-in Box instance carries per-instance helpers that need
            the payload spelling, so it is always written by the unit that named it. */
-        if (inst_is_builtin_Box(self->ctx->host->env.sym, ins[ii].name)) return 1;
+        if (ct_EmitQueryNs::is_builtin_Box(self->ctx->host->env.sym, ins[ii].name)) return 1;
         if (strcmp(ins[ii].tmpl, "Vec") != 0 && strcmp(ins[ii].tmpl, "Map") != 0
             && strcmp(ins[ii].tmpl, "MapEntry") != 0
             && strcmp(ins[ii].tmpl, "Option") != 0 && strcmp(ins[ii].tmpl, "Result") != 0)
@@ -2064,7 +2064,7 @@ impl DeclInstOps for DeclWriter {
                 }
                 adts = symbols::sym_adt(self->ctx->host->env.sym)->regs->adt.ct_adts(&nadts);
                 for (i = 0; i < n; i++) {
-                    if (!type_needs_layout(adts[adi].variants[v].fields[f].type,
+                    if (!ct_EmitQueryNs::needs_layout(adts[adi].variants[v].fields[f].type,
                                            ins[i].name))
                         continue;
                     if (self->shell_preemit(i, 0) != 0) return -1;
@@ -2140,7 +2140,7 @@ impl DeclInstOps for DeclWriter {
         struct AdtTable *w11_adt_579 = symbols::sym_adt(self->ctx->host->env.sym);
             for (j = 0; j < w11_adt_579->struct_at(ti)->nfields; j++) {
             struct AdtTable *w11_adt_580 = symbols::sym_adt(self->ctx->host->env.sym);
-                int dep = type_inst_index(self->ctx->host->env.sym, w11_adt_580->struct_field_at(ti, j)->type);
+                int dep = ct_EmitQueryNs::inst_index(self->ctx->host->env.sym, w11_adt_580->struct_field_at(ti, j)->type);
                 if (dep >= 0 && self->shell_preemit(dep, depth + 1) != 0) return -1;
             }
         }
@@ -2159,7 +2159,7 @@ impl DeclInstOps for DeclWriter {
         struct AdtTable *w11_adt_581 = symbols::sym_adt(self->ctx->host->env.sym);
         ai = w11_adt_581->adt_from_type(type);
         if (ai >= 0) return self->adt_layout_closure(ai, depth);
-        ii = type_inst_index(self->ctx->host->env.sym, type);
+        ii = ct_EmitQueryNs::inst_index(self->ctx->host->env.sym, type);
         if (ii >= 0) return self->inst_layout_closure(ii, depth);
         return 0;
     }
@@ -2273,7 +2273,7 @@ impl DeclEmitOps for DeclWriter {
         const char *msg;
 
         sig = &symbols::sym_adt(self->ctx->host->env.sym)->traits[ti].m[mi];
-        fld = default_missing_field_text(self->ctx->host->env.arena, sig->body, self->ctx->host->env.sym, si);
+        fld = ct_EmitQueryNs::missing_field_text(self->ctx->host->env.arena, sig->body, self->ctx->host->env.sym, si);
         if (fld) {
         struct AdtTable *w11_adt_566 = symbols::sym_adt(self->ctx->host->env.sym);
             /* S1a-0 C2n-3: five symbols, each up to 159 bytes; the old 512-byte

@@ -989,7 +989,7 @@ impl ShellHeaderOps for ShellWriter {
             struct AdtTable *w11_adt_501 = symbols::sym_adt(self->ctx->host->env.sym);
             for (fi = 0; fi < w11_adt_501->struct_at(si)->nfields; fi++) {
             struct AdtTable *w11_adt_502 = symbols::sym_adt(self->ctx->host->env.sym);
-                int dep = type_inst_index(self->ctx->host->env.sym,
+                int dep = ct_EmitQueryNs::inst_index(self->ctx->host->env.sym,
                     w11_adt_502->struct_field_at(si, fi)->type);
                 if (dep >= 0 && self->header_elem_cycle(root_si, dep, depth + 1))
                     return 1;
@@ -1057,7 +1057,7 @@ impl ShellHeaderWriteOps for ShellWriter {
                     }
                     return self->wfail(msg);
                 }
-                ii = type_inst_index(self->ctx->host->env.sym, f->type);
+                ii = ct_EmitQueryNs::inst_index(self->ctx->host->env.sym, f->type);
                 if (ii < 0 || !ins || ii >= ninst) continue;
                 if (self->header_elem_cycle(si, ii, 0)) {
                     const char *iname = self->header_inst_display(ii);
@@ -1322,7 +1322,7 @@ impl ShellCellOps for ShellWriter {
         if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
             || strncmp(base, "Option_", 7) == 0
             || strncmp(base, "Result_", 7) == 0
-            || inst_is_builtin_Box(self->ctx->host->env.sym, base)) {
+            || ct_EmitQueryNs::is_builtin_Box(self->ctx->host->env.sym, base)) {
             fprintf(self->ctx->host->env.out, "    *(%s) = %s_retain(%s);\n", dst, ct_EmitName::export_name(base), src);
             return 0;
         }
@@ -1389,7 +1389,7 @@ impl ShellCellOps for ShellWriter {
         if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
             || strncmp(base, "Option_", 7) == 0
             || strncmp(base, "Result_", 7) == 0
-            || inst_is_builtin_Box(self->ctx->host->env.sym, base)) {
+            || ct_EmitQueryNs::is_builtin_Box(self->ctx->host->env.sym, base)) {
             fprintf(self->ctx->host->env.out, "    %s_release(%s);\n", ct_EmitName::export_name(base), expr);
             return 0;
         }
@@ -1465,7 +1465,7 @@ impl ShellCellOps for ShellWriter {
             || strncmp(base, "Option_", 7) == 0
             || strncmp(base, "Result_", 7) == 0)
             return 1;
-        if (inst_is_builtin_Box(self->ctx->host->env.sym, base)) return 1;
+        if (ct_EmitQueryNs::is_builtin_Box(self->ctx->host->env.sym, base)) return 1;
         si = w11_adt_468->find_struct(base);
         if (si < 0) return 0;
         if (w11_adt_468->struct_at(si)->is_inst) {
@@ -1505,7 +1505,7 @@ impl ShellCellOps for ShellWriter {
         if (ai >= 0) return semantics::ct_OwnRec::adt_owns(own_host(), ai, depth);
         base = ctype;
         if (strncmp(base, "struct ", 7) == 0) base += 7;
-        if (inst_is_builtin_Box(self->ctx->host->env.sym, base)) return 1;
+        if (ct_EmitQueryNs::is_builtin_Box(self->ctx->host->env.sym, base)) return 1;
         si = w11_adt_472->find_struct(base);
         if (si < 0) return 0;
         for (fi = 0; fi < w11_adt_472->struct_at(si)->nfields; fi++) {
@@ -1532,7 +1532,7 @@ impl ShellCellOps for ShellWriter {
         if (w11_adt_477->adt_from_type(elem) >= 0) return 0;
         base = elem;
         if (strncmp(base, "struct ", 7) == 0) base += 7;
-        if (inst_is_builtin_Box(self->ctx->host->env.sym, base)) return 0;
+        if (ct_EmitQueryNs::is_builtin_Box(self->ctx->host->env.sym, base)) return 0;
         return self->elem_type_owns(elem, 0);
     }
 
@@ -2213,9 +2213,9 @@ impl ShellGlueOps for ShellWriter {
                lets the concrete `Map<String,V>` key block own the name no matter
                which side of the generic block it is declared on. */
             if (k < ki) {
-                if (emit_impl_score(im, k) < emit_impl_score(im, ki)) continue;
+                if (ct_EmitQueryNs::impl_score(im, k) < ct_EmitQueryNs::impl_score(im, ki)) continue;
             } else {
-                if (emit_impl_score(im, k) <= emit_impl_score(im, ki)) continue;
+                if (ct_EmitQueryNs::impl_score(im, k) <= ct_EmitQueryNs::impl_score(im, ki)) continue;
             }
             for (m = (*self->ctx->host->env.arena->node(im[k].node)).a; m >= 0; m = (*self->ctx->host->env.arena->node(m)).next)
                 if (strcmp((*self->ctx->host->env.arena->node(m)).text2, fname) == 0) return 1;
