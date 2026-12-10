@@ -2,7 +2,7 @@
  * TEST-25: white-box unit tests for the Emitter slice functions.
  *
  * `em_expr_num` is one of the PH-88 per-kind emitter slices;
- * `emit_map_clean_type_text` and `emit_map_recipe_callee_text`
+ * `ct_EmitMapTextNs::clean_type_text` and `ct_EmitMapTextNs::recipe_callee_text`
  * are the pool-text helpers the static-map path uses (SH-94 S1 moved them to
  * EmitterMapText; S1a-0 C2p-8 removed their fixed 160-byte output rows);
  * REF-3 O6 moved `em_expr_num` behind the `ct_EmitExprKind` writer object, so
@@ -95,14 +95,14 @@ int main(void)
 
     /* ---- map_clean_type: drop the array dimensions and trailing blanks ---- */
     /* S1a-0 C2p-8: the helper answers a pool text instead of filling a row. */
-    eq_str("map_clean_type array", ct_emit_map_clean_type_text("char a[32]"), "char a");
-    eq_str("map_clean_type trailing blanks", ct_emit_map_clean_type_text("int  [3]"), "int");
-    eq_str("map_clean_type plain", ct_emit_map_clean_type_text("struct Point"), "struct Point");
+    eq_str("map_clean_type array", ct_emit_ct_EmitMapTextNs_clean_type_text("char a[32]"), "char a");
+    eq_str("map_clean_type trailing blanks", ct_emit_ct_EmitMapTextNs_clean_type_text("int  [3]"), "int");
+    eq_str("map_clean_type plain", ct_emit_ct_EmitMapTextNs_clean_type_text("struct Point"), "struct Point");
 
     /* ---- map_recipe_callee: the leading identifier of a recipe ---- */
-    eq_str("map_recipe_callee leading space", ct_emit_map_recipe_callee_text("  atoi(s)"), "atoi");
-    eq_str("map_recipe_callee underscores", ct_emit_map_recipe_callee_text("snprintf(dst, n)"), "snprintf");
-    eq_str("map_recipe_callee non-identifier", ct_emit_map_recipe_callee_text("(nan)"), "");
+    eq_str("map_recipe_callee leading space", ct_emit_ct_EmitMapTextNs_recipe_callee_text("  atoi(s)"), "atoi");
+    eq_str("map_recipe_callee underscores", ct_emit_ct_EmitMapTextNs_recipe_callee_text("snprintf(dst, n)"), "snprintf");
+    eq_str("map_recipe_callee non-identifier", ct_emit_ct_EmitMapTextNs_recipe_callee_text("(nan)"), "");
 
     fclose(em.env.out);
     printf("unit-emitter: %d checks, %d failed\n", g_checks, g_failed);
