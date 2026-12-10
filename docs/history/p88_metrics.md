@@ -6,9 +6,9 @@
 > 探针：`p88_emit`（切片清单 + 变异自测 + 66 语料逐字节）、`p88_fixpoint`（2/3 轮）、
 > `p88_metrics`（本文数字复算）。原始输出见 [test/probes/p88_evidence.txt](../../test/probes/p88_evidence.txt)。
 
-<!-- p88-metrics: emitter_before=8876 emitter_after=1741 total_slices=76 expr_slices=34
+<!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=174902 io_cap=4096
+     emitted_before=49115 emitted_after=177718 io_cap=4096
      (v1-PH-7 S1–S3 后复测：发射 C 166704 -> 166913（+209：LANG-61 的
       指针型接收者判定 `hoist_chain_pointer_receiver` / `hoist_order_unstable` /
       `cond_receiver_check`、左到右副作用屏障与 LIR 条件回落；切片清单仍为
@@ -19,6 +19,11 @@
      (REF-3c O7.4 后复测：发射 C 173121 -> 174902（+1781：TModule/LModule 的
       companion/静态方法名与内联的模板参数行、TGraph/Verifier 的方法面；
       切片清单仍为 76，seed 两轮逐字节不变）
+     (REF-3c O7.5 后复测：发射 C 174902 -> 177718（+2816：LirPrint 的
+      `LirPrinter` + 五个 trait 子对象、Emitter/EntryWriter/EmitBoundary
+      的 8 个伴生宿主与 6 个小单元的静态 namespace；Emitter.h.ct 1741 ->
+      1838（+97：三个 companion 的声明与 impl 块前置）；切片清单仍为 76，
+      seed 两轮逐字节不变）
      (THREAD-1 T3 后复测：发射 C 166616 -> 166704（+88：默认 LIR 打印的
       cast-postfix 基座括号 helper、EmitWriters 的同形回退 helper 与
       Parser 的形参 `own` 检查；切片清单仍为 76，seed 两轮不变）

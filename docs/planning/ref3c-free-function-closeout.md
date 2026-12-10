@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3c`（REF-3 的 unit 级收口；无 phase 号、不 bump、不打 tag） |
-| 状态 | **计划（2026-12-10）；O7.0 裁定已签（[D-067](../decisions/D-067.md)）；工具/口径/壳登记已落地（[O7.0 落地记录](ref3c-o70-landing.md)）；O7.1 已交付（2026-12-10）：`method_count` 读固有 impl、178 条 → 0、1,425 → 1,247（[O7.1 落地记录](ref3c-o71-landing.md)）；O7.2 已交付（2026-12-10）：137 条 → 0、1,247 → 1,110（[O7.2 落地记录](ref3c-o72-landing.md)）；O7.3 已交付（2026-12-10）：236 条 → 0、1,110 → 874（[O7.3 落地记录](ref3c-o73-landing.md)）；O7.4 已交付（2026-12-10）：116 条 → 0、874 → 758（[O7.4 落地记录](ref3c-o74-landing.md)）；B5 已改判方法化，LANG-61 已于 2026-12-10 收口（v1.7.0），O7.6 规则前置满足、可开窗** |
+| 状态 | **计划（2026-12-10）；O7.0 裁定已签（[D-067](../decisions/D-067.md)）；工具/口径/壳登记已落地（[O7.0 落地记录](ref3c-o70-landing.md)）；O7.1 已交付（2026-12-10）：`method_count` 读固有 impl、178 条 → 0、1,425 → 1,247（[O7.1 落地记录](ref3c-o71-landing.md)）；O7.2 已交付（2026-12-10）：137 条 → 0、1,247 → 1,110（[O7.2 落地记录](ref3c-o72-landing.md)）；O7.3 已交付（2026-12-10）：236 条 → 0、1,110 → 874（[O7.3 落地记录](ref3c-o73-landing.md)）；O7.4 已交付（2026-12-10）：116 条 → 0、874 → 758（[O7.4 落地记录](ref3c-o74-landing.md)）；O7.5 已交付（2026-12-10）：150 条 → 0、758 → 608（[O7.5 落地记录](ref3c-o75-landing.md)）；B5 已改判方法化，LANG-61 已于 2026-12-10 收口（v1.7.0），O7.6 规则前置满足、可开窗** |
 | 性质 | selfhost 结构重构；不改语言特性、C ABI、诊断、用户可见行为 |
 | 基线 | `v1.6.0` 线；审计时 HEAD `64873bb76`（`v1.6.0-6-g64873bb76`）；`ct-free-baseline.tsv` 头 `# baseline: d31b11ef9` |
 | 依据 | [REF-3](ref3-oo-unitization.md) · [REF-3b](ref3b-type-level-oo.md) · [类型级审计](../reviews/2026-12-09-selfhost-type-oo-audit.md) · [开工前阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [SH-152](../../issues/selfhost/sh152-type-level-oo-gate.md) |
@@ -102,7 +102,7 @@ type_level_check: OK (79 behaviour type(s), 0 pinned type(s), 0 new free instanc
 | O7.2 | **已交付（2026-12-10）** | 104 + 33 → 0；`ct_OwnPlanner` 宿主对象（持 `ct_OwnHost *` 与状态）+ `ct_TypeInfer` 子对象（持 `TypeCheck *`）；递归各进一个 trait impl；[落地记录](ref3c-o72-landing.md) |
 | O7.3 | **已交付（2026-12-10）** | 236 条 → 0；`LowerSession` 收 153 条 session-first 方法 + 6 条表构造静态，4 个递归簇各进一个 trait impl，10 个 `ct_` companion；`pure` 38 → 37（本批 1 条）；[落地记录](ref3c-o73-landing.md) |
 | O7.4 | **已交付（2026-12-10）** | 116 条 → 0；`TModule`/`LModule` 保持 `row`，`get`/`plan`/`reset` + 11 个 companion；`TGraph`/`Verifier` 薄方法面，`TBuilder` 5 条落 `ct_TirEntry`；[落地记录](ref3c-o74-landing.md) |
-| O7.5 | **裁定已签（D-067），待 O7.0 落地** | B4 子对象落点已定（`ct_EmitBind`/`ct_EntryText`/`ct_EntryMap`）；B7 fixture 同 commit |
+| O7.5 | **已交付（2026-12-10）** | 150 条 → 0；`ct_LirPrinter` + 5 个 `<=12` 子对象，`ct_EmitBind`/`Cfg`/`Run`、`ct_EntryText`/`Map`、3 个 `ct_EmitBoundary*`；`pure` 37 → 26、`entry` 7 → 5；[落地记录](ref3c-o75-landing.md) |
 | O7.6 | **可开窗（规则前置已满足）** | B5 已裁为方法化（所有者 2026-12-10）：`Symbols` 改 10 个公开方法，1,058 处链式调用不改；规则前置 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) 已于 2026-12-10 收口（v1.7.0，E7-6 满足） |
 | O7.7 | **裁定已签（D-067），待 O7.0 落地** | B1 计数基线 + B7 fixture 同 commit |
 | O7.8 | **带条件** | 单元多为 `row`；同 commit 更新 `check_check_entry` |
@@ -195,7 +195,7 @@ O7.0 的出口（二值）：上表 9 项全部有结论；未裁定的项必须
 | 2 | `lir/LowerTypes.h.ct` | 50 | 34 条 `LowerSession *`，15 条无首参，1 条 `ct_texpr *` | 34 条归同模块 `impl LowerSession`；15 条类型拼写/范围 helper 进 `LowerTypes` 静态 namespace；1 条 row helper 归 `ct_texpr` 方法或 namespace |
 | 3 | `grammar/ParseSupport.h.ct` | 49 | 48 条无首参，1 条 `FILE *`；已有 84 个方法 | `ps_*` 全局访问器并入 `ParseSupport` 字段/方法；与 semantics 侧重复的 `ps_mem_*` 入口收敛到 `ct_PsSem`/`ParseEntry`；`FILE *` hook 标 `callback` |
 | 4 | `semantics/ParseEntry.h.ct` | 48 | 48 条无首参；`parse_entry_*` 全局单例 | 提升为 `ParseEntry` session 对象（状态 + 方法）；若只做转发，收进 `ParseEntryNs` 静态 namespace；禁止用 `pure` 继续全局化 |
-| 5 | `emit/LirPrint.h.ct` | 47 | 37 条 `LowerSession *`，9 条无首参，1 条 `FILE *` | 新建 `LirPrinter` 对象持 `LowerSession *`，打印 helper 归其方法；`FILE *` sink hook 标 `callback`；不要跨模块给 `LowerSession` 加方法（emit 与 lir 不同模块） |
+| 5 | `emit/LirPrint.h.ct` | 47 | 37 条 `LowerSession *`，9 条无首参，1 条 `FILE *` | 新建 `ct_LirPrinter` 对象持 `LowerSession *`，打印 helper 归其方法；`FILE *` sink hook 标 `callback`；不要跨模块给 `LowerSession` 加方法（emit 与 lir 不同模块） |
 | 6 | `tir/TModule.h.ct` | 47 | 42 条 `TModule *`，5 条无首参 | 默认不升 kind（§2.4 B3）：读写/查询归 companion 对象/静态 namespace；构造/单例入口作 `TModule::new` / `TModule::get`；若裁定升 `session`，先拆方法到 ≤12 |
 | 7 | `lir/LowerExpr.h.ct` | 45 | 40 条 `LowerSession *`，4 条 `ct_cond_text *`，1 条无首参 | 40 条在本单元 `impl LowerSession`（同模块卫星 impl）；条件文本 helper 归 `ct_cond_text` 方法或静态 namespace；1 条静态入口归 `LowerExpr` |
 | 8 | `grammar/ParseUnit.h.ct` | 41 | 36 条无首参，4 条 `Program *`，1 条 `Pos` | 同 `ParseEntry`：提升 `ParseUnit` 状态对象；`Program *` helper 进静态 namespace（`Program` 在 program 模块，跨模块不加方法） |
@@ -414,7 +414,7 @@ O7.0 的出口（二值）：上表 9 项全部有结论；未裁定的项必须
 - **O7.2 所有权与类型推断**：`OwnershipPlanner` 归 `ct_OwnPlanner` 宿主对象，`ct_OwnHost` 只保留 14 个函数指针回调；`TypeInfer` 建 `ct_TypeInfer` 子对象，不把 33 个方法硬塞进 `row` `TypeCheck`。
 - **O7.3 LIR 降级**：所有 `LowerSession *` 首参函数归同模块 `impl LowerSession`（卫星 impl 允许）；`*_new` 作静态工厂；递归 helper 改显式栈，保持 DFS 顺序。
 - **O7.4 模块与 TIR**：`LModule`/`TModule` **默认不升 kind**——用 companion 对象（`LModulePlan` 已有 21 方法）与静态 namespace 承载实例访问器；若 ARCH 裁定升级，则同批改 `types.tsv`、该类型 0 自由实例/0 工厂、先拆字段（`LModule` 49 字段）与方法（>12），A2 按实测记录 81。`TGraph`/`Verifier`/`TBuilder` 只做薄方法化。
-- **O7.5 发射与发射边界**：`LirPrinter` 对象持 `LowerSession *`；`Emitter` 的 bind/config 落 `ct_EmitBind` 子对象（不占 `Emitter` 方法面）；`EmitBoundary` 方法化与 27 个 `emit_boundary_*` fixture 同 commit；`oh_*` 与 C ABI 入口保留 `callback`/`ffi`。
+- **O7.5 发射与发射边界**：`ct_LirPrinter` 对象持 `LowerSession *`；`Emitter` 的 bind/config 落 `ct_EmitBind` 子对象（不占 `Emitter` 方法面）；`EmitBoundary` 方法化与 27 个 `emit_boundary_*` fixture 同 commit；`oh_*` 与 C ABI 入口保留 `callback`/`ffi`。
 - **O7.6 诊断、符号与源位置**（**冻结，依赖 LANG-61**）：`Symbols` 按 B5 方法化——9 条 `sym_*` 成实例方法（`s->scope()` 等）、`symbols_new` 删除改 `Symbols::new()`、14 条表行 helper 内联、6 条 static helper 收进私有 `ct_SymRows`，`Symbols` 公开方法 10（≤cap 10）；同批删除 `type-level-exceptions.tsv` 的 10 条 facade 例外，**不新增 `ct-free: facade`**；**1,058 处链式调用源码不改**（由 LANG-61 放宽指针型临时接收者）。`Diag` 的 `Pos` 入口进 `ct_DiagBanner` 子对象；source helper 进静态 namespace。
 - **O7.7 grammar 其余**：沿用 O5/T3 的 `Expr`/`Stmt`/`Parser` 对象边界；不为单实现、无多态调用的 trait 硬造方法。
 - **O7.8 semantics 其余与 program**：检查/构建 API 的全局入口归 `ct_BuildChecks`/`BuildApi` 对象或静态方法；跨模块 `Program *` helper 进 namespace。
@@ -553,7 +553,7 @@ REF-3c 默认沿用 REF-3/REF-3b 的维护工作流：
 | O7.2 | 2027-01-06 ～ 01-15 | 6–8 | O7.1 收口 + 门禁绿 | 所有权/类型推断归零 |
 | O7.3 | 2027-01-18 ～ 01-29 | 8–10 | O7.2 收口 + 门禁绿 | 8 个 LIR unit 归零；递归改显式栈 |
 | O7.4 | 2027-02-01 ～ 02-09 | 5–7 | O7.3 收口 + 门禁绿 | 模块/TIR 5 个 unit 归零 |
-| O7.5 | 2027-02-10 ～ 02-23 | 6–8 | O7.4 收口 + 门禁绿 | 发射 10 个 unit 归零；`LirPrinter` 对象 |
+| O7.5 | 2027-02-10 ～ 02-23 | 6–8 | O7.4 收口 + 门禁绿 | 发射 10 个 unit 归零；`ct_LirPrinter` 对象 |
 | O7.6 | 2027-02-24 ～ 03-04 | 5–7 | O7.5 收口 + 门禁绿 **且 LANG-61 的 E7-6 满足** | 诊断/符号/源 10 个 unit 归零；`Symbols` 方法化（9 方法 + 14 inline + 6 private，删 10 条 facade 例外，1,058 处调用点不改） |
 | O7.7 | 2027-03-05 ～ 03-18 | 8–10 | O7.6 收口 + 门禁绿 | grammar 其余 27 个 unit 归零；`Stmt` 上限问题先裁定 |
 | O7.8 | 2027-03-19 ～ 03-26 | 4–6 | O7.7 收口 + 门禁绿 | semantics 其余/program 9 个 unit 归零 |

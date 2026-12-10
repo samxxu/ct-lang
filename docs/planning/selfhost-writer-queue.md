@@ -28,7 +28,7 @@
 | REF-3c.2 | **已交付 2026-12-10**（提前；原 provisional 2027-01-06 ～ 01-15） | REF-3c O7.2 所有权与类型推断 | 写 selfhost | 137 条 → 0（1,247 → 1,110）；`ct_OwnPlanner` 宿主 + 11 companion、`ct_TypeInfer` 子对象 + 5 companion；[落地记录](ref3c-o72-landing.md) |
 | REF-3c.3 | **已交付 2026-12-10**（提前；原 provisional 2027-01-18 ～ 01-29） | REF-3c O7.3 LIR 降级 | 写 selfhost | 236 条 → 0（1,110 → 874）；`LowerSession` 收 153 方法 + 6 静态，4 个递归 trait，10 个 `ct_` companion；[落地记录](ref3c-o73-landing.md) |
 | REF-3c.4 | **已交付 2026-12-10**（提前；原 provisional 2027-02-01 ～ 02-09） | REF-3c O7.4 模块与 TIR | 写 selfhost | 116 条 → 0（874 → 758）；`LModule`/`TModule` 保持 row，`TGraph`/`Verifier` 薄方法面，`ct_TirEntry`；[落地记录](ref3c-o74-landing.md) |
-| REF-3c.5 | 2027-02-10 ～ 02-23（provisional） | REF-3c O7.5 发射与发射边界 | 写 selfhost | 150 条；`ct_EmitBind`/`ct_EntryText`/`ct_EntryMap` |
+| REF-3c.5 | **已交付 2026-12-10**（提前；原 provisional 2027-02-10 ～ 02-23） | REF-3c O7.5 发射与发射边界 | 写 selfhost | 150 条 → 0（758 → 608）；`ct_LirPrinter` + 5 子对象，`ct_EmitBind`/`Cfg`/`Run`、`ct_EntryText`/`Map`、3 个 `ct_EmitBoundary*`；[落地记录](ref3c-o75-landing.md) |
 | REF-3c.6 | 2027-02-24 ～ 03-04（provisional；依赖 LANG-61 E7-6） | REF-3c O7.6 诊断、符号与源位置 | 写 selfhost | 134 条；`Symbols` 方法化（9 方法 + 14 inline + 6 private `ct_SymRows`、删 10 条 facade 例外、1,058 处调用点不改）；前置 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) |
 | REF-3c.7 | 2027-03-05 ～ 03-18（provisional） | REF-3c O7.7 grammar 其余 | 写 selfhost | 197 条；`Stmt` 既有红入基线 |
 | REF-3c.8 | 2027-03-19 ～ 03-26（provisional） | REF-3c O7.8 semantics 其余与 program | 写 selfhost | 87 条；`check_check_entry` 同 commit |
