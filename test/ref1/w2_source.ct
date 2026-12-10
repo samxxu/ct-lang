@@ -32,26 +32,26 @@ static int one(void)
     source::ct_LineIndexNs::pos(&ib, 4, &q);
     if (!source::ct_PosNs::eq(q, source::ct_PosNs::new(3, 1))) bad++;
 
-    fa = source::source_file_new("a.ct", a, 6);
-    fb = source::source_file_new("b.ct", b, 5);
+    fa = source::ct_SourceFileNs::new("a.ct", a, 6);
+    fb = source::ct_SourceFileNs::new("b.ct", b, 5);
     if (!fa || !fb) return 1;
     if (fa->path[0] != 'a' || fb->path[0] != 'b') bad++;
-    source::source_file_pos(fa, 4, &p);
+    source::ct_SourceFileNs::pos(fa, 4, &p);
     if (!source::ct_PosNs::eq(p, source::ct_PosNs::new(2, 2))) bad++;
-    source::source_file_span(fa, 1, 5, &s);
+    source::ct_SourceFileNs::span(fa, 1, 5, &s);
     if (!source::ct_SpanNs::eq(s,
             source::ct_SpanNs::new(source::ct_PosNs::new(1, 2),
                                     source::ct_PosNs::new(2, 3)))) bad++;
     if (source::ct_SpanNs::cols(
             source::ct_SpanNs::new(source::ct_PosNs::new(1, 2),
                                     source::ct_PosNs::new(1, 5))) != 3) bad++;
-    sl = source::source_file_slice(fa, 3, 5, &n);
+    sl = source::ct_SourceFileNs::slice(fa, 3, 5, &n);
     if (n != 2 || sl[0] != 'c' || sl[1] != 'd') bad++;
-    sl = source::source_file_slice(fb, 2, 3, &n);
+    sl = source::ct_SourceFileNs::slice(fb, 2, 3, &n);
     if (n != 1 || sl[0] != 'y') bad++;
 
-    source::source_file_free(fa);
-    source::source_file_free(fb);
+    source::ct_SourceFileNs::release(fa);
+    source::ct_SourceFileNs::release(fb);
     source::ct_LineIndexNs::dispose(&ia);
     source::ct_LineIndexNs::dispose(&ib);
     return bad;
@@ -75,18 +75,18 @@ static int two(void)
     source::ct_LineIndexNs::pos(&ic, 5, &p);
     if (!source::ct_PosNs::eq(p, source::ct_PosNs::new(2, 3))) bad++;
     if (source::ct_LineIndexNs::offset(&ic, 2, 3) != 5) bad++;
-    fc = source::source_file_new("c.ct", c, 5);
+    fc = source::ct_SourceFileNs::new("c.ct", c, 5);
     if (!fc) return 1;
-    source::source_file_pos(fc, 5, &p);
+    source::ct_SourceFileNs::pos(fc, 5, &p);
     if (!source::ct_PosNs::eq(p, source::ct_PosNs::new(2, 3))) bad++;
-    source::source_file_span(fc, 0, 5, &s);
+    source::ct_SourceFileNs::span(fc, 0, 5, &s);
     if (!source::ct_SpanNs::eq(s,
             source::ct_SpanNs::new(source::ct_PosNs::new(1, 1),
                                     source::ct_PosNs::new(2, 3)))) bad++;
     /* An offset past the end clamps to the same one-past position. */
     source::ct_LineIndexNs::pos(&ic, 99, &p);
     if (!source::ct_PosNs::eq(p, source::ct_PosNs::new(2, 3))) bad++;
-    source::source_file_free(fc);
+    source::ct_SourceFileNs::release(fc);
     source::ct_LineIndexNs::dispose(&ic);
     return bad;
 }
