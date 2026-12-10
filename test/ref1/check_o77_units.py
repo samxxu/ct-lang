@@ -34,7 +34,7 @@ import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
 # Units already converted, one per red/green pair.
-LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText", "ExprPure", "Mem2Writes"]
+LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText", "ExprPure", "Mem2Writes", "TypeChk"]
 
 UNIT_PATH = {
     "StmtControl": "grammar/StmtControl.h.ct",
@@ -69,6 +69,20 @@ UNIT_PATH = {
 # unit -> {old free function: (new method, owner, static) | None}
 # None means the helper is inlined away and must not survive as a function.
 UNITS = {
+    "TypeChk": {
+        "chk_bind": ("chk_bind", "ct_TypeChkNs", True),
+        "chk_pos_set": ("chk_pos_set", "ct_TypeChkNs", True),
+        "chk_set_arg": ("chk_set_arg", "ct_TypeChkNs", True),
+        "chk_pos_line": ("chk_pos_line", "ct_TypeChkNs", True),
+        "chk_pos_col": ("chk_pos_col", "ct_TypeChkNs", True),
+        "chk_pos_arg": ("chk_pos_arg", "ct_TypeChkNs", True),
+        "chk_type": ("chk_type", "ct_TypeChkNs", True),
+        "chk_type_text": ("chk_type_text", "ct_TypeChkNs", True),
+        "chk_assignable": ("chk_assignable", "ct_TypeChkNs", True),
+        "chk_mcall_args": ("chk_mcall_args", "ct_TypeChkNs", True),
+        "chk_callptr_args": ("chk_callptr_args", "ct_TypeChkNs", True),
+        "chk_brace_init": ("chk_brace_init", "ct_TypeChkNs", True),
+    },
     "Mem2Writes": {
         "mem2_add_arg": ("mem2_add_arg", "ct_Mem2WritesNs", True),
         "mem2_add_call": ("mem2_add_call", "ct_Mem2WritesNs", True),
