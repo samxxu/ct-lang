@@ -528,6 +528,7 @@ struct pkg_PkgRec;
 struct pkg_ct_LockBuffer;
 struct pkg_ct_RecBuffer;
 struct pkg_Pkg;
+struct pkg_ct_IndexModelNs;
 struct pkg_PkgIndex;
 struct pkg_PkgMeta;
 struct pkg_DepList;
@@ -655,11 +656,11 @@ static __attribute__((unused)) int ct_pkg_index_verify(int argc, char * * argv, 
         msgcap = 0;
         if (stat(path, (&st)) != 0)         {
             ct_pkg_pkg_text_setf((&pkg_g_pkg), (&msg), (&msgcap), "cannot read the package index '%s'", path);
-            return ct_pkg_index_io_fail(prog, path, json, "io", msg);
+            return ct_pkg_ct_IndexModelNs_index_io_fail(prog, path, json, "io", msg);
         }
         if ((!S_ISREG(st.st_mode)))         {
             ct_pkg_pkg_text_setf((&pkg_g_pkg), (&msg), (&msgcap), "not a regular file: '%s'", path);
-            return ct_pkg_index_io_fail(prog, path, json, "io", msg);
+            return ct_pkg_ct_IndexModelNs_index_io_fail(prog, path, json, "io", msg);
         }
     }
     f = fopen(path, "r");
@@ -669,7 +670,7 @@ static __attribute__((unused)) int ct_pkg_index_verify(int argc, char * * argv, 
         msg = 0;
         msgcap = 0;
         ct_pkg_pkg_text_setf((&pkg_g_pkg), (&msg), (&msgcap), "cannot read the package index '%s'", path);
-        return ct_pkg_index_io_fail(prog, path, json, "io", msg);
+        return ct_pkg_ct_IndexModelNs_index_io_fail(prog, path, json, "io", msg);
     }
     errs = NULL;
     seen = NULL;
@@ -699,7 +700,7 @@ static __attribute__((unused)) int ct_pkg_index_verify(int argc, char * * argv, 
         rows++;
         st = ct_pkg_index_row_check(tok, ntok, tok[0], (&kind), (&msg), (&msgcap));
         if (st != 0)         {
-            if (ct_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, kind, msg) != 0)             {
+            if (ct_pkg_ct_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, kind, msg) != 0)             {
                 goto oom;
             }
             continue;
@@ -716,7 +717,7 @@ static __attribute__((unused)) int ct_pkg_index_verify(int argc, char * * argv, 
         }
         if (dup)         {
             ct_pkg_pkg_text_setf((&pkg_g_pkg), (&msg), (&msgcap), "index row '%s' appears more than once", key);
-            if (ct_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "duplicate", msg) != 0)             {
+            if (ct_pkg_ct_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, "duplicate", msg) != 0)             {
                 goto oom;
             }
             continue;
@@ -747,9 +748,9 @@ static __attribute__((unused)) int ct_pkg_index_verify(int argc, char * * argv, 
         fclose(f);
         if (json)         {
             printf("{\"index\":");
-            ct_pkg_index_json_str(path);
+            ct_pkg_ct_IndexModelNs_index_json_str(path);
             printf(",\"ok\":false,\"rows\":%d,\"valid\":%d,\"invalid\":%d,""\"errors\":[", rows, valid, (nerr + 1));
-            ct_pkg_index_json_err_list(errs, nerr);
+            ct_pkg_ct_IndexModelNs_index_json_err_list(errs, nerr);
             if (nerr)             {
                 putchar(',');
             }
@@ -765,9 +766,9 @@ static __attribute__((unused)) int ct_pkg_index_verify(int argc, char * * argv, 
     fclose(f);
     if (json)     {
         printf("{\"index\":");
-        ct_pkg_index_json_str(path);
+        ct_pkg_ct_IndexModelNs_index_json_str(path);
         printf(",\"ok\":%s,\"rows\":%d,\"valid\":%d,\"invalid\":%d,\"errors\":[", (nerr ? "false" : "true"), rows, valid, nerr);
-        ct_pkg_index_json_err_list(errs, nerr);
+        ct_pkg_ct_IndexModelNs_index_json_err_list(errs, nerr);
         printf("]}\n");
     }
     else     {
@@ -968,7 +969,7 @@ static __attribute__((unused)) int ct_pir_load_rows(const char * list_path, cons
         }
         seen++;
         if (ntok != 3)         {
-            if (ct_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "package list row needs 3 fields: <dir> <git-url> <tag>") != 0)             {
+            if (ct_pkg_ct_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "package list row needs 3 fields: <dir> <git-url> <tag>") != 0)             {
                 goto refresh_oom;
             }
             continue;
@@ -984,7 +985,7 @@ static __attribute__((unused)) int ct_pir_load_rows(const char * list_path, cons
                 ncap = CAP_LIMIT;
             }
             if (nrows >= CAP_LIMIT)             {
-                if (ct_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "package list has more than 65536 rows") != 0)                 {
+                if (ct_pkg_ct_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "package list has more than 65536 rows") != 0)                 {
                     goto refresh_oom;
                 }
                 break;
@@ -1006,20 +1007,20 @@ static __attribute__((unused)) int ct_pir_load_rows(const char * list_path, cons
             r->dir = ct_pkg_pkg_pathf((&pkg_g_pkg), "%s/%s", list_dir, tok[0]);
         }
         if ((!r->dir))         {
-            if (ct_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "out of memory or package path over 65536 bytes") != 0)             {
+            if (ct_pkg_ct_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "out of memory or package path over 65536 bytes") != 0)             {
                 goto refresh_oom;
             }
             continue;
         }
         r->url = ct_pkg_pkgo_text_dup((&pkg_g_pkg), tok[1]);
         if ((!r->url))         {
-            if (ct_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "out of memory or git-url over 65536 bytes") != 0)             {
+            if (ct_pkg_ct_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "out of memory or git-url over 65536 bytes") != 0)             {
                 goto refresh_oom;
             }
             continue;
         }
         if (snprintf(r->tag, sizeof(r->tag), "%s", tok[2]) >= (int)(sizeof(r->tag)))         {
-            if (ct_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "tag is too long") != 0)             {
+            if (ct_pkg_ct_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "tag is too long") != 0)             {
                 goto refresh_oom;
             }
             continue;
@@ -1027,7 +1028,7 @@ static __attribute__((unused)) int ct_pir_load_rows(const char * list_path, cons
         if (ct_pkg_pkgo_read_manifest((&pkg_g_pkg), r->dir, (&r->name), (&r->ver), (&deps)) != 0)         {
             ct_pkg_pkg_deps_free((&deps));
             ct_pkg_pkg_text_setf((&pkg_g_pkg), (&msg), (&msgcap), "cannot read '%s/ct.pkg' or it lacks 'name'/'version'", r->dir);
-            if (ct_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "package", msg) != 0)             {
+            if (ct_pkg_ct_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, "package", msg) != 0)             {
                 goto refresh_oom;
             }
             continue;
@@ -1035,20 +1036,20 @@ static __attribute__((unused)) int ct_pir_load_rows(const char * list_path, cons
         ct_pkg_pkg_deps_free((&deps));
         if (ct_pkg_pkg_read_identity(r->dir, (&r->pub), (&nsroot)) != 0)         {
             ct_pkg_pkg_text_setf((&pkg_g_pkg), (&msg), (&msgcap), "cannot read '%s/ct.pkg'", r->dir);
-            if (ct_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "package", msg) != 0)             {
+            if (ct_pkg_ct_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, "package", msg) != 0)             {
                 goto refresh_oom;
             }
             continue;
         }
         if (ct_pkg_pkg_identity_msg(r->dir, r->pub, r->name, nsroot, (&imsg), (&imsgcap)) != 0)         {
-            if (ct_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "identity", imsg) != 0)             {
+            if (ct_pkg_ct_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, "identity", imsg) != 0)             {
                 goto refresh_oom;
             }
             continue;
         }
         if (ct_pkg_pkgo_dir_digest((&pkg_g_pkg), r->dir, r->dig, sizeof(r->dig)) != 0)         {
             ct_pkg_pkg_text_setf((&pkg_g_pkg), (&msg), (&msgcap), "cannot compute the tree digest of '%s'", r->dir);
-            if (ct_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "package", msg) != 0)             {
+            if (ct_pkg_ct_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, "package", msg) != 0)             {
                 goto refresh_oom;
             }
             continue;
@@ -1058,7 +1059,7 @@ static __attribute__((unused)) int ct_pir_load_rows(const char * list_path, cons
         }
         ntok = ct_pkg_index_row_parse(rowbuf, tok);
         if (ct_pkg_index_row_check(tok, ntok, tok[0], (&kind), (&msg), (&msgcap)) != 0)         {
-            if (ct_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, kind, msg) != 0)             {
+            if (ct_pkg_ct_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, kind, msg) != 0)             {
                 goto refresh_oom;
             }
             continue;
@@ -1076,7 +1077,7 @@ static __attribute__((unused)) int ct_pir_load_rows(const char * list_path, cons
         }
         if (nrow)         {
             ct_pkg_pkg_text_setf((&pkg_g_pkg), (&msg), (&msgcap), "index row '%s' appears more than once", key);
-            if (ct_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "duplicate", msg) != 0)             {
+            if (ct_pkg_ct_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, "duplicate", msg) != 0)             {
                 goto refresh_oom;
             }
             continue;

@@ -522,6 +522,7 @@ struct pkg_PkgRec;
 struct pkg_ct_LockBuffer;
 struct pkg_ct_RecBuffer;
 struct pkg_Pkg;
+struct pkg_ct_IndexModelNs;
 struct pkg_PkgIndex;
 struct pkg_PkgMeta;
 struct pkg_DepList;

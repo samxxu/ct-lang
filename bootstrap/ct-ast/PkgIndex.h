@@ -519,6 +519,7 @@ struct pkg_PkgRec;
 struct pkg_ct_LockBuffer;
 struct pkg_ct_RecBuffer;
 struct pkg_Pkg;
+struct pkg_ct_IndexModelNs;
 struct pkg_PkgIndex;
 struct pkg_PkgMeta;
 struct pkg_DepList;
@@ -537,14 +538,16 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct pkg_ct_IndexModelNs {
+};
 struct pkg_PkgIndex {
     int unused;
 };
-int ct_pkg_index_err_add(char * *, int *, int *, int, const char *, const char *);
-void ct_pkg_index_json_str(const char *);
-void ct_pkg_index_json_err_list(const char *, int);
-int ct_pkg_index_io_fail(const char *, const char *, int, const char *, const char *);
-int ct_pkg_index_name_ok(const char *);
-int ct_pkg_index_version_ok(const char *);
+int ct_pkg_ct_IndexModelNs_index_err_add(char * * errs, int * nerr, int * cerr, int line, const char * kind, const char * msg);
+void ct_pkg_ct_IndexModelNs_index_json_str(const char * s);
+void ct_pkg_ct_IndexModelNs_index_json_err_list(const char * errs, int nerr);
+int ct_pkg_ct_IndexModelNs_index_io_fail(const char * prog, const char * path, int json, const char * kind, const char * msg);
+int ct_pkg_ct_IndexModelNs_index_name_ok(const char * s);
+int ct_pkg_ct_IndexModelNs_index_version_ok(const char * s);
 
 #endif

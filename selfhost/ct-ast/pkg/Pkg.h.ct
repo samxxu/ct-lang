@@ -284,11 +284,11 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
         msgcap = 0;
         if (stat(path, &st) != 0) {
             pkg_text_setf(&g_pkg, &msg, &msgcap, "cannot read the package index '%s'", path);
-            return index_io_fail(prog, path, json, "io", msg);
+            return ct_IndexModelNs::index_io_fail(prog, path, json, "io", msg);
         }
         if (!S_ISREG(st.st_mode)) {
             pkg_text_setf(&g_pkg, &msg, &msgcap, "not a regular file: '%s'", path);
-            return index_io_fail(prog, path, json, "io", msg);
+            return ct_IndexModelNs::index_io_fail(prog, path, json, "io", msg);
         }
     }
     f = fopen(path, "r");
@@ -298,7 +298,7 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
         msg = 0;
         msgcap = 0;
         pkg_text_setf(&g_pkg, &msg, &msgcap, "cannot read the package index '%s'", path);
-        return index_io_fail(prog, path, json, "io", msg);
+        return ct_IndexModelNs::index_io_fail(prog, path, json, "io", msg);
     }
     errs = NULL;
     seen = NULL;
@@ -325,7 +325,7 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
         rows++;
         st = index_row_check(tok, ntok, tok[0], &kind, &msg, &msgcap);
         if (st != 0) {
-            if (index_err_add(&errs, &nerr, &cerr, lineno, kind, msg) != 0) goto oom;
+            if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, kind, msg) != 0) goto oom;
             continue;
         }
         if (pkg_text_setf(&g_pkg, &key, &keycap, "%s/%s %s",
@@ -340,7 +340,7 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
         if (dup) {
             pkg_text_setf(&g_pkg, &msg, &msgcap,
                           "index row '%s' appears more than once", key);
-            if (index_err_add(&errs, &nerr, &cerr, lineno, "duplicate", msg) != 0) goto oom;
+            if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "duplicate", msg) != 0) goto oom;
             continue;
         }
         if (nseen >= cseen) {
@@ -365,10 +365,10 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
         fclose(f);
         if (json) {
             printf("{\"index\":");
-            index_json_str(path);
+            ct_IndexModelNs::index_json_str(path);
             printf(",\"ok\":false,\"rows\":%d,\"valid\":%d,\"invalid\":%d,"
                    "\"errors\":[", rows, valid, nerr + 1);
-            index_json_err_list(errs, nerr);
+            ct_IndexModelNs::index_json_err_list(errs, nerr);
             if (nerr) putchar(',');
             printf("{\"line\":0,\"kind\":\"io\","
                    "\"message\":\"error reading the package index\"}]}\n");
@@ -382,10 +382,10 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
     fclose(f);
     if (json) {
         printf("{\"index\":");
-        index_json_str(path);
+        ct_IndexModelNs::index_json_str(path);
         printf(",\"ok\":%s,\"rows\":%d,\"valid\":%d,\"invalid\":%d,\"errors\":[",
                nerr ? "false" : "true", rows, valid, nerr);
-        index_json_err_list(errs, nerr);
+        ct_IndexModelNs::index_json_err_list(errs, nerr);
         printf("]}\n");
     } else {
         if (!quiet) printf("index: %s\n", path);
@@ -581,7 +581,7 @@ static int pir_load_rows(const char *list_path, const char *prog,
         if (ntok == 0) continue;
         seen++;
         if (ntok != 3) {
-            if (index_err_add(&errs, &nerr, &cerr, lineno, "list",
+            if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "list",
                               "package list row needs 3 fields: <dir> <git-url> <tag>") != 0)
                 goto refresh_oom;
             continue;
@@ -595,7 +595,7 @@ static int pir_load_rows(const char *list_path, const char *prog,
             while (ncap <= nrows && ncap < CAP_LIMIT) ncap *= 2;
             if (ncap > CAP_LIMIT) ncap = CAP_LIMIT;
             if (nrows >= CAP_LIMIT) {
-                if (index_err_add(&errs, &nerr, &cerr, lineno, "list",
+                if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "list",
                                   "package list has more than 65536 rows") != 0)
                     goto refresh_oom;
                 break;
@@ -617,7 +617,7 @@ static int pir_load_rows(const char *list_path, const char *prog,
             r->dir = pkg_pathf(&g_pkg, "%s/%s", list_dir, tok[0]);
         }
         if (!r->dir) {
-            if (index_err_add(&errs, &nerr, &cerr, lineno, "list",
+            if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "list",
                               "out of memory or package path over 65536 bytes") != 0)
                 goto refresh_oom;
             continue;
@@ -626,13 +626,13 @@ static int pir_load_rows(const char *list_path, const char *prog,
            keeps a fixed field (it is a version label, not a path). */
         r->url = pkgo_text_dup(&g_pkg, tok[1]);
         if (!r->url) {
-            if (index_err_add(&errs, &nerr, &cerr, lineno, "list",
+            if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "list",
                               "out of memory or git-url over 65536 bytes") != 0)
                 goto refresh_oom;
             continue;
         }
         if (snprintf(r->tag, sizeof r->tag, "%s", tok[2]) >= (int)sizeof r->tag) {
-            if (index_err_add(&errs, &nerr, &cerr, lineno, "list",
+            if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "list",
                               "tag is too long") != 0)
                 goto refresh_oom;
             continue;
@@ -641,27 +641,27 @@ static int pir_load_rows(const char *list_path, const char *prog,
             pkg_deps_free(&deps);
             pkg_text_setf(&g_pkg, &msg, &msgcap,
                           "cannot read '%s/ct.pkg' or it lacks 'name'/'version'", r->dir);
-            if (index_err_add(&errs, &nerr, &cerr, lineno, "package", msg) != 0)
+            if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "package", msg) != 0)
                 goto refresh_oom;
             continue;
         }
         pkg_deps_free(&deps);
         if (pkg_read_identity(r->dir, &r->pub, &nsroot) != 0) {
             pkg_text_setf(&g_pkg, &msg, &msgcap, "cannot read '%s/ct.pkg'", r->dir);
-            if (index_err_add(&errs, &nerr, &cerr, lineno, "package", msg) != 0)
+            if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "package", msg) != 0)
                 goto refresh_oom;
             continue;
         }
         if (pkg_identity_msg(r->dir, r->pub, r->name, nsroot,
                              &imsg, &imsgcap) != 0) {
-            if (index_err_add(&errs, &nerr, &cerr, lineno, "identity", imsg) != 0)
+            if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "identity", imsg) != 0)
                 goto refresh_oom;
             continue;
         }
         if (pkgo_dir_digest(&g_pkg, r->dir, r->dig, sizeof r->dig) != 0) {
             pkg_text_setf(&g_pkg, &msg, &msgcap,
                           "cannot compute the tree digest of '%s'", r->dir);
-            if (index_err_add(&errs, &nerr, &cerr, lineno, "package", msg) != 0)
+            if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "package", msg) != 0)
                 goto refresh_oom;
             continue;
         }
@@ -671,7 +671,7 @@ static int pir_load_rows(const char *list_path, const char *prog,
         ntok = index_row_parse(rowbuf, tok);
         if (index_row_check(tok, ntok, tok[0], &kind,
                             &msg, &msgcap) != 0) {
-            if (index_err_add(&errs, &nerr, &cerr, lineno, kind, msg) != 0)
+            if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, kind, msg) != 0)
                 goto refresh_oom;
             continue;
         }
@@ -687,7 +687,7 @@ static int pir_load_rows(const char *list_path, const char *prog,
         if (nrow) {
             pkg_text_setf(&g_pkg, &msg, &msgcap,
                           "index row '%s' appears more than once", key);
-            if (index_err_add(&errs, &nerr, &cerr, lineno, "duplicate", msg) != 0)
+            if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "duplicate", msg) != 0)
                 goto refresh_oom;
             continue;
         }

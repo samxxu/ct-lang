@@ -17,7 +17,6 @@ selfhost/ct-ast/lex/Lexer.h.ct	1
 selfhost/ct-ast/main.ct	3
 selfhost/ct-ast/pkg/Pkg.h.ct	17
 selfhost/ct-ast/pkg/PkgGit.h.ct	8
-selfhost/ct-ast/pkg/PkgIndex.h.ct	6
 selfhost/ct-ast/pkg/PkgLock.h.ct	12
 selfhost/ct-ast/pkg/PkgMeta.h.ct	23
 selfhost/ct-ast/pkg/PkgStore.h.ct	22

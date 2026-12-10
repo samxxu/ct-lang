@@ -400,7 +400,7 @@ int index_row_check(char *tok[8], int ntok, const char *legacy_spec,
         pkg_text_setf(&g_pkg, msg, msgcap, "index row has %d fields; six are required", ntok);
         return 2;
     }
-    if (!index_name_ok(tok[0])) {
+    if (!ct_IndexModelNs::index_name_ok(tok[0])) {
         *kind = "identity";
         pkg_text_setf(&g_pkg, msg, msgcap,
                       "index package name '%s' must match [a-z0-9][a-z0-9-]*", tok[0]);
@@ -413,7 +413,7 @@ int index_row_check(char *tok[8], int ntok, const char *legacy_spec,
                       tok[2]);
         return 2;
     }
-    if (!index_version_ok(tok[1])) {
+    if (!ct_IndexModelNs::index_version_ok(tok[1])) {
         *kind = "identity";
         pkg_text_setf(&g_pkg, msg, msgcap, "index version '%s' must be x.y.z", tok[1]);
         return 2;

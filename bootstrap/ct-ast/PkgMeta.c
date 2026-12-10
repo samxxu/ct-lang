@@ -520,6 +520,7 @@ struct pkg_PkgRec;
 struct pkg_ct_LockBuffer;
 struct pkg_ct_RecBuffer;
 struct pkg_Pkg;
+struct pkg_ct_IndexModelNs;
 struct pkg_PkgIndex;
 struct pkg_PkgMeta;
 struct pkg_DepList;
@@ -955,7 +956,7 @@ int ct_pkg_index_row_check(char * tok[8], int ntok, const char * legacy_spec, co
         ct_pkg_pkg_text_setf((&pkg_g_pkg), msg, msgcap, "index row has %d fields; six are required", ntok);
         return 2;
     }
-    if ((!ct_pkg_index_name_ok(tok[0])))     {
+    if ((!ct_pkg_ct_IndexModelNs_index_name_ok(tok[0])))     {
         (*kind) = "identity";
         ct_pkg_pkg_text_setf((&pkg_g_pkg), msg, msgcap, "index package name '%s' must match [a-z0-9][a-z0-9-]*", tok[0]);
         return 2;
@@ -965,7 +966,7 @@ int ct_pkg_index_row_check(char * tok[8], int ntok, const char * legacy_spec, co
         ct_pkg_pkg_text_setf((&pkg_g_pkg), msg, msgcap, "index publisher '%s' must be non-empty, not 'local', without '/'", tok[2]);
         return 2;
     }
-    if ((!ct_pkg_index_version_ok(tok[1])))     {
+    if ((!ct_pkg_ct_IndexModelNs_index_version_ok(tok[1])))     {
         (*kind) = "identity";
         ct_pkg_pkg_text_setf((&pkg_g_pkg), msg, msgcap, "index version '%s' must be x.y.z", tok[1]);
         return 2;

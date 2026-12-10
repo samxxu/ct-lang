@@ -517,6 +517,7 @@ struct pkg_PkgRec;
 struct pkg_ct_LockBuffer;
 struct pkg_ct_RecBuffer;
 struct pkg_Pkg;
+struct pkg_ct_IndexModelNs;
 struct pkg_PkgIndex;
 struct pkg_PkgMeta;
 struct pkg_DepList;
@@ -536,15 +537,14 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-int ct_pkg_index_err_add(char * *, int *, int *, int, const char *, const char *);
-void ct_pkg_index_json_str(const char *);
-void ct_pkg_index_json_err_list(const char *, int);
-int ct_pkg_index_io_fail(const char *, const char *, int, const char *, const char *);
-int ct_pkg_index_name_ok(const char *);
-int ct_pkg_index_version_ok(const char *);
-
-/* selfhost/ct-ast/pkg/PkgIndex.h.ct:35 */
-int ct_pkg_index_err_add(char * * errs, int * nerr, int * cerr, int line, const char * kind, const char * msg) {
+int ct_pkg_ct_IndexModelNs_index_err_add(char * * errs, int * nerr, int * cerr, int line, const char * kind, const char * msg);
+void ct_pkg_ct_IndexModelNs_index_json_str(const char * s);
+void ct_pkg_ct_IndexModelNs_index_json_err_list(const char * errs, int nerr);
+int ct_pkg_ct_IndexModelNs_index_io_fail(const char * prog, const char * path, int json, const char * kind, const char * msg);
+int ct_pkg_ct_IndexModelNs_index_name_ok(const char * s);
+int ct_pkg_ct_IndexModelNs_index_version_ok(const char * s);
+/* selfhost/ct-ast/pkg/PkgIndex.h.ct:36 */
+int ct_pkg_ct_IndexModelNs_index_err_add(char * * errs, int * nerr, int * cerr, int line, const char * kind, const char * msg) {
     char * p;
     int nc;
     if ((*nerr) >= (*cerr))     {
@@ -563,8 +563,9 @@ int ct_pkg_index_err_add(char * * errs, int * nerr, int * cerr, int line, const 
     (*nerr) = ((*nerr) + 1);
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgIndex.h.ct:56 */
-void ct_pkg_index_json_str(const char * s) {
+
+/* selfhost/ct-ast/pkg/PkgIndex.h.ct:60 */
+void ct_pkg_ct_IndexModelNs_index_json_str(const char * s) {
     const unsigned char * p = (const unsigned char *)(s);
     putchar('"');
     while ((*p))     {
@@ -599,8 +600,9 @@ void ct_pkg_index_json_str(const char * s) {
     }
     putchar('"');
 }
-/* selfhost/ct-ast/pkg/PkgIndex.h.ct:82 */
-void ct_pkg_index_json_err_list(const char * errs, int nerr) {
+
+/* selfhost/ct-ast/pkg/PkgIndex.h.ct:89 */
+void ct_pkg_ct_IndexModelNs_index_json_err_list(const char * errs, int nerr) {
     int i;
     for (i = 0; i < nerr; i++)     {
         const char * rec = (errs + ((size_t)(i) * (size_t)(INDEX_ERR_STRIDE)));
@@ -610,21 +612,22 @@ void ct_pkg_index_json_err_list(const char * errs, int nerr) {
             putchar(',');
         }
         printf("{\"line\":%d,\"kind\":", eline);
-        ct_pkg_index_json_str((rec + INDEX_ERR_KIND_OFF));
+        ct_pkg_ct_IndexModelNs_index_json_str((rec + INDEX_ERR_KIND_OFF));
         printf(",\"message\":");
-        ct_pkg_index_json_str((rec + INDEX_ERR_MSG_OFF));
+        ct_pkg_ct_IndexModelNs_index_json_str((rec + INDEX_ERR_MSG_OFF));
         putchar('}');
     }
 }
-/* selfhost/ct-ast/pkg/PkgIndex.h.ct:102 */
-int ct_pkg_index_io_fail(const char * prog, const char * path, int json, const char * kind, const char * msg) {
+
+/* selfhost/ct-ast/pkg/PkgIndex.h.ct:112 */
+int ct_pkg_ct_IndexModelNs_index_io_fail(const char * prog, const char * path, int json, const char * kind, const char * msg) {
     if (json)     {
         printf("{\"index\":");
-        ct_pkg_index_json_str(path);
+        ct_pkg_ct_IndexModelNs_index_json_str(path);
         printf(",\"ok\":false,\"rows\":0,\"valid\":0,\"invalid\":1,""\"errors\":[{\"line\":0,\"kind\":");
-        ct_pkg_index_json_str(kind);
+        ct_pkg_ct_IndexModelNs_index_json_str(kind);
         printf(",\"message\":");
-        ct_pkg_index_json_str(msg);
+        ct_pkg_ct_IndexModelNs_index_json_str(msg);
         printf("}]}\n");
     }
     else     {
@@ -632,8 +635,9 @@ int ct_pkg_index_io_fail(const char * prog, const char * path, int json, const c
     }
     return 2;
 }
-/* selfhost/ct-ast/pkg/PkgIndex.h.ct:120 */
-int ct_pkg_index_name_ok(const char * s) {
+
+/* selfhost/ct-ast/pkg/PkgIndex.h.ct:133 */
+int ct_pkg_ct_IndexModelNs_index_name_ok(const char * s) {
     const char * p;
     if ((!s[0]))     {
         return 0;
@@ -649,8 +653,9 @@ int ct_pkg_index_name_ok(const char * s) {
     }
     return 1;
 }
-/* selfhost/ct-ast/pkg/PkgIndex.h.ct:136 */
-int ct_pkg_index_version_ok(const char * s) {
+
+/* selfhost/ct-ast/pkg/PkgIndex.h.ct:152 */
+int ct_pkg_ct_IndexModelNs_index_version_ok(const char * s) {
     const char * p;
     int parts;
     int digits;
@@ -679,3 +684,4 @@ int ct_pkg_index_version_ok(const char * s) {
     }
     return ((digits > 0) && (parts == 2));
 }
+
