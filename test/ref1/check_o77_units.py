@@ -34,7 +34,7 @@ import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
 # Units already converted, one per red/green pair.
-LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText", "ExprPure", "Mem2Writes", "TypeChk", "ExprAdtCtor"]
+LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText", "ExprPure", "Mem2Writes", "TypeChk", "ExprAdtCtor", "Stmt"]
 
 UNIT_PATH = {
     "StmtControl": "grammar/StmtControl.h.ct",
@@ -69,6 +69,13 @@ UNIT_PATH = {
 # unit -> {old free function: (new method, owner, static) | None}
 # None means the helper is inlined away and must not survive as a function.
 UNITS = {
+    "Stmt": {
+        "agg_span_end": ("agg_span_end", "ct_StmtAgg", False),
+        "agg_lookahead_has_method": ("agg_lookahead_has_method", "ct_StmtAgg", False),
+        "agg_struct_index": ("agg_struct_index", "ct_StmtAgg", False),
+        "parse_struct_agg_init": ("parse_struct_agg_init", "ct_StmtAgg", False),
+        "ct_stmt_bind": None,
+    },
     "ExprAdtCtor": {
         "expr_adt_ctor_host": ("host", "ct_ExprAdtCtorNs", True),
         "adt_ctor_ahead": ("adt_ctor_ahead", "ct_ExprAdtCtorNs", True),
@@ -231,7 +238,7 @@ ALLOWED_FREE = {
     "ExprCallCheck": {},
     "ExprAdtCtor": {},
     "Expr": {"ct_expr_bind": "ffi"},
-    "Stmt": {},
+    "Stmt": {"ct_stmt_bind": "ffi"},
     "StmtMatch": {},
     "Parser": {
         "parser_st_hook": "callback",
