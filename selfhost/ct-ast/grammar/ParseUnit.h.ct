@@ -227,14 +227,14 @@ impl ct_PuImports {
     g_pe_stream.set_lstart(0);
     g_pe_stream.set_tokline(1);
     g_pe_stream.set_tok(0);
-    ct_parse_lex_next();
+    grammar::ct_ParserApiNs::ct_parse_lex_next();
     for (;;) {
         if (g_pe_stream.peek() == T_PP) {
-            ct_parse_lex_next();
+            grammar::ct_ParserApiNs::ct_parse_lex_next();
             continue;
         }
         if (g_pe_stream.peek() == T_ID && g_pe_stream.tok_is("import")) {
-            if (ct_parse_skip_import() != 0) {
+            if (grammar::ct_ParserApiNs::ct_parse_skip_import() != 0) {
                 g_pe_parse->state.scan_only = 0;
                 return -1;
             }
@@ -364,22 +364,22 @@ impl ct_PuUnit {
             gname = (*g_pe_arena->node(gn)).text2;
             if ((*g_pe_arena->node(gn)).aux == 2 || !prog->unit_table.units[dn].nsprefix[0]) {
                 gcn = source::ct_InternNs::intern(gname);
-                if (!gcn) return ct_parse_fail_driver("out of memory");
+                if (!gcn) return grammar::ct_ParserApiNs::ct_parse_fail_driver("out of memory");
                 gns = "";
             } else {
                 gcn = source::ct_InternNs::join(prog->unit_table.units[dn].nsprefix, gname);
-                if (!gcn) return ct_parse_fail_driver("out of memory");
+                if (!gcn) return grammar::ct_ParserApiNs::ct_parse_fail_driver("out of memory");
                 gl = strlen(prog->unit_table.units[dn].nsprefix);
                 gns = source::ct_InternNs::intern_len(prog->unit_table.units[dn].nsprefix,
                                                    (int)(gl > 0 ? gl - 1 : 0));
-                if (!gns) return ct_parse_fail_driver("out of memory");
+                if (!gns) return grammar::ct_ParserApiNs::ct_parse_fail_driver("out of memory");
             }
-            if (!gcn) return ct_parse_fail_driver("out of memory");
+            if (!gcn) return grammar::ct_ParserApiNs::ct_parse_fail_driver("out of memory");
             struct ParseCtx *w11_ctx_185 = g_pe_sym->ctx();
             struct CNameTable *w11_cnames_186 = g_pe_sym->cnames();
             if (w11_ctx_185->declare_global(gname, (*g_pe_arena->node(gn)).text,
                                           gcn, gns, 1) < 0)
-                return ct_parse_fail_driver(w11_cnames_186->last_error());
+                return grammar::ct_ParserApiNs::ct_parse_fail_driver(w11_cnames_186->last_error());
             /* V29-4e: an imported pub array keeps its dimensions, so the
                subscript checker still sees `table[0]` as one element. */
             if ((*g_pe_arena->node(gn)).text3[0]) {
@@ -391,7 +391,7 @@ impl ct_PuUnit {
                     w11_scope_188->var_at(vi)->dims =
                         source::ct_InternNs::intern((*g_pe_arena->node(gn)).text3);
                     if (!w11_scope_188->var_at(vi)->dims)
-                        return ct_parse_fail_driver("out of memory");
+                        return grammar::ct_ParserApiNs::ct_parse_fail_driver("out of memory");
                 }
             }
         }
@@ -420,16 +420,16 @@ impl ct_PuUnit {
                     cl = strlen(prog->unit_table.units[dn].nsprefix);
                     cns = source::ct_InternNs::intern_len(prog->unit_table.units[dn].nsprefix,
                                                        (int)(cl > 0 ? cl - 1 : 0));
-                    if (!cns) return ct_parse_fail_driver("out of memory");
+                    if (!cns) return grammar::ct_ParserApiNs::ct_parse_fail_driver("out of memory");
                 }
-                if (!ccn) return ct_parse_fail_driver("out of memory");
+                if (!ccn) return grammar::ct_ParserApiNs::ct_parse_fail_driver("out of memory");
                 struct ParseCtx *w11_ctx_191 = g_pe_sym->ctx();
                 struct CNameTable *w11_cnames_192 = g_pe_sym->cnames();
                 if (w11_ctx_191->declare_const(cmn, ccn, cns, 1) < 0)
-                    return ct_parse_fail_driver(w11_cnames_192->last_error());
+                    return grammar::ct_ParserApiNs::ct_parse_fail_driver(w11_cnames_192->last_error());
                 if (w11_ctx_191->declare_const(cmn, ccn,
                                              (*g_pe_arena->node(gn)).text, 1) < 0)
-                    return ct_parse_fail_driver(w11_cnames_192->last_error());
+                    return grammar::ct_ParserApiNs::ct_parse_fail_driver(w11_cnames_192->last_error());
             }
         }
         /* Exported types of the dependency, reachable by their bare name
@@ -452,7 +452,7 @@ impl ct_PuUnit {
             struct BareTable *w11_bares_18 = g_pe_sym->bares();
             struct CNameTable *w11_cnames_195 = g_pe_sym->cnames();
             if (w11_bares_18->add_bare_type(bare, full) != 0)
-                return ct_parse_fail_driver(w11_cnames_195->last_error());
+                return grammar::ct_ParserApiNs::ct_parse_fail_driver(w11_cnames_195->last_error());
             /* Phase 84 fix (F2): a `pub typedef enum Tag { … } Alias;`
                publishes `lib_Alias` as the declaration's name, but the
                source tag `Shape` must also resolve — otherwise the
@@ -468,7 +468,7 @@ impl ct_PuUnit {
                 struct CNameTable *w11_cnames_196 = g_pe_sym->cnames();
                 if (adts && adi >= 0 && adi < nadts
                     && w11_bares_19->add_bare_type(adts[adi].name, adts[adi].full) != 0)
-                    return ct_parse_fail_driver(w11_cnames_196->last_error());
+                    return grammar::ct_ParserApiNs::ct_parse_fail_driver(w11_cnames_196->last_error());
             }
         }
         for (gn = prog->unit_table.units[dn].tr_start; gn < prog->unit_table.units[dn].tr_end; gn++) {
@@ -483,7 +483,7 @@ impl ct_PuUnit {
             struct BareTable *w11_bares_20 = g_pe_sym->bares();
             struct CNameTable *w11_cnames_197 = g_pe_sym->cnames();
             if (w11_bares_20->add_bare_type(bare, full) != 0)
-                return ct_parse_fail_driver(w11_cnames_197->last_error());
+                return grammar::ct_ParserApiNs::ct_parse_fail_driver(w11_cnames_197->last_error());
         }
     }
     return 0;
@@ -567,13 +567,13 @@ impl ct_PuUnit {
                 struct CNameTable *w11_cnames_199 = g_pe_sym->cnames();
                 struct AliasExport *w11_alias_export_7 = g_pe_sym->aliases();
             if (w11_alias_export_7->add_forward_type_alias(prev, path, prev2_line, owner) != 0)
-                return ct_parse_fail_driver(w11_cnames_199->last_error());
+                return grammar::ct_ParserApiNs::ct_parse_fail_driver(w11_cnames_199->last_error());
         }
         prev2 = prev;
         prev2_line = prev_line;
         prev = source::ct_InternNs::intern_len(g_pe_stream.text_ptr(),
                                             g_pe_stream.text_len());
-        if (!prev) return ct_parse_fail_driver("out of memory");
+        if (!prev) return grammar::ct_ParserApiNs::ct_parse_fail_driver("out of memory");
         prev_line = g_pe_stream.line();
         g_pe_stream.next();
     }
@@ -611,7 +611,7 @@ impl ct_PuUnit {
     g_pe_sup->ps_set_has_stmt_expr( 0);
     g_pe_sup->ps_set_has_agginit( 0);
     un->builtin_map_used = 0;
-    un->prog = ct_parse_program();
+    un->prog = grammar::ct_ParserApiNs::ct_parse_program();
     un->builtin_map_used = g_pe_sup->ps_builtin_map_used();
     un->has_stmt_expr = g_pe_sup->ps_has_stmt_expr();
     un->has_agginit = g_pe_sup->ps_has_agginit();
@@ -641,16 +641,16 @@ impl ct_PuUnit {
     /* Every local alias now exists: rewrite the exported targets in terms of
        the underlying spelling so an importer never depends on a private one. */
     if (w11_alias_export_8->resolve_exported_type_aliases(u) != 0)
-        return ct_parse_fail_driver(w11_cnames_200->last_error());
+        return grammar::ct_ParserApiNs::ct_parse_fail_driver(w11_cnames_200->last_error());
     un->fn_end = g_pe_sym->fns()->nfunc;
     un->tr_end = g_pe_sym->adt()->ntraits;
     un->call_end = g_pe_parse->tables.ncalls;
     un->ns = source::ct_InternNs::intern(g_pe_parse->tables.ns_decl);
-    if (!un->ns) return ct_parse_fail_driver("out of memory");
+    if (!un->ns) return grammar::ct_ParserApiNs::ct_parse_fail_driver("out of memory");
     /* `sym->scope()->ns` is the mangled prefix the unit's parser used for
        its exported names; its globals need the same prefix here. */
     un->nsprefix = source::ct_InternNs::intern(g_pe_sym->scope()->ns);
-    if (!un->nsprefix) return ct_parse_fail_driver("out of memory");
+    if (!un->nsprefix) return grammar::ct_ParserApiNs::ct_parse_fail_driver("out of memory");
     return 0;
 }
 }
@@ -716,21 +716,21 @@ impl ct_PuUnit {
 impl ct_PuFail {
     pub static int report(void)
 {
-    return ct_parse_report();
+    return grammar::ct_ParserApiNs::ct_parse_report();
 }
 }
 
 impl ct_PuFail {
     pub static int fail_driver(const char *msg)
 {
-    return ct_parse_fail_driver(msg);
+    return grammar::ct_ParserApiNs::ct_parse_fail_driver(msg);
 }
 }
 
 impl ct_PuFail {
     pub static int fail_at_col(struct Pos srcpos, const char *msg)
 {
-    return ct_parse_fail_at_col(srcpos, msg);
+    return grammar::ct_ParserApiNs::ct_parse_fail_at_col(srcpos, msg);
 }
 }
 
@@ -738,7 +738,7 @@ impl ct_PuFail {
     pub static void set_json(int on, int to_stderr, int codes)
 {
     ct_PuCfg::init();
-    ct_parse_set_json(on, to_stderr, codes);
+    grammar::ct_ParserApiNs::ct_parse_set_json(on, to_stderr, codes);
 }
 }
 
@@ -746,7 +746,7 @@ impl ct_PuFail {
     pub static void clear_error(void)
 {
     ct_PuCfg::init();
-    ct_parse_clear_error();
+    grammar::ct_ParserApiNs::ct_parse_clear_error();
 }
 }
 
@@ -785,28 +785,28 @@ impl ct_PuTables {
 impl ct_PuTables {
     pub static int io_call_count(void)
 {
-    return ct_parse_io_call_count();
+    return grammar::ct_ParserCallNs::ct_parse_io_call_count();
 }
 }
 
 impl ct_PuTables {
     pub static const char * io_call_name(int i)
 {
-    return ct_parse_io_call_name(i);
+    return grammar::ct_ParserCallNs::ct_parse_io_call_name(i);
 }
 }
 
 impl ct_PuTables {
     pub static int io_call_unit(int i)
 {
-    return ct_parse_io_call_unit(i);
+    return grammar::ct_ParserCallNs::ct_parse_io_call_unit(i);
 }
 }
 
 impl ct_PuTables {
     pub static int io_call_known(int i)
 {
-    return ct_parse_io_call_known(i);
+    return grammar::ct_ParserCallNs::ct_parse_io_call_known(i);
 }
 }
 
@@ -882,7 +882,7 @@ int parse_entry_visible_aliases(struct Program *prog, int u,
                                               g_pe_sym->aliases()->table->gtaliases[i].path,
                                               g_pe_sym->aliases()->table->gtaliases[i].line,
                                               owner) != 0)
-            return ct_parse_fail_driver(w11_cnames_198->last_error());
+            return grammar::ct_ParserApiNs::ct_parse_fail_driver(w11_cnames_198->last_error());
     }
     return 0;
 }

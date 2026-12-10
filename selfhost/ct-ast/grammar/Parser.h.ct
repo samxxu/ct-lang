@@ -121,6 +121,7 @@ import grammar::TypeChk;
 #define T_PUNCT 4
 #define T_STR 3
 
+#define TMPL_RAW_GROUP_MAX 32
 namespace grammar;
 
 /* REF-3 O5: the sub-object fields below point at Parser; declare the tag
@@ -479,19 +480,183 @@ pub static struct Parser *get(){
 }
 }
 
-static const char *struct_name_text(const char *spell)
-{
-    const char *p = spell;
-    size_t n;
-
-    while (*p == ' ') p++;
-    n = strlen(p);
-    while (n > 0 && (p[n - 1] == ' ' || p[n - 1] == '*')) n--;
-    p = source::ct_InternNs::intern_len(p, (int)n);
-    if (!p) return (const char *)0;
-    if (strncmp(p, "struct ", 7) == 0) p += 7;
-    return p;
+/* REF-3c O7.7: the driver wrappers and the stateless parse helpers live on
+   explicit static-only namespaces. no-state: neither namespace has fields. */
+pub struct ct_ParserApiNs {
 }
+
+impl ct_ParserApiNs {
+    pub static void ct_parse_set_path(const char *path)
+    {
+        ct_PsUtilNs::set_path(path);
+    }
+
+    pub static int ct_parse_program(void)
+    {
+        return g_parse.parse_program();
+    }
+
+    pub static int ct_parse_skip_import(void)
+    {
+        return g_parse.decl->skip_import();
+    }
+
+    pub static int ct_parse_fail(const char *msg)
+    {
+        return g_parse.wire.sup->ps_fail( msg);
+    }
+
+    pub static int ct_parse_fail_at(int line, const char *msg)
+    {
+        return g_parse.wire.sup->ps_fail_at( line, msg);
+    }
+
+    pub static int ct_parse_fail_at_col(struct Pos srcpos, const char *msg)
+    {
+        return g_parse.wire.sup->ps_fail_at_col( srcpos, msg);
+    }
+
+    pub static int ct_parse_fail_driver(const char *msg)
+    {
+        return g_parse.wire.sup->ps_fail_driver( msg);
+    }
+
+    pub static int ct_parse_report(void)
+    {
+        return g_parse.wire.sup->ps_report();
+    }
+
+    pub static void ct_parse_set_json(int on, int to_stderr, int codes)
+    {
+        g_parse.wire.sup->diag.diag_json = on;
+        g_parse.wire.sup->diag.diag_json_stderr = to_stderr;
+        g_parse.wire.sup->diag.diag_codes = codes;
+    }
+
+    pub static void ct_parse_lex_next(void)
+    {
+        g_parse.wire.sup->ps_lex_next();
+    }
+
+    pub static const char * ct_parse_last_error(void)
+    {
+        return g_parse.wire.sup->ps_last_error();
+    }
+
+    pub static void ct_parse_clear_error(void)
+    {
+        g_parse.wire.sup->diag.errmsg = "";
+        g_parse.wire.sup->diag.errfile[0] = 0;
+        g_parse.wire.sup->diag.errline = 0;
+        g_parse.wire.sup->diag.errcol = 0;
+    }
+}
+
+pub struct ct_ParserCallNs {
+}
+
+impl ct_ParserCallNs {
+    pub static int ct_parse_io_call_count(void)
+    {
+        return ct_ExprCoreNs::expr_call_site(g_parse.wire.ex->slices.call_check)->nio;
+    }
+
+    pub static const char * ct_parse_io_call_name(int i)
+    {
+        if (i < 0 || i >= ct_ExprCoreNs::expr_call_site(g_parse.wire.ex->slices.call_check)->nio) return "";
+        return ct_ExprCoreNs::expr_call_site(g_parse.wire.ex->slices.call_check)->io_names[i];
+    }
+
+    pub static int ct_parse_io_call_unit(int i)
+    {
+        if (i < 0 || i >= ct_ExprCoreNs::expr_call_site(g_parse.wire.ex->slices.call_check)->nio) return -1;
+        return ct_ExprCoreNs::expr_call_site(g_parse.wire.ex->slices.call_check)->io_owner[i];
+    }
+
+    pub static int ct_parse_io_call_known(int i)
+    {
+        if (i < 0 || i >= ct_ExprCoreNs::expr_call_site(g_parse.wire.ex->slices.call_check)->nio) return 0;
+        return ct_ExprCoreNs::expr_call_site(g_parse.wire.ex->slices.call_check)->io_known[i];
+    }
+
+    pub static const char *struct_name_text(const char *spell)
+    {
+        const char *p = spell;
+        size_t n;
+
+        while (*p == ' ') p++;
+        n = strlen(p);
+        while (n > 0 && (p[n - 1] == ' ' || p[n - 1] == '*')) n--;
+        p = source::ct_InternNs::intern_len(p, (int)n);
+        if (!p) return (const char *)0;
+        if (strncmp(p, "struct ", 7) == 0) p += 7;
+        return p;
+    }
+
+    pub static int pp_is(const char *text, const char *name)
+    {
+        int i = 0;
+        while (name[i] && text[i] == name[i]) i++;
+        if (name[i]) return 0;
+        while (text[i] == ' ' || text[i] == '\t' || text[i] == '\r') i++;
+        return text[i] == 0;
+    }
+
+    pub static int tmpl_raw_receiver(const char *raw, int j)
+    {
+        (void)raw;
+        (void)j;
+        return 0;
+    }
+
+    pub static int private_type_by_value(const char *type, const char *tag)
+    {
+        const char *p = type;
+        int n;
+        if (!type || !type[0] || !tag || !tag[0]) return 0;
+        n = (int)strlen(tag);
+        while ((p = strstr(p, tag)) != 0) {
+            const char *q = p + n;
+            char c = *q;
+            if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
+                || (c >= '0' && c <= '9') || c == '_') {
+                p = q;
+                continue;
+            }
+            while (*q == ' ') q++;
+            if (*q != '*') return 1;
+            p = q + 1;
+        }
+        return 0;
+    }
+
+    pub static void trait_default_edges(struct Arena *arena, int n, struct Symbols *sym,
+                                        int ti, int from, char *edge, int stride)
+    {
+        int mi;
+        Vec<int> todo;
+
+        if (n >= 0) todo.push(n);
+        while (todo.len() > 0) {
+            n = todo.pop();
+            if ((*arena->node(n)).kind == N_MCALL
+                && strcmp((*arena->node(n)).text, sym->adt()->traits[ti].name) == 0) {
+                for (mi = 0; mi < sym->adt()->traits[ti].nm; mi++)
+                    if (strcmp(sym->adt()->traits[ti].m[mi].name, (*arena->node(n)).text2) == 0) {
+                        edge[from * stride + mi] = 1;
+                        break;
+                    }
+            }
+            if ((*arena->node(n)).next >= 0) todo.push((*arena->node(n)).next);
+            if ((*arena->node(n)).d >= 0) todo.push((*arena->node(n)).d);
+            if ((*arena->node(n)).c >= 0) todo.push((*arena->node(n)).c);
+            if ((*arena->node(n)).b >= 0) todo.push((*arena->node(n)).b);
+            if ((*arena->node(n)).a >= 0) todo.push((*arena->node(n)).a);
+        }
+        if (todo.len() > 0) todo.release();
+    }
+}
+
 
 /* A `borrow` parameter annotation changes nothing in the generated C; it only
    records that the pointer is lent, which is what refuses `delete` on it and a
@@ -539,37 +704,9 @@ static const char *struct_name_text(const char *spell)
 /* Record one edge per `self->m(...)` in a default body: a cycle among default
    bodies would recurse forever at run time (D-6). Only calls the parser tagged
    with this trait (`N_MCALL.text`) count, which is exactly the sibling set. */
-static void trait_default_edges(struct Arena *arena, int n, struct Symbols *sym,
-                                int ti, int from, char *edge, int stride)
-{
-    int mi;
-
-    for (; n >= 0; n = (*arena->node(n)).next) {
-        if ((*arena->node(n)).kind == N_MCALL
-            && strcmp((*arena->node(n)).text, sym->adt()->traits[ti].name) == 0) {
-            for (mi = 0; mi < sym->adt()->traits[ti].nm; mi++)
-                if (strcmp(sym->adt()->traits[ti].m[mi].name, (*arena->node(n)).text2) == 0) {
-                    edge[from * stride + mi] = 1;
-                    break;
-                }
-        }
-        trait_default_edges(arena, (*arena->node(n)).a, sym, ti, from, edge, stride);
-        trait_default_edges(arena, (*arena->node(n)).b, sym, ti, from, edge, stride);
-        trait_default_edges(arena, (*arena->node(n)).c, sym, ti, from, edge, stride);
-        trait_default_edges(arena, (*arena->node(n)).d, sym, ti, from, edge, stride);
-    }
-}
 
 /* `#ct-raw` is a preprocessor line the parser treats as a directive: the
    spelling must match exactly, and trailing spaces / tabs / CR are allowed. */
-static int pp_is(const char *text, const char *name)
-{
-    int i = 0;
-    while (name[i] && text[i] == name[i]) i++;
-    if (name[i]) return 0;
-    while (text[i] == ' ' || text[i] == '\t' || text[i] == '\r') i++;
-    return text[i] == 0;
-}
 
 /* `#ct-raw` … `#ct-endraw`: copy the bytes between the two marker lines into
    the literal pool verbatim and hand back an `N_RAW_TEXT` node. The block is
@@ -1495,12 +1632,6 @@ impl ParseDeclDropOps for ct_ParseDecl {
 /* LANG-37 S0: `print` / `println` no longer parse templates, and `.format()`
    is a value, so a raw initialiser can no longer hide a *template statement*.
    The capture stays value-identical; recognition is retired. */
-static int tmpl_raw_receiver(const char *raw, int j)
-{
-    (void)raw;
-    (void)j;
-    return 0;
-}
 
 /* LANG-34 / REV F13: the raw scan reuses the F1 driver grouping rule
    (`src_has_str_recv` in tool/driver/Driver.h.ct): redundant *grouping*
@@ -1519,7 +1650,6 @@ static int tmpl_raw_receiver(const char *raw, int j)
    guard keeps an open beyond the stack capacity from popping an outer group;
    whitespace and comments are neutral rather than resetting `last`, because
    the lexer also ignores them (`f ("x")` is still a call). */
-#define TMPL_RAW_GROUP_MAX 32
 
 
 
@@ -2213,7 +2343,7 @@ impl ParseGenericOps for ct_ParseGeneric {
                     diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(ins[i].line, ins[i].col), msg, ct_PsUtilNs::path());
                     continue;
                 }
-                tbase = struct_name_text(arg);
+                tbase = ct_ParserCallNs::struct_name_text(arg);
                 if (!tbase) return h_p->wire.sup->ps_fail( "out of memory");
                 struct AdtTable *w11_adt_185 = h_p->wire.sym->adt();
                 si = w11_adt_185->find_struct(tbase);
@@ -2269,7 +2399,7 @@ impl ParseGenericOps for ct_ParseGeneric {
                     diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.sym->adt()->traits[i].line, 1), msg, ct_PsUtilNs::path());
                     continue;
                 }
-                tbase = struct_name_text(arg);
+                tbase = ct_ParserCallNs::struct_name_text(arg);
                 if (!tbase) return h_p->wire.sup->ps_fail( "out of memory");
                 struct AdtTable *w11_adt_189 = h_p->wire.sym->adt();
                 si = w11_adt_189->find_struct(tbase);
@@ -2374,7 +2504,7 @@ impl ParseGenericOps for ct_ParseGeneric {
                     k++;
                 }
                 if (raw[k] == '"') { k++; col++; }
-                if (tmpl_raw_receiver(raw, k)) {
+                if (ct_ParserCallNs::tmpl_raw_receiver(raw, k)) {
                     diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(qline, qcol),
                         "a template print is a statement and does not produce a value",
                         ct_PsUtilNs::path());
@@ -2454,7 +2584,7 @@ impl ParseGenericOps for ct_ParseGeneric {
                     int ok;
                     sp--;
                     ok = (!call && lit && sig == 1);
-                    if (ok && tmpl_raw_receiver(raw, k)) {
+                    if (ok && ct_ParserCallNs::tmpl_raw_receiver(raw, k)) {
                         diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(ql, qc),
                             "a template print is a statement and does not produce a value",
                             ct_PsUtilNs::path());
@@ -4673,7 +4803,7 @@ impl ParseOps for Parser {
                 if (self->wire.stream.tok_prefix("#include"))
                     self->wire.sup->ps_map_include( self->wire.stream.tok_cstr());
                 if (self->state.c_strict && !self->scratch.unit_is_map
-                    && pp_is(self->wire.stream.tok_cstr(), "#ct-raw"))
+                    && ct_ParserCallNs::pp_is(self->wire.stream.tok_cstr(), "#ct-raw"))
                     return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
                         "a strict C boundary forbids #ct-raw", ct_PsUtilNs::path());
                 if (self->state.c_strict && !self->scratch.unit_is_map
@@ -4728,13 +4858,13 @@ impl ParseOps for Parser {
                         "a .m.ct unit allows only #include and #define in its prologue;"
                         " put the C implementation in <base>.shim.h",
                         ct_PsUtilNs::path());
-                if (pp_is(self->wire.stream.tok_cstr(), "#ct-raw")) {
+                if (ct_ParserCallNs::pp_is(self->wire.stream.tok_cstr(), "#ct-raw")) {
                     n = self->slices.body->raw_text_node();
                     if (n < 0) return -1;
                     if (self->decl->append_node(prog, n) != 0) return -1;
                     continue;
                 }
-                if (pp_is(self->wire.stream.tok_cstr(), "#ct-endraw"))
+                if (ct_ParserCallNs::pp_is(self->wire.stream.tok_cstr(), "#ct-endraw"))
                     return self->wire.sup->ps_fail_at( self->wire.stream.line(), "#ct-endraw without #ct-raw");
                 n = self->wire.sup->ps_new_node( N_PP);
                 if (n < 0) return -1;
@@ -6124,7 +6254,7 @@ impl ParseTypedefOps for Parser {
             if (!edge) return self->wire.sup->ps_fail( "out of memory");
             for (dm = 0; dm < stride; dm++)
                 if (self->wire.sym->adt()->traits[ti].m[dm].body >= 0)
-                    trait_default_edges(self->wire.arena,
+                    ct_ParserCallNs::trait_default_edges(self->wire.arena,
                                         (*self->wire.arena->node(self->wire.sym->adt()->traits[ti].m[dm].body)).a,
                                         self->wire.sym, ti, dm, edge, stride);
             for (dk = 0; dk < stride; dk++)
@@ -6159,26 +6289,6 @@ impl ParseTypedefOps for Parser {
    `pub` method on a non-pub struct is allowed only when the struct is named
    by pointer (`struct X *`): the emitted header keeps the tag and pointer
    prototypes, never the layout. */
-static int private_type_by_value(const char *type, const char *tag)
-{
-    const char *p = type;
-    int n;
-    if (!type || !type[0] || !tag || !tag[0]) return 0;
-    n = (int)strlen(tag);
-    while ((p = strstr(p, tag)) != 0) {
-        const char *q = p + n;
-        char c = *q;
-        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
-            || (c >= '0' && c <= '9') || c == '_') {
-            p = q;
-            continue;
-        }
-        while (*q == ' ') q++;
-        if (*q != '*') return 1;
-        p = q + 1;
-    }
-    return 0;
-}
 
 impl ParseImplDeclOps for Parser {
     /* `impl T for S { methods }` -- one N_IMPL node carrying N_METHOD children. */
@@ -6591,11 +6701,11 @@ impl ParseImplDeclOps for Parser {
                it stays a hard error (the receiver is emitted as a pointer by
                construction and is not in `params`). */
             if (is_pub && !type_is_pub && adt < 0) {
-                int pv = private_type_by_value(ret, stype);
+                int pv = ct_ParserCallNs::private_type_by_value(ret, stype);
                 int pcur;
                 for (pcur = params; pcur > 0 && !pv;
                      pcur = (*self->wire.arena->node(pcur)).next)
-                    pv = private_type_by_value((*self->wire.arena->node(pcur)).text, stype);
+                    pv = ct_ParserCallNs::private_type_by_value((*self->wire.arena->node(pcur)).text, stype);
                 if (pv) {
                     self->wire.sup->ps_pop_scope();
                     return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, 1),
@@ -6944,6 +7054,7 @@ static struct MapTable  *g_maps;
    statement layer; the expression object cannot import that layer (the edge
    would close a cycle), so it calls back through this one hook. Phase 44 op 1
    reuses it to snapshot the failure cleanup of a postfix `?` node. */
+/* ct-free: callback -- statement-layer hook installed in the expression closure slice */
 static int parser_st_hook(int op, int arg)
 {
     if (op == 1) return g_parse.wire.st->slices.defer->try_attach(arg);
@@ -6956,6 +7067,7 @@ static int parser_st_hook(int op, int arg)
 /* The parser's shared primitives live in support.h.ct; the driver reaches all
    of them through these wrappers, so no trait name crosses the unit line. */
 pub void ct_parse_bind(void *arena, void *lex, void *sym, void *build_mode, void *check_mode);
+/* ct-free: ffi -- cross-unit C binder; generated headers carry no #include so the void-pointer entry stays C-shaped */
 void ct_parse_bind(void *arena, void *lex, void *sym, void *build_mode, void *check_mode)
 {
     g_parse.wire.arena = (struct Arena *)arena;
@@ -7045,112 +7157,24 @@ void ct_parse_bind(void *arena, void *lex, void *sym, void *build_mode, void *ch
 }
 
 
-pub void ct_parse_set_path(const char *path);
-void ct_parse_set_path(const char *path)
-{
-    ct_PsUtilNs::set_path(path);
-}
 
-pub int ct_parse_program(void);
-int ct_parse_program(void)
-{
-    return g_parse.parse_program();
-}
 
-pub int ct_parse_skip_import(void);
-int ct_parse_skip_import(void)
-{
-    return g_parse.decl->skip_import();
-}
 
-pub int ct_parse_fail(const char *msg);
-int ct_parse_fail(const char *msg)
-{
-    return g_parse.wire.sup->ps_fail( msg);
-}
 
-pub int ct_parse_fail_at(int line, const char *msg);
-int ct_parse_fail_at(int line, const char *msg)
-{
-    return g_parse.wire.sup->ps_fail_at( line, msg);
-}
 
-pub int ct_parse_fail_at_col(struct Pos srcpos, const char *msg);
-int ct_parse_fail_at_col(struct Pos srcpos, const char *msg)
-{
-    return g_parse.wire.sup->ps_fail_at_col( srcpos, msg);
-}
 
-pub int ct_parse_fail_driver(const char *msg);
-int ct_parse_fail_driver(const char *msg)
-{
-    return g_parse.wire.sup->ps_fail_driver( msg);
-}
 
-pub int ct_parse_report(void);
-int ct_parse_report(void)
-{
-    return g_parse.wire.sup->ps_report();
-}
 
-pub void ct_parse_set_json(int on, int to_stderr, int codes);
-void ct_parse_set_json(int on, int to_stderr, int codes)
-{
-    g_parse.wire.sup->diag.diag_json = on;
-    g_parse.wire.sup->diag.diag_json_stderr = to_stderr;
-    g_parse.wire.sup->diag.diag_codes = codes;
-}
 
-pub void ct_parse_lex_next(void);
-void ct_parse_lex_next(void)
-{
-    g_parse.wire.sup->ps_lex_next();
-}
 
-pub const char *ct_parse_last_error(void);
-const char *ct_parse_last_error(void)
-{
-    return g_parse.wire.sup->ps_last_error();
-}
 
-pub void ct_parse_clear_error(void);
 /* PH-66 R1: the call list lives in this unit; the module layer asks by index
    instead of touching `struct Call` (whose definition is not visible there). */
-pub int ct_parse_io_call_count(void);
-pub const char *ct_parse_io_call_name(int i);
-pub int ct_parse_io_call_unit(int i);
-pub int ct_parse_io_call_known(int i);
 pub int ct_parse_io_call_line(int i);
-void ct_parse_clear_error(void)
-{
-    g_parse.wire.sup->diag.errmsg = "";
-    g_parse.wire.sup->diag.errfile[0] = 0;
-    g_parse.wire.sup->diag.errline = 0;
-    g_parse.wire.sup->diag.errcol = 0;
-}
 
-int ct_parse_io_call_count(void)
-{
-    return ct_ExprCoreNs::expr_call_site(g_parse.wire.ex->slices.call_check)->nio;
-}
 
-const char *ct_parse_io_call_name(int i)
-{
-    if (i < 0 || i >= ct_ExprCoreNs::expr_call_site(g_parse.wire.ex->slices.call_check)->nio) return "";
-    return ct_ExprCoreNs::expr_call_site(g_parse.wire.ex->slices.call_check)->io_names[i];
-}
 
-int ct_parse_io_call_unit(int i)
-{
-    if (i < 0 || i >= ct_ExprCoreNs::expr_call_site(g_parse.wire.ex->slices.call_check)->nio) return -1;
-    return ct_ExprCoreNs::expr_call_site(g_parse.wire.ex->slices.call_check)->io_owner[i];
-}
 
-int ct_parse_io_call_known(int i)
-{
-    if (i < 0 || i >= ct_ExprCoreNs::expr_call_site(g_parse.wire.ex->slices.call_check)->nio) return 0;
-    return ct_ExprCoreNs::expr_call_site(g_parse.wire.ex->slices.call_check)->io_known[i];
-}
 
 /* ct-free: entry -- session accessor for the io-call line table */
 int ct_parse_io_call_line(int i)

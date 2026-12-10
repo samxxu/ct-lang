@@ -199,7 +199,7 @@ impl DriverOps for Driver {
     int fail(const char *msg)
     {
         (void)self;
-        return grammar::ct_parse_fail(msg);
+        return grammar::ct_ParserApiNs::ct_parse_fail(msg);
     }
 
     int default_output(const char *in, char **out)
@@ -276,12 +276,12 @@ impl DriverOps for Driver {
                 savepath = self->m->path;
                 self->m->path = cand;
                 self->mem->set_path(cand);
-                grammar::ct_parse_set_path(cand);
+                grammar::ct_ParserApiNs::ct_parse_set_path(cand);
                 self->sym->scope()->path = cand;
                 if (self->m->read_file(cand) != 0) {
                     self->m->path = savepath;
                     self->mem->set_path(savepath);
-                    grammar::ct_parse_set_path(savepath);
+                    grammar::ct_ParserApiNs::ct_parse_set_path(savepath);
                     self->sym->scope()->path = savepath;
                     if (insrc) free(insrc);
                     return -1;
@@ -431,15 +431,15 @@ impl DriverOps for Driver {
                    built-in layer no matter what its directory is called; the
                    parser's layer allowances key off this provenance. */
                 self->mem->set_in_builtin_layer(1);
-                prog = grammar::ct_parse_program();
+                prog = grammar::ct_ParserApiNs::ct_parse_program();
                 self->mem->set_in_builtin_layer(0);
                 self->m->path = savepath;
                 self->mem->set_path(savepath);
-                grammar::ct_parse_set_path(savepath);
+                grammar::ct_ParserApiNs::ct_parse_set_path(savepath);
                 self->sym->scope()->path = savepath;
                 if (prog < 0) {
                     fprintf(stderr, "ctc: the built-in layer failed to parse: %s\n", cand);
-                    grammar::ct_parse_report();
+                    grammar::ct_ParserApiNs::ct_parse_report();
                     if (insrc) free(insrc);
                     return -1;
                 }
@@ -1066,10 +1066,10 @@ impl DriverOps for Driver {
         self->m->path = in;
         /* LANG-10 7b: a parse failure follows the chosen diagnostics channel
            (compile/check -> stdout). Set before any lexer/parser call. */
-        grammar::ct_parse_set_json(self->m->opts.diag_json, 0, self->m->opts.diag_codes);
+        grammar::ct_ParserApiNs::ct_parse_set_json(self->m->opts.diag_json, 0, self->m->opts.diag_codes);
         diag::ct_DiagCfg::codes(self->m->opts.diag_codes);
         self->mem->set_path(self->m->path);
-        grammar::ct_parse_set_path(self->m->path);
+        grammar::ct_ParserApiNs::ct_parse_set_path(self->m->path);
         self->sym->scope()->path = self->mem->path();
         emit::ct_EmitCfg::set_path(self->m->path);
         self->stream.set_pos(0);
@@ -1127,7 +1127,7 @@ impl DriverOps for Driver {
         /* DOC-87 Stage 1: a CT_CORE_DIR that names a missing directory is a
            hard error, never a silent fallback to the working tree. */
         if (stdprog == -2) {
-            grammar::ct_parse_report();
+            grammar::ct_ParserApiNs::ct_parse_report();
             return 1;
         }
         /* v1-PH-2 S6b: compile mode has one unit, so the built-in layer's rows
@@ -1185,7 +1185,7 @@ impl DriverOps for Driver {
                 if (!self->p->state.c_base) return self->fail("out of memory");
             }
         }
-        grammar::ct_parse_clear_error();
+        grammar::ct_ParserApiNs::ct_parse_clear_error();
         /* The built-in layer left the cursor at its own EOF; the input starts
            from byte zero again. */
         self->stream.set_pos(0);
@@ -1195,13 +1195,13 @@ impl DriverOps for Driver {
         self->stream.set_lstart(0);
         self->stream.set_tokstart(0);
         if (self->m->read_file(in) != 0) {
-            return grammar::ct_parse_report();
+            return grammar::ct_ParserApiNs::ct_parse_report();
         }
         /* The build path pre-scans top-level aliases before parsing; compile
            mode has one unit and needs the same table so a use before the
            declaration is reported instead of becoming an opaque C type. */
         if (self->m->scan_forward_type_aliases(in, self->p->scratch.cur_unit) != 0)
-            return grammar::ct_parse_report();
+            return grammar::ct_ParserApiNs::ct_parse_report();
         {
             /* LANG-53 S2: everything the arena holds so far is the built-in
                layer (its own shim included); the input program starts here.
@@ -1209,7 +1209,7 @@ impl DriverOps for Driver {
                for the compile-mode self-consumption trim. */
             emit::ct_EmitCfg::set_user_node_start(self->arena->nnode());
             fn_start = self->sym->fns()->nfunc;
-            prog = grammar::ct_parse_program();
+            prog = grammar::ct_ParserApiNs::ct_parse_program();
             if (prog >= 0 && self->m->opts.freestanding) {
                 const char *iofn = self->m->io_first_name(io_from);
                 /* Let the heap diagnostic win when the program also uses the
@@ -1237,7 +1237,7 @@ impl DriverOps for Driver {
                 fprintf(stderr, "ctc: %d error(s) generated\n", diag::ct_DiagStats::nsem());
                 return 1;
             }
-            return grammar::ct_parse_report();
+            return grammar::ct_ParserApiNs::ct_parse_report();
         }
         /* Splice the layer's declaration nodes in front of the input's: one
            program, one C translation unit, one set of emitted container
@@ -1259,7 +1259,7 @@ impl DriverOps for Driver {
            run here, while the warn form leaves the records to the closing
            flush. */
         if (self->m->cycle_check() != 0)
-            return grammar::ct_parse_report();
+            return grammar::ct_ParserApiNs::ct_parse_report();
         if (!self->m->opts.check_mode && diag::ct_DiagCfg::leaks_failed()) {
             diag::ct_DiagCfg::emit_all(self->m->opts.diag_json, 0);
             return 1;
@@ -1277,7 +1277,7 @@ impl DriverOps for Driver {
                 if (diag::ct_DiagStats::nsem())
                     fprintf(stderr, "ctc: %d error(s) generated\n",
                             diag::ct_DiagStats::nsem());
-                else grammar::ct_parse_report();
+                else grammar::ct_ParserApiNs::ct_parse_report();
                 return 1;
             }
         }
@@ -1397,7 +1397,7 @@ impl DriverOps for Driver {
             /* the file was opened before emission, so a failure in the middle of
                it would leave a truncated `.c` that looks like a real artefact */
             remove(out);
-            return grammar::ct_parse_report();
+            return grammar::ct_ParserApiNs::ct_parse_report();
         }
         if (fclose(f) != 0) {
             fprintf(stderr, "ctc: cannot write '%s'%s\n", out,
@@ -1420,13 +1420,13 @@ impl DriverOps for Driver {
             return 1;
         }
         if (self->m->write_header(out) != 0) {
-            return grammar::ct_parse_report();
+            return grammar::ct_ParserApiNs::ct_parse_report();
         }
         if (self->m->program.have_map && self->m->write_map(self->m->program.map_path, prog, -1) != 0) {
-            return grammar::ct_parse_report();
+            return grammar::ct_ParserApiNs::ct_parse_report();
         }
         if (self->m->program.have_model && self->m->write_model(self->m->program.model_path, prog) != 0) {
-            return grammar::ct_parse_report();
+            return grammar::ct_ParserApiNs::ct_parse_report();
         }
         if (diag::ct_DiagCfg::emit_all(self->m->opts.diag_json, 0) != 0) return 1;
         return 0;

@@ -376,6 +376,8 @@ struct grammar_ct_ParseDecl;
 struct grammar_ct_ParserWire;
 struct grammar_ct_ParserScratch;
 struct grammar_ct_ParseSlices;
+struct grammar_ct_ParserApiNs;
+struct grammar_ct_ParserCallNs;
 struct grammar_ParseUnit;
 struct grammar_ct_ParseUnitOpts;
 struct grammar_ct_PuCfg;

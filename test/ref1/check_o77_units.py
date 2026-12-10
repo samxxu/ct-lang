@@ -344,6 +344,7 @@ ALLOWED_FREE = {
     "Parser": {
         "parser_st_hook": "callback",
         "ct_parse_bind": "ffi",
+        "ct_parse_io_call_line": "entry",
     },
 }
 

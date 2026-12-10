@@ -128,6 +128,8 @@ grammar	ct_ExprTypes	row
 grammar	ct_ExprWire	row
 grammar	ct_ParseDecl	row
 grammar	ct_ParseTrait	host
+grammar	ct_ParserApiNs	host
+grammar	ct_ParserCallNs	host
 grammar	ct_ParseGeneric	host
 grammar	ct_ParseEnum	host
 grammar	ct_ParseImpl	host

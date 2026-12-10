@@ -376,6 +376,8 @@ struct grammar_ct_ParseDecl;
 struct grammar_ct_ParserWire;
 struct grammar_ct_ParserScratch;
 struct grammar_ct_ParseSlices;
+struct grammar_ct_ParserApiNs;
+struct grammar_ct_ParserCallNs;
 struct grammar_ParseUnit;
 struct grammar_ct_ParseUnitOpts;
 struct grammar_ct_PuCfg;
@@ -880,24 +882,33 @@ struct grammar_ct_ParseDecl {
     const struct grammar_ParseTopOps_vtbl *__grammar_parsetopops_vptr;
     const struct grammar_ParseTopOwnOps_vtbl *__grammar_parsetopownops_vptr;
 };
+struct grammar_ct_ParserApiNs {
+};
+struct grammar_ct_ParserCallNs {
+};
 void ct_grammar_ct_parse_bind(void *, void *, void *, void *, void *);
-void ct_grammar_ct_parse_set_path(const char *);
-int ct_grammar_ct_parse_program(void);
-int ct_grammar_ct_parse_skip_import(void);
-int ct_grammar_ct_parse_fail(const char *);
-int ct_grammar_ct_parse_fail_at(int, const char *);
-int ct_grammar_ct_parse_fail_at_col(struct source_Pos, const char *);
-int ct_grammar_ct_parse_fail_driver(const char *);
-int ct_grammar_ct_parse_report(void);
-void ct_grammar_ct_parse_set_json(int, int, int);
-void ct_grammar_ct_parse_lex_next(void);
-const char * ct_grammar_ct_parse_last_error(void);
-void ct_grammar_ct_parse_clear_error(void);
-int ct_grammar_ct_parse_io_call_count(void);
-const char * ct_grammar_ct_parse_io_call_name(int);
-int ct_grammar_ct_parse_io_call_unit(int);
-int ct_grammar_ct_parse_io_call_known(int);
 int ct_grammar_ct_parse_io_call_line(int);
 struct grammar_Parser * ct_grammar_Parser_get();
+void ct_grammar_ct_ParserApiNs_ct_parse_set_path(const char * path);
+int ct_grammar_ct_ParserApiNs_ct_parse_program();
+int ct_grammar_ct_ParserApiNs_ct_parse_skip_import();
+int ct_grammar_ct_ParserApiNs_ct_parse_fail(const char * msg);
+int ct_grammar_ct_ParserApiNs_ct_parse_fail_at(int line, const char * msg);
+int ct_grammar_ct_ParserApiNs_ct_parse_fail_at_col(struct source_Pos srcpos, const char * msg);
+int ct_grammar_ct_ParserApiNs_ct_parse_fail_driver(const char * msg);
+int ct_grammar_ct_ParserApiNs_ct_parse_report();
+void ct_grammar_ct_ParserApiNs_ct_parse_set_json(int on, int to_stderr, int codes);
+void ct_grammar_ct_ParserApiNs_ct_parse_lex_next();
+const char * ct_grammar_ct_ParserApiNs_ct_parse_last_error();
+void ct_grammar_ct_ParserApiNs_ct_parse_clear_error();
+int ct_grammar_ct_ParserCallNs_ct_parse_io_call_count();
+const char * ct_grammar_ct_ParserCallNs_ct_parse_io_call_name(int i);
+int ct_grammar_ct_ParserCallNs_ct_parse_io_call_unit(int i);
+int ct_grammar_ct_ParserCallNs_ct_parse_io_call_known(int i);
+const char * ct_grammar_ct_ParserCallNs_struct_name_text(const char * spell);
+int ct_grammar_ct_ParserCallNs_pp_is(const char * text, const char * name);
+int ct_grammar_ct_ParserCallNs_tmpl_raw_receiver(const char * raw, int j);
+int ct_grammar_ct_ParserCallNs_private_type_by_value(const char * type, const char * tag);
+void ct_grammar_ct_ParserCallNs_trait_default_edges(struct ast_Arena * arena, int n, struct symbols_Symbols * sym, int ti, int from, char * edge, int stride);
 
 #endif
