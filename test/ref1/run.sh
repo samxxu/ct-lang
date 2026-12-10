@@ -848,6 +848,14 @@ section_ref3c() {
     # unit also checks 874 -> 758.
     run "O7.4 module/TIR unit shape" \
         python3 test/ref1/check_o74_tir.py
+    # O7.5 (emit/build closeout): the big objects take D-067 B4 companions
+    # (`ct_EmitBind`/`ct_EmitCfg`/`ct_EmitRun`, `ct_EntryText`/`ct_EntryMap`,
+    # the three EmitBoundary companions), the small stateless helpers land on
+    # a static namespace, and `LirPrint` grows the `LirPrinter` object with a
+    # `use` trait for the recursive walk.  `LANDED` grows one unit per
+    # red/green pair; the last unit also checks 758 -> 608.
+    run "O7.5 emit/build unit shape" \
+        python3 test/ref1/check_o75_emit.py
 }
 
 section_r6revdep() {

@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""check_o75_emit.py - REF-3c O7.5 emit/build free-function closeout (shapes).
+
+O7.5 converts the ten `emit/` + `build/EmitBoundary.h.ct` units' free
+functions: the big objects follow D-067 B4 (`ct_EmitBind`/`ct_EmitCfg`/
+`ct_EmitRun`, `ct_EntryText`/`ct_EntryMap`, the three EmitBoundary
+companions), the small stateless helpers land on a static-only namespace, and
+`LirPrint` grows the `LirPrinter` object (the printing helpers become its
+methods, the recursive statement/expression walk sits in a `use` trait).
+
+This fixture is the red-first shape check for the batch.  `LANDED` names the
+units already converted; every landed unit must have 0 free functions and no
+`ct-free:` tag, each expected function must be a method on the documented
+owner, and every companion must stay at or below the 12-method cap.  When the
+last unit lands the global baseline is checked too (758 -> 608).
+
+Exit: 0 green, 1 a shape mismatch.
+"""
+
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "tools", "gates"))
+import p85_inventory as inv  # noqa: E402
+from free_fn_check import labels_for  # noqa: E402
+
+LANDED = ["EmitterCore"]
+
+# unit -> {old free function: (owner, static?)}
+UNITS = {
+    "EmitterCore": {
+        "ct_export_name": ("ct_EmitName", True),
+        "ct_export_join": ("ct_EmitName", True),
+        "ct_export_join3": ("ct_EmitName", True),
+    },
+}
+UNIT_PATH = {
+    "EmitterCore": "emit/EmitterCore.h.ct",
+}
+ALL = ["EmitterCore", "Init", "EmitterMapText", "EmitHeader", "EmitterText",
+       "EmitterQuery", "EntryWriter", "EmitBoundary", "Emitter", "LirPrint"]
+# Owners that predate this batch and are allowed to keep methods in the unit.
+PREEXISTING = {
+    "EmitterCore": {"Emitter", "WriterContext", "EmitEnv", "EmitUnitView",
+                    "EmitModes", "EmitAlloc", "EmitAbi", "EmitParseScratch",
+                    "EmitHoistScratch", "EmitIntoScratch", "EmitFail",
+                    "EmitGeneric", "EmitClosure", "EmitMapScratch"},
+}
+
+
+def header_of(src, fn):
+    lines = src.splitlines()
+    return " ".join(lines[fn["hdr_line"] - 1:fn["line"] - 1]).strip()
+
+
+def main():
+    errors = []
+    scanned = {u["path"]: u for u in inv.scan(ROOT)}
+    tsv = open(os.path.join(ROOT, "selfhost", "types.tsv"),
+               encoding="utf-8").read()
+    for unit in LANDED:
+        rel = "selfhost/ct-ast/" + UNIT_PATH[unit]
+        u = scanned.get(rel)
+        if u is None:
+            errors.append("%s: unit is missing" % rel)
+            continue
+        src = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+        fns = u["functions"]
+        for f in fns:
+            if f["kind"] != "free":
+                continue
+            errors.append("%s:%d: '%s' is still a free function"
+                          % (rel, f["line"], f["name"]))
+        if "ct-free:" in src:
+            errors.append("%s: a ct-free tag is still present" % rel)
+        by_name = {f["name"]: f for f in fns}
+        want = UNITS[unit]
+        allowed = set(want) | PREEXISTING.get(unit, set())
+        for name, (owner, is_static) in sorted(want.items()):
+            f = by_name.get(name)
+            if f is None:
+                errors.append("%s: '%s' is missing" % (rel, name))
+                continue
+            if f["kind"] != "method":
+                errors.append("%s: '%s' is not a method/static"
+                              % (rel, name))
+                continue
+            if (f.get("owner") or "") != owner:
+                errors.append("%s: '%s' owner is %r, expected %r"
+                              % (rel, name, f.get("owner"), owner))
+                continue
+            if bool(re.search(r"\bstatic\b", header_of(src, f))) != is_static:
+                errors.append("%s: '%s' static is %r, expected %r"
+                              % (rel, name, not is_static, is_static))
+        for f in fns:
+            if f["kind"] != "method":
+                continue
+            if (f["name"] not in allowed
+                    and (f.get("owner") or "") not in PREEXISTING.get(unit, set())):
+                errors.append("%s:%d: '%s' has an unexpected owner %r"
+                              % (rel, f["line"], f["name"],
+                                 f.get("owner") or ""))
+        counts = {}
+        for f in fns:
+            if f["kind"] == "method" and (f.get("owner") or "").startswith("ct_"):
+                counts[f["owner"]] = counts.get(f["owner"], 0) + 1
+        for owner in sorted({o for (o, _s) in want.values()
+                             if o.startswith("ct_")}):
+            n = counts.get(owner, 0)
+            if n > 12:
+                errors.append("%s: companion %s has %d methods (>12)"
+                              % (rel, owner, n))
+            if n == 0:
+                errors.append("%s: companion %s carries no method"
+                              % (rel, owner))
+            if ("\t%s\t" % owner) not in tsv:
+                errors.append("%s: companion %s is not declared in types.tsv"
+                              % (UNIT_PATH[unit], owner))
+    if sorted(LANDED) == sorted(ALL):
+        free = 0
+        tagged = 0
+        for rel, u in scanned.items():
+            lines = open(os.path.join(ROOT, rel),
+                         encoding="utf-8").read().splitlines()
+            for f in u["functions"]:
+                if f["kind"] != "free":
+                    continue
+                free += 1
+                if labels_for(lines, max(0, f["hdr_line"] - 1)):
+                    tagged += 1
+        legacy = free - tagged
+        if legacy > 608:
+            errors.append("legacy free functions is %d, above the O7.5 "
+                          "exit 608" % legacy)
+    for e in errors:
+        print("check_o75_emit: FAIL: %s" % e, file=sys.stderr)
+    if errors:
+        print("check_o75_emit: FAIL (%d problem(s))" % len(errors))
+        return 1
+    print("check_o75_emit: ok (%d landed unit(s); O7.5 shape)" % len(LANDED))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
