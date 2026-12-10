@@ -483,6 +483,7 @@ semantics	ct_BndScan	host
 semantics	ct_BndImports	host
 semantics	ct_BndTables	host
 program	RunOptions	row
+program	ct_BuildCtxNs	host
 build	AmalgamWriter	value
 build	UnitGraph	row
 build	ct_amal_buf	row

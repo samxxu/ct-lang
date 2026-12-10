@@ -1330,7 +1330,7 @@ void ct_module_bind(void *arena, void *lex, void *sym, void *ty, void *mem, void
        composition root and are ignored here. */
     (void)lex;
     (void)p;
-    program::build_ctx_bind(&g_module.ctx, arena, sym);
+    program::ct_BuildCtxNs::build_ctx_bind(&g_module.ctx, arena, sym);
     g_module.cache = (struct Cache *)cache;
     /* S2: the type/memory session is owned by the check entry, not by
        the module facade; the historical void* pair is forwarded once. */

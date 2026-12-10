@@ -404,6 +404,7 @@ struct build_ModuleBoundary;
 struct build_CcCommand;
 struct build_CcOptions;
 struct build_Cache;
+struct program_ct_BuildCtxNs;
 struct program_BuildCtx;
 struct semantics_DiagApi;
 struct semantics_BuildChecks;
@@ -5148,7 +5149,7 @@ void ct_build_ct_module_bind(void * arena, void * lex, void * sym, void * ty, vo
     build_g_module.__build_moduleops_vptr->slices_init(&build_g_module);
     (void)(lex);
     (void)(p);
-    ct_program_build_ctx_bind((&build_g_module.ctx), arena, sym);
+    ct_program_ct_BuildCtxNs_build_ctx_bind((&build_g_module.ctx), arena, sym);
     build_g_module.cache = (struct build_Cache *)(cache);
     ct_build_check_boundary_bind(ty, mem);
     if ((!build_g_mslices.units->units))     {

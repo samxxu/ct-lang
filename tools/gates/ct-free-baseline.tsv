@@ -24,7 +24,6 @@ selfhost/ct-ast/pkg/PkgStore.h.ct	22
 selfhost/ct-ast/pkg/PkgText.h.ct	15
 selfhost/ct-ast/program/AbiPlan.h.ct	6
 selfhost/ct-ast/program/BuildApi.h.ct	16
-selfhost/ct-ast/program/BuildCtx.h.ct	1
 selfhost/ct-ast/semantics/BuildChecks.h.ct	24
 selfhost/ct-ast/semantics/CheckEntry.h.ct	7
 selfhost/ct-ast/semantics/DiagApi.h.ct	14

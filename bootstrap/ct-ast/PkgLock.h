@@ -310,6 +310,7 @@ struct build_ModuleBoundary;
 struct build_CcCommand;
 struct build_CcOptions;
 struct build_Cache;
+struct program_ct_BuildCtxNs;
 struct program_BuildCtx;
 struct semantics_DiagApi;
 struct semantics_BuildChecks;

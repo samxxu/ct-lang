@@ -17,6 +17,11 @@
 
 namespace program;
 
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_BuildCtxNs {
+}
+
 /* The two opaque collaborators one build run reaches through. */
 pub struct BuildCtx {
     void *arena;
@@ -25,9 +30,10 @@ pub struct BuildCtx {
 
 /* The composition root wires them once; the historical `ct_module_bind` ABI
    is all `void *`. */
-pub void build_ctx_bind(struct BuildCtx *ctx, void *arena, void *sym);
-void build_ctx_bind(struct BuildCtx *ctx, void *arena, void *sym)
+impl ct_BuildCtxNs {
+pub static void build_ctx_bind(struct BuildCtx *ctx, void *arena, void *sym)
 {
     ctx->arena = arena;
     ctx->sym = sym;
+}
 }

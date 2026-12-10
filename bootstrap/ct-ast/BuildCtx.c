@@ -296,6 +296,7 @@ struct build_ModuleBoundary;
 struct build_CcCommand;
 struct build_CcOptions;
 struct build_Cache;
+struct program_ct_BuildCtxNs;
 struct program_BuildCtx;
 struct semantics_DiagApi;
 struct semantics_BuildChecks;
@@ -516,10 +517,10 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-void ct_program_build_ctx_bind(struct program_BuildCtx *, void *, void *);
-
-/* selfhost/ct-ast/program/BuildCtx.h.ct:29 */
-void ct_program_build_ctx_bind(struct program_BuildCtx * ctx, void * arena, void * sym) {
+void ct_program_ct_BuildCtxNs_build_ctx_bind(struct program_BuildCtx * ctx, void * arena, void * sym);
+/* selfhost/ct-ast/program/BuildCtx.h.ct:34 */
+void ct_program_ct_BuildCtxNs_build_ctx_bind(struct program_BuildCtx * ctx, void * arena, void * sym) {
     ctx->arena = arena;
     ctx->sym = sym;
 }
+
