@@ -58,18 +58,24 @@ def main():
                             % (len(data.get("hosts") or {}),))
     else:
         problems.append("--json exited %d" % js.returncode)
-    em = run("--emit", "--unit", "grammar/ParseSupport.h.ct")
+    # O7.1 landed: the ParseSupport companions are source methods and
+    # `--emit` must not print a second declaration for them.
+    landed = run("--emit", "--unit", "grammar/ParseSupport.h.ct")
+    if landed.returncode != 0:
+        problems.append("--emit (landed) exited %d" % landed.returncode)
+    for needle in ("pub struct ct_PsOwnNs", "ps_mem_own_decl", "MISSING"):
+        if needle in landed.stdout:
+            problems.append("--emit (landed) still prints %r" % needle)
+    # O7.5 is the not-yet-landed batch: the skeleton still names the future
+    # companion and the free function it forwards to.
+    em = run("--emit", "--unit", "emit/Emitter.h.ct")
     if em.returncode != 0:
-        problems.append("--emit exited %d" % em.returncode)
+        problems.append("--emit (O7.5) exited %d" % em.returncode)
     else:
-        for needle in ("pub struct ct_PsOwnNs", "pub static int own_decl",
-                       "ps_mem_own_decl"):
+        for needle in ("pub struct ct_EmitBind", "pub static void bind",
+                       "ct_emit_bind"):
             if needle not in em.stdout:
-                problems.append("--emit is missing %r" % needle)
-        # `ct_PsSem` already exists: the skeleton must add methods, not
-        # re-declare the struct (a paste would be a duplicate declaration).
-        if "pub struct ct_PsSem" in em.stdout:
-            problems.append("--emit re-declares the existing ct_PsSem")
+                problems.append("--emit (O7.5) is missing %r" % needle)
     # `--json --check` must stay machine-readable: the human check output
     # belongs on stderr, not in the JSON document.
     jc = run("--json", "--check")

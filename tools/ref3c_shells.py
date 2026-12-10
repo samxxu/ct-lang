@@ -262,7 +262,8 @@ def emit(root, table_path, unit_filter):
             if len(cols) == 3 and not line.lstrip().startswith("#"):
                 existing.add(cols[1])
     for unit in sorted(by_unit):
-        sigs = signatures(root, unit)
+        sigs = {n: sig for n, sig in signatures(root, unit).items()
+                if n in free}
         print("/* REF-3c O7.0 companion shells for %s (D-067 B2/B4).\n"
               " * Static-only, 0 fields; each method forwards to the current\n"
               " * free function.  Land in the O7.1/O7.5 unit commit together\n"
@@ -271,6 +272,10 @@ def emit(root, table_path, unit_filter):
               " * inherent impl methods. */\n" % unit)
         for host in sorted(by_unit[unit]):
             members = by_unit[unit][host]
+            if host in existing and all(
+                    row["free"] not in free for row in members):
+                # Landed: the companion's own methods are the fact now.
+                continue
             if host in existing:
                 # `ct_PsSem` already has a declaration; the skeleton adds
                 # methods only, so pasting it cannot duplicate the struct.
@@ -280,6 +285,9 @@ def emit(root, table_path, unit_filter):
             for row in members:
                 free_name = row["free"]
                 if free_name not in sigs:
+                    if host in existing:
+                        # This row landed; the host's own method is the fact.
+                        continue
                     print("    /* MISSING %s */" % free_name)
                     continue
                 ret, decls, args = sigs[free_name]

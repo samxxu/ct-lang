@@ -50,9 +50,20 @@ def main():
     for key in ("units", "legacy", "tagged", "categories", "baseline"):
         if key not in free:
             problems.append("free.%s missing" % key)
-    if free.get("legacy") != 1425:
-        problems.append("free.legacy is %r, expected 1425 (O7.0 must not move it)"
-                        % (free.get("legacy"),))
+    # O7.0 pinned 1425 because it moved no unit.  O7.1+ may only shrink it:
+    # the live number must equal the sum of the baseline TSV rows.
+    baseline = os.path.join(ROOT, "tools", "gates", "ct-free-baseline.tsv")
+    pinned = 0
+    with open(baseline, encoding="utf-8") as fh:
+        for line in fh:
+            if line.startswith("#") or not line.strip():
+                continue
+            pinned += int(line.rstrip("\n").split("\t")[1])
+    if free.get("legacy") != pinned:
+        problems.append("free.legacy is %r, baseline rows sum to %d"
+                        % (free.get("legacy"), pinned))
+    if pinned > 1425:
+        problems.append("free baseline grew to %d (O7.0 pin 1425)" % pinned)
     cats = free.get("categories") or {}
     for cat in ("pure", "callback", "ffi", "entry", "factory", "test"):
         if cat not in cats:
