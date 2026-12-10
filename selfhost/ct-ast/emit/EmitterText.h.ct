@@ -35,53 +35,66 @@ import symbols::SymbolsTypeText;
 #define TEXT_LIMIT 65536
 
 namespace emit;
+
+pub struct ct_EmitTextNs {
+}
 /* A stateless unit: the type exists only because a unit file is
    named after its main type. Nothing instantiates it. */
 pub struct EmitterText {
     int unused;
 }
 
-pub int dims_depth(const char *dims);
-pub int hoist_ctype(int n, char *out, int cap, int *depth);
-pub const char *sb_prefix(int kind);
-pub int sb_text_has_word(const char *txt, const char *w);
-pub int sb_text_place_p(const char *e);
-pub int sb_view_ret(const char *t);
-pub int unit_has_adt(struct Symbols *sym, int u, int pub_only);
-pub int init_has_elem_groups(const char *t);
-pub const char *elem_ret_ctype(struct Symbols *sym, int inst, const char *text);
+
+
+
+
+
+
+
+
+
 
 /* Number of array dimensions in a declarator suffix (`[2][3]` is 2). A trait
    object needs one vptr slot per element; more than one dimension leaves no
    reachable slot, so the emitter rejects it instead of emitting bad C. */
-int dims_depth(const char *dims)
-{
+impl ct_EmitTextNs {
+    pub static int dims(const char *dims)
+    {
     int i, n;
     n = 0;
     for (i = 0; dims[i]; i++)
         if (dims[i] == '[') n++;
     return n;
 }
+}
+
 
 /* Phase 31 O3: the shared static type reader, reached through its singleton.
    A trait method is dispatched through a named receiver only, so the pointer is
    held in a local. */
-int hoist_ctype(int n, char *out, int cap, int *depth)
-{
+impl ct_EmitTextNs {
+    pub static int hoist(int n, char *out, int cap, int *depth)
+    {
     struct Expr *ex;
     ex = grammar::Expr::get();
     return ex->slices.static_type->static_ctype(n, out, cap, depth, 0);
 }
-
-/* SH-102: the method prefix for a kind from `ct_is_string_value_type`. */
-const char *sb_prefix(int kind)
-{
-    return kind == 2 ? "U16String" : "String";
 }
 
+
+/* SH-102: the method prefix for a kind from `ct_is_string_value_type`. */
+impl ct_EmitTextNs {
+    pub static const char * prefix(int kind)
+    {
+    return kind == 2 ? "U16String" : "String";
+}
+}
+
+
 /* A whole identifier in a captured raw initialiser. */
-int sb_text_has_word(const char *txt, const char *w)
-{
+impl ct_EmitTextNs {
+    pub static int has_word(const char *txt, const char *w)
+    {
     size_t n = strlen(w);
     const char *p = txt;
     if (n == 0) return 0;
@@ -93,11 +106,14 @@ int sb_text_has_word(const char *txt, const char *w)
     }
     return 0;
 }
+}
+
 
 /* 1 when the text is a C place (so `&(text)` is legal): an optional `*`, an
    identifier, then `.field` / `->field` / `[index]` suffixes. */
-int sb_text_place_p(const char *e)
-{
+impl ct_EmitTextNs {
+    pub static int is_place(const char *e)
+    {
     const char *p = e;
     int n;
     if (!p) return 0;
@@ -141,13 +157,16 @@ int sb_text_place_p(const char *e)
     while (*p == ' ' || *p == '\t') p++;
     return *p == 0;
 }
+}
+
 
 /* 1 when a return type can hand back a view of a local owning handle: a
    borrowed `Str` / `U16Str`, a slice, or any pointer. Releasing that local
    would dangle the view, so the escape is left to the author (the P-4.5
    pass-through rule) and the binding is not released on that path. */
-int sb_view_ret(const char *t)
-{
+impl ct_EmitTextNs {
+    pub static int view_ret(const char *t)
+    {
     if (t == 0) return 0;
     if (strncmp(t, "struct ", 7) == 0) t += 7;
     if (strcmp(t, "Str") == 0 || strcmp(t, "U16Str") == 0
@@ -155,6 +174,8 @@ int sb_view_ret(const char *t)
     if (strchr(t, '*')) return 1;
     return 0;
 }
+}
+
 
 /* ---- Phase 84: ADT layout and `match` emission ----
 
@@ -165,8 +186,9 @@ int sb_view_ret(const char *t)
 
    `unit_has_adt` decides the `<stddef.h>` include: only the unit that writes the
    layout also writes the `_Static_assert`s, and only those need `offsetof`. */
-int unit_has_adt(struct Symbols *sym, int u, int pub_only)
-{
+impl ct_EmitTextNs {
+    pub static int has_adt(struct Symbols *sym, int u, int pub_only)
+    {
     int i, n;
     struct Adt *adts = symbols::sym_adt(sym)->regs->adt.ct_adts(&n);
 
@@ -177,12 +199,15 @@ int unit_has_adt(struct Symbols *sym, int u, int pub_only)
     }
     return 0;
 }
+}
+
 
 /* True when a captured initialiser is `{ { … }, … }`: at least one element
    group, which is where `emit_elem_vptrs` puts the vptrs. `{ 0 }` and `{}` have
    none, so those keep the constructor path. */
-int init_has_elem_groups(const char *t)
-{
+impl ct_EmitTextNs {
+    pub static int has_elem_groups(const char *t)
+    {
     int i, depth;
     depth = 0;
     for (i = 0; t[i]; i++) {
@@ -204,6 +229,8 @@ int init_has_elem_groups(const char *t)
     }
     return 0;
 }
+}
+
 
 /* Phase 31 O3 (S5b): the declared return type of an inherent method, with the
    instance's type arguments substituted and any nested instance resolved.
@@ -212,8 +239,9 @@ int init_has_elem_groups(const char *t)
    NULL is OOM or an over-long spelling. The substitution and resolve helpers
    keep their own formal cap, so the two working rows below are exactly as
    long as those helpers can answer. */
-const char *elem_ret_ctype(struct Symbols *sym, int inst, const char *text)
-{
+impl ct_EmitTextNs {
+    pub static const char * ret_ctype(struct Symbols *sym, int inst, const char *text)
+    {
     const char *cur;
     int ti, tn, k, j;
     struct StructInst *ins;
@@ -250,3 +278,5 @@ const char *elem_ret_ctype(struct Symbols *sym, int inst, const char *text)
     }
     return source::ct_intern(cur);
 }
+}
+

@@ -231,6 +231,7 @@ struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
 struct Vec_int;
 struct semantics_TypeCheck;
+struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_ct_EmitMapTextNs;
@@ -1971,7 +1972,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_unit_init_needed(void *self
     k = (*ct_ast_Arena_node(a, n)).a;
     if ((((((k >= 0) && ((*ct_ast_Arena_node(a, k)).kind == N_RAW)) && (*ct_ast_Arena_node(a, n)).text3[0]) && init->__emit_initops_vptr->type_has_vptr(init, (*ct_ast_Arena_node(a, n)).text)) && (!init->__emit_initops_vptr->type_needs_nested_init(init, (*ct_ast_Arena_node(a, n)).text))))     {
         lit = ((*ct_ast_Arena_node(a, k)).aux ? ct_ast_strpool_at((int)((*ct_ast_Arena_node(a, k)).num)) : (*ct_ast_Arena_node(a, k)).text);
-        if (ct_emit_init_has_elem_groups(lit))         {
+        if (ct_emit_ct_EmitTextNs_has_elem_groups(lit))         {
             return 0;
         }
     }

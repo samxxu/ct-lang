@@ -351,6 +351,7 @@ emit	ct_EmitSlices	row
 emit	ct_EmitStmtDecl	value
 emit	ct_EmitStmtMisc	host
 emit	ct_EmitSupport	session
+emit	ct_EmitTextNs	host
 emit	ct_EmitTry	value
 emit	EmitAlloc	row
 emit	EmitBuf	row

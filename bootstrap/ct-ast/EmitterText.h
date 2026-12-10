@@ -155,6 +155,7 @@ struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
 struct Vec_int;
 struct semantics_TypeCheck;
+struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_ct_EmitMapTextNs;
@@ -471,17 +472,19 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct emit_ct_EmitTextNs {
+};
 struct emit_EmitterText {
     int unused;
 };
-int ct_emit_dims_depth(const char *);
-int ct_emit_hoist_ctype(int, char *, int, int *);
-const char * ct_emit_sb_prefix(int);
-int ct_emit_sb_text_has_word(const char *, const char *);
-int ct_emit_sb_text_place_p(const char *);
-int ct_emit_sb_view_ret(const char *);
-int ct_emit_unit_has_adt(struct symbols_Symbols *, int, int);
-int ct_emit_init_has_elem_groups(const char *);
-const char * ct_emit_elem_ret_ctype(struct symbols_Symbols *, int, const char *);
+int ct_emit_ct_EmitTextNs_dims(const char * dims);
+int ct_emit_ct_EmitTextNs_hoist(int n, char * out, int cap, int * depth);
+const char * ct_emit_ct_EmitTextNs_prefix(int kind);
+int ct_emit_ct_EmitTextNs_has_word(const char * txt, const char * w);
+int ct_emit_ct_EmitTextNs_is_place(const char * e);
+int ct_emit_ct_EmitTextNs_view_ret(const char * t);
+int ct_emit_ct_EmitTextNs_has_adt(struct symbols_Symbols * sym, int u, int pub_only);
+int ct_emit_ct_EmitTextNs_has_elem_groups(const char * t);
+const char * ct_emit_ct_EmitTextNs_ret_ctype(struct symbols_Symbols * sym, int inst, const char * text);
 
 #endif

@@ -287,7 +287,7 @@ impl DeclWriterOps for DeclWriter {
             && !self->ctx->host->gen.init->type_needs_nested_init((*self->ctx->host->env.arena->node(n)).text)) {
             lit = (*self->ctx->host->env.arena->node(a)).aux ? ast::strpool_at( (int)(*self->ctx->host->env.arena->node(a)).num)
                                          : (*self->ctx->host->env.arena->node(a)).text;
-            if (init_has_elem_groups(lit)) return 0;
+            if (ct_EmitTextNs::has_elem_groups(lit)) return 0;
         }
         return 1;
     }
@@ -542,7 +542,7 @@ impl DeclTypeOps for DeclWriter {
            `?` there has no error target (L44-4). */
         self->ctx->host->fails.cur_ret = "";
         if (self->ctx->host->gen.init->type_needs_init((*self->ctx->host->env.arena->node(n)).text)
-            && dims_depth((*self->ctx->host->env.arena->node(n)).text3) > 1)
+            && ct_EmitTextNs::dims((*self->ctx->host->env.arena->node(n)).text3) > 1)
             return self->dfail_from(n, "a multi-dimensional array cannot hold trait-carrying values");
         if (self->ctx->host->modes.freestanding && *self->ctx->host->modes.freestanding && self->unit_init_needed(n))
             return self->dfail_from(n,

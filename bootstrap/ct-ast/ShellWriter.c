@@ -207,6 +207,7 @@ struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
 struct Vec_int;
 struct semantics_TypeCheck;
+struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_ct_EmitMapTextNs;
@@ -2185,7 +2186,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
                     got_rel = 1;
                 }
                 if (((strcmp((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, "retain") == 0) && (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text[0]))                 {
-                    const char * ret = ct_emit_elem_ret_ctype(_self->ctx->host->env.sym, inst, (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text);
+                    const char * ret = ct_emit_ct_EmitTextNs_ret_ctype(_self->ctx->host->env.sym, inst, (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text);
                     if ((ret && (strcmp(ret, want) == 0)))                     {
                         got_r = 1;
                     }

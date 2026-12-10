@@ -1573,7 +1573,7 @@ impl ShellCellOps for ShellWriter {
                     if (strcmp((*self->ctx->host->env.arena->node(m)).text2, "release") == 0) got_rel = 1;
                     if (strcmp((*self->ctx->host->env.arena->node(m)).text2, "retain") == 0
                         && (*self->ctx->host->env.arena->node(m)).text[0]) {
-                        const char *ret = elem_ret_ctype(self->ctx->host->env.sym, inst, (*self->ctx->host->env.arena->node(m)).text);
+                        const char *ret = ct_EmitTextNs::ret_ctype(self->ctx->host->env.sym, inst, (*self->ctx->host->env.arena->node(m)).text);
                         if (ret && strcmp(ret, want) == 0) got_r = 1;
                     }
                 }

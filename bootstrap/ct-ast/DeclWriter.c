@@ -186,6 +186,7 @@ struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
 struct Vec_int;
 struct semantics_TypeCheck;
+struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_ct_EmitMapTextNs;
@@ -665,7 +666,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclWriterOps_unit_in
     a = (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).a;
     if ((((((a >= 0) && ((*ct_ast_Arena_node(_self->ctx->host->env.arena, a)).kind == N_RAW)) && (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text3[0]) && _self->ctx->host->gen.init->__emit_initops_vptr->type_has_vptr(_self->ctx->host->gen.init, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text)) && (!_self->ctx->host->gen.init->__emit_initops_vptr->type_needs_nested_init(_self->ctx->host->gen.init, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text))))     {
         lit = ((*ct_ast_Arena_node(_self->ctx->host->env.arena, a)).aux ? ct_ast_strpool_at((int)((*ct_ast_Arena_node(_self->ctx->host->env.arena, a)).num)) : (*ct_ast_Arena_node(_self->ctx->host->env.arena, a)).text);
-        if (ct_emit_init_has_elem_groups(lit))         {
+        if (ct_emit_ct_EmitTextNs_has_elem_groups(lit))         {
             return 0;
         }
     }
@@ -1089,7 +1090,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclTypeOps_em_decl_g
     struct emit_DeclWriter *_self = self;
     (void)(nk);
     _self->ctx->host->fails.cur_ret = "";
-    if ((_self->ctx->host->gen.init->__emit_initops_vptr->type_needs_init(_self->ctx->host->gen.init, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text) && (ct_emit_dims_depth((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text3) > 1)))     {
+    if ((_self->ctx->host->gen.init->__emit_initops_vptr->type_needs_init(_self->ctx->host->gen.init, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text) && (ct_emit_ct_EmitTextNs_dims((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text3) > 1)))     {
         return _self->__emit_declwriterops_vptr->dfail_from(_self, n, "a multi-dimensional array cannot hold trait-carrying values");
     }
     if (((_self->ctx->host->modes.freestanding && (*_self->ctx->host->modes.freestanding)) && _self->__emit_declwriterops_vptr->unit_init_needed(_self, n)))     {
