@@ -333,6 +333,7 @@ struct grammar_ct_StmtDecl;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
+struct grammar_ct_StmtControlNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
 struct grammar_ct_ParseGeneric;
@@ -508,6 +509,8 @@ struct cli_Command;
 struct cli_Driver;
 extern const struct grammar_StmtControl_vtbl ct_grammar_ct_StmtControl_grammar_StmtControl_vtable;
 
-struct grammar_ct_StmtControl * ct_grammar_stmt_control_host(void);
+struct grammar_ct_StmtControlNs {
+};
+struct grammar_ct_StmtControl * ct_grammar_ct_StmtControlNs_host();
 
 #endif

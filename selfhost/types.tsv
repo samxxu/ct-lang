@@ -131,6 +131,7 @@ grammar	ct_PsTyExtra	row
 grammar	ct_PsTyHooks	row
 grammar	ct_PsWire	row
 grammar	ct_StmtControl	row
+grammar	ct_StmtControlNs	host
 grammar	ct_StmtDecl	row
 grammar	ct_StmtDefer	row
 grammar	ct_StmtJump	row
