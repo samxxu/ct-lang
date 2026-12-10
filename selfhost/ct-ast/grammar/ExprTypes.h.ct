@@ -266,19 +266,686 @@ static int chk_h_callptr_args(void *ctx, const char *ftype, const char *callee,
 static int chk_h_brace_init(void *ctx, const char *type, const char *raw,
                             struct Pos srcpos);
 
-pub struct ct_ExprTypes *expr_types_host(void);
-struct ct_ExprTypes *expr_types_host(void)
-{
-    g_chk_host.ctx = &g_expr_types;
-    g_chk_host.type = chk_h_type;
-    g_chk_host.type_text = chk_h_type_text;
-    g_chk_host.assignable = chk_h_assignable;
-    g_chk_host.mcall_args = chk_h_mcall_args;
-    g_chk_host.callptr_args = chk_h_callptr_args;
-    g_chk_host.brace_init = chk_h_brace_init;
-    grammar::ct_TypeChkNs::chk_bind(&g_chk_host);
-    return &g_expr_types;
+/* REF-3c O7.7: the six `ck_*` judgement entries keep no state of their own
+   and take the `ct_ExprTypes` host explicitly.  `ck_type_text` is
+   self-recursive, so the entries are methods of a small `ExprTypesOps` trait
+   implemented on the 0-field namespace singleton: the trait declaration is
+   the forward prototype Ct methods otherwise lack. */
+pub trait ExprTypesOps {
+    int ck_callptr_args(struct ct_ExprTypes *et, const char *ftype, const char *callee, int args,
+                           struct Pos srcpos);
+    int ck_brace_init(struct ct_ExprTypes *et, const char *type, const char *raw, struct Pos srcpos);
+    const char *ck_type_text(struct ct_ExprTypes *et, int n, int *is_zero);
+    int ck_type(struct ct_ExprTypes *et, int n, char *out, int cap, int *is_zero);
+    int ck_assignable(struct ct_ExprTypes *et, const char *formal, const char *actual, int is_zero, int diag);
+    int ck_mcall_args(struct ct_ExprTypes *et, const char *ibase, const char *fname, int args);
 }
+
+pub struct ct_ExprTypesNs {
+} use ExprTypesOps;
+
+static struct ct_ExprTypesNs g_expr_types_ns;
+
+impl ct_ExprTypesNs {
+    pub static struct ct_ExprTypesNs *get()
+    {
+        return &g_expr_types_ns;
+    }
+
+    pub static struct ct_ExprTypes *host()
+    {
+        g_chk_host.ctx = &g_expr_types;
+        g_chk_host.type = chk_h_type;
+        g_chk_host.type_text = chk_h_type_text;
+        g_chk_host.assignable = chk_h_assignable;
+        g_chk_host.mcall_args = chk_h_mcall_args;
+        g_chk_host.callptr_args = chk_h_callptr_args;
+        g_chk_host.brace_init = chk_h_brace_init;
+        ct_TypeChkNs::chk_bind(&g_chk_host);
+        return &g_expr_types;
+    }
+}
+
+
+impl ExprTypesOps for ct_ExprTypesNs {
+    int ck_callptr_args(struct ct_ExprTypes *et, const char *ftype, const char *callee, int args,
+                           struct Pos srcpos)
+    {
+        const char *ps;
+        const char *last;
+        const char *lp;
+        int off, ai, k, variadic;
+
+        if (!et->e->modes.types_mode || !*et->e->modes.types_mode) return 0;
+        if (!ftype || strstr(ftype, "(*)") == 0) return 0;
+        last = strrchr(ftype, ')');
+        if (!last) return 0;
+        lp = last;
+        while (lp > ftype && *lp != '(') lp--;
+        if (*lp != '(' || last <= lp + 1) return 0;
+        ps = source::ct_InternNs::intern_len(lp + 1, (int)(last - lp - 1));
+        if (!ps) return et->e->wire.sup->ps_fail( "out of memory");
+        off = 0;
+        ai = (args == 0) ? -1 : args;
+        k = 0;
+        variadic = 0;
+        while (ps[off]) {
+            const char *pt;
+            int start, end;
+            while (ps[off] == ' ') off++;
+            if (strncmp(ps + off, "...", 3) == 0) { variadic = 1; break; }
+            start = off;
+            while (ps[off] && ps[off] != ',') off++;
+            end = off;
+            while (end > start && ps[end - 1] == ' ') end--;
+            pt = source::ct_InternNs::intern_len(ps + start, end - start);
+            if (!pt) return et->e->wire.sup->ps_fail( "out of memory");
+            if (ps[off] == ',') off++;
+            if (strcmp(pt, "void") == 0 && ai < 0) break;
+            if (ai < 0) {
+                if (et->e->wire.sup->ps_arity_warn( srcpos, callee,
+                        source::ct_scratch_fmt("takes more arguments, %d given", k)) != 0)
+                    return -1;
+                break;
+            }
+            if (pt[0]) {
+                int z = 0;
+                const char *out = self->ck_type_text(et, ai, &z);
+                if (out) {
+                    int pline, pcol;
+                    if (ct_ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(et->e->slices.call_check)->argcap) {
+                        pline = ct_ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_line[ct_ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_base + k];
+                        pcol = ct_ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_col[ct_ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_base + k];
+                    } else {
+                        pline = srcpos.line;
+                        pcol = srcpos.col;
+                    }
+                    grammar::ct_TypeChkNs::chk_pos_set(&et->e->slices.static_type->pos, source::ct_PosNs::new(pline, pcol), k + 1);
+                    if (self->ck_assignable(et, pt, out, z, 6) != 0) return -1;
+                }
+            }
+            k++;
+            ai = (*et->e->wire.arena->node(ai)).next;
+        }
+        if (!variadic && ai >= 0) {
+            if (et->e->wire.sup->ps_arity_warn( srcpos, callee,
+                    source::ct_scratch_fmt("takes fewer arguments, %d given", k + 1)) != 0)
+                return -1;
+        }
+        return 0;
+    }
+
+    int ck_brace_init(struct ct_ExprTypes *et, const char *type, const char *raw, struct Pos srcpos)
+    {
+        const char *base;
+        const char *fname;
+        const char *actual;
+        const char *bt;
+        int si, fi, pos, i, n, item_start, item_end, depth, s0, e0, k, vstart;
+        int designated, is_zero, aline, acol;
+        size_t bl;
+
+        /* S7 REQ-TYPE-1: a brace initializer belongs to the assignment /
+           initializer class, so the compile default path reaches it through
+           the class gate; `check --types` / `build` keep the whole-B switch. */
+        if (!(et->e->modes.types_mode && *et->e->modes.types_mode)
+            && !diag::ct_DiagCfg::class_assign()) return 0;
+        if (!type || !raw) return 0;
+        bt = type;
+        if (strncmp(bt, "struct ", 7) == 0) bt += 7;
+        while (*bt == ' ') bt++;
+        bl = strlen(bt);
+        while (bl > 0 && bt[bl - 1] == ' ') bl--;
+        base = source::ct_InternNs::intern_len(bt, (int)bl);
+        if (!base) return et->e->wire.sup->ps_fail( "out of memory");
+        if (!base[0] || strchr(base, '*') || strchr(base, '[') || strchr(base, '('))
+            return 0;
+            struct AdtTable *w11_adt_156 = et->e->wire.sym->adt();
+        si = w11_adt_156->find_struct(base);
+        if (si < 0) return 0;
+        n = (int)strlen(raw);
+        if (n < 2 || raw[0] != '{' || raw[n - 1] != '}') return 0;
+        /* the first item's shape decides the whole list: C forbids mixing a
+           positional item with a designator */
+        i = 1;
+        while (i < n - 1 && ct_ExprPureNs::bplus_space(raw[i])) i++;
+        designated = (i < n - 1 && raw[i] == '.') ? 1 : 0;
+        /* F06 / SEC-17 (O3): a handle owns a private header, so a brace list
+           cannot write it -- not by designator (`{ .ptr = buf, .len = 4 }`) and
+           not positionally either. `{0}` stays legal as the empty value, and
+           Vec/Map element lists never reach this check. */
+        if (strcmp(base, "String") == 0
+            || strncmp(base, "Vec_", 4) == 0
+            || strncmp(base, "Map_", 4) == 0
+            || w11_adt_156->struct_at(si)->has_drop_impl) {
+            int only_zero = 1;
+            for (k = 1; k < n - 1; k++) {
+                if (!ct_ExprPureNs::bplus_space(raw[k]) && raw[k] != '0') {
+                    only_zero = 0;
+                    break;
+                }
+            }
+            if (!only_zero)
+                return diag::ct_DiagBanner::sem_error(srcpos,
+                    "a handle cannot be initialized by a brace list; use its constructor or `{0}`",
+                    ct_PsUtilNs::path());
+        }
+        pos = 0;
+        i = 1;
+        while (i < n - 1) {
+            item_start = i;
+            depth = 0;
+            while (i < n - 1) {
+                int c = raw[i];
+                if (c == '"' || c == '\'') {
+                    int q = c;
+                    i++;
+                    while (i < n - 1) {
+                        if (raw[i] == '\\' && i + 1 < n - 1) { i += 2; continue; }
+                        if (raw[i] == q) { i++; break; }
+                        i++;
+                    }
+                    continue;
+                }
+                if (c == '(' || c == '[' || c == '{') { depth++; i++; continue; }
+                if (c == ')' || c == ']' || c == '}') {
+                    if (depth > 0) depth--;
+                    i++;
+                    continue;
+                }
+                if (c == ',' && depth == 0) break;
+                i++;
+            }
+            item_end = i;
+            if (i < n - 1) i++;            /* skip the comma */
+            s0 = item_start;
+            e0 = item_end;
+            while (s0 < e0 && ct_ExprPureNs::bplus_space(raw[s0])) s0++;
+            while (e0 > s0 && ct_ExprPureNs::bplus_space(raw[e0 - 1])) e0--;
+            fi = -1;
+            vstart = e0;
+            if (s0 < e0 && raw[s0] == '.') {
+                int fn = 0;
+                k = s0 + 1;
+                while (k < e0 && ct_ExprPureNs::bplus_id(raw[k])) {
+                    fn++;
+                    k++;
+                }
+                fname = source::ct_InternNs::intern_len(raw + s0 + 1, fn);
+                if (!fname) return et->e->wire.sup->ps_fail( "out of memory");
+                while (k < e0 && ct_ExprPureNs::bplus_space(raw[k])) k++;
+                if (fn > 0 && k < e0 && raw[k] == '=') {
+                    k++;
+                    struct AdtTable *w11_adt_158 = et->e->wire.sym->adt();
+                    for (fi = 0; fi < w11_adt_158->struct_at(si)->nfields; fi++)
+                        if (strcmp(w11_adt_158->struct_field_at(si, fi)->name, fname) == 0)
+                            break;
+                    if (fi >= w11_adt_158->struct_at(si)->nfields) fi = -1;
+                    vstart = k;
+                }
+            } else if (!designated && s0 < e0) {
+                fi = pos;
+                vstart = s0;
+            }
+            pos++;
+            struct AdtTable *w11_adt_160 = et->e->wire.sym->adt();
+            if (fi < 0 || fi >= w11_adt_160->struct_at(si)->nfields) continue;
+            if (w11_adt_160->struct_field_at(si, fi)->dims[0]) continue;
+            while (vstart < e0 && ct_ExprPureNs::bplus_space(raw[vstart])) vstart++;
+            while (e0 > vstart && ct_ExprPureNs::bplus_space(raw[e0 - 1])) e0--;
+            if (vstart >= e0) continue;
+            actual = ct_ExprPureNs::bplus_lit_type_text(raw + vstart, e0 - vstart, &is_zero);
+            if (!actual) continue;
+            /* the item's own source position, counted from the `{` the caller
+               passed in; the diagnostic then names the item, not the brace */
+            aline = srcpos.line;
+            acol = srcpos.col;
+            for (k = 0; k < s0; k++) {
+                if (raw[k] == '\n') { aline++; acol = 1; }
+                else acol++;
+            }
+            grammar::ct_TypeChkNs::chk_pos_set(&et->e->slices.static_type->pos, source::ct_PosNs::new(aline, acol), 0);
+            /* SH-118: two legal brace-item shapes are not `chk_assignable`
+               mismatches. (1) `{ 0 }` is C aggregate zero-fill: every field
+               is defined, including an owning `String` field (SH-102 / D-015
+               §1.2 relies on it). (2) `String` / `Str` fields take a string
+               literal through the same implicit binding `String s = "x"`
+               performs (PH-80 / `lit_coerce`); SH-115's brace walk missed
+               both and reported the legal p80_retain / p81_box fixtures. */
+            {
+            struct AdtTable *w11_adt_162 = et->e->wire.sym->adt();
+                const char *fp = w11_adt_162->struct_field_at(si, fi)->type;
+                size_t fl;
+                if (is_zero) continue;
+                while (*fp == ' ' || *fp == '\t') fp++;
+                if (strncmp(fp, "struct ", 7) == 0) fp += 7;
+                fl = strlen(fp);
+                while (fl > 0 && (fp[fl - 1] == ' ' || fp[fl - 1] == '\t')) fl--;
+                if (strcmp(actual, "char *") == 0
+                    && ((fl == 6 && strncmp(fp, "String", 6) == 0)
+                        || (fl == 3 && strncmp(fp, "Str", 3) == 0)))
+                    continue;
+            }
+            struct AdtTable *w11_adt_163 = et->e->wire.sym->adt();
+            if (self->ck_assignable(et, w11_adt_163->struct_field_at(si, fi)->type,
+                                     actual, is_zero, 1) != 0)
+                return -1;
+        }
+        return 0;
+    }
+
+    const char *ck_type_text(struct ct_ExprTypes *et, int n, int *is_zero)
+    {
+        if (is_zero) *is_zero = 0;
+        if (n < 0) return (const char *)0;
+        {
+            int nk;
+
+            nk = (*et->e->wire.arena->node(n)).kind;
+            match ((NodeKind){ .tag = nk }) {
+                NodeKind.NK_UNUSED0() => { return (const char *)0; }
+                NodeKind.NK_PROG() => { return (const char *)0; }
+                NodeKind.NK_PP() => { return (const char *)0; }
+                NodeKind.NK_FUNC() => { return (const char *)0; }
+                NodeKind.NK_BLOCK() => { return (const char *)0; }
+                NodeKind.NK_RET() => { return (const char *)0; }
+                NodeKind.NK_EXPR() => { return (const char *)0; }
+                NodeKind.NK_CALL() => { return et->e->chk_type_static_text( n); }
+                NodeKind.NK_NUM() => {
+                /* D32-5: every arithmetic spelling is one class, so the literal
+                   stays `int` whatever its suffix. `is_zero` is the null pointer
+                   constant flag the caller hands to `chk_assignable`. */
+                if (is_zero) *is_zero = ((*et->e->wire.arena->node(n)).num == 0);
+                return "int";
+                }
+                NodeKind.NK_STR() => {
+                /* a string literal is `char *` in a value context; a character
+                   literal stays the arithmetic class (`int`). PH-80: a literal
+                   already bound to String/Str answers that type. */
+                if ((*et->e->wire.arena->node(n)).aux == 1) return "String";
+                if ((*et->e->wire.arena->node(n)).aux == 2) return "Str";
+                return ast::strpool_at( (int)(*et->e->wire.arena->node(n)).num)[0] == '\''
+                       ? "int" : "char *";
+                }
+                NodeKind.NK_VAR() => { return et->e->chk_type_static_text( n); }
+                NodeKind.NK_BIN() => {
+    {
+                int op = (int)(*et->e->wire.arena->node(n)).aux;
+                if ((op >= B_LT && op <= B_NE) || op == B_AND || op == B_OR)
+                    return "int";
+                if ((op >= B_ADD && op <= B_MOD) || op == B_XOR
+                    || op == B_BAND || op == B_BOR || op == B_SHL || op == B_SHR) {
+                    int zl = 0;
+                    int zr = 0;
+                    const char *l = self->ck_type_text(et, (*et->e->wire.arena->node(n)).a, &zl);
+                    const char *r = self->ck_type_text(et, (*et->e->wire.arena->node(n)).b, &zr);
+                    if (!l || !r) return (const char *)0;
+                    if (strcmp(l, "double") == 0 || strcmp(r, "double") == 0)
+                        return "double";
+                    if (strcmp(l, "int") == 0 && strcmp(r, "int") == 0)
+                        return "int";
+                    return (const char *)0;
+                }
+                return (const char *)0;
+            }
+                }
+                NodeKind.NK_DECL() => { return (const char *)0; }
+                NodeKind.NK_ASSIGN() => { return (const char *)0; }
+                NodeKind.NK_IF() => { return (const char *)0; }
+                NodeKind.NK_WHILE() => { return (const char *)0; }
+                NodeKind.NK_FOR() => { return (const char *)0; }
+                NodeKind.NK_UNARY() => {
+    {
+                int op = (int)(*et->e->wire.arena->node(n)).aux;
+                if (op == U_NOT || op == U_BNOT) return "int";
+                if (op == U_NEG) {
+                    int z = 0;
+                    const char *t = self->ck_type_text(et, (*et->e->wire.arena->node(n)).a, &z);
+                    if (!t) return (const char *)0;
+                    if (strcmp(t, "int") != 0 && strcmp(t, "double") != 0)
+                        return (const char *)0;
+                    return t;
+                }
+                return (const char *)0;
+            }
+                }
+                NodeKind.NK_POST() => { return (const char *)0; }
+                NodeKind.NK_PARAM() => { return (const char *)0; }
+                NodeKind.NK_STRUCT() => { return (const char *)0; }
+                NodeKind.NK_TYPEDEF() => { return (const char *)0; }
+                NodeKind.NK_GLOBAL() => { return (const char *)0; }
+                NodeKind.NK_FIELD() => { return (const char *)0; }
+                NodeKind.NK_MEMBER() => { return et->e->chk_type_static_text( n); }
+                NodeKind.NK_ARROW() => { return et->e->chk_type_static_text( n); }
+                NodeKind.NK_INDEX() => { return et->e->chk_type_static_text( n); }
+                NodeKind.NK_ADDR() => { return et->e->chk_type_static_text( n); }
+                NodeKind.NK_DEREF() => { return et->e->chk_type_static_text( n); }
+                NodeKind.NK_METHOD() => { return (const char *)0; }
+                NodeKind.NK_MCALL() => { return et->e->chk_type_static_text( n); }
+                NodeKind.NK_RAW() => { return (const char *)0; }
+                NodeKind.NK_UNUSED32() => { return (const char *)0; }
+                NodeKind.NK_IMPL() => { return (const char *)0; }
+                NodeKind.NK_BOX() => { return (const char *)0; }
+                NodeKind.NK_CAST() => {
+                /* PH-68-R2: a cast's type is its target spelling. */
+                return (*et->e->wire.arena->node(n)).text;
+                }
+                NodeKind.NK_SIZEOF() => { return (const char *)0; }
+                NodeKind.NK_TERN() => {
+    {
+                /* Both arms must agree; the node's value type is that type. */
+                int z1 = 0;
+                int z2 = 0;
+                const char *t1 = self->ck_type_text(et, (*et->e->wire.arena->node(n)).b, &z1);
+                const char *t2 = self->ck_type_text(et, (*et->e->wire.arena->node(n)).c, &z2);
+                if (!t1 || !t2) return (const char *)0;
+                if (strcmp(t1, t2) != 0) return (const char *)0;
+                return t1;
+            }
+                }
+                NodeKind.NK_BREAK() => { return (const char *)0; }
+                NodeKind.NK_CONT() => { return (const char *)0; }
+                NodeKind.NK_DECLS() => { return (const char *)0; }
+                NodeKind.NK_DELETE() => { return (const char *)0; }
+                NodeKind.NK_SWITCH() => { return (const char *)0; }
+                NodeKind.NK_CASE() => { return (const char *)0; }
+                NodeKind.NK_DOWHILE() => { return (const char *)0; }
+                NodeKind.NK_ENUM() => { return (const char *)0; }
+                NodeKind.NK_ENUMVAL() => { return (const char *)0; }
+                NodeKind.NK_OFFSETOF() => { return (const char *)0; }
+                NodeKind.NK_UNION() => { return (const char *)0; }
+                NodeKind.NK_LABEL() => { return (const char *)0; }
+                NodeKind.NK_GOTO() => { return (const char *)0; }
+                NodeKind.NK_COMPOUND() => { return (const char *)0; }
+                NodeKind.NK_EMPTY() => { return (const char *)0; }
+                NodeKind.NK_VAARG() => { return (const char *)0; }
+                NodeKind.NK_FNUM() => { return "double"; }
+                NodeKind.NK_SASSERT() => { return (const char *)0; }
+                NodeKind.NK_FIELDS() => { return (const char *)0; }
+                NodeKind.NK_PRE() => { return (const char *)0; }
+                NodeKind.NK_RAW_TEXT() => { return (const char *)0; }
+                NodeKind.NK_CLOSURE() => { return (const char *)0; }
+                NodeKind.NK_LOOP() => { return (const char *)0; }
+                NodeKind.NK_INIT_RANGE() => { return (const char *)0; }
+                NodeKind.NK_FOREACH() => { return (const char *)0; }
+                NodeKind.NK_INTO() => { return (const char *)0; }
+                NodeKind.NK_INTO_SELF() => { return (const char *)0; }
+                NodeKind.NK_INIT_BRACE() => { return (const char *)0; }
+                NodeKind.NK_INIT_ITEM() => { return (const char *)0; }
+                NodeKind.NK_INIT_MBRACE() => { return (const char *)0; }
+                NodeKind.NK_UNUSED68() => { return (const char *)0; }
+                NodeKind.NK_DEFER() => { return (const char *)0; }
+                NodeKind.NK_DEFER_RUN() => { return (const char *)0; }
+                NodeKind.NK_TRY() => {
+    {
+                int ad = 0;
+                /* Phase 44 (D44-2 / D44-5, L44-1..3): the operand must be a
+                   `Result<T, E>`, and a value-returning function must answer a
+                   `Result<U, E>` whose error parameter is the same `E`. A void
+                   function only needs some `Result` operand: its failure has no
+                   payload to carry. The judged type is `T`. */
+                const char *opty;
+                const char *otag;
+                const char *oval;
+                const char *oerr;
+                const char *rtag;
+                const char *rval;
+                const char *rerr;
+                int oi;
+                int line = (*et->e->wire.arena->node(n)).line;
+                int col = (int)(*et->e->wire.arena->node(n)).num;
+
+                opty = et->e->slices.static_type->static_ctype_text((*et->e->wire.arena->node(n)).a, &ad, 0);
+                if (!opty || ad != 0) {
+                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), "'?' needs a Result operand",
+                                             ct_PsUtilNs::path());
+                    return (const char *)0;
+                }
+                otag = et->e->slices.types->result_tag_text(opty);
+                if (!otag) {
+                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), "'?' needs a Result operand",
+                                             ct_PsUtilNs::path());
+                    return (const char *)0;
+                }
+                oi = et->e->wire.sym->adt()->regs->inst.ct_inst_find(otag);
+                oval = et->e->slices.types->result_cols_text(oi, &oerr);
+                if (!oval) {
+                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), "'?' needs a Result operand",
+                                             ct_PsUtilNs::path());
+                    return (const char *)0;
+                }
+                if (!et->e->wire.sym->ctx()->ret_type[0]) {
+                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), "'?' is not allowed here",
+                                             ct_PsUtilNs::path());
+                    return (const char *)0;
+                }
+                if (strcmp(et->e->wire.sym->ctx()->ret_type, "void") != 0) {
+                    rtag = et->e->slices.types->result_tag_text(et->e->wire.sym->ctx()->ret_type);
+                    if (!rtag) {
+                        diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
+                            "postfix '?' needs a function returning Result",
+                            ct_PsUtilNs::path());
+                        return (const char *)0;
+                    }
+                    oi = et->e->wire.sym->adt()->regs->inst.ct_inst_find(rtag);
+                    rval = et->e->slices.types->result_cols_text(oi, &rerr);
+                    if (!rval) {
+                        diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
+                            "postfix '?' needs a function returning Result",
+                            ct_PsUtilNs::path());
+                        return (const char *)0;
+                    }
+                    if (strcmp(oerr, rerr) != 0) {
+                        diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), source::ct_scratch_fmt(
+                            "'?': expected error type '%s', got '%s'", rerr, oerr),
+                            ct_PsUtilNs::path());
+                        return (const char *)0;
+                    }
+                }
+                return oval;
+            }
+                }
+                NodeKind.NK_OPT() => { return (const char *)0; }
+                NodeKind.NK_MATSEQ() => { return (const char *)0; }
+                NodeKind.NK_SLICE_INDEX() => { return (const char *)0; }
+                NodeKind.NK_SLICE_RANGE() => { return (const char *)0; }
+                NodeKind.NK_SLICE_GET() => { return (const char *)0; }
+                NodeKind.NK_NEWOBJ() => { return (const char *)0; }
+                NodeKind.NK_MATCH() => {
+                /* LANG-29 S4 / B5: an expression match carries its unified arm
+                   type; the statement form still has none here. */
+                if (((*et->e->wire.arena->node(n)).sflags & 8) != 0
+                    && (*et->e->wire.arena->node(n)).text2[0])
+                    return (*et->e->wire.arena->node(n)).text2;
+                return (const char *)0;
+                }
+                NodeKind.NK_ARM() => { return (const char *)0; }
+                NodeKind.NK_BIND() => { return (const char *)0; }
+                NodeKind.NK_ADTCTOR() => { return et->e->chk_type_static_text( n); }
+                NodeKind.NK_ADTFIELD() => { return (const char *)0; }
+                NodeKind.NK_ADTMEM() => { return (const char *)0; }
+            }
+        }
+    }
+
+    int ck_type(struct ct_ExprTypes *et, int n, char *out, int cap, int *is_zero)
+    {
+        const char *t;
+
+        if (is_zero) *is_zero = 0;
+        if (n < 0 || !out || cap < 2) return -1;
+        out[0] = 0;
+        t = self->ck_type_text(et, n, is_zero);
+        if (!t) return -1;
+        if (snprintf(out, (size_t)cap, "%s", t) >= cap) return -1;
+        return 0;
+    }
+
+    int ck_assignable(struct ct_ExprTypes *et, const char *formal, const char *actual, int is_zero, int diag)
+    {
+        const char *fb;
+        const char *ab;
+        const char *tr;
+        const char *label;
+        const char *msg;
+        int r;
+
+        if (!formal || !formal[0] || !actual || !actual[0]) return 0;
+        if (et->e->wire.sup->ps_is_iface_type_text( formal, &tr)) return 0;
+        if (is_zero && strchr(formal, '*')) return 0;
+        r = ct_ExprTypeTextNs::arg_class_text(formal, actual, &fb, &ab);
+        if (r == -1) return 0;
+        if (r == 2) {
+        struct AdtTable *w11_adt_164 = et->e->wire.sym->adt();
+            /* different struct spellings; the same row passes like `r == 0` */
+            int fs = w11_adt_164->find_struct(fb + 6);
+            int as = w11_adt_164->find_struct(ab + 6);
+            if (fs < 0 || as < 0 || fs == as) return 0;
+        } else if (r != 1) {
+            return 0;
+        }
+        if (diag == 6) {
+            msg = source::ct_scratch_fmt("argument %d: expected '%s', got '%s'",
+                                           grammar::ct_TypeChkNs::chk_pos_arg(&et->e->slices.static_type->pos), formal, actual);
+        } else if (diag == 8) {
+            msg = source::ct_scratch_fmt("'$' target: expected '%s', got '%s'",
+                                           formal, actual);
+        } else {
+            label = diag == 2 ? "assignment"
+                    : ((diag == 3 || diag == 7) ? "return" : "initializer");
+            msg = source::ct_scratch_fmt("%s: expected '%s', got '%s'",
+                                           label, formal, actual);
+        }
+        /* SH-115: a `$` target / hard-return mismatch is a C-invalid
+           assignment, so it does not downgrade under `--check-level=warn`. */
+        if (diag == 7 || diag == 8)
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(grammar::ct_TypeChkNs::chk_pos_line(&et->e->slices.static_type->pos), grammar::ct_TypeChkNs::chk_pos_col(&et->e->slices.static_type->pos)), msg,
+                                            ct_PsUtilNs::path());
+        /* S7 REQ-TYPE-1: on the compile default path a §4.53 class finding is
+           a hard error (level 2) or the explicit `warn` downgrade; with no
+           class level it is the same `record_type_warn` call as before, so
+           `ct build` and `ct check --types` are unchanged. */
+        return diag::ct_DiagWarn::type_class_warn(source::ct_PosNs::new(grammar::ct_TypeChkNs::chk_pos_line(&et->e->slices.static_type->pos), grammar::ct_TypeChkNs::chk_pos_col(&et->e->slices.static_type->pos)), "", msg,
+                                              ct_PsUtilNs::path());
+    }
+
+    int ck_mcall_args(struct ct_ExprTypes *et, const char *ibase, const char *fname, int args)
+    {
+        const char *base;
+        char **bn = 0;
+        char **bv = 0;
+        int bcap = 0, bvcap = 0, bnt;
+        int ii, nimpls, inst, m, found, foundm, ai, k;
+        struct StructImpl *im;
+
+        if (strncmp(ibase, "struct ", 7) != 0) return 0;
+        base = ibase + 7;
+        inst = et->e->wire.sym->adt()->regs->inst.ct_inst_find(base);
+        if (inst < 0) return 0;
+        im = et->e->wire.sym->adt()->regs->impl.ct_impls(&nimpls);
+        found = -1;
+        foundm = -1;
+        {
+            /* PH-80: the most specific matching block owns the signature, the
+               same rule the emitter applies. Without it a concrete
+               `Map<String, V>` key block loses to the generic `Map<K, V>` and
+               the checker compares the borrowed `Str` argument against the
+               instance's `String` key type. */
+            int bestscore = -1;
+            for (ii = 0; im && ii < nimpls; ii++) {
+                int score;
+                if (im[ii].use[0]) continue;
+                if (!et->e->wire.sym->adt()->regs->impl.ct_impl_matches(ii, inst)) continue;
+                score = ct_ExprTypeTextSubstNs::inst_impl_score(et->e->wire.sym, ii);
+                for (m = (*et->e->wire.arena->node(im[ii].node)).a; m >= 0;
+                     m = (*et->e->wire.arena->node(m)).next)
+                    if (strcmp((*et->e->wire.arena->node(m)).text2, fname) == 0) {
+                        if (score > bestscore) {
+                            bestscore = score;
+                            found = ii;
+                            foundm = m;
+                        }
+                        break;
+                    }
+            }
+        }
+        if (found < 0) return 0;
+        /* SH-65/SH-67: a closure is a (trampoline, env) pair, but a struct/trait
+           method emits one C argument per source argument. Builtin container
+           methods (`each`) have their own expansion and are exempt. */
+        {
+            int pair_ok = 0;
+            int np = 0, pk2;
+            for (pk2 = (*et->e->wire.arena->node(foundm)).a; pk2 > 0; pk2 = (*et->e->wire.arena->node(pk2)).next) np++;
+            if (np == 2) {
+                pk2 = (*et->e->wire.arena->node((*et->e->wire.arena->node(foundm)).a)).next;
+                if (pk2 > 0 && strstr((*et->e->wire.arena->node(pk2)).text, "void *")) pair_ok = 1;
+            }
+            {
+            int ca;
+            for (ca = args; ca >= 0; ca = (*et->e->wire.arena->node(ca)).next) {
+                int is_cl = 0, clnode = -1;
+                if ((*et->e->wire.arena->node(ca)).kind == N_CLOSURE) {
+                    is_cl = 1;
+                    clnode = ca;
+                } else if ((*et->e->wire.arena->node(ca)).kind == N_VAR) {
+                struct ParseCtx *w11_ctx_311 = et->e->wire.sym->ctx();
+                    int cv = w11_ctx_311->find_var((*et->e->wire.arena->node(ca)).text2);
+                    struct Scope *w11_scope_312 = et->e->wire.sym->scope();
+                    if (cv >= 0 && w11_scope_312->var_at(cv)->is_closure) is_cl = 1;
+                }
+                if (!is_cl) continue;
+                if (clnode >= 0 && pair_ok) {
+                    const char *host = (*et->e->wire.arena->node((*et->e->wire.arena->node(foundm)).a)).text;
+                    if (et->e->closure_match( (int)(*et->e->wire.arena->node(clnode)).num,
+                                      host, 1, 1) != 0)
+                        return -1;
+                    continue;
+                }
+                if (!symbols::ct_TypeTextNs::is_container(ibase))
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(grammar::ct_TypeChkNs::chk_pos_line(&et->e->slices.static_type->pos), grammar::ct_TypeChkNs::chk_pos_col(&et->e->slices.static_type->pos)),
+                        "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
+                        ct_PsUtilNs::path());
+            }
+            }
+        }
+        bnt = im[found].ntparams;
+        if (bnt > 0) {
+            bn = symbols::ct_TypeInstNs::rows_reserve(bn, bcap, bnt, &bcap);
+            bv = symbols::ct_TypeInstNs::rows_reserve(bv, bvcap, bnt, &bvcap);
+            if (!bn || bcap < bnt || !bv || bvcap < bnt) return 0;
+        }
+        if (et->e->wire.sym->adt()->regs->impl.ct_method_bind(found, inst, bn, bv, bnt) < 0)
+            return 0;
+        ai = args;
+        k = 0;
+        {
+            int pi = (*et->e->wire.arena->node(foundm)).a;
+            while (pi >= 0 && ai > 0) {
+                int is_zero = 0;
+                const char *fty = ct_ExprTypeTextSubstNs::subst_tparam_text((*et->e->wire.arena->node(pi)).text,
+                                                    bn, bv, bnt);
+                const char *out = fty ? self->ck_type_text(et, ai, &is_zero)
+                                      : (const char *)0;
+                if (out) {
+                    int pline = grammar::ct_TypeChkNs::chk_pos_line(&et->e->slices.static_type->pos);
+                    int pcol = grammar::ct_TypeChkNs::chk_pos_col(&et->e->slices.static_type->pos);
+                    if (ct_ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(et->e->slices.call_check)->argcap) {
+                        pline = ct_ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_line[ct_ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_base + k];
+                        pcol = ct_ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_col[ct_ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_base + k];
+                    }
+                    grammar::ct_TypeChkNs::chk_pos_set(&et->e->slices.static_type->pos, source::ct_PosNs::new(pline, pcol), k + 1);
+                    if (self->ck_assignable(et, fty, out, is_zero, 6) != 0) return -1;
+                }
+                ai = (*et->e->wire.arena->node(ai)).next;
+                pi = (*et->e->wire.arena->node(pi)).next;
+                k++;
+            }
+        }
+        return 0;
+    }
+}
+
 
 /* SH-115: judge a call through a function pointer. The callee's spelling
    carries its prototype (`RET (*)(params)`), so the same kernel the named
@@ -287,72 +954,6 @@ struct ct_ExprTypes *expr_types_host(void)
    match. `...` accepts extra actuals. A spelling without `(*)`, or a
    prototype the tables cannot pin, answers 0 and the call stays silent
    (D32-4's "undecidable is not an error"). */
-static int ck_callptr_args(struct ct_ExprTypes *self, const char *ftype, const char *callee, int args,
-                       struct Pos srcpos)
-{
-    const char *ps;
-    const char *last;
-    const char *lp;
-    int off, ai, k, variadic;
-
-    if (!self->e->modes.types_mode || !*self->e->modes.types_mode) return 0;
-    if (!ftype || strstr(ftype, "(*)") == 0) return 0;
-    last = strrchr(ftype, ')');
-    if (!last) return 0;
-    lp = last;
-    while (lp > ftype && *lp != '(') lp--;
-    if (*lp != '(' || last <= lp + 1) return 0;
-    ps = source::ct_InternNs::intern_len(lp + 1, (int)(last - lp - 1));
-    if (!ps) return self->e->wire.sup->ps_fail( "out of memory");
-    off = 0;
-    ai = (args == 0) ? -1 : args;
-    k = 0;
-    variadic = 0;
-    while (ps[off]) {
-        const char *pt;
-        int start, end;
-        while (ps[off] == ' ') off++;
-        if (strncmp(ps + off, "...", 3) == 0) { variadic = 1; break; }
-        start = off;
-        while (ps[off] && ps[off] != ',') off++;
-        end = off;
-        while (end > start && ps[end - 1] == ' ') end--;
-        pt = source::ct_InternNs::intern_len(ps + start, end - start);
-        if (!pt) return self->e->wire.sup->ps_fail( "out of memory");
-        if (ps[off] == ',') off++;
-        if (strcmp(pt, "void") == 0 && ai < 0) break;
-        if (ai < 0) {
-            if (self->e->wire.sup->ps_arity_warn( srcpos, callee,
-                    source::ct_scratch_fmt("takes more arguments, %d given", k)) != 0)
-                return -1;
-            break;
-        }
-        if (pt[0]) {
-            int z = 0;
-            const char *out = ck_type_text(self, ai, &z);
-            if (out) {
-                int pline, pcol;
-                if (ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap) {
-                    pline = ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line[ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k];
-                    pcol = ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_col[ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k];
-                } else {
-                    pline = srcpos.line;
-                    pcol = srcpos.col;
-                }
-                grammar::ct_TypeChkNs::chk_pos_set(&self->e->slices.static_type->pos, source::ct_PosNs::new(pline, pcol), k + 1);
-                if (ck_assignable(self, pt, out, z, 6) != 0) return -1;
-            }
-        }
-        k++;
-        ai = (*self->e->wire.arena->node(ai)).next;
-    }
-    if (!variadic && ai >= 0) {
-        if (self->e->wire.sup->ps_arity_warn( srcpos, callee,
-                source::ct_scratch_fmt("takes fewer arguments, %d given", k + 1)) != 0)
-            return -1;
-    }
-    return 0;
-}
 
 /* SH-115: walk a struct brace initializer and judge the items that are one
    literal. The type table gives each field's declared type; a positional
@@ -360,164 +961,6 @@ static int ck_callptr_args(struct ct_ExprTypes *self, const char *ftype, const c
    field. A nested brace / expression / array designator is skipped, so
    only a confidently wrong literal is reported, in the same
    `initializer:` words the non-brace path uses. */
-static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char *raw, struct Pos srcpos)
-{
-    const char *base;
-    const char *fname;
-    const char *actual;
-    const char *bt;
-    int si, fi, pos, i, n, item_start, item_end, depth, s0, e0, k, vstart;
-    int designated, is_zero, aline, acol;
-    size_t bl;
-
-    /* S7 REQ-TYPE-1: a brace initializer belongs to the assignment /
-       initializer class, so the compile default path reaches it through
-       the class gate; `check --types` / `build` keep the whole-B switch. */
-    if (!(self->e->modes.types_mode && *self->e->modes.types_mode)
-        && !diag::ct_DiagCfg::class_assign()) return 0;
-    if (!type || !raw) return 0;
-    bt = type;
-    if (strncmp(bt, "struct ", 7) == 0) bt += 7;
-    while (*bt == ' ') bt++;
-    bl = strlen(bt);
-    while (bl > 0 && bt[bl - 1] == ' ') bl--;
-    base = source::ct_InternNs::intern_len(bt, (int)bl);
-    if (!base) return self->e->wire.sup->ps_fail( "out of memory");
-    if (!base[0] || strchr(base, '*') || strchr(base, '[') || strchr(base, '('))
-        return 0;
-        struct AdtTable *w11_adt_156 = self->e->wire.sym->adt();
-    si = w11_adt_156->find_struct(base);
-    if (si < 0) return 0;
-    n = (int)strlen(raw);
-    if (n < 2 || raw[0] != '{' || raw[n - 1] != '}') return 0;
-    /* the first item's shape decides the whole list: C forbids mixing a
-       positional item with a designator */
-    i = 1;
-    while (i < n - 1 && ct_ExprPureNs::bplus_space(raw[i])) i++;
-    designated = (i < n - 1 && raw[i] == '.') ? 1 : 0;
-    /* F06 / SEC-17 (O3): a handle owns a private header, so a brace list
-       cannot write it -- not by designator (`{ .ptr = buf, .len = 4 }`) and
-       not positionally either. `{0}` stays legal as the empty value, and
-       Vec/Map element lists never reach this check. */
-    if (strcmp(base, "String") == 0
-        || strncmp(base, "Vec_", 4) == 0
-        || strncmp(base, "Map_", 4) == 0
-        || w11_adt_156->struct_at(si)->has_drop_impl) {
-        int only_zero = 1;
-        for (k = 1; k < n - 1; k++) {
-            if (!ct_ExprPureNs::bplus_space(raw[k]) && raw[k] != '0') {
-                only_zero = 0;
-                break;
-            }
-        }
-        if (!only_zero)
-            return diag::ct_DiagBanner::sem_error(srcpos,
-                "a handle cannot be initialized by a brace list; use its constructor or `{0}`",
-                ct_PsUtilNs::path());
-    }
-    pos = 0;
-    i = 1;
-    while (i < n - 1) {
-        item_start = i;
-        depth = 0;
-        while (i < n - 1) {
-            int c = raw[i];
-            if (c == '"' || c == '\'') {
-                int q = c;
-                i++;
-                while (i < n - 1) {
-                    if (raw[i] == '\\' && i + 1 < n - 1) { i += 2; continue; }
-                    if (raw[i] == q) { i++; break; }
-                    i++;
-                }
-                continue;
-            }
-            if (c == '(' || c == '[' || c == '{') { depth++; i++; continue; }
-            if (c == ')' || c == ']' || c == '}') {
-                if (depth > 0) depth--;
-                i++;
-                continue;
-            }
-            if (c == ',' && depth == 0) break;
-            i++;
-        }
-        item_end = i;
-        if (i < n - 1) i++;            /* skip the comma */
-        s0 = item_start;
-        e0 = item_end;
-        while (s0 < e0 && ct_ExprPureNs::bplus_space(raw[s0])) s0++;
-        while (e0 > s0 && ct_ExprPureNs::bplus_space(raw[e0 - 1])) e0--;
-        fi = -1;
-        vstart = e0;
-        if (s0 < e0 && raw[s0] == '.') {
-            int fn = 0;
-            k = s0 + 1;
-            while (k < e0 && ct_ExprPureNs::bplus_id(raw[k])) {
-                fn++;
-                k++;
-            }
-            fname = source::ct_InternNs::intern_len(raw + s0 + 1, fn);
-            if (!fname) return self->e->wire.sup->ps_fail( "out of memory");
-            while (k < e0 && ct_ExprPureNs::bplus_space(raw[k])) k++;
-            if (fn > 0 && k < e0 && raw[k] == '=') {
-                k++;
-                struct AdtTable *w11_adt_158 = self->e->wire.sym->adt();
-                for (fi = 0; fi < w11_adt_158->struct_at(si)->nfields; fi++)
-                    if (strcmp(w11_adt_158->struct_field_at(si, fi)->name, fname) == 0)
-                        break;
-                if (fi >= w11_adt_158->struct_at(si)->nfields) fi = -1;
-                vstart = k;
-            }
-        } else if (!designated && s0 < e0) {
-            fi = pos;
-            vstart = s0;
-        }
-        pos++;
-        struct AdtTable *w11_adt_160 = self->e->wire.sym->adt();
-        if (fi < 0 || fi >= w11_adt_160->struct_at(si)->nfields) continue;
-        if (w11_adt_160->struct_field_at(si, fi)->dims[0]) continue;
-        while (vstart < e0 && ct_ExprPureNs::bplus_space(raw[vstart])) vstart++;
-        while (e0 > vstart && ct_ExprPureNs::bplus_space(raw[e0 - 1])) e0--;
-        if (vstart >= e0) continue;
-        actual = ct_ExprPureNs::bplus_lit_type_text(raw + vstart, e0 - vstart, &is_zero);
-        if (!actual) continue;
-        /* the item's own source position, counted from the `{` the caller
-           passed in; the diagnostic then names the item, not the brace */
-        aline = srcpos.line;
-        acol = srcpos.col;
-        for (k = 0; k < s0; k++) {
-            if (raw[k] == '\n') { aline++; acol = 1; }
-            else acol++;
-        }
-        grammar::ct_TypeChkNs::chk_pos_set(&self->e->slices.static_type->pos, source::ct_PosNs::new(aline, acol), 0);
-        /* SH-118: two legal brace-item shapes are not `chk_assignable`
-           mismatches. (1) `{ 0 }` is C aggregate zero-fill: every field
-           is defined, including an owning `String` field (SH-102 / D-015
-           §1.2 relies on it). (2) `String` / `Str` fields take a string
-           literal through the same implicit binding `String s = "x"`
-           performs (PH-80 / `lit_coerce`); SH-115's brace walk missed
-           both and reported the legal p80_retain / p81_box fixtures. */
-        {
-        struct AdtTable *w11_adt_162 = self->e->wire.sym->adt();
-            const char *fp = w11_adt_162->struct_field_at(si, fi)->type;
-            size_t fl;
-            if (is_zero) continue;
-            while (*fp == ' ' || *fp == '\t') fp++;
-            if (strncmp(fp, "struct ", 7) == 0) fp += 7;
-            fl = strlen(fp);
-            while (fl > 0 && (fp[fl - 1] == ' ' || fp[fl - 1] == '\t')) fl--;
-            if (strcmp(actual, "char *") == 0
-                && ((fl == 6 && strncmp(fp, "String", 6) == 0)
-                    || (fl == 3 && strncmp(fp, "Str", 3) == 0)))
-                continue;
-        }
-        struct AdtTable *w11_adt_163 = self->e->wire.sym->adt();
-        if (ck_assignable(self, w11_adt_163->struct_field_at(si, fi)->type,
-                                 actual, is_zero, 1) != 0)
-            return -1;
-    }
-    return 0;
-}
 
 /* Phase 32 S1: the type the optional `--types` pass judges. The core covers
    the shapes `static_ctype` already pins -- a variable, a member / arrow
@@ -526,252 +969,7 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
    is skipped rather than guessed (D32-4). A value that still carries array
    dimensions is not a value type either: array actuals decay in C, and the
    skip list owns that case. */
-static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
-{
-    if (is_zero) *is_zero = 0;
-    if (n < 0) return (const char *)0;
-    {
-        int nk;
 
-        nk = (*self->e->wire.arena->node(n)).kind;
-        match ((NodeKind){ .tag = nk }) {
-            NodeKind.NK_UNUSED0() => { return (const char *)0; }
-            NodeKind.NK_PROG() => { return (const char *)0; }
-            NodeKind.NK_PP() => { return (const char *)0; }
-            NodeKind.NK_FUNC() => { return (const char *)0; }
-            NodeKind.NK_BLOCK() => { return (const char *)0; }
-            NodeKind.NK_RET() => { return (const char *)0; }
-            NodeKind.NK_EXPR() => { return (const char *)0; }
-            NodeKind.NK_CALL() => { return self->e->chk_type_static_text( n); }
-            NodeKind.NK_NUM() => {
-            /* D32-5: every arithmetic spelling is one class, so the literal
-               stays `int` whatever its suffix. `is_zero` is the null pointer
-               constant flag the caller hands to `chk_assignable`. */
-            if (is_zero) *is_zero = ((*self->e->wire.arena->node(n)).num == 0);
-            return "int";
-            }
-            NodeKind.NK_STR() => {
-            /* a string literal is `char *` in a value context; a character
-               literal stays the arithmetic class (`int`). PH-80: a literal
-               already bound to String/Str answers that type. */
-            if ((*self->e->wire.arena->node(n)).aux == 1) return "String";
-            if ((*self->e->wire.arena->node(n)).aux == 2) return "Str";
-            return ast::strpool_at( (int)(*self->e->wire.arena->node(n)).num)[0] == '\''
-                   ? "int" : "char *";
-            }
-            NodeKind.NK_VAR() => { return self->e->chk_type_static_text( n); }
-            NodeKind.NK_BIN() => {
-{
-            int op = (int)(*self->e->wire.arena->node(n)).aux;
-            if ((op >= B_LT && op <= B_NE) || op == B_AND || op == B_OR)
-                return "int";
-            if ((op >= B_ADD && op <= B_MOD) || op == B_XOR
-                || op == B_BAND || op == B_BOR || op == B_SHL || op == B_SHR) {
-                int zl = 0;
-                int zr = 0;
-                const char *l = ck_type_text(self, (*self->e->wire.arena->node(n)).a, &zl);
-                const char *r = ck_type_text(self, (*self->e->wire.arena->node(n)).b, &zr);
-                if (!l || !r) return (const char *)0;
-                if (strcmp(l, "double") == 0 || strcmp(r, "double") == 0)
-                    return "double";
-                if (strcmp(l, "int") == 0 && strcmp(r, "int") == 0)
-                    return "int";
-                return (const char *)0;
-            }
-            return (const char *)0;
-        }
-            }
-            NodeKind.NK_DECL() => { return (const char *)0; }
-            NodeKind.NK_ASSIGN() => { return (const char *)0; }
-            NodeKind.NK_IF() => { return (const char *)0; }
-            NodeKind.NK_WHILE() => { return (const char *)0; }
-            NodeKind.NK_FOR() => { return (const char *)0; }
-            NodeKind.NK_UNARY() => {
-{
-            int op = (int)(*self->e->wire.arena->node(n)).aux;
-            if (op == U_NOT || op == U_BNOT) return "int";
-            if (op == U_NEG) {
-                int z = 0;
-                const char *t = ck_type_text(self, (*self->e->wire.arena->node(n)).a, &z);
-                if (!t) return (const char *)0;
-                if (strcmp(t, "int") != 0 && strcmp(t, "double") != 0)
-                    return (const char *)0;
-                return t;
-            }
-            return (const char *)0;
-        }
-            }
-            NodeKind.NK_POST() => { return (const char *)0; }
-            NodeKind.NK_PARAM() => { return (const char *)0; }
-            NodeKind.NK_STRUCT() => { return (const char *)0; }
-            NodeKind.NK_TYPEDEF() => { return (const char *)0; }
-            NodeKind.NK_GLOBAL() => { return (const char *)0; }
-            NodeKind.NK_FIELD() => { return (const char *)0; }
-            NodeKind.NK_MEMBER() => { return self->e->chk_type_static_text( n); }
-            NodeKind.NK_ARROW() => { return self->e->chk_type_static_text( n); }
-            NodeKind.NK_INDEX() => { return self->e->chk_type_static_text( n); }
-            NodeKind.NK_ADDR() => { return self->e->chk_type_static_text( n); }
-            NodeKind.NK_DEREF() => { return self->e->chk_type_static_text( n); }
-            NodeKind.NK_METHOD() => { return (const char *)0; }
-            NodeKind.NK_MCALL() => { return self->e->chk_type_static_text( n); }
-            NodeKind.NK_RAW() => { return (const char *)0; }
-            NodeKind.NK_UNUSED32() => { return (const char *)0; }
-            NodeKind.NK_IMPL() => { return (const char *)0; }
-            NodeKind.NK_BOX() => { return (const char *)0; }
-            NodeKind.NK_CAST() => {
-            /* PH-68-R2: a cast's type is its target spelling. */
-            return (*self->e->wire.arena->node(n)).text;
-            }
-            NodeKind.NK_SIZEOF() => { return (const char *)0; }
-            NodeKind.NK_TERN() => {
-{
-            /* Both arms must agree; the node's value type is that type. */
-            int z1 = 0;
-            int z2 = 0;
-            const char *t1 = ck_type_text(self, (*self->e->wire.arena->node(n)).b, &z1);
-            const char *t2 = ck_type_text(self, (*self->e->wire.arena->node(n)).c, &z2);
-            if (!t1 || !t2) return (const char *)0;
-            if (strcmp(t1, t2) != 0) return (const char *)0;
-            return t1;
-        }
-            }
-            NodeKind.NK_BREAK() => { return (const char *)0; }
-            NodeKind.NK_CONT() => { return (const char *)0; }
-            NodeKind.NK_DECLS() => { return (const char *)0; }
-            NodeKind.NK_DELETE() => { return (const char *)0; }
-            NodeKind.NK_SWITCH() => { return (const char *)0; }
-            NodeKind.NK_CASE() => { return (const char *)0; }
-            NodeKind.NK_DOWHILE() => { return (const char *)0; }
-            NodeKind.NK_ENUM() => { return (const char *)0; }
-            NodeKind.NK_ENUMVAL() => { return (const char *)0; }
-            NodeKind.NK_OFFSETOF() => { return (const char *)0; }
-            NodeKind.NK_UNION() => { return (const char *)0; }
-            NodeKind.NK_LABEL() => { return (const char *)0; }
-            NodeKind.NK_GOTO() => { return (const char *)0; }
-            NodeKind.NK_COMPOUND() => { return (const char *)0; }
-            NodeKind.NK_EMPTY() => { return (const char *)0; }
-            NodeKind.NK_VAARG() => { return (const char *)0; }
-            NodeKind.NK_FNUM() => { return "double"; }
-            NodeKind.NK_SASSERT() => { return (const char *)0; }
-            NodeKind.NK_FIELDS() => { return (const char *)0; }
-            NodeKind.NK_PRE() => { return (const char *)0; }
-            NodeKind.NK_RAW_TEXT() => { return (const char *)0; }
-            NodeKind.NK_CLOSURE() => { return (const char *)0; }
-            NodeKind.NK_LOOP() => { return (const char *)0; }
-            NodeKind.NK_INIT_RANGE() => { return (const char *)0; }
-            NodeKind.NK_FOREACH() => { return (const char *)0; }
-            NodeKind.NK_INTO() => { return (const char *)0; }
-            NodeKind.NK_INTO_SELF() => { return (const char *)0; }
-            NodeKind.NK_INIT_BRACE() => { return (const char *)0; }
-            NodeKind.NK_INIT_ITEM() => { return (const char *)0; }
-            NodeKind.NK_INIT_MBRACE() => { return (const char *)0; }
-            NodeKind.NK_UNUSED68() => { return (const char *)0; }
-            NodeKind.NK_DEFER() => { return (const char *)0; }
-            NodeKind.NK_DEFER_RUN() => { return (const char *)0; }
-            NodeKind.NK_TRY() => {
-{
-            int ad = 0;
-            /* Phase 44 (D44-2 / D44-5, L44-1..3): the operand must be a
-               `Result<T, E>`, and a value-returning function must answer a
-               `Result<U, E>` whose error parameter is the same `E`. A void
-               function only needs some `Result` operand: its failure has no
-               payload to carry. The judged type is `T`. */
-            const char *opty;
-            const char *otag;
-            const char *oval;
-            const char *oerr;
-            const char *rtag;
-            const char *rval;
-            const char *rerr;
-            int oi;
-            int line = (*self->e->wire.arena->node(n)).line;
-            int col = (int)(*self->e->wire.arena->node(n)).num;
-
-            opty = self->e->slices.static_type->static_ctype_text((*self->e->wire.arena->node(n)).a, &ad, 0);
-            if (!opty || ad != 0) {
-                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), "'?' needs a Result operand",
-                                         ct_PsUtilNs::path());
-                return (const char *)0;
-            }
-            otag = self->e->slices.types->result_tag_text(opty);
-            if (!otag) {
-                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), "'?' needs a Result operand",
-                                         ct_PsUtilNs::path());
-                return (const char *)0;
-            }
-            oi = self->e->wire.sym->adt()->regs->inst.ct_inst_find(otag);
-            oval = self->e->slices.types->result_cols_text(oi, &oerr);
-            if (!oval) {
-                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), "'?' needs a Result operand",
-                                         ct_PsUtilNs::path());
-                return (const char *)0;
-            }
-            if (!self->e->wire.sym->ctx()->ret_type[0]) {
-                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), "'?' is not allowed here",
-                                         ct_PsUtilNs::path());
-                return (const char *)0;
-            }
-            if (strcmp(self->e->wire.sym->ctx()->ret_type, "void") != 0) {
-                rtag = self->e->slices.types->result_tag_text(self->e->wire.sym->ctx()->ret_type);
-                if (!rtag) {
-                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
-                        "postfix '?' needs a function returning Result",
-                        ct_PsUtilNs::path());
-                    return (const char *)0;
-                }
-                oi = self->e->wire.sym->adt()->regs->inst.ct_inst_find(rtag);
-                rval = self->e->slices.types->result_cols_text(oi, &rerr);
-                if (!rval) {
-                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
-                        "postfix '?' needs a function returning Result",
-                        ct_PsUtilNs::path());
-                    return (const char *)0;
-                }
-                if (strcmp(oerr, rerr) != 0) {
-                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), source::ct_scratch_fmt(
-                        "'?': expected error type '%s', got '%s'", rerr, oerr),
-                        ct_PsUtilNs::path());
-                    return (const char *)0;
-                }
-            }
-            return oval;
-        }
-            }
-            NodeKind.NK_OPT() => { return (const char *)0; }
-            NodeKind.NK_MATSEQ() => { return (const char *)0; }
-            NodeKind.NK_SLICE_INDEX() => { return (const char *)0; }
-            NodeKind.NK_SLICE_RANGE() => { return (const char *)0; }
-            NodeKind.NK_SLICE_GET() => { return (const char *)0; }
-            NodeKind.NK_NEWOBJ() => { return (const char *)0; }
-            NodeKind.NK_MATCH() => {
-            /* LANG-29 S4 / B5: an expression match carries its unified arm
-               type; the statement form still has none here. */
-            if (((*self->e->wire.arena->node(n)).sflags & 8) != 0
-                && (*self->e->wire.arena->node(n)).text2[0])
-                return (*self->e->wire.arena->node(n)).text2;
-            return (const char *)0;
-            }
-            NodeKind.NK_ARM() => { return (const char *)0; }
-            NodeKind.NK_BIND() => { return (const char *)0; }
-            NodeKind.NK_ADTCTOR() => { return self->e->chk_type_static_text( n); }
-            NodeKind.NK_ADTFIELD() => { return (const char *)0; }
-            NodeKind.NK_ADTMEM() => { return (const char *)0; }
-        }
-    }
-}
-
-static int ck_type(struct ct_ExprTypes *self, int n, char *out, int cap, int *is_zero)
-{
-    const char *t;
-
-    if (is_zero) *is_zero = 0;
-    if (n < 0 || !out || cap < 2) return -1;
-    out[0] = 0;
-    t = ck_type_text(self, n, is_zero);
-    if (!t) return -1;
-    if (snprintf(out, (size_t)cap, "%s", t) >= cap) return -1;
-    return 0;
-}
 
 /* Phase 32 S3: one formal against one actual through the same kernel
    `argtype_mismatch` uses (D32-2). Every skip below is a deliberate
@@ -780,204 +978,54 @@ static int ck_type(struct ct_ExprTypes *self, int n, char *out, int cap, int *is
    never compared beyond the fact that both are pointers (D32-6/T32-1).
    The base-type and depth guard has to run before `r == 1`, or a single
    sided pointer such as `int x = "s"` would be skipped (B32-8). */
-static int ck_assignable(struct ct_ExprTypes *self, const char *formal, const char *actual, int is_zero, int diag)
-{
-    const char *fb;
-    const char *ab;
-    const char *tr;
-    const char *label;
-    const char *msg;
-    int r;
-
-    if (!formal || !formal[0] || !actual || !actual[0]) return 0;
-    if (self->e->wire.sup->ps_is_iface_type_text( formal, &tr)) return 0;
-    if (is_zero && strchr(formal, '*')) return 0;
-    r = ct_ExprTypeTextNs::arg_class_text(formal, actual, &fb, &ab);
-    if (r == -1) return 0;
-    if (r == 2) {
-    struct AdtTable *w11_adt_164 = self->e->wire.sym->adt();
-        /* different struct spellings; the same row passes like `r == 0` */
-        int fs = w11_adt_164->find_struct(fb + 6);
-        int as = w11_adt_164->find_struct(ab + 6);
-        if (fs < 0 || as < 0 || fs == as) return 0;
-    } else if (r != 1) {
-        return 0;
-    }
-    if (diag == 6) {
-        msg = source::ct_scratch_fmt("argument %d: expected '%s', got '%s'",
-                                       grammar::ct_TypeChkNs::chk_pos_arg(&self->e->slices.static_type->pos), formal, actual);
-    } else if (diag == 8) {
-        msg = source::ct_scratch_fmt("'$' target: expected '%s', got '%s'",
-                                       formal, actual);
-    } else {
-        label = diag == 2 ? "assignment"
-                : ((diag == 3 || diag == 7) ? "return" : "initializer");
-        msg = source::ct_scratch_fmt("%s: expected '%s', got '%s'",
-                                       label, formal, actual);
-    }
-    /* SH-115: a `$` target / hard-return mismatch is a C-invalid
-       assignment, so it does not downgrade under `--check-level=warn`. */
-    if (diag == 7 || diag == 8)
-        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(grammar::ct_TypeChkNs::chk_pos_line(&self->e->slices.static_type->pos), grammar::ct_TypeChkNs::chk_pos_col(&self->e->slices.static_type->pos)), msg,
-                                        ct_PsUtilNs::path());
-    /* S7 REQ-TYPE-1: on the compile default path a §4.53 class finding is
-       a hard error (level 2) or the explicit `warn` downgrade; with no
-       class level it is the same `record_type_warn` call as before, so
-       `ct build` and `ct check --types` are unchanged. */
-    return diag::ct_DiagWarn::type_class_warn(source::ct_PosNs::new(grammar::ct_TypeChkNs::chk_pos_line(&self->e->slices.static_type->pos), grammar::ct_TypeChkNs::chk_pos_col(&self->e->slices.static_type->pos)), "", msg,
-                                          ct_PsUtilNs::path());
-}
 
 /* Phase 32 S7: bind, substitute, judge. The impl block is found the same
    way `inst_inherent_method` finds the method, but here the block index
    is needed because `ct_method_bind` reads its type parameters. */
-static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const char *fname, int args)
-{
-    const char *base;
-    char **bn = 0;
-    char **bv = 0;
-    int bcap = 0, bvcap = 0, bnt;
-    int ii, nimpls, inst, m, found, foundm, ai, k;
-    struct StructImpl *im;
 
-    if (strncmp(ibase, "struct ", 7) != 0) return 0;
-    base = ibase + 7;
-    inst = self->e->wire.sym->adt()->regs->inst.ct_inst_find(base);
-    if (inst < 0) return 0;
-    im = self->e->wire.sym->adt()->regs->impl.ct_impls(&nimpls);
-    found = -1;
-    foundm = -1;
-    {
-        /* PH-80: the most specific matching block owns the signature, the
-           same rule the emitter applies. Without it a concrete
-           `Map<String, V>` key block loses to the generic `Map<K, V>` and
-           the checker compares the borrowed `Str` argument against the
-           instance's `String` key type. */
-        int bestscore = -1;
-        for (ii = 0; im && ii < nimpls; ii++) {
-            int score;
-            if (im[ii].use[0]) continue;
-            if (!self->e->wire.sym->adt()->regs->impl.ct_impl_matches(ii, inst)) continue;
-            score = ct_ExprTypeTextSubstNs::inst_impl_score(self->e->wire.sym, ii);
-            for (m = (*self->e->wire.arena->node(im[ii].node)).a; m >= 0;
-                 m = (*self->e->wire.arena->node(m)).next)
-                if (strcmp((*self->e->wire.arena->node(m)).text2, fname) == 0) {
-                    if (score > bestscore) {
-                        bestscore = score;
-                        found = ii;
-                        foundm = m;
-                    }
-                    break;
-                }
-        }
-    }
-    if (found < 0) return 0;
-    /* SH-65/SH-67: a closure is a (trampoline, env) pair, but a struct/trait
-       method emits one C argument per source argument. Builtin container
-       methods (`each`) have their own expansion and are exempt. */
-    {
-        int pair_ok = 0;
-        int np = 0, pk2;
-        for (pk2 = (*self->e->wire.arena->node(foundm)).a; pk2 > 0; pk2 = (*self->e->wire.arena->node(pk2)).next) np++;
-        if (np == 2) {
-            pk2 = (*self->e->wire.arena->node((*self->e->wire.arena->node(foundm)).a)).next;
-            if (pk2 > 0 && strstr((*self->e->wire.arena->node(pk2)).text, "void *")) pair_ok = 1;
-        }
-        {
-        int ca;
-        for (ca = args; ca >= 0; ca = (*self->e->wire.arena->node(ca)).next) {
-            int is_cl = 0, clnode = -1;
-            if ((*self->e->wire.arena->node(ca)).kind == N_CLOSURE) {
-                is_cl = 1;
-                clnode = ca;
-            } else if ((*self->e->wire.arena->node(ca)).kind == N_VAR) {
-            struct ParseCtx *w11_ctx_311 = self->e->wire.sym->ctx();
-                int cv = w11_ctx_311->find_var((*self->e->wire.arena->node(ca)).text2);
-                struct Scope *w11_scope_312 = self->e->wire.sym->scope();
-                if (cv >= 0 && w11_scope_312->var_at(cv)->is_closure) is_cl = 1;
-            }
-            if (!is_cl) continue;
-            if (clnode >= 0 && pair_ok) {
-                const char *host = (*self->e->wire.arena->node((*self->e->wire.arena->node(foundm)).a)).text;
-                if (self->e->closure_match( (int)(*self->e->wire.arena->node(clnode)).num,
-                                  host, 1, 1) != 0)
-                    return -1;
-                continue;
-            }
-            if (!symbols::ct_TypeTextNs::is_container(ibase))
-                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(grammar::ct_TypeChkNs::chk_pos_line(&self->e->slices.static_type->pos), grammar::ct_TypeChkNs::chk_pos_col(&self->e->slices.static_type->pos)),
-                    "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
-                    ct_PsUtilNs::path());
-        }
-        }
-    }
-    bnt = im[found].ntparams;
-    if (bnt > 0) {
-        bn = symbols::ct_TypeInstNs::rows_reserve(bn, bcap, bnt, &bcap);
-        bv = symbols::ct_TypeInstNs::rows_reserve(bv, bvcap, bnt, &bvcap);
-        if (!bn || bcap < bnt || !bv || bvcap < bnt) return 0;
-    }
-    if (self->e->wire.sym->adt()->regs->impl.ct_method_bind(found, inst, bn, bv, bnt) < 0)
-        return 0;
-    ai = args;
-    k = 0;
-    {
-        int pi = (*self->e->wire.arena->node(foundm)).a;
-        while (pi >= 0 && ai > 0) {
-            int is_zero = 0;
-            const char *fty = ct_ExprTypeTextSubstNs::subst_tparam_text((*self->e->wire.arena->node(pi)).text,
-                                                bn, bv, bnt);
-            const char *out = fty ? ck_type_text(self, ai, &is_zero)
-                                  : (const char *)0;
-            if (out) {
-                int pline = grammar::ct_TypeChkNs::chk_pos_line(&self->e->slices.static_type->pos);
-                int pcol = grammar::ct_TypeChkNs::chk_pos_col(&self->e->slices.static_type->pos);
-                if (ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap) {
-                    pline = ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line[ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k];
-                    pcol = ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_col[ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k];
-                }
-                grammar::ct_TypeChkNs::chk_pos_set(&self->e->slices.static_type->pos, source::ct_PosNs::new(pline, pcol), k + 1);
-                if (ck_assignable(self, fty, out, is_zero, 6) != 0) return -1;
-            }
-            ai = (*self->e->wire.arena->node(ai)).next;
-            pi = (*self->e->wire.arena->node(pi)).next;
-            k++;
-        }
-    }
-    return 0;
-}
-
+/* ct-free: callback -- ct_ChkHost.type dispatch hook installed by ct_ExprTypesNs::host */
 static int chk_h_type(void *ctx, int n, char *out, int cap, int *is_zero)
 {
-    return ck_type((struct ct_ExprTypes *)ctx, n, out, cap, is_zero);
+    struct ct_ExprTypesNs *ns = ct_ExprTypesNs::get();
+    return ns->ck_type((struct ct_ExprTypes *)ctx, n, out, cap, is_zero);
 }
 
+/* ct-free: callback -- ct_ChkHost.type_text dispatch hook installed by ct_ExprTypesNs::host */
 static const char *chk_h_type_text(void *ctx, int n, int *is_zero)
 {
-    return ck_type_text((struct ct_ExprTypes *)ctx, n, is_zero);
+    struct ct_ExprTypesNs *ns = ct_ExprTypesNs::get();
+    return ns->ck_type_text((struct ct_ExprTypes *)ctx, n, is_zero);
 }
 
+/* ct-free: callback -- ct_ChkHost.assignable dispatch hook installed by ct_ExprTypesNs::host */
 static int chk_h_assignable(void *ctx, const char *formal, const char *actual,
                             int is_zero, int diag)
 {
-    return ck_assignable((struct ct_ExprTypes *)ctx, formal, actual, is_zero, diag);
+    struct ct_ExprTypesNs *ns = ct_ExprTypesNs::get();
+    return ns->ck_assignable((struct ct_ExprTypes *)ctx, formal, actual, is_zero, diag);
 }
 
+/* ct-free: callback -- ct_ChkHost.mcall_args dispatch hook installed by ct_ExprTypesNs::host */
 static int chk_h_mcall_args(void *ctx, const char *ibase, const char *fname, int args)
 {
-    return ck_mcall_args((struct ct_ExprTypes *)ctx, ibase, fname, args);
+    struct ct_ExprTypesNs *ns = ct_ExprTypesNs::get();
+    return ns->ck_mcall_args((struct ct_ExprTypes *)ctx, ibase, fname, args);
 }
 
+/* ct-free: callback -- ct_ChkHost.callptr_args dispatch hook installed by ct_ExprTypesNs::host */
 static int chk_h_callptr_args(void *ctx, const char *ftype, const char *callee,
                               int args, struct Pos srcpos)
 {
-    return ck_callptr_args((struct ct_ExprTypes *)ctx, ftype, callee, args, srcpos);
+    struct ct_ExprTypesNs *ns = ct_ExprTypesNs::get();
+    return ns->ck_callptr_args((struct ct_ExprTypes *)ctx, ftype, callee, args, srcpos);
 }
 
+/* ct-free: callback -- ct_ChkHost.brace_init dispatch hook installed by ct_ExprTypesNs::host */
 static int chk_h_brace_init(void *ctx, const char *type, const char *raw,
                             struct Pos srcpos)
 {
-    return ck_brace_init((struct ct_ExprTypes *)ctx, type, raw, srcpos);
+    struct ct_ExprTypesNs *ns = ct_ExprTypesNs::get();
+    return ns->ck_brace_init((struct ct_ExprTypes *)ctx, type, raw, srcpos);
 }
 impl ExprTypes for ct_ExprTypes {
 

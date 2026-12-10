@@ -165,6 +165,7 @@ struct grammar_ct_ExprSubscriptNs;
 struct grammar_ct_ExprSubscriptLookupNs;
 struct grammar_ct_ExprOptionalNs;
 struct grammar_ExprRecvMut;
+struct grammar_ct_ExprTypesNs;
 struct grammar_ct_ExprCallCheckNs;
 struct Vec_int;
 struct grammar_ct_ExprClosureNs;

@@ -125,6 +125,7 @@ grammar	ct_ExprTables	row
 grammar	ct_ExprTypeParse	row
 grammar	ct_ExprTypeParseNs	host
 grammar	ct_ExprTypes	row
+grammar	ct_ExprTypesNs	host
 grammar	ct_ExprWire	row
 grammar	ct_ParseDecl	row
 grammar	ct_ParseTrait	host

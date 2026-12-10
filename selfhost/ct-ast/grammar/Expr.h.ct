@@ -7851,7 +7851,7 @@ void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, 
     g_expr.slices.optional->e = &g_expr;
     g_expr.slices.adt_ctor = ct_ExprAdtCtorNs::host();
     g_expr.slices.adt_ctor->e = &g_expr;
-    g_expr.slices.types = expr_types_host();
+    g_expr.slices.types = ct_ExprTypesNs::host();
     g_expr.slices.types->e = &g_expr;
     g_expr.slices.tmpl = &g_tmpl;
     g_tmpl.e = &g_expr;
