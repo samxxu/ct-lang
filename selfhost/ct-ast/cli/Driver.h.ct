@@ -1272,7 +1272,7 @@ impl DriverOps for Driver {
         {
             /* `compile` / `check` are always strict here; the `warn`/`off`
                levels belong to the multi-unit build path in `Module`. */
-            if (grammar::mem2_finish_unit(self->arena, self->sym,
+            if (grammar::ct_Mem2WritesNs::mem2_finish_unit(self->arena, self->sym,
                     fn_start, self->sym->fns()->nfunc, 1, self->m->opts.types_level, in) != 0) {
                 if (diag::ct_DiagStats::nsem())
                     fprintf(stderr, "ctc: %d error(s) generated\n",

@@ -304,6 +304,7 @@ struct semantics_BuildChecks;
 struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
+struct grammar_ct_Mem2WritesNs;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
 struct grammar_StmtRangeText;
@@ -513,7 +514,18 @@ struct cli_Driver;
 struct grammar_Mem2Writes {
     int unused;
 };
-int ct_grammar_mem2_scan_function(struct ast_Arena *, struct symbols_Symbols *, int, int, int, int);
-int ct_grammar_mem2_finish_unit(struct ast_Arena *, struct symbols_Symbols *, int, int, int, int, const char *);
+struct grammar_ct_Mem2WritesNs {
+};
+int ct_grammar_ct_Mem2WritesNs_mem2_add_arg(int caller, int cparam, int callee, int argpos, int line);
+int ct_grammar_ct_Mem2WritesNs_mem2_add_call(int caller, int callee, int line);
+int ct_grammar_ct_Mem2WritesNs_mem2_param_node(struct ast_Arena * ar, int params, int idx);
+int ct_grammar_ct_Mem2WritesNs_mem2_fn_params(struct ast_Arena * ar, struct symbols_Symbols * sym, int fi);
+int ct_grammar_ct_Mem2WritesNs_mem2_param_index(struct ast_Arena * ar, int params, const char * name);
+int ct_grammar_ct_Mem2WritesNs_mem2_lhs_escapes(struct ast_Arena * ar, struct symbols_Symbols * sym, int lhs);
+int ct_grammar_ct_Mem2WritesNs_mem2_container_method(const char * name);
+int ct_grammar_ct_Mem2WritesNs_mem2_receiver_is_container(struct ast_Arena * ar, struct symbols_Symbols * sym, int recv);
+void ct_grammar_ct_Mem2WritesNs_mem2_mark_direct(struct ast_Arena * ar, int pnode, int line);
+int ct_grammar_ct_Mem2WritesNs_mem2_scan_function(struct ast_Arena * ar, struct symbols_Symbols * sym, int fi, int params, int nstart, int nend);
+int ct_grammar_ct_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * sym, int fn_start, int fn_end, int check_mode, int types_level, const char * path);
 
 #endif

@@ -373,6 +373,7 @@ struct semantics_BuildChecks;
 struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
+struct grammar_ct_Mem2WritesNs;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
 struct grammar_StmtRangeText;
@@ -5653,7 +5654,7 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_func(void *self, int is_stat
     (*ct_ast_Arena_node(_self->wire.arena, f)).a = params;
     (*ct_ast_Arena_node(_self->wire.arena, f)).b = b;
     (*ct_ast_Arena_node(_self->wire.arena, f)).c = _self->scratch.variadic;
-    if (ct_grammar_mem2_scan_function(_self->wire.arena, _self->wire.sym, fi, params, body_start, ct_ast_Arena_nnode(_self->wire.arena)) != 0)     {
+    if (ct_grammar_ct_Mem2WritesNs_mem2_scan_function(_self->wire.arena, _self->wire.sym, fi, params, body_start, ct_ast_Arena_nnode(_self->wire.arena)) != 0)     {
         ct_grammar_ParseSupport_ps_pop_scope(_self->wire.sup);
         return (-1);
     }

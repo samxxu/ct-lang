@@ -307,6 +307,7 @@ struct semantics_BuildChecks;
 struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
+struct grammar_ct_Mem2WritesNs;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
 struct grammar_StmtRangeText;

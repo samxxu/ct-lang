@@ -68,6 +68,7 @@ grammar	LabelRow	row
 grammar	MapBuild	session
 grammar	ct_MapBuildNs	host
 grammar	Mem2Writes	row
+grammar	ct_Mem2WritesNs	host
 grammar	ParseSupport	host
 grammar	ParseUnit	row
 grammar	ct_ParseUnitOpts	row

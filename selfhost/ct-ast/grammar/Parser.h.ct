@@ -5015,7 +5015,7 @@ impl ParseOps for Parser {
            definition allocated, so the write summary needs no second AST
            walker. The local symbol table is still live here, which is what
            tells a global from a local on the store's left-hand side. */
-        if (grammar::mem2_scan_function(self->wire.arena, self->wire.sym, fi,
+        if (grammar::ct_Mem2WritesNs::mem2_scan_function(self->wire.arena, self->wire.sym, fi,
                                                 params, body_start,
                                                 self->wire.arena->nnode()) != 0) {
             self->wire.sup->ps_pop_scope();

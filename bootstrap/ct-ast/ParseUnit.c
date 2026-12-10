@@ -318,6 +318,7 @@ struct semantics_BuildChecks;
 struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
+struct grammar_ct_Mem2WritesNs;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
 struct grammar_StmtRangeText;
@@ -1117,7 +1118,7 @@ int ct_grammar_ct_PuUnit_mem2_finish(struct program_Program * out_program, int u
     struct program_Unit * un;
     ct_grammar_ct_PuCfg_init();
     un = (&out_program->unit_table.units[u]);
-    return ct_grammar_mem2_finish_unit(grammar_g_pe_arena, grammar_g_pe_sym, un->fn_start, un->fn_end, strict, level, un->path);
+    return ct_grammar_ct_Mem2WritesNs_mem2_finish_unit(grammar_g_pe_arena, grammar_g_pe_sym, un->fn_start, un->fn_end, strict, level, un->path);
 }
 
 /* selfhost/ct-ast/grammar/ParseUnit.h.ct:671 */

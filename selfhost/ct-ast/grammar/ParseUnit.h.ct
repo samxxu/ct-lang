@@ -662,7 +662,7 @@ impl ct_PuUnit {
 
     ct_PuCfg::init();
     un = &out_program->unit_table.units[u];
-    return mem2_finish_unit(g_pe_arena, g_pe_sym, un->fn_start, un->fn_end,
+    return grammar::ct_Mem2WritesNs::mem2_finish_unit(g_pe_arena, g_pe_sym, un->fn_start, un->fn_end,
                             strict, level, un->path);
 }
 }

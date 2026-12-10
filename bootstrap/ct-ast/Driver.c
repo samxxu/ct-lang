@@ -315,6 +315,7 @@ struct semantics_BuildChecks;
 struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
+struct grammar_ct_Mem2WritesNs;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
 struct grammar_StmtRangeText;
@@ -1607,7 +1608,7 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
         return 1;
     }
     {
-        if (ct_grammar_mem2_finish_unit(_self->arena, _self->sym, fn_start, ct_symbols_Symbols_fns(_self->sym)->nfunc, 1, _self->m->opts.types_level, in) != 0)         {
+        if (ct_grammar_ct_Mem2WritesNs_mem2_finish_unit(_self->arena, _self->sym, fn_start, ct_symbols_Symbols_fns(_self->sym)->nfunc, 1, _self->m->opts.types_level, in) != 0)         {
             if (ct_diag_ct_DiagStats_nsem())             {
                 fprintf(stderr, "ctc: %d error(s) generated\n", ct_diag_ct_DiagStats_nsem());
             }

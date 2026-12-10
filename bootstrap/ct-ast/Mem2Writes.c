@@ -309,6 +309,7 @@ struct semantics_BuildChecks;
 struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
+struct grammar_ct_Mem2WritesNs;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
 struct grammar_StmtRangeText;
@@ -528,26 +529,25 @@ typedef struct grammar_ct_mem2_call {
     int callee;
     int line;
 } grammar_ct_mem2_call;
-static __attribute__((unused)) int ct_mem2_add_arg(int, int, int, int, int);
-static __attribute__((unused)) int ct_mem2_add_call(int, int, int);
-static __attribute__((unused)) int ct_mem2_param_node(struct ast_Arena *, int, int);
-static __attribute__((unused)) int ct_mem2_fn_params(struct ast_Arena *, struct symbols_Symbols *, int);
-static __attribute__((unused)) int ct_mem2_param_index(struct ast_Arena *, int, const char *);
-static __attribute__((unused)) int ct_mem2_lhs_escapes(struct ast_Arena *, struct symbols_Symbols *, int);
-static __attribute__((unused)) int ct_mem2_container_method(const char *);
-static __attribute__((unused)) int ct_mem2_receiver_is_container(struct ast_Arena *, struct symbols_Symbols *, int);
-static __attribute__((unused)) void ct_mem2_mark_direct(struct ast_Arena *, int, int);
-int ct_grammar_mem2_scan_function(struct ast_Arena *, struct symbols_Symbols *, int, int, int, int);
-int ct_grammar_mem2_finish_unit(struct ast_Arena *, struct symbols_Symbols *, int, int, int, int, const char *);
+int ct_grammar_ct_Mem2WritesNs_mem2_add_arg(int caller, int cparam, int callee, int argpos, int line);
+int ct_grammar_ct_Mem2WritesNs_mem2_add_call(int caller, int callee, int line);
+int ct_grammar_ct_Mem2WritesNs_mem2_param_node(struct ast_Arena * ar, int params, int idx);
+int ct_grammar_ct_Mem2WritesNs_mem2_fn_params(struct ast_Arena * ar, struct symbols_Symbols * sym, int fi);
+int ct_grammar_ct_Mem2WritesNs_mem2_param_index(struct ast_Arena * ar, int params, const char * name);
+int ct_grammar_ct_Mem2WritesNs_mem2_lhs_escapes(struct ast_Arena * ar, struct symbols_Symbols * sym, int lhs);
+int ct_grammar_ct_Mem2WritesNs_mem2_container_method(const char * name);
+int ct_grammar_ct_Mem2WritesNs_mem2_receiver_is_container(struct ast_Arena * ar, struct symbols_Symbols * sym, int recv);
+void ct_grammar_ct_Mem2WritesNs_mem2_mark_direct(struct ast_Arena * ar, int pnode, int line);
+int ct_grammar_ct_Mem2WritesNs_mem2_scan_function(struct ast_Arena * ar, struct symbols_Symbols * sym, int fi, int params, int nstart, int nend);
+int ct_grammar_ct_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * sym, int fn_start, int fn_end, int check_mode, int types_level, const char * path);
 static struct grammar_ct_mem2_arg * grammar_mem2_args;
 static int grammar_mem2_nargs;
 static int grammar_mem2_acap;
 static struct grammar_ct_mem2_call * grammar_mem2_calls;
 static int grammar_mem2_ncalls;
 static int grammar_mem2_ccap;
-
-/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:79 */
-static __attribute__((unused)) int ct_mem2_add_arg(int caller, int cparam, int callee, int argpos, int line) {
+/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:87 */
+int ct_grammar_ct_Mem2WritesNs_mem2_add_arg(int caller, int cparam, int callee, int argpos, int line) {
     struct grammar_ct_mem2_arg * grown;
     int cap;
     if (grammar_mem2_nargs >= grammar_mem2_acap)     {
@@ -573,8 +573,9 @@ static __attribute__((unused)) int ct_mem2_add_arg(int caller, int cparam, int c
     grammar_mem2_nargs++;
     return 0;
 }
-/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:102 */
-static __attribute__((unused)) int ct_mem2_add_call(int caller, int callee, int line) {
+
+/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:110 */
+int ct_grammar_ct_Mem2WritesNs_mem2_add_call(int caller, int callee, int line) {
     struct grammar_ct_mem2_call * grown;
     int cap;
     if (grammar_mem2_ncalls >= grammar_mem2_ccap)     {
@@ -598,8 +599,9 @@ static __attribute__((unused)) int ct_mem2_add_call(int caller, int callee, int 
     grammar_mem2_ncalls++;
     return 0;
 }
-/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:124 */
-static __attribute__((unused)) int ct_mem2_param_node(struct ast_Arena * ar, int params, int idx) {
+
+/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:131 */
+int ct_grammar_ct_Mem2WritesNs_mem2_param_node(struct ast_Arena * ar, int params, int idx) {
     int p;
     int i;
     p = params;
@@ -610,8 +612,9 @@ static __attribute__((unused)) int ct_mem2_param_node(struct ast_Arena * ar, int
     }
     return ((p > 0) ? p : (-1));
 }
-/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:139 */
-static __attribute__((unused)) int ct_mem2_fn_params(struct ast_Arena * ar, struct symbols_Symbols * sym, int fi) {
+
+/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:144 */
+int ct_grammar_ct_Mem2WritesNs_mem2_fn_params(struct ast_Arena * ar, struct symbols_Symbols * sym, int fi) {
     int body;
     if (((fi < 0) || (fi >= ct_symbols_Symbols_fns(sym)->nfunc)))     {
         return (-1);
@@ -626,8 +629,9 @@ static __attribute__((unused)) int ct_mem2_fn_params(struct ast_Arena * ar, stru
     }
     return (*ct_ast_Arena_node(ar, body)).a;
 }
-/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:151 */
-static __attribute__((unused)) int ct_mem2_param_index(struct ast_Arena * ar, int params, const char * name) {
+
+/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:155 */
+int ct_grammar_ct_Mem2WritesNs_mem2_param_index(struct ast_Arena * ar, int params, const char * name) {
     int p;
     int i;
     p = params;
@@ -641,8 +645,9 @@ static __attribute__((unused)) int ct_mem2_param_index(struct ast_Arena * ar, in
     }
     return (-1);
 }
-/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:168 */
-static __attribute__((unused)) int ct_mem2_lhs_escapes(struct ast_Arena * ar, struct symbols_Symbols * sym, int lhs) {
+
+/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:169 */
+int ct_grammar_ct_Mem2WritesNs_mem2_lhs_escapes(struct ast_Arena * ar, struct symbols_Symbols * sym, int lhs) {
     int k;
     int vi;
     if (((lhs < 0) || (lhs >= ct_ast_Arena_nnode(ar))))     {
@@ -660,12 +665,14 @@ static __attribute__((unused)) int ct_mem2_lhs_escapes(struct ast_Arena * ar, st
     }
     return ((((k == N_ARROW) || (k == N_MEMBER)) || (k == N_INDEX)) || (k == N_DEREF));
 }
-/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:186 */
-static __attribute__((unused)) int ct_mem2_container_method(const char * name) {
+
+/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:185 */
+int ct_grammar_ct_Mem2WritesNs_mem2_container_method(const char * name) {
     return ((((((strcmp(name, "push") == 0) || (strcmp(name, "set") == 0)) || (strcmp(name, "put") == 0)) || (strcmp(name, "insert") == 0)) || (strcmp(name, "append") == 0)) || (strcmp(name, "add") == 0));
 }
-/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:193 */
-static __attribute__((unused)) int ct_mem2_receiver_is_container(struct ast_Arena * ar, struct symbols_Symbols * sym, int recv) {
+
+/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:192 */
+int ct_grammar_ct_Mem2WritesNs_mem2_receiver_is_container(struct ast_Arena * ar, struct symbols_Symbols * sym, int recv) {
     int vi;
     if (((recv < 0) || (recv >= ct_ast_Arena_nnode(ar))))     {
         return 0;
@@ -681,8 +688,9 @@ static __attribute__((unused)) int ct_mem2_receiver_is_container(struct ast_Aren
     struct symbols_Scope * w11_scope_94 = ct_symbols_Symbols_scope(sym);
     return ct_symbols_ct_TypeTextNs_is_container(w11_scope_94->__symbols_scopecoreops_vptr->var_at(w11_scope_94, vi)->type);
 }
-/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:207 */
-static __attribute__((unused)) void ct_mem2_mark_direct(struct ast_Arena * ar, int pnode, int line) {
+
+/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:204 */
+void ct_grammar_ct_Mem2WritesNs_mem2_mark_direct(struct ast_Arena * ar, int pnode, int line) {
     if (pnode < 0)     {
         return;
     }
@@ -690,8 +698,9 @@ static __attribute__((unused)) void ct_mem2_mark_direct(struct ast_Arena * ar, i
         (*ct_ast_Arena_node(ar, pnode)).num = (long)(line);
     }
 }
-/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:216 */
-int ct_grammar_mem2_scan_function(struct ast_Arena * ar, struct symbols_Symbols * sym, int fi, int params, int nstart, int nend) {
+
+/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:210 */
+int ct_grammar_ct_Mem2WritesNs_mem2_scan_function(struct ast_Arena * ar, struct symbols_Symbols * sym, int fi, int params, int nstart, int nend) {
     int n;
     int p;
     int k;
@@ -723,35 +732,35 @@ int ct_grammar_mem2_scan_function(struct ast_Arena * ar, struct symbols_Symbols 
             if ((*ct_ast_Arena_node(ar, rhs)).kind != N_VAR)             {
                 continue;
             }
-            cparam = ct_mem2_param_index(ar, params, (*ct_ast_Arena_node(ar, rhs)).text2);
+            cparam = ct_grammar_ct_Mem2WritesNs_mem2_param_index(ar, params, (*ct_ast_Arena_node(ar, rhs)).text2);
             if (cparam < 0)             {
                 continue;
             }
-            if ((!ct_mem2_lhs_escapes(ar, sym, (*ct_ast_Arena_node(ar, n)).a)))             {
+            if ((!ct_grammar_ct_Mem2WritesNs_mem2_lhs_escapes(ar, sym, (*ct_ast_Arena_node(ar, n)).a)))             {
                 continue;
             }
-            p = ct_mem2_param_node(ar, params, cparam);
-            ct_mem2_mark_direct(ar, p, (int)((*ct_ast_Arena_node(ar, n)).line));
+            p = ct_grammar_ct_Mem2WritesNs_mem2_param_node(ar, params, cparam);
+            ct_grammar_ct_Mem2WritesNs_mem2_mark_direct(ar, p, (int)((*ct_ast_Arena_node(ar, n)).line));
             continue;
         }
         if (k == N_MCALL)         {
-            if ((!ct_mem2_container_method((*ct_ast_Arena_node(ar, n)).text2)))             {
+            if ((!ct_grammar_ct_Mem2WritesNs_mem2_container_method((*ct_ast_Arena_node(ar, n)).text2)))             {
                 continue;
             }
             recv = (*ct_ast_Arena_node(ar, n)).a;
-            if ((!ct_mem2_receiver_is_container(ar, sym, recv)))             {
+            if ((!ct_grammar_ct_Mem2WritesNs_mem2_receiver_is_container(ar, sym, recv)))             {
                 continue;
             }
             for (arg = (*ct_ast_Arena_node(ar, n)).b; arg > 0; arg = (*ct_ast_Arena_node(ar, arg)).next)             {
                 if ((*ct_ast_Arena_node(ar, arg)).kind != N_VAR)                 {
                     continue;
                 }
-                cparam = ct_mem2_param_index(ar, params, (*ct_ast_Arena_node(ar, arg)).text2);
+                cparam = ct_grammar_ct_Mem2WritesNs_mem2_param_index(ar, params, (*ct_ast_Arena_node(ar, arg)).text2);
                 if (cparam < 0)                 {
                     continue;
                 }
-                p = ct_mem2_param_node(ar, params, cparam);
-                ct_mem2_mark_direct(ar, p, (int)((*ct_ast_Arena_node(ar, n)).line));
+                p = ct_grammar_ct_Mem2WritesNs_mem2_param_node(ar, params, cparam);
+                ct_grammar_ct_Mem2WritesNs_mem2_mark_direct(ar, p, (int)((*ct_ast_Arena_node(ar, n)).line));
             }
             continue;
         }
@@ -764,7 +773,7 @@ int ct_grammar_mem2_scan_function(struct ast_Arena * ar, struct symbols_Symbols 
             if (callee < 0)             {
                 continue;
             }
-            if (ct_mem2_add_call(fi, callee, (int)((*ct_ast_Arena_node(ar, n)).line)) != 0)             {
+            if (ct_grammar_ct_Mem2WritesNs_mem2_add_call(fi, callee, (int)((*ct_ast_Arena_node(ar, n)).line)) != 0)             {
                 return (-1);
             }
             pos = 0;
@@ -774,8 +783,8 @@ int ct_grammar_mem2_scan_function(struct ast_Arena * ar, struct symbols_Symbols 
                     continue;
                 }
                 if ((*ct_ast_Arena_node(ar, arg)).kind == N_VAR)                 {
-                    cparam = ct_mem2_param_index(ar, params, (*ct_ast_Arena_node(ar, arg)).text2);
-                    if (((cparam >= 0) && (ct_mem2_add_arg(fi, cparam, callee, pos, (int)((*ct_ast_Arena_node(ar, n)).line)) != 0)))                     {
+                    cparam = ct_grammar_ct_Mem2WritesNs_mem2_param_index(ar, params, (*ct_ast_Arena_node(ar, arg)).text2);
+                    if (((cparam >= 0) && (ct_grammar_ct_Mem2WritesNs_mem2_add_arg(fi, cparam, callee, pos, (int)((*ct_ast_Arena_node(ar, n)).line)) != 0)))                     {
                         return (-1);
                     }
                 }
@@ -786,8 +795,9 @@ int ct_grammar_mem2_scan_function(struct ast_Arena * ar, struct symbols_Symbols 
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:293 */
-int ct_grammar_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * sym, int fn_start, int fn_end, int check_mode, int types_level, const char * path) {
+
+/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:284 */
+int ct_grammar_ct_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * sym, int fn_start, int fn_end, int check_mode, int types_level, const char * path) {
     int e;
     int c;
     int j;
@@ -816,8 +826,8 @@ int ct_grammar_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * 
         if (grammar_mem2_args[e].caller == grammar_mem2_args[e].callee)         {
             continue;
         }
-        cparams = ct_mem2_fn_params(ar, sym, grammar_mem2_args[e].callee);
-        p = ct_mem2_param_node(ar, cparams, grammar_mem2_args[e].argpos);
+        cparams = ct_grammar_ct_Mem2WritesNs_mem2_fn_params(ar, sym, grammar_mem2_args[e].callee);
+        p = ct_grammar_ct_Mem2WritesNs_mem2_param_node(ar, cparams, grammar_mem2_args[e].argpos);
         if (p < 0)         {
             continue;
         }
@@ -825,8 +835,8 @@ int ct_grammar_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * 
         if (wline == 0)         {
             continue;
         }
-        cparams = ct_mem2_fn_params(ar, sym, grammar_mem2_args[e].caller);
-        p = ct_mem2_param_node(ar, cparams, grammar_mem2_args[e].cparam);
+        cparams = ct_grammar_ct_Mem2WritesNs_mem2_fn_params(ar, sym, grammar_mem2_args[e].caller);
+        p = ct_grammar_ct_Mem2WritesNs_mem2_param_node(ar, cparams, grammar_mem2_args[e].cparam);
         if (p < 0)         {
             continue;
         }
@@ -851,12 +861,12 @@ int ct_grammar_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * 
         if (w11_fns_34->__symbols_fnops_vptr->fn_at(w11_fns_34, callee)->ntparams > 0)         {
             continue;
         }
-        cparams = ct_mem2_fn_params(ar, sym, callee);
+        cparams = ct_grammar_ct_Mem2WritesNs_mem2_fn_params(ar, sym, callee);
         if (cparams < 0)         {
             continue;
         }
         for (j = 0; j < w11_fns_34->__symbols_fnops_vptr->fn_at(w11_fns_34, callee)->nparams; j++)         {
-            p = ct_mem2_param_node(ar, cparams, j);
+            p = ct_grammar_ct_Mem2WritesNs_mem2_param_node(ar, cparams, j);
             if (p < 0)             {
                 continue;
             }
@@ -904,3 +914,4 @@ int ct_grammar_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * 
     }
     return ((errors > 0) ? (-1) : 0);
 }
+
