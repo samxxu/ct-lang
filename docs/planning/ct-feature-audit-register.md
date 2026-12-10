@@ -6,6 +6,7 @@
 | 来源 | [capabilities.tsv](../capabilities.tsv) 20 项 + [language-spec](../language-spec.md) §4 全部小节 |
 | 原则 | 每个特性必须有审计项；新增语言特性必须补本表行，否则 G1 不算完成 |
 | 范围 | [D-059](../decisions/D-059.md)：首版只审 `selfhost/ct-ast/**` 的 `.ct` / `.h.ct` |
+| 治理 | [D-064](../decisions/D-064.md)：spec-feature-map 为完整性锚点，F-ID 不复用 |
 | 关联 | [源码审计门禁](selfhost-source-audit-gate.md) · [特性覆盖矩阵](../reviews/2026-12-10-source-audit-feature-coverage.md) · [自动化方案](source-audit-automation.md) · [落地计划](feature-audit-rollout.md) · [规则规格](feature-audit-rules.md) · [A1 映射](../../test/planning/feature-audit-coverage.tsv) |
 
 ## 1 审计级别
@@ -71,6 +72,10 @@
 | F-51 | 解析器/检查器/发射器内部切片 | 4.74/4.75 | N/A（实现内部） | N/A |
 | F-52 | 外部 C 符号识别 | 4.43 | c-boundary B | B |
 | F-53 | 数组 range 初值 | 4.47 | N/A（C 兼容） | N/A |
+| F-54 | 内置层宿主映射/CharStr | 4.81 | report:typeclass | R |
+| F-55 | 模板字面量 `.format()` | 4.82 | report:format | R |
+| F-56 | 方法可变参数 | 4.83 | report:variadic | R |
+| F-57 | 静态 type class `CharStr` | 4.84 | report:typeclass | R |
 
 ## 4 C 兼容项（不强制使用，仍要有夹具）
 

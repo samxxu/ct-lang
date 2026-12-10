@@ -1,0 +1,95 @@
+# spec §4 标题 -> F-ID 完整性映射（2026-12-10）
+section	title	fid	kind	note
+4.1	trait → vtable 类型	F-02	adopt	
+4.2	struct + use → 追加 vptr 字段	F-02	adopt	
+4.3	impl → 静态方法 + vtable 变量	F-02	adopt	
+4.4	变量声明 → 限定 `struct` + 追加 vptr 指定初始化	F-02	adopt	
+4.5	方法调用重写	F-02	adopt	
+4.6	普通函数的签名 → 限定 struct 类型	F-02	adopt	
+4.7	组合、数组与堆对象（构造语义）	F-02	adopt	
+4.8	接口多态（trait 作类型）	F-02	adopt	
+4.9	AutoDrop（Phase 5 新增，仅 Ct 线）	F-03	adopt	
+4.9.1	块级 `defer`（Phase 38，仅 ct-ast）	F-03	adopt	
+4.10	`map`（Phase 11 新增 + SH-20 扩展，仅 ct-ast）	F-07	adopt	
+4.10.1	链式构建器范式：权威定义与两档路径	F-31	adopt	
+4.11	跨单元链接：`pub` 全局与 `extern`（ct-ast）	F-06	adopt	
+4.11.1	可见性：`pub` 只作用在顶层声明（ct-ast）	F-06	adopt	
+4.11.2	字段级可见性（LANG-9 / v0-PH-73）	F-44	adopt	
+4.11.3	链中物化 `expr$name`（v0-PH-76）	F-27	adopt	
+4.12	函数指针（ct-ast）	F-39	compat	
+4.13	`switch` 与 `do-while`（ct-ast）	F-35	compat	
+4.14	`enum`、常量表达式与 `offsetof`（ct-ast）	F-43	compat	
+4.15	`union`（ct-ast）	F-37	compat	
+4.16	`goto` 与标签（ct-ast）	F-36	compat	
+4.17	位域（ct-ast）	F-37	compat	
+4.18	匿名成员（ct-ast）	F-37	compat	
+4.19	`static` 局部变量（ct-ast）	F-38	compat	
+4.20	复合字面量（ct-ast）	F-38	compat	
+4.21	空语句与 `for` 首句的 `static`（ct-ast）	F-43	compat	
+4.22	变参函数（ct-ast）	F-39	compat	
+4.23	内置类型词与 `inline`（ct-ast）	F-43	compat	
+4.24	浮点字面量（ct-ast）	F-43	compat	
+4.25	`case` 范围标签（ct-ast）	F-43	compat	
+4.26	`_Static_assert`（ct-ast）	F-41	compat	
+4.27	一条声明多个字段（ct-ast）	F-43	compat	
+4.28	数组长度表达式（ct-ast）	F-43	compat	
+4.29	前缀 `++` / `--`（ct-ast）	F-43	compat	
+4.30	初始化器的长度（ct-ast）	F-43	compat	
+4.31	变参函数指针（ct-ast）	F-39	compat	
+4.32	逗号表达式（ct-ast）	F-43	compat	
+4.33	头文件里的类型名（ct-ast）	F-42	compat	
+4.34	表达式里的赋值（ct-ast）	F-43	compat	
+4.35	C11 对齐与泛型选择（ct-ast）	F-41	compat	
+4.36	GNU `__attribute__((…))`（ct-ast）	F-40	compat	
+4.37	整数字面量后缀与其余 C 拼写（ct-ast）	F-43	compat	
+4.38	头文件里的写法顺序（ct-ast）	F-42	compat	
+4.39	trait 默认方法（第三十六批，仅 ct-ast）	F-02	adopt	
+4.40	`borrow` 与 `Handback`（Phase 5 续，仅 ct-ast）	F-03	adopt	
+4.41	raw 透传（`#ct-raw`，Phase 17.3，仅 ct-ast）	F-08	adopt	
+4.42	类型别名 `type`（Phase 20，仅 ct-ast）	F-24	adopt	
+4.42.1	`import ... as` 的目标与两条 import 路径（v1.6.0）	F-23	adopt	
+4.43	外部 C 符号：Ct 认识哪些、不认识哪些（DOC-64）	F-52	adopt	
+4.44	闭包（Phase 21，仅 ct-ast）	F-25	adopt	
+4.45	`loop(n)` 计数循环（Phase 22，仅 ct-ast）	F-29	adopt	
+4.46	`loop(a..b)` 半开区间循环（Phase 23，仅 ct-ast）	F-29	adopt	
+4.47	数组 range 初值 `a..b($)`（Phase 24，仅 ct-ast）	F-53	compat	
+4.48	泛型函数（Phase 26，仅 ct-ast）	F-09	adopt	
+4.49	`foreach` 语句形态（Phase 27，仅 ct-ast）	F-30	adopt	
+4.50	约束泛型（Phase 28，仅 ct-ast）	F-09	adopt	
+4.51	泛型 struct、固有方法与内置容器（Phase 29）	F-10	adopt	
+4.51.1	内置层命名空间 `core`（DOC-87 Stage 2，仅 ct-ast）	F-06	adopt	
+4.52	接收者上下文块 `expr into { … }`（Phase 30，仅 ct-ast）	F-28	adopt	
+4.52.1	内置容器方法速查	F-11	adopt	
+4.53	可选类型检查 `ct check --types`（Phase 32）	F-34	adopt	
+4.54	有界泛型 struct 与嵌套 impl pattern（Phase 33）	F-10	adopt	
+4.55	泛型 trait（Phase 35，仅 ct-ast）	F-12	adopt	
+4.56	`Drop` 与长度前缀字符串 `Str`（Phase 36，仅 ct-ast）	F-05	adopt	
+4.57	C ABI 静态库（`ct build --lib`，Phase 39，仅 ct-ast）	F-16	adopt	
+4.57.1	trait 方法的 C ABI 适配（v1.4.0）	F-16	adopt	
+4.58	`errdefer`、`err:` 错误出口与尾随声明（Phase 40，仅 ct-ast）	F-19	adopt	
+4.59	`atomic` 原子修饰符与 `ct_atomic_*`（Phase 41，仅 ct-ast）	F-17	adopt	
+4.60	`impl` 方法可见性：方法级 `pub`，默认私有（Phase 42，仅 ct-ast）	F-18	adopt	
+4.61	`return err:` 载荷类型契约（Phase 43，仅 ct-ast）	F-19	adopt	
+4.62	后缀 `?` 错误传播（Phase 44，仅 ct-ast）	F-20	adopt	
+4.63	类型契约一致性（Phase 45，仅 ct-ast）	F-32	adopt	
+4.64	自定义类型下标（Phase 52，仅 ct-ast）	F-33	adopt	
+4.65	可选链 `?.` / `?[`（Phase 53，仅 ct-ast）	F-26	adopt	
+4.66	C 边界：`c-boundary` 与 shim（Phase 65，仅 ct-ast）	F-07	adopt	
+4.67	libc I/O 内置例外：按直接调用补头（Phase 66，仅 ct-ast）	F-45	adopt	
+4.68	`ref` / `out` 参数（Phase 78，仅 ct-ast）	F-04	adopt	
+4.69	切片 `T[]`（Phase 79，仅 ct-ast）	F-04	adopt	
+4.70	`String` / `Str`：UTF-8 owning 与借用（Phase 80，仅 ct-ast）	F-05	adopt	
+4.71	`Box<T>` / `new`：单对象句柄（Phase 81，仅 ct-ast）	F-14	adopt	
+4.72	泄漏防护：`leaks` 与直接环检测（Phase 82，仅 ct-ast）	F-46	adopt	
+4.73	最小 ADT 与 `match`（Phase 84，仅 ct-ast）	F-15	adopt	
+4.74	解析器/检查器的判别式切片（v0-PH-87，实现内部）	F-51	n/a	
+4.75	发射器的判别式切片与自举不动点轮数（v0-PH-88，实现内部）	F-51	n/a	
+4.76	绑定点转换（LANG-26 / D-020，v1.1 切片）	F-47	adopt	
+4.77	函子签名糖 `(A, B) => R`（v1-PH-2 S3，仅 ct-ast）	F-25	adopt	
+4.78	字符串出口：`print` / `println` 数据通道，`printf` 格式通道（v1.3）	F-48	adopt	
+4.79	常量键折叠（v1-PH-2 S8a，仅 ct-ast）	F-49	adopt	
+4.80	接口值下标（v1.2 / D-034，仅 ct-ast）	F-50	adopt	
+4.81	内置层宿主映射与 `CharStr`（LANG-33 / D-036，仅 ct-ast）	F-54	adopt	
+4.82	模板字面量：唯一入口 `.format()`（LANG-32 / LANG-37 / D-035，仅 ct-ast）	F-55	adopt	
+4.83	方法可变参数（LANG-32 / D-035，仅 ct-ast）	F-56	adopt	
+4.84	静态 type class：`CharStr` 的局部推断（LANG-60 / D-058 / v1.6.0）	F-57	adopt	

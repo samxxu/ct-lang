@@ -6,6 +6,7 @@
 | 清单 | [ct-feature-audit-register](ct-feature-audit-register.md)（F-01…F-53） |
 | 目标 | 每个 F-ID 都有正向夹具、审计项、H/W 负例、R 计数；缺口可机械发现 |
 | 规则 | [H/W/R 规则规格](feature-audit-rules.md) |
+| 完整性 | [spec-feature-map](spec-feature-map.tsv)：§4 93 节 → F-ID |
 | 挂靠 | G1（`g1-source-audit`），不新增门禁编号 |
 
 ## 1 每个 F-ID 的完成定义
