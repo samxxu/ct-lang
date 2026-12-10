@@ -160,6 +160,26 @@ def main():
         if n > 12:
             fails.append("%s has %d methods (cap 12)" % (host, n))
 
+    # The semantics-side hook table: the 47 C callbacks plus the bind entry
+    # become static methods; they are still the C function pointers the
+    # `ct_PsSem` tables store.
+    pe_rel = "selfhost/ct-ast/semantics/ParseEntry.h.ct"
+    pe_legacy = [f for f in free
+                 if f["path"] == pe_rel and not f["labels"]]
+    if pe_legacy:
+        fails.append("semantics/ParseEntry.h.ct still has %d untagged free "
+                     "function(s): %s" %
+                     (len(pe_legacy),
+                      " ".join(f["name"] for f in pe_legacy[:6])))
+    pe = {"ct_PeOwn": 11, "ct_PeLeak": 10, "ct_PeProbe": 9,
+          "ct_PeTy": 8, "ct_PeExtra": 9, "ct_PeEntry": 1}
+    for host, want in pe.items():
+        n = sum(module_check.inherent_methods(u, host) for u in units)
+        if n != want:
+            fails.append("%s has %d methods (expected %d)" % (host, n, want))
+        if n > 12:
+            fails.append("%s has %d methods (cap 12)" % (host, n))
+
     if os.path.isfile(ENTRY):
         entry = read(ENTRY)
         if not re.search(r"\bpub\b[^\n]*\bparse_unit\s*\(", entry):
