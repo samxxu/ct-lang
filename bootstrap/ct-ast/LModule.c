@@ -516,6 +516,7 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
+struct grammar_ct_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;

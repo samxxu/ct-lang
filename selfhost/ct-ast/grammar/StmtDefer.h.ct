@@ -110,10 +110,17 @@ impl Stmt {
    methods move onto this record. */
 static struct ct_StmtDefer g_stmt_defer;
 
-pub struct ct_StmtDefer *stmt_defer_host(void);
-struct ct_StmtDefer *stmt_defer_host(void)
-{
-    return &g_stmt_defer;
+/* REF-3c O7.7: the one host instance is reached through an explicit
+   static-only namespace. no-state: the namespace carries no state of its
+   own; the instance and the role's state stay on `ct_StmtDefer`. */
+pub struct ct_StmtDeferNs {
+}
+
+impl ct_StmtDeferNs {
+    pub static struct ct_StmtDefer *host()
+    {
+        return &g_stmt_defer;
+    }
 }
 
 impl StmtDeferOps for ct_StmtDefer {

@@ -319,6 +319,7 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
+struct grammar_ct_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -498,7 +499,9 @@ struct cli_Command;
 struct cli_Driver;
 extern const struct grammar_StmtDeferOps_vtbl ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_vtable;
 
-struct grammar_ct_StmtDefer * ct_grammar_stmt_defer_host(void);
+struct grammar_ct_StmtDeferNs {
+};
 int ct_grammar_Stmt_autodrop_append(struct grammar_Stmt *, int blk, int base, int * tail);
+struct grammar_ct_StmtDefer * ct_grammar_ct_StmtDeferNs_host();
 
 #endif

@@ -406,6 +406,7 @@ struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
 struct grammar_ct_StmtDecl;
+struct grammar_ct_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
@@ -4953,6 +4954,6 @@ void ct_grammar_ct_stmt_bind(void * arena, void * lex, void * sym, void * sup, v
     grammar_g_stmt.slices.loop->e = (&grammar_g_stmt);
     grammar_g_stmt.slices.match = ct_grammar_stmt_match_host();
     grammar_g_stmt.slices.match->e = (&grammar_g_stmt);
-    grammar_g_stmt.slices.defer = ct_grammar_stmt_defer_host();
+    grammar_g_stmt.slices.defer = ct_grammar_ct_StmtDeferNs_host();
     grammar_g_stmt.slices.defer->e = (&grammar_g_stmt);
 }
