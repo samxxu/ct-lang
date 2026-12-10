@@ -819,6 +819,11 @@ section_ref3c() {
     # quoting 1,425 without the type-level and cap numbers (or vice versa).
     run "merged free/type/cap report" \
         python3 test/ref1/check_ref3c_report.py
+    # Companion shell registration (D-067 B2/B4): 14 hosts / 121 methods.
+    # Source landing is deferred to the O7.1/O7.5 unit commits because
+    # module_check --types cannot see inherent impl methods yet.
+    run "companion shell registry" \
+        python3 test/ref1/check_ref3c_shells.py
 }
 
 section_r6revdep() {
