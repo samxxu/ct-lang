@@ -264,6 +264,7 @@ struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
 struct Vec_int;
 struct grammar_ct_ExprClosureNs;
+struct grammar_ct_ExprInstantiateNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
@@ -8344,7 +8345,7 @@ void ct_grammar_ct_expr_bind(void * arena, void * lex, void * sym, void * sup, v
     grammar_g_expr.slices.static_type->e = (&grammar_g_expr);
     grammar_g_expr.slices.type_parse = ct_grammar_expr_type_parse_host();
     grammar_g_expr.slices.type_parse->e = (&grammar_g_expr);
-    grammar_g_expr.slices.instantiate = ct_grammar_expr_instantiate_host();
+    grammar_g_expr.slices.instantiate = ct_grammar_ct_ExprInstantiateNs_host();
     grammar_g_expr.slices.instantiate->e = (&grammar_g_expr);
     grammar_g_expr.slices.call_check = ct_grammar_expr_call_check_host();
     grammar_g_expr.slices.call_check->e = (&grammar_g_expr);

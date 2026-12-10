@@ -172,6 +172,7 @@ struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
 struct Vec_int;
 struct grammar_ct_ExprClosureNs;
+struct grammar_ct_ExprInstantiateNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;

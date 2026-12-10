@@ -182,6 +182,7 @@ struct grammar_ct_ExprModes;
 struct grammar_ExprNewObject;
 struct Vec_int;
 struct grammar_ct_ExprClosureNs;
+struct grammar_ct_ExprInstantiateNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
@@ -523,7 +524,9 @@ struct cli_Driver;
 extern const struct grammar_ExprInstantiate_vtbl ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiate_vtable;
 extern const struct grammar_ExprInstantiateCallOps_vtbl ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiateCallOps_vtable;
 
-struct grammar_ct_ExprInstantiate * ct_grammar_expr_instantiate_host(void);
+struct grammar_ct_ExprInstantiateNs {
+};
 int ct_grammar_Expr_expr_generic_param(struct grammar_Expr *, const char * name);
+struct grammar_ct_ExprInstantiate * ct_grammar_ct_ExprInstantiateNs_host();
 
 #endif
