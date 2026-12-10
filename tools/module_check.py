@@ -332,9 +332,45 @@ def inherent_pub_methods(unit, type_name):
     return total
 
 
-def method_count(units, type_name, owner=None):
-    """Methods impl'd for a type, plus the trait prototypes its struct `use`s."""
+def inherent_methods(unit, type_name):
+    """Methods declared in an inherent `impl <type_name>` block.
+
+    `impl_methods` reads only `impl Trait for T`; inherent impls are the
+    behaviour side REF-3c moves free functions into.  Read every spelling the
+    tree uses: `pub` or private, `static` or instance, zero- or four-space
+    indentation, and the body either on the same line or the next one.  A
+    prototype (trailing `;`) is not a method; neither is a comment or a local
+    declaration (those sit at depth >= 2).
+    """
+    lines = unit.code.splitlines()
+    total = 0
+    for i, line in enumerate(lines):
+        m = INHERENT_IMPL_RE.match(line)
+        if not m or m.group(1) != type_name:
+            continue
+        depth = line.count("{") - line.count("}")
+        j = i + 1
+        while j < len(lines) and depth > 0:
+            text = lines[j]
+            if depth == 1 and re.match(
+                    r"^\s*(?:pub\s+)?(?:static\s+)?[A-Za-z_][\w \t*]*?"
+                    r"\b[A-Za-z_]\w*\s*\([^;{}]*\)\s*(?:\{.*)?$", text):
+                total += 1
+            depth += text.count("{") - text.count("}")
+            j += 1
+    return total
+
+
+def method_count(units, type_name, owner=None, inherent=False):
+    """Methods impl'd for a type, plus the trait prototypes its struct `use`s.
+
+    `inherent=True` also counts the `impl T { ... }` surface.  `--types` and
+    `--limits` pass it; the historical cap fixtures keep the trait-only
+    reading (D-067 B1-1), so their numbers stay comparable to their pins.
+    """
     impl = sum(impl_methods(u, type_name) for u in units)
+    if inherent:
+        impl += sum(inherent_methods(u, type_name) for u in units)
     proto = 0
     if owner is not None:
         _, traits = struct_info(owner, type_name)
@@ -1044,7 +1080,7 @@ def check_types(root, expect):
     for key in sorted(declared_pairs):
         u, name, kind = declared_kind[key]
         fields = struct_info(u, name)[0] if kind in ("struct", "union") else None
-        methods = method_count(units, name, u)
+        methods = method_count(units, name, u, inherent=True)
         refs = type_references(units, name)
         anchor = (name == u.base)
         if kind in ("struct", "union") and fields == 0 and methods == 0:
