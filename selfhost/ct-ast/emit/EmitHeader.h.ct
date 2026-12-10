@@ -87,6 +87,7 @@ import lir::LModuleTypes::LSpellRow as LSpellRow;
 
 namespace emit;
 
+
 /* A stateless unit: the type exists only because a unit file is
    named after its main type. Nothing instantiates it. */
 pub struct EmitHeader {
@@ -94,11 +95,9 @@ pub struct EmitHeader {
 }
 
 /* Free functions the methods call: declaration before the impl. */
-static int abi_build_groups(const char **btrait, const char **bobj,
-                            int *bntype, const char **btypes,
-                            int *bnmeth, const char **bmeth, int *bmrow);
-static int abi_fwd_add(const char *tp, const char **fwd, int *ns, int cap);
-static struct LSpellRow *abi_param_row(int funrow, int k);
+
+
+
 #define ABI_BMAX_GROUPS  64
 #define ABI_BTYPE_STRIDE 16
 #define ABI_BMETH_STRIDE 32
@@ -107,10 +106,202 @@ static struct LSpellRow *abi_param_row(int funrow, int k);
 /* One parameter of an ABI method. `ref`/`out` are the pointer the definition
    takes; an array keeps its declared dims; a function-pointer declarator needs
    the name inside the parentheses. */
-static void abi_write_param(FILE *f, const char *tp, const char *name,
-                            const char *dim, int ann);
-static void abi_write_sig(FILE *f, struct AbiMethod *m);
 
+
+
+
+pub struct ct_EmitHeaderNs {
+}
+
+impl ct_EmitHeaderNs {
+    pub static struct LSpellRow * param_row(int funrow, int k)
+    {
+    int nr = lir::ct_LmodPlanRows::lmod_spell_count(), i, got = 0;
+
+    for (i = 0; i < nr; i++) {
+        struct LSpellRow *r = lir::ct_LmodPlanRows::lmod_spell_row(i);
+        if (!r || r->kind != LSP_PARAM || r->parent != funrow) continue;
+        if (got == k) return r;
+        got++;
+    }
+    return (struct LSpellRow *)0;
+}
+}
+
+impl ct_EmitHeaderNs {
+    pub static void write_param(FILE *f, const char *tp, const char *name,
+                            const char *dim, int ann)
+    {
+    const char *star;
+
+    if (!tp) tp = "void";
+    if (!name) name = "";
+    if (!dim) dim = "";
+    if (ann == 2 || ann == 3) {
+        fprintf(f, "%s *%s", tp, name);
+        return;
+    }
+    star = strstr(tp, "(*)");
+    if (!star) {
+        fprintf(f, "%s %s%s", tp, name, dim);
+        return;
+    }
+    fprintf(f, "%.*s(*%s%s)%s", (int)(star - tp), tp, name, dim, star + 3);
+}
+}
+
+impl ct_EmitHeaderNs {
+    pub static void write_sig(FILE *f, struct AbiMethod *m)
+    {
+    int k;
+
+    if (!m->is_static) fprintf(f, "struct %s *self", m->type);
+    for (k = 0; k < m->nparams; k++) {
+        if (k > 0 || !m->is_static) fputs(", ", f);
+        ct_EmitHeaderNs::write_param(f, m->ptype[k], m->pname[k], m->pdim[k], m->pann[k]);
+    }
+}
+}
+
+impl ct_EmitHeaderNs {
+    pub static int fwd_add(const char *tp, const char **fwd, int *ns, int cap)
+    {
+    const char *nm;
+    int q, j;
+
+    if (!tp) return 0;
+    if (strncmp(tp, "struct ", 7) == 0) nm = source::ct_internf("struct %s", tp + 7);
+    else if (strncmp(tp, "union ", 6) == 0) nm = source::ct_internf("union %s", tp + 6);
+    else if (strncmp(tp, "enum ", 5) == 0) nm = source::ct_internf("enum %s", tp + 5);
+    else return 0;
+    if (!nm) return -1;
+    q = (int)strlen(nm);
+    while (q > 0 && !(isalnum((unsigned char)nm[q - 1]) || nm[q - 1] == '_')) q--;
+    if (!q) return 0;
+    nm = source::ct_intern_len(nm, q);
+    if (!nm) return -1;
+    for (j = 0; j < *ns; j++) if (strcmp(fwd[j], nm) == 0) return 0;
+    if (*ns < cap) fwd[(*ns)++] = nm;
+    return 0;
+}
+}
+
+impl ct_EmitHeaderNs {
+    pub static const char * obj_name(const char *trait)
+    {
+    const char *raw = source::ct_internf("%sObj", trait ? trait : "");
+    if (!raw) return 0;
+    return ct_EmitName::export_name(raw);
+}
+}
+
+impl ct_EmitHeaderNs {
+    pub static int sig_same(struct AbiMethod *a, struct AbiMethod *b)
+    {
+    int k;
+
+    if (a->is_static != b->is_static) return 0;
+    if (strcmp(a->ret, b->ret) != 0) return 0;
+    if (a->nparams != b->nparams) return 0;
+    for (k = 0; k < a->nparams; k++) {
+        if (strcmp(a->ptype[k], b->ptype[k]) != 0) return 0;
+        if ((a->pdim[k] ? a->pdim[k] : "")[0]
+            != (b->pdim[k] ? b->pdim[k] : "")[0]) return 0;
+        if (a->pann[k] != b->pann[k]) return 0;
+    }
+    return 1;
+}
+}
+
+impl ct_EmitHeaderNs {
+    pub static int build_groups(const char **btrait, const char **bobj,
+                            int *bntype, const char **btypes,
+                            int *bnmeth, const char **bmeth, int *bmrow)
+    {
+    int i, j, k, t, g, ng = 0;
+    int n = program::abi_plan_count();
+
+    for (i = 0; i < n; i++) {
+        struct AbiMethod *a = program::abi_plan_at(i);
+        int nt, nm, seen;
+        if (!a || !a->trait[0]) continue;
+        seen = 0;
+        for (g = 0; g < ng; g++)
+            if (strcmp(btrait[g], a->trait) == 0) seen = 1;
+        if (seen) continue;
+        if (ng >= ABI_BMAX_GROUPS) return -1;
+        btrait[g] = a->trait;
+        nt = 0;
+        for (j = i; j < n; j++) {
+            struct AbiMethod *b = program::abi_plan_at(j);
+            int dup = 0;
+            if (!b || strcmp(b->trait, a->trait) != 0) continue;
+            for (t = 0; t < nt; t++)
+                if (strcmp(btypes[g * ABI_BTYPE_STRIDE + t], b->type) == 0) dup = 1;
+            if (dup) continue;
+            if (nt >= ABI_BTYPE_STRIDE) return -1;
+            btypes[g * ABI_BTYPE_STRIDE + nt] = b->type;
+            nt++;
+        }
+        if (nt < 2) continue;
+        /* sort the participating type names */
+        for (j = 0; j < nt; j++)
+            for (k = j + 1; k < nt; k++)
+                if (strcmp(btypes[g * ABI_BTYPE_STRIDE + j],
+                           btypes[g * ABI_BTYPE_STRIDE + k]) > 0) {
+                    const char *tmp = btypes[g * ABI_BTYPE_STRIDE + j];
+                    btypes[g * ABI_BTYPE_STRIDE + j] = btypes[g * ABI_BTYPE_STRIDE + k];
+                    btypes[g * ABI_BTYPE_STRIDE + k] = tmp;
+                }
+        nm = 0;
+        for (j = 0; j < n; j++) {
+            struct AbiMethod *a0 = program::abi_plan_at(j);
+            int all = 1, rep = j;
+            if (!a0 || strcmp(a0->trait, a->trait) != 0) continue;
+            if (strcmp(a0->type, btypes[g * ABI_BTYPE_STRIDE]) != 0) continue;
+            for (t = 0; t < nm; t++)
+                if (strcmp(bmeth[g * ABI_BMETH_STRIDE + t], a0->method) == 0) all = 0;
+            if (!all) continue;
+            for (t = 1; t < nt && all; t++) {
+                int found = -1;
+                for (k = 0; k < n; k++) {
+                    struct AbiMethod *b = program::abi_plan_at(k);
+                    if (!b || strcmp(b->trait, a->trait) != 0) continue;
+                    if (strcmp(b->type, btypes[g * ABI_BTYPE_STRIDE + t]) != 0) continue;
+                    if (strcmp(b->method, a0->method) == 0) { found = k; break; }
+                }
+                if (found < 0) all = 0;
+                else if (!ct_EmitHeaderNs::sig_same(a0, program::abi_plan_at(found))) all = 0;
+            }
+            if (!all) continue;
+            if (nm >= ABI_BMETH_STRIDE) return -1;
+            bmeth[g * ABI_BMETH_STRIDE + nm] = a0->method;
+            bmrow[g * ABI_BMETH_STRIDE + nm] = rep;
+            nm++;
+        }
+        if (nm == 0) continue;
+        /* sort the dispatch rows by method name */
+        for (j = 0; j < nm; j++)
+            for (k = j + 1; k < nm; k++)
+                if (strcmp(bmeth[g * ABI_BMETH_STRIDE + j],
+                           bmeth[g * ABI_BMETH_STRIDE + k]) > 0) {
+                    const char *tm = bmeth[g * ABI_BMETH_STRIDE + j];
+                    int tr = bmrow[g * ABI_BMETH_STRIDE + j];
+                    bmeth[g * ABI_BMETH_STRIDE + j] = bmeth[g * ABI_BMETH_STRIDE + k];
+                    bmrow[g * ABI_BMETH_STRIDE + j] = bmrow[g * ABI_BMETH_STRIDE + k];
+                    bmeth[g * ABI_BMETH_STRIDE + k] = tm;
+                    bmrow[g * ABI_BMETH_STRIDE + k] = tr;
+                }
+        btrait[g] = a->trait;
+        bobj[g] = ct_EmitHeaderNs::obj_name(a->trait);
+        if (!bobj[g]) return -1;
+        bntype[g] = nt;
+        bnmeth[g] = nm;
+        ng++;
+    }
+    return ng;
+}
+}
 
 impl Emitter {
 pub int adoption_default_only( int si, const char *tname){
@@ -651,7 +842,7 @@ pub int write_abi_header( const char *path){
             ekey[ne] = a->cname;
             ne++;
         }
-        ng = abi_build_groups(btrait, bobj, bntype, btypes,
+        ng = ct_EmitHeaderNs::build_groups(btrait, bobj, bntype, btypes,
                               bnmeth, bmeth, bmrow);
         if (ng < 0) return self->fail("too many ABI methods or out of memory");
         for (i = 0; i < ng; i++) {
@@ -730,36 +921,36 @@ pub int write_abi_header( const char *path){
                     const char *tp;
                     if (p < 0) tp = fr->t2;
                     else {
-                        struct LSpellRow *pr = abi_param_row(eidx[i], p);
+                        struct LSpellRow *pr = ct_EmitHeaderNs::param_row(eidx[i], p);
                         if (!pr) return self->fail("cannot spell the ABI header");
                         tp = pr->t1;
                     }
-                    if (abi_fwd_add(tp, fwd, &ns, 256) != 0) return self->fail("out of memory");
+                    if (ct_EmitHeaderNs::fwd_add(tp, fwd, &ns, 256) != 0) return self->fail("out of memory");
                 }
             } else if (ekind[i] == 1) {
                 struct AbiMethod *a = program::abi_plan_at(eidx[i]);
                 const char *rt = source::ct_internf("struct %s", a->type);
                 if (!rt) return self->fail("out of memory");
-                if (abi_fwd_add(rt, fwd, &ns, 256) != 0) return self->fail("out of memory");
-                if (abi_fwd_add(a->ret, fwd, &ns, 256) != 0) return self->fail("out of memory");
+                if (ct_EmitHeaderNs::fwd_add(rt, fwd, &ns, 256) != 0) return self->fail("out of memory");
+                if (ct_EmitHeaderNs::fwd_add(a->ret, fwd, &ns, 256) != 0) return self->fail("out of memory");
                 for (p = 0; p < a->nparams; p++)
-                    if (abi_fwd_add(a->ptype[p], fwd, &ns, 256) != 0) return self->fail("out of memory");
+                    if (ct_EmitHeaderNs::fwd_add(a->ptype[p], fwd, &ns, 256) != 0) return self->fail("out of memory");
             } else if (ekind[i] == 2) {
                 const char *rt = source::ct_internf("struct %s",
                         btypes[eidx[i] * ABI_BTYPE_STRIDE + esub[i]]);
                 if (!rt) return self->fail("out of memory");
-                if (abi_fwd_add(rt, fwd, &ns, 256) != 0) return self->fail("out of memory");
-                if (abi_fwd_add(source::ct_internf("struct %s", bobj[eidx[i]]),
+                if (ct_EmitHeaderNs::fwd_add(rt, fwd, &ns, 256) != 0) return self->fail("out of memory");
+                if (ct_EmitHeaderNs::fwd_add(source::ct_internf("struct %s", bobj[eidx[i]]),
                                 fwd, &ns, 256) != 0) return self->fail("out of memory");
             } else if (ekind[i] == 3) {
                 struct AbiMethod *a = program::abi_plan_at(bmrow[eidx[i] * ABI_BMETH_STRIDE + esub[i]]);
-                if (abi_fwd_add(a->ret, fwd, &ns, 256) != 0) return self->fail("out of memory");
+                if (ct_EmitHeaderNs::fwd_add(a->ret, fwd, &ns, 256) != 0) return self->fail("out of memory");
                 for (p = 0; p < a->nparams; p++)
-                    if (abi_fwd_add(a->ptype[p], fwd, &ns, 256) != 0) return self->fail("out of memory");
-                if (abi_fwd_add(source::ct_internf("struct %s", bobj[eidx[i]]),
+                    if (ct_EmitHeaderNs::fwd_add(a->ptype[p], fwd, &ns, 256) != 0) return self->fail("out of memory");
+                if (ct_EmitHeaderNs::fwd_add(source::ct_internf("struct %s", bobj[eidx[i]]),
                                 fwd, &ns, 256) != 0) return self->fail("out of memory");
             } else if (ekind[i] == 4) {
-                if (abi_fwd_add(source::ct_internf("struct %s", bobj[eidx[i]]),
+                if (ct_EmitHeaderNs::fwd_add(source::ct_internf("struct %s", bobj[eidx[i]]),
                                 fwd, &ns, 256) != 0) return self->fail("out of memory");
             }
         }
@@ -791,7 +982,7 @@ pub int write_abi_header( const char *path){
                 fprintf(f, "%s %s(", fr->t2, ekey[i]);
                 if (fr->a == 0) fputs("void", f);
                 for (j = 0; j < fr->a; j++) {
-                    struct LSpellRow *pr = abi_param_row(eidx[i], j);
+                    struct LSpellRow *pr = ct_EmitHeaderNs::param_row(eidx[i], j);
                     if (!pr) return self->fail("cannot spell the ABI header");
                     if (j > 0) fputs(", ", f);
                     fputs(pr->t1, f);
@@ -802,7 +993,7 @@ pub int write_abi_header( const char *path){
                 struct AbiMethod *a = program::abi_plan_at(eidx[i]);
                 fprintf(f, "%s %s(", a->ret, a->cname);
                 if (a->nparams == 0 && a->is_static) fputs("void", f);
-                else abi_write_sig(f, a);
+                else ct_EmitHeaderNs::write_sig(f, a);
                 fputs(");\n", f);
             } else if (ekind[i] == 2) {
                 const char *tn = btypes[eidx[i] * ABI_BTYPE_STRIDE + esub[i]];
@@ -813,7 +1004,7 @@ pub int write_abi_header( const char *path){
                 fprintf(f, "%s %s(struct %s *self", a->ret, ekey[i], bobj[eidx[i]]);
                 for (j = 0; j < a->nparams; j++) {
                     fputs(", ", f);
-                    abi_write_param(f, a->ptype[j], a->pname[j], a->pdim[j], a->pann[j]);
+                    ct_EmitHeaderNs::write_param(f, a->ptype[j], a->pname[j], a->pdim[j], a->pann[j]);
                 }
                 fputs(");\n", f);
             } else {
@@ -846,7 +1037,7 @@ pub int write_abi_source( const char *path){
             if (!a->is_pub) need = 1;
             if (a->bridge[0] && nb < ABI_EMAX) bridge_order[nb++] = i;
         }
-        ng = abi_build_groups(btrait, bobj, bntype, btypes, bnmeth, bmeth, bmrow);
+        ng = ct_EmitHeaderNs::build_groups(btrait, bobj, bntype, btypes, bnmeth, bmeth, bmrow);
         if (ng < 0) return self->fail("too many ABI methods or out of memory");
         if (ng > 0) need = 1;
         if (!need) return 1;
@@ -880,7 +1071,7 @@ pub int write_abi_source( const char *path){
             struct AbiMethod *a = program::abi_plan_at(bridge_order[i]);
             fprintf(f, "extern %s %s(", a->ret, a->bridge);
             if (a->nparams == 0 && a->is_static) fputs("void", f);
-            else abi_write_sig(f, a);
+            else ct_EmitHeaderNs::write_sig(f, a);
             fputs(");\n", f);
         }
         if (nb > 0) fputs("\n", f);
@@ -904,7 +1095,7 @@ pub int write_abi_source( const char *path){
                 fprintf(f, "__attribute__((visibility(\"default\"))) %s %s(",
                         a->ret, a->cname);
                 if (a->nparams == 0 && a->is_static) fputs("void", f);
-                else abi_write_sig(f, a);
+                else ct_EmitHeaderNs::write_sig(f, a);
                 fputs(") {\n    ", f);
                 if (strcmp(a->ret, "void") != 0) fputs("return ", f);
                 fprintf(f, "%s(", a->bridge);
@@ -938,7 +1129,7 @@ pub int write_abi_source( const char *path){
                 fprintf(f, "__attribute__((visibility(\"default\"))) %s %s(struct %s *self", a->ret, fn, bobj[i]);
                 for (k = 0; k < a->nparams; k++) {
                     fputs(", ", f);
-                    abi_write_param(f, a->ptype[k], a->pname[k], a->pdim[k], a->pann[k]);
+                    ct_EmitHeaderNs::write_param(f, a->ptype[k], a->pname[k], a->pdim[k], a->pann[k]);
                 }
                 fputs(") {\n", f);
                 for (t = 0; t < bntype[i]; t++) {
@@ -1028,18 +1219,8 @@ pub int write_header( const char *outc){
 
 /* D-033 / Q-7: the `k`th parameter row of one ABI function row. The rows are
    a flat table; `parent` is the LSP_FUNC row index. */
-static struct LSpellRow *abi_param_row(int funrow, int k)
-{
-    int nr = lir::ct_LmodPlanRows::lmod_spell_count(), i, got = 0;
 
-    for (i = 0; i < nr; i++) {
-        struct LSpellRow *r = lir::ct_LmodPlanRows::lmod_spell_row(i);
-        if (!r || r->kind != LSP_PARAM || r->parent != funrow) continue;
-        if (got == k) return r;
-        got++;
-    }
-    return (struct LSpellRow *)0;
-}
+
 
 
 
@@ -1062,86 +1243,26 @@ static struct LSpellRow *abi_param_row(int funrow, int k)
 /* One parameter of an ABI method. `ref`/`out` are the pointer the definition
    takes; an array keeps its declared dims; a function-pointer declarator needs
    the name inside the parentheses. */
-static void abi_write_param(FILE *f, const char *tp, const char *name,
-                            const char *dim, int ann)
-{
-    const char *star;
 
-    if (!tp) tp = "void";
-    if (!name) name = "";
-    if (!dim) dim = "";
-    if (ann == 2 || ann == 3) {
-        fprintf(f, "%s *%s", tp, name);
-        return;
-    }
-    star = strstr(tp, "(*)");
-    if (!star) {
-        fprintf(f, "%s %s%s", tp, name, dim);
-        return;
-    }
-    fprintf(f, "%.*s(*%s%s)%s", (int)(star - tp), tp, name, dim, star + 3);
-}
+
 
 /* `struct Type *self` plus the method's own parameters. The receiver is always
    the named struct pointer the C ABI documents. */
-static void abi_write_sig(FILE *f, struct AbiMethod *m)
-{
-    int k;
 
-    if (!m->is_static) fprintf(f, "struct %s *self", m->type);
-    for (k = 0; k < m->nparams; k++) {
-        if (k > 0 || !m->is_static) fputs(", ", f);
-        abi_write_param(f, m->ptype[k], m->pname[k], m->pdim[k], m->pann[k]);
-    }
-}
+
 
 /* Forward-declare the tag a spelling names (`struct X`). Reused by every
    declaration kind; `fwd` is a stable sorted set at the end. */
-static int abi_fwd_add(const char *tp, const char **fwd, int *ns, int cap)
-{
-    const char *nm;
-    int q, j;
 
-    if (!tp) return 0;
-    if (strncmp(tp, "struct ", 7) == 0) nm = source::ct_internf("struct %s", tp + 7);
-    else if (strncmp(tp, "union ", 6) == 0) nm = source::ct_internf("union %s", tp + 6);
-    else if (strncmp(tp, "enum ", 5) == 0) nm = source::ct_internf("enum %s", tp + 5);
-    else return 0;
-    if (!nm) return -1;
-    q = (int)strlen(nm);
-    while (q > 0 && !(isalnum((unsigned char)nm[q - 1]) || nm[q - 1] == '_')) q--;
-    if (!q) return 0;
-    nm = source::ct_intern_len(nm, q);
-    if (!nm) return -1;
-    for (j = 0; j < *ns; j++) if (strcmp(fwd[j], nm) == 0) return 0;
-    if (*ns < cap) fwd[(*ns)++] = nm;
-    return 0;
-}
+
 
 /* The C name of the `<Trait>Obj` handle. The trait spelling is the C-side
    trait name, so a namespaced trait keeps its prefix. */
-static const char *abi_obj_name(const char *trait)
-{
-    const char *raw = source::ct_internf("%sObj", trait ? trait : "");
-    if (!raw) return 0;
-    return ct_EmitName::export_name(raw);
-}
 
-static int abi_sig_same(struct AbiMethod *a, struct AbiMethod *b)
-{
-    int k;
 
-    if (a->is_static != b->is_static) return 0;
-    if (strcmp(a->ret, b->ret) != 0) return 0;
-    if (a->nparams != b->nparams) return 0;
-    for (k = 0; k < a->nparams; k++) {
-        if (strcmp(a->ptype[k], b->ptype[k]) != 0) return 0;
-        if ((a->pdim[k] ? a->pdim[k] : "")[0]
-            != (b->pdim[k] ? b->pdim[k] : "")[0]) return 0;
-        if (a->pann[k] != b->pann[k]) return 0;
-    }
-    return 1;
-}
+
+
+
 
 /* B (D-055 D6): a trait with >=2 participating impls gets one opaque handle
    per participating type and one dispatch function per method in the
@@ -1149,93 +1270,8 @@ static int abi_sig_same(struct AbiMethod *a, struct AbiMethod *b)
    signature is left to the A (per-type) surface, never guessed. Groups and
    their rows are emitted in trait order; the members are sorted by name so two
    runs are byte-identical. Returns the group count, -1 on OOM. */
-static int abi_build_groups(const char **btrait, const char **bobj,
-                            int *bntype, const char **btypes,
-                            int *bnmeth, const char **bmeth, int *bmrow)
-{
-    int i, j, k, t, g, ng = 0;
-    int n = program::abi_plan_count();
 
-    for (i = 0; i < n; i++) {
-        struct AbiMethod *a = program::abi_plan_at(i);
-        int nt, nm, seen;
-        if (!a || !a->trait[0]) continue;
-        seen = 0;
-        for (g = 0; g < ng; g++)
-            if (strcmp(btrait[g], a->trait) == 0) seen = 1;
-        if (seen) continue;
-        if (ng >= ABI_BMAX_GROUPS) return -1;
-        btrait[g] = a->trait;
-        nt = 0;
-        for (j = i; j < n; j++) {
-            struct AbiMethod *b = program::abi_plan_at(j);
-            int dup = 0;
-            if (!b || strcmp(b->trait, a->trait) != 0) continue;
-            for (t = 0; t < nt; t++)
-                if (strcmp(btypes[g * ABI_BTYPE_STRIDE + t], b->type) == 0) dup = 1;
-            if (dup) continue;
-            if (nt >= ABI_BTYPE_STRIDE) return -1;
-            btypes[g * ABI_BTYPE_STRIDE + nt] = b->type;
-            nt++;
-        }
-        if (nt < 2) continue;
-        /* sort the participating type names */
-        for (j = 0; j < nt; j++)
-            for (k = j + 1; k < nt; k++)
-                if (strcmp(btypes[g * ABI_BTYPE_STRIDE + j],
-                           btypes[g * ABI_BTYPE_STRIDE + k]) > 0) {
-                    const char *tmp = btypes[g * ABI_BTYPE_STRIDE + j];
-                    btypes[g * ABI_BTYPE_STRIDE + j] = btypes[g * ABI_BTYPE_STRIDE + k];
-                    btypes[g * ABI_BTYPE_STRIDE + k] = tmp;
-                }
-        nm = 0;
-        for (j = 0; j < n; j++) {
-            struct AbiMethod *a0 = program::abi_plan_at(j);
-            int all = 1, rep = j;
-            if (!a0 || strcmp(a0->trait, a->trait) != 0) continue;
-            if (strcmp(a0->type, btypes[g * ABI_BTYPE_STRIDE]) != 0) continue;
-            for (t = 0; t < nm; t++)
-                if (strcmp(bmeth[g * ABI_BMETH_STRIDE + t], a0->method) == 0) all = 0;
-            if (!all) continue;
-            for (t = 1; t < nt && all; t++) {
-                int found = -1;
-                for (k = 0; k < n; k++) {
-                    struct AbiMethod *b = program::abi_plan_at(k);
-                    if (!b || strcmp(b->trait, a->trait) != 0) continue;
-                    if (strcmp(b->type, btypes[g * ABI_BTYPE_STRIDE + t]) != 0) continue;
-                    if (strcmp(b->method, a0->method) == 0) { found = k; break; }
-                }
-                if (found < 0) all = 0;
-                else if (!abi_sig_same(a0, program::abi_plan_at(found))) all = 0;
-            }
-            if (!all) continue;
-            if (nm >= ABI_BMETH_STRIDE) return -1;
-            bmeth[g * ABI_BMETH_STRIDE + nm] = a0->method;
-            bmrow[g * ABI_BMETH_STRIDE + nm] = rep;
-            nm++;
-        }
-        if (nm == 0) continue;
-        /* sort the dispatch rows by method name */
-        for (j = 0; j < nm; j++)
-            for (k = j + 1; k < nm; k++)
-                if (strcmp(bmeth[g * ABI_BMETH_STRIDE + j],
-                           bmeth[g * ABI_BMETH_STRIDE + k]) > 0) {
-                    const char *tm = bmeth[g * ABI_BMETH_STRIDE + j];
-                    int tr = bmrow[g * ABI_BMETH_STRIDE + j];
-                    bmeth[g * ABI_BMETH_STRIDE + j] = bmeth[g * ABI_BMETH_STRIDE + k];
-                    bmrow[g * ABI_BMETH_STRIDE + j] = bmrow[g * ABI_BMETH_STRIDE + k];
-                    bmeth[g * ABI_BMETH_STRIDE + k] = tm;
-                    bmrow[g * ABI_BMETH_STRIDE + k] = tr;
-                }
-        btrait[g] = a->trait;
-        bobj[g] = abi_obj_name(a->trait);
-        if (!bobj[g]) return -1;
-        bntype[g] = nt;
-        bnmeth[g] = nm;
-        ng++;
-    }
-    return ng;
-}
+
 
 /* The ABI header. Its format is unchanged for a project without `ABI`
    methods (D-055 D9); the export entries (pub free functions + A wrapper /

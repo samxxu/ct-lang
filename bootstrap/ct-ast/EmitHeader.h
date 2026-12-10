@@ -236,6 +236,7 @@ struct lir_ct_LmodBody;
 struct lir_ct_LmodFunc;
 struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
+struct emit_ct_EmitHeaderNs;
 struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
@@ -479,6 +480,15 @@ struct cli_Driver;
 struct emit_EmitHeader {
     int unused;
 };
+struct emit_ct_EmitHeaderNs {
+};
+struct lir_LSpellRow * ct_emit_ct_EmitHeaderNs_param_row(int funrow, int k);
+void ct_emit_ct_EmitHeaderNs_write_param(FILE * f, const char * tp, const char * name, const char * dim, int ann);
+void ct_emit_ct_EmitHeaderNs_write_sig(FILE * f, struct program_AbiMethod * m);
+int ct_emit_ct_EmitHeaderNs_fwd_add(const char * tp, const char * * fwd, int * ns, int cap);
+const char * ct_emit_ct_EmitHeaderNs_obj_name(const char * trait);
+int ct_emit_ct_EmitHeaderNs_sig_same(struct program_AbiMethod * a, struct program_AbiMethod * b);
+int ct_emit_ct_EmitHeaderNs_build_groups(const char * * btrait, const char * * bobj, int * bntype, const char * * btypes, int * bnmeth, const char * * bmeth, int * bmrow);
 int ct_emit_Emitter_adoption_default_only(struct emit_Emitter *, int si, const char * tname);
 int ct_emit_Emitter_emit_proto(struct emit_Emitter *, int i);
 int ct_emit_Emitter_emit_vtable_fwd(struct emit_Emitter *, int prog);

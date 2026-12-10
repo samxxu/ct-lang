@@ -272,6 +272,7 @@ struct lir_ct_LmodBody;
 struct lir_ct_LmodFunc;
 struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
+struct emit_ct_EmitHeaderNs;
 struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
@@ -513,13 +514,13 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-static __attribute__((unused)) int ct_abi_build_groups(const char * *, const char * *, int *, const char * *, int *, const char * *, int *);
-static __attribute__((unused)) int ct_abi_fwd_add(const char *, const char * *, int *, int);
-static __attribute__((unused)) struct lir_LSpellRow * ct_abi_param_row(int, int);
-static __attribute__((unused)) void ct_abi_write_param(FILE *, const char *, const char *, const char *, int);
-static __attribute__((unused)) void ct_abi_write_sig(FILE *, struct program_AbiMethod *);
-static __attribute__((unused)) const char * ct_abi_obj_name(const char *);
-static __attribute__((unused)) int ct_abi_sig_same(struct program_AbiMethod *, struct program_AbiMethod *);
+struct lir_LSpellRow * ct_emit_ct_EmitHeaderNs_param_row(int funrow, int k);
+void ct_emit_ct_EmitHeaderNs_write_param(FILE * f, const char * tp, const char * name, const char * dim, int ann);
+void ct_emit_ct_EmitHeaderNs_write_sig(FILE * f, struct program_AbiMethod * m);
+int ct_emit_ct_EmitHeaderNs_fwd_add(const char * tp, const char * * fwd, int * ns, int cap);
+const char * ct_emit_ct_EmitHeaderNs_obj_name(const char * trait);
+int ct_emit_ct_EmitHeaderNs_sig_same(struct program_AbiMethod * a, struct program_AbiMethod * b);
+int ct_emit_ct_EmitHeaderNs_build_groups(const char * * btrait, const char * * bobj, int * bntype, const char * * btypes, int * bnmeth, const char * * bmeth, int * bmrow);
 int ct_emit_Emitter_adoption_default_only(struct emit_Emitter *, int si, const char * tname);
 int ct_emit_Emitter_emit_proto(struct emit_Emitter *, int i);
 int ct_emit_Emitter_emit_vtable_fwd(struct emit_Emitter *, int prog);
@@ -531,7 +532,290 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *, const char * dest, int prog
 int ct_emit_Emitter_write_abi_header(struct emit_Emitter *, const char * path);
 int ct_emit_Emitter_write_abi_source(struct emit_Emitter *, const char * path);
 int ct_emit_Emitter_write_header(struct emit_Emitter *, const char * outc);
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:116 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:117 */
+struct lir_LSpellRow * ct_emit_ct_EmitHeaderNs_param_row(int funrow, int k) {
+    int nr = ct_lir_ct_LmodPlanRows_lmod_spell_count();
+    int i;
+    int got = 0;
+    for (i = 0; i < nr; i++)     {
+        struct lir_LSpellRow * r = ct_lir_ct_LmodPlanRows_lmod_spell_row(i);
+        if ((((!r) || (r->kind != LSP_PARAM)) || (r->parent != funrow)))         {
+            continue;
+        }
+        if (got == k)         {
+            return r;
+        }
+        got++;
+    }
+    return (struct lir_LSpellRow *)(0);
+}
+
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:132 */
+void ct_emit_ct_EmitHeaderNs_write_param(FILE * f, const char * tp, const char * name, const char * dim, int ann) {
+    const char * star;
+    if ((!tp))     {
+        tp = "void";
+    }
+    if ((!name))     {
+        name = "";
+    }
+    if ((!dim))     {
+        dim = "";
+    }
+    if (((ann == 2) || (ann == 3)))     {
+        fprintf(f, "%s *%s", tp, name);
+        return;
+    }
+    star = strstr(tp, "(*)");
+    if ((!star))     {
+        fprintf(f, "%s %s%s", tp, name, dim);
+        return;
+    }
+    fprintf(f, "%.*s(*%s%s)%s", (int)((star - tp)), tp, name, dim, (star + 3));
+}
+
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:154 */
+void ct_emit_ct_EmitHeaderNs_write_sig(FILE * f, struct program_AbiMethod * m) {
+    int k;
+    if ((!m->is_static))     {
+        fprintf(f, "struct %s *self", m->type);
+    }
+    for (k = 0; k < m->nparams; k++)     {
+        if (((k > 0) || (!m->is_static)))         {
+            fputs(", ", f);
+        }
+        ct_emit_ct_EmitHeaderNs_write_param(f, m->ptype[k], m->pname[k], m->pdim[k], m->pann[k]);
+    }
+}
+
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:167 */
+int ct_emit_ct_EmitHeaderNs_fwd_add(const char * tp, const char * * fwd, int * ns, int cap) {
+    const char * nm;
+    int q;
+    int j;
+    if ((!tp))     {
+        return 0;
+    }
+    if (strncmp(tp, "struct ", 7) == 0)     {
+        nm = ct_source_ct_internf("struct %s", (tp + 7));
+    }
+    else     {
+        if (strncmp(tp, "union ", 6) == 0)         {
+            nm = ct_source_ct_internf("union %s", (tp + 6));
+        }
+        else         {
+            if (strncmp(tp, "enum ", 5) == 0)             {
+                nm = ct_source_ct_internf("enum %s", (tp + 5));
+            }
+            else             {
+                return 0;
+            }
+        }
+    }
+    if ((!nm))     {
+        return (-1);
+    }
+    q = (int)(strlen(nm));
+    while (((q > 0) && (!(isalnum((unsigned char)(nm[(q - 1)])) || (nm[(q - 1)] == '_')))))     {
+        q--;
+    }
+    if ((!q))     {
+        return 0;
+    }
+    nm = ct_source_ct_intern_len(nm, q);
+    if ((!nm))     {
+        return (-1);
+    }
+    for (j = 0; j < (*ns); j++)     {
+        if (strcmp(fwd[j], nm) == 0)         {
+            return 0;
+        }
+    }
+    if ((*ns) < cap)     {
+        fwd[(*ns)++] = nm;
+    }
+    return 0;
+}
+
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:190 */
+const char * ct_emit_ct_EmitHeaderNs_obj_name(const char * trait) {
+    const char * raw = ct_source_ct_internf("%sObj", (trait ? trait : ""));
+    if ((!raw))     {
+        return 0;
+    }
+    return ct_emit_ct_EmitName_export_name(raw);
+}
+
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:199 */
+int ct_emit_ct_EmitHeaderNs_sig_same(struct program_AbiMethod * a, struct program_AbiMethod * b) {
+    int k;
+    if (a->is_static != b->is_static)     {
+        return 0;
+    }
+    if (strcmp(a->ret, b->ret) != 0)     {
+        return 0;
+    }
+    if (a->nparams != b->nparams)     {
+        return 0;
+    }
+    for (k = 0; k < a->nparams; k++)     {
+        if (strcmp(a->ptype[k], b->ptype[k]) != 0)         {
+            return 0;
+        }
+        if ((a->pdim[k] ? a->pdim[k] : "")[0] != (b->pdim[k] ? b->pdim[k] : "")[0])         {
+            return 0;
+        }
+        if (a->pann[k] != b->pann[k])         {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:217 */
+int ct_emit_ct_EmitHeaderNs_build_groups(const char * * btrait, const char * * bobj, int * bntype, const char * * btypes, int * bnmeth, const char * * bmeth, int * bmrow) {
+    int i;
+    int j;
+    int k;
+    int t;
+    int g;
+    int ng = 0;
+    int n = ct_program_abi_plan_count();
+    for (i = 0; i < n; i++)     {
+        struct program_AbiMethod * a = ct_program_abi_plan_at(i);
+        int nt;
+        int nm;
+        int seen;
+        if (((!a) || (!a->trait[0])))         {
+            continue;
+        }
+        seen = 0;
+        for (g = 0; g < ng; g++)         {
+            if (strcmp(btrait[g], a->trait) == 0)             {
+                seen = 1;
+            }
+        }
+        if (seen)         {
+            continue;
+        }
+        if (ng >= ABI_BMAX_GROUPS)         {
+            return (-1);
+        }
+        btrait[g] = a->trait;
+        nt = 0;
+        for (j = i; j < n; j++)         {
+            struct program_AbiMethod * b = ct_program_abi_plan_at(j);
+            int dup = 0;
+            if (((!b) || (strcmp(b->trait, a->trait) != 0)))             {
+                continue;
+            }
+            for (t = 0; t < nt; t++)             {
+                if (strcmp(btypes[((g * ABI_BTYPE_STRIDE) + t)], b->type) == 0)                 {
+                    dup = 1;
+                }
+            }
+            if (dup)             {
+                continue;
+            }
+            if (nt >= ABI_BTYPE_STRIDE)             {
+                return (-1);
+            }
+            btypes[((g * ABI_BTYPE_STRIDE) + nt)] = b->type;
+            nt++;
+        }
+        if (nt < 2)         {
+            continue;
+        }
+        for (j = 0; j < nt; j++)         {
+            for (k = (j + 1); k < nt; k++)             {
+                if (strcmp(btypes[((g * ABI_BTYPE_STRIDE) + j)], btypes[((g * ABI_BTYPE_STRIDE) + k)]) > 0)                 {
+                    const char * tmp = btypes[((g * ABI_BTYPE_STRIDE) + j)];
+                    btypes[((g * ABI_BTYPE_STRIDE) + j)] = btypes[((g * ABI_BTYPE_STRIDE) + k)];
+                    btypes[((g * ABI_BTYPE_STRIDE) + k)] = tmp;
+                }
+            }
+        }
+        nm = 0;
+        for (j = 0; j < n; j++)         {
+            struct program_AbiMethod * a0 = ct_program_abi_plan_at(j);
+            int all = 1;
+            int rep = j;
+            if (((!a0) || (strcmp(a0->trait, a->trait) != 0)))             {
+                continue;
+            }
+            if (strcmp(a0->type, btypes[(g * ABI_BTYPE_STRIDE)]) != 0)             {
+                continue;
+            }
+            for (t = 0; t < nm; t++)             {
+                if (strcmp(bmeth[((g * ABI_BMETH_STRIDE) + t)], a0->method) == 0)                 {
+                    all = 0;
+                }
+            }
+            if ((!all))             {
+                continue;
+            }
+            for (t = 1; ((t < nt) && all); t++)             {
+                int found = (-1);
+                for (k = 0; k < n; k++)                 {
+                    struct program_AbiMethod * b = ct_program_abi_plan_at(k);
+                    if (((!b) || (strcmp(b->trait, a->trait) != 0)))                     {
+                        continue;
+                    }
+                    if (strcmp(b->type, btypes[((g * ABI_BTYPE_STRIDE) + t)]) != 0)                     {
+                        continue;
+                    }
+                    if (strcmp(b->method, a0->method) == 0)                     {
+                        found = k;
+                        break;
+                    }
+                }
+                if (found < 0)                 {
+                    all = 0;
+                }
+                else                 {
+                    if ((!ct_emit_ct_EmitHeaderNs_sig_same(a0, ct_program_abi_plan_at(found))))                     {
+                        all = 0;
+                    }
+                }
+            }
+            if ((!all))             {
+                continue;
+            }
+            if (nm >= ABI_BMETH_STRIDE)             {
+                return (-1);
+            }
+            bmeth[((g * ABI_BMETH_STRIDE) + nm)] = a0->method;
+            bmrow[((g * ABI_BMETH_STRIDE) + nm)] = rep;
+            nm++;
+        }
+        if (nm == 0)         {
+            continue;
+        }
+        for (j = 0; j < nm; j++)         {
+            for (k = (j + 1); k < nm; k++)             {
+                if (strcmp(bmeth[((g * ABI_BMETH_STRIDE) + j)], bmeth[((g * ABI_BMETH_STRIDE) + k)]) > 0)                 {
+                    const char * tm = bmeth[((g * ABI_BMETH_STRIDE) + j)];
+                    int tr = bmrow[((g * ABI_BMETH_STRIDE) + j)];
+                    bmeth[((g * ABI_BMETH_STRIDE) + j)] = bmeth[((g * ABI_BMETH_STRIDE) + k)];
+                    bmrow[((g * ABI_BMETH_STRIDE) + j)] = bmrow[((g * ABI_BMETH_STRIDE) + k)];
+                    bmeth[((g * ABI_BMETH_STRIDE) + k)] = tm;
+                    bmrow[((g * ABI_BMETH_STRIDE) + k)] = tr;
+                }
+            }
+        }
+        btrait[g] = a->trait;
+        bobj[g] = ct_emit_ct_EmitHeaderNs_obj_name(a->trait);
+        if ((!bobj[g]))         {
+            return (-1);
+        }
+        bntype[g] = nt;
+        bnmeth[g] = nm;
+        ng++;
+    }
+    return ng;
+}
+
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:307 */
 int ct_emit_Emitter_adoption_default_only(struct emit_Emitter *self, int si, const char * tname) {
     struct emit_Emitter *_self = self;
     int ti;
@@ -555,7 +839,7 @@ int ct_emit_Emitter_adoption_default_only(struct emit_Emitter *self, int si, con
     return 1;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:129 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:320 */
 int ct_emit_Emitter_emit_proto(struct emit_Emitter *self, int i) {
     struct emit_Emitter *_self = self;
     int k;
@@ -599,7 +883,7 @@ int ct_emit_Emitter_emit_proto(struct emit_Emitter *self, int i) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:177 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:368 */
 int ct_emit_Emitter_emit_vtable_fwd(struct emit_Emitter *self, int prog) {
     struct emit_Emitter *_self = self;
     int nr = _self->env.plan->__lir_lmoduleplanops_vptr->row_count(_self->env.plan);
@@ -667,7 +951,7 @@ int ct_emit_Emitter_emit_vtable_fwd(struct emit_Emitter *self, int prog) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:231 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:422 */
 int ct_emit_Emitter_emit_struct_fwd(struct emit_Emitter *self) {
     struct emit_Emitter *_self = self;
     int nr = _self->env.plan->__lir_lmoduleplanops_vptr->row_count(_self->env.plan);
@@ -697,7 +981,7 @@ int ct_emit_Emitter_emit_struct_fwd(struct emit_Emitter *self) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:252 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:443 */
 int ct_emit_Emitter_header_guard(struct emit_Emitter *self, const char * base, char * * out) {
     struct emit_Emitter *_self = self;
     size_t n;
@@ -731,7 +1015,7 @@ int ct_emit_Emitter_header_guard(struct emit_Emitter *self, const char * base, c
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:278 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:469 */
 int ct_emit_Emitter_emit_json_str(struct emit_Emitter *self, FILE * f, const char * s) {
     struct emit_Emitter *_self = self;
     (void)(_self);
@@ -762,7 +1046,7 @@ int ct_emit_Emitter_emit_json_str(struct emit_Emitter *self, FILE * f, const cha
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:297 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:488 */
 int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, int prog) {
     struct emit_Emitter *_self = self;
     if (_self->modes.no_write)     {
@@ -903,7 +1187,7 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:406 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:597 */
 int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int prog, int u) {
     struct emit_Emitter *_self = self;
     if (_self->modes.no_write)     {
@@ -1153,7 +1437,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:609 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:800 */
 int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * path) {
     struct emit_Emitter *_self = self;
     int i;
@@ -1218,7 +1502,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
         ekey[ne] = a->cname;
         ne++;
     }
-    ng = ct_abi_build_groups(btrait, bobj, bntype, btypes, bnmeth, bmeth, bmrow);
+    ng = ct_emit_ct_EmitHeaderNs_build_groups(btrait, bobj, bntype, btypes, bnmeth, bmeth, bmrow);
     if (ng < 0)     {
         return _self->__emit_emitops_vptr->fail(_self, "too many ABI methods or out of memory");
     }
@@ -1335,13 +1619,13 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
                     tp = fr->t2;
                 }
                 else                 {
-                    struct lir_LSpellRow * pr = ct_abi_param_row(eidx[i], p);
+                    struct lir_LSpellRow * pr = ct_emit_ct_EmitHeaderNs_param_row(eidx[i], p);
                     if ((!pr))                     {
                         return _self->__emit_emitops_vptr->fail(_self, "cannot spell the ABI header");
                     }
                     tp = pr->t1;
                 }
-                if (ct_abi_fwd_add(tp, fwd, (&ns), 256) != 0)                 {
+                if (ct_emit_ct_EmitHeaderNs_fwd_add(tp, fwd, (&ns), 256) != 0)                 {
                     return _self->__emit_emitops_vptr->fail(_self, "out of memory");
                 }
             }
@@ -1353,14 +1637,14 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
                 if ((!rt))                 {
                     return _self->__emit_emitops_vptr->fail(_self, "out of memory");
                 }
-                if (ct_abi_fwd_add(rt, fwd, (&ns), 256) != 0)                 {
+                if (ct_emit_ct_EmitHeaderNs_fwd_add(rt, fwd, (&ns), 256) != 0)                 {
                     return _self->__emit_emitops_vptr->fail(_self, "out of memory");
                 }
-                if (ct_abi_fwd_add(a->ret, fwd, (&ns), 256) != 0)                 {
+                if (ct_emit_ct_EmitHeaderNs_fwd_add(a->ret, fwd, (&ns), 256) != 0)                 {
                     return _self->__emit_emitops_vptr->fail(_self, "out of memory");
                 }
                 for (p = 0; p < a->nparams; p++)                 {
-                    if (ct_abi_fwd_add(a->ptype[p], fwd, (&ns), 256) != 0)                     {
+                    if (ct_emit_ct_EmitHeaderNs_fwd_add(a->ptype[p], fwd, (&ns), 256) != 0)                     {
                         return _self->__emit_emitops_vptr->fail(_self, "out of memory");
                     }
                 }
@@ -1371,31 +1655,31 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
                     if ((!rt))                     {
                         return _self->__emit_emitops_vptr->fail(_self, "out of memory");
                     }
-                    if (ct_abi_fwd_add(rt, fwd, (&ns), 256) != 0)                     {
+                    if (ct_emit_ct_EmitHeaderNs_fwd_add(rt, fwd, (&ns), 256) != 0)                     {
                         return _self->__emit_emitops_vptr->fail(_self, "out of memory");
                     }
-                    if (ct_abi_fwd_add(ct_source_ct_internf("struct %s", bobj[eidx[i]]), fwd, (&ns), 256) != 0)                     {
+                    if (ct_emit_ct_EmitHeaderNs_fwd_add(ct_source_ct_internf("struct %s", bobj[eidx[i]]), fwd, (&ns), 256) != 0)                     {
                         return _self->__emit_emitops_vptr->fail(_self, "out of memory");
                     }
                 }
                 else                 {
                     if (ekind[i] == 3)                     {
                         struct program_AbiMethod * a = ct_program_abi_plan_at(bmrow[((eidx[i] * ABI_BMETH_STRIDE) + esub[i])]);
-                        if (ct_abi_fwd_add(a->ret, fwd, (&ns), 256) != 0)                         {
+                        if (ct_emit_ct_EmitHeaderNs_fwd_add(a->ret, fwd, (&ns), 256) != 0)                         {
                             return _self->__emit_emitops_vptr->fail(_self, "out of memory");
                         }
                         for (p = 0; p < a->nparams; p++)                         {
-                            if (ct_abi_fwd_add(a->ptype[p], fwd, (&ns), 256) != 0)                             {
+                            if (ct_emit_ct_EmitHeaderNs_fwd_add(a->ptype[p], fwd, (&ns), 256) != 0)                             {
                                 return _self->__emit_emitops_vptr->fail(_self, "out of memory");
                             }
                         }
-                        if (ct_abi_fwd_add(ct_source_ct_internf("struct %s", bobj[eidx[i]]), fwd, (&ns), 256) != 0)                         {
+                        if (ct_emit_ct_EmitHeaderNs_fwd_add(ct_source_ct_internf("struct %s", bobj[eidx[i]]), fwd, (&ns), 256) != 0)                         {
                             return _self->__emit_emitops_vptr->fail(_self, "out of memory");
                         }
                     }
                     else                     {
                         if (ekind[i] == 4)                         {
-                            if (ct_abi_fwd_add(ct_source_ct_internf("struct %s", bobj[eidx[i]]), fwd, (&ns), 256) != 0)                             {
+                            if (ct_emit_ct_EmitHeaderNs_fwd_add(ct_source_ct_internf("struct %s", bobj[eidx[i]]), fwd, (&ns), 256) != 0)                             {
                                 return _self->__emit_emitops_vptr->fail(_self, "out of memory");
                             }
                         }
@@ -1440,7 +1724,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
                 fputs("void", f);
             }
             for (j = 0; j < fr->a; j++)             {
-                struct lir_LSpellRow * pr = ct_abi_param_row(eidx[i], j);
+                struct lir_LSpellRow * pr = ct_emit_ct_EmitHeaderNs_param_row(eidx[i], j);
                 if ((!pr))                 {
                     return _self->__emit_emitops_vptr->fail(_self, "cannot spell the ABI header");
                 }
@@ -1462,7 +1746,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
                     fputs("void", f);
                 }
                 else                 {
-                    ct_abi_write_sig(f, a);
+                    ct_emit_ct_EmitHeaderNs_write_sig(f, a);
                 }
                 fputs(");\n", f);
             }
@@ -1478,7 +1762,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
                         fprintf(f, "%s %s(struct %s *self", a->ret, ekey[i], bobj[eidx[i]]);
                         for (j = 0; j < a->nparams; j++)                         {
                             fputs(", ", f);
-                            ct_abi_write_param(f, a->ptype[j], a->pname[j], a->pdim[j], a->pann[j]);
+                            ct_emit_ct_EmitHeaderNs_write_param(f, a->ptype[j], a->pname[j], a->pdim[j], a->pann[j]);
                         }
                         fputs(");\n", f);
                     }
@@ -1496,7 +1780,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:828 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1019 */
 int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * path) {
     struct emit_Emitter *_self = self;
     int i;
@@ -1529,7 +1813,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
             bridge_order[nb++] = i;
         }
     }
-    ng = ct_abi_build_groups(btrait, bobj, bntype, btypes, bnmeth, bmeth, bmrow);
+    ng = ct_emit_ct_EmitHeaderNs_build_groups(btrait, bobj, bntype, btypes, bnmeth, bmeth, bmrow);
     if (ng < 0)     {
         return _self->__emit_emitops_vptr->fail(_self, "too many ABI methods or out of memory");
     }
@@ -1582,7 +1866,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
             fputs("void", f);
         }
         else         {
-            ct_abi_write_sig(f, a);
+            ct_emit_ct_EmitHeaderNs_write_sig(f, a);
         }
         fputs(");\n", f);
     }
@@ -1616,7 +1900,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
                 fputs("void", f);
             }
             else             {
-                ct_abi_write_sig(f, a);
+                ct_emit_ct_EmitHeaderNs_write_sig(f, a);
             }
             fputs(") {\n    ", f);
             if (strcmp(a->ret, "void") != 0)             {
@@ -1655,7 +1939,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
             fprintf(f, "__attribute__((visibility(\"default\"))) %s %s(struct %s *self", a->ret, fn, bobj[i]);
             for (k = 0; k < a->nparams; k++)             {
                 fputs(", ", f);
-                ct_abi_write_param(f, a->ptype[k], a->pname[k], a->pdim[k], a->pann[k]);
+                ct_emit_ct_EmitHeaderNs_write_param(f, a->ptype[k], a->pname[k], a->pdim[k], a->pann[k]);
             }
             fputs(") {\n", f);
             for (t = 0; t < bntype[i]; t++)             {
@@ -1717,7 +2001,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:981 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1172 */
 int ct_emit_Emitter_write_header(struct emit_Emitter *self, const char * outc) {
     struct emit_Emitter *_self = self;
     if (_self->modes.no_write)     {
@@ -1768,279 +2052,3 @@ int ct_emit_Emitter_write_header(struct emit_Emitter *self, const char * outc) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1031 */
-static __attribute__((unused)) struct lir_LSpellRow * ct_abi_param_row(int funrow, int k) {
-    int nr = ct_lir_ct_LmodPlanRows_lmod_spell_count();
-    int i;
-    int got = 0;
-    for (i = 0; i < nr; i++)     {
-        struct lir_LSpellRow * r = ct_lir_ct_LmodPlanRows_lmod_spell_row(i);
-        if ((((!r) || (r->kind != LSP_PARAM)) || (r->parent != funrow)))         {
-            continue;
-        }
-        if (got == k)         {
-            return r;
-        }
-        got++;
-    }
-    return (struct lir_LSpellRow *)(0);
-}
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1065 */
-static __attribute__((unused)) void ct_abi_write_param(FILE * f, const char * tp, const char * name, const char * dim, int ann) {
-    const char * star;
-    if ((!tp))     {
-        tp = "void";
-    }
-    if ((!name))     {
-        name = "";
-    }
-    if ((!dim))     {
-        dim = "";
-    }
-    if (((ann == 2) || (ann == 3)))     {
-        fprintf(f, "%s *%s", tp, name);
-        return;
-    }
-    star = strstr(tp, "(*)");
-    if ((!star))     {
-        fprintf(f, "%s %s%s", tp, name, dim);
-        return;
-    }
-    fprintf(f, "%.*s(*%s%s)%s", (int)((star - tp)), tp, name, dim, (star + 3));
-}
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1087 */
-static __attribute__((unused)) void ct_abi_write_sig(FILE * f, struct program_AbiMethod * m) {
-    int k;
-    if ((!m->is_static))     {
-        fprintf(f, "struct %s *self", m->type);
-    }
-    for (k = 0; k < m->nparams; k++)     {
-        if (((k > 0) || (!m->is_static)))         {
-            fputs(", ", f);
-        }
-        ct_abi_write_param(f, m->ptype[k], m->pname[k], m->pdim[k], m->pann[k]);
-    }
-}
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1100 */
-static __attribute__((unused)) int ct_abi_fwd_add(const char * tp, const char * * fwd, int * ns, int cap) {
-    const char * nm;
-    int q;
-    int j;
-    if ((!tp))     {
-        return 0;
-    }
-    if (strncmp(tp, "struct ", 7) == 0)     {
-        nm = ct_source_ct_internf("struct %s", (tp + 7));
-    }
-    else     {
-        if (strncmp(tp, "union ", 6) == 0)         {
-            nm = ct_source_ct_internf("union %s", (tp + 6));
-        }
-        else         {
-            if (strncmp(tp, "enum ", 5) == 0)             {
-                nm = ct_source_ct_internf("enum %s", (tp + 5));
-            }
-            else             {
-                return 0;
-            }
-        }
-    }
-    if ((!nm))     {
-        return (-1);
-    }
-    q = (int)(strlen(nm));
-    while (((q > 0) && (!(isalnum((unsigned char)(nm[(q - 1)])) || (nm[(q - 1)] == '_')))))     {
-        q--;
-    }
-    if ((!q))     {
-        return 0;
-    }
-    nm = ct_source_ct_intern_len(nm, q);
-    if ((!nm))     {
-        return (-1);
-    }
-    for (j = 0; j < (*ns); j++)     {
-        if (strcmp(fwd[j], nm) == 0)         {
-            return 0;
-        }
-    }
-    if ((*ns) < cap)     {
-        fwd[(*ns)++] = nm;
-    }
-    return 0;
-}
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1123 */
-static __attribute__((unused)) const char * ct_abi_obj_name(const char * trait) {
-    const char * raw = ct_source_ct_internf("%sObj", (trait ? trait : ""));
-    if ((!raw))     {
-        return 0;
-    }
-    return ct_emit_ct_EmitName_export_name(raw);
-}
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1130 */
-static __attribute__((unused)) int ct_abi_sig_same(struct program_AbiMethod * a, struct program_AbiMethod * b) {
-    int k;
-    if (a->is_static != b->is_static)     {
-        return 0;
-    }
-    if (strcmp(a->ret, b->ret) != 0)     {
-        return 0;
-    }
-    if (a->nparams != b->nparams)     {
-        return 0;
-    }
-    for (k = 0; k < a->nparams; k++)     {
-        if (strcmp(a->ptype[k], b->ptype[k]) != 0)         {
-            return 0;
-        }
-        if ((a->pdim[k] ? a->pdim[k] : "")[0] != (b->pdim[k] ? b->pdim[k] : "")[0])         {
-            return 0;
-        }
-        if (a->pann[k] != b->pann[k])         {
-            return 0;
-        }
-    }
-    return 1;
-}
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1152 */
-static __attribute__((unused)) int ct_abi_build_groups(const char * * btrait, const char * * bobj, int * bntype, const char * * btypes, int * bnmeth, const char * * bmeth, int * bmrow) {
-    int i;
-    int j;
-    int k;
-    int t;
-    int g;
-    int ng = 0;
-    int n = ct_program_abi_plan_count();
-    for (i = 0; i < n; i++)     {
-        struct program_AbiMethod * a = ct_program_abi_plan_at(i);
-        int nt;
-        int nm;
-        int seen;
-        if (((!a) || (!a->trait[0])))         {
-            continue;
-        }
-        seen = 0;
-        for (g = 0; g < ng; g++)         {
-            if (strcmp(btrait[g], a->trait) == 0)             {
-                seen = 1;
-            }
-        }
-        if (seen)         {
-            continue;
-        }
-        if (ng >= ABI_BMAX_GROUPS)         {
-            return (-1);
-        }
-        btrait[g] = a->trait;
-        nt = 0;
-        for (j = i; j < n; j++)         {
-            struct program_AbiMethod * b = ct_program_abi_plan_at(j);
-            int dup = 0;
-            if (((!b) || (strcmp(b->trait, a->trait) != 0)))             {
-                continue;
-            }
-            for (t = 0; t < nt; t++)             {
-                if (strcmp(btypes[((g * ABI_BTYPE_STRIDE) + t)], b->type) == 0)                 {
-                    dup = 1;
-                }
-            }
-            if (dup)             {
-                continue;
-            }
-            if (nt >= ABI_BTYPE_STRIDE)             {
-                return (-1);
-            }
-            btypes[((g * ABI_BTYPE_STRIDE) + nt)] = b->type;
-            nt++;
-        }
-        if (nt < 2)         {
-            continue;
-        }
-        for (j = 0; j < nt; j++)         {
-            for (k = (j + 1); k < nt; k++)             {
-                if (strcmp(btypes[((g * ABI_BTYPE_STRIDE) + j)], btypes[((g * ABI_BTYPE_STRIDE) + k)]) > 0)                 {
-                    const char * tmp = btypes[((g * ABI_BTYPE_STRIDE) + j)];
-                    btypes[((g * ABI_BTYPE_STRIDE) + j)] = btypes[((g * ABI_BTYPE_STRIDE) + k)];
-                    btypes[((g * ABI_BTYPE_STRIDE) + k)] = tmp;
-                }
-            }
-        }
-        nm = 0;
-        for (j = 0; j < n; j++)         {
-            struct program_AbiMethod * a0 = ct_program_abi_plan_at(j);
-            int all = 1;
-            int rep = j;
-            if (((!a0) || (strcmp(a0->trait, a->trait) != 0)))             {
-                continue;
-            }
-            if (strcmp(a0->type, btypes[(g * ABI_BTYPE_STRIDE)]) != 0)             {
-                continue;
-            }
-            for (t = 0; t < nm; t++)             {
-                if (strcmp(bmeth[((g * ABI_BMETH_STRIDE) + t)], a0->method) == 0)                 {
-                    all = 0;
-                }
-            }
-            if ((!all))             {
-                continue;
-            }
-            for (t = 1; ((t < nt) && all); t++)             {
-                int found = (-1);
-                for (k = 0; k < n; k++)                 {
-                    struct program_AbiMethod * b = ct_program_abi_plan_at(k);
-                    if (((!b) || (strcmp(b->trait, a->trait) != 0)))                     {
-                        continue;
-                    }
-                    if (strcmp(b->type, btypes[((g * ABI_BTYPE_STRIDE) + t)]) != 0)                     {
-                        continue;
-                    }
-                    if (strcmp(b->method, a0->method) == 0)                     {
-                        found = k;
-                        break;
-                    }
-                }
-                if (found < 0)                 {
-                    all = 0;
-                }
-                else                 {
-                    if ((!ct_abi_sig_same(a0, ct_program_abi_plan_at(found))))                     {
-                        all = 0;
-                    }
-                }
-            }
-            if ((!all))             {
-                continue;
-            }
-            if (nm >= ABI_BMETH_STRIDE)             {
-                return (-1);
-            }
-            bmeth[((g * ABI_BMETH_STRIDE) + nm)] = a0->method;
-            bmrow[((g * ABI_BMETH_STRIDE) + nm)] = rep;
-            nm++;
-        }
-        if (nm == 0)         {
-            continue;
-        }
-        for (j = 0; j < nm; j++)         {
-            for (k = (j + 1); k < nm; k++)             {
-                if (strcmp(bmeth[((g * ABI_BMETH_STRIDE) + j)], bmeth[((g * ABI_BMETH_STRIDE) + k)]) > 0)                 {
-                    const char * tm = bmeth[((g * ABI_BMETH_STRIDE) + j)];
-                    int tr = bmrow[((g * ABI_BMETH_STRIDE) + j)];
-                    bmeth[((g * ABI_BMETH_STRIDE) + j)] = bmeth[((g * ABI_BMETH_STRIDE) + k)];
-                    bmrow[((g * ABI_BMETH_STRIDE) + j)] = bmrow[((g * ABI_BMETH_STRIDE) + k)];
-                    bmeth[((g * ABI_BMETH_STRIDE) + k)] = tm;
-                    bmrow[((g * ABI_BMETH_STRIDE) + k)] = tr;
-                }
-            }
-        }
-        btrait[g] = a->trait;
-        bobj[g] = ct_abi_obj_name(a->trait);
-        if ((!bobj[g]))         {
-            return (-1);
-        }
-        bntype[g] = nt;
-        bnmeth[g] = nm;
-        ng++;
-    }
-    return ng;
-}

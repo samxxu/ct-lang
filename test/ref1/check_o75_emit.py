@@ -108,7 +108,7 @@ PREEXISTING = {
         "abi_build_groups": ("build_groups", "ct_EmitHeaderNs", True),
     },
     "EmitterMapText": {"EmitterMapText"},
-    "EmitHeader": {"EmitHeader"},
+    "EmitHeader": {"EmitHeader", "Emitter"},
     "EmitterText": {"EmitterText"},
     "EmitterQuery": {"EmitterQuery"},
     "EntryWriter": {"EntryWriter"},

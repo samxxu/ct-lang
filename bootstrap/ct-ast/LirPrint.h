@@ -233,6 +233,7 @@ struct lir_ct_LmodBody;
 struct lir_ct_LmodFunc;
 struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
+struct emit_ct_EmitHeaderNs;
 struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
