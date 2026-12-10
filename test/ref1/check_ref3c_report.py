@@ -75,6 +75,13 @@ def main():
         problems.append("--check exited %d: %s"
                         % (chk.returncode,
                            (chk.stdout + chk.stderr).strip()[:400]))
+    # `--json --check` must stay machine-readable: the human check output
+    # belongs on stderr, not in the JSON document.
+    jc = run("--json", "--check")
+    try:
+        json.loads(jc.stdout)
+    except ValueError:
+        problems.append("--json --check does not emit pure JSON")
     if problems:
         for p in problems:
             print("check_ref3c_report: FAIL: %s" % p)

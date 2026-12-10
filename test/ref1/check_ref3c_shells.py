@@ -66,6 +66,17 @@ def main():
                        "ps_mem_own_decl"):
             if needle not in em.stdout:
                 problems.append("--emit is missing %r" % needle)
+        # `ct_PsSem` already exists: the skeleton must add methods, not
+        # re-declare the struct (a paste would be a duplicate declaration).
+        if "pub struct ct_PsSem" in em.stdout:
+            problems.append("--emit re-declares the existing ct_PsSem")
+    # `--json --check` must stay machine-readable: the human check output
+    # belongs on stderr, not in the JSON document.
+    jc = run("--json", "--check")
+    try:
+        json.loads(jc.stdout)
+    except ValueError:
+        problems.append("--json --check does not emit pure JSON")
     if problems:
         for p in problems:
             print("check_ref3c_shells: FAIL: %s" % p)
