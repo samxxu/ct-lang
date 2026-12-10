@@ -834,6 +834,12 @@ section_ref3c() {
     # 11 companions; this fixture is its red-first shape check.
     run "O7.2 OwnershipPlanner shape" \
         python3 test/ref1/check_o72_owner.py
+    # O7.3 (LIR closeout): session-first helpers become `LowerSession`
+    # methods (recursive clusters in a `use` trait impl), statics go to `ct_`
+    # companions, the `LowerHooks` targets stay free `callback`s.  `LANDED`
+    # grows one unit per red/green pair; the last one also checks 874.
+    run "O7.3 LIR unit shape" \
+        python3 test/ref1/check_o73_lir.py
 }
 
 section_r6revdep() {
