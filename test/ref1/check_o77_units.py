@@ -34,7 +34,7 @@ import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
 # Units already converted, one per red/green pair.
-LANDED = ["StmtControl"]
+LANDED = ["StmtControl", "StmtDefer"]
 
 UNIT_PATH = {
     "StmtControl": "grammar/StmtControl.h.ct",
@@ -71,6 +71,9 @@ UNIT_PATH = {
 UNITS = {
     "StmtControl": {
         "stmt_control_host": ("host", "ct_StmtControlNs", True),
+    },
+    "StmtDefer": {
+        "stmt_defer_host": ("host", "ct_StmtDeferNs", True),
     },
 }
 
