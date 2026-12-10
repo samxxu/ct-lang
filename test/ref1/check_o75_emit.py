@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "gates"))
 import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
-LANDED = ["EmitterCore", "Init", "EmitterMapText", "EmitHeader", "EmitterText"]
+LANDED = ["EmitterCore", "Init", "EmitterMapText", "EmitHeader", "EmitterText", "EmitterQuery"]
 
 # unit -> {old free function: (method, owner, static?)}
 UNITS = {
@@ -35,6 +35,19 @@ UNITS = {
         "ct_export_name": ("export_name", "ct_EmitName", True),
         "ct_export_join": ("export_join", "ct_EmitName", True),
         "ct_export_join3": ("export_join3", "ct_EmitName", True),
+    },
+    "EmitterQuery": {
+        "sb_life_needs_handle_guard": ("needs_handle_guard", "ct_EmitQueryNs", True),
+        "impl_writes": ("writes", "ct_EmitQueryNs", True),
+        "impl_exists_anywhere": ("exists_anywhere", "ct_EmitQueryNs", True),
+        "default_missing_field_text": ("missing_field_text", "ct_EmitQueryNs", True),
+        "map_param_index": ("param_index", "ct_EmitQueryNs", True),
+        "trait_qual_name": ("qual_name", "ct_EmitQueryNs", True),
+        "inst_is_builtin_Box": ("is_builtin_Box", "ct_EmitQueryNs", True),
+        "emit_impl_score": ("impl_score", "ct_EmitQueryNs", True),
+        "type_needs_layout": ("needs_layout", "ct_EmitQueryNs", True),
+        "type_inst_index": ("inst_index", "ct_EmitQueryNs", True),
+        "materializable_ctype": ("materializable", "ct_EmitQueryNs", True),
     },
     "EmitterText": {
         "dims_depth": ("dims", "ct_EmitTextNs", True),
@@ -91,6 +104,19 @@ PREEXISTING = {
                     "EmitModes", "EmitAlloc", "EmitAbi", "EmitParseScratch",
                     "EmitHoistScratch", "EmitIntoScratch", "EmitFail",
                     "EmitGeneric", "EmitClosure", "EmitMapScratch"},
+    "EmitterQuery": {
+        "sb_life_needs_handle_guard": ("needs_handle_guard", "ct_EmitQueryNs", True),
+        "impl_writes": ("writes", "ct_EmitQueryNs", True),
+        "impl_exists_anywhere": ("exists_anywhere", "ct_EmitQueryNs", True),
+        "default_missing_field_text": ("missing_field_text", "ct_EmitQueryNs", True),
+        "map_param_index": ("param_index", "ct_EmitQueryNs", True),
+        "trait_qual_name": ("qual_name", "ct_EmitQueryNs", True),
+        "inst_is_builtin_Box": ("is_builtin_Box", "ct_EmitQueryNs", True),
+        "emit_impl_score": ("impl_score", "ct_EmitQueryNs", True),
+        "type_needs_layout": ("needs_layout", "ct_EmitQueryNs", True),
+        "type_inst_index": ("inst_index", "ct_EmitQueryNs", True),
+        "materializable_ctype": ("materializable", "ct_EmitQueryNs", True),
+    },
     "EmitterText": {
         "dims_depth": ("dims", "ct_EmitTextNs", True),
         "hoist_ctype": ("hoist", "ct_EmitTextNs", True),
@@ -120,6 +146,19 @@ PREEXISTING = {
         "map_repeatable": ("repeatable", "ct_EmitMapTextNs", True),
     },
     "Init": {"Init"},
+    "EmitterQuery": {
+        "sb_life_needs_handle_guard": ("needs_handle_guard", "ct_EmitQueryNs", True),
+        "impl_writes": ("writes", "ct_EmitQueryNs", True),
+        "impl_exists_anywhere": ("exists_anywhere", "ct_EmitQueryNs", True),
+        "default_missing_field_text": ("missing_field_text", "ct_EmitQueryNs", True),
+        "map_param_index": ("param_index", "ct_EmitQueryNs", True),
+        "trait_qual_name": ("qual_name", "ct_EmitQueryNs", True),
+        "inst_is_builtin_Box": ("is_builtin_Box", "ct_EmitQueryNs", True),
+        "emit_impl_score": ("impl_score", "ct_EmitQueryNs", True),
+        "type_needs_layout": ("needs_layout", "ct_EmitQueryNs", True),
+        "type_inst_index": ("inst_index", "ct_EmitQueryNs", True),
+        "materializable_ctype": ("materializable", "ct_EmitQueryNs", True),
+    },
     "EmitterText": {
         "dims_depth": ("dims", "ct_EmitTextNs", True),
         "hoist_ctype": ("hoist", "ct_EmitTextNs", True),
@@ -141,6 +180,19 @@ PREEXISTING = {
         "abi_build_groups": ("build_groups", "ct_EmitHeaderNs", True),
     },
     "EmitterMapText": {"EmitterMapText"},
+    "EmitterQuery": {
+        "sb_life_needs_handle_guard": ("needs_handle_guard", "ct_EmitQueryNs", True),
+        "impl_writes": ("writes", "ct_EmitQueryNs", True),
+        "impl_exists_anywhere": ("exists_anywhere", "ct_EmitQueryNs", True),
+        "default_missing_field_text": ("missing_field_text", "ct_EmitQueryNs", True),
+        "map_param_index": ("param_index", "ct_EmitQueryNs", True),
+        "trait_qual_name": ("qual_name", "ct_EmitQueryNs", True),
+        "inst_is_builtin_Box": ("is_builtin_Box", "ct_EmitQueryNs", True),
+        "emit_impl_score": ("impl_score", "ct_EmitQueryNs", True),
+        "type_needs_layout": ("needs_layout", "ct_EmitQueryNs", True),
+        "type_inst_index": ("inst_index", "ct_EmitQueryNs", True),
+        "materializable_ctype": ("materializable", "ct_EmitQueryNs", True),
+    },
     "EmitterText": {
         "dims_depth": ("dims", "ct_EmitTextNs", True),
         "hoist_ctype": ("hoist", "ct_EmitTextNs", True),
@@ -153,6 +205,19 @@ PREEXISTING = {
         "elem_ret_ctype": ("ret_ctype", "ct_EmitTextNs", True),
     },
     "EmitHeader": {"EmitHeader", "Emitter"},
+    "EmitterQuery": {
+        "sb_life_needs_handle_guard": ("needs_handle_guard", "ct_EmitQueryNs", True),
+        "impl_writes": ("writes", "ct_EmitQueryNs", True),
+        "impl_exists_anywhere": ("exists_anywhere", "ct_EmitQueryNs", True),
+        "default_missing_field_text": ("missing_field_text", "ct_EmitQueryNs", True),
+        "map_param_index": ("param_index", "ct_EmitQueryNs", True),
+        "trait_qual_name": ("qual_name", "ct_EmitQueryNs", True),
+        "inst_is_builtin_Box": ("is_builtin_Box", "ct_EmitQueryNs", True),
+        "emit_impl_score": ("impl_score", "ct_EmitQueryNs", True),
+        "type_needs_layout": ("needs_layout", "ct_EmitQueryNs", True),
+        "type_inst_index": ("inst_index", "ct_EmitQueryNs", True),
+        "materializable_ctype": ("materializable", "ct_EmitQueryNs", True),
+    },
     "EmitterText": {"EmitterText"},
     "EmitterQuery": {"EmitterQuery"},
     "EntryWriter": {"EntryWriter"},
