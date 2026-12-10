@@ -34,7 +34,7 @@ import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
 # Units already converted, one per red/green pair.
-LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope"]
+LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan"]
 
 UNIT_PATH = {
     "StmtControl": "grammar/StmtControl.h.ct",
@@ -69,6 +69,12 @@ UNIT_PATH = {
 # unit -> {old free function: (new method, owner, static) | None}
 # None means the helper is inlined away and must not survive as a function.
 UNITS = {
+    "StmtRangeScan": {
+        "range_spelling": ("range_spelling", "ct_StmtRangeScanNs", True),
+        "range_spelling_text": ("range_spelling_text", "ct_StmtRangeScanNs", True),
+        "range_bound_value_text": ("range_bound_value_text", "ct_StmtRangeScanNs", True),
+        "range_bound_value": ("range_bound_value", "ct_StmtRangeScanNs", True),
+    },
     "StmtScope": {
         "var_scope": ("var_scope", "ct_StmtScopeNs", True),
         "outlives": ("outlives", "ct_StmtScopeNs", True),
