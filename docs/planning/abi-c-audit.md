@@ -2,6 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
+| 基线 | `v1.7.0` tag `d667b3d7d` 的生成 C |
 | 状态 | 已定方向（2026-12-10）；待实现 |
 | 对象 | `--lib` 生成的 `<base>.abi.c` / `.abi.h` / archive |
 | 门禁 | `selfhost/check-all.sh` 第 17 道 `check-abi-quality.sh` |
