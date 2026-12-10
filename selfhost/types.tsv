@@ -58,6 +58,8 @@ grammar	ExprRecvMut	row
 grammar	ExprTraitInst	row
 grammar	ExprTry	row
 grammar	ExprTypeText	row
+grammar	ct_ExprTypeTextNs	host
+grammar	ct_ExprTypeTextSubstNs	host
 grammar	ct_ExprTemplate	host
 grammar	ct_ExprConvert	host
 grammar	ct_ExprScan	host

@@ -2172,7 +2172,7 @@ impl ExprScanOps for ct_ExprScan {
                        (*h_expr->wire.arena->node(n)).text2) == 0) {
                        struct AdtTable *w11_adt_65 = h_expr->wire.sym->adt();
                 *is_bit = w11_adt_65->struct_field_at(si, fi)->is_bitfield;
-                *is_const = ref_type_is_const_value(w11_adt_65->struct_field_at(si, fi)->type);
+                *is_const = ct_ExprTypeTextSubstNs::ref_type_is_const_value(w11_adt_65->struct_field_at(si, fi)->type);
                 return 1;
             }
         return 0;
@@ -2190,7 +2190,7 @@ impl ExprScanOps for ct_ExprScan {
             if (vi >= 0) {
             struct Scope *w11_scope_202 = h_expr->wire.sym->scope();
                 if (w11_scope_202->var_at(vi)->is_const) return 0;
-                if (ref_type_is_const_value(w11_scope_202->var_at(vi)->type)) return 0;
+                if (ct_ExprTypeTextSubstNs::ref_type_is_const_value(w11_scope_202->var_at(vi)->type)) return 0;
                 return 1;
             }
             struct FnRegistry *w11_fns_40 = h_expr->wire.sym->fns();
@@ -4271,7 +4271,7 @@ impl ExprPostfixOps for ct_ExprPostfix {
                    run time by `_ct_slice_range` instead. */
                 if (s_array) {
                 struct Scope *w11_scope_254 = h_expr->wire.sym->scope();
-                    int an = slice_array_len(w11_scope_254->var_at(svi)->dims);
+                    int an = ct_ExprTypeTextSubstNs::slice_array_len(w11_scope_254->var_at(svi)->dims);
                     if (an >= 0 && (*h_expr->wire.arena->node(idx)).kind == N_NUM) {
                         int lo = (int)(*h_expr->wire.arena->node(idx)).num;
                         int hv = (hi < 0) ? an

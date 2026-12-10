@@ -206,6 +206,8 @@ struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
+struct grammar_ct_ExprTypeTextNs;
+struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;

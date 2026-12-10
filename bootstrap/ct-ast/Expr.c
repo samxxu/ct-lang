@@ -234,6 +234,8 @@ struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
+struct grammar_ct_ExprTypeTextNs;
+struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
@@ -2104,7 +2106,7 @@ static int ct_grammar_ct_ExprScan_grammar_ExprScanOps_ref_member_flags(void *sel
         if (strcmp(w11_adt_63->__symbols_structops_vptr->struct_field_at(w11_adt_63, si, fi)->name, (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2) == 0)         {
             struct symbols_AdtTable * w11_adt_65 = ct_symbols_Symbols_adt(h_expr->wire.sym);
             (*is_bit) = w11_adt_65->__symbols_structops_vptr->struct_field_at(w11_adt_65, si, fi)->is_bitfield;
-            (*is_const) = ct_grammar_ref_type_is_const_value(w11_adt_65->__symbols_structops_vptr->struct_field_at(w11_adt_65, si, fi)->type);
+            (*is_const) = ct_grammar_ct_ExprTypeTextSubstNs_ref_type_is_const_value(w11_adt_65->__symbols_structops_vptr->struct_field_at(w11_adt_65, si, fi)->type);
             return 1;
         }
     }
@@ -2132,7 +2134,7 @@ static int ct_grammar_ct_ExprScan_grammar_ExprScanOps_ref_arg_place(void *self, 
             if (w11_scope_202->__symbols_scopecoreops_vptr->var_at(w11_scope_202, vi)->is_const)             {
                 return 0;
             }
-            if (ct_grammar_ref_type_is_const_value(w11_scope_202->__symbols_scopecoreops_vptr->var_at(w11_scope_202, vi)->type))             {
+            if (ct_grammar_ct_ExprTypeTextSubstNs_ref_type_is_const_value(w11_scope_202->__symbols_scopecoreops_vptr->var_at(w11_scope_202, vi)->type))             {
                 return 0;
             }
             return 1;
@@ -4570,7 +4572,7 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprPostfixOps_pf_subscript(void *s
             }
             if (s_array)             {
                 struct symbols_Scope * w11_scope_254 = ct_symbols_Symbols_scope(h_expr->wire.sym);
-                int an = ct_grammar_slice_array_len(w11_scope_254->__symbols_scopecoreops_vptr->var_at(w11_scope_254, svi)->dims);
+                int an = ct_grammar_ct_ExprTypeTextSubstNs_slice_array_len(w11_scope_254->__symbols_scopecoreops_vptr->var_at(w11_scope_254, svi)->dims);
                 if (((an >= 0) && ((*ct_ast_Arena_node(h_expr->wire.arena, idx)).kind == N_NUM)))                 {
                     int lo = (int)((*ct_ast_Arena_node(h_expr->wire.arena, idx)).num);
                     int hv = ((hi < 0) ? an : (((*ct_ast_Arena_node(h_expr->wire.arena, hi)).kind == N_NUM) ? (int)((*ct_ast_Arena_node(h_expr->wire.arena, hi)).num) : (-1)));

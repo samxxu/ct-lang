@@ -215,6 +215,8 @@ struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
+struct grammar_ct_ExprTypeTextNs;
+struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
@@ -699,7 +701,7 @@ int ct_grammar_Expr_argtype_mismatch_text(struct grammar_Expr *self, int args, i
                     adp++;
                 }
             }
-            r = ct_grammar_arg_class_text(ft, at, (&fb), (&ab));
+            r = ct_grammar_ct_ExprTypeTextNs_arg_class_text(ft, at, (&fb), (&ab));
             if (r == 2)             {
                 struct symbols_AdtTable * w11_adt_17 = ct_symbols_Symbols_adt(_self->wire.sym);
                 int fs = w11_adt_17->__symbols_structops_vptr->find_struct(w11_adt_17, (fb + 6));
@@ -721,7 +723,7 @@ int ct_grammar_Expr_argtype_mismatch_text(struct grammar_Expr *self, int args, i
                 if (out)                 {
                     (*out) = m;
                 }
-                if ((((fdp == 0) || (adp == 0)) && ((ct_grammar_tclass(ft, fb) == 1) || (ct_grammar_tclass(at, ab) == 1))))                 {
+                if ((((fdp == 0) || (adp == 0)) && ((ct_grammar_ct_ExprTypeTextNs_tclass(ft, fb) == 1) || (ct_grammar_ct_ExprTypeTextNs_tclass(at, ab) == 1))))                 {
                     return 2;
                 }
                 return 1;

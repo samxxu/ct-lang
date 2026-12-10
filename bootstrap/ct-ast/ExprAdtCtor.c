@@ -141,6 +141,8 @@ struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
+struct grammar_ct_ExprTypeTextNs;
+struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
@@ -1046,7 +1048,7 @@ int ct_grammar_ct_ExprAdtCtorNs_parse_adt_ctor(struct grammar_ct_ExprAdtCtor * h
         if ((az && strchr(adts[adt].variants[v].fields[k].type, '*')))         {
             continue;
         }
-        rc = ct_grammar_arg_class_text(adts[adt].variants[v].fields[k].type, aty, (&fb), (&ab));
+        rc = ct_grammar_ct_ExprTypeTextNs_arg_class_text(adts[adt].variants[v].fields[k].type, aty, (&fb), (&ab));
         if (rc == 2)         {
             int fs;
             int as;

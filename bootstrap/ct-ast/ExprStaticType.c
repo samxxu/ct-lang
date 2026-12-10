@@ -218,6 +218,8 @@ struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
+struct grammar_ct_ExprTypeTextNs;
+struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
@@ -1416,7 +1418,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprStaticType_grammar_ExprStat
     int r;
     int fs;
     int as;
-    r = ct_grammar_arg_class_text(formal, actual, (&fb), (&ab));
+    r = ct_grammar_ct_ExprTypeTextNs_arg_class_text(formal, actual, (&fb), (&ab));
     if (r != 2)     {
         return r;
     }

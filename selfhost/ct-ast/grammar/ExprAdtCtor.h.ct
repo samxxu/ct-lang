@@ -241,7 +241,7 @@ impl ct_ExprAdtCtorNs {
             aty = grammar::ct_TypeChkNs::chk_type_text(a, &az);
             if (!aty) continue;
             if (az && strchr(adts[adt].variants[v].fields[k].type, '*')) continue;
-            rc = arg_class_text(adts[adt].variants[v].fields[k].type, aty, &fb, &ab);
+            rc = ct_ExprTypeTextNs::arg_class_text(adts[adt].variants[v].fields[k].type, aty, &fb, &ab);
             if (rc == 2) {
                 int fs, as;
                 struct AdtTable *w11_adt_294 = host->e->wire.sym->adt();

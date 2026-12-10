@@ -391,7 +391,7 @@ impl ExprClosure for ct_ExprClosure {
         plist = source::ct_InternNs::intern_len(t + lp + 1, rp - lp - 1);
         if (!plist) return 0;
         pos = 0;
-        item = plist_next_text(plist, &pos);
+        item = ct_ExprTypeTextSubstNs::plist_next_text(plist, &pos);
         if (!item) return 0;
         if (strncmp(item, "void *", 6) != 0) return 0;
         return item[6] != '*';
@@ -549,7 +549,7 @@ impl ExprClosure for ct_ExprClosure {
     {
         const char *fb;
         const char *ab;
-        int r = arg_class_text(formal, actual, &fb, &ab);
+        int r = ct_ExprTypeTextNs::arg_class_text(formal, actual, &fb, &ab);
         if (r == 2) {
         struct AdtTable *w11_adt_21 = self->e->wire.sym->adt();
             int fs = w11_adt_21->find_struct(fb + 6);

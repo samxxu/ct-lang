@@ -218,6 +218,8 @@ struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
+struct grammar_ct_ExprTypeTextNs;
+struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
@@ -1289,7 +1291,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
             if ((!ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->impl.__symbols_implops_vptr->ct_impl_matches(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->impl, ii, inst)))             {
                 continue;
             }
-            score = ct_grammar_inst_impl_score(_self->e->wire.sym, ii);
+            score = ct_grammar_ct_ExprTypeTextSubstNs_inst_impl_score(_self->e->wire.sym, ii);
             for (m = (*ct_ast_Arena_node(_self->e->wire.arena, im[ii].node)).a; m >= 0; m = (*ct_ast_Arena_node(_self->e->wire.arena, m)).next)             {
                 if (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, m)).text2, fname) == 0)                 {
                     if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, im[ii].node)).text3, ct_grammar_ct_PsUtilNs_path()) != 0)))                     {
@@ -1361,7 +1363,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
             if ((!ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->impl.__symbols_implops_vptr->ct_impl_matches(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->impl, ii, inst)))             {
                 continue;
             }
-            score = ct_grammar_inst_impl_score(_self->e->wire.sym, ii);
+            score = ct_grammar_ct_ExprTypeTextSubstNs_inst_impl_score(_self->e->wire.sym, ii);
             for (m = (*ct_ast_Arena_node(_self->e->wire.arena, im[ii].node)).a; m >= 0; m = (*ct_ast_Arena_node(_self->e->wire.arena, m)).next)             {
                 if (((*ct_ast_Arena_node(_self->e->wire.arena, m)).c && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, m)).text2, fname) == 0)))                 {
                     if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, im[ii].node)).text3, ct_grammar_ct_PsUtilNs_path()) != 0)))                     {

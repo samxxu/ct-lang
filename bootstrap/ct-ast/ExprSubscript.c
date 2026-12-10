@@ -216,6 +216,8 @@ struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
+struct grammar_ct_ExprTypeTextNs;
+struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
@@ -1165,8 +1167,8 @@ int ct_grammar_ct_ExprSubscriptNs_ci_collect(struct grammar_Expr * host, const c
             if ((!declares))             {
                 continue;
             }
-            if (ct_grammar_inst_impl_score(host->wire.sym, ii) > bestscore)             {
-                bestscore = ct_grammar_inst_impl_score(host->wire.sym, ii);
+            if (ct_grammar_ct_ExprTypeTextSubstNs_inst_impl_score(host->wire.sym, ii) > bestscore)             {
+                bestscore = ct_grammar_ct_ExprTypeTextSubstNs_inst_impl_score(host->wire.sym, ii);
                 best = ii;
             }
         }

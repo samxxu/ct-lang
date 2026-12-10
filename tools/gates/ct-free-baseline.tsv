@@ -13,7 +13,6 @@ selfhost/ct-ast/build/ModuleBoundary.h.ct	15
 selfhost/ct-ast/build/UnitGraph.h.ct	2
 selfhost/ct-ast/cli/Driver.h.ct	3
 selfhost/ct-ast/cli/SourceScan.h.ct	12
-selfhost/ct-ast/grammar/ExprTypeText.h.ct	19
 selfhost/ct-ast/grammar/ExprTypes.h.ct	13
 selfhost/ct-ast/grammar/Parser.h.ct	29
 selfhost/ct-ast/grammar/StmtMatch.h.ct	23

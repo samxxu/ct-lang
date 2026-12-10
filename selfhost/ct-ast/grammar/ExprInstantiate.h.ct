@@ -711,7 +711,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
                 int score;
                 if (im[ii].use[0]) continue;
                 if (!self->e->wire.sym->adt()->regs->impl.ct_impl_matches(ii, inst)) continue;
-                score = inst_impl_score(self->e->wire.sym, ii);
+                score = ct_ExprTypeTextSubstNs::inst_impl_score(self->e->wire.sym, ii);
                 for (m = (*self->e->wire.arena->node(im[ii].node)).a; m >= 0;
                      m = (*self->e->wire.arena->node(m)).next)
                     if (strcmp((*self->e->wire.arena->node(m)).text2, fname) == 0) {
@@ -768,7 +768,7 @@ impl ExprInstantiateCallOps for ct_ExprInstantiate {
                 int score;
                 if (im[ii].use[0]) continue;
                 if (!self->e->wire.sym->adt()->regs->impl.ct_impl_matches(ii, inst)) continue;
-                score = inst_impl_score(self->e->wire.sym, ii);
+                score = ct_ExprTypeTextSubstNs::inst_impl_score(self->e->wire.sym, ii);
                 for (m = (*self->e->wire.arena->node(im[ii].node)).a; m >= 0;
                      m = (*self->e->wire.arena->node(m)).next)
                     if ((*self->e->wire.arena->node(m)).c

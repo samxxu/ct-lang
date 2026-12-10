@@ -134,6 +134,8 @@ struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
+struct grammar_ct_ExprTypeTextNs;
+struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
@@ -524,24 +526,26 @@ struct cli_Driver;
 struct grammar_ExprTypeText {
     int unused;
 };
-int ct_grammar_arg_class(const char *, const char *, char *, int, char *, int);
-const char * ct_grammar_tbase_text(const char *);
-const char * ct_grammar_tnorm_text(const char *);
-int ct_grammar_id_char(int);
-int ct_grammar_inst_impl_score(struct symbols_Symbols *, int);
-int ct_grammar_plist_next(const char *, int *, char *, int);
-const char * ct_grammar_plist_next_text(const char *, int *);
-int ct_grammar_qual_at(const char *, int);
-int ct_grammar_ref_type_is_const_value(const char *);
-int ct_grammar_slice_array_len(const char *);
-int ct_grammar_subst_tparam(const char *, char * *, char * *, int, char *, int);
-const char * ct_grammar_subst_tparam_text(const char *, char * *, char * *, int);
-void ct_grammar_tbase(const char *, char *, int);
-int ct_grammar_tclass(const char *, const char *);
-void ct_grammar_tnorm(const char *, char *, int);
-int ct_grammar_tnumeric(const char *);
-int ct_grammar_tscalar(const char *);
-int ct_grammar_tstars(const char *);
-int ct_grammar_arg_class_text(const char *, const char *, const char * *, const char * *);
+struct grammar_ct_ExprTypeTextNs {
+};
+struct grammar_ct_ExprTypeTextSubstNs {
+};
+int ct_grammar_ct_ExprTypeTextNs_id_char(int c);
+int ct_grammar_ct_ExprTypeTextNs_qual_at(const char * p, int prev_id);
+const char * ct_grammar_ct_ExprTypeTextNs_tnorm_text(const char * in);
+const char * ct_grammar_ct_ExprTypeTextNs_tbase_text(const char * k);
+int ct_grammar_ct_ExprTypeTextNs_tscalar(const char * w);
+int ct_grammar_ct_ExprTypeTextNs_tnumeric(const char * in);
+int ct_grammar_ct_ExprTypeTextNs_tclass(const char * raw, const char * base);
+int ct_grammar_ct_ExprTypeTextNs_tstars(const char * k);
+int ct_grammar_ct_ExprTypeTextNs_arg_class_text(const char * formal, const char * actual, const char * * fb, const char * * ab);
+int ct_grammar_ct_ExprTypeTextNs_arg_class(const char * formal, const char * actual, char * fb, int fcap, char * ab, int acap);
+int ct_grammar_ct_ExprTypeTextSubstNs_plist_next(const char * p, int * pos, char * out, int cap);
+const char * ct_grammar_ct_ExprTypeTextSubstNs_plist_next_text(const char * p, int * pos);
+int ct_grammar_ct_ExprTypeTextSubstNs_subst_tparam(const char * spell, char * * names, char * * vals, int n, char * out, int cap);
+const char * ct_grammar_ct_ExprTypeTextSubstNs_subst_tparam_text(const char * spell, char * * names, char * * vals, int n);
+int ct_grammar_ct_ExprTypeTextSubstNs_ref_type_is_const_value(const char * t);
+int ct_grammar_ct_ExprTypeTextSubstNs_slice_array_len(const char * dims);
+int ct_grammar_ct_ExprTypeTextSubstNs_inst_impl_score(struct symbols_Symbols * sym, int ii);
 
 #endif

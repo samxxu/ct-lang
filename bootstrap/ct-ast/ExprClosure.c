@@ -213,6 +213,8 @@ struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
+struct grammar_ct_ExprTypeTextNs;
+struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
@@ -658,7 +660,7 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_formal_is_env_fn(void *
         return 0;
     }
     pos = 0;
-    item = ct_grammar_plist_next_text(plist, (&pos));
+    item = ct_grammar_ct_ExprTypeTextSubstNs_plist_next_text(plist, (&pos));
     if ((!item))     {
         return 0;
     }
@@ -830,7 +832,7 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_decl_type_compat(void *
     struct grammar_ct_ExprClosure *_self = self;
     const char * fb;
     const char * ab;
-    int r = ct_grammar_arg_class_text(formal, actual, (&fb), (&ab));
+    int r = ct_grammar_ct_ExprTypeTextNs_arg_class_text(formal, actual, (&fb), (&ab));
     if (r == 2)     {
         struct symbols_AdtTable * w11_adt_21 = ct_symbols_Symbols_adt(_self->e->wire.sym);
         int fs = w11_adt_21->__symbols_structops_vptr->find_struct(w11_adt_21, (fb + 6));

@@ -1173,7 +1173,7 @@ impl ExprStaticTypeCtypeOps for ct_ExprStaticType {
         const char *ab;
         int r, fs, as;
 
-        r = arg_class_text(formal, actual, &fb, &ab);
+        r = ct_ExprTypeTextNs::arg_class_text(formal, actual, &fb, &ab);
         if (r != 2) return r;
         if (strncmp(fb, "struct", 6) != 0 || strncmp(ab, "struct", 6) != 0) return 2;
         struct AdtTable *w11_adt_34 = self->e->wire.sym->adt();

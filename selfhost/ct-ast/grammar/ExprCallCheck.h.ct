@@ -176,7 +176,7 @@ pub int argtype_mismatch_text( int args, int fi, int ti, int mi, const char **ou
                struct against anything else is not. */
             for (q = ft; *q; q++) if (*q == '*') fdp++;
             for (q = at; *q; q++) if (*q == '*') adp++;
-            r = arg_class_text(ft, at, &fb, &ab);
+            r = ct_ExprTypeTextNs::arg_class_text(ft, at, &fb, &ab);
             if (r == 2) {
             struct AdtTable *w11_adt_17 = self->wire.sym->adt();
                 int fs = w11_adt_17->find_struct(fb + 6);
@@ -198,7 +198,7 @@ pub int argtype_mismatch_text( int args, int fi, int ti, int mi, const char **ou
                    against anything but the same struct, so the ct stage
                    stops here instead of leaving the error to `cc`. */
                 if ((fdp == 0 || adp == 0)
-                    && (tclass(ft, fb) == 1 || tclass(at, ab) == 1)) return 2;
+                    && (ct_ExprTypeTextNs::tclass(ft, fb) == 1 || ct_ExprTypeTextNs::tclass(at, ab) == 1)) return 2;
                 return 1;
             }
         }

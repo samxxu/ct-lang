@@ -237,8 +237,8 @@ impl ct_ExprSubscriptNs {
                     break;
                 }
             if (!declares) continue;
-            if (inst_impl_score(host->wire.sym, ii) > bestscore) {
-                bestscore = inst_impl_score(host->wire.sym, ii);
+            if (ct_ExprTypeTextSubstNs::inst_impl_score(host->wire.sym, ii) > bestscore) {
+                bestscore = ct_ExprTypeTextSubstNs::inst_impl_score(host->wire.sym, ii);
                 best = ii;
             }
         }

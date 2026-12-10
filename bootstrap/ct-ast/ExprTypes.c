@@ -212,6 +212,8 @@ struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
+struct grammar_ct_ExprTypeTextNs;
+struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
@@ -933,7 +935,7 @@ int ct_grammar_Expr_closure_match(struct grammar_Expr *self, int ci, const char 
     want = 0;
     if ((!((strcmp(plist, "void") == 0) || (plist[0] == 0))))     {
         pos = 0;
-        while (ct_grammar_plist_next_text(plist, (&pos)))         {
+        while (ct_grammar_ct_ExprTypeTextSubstNs_plist_next_text(plist, (&pos)))         {
             want++;
         }
     }
@@ -942,12 +944,12 @@ int ct_grammar_Expr_closure_match(struct grammar_Expr *self, int ci, const char 
     }
     pos = 0;
     i = 0;
-    while ((item = ct_grammar_plist_next_text(plist, (&pos))) != 0)     {
+    while ((item = ct_grammar_ct_ExprTypeTextSubstNs_plist_next_text(plist, (&pos))) != 0)     {
         const char * fb;
         const char * ab;
         int fs;
         int as;
-        r = ct_grammar_arg_class_text(item, c->ptype[i], (&fb), (&ab));
+        r = ct_grammar_ct_ExprTypeTextNs_arg_class_text(item, c->ptype[i], (&fb), (&ab));
         if (r == 2)         {
             struct symbols_AdtTable * w11_adt_154 = ct_symbols_Symbols_adt(_self->wire.sym);
             fs = w11_adt_154->__symbols_structops_vptr->find_struct(w11_adt_154, (fb + 6));
@@ -1789,7 +1791,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_assignable(stru
     if ((is_zero && strchr(formal, '*')))     {
         return 0;
     }
-    r = ct_grammar_arg_class_text(formal, actual, (&fb), (&ab));
+    r = ct_grammar_ct_ExprTypeTextNs_arg_class_text(formal, actual, (&fb), (&ab));
     if (r == (-1))     {
         return 0;
     }
@@ -1863,7 +1865,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_mcall_args(stru
             if ((!ct_symbols_Symbols_adt(self->e->wire.sym)->regs->impl.__symbols_implops_vptr->ct_impl_matches(&ct_symbols_Symbols_adt(self->e->wire.sym)->regs->impl, ii, inst)))             {
                 continue;
             }
-            score = ct_grammar_inst_impl_score(self->e->wire.sym, ii);
+            score = ct_grammar_ct_ExprTypeTextSubstNs_inst_impl_score(self->e->wire.sym, ii);
             for (m = (*ct_ast_Arena_node(self->e->wire.arena, im[ii].node)).a; m >= 0; m = (*ct_ast_Arena_node(self->e->wire.arena, m)).next)             {
                 if (strcmp((*ct_ast_Arena_node(self->e->wire.arena, m)).text2, fname) == 0)                 {
                     if (score > bestscore)                     {
@@ -1944,7 +1946,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_mcall_args(stru
         int pi = (*ct_ast_Arena_node(self->e->wire.arena, foundm)).a;
         while (((pi >= 0) && (ai > 0)))         {
             int is_zero = 0;
-            const char * fty = ct_grammar_subst_tparam_text((*ct_ast_Arena_node(self->e->wire.arena, pi)).text, bn, bv, bnt);
+            const char * fty = ct_grammar_ct_ExprTypeTextSubstNs_subst_tparam_text((*ct_ast_Arena_node(self->e->wire.arena, pi)).text, bn, bv, bnt);
             const char * out = (fty ? ct_ck_type_text(self, ai, (&is_zero)) : (const char *)(0));
             if (out)             {
                 int pline = ct_grammar_ct_TypeChkNs_chk_pos_line((&self->e->slices.static_type->pos));
