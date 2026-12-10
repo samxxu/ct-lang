@@ -141,15 +141,35 @@ p88metrics: 9 passed, 0 failed
 169011（+2098：companion 的静态方法原型/定义）；PH-88 历史数字与
 `Emitter.h.ct` 1741 不变。全量 `check-all.sh` 在 pin 更新前只红这一项
 （`FAIL p88metrics: emitted C is 49115 -> 169011, doc says ... 166913`），
-更新后 p88 探针 9/9 通过；其余 9 道硬门禁在 pin 更新前已全绿。
+更新后 p88 探针 9/9 通过。
+
+```console
+$ bash selfhost/check-all.sh          # 提交 4478c32ad
+...
+check-all: OK (10 hard gates green)
+退出码 0
+```
+
+`test/ref1/run.sh` 全量在 HEAD 与基线 `26c70239e` 上对照运行，失败集合逐条
+相同：
+
+```console
+$ sh test/ref1/run.sh     # HEAD（含 O7.1）
+test/ref1: 144 passed, 27 failed
+$ sh test/ref1/run.sh     # 基线 26c70239e worktree
+test/ref1: 144 passed, 27 failed
+$ diff <baseline FAIL 列表> <HEAD FAIL 列表>
+（无输出：27 条逐条相同）
+```
 
 ## 7. 未完成 / 仍然红
 
 1. **O7.2–O7.11 未开工**：1,247 条仍在 baseline；本批只做 O7.1 的 178 条。
-2. **两个 ref1 既有红，不是本批引入**（基线 `26c70239e` 复现）：
-   - `test/ref1/check_parse_entry.py`：`Module has 1 symbols:: references (ceiling 0)`；
-   - `test/ref1/check_symbols_methods.py`：`NameOps 14 > 10`、`BareTable 14 > 10`、4 个 trait 方法不归 `SymbolOps`。
-   两者都由 O7.6/O7.7 的后续工作收口；本批不为凑绿改断言。
+2. **ref1 全量 27 条既有红，不是本批引入**：在基线 `26c70239e` 的独立
+   worktree 上复跑，`144 passed, 27 failed`，失败集合与 HEAD 逐条相同
+   （`diff` 无输出）。其中包括 `check_parse_entry` 的
+   `Module has 1 symbols:: references (ceiling 0)`、`check_symbols_methods`
+   的 `NameOps 14 > 10`，以及 REF-2 的旧版本/facade 断言；本批不靠改断言凑绿。
 3. **`pure` 仍 38 条**：按计划由 O7.3（1）、O7.5（11）、O7.11（26）收口；本批不动。
 4. **未 bump / 无 tag / 无 push**：版本仍是 1.7.0；`bootstrap/**` 只随 unit commit 重钉。
 
