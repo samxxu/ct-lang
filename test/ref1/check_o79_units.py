@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "gates"))
 import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
-LANDED = ["PkgIndex", "PkgGit", "PkgLock", "PkgText", "Pkg"]
+LANDED = ["PkgIndex", "PkgGit", "PkgLock", "PkgText", "Pkg", "PkgStore"]
 
 UNIT_PATH = {
     "PkgIndex": "pkg/PkgIndex.h.ct",
@@ -165,6 +165,7 @@ ALLOWED_FREE["Pkg"] = {
 }
 
 PREEXISTING = {unit: set() for unit in UNIT_PATH}
+PREEXISTING["PkgStore"] = {"ct_PkgShaNsRec", "ct_PkgStoreNsRec"}
 
 ALL = ["PkgIndex", "PkgGit", "PkgLock", "PkgText", "Pkg", "PkgStore", "PkgMeta"]
 
