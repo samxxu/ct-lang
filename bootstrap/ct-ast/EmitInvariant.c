@@ -202,6 +202,7 @@ struct ast_Node;
 struct ast_Arena;
 struct ast_StrPool;
 struct diag_DiagRegistry;
+struct diag_ct_DiagCodeNs;
 struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;

@@ -14,7 +14,6 @@ selfhost/ct-ast/build/UnitGraph.h.ct	2
 selfhost/ct-ast/cli/Driver.h.ct	3
 selfhost/ct-ast/cli/SourceScan.h.ct	12
 selfhost/ct-ast/diag/Diag.h.ct	36
-selfhost/ct-ast/diag/DiagRegistry.h.ct	2
 selfhost/ct-ast/grammar/Expr.h.ct	11
 selfhost/ct-ast/grammar/ExprAdtCtor.h.ct	3
 selfhost/ct-ast/grammar/ExprCallCheck.h.ct	7

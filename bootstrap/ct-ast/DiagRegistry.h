@@ -91,6 +91,7 @@ struct ast_Node;
 struct ast_Arena;
 struct ast_StrPool;
 struct diag_DiagRegistry;
+struct diag_ct_DiagCodeNs;
 struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
@@ -481,7 +482,9 @@ struct cli_Driver;
 struct diag_DiagRegistry {
     int unused;
 };
-const char * ct_diag_ct_diag_code_for_error(const char *);
-const char * ct_diag_ct_diag_warn_code(int);
+struct diag_ct_DiagCodeNs {
+};
+const char * ct_diag_ct_DiagCodeNs_code_for_error(const char * msg);
+const char * ct_diag_ct_DiagCodeNs_warn_code(int kind);
 
 #endif

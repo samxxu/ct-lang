@@ -15,6 +15,7 @@
 #include "StrPool.h"
 #include "Intern.h"
 #include "Diag.h"
+#include "DiagRegistry.h"
 #include "Sh.h"
 #include "Pos.h"
 
@@ -102,6 +103,7 @@ struct ast_Node;
 struct ast_Arena;
 struct ast_StrPool;
 struct diag_DiagRegistry;
+struct diag_ct_DiagCodeNs;
 struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;

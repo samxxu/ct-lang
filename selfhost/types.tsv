@@ -460,6 +460,7 @@ build	ct_AmalgamTrim	value
 diag	Diag	host
 diag	DiagCodeRow	row
 diag	DiagRegistry	row
+diag	ct_DiagCodeNs	host
 diag	DiagWarnCodeRow	row
 diag	Warn	row
 pkg	DepList	row

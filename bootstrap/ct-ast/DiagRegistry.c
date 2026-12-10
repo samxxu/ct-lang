@@ -87,6 +87,7 @@ struct ast_Node;
 struct ast_Arena;
 struct ast_StrPool;
 struct diag_DiagRegistry;
+struct diag_ct_DiagCodeNs;
 struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
@@ -483,8 +484,8 @@ struct diag_DiagWarnCodeRow {
     int kind;
     const char * code;
 };
-const char * ct_diag_ct_diag_code_for_error(const char *);
-const char * ct_diag_ct_diag_warn_code(int);
+const char * ct_diag_ct_DiagCodeNs_code_for_error(const char * msg);
+const char * ct_diag_ct_DiagCodeNs_warn_code(int kind);
 static const struct diag_DiagCodeRow diag_g_diag_codes[] = {
     { "unexpected token", "E-PARSE-001" },
     { "expected an expression", "E-PARSE-002" },
@@ -550,9 +551,8 @@ static const struct diag_DiagWarnCodeRow diag_g_diag_warn_codes[] = {
     { 16, "W-MEM-007" },
     { -1, 0 }
 };
-
-/* selfhost/ct-ast/diag/DiagRegistry.h.ct:46 */
-const char * ct_diag_ct_diag_code_for_error(const char * msg) {
+/* selfhost/ct-ast/diag/DiagRegistry.h.ct:51 */
+const char * ct_diag_ct_DiagCodeNs_code_for_error(const char * msg) {
     int i;
     for (i = 0; diag_g_diag_codes[i].needle; i++)     {
         if (strstr(msg, diag_g_diag_codes[i].needle))         {
@@ -561,8 +561,9 @@ const char * ct_diag_ct_diag_code_for_error(const char * msg) {
     }
     return "E-PARSE-999";
 }
-/* selfhost/ct-ast/diag/DiagRegistry.h.ct:55 */
-const char * ct_diag_ct_diag_warn_code(int kind) {
+
+/* selfhost/ct-ast/diag/DiagRegistry.h.ct:60 */
+const char * ct_diag_ct_DiagCodeNs_warn_code(int kind) {
     int i;
     for (i = 0; diag_g_diag_warn_codes[i].code; i++)     {
         if (diag_g_diag_warn_codes[i].kind == kind)         {
@@ -571,3 +572,4 @@ const char * ct_diag_ct_diag_warn_code(int kind) {
     }
     return "";
 }
+

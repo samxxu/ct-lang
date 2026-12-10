@@ -29,11 +29,8 @@ import source::Pos;
 
 namespace diag;
 
-/* LANG-25: the code table moved to `DiagRegistry.h.ct` (SH-126 B2). These
-   two prototypes stay here so a consumer of `Diag` keeps one import; the
-   definitions link from the registry unit. */
-pub const char *ct_diag_code_for_error(const char *msg);
-pub const char *ct_diag_warn_code(int kind);
+/* LANG-25: the code table moved to `DiagRegistry.h.ct` (SH-126 B2) and the
+   two queries to its `ct_DiagCodeNs` namespace (REF-3c O7.6). */
 
 
 /* One collected warning (10.2 signature mismatch, 10.3 leak, 19.1 arity,
@@ -163,7 +160,7 @@ impl Diag {
     pub int sem_error(struct Pos srcpos, const char *msg, const char *path)
     {
         const char *code;
-        code = ct_diag_code_for_error(msg);
+        code = ct_DiagCodeNs::code_for_error(msg);
         if (self->codes && code[0])
             fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);
         else
@@ -183,7 +180,7 @@ impl Diag {
     int type_fail(struct Pos srcpos, const char *msg, const char *path)
     {
         if (self->types_level == 1) {
-            const char *code = ct_diag_code_for_error(msg);
+            const char *code = ct_DiagCodeNs::code_for_error(msg);
             if (self->codes && code[0])
                 fprintf(stderr, "%s:%d:%d: warning: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);
             else
@@ -591,7 +588,7 @@ impl Diag {
                 if (i) fputc(',', jf);
                 fputc('{', jf);
                 fputs("\"code\":\"", jf);
-                self->put_json(jf, ct_diag_warn_code(w->kind));
+                self->put_json(jf, ct_DiagCodeNs::warn_code(w->kind));
                 fputs("\",", jf);
                 if (self->strict == 1 || (w->kind == 1 && self->strict == 2)
                     || (self->leaks_error
@@ -813,7 +810,7 @@ impl Diag {
                    (`file:line:col:`); compile and build stay `file:line:` so
                    their bytes do not move (D19-4). */
                 char csuf[64];
-                const char *wcode = ct_diag_warn_code(w->kind);
+                const char *wcode = ct_DiagCodeNs::warn_code(w->kind);
                 if (self->codes && wcode[0]) snprintf(csuf, sizeof csuf, " [%s]", wcode);
                 else csuf[0] = 0;
                 /* S1a-0 C2l: the location prints from the owned path; the old
