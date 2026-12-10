@@ -7,6 +7,7 @@
 | 对象 | `bootstrap/ct-ast/**/*.c` / `*.h`（不含 `.abi.*`、`.shim.*`、第三方） |
 | 门禁 | `selfhost/check-all.sh` 第 16 道 `check-c-quality.sh` |
 | 原则 | 不手改 bootstrap；finding → emitter/Ct 源；硬/软分离 |
+| B1 策略 | [D-078](../decisions/D-078.md)：基础 -Werror 硬；严格告警 baseline |
 
 ## 1 硬门禁
 
