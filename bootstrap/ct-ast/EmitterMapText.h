@@ -6,6 +6,7 @@
    Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "TypeCheck.h"
@@ -148,6 +149,7 @@ struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
+struct emit_ct_EmitMapTextNs;
 struct emit_EmitterMapText;
 struct lir_LModuleTypes;
 struct lir_ct_lspan;
@@ -460,14 +462,16 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct emit_ct_EmitMapTextNs {
+};
 struct emit_EmitterMapText {
     int unused;
 };
-const char * ct_emit_map_bind_key_text(const char *);
-const char * ct_emit_map_clean_type_text(const char *);
-const char * ct_emit_map_recipe_callee_text(const char *);
-int ct_emit_map_repeatable(struct ast_Arena *, int);
-void ct_emit_map_path_base(const char *, char *, int);
-int ct_emit_map_is_ident(int);
+void ct_emit_ct_EmitMapTextNs_path_base(const char * p, char * out, int cap);
+const char * ct_emit_ct_EmitMapTextNs_bind_key_text(const char * in);
+const char * ct_emit_ct_EmitMapTextNs_clean_type_text(const char * in);
+const char * ct_emit_ct_EmitMapTextNs_recipe_callee_text(const char * call);
+int ct_emit_ct_EmitMapTextNs_is_ident(int c);
+int ct_emit_ct_EmitMapTextNs_repeatable(struct ast_Arena * a, int n);
 
 #endif

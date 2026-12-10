@@ -5080,16 +5080,16 @@ impl EmitCallOps for ct_EmitCall {
 
     if (!rt || !rt[0] || !tg || !tg[0])
         return ct_host->fail_from(n, "a map binding conversion lost its pair");
-    rk = map_bind_key_text(rt);
-    tk = map_bind_key_text(tg);
+    rk = ct_EmitMapTextNs::bind_key_text(rt);
+    tk = ct_EmitMapTextNs::bind_key_text(tg);
     if (!rk || !tk) return ct_host->fail_from(n, "out of memory");
     for (mi = 0; mi < (*ct_host->maps.nmaps); mi++) {
         if (!(*ct_host->maps.maps)[mi].is_binding) continue;
         if (!g_slices.recipe->map_visible( mi)) continue;
-        hk = map_bind_key_text((*ct_host->maps.maps)[mi].host_type);
+        hk = ct_EmitMapTextNs::bind_key_text((*ct_host->maps.maps)[mi].host_type);
         if (!hk) return ct_host->fail_from(n, "out of memory");
         if (strcmp(hk, rk) != 0) continue;
-        dk = map_bind_key_text((*ct_host->maps.maps)[mi].bind_dst);
+        dk = ct_EmitMapTextNs::bind_key_text((*ct_host->maps.maps)[mi].bind_dst);
         if (!dk) return ct_host->fail_from(n, "out of memory");
         if (strcmp(dk, tk) != 0) continue;
         if (cand < 0) cand = mi;
@@ -7906,7 +7906,7 @@ impl EmitRecipeOps for ct_EmitRecipe {
                mention would hand the same trampoline to two formals. */
             if (half[i] != 0 && b->uses[i] >= 2)
                 return e->fail_from(at, "a map recipe must use a closure argument exactly once");
-            if (b->uses[i] >= 2 && !map_repeatable(e->env.arena, actual[i])) {
+            if (b->uses[i] >= 2 && !ct_EmitMapTextNs::repeatable(e->env.arena, actual[i])) {
                 snprintf(msg, sizeof msg,
                          "map recipe uses '%s' more than once; bind the argument to a local first",
                          b->params[i]);
@@ -7927,7 +7927,7 @@ impl EmitRecipeOps for ct_EmitRecipe {
         {
             const char *cal = p;
             n = 0;
-            while (map_is_ident((unsigned char)*p)) {
+            while (ct_EmitMapTextNs::is_ident((unsigned char)*p)) {
                 n++;
                 p++;
             }
@@ -8098,7 +8098,7 @@ impl EmitRecipeOps for ct_EmitRecipe {
                 const char *q = s + 1;
                 while (*q == ' ' || *q == '\t') q++;
                 n = 0;
-                while (map_is_ident((unsigned char)q[n])) n++;
+                while (ct_EmitMapTextNs::is_ident((unsigned char)q[n])) n++;
                 tok = n > 0 ? source::ct_intern_len(q, n) : (const char *)0;
                 if (n > 0 && !tok) return -1;
                 i = (n > 0) ? map_param_index(b, tok) : -1;
@@ -8118,7 +8118,7 @@ impl EmitRecipeOps for ct_EmitRecipe {
                     }
                     tp = e->map_param_type_text( m, b, i);
                     if (!tp) return -1;
-                    clean = map_clean_type_text(tp);
+                    clean = ct_EmitMapTextNs::clean_type_text(tp);
                     if (!clean) return -1;
                     fprintf(e->env.out, "&(%s){", clean);
                     if (g_slices.recipe->map_emit_actual( actual[i], half[i]) != 0) return -1;
@@ -8127,11 +8127,11 @@ impl EmitRecipeOps for ct_EmitRecipe {
                     continue;
                 }
             }
-            if (map_is_ident((unsigned char)*s)
+            if (ct_EmitMapTextNs::is_ident((unsigned char)*s)
                 && !(*s >= '0' && *s <= '9')) {
                 const char *tokstart = s;
                 n = 0;
-                while (map_is_ident((unsigned char)*s)) {
+                while (ct_EmitMapTextNs::is_ident((unsigned char)*s)) {
                     n++;
                     s++;
                 }
@@ -8144,7 +8144,7 @@ impl EmitRecipeOps for ct_EmitRecipe {
                     int nn;
                     while (*q == ' ' || *q == '\t') q++;
                     nn = 0;
-                    while (map_is_ident((unsigned char)q[nn])) nn++;
+                    while (ct_EmitMapTextNs::is_ident((unsigned char)q[nn])) nn++;
                     nm = nn > 0 ? source::ct_intern_len(q, nn) : (const char *)0;
                     if (nn > 0 && !nm) return -1;
                     i = (nn > 0) ? map_param_index(b, nm) : -1;
@@ -8152,7 +8152,7 @@ impl EmitRecipeOps for ct_EmitRecipe {
                         const char *clean;
                         tp = e->map_param_type_text( m, b, i);
                         if (!tp) return -1;
-                        clean = map_clean_type_text(tp);
+                        clean = ct_EmitMapTextNs::clean_type_text(tp);
                         if (!clean) return -1;
                         fprintf(e->env.out, "sizeof(%s)", clean);
                         s = q + nn;
@@ -8173,12 +8173,12 @@ impl EmitRecipeOps for ct_EmitRecipe {
                     for (;;) {
                         if (*s == '.') {
                             s++;
-                            while (map_is_ident((unsigned char)*s)) s++;
+                            while (ct_EmitMapTextNs::is_ident((unsigned char)*s)) s++;
                             continue;
                         }
                         if (*s == '-' && *(s + 1) == '>') {
                             s += 2;
-                            while (map_is_ident((unsigned char)*s)) s++;
+                            while (ct_EmitMapTextNs::is_ident((unsigned char)*s)) s++;
                             continue;
                         }
                         if (*s == '[') {

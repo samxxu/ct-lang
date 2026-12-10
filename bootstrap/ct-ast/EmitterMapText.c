@@ -8,6 +8,7 @@
 
 #line 1 "selfhost/ct-ast/emit/EmitterMapText.h.ct"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #define N_VAR 10
 #define N_NUM 8
@@ -152,6 +153,7 @@ struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
+struct emit_ct_EmitMapTextNs;
 struct emit_EmitterMapText;
 struct lir_LModuleTypes;
 struct lir_ct_lspan;
@@ -465,15 +467,14 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-const char * ct_emit_map_bind_key_text(const char *);
-const char * ct_emit_map_clean_type_text(const char *);
-const char * ct_emit_map_recipe_callee_text(const char *);
-int ct_emit_map_repeatable(struct ast_Arena *, int);
-void ct_emit_map_path_base(const char *, char *, int);
-int ct_emit_map_is_ident(int);
-
-/* selfhost/ct-ast/emit/EmitterMapText.h.ct:45 */
-void ct_emit_map_path_base(const char * p, char * out, int cap) {
+void ct_emit_ct_EmitMapTextNs_path_base(const char * p, char * out, int cap);
+const char * ct_emit_ct_EmitMapTextNs_bind_key_text(const char * in);
+const char * ct_emit_ct_EmitMapTextNs_clean_type_text(const char * in);
+const char * ct_emit_ct_EmitMapTextNs_recipe_callee_text(const char * call);
+int ct_emit_ct_EmitMapTextNs_is_ident(int c);
+int ct_emit_ct_EmitMapTextNs_repeatable(struct ast_Arena * a, int n);
+/* selfhost/ct-ast/emit/EmitterMapText.h.ct:50 */
+void ct_emit_ct_EmitMapTextNs_path_base(const char * p, char * out, int cap) {
     const char * b = p;
     const char * q;
     for (q = p; (*q); q++)     {
@@ -483,8 +484,9 @@ void ct_emit_map_path_base(const char * p, char * out, int cap) {
     }
     snprintf(out, (size_t)(cap), "%s", b);
 }
-/* selfhost/ct-ast/emit/EmitterMapText.h.ct:54 */
-const char * ct_emit_map_bind_key_text(const char * in) {
+
+/* selfhost/ct-ast/emit/EmitterMapText.h.ct:62 */
+const char * ct_emit_ct_EmitMapTextNs_bind_key_text(const char * in) {
     const char * k = ct_semantics_type_key_text(in);
     if ((!k))     {
         return (const char *)(0);
@@ -500,8 +502,9 @@ const char * ct_emit_map_bind_key_text(const char * in) {
     }
     return k;
 }
-/* selfhost/ct-ast/emit/EmitterMapText.h.ct:65 */
-const char * ct_emit_map_clean_type_text(const char * in) {
+
+/* selfhost/ct-ast/emit/EmitterMapText.h.ct:76 */
+const char * ct_emit_ct_EmitMapTextNs_clean_type_text(const char * in) {
     size_t n = 0;
     if ((!in))     {
         return (const char *)(0);
@@ -514,8 +517,9 @@ const char * ct_emit_map_clean_type_text(const char * in) {
     }
     return ct_source_ct_intern_len(in, (int)(n));
 }
-/* selfhost/ct-ast/emit/EmitterMapText.h.ct:75 */
-const char * ct_emit_map_recipe_callee_text(const char * call) {
+
+/* selfhost/ct-ast/emit/EmitterMapText.h.ct:89 */
+const char * ct_emit_ct_EmitMapTextNs_recipe_callee_text(const char * call) {
     const char * b;
     size_t n = 0;
     while ((((((*call) == ' ') || ((*call) == '\t')) || ((*call) == '\n')) || ((*call) == '\r')))     {
@@ -528,28 +532,63 @@ const char * ct_emit_map_recipe_callee_text(const char * call) {
     }
     return ct_source_ct_intern_len(b, (int)(n));
 }
-/* selfhost/ct-ast/emit/EmitterMapText.h.ct:90 */
-int ct_emit_map_is_ident(int c) {
+
+/* selfhost/ct-ast/emit/EmitterMapText.h.ct:107 */
+int ct_emit_ct_EmitMapTextNs_is_ident(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
-/* selfhost/ct-ast/emit/EmitterMapText.h.ct:96 */
-int ct_emit_map_repeatable(struct ast_Arena * a, int n) {
-    int k;
+
+/* selfhost/ct-ast/emit/EmitterMapText.h.ct:116 */
+int ct_emit_ct_EmitMapTextNs_repeatable(struct ast_Arena * a, int n) {
+    int * todo;
+    int cap;
+    int nt;
+    int ok;
     if (n < 0)     {
         return 0;
     }
-    k = (*ct_ast_Arena_node(a, n)).kind;
-    if ((((k == N_VAR) || (k == N_NUM)) || (k == N_STR)))     {
-        return 1;
+    cap = (ct_ast_Arena_nnode(a) + 1);
+    todo = (int *)(calloc((size_t)(cap), sizeof(int)));
+    if ((!todo))     {
+        return 0;
     }
-    if (((k == N_INTO) || (k == N_INTO_SELF)))     {
-        return 1;
+    nt = 0;
+    todo[nt++] = n;
+    ok = 1;
+    while (((nt > 0) && ok))     {
+        int cur = todo[--nt];
+        int k;
+        if (cur < 0)         {
+            ok = 0;
+            break;
+        }
+        k = (*ct_ast_Arena_node(a, cur)).kind;
+        if ((((k == N_VAR) || (k == N_NUM)) || (k == N_STR)))         {
+            continue;
+        }
+        if (((k == N_INTO) || (k == N_INTO_SELF)))         {
+            continue;
+        }
+        if ((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_ADDR)))         {
+            if (nt >= cap)             {
+                ok = 0;
+                break;
+            }
+            todo[nt++] = (*ct_ast_Arena_node(a, cur)).a;
+            continue;
+        }
+        if (k == N_INDEX)         {
+            if ((nt + 2) > cap)             {
+                ok = 0;
+                break;
+            }
+            todo[nt++] = (*ct_ast_Arena_node(a, cur)).a;
+            todo[nt++] = (*ct_ast_Arena_node(a, cur)).b;
+            continue;
+        }
+        ok = 0;
     }
-    if ((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_ADDR)))     {
-        return ct_emit_map_repeatable(a, (*ct_ast_Arena_node(a, n)).a);
-    }
-    if (k == N_INDEX)     {
-        return (ct_emit_map_repeatable(a, (*ct_ast_Arena_node(a, n)).a) && ct_emit_map_repeatable(a, (*ct_ast_Arena_node(a, n)).b));
-    }
-    return 0;
+    free(todo);
+    return ok;
 }
+

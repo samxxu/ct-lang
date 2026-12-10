@@ -1982,7 +1982,7 @@ impl EntryPlanOps for EntryWriter {
                 /* a shadowed binding is not on the authoritative surface */
                 if (maps[i].b[j].shadowed) continue;
                 if (maps[i].is_static) {
-                    sym = map_recipe_callee_text(maps[i].b[j].call);
+                    sym = ct_EmitMapTextNs::recipe_callee_text(maps[i].b[j].call);
                     if (!sym) return 1;
                 } else {
                     sym = maps[i].b[j].direct ? maps[i].b[j].call

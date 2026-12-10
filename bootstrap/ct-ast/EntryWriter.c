@@ -233,6 +233,7 @@ struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
+struct emit_ct_EmitMapTextNs;
 struct emit_EmitterMapText;
 struct lir_LModuleTypes;
 struct lir_ct_lspan;
@@ -2572,7 +2573,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, i
                 continue;
             }
             if (maps[i].is_static)             {
-                sym = ct_emit_map_recipe_callee_text(maps[i].b[j].call);
+                sym = ct_emit_ct_EmitMapTextNs_recipe_callee_text(maps[i].b[j].call);
                 if ((!sym))                 {
                     return 1;
                 }

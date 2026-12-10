@@ -18,7 +18,6 @@ selfhost/ct-ast/diag/Diag.h.ct	36
 selfhost/ct-ast/diag/DiagRegistry.h.ct	2
 selfhost/ct-ast/emit/EmitHeader.h.ct	7
 selfhost/ct-ast/emit/Emitter.h.ct	29
-selfhost/ct-ast/emit/EmitterMapText.h.ct	6
 selfhost/ct-ast/emit/EmitterQuery.h.ct	11
 selfhost/ct-ast/emit/EmitterText.h.ct	9
 selfhost/ct-ast/emit/EntryWriter.h.ct	6

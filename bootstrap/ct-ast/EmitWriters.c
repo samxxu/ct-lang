@@ -272,6 +272,7 @@ struct Vec_int;
 struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
+struct emit_ct_EmitMapTextNs;
 struct emit_EmitterMapText;
 struct lir_LModuleTypes;
 struct lir_ct_lspan;
@@ -5375,8 +5376,8 @@ static int ct_emit_ct_EmitCall_emit_EmitCallOps_em_mc_aux12(void *self, int n) {
     if (((((!rt) || (!rt[0])) || (!tg)) || (!tg[0])))     {
         return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "a map binding conversion lost its pair");
     }
-    rk = ct_emit_map_bind_key_text(rt);
-    tk = ct_emit_map_bind_key_text(tg);
+    rk = ct_emit_ct_EmitMapTextNs_bind_key_text(rt);
+    tk = ct_emit_ct_EmitMapTextNs_bind_key_text(tg);
     if (((!rk) || (!tk)))     {
         return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "out of memory");
     }
@@ -5387,14 +5388,14 @@ static int ct_emit_ct_EmitCall_emit_EmitCallOps_em_mc_aux12(void *self, int n) {
         if ((!emit_g_slices.recipe->__emit_emitrecipeops_vptr->map_visible(emit_g_slices.recipe, mi)))         {
             continue;
         }
-        hk = ct_emit_map_bind_key_text((*ct_host->maps.maps)[mi].host_type);
+        hk = ct_emit_ct_EmitMapTextNs_bind_key_text((*ct_host->maps.maps)[mi].host_type);
         if ((!hk))         {
             return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "out of memory");
         }
         if (strcmp(hk, rk) != 0)         {
             continue;
         }
-        dk = ct_emit_map_bind_key_text((*ct_host->maps.maps)[mi].bind_dst);
+        dk = ct_emit_ct_EmitMapTextNs_bind_key_text((*ct_host->maps.maps)[mi].bind_dst);
         if ((!dk))         {
             return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "out of memory");
         }
@@ -8516,7 +8517,7 @@ static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_emit_recipe_impl(void *self,
         if (((half[i] != 0) && (b->uses[i] >= 2)))         {
             return e->__emit_emitops_vptr->fail_from(e, at, "a map recipe must use a closure argument exactly once");
         }
-        if (((b->uses[i] >= 2) && (!ct_emit_map_repeatable(e->env.arena, actual[i]))))         {
+        if (((b->uses[i] >= 2) && (!ct_emit_ct_EmitMapTextNs_repeatable(e->env.arena, actual[i]))))         {
             snprintf(msg, sizeof(msg), "map recipe uses '%s' more than once; bind the argument to a local first", b->params[i]);
             return e->__emit_emitops_vptr->fail_from(e, at, msg);
         }
@@ -8546,7 +8547,7 @@ static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_emit_recipe_impl(void *self,
     {
         const char * cal = p;
         n = 0;
-        while (ct_emit_map_is_ident((unsigned char)((*p))))         {
+        while (ct_emit_ct_EmitMapTextNs_is_ident((unsigned char)((*p))))         {
             n++;
             p++;
         }
@@ -8779,7 +8780,7 @@ static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_subst_arg(void *self, co
                 q++;
             }
             n = 0;
-            while (ct_emit_map_is_ident((unsigned char)(q[n])))             {
+            while (ct_emit_ct_EmitMapTextNs_is_ident((unsigned char)(q[n])))             {
                 n++;
             }
             tok = ((n > 0) ? ct_source_ct_intern_len(q, n) : (const char *)(0));
@@ -8811,7 +8812,7 @@ static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_subst_arg(void *self, co
                 if ((!tp))                 {
                     return (-1);
                 }
-                clean = ct_emit_map_clean_type_text(tp);
+                clean = ct_emit_ct_EmitMapTextNs_clean_type_text(tp);
                 if ((!clean))                 {
                     return (-1);
                 }
@@ -8824,10 +8825,10 @@ static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_subst_arg(void *self, co
                 continue;
             }
         }
-        if ((ct_emit_map_is_ident((unsigned char)((*s))) && (!(((*s) >= '0') && ((*s) <= '9')))))         {
+        if ((ct_emit_ct_EmitMapTextNs_is_ident((unsigned char)((*s))) && (!(((*s) >= '0') && ((*s) <= '9')))))         {
             const char * tokstart = s;
             n = 0;
-            while (ct_emit_map_is_ident((unsigned char)((*s))))             {
+            while (ct_emit_ct_EmitMapTextNs_is_ident((unsigned char)((*s))))             {
                 n++;
                 s++;
             }
@@ -8843,7 +8844,7 @@ static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_subst_arg(void *self, co
                     q++;
                 }
                 nn = 0;
-                while (ct_emit_map_is_ident((unsigned char)(q[nn])))                 {
+                while (ct_emit_ct_EmitMapTextNs_is_ident((unsigned char)(q[nn])))                 {
                     nn++;
                 }
                 nm = ((nn > 0) ? ct_source_ct_intern_len(q, nn) : (const char *)(0));
@@ -8857,7 +8858,7 @@ static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_subst_arg(void *self, co
                     if ((!tp))                     {
                         return (-1);
                     }
-                    clean = ct_emit_map_clean_type_text(tp);
+                    clean = ct_emit_ct_EmitMapTextNs_clean_type_text(tp);
                     if ((!clean))                     {
                         return (-1);
                     }
@@ -8878,14 +8879,14 @@ static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_subst_arg(void *self, co
                 for (; ; )                 {
                     if ((*s) == '.')                     {
                         s++;
-                        while (ct_emit_map_is_ident((unsigned char)((*s))))                         {
+                        while (ct_emit_ct_EmitMapTextNs_is_ident((unsigned char)((*s))))                         {
                             s++;
                         }
                         continue;
                     }
                     if ((((*s) == '-') && ((*(s + 1)) == '>')))                     {
                         s += 2;
-                        while (ct_emit_map_is_ident((unsigned char)((*s))))                         {
+                        while (ct_emit_ct_EmitMapTextNs_is_ident((unsigned char)((*s))))                         {
                             s++;
                         }
                         continue;

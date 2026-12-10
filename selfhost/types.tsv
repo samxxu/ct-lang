@@ -342,6 +342,7 @@ emit	ct_EmitHoist	session
 emit	ct_EmitInit	value
 emit	ct_EmitInline	session
 emit	ct_EmitMatch	session
+emit	ct_EmitMapTextNs	host
 emit	ct_EmitName	host
 emit	ct_EmitNode	value
 emit	ct_EmitRecipe	session

@@ -9,6 +9,7 @@
  * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
  */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 import semantics::TypeCheck;
@@ -27,6 +28,9 @@ import source::Intern;
 #define N_INDEX 26
 
 namespace emit;
+
+pub struct ct_EmitMapTextNs {
+}
 /* A stateless unit: the type exists only because a unit file is
    named after its main type. Nothing instantiates it. */
 pub struct EmitterMapText {
@@ -34,25 +38,29 @@ pub struct EmitterMapText {
 }
 
 /* S1a-0 C2p-5: the full-length binding pair key as a pool text. */
-pub const char *map_bind_key_text(const char *in);
+
 /* S1a-0 C2p-8: the cleaned type as one interned text, so a 2000-byte
    parameter type is not cut before the compound literal is printed. */
-pub const char *map_clean_type_text(const char *in);
-/* S1a-0 C2p-8: the recipe callee as one interned text (no 160-byte row). */
-pub const char *map_recipe_callee_text(const char *call);
-pub int map_repeatable(struct Arena *a, int n);
 
-pub void map_path_base(const char *p, char *out, int cap)
-{
+/* S1a-0 C2p-8: the recipe callee as one interned text (no 160-byte row). */
+
+
+
+impl ct_EmitMapTextNs {
+    pub static void path_base(const char *p, char *out, int cap)
+    {
     const char *b = p;
     const char *q;
     for (q = p; *q; q++)
         if (*q == '/' || *q == '\\') b = q + 1;
     snprintf(out, (size_t)cap, "%s", b);
 }
+}
 
-const char *map_bind_key_text(const char *in)
-{
+
+impl ct_EmitMapTextNs {
+    pub static const char * bind_key_text(const char *in)
+    {
     const char *k = semantics::type_key_text(in);
 
     if (!k) return (const char *)0;
@@ -61,9 +69,12 @@ const char *map_bind_key_text(const char *in)
     if (strncmp(k, "enum", 4) == 0) return source::ct_intern(k + 4);
     return k;
 }
+}
 
-const char *map_clean_type_text(const char *in)
-{
+
+impl ct_EmitMapTextNs {
+    pub static const char * clean_type_text(const char *in)
+    {
     size_t n = 0;
 
     if (!in) return (const char *)0;
@@ -71,9 +82,12 @@ const char *map_clean_type_text(const char *in)
     while (n > 0 && (in[n - 1] == ' ' || in[n - 1] == '\t')) n--;
     return source::ct_intern_len(in, (int)n);
 }
+}
 
-const char *map_recipe_callee_text(const char *call)
-{
+
+impl ct_EmitMapTextNs {
+    pub static const char * recipe_callee_text(const char *call)
+    {
     const char *b;
     size_t n = 0;
 
@@ -86,23 +100,57 @@ const char *map_recipe_callee_text(const char *call)
     }
     return source::ct_intern_len(b, (int)n);
 }
+}
 
-pub int map_is_ident(int c)
-{
+
+impl ct_EmitMapTextNs {
+    pub static int is_ident(int c)
+    {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
         || c == '_';
 }
-
-pub int map_repeatable(struct Arena *a, int n)
-{
-    int k;
-    if (n < 0) return 0;
-    k = (*a->node(n)).kind;
-    if (k == N_VAR || k == N_NUM || k == N_STR) return 1;
-    /* Phase 30: the receiver is a promoted local by the time a recipe runs, so
-       repeating it is pure (§2.7 rule 3; a category-2 receiver is `(*recv)`). */
-    if (k == N_INTO || k == N_INTO_SELF) return 1;
-    if (k == N_MEMBER || k == N_ARROW || k == N_ADDR) return map_repeatable(a, (*a->node(n)).a);
-    if (k == N_INDEX) return map_repeatable(a, (*a->node(n)).a) && map_repeatable(a, (*a->node(n)).b);
-    return 0;
 }
+
+
+impl ct_EmitMapTextNs {
+    pub static int repeatable(struct Arena *a, int n)
+    {
+        int *todo;
+        int cap, nt, ok;
+
+        if (n < 0) return 0;
+        cap = a->nnode() + 1;
+        todo = (int *)calloc((size_t)cap, sizeof(int));
+        if (!todo) return 0;
+        nt = 0;
+        todo[nt++] = n;
+        ok = 1;
+        while (nt > 0 && ok) {
+            int cur = todo[--nt];
+            int k;
+
+            if (cur < 0) { ok = 0; break; }
+            k = (*a->node(cur)).kind;
+            if (k == N_VAR || k == N_NUM || k == N_STR) continue;
+            /* Phase 30: the receiver is a promoted local by the time a recipe
+               runs, so repeating it is pure (section 2.7 rule 3; a category-2
+               receiver is `(*recv)`). */
+            if (k == N_INTO || k == N_INTO_SELF) continue;
+            if (k == N_MEMBER || k == N_ARROW || k == N_ADDR) {
+                if (nt >= cap) { ok = 0; break; }
+                todo[nt++] = (*a->node(cur)).a;
+                continue;
+            }
+            if (k == N_INDEX) {
+                if (nt + 2 > cap) { ok = 0; break; }
+                todo[nt++] = (*a->node(cur)).a;
+                todo[nt++] = (*a->node(cur)).b;
+                continue;
+            }
+            ok = 0;
+        }
+        free(todo);
+        return ok;
+    }
+}
+
