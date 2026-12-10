@@ -840,6 +840,14 @@ section_ref3c() {
     # grows one unit per red/green pair; the last one also checks 874.
     run "O7.3 LIR unit shape" \
         python3 test/ref1/check_o73_lir.py
+    # O7.4 (module/TIR closeout): `LModule`/`TModule` stay `row`, their
+    # instance accessors move to `ct_` companions and only the singleton
+    # entries stay on the type; `TGraph`/`Verifier` take a thin method face;
+    # `TBuilder`'s five entries land on `ct_TirEntry` (it is at its pinned
+    # 14-method cap).  `LANDED` grows one unit per red/green pair; the last
+    # unit also checks 874 -> 758.
+    run "O7.4 module/TIR unit shape" \
+        python3 test/ref1/check_o74_tir.py
 }
 
 section_r6revdep() {
