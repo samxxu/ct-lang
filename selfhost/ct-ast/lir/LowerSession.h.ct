@@ -189,6 +189,11 @@ pub trait LwTypesRec {
     int lw_vptr_stmts(const char *tag, const char *recv, char *buf, int cap, int *used, int depth);
 }
 
+pub trait LwCleanupRec {
+    int lw_lir_mentions(int eid, const char *name);
+    int lw_lir_returns(int eid, const char *name);
+}
+
 pub struct LowerSession {
     struct LowerCursor cursor;
     struct LowerLoops loops;
@@ -200,7 +205,7 @@ pub struct LowerSession {
        `lw_session_take` at the lowering entry; the run never reads a process
        singleton for the template/instance/impl/ADT rows. */
     struct Symbols *sym;
-} use LwTypesRec;
+} use LwTypesRec, LwCleanupRec;
 /* ------------------------------------------------------------------------- */
 /* Lifecycle                                                                  */
 

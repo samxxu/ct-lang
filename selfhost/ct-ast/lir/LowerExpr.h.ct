@@ -1206,7 +1206,7 @@ static int lw_eb_try(struct LowerSession *w, struct ct_texpr *t)
        Result instance through its generated `<tag>_err`. */
     const char *otag, *rtag, *vty, *ety, *rerr;
     int temp;
-    if (lir::lw_func_has_cleanup(w, w->flags.func_scope)) {
+    if (w->lw_func_has_cleanup( w->flags.func_scope)) {
         w->lw_abort( "L7700");
         return 0;
     }

@@ -1692,7 +1692,7 @@ static __attribute__((unused)) int ct_lw_eb_try(struct lir_LowerSession * w, str
         const char * ety;
         const char * rerr;
         int temp;
-        if (ct_lir_lw_func_has_cleanup(w, w->flags.func_scope))         {
+        if (ct_lir_LowerSession_lw_func_has_cleanup(w, w->flags.func_scope))         {
             ct_lir_LowerSession_lw_abort(w, "L7700");
             return 0;
         }

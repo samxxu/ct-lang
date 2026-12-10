@@ -458,6 +458,15 @@ struct lir_LwTypesRec_iface {
     const struct lir_LwTypesRec_vtbl *vt;
 };
 
+struct lir_LwCleanupRec_vtbl {
+    int (*lw_lir_mentions)(void *, int, const char *);
+    int (*lw_lir_returns)(void *, int, const char *);
+};
+struct lir_LwCleanupRec_iface {
+    void *self;
+    const struct lir_LwCleanupRec_vtbl *vt;
+};
+
 struct lir_ct_hoist_ref {
     int te;
     int tmp;
@@ -551,6 +560,7 @@ struct lir_LowerSession {
     struct lir_LowerHooks hooks;
     struct symbols_Symbols * sym;
     const struct lir_LwTypesRec_vtbl *__lir_lwtypesrec_vptr;
+    const struct lir_LwCleanupRec_vtbl *__lir_lwcleanuprec_vptr;
 };
 struct Vec_lir__ct__hoist__ref ct_Vec_lir__ct__hoist__ref_from(struct lir_ct_hoist_ref * items, int n);
 int ct_Vec_lir__ct__hoist__ref_len(void *self);

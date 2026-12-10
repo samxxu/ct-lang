@@ -302,8 +302,8 @@ pub int lw_match_arm_block(struct LowerSession *w, int arm_tsid, int match_temp,
                 return 0;
             }
         }
-        if (lir::lw_tail_cleanups(w, inner, body->scope, 0) != 0) return 0;
-        if (ext && lir::lw_sb_tail(w, inner) != 0) return 0;
+        if (w->lw_tail_cleanups( inner, body->scope, 0) != 0) return 0;
+        if (ext && w->lw_sb_tail( inner) != 0) return 0;
         if (ext) {
             int wid = lmod_new_stmt(w->cursor.l, LS_MATCHWRAP, arm->span.file,
                                     source::pos_new(arm->span.line, arm->span.col));
@@ -322,8 +322,8 @@ pub int lw_match_arm_block(struct LowerSession *w, int arm_tsid, int match_temp,
             }
         }
     }
-    if (lir::lw_tail_cleanups(w, blk, body->scope, 0) != 0) return 0;
-    if (lir::lw_sb_tail(w, blk) != 0) return 0;
+    if (w->lw_tail_cleanups( blk, body->scope, 0) != 0) return 0;
+    if (w->lw_sb_tail( blk) != 0) return 0;
     return blk;
 }
 static int lw_emit_hoists(struct LowerSession *w, int block)
@@ -1021,8 +1021,8 @@ static int lw_stmt_ret(struct LowerSession *w, struct ct_tstmt *s, int tsid, int
         b = &w->cursor.l->blocks[bid - 1];
         b->ret_expr = e;
     }
-    if (lir::lw_return_cleanups(w, block, s->err_edge, source::pos_new(s->span.line, s->span.col), &ids) != 0) return 0;
-    if (lir::lw_add_cleanups_to_block(w, block, &ids) != 0) return 0;
+    if (w->lw_return_cleanups( block, s->err_edge, source::pos_new(s->span.line, s->span.col), &ids) != 0) return 0;
+    if (w->lw_add_cleanups_to_block( block, &ids) != 0) return 0;
     if (ids.len() > 0) ids.release();
     {
         /* SH-102 first: a live owning string handle forces the value
@@ -1070,7 +1070,7 @@ static int lw_stmt_ret(struct LowerSession *w, struct ct_tstmt *s, int tsid, int
             return 0;
         }
         for (q = 0; q < w->lw_own_count(); q++)
-            if (lir::lw_block_within(w, block, w->lw_own_at( q)->block)) active++;
+            if (w->lw_block_within( block, w->lw_own_at( q)->block)) active++;
         if (s->nkids == 1 && tir::tmod_pools(w->cursor.m)->exprs[s->kids[0] - 1].kind
             == TK_NAME_LOCAL) {
             const char *nm = tir::tmod_pools(w->cursor.m)->exprs[s->kids[0] - 1].text;
@@ -1078,7 +1078,7 @@ static int lw_stmt_ret(struct LowerSession *w, struct ct_tstmt *s, int tsid, int
                 if (w->lw_own_at( q)->name
                     && strcmp(w->lw_own_at( q)->name, nm) == 0
                     && w->lw_own_at( q)->own
-                    && lir::lw_block_within(w, block, w->lw_own_at( q)->block)) {
+                    && w->lw_block_within( block, w->lw_own_at( q)->block)) {
                     moved = q;
                     break;
                 }
@@ -1108,7 +1108,7 @@ static int lw_stmt_ret(struct LowerSession *w, struct ct_tstmt *s, int tsid, int
                 int rsid;
                 int view_ret = ct_LwTypesNs1::lw_spelling_view(rsp)
                     && b->ret_expr > 0
-                    && lir::lw_lir_mentions(w, b->ret_expr,
+                    && w->lw_lir_mentions( b->ret_expr,
                                        w->lw_own_at( q)->name);
                 if (q == moved || !w->lw_own_at( q)->own) continue;
                 /* LANG-42: a local owner the returned view still names
@@ -1119,8 +1119,8 @@ static int lw_stmt_ret(struct LowerSession *w, struct ct_tstmt *s, int tsid, int
                    reference keeps the buffer alive -- so it is
                    released on the return edge like every other owner. */
                 if (view_ret && !w->lw_own_at( q)->param) continue;
-                if (!lir::lw_block_within(w, block, w->lw_own_at( q)->block)) continue;
-                rsid = lir::lw_sb_release_stmt(w, q, 1, 0);
+                if (!w->lw_block_within( block, w->lw_own_at( q)->block)) continue;
+                rsid = w->lw_sb_release_stmt( q, 1, 0);
                 if (rsid <= 0) return 0;
                 if (lmod_block_add_cleanup(w->cursor.l, block, rsid) != 0) {
                     w->flags.hard = 1;
@@ -1136,7 +1136,7 @@ static int lw_stmt_ret(struct LowerSession *w, struct ct_tstmt *s, int tsid, int
             b->ret_retain = 1;
             b->ret_pfx = ret_pfx;
         } else if (b->ret_expr > 0 && w->cursor.ret_type > 0 && !void_ret
-                   && lir::lw_active_for_return(w, block, b->ret_expr,
+                   && w->lw_active_for_return( block, b->ret_expr,
                                            source::pos_new(s->span.line, s->span.col))) {
             int t = lmod_new_temp(w->cursor.l, LTK_RET, w->cursor.ret_type, block);
             if (t <= 0) { w->flags.hard = 1; return 0; }
@@ -1353,11 +1353,11 @@ static int lw_stmt_jump(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
     w->cursor.l->stmts[sid - 1].aux = s->kind == TS_BREAK ? LJ_BREAK : LJ_CONTINUE;
     w->cursor.l->stmts[sid - 1].err_edge = s->err_edge;
     w->cursor.l->stmts[sid - 1].target = s->kind == TS_BREAK
-                                    ? lir::lw_break_id(w) : lir::lw_loop_id(w);
+                                    ? w->lw_break_id() : w->lw_loop_id();
     w->cursor.l->stmts[sid - 1].scope = s->scope;
-    if (lir::lw_jump_cleanups(w, block, s->err_edge,
+    if (w->lw_jump_cleanups( block, s->err_edge,
                          s->kind == TS_CONT, source::pos_new(s->span.line, s->span.col), &ids) != 0) return 0;
-    if (lir::lw_add_cleanups_to_stmt(w, sid, &ids) != 0) return 0;
+    if (w->lw_add_cleanups_to_stmt( sid, &ids) != 0) return 0;
     if (ids.len() > 0) ids.release();
     /* SH-132 CQ-3: a block that ends in break/continue runs every scope
        cleanup on the jump edge (added above), so the closing-brace tail is
@@ -1381,9 +1381,9 @@ static int lw_stmt_jump(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
             if (!w->lw_own_at( q)->own || w->lw_own_at( q)->notail) continue;
             /* live at the jump (its block encloses this one) and
                declared inside the construct being left */
-            if (!lir::lw_block_within(w, block, w->lw_own_at( q)->block)) continue;
-            if (!lir::lw_block_within(w, w->lw_own_at( q)->block, target)) continue;
-            rsid = lir::lw_sb_release_stmt(w, q, w->lw_own_at( q)->kind, 0);
+            if (!w->lw_block_within( block, w->lw_own_at( q)->block)) continue;
+            if (!w->lw_block_within( w->lw_own_at( q)->block, target)) continue;
+            rsid = w->lw_sb_release_stmt( q, w->lw_own_at( q)->kind, 0);
             if (rsid <= 0) return 0;
             if (lmod_stmt_add_cleanup(w->cursor.l, sid, rsid) != 0) {
                 w->flags.hard = 1;
@@ -1485,7 +1485,7 @@ static int lw_stmt_case(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
             return 0;
         }
     }
-    if (lir::lw_tail_cleanups(w, cblk, s->scope, 0) != 0) return 0;
+    if (w->lw_tail_cleanups( cblk, s->scope, 0) != 0) return 0;
     w->cursor.l->stmts[sid - 1].body_blk = cblk;
     if (lmod_block_add_stmt(w->cursor.l, block, sid) != 0) {
         w->flags.hard = 1;
@@ -1652,10 +1652,10 @@ pub int lw_block_new(struct LowerSession *w, int tsid, int kind, int parent, int
     w->cursor.l->blocks[blk - 1].span.col = s->span.col;
     if (kind == LB_WHILE_BODY || kind == LB_FOR_BODY || kind == LB_DO_BODY) {
         *loop = 1;
-        if (lir::lw_push_loop(w, blk) != 0) return 0;
-        if (lir::lw_push_break(w, blk) != 0) return 0;
+        if (w->lw_push_loop( blk) != 0) return 0;
+        if (w->lw_push_break( blk) != 0) return 0;
     } else if (kind == LB_SWITCH) {
-        if (lir::lw_push_break(w, blk) != 0) return 0;
+        if (w->lw_push_break( blk) != 0) return 0;
     }
     return blk;
 }
@@ -1677,12 +1677,12 @@ pub int lw_block_finish(struct LowerSession *w, int tsid, int blk, int kind)
         if (w->cursor.l->blocks[blk - 1].term != LT_RETURN
             && w->cursor.l->blocks[blk - 1].term != LT_JUMP
             && w->cursor.l->blocks[blk - 1].term != LT_GOTO
-            && lir::lw_tail_cleanups(w, blk, s->scope, 0) != 0)
+            && w->lw_tail_cleanups( blk, s->scope, 0) != 0)
             return 0;
         /* SH-102: the block's own owning handles are released at its closing
            brace, in reverse declaration order. `lw_sb_tail` is a no-op for a
            return-terminated block (the release is on the return edge). */
-        if (lir::lw_sb_tail(w, blk) != 0) return 0;
+        if (w->lw_sb_tail( blk) != 0) return 0;
         /* the fall-out terminator for condition blocks: a CondJump back to
            the loop header / to the join, recorded for the S8 CFG pass */
         if ((kind == LB_WHILE_BODY || kind == LB_FOR_BODY)

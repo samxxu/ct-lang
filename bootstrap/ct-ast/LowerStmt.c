@@ -745,10 +745,10 @@ int ct_lir_lw_match_arm_block(struct lir_LowerSession * w, int arm_tsid, int mat
                 return 0;
             }
         }
-        if (ct_lir_lw_tail_cleanups(w, inner, body->scope, 0) != 0)         {
+        if (ct_lir_LowerSession_lw_tail_cleanups(w, inner, body->scope, 0) != 0)         {
             return 0;
         }
-        if ((ext && (ct_lir_lw_sb_tail(w, inner) != 0)))         {
+        if ((ext && (ct_lir_LowerSession_lw_sb_tail(w, inner) != 0)))         {
             return 0;
         }
         if (ext)         {
@@ -773,10 +773,10 @@ int ct_lir_lw_match_arm_block(struct lir_LowerSession * w, int arm_tsid, int mat
             }
         }
     }
-    if (ct_lir_lw_tail_cleanups(w, blk, body->scope, 0) != 0)     {
+    if (ct_lir_LowerSession_lw_tail_cleanups(w, blk, body->scope, 0) != 0)     {
         return 0;
     }
-    if (ct_lir_lw_sb_tail(w, blk) != 0)     {
+    if (ct_lir_LowerSession_lw_sb_tail(w, blk) != 0)     {
         return 0;
     }
     return blk;
@@ -1469,11 +1469,11 @@ static __attribute__((unused)) int ct_lw_stmt_ret(struct lir_LowerSession * w, s
         b = (&w->cursor.l->blocks[(bid - 1)]);
         b->ret_expr = e;
     }
-    if (ct_lir_lw_return_cleanups(w, block, s->err_edge, ct_source_pos_new(s->span.line, s->span.col), (&ids)) != 0)     {
+    if (ct_lir_LowerSession_lw_return_cleanups(w, block, s->err_edge, ct_source_pos_new(s->span.line, s->span.col), (&ids)) != 0)     {
         int _ct_retval305 = 0;
         return _ct_retval305;
     }
-    if (ct_lir_lw_add_cleanups_to_block(w, block, (&ids)) != 0)     {
+    if (ct_lir_LowerSession_lw_add_cleanups_to_block(w, block, (&ids)) != 0)     {
         int _ct_retval306 = 0;
         return _ct_retval306;
     }
@@ -1520,14 +1520,14 @@ static __attribute__((unused)) int ct_lw_stmt_ret(struct lir_LowerSession * w, s
             return _ct_retval308;
         }
         for (q = 0; q < ct_lir_LowerSession_lw_own_count(w); q++)         {
-            if (ct_lir_lw_block_within(w, block, ct_lir_LowerSession_lw_own_at(w, q)->block))             {
+            if (ct_lir_LowerSession_lw_block_within(w, block, ct_lir_LowerSession_lw_own_at(w, q)->block))             {
                 active++;
             }
         }
         if (((s->nkids == 1) && (ct_tir_tmod_pools(w->cursor.m)->exprs[(s->kids[0] - 1)].kind == TK_NAME_LOCAL)))         {
             const char * nm = ct_tir_tmod_pools(w->cursor.m)->exprs[(s->kids[0] - 1)].text;
             for (q = (ct_lir_LowerSession_lw_own_count(w) - 1); q >= 0; q--)             {
-                if ((((ct_lir_LowerSession_lw_own_at(w, q)->name && (strcmp(ct_lir_LowerSession_lw_own_at(w, q)->name, nm) == 0)) && ct_lir_LowerSession_lw_own_at(w, q)->own) && ct_lir_lw_block_within(w, block, ct_lir_LowerSession_lw_own_at(w, q)->block)))                 {
+                if ((((ct_lir_LowerSession_lw_own_at(w, q)->name && (strcmp(ct_lir_LowerSession_lw_own_at(w, q)->name, nm) == 0)) && ct_lir_LowerSession_lw_own_at(w, q)->own) && ct_lir_LowerSession_lw_block_within(w, block, ct_lir_LowerSession_lw_own_at(w, q)->block)))                 {
                     moved = q;
                     break;
                 }
@@ -1551,17 +1551,17 @@ static __attribute__((unused)) int ct_lw_stmt_ret(struct lir_LowerSession * w, s
             }
             for (q = (ct_lir_LowerSession_lw_own_count(w) - 1); q >= 0; q--)             {
                 int rsid;
-                int view_ret = ((ct_lir_ct_LwTypesNs1_lw_spelling_view(rsp) && (b->ret_expr > 0)) && ct_lir_lw_lir_mentions(w, b->ret_expr, ct_lir_LowerSession_lw_own_at(w, q)->name));
+                int view_ret = ((ct_lir_ct_LwTypesNs1_lw_spelling_view(rsp) && (b->ret_expr > 0)) && w->__lir_lwcleanuprec_vptr->lw_lir_mentions(w, b->ret_expr, ct_lir_LowerSession_lw_own_at(w, q)->name));
                 if (((q == moved) || (!ct_lir_LowerSession_lw_own_at(w, q)->own)))                 {
                     continue;
                 }
                 if ((view_ret && (!ct_lir_LowerSession_lw_own_at(w, q)->param)))                 {
                     continue;
                 }
-                if ((!ct_lir_lw_block_within(w, block, ct_lir_LowerSession_lw_own_at(w, q)->block)))                 {
+                if ((!ct_lir_LowerSession_lw_block_within(w, block, ct_lir_LowerSession_lw_own_at(w, q)->block)))                 {
                     continue;
                 }
-                rsid = ct_lir_lw_sb_release_stmt(w, q, 1, 0);
+                rsid = ct_lir_LowerSession_lw_sb_release_stmt(w, q, 1, 0);
                 if (rsid <= 0)                 {
                     int _ct_retval310 = 0;
                     return _ct_retval310;
@@ -1587,7 +1587,7 @@ static __attribute__((unused)) int ct_lw_stmt_ret(struct lir_LowerSession * w, s
                 b->ret_pfx = ret_pfx;
             }
             else             {
-                if (((((b->ret_expr > 0) && (w->cursor.ret_type > 0)) && (!void_ret)) && ct_lir_lw_active_for_return(w, block, b->ret_expr, ct_source_pos_new(s->span.line, s->span.col))))                 {
+                if (((((b->ret_expr > 0) && (w->cursor.ret_type > 0)) && (!void_ret)) && ct_lir_LowerSession_lw_active_for_return(w, block, b->ret_expr, ct_source_pos_new(s->span.line, s->span.col))))                 {
                     int t = ct_lir_lmod_new_temp(w->cursor.l, LTK_RET, w->cursor.ret_type, block);
                     if (t <= 0)                     {
                         w->flags.hard = 1;
@@ -1896,13 +1896,13 @@ static __attribute__((unused)) int ct_lw_stmt_jump(struct lir_LowerSession * w, 
     }
     w->cursor.l->stmts[(sid - 1)].aux = ((s->kind == TS_BREAK) ? LJ_BREAK : LJ_CONTINUE);
     w->cursor.l->stmts[(sid - 1)].err_edge = s->err_edge;
-    w->cursor.l->stmts[(sid - 1)].target = ((s->kind == TS_BREAK) ? ct_lir_lw_break_id(w) : ct_lir_lw_loop_id(w));
+    w->cursor.l->stmts[(sid - 1)].target = ((s->kind == TS_BREAK) ? ct_lir_LowerSession_lw_break_id(w) : ct_lir_LowerSession_lw_loop_id(w));
     w->cursor.l->stmts[(sid - 1)].scope = s->scope;
-    if (ct_lir_lw_jump_cleanups(w, block, s->err_edge, (s->kind == TS_CONT), ct_source_pos_new(s->span.line, s->span.col), (&ids)) != 0)     {
+    if (ct_lir_LowerSession_lw_jump_cleanups(w, block, s->err_edge, (s->kind == TS_CONT), ct_source_pos_new(s->span.line, s->span.col), (&ids)) != 0)     {
         int _ct_retval319 = 0;
         return _ct_retval319;
     }
-    if (ct_lir_lw_add_cleanups_to_stmt(w, sid, (&ids)) != 0)     {
+    if (ct_lir_LowerSession_lw_add_cleanups_to_stmt(w, sid, (&ids)) != 0)     {
         int _ct_retval320 = 0;
         return _ct_retval320;
     }
@@ -1924,13 +1924,13 @@ static __attribute__((unused)) int ct_lw_stmt_jump(struct lir_LowerSession * w, 
             if (((!ct_lir_LowerSession_lw_own_at(w, q)->own) || ct_lir_LowerSession_lw_own_at(w, q)->notail))             {
                 continue;
             }
-            if ((!ct_lir_lw_block_within(w, block, ct_lir_LowerSession_lw_own_at(w, q)->block)))             {
+            if ((!ct_lir_LowerSession_lw_block_within(w, block, ct_lir_LowerSession_lw_own_at(w, q)->block)))             {
                 continue;
             }
-            if ((!ct_lir_lw_block_within(w, ct_lir_LowerSession_lw_own_at(w, q)->block, target)))             {
+            if ((!ct_lir_LowerSession_lw_block_within(w, ct_lir_LowerSession_lw_own_at(w, q)->block, target)))             {
                 continue;
             }
-            rsid = ct_lir_lw_sb_release_stmt(w, q, ct_lir_LowerSession_lw_own_at(w, q)->kind, 0);
+            rsid = ct_lir_LowerSession_lw_sb_release_stmt(w, q, ct_lir_LowerSession_lw_own_at(w, q)->kind, 0);
             if (rsid <= 0)             {
                 int _ct_retval321 = 0;
                 return _ct_retval321;
@@ -2080,7 +2080,7 @@ static __attribute__((unused)) int ct_lw_stmt_case(struct lir_LowerSession * w, 
             return 0;
         }
     }
-    if (ct_lir_lw_tail_cleanups(w, cblk, s->scope, 0) != 0)     {
+    if (ct_lir_LowerSession_lw_tail_cleanups(w, cblk, s->scope, 0) != 0)     {
         return 0;
     }
     w->cursor.l->stmts[(sid - 1)].body_blk = cblk;
@@ -2230,16 +2230,16 @@ int ct_lir_lw_block_new(struct lir_LowerSession * w, int tsid, int kind, int par
     w->cursor.l->blocks[(blk - 1)].span.col = s->span.col;
     if ((((kind == LB_WHILE_BODY) || (kind == LB_FOR_BODY)) || (kind == LB_DO_BODY)))     {
         (*loop) = 1;
-        if (ct_lir_lw_push_loop(w, blk) != 0)         {
+        if (ct_lir_LowerSession_lw_push_loop(w, blk) != 0)         {
             return 0;
         }
-        if (ct_lir_lw_push_break(w, blk) != 0)         {
+        if (ct_lir_LowerSession_lw_push_break(w, blk) != 0)         {
             return 0;
         }
     }
     else     {
         if (kind == LB_SWITCH)         {
-            if (ct_lir_lw_push_break(w, blk) != 0)             {
+            if (ct_lir_LowerSession_lw_push_break(w, blk) != 0)             {
                 return 0;
             }
         }
@@ -2257,10 +2257,10 @@ int ct_lir_lw_block_finish(struct lir_LowerSession * w, int tsid, int blk, int k
         return (-1);
     }
     if ((!w->flags.aborted))     {
-        if (((((w->cursor.l->blocks[(blk - 1)].term != LT_RETURN) && (w->cursor.l->blocks[(blk - 1)].term != LT_JUMP)) && (w->cursor.l->blocks[(blk - 1)].term != LT_GOTO)) && (ct_lir_lw_tail_cleanups(w, blk, s->scope, 0) != 0)))         {
+        if (((((w->cursor.l->blocks[(blk - 1)].term != LT_RETURN) && (w->cursor.l->blocks[(blk - 1)].term != LT_JUMP)) && (w->cursor.l->blocks[(blk - 1)].term != LT_GOTO)) && (ct_lir_LowerSession_lw_tail_cleanups(w, blk, s->scope, 0) != 0)))         {
             return 0;
         }
-        if (ct_lir_lw_sb_tail(w, blk) != 0)         {
+        if (ct_lir_LowerSession_lw_sb_tail(w, blk) != 0)         {
             return 0;
         }
         if ((((kind == LB_WHILE_BODY) || (kind == LB_FOR_BODY)) && (w->cursor.l->blocks[(blk - 1)].term == LT_NONE)))         {

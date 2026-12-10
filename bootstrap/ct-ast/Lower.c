@@ -680,7 +680,8 @@ int ct_lir_ct_lir_build_program(int, const char *, const char *, const char *, i
 int ct_lir_ct_lir_build_unit(void *, int, int, void *);
 void ct_lir_ct_lir_free(void);
 struct lir_LowerSession * ct_lir_ct_LwSessionFactory_lw_session_new();
-static struct lir_LowerSession lir_g_lw_proto = { .__lir_lwtypesrec_vptr = &ct_lir_LowerSession_lir_LwTypesRec_vtable };
+static struct lir_LowerSession lir_g_lw_proto = { .__lir_lwtypesrec_vptr = &ct_lir_LowerSession_lir_LwTypesRec_vtable,
+        .__lir_lwcleanuprec_vptr = &ct_lir_LowerSession_lir_LwCleanupRec_vtable };
 static struct lir_LowerConfig lir_g_lir_config;
 /* selfhost/ct-ast/lir/Lower.h.ct:312 */
 struct lir_LowerSession * ct_lir_ct_LwSessionFactory_lw_session_new() {
