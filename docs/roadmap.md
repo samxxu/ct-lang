@@ -115,6 +115,7 @@
 | `QUEUE` | **selfhost 单写者队列**：REF-4 → REF-3 O2–O6；同一窗口只一个写者 | ✅ **已收口（2026-12-10）**；REF-4/REF-3 均完成 | — | [队列](planning/selfhost-writer-queue.md) |
 | `REF-3b` | **类型级 OO 契约**：85 行为类型全部对象 API；22 候选清零；项目单 ABI 例外 | ✅ **完成（2026-12-10）**：T0–T4 全交付；`type-level` 0 pin、79 行为类型全绿 | —（不 bump） | [计划](planning/ref3b-type-level-oo.md) · [SH-152](../issues/selfhost/sh152-type-level-oo-gate.md) |
 | `REF-4` | **`pub` 声明去重**：`pub` 定义即契约；只删同文件同签名声明；static 按调用图保留前向声明；不占 phase、不 bump | ✅ **完成（2026-12-08）**：R4-0→R4-5 全部交付 | —（不 bump） | [计划](planning/ref4-pub-declaration-elision.md) · [提案](proposals/ct-pub-declaration-elision.md) |
+| `AUDIT-HARDEN` | **Antigravity 源码审计后续**：ct_str_live race、Result release 夹具、$ 可移植性、shell 注入、OOM；架构债归 REF-3c | ⏸ **backlog（2026-12-11）**：SH-153–155、TEST-35、LANG-65 | —（不 bump） | [评估](reviews/2026-12-11-antigravity-source-audit-evaluation.md) · [findings](planning/antigravity-findings.tsv) |
 | `LANG-LIFETIME` | **生命周期/悬垂诊断加强**：`Str`/slice/interface 逃逸；不做 borrow checker | ⏸ backlog（2026-12-11 吸收 Antigravity） | — | [LANG-62](../issues/lang/lang-62-lifetime-diagnostics.md) · [处置](reviews/2026-12-11-antigravity-disposition.md) |
 | `COMPAT` | **破坏性变更弃用窗**：breaking syntax 至少一个 MINOR warning + migration | ⏸ backlog（2026-12-11） | — | [LANG-63](../issues/lang/lang-63-breaking-change-policy.md) |
 | `DEBUG-C` | **生成 C `#line` 调试映射**：指回 `.ct`，不要求保留全部注释 | ⏸ backlog（2026-12-11；并入 BOOT-C B3） | — | [LANG-64](../issues/lang/lang-64-generated-c-line-mapping.md) |

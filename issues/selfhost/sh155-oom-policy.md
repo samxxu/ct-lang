@@ -1,0 +1,31 @@
+# SH-155 · core OOM 行为不一致
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | `lib/core` |
+| 严重度 | P2 |
+| 状态 | **open** |
+| 锚点 | `v1.7.0`，2026-12-11 |
+| 来源 | [Antigravity 源码审计](../../docs/reviews/2026-12-11-antigravity-source-audit-evaluation.md) A-5 |
+
+## 现象
+
+不同核心类型 OOM 行为不一致：
+
+- `Vec::from` / `Map` header 分配：`abort()`；
+- `Map` growth：返回 0；
+- `String`：返回 `{0,0}`；
+- 其他路径可能返回零值。
+
+## 目标
+
+- 统一策略：可恢复返回空句柄，或明确 abort；
+- 文档写明每类 API 的 OOM 契约；
+- 不静默产生半初始化对象。
+
+## 验收
+
+- 每个 owning 容器/字符串 API 的 OOM 行为表；
+- 至少一个 OOM 注入夹具；
+- 不改变正常路径；
+- 与 `Result`/`Option` 错误通道不冲突。

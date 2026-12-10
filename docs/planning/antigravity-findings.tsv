@@ -1,0 +1,12 @@
+# Antigravity source-audit findings (2026-12-11)
+id	area	severity	status	disposition	issue
+A-1	lib/core/P1	confirmed	open	fix	data race ct_str_live	issues/selfhost/sh153-str-live-data-race.md
+A-2	codegen/P1	pending	open	needs heap repro	Result release asymmetry	issues/testing/test35-result-release-asymmetry.md
+A-3	codegen/P2	confirmed	open	decide dialect + document	$ identifiers/__attribute__	issues/lang/lang-65-dollar-identifiers-portability.md
+A-4	build/pkg/P1	audit	open	audit all system/popen	shell command injection surface	issues/selfhost/sh154-shell-command-injection-audit.md
+A-5	lib/core/P2	confirmed	open	unify OOM policy	OOM inconsistency	issues/selfhost/sh155-oom-policy.md
+A-6	arch/P2	confirmed	backlog	REF-3c follow-up	LIR partial + dual backend	-
+A-7	arch/P2	confirmed	backlog	REF-3c follow-up	stringly typed semantics	-
+A-8	arch/P2	confirmed	backlog	REF-3c follow-up	macro/singleton/dummy-struct debt	-
+A-9	security/P1	confirmed	backlog	C-boundary audit	selfhost c-boundary=allow	-
+A-10	lib/core/P3	design	backlog	benchmark first	Map O(N), Result flat	-
