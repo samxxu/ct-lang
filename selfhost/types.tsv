@@ -48,6 +48,7 @@ ast	ct_OutConv	row
 ast	StrPool	row
 grammar	CallSite	row
 grammar	Expr	host
+grammar	ct_ExprCoreNs	host
 grammar	ExprBinding	row
 grammar	ExprNewObject	row
 grammar	ExprPure	row

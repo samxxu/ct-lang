@@ -604,10 +604,10 @@ impl ExprClosure for ct_ExprClosure {
             for (;;) {
                 const char *pname_t;
                 if (self->e->slices.type_parse->parse_type_text(&typebuf) != 0) return -1;
-                if (expr_type_spelling(self->e->slices.type_parse)->fnptr_state) {
-                    if (!expr_type_spelling(self->e->slices.type_parse)->fnptr_name[0])
+                if (ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->fnptr_state) {
+                    if (!ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->fnptr_name[0])
                         return self->e->wire.sup->ps_fail( "expected a parameter name");
-                    pname_t = source::ct_InternNs::intern(expr_type_spelling(self->e->slices.type_parse)->fnptr_name);
+                    pname_t = source::ct_InternNs::intern(ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->fnptr_name);
                 } else {
                     if (self->e->wire.stream.peek() != T_ID)
                         return self->e->wire.sup->ps_fail( "expected a parameter name");

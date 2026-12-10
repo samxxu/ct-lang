@@ -1961,7 +1961,7 @@ impl StmtAssignBodyOps for ct_StmtAssign {
         } else if (k == N_INDEX || k == N_MEMBER || k == N_ARROW) {
             if (h_e->wire.sup->ps_expr_type_text( e, &tt) != 0) tt = "";
         }
-        if (strstr(tt, "(*")) expr_call_site(h_e->wire.ex->slices.call_check)->fnval_ok = 1;
+        if (strstr(tt, "(*")) ct_ExprCoreNs::expr_call_site(h_e->wire.ex->slices.call_check)->fnval_ok = 1;
         /* Phase 31 S11b: a brace list is not an expression, so an
            assignment to a `Vec` gets the dedicated text (L31-11) instead of
            the generic "expected an expression" the primary parser gives.
@@ -1979,7 +1979,7 @@ impl StmtAssignBodyOps for ct_StmtAssign {
         rcol = h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1;
         rhs = h_e->wire.ex->parse_expr();
         h_e->wire.ex->slices.closure->into_ok = 0;
-        expr_call_site(h_e->wire.ex->slices.call_check)->fnval_ok = 0;
+        ct_ExprCoreNs::expr_call_site(h_e->wire.ex->slices.call_check)->fnval_ok = 0;
         if (rhs < 0) return -1;
         struct AliasTable *w11_aliases_57 = h_e->wire.sym->aliases()->table;
     
@@ -2649,7 +2649,7 @@ impl StmtSpecialAttrOps for ct_StmtSpecial {
         int r, np, depth;
         char nbuf[64];
         char *dpx;
-        if (expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix[0])
+        if (ct_ExprCoreNs::expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix[0])
             return h_e->wire.sup->ps_fail( "duplicate _Alignas on one declaration");
         /* S1a-0 C2p-6: the prefix grows with the specifier, so a 2000-byte
            type name between the parentheses is not cut at 160. */
@@ -2696,16 +2696,16 @@ impl StmtSpecialAttrOps for ct_StmtSpecial {
             }
             h_e->wire.sup->ps_lex_next();
         }
-        expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix = source::ct_InternNs::intern(dpx);
+        ct_ExprCoreNs::expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix = source::ct_InternNs::intern(dpx);
         free(dpx);
-        if (!expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix) return h_e->wire.sup->ps_fail( "out of memory");
+        if (!ct_ExprCoreNs::expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix) return h_e->wire.sup->ps_fail( "out of memory");
         r = h_e->parse_stmt();
         if (r < 0) {
-            expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix = "";
+            ct_ExprCoreNs::expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix = "";
             return r;
         }
-        if (expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix[0]) {
-            expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix = "";
+        if (ct_ExprCoreNs::expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix[0]) {
+            ct_ExprCoreNs::expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix = "";
             return h_e->wire.sup->ps_fail( "an _Alignas specifier must prefix a variable declaration");
         }
         return r;
@@ -3836,13 +3836,13 @@ impl StmtDeclNodeOps for Stmt {
             int stars = 0, si;
             size_t tl;
 
-            is_fnptr = expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_state;
+            is_fnptr = ct_ExprCoreNs::expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_state;
             if (is_fnptr) {
                 /* the declarator name came with the type (`int (*cb)(void *)`)
                    and a function pointer declares exactly one name */
                 if (!first_decl)
                     return self->wire.sup->ps_fail( "a function pointer declares one name");
-                name = source::ct_InternNs::intern(expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_name);
+                name = source::ct_InternNs::intern(ct_ExprCoreNs::expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_name);
                 if (!name) return self->wire.sup->ps_fail( "out of memory");
                 first_decl = 0;
             } else {
@@ -3898,8 +3898,8 @@ impl StmtDeclNodeOps for Stmt {
                 return -1;
             /* `int (*tbl[2])(int)`: the dimensions came with the declarator, and
                `parse_array_dims` only appends what follows the name (D-5) */
-            if (expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_state && expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_dims[0]) {
-                    (*self->wire.arena->node(n)).text3 = source::ct_InternNs::intern(expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_dims);
+            if (ct_ExprCoreNs::expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_state && ct_ExprCoreNs::expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_dims[0]) {
+                    (*self->wire.arena->node(n)).text3 = source::ct_InternNs::intern(ct_ExprCoreNs::expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_dims);
                     if (!(*self->wire.arena->node(n)).text3) return self->wire.sup->ps_fail( "out of memory");
             }
             {
@@ -3964,7 +3964,7 @@ impl StmtDeclNodeOps for Stmt {
                 } else {
                     int eline, ecol;
                     /* `int (*p)(int) = strcmp;` may name a C library function */
-                    if (strstr(typebuf, "(*")) expr_call_site(self->wire.ex->slices.call_check)->fnval_ok = 1;
+                    if (strstr(typebuf, "(*")) ct_ExprCoreNs::expr_call_site(self->wire.ex->slices.call_check)->fnval_ok = 1;
                     self->wire.ex->slices.closure->into_ok = 1;
                     eline = self->wire.stream.line();
                     ecol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
@@ -3977,7 +3977,7 @@ impl StmtDeclNodeOps for Stmt {
                         self->wire.ex->slices.types->static_init = save_sinit;
                     }
                     self->wire.ex->slices.closure->into_ok = 0;
-                    expr_call_site(self->wire.ex->slices.call_check)->fnval_ok = 0;
+                    ct_ExprCoreNs::expr_call_site(self->wire.ex->slices.call_check)->fnval_ok = 0;
                     if (e < 0) return -1;
                     /* D-029: a function-pointer (or functor) declaration with a
                        deducible function actual must agree on arity / return

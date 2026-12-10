@@ -233,6 +233,7 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
+struct grammar_ct_ExprCoreNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprOptionalNs;
 struct Vec_int;
@@ -896,17 +897,17 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_parse_trait_inst_typ
         if (((((!carg) || (ccap < (nargs + 1))) || (!ctype)) || (tccap < (nargs + 1))))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "a generic trait has too many type arguments");
         }
-        ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->inst_canon = "";
-        ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_depth++;
-        if (ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_depth > 4)         {
-            ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_depth--;
+        ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->inst_canon = "";
+        ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->type_depth++;
+        if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->type_depth > 4)         {
+            ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->type_depth--;
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "generic type arguments nest deeper than 4");
         }
         if (_self->e->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->e->slices.type_parse, (&abuf)) != 0)         {
-            ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_depth--;
+            ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->type_depth--;
             return (-1);
         }
-        ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_depth--;
+        ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->type_depth--;
         if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "[")))         {
             int gl = ct_lex_TokenStream_line(&_self->e->wire.stream);
             int gc = ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1);
@@ -935,17 +936,17 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_parse_trait_inst_typ
         if (ct_symbols_ct_TypeInstNs_row_set(ctype, nargs, abuf) != 0)         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
-        if ((ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->inst_canon && ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->inst_canon[0]))         {
+        if ((ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->inst_canon && ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->inst_canon[0]))         {
             const char * tailt = "";
-            base_len = strlen((ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag ? ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag : ""));
-            if (((base_len > 0) && (strncmp(abuf, ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag, base_len) == 0)))             {
+            base_len = strlen((ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag ? ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag : ""));
+            if (((base_len > 0) && (strncmp(abuf, ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag, base_len) == 0)))             {
                 tailt = ct_symbols_ct_TypeTextNs_type_canon_text((abuf + base_len));
                 if ((!tailt))                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
                 }
             }
             {
-                const char * ct = ct_source_ct_internf("%s%s", ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->inst_canon, tailt);
+                const char * ct = ct_source_ct_internf("%s%s", ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->inst_canon, tailt);
                 if ((!ct))                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
                 }
@@ -994,12 +995,12 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_parse_trait_inst_typ
     if ((!iface))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->inst_canon = canon;
-    ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag = ct_source_ct_internf("struct %s", iface);
-    if ((!ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag))     {
+    ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->inst_canon = canon;
+    ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag = ct_source_ct_internf("struct %s", iface);
+    if ((!ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->saw_trait = 1;
+    ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->saw_trait = 1;
     if (_self->e->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), "struct") != 0)     {
         return (-1);
     }

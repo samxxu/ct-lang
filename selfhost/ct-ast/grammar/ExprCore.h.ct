@@ -676,14 +676,23 @@ pub struct PrecedenceChain *expr_prec(){
 }
 }
 
-pub struct TypeSpelling *expr_type_spelling(struct ct_ExprTypeParse *self)
-{
-    return &self->spelling;
+/* REF-3c O7.7: the two sibling-field readers are stateless views over the
+   owner passed in, so they live on an explicit static-only namespace.
+   no-state: the namespace has no fields; each call reads the host it is
+   given. */
+pub struct ct_ExprCoreNs {
 }
 
-pub struct CallSite *expr_call_site(struct ct_ExprCallCheck *self)
-{
-    return &self->site;
+impl ct_ExprCoreNs {
+    pub static struct TypeSpelling *expr_type_spelling(struct ct_ExprTypeParse *host)
+    {
+        return &host->spelling;
+    }
+
+    pub static struct CallSite *expr_call_site(struct ct_ExprCallCheck *host)
+    {
+        return &host->site;
+    }
 }
 
 

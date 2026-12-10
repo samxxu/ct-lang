@@ -161,6 +161,7 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
+struct grammar_ct_ExprCoreNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprOptionalNs;
 struct Vec_int;
@@ -878,8 +879,10 @@ struct grammar_Expr {
     const struct grammar_ExprPostfixParseOps_vtbl *__grammar_exprpostfixparseops_vptr;
     const struct grammar_ExprQualArgsOps_vtbl *__grammar_exprqualargsops_vptr;
 };
-struct grammar_TypeSpelling * ct_grammar_expr_type_spelling(struct grammar_ct_ExprTypeParse *);
-struct grammar_CallSite * ct_grammar_expr_call_site(struct grammar_ct_ExprCallCheck *);
+struct grammar_ct_ExprCoreNs {
+};
 struct grammar_PrecedenceChain * ct_grammar_Expr_expr_prec(struct grammar_Expr *);
+struct grammar_TypeSpelling * ct_grammar_ct_ExprCoreNs_expr_type_spelling(struct grammar_ct_ExprTypeParse * host);
+struct grammar_CallSite * ct_grammar_ct_ExprCoreNs_expr_call_site(struct grammar_ct_ExprCallCheck * host);
 
 #endif

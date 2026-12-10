@@ -168,6 +168,7 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
+struct grammar_ct_ExprCoreNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprOptionalNs;
 struct Vec_int;
@@ -683,8 +684,8 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprAdt_parse_adt_ctor(void *self) 
         while (((cur > 0) && (k < nfields)))         {
             int nx = (*ct_ast_Arena_node(_self->e->wire.arena, cur)).next;
             const char * ft = adts[adt].variants[v].fields[k].type;
-            int aline = (((ct_grammar_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_grammar_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_grammar_expr_call_site(_self->e->slices.call_check)->arg_line[(ct_grammar_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tline);
-            int acol = (((ct_grammar_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_grammar_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_grammar_expr_call_site(_self->e->slices.call_check)->arg_col[(ct_grammar_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tcol);
+            int aline = (((ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_line[(ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tline);
+            int acol = (((ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_col[(ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tcol);
             if ((!_self->e->slices.closure->__grammar_exprclosure_vptr->arg_is_closure(_self->e->slices.closure, cur)))             {
                 int na;
                 if (_self->e->slices.types->__grammar_exprtypes_vptr->lit_coerce(_self->e->slices.types, ft, cur) != 0)                 {
@@ -722,8 +723,8 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprAdt_parse_adt_ctor(void *self) 
         if (k >= nfields)         {
             break;
         }
-        aline = (((ct_grammar_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_grammar_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_grammar_expr_call_site(_self->e->slices.call_check)->arg_line[(ct_grammar_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tline);
-        acol = (((ct_grammar_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_grammar_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_grammar_expr_call_site(_self->e->slices.call_check)->arg_col[(ct_grammar_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tcol);
+        aline = (((ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_line[(ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tline);
+        acol = (((ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_col[(ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tcol);
         if (ct_grammar_ParseSupport_ps_str_store_warn(_self->e->wire.sup, a, adts[adt].variants[v].fields[k].type, ct_source_ct_PosNs_new(aline, acol)) != 0)         {
             return (-1);
         }
@@ -749,8 +750,8 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprAdt_parse_adt_ctor(void *self) 
         if (rc != 1)         {
             continue;
         }
-        aline = (((ct_grammar_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_grammar_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_grammar_expr_call_site(_self->e->slices.call_check)->arg_line[(ct_grammar_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tline);
-        acol = (((ct_grammar_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_grammar_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_grammar_expr_call_site(_self->e->slices.call_check)->arg_col[(ct_grammar_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tcol);
+        aline = (((ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_line[(ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tline);
+        acol = (((ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_col[(ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tcol);
         return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(aline, acol), ct_source_ct_scratch_fmt("argument %d of '%s.%s': expected '%s', got '%s'", (k + 1), adts[adt].name, vname, adts[adt].variants[v].fields[k].type, aty), ct_grammar_ct_PsUtilNs_path());
     }
     n = ct_grammar_ParseSupport_ps_new_node(_self->e->wire.sup, N_ADTCTOR);

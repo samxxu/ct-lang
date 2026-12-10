@@ -240,6 +240,7 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
+struct grammar_ct_ExprCoreNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprOptionalNs;
 struct Vec_int;
@@ -884,11 +885,11 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_parse_closure(void *sel
             if (_self->e->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->e->slices.type_parse, (&typebuf)) != 0)             {
                 return (-1);
             }
-            if (ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->fnptr_state)             {
-                if ((!ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->fnptr_name[0]))                 {
+            if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->fnptr_state)             {
+                if ((!ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->fnptr_name[0]))                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "expected a parameter name");
                 }
-                pname_t = ct_source_ct_InternNs_intern(ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->fnptr_name);
+                pname_t = ct_source_ct_InternNs_intern(ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->fnptr_name);
             }
             else             {
                 if (ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_ID)                 {

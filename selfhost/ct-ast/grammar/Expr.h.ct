@@ -2044,20 +2044,20 @@ impl ExprConvertArgOps for ct_ExprConvert {
         int cap;
         int *lines, *cols;
 
-        if (need <= expr_call_site(h_expr->slices.call_check)->argcap) return 0;
-        cap = expr_call_site(h_expr->slices.call_check)->argcap > 0 ? expr_call_site(h_expr->slices.call_check)->argcap : MAX_ARG_POS;
+        if (need <= ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap) return 0;
+        cap = ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap > 0 ? ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap : MAX_ARG_POS;
         while (cap < need && cap < CAP_LIMIT) cap *= 2;
         if (cap > CAP_LIMIT) cap = CAP_LIMIT;
         if (need > cap) return h_expr->wire.sup->ps_fail( "out of memory");
-        lines = (int *)realloc(expr_call_site(h_expr->slices.call_check)->arg_line, (size_t)cap * sizeof(*lines));
+        lines = (int *)realloc(ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_line, (size_t)cap * sizeof(*lines));
         if (!lines) return h_expr->wire.sup->ps_fail( "out of memory");
-        memset(lines + expr_call_site(h_expr->slices.call_check)->argcap, 0, (size_t)(cap - expr_call_site(h_expr->slices.call_check)->argcap) * sizeof(*lines));
-        expr_call_site(h_expr->slices.call_check)->arg_line = lines;
-        cols = (int *)realloc(expr_call_site(h_expr->slices.call_check)->arg_col, (size_t)cap * sizeof(*cols));
+        memset(lines + ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap, 0, (size_t)(cap - ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap) * sizeof(*lines));
+        ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_line = lines;
+        cols = (int *)realloc(ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_col, (size_t)cap * sizeof(*cols));
         if (!cols) return h_expr->wire.sup->ps_fail( "out of memory");
-        memset(cols + expr_call_site(h_expr->slices.call_check)->argcap, 0, (size_t)(cap - expr_call_site(h_expr->slices.call_check)->argcap) * sizeof(*cols));
-        expr_call_site(h_expr->slices.call_check)->arg_col = cols;
-        expr_call_site(h_expr->slices.call_check)->argcap = cap;
+        memset(cols + ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap, 0, (size_t)(cap - ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap) * sizeof(*cols));
+        ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_col = cols;
+        ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap = cap;
         return 0;
     }
 }
@@ -2330,9 +2330,9 @@ impl ExprScanOps for ct_ExprScan {
         int i;
 
         if (callee == 0 || callee[0] == 0) return 0;
-        for (i = 0; i < expr_call_site(h_expr->slices.call_check)->nio; i++)
-            if (strcmp(expr_call_site(h_expr->slices.call_check)->io_names[i], callee) == 0) return 0;
-        if (expr_call_site(h_expr->slices.call_check)->nio >= 4096) {
+        for (i = 0; i < ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio; i++)
+            if (strcmp(ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->io_names[i], callee) == 0) return 0;
+        if (ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio >= 4096) {
             char msg[256];
             struct CNameTable *w11_cnames_211 = h_expr->wire.sym->cnames();
             snprintf(msg, sizeof msg,
@@ -2340,11 +2340,11 @@ impl ExprScanOps for ct_ExprScan {
                      w11_cnames_211->unit_name(), 4096);
             return h_expr->wire.sup->ps_fail( msg);
         }
-        snprintf(expr_call_site(h_expr->slices.call_check)->io_names[expr_call_site(h_expr->slices.call_check)->nio], 64, "%s", callee);
-        expr_call_site(h_expr->slices.call_check)->io_owner[expr_call_site(h_expr->slices.call_check)->nio] = h_expr->modes.cur_unit;
-        expr_call_site(h_expr->slices.call_check)->io_known[expr_call_site(h_expr->slices.call_check)->nio] = known;
-        expr_call_site(h_expr->slices.call_check)->io_line[expr_call_site(h_expr->slices.call_check)->nio] = line;
-        expr_call_site(h_expr->slices.call_check)->nio++;
+        snprintf(ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->io_names[ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio], 64, "%s", callee);
+        ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->io_owner[ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio] = h_expr->modes.cur_unit;
+        ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->io_known[ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio] = known;
+        ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->io_line[ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio] = line;
+        ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio++;
         return 0;
     }
     int r2_plain_literal(int n)
@@ -3494,8 +3494,8 @@ impl ExprAtomPathOps for ct_ExprAtom {
             int cl_col = h_expr->wire.stream.tokstart() - h_expr->wire.stream.lstart() + 1;
             args = h_expr->parse_args();
             if (args < 0) return -1;
-            expr_call_site(h_expr->slices.call_check)->call_line = cl_line;
-            expr_call_site(h_expr->slices.call_check)->call_col = cl_col;
+            ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->call_line = cl_line;
+            ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->call_col = cl_col;
         }
         /* PH-69-R2 (LANG-19): a call through a function-pointer
            variable has no symbol row, so its prototype is parsed from
@@ -3509,7 +3509,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
             const char *ft = w11_ctx_236->var_type_text(an0);
             if (ft
                 && grammar::chk_callptr_args(ft, an0, args,
-                                          source::ct_PosNs::new(expr_call_site(h_expr->slices.call_check)->call_line, expr_call_site(h_expr->slices.call_check)->call_col)) != 0)
+                                          source::ct_PosNs::new(ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->call_line, ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->call_col)) != 0)
                 return -1;
         }
         {
@@ -3611,9 +3611,9 @@ impl ExprAtomPathOps for ct_ExprAtom {
             && bind_conv_on()) {
             int pc2 = args, pk3 = 0;
             while (pc2 > 0 && pk3 < w11_fns_55->fn_at(fi)->nparams) {
-                int apos = expr_call_site(h_expr->slices.call_check)->arg_base + pk3;
-                int aline2 = apos < expr_call_site(h_expr->slices.call_check)->argcap ? expr_call_site(h_expr->slices.call_check)->arg_line[apos] : id_line;
-                int acol2 = apos < expr_call_site(h_expr->slices.call_check)->argcap ? expr_call_site(h_expr->slices.call_check)->arg_col[apos] : id_col;
+                int apos = ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_base + pk3;
+                int aline2 = apos < ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap ? ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_line[apos] : id_line;
+                int acol2 = apos < ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap ? ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_col[apos] : id_col;
                 if (w11_fns_55->fn_pann(fi, pk3) != 3) {
                     const char *at = "";
                     const char *fk;
@@ -3954,7 +3954,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
                value is expected it may come from a C header (`p = strcmp;`),
                so it is emitted verbatim and the C compiler is the judge.
                Anywhere else it is a typo, which is reported here. */
-            if (expr_call_site(h_expr->slices.call_check)->fnval_ok) {
+            if (ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->fnval_ok) {
                 (*h_expr->wire.arena->node(n)).kind = N_RAW;
                 (*h_expr->wire.arena->node(n)).text = source::ct_InternNs::intern(nm);
                 if (!(*h_expr->wire.arena->node(n)).text) return h_expr->wire.sup->ps_fail( "out of memory");
@@ -4081,7 +4081,7 @@ impl ExprAtomQualOps for ct_ExprAtom {
                 h_expr->wire.sup->ps_lex_next();
                 if (h_expr->slices.type_parse->parse_type_text(&targ) != 0) return -1;
                 struct FnRegistry *w11_fns_74 = h_expr->wire.sym->fns();
-                if (expr_type_spelling(h_expr->slices.type_parse)->fnptr_state || strcmp(targ, "void") == 0
+                if (ct_ExprCoreNs::expr_type_spelling(h_expr->slices.type_parse)->fnptr_state || strcmp(targ, "void") == 0
                     || strcmp(targ, w11_fns_74->fn_at(gfi)->tparam) == 0) {
                     return h_expr->wire.sup->ps_fail( source::ct_internf(
                              "'%s' cannot be a generic type argument", targ));
@@ -4827,7 +4827,7 @@ impl ExprCallOps for ct_ExprPostfix {
                 if (!ibase) return h_expr->wire.sup->ps_fail( "out of memory");
             }
         if (h_expr->slices.instantiate->in_generic_ntparam > 0 && h_expr->slices.instantiate->in_generic_tparam[0]
-            && expr_type_spelling(h_expr->slices.type_parse)->in_generic_bound[0]
+            && ct_ExprCoreNs::expr_type_spelling(h_expr->slices.type_parse)->in_generic_bound[0]
             && strcmp(ibase, h_expr->slices.instantiate->in_generic_tparam[0]) == 0) {
             if (self->pf_call_generic(m, fname, &args, mline, mcol,
                                 arrow) != 0)
@@ -4988,7 +4988,7 @@ impl ExprCallOps for ct_ExprPostfix {
         int bt, bmi = -1, bi2, bgot;
         struct AliasTable *w11_aliases_103 = h_expr->wire.sym->aliases()->table;
     
-        bt = w11_aliases_103->find_trait(expr_type_spelling(h_expr->slices.type_parse)->in_generic_bound);
+        bt = w11_aliases_103->find_trait(ct_ExprCoreNs::expr_type_spelling(h_expr->slices.type_parse)->in_generic_bound);
         for (bi2 = 0; bt >= 0 && bi2 < h_expr->wire.sym->adt()->traits[bt].nm; bi2++)
             if (strcmp(h_expr->wire.sym->adt()->traits[bt].m[bi2].name, fname) == 0) {
                 bmi = bi2;
@@ -4998,7 +4998,7 @@ impl ExprCallOps for ct_ExprPostfix {
             return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, mcol),
                 source::ct_scratch_fmt(
                     "trait '%s' has no method '%s'",
-                    expr_type_spelling(h_expr->slices.type_parse)->in_generic_bound, fname),
+                    ct_ExprCoreNs::expr_type_spelling(h_expr->slices.type_parse)->in_generic_bound, fname),
                 ct_PsUtilNs::path());
         bgot = arg_count(h_expr->wire.arena, args) + h_expr->slices.closure->closure_arg_count(args);
         /* LANG-32 S3 / D-035 D3.5: a bounded trait method
@@ -5053,7 +5053,7 @@ impl ExprCallOps for ct_ExprPostfix {
             }
         }
         (*h_expr->wire.arena->node(m)).aux = arrow ? 8 : 7;
-        (*h_expr->wire.arena->node(m)).text = source::ct_InternNs::intern(expr_type_spelling(h_expr->slices.type_parse)->in_generic_bound);
+        (*h_expr->wire.arena->node(m)).text = source::ct_InternNs::intern(ct_ExprCoreNs::expr_type_spelling(h_expr->slices.type_parse)->in_generic_bound);
         if (!(*h_expr->wire.arena->node(m)).text) return h_expr->wire.sup->ps_fail( "out of memory");
         *args_in = args;
         return 0;
@@ -5253,9 +5253,9 @@ impl ExprMemberOps for ct_ExprPostfix {
                                          || strcmp(fname, "set") == 0
                                          || strcmp(fname, "put") == 0)
                                         && h_expr->wire.sup->ps_str_store_warn( ai, fty,
-                                               source::ct_PosNs::new((expr_call_site(h_expr->slices.call_check)->arg_base + aidx < expr_call_site(h_expr->slices.call_check)->argcap)
-                                                   ? expr_call_site(h_expr->slices.call_check)->arg_line[expr_call_site(h_expr->slices.call_check)->arg_base + aidx] : mline, (expr_call_site(h_expr->slices.call_check)->arg_base + aidx < expr_call_site(h_expr->slices.call_check)->argcap)
-                                                   ? expr_call_site(h_expr->slices.call_check)->arg_col[expr_call_site(h_expr->slices.call_check)->arg_base + aidx] : mcol)) != 0)
+                                               source::ct_PosNs::new((ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_base + aidx < ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap)
+                                                   ? ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_line[ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_base + aidx] : mline, (ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_base + aidx < ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap)
+                                                   ? ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_col[ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_base + aidx] : mcol)) != 0)
                                         return -1;
                                     if (h_expr->wire.sup->ps_iface_ref_type_text( fty, &ftr, &fip)) {
                                         int boxed = h_expr->wire.sup->ps_maybe_box( ai, ftr, fip);
@@ -6720,9 +6720,9 @@ impl ExprPostfixParseOps for Expr {
                `type_no_ptr` stops the type at the name: a following `*` belongs
                to the surrounding multiplication. */
             if (self->slices.static_type->tok_is_type_name()) {
-                expr_type_spelling(self->slices.type_parse)->type_no_ptr = 1;
+                ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->type_no_ptr = 1;
                 rc = self->slices.type_parse->parse_type_text(&tbuf);
-                expr_type_spelling(self->slices.type_parse)->type_no_ptr = 0;
+                ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->type_no_ptr = 0;
                 if (rc != 0) return -1;
                 if (self->wire.sup->ps_opaque_value_check( tbuf, source::ct_PosNs::new(sline, scol)) != 0) return -1;
                 n = self->wire.sup->ps_new_node( N_SIZEOF);
@@ -6869,10 +6869,10 @@ impl ExprPostfixParseOps for Expr {
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("&")) {
             int save;
             self->wire.sup->ps_lex_next();
-            save = expr_call_site(self->slices.call_check)->fnval_ok;
-            expr_call_site(self->slices.call_check)->fnval_ok = 1;      /* `&handler` may name a C library function */
+            save = ct_ExprCoreNs::expr_call_site(self->slices.call_check)->fnval_ok;
+            ct_ExprCoreNs::expr_call_site(self->slices.call_check)->fnval_ok = 1;      /* `&handler` may name a C library function */
             e = self->parse_unary();
-            expr_call_site(self->slices.call_check)->fnval_ok = save;
+            ct_ExprCoreNs::expr_call_site(self->slices.call_check)->fnval_ok = save;
             if (e < 0) return -1;
             if (is_range_index(self->wire.arena, e))
                 return self->wire.sup->ps_fail( "the range index '$' is not a variable");
@@ -7194,13 +7194,13 @@ impl ExprQualArgsOps for Expr {
         /* S1a-0 C2o: the segments live in a growing row block. The old
            `seg[8][160]` cut a qualified path at eight segments; only the
            formal text bound applies now. */
-        seg = expr_type_spelling(self->slices.type_parse)->qseg;
-        if (expr_type_spelling(self->slices.type_parse)->qsegcap < 8) {
+        seg = ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qseg;
+        if (ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qsegcap < 8) {
             const char **grown = (const char **)realloc(seg, 8 * sizeof(*grown));
             if (!grown) { rc = self->wire.sup->ps_fail( "out of memory"); goto done; }
             seg = grown;
-            expr_type_spelling(self->slices.type_parse)->qseg = seg;
-            expr_type_spelling(self->slices.type_parse)->qsegcap = 8;
+            ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qseg = seg;
+            ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qsegcap = 8;
         }
         seg[0] = source::ct_InternNs::intern(first);
         if (!seg[0]) { rc = self->wire.sup->ps_fail( "out of memory"); goto done; }
@@ -7215,18 +7215,18 @@ impl ExprQualArgsOps for Expr {
                 rc = self->wire.sup->ps_fail( "expected a name after '::'");
                 goto done;
             }
-            if (nseg >= expr_type_spelling(self->slices.type_parse)->qsegcap) {
-                int ncap = expr_type_spelling(self->slices.type_parse)->qsegcap * 2;
+            if (nseg >= ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qsegcap) {
+                int ncap = ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qsegcap * 2;
                 const char **grown;
                 if (ncap > TEXT_LIMIT) ncap = TEXT_LIMIT;
                 if (nseg >= ncap) {
                     rc = self->wire.sup->ps_fail( "qualified name is too long");
                     goto done;
                 }
-                grown = (const char **)realloc(expr_type_spelling(self->slices.type_parse)->qseg, (size_t)ncap * sizeof(*grown));
+                grown = (const char **)realloc(ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qseg, (size_t)ncap * sizeof(*grown));
                 if (!grown) { rc = self->wire.sup->ps_fail( "out of memory"); goto done; }
-                expr_type_spelling(self->slices.type_parse)->qseg = grown;
-                expr_type_spelling(self->slices.type_parse)->qsegcap = ncap;
+                ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qseg = grown;
+                ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qsegcap = ncap;
                 seg = grown;
             }
             seg[nseg] = source::ct_InternNs::intern_len(self->wire.stream.text_ptr(),
@@ -7725,10 +7725,10 @@ impl ExprQualArgsOps for Expr {
         (void)self;
 
         if (self->wire.sup->ps_expect( "(") != 0) return -1;
-        base = expr_call_site(self->slices.call_check)->narg_pos;
+        base = ct_ExprCoreNs::expr_call_site(self->slices.call_check)->narg_pos;
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(")")) {
             self->wire.sup->ps_lex_next();
-            expr_call_site(self->slices.call_check)->arg_base = base;
+            ct_ExprCoreNs::expr_call_site(self->slices.call_check)->arg_base = base;
             return 0;
         }
         first = -1;
@@ -7740,12 +7740,12 @@ impl ExprQualArgsOps for Expr {
             /* the frame grows before the argument is parsed, so a nested
                call appends after this slot instead of over the earlier ones */
             if (self->slices.conv->ensure_arg_capacity(base + k + 1) != 0) return -1;
-            expr_call_site(self->slices.call_check)->narg_pos = base + k;
+            ct_ExprCoreNs::expr_call_site(self->slices.call_check)->narg_pos = base + k;
             e = self->parse_expr();
             if (e < 0) return -1;
-            if (base + k < expr_call_site(self->slices.call_check)->argcap) {
-                expr_call_site(self->slices.call_check)->arg_line[base + k] = aline;
-                expr_call_site(self->slices.call_check)->arg_col[base + k] = acol;
+            if (base + k < ct_ExprCoreNs::expr_call_site(self->slices.call_check)->argcap) {
+                ct_ExprCoreNs::expr_call_site(self->slices.call_check)->arg_line[base + k] = aline;
+                ct_ExprCoreNs::expr_call_site(self->slices.call_check)->arg_col[base + k] = acol;
             }
             k++;
             if (tail < 0) first = e;
@@ -7758,8 +7758,8 @@ impl ExprQualArgsOps for Expr {
             break;
         }
         if (self->wire.sup->ps_expect( ")") != 0) return -1;
-        expr_call_site(self->slices.call_check)->arg_base = base;
-        expr_call_site(self->slices.call_check)->narg_pos = base;   /* pop: siblings reuse the same slots */
+        ct_ExprCoreNs::expr_call_site(self->slices.call_check)->arg_base = base;
+        ct_ExprCoreNs::expr_call_site(self->slices.call_check)->narg_pos = base;   /* pop: siblings reuse the same slots */
         return first;
     }
 }
@@ -7876,10 +7876,10 @@ void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, 
     g_expr.slices.closure->postfix_seed = -1;
     g_expr.slices.closure->into_node = -1;
     /* S1a-0 C2p-5: the pool-text slots are non-NULL before the first use. */
-    expr_type_spelling(g_expr.slices.type_parse)->fnptr_name = "";
-    expr_type_spelling(g_expr.slices.type_parse)->fnptr_dims = "";
-    expr_type_spelling(g_expr.slices.type_parse)->decl_prefix = "";
-    expr_type_spelling(g_expr.slices.type_parse)->in_generic_bound = "";
+    ct_ExprCoreNs::expr_type_spelling(g_expr.slices.type_parse)->fnptr_name = "";
+    ct_ExprCoreNs::expr_type_spelling(g_expr.slices.type_parse)->fnptr_dims = "";
+    ct_ExprCoreNs::expr_type_spelling(g_expr.slices.type_parse)->decl_prefix = "";
+    ct_ExprCoreNs::expr_type_spelling(g_expr.slices.type_parse)->in_generic_bound = "";
 }
 /* ct-free: factory -- the process-wide Expr session each parse binds once */
 

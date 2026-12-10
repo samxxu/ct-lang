@@ -239,6 +239,7 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
+struct grammar_ct_ExprCoreNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprOptionalNs;
 struct Vec_int;
@@ -1109,9 +1110,9 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_callptr_args(st
             if (out)             {
                 int pline;
                 int pcol;
-                if ((ct_grammar_expr_call_site(self->e->slices.call_check)->arg_base + k) < ct_grammar_expr_call_site(self->e->slices.call_check)->argcap)                 {
-                    pline = ct_grammar_expr_call_site(self->e->slices.call_check)->arg_line[(ct_grammar_expr_call_site(self->e->slices.call_check)->arg_base + k)];
-                    pcol = ct_grammar_expr_call_site(self->e->slices.call_check)->arg_col[(ct_grammar_expr_call_site(self->e->slices.call_check)->arg_base + k)];
+                if ((ct_grammar_ct_ExprCoreNs_expr_call_site(self->e->slices.call_check)->arg_base + k) < ct_grammar_ct_ExprCoreNs_expr_call_site(self->e->slices.call_check)->argcap)                 {
+                    pline = ct_grammar_ct_ExprCoreNs_expr_call_site(self->e->slices.call_check)->arg_line[(ct_grammar_ct_ExprCoreNs_expr_call_site(self->e->slices.call_check)->arg_base + k)];
+                    pcol = ct_grammar_ct_ExprCoreNs_expr_call_site(self->e->slices.call_check)->arg_col[(ct_grammar_ct_ExprCoreNs_expr_call_site(self->e->slices.call_check)->arg_base + k)];
                 }
                 else                 {
                     pline = srcpos.line;
@@ -1932,9 +1933,9 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_mcall_args(stru
             if (out)             {
                 int pline = ct_grammar_chk_pos_line((&self->e->slices.static_type->pos));
                 int pcol = ct_grammar_chk_pos_col((&self->e->slices.static_type->pos));
-                if ((ct_grammar_expr_call_site(self->e->slices.call_check)->arg_base + k) < ct_grammar_expr_call_site(self->e->slices.call_check)->argcap)                 {
-                    pline = ct_grammar_expr_call_site(self->e->slices.call_check)->arg_line[(ct_grammar_expr_call_site(self->e->slices.call_check)->arg_base + k)];
-                    pcol = ct_grammar_expr_call_site(self->e->slices.call_check)->arg_col[(ct_grammar_expr_call_site(self->e->slices.call_check)->arg_base + k)];
+                if ((ct_grammar_ct_ExprCoreNs_expr_call_site(self->e->slices.call_check)->arg_base + k) < ct_grammar_ct_ExprCoreNs_expr_call_site(self->e->slices.call_check)->argcap)                 {
+                    pline = ct_grammar_ct_ExprCoreNs_expr_call_site(self->e->slices.call_check)->arg_line[(ct_grammar_ct_ExprCoreNs_expr_call_site(self->e->slices.call_check)->arg_base + k)];
+                    pcol = ct_grammar_ct_ExprCoreNs_expr_call_site(self->e->slices.call_check)->arg_col[(ct_grammar_ct_ExprCoreNs_expr_call_site(self->e->slices.call_check)->arg_base + k)];
                 }
                 ct_grammar_chk_pos_set((&self->e->slices.static_type->pos), ct_source_ct_PosNs_new(pline, pcol), (k + 1));
                 if (ct_ck_assignable(self, fty, out, is_zero, 6) != 0)                 {

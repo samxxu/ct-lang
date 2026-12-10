@@ -332,9 +332,9 @@ static int ck_callptr_args(struct ct_ExprTypes *self, const char *ftype, const c
             const char *out = ck_type_text(self, ai, &z);
             if (out) {
                 int pline, pcol;
-                if (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) {
-                    pline = expr_call_site(self->e->slices.call_check)->arg_line[expr_call_site(self->e->slices.call_check)->arg_base + k];
-                    pcol = expr_call_site(self->e->slices.call_check)->arg_col[expr_call_site(self->e->slices.call_check)->arg_base + k];
+                if (ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap) {
+                    pline = ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line[ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k];
+                    pcol = ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_col[ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k];
                 } else {
                     pline = srcpos.line;
                     pcol = srcpos.col;
@@ -932,9 +932,9 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
             if (out) {
                 int pline = grammar::chk_pos_line(&self->e->slices.static_type->pos);
                 int pcol = grammar::chk_pos_col(&self->e->slices.static_type->pos);
-                if (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) {
-                    pline = expr_call_site(self->e->slices.call_check)->arg_line[expr_call_site(self->e->slices.call_check)->arg_base + k];
-                    pcol = expr_call_site(self->e->slices.call_check)->arg_col[expr_call_site(self->e->slices.call_check)->arg_base + k];
+                if (ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap) {
+                    pline = ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line[ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k];
+                    pcol = ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_col[ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k];
                 }
                 grammar::chk_pos_set(&self->e->slices.static_type->pos, source::ct_PosNs::new(pline, pcol), k + 1);
                 if (ck_assignable(self, fty, out, is_zero, 6) != 0) return -1;

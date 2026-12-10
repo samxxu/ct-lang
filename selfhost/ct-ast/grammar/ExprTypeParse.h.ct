@@ -257,7 +257,7 @@ pub int functor_params( const char **plist_out){
             break;
         }
         if (self->slices.type_parse->parse_type_text(&pt) != 0) return -1;
-        if (expr_type_spelling(self->slices.type_parse)->fnptr_state || strstr(pt, "(*)"))
+        if (ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->fnptr_state || strstr(pt, "(*)"))
             return self->wire.sup->ps_fail( "nested function pointers are not supported");
         if (strcmp(pt, "void") == 0) {
             if (self->wire.stream.peek() != T_PUNCT
@@ -293,28 +293,28 @@ pub int functor_parse( char *out, int cap, int *n){
     const char *rt;
     const char *sig;
 
-    if (expr_type_spelling(self->slices.type_parse)->functor_depth > 0)
+    if (ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->functor_depth > 0)
         return self->wire.sup->ps_fail( "nested function pointers are not supported");
-    expr_type_spelling(self->slices.type_parse)->functor_depth++;
+    ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->functor_depth++;
     self->wire.sup->ps_lex_next();                       /* the `(` */
     if (self->functor_params( &plist) != 0) return -1;
     if (self->wire.sup->ps_expect( "=>") != 0) return -1;
     if (self->slices.type_parse->parse_type_text(&rt) != 0) return -1;
-    if (expr_type_spelling(self->slices.type_parse)->fnptr_state || strstr(rt, "(*)"))
+    if (ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->fnptr_state || strstr(rt, "(*)"))
         return self->wire.sup->ps_fail( "nested function pointers are not supported");
     sig = source::ct_internf("(*)(%s)", plist);
     if (!sig) return self->wire.sup->ps_fail( "out of memory");
     if (self->slices.type_parse->type_append(out, cap, n, rt) != 0) return -1;
     if (self->slices.type_parse->type_append(out, cap, n, sig) != 0) return -1;
-    expr_type_spelling(self->slices.type_parse)->fnptr_state = 0;
-    expr_type_spelling(self->slices.type_parse)->fnptr_name = "";
-    expr_type_spelling(self->slices.type_parse)->fnptr_dims = "";
-    expr_type_spelling(self->slices.type_parse)->functor_depth--;
+    ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->fnptr_state = 0;
+    ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->fnptr_name = "";
+    ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->fnptr_dims = "";
+    ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->functor_depth--;
     return 0;
 }
 
 pub int tp_atomic( char *out, int cap, int *n){
-                expr_type_spelling(self->slices.type_parse)->saw_atomic = 1;
+                ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->saw_atomic = 1;
                 self->wire.sup->ps_lex_next();
                 if (self->wire.stream.peek() == T_ID
                     && self->wire.stream.tok_is("_Atomic"))
@@ -404,7 +404,7 @@ pub int tp_type_word( char *out, int cap, int *n){
 }
 
 pub int tp_fnptr( char *out, int cap, int *n){
-        if (!expr_type_spelling(self->slices.type_parse)->type_no_ptr
+        if (!ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->type_no_ptr
             && self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("(")) {
             int save_tok, save_line, save_srcline, save_bol;
             long save_num;
@@ -486,7 +486,7 @@ pub int tp_fnptr( char *out, int cap, int *n){
                             break;
                         }
                         if (self->slices.type_parse->parse_type_text(&pt) != 0) return -1;
-                        if (expr_type_spelling(self->slices.type_parse)->fnptr_state)
+                        if (ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->fnptr_state)
                             return self->wire.sup->ps_fail( "nested function pointers are not supported");
                         if (self->wire.stream.peek() == T_ID) self->wire.sup->ps_lex_next();
                         joiner = (pn > 0) ? ", " : "";
@@ -508,9 +508,9 @@ pub int tp_fnptr( char *out, int cap, int *n){
                     if (!sig) return self->wire.sup->ps_fail( "out of memory");
                     if (self->slices.type_parse->type_append(out, cap, n, sig) != 0) return -1;
                 }
-                expr_type_spelling(self->slices.type_parse)->fnptr_name = dname;
-                expr_type_spelling(self->slices.type_parse)->fnptr_dims = fdims;
-                expr_type_spelling(self->slices.type_parse)->fnptr_state = 1;
+                ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->fnptr_name = dname;
+                ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->fnptr_dims = fdims;
+                ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->fnptr_state = 1;
             } else {
                 self->wire.stream.set_tok(save_tok);
                 self->wire.stream.set_toknum(save_num);
@@ -835,31 +835,31 @@ pub int tp_ident_bare( char *out, int cap, int *np){
     match (self->wire.sym->types()->types[ti].kind) {
         1 => {
             if (self->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
-            expr_type_spelling(self->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", rname);
-            if (!expr_type_spelling(self->slices.type_parse)->last_bare_tag) return self->wire.sup->ps_fail( "out of memory");
+            ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", rname);
+            if (!ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->last_bare_tag) return self->wire.sup->ps_fail( "out of memory");
         }
         5 => {
             if (self->slices.type_parse->type_append(out, cap, &n, "enum") != 0) return -1;
-            expr_type_spelling(self->slices.type_parse)->last_bare_tag = source::ct_internf("enum %s", rname);
-            if (!expr_type_spelling(self->slices.type_parse)->last_bare_tag) return self->wire.sup->ps_fail( "out of memory");
+            ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->last_bare_tag = source::ct_internf("enum %s", rname);
+            if (!ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->last_bare_tag) return self->wire.sup->ps_fail( "out of memory");
         }
         6 => {
             if (self->slices.type_parse->type_append(out, cap, &n, "union") != 0) return -1;
-            expr_type_spelling(self->slices.type_parse)->last_bare_tag = source::ct_internf("union %s", rname);
-            if (!expr_type_spelling(self->slices.type_parse)->last_bare_tag) return self->wire.sup->ps_fail( "out of memory");
+            ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->last_bare_tag = source::ct_internf("union %s", rname);
+            if (!ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->last_bare_tag) return self->wire.sup->ps_fail( "out of memory");
         }
         7 => {
             /* Phase 84: an ADT is emitted as `struct <tag>`; the tag is
                the same one the ADT registry records. */
             if (self->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
-            expr_type_spelling(self->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", rname);
-            if (!expr_type_spelling(self->slices.type_parse)->last_bare_tag) return self->wire.sup->ps_fail( "out of memory");
+            ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", rname);
+            if (!ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->last_bare_tag) return self->wire.sup->ps_fail( "out of memory");
         }
         3 => {
         struct AliasTable *w11_aliases_20 = self->wire.sym->aliases()->table;
         
             int sti = w11_aliases_20->find_trait(rname);
-            expr_type_spelling(self->slices.type_parse)->saw_trait = 1;
+            ct_ExprCoreNs::expr_type_spelling(self->slices.type_parse)->saw_trait = 1;
             if (sti >= 0 && self->wire.sym->adt()->traits[sti].is_static)
                 return self->wire.sup->ps_fail( "a static trait has no interface value");
             if (sti >= 0 && self->wire.sym->adt()->traits[sti].ntparams > 0) {
@@ -1064,22 +1064,22 @@ impl ExprTypeParse for ct_ExprTypeParse {
 
         n = 0;
         out[0] = 0;
-        if (expr_type_spelling(self->e->slices.type_parse)->decl_prefix[0]) {
-            int pn = snprintf(out, (size_t)cap, "%s", expr_type_spelling(self->e->slices.type_parse)->decl_prefix);
+        if (ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->decl_prefix[0]) {
+            int pn = snprintf(out, (size_t)cap, "%s", ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->decl_prefix);
             if (pn < 0 || pn >= cap) return self->e->wire.sup->ps_fail( "type is too long");
             n = pn;
-            expr_type_spelling(self->e->slices.type_parse)->decl_prefix = "";
+            ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->decl_prefix = "";
         }
-        expr_type_spelling(self->e->slices.type_parse)->fnptr_state = 0;
-        expr_type_spelling(self->e->slices.type_parse)->saw_trait = 0;
-        expr_type_spelling(self->e->slices.type_parse)->fnptr_name = "";
-        expr_type_spelling(self->e->slices.type_parse)->fnptr_dims = "";
-        expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = "";
+        ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->fnptr_state = 0;
+        ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->saw_trait = 0;
+        ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->fnptr_name = "";
+        ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->fnptr_dims = "";
+        ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = "";
         /* D-029: a broken functor spelling carries the arrow on the
            declaration line; name the shape at the `(` instead of the generic
            "expected a type". Checked before the `(*)` lookahead restores the
            token. */
-        if (!expr_type_spelling(self->e->slices.type_parse)->type_no_ptr
+        if (!ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->type_no_ptr
             && self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("(")
             && !self->e->functor_ahead() && self->e->functor_arrow_on_line())
             return self->e->wire.sup->ps_fail( "a functor type needs a '(A, B) => R' shape");
@@ -1087,7 +1087,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
            spelling. It is a complete type, so the declarator name, array
            dimensions and initializer are read by the existing callers exactly
            as for `R (*)(A, B)`. */
-        if (!expr_type_spelling(self->e->slices.type_parse)->type_no_ptr
+        if (!ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->type_no_ptr
             && self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("(")
             && self->e->functor_ahead()) {
             int fn = 0;
@@ -1130,7 +1130,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
                 if (tr == 0) break;
                 continue;
             }
-            if (!expr_type_spelling(self->e->slices.type_parse)->type_no_ptr && self->e->wire.stream.peek() == T_PUNCT
+            if (!ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->type_no_ptr && self->e->wire.stream.peek() == T_PUNCT
                 && self->e->wire.stream.tok_is("*")) {
                 if (self->e->slices.type_parse->type_append(out, cap, &n, "*") != 0) return -1;
                 self->e->wire.sup->ps_lex_next();
@@ -1148,7 +1148,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
             /* D-029: a malformed functor spelling (`(int, int => int`) still
                writes the arrow on the declaration; name the shape instead of
                the generic "expected a type". */
-            if (!expr_type_spelling(self->e->slices.type_parse)->type_no_ptr
+            if (!ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->type_no_ptr
                 && self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("(")
                 && self->e->functor_arrow_on_line())
                 return self->e->wire.sup->ps_fail( "a functor type needs a '(A, B) => R' shape");
@@ -1234,17 +1234,17 @@ impl ExprTypeParse for ct_ExprTypeParse {
                 pline = self->e->wire.stream.line();
                 pcol = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
             }
-            expr_type_spelling(self->e->slices.type_parse)->inst_canon = "";
-            expr_type_spelling(self->e->slices.type_parse)->type_depth++;
-            if (expr_type_spelling(self->e->slices.type_parse)->type_depth > 4) {
-                expr_type_spelling(self->e->slices.type_parse)->type_depth--;
+            ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->inst_canon = "";
+            ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->type_depth++;
+            if (ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->type_depth > 4) {
+                ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->type_depth--;
                 return self->e->wire.sup->ps_fail( "generic type arguments nest deeper than 4");
             }
             if (self->e->slices.type_parse->parse_type_text(&abuf) != 0) {
-                expr_type_spelling(self->e->slices.type_parse)->type_depth--;
+                ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->type_depth--;
                 return -1;
             }
-            expr_type_spelling(self->e->slices.type_parse)->type_depth--;
+            ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->type_depth--;
             /* P-7.2 (P-4.1): a slice is a non-owning view and may not be a
                generic type argument (`Vec<int[]>`); the container stores
                elements by value and would outlive the view. Recognise the
@@ -1273,7 +1273,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
                type argument instantiates. */
             if (symbols::ct_TypeInstNs::row_set(ctype, nargs, abuf) != 0)
                 return self->e->wire.sup->ps_fail( "out of memory");
-            if (expr_type_spelling(self->e->slices.type_parse)->inst_canon && expr_type_spelling(self->e->slices.type_parse)->inst_canon[0]) {
+            if (ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->inst_canon && ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->inst_canon[0]) {
                 /* S20b: the argument is itself an instance (`Vec<int>` inside
                    `Map<char *, Vec<int>>`). Its identity is the C spelling the
                    nested instance was just given (`struct Vec_int`), so the
@@ -1329,8 +1329,8 @@ impl ExprTypeParse for ct_ExprTypeParse {
             if (sym) {
                 const char *raw = inst_spell(tname, nargs, carg);
                 if (!raw) return self->e->wire.sup->ps_fail( "out of memory");
-                expr_type_spelling(self->e->slices.type_parse)->inst_canon = raw;
-                expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = raw;
+                ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->inst_canon = raw;
+                ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = raw;
                 if (self->e->slices.type_parse->type_append(out, cap, &n, raw) != 0) return -1;
                 return 0;
             }
@@ -1369,11 +1369,11 @@ impl ExprTypeParse for ct_ExprTypeParse {
         if (self->e->slices.instantiate->inst_make(tname, nargs, carg, ctype,
                             &enc, 0, source::ct_PosNs::new(pline, pcol)) != 0)
             return -1;
-        expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", enc);
-        if (!expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return self->e->wire.sup->ps_fail( "out of memory");
+        ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", enc);
+        if (!ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return self->e->wire.sup->ps_fail( "out of memory");
         canon = inst_spell(tname, nargs, carg);
         if (!canon) return self->e->wire.sup->ps_fail( "out of memory");
-        expr_type_spelling(self->e->slices.type_parse)->inst_canon = canon;
+        ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->inst_canon = canon;
         if (self->e->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
         if (self->e->slices.type_parse->type_append(out, cap, &n, enc) != 0) return -1;
         return 0;
