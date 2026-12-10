@@ -21,15 +21,15 @@ static int one(void)
     const char *sl;
     int bad = 0;
 
-    if (source::line_index_build(&ia, a, 6) != 0) return 1;
-    if (source::line_index_build(&ib, b, 5) != 0) return 1;
+    if (source::ct_LineIndexNs::build(&ia, a, 6) != 0) return 1;
+    if (source::ct_LineIndexNs::build(&ib, b, 5) != 0) return 1;
     if (ia.count != 2 || ib.count != 3) bad++;
-    source::line_index_pos(&ia, 0, &p);
-    source::line_index_pos(&ia, 5, &q);
+    source::ct_LineIndexNs::pos(&ia, 0, &p);
+    source::ct_LineIndexNs::pos(&ia, 5, &q);
     if (!source::ct_PosNs::eq(p, source::ct_PosNs::new(1, 1))) bad++;
     if (!source::ct_PosNs::eq(q, source::ct_PosNs::new(2, 3))) bad++;
-    if (source::line_index_offset(&ia, 2, 1) != 3) bad++;
-    source::line_index_pos(&ib, 4, &q);
+    if (source::ct_LineIndexNs::offset(&ia, 2, 1) != 3) bad++;
+    source::ct_LineIndexNs::pos(&ib, 4, &q);
     if (!source::ct_PosNs::eq(q, source::ct_PosNs::new(3, 1))) bad++;
 
     fa = source::source_file_new("a.ct", a, 6);
@@ -52,8 +52,8 @@ static int one(void)
 
     source::source_file_free(fa);
     source::source_file_free(fb);
-    source::line_index_free(&ia);
-    source::line_index_free(&ib);
+    source::ct_LineIndexNs::dispose(&ia);
+    source::ct_LineIndexNs::dispose(&ib);
     return bad;
 }
 
@@ -69,12 +69,12 @@ static int two(void)
     struct Pos p;
     int bad = 0;
 
-    if (source::line_index_build(&ic, c, 5) != 0) return 1;
-    source::line_index_pos(&ic, 0, &p);
+    if (source::ct_LineIndexNs::build(&ic, c, 5) != 0) return 1;
+    source::ct_LineIndexNs::pos(&ic, 0, &p);
     if (!source::ct_PosNs::eq(p, source::ct_PosNs::new(1, 1))) bad++;
-    source::line_index_pos(&ic, 5, &p);
+    source::ct_LineIndexNs::pos(&ic, 5, &p);
     if (!source::ct_PosNs::eq(p, source::ct_PosNs::new(2, 3))) bad++;
-    if (source::line_index_offset(&ic, 2, 3) != 5) bad++;
+    if (source::ct_LineIndexNs::offset(&ic, 2, 3) != 5) bad++;
     fc = source::source_file_new("c.ct", c, 5);
     if (!fc) return 1;
     source::source_file_pos(fc, 5, &p);
@@ -84,10 +84,10 @@ static int two(void)
             source::ct_SpanNs::new(source::ct_PosNs::new(1, 1),
                                     source::ct_PosNs::new(2, 3)))) bad++;
     /* An offset past the end clamps to the same one-past position. */
-    source::line_index_pos(&ic, 99, &p);
+    source::ct_LineIndexNs::pos(&ic, 99, &p);
     if (!source::ct_PosNs::eq(p, source::ct_PosNs::new(2, 3))) bad++;
     source::source_file_free(fc);
-    source::line_index_free(&ic);
+    source::ct_LineIndexNs::dispose(&ic);
     return bad;
 }
 

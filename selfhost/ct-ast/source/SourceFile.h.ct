@@ -30,7 +30,7 @@ pub struct SourceFile *source_file_new(const char *path, const char *text, int l
     f->path = path;
     f->text = text;
     f->len = len;
-    if (source::line_index_build(&f->lines, text, len) != 0) {
+    if (source::ct_LineIndexNs::build(&f->lines, text, len) != 0) {
         free(f);
         return 0;
     }
@@ -40,7 +40,7 @@ pub struct SourceFile *source_file_new(const char *path, const char *text, int l
 pub void source_file_free(struct SourceFile *f)
 {
     if (!f) return;
-    source::line_index_free(&f->lines);
+    source::ct_LineIndexNs::dispose(&f->lines);
     free(f);
 }
 
@@ -51,13 +51,13 @@ pub void source_file_pos(struct SourceFile *f, int offset, struct Pos *out)
         *out = source::ct_PosNs::new(1, 1);
         return;
     }
-    source::line_index_pos(&f->lines, offset, out);
+    source::ct_LineIndexNs::pos(&f->lines, offset, out);
 }
 
 pub int source_file_offset(struct SourceFile *f, int ln, int cl)
 {
     if (!f) return 0;
-    return source::line_index_offset(&f->lines, ln, cl);
+    return source::ct_LineIndexNs::offset(&f->lines, ln, cl);
 }
 
 /* A half-open source span over [start,end). `end` is an offset, not a byte
