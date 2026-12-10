@@ -5,6 +5,7 @@
 | 模块 | `lib/core` |
 | 严重度 | P2 |
 | 状态 | **open** |
+| 窗口 | **F6：12-18～12-24（P2）** |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 来源 | [Antigravity 源码审计](../../docs/reviews/2026-12-11-antigravity-source-audit-evaluation.md) A-5 |
 

@@ -5,6 +5,7 @@
 | 模块 | semantics / emit / ownership |
 | 严重度 | P1 |
 | 状态 | **open** |
+| 窗口 | **F1：12-11～12-13；目标 v1.7.1** |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 来源 | [Claude/Antigravity 源码审计](../reviews/2026-12-11-antigravity-source-audit-evaluation.md) |
 

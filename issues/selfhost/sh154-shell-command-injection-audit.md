@@ -5,6 +5,7 @@
 | 模块 | selfhost / build / pkg |
 | 严重度 | P1（安全审计） |
 | 状态 | **open** |
+| 窗口 | **F4：12-15～12-17 审计** |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 来源 | [Antigravity 源码审计](../../docs/reviews/2026-12-11-antigravity-source-audit-evaluation.md) A-4 |
 
