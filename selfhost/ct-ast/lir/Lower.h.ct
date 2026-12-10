@@ -292,6 +292,12 @@ import lir::LirExpect;
 
 namespace lir;
 
+pub struct ct_LwHostNs1 {
+}
+pub struct ct_LwHostNs2 {
+}
+
+
 /* REF-3c O7.3: the vptr prototype. A heap session cannot have its
 trait vtable pointers initialised by a static initialiser, so `lw_session_new`
 copies this zeroed prototype (compiler-emitted vptr fields) into the fresh
@@ -347,10 +353,105 @@ static struct LowerConfig g_lir_config;
 /* S8 glue predicates (definitions near the owning-local model below; the
    expression lowerer earlier in this unit needs the declarations). */
 
+#define LW_NAME_MAX 256
+
+struct LowerSession;
+
+impl ct_LwHostNs1 {
+/* S8: the self-hosting build prints from LIR by default. An explicit `--ir=`
+   flag or `CT_LIR` env still wins, so `--ir=off` is the oracle. Compile mode
+   keeps the AST default until its remaining shapes are closed (the S8 diff
+   list); the switch is entered once, at the top of a build. */
+    pub static void ct_lir_default_build(void)
+{
+    const char *e;
+
+    if (g_lir_config.forced) return;
+    e = getenv("CT_LIR");
+    if (e && e[0]) return;
+    g_lir_config.mode = 1;
+    g_lir_config.defaulted = 1;
+    lmod_get()->enabled = 1;
+}
+}
+
+impl ct_LwHostNs1 {
+/* S8: the single-file compile path is LIR by default too, with the same
+   opt-out (`--ir=off` / `CT_LIR=0`). The caller only enters this when the
+   run has no map/model/abi/line special mode and no freestanding allocator
+   mapping, because those are still emitter-owned. A verifier finding on this
+   defaulted path falls back to the AST oracle (see the return code 2 below),
+   so a program the AST path accepts never changes meaning. */
+    pub static void ct_lir_default_compile(void)
+{
+    const char *e;
+
+    if (g_lir_config.forced) return;
+    e = getenv("CT_LIR");
+    if (e && e[0]) return;
+    g_lir_config.mode = 1;
+    g_lir_config.defaulted = 1;
+    lmod_get()->enabled = 1;
+}
+}
+
+impl ct_LwHostNs1 {
+/* `--runtime-checks` and the stable-receiver refusal live in the emitter's
+   method-call writer; a LIR-printed body would bypass both, so that run keeps
+   every body on the AST path. */
+    pub static void ct_lir_disable_bodies(void)
+{
+    g_lir_config.global_no_bodies = 1;
+}
+}
+
+impl ct_LwHostNs1 {
+    pub static int ct_lir_forced(void)
+{
+    return g_lir_config.forced;
+}
+}
+
+impl ct_LwHostNs1 {
+    pub static void ct_lir_free(void)
+{
+    struct LModule *l = lmod_get();
+    struct LowerSession *w = (struct LowerSession *)l->lower;
+
+    if (w) w->lw_session_free();
+    l->lower = 0;
+}
+}
+
+impl ct_LwHostNs1 {
+    pub static int ct_lir_mode(void)
+{
+    return g_lir_config.mode;
+}
+}
+
+impl ct_LwHostNs1 {
+/* The defaulted path may silently fall back; an explicit flag or the strict
+   env keeps the verifier fatal (test/ir's negatives). */
+    pub static int ct_lir_quiet_fallback(void)
+{
+    return g_lir_config.defaulted && !g_lir_config.forced
+           && !getenv("CT_LIR_STRICT");
+}
+}
+
+impl ct_LwHostNs1 {
+    pub static int ct_lir_ready(void)
+{
+    return lmod_get()->ready;
+}
+}
+
+impl ct_LwHostNs1 {
 /* After a unit is emitted: how many bodies the seam actually took. A body
    whose `temp_start` did not match the emitter's counter stayed on the AST
    path even though it lowered, so a "ready" unit still needs this count. */
-pub void ct_lir_report_printed(void)
+    pub static void ct_lir_report_printed(void)
 {
     struct LModule *l = lmod_get();
     const char *e;
@@ -360,11 +461,11 @@ pub void ct_lir_report_printed(void)
     fprintf(stderr, "lir: bodies printed=%d skipped=%d\n", l->stat_printed,
             l->stat_fallback);
 }
+}
 
+impl ct_LwHostNs1 {
 /* ------------------------------------------------------------------------- */
-/* switch                                                                     */
-/* ------------------------------------------------------------------------- */
-pub void ct_lir_set_switch(int mode)
+    pub static void ct_lir_set_switch(int mode)
 {
     if (mode < 0) mode = 0;
     if (mode > 2) mode = 2;
@@ -372,8 +473,64 @@ pub void ct_lir_set_switch(int mode)
     g_lir_config.forced = 1;
     lmod_get()->enabled = mode != 0;
 }
+}
 
-static int lw_env_switch(void)
+/* ct-free: callback -- installed as a LowerHooks function pointer */
+static int lw_cb_block_stmt(struct LowerSession *w, int tsid, int kind,
+                            int parent)
+{
+    return w->lw_block_stmt( tsid, kind, parent);
+}
+
+/* SH-126 B4: the session's recursion seam. The units below the statement
+   walker (`CleanupPlanner`, `LowerExpr`) reach the two real recursion edges
+   through these hooks instead of an import cycle; the host is the only place
+   that can name both sides. A bare function name in the same unit is the one
+   form Ct accepts as a function value, so the wrappers exist. */
+/* ct-free: callback -- installed as a LowerHooks function pointer */
+static int lw_cb_expr(struct LowerSession *w, int teid)
+{
+    return w->lw_expr( teid);
+}
+
+/* ct-free: callback -- installed as a LowerHooks function pointer */
+static int lw_cb_match_arm(struct LowerSession *w, int arm_tsid, int match_temp,
+                           int is_expr, int parent, int ext, int set_matched)
+{
+    return w->lw_match_arm_block( arm_tsid, match_temp, is_expr, parent, ext,
+                              set_matched);
+}
+
+impl LowerSession {
+/* Copy the TIR scope / cleanup tables so the verifier recomputes exits from
+   LIR alone. Compile mode starts empty, so ids line up. */
+    pub int lw_copy_scopes()
+{
+    int i, k;
+
+    for (i = 0; i < tir::tmod_body(self->cursor.m)->nscopes; i++) {
+        struct ct_tscope *s = &tir::tmod_body(self->cursor.m)->scopes[i];
+        int ls = lmod_new_scope(self->cursor.l, s->parent, s->kind);
+        if (ls <= 0) return -1;
+        if (getenv("CT_LIR_DEBUG"))
+            fprintf(stderr, "lir: scope %d kind=%d parent=%d ncleanups=%d\n",
+                    s->id, s->kind, s->parent, s->ncleanups);
+        for (k = 0; k < s->ncleanups; k++) {
+            int cid = s->cleanups[k];
+            struct ct_tcleanup *c;
+            if (cid <= 0 || cid > tir::tmod_body(self->cursor.m)->ncleanups) return -1;
+            c = &tir::tmod_body(self->cursor.m)->cleanups[cid - 1];
+            if (lmod_scope_add_cleanup(self->cursor.l, ls, c->kind, c->body, c->on_error,
+                                       c->span.file, source::pos_new(c->span.line, c->span.col)) <= 0)
+                return -1;
+        }
+    }
+    return 0;
+}
+}
+
+impl ct_LwHostNs1 {
+    pub static int lw_env_switch(void)
 {
     const char *e;
 
@@ -383,247 +540,276 @@ static int lw_env_switch(void)
     if (strcmp(e, "shadow") == 0) return 2;
     return 1;
 }
-
-/* S8: the self-hosting build prints from LIR by default. An explicit `--ir=`
-   flag or `CT_LIR` env still wins, so `--ir=off` is the oracle. Compile mode
-   keeps the AST default until its remaining shapes are closed (the S8 diff
-   list); the switch is entered once, at the top of a build. */
-pub void ct_lir_default_build(void)
-{
-    const char *e;
-
-    if (g_lir_config.forced) return;
-    e = getenv("CT_LIR");
-    if (e && e[0]) return;
-    g_lir_config.mode = 1;
-    g_lir_config.defaulted = 1;
-    lmod_get()->enabled = 1;
 }
 
-/* S8: the single-file compile path is LIR by default too, with the same
-   opt-out (`--ir=off` / `CT_LIR=0`). The caller only enters this when the
-   run has no map/model/abi/line special mode and no freestanding allocator
-   mapping, because those are still emitter-owned. A verifier finding on this
-   defaulted path falls back to the AST oracle (see the return code 2 below),
-   so a program the AST path accepts never changes meaning. */
-pub void ct_lir_default_compile(void)
-{
-    const char *e;
-
-    if (g_lir_config.forced) return;
-    e = getenv("CT_LIR");
-    if (e && e[0]) return;
-    g_lir_config.mode = 1;
-    g_lir_config.defaulted = 1;
-    lmod_get()->enabled = 1;
-}
-
-/* The defaulted path may silently fall back; an explicit flag or the strict
-   env keeps the verifier fatal (test/ir's negatives). */
-pub int ct_lir_quiet_fallback(void)
-{
-    return g_lir_config.defaulted && !g_lir_config.forced
-           && !getenv("CT_LIR_STRICT");
-}
-
-/* `--runtime-checks` and the stable-receiver refusal live in the emitter's
-   method-call writer; a LIR-printed body would bypass both, so that run keeps
-   every body on the AST path. */
-pub void ct_lir_disable_bodies(void)
-{
-    g_lir_config.global_no_bodies = 1;
-}
-
-pub int ct_lir_forced(void)
-{
-    return g_lir_config.forced;
-}
-
-pub int ct_lir_mode(void)
-{
-    return g_lir_config.mode;
-}
-
-pub int ct_lir_on(void)
+impl ct_LwHostNs1 {
+    pub static int ct_lir_on(void)
 {
     struct LModule *l = lmod_get();
 
-    if (!g_lir_config.forced && !g_lir_config.defaulted) g_lir_config.mode = lw_env_switch();
+    if (!g_lir_config.forced && !g_lir_config.defaulted) g_lir_config.mode = ct_LwHostNs1::lw_env_switch();
     l->enabled = g_lir_config.mode != 0;
     return l->enabled;
 }
+}
 
-pub int ct_lir_emit_on(void)
+impl ct_LwHostNs2 {
+    pub static int ct_lir_emit_on(void)
 {
-    if (!ct_lir_on()) return 0;
+    if (!ct_LwHostNs1::ct_lir_on()) return 0;
     return g_lir_config.mode != 2;
 }
-
-pub int ct_lir_ready(void)
-{
-    return lmod_get()->ready;
 }
 
-/* ------------------------------------------------------------------------- */
-/* Small helpers                                                             */
-/* ------------------------------------------------------------------------- */
+impl LowerSession {
+    pub int lw_lower_func(int decl)
+{
+    struct ct_tdecl *d = &tir::tmod_pools(self->cursor.m)->decls[decl - 1];
+    int f, start_blocks, i, root;
+    const char *rs;
 
+    if (d->body <= 0) return 0;            /* prototype only; the shell prints it */
+    if (self->lw_decl_is_template( d)) return 0;  /* no C body of its own */
+    self->cursor.l->stat_funcs++;
+    rs = tir::tmod_cspell(self->cursor.m, d->type);
+    if (!rs) rs = "void";
+    /* LANG-43: a by-value `Option` / `Result` return now materialises and
+       retains its payload copy on the AST path. The LIR printer does not model
+       that edge yet, so the function stays on the AST body: `--ir=on` and
+       `--ir=off` keep emitting the same C. */
+    if (!strchr(rs, '*')
+        && (strstr(rs, "Option_") || strstr(rs, "Result_"))) {
+        self->lw_abort( "Loptret");
+        return 0;
+    }
+    f = lmod_new_func(self->cursor.l, d->name, self->lw_type_text( rs), decl);
+    if (f <= 0) { self->flags.hard = 1; return 0; }
+    self->cursor.l->funcs[f - 1].is_static = d->is_static;
+    if (d->cname && d->cname[0])
+        self->cursor.l->funcs[f - 1].cname = source::ct_intern(d->cname);
+    self->cursor.l->funcs[f - 1].seam = (d->is_method && d->cname && d->cname[0])
+                                  ? self->cursor.l->funcs[f - 1].cname
+                                  : source::ct_intern(d->name);
+    self->cursor.func = f;
+    self->flags.func_scope = d->scope;
+    self->flags.func_has_self = 0;
+    self->lw_rows_clear();
+    self->cursor.ret_type = self->cursor.l->funcs[f - 1].ret;
+    if ((strstr(rs, "_iface") != 0)
+        || (ct_LwTypesNs1::lw_spelling_by_value(rs) && self->lw_own_kind( rs) != 0)) {
+        /* D-013: a by-value owning result is materialised into _ct_sretN and
+           the live handles are released first; an interface of a local value
+           is boxed by the AST writer. */
+        if (getenv("CT_LIR_DEBUG"))
+            fprintf(stderr, "lir: return type '%s' needs owning glue\n", rs);
+        self->flags.aborted = 1;
+    }
+    /* Temps are function-local in the product, so number them from zero and
+       let the seam shift the whole body by the emitter's counter at entry.
+       A module-wide counter would encode the *lowering* order, which is not
+       the emission order (impl methods are written before plain functions). */
+    self->cursor.l->tmp_next = 0;
+    self->cursor.l->funcs[f - 1].temp_start = self->cursor.l->tmp_next;
+    {
+        int start_temps = self->cursor.l->ntemps;
+        self->walk.tmp_start_temps = start_temps;
+    }
+    self->flags.aborted = 0;
+    self->flags.drop_seen = 0;
+    self->walk.expr_depth = 0;
+    self->walk.hoist_depth = 0;
+    self->loops.nloops = 0;
+    start_blocks = self->cursor.l->nblocks;
+    /* parameters, in source order, from the function scope's variable rows */
+    if (d->scope > 0 && d->scope <= tir::tmod_body(self->cursor.m)->nscopes) {
+        struct ct_tscope *sc = &tir::tmod_body(self->cursor.m)->scopes[d->scope - 1];
+        for (i = 0; i < sc->nvars; i++) {
+            struct ct_tvar *v;
+            int vi = sc->vars[i];
+            if (vi <= 0 || vi > tir::tmod_body(self->cursor.m)->nvars) continue;
+            v = &tir::tmod_body(self->cursor.m)->vars[vi - 1];
+            if (!v->is_param) continue;
+            if (tir::tmod_has_free_param(self->cursor.m, v->type)) {
+                self->flags.aborted = 1;
+                break;
+            }
+            {
+                const char *psp = tir::tmod_cspell(self->cursor.m, v->type);
+                int pk;
+                if (v->is_ref && ct_LwTypesNs1::lw_spelling_by_value(psp)
+                    && self->lw_own_kind( psp) != 0) {
+                    /* a `ref` / `out` owning handle target is the caller's
+                       storage; the emitter's param_own rebind contract is not
+                       part of this slice */
+                    self->flags.aborted = 1;
+                    break;
+                }
+                pk = (!v->is_ref && ct_LwTypesNs1::lw_spelling_by_value(psp))
+                         ? self->lw_own_kind( psp) : 0;
+                if (pk) {
+                    /* D-013 §3: a by-value owning parameter is retained at
+                       entry (the caller keeps its own reference) and the
+                       callee releases it on every exit. Registered before the
+                       body so exits see it; the root block is created first. */
+                    if (self->lw_param_add( v->name, self->lw_own_prefix( psp, pk),
+                                     pk) == 0) {
+                        self->flags.hard = 1;
+                        return 0;
+                    }
+                }
+            }
+            if (lmod_func_add_param(self->cursor.l, f, v->name, self->lw_type( v->type), 0) != 0) {
+                self->flags.hard = 1;
+                return 0;
+            }
+            if (d->is_method && v->name && strcmp(v->name, "self") == 0)
+                self->flags.func_has_self = 1;
+        }
+    }
+    if (!self->flags.aborted) {
+        int rloop = 0;
+        root = self->lw_block_new( d->body, LB_ROOT, 0, &rloop);
+        if (root <= 0) { self->flags.hard = 1; return 0; }
+        self->cursor.root = root;
+        self->cursor.l->funcs[f - 1].root = root;
+        /* the parameter retains come before every body statement */
+        for (i = 0; i < self->lw_param_count(); i++) {
+            int rsid = lmod_new_stmt(self->cursor.l, LS_RETAINPARAM,
+                                     self->cursor.l->blocks[root - 1].span.file,
+                                     source::pos_new(self->cursor.l->blocks[root - 1].span.line, self->cursor.l->blocks[root - 1].span.col));
+            if (rsid <= 0) { self->flags.hard = 1; return 0; }
+            if (self->lw_sb_add2( self->lw_param_at( i)->name, root,
+                           self->lw_param_at( i)->kind,
+                           self->lw_param_at( i)->prefix, 1,
+                           d->is_method ? 1 : 0) != 0) {
+                self->flags.hard = 1;
+                return 0;
+            }
+            self->lw_own_set_param( self->lw_own_count() - 1);
+            self->cursor.l->stmts[rsid - 1].name =
+                self->lw_own_at( self->lw_own_count() - 1)->name;
+            self->cursor.l->stmts[rsid - 1].retain_pfx = self->lw_param_at( i)->prefix;
+            /* An impl method's prologue is printed by the emitter, which
+               writes its own `sb_retain_params`; only a plain function body
+               owes the entry retains. The scope tracking is the same. */
+            if (!d->is_method
+                && lmod_block_add_stmt(self->cursor.l, root, rsid) != 0) {
+                self->flags.hard = 1;
+                return 0;
+            }
+        }
+        if (self->lw_block_finish( d->body, root, LB_ROOT) <= 0) {
+            self->flags.hard = 1;
+            return 0;
+        }
+    }
+    for (i = start_blocks; i < self->cursor.l->nblocks; i++)
+        if (lmod_func_add_block(self->cursor.l, f, i + 1) != 0) { self->flags.hard = 1; return 0; }
+    self->cursor.l->funcs[f - 1].temp_end = self->cursor.l->tmp_next;
+    if (self->flags.aborted || self->flags.hard || self->flags.drop_seen || self->flags.no_bodies) {
+        if (getenv("CT_LIR_DEBUG"))
+            fprintf(stderr, "lir: function '%s' not lowered\n", d->name ? d->name : "");
+        self->cursor.l->funcs[f - 1].ok = 0;
+        self->cursor.l->ready = 0;
+        /* The body stays on the AST path, so its `_ct_*N` allocations never
+           happen in the product: give the numbers back or every later body
+           starts at a counter the emitter never reached. */
+        self->cursor.l->tmp_next = self->cursor.l->funcs[f - 1].temp_start;
+        self->cursor.l->ntemps = self->walk.tmp_start_temps;
+        self->cursor.l->funcs[f - 1].temp_end = self->cursor.l->tmp_next;
+        if (self->flags.hard) return -1;
+    } else {
+        self->cursor.l->funcs[f - 1].ok = 1;
+        self->cursor.l->stat_funcs_ok++;
+        if (getenv("CT_LIR_DEBUG"))
+            fprintf(stderr, "lir: lowered '%s' seam='%s'\n",
+                    d->name ? d->name : "",
+                    self->cursor.l->funcs[f - 1].seam ? self->cursor.l->funcs[f - 1].seam : "");
+        if (lmod_add_decl(self->cursor.l, f) != 0) { self->flags.hard = 1; return -1; }
+    }
+    return 0;
+}
+}
 
+impl LowerSession {
+/* Lower every declaration of one unit's slice. `start` is the decl count
+   before the TIR builder ran, so only this unit's rows are visited. */
+    pub int lw_lower_slice(int unit, int start)
+{
+    struct TModule *m = self->cursor.m;
+    int i;
 
+    for (i = start; i < tir::tmod_pools(m)->ndecls; i++) {
+        struct ct_tdecl *d = &tir::tmod_pools(m)->decls[i];
+        if (d->unit != unit) continue;
+        if (d->kind != TD_FUNC) {
+            if (getenv("CT_LIR_DEBUG"))
+                fprintf(stderr, "lir: top-level decl kind=%d name=%s\n",
+                        d->kind, d->name ? d->name : "");
+            continue;   /* the program shell prints every declaration */
+        }
+        if (getenv("CT_LIR_DEBUG"))
+            fprintf(stderr, "lir: func decl '%s' body=%d template=%d unit=%d/%d\n",
+                    d->name ? d->name : "", d->body, d->is_template, d->unit, unit);
+        if (self->lw_lower_func( d->id) != 0) {
+            fprintf(stderr, "lir: a LIR pool refused a row\n");
+            return 1;
+        }
+    }
+    if (self->flags.hard) {
+        fprintf(stderr, "lir: a LIR pool refused a row\n");
+        return 1;
+    }
+    self->cursor.l->ready = (self->cursor.l->stat_funcs == 0
+                   || self->cursor.l->stat_funcs_ok == self->cursor.l->stat_funcs);
+    return 0;
+}
+}
 
-/* A local of a struct that adopts a trait carries a vptr the emitter fills
-   with generated initialiser code (a per-element loop or a designator list),
-   which is not a TStmt/TSExpr and therefore not a row the lowerer can carry
-   yet. The whole function falls back rather than lose that code. */
-/* The generated vptr designators a struct initialiser carries. The emitter
-   appends them after the source initialiser; the shapes are
-   `.__<trait>_vptr = &<Struct>_<Trait>_vtable` for each adoption and the same
-   path recursively for every field of struct type. */
+impl ct_LwHostNs2 {
+/* The lowering session is owned by the LModule it lowered: the body seam
+   later reads it back from the same module, and two sessions (two builds in
+   one process) own disjoint row tables instead of a file-scope object. */
+    pub static struct LowerSession * lw_session_take(struct LModule *l, void *symp)
+{
+    struct Symbols *sym = (struct Symbols *)symp;
+    struct LowerSession *w = (struct LowerSession *)l->lower;
 
+    if (w) {
+        w->sym = sym;
+        return w;
+    }
+    w = ct_LwSessionFactory::lw_session_new();
+    if (!w) return 0;
+    w->sym = sym;
+    w->hooks.cb_expr = lw_cb_expr;
+    w->hooks.cb_block_stmt = lw_cb_block_stmt;
+    w->hooks.cb_match_arm = lw_cb_match_arm;
+    l->lower = (void *)w;
+    return w;
+}
+}
 
-/* The generated vptr designators a struct initialiser carries: the shapes are
-   `.__<trait>_vptr = &<Type>_<Trait>_vtable` for each use and the same path
-   recursively for every value field of struct type. `prefix` is the member
-   path without its leading dot (`""`, `inner.`, `inner.sub.`). */
-
-/* The same vptr set written as statements (`<recv>.__x_vptr = &...;`), one
-   per line, for an array's per-element initialiser loop or for a heap object
-   the declaration could not initialise. */
-
-
-
-
-/* Does the function carry any defer / errdefer / owned cleanup entry? The
-   `?` failure edge must run that chain; until the edge is modelled, such a
-   function stays on the AST path. */
-
-
-
-
-/* A generic template has no C body of its own (the emitter skips it too):
-   its monomorphised instances are generated C the lowerer does not model.
-   Skipping it must not mark the unit as uncovered -- nothing is emitted. */
-
-
-/* ------------------------------------------------------------------------- */
-/* Expressions                                                               */
-/* ------------------------------------------------------------------------- */
-
-/* A trait / inherent method's `ref` / `out` parameter. The direct-call path
-   reads the TDecl's parameter rows; a virtual dispatch has no TDecl, so the
-   trait's MethodSig answers instead (same annotations the emitter uses). */
-
-
-/* A `ref` / `out` binding is a pointer in the emitted C: every read and write
-   goes through `(*name)`. Names are matched from the tail so an inner shadow
-   wins; only parameters are supported in this stage. */
-/* The fallback for a name the typed row did not resolve: a row outside the
-   function being lowered cannot be the referent, and a same-spelled local in
-   another function must not turn this read into a dereference. */
-
-/* --- statement-head hoists (the emitter's hoist_scan/emit_hoists) --------
-   Three shapes need a name before the statement that uses it:
-   - a `?.` whose receiver is not a variable: `_ct_optN` is declared at the
-     statement head, the conditional still assigns it;
-   - a method call whose receiver chain is rooted at a call: each level gets
-     `_ct_tmpN`, innermost first, with the call as its initialiser;
-   - an `into` receiver: `_ct_recvN` plus its spliced block. */
-/* The expression map lives for the whole function: a TExpr id names one AST
-   node, so a stale row can never be reached by another statement. The
-   statement's own entry list (`h_n`) is what resets per statement. */
-
-
-
-
-
-
-
-
-
-
-/* Depth guard: a TIR row that (directly or through a malformed kid cycle)
-   points back into itself would recurse forever; refuse the function instead
-   of crashing the compiler. 400 is far above any source nesting. */
-
-/* ------------------------------------------------------------------------- */
-/* Blocks and cleanups                                                       */
-/* ------------------------------------------------------------------------- */
-
-
-
-
-
-/* Collect the scope chain of one exit.
-   - `stop` is the last scope to include (0 = stop before the function root);
-   - `kind_limit` stops before a scope of this kind (SC_FUNC for returns). */
-
-
-/* Materialise `chain` (inner -> outer) into statement ids. `edge` 1 is an
-   error edge (errdefer runs); `all` 1 is the block-tail flush (no position
-   filter). */
-
-
-
-
-/* The block-tail flush of one C block: only its own scope, every entry.
-   `skip_owned` drops the AutoDrop / release / handback entries: a block that
-   ends in a `return` has already run that object's release on the return
-   edge (the parser moves the delete there and clears autodrop), while a
-   `defer` body is still printed at the closing brace -- dead code after the
-   return, exactly like the AST path. */
-
-/* ------------------------------------------------------------------------- */
-/* Statements                                                                */
-/* ------------------------------------------------------------------------- */
-/* SH-102 in LIR: the owning string handles (`String` / `U16String` values)
-   are tracked per block. A declaration with no initialiser gets `= { 0 }`,
-   every exit releases the live handles in reverse declaration order, and a
-   `return` materialises its value into `_ct_sretN` first (SH-45) so the
-   release cannot run under the value it feeds. */
-
-
-
-/* 1 when the owning-handle writer (`sb_assign`) reaches the assignment and
-   wraps it in `{ … }`, i.e. the target type owns and the target is a tracked
-   local or an arrow field of a *plain* struct. Two shapes stay unwrapped in the
-   writer and therefore must stay unwrapped here:
-     - a deref target (`(*p) = …`), whose type spelling the writer does not
-       resolve;
-     - a field reached through a generic instance row (`Box<String>.value`),
-       whose template field is a type parameter the container glue owns. */
-
-
-/* v1-PH-2 S8 conservative gate for the shapes the lowerer does not model:
-     - `lw_spelling_glue`   a struct whose vptr items or Handback order the
-                            emitter writes recursively;
-     - `lw_spelling_by_value` the C spelling is not a pointer (a pointer's
-                            pointee glue belongs to the allocation, not here). */
-
-/* S8: the LIR printer still has a handful of bounded scratch rows (a match
-   binding, a long qualified spelling). A unit carrying an identifier longer
-   than this stays on the AST body seam; the c2p probes use 700-2000 byte
-   names to prove the emitter's dynamic rows, and those bytes are emitter
-   owned. 256 is far above any identifier the compiler's own source uses. */
-#define LW_NAME_MAX 256
-
-
+impl LowerSession {
 /* A multi-segment `into` chain is not lowered yet, and lowering it far enough
    to discover that leaves the hoist rows half-built (the AST writer shares no
    rows with LIR, but the aborted lowering is wasted work and the chain shapes
    are few). Refuse the unit before any row is created. */
-static int lw_tables_have_into(struct LowerSession *w, struct ct_tmark *mark)
+    pub int lw_tables_have_into(struct ct_tmark *mark)
 {
     int i;
-    for (i = mark->nexprs; i < tir::tmod_pools(w->cursor.m)->nexprs; i++)
-        if (tir::tmod_pools(w->cursor.m)->exprs[i].kind == TK_INTO_TARGET
-            || tir::tmod_pools(w->cursor.m)->exprs[i].kind == TK_INTO_SELF)
+    for (i = mark->nexprs; i < tir::tmod_pools(self->cursor.m)->nexprs; i++)
+        if (tir::tmod_pools(self->cursor.m)->exprs[i].kind == TK_INTO_TARGET
+            || tir::tmod_pools(self->cursor.m)->exprs[i].kind == TK_INTO_SELF)
             return 1;
     return 0;
 }
+}
 
-static int lw_tables_have_long_text(struct LowerSession *w, struct ct_tmark *mark)
+impl LowerSession {
+    pub int lw_tables_have_long_text(struct ct_tmark *mark)
 {
-    struct TModule *m = w->cursor.m;
+    struct TModule *m = self->cursor.m;
     int i, j, k;
 
     for (i = mark->ndecls; i < tir::tmod_pools(m)->ndecls; i++)
@@ -676,420 +862,10 @@ static int lw_tables_have_long_text(struct LowerSession *w, struct ct_tmark *mar
     }
     return 0;
 }
-
-
-
-
-/* D-013 §3 / PH-81: a by-value struct's raw brace initialiser gives an owning
-   `String` / `U16String` field its own reference -- a bare string literal
-   becomes a heap `String` (`str_dup_len`), a stored place is retained. This is
-   the LIR copy of the emitter's `sb_rewrite_init`, and it runs before the vptr
-   items are appended. Returns `t` unchanged when no item needs a rewrite, and
-   0 when the row cannot be rewritten safely (the function then stays on AST). */
-
-
-/* A built-in container / Box instance spelling (`Vec_int`, `struct
-   Option_String`, ...). The emitter keeps its lifecycle in the container
-   glue, not in the handle table. */
-
-/* LANG-43/44: a by-value `Option` / `Result` value or a local `Vec` / `Map` /
-   `Box` handle gets a scope-exit release from the AST emitter. The LIR
-   printer does not model that cleanup edge yet, so the function falls back to
-   the AST body: the two paths stay byte-identical and `--ir=on` never prints
-   a body it did not fully lower. */
-
-
-
-
-/* An ADT constructor's raw text hands an owning payload from a bare place
-   (`(m)`), which the emitter wraps in `<T>_retain(&m))`; a fresh call or
-   literal moves instead. */
-
-
-
-
-/* A return value the emitter treats as freshly handed over (no retain): a
-   call / literal / constructor / `?` payload / expression-match result, or a
-   container view (`*map.get(k)`) that the container keeps owning. */
-
-/* The tracked owning local `name` (the first row, as the emitter's sb_find). */
-
-/* LANG-36 F4: the value a conditional / comma right-hand side supplies comes
-   from one of its operands -- a ternary from either arm, a comma list from its
-   last operand, a cast from its operand. Mirrors the emitter's `sb_rhs_place`
-   so the LIR fallback and the AST guard refuse the same shapes. */
-
-/* LANG-36 F1: `sp` is a by-value aggregate with a directly owning field and
-   `te` is a stored place. Declaring or assigning a whole value from that place
-   is the shallow copy the AST writer refuses with E-LANG-001
-   (`sb_owning_struct_type` + `sb_struct_decl_check` / `sb_struct_assign_check`).
-   LIR has no diagnostic of its own, so the body falls back to that writer
-   instead of printing the shallow `struct N b = a;`. A brace initialiser
-   (`N b = {}`, TK_RAW) and a call result / constructor are not places, so both
-   keep their LIR body. */
-
-/* LANG-36 F2: a compiler-generated assignment row (`_ct_mres` and the other
-   `_ct_` temporaries) is not a user alias. The AST guard skips the same
-   prefix, so the two seams agree. */
-
-/* LANG-36 S1 / SH-102: the body of a built-in `Vec` / `Map` instance is element
-   glue. Its element moves and its `get` / `pop` value returns are the
-   container's own protocol (a `get` view is borrowed and must not be
-   released), so the user whole-struct alias rule does not apply. The AST
-   writer exempts the same bodies through `sb_container_glue_body`; both seams
-   must agree or the LIR fallback would reject code the AST path accepts.
-   SH-127 FR-02: the AST side keys this off provenance (its `cbody` flag is set
-   only while a generated builtin instance method is written), not off a source
-   name. A free function a user happens to call `Vec_probe` / `Map_probe` is not
-   container glue: trusting the prefix alone let the LIR seam accept a shallow
-   copy the AST seam refused. Require the impl-method row as well, so the
-   exemption covers only the generated instance spelling. */
-
-/* LANG-36 F2: a `return` of a by-value aggregate with a directly owning field
-   from a stored place the source still owns is the return form of the shallow
-   copy. A local is the documented move (its scope release is skipped), and a
-   call result / constructor / brace is fresh, so neither aborts. The AST
-   writer owns the diagnostic (`sb_struct_return_check`). */
-
-
-
-/* SH-127 S3 / FR-01: lw_one_stmt dispatches one slice per TStmt kind. */
-
-
-/* A match arm body: bindings first (the emitter injects them into the arm's
-   block), then the statements. An expression arm's single yield assignment is
-   replaced by `_ct_mresN = <expr>;`. */
-
-/* v1-PH-2 S4: the arms' serialised pattern tests travel as one newline
-   separated string (one line per arm). The printer resolves the match
-   temporary and writes the same ` && (path == value)` shape the AST path
-   writes, so `--ir=on` stays byte-identical. */
-
-
-/* The parser leaves `_ct_mres` (no index) as the placeholder name of a
-   match expression's result assignment; the AST writer rewrites it to
-   `_ct_mres<k>` at print time. TIR captured the placeholder, so the lowerer
-   must recognise it wherever it appears in the arm (bindings and locals may
-   precede it) and turn it into the LS_MATCHYIELD row. */
-
-
-
-
-
-
-/* SH-45: a `return` gets a materialised value only when a defer block is
-   active (any kind), or when it reads an object the same exit is about to
-   release. A constant return with only an AutoDrop edge prints in place. */
-
-/* Print the statement-head hoists in emission order: optional temps, then
-   receiver temps with their initialisers, then an `into` receiver with its
-   spliced block. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Create the LIR block for a TIR block row, without its statements. The root
-   uses this first so the D-013 parameter retains can be registered (scope
-   releases, exit cleanups) before any body statement lowers. */
-
-
-
-/* ------------------------------------------------------------------------- */
-/* Functions and the program                                                 */
-/* ------------------------------------------------------------------------- */
-
-static int lw_lower_func(struct LowerSession *w, int decl)
-{
-    struct ct_tdecl *d = &tir::tmod_pools(w->cursor.m)->decls[decl - 1];
-    int f, start_blocks, i, root;
-    const char *rs;
-
-    if (d->body <= 0) return 0;            /* prototype only; the shell prints it */
-    if (w->lw_decl_is_template( d)) return 0;  /* no C body of its own */
-    w->cursor.l->stat_funcs++;
-    rs = tir::tmod_cspell(w->cursor.m, d->type);
-    if (!rs) rs = "void";
-    /* LANG-43: a by-value `Option` / `Result` return now materialises and
-       retains its payload copy on the AST path. The LIR printer does not model
-       that edge yet, so the function stays on the AST body: `--ir=on` and
-       `--ir=off` keep emitting the same C. */
-    if (!strchr(rs, '*')
-        && (strstr(rs, "Option_") || strstr(rs, "Result_"))) {
-        w->lw_abort( "Loptret");
-        return 0;
-    }
-    f = lmod_new_func(w->cursor.l, d->name, w->lw_type_text( rs), decl);
-    if (f <= 0) { w->flags.hard = 1; return 0; }
-    w->cursor.l->funcs[f - 1].is_static = d->is_static;
-    if (d->cname && d->cname[0])
-        w->cursor.l->funcs[f - 1].cname = source::ct_intern(d->cname);
-    w->cursor.l->funcs[f - 1].seam = (d->is_method && d->cname && d->cname[0])
-                                  ? w->cursor.l->funcs[f - 1].cname
-                                  : source::ct_intern(d->name);
-    w->cursor.func = f;
-    w->flags.func_scope = d->scope;
-    w->flags.func_has_self = 0;
-    w->lw_rows_clear();
-    w->cursor.ret_type = w->cursor.l->funcs[f - 1].ret;
-    if ((strstr(rs, "_iface") != 0)
-        || (ct_LwTypesNs1::lw_spelling_by_value(rs) && w->lw_own_kind( rs) != 0)) {
-        /* D-013: a by-value owning result is materialised into _ct_sretN and
-           the live handles are released first; an interface of a local value
-           is boxed by the AST writer. */
-        if (getenv("CT_LIR_DEBUG"))
-            fprintf(stderr, "lir: return type '%s' needs owning glue\n", rs);
-        w->flags.aborted = 1;
-    }
-    /* Temps are function-local in the product, so number them from zero and
-       let the seam shift the whole body by the emitter's counter at entry.
-       A module-wide counter would encode the *lowering* order, which is not
-       the emission order (impl methods are written before plain functions). */
-    w->cursor.l->tmp_next = 0;
-    w->cursor.l->funcs[f - 1].temp_start = w->cursor.l->tmp_next;
-    {
-        int start_temps = w->cursor.l->ntemps;
-        w->walk.tmp_start_temps = start_temps;
-    }
-    w->flags.aborted = 0;
-    w->flags.drop_seen = 0;
-    w->walk.expr_depth = 0;
-    w->walk.hoist_depth = 0;
-    w->loops.nloops = 0;
-    start_blocks = w->cursor.l->nblocks;
-    /* parameters, in source order, from the function scope's variable rows */
-    if (d->scope > 0 && d->scope <= tir::tmod_body(w->cursor.m)->nscopes) {
-        struct ct_tscope *sc = &tir::tmod_body(w->cursor.m)->scopes[d->scope - 1];
-        for (i = 0; i < sc->nvars; i++) {
-            struct ct_tvar *v;
-            int vi = sc->vars[i];
-            if (vi <= 0 || vi > tir::tmod_body(w->cursor.m)->nvars) continue;
-            v = &tir::tmod_body(w->cursor.m)->vars[vi - 1];
-            if (!v->is_param) continue;
-            if (tir::tmod_has_free_param(w->cursor.m, v->type)) {
-                w->flags.aborted = 1;
-                break;
-            }
-            {
-                const char *psp = tir::tmod_cspell(w->cursor.m, v->type);
-                int pk;
-                if (v->is_ref && ct_LwTypesNs1::lw_spelling_by_value(psp)
-                    && w->lw_own_kind( psp) != 0) {
-                    /* a `ref` / `out` owning handle target is the caller's
-                       storage; the emitter's param_own rebind contract is not
-                       part of this slice */
-                    w->flags.aborted = 1;
-                    break;
-                }
-                pk = (!v->is_ref && ct_LwTypesNs1::lw_spelling_by_value(psp))
-                         ? w->lw_own_kind( psp) : 0;
-                if (pk) {
-                    /* D-013 §3: a by-value owning parameter is retained at
-                       entry (the caller keeps its own reference) and the
-                       callee releases it on every exit. Registered before the
-                       body so exits see it; the root block is created first. */
-                    if (w->lw_param_add( v->name, w->lw_own_prefix( psp, pk),
-                                     pk) == 0) {
-                        w->flags.hard = 1;
-                        return 0;
-                    }
-                }
-            }
-            if (lmod_func_add_param(w->cursor.l, f, v->name, w->lw_type( v->type), 0) != 0) {
-                w->flags.hard = 1;
-                return 0;
-            }
-            if (d->is_method && v->name && strcmp(v->name, "self") == 0)
-                w->flags.func_has_self = 1;
-        }
-    }
-    if (!w->flags.aborted) {
-        int rloop = 0;
-        root = w->lw_block_new( d->body, LB_ROOT, 0, &rloop);
-        if (root <= 0) { w->flags.hard = 1; return 0; }
-        w->cursor.root = root;
-        w->cursor.l->funcs[f - 1].root = root;
-        /* the parameter retains come before every body statement */
-        for (i = 0; i < w->lw_param_count(); i++) {
-            int rsid = lmod_new_stmt(w->cursor.l, LS_RETAINPARAM,
-                                     w->cursor.l->blocks[root - 1].span.file,
-                                     source::pos_new(w->cursor.l->blocks[root - 1].span.line, w->cursor.l->blocks[root - 1].span.col));
-            if (rsid <= 0) { w->flags.hard = 1; return 0; }
-            if (w->lw_sb_add2( w->lw_param_at( i)->name, root,
-                           w->lw_param_at( i)->kind,
-                           w->lw_param_at( i)->prefix, 1,
-                           d->is_method ? 1 : 0) != 0) {
-                w->flags.hard = 1;
-                return 0;
-            }
-            w->lw_own_set_param( w->lw_own_count() - 1);
-            w->cursor.l->stmts[rsid - 1].name =
-                w->lw_own_at( w->lw_own_count() - 1)->name;
-            w->cursor.l->stmts[rsid - 1].retain_pfx = w->lw_param_at( i)->prefix;
-            /* An impl method's prologue is printed by the emitter, which
-               writes its own `sb_retain_params`; only a plain function body
-               owes the entry retains. The scope tracking is the same. */
-            if (!d->is_method
-                && lmod_block_add_stmt(w->cursor.l, root, rsid) != 0) {
-                w->flags.hard = 1;
-                return 0;
-            }
-        }
-        if (w->lw_block_finish( d->body, root, LB_ROOT) <= 0) {
-            w->flags.hard = 1;
-            return 0;
-        }
-    }
-    for (i = start_blocks; i < w->cursor.l->nblocks; i++)
-        if (lmod_func_add_block(w->cursor.l, f, i + 1) != 0) { w->flags.hard = 1; return 0; }
-    w->cursor.l->funcs[f - 1].temp_end = w->cursor.l->tmp_next;
-    if (w->flags.aborted || w->flags.hard || w->flags.drop_seen || w->flags.no_bodies) {
-        if (getenv("CT_LIR_DEBUG"))
-            fprintf(stderr, "lir: function '%s' not lowered\n", d->name ? d->name : "");
-        w->cursor.l->funcs[f - 1].ok = 0;
-        w->cursor.l->ready = 0;
-        /* The body stays on the AST path, so its `_ct_*N` allocations never
-           happen in the product: give the numbers back or every later body
-           starts at a counter the emitter never reached. */
-        w->cursor.l->tmp_next = w->cursor.l->funcs[f - 1].temp_start;
-        w->cursor.l->ntemps = w->walk.tmp_start_temps;
-        w->cursor.l->funcs[f - 1].temp_end = w->cursor.l->tmp_next;
-        if (w->flags.hard) return -1;
-    } else {
-        w->cursor.l->funcs[f - 1].ok = 1;
-        w->cursor.l->stat_funcs_ok++;
-        if (getenv("CT_LIR_DEBUG"))
-            fprintf(stderr, "lir: lowered '%s' seam='%s'\n",
-                    d->name ? d->name : "",
-                    w->cursor.l->funcs[f - 1].seam ? w->cursor.l->funcs[f - 1].seam : "");
-        if (lmod_add_decl(w->cursor.l, f) != 0) { w->flags.hard = 1; return -1; }
-    }
-    return 0;
 }
 
-/* Copy the TIR scope / cleanup tables so the verifier recomputes exits from
-   LIR alone. Compile mode starts empty, so ids line up. */
-static int lw_copy_scopes(struct LowerSession *w)
-{
-    int i, k;
-
-    for (i = 0; i < tir::tmod_body(w->cursor.m)->nscopes; i++) {
-        struct ct_tscope *s = &tir::tmod_body(w->cursor.m)->scopes[i];
-        int ls = lmod_new_scope(w->cursor.l, s->parent, s->kind);
-        if (ls <= 0) return -1;
-        if (getenv("CT_LIR_DEBUG"))
-            fprintf(stderr, "lir: scope %d kind=%d parent=%d ncleanups=%d\n",
-                    s->id, s->kind, s->parent, s->ncleanups);
-        for (k = 0; k < s->ncleanups; k++) {
-            int cid = s->cleanups[k];
-            struct ct_tcleanup *c;
-            if (cid <= 0 || cid > tir::tmod_body(w->cursor.m)->ncleanups) return -1;
-            c = &tir::tmod_body(w->cursor.m)->cleanups[cid - 1];
-            if (lmod_scope_add_cleanup(w->cursor.l, ls, c->kind, c->body, c->on_error,
-                                       c->span.file, source::pos_new(c->span.line, c->span.col)) <= 0)
-                return -1;
-        }
-    }
-    return 0;
-}
-
-/* Lower every declaration of one unit's slice. `start` is the decl count
-   before the TIR builder ran, so only this unit's rows are visited. */
-static int lw_lower_slice(struct LowerSession *w, int unit, int start)
-{
-    struct TModule *m = w->cursor.m;
-    int i;
-
-    for (i = start; i < tir::tmod_pools(m)->ndecls; i++) {
-        struct ct_tdecl *d = &tir::tmod_pools(m)->decls[i];
-        if (d->unit != unit) continue;
-        if (d->kind != TD_FUNC) {
-            if (getenv("CT_LIR_DEBUG"))
-                fprintf(stderr, "lir: top-level decl kind=%d name=%s\n",
-                        d->kind, d->name ? d->name : "");
-            continue;   /* the program shell prints every declaration */
-        }
-        if (getenv("CT_LIR_DEBUG"))
-            fprintf(stderr, "lir: func decl '%s' body=%d template=%d unit=%d/%d\n",
-                    d->name ? d->name : "", d->body, d->is_template, d->unit, unit);
-        if (lw_lower_func(w, d->id) != 0) {
-            fprintf(stderr, "lir: a LIR pool refused a row\n");
-            return 1;
-        }
-    }
-    if (w->flags.hard) {
-        fprintf(stderr, "lir: a LIR pool refused a row\n");
-        return 1;
-    }
-    w->cursor.l->ready = (w->cursor.l->stat_funcs == 0
-                   || w->cursor.l->stat_funcs_ok == w->cursor.l->stat_funcs);
-    return 0;
-}
-
-/* SH-126 B4: the session's recursion seam. The units below the statement
-   walker (`CleanupPlanner`, `LowerExpr`) reach the two real recursion edges
-   through these hooks instead of an import cycle; the host is the only place
-   that can name both sides. A bare function name in the same unit is the one
-   form Ct accepts as a function value, so the wrappers exist. */
-static int lw_cb_expr(struct LowerSession *w, int teid)
-{
-    return w->lw_expr( teid);
-}
-
-static int lw_cb_block_stmt(struct LowerSession *w, int tsid, int kind,
-                            int parent)
-{
-    return w->lw_block_stmt( tsid, kind, parent);
-}
-
-static int lw_cb_match_arm(struct LowerSession *w, int arm_tsid, int match_temp,
-                           int is_expr, int parent, int ext, int set_matched)
-{
-    return w->lw_match_arm_block( arm_tsid, match_temp, is_expr, parent, ext,
-                              set_matched);
-}
-
-/* The lowering session is owned by the LModule it lowered: the body seam
-   later reads it back from the same module, and two sessions (two builds in
-   one process) own disjoint row tables instead of a file-scope object. */
-static struct LowerSession *lw_session_take(struct LModule *l, void *symp)
-{
-    struct Symbols *sym = (struct Symbols *)symp;
-    struct LowerSession *w = (struct LowerSession *)l->lower;
-
-    if (w) {
-        w->sym = sym;
-        return w;
-    }
-    w = ct_LwSessionFactory::lw_session_new();
-    if (!w) return 0;
-    w->sym = sym;
-    w->hooks.cb_expr = lw_cb_expr;
-    w->hooks.cb_block_stmt = lw_cb_block_stmt;
-    w->hooks.cb_match_arm = lw_cb_match_arm;
-    l->lower = (void *)w;
-    return w;
-}
-
-pub int ct_lir_build_program(int prog, const char *path, const char *base,
-                             const char *ns, int is_hdr, int is_map,
-                             void *symp)
+impl ct_LwHostNs2 {
+    pub static int ct_lir_build_program(int prog, const char *path, const char *base, const char *ns, int is_hdr, int is_map, void *symp)
 {
     struct Symbols *sym = (struct Symbols *)symp;
     struct LowerSession *w;
@@ -1098,11 +874,11 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
     struct ct_tmark mark;
     int unit, start;
 
-    if (!ct_lir_on()) return 0;
+    if (!ct_LwHostNs1::ct_lir_on()) return 0;
     w = (struct LowerSession *)l->lower;
     if (w) w->lw_session_free();
     lmod_reset(l);
-    w = lw_session_take(l, (void *)sym);
+    w = ct_LwHostNs2::lw_session_take(l, (void *)sym);
     if (!w) return 1;
     /* the reset clears `enabled`; the switch is on (just checked) and the
        body seam reads this flag when the emitter asks for a body. */
@@ -1125,7 +901,7 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
         /* A defaulted (not requested) run may fall back to the AST writer; the
            TIR/LIR reporters are silenced then, so the fallback cannot leak a
            finding the AST path would not print. */
-        int quiet = ct_lir_quiet_fallback();
+        int quiet = ct_LwHostNs1::ct_lir_quiet_fallback();
         int trc;
         tir::ct_verifier_set_quiet(quiet);
         trc = tir::ct_tir_build_program(prog, path, base, ns, is_hdr, is_map, (void *)sym);
@@ -1135,22 +911,22 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
     unit = tir::tmod_pools(m)->nunits;
     w->cursor.unit = unit;
     l->path = path;
-    if (lw_tables_have_into(w, &mark)) {
+    if (w->lw_tables_have_into( &mark)) {
         /* No lowering at all: the abort would otherwise leave half-built
            hoist rows. AST prints the unit byte for byte. */
-        ct_lir_set_switch(0);
+        ct_LwHostNs1::ct_lir_set_switch(0);
         return 0;
     }
     if (ast::calltemps_noutconv() > 0
         || ast::calltemps_nargtemp() > 0) w->flags.no_bodies = 1;
-    if (lw_tables_have_long_text(w, &mark)) {
+    if (w->lw_tables_have_long_text( &mark)) {
         if (getenv("CT_LIR_DEBUG"))
             fprintf(stderr, "lir: a >%d-byte name keeps this unit on AST\n",
                     LW_NAME_MAX);
         w->flags.no_bodies = 1;
     }
     l->ready = 1;
-    if (lw_copy_scopes(w) != 0) {
+    if (w->lw_copy_scopes() != 0) {
         fprintf(stderr, "lir: cannot copy the scope table\n");
         return 1;
     }
@@ -1161,11 +937,11 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
                     di + 1, tir::tmod_pools(m)->stmts[di].kind, tir::tmod_pools(m)->stmts[di].nkids,
                     tir::tmod_pools(m)->stmts[di].scope);
     }
-    if (lw_lower_slice(w, unit, start) != 0) return 1;
+    if (w->lw_lower_slice( unit, start) != 0) return 1;
     /* CP2: the LIR verifier runs before the caller opens the output file, so
        a negative leaves no `.c` behind. Fault injection is the test seam. */
     {
-        int quiet = ct_lir_quiet_fallback();
+        int quiet = ct_LwHostNs1::ct_lir_quiet_fallback();
         int vrc;
         ct_LverNs1::ct_lir_verify_set_quiet(quiet);
         vrc = ct_LverNs2::ct_lir_verify(l);
@@ -1183,13 +959,15 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
     w->loops.breakcap = 0;
     return 0;
 }
+}
 
+impl ct_LwHostNs2 {
 /* Build mode: one unit at a time. The module layer calls this immediately
    before that unit's `.c` is opened, so a verifier failure leaves no product
    for the failing unit. `tmp_base` is the emitter's module-wide `_ct_*N`
    counter at this unit's start; the lowerer resumes from it so a body can be
    printed when both walkers agree on the numbering. */
-pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
+    pub static int ct_lir_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
 {
     struct Symbols *sym = (struct Symbols *)symp;
     struct LowerSession *w;
@@ -1198,11 +976,11 @@ pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
     struct ct_tmark mark;
     int unit, start;
 
-    if (!ct_lir_on()) return 0;
+    if (!ct_LwHostNs1::ct_lir_on()) return 0;
     w = (struct LowerSession *)l->lower;
     if (w) w->lw_session_free();
     lmod_reset(l);
-    w = lw_session_take(l, (void *)sym);
+    w = ct_LwHostNs2::lw_session_take(l, (void *)sym);
     if (!w) return 1;
     /* the reset clears `enabled`; the switch is on (just checked) and the
        body seam reads this flag when the emitter asks for a body. */
@@ -1228,7 +1006,7 @@ pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
         if (uu) l->path = uu->path;
     }
     (void)tmp_base;   /* per-function temp numbering: no seed from the emitter */
-    if (lw_tables_have_into(w, &mark)) {
+    if (w->lw_tables_have_into( &mark)) {
         l->ready = 0;
         return 0;
     }
@@ -1239,13 +1017,13 @@ pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
                    || uu->has_anon_typedef
                    || uu->has_stmt_expr)) w->flags.no_bodies = 1;
     }
-    if (lw_tables_have_long_text(w, &mark)) w->flags.no_bodies = 1;
+    if (w->lw_tables_have_long_text( &mark)) w->flags.no_bodies = 1;
     l->ready = 1;
-    if (lw_copy_scopes(w) != 0) {
+    if (w->lw_copy_scopes() != 0) {
         fprintf(stderr, "lir: cannot copy the scope table\n");
         return 1;
     }
-    if (lw_lower_slice(w, unit, start) != 0) return 1;
+    if (w->lw_lower_slice( unit, start) != 0) return 1;
     if (ct_LverNs2::ct_lir_verify(l) != 0) return 1;
     lmod_report(l, "build-unit");
     free(w->loops.loops);
@@ -1258,12 +1036,5 @@ pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
     w->loops.breakcap = 0;
     return 0;
 }
-
-pub void ct_lir_free(void)
-{
-    struct LModule *l = lmod_get();
-    struct LowerSession *w = (struct LowerSession *)l->lower;
-
-    if (w) w->lw_session_free();
-    l->lower = 0;
 }
+

@@ -410,6 +410,8 @@ struct lir_LowerStmt;
 struct lir_ct_LverNs1;
 struct lir_ct_LverNs2;
 struct lir_LirExpect;
+struct lir_ct_LwHostNs1;
+struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct lir_LowerConfig;
 struct emit_LirPrint;
@@ -457,22 +459,33 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct lir_ct_LwHostNs1 {
+};
+struct lir_ct_LwHostNs2 {
+};
 struct lir_ct_LwSessionFactory {
 };
-void ct_lir_ct_lir_report_printed(void);
-void ct_lir_ct_lir_set_switch(int);
-void ct_lir_ct_lir_default_build(void);
-void ct_lir_ct_lir_default_compile(void);
-int ct_lir_ct_lir_quiet_fallback(void);
-void ct_lir_ct_lir_disable_bodies(void);
-int ct_lir_ct_lir_forced(void);
-int ct_lir_ct_lir_mode(void);
-int ct_lir_ct_lir_on(void);
-int ct_lir_ct_lir_emit_on(void);
-int ct_lir_ct_lir_ready(void);
-int ct_lir_ct_lir_build_program(int, const char *, const char *, const char *, int, int, void *);
-int ct_lir_ct_lir_build_unit(void *, int, int, void *);
-void ct_lir_ct_lir_free(void);
 struct lir_LowerSession * ct_lir_ct_LwSessionFactory_lw_session_new();
+void ct_lir_ct_LwHostNs1_ct_lir_default_build();
+void ct_lir_ct_LwHostNs1_ct_lir_default_compile();
+void ct_lir_ct_LwHostNs1_ct_lir_disable_bodies();
+int ct_lir_ct_LwHostNs1_ct_lir_forced();
+void ct_lir_ct_LwHostNs1_ct_lir_free();
+int ct_lir_ct_LwHostNs1_ct_lir_mode();
+int ct_lir_ct_LwHostNs1_ct_lir_quiet_fallback();
+int ct_lir_ct_LwHostNs1_ct_lir_ready();
+void ct_lir_ct_LwHostNs1_ct_lir_report_printed();
+void ct_lir_ct_LwHostNs1_ct_lir_set_switch(int mode);
+int ct_lir_LowerSession_lw_copy_scopes(struct lir_LowerSession *);
+int ct_lir_ct_LwHostNs1_lw_env_switch();
+int ct_lir_ct_LwHostNs1_ct_lir_on();
+int ct_lir_ct_LwHostNs2_ct_lir_emit_on();
+int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *, int decl);
+int ct_lir_LowerSession_lw_lower_slice(struct lir_LowerSession *, int unit, int start);
+struct lir_LowerSession * ct_lir_ct_LwHostNs2_lw_session_take(struct lir_LModule * l, void * symp);
+int ct_lir_LowerSession_lw_tables_have_into(struct lir_LowerSession *, struct tir_ct_tmark * mark);
+int ct_lir_LowerSession_lw_tables_have_long_text(struct lir_LowerSession *, struct tir_ct_tmark * mark);
+int ct_lir_ct_LwHostNs2_ct_lir_build_program(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp);
+int ct_lir_ct_LwHostNs2_ct_lir_build_unit(void * up, int mod_unit, int tmp_base, void * symp);
 
 #endif

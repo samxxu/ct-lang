@@ -28,6 +28,9 @@ import shutil
 import sys
 import tempfile
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+
 LOWER = os.path.join("selfhost", "ct-ast", "lir", "Lower.h.ct")
 SESSION = os.path.join("selfhost", "ct-ast", "lir",
                        "LowerSession.h.ct")
@@ -246,34 +249,102 @@ def mask(text):
 
 
 def find_function(text, name):
-    """Return the body of the first top-level `name(...)` definition."""
+    """Return the body of the first top-level or method `name(...)`."""
     view = mask(text)
-    pats = (
-        r"(?m)^\s*(?:(?:pub|static)\s+)+[^\n(]*\b%s\s*\(" % re.escape(name),
-        r"(?m)^\s+(?:int|const char \s*\*)\s+[^\n(]*\b%s\s*\("
-        % re.escape(name),
-    )
-    found = [m for p in pats for m in re.finditer(p, view)]
-    for m in sorted(found, key=lambda x: x.start()):
-        brace = view.find("{", m.end())
-        semi = view.find(";", m.end())
-        if brace < 0:
-            return None
-        if semi >= 0 and semi < brace:
-            continue            # a prototype, not the definition
-        depth = 0
-        i = brace
-        while i < len(view):
-            c = view[i]
-            if c == "{":
-                depth += 1
-            elif c == "}":
-                depth -= 1
-                if depth == 0:
-                    return text[brace:i + 1]
-            i += 1
-        return None
+    pairs = _match_braces(view)
+    depth, parent = _brace_info(view)
+    for brace in sorted(pairs):
+        d = depth[brace]
+        if d != 0:
+            if d != 1:
+                continue
+            par = parent.get(brace)
+            if par is None or not re.match(
+                    r"impl\s+(?:\w+\s+for\s+)?\w+", _split_header(view, par)):
+                continue
+        header = _split_header(view, brace)
+        if not header or "=" in header:
+            continue
+        if not header.rstrip().endswith(")"):
+            continue
+        if re.match(r"^(if|for|while|switch|match|else|do|return|case)\b",
+                    header):
+            continue
+        lp = header.rfind("(")
+        m = re.search(r"([A-Za-z_][A-Za-z0-9_]*)\s*$", header[:lp])
+        if not m or m.group(1) != name:
+            continue
+        return text[brace:pairs[brace] + 1]
     return None
+
+
+def _match_braces(code):
+    open_at = []
+    pairs = {}
+    for i, c in enumerate(code):
+        if c == "{":
+            open_at.append(i)
+        elif c == "}":
+            if open_at:
+                pairs[open_at.pop()] = i
+    return pairs
+
+
+def _brace_info(code):
+    depth = {}
+    parent = {}
+    stack = []
+    for i, c in enumerate(code):
+        if c == "{":
+            depth[i] = len(stack)
+            parent[i] = stack[-1] if stack else None
+            stack.append(i)
+        elif c == "}" and stack:
+            stack.pop()
+    return depth, parent
+
+
+def _split_header(code, brace):
+    j = brace - 1
+    while j >= 0 and code[j] not in ";{}":
+        j -= 1
+    return code[j + 1:brace].strip()
+
+
+def is_method(text, name):
+    """True when `name` is defined inside an `impl` block."""
+    view = mask(text)
+    pairs = _match_braces(view)
+    depth, parent = _brace_info(view)
+    for brace in sorted(pairs):
+        if depth[brace] != 0:
+            continue
+        header = _split_header(view, brace)
+        if not header or "=" in header or not header.rstrip().endswith(")"):
+            continue
+        lp = header.rfind("(")
+        m = re.search(r"([A-Za-z_][A-Za-z0-9_]*)\s*$", header[:lp])
+        if m and m.group(1) == name:
+            return False
+    # method: a nested block whose parent header is an impl
+    for brace in sorted(pairs):
+        if depth[brace] == 0:
+            continue
+        par = parent.get(brace)
+        if par is None:
+            continue
+        em = re.match(r"impl\s+(?:\w+\s+for\s+)?(\w+)",
+                      _split_header(view, par))
+        if not em:
+            continue
+        header = _split_header(view, brace)
+        if not header or "=" in header or not header.rstrip().endswith(")"):
+            continue
+        lp = header.rfind("(")
+        m = re.search(r"([A-Za-z_][A-Za-z0-9_]*)\s*$", header[:lp])
+        if m and m.group(1) == name:
+            return True
+    return False
 
 
 def struct_body(text, name):
@@ -436,6 +507,10 @@ def session_errors(root):
 
     for fn, want in (("lw_session_new", "calloc"), ("lw_session_free", "free")):
         body = find_function(stext, fn)
+        if body is None and fn == "lw_session_new":
+            # O7.3: the factory moved to Lower.h.ct so it can copy the
+            # vptr prototype (a unit that imports every trait implementer).
+            body = find_function(read(os.path.join(root, LOWER)), fn)
         if body is None:
             errs.append("session: `%s` is missing from LowerSession.h.ct" % fn)
         elif want not in body:
@@ -476,15 +551,9 @@ def unit_errors(root):
             if find_function(ut, fn) is None:
                 errs.append("units: `%s` must be defined in %s" % (fn, rel))
                 continue
-            if fn in exports:
-                if not re.search(r"(?m)^pub\s+[^\n]*\b%s\s*\(" % re.escape(fn),
-                                 ut):
-                    errs.append("units: `%s` has an outside caller and must be"
-                                " exported (`pub`)" % fn)
-            elif not re.search(r"(?m)^static\s+[^\n]*\b%s\s*\(" % re.escape(fn),
-                               ut):
-                errs.append("units: `%s` is unit-private and must stay"
-                            " `static`" % fn)
+            if not is_method(ut, fn):
+                errs.append("units: `%s` must be a method on the unit's "
+                            "type or a `ct_` companion (O7.3)" % fn)
             if find_function(host, fn) is not None:
                 errs.append("units: the host still defines `%s`" % fn)
         if not re.search(r"import\s+lir::%s\s*;" % main, host):
@@ -524,15 +593,21 @@ def seam_errors(root):
         errs.append("seam: `lw_materialise` is missing")
     else:
         for field in ("cb_expr", "cb_block_stmt"):
-            if "(*w->hooks.%s)" % field not in mat and "(*w->%s)" % field not in mat:
+            if ("(*w->hooks.%s)" % field not in mat
+                    and "(*w->%s)" % field not in mat
+                    and "(*self->hooks.%s)" % field not in mat):
                 errs.append("seam: `lw_materialise` must reach the %s edge"
                             " through `(*w->%s)`" % (field, field))
     epath = os.path.join(root, LOWER_EXPR)
     etext = read(epath) if os.path.isfile(epath) else host
-    if "(*w->hooks.cb_match_arm)" not in etext and "(*w->cb_match_arm)" not in etext:
+    if ("(*w->hooks.cb_match_arm)" not in etext
+            and "(*w->cb_match_arm)" not in etext
+            and "(*self->hooks.cb_match_arm)" not in etext):
         errs.append("seam: `lw_expr_body` must reach the match-arm block"
                     " through `(*w->cb_match_arm)`")
-    if "lw_match_arm_block(" in etext.replace("(*w->hooks.cb_match_arm)", ""):
+    if "lw_match_arm_block(" in etext.replace(
+            "(*w->hooks.cb_match_arm)", "").replace(
+            "(*self->hooks.cb_match_arm)", ""):
         errs.append("seam: `lw_expr_body` still calls `lw_match_arm_block`"
                     " directly")
     for field in ("cb_expr", "cb_block_stmt", "cb_match_arm"):
@@ -1181,9 +1256,18 @@ def selftest():
             if not want_errors and errs:
                 fails.append("%s: expected green, got %s" % (name, errs[0]))
 
+    real_units = (LOWER, SESSION, LMODULE_TYPES, LOWER_TYPES, CLEANUP,
+                  LOWER_EXPR, LOWER_STMT)
+
+    def copy_real_units(root):
+        for rel in real_units:
+            dst = os.path.join(root, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(os.path.join(REPO, rel), dst)
+
     def expect_unit(name, make, want_errors):
         with tempfile.TemporaryDirectory() as root:
-            write_tree(root, sess)
+            copy_real_units(root)
             if make:
                 make(root)
             errs = unit_errors(root)
@@ -1254,11 +1338,13 @@ def selftest():
     expect_unit("a missing responsibility unit is red",
                 drop_file(LOWER_TYPES), True)
     expect_unit("a helper left in the host is red",
-                append_file(LOWER, "\npub int lw_type(struct LowerSession *w,"
-                                   " int t)\n{\n    return 0;\n}\n"), True)
-    expect_unit("an unexported outside entry is red",
+                append_file(LOWER, "\nimpl LowerSession {\n"
+                                   "    pub int lw_type(int t)\n{\n"
+                                   "    return 0;\n}\n}\n"), True)
+    expect_unit("a removed outside entry is red",
                 mutate_file(LOWER_TYPES, "pub int lw_type(",
-                            "static int lw_type("), True)
+                            "pub int lw_type_gone("), True)
+
     expect_unit("a missing unit import is red",
                 mutate_file(LOWER, "import lir::LowerTypes;\n", ""),
                 True)

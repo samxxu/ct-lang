@@ -313,6 +313,8 @@ lir	ct_LwEntryNs1	host
 lir	ct_LwEntryNs2	host
 lir	ct_LverNs1	host
 lir	ct_LverNs2	host
+lir	ct_LwHostNs1	host
+lir	ct_LwHostNs2	host
 emit	EmitAbi	row
 emit	ct_EmitArgTemp	session
 emit	ct_EmitCall	session

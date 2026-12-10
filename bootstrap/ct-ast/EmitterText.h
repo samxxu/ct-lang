@@ -405,6 +405,8 @@ struct lir_LowerStmt;
 struct lir_ct_LverNs1;
 struct lir_ct_LverNs2;
 struct lir_LirExpect;
+struct lir_ct_LwHostNs1;
+struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct lir_LowerConfig;
 struct emit_LirPrint;

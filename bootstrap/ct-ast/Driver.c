@@ -409,6 +409,8 @@ struct lir_LowerStmt;
 struct lir_ct_LverNs1;
 struct lir_ct_LverNs2;
 struct lir_LirExpect;
+struct lir_ct_LwHostNs1;
+struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct lir_LowerConfig;
 struct emit_LirPrint;
@@ -1082,15 +1084,15 @@ static int ct_cli_Driver_cli_DriverOps_parse_head(void *self, int argc, char * *
         if (strncmp(argv[i], "--ir=", 5) == 0)         {
             const char * v = (argv[i] + 5);
             if (strcmp(v, "on") == 0)             {
-                ct_lir_ct_lir_set_switch(1);
+                ct_lir_ct_LwHostNs1_ct_lir_set_switch(1);
                 continue;
             }
             if (strcmp(v, "off") == 0)             {
-                ct_lir_ct_lir_set_switch(0);
+                ct_lir_ct_LwHostNs1_ct_lir_set_switch(0);
                 continue;
             }
             if (strcmp(v, "shadow") == 0)             {
-                ct_lir_ct_lir_set_switch(2);
+                ct_lir_ct_LwHostNs1_ct_lir_set_switch(2);
                 continue;
             }
             fprintf(stderr, "ctc: unknown --ir value '%s' (on/off/shadow)\n", v);
@@ -1579,12 +1581,12 @@ static int ct_cli_Driver_cli_DriverOps_emit(void *self, struct cli_Command * cmd
     prog = cmd->prog;
     io_from = cmd->io_from;
     if ((((((((((!_self->m->opts.line_mode) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->p->state.unit_is_hdr)) && (!_self->p->scratch.unit_is_map)) && (!_self->m->opts.freestanding)) && (!_self->m->opts.alloc_map[0])) && (!_self->m->opts.runtime_checks)))     {
-        ct_lir_ct_lir_default_compile();
+        ct_lir_ct_LwHostNs1_ct_lir_default_compile();
     }
-    if (ct_lir_ct_lir_on())     {
-        int lrc = ct_lir_ct_lir_build_program(prog, in, _self->p->state.c_base, "", _self->p->state.unit_is_hdr, _self->p->scratch.unit_is_map, (void *)(_self->sym));
-        if (((lrc == 2) && ct_lir_ct_lir_quiet_fallback()))         {
-            ct_lir_ct_lir_set_switch(0);
+    if (ct_lir_ct_LwHostNs1_ct_lir_on())     {
+        int lrc = ct_lir_ct_LwHostNs2_ct_lir_build_program(prog, in, _self->p->state.c_base, "", _self->p->state.unit_is_hdr, _self->p->scratch.unit_is_map, (void *)(_self->sym));
+        if (((lrc == 2) && ct_lir_ct_LwHostNs1_ct_lir_quiet_fallback()))         {
+            ct_lir_ct_LwHostNs1_ct_lir_set_switch(0);
         }
         else         {
             if (lrc != 0)             {
@@ -1636,7 +1638,7 @@ static int ct_cli_Driver_cli_DriverOps_emit(void *self, struct cli_Command * cmd
     if (_self->m->opts.line_mode)     {
         fprintf(_self->out, "#line 1 \"%s\"\n", ct_source_ct_stable_path(_self->m->path));
     }
-    if ((((((((ct_lir_ct_lir_on() && ct_lir_ct_lir_emit_on()) && (!_self->m->opts.line_mode)) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->p->state.unit_is_hdr)) && (!_self->p->scratch.unit_is_map)))     {
+    if ((((((((ct_lir_ct_LwHostNs1_ct_lir_on() && ct_lir_ct_LwHostNs2_ct_lir_emit_on()) && (!_self->m->opts.line_mode)) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->p->state.unit_is_hdr)) && (!_self->p->scratch.unit_is_map)))     {
         ct_emit_ct_emit_set_body_hook(ct_drv_lir_body);
     }
     if (_self->m->__build_moduleops_vptr->emit_program(_self->m, prog) != 0)     {
@@ -1648,7 +1650,7 @@ static int ct_cli_Driver_cli_DriverOps_emit(void *self, struct cli_Command * cmd
         fprintf(stderr, "ctc: cannot write '%s'%s\n", out, (_self->m->opts.diag_codes ? " [E-DRIVER-004]" : ""));
         return 1;
     }
-    ct_lir_ct_lir_report_printed();
+    ct_lir_ct_LwHostNs1_ct_lir_report_printed();
     if (((((((((_self->m->opts.emit_c && (_self->m->opts.emit_layout == 2)) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->m->opts.line_mode)) && (!_self->p->state.unit_is_hdr)) && (!_self->p->scratch.unit_is_map)) && (ct_build_ct_amalgam_trim_compile(out) != 0)))     {
         remove(out);
         return 1;

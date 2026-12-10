@@ -775,15 +775,15 @@ impl DriverOps for Driver {
             if (strncmp(argv[i], "--ir=", 5) == 0) {
                 const char *v = argv[i] + 5;
                 if (strcmp(v, "on") == 0) {
-                    lir::ct_lir_set_switch(1);
+                    lir::ct_LwHostNs1::ct_lir_set_switch(1);
                     continue;
                 }
                 if (strcmp(v, "off") == 0) {
-                    lir::ct_lir_set_switch(0);
+                    lir::ct_LwHostNs1::ct_lir_set_switch(0);
                     continue;
                 }
                 if (strcmp(v, "shadow") == 0) {
-                    lir::ct_lir_set_switch(2);
+                    lir::ct_LwHostNs1::ct_lir_set_switch(2);
                     continue;
                 }
                 fprintf(stderr, "ctc: unknown --ir value '%s' (on/off/shadow)\n", v);
@@ -1313,23 +1313,23 @@ impl DriverOps for Driver {
             && !self->m->opts.abi_mode && !self->p->state.unit_is_hdr
             && !self->p->scratch.unit_is_map && !self->m->opts.freestanding
             && !self->m->opts.alloc_map[0] && !self->m->opts.runtime_checks)
-            lir::ct_lir_default_compile();
+            lir::ct_LwHostNs1::ct_lir_default_compile();
         /* S1b-S1: the TIR shadow (CT_TIR=1) is built and V1-V4 verified here,
            before the output file is opened; a failure leaves no `.c`.
            S1b-S2 builds TIR once through the LIR entry when the LIR switch is
            on (that path runs V1-V4 and then V5-V8 too). */
-        if (lir::ct_lir_on()) {
-            int lrc = lir::ct_lir_build_program(prog, in,
+        if (lir::ct_LwHostNs1::ct_lir_on()) {
+            int lrc = lir::ct_LwHostNs2::ct_lir_build_program(prog, in,
                                                          self->p->state.c_base, "",
                                                          self->p->state.unit_is_hdr,
                                                          self->p->scratch.unit_is_map,
                                                          (void *)self->sym);
-            if (lrc == 2 && lir::ct_lir_quiet_fallback()) {
+            if (lrc == 2 && lir::ct_LwHostNs1::ct_lir_quiet_fallback()) {
                 /* The defaulted LIR path could not prove this program (a
                    verifier finding on a shape the AST writer accepts). Stay on
                    the AST oracle for the whole run; no diagnostic is printed,
                    so the product and stderr match `--ir=off` byte for byte. */
-                lir::ct_lir_set_switch(0);
+                lir::ct_LwHostNs1::ct_lir_set_switch(0);
             } else if (lrc != 0) {
                 return 1;
             }
@@ -1386,7 +1386,7 @@ impl DriverOps for Driver {
            the lowerer covered end to end is printed from LIR inside it. The
            switch can therefore only change the bytes of a body LIR owns, and
            `test/ir/run.sh` compares those bytes with the unswitched path. */
-        if (lir::ct_lir_on() && lir::ct_lir_emit_on()
+        if (lir::ct_LwHostNs1::ct_lir_on() && lir::ct_LwHostNs2::ct_lir_emit_on()
             && !self->m->opts.line_mode && !self->m->program.have_map
             && !self->m->program.have_model && !self->m->opts.abi_mode
             && !self->p->state.unit_is_hdr && !self->p->scratch.unit_is_map) {
@@ -1404,7 +1404,7 @@ impl DriverOps for Driver {
                     self->m->opts.diag_codes ? " [E-DRIVER-004]" : "");
             return 1;
         }
-        lir::ct_lir_report_printed();
+        lir::ct_LwHostNs1::ct_lir_report_printed();
         /* LANG-53 S2 / E3-10: the compile-mode single product is a
            self-consumption product too. Trim the layer bodies and the shim
            helpers no kept item reaches, with the same SH-133 closure the

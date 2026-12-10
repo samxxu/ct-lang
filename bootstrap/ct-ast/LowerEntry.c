@@ -396,6 +396,8 @@ struct lir_LowerStmt;
 struct lir_ct_LverNs1;
 struct lir_ct_LverNs2;
 struct lir_LirExpect;
+struct lir_ct_LwHostNs1;
+struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct lir_LowerConfig;
 struct emit_LirPrint;
@@ -461,27 +463,27 @@ int ct_lir_ct_LwEntryNs2_ct_lower_entry_tir_shadow_unit(void * up, int mod_unit,
 int ct_lir_ct_LwEntryNs2_ct_lower_entry_verifier_errors();
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:48 */
 int ct_lir_ct_LwEntryNs1_ct_lower_entry_build_unit(void * up, int mod_unit, int tmp_base, void * symp) {
-    return ct_lir_ct_lir_build_unit(up, mod_unit, tmp_base, symp);
+    return ct_lir_ct_LwHostNs2_ct_lir_build_unit(up, mod_unit, tmp_base, symp);
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:55 */
 void ct_lir_ct_LwEntryNs1_ct_lower_entry_default_build() {
-    ct_lir_ct_lir_default_build();
+    ct_lir_ct_LwHostNs1_ct_lir_default_build();
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:62 */
 void ct_lir_ct_LwEntryNs1_ct_lower_entry_disable_bodies() {
-    ct_lir_ct_lir_disable_bodies();
+    ct_lir_ct_LwHostNs1_ct_lir_disable_bodies();
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:69 */
 int ct_lir_ct_LwEntryNs1_ct_lower_entry_emit_on() {
-    return ct_lir_ct_lir_emit_on();
+    return ct_lir_ct_LwHostNs2_ct_lir_emit_on();
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:76 */
 int ct_lir_ct_LwEntryNs1_ct_lower_entry_on() {
-    return ct_lir_ct_lir_on();
+    return ct_lir_ct_LwHostNs1_ct_lir_on();
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:83 */
@@ -511,12 +513,12 @@ void ct_lir_ct_LwEntryNs1_ct_lower_entry_plan_set_live(int * live, int n) {
 
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:112 */
 void ct_lir_ct_LwEntryNs1_ct_lower_entry_report_printed() {
-    ct_lir_ct_lir_report_printed();
+    ct_lir_ct_LwHostNs1_ct_lir_report_printed();
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:119 */
 void ct_lir_ct_LwEntryNs1_ct_lower_entry_set_switch(int mode) {
-    ct_lir_ct_lir_set_switch(mode);
+    ct_lir_ct_LwHostNs1_ct_lir_set_switch(mode);
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:126 */

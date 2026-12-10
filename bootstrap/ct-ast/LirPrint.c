@@ -605,6 +605,8 @@ struct lir_LowerStmt;
 struct lir_ct_LverNs1;
 struct lir_ct_LverNs2;
 struct lir_LirExpect;
+struct lir_ct_LwHostNs1;
+struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct lir_LowerConfig;
 struct emit_LirPrint;
@@ -3487,7 +3489,7 @@ int ct_emit_ct_lir_try_body(const char * name, void * out, int ind, int ntmp, in
     struct lir_LowerSession * w = (struct lir_LowerSession *)(l->lower);
     int i;
     (void)(i);
-    if ((((!w) || (!l->enabled)) || (ct_lir_ct_lir_mode() == 2)))     {
+    if ((((!w) || (!l->enabled)) || (ct_lir_ct_LwHostNs1_ct_lir_mode() == 2)))     {
         return 0;
     }
     if (getenv("CT_EMIT_INVARIANT_FAULT"))     {
