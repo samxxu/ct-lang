@@ -11,6 +11,7 @@
 | 基线/豁免 | [D-062](../decisions/D-062.md)：unit+规则；REV 批 90 天 |
 | 规则升级 | [D-063](../decisions/D-063.md)：2 phase + FP<5% |
 | 门禁执行 | [D-065](../decisions/D-065.md)：G1 + 全量 facts + diff |
+| 小决策 | [D-067](../decisions/D-067.md)：CLI/S0/H3-H4/baseline/人工残余 |
 
 ## 1 为什么现在人工多
 
