@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "tools", "gates"))
 import p85_inventory as inv  # noqa: E402
 
-LANDED = ['TModule', 'LModule', 'TGraph']
+LANDED = ['TModule', 'LModule', 'TGraph', 'Verifier']
 
 # unit -> {function: (owner, static?)}
 UNITS = {
