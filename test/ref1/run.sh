@@ -796,16 +796,20 @@ section_r6dod() {
 }
 
 section_r6types() {
-    echo "== R6-types: behaviour types <=12 fields / <=12 methods (D-050) =="
-    # D-050 keeps the <=12/12 ceiling for value/session/host and exempts rows;
-    # this fixture pins each over-limit type as it is split.
-    run "behaviour type caps (pinned list)" \
+    echo "== R6-types: real type caps, only-down (D-050 / D-067 B1) =="
+    # D-050 keeps the <=12/12 ceiling for value/session/host and exempts rows.
+    # D-067 B1-1: the count is tools/type_cap_report.py (p85 real methods), not
+    # module_check.method_count (which reads one impl spelling and undercounts
+    # ParseSupport 2/84, Expr 11/71, Stmt 15/34).  The O7.0 baseline pins the
+    # 22 `--limits` violations and all 31 real over-cap types; only-down.
+    run "behaviour type caps (pinned real list)" \
         python3 test/ref1/check_type_caps.py
-    # Terminal gate: no value/session/host type may exceed 12/12, including a
-    # type added after this list was written. The 13 violations at the W6f
-    # baseline are the fixture's red proof.
-    run "all value/session/host <= 12/12" \
-        python3 tools/module_check.py --limits --fields 12 --methods 12
+    # Baseline gate: a new (module,type) over 12/12, a pinned type that grew,
+    # or a new row carrying methods is red.  The O7.0 baseline records the
+    # 31 real over-cap types (HEAD `bed998899`), so a green run means "no new
+    # debt", not "already split".
+    run "all value/session/host caps within baseline" \
+        python3 tools/type_cap_report.py --root . --check
 }
 
 section_r6revdep() {
