@@ -486,6 +486,7 @@ semantics	ct_TypeCheckNs	host
 semantics	ct_DiagApiNs	host
 semantics	ct_DiagWarnNs	host
 semantics	ct_CheckEntryNs	host
+semantics	ct_TraitSlotNs	host
 program	RunOptions	row
 program	ct_BuildCtxNs	host
 program	ct_BuildApiNs	host

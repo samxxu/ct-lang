@@ -253,6 +253,7 @@ struct lir_ct_LmodFunc;
 struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
+struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
@@ -827,22 +828,22 @@ static __attribute__((unused)) int ct_sem_rewrite_init_text(void * env, const ch
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:307 */
 static __attribute__((unused)) int ct_sem_overload_count(void * env, int impl_node, const char * name) {
     (void)(env);
-    return ct_semantics_ct_overload_count(impl_node, name);
+    return ct_semantics_ct_TraitSlotNs_ct_overload_count(impl_node, name);
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:314 */
 static __attribute__((unused)) int ct_sem_overload_pos(void * env, int impl_node, int m) {
     (void)(env);
-    return ct_semantics_ct_overload_pos(impl_node, m);
+    return ct_semantics_ct_TraitSlotNs_ct_overload_pos(impl_node, m);
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:321 */
 static __attribute__((unused)) const char * ct_sem_overload_key_text(void * env, const char * type) {
     (void)(env);
-    return ct_semantics_ct_overload_key_text(type);
+    return ct_semantics_ct_TraitSlotNs_ct_overload_key_text(type);
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:328 */
 static __attribute__((unused)) const char * ct_sem_trait_slot_suffix(void * env, int ti, int mi) {
     (void)(env);
-    return ct_semantics_ct_trait_slot_suffix(ti, mi);
+    return ct_semantics_ct_TraitSlotNs_ct_trait_slot_suffix(ti, mi);
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:335 */
 static __attribute__((unused)) void ct_sem_clear_error(void * env) {

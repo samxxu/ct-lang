@@ -264,6 +264,7 @@ struct lir_ct_LmodFunc;
 struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
+struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
@@ -604,7 +605,7 @@ int main(int argc, char * * argv) {
     p = ct_grammar_Parser_get();
     ct_grammar_ct_PuCfg_set_sym((void *)(sym));
     ct_grammar_ct_parse_bind(arena, lex, sym, (&m->program.build_mode), (&m->opts.check_mode));
-    ct_semantics_ct_trait_slot_set_sym(sym);
+    ct_semantics_ct_TraitSlotNs_ct_trait_slot_set_sym(sym);
     ct_semantics_ct_PeEntry_bind(mem, ty);
     ty->maps = (&p->tables.maps);
     ty->nmaps = (&p->tables.nmaps);

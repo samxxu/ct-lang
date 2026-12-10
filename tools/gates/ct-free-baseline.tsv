@@ -23,5 +23,4 @@ selfhost/ct-ast/pkg/PkgMeta.h.ct	23
 selfhost/ct-ast/pkg/PkgStore.h.ct	22
 selfhost/ct-ast/pkg/PkgText.h.ct	15
 selfhost/ct-ast/semantics/BuildChecks.h.ct	24
-selfhost/ct-ast/semantics/TraitSlot.h.ct	8
 selfhost/ct-ast/semantics/TypeInitRewrite.h.ct	6

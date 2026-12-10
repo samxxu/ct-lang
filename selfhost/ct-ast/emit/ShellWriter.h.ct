@@ -1968,7 +1968,7 @@ impl ShellGlueOps for ShellWriter {
 
             int ti_e = w11_aliases_488->find_trait(tname);
             if (ti_e >= 0) {
-                const char *sl = semantics::ct_trait_impl_slot_text(
+                const char *sl = semantics::ct_TraitSlotNs::ct_trait_impl_slot_text(
                                      ti_e, self->ctx->host->env.arena, m);
                 if (!sl) return self->wfail("out of memory");
                 tslot = sl;
@@ -2140,7 +2140,7 @@ impl ShellGlueOps for ShellWriter {
                     int ti_e = w11_aliases_491->find_trait(cuse);
                     const char *vsl = (*self->ctx->host->env.arena->node(m)).text2;
                     if (ti_e >= 0) {
-                        const char *sl = semantics::ct_trait_impl_slot_text(
+                        const char *sl = semantics::ct_TraitSlotNs::ct_trait_impl_slot_text(
                                              ti_e, self->ctx->host->env.arena, m);
                         if (!sl) return self->wfail("out of memory");
                         vsl = sl;

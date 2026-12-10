@@ -279,6 +279,7 @@ struct lir_ct_LmodFunc;
 struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
+struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
@@ -1168,7 +1169,7 @@ int ct_lir_LowerSession_lw_method_param_ref(struct lir_LowerSession *self, struc
         if (ti >= 0)         {
             for (mi = 0; mi < ct_symbols_Symbols_adt(sym)->traits[ti].nm; mi++)             {
                 struct symbols_MethodSig * ms = (&ct_symbols_Symbols_adt(sym)->traits[ti].m[mi]);
-                const char * sl = ct_semantics_ct_trait_slot_text(ti, mi);
+                const char * sl = ct_semantics_ct_TraitSlotNs_ct_trait_slot_text(ti, mi);
                 if ((((!sl) || (!t->text)) || (strcmp(sl, t->text) != 0)))                 {
                     continue;
                 }

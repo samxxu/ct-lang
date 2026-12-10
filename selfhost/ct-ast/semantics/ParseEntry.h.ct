@@ -307,28 +307,28 @@ static int sem_rewrite_init_text(void *env, const char *stype, const char *raw, 
 static int sem_overload_count(void *env, int impl_node, const char *name)
 {
     (void)env;
-    return ct_overload_count(impl_node, name);
+    return ct_TraitSlotNs::ct_overload_count(impl_node, name);
 }
 
 /* ct-free: callback -- ct_PsTyExtra.overload_pos */
 static int sem_overload_pos(void *env, int impl_node, int m)
 {
     (void)env;
-    return ct_overload_pos(impl_node, m);
+    return ct_TraitSlotNs::ct_overload_pos(impl_node, m);
 }
 
 /* ct-free: callback -- ct_PsTyExtra.overload_key_text C callback */
 static const char *sem_overload_key_text(void *env, const char *type)
 {
     (void)env;
-    return ct_overload_key_text(type);
+    return ct_TraitSlotNs::ct_overload_key_text(type);
 }
 
 /* ct-free: callback -- ct_PsTyExtra.trait_slot_suffix C callback */
 static const char *sem_trait_slot_suffix(void *env, int ti, int mi)
 {
     (void)env;
-    return ct_trait_slot_suffix(ti, mi);
+    return ct_TraitSlotNs::ct_trait_slot_suffix(ti, mi);
 }
 
 /* ct-free: callback -- ct_PsTyExtra.clear_error C callback */

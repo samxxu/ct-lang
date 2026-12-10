@@ -380,6 +380,7 @@ struct lir_ct_LmodFunc;
 struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
+struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
@@ -5915,7 +5916,7 @@ static int ct_emit_ct_EmitCallTail_emit_EmitCallTailOps_em_mc_tail(void *self, i
                     }
                 }
                 if (mi_e >= 0)                 {
-                    slot = ct_semantics_ct_trait_slot_text(ti_e, mi_e);
+                    slot = ct_semantics_ct_TraitSlotNs_ct_trait_slot_text(ti_e, mi_e);
                     if ((!slot))                     {
                         return ct_host->__emit_emitops_vptr->fail(ct_host, "out of memory");
                     }
@@ -6050,7 +6051,7 @@ static int ct_emit_ct_EmitCallTail_emit_EmitCallTailOps_em_mc_tail(void *self, i
     ai2 = 0;
     if (tm2 >= 0)     {
         for (i = 0; i < ct_symbols_Symbols_adt(ct_host->env.sym)->traits[tm2].nm; i++)         {
-            const char * sl = ct_semantics_ct_trait_slot_text(tm2, i);
+            const char * sl = ct_semantics_ct_TraitSlotNs_ct_trait_slot_text(tm2, i);
             if ((sl && (strcmp(sl, slot) == 0)))             {
                 mm2 = i;
                 break;
@@ -9498,11 +9499,11 @@ static const char * ct_emit_ct_EmitSupport_emit_EmitSupportOps_emit_overload_suf
     if ((((impl_node < 0) || (m < 0)) || (m >= ct_ast_Arena_nnode(ct_host->env.arena))))     {
         return "";
     }
-    n = ct_semantics_ct_overload_count(impl_node, (*ct_ast_Arena_node(ct_host->env.arena, m)).text2);
+    n = ct_semantics_ct_TraitSlotNs_ct_overload_count(impl_node, (*ct_ast_Arena_node(ct_host->env.arena, m)).text2);
     if (n <= 1)     {
         return "";
     }
-    pos = ct_semantics_ct_overload_pos(impl_node, m);
+    pos = ct_semantics_ct_TraitSlotNs_ct_overload_pos(impl_node, m);
     if (pos <= 0)     {
         return "";
     }
@@ -9515,7 +9516,7 @@ static const char * ct_emit_ct_EmitSupport_emit_EmitSupportOps_emit_overload_suf
         if ((!ty))         {
             ty = (*ct_ast_Arena_node(ct_host->env.arena, p)).text;
         }
-        ek = ct_semantics_ct_overload_key_text(ty);
+        ek = ct_semantics_ct_TraitSlotNs_ct_overload_key_text(ty);
         if ((!ek))         {
             goto fail;
         }

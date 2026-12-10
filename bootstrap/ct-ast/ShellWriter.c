@@ -317,6 +317,7 @@ struct lir_ct_LmodFunc;
 struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
+struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
@@ -2738,7 +2739,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         struct symbols_AliasTable * w11_aliases_488 = ct_symbols_Symbols_aliases(_self->ctx->host->env.sym)->table;
         int ti_e = w11_aliases_488->__symbols_traitops_vptr->find_trait(w11_aliases_488, tname);
         if (ti_e >= 0)         {
-            const char * sl = ct_semantics_ct_trait_impl_slot_text(ti_e, _self->ctx->host->env.arena, m);
+            const char * sl = ct_semantics_ct_TraitSlotNs_ct_trait_impl_slot_text(ti_e, _self->ctx->host->env.arena, m);
             if ((!sl))             {
                 return _self->__emit_shellwriterops_vptr->wfail(_self, "out of memory");
             }
@@ -2913,7 +2914,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
                 int ti_e = w11_aliases_491->__symbols_traitops_vptr->find_trait(w11_aliases_491, cuse);
                 const char * vsl = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2;
                 if (ti_e >= 0)                 {
-                    const char * sl = ct_semantics_ct_trait_impl_slot_text(ti_e, _self->ctx->host->env.arena, m);
+                    const char * sl = ct_semantics_ct_TraitSlotNs_ct_trait_impl_slot_text(ti_e, _self->ctx->host->env.arena, m);
                     if ((!sl))                     {
                         return _self->__emit_shellwriterops_vptr->wfail(_self, "out of memory");
                     }

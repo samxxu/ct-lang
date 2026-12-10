@@ -501,6 +501,7 @@ struct lir_ct_LmodFunc;
 struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
+struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
@@ -1591,7 +1592,7 @@ static __attribute__((unused)) const char * ct_tir_ct_TypeBuilder_tir_TypeBuilde
         return (const char *)(0);
     }
     for (mi = 0; mi < ct_symbols_Symbols_adt(sym)->traits[ti].nm; mi++)     {
-        const char * sl = ct_semantics_ct_trait_slot_text(ti, mi);
+        const char * sl = ct_semantics_ct_TraitSlotNs_ct_trait_slot_text(ti, mi);
         if ((!sl))         {
             continue;
         }
@@ -3885,7 +3886,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_impl_decl
                 struct symbols_AliasTable * w11_aliases_14 = ct_symbols_Symbols_aliases(sym)->table;
                 int ti_l = w11_aliases_14->__symbols_traitops_vptr->find_trait(w11_aliases_14, trait);
                 if (ti_l >= 0)                 {
-                    const char * sl = ct_semantics_ct_trait_impl_slot_text(ti_l, ar, c);
+                    const char * sl = ct_semantics_ct_TraitSlotNs_ct_trait_impl_slot_text(ti_l, ar, c);
                     if ((!sl))                     {
                         return (-1);
                     }
@@ -3926,11 +3927,11 @@ static __attribute__((unused)) const char * ct_tir_TBuilder_tir_TBuilderDeclOps_
     if (((((!ar) || (impl_node < 0)) || (m < 0)) || (m >= ct_ast_Arena_nnode(ar))))     {
         return "";
     }
-    n = ct_semantics_ct_overload_count(impl_node, (*ct_ast_Arena_node(ar, m)).text2);
+    n = ct_semantics_ct_TraitSlotNs_ct_overload_count(impl_node, (*ct_ast_Arena_node(ar, m)).text2);
     if (n <= 1)     {
         return "";
     }
-    pos = ct_semantics_ct_overload_pos(impl_node, m);
+    pos = ct_semantics_ct_TraitSlotNs_ct_overload_pos(impl_node, m);
     if (pos <= 0)     {
         return "";
     }
@@ -3938,7 +3939,7 @@ static __attribute__((unused)) const char * ct_tir_TBuilder_tir_TBuilderDeclOps_
         return (const char *)(0);
     }
     for (p = (*ct_ast_Arena_node(ar, m)).a; p > 0; p = (*ct_ast_Arena_node(ar, p)).next)     {
-        const char * ek = ct_semantics_ct_overload_key_text((*ct_ast_Arena_node(ar, p)).text);
+        const char * ek = ct_semantics_ct_TraitSlotNs_ct_overload_key_text((*ct_ast_Arena_node(ar, p)).text);
         if ((!ek))         {
             goto fail;
         }

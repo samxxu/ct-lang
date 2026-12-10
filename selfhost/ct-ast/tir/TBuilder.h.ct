@@ -1042,7 +1042,7 @@ impl TypeBuilderOps for ct_TypeBuilder {
             /* D-034 (I2): the parser records the chosen slot, which for a
                duplicate name carries its key suffix; a unique name is the bare
                method spelling, exactly as before. */
-            const char *sl = semantics::ct_trait_slot_text(ti, mi);
+            const char *sl = semantics::ct_TraitSlotNs::ct_trait_slot_text(ti, mi);
             if (!sl) continue;
             if (strcmp(sl, method) != 0) continue;
             if (slot) *slot = mi;
@@ -2936,7 +2936,7 @@ impl TBuilderDeclOps for TBuilder {
 
                     int ti_l = w11_aliases_14->find_trait(trait);
                     if (ti_l >= 0) {
-                        const char *sl = semantics::ct_trait_impl_slot_text(
+                        const char *sl = semantics::ct_TraitSlotNs::ct_trait_impl_slot_text(
                                              ti_l, ar, c);
                         if (!sl) return -1;
                         mname2 = sl;
@@ -2976,13 +2976,13 @@ impl TBuilderDeclOps for TBuilder {
 
         ar = st->ctx->arena;
         if (!ar || impl_node < 0 || m < 0 || m >= ar->nnode()) return "";
-        n = semantics::ct_overload_count(impl_node, (*ar->node(m)).text2);
+        n = semantics::ct_TraitSlotNs::ct_overload_count(impl_node, (*ar->node(m)).text2);
         if (n <= 1) return "";
-        pos = semantics::ct_overload_pos(impl_node, m);
+        pos = semantics::ct_TraitSlotNs::ct_overload_pos(impl_node, m);
         if (pos <= 0) return "";
         if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
         for (p = (*ar->node(m)).a; p > 0; p = (*ar->node(p)).next) {
-            const char *ek = semantics::ct_overload_key_text((*ar->node(p)).text);
+            const char *ek = semantics::ct_TraitSlotNs::ct_overload_key_text((*ar->node(p)).text);
             if (!ek) goto fail;
             if (source::ct_TextNs::cat(&buf, &cap, "$") != 0) goto fail;
             if (source::ct_TextNs::cat(&buf, &cap, ek) != 0) goto fail;

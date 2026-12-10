@@ -257,7 +257,7 @@ impl LowerSession {
                 struct MethodSig *ms = &sym->adt()->traits[ti].m[mi];
                 /* D-034 (I2): a duplicate trait name spells its slot with a
                    key suffix; a unique name is the bare method. */
-                const char *sl = semantics::ct_trait_slot_text(ti, mi);
+                const char *sl = semantics::ct_TraitSlotNs::ct_trait_slot_text(ti, mi);
                 if (!sl || !t->text || strcmp(sl, t->text) != 0) continue;
                 if (idx >= ms->nparams) return 0;
                 return ms->ann_at(idx) == 2 || ms->ann_at(idx) == 3;

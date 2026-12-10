@@ -24,15 +24,21 @@ import symbols::SymbolsTypeText;
 #define N_METHOD 29
 
 namespace semantics;
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_TraitSlotNs {
+}
+
 /* D-054 W10: the host the slot-name lookups read. Bound once from the
    composition root; the slot helpers are parse-session helpers, not a
    process-level registry. */
 static struct Symbols *g_trait_slot_sym;
 
-pub void ct_trait_slot_set_sym(struct Symbols *sym);
-void ct_trait_slot_set_sym(struct Symbols *sym)
+impl ct_TraitSlotNs {
+pub static void ct_trait_slot_set_sym(struct Symbols *sym)
 {
     g_trait_slot_sym = sym;
+}
 }
 
 /* A stateless unit: the type exists only because a unit file is
@@ -41,17 +47,12 @@ pub struct TraitSlot {
     int unused;
 }
 
-pub int ct_overload_count(int impl_node, const char *name);
-pub int ct_overload_pos(int impl_node, int m);
-pub const char *ct_overload_key_text(const char *type);
-pub const char *ct_trait_slot_suffix(int ti, int mi);
-pub const char *ct_trait_slot_text(int ti, int mi);
-pub const char *ct_trait_impl_slot_text(int ti, struct Arena *ar, int mnode);
 
 /* D-028: how many methods of `impl_node` carry `name`, and which of them is
    `m`. Declaration order is the method chain order (`impl` appends), so the
    first overload keeps the old `<T>_<name>` symbol. */
-int ct_overload_count(int impl_node, const char *name)
+impl ct_TraitSlotNs {
+pub static int ct_overload_count(int impl_node, const char *name)
 {
     struct Arena *ar;
     int m, n;
@@ -65,8 +66,10 @@ int ct_overload_count(int impl_node, const char *name)
             n++;
     return n;
 }
+}
 
-int ct_overload_pos(int impl_node, int m)
+impl ct_TraitSlotNs {
+pub static int ct_overload_pos(int impl_node, int m)
 {
     struct Arena *ar;
     int k, pos;
@@ -86,6 +89,7 @@ int ct_overload_pos(int impl_node, int m)
     }
     return -1;
 }
+}
 
 /* D-028: `type_key` -> one identifier fragment. `[A-Za-z0-9]` is kept, every
    other byte is `_hh` (lower-case hex), which is injective and cannot collide
@@ -93,7 +97,8 @@ int ct_overload_pos(int impl_node, int m)
    encoding would exceed 120 bytes falls back to `h` + FNV-1a 32-bit, so a
    pathological 2000-byte type does not put a 6000-byte symbol into every call
    site. The result is pooled: callers only compare/concatenate it. */
-const char *ct_overload_key_text(const char *type)
+impl ct_TraitSlotNs {
+pub static const char *ct_overload_key_text(const char *type)
 {
     const char *key;
     const char *hex = "0123456789abcdef";
@@ -146,8 +151,10 @@ fail:
     source::ct_TextNs::release(&buf, &cap);
     return (const char *)0;
 }
+}
 
 /* D-034 (I2) / A2: 1 when the trait declares `name` more than once. */
+impl ct_TraitSlotNs {
 static int trait_slot_dup(int ti, int mi)
 {
     struct Symbols *sym = g_trait_slot_sym;
@@ -165,9 +172,11 @@ static int trait_slot_dup(int ti, int mi)
     }
     return 0;
 }
+}
 
 /* The `$<enc(parameters)>` tail of a duplicate-named slot, "" otherwise. */
-const char *ct_trait_slot_suffix(int ti, int mi)
+impl ct_TraitSlotNs {
+pub static const char *ct_trait_slot_suffix(int ti, int mi)
 {
     struct Symbols *sym = g_trait_slot_sym;
     struct MethodSig *m;
@@ -175,11 +184,11 @@ const char *ct_trait_slot_suffix(int ti, int mi)
     int cap = 0, k;
     const char *out;
 
-    if (!trait_slot_dup(ti, mi)) return "";
+    if (!ct_TraitSlotNs::trait_slot_dup(ti, mi)) return "";
     m = &sym->adt()->traits[ti].m[mi];
     if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
     for (k = 0; k < m->nparams; k++) {
-        const char *ek = ct_overload_key_text(m->type_at(k));
+        const char *ek = ct_TraitSlotNs::ct_overload_key_text(m->type_at(k));
         if (!ek) goto fail;
         if (source::ct_TextNs::cat(&buf, &cap, "$") != 0) goto fail;
         if (source::ct_TextNs::cat(&buf, &cap, ek) != 0) goto fail;
@@ -191,25 +200,29 @@ fail:
     source::ct_TextNs::release(&buf, &cap);
     return (const char *)0;
 }
+}
 
-const char *ct_trait_slot_text(int ti, int mi)
+impl ct_TraitSlotNs {
+pub static const char *ct_trait_slot_text(int ti, int mi)
 {
     struct Symbols *sym = g_trait_slot_sym;
     const char *suf;
 
     if (!sym || ti < 0 || ti >= sym->adt()->ntraits) return "";
     if (mi < 0 || mi >= sym->adt()->traits[ti].nm) return "";
-    suf = ct_trait_slot_suffix(ti, mi);
+    suf = ct_TraitSlotNs::ct_trait_slot_suffix(ti, mi);
     if (!suf) return (const char *)0;
     if (!suf[0]) return sym->adt()->traits[ti].m[mi].name;
     return source::ct_internf("%s%s", sym->adt()->traits[ti].m[mi].name, suf);
+}
 }
 
 /* The slot the impl method node `mnode` fills: name + the parameter type keys
    it declares. A unique trait name answers the bare spelling, exactly the
    pre-D-034 symbol. The first same-named row is the fallback, so an impl whose
    signature the trait does not match still lands on the slot it did before. */
-const char *ct_trait_impl_slot_text(int ti, struct Arena *ar, int mnode)
+impl ct_TraitSlotNs {
+pub static const char *ct_trait_impl_slot_text(int ti, struct Arena *ar, int mnode)
 {
     struct Symbols *sym = g_trait_slot_sym;
     const char *name;
@@ -236,8 +249,8 @@ const char *ct_trait_impl_slot_text(int ti, struct Arena *ar, int mnode)
         if (m->nparams != np) continue;
         ok = 1;
         for (pk = 0; pk < np && ok; pk++) {
-            const char *a = ct_overload_key_text(txt[pk]);
-            const char *b = ct_overload_key_text(m->type_at(pk));
+            const char *a = ct_TraitSlotNs::ct_overload_key_text(txt[pk]);
+            const char *b = ct_TraitSlotNs::ct_overload_key_text(m->type_at(pk));
             if (!a || !b || strcmp(a, b) != 0) ok = 0;
         }
         if (ok) {
@@ -247,5 +260,6 @@ const char *ct_trait_impl_slot_text(int ti, struct Arena *ar, int mnode)
     }
     if (pick < 0) pick = first;
     if (pick < 0) return "";
-    return ct_trait_slot_text(ti, pick);
+    return ct_TraitSlotNs::ct_trait_slot_text(ti, pick);
+}
 }

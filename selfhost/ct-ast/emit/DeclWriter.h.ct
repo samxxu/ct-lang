@@ -890,7 +890,7 @@ impl DeclSurfaceOps for DeclWriter {
                 if (t < 0 || t >= self->ctx->host->env.sym->adt()->ntraits) continue;
                 fprintf(self->ctx->host->env.out, "struct %s_vtbl {\n", self->ctx->host->env.sym->adt()->traits[t].name);
                 for (m = 0; m < self->ctx->host->env.sym->adt()->traits[t].nm; m++) {
-                    const char *fslot = semantics::ct_trait_slot_text(t, m);
+                    const char *fslot = semantics::ct_TraitSlotNs::ct_trait_slot_text(t, m);
                     if (!fslot) return self->dfail("out of memory");
                     fprintf(self->ctx->host->env.out, "    %s (*%s)(void *", self->ctx->host->env.sym->adt()->traits[t].m[m].ret,
                             fslot);
@@ -1151,7 +1151,7 @@ impl DeclImplOps for DeclWriter {
                    declares the name twice spells it with its key suffix; the
                    closure key above stays the parser's plain spelling. */
                 mslot = ti >= 0
-                        ? semantics::ct_trait_impl_slot_text(ti, self->ctx->host->env.arena, m)
+                        ? semantics::ct_TraitSlotNs::ct_trait_impl_slot_text(ti, self->ctx->host->env.arena, m)
                         : (*self->ctx->host->env.arena->node(m)).text2;
                 if (!mslot) return self->dfail("out of memory");
                 if (self->emit_closures(owner, (*self->ctx->host->env.arena->node(m)).line) != 0) return -1;
@@ -1293,7 +1293,7 @@ impl DeclImplOps for DeclWriter {
                 u = 0;
                 for (m = (*self->ctx->host->env.arena->node(n)).a; m >= 0; m = (*self->ctx->host->env.arena->node(m)).next) {
                     const char *vsl = ti >= 0
-                        ? semantics::ct_trait_impl_slot_text(ti, self->ctx->host->env.arena, m)
+                        ? semantics::ct_TraitSlotNs::ct_trait_impl_slot_text(ti, self->ctx->host->env.arena, m)
                         : (*self->ctx->host->env.arena->node(m)).text2;
                     if (!vsl) return self->dfail("out of memory");
                     if (u > 0) fputs(",\n", self->ctx->host->env.out);
@@ -1308,7 +1308,7 @@ impl DeclImplOps for DeclWriter {
                     for (dm = 0; dm < self->ctx->host->env.sym->adt()->traits[ti].nm; dm++) {
                         if (self->ctx->host->env.sym->adt()->traits[ti].m[dm].body < 0) continue;
                         if (ct_EmitQueryNs::writes(self->ctx->host->env.arena, n, self->ctx->host->env.sym->adt()->traits[ti].m[dm].name)) continue;
-                        const char *dsl = semantics::ct_trait_slot_text(ti, dm);
+                        const char *dsl = semantics::ct_TraitSlotNs::ct_trait_slot_text(ti, dm);
                         if (!dsl) return self->dfail("out of memory");
                         if (u > 0) fputs(",\n", self->ctx->host->env.out);
                         struct AdtTable *w11_adt_529 = self->ctx->host->env.sym->adt();
@@ -1543,7 +1543,7 @@ impl DeclImplOps for DeclWriter {
                                 tname, ct_EmitName::export_join(w11_adt_533->struct_at(si)->name,
                                                       tname, "_vtable"));
                     for (dm = 0; dm < self->ctx->host->env.sym->adt()->traits[ti].nm; dm++) {
-                        const char *asl = semantics::ct_trait_slot_text(ti, dm);
+                        const char *asl = semantics::ct_TraitSlotNs::ct_trait_slot_text(ti, dm);
                         if (!asl) return self->dfail("out of memory");
                         if (dm > 0) fputs(",\n", self->ctx->host->env.out);
                         struct AdtTable *w11_adt_539 = self->ctx->host->env.sym->adt();
@@ -2285,7 +2285,7 @@ impl DeclEmitOps for DeclWriter {
             return self->ctx->host->fail_from(at, msg);
         }
         {
-            const char *dslot = semantics::ct_trait_slot_text(ti, mi);
+            const char *dslot = semantics::ct_TraitSlotNs::ct_trait_slot_text(ti, mi);
             if (!dslot) return self->ctx->host->fail("out of memory");
             fprintf(self->ctx->host->env.out, "static %s ", sig->ret);
             struct AdtTable *w11_adt_567 = self->ctx->host->env.sym->adt();

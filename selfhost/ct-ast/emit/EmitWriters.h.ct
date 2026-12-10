@@ -5519,7 +5519,7 @@ impl EmitCallTailOps for ct_EmitCallTail {
                     break;
                 }
             if (mi_e >= 0) {
-                slot = semantics::ct_trait_slot_text(ti_e, mi_e);
+                slot = semantics::ct_TraitSlotNs::ct_trait_slot_text(ti_e, mi_e);
                 if (!slot) return ct_host->fail("out of memory");
             }
         }
@@ -5609,7 +5609,7 @@ impl EmitCallTailOps for ct_EmitCallTail {
     ai2 = 0;
     if (tm2 >= 0)
         for (i = 0; i < ct_host->env.sym->adt()->traits[tm2].nm; i++) {
-            const char *sl = semantics::ct_trait_slot_text(tm2, i);
+            const char *sl = semantics::ct_TraitSlotNs::ct_trait_slot_text(tm2, i);
             if (sl && strcmp(sl, slot) == 0) {
                 mm2 = i;
                 break;
@@ -8524,16 +8524,16 @@ impl EmitSupportOps for ct_EmitSupport {
         const char *out;
 
         if (impl_node < 0 || m < 0 || m >= ct_host->env.arena->nnode()) return "";
-        n = semantics::ct_overload_count(impl_node, (*ct_host->env.arena->node(m)).text2);
+        n = semantics::ct_TraitSlotNs::ct_overload_count(impl_node, (*ct_host->env.arena->node(m)).text2);
         if (n <= 1) return "";
-        pos = semantics::ct_overload_pos(impl_node, m);
+        pos = semantics::ct_TraitSlotNs::ct_overload_pos(impl_node, m);
         if (pos <= 0) return "";
         if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
         for (p = (*ct_host->env.arena->node(m)).a; p > 0; p = (*ct_host->env.arena->node(p)).next) {
             const char *ty = semantics::ct_OwnText::emit_gsub_type_text(own_host(), (*ct_host->env.arena->node(p)).text);
             const char *ek;
             if (!ty) ty = (*ct_host->env.arena->node(p)).text;
-            ek = semantics::ct_overload_key_text(ty);
+            ek = semantics::ct_TraitSlotNs::ct_overload_key_text(ty);
             if (!ek) goto fail;
             if (source::ct_TextNs::cat(&buf, &cap, "$") != 0) goto fail;
             if (source::ct_TextNs::cat(&buf, &cap, ek) != 0) goto fail;
