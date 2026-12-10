@@ -3,10 +3,10 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3c-O70-RULINGS-1`（O7.0 前置裁定；只写文档，不改源码、不改批次目标、不提交） |
-| 状态 | 裁定（2026-12-10）：B1–B4、B6–B12 由 ARCH/REQ/EDITOR 落计划；**B5 待所有者 D-045 签字** |
+| 状态 | 裁定（2026-12-10）：B1–B4、B6–B12 由 ARCH/REQ/EDITOR 落计划；**B5 所有者 D-045 2026-12-10 改判为方法化 + AST receiver 规则扩展**（规则细节见 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md)）；O7.6 冻结至 LANG-61 落地 |
 | 基线 | `8d6a56490`（`v1.6.0` 线；审计基线 `64873bb76`；`ct-free-baseline.tsv` 头 `d31b11ef9`） |
 | 性质 | 只读设计：`selfhost/**`、`test/**` 一行未改；本文件只新增裁定与证据 |
-| 依据 | [阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) · [REF-3c 计划](../planning/ref3c-free-function-closeout.md) · [REF-3b](../planning/ref3b-type-level-oo.md) · [需求池](../planning/requirements-pool.md) · [D-045](../decisions/D-045.md) · [D-048](../decisions/D-048.md) · [D-050](../decisions/D-050.md) |
+| 依据 | [阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) · [REF-3c 计划](../planning/ref3c-free-function-closeout.md) · [REF-3b](../planning/ref3b-type-level-oo.md) · [需求池](../planning/requirements-pool.md) · [D-045](../decisions/D-045.md) · [D-048](../decisions/D-048.md) · [D-050](../decisions/D-050.md) · [D-065](../decisions/D-065.md) · [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) · [D-064](../decisions/D-064.md) |
 | HEAD 事实 | `free_fn_check` 98 单元 / 1,425 未标 / 65 tagged；`type_level_check` 79 / 0 / 0；`check_type_caps` 红（`Stmt methods 15 > 12`）；`module_check --limits 12/12` **22** 条 |
 | 复现 | §8 |
 
@@ -18,7 +18,7 @@
 2. **B2**：49 条 `ps_*` 落 **grammar 同单元的 5 个静态 companion + `ct_PsSem` 增 9 个方法**，`ParseSupport` 的 84 个方法一个不加；调用点只做 `ps_x(` → `ct_Ps*::x(` 的机械重命名，`put_json_parse` 保留 `callback`。
 3. **B3**：本轮**不改 `types.tsv` 既有行的 kind**；`LModule`（49 字段）与 `TModule`（47 条自由函数、42 条计划实例方法）作为“不升级”的硬证据；升级前置写死 4 条，任何一条不成立就不升。
 4. **B4**：`Emitter` 的 29 条落 `ct_EmitBind`（7）/`ct_EmitCfg`（12）/`ct_EmitRun`（10）；`EntryWriter` 的 16 条（10 pure + 6 未标）落 `ct_EntryText`（6）/`ct_EntryMap`（10）；`EmitBoundary` 的 28 条落 `ct_EmitBoundaryCfg`（10）/`Plan`（9）/`Run`（9），27 个 fixture 名与第 28 条 `emit_boundary_abi_source` 同 commit 更新。
-5. **B5（所有者 D-045 签）**：9 条 `sym_*` + `symbols_new` 保留自由函数，在 `free_fn_check` 新增 `facade` 类别（`type-level-exceptions` 单独登记不能清 `untagged`）；14 条表行 helper 内联；6 条 static helper 收成 `Symbols` 的私有静态方法（1→7）；1,058 处链式调用不动；不得引入表方法。
+5. **B5（所有者 D-045，2026-12-10 改判）**：**不走 facade，`Symbols` 改类型方法化**——9 条 `sym_*` 成为 `Symbols` 实例方法（`s->scope()`），`symbols_new` 删除、调用点改 `Symbols::new()`；14 条表行 helper 内联；6 条 static helper 收进私有 `ct_SymRows`；`Symbols` 公开方法 10（9 accessor + `new`）≤ cap 10；`type-level-exceptions.tsv` 的 10 条 facade 例外删除；`ct-free: facade` 不新增；**1,058 处链式调用不改**，依赖新的语言卡 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md)。
 6. **B6**：O7.11 承接 23 条 `pure`（`AmalgamWriter` 16 / `Module` 3 / `EmitWriters` 4），三单元不在 1,425 内；出口 `pure=0` 只由 O7.5（10 条）+ O7.11（23 条）共同达成，且不得给三个已超限类型加方法。
 7. **B7**：`test/**` 的**语义期望**不动，4 个结构 fixture 允许随单元形状**同 commit** 更新，并在提交信息里逐条写明旧/新形状。
 8. **B8**：递归统一规则——同单元互递归挂 `use` trait 拿 proto，纯自递归改显式栈；12 个活跃单元逐个在 unit 卡点名走哪条，goldens/seed 逐字不变。
@@ -252,44 +252,75 @@ PY
 - 每个 companion 收尾 ≤12 方法（本裁定全部满足），因此不依赖 B1-6 的 cap 收敛工作流；
 - 新宿主需要 `types.tsv` 行 + `module.toml types` 同步；`Emitter` / `EntryWriter` / `EmitBoundary` 三行 kind 不变。
 
-## 5. B5 · `Symbols` / D-045（所有者签字项）
+## 5. B5 · `Symbols` / D-045（所有者 2026-12-10 改判：方法化）
 
-> 本节只能由 **D-045 所有者**签字；ARCH/REQ/EDITOR 的技术意见不替代该签字。未签之前 O7.6 保持 NO-GO。
+> 2026-12-10 所有者改判：**不走 facade，`Symbols` 改类型方法化；1,058 处链式调用不改，扩 AST 的 method-on-temporary 规则**。本节取代早前“9 条 `sym_*` 保留 + `ct-free: facade` 类别”的建议；该建议不再作为落点。语言规则单独立卡 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) 与 [D-064](../decisions/D-064.md)，**不夹带进 REF-3c**；O7.6 在 LANG-61 落地前保持冻结。
 
-### 5.1 9 条 `sym_*` + `symbols_new`：保留，新增 `facade` 类别
+### 5.1 9 条 accessor → `Symbols` 实例方法
 
-- 保留 9 条 `sym_*`（`symbols/Symbols.h.ct:1676-1684`）与 `symbols_new`（`:1632`）为自由函数。它们是 D-045 的 opaque-leaf facade：整体就是 `return &self-><table>`，调用方链式取表指针；方法化后 receiver 是临时值，AST 路径拒绝（`type-level-exceptions.tsv:7-14` 已写明）。
-- **类别选 `facade`，不选“只登记 `type-level-exceptions`”**：`free_fn_check` 只数 `ct-free:` 标签（`free_fn_check.py:160-186`），`type-level-exceptions.tsv` 只被 `type_level_check` 读取（`type_level_check.py:72`、`:304-320`）。只登记 exceptions，`untagged=0` 永远差这 10 条。
-- 落地：`free_fn_check.py:40` 的 `CATEGORIES` 增加 `"facade"`，同步更新 `:10` 的 docstring 与计划 §5.1 的表；**同时保留** `type-level-exceptions.tsv:15-24` 的 10 行（类型级检查仍需要）。
-- 收窄规则（写进计划，防止 `facade` 变成新逃生口）：`ct-free: facade` 只允许出现在同时满足“该 `(path,function)` 已登记 `type-level-exceptions.tsv` + 理由含 `D-045`”的行；`facade` 不得用于 impl 方法（工具已强制）。
+`symbols/Symbols.h.ct:1676-1684` 的 9 条 `sym_*` 全部改成 `impl Symbols` 的实例方法，方法名去掉 `sym_` 前缀、函数体仍是 `return &self-><table>`：
 
-### 5.2 14 条表行 helper：内联进调用者
+| 旧自由函数 | 新方法 | 返回 | 表字段 |
+| --- | --- | --- | --- |
+| `sym_scope(self)` | `s->scope()` | `struct Scope *` | `scope` |
+| `sym_ctx(self)` | `s->ctx()` | `struct ParseCtx *` | `ctx` |
+| `sym_types(self)` | `s->types()` | `struct TypeTable *` | `types` |
+| `sym_bares(self)` | `s->bares()` | `struct BareTable *` | `bares` |
+| `sym_aliases(self)` | `s->aliases()` | `struct AliasExport *` | `alias_export` |
+| `sym_imports(self)` | `s->imports()` | `struct ImportAliasTable *` | `imports` |
+| `sym_adt(self)` | `s->adt()` | `struct AdtTable *` | `adt` |
+| `sym_fns(self)` | `s->fns()` | `struct FnRegistry *` | `fns` |
+| `sym_cnames(self)` | `s->cnames()` | `struct CNameTable *` | `cnames` |
 
-`fnparam_rows_at/push` … `struct_rows_at/push`（`Symbols.h.ct:598-694`）只在本单元被调用，首参是 `row` 表指针，方法化会违反 REF-3b §6（`row` 不对象化）。裁定：**全部内联进调用者**，不引入表方法。
+调用点保持 `sym_*(s)->...` 的链式写法（1,058 处，§5.6），解析到新方法后接收者变成**指针型临时量**；这要求 AST 放宽 `E-LOWER-001`，由 §5.6 与 LANG-61 承担。
+
+### 5.2 `symbols_new`：删除，调用点改 `Symbols::new()`
+
+`Symbols.h.ct:1632` 的 `symbols_new` 删除，调用点改为静态方法 `Symbols::new()`；`symbols_new` 不再出现在任何 facade 名单或例外表里。`Symbols::new` 计入 §5.5 的公开方法 10。
+
+### 5.3 14 条表行 helper：内联进调用者
+
+`fnparam_rows_at/push` … `struct_rows_at/push`（`Symbols.h.ct:598-694`，7 对共 14 条）只在本单元被调用，首参是 `row` 表指针，方法化会违反 REF-3b §6（`row` 不对象化）。裁定：**全部内联进调用者**，不引入表方法。
 
 注意实测：并非每条只有 1 个调用点——`methparam_rows_at` 有 3 处（`:420/:428/:449`）、`field_rows_at` 有 3 处（`:576/:1092/:3111`）、`field_rows_push` 有 2 处（`:2602/:3152`）、`fnparam_rows_at` 有 2 处（`:1644/:3334`）；其余 10 条各 1 处。内联时把 3 行边界判断一并展开，保持每个调用点的 `!t || i < 0 || i >= t->nrows` 语义不变。
 
-### 5.3 6 条 static helper：收成 `Symbols` 的私有静态方法
+### 5.4 6 条 static helper：收进私有 `ct_SymRows`
 
-`type_index_hash`（`:30`）、`sym_rows_ensure`（`:1699`）、`sym_free_char_rows`（`:3888`）、`sym_free_pset`（`:3896`）、`sym_free_fieldset`（`:3903`）、`impl_tparam`（`:4266`）都不满足“无状态 namespace”（前五个带表指针/行池）。裁定：作为 `impl Symbols` 的**私有 static 方法**（`fn_rows_*` 内联后，`sym_rows_ensure` 由各调用点直接 `Symbols::rows_ensure(...)`）：
+`type_index_hash`（`:30`）、`sym_rows_ensure`（`:78` 声明 / `:1698` 定义）、`sym_free_char_rows`（`:3888`）、`sym_free_pset`（`:3896`）、`sym_free_fieldset`（`:3903`）、`impl_tparam`（`:4266`）都不满足“无状态 namespace”（前五个带表指针/行池）。裁定：收进同单元一个**私有、0 字段、static-only** 的 `ct_SymRows`（不 `pub`、不进 `types.tsv` 公开面、不占 `Symbols` 方法面）：
 
-- `Symbols` 方法数 1 → **7**（`Symbols::new` + 6），仍 ≤ `check_symbols_methods.py:28` 的 `CAP = 10`，也 ≤12；
-- `Symbols` 字段 11 不动；`types.tsv:164` 的 `host` 不动；
-- 不新增类型，不碰九条 record trait 与 87 个基线方法（`check_symbols_methods.py:184-200` 继续绿）。
+- `fn_rows_*` 内联后，`sym_rows_ensure` 由各调用点直接 `ct_SymRows::rows_ensure(...)`；
+- `ct_SymRows` 6 条方法，≤12；`Symbols` 的公开方法面因此保持 §5.5 的 10，不被这 6 条挤占；
+- 不新增模块级 `g_*`；`type_index_hash` 保持纯函数语义（同一输入同一桶）。
 
-### 5.4 不动项
+### 5.5 上限与例外
 
-- **1,058 处链式调用不动**（`grep -rhoE "sym_(...)->"` 实测 1,058；含普通调用共 1,898）。本轮不给 `sym_*` 加 receiver，调用点零改动。
-- **不得引入表方法**：14 条 helper 内联、6 条 static 归 `Symbols`，都不产生 `FnTable::` / `ScopeStack::` 方法。
-- `symbols_new` 的 `facade` 理由写“D-045 facade wrapper；实参是 `Symbols::new`”（`:1632-1635`），不写成 factory。
+| 项 | 裁定 |
+| --- | --- |
+| `Symbols` 公开方法 | **10** = 9 accessor + `Symbols::new`，≤ `check_symbols_methods.py:28` 的 `CAP = 10`（也 ≤12） |
+| `Symbols` 字段 / kind | 11 字段不动；`types.tsv:164` 的 `host` 不动 |
+| 九条 record trait / 87 个基线方法 | 不动；`check_symbols_methods.py:184-200` 继续绿 |
+| `type-level-exceptions.tsv` | 删除 `:15-24` 的 10 条 facade 例外（9 accessor + `symbols_new`），删后该文件无数据行，只留注释头 |
+| `ct-free: facade` | **不新增**；`free_fn_check.py:40` 的 `CATEGORIES` 不加类别，`ct-free` 允许集合仍是 `ffi`/`entry`/`callback`/`test` |
+| `module_check --externals --leaves Symbols` | 仍是 10（cap 10）：9 个方法 + `new` 的导出面，计数不变、名字变 |
+| 表方法 | 不引入；14 条 helper 内联、6 条进 `ct_SymRows`，都不产生 `FnTable::` / `ScopeStack::` 方法 |
 
-### 5.5 签字块
+### 5.6 1,058 处链式调用：不改，改 AST 规则
+
+`grep -rhoE "sym_(...)->"` 实测 **1,058** 处（含普通调用共 1,898）。方法化后这些调用点源码零改动，但接收者变成指针型临时量：`s->scope()->find_var(x)` 的 `s->scope()` 是 `struct Scope *` 临时值。AST 路径当前只在“语句起点 / 赋值起点”放行（`EmitWriters.h.ct:1862` 的文案：“a method call on a temporary is only allowed at the start of a statement or of an assignment”），链式取用会报 `E-LOWER-001`。
+
+因此：
+
+- 唯一出口是 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md)：只放宽**指针型临时接收者**（pointer-valued temporary receiver）的方法调用，值型临时量仍拒；
+- 1,058 处落局部绑定（“A 方案”）已被所有者否决；保留 facade 也已被否决；
+- LANG-61 落地前 O7.6 不开窗，也不用 `ffi`/`facade` 例外顶上。
+
+### 5.7 签字块
 
 | 项 | 裁定 | 签字 |
 | --- | --- | --- |
-| B5 | 9 条 `sym_*` + `symbols_new` 保留为 `facade`；14 条 helper 内联；6 条 static 归 `Symbols` 私有静态；1,058 处链式调用不动 | **所有者 D-045：待签（2026-12-10）** |
+| B5 | 方法化 + AST receiver 规则扩展：9 条 accessor 成实例方法、`symbols_new` → `Symbols::new`、14 inline、6 private `ct_SymRows`、`Symbols` 10 公开方法、删 10 条 facade 例外、无 facade、1,058 处不改 | **所有者 D-045：2026-12-10 已裁（方法化方向）**；规则细节由 LANG-61 / D-064 收口 |
 
-未签的后果：O7.6 保持 [审计 §9](../reviews/2026-12-10-ref3c-blocker-audit.md) 的 NO-GO；不得以“`ffi` 先顶上”或“只登记 exceptions”开工。
+后果：B5 不再阻塞 O7.0 的收口；但 **O7.6 冻结（依赖 LANG-61）**——LANG-61 未落地前，`E-LOWER-001` 仍会拒绝 §5.1 的链式调用，O7.6 不得开窗。
 
 ## 6. B6–B12
 
@@ -355,7 +386,7 @@ PY
 | B2 `ParseSupport` 落点 | §2 | ARCH | — |
 | B3 kind 政策 | §3 | ARCH（D-050 记录） | — |
 | B4 `Emitter`/`EntryWriter`/`EmitBoundary` | §4 | ARCH；fixture 文本 **EDITOR** | — |
-| **B5 `Symbols`/D-045** | §5 | **所有者 D-045** | ARCH/REQ/EDITOR 均不可代签 |
+| **B5 `Symbols`/D-045** | §5 | **所有者 D-045（2026-12-10 已裁：方法化 + AST 规则扩展）**；规则细节 LANG-61 / D-064 | ARCH/REQ/EDITOR 均不可代签 |
 | B6 出口 `pure=0` | §6.1 | REQ | — |
 | B7 fixture 口径 | §6.2 | EDITOR + ARCH | — |
 | B8 递归规则 | §6.3 | ARCH | — |
@@ -364,7 +395,7 @@ PY
 | B11 seed | §6.6 | DEV/VERIFY | — |
 | B12 需求锚点 | §6.7 | REQ（已完成） | — |
 
-O7.0 的出口（二值）：上表除 B5 外全部有结论并写入计划；B5 未签时 O7.6 保持 NO-GO，其余批次不受影响（O7.0 可先收口 B1–B4、B6–B12）。
+O7.0 的出口（二值）：上表全部有结论并写入计划；B5 已由所有者 2026-12-10 改判为方法化，其规则细节转入 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md)，**不再阻塞 O7.0 收口**。O7.6 的开工条件是 LANG-61 落地，在此之前保持冻结；其余批次不受影响。
 
 ## 8. 复现命令
 
@@ -430,7 +461,7 @@ check-docs: OK
 
 - 不改 `selfhost/**`、不改 `test/**`、不提交（本文件是唯一产物）；
 - 不把 `row` 记录改成假对象；不为凑数给 `row` 加方法；
-- 不用 `ct-free: pure`/`factory` 做例外；`facade` 只限 D-045 的 10 行；
+- 不用 `ct-free: pure`/`factory` 做例外；`ct-free: facade` 不新增（B5 已改判方法化）；
 - 不把 12 的既有超限债偷偷塞进 REF-3c 的出口；也不把 `check_type_caps` 降级成“仅记录”；
-- 不在 B5 未签前开 O7.6；不以 `ffi` 冒充 `facade`；
+- 不在 LANG-61 落地前开 O7.6；不以 `ffi`/`facade` 例外代替方法化（所有者已否决）；
 - 不改用户语法、C ABI、诊断文本/码、goldens 期望，不 bump、不打 tag。

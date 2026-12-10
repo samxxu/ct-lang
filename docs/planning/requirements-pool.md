@@ -819,14 +819,14 @@ Comparison<int>::min(__args);
 | `what` | 把 `selfhost/ct-ast` 的 95 个基线单元、1,425 条未标自由函数逐条处置为实例方法、静态方法/工厂或明确无状态 namespace；仅 `ffi`/`entry`/`callback`/`test` 可标 `ct-free:`，`pure`/`factory` 不得作为例外。出口是 `free_fn_check` 报 `0 legacy` **且** `pure=0`（含 O7.11 的 23 条 tagged-only 单元 `pure`），`type_level_check` 保持 `0 pinned / 0 new`。 |
 | `why` | REF-3 的 O0–O6 以“按子系统下降 + 不涨”为验收，O6 后没有 O7；`ct-free-baseline.tsv` 只是只缩不涨的棘轮，不逼归零。REF-3b 只覆盖 79 个行为类型，`row` 记录上的 1,425 条自由函数不在其判据内，所以类型级绿与 unit 级 1,425 并存。计划见 [REF-3c](ref3c-free-function-closeout.md)；历史口径见 [REF-3](ref3-oo-unitization.md) 与 [REF-3b](ref3b-type-level-oo.md)；开工判定见 [阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md)。 |
 | `priority` | `P2`（结构维护；不阻塞发布；所有者 2026-12-10 已确认全量 `untagged = 0` 口径） |
-| `status` | `planned`（[REF-3c](ref3c-free-function-closeout.md)；[D-060](../decisions/D-060.md) 已裁定 B1–B4/B6–B12；B5 待所有者；O7.0 工具/壳待落地） |
+| `status` | `planned`（[REF-3c](ref3c-free-function-closeout.md)；[D-065](../decisions/D-065.md) 已裁定 B1–B4/B6–B12；B5 已裁（所有者 2026-12-10：`Symbols` 方法化）；O7.6 依赖 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md)；O7.0 工具/壳待落地） |
 | `owner` | REQ（口径/验收）；ARCH（对象边界/裁定）；DEV（O7.0–O7.11）；VERIFY（门禁/seed/goldens）；REV/EDITOR（签收） |
 | `last-touched` | `2026-12-10` |
-| `block` | B5（Symbols/D-045 facade）待所有者签字；B1–B4/B6–B12 已由 D-060 落定；O7.0 剩余为 `type_cap_report` 与 companion 壳落地，不是裁定。 |
+| `block` | **O7.6 冻结（依赖 LANG-61）**：B5 已由所有者 2026-12-10 裁为方法化（9 方法 + 14 inline + 6 private、删 10 条 facade 例外、1,058 处调用点不改），规则细节在 [D-064](../decisions/D-064.md)；B1–B4/B6–B12 已由 D-065 落定；O7.0 剩余为 `type_cap_report` 与 companion 壳落地，不是裁定。 |
 
 > 出口口径与批次划分见 [REF-3c](ref3c-free-function-closeout.md) §2.2/§4.1；本条目只登记“做什么、为什么、优先级”，不重复实现方案。
 > 2026-12-10 审计新增 O7.0（前置）与 O7.11（tagged-only 单元 `pure` 收口）：这三个单元的 54 条 tagged 不在 1,425 baseline 内，其中 23 条 `pure` 是 `pure=0` 出口的必要补充。
-> 裁定：[D-060](../decisions/D-060.md)（B1–B4/B6–B12 已签；B5 待所有者）。
+> 裁定：[D-065](../decisions/D-065.md)（B1–B4/B6–B12 已签）；B5 由所有者 2026-12-10 改判为方法化，规则细节见 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md)；O7.6 冻结至 LANG-61 落地。
 
 ## REQ-CAP-CONV-1 — 既有超限类型 cap 收敛与 row 归位
 
@@ -834,13 +834,13 @@ Comparison<int>::min(__args);
 | --- | --- |
 | `id` | `REQ-CAP-CONV-1` |
 | `what` | 对 31 个既有字段/方法超 12 的类型与 35 个带方法的 `row` 类型做字段瘦身、对象拆分与 kind 归位；以 `tools/type_cap_report.py` 的真实计数为准，`tools/gates/type-cap-baseline.tsv` 只降不升。 |
-| `why` | D-060 B1：`check_type_caps`/`module_check --limits` 的方法计数失真（`ParseSupport` 读 2/真 84），既有超限不能继续藏在计数盲区；REF-3c 只要求新增/增长面 ≤12，存量收敛需独立工作流。 |
+| `why` | D-065 B1：`check_type_caps`/`module_check --limits` 的方法计数失真（`ParseSupport` 读 2/真 84），既有超限不能继续藏在计数盲区；REF-3c 只要求新增/增长面 ≤12，存量收敛需独立工作流。 |
 | `priority` | `P3`（结构维护；不阻塞 REF-3c/O7） |
 | `status` | `planned` |
 | `owner` | REQ（口径）；ARCH（拆分/kind）；DEV；REV/EDITOR |
 | `last-touched` | `2026-12-10` |
 | `block` | 先由 O7.0 落地 `type_cap_report.py` 与 only-down baseline；不占 REF-3c 出口，不阻塞 O7.1–O7.11。 |
 
-> 来源：[D-060](../decisions/D-060.md) §2；[O7.0 裁定设计](../design/ref3c-o70-rulings.md) §1。
+> 来源：[D-065](../decisions/D-065.md) §2；[O7.0 裁定设计](../design/ref3c-o70-rulings.md) §1。
 
 

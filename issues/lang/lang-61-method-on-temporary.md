@@ -1,0 +1,144 @@
+# LANG-61 · 指针型临时接收者的方法调用
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | language（方法调用 / AST 降级 receiver 规则） |
+| 定性 | **能力缺口**：方法调用的接收者是“指针型临时量”时被一律拒绝；`Symbols` 方法化与 1,058 处链式调用都卡在这里 |
+| 严重度 | P2（语言规则；阻塞 REF-3c O7.6，不影响现有用户代码） |
+| 锚点 | `v1.6.0` 线，2026-12-10 |
+| 状态 | **open（未排期；红证待立）** |
+| 提出 | USER（2026-12-10，REF-3c O7.0 B5 改判：`Symbols` 方法化 + 放宽 method-on-temporary） |
+| 窗口 | 待定（见 §7；不夹带进 REF-3c） |
+| 决策 | [D-064](../../docs/decisions/D-064.md)：只放宽指针型临时接收者 |
+| 依赖 | [D-045](../../docs/decisions/D-045.md) 的 `Symbols` 十槽对外面；REF-3c O7.6 冻结等本卡 |
+| owner | ARCH（规则/边界）；DEV（parser/AST/emit）；REQ（验收口径）；REV（复核） |
+
+## 1 现象
+
+方法调用的接收者来自一次方法调用（AST 里是 `N_MCALL` 的临时值）时，降级只在两种位置放行：
+
+```ct
+f().m();            // 语句起点：允许
+int r = f().m();    // 赋值/声明初始化式右值起点：允许
+int r = g(f().m()); // 实参位置：拒绝
+```
+
+错误文案（`E-LOWER-001`，`selfhost/ct-ast/diag/DiagRegistry.h.ct:60`，产出点
+`selfhost/ct-ast/emit/EmitWriters.h.ct:1862`）：
+
+```text
+error: a method call on a temporary is only allowed at the start of a statement or of an assignment
+```
+
+这条规则把**值型**和**指针型**临时接收者一起拒了。指针型的典型形态是表访问器：
+
+```ct
+int at = s->sym_scope()->find_var(name)->slot;
+```
+
+`sym_scope(s)` 的全部实现是 `return &self->scope;`（`symbols/Symbols.h.ct:1676-1684`），返回值是
+`struct Scope *`——它不拥有存储，也不延长任何对象的存活期。但作为 `N_MCALL` 的结果，它仍被当成“临时量”，
+链式取用就落在第 3 种位置以外，被拒。`Symbols.h.ct:1486` 的字段注释、
+`tools/gates/type-level-exceptions.tsv` 的 10 行都记录了这个约束。
+
+## 2 代价
+
+- **1,058 处**调用点（`grep -rhoE "sym_(...)->"`；含普通调用共 1,898）都是 `sym_*(s)->...` 的链式形态；
+- 两个候选出路都被所有者否决（2026-12-10）：
+  - **A 本地绑定**：每处先落 `struct Scope * t = sym_scope(s);`——调用点规模与可读性不可接受，语言缺口仍在；
+  - **B 保留 facade**：9 条 `sym_*` + `symbols_new` 继续做自由函数，新增 `ct-free: facade` 或只登记
+    `type-level-exceptions`——`Symbols` 没有回到对象面，`untagged` 永远差 10 条；
+- 结果是 REF-3c 的 O7.6（`Symbols` 方法化）在规则落地前无法开工。
+
+## 3 期望
+
+**只放宽指针型临时接收者的方法调用，值型临时量维持原规则**（[D-064](../../docs/decisions/D-064.md) §2）：
+
+```ct
+// 全部允许（接收者静态类型是 T *，且根是已存在的存储）
+s->scope()->find_var(name);
+int at = s->scope()->find_var(name)->slot;   // 实参/初始化式里的链式取用
+if (s->fns()->fn_at(i) != 0) { ... }         // 条件位置
+a->next()->b()->c();                         // 多 hop，每 hop 各物化一次
+
+// 全部仍拒绝（值型临时量 / 指针根是值临时量 / 左侧有未物化的副作用操作数）
+int r = g(f().m());
+ptr = f().field->m();
+p = (&f())->m();
+g(h(), s->scope()->find_var(n));
+```
+
+发射形态沿用既有 hoist（只求值一次、活到语句结束）：
+
+```c
+struct Scope * __ct_tmp0 = s->scope();
+int at = __ct_tmp0->find_var(...)->slot;
+```
+
+## 4 规则边界
+
+**允许位置**
+
+1. 语句 / 赋值 / 声明初始化式起点（既有例外，不变）；
+2. 链式调用的中间节（后续方法调用、字段访问、下标的前驱）；
+3. 实参、`if`/`while` 条件、`return` 表达式、`&&`/`||` 与比较运算的操作数；
+4. 多个指针型 hop：声明顺序自内向外，运行顺序与源码从左到右一致。
+
+**安全边界**
+
+- 接收者静态类型必须是指针（`T *`、接口指针、`ct_*` 指针）；值、容器句柄、`Str`、`Option`/`Result`、聚合字面量/复合临时量不适用；
+- 指针链的根必须是已存在的存储（`self`、参数、局部、堆对象或其字段）；`f().field`、`&f()`、`(&agg).x` 的指针**不**放行（指向值临时对象，随该临时量结束）；
+- 接收者左侧、同一语句内不得有**未物化**的副作用操作数（方法调用/赋值/自增）；有则仍报错，避免 hoist 改变求值顺序；
+- hoist 不复制被指对象、不 `retain`/`release`、不改所有权；被指对象的存活期由原持有者保证。
+
+**与既有例外 / spec 的关系**
+
+- `EmitWriters.h.ct:1862` 的 `top == 0` 快速路径保留；新增判定只在其前面加“指针且满足上述边界”，不删原报错路径；
+- spec §4.5（方法调用重写）里“提升**只允许**在两种位置”的句子改写为“**值型**接收者只允许在两种位置”，并新增指针型接收者条款；
+- `E-LOWER-001` 文案与码**默认不改**（同一文案只对值型临时量保留，触发条件收窄）；
+- **不改 C ABI、不改值接收者规则、不改接口接收者的 hop 规则**。
+
+## 5 验收
+
+**红证（先于实现，当前编译器上必须红）**
+
+- 新建 `test/ast/p161_ptrtmp.sh`，最小三条：
+  1. `int at = use(s->scope()->find_var(n));`（实参位置）
+  2. `if (s->fns()->fn_at(i) != 0) { }`（条件位置）
+  3. 两级 hop 的中间节（`s->scope()->owner->fn_at(i)` 形态）
+- 红证提交是实现的父提交，记录 `baseline` sha 与原始输出（格式同 LANG-59/LANG-60 §7）。
+
+**绿证（实现后，原始输出贴回本卡）**
+
+- 上述三条编译、运行，结果与“先落局部绑定”的等价写法逐字一致；
+- 生成的 C 含 `struct Scope * __ct_tmpN = s->scope();`，且 `s->scope()` 只求值一次；
+- `Symbols` 方法化后 1,058 处调用点源码零改动，`free_fn_check --ratchet`、`type_level_check`、ref1 全绿；
+- goldens/seed：`selfhost` 内部符号与 hoist 行变化与 unit 同 commit 重钉（`gen-seed.sh` + `bootstrap/MANIFEST.sha256`），用户可见 goldens 不变。
+
+**负例（必须仍报错，文案逐字不变）**
+
+- 值型临时量：`int r = g(f().m());`、`if (f().m()) { }`；
+- 指针根是值临时量：`f().field->m()`、`(&f())->m()`、`(&agg).x->m()`；
+- 接收者左侧有未物化的副作用操作数：`g(h(), s->scope()->find_var(n))`；
+- 数组 / 函数指针声明符结果作接收者；
+- 接口接收者的既有 hop 规则（`a.m()->n()`）不变。
+
+**spec / 诊断 / 门禁**
+
+- spec §4.5 增补本条款（不新增章节编号）；
+- `docs/diagnostics/codes.md` 与 `test/ast/errors/diag-codes.tsv` 无新增行（复用 `E-LOWER-001`）；
+- 全量：`bash selfhost/check-all.sh`、`python3 test/docs/check-docs.py` 绿。
+
+## 6 不做
+
+- 不放宽值型临时接收者的位置限制；
+- 不放宽对值临时量取地址（`&f()`）与指向值临时对象的指针；
+- 不为了 1,058 处调用点改语法、加新运算符或新糖；
+- 不保留 `Symbols` facade，也不新增 `ct-free: facade` 类别（所有者已否决）；
+- 不改 C ABI、诊断码、goldens 期望；
+- 不把本卡的改动夹带进 REF-3c 的批次 commit。
+
+## 7 版本与 phase
+
+- **待定**：本卡只收窄既有诊断的触发条件、不加新语法，可作 PATCH 候选；若按“新语言能力”处理则为 MINOR。由所有者在收口时指定，本卡不自行占 phase、不改 `CTC_VERSION`；
+- REF-3c 只是消费方：**O7.6 冻结（依赖 LANG-61）**，本卡落地并收口前不开窗。
