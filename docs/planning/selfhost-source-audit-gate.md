@@ -4,18 +4,18 @@
 | --- | --- |
 | 状态 | **方案（2026-12-10），待 REQ/ARCH 签收；不改代码** |
 | 目标 | 阻止“Ct 外壳、C 风格”的新代码；存量只降不升；优先使用 Ct 已有语言特性 |
-| 范围 | [D-059](../decisions/D-059.md)：只审 `selfhost/ct-ast/**/*.ct` / `*.h.ct`；`lib/core` 另阶段 |
+| 范围 | [D-068](../decisions/D-068.md)：只审 `selfhost/ct-ast/**/*.ct` / `*.h.ct`；`lib/core` 另阶段 |
 | 挂靠 | G1（`g1-source-audit`），不新增门禁编号 |
 | 现有基础 | `free_fn_check` + `type_level_check` 已在 G1 |
 | 特性对照 | [特性审计覆盖矩阵](../reviews/2026-12-10-source-audit-feature-coverage.md)：多数 Ct 特性尚无审计项 |
 | 自动化 | [源码审计自动化](source-audit-automation.md)：AST 规则 + 置信度 + 豁免，人工只审告警 |
-| 事实源 | [D-060](../decisions/D-060.md)：`ct audit --json`；规则在外部分析器 |
-| JSON 粒度 | [D-061](../decisions/D-061.md)：schema v1，选中节点 |
-| baseline/豁免 | [D-062](../decisions/D-062.md)：unit+规则计数；REV 批 90 天豁免 |
-| 规则升级 | [D-063](../decisions/D-063.md)：2 phase、FP<5% 才升 H |
-| 门禁执行 | [D-065](../decisions/D-065.md)：挂 G1，全量 facts + diff，H 阻断/W 报告 |
-| 实施顺序 | [D-066](../decisions/D-066.md)：S0 spike → S1 facts → H → W → R → G1 |
-| 小决策 | [D-067](../decisions/D-067.md)：CLI/S0 unit/H3-H4/baseline/人工残余/core 阶段 |
+| 事实源 | [D-069](../decisions/D-069.md)：`ct audit --json`；规则在外部分析器 |
+| JSON 粒度 | [D-070](../decisions/D-070.md)：schema v1，选中节点 |
+| baseline/豁免 | [D-071](../decisions/D-071.md)：unit+规则计数；REV 批 90 天豁免 |
+| 规则升级 | [D-072](../decisions/D-072.md)：2 phase、FP<5% 才升 H |
+| 门禁执行 | [D-074](../decisions/D-074.md)：挂 G1，全量 facts + diff，H 阻断/W 报告 |
+| 实施顺序 | [D-075](../decisions/D-075.md)：S0 spike → S1 facts → H → W → R → G1 |
+| 小决策 | [D-076](../decisions/D-076.md)：CLI/S0 unit/H3-H4/baseline/人工残余/core 阶段 |
 | 当前基线 | 79 行为类型 / 0 type-level 债；1425 legacy 自由函数；147 `g_*`；793 malloc/free；309 goto；105 switch |
 
 ## 1 为什么现有门禁不够

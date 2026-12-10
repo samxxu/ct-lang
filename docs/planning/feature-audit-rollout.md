@@ -7,7 +7,7 @@
 | 目标 | 每个 F-ID 都有正向夹具、审计项、H/W 负例、R 计数；缺口可机械发现 |
 | 规则 | [H/W/R 规则规格](feature-audit-rules.md) |
 | 完整性 | [spec-feature-map](spec-feature-map.tsv)：§4 93 节 → F-ID |
-| 实施顺序 | [D-066](../decisions/D-066.md)：S0 spike 先行 |
+| 实施顺序 | [D-075](../decisions/D-075.md)：S0 spike 先行 |
 | 挂靠 | G1（`g1-source-audit`），不新增门禁编号 |
 
 ## 1 每个 F-ID 的完成定义

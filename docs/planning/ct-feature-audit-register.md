@@ -5,8 +5,8 @@
 | 状态 | **权威清单（2026-12-10），审计规则/夹具/报告按本表 ID 对齐** |
 | 来源 | [capabilities.tsv](../capabilities.tsv) 20 项 + [language-spec](../language-spec.md) §4 全部小节 |
 | 原则 | 每个特性必须有审计项；新增语言特性必须补本表行，否则 G1 不算完成 |
-| 范围 | [D-059](../decisions/D-059.md)：首版只审 `selfhost/ct-ast/**` 的 `.ct` / `.h.ct` |
-| 治理 | [D-066](../decisions/D-066.md)：spec-feature-map 为完整性锚点，F-ID 不复用 |
+| 范围 | [D-068](../decisions/D-068.md)：首版只审 `selfhost/ct-ast/**` 的 `.ct` / `.h.ct` |
+| 治理 | [D-075](../decisions/D-075.md)：spec-feature-map 为完整性锚点，F-ID 不复用 |
 | 关联 | [源码审计门禁](selfhost-source-audit-gate.md) · [特性覆盖矩阵](../reviews/2026-12-10-source-audit-feature-coverage.md) · [自动化方案](source-audit-automation.md) · [落地计划](feature-audit-rollout.md) · [规则规格](feature-audit-rules.md) · [A1 映射](../../test/planning/feature-audit-coverage.tsv) |
 
 ## 1 审计级别
