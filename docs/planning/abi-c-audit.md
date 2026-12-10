@@ -7,6 +7,7 @@
 | 对象 | `--lib` 生成的 `<base>.abi.c` / `.abi.h` / archive |
 | 门禁 | `selfhost/check-all.sh` 第 17 道 `check-abi-quality.sh` |
 | 原则 | ABI 契约优先；不混普通 C 质量门禁 |
+| 强度 | [D-080](../decisions/D-080.md)：新产物硬零；存量 baseline 只降 |
 
 ## 1 检查项
 
