@@ -870,6 +870,12 @@ section_ref3c() {
     # the last one also checks 474 -> 277.
     run "O7.7 grammar unit shape" \
         python3 test/ref1/check_o77_units.py
+    # O7.8 (semantics-rest/program closeout): every unit here is a `row`, so
+    # the helpers land on explicit static-only namespaces; the big units split
+    # into two companions to stay <=12 methods.  `LANDED` grows one unit per
+    # red/green pair; the last one also checks 277 -> 190.
+    run "O7.8 semantics/program unit shape" \
+        python3 test/ref1/check_o78_units.py
 }
 
 section_r6revdep() {
