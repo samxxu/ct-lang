@@ -291,6 +291,7 @@ A 是**终局**，但 v1.1 只承诺“strict profile 可强制”，不承诺�
 | v1.2 全局默认 strict（V1 欠账） | `v1-PH-2 / S9` | v1.2 train | 默认翻转；`selfhost/`、`lib/core/` 迁到边界单元并零 allow；`examples`/`test` 能迁则迁、C 互操作用例显式 allow；`ct migrate` 为旧包写 `c-boundary = allow` |
 | v1.2 源码狗粮化 | `v1-PH-2 / S8b` | v1.2 train | 用最新特性压缩 selfhost `.ct`（方法化/容器化/`?`/`String`/`match`）；用户语料生成 C 逐字节不变，生成 C 只要求可读（[dogfooding](../planning/dogfooding.md)） |
 | v1.2 样例与文档去指针化 | `v1-PH-2 / S8c` | v1.2 train | 每个特性 ≥1 样例（example + test + doc）；非 C 互操作样例去 `char *`/`->`/`malloc`；README/tutorial/guide/idioms/snippets 同步（[TEST-27](../../issues/testing/test27-feature-examples-pointer-free.md)） |
+| v1.7 指针型临时接收者 | [`v1-PH-7`](../phases/v1-PH-7/card.md) | **v1.7.0** | 语言行为放宽（MINOR）：只放行指针型临时接收者，值型临时量仍拒；`E-LOWER-001` 文案/码与 C ABI 不变；解冻 REF-3c O7.6（[LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md)；卡状态冻结，待排期/所有者解冻） |
 
 > **v1-PH-2 已开卡（2026-11-25，规划中）**：所有者同日裁定**不再单开 v1.3/v1.4/v1.5**，
 > 存量欠账全部折进 [卡 §2](../phases/v1-PH-2/card.md) 的 S0–S10：**S1a-0 放开容量上限 →

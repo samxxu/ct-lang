@@ -6,7 +6,7 @@
 | 状态 | 裁定（2026-12-10）：B1–B4、B6–B12 由 ARCH/REQ/EDITOR 落计划；**B5 所有者 D-045 2026-12-10 改判为方法化 + AST receiver 规则扩展**（规则细节见 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md)）；O7.6 冻结至 LANG-61 落地 |
 | 基线 | `8d6a56490`（`v1.6.0` 线；审计基线 `64873bb76`；`ct-free-baseline.tsv` 头 `d31b11ef9`） |
 | 性质 | 只读设计：`selfhost/**`、`test/**` 一行未改；本文件只新增裁定与证据 |
-| 依据 | [阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) · [REF-3c 计划](../planning/ref3c-free-function-closeout.md) · [REF-3b](../planning/ref3b-type-level-oo.md) · [需求池](../planning/requirements-pool.md) · [D-045](../decisions/D-045.md) · [D-048](../decisions/D-048.md) · [D-050](../decisions/D-050.md) · [D-065](../decisions/D-065.md) · [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) · [D-064](../decisions/D-064.md) |
+| 依据 | [阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) · [REF-3c 计划](../planning/ref3c-free-function-closeout.md) · [REF-3b](../planning/ref3b-type-level-oo.md) · [需求池](../planning/requirements-pool.md) · [D-045](../decisions/D-045.md) · [D-048](../decisions/D-048.md) · [D-050](../decisions/D-050.md) · [D-067](../decisions/D-067.md) · [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) · [D-064](../decisions/D-064.md) |
 | HEAD 事实 | `free_fn_check` 98 单元 / 1,425 未标 / 65 tagged；`type_level_check` 79 / 0 / 0；`check_type_caps` 红（`Stmt methods 15 > 12`）；`module_check --limits 12/12` **22** 条 |
 | 复现 | §8 |
 

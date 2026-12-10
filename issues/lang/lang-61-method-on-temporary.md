@@ -6,9 +6,9 @@
 | 定性 | **能力缺口**：方法调用的接收者是“指针型临时量”时被一律拒绝；`Symbols` 方法化与 1,058 处链式调用都卡在这里 |
 | 严重度 | P2（语言规则；阻塞 REF-3c O7.6，不影响现有用户代码） |
 | 锚点 | `v1.6.0` 线，2026-12-10 |
-| 状态 | **open（未排期；红证待立）** |
+| 状态 | **planned（[v1-PH-7](../../docs/phases/v1-PH-7/card.md) / `v1.7.0`；卡冻结，待排期/所有者解冻；红证待立）** |
 | 提出 | USER（2026-12-10，REF-3c O7.0 B5 改判：`Symbols` 方法化 + 放宽 method-on-temporary） |
-| 窗口 | 待定（见 §7；不夹带进 REF-3c） |
+| 窗口 | `v1-PH-7`，provisional `2026-12-18 ～ 12-24`（见 §7；不夹带进 REF-3c） |
 | 决策 | [D-064](../../docs/decisions/D-064.md)：只放宽指针型临时接收者 |
 | 依赖 | [D-045](../../docs/decisions/D-045.md) 的 `Symbols` 十槽对外面；REF-3c O7.6 冻结等本卡 |
 | owner | ARCH（规则/边界）；DEV（parser/AST/emit）；REQ（验收口径）；REV（复核） |
@@ -140,5 +140,8 @@ int at = __ct_tmp0->find_var(...)->slot;
 
 ## 7 版本与 phase
 
-- **待定**：本卡只收窄既有诊断的触发条件、不加新语法，可作 PATCH 候选；若按“新语言能力”处理则为 MINOR。由所有者在收口时指定，本卡不自行占 phase、不改 `CTC_VERSION`；
-- REF-3c 只是消费方：**O7.6 冻结（依赖 LANG-61）**，本卡落地并收口前不开窗。
+- **已定：`v1-PH-7` / `v1.7.0`（MINOR）**。语言行为放宽不是 bug fix，按 MINOR 处理；phase 卡见
+  [docs/phases/v1-PH-7/card.md](../../docs/phases/v1-PH-7/card.md)，状态“冻结（待排期/所有者解冻）”，
+  需求条目 [`REQ-LANG-61-1`](../../docs/planning/requirements-pool.md)；
+- 窗口 provisional `2026-12-18 ～ 12-24`：与 REF-3c 单写者串行，上一项未收口不因日期自动开工；
+- REF-3c 只是消费方：**O7.6 冻结（依赖 LANG-61）**，本卡 E7-6 满足前不开窗；`Symbols` 方法化与 1,058 处调用点不改属于 O7.6，不在本卡实现。

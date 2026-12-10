@@ -4,6 +4,7 @@
 > 只读审计/ADR/清单可以并行；源码修改必须按本队列串行。
 > `v1.3.6` / `v1.3.7` / `v1.3.8` / `v1.4.0` 均已发布或已交付；本队列从 CORE-STR 开始；v1.4.1 顺延一天，REF-4 R4-4 顺延。
 > **2026-12-10 重开**：REF-3 O0–O6、REF-4 R4-0–R4-5 均已交付；本次只登记 [REF-3c](ref3c-free-function-closeout.md) 的 O7.0–O7.11 **规划窗口**（冻结，未启用），不改变任何在途工作流。
+> **2026-12-10 排期（provisional）**：REF-3c.0（O7.0）暂定 `2026-12-11 ～ 12-17`，owner DEV；[LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [v1-PH-7](../phases/v1-PH-7/card.md) 暂定 `2026-12-18 ～ 12-24`。O7.1–O7.4 在 O7.0 后按序；O7.5–O7.7 在 LANG-61 之后（同一批 selfhost 单写者）；O7.8–O7.11 顺延。日期是 provisional，不是承诺，上一项未收口不顺延开工。
 
 | 顺序 | 窗口 | 工作流 | 写不写源码 | 说明 |
 | ---: | --- | --- | --- | --- |
@@ -21,20 +22,21 @@
 | 7 | 已交付 | REF-3 O4 | 写 selfhost | `TBuilder` → 对象方法 + 子 builder；**已交付** |
 | 8 | 已交付 | REF-3 O5 | 写 selfhost | `Expr`/`Parser`/`Stmt`；内含 3 片；**已交付** |
 | 9 | 已交付 | REF-3 O6 | 写 selfhost | `EmitWriters`/`Module`；内含 2 片；**已交付** |
-| REF-3c.0 | 裁定已签（D-065），工具落地待排期 | REF-3c O7.0 口径与裁定 | 不写 selfhost（改 `test/ref1/check_type_caps.py` 计数口径与 `tools/**`） | 9 项：B1/B2/B3/B4/B5/B6/B7/B9/B12；见 [REF-3c](ref3c-free-function-closeout.md) §2.4 |
-| REF-3c.1 | 待 O7.0 落地（B2/B7 已签） | REF-3c O7.1 解析支撑与边界 | 写 selfhost | 178 条；5 个 `ct_Ps*` companion + `ct_PsSem` |
-| REF-3c.2 | 可开（O7.0 收口后） | REF-3c O7.2 所有权与类型推断 | 写 selfhost | 137 条；开工前补 B8 递归清单 |
-| REF-3c.3 | 带条件（B8 规则） | REF-3c O7.3 LIR 降级 | 写 selfhost | 236 条；递归面最大 |
-| REF-3c.4 | 待 O7.0 落地（B3/B10 已签） | REF-3c O7.4 模块与 TIR | 写 selfhost | 116 条；`LModule`/`TModule` 默认不升 kind |
-| REF-3c.5 | 待 O7.0 落地（B4/B7 已签） | REF-3c O7.5 发射与发射边界 | 写 selfhost | 150 条；`ct_EmitBind`/`ct_EntryText`/`ct_EntryMap` |
-| REF-3c.6 | 冻结（依赖 LANG-61） | REF-3c O7.6 诊断、符号与源位置 | 写 selfhost | 134 条；`Symbols` 方法化（9 方法 + 14 inline + 6 private `ct_SymRows`、删 10 条 facade 例外、1,058 处调用点不改）；前置 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) |
-| REF-3c.7 | 待 O7.0 落地（B1/B7 已签） | REF-3c O7.7 grammar 其余 | 写 selfhost | 197 条；`Stmt` 既有红入基线 |
-| REF-3c.8 | 带条件（B7 已签） | REF-3c O7.8 semantics 其余与 program | 写 selfhost | 87 条；`check_check_entry` 同 commit |
-| REF-3c.9 | 可开（O7.0 收口后） | REF-3c O7.9 pkg | 写 selfhost | 103 条 |
-| REF-3c.10 | 带条件（B7 已签） | REF-3c O7.10 build 其余、ast、cli、lex、main | 写 selfhost | 87 条；`lower_boundary_*` fixture |
-| REF-3c.11 | 待 O7.0/O7.5（B6 已签） | REF-3c O7.11 tagged-only 单元 `pure` 收口 | 写 selfhost | 23 条 `pure`；三单元不在 1,425 内 |
+| REF-3c.0 | 2026-12-11 ～ 12-17（provisional；owner DEV） | REF-3c O7.0 口径与裁定 | 不写 selfhost（改 `test/ref1/check_type_caps.py` 计数口径与 `tools/**`） | 9 项：B1/B2/B3/B4/B5/B6/B7/B9/B12；见 [REF-3c](ref3c-free-function-closeout.md) §2.4 |
+| LANG-61 | 2026-12-18 ～ 12-24（provisional；owner DEV） | LANG-61 / [v1-PH-7](../phases/v1-PH-7/card.md) 指针型临时接收者 | 写 selfhost + `test/ast` | 只放宽指针型临时接收者，值型仍拒；`E-LOWER-001` 文案/码不变；ABI/值接收者不变；E7-6 满足后解冻 REF-3c.6 |
+| REF-3c.1 | O7.0 后按序（provisional） | REF-3c O7.1 解析支撑与边界 | 写 selfhost | 178 条；5 个 `ct_Ps*` companion + `ct_PsSem` |
+| REF-3c.2 | O7.0 后按序（provisional） | REF-3c O7.2 所有权与类型推断 | 写 selfhost | 137 条；开工前补 B8 递归清单 |
+| REF-3c.3 | O7.0 后按序（provisional） | REF-3c O7.3 LIR 降级 | 写 selfhost | 236 条；递归面最大 |
+| REF-3c.4 | O7.0 后按序（provisional） | REF-3c O7.4 模块与 TIR | 写 selfhost | 116 条；`LModule`/`TModule` 默认不升 kind |
+| REF-3c.5 | LANG-61 后（provisional） | REF-3c O7.5 发射与发射边界 | 写 selfhost | 150 条；`ct_EmitBind`/`ct_EntryText`/`ct_EntryMap` |
+| REF-3c.6 | LANG-61 后（provisional；依赖 LANG-61 E7-6） | REF-3c O7.6 诊断、符号与源位置 | 写 selfhost | 134 条；`Symbols` 方法化（9 方法 + 14 inline + 6 private `ct_SymRows`、删 10 条 facade 例外、1,058 处调用点不改）；前置 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) |
+| REF-3c.7 | LANG-61 后（provisional） | REF-3c O7.7 grammar 其余 | 写 selfhost | 197 条；`Stmt` 既有红入基线 |
+| REF-3c.8 | 顺延（provisional） | REF-3c O7.8 semantics 其余与 program | 写 selfhost | 87 条；`check_check_entry` 同 commit |
+| REF-3c.9 | 顺延（provisional） | REF-3c O7.9 pkg | 写 selfhost | 103 条 |
+| REF-3c.10 | 顺延（provisional） | REF-3c O7.10 build 其余、ast、cli、lex、main | 写 selfhost | 87 条；`lower_boundary_*` fixture |
+| REF-3c.11 | 顺延（provisional） | REF-3c O7.11 tagged-only 单元 `pure` 收口 | 写 selfhost | 23 条 `pure`；三单元不在 1,425 内 |
 
-> REF-3c.0–REF-3c.11 是**规划登记**，不是排期承诺：D-065 已签 B1–B4/B6–B12；B5 由所有者 2026-12-10 改判为 `Symbols` 方法化（依赖 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md)）；O7.1/O7.4/O7.5/O7.7 待 O7.0 工具/companion 壳落地；**O7.6 在 LANG-61 落地前不得开窗**。
+> REF-3c.0–REF-3c.11 是**规划登记**，不是排期承诺：D-067 已签 B1–B4/B6–B12；B5 由所有者 2026-12-10 改判为 `Symbols` 方法化（依赖 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md)）；O7.1–O7.4 在 O7.0 后按序；O7.5–O7.7 在 LANG-61（`v1-PH-7`）之后；O7.8–O7.11 顺延；**O7.6 在 LANG-61 的 E7-6 满足前不得开窗**。
 
 
 ## 规则
@@ -49,7 +51,7 @@
 
 - REF-4 R4-0–R4-5、REF-3 O0–O6 已交付：上表对应行只作历史记录，不再占用窗口；
 - REF-3c 的 O7.0 不写 selfhost（改 `test/ref1/check_type_caps.py` 计数口径与 `tools/**`），可与只读工作并行；但 9 项裁定结论必须落文档后，O7.x 才可申请窗口；
-- REF-3c O7.1 / O7.4 / O7.5 / O7.7 在 O7.0 落地前冻结；**O7.6 冻结至 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) 落地**（B5 已裁方法化）；
+- REF-3c O7.1–O7.4 在 O7.0 落地前冻结；O7.5–O7.7 在 LANG-61（`v1-PH-7`）之后；**O7.6 冻结至 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) 的 E7-6 满足**（B5 已裁方法化）；
 - REF-3c 每批的 seed 重钉（`gen-seed.sh` + MANIFEST）与 unit 同 commit；上一批收口证据（`free_fn_check` / `type_level_check` / `check-all` / seed / goldens / docs）齐全才开下一批；
 - 所有源码窗口单写者。
 

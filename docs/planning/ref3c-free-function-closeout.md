@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3c`（REF-3 的 unit 级收口；无 phase 号、不 bump、不打 tag） |
-| 状态 | **计划（2026-12-10）；O7.0 裁定已签（[D-065](../decisions/D-065.md)）；B5 所有者 2026-12-10 改判为方法化（依赖 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md)）；O7.6 冻结；O7.0 工具/companion 壳待落地** |
+| 状态 | **计划（2026-12-10）；O7.0 裁定已签（[D-067](../decisions/D-067.md)）；B5 所有者 2026-12-10 改判为方法化（依赖 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md)）；O7.6 冻结；O7.0 工具/companion 壳待落地** |
 | 性质 | selfhost 结构重构；不改语言特性、C ABI、诊断、用户可见行为 |
 | 基线 | `v1.6.0` 线；审计时 HEAD `64873bb76`（`v1.6.0-6-g64873bb76`）；`ct-free-baseline.tsv` 头 `# baseline: d31b11ef9` |
 | 依据 | [REF-3](ref3-oo-unitization.md) · [REF-3b](ref3b-type-level-oo.md) · [类型级审计](../reviews/2026-12-09-selfhost-type-oo-audit.md) · [开工前阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [SH-152](../../issues/selfhost/sh152-type-level-oo-gate.md) |
@@ -95,20 +95,20 @@ type_level_check: OK (79 behaviour type(s), 0 pinned type(s), 0 new free instanc
 
 | 批次 | 判定 | 依据 |
 | --- | --- | --- |
-| O7.0 | **裁定已签，工具/壳待落地** | D-065 已裁定 B1–B4、B6–B12；B5 已由所有者 2026-12-10 改判方法化；剩余是工具/companion 壳落地 |
-| O7.1 | **裁定已签（D-065），待 O7.0 落地** | B2/B7 已裁定：5 个 `ct_Ps*` companion + `ct_PsSem`；fixture 同 commit |
+| O7.0 | **裁定已签，工具/壳待落地** | D-067 已裁定 B1–B4、B6–B12；B5 已由所有者 2026-12-10 改判方法化；剩余是工具/companion 壳落地 |
+| O7.1 | **裁定已签（D-067），待 O7.0 落地** | B2/B7 已裁定：5 个 `ct_Ps*` companion + `ct_PsSem`；fixture 同 commit |
 | O7.2 | **可开工** | 两单元都是 `row`，不受 A9/类型级约束；递归按 B8 清单补入 unit 卡 |
 | O7.3 | **带条件** | `LowerSession` 是 `row`，A9 不挡；但递归面最大，须先定统一规则（B8） |
-| O7.4 | **裁定已签（D-065），待 O7.0 落地** | B3 默认不升 kind；B10 A2 按实测 |
-| O7.5 | **裁定已签（D-065），待 O7.0 落地** | B4 子对象落点已定（`ct_EmitBind`/`ct_EntryText`/`ct_EntryMap`）；B7 fixture 同 commit |
+| O7.4 | **裁定已签（D-067），待 O7.0 落地** | B3 默认不升 kind；B10 A2 按实测 |
+| O7.5 | **裁定已签（D-067），待 O7.0 落地** | B4 子对象落点已定（`ct_EmitBind`/`ct_EntryText`/`ct_EntryMap`）；B7 fixture 同 commit |
 | O7.6 | **冻结（依赖 LANG-61）** | B5 已裁为方法化（所有者 2026-12-10）：`Symbols` 改 10 个公开方法，1,058 处链式调用不改；开工前置是 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) 落地 |
-| O7.7 | **裁定已签（D-065），待 O7.0 落地** | B1 计数基线 + B7 fixture 同 commit |
+| O7.7 | **裁定已签（D-067），待 O7.0 落地** | B1 计数基线 + B7 fixture 同 commit |
 | O7.8 | **带条件** | 单元多为 `row`；同 commit 更新 `check_check_entry` |
 | O7.9 | **可开工** | pkg 7 单元全 `row`；`ct_pkg_*` 保留 `ffi` |
 | O7.10 | **带条件** | 11 个 `lower_boundary_*` 被 fixture 钉住、`Lexer` 在 pin 列表 |
 | O7.11 | **B6 已裁定，待 O7.0/O7.5** | O7.11 承接 23 条 `pure`（`AmalgamWriter` 16 / `Module` 3 / `EmitWriters` 4） |
 
-D-065 后，O7.1 / O7.4 / O7.5 / O7.7 的裁定已签，等 O7.0 的工具/companion 壳落地；O7.2 / O7.9 可在 O7.0 后开工；O7.6 冻结，等 LANG-61 落地（B5 方法化已裁）；O7.3 / O7.8 / O7.10 / O7.11 按各自条件执行。
+D-067 后，O7.1 / O7.4 / O7.5 / O7.7 的裁定已签，等 O7.0 的工具/companion 壳落地；O7.2 / O7.9 可在 O7.0 后开工；O7.6 冻结，等 LANG-61 落地（B5 方法化已裁）；O7.3 / O7.8 / O7.10 / O7.11 按各自条件执行。
 
 ### 2.1 范围
 
@@ -163,7 +163,7 @@ D-065 后，O7.1 / O7.4 / O7.5 / O7.7 的裁定已签，等 O7.0 的工具/compa
 ### 2.4 O7.0 前置（开工前必须完成）
 
 > O7.0 不缩任何 unit 的基线，只修口径与裁定；允许改 `test/ref1/check_type_caps.py`（计数口径）与 `tools/**` 的只读校验/汇总脚本，**不改 `selfhost/**` 源码**。
-> 2026-12-10 [D-065](../decisions/D-065.md) 已裁定 B1–B4、B6–B12；B5 由所有者 2026-12-10 改判为方法化（§2.4 B5 行），规则细节转 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md)。O7.0 剩余工作是工具/companion 壳落地，不是裁定。
+> 2026-12-10 [D-067](../decisions/D-067.md) 已裁定 B1–B4、B6–B12；B5 由所有者 2026-12-10 改判为方法化（§2.4 B5 行），规则细节转 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md)。O7.0 剩余工作是工具/companion 壳落地，不是裁定。
 
 | 项 | 前置内容 | 交付 | 裁定人 |
 | --- | --- | --- | --- |
@@ -533,6 +533,11 @@ REF-3c 默认沿用 REF-3/REF-3b 的维护工作流：
 ### 8.3 provisional 排期
 
 > 条件排期，不是日期承诺。开工条件是所有者确认 `untagged = 0`（2026-12-10 已确认），不是日期到期。
+>
+> **provisional 顺序（2026-12-10 排期）**：O7.0 `2026-12-11 ～ 12-17`（owner DEV；O7.0 仍是无 phase 的维护工作流，只改 `test/**` 计数口径与 `tools/**`）→
+> [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [`v1-PH-7`](../phases/v1-PH-7/card.md) `2026-12-18 ～ 12-24`（语言规则，`v1.7.0`）→
+> O7.1 → O7.2 → O7.3 → O7.4（O7.0 后按序）→ O7.5 → O7.6 → O7.7（LANG-61 之后，同一 selfhost 单写者）→ O7.8 → O7.9 → O7.10 → O7.11（顺延）。
+> 日期为 provisional，不是承诺；上一项未收口不因日期自动开工。**O7.6 解冻条件**：`v1-PH-7` 的 E7-6 满足（1,058 处调用点源码零改动，`free_fn_check` / `type_level_check` / ref1 全绿）。
 
 | 批次 | 预估工作日 | 前置 | 交付 |
 | --- | ---: | --- | --- |
@@ -542,7 +547,7 @@ REF-3c 默认沿用 REF-3/REF-3b 的维护工作流：
 | O7.3 | 8–10 | O7.2 收口 | 8 个 LIR unit 归零；递归改显式栈 |
 | O7.4 | 5–7 | O7.3 收口 | 模块/TIR 5 个 unit 归零 |
 | O7.5 | 6–8 | O7.4 收口 | 发射 10 个 unit 归零；`LirPrinter` 对象 |
-| O7.6 | 5–7 | O7.5 收口 **且 LANG-61 落地** | 诊断/符号/源 10 个 unit 归零；`Symbols` 方法化（9 方法 + 14 inline + 6 private，删 10 条 facade 例外，1,058 处调用点不改） |
+| O7.6 | 5–7 | O7.5 收口 **且 LANG-61 的 E7-6 满足**（`v1-PH-7`） | 诊断/符号/源 10 个 unit 归零；`Symbols` 方法化（9 方法 + 14 inline + 6 private，删 10 条 facade 例外，1,058 处调用点不改） |
 | O7.7 | 8–10 | O7.6 收口 | grammar 其余 27 个 unit 归零；`Stmt` 上限问题先裁定 |
 | O7.8 | 4–6 | O7.7 收口 | semantics 其余/program 9 个 unit 归零 |
 | O7.9 | 5–7 | O7.8 收口 | pkg 7 个 unit 归零 |
@@ -618,7 +623,7 @@ PY
 
 | 批次 | 判定 | 与 §2.0 对齐 |
 | --- | --- | --- |
-| O7.0 | 裁定已签（D-065），工具/壳待落地 | 前置 9 项裁定已签（B5 已由所有者 2026-12-10 改判方法化）；剩余为工具/companion 壳 |
+| O7.0 | 裁定已签（D-067），工具/壳待落地 | 前置 9 项裁定已签（B5 已由所有者 2026-12-10 改判方法化）；剩余为工具/companion 壳 |
 | O7.1 | 待 O7.0 落地（B2/B7 已签） | 同 §2.0 |
 | O7.2 | 可开工（补 B8 递归清单） | 同 §2.0 |
 | O7.3 | 带条件（先定统一递归规则；B8） | 同 §2.0 |
