@@ -1,6 +1,6 @@
 # REF-1 W6d: one module directory, one declaration (D-040 D2).
 module = "pkg"
 owns = ["Pkg.h.ct", "PkgGit.h.ct", "PkgIndex.h.ct", "PkgInstall.h.ct", "PkgLock.h.ct", "PkgMeta.h.ct", "PkgStore.h.ct", "PkgText.h.ct"]
-types = ["DepList", "IndexRow", "LockParsedRow", "LockRow", "Pkg", "PkgGit", "PkgIndex", "PkgInstall", "PkgLock", "PkgMeta", "PkgRec", "PkgStore", "PkgText", "Sha256", "ShaPaths", "ct_Cache", "ct_Fetched", "ct_GitFetcher", "ct_InstallPlanner", "ct_LockBuffer", "ct_RecBuffer", "ct_IndexModelNs", "ct_PkgGitNs"]
+types = ["DepList", "IndexRow", "LockParsedRow", "LockRow", "Pkg", "PkgGit", "PkgIndex", "PkgInstall", "PkgLock", "PkgMeta", "PkgRec", "PkgStore", "PkgText", "Sha256", "ShaPaths", "ct_Cache", "ct_Fetched", "ct_GitFetcher", "ct_InstallPlanner", "ct_LockBuffer", "ct_RecBuffer", "ct_IndexModelNs", "ct_PkgGitNs", "ct_PkgLockNs"]
 exports = ["Pkg", "PkgIndex", "PkgStore"]
 deps = ["source"]

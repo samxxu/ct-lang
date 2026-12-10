@@ -531,6 +531,7 @@ struct pkg_IndexRow;
 struct pkg_PkgStore;
 struct pkg_Sha256;
 struct pkg_ShaPaths;
+struct pkg_ct_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
 struct pkg_LockParsedRow;
@@ -543,6 +544,8 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct pkg_ct_PkgLockNs {
+};
 struct pkg_PkgLock {
     int unused;
 };
@@ -562,17 +565,17 @@ struct pkg_LockParsedRow {
     char * nsr;
     char dig[80];
 };
-int ct_pkg_pkgo_lock_reserve(struct pkg_ct_LockBuffer *, int);
-int ct_pkg_pkg_lockrows_ensure(struct pkg_LockRow * *, int *, int);
-int ct_pkg_pkg_lockparsed_ensure(struct pkg_LockParsedRow * *, int *, int);
-int ct_pkg_pkg_ptrrows_ensure(char * * *, int *, int);
-int ct_pkg_pkgo_recs_ensure(struct pkg_ct_RecBuffer *, int);
-int ct_pkg_pkg_verify_lock(const char *, struct pkg_LockRow * *, int *, int *);
-int ct_pkg_pkg_lock_keep(struct pkg_Pkg *, struct Vec_char_p *, char *, size_t);
-int ct_pkg_pkg_update(const char *);
-int ct_pkg_pkg_update_v2(const char *);
-int ct_pkg_pkg_verify(const char *, int);
-int ct_pkg_pkg_verify_strict(void);
-int ct_pkg_manifest_strict_default(void);
+int ct_pkg_ct_PkgLockNs_pkgo_lock_reserve(struct pkg_ct_LockBuffer * lock, int need);
+int ct_pkg_ct_PkgLockNs_pkg_lockrows_ensure(struct pkg_LockRow * * rows, int * cap, int need);
+int ct_pkg_ct_PkgLockNs_pkg_lockparsed_ensure(struct pkg_LockParsedRow * * rows, int * cap, int need);
+int ct_pkg_ct_PkgLockNs_pkg_ptrrows_ensure(char * * * rows, int * cap, int need);
+int ct_pkg_ct_PkgLockNs_pkgo_recs_ensure(struct pkg_ct_RecBuffer * recs, int need);
+int ct_pkg_ct_PkgLockNs_pkg_verify_lock(const char * prog, struct pkg_LockRow * * rows, int * nlock, int * cap);
+int ct_pkg_ct_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p * seen, char * dst, size_t cap);
+int ct_pkg_ct_PkgLockNs_pkg_update_v2(const char * prog);
+int ct_pkg_ct_PkgLockNs_pkg_update(const char * prog);
+int ct_pkg_ct_PkgLockNs_pkg_verify_strict();
+int ct_pkg_ct_PkgLockNs_pkg_verify(const char * prog, int strict);
+int ct_pkg_ct_PkgLockNs_manifest_strict_default();
 
 #endif

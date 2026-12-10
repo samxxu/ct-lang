@@ -516,6 +516,7 @@ struct pkg_IndexRow;
 struct pkg_PkgStore;
 struct pkg_Sha256;
 struct pkg_ShaPaths;
+struct pkg_ct_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
 struct pkg_LockParsedRow;

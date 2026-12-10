@@ -536,6 +536,7 @@ struct pkg_IndexRow;
 struct pkg_PkgStore;
 struct pkg_Sha256;
 struct pkg_ShaPaths;
+struct pkg_ct_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
 struct pkg_LockParsedRow;
@@ -1207,7 +1208,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_commit(void *self, const char * k
 static int ct_pkg_PkgInstall_pkg_PkgInstallOps_lock_append(void *self, const char * publisher, const char * name, const char * version, const char * kind, const char * source, const char * commit_col, const char * nsroot, const char * dig) {
     struct pkg_PkgInstall *_self = self;
     int w;
-    if (ct_pkg_pkgo_lock_reserve((&_self->lock), (_self->lock.len + 1)) != 0)     {
+    if (ct_pkg_ct_PkgLockNs_pkgo_lock_reserve((&_self->lock), (_self->lock.len + 1)) != 0)     {
         fprintf(stderr, "ctc: ct.lock is too large to merge\n");
         return (-1);
     }
@@ -1219,7 +1220,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_lock_append(void *self, const cha
         if (w < (_self->lock.cap - _self->lock.len))         {
             break;
         }
-        if (ct_pkg_pkgo_lock_reserve((&_self->lock), ((_self->lock.len + w) + 1)) != 0)         {
+        if (ct_pkg_ct_PkgLockNs_pkgo_lock_reserve((&_self->lock), ((_self->lock.len + w) + 1)) != 0)         {
             fprintf(stderr, "ctc: ct.lock is too large to merge\n");
             return (-1);
         }
@@ -1233,7 +1234,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_lock_append(void *self, const cha
 static int ct_pkg_PkgInstall_pkg_PkgInstallOps_report_append(void *self, const char * publisher, const char * name, const char * version, const char * kind, const char * url, const char * store, const char * tag, const char * commit_col, const char * dig, int existed) {
     struct pkg_PkgInstall *_self = self;
     struct pkg_PkgRec * rec;
-    if (ct_pkg_pkgo_recs_ensure((&_self->report), (_self->report.n + 1)) != 0)     {
+    if (ct_pkg_ct_PkgLockNs_pkgo_recs_ensure((&_self->report), (_self->report.n + 1)) != 0)     {
         fprintf(stderr, "ctc: out of memory\n");
         return (-1);
     }
@@ -1632,7 +1633,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_get(void *self, const char *
     _self->report.n = 0;
     _self->lock.rows = 0;
     _self->check_requires = 1;
-    if (ct_pkg_pkgo_lock_reserve((&_self->lock), 1) != 0)     {
+    if (ct_pkg_ct_PkgLockNs_pkgo_lock_reserve((&_self->lock), 1) != 0)     {
         fprintf(stderr, "ctc: out of memory\n");
         return 1;
     }
@@ -1699,12 +1700,12 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_get(void *self, const char *
             return 1;
         }
     }
-    if (ct_pkg_pkg_lock_keep(arena, (&_self->plan.seen), kept, keptcap) != 0)     {
+    if (ct_pkg_ct_PkgLockNs_pkg_lock_keep(arena, (&_self->plan.seen), kept, keptcap) != 0)     {
         free(kept);
         return 1;
     }
     klen = strlen(kept);
-    if (ct_pkg_pkgo_lock_reserve((&_self->lock), ((_self->lock.len + (int)(klen)) + 1)) != 0)     {
+    if (ct_pkg_ct_PkgLockNs_pkgo_lock_reserve((&_self->lock), ((_self->lock.len + (int)(klen)) + 1)) != 0)     {
         fprintf(stderr, "ctc: ct.lock is too large to merge\n");
         free(kept);
         return 1;
@@ -1845,7 +1846,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
         fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
         return 1;
     }
-    if (ct_pkg_pkg_verify_lock(prog, (&lrows), (&nlock), (&lockcap)) != 0)     {
+    if (ct_pkg_ct_PkgLockNs_pkg_verify_lock(prog, (&lrows), (&nlock), (&lockcap)) != 0)     {
         return 1;
     }
     for (i = 0; i < pdeps.n; i++)     {
@@ -2279,7 +2280,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_install_main(void *self, int 
         cfound = 0;
         cqh = 0;
         cqt = 0;
-        if (ct_pkg_pkg_ptrrows_ensure((&cqueue), (&cqcap), (cqt + 1)) != 0)         {
+        if (ct_pkg_ct_PkgLockNs_pkg_ptrrows_ensure((&cqueue), (&cqcap), (cqt + 1)) != 0)         {
             fprintf(stderr, "ctc: out of memory\n");
             return 1;
         }
@@ -2306,7 +2307,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_install_main(void *self, int 
                         continue;
                     }
                     if (S_ISDIR(cst.st_mode))                     {
-                        if (ct_pkg_pkg_ptrrows_ensure((&cqueue), (&cqcap), (cqt + 1)) != 0)                         {
+                        if (ct_pkg_ct_PkgLockNs_pkg_ptrrows_ensure((&cqueue), (&cqcap), (cqt + 1)) != 0)                         {
                             fprintf(stderr, "ctc: out of memory\n");
                             return 1;
                         }

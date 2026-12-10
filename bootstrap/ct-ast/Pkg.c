@@ -536,6 +536,7 @@ struct pkg_IndexRow;
 struct pkg_PkgStore;
 struct pkg_Sha256;
 struct pkg_ShaPaths;
+struct pkg_ct_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
 struct pkg_LockParsedRow;
@@ -1422,7 +1423,7 @@ int ct_pkg_ct_pkg_lock_roots(const char * prog, int locked, char * * * roots, in
         if ((((ntok == 0) || (tok[0][0] == '#')) || (ntok < 4)))         {
             continue;
         }
-        if (ct_pkg_pkg_lockparsed_ensure((&lrows), (&rowcap), (nrow + 1)) != 0)         {
+        if (ct_pkg_ct_PkgLockNs_pkg_lockparsed_ensure((&lrows), (&rowcap), (nrow + 1)) != 0)         {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
             return 1;
@@ -1480,7 +1481,7 @@ int ct_pkg_ct_pkg_lock_roots(const char * prog, int locked, char * * * roots, in
             return 1;
         }
         if (strcmp(lrows[i].typ, "dir") == 0)         {
-            if (((ct_pkg_pkg_ptrrows_ensure(roots, rootcap, ((*nroots) + 1)) != 0) || (ct_pkg_pkg_ptrrows_ensure(notes, notecap, ((*nnotes) + 1)) != 0)))             {
+            if (((ct_pkg_ct_PkgLockNs_pkg_ptrrows_ensure(roots, rootcap, ((*nroots) + 1)) != 0) || (ct_pkg_ct_PkgLockNs_pkg_ptrrows_ensure(notes, notecap, ((*nnotes) + 1)) != 0)))             {
                 fprintf(stderr, "ctc: out of memory\n");
                 return 1;
             }
@@ -1516,7 +1517,7 @@ int ct_pkg_ct_pkg_lock_roots(const char * prog, int locked, char * * * roots, in
                         return 1;
                     }
                 }
-                if (ct_pkg_pkg_ptrrows_ensure(roots, rootcap, ((*nroots) + 1)) != 0)                 {
+                if (ct_pkg_ct_PkgLockNs_pkg_ptrrows_ensure(roots, rootcap, ((*nroots) + 1)) != 0)                 {
                     fprintf(stderr, "ctc: out of memory\n");
                     return 1;
                 }
@@ -1592,7 +1593,7 @@ int ct_pkg_ct_pkg_update(int argc, char * * argv, const char * prog, const char 
         fprintf(stderr, "ctc: unexpected argument '%s'\n", argv[ai]);
         return 1;
     }
-    ai = ct_pkg_pkg_update(prog);
+    ai = ct_pkg_ct_PkgLockNs_pkg_update(prog);
     ct_pkg_pkgo_owned_free((&pkg_g_pkg));
     return ai;
 }
@@ -1624,10 +1625,10 @@ int ct_pkg_ct_pkg_verify(int argc, char * * argv, const char * prog, const char 
         fprintf(stderr, "ctc: unexpected argument '%s'\n", argv[ai]);
         return 1;
     }
-    if (((!strict) && ct_pkg_manifest_strict_default()))     {
+    if (((!strict) && ct_pkg_ct_PkgLockNs_manifest_strict_default()))     {
         strict = 1;
     }
-    ai = ct_pkg_pkg_verify(prog, strict);
+    ai = ct_pkg_ct_PkgLockNs_pkg_verify(prog, strict);
     ct_pkg_pkgo_owned_free((&pkg_g_pkg));
     return ai;
 }

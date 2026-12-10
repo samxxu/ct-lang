@@ -1032,7 +1032,7 @@ int ct_pkg_lock_roots(const char *prog, int locked, char ***roots, int *nroots,
             }
         }
         if (ntok == 0 || tok[0][0] == '#' || ntok < 4) continue;
-        if (pkg_lockparsed_ensure(&lrows, &rowcap, nrow + 1) != 0) {
+        if (ct_PkgLockNs::pkg_lockparsed_ensure(&lrows, &rowcap, nrow + 1) != 0) {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
             return 1;
@@ -1093,8 +1093,8 @@ int ct_pkg_lock_roots(const char *prog, int locked, char ***roots, int *nroots,
             return 1;
         }
         if (strcmp(lrows[i].typ, "dir") == 0) {
-            if (pkg_ptrrows_ensure(roots, rootcap, (*nroots) + 1) != 0
-                || pkg_ptrrows_ensure(notes, notecap, (*nnotes) + 1) != 0) {
+            if (ct_PkgLockNs::pkg_ptrrows_ensure(roots, rootcap, (*nroots) + 1) != 0
+                || ct_PkgLockNs::pkg_ptrrows_ensure(notes, notecap, (*nnotes) + 1) != 0) {
                 fprintf(stderr, "ctc: out of memory\n");
                 return 1;
             }
@@ -1128,7 +1128,7 @@ int ct_pkg_lock_roots(const char *prog, int locked, char ***roots, int *nroots,
                     return 1;
                 }
             }
-            if (pkg_ptrrows_ensure(roots, rootcap, (*nroots) + 1) != 0) {
+            if (ct_PkgLockNs::pkg_ptrrows_ensure(roots, rootcap, (*nroots) + 1) != 0) {
                 fprintf(stderr, "ctc: out of memory\n");
                 return 1;
             }
@@ -1205,7 +1205,7 @@ int ct_pkg_update(int argc, char **argv, const char *prog, const char *version)
         fprintf(stderr, "ctc: unexpected argument '%s'\n", argv[ai]);
         return 1;
     }
-    ai = pkg_update(prog);
+    ai = ct_PkgLockNs::pkg_update(prog);
     pkgo_owned_free(&g_pkg);
     return ai;
 }
@@ -1239,8 +1239,8 @@ int ct_pkg_verify(int argc, char **argv, const char *prog, const char *version)
         fprintf(stderr, "ctc: unexpected argument '%s'\n", argv[ai]);
         return 1;
     }
-    if (!strict && manifest_strict_default()) strict = 1;
-    ai = pkg_verify(prog, strict);
+    if (!strict && ct_PkgLockNs::manifest_strict_default()) strict = 1;
+    ai = ct_PkgLockNs::pkg_verify(prog, strict);
     pkgo_owned_free(&g_pkg);
     return ai;
 }

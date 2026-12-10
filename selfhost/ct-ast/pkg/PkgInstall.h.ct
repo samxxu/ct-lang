@@ -768,7 +768,7 @@ impl PkgInstallOps for PkgInstall {
     {
         int w;
 
-        if (pkgo_lock_reserve(&self->lock, self->lock.len + 1) != 0) {
+        if (ct_PkgLockNs::pkgo_lock_reserve(&self->lock, self->lock.len + 1) != 0) {
             fprintf(stderr, "ctc: ct.lock is too large to merge\n");
             return -1;
         }
@@ -780,7 +780,7 @@ impl PkgInstallOps for PkgInstall {
                          nsroot, dig);
             if (w < 0) return -1;
             if (w < self->lock.cap - self->lock.len) break;
-            if (pkgo_lock_reserve(&self->lock, self->lock.len + w + 1) != 0) {
+            if (ct_PkgLockNs::pkgo_lock_reserve(&self->lock, self->lock.len + w + 1) != 0) {
                 fprintf(stderr, "ctc: ct.lock is too large to merge\n");
                 return -1;
             }
@@ -797,7 +797,7 @@ impl PkgInstallOps for PkgInstall {
     {
         struct PkgRec *rec;
 
-        if (pkgo_recs_ensure(&self->report, self->report.n + 1) != 0) {
+        if (ct_PkgLockNs::pkgo_recs_ensure(&self->report, self->report.n + 1) != 0) {
             fprintf(stderr, "ctc: out of memory\n");
             return -1;
         }
@@ -1160,7 +1160,7 @@ impl PkgInstallFetchOps for PkgInstall {
         self->report.n = 0;
         self->lock.rows = 0;
         self->check_requires = 1;
-        if (pkgo_lock_reserve(&self->lock, 1) != 0) {
+        if (ct_PkgLockNs::pkgo_lock_reserve(&self->lock, 1) != 0) {
             fprintf(stderr, "ctc: out of memory\n");
             return 1;
         }
@@ -1233,12 +1233,12 @@ impl PkgInstallFetchOps for PkgInstall {
                 return 1;
             }
         }
-        if (pkg_lock_keep(arena, &self->plan.seen, kept, keptcap) != 0) {
+        if (ct_PkgLockNs::pkg_lock_keep(arena, &self->plan.seen, kept, keptcap) != 0) {
             free(kept);
             return 1;
         }
         klen = strlen(kept);
-        if (pkgo_lock_reserve(&self->lock, self->lock.len + (int)klen + 1) != 0) {
+        if (ct_PkgLockNs::pkgo_lock_reserve(&self->lock, self->lock.len + (int)klen + 1) != 0) {
             fprintf(stderr, "ctc: ct.lock is too large to merge\n");
             free(kept);
             return 1;
@@ -1353,7 +1353,7 @@ impl PkgInstallFetchOps for PkgInstall {
             fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
             return 1;
         }
-        if (pkg_verify_lock(prog, &lrows, &nlock, &lockcap) != 0) return 1;
+        if (ct_PkgLockNs::pkg_verify_lock(prog, &lrows, &nlock, &lockcap) != 0) return 1;
 
         for (i = 0; i < pdeps.n; i++) {
             char *spec;
@@ -1708,7 +1708,7 @@ impl PkgInstallMainOps for PkgInstall {
             }
             cfound = 0;
             cqh = 0; cqt = 0;
-            if (pkg_ptrrows_ensure(&cqueue, &cqcap, cqt + 1) != 0) {
+            if (ct_PkgLockNs::pkg_ptrrows_ensure(&cqueue, &cqcap, cqt + 1) != 0) {
                 fprintf(stderr, "ctc: out of memory\n");
                 return 1;
             }
@@ -1729,7 +1729,7 @@ impl PkgInstallMainOps for PkgInstall {
                         if (!cpath) continue;
                         if (stat(cpath, &cst) != 0) continue;
                         if (S_ISDIR(cst.st_mode)) {
-                            if (pkg_ptrrows_ensure(&cqueue, &cqcap, cqt + 1) != 0) {
+                            if (ct_PkgLockNs::pkg_ptrrows_ensure(&cqueue, &cqcap, cqt + 1) != 0) {
                                 fprintf(stderr, "ctc: out of memory\n");
                                 return 1;
                             }

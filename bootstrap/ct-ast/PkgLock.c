@@ -530,6 +530,7 @@ struct pkg_IndexRow;
 struct pkg_PkgStore;
 struct pkg_Sha256;
 struct pkg_ShaPaths;
+struct pkg_ct_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
 struct pkg_LockParsedRow;
@@ -543,21 +544,20 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-int ct_pkg_pkgo_lock_reserve(struct pkg_ct_LockBuffer *, int);
-int ct_pkg_pkg_lockrows_ensure(struct pkg_LockRow * *, int *, int);
-int ct_pkg_pkg_lockparsed_ensure(struct pkg_LockParsedRow * *, int *, int);
-int ct_pkg_pkg_ptrrows_ensure(char * * *, int *, int);
-int ct_pkg_pkgo_recs_ensure(struct pkg_ct_RecBuffer *, int);
-int ct_pkg_pkg_verify_lock(const char *, struct pkg_LockRow * *, int *, int *);
-int ct_pkg_pkg_lock_keep(struct pkg_Pkg *, struct Vec_char_p *, char *, size_t);
-int ct_pkg_pkg_update(const char *);
-int ct_pkg_pkg_update_v2(const char *);
-int ct_pkg_pkg_verify(const char *, int);
-int ct_pkg_pkg_verify_strict(void);
-int ct_pkg_manifest_strict_default(void);
-
-/* selfhost/ct-ast/pkg/PkgLock.h.ct:70 */
-int ct_pkg_pkgo_lock_reserve(struct pkg_ct_LockBuffer * lock, int need) {
+int ct_pkg_ct_PkgLockNs_pkgo_lock_reserve(struct pkg_ct_LockBuffer * lock, int need);
+int ct_pkg_ct_PkgLockNs_pkg_lockrows_ensure(struct pkg_LockRow * * rows, int * cap, int need);
+int ct_pkg_ct_PkgLockNs_pkg_lockparsed_ensure(struct pkg_LockParsedRow * * rows, int * cap, int need);
+int ct_pkg_ct_PkgLockNs_pkg_ptrrows_ensure(char * * * rows, int * cap, int need);
+int ct_pkg_ct_PkgLockNs_pkgo_recs_ensure(struct pkg_ct_RecBuffer * recs, int need);
+int ct_pkg_ct_PkgLockNs_pkg_verify_lock(const char * prog, struct pkg_LockRow * * rows, int * nlock, int * cap);
+int ct_pkg_ct_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p * seen, char * dst, size_t cap);
+int ct_pkg_ct_PkgLockNs_pkg_update_v2(const char * prog);
+int ct_pkg_ct_PkgLockNs_pkg_update(const char * prog);
+int ct_pkg_ct_PkgLockNs_pkg_verify_strict();
+int ct_pkg_ct_PkgLockNs_pkg_verify(const char * prog, int strict);
+int ct_pkg_ct_PkgLockNs_manifest_strict_default();
+/* selfhost/ct-ast/pkg/PkgLock.h.ct:65 */
+int ct_pkg_ct_PkgLockNs_pkgo_lock_reserve(struct pkg_ct_LockBuffer * lock, int need) {
     int cap;
     char * grown;
     if (need <= lock->cap)     {
@@ -581,8 +581,9 @@ int ct_pkg_pkgo_lock_reserve(struct pkg_ct_LockBuffer * lock, int need) {
     lock->cap = cap;
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgLock.h.ct:86 */
-int ct_pkg_pkg_lockrows_ensure(struct pkg_LockRow * * rows, int * cap, int need) {
+
+/* selfhost/ct-ast/pkg/PkgLock.h.ct:84 */
+int ct_pkg_ct_PkgLockNs_pkg_lockrows_ensure(struct pkg_LockRow * * rows, int * cap, int need) {
     int c;
     struct pkg_LockRow * grown;
     if (need <= (*cap))     {
@@ -607,8 +608,9 @@ int ct_pkg_pkg_lockrows_ensure(struct pkg_LockRow * * rows, int * cap, int need)
     (*cap) = c;
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgLock.h.ct:102 */
-int ct_pkg_pkg_lockparsed_ensure(struct pkg_LockParsedRow * * rows, int * cap, int need) {
+
+/* selfhost/ct-ast/pkg/PkgLock.h.ct:103 */
+int ct_pkg_ct_PkgLockNs_pkg_lockparsed_ensure(struct pkg_LockParsedRow * * rows, int * cap, int need) {
     int c;
     struct pkg_LockParsedRow * grown;
     if (need <= (*cap))     {
@@ -633,8 +635,9 @@ int ct_pkg_pkg_lockparsed_ensure(struct pkg_LockParsedRow * * rows, int * cap, i
     (*cap) = c;
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgLock.h.ct:118 */
-int ct_pkg_pkg_ptrrows_ensure(char * * * rows, int * cap, int need) {
+
+/* selfhost/ct-ast/pkg/PkgLock.h.ct:122 */
+int ct_pkg_ct_PkgLockNs_pkg_ptrrows_ensure(char * * * rows, int * cap, int need) {
     int c;
     char * * grown;
     if (need <= (*cap))     {
@@ -659,8 +662,9 @@ int ct_pkg_pkg_ptrrows_ensure(char * * * rows, int * cap, int need) {
     (*cap) = c;
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgLock.h.ct:134 */
-int ct_pkg_pkgo_recs_ensure(struct pkg_ct_RecBuffer * recs, int need) {
+
+/* selfhost/ct-ast/pkg/PkgLock.h.ct:141 */
+int ct_pkg_ct_PkgLockNs_pkgo_recs_ensure(struct pkg_ct_RecBuffer * recs, int need) {
     int c;
     struct pkg_PkgRec * grown;
     if (need <= recs->cap)     {
@@ -685,8 +689,9 @@ int ct_pkg_pkgo_recs_ensure(struct pkg_ct_RecBuffer * recs, int need) {
     recs->cap = c;
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgLock.h.ct:150 */
-int ct_pkg_pkg_verify_lock(const char * prog, struct pkg_LockRow * * rows, int * nlock, int * cap) {
+
+/* selfhost/ct-ast/pkg/PkgLock.h.ct:160 */
+int ct_pkg_ct_PkgLockNs_pkg_verify_lock(const char * prog, struct pkg_LockRow * * rows, int * nlock, int * cap) {
     FILE * f;
     char * line;
     int linecap;
@@ -755,7 +760,7 @@ int ct_pkg_pkg_verify_lock(const char * prog, struct pkg_LockRow * * rows, int *
             rc = 1;
             continue;
         }
-        if (ct_pkg_pkg_lockrows_ensure(rows, cap, ((*nlock) + 1)) != 0)         {
+        if (ct_pkg_ct_PkgLockNs_pkg_lockrows_ensure(rows, cap, ((*nlock) + 1)) != 0)         {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
             return 1;
@@ -824,8 +829,9 @@ int ct_pkg_pkg_verify_lock(const char * prog, struct pkg_LockRow * * rows, int *
     }
     return rc;
 }
-/* selfhost/ct-ast/pkg/PkgLock.h.ct:274 */
-int ct_pkg_pkg_lock_keep(struct pkg_Pkg * self, struct Vec_char_p * seen, char * dst, size_t cap) {
+
+/* selfhost/ct-ast/pkg/PkgLock.h.ct:287 */
+int ct_pkg_ct_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p * seen, char * dst, size_t cap) {
     FILE * f;
     char * line;
     int linecap;
@@ -842,7 +848,7 @@ int ct_pkg_pkg_lock_keep(struct pkg_Pkg * self, struct Vec_char_p * seen, char *
     if ((!f))     {
         return 0;
     }
-    while ((fr = ct_pkg_pkgo_text_fgets(self, (&line), (&linecap), f)) == 1)     {
+    while ((fr = ct_pkg_pkgo_text_fgets(self_, (&line), (&linecap), f)) == 1)     {
         char * p;
         p = line;
         while ((((*p) == ' ') || ((*p) == '\t')))         {
@@ -892,13 +898,9 @@ int ct_pkg_pkg_lock_keep(struct pkg_Pkg * self, struct Vec_char_p * seen, char *
     }
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgLock.h.ct:332 */
-int ct_pkg_pkg_update(const char * prog) {
-    (void)(prog);
-    return ct_pkg_pkg_update_v2(prog);
-}
-/* selfhost/ct-ast/pkg/PkgLock.h.ct:337 */
-int ct_pkg_pkg_update_v2(const char * prog) {
+
+/* selfhost/ct-ast/pkg/PkgLock.h.ct:348 */
+int ct_pkg_ct_PkgLockNs_pkg_update_v2(const char * prog) {
     FILE * f;
     char * buf;
     size_t n;
@@ -932,7 +934,7 @@ int ct_pkg_pkg_update_v2(const char * prog) {
         fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
         return 1;
     }
-    if (ct_pkg_pkg_verify_lock(prog, (&lrows), (&nlock), (&lockcap)) != 0)     {
+    if (ct_pkg_ct_PkgLockNs_pkg_verify_lock(prog, (&lrows), (&nlock), (&lockcap)) != 0)     {
         return 1;
     }
     rc = 0;
@@ -1036,25 +1038,15 @@ int ct_pkg_pkg_update_v2(const char * prog) {
     fprintf(stderr, "ctc: ct.lock has a legacy 'std/std' row\n""  this build has no built-in official pin to migrate it from;\n""  remove the row and re-add the dependency with an explicit source\n""  (a git URL, a local directory, or an index-resolved publisher/name)\n");
     return 1;
 }
-/* selfhost/ct-ast/pkg/PkgLock.h.ct:459 */
-int ct_pkg_pkg_verify(const char * prog, int strict) {
-    struct pkg_LockRow * lrows;
-    int nlock;
-    int lockcap;
-    lrows = NULL;
-    nlock = 0;
-    lockcap = 0;
-    if ((strict && (ct_pkg_pkg_verify_strict() != 0)))     {
-        return 1;
-    }
-    if (ct_pkg_pkg_verify_lock(prog, (&lrows), (&nlock), (&lockcap)) != 0)     {
-        return 1;
-    }
-    printf("verified %d package(s)\n", nlock);
-    return 0;
+
+/* selfhost/ct-ast/pkg/PkgLock.h.ct:473 */
+int ct_pkg_ct_PkgLockNs_pkg_update(const char * prog) {
+    (void)(prog);
+    return ct_pkg_ct_PkgLockNs_pkg_update_v2(prog);
 }
-/* selfhost/ct-ast/pkg/PkgLock.h.ct:472 */
-int ct_pkg_pkg_verify_strict(void) {
+
+/* selfhost/ct-ast/pkg/PkgLock.h.ct:481 */
+int ct_pkg_ct_PkgLockNs_pkg_verify_strict() {
     FILE * f;
     char * line;
     int linecap;
@@ -1124,8 +1116,27 @@ int ct_pkg_pkg_verify_strict(void) {
     fclose(f);
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgLock.h.ct:530 */
-int ct_pkg_manifest_strict_default(void) {
+
+/* selfhost/ct-ast/pkg/PkgLock.h.ct:542 */
+int ct_pkg_ct_PkgLockNs_pkg_verify(const char * prog, int strict) {
+    struct pkg_LockRow * lrows;
+    int nlock;
+    int lockcap;
+    lrows = NULL;
+    nlock = 0;
+    lockcap = 0;
+    if ((strict && (ct_pkg_ct_PkgLockNs_pkg_verify_strict() != 0)))     {
+        return 1;
+    }
+    if (ct_pkg_ct_PkgLockNs_pkg_verify_lock(prog, (&lrows), (&nlock), (&lockcap)) != 0)     {
+        return 1;
+    }
+    printf("verified %d package(s)\n", nlock);
+    return 0;
+}
+
+/* selfhost/ct-ast/pkg/PkgLock.h.ct:558 */
+int ct_pkg_ct_PkgLockNs_manifest_strict_default() {
     FILE * f;
     char * line;
     int linecap;
@@ -1172,3 +1183,4 @@ int ct_pkg_manifest_strict_default(void) {
     fclose(f);
     return 0;
 }
+
