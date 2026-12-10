@@ -34,7 +34,7 @@ import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
 # Units already converted, one per red/green pair.
-LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText", "ExprPure", "Mem2Writes", "TypeChk", "ExprAdtCtor", "Stmt", "ExprCallCheck", "ExprSubscript"]
+LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText", "ExprPure", "Mem2Writes", "TypeChk", "ExprAdtCtor", "Stmt", "ExprCallCheck", "ExprSubscript", "ExprTypeText"]
 
 UNIT_PATH = {
     "StmtControl": "grammar/StmtControl.h.ct",
@@ -69,6 +69,25 @@ UNIT_PATH = {
 # unit -> {old free function: (new method, owner, static) | None}
 # None means the helper is inlined away and must not survive as a function.
 UNITS = {
+    "ExprTypeText": {
+        "id_char": ("id_char", "ct_ExprTypeTextNs", True),
+        "qual_at": ("qual_at", "ct_ExprTypeTextNs", True),
+        "tnorm_text": ("tnorm_text", "ct_ExprTypeTextNs", True),
+        "tbase_text": ("tbase_text", "ct_ExprTypeTextNs", True),
+        "tscalar": ("tscalar", "ct_ExprTypeTextNs", True),
+        "tnumeric": ("tnumeric", "ct_ExprTypeTextNs", True),
+        "tclass": ("tclass", "ct_ExprTypeTextNs", True),
+        "tstars": ("tstars", "ct_ExprTypeTextNs", True),
+        "arg_class_text": ("arg_class_text", "ct_ExprTypeTextNs", True),
+        "arg_class": ("arg_class", "ct_ExprTypeTextNs", True),
+        "plist_next": ("plist_next", "ct_ExprTypeTextSubstNs", True),
+        "plist_next_text": ("plist_next_text", "ct_ExprTypeTextSubstNs", True),
+        "subst_tparam": ("subst_tparam", "ct_ExprTypeTextSubstNs", True),
+        "subst_tparam_text": ("subst_tparam_text", "ct_ExprTypeTextSubstNs", True),
+        "ref_type_is_const_value": ("ref_type_is_const_value", "ct_ExprTypeTextSubstNs", True),
+        "slice_array_len": ("slice_array_len", "ct_ExprTypeTextSubstNs", True),
+        "inst_impl_score": ("inst_impl_score", "ct_ExprTypeTextSubstNs", True),
+    },
     "ExprSubscript": {
         "expr_subscript_host": ("host", "ct_ExprSubscriptNs", True),
         "ci_param_count": ("ci_param_count", "ct_ExprSubscriptNs", True),
