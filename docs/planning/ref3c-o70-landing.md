@@ -142,7 +142,7 @@ module_check: FAIL: grammar/ParseSupport.h.ct: ct_PsUtilNs is an empty shell (0 
 4. **`LirPrint` 2 条 `entry` 标签是否合法**未裁定，留给 O7.5。
 5. **未打 tag、未 push、未 bump**：版本仍是 `1.7.0`。
 
-## 7. 验证记录（HEAD `4e691d54c` + 本文档）
+## 7. 验证记录（`f53dfdc7c` + 本文档）
 
 ```console
 $ python3 tools/gates/free_fn_check.py --root . --ratchet
@@ -165,7 +165,29 @@ $ python3 test/ref1/check_type_caps.py
 check_type_caps: ok (8 behaviour type(s) within pinned real caps; only-down)
 ```
 
-全量门禁（`bash selfhost/check-all.sh`、`check-seed.sh`、`check-goldens-ast.sh`、`tools/check.sh g0/g1/g6/g8`、`test/docs/check-docs.py`）的结果与原始输出见本次提交的交付报告；本文档不预先声称通过。
+全量门禁在 `f53dfdc7c` 上跑过（原始日志 `.temp` 之外的独立 TMPDIR）：
+
+```console
+$ bash selfhost/check-all.sh
+...
+check-emit-goldens: 4/4
+check-goldens-ast: 33/33
+check-seed: OK (123 .c + 125 .h, two rebuild rounds byte-identical, hand-edit negative red)
+check-all: OK (10 hard gates green)
+退出码 0
+
+$ bash tools/check.sh g0
+g0: OK (block 1.18.0, session-map present)
+$ bash tools/check.sh g1
+g1: OK (phase IDs all v<M>-PH-<n>, window W2; 81 card(s), 81 ledger row(s))
+g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)
+$ bash tools/check.sh g2 / g4 / g5 / g6 / g7 / g8 / g9
+g2: OK; g4: OK (check-docs + matrix); g5: OK; g6: OK; g7: OK (secret scan 0 + check-warnings);
+g8: OK (PN-2 version coherence; 9 legacy offsets); g9: OK (spec 1.18.0)
+```
+
+`check-all` 的 10 道硬门禁含 seed（gate 13）与 goldens（gate 12）；`tools/check.sh g3` 在本仓未实现（入口只列出 g0/g1/g2/g4/g5/g6/g7/g8/g9），不是本批缺失。
+> 本文档自身的最后一段文字改动只改文档；其后的 `check-docs` 若与上面不同，以交付报告为最后一道为准。
 
 ## 8. 提交清单
 
@@ -178,6 +200,10 @@ check_type_caps: ok (8 behaviour type(s) within pinned real caps; only-down)
 | `59aeba501` | `feat` 绿 | `tools/gates/ref3c_report.py` |
 | `948b00122` | `test` 红 | 壳登记：`check_ref3c_shells.py` |
 | `4e691d54c` | `feat` 绿 | `tools/ref3c_shells.py` + `ref3c-companion-shells.tsv` |
+| `9506a9e96` | `docs` | 本落地记录 + 计划同步（9 项结论、实测修正、壳阻塞） |
+| `298c0be9b` | `test` 红 | 壳 `--emit` 重复声明已有类型、汇总 `--json --check` 非纯 JSON |
+| `f53dfdc7c` | `fix` 绿 | `--emit` 跳过已有宿主；`--json --check` 的人类输出转 stderr |
+| 本文档提交 | `docs` | 补 §7 全量门禁与 §8 提交清单 |
 
 ## 9. 下一步（O7.1 开工前）
 
