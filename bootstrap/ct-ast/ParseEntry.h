@@ -395,6 +395,7 @@ struct build_ct_ModuleLoad;
 struct build_ct_ModuleFinish;
 struct build_ct_ModuleSlices;
 struct semantics_ParseEntry;
+struct semantics_ct_PeEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
@@ -422,6 +423,8 @@ struct cli_Driver;
 struct semantics_ParseEntry {
     int unused;
 };
-void ct_semantics_ct_parse_entry_bind(void *, void *);
+struct semantics_ct_PeEntry {
+};
+void ct_semantics_ct_PeEntry_bind(void * mem, void * ty);
 
 #endif

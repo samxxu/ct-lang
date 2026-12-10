@@ -464,6 +464,7 @@ struct build_ct_ModuleLoad;
 struct build_ct_ModuleFinish;
 struct build_ct_ModuleSlices;
 struct semantics_ParseEntry;
+struct semantics_ct_PeEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;

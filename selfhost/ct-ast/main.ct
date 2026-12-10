@@ -119,7 +119,7 @@ int main(int argc, char **argv)
     /* R6-revdep-2: the parse-time semantics implementation is injected once;
        grammar owns the entry ABI and no longer imports semantics. */
     semantics::ct_trait_slot_set_sym(sym);
-    semantics::ct_parse_entry_bind(mem, ty);
+    ct_PeEntry::bind(mem, ty);
     /* S1a-0 C1: the map table grows while parsing, so both the type pass and
        the emitter hold the parser's slot rather than a snapshot pointer. */
     ty->maps = &p->tables.maps;

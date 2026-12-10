@@ -171,14 +171,26 @@ def main():
                      "function(s): %s" %
                      (len(pe_legacy),
                       " ".join(f["name"] for f in pe_legacy[:6])))
-    pe = {"ct_PeOwn": 11, "ct_PeLeak": 10, "ct_PeProbe": 9,
-          "ct_PeTy": 8, "ct_PeExtra": 9, "ct_PeEntry": 1}
+    # Ct has no method-value form (`Type::method` without a call is not a
+    # function pointer), so the 47 hook adapters keep their free-function
+    # definition and are `ct-free: callback`; only the bind entry is a method.
+    pe = {"ct_PeEntry": 1}
     for host, want in pe.items():
         n = sum(module_check.inherent_methods(u, host) for u in units)
         if n != want:
             fails.append("%s has %d methods (expected %d)" % (host, n, want))
         if n > 12:
             fails.append("%s has %d methods (cap 12)" % (host, n))
+    callbacks = [f for f in free
+                 if f["path"] == pe_rel and f["labels"]]
+    if len(callbacks) != 47:
+        fails.append("ParseEntry has %d tagged callbacks (expected 47)"
+                     % len(callbacks))
+    bad = [f["name"] for f in callbacks
+           if f["labels"][0][0] != "callback"]
+    if bad:
+        fails.append("ParseEntry callback tag is not `callback`: %s"
+                     % " ".join(bad[:4]))
 
     if os.path.isfile(ENTRY):
         entry = read(ENTRY)

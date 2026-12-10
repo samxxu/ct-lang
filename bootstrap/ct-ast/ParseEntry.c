@@ -390,6 +390,7 @@ struct build_ct_ModuleLoad;
 struct build_ct_ModuleFinish;
 struct build_ct_ModuleSlices;
 struct semantics_ParseEntry;
+struct semantics_ct_PeEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
@@ -462,219 +463,15 @@ static __attribute__((unused)) int ct_sem_overload_pos(void *, int, int);
 static __attribute__((unused)) const char * ct_sem_overload_key_text(void *, const char *);
 static __attribute__((unused)) const char * ct_sem_trait_slot_suffix(void *, int, int);
 static __attribute__((unused)) void ct_sem_clear_error(void *);
-void ct_semantics_ct_parse_entry_bind(void *, void *);
+void ct_semantics_ct_PeEntry_bind(void * mem, void * ty);
 static struct grammar_ct_PsOwnHooks semantics_g_own;
 static struct grammar_ct_PsLeakHooks semantics_g_leak;
 static struct grammar_ct_PsMemProbe semantics_g_probe;
 static struct grammar_ct_PsTyHooks semantics_g_ty;
 static struct grammar_ct_PsTyExtra semantics_g_extra;
 static struct grammar_ct_PsSem semantics_g_sem;
-
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:35 */
-static __attribute__((unused)) int ct_sem_own_reserve(void * env, int n) {
-    return ct_semantics_Memory_own_reserve((struct semantics_Memory *)(env), n);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:40 */
-static __attribute__((unused)) int ct_sem_mark_owned(void * env, int n, int line) {
-    return ct_semantics_Memory_mark_owned((struct semantics_Memory *)(env), n, line);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:45 */
-static __attribute__((unused)) int ct_sem_own_decl(void * env, int i) {
-    return ct_semantics_Memory_own_decl((struct semantics_Memory *)(env), i);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:50 */
-static __attribute__((unused)) void ct_sem_set_own_decl(void * env, int i, int v) {
-    ct_semantics_Memory_set_own_decl((struct semantics_Memory *)(env), i, v);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:55 */
-static __attribute__((unused)) int ct_sem_own_kind(void * env, int i) {
-    return ct_semantics_Memory_own_kind((struct semantics_Memory *)(env), i);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:60 */
-static __attribute__((unused)) void ct_sem_set_own_kind(void * env, int i, int v) {
-    ct_semantics_Memory_set_own_kind((struct semantics_Memory *)(env), i, v);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:65 */
-static __attribute__((unused)) int ct_sem_own_var(void * env, int i) {
-    return ct_semantics_Memory_own_var((struct semantics_Memory *)(env), i);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:70 */
-static __attribute__((unused)) void ct_sem_set_own_var(void * env, int i, int v) {
-    ct_semantics_Memory_set_own_var((struct semantics_Memory *)(env), i, v);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:75 */
-static __attribute__((unused)) int ct_sem_own_base(void * env, int i) {
-    return ct_semantics_Memory_own_base((struct semantics_Memory *)(env), i);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:80 */
-static __attribute__((unused)) void ct_sem_set_own_base(void * env, int i, int v) {
-    ct_semantics_Memory_set_own_base((struct semantics_Memory *)(env), i, v);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:85 */
-static __attribute__((unused)) int ct_sem_nowner(void * env) {
-    return ct_semantics_Memory_nowner((struct semantics_Memory *)(env));
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:91 */
-static __attribute__((unused)) int ct_sem_leak_active(void * env) {
-    return ct_semantics_Memory_leak_active((struct semantics_Memory *)(env));
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:96 */
-static __attribute__((unused)) void ct_sem_set_leak_active(void * env, int v) {
-    ct_semantics_Memory_set_leak_active((struct semantics_Memory *)(env), v);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:101 */
-static __attribute__((unused)) int ct_sem_leak_frame(void * env) {
-    return ct_semantics_Memory_leak_frame((struct semantics_Memory *)(env));
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:106 */
-static __attribute__((unused)) void ct_sem_set_leak_frame(void * env, int v) {
-    ct_semantics_Memory_set_leak_frame((struct semantics_Memory *)(env), v);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:111 */
-static __attribute__((unused)) void ct_sem_set_leak_impl(void * env, int v) {
-    ct_semantics_Memory_set_leak_impl((struct semantics_Memory *)(env), v);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:116 */
-static __attribute__((unused)) int ct_sem_ret_owned(void * env) {
-    return ct_semantics_Memory_ret_owned((struct semantics_Memory *)(env));
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:121 */
-static __attribute__((unused)) void ct_sem_set_ret_owned(void * env, int v) {
-    ct_semantics_Memory_set_ret_owned((struct semantics_Memory *)(env), v);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:126 */
-static __attribute__((unused)) int ct_sem_leak_decl(void * env, int n) {
-    struct semantics_Memory * m = (struct semantics_Memory *)(env);
-    return m->__semantics_memoryops_vptr->leak_decl(m, n);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:132 */
-static __attribute__((unused)) int ct_sem_leak_scope(void * env, int from, int to) {
-    struct semantics_Memory * m = (struct semantics_Memory *)(env);
-    return m->__semantics_memoryops_vptr->leak_scope(m, from, to);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:138 */
-static __attribute__((unused)) int ct_sem_leak_assign(void * env, int n) {
-    struct semantics_Memory * m = (struct semantics_Memory *)(env);
-    return m->__semantics_memoryops_vptr->leak_assign(m, n);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:145 */
-static __attribute__((unused)) int ct_sem_in_builtin_layer(void * env) {
-    return ct_semantics_Memory_in_builtin_layer((struct semantics_Memory *)(env));
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:150 */
-static __attribute__((unused)) int ct_sem_in_layer_file(void * env, const char * base) {
-    struct semantics_Memory * m = (struct semantics_Memory *)(env);
-    return m->__semantics_memoryops_vptr->in_layer_file(m, base);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:156 */
-static __attribute__((unused)) int ct_sem_fail(void * env, const char * msg) {
-    struct semantics_Memory * m = (struct semantics_Memory *)(env);
-    return m->__semantics_memoryops_vptr->fail(m, msg);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:162 */
-static __attribute__((unused)) const char * ct_sem_last_error(void * env) {
-    struct semantics_Memory * m = (struct semantics_Memory *)(env);
-    return m->__semantics_memoryops_vptr->last_error(m);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:168 */
-static __attribute__((unused)) int ct_sem_expr_mentions(void * env, int e, const char * name) {
-    struct semantics_Memory * m = (struct semantics_Memory *)(env);
-    return m->__semantics_memoryops_vptr->expr_mentions(m, e, name);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:174 */
-static __attribute__((unused)) int ct_sem_expr_returns(void * env, int e, const char * name) {
-    struct semantics_Memory * m = (struct semantics_Memory *)(env);
-    return m->__semantics_memoryops_vptr->expr_returns(m, e, name);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:180 */
-static __attribute__((unused)) int ct_sem_leak_return(void * env, int ret, int conditional, int line) {
-    struct semantics_Memory * m = (struct semantics_Memory *)(env);
-    return m->__semantics_memoryops_vptr->leak_return(m, ret, conditional, line);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:186 */
-static __attribute__((unused)) int ct_sem_leak_delete(void * env, int e) {
-    struct semantics_Memory * m = (struct semantics_Memory *)(env);
-    return m->__semantics_memoryops_vptr->leak_delete(m, e);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:192 */
-static __attribute__((unused)) void ct_sem_set_nowner(void * env, int v) {
-    ct_semantics_Memory_set_nowner((struct semantics_Memory *)(env), v);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:198 */
-static __attribute__((unused)) int ct_sem_expr_type_text(void * env, int n, const char * * out) {
-    return ct_semantics_tc_expr_type_text((struct semantics_TypeCheck *)(env), n, out);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:203 */
-static __attribute__((unused)) int ct_sem_expr_type(void * env, int n, char * out, int cap) {
-    return ct_semantics_tc_expr_type((struct semantics_TypeCheck *)(env), n, out, cap);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:208 */
-static __attribute__((unused)) int ct_sem_expr_ctype(void * env, int n, char * out, int cap) {
-    return ct_semantics_tc_expr_ctype((struct semantics_TypeCheck *)(env), n, out, cap);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:213 */
-static __attribute__((unused)) int ct_sem_expr_ctype_text(void * env, int n, const char * * out) {
-    return ct_semantics_tc_expr_ctype_text((struct semantics_TypeCheck *)(env), n, out);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:218 */
-static __attribute__((unused)) int ct_sem_is_iface_type(void * env, const char * type, char * tout, int tcap) {
-    return ct_semantics_tc_is_iface_type((struct semantics_TypeCheck *)(env), type, tout, tcap);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:223 */
-static __attribute__((unused)) int ct_sem_is_iface_type_text(void * env, const char * type, const char * * tout) {
-    return ct_semantics_tc_is_iface_type_text((struct semantics_TypeCheck *)(env), type, tout);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:228 */
-static __attribute__((unused)) int ct_sem_iface_ref_type(void * env, const char * type, char * tout, int tcap, int * is_ptr) {
-    return ct_semantics_tc_iface_ref_type((struct semantics_TypeCheck *)(env), type, tout, tcap, is_ptr);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:233 */
-static __attribute__((unused)) int ct_sem_iface_ref_type_text(void * env, const char * type, const char * * tout, int * is_ptr) {
-    return ct_semantics_tc_iface_ref_type_text((struct semantics_TypeCheck *)(env), type, tout, is_ptr);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:239 */
-static __attribute__((unused)) int ct_sem_maybe_box(void * env, int n, const char * trait, int addr) {
-    return ct_semantics_tc_maybe_box((struct semantics_TypeCheck *)(env), n, trait, addr);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:244 */
-static __attribute__((unused)) const char * ct_sem_tc_last_error(void * env) {
-    return ct_semantics_tc_last_error((struct semantics_TypeCheck *)(env));
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:249 */
-static __attribute__((unused)) const char * ct_sem_inst_method_ret_text(void * env, const char * ibase, const char * fname) {
-    return ct_semantics_tc_inst_method_ret_text((struct semantics_TypeCheck *)(env), ibase, fname);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:254 */
-static __attribute__((unused)) int ct_sem_rewrite_init_text(void * env, const char * stype, const char * raw, char * * out, int * ocap) {
-    return ct_semantics_tc_rewrite_init_text((struct semantics_TypeCheck *)(env), stype, raw, out, ocap);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:259 */
-static __attribute__((unused)) int ct_sem_overload_count(void * env, int impl_node, const char * name) {
-    (void)(env);
-    return ct_semantics_ct_overload_count(impl_node, name);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:265 */
-static __attribute__((unused)) int ct_sem_overload_pos(void * env, int impl_node, int m) {
-    (void)(env);
-    return ct_semantics_ct_overload_pos(impl_node, m);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:271 */
-static __attribute__((unused)) const char * ct_sem_overload_key_text(void * env, const char * type) {
-    (void)(env);
-    return ct_semantics_ct_overload_key_text(type);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:277 */
-static __attribute__((unused)) const char * ct_sem_trait_slot_suffix(void * env, int ti, int mi) {
-    (void)(env);
-    return ct_semantics_ct_trait_slot_suffix(ti, mi);
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:283 */
-static __attribute__((unused)) void ct_sem_clear_error(void * env) {
-    struct semantics_TypeCheck * t = (struct semantics_TypeCheck *)(env);
-    t->errmsg = "";
-}
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:298 */
-void ct_semantics_ct_parse_entry_bind(void * mem, void * ty) {
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:350 */
+void ct_semantics_ct_PeEntry_bind(void * mem, void * ty) {
     semantics_g_own.env = mem;
     semantics_g_own.own_reserve = ct_sem_own_reserve;
     semantics_g_own.mark_owned = ct_sem_mark_owned;
@@ -733,4 +530,208 @@ void ct_semantics_ct_parse_entry_bind(void * mem, void * ty) {
     semantics_g_sem.ty = (&semantics_g_ty);
     semantics_g_sem.extra = (&semantics_g_extra);
     ct_grammar_ct_PsSem_bind((&semantics_g_sem));
+}
+
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:41 */
+static __attribute__((unused)) int ct_sem_own_reserve(void * env, int n) {
+    return ct_semantics_Memory_own_reserve((struct semantics_Memory *)(env), n);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:47 */
+static __attribute__((unused)) int ct_sem_mark_owned(void * env, int n, int line) {
+    return ct_semantics_Memory_mark_owned((struct semantics_Memory *)(env), n, line);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:53 */
+static __attribute__((unused)) int ct_sem_own_decl(void * env, int i) {
+    return ct_semantics_Memory_own_decl((struct semantics_Memory *)(env), i);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:59 */
+static __attribute__((unused)) void ct_sem_set_own_decl(void * env, int i, int v) {
+    ct_semantics_Memory_set_own_decl((struct semantics_Memory *)(env), i, v);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:65 */
+static __attribute__((unused)) int ct_sem_own_kind(void * env, int i) {
+    return ct_semantics_Memory_own_kind((struct semantics_Memory *)(env), i);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:71 */
+static __attribute__((unused)) void ct_sem_set_own_kind(void * env, int i, int v) {
+    ct_semantics_Memory_set_own_kind((struct semantics_Memory *)(env), i, v);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:77 */
+static __attribute__((unused)) int ct_sem_own_var(void * env, int i) {
+    return ct_semantics_Memory_own_var((struct semantics_Memory *)(env), i);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:83 */
+static __attribute__((unused)) void ct_sem_set_own_var(void * env, int i, int v) {
+    ct_semantics_Memory_set_own_var((struct semantics_Memory *)(env), i, v);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:89 */
+static __attribute__((unused)) int ct_sem_own_base(void * env, int i) {
+    return ct_semantics_Memory_own_base((struct semantics_Memory *)(env), i);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:95 */
+static __attribute__((unused)) void ct_sem_set_own_base(void * env, int i, int v) {
+    ct_semantics_Memory_set_own_base((struct semantics_Memory *)(env), i, v);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:101 */
+static __attribute__((unused)) int ct_sem_nowner(void * env) {
+    return ct_semantics_Memory_nowner((struct semantics_Memory *)(env));
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:108 */
+static __attribute__((unused)) int ct_sem_leak_active(void * env) {
+    return ct_semantics_Memory_leak_active((struct semantics_Memory *)(env));
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:114 */
+static __attribute__((unused)) void ct_sem_set_leak_active(void * env, int v) {
+    ct_semantics_Memory_set_leak_active((struct semantics_Memory *)(env), v);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:120 */
+static __attribute__((unused)) int ct_sem_leak_frame(void * env) {
+    return ct_semantics_Memory_leak_frame((struct semantics_Memory *)(env));
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:126 */
+static __attribute__((unused)) void ct_sem_set_leak_frame(void * env, int v) {
+    ct_semantics_Memory_set_leak_frame((struct semantics_Memory *)(env), v);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:132 */
+static __attribute__((unused)) void ct_sem_set_leak_impl(void * env, int v) {
+    ct_semantics_Memory_set_leak_impl((struct semantics_Memory *)(env), v);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:138 */
+static __attribute__((unused)) int ct_sem_ret_owned(void * env) {
+    return ct_semantics_Memory_ret_owned((struct semantics_Memory *)(env));
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:144 */
+static __attribute__((unused)) void ct_sem_set_ret_owned(void * env, int v) {
+    ct_semantics_Memory_set_ret_owned((struct semantics_Memory *)(env), v);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:150 */
+static __attribute__((unused)) int ct_sem_leak_decl(void * env, int n) {
+    struct semantics_Memory * m = (struct semantics_Memory *)(env);
+    return m->__semantics_memoryops_vptr->leak_decl(m, n);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:157 */
+static __attribute__((unused)) int ct_sem_leak_scope(void * env, int from, int to) {
+    struct semantics_Memory * m = (struct semantics_Memory *)(env);
+    return m->__semantics_memoryops_vptr->leak_scope(m, from, to);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:164 */
+static __attribute__((unused)) int ct_sem_leak_assign(void * env, int n) {
+    struct semantics_Memory * m = (struct semantics_Memory *)(env);
+    return m->__semantics_memoryops_vptr->leak_assign(m, n);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:172 */
+static __attribute__((unused)) int ct_sem_in_builtin_layer(void * env) {
+    return ct_semantics_Memory_in_builtin_layer((struct semantics_Memory *)(env));
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:178 */
+static __attribute__((unused)) int ct_sem_in_layer_file(void * env, const char * base) {
+    struct semantics_Memory * m = (struct semantics_Memory *)(env);
+    return m->__semantics_memoryops_vptr->in_layer_file(m, base);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:185 */
+static __attribute__((unused)) int ct_sem_fail(void * env, const char * msg) {
+    struct semantics_Memory * m = (struct semantics_Memory *)(env);
+    return m->__semantics_memoryops_vptr->fail(m, msg);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:192 */
+static __attribute__((unused)) const char * ct_sem_last_error(void * env) {
+    struct semantics_Memory * m = (struct semantics_Memory *)(env);
+    return m->__semantics_memoryops_vptr->last_error(m);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:199 */
+static __attribute__((unused)) int ct_sem_expr_mentions(void * env, int e, const char * name) {
+    struct semantics_Memory * m = (struct semantics_Memory *)(env);
+    return m->__semantics_memoryops_vptr->expr_mentions(m, e, name);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:206 */
+static __attribute__((unused)) int ct_sem_expr_returns(void * env, int e, const char * name) {
+    struct semantics_Memory * m = (struct semantics_Memory *)(env);
+    return m->__semantics_memoryops_vptr->expr_returns(m, e, name);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:213 */
+static __attribute__((unused)) int ct_sem_leak_return(void * env, int ret, int conditional, int line) {
+    struct semantics_Memory * m = (struct semantics_Memory *)(env);
+    return m->__semantics_memoryops_vptr->leak_return(m, ret, conditional, line);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:220 */
+static __attribute__((unused)) int ct_sem_leak_delete(void * env, int e) {
+    struct semantics_Memory * m = (struct semantics_Memory *)(env);
+    return m->__semantics_memoryops_vptr->leak_delete(m, e);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:227 */
+static __attribute__((unused)) void ct_sem_set_nowner(void * env, int v) {
+    ct_semantics_Memory_set_nowner((struct semantics_Memory *)(env), v);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:234 */
+static __attribute__((unused)) int ct_sem_expr_type_text(void * env, int n, const char * * out) {
+    return ct_semantics_tc_expr_type_text((struct semantics_TypeCheck *)(env), n, out);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:240 */
+static __attribute__((unused)) int ct_sem_expr_type(void * env, int n, char * out, int cap) {
+    return ct_semantics_tc_expr_type((struct semantics_TypeCheck *)(env), n, out, cap);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:246 */
+static __attribute__((unused)) int ct_sem_expr_ctype(void * env, int n, char * out, int cap) {
+    return ct_semantics_tc_expr_ctype((struct semantics_TypeCheck *)(env), n, out, cap);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:252 */
+static __attribute__((unused)) int ct_sem_expr_ctype_text(void * env, int n, const char * * out) {
+    return ct_semantics_tc_expr_ctype_text((struct semantics_TypeCheck *)(env), n, out);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:258 */
+static __attribute__((unused)) int ct_sem_is_iface_type(void * env, const char * type, char * tout, int tcap) {
+    return ct_semantics_tc_is_iface_type((struct semantics_TypeCheck *)(env), type, tout, tcap);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:264 */
+static __attribute__((unused)) int ct_sem_is_iface_type_text(void * env, const char * type, const char * * tout) {
+    return ct_semantics_tc_is_iface_type_text((struct semantics_TypeCheck *)(env), type, tout);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:270 */
+static __attribute__((unused)) int ct_sem_iface_ref_type(void * env, const char * type, char * tout, int tcap, int * is_ptr) {
+    return ct_semantics_tc_iface_ref_type((struct semantics_TypeCheck *)(env), type, tout, tcap, is_ptr);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:276 */
+static __attribute__((unused)) int ct_sem_iface_ref_type_text(void * env, const char * type, const char * * tout, int * is_ptr) {
+    return ct_semantics_tc_iface_ref_type_text((struct semantics_TypeCheck *)(env), type, tout, is_ptr);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:283 */
+static __attribute__((unused)) int ct_sem_maybe_box(void * env, int n, const char * trait, int addr) {
+    return ct_semantics_tc_maybe_box((struct semantics_TypeCheck *)(env), n, trait, addr);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:289 */
+static __attribute__((unused)) const char * ct_sem_tc_last_error(void * env) {
+    return ct_semantics_tc_last_error((struct semantics_TypeCheck *)(env));
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:295 */
+static __attribute__((unused)) const char * ct_sem_inst_method_ret_text(void * env, const char * ibase, const char * fname) {
+    return ct_semantics_tc_inst_method_ret_text((struct semantics_TypeCheck *)(env), ibase, fname);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:301 */
+static __attribute__((unused)) int ct_sem_rewrite_init_text(void * env, const char * stype, const char * raw, char * * out, int * ocap) {
+    return ct_semantics_tc_rewrite_init_text((struct semantics_TypeCheck *)(env), stype, raw, out, ocap);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:307 */
+static __attribute__((unused)) int ct_sem_overload_count(void * env, int impl_node, const char * name) {
+    (void)(env);
+    return ct_semantics_ct_overload_count(impl_node, name);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:314 */
+static __attribute__((unused)) int ct_sem_overload_pos(void * env, int impl_node, int m) {
+    (void)(env);
+    return ct_semantics_ct_overload_pos(impl_node, m);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:321 */
+static __attribute__((unused)) const char * ct_sem_overload_key_text(void * env, const char * type) {
+    (void)(env);
+    return ct_semantics_ct_overload_key_text(type);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:328 */
+static __attribute__((unused)) const char * ct_sem_trait_slot_suffix(void * env, int ti, int mi) {
+    (void)(env);
+    return ct_semantics_ct_trait_slot_suffix(ti, mi);
+}
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:335 */
+static __attribute__((unused)) void ct_sem_clear_error(void * env) {
+    struct semantics_TypeCheck * t = (struct semantics_TypeCheck *)(env);
+    t->errmsg = "";
 }

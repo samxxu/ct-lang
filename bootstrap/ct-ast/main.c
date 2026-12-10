@@ -401,6 +401,7 @@ struct build_ct_ModuleLoad;
 struct build_ct_ModuleFinish;
 struct build_ct_ModuleSlices;
 struct semantics_ParseEntry;
+struct semantics_ct_PeEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
@@ -490,7 +491,7 @@ int main(int argc, char * * argv) {
     ct_grammar_ct_PuCfg_set_sym((void *)(sym));
     ct_grammar_ct_parse_bind(arena, lex, sym, (&m->program.build_mode), (&m->opts.check_mode));
     ct_semantics_ct_trait_slot_set_sym(sym);
-    ct_semantics_ct_parse_entry_bind(mem, ty);
+    ct_semantics_ct_PeEntry_bind(mem, ty);
     ty->maps = (&p->tables.maps);
     ty->nmaps = (&p->tables.nmaps);
     ct_build_ct_module_bind(arena, lex, sym, ty, mem, p, cache);

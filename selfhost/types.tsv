@@ -188,6 +188,7 @@ semantics	OwnDecision	row
 semantics	OwnPlaceKind	row
 semantics	OwnershipPlanner	row
 semantics	ParseEntry	row
+semantics	ct_PeEntry	host
 semantics	StrRetain	row
 semantics	TypeCheck	row
 semantics	TypeInfer	row
