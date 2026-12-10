@@ -295,6 +295,7 @@ struct grammar_MapBuild;
 struct grammar_StmtRangeText;
 struct grammar_StmtRangeScan;
 struct grammar_StmtScope;
+struct grammar_ct_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
 struct grammar_ct_StmtUninit;
@@ -494,11 +495,10 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-int ct_grammar_var_scope(struct symbols_Symbols *, int);
-int ct_grammar_outlives(struct symbols_Symbols *, int, int);
-
-/* selfhost/ct-ast/grammar/StmtScope.h.ct:24 */
-int ct_grammar_var_scope(struct symbols_Symbols * sym, int vi) {
+int ct_grammar_ct_StmtScopeNs_var_scope(struct symbols_Symbols * sym, int vi);
+int ct_grammar_ct_StmtScopeNs_outlives(struct symbols_Symbols * sym, int target, int source);
+/* selfhost/ct-ast/grammar/StmtScope.h.ct:32 */
+int ct_grammar_ct_StmtScopeNs_var_scope(struct symbols_Symbols * sym, int vi) {
     int s;
     struct symbols_Scope * w11_scope_357 = ct_symbols_Symbols_scope(sym);
     for (s = (ct_symbols_Symbols_scope(sym)->nscope - 1); s >= 0; s--)     {
@@ -508,8 +508,9 @@ int ct_grammar_var_scope(struct symbols_Symbols * sym, int vi) {
     }
     return (-1);
 }
-/* selfhost/ct-ast/grammar/StmtScope.h.ct:33 */
-int ct_grammar_outlives(struct symbols_Symbols * sym, int target, int source) {
+
+/* selfhost/ct-ast/grammar/StmtScope.h.ct:41 */
+int ct_grammar_ct_StmtScopeNs_outlives(struct symbols_Symbols * sym, int target, int source) {
     if (((target < 0) || (source < 0)))     {
         return 0;
     }
@@ -517,5 +518,6 @@ int ct_grammar_outlives(struct symbols_Symbols * sym, int target, int source) {
     if ((w11_scope_358->__symbols_scopecoreops_vptr->var_at(w11_scope_358, target)->is_global || w11_scope_358->__symbols_scopecoreops_vptr->var_at(w11_scope_358, target)->is_static))     {
         return 1;
     }
-    return (ct_grammar_var_scope(sym, target) < ct_grammar_var_scope(sym, source));
+    return (ct_grammar_ct_StmtScopeNs_var_scope(sym, target) < ct_grammar_ct_StmtScopeNs_var_scope(sym, source));
 }
+

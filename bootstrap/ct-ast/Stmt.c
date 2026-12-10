@@ -393,6 +393,7 @@ struct grammar_MapBuild;
 struct grammar_StmtRangeText;
 struct grammar_StmtRangeScan;
 struct grammar_StmtScope;
+struct grammar_ct_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
 struct grammar_ct_StmtUninit;
@@ -1010,7 +1011,7 @@ static int ct_grammar_ct_StmtOwn_grammar_StmtOwnOps_check_closure_assign(void *s
         struct symbols_ParseCtx * w11_ctx_103 = ct_symbols_Symbols_ctx(h_e->wire.sym);
         lv = w11_ctx_103->__symbols_declops_vptr->find_var(w11_ctx_103, (*ct_ast_Arena_node(h_e->wire.arena, lhs)).text2);
         struct symbols_Scope * w11_scope_104 = ct_symbols_Symbols_scope(h_e->wire.sym);
-        if (((lv >= 0) && ct_grammar_outlives(h_e->wire.sym, lv, bv)))         {
+        if (((lv >= 0) && ct_grammar_ct_StmtScopeNs_outlives(h_e->wire.sym, lv, bv)))         {
             return _self->__grammar_stmtownops_vptr->closure_error(_self, ct_source_ct_PosNs_new((*ct_ast_Arena_node(h_e->wire.arena, n)).line, col), ct_source_ct_scratch_fmt("a closure cannot be stored in '%s' (its scope outlives the closure)", w11_scope_104->__symbols_scopecoreops_vptr->var_at(w11_scope_104, lv)->name));
         }
     }
@@ -1034,7 +1035,7 @@ static int ct_grammar_ct_StmtOwn_grammar_StmtOwnOps_check_closure_decl_init(void
     }
     struct symbols_ParseCtx * w11_ctx_105 = ct_symbols_Symbols_ctx(h_e->wire.sym);
     dv = w11_ctx_105->__symbols_declops_vptr->find_var(w11_ctx_105, name);
-    if (((dv >= 0) && ct_grammar_outlives(h_e->wire.sym, dv, bv)))     {
+    if (((dv >= 0) && ct_grammar_ct_StmtScopeNs_outlives(h_e->wire.sym, dv, bv)))     {
         return _self->__grammar_stmtownops_vptr->closure_error(_self, ct_source_ct_PosNs_new((*ct_ast_Arena_node(h_e->wire.arena, n)).line, col), ct_source_ct_scratch_fmt("a closure cannot be stored in '%s' (its scope outlives the closure)", name));
     }
     return _self->__grammar_stmtownops_vptr->closure_error(_self, ct_source_ct_PosNs_new((*ct_ast_Arena_node(h_e->wire.arena, n)).line, col), "this closure is a binding, not a value (inline it or use a struct + trait)");
@@ -1102,7 +1103,7 @@ static int ct_grammar_ct_StmtOwn_grammar_StmtOwnOps_check_borrow_store(void *sel
     if (lv < 0)     {
         return 0;
     }
-    if ((!ct_grammar_outlives(h_e->wire.sym, lv, bv)))     {
+    if ((!ct_grammar_ct_StmtScopeNs_outlives(h_e->wire.sym, lv, bv)))     {
         return 0;
     }
     return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(h_e->wire.arena, n)).line, 1), ct_source_ct_scratch_fmt("a borrowed pointer cannot be stored in '%s' (its scope outlives the borrow)", w11_scope_111->__symbols_scopecoreops_vptr->var_at(w11_scope_111, lv)->name), ct_grammar_ct_PsUtilNs_path());

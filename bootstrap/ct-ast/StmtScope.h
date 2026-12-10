@@ -300,6 +300,7 @@ struct grammar_MapBuild;
 struct grammar_StmtRangeText;
 struct grammar_StmtRangeScan;
 struct grammar_StmtScope;
+struct grammar_ct_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
 struct grammar_ct_StmtUninit;
@@ -501,7 +502,9 @@ struct cli_Driver;
 struct grammar_StmtScope {
     int unused;
 };
-int ct_grammar_var_scope(struct symbols_Symbols *, int);
-int ct_grammar_outlives(struct symbols_Symbols *, int, int);
+struct grammar_ct_StmtScopeNs {
+};
+int ct_grammar_ct_StmtScopeNs_var_scope(struct symbols_Symbols * sym, int vi);
+int ct_grammar_ct_StmtScopeNs_outlives(struct symbols_Symbols * sym, int target, int source);
 
 #endif

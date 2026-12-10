@@ -865,7 +865,7 @@ impl StmtOwnOps for ct_StmtOwn {
         struct ParseCtx *w11_ctx_103 = h_e->wire.sym->ctx();
             lv = w11_ctx_103->find_var((*h_e->wire.arena->node(lhs)).text2);
             struct Scope *w11_scope_104 = h_e->wire.sym->scope();
-            if (lv >= 0 && outlives(h_e->wire.sym, lv, bv))
+            if (lv >= 0 && ct_StmtScopeNs::outlives(h_e->wire.sym, lv, bv))
                 return self->closure_error(source::ct_PosNs::new((*h_e->wire.arena->node(n)).line, col),
                     source::ct_scratch_fmt(
                         "a closure cannot be stored in '%s' (its scope outlives the closure)",
@@ -885,7 +885,7 @@ impl StmtOwnOps for ct_StmtOwn {
         if (bv < 0) return 0;
         struct ParseCtx *w11_ctx_105 = h_e->wire.sym->ctx();
         dv = w11_ctx_105->find_var(name);
-        if (dv >= 0 && outlives(h_e->wire.sym, dv, bv))
+        if (dv >= 0 && ct_StmtScopeNs::outlives(h_e->wire.sym, dv, bv))
             return self->closure_error(source::ct_PosNs::new((*h_e->wire.arena->node(n)).line, col),
                 source::ct_scratch_fmt(
                     "a closure cannot be stored in '%s' (its scope outlives the closure)", name));
@@ -940,7 +940,7 @@ impl StmtOwnOps for ct_StmtOwn {
         lv = w11_ctx_112->find_var((*h_e->wire.arena->node(lhs)).text2);
         if (lv < 0) return 0;
         /* a static local outlives the borrow just like a global (SH-37) */
-        if (!outlives(h_e->wire.sym, lv, bv)) return 0;
+        if (!ct_StmtScopeNs::outlives(h_e->wire.sym, lv, bv)) return 0;
         return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*h_e->wire.arena->node(n)).line, 1),
             source::ct_scratch_fmt(
                 "a borrowed pointer cannot be stored in '%s' (its scope outlives the borrow)",
