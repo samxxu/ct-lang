@@ -164,6 +164,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ct_ExprCoreNs;
+struct grammar_ct_ExprAdtCtorNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprOptionalNs;
 struct Vec_int;
@@ -721,15 +722,6 @@ struct grammar_ExprNew_iface {
     const struct grammar_ExprNew_vtbl *vt;
 };
 
-struct grammar_ExprAdt_vtbl {
-    int (*adt_ctor_ahead)(void *);
-    int (*parse_adt_ctor)(void *);
-};
-struct grammar_ExprAdt_iface {
-    void *self;
-    const struct grammar_ExprAdt_vtbl *vt;
-};
-
 struct grammar_ExprRecvMut_vtbl {
     int (*recv_mut_check)(void *, int, const char *, int, struct source_Pos, const char *);
 };
@@ -823,7 +815,6 @@ struct grammar_ct_ExprOptional {
 };
 struct grammar_ct_ExprAdtCtor {
     struct grammar_Expr * e;
-    const struct grammar_ExprAdt_vtbl *__grammar_expradt_vptr;
     const struct grammar_ExprNew_vtbl *__grammar_exprnew_vptr;
 };
 struct grammar_ct_ExprTypes {

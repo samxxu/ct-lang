@@ -6990,7 +6990,7 @@ impl ExprPostfixParseOps for Expr {
         if (n < 0) {
             /* Phase 84: `Type.Variant(args)` is a constructor, not a member
                access on a value. The lookahead never consumes. */
-            if (self->slices.adt_ctor->adt_ctor_ahead()) return self->slices.adt_ctor->parse_adt_ctor();
+            if (ct_ExprAdtCtorNs::adt_ctor_ahead(self->slices.adt_ctor)) return ct_ExprAdtCtorNs::parse_adt_ctor(self->slices.adt_ctor);
             n = self->parse_primary();
             if (n < 0) return -1;
         }
@@ -7849,7 +7849,7 @@ void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, 
     g_expr.slices.subscript->e = &g_expr;
     g_expr.slices.optional = ct_ExprOptionalNs::host();
     g_expr.slices.optional->e = &g_expr;
-    g_expr.slices.adt_ctor = expr_adt_ctor_host();
+    g_expr.slices.adt_ctor = ct_ExprAdtCtorNs::host();
     g_expr.slices.adt_ctor->e = &g_expr;
     g_expr.slices.types = expr_types_host();
     g_expr.slices.types->e = &g_expr;

@@ -102,6 +102,7 @@ grammar	TypeSpelling	row
 grammar	ct_ChkHost	row
 grammar	ct_ChkPos	row
 grammar	ct_ExprAdtCtor	row
+grammar	ct_ExprAdtCtorNs	host
 grammar	ct_ExprCallCheck	row
 grammar	ct_ExprClosure	row
 grammar	ct_ExprClosureNs	host

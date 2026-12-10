@@ -47,12 +47,6 @@ namespace grammar;
    methods move onto this record. */
 static struct ct_ExprAdtCtor g_expr_adt_ctor;
 
-pub struct ct_ExprAdtCtor *expr_adt_ctor_host(void);
-struct ct_ExprAdtCtor *expr_adt_ctor_host(void)
-{
-    return &g_expr_adt_ctor;
-}
-
 /* R3-1: macros the moved family bodies use; a macro does not
    cross a unit boundary, so the host unit carries them. */
 #define N_ARROW 25
@@ -60,27 +54,35 @@ struct ct_ExprAdtCtor *expr_adt_ctor_host(void)
 #define N_NEWOBJ 77
 #define N_RAW 31
 
-impl ExprAdt for ct_ExprAdtCtor {
-    /* 1 when the cursor is `Type.Variant(` and `Type` names an ADT. A visible
-       variable of the same name keeps the ordinary member-access path: a
-       variable wins over a type, as it does everywhere else. The token stream
-       cannot be rewound, so the lookahead scans the raw source. */
-    int adt_ctor_ahead(void)
+/* REF-3c O7.7: the singleton accessor and the two `Type.Variant(...)`
+   reader entries are reached through an explicit static-only namespace; the
+   entries are stateless over the host they are given. no-state: the namespace
+   has no fields. */
+pub struct ct_ExprAdtCtorNs {
+}
+
+impl ct_ExprAdtCtorNs {
+    pub static struct ct_ExprAdtCtor *host()
+    {
+        return &g_expr_adt_ctor;
+    }
+
+    pub static int adt_ctor_ahead(struct ct_ExprAdtCtor *host)
     {
         const char *p;
         const char *rn;
         int i, depth;
-        (void)self->e;
+        (void)host->e;
 
-        if (self->e->wire.stream.peek() != T_ID) return 0;
-        struct ParseCtx *w11_ctx_356 = self->e->wire.sym->ctx();
-        if (w11_ctx_356->find_var(self->e->wire.stream.tok_cstr()) >= 0) return 0;
-        struct BareTable *w11_bares_52 = self->e->wire.sym->bares();
-        rn = w11_bares_52->resolve_type_text(source::ct_InternNs::intern_len(self->e->wire.stream.text_ptr(), self->e->wire.stream.text_len()));
+        if (host->e->wire.stream.peek() != T_ID) return 0;
+        struct ParseCtx *w11_ctx_356 = host->e->wire.sym->ctx();
+        if (w11_ctx_356->find_var(host->e->wire.stream.tok_cstr()) >= 0) return 0;
+        struct BareTable *w11_bares_52 = host->e->wire.sym->bares();
+        rn = w11_bares_52->resolve_type_text(source::ct_InternNs::intern_len(host->e->wire.stream.text_ptr(), host->e->wire.stream.text_len()));
         if (!rn) return 0;
-        struct AdtTable *w11_adt_292 = self->e->wire.sym->adt();
+        struct AdtTable *w11_adt_292 = host->e->wire.sym->adt();
         if (w11_adt_292->adt_from_type(rn) < 0) return 0;
-        p = self->e->wire.stream.src() + self->e->wire.stream.tokstart() + self->e->wire.stream.text_len();
+        p = host->e->wire.stream.src() + host->e->wire.stream.tokstart() + host->e->wire.stream.text_len();
         while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
         /* v1-PH-2 S6: `Opt<int>.Some(...)` / `Opt<T>.Some(...)` -- skip the
            type-argument list before looking for the variant. The scan is raw
@@ -118,7 +120,7 @@ impl ExprAdt for ct_ExprAdtCtor {
         return *p == '(';
     }
 
-    int parse_adt_ctor(void)
+    pub static int parse_adt_ctor(struct ct_ExprAdtCtor *host)
     {
         int tline, tcol, vline, vcol, args, nargs, adt, v, nfields, n, k, a;
         const char *rn;
@@ -127,23 +129,23 @@ impl ExprAdt for ct_ExprAdtCtor {
         struct Adt *adts;
         int nadts;
 
-        tline = self->e->wire.stream.line();
-        tcol = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
+        tline = host->e->wire.stream.line();
+        tcol = host->e->wire.stream.tokstart() - host->e->wire.stream.lstart() + 1;
         /* The type reader consumes `Opt<int>` (registering the instance) or
            leaves a symbolic `Opt<T>` alone inside a generic impl body. */
-        if (self->e->slices.type_parse->parse_type_text(&tb) != 0) return -1;
+        if (host->e->slices.type_parse->parse_type_text(&tb) != 0) return -1;
         rn = tb;
-        if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(".")))
-            return self->e->wire.sup->ps_fail( "expected '.' after an ADT type name");
-        self->e->wire.sup->ps_lex_next();
-        if (self->e->wire.stream.peek() != T_ID) return self->e->wire.sup->ps_fail( "expected a variant name after '.'");
-        vline = self->e->wire.stream.line();
-        vcol = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
-        vname = source::ct_InternNs::intern_len(self->e->wire.stream.text_ptr(),
-                                             self->e->wire.stream.text_len());
-        if (!vname) return self->e->wire.sup->ps_fail( "out of memory");
-        self->e->wire.sup->ps_lex_next();
-        struct AdtTable *w11_adt_293 = self->e->wire.sym->adt();
+        if (!(host->e->wire.stream.peek() == T_PUNCT && host->e->wire.stream.tok_is(".")))
+            return host->e->wire.sup->ps_fail( "expected '.' after an ADT type name");
+        host->e->wire.sup->ps_lex_next();
+        if (host->e->wire.stream.peek() != T_ID) return host->e->wire.sup->ps_fail( "expected a variant name after '.'");
+        vline = host->e->wire.stream.line();
+        vcol = host->e->wire.stream.tokstart() - host->e->wire.stream.lstart() + 1;
+        vname = source::ct_InternNs::intern_len(host->e->wire.stream.text_ptr(),
+                                             host->e->wire.stream.text_len());
+        if (!vname) return host->e->wire.sup->ps_fail( "out of memory");
+        host->e->wire.sup->ps_lex_next();
+        struct AdtTable *w11_adt_293 = host->e->wire.sym->adt();
         adt = w11_adt_293->adt_from_type(rn);
         if (adt < 0) {
             /* a symbolic template spelling (`Opt<T>`) has no instance row yet;
@@ -151,8 +153,8 @@ impl ExprAdt for ct_ExprAdtCtor {
             const char *lt = strchr(rn, '<');
             if (lt) {
                 rn = source::ct_InternNs::intern_len(rn, (int)(lt - rn));
-                if (!rn) return self->e->wire.sup->ps_fail( "out of memory");
-                adt = self->e->wire.sym->adt()->regs->adt.ct_adt_find(rn);
+                if (!rn) return host->e->wire.sup->ps_fail( "out of memory");
+                adt = host->e->wire.sym->adt()->regs->adt.ct_adt_find(rn);
             }
         }
         if (adt < 0) {
@@ -160,27 +162,27 @@ impl ExprAdt for ct_ExprAdtCtor {
                 source::ct_scratch_fmt("'%s' is not an ADT", rn),
                 ct_PsUtilNs::path());
         }
-        v = self->e->wire.sym->adt()->regs->adt.ct_adt_variant(adt, vname);
+        v = host->e->wire.sym->adt()->regs->adt.ct_adt_variant(adt, vname);
         if (v < 0) {
-            adts = self->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
+            adts = host->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
             return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(vline, vcol), source::ct_scratch_fmt(
                 "unknown variant '%s' of ADT '%s'", vname, adts[adt].name),
                 ct_PsUtilNs::path());
         }
-        if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("("))) {
-            adts = self->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
-            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
+        if (!(host->e->wire.stream.peek() == T_PUNCT && host->e->wire.stream.tok_is("("))) {
+            adts = host->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(host->e->wire.stream.line(), host->e->wire.stream.tokstart() - host->e->wire.stream.lstart() + 1),
                 source::ct_scratch_fmt("expected '(' after '%s.%s'",
                                          adts[adt].name, vname),
                 ct_PsUtilNs::path());
         }
-        args = self->e->parse_args();
+        args = host->e->parse_args();
         if (args < 0) return -1;
         if (args == 0) args = -1;              /* an empty list is a real value */
-        adts = self->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
+        adts = host->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
         nfields = adts[adt].variants[v].nfields;
         nargs = 0;
-        for (a = args; a > 0; a = (*self->e->wire.arena->node(a)).next) nargs++;
+        for (a = args; a > 0; a = (*host->e->wire.arena->node(a)).next) nargs++;
         if (nargs != nfields) {
             return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(tline, tcol), source::ct_scratch_fmt(
                 "'%s.%s' takes %d argument%s, but %d given",
@@ -198,21 +200,21 @@ impl ExprAdt for ct_ExprAdtCtor {
             int cur = args;
             k = 0;
             while (cur > 0 && k < nfields) {
-                int nx = (*self->e->wire.arena->node(cur)).next;
+                int nx = (*host->e->wire.arena->node(cur)).next;
                 const char *ft = adts[adt].variants[v].fields[k].type;
-                int aline = (ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap)
-                            ? ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line[ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
-                int acol = (ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap)
-                           ? ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_col[ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k] : tcol;
-                if (!self->e->slices.closure->arg_is_closure(cur)) {
+                int aline = (ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->argcap)
+                            ? ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->arg_line[ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->arg_base + k] : tline;
+                int acol = (ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->argcap)
+                           ? ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->arg_col[ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->arg_base + k] : tcol;
+                if (!host->e->slices.closure->arg_is_closure(cur)) {
                     int na;
-                    if (self->e->slices.types->lit_coerce(ft, cur) != 0) return -1;
-                    na = self->e->slices.call_check->binding_convert(cur, ft, source::ct_PosNs::new(aline, acol));
+                    if (host->e->slices.types->lit_coerce(ft, cur) != 0) return -1;
+                    na = host->e->slices.call_check->binding_convert(cur, ft, source::ct_PosNs::new(aline, acol));
                     if (na < 0) return -1;
                     if (na != cur) {
-                        (*self->e->wire.arena->node(na)).next = nx;
+                        (*host->e->wire.arena->node(na)).next = nx;
                         if (cprev < 0) args = na;
-                        else (*self->e->wire.arena->node(cprev)).next = na;
+                        else (*host->e->wire.arena->node(cprev)).next = na;
                         cur = na;
                     }
                 }
@@ -222,7 +224,7 @@ impl ExprAdt for ct_ExprAdtCtor {
             }
         }
         k = 0;
-        for (a = args; a > 0; a = (*self->e->wire.arena->node(a)).next, k++) {
+        for (a = args; a > 0; a = (*host->e->wire.arena->node(a)).next, k++) {
             const char *aty;
             const char *fb;
             const char *ab;
@@ -230,9 +232,9 @@ impl ExprAdt for ct_ExprAdtCtor {
             if (k >= nfields) break;
             /* LANG-22: an ADT payload copies the value into the variant, so a
                non-immortal borrowed `Str` view would outlive its owner. */
-            aline = (ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap) ? ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line[ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
-            acol = (ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap) ? ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_col[ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k] : tcol;
-            if (self->e->wire.sup->ps_str_store_warn( a, adts[adt].variants[v].fields[k].type,
+            aline = (ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->argcap) ? ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->arg_line[ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->arg_base + k] : tline;
+            acol = (ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->argcap) ? ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->arg_col[ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->arg_base + k] : tcol;
+            if (host->e->wire.sup->ps_str_store_warn( a, adts[adt].variants[v].fields[k].type,
                                           source::ct_PosNs::new(aline, acol)) != 0)
                 return -1;
             az = 0;
@@ -242,34 +244,36 @@ impl ExprAdt for ct_ExprAdtCtor {
             rc = arg_class_text(adts[adt].variants[v].fields[k].type, aty, &fb, &ab);
             if (rc == 2) {
                 int fs, as;
-                struct AdtTable *w11_adt_294 = self->e->wire.sym->adt();
+                struct AdtTable *w11_adt_294 = host->e->wire.sym->adt();
                 fs = w11_adt_294->find_struct(fb + 6);
                 as = w11_adt_294->find_struct(ab + 6);
                 if (fs < 0 || as < 0 || fs == as) rc = 0;
             }
             if (rc != 1) continue;
-            aline = (ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap) ? ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line[ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
-            acol = (ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap) ? ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_col[ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k] : tcol;
+            aline = (ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->argcap) ? ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->arg_line[ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->arg_base + k] : tline;
+            acol = (ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->argcap) ? ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->arg_col[ct_ExprCoreNs::expr_call_site(host->e->slices.call_check)->arg_base + k] : tcol;
             return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(aline, acol), source::ct_scratch_fmt(
                 "argument %d of '%s.%s': expected '%s', got '%s'",
                 k + 1, adts[adt].name, vname,
                 adts[adt].variants[v].fields[k].type, aty), ct_PsUtilNs::path());
         }
-        n = self->e->wire.sup->ps_new_node( N_ADTCTOR);
+        n = host->e->wire.sup->ps_new_node( N_ADTCTOR);
         if (n < 0) return -1;
-        (*self->e->wire.arena->node(n)).text = source::ct_InternNs::intern(
+        (*host->e->wire.arena->node(n)).text = source::ct_InternNs::intern(
             adts[adt].is_template ? tb : adts[adt].full);
-        if (!(*self->e->wire.arena->node(n)).text) return self->e->wire.sup->ps_fail( "out of memory");
-        (*self->e->wire.arena->node(n)).text2 = source::ct_InternNs::intern(adts[adt].variants[v].cname);
-        if (!(*self->e->wire.arena->node(n)).text2) return self->e->wire.sup->ps_fail( "out of memory");
-        (*self->e->wire.arena->node(n)).text3 = source::ct_InternNs::intern(adts[adt].variants[v].name);
-        if (!(*self->e->wire.arena->node(n)).text3) return self->e->wire.sup->ps_fail( "out of memory");
-        (*self->e->wire.arena->node(n)).num = v;
-        (*self->e->wire.arena->node(n)).line = tline;
-        (*self->e->wire.arena->node(n)).a = args;
+        if (!(*host->e->wire.arena->node(n)).text) return host->e->wire.sup->ps_fail( "out of memory");
+        (*host->e->wire.arena->node(n)).text2 = source::ct_InternNs::intern(adts[adt].variants[v].cname);
+        if (!(*host->e->wire.arena->node(n)).text2) return host->e->wire.sup->ps_fail( "out of memory");
+        (*host->e->wire.arena->node(n)).text3 = source::ct_InternNs::intern(adts[adt].variants[v].name);
+        if (!(*host->e->wire.arena->node(n)).text3) return host->e->wire.sup->ps_fail( "out of memory");
+        (*host->e->wire.arena->node(n)).num = v;
+        (*host->e->wire.arena->node(n)).line = tline;
+        (*host->e->wire.arena->node(n)).a = args;
         return n;
     }
 }
+
+
 
 
 impl ExprNew for ct_ExprAdtCtor {

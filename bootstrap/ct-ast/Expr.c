@@ -264,6 +264,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ct_ExprCoreNs;
+struct grammar_ct_ExprAdtCtorNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprOptionalNs;
 struct Vec_int;
@@ -7192,8 +7193,8 @@ static int ct_grammar_Expr_grammar_ExprPostfixParseOps_parse_postfix(void *self)
     n = _self->slices.closure->postfix_seed;
     _self->slices.closure->postfix_seed = (-1);
     if (n < 0)     {
-        if (_self->slices.adt_ctor->__grammar_expradt_vptr->adt_ctor_ahead(_self->slices.adt_ctor))         {
-            return _self->slices.adt_ctor->__grammar_expradt_vptr->parse_adt_ctor(_self->slices.adt_ctor);
+        if (ct_grammar_ct_ExprAdtCtorNs_adt_ctor_ahead(_self->slices.adt_ctor))         {
+            return ct_grammar_ct_ExprAdtCtorNs_parse_adt_ctor(_self->slices.adt_ctor);
         }
         n = _self->__grammar_exprpostfixparseops_vptr->parse_primary(_self);
         if (n < 0)         {
@@ -8377,7 +8378,7 @@ void ct_grammar_ct_expr_bind(void * arena, void * lex, void * sym, void * sup, v
     grammar_g_expr.slices.subscript->e = (&grammar_g_expr);
     grammar_g_expr.slices.optional = ct_grammar_ct_ExprOptionalNs_host();
     grammar_g_expr.slices.optional->e = (&grammar_g_expr);
-    grammar_g_expr.slices.adt_ctor = ct_grammar_expr_adt_ctor_host();
+    grammar_g_expr.slices.adt_ctor = ct_grammar_ct_ExprAdtCtorNs_host();
     grammar_g_expr.slices.adt_ctor->e = (&grammar_g_expr);
     grammar_g_expr.slices.types = ct_grammar_expr_types_host();
     grammar_g_expr.slices.types->e = (&grammar_g_expr);

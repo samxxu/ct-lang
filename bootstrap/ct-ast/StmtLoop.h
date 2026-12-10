@@ -174,6 +174,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ct_ExprCoreNs;
+struct grammar_ct_ExprAdtCtorNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprOptionalNs;
 struct Vec_int;

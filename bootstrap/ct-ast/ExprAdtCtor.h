@@ -169,6 +169,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ct_ExprCoreNs;
+struct grammar_ct_ExprAdtCtorNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprOptionalNs;
 struct Vec_int;
@@ -520,9 +521,12 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
-extern const struct grammar_ExprAdt_vtbl ct_grammar_ct_ExprAdtCtor_grammar_ExprAdt_vtable;
 extern const struct grammar_ExprNew_vtbl ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_vtable;
 
-struct grammar_ct_ExprAdtCtor * ct_grammar_expr_adt_ctor_host(void);
+struct grammar_ct_ExprAdtCtorNs {
+};
+struct grammar_ct_ExprAdtCtor * ct_grammar_ct_ExprAdtCtorNs_host();
+int ct_grammar_ct_ExprAdtCtorNs_adt_ctor_ahead(struct grammar_ct_ExprAdtCtor * host);
+int ct_grammar_ct_ExprAdtCtorNs_parse_adt_ctor(struct grammar_ct_ExprAdtCtor * host);
 
 #endif

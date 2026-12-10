@@ -369,13 +369,6 @@ pub trait ExprNew {
                           struct Pos srcpos, int *out);
 }
 
-/* Phase 84: `Type.Variant(args)` construction. Its own small trait because
-   `ExprOps` already sits at MAX_METHODS, like the optional / new grammars. */
-pub trait ExprAdt {
-    int  adt_ctor_ahead(void);
-    int  parse_adt_ctor(void);
-}
-
 /* SH-60 / D-60-1: a `mut` static method writes its receiver. A literal or a
    top-level `const` receiver has no writable storage, so the call is a
    warning in compile / build mode and an error under `ct check` -- the same
@@ -536,7 +529,7 @@ pub struct ct_ExprOptional {
 
 pub struct ct_ExprAdtCtor {
     struct Expr *e;
-} use ExprAdt, ExprNew;
+} use ExprNew;
 
 
 

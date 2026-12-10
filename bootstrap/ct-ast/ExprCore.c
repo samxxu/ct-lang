@@ -160,6 +160,7 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ct_ExprCoreNs;
+struct grammar_ct_ExprAdtCtorNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprOptionalNs;
 struct Vec_int;
@@ -515,18 +516,18 @@ struct cli_Driver;
 struct grammar_PrecedenceChain * ct_grammar_Expr_expr_prec(struct grammar_Expr *);
 struct grammar_TypeSpelling * ct_grammar_ct_ExprCoreNs_expr_type_spelling(struct grammar_ct_ExprTypeParse * host);
 struct grammar_CallSite * ct_grammar_ct_ExprCoreNs_expr_call_site(struct grammar_ct_ExprCallCheck * host);
-/* selfhost/ct-ast/grammar/ExprCore.h.ct:674 */
+/* selfhost/ct-ast/grammar/ExprCore.h.ct:667 */
 struct grammar_PrecedenceChain * ct_grammar_Expr_expr_prec(struct grammar_Expr *self) {
     struct grammar_Expr *_self = self;
     return (&_self->prec);
 }
 
-/* selfhost/ct-ast/grammar/ExprCore.h.ct:687 */
+/* selfhost/ct-ast/grammar/ExprCore.h.ct:680 */
 struct grammar_TypeSpelling * ct_grammar_ct_ExprCoreNs_expr_type_spelling(struct grammar_ct_ExprTypeParse * host) {
     return (&host->spelling);
 }
 
-/* selfhost/ct-ast/grammar/ExprCore.h.ct:692 */
+/* selfhost/ct-ast/grammar/ExprCore.h.ct:685 */
 struct grammar_CallSite * ct_grammar_ct_ExprCoreNs_expr_call_site(struct grammar_ct_ExprCallCheck * host) {
     return (&host->site);
 }
