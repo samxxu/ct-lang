@@ -23,7 +23,7 @@
 | 8 | 已交付 | REF-3 O5 | 写 selfhost | `Expr`/`Parser`/`Stmt`；内含 3 片；**已交付** |
 | 9 | 已交付 | REF-3 O6 | 写 selfhost | `EmitWriters`/`Module`；内含 2 片；**已交付** |
 | REF-3c.0 | 2026-12-11 ～ 12-17（provisional；owner DEV） | REF-3c O7.0 口径与裁定 | 不写 selfhost（改 `test/ref1/check_type_caps.py` 计数口径与 `tools/**`） | 9 项：B1/B2/B3/B4/B5/B6/B7/B9/B12；见 [REF-3c](ref3c-free-function-closeout.md) §2.4 |
-| LANG-61 | 2026-12-18 ～ 12-24（provisional；owner DEV） | LANG-61 / [v1-PH-7](../phases/v1-PH-7/card.md) 指针型临时接收者 | 写 selfhost + `test/ast` | 只放宽指针型临时接收者，值型仍拒；`E-LOWER-001` 文案/码不变；ABI/值接收者不变；E7-6 满足后解冻 REF-3c.6 |
+| LANG-61 | 2026-12-18 ～ 12-24（provisional；owner DEV） | LANG-61 / [v1-PH-7](../phases/v1-PH-7/card.md) 指针型临时接收者 | 写 selfhost + `test/ast` | ✅ **已完成（2026-12-10 提前收口；未打 tag / 未 push）**：只放宽指针型临时接收者，值型仍拒；`E-LOWER-001` 文案/码不变；ABI/值接收者不变；E7-6 满足，REF-3c.6 可开窗 |
 | REF-3c.1 | 2026-12-25 ～ 2027-01-05（provisional） | REF-3c O7.1 解析支撑与边界 | 写 selfhost | 178 条；5 个 `ct_Ps*` companion + `ct_PsSem` |
 | REF-3c.2 | 2027-01-06 ～ 01-15（provisional） | REF-3c O7.2 所有权与类型推断 | 写 selfhost | 137 条；开工前补 B8 递归清单 |
 | REF-3c.3 | 2027-01-18 ～ 01-29（provisional） | REF-3c O7.3 LIR 降级 | 写 selfhost | 236 条；递归面最大 |

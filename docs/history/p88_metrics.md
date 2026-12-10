@@ -8,7 +8,11 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1741 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=166704 io_cap=4096
+     emitted_before=49115 emitted_after=166913 io_cap=4096
+     (v1-PH-7 S1–S3 后复测：发射 C 166704 -> 166913（+209：LANG-61 的
+      指针型接收者判定 `hoist_chain_pointer_receiver` / `hoist_order_unstable` /
+      `cond_receiver_check`、左到右副作用屏障与 LIR 条件回落；切片清单仍为
+      76，seed 两轮逐字节不变）
      (THREAD-1 T3 后复测：发射 C 166616 -> 166704（+88：默认 LIR 打印的
       cast-postfix 基座括号 helper、EmitWriters 的同形回退 helper 与
       Parser 的形参 `own` 检查；切片清单仍为 76，seed 两轮不变）

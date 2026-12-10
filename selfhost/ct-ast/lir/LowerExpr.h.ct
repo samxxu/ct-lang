@@ -200,6 +200,7 @@ static int lw_hoist_type(struct LowerSession *w, int teid)
    10, the C writes `recv` and never `&recv`); a value receiver (aux 7 / 9)
    would need an lvalue the condition position has no C99 statement slot for, so
    the body falls back to the AST writer, which keeps the existing refusal. */
+/* ct-free: pure -- reads the TIR row table and its arguments only */
 static int lw_chain_value_receiver(struct LowerSession *w, int teid, int *chain, int nc)
 {
     int i;

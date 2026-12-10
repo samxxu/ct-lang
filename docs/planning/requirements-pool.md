@@ -819,10 +819,10 @@ Comparison<int>::min(__args);
 | `what` | 放宽方法调用接收者的临时量判定：接收者静态类型是指针、且指针根是已存在存储、同语句左侧无未物化副作用操作数时，允许在实参/`if`/`while` 条件/`return`/比较操作数与链式中间节调用方法；值型临时量、`&f()`、`f().field` 等指向值临时对象的指针仍按 `E-LOWER-001` 拒绝。 |
 | `why` | D-067 B5 已把 `Symbols` 的 9 条表访问器方法化，1,058 处 `s->sym_scope()->...` 链式调用按所有者裁定源码不改；当前 AST 降级只放行语句/赋值起点，实参/条件里的指针型临时接收者被一律拒绝，O7.6 因此无法开工。放宽只收窄既有诊断的触发条件，不加新语法、不改 ABI 与值接收者规则。 |
 | `priority` | `P2`（语言行为放宽 → MINOR；阻塞 REF-3c O7.6，不影响现有用户代码） |
-| `status` | `planned`（[v1-PH-7](../phases/v1-PH-7/card.md)，`v1.7.0`；卡状态冻结，待排期/所有者解冻） |
+| `status` | `delivered`（[v1-PH-7](../phases/v1-PH-7/card.md)，`v1.7.0`；2026-12-10 收口，未打 tag / 未 push） |
 | `owner` | REQ（卡/验收）；ARCH（规则边界）；DEV（S1 实现）；VERIFY（红/绿证）；REVIEW（签收） |
 | `last-touched` | `2026-12-10` |
-| `block` | 所有者解冻窗口（provisional `2026-12-18 ～ 12-24`，与 REF-3c 单写者串行）；REF-3c O7.6 冻结至 v1-PH-7 的 E7-6 满足。 |
+| `block` | 无（已解冻并收口）；REF-3c O7.6 的规则前置已满足，可开窗。 |
 
 > 决策：[D-064](../decisions/D-064.md)（只放宽指针型临时接收者；`E-LOWER-001` 文案/码不改）。
 > 问题、红/绿证与负例：[LANG-61](../../issues/lang/lang-61-method-on-temporary.md)。

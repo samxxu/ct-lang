@@ -108,6 +108,7 @@
 
 | 版本 | 对应阶段 | 内容 |
 | --- | --- | --- |
+| v1.7.0 | v1-PH-7 指针型临时接收者（[卡](../phases/v1-PH-7/card.md)，2026-12-10） | S0 规则/边界 + 三条红证（baseline `1a28bc8ef`，均报 `E-LOWER-001`）；S1 AST 降级：指针型接收者（消费调用 aux 8/10、根是指针拼写、左侧无未物化副作用）在 `top == 0` 处改用既有 hoist，每 hop 一条 `T * _ct_tmpN = <receiver>;`、只求值一次，条件路径把值型接收者收窄成拒绝，LIR 条件对值型/`&expr` 回落 AST；S2 spec §4.5 中/英 + 仍拒清单，`E-LOWER-001` 文案/码与诊断表无新增行；S3 `CTC_VERSION 1.7.0` + seed 重钉 + goldens/卡/账本/roadmap。门禁：check-all 10、seed 两轮逐字节、goldens 33/33、`check-docs`、`g0/g1/g8`。**未打 tag、未 push**（按派工指令）。 |
 | v1.6.0 | v1-PH-6 import alias 全名 + `CharStr` 静态 type class（[卡](../phases/v1-PH-6/card.md)，2026-12-10） | S0 设计 + D-059（alias 行存目标全名/kind；两条 import 路径探测；type class 只做局部 + 初始化式）；S1 `skip_import` 记整条路径、`resolve_import` 先整条后父路径、歧义/缺路径/函数目标固定文案、大小写不折叠；S2 `AliasRow.target/kind`、`out.puts` 复用静态 trait 调用（form 3）；S3 `CharStr cs = "..."` 推断宿主 `char *`，无 struct/iface/vtable；S4 spec §4.42.1/§4.84 + tutorial §10.21 + CHANGELOG + goldens/ABI 无 `CharStr` 拼写；S5 `CTC_VERSION 1.6.0`。门禁：check-all 10、seed 两轮逐字节、goldens 33/33、`check-docs`、`g0/g1/g8`。**未打 tag、未 push**（按派工指令）。 |
 | v0.0.1 | Phase 0 | trait / struct / impl / use 的结构转换、方法调用重写、配套 `.h`、五层回归测试 |
 | v0.1.0 | Phase 1 自举（里程碑已达成；版本号并入 v0.4.0） | L1（`selfhost/l1/ctc.ct`）对 `test/cases/**` 全量 25/25 逐字节一致，且 L1 编译自身（L1′）重跑同一批语料仍逐字节一致 |

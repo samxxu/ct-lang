@@ -259,3 +259,62 @@ hop 各一次）、`= ct_Symbols_fns(sym);` 1 次、`= ct_Scope_owner(` 1 次。
 - `E-LOWER-001` 文案与码不变：`diag/DiagRegistry.h.ct:60` 未改，`docs/diagnostics/codes.md:80`
   与 `test/ast/errors/diag-codes.tsv:199` 无新增行；
 - 负例夹具在 `test/ast/p161_ptrtmp.sh` 内逐字断言文案与 `[E-LOWER-001]` 码。
+
+## 8 处置（DEV，2026-12-10，v1-PH-7 S0–S3；主张 fixed，状态待 REV）
+
+### 交付
+
+| 阶段 | 提交 | 内容 |
+| --- | --- | --- |
+| S0 | `08b8ee16e` | `test/ast/p161_ptrtmp.sh` 红证（实参/条件/两级 hop）、check-ast 挂载、sh141 定位改名；baseline `1a28bc8ef` 三条均 `E-LOWER-001` |
+| S1 | `2b87c2f58` | AST `hoist_scan_seen`：指针型接收者在 `top == 0` 处改用既有 hoist（消费调用 aux 8/10、根是指针拼写、左侧无未物化副作用）；`cond_receiver_check` 收窄条件里的值型接收者；`(&f())->m()` 定位诊断；LIR 条件对值型/`&expr` 回落 AST |
+| S2 | `8a0247dc2` | spec §4.5（中/英）指针型临时接收者条款与仍拒清单；诊断表无新增行 |
+| S3 | 收口提交 | `CTC_VERSION 1.7.0`、seed 重钉（`bootstrap/ct-ast/**` + `MANIFEST.sha256`）、goldens/ABI 头 banner 重钉、卡/账本/需求池/roadmap/phase-log/session-map |
+
+### 验证（原始输出）
+
+```console
+$ bash test/ast/p161_ptrtmp.sh <ct>
+ok   argument / condition / two-level hop receivers are accepted
+ok   the chain matches the local-binding spelling byte for byte
+ok   the pointer receiver is hoisted into a typed temporary
+ok   every hop is evaluated exactly once
+ok   value receivers keep the statement / assignment positions
+ok   neg_value_arg keeps E-LOWER-001 verbatim
+ok   neg_value_cond keeps E-LOWER-001 verbatim
+ok   neg_addr keeps E-LOWER-001 verbatim
+ok   neg_field keeps E-LOWER-001 verbatim
+ok   neg_side keeps E-LOWER-001 verbatim
+ok   neg_iface keeps E-LOWER-001 verbatim
+ok   the array receiver keeps its diagnostic
+ok   the function-pointer receiver keeps its diagnostic
+
+$ TMPDIR=/tmp/dev-v170 bash selfhost/check-all.sh
+== summary: 1885 passed, 0 failed, 7 skipped ==
+check-goldens-ast: 33/33
+check-seed: OK (123 .c + 125 .h, two rebuild rounds byte-identical, hand-edit negative red)
+security probes: 10 PASS, 0 EXPECTED-FAIL
+check-all: OK (10 hard gates green)
+
+$ python3 tools/gates/free_fn_check.py --root . --ratchet
+free_fn_check: OK (98 unit(s), 1425 legacy free function(s), 72 tagged exception(s))
+$ python3 tools/gates/type_level_check.py --root .
+type_level_check: OK (79 behaviour type(s), 0 pinned type(s), 0 new free instance/factory)
+$ bash test/ref1/run.sh
+```
+
+### 范围与已知边界
+
+- 只放宽指针型临时接收者；值型临时接收者保持“语句/赋值起点”两处限制；
+- 指针根必须是已存在存储：`f().field->m()` 在嵌套位置仍 `E-LOWER-001`，`&f()` 在任何位置都拒；
+- 接收者左侧同一语句内有未物化副作用操作数（方法调用/赋值/`++`/`--`）时仍拒，hoist 不重排；
+- 循环条件里的指针接收者内联求值（每次条件各一次），不提到循环外；
+- 接口接收者的既有 hop 规则、数组/函数指针声明符结果的硬错、C ABI 与 `ABI_VERSION` 不变；
+- `E-LOWER-001` 文案与码不变（`DiagRegistry` 未改），只收窄触发条件；
+- baseline 上 `if (f().m())` 与 `(&f())->m()` 原本未被拒（产出编不过的 C / 双求值），
+  S1 一并收窄为定位诊断；这是对既有缺口的对齐，不是新诊断码；
+- `Symbols` 方法化（REF-3c O7.6 本体）不在本卡；1,058 处调用点源码零改动，O7.6 的规则
+  前置已满足；
+- `bash test/ref1/run.sh` 在 baseline `1a28bc8ef` 与 HEAD 上均为 140 passed / 29 failed，
+  失败集合逐条相同（存量 REF-1/W12 棘轮）；本卡未新增失败，E7-6 的两条 ratchet
+  （`free_fn_check --ratchet`、`type_level_check`）均绿。

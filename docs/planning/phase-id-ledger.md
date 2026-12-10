@@ -8,7 +8,7 @@ window: W2
 > `v1-PH-5` 于 2026-12-05 撤销：REF-1 归 `v1-PH-3` 第三阶段维护工作流，不新增 phase、不 bump。
 > `v1-PH-5` 于 2026-12-09 按 [D-057](../decisions/D-057.md) §2.7 恢复为正式 phase（静态方法统一为 `::`，`v1.5.0`）；V-1 要求 `MINOR == n` 且相对上一 phase 恰好 +1，故恢复原号而非改用 `v1-PH-6`。这是对 PN-7 的登记偏离（所有者已确认），2026-12-05 的撤销记录保留在本行。
 > `v1-PH-4` 于 2026-12-08 恢复为正式 phase（trait C ABI adapter，`v1.4.0`）；原 vararg 糖取消记录保留在 `docs/history/revoked/v1-PH-4.md`。
-> `v1-PH-7`（`v1.7.0`）为 LANG-61 指针型临时接收者的正式 phase，phase 卡状态“冻结（待排期/所有者解冻）”；卡已落库，故账本按 live 卡记 `migrated`，开工窗口见 [selfhost 单写者队列](selfhost-writer-queue.md)。
+> `v1-PH-7`（`v1.7.0`）为 LANG-61 指针型临时接收者的正式 phase，2026-12-10 已解冻并收口；卡已落库，故账本按 live 卡记 `migrated`，开工/收口记录见 [卡](../phases/v1-PH-7/card.md) 与 [selfhost 单写者队列](selfhost-writer-queue.md)。
 
 | 旧 ID | 新 ID | 旧路径 | 新路径 | 版本 | 状态 |
 | --- | --- | --- | --- | --- | --- |

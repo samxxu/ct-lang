@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3c`（REF-3 的 unit 级收口；无 phase 号、不 bump、不打 tag） |
-| 状态 | **计划（2026-12-10）；O7.0 裁定已签（[D-067](../decisions/D-067.md)）；B5 所有者 2026-12-10 改判为方法化（依赖 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md)）；O7.6 冻结；O7.0 工具/companion 壳待落地** |
+| 状态 | **计划（2026-12-10）；O7.0 裁定已签（[D-067](../decisions/D-067.md)）；B5 所有者 2026-12-10 改判为方法化；LANG-61 已于 2026-12-10 收口（v1.7.0），O7.6 规则前置满足、可开窗；O7.0 工具/companion 壳待落地** |
 | 性质 | selfhost 结构重构；不改语言特性、C ABI、诊断、用户可见行为 |
 | 基线 | `v1.6.0` 线；审计时 HEAD `64873bb76`（`v1.6.0-6-g64873bb76`）；`ct-free-baseline.tsv` 头 `# baseline: d31b11ef9` |
 | 依据 | [REF-3](ref3-oo-unitization.md) · [REF-3b](ref3b-type-level-oo.md) · [类型级审计](../reviews/2026-12-09-selfhost-type-oo-audit.md) · [开工前阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [SH-152](../../issues/selfhost/sh152-type-level-oo-gate.md) |
@@ -101,7 +101,7 @@ type_level_check: OK (79 behaviour type(s), 0 pinned type(s), 0 new free instanc
 | O7.3 | **带条件** | `LowerSession` 是 `row`，A9 不挡；但递归面最大，须先定统一规则（B8） |
 | O7.4 | **裁定已签（D-067），待 O7.0 落地** | B3 默认不升 kind；B10 A2 按实测 |
 | O7.5 | **裁定已签（D-067），待 O7.0 落地** | B4 子对象落点已定（`ct_EmitBind`/`ct_EntryText`/`ct_EntryMap`）；B7 fixture 同 commit |
-| O7.6 | **冻结（依赖 LANG-61）** | B5 已裁为方法化（所有者 2026-12-10）：`Symbols` 改 10 个公开方法，1,058 处链式调用不改；开工前置是 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) 落地 |
+| O7.6 | **可开窗（规则前置已满足）** | B5 已裁为方法化（所有者 2026-12-10）：`Symbols` 改 10 个公开方法，1,058 处链式调用不改；规则前置 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) 已于 2026-12-10 收口（v1.7.0，E7-6 满足） |
 | O7.7 | **裁定已签（D-067），待 O7.0 落地** | B1 计数基线 + B7 fixture 同 commit |
 | O7.8 | **带条件** | 单元多为 `row`；同 commit 更新 `check_check_entry` |
 | O7.9 | **可开工** | pkg 7 单元全 `row`；`ct_pkg_*` 保留 `ffi` |
