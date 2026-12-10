@@ -374,7 +374,8 @@ if TMPDIR="$work" "$CT" build --diag-codes --c-boundary=allow --emit-c \
         "$work/fmt_cond_neg.ct" -o "$negdir" >"$work/fmt-cond-neg.log" 2>&1; then
     bad "conditional extreme emits a product"
 elif grep -q 'E-LOWER-003' "$work/fmt-cond-neg.log" &&
-     grep -q 'cannot lift a conditional expression' "$work/fmt-cond-neg.log"; then
+     grep -q 'cannot lift a conditional expression' "$work/fmt-cond-neg.log" &&
+     grep -Eq ':[0-9]+:[0-9]+: error: ' "$work/fmt-cond-neg.log"; then
     ok "conditional extreme gets the fixed E-LOWER-003 diagnostic"
 else
     bad "conditional extreme diagnostic" "$(tail -n 2 "$work/fmt-cond-neg.log" | tr '\n' ' ')"

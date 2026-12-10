@@ -72,6 +72,11 @@ neg_case() {
         bad "$name ($what)" "missing diagnostic '$pattern': $(head -2 "$tmp/neg_$name.log")"
         return
     fi
+    # FR-09: the diagnostic must also carry a file:line:col position.
+    if ! grep -Eq ':[0-9]+:[0-9]+: error: ' "$tmp/neg_$name.log"; then
+        bad "$name ($what)" "diagnostic has no file:line:col position: $(head -2 "$tmp/neg_$name.log")"
+        return
+    fi
     if [ -n "$code" ]; then
         mkdir -p "$tmp/nc_$name"
         if ! ( cd "$tmp/nc_$name" && "$CT" build --diag-codes "$root/$fx/$name.ct" \
@@ -95,6 +100,10 @@ neg_case() {
     fi
     if ! grep -qF -- "$pattern" "$tmp/cm_$name.log"; then
         bad "$name ($what)" "compile mode missing diagnostic '$pattern': $(head -2 "$tmp/cm_$name.log")"
+        return
+    fi
+    if ! grep -Eq ':[0-9]+:[0-9]+: error: ' "$tmp/cm_$name.log"; then
+        bad "$name ($what)" "compile mode diagnostic has no file:line:col position: $(head -2 "$tmp/cm_$name.log")"
         return
     fi
     ok

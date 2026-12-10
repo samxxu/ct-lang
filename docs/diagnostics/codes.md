@@ -55,7 +55,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-PARSE-008 | error | `break` 不在循环或 switch 内 | v0.88.3+（未发版） | `error: break is only allowed in a loop or switch` | test/ast/p_lang25.sh |
 | E-PARSE-009 | error | `continue` 不在循环内 | v0.88.3+（未发版） | `error: continue is only allowed in a loop` | test/ast/p_lang25.sh |
 | E-PARSE-010 | error | 跳转之后的语句不可达 | v0.88.3+（未发版） | `error: unreachable code after a jump` | test/ast/p_lang25.sh |
-| E-PARSE-011 | error | auto-drop 需要行首的 `}` | v0.88.3+（未发版） | `error: auto-drop requires the closing '}' at the start of a line` | test/modules/autodrop_layout |
+| E-PARSE-011 | error | auto-drop 需要行首的 `}` | v0.88.3+（未发版） | `error: auto-drop requires the closing '}' at the start of a line` | test/ast/p_lang25.sh、test/modules/autodrop_layout |
 | E-PARSE-012 | error | `goto` 跨过带 `defer` 的块 | v0.88.3+（未发版） | `error: a goto cannot cross a block with defer` | test/ast/errors/p38_goto_cross.ct |
 | E-PARSE-013 | error | `errdefer` 回滚 `own` 对象 | v0.88.3+（未发版） | `error: an own object cannot be rolled back by errdefer` | test/ast/errors/p40_errdefer_own |
 | E-PARSE-014 | error | 闭包通过 `return` 逃逸 | v0.88.3+（未发版） | `error: a closure cannot escape through 'return'` | test/ast/p_lang25.sh |
@@ -111,7 +111,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | W-MEM-005 | warning | `Box<X>` 字段直接成环 | v0.88.3+（未发版） | `warning: ... direct cycle ...` | test/ast/p82_cycle.sh |
 | W-MEM-006 | warning | 借用 `Str` / `U16Str` 视图逃逸 | v0.88.3+（未发版） | `warning: borrowed 'Str' view escapes ...` | test/ast/p_lang25.sh |
 | W-MEM-007 | warning | 直接成环分析触到每 struct 64 条出边的窗口，结果不完整（SH-128 FR-13）；行数不再有窗口（动态图），`ct check` / `leaks = error` 升为 error | v1.2.5+ | `warning: the direct-cycle analysis keeps at most 64 Box<X> edges per struct ...` | test/ast/p128_capacity.sh |
-| W-LANG-001 | warning | `box<T>` 弃用别名（LANG-24） | v0.88.3+（未发版） | `warning: 'box<T>' is deprecated; write 'Box<T>'` | test/ast/p81_box/alias.ct |
+| W-LANG-001 | warning | `box<T>` 弃用别名（LANG-24）；LANG-24 Stage B 起为硬错误，警告路径已不可达（TEST-33 记为 dead） | v0.88.3+（未发版） | `warning: 'box<T>' is deprecated; write 'Box<T>'` | test/ast/p81_box/alias.ct |
 
 ## 4 扩展与查重规则
 

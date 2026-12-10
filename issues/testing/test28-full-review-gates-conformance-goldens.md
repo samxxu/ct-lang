@@ -6,13 +6,23 @@
 | 定性 | 测试与门禁缺口 |
 | 严重度 | **High（P1，FR-03）**；FR-08/09/19 为 P2/P3 |
 | 锚点 | `a00c8037`；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-03/08/09/19；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
-| 状态 | **deferred**（FR-03/FR-08 已交付；FR-09 拆 [TEST-33](test33-fr09-coverage-matrix.md)；FR-19 仍待） |
+| 状态 | **deferred** |
 | 窗口 | **v1.3.5（已排期，2026-12-07）**：FR-09 golden/负例诊断断言 + FR-19 TSan/gates；**v1.2.4 已交付部分**（FR-03 安全硬门禁 + FR-08 conformance + `test/errors` 驱动）；FR-09/FR-19 见 §8 |
 | 负责人 | DEV（门禁/夹具）；REV（覆盖复核） |
-| 依据 | 安全套件 10 PASS 仍 `|| true`；`perf-sec08` 无调用点；`test/errors` 61 组无驱动；静态 golden 25 个；TSan 仅 2 夹具 |
+| 依据 | 安全套件 10 PASS 仍 `|| true`；`perf-sec08` 无调用点；`test/errors` 61 组无驱动；静态 golden 25 个（2026-12-04 口径，现 33）；TSan 仅 2 夹具 |
 | 关联 | [F00 探针](../security/sec-01-scope-table-oob.md)、`selfhost/check-all.sh`、`test/security/perf-sec08.sh`、`.github/workflows/nightly.yml` |
 
 > **2026-12-07 重排**：本卡残余改排 `v1.3.5`；下文 `v1.2.11` 为当时的历史口径。
+
+> **2026-12-10 状态口径（修正）**：front-matter/表格 `status` 只写状态词（G6）；
+> 交付边界写在正文——FR-03/FR-08 已交付，FR-09 已拆 [TEST-33](test33-fr09-coverage-matrix.md)
+> 并由该卡交付矩阵/工具，FR-19 仍待。
+>
+> FR-09 已拆 [TEST-33](test33-fr09-coverage-matrix.md)，
+> 本卡的 FR-09 部分以 TEST-33 的矩阵与 `tools/fr09_matrix.py` 为准；§6.2/§8.2 里的
+> 「静态 golden 25」是 2026-12-04 快照（2026-12-10：33 个 `test/cases` 静态 golden，
+> 另有 SH-130 的 emit golden 目录），“365 裸负例”已于同批钉到 365/365。TEST-33 交付不代表本卡整体 `verified`：
+> FR-19 仍待，本卡维持 `deferred`，等 REV 按 §8.2 的触发条件整体复核。
 
 ## 1 范围
 
@@ -55,7 +65,7 @@
   按卡片 §2 需在“恢复驱动 / 删除并订正 README”之间裁定；本批不改夹具、不改 CI 触发。
 - **FR-08（完成）**：按所有者裁定采用更名方案，`test/conformance/` → `test/package-conformance/`。同步更新了门禁脚本 `test/ast/p83_conformance.sh`、数据目录内 `pkg/run.sh`、`pkg/reference.sh`、`pkg/v1/README.md` 的自引用，以及现行契约 `docs/planning/ct-pkg-get-contract.md`。历史记录（`docs/phases/v0-PH-83`、`docs/phases/v1-PH-2`、`docs/reviews/2026-11-21-phase83-rev-verdict.md`、`issues/packages/pkg-*`、`docs/planning/j6-evidence/p1_2.csv`）保持原样，它们是各自日期的快照，不改写。语言 conformance 子层归 **v1.2.11**（FR-09/19）。
 - **FR-09/FR-19（不在本批）**：语言 conformance 子层、扩大静态 golden 与 TSan 夹具按卡归
-  **v1.2.11**；本批只做 FR-03。
+  **v1.2.11**；本批只做 FR-03。FR-09 的矩阵部分已拆 **TEST-33**（2026-12-10）。
 
 ## 6 REV 复核（2026-12-04，基线 `d4e7b5990` / v1.2.6）：保持 open
 

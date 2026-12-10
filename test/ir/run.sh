@@ -151,6 +151,9 @@ for pair in "ir-v1-missing-type:E-IR-101" \
     elif ! grep -q "$code" "$work/neg-$key.log"; then
         bad "$key did not report $code"
         neg_bad=$((neg_bad + 1))
+    elif ! grep -Eq ':[0-9]+:[0-9]+: (error|warning): ' "$work/neg-$key.log"; then
+        bad "$key reported $code without a file:line:col position"
+        neg_bad=$((neg_bad + 1))
     elif [ -f "$out" ]; then
         bad "$key left a .c behind"
         neg_bad=$((neg_bad + 1))
@@ -393,6 +396,9 @@ for spec in "ir-v5-temp-cross-scope:E-IR-105:c1_return_defer" \
         lnegbad=$((lnegbad + 1))
     elif ! grep -q "$code" "$work/lneg-$key.log"; then
         bad "LIR $key did not report $code"
+        lnegbad=$((lnegbad + 1))
+    elif ! grep -Eq ':[0-9]+:[0-9]+: (error|warning): ' "$work/lneg-$key.log"; then
+        bad "LIR $key reported $code without a file:line:col position"
         lnegbad=$((lnegbad + 1))
     elif [ -f "$out" ]; then
         bad "LIR $key left a .c behind"

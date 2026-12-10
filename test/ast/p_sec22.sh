@@ -37,6 +37,11 @@ expect_hard() {
         bad "$(basename "$file") did not report $code: $(head -1 "$work/err")"
         return
     fi
+    # FR-09: pin the source position as well as the code.
+    if ! grep -Eq ':[0-9]+:[0-9]+: (error|warning): ' "$work/err" "$work/out"; then
+        bad "$(basename "$file") reported $code without a file:line:col position"
+        return
+    fi
     if [ -e "$work/out.c" ]; then
         bad "$(basename "$file") reported $code but still wrote an artefact"
         return
@@ -153,6 +158,19 @@ expect_hard E-PARSE-021 "$work/inline.ct"
 # 7. The wider reserved family warns; ordinary code is untouched.
 printf 'int __foo = 1;\nint _Bar = 2;\n' >"$work/reserved.ct"
 expect_warn W-NAME-002 "$work/reserved.ct"
+# FR-09: compile-mode text keeps the legacy position spelling (`file:line:`);
+# `ct check` upgrades the finding and carries a column, so the code+pos
+# assertion uses that channel rather than changing the frozen default text.
+"$ct" check --diag-codes "$work/reserved.ct" >"$work/reserved.check.out" 2>"$work/reserved.check.err"
+if [ $? -eq 0 ]; then
+    bad "reserved.ct: ct check accepted a reserved name"
+elif ! grep -Fq "[W-NAME-002]" "$work/reserved.check.err"; then
+    bad "reserved.ct: ct check did not report W-NAME-002"
+elif ! grep -Eq ':[0-9]+:[0-9]+: error: ' "$work/reserved.check.err"; then
+    bad "reserved.ct: ct check reported W-NAME-002 without a file:line:col position"
+else
+    ok
+fi
 
 # 8. A tag and an unrelated ordinary name still coexist.
 cat >"$work/tag_ok.ct" <<'EOF'

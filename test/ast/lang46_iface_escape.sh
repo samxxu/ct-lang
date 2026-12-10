@@ -47,6 +47,8 @@ expect_warn() {
         bad "$1" "the warning fixture did not build: $(sed -n '1,3p' "$work/$1.log")"
     elif ! grep -Fq "[W-TYPE-003]" "$work/$1.log"; then
         bad "$1" "warning missing: $(sed -n '1,3p' "$work/$1.log")"
+    elif ! grep -Eq ':[0-9]+:[0-9]+: warning: ' "$work/$1.log"; then
+        bad "$1" "warning has no file:line:col position: $(sed -n '1,3p' "$work/$1.log")"
     else
         ok "$1 ($2)"
     fi

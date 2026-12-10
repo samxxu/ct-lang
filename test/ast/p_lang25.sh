@@ -194,6 +194,9 @@ expect_text parse-007 E-PARSE-007 "$ctast" --diag-codes test/ast/errors/p40_errd
 expect_text parse-008 E-PARSE-008 "$ctast" check --semantics --diag-codes "$work/br.ct"
 expect_text parse-009 E-PARSE-009 "$ctast" check --semantics --diag-codes "$work/co.ct"
 expect_text parse-010 E-PARSE-010 "$ctast" check --semantics --diag-codes "$work/unr.ct"
+# FR-09: `auto-drop` needs the closing `}` at the start of a line. The fixture
+# is the module-mode negative; compile mode reports the same registry code.
+expect_text parse-011 E-PARSE-011 "$ctast" --diag-codes test/modules/autodrop_layout/prog.ct -o "$work/x.c"
 expect_text parse-012 E-PARSE-012 "$ctast" --diag-codes test/ast/errors/p38_goto_cross.ct -o "$work/x.c"
 expect_text parse-013 E-PARSE-013 "$ctast" --diag-codes test/ast/errors/p40_errdefer_own/prog.ct -o "$work/x.c"
 expect_text parse-014 E-PARSE-014 "$ctast" --diag-codes test/ast/errors/closure_escape_return.ct -o "$work/x.c"

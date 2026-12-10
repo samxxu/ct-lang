@@ -69,7 +69,7 @@ int main(void) { return 0; }
 CT
 
 compile() {   # compile <name>; result in $work/<name>.log, exit in $rc
-    "$ctast" "$work/$1.ct" -o "$work/$1.c" >"$work/$1.log" 2>&1
+    "$ctast" --diag-codes "$work/$1.ct" -o "$work/$1.c" >"$work/$1.log" 2>&1
     rc=$?
 }
 
@@ -95,6 +95,26 @@ if [ "$rc" -eq 0 ] && grep -Fq "potential reference cycle: A -> B -> C -> A" "$w
     ok "A -> B -> C -> A is reported (depth limit 3)"
 else
     bad "three-edge cycle" "exit $rc: $(head -2 "$work/three.log")"
+fi
+
+# 3b) FR-09: the warning carries the registered code W-MEM-005. Compile-mode
+#     text keeps the legacy `file:line:` spelling; `ct check` upgrades the
+#     finding and carries a column, so the code+pos assertion uses it.
+if [ "$rc" -eq 0 ] && grep -Fq "[W-MEM-005]" "$work/three.log"; then
+    ok "direct-cycle warning carries W-MEM-005"
+else
+    bad "direct-cycle code" "exit $rc: $(head -3 "$work/three.log")"
+fi
+"$ctast" check --allow-c-boundary --diag-codes "$work/three.ct" \
+    >"$work/three.check.out" 2>"$work/three.check.err"
+if [ $? -eq 0 ]; then
+    bad "direct-cycle check accepted the cycle"
+elif ! grep -Fq "[W-MEM-005]" "$work/three.check.err"; then
+    bad "direct-cycle check did not report W-MEM-005"
+elif ! grep -Eq ':[0-9]+:[0-9]+: error: ' "$work/three.check.err"; then
+    bad "direct-cycle check reported W-MEM-005 without a file:line:col position"
+else
+    ok "direct-cycle check carries W-MEM-005 with a position"
 fi
 
 # 4) a four-edge ring is outside the limit (D-012, R82-2).

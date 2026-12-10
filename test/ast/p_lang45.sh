@@ -33,6 +33,11 @@ expect_code() {
         bad "$(basename "$file") did not report $code: $(head -1 "$work/err")"
         return
     fi
+    # FR-09: code plus a source position.
+    if ! grep -Eq ':[0-9]+:[0-9]+: (error|warning): ' "$work/err" "$work/out"; then
+        bad "$(basename "$file") reported $code without a file:line:col position"
+        return
+    fi
     ok
 }
 

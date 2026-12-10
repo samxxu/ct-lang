@@ -133,6 +133,17 @@ if [ "$rc" -eq 0 ] \
 else
     bad "degree window code" "exit $rc: $(head -3 "$work/degree2.log")"
 fi
+# FR-09: compile-mode text keeps the legacy `file:line:` spelling; `ct check`
+# upgrades the finding and carries a column.
+"$ctast" check --allow-c-boundary --diag-codes "$work/degree.ct" \
+    >"$work/degree.check.out" 2>"$work/degree.check.err"
+if [ $? -eq 0 ] \
+        || ! grep -Fq "[W-MEM-007]" "$work/degree.check.err" \
+        || ! grep -Eq ':[0-9]+:[0-9]+: error: ' "$work/degree.check.err"; then
+    bad "degree window position" "$(head -3 "$work/degree.check.err")"
+else
+    ok "degree window: ct check carries W-MEM-007 with a position"
+fi
 
 # 4) `ct check` is strict: the same excess-edge truncation is an error finding
 #    with a JSON type, so a check-only pipeline cannot call it clean.

@@ -55,6 +55,12 @@ assert_diag() {
     else
         bad "$label: missing fixed diagnostic [$code]" "$(head -4 "$log" | tr '\n' ' ')"
     fi
+    # FR-09: the code must come with a source position.
+    if grep -Eq ':[0-9]+:[0-9]+: error: ' "$log"; then
+        ok
+    else
+        bad "$label: [$code] carries no file:line:col position" "$(head -4 "$log" | tr '\n' ' ')"
+    fi
     if grep -qF -- "$fragment" "$log"; then
         ok
     else
@@ -362,6 +368,11 @@ if has "$d/build.log" "cannot determine the type of the match subject"; then
     ok
 else
     bad "match_conditional: diagnostic text changed unexpectedly" "$(head -3 "$d/build.log" | tr '\n' ' ')"
+fi
+if grep -Eq ':[0-9]+:[0-9]+: error: ' "$d/build.log"; then
+    ok
+else
+    bad "match_conditional: [E-TYPE-004] carries no file:line:col position" "$(head -3 "$d/build.log" | tr '\n' ' ')"
 fi
 
 # ---- 7. the documented intermediate value makes that program legal ------

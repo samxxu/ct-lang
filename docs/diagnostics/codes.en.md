@@ -60,7 +60,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-PARSE-008 | error | `break` outside a loop or switch | v0.88.3+ (unreleased) | `error: break is only allowed in a loop or switch` | test/ast/p_lang25.sh |
 | E-PARSE-009 | error | `continue` outside a loop | v0.88.3+ (unreleased) | `error: continue is only allowed in a loop` | test/ast/p_lang25.sh |
 | E-PARSE-010 | error | Unreachable statement after a jump | v0.88.3+ (unreleased) | `error: unreachable code after a jump` | test/ast/p_lang25.sh |
-| E-PARSE-011 | error | auto-drop needs the `}` at the start of a line | v0.88.3+ (unreleased) | `error: auto-drop requires the closing '}' at the start of a line` | test/modules/autodrop_layout |
+| E-PARSE-011 | error | auto-drop needs the `}` at the start of a line | v0.88.3+ (unreleased) | `error: auto-drop requires the closing '}' at the start of a line` | test/ast/p_lang25.sh, test/modules/autodrop_layout |
 | E-PARSE-012 | error | `goto` crosses a block with `defer` | v0.88.3+ (unreleased) | `error: a goto cannot cross a block with defer` | test/ast/errors/p38_goto_cross.ct |
 | E-PARSE-013 | error | `errdefer` rolls back an `own` object | v0.88.3+ (unreleased) | `error: an own object cannot be rolled back by errdefer` | test/ast/errors/p40_errdefer_own |
 | E-PARSE-014 | error | A closure escapes through `return` | v0.88.3+ (unreleased) | `error: a closure cannot escape through 'return'` | test/ast/p_lang25.sh |
@@ -116,7 +116,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | W-MEM-005 | warning | A `Box<X>` field forms a direct cycle | v0.88.3+ (unreleased) | `warning: ... direct cycle ...` | test/ast/p82_cycle.sh |
 | W-MEM-006 | warning | A borrowed `Str` / `U16Str` view escapes | v0.88.3+ (unreleased) | `warning: borrowed 'Str' view escapes ...` | test/ast/p_lang25.sh |
 | W-MEM-007 | warning | The direct-cycle analysis hit its 64-`Box<X>`-edges-per-struct window, so the result is incomplete (SH-128 FR-13); the row count no longer has a window (the graph is dynamic), and `ct check` / `leaks = error` raise it to error | v1.2.5+ | `warning: the direct-cycle analysis keeps at most 64 Box<X> edges per struct ...` | test/ast/p128_capacity.sh |
-| W-LANG-001 | warning | `box<T>` deprecated alias (LANG-24) | v0.88.3+ (unreleased) | `warning: 'box<T>' is deprecated; write 'Box<T>'` | test/ast/p81_box/alias.ct |
+| W-LANG-001 | warning | `box<T>` deprecated alias (LANG-24); since LANG-24 Stage B it is a hard error and the warning path is unreachable (TEST-33 records it as dead) | v0.88.3+ (unreleased) | `warning: 'box<T>' is deprecated; write 'Box<T>'` | test/ast/p81_box/alias.ct |
 
 ## 4 Extension and duplicate-check rules
 

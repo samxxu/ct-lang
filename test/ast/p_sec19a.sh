@@ -36,6 +36,12 @@ expect() {
         bad "$(basename "$file") did not report $code: $(head -1 "$work/err")"
         return
     fi
+    # FR-09: the assertion must pin the code *and* a source position, not just
+    # "the compiler said no".
+    if ! grep -Eq ':[0-9]+:[0-9]+: (error|warning): ' "$work/err" "$work/out"; then
+        bad "$(basename "$file") reported $code without a file:line:col position"
+        return
+    fi
     ok
 }
 
@@ -50,6 +56,11 @@ expect E-PARSE-018 "$work/tri.ct"
 
 printf 'int main(void){ char *s = "a\nb"; return 0; }\n' >"$work/nl.ct"
 expect E-PARSE-017 "$work/nl.ct"
+
+# SEC-21/F19a: a literal that runs to EOF (no closing quote, no newline) is
+# E-PARSE-019, not a silently accepted rest-of-file.
+printf 'int main(void){ char *s = "abc' >"$work/untermstr.ct"
+expect E-PARSE-019 "$work/untermstr.ct"
 
 printf 'int main(void){ int x = 99999999999999999999; return x; }\n' >"$work/ovf.ct"
 expect E-PARSE-020 "$work/ovf.ct"
