@@ -34,7 +34,7 @@ import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
 # Units already converted, one per red/green pair.
-LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse"]
+LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild"]
 
 UNIT_PATH = {
     "StmtControl": "grammar/StmtControl.h.ct",
@@ -69,6 +69,13 @@ UNIT_PATH = {
 # unit -> {old free function: (new method, owner, static) | None}
 # None means the helper is inlined away and must not survive as a function.
 UNITS = {
+    "MapBuild": {
+        "mapb_ident": ("mapb_ident", "ct_MapBuildNs", True),
+        "mapb_type_word": ("mapb_type_word", "ct_MapBuildNs", True),
+        "mapb_all_caps": ("mapb_all_caps", "ct_MapBuildNs", True),
+        "mapb_param_index": ("mapb_param_index", "ct_MapBuildNs", True),
+        "ct_mapbuild_bind": None,
+    },
     "ExprTypeParse": {
         "inst_spell": ("inst_spell", "ct_ExprTypeParseNs", True),
         "type_only_qualifiers": ("type_only_qualifiers", "ct_ExprTypeParseNs", True),
