@@ -192,3 +192,61 @@ FAIL p161/ptr-tmp: neg_addr is refused
   exit 0; expected E-LOWER-001
 rc=1
 ```
+
+### 7.2 绿证（S1 实现后）
+
+```console
+$ bash test/ast/p161_ptrtmp.sh <ct-ast>
+ok   argument / condition / two-level hop receivers are accepted
+ok   the chain matches the local-binding spelling byte for byte
+ok   the pointer receiver is hoisted into a typed temporary
+ok   every hop is evaluated exactly once
+ok   value receivers keep the statement / assignment positions
+ok   neg_value_arg keeps E-LOWER-001 verbatim
+ok   neg_value_cond keeps E-LOWER-001 verbatim
+ok   neg_addr keeps E-LOWER-001 verbatim
+ok   neg_field keeps E-LOWER-001 verbatim
+ok   neg_side keeps E-LOWER-001 verbatim
+ok   neg_iface keeps E-LOWER-001 verbatim
+ok   the array receiver keeps its diagnostic
+ok   the function-pointer receiver keeps its diagnostic
+rc=0
+```
+
+生成 C（同一夹具的 `main`，临时名沿用文件内计数器）：
+
+```c
+    struct Scope * _ct_tmp7 = ct_Symbols_scope(sym);
+    arg = ct_use(ct_Scope_find_var(_ct_tmp7, 3));
+    int _ct_c8;
+    struct Fns * _ct_tmp9 = ct_Symbols_fns(sym);
+    _ct_c8 = !!((ct_use(ct_Fns_fn_at(_ct_tmp9, 1)) != 0));
+    if (_ct_c8) {
+        struct String _ct_tmp10 = ct_str_alloc("v=", (int)((sizeof("v=") - 1)));
+        ct_str_append_int(&_ct_tmp10, (long)(n));
+        _ct_c8 = !!((ct_String_len(&_ct_tmp10) > 0));
+    }
+    if (_ct_c8)     {
+    struct Scope * _ct_tmp11 = ct_Symbols_scope(sym);
+    struct Owner * _ct_tmp12 = ct_Scope_owner(_ct_tmp11);
+    hop = ct_use(ct_Owner_fn_at(_ct_tmp12, 5));
+```
+
+运行结果 `arg=8 cond=1 hop=105 seq=1326145`，与本地绑定写法逐字一致；`seq` 的每一位
+对应一次 hop 求值，没有重复。生成 C 中 `= ct_Symbols_scope(sym);` 出现 2 次（实参、两级
+hop 各一次）、`= ct_Symbols_fns(sym);` 1 次、`= ct_Scope_owner(` 1 次。
+
+### 7.3 触发条件收窄（E-LOWER-001 文案/码不变）
+
+| 形态 | baseline | S1 之后 |
+| --- | --- | --- |
+| 指针型临时接收者（实参 / `if` 条件 / 两级 hop / 链式中间节） | `E-LOWER-001` | 放行，hoist 一次 |
+| 值型临时接收者（`g(f().m())`、`if (f().m())`） | 实参拒；条件**未拒**（产出编不过的 C） | 两处都拒，`E-LOWER-001` |
+| `&f()`（对值临时量取地址） | 未拒（产出编不过的 C） | 拒，`E-LOWER-001` |
+| `f().field->m()`（指针根是值临时量） | 实参拒 | 实参仍拒 |
+| 左侧有未物化的副作用操作数 | 拒 | 仍拒 |
+| 接口接收者 hop `a.m()->n()`（嵌套位置） | 拒 | 仍拒（行为不变） |
+| 数组 / 函数指针声明符结果作接收者 | 拒（各自文案） | 不变 |
+
+`docs/diagnostics/codes.md` 与 `test/ast/errors/diag-codes.tsv` 无新增行（复用
+`E-LOWER-001`；`DiagRegistry` 未改）。

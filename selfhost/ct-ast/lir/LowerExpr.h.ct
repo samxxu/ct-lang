@@ -195,6 +195,24 @@ static int lw_hoist_type(struct LowerSession *w, int teid)
     if (teid <= 0 || teid > tir::tmod_pools(w->cursor.m)->nexprs) return 0;
     return lir::lw_type(w, tir::tmod_pools(w->cursor.m)->exprs[teid - 1].type);
 }
+/* LANG-61 / v1-PH-7 S1: a condition keeps a call-result receiver inline. That
+   is only legal when the consuming call passes the receiver by pointer (aux 8 /
+   10, the C writes `recv` and never `&recv`); a value receiver (aux 7 / 9)
+   would need an lvalue the condition position has no C99 statement slot for, so
+   the body falls back to the AST writer, which keeps the existing refusal. */
+static int lw_chain_value_receiver(struct LowerSession *w, int teid, int *chain, int nc)
+{
+    int i;
+    if (teid <= 0 || teid > tir::tmod_pools(w->cursor.m)->nexprs) return 0;
+    if (tir::tmod_pools(w->cursor.m)->exprs[teid - 1].aux == 9
+        || tir::tmod_pools(w->cursor.m)->exprs[teid - 1].aux == 7) return 1;
+    for (i = 0; i < nc - 1; i++) {
+        if (chain[i] <= 0 || chain[i] > tir::tmod_pools(w->cursor.m)->nexprs) return 0;
+        if (tir::tmod_pools(w->cursor.m)->exprs[chain[i] - 1].aux == 9
+            || tir::tmod_pools(w->cursor.m)->exprs[chain[i] - 1].aux == 7) return 1;
+    }
+    return 0;
+}
 pub int lw_hoist_scan(struct LowerSession *w, int teid, int top)
 {
     int r;
@@ -258,8 +276,7 @@ static int lw_hoist_scan_body(struct LowerSession *w, int teid, int top)
             if (lw_hoist_scan(w, t->kids[0], 0) != 0) return -1;
         return 0;
     }
-    if (w->walk.hoist_temps
-        && t->op == 2 && (t->kind == TK_CALL || t->kind == TK_INTRINSIC)
+    if (t->op == 2 && (t->kind == TK_CALL || t->kind == TK_INTRINSIC)
         && t->target_kind != RT_RECIPE && t->aux != 6 && t->aux != 11
         && t->nkids >= 1) {
         int chain[8];
@@ -280,6 +297,20 @@ static int lw_hoist_scan_body(struct LowerSession *w, int teid, int top)
             if (getenv("CT_LIR_DEBUG"))
                 fprintf(stderr, "lir: chain lvl=%d root=%d\n", lvl, root);
             if (root <= 0 || root > tir::tmod_pools(w->cursor.m)->nexprs) break;
+            /* LANG-61: `(&f())->m()` addresses a value temporary, which no
+               position can make legal C. Fall back to the AST writer, whose
+               receiver path keeps the refusal. */
+            if (tir::tmod_pools(w->cursor.m)->exprs[root - 1].kind == TK_ADDR
+                && tir::tmod_pools(w->cursor.m)->exprs[root - 1].nkids >= 1
+                && tir::tmod_pools(w->cursor.m)->exprs[root - 1].kids) {
+                int ad = tir::tmod_pools(w->cursor.m)->exprs[root - 1].kids[0];
+                if (ad > 0 && ad <= tir::tmod_pools(w->cursor.m)->nexprs
+                    && (tir::tmod_pools(w->cursor.m)->exprs[ad - 1].kind == TK_CALL
+                        || tir::tmod_pools(w->cursor.m)->exprs[ad - 1].kind == TK_INTRINSIC)) {
+                    lir::lw_abort(w, "Laddrrecv");
+                    return -1;
+                }
+            }
             if (lir::lw_hoist_lookup(w, root) > 0) break;
             if (tir::tmod_pools(w->cursor.m)->exprs[root - 1].kind == TK_CALL
                 || tir::tmod_pools(w->cursor.m)->exprs[root - 1].kind == TK_INTRINSIC) {
@@ -305,31 +336,45 @@ static int lw_hoist_scan_body(struct LowerSession *w, int teid, int top)
             lvl = root;
         }
         if (nc > 0) {
-            if (!top) {
-                /* the emitter rejects a nested receiver that needs a temp */
-                if (getenv("CT_LIR_DEBUG"))
-                    fprintf(stderr, "lir: hoist nested at line %d\n",
-                            tir::tmod_pools(w->cursor.m)->exprs[lvl - 1].span.line);
-                lir::lw_abort(w, "L4540");
-                return -1;
-            }
-            for (i = nc - 1; i >= 0; i--) {
-                int hty = lw_hoist_type(w, chain[i]);
-                /* A function-pointer call's TIR type is the field's pointer
-                   type; a `T (*name)(...)` temp declaration is not the C a
-                   value declaration takes, so this shape stays on AST. */
-                if (hty > 0 && strstr(lmod_cspell(w->cursor.l, hty), "(*)")) {
-                    lir::lw_abort(w, "Lhoistfnptr");
+            if (!w->walk.hoist_temps) {
+                /* LANG-61: a condition keeps a pointer receiver inline (called
+                   every time the condition is, so no evaluation count moves);
+                   a value receiver would need an lvalue that position cannot
+                   own, so the body falls back to the AST rule. */
+                if (lw_chain_value_receiver(w, teid, chain, nc)) {
+                    if (getenv("CT_LIR_DEBUG"))
+                        fprintf(stderr, "lir: value receiver in condition at line %d\n",
+                                tir::tmod_pools(w->cursor.m)->exprs[lvl - 1].span.line);
+                    lir::lw_abort(w, "Lcondrecv");
                     return -1;
                 }
-                {
-                    int temp = lmod_new_temp(w->cursor.l, LTK_TMP, hty,
-                                             w->walk.hoist_block);
-                    if (temp <= 0) { w->flags.hard = 1; return -1; }
-                    if (lir::lw_hoist_add(w, chain[i], temp) != 0
-                        || lir::lw_hoist_entry(w, 2, temp, chain[i], hty, 0, 0) != 0) {
-                        w->flags.hard = 1;
+            } else {
+                if (!top) {
+                    /* the emitter rejects a nested receiver that needs a temp */
+                    if (getenv("CT_LIR_DEBUG"))
+                        fprintf(stderr, "lir: hoist nested at line %d\n",
+                                tir::tmod_pools(w->cursor.m)->exprs[lvl - 1].span.line);
+                    lir::lw_abort(w, "L4540");
+                    return -1;
+                }
+                for (i = nc - 1; i >= 0; i--) {
+                    int hty = lw_hoist_type(w, chain[i]);
+                    /* A function-pointer call's TIR type is the field's pointer
+                       type; a `T (*name)(...)` temp declaration is not the C a
+                       value declaration takes, so this shape stays on AST. */
+                    if (hty > 0 && strstr(lmod_cspell(w->cursor.l, hty), "(*)")) {
+                        lir::lw_abort(w, "Lhoistfnptr");
                         return -1;
+                    }
+                    {
+                        int temp = lmod_new_temp(w->cursor.l, LTK_TMP, hty,
+                                                 w->walk.hoist_block);
+                        if (temp <= 0) { w->flags.hard = 1; return -1; }
+                        if (lir::lw_hoist_add(w, chain[i], temp) != 0
+                            || lir::lw_hoist_entry(w, 2, temp, chain[i], hty, 0, 0) != 0) {
+                            w->flags.hard = 1;
+                            return -1;
+                        }
                     }
                 }
             }

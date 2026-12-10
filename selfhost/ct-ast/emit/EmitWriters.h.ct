@@ -212,11 +212,16 @@ pub trait EmitHoistOps {
     int expr_unstable(int n);
     int hoist_rvalue(int n);
     int hoist_scan(int n, int top);
+    int hoist_scan_seen(int n, int top, int *seen);
     int hoist_receiver_root_ok(int lvl, int root);
     const char * hoist_receiver_ctype(int hn);
+    int hoist_receiver_is_pointer(int hn);
+    int hoist_chain_pointer_receiver(int n, int *chain, int nc);
+    int hoist_order_unstable(int n);
     int hoist_receiver_now(int n, int ind);
     int emit_hoists(int ind);
     int hoist_expr(int n, int ind);
+    int cond_receiver_check(int n);
     int em_hoist_matches(int n, int ind);
 }
 
@@ -1570,6 +1575,121 @@ impl EmitHoistOps for ct_EmitHoist {
             return source::ct_intern(hbuf);
         }
     }
+    /* LANG-61 / v1-PH-7 S1: the materialised receiver is a pointer into
+       existing storage when its C spelling ends in `*`. Value types (a struct,
+       an interface value, `Str`, a handle, an array) are not: the caller would
+       have to take the address of a temporary, so the position rule stays. */
+    int hoist_receiver_is_pointer(int hn)
+    {
+        struct Emitter *ct_host = (struct Emitter *)self->e;
+        const char *ty;
+        size_t n;
+        (void)ct_host;
+        if (hn < 0) return 0;
+        ty = g_slices.hoist->hoist_receiver_ctype( hn);
+        if (!ty) return 0;
+        n = strlen(ty);
+        while (n > 0 && (ty[n - 1] == ' ' || ty[n - 1] == '\t')) n--;
+        return n > 0 && ty[n - 1] == '*';
+    }
+    /* LANG-61: `aux` 8 / 10 are an inherent method whose receiver is a pointer
+       (`recv->m()`): the C passes the receiver expression by value and never
+       writes `&receiver`, so a call result needs no lvalue and no temporary.
+       Every consuming call in the chain must be one of those, and the
+       innermost receiver must itself spell a pointer. */
+    int hoist_chain_pointer_receiver(int n, int *chain, int nc)
+    {
+        struct Emitter *ct_host = (struct Emitter *)self->e;
+        int i, aux;
+        (void)ct_host;
+        if (nc <= 0 || !chain || n < 0) return 0;
+        aux = (*ct_host->env.arena->node(n)).aux;
+        if (aux != 8 && aux != 10) return 0;
+        for (i = 0; i < nc - 1; i++) {
+            if ((*ct_host->env.arena->node(chain[i])).kind != N_MCALL) return 0;
+            aux = (*ct_host->env.arena->node(chain[i])).aux;
+            if (aux != 8 && aux != 10) return 0;
+        }
+        return g_slices.hoist->hoist_receiver_is_pointer( chain[nc - 1]);
+    }
+    /* LANG-61: 1 when evaluating `n` in place still has user-visible side
+       effects at this point (a call / method call not already materialised at
+       the statement head, an assignment, `++` / `--`). A pointer hoist moves
+       its receiver ahead of everything in the statement, so a chain to the
+       right of such an operand must keep the existing refusal. */
+    int hoist_order_unstable(int n)
+    {
+        struct Emitter *ct_host = (struct Emitter *)self->e;
+        int k;
+        (void)ct_host;
+        if (n < 0) return 0;
+        k = (*ct_host->env.arena->node(n)).kind;
+        if (k == N_CALL || k == N_MCALL)
+            return (*ct_host->env.arena->node(n)).text3[0] ? 0 : 1;
+        if (k == N_POST || k == N_PRE || k == N_ASSIGN) return 1;
+        if (k == N_INDEX || k == N_BIN)
+            return g_slices.hoist->hoist_order_unstable( (*ct_host->env.arena->node(n)).a)
+                || g_slices.hoist->hoist_order_unstable( (*ct_host->env.arena->node(n)).b);
+        if (k == N_MEMBER || k == N_ARROW || k == N_UNARY
+            || k == N_ADDR || k == N_DEREF)
+            return g_slices.hoist->hoist_order_unstable( (*ct_host->env.arena->node(n)).a);
+        return 0;
+    }
+    /* LANG-61: a control-condition receiver keeps the old rule for value
+       types: only a pointer receiver (or a stable place) may be read there.
+       A value receiver would need an address the AST path has no C99 statement
+       position for (a `while` condition runs once per iteration), so it keeps
+       the existing wording and the existing code. */
+    int cond_receiver_check(int n)
+    {
+        struct Emitter *ct_host = (struct Emitter *)self->e;
+        int k, root;
+        (void)ct_host;
+        if (n < 0) return 0;
+        k = (*ct_host->env.arena->node(n)).kind;
+        if (k == N_CLOSURE || k == N_MATCH || k == N_TRY) return 0;
+        if (k == N_MCALL) {
+            root = (*ct_host->env.arena->node(n)).a;
+            while (root >= 0 && ((*ct_host->env.arena->node(root)).kind == N_MEMBER
+                                 || (*ct_host->env.arena->node(root)).kind == N_ARROW))
+                root = (*ct_host->env.arena->node(root)).a;
+            /* LANG-61: `(&f())->m()` addresses a value temporary. */
+            if (root >= 0
+                && (*ct_host->env.arena->node(root)).kind == N_ADDR
+                && (*ct_host->env.arena->node(root)).a >= 0
+                && ((*ct_host->env.arena->node((*ct_host->env.arena->node(root)).a)).kind == N_CALL
+                    || (*ct_host->env.arena->node((*ct_host->env.arena->node(root)).a)).kind == N_MCALL)
+                && !(*ct_host->env.arena->node(root)).text3[0])
+                return ct_host->fail_from(n, "a method call on a temporary is only allowed at the start of a statement or of an assignment");
+        }
+        if (k == N_MCALL && ((*ct_host->env.arena->node(n)).aux == 9
+                             || (*ct_host->env.arena->node(n)).aux == 7)) {
+            root = (*ct_host->env.arena->node(n)).a;
+            while (root >= 0 && ((*ct_host->env.arena->node(root)).kind == N_MEMBER
+                                 || (*ct_host->env.arena->node(root)).kind == N_ARROW))
+                root = (*ct_host->env.arena->node(root)).a;
+            /* SH-131 A3: a `.format()` receiver is the one value temporary a
+               condition may materialise (`format().len()`). */
+            if (root >= 0
+                && !((*ct_host->env.arena->node(root)).kind == N_BLOCK
+                     && (*ct_host->env.arena->node(root)).text4
+                     && strcmp((*ct_host->env.arena->node(root)).text4,
+                               "_ct_template_format") == 0)
+                && g_slices.hoist->hoist_receiver_root_ok( n, root))
+                return ct_host->fail_from(n, "a method call on a temporary is only allowed at the start of a statement or of an assignment");
+        }
+        if ((*ct_host->env.arena->node(n)).a >= 0
+            && g_slices.hoist->cond_receiver_check( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+        if ((*ct_host->env.arena->node(n)).b >= 0
+            && g_slices.hoist->cond_receiver_check( (*ct_host->env.arena->node(n)).b) != 0) return -1;
+        if ((*ct_host->env.arena->node(n)).c >= 0
+            && g_slices.hoist->cond_receiver_check( (*ct_host->env.arena->node(n)).c) != 0) return -1;
+        if ((*ct_host->env.arena->node(n)).d >= 0
+            && g_slices.hoist->cond_receiver_check( (*ct_host->env.arena->node(n)).d) != 0) return -1;
+        if ((*ct_host->env.arena->node(n)).next >= 0
+            && g_slices.hoist->cond_receiver_check( (*ct_host->env.arena->node(n)).next) != 0) return -1;
+        return 0;
+    }
     /* SH-147 / P-4 R5: name the receiver chain of a method call that is about
        to be emitted inside an owning-argument temporary. `emit_argtemp_stmts`
        prints the temporary's initialiser with `emit_expr`, bypassing the
@@ -1749,7 +1869,17 @@ impl EmitHoistOps for ct_EmitHoist {
             (*ct_host->env.arena->node(n)).next = saved;
             return 0;
         }
+    /* LANG-61 / v1-PH-7 S1: a hoisted chain may relax the "statement or
+       assignment start" rule only for pointer-typed receivers. The wrapper
+       starts a fresh left-to-right barrier; see `hoist_scan_seen`. */
     int hoist_scan(int n, int top)
+    {
+        struct Emitter *ct_host = (struct Emitter *)self->e;
+        (void)ct_host;
+        int seen = 0;
+        return g_slices.hoist->hoist_scan_seen( n, top, &seen);
+    }
+    int hoist_scan_seen(int n, int top, int *seen)
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
         (void)ct_host;
@@ -1767,7 +1897,7 @@ impl EmitHoistOps for ct_EmitHoist {
                 /* A sibling actual still needs its own receiver hoist; it is not
                    at the statement start, so the conservative `0` applies. */
                 if ((*ct_host->env.arena->node(n)).next >= 0)
-                    return g_slices.hoist->hoist_scan( (*ct_host->env.arena->node(n)).next, 0);
+                    return g_slices.hoist->hoist_scan_seen( (*ct_host->env.arena->node(n)).next, 0, seen);
                 return 0;
             }
             /* PH-53: a non-identifier optional receiver is named once. The
@@ -1809,6 +1939,21 @@ impl EmitHoistOps for ct_EmitHoist {
             if (!ct_host->into.opt_scan
                 && (*ct_host->env.arena->node(n)).kind == N_MCALL
                 && (*ct_host->env.arena->node(n)).aux != 6) {
+                /* LANG-61: `(&f())->m()` addresses a value temporary, so the C
+                   would take the address of an rvalue. This is not a position
+                   question: reject it everywhere, with the existing wording and
+                   the existing code. */
+                root = (*ct_host->env.arena->node(n)).a;
+                while (root >= 0 && ((*ct_host->env.arena->node(root)).kind == N_MEMBER
+                                     || (*ct_host->env.arena->node(root)).kind == N_ARROW))
+                    root = (*ct_host->env.arena->node(root)).a;
+                if (root >= 0
+                    && (*ct_host->env.arena->node(root)).kind == N_ADDR
+                    && (*ct_host->env.arena->node(root)).a >= 0
+                    && ((*ct_host->env.arena->node((*ct_host->env.arena->node(root)).a)).kind == N_CALL
+                        || (*ct_host->env.arena->node((*ct_host->env.arena->node(root)).a)).kind == N_MCALL)
+                    && !(*ct_host->env.arena->node(root)).text3[0])
+                    return ct_host->fail_from(n, "a method call on a temporary is only allowed at the start of a statement or of an assignment");
                 /* LANG-13: collect the whole receiver chain and name it innermost
                    first. Every level of `v["a"]["b"]["c"]` is a call result whose
                    address the next level would take, so a chain of any depth needs
@@ -1857,7 +2002,16 @@ impl EmitHoistOps for ct_EmitHoist {
                     lvl = root;
                 }
                 if (nc > 0) {
-                    if (top == 0) {
+                    /* LANG-61: a nested receiver may be materialised only when
+                       the call passes it by pointer (aux 8 / 10: the C writes
+                       the receiver, never `&receiver`), the chain's pointer
+                       root is a pointer spelling, and nothing evaluated earlier
+                       in the statement is still unmaterialised. Otherwise the
+                       hoist would need an lvalue or reorder side effects, and
+                       the existing refusal stays. */
+                    if (top == 0
+                        && (!seen || *seen != 0
+                            || !g_slices.hoist->hoist_chain_pointer_receiver( n, chain, nc))) {
                         free(chain);
                         return ct_host->fail_from(n, "a method call on a temporary is only allowed at the start of a statement or of an assignment");
                     }
@@ -1884,18 +2038,28 @@ impl EmitHoistOps for ct_EmitHoist {
                    name its `.format()` receiver on either side (the literal or
                    variable on the other side has no ordering effect). */
                 int ctop = 0;
+                int a, b;
                 if (top == 2
                     && (*ct_host->env.arena->node(n)).kind == N_BIN
                     && (*ct_host->env.arena->node(n)).aux >= B_LT
                     && (*ct_host->env.arena->node(n)).aux <= B_NE)
                     ctop = 2;
-                if ((*ct_host->env.arena->node(n)).a >= 0 && g_slices.hoist->hoist_scan( (*ct_host->env.arena->node(n)).a, ctop) != 0) return -1;
-                if ((*ct_host->env.arena->node(n)).b >= 0 && g_slices.hoist->hoist_scan( (*ct_host->env.arena->node(n)).b, ctop) != 0) return -1;
+                a = (*ct_host->env.arena->node(n)).a;
+                b = (*ct_host->env.arena->node(n)).b;
+                if (a >= 0 && g_slices.hoist->hoist_scan_seen( a, ctop, seen) != 0) return -1;
+                if (seen && g_slices.hoist->hoist_order_unstable( a)) *seen = 1;
+                if (b >= 0 && g_slices.hoist->hoist_scan_seen( b, ctop, seen) != 0) return -1;
+                if (seen && g_slices.hoist->hoist_order_unstable( b)) *seen = 1;
             }
-            if ((*ct_host->env.arena->node(n)).c >= 0 && g_slices.hoist->hoist_scan( (*ct_host->env.arena->node(n)).c, 0) != 0) return -1;
-            if ((*ct_host->env.arena->node(n)).c >= 0 && g_slices.hoist->hoist_scan( (*ct_host->env.arena->node(n)).c, 0) != 0) return -1;
-            if ((*ct_host->env.arena->node(n)).d >= 0 && g_slices.hoist->hoist_scan( (*ct_host->env.arena->node(n)).d, 0) != 0) return -1;
-            if ((*ct_host->env.arena->node(n)).next >= 0 && g_slices.hoist->hoist_scan( (*ct_host->env.arena->node(n)).next, 0) != 0) return -1;
+            if ((*ct_host->env.arena->node(n)).c >= 0 && g_slices.hoist->hoist_scan_seen( (*ct_host->env.arena->node(n)).c, 0, seen) != 0) return -1;
+            if (seen && g_slices.hoist->hoist_order_unstable( (*ct_host->env.arena->node(n)).c)) *seen = 1;
+            if ((*ct_host->env.arena->node(n)).d >= 0 && g_slices.hoist->hoist_scan_seen( (*ct_host->env.arena->node(n)).d, 0, seen) != 0) return -1;
+            if (seen && g_slices.hoist->hoist_order_unstable( (*ct_host->env.arena->node(n)).d)) *seen = 1;
+            /* LANG-61: an argument chain links the next actual through this
+               node's `next`, so this node's side effect must be recorded
+               before that sibling is visited. */
+            if (seen && g_slices.hoist->hoist_order_unstable( n)) *seen = 1;
+            if ((*ct_host->env.arena->node(n)).next >= 0 && g_slices.hoist->hoist_scan_seen( (*ct_host->env.arena->node(n)).next, 0, seen) != 0) return -1;
             return 0;
         }
     int emit_hoists(int ind)
@@ -6301,6 +6465,10 @@ impl EmitControlOps for ct_EmitControl {
 
 
         struct FldSnap pre, thn, els;
+        /* LANG-61: a value-typed temporary receiver keeps the old refusal in a
+           condition; only pointer receivers may be read there. */
+        if (g_slices.hoist->cond_receiver_check( (*ct_host->env.arena->node(n)).a) != 0)
+            return -1;
         /* SH-131 A3: a condition with a format / owning argument action becomes
            statements plus an `int` temporary, evaluated once before the `if`. */
         if (g_slices.cond->cond_has_hoist( (*ct_host->env.arena->node(n)).a)) {
@@ -6355,6 +6523,9 @@ impl EmitControlOps for ct_EmitControl {
             return ct_host->fail_from(n,
                 "cannot lift a conditional expression to C99 in a for initialiser or step; move it into the loop body");
         lifted = cond >= 0 && g_slices.cond->cond_has_hoist( cond);
+        /* LANG-61: a value-typed temporary receiver keeps the old refusal in the
+           condition; the initialiser and step keep their statement positions. */
+        if (cond >= 0 && g_slices.hoist->cond_receiver_check( cond) != 0) return -1;
         if (g_slices.hoist->hoist_expr( init, ind) != 0) return -1;
         if (!lifted && g_slices.hoist->hoist_expr( cond, ind) != 0) return -1;
         if (g_slices.hoist->hoist_expr( step, ind) != 0) return -1;
@@ -6549,6 +6720,10 @@ impl EmitControlOps for ct_EmitControl {
         (void)nk;
 
 
+        /* LANG-61: a value-typed temporary receiver keeps the old refusal in a
+           loop condition; only pointer receivers may be read there. */
+        if (g_slices.hoist->cond_receiver_check( (*ct_host->env.arena->node(n)).a) != 0)
+            return -1;
         /* SH-131 A3: a condition with a format / owning argument action becomes
            statements at the top of the loop body. `while (c) s` and
            `for (;;) { <c>; if (!t) break; s }` evaluate the condition at the same
@@ -6590,6 +6765,10 @@ impl EmitControlOps for ct_EmitControl {
 
 
         int b, c;
+        /* LANG-61: a value-typed temporary receiver keeps the old refusal in a
+           loop condition; only pointer receivers may be read there. */
+        if (g_slices.hoist->cond_receiver_check( (*ct_host->env.arena->node(n)).a) != 0)
+            return -1;
         /* SH-131 A3: `continue` in a do-while jumps to the condition test, which
            is the closing `while (...)`; moving the condition's actions into the
            body would skip them after `continue`. This shape gets the fixed
