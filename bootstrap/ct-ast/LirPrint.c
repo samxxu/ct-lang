@@ -598,8 +598,9 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct lir_LowerExpr;
+struct lir_ct_LwExprNs;
 struct lir_ct_cond_text;
+struct lir_LowerExpr;
 struct lir_LowerStmt;
 struct lir_LirExpect;
 struct lir_ct_LwSessionFactory;
@@ -2191,7 +2192,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_12(struct lir_LowerSession * w
             return 0;
         case LE_RAW:
             ;
-            fputs(ct_lir_lw_rewrite_raw(w, (e->text ? e->text : "")), w->cursor.out);
+            fputs(ct_lir_LowerSession_lw_rewrite_raw(w, (e->text ? e->text : "")), w->cursor.out);
             return 0;
         case LE_SIZEOF:
             ;
@@ -2238,7 +2239,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_13(struct lir_LowerSession * w
                     int fi;
                     for (fi = 0; fi < w->cursor.l->nfuncs; fi++)                     {
                         if ((w->cursor.l->funcs[fi].cname && (strcmp(w->cursor.l->funcs[fi].cname, cn) == 0)))                         {
-                            cn = ct_lir_lw_export_c_name(cn);
+                            cn = ct_lir_ct_LwExprNs_lw_export_c_name(cn);
                             break;
                         }
                     }

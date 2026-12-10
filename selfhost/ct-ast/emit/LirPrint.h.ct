@@ -1332,7 +1332,7 @@ static int lw_pws_expr_12(struct LowerSession *w, struct ct_lexpr *e, int ctx)
             fputs(")", w->cursor.out);
             return 0;
         case LE_RAW:
-            fputs(lir::lw_rewrite_raw(w, e->text ? e->text : ""), w->cursor.out);
+            fputs(w->lw_rewrite_raw( e->text ? e->text : ""), w->cursor.out);
             return 0;
         case LE_SIZEOF: {
             static const char *const kw[5] = {"sizeof", "sizeof", "_Alignof",
@@ -1376,7 +1376,7 @@ static int lw_pws_expr_13(struct LowerSession *w, struct ct_lexpr *e, int ctx)
                 for (fi = 0; fi < w->cursor.l->nfuncs; fi++)
                     if (w->cursor.l->funcs[fi].cname
                         && strcmp(w->cursor.l->funcs[fi].cname, cn) == 0) {
-                        cn = lir::lw_export_c_name(cn);
+                        cn = lir::ct_LwExprNs::lw_export_c_name(cn);
                         break;
                     }
             }

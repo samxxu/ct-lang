@@ -308,6 +308,7 @@ lir	ct_param_table	row
 lir	ct_LwSessionFactory	host
 lir	ct_LwTypesNs1	host
 lir	ct_LwTypesNs2	host
+lir	ct_LwExprNs	host
 emit	EmitAbi	row
 emit	ct_EmitArgTemp	session
 emit	ct_EmitCall	session

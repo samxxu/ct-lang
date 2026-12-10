@@ -395,8 +395,9 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct lir_LowerExpr;
+struct lir_ct_LwExprNs;
 struct lir_ct_cond_text;
+struct lir_LowerExpr;
 struct lir_LowerStmt;
 struct lir_LirExpect;
 struct lir_ct_LwSessionFactory;
@@ -444,21 +445,37 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
-struct lir_LowerExpr {
-    int unused;
+extern const struct lir_LwExprRec_vtbl ct_lir_LowerSession_lir_LwExprRec_vtable;
+
+struct lir_ct_LwExprNs {
 };
 struct lir_ct_cond_text {
     char * buf;
     int len;
     int cap;
 };
-int ct_lir_lw_expr(struct lir_LowerSession *, int);
-void ct_lir_lw_conds_init(struct lir_ct_cond_text *);
-int ct_lir_lw_conds_append(struct lir_ct_cond_text *, const char *);
-const char * ct_lir_lw_conds_take(struct lir_ct_cond_text *);
-void ct_lir_lw_conds_free(struct lir_ct_cond_text *);
-int ct_lir_lw_hoist_scan(struct lir_LowerSession *, int, int);
-const char * ct_lir_lw_export_c_name(const char *);
-const char * ct_lir_lw_rewrite_raw(struct lir_LowerSession *, const char *);
+struct lir_LowerExpr {
+    int unused;
+};
+int ct_lir_LowerSession_lw_call_name(struct lir_LowerSession *, struct tir_ct_texpr * t);
+int ct_lir_LowerSession_lw_chain_value_receiver(struct lir_LowerSession *, int teid, int * chain, int nc);
+int ct_lir_LowerSession_lw_closure_arg(struct lir_LowerSession *, struct tir_ct_texpr * t, int for_pair);
+int ct_lir_ct_LwExprNs_lw_conds_append(struct lir_ct_cond_text * c, const char * s);
+void ct_lir_ct_LwExprNs_lw_conds_free(struct lir_ct_cond_text * c);
+void ct_lir_ct_LwExprNs_lw_conds_init(struct lir_ct_cond_text * c);
+const char * ct_lir_ct_LwExprNs_lw_conds_take(struct lir_ct_cond_text * c);
+int ct_lir_LowerSession_lw_eb_closure(struct lir_LowerSession *, struct tir_ct_texpr * t);
+int ct_lir_LowerSession_lw_eb_into_self(struct lir_LowerSession *, struct tir_ct_texpr * t);
+int ct_lir_LowerSession_lw_eb_into_target(struct lir_LowerSession *, struct tir_ct_texpr * t);
+int ct_lir_LowerSession_lw_eb_literal(struct lir_LowerSession *, struct tir_ct_texpr * t);
+int ct_lir_LowerSession_lw_eb_other(struct lir_LowerSession *, struct tir_ct_texpr * t);
+int ct_lir_LowerSession_lw_eb_strlit(struct lir_LowerSession *, struct tir_ct_texpr * t);
+int ct_lir_LowerSession_lw_eb_unsupported(struct lir_LowerSession *, struct tir_ct_texpr * t);
+int ct_lir_LowerSession_lw_explicit_release(struct lir_LowerSession *, struct tir_ct_texpr * t);
+const char * ct_lir_ct_LwExprNs_lw_export_c_name(const char * name);
+int ct_lir_LowerSession_lw_eb_name(struct lir_LowerSession *, struct tir_ct_texpr * t);
+int ct_lir_LowerSession_lw_hoist_type(struct lir_LowerSession *, int teid);
+const char * ct_lir_LowerSession_lw_rewrite_raw(struct lir_LowerSession *, const char * t);
+int ct_lir_LowerSession_lw_eb_raw(struct lir_LowerSession *, struct tir_ct_texpr * t);
 
 #endif

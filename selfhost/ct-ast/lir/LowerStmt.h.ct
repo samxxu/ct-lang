@@ -288,7 +288,7 @@ pub int lw_match_arm_block(struct LowerSession *w, int arm_tsid, int match_temp,
                                 yt->kind, yt->nkids);
                     return 0;
                 }
-                re = lir::lw_expr(w, yt->kids[1]);
+                re = w->lw_expr( yt->kids[1]);
                 if (re <= 0) return 0;
                 sid = lmod_new_stmt(w->cursor.l, LS_MATCHYIELD, 0, source::pos_new(0, 0));
                 if (sid <= 0) { w->flags.hard = 1; return 0; }
@@ -309,7 +309,7 @@ pub int lw_match_arm_block(struct LowerSession *w, int arm_tsid, int match_temp,
                                     source::pos_new(arm->span.line, arm->span.col));
             if (wid <= 0) { w->flags.hard = 1; return 0; }
             if (arm->guard > 0) {
-                int ge = lir::lw_expr(w, arm->guard);
+                int ge = w->lw_expr( arm->guard);
                 if (ge <= 0) return 0;
                 w->cursor.l->stmts[wid - 1].expr = ge;
             }
@@ -340,7 +340,7 @@ static int lw_emit_hoists(struct LowerSession *w, int block)
                    emitter's `raw_call`); lower it with the map bypassed so
                    it prints the call, not the temp. */
                 w->walk.bypass_te = hs.init;
-                init_le = lir::lw_expr(w, hs.init);
+                init_le = w->lw_expr( hs.init);
                 w->walk.bypass_te = 0;
                 if (init_le <= 0) return -1;
             }
@@ -382,7 +382,7 @@ static int lw_hoist_for(struct LowerSession *w, int block, int teid, int top,
     w->lw_hoist_clear();
     w->walk.hoist_block = block;
     w->walk.hoist_temps = temps;
-    if (lir::lw_hoist_scan(w, teid, top) != 0) return -1;
+    if (w->lw_hoist_scan( teid, top) != 0) return -1;
     if (w->lw_hoist_count() == 0) return 0;
     return lw_emit_hoists(w, block);
 }
@@ -782,7 +782,7 @@ static int lw_stmt_decl(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
             w->cursor.l->exprs[e - 1].text = init_text;
             w->cursor.l->exprs[e - 1].type = w->lw_type( v->type);
         } else {
-            e = lir::lw_expr(w, s->kids[0]);
+            e = w->lw_expr( s->kids[0]);
             if (e <= 0) return 0;
         }
         w->cursor.l->stmts[sid - 1].expr = e;
@@ -952,16 +952,16 @@ static int lw_stmt_expr(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
                 }
             }
         }
-        e = lir::lw_expr(w, t->kids[0]);
+        e = w->lw_expr( t->kids[0]);
         if (e <= 0) return 0;
         w->cursor.l->stmts[sid - 1].expr = e;
-        e = lir::lw_expr(w, t->kids[1]);
+        e = w->lw_expr( t->kids[1]);
         if (e <= 0) return 0;
         w->cursor.l->stmts[sid - 1].rhs = e;
     } else {
         sid = lmod_new_stmt(w->cursor.l, LS_EXPR, s->span.file, source::pos_new(s->span.line, s->span.col));
         if (sid <= 0) { w->flags.hard = 1; return 0; }
-        e = lir::lw_expr(w, s->kids[0]);
+        e = w->lw_expr( s->kids[0]);
         if (e <= 0) return 0;
         w->cursor.l->stmts[sid - 1].expr = e;
     }
@@ -1014,7 +1014,7 @@ static int lw_stmt_ret(struct LowerSession *w, struct ct_tstmt *s, int tsid, int
     b->span.line = s->span.line;
     b->span.col = s->span.col;
     if (s->nkids == 1) {
-        e = lir::lw_expr(w, s->kids[0]);
+        e = w->lw_expr( s->kids[0]);
         if (e <= 0) return 0;
         /* lowering the value may create blocks (arm bodies, nested
            matches), which reallocates the block table: re-acquire. */
@@ -1166,7 +1166,7 @@ static int lw_stmt_if(struct LowerSession *w, struct ct_tstmt *s, int tsid, int 
     int cond, then_blk = 0, else_blk = 0, kid = 0;
     if (s->nkids < 2) { w->lw_abort( "L811"); return 0; }
     if (lw_hoist_for(w, block, s->kids[0], 1, 0) != 0) return 0;
-    cond = lir::lw_expr(w, s->kids[0]);
+    cond = w->lw_expr( s->kids[0]);
     if (cond <= 0) return 0;
     kid = 1;
     if (s->flags & 1) {
@@ -1198,7 +1198,7 @@ static int lw_stmt_while(struct LowerSession *w, struct ct_tstmt *s, int tsid, i
     int cond, body_blk;
     if (s->nkids < 2 || !(s->flags & 1)) { w->lw_abort( "L837"); return 0; }
     if (lw_hoist_for(w, block, s->kids[0], 1, 0) != 0) return 0;
-    cond = lir::lw_expr(w, s->kids[0]);
+    cond = w->lw_expr( s->kids[0]);
     if (cond <= 0) return 0;
     if (tir::tmod_pools(w->cursor.m)->stmts[s->kids[1] - 1].kind != TS_BLOCK) { w->lw_abort( "L840"); return 0; }
     body_blk = lw_block_stmt(w, s->kids[1], LB_WHILE_BODY, block);
@@ -1239,13 +1239,13 @@ static int lw_stmt_for(struct LowerSession *w, struct ct_tstmt *s, int tsid, int
     if (s->flags & 2) {
         int ck = s->kids[kid++];
         if (lw_hoist_for(w, block, ck, 1, 0) != 0) return 0;
-        cond = lir::lw_expr(w, ck);
+        cond = w->lw_expr( ck);
         if (cond <= 0) return 0;
     }
     if (s->flags & 4) {
         int sk = s->kids[kid++];
         if (lw_hoist_for(w, block, sk, 1, 0) != 0) return 0;
-        step = lir::lw_expr(w, sk);
+        step = w->lw_expr( sk);
         if (step <= 0) return 0;
     }
     if (s->flags & 8) {
@@ -1288,11 +1288,11 @@ static int lw_stmt_loop(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
     sid = lmod_new_stmt(w->cursor.l, LS_LOOP, s->span.file, source::pos_new(s->span.line, s->span.col));
     if (sid <= 0) { w->flags.hard = 1; return 0; }
     w->cursor.l->stmts[sid - 1].aux = has_range;
-    e = lir::lw_expr(w, s->kids[0]);
+    e = w->lw_expr( s->kids[0]);
     if (e <= 0) return 0;
     w->cursor.l->stmts[sid - 1].expr = e;
     if (has_range) {
-        e = lir::lw_expr(w, s->kids[1]);
+        e = w->lw_expr( s->kids[1]);
         if (e <= 0) return 0;
         w->cursor.l->stmts[sid - 1].rhs = e;
     }
@@ -1326,7 +1326,7 @@ static int lw_stmt_foreach(struct LowerSession *w, struct ct_tstmt *s, int tsid,
     w->cursor.l->stmts[sid - 1].aux = s->aux;      /* 0 array, 1 Vec, 2 Map, 3 slice */
     w->cursor.l->stmts[sid - 1].item_type = s->text;
     w->cursor.l->stmts[sid - 1].fname = s->text2;
-    e = lir::lw_expr(w, s->kids[0]);
+    e = w->lw_expr( s->kids[0]);
     if (e <= 0) return 0;
     w->cursor.l->stmts[sid - 1].expr = e;
     k = w->cursor.l->tmp_next;
@@ -1410,7 +1410,7 @@ static int lw_stmt_delete(struct LowerSession *w, struct ct_tstmt *s, int tsid, 
     size_t bl;
     struct ct_texpr *te;
     if (s->nkids != 1) { w->lw_abort( "L9000"); return 0; }
-    e = lir::lw_expr(w, s->kids[0]);
+    e = w->lw_expr( s->kids[0]);
     if (e <= 0) return 0;
     te = &tir::tmod_pools(w->cursor.m)->exprs[s->kids[0] - 1];
     sp = tir::tmod_cspell(w->cursor.m, te->type);
@@ -1444,7 +1444,7 @@ static int lw_stmt_switch(struct LowerSession *w, struct ct_tstmt *s, int tsid, 
     int cond, swblk;
     if (s->nkids < 2) { w->lw_abort( "L7900"); return 0; }
     if (lw_hoist_for(w, block, s->kids[0], 1, 0) != 0) return 0;
-    cond = lir::lw_expr(w, s->kids[0]);
+    cond = w->lw_expr( s->kids[0]);
     if (cond <= 0) return 0;
     swblk = lw_block_stmt(w, s->kids[1], LB_SWITCH, block);
     if (swblk <= 0) return 0;
@@ -1465,7 +1465,7 @@ static int lw_stmt_case(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
     int i, v1 = 0, v2 = 0, cblk;
     if (s->nkids < nval) { w->lw_abort( "L7910"); return 0; }
     for (i = 0; i < nval; i++) {
-        int ve = lir::lw_expr(w, s->kids[i]);
+        int ve = w->lw_expr( s->kids[i]);
         if (ve <= 0) return 0;
         if (i == 0) v1 = ve;
         else v2 = ve;
@@ -1505,7 +1505,7 @@ static int lw_stmt_do(struct LowerSession *w, struct ct_tstmt *s, int tsid, int 
     if (lw_hoist_for(w, block, s->kids[1], 1, 0) != 0) return 0;
     body = lw_block_stmt(w, s->kids[0], LB_DO_BODY, block);
     if (body <= 0) return 0;
-    cond = lir::lw_expr(w, s->kids[1]);
+    cond = w->lw_expr( s->kids[1]);
     if (cond <= 0) return 0;
     sid = lmod_new_stmt(w->cursor.l, LS_DO, s->span.file, source::pos_new(s->span.line, s->span.col));
     if (sid <= 0) { w->flags.hard = 1; return 0; }
@@ -1536,37 +1536,37 @@ static int lw_stmt_match(struct LowerSession *w, struct ct_tstmt *s, int tsid, i
     if (temp <= 0) { w->flags.hard = 1; return 0; }
     sid = lmod_new_stmt(w->cursor.l, LS_MATCH, s->span.file, source::pos_new(s->span.line, s->span.col));
     if (sid <= 0) { w->flags.hard = 1; return 0; }
-    e = lir::lw_expr(w, s->kids[0]);
+    e = w->lw_expr( s->kids[0]);
     if (e <= 0) return 0;
     w->cursor.l->stmts[sid - 1].expr = e;
     w->cursor.l->stmts[sid - 1].name = nonadt
         ? (s->text2 ? s->text2 : "") : a->full;
     w->cursor.l->stmts[sid - 1].origin = temp;
     w->cursor.l->stmts[sid - 1].aux = s->aux | (ext ? 8 : 0);
-    lir::lw_conds_init(&cacc);
+    ct_LwExprNs::lw_conds_init(&cacc);
     for (j = 1; j < s->nkids; j++) {
         struct ct_tstmt *arm = &tir::tmod_pools(w->cursor.m)->stmts[s->kids[j] - 1];
         int blk;
-        if (lir::lw_conds_append(&cacc, arm->text2) != 0) {
-            lir::lw_conds_free(&cacc);
+        if (ct_LwExprNs::lw_conds_append(&cacc, arm->text2) != 0) {
+            ct_LwExprNs::lw_conds_free(&cacc);
             w->flags.hard = 1;
             return 0;
         }
         blk = lw_match_arm_block(w, s->kids[j], temp, 0, block,
                                  ext, (s->nkids - 1 > 1) ? 1 : 0);
         if (blk <= 0) {
-            lir::lw_conds_free(&cacc);
+            ct_LwExprNs::lw_conds_free(&cacc);
             w->lw_abort( "L7831");
             return 0;
         }
         if (lmod_stmt_add_kid(w->cursor.l, sid, (int)arm->num) != 0
             || lmod_stmt_add_kid(w->cursor.l, sid, blk) != 0) {
-            lir::lw_conds_free(&cacc);
+            ct_LwExprNs::lw_conds_free(&cacc);
             w->flags.hard = 1;
             return 0;
         }
     }
-    w->cursor.l->stmts[sid - 1].spelling = lir::lw_conds_take(&cacc);
+    w->cursor.l->stmts[sid - 1].spelling = ct_LwExprNs::lw_conds_take(&cacc);
     *out = sid;
     return 0;
 }

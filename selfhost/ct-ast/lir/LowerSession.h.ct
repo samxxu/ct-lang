@@ -194,6 +194,35 @@ pub trait LwCleanupRec {
     int lw_lir_returns(int eid, const char *name);
 }
 
+pub trait LwExprRec {
+    int lw_eb_adt_ctor(struct ct_texpr *t);
+    int lw_eb_binary(struct ct_texpr *t);
+    int lw_eb_box(struct ct_texpr *t);
+    int lw_eb_call(struct ct_texpr *t);
+    int lw_eb_call_closure(struct ct_texpr *t);
+    int lw_eb_call_generic(struct ct_texpr *t);
+    int lw_eb_call_indirect(struct ct_texpr *t);
+    int lw_eb_call_virtual(struct ct_texpr *t);
+    int lw_eb_compound(struct ct_texpr *t);
+    int lw_eb_emit_mcall(struct ct_texpr *t, int nmcap);
+    int lw_eb_field(struct ct_texpr *t);
+    int lw_eb_init(struct ct_texpr *t);
+    int lw_eb_match_arm(struct ct_texpr *t);
+    int lw_eb_newobj(struct ct_texpr *t);
+    int lw_eb_opt(struct ct_texpr *t);
+    int lw_eb_postfix(struct ct_texpr *t);
+    int lw_eb_sizeof(struct ct_texpr *t);
+    int lw_eb_slice(struct ct_texpr *t);
+    int lw_eb_try(struct ct_texpr *t);
+    int lw_eb_unary(struct ct_texpr *t);
+    int lw_expr(int teid);
+    int lw_expr_actual(int teid);
+    int lw_expr_body(int teid);
+    int lw_expr_kid(int parent, int kid);
+    int lw_hoist_scan(int teid, int top);
+    int lw_hoist_scan_body(int teid, int top);
+}
+
 pub struct LowerSession {
     struct LowerCursor cursor;
     struct LowerLoops loops;
@@ -205,7 +234,7 @@ pub struct LowerSession {
        `lw_session_take` at the lowering entry; the run never reads a process
        singleton for the template/instance/impl/ADT rows. */
     struct Symbols *sym;
-} use LwTypesRec, LwCleanupRec;
+} use LwTypesRec, LwCleanupRec, LwExprRec;
 /* ------------------------------------------------------------------------- */
 /* Lifecycle                                                                  */
 

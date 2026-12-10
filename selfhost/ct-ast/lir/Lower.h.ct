@@ -1049,7 +1049,7 @@ static int lw_lower_slice(struct LowerSession *w, int unit, int start)
    form Ct accepts as a function value, so the wrappers exist. */
 static int lw_cb_expr(struct LowerSession *w, int teid)
 {
-    return lir::lw_expr(w, teid);
+    return w->lw_expr( teid);
 }
 
 static int lw_cb_block_stmt(struct LowerSession *w, int tsid, int kind,

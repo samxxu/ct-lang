@@ -599,8 +599,9 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct lir_LowerExpr;
+struct lir_ct_LwExprNs;
 struct lir_ct_cond_text;
+struct lir_LowerExpr;
 struct lir_LowerStmt;
 struct lir_LirExpect;
 struct lir_ct_LwSessionFactory;
@@ -681,7 +682,8 @@ int ct_lir_ct_lir_build_unit(void *, int, int, void *);
 void ct_lir_ct_lir_free(void);
 struct lir_LowerSession * ct_lir_ct_LwSessionFactory_lw_session_new();
 static struct lir_LowerSession lir_g_lw_proto = { .__lir_lwtypesrec_vptr = &ct_lir_LowerSession_lir_LwTypesRec_vtable,
-        .__lir_lwcleanuprec_vptr = &ct_lir_LowerSession_lir_LwCleanupRec_vtable };
+        .__lir_lwcleanuprec_vptr = &ct_lir_LowerSession_lir_LwCleanupRec_vtable,
+        .__lir_lwexprrec_vptr = &ct_lir_LowerSession_lir_LwExprRec_vtable };
 static struct lir_LowerConfig lir_g_lir_config;
 /* selfhost/ct-ast/lir/Lower.h.ct:312 */
 struct lir_LowerSession * ct_lir_ct_LwSessionFactory_lw_session_new() {
@@ -1103,7 +1105,7 @@ static __attribute__((unused)) int ct_lw_lower_slice(struct lir_LowerSession * w
 }
 /* selfhost/ct-ast/lir/Lower.h.ct:1050 */
 static __attribute__((unused)) int ct_lw_cb_expr(struct lir_LowerSession * w, int teid) {
-    return ct_lir_lw_expr(w, teid);
+    return w->__lir_lwexprrec_vptr->lw_expr(w, teid);
 }
 /* selfhost/ct-ast/lir/Lower.h.ct:1055 */
 static __attribute__((unused)) int ct_lw_cb_block_stmt(struct lir_LowerSession * w, int tsid, int kind, int parent) {
