@@ -219,10 +219,10 @@ impl ct_EmitHeaderNs {
                             int *bnmeth, const char **bmeth, int *bmrow)
     {
     int i, j, k, t, g, ng = 0;
-    int n = program::abi_plan_count();
+    int n = program::ct_AbiPlanNs::abi_plan_count();
 
     for (i = 0; i < n; i++) {
-        struct AbiMethod *a = program::abi_plan_at(i);
+        struct AbiMethod *a = program::ct_AbiPlanNs::abi_plan_at(i);
         int nt, nm, seen;
         if (!a || !a->trait[0]) continue;
         seen = 0;
@@ -233,7 +233,7 @@ impl ct_EmitHeaderNs {
         btrait[g] = a->trait;
         nt = 0;
         for (j = i; j < n; j++) {
-            struct AbiMethod *b = program::abi_plan_at(j);
+            struct AbiMethod *b = program::ct_AbiPlanNs::abi_plan_at(j);
             int dup = 0;
             if (!b || strcmp(b->trait, a->trait) != 0) continue;
             for (t = 0; t < nt; t++)
@@ -255,7 +255,7 @@ impl ct_EmitHeaderNs {
                 }
         nm = 0;
         for (j = 0; j < n; j++) {
-            struct AbiMethod *a0 = program::abi_plan_at(j);
+            struct AbiMethod *a0 = program::ct_AbiPlanNs::abi_plan_at(j);
             int all = 1, rep = j;
             if (!a0 || strcmp(a0->trait, a->trait) != 0) continue;
             if (strcmp(a0->type, btypes[g * ABI_BTYPE_STRIDE]) != 0) continue;
@@ -265,13 +265,13 @@ impl ct_EmitHeaderNs {
             for (t = 1; t < nt && all; t++) {
                 int found = -1;
                 for (k = 0; k < n; k++) {
-                    struct AbiMethod *b = program::abi_plan_at(k);
+                    struct AbiMethod *b = program::ct_AbiPlanNs::abi_plan_at(k);
                     if (!b || strcmp(b->trait, a->trait) != 0) continue;
                     if (strcmp(b->type, btypes[g * ABI_BTYPE_STRIDE + t]) != 0) continue;
                     if (strcmp(b->method, a0->method) == 0) { found = k; break; }
                 }
                 if (found < 0) all = 0;
-                else if (!ct_EmitHeaderNs::sig_same(a0, program::abi_plan_at(found))) all = 0;
+                else if (!ct_EmitHeaderNs::sig_same(a0, program::ct_AbiPlanNs::abi_plan_at(found))) all = 0;
             }
             if (!all) continue;
             if (nm >= ABI_BMETH_STRIDE) return -1;
@@ -832,8 +832,8 @@ pub int write_abi_header( const char *path){
             if (!ekey[ne]) return self->fail("out of memory");
             ne++;
         }
-        for (i = 0; i < program::abi_plan_count(); i++) {
-            struct AbiMethod *a = program::abi_plan_at(i);
+        for (i = 0; i < program::ct_AbiPlanNs::abi_plan_count(); i++) {
+            struct AbiMethod *a = program::ct_AbiPlanNs::abi_plan_at(i);
             if (!a) continue;
             if (ne >= ABI_EMAX) return self->fail("too many ABI exports");
             ekind[ne] = 1;
@@ -928,7 +928,7 @@ pub int write_abi_header( const char *path){
                     if (ct_EmitHeaderNs::fwd_add(tp, fwd, &ns, 256) != 0) return self->fail("out of memory");
                 }
             } else if (ekind[i] == 1) {
-                struct AbiMethod *a = program::abi_plan_at(eidx[i]);
+                struct AbiMethod *a = program::ct_AbiPlanNs::abi_plan_at(eidx[i]);
                 const char *rt = source::ct_internf("struct %s", a->type);
                 if (!rt) return self->fail("out of memory");
                 if (ct_EmitHeaderNs::fwd_add(rt, fwd, &ns, 256) != 0) return self->fail("out of memory");
@@ -943,7 +943,7 @@ pub int write_abi_header( const char *path){
                 if (ct_EmitHeaderNs::fwd_add(source::ct_internf("struct %s", bobj[eidx[i]]),
                                 fwd, &ns, 256) != 0) return self->fail("out of memory");
             } else if (ekind[i] == 3) {
-                struct AbiMethod *a = program::abi_plan_at(bmrow[eidx[i] * ABI_BMETH_STRIDE + esub[i]]);
+                struct AbiMethod *a = program::ct_AbiPlanNs::abi_plan_at(bmrow[eidx[i] * ABI_BMETH_STRIDE + esub[i]]);
                 if (ct_EmitHeaderNs::fwd_add(a->ret, fwd, &ns, 256) != 0) return self->fail("out of memory");
                 for (p = 0; p < a->nparams; p++)
                     if (ct_EmitHeaderNs::fwd_add(a->ptype[p], fwd, &ns, 256) != 0) return self->fail("out of memory");
@@ -990,7 +990,7 @@ pub int write_abi_header( const char *path){
                 }
                 fputs(");\n", f);
             } else if (ekind[i] == 1) {
-                struct AbiMethod *a = program::abi_plan_at(eidx[i]);
+                struct AbiMethod *a = program::ct_AbiPlanNs::abi_plan_at(eidx[i]);
                 fprintf(f, "%s %s(", a->ret, a->cname);
                 if (a->nparams == 0 && a->is_static) fputs("void", f);
                 else ct_EmitHeaderNs::write_sig(f, a);
@@ -1000,7 +1000,7 @@ pub int write_abi_header( const char *path){
                 const char *fn = ekey[i];
                 fprintf(f, "struct %s *%s(struct %s *self);\n", bobj[eidx[i]], fn, tn);
             } else if (ekind[i] == 3) {
-                struct AbiMethod *a = program::abi_plan_at(bmrow[eidx[i] * ABI_BMETH_STRIDE + esub[i]]);
+                struct AbiMethod *a = program::ct_AbiPlanNs::abi_plan_at(bmrow[eidx[i] * ABI_BMETH_STRIDE + esub[i]]);
                 fprintf(f, "%s %s(struct %s *self", a->ret, ekey[i], bobj[eidx[i]]);
                 for (j = 0; j < a->nparams; j++) {
                     fputs(", ", f);
@@ -1031,8 +1031,8 @@ pub int write_abi_source( const char *path){
         const char *header;
 
         (void)self;
-        for (i = 0; i < program::abi_plan_count(); i++) {
-            struct AbiMethod *a = program::abi_plan_at(i);
+        for (i = 0; i < program::ct_AbiPlanNs::abi_plan_count(); i++) {
+            struct AbiMethod *a = program::ct_AbiPlanNs::abi_plan_at(i);
             if (!a) continue;
             if (!a->is_pub) need = 1;
             if (a->bridge[0] && nb < ABI_EMAX) bridge_order[nb++] = i;
@@ -1061,14 +1061,14 @@ pub int write_abi_source( const char *path){
         /* hidden bridges, sorted by bridge name */
         for (i = 0; i < nb; i++)
             for (j = i + 1; j < nb; j++) {
-                struct AbiMethod *a = program::abi_plan_at(bridge_order[i]);
-                struct AbiMethod *b = program::abi_plan_at(bridge_order[j]);
+                struct AbiMethod *a = program::ct_AbiPlanNs::abi_plan_at(bridge_order[i]);
+                struct AbiMethod *b = program::ct_AbiPlanNs::abi_plan_at(bridge_order[j]);
                 if (strcmp(a->bridge, b->bridge) > 0) {
                     int t = bridge_order[i]; bridge_order[i] = bridge_order[j]; bridge_order[j] = t;
                 }
             }
         for (i = 0; i < nb; i++) {
-            struct AbiMethod *a = program::abi_plan_at(bridge_order[i]);
+            struct AbiMethod *a = program::ct_AbiPlanNs::abi_plan_at(bridge_order[i]);
             fprintf(f, "extern %s %s(", a->ret, a->bridge);
             if (a->nparams == 0 && a->is_static) fputs("void", f);
             else ct_EmitHeaderNs::write_sig(f, a);
@@ -1078,20 +1078,20 @@ pub int write_abi_source( const char *path){
         /* A wrappers in the header's order (all symbols sorted by name) */
         {
             int order[ABI_EMAX], no = 0;
-            for (i = 0; i < program::abi_plan_count(); i++) {
-                struct AbiMethod *a = program::abi_plan_at(i);
+            for (i = 0; i < program::ct_AbiPlanNs::abi_plan_count(); i++) {
+                struct AbiMethod *a = program::ct_AbiPlanNs::abi_plan_at(i);
                 if (a && !a->is_pub) order[no++] = i;
             }
             for (i = 0; i < no; i++)
                 for (j = i + 1; j < no; j++) {
-                    struct AbiMethod *a = program::abi_plan_at(order[i]);
-                    struct AbiMethod *b = program::abi_plan_at(order[j]);
+                    struct AbiMethod *a = program::ct_AbiPlanNs::abi_plan_at(order[i]);
+                    struct AbiMethod *b = program::ct_AbiPlanNs::abi_plan_at(order[j]);
                     if (strcmp(a->cname, b->cname) > 0) {
                         int t = order[i]; order[i] = order[j]; order[j] = t;
                     }
                 }
             for (i = 0; i < no; i++) {
-                struct AbiMethod *a = program::abi_plan_at(order[i]);
+                struct AbiMethod *a = program::ct_AbiPlanNs::abi_plan_at(order[i]);
                 fprintf(f, "__attribute__((visibility(\"default\"))) %s %s(",
                         a->ret, a->cname);
                 if (a->nparams == 0 && a->is_static) fputs("void", f);
@@ -1121,7 +1121,7 @@ pub int write_abi_source( const char *path){
                 fprintf(f, "    o->tag = %d;\n    o->self = self;\n    return o;\n}\n\n", j);
             }
             for (j = 0; j < bnmeth[i]; j++) {
-                struct AbiMethod *a = program::abi_plan_at(bmrow[i * ABI_BMETH_STRIDE + j]);
+                struct AbiMethod *a = program::ct_AbiPlanNs::abi_plan_at(bmrow[i * ABI_BMETH_STRIDE + j]);
                 const char *fn = ct_EmitName::export_name(source::ct_internf("%s_%s", bobj[i],
                         bmeth[i * ABI_BMETH_STRIDE + j]));
                 int t;
@@ -1135,8 +1135,8 @@ pub int write_abi_source( const char *path){
                 for (t = 0; t < bntype[i]; t++) {
                     struct AbiMethod *bt = 0;
                     const char *tn = btypes[i * ABI_BTYPE_STRIDE + t];
-                    for (k = 0; k < program::abi_plan_count(); k++) {
-                        struct AbiMethod *c = program::abi_plan_at(k);
+                    for (k = 0; k < program::ct_AbiPlanNs::abi_plan_count(); k++) {
+                        struct AbiMethod *c = program::ct_AbiPlanNs::abi_plan_at(k);
                         if (!c || strcmp(c->trait, btrait[i]) != 0) continue;
                         if (strcmp(c->type, tn) != 0) continue;
                         if (strcmp(c->method, a->method) != 0) continue;

@@ -1728,8 +1728,8 @@ impl DeclInstOps for DeclWriter {
         int i, k;
 
         if (!self->ctx->host->abi.abi_mode || !*self->ctx->host->abi.abi_mode) return 0;
-        for (i = 0; i < program::abi_plan_count(); i++) {
-            struct AbiMethod *m = program::abi_plan_at(i);
+        for (i = 0; i < program::ct_AbiPlanNs::abi_plan_count(); i++) {
+            struct AbiMethod *m = program::ct_AbiPlanNs::abi_plan_at(i);
             if (!m || m->is_pub || !m->bridge[0]) continue;
             if (m->unit != self->ctx->host->view.cur_unit) continue;
             fputs("__attribute__((visibility(\"hidden\"))) ", self->ctx->host->env.out);

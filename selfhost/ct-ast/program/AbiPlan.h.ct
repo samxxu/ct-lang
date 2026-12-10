@@ -18,6 +18,11 @@
 
 namespace program;
 
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_AbiPlanNs {
+}
+
 /* A stateless unit: the type exists only because a unit file is named after
    its main type. Nothing instantiates it; the rows live below. */
 pub struct AbiPlan {
@@ -57,8 +62,8 @@ pub struct AbiMethod {
 static struct AbiMethod *g_abi_rows;
 static int g_abi_n;
 
-pub void abi_plan_reset(void);
-void abi_plan_reset(void)
+impl ct_AbiPlanNs {
+pub static void abi_plan_reset(void)
 {
     if (!g_abi_rows) {
         g_abi_rows = (struct AbiMethod *)calloc(ABI_MAX_METHODS,
@@ -67,12 +72,10 @@ void abi_plan_reset(void)
     }
     g_abi_n = 0;
 }
+}
 
-pub int abi_plan_add(const char *type, const char *trait, const char *method,
-                     const char *symbol, const char *cname, const char *bridge,
-                     const char *ret, int nparams, int unit, int line,
-                     int is_static, int is_pub);
-int abi_plan_add(const char *type, const char *trait, const char *method,
+impl ct_AbiPlanNs {
+pub static int abi_plan_add(const char *type, const char *trait, const char *method,
                  const char *symbol, const char *cname, const char *bridge,
                  const char *ret, int nparams, int unit, int line,
                  int is_static, int is_pub)
@@ -106,10 +109,10 @@ int abi_plan_add(const char *type, const char *trait, const char *method,
     r->is_pub = is_pub;
     return g_abi_n++;
 }
+}
 
-pub int abi_plan_param(int row, int k, const char *type, const char *name,
-                       const char *dim, int ann);
-int abi_plan_param(int row, int k, const char *type, const char *name,
+impl ct_AbiPlanNs {
+pub static int abi_plan_param(int row, int k, const char *type, const char *name,
                    const char *dim, int ann)
 {
     struct AbiMethod *r;
@@ -123,23 +126,26 @@ int abi_plan_param(int row, int k, const char *type, const char *name,
     r->pann[k] = ann;
     return 0;
 }
+}
 
-pub int abi_plan_count(void);
-int abi_plan_count(void)
+impl ct_AbiPlanNs {
+pub static int abi_plan_count(void)
 {
     return g_abi_n;
 }
+}
 
-pub struct AbiMethod *abi_plan_at(int i);
-struct AbiMethod *abi_plan_at(int i)
+impl ct_AbiPlanNs {
+pub static struct AbiMethod *abi_plan_at(int i)
 {
     if (!g_abi_rows || i < 0 || i >= g_abi_n) return (struct AbiMethod *)0;
     return &g_abi_rows[i];
 }
+}
 
 /* Release the table (the driver's one run owns it). */
-pub void abi_plan_free(void);
-void abi_plan_free(void)
+impl ct_AbiPlanNs {
+pub static void abi_plan_free(void)
 {
     int i;
     if (g_abi_rows) {
@@ -153,4 +159,5 @@ void abi_plan_free(void)
     free(g_abi_rows);
     g_abi_rows = 0;
     g_abi_n = 0;
+}
 }

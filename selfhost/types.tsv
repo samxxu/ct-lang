@@ -489,6 +489,7 @@ program	RunOptions	row
 program	ct_BuildCtxNs	host
 program	ct_BuildApiNs	host
 program	ct_BuildTextNs	host
+program	ct_AbiPlanNs	host
 build	AmalgamWriter	value
 build	UnitGraph	row
 build	ct_amal_buf	row

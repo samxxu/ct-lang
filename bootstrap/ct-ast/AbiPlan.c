@@ -239,6 +239,7 @@ struct semantics_ct_OwnRet;
 struct semantics_ct_OwnFind;
 struct semantics_ct_OwnClass;
 struct emit_EmitterTry;
+struct program_ct_AbiPlanNs;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
@@ -525,17 +526,16 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-void ct_program_abi_plan_reset(void);
-int ct_program_abi_plan_add(const char *, const char *, const char *, const char *, const char *, const char *, const char *, int, int, int, int, int);
-int ct_program_abi_plan_param(int, int, const char *, const char *, const char *, int);
-int ct_program_abi_plan_count(void);
-struct program_AbiMethod * ct_program_abi_plan_at(int);
-void ct_program_abi_plan_free(void);
+void ct_program_ct_AbiPlanNs_abi_plan_reset();
+int ct_program_ct_AbiPlanNs_abi_plan_add(const char * type, const char * trait, const char * method, const char * symbol, const char * cname, const char * bridge, const char * ret, int nparams, int unit, int line, int is_static, int is_pub);
+int ct_program_ct_AbiPlanNs_abi_plan_param(int row, int k, const char * type, const char * name, const char * dim, int ann);
+int ct_program_ct_AbiPlanNs_abi_plan_count();
+struct program_AbiMethod * ct_program_ct_AbiPlanNs_abi_plan_at(int i);
+void ct_program_ct_AbiPlanNs_abi_plan_free();
 static struct program_AbiMethod * program_g_abi_rows;
 static int program_g_abi_n;
-
-/* selfhost/ct-ast/program/AbiPlan.h.ct:61 */
-void ct_program_abi_plan_reset(void) {
+/* selfhost/ct-ast/program/AbiPlan.h.ct:66 */
+void ct_program_ct_AbiPlanNs_abi_plan_reset() {
     if ((!program_g_abi_rows))     {
         program_g_abi_rows = (struct program_AbiMethod *)(calloc(ABI_MAX_METHODS, sizeof(struct program_AbiMethod)));
         if ((!program_g_abi_rows))         {
@@ -544,8 +544,9 @@ void ct_program_abi_plan_reset(void) {
     }
     program_g_abi_n = 0;
 }
-/* selfhost/ct-ast/program/AbiPlan.h.ct:75 */
-int ct_program_abi_plan_add(const char * type, const char * trait, const char * method, const char * symbol, const char * cname, const char * bridge, const char * ret, int nparams, int unit, int line, int is_static, int is_pub) {
+
+/* selfhost/ct-ast/program/AbiPlan.h.ct:78 */
+int ct_program_ct_AbiPlanNs_abi_plan_add(const char * type, const char * trait, const char * method, const char * symbol, const char * cname, const char * bridge, const char * ret, int nparams, int unit, int line, int is_static, int is_pub) {
     struct program_AbiMethod * r;
     if (((!program_g_abi_rows) || (program_g_abi_n >= ABI_MAX_METHODS)))     {
         return (-1);
@@ -580,8 +581,9 @@ int ct_program_abi_plan_add(const char * type, const char * trait, const char * 
     r->is_pub = is_pub;
     return program_g_abi_n++;
 }
-/* selfhost/ct-ast/program/AbiPlan.h.ct:112 */
-int ct_program_abi_plan_param(int row, int k, const char * type, const char * name, const char * dim, int ann) {
+
+/* selfhost/ct-ast/program/AbiPlan.h.ct:115 */
+int ct_program_ct_AbiPlanNs_abi_plan_param(int row, int k, const char * type, const char * name, const char * dim, int ann) {
     struct program_AbiMethod * r;
     if ((((!program_g_abi_rows) || (row < 0)) || (row >= program_g_abi_n)))     {
         return (-1);
@@ -596,19 +598,22 @@ int ct_program_abi_plan_param(int row, int k, const char * type, const char * na
     r->pann[k] = ann;
     return 0;
 }
-/* selfhost/ct-ast/program/AbiPlan.h.ct:128 */
-int ct_program_abi_plan_count(void) {
+
+/* selfhost/ct-ast/program/AbiPlan.h.ct:132 */
+int ct_program_ct_AbiPlanNs_abi_plan_count() {
     return program_g_abi_n;
 }
-/* selfhost/ct-ast/program/AbiPlan.h.ct:134 */
-struct program_AbiMethod * ct_program_abi_plan_at(int i) {
+
+/* selfhost/ct-ast/program/AbiPlan.h.ct:139 */
+struct program_AbiMethod * ct_program_ct_AbiPlanNs_abi_plan_at(int i) {
     if ((((!program_g_abi_rows) || (i < 0)) || (i >= program_g_abi_n)))     {
         return (struct program_AbiMethod *)(0);
     }
     return (&program_g_abi_rows[i]);
 }
-/* selfhost/ct-ast/program/AbiPlan.h.ct:142 */
-void ct_program_abi_plan_free(void) {
+
+/* selfhost/ct-ast/program/AbiPlan.h.ct:148 */
+void ct_program_ct_AbiPlanNs_abi_plan_free() {
     int i;
     if (program_g_abi_rows)     {
         for (i = 0; i < program_g_abi_n; i++)         {
@@ -622,3 +627,4 @@ void ct_program_abi_plan_free(void) {
     program_g_abi_rows = 0;
     program_g_abi_n = 0;
 }
+

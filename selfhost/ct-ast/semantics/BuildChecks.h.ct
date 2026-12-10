@@ -603,7 +603,7 @@ static int bca_one_method(struct Program *prog, struct Symbols *sym,
     if (!symbol || !cname || !bridge)
         return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
                                  "out of memory", path);
-    row = program::abi_plan_add(tag, trait, mname, symbol, cname, bridge,
+    row = program::ct_AbiPlanNs::abi_plan_add(tag, trait, mname, symbol, cname, bridge,
                                 mret, nparams, u, dline, is_static, is_pub);
     if (row < 0)
         return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
@@ -611,7 +611,7 @@ static int bca_one_method(struct Program *prog, struct Symbols *sym,
     k = 0;
     for (p = (*arena->node(m)).a; p > 0;
          p = (*arena->node(p)).next) {
-        if (program::abi_plan_param(row, k,
+        if (program::ct_AbiPlanNs::abi_plan_param(row, k,
                 (*arena->node(p)).text,
                 (*arena->node(p)).text2,
                 (*arena->node(p)).text3,
@@ -635,7 +635,7 @@ static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
     struct AdtTable *adt_tab = sym->adt();
     struct FnRegistry *fns = sym->fns();
 
-    program::abi_plan_reset();
+    program::ct_AbiPlanNs::abi_plan_reset();
     adts = adt_tab->regs->adt.ct_adts(&nadts);
     for (u = 0; u < prog->unit_table.nunits; u++) {
         if (bc_is_builtin_unit(bunit, nbuiltin, u)) continue;
@@ -703,11 +703,11 @@ static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
     }
     /* Generated names must be unique and must not collide with an existing
        function or with each other's bridge. */
-    for (i = 0; i < program::abi_plan_count(); i++) {
-        struct AbiMethod *a = program::abi_plan_at(i);
+    for (i = 0; i < program::ct_AbiPlanNs::abi_plan_count(); i++) {
+        struct AbiMethod *a = program::ct_AbiPlanNs::abi_plan_at(i);
         const char *apath = prog->unit_table.units[a->unit].path;
-        for (j = 0; j < program::abi_plan_count(); j++) {
-            struct AbiMethod *b = program::abi_plan_at(j);
+        for (j = 0; j < program::ct_AbiPlanNs::abi_plan_count(); j++) {
+            struct AbiMethod *b = program::ct_AbiPlanNs::abi_plan_at(j);
             if (i == j) continue;
             if (strcmp(a->cname, b->cname) == 0 && j < i)
                 return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(a->line, 1),
@@ -885,7 +885,7 @@ int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
     if (bca_scan_abi(prog, sym, arena, bunit, nbuiltin,
                      opts->abi_exports, opts->abi_n) != 0)
         return 1;
-    if (count == 0 && program::abi_plan_count() == 0) {
+    if (count == 0 && program::ct_AbiPlanNs::abi_plan_count() == 0) {
         msg = program::ct_BuildApiNs::prog_fmt("no exported functions in '%s'", root_path);
         return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), msg, root_path);
     }

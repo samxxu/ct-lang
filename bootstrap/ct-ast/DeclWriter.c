@@ -285,6 +285,7 @@ struct semantics_ct_OwnRet;
 struct semantics_ct_OwnFind;
 struct semantics_ct_OwnClass;
 struct emit_EmitterTry;
+struct program_ct_AbiPlanNs;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
@@ -2426,8 +2427,8 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_emit_abi_
     if (((!_self->ctx->host->abi.abi_mode) || (!(*_self->ctx->host->abi.abi_mode))))     {
         return 0;
     }
-    for (i = 0; i < ct_program_abi_plan_count(); i++)     {
-        struct program_AbiMethod * m = ct_program_abi_plan_at(i);
+    for (i = 0; i < ct_program_ct_AbiPlanNs_abi_plan_count(); i++)     {
+        struct program_AbiMethod * m = ct_program_ct_AbiPlanNs_abi_plan_at(i);
         if ((((!m) || m->is_pub) || (!m->bridge[0])))         {
             continue;
         }

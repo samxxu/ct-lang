@@ -241,6 +241,7 @@ struct semantics_ct_OwnRet;
 struct semantics_ct_OwnFind;
 struct semantics_ct_OwnClass;
 struct emit_EmitterTry;
+struct program_ct_AbiPlanNs;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
@@ -526,6 +527,8 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct program_ct_AbiPlanNs {
+};
 struct program_AbiPlan {
     int unused;
 };
@@ -547,11 +550,11 @@ struct program_AbiMethod {
     int is_static;
     int is_pub;
 };
-void ct_program_abi_plan_reset(void);
-int ct_program_abi_plan_add(const char *, const char *, const char *, const char *, const char *, const char *, const char *, int, int, int, int, int);
-int ct_program_abi_plan_param(int, int, const char *, const char *, const char *, int);
-int ct_program_abi_plan_count(void);
-struct program_AbiMethod * ct_program_abi_plan_at(int);
-void ct_program_abi_plan_free(void);
+void ct_program_ct_AbiPlanNs_abi_plan_reset();
+int ct_program_ct_AbiPlanNs_abi_plan_add(const char * type, const char * trait, const char * method, const char * symbol, const char * cname, const char * bridge, const char * ret, int nparams, int unit, int line, int is_static, int is_pub);
+int ct_program_ct_AbiPlanNs_abi_plan_param(int row, int k, const char * type, const char * name, const char * dim, int ann);
+int ct_program_ct_AbiPlanNs_abi_plan_count();
+struct program_AbiMethod * ct_program_ct_AbiPlanNs_abi_plan_at(int i);
+void ct_program_ct_AbiPlanNs_abi_plan_free();
 
 #endif

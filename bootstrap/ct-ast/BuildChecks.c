@@ -256,6 +256,7 @@ struct semantics_ct_OwnRet;
 struct semantics_ct_OwnFind;
 struct semantics_ct_OwnClass;
 struct emit_EmitterTry;
+struct program_ct_AbiPlanNs;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
@@ -1213,13 +1214,13 @@ static __attribute__((unused)) int ct_bca_one_method(struct program_Program * pr
     if ((((!symbol) || (!cname)) || (!bridge)))     {
         return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(dline, dcol), "out of memory", path);
     }
-    row = ct_program_abi_plan_add(tag, trait, mname, symbol, cname, bridge, mret, nparams, u, dline, is_static, is_pub);
+    row = ct_program_ct_AbiPlanNs_abi_plan_add(tag, trait, mname, symbol, cname, bridge, mret, nparams, u, dline, is_static, is_pub);
     if (row < 0)     {
         return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(dline, dcol), "too many ABI methods in one project", path);
     }
     k = 0;
     for (p = (*ct_ast_Arena_node(arena, m)).a; p > 0; p = (*ct_ast_Arena_node(arena, p)).next)     {
-        if (ct_program_abi_plan_param(row, k, (*ct_ast_Arena_node(arena, p)).text, (*ct_ast_Arena_node(arena, p)).text2, (*ct_ast_Arena_node(arena, p)).text3, (*ct_ast_Arena_node(arena, p)).aux) != 0)         {
+        if (ct_program_ct_AbiPlanNs_abi_plan_param(row, k, (*ct_ast_Arena_node(arena, p)).text, (*ct_ast_Arena_node(arena, p)).text2, (*ct_ast_Arena_node(arena, p)).text3, (*ct_ast_Arena_node(arena, p)).aux) != 0)         {
             return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(dline, dcol), "out of memory", path);
         }
         k++;
@@ -1241,7 +1242,7 @@ static __attribute__((unused)) int ct_bca_scan_abi(struct program_Program * prog
     int nadts;
     struct symbols_AdtTable * adt_tab = ct_symbols_Symbols_adt(sym);
     struct symbols_FnRegistry * fns = ct_symbols_Symbols_fns(sym);
-    ct_program_abi_plan_reset();
+    ct_program_ct_AbiPlanNs_abi_plan_reset();
     adts = adt_tab->regs->adt.__symbols_adtops_vptr->ct_adts(&adt_tab->regs->adt, (&nadts));
     for (u = 0; u < prog->unit_table.nunits; u++)     {
         if (ct_bc_is_builtin_unit(bunit, nbuiltin, u))         {
@@ -1314,11 +1315,11 @@ static __attribute__((unused)) int ct_bca_scan_abi(struct program_Program * prog
             }
         }
     }
-    for (i = 0; i < ct_program_abi_plan_count(); i++)     {
-        struct program_AbiMethod * a = ct_program_abi_plan_at(i);
+    for (i = 0; i < ct_program_ct_AbiPlanNs_abi_plan_count(); i++)     {
+        struct program_AbiMethod * a = ct_program_ct_AbiPlanNs_abi_plan_at(i);
         const char * apath = prog->unit_table.units[a->unit].path;
-        for (j = 0; j < ct_program_abi_plan_count(); j++)         {
-            struct program_AbiMethod * b = ct_program_abi_plan_at(j);
+        for (j = 0; j < ct_program_ct_AbiPlanNs_abi_plan_count(); j++)         {
+            struct program_AbiMethod * b = ct_program_ct_AbiPlanNs_abi_plan_at(j);
             if (i == j)             {
                 continue;
             }
@@ -1479,7 +1480,7 @@ int ct_semantics_build_checks_lib_scan(struct program_Program * prog, struct pro
     if (ct_bca_scan_abi(prog, sym, arena, bunit, nbuiltin, opts->abi_exports, opts->abi_n) != 0)     {
         return 1;
     }
-    if (((count == 0) && (ct_program_abi_plan_count() == 0)))     {
+    if (((count == 0) && (ct_program_ct_AbiPlanNs_abi_plan_count() == 0)))     {
         msg = ct_program_ct_BuildApiNs_prog_fmt("no exported functions in '%s'", root_path);
         return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(1, 1), msg, root_path);
     }
