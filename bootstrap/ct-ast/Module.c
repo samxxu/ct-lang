@@ -409,6 +409,8 @@ struct build_CcOptions;
 struct build_Cache;
 struct program_ct_BuildCtxNs;
 struct program_BuildCtx;
+struct semantics_ct_DiagApiNs;
+struct semantics_ct_DiagWarnNs;
 struct semantics_DiagApi;
 struct semantics_BuildChecks;
 struct grammar_ct_mem2_arg;
@@ -753,7 +755,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
             if (build_g_mslices.scan->__build_modulescanops_vptr->path_dir(build_g_mslices.scan, path, (&dir)) != 0)             {
                 return (-1);
             }
-            return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(1, 1), ct_program_ct_BuildApiNs_prog_fmt("the built-in layer is incomplete: '%s' includes '%s.shim.h', which is not next to it (%s/%s.shim.h)", path, _self->program.unit_table.units[u].base, dir, _self->program.unit_table.units[u].base), path);
+            return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(1, 1), ct_program_ct_BuildApiNs_prog_fmt("the built-in layer is incomplete: '%s' includes '%s.shim.h', which is not next to it (%s/%s.shim.h)", path, _self->program.unit_table.units[u].base, dir, _self->program.unit_table.units[u].base), path);
         }
     }
     rb = ct_semantics_ct_BndImports_imports_base();
@@ -777,7 +779,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
         if (_self->program.unit_table.units[d].prog < 0)         {
             char * cmsg;
             cmsg = ct_program_ct_BuildApiNs_prog_fmt("circular import: '%s' imports '%s', which is still being loaded", _self->program.unit_table.units[u].path, _self->program.unit_table.units[d].path);
-            return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(ct_semantics_ct_BndImports_import_line(rb, i), 1), cmsg, path);
+            return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(ct_semantics_ct_BndImports_import_line(rb, i), 1), cmsg, path);
         }
         dup = 0;
         for (k = 0; k < _self->program.unit_table.units[u].ndep; k++)         {
@@ -1380,7 +1382,7 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_s
     for (i = 0; i < n; i++)     {
         unsigned char c = (unsigned char)(b[i]);
         if (c == 0)         {
-            return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, col), "the source contains an embedded NUL byte", path);
+            return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, col), "the source contains an embedded NUL byte", path);
         }
         if (block)         {
             if ((((c == '*') && ((i + 1) < n)) && (b[(i + 1)] == '/')))             {
@@ -1424,10 +1426,10 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_s
                 continue;
             }
             if (c == '\n')             {
-                return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, col), "a string or character literal contains a bare newline; use '\\n'", path);
+                return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, col), "a string or character literal contains a bare newline; use '\\n'", path);
             }
             if ((((c == '?') && ((i + 1) < n)) && (b[(i + 1)] == '?')))             {
-                return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, col), "a literal contains two '?' characters, which C may read as a trigraph; escape one", path);
+                return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, col), "a literal contains two '?' characters, which C may read as a trigraph; escape one", path);
             }
             if (c == q)             {
                 str = 0;
@@ -1469,10 +1471,10 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_s
         col++;
     }
     if (block)     {
-        return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(blk_line, blk_col), "an unterminated block comment reaches the end of the file", path);
+        return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(blk_line, blk_col), "an unterminated block comment reaches the end of the file", path);
     }
     if ((str || chr))     {
-        return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(lit_line, lit_col), "an unterminated string or character literal reaches the end of the file", path);
+        return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(lit_line, lit_col), "an unterminated string or character literal reaches the end of the file", path);
     }
     return 0;
 }
@@ -1935,7 +1937,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
             return 0;
         }
         if (line > 0)         {
-            return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), ferr, from);
+            return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), ferr, from);
         }
         return mm->__build_moduleops_vptr->fail(mm, ferr);
     }
@@ -1967,7 +1969,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
     if (((fst == 1) && (pst == 1)))     {
         msg = ct_program_ct_BuildApiNs_prog_fmt("import '%s' is ambiguous: both '%s' and '%s' are units", rel, fout, pout);
         if (line > 0)         {
-            return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), msg, from);
+            return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), msg, from);
         }
         return mm->__build_moduleops_vptr->fail(mm, msg);
     }
@@ -1984,7 +1986,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
         return 0;
     }
     if (line > 0)     {
-        return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), ferr, from);
+        return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), ferr, from);
     }
     return mm->__build_moduleops_vptr->fail(mm, ferr);
 }
@@ -2026,7 +2028,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
         st = ct_build_ct_root_find(root, rel, (&cand), (&cand_hdr), (&cand_map), (&msg));
         if (st < 0)         {
             if (line > 0)             {
-                return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), msg, from);
+                return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), msg, from);
             }
             return mm->__build_moduleops_vptr->fail(mm, msg);
         }
@@ -2057,7 +2059,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
         }
         msg = ct_program_ct_BuildApiNs_prog_fmt("unit '%s' exists in two import roots: '%s' and '%s'", rel, first, cand);
         if (line > 0)         {
-            return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), msg, from);
+            return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), msg, from);
         }
         return mm->__build_moduleops_vptr->fail(mm, msg);
     }
@@ -2077,7 +2079,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
         if (mm->opts.freestanding)         {
             bmsg = ct_program_ct_BuildApiNs_prog_fmt("import '%s' is not available in a freestanding build: the built-in layer is not loaded", rel);
             if (line > 0)             {
-                return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), bmsg, from);
+                return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), bmsg, from);
             }
             return mm->__build_moduleops_vptr->fail(mm, bmsg);
         }
@@ -2085,7 +2087,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
         bst = ct_build_ct_root_find(broot, sub, (&bcand), (&bhdr), (&bmap), (&bmsg));
         if (bst < 0)         {
             if (line > 0)             {
-                return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), bmsg, from);
+                return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), bmsg, from);
             }
             return mm->__build_moduleops_vptr->fail(mm, bmsg);
         }
@@ -2105,7 +2107,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
         }
         bmsg = ct_program_ct_BuildApiNs_prog_fmt("cannot resolve import '%s': 'core' is the built-in layer and has no loaded unit '%s' (searched %s)", rel, sub, broot);
         if (line > 0)         {
-            return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), bmsg, from);
+            return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), bmsg, from);
         }
         return mm->__build_moduleops_vptr->fail(mm, bmsg);
     }
@@ -2680,20 +2682,20 @@ static __attribute__((unused)) int ct_build_ct_ModuleUnits_build_ModuleUnitsOps_
         if (stat(h, (&st)) == 0)         {
             if (((!S_ISREG(st.st_mode)) || (access(h, R_OK) != 0)))             {
                 msg = ct_program_ct_BuildApiNs_prog_fmt("a shim header is not a readable file: %s", h);
-                return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(1, 1), msg, path);
+                return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(1, 1), msg, path);
             }
             mm->program.unit_table.units[u].shim_h = h;
         }
         if (stat(c, (&st)) == 0)         {
             if ((!S_ISREG(st.st_mode)))             {
                 msg = ct_program_ct_BuildApiNs_prog_fmt("a shim source is not a regular file: %s", c);
-                return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(1, 1), msg, path);
+                return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(1, 1), msg, path);
             }
             mm->program.unit_table.units[u].shim_c = c;
         }
         if (((is_map && mm->program.unit_table.units[u].shim_c) && (!mm->program.unit_table.units[u].shim_h)))         {
             msg = ct_program_ct_BuildApiNs_prog_fmt("a shim source needs a matching .shim.h: %s", h);
-            return ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(1, 1), msg, path);
+            return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(1, 1), msg, path);
         }
         if (mm->program.unit_table.units[u].shim_h)         {
             mm->program.unit_table.units[u].has_shim = 1;
@@ -3432,8 +3434,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleOptions_build_ModuleOptions
         char * nmsg;
         char * nfile;
         if (build_g_mslices.units->__build_moduleunitsops_vptr->ct_pkg_ns_clash(build_g_mslices.units, (&nmsg), (&nfile)))         {
-            ct_semantics_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(1, 1), nmsg, nfile);
-            fprintf(stderr, "ctc: %d error(s) generated\n", ct_semantics_diagapi_nsem());
+            ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(1, 1), nmsg, nfile);
+            fprintf(stderr, "ctc: %d error(s) generated\n", ct_semantics_ct_DiagApiNs_diagapi_nsem());
             {
                 r->rc = 1;
                 return 1;
@@ -4400,16 +4402,16 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
         r->rc = 1;
         return 1;
     }
-    ct_semantics_diagapi_set_strict((mm->opts.check_mode ? 1 : 2));
-    ct_semantics_diagapi_set_types_level(mm->opts.types_level);
+    ct_semantics_ct_DiagApiNs_diagapi_set_strict((mm->opts.check_mode ? 1 : 2));
+    ct_semantics_ct_DiagApiNs_diagapi_set_types_level(mm->opts.types_level);
     if (mm->opts.types_level > 0)     {
         ct_semantics_ct_BndCfg_set_types_mode(1);
     }
-    ct_semantics_diagapi_set_leaks_error(build_g_mslices.paths->__build_modulepathops_vptr->leaks_for(build_g_mslices.paths, ((r->ninput > 0) ? r->inputs[0] : "")));
+    ct_semantics_ct_DiagApiNs_diagapi_set_leaks_error(build_g_mslices.paths->__build_modulepathops_vptr->leaks_for(build_g_mslices.paths, ((r->ninput > 0) ? r->inputs[0] : "")));
     mm->opts.diag_emitted = 0;
     ct_semantics_ct_BndCfg_clear_error();
     ct_semantics_ct_BndCfg_set_json(mm->opts.diag_json, (mm->opts.check_mode ? 0 : 1), mm->opts.diag_codes);
-    ct_semantics_diagapi_set_codes(mm->opts.diag_codes);
+    ct_semantics_ct_DiagApiNs_diagapi_set_codes(mm->opts.diag_codes);
     mm->program.build_mode = 1;
     if ((!mm->opts.check_mode))     {
         ct_build_lower_boundary_default_build();
@@ -4479,7 +4481,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
                 FILE * vs = fopen("vendor/std", "r");
                 if (vs)                 {
                     fclose(vs);
-                    if (ct_semantics_diagapi_std_shadow_warn(ct_program_ct_BuildApiNs_prog_pos(1, 1), "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)", "vendor/std") != 0)                     {
+                    if (ct_semantics_ct_DiagWarnNs_diagapi_std_shadow_warn(ct_program_ct_BuildApiNs_prog_pos(1, 1), "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)", "vendor/std") != 0)                     {
                         mm->__build_moduleops_vptr->fail(mm, "too many warnings");
                         {
                             r->rc = ct_semantics_ct_BndCfg_report();
@@ -4489,8 +4491,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
                 }
             }
         }
-        if (ct_semantics_diagapi_nsem())         {
-            fprintf(stderr, "ctc: %d error(s) generated\n", ct_semantics_diagapi_nsem());
+        if (ct_semantics_ct_DiagApiNs_diagapi_nsem())         {
+            fprintf(stderr, "ctc: %d error(s) generated\n", ct_semantics_ct_DiagApiNs_diagapi_nsem());
             {
                 r->rc = 1;
                 return 1;
@@ -4516,8 +4518,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
             r->root_u = lu;
         }
         if (lu < 0)         {
-            if (ct_semantics_diagapi_nsem())             {
-                fprintf(stderr, "ctc: %d error(s) generated\n", ct_semantics_diagapi_nsem());
+            if (ct_semantics_ct_DiagApiNs_diagapi_nsem())             {
+                fprintf(stderr, "ctc: %d error(s) generated\n", ct_semantics_ct_DiagApiNs_diagapi_nsem());
             }
             else             {
                 ct_semantics_ct_BndCfg_report();
@@ -4540,8 +4542,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
         r->rc = ct_semantics_ct_BndCfg_report();
         return 1;
     }
-    if (ct_semantics_diagapi_leaks_failed())     {
-        ct_semantics_diagapi_emit(mm->opts.diag_json, 1);
+    if (ct_semantics_ct_DiagApiNs_diagapi_leaks_failed())     {
+        ct_semantics_ct_DiagApiNs_diagapi_emit(mm->opts.diag_json, 1);
         {
             r->rc = 1;
             return 1;
@@ -4560,8 +4562,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
                 continue;
             }
             if (ct_semantics_ct_BndUnit_mem2_finish((&mm->program), r->u, mm->opts.check_mode, mm->opts.types_level) != 0)             {
-                if (ct_semantics_diagapi_nsem())                 {
-                    fprintf(stderr, "ctc: %d error(s) generated\n", ct_semantics_diagapi_nsem());
+                if (ct_semantics_ct_DiagApiNs_diagapi_nsem())                 {
+                    fprintf(stderr, "ctc: %d error(s) generated\n", ct_semantics_ct_DiagApiNs_diagapi_nsem());
                 }
                 else                 {
                     ct_semantics_ct_BndCfg_report();
@@ -4765,8 +4767,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
             }
         }
     }
-    if (ct_semantics_diagapi_nwarn() > 0)     {
-        if (ct_semantics_diagapi_emit(mm->opts.diag_json, 1) != 0)         {
+    if (ct_semantics_ct_DiagApiNs_diagapi_nwarn() > 0)     {
+        if (ct_semantics_ct_DiagApiNs_diagapi_emit(mm->opts.diag_json, 1) != 0)         {
             r->rc = 1;
             return 1;
         }
@@ -5035,7 +5037,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleFinish_build_ModuleFinishOp
     struct build_ct_ModuleFinish *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
-    if (((!mm->opts.diag_emitted) && (ct_semantics_diagapi_emit(mm->opts.diag_json, 1) != 0)))     {
+    if (((!mm->opts.diag_emitted) && (ct_semantics_ct_DiagApiNs_diagapi_emit(mm->opts.diag_json, 1) != 0)))     {
         return 1;
     }
     if (mm->opts.emit_c)     {

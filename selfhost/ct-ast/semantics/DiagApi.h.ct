@@ -21,98 +21,118 @@ import source::Sh;
 
 namespace semantics;
 
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_DiagApiNs {
+}
+
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_DiagWarnNs {
+}
+
 /* A unit file is named after its main type. */
 pub struct DiagApi {
     int unused;
 }
 
-pub int diagapi_sem_error(struct Pos pos, const char *msg, const char *path);
-int diagapi_sem_error(struct Pos pos, const char *msg, const char *path)
+impl ct_DiagWarnNs {
+pub static int diagapi_sem_error(struct Pos pos, const char *msg, const char *path)
 {
     return diag::ct_DiagBanner::sem_error(pos, msg, path);
 }
+}
 
-pub int diagapi_sem_note(struct Pos pos, const char *msg, const char *path);
-int diagapi_sem_note(struct Pos pos, const char *msg, const char *path)
+impl ct_DiagWarnNs {
+pub static int diagapi_sem_note(struct Pos pos, const char *msg, const char *path)
 {
     return diag::ct_DiagBanner::sem_note(pos, msg, path);
 }
+}
 
-pub int diagapi_type_warn(struct Pos pos, const char *callee,
-                          const char *msg, const char *path);
-int diagapi_type_warn(struct Pos pos, const char *callee,
+impl ct_DiagWarnNs {
+pub static int diagapi_type_warn(struct Pos pos, const char *callee,
                       const char *msg, const char *path)
 {
     return diag::ct_DiagBanner::type_warn(pos, callee, msg, path);
 }
+}
 
-pub int diagapi_cycle_warn(struct Pos pos, const char *msg,
-                           const char *path);
-int diagapi_cycle_warn(struct Pos pos, const char *msg, const char *path)
+impl ct_DiagWarnNs {
+pub static int diagapi_cycle_warn(struct Pos pos, const char *msg, const char *path)
 {
     return diag::ct_DiagWarn::cycle_warn(pos, msg, path);
 }
+}
 
-pub int diagapi_cycle_limit_warn(struct Pos pos, const char *msg,
-                                 const char *path);
-int diagapi_cycle_limit_warn(struct Pos pos, const char *msg,
+impl ct_DiagWarnNs {
+pub static int diagapi_cycle_limit_warn(struct Pos pos, const char *msg,
                              const char *path)
 {
     return diag::ct_DiagWarn::cycle_limit_warn(pos, msg, path);
 }
+}
 
-pub int diagapi_std_shadow_warn(struct Pos pos, const char *msg,
-                                const char *path);
-int diagapi_std_shadow_warn(struct Pos pos, const char *msg,
+impl ct_DiagWarnNs {
+pub static int diagapi_std_shadow_warn(struct Pos pos, const char *msg,
                             const char *path)
 {
     return diag::ct_DiagWarn::std_shadow_warn(pos, msg, path);
 }
+}
 
-pub int diagapi_emit(int json, int to_stderr);
-int diagapi_emit(int json, int to_stderr)
+impl ct_DiagApiNs {
+pub static int diagapi_emit(int json, int to_stderr)
 {
     return diag::ct_DiagCfg::emit_all(json, to_stderr);
 }
+}
 
-pub int diagapi_nsem(void);
-int diagapi_nsem(void)
+impl ct_DiagApiNs {
+pub static int diagapi_nsem(void)
 {
     return diag::ct_DiagStats::nsem();
 }
+}
 
-pub int diagapi_nwarn(void);
-int diagapi_nwarn(void)
+impl ct_DiagApiNs {
+pub static int diagapi_nwarn(void)
 {
     return diag::ct_DiagStats::nwarn();
 }
+}
 
-pub int diagapi_leaks_failed(void);
-int diagapi_leaks_failed(void)
+impl ct_DiagApiNs {
+pub static int diagapi_leaks_failed(void)
 {
     return diag::ct_DiagCfg::leaks_failed();
 }
+}
 
-pub void diagapi_set_codes(int on);
-void diagapi_set_codes(int on)
+impl ct_DiagApiNs {
+pub static void diagapi_set_codes(int on)
 {
     diag::ct_DiagCfg::codes(on);
 }
+}
 
-pub void diagapi_set_leaks_error(int on);
-void diagapi_set_leaks_error(int on)
+impl ct_DiagApiNs {
+pub static void diagapi_set_leaks_error(int on)
 {
     diag::ct_DiagCfg::leaks_error(on);
 }
+}
 
-pub void diagapi_set_strict(int on);
-void diagapi_set_strict(int on)
+impl ct_DiagApiNs {
+pub static void diagapi_set_strict(int on)
 {
     diag::ct_DiagCfg::strict(on);
 }
+}
 
-pub void diagapi_set_types_level(int on);
-void diagapi_set_types_level(int on)
+impl ct_DiagApiNs {
+pub static void diagapi_set_types_level(int on)
 {
     diag::ct_DiagCfg::types_level(on);
+}
 }

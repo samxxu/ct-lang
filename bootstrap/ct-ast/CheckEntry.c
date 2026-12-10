@@ -307,6 +307,8 @@ struct build_CcOptions;
 struct build_Cache;
 struct program_ct_BuildCtxNs;
 struct program_BuildCtx;
+struct semantics_ct_DiagApiNs;
+struct semantics_ct_DiagWarnNs;
 struct semantics_DiagApi;
 struct semantics_BuildChecks;
 struct grammar_ct_mem2_arg;

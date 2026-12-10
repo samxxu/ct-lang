@@ -309,6 +309,8 @@ struct build_CcOptions;
 struct build_Cache;
 struct program_ct_BuildCtxNs;
 struct program_BuildCtx;
+struct semantics_ct_DiagApiNs;
+struct semantics_ct_DiagWarnNs;
 struct semantics_DiagApi;
 struct semantics_BuildChecks;
 struct grammar_ct_mem2_arg;
@@ -527,22 +529,26 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct semantics_ct_DiagApiNs {
+};
+struct semantics_ct_DiagWarnNs {
+};
 struct semantics_DiagApi {
     int unused;
 };
-int ct_semantics_diagapi_sem_error(struct source_Pos, const char *, const char *);
-int ct_semantics_diagapi_sem_note(struct source_Pos, const char *, const char *);
-int ct_semantics_diagapi_type_warn(struct source_Pos, const char *, const char *, const char *);
-int ct_semantics_diagapi_cycle_warn(struct source_Pos, const char *, const char *);
-int ct_semantics_diagapi_cycle_limit_warn(struct source_Pos, const char *, const char *);
-int ct_semantics_diagapi_std_shadow_warn(struct source_Pos, const char *, const char *);
-int ct_semantics_diagapi_emit(int, int);
-int ct_semantics_diagapi_nsem(void);
-int ct_semantics_diagapi_nwarn(void);
-int ct_semantics_diagapi_leaks_failed(void);
-void ct_semantics_diagapi_set_codes(int);
-void ct_semantics_diagapi_set_leaks_error(int);
-void ct_semantics_diagapi_set_strict(int);
-void ct_semantics_diagapi_set_types_level(int);
+int ct_semantics_ct_DiagWarnNs_diagapi_sem_error(struct source_Pos pos, const char * msg, const char * path);
+int ct_semantics_ct_DiagWarnNs_diagapi_sem_note(struct source_Pos pos, const char * msg, const char * path);
+int ct_semantics_ct_DiagWarnNs_diagapi_type_warn(struct source_Pos pos, const char * callee, const char * msg, const char * path);
+int ct_semantics_ct_DiagWarnNs_diagapi_cycle_warn(struct source_Pos pos, const char * msg, const char * path);
+int ct_semantics_ct_DiagWarnNs_diagapi_cycle_limit_warn(struct source_Pos pos, const char * msg, const char * path);
+int ct_semantics_ct_DiagWarnNs_diagapi_std_shadow_warn(struct source_Pos pos, const char * msg, const char * path);
+int ct_semantics_ct_DiagApiNs_diagapi_emit(int json, int to_stderr);
+int ct_semantics_ct_DiagApiNs_diagapi_nsem();
+int ct_semantics_ct_DiagApiNs_diagapi_nwarn();
+int ct_semantics_ct_DiagApiNs_diagapi_leaks_failed();
+void ct_semantics_ct_DiagApiNs_diagapi_set_codes(int on);
+void ct_semantics_ct_DiagApiNs_diagapi_set_leaks_error(int on);
+void ct_semantics_ct_DiagApiNs_diagapi_set_strict(int on);
+void ct_semantics_ct_DiagApiNs_diagapi_set_types_level(int on);
 
 #endif

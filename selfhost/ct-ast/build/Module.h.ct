@@ -656,7 +656,7 @@ impl ModuleOps for Module {
             if (strstr(mysrc, needle) != 0) {
                 char *dir;
                 if (g_mslices.scan->path_dir( path, &dir) != 0) return -1;
-                return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), program::ct_BuildApiNs::prog_fmt(
+                return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), program::ct_BuildApiNs::prog_fmt(
                         "the built-in layer is incomplete: '%s' includes '%s.shim.h', which is not next to it (%s/%s.shim.h)",
                         path, self->program.unit_table.units[u].base, dir, self->program.unit_table.units[u].base), path);
             }
@@ -697,7 +697,7 @@ impl ModuleOps for Module {
                 cmsg = program::ct_BuildApiNs::prog_fmt(
                     "circular import: '%s' imports '%s', which is still being loaded",
                     self->program.unit_table.units[u].path, self->program.unit_table.units[d].path);
-                return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(ct_BndImports::import_line(rb, i), 1), cmsg, path);
+                return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(ct_BndImports::import_line(rb, i), 1), cmsg, path);
             }
             /* Two `import` lines may name the same unit; a dependency is listed
                once, so the generated `#include` is emitted once. */
@@ -1529,7 +1529,7 @@ impl ModulePathOps for ct_ModulePaths {
             unsigned char c = (unsigned char)b[i];
 
             if (c == 0)
-                return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, col), "the source contains an embedded NUL byte", path);
+                return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, col), "the source contains an embedded NUL byte", path);
             if (block) {
                 if (c == '*' && i + 1 < n && b[i + 1] == '/') {
                     i++;
@@ -1555,9 +1555,9 @@ impl ModulePathOps for ct_ModulePaths {
                     continue;
                 }
                 if (c == '\n')
-                    return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, col), "a string or character literal contains a bare newline; use '\\n'", path);
+                    return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, col), "a string or character literal contains a bare newline; use '\\n'", path);
                 if (c == '?' && i + 1 < n && b[i + 1] == '?')
-                    return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, col), "a literal contains two '?' characters, which C may read as a trigraph; escape one", path);
+                    return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, col), "a literal contains two '?' characters, which C may read as a trigraph; escape one", path);
                 if (c == q) { str = 0; chr = 0; col++; continue; }
                 col++;
                 continue;
@@ -1589,9 +1589,9 @@ impl ModulePathOps for ct_ModulePaths {
             col++;
         }
         if (block)
-            return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(blk_line, blk_col), "an unterminated block comment reaches the end of the file", path);
+            return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(blk_line, blk_col), "an unterminated block comment reaches the end of the file", path);
         if (str || chr)
-            return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(lit_line, lit_col), "an unterminated string or character literal reaches the end of the file", path);
+            return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(lit_line, lit_col), "an unterminated string or character literal reaches the end of the file", path);
         return 0;
     }
     int ct_shim_ambiguity(const struct Unit *units, int n)
@@ -2000,7 +2000,7 @@ impl ModuleScanOps for ct_ModuleScan {
                 *is_map = fm;
                 return 0;
             }
-            if (line > 0) return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), ferr, from);
+            if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), ferr, from);
             return mm->fail(ferr);
         }
         slash = strrchr(rel, '/');
@@ -2027,7 +2027,7 @@ impl ModuleScanOps for ct_ModuleScan {
             msg = program::ct_BuildApiNs::prog_fmt(
                 "import '%s' is ambiguous: both '%s' and '%s' are units",
                 rel, fout, pout);
-            if (line > 0) return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), msg, from);
+            if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), msg, from);
             return mm->fail(msg);
         }
         if (fst == 1) {
@@ -2042,7 +2042,7 @@ impl ModuleScanOps for ct_ModuleScan {
             *is_map = pm;
             return 0;
         }
-        if (line > 0) return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), ferr, from);
+        if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), ferr, from);
         return mm->fail(ferr);
     }
     int resolve_one(const char *from, const char *rel, char **out, int *is_hdr, int *is_map,
@@ -2075,7 +2075,7 @@ impl ModuleScanOps for ct_ModuleScan {
             root = (r < 0) ? dir : mm->program.imports.incdirs[r];
             st = ct_root_find(root, rel, &cand, &cand_hdr, &cand_map, &msg);
             if (st < 0) {
-                if (line > 0) return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), msg, from);
+                if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), msg, from);
                 return mm->fail(msg);
             }
             if (st == 0) continue;
@@ -2104,7 +2104,7 @@ impl ModuleScanOps for ct_ModuleScan {
             msg = program::ct_BuildApiNs::prog_fmt(
                 "unit '%s' exists in two import roots: '%s' and '%s'",
                 rel, first, cand);
-            if (line > 0) return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), msg, from);
+            if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), msg, from);
             return mm->fail(msg);
         }
         if (hit) {
@@ -2128,13 +2128,13 @@ impl ModuleScanOps for ct_ModuleScan {
                 bmsg = program::ct_BuildApiNs::prog_fmt(
                     "import '%s' is not available in a freestanding build: the built-in layer is not loaded",
                     rel);
-                if (line > 0) return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), bmsg, from);
+                if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), bmsg, from);
                 return mm->fail(bmsg);
             }
             broot = g_mslices.paths->builtin_provenance_root();
             bst = ct_root_find(broot, sub, &bcand, &bhdr, &bmap, &bmsg);
             if (bst < 0) {
-                if (line > 0) return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), bmsg, from);
+                if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), bmsg, from);
                 return mm->fail(bmsg);
             }
             if (bst > 0 && (bhdr || bmap)) {
@@ -2154,7 +2154,7 @@ impl ModuleScanOps for ct_ModuleScan {
             bmsg = program::ct_BuildApiNs::prog_fmt(
                 "cannot resolve import '%s': 'core' is the built-in layer and has no loaded unit '%s' (searched %s)",
                 rel, sub, broot);
-            if (line > 0) return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), bmsg, from);
+            if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), bmsg, from);
             return mm->fail(bmsg);
         }
         for (r = -1; r < mm->program.imports.ninc; r++) {
@@ -2607,7 +2607,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
                 if (!S_ISREG(st.st_mode) || access(h, R_OK) != 0) {
                     msg = program::ct_BuildApiNs::prog_fmt(
                         "a shim header is not a readable file: %s", h);
-                    return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), msg, path);
+                    return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), msg, path);
                 }
                 mm->program.unit_table.units[u].shim_h = h;
             }
@@ -2615,14 +2615,14 @@ impl ModuleUnitsOps for ct_ModuleUnits {
                 if (!S_ISREG(st.st_mode)) {
                     msg = program::ct_BuildApiNs::prog_fmt(
                         "a shim source is not a regular file: %s", c);
-                    return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), msg, path);
+                    return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), msg, path);
                 }
                 mm->program.unit_table.units[u].shim_c = c;
             }
             if (is_map && mm->program.unit_table.units[u].shim_c && !mm->program.unit_table.units[u].shim_h) {
                 msg = program::ct_BuildApiNs::prog_fmt(
                     "a shim source needs a matching .shim.h: %s", h);
-                return semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), msg, path);
+                return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), msg, path);
             }
             if (mm->program.unit_table.units[u].shim_h) {
                 mm->program.unit_table.units[u].has_shim = 1;
@@ -3173,8 +3173,8 @@ impl ModuleOptionsOps for ct_ModuleOptions {
             char *nmsg;
             char *nfile;
             if (g_mslices.units->ct_pkg_ns_clash( &nmsg, &nfile)) {
-                semantics::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), nmsg, nfile);
-                fprintf(stderr, "ctc: %d error(s) generated\n", semantics::diagapi_nsem());
+                semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), nmsg, nfile);
+                fprintf(stderr, "ctc: %d error(s) generated\n", semantics::ct_DiagApiNs::diagapi_nsem());
                 { r->rc = 1; return 1; }
             }
         }
@@ -3963,24 +3963,24 @@ impl ModuleLoadOps for ct_ModuleLoad {
         }
         /* PH-69-R1: `ct check` routed through the build graph keeps check
            severity (all findings are errors), not build's signature-only 2. */
-        semantics::diagapi_set_strict(mm->opts.check_mode ? 1 : 2);
+        semantics::ct_DiagApiNs::diagapi_set_strict(mm->opts.check_mode ? 1 : 2);
         /* PH-85 S85d: the B checker on the build path. SH-115 made `warn` and
            v1-PH-1 S3 makes `error` the CLI default, so `types_mode` is 1 for
            an ordinary build; an explicit `--check-level=off` leaves it 0 and
            the build is byte-for-byte what it was before PH-85. `warn` /
            `error` pick how a finding is treated. */
-        semantics::diagapi_set_types_level(mm->opts.types_level);
+        semantics::ct_DiagApiNs::diagapi_set_types_level(mm->opts.types_level);
         if (mm->opts.types_level > 0) ct_BndCfg::set_types_mode(1);
         /* PH-82: one package per run, so the build's first input decides the
            leak policy for every unit in it (D-012's "本包"). */
-        semantics::diagapi_set_leaks_error(g_mslices.paths->leaks_for( r->ninput > 0 ? r->inputs[0] : ""));
+        semantics::ct_DiagApiNs::diagapi_set_leaks_error(g_mslices.paths->leaks_for( r->ninput > 0 ? r->inputs[0] : ""));
         mm->opts.diag_emitted = 0;
         ct_BndCfg::clear_error();
         /* LANG-10 7b: a parse failure follows `--diagnostics=json`; build keeps
            the document on stderr (stdout carries the cc line), check on stdout. */
         ct_BndCfg::set_json(mm->opts.diag_json, mm->opts.check_mode ? 0 : 1,
                                            mm->opts.diag_codes);
-        semantics::diagapi_set_codes(mm->opts.diag_codes);
+        semantics::ct_DiagApiNs::diagapi_set_codes(mm->opts.diag_codes);
         mm->program.build_mode = 1;
         /* v1-PH-2 S8: the self-hosting build (this path) prints function
            bodies from LIR by default. `--ir=off` and `CT_LIR=0` keep the AST
@@ -4061,7 +4061,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
                     FILE *vs = fopen("vendor/std", "r");
                     if (vs) {
                         fclose(vs);
-                        if (semantics::diagapi_std_shadow_warn(program::ct_BuildApiNs::prog_pos(1, 1), "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)",
+                        if (semantics::ct_DiagWarnNs::diagapi_std_shadow_warn(program::ct_BuildApiNs::prog_pos(1, 1), "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)",
                                 "vendor/std") != 0) {
                             mm->fail("too many warnings");
                             { r->rc = ct_BndCfg::report(); return 1; }
@@ -4072,8 +4072,8 @@ impl ModuleLoadOps for ct_ModuleLoad {
             /* PH-85 S85d: `--check-level=error` counts its findings in
                `nsem` without aborting the parse (a warning-shaped kernel stays
                on its path), so stop here -- before any product is written. */
-            if (semantics::diagapi_nsem()) {
-                fprintf(stderr, "ctc: %d error(s) generated\n", semantics::diagapi_nsem());
+            if (semantics::ct_DiagApiNs::diagapi_nsem()) {
+                fprintf(stderr, "ctc: %d error(s) generated\n", semantics::ct_DiagApiNs::diagapi_nsem());
                 { r->rc = 1; return 1; }
             }
         }
@@ -4101,7 +4101,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
                 int lu = mm->load_unit(r->inputs[r->i]);
                 if (r->i == 0) r->root_u = lu;
                 if (lu < 0) {
-                    if (semantics::diagapi_nsem()) fprintf(stderr, "ctc: %d error(s) generated\n", semantics::diagapi_nsem());
+                    if (semantics::ct_DiagApiNs::diagapi_nsem()) fprintf(stderr, "ctc: %d error(s) generated\n", semantics::ct_DiagApiNs::diagapi_nsem());
                     else ct_BndCfg::report();
                     { r->rc = 1; return 1; }
                 }
@@ -4123,8 +4123,8 @@ impl ModuleLoadOps for ct_ModuleLoad {
             /* `leaks = error` fails the run here, before any `.c`/`.h`/archive
                is written, and covers `--lib` too (that branch returns before
                the later diagnostics flush). */
-            if (semantics::diagapi_leaks_failed()) {
-                semantics::diagapi_emit(mm->opts.diag_json, 1);
+            if (semantics::ct_DiagApiNs::diagapi_leaks_failed()) {
+                semantics::ct_DiagApiNs::diagapi_emit(mm->opts.diag_json, 1);
                 { r->rc = 1; return 1; }
             }
             /* REQ-MEM-2 S7-c: the intra-unit write summary. The per-definition
@@ -4143,9 +4143,9 @@ impl ModuleLoadOps for ct_ModuleLoad {
                     if (is_builtin) continue;
                     if (ct_BndUnit::mem2_finish(&mm->program, r->u,
                             mm->opts.check_mode, mm->opts.types_level) != 0) {
-                        if (semantics::diagapi_nsem())
+                        if (semantics::ct_DiagApiNs::diagapi_nsem())
                             fprintf(stderr, "ctc: %d error(s) generated\n",
-                                    semantics::diagapi_nsem());
+                                    semantics::ct_DiagApiNs::diagapi_nsem());
                         else ct_BndCfg::report();
                         { r->rc = 1; return 1; }
                     }
@@ -4358,8 +4358,8 @@ impl ModuleLoadOps for ct_ModuleLoad {
         }
         /* Phase 37 O1: a signature mismatch is a hard error in build; fail
            before the cache/emit walk so no `.c` or `.h` is left behind. */
-        if (semantics::diagapi_nwarn() > 0) {
-            if (semantics::diagapi_emit(mm->opts.diag_json, 1) != 0) { r->rc = 1; return 1; }
+        if (semantics::ct_DiagApiNs::diagapi_nwarn() > 0) {
+            if (semantics::ct_DiagApiNs::diagapi_emit(mm->opts.diag_json, 1) != 0) { r->rc = 1; return 1; }
             mm->opts.diag_emitted = 1;
         }
         /* A shim header is found by base name, so two mapping units with the
@@ -4586,7 +4586,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
     {
         struct Module *mm = (struct Module *)self->m;
         (void)mm;
-        if (!mm->opts.diag_emitted && semantics::diagapi_emit(mm->opts.diag_json, 1) != 0) return 1;
+        if (!mm->opts.diag_emitted && semantics::ct_DiagApiNs::diagapi_emit(mm->opts.diag_json, 1) != 0) return 1;
         if (mm->opts.emit_c) {
             /* PH-69-R1: `ct check` reuses this path only for the unit graph;
                the suggested cc line is not part of check output. */

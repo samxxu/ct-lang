@@ -25,6 +25,5 @@ selfhost/ct-ast/pkg/PkgText.h.ct	15
 selfhost/ct-ast/program/AbiPlan.h.ct	6
 selfhost/ct-ast/semantics/BuildChecks.h.ct	24
 selfhost/ct-ast/semantics/CheckEntry.h.ct	7
-selfhost/ct-ast/semantics/DiagApi.h.ct	14
 selfhost/ct-ast/semantics/TraitSlot.h.ct	8
 selfhost/ct-ast/semantics/TypeInitRewrite.h.ct	6

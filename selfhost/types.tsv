@@ -483,6 +483,8 @@ semantics	ct_BndScan	host
 semantics	ct_BndImports	host
 semantics	ct_BndTables	host
 semantics	ct_TypeCheckNs	host
+semantics	ct_DiagApiNs	host
+semantics	ct_DiagWarnNs	host
 program	RunOptions	row
 program	ct_BuildCtxNs	host
 program	ct_BuildApiNs	host
