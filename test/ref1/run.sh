@@ -830,6 +830,10 @@ section_ref3c() {
     # red-first shape check for that unit.
     run "O7.2 TypeInfer shape" \
         python3 test/ref1/check_o72_typeinfer.py
+    # The ownership unit: the planner row becomes the `ct_OwnPlanner` host with
+    # 11 companions; this fixture is its red-first shape check.
+    run "O7.2 OwnershipPlanner shape" \
+        python3 test/ref1/check_o72_owner.py
 }
 
 section_r6revdep() {
