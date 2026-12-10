@@ -391,6 +391,8 @@ struct lir_LowerConfig;
 struct emit_LirPrint;
 struct emit_EntryWriter;
 struct build_EmitBoundary;
+struct lir_ct_LwEntryNs1;
+struct lir_ct_LwEntryNs2;
 struct lir_LowerEntry;
 struct build_LowerBoundary;
 struct build_BuildRun;
@@ -450,61 +452,61 @@ int ct_build_lower_boundary_tgraph_builtin_live(void *, int, int *, int, void *,
 
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:27 */
 int ct_build_lower_boundary_on(void) {
-    return ct_lir_ct_lower_entry_on();
+    return ct_lir_ct_LwEntryNs1_ct_lower_entry_on();
 }
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:33 */
 int ct_build_lower_boundary_emit_on(void) {
-    return ct_lir_ct_lower_entry_emit_on();
+    return ct_lir_ct_LwEntryNs1_ct_lower_entry_emit_on();
 }
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:39 */
 void ct_build_lower_boundary_set_switch(int mode) {
-    ct_lir_ct_lower_entry_set_switch(mode);
+    ct_lir_ct_LwEntryNs1_ct_lower_entry_set_switch(mode);
 }
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:45 */
 void ct_build_lower_boundary_default_build(void) {
-    ct_lir_ct_lower_entry_default_build();
+    ct_lir_ct_LwEntryNs1_ct_lower_entry_default_build();
 }
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:51 */
 void ct_build_lower_boundary_disable_bodies(void) {
-    ct_lir_ct_lower_entry_disable_bodies();
+    ct_lir_ct_LwEntryNs1_ct_lower_entry_disable_bodies();
 }
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:57 */
 int ct_build_lower_boundary_build_unit(void * up, int mod_unit, int tmp_base, void * symp) {
-    return ct_lir_ct_lower_entry_build_unit(up, mod_unit, tmp_base, symp);
+    return ct_lir_ct_LwEntryNs1_ct_lower_entry_build_unit(up, mod_unit, tmp_base, symp);
 }
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:63 */
 void ct_build_lower_boundary_report_printed(void) {
-    ct_lir_ct_lower_entry_report_printed();
+    ct_lir_ct_LwEntryNs1_ct_lower_entry_report_printed();
 }
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:69 */
 void ct_build_lower_boundary_plan_reset(void) {
-    ct_lir_ct_lower_entry_plan_reset();
+    ct_lir_ct_LwEntryNs1_ct_lower_entry_plan_reset();
 }
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:75 */
 void ct_build_lower_boundary_plan_set_live(int * live, int n) {
-    ct_lir_ct_lower_entry_plan_set_live(live, n);
+    ct_lir_ct_LwEntryNs1_ct_lower_entry_plan_set_live(live, n);
 }
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:81 */
 void ct_build_lower_boundary_plan_set_builtin_headers(int * bunit, const char * * bhead, int n) {
-    ct_lir_ct_lower_entry_plan_set_builtin_headers(bunit, bhead, n);
+    ct_lir_ct_LwEntryNs1_ct_lower_entry_plan_set_builtin_headers(bunit, bhead, n);
 }
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:87 */
 void ct_build_lower_boundary_plan_set_abi(int root, int * exports, int n) {
-    ct_lir_ct_lower_entry_plan_set_abi(root, exports, n);
+    ct_lir_ct_LwEntryNs1_ct_lower_entry_plan_set_abi(root, exports, n);
 }
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:95 */
 int ct_build_lower_boundary_tir_shadow_on(void) {
-    return ct_lir_ct_lower_entry_tir_shadow_on();
+    return ct_lir_ct_LwEntryNs2_ct_lower_entry_tir_shadow_on();
 }
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:101 */
 int ct_build_lower_boundary_tir_shadow_unit(void * up, int mod_unit, void * symp) {
-    return ct_lir_ct_lower_entry_tir_shadow_unit(up, mod_unit, symp);
+    return ct_lir_ct_LwEntryNs2_ct_lower_entry_tir_shadow_unit(up, mod_unit, symp);
 }
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:107 */
 int ct_build_lower_boundary_verifier_errors(void) {
-    return ct_lir_ct_lower_entry_verifier_errors();
+    return ct_lir_ct_LwEntryNs2_ct_lower_entry_verifier_errors();
 }
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:115 */
 int ct_build_lower_boundary_tgraph_builtin_live(void * units, int nunits, int * bunit, int nbuiltin, void * arena, void * sym, int * live) {
-    return ct_lir_ct_lower_entry_tgraph_builtin_live(units, nunits, bunit, nbuiltin, arena, sym, live);
+    return ct_lir_ct_LwEntryNs1_ct_lower_entry_tgraph_builtin_live(units, nunits, bunit, nbuiltin, arena, sym, live);
 }

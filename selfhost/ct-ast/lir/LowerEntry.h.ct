@@ -30,115 +30,125 @@ import lir::LModuleTypes::LModulePlan as LModulePlan;
 
 namespace lir;
 
+pub struct ct_LwEntryNs1 {
+}
+pub struct ct_LwEntryNs2 {
+}
+
+
 /* A unit file is named after its main type. */
+
+/* -- the lower switch ---------------------------------------------------- */
+
 pub struct LowerEntry {
     int unused;
 }
 
-/* -- the lower switch ---------------------------------------------------- */
-
-pub int ct_lower_entry_on(void);
-int ct_lower_entry_on(void)
-{
-    return ct_lir_on();
-}
-
-pub int ct_lower_entry_emit_on(void);
-int ct_lower_entry_emit_on(void)
-{
-    return ct_lir_emit_on();
-}
-
-pub void ct_lower_entry_set_switch(int mode);
-void ct_lower_entry_set_switch(int mode)
-{
-    ct_lir_set_switch(mode);
-}
-
-/* The build default: bodies from LIR, unless a mode disables them. */
-pub void ct_lower_entry_default_build(void);
-void ct_lower_entry_default_build(void)
-{
-    ct_lir_default_build();
-}
-
-pub void ct_lower_entry_disable_bodies(void);
-void ct_lower_entry_disable_bodies(void)
-{
-    ct_lir_disable_bodies();
-}
-
-/* Build and verify one unit's LIR slice; `up` is the Unit row. */
-pub int ct_lower_entry_build_unit(void *up, int mod_unit, int tmp_base, void *symp);
-int ct_lower_entry_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
+impl ct_LwEntryNs1 {
+    pub static int ct_lower_entry_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
 {
     return ct_lir_build_unit(up, mod_unit, tmp_base, symp);
 }
-
-pub void ct_lower_entry_report_printed(void);
-void ct_lower_entry_report_printed(void)
-{
-    ct_lir_report_printed();
 }
 
-/* -- the LModule plan metadata the build supplies ------------------------ */
+impl ct_LwEntryNs1 {
+    pub static void ct_lower_entry_default_build(void)
+{
+    ct_lir_default_build();
+}
+}
 
-pub void ct_lower_entry_plan_reset(void);
-void ct_lower_entry_plan_reset(void)
+impl ct_LwEntryNs1 {
+    pub static void ct_lower_entry_disable_bodies(void)
+{
+    ct_lir_disable_bodies();
+}
+}
+
+impl ct_LwEntryNs1 {
+    pub static int ct_lower_entry_emit_on(void)
+{
+    return ct_lir_emit_on();
+}
+}
+
+impl ct_LwEntryNs1 {
+    pub static int ct_lower_entry_on(void)
+{
+    return ct_lir_on();
+}
+}
+
+impl ct_LwEntryNs1 {
+    pub static void ct_lower_entry_plan_reset(void)
 {
     lmod_plan_get()->shell_reset();
     lmod_spell_reset();
 }
-
-pub void ct_lower_entry_plan_set_live(int *live, int n);
-void ct_lower_entry_plan_set_live(int *live, int n)
-{
-    lmod_plan_get()->set_live(live, n);
 }
 
-pub void ct_lower_entry_plan_set_builtin_headers(int *bunit, const char **bhead, int n);
-void ct_lower_entry_plan_set_builtin_headers(int *bunit, const char **bhead, int n)
-{
-    lmod_plan_get()->set_builtin_headers(bunit, bhead, n);
-}
-
-pub void ct_lower_entry_plan_set_abi(int root, int *exports, int n);
-void ct_lower_entry_plan_set_abi(int root, int *exports, int n)
+impl ct_LwEntryNs1 {
+    pub static void ct_lower_entry_plan_set_abi(int root, int *exports, int n)
 {
     lmod_plan_get()->set_abi(root, exports, n);
 }
-
-/* -- the TIR shadow seam (R6-2c S5) -------------------------------------- */
-/* The build's TIR shadow / verifier calls used to import `tir::` from build.
-   lir already depends on tir, so the seam lives here and Module calls it
-   through build/LowerBoundary.h.ct; no tir unit is a build dependency. */
-
-pub int ct_lower_entry_tir_shadow_on(void);
-int ct_lower_entry_tir_shadow_on(void)
-{
-    return tir::ct_tir_shadow_on();
 }
 
-pub int ct_lower_entry_tir_shadow_unit(void *up, int mod_unit, void *symp);
-int ct_lower_entry_tir_shadow_unit(void *up, int mod_unit, void *symp)
+impl ct_LwEntryNs1 {
+    pub static void ct_lower_entry_plan_set_builtin_headers(int *bunit, const char **bhead, int n)
 {
-    return tir::ct_tir_shadow_unit(up, mod_unit, symp);
+    lmod_plan_get()->set_builtin_headers(bunit, bhead, n);
+}
 }
 
-pub int ct_lower_entry_verifier_errors(void);
-int ct_lower_entry_verifier_errors(void)
+impl ct_LwEntryNs1 {
+    pub static void ct_lower_entry_plan_set_live(int *live, int n)
 {
-    return tir::ct_verifier_errors();
+    lmod_plan_get()->set_live(live, n);
+}
 }
 
-pub int ct_lower_entry_tgraph_builtin_live(void *units, int nunits,
-                                           int *bunit, int nbuiltin,
-                                           void *arena, void *sym, int *live);
-int ct_lower_entry_tgraph_builtin_live(void *units, int nunits,
-                                       int *bunit, int nbuiltin,
-                                       void *arena, void *sym, int *live)
+impl ct_LwEntryNs1 {
+    pub static void ct_lower_entry_report_printed(void)
+{
+    ct_lir_report_printed();
+}
+}
+
+impl ct_LwEntryNs1 {
+    pub static void ct_lower_entry_set_switch(int mode)
+{
+    ct_lir_set_switch(mode);
+}
+}
+
+impl ct_LwEntryNs1 {
+    pub static int ct_lower_entry_tgraph_builtin_live(void *units, int nunits, int *bunit, int nbuiltin, void *arena, void *sym, int *live)
 {
     return tir::tgraph_builtin_live((struct Unit *)units, nunits, bunit,
                                    nbuiltin, (struct Arena *)arena,
                                    (struct Symbols *)sym, live);
 }
+}
+
+impl ct_LwEntryNs2 {
+    pub static int ct_lower_entry_tir_shadow_on(void)
+{
+    return tir::ct_tir_shadow_on();
+}
+}
+
+impl ct_LwEntryNs2 {
+    pub static int ct_lower_entry_tir_shadow_unit(void *up, int mod_unit, void *symp)
+{
+    return tir::ct_tir_shadow_unit(up, mod_unit, symp);
+}
+}
+
+impl ct_LwEntryNs2 {
+    pub static int ct_lower_entry_verifier_errors(void)
+{
+    return tir::ct_verifier_errors();
+}
+}
+
