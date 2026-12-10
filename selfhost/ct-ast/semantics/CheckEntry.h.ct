@@ -138,5 +138,5 @@ int ct_check_entry_type_has_array_init(const char *type)
 pub const char *ct_check_entry_type_key_text(const char *in);
 const char *ct_check_entry_type_key_text(const char *in)
 {
-    return type_key_text(in);
+    return ct_TypeCheckNs::type_key_text(in);
 }

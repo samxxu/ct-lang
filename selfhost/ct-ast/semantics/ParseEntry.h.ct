@@ -288,7 +288,7 @@ static int sem_maybe_box(void *env, int n, const char *trait, int addr)
 /* ct-free: callback -- ct_PsTyExtra.last_error C callback */
 static const char *sem_tc_last_error(void *env)
 {
-    return tc_last_error((struct TypeCheck *)env);
+    return ct_TypeCheckNs::tc_last_error((struct TypeCheck *)env);
 }
 
 /* ct-free: callback -- ct_PsTyExtra.inst_method_ret_text C callback */

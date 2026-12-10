@@ -2430,7 +2430,7 @@ impl TBuilderOps for TBuilder {
         m = TModule::get();
         self->ctx.arena = ast::Arena::get();
         self->ctx.sym = sym;
-        self->ctx.ty = semantics::type_get();
+        self->ctx.ty = semantics::ct_TypeCheckNs::type_get();
         st->ctx = &self->ctx;
         st->m = m;
         st->unit = 0;

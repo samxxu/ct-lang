@@ -420,6 +420,7 @@ struct grammar_ct_ExprInstantiateNs;
 struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
+struct semantics_ct_TypeCheckNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
@@ -3208,7 +3209,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_build(void *s
     m = ct_tir_TModule_get();
     _self->ctx.arena = ct_ast_Arena_get();
     _self->ctx.sym = sym;
-    _self->ctx.ty = ct_semantics_type_get();
+    _self->ctx.ty = ct_semantics_ct_TypeCheckNs_type_get();
     st->ctx = (&_self->ctx);
     st->m = m;
     st->unit = 0;

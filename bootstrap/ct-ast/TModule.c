@@ -322,6 +322,7 @@ struct grammar_ct_ExprInstantiateNs;
 struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
+struct semantics_ct_TypeCheckNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
@@ -849,7 +850,7 @@ int ct_tir_ct_TmodTypes_tir_type_intern(struct tir_TModule * m, const char * spe
     if (((!spelling) || (!spelling[0])))     {
         return 0;
     }
-    key = ct_semantics_type_key_text(spelling);
+    key = ct_semantics_ct_TypeCheckNs_type_key_text(spelling);
     if (((!key) || (!key[0])))     {
         return 0;
     }

@@ -5126,7 +5126,7 @@ impl EmitCallOps for ct_EmitCall {
     /* the host key is the one the parser's arity pre-check and
        the type pass compare with, so a spelling cannot expand here
        and be missed there */
-    rk = semantics::type_key_text(rt);
+    rk = semantics::ct_TypeCheckNs::type_key_text(rt);
     if (!rk) return ct_host->fail_from(n, "out of memory");
     for (mi = 0; mi < (*ct_host->maps.nmaps); mi++) {
         if ((*ct_host->maps.maps)[mi].is_binding) continue;
@@ -5137,7 +5137,7 @@ impl EmitCallOps for ct_EmitCall {
         if ((*ct_host->env.arena->node(n)).text3[0]
             && strcmp((*ct_host->maps.maps)[mi].trait, (*ct_host->env.arena->node(n)).text3) != 0)
             continue;
-        tk = semantics::type_key_text((*ct_host->maps.maps)[mi].host_type);
+        tk = semantics::ct_TypeCheckNs::type_key_text((*ct_host->maps.maps)[mi].host_type);
         if (!tk) return ct_host->fail_from(n, "out of memory");
         if (strcmp(tk, rk) != 0) continue;
         for (bj = 0; bj < (*ct_host->maps.maps)[mi].nb; bj++)

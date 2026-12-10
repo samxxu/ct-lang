@@ -172,6 +172,7 @@ struct grammar_ct_ExprInstantiateNs;
 struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
+struct semantics_ct_TypeCheckNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
@@ -597,5 +598,5 @@ int ct_semantics_ct_check_entry_type_has_array_init(const char * type) {
 }
 /* selfhost/ct-ast/semantics/CheckEntry.h.ct:139 */
 const char * ct_semantics_ct_check_entry_type_key_text(const char * in) {
-    return ct_semantics_type_key_text(in);
+    return ct_semantics_ct_TypeCheckNs_type_key_text(in);
 }

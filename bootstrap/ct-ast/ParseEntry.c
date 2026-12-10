@@ -172,6 +172,7 @@ struct grammar_ct_ExprInstantiateNs;
 struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
+struct semantics_ct_TypeCheckNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
@@ -807,7 +808,7 @@ static __attribute__((unused)) int ct_sem_maybe_box(void * env, int n, const cha
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:289 */
 static __attribute__((unused)) const char * ct_sem_tc_last_error(void * env) {
-    return ct_semantics_tc_last_error((struct semantics_TypeCheck *)(env));
+    return ct_semantics_ct_TypeCheckNs_tc_last_error((struct semantics_TypeCheck *)(env));
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:295 */
 static __attribute__((unused)) const char * ct_sem_inst_method_ret_text(void * env, const char * ibase, const char * fname) {

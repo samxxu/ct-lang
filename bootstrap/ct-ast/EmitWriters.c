@@ -299,6 +299,7 @@ struct grammar_ct_ExprInstantiateNs;
 struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
+struct semantics_ct_TypeCheckNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
@@ -5506,7 +5507,7 @@ static int ct_emit_ct_EmitCall_emit_EmitCallOps_em_mc_aux6(void *self, int n) {
     if ((((r < 0) || (!rt)) || (!rt[0])))     {
         return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "cannot infer the receiver type for a type-host map");
     }
-    rk = ct_semantics_type_key_text(rt);
+    rk = ct_semantics_ct_TypeCheckNs_type_key_text(rt);
     if ((!rk))     {
         return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "out of memory");
     }
@@ -5523,7 +5524,7 @@ static int ct_emit_ct_EmitCall_emit_EmitCallOps_em_mc_aux6(void *self, int n) {
         if (((*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0] && (strcmp((*ct_host->maps.maps)[mi].trait, (*ct_ast_Arena_node(ct_host->env.arena, n)).text3) != 0)))         {
             continue;
         }
-        tk = ct_semantics_type_key_text((*ct_host->maps.maps)[mi].host_type);
+        tk = ct_semantics_ct_TypeCheckNs_type_key_text((*ct_host->maps.maps)[mi].host_type);
         if ((!tk))         {
             return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "out of memory");
         }

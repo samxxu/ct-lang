@@ -373,7 +373,7 @@ impl ct_TypeInferNode {
                 int i, j;
                 rt = (*h->arena->node(n)).text;
                 if (!rt || !rt[0]) return -1;
-                rk = type_key_text(rt);
+                rk = ct_TypeCheckNs::type_key_text(rt);
                 if (!rk) return -1;
                 for (i = 0; i < (*h->nmaps); i++) {
                     if ((*h->maps)[i].is_binding) continue;
@@ -381,7 +381,7 @@ impl ct_TypeInferNode {
                     if ((*h->arena->node(n)).text3[0]
                         && strcmp((*h->maps)[i].trait, (*h->arena->node(n)).text3) != 0)
                         continue;
-                    tk = type_key_text((*h->maps)[i].host_type);
+                    tk = ct_TypeCheckNs::type_key_text((*h->maps)[i].host_type);
                     if (!tk) return -1;
                     if (strcmp(tk, rk) != 0) continue;
                     for (j = 0; j < (*h->maps)[i].nb; j++)
@@ -502,7 +502,7 @@ impl ct_TypeInferNode {
             if (i < 0) {
             struct CNameTable *w11_cnames_417 = h->sym->cnames();
                 why = w11_cnames_417->last_error();
-                if (why[0]) return tc_fail(h, why);
+                if (why[0]) return ct_TypeCheckNs::tc_fail(h, why);
                 return -1;
             }
             return 0;
@@ -555,7 +555,7 @@ impl TypeInferRec for ct_TypeInfer {
                                          "a template print is a statement and does not produce a value",
                                          self->ty->sym->scope()->path);
             }
-            return tc_fail(self->ty, "a template print is a statement and does not produce a value");
+            return ct_TypeCheckNs::tc_fail(self->ty, "a template print is a statement and does not produce a value");
         }
         /* S10 (SH-126 B2): one subject (`k`), one dispatch. The old chain
            re-spelled `k ==` sixteen times; the enum arms name the same kinds
@@ -721,10 +721,10 @@ impl TypeInferRec for ct_TypeInfer {
         char *buf;
         const char *pooled;
         int rc;
-        if (!out) return tc_fail(self->ty, "internal: expr_type_text without an output");
+        if (!out) return ct_TypeCheckNs::tc_fail(self->ty, "internal: expr_type_text without an output");
         *out = "";
         buf = (char *)malloc(TEXT_LIMIT);
-        if (!buf) return tc_fail(self->ty, "out of memory");
+        if (!buf) return ct_TypeCheckNs::tc_fail(self->ty, "out of memory");
         rc = self->tc_expr_type(n, buf, TEXT_LIMIT);
         if (rc != 0) {
             free(buf);
@@ -732,7 +732,7 @@ impl TypeInferRec for ct_TypeInfer {
         }
         pooled = source::ct_InternNs::intern(buf);
         free(buf);
-        if (!pooled) return tc_fail(self->ty, "out of memory");
+        if (!pooled) return ct_TypeCheckNs::tc_fail(self->ty, "out of memory");
         *out = pooled;
         return 0;
     }
@@ -908,10 +908,10 @@ impl ct_TypeInferNodeExtra {
         char *buf;
         const char *pooled;
         int rc;
-        if (!out) return tc_fail(h, "internal: expr_ctype_text without an output");
+        if (!out) return ct_TypeCheckNs::tc_fail(h, "internal: expr_ctype_text without an output");
         *out = "";
         buf = (char *)malloc(TEXT_LIMIT);
-        if (!buf) return tc_fail(h, "out of memory");
+        if (!buf) return ct_TypeCheckNs::tc_fail(h, "out of memory");
         rc = ct_TypeInferQuery::tc_expr_ctype(h, n, buf, TEXT_LIMIT);
         if (rc != 0) {
             free(buf);
@@ -919,7 +919,7 @@ impl ct_TypeInferNodeExtra {
         }
         pooled = source::ct_InternNs::intern(buf);
         free(buf);
-        if (!pooled) return tc_fail(h, "out of memory");
+        if (!pooled) return ct_TypeCheckNs::tc_fail(h, "out of memory");
         *out = pooled;
         return 0;
     }
@@ -1126,7 +1126,7 @@ impl ct_TypeInferBox {
         
             int st = w11_aliases_355->find_trait(trait);
             if (st >= 0 && h->sym->adt()->traits[st].is_static)
-                return tc_fail(h, "a static trait has no interface value");
+                return ct_TypeCheckNs::tc_fail(h, "a static trait has no interface value");
         }
         nk = (*h->arena->node(n)).kind;
         mptr = 0;
@@ -1139,11 +1139,11 @@ impl ct_TypeInferBox {
                    (SH-20). `b` stays a child slot: the emitter's hoist walk reads
                    it as a node index. */
                 if (strcmp((*h->arena->node(n)).text, trait) != 0)
-                    return tc_fail(h, "interface type mismatch");
+                    return ct_TypeCheckNs::tc_fail(h, "interface type mismatch");
                 (*h->arena->node(n)).aux |= 8;
                 /* a pointer target takes its address */
                 if (!addr) return n;
-                bnode = tc_new_node(h, N_ADDR);
+                bnode = ct_TypeCheckNs::tc_new_node(h, N_ADDR);
                 if (bnode < 0) return -1;
                 (*h->arena->node(bnode)).a = n;
                 return bnode;
@@ -1245,21 +1245,21 @@ impl ct_TypeInferBox {
                 if (!(*h->maps)[i].is_binding
                     && strcmp((*h->maps)[i].inst, iname) == 0
                     && strcmp((*h->maps)[i].trait, trait) == 0) {
-                    bnode = tc_new_node(h, N_BOX);
+                    bnode = ct_TypeCheckNs::tc_new_node(h, N_BOX);
                     if (bnode < 0) return -1;
                     (*h->arena->node(bnode)).a = n;
                     (*h->arena->node(bnode)).aux = mptr + (addr ? 2 : 0);
                     (*h->arena->node(bnode)).text = source::ct_InternNs::intern(trait);
-                    if (!(*h->arena->node(bnode)).text) return tc_fail(h, "out of memory");
+                    if (!(*h->arena->node(bnode)).text) return ct_TypeCheckNs::tc_fail(h, "out of memory");
                     /* the map's instance-level vtable is named from the
                        instance's C spelling, which carries its namespace */
                     (*h->arena->node(bnode)).text2 = source::ct_InternNs::intern((*h->maps)[i].cname);
-                    if (!(*h->arena->node(bnode)).text2) return tc_fail(h, "out of memory");
+                    if (!(*h->arena->node(bnode)).text2) return ct_TypeCheckNs::tc_fail(h, "out of memory");
                     return bnode;
                 }
         }
         if (ct_TypeInferQuery::tc_expr_type_text(h, n, &t) != 0)
-            return tc_fail(h, "cannot infer the type to box");
+            return ct_TypeCheckNs::tc_fail(h, "cannot infer the type to box");
         ip = 0;
         if (ct_TypeInferIface::tc_iface_ref_type_text(h, t, &tname, &ip)) {
             if (strcmp(tname, trait) == 0) {
@@ -1267,7 +1267,7 @@ impl ct_TypeInferBox {
                 /* an array of interface values decays to a pointer */
                 if (!ip && addr && ct_TypeInferBox::tc_mb_iface_array_ok(h, n)) return n;
             }
-            return tc_fail(h, "interface type mismatch");
+            return ct_TypeCheckNs::tc_fail(h, "interface type mismatch");
         }
         /* S1a-0 C2p-3: derive the concrete struct name as a pool text, not a
            160-byte row, so a 2000-byte struct name can be boxed. */
@@ -1283,31 +1283,31 @@ impl ct_TypeInferBox {
                 bn--;
             }
             sname = source::ct_InternNs::intern_len(base, (int)bn);
-            if (!sname) return tc_fail(h, "out of memory");
+            if (!sname) return ct_TypeCheckNs::tc_fail(h, "out of memory");
         }
         struct AdtTable *w11_adt_356 = h->sym->adt();
         if (w11_adt_356->find_struct(sname) < 0)
-            return tc_fail(h, "cannot box this expression");
+            return ct_TypeCheckNs::tc_fail(h, "cannot box this expression");
         si = w11_adt_356->find_struct(sname);
-        if (si < 0) return tc_fail(h, "cannot box an unknown struct");
+        if (si < 0) return ct_TypeCheckNs::tc_fail(h, "cannot box an unknown struct");
         found = 0;
         for (u = 0; u < w11_adt_356->struct_at(si)->nuse; u++)
             if (strcmp(w11_adt_356->struct_at(si)->use[u], trait) == 0) found = 1;
-        if (!found) return tc_fail(h, "the struct does not use this trait");
+        if (!found) return ct_TypeCheckNs::tc_fail(h, "the struct does not use this trait");
         /* A non-pointer interface box takes the operand's address. Only an addressable
            operand may be boxed; a struct-valued call is an rvalue, and
            `(void *)&mk()` is invalid C. Reject it here instead of emitting C
            the backend cannot compile. */
         if (!is_ptr && !ct_TypeInferBox::tc_mb_addr_ok(h, n))
-            return tc_fail(h, "cannot box an rvalue struct; assign it to a variable first");
-        bnode = tc_new_node(h, N_BOX);
+            return ct_TypeCheckNs::tc_fail(h, "cannot box an rvalue struct; assign it to a variable first");
+        bnode = ct_TypeCheckNs::tc_new_node(h, N_BOX);
         if (bnode < 0) return -1;
         (*h->arena->node(bnode)).a = n;
         (*h->arena->node(bnode)).aux = is_ptr + (addr ? 2 : 0);
         (*h->arena->node(bnode)).text = source::ct_InternNs::intern(trait);
-        if (!(*h->arena->node(bnode)).text) return tc_fail(h, "out of memory");
+        if (!(*h->arena->node(bnode)).text) return ct_TypeCheckNs::tc_fail(h, "out of memory");
         (*h->arena->node(bnode)).text2 = source::ct_InternNs::intern(sname);
-        if (!(*h->arena->node(bnode)).text2) return tc_fail(h, "out of memory");
+        if (!(*h->arena->node(bnode)).text2) return ct_TypeCheckNs::tc_fail(h, "out of memory");
         return bnode;
     }
 }

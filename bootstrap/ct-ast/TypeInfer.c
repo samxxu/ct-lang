@@ -201,6 +201,7 @@ struct grammar_ct_ExprInstantiateNs;
 struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
+struct semantics_ct_TypeCheckNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
@@ -604,7 +605,7 @@ static int ct_semantics_ct_TypeInfer_semantics_TypeInferRec_tc_expr_type(void *s
             (*ct_ast_Arena_node(_self->ty->arena, n)).sflags |= 16;
             ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->ty->arena, n)).line, (*ct_ast_Arena_node(_self->ty->arena, n)).num), "a template print is a statement and does not produce a value", ct_symbols_Symbols_scope(_self->ty->sym)->path);
         }
-        return ct_semantics_tc_fail(_self->ty, "a template print is a statement and does not produce a value");
+        return ct_semantics_ct_TypeCheckNs_tc_fail(_self->ty, "a template print is a statement and does not produce a value");
     }
     struct ast_NodeKind _ct_match106 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
     if (_ct_match106.tag == 81)     {
@@ -973,12 +974,12 @@ static int ct_semantics_ct_TypeInfer_semantics_TypeInferRec_tc_expr_type_text(vo
     const char * pooled;
     int rc;
     if ((!out))     {
-        return ct_semantics_tc_fail(_self->ty, "internal: expr_type_text without an output");
+        return ct_semantics_ct_TypeCheckNs_tc_fail(_self->ty, "internal: expr_type_text without an output");
     }
     (*out) = "";
     buf = (char *)(malloc(TEXT_LIMIT));
     if ((!buf))     {
-        return ct_semantics_tc_fail(_self->ty, "out of memory");
+        return ct_semantics_ct_TypeCheckNs_tc_fail(_self->ty, "out of memory");
     }
     rc = _self->__semantics_typeinferrec_vptr->tc_expr_type(_self, n, buf, TEXT_LIMIT);
     if (rc != 0)     {
@@ -988,7 +989,7 @@ static int ct_semantics_ct_TypeInfer_semantics_TypeInferRec_tc_expr_type_text(vo
     pooled = ct_source_ct_InternNs_intern(buf);
     free(buf);
     if ((!pooled))     {
-        return ct_semantics_tc_fail(_self->ty, "out of memory");
+        return ct_semantics_ct_TypeCheckNs_tc_fail(_self->ty, "out of memory");
     }
     (*out) = pooled;
     return 0;
@@ -1484,7 +1485,7 @@ int ct_semantics_ct_TypeInferNode_tc_expr_mcall(struct semantics_TypeCheck * h, 
         if (((!rt) || (!rt[0])))         {
             return (-1);
         }
-        rk = ct_semantics_type_key_text(rt);
+        rk = ct_semantics_ct_TypeCheckNs_type_key_text(rt);
         if ((!rk))         {
             return (-1);
         }
@@ -1498,7 +1499,7 @@ int ct_semantics_ct_TypeInferNode_tc_expr_mcall(struct semantics_TypeCheck * h, 
             if (((*ct_ast_Arena_node(h->arena, n)).text3[0] && (strcmp((*h->maps)[i].trait, (*ct_ast_Arena_node(h->arena, n)).text3) != 0)))             {
                 continue;
             }
-            tk = ct_semantics_type_key_text((*h->maps)[i].host_type);
+            tk = ct_semantics_ct_TypeCheckNs_type_key_text((*h->maps)[i].host_type);
             if ((!tk))             {
                 return (-1);
             }
@@ -1633,7 +1634,7 @@ int ct_semantics_ct_TypeInferNode_tc_expr_var(struct semantics_TypeCheck * h, in
         struct symbols_CNameTable * w11_cnames_417 = ct_symbols_Symbols_cnames(h->sym);
         why = w11_cnames_417->__symbols_cnameops_vptr->last_error(w11_cnames_417);
         if (why[0])         {
-            return ct_semantics_tc_fail(h, why);
+            return ct_semantics_ct_TypeCheckNs_tc_fail(h, why);
         }
         return (-1);
     }
@@ -1722,12 +1723,12 @@ int ct_semantics_ct_TypeInferNodeExtra_tc_expr_ctype_text(struct semantics_TypeC
     const char * pooled;
     int rc;
     if ((!out))     {
-        return ct_semantics_tc_fail(h, "internal: expr_ctype_text without an output");
+        return ct_semantics_ct_TypeCheckNs_tc_fail(h, "internal: expr_ctype_text without an output");
     }
     (*out) = "";
     buf = (char *)(malloc(TEXT_LIMIT));
     if ((!buf))     {
-        return ct_semantics_tc_fail(h, "out of memory");
+        return ct_semantics_ct_TypeCheckNs_tc_fail(h, "out of memory");
     }
     rc = ct_semantics_ct_TypeInferQuery_tc_expr_ctype(h, n, buf, TEXT_LIMIT);
     if (rc != 0)     {
@@ -1737,7 +1738,7 @@ int ct_semantics_ct_TypeInferNodeExtra_tc_expr_ctype_text(struct semantics_TypeC
     pooled = ct_source_ct_InternNs_intern(buf);
     free(buf);
     if ((!pooled))     {
-        return ct_semantics_tc_fail(h, "out of memory");
+        return ct_semantics_ct_TypeCheckNs_tc_fail(h, "out of memory");
     }
     (*out) = pooled;
     return 0;
@@ -2279,7 +2280,7 @@ int ct_semantics_ct_TypeInferBox_tc_maybe_box(struct semantics_TypeCheck * h, in
         struct symbols_AliasTable * w11_aliases_355 = ct_symbols_Symbols_aliases(h->sym)->table;
         int st = w11_aliases_355->__symbols_traitops_vptr->find_trait(w11_aliases_355, trait);
         if (((st >= 0) && ct_symbols_Symbols_adt(h->sym)->traits[st].is_static))         {
-            return ct_semantics_tc_fail(h, "a static trait has no interface value");
+            return ct_semantics_ct_TypeCheckNs_tc_fail(h, "a static trait has no interface value");
         }
     }
     nk = (*ct_ast_Arena_node(h->arena, n)).kind;
@@ -2288,13 +2289,13 @@ int ct_semantics_ct_TypeInferBox_tc_maybe_box(struct semantics_TypeCheck * h, in
     struct ast_NodeKind _ct_match114 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
     if (_ct_match114.tag == 34)     {
         if (strcmp((*ct_ast_Arena_node(h->arena, n)).text, trait) != 0)         {
-            return ct_semantics_tc_fail(h, "interface type mismatch");
+            return ct_semantics_ct_TypeCheckNs_tc_fail(h, "interface type mismatch");
         }
         (*ct_ast_Arena_node(h->arena, n)).aux |= 8;
         if ((!addr))         {
             return n;
         }
-        bnode = ct_semantics_tc_new_node(h, N_ADDR);
+        bnode = ct_semantics_ct_TypeCheckNs_tc_new_node(h, N_ADDR);
         if (bnode < 0)         {
             return (-1);
         }
@@ -2475,7 +2476,7 @@ int ct_semantics_ct_TypeInferBox_tc_maybe_box(struct semantics_TypeCheck * h, in
     if (iname[0])     {
         for (i = 0; i < (*h->nmaps); i++)         {
             if ((((!(*h->maps)[i].is_binding) && (strcmp((*h->maps)[i].inst, iname) == 0)) && (strcmp((*h->maps)[i].trait, trait) == 0)))             {
-                bnode = ct_semantics_tc_new_node(h, N_BOX);
+                bnode = ct_semantics_ct_TypeCheckNs_tc_new_node(h, N_BOX);
                 if (bnode < 0)                 {
                     return (-1);
                 }
@@ -2483,18 +2484,18 @@ int ct_semantics_ct_TypeInferBox_tc_maybe_box(struct semantics_TypeCheck * h, in
                 (*ct_ast_Arena_node(h->arena, bnode)).aux = (mptr + (addr ? 2 : 0));
                 (*ct_ast_Arena_node(h->arena, bnode)).text = ct_source_ct_InternNs_intern(trait);
                 if ((!(*ct_ast_Arena_node(h->arena, bnode)).text))                 {
-                    return ct_semantics_tc_fail(h, "out of memory");
+                    return ct_semantics_ct_TypeCheckNs_tc_fail(h, "out of memory");
                 }
                 (*ct_ast_Arena_node(h->arena, bnode)).text2 = ct_source_ct_InternNs_intern((*h->maps)[i].cname);
                 if ((!(*ct_ast_Arena_node(h->arena, bnode)).text2))                 {
-                    return ct_semantics_tc_fail(h, "out of memory");
+                    return ct_semantics_ct_TypeCheckNs_tc_fail(h, "out of memory");
                 }
                 return bnode;
             }
         }
     }
     if (ct_semantics_ct_TypeInferQuery_tc_expr_type_text(h, n, (&t)) != 0)     {
-        return ct_semantics_tc_fail(h, "cannot infer the type to box");
+        return ct_semantics_ct_TypeCheckNs_tc_fail(h, "cannot infer the type to box");
     }
     ip = 0;
     if (ct_semantics_ct_TypeInferIface_tc_iface_ref_type_text(h, t, (&tname), (&ip)))     {
@@ -2506,7 +2507,7 @@ int ct_semantics_ct_TypeInferBox_tc_maybe_box(struct semantics_TypeCheck * h, in
                 return n;
             }
         }
-        return ct_semantics_tc_fail(h, "interface type mismatch");
+        return ct_semantics_ct_TypeCheckNs_tc_fail(h, "interface type mismatch");
     }
     {
         const char * base = t;
@@ -2527,16 +2528,16 @@ int ct_semantics_ct_TypeInferBox_tc_maybe_box(struct semantics_TypeCheck * h, in
         }
         sname = ct_source_ct_InternNs_intern_len(base, (int)(bn));
         if ((!sname))         {
-            return ct_semantics_tc_fail(h, "out of memory");
+            return ct_semantics_ct_TypeCheckNs_tc_fail(h, "out of memory");
         }
     }
     struct symbols_AdtTable * w11_adt_356 = ct_symbols_Symbols_adt(h->sym);
     if (w11_adt_356->__symbols_structops_vptr->find_struct(w11_adt_356, sname) < 0)     {
-        return ct_semantics_tc_fail(h, "cannot box this expression");
+        return ct_semantics_ct_TypeCheckNs_tc_fail(h, "cannot box this expression");
     }
     si = w11_adt_356->__symbols_structops_vptr->find_struct(w11_adt_356, sname);
     if (si < 0)     {
-        return ct_semantics_tc_fail(h, "cannot box an unknown struct");
+        return ct_semantics_ct_TypeCheckNs_tc_fail(h, "cannot box an unknown struct");
     }
     found = 0;
     for (u = 0; u < w11_adt_356->__symbols_structops_vptr->struct_at(w11_adt_356, si)->nuse; u++)     {
@@ -2545,12 +2546,12 @@ int ct_semantics_ct_TypeInferBox_tc_maybe_box(struct semantics_TypeCheck * h, in
         }
     }
     if ((!found))     {
-        return ct_semantics_tc_fail(h, "the struct does not use this trait");
+        return ct_semantics_ct_TypeCheckNs_tc_fail(h, "the struct does not use this trait");
     }
     if (((!is_ptr) && (!ct_semantics_ct_TypeInferBox_tc_mb_addr_ok(h, n))))     {
-        return ct_semantics_tc_fail(h, "cannot box an rvalue struct; assign it to a variable first");
+        return ct_semantics_ct_TypeCheckNs_tc_fail(h, "cannot box an rvalue struct; assign it to a variable first");
     }
-    bnode = ct_semantics_tc_new_node(h, N_BOX);
+    bnode = ct_semantics_ct_TypeCheckNs_tc_new_node(h, N_BOX);
     if (bnode < 0)     {
         return (-1);
     }
@@ -2558,11 +2559,11 @@ int ct_semantics_ct_TypeInferBox_tc_maybe_box(struct semantics_TypeCheck * h, in
     (*ct_ast_Arena_node(h->arena, bnode)).aux = (is_ptr + (addr ? 2 : 0));
     (*ct_ast_Arena_node(h->arena, bnode)).text = ct_source_ct_InternNs_intern(trait);
     if ((!(*ct_ast_Arena_node(h->arena, bnode)).text))     {
-        return ct_semantics_tc_fail(h, "out of memory");
+        return ct_semantics_ct_TypeCheckNs_tc_fail(h, "out of memory");
     }
     (*ct_ast_Arena_node(h->arena, bnode)).text2 = ct_source_ct_InternNs_intern(sname);
     if ((!(*ct_ast_Arena_node(h->arena, bnode)).text2))     {
-        return ct_semantics_tc_fail(h, "out of memory");
+        return ct_semantics_ct_TypeCheckNs_tc_fail(h, "out of memory");
     }
     return bnode;
 }
