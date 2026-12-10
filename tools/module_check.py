@@ -1380,6 +1380,31 @@ def selftest():
             fails.append("declared type absent from types.tsv: expected red")
         if not any("empty shell" in e and "Shell" in e for e in errors):
             fails.append("0-field shell: expected red")
+        # A 0-field companion whose behaviour lives in an inherent `impl T`
+        # block is not a shell.  `method_count` used to read only `impl Trait
+        # for T`, so every REF-3c static namespace read as 0 methods here.
+        spec["program"]["units"]["Companion.h.ct"] = (
+            "namespace program;\n"
+            "pub struct Companion {\n}\n"
+            "impl Companion {\n"
+            "    pub static int one(void)\n"
+            "    {\n"
+            "        return 1;\n"
+            "    }\n"
+            "}\n"
+            "pub int use_companion(void)\n"
+            "{\n"
+            "    return Companion::one();\n"
+            "}\n")
+        spec["program"]["types"] = ["Unit", "Pad", "Shell", "Companion"]
+        write_selftest_tree(root, modules=spec)
+        write_types(root, [("program", "Unit", "value"),
+                           ("program", "Pad", "row"),
+                           ("program", "Shell", "value"),
+                           ("program", "Companion", "host")])
+        errors, n = check_types(root, 4)
+        if any("empty shell" in e and "Companion" in e for e in errors):
+            fails.append("inherent-method companion: expected green")
     # 3b. module.toml `rows` must agree with types.tsv `kind=row`.
     with tempfile.TemporaryDirectory() as root:
         units = {"A.h.ct": "namespace program;\npub struct A {\n    int a;\n}\n",
