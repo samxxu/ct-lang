@@ -6,6 +6,7 @@
 | 目标 | 人工只审“告警/豁免”，不再逐 unit 审 |
 | 基础 | [源码审计门禁](selfhost-source-audit-gate.md) · [特性覆盖矩阵](../reviews/2026-12-10-source-audit-feature-coverage.md) · [特性审计 register](ct-feature-audit-register.md) · [落地计划](feature-audit-rollout.md) |
 | 原则 | 高置信自动红；低置信自动警告；人工只处理歧义 |
+| 事实源 | [D-060](../decisions/D-060.md)：`ct audit --json` 输出事实，规则在外部分析器 |
 
 ## 1 为什么现在人工多
 
