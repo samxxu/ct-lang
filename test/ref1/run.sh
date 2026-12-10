@@ -824,6 +824,12 @@ section_ref3c() {
     # module_check --types cannot see inherent impl methods yet.
     run "companion shell registry" \
         python3 test/ref1/check_ref3c_shells.py
+    # O7.2 unit shape (D-067 B3): `TypeCheck` is a `row`, so its 33 inference
+    # entries cannot become 33 methods.  They land on `ct_TypeInfer` (host +
+    # recursive trait) and four companion namespaces; this fixture is the
+    # red-first shape check for that unit.
+    run "O7.2 TypeInfer shape" \
+        python3 test/ref1/check_o72_typeinfer.py
 }
 
 section_r6revdep() {
