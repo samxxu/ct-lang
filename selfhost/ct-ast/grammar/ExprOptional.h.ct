@@ -426,7 +426,7 @@ impl ExprTraitInst for ct_ExprOptional {
                 int gc = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
                 self->e->wire.sup->ps_lex_next();
                 if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("]"))
-                    return diag::ct_sem_error(source::pos_new(gl, gc),
+                    return diag::ct_sem_error(source::ct_PosNs::new(gl, gc),
                         "a slice 'T[]' cannot be a generic type argument; it is a non-owning view",
                         ct_PsUtilNs::path());
                 return self->e->wire.sup->ps_fail( "expected '>' after the type arguments");

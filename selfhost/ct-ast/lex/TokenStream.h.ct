@@ -231,8 +231,8 @@ impl TokenStream {
                 if (real > len) len = real;
             }
         }
-        *out = source::span_new(source::pos_new(line, col),
-                                       source::pos_new(line, col + len));
+        *out = source::span_new(source::ct_PosNs::new(line, col),
+                                       source::ct_PosNs::new(line, col + len));
     }
 
 

@@ -156,11 +156,11 @@ impl Memory {
         size_t bl;
         int si, vi, i, zero;
         if (strncmp(tp, "_Atomic(", 8) == 0)
-            return diag::ct_sem_error(source::pos_new(line, 1),
+            return diag::ct_sem_error(source::ct_PosNs::new(line, 1),
                 "an owned value cannot be atomic: 'own' needs a struct that uses Drop",
                 self->path);
         if ((*self->arena->node(d)).text3[0] != 0)
-            return diag::ct_sem_error(source::pos_new(line, 1), "'own' does not support arrays", self->path);
+            return diag::ct_sem_error(source::ct_PosNs::new(line, 1), "'own' does not support arrays", self->path);
         /* The declared base is needed before the initializer test: PH-49
            matches a factory call's return spelling against this struct. */
         if (strncmp(tp, "struct ", 7) == 0) tp += 7;
@@ -190,13 +190,13 @@ impl Memory {
                 msg = source::ct_internf(
                     "'own' requires a malloc or calloc initialiser");
             if (!msg) return self->fail("out of memory");
-            return diag::ct_sem_error(source::pos_new(line, 1), msg, self->path);
+            return diag::ct_sem_error(source::ct_PosNs::new(line, 1), msg, self->path);
         }
         if (si < 0 || !w11_adt_336->struct_at(si)->uses_drop) {
             msg = source::ct_internf(
                 "struct '%s' does not use trait 'Drop'", base);
             if (!msg) return self->fail("out of memory");
-            return diag::ct_sem_error(source::pos_new(line, 1), msg, self->path);
+            return diag::ct_sem_error(source::ct_PosNs::new(line, 1), msg, self->path);
         }
         if (zero) {
             d = (*self->arena->node(d)).next;
@@ -221,7 +221,7 @@ impl Memory {
                 msg = source::ct_internf(
                     "duplicate 'own' binding for '%s'", name);
                 if (!msg) return self->fail("out of memory");
-                return diag::ct_sem_error(source::pos_new(line, 1), msg, self->path);
+                return diag::ct_sem_error(source::ct_PosNs::new(line, 1), msg, self->path);
             }
         }
         struct Scope *w11_scope_407 = symbols::sym_scope(self->sym);

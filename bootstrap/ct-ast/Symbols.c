@@ -46,6 +46,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -4627,7 +4628,7 @@ static __attribute__((unused)) int ct_symbols_AdtReg_symbols_AdtOps_ct_adt_inst_
     a = _self->rows;
     a[arow].tmpl = tmpl;
     for (v = 0; v < a[tmpl].nvariants; v++)     {
-        vrow = _self->__symbols_adtops_vptr->ct_adt_add_variant(_self, arow, a[tmpl].variants[v].name, a[tmpl].variants[v].cname, ct_source_pos_new(a[tmpl].variants[v].line, a[tmpl].variants[v].col));
+        vrow = _self->__symbols_adtops_vptr->ct_adt_add_variant(_self, arow, a[tmpl].variants[v].name, a[tmpl].variants[v].cname, ct_source_ct_PosNs_new(a[tmpl].variants[v].line, a[tmpl].variants[v].col));
         if (vrow < 0)         {
             return (-1);
         }

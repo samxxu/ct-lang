@@ -239,6 +239,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -857,7 +858,7 @@ int ct_lir_LowerSession_lw_copy_scopes(struct lir_LowerSession *self) {
                 return (-1);
             }
             c = (&ct_tir_ct_TmodLinks_tmod_body(_self->cursor.m)->cleanups[(cid - 1)]);
-            if (ct_lir_ct_LmodBody_lmod_scope_add_cleanup(_self->cursor.l, ls, c->kind, c->body, c->on_error, c->span.file, ct_source_pos_new(c->span.line, c->span.col)) <= 0)             {
+            if (ct_lir_ct_LmodBody_lmod_scope_add_cleanup(_self->cursor.l, ls, c->kind, c->body, c->on_error, c->span.file, ct_source_ct_PosNs_new(c->span.line, c->span.col)) <= 0)             {
                 return (-1);
             }
         }
@@ -1006,7 +1007,7 @@ int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *self, int decl) {
         _self->cursor.root = root;
         _self->cursor.l->funcs[(f - 1)].root = root;
         for (i = 0; i < ct_lir_LowerSession_lw_param_count(_self); i++)         {
-            int rsid = ct_lir_ct_LmodBody_lmod_new_stmt(_self->cursor.l, LS_RETAINPARAM, _self->cursor.l->blocks[(root - 1)].span.file, ct_source_pos_new(_self->cursor.l->blocks[(root - 1)].span.line, _self->cursor.l->blocks[(root - 1)].span.col));
+            int rsid = ct_lir_ct_LmodBody_lmod_new_stmt(_self->cursor.l, LS_RETAINPARAM, _self->cursor.l->blocks[(root - 1)].span.file, ct_source_ct_PosNs_new(_self->cursor.l->blocks[(root - 1)].span.line, _self->cursor.l->blocks[(root - 1)].span.col));
             if (rsid <= 0)             {
                 _self->flags.hard = 1;
                 return 0;

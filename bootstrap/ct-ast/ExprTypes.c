@@ -111,6 +111,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -638,7 +639,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprTypes_grammar_ExprTypes_lit
         hb = ct_grammar_Expr_str_handle_value_text(_self->e, e);
         if (hb)         {
             msg = ct_source_ct_scratch_fmt("cannot convert '%s' to '%s': use cstr() at the C boundary", hb, type);
-            return ct_diag_ct_sem_error(ct_source_pos_new((*ct_ast_Arena_node(_self->e->wire.arena, e)).line, (*ct_ast_Arena_node(_self->e->wire.arena, e)).num), msg, ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, e)).line, (*ct_ast_Arena_node(_self->e->wire.arena, e)).num), msg, ct_grammar_ct_PsUtilNs_path());
         }
     }
     if (((e < 0) || ((*ct_ast_Arena_node(_self->e->wire.arena, e)).kind != N_STR)))     {
@@ -674,7 +675,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprTypes_grammar_ExprTypes_lit
         return 0;
     }
     if (((strcmp(base, "U16String") == 0) || (strcmp(base, "U16Str") == 0)))     {
-        ct_diag_ct_sem_error(ct_source_pos_new((*ct_ast_Arena_node(_self->e->wire.arena, e)).line, 1), "a UTF-16 string literal is not implicit; use U16String.from_utf8()", ct_grammar_ct_PsUtilNs_path());
+        ct_diag_ct_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, e)).line, 1), "a UTF-16 string literal is not implicit; use U16String.from_utf8()", ct_grammar_ct_PsUtilNs_path());
         return (-1);
     }
     return 0;
@@ -1096,7 +1097,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_callptr_args(st
                     pline = srcpos.line;
                     pcol = srcpos.col;
                 }
-                ct_grammar_chk_pos_set((&self->e->slices.static_type->pos), ct_source_pos_new(pline, pcol), (k + 1));
+                ct_grammar_chk_pos_set((&self->e->slices.static_type->pos), ct_source_ct_PosNs_new(pline, pcol), (k + 1));
                 if (ct_ck_assignable(self, pt, out, z, 6) != 0)                 {
                     return (-1);
                 }
@@ -1305,7 +1306,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_brace_init(stru
                 acol++;
             }
         }
-        ct_grammar_chk_pos_set((&self->e->slices.static_type->pos), ct_source_pos_new(aline, acol), 0);
+        ct_grammar_chk_pos_set((&self->e->slices.static_type->pos), ct_source_ct_PosNs_new(aline, acol), 0);
         {
             struct symbols_AdtTable * w11_adt_162 = ct_symbols_sym_adt(self->e->wire.sym);
             const char * fp = w11_adt_162->__symbols_structops_vptr->struct_field_at(w11_adt_162, si, fi)->type;
@@ -1634,40 +1635,40 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_ck_type_t
                 int col = (int)((*ct_ast_Arena_node(self->e->wire.arena, n)).num);
                 opty = self->e->slices.static_type->__grammar_exprstatictypectypeops_vptr->static_ctype_text(self->e->slices.static_type, (*ct_ast_Arena_node(self->e->wire.arena, n)).a, (&ad), 0);
                 if (((!opty) || (ad != 0)))                 {
-                    ct_diag_ct_sem_error(ct_source_pos_new(line, col), "'?' needs a Result operand", ct_grammar_ct_PsUtilNs_path());
+                    ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, col), "'?' needs a Result operand", ct_grammar_ct_PsUtilNs_path());
                     return (const char *)(0);
                 }
                 otag = self->e->slices.types->__grammar_exprtry_vptr->result_tag_text(self->e->slices.types, opty);
                 if ((!otag))                 {
-                    ct_diag_ct_sem_error(ct_source_pos_new(line, col), "'?' needs a Result operand", ct_grammar_ct_PsUtilNs_path());
+                    ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, col), "'?' needs a Result operand", ct_grammar_ct_PsUtilNs_path());
                     return (const char *)(0);
                 }
                 struct symbols_AdtTable * _ct_tmp52 = ct_symbols_sym_adt(self->e->wire.sym);
                 oi = _ct_tmp52->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp52->regs->inst, otag);
                 oval = self->e->slices.types->__grammar_exprtry_vptr->result_cols_text(self->e->slices.types, oi, (&oerr));
                 if ((!oval))                 {
-                    ct_diag_ct_sem_error(ct_source_pos_new(line, col), "'?' needs a Result operand", ct_grammar_ct_PsUtilNs_path());
+                    ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, col), "'?' needs a Result operand", ct_grammar_ct_PsUtilNs_path());
                     return (const char *)(0);
                 }
                 if ((!ct_symbols_sym_ctx(self->e->wire.sym)->ret_type[0]))                 {
-                    ct_diag_ct_sem_error(ct_source_pos_new(line, col), "'?' is not allowed here", ct_grammar_ct_PsUtilNs_path());
+                    ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, col), "'?' is not allowed here", ct_grammar_ct_PsUtilNs_path());
                     return (const char *)(0);
                 }
                 if (strcmp(ct_symbols_sym_ctx(self->e->wire.sym)->ret_type, "void") != 0)                 {
                     rtag = self->e->slices.types->__grammar_exprtry_vptr->result_tag_text(self->e->slices.types, ct_symbols_sym_ctx(self->e->wire.sym)->ret_type);
                     if ((!rtag))                     {
-                        ct_diag_ct_sem_error(ct_source_pos_new(line, col), "postfix '?' needs a function returning Result", ct_grammar_ct_PsUtilNs_path());
+                        ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, col), "postfix '?' needs a function returning Result", ct_grammar_ct_PsUtilNs_path());
                         return (const char *)(0);
                     }
                     struct symbols_AdtTable * _ct_tmp53 = ct_symbols_sym_adt(self->e->wire.sym);
                     oi = _ct_tmp53->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp53->regs->inst, rtag);
                     rval = self->e->slices.types->__grammar_exprtry_vptr->result_cols_text(self->e->slices.types, oi, (&rerr));
                     if ((!rval))                     {
-                        ct_diag_ct_sem_error(ct_source_pos_new(line, col), "postfix '?' needs a function returning Result", ct_grammar_ct_PsUtilNs_path());
+                        ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, col), "postfix '?' needs a function returning Result", ct_grammar_ct_PsUtilNs_path());
                         return (const char *)(0);
                     }
                     if (strcmp(oerr, rerr) != 0)                     {
-                        ct_diag_ct_sem_error(ct_source_pos_new(line, col), ct_source_ct_scratch_fmt("'?': expected error type '%s', got '%s'", rerr, oerr), ct_grammar_ct_PsUtilNs_path());
+                        ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, col), ct_source_ct_scratch_fmt("'?': expected error type '%s', got '%s'", rerr, oerr), ct_grammar_ct_PsUtilNs_path());
                         return (const char *)(0);
                     }
                 }
@@ -1781,9 +1782,9 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_assignable(stru
         }
     }
     if (((diag == 7) || (diag == 8)))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_grammar_chk_pos_line((&self->e->slices.static_type->pos)), ct_grammar_chk_pos_col((&self->e->slices.static_type->pos))), msg, ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_grammar_chk_pos_line((&self->e->slices.static_type->pos)), ct_grammar_chk_pos_col((&self->e->slices.static_type->pos))), msg, ct_grammar_ct_PsUtilNs_path());
     }
-    return ct_diag_ct_type_class_warn(ct_source_pos_new(ct_grammar_chk_pos_line((&self->e->slices.static_type->pos)), ct_grammar_chk_pos_col((&self->e->slices.static_type->pos))), "", msg, ct_grammar_ct_PsUtilNs_path());
+    return ct_diag_ct_type_class_warn(ct_source_ct_PosNs_new(ct_grammar_chk_pos_line((&self->e->slices.static_type->pos)), ct_grammar_chk_pos_col((&self->e->slices.static_type->pos))), "", msg, ct_grammar_ct_PsUtilNs_path());
 }
 /* selfhost/ct-ast/grammar/ExprTypes.h.ct:834 */
 static __attribute__((unused)) __attribute__((unused)) int ct_ck_mcall_args(struct grammar_ct_ExprTypes * self, const char * ibase, const char * fname, int args) {
@@ -1884,7 +1885,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_mcall_args(stru
                     continue;
                 }
                 if ((!ct_symbols_ct_is_container_type(ibase)))                 {
-                    return ct_diag_ct_sem_error(ct_source_pos_new(ct_grammar_chk_pos_line((&self->e->slices.static_type->pos)), ct_grammar_chk_pos_col((&self->e->slices.static_type->pos))), "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly", ct_grammar_ct_PsUtilNs_path());
+                    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_grammar_chk_pos_line((&self->e->slices.static_type->pos)), ct_grammar_chk_pos_col((&self->e->slices.static_type->pos))), "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly", ct_grammar_ct_PsUtilNs_path());
                 }
             }
         }
@@ -1915,7 +1916,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_mcall_args(stru
                     pline = ct_grammar_expr_call_site(self->e->slices.call_check)->arg_line[(ct_grammar_expr_call_site(self->e->slices.call_check)->arg_base + k)];
                     pcol = ct_grammar_expr_call_site(self->e->slices.call_check)->arg_col[(ct_grammar_expr_call_site(self->e->slices.call_check)->arg_base + k)];
                 }
-                ct_grammar_chk_pos_set((&self->e->slices.static_type->pos), ct_source_pos_new(pline, pcol), (k + 1));
+                ct_grammar_chk_pos_set((&self->e->slices.static_type->pos), ct_source_ct_PosNs_new(pline, pcol), (k + 1));
                 if (ct_ck_assignable(self, fty, out, is_zero, 6) != 0)                 {
                     return (-1);
                 }

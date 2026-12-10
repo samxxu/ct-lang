@@ -549,7 +549,7 @@ impl MapBuildParseOps for MapBuild {
         col = self->stream.tokstart() - self->stream.lstart() + 1;
         self->sup->ps_lex_next();                       /* consume `map` */
         if (self->stream.peek() == T_ID && self->stream.tok_is("binding"))
-            return self->parse_binding(source::pos_new(line, col), unit);
+            return self->parse_binding(source::ct_PosNs::new(line, col), unit);
         if (!(self->stream.peek() == T_ID && self->stream.tok_is("trait")))
             return self->sup->ps_fail( "expected 'trait' or 'binding'");
         self->sup->ps_lex_next();
@@ -580,7 +580,7 @@ impl MapBuildParseOps for MapBuild {
             return self->sup->ps_fail( "expected 'for'");
         self->sup->ps_lex_next();
         if (self->host(ti, &is_static, &ns_host, &inst, &icn,
-                      &hostpath, &hostcn, &host_type, source::pos_new(line, col),
+                      &hostpath, &hostcn, &host_type, source::ct_PosNs::new(line, col),
                       &type_host) != 0) return -1;
         /* Wrappers and the vtable share one prefix. A namespace host whose trait
            already carries that namespace in its C name (`hal::Writer` on `hal`)
@@ -604,7 +604,7 @@ impl MapBuildParseOps for MapBuild {
            type-host ambiguity check at the call site covers its duplicates.) */
         for (k2 = 0; !is_static && k2 < *self->nmaps; k2++)
             if (strcmp((*self->maps)[k2].prefix, prefix) == 0) {
-                diag::ct_sem_error(source::pos_new(line, col),
+                diag::ct_sem_error(source::ct_PosNs::new(line, col),
                     source::ct_scratch_fmt(
                          "duplicate map of trait '%s' for instance '%s' (first at %s:%d)",
                          tname, inst, (*self->maps)[k2].path, (*self->maps)[k2].line),
@@ -1120,7 +1120,7 @@ if (self->stream.peek() == T_ID && self->stream.tok_is("instance")) {
     inst = hostpath;
     icn = hostcn;
     if (is_static && strcmp(symbols::sym_adt(self->sym)->traits[ti].ns, icn) != 0)
-        return diag::ct_sem_error(source::pos_new(line, col),
+        return diag::ct_sem_error(source::ct_PosNs::new(line, col),
             "a static trait for a namespace host must be declared in that namespace",
             ct_PsUtilNs::path());
 } else if (self->stream.peek() == T_ID && self->stream.tok_is("type")) {

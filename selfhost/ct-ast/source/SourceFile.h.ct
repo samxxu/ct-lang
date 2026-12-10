@@ -48,7 +48,7 @@ pub void source_file_pos(struct SourceFile *f, int offset, struct Pos *out)
 {
     if (!out) return;
     if (!f) {
-        *out = source::pos_new(1, 1);
+        *out = source::ct_PosNs::new(1, 1);
         return;
     }
     source::line_index_pos(&f->lines, offset, out);
@@ -68,8 +68,8 @@ pub void source_file_span(struct SourceFile *f, int start, int end, struct Span 
 {
     if (!out) return;
     if (!f) {
-        *out = source::span_new(source::pos_new(1, 1),
-                                       source::pos_new(1, 1));
+        *out = source::span_new(source::ct_PosNs::new(1, 1),
+                                       source::ct_PosNs::new(1, 1));
         return;
     }
     source_file_pos(f, start, &out->start);

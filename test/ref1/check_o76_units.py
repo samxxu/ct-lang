@@ -269,7 +269,7 @@ def main():
         if "ct-free:" in src and unit not in ALLOWED_FREE:
             errors.append("%s: a ct-free tag is still present" % rel)
         want = UNITS[unit]
-        owners = {m for (m, _o, _s) in want.values() if m is not None}
+        owners = {o for (_m, o, _s) in want.values() if o is not None}
         pre = PREEXISTING.get(unit, set())
         if (rel + "\t") in baseline:
             errors.append("%s: ct-free-baseline still pins the unit" % rel)

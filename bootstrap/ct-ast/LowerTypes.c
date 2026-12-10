@@ -51,6 +51,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -1181,7 +1182,7 @@ int ct_lir_LowerSession_lw_actual_ref(struct lir_LowerSession *self, struct tir_
         kk->text = nn;
         return kid;
     }
-    aref = ct_lir_ct_LmodBody_lmod_new_expr(_self->cursor.l, LE_REF, t->span.file, ct_source_pos_new(t->span.line, t->span.col));
+    aref = ct_lir_ct_LmodBody_lmod_new_expr(_self->cursor.l, LE_REF, t->span.file, ct_source_ct_PosNs_new(t->span.line, t->span.col));
     if (aref <= 0)     {
         _self->flags.hard = 1;
         return 0;

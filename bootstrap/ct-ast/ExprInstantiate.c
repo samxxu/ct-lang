@@ -117,6 +117,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -1219,7 +1220,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     if (ct_symbols_sym_adt(_self->e->wire.sym)->regs->inst.__symbols_instops_vptr->ct_inst_find(&ct_symbols_sym_adt(_self->e->wire.sym)->regs->inst, enc) >= 0)     {
         return 0;
     }
-    return _self->e->slices.instantiate->__grammar_exprinstantiatecallops_vptr->inst_make(_self->e->slices.instantiate, name, nargs, cargs, cargs, (&enc), depth, ct_source_pos_new(0, 0));
+    return _self->e->slices.instantiate->__grammar_exprinstantiatecallops_vptr->inst_make(_self->e->slices.instantiate, name, nargs, cargs, cargs, (&enc), depth, ct_source_ct_PosNs_new(0, 0));
 }
 
 /* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:691 */

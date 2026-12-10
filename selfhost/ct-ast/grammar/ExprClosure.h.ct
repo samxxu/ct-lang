@@ -121,8 +121,8 @@ namespace grammar;
 impl Expr {
 pub int closure_capture_error( int line, const char *msg){
     (void)self;
-    diag::ct_sem_error(source::pos_new(line, 1), msg, ct_PsUtilNs::path());
-    diag::ct_sem_note(source::pos_new(line, 1), CT_EXPR_CLOSURE_HINT, ct_PsUtilNs::path());
+    diag::ct_sem_error(source::ct_PosNs::new(line, 1), msg, ct_PsUtilNs::path());
+    diag::ct_sem_note(source::ct_PosNs::new(line, 1), CT_EXPR_CLOSURE_HINT, ct_PsUtilNs::path());
     return -1;
 }
 

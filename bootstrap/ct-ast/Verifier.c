@@ -78,6 +78,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -579,21 +580,21 @@ int ct_tir_Verifier_check_types(struct tir_Verifier *self, struct tir_TModule * 
     int i;
     for (i = mark->nexprs; i < ct_tir_ct_TmodLinks_tmod_pools(m)->nexprs; i++)     {
         if (ct_tir_ct_TmodLinks_tmod_pools(m)->exprs[i].type <= 0)         {
-            ct_tir_Verifier_fail(_self, m, ct_tir_ct_TmodLinks_tmod_pools(m)->exprs[i].span.file, ct_source_pos_new(ct_tir_ct_TmodLinks_tmod_pools(m)->exprs[i].span.line, ct_tir_ct_TmodLinks_tmod_pools(m)->exprs[i].span.col), "E-IR-101", "TIR expression has no type id");
+            ct_tir_Verifier_fail(_self, m, ct_tir_ct_TmodLinks_tmod_pools(m)->exprs[i].span.file, ct_source_ct_PosNs_new(ct_tir_ct_TmodLinks_tmod_pools(m)->exprs[i].span.line, ct_tir_ct_TmodLinks_tmod_pools(m)->exprs[i].span.col), "E-IR-101", "TIR expression has no type id");
             continue;
         }
         if (ct_tir_ct_TmodLinks_tmod_pools(m)->exprs[i].type > ct_tir_ct_TmodLinks_tmod_pools(m)->ntypes)         {
-            ct_tir_Verifier_fail(_self, m, ct_tir_ct_TmodLinks_tmod_pools(m)->exprs[i].span.file, ct_source_pos_new(ct_tir_ct_TmodLinks_tmod_pools(m)->exprs[i].span.line, ct_tir_ct_TmodLinks_tmod_pools(m)->exprs[i].span.col), "E-IR-101", "TIR expression names an unknown type id");
+            ct_tir_Verifier_fail(_self, m, ct_tir_ct_TmodLinks_tmod_pools(m)->exprs[i].span.file, ct_source_ct_PosNs_new(ct_tir_ct_TmodLinks_tmod_pools(m)->exprs[i].span.line, ct_tir_ct_TmodLinks_tmod_pools(m)->exprs[i].span.col), "E-IR-101", "TIR expression names an unknown type id");
         }
     }
     for (i = mark->ndecls; i < ct_tir_ct_TmodLinks_tmod_pools(m)->ndecls; i++)     {
         if (((ct_tir_ct_TmodLinks_tmod_pools(m)->decls[i].type <= 0) && (ct_tir_ct_TmodLinks_tmod_pools(m)->decls[i].kind != TD_TRAIT)))         {
-            ct_tir_Verifier_fail(_self, m, ct_tir_ct_TmodLinks_tmod_pools(m)->decls[i].span.file, ct_source_pos_new(ct_tir_ct_TmodLinks_tmod_pools(m)->decls[i].span.line, ct_tir_ct_TmodLinks_tmod_pools(m)->decls[i].span.col), "E-IR-101", "TIR declaration has no type id");
+            ct_tir_Verifier_fail(_self, m, ct_tir_ct_TmodLinks_tmod_pools(m)->decls[i].span.file, ct_source_ct_PosNs_new(ct_tir_ct_TmodLinks_tmod_pools(m)->decls[i].span.line, ct_tir_ct_TmodLinks_tmod_pools(m)->decls[i].span.col), "E-IR-101", "TIR declaration has no type id");
         }
     }
     for (i = mark->ntypes; i < ct_tir_ct_TmodLinks_tmod_pools(m)->ntypes; i++)     {
         if (((ct_tir_ct_TmodLinks_tmod_pools(m)->types[i].free_param && ct_tir_ct_TmodLinks_tmod_pools(m)->types[i].used_concrete) && (ct_tir_ct_TmodLinks_tmod_pools(m)->types[i].inst == 0)))         {
-            ct_tir_Verifier_fail(_self, m, 0, ct_source_pos_new(0, 0), "E-IR-101", ct_source_ct_internf("type '%s' keeps a free type parameter outside a template", ct_tir_ct_TmodLinks_tmod_pools(m)->types[i].cspell));
+            ct_tir_Verifier_fail(_self, m, 0, ct_source_ct_PosNs_new(0, 0), "E-IR-101", ct_source_ct_internf("type '%s' keeps a free type parameter outside a template", ct_tir_ct_TmodLinks_tmod_pools(m)->types[i].cspell));
         }
     }
     return 0;
@@ -620,7 +621,7 @@ int ct_tir_Verifier_check_value_class(struct tir_Verifier *self, struct tir_TMod
         if (ct_tir_ct_TmodLinks_tmod_pools(m)->exprs[(kid - 1)].vclass == VC_PLACE)         {
             continue;
         }
-        ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_pos_new(e->span.line, e->span.col), "E-IR-102", ((e->kind == TK_ASSIGN) ? "assignment target is not a place" : "value-class requirement violated (place expected)"));
+        ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_ct_PosNs_new(e->span.line, e->span.col), "E-IR-102", ((e->kind == TK_ASSIGN) ? "assignment target is not a place" : "value-class requirement violated (place expected)"));
     }
     return 0;
 }
@@ -636,18 +637,18 @@ int ct_tir_Verifier_check_targets(struct tir_Verifier *self, struct tir_TModule 
             continue;
         }
         if (e->target_kind == RT_NONE)         {
-            ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_pos_new(e->span.line, e->span.col), "E-IR-103", "call has no resolved target");
+            ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_ct_PosNs_new(e->span.line, e->span.col), "E-IR-103", "call has no resolved target");
             continue;
         }
         if (e->target_kind == RT_VIRTUAL)         {
             int slot;
             slot = e->target_b;
             if (ct_tir_Verifier_decl_kind(_self, m, e->target_a) != TD_TRAIT)             {
-                ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_pos_new(e->span.line, e->span.col), "E-IR-103", "virtual target is not a trait");
+                ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_ct_PosNs_new(e->span.line, e->span.col), "E-IR-103", "virtual target is not a trait");
             }
             else             {
                 if (((slot < 0) || (slot >= ct_tir_ct_TmodInsts_tmod_member_count(m, e->target_a))))                 {
-                    ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_pos_new(e->span.line, e->span.col), "E-IR-103", "virtual slot does not belong to the receiver trait");
+                    ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_ct_PosNs_new(e->span.line, e->span.col), "E-IR-103", "virtual slot does not belong to the receiver trait");
                 }
             }
         }
@@ -656,19 +657,19 @@ int ct_tir_Verifier_check_targets(struct tir_Verifier *self, struct tir_TModule 
                 int k;
                 k = ct_tir_Verifier_decl_kind(_self, m, e->target_a);
                 if (((k != TD_FUNC) && (k != TD_STRUCT)))                 {
-                    ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_pos_new(e->span.line, e->span.col), "E-IR-103", "direct target is not a declaration");
+                    ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_ct_PosNs_new(e->span.line, e->span.col), "E-IR-103", "direct target is not a declaration");
                 }
             }
             else             {
                 if (e->target_kind == RT_RECIPE)                 {
                     if (((!e->target_key) || (!e->target_key[0])))                     {
-                        ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_pos_new(e->span.line, e->span.col), "E-IR-103", "recipe target has no key");
+                        ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_ct_PosNs_new(e->span.line, e->span.col), "E-IR-103", "recipe target has no key");
                     }
                 }
                 else                 {
                     if (e->target_kind == RT_INDIRECT)                     {
                         if (e->target_a <= 0)                         {
-                            ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_pos_new(e->span.line, e->span.col), "E-IR-103", "indirect target has no callee type");
+                            ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_ct_PosNs_new(e->span.line, e->span.col), "E-IR-103", "indirect target has no callee type");
                         }
                     }
                 }
@@ -687,22 +688,22 @@ int ct_tir_Verifier_check_instances(struct tir_Verifier *self, struct tir_TModul
         int kind;
         kind = ct_tir_Verifier_decl_kind(_self, m, ct_tir_ct_TmodLinks_tmod_body(m)->insts[i].tmpl);
         if (((kind != TD_FUNC) && (kind != TD_STRUCT)))         {
-            ct_tir_Verifier_fail(_self, m, (((ct_tir_ct_TmodLinks_tmod_body(m)->insts[i].unit > 0) && (ct_tir_ct_TmodLinks_tmod_body(m)->insts[i].unit <= ct_tir_ct_TmodLinks_tmod_pools(m)->nunits)) ? 0 : 0), ct_source_pos_new(0, 0), "E-IR-104", "instance has no open template");
+            ct_tir_Verifier_fail(_self, m, (((ct_tir_ct_TmodLinks_tmod_body(m)->insts[i].unit > 0) && (ct_tir_ct_TmodLinks_tmod_body(m)->insts[i].unit <= ct_tir_ct_TmodLinks_tmod_pools(m)->nunits)) ? 0 : 0), ct_source_ct_PosNs_new(0, 0), "E-IR-104", "instance has no open template");
             continue;
         }
         if (((kind == TD_FUNC) && (ct_tir_ct_TmodLinks_tmod_body(m)->insts[i].nargs <= 0)))         {
-            ct_tir_Verifier_fail(_self, m, 0, ct_source_pos_new(0, 0), "E-IR-104", "instance has no concrete argument");
+            ct_tir_Verifier_fail(_self, m, 0, ct_source_ct_PosNs_new(0, 0), "E-IR-104", "instance has no concrete argument");
         }
     }
     if (ct_tir_ct_TmodLinks_tmod_graph(m)->nnodes > 0)     {
         struct tir_TGraph * g = ct_tir_ct_TmodLinks_tmod_graph(m);
         rc = ct_tir_TGraph_has_cycle(g, TE_INSTANTIATE);
         if (rc < 0)         {
-            ct_tir_Verifier_fail(_self, m, 0, ct_source_pos_new(0, 0), "E-IR-104", "cannot allocate the instance-cycle mark");
+            ct_tir_Verifier_fail(_self, m, 0, ct_source_ct_PosNs_new(0, 0), "E-IR-104", "cannot allocate the instance-cycle mark");
             return 0;
         }
         if (rc != 0)         {
-            ct_tir_Verifier_fail(_self, m, 0, ct_source_pos_new(0, 0), "E-IR-104", "instance closure contains a cycle");
+            ct_tir_Verifier_fail(_self, m, 0, ct_source_ct_PosNs_new(0, 0), "E-IR-104", "instance closure contains a cycle");
         }
     }
     return 0;

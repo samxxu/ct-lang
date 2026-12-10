@@ -107,6 +107,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -632,7 +633,7 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_missing_return_check(vo
     if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, body))     {
         return 0;
     }
-    return ct_diag_ct_sem_error(ct_source_pos_new(line, 0), "non-void function may not return a value", ct_grammar_ct_PsUtilNs_path());
+    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, 0), "non-void function may not return a value", ct_grammar_ct_PsUtilNs_path());
 }
 
 /* selfhost/ct-ast/grammar/StmtControl.h.ct:175 */

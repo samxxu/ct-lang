@@ -19,6 +19,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -483,7 +484,7 @@ struct source_Span ct_source_span_new(struct source_Pos start, struct source_Pos
 }
 /* selfhost/ct-ast/source/Span.h.ct:27 */
 int ct_source_span_eq(struct source_Span a, struct source_Span b) {
-    return (ct_source_pos_eq(a.start, b.start) && ct_source_pos_eq(a.end, b.end));
+    return (ct_source_ct_PosNs_eq(a.start, b.start) && ct_source_ct_PosNs_eq(a.end, b.end));
 }
 /* selfhost/ct-ast/source/Span.h.ct:35 */
 int ct_source_span_cols(struct source_Span s) {

@@ -18,6 +18,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -469,17 +470,18 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-struct source_Pos ct_source_pos_new(int, int);
-int ct_source_pos_eq(struct source_Pos, struct source_Pos);
-
-/* selfhost/ct-ast/source/Pos.h.ct:24 */
-struct source_Pos ct_source_pos_new(int ln, int cl) {
+struct source_Pos ct_source_ct_PosNs_new(int ln, int cl);
+int ct_source_ct_PosNs_eq(struct source_Pos a, struct source_Pos b);
+/* selfhost/ct-ast/source/Pos.h.ct:31 */
+struct source_Pos ct_source_ct_PosNs_new(int ln, int cl) {
     struct source_Pos p;
     p.line = ln;
     p.col = cl;
     return p;
 }
-/* selfhost/ct-ast/source/Pos.h.ct:32 */
-int ct_source_pos_eq(struct source_Pos a, struct source_Pos b) {
+
+/* selfhost/ct-ast/source/Pos.h.ct:39 */
+int ct_source_ct_PosNs_eq(struct source_Pos a, struct source_Pos b) {
     return ((a.line == b.line) && (a.col == b.col));
 }
+

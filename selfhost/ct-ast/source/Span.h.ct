@@ -26,8 +26,8 @@ pub struct Span span_new(struct Pos start, struct Pos end)
 
 pub int span_eq(struct Span a, struct Span b)
 {
-    return source::pos_eq(a.start, b.start)
-        && source::pos_eq(a.end, b.end);
+    return source::ct_PosNs::eq(a.start, b.start)
+        && source::ct_PosNs::eq(a.end, b.end);
 }
 
 /* The columns covered by a same-line span; 0 when the span crosses a line

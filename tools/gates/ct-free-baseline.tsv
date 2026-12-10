@@ -62,7 +62,6 @@ selfhost/ct-ast/semantics/TypeCheck.h.ct	5
 selfhost/ct-ast/semantics/TypeInitRewrite.h.ct	6
 selfhost/ct-ast/source/Intern.h.ct	6
 selfhost/ct-ast/source/LineIndex.h.ct	6
-selfhost/ct-ast/source/Pos.h.ct	2
 selfhost/ct-ast/source/Sh.h.ct	20
 selfhost/ct-ast/source/SourceFile.h.ct	6
 selfhost/ct-ast/source/Span.h.ct	3

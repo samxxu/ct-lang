@@ -109,6 +109,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -734,7 +735,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body(void *s
                                 int ci;
                                 for (ci = 0; ci < ncase; ci++)                                 {
                                     if (((lo <= case_hi[ci]) && (hi >= case_lo[ci])))                                     {
-                                        return ct_diag_ct_sem_error(ct_source_pos_new(lab_line, lab_col), "duplicate case value", ct_grammar_ct_PsUtilNs_path());
+                                        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(lab_line, lab_col), "duplicate case value", ct_grammar_ct_PsUtilNs_path());
                                     }
                                 }
                                 if (ncase < 64)                                 {
@@ -1005,10 +1006,10 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_goto(void *self) {
     const char * name;
     (void)(_self->e);
     if (_self->e->slices.defer->in_errdefer)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "an errdefer block cannot transfer control", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "an errdefer block cannot transfer control", ct_grammar_ct_PsUtilNs_path());
     }
     if (_self->e->slices.defer->in_defer)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "a defer block cannot transfer control", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "a defer block cannot transfer control", ct_grammar_ct_PsUtilNs_path());
     }
     s = ct_grammar_ParseSupport_ps_new_node(_self->e->wire.sup, N_GOTO);
     if (s < 0)     {

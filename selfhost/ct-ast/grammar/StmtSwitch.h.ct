@@ -281,7 +281,7 @@ impl StmtSwitch for ct_StmtSwitch {
                             for (ci = 0; ci < ncase; ci++)
                                 if (lo <= case_hi[ci] && hi >= case_lo[ci])
                                     return diag::ct_sem_error(
-                                        source::pos_new(lab_line, lab_col),
+                                        source::ct_PosNs::new(lab_line, lab_col),
                                         "duplicate case value", ct_PsUtilNs::path());
                             if (ncase < 64) {
                                 case_lo[ncase] = lo;
@@ -495,10 +495,10 @@ impl StmtSwitch for ct_StmtSwitch {
         (void)self->e;
 
         if (self->e->slices.defer->in_errdefer)
-            return diag::ct_sem_error(source::pos_new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
+            return diag::ct_sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                 "an errdefer block cannot transfer control", ct_PsUtilNs::path());
         if (self->e->slices.defer->in_defer)
-            return diag::ct_sem_error(source::pos_new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
+            return diag::ct_sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                 "a defer block cannot transfer control", ct_PsUtilNs::path());
         s = self->e->wire.sup->ps_new_node( N_GOTO);
         if (s < 0) return -1;

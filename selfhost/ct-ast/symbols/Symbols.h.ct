@@ -4763,7 +4763,7 @@ impl AdtOps for AdtReg {
         for (v = 0; v < a[tmpl].nvariants; v++) {
             vrow = self->ct_adt_add_variant(arow, a[tmpl].variants[v].name,
                                             a[tmpl].variants[v].cname,
-                                            source::pos_new(a[tmpl].variants[v].line,
+                                            source::ct_PosNs::new(a[tmpl].variants[v].line,
                                                             a[tmpl].variants[v].col));
             if (vrow < 0) return -1;
             a = self->rows;

@@ -15,7 +15,7 @@ int main(void)
     args[0] = "int";
     cargs[0] = "int";
     if (symbols::sym_adt(a)->regs == symbols::sym_adt(b)->regs) return 1;
-    if (symbols::sym_adt(a)->regs->inst.ct_inst_add("Vec_int", "Vec", 1, args, cargs, 0, 0, source::pos_new(1, 1)) < 0) return 1;
+    if (symbols::sym_adt(a)->regs->inst.ct_inst_add("Vec_int", "Vec", 1, args, cargs, 0, 0, source::ct_PosNs::new(1, 1)) < 0) return 1;
     symbols::sym_adt(a)->regs->inst.ct_insts(&na);
     symbols::sym_adt(b)->regs->inst.ct_insts(&nb);
     if (na != 1 || nb != 0) return 1;

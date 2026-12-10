@@ -27,7 +27,7 @@ static int one(void)
         printf("w4_diag: the two sessions alias\n");
         return 1;
     }
-    p = source::pos_new(1, 1);
+    p = source::ct_PosNs::new(1, 1);
     /* two errors in A, one in B; the fixture's stderr is not compared */
     a->sem_error(p, "first", "a.ct");
     a->sem_error(p, "second", "a.ct");

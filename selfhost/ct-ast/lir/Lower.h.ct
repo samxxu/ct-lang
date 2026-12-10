@@ -522,7 +522,7 @@ impl LowerSession {
             if (cid <= 0 || cid > tir::ct_TmodLinks::tmod_body(self->cursor.m)->ncleanups) return -1;
             c = &tir::ct_TmodLinks::tmod_body(self->cursor.m)->cleanups[cid - 1];
             if (ct_LmodBody::lmod_scope_add_cleanup(self->cursor.l, ls, c->kind, c->body, c->on_error,
-                                       c->span.file, source::pos_new(c->span.line, c->span.col)) <= 0)
+                                       c->span.file, source::ct_PosNs::new(c->span.line, c->span.col)) <= 0)
                 return -1;
         }
     }
@@ -677,7 +677,7 @@ impl LowerSession {
         for (i = 0; i < self->lw_param_count(); i++) {
             int rsid = ct_LmodBody::lmod_new_stmt(self->cursor.l, LS_RETAINPARAM,
                                      self->cursor.l->blocks[root - 1].span.file,
-                                     source::pos_new(self->cursor.l->blocks[root - 1].span.line, self->cursor.l->blocks[root - 1].span.col));
+                                     source::ct_PosNs::new(self->cursor.l->blocks[root - 1].span.line, self->cursor.l->blocks[root - 1].span.col));
             if (rsid <= 0) { self->flags.hard = 1; return 0; }
             if (self->lw_sb_add2( self->lw_param_at( i)->name, root,
                            self->lw_param_at( i)->kind,

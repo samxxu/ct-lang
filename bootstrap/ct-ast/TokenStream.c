@@ -21,6 +21,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -683,7 +684,7 @@ void ct_lex_TokenStream_span(struct lex_TokenStream *self, struct source_Span * 
             }
         }
     }
-    (*out) = ct_source_span_new(ct_source_pos_new(line, col), ct_source_pos_new(line, (col + len)));
+    (*out) = ct_source_span_new(ct_source_ct_PosNs_new(line, col), ct_source_ct_PosNs_new(line, (col + len)));
 }
 
 /* selfhost/ct-ast/lex/TokenStream.h.ct:239 */

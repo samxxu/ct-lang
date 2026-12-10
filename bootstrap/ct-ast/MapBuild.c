@@ -39,6 +39,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -1031,7 +1032,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
     col = ((ct_lex_TokenStream_tokstart(&_self->stream) - ct_lex_TokenStream_lstart(&_self->stream)) + 1);
     ct_grammar_ParseSupport_ps_lex_next(_self->sup);
     if (((ct_lex_TokenStream_peek(&_self->stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->stream, "binding")))     {
-        return _self->__grammar_mapbuildparseops_vptr->parse_binding(_self, ct_source_pos_new(line, col), unit);
+        return _self->__grammar_mapbuildparseops_vptr->parse_binding(_self, ct_source_ct_PosNs_new(line, col), unit);
     }
     if ((!((ct_lex_TokenStream_peek(&_self->stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->stream, "trait"))))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "expected 'trait' or 'binding'");
@@ -1072,7 +1073,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "expected 'for'");
     }
     ct_grammar_ParseSupport_ps_lex_next(_self->sup);
-    if (_self->__grammar_mapbuildparseops_vptr->host(_self, ti, (&is_static), (&ns_host), (&inst), (&icn), (&hostpath), (&hostcn), (&host_type), ct_source_pos_new(line, col), (&type_host)) != 0)     {
+    if (_self->__grammar_mapbuildparseops_vptr->host(_self, ti, (&is_static), (&ns_host), (&inst), (&icn), (&hostpath), (&hostcn), (&host_type), ct_source_ct_PosNs_new(line, col), (&type_host)) != 0)     {
         return (-1);
     }
     if (is_static)     {
@@ -1098,7 +1099,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
     }
     for (k2 = 0; ((!is_static) && (k2 < (*_self->nmaps))); k2++)     {
         if (strcmp((*_self->maps)[k2].prefix, prefix) == 0)         {
-            ct_diag_ct_sem_error(ct_source_pos_new(line, col), ct_source_ct_scratch_fmt("duplicate map of trait '%s' for instance '%s' (first at %s:%d)", tname, inst, (*_self->maps)[k2].path, (*_self->maps)[k2].line), ct_grammar_ct_PsUtilNs_path());
+            ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, col), ct_source_ct_scratch_fmt("duplicate map of trait '%s' for instance '%s' (first at %s:%d)", tname, inst, (*_self->maps)[k2].path, (*_self->maps)[k2].line), ct_grammar_ct_PsUtilNs_path());
             if (ct_grammar_ParseSupport_ps_skip_body(_self->sup) != 0)             {
                 return (-1);
             }
@@ -1787,7 +1788,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_host(void *self, int ti,
             inst = hostpath;
             icn = hostcn;
             if ((is_static && (strcmp(ct_symbols_sym_adt(_self->sym)->traits[ti].ns, icn) != 0)))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(line, col), "a static trait for a namespace host must be declared in that namespace", ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, col), "a static trait for a namespace host must be declared in that namespace", ct_grammar_ct_PsUtilNs_path());
             }
         }
         else         {

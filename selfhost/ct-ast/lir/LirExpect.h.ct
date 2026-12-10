@@ -165,7 +165,7 @@ impl ct_LverNs1 {
     {
         const char *fault = getenv("CT_ARGTEMP_FAULT");
         if (fault && fault[0] && ast::calltemps_nargtemp() > 0) {
-            ct_LverNs1::lfail(0, 0, source::pos_new(0, 0), "E-IR-105",
+            ct_LverNs1::lfail(0, 0, source::ct_PosNs::new(0, 0), "E-IR-105",
                   "an argument temporary has no type or result spelling");
             return 0;
         }
@@ -176,25 +176,25 @@ impl ct_LverNs1 {
         if (a->call <= 0 || a->call >= ar->nnode()
             || ((*ar->node(a->call)).kind != N_CALL
                 && (*ar->node(a->call)).kind != N_MCALL)) {
-            ct_LverNs1::lfail(0, 0, source::pos_new(0, 0), "E-IR-105",
+            ct_LverNs1::lfail(0, 0, source::ct_PosNs::new(0, 0), "E-IR-105",
                   "an argument temporary does not name a call node");
             continue;
         }
         if (a->actual <= 0 || a->actual >= ar->nnode()
             || a->temp <= 0 || a->temp >= ar->nnode()
             || (*ar->node(a->temp)).kind != N_VAR) {
-            ct_LverNs1::lfail(0, 0, source::pos_new(0, 0), "E-IR-105",
+            ct_LverNs1::lfail(0, 0, source::ct_PosNs::new(0, 0), "E-IR-105",
                   "an argument temporary is not a declared temporary");
             continue;
         }
         nm = (*ar->node(a->temp)).text2;
         if (!nm || strncmp(nm, "_ct_argtmp", 10) != 0) {
-            ct_LverNs1::lfail(0, 0, source::pos_new(0, 0), "E-IR-105",
+            ct_LverNs1::lfail(0, 0, source::ct_PosNs::new(0, 0), "E-IR-105",
                   "an argument temporary does not use the compiler prefix");
             continue;
         }
         if (!a->type || !a->type[0] || !a->ret) {
-            ct_LverNs1::lfail(0, 0, source::pos_new(0, 0), "E-IR-105",
+            ct_LverNs1::lfail(0, 0, source::ct_PosNs::new(0, 0), "E-IR-105",
                   "an argument temporary has no type or result spelling");
             continue;
         }
@@ -202,7 +202,7 @@ impl ct_LverNs1 {
             if (ast::calltemps_argtemp_at( j)->temp > 0 && ast::calltemps_argtemp_at( j)->temp < ar->nnode()
                 && (*ar->node(ast::calltemps_argtemp_at( j)->temp)).text2
                 && strcmp((*ar->node(ast::calltemps_argtemp_at( j)->temp)).text2, nm) == 0) {
-                ct_LverNs1::lfail(0, 0, source::pos_new(0, 0), "E-IR-105",
+                ct_LverNs1::lfail(0, 0, source::ct_PosNs::new(0, 0), "E-IR-105",
                       "two argument temporaries share one name");
                 break;
             }
@@ -355,7 +355,7 @@ impl ct_LverNs1 {
             int blk, sid;
             if (b->ntail == 0 && b->ntermc == 0) continue;
             blk = lir::ct_LmodBody::lmod_new_block(l, LB_DEFER_BODY, c->scope, 0);
-            sid = lir::ct_LmodBody::lmod_new_stmt(l, LS_ERRDEFER_RUN, 0, source::pos_new(0, 0));
+            sid = lir::ct_LmodBody::lmod_new_stmt(l, LS_ERRDEFER_RUN, 0, source::ct_PosNs::new(0, 0));
             if (blk <= 0 || sid <= 0) return;
             l->stmts[sid - 1].body_blk = blk;
             l->stmts[sid - 1].origin = c->id;
@@ -422,7 +422,7 @@ impl ct_LverNs1 {
                 }
             if (!name) continue;
             for (j = 0; j < 2; j++) {
-                int sid = lir::ct_LmodBody::lmod_new_stmt(l, LS_DROP, 0, source::pos_new(0, 0));
+                int sid = lir::ct_LmodBody::lmod_new_stmt(l, LS_DROP, 0, source::ct_PosNs::new(0, 0));
                 if (sid <= 0) return;
                 l->stmts[sid - 1].name = name;
                 lir::ct_LmodBody::lmod_block_add_tail(l, f->root, sid);
@@ -540,18 +540,18 @@ impl ct_LverNs2 {
     for (i = 0; i < l->nrawcs; i++) {
         struct ct_lrawc *r = &l->rawcs[i];
         if (!r->text || !r->text[0]) {
-            ct_LverNs1::lfail(l, r->span.file, source::pos_new(r->span.line, r->span.col), "E-IR-110",
+            ct_LverNs1::lfail(l, r->span.file, source::ct_PosNs::new(r->span.line, r->span.col), "E-IR-110",
                   "raw C row is empty");
             continue;
         }
         if (r->origin != LR_INCLUDE && r->origin != LR_RECIPE
             && r->origin != LR_INTRINSIC) {
-            ct_LverNs1::lfail(l, r->span.file, source::pos_new(r->span.line, r->span.col), "E-IR-110",
+            ct_LverNs1::lfail(l, r->span.file, source::ct_PosNs::new(r->span.line, r->span.col), "E-IR-110",
                   "raw C row has an unknown origin");
             continue;
         }
         if (!r->trusted && strstr(r->text, "_ct_")) {
-            ct_LverNs1::lfail(l, r->span.file, source::pos_new(r->span.line, r->span.col), "E-IR-110",
+            ct_LverNs1::lfail(l, r->span.file, source::ct_PosNs::new(r->span.line, r->span.col), "E-IR-110",
                   "untrusted raw C names a compiler-local helper");
         }
     }
@@ -567,12 +567,12 @@ impl ct_LverNs2 {
     for (i = 0; i < l->ntemps; i++) {
         struct ct_ltemp *t = &l->temps[i];
         if (!ct_LverNs2::lver_tmp_prefix_ok(t->name)) {
-            ct_LverNs1::lfail(l, 0, source::pos_new(0, 0), "E-IR-105",
+            ct_LverNs1::lfail(l, 0, source::ct_PosNs::new(0, 0), "E-IR-105",
                   "a temporary does not use a compiler prefix");
             continue;
         }
         if (t->decl_block <= 0 || t->decl_block > l->nblocks) {
-            ct_LverNs1::lfail(l, 0, source::pos_new(0, 0), "E-IR-105",
+            ct_LverNs1::lfail(l, 0, source::ct_PosNs::new(0, 0), "E-IR-105",
                   "a temporary is declared outside every block");
             continue;
         }
@@ -584,7 +584,7 @@ impl ct_LverNs2 {
             int fi2 = ct_LverNs2::lver_temp_func(l, t->decl_block);
             if (l->temps[j].name && t->name && fj == fi2
                 && strcmp(l->temps[j].name, t->name) == 0) {
-                ct_LverNs1::lfail(l, 0, source::pos_new(0, 0), "E-IR-105",
+                ct_LverNs1::lfail(l, 0, source::ct_PosNs::new(0, 0), "E-IR-105",
                       "two temporaries share one name");
                 break;
             }
@@ -599,10 +599,10 @@ impl ct_LverNs2 {
             b = &l->blocks[f->blocks[j] - 1];
             if (b->ret_temp <= 0) continue;
             if (b->ret_temp > l->ntemps) {
-                ct_LverNs1::lfail(l, b->span.file, source::pos_new(b->span.line, b->span.col), "E-IR-105",
+                ct_LverNs1::lfail(l, b->span.file, source::ct_PosNs::new(b->span.line, b->span.col), "E-IR-105",
                       "a return names a temporary that does not exist");
             } else if (l->temps[b->ret_temp - 1].decl_block != b->id) {
-                ct_LverNs1::lfail(l, b->span.file, source::pos_new(b->span.line, b->span.col), "E-IR-105",
+                ct_LverNs1::lfail(l, b->span.file, source::ct_PosNs::new(b->span.line, b->span.col), "E-IR-105",
                       "a temporary is used outside its declaring block");
             }
         }
@@ -688,27 +688,27 @@ impl ct_LverNs2 {
        block that ends in a `return` has already run every scope cleanup on
        the return edge (CQ-3, SH-132), so its closing-brace tail is empty. */
     chain[0] = b->scope;
-    if (ct_LverNs1::lver_expect(l, chain, 1, 0, 1, source::pos_new(0, 0), exp, &nexp) == 0) {
+    if (ct_LverNs1::lver_expect(l, chain, 1, 0, 1, source::ct_PosNs::new(0, 0), exp, &nexp) == 0) {
         if (b->term == LT_RETURN || b->term == LT_JUMP || b->term == LT_GOTO)
             nexp = 0;
         ct_LverNs1::lver_cmp(l, exp, nexp, b->tail_cleanups, b->ntail,
-                 b->span.file, source::pos_new(b->span.line, b->span.col));
+                 b->span.file, source::ct_PosNs::new(b->span.line, b->span.col));
         ct_LverNs2::lver_v7_set(l, b->tail_cleanups, b->ntail, 0,
-                    b->span.file, source::pos_new(b->span.line, b->span.col));
+                    b->span.file, source::ct_PosNs::new(b->span.line, b->span.col));
         ct_LverNs2::lver_v8_set(l, f, b->tail_cleanups, b->ntail,
-                    b->span.file, source::pos_new(b->span.line, b->span.col));
+                    b->span.file, source::ct_PosNs::new(b->span.line, b->span.col));
     }
     if (b->term == LT_RETURN) {
         nchain = 0;
         ct_LverNs2::lver_chain(l, b->scope, 0, SC_FUNC, chain, &nchain);
         nexp = 0;
-        if (ct_LverNs1::lver_expect(l, chain, nchain, b->term_err, 0, source::pos_new(b->span.line, b->span.col), exp, &nexp) == 0) {
+        if (ct_LverNs1::lver_expect(l, chain, nchain, b->term_err, 0, source::ct_PosNs::new(b->span.line, b->span.col), exp, &nexp) == 0) {
             ct_LverNs1::lver_cmp(l, exp, nexp, b->term_cleanups, b->ntermc,
-                     b->span.file, source::pos_new(b->span.line, b->span.col));
+                     b->span.file, source::ct_PosNs::new(b->span.line, b->span.col));
             ct_LverNs2::lver_v7_set(l, b->term_cleanups, b->ntermc, b->term_err,
-                        b->span.file, source::pos_new(b->span.line, b->span.col));
+                        b->span.file, source::ct_PosNs::new(b->span.line, b->span.col));
             ct_LverNs2::lver_v8_set(l, f, b->term_cleanups, b->ntermc,
-                        b->span.file, source::pos_new(b->span.line, b->span.col));
+                        b->span.file, source::ct_PosNs::new(b->span.line, b->span.col));
         }
     }
     for (i = 0; i < b->nstmts; i++) {
@@ -727,13 +727,13 @@ impl ct_LverNs2 {
         else
             ct_LverNs2::lver_chain(l, target_scope, 0, SC_FUNC, chain, &nchain);
         nexp = 0;
-        if (ct_LverNs1::lver_expect(l, chain, nchain, s->err_edge, 0, source::pos_new(s->span.line, s->span.col), exp, &nexp) == 0) {
+        if (ct_LverNs1::lver_expect(l, chain, nchain, s->err_edge, 0, source::ct_PosNs::new(s->span.line, s->span.col), exp, &nexp) == 0) {
             ct_LverNs1::lver_cmp(l, exp, nexp, s->cleanups, s->ncleanups,
-                     s->span.file, source::pos_new(s->span.line, s->span.col));
+                     s->span.file, source::ct_PosNs::new(s->span.line, s->span.col));
             ct_LverNs2::lver_v7_set(l, s->cleanups, s->ncleanups, s->err_edge,
-                        s->span.file, source::pos_new(s->span.line, s->span.col));
+                        s->span.file, source::ct_PosNs::new(s->span.line, s->span.col));
             ct_LverNs2::lver_v8_set(l, f, s->cleanups, s->ncleanups,
-                        s->span.file, source::pos_new(s->span.line, s->span.col));
+                        s->span.file, source::ct_PosNs::new(s->span.line, s->span.col));
         }
     }
 }
@@ -750,13 +750,13 @@ impl ct_LverNs2 {
                  || b->term == LT_JUMP || b->term == LT_CONDJUMP
                  || b->term == LT_SWITCH || b->term == LT_GOTO;
         if (!legal) {
-            ct_LverNs1::lfail(l, b->span.file, source::pos_new(b->span.line, b->span.col), "E-IR-109",
+            ct_LverNs1::lfail(l, b->span.file, source::ct_PosNs::new(b->span.line, b->span.col), "E-IR-109",
                   "block has an illegal terminator");
             continue;
         }
         if ((b->term == LT_JUMP || b->term == LT_GOTO || b->term == LT_SWITCH)
             && (b->term_target <= 0 || b->term_target > l->nblocks)) {
-            ct_LverNs1::lfail(l, b->span.file, source::pos_new(b->span.line, b->span.col), "E-IR-109",
+            ct_LverNs1::lfail(l, b->span.file, source::ct_PosNs::new(b->span.line, b->span.col), "E-IR-109",
                   "terminator jumps to a block that does not exist");
         }
     }
@@ -770,7 +770,7 @@ impl ct_LverNs2 {
             if (b->term == LT_RETURN && b->ret_expr > 0 && f->ret > 0
                 && !b->term_err
                 && strcmp(lir::ct_LmodTypes::lmod_cspell(l, f->ret), "void") == 0) {
-                ct_LverNs1::lfail(l, b->span.file, source::pos_new(b->span.line, b->span.col), "E-IR-109",
+                ct_LverNs1::lfail(l, b->span.file, source::ct_PosNs::new(b->span.line, b->span.col), "E-IR-109",
                       "a void function returns a value");
             }
             for (k = 0; k < b->nstmts; k++) {
@@ -779,12 +779,12 @@ impl ct_LverNs2 {
                 s = &l->stmts[b->stmts[k] - 1];
                 if (s->kind != LS_JUMP) continue;
                 if (s->target <= 0 || s->target > l->nblocks) {
-                    ct_LverNs1::lfail(l, s->span.file, source::pos_new(s->span.line, s->span.col),
+                    ct_LverNs1::lfail(l, s->span.file, source::ct_PosNs::new(s->span.line, s->span.col),
                           "E-IR-109", "jump target block does not exist");
                 } else if (!ct_LverNs1::lver_loop_kind(l->blocks[s->target - 1].kind)
                            && !(l->blocks[s->target - 1].kind == LB_SWITCH
                                 && s->aux == LJ_BREAK)) {
-                    ct_LverNs1::lfail(l, s->span.file, source::pos_new(s->span.line, s->span.col),
+                    ct_LverNs1::lfail(l, s->span.file, source::ct_PosNs::new(s->span.line, s->span.col),
                           "E-IR-109", "break/continue targets a non-loop block");
                 }
             }

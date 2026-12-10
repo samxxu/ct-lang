@@ -112,6 +112,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -973,8 +974,8 @@ const struct grammar_ExprClosure_vtbl ct_grammar_ct_ExprClosure_grammar_ExprClos
 int ct_grammar_Expr_closure_capture_error(struct grammar_Expr *self, int line, const char * msg) {
     struct grammar_Expr *_self = self;
     (void)(_self);
-    ct_diag_ct_sem_error(ct_source_pos_new(line, 1), msg, ct_grammar_ct_PsUtilNs_path());
-    ct_diag_ct_sem_note(ct_source_pos_new(line, 1), CT_EXPR_CLOSURE_HINT, ct_grammar_ct_PsUtilNs_path());
+    ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, 1), msg, ct_grammar_ct_PsUtilNs_path());
+    ct_diag_ct_sem_note(ct_source_ct_PosNs_new(line, 1), CT_EXPR_CLOSURE_HINT, ct_grammar_ct_PsUtilNs_path());
     return (-1);
 }
 

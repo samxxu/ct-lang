@@ -73,7 +73,7 @@ char *prog_alloc(int size)
 pub struct Pos prog_pos(int ln, int cl);
 struct Pos prog_pos(int ln, int cl)
 {
-    return source::pos_new(ln, cl);
+    return source::ct_PosNs::new(ln, cl);
 }
 
 /* -- interned / stable text ---------------------------------------------- */

@@ -41,6 +41,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -1471,7 +1472,7 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
         FILE * vs = fopen("vendor/std", "r");
         if (vs)         {
             fclose(vs);
-            if (ct_diag_ct_std_shadow_warn(ct_source_pos_new(1, 1), "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)", "vendor/std") != 0)             {
+            if (ct_diag_ct_std_shadow_warn(ct_source_ct_PosNs_new(1, 1), "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)", "vendor/std") != 0)             {
                 return _self->__cli_driverops_vptr->fail(_self, "too many warnings");
             }
         }

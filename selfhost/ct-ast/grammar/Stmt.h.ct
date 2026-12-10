@@ -649,14 +649,14 @@ impl StmtAggOps for ct_StmtAgg {
             if (h_e->wire.stream.peek() == T_PUNCT
                 && (h_e->wire.stream.tok_is("{") || h_e->wire.stream.tok_is(".")
                     || h_e->wire.stream.tok_is("[")))
-                return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
+                return diag::ct_sem_error(source::ct_PosNs::new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
                     "aggregate initializer with a method call is not supported yet "
                     "in this form; use a flat positional list on an automatic local, "
                     "or assign each field after `{0}`",
                     ct_PsUtilNs::path());
                     struct AdtTable *w11_adt_47 = symbols::sym_adt(h_e->wire.sym);
             if (count >= w11_adt_47->struct_at(si)->nfields)
-                return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
+                return diag::ct_sem_error(source::ct_PosNs::new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
                     "too many items in the aggregate initializer",
                     ct_PsUtilNs::path());
             eline = h_e->wire.stream.line();
@@ -665,18 +665,18 @@ impl StmtAggOps for ct_StmtAgg {
             if (e < 0) return -1;
             if ((*h_e->wire.arena->node(e)).kind == N_OPT
                 || (*h_e->wire.arena->node(e)).kind == N_TRY)
-                return diag::ct_sem_error(source::pos_new(eline, ecol),
+                return diag::ct_sem_error(source::ct_PosNs::new(eline, ecol),
                     "aggregate initializer with a method call is not supported yet "
                     "when the item carries `?`; assign the field after the declaration",
                     ct_PsUtilNs::path());
             if ((*h_e->wire.arena->node(e)).kind == N_TERN)
-                return diag::ct_sem_error(source::pos_new(eline, ecol),
+                return diag::ct_sem_error(source::ct_PosNs::new(eline, ecol),
                     "aggregate initializer with a method call is not supported yet "
                     "when the item is a conditional expression; assign the field after"
                     " the declaration", ct_PsUtilNs::path());
             if ((*h_e->wire.arena->node(e)).kind == N_BIN
                 && (*h_e->wire.arena->node(e)).aux == B_COMMA)
-                return diag::ct_sem_error(source::pos_new(eline, ecol),
+                return diag::ct_sem_error(source::ct_PosNs::new(eline, ecol),
                     "aggregate initializer with a method call is not supported yet "
                     "when the item is a comma expression",
                     ct_PsUtilNs::path());
@@ -684,7 +684,7 @@ impl StmtAggOps for ct_StmtAgg {
                 && (*h_e->wire.arena->node(e)).a >= 0) {
                 k = (*h_e->wire.arena->node((*h_e->wire.arena->node(e)).a)).kind;
                 if (k == N_CALL || k == N_MCALL)
-                    return diag::ct_sem_error(source::pos_new(eline, ecol),
+                    return diag::ct_sem_error(source::ct_PosNs::new(eline, ecol),
                         "aggregate initializer with a method call is not supported yet "
                         "when the receiver is itself a call result; bind it first",
                         ct_PsUtilNs::path());
@@ -692,12 +692,12 @@ impl StmtAggOps for ct_StmtAgg {
             ft = w11_adt_47->struct_field_at(si, count)->type;
             if (h_e->wire.ex->slices.types->lit_coerce(ft, e) != 0) return -1;
             if (!h_e->decl.static_decl) {
-                e = h_e->wire.ex->slices.call_check->binding_convert(e, ft, source::pos_new(eline, ecol));
+                e = h_e->wire.ex->slices.call_check->binding_convert(e, ft, source::ct_PosNs::new(eline, ecol));
                 if (e < 0) return -1;
             }
             actual = grammar::chk_type_text(e, &is_zero);
             if (actual) {
-                grammar::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::pos_new(eline, ecol), 0);
+                grammar::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::ct_PosNs::new(eline, ecol), 0);
                 if (grammar::chk_assignable(ft, actual, is_zero, 1) != 0)
                     return -1;
             }
@@ -734,7 +734,7 @@ impl StmtAggOps for ct_StmtAgg {
         }
         if (h_e->wire.sup->ps_expect( "}") != 0) return -1;
         if (count == 0)
-            return diag::ct_sem_error(source::pos_new(bl, bc),
+            return diag::ct_sem_error(source::ct_PosNs::new(bl, bc),
                 "an empty aggregate initializer is not supported; use `{0}`",
                 ct_PsUtilNs::path());
         /* `decl.b` carries the post-declaration field writes; a `{0}` raw
@@ -845,7 +845,7 @@ impl StmtOwnOps for ct_StmtOwn {
         rhs = (*h_e->wire.arena->node(n)).b;
         lv = self->closure_var_index(lhs);
         /* a bound name is not assignable: it names the pair, not a slot */
-        if (lv >= 0) return self->closure_error(source::pos_new((*h_e->wire.arena->node(n)).line, col),
+        if (lv >= 0) return self->closure_error(source::ct_PosNs::new((*h_e->wire.arena->node(n)).line, col),
                                           "this closure is a binding, not a value (inline it or use a struct + trait)");
         if (rhs < 0) return 0;
         kind = (*h_e->wire.arena->node(rhs)).kind;
@@ -853,25 +853,25 @@ impl StmtOwnOps for ct_StmtOwn {
         if (bv < 0 && kind != N_CLOSURE) return 0;
         if (kind == N_CLOSURE) {
             /* only a declaration binds a literal; storing it elsewhere is E7 */
-            return self->closure_error(source::pos_new((*h_e->wire.arena->node(n)).line, col),
+            return self->closure_error(source::ct_PosNs::new((*h_e->wire.arena->node(n)).line, col),
                                  "this closure is a binding, not a value (inline it or use a struct + trait)");
         }
         if (lhs < 0) return 0;
         kind = (*h_e->wire.arena->node(lhs)).kind;
         if (kind == N_MEMBER || kind == N_ARROW || kind == N_INDEX)
-            return self->closure_error(source::pos_new((*h_e->wire.arena->node(n)).line, col),
+            return self->closure_error(source::ct_PosNs::new((*h_e->wire.arena->node(n)).line, col),
                                  "a closure cannot be stored in a field, an element or a container");
         if (kind == N_VAR) {
         struct ParseCtx *w11_ctx_103 = symbols::sym_ctx(h_e->wire.sym);
             lv = w11_ctx_103->find_var((*h_e->wire.arena->node(lhs)).text2);
             struct Scope *w11_scope_104 = symbols::sym_scope(h_e->wire.sym);
             if (lv >= 0 && outlives(h_e->wire.sym, lv, bv))
-                return self->closure_error(source::pos_new((*h_e->wire.arena->node(n)).line, col),
+                return self->closure_error(source::ct_PosNs::new((*h_e->wire.arena->node(n)).line, col),
                     source::ct_scratch_fmt(
                         "a closure cannot be stored in '%s' (its scope outlives the closure)",
                         w11_scope_104->var_at(lv)->name));
         }
-        return self->closure_error(source::pos_new((*h_e->wire.arena->node(n)).line, col),
+        return self->closure_error(source::ct_PosNs::new((*h_e->wire.arena->node(n)).line, col),
                              "this closure is a binding, not a value (inline it or use a struct + trait)");
     }
     int check_closure_decl_init(int n, const char *name, int col)
@@ -886,10 +886,10 @@ impl StmtOwnOps for ct_StmtOwn {
         struct ParseCtx *w11_ctx_105 = symbols::sym_ctx(h_e->wire.sym);
         dv = w11_ctx_105->find_var(name);
         if (dv >= 0 && outlives(h_e->wire.sym, dv, bv))
-            return self->closure_error(source::pos_new((*h_e->wire.arena->node(n)).line, col),
+            return self->closure_error(source::ct_PosNs::new((*h_e->wire.arena->node(n)).line, col),
                 source::ct_scratch_fmt(
                     "a closure cannot be stored in '%s' (its scope outlives the closure)", name));
-        return self->closure_error(source::pos_new((*h_e->wire.arena->node(n)).line, col),
+        return self->closure_error(source::ct_PosNs::new((*h_e->wire.arena->node(n)).line, col),
                              "this closure is a binding, not a value (inline it or use a struct + trait)");
     }
     int check_borrow_delete(int e)
@@ -902,7 +902,7 @@ impl StmtOwnOps for ct_StmtOwn {
         vi = w11_ctx_106->find_var((*h_e->wire.arena->node(e)).text2);
         struct Scope *w11_scope_107 = symbols::sym_scope(h_e->wire.sym);
         if (vi < 0 || !w11_scope_107->var_at(vi)->borrowed) return 0;
-        return diag::ct_sem_error(source::pos_new((*h_e->wire.arena->node(e)).line, 1),
+        return diag::ct_sem_error(source::ct_PosNs::new((*h_e->wire.arena->node(e)).line, 1),
                                "a borrowed pointer cannot be deleted", ct_PsUtilNs::path());
     }
     int check_borrow_store(int n)
@@ -920,7 +920,7 @@ impl StmtOwnOps for ct_StmtOwn {
             lv = w11_ctx_108->find_var((*h_e->wire.arena->node(lhs)).text2);
             struct Scope *w11_scope_109 = symbols::sym_scope(h_e->wire.sym);
             if (lv >= 0 && w11_scope_109->var_at(lv)->borrowed)
-                return diag::ct_sem_error(source::pos_new((*h_e->wire.arena->node(n)).line, 1),
+                return diag::ct_sem_error(source::ct_PosNs::new((*h_e->wire.arena->node(n)).line, 1),
                                        "a borrowed pointer cannot be reassigned",
                                        ct_PsUtilNs::path());
         }
@@ -941,7 +941,7 @@ impl StmtOwnOps for ct_StmtOwn {
         if (lv < 0) return 0;
         /* a static local outlives the borrow just like a global (SH-37) */
         if (!outlives(h_e->wire.sym, lv, bv)) return 0;
-        return diag::ct_sem_error(source::pos_new((*h_e->wire.arena->node(n)).line, 1),
+        return diag::ct_sem_error(source::ct_PosNs::new((*h_e->wire.arena->node(n)).line, 1),
             source::ct_scratch_fmt(
                 "a borrowed pointer cannot be stored in '%s' (its scope outlives the borrow)",
                 w11_scope_111->var_at(lv)->name), ct_PsUtilNs::path());
@@ -1142,8 +1142,8 @@ impl StmtOwnOps for ct_StmtOwn {
             if (vi >= 0) w11_scope_128->var_at(vi)->str_escape = k;
             if (k != 2) return 0;
             if (e >= 0 && (*ar->node(e)).kind == N_VAR) return 0;
-            if (self->str_escape_op(4, -1, 0, 0, source::pos_new(stmt_line, 0), 0, 0)
-                || self->str_escape_op(4, -1, 0, 0, source::pos_new(srcpos.line, 0), 0, 0))
+            if (self->str_escape_op(4, -1, 0, 0, source::ct_PosNs::new(stmt_line, 0), 0, 0)
+                || self->str_escape_op(4, -1, 0, 0, source::ct_PosNs::new(srcpos.line, 0), 0, 0))
                 return 0;
             return diag::ct_str_warn(srcpos, source::ct_scratch_fmt(
                 "borrowed '%s' view escapes this statement: the temporary '%s' owner's lifetime ends at the end of the expression; bind the owner to a local first",
@@ -1153,8 +1153,8 @@ impl StmtOwnOps for ct_StmtOwn {
         if (op == 1) {
             k = self->str_escape_op(0, e, name, vk, srcpos, stmt_line, 0);
             if (k == 0) return 0;
-            if (self->str_escape_op(4, -1, 0, 0, source::pos_new(srcpos.line, 0), 0, 0)
-                || self->str_escape_op(4, -1, 0, 0, source::pos_new(stmt_line, 0), 0, 0))
+            if (self->str_escape_op(4, -1, 0, 0, source::ct_PosNs::new(srcpos.line, 0), 0, 0)
+                || self->str_escape_op(4, -1, 0, 0, source::ct_PosNs::new(stmt_line, 0), 0, 0))
                 return 0;
             if (k == 2)
                 return diag::ct_str_warn(srcpos, source::ct_scratch_fmt(
@@ -1211,11 +1211,11 @@ impl StmtBraceOps for ct_StmtBrace {
             const char *tr;
             int ip = 0;
             if (h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is("{"))
-                return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
+                return diag::ct_sem_error(source::ct_PosNs::new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
                     "a brace list cannot appear inside another brace initializer; build the inner container first",
                     ct_PsUtilNs::path());
             if (count >= 1024)
-                return diag::ct_sem_error(source::pos_new(line, col),
+                return diag::ct_sem_error(source::ct_PosNs::new(line, col),
                     "too many initializer elements (limit 1024)", ct_PsUtilNs::path());
             eline = h_e->wire.stream.line();
             ecol = h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1;
@@ -1229,19 +1229,19 @@ impl StmtBraceOps for ct_StmtBrace {
                 char msg[256];
                 snprintf(msg, sizeof msg,
                          "cannot determine the type of initializer element %d", count + 1);
-                return diag::ct_sem_error(source::pos_new(eline, ecol), msg, ct_PsUtilNs::path());
+                return diag::ct_sem_error(source::ct_PosNs::new(eline, ecol), msg, ct_PsUtilNs::path());
             }
             if (!vbrace_type_same(ety, elem)) {
                 char msg[512];
                 snprintf(msg, sizeof msg,
                          "initializer element %d has type '%s', expected '%s'",
                          count + 1, ety, elem);
-                return diag::ct_sem_error(source::pos_new(eline, ecol), msg, ct_PsUtilNs::path());
+                return diag::ct_sem_error(source::ct_PosNs::new(eline, ecol), msg, ct_PsUtilNs::path());
             }
             /* LANG-22: a container element of borrowed `Str` may only take an
                immortal literal / caller-owned view; a local or temporary owner
                makes the stored view dangle after the frame. */
-            if (h_e->wire.sup->ps_str_store_warn( el, elem, source::pos_new(eline, ecol)) != 0) return -1;
+            if (h_e->wire.sup->ps_str_store_warn( el, elem, source::ct_PosNs::new(eline, ecol)) != 0) return -1;
             if (head < 0) head = el;
             else (*h_e->wire.arena->node(tail)).next = el;
             tail = el;
@@ -1407,11 +1407,11 @@ impl StmtBraceOps for ct_StmtBrace {
         while (!(h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is("}"))) {
             int it, k, v, kline, kcol, vline, vcol;
             if (h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is("{"))
-                return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
+                return diag::ct_sem_error(source::ct_PosNs::new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
                     "a brace list cannot appear inside another brace initializer; build the inner container first",
                     ct_PsUtilNs::path());
             if (count >= 1024)
-                return diag::ct_sem_error(source::pos_new(line, col),
+                return diag::ct_sem_error(source::ct_PosNs::new(line, col),
                     "too many initializer items (limit 1024)", ct_PsUtilNs::path());
             kline = h_e->wire.stream.line();
             kcol = h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1;
@@ -1425,7 +1425,7 @@ impl StmtBraceOps for ct_StmtBrace {
                     snprintf(msg, sizeof msg,
                              "initializer item %d has key type '%s', expected '%s'",
                              count + 1, kty, ktype);
-                    return diag::ct_sem_error(source::pos_new(kline, kcol), msg, ct_PsUtilNs::path());
+                    return diag::ct_sem_error(source::ct_PosNs::new(kline, kcol), msg, ct_PsUtilNs::path());
                 }
             }
             /* S16a: a repeat the compiler can prove is a hard error at the second
@@ -1434,7 +1434,7 @@ impl StmtBraceOps for ct_StmtBrace {
                 const char *dupdisp;
                 int firstline = 0;
                 if (self->map_dup_key(keys, count, k, &dupdisp, &firstline))
-                    return diag::ct_sem_error(source::pos_new(kline, kcol),
+                    return diag::ct_sem_error(source::ct_PosNs::new(kline, kcol),
                         source::ct_scratch_fmt(
                             "duplicate key '%s' in a Map initializer (first at line %d)",
                             dupdisp, firstline), ct_PsUtilNs::path());
@@ -1442,7 +1442,7 @@ impl StmtBraceOps for ct_StmtBrace {
             if (count < 1024) keys[count] = k;
             if (h_e->wire.sup->ps_expect( ":") != 0) return -1;
             if (h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is("{"))
-                return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
+                return diag::ct_sem_error(source::ct_PosNs::new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
                     "a brace list cannot appear inside another brace initializer; build the inner container first",
                     ct_PsUtilNs::path());
             vline = h_e->wire.stream.line();
@@ -1463,7 +1463,7 @@ impl StmtBraceOps for ct_StmtBrace {
                     snprintf(msg, sizeof msg,
                              "initializer item %d has value type '%s', expected '%s'",
                              count + 1, vty, vtype);
-                    return diag::ct_sem_error(source::pos_new(vline, vcol), msg, ct_PsUtilNs::path());
+                    return diag::ct_sem_error(source::ct_PosNs::new(vline, vcol), msg, ct_PsUtilNs::path());
                 }
             }
             it = h_e->wire.sup->ps_new_node( N_INIT_ITEM);
@@ -1508,7 +1508,7 @@ impl StmtAssignOps for ct_StmtAssign {
                         struct Scope *w11_scope_133 = symbols::sym_scope(h_e->wire.sym);
                     if (vi >= 0 && !w11_scope_133->var_at(vi)->cview
                         && strcmp(w11_scope_133->var_at(vi)->type, typebuf) == 0)
-                        return diag::ct_sem_error(source::pos_new(dline, dcol),
+                        return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
                             "a container is moved, not copied; use retain() or a function result",
                             ct_PsUtilNs::path());
                 }
@@ -1564,11 +1564,11 @@ impl StmtAssignOps for ct_StmtAssign {
                     int hk = h_e->wire.sup->ps_str_handle_kind( typebuf);
                     if (hk == 3 || hk == 4) {
                         if (self->own->str_escape_op(2, (*h_e->wire.arena->node(n)).a, name,
-                                          hk, source::pos_new(iline, icol), dline, 0) != 0)
+                                          hk, source::ct_PosNs::new(iline, icol), dline, 0) != 0)
                             return -1;
                     } else if (hk == 1 || hk == 2) {
                         self->own->str_escape_op(3, (*h_e->wire.arena->node(n)).a, name,
-                                      hk, source::pos_new(0, 0), 0, 0);
+                                      hk, source::ct_PosNs::new(0, 0), 0, 0);
                     }
                 }
                 /* Phase 31 S23b (L31-23): a view binding (a container, a `V *` or a
@@ -1602,7 +1602,7 @@ impl StmtAssignOps for ct_StmtAssign {
                     if (h_e->wire.sup->ps_iface_ref_type_text( typebuf, &tr, &ip)
                         && w11_aliases_56->find_trait(tr) >= 0) {
                         if (h_e->wire.sup->ps_expr_is_slice( (*h_e->wire.arena->node(n)).a))
-                            return diag::ct_sem_error(source::pos_new(iline, icol),
+                            return diag::ct_sem_error(source::ct_PosNs::new(iline, icol),
                                 source::ct_scratch_fmt(
                                     "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view",
                                     tr), ct_PsUtilNs::path());
@@ -1636,7 +1636,7 @@ impl StmtAssignOps for ct_StmtAssign {
                                initialization, so it is refused with the global
                                text (L31-10). */
                             if (h_e->decl.static_decl)
-                                return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
+                                return diag::ct_sem_error(source::ct_PosNs::new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
                                     "a Vec brace initializer is only supported in a local declaration",
                                     ct_PsUtilNs::path());
                             e = self->brace->parse_vec_brace_init(elemtype, iname);
@@ -1649,7 +1649,7 @@ impl StmtAssignOps for ct_StmtAssign {
                                static initialization (the global refusal lands in
                                its own slice). */
                             if (h_e->decl.static_decl)
-                                return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
+                                return diag::ct_sem_error(source::ct_PosNs::new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
                                     "a Map brace initializer is only supported in a local declaration",
                                     ct_PsUtilNs::path());
                             e = self->brace->parse_map_brace_init(entrytype, mapname,
@@ -1677,10 +1677,10 @@ impl StmtAssignOps for ct_StmtAssign {
                             int bc = h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1;
                             if (h_e->wire.sup->ps_init_raw( &raw) != 0) return -1;
                             if (h_e->wire.sup->ps_raw_method_call( raw))
-                                return diag::ct_sem_error(source::pos_new(bl, bc),
+                                return diag::ct_sem_error(source::ct_PosNs::new(bl, bc),
                                     "an aggregate initializer with a method call is not supported yet; assign each field after the declaration",
                                     ct_PsUtilNs::path());
-                            if (grammar::chk_brace_init(typebuf, raw, source::pos_new(bl, bc)) != 0)
+                            if (grammar::chk_brace_init(typebuf, raw, source::ct_PosNs::new(bl, bc)) != 0)
                                 return -1;
                             /* REV F10: the `{` source column for the template scan. */
                             (*h_e->wire.arena->node(e)).attr = bc;
@@ -1718,7 +1718,7 @@ impl StmtAssignOps for ct_StmtAssign {
                         const char *cname2;
                         if (h_e->wire.stream.peek() == T_PUNCT
                             && h_e->wire.stream.tok_is("{"))
-                            return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
+                            return diag::ct_sem_error(source::ct_PosNs::new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
                                 "a slice 'T[]' has no initializer list; initialize it from an array or another slice",
                                 ct_PsUtilNs::path());
                         e = h_e->wire.ex->parse_expr();
@@ -1735,7 +1735,7 @@ impl StmtAssignOps for ct_StmtAssign {
                                 if (w11_scope_141->var_at(svi)->is_slice) {
                                 struct Scope *w11_scope_139 = symbols::sym_scope(h_e->wire.sym);
                                     if (strcmp(w11_scope_139->var_at(svi)->slice_elem, slice_elem) != 0)
-                                        return diag::ct_sem_error(source::pos_new(dline, dcol),
+                                        return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
                                             "slice element type does not match the declaration",
                                             ct_PsUtilNs::path());
                                     sroot = w11_scope_139->var_at(svi)->slice_escape;
@@ -1743,11 +1743,11 @@ impl StmtAssignOps for ct_StmtAssign {
                                            && !w11_scope_141->var_at(svi)->is_fnparam) {
                                            struct Scope *w11_scope_142 = symbols::sym_scope(h_e->wire.sym);
                                     if (strcmp(w11_scope_142->var_at(svi)->type, slice_elem) != 0)
-                                        return diag::ct_sem_error(source::pos_new(dline, dcol),
+                                        return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
                                             "slice element type does not match the array",
                                             ct_PsUtilNs::path());
                                     if (strchr(w11_scope_142->var_at(svi)->dims, '('))
-                                        return diag::ct_sem_error(source::pos_new(dline, dcol),
+                                        return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
                                             "slice element type does not match the array declarator",
                                             ct_PsUtilNs::path());
                                     cname2 = w11_scope_142->var_at(svi)->cname;
@@ -1767,7 +1767,7 @@ impl StmtAssignOps for ct_StmtAssign {
                                     sroot = !w11_scope_142->var_at(svi)->is_global
                                             && !w11_scope_142->var_at(svi)->is_static;
                                 } else {
-                                    return diag::ct_sem_error(source::pos_new(dline, dcol),
+                                    return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
                                         "a slice can only be initialized from an array or another slice",
                                         ct_PsUtilNs::path());
                                 }
@@ -1779,7 +1779,7 @@ impl StmtAssignOps for ct_StmtAssign {
                                 const char *rt = "";
                                 if (h_e->wire.sup->ps_expr_type_text( e, &rt) != 0
                                     || strcmp(rt, "struct _ct_slice") != 0)
-                                    return diag::ct_sem_error(source::pos_new(dline, dcol),
+                                    return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
                                         "a slice can only be initialized from an array, a slice or a slice-returning call",
                                         ct_PsUtilNs::path());
                                 sroot = 0;
@@ -1787,7 +1787,7 @@ impl StmtAssignOps for ct_StmtAssign {
                             NodeKind.NK_SLICE_RANGE() => {
                             struct Scope *w11_scope_148 = symbols::sym_scope(h_e->wire.sym);
                                 if (strcmp((*h_e->wire.arena->node(e)).text, slice_elem) != 0)
-                                    return diag::ct_sem_error(source::pos_new(dline, dcol),
+                                    return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
                                         "subslice element type does not match the declaration",
                                         ct_PsUtilNs::path());
                                 svi = -1;
@@ -1801,7 +1801,7 @@ impl StmtAssignOps for ct_StmtAssign {
                                     sroot = w11_scope_148->var_at(svi)->slice_escape;
                             }
                             _ => {
-                                return diag::ct_sem_error(source::pos_new(dline, dcol),
+                                return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
                                     "a slice can only be initialized from an array or another slice",
                                     ct_PsUtilNs::path());
                             }
@@ -1885,10 +1885,10 @@ impl StmtAssignOps for ct_StmtAssign {
         char oc = h_e->wire.stream.tok_first();
         k2 = (*h_e->wire.arena->node(e)).kind;
         if (k2 == N_SLICE_INDEX && (*h_e->wire.arena->node(e)).aux == 1)
-            return diag::ct_sem_error(source::pos_new((*h_e->wire.arena->node(e)).line, (*h_e->wire.arena->node(e)).num),
+            return diag::ct_sem_error(source::ct_PosNs::new((*h_e->wire.arena->node(e)).line, (*h_e->wire.arena->node(e)).num),
                 "cannot write to an element of a const slice", ct_PsUtilNs::path());
         /* PH-53 L53-6: an optional chain is a value. */
-        if (h_e->wire.ex->slices.optional->opt_lvalue_check(e, source::pos_new((*h_e->wire.arena->node(e)).line, (*h_e->wire.arena->node(e)).num)) != 0)
+        if (h_e->wire.ex->slices.optional->opt_lvalue_check(e, source::ct_PosNs::new((*h_e->wire.arena->node(e)).line, (*h_e->wire.arena->node(e)).num)) != 0)
             return -1;
         /* Phase 31 O3 (L31-3/L31-4): `v[i] += 1` writes the value. */
         if (h_e->wire.ex->slices.static_type->container_write_check(e) != 0) return -1;
@@ -1941,7 +1941,7 @@ impl StmtAssignBodyOps for ct_StmtAssign {
         ip = 0;
         k = (*h_e->wire.arena->node(e)).kind;
         if (k == N_SLICE_INDEX && (*h_e->wire.arena->node(e)).aux == 1)
-            return diag::ct_sem_error(source::pos_new((*h_e->wire.arena->node(e)).line, (*h_e->wire.arena->node(e)).num),
+            return diag::ct_sem_error(source::ct_PosNs::new((*h_e->wire.arena->node(e)).line, (*h_e->wire.arena->node(e)).num),
                 "cannot write to an element of a const slice", ct_PsUtilNs::path());
         /* Phase 31 O3 (L31-3/L31-4): `v[i] = x` / `m[k] = x`. */
         if (h_e->wire.ex->slices.static_type->container_write_check(e) != 0) return -1;
@@ -1988,19 +1988,19 @@ impl StmtAssignBodyOps for ct_StmtAssign {
            outlives the frame, the interface value borrows a dead object. */
         if (tt[0] && h_e->wire.sup->ps_iface_ref_type_text( tt, &tr, &ip)
             && w11_aliases_57->find_trait(tr) >= 0
-            && h_e->wire.sup->ps_iface_escape_warn( e, k, rhs, source::pos_new(rline, rcol)) != 0)
+            && h_e->wire.sup->ps_iface_escape_warn( e, k, rhs, source::ct_PosNs::new(rline, rcol)) != 0)
             return -1;
         /* D-029: assigning a function / function pointer to a function
            pointer target follows the same signature rule as the
            declaration initializer. */
         if (k == N_VAR && tt[0]
-            && h_e->wire.ex->slices.static_type->fnptr_sig_check(tt, rhs, source::pos_new(rline, rcol)) != 0)
+            && h_e->wire.ex->slices.static_type->fnptr_sig_check(tt, rhs, source::ct_PosNs::new(rline, rcol)) != 0)
             return -1;
         /* PH-80: the same expected-type binding on a plain assignment. */
         if (tt[0] && h_e->wire.ex->slices.types->lit_coerce(tt, rhs) != 0) return -1;
         /* LANG-26: a plain assignment is a binding site. */
         if (tt[0]) {
-            rhs = h_e->wire.ex->slices.call_check->binding_convert(rhs, tt, source::pos_new(rline, rcol));
+            rhs = h_e->wire.ex->slices.call_check->binding_convert(rhs, tt, source::ct_PosNs::new(rline, rcol));
             if (rhs < 0) return -1;
         }
         /* LANG-22: a `Str` global / static outlives the frame, so a
@@ -2011,7 +2011,7 @@ impl StmtAssignBodyOps for ct_StmtAssign {
             struct Scope *w11_scope_164 = symbols::sym_scope(h_e->wire.sym);
             if (gvi >= 0
                 && (w11_scope_164->var_at(gvi)->is_global || w11_scope_164->var_at(gvi)->is_static)
-                && h_e->wire.sup->ps_str_store_warn( rhs, tt, source::pos_new(rline, rcol)) != 0)
+                && h_e->wire.sup->ps_str_store_warn( rhs, tt, source::ct_PosNs::new(rline, rcol)) != 0)
                 return -1;
         }
         /* Phase 32 S4 (L32-2): the target's declared type against the
@@ -2024,7 +2024,7 @@ impl StmtAssignBodyOps for ct_StmtAssign {
             int is_zero = 0;
             const char *out = grammar::chk_type_text(rhs, &is_zero);
             if (out) {
-                grammar::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::pos_new(rline, rcol), 0);
+                grammar::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::ct_PosNs::new(rline, rcol), 0);
                 if (grammar::chk_assignable(tt, out, is_zero, 2) != 0) return -1;
             }
         }
@@ -2033,7 +2033,7 @@ impl StmtAssignBodyOps for ct_StmtAssign {
         if (h_e->wire.sup->ps_iface_ref_type_text( tt, &tr, &ip)
             && w11_aliases_58->find_trait(tr) >= 0) {
             if (h_e->wire.sup->ps_expr_is_slice( rhs))
-                return diag::ct_sem_error(source::pos_new(rline, rcol),
+                return diag::ct_sem_error(source::ct_PosNs::new(rline, rcol),
                     source::ct_scratch_fmt(
                         "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view",
                         tr), ct_PsUtilNs::path());
@@ -2082,12 +2082,12 @@ impl StmtAssignBodyOps for ct_StmtAssign {
             if (hk == 3 || hk == 4) {
                 if (self->own->str_escape_op(2, rhs,
                                   (*h_e->wire.arena->node(e)).text2, hk,
-                                  source::pos_new(rline, rcol),
+                                  source::ct_PosNs::new(rline, rcol),
                                   (*h_e->wire.arena->node(e)).line, 0) != 0)
                     return -1;
             } else if (hk == 1 || hk == 2) {
                 self->own->str_escape_op(3, rhs, (*h_e->wire.arena->node(e)).text2,
-                              hk, source::pos_new(0, 0), 0, 0);
+                              hk, source::ct_PosNs::new(0, 0), 0, 0);
             }
         }
         return n;
@@ -2127,13 +2127,13 @@ impl StmtSpecialOps for ct_StmtSpecial {
         int ecol = h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1;
         int body;
         if (h_e->slices.defer->in_defer || h_e->slices.defer->in_errdefer)
-            return diag::ct_sem_error(source::pos_new(eline, ecol),
+            return diag::ct_sem_error(source::ct_PosNs::new(eline, ecol),
                 "an errdefer block cannot transfer control", ct_PsUtilNs::path());
         if (h_e->slices.switch_->switch_depth > 0)
-            return diag::ct_sem_error(source::pos_new(eline, ecol),
+            return diag::ct_sem_error(source::ct_PosNs::new(eline, ecol),
                 "errdefer is not allowed here", ct_PsUtilNs::path());
         if (h_e->slices.defer->ndefer_blocks == 0)
-            return diag::ct_sem_error(source::pos_new(eline, ecol),
+            return diag::ct_sem_error(source::ct_PosNs::new(eline, ecol),
                 "errdefer is not allowed here", ct_PsUtilNs::path());
         s = h_e->wire.sup->ps_new_node( N_DEFER);
         if (s < 0) return -1;
@@ -2164,16 +2164,16 @@ impl StmtSpecialOps for ct_StmtSpecial {
         int dcol = h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1;
         int body;
         if (h_e->slices.defer->in_errdefer)
-            return diag::ct_sem_error(source::pos_new(dline, dcol),
+            return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
                 "an errdefer block cannot transfer control", ct_PsUtilNs::path());
         if (h_e->slices.defer->in_defer)
-            return diag::ct_sem_error(source::pos_new(dline, dcol),
+            return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
                 "a defer block cannot transfer control", ct_PsUtilNs::path());
         if (h_e->slices.switch_->switch_depth > 0)
-            return diag::ct_sem_error(source::pos_new(dline, dcol),
+            return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
                 "defer is not allowed inside a switch", ct_PsUtilNs::path());
         if (h_e->slices.defer->ndefer_blocks == 0)
-            return diag::ct_sem_error(source::pos_new(dline, dcol),
+            return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
                 "defer is only allowed inside a function", ct_PsUtilNs::path());
         s = h_e->wire.sup->ps_new_node( N_DEFER);
         if (s < 0) return -1;
@@ -2199,10 +2199,10 @@ impl StmtSpecialOps for ct_StmtSpecial {
         int rline = h_e->wire.stream.line(), rcol = h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1, at_start = 1, rp, cond;
         int eline = 0, ecol = 0, is_err = 0;
         if (h_e->slices.defer->in_errdefer)
-            return diag::ct_sem_error(source::pos_new(rline, rcol),
+            return diag::ct_sem_error(source::ct_PosNs::new(rline, rcol),
                 "an errdefer block cannot transfer control", ct_PsUtilNs::path());
         if (h_e->slices.defer->in_defer)
-            return diag::ct_sem_error(source::pos_new(rline, rcol),
+            return diag::ct_sem_error(source::ct_PosNs::new(rline, rcol),
                 "a defer block cannot transfer control", ct_PsUtilNs::path());
         for (rp = h_e->wire.stream.lstart(); rp < h_e->wire.stream.tokstart(); rp++)
             if (h_e->wire.stream.src()[rp] != ' ' && h_e->wire.stream.src()[rp] != '\t' && h_e->wire.stream.src()[rp] != '\r') at_start = 0;
@@ -2223,7 +2223,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
             h_e->wire.sup->ps_lex_next();
             if (is_err && symbols::sym_ctx(h_e->wire.sym)->ret_type[0]
                 && strcmp(symbols::sym_ctx(h_e->wire.sym)->ret_type, "void") != 0)
-                return diag::ct_sem_error(source::pos_new(rline, rcol),
+                return diag::ct_sem_error(source::ct_PosNs::new(rline, rcol),
                     "an error return needs a value", ct_PsUtilNs::path());
             /* Phase 32 S5 (L32-4): a value-returning function may not
                `return;`. The position is the `return` keyword. S7 adds the
@@ -2233,7 +2233,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
                 && h_e->wire.ex->slices.closure->ncl_stack == 0
                 && symbols::sym_ctx(h_e->wire.sym)->ret_type[0]
                 && strcmp(symbols::sym_ctx(h_e->wire.sym)->ret_type, "void") != 0) {
-                if (diag::ct_type_class_warn(source::pos_new(rline, rcol), "",
+                if (diag::ct_type_class_warn(source::ct_PosNs::new(rline, rcol), "",
                         source::ct_scratch_fmt(
                             "return: missing a value (function returns '%s')",
                             symbols::sym_ctx(h_e->wire.sym)->ret_type),
@@ -2257,7 +2257,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
         }
         if (is_err && symbols::sym_ctx(h_e->wire.sym)->ret_type[0]
             && strcmp(symbols::sym_ctx(h_e->wire.sym)->ret_type, "void") == 0)
-            return diag::ct_sem_error(source::pos_new(rline, rcol),
+            return diag::ct_sem_error(source::ct_PosNs::new(rline, rcol),
                 "a void function cannot return a value", ct_PsUtilNs::path());
         h_e->wire.ex->slices.closure->into_ok = 1;
         eline = h_e->wire.stream.line();
@@ -2271,7 +2271,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
            value result. */
         if (!is_err && symbols::sym_ctx(h_e->wire.sym)->ret_type[0]
             && strcmp(symbols::sym_ctx(h_e->wire.sym)->ret_type, "void") != 0) {
-            e = h_e->wire.ex->slices.call_check->binding_convert(e, symbols::sym_ctx(h_e->wire.sym)->ret_type, source::pos_new(eline, ecol));
+            e = h_e->wire.ex->slices.call_check->binding_convert(e, symbols::sym_ctx(h_e->wire.sym)->ret_type, source::ct_PosNs::new(eline, ecol));
             if (e < 0) return -1;
         }
         /* P-7.2 (P-4.3): a direct `return` of a slice that views a local
@@ -2292,7 +2292,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
                 NodeKind.NK_VAR() if lvi >= 0
                     && w11_scope_181->var_at(lvi)->is_slice
                     && w11_scope_181->var_at(lvi)->slice_escape => {
-                    if (diag::ct_slice_warn(source::pos_new(eline, ecol),
+                    if (diag::ct_slice_warn(source::ct_PosNs::new(eline, ecol),
                             "slice escape: 'return' hands back a view of a local array",
                             ct_PsUtilNs::path()) != 0)
                         return -1;
@@ -2307,7 +2307,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
                     /* SH-100: `return a;` on a local array is converted to a
                        slice view too, so it hands back dead storage exactly
                        like `return s;` above. */
-                    if (diag::ct_slice_warn(source::pos_new(eline, ecol),
+                    if (diag::ct_slice_warn(source::ct_PosNs::new(eline, ecol),
                             "slice escape: 'return' hands back a view of a local array",
                             ct_PsUtilNs::path()) != 0)
                         return -1;
@@ -2316,7 +2316,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
                     && (*h_e->wire.arena->node(e)).aux == 1
                     && !w11_scope_181->var_at(lvi)->is_global
                     && !w11_scope_181->var_at(lvi)->is_static => {
-                    if (diag::ct_slice_warn(source::pos_new(eline, ecol),
+                    if (diag::ct_slice_warn(source::ct_PosNs::new(eline, ecol),
                             "slice escape: 'return' hands back a subslice of a local array",
                             ct_PsUtilNs::path()) != 0)
                         return -1;
@@ -2331,7 +2331,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
         if (symbols::sym_ctx(h_e->wire.sym)->ret_type[0]) {
             int rvk = h_e->wire.sup->ps_str_handle_kind( symbols::sym_ctx(h_e->wire.sym)->ret_type);
             if ((rvk == 3 || rvk == 4)
-                && self->own->str_escape_op(1, e, 0, rvk, source::pos_new(rline, ecol), eline, 0) != 0)
+                && self->own->str_escape_op(1, e, 0, rvk, source::ct_PosNs::new(rline, ecol), eline, 0) != 0)
                 return -1;
         }
         /* PH-79 fix SH-100: `return a;` in a function whose result is
@@ -2354,7 +2354,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
             && (is_err || (h_e->wire.ex->modes.types_mode && *h_e->wire.ex->modes.types_mode)
                 || diag::ct_type_class_return())) {
             if (strcmp(symbols::sym_ctx(h_e->wire.sym)->ret_type, "void") == 0) {
-                if (diag::ct_type_class_warn(source::pos_new(eline, ecol), "",
+                if (diag::ct_type_class_warn(source::ct_PosNs::new(eline, ecol), "",
                         "return: a value is not allowed in a void function",
                         ct_PsUtilNs::path()) != 0)
                     return -1;
@@ -2362,7 +2362,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
                 int is_zero = 0;
                 const char *out = grammar::chk_type_text(e, &is_zero);
                 if (out) {
-                    grammar::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::pos_new(eline, ecol), 0);
+                    grammar::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::ct_PosNs::new(eline, ecol), 0);
                     if (is_err) {
                         if (grammar::chk_assignable(symbols::sym_ctx(h_e->wire.sym)->ret_type, out,
                                                      is_zero, 7) != 0)
@@ -2377,7 +2377,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
            back loses it. Checked before the memory analysis so the closure
            diagnostic is the one the user sees. */
         if (self->own->closure_is_returned(e))
-            return self->own->closure_error(source::pos_new((*h_e->wire.arena->node(e)).line, rcol),
+            return self->own->closure_error(source::ct_PosNs::new((*h_e->wire.arena->node(e)).line, rcol),
                                  "a closure cannot escape through 'return'");
         {
             const char *tr;
@@ -2462,7 +2462,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
                 int dt = h_e->slices.uninit->del_take(dn);
                 if (dt < 0) return -1;
                 if (dt > 0)
-                    return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
+                    return diag::ct_sem_error(source::ct_PosNs::new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
                         "double delete of an owned object", ct_PsUtilNs::path());
             }
         }
@@ -2499,10 +2499,10 @@ impl StmtSpecialOps for ct_StmtSpecial {
             int s;
         int bcol = h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1, is_err = 0;
         if (h_e->slices.defer->in_errdefer)
-            return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), bcol),
+            return diag::ct_sem_error(source::ct_PosNs::new(h_e->wire.stream.line(), bcol),
                 "an errdefer block cannot transfer control", ct_PsUtilNs::path());
         if (h_e->slices.defer->in_defer)
-            return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), bcol),
+            return diag::ct_sem_error(source::ct_PosNs::new(h_e->wire.stream.line(), bcol),
                 "a defer block cannot transfer control", ct_PsUtilNs::path());
         s = h_e->wire.sup->ps_new_node( N_BREAK);
         if (s < 0) return -1;
@@ -2514,15 +2514,15 @@ impl StmtSpecialOps for ct_StmtSpecial {
             h_e->wire.sup->ps_lex_next();
             if (h_e->wire.sup->ps_expect( ":")) return -1;
             if (h_e->jump.nbreak == 0)
-                return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), bcol),
+                return diag::ct_sem_error(source::ct_PosNs::new(h_e->wire.stream.line(), bcol),
                     "err: break/continue is only allowed in a loop", ct_PsUtilNs::path());
             if (h_e->jump.break_is_switch[h_e->jump.nbreak - 1])
-                return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), bcol),
+                return diag::ct_sem_error(source::ct_PosNs::new(h_e->wire.stream.line(), bcol),
                     "err: break is not allowed in a switch", ct_PsUtilNs::path());
         }
         if (!is_err && h_e->wire.ex->modes.check_mode && *h_e->wire.ex->modes.check_mode == 2
             && h_e->jump.nbreak == 0)
-            return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), bcol),
+            return diag::ct_sem_error(source::ct_PosNs::new(h_e->wire.stream.line(), bcol),
                 "break is only allowed in a loop or switch", ct_PsUtilNs::path());
         if (h_e->wire.sup->ps_expect( ";") != 0) return -1;
         if (h_e->jump.nbreak > 0
@@ -2537,10 +2537,10 @@ impl StmtSpecialOps for ct_StmtSpecial {
             int s;
         int ccol = h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1, is_err = 0;
         if (h_e->slices.defer->in_errdefer)
-            return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), ccol),
+            return diag::ct_sem_error(source::ct_PosNs::new(h_e->wire.stream.line(), ccol),
                 "an errdefer block cannot transfer control", ct_PsUtilNs::path());
         if (h_e->slices.defer->in_defer)
-            return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), ccol),
+            return diag::ct_sem_error(source::ct_PosNs::new(h_e->wire.stream.line(), ccol),
                 "a defer block cannot transfer control", ct_PsUtilNs::path());
         s = h_e->wire.sup->ps_new_node( N_CONT);
         if (s < 0) return -1;
@@ -2552,12 +2552,12 @@ impl StmtSpecialOps for ct_StmtSpecial {
             h_e->wire.sup->ps_lex_next();
             if (h_e->wire.sup->ps_expect( ":")) return -1;
             if (h_e->jump.ncont == 0)
-                return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), ccol),
+                return diag::ct_sem_error(source::ct_PosNs::new(h_e->wire.stream.line(), ccol),
                     "err: break/continue is only allowed in a loop", ct_PsUtilNs::path());
         }
         if (!is_err && h_e->wire.ex->modes.check_mode && *h_e->wire.ex->modes.check_mode == 2
             && h_e->jump.ncont == 0)
-            return diag::ct_sem_error(source::pos_new(h_e->wire.stream.line(), ccol),
+            return diag::ct_sem_error(source::ct_PosNs::new(h_e->wire.stream.line(), ccol),
                 "continue is only allowed in a loop", ct_PsUtilNs::path());
         if (h_e->wire.sup->ps_expect( ";") != 0) return -1;
         if (h_e->jump.ncont > 0
@@ -2600,13 +2600,13 @@ impl StmtSpecialOps for ct_StmtSpecial {
         int bline = h_e->wire.stream.line();
         int bcol = h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1;
         if (h_e->slices.switch_->switch_depth > 0)
-            return diag::ct_sem_error(source::pos_new(bline, bcol),
+            return diag::ct_sem_error(source::ct_PosNs::new(bline, bcol),
                                    "'borrow' is not supported inside a switch", ct_PsUtilNs::path());
         h_e->wire.sup->ps_lex_next();
         s = h_e->parse_decl_node();
         if (s < 0) return -1;
         if (h_e->wire.sup->ps_expect( ";") != 0) return -1;
-        if (self->own->mark_borrow(s, source::pos_new(bline, bcol)) != 0) return -1;
+        if (self->own->mark_borrow(s, source::ct_PosNs::new(bline, bcol)) != 0) return -1;
         return s;
     }
     int stmt_ps_own()
@@ -2615,7 +2615,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
             int s;
         int own_line = h_e->wire.stream.line();
         if (h_e->slices.defer->in_errdefer)
-            return diag::ct_sem_error(source::pos_new(own_line, h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
+            return diag::ct_sem_error(source::ct_PosNs::new(own_line, h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
                 "an own object cannot be rolled back by errdefer", ct_PsUtilNs::path());
         if (h_e->slices.switch_->switch_depth > 0) return h_e->wire.sup->ps_fail( "own is not supported inside a switch");
         h_e->wire.sup->ps_lex_next();
@@ -2970,7 +2970,7 @@ impl StmtOps for Stmt {
                     self->wire.sup->ps_pop_scope();
                     self->slices.match->in_match_arm = save_in_match_arm;
                     self->slices.match->yield_depth = save_yield_depth;
-                    return diag::ct_sem_error(source::pos_new(yl, yc),
+                    return diag::ct_sem_error(source::ct_PosNs::new(yl, yc),
                         "an expression-match arm yields exactly once", ct_PsUtilNs::path());
                 }
                 self->wire.sup->ps_lex_next();
@@ -3006,7 +3006,7 @@ impl StmtOps for Stmt {
                             self->wire.sup->ps_pop_scope();
                             self->slices.match->in_match_arm = save_in_match_arm;
                             self->slices.match->yield_depth = save_yield_depth;
-                            return diag::ct_sem_error(source::pos_new(yl, yc),
+                            return diag::ct_sem_error(source::ct_PosNs::new(yl, yc),
                                 "cannot determine the type yielded by this match arm",
                                 ct_PsUtilNs::path());
                         }
@@ -3027,9 +3027,9 @@ impl StmtOps for Stmt {
                     self->slices.match->in_match_arm = save_in_match_arm;
                     self->slices.match->yield_depth = save_yield_depth;
                     if (again)
-                        return diag::ct_sem_error(source::pos_new(el, ec),
+                        return diag::ct_sem_error(source::ct_PosNs::new(el, ec),
                             "an expression-match arm yields exactly once", ct_PsUtilNs::path());
-                    return diag::ct_sem_error(source::pos_new(el, ec),
+                    return diag::ct_sem_error(source::ct_PosNs::new(el, ec),
                         "'yield' must be the last statement of an expression-match arm",
                         ct_PsUtilNs::path());
                 }
@@ -3040,7 +3040,7 @@ impl StmtOps for Stmt {
             if (prev_jump && self->wire.ex->modes.check_mode && *self->wire.ex->modes.check_mode == 2
                 && !(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(";"))
                 && !self->slices.switch_->label_ahead())
-                return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     "unreachable code after a jump", ct_PsUtilNs::path());
             s = self->parse_stmt();
             if (s < 0) {
@@ -3070,7 +3070,7 @@ impl StmtOps for Stmt {
                 if (self->wire.stream.src()[p] != ' ' && self->wire.stream.src()[p] != '\t' && self->wire.stream.src()[p] != '\r') at_start = 0;
             if (!at_start) {
                 self->wire.sup->ps_pop_scope();
-                return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), 1),
+                return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
                     "auto-drop requires the closing '}' at the start of a line", ct_PsUtilNs::path());
             }
             if (self->autodrop_append(blk, base, &tail) != 0) {
@@ -3115,7 +3115,7 @@ impl StmtOps for Stmt {
            becoming an "undeclared variable" from the expression layer. */
         if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("yield")
             && !(self->slices.match->in_match_arm && self->slices.match->yield_depth > 0))
-            return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+            return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                 "'yield' is only allowed as the last statement of an expression-match arm",
                 ct_PsUtilNs::path());
 
@@ -3143,7 +3143,7 @@ impl StmtOps for Stmt {
            `for (...) ;` and `case 1: ;` on the ordinary path and emits nothing */
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("$")
             && !self->wire.ex->slices.types->dollar_ok && self->wire.ex->slices.closure->into_node < 0)
-            return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+            return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                 "'$' is read-only and only valid in the trailing block",
                 ct_PsUtilNs::path());
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(";")) {
@@ -3225,7 +3225,7 @@ impl StmtOps for Stmt {
         s = self->parse_expr_stmt_node();
         if (s < 0) return -1;
         if (self->slices.defer->defer_ahead() || self->slices.defer->errdefer_ahead())
-            return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+            return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                 "a trailing defer needs a single declaration", ct_PsUtilNs::path());
         if (self->wire.sup->ps_expect( ";") != 0) return -1;
         return s;
@@ -3328,7 +3328,7 @@ impl StmtFormOps for Stmt {
             }
             if (self->slices.defer->defer_ahead() || self->slices.defer->errdefer_ahead()) {
                 self->wire.sup->ps_pop_scope();
-                return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     "a trailing defer needs a single declaration", ct_PsUtilNs::path());
             }
             (*self->wire.arena->node(s)).a = e;
@@ -3873,7 +3873,7 @@ impl StmtDeclNodeOps for Stmt {
             if (self->wire.stream.peek() != T_ID) return self->wire.sup->ps_fail( "expected a variable name");
             /* LANG-51 / D-037: a by-value local of an opaque exported type is
                a Ct error, in the definition unit too. */
-            if (self->wire.sup->ps_opaque_value_check( typebuf, source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1)) != 0) return -1;
+            if (self->wire.sup->ps_opaque_value_check( typebuf, source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1)) != 0) return -1;
             name = source::ct_intern_len(self->wire.stream.text_ptr(),
                                                 self->wire.stream.text_len());
             if (!name) return self->wire.sup->ps_fail( "out of memory");
@@ -3883,7 +3883,7 @@ impl StmtDeclNodeOps for Stmt {
             /* P-7.2 (P-4.1): a pointer-to-slice or slice array is the same
                "the view escapes its scope" placement error. */
             if (is_slice && strchr(typebuf, '*'))
-                return diag::ct_sem_error(source::pos_new(slice_line, slice_col),
+                return diag::ct_sem_error(source::ct_PosNs::new(slice_line, slice_col),
                     "a slice 'T[]' cannot be a pointer or a container element",
                     ct_PsUtilNs::path());
             n = self->wire.sup->ps_new_node( N_DECL);
@@ -3910,12 +3910,12 @@ impl StmtDeclNodeOps for Stmt {
                    declarator's dimensions pass here, so the text can never slip
                    through to C as an undeclared name. */
                 if (strchr((*self->wire.arena->node(n)).text3, '$'))
-                    return diag::ct_sem_error(source::pos_new(dim_line, dim_col),
+                    return diag::ct_sem_error(source::ct_PosNs::new(dim_line, dim_col),
                                                     "'$' cannot be used in an array dimension",
                                                     ct_PsUtilNs::path());
                 /* P-7.2 (P-4.1): `int[] a[2]` would be an array of views. */
                 if (is_slice && (*self->wire.arena->node(n)).text3[0])
-                    return diag::ct_sem_error(source::pos_new(slice_line, slice_col),
+                    return diag::ct_sem_error(source::ct_PosNs::new(slice_line, slice_col),
                         "a slice 'T[]' cannot be an array element",
                         ct_PsUtilNs::path());
             }
@@ -3983,7 +3983,7 @@ impl StmtDeclNodeOps for Stmt {
                        type; the sugar is the same type as the hand-written
                        pointer, so the same rule applies to both. */
                     if (!is_slice
-                        && self->wire.ex->slices.static_type->fnptr_sig_check(typebuf, e, source::pos_new(iline, icol)) != 0)
+                        && self->wire.ex->slices.static_type->fnptr_sig_check(typebuf, e, source::ct_PosNs::new(iline, icol)) != 0)
                         return -1;
                     /* PH-80: bind a bare literal to String / Str (and refuse an
                        implicit UTF-16 literal) before the optional type pass. */
@@ -3991,7 +3991,7 @@ impl StmtDeclNodeOps for Stmt {
                     /* LANG-26: a declaration initialiser is a binding site. */
                     if (!is_slice && !self->decl.static_decl
                         && (*self->wire.arena->node(n)).text3[0] == 0) {
-                        e = self->wire.ex->slices.call_check->binding_convert(e, typebuf, source::pos_new(iline, icol));
+                        e = self->wire.ex->slices.call_check->binding_convert(e, typebuf, source::ct_PosNs::new(iline, icol));
                         if (e < 0) return -1;
                     }
                     /* Phase 32 S3 (L32-1): the declared type against the
@@ -4005,7 +4005,7 @@ impl StmtDeclNodeOps for Stmt {
                         const char *out = grammar::chk_type_text(e, &is_zero);
                         if (out) {
                             int array_lit_ok;
-                            grammar::chk_pos_set(&self->wire.ex->slices.static_type->pos, source::pos_new(eline, ecol), 0);
+                            grammar::chk_pos_set(&self->wire.ex->slices.static_type->pos, source::ct_PosNs::new(eline, ecol), 0);
                             /* PH-68-R1: an array declarator keeps its dimension
                                in text3, not in typebuf, so `char s[] = "x"` used
                                to compare `char` against `char *`. Accept a
@@ -4089,7 +4089,7 @@ impl StmtDeclNodeOps for Stmt {
         if (!base) return 0;
         if (strchr(base, '*') == 0
             && (strcmp(base, "String") == 0 || strcmp(base, "Str") == 0))
-            return diag::ct_sem_error(source::pos_new((*self->wire.arena->node(e)).line, (*self->wire.arena->node(e)).num),
+            return diag::ct_sem_error(source::ct_PosNs::new((*self->wire.arena->node(e)).line, (*self->wire.arena->node(e)).num),
                 "String/Str is immutable: '.ptr' is a raw implementation field; use s[i] (read-only Str) or cstr()",
                 ct_PsUtilNs::path());
         return 0;
@@ -4145,7 +4145,7 @@ impl StmtDeclNodeOps for Stmt {
             && (*self->wire.arena->node(e)).aux == 3) {
             int il = (*self->wire.arena->node(e)).line;
             int ic = (*self->wire.arena->node(e)).num;
-            diag::ct_sem_error(source::pos_new(il, ic),
+            diag::ct_sem_error(source::ct_PosNs::new(il, ic),
                 "an 'into' statement needs a writable receiver",
                 ct_PsUtilNs::path());
             return -1;
@@ -4160,7 +4160,7 @@ impl StmtDeclNodeOps for Stmt {
 
         } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("=")) {
             /* PH-53 L53-6: `p?.b = 1` / `p?[i] = x`. */
-            if (self->wire.ex->slices.optional->opt_lvalue_check(e, source::pos_new((*self->wire.arena->node(e)).line, (*self->wire.arena->node(e)).num)) != 0)
+            if (self->wire.ex->slices.optional->opt_lvalue_check(e, source::ct_PosNs::new((*self->wire.arena->node(e)).line, (*self->wire.arena->node(e)).num)) != 0)
                 return -1;
             /* PH-52: `obj[k] = v;` rewrites the parsed read sugar into a
                `set(k, v)` call. Only a plain `=` statement with an lvalue
@@ -4194,7 +4194,7 @@ impl StmtDeclNodeOps for Stmt {
                                    || strncmp((*self->wire.arena->node(recv)).text, "struct Str", 10) == 0))))
                     recv = (*self->wire.arena->node(recv)).a;
                 if (recv < 0 || (*self->wire.arena->node(recv)).kind != N_VAR)
-                    return diag::ct_sem_error(source::pos_new(cl, cc),
+                    return diag::ct_sem_error(source::ct_PosNs::new(cl, cc),
                         "a custom subscript write needs a statement and an lvalue receiver",
                         ct_PsUtilNs::path());
                 if (csk == 4) {
@@ -4204,11 +4204,11 @@ impl StmtDeclNodeOps for Stmt {
                        write form, so no `get` fallback and no form 2. */
                     if (self->wire.ex->slices.subscript->iface_index_method(
                             (*self->wire.arena->node(e)).text, "set", 2,
-                            (*self->wire.arena->node(e)).b, source::pos_new(cl, cc), 1, e) != 0)
+                            (*self->wire.arena->node(e)).b, source::ct_PosNs::new(cl, cc), 1, e) != 0)
                         return -1;
                     cform = 1;
                 } else {
-                    cform = self->wire.ex->slices.subscript->custom_index_write_form(e, source::pos_new(cl, cc));
+                    cform = self->wire.ex->slices.subscript->custom_index_write_form(e, source::ct_PosNs::new(cl, cc));
                     if (cform < 0) return -1;
                 }
                 if (cform == 2) {
@@ -4255,7 +4255,7 @@ impl StmtDeclNodeOps for Stmt {
                     struct Scope *w11_scope_178 = symbols::sym_scope(self->wire.sym);
                     if (vi >= 0 && (w11_scope_178->var_at(vi)->autodrop
                                     || w11_scope_178->var_at(vi)->borrowed))
-                        return diag::ct_sem_error(source::pos_new(cl, cc),
+                        return diag::ct_sem_error(source::ct_PosNs::new(cl, cc),
                             "a custom subscript set cannot take an 'own' or 'borrow' value",
                             ct_PsUtilNs::path());
                 }

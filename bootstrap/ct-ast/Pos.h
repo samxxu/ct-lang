@@ -21,6 +21,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -475,7 +476,9 @@ struct source_Pos {
     int line;
     int col;
 };
-struct source_Pos ct_source_pos_new(int, int);
-int ct_source_pos_eq(struct source_Pos, struct source_Pos);
+struct source_ct_PosNs {
+};
+struct source_Pos ct_source_ct_PosNs_new(int ln, int cl);
+int ct_source_ct_PosNs_eq(struct source_Pos a, struct source_Pos b);
 
 #endif

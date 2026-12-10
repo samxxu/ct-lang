@@ -82,7 +82,7 @@ pub void line_index_pos(struct LineIndex *ix, int offset, struct Pos *out)
 
     if (!out) return;
     if (!ix || ix->count <= 0) {
-        *out = source::pos_new(1, 1);
+        *out = source::ct_PosNs::new(1, 1);
         return;
     }
     if (offset < 0) offset = 0;
@@ -96,7 +96,7 @@ pub void line_index_pos(struct LineIndex *ix, int offset, struct Pos *out)
         else hi = mid - 1;
     }
     line = lo + 1;
-    *out = source::pos_new(line, offset - ix->starts[lo] + 1);
+    *out = source::ct_PosNs::new(line, offset - ix->starts[lo] + 1);
 }
 
 pub int line_index_offset(struct LineIndex *ix, int ln, int cl)

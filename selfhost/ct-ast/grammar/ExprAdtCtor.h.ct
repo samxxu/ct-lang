@@ -156,20 +156,20 @@ impl ExprAdt for ct_ExprAdtCtor {
             }
         }
         if (adt < 0) {
-            return diag::ct_sem_error(source::pos_new(tline, tcol),
+            return diag::ct_sem_error(source::ct_PosNs::new(tline, tcol),
                 source::ct_scratch_fmt("'%s' is not an ADT", rn),
                 ct_PsUtilNs::path());
         }
         v = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adt_variant(adt, vname);
         if (v < 0) {
             adts = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
-            return diag::ct_sem_error(source::pos_new(vline, vcol), source::ct_scratch_fmt(
+            return diag::ct_sem_error(source::ct_PosNs::new(vline, vcol), source::ct_scratch_fmt(
                 "unknown variant '%s' of ADT '%s'", vname, adts[adt].name),
                 ct_PsUtilNs::path());
         }
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("("))) {
             adts = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
-            return diag::ct_sem_error(source::pos_new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
+            return diag::ct_sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                 source::ct_scratch_fmt("expected '(' after '%s.%s'",
                                          adts[adt].name, vname),
                 ct_PsUtilNs::path());
@@ -182,7 +182,7 @@ impl ExprAdt for ct_ExprAdtCtor {
         nargs = 0;
         for (a = args; a > 0; a = (*self->e->wire.arena->node(a)).next) nargs++;
         if (nargs != nfields) {
-            return diag::ct_sem_error(source::pos_new(tline, tcol), source::ct_scratch_fmt(
+            return diag::ct_sem_error(source::ct_PosNs::new(tline, tcol), source::ct_scratch_fmt(
                 "'%s.%s' takes %d argument%s, but %d given",
                 adts[adt].name, vname, nfields, nfields == 1 ? "" : "s", nargs),
                 ct_PsUtilNs::path());
@@ -207,7 +207,7 @@ impl ExprAdt for ct_ExprAdtCtor {
                 if (!self->e->slices.closure->arg_is_closure(cur)) {
                     int na;
                     if (self->e->slices.types->lit_coerce(ft, cur) != 0) return -1;
-                    na = self->e->slices.call_check->binding_convert(cur, ft, source::pos_new(aline, acol));
+                    na = self->e->slices.call_check->binding_convert(cur, ft, source::ct_PosNs::new(aline, acol));
                     if (na < 0) return -1;
                     if (na != cur) {
                         (*self->e->wire.arena->node(na)).next = nx;
@@ -233,7 +233,7 @@ impl ExprAdt for ct_ExprAdtCtor {
             aline = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) ? expr_call_site(self->e->slices.call_check)->arg_line[expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
             acol = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) ? expr_call_site(self->e->slices.call_check)->arg_col[expr_call_site(self->e->slices.call_check)->arg_base + k] : tcol;
             if (self->e->wire.sup->ps_str_store_warn( a, adts[adt].variants[v].fields[k].type,
-                                          source::pos_new(aline, acol)) != 0)
+                                          source::ct_PosNs::new(aline, acol)) != 0)
                 return -1;
             az = 0;
             aty = grammar::chk_type_text(a, &az);
@@ -250,7 +250,7 @@ impl ExprAdt for ct_ExprAdtCtor {
             if (rc != 1) continue;
             aline = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) ? expr_call_site(self->e->slices.call_check)->arg_line[expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
             acol = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) ? expr_call_site(self->e->slices.call_check)->arg_col[expr_call_site(self->e->slices.call_check)->arg_base + k] : tcol;
-            return diag::ct_sem_error(source::pos_new(aline, acol), source::ct_scratch_fmt(
+            return diag::ct_sem_error(source::ct_PosNs::new(aline, acol), source::ct_scratch_fmt(
                 "argument %d of '%s.%s': expected '%s', got '%s'",
                 k + 1, adts[adt].name, vname,
                 adts[adt].variants[v].fields[k].type, aty), ct_PsUtilNs::path());
@@ -411,43 +411,43 @@ impl ExprNew for ct_ExprAdtCtor {
         nline = self->e->wire.stream.line();
         ncol = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
         if (self->e->slices.types->static_init)
-            return diag::ct_sem_error(source::pos_new(nline, ncol),
+            return diag::ct_sem_error(source::ct_PosNs::new(nline, ncol),
                 "'new' cannot initialize a static object; it allocates at run time, so assign it in the function body",
                 ct_PsUtilNs::path());
         self->e->wire.sup->ps_lex_next();              /* new */
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{"))
-            return diag::ct_sem_error(source::pos_new(nline, ncol),
+            return diag::ct_sem_error(source::ct_PosNs::new(nline, ncol),
                 "'new' needs a named struct type before its initializer, as in 'new Point { 1, 2 }'",
                 ct_PsUtilNs::path());
         if (self->e->slices.type_parse->parse_type_text(&tbuf) != 0) return -1;
         if (strncmp(tbuf, "struct ", 7) != 0)
-            return diag::ct_sem_error(source::pos_new(nline, ncol),
+            return diag::ct_sem_error(source::ct_PosNs::new(nline, ncol),
                 "'new' only accepts a named struct type; scalars, pointers, arrays, unions, enums and built-in handles are not boxed",
                 ct_PsUtilNs::path());
         base = tbuf + 7;
         if (strchr(base, '*') || strchr(base, '[') || strchr(base, '<'))
-            return diag::ct_sem_error(source::pos_new(nline, ncol),
+            return diag::ct_sem_error(source::ct_PosNs::new(nline, ncol),
                 "'new' only accepts a plain named struct type; pointers, arrays and generic instances are not boxed",
                 ct_PsUtilNs::path());
                 struct AdtTable *w11_adt_296 = symbols::sym_adt(self->e->wire.sym);
         si = w11_adt_296->find_struct(base);
         if (si < 0)
-            return diag::ct_sem_error(source::pos_new(nline, ncol),
+            return diag::ct_sem_error(source::ct_PosNs::new(nline, ncol),
                 "'new' only accepts a named struct type declared in this program",
                 ct_PsUtilNs::path());
         if (w11_adt_296->struct_at(si)->is_template || w11_adt_296->struct_at(si)->is_inst)
-            return diag::ct_sem_error(source::pos_new(nline, ncol),
+            return diag::ct_sem_error(source::ct_PosNs::new(nline, ncol),
                 "'new' only accepts a named non-generic struct type; instantiate the generic first and box the value",
                 ct_PsUtilNs::path());
         if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
             || strncmp(base, "MapEntry_", 9) == 0
             || strncmp(base, "Option_", 7) == 0 || strncmp(base, "Result_", 7) == 0
             || strncmp(base, "U16String", 9) == 0 || strncmp(base, "U16Str", 6) == 0)
-            return diag::ct_sem_error(source::pos_new(nline, ncol),
+            return diag::ct_sem_error(source::ct_PosNs::new(nline, ncol),
                 "'new' does not box built-in handles, containers or borrowed views",
                 ct_PsUtilNs::path());
         if (strcmp(base, "String") == 0 || strcmp(base, "Str") == 0)
-            return diag::ct_sem_error(source::pos_new(nline, ncol),
+            return diag::ct_sem_error(source::ct_PosNs::new(nline, ncol),
                 "'new String' / 'new Str' is not supported; use the literal, 'to_string()' or 'as_str()'",
                 ct_PsUtilNs::path());
         if (symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpl_find("Box", self->e->modes.cur_unit) < 0)
@@ -457,7 +457,7 @@ impl ExprNew for ct_ExprAdtCtor {
             const char *nmsg = source::ct_internf(
                      "'new %s' needs a brace initializer; only 'new T { ... }' is supported", base);
             if (!nmsg) return self->e->wire.sup->ps_fail( "out of memory");
-            return diag::ct_sem_error(source::pos_new(nline, ncol), nmsg, ct_PsUtilNs::path());
+            return diag::ct_sem_error(source::ct_PosNs::new(nline, ncol), nmsg, ct_PsUtilNs::path());
         }
         {
             /* SH-115: the payload is the template's brace initializer, so the
@@ -466,10 +466,10 @@ impl ExprNew for ct_ExprAdtCtor {
             int bc = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
             if (self->e->wire.sup->ps_init_raw( &raw) != 0) return -1;
             if (self->e->wire.sup->ps_raw_method_call( raw))
-                return diag::ct_sem_error(source::pos_new(bl, bc),
+                return diag::ct_sem_error(source::ct_PosNs::new(bl, bc),
                     "an aggregate initializer with a method call is not supported yet in `new`; build the value in an automatic local first",
                     ct_PsUtilNs::path());
-            if (grammar::chk_brace_init(tbuf, raw, source::pos_new(bl, bc)) != 0) return -1;
+            if (grammar::chk_brace_init(tbuf, raw, source::ct_PosNs::new(bl, bc)) != 0) return -1;
         }
         fixed = (char *)0;
         fixedcap = 0;
@@ -485,7 +485,7 @@ impl ExprNew for ct_ExprAdtCtor {
             aa[0] = (char *)tbuf;
             cc[0] = (char *)tbuf;
             if (self->e->slices.instantiate->inst_make("Box", 1, aa, cc, &enc, 0,
-                                source::pos_new(nline, ncol)) != 0) {
+                                source::ct_PosNs::new(nline, ncol)) != 0) {
                 free(fixed);
                 return -1;
             }

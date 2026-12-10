@@ -117,6 +117,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -760,7 +761,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprStaticType_grammar_ExprStat
         (*ct_ast_Arena_node(_self->e->wire.arena, n)).num = 0;
         if ((((unsized && (!warned)) && first_dim) && (!((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && (ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "[") || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "="))))))         {
             warned = 1;
-            if (ct_diag_ct_slice_warn(ct_source_pos_new(dline, dcol), "'T a[]' is deprecated; write 'T[]' for a slice or 'T a[N]' for an array", ct_grammar_ct_PsUtilNs_path()) != 0)             {
+            if (ct_diag_ct_slice_warn(ct_source_ct_PosNs_new(dline, dcol), "'T a[]' is deprecated; write 'T[]' for a slice or 'T a[N]' for an array", ct_grammar_ct_PsUtilNs_path()) != 0)             {
                 return (-1);
             }
         }
@@ -1342,15 +1343,15 @@ static __attribute__((unused)) int ct_grammar_ct_ExprStaticType_grammar_ExprStat
         at = (*ct_ast_Arena_node(_self->e->wire.arena, at)).a;
     }
     if (k == 1)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new((*ct_ast_Arena_node(_self->e->wire.arena, at)).line, (*ct_ast_Arena_node(_self->e->wire.arena, at)).num), "a Vec subscript is read-only; use set(i, v)", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, at)).line, (*ct_ast_Arena_node(_self->e->wire.arena, at)).num), "a Vec subscript is read-only; use set(i, v)", ct_grammar_ct_PsUtilNs_path());
     }
     if (k == 3)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new((*ct_ast_Arena_node(_self->e->wire.arena, at)).line, (*ct_ast_Arena_node(_self->e->wire.arena, at)).num), "a custom subscript supports only '='; use set(k, v)", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, at)).line, (*ct_ast_Arena_node(_self->e->wire.arena, at)).num), "a custom subscript supports only '='; use set(k, v)", ct_grammar_ct_PsUtilNs_path());
     }
     if (k == 4)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new((*ct_ast_Arena_node(_self->e->wire.arena, at)).line, (*ct_ast_Arena_node(_self->e->wire.arena, at)).num), "a custom subscript supports only '='; use set(k, v)", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, at)).line, (*ct_ast_Arena_node(_self->e->wire.arena, at)).num), "a custom subscript supports only '='; use set(k, v)", ct_grammar_ct_PsUtilNs_path());
     }
-    return ct_diag_ct_sem_error(ct_source_pos_new((*ct_ast_Arena_node(_self->e->wire.arena, at)).line, (*ct_ast_Arena_node(_self->e->wire.arena, at)).num), "a Map subscript is read-only; use put(k, v)", ct_grammar_ct_PsUtilNs_path());
+    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, at)).line, (*ct_ast_Arena_node(_self->e->wire.arena, at)).num), "a Map subscript is read-only; use put(k, v)", ct_grammar_ct_PsUtilNs_path());
 }
 
 /* selfhost/ct-ast/grammar/ExprStaticType.h.ct:1147 */
@@ -1365,9 +1366,9 @@ static __attribute__((unused)) int ct_grammar_ct_ExprStaticType_grammar_ExprStat
         at = (*ct_ast_Arena_node(_self->e->wire.arena, at)).a;
     }
     if (((k == 3) || (k == 4)))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new((*ct_ast_Arena_node(_self->e->wire.arena, at)).line, (*ct_ast_Arena_node(_self->e->wire.arena, at)).num), "cannot take the address of a custom subscript; bind it to a local first", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, at)).line, (*ct_ast_Arena_node(_self->e->wire.arena, at)).num), "cannot take the address of a custom subscript; bind it to a local first", ct_grammar_ct_PsUtilNs_path());
     }
-    return ct_diag_ct_sem_error(ct_source_pos_new((*ct_ast_Arena_node(_self->e->wire.arena, at)).line, (*ct_ast_Arena_node(_self->e->wire.arena, at)).num), "cannot take the address of a container subscript; bind it to a local first", ct_grammar_ct_PsUtilNs_path());
+    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, at)).line, (*ct_ast_Arena_node(_self->e->wire.arena, at)).num), "cannot take the address of a container subscript; bind it to a local first", ct_grammar_ct_PsUtilNs_path());
 }
 
 /* selfhost/ct-ast/grammar/ExprStaticType.h.ct:1166 */

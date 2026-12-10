@@ -35,6 +35,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -860,12 +861,12 @@ int ct_grammar_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * 
             }
             snprintf(msg, sizeof(msg), "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'", w11_fns_36->__symbols_fnops_vptr->fn_at(w11_fns_36, callee)->name, (pname ? pname : "?"), wline);
             if (check_mode)             {
-                ct_diag_ct_sem_error(ct_source_pos_new(grammar_mem2_calls[c].line, 1), msg, path);
+                ct_diag_ct_sem_error(ct_source_ct_PosNs_new(grammar_mem2_calls[c].line, 1), msg, path);
                 errors++;
             }
             else             {
                 if (types_level > 0)                 {
-                    if (ct_diag_ct_type_fail(ct_source_pos_new(grammar_mem2_calls[c].line, 1), msg, path) != 0)                     {
+                    if (ct_diag_ct_type_fail(ct_source_ct_PosNs_new(grammar_mem2_calls[c].line, 1), msg, path) != 0)                     {
                         errors++;
                     }
                 }

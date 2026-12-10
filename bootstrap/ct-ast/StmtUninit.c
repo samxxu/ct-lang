@@ -108,6 +108,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -769,7 +770,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_uninit_check(void *self, 
         if (defd)         {
             continue;
         }
-        return ct_diag_ct_sem_error(ct_source_pos_new(line, 0), "read of uninitialized variable", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, 0), "read of uninitialized variable", ct_grammar_ct_PsUtilNs_path());
     }
     return 0;
 }

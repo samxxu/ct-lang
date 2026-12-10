@@ -25,6 +25,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -523,7 +524,7 @@ char * ct_program_prog_alloc(int size) {
 }
 /* selfhost/ct-ast/program/BuildApi.h.ct:74 */
 struct source_Pos ct_program_prog_pos(int ln, int cl) {
-    return ct_source_pos_new(ln, cl);
+    return ct_source_ct_PosNs_new(ln, cl);
 }
 /* selfhost/ct-ast/program/BuildApi.h.ct:82 */
 const char * ct_program_prog_intern(const char * s) {

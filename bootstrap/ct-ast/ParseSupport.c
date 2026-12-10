@@ -47,6 +47,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -1267,7 +1268,7 @@ int ct_grammar_ParseSupport_ps_opaque_value_check(struct grammar_ParseSupport *s
     if ((!_self->__grammar_supportops_vptr->opaque_value_type(_self, type, 0, (&name))))     {
         return 0;
     }
-    return ct_diag_ct_sem_error(ct_source_pos_new(((srcpos.line < 1) ? 1 : srcpos.line), ((srcpos.col < 1) ? 1 : srcpos.col)), ct_source_ct_scratch_fmt("opaque type '%s' cannot be used by value; use a pointer (D-037)", ((name && name[0]) ? name : "?")), ct_grammar_ct_PsUtilNs_path());
+    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(((srcpos.line < 1) ? 1 : srcpos.line), ((srcpos.col < 1) ? 1 : srcpos.col)), ct_source_ct_scratch_fmt("opaque type '%s' cannot be used by value; use a pointer (D-037)", ((name && name[0]) ? name : "?")), ct_grammar_ct_PsUtilNs_path());
 }
 
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:717 */
@@ -1328,7 +1329,7 @@ int ct_grammar_ParseSupport_ps_decl_name_check(struct grammar_ParseSupport *self
     if ((((name[0] == '_') && (name[1] == '_')) || (((name[0] == '_') && (name[1] >= 'A')) && (name[1] <= 'Z'))))     {
         int line = (_self->wire.lex ? ct_lex_TokenStream_line(&_self->wire.stream) : 1);
         int col = (_self->wire.lex ? ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1) : 0);
-        if (ct_diag_ct_name_warn(ct_source_pos_new(line, col), ct_source_ct_internf("declaration name '%s' is reserved for the C implementation", name), ct_grammar_ct_PsUtilNs_path()) != 0)         {
+        if (ct_diag_ct_name_warn(ct_source_ct_PosNs_new(line, col), ct_source_ct_internf("declaration name '%s' is reserved for the C implementation", name), ct_grammar_ct_PsUtilNs_path()) != 0)         {
             return ct_grammar_ParseSupport_ps_fail(_self, "too many warnings");
         }
     }
@@ -2280,7 +2281,7 @@ int ct_grammar_ParseSupport_ps_maybe_box(struct grammar_ParseSupport *self, int 
     char msg[MAX_TEXT * 2];
     if (ct_grammar_ParseSupport_ps_expr_is_slice(_self, n))     {
         snprintf(msg, sizeof(msg), "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view", trait);
-        return ct_diag_ct_sem_error(ct_source_pos_new((*ct_ast_Arena_node(_self->wire.arena, n)).line, (((*ct_ast_Arena_node(_self->wire.arena, n)).num > 0) ? (*ct_ast_Arena_node(_self->wire.arena, n)).num : 1)), msg, ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->wire.arena, n)).line, (((*ct_ast_Arena_node(_self->wire.arena, n)).num > 0) ? (*ct_ast_Arena_node(_self->wire.arena, n)).num : 1)), msg, ct_grammar_ct_PsUtilNs_path());
     }
     ct_grammar_ct_PsSem_clear_error();
     bnode = ct_grammar_ct_PsSem_maybe_box(n, trait, addr);

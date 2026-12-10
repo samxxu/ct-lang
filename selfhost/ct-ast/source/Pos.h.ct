@@ -18,18 +18,26 @@ pub struct Pos {
     int col;
 }
 
-/* Parameters are spelled `ln`/`cl` so that a bare adjacent-int position pair
-   signature no longer exists anywhere in the tree: R2-2's acceptance is the
-   textual count, and a constructor that reintroduced the pair would defeat it. */
-pub struct Pos pos_new(int ln, int cl)
-{
-    struct Pos p;
-    p.line = ln;
-    p.col = cl;
-    return p;
+/* REF-3c O7.6: the value type stays a `row` record (REF-3b §6), so the two
+   constructors/readers live on a 0-field static namespace; the record itself
+   gains no method. Parameters are spelled `ln`/`cl` so that a bare adjacent-int
+   position pair signature no longer exists anywhere in the tree: R2-2's
+   acceptance is the textual count, and a constructor that reintroduced the
+   pair would defeat it. */
+pub struct ct_PosNs {
 }
 
-pub int pos_eq(struct Pos a, struct Pos b)
-{
-    return a.line == b.line && a.col == b.col;
+impl ct_PosNs {
+    pub static struct Pos new(int ln, int cl)
+    {
+        struct Pos p;
+        p.line = ln;
+        p.col = cl;
+        return p;
+    }
+
+    pub static int eq(struct Pos a, struct Pos b)
+    {
+        return a.line == b.line && a.col == b.col;
+    }
 }

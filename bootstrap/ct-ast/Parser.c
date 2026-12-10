@@ -99,6 +99,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -622,16 +623,16 @@ static int ct_grammar_ct_ParseDecl_grammar_ParseTopOps_top_decl_map_guard(void *
     dline = ct_lex_TokenStream_line(&_self->p->wire.stream);
     dcol = ((ct_lex_TokenStream_tokstart(&_self->p->wire.stream) - ct_lex_TokenStream_lstart(&_self->p->wire.stream)) + 1);
     if (((ct_lex_TokenStream_peek(&_self->p->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->p->wire.stream, "impl")))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(dline, dcol), "a .m.ct unit cannot contain an impl", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(dline, dcol), "a .m.ct unit cannot contain an impl", ct_grammar_ct_PsUtilNs_path());
     }
     if (((ct_lex_TokenStream_peek(&_self->p->wire.stream) == T_ID) && (((ct_lex_TokenStream_tok_is(&_self->p->wire.stream, "typedef") || ct_lex_TokenStream_tok_is(&_self->p->wire.stream, "struct")) || ct_lex_TokenStream_tok_is(&_self->p->wire.stream, "union")) || ct_lex_TokenStream_tok_is(&_self->p->wire.stream, "enum"))))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(dline, dcol), "a .m.ct unit cannot declare a type", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(dline, dcol), "a .m.ct unit cannot declare a type", ct_grammar_ct_PsUtilNs_path());
     }
     if (((ct_lex_TokenStream_peek(&_self->p->wire.stream) == T_ID) && (ct_lex_TokenStream_tok_is(&_self->p->wire.stream, "static") || ct_lex_TokenStream_tok_is(&_self->p->wire.stream, "inline"))))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(dline, dcol), "a .m.ct unit cannot declare a function", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(dline, dcol), "a .m.ct unit cannot declare a function", ct_grammar_ct_PsUtilNs_path());
     }
     if (((ct_lex_TokenStream_peek(&_self->p->wire.stream) == T_ID) && (((ct_lex_TokenStream_tok_is(&_self->p->wire.stream, "extern") || ct_lex_TokenStream_tok_is(&_self->p->wire.stream, "own")) || ct_lex_TokenStream_tok_is(&_self->p->wire.stream, "__attribute__")) || ct_lex_TokenStream_tok_is(&_self->p->wire.stream, "_Alignas"))))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(dline, dcol), "a .m.ct unit cannot declare a global variable", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(dline, dcol), "a .m.ct unit cannot declare a global variable", ct_grammar_ct_PsUtilNs_path());
     }
     dn = _self->p->__grammar_parseops_vptr->parse_func(_self->p, 0, 0, 0);
     if (((dn < 0) && (dn != NO_NODE)))     {
@@ -639,12 +640,12 @@ static int ct_grammar_ct_ParseDecl_grammar_ParseTopOps_top_decl_map_guard(void *
     }
     dk = ((dn == NO_NODE) ? (-1) : (*ct_ast_Arena_node(_self->p->wire.arena, dn)).kind);
     if (dn == NO_NODE)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(dline, dcol), "a .m.ct unit cannot declare a function", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(dline, dcol), "a .m.ct unit cannot declare a function", ct_grammar_ct_PsUtilNs_path());
     }
     if (dk == N_FUNC)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(dline, dcol), "a .m.ct unit cannot define a function", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(dline, dcol), "a .m.ct unit cannot define a function", ct_grammar_ct_PsUtilNs_path());
     }
-    return ct_diag_ct_sem_error(ct_source_pos_new(dline, dcol), "a .m.ct unit cannot declare a global variable", ct_grammar_ct_PsUtilNs_path());
+    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(dline, dcol), "a .m.ct unit cannot declare a global variable", ct_grammar_ct_PsUtilNs_path());
 }
 
 const struct grammar_ParseTopOps_vtbl ct_grammar_ct_ParseDecl_grammar_ParseTopOps_vtable = {
@@ -701,9 +702,9 @@ static int ct_grammar_ct_ParseDecl_grammar_ParseTopOwnOps_top_decl_own_guard(voi
     ct_lex_TokenStream_set_tokstr_ptr(&_self->p->wire.stream, save_text_ptr);
     ct_lex_TokenStream_set_tokstr_len(&_self->p->wire.stream, save_text_len);
     if (look)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->p->wire.stream), 1), "'own' in a return type is not supported;"" mark the call site instead: 'own struct <T> *p = factory();'", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->p->wire.stream), 1), "'own' in a return type is not supported;"" mark the call site instead: 'own struct <T> *p = factory();'", ct_grammar_ct_PsUtilNs_path());
     }
-    return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->p->wire.stream), 1), "'own' is only allowed inside a function body", ct_grammar_ct_PsUtilNs_path());
+    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->p->wire.stream), 1), "'own' is only allowed inside a function body", ct_grammar_ct_PsUtilNs_path());
 }
 
 const struct grammar_ParseTopOwnOps_vtbl ct_grammar_ct_ParseDecl_grammar_ParseTopOwnOps_vtable = {
@@ -831,10 +832,10 @@ static int ct_grammar_ct_ParseDecl_grammar_ParseDeclAheadOps_parse_type_alias(vo
     line = ct_lex_TokenStream_line(&_self->p->wire.stream);
     col = ((ct_lex_TokenStream_tokstart(&_self->p->wire.stream) - ct_lex_TokenStream_lstart(&_self->p->wire.stream)) + 1);
     if (((!_self->p->state.unit_is_hdr) && (!_self->p->scratch.unit_is_map)))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(line, col), "a type alias is only allowed in a .h.ct or .m.ct unit", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, col), "a type alias is only allowed in a .h.ct or .m.ct unit", ct_grammar_ct_PsUtilNs_path());
     }
     if ((_self->p->scratch.unit_is_map && (!is_pub)))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(line, col), "a type alias in a .m.ct unit must be 'pub'", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, col), "a type alias in a .m.ct unit must be 'pub'", ct_grammar_ct_PsUtilNs_path());
     }
     ct_grammar_ParseSupport_ps_lex_next(_self->p->wire.sup);
     if (ct_lex_TokenStream_peek(&_self->p->wire.stream) != T_ID)     {
@@ -866,7 +867,7 @@ static int ct_grammar_ct_ParseDecl_grammar_ParseDeclAheadOps_parse_type_alias(vo
         ct_symbols_sym_aliases(_self->p->wire.sym)->table->alias_decl--;
         struct symbols_AliasExport * w11_alias_export_13 = ct_symbols_sym_aliases(_self->p->wire.sym);
         w11_alias_export_13->__symbols_typealiasops_vptr->abort_type_alias(w11_alias_export_13);
-        return ct_diag_ct_sem_error(ct_source_pos_new(line, col), "an atomic value cannot be a typedef target", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, col), "an atomic value cannot be a typedef target", ct_grammar_ct_PsUtilNs_path());
     }
     ct_symbols_sym_aliases(_self->p->wire.sym)->table->alias_decl--;
     if (ct_grammar_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->saw_trait)     {
@@ -1332,7 +1333,7 @@ static int ct_grammar_ct_ParseDecl_grammar_ParseDeclOps_top_decl(void *self, int
         return _self->__grammar_parsetopownops_vptr->top_decl_own_guard(_self);
     }
     if (((ct_lex_TokenStream_peek(&_self->p->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->p->wire.stream, "borrow")))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->p->wire.stream), 1), "'borrow' is only allowed inside a function body", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->p->wire.stream), 1), "'borrow' is only allowed inside a function body", ct_grammar_ct_PsUtilNs_path());
     }
     if (((ct_lex_TokenStream_peek(&_self->p->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->p->wire.stream, "typedef")))     {
         n = _self->p->__grammar_parsetypedefops_vptr->parse_typedef(_self->p, is_pub);
@@ -1384,7 +1385,7 @@ static int ct_grammar_ct_ParseDecl_grammar_ParseDeclOps_top_decl(void *self, int
                                             ct_grammar_ParseSupport_ps_lex_next(_self->p->wire.sup);
                                             n = _self->p->__grammar_parseops_vptr->parse_func(_self->p, 1, is_pub, 0);
                                             if (((n > 0) && ((*ct_ast_Arena_node(_self->p->wire.arena, n)).kind != N_FUNC)))                                             {
-                                                return ct_diag_ct_sem_error(ct_source_pos_new(iline, icol), "'inline' can only declare a function", ct_grammar_ct_PsUtilNs_path());
+                                                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(iline, icol), "'inline' can only declare a function", ct_grammar_ct_PsUtilNs_path());
                                             }
                                             if (n > 0)                                             {
                                                 (*ct_ast_Arena_node(_self->p->wire.arena, n)).num = 1;
@@ -1406,7 +1407,7 @@ static int ct_grammar_ct_ParseDecl_grammar_ParseDeclOps_top_decl(void *self, int
                                             }
                                             n = _self->p->__grammar_parseops_vptr->parse_func(_self->p, in_static, is_pub, 0);
                                             if (((n > 0) && ((*ct_ast_Arena_node(_self->p->wire.arena, n)).kind != N_FUNC)))                                             {
-                                                return ct_diag_ct_sem_error(ct_source_pos_new(iline, icol), "'inline' can only declare a function", ct_grammar_ct_PsUtilNs_path());
+                                                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(iline, icol), "'inline' can only declare a function", ct_grammar_ct_PsUtilNs_path());
                                             }
                                             if (n > 0)                                             {
                                                 (*ct_ast_Arena_node(_self->p->wire.arena, n)).num = 1;
@@ -1419,7 +1420,7 @@ static int ct_grammar_ct_ParseDecl_grammar_ParseDeclOps_top_decl(void *self, int
                                             else                                             {
                                                 if (((ct_lex_TokenStream_peek(&_self->p->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->p->wire.stream, "extern")))                                                 {
                                                     if ((_self->p->state.c_strict && (!_self->p->scratch.unit_is_map)))                                                     {
-                                                        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->p->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->p->wire.stream) - ct_lex_TokenStream_lstart(&_self->p->wire.stream)) + 1)), "a strict C boundary forbids direct C declarations;"" use <base>.shim.h or a .m.ct mapping", ct_grammar_ct_PsUtilNs_path());
+                                                        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->p->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->p->wire.stream) - ct_lex_TokenStream_lstart(&_self->p->wire.stream)) + 1)), "a strict C boundary forbids direct C declarations;"" use <base>.shim.h or a .m.ct mapping", ct_grammar_ct_PsUtilNs_path());
                                                     }
                                                     int eline;
                                                     int ecol;
@@ -1435,12 +1436,12 @@ static int ct_grammar_ct_ParseDecl_grammar_ParseDeclOps_top_decl(void *self, int
                                                         }
                                                         else                                                         {
                                                             if ((*ct_ast_Arena_node(_self->p->wire.arena, n)).kind == N_FUNC)                                                             {
-                                                                return ct_diag_ct_sem_error(ct_source_pos_new(eline, ecol), "an extern declaration cannot define a function", ct_grammar_ct_PsUtilNs_path());
+                                                                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(eline, ecol), "an extern declaration cannot define a function", ct_grammar_ct_PsUtilNs_path());
                                                             }
                                                             else                                                             {
                                                                 (*ct_ast_Arena_node(_self->p->wire.arena, n)).aux = 2;
                                                                 if ((*ct_ast_Arena_node(_self->p->wire.arena, n)).a >= 0)                                                                 {
-                                                                    return ct_diag_ct_sem_error(ct_source_pos_new(eline, ecol), "an extern declaration cannot have an initialiser", ct_grammar_ct_PsUtilNs_path());
+                                                                    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(eline, ecol), "an extern declaration cannot have an initialiser", ct_grammar_ct_PsUtilNs_path());
                                                                 }
                                                             }
                                                         }
@@ -1597,7 +1598,7 @@ static int ct_grammar_ct_ParseDecl_grammar_ParseDeclDropOps_drop_release_walk(vo
             field = (*ct_ast_Arena_node(_self->p->wire.arena, recv)).text2;
             for (k = 0; k < (*nseen); k++)             {
                 if (strcmp((seen + (k * MAX_TEXT)), field) == 0)                 {
-                    return ct_diag_ct_sem_error(ct_source_pos_new((*ct_ast_Arena_node(_self->p->wire.arena, n)).line, (int)((*ct_ast_Arena_node(_self->p->wire.arena, n)).num)), ct_source_ct_scratch_fmt("field '%s' is released more than once in drop()", field), ct_grammar_ct_PsUtilNs_path());
+                    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->p->wire.arena, n)).line, (int)((*ct_ast_Arena_node(_self->p->wire.arena, n)).num)), ct_source_ct_scratch_fmt("field '%s' is released more than once in drop()", field), ct_grammar_ct_PsUtilNs_path());
                 }
             }
             if ((*nseen) < 32)             {
@@ -1788,7 +1789,7 @@ static int ct_grammar_ct_ParseTrait_grammar_ParseTraitOps_trait_index_marker(voi
     m->is_index = 1;
     ct_grammar_ParseSupport_ps_lex_next(h_p->wire.sup);
     if (((ct_lex_TokenStream_peek(&h_p->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&h_p->wire.stream, "index")))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "the 'index' marker goes after the parameter list and before ';'", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "the 'index' marker goes after the parameter list and before ';'", ct_grammar_ct_PsUtilNs_path());
     }
     if (((strcmp(m->name, "set") == 0) && (!(m->ret && (strcmp(m->ret, "void") == 0)))))     {
         const char * sig = _self->__grammar_parsetraitops_vptr->trait_sig_text(_self, ti, mi);
@@ -1796,7 +1797,7 @@ static int ct_grammar_ct_ParseTrait_grammar_ParseTraitOps_trait_index_marker(voi
             return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
         }
         msg = ct_source_ct_scratch_fmt("an indexed 'set' must return void: '%s'", sig);
-        return ct_diag_ct_sem_error(ct_source_pos_new(nline, ncol), msg, ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(nline, ncol), msg, ct_grammar_ct_PsUtilNs_path());
     }
     want = ((strcmp(m->name, "get") == 0) ? 1 : ((strcmp(m->name, "set") == 0) ? 2 : (-1)));
     if ((((want > 0) && (m->nparams == want)) && m->__symbols_methodsigops_vptr->has_params(m)))     {
@@ -1821,7 +1822,7 @@ static int ct_grammar_ct_ParseTrait_grammar_ParseTraitOps_trait_index_marker(voi
                 continue;
             }
             msg = ct_source_ct_scratch_fmt("trait '%s' marks more than one indexed '%s' for key type '%s'", tname, mname, decl);
-            return ct_diag_ct_sem_error(ct_source_pos_new(mkline, mkcol), msg, ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(mkline, mkcol), msg, ct_grammar_ct_PsUtilNs_path());
         }
     }
     return 0;
@@ -1880,7 +1881,7 @@ static int ct_grammar_ct_ParseTrait_grammar_ParseTraitOps_parse_trait_body(void 
                 }
             }
         }
-        if ((((*ct_ast_Arena_node(h_p->wire.arena, p)).aux == 1) && (_self->body->__grammar_parsebodyops_vptr->check_borrow_param(_self->body, p, ct_source_pos_new((*ct_ast_Arena_node(h_p->wire.arena, p)).line, 1)) != 0)))         {
+        if ((((*ct_ast_Arena_node(h_p->wire.arena, p)).aux == 1) && (_self->body->__grammar_parsebodyops_vptr->check_borrow_param(_self->body, p, ct_source_ct_PosNs_new((*ct_ast_Arena_node(h_p->wire.arena, p)).line, 1)) != 0)))         {
             ct_grammar_ParseSupport_ps_pop_scope(h_p->wire.sup);
             return (-1);
         }
@@ -1938,10 +1939,10 @@ static int ct_grammar_ct_ParseTrait_grammar_ParseTraitOps_ptr_method(void *self,
     const char * pname;
     mline = ct_lex_TokenStream_line(&h_p->wire.stream);
     if (((h_p->scratch.unit_is_map && (ct_lex_TokenStream_peek(&h_p->wire.stream) == T_ID)) && ct_lex_TokenStream_tok_is(&h_p->wire.stream, "mut")))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(mline, ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "receiver mutability is written after the parameter list: 'int f() mut;'", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(mline, ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "receiver mutability is written after the parameter list: 'int f() mut;'", ct_grammar_ct_PsUtilNs_path());
     }
     if ((((!h_p->scratch.unit_is_map) && (ct_lex_TokenStream_peek(&h_p->wire.stream) == T_ID)) && ct_lex_TokenStream_tok_is(&h_p->wire.stream, "index")))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(mline, ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "the 'index' marker goes after the parameter list and before ';'", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(mline, ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "the 'index' marker goes after the parameter list and before ';'", ct_grammar_ct_PsUtilNs_path());
     }
     ct_grammar_ParseSupport_ps_set_map_sig(h_p->wire.sup, h_p->scratch.unit_is_map);
     rty = h_p->wire.ex->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(h_p->wire.ex->slices.type_parse, (&ret));
@@ -2001,7 +2002,7 @@ static int ct_grammar_ct_ParseTrait_grammar_ParseTraitOps_ptr_method(void *self,
             ct_grammar_ParseSupport_ps_lex_next(h_p->wire.sup);
             if (((ct_lex_TokenStream_peek(&h_p->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&h_p->wire.stream, "mut")))             {
                 if ((!h_p->scratch.unit_is_map))                 {
-                    return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "receiver mutability is only valid on a .m.ct trait method", ct_grammar_ct_PsUtilNs_path());
+                    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "receiver mutability is only valid on a .m.ct trait method", ct_grammar_ct_PsUtilNs_path());
                 }
                 ct_symbols_sym_adt(h_p->wire.sym)->traits[ti].m[mi].is_mut = 1;
                 ct_grammar_ParseSupport_ps_lex_next(h_p->wire.sup);
@@ -2009,15 +2010,15 @@ static int ct_grammar_ct_ParseTrait_grammar_ParseTraitOps_ptr_method(void *self,
             if (_self->__grammar_parsetraitops_vptr->trait_index_marker(_self, ti, mi, mname_line, mname_col) != 0)             {
                 return (-1);
             }
-            if (_self->__grammar_parsetraitops_vptr->trait_method_dup(_self, ti, mi, ct_source_pos_new(mname_line, mname_col)) != 0)             {
+            if (_self->__grammar_parsetraitops_vptr->trait_method_dup(_self, ti, mi, ct_source_ct_PosNs_new(mname_line, mname_col)) != 0)             {
                 return (-1);
             }
             if (((ct_lex_TokenStream_peek(&h_p->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&h_p->wire.stream, "{")))             {
                 if (h_p->scratch.unit_is_map)                 {
-                    return ct_diag_ct_sem_error(ct_source_pos_new(mline, 1), "a .m.ct trait cannot carry a default body", ct_grammar_ct_PsUtilNs_path());
+                    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(mline, 1), "a .m.ct trait cannot carry a default body", ct_grammar_ct_PsUtilNs_path());
                 }
                 if (ntp > 0)                 {
-                    return ct_diag_ct_sem_error(ct_source_pos_new(mline, 1), "a generic trait cannot carry a default method body", ct_grammar_ct_PsUtilNs_path());
+                    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(mline, 1), "a generic trait cannot carry a default method body", ct_grammar_ct_PsUtilNs_path());
                 }
                 if (_self->__grammar_parsetraitops_vptr->parse_trait_body(_self, ti, mi, ret) != 0)                 {
                     return (-1);
@@ -2142,7 +2143,7 @@ static int ct_grammar_ct_ParseTrait_grammar_ParseTraitOps_ptr_method(void *self,
     }
     if (((ct_lex_TokenStream_peek(&h_p->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&h_p->wire.stream, "mut")))     {
         if ((!h_p->scratch.unit_is_map))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "receiver mutability is only valid on a .m.ct trait method", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "receiver mutability is only valid on a .m.ct trait method", ct_grammar_ct_PsUtilNs_path());
         }
         ct_symbols_sym_adt(h_p->wire.sym)->traits[ti].m[mi].is_mut = 1;
         ct_grammar_ParseSupport_ps_lex_next(h_p->wire.sup);
@@ -2152,15 +2153,15 @@ static int ct_grammar_ct_ParseTrait_grammar_ParseTraitOps_ptr_method(void *self,
     if (_self->__grammar_parsetraitops_vptr->trait_index_marker(_self, ti, mi, mname_line, mname_col) != 0)     {
         return (-1);
     }
-    if (_self->__grammar_parsetraitops_vptr->trait_method_dup(_self, ti, mi, ct_source_pos_new(mname_line, mname_col)) != 0)     {
+    if (_self->__grammar_parsetraitops_vptr->trait_method_dup(_self, ti, mi, ct_source_ct_PosNs_new(mname_line, mname_col)) != 0)     {
         return (-1);
     }
     if (((ct_lex_TokenStream_peek(&h_p->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&h_p->wire.stream, "{")))     {
         if (h_p->scratch.unit_is_map)         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(mline, 1), "a .m.ct trait cannot carry a default body", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(mline, 1), "a .m.ct trait cannot carry a default body", ct_grammar_ct_PsUtilNs_path());
         }
         if (ntp > 0)         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(mline, 1), "a generic trait cannot carry a default method body", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(mline, 1), "a generic trait cannot carry a default method body", ct_grammar_ct_PsUtilNs_path());
         }
         if (_self->__grammar_parsetraitops_vptr->parse_trait_body(_self, ti, mi, ret) != 0)         {
             return (-1);
@@ -2246,7 +2247,7 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_check_generic_boun
         if (si < 0)         {
             struct symbols_FnRegistry * w11_fns_91 = ct_symbols_sym_fns(h_p->wire.sym);
             snprintf(msg, sizeof(msg), "type argument '%s' cannot satisfy trait '%s' (not a struct)", ct_symbols_sym_fns(h_p->wire.sym)->ginsts[i].targ, w11_fns_91->__symbols_fnops_vptr->fn_at(w11_fns_91, f)->bound);
-            ct_diag_ct_sem_error(ct_source_pos_new(ct_symbols_sym_fns(h_p->wire.sym)->ginsts[i].line, ct_symbols_sym_fns(h_p->wire.sym)->ginsts[i].col), msg, ct_grammar_ct_PsUtilNs_path());
+            ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_symbols_sym_fns(h_p->wire.sym)->ginsts[i].line, ct_symbols_sym_fns(h_p->wire.sym)->ginsts[i].col), msg, ct_grammar_ct_PsUtilNs_path());
             continue;
         }
         ok = _self->__grammar_parsegenericops_vptr->impl_declares(_self, si, w11_fns_90->__symbols_fnops_vptr->fn_at(w11_fns_90, f)->bound);
@@ -2259,7 +2260,7 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_check_generic_boun
             struct symbols_FnRegistry * w11_fns_94 = ct_symbols_sym_fns(h_p->wire.sym);
             struct symbols_AdtTable * w11_adt_183 = ct_symbols_sym_adt(h_p->wire.sym);
             snprintf(msg, sizeof(msg), "type argument '%s' does not implement trait '%s'", w11_adt_183->__symbols_structops_vptr->struct_at(w11_adt_183, si)->name, w11_fns_94->__symbols_fnops_vptr->fn_at(w11_fns_94, f)->bound);
-            ct_diag_ct_sem_error(ct_source_pos_new(ct_symbols_sym_fns(h_p->wire.sym)->ginsts[i].line, ct_symbols_sym_fns(h_p->wire.sym)->ginsts[i].col), msg, ct_grammar_ct_PsUtilNs_path());
+            ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_symbols_sym_fns(h_p->wire.sym)->ginsts[i].line, ct_symbols_sym_fns(h_p->wire.sym)->ginsts[i].col), msg, ct_grammar_ct_PsUtilNs_path());
         }
     }
     return ((ct_diag_ct_diag_nsem() > base) ? (-1) : 0);
@@ -2306,7 +2307,7 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_check_struct_bound
             struct symbols_AliasTable * w11_aliases_184 = ct_symbols_sym_aliases(h_p->wire.sym)->table;
             if (w11_aliases_184->__symbols_traitops_vptr->find_trait(w11_aliases_184, tp[ti].bound[k]) < 0)             {
                 snprintf(msg, sizeof(msg), "unknown trait '%s' in a generic bound", tp[ti].bound[k]);
-                ct_diag_ct_sem_error(ct_source_pos_new(ins[i].line, ins[i].col), msg, ct_grammar_ct_PsUtilNs_path());
+                ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ins[i].line, ins[i].col), msg, ct_grammar_ct_PsUtilNs_path());
                 continue;
             }
             tbase = ct_struct_name_text(arg);
@@ -2336,7 +2337,7 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_check_struct_bound
             }
             if ((!ok))             {
                 snprintf(msg, sizeof(msg), "instance argument '%s' does not satisfy the bound '%s'", arg, tp[ti].bound[k]);
-                ct_diag_ct_sem_error(ct_source_pos_new(ins[i].line, ins[i].col), msg, ct_grammar_ct_PsUtilNs_path());
+                ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ins[i].line, ins[i].col), msg, ct_grammar_ct_PsUtilNs_path());
             }
         }
     }
@@ -2374,7 +2375,7 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_check_trait_bounds
             struct symbols_AliasTable * w11_aliases_188 = ct_symbols_sym_aliases(h_p->wire.sym)->table;
             if (w11_aliases_188->__symbols_traitops_vptr->find_trait(w11_aliases_188, ct_symbols_sym_adt(h_p->wire.sym)->traits[ti].bound[k]) < 0)             {
                 snprintf(msg, sizeof(msg), "unknown trait '%s' in a generic bound", ct_symbols_sym_adt(h_p->wire.sym)->traits[ti].bound[k]);
-                ct_diag_ct_sem_error(ct_source_pos_new(ct_symbols_sym_adt(h_p->wire.sym)->traits[i].line, 1), msg, ct_grammar_ct_PsUtilNs_path());
+                ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_symbols_sym_adt(h_p->wire.sym)->traits[i].line, 1), msg, ct_grammar_ct_PsUtilNs_path());
                 continue;
             }
             tbase = ct_struct_name_text(arg);
@@ -2395,7 +2396,7 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_check_trait_bounds
             }
             if ((!ok))             {
                 snprintf(msg, sizeof(msg), "'%s' does not satisfy the bound '%s' of '%s'", tbase, ct_symbols_sym_adt(h_p->wire.sym)->traits[ti].bound[k], ct_symbols_sym_adt(h_p->wire.sym)->traits[ti].name);
-                ct_diag_ct_sem_error(ct_source_pos_new(ct_symbols_sym_adt(h_p->wire.sym)->traits[i].line, 1), msg, ct_grammar_ct_PsUtilNs_path());
+                ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_symbols_sym_adt(h_p->wire.sym)->traits[i].line, 1), msg, ct_grammar_ct_PsUtilNs_path());
             }
         }
     }
@@ -2538,7 +2539,7 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_tmpl_raw_scan(void
                 col++;
             }
             if (ct_tmpl_raw_receiver(raw, k))             {
-                ct_diag_ct_sem_error(ct_source_pos_new(qline, qcol), "a template print is a statement and does not produce a value", ct_grammar_ct_PsUtilNs_path());
+                ct_diag_ct_sem_error(ct_source_ct_PosNs_new(qline, qcol), "a template print is a statement and does not produce a value", ct_grammar_ct_PsUtilNs_path());
                 errs++;
             }
             if (sp)             {
@@ -2617,7 +2618,7 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_tmpl_raw_scan(void
                 sp--;
                 ok = (((!call) && lit) && (sig == 1));
                 if ((ok && ct_tmpl_raw_receiver(raw, k)))                 {
-                    ct_diag_ct_sem_error(ct_source_pos_new(ql, qc), "a template print is a statement and does not produce a value", ct_grammar_ct_PsUtilNs_path());
+                    ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ql, qc), "a template print is a statement and does not produce a value", ct_grammar_ct_PsUtilNs_path());
                     errs++;
                 }
                 if (sp > 0)                 {
@@ -2671,7 +2672,7 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_check_tmpl_value_p
     for (i = 0; i < n; i++)     {
         int k = (*ct_ast_Arena_node(h_p->wire.arena, i)).kind;
         if (((((k == N_BLOCK) && (*ct_ast_Arena_node(h_p->wire.arena, i)).text4) && (strcmp((*ct_ast_Arena_node(h_p->wire.arena, i)).text4, "_ct_template_print") == 0)) && (((*ct_ast_Arena_node(h_p->wire.arena, i)).sflags & 16) == 0)))         {
-            ct_diag_ct_sem_error(ct_source_pos_new((*ct_ast_Arena_node(h_p->wire.arena, i)).line, (int)((*ct_ast_Arena_node(h_p->wire.arena, i)).num)), "a template print is a statement and does not produce a value", ct_grammar_ct_PsUtilNs_path());
+            ct_diag_ct_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(h_p->wire.arena, i)).line, (int)((*ct_ast_Arena_node(h_p->wire.arena, i)).num)), "a template print is a statement and does not produce a value", ct_grammar_ct_PsUtilNs_path());
             errs++;
         }
         else         {
@@ -2903,7 +2904,7 @@ static int ct_grammar_ct_ParseEnum_grammar_ParseEnumOps_ped_early_tmpl(void *sel
     tps_e = _ct_tmp251->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp251->regs->tmpl, (&tn_e));
     shadowable_e = (((tbx_e >= 0) && (tbx_e < ct_symbols_sym_adt(h_p->wire.sym)->builtin_tmpl_hi)) && ((strcmp(name, "Option") == 0) || (strcmp(name, "Result") == 0)));
     if (((tbx_e >= 0) && (((!tps_e) || ((tps_e[tbx_e].owner == h_p->scratch.cur_unit) && (tbx_e >= ct_symbols_sym_adt(h_p->wire.sym)->builtin_tmpl_hi))) || (!shadowable_e))))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ltline, ltcol), ct_source_ct_scratch_fmt("generic ADT '%s' conflicts with an existing generic type of the same name", name), ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ltline, ltcol), ct_source_ct_scratch_fmt("generic ADT '%s' conflicts with an existing generic type of the same name", name), ct_grammar_ct_PsUtilNs_path());
     }
     struct symbols_AdtTable * _ct_tmp252 = ct_symbols_sym_adt(h_p->wire.sym);
     early_ti = _ct_tmp252->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_add(&_ct_tmp252->regs->tmpl, name, qname, nt, tparam, bound, is_pub, h_p->scratch.cur_unit, ct_grammar_ct_PsUtilNs_path(), tline);
@@ -2971,7 +2972,7 @@ static int ct_grammar_ct_ParseEnum_grammar_ParseEnumOps_ped_tparams(void *self, 
             struct symbols_AliasTable * w11_aliases_192 = ct_symbols_sym_aliases(h_p->wire.sym)->table;
             bi = w11_aliases_192->__symbols_traitops_vptr->find_trait(w11_aliases_192, raw);
             if (((((bi >= 0) && ct_symbols_sym_adt(h_p->wire.sym)->traits[bi].is_static) || (strcmp(raw, "Drop") == 0)) || (strcmp(raw, "Handback") == 0)))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), ct_source_ct_scratch_fmt("trait '%s' cannot bound a type parameter", raw), ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), ct_source_ct_scratch_fmt("trait '%s' cannot bound a type parameter", raw), ct_grammar_ct_PsUtilNs_path());
             }
             snprintf(bound[(nt - 1)], MAX_TEXT, "%s", raw);
         }
@@ -3027,10 +3028,10 @@ static int ct_grammar_ct_ParseEnum_grammar_ParseEnumOps_ped_payload(void *self, 
         }
         ct_grammar_ParseSupport_ps_lex_next(h_p->wire.sup);
         if (((ct_lex_TokenStream_peek(&h_p->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&h_p->wire.stream, "[")))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(fline, fcol), "an ADT payload field cannot be an array", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(fline, fcol), "an ADT payload field cannot be an array", ct_grammar_ct_PsUtilNs_path());
         }
         if (strcmp(ftype, "void") == 0)         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(fline, fcol), "an ADT payload field cannot have type 'void'", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(fline, fcol), "an ADT payload field cannot have type 'void'", ct_grammar_ct_PsUtilNs_path());
         }
         fld = ct_grammar_ParseSupport_ps_new_node(h_p->wire.sup, N_ADTFIELD);
         if (fld < 0)         {
@@ -3055,7 +3056,7 @@ static int ct_grammar_ct_ParseEnum_grammar_ParseEnumOps_ped_payload(void *self, 
         return (-1);
     }
     if (((ct_lex_TokenStream_peek(&h_p->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&h_p->wire.stream, "=")))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "an ADT variant cannot carry an explicit value", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "an ADT variant cannot carry an explicit value", ct_grammar_ct_PsUtilNs_path());
     }
     return 0;
 }
@@ -3072,25 +3073,25 @@ static int ct_grammar_ct_ParseEnum_grammar_ParseEnumOps_ped_adt_variants(void *s
         struct symbols_Adt * adts;
         int nadts;
         struct symbols_AdtTable * _ct_tmp254 = ct_symbols_sym_adt(h_p->wire.sym);
-        v = _ct_tmp254->regs->adt.__symbols_adtops_vptr->ct_adt_add_variant(&_ct_tmp254->regs->adt, adt, (*ct_ast_Arena_node(h_p->wire.arena, tn)).text, (*ct_ast_Arena_node(h_p->wire.arena, tn)).text, ct_source_pos_new((*ct_ast_Arena_node(h_p->wire.arena, tn)).line, (*ct_ast_Arena_node(h_p->wire.arena, tn)).num));
+        v = _ct_tmp254->regs->adt.__symbols_adtops_vptr->ct_adt_add_variant(&_ct_tmp254->regs->adt, adt, (*ct_ast_Arena_node(h_p->wire.arena, tn)).text, (*ct_ast_Arena_node(h_p->wire.arena, tn)).text, ct_source_ct_PosNs_new((*ct_ast_Arena_node(h_p->wire.arena, tn)).line, (*ct_ast_Arena_node(h_p->wire.arena, tn)).num));
         if (v < 0)         {
-            return ct_diag_ct_sem_error(ct_source_pos_new((*ct_ast_Arena_node(h_p->wire.arena, tn)).line, (*ct_ast_Arena_node(h_p->wire.arena, tn)).num), ct_source_ct_scratch_fmt("too many variants for ADT '%s' (limit 65536)", name), ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(h_p->wire.arena, tn)).line, (*ct_ast_Arena_node(h_p->wire.arena, tn)).num), ct_source_ct_scratch_fmt("too many variants for ADT '%s' (limit 65536)", name), ct_grammar_ct_PsUtilNs_path());
         }
         struct symbols_AdtTable * _ct_tmp255 = ct_symbols_sym_adt(h_p->wire.sym);
         adts = _ct_tmp255->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp255->regs->adt, (&nadts));
         for (fld = (*ct_ast_Arena_node(h_p->wire.arena, tn)).a; fld >= 0; fld = (*ct_ast_Arena_node(h_p->wire.arena, fld)).next)         {
             for (seen = 0; seen < adts[adt].variants[v].nfields; seen++)             {
                 if (strcmp(adts[adt].variants[v].fields[seen].name, (*ct_ast_Arena_node(h_p->wire.arena, fld)).text2) == 0)                 {
-                    return ct_diag_ct_sem_error(ct_source_pos_new((*ct_ast_Arena_node(h_p->wire.arena, fld)).line, (*ct_ast_Arena_node(h_p->wire.arena, fld)).num), ct_source_ct_scratch_fmt("duplicate payload field '%s'", (*ct_ast_Arena_node(h_p->wire.arena, fld)).text2), ct_grammar_ct_PsUtilNs_path());
+                    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(h_p->wire.arena, fld)).line, (*ct_ast_Arena_node(h_p->wire.arena, fld)).num), ct_source_ct_scratch_fmt("duplicate payload field '%s'", (*ct_ast_Arena_node(h_p->wire.arena, fld)).text2), ct_grammar_ct_PsUtilNs_path());
                 }
             }
             if (ct_symbols_sym_adt(h_p->wire.sym)->regs->adt.__symbols_adtops_vptr->ct_adt_add_field(&ct_symbols_sym_adt(h_p->wire.sym)->regs->adt, adt, v, (*ct_ast_Arena_node(h_p->wire.arena, fld)).text2, (*ct_ast_Arena_node(h_p->wire.arena, fld)).text) < 0)             {
-                return ct_diag_ct_sem_error(ct_source_pos_new((*ct_ast_Arena_node(h_p->wire.arena, fld)).line, (*ct_ast_Arena_node(h_p->wire.arena, fld)).num), ct_source_ct_scratch_fmt("too many payload fields for '%s.%s' (limit 65536)", name, (*ct_ast_Arena_node(h_p->wire.arena, tn)).text), ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(h_p->wire.arena, fld)).line, (*ct_ast_Arena_node(h_p->wire.arena, fld)).num), ct_source_ct_scratch_fmt("too many payload fields for '%s.%s' (limit 65536)", name, (*ct_ast_Arena_node(h_p->wire.arena, tn)).text), ct_grammar_ct_PsUtilNs_path());
             }
             if (((ct_grammar_ParseSupport_ps_str_handle_kind(h_p->wire.sup, (*ct_ast_Arena_node(h_p->wire.arena, fld)).text) == 3) || (ct_grammar_ParseSupport_ps_str_handle_kind(h_p->wire.sup, (*ct_ast_Arena_node(h_p->wire.arena, fld)).text) == 4)))             {
                 char msg[MAX_TEXT * 2];
                 snprintf(msg, sizeof(msg), "an ADT payload cannot be a bare '%s' view; store a 'String' and take a view with as_str()", ((ct_grammar_ParseSupport_ps_str_handle_kind(h_p->wire.sup, (*ct_ast_Arena_node(h_p->wire.arena, fld)).text) == 4) ? "U16Str" : "Str"));
-                return ct_diag_ct_sem_error(ct_source_pos_new((*ct_ast_Arena_node(h_p->wire.arena, fld)).line, (*ct_ast_Arena_node(h_p->wire.arena, fld)).num), msg, ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(h_p->wire.arena, fld)).line, (*ct_ast_Arena_node(h_p->wire.arena, fld)).num), msg, ct_grammar_ct_PsUtilNs_path());
             }
         }
     }
@@ -3121,7 +3122,7 @@ static int ct_grammar_ct_ParseEnum_grammar_ParseEnumOps_ped_adt_template(void *s
         struct symbols_StructTmpl * tps_l = _ct_tmp257->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp257->regs->tmpl, (&tn_l));
         int shadowable_l = (((tbx_l >= 0) && (tbx_l < ct_symbols_sym_adt(h_p->wire.sym)->builtin_tmpl_hi)) && ((strcmp(name, "Option") == 0) || (strcmp(name, "Result") == 0)));
         if (((tbx_l >= 0) && (((!tps_l) || ((tps_l[tbx_l].owner == h_p->scratch.cur_unit) && (tbx_l >= ct_symbols_sym_adt(h_p->wire.sym)->builtin_tmpl_hi))) || (!shadowable_l))))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(tline, tcol), ct_source_ct_scratch_fmt("generic ADT '%s' conflicts with an existing generic type of the same name", name), ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(tline, tcol), ct_source_ct_scratch_fmt("generic ADT '%s' conflicts with an existing generic type of the same name", name), ct_grammar_ct_PsUtilNs_path());
         }
     }
     if (early_ti < 0)     {
@@ -3248,7 +3249,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseImplOps_pim_sig_check(void *self
         }
     }
     if ((((ti >= 0) && (tm_i < ct_symbols_sym_adt(h_p->wire.sym)->traits[ti].nm)) && ((meth_variadic ? 1 : 0) != ct_symbols_sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].variadic)))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(mline, mcol), ct_source_ct_scratch_fmt("'%s' is variadic in the trait but not in the impl (or the reverse)", mname), ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(mline, mcol), ct_source_ct_scratch_fmt("'%s' is variadic in the trait but not in the impl (or the reverse)", mname), ct_grammar_ct_PsUtilNs_path());
     }
     if (((ti >= 0) && (tm_i < ct_symbols_sym_adt(h_p->wire.sym)->traits[ti].nm)))     {
         const char * wmsg;
@@ -3257,7 +3258,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseImplOps_pim_sig_check(void *self
             if ((!wmsg))             {
                 return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
             }
-            if (ct_diag_ct_sig_warn(ct_source_pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, ct_grammar_ct_PsUtilNs_path()) != 0)             {
+            if (ct_diag_ct_sig_warn(ct_source_ct_PosNs_new(mline, mcol), mname, rtrait, rstruct, wmsg, ct_grammar_ct_PsUtilNs_path()) != 0)             {
                 return (-1);
             }
         }
@@ -3267,7 +3268,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseImplOps_pim_sig_check(void *self
                 if ((!wmsg))                 {
                     return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
                 }
-                if (ct_diag_ct_sig_warn(ct_source_pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, ct_grammar_ct_PsUtilNs_path()) != 0)                 {
+                if (ct_diag_ct_sig_warn(ct_source_ct_PosNs_new(mline, mcol), mname, rtrait, rstruct, wmsg, ct_grammar_ct_PsUtilNs_path()) != 0)                 {
                     return (-1);
                 }
             }
@@ -3280,7 +3281,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseImplOps_pim_sig_check(void *self
                         if ((!wmsg))                         {
                             return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
                         }
-                        if (ct_diag_ct_sig_warn(ct_source_pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, ct_grammar_ct_PsUtilNs_path()) != 0)                         {
+                        if (ct_diag_ct_sig_warn(ct_source_ct_PosNs_new(mline, mcol), mname, rtrait, rstruct, wmsg, ct_grammar_ct_PsUtilNs_path()) != 0)                         {
                             return (-1);
                         }
                         break;
@@ -3297,7 +3298,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseImplOps_pim_sig_check(void *self
                 if (impl_ann != trait_ann)                 {
                     char amsg[MAX_TEXT + 96];
                     snprintf(amsg, sizeof(amsg), "parameter %d ref/out annotation does not match the trait's", (pk2 + 1));
-                    return ct_diag_ct_sem_error(ct_source_pos_new(mline, mcol), amsg, ct_grammar_ct_PsUtilNs_path());
+                    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(mline, mcol), amsg, ct_grammar_ct_PsUtilNs_path());
                 }
             }
         }
@@ -3412,7 +3413,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseImplOps_pim_missing_check(void *
             }
         }
         if ((!found))         {
-            ct_diag_ct_sem_error(ct_source_pos_new(brace_line, brace_col), ct_source_ct_scratch_fmt("trait method '%s' is not implemented for struct '%s'", ct_symbols_sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].name, sname), ct_grammar_ct_PsUtilNs_path());
+            ct_diag_ct_sem_error(ct_source_ct_PosNs_new(brace_line, brace_col), ct_source_ct_scratch_fmt("trait method '%s' is not implemented for struct '%s'", ct_symbols_sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].name, sname), ct_grammar_ct_PsUtilNs_path());
         }
     }
     return 0;
@@ -3486,7 +3487,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseImplOps_pim_dup_check(void *self
             if ((!dmsg))             {
                 return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
             }
-            if (ct_diag_ct_sem_error(ct_source_pos_new(impl_line, 1), dmsg, ct_grammar_ct_PsUtilNs_path()) != 0)             {
+            if (ct_diag_ct_sem_error(ct_source_ct_PosNs_new(impl_line, 1), dmsg, ct_grammar_ct_PsUtilNs_path()) != 0)             {
                 return (-1);
             }
             if (ct_grammar_ParseSupport_ps_skip_body(h_p->wire.sup) != 0)             {
@@ -3515,7 +3516,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseImplOps_ptr_tparams(void *self, 
         }
         for (pi = 0; pi < (*ntp); pi++)         {
             if (ct_lex_TokenStream_tok_is(&h_p->wire.stream, (*tparam)[pi]))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), ct_source_ct_scratch_fmt("duplicate type parameter '%.*s'", ct_lex_TokenStream_text_len(&h_p->wire.stream), ct_lex_TokenStream_text_ptr(&h_p->wire.stream)), ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), ct_source_ct_scratch_fmt("duplicate type parameter '%.*s'", ct_lex_TokenStream_text_len(&h_p->wire.stream), ct_lex_TokenStream_text_ptr(&h_p->wire.stream)), ct_grammar_ct_PsUtilNs_path());
             }
         }
         ct_lex_TokenStream_tok_copy(&h_p->wire.stream, (*tparam)[(*ntp)], MAX_TEXT);
@@ -3529,7 +3530,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseImplOps_ptr_tparams(void *self, 
             ct_lex_TokenStream_tok_copy(&h_p->wire.stream, (*tbound)[(*ntp)], MAX_TEXT);
             ct_grammar_ParseSupport_ps_lex_next(h_p->wire.sup);
             if (((ct_lex_TokenStream_peek(&h_p->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&h_p->wire.stream, "+")))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "a type parameter supports one trait bound", ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "a type parameter supports one trait bound", ct_grammar_ct_PsUtilNs_path());
             }
             if (((ct_lex_TokenStream_peek(&h_p->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&h_p->wire.stream, "<")))             {
                 if (_self->gen->__grammar_parsegenericops_vptr->parse_trait_inst_args(_self->gen, (*tbound)[(*ntp)], MAX_TEXT) < 0)                 {
@@ -3596,13 +3597,13 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseImplOps_pfun_tparams(void *self,
             struct symbols_AliasTable * w11_aliases_194 = ct_symbols_sym_aliases(h_p->wire.sym)->table;
             bi = w11_aliases_194->__symbols_traitops_vptr->find_trait(w11_aliases_194, bound);
             if ((((bi < 0) && (strcmp(bound, "Drop") != 0)) && (strcmp(bound, "Handback") != 0)))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(bline, bcol), ct_source_ct_scratch_fmt("unknown trait '%s' in a generic bound", raw), ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(bline, bcol), ct_source_ct_scratch_fmt("unknown trait '%s' in a generic bound", raw), ct_grammar_ct_PsUtilNs_path());
             }
             if (((((bi >= 0) && ct_symbols_sym_adt(h_p->wire.sym)->traits[bi].is_static) || (strcmp(bound, "Drop") == 0)) || (strcmp(bound, "Handback") == 0)))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(bline, bcol), ct_source_ct_scratch_fmt("trait '%s' cannot bound a type parameter", raw), ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(bline, bcol), ct_source_ct_scratch_fmt("trait '%s' cannot bound a type parameter", raw), ct_grammar_ct_PsUtilNs_path());
             }
             if (((ct_lex_TokenStream_peek(&h_p->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&h_p->wire.stream, "+")))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "only one trait bound is supported", ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "only one trait bound is supported", ct_grammar_ct_PsUtilNs_path());
             }
             if (((ct_lex_TokenStream_peek(&h_p->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&h_p->wire.stream, "<")))             {
                 char * bbuf;
@@ -3704,7 +3705,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_pfun_global_var(void *se
     const char * cname;
     const char * gns = "";
     if (ret_slice)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(func_line, func_col), "a slice 'T[]' cannot be a file-scope variable; keep it a local or a parameter", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(func_line, func_col), "a slice 'T[]' cannot be a file-scope variable; keep it a local or a parameter", ct_grammar_ct_PsUtilNs_path());
     }
     if (((is_extern || (!ct_symbols_sym_scope(h_p->wire.sym)->ns)) || (!ct_symbols_sym_scope(h_p->wire.sym)->ns[0])))     {
         cname = ct_source_ct_intern(name);
@@ -3725,7 +3726,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_pfun_global_var(void *se
     if ((!cname))     {
         return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
     }
-    if (ct_grammar_ParseSupport_ps_opaque_value_check(h_p->wire.sup, ret, ct_source_pos_new(func_line, func_col)) != 0)     {
+    if (ct_grammar_ParseSupport_ps_opaque_value_check(h_p->wire.sup, ret, ct_source_ct_PosNs_new(func_line, func_col)) != 0)     {
         return (-1);
     }
     g = ct_grammar_ParseSupport_ps_new_node(h_p->wire.sup, N_GLOBAL);
@@ -3773,7 +3774,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_pfun_global_var(void *se
             }
         }
         if (strchr((*ct_ast_Arena_node(h_p->wire.arena, g)).text3, '$'))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(dim_line, dim_col), "'$' cannot be used in an array dimension", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(dim_line, dim_col), "'$' cannot be used in an array dimension", ct_grammar_ct_PsUtilNs_path());
         }
     }
     attr = (-1);
@@ -3811,9 +3812,9 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_pfun_global_var(void *se
                     return (-1);
                 }
                 if (ct_grammar_ParseSupport_ps_raw_method_call(h_p->wire.sup, raw))                 {
-                    return ct_diag_ct_sem_error(ct_source_pos_new(bl, bc), "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration", ct_grammar_ct_PsUtilNs_path());
+                    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(bl, bc), "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration", ct_grammar_ct_PsUtilNs_path());
                 }
-                if (ct_grammar_chk_brace_init(ret, raw, ct_source_pos_new(bl, bc)) != 0)                 {
+                if (ct_grammar_chk_brace_init(ret, raw, ct_source_ct_PosNs_new(bl, bc)) != 0)                 {
                     return (-1);
                 }
                 (*ct_ast_Arena_node(h_p->wire.arena, e)).attr = bc;
@@ -3848,7 +3849,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_pfun_global_var(void *se
                 if (e < 0)                 {
                     return (-1);
                 }
-                if (h_p->wire.ex->slices.static_type->__grammar_exprstatictypefnptrops_vptr->fnptr_sig_check(h_p->wire.ex->slices.static_type, ret, e, ct_source_pos_new(func_line, func_col)) != 0)                 {
+                if (h_p->wire.ex->slices.static_type->__grammar_exprstatictypefnptrops_vptr->fnptr_sig_check(h_p->wire.ex->slices.static_type, ret, e, ct_source_ct_PosNs_new(func_line, func_col)) != 0)                 {
                     return (-1);
                 }
                 if (h_p->wire.ex->slices.types->__grammar_exprtypes_vptr->lit_coerce(h_p->wire.ex->slices.types, ret, e) != 0)                 {
@@ -3856,12 +3857,12 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_pfun_global_var(void *se
                 }
             }
         }
-        if (((e >= 0) && (ct_grammar_ParseSupport_ps_str_store_warn(h_p->wire.sup, e, ret, ct_source_pos_new(func_line, func_col)) != 0)))         {
+        if (((e >= 0) && (ct_grammar_ParseSupport_ps_str_store_warn(h_p->wire.sup, e, ret, ct_source_ct_PosNs_new(func_line, func_col)) != 0)))         {
             return (-1);
         }
         (*ct_ast_Arena_node(h_p->wire.arena, g)).a = e;
     }
-    if ((((*ct_ast_Arena_node(h_p->wire.arena, g)).a >= 0) && (h_p->wire.st->__grammar_stmtdeclnodeops_vptr->closure_global_init(h_p->wire.st, (*ct_ast_Arena_node(h_p->wire.arena, g)).a, name, ct_source_pos_new(func_line, func_col)) != 0)))     {
+    if ((((*ct_ast_Arena_node(h_p->wire.arena, g)).a >= 0) && (h_p->wire.st->__grammar_stmtdeclnodeops_vptr->closure_global_init(h_p->wire.st, (*ct_ast_Arena_node(h_p->wire.arena, g)).a, name, ct_source_ct_PosNs_new(func_line, func_col)) != 0)))     {
         return (-1);
     }
     if (ct_grammar_ParseSupport_ps_expect(h_p->wire.sup, ";") != 0)     {
@@ -3891,7 +3892,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_pii_type_args(void *self
                 return (-1);
             }
             if (deep)             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(l4line, l4col), "impl pattern nesting exceeds 4 levels", ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(l4line, l4col), "impl pattern nesting exceeds 4 levels", ct_grammar_ct_PsUtilNs_path());
             }
             if ((!badp))             {
                 char * cs = ct_source_ct_scratch_alloc(((int)(strlen((*pat)[(*nargs)])) + 1));
@@ -3921,7 +3922,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_pii_type_args(void *self
                 }
             }
             if (badp)             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(aline, acol), ct_source_ct_scratch_fmt("unsupported impl pattern '%s'", (*pat)[(*nargs)]), ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(aline, acol), ct_source_ct_scratch_fmt("unsupported impl pattern '%s'", (*pat)[(*nargs)]), ct_grammar_ct_PsUtilNs_path());
             }
         }
         (*nargs) = ((*nargs) + 1);
@@ -4001,7 +4002,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_pii_use_clause(void *sel
             bad = 1;
         }
         if (bad)         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(line, 1), "unsupported generic trait implementation shape", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, 1), "unsupported generic trait implementation shape", ct_grammar_ct_PsUtilNs_path());
         }
         if (ct_source_ct_text_init((&full), (&fcap), 64) != 0)         {
             return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
@@ -4067,7 +4068,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_pii_tparams(void *self, 
                 if ((!braw))                 {
                     return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
                 }
-                return ct_diag_ct_sem_error(ct_source_pos_new(bl, bc), ct_source_ct_scratch_fmt("impl type parameter '%s' cannot repeat the bound '%s'", tn[(nt - 1)], braw), ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(bl, bc), ct_source_ct_scratch_fmt("impl type parameter '%s' cannot repeat the bound '%s'", tn[(nt - 1)], braw), ct_grammar_ct_PsUtilNs_path());
             }
             if (((ct_lex_TokenStream_peek(&h_p->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&h_p->wire.stream, ",")))             {
                 ct_grammar_ParseSupport_ps_lex_next(h_p->wire.sup);
@@ -4392,7 +4393,7 @@ static int ct_grammar_ct_ParseBody_grammar_ParseBodyOps_parser_record_use_clause
                     struct symbols_AliasTable * w11_aliases_206 = ct_symbols_sym_aliases(h_p->wire.sym)->table;
                     struct symbols_AdtTable * w11_adt_207 = ct_symbols_sym_adt(h_p->wire.sym);
                     if (w11_aliases_206->__symbols_traitops_vptr->find_trait(w11_aliases_206, w11_adt_207->__symbols_structops_vptr->struct_at(w11_adt_207, si3)->use[ui3]) < 0)                     {
-                        return ct_diag_ct_sem_error(ct_source_pos_new(brace_line, brace_col), ct_source_ct_scratch_fmt("struct '%s' uses undefined trait '%s'", name, w11_adt_207->__symbols_structops_vptr->struct_at(w11_adt_207, si3)->use[ui3]), ct_grammar_ct_PsUtilNs_path());
+                        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(brace_line, brace_col), ct_source_ct_scratch_fmt("struct '%s' uses undefined trait '%s'", name, w11_adt_207->__symbols_structops_vptr->struct_at(w11_adt_207, si3)->use[ui3]), ct_grammar_ct_PsUtilNs_path());
                     }
                 }
             }
@@ -4423,7 +4424,7 @@ static int ct_grammar_ct_ParseBody_grammar_ParseBodyOps_parser_out_report(void *
         if ((mask & (1 << i)) == 0)         {
             char msg[320];
             snprintf(msg, sizeof(msg), "out parameter '%s' is not assigned on every path", h_p->state.out_names[i]);
-            return ct_diag_ct_sem_error(ct_source_pos_new(line, 1), msg, ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, 1), msg, ct_grammar_ct_PsUtilNs_path());
         }
     }
     return 0;
@@ -4886,7 +4887,7 @@ static int ct_grammar_ct_ParseBody_grammar_ParseFieldOps_parser_parse_field_def(
             int sc;
             const char * fb = typebuf;
             if (ct_grammar_ParseSupport_ps_slice_brackets_ahead(h_p->wire.sup, (&sl), (&sc)))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(sl, sc), "a slice 'T[]' cannot be a struct field; it is a non-owning view", ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(sl, sc), "a slice 'T[]' cannot be a struct field; it is a non-owning view", ct_grammar_ct_PsUtilNs_path());
             }
             if (strncmp(fb, "struct ", 7) == 0)             {
                 fb += 7;
@@ -4895,7 +4896,7 @@ static int ct_grammar_ct_ParseBody_grammar_ParseFieldOps_parser_parse_field_def(
                 fb++;
             }
             if (((strcmp(fb, "Str") == 0) || (strcmp(fb, "U16Str") == 0)))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "a borrowed 'Str' view cannot be a struct field; store an owning 'String' and call as_str() at the use site", ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "a borrowed 'Str' view cannot be a struct field; store an owning 'String' and call as_str() at the use site", ct_grammar_ct_PsUtilNs_path());
             }
         }
     }
@@ -4944,7 +4945,7 @@ static int ct_grammar_ct_ParseBody_grammar_ParseFieldOps_parser_parse_field_def(
                     return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "expected a field name");
                 }
                 h_p->state.field_col = ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1);
-                if (ct_grammar_ParseSupport_ps_opaque_value_check(h_p->wire.sup, typebuf, ct_source_pos_new(ct_lex_TokenStream_line(&h_p->wire.stream), h_p->state.field_col)) != 0)                 {
+                if (ct_grammar_ParseSupport_ps_opaque_value_check(h_p->wire.sup, typebuf, ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&h_p->wire.stream), h_p->state.field_col)) != 0)                 {
                     return (-1);
                 }
                 name = ct_source_ct_intern_len(ct_lex_TokenStream_text_ptr(&h_p->wire.stream), ct_lex_TokenStream_text_len(&h_p->wire.stream));
@@ -5057,7 +5058,7 @@ static int ct_grammar_ct_ParseBody_grammar_ParseFieldOps_parser_parse_use_list(v
         struct symbols_AliasTable * w11_aliases_285 = ct_symbols_sym_aliases(h_p->wire.sym)->table;
         uti = w11_aliases_285->__symbols_traitops_vptr->find_trait(w11_aliases_285, tname);
         if (((uti >= 0) && ct_symbols_sym_adt(h_p->wire.sym)->traits[uti].is_static))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "a static trait cannot be adopted", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&h_p->wire.stream), ((ct_lex_TokenStream_tokstart(&h_p->wire.stream) - ct_lex_TokenStream_lstart(&h_p->wire.stream)) + 1)), "a static trait cannot be adopted", ct_grammar_ct_PsUtilNs_path());
         }
         ct_grammar_ParseSupport_ps_lex_next(h_p->wire.sup);
         if (((ct_lex_TokenStream_peek(&h_p->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&h_p->wire.stream, "<")))         {
@@ -5255,13 +5256,13 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
     while (ct_lex_TokenStream_peek(&_self->wire.stream) != T_EOF)     {
         if (ct_lex_TokenStream_peek(&_self->wire.stream) == T_PP)         {
             if (ct_lex_TokenStream_trunc(&_self->wire.stream))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), 1), "preprocessor line exceeds 65536 bytes; split it or move it to a header", ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), 1), "preprocessor line exceeds 65536 bytes; split it or move it to a header", ct_grammar_ct_PsUtilNs_path());
             }
             if (ct_lex_TokenStream_tok_prefix(&_self->wire.stream, "#include"))             {
                 ct_grammar_ParseSupport_ps_map_include(_self->wire.sup, ct_lex_TokenStream_tok_cstr(&_self->wire.stream));
             }
             if (((_self->state.c_strict && (!_self->scratch.unit_is_map)) && ct_pp_is(ct_lex_TokenStream_tok_cstr(&_self->wire.stream), "#ct-raw")))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), 1), "a strict C boundary forbids #ct-raw", ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), 1), "a strict C boundary forbids #ct-raw", ct_grammar_ct_PsUtilNs_path());
             }
             if (((_self->state.c_strict && (!_self->scratch.unit_is_map)) && ct_lex_TokenStream_tok_prefix(&_self->wire.stream, "#define")))             {
                 const char * d = (ct_lex_TokenStream_text_ptr(&_self->wire.stream) + 7);
@@ -5273,7 +5274,7 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
                     d++;
                 }
                 if (((d < dend) && ((*d) == '(')))                 {
-                    return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), 1), "a strict C boundary forbids function-like '#define';"" use an object-like macro or <base>.shim.h", ct_grammar_ct_PsUtilNs_path());
+                    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), 1), "a strict C boundary forbids function-like '#define';"" use an object-like macro or <base>.shim.h", ct_grammar_ct_PsUtilNs_path());
                 }
             }
             if (((_self->state.c_strict && (!_self->scratch.unit_is_map)) && ct_lex_TokenStream_tok_prefix(&_self->wire.stream, "#include")))             {
@@ -5289,7 +5290,7 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
                     return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
                 }
                 if (((tlen != (int)(strlen(want))) || (memcmp(t, want, (size_t)(tlen)) != 0)))                 {
-                    return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), 1), "a strict C boundary forbids '#include';"" use .m.ct or <base>.shim.h", ct_grammar_ct_PsUtilNs_path());
+                    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), 1), "a strict C boundary forbids '#include';"" use .m.ct or <base>.shim.h", ct_grammar_ct_PsUtilNs_path());
                 }
             }
             if ((_self->scratch.unit_is_map && ct_lex_TokenStream_tok_prefix(&_self->wire.stream, "#define")))             {
@@ -5302,11 +5303,11 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
                     d++;
                 }
                 if (((d < dend) && ((*d) == '(')))                 {
-                    return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), 1), "a strict .m.ct allows #include and object-like macros only", ct_grammar_ct_PsUtilNs_path());
+                    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), 1), "a strict .m.ct allows #include and object-like macros only", ct_grammar_ct_PsUtilNs_path());
                 }
             }
             if ((_self->scratch.unit_is_map && (!(ct_lex_TokenStream_tok_prefix(&_self->wire.stream, "#include") || ct_lex_TokenStream_tok_prefix(&_self->wire.stream, "#define")))))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), 1), "a .m.ct unit allows only #include and #define in its prologue;"" put the C implementation in <base>.shim.h", ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), 1), "a .m.ct unit allows only #include and #define in its prologue;"" put the C implementation in <base>.shim.h", ct_grammar_ct_PsUtilNs_path());
             }
             if (ct_pp_is(ct_lex_TokenStream_tok_cstr(&_self->wire.stream), "#ct-raw"))             {
                 n = _self->slices.body->__grammar_parsebodyops_vptr->raw_text_node(_self->slices.body);
@@ -5363,7 +5364,7 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
                 p++;
             }
             if ((*p) == '{')             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), "defer is only allowed inside a function", ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), "defer is only allowed inside a function", ct_grammar_ct_PsUtilNs_path());
             }
         }
         n = _self->decl->__grammar_parsedeclops_vptr->top_decl(_self->decl, 0);
@@ -5426,7 +5427,7 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_func(void *self, int is_stat
     lead = (_self->scratch.pending_attr ? (_self->scratch.pending_attr - 1) : (-1));
     _self->scratch.pending_attr = 0;
     if ((((ct_lex_TokenStream_peek(&_self->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "errdefer")) && _self->wire.st->slices.defer->__grammar_stmtdeferops_vptr->errdefer_ahead(_self->wire.st->slices.defer)))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), 1), "errdefer is not allowed here", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), 1), "errdefer is not allowed here", ct_grammar_ct_PsUtilNs_path());
     }
     func_line = ct_lex_TokenStream_line(&_self->wire.stream);
     func_col = ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1);
@@ -5474,10 +5475,10 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_func(void *self, int is_stat
         return _self->slices.imp->__grammar_parsefuncops_vptr->pfun_global_var(_self->slices.imp, ret, name, ret_slice, is_extern, is_static, is_pub, func_line, func_col, lead);
     }
     if (ct_grammar_expr_type_spelling(_self->wire.ex->slices.type_parse)->saw_atomic)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(func_line, func_col), "an atomic value cannot be a return type", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(func_line, func_col), "an atomic value cannot be a return type", ct_grammar_ct_PsUtilNs_path());
     }
     if (strstr(ret, "(*)"))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(func_line, func_col), "a function cannot return a function pointer; use a struct field or an 'out' parameter", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(func_line, func_col), "a function cannot return a function pointer; use a struct field or an 'out' parameter", ct_grammar_ct_PsUtilNs_path());
     }
     if (ct_grammar_ParseSupport_ps_push_scope(_self->wire.sup) != 0)     {
         return (-1);
@@ -5487,7 +5488,7 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_func(void *self, int is_stat
         _self->wire.ex->slices.instantiate->in_generic_tparam = gparam;
         _self->wire.ex->slices.instantiate->in_generic_ntparam = 1;
     }
-    if (ct_grammar_ParseSupport_ps_opaque_value_check(_self->wire.sup, ret, ct_source_pos_new(func_line, func_col)) != 0)     {
+    if (ct_grammar_ParseSupport_ps_opaque_value_check(_self->wire.sup, ret, ct_source_ct_PosNs_new(func_line, func_col)) != 0)     {
         ct_grammar_ParseSupport_ps_pop_scope(_self->wire.sup);
         return (-1);
     }
@@ -5733,7 +5734,7 @@ static int ct_grammar_Parser_grammar_ParseParamsOps_parse_params(void *self) {
             }
             typebuf = "struct _ct_slice";
         }
-        if (ct_grammar_ParseSupport_ps_opaque_value_check(_self->wire.sup, typebuf, ct_source_pos_new(bline, bcol)) != 0)         {
+        if (ct_grammar_ParseSupport_ps_opaque_value_check(_self->wire.sup, typebuf, ct_source_ct_PosNs_new(bline, bcol)) != 0)         {
             return (-1);
         }
         if (ct_grammar_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state)         {
@@ -5826,7 +5827,7 @@ static int ct_grammar_Parser_grammar_ParseParamsOps_parse_params(void *self) {
                 }
             }
         }
-        if ((seen_borrow && (_self->slices.body->__grammar_parsebodyops_vptr->check_borrow_param(_self->slices.body, p, ct_source_pos_new(bline, bcol)) != 0)))         {
+        if ((seen_borrow && (_self->slices.body->__grammar_parsebodyops_vptr->check_borrow_param(_self->slices.body, p, ct_source_ct_PosNs_new(bline, bcol)) != 0)))         {
             return (-1);
         }
         if (seen_borrow)         {
@@ -5980,7 +5981,7 @@ static int ct_grammar_Parser_grammar_ParseRecordDeclOps_parse_record_def(void *s
         if (((!ct_grammar_ct_PsProbeNs_in_builtin_layer()) && (((strcmp(name, "Vec") == 0) || (strcmp(name, "Map") == 0)) || (strcmp(name, "MapEntry") == 0))))         {
             char msg[MAX_TEXT * 2];
             snprintf(msg, sizeof(msg), "'%s' is a built-in type and cannot be redeclared", name);
-            return ct_diag_ct_sem_error(ct_source_pos_new(struct_line, 1), msg, ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(struct_line, 1), msg, ct_grammar_ct_PsUtilNs_path());
         }
         if (ct_grammar_ParseSupport_ps_add_type(_self->wire.sup, qname, (is_union ? 6 : 1)) != 0)         {
             return (-1);
@@ -6023,10 +6024,10 @@ static int ct_grammar_Parser_grammar_ParseRecordDeclOps_parse_record_def(void *s
                 struct symbols_AliasTable * w11_aliases_200 = ct_symbols_sym_aliases(_self->wire.sym)->table;
                 bi = w11_aliases_200->__symbols_traitops_vptr->find_trait(w11_aliases_200, raw);
                 if (((((bi >= 0) && ct_symbols_sym_adt(_self->wire.sym)->traits[bi].is_static) || (strcmp(raw, "Drop") == 0)) || (strcmp(raw, "Handback") == 0)))                 {
-                    return ct_diag_ct_sem_error(ct_source_pos_new(bline, bcol), ct_source_ct_scratch_fmt("trait '%s' cannot bound a type parameter", raw), ct_grammar_ct_PsUtilNs_path());
+                    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(bline, bcol), ct_source_ct_scratch_fmt("trait '%s' cannot bound a type parameter", raw), ct_grammar_ct_PsUtilNs_path());
                 }
                 if (((ct_lex_TokenStream_peek(&_self->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "+")))                 {
-                    return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), "a struct type parameter cannot carry more than one bound", ct_grammar_ct_PsUtilNs_path());
+                    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), "a struct type parameter cannot carry more than one bound", ct_grammar_ct_PsUtilNs_path());
                 }
                 snprintf(bound[(nt - 1)], MAX_TEXT, "%s", raw);
             }
@@ -6053,7 +6054,7 @@ static int ct_grammar_Parser_grammar_ParseRecordDeclOps_parse_record_def(void *s
         struct symbols_AdtTable * w11_adt_201 = ct_symbols_sym_adt(_self->wire.sym);
         int ex = w11_adt_201->__symbols_structops_vptr->find_struct(w11_adt_201, qname);
         if (((ex >= 0) && w11_adt_201->__symbols_structops_vptr->struct_at(w11_adt_201, ex)->defined))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), ct_source_ct_scratch_fmt("duplicate %s '%s'", (is_union ? "union" : "struct"), name), ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), ct_source_ct_scratch_fmt("duplicate %s '%s'", (is_union ? "union" : "struct"), name), ct_grammar_ct_PsUtilNs_path());
         }
     }
     brace_line = ct_lex_TokenStream_line(&_self->wire.stream);
@@ -6227,10 +6228,10 @@ static int ct_grammar_Parser_grammar_ParseRecordDeclOps_parse_enum_def(void *sel
         struct symbols_TypeTable * w11_types_42 = ct_symbols_sym_types(_self->wire.sym);
         ti = w11_types_42->__symbols_typeops_vptr->find_type(w11_types_42, qname);
         if (((ti >= 0) && (ct_symbols_sym_types(_self->wire.sym)->types[ti].kind == 5)))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), ct_source_ct_scratch_fmt("duplicate enum '%s'", name), ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), ct_source_ct_scratch_fmt("duplicate enum '%s'", name), ct_grammar_ct_PsUtilNs_path());
         }
         if (((ti >= 0) && (ct_symbols_sym_types(_self->wire.sym)->types[ti].kind == 7)))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), ct_source_ct_scratch_fmt("duplicate ADT '%s'", name), ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), ct_source_ct_scratch_fmt("duplicate ADT '%s'", name), ct_grammar_ct_PsUtilNs_path());
         }
         ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
     }
@@ -6295,7 +6296,7 @@ static int ct_grammar_Parser_grammar_ParseRecordDeclOps_parse_enum_def(void *sel
                     return (-1);
                 }
                 if ((!_self->wire.ex->slices.static_type->__grammar_exprstatictype_vptr->const_ok(_self->wire.ex->slices.static_type, e)))                 {
-                    return ct_diag_ct_sem_error(ct_source_pos_new(vline, vcol), "an enum value must be an integer constant", ct_grammar_ct_PsUtilNs_path());
+                    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(vline, vcol), "an enum value must be an integer constant", ct_grammar_ct_PsUtilNs_path());
                 }
                 (*ct_ast_Arena_node(_self->wire.arena, tn)).a = e;
                 (*ct_ast_Arena_node(_self->wire.arena, tn)).d = vline;
@@ -6335,10 +6336,10 @@ static int ct_grammar_Parser_grammar_ParseRecordDeclOps_parse_enum_def(void *sel
     }
     is_adt = has_payload;
     if ((is_adt && (!name[0])))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(tline, tcol), "an ADT needs a tag name (write `enum Shape { ... }`)", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(tline, tcol), "an ADT needs a tag name (write `enum Shape { ... }`)", ct_grammar_ct_PsUtilNs_path());
     }
     if ((templ && (!is_adt)))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ltline, ltcol), "generic enums are not supported", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ltline, ltcol), "generic enums are not supported", ct_grammar_ct_PsUtilNs_path());
     }
     s = ct_grammar_ParseSupport_ps_new_node(_self->wire.sup, N_ENUM);
     if (s < 0)     {
@@ -6366,18 +6367,18 @@ static int ct_grammar_Parser_grammar_ParseRecordDeclOps_parse_enum_def(void *sel
     }
     if (is_adt)     {
         if (has_value)         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(first_val_line, first_val_col), "an ADT variant cannot carry an explicit value", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(first_val_line, first_val_col), "an ADT variant cannot carry an explicit value", ct_grammar_ct_PsUtilNs_path());
         }
         if ((!all_payload))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(first_nopay_line, first_nopay_col), "every variant of an ADT must carry a payload list", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(first_nopay_line, first_nopay_col), "every variant of an ADT must carry a payload list", ct_grammar_ct_PsUtilNs_path());
         }
         struct symbols_AdtTable * _ct_tmp272 = ct_symbols_sym_adt(_self->wire.sym);
         adt = _ct_tmp272->regs->adt.__symbols_adtops_vptr->ct_adt_add(&_ct_tmp272->regs->adt, name, qname, is_pub, _self->scratch.cur_unit, ct_grammar_ct_PsUtilNs_path(), tline);
         if (adt == (-2))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(tline, tcol), ct_source_ct_scratch_fmt("duplicate ADT '%s'", name), ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(tline, tcol), ct_source_ct_scratch_fmt("duplicate ADT '%s'", name), ct_grammar_ct_PsUtilNs_path());
         }
         if (adt < 0)         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(tline, tcol), "too many ADT types in this build (limit 65536)", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(tline, tcol), "too many ADT types in this build (limit 65536)", ct_grammar_ct_PsUtilNs_path());
         }
         (*ct_ast_Arena_node(_self->wire.arena, s)).aux = 2;
         (*ct_ast_Arena_node(_self->wire.arena, s)).num = (adt + 1);
@@ -6636,7 +6637,7 @@ static int ct_grammar_Parser_grammar_ParseTypedefOps_parse_typedef(void *self, i
         return (-1);
     }
     if (ct_grammar_expr_type_spelling(_self->wire.ex->slices.type_parse)->saw_atomic)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(td_line, 1), "an atomic value cannot be a typedef target", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(td_line, 1), "an atomic value cannot be a typedef target", ct_grammar_ct_PsUtilNs_path());
     }
     if (ct_grammar_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state)     {
         name = ct_grammar_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_name;
@@ -6722,7 +6723,7 @@ static int ct_grammar_Parser_grammar_ParseTypedefOps_parse_trait(void *self, int
     (void)(_self);
     trait_line = ct_lex_TokenStream_line(&_self->wire.stream);
     if ((_self->scratch.unit_is_map && (!is_pub)))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(trait_line, 1), "a trait in a .m.ct unit must be 'pub'", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(trait_line, 1), "a trait in a .m.ct unit must be 'pub'", ct_grammar_ct_PsUtilNs_path());
     }
     ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
     if (ct_lex_TokenStream_peek(&_self->wire.stream) != T_ID)     {
@@ -6741,7 +6742,7 @@ static int ct_grammar_Parser_grammar_ParseTypedefOps_parse_trait(void *self, int
             discard = 1;
         }
         else         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(trait_line, 1), ct_source_ct_scratch_fmt("'%s' is a reserved built-in trait and cannot be defined", name), ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(trait_line, 1), ct_source_ct_scratch_fmt("'%s' is a reserved built-in trait and cannot be defined", name), ct_grammar_ct_PsUtilNs_path());
         }
     }
     save_ntraits = ct_symbols_sym_adt(_self->wire.sym)->ntraits;
@@ -6763,7 +6764,7 @@ static int ct_grammar_Parser_grammar_ParseTypedefOps_parse_trait(void *self, int
     }
     struct symbols_AliasTable * w11_aliases_258 = ct_symbols_sym_aliases(_self->wire.sym)->table;
     if (w11_aliases_258->__symbols_traitops_vptr->find_trait(w11_aliases_258, qname) >= 0)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), ct_source_ct_scratch_fmt("duplicate trait '%s'", name), ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), ct_source_ct_scratch_fmt("duplicate trait '%s'", name), ct_grammar_ct_PsUtilNs_path());
     }
     ti = ct_grammar_ParseSupport_ps_add_trait(_self->wire.sup, qname);
     if (ti < 0)     {
@@ -6852,7 +6853,7 @@ static int ct_grammar_Parser_grammar_ParseTypedefOps_parse_trait(void *self, int
         free(edge);
     }
     if (dcycle)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(trait_line, 1), ct_source_ct_scratch_fmt("trait '%s' has no non-default method to break the cycle", name), ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(trait_line, 1), ct_source_ct_scratch_fmt("trait '%s' has no non-default method to break the cycle", name), ct_grammar_ct_PsUtilNs_path());
     }
     if (discard)     {
         ct_symbols_sym_adt(_self->wire.sym)->ntraits = save_ntraits;
@@ -6896,7 +6897,7 @@ static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl(void *self, int
     (void)(_self);
     impl_line = ct_lex_TokenStream_line(&_self->wire.stream);
     if (is_pub)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(impl_line, 1), "a pub impl block is not supported; mark methods", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(impl_line, 1), "a pub impl block is not supported; mark methods", ct_grammar_ct_PsUtilNs_path());
     }
     ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
     if (((ct_lex_TokenStream_peek(&_self->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "<")))     {
@@ -6953,7 +6954,7 @@ static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl(void *self, int
         }
     }
     if (((ti >= 0) && ct_symbols_sym_adt(_self->wire.sym)->traits[ti].is_static))     {
-        if (ct_diag_ct_sem_error(ct_source_pos_new(impl_line, 1), "a static trait cannot be implemented", ct_grammar_ct_PsUtilNs_path()) != 0)         {
+        if (ct_diag_ct_sem_error(ct_source_ct_PosNs_new(impl_line, 1), "a static trait cannot be implemented", ct_grammar_ct_PsUtilNs_path()) != 0)         {
             return (-1);
         }
         if (ct_grammar_ParseSupport_ps_skip_body(_self->wire.sup) != 0)         {
@@ -6988,7 +6989,7 @@ static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl(void *self, int
         if ((!msg))         {
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
         }
-        if (ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), msg, ct_grammar_ct_PsUtilNs_path()) != 0)         {
+        if (ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), msg, ct_grammar_ct_PsUtilNs_path()) != 0)         {
             return (-1);
         }
         if (ct_grammar_ParseSupport_ps_skip_body(_self->wire.sup) != 0)         {
@@ -7048,20 +7049,20 @@ static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl(void *self, int
             has_abi = 1;
             ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
             if (_self->slices.imp->__grammar_parseimplops_vptr->pim_abi_marker_ahead(_self->slices.imp))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), "duplicate 'ABI' on one method", ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), "duplicate 'ABI' on one method", ct_grammar_ct_PsUtilNs_path());
             }
             if (((strcmp(rtrait, "Drop") == 0) || (strcmp(rtrait, "Handback") == 0)))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(mline, 1), "an ABI marker is not allowed on this method", ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(mline, 1), "an ABI marker is not allowed on this method", ct_grammar_ct_PsUtilNs_path());
             }
         }
         if (((ct_lex_TokenStream_peek(&_self->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "pub")))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), "a trait impl method cannot be pub", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), "a trait impl method cannot be pub", ct_grammar_ct_PsUtilNs_path());
         }
         if (((ct_lex_TokenStream_peek(&_self->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "static")))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), "a static method cannot implement a trait", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), "a static method cannot implement a trait", ct_grammar_ct_PsUtilNs_path());
         }
         if (((ct_lex_TokenStream_peek(&_self->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "index")))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), "the 'index' marker belongs to the trait declaration, not the impl", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), "the 'index' marker belongs to the trait declaration, not the impl", ct_grammar_ct_PsUtilNs_path());
         }
         if (_self->wire.ex->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->wire.ex->slices.type_parse, (&ret)) != 0)         {
             return (-1);
@@ -7094,7 +7095,7 @@ static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl(void *self, int
         }
         if (((ct_lex_TokenStream_peek(&_self->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "index")))         {
             ct_grammar_ParseSupport_ps_pop_scope(_self->wire.sup);
-            return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), (has_abi ? "an ABI marker is not allowed on this method" : "the 'index' marker belongs to the trait declaration, not the impl"), ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), (has_abi ? "an ABI marker is not allowed on this method" : "the 'index' marker belongs to the trait declaration, not the impl"), ct_grammar_ct_PsUtilNs_path());
         }
         meth_variadic = _self->scratch.variadic;
         if (_self->slices.imp->__grammar_parseimplops_vptr->pim_sig_check(_self->slices.imp, ti, params, meth_variadic, ret, mname, rtrait, rstruct, mline, mcol, (&tm_i)) != 0)         {
@@ -7103,7 +7104,7 @@ static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl(void *self, int
         }
         if (((((has_abi && (ti >= 0)) && (tm_i >= 0)) && (tm_i < ct_symbols_sym_adt(_self->wire.sym)->traits[ti].nm)) && ct_symbols_sym_adt(_self->wire.sym)->traits[ti].m[tm_i].is_index))         {
             ct_grammar_ParseSupport_ps_pop_scope(_self->wire.sup);
-            return ct_diag_ct_sem_error(ct_source_pos_new(mline, 1), "an ABI marker is not allowed on this method", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(mline, 1), "an ABI marker is not allowed on this method", ct_grammar_ct_PsUtilNs_path());
         }
         ct_symbols_sym_ctx(_self->wire.sym)->ret_type = ret;
         struct symbols_AdtTable * w11_adt_265 = ct_symbols_sym_adt(_self->wire.sym);
@@ -7237,10 +7238,10 @@ static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl_inherent(void *
             has_abi = 1;
             ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
             if (_self->slices.imp->__grammar_parseimplops_vptr->pim_abi_marker_ahead(_self->slices.imp))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), "duplicate 'ABI' on one method", ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), "duplicate 'ABI' on one method", ct_grammar_ct_PsUtilNs_path());
             }
             if (adt >= 0)             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(mline, 1), ct_source_ct_internf("ABI receiver '%s' must be a non-generic struct", adt_tag), ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(mline, 1), ct_source_ct_internf("ABI receiver '%s' must be a non-generic struct", adt_tag), ct_grammar_ct_PsUtilNs_path());
             }
         }
         is_static = 0;
@@ -7266,7 +7267,7 @@ static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl_inherent(void *
             }
         }
         if ((is_pub && ((!_self->state.unit_is_hdr) || ((!type_is_pub) && (adt >= 0)))))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(mline, 1), ((adt >= 0) ? "a pub method needs a pub ADT in a .h.ct unit" : "a pub method needs a pub struct in a .h.ct unit"), ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(mline, 1), ((adt >= 0) ? "a pub method needs a pub ADT in a .h.ct unit" : "a pub method needs a pub struct in a .h.ct unit"), ct_grammar_ct_PsUtilNs_path());
         }
         if (_self->wire.ex->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->wire.ex->slices.type_parse, (&ret)) != 0)         {
             return (-1);
@@ -7304,7 +7305,7 @@ static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl_inherent(void *
             }
             if (pv)             {
                 ct_grammar_ParseSupport_ps_pop_scope(_self->wire.sup);
-                return ct_diag_ct_sem_error(ct_source_pos_new(mline, 1), ct_source_ct_scratch_fmt("a pub method on a non-pub struct may only use a pointer ('%s *')", stype), ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(mline, 1), ct_source_ct_scratch_fmt("a pub method on a non-pub struct may only use a pointer ('%s *')", stype), ct_grammar_ct_PsUtilNs_path());
             }
         }
         meth_variadic = _self->scratch.variadic;
@@ -7463,7 +7464,7 @@ static int ct_grammar_Parser_grammar_ParseImplInstOps_parse_impl_inst(void *self
         mline = ct_lex_TokenStream_line(&_self->wire.stream);
         ret = "";
         if (_self->slices.imp->__grammar_parseimplops_vptr->pim_abi_marker_ahead(_self->slices.imp))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(mline, 1), "an ABI marker cannot belong to a generic impl", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(mline, 1), "an ABI marker cannot belong to a generic impl", ct_grammar_ct_PsUtilNs_path());
         }
         is_static = 0;
         is_pub = 0;
@@ -7471,7 +7472,7 @@ static int ct_grammar_Parser_grammar_ParseImplInstOps_parse_impl_inst(void *self
             is_pub = 1;
             ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
             if (use[0])             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(mline, 1), "a trait impl method cannot be pub", ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(mline, 1), "a trait impl method cannot be pub", ct_grammar_ct_PsUtilNs_path());
             }
         }
         if (((ct_lex_TokenStream_peek(&_self->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "static")))         {
@@ -7494,7 +7495,7 @@ static int ct_grammar_Parser_grammar_ParseImplInstOps_parse_impl_inst(void *self
             }
         }
         if (((use[0] && (ct_lex_TokenStream_peek(&_self->wire.stream) == T_ID)) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "index")))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), "the 'index' marker belongs to the trait declaration, not the impl", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), "the 'index' marker belongs to the trait declaration, not the impl", ct_grammar_ct_PsUtilNs_path());
         }
         if (is_pub)         {
             struct symbols_AdtTable * w11_adt_268 = ct_symbols_sym_adt(_self->wire.sym);
@@ -7523,7 +7524,7 @@ static int ct_grammar_Parser_grammar_ParseImplInstOps_parse_impl_inst(void *self
                 }
             }
             if (((!_self->state.unit_is_hdr) || (!tpub)))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(mline, 1), (is_adt_t ? "a pub method needs a pub ADT in a .h.ct unit" : "a pub method needs a pub struct in a .h.ct unit"), ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(mline, 1), (is_adt_t ? "a pub method needs a pub ADT in a .h.ct unit" : "a pub method needs a pub struct in a .h.ct unit"), ct_grammar_ct_PsUtilNs_path());
             }
         }
         if (_self->wire.ex->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->wire.ex->slices.type_parse, (&ret)) != 0)         {
@@ -7556,7 +7557,7 @@ static int ct_grammar_Parser_grammar_ParseImplInstOps_parse_impl_inst(void *self
         }
         if (((use[0] && (ct_lex_TokenStream_peek(&_self->wire.stream) == T_ID)) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "index")))         {
             ct_grammar_ParseSupport_ps_pop_scope(_self->wire.sup);
-            return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), "the 'index' marker belongs to the trait declaration, not the impl", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), "the 'index' marker belongs to the trait declaration, not the impl", ct_grammar_ct_PsUtilNs_path());
         }
         meth_variadic = _self->scratch.variadic;
         {

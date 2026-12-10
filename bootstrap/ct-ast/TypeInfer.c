@@ -54,6 +54,7 @@ struct source_Sh;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
+struct source_ct_PosNs;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -555,7 +556,7 @@ static int ct_semantics_ct_TypeInfer_semantics_TypeInferRec_tc_expr_type(void *s
     if (ct_semantics_ct_TypeInferNode_tc_template_carrier(_self->ty, n))     {
         if (((*ct_ast_Arena_node(_self->ty->arena, n)).sflags & 16) == 0)         {
             (*ct_ast_Arena_node(_self->ty->arena, n)).sflags |= 16;
-            ct_diag_ct_sem_error(ct_source_pos_new((*ct_ast_Arena_node(_self->ty->arena, n)).line, (*ct_ast_Arena_node(_self->ty->arena, n)).num), "a template print is a statement and does not produce a value", ct_symbols_sym_scope(_self->ty->sym)->path);
+            ct_diag_ct_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->ty->arena, n)).line, (*ct_ast_Arena_node(_self->ty->arena, n)).num), "a template print is a statement and does not produce a value", ct_symbols_sym_scope(_self->ty->sym)->path);
         }
         return ct_semantics_tc_fail(_self->ty, "a template print is a statement and does not produce a value");
     }

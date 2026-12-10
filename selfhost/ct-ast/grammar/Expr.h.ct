@@ -2241,7 +2241,7 @@ impl ExprScanOps for ct_ExprScan {
 
         if (ann != 2 && ann != 3) return 0;
         if (!self->ref_arg_place(a))
-            return diag::ct_sem_error(source::pos_new((*h_expr->wire.arena->node(a)).line, 1),
+            return diag::ct_sem_error(source::ct_PosNs::new((*h_expr->wire.arena->node(a)).line, 1),
                 "ref/out argument must be an assignable place", ct_PsUtilNs::path());
         if (ann == 3 && self->type_is_owning(ptype)
             && (*h_expr->wire.arena->node(a)).kind == N_VAR) {
@@ -2249,7 +2249,7 @@ impl ExprScanOps for ct_ExprScan {
             vi = w11_ctx_204->find_var((*h_expr->wire.arena->node(a)).text2);
             struct Scope *w11_scope_205 = symbols::sym_scope(h_expr->wire.sym);
             if (vi < 0 || !w11_scope_205->var_at(vi)->initialized)
-                return diag::ct_sem_error(source::pos_new((*h_expr->wire.arena->node(a)).line, 1),
+                return diag::ct_sem_error(source::ct_PosNs::new((*h_expr->wire.arena->node(a)).line, 1),
                     "out owning argument must be initialized", ct_PsUtilNs::path());
         }
         return 0;
@@ -2759,7 +2759,7 @@ impl ExprAtomOps for ct_ExprAtom {
             if (h_expr->wire.stream.peek() == T_PUNCT
                 && h_expr->wire.stream.tok_is("."))
                 return h_expr->wire.sup->ps_fail_at_col(
-                    source::pos_new(id_line, id_col),
+                    source::ct_PosNs::new(id_line, id_col),
                     "generic static methods use '::'; write 'Type<Args>::name(...)'");
             if (!(h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is("::")))
                 return h_expr->wire.sup->ps_fail( "expected '::' after the instance type");
@@ -2840,7 +2840,7 @@ impl ExprAtomOps for ct_ExprAtom {
                            it at the type instead of letting the variable
                            path report the dot as an undeclared variable. */
                         return h_expr->wire.sup->ps_fail_at_col(
-                            source::pos_new(id_line, id_col),
+                            source::ct_PosNs::new(id_line, id_col),
                             "'.' is not the static call form; write 'Type::name(...)'");
                     }
                 }
@@ -2897,7 +2897,7 @@ impl ExprAtomOps for ct_ExprAtom {
                 h_expr->wire.stream.set_tokstr_ptr(ttext2_ptr); h_expr->wire.stream.set_tokstr_len(ttext2_len);
                 h_expr->wire.stream.set_toksuffix_ptr(tsuf2_ptr); h_expr->wire.stream.set_toksuffix_len(tsuf2_len);
                 if (tm2[0])
-                    return diag::ct_sem_error(source::pos_new(id_line, id_col),
+                    return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
                         source::ct_scratch_fmt(
                             "static method '%s' cannot be resolved: '%s' is a type name, "
                             "not a variable", tm2, sres2), ct_PsUtilNs::path());
@@ -3028,7 +3028,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
         if (!(*h_expr->wire.arena->node(mn)).text2) return h_expr->wire.sup->ps_fail( "out of memory");
         (*h_expr->wire.arena->node(mn)).text3 = qv;
         if (!(*h_expr->wire.arena->node(mn)).text3) return h_expr->wire.sup->ps_fail( "out of memory");
-        if (h_expr->slices.call_check->map_arity(source::pos_new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
+        if (h_expr->slices.call_check->map_arity(source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
                             mname, arg_count(h_expr->wire.arena, args)
                             + h_expr->slices.closure->closure_arg_count(args)) != 0)
             return -1;
@@ -3045,19 +3045,19 @@ impl ExprAtomNameOps for ct_ExprAtom {
                 for (mi3 = 0; mi3 < symbols::sym_adt(h_expr->wire.sym)->traits[ti3].nm; mi3++)
                     if (strcmp(symbols::sym_adt(h_expr->wire.sym)->traits[ti3].m[mi3].name, mname) == 0) break;
                 if (mi3 < symbols::sym_adt(h_expr->wire.sym)->traits[ti3].nm) {
-                    if (h_expr->slices.closure->map_closure_check(source::pos_new(id_line, id_col), args,
+                    if (h_expr->slices.closure->map_closure_check(source::ct_PosNs::new(id_line, id_col), args,
                                                 ti3, mi3) != 0)
                         return -1;
                     /* LANG-40: a recipe's named formals take the
                        same `String`/literal -> `Str` binding. */
                     if (args > 0) {
                         int na = self->conv->strview_rewrite(args, 1, ti3, mi3,
-                                                 source::pos_new(id_line, id_col));
+                                                 source::ct_PosNs::new(id_line, id_col));
                         if (na < 0) return -1;
                         args = na;
                         (*h_expr->wire.arena->node(mn)).b = args;
                     }
-                    if (h_expr->slices.call_check->argtype_check_static(source::pos_new(id_line, id_col), mname, args,
+                    if (h_expr->slices.call_check->argtype_check_static(source::ct_PosNs::new(id_line, id_col), mname, args,
                                                    ti3, mi3) != 0)
                         return -1;
                 }
@@ -3084,7 +3084,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
         if (!(*h_expr->wire.arena->node(mn)).text2) return h_expr->wire.sup->ps_fail( "out of memory");
         (*h_expr->wire.arena->node(mn)).text3 = qv;
         if (!(*h_expr->wire.arena->node(mn)).text3) return h_expr->wire.sup->ps_fail( "out of memory");
-        if (h_expr->slices.call_check->map_arity(source::pos_new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
+        if (h_expr->slices.call_check->map_arity(source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
                             qc, arg_count(h_expr->wire.arena, args)
                             + h_expr->slices.closure->closure_arg_count(args)) != 0)
             return -1;
@@ -3100,17 +3100,17 @@ impl ExprAtomNameOps for ct_ExprAtom {
                 for (mi3 = 0; mi3 < symbols::sym_adt(h_expr->wire.sym)->traits[ti3].nm; mi3++)
                     if (strcmp(symbols::sym_adt(h_expr->wire.sym)->traits[ti3].m[mi3].name, qc) == 0) break;
                 if (mi3 < symbols::sym_adt(h_expr->wire.sym)->traits[ti3].nm) {
-                    if (h_expr->slices.closure->map_closure_check(source::pos_new(id_line, id_col), args,
+                    if (h_expr->slices.closure->map_closure_check(source::ct_PosNs::new(id_line, id_col), args,
                                                 ti3, mi3) != 0)
                         return -1;
                     if (args > 0) {
                         int na = self->conv->strview_rewrite(args, 1, ti3, mi3,
-                                                 source::pos_new(id_line, id_col));
+                                                 source::ct_PosNs::new(id_line, id_col));
                         if (na < 0) return -1;
                         args = na;
                         (*h_expr->wire.arena->node(mn)).b = args;
                     }
-                    if (h_expr->slices.call_check->argtype_check_static(source::pos_new(id_line, id_col), qc, args,
+                    if (h_expr->slices.call_check->argtype_check_static(source::ct_PosNs::new(id_line, id_col), qc, args,
                                                    ti3, mi3) != 0)
                         return -1;
                 }
@@ -3173,23 +3173,23 @@ impl ExprAtomNameOps for ct_ExprAtom {
                 if (mi3 < symbols::sym_adt(h_expr->wire.sym)->traits[ti3].nm) {
                     if (!(symbols::sym_adt(h_expr->wire.sym)->traits[ti3].m[mi3].variadic
                           && got >= symbols::sym_adt(h_expr->wire.sym)->traits[ti3].m[mi3].nparams)
-                        && h_expr->slices.call_check->arity_check(source::pos_new(id_line, id_col), qc, got,
+                        && h_expr->slices.call_check->arity_check(source::ct_PosNs::new(id_line, id_col), qc, got,
                                              symbols::sym_adt(h_expr->wire.sym)->traits[ti3].m[mi3].nparams) != 0)
                         return -1;
                     /* 25.1: the receiver stays apart, so the
                        remaining actuals are compared with the
                        method's own parameters as written. */
-                    if (h_expr->slices.closure->map_closure_check(source::pos_new(id_line, id_col), rest,
+                    if (h_expr->slices.closure->map_closure_check(source::ct_PosNs::new(id_line, id_col), rest,
                                                 ti3, mi3) != 0)
                         return -1;
                     if (rest > 0) {
                         int na = self->conv->strview_rewrite(rest, 1, ti3, mi3,
-                                                 source::pos_new(id_line, id_col));
+                                                 source::ct_PosNs::new(id_line, id_col));
                         if (na < 0) return -1;
                         rest = na;
                         (*h_expr->wire.arena->node(mn)).b = rest;
                     }
-                    if (h_expr->slices.call_check->argtype_check_static(source::pos_new(id_line, id_col), qc, rest,
+                    if (h_expr->slices.call_check->argtype_check_static(source::ct_PosNs::new(id_line, id_col), qc, rest,
                                                    ti3, mi3) != 0)
                         return -1;
                     /* SH-60 / D-60-1: `Trait::method(recv, ...)`
@@ -3198,7 +3198,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
                        applies. */
                     if (h_expr->slices.call_check->recv_mut_check(args, rtype,
                                              symbols::sym_adt(h_expr->wire.sym)->traits[ti3].m[mi3].is_mut,
-                                             source::pos_new(id_line, id_col), qc) != 0)
+                                             source::ct_PosNs::new(id_line, id_col), qc) != 0)
                         return -1;
                 }
             }
@@ -3323,17 +3323,17 @@ impl ExprAtomNameOps for ct_ExprAtom {
             a3 = a2 >= 0 ? (*h_expr->wire.arena->node(a2)).next : -1;
             if (strcmp(an, "ct_atomic_load") == 0) {
                 if (got != 1)
-                    return diag::ct_sem_error(source::pos_new(id_line, id_col),
+                    return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
                         "ct_atomic_load takes one argument", ct_PsUtilNs::path());
                 aop = "load";
             } else if (strcmp(an, "ct_atomic_store") == 0) {
                 if (got != 2)
-                    return diag::ct_sem_error(source::pos_new(id_line, id_col),
+                    return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
                         "ct_atomic_store takes two arguments", ct_PsUtilNs::path());
                 aop = "store";
             } else {
                 if (got != 3)
-                    return diag::ct_sem_error(source::pos_new(id_line, id_col),
+                    return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
                         "ct_atomic_cas takes three arguments", ct_PsUtilNs::path());
                 aop = "cas";
             }
@@ -3359,13 +3359,13 @@ impl ExprAtomNameOps for ct_ExprAtom {
             }
             ap = strstr(t, "_Atomic(");
             if (!ap)
-                return diag::ct_sem_error(source::pos_new(id_line, id_col),
+                return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
                     "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
                     ct_PsUtilNs::path());
             ap += 8;
             aq = strchr(ap, ')');
             if (!aq || (alen = (size_t)(aq - ap)) == 0)
-                return diag::ct_sem_error(source::pos_new(id_line, id_col),
+                return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
                     "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
                     ct_PsUtilNs::path());
             base = source::ct_intern_len(ap, (int)alen);
@@ -3373,7 +3373,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
             for (aq++; *aq == ' '; aq++)
                 ;
             if (*aq != '*')
-                return diag::ct_sem_error(source::pos_new(id_line, id_col),
+                return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
                     "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
                     ct_PsUtilNs::path());
             if (strcmp(base, "int") == 0) asuf = "int";
@@ -3381,7 +3381,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
             else if (strcmp(base, "_Bool") == 0) asuf = "bool";
             else if (strcmp(base, "void *") == 0) asuf = "ptr";
             else
-                return diag::ct_sem_error(source::pos_new(id_line, id_col),
+                return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
                     "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
                     ct_PsUtilNs::path());
             if (strcmp(aop, "store") == 0 || strcmp(aop, "cas") == 0) {
@@ -3415,7 +3415,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
                             if (strcmp(vt, at_ints[vi]) == 0) { ok = 1; break; }
                 } else ok = 1;
                 if (!ok)
-                    return diag::ct_sem_error(source::pos_new(id_line, id_col),
+                    return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
                         "atomic value type mismatch", ct_PsUtilNs::path());
             }
             if (strcmp(aop, "cas") == 0) {
@@ -3441,7 +3441,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
                               && strchr(et, '*') != 0;
                 }
                 if (!has_ptr)
-                    return diag::ct_sem_error(source::pos_new(id_line, id_col),
+                    return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
                         "pass &expected: a CAS needs the address of 'expected' to write the observed value back",
                         ct_PsUtilNs::path());
             }
@@ -3504,7 +3504,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
             const char *ft = w11_ctx_236->var_type_text(an0);
             if (ft
                 && grammar::chk_callptr_args(ft, an0, args,
-                                          source::pos_new(expr_call_site(h_expr->slices.call_check)->call_line, expr_call_site(h_expr->slices.call_check)->call_col)) != 0)
+                                          source::ct_PosNs::new(expr_call_site(h_expr->slices.call_check)->call_line, expr_call_site(h_expr->slices.call_check)->call_col)) != 0)
                 return -1;
         }
         {
@@ -3553,7 +3553,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
                 hb = self_anchor ? (const char *)0
                                  : h_expr->str_handle_value_text( hcur);
                 if (hb)
-                    return diag::ct_sem_error(source::pos_new(id_line, id_col),
+                    return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
                         source::ct_scratch_fmt(
                             "cannot pass a '%s' handle to C function '%s': use cstr() at the C boundary",
                             hb, (*h_expr->wire.arena->node(n)).text2),
@@ -3567,7 +3567,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
         /* Phase 21 S4: a closure actual must fill the callee's
            `(fn, env)` pair; an unresolved callee cannot be verified. */
         if (args > 0
-            && h_expr->slices.closure->closure_arg_check(source::pos_new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
+            && h_expr->slices.closure->closure_arg_check(source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
                                        args, fi) != 0)
             return -1;
         /* 19.1: a resolved signature says how many arguments the callee
@@ -3578,7 +3578,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
             got = arg_count(h_expr->wire.arena, args) + h_expr->slices.closure->closure_arg_count(args);
             want = w11_fns_55->fn_at(fi)->nparams;
             tail_ok = w11_fns_55->fn_at(fi)->variadic && got > want;
-            if (!tail_ok && h_expr->slices.call_check->arity_check(source::pos_new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
+            if (!tail_ok && h_expr->slices.call_check->arity_check(source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
                                               got, want) != 0)
                 return -1;
         }
@@ -3590,7 +3590,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
            LANG-40 extends the same pass with the `String` -> `Str`
            zero-copy view at a `Str` formal. */
         if (fi >= 0 && args > 0) {
-            int na = self->conv->strview_rewrite(args, 0, fi, -1, source::pos_new(id_line, id_col));
+            int na = self->conv->strview_rewrite(args, 0, fi, -1, source::ct_PosNs::new(id_line, id_col));
             if (na < 0) return -1;
             if (na != args) {
                 args = na;
@@ -3620,7 +3620,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
                         fk = bind_conv_key_text(w11_fns_55->fn_ptype(fi, pk3));
                         if (!ak || !fk) return h_expr->wire.sup->ps_fail( "out of memory");
                         if (strcmp(ak, fk) != 0) {
-                            return diag::ct_sem_error(source::pos_new(aline2, acol2),
+                            return diag::ct_sem_error(source::ct_PosNs::new(aline2, acol2),
                                 source::ct_internf(
                                     "conversion is only allowed at a binding site (declaration/assignment/out/return); argument %d of '%s' is not one",
                                     pk3 + 1, (*h_expr->wire.arena->node(n)).text2),
@@ -3637,7 +3637,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
            argument-type pass, which then sees a formal-typed variable;
            the place was judged above, before the replacement. */
         if (fi >= 0 && args > 0 && h_expr->slices.closure->closure_arg_count(args) == 0) {
-            int na = self->conv->bind_outconv_rewrite(n, args, 0, fi, -1, "", source::pos_new(id_line, id_col), (const char *)0, 0);
+            int na = self->conv->bind_outconv_rewrite(n, args, 0, fi, -1, "", source::ct_PosNs::new(id_line, id_col), (const char *)0, 0);
             if (na < 0) return -1;
             args = na;
             (*h_expr->wire.arena->node(n)).a = args;
@@ -3646,7 +3646,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
            the boxing pass rewrites interface arguments (an interface
            formal is skipped here, boxing owns it). */
         if (fi >= 0
-            && h_expr->slices.call_check->argtype_check(source::pos_new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
+            && h_expr->slices.call_check->argtype_check(source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
                                    args, fi, -1, -1) != 0)
             return -1;
         /* Phase 78 S2a: a ref/out actual is a place, and an owning
@@ -3898,7 +3898,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
                     gpos++;
                 }
                 if (ghint) {
-                    return diag::ct_sem_error(source::pos_new(id_line, id_col),
+                    return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
                         source::ct_internf(
                             "generic template '%s' must be defined before its first instantiation",
                             nm),
@@ -4047,7 +4047,7 @@ impl ExprAtomQualOps for ct_ExprAtom {
            it was taken is stale. A name followed by `=` is being rebound,
            not read, so it is not a use of the old view. */
         if (!(h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is("="))
-            && self->scan->view_use((*h_expr->wire.arena->node(n)).text2, source::pos_new(id_line, id_col)) != 0)
+            && self->scan->view_use((*h_expr->wire.arena->node(n)).text2, source::ct_PosNs::new(id_line, id_col)) != 0)
             return -1;
         /* Phase 26 fix (SH-64): an identifier that names the current
            template's type parameter is never a value. Type operands were
@@ -4084,7 +4084,7 @@ impl ExprAtomQualOps for ct_ExprAtom {
                 if (!(h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is(">")))
                     return h_expr->wire.sup->ps_fail( "expected '>' after the generic type argument");
                 h_expr->wire.sup->ps_lex_next();
-                gi = h_expr->slices.instantiate->generic_instance(gfi, targ, source::pos_new(id_line, id_col));
+                gi = h_expr->slices.instantiate->generic_instance(gfi, targ, source::ct_PosNs::new(id_line, id_col));
                 if (gi < 0) return -1;
                 (*h_expr->wire.arena->node(n)).text2 = source::ct_intern(symbols::sym_fns(h_expr->wire.sym)->ginsts[gi].cname);
                 if (!(*h_expr->wire.arena->node(n)).text2) return h_expr->wire.sup->ps_fail( "out of memory");
@@ -4111,17 +4111,17 @@ impl ExprPostfixOps for ct_ExprPostfix {
         const char *mname;
         int mvi, mv, mas;
         if (!(h_expr->slices.closure->mat_state & (1L << 62)))
-            return diag::ct_sem_error(source::pos_new(dl, dc),
+            return diag::ct_sem_error(source::ct_PosNs::new(dl, dc),
                 "'$name' is only allowed in a statement expression (PH-76)",
                 ct_PsUtilNs::path());
         if (n < 0 || ((*h_expr->wire.arena->node(n)).kind != N_CALL
                       && (*h_expr->wire.arena->node(n)).kind != N_MCALL))
-            return diag::ct_sem_error(source::pos_new(dl, dc),
+            return diag::ct_sem_error(source::ct_PosNs::new(dl, dc),
                 "'$name' must follow a method call (PH-76)",
                 ct_PsUtilNs::path());
         if ((*h_expr->wire.arena->node(n)).kind == N_MCALL
             && ((*h_expr->wire.arena->node(n)).aux == 5 || (*h_expr->wire.arena->node(n)).aux == 6))
-            return diag::ct_sem_error(source::pos_new(dl, dc),
+            return diag::ct_sem_error(source::ct_PosNs::new(dl, dc),
                 "'$name' does not support type-host / .m.ct recipes in v1 (PH-76)",
                 ct_PsUtilNs::path());
         h_expr->wire.sup->ps_lex_next();
@@ -4136,11 +4136,11 @@ impl ExprPostfixOps for ct_ExprPostfix {
             return h_expr->wire.sup->ps_fail( "'$' target must be a declared variable");
             struct Scope *w11_scope_246 = symbols::sym_scope(h_expr->wire.sym);
         if (w11_scope_246->var_at(mvi)->autodrop || w11_scope_246->var_at(mvi)->borrowed)
-            return diag::ct_sem_error(source::pos_new(dl, dc),
+            return diag::ct_sem_error(source::ct_PosNs::new(dl, dc),
                 "own/borrow cannot be a '$' target (PH-76)",
                 ct_PsUtilNs::path());
         if (strncmp(w11_scope_246->var_at(mvi)->type, "const ", 6) == 0)
-            return diag::ct_sem_error(source::pos_new(dl, dc),
+            return diag::ct_sem_error(source::ct_PosNs::new(dl, dc),
                 "a const value cannot be a '$' target (PH-76)",
                 ct_PsUtilNs::path());
         {
@@ -4151,7 +4151,7 @@ impl ExprPostfixOps for ct_ExprPostfix {
                has no type to check either, so v1 refuses both at `$`
                instead of emitting `x = ...void...` for the host cc. */
             if (!rty || !rty[0])
-                return diag::ct_sem_error(source::pos_new(dl, dc),
+                return diag::ct_sem_error(source::ct_PosNs::new(dl, dc),
                     "'$' needs a non-void result; this hop has none (PH-76)",
                     ct_PsUtilNs::path());
             /* S7 REQ-TYPE-1: a `$` target is an assignment, so the
@@ -4159,7 +4159,7 @@ impl ExprPostfixOps for ct_ExprPostfix {
                class gate; `--types` / `build` are unchanged. */
             if ((h_expr->modes.types_mode && *h_expr->modes.types_mode)
                 || diag::ct_type_class_assign()) {
-                grammar::chk_pos_set(&h_expr->slices.static_type->pos, source::pos_new(dl, dc), 0);
+                grammar::chk_pos_set(&h_expr->slices.static_type->pos, source::ct_PosNs::new(dl, dc), 0);
                 struct Scope *w11_scope_248 = symbols::sym_scope(h_expr->wire.sym);
                 if (grammar::chk_assignable(w11_scope_248->var_at(mvi)->type, rty, 0, 8) != 0)
                     return -1;
@@ -4256,7 +4256,7 @@ impl ExprPostfixOps for ct_ExprPostfix {
                             snprintf(semsg, sizeof semsg,
                                      "slice construction out of bounds: [%d,%d) for length %d",
                                      lo, hv, an);
-                            return diag::ct_sem_error(source::pos_new(bl, bc), semsg,
+                            return diag::ct_sem_error(source::ct_PosNs::new(bl, bc), semsg,
                                                             ct_PsUtilNs::path());
                         }
                     }
@@ -4501,7 +4501,7 @@ impl ExprPostfixOps for ct_ExprPostfix {
         (*h_expr->wire.arena->node(m)).a = n;
         (*h_expr->wire.arena->node(m)).b = idx;
         if (!wop
-            && h_expr->slices.subscript->iface_index_method(trname, "get", 1, idx, source::pos_new(bl, bc), 0, m) != 0)
+            && h_expr->slices.subscript->iface_index_method(trname, "get", 1, idx, source::ct_PosNs::new(bl, bc), 0, m) != 0)
             return -1;
         /* A call receiver is an rvalue: the emitter names it in a
            temporary before taking its address, which is why the
@@ -4554,7 +4554,7 @@ impl ExprPostfixOps for ct_ExprPostfix {
                           || h_expr->wire.stream.tok_is(">>=")
                           || h_expr->wire.stream.tok_is("++")
                           || h_expr->wire.stream.tok_is("--"));
-            m = h_expr->slices.subscript->const_key_fold(bty, n, idx, source::pos_new(bl, bc), wop);
+            m = h_expr->slices.subscript->const_key_fold(bty, n, idx, source::ct_PosNs::new(bl, bc), wop);
             if (m < 0) return -1;
             if (m > 0) {
                 return m;
@@ -4578,7 +4578,7 @@ impl ExprPostfixOps for ct_ExprPostfix {
            it instead of rejecting a legal `x[k] = v`. */
         {
             int def = (h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is("="));
-            gm = h_expr->slices.subscript->custom_index_method(bty, "get", 1, source::pos_new(bl, bc), 0,
+            gm = h_expr->slices.subscript->custom_index_method(bty, "get", 1, source::ct_PosNs::new(bl, bc), 0,
                                            idx, m, def);
             if (gm < 0 && gm != -2) return -1;
         }
@@ -4647,9 +4647,9 @@ impl ExprCallOps for ct_ExprPostfix {
                 return h_expr->wire.sup->ps_fail( "a conversion call takes no arguments");
             h_expr->wire.sup->ps_lex_next();
             if (strcmp(fname, "to") == 0)
-                m = self->conv->bind_conv_explicit_to(n, targ, source::pos_new(mline, mcol));
+                m = self->conv->bind_conv_explicit_to(n, targ, source::ct_PosNs::new(mline, mcol));
             else
-                m = self->conv->bind_conv_explicit(n, targ, source::pos_new(mline, mcol));
+                m = self->conv->bind_conv_explicit(n, targ, source::ct_PosNs::new(mline, mcol));
             if (m < 0) return -1;
             return m;
         }
@@ -4704,7 +4704,7 @@ impl ExprCallOps for ct_ExprPostfix {
         /* PH-53 L53-7: a method call whose receiver is an optional
            chain is not supported (evaluation count undefined). */
         if ((*h_expr->wire.arena->node(n)).kind == N_OPT)
-            return diag::ct_sem_error(source::pos_new(mline, mcol),
+            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
                 "optional method calls are not supported; assign the receiver to a variable first",
                 ct_PsUtilNs::path());
         args = h_expr->parse_args();
@@ -4721,7 +4721,7 @@ impl ExprCallOps for ct_ExprPostfix {
             int tcol = (*h_expr->wire.arena->node(n)).attr > 0
                        ? (*h_expr->wire.arena->node(n)).attr : mcol;
             if (args != 0) {
-                diag::ct_sem_error(source::pos_new(tline, tcol),
+                diag::ct_sem_error(source::ct_PosNs::new(tline, tcol),
                     "format() takes no arguments; move the value into a '{...}' placeholder",
                     ct_PsUtilNs::path());
                 return -1;
@@ -4732,7 +4732,7 @@ impl ExprCallOps for ct_ExprPostfix {
                layer must be loaded. */
             if (w11_adt_100->find_struct("Str") < 0
                 || w11_adt_100->find_struct("String") < 0) {
-                diag::ct_sem_error(source::pos_new(tline, tcol),
+                diag::ct_sem_error(source::ct_PosNs::new(tline, tcol),
                     "format() needs the built-in 'Str' / 'String' layer; it is not available in a freestanding build",
                     ct_PsUtilNs::path());
                 return -1;
@@ -4771,7 +4771,7 @@ impl ExprCallOps for ct_ExprPostfix {
                miss. `Str` is a struct, so its methods are
                inherent. */
             if (h_expr->slices.instantiate->inst_inherent_method("struct Str", fname) < 0) {
-                diag::ct_sem_error(source::pos_new((*h_expr->wire.arena->node(n)).line, (*h_expr->wire.arena->node(n)).attr > 0
+                diag::ct_sem_error(source::ct_PosNs::new((*h_expr->wire.arena->node(n)).line, (*h_expr->wire.arena->node(n)).attr > 0
                         ? (*h_expr->wire.arena->node(n)).attr : mcol),
                     source::ct_scratch_fmt(
                         "no method '%s' on a string literal: not a 'Str' method and no visible 'char *' binding; bind the literal to 'char *' or 'Str' first",
@@ -4828,7 +4828,7 @@ impl ExprCallOps for ct_ExprPostfix {
                                 arrow) != 0)
                 return -1;
         } else if ((inm = h_expr->slices.instantiate->inst_inherent_method(ibase, fname)) == -2) {
-            return diag::ct_sem_error(source::pos_new(mline, mcol),
+            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
                 "method is private to its unit", ct_PsUtilNs::path());
         } else if (inm >= 0) {
             if (self->pf_call_inherent(n, m, fname, &args, ibase, inm,
@@ -4884,7 +4884,7 @@ impl ExprCallOps for ct_ExprPostfix {
                     if (vgot > symbols::sym_adt(h_expr->wire.sym)->traits[t].m[mi].nparams) {
                         if (self->scan->vararg_closure_tail(args,
                                 symbols::sym_adt(h_expr->wire.sym)->traits[t].m[mi].nparams,
-                                source::pos_new(mline, mcol)) != 0)
+                                source::ct_PosNs::new(mline, mcol)) != 0)
                             return -1;
                         self->scan->vararg_warn(fname);
                     }
@@ -4892,7 +4892,7 @@ impl ExprCallOps for ct_ExprPostfix {
                 /* a static recipe must still agree on the count: the
                    surplus is only legal when the recipe forwards it */
                 if (mi < symbols::sym_adt(h_expr->wire.sym)->traits[t].nm
-                    && h_expr->slices.call_check->map_arity(source::pos_new(mline, mcol), (*h_expr->wire.arena->node(m)).text,
+                    && h_expr->slices.call_check->map_arity(source::ct_PosNs::new(mline, mcol), (*h_expr->wire.arena->node(m)).text,
                                        fname, arg_count(h_expr->wire.arena, args)
                                              + h_expr->slices.closure->closure_arg_count(args)) != 0)
                     return -1;
@@ -4925,7 +4925,7 @@ impl ExprCallOps for ct_ExprPostfix {
                             continue;
                         }
                         if (!symbols::ct_is_container_type(rtype))
-                            return diag::ct_sem_error(source::pos_new(mline, mcol),
+                            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
                                 "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
                                 ct_PsUtilNs::path());
                     }
@@ -4936,7 +4936,7 @@ impl ExprCallOps for ct_ExprPostfix {
                     && mi < symbols::sym_adt(h_expr->wire.sym)->traits[t].nm
                     && h_expr->slices.closure->closure_arg_count(args) == 0) {
                     int na = self->conv->bind_outconv_rewrite(m, args, 1, t, mi,
-                                                  "", source::pos_new(mline, mcol), (const char *)0, 0);
+                                                  "", source::ct_PosNs::new(mline, mcol), (const char *)0, 0);
                     if (na < 0) return -1;
                     args = na;
                     (*h_expr->wire.arena->node(m)).b = (args == 0) ? -1 : args;
@@ -4949,12 +4949,12 @@ impl ExprCallOps for ct_ExprPostfix {
                     && mi < symbols::sym_adt(h_expr->wire.sym)->traits[t].nm) {
                     if (args > 0) {
                         int na = self->conv->strview_rewrite(args, 1, t, mi,
-                                                 source::pos_new(mline, mcol));
+                                                 source::ct_PosNs::new(mline, mcol));
                         if (na < 0) return -1;
                         args = na;
                         (*h_expr->wire.arena->node(m)).b = args;
                     }
-                    if (h_expr->slices.call_check->argtype_check(source::pos_new(mline, mcol), fname, args, -1, t, mi) != 0)
+                    if (h_expr->slices.call_check->argtype_check(source::ct_PosNs::new(mline, mcol), fname, args, -1, t, mi) != 0)
                         return -1;
                 }
                 /* Phase 78 S2b: a trait method's ref/out actuals obey
@@ -4990,7 +4990,7 @@ impl ExprCallOps for ct_ExprPostfix {
                 break;
             }
         if (bmi < 0)
-            return diag::ct_sem_error(source::pos_new(mline, mcol),
+            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
                 source::ct_scratch_fmt(
                     "trait '%s' has no method '%s'",
                     expr_type_spelling(h_expr->slices.type_parse)->in_generic_bound, fname),
@@ -5004,11 +5004,11 @@ impl ExprCallOps for ct_ExprPostfix {
             if (bgot > symbols::sym_adt(h_expr->wire.sym)->traits[bt].m[bmi].nparams) {
                 if (self->scan->vararg_closure_tail(args,
                         symbols::sym_adt(h_expr->wire.sym)->traits[bt].m[bmi].nparams,
-                        source::pos_new(mline, mcol)) != 0)
+                        source::ct_PosNs::new(mline, mcol)) != 0)
                     return -1;
                 self->scan->vararg_warn(fname);
             }
-        } else if (h_expr->slices.call_check->arity_check(source::pos_new(mline, mcol), fname, bgot,
+        } else if (h_expr->slices.call_check->arity_check(source::ct_PosNs::new(mline, mcol), fname, bgot,
                               symbols::sym_adt(h_expr->wire.sym)->traits[bt].m[bmi].nparams) != 0) {
             return -1;
         }
@@ -5016,7 +5016,7 @@ impl ExprCallOps for ct_ExprPostfix {
            a binding site too. */
         if (h_expr->slices.closure->closure_arg_count(args) == 0) {
             int na = self->conv->bind_outconv_rewrite(m, args, 1, bt, bmi,
-                                          "", source::pos_new(mline, mcol), (const char *)0, 0);
+                                          "", source::ct_PosNs::new(mline, mcol), (const char *)0, 0);
             if (na < 0) return -1;
             args = na;
             (*h_expr->wire.arena->node(m)).b = (args == 0) ? -1 : args;
@@ -5026,12 +5026,12 @@ impl ExprCallOps for ct_ExprPostfix {
            free call runs. */
         if (args > 0) {
             int na = self->conv->strview_rewrite(args, 1, bt, bmi,
-                                     source::pos_new(mline, mcol));
+                                     source::ct_PosNs::new(mline, mcol));
             if (na < 0) return -1;
             args = na;
             (*h_expr->wire.arena->node(m)).b = args;
         }
-        if (h_expr->slices.call_check->argtype_check(source::pos_new(mline, mcol), fname, args, -1, bt, bmi) != 0)
+        if (h_expr->slices.call_check->argtype_check(source::ct_PosNs::new(mline, mcol), fname, args, -1, bt, bmi) != 0)
             return -1;
         /* Phase 78 S2b: the bound trait's annotations
            decide the actuals on a constrained call too. */
@@ -5065,7 +5065,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                            it behind `void *self`). Require the arrow
                            spelling; the `->` path itself is unchanged. */
                         if (!arrow && piface) {
-                            return diag::ct_sem_error(source::pos_new(mline, mcol),
+                            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
                                 source::ct_scratch_fmt(
                                     "'.' cannot call method '%s' through a pointer receiver; use '->%s()'",
                                     fname, fname),
@@ -5080,7 +5080,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                              || strcmp(fname, "push") == 0)
                             && (*h_expr->wire.arena->node(n)).kind == N_VAR
                             && self->scan->iter_hit((*h_expr->wire.arena->node(n)).text2))
-                            return diag::ct_sem_error(source::pos_new(mline, mcol),
+                            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
                                 "cannot mutate the container being iterated; take a copy or collect the indices first",
                                 ct_PsUtilNs::path());
         /* Phase 31 S23b (L31-23): the mutation moves the stored values, so
@@ -5099,7 +5099,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                            (`x = g.get(0); x.release();`). */
                         if (strcmp(fname, "release") == 0
                             && h_expr->expr_borrow_root( n))
-                            return diag::ct_sem_error(source::pos_new(mline, mcol),
+                            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
                                 "cannot release a borrowed container view; call retain() first",
                                 ct_PsUtilNs::path());
                         /* P-5.3 (SH-117): a `ref` parameter is an alias,
@@ -5112,7 +5112,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                              || strcmp(fname, "drop") == 0)
                             && (*h_expr->wire.arena->node(n)).kind == N_VAR
                             && (*h_expr->wire.arena->node(n)).aux == 2)
-                            return diag::ct_sem_error(source::pos_new(mline, mcol),
+                            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
                                 "cannot release through a 'ref' parameter; the callee does not own the handle (assign a new value instead)",
                                 ct_PsUtilNs::path());
                         /* Phase 29: an inherent method of an instantiated
@@ -5138,11 +5138,11 @@ impl ExprMemberOps for ct_ExprPostfix {
                                 && got >= want) {
                                 if (got > want) {
                                     if (self->scan->vararg_closure_tail(args, want,
-                                                            source::pos_new(mline, mcol)) != 0)
+                                                            source::ct_PosNs::new(mline, mcol)) != 0)
                                         return -1;
                                     self->scan->vararg_warn(fname);
                                 }
-                            } else if (h_expr->slices.call_check->arity_check(source::pos_new(mline, mcol), fname,
+                            } else if (h_expr->slices.call_check->arity_check(source::ct_PosNs::new(mline, mcol), fname,
                                                          got, want) != 0) {
                                 return -1;
                             }
@@ -5188,7 +5188,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                                     subbase = (const char *)0;
                                 int na = self->conv->bind_outconv_rewrite(m, args, 2,
                                             (*h_expr->wire.arena->node(inm)).a, -1,
-                                            retm ? retm : "", source::pos_new(mline, mcol), subbase, 0);
+                                            retm ? retm : "", source::ct_PosNs::new(mline, mcol), subbase, 0);
                                 if (na < 0) return -1;
                                 args = na;
                                 (*h_expr->wire.arena->node(m)).b = (args == 0) ? -1 : args;
@@ -5218,7 +5218,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                                 struct Scope *w11_scope_264 = symbols::sym_scope(h_expr->wire.sym);
                                 if (w11_scope_264->var_at(vi)->autodrop
                                     || w11_scope_264->var_at(vi)->borrowed)
-                                    return diag::ct_sem_error(source::pos_new(mline, mcol),
+                                    return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
                                         "a container cannot hold an 'own' or 'borrow' value",
                                         ct_PsUtilNs::path());
                             }
@@ -5248,7 +5248,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                                          || strcmp(fname, "set") == 0
                                          || strcmp(fname, "put") == 0)
                                         && h_expr->wire.sup->ps_str_store_warn( ai, fty,
-                                               source::pos_new((expr_call_site(h_expr->slices.call_check)->arg_base + aidx < expr_call_site(h_expr->slices.call_check)->argcap)
+                                               source::ct_PosNs::new((expr_call_site(h_expr->slices.call_check)->arg_base + aidx < expr_call_site(h_expr->slices.call_check)->argcap)
                                                    ? expr_call_site(h_expr->slices.call_check)->arg_line[expr_call_site(h_expr->slices.call_check)->arg_base + aidx] : mline, (expr_call_site(h_expr->slices.call_check)->arg_base + aidx < expr_call_site(h_expr->slices.call_check)->argcap)
                                                    ? expr_call_site(h_expr->slices.call_check)->arg_col[expr_call_site(h_expr->slices.call_check)->arg_base + aidx] : mcol)) != 0)
                                         return -1;
@@ -5303,7 +5303,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                ('.vt' dispatch) was handled above and keeps its
                dot spelling. */
             if (!arrow && piface) {
-                return diag::ct_sem_error(source::pos_new(mline, mcol),
+                return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
                     source::ct_scratch_fmt(
                         "'.' cannot call method '%s' through a pointer receiver; use '->%s()'",
                         fname, fname),
@@ -5319,7 +5319,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                reach this check. */
             tr2 = h_expr->wire.sup->ps_method_trait_amb_text( rtype, fname, trtext);
             if (tr2 != 0) {
-                if (h_expr->wire.sup->ps_amb_warn( source::pos_new(mline, mcol), fname,
+                if (h_expr->wire.sup->ps_amb_warn( source::ct_PosNs::new(mline, mcol), fname,
                         source::ct_scratch_fmt(
                             "declared by '%s' and '%s'; '%s' is used",
                             trtext, tr2, trtext)) != 0)
@@ -5350,7 +5350,7 @@ impl ExprMemberOps for ct_ExprPostfix {
               ? h_expr->slices.static_type->static_ctype_text(mf, &fad, 0)
               : (const char *)0;
         if (fpt && fad == 0
-            && grammar::chk_callptr_args(fpt, fname, args, source::pos_new(mline, mcol)) != 0)
+            && grammar::chk_callptr_args(fpt, fname, args, source::ct_PosNs::new(mline, mcol)) != 0)
             return -1;
         return 0;
     }
@@ -5512,11 +5512,11 @@ impl ExprMemberOps for ct_ExprPostfix {
                    generic "fewer arguments" wording would
                    hide the real fault. */
                 if (seen && pt >= 0 && pm >= 0
-                    && h_expr->slices.closure->map_closure_check(source::pos_new(mline, mcol), args,
+                    && h_expr->slices.closure->map_closure_check(source::ct_PosNs::new(mline, mcol), args,
                                                pt, pm) != 0)
                     return -1;
                 if (seen && !afits) {
-                    if (h_expr->wire.sup->ps_arity_warn( source::pos_new(mline, mcol), fname,
+                    if (h_expr->wire.sup->ps_arity_warn( source::ct_PosNs::new(mline, mcol), fname,
                             source::ct_scratch_fmt(
                                 "takes %d argument(s), %d given",
                                 want, got2)) != 0)
@@ -5526,7 +5526,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                        disagreed with an actual, so this is
                        a hard error -- see
                        `argtype_check_static`. */
-                    diag::ct_sem_error(source::pos_new(mline, mcol),
+                    diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
                         source::ct_scratch_fmt(
                             "type mismatch: '%s' %s", fname, tmsg),
                         ct_PsUtilNs::path());
@@ -5537,7 +5537,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                    a top-level const value. */
                 if (mut_any > 0 && mut_plain == 0
                     && h_expr->slices.call_check->recv_mut_check(n, rt2, 1,
-                                            source::pos_new(mline, mcol), fname) != 0)
+                                            source::ct_PosNs::new(mline, mcol), fname) != 0)
                     return -1;
             }
         }
@@ -5549,7 +5549,7 @@ impl ExprPostfixTailOps for ct_ExprPostfix {
     {
         struct Expr *h_expr = self->e;
         int m;
-        if (h_expr->into_member_check(n, fname, source::pos_new(mline, mcol)) != 0)
+        if (h_expr->into_member_check(n, fname, source::ct_PosNs::new(mline, mcol)) != 0)
             return -1;
         /* LANG-5: a `.` field access on a call / custom-subscript
            result used to be emitted verbatim (`Box_get(...).v`).
@@ -5564,7 +5564,7 @@ impl ExprPostfixTailOps for ct_ExprPostfix {
         /* REV F3: the same rule the template placeholder path
            reuses, so both spellings answer with one diagnostic. */
         if (!arrow
-            && self->scan->member_recv_check(n, fname, source::pos_new(mline, mcol)) != 0)
+            && self->scan->member_recv_check(n, fname, source::ct_PosNs::new(mline, mcol)) != 0)
             return -1;
         /* PH-80 (D-013 §2): the handle's `ptr` is the raw
            implementation field. Reading it would bypass the
@@ -5595,7 +5595,7 @@ impl ExprPostfixTailOps for ct_ExprPostfix {
                     if (strcmp(rb, "String") == 0 || strcmp(rb, "Str") == 0
                         || strcmp(rb, "U16String") == 0
                         || strcmp(rb, "U16Str") == 0)
-                        return diag::ct_sem_error(source::pos_new(mline, mcol),
+                        return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
                             "'.ptr' is a raw implementation field; use s[i] / .data[i] or cstr()",
                             ct_PsUtilNs::path());
                 }
@@ -5636,7 +5636,7 @@ impl ExprPostfixTailOps for ct_ExprPostfix {
                     if (aux != 0) {
                         if (!(h_expr->wire.stream.peek() == T_PUNCT
                               && h_expr->wire.stream.tok_is("[")))
-                            return diag::ct_sem_error(source::pos_new(mline, mcol),
+                            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
                                 "'.data' is a read-only raw view without a NUL guarantee; index it byte by byte or use cstr() at the C boundary",
                                 ct_PsUtilNs::path());
                         m = h_expr->wire.sup->ps_new_node( arrow ? N_ARROW : N_MEMBER);
@@ -5654,7 +5654,7 @@ impl ExprPostfixTailOps for ct_ExprPostfix {
             }
         }
         {
-            int bm = h_expr->slices.adt_ctor->Box_member_deref(n, arrow, fname, source::pos_new(mline, mcol), &m);
+            int bm = h_expr->slices.adt_ctor->Box_member_deref(n, arrow, fname, source::ct_PosNs::new(mline, mcol), &m);
             if (bm < 0) return -1;
             if (!bm) {
                 m = h_expr->wire.sup->ps_new_node( arrow ? N_ARROW : N_MEMBER);
@@ -5716,7 +5716,7 @@ impl ExprPostfixTailOps for ct_ExprPostfix {
                              && (*h_expr->wire.arena->node((*h_expr->wire.arena->node(n)).a)).kind
                                 == N_VAR)
                         lbl = (*h_expr->wire.arena->node((*h_expr->wire.arena->node(n)).a)).text2;
-                    if (grammar::chk_callptr_args(ppt, lbl, args, source::pos_new(pcl, pcc)) != 0)
+                    if (grammar::chk_callptr_args(ppt, lbl, args, source::ct_PosNs::new(pcl, pcc)) != 0)
                         return -1;
                 }
             }
@@ -5833,7 +5833,7 @@ impl ExprChainOps for ct_ExprChain {
             right = self->expr_parse_mul();
             if (right < 0) return -1;
             if (self->conv->bind_conv_arith(left, right,
-                                source::pos_new(h_expr->wire.stream.line(), h_expr->wire.stream.tokstart() - h_expr->wire.stream.lstart() + 1)) != 0)
+                                source::ct_PosNs::new(h_expr->wire.stream.line(), h_expr->wire.stream.tokstart() - h_expr->wire.stream.lstart() + 1)) != 0)
                 return -1;
             n = h_expr->wire.sup->ps_new_node( N_BIN);
             if (n < 0) return -1;
@@ -5861,7 +5861,7 @@ impl ExprChainOps for ct_ExprChain {
             right = h_expr->parse_unary();
             if (right < 0) return -1;
             if (self->conv->bind_conv_arith(left, right,
-                                source::pos_new(h_expr->wire.stream.line(), h_expr->wire.stream.tokstart() - h_expr->wire.stream.lstart() + 1)) != 0)
+                                source::ct_PosNs::new(h_expr->wire.stream.line(), h_expr->wire.stream.tokstart() - h_expr->wire.stream.lstart() + 1)) != 0)
                 return -1;
             n = h_expr->wire.sup->ps_new_node( N_BIN);
             if (n < 0) return -1;
@@ -5961,7 +5961,7 @@ impl ExprTemplateExpandOps for Expr {
                    backslash pair is copied verbatim (the C compiler owns the
                    escape's meaning), and the pair is never split. */
                 if (flat[i + 1] == '{' || flat[i + 1] == '}') {
-                    self->slices.tmpl->tmpl_bad(source::pos_new(line, col),
+                    self->slices.tmpl->tmpl_bad(source::ct_PosNs::new(line, col),
                              "a backslash before a brace is not an escape");
                     err = 1;
                     break;
@@ -5984,22 +5984,22 @@ impl ExprTemplateExpandOps for Expr {
                     i += 2;
                     continue;
                 }
-                if (self->slices.tmpl->tmpl_flush_seg(blk, &tail, seg, source::pos_new(line, col), fmt) != 0) { err = 1; break; }
+                if (self->slices.tmpl->tmpl_flush_seg(blk, &tail, seg, source::ct_PosNs::new(line, col), fmt) != 0) { err = 1; break; }
                 if (source::ct_text_reset(&seg, &segcap, 32) != 0) { err = 1; break; }
                 i++;
                 if (!flat[i]) {
-                    self->slices.tmpl->tmpl_bad(source::pos_new(line, col), "unclosed placeholder");
+                    self->slices.tmpl->tmpl_bad(source::ct_PosNs::new(line, col), "unclosed placeholder");
                     err = 1;
                     break;
                 }
                 if (flat[i] == '}') {
-                    self->slices.tmpl->tmpl_bad(source::pos_new(line, col), "empty placeholder '{}'");
+                    self->slices.tmpl->tmpl_bad(source::ct_PosNs::new(line, col), "empty placeholder '{}'");
                     err = 1;
                     break;
                 }
                 if (!((flat[i] >= 'a' && flat[i] <= 'z')
                       || (flat[i] >= 'A' && flat[i] <= 'Z') || flat[i] == '_')) {
-                    self->slices.tmpl->tmpl_bad(source::pos_new(line, col),
+                    self->slices.tmpl->tmpl_bad(source::ct_PosNs::new(line, col),
                              "a placeholder takes a name or a field path");
                     err = 1;
                     break;
@@ -6021,7 +6021,7 @@ impl ExprTemplateExpandOps for Expr {
                 }
                 if (err) break;
                 if (k == 0) {
-                    self->slices.tmpl->tmpl_bad(source::pos_new(line, col),
+                    self->slices.tmpl->tmpl_bad(source::ct_PosNs::new(line, col),
                              "a placeholder takes a name or a field path");
                     err = 1;
                     break;
@@ -6044,7 +6044,7 @@ impl ExprTemplateExpandOps for Expr {
                     if (source::ct_text_reset(&name, &namecap, 32) != 0) { err = 1; break; }
                     if (!((flat[i] >= 'a' && flat[i] <= 'z')
                           || (flat[i] >= 'A' && flat[i] <= 'Z') || flat[i] == '_')) {
-                        self->slices.tmpl->tmpl_bad(source::pos_new(line, col),
+                        self->slices.tmpl->tmpl_bad(source::ct_PosNs::new(line, col),
                                  "a placeholder takes a name or a field path");
                         err = 1;
                         break;
@@ -6067,7 +6067,7 @@ impl ExprTemplateExpandOps for Expr {
                     /* REV F3: a pointer (or interface) receiver is refused
                        here with the ordinary `.` diagnostic, so a template
                        cannot emit `o.inner.age` for a `struct In *`. */
-                    if (self->slices.scan->member_recv_check(e, name, source::pos_new(line, col)) != 0) {
+                    if (self->slices.scan->member_recv_check(e, name, source::ct_PosNs::new(line, col)) != 0) {
                         err = 1;
                         break;
                     }
@@ -6084,12 +6084,12 @@ impl ExprTemplateExpandOps for Expr {
                 }
                 if (err) break;
                 if (!flat[i]) {
-                    self->slices.tmpl->tmpl_bad(source::pos_new(line, col), "unclosed placeholder");
+                    self->slices.tmpl->tmpl_bad(source::ct_PosNs::new(line, col), "unclosed placeholder");
                     err = 1;
                     break;
                 }
                 if (flat[i] != '}') {
-                    self->slices.tmpl->tmpl_bad(source::pos_new(line, col),
+                    self->slices.tmpl->tmpl_bad(source::ct_PosNs::new(line, col),
                              "a placeholder takes a name or a field path");
                     err = 1;
                     break;
@@ -6099,7 +6099,7 @@ impl ExprTemplateExpandOps for Expr {
                    a later miss names the whole path. */
                 ri = w11_ctx_220->find_var((*self->wire.arena->node(rootn)).text2);
                 if (ri < 0) {
-                    diag::ct_sem_error(source::pos_new(line, col),
+                    diag::ct_sem_error(source::ct_PosNs::new(line, col),
                         source::ct_scratch_fmt(
                             "undefined name '%s' in a template placeholder", path),
                         ct_PsUtilNs::path());
@@ -6107,7 +6107,7 @@ impl ExprTemplateExpandOps for Expr {
                     break;
                 }
                 i++;
-                if (self->slices.tmpl->tmpl_emit_placeholder(blk, &tail, e, path, source::pos_new(line, col), fmt) != 0) {
+                if (self->slices.tmpl->tmpl_emit_placeholder(blk, &tail, e, path, source::ct_PosNs::new(line, col), fmt) != 0) {
                     err = 1;
                     break;
                 }
@@ -6120,7 +6120,7 @@ impl ExprTemplateExpandOps for Expr {
                     i += 2;
                     continue;
                 }
-                self->slices.tmpl->tmpl_bad(source::pos_new(line, col), "a '}' without a matching '{'");
+                self->slices.tmpl->tmpl_bad(source::ct_PosNs::new(line, col), "a '}' without a matching '{'");
                 err = 1;
                 break;
             }
@@ -6131,16 +6131,16 @@ impl ExprTemplateExpandOps for Expr {
 
 
         if (!err) {
-            if (self->slices.tmpl->tmpl_flush_seg(blk, &tail, seg, source::pos_new(line, col), fmt) != 0)
+            if (self->slices.tmpl->tmpl_flush_seg(blk, &tail, seg, source::ct_PosNs::new(line, col), fmt) != 0)
                 err = 1;
         }
         if (!err && fmt) {
-            if (self->slices.tmpl->tmpl_expand_fmt_finish(blk, source::pos_new(line, col)) != 0) err = 1;
+            if (self->slices.tmpl->tmpl_expand_fmt_finish(blk, source::ct_PosNs::new(line, col)) != 0) err = 1;
         }
         if (!err && !fmt && strcmp(method, "println") == 0) {
             /* LANG-32 F1: `println` appends the kernel's newline bit, not a
                format string. */
-            if (self->slices.tmpl->tmpl_flush_newline(blk, &tail, source::pos_new(line, col)) != 0)
+            if (self->slices.tmpl->tmpl_flush_newline(blk, &tail, source::ct_PosNs::new(line, col)) != 0)
                 err = 1;
         }
         free(flat);
@@ -6354,7 +6354,7 @@ impl ExprParseOps for Expr {
             /* L44-4: the condition is evaluated before either arm and an
                early return there would skip the arm selection. */
             if ((*self->wire.arena->node(left)).kind == N_TRY)
-                return diag::ct_sem_error(source::pos_new((*self->wire.arena->node(left)).line, (int)(*self->wire.arena->node(left)).num),
+                return diag::ct_sem_error(source::ct_PosNs::new((*self->wire.arena->node(left)).line, (int)(*self->wire.arena->node(left)).num),
                     "'?' is not allowed here", ct_PsUtilNs::path());
             self->wire.sup->ps_lex_next();
             /* L44-4: both arms are conditionally evaluated. */
@@ -6394,10 +6394,10 @@ impl ExprParseOps for Expr {
             /* P-7.2: a `const T[]` view is read-only; the check is here, not
                left to cc, so the diagnostic names the slice rule. */
             if (k2 == N_SLICE_INDEX && (*self->wire.arena->node(left)).aux == 1)
-                return diag::ct_sem_error(source::pos_new((*self->wire.arena->node(left)).line, (*self->wire.arena->node(left)).num),
+                return diag::ct_sem_error(source::ct_PosNs::new((*self->wire.arena->node(left)).line, (*self->wire.arena->node(left)).num),
                     "cannot write to an element of a const slice", ct_PsUtilNs::path());
             /* PH-53 L53-6. */
-            if (self->slices.optional->opt_lvalue_check(left, source::pos_new((*self->wire.arena->node(left)).line, (*self->wire.arena->node(left)).num)) != 0)
+            if (self->slices.optional->opt_lvalue_check(left, source::ct_PosNs::new((*self->wire.arena->node(left)).line, (*self->wire.arena->node(left)).num)) != 0)
                 return -1;
             /* PH-52 L52-6/L52-8: a custom subscript only writes as a plain
                `=` statement; a value-position assignment has no statement for
@@ -6409,10 +6409,10 @@ impl ExprParseOps for Expr {
                 int cl = (*self->wire.arena->node(left)).line;
                 int cc = (*self->wire.arena->node(left)).num;
                 if (!self->wire.stream.tok_is("="))
-                    return diag::ct_sem_error(source::pos_new(cl, cc),
+                    return diag::ct_sem_error(source::ct_PosNs::new(cl, cc),
                         "a custom subscript supports only '='; use set(k, v)",
                         ct_PsUtilNs::path());
-                return diag::ct_sem_error(source::pos_new(cl, cc),
+                return diag::ct_sem_error(source::ct_PosNs::new(cl, cc),
                     "a custom subscript write needs a statement and an lvalue receiver",
                     ct_PsUtilNs::path());
             }
@@ -6457,7 +6457,7 @@ impl ExprParseOps for Expr {
             if (op == 0 && k2 == N_VAR) {
             struct ParseCtx *w11_ctx_223 = symbols::sym_ctx(self->wire.sym);
                 const char *lt = w11_ctx_223->var_type_text((*self->wire.arena->node(left)).text2);
-                if (lt && self->slices.static_type->fnptr_sig_check(lt, right, source::pos_new(aline, acol)) != 0)
+                if (lt && self->slices.static_type->fnptr_sig_check(lt, right, source::ct_PosNs::new(aline, acol)) != 0)
                     return -1;
             }
             /* L29-9: assigning one container binding to another copies it,
@@ -6472,7 +6472,7 @@ impl ExprParseOps for Expr {
                     && symbols::ct_is_container_type(w11_scope_226->var_at(vi)->type)
                     && strcmp(w11_scope_226->var_at(vi)->type,
                               w11_scope_226->var_at(vj)->type) == 0)
-                    return diag::ct_sem_error(source::pos_new(aline, acol),
+                    return diag::ct_sem_error(source::ct_PosNs::new(aline, acol),
                         "a container is moved, not copied; use retain() or a function result",
                         ct_PsUtilNs::path());
             }
@@ -6504,12 +6504,12 @@ impl ExprIntoOps for Expr {
             line = self->wire.stream.line();
             col = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
             if (!allow) {
-                diag::ct_sem_error(source::pos_new(line, col),
+                diag::ct_sem_error(source::ct_PosNs::new(line, col),
                     "'into' block is not allowed here", ct_PsUtilNs::path());
                 return -1;
             }
             if (self->slices.closure->into_node >= 0) {
-                diag::ct_sem_error(source::pos_new(line, col),
+                diag::ct_sem_error(source::ct_PosNs::new(line, col),
                     "nested 'into' blocks are not supported", ct_PsUtilNs::path());
                 return -1;
             }
@@ -6518,7 +6518,7 @@ impl ExprIntoOps for Expr {
             if (!(kind == N_VAR || kind == N_MEMBER || kind == N_ARROW
                   || kind == N_INDEX || kind == N_CALL || kind == N_MCALL
                   || kind == N_DEREF || kind == N_INTO)) {
-                diag::ct_sem_error(source::pos_new(line, col),
+                diag::ct_sem_error(source::ct_PosNs::new(line, col),
                     "'into' needs a variable, field or call on its left",
                     ct_PsUtilNs::path());
                 return -1;
@@ -6535,7 +6535,7 @@ impl ExprIntoOps for Expr {
                 type = "";
             }
             if (type[0] == 0) {
-                diag::ct_sem_error(source::pos_new(line, col),
+                diag::ct_sem_error(source::ct_PosNs::new(line, col),
                     "cannot determine the receiver type of this 'into' block",
                     ct_PsUtilNs::path());
                 return -1;
@@ -6551,7 +6551,7 @@ impl ExprIntoOps for Expr {
                     || (kind == N_VAR
                         && (vi = w11_ctx_227->find_var((*self->wire.arena->node(recv)).text2)) >= 0
                         && w11_scope_228->var_at(vi)->autodrop)) {
-                    diag::ct_sem_error(source::pos_new(line, col),
+                    diag::ct_sem_error(source::ct_PosNs::new(line, col),
                         "'into' cannot take an interface or 'own' receiver",
                         ct_PsUtilNs::path());
                     return -1;
@@ -6562,7 +6562,7 @@ impl ExprIntoOps for Expr {
                 self->wire.sup->ps_fail( "expected '{' after 'into'");
                 return -1;
             }
-            n = self->into_block(recv, type, source::pos_new(line, col));
+            n = self->into_block(recv, type, source::ct_PosNs::new(line, col));
             if (n < 0) return -1;
             /* a suffix after the block belongs to the whole expression:
                `cfg into { … }.port` reads the promoted receiver's port */
@@ -6701,7 +6701,7 @@ impl ExprPostfixParseOps for Expr {
                 if (self->slices.type_parse->parse_type_text(&tbuf) != 0) return -1;
                 /* LANG-51 / D-037: `sizeof(Vis)` on an opaque exported type is
                    a by-value use (the layout is not in the header). */
-                if (self->wire.sup->ps_opaque_value_check( tbuf, source::pos_new(sline, scol)) != 0) return -1;
+                if (self->wire.sup->ps_opaque_value_check( tbuf, source::ct_PosNs::new(sline, scol)) != 0) return -1;
                 if (self->wire.sup->ps_expect( ")") != 0) return -1;
                 n = self->wire.sup->ps_new_node( N_SIZEOF);
                 if (n < 0) return -1;
@@ -6719,7 +6719,7 @@ impl ExprPostfixParseOps for Expr {
                 rc = self->slices.type_parse->parse_type_text(&tbuf);
                 expr_type_spelling(self->slices.type_parse)->type_no_ptr = 0;
                 if (rc != 0) return -1;
-                if (self->wire.sup->ps_opaque_value_check( tbuf, source::pos_new(sline, scol)) != 0) return -1;
+                if (self->wire.sup->ps_opaque_value_check( tbuf, source::ct_PosNs::new(sline, scol)) != 0) return -1;
                 n = self->wire.sup->ps_new_node( N_SIZEOF);
                 if (n < 0) return -1;
                 (*self->wire.arena->node(n)).text = tbuf;
@@ -6777,10 +6777,10 @@ impl ExprPostfixParseOps for Expr {
                     int bc = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
                     if (self->wire.sup->ps_init_raw( &raw) != 0) return -1;
                     if (self->wire.sup->ps_raw_method_call( raw))
-                        return diag::ct_sem_error(source::pos_new(bl, bc),
+                        return diag::ct_sem_error(source::ct_PosNs::new(bl, bc),
                             "an aggregate initializer with a method call is not supported yet in a compound literal; bind the value to an automatic local first",
                             ct_PsUtilNs::path());
-                    if (grammar::chk_brace_init(tbuf, raw, source::pos_new(bl, bc)) != 0) return -1;
+                    if (grammar::chk_brace_init(tbuf, raw, source::ct_PosNs::new(bl, bc)) != 0) return -1;
                     /* REV F10: the `{` source column for the template scan. */
                     (*self->wire.arena->node(rn)).attr = bc;
                 }
@@ -6805,12 +6805,12 @@ impl ExprPostfixParseOps for Expr {
                 verdict = self->slices.scan->cast_target_verdict(tbuf);
                 if (verdict != 0) {
                     if (verdict == 2)
-                        return diag::ct_sem_error(source::pos_new(cline, ccol),
+                        return diag::ct_sem_error(source::ct_PosNs::new(cline, ccol),
                             source::ct_scratch_fmt(
                                 "unknown type '%s' in cast; include the header that typedefs it, or declare 'pub type %s = <C spelling>;'",
                                 tbuf, tbuf),
                             ct_PsUtilNs::path());
-                    return diag::ct_sem_error(source::pos_new(cline, ccol),
+                    return diag::ct_sem_error(source::ct_PosNs::new(cline, ccol),
                         source::ct_scratch_fmt(
                             "a cast target must be a scalar or pointer type, got '%s'",
                             tbuf),
@@ -6838,7 +6838,7 @@ impl ExprPostfixParseOps for Expr {
             if (is_range_index(self->wire.arena, e))
                 return self->wire.sup->ps_fail( "the range index '$' is not a variable");
             /* PH-53 L53-6. */
-            if (self->slices.optional->opt_lvalue_check(e, source::pos_new((*self->wire.arena->node(e)).line, (*self->wire.arena->node(e)).num)) != 0)
+            if (self->slices.optional->opt_lvalue_check(e, source::ct_PosNs::new((*self->wire.arena->node(e)).line, (*self->wire.arena->node(e)).num)) != 0)
                 return -1;
             /* Phase 31 O3 (L31-3/L31-4): `++v[i]` / `--v[i]` write the value. */
             if (self->slices.static_type->container_write_check(e) != 0) return -1;
@@ -6872,7 +6872,7 @@ impl ExprPostfixParseOps for Expr {
             if (is_range_index(self->wire.arena, e))
                 return self->wire.sup->ps_fail( "the range index '$' is not a variable");
             /* PH-53 L53-6. */
-            if (self->slices.optional->opt_lvalue_check(e, source::pos_new((*self->wire.arena->node(e)).line, (*self->wire.arena->node(e)).num)) != 0)
+            if (self->slices.optional->opt_lvalue_check(e, source::ct_PosNs::new((*self->wire.arena->node(e)).line, (*self->wire.arena->node(e)).num)) != 0)
                 return -1;
             /* Phase 31 O3 (L31-5): `&v[i]` has no object to name. */
             if (self->slices.static_type->container_addr_check(e) != 0) return -1;
@@ -7013,10 +7013,10 @@ impl ExprPostfixParseOps for Expr {
                 self->wire.sup->ps_lex_next();
                 if (self->wire.stream.peek() == T_PUNCT
                     && self->wire.stream.tok_is("("))
-                    return diag::ct_sem_error(source::pos_new(oline, ocol),
+                    return diag::ct_sem_error(source::ct_PosNs::new(oline, ocol),
                         "optional method calls are not supported; assign the receiver to a variable first",
                         ct_PsUtilNs::path());
-                m = self->slices.optional->opt_field(n, fname, source::pos_new(oline, ocol));
+                m = self->slices.optional->opt_field(n, fname, source::ct_PosNs::new(oline, ocol));
                 if (m < 0) return -1;
                 n = m;
                 continue;
@@ -7025,7 +7025,7 @@ impl ExprPostfixParseOps for Expr {
             idx = self->parse_expr();
             if (idx < 0) return -1;
             if (self->wire.sup->ps_expect( "]") != 0) return -1;
-            m = self->slices.optional->opt_subscript(n, idx, source::pos_new(oline, ocol));
+            m = self->slices.optional->opt_subscript(n, idx, source::ct_PosNs::new(oline, ocol));
             if (m < 0) return -1;
             n = m;
             continue;
@@ -7040,7 +7040,7 @@ impl ExprPostfixParseOps for Expr {
            test: a trait default body is a function too (PH-44 §3.3). */
         if (self->slices.types->try_ban > 0 || !symbols::sym_ctx(self->wire.sym)->ret_type[0]
             || self->slices.closure->into_node >= 0)
-            return diag::ct_sem_error(source::pos_new(qline, qcol),
+            return diag::ct_sem_error(source::ct_PosNs::new(qline, qcol),
                 "'?' is not allowed here", ct_PsUtilNs::path());
         self->wire.sup->ps_lex_next();
         m = self->wire.sup->ps_new_node( N_TRY);
@@ -7072,7 +7072,7 @@ impl ExprPostfixParseOps for Expr {
             if (is_range_index(self->wire.arena, n))
                 return self->wire.sup->ps_fail( "the range index '$' is not a variable");
             /* PH-53 L53-6. */
-            if (self->slices.optional->opt_lvalue_check(n, source::pos_new((*self->wire.arena->node(n)).line, (*self->wire.arena->node(n)).num)) != 0)
+            if (self->slices.optional->opt_lvalue_check(n, source::ct_PosNs::new((*self->wire.arena->node(n)).line, (*self->wire.arena->node(n)).num)) != 0)
                 return -1;
             /* Phase 31 O3 (L31-3/L31-4): `v[i]++` writes the value. */
             if (self->slices.static_type->container_write_check(n) != 0) return -1;
@@ -7625,7 +7625,7 @@ impl ExprQualArgsOps for Expr {
         if (args < 0) return -1;
         smi = self->slices.instantiate->inst_static_method(ibase, sm);
         if (smi == -2)
-            return diag::ct_sem_error(source::pos_new(id_line, id_col),
+            return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
                 "static method is private to its unit", ct_PsUtilNs::path());
         if (smi < 0)
             return self->wire.sup->ps_fail( source::ct_scratch_fmt(
@@ -7636,7 +7636,7 @@ impl ExprQualArgsOps for Expr {
         if (args > 0 && self->slices.conv->str_formal_present((*self->wire.arena->node(smi)).a)) {
             int na = self->slices.conv->strview_rewrite(args, 2,
                                      (*self->wire.arena->node(smi)).a,
-                                     -1, source::pos_new(id_line, id_col));
+                                     -1, source::ct_PosNs::new(id_line, id_col));
             if (na < 0) return -1;
             args = na;
         }
@@ -7662,11 +7662,11 @@ impl ExprQualArgsOps for Expr {
         imports = symbols::sym_imports(self->wire.sym);
         if (imports->meth_variadic(ibase, sm) && sgot > swant) {
             if (self->slices.scan->vararg_closure_tail(args, swant,
-                                    source::pos_new(id_line, id_col)) != 0)
+                                    source::ct_PosNs::new(id_line, id_col)) != 0)
                 return -1;
             self->slices.scan->vararg_warn(sm);
         }
-        if (self->slices.call_check->map_arity(source::pos_new(id_line, id_col), ibase, sm,
+        if (self->slices.call_check->map_arity(source::ct_PosNs::new(id_line, id_col), ibase, sm,
                             arg_count(self->wire.arena, args)
                             + self->slices.closure->closure_arg_count(args)) != 0)
             return -1;
@@ -7698,7 +7698,7 @@ impl ExprQualArgsOps for Expr {
             {
                 int na = self->slices.conv->bind_outconv_rewrite(mn, args, 2,
                              (*self->wire.arena->node(smi)).a, -1,
-                             sret ? sret : "", source::pos_new(id_line, id_col), ibase, 1);
+                             sret ? sret : "", source::ct_PosNs::new(id_line, id_col), ibase, 1);
                 if (na < 0) return -1;
                 args = na;
             }
