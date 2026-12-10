@@ -20,6 +20,7 @@ Exit: 0 pass, 1 a check failed, 2 usage / environment error.
 """
 
 import argparse
+import contextlib
 import json
 import os
 import sys
@@ -129,7 +130,13 @@ def main(argv):
     data = summarize(a.root)
     rcs = None
     if a.check:
-        rcs = run_checks(a.root)
+        if a.json:
+            # `--json` owns stdout; the human check lines go to stderr so the
+            # document stays parseable (`--json --check` is a supported pair).
+            with contextlib.redirect_stdout(sys.stderr):
+                rcs = run_checks(a.root)
+        else:
+            rcs = run_checks(a.root)
         data["checks"] = rcs
     if a.json:
         print(json.dumps(data, indent=2, sort_keys=True))

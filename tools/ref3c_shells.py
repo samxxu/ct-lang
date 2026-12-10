@@ -230,6 +230,13 @@ def emit(root, table_path, unit_filter):
         print("ref3c_shells: no rows for unit %r" % unit_filter,
               file=sys.stderr)
         return 1
+    existing = set()
+    types_tsv = os.path.join(root, "selfhost", "types.tsv")
+    with open(types_tsv, "r", encoding="utf-8") as f:
+        for line in f:
+            cols = line.rstrip("\n").split("\t")
+            if len(cols) == 3 and not line.lstrip().startswith("#"):
+                existing.add(cols[1])
     for unit in sorted(by_unit):
         sigs = signatures(root, unit)
         print("/* REF-3c O7.0 companion shells for %s (D-067 B2/B4).\n"
@@ -240,7 +247,12 @@ def emit(root, table_path, unit_filter):
               " * inherent impl methods. */\n" % unit)
         for host in sorted(by_unit[unit]):
             members = by_unit[unit][host]
-            print("pub struct %s {\n}\n\nimpl %s {" % (host, host))
+            if host in existing:
+                # `ct_PsSem` already has a declaration; the skeleton adds
+                # methods only, so pasting it cannot duplicate the struct.
+                print("impl %s {" % host)
+            else:
+                print("pub struct %s {\n}\n\nimpl %s {" % (host, host))
             for row in members:
                 free_name = row["free"]
                 if free_name not in sigs:
