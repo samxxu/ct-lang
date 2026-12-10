@@ -516,6 +516,8 @@ struct build_ct_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_ct_PeEntry;
 struct cli_SourceScan;
+struct pkg_ct_PkgTextBufNs;
+struct pkg_ct_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_ct_LockBuffer;
@@ -1084,14 +1086,14 @@ char * ct_pkg_pkg_store_root(void) {
     const char * home;
     ct = getenv("CT_HOME");
     if ((ct && ct[0]))     {
-        return ct_pkg_pkgo_text_dup((&pkg_g_pkg), ct);
+        return ct_pkg_ct_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), ct);
     }
     home = getenv("HOME");
     if (((!home) || (!home[0])))     {
         fprintf(stderr, "ctc: cannot locate the package store (HOME and CT_HOME are unset)\n");
         return (char *)(0);
     }
-    return ct_pkg_pkg_pathf((&pkg_g_pkg), "%s/.ct", home);
+    return ct_pkg_ct_PkgTextNs_pkg_pathf((&pkg_g_pkg), "%s/.ct", home);
 }
 /* selfhost/ct-ast/pkg/PkgStore.h.ct:464 */
 char * ct_pkg_pkg_store_dir(const char * publisher, const char * name, const char * ver) {
@@ -1104,7 +1106,7 @@ char * ct_pkg_pkg_store_dir(const char * publisher, const char * name, const cha
     if ((!root))     {
         return (char *)(0);
     }
-    return ct_pkg_pkg_pathf((&pkg_g_pkg), "%s/pkg/%s/%s/%s", root, publisher, name, ver);
+    return ct_pkg_ct_PkgTextNs_pkg_pathf((&pkg_g_pkg), "%s/pkg/%s/%s/%s", root, publisher, name, ver);
 }
 /* selfhost/ct-ast/pkg/PkgStore.h.ct:477 */
 char * ct_pkg_pkg_store_pkgdir(const char * full, const char * ver) {
@@ -1117,7 +1119,7 @@ char * ct_pkg_pkg_store_pkgdir(const char * full, const char * ver) {
     if ((!root))     {
         return (char *)(0);
     }
-    return ct_pkg_pkg_pathf((&pkg_g_pkg), "%s/pkg/%s/%s", root, full, ver);
+    return ct_pkg_ct_PkgTextNs_pkg_pathf((&pkg_g_pkg), "%s/pkg/%s/%s", root, full, ver);
 }
 /* selfhost/ct-ast/pkg/PkgStore.h.ct:490 */
 int ct_pkg_pkg_mkdirs(const char * path) {
@@ -1125,7 +1127,7 @@ int ct_pkg_pkg_mkdirs(const char * path) {
     size_t i;
     size_t n;
     struct stat st;
-    tmp = ct_pkg_pkgo_text_dup((&pkg_g_pkg), path);
+    tmp = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), path);
     if ((!tmp))     {
         return (-1);
     }
@@ -1172,7 +1174,7 @@ char * ct_pkg_pkg_store_commit(const char * src, const char * publisher, const c
     if ((!store))     {
         return (char *)(0);
     }
-    parent = ct_pkg_pkgo_text_dup((&pkg_g_pkg), store);
+    parent = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), store);
     if ((!parent))     {
         return (char *)(0);
     }

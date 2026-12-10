@@ -647,6 +647,8 @@ struct build_ct_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_ct_PeEntry;
 struct cli_SourceScan;
+struct pkg_ct_PkgTextBufNs;
+struct pkg_ct_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_ct_LockBuffer;

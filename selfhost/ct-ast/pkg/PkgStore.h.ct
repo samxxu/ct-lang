@@ -470,13 +470,13 @@ char *pkg_store_root(void)
     const char *ct, *home;
 
     ct = getenv("CT_HOME");
-    if (ct && ct[0]) return pkgo_text_dup(&g_pkg, ct);
+    if (ct && ct[0]) return ct_PkgTextBufNs::pkgo_text_dup(&g_pkg, ct);
     home = getenv("HOME");
     if (!home || !home[0]) {
         fprintf(stderr, "ctc: cannot locate the package store (HOME and CT_HOME are unset)\n");
         return (char *)0;
     }
-    return pkg_pathf(&g_pkg, "%s/.ct", home);
+    return ct_PkgTextNs::pkg_pathf(&g_pkg, "%s/.ct", home);
 }
 char *pkg_store_dir(const char *publisher, const char *name, const char *ver)
 {
@@ -489,7 +489,7 @@ char *pkg_store_dir(const char *publisher, const char *name, const char *ver)
     }
     root = pkg_store_root();
     if (!root) return (char *)0;
-    return pkg_pathf(&g_pkg, "%s/pkg/%s/%s/%s", root, publisher, name, ver);
+    return ct_PkgTextNs::pkg_pathf(&g_pkg, "%s/pkg/%s/%s/%s", root, publisher, name, ver);
 }
 char *pkg_store_pkgdir(const char *full, const char *ver)
 {
@@ -502,7 +502,7 @@ char *pkg_store_pkgdir(const char *full, const char *ver)
     }
     root = pkg_store_root();
     if (!root) return (char *)0;
-    return pkg_pathf(&g_pkg, "%s/pkg/%s/%s", root, full, ver);
+    return ct_PkgTextNs::pkg_pathf(&g_pkg, "%s/pkg/%s/%s", root, full, ver);
 }
 int pkg_mkdirs(const char *path)
 {
@@ -510,7 +510,7 @@ int pkg_mkdirs(const char *path)
     size_t i, n;
     struct stat st;
 
-    tmp = pkgo_text_dup(&g_pkg, path);
+    tmp = ct_PkgTextBufNs::pkgo_text_dup(&g_pkg, path);
     if (!tmp) return -1;
     n = strlen(tmp);
     for (i = 1; i <= n; i++) {
@@ -548,7 +548,7 @@ char *pkg_store_commit(const char *src, const char *publisher, const char *name,
     if (pkg_identity_check(src, publisher, name, nsroot) != 0) return (char *)0;
     store = pkg_store_dir(publisher, name, ver);
     if (!store) return (char *)0;
-    parent = pkgo_text_dup(&g_pkg, store);
+    parent = ct_PkgTextBufNs::pkgo_text_dup(&g_pkg, store);
     if (!parent) return (char *)0;
     n = strlen(parent);
     while (n > 0 && parent[n - 1] != '/') n--;

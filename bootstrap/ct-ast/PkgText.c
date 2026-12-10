@@ -509,6 +509,8 @@ struct build_ct_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_ct_PeEntry;
 struct cli_SourceScan;
+struct pkg_ct_PkgTextBufNs;
+struct pkg_ct_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_ct_LockBuffer;
@@ -536,78 +538,40 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-int ct_pkg_pkg_text_printf(struct pkg_Pkg *, char * *, int *, const char *, ...);
-int ct_pkg_pkg_text_setf(struct pkg_Pkg *, char * *, int *, const char *, ...);
-char * ct_pkg_pkg_pathf(struct pkg_Pkg *, const char *, ...);
-int ct_pkg_pkgo_append_words(struct pkg_Pkg *, char * *, int *, const char *);
-void * ct_pkg_pkgo_owned_alloc(struct pkg_Pkg *, size_t);
-void * ct_pkg_pkgo_owned_grow(struct pkg_Pkg *, void *, size_t);
-void ct_pkg_pkgo_owned_free(struct pkg_Pkg *);
-int ct_pkg_pkgo_text_grow(struct pkg_Pkg *, char * *, int *, int);
-int ct_pkg_pkgo_text_begin(struct pkg_Pkg *, char * *, int *);
-int ct_pkg_pkgo_text_cat(struct pkg_Pkg *, char * *, int *, const char *);
-int ct_pkg_pkgo_text_quote(struct pkg_Pkg *, char * *, int *, const char *);
-char * ct_pkg_pkgo_text_dupn(struct pkg_Pkg *, const char *, size_t);
-char * ct_pkg_pkgo_text_dup(struct pkg_Pkg *, const char *);
-char * ct_pkg_pkgo_row(struct pkg_Pkg *);
-int ct_pkg_pkgo_text_fgets(struct pkg_Pkg *, char * *, int *, FILE *);
+void * ct_pkg_ct_PkgTextNs_pkgo_owned_alloc(struct pkg_Pkg * self_, size_t size);
+char * ct_pkg_ct_PkgTextNs_pkg_pathf(struct pkg_Pkg * self_, const char * fmt, ...);
+void * ct_pkg_ct_PkgTextNs_pkgo_owned_grow(struct pkg_Pkg * self_, void * p, size_t size);
+void ct_pkg_ct_PkgTextNs_pkgo_owned_free(struct pkg_Pkg * self_);
+int ct_pkg_ct_PkgTextNs_pkgo_text_grow(struct pkg_Pkg * self_, char * * buf, int * cap, int need);
+int ct_pkg_ct_PkgTextNs_pkg_text_printf(struct pkg_Pkg * self_, char * * buf, int * cap, const char * fmt, ...);
+int ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(struct pkg_Pkg * self_, char * * buf, int * cap);
+int ct_pkg_ct_PkgTextNs_pkg_text_setf(struct pkg_Pkg * self_, char * * buf, int * cap, const char * fmt, ...);
+int ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(struct pkg_Pkg * self_, char * * buf, int * cap, const char * s);
+int ct_pkg_ct_PkgTextNs_pkgo_append_words(struct pkg_Pkg * self_, char * * dst, int * cap, const char * src);
+int ct_pkg_ct_PkgTextBufNs_pkgo_text_quote(struct pkg_Pkg * self_, char * * buf, int * cap, const char * s);
+char * ct_pkg_ct_PkgTextBufNs_pkgo_text_dupn(struct pkg_Pkg * self_, const char * s, size_t n);
+char * ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(struct pkg_Pkg * self_, const char * s);
+char * ct_pkg_ct_PkgTextBufNs_pkgo_row(struct pkg_Pkg * self_);
+int ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets(struct pkg_Pkg * self_, char * * buf, int * cap, FILE * f);
 struct pkg_Pkg pkg_g_pkg;
+/* selfhost/ct-ast/pkg/PkgText.h.ct:123 */
+void * ct_pkg_ct_PkgTextNs_pkgo_owned_alloc(struct pkg_Pkg * self_, size_t size) {
+    char * p;
+    p = (char *)(malloc(size));
+    if ((!p))     {
+        fprintf(stderr, "ctc: out of memory\n");
+        return (void *)(0);
+    }
+    if (ct_Vec_char_p_push(&self_->owned, p) == 0)     {
+        free(p);
+        fprintf(stderr, "ctc: out of memory\n");
+        return (void *)(0);
+    }
+    return p;
+}
 
-/* selfhost/ct-ast/pkg/PkgText.h.ct:115 */
-int ct_pkg_pkg_text_printf(struct pkg_Pkg * self, char * * buf, int * cap, const char * fmt, ...) {
-    va_list ap;
-    size_t l;
-    int n;
-    for (; ; )     {
-        if ((*buf) == 0)         {
-            if (ct_pkg_pkgo_text_grow(self, buf, cap, 1) != 0)             {
-                return (-1);
-            }
-            (*buf)[0] = 0;
-        }
-        l = strlen((*buf));
-        va_start(ap, fmt);
-        n = vsnprintf(((*buf) + l), (size_t)(((*cap) - (int)(l))), fmt, ap);
-        va_end(ap);
-        if (n < 0)         {
-            return (-1);
-        }
-        if ((size_t)(n) < (size_t)(((*cap) - (int)(l))))         {
-            return 0;
-        }
-        (*buf)[l] = 0;
-        if (ct_pkg_pkgo_text_grow(self, buf, cap, (int)(((l + (size_t)(n)) + 1))) != 0)         {
-            return (-1);
-        }
-    }
-}
 /* selfhost/ct-ast/pkg/PkgText.h.ct:142 */
-int ct_pkg_pkg_text_setf(struct pkg_Pkg * self, char * * buf, int * cap, const char * fmt, ...) {
-    va_list ap;
-    size_t l;
-    int n;
-    if (ct_pkg_pkgo_text_begin(self, buf, cap) != 0)     {
-        return (-1);
-    }
-    for (; ; )     {
-        l = strlen((*buf));
-        va_start(ap, fmt);
-        n = vsnprintf(((*buf) + l), (size_t)(((*cap) - (int)(l))), fmt, ap);
-        va_end(ap);
-        if (n < 0)         {
-            return (-1);
-        }
-        if ((size_t)(n) < (size_t)(((*cap) - (int)(l))))         {
-            return 0;
-        }
-        (*buf)[l] = 0;
-        if (ct_pkg_pkgo_text_grow(self, buf, cap, (int)(((l + (size_t)(n)) + 1))) != 0)         {
-            return (-1);
-        }
-    }
-}
-/* selfhost/ct-ast/pkg/PkgText.h.ct:163 */
-char * ct_pkg_pkg_pathf(struct pkg_Pkg * self, const char * fmt, ...) {
+char * ct_pkg_ct_PkgTextNs_pkg_pathf(struct pkg_Pkg * self_, const char * fmt, ...) {
     va_list ap;
     int n;
     char * out;
@@ -618,7 +582,7 @@ char * ct_pkg_pkg_pathf(struct pkg_Pkg * self, const char * fmt, ...) {
         fprintf(stderr, "ctc: path over 65536 bytes\n");
         return (char *)(0);
     }
-    out = (char *)(ct_pkg_pkgo_owned_alloc(self, ((size_t)(n) + 1)));
+    out = (char *)(ct_pkg_ct_PkgTextNs_pkgo_owned_alloc(self_, ((size_t)(n) + 1)));
     if ((!out))     {
         return (char *)(0);
     }
@@ -627,67 +591,43 @@ char * ct_pkg_pkg_pathf(struct pkg_Pkg * self, const char * fmt, ...) {
     va_end(ap);
     return out;
 }
-/* selfhost/ct-ast/pkg/PkgText.h.ct:186 */
-int ct_pkg_pkgo_append_words(struct pkg_Pkg * self, char * * dst, int * cap, const char * src) {
-    if (((!src) || (!src[0])))     {
-        return 0;
-    }
-    if ((((*dst) != 0) && ((*dst)[0] != 0)))     {
-        if (ct_pkg_pkgo_text_cat(self, dst, cap, " ") != 0)         {
-            return (-1);
-        }
-    }
-    return ct_pkg_pkgo_text_cat(self, dst, cap, src);
-}
-/* selfhost/ct-ast/pkg/PkgText.h.ct:196 */
-void * ct_pkg_pkgo_owned_alloc(struct pkg_Pkg * self, size_t size) {
-    char * p;
-    p = (char *)(malloc(size));
-    if ((!p))     {
-        fprintf(stderr, "ctc: out of memory\n");
-        return (void *)(0);
-    }
-    if (ct_Vec_char_p_push(&self->owned, p) == 0)     {
-        free(p);
-        fprintf(stderr, "ctc: out of memory\n");
-        return (void *)(0);
-    }
-    return p;
-}
-/* selfhost/ct-ast/pkg/PkgText.h.ct:214 */
-void * ct_pkg_pkgo_owned_grow(struct pkg_Pkg * self, void * p, size_t size) {
+
+/* selfhost/ct-ast/pkg/PkgText.h.ct:167 */
+void * ct_pkg_ct_PkgTextNs_pkgo_owned_grow(struct pkg_Pkg * self_, void * p, size_t size) {
     char * np;
     int i;
     if (p == 0)     {
-        return ct_pkg_pkgo_owned_alloc(self, size);
+        return ct_pkg_ct_PkgTextNs_pkgo_owned_alloc(self_, size);
     }
     np = (char *)(realloc(p, size));
     if ((!np))     {
         fprintf(stderr, "ctc: out of memory\n");
         return (void *)(0);
     }
-    for (i = 0; i < ct_Vec_char_p_len(&self->owned); i++)     {
-        if (ct_Vec_char_p_get(&self->owned, i) == (char *)(p))         {
-            ct_Vec_char_p_set(&self->owned, i, np);
+    for (i = 0; i < ct_Vec_char_p_len(&self_->owned); i++)     {
+        if (ct_Vec_char_p_get(&self_->owned, i) == (char *)(p))         {
+            ct_Vec_char_p_set(&self_->owned, i, np);
             break;
         }
     }
     return np;
 }
-/* selfhost/ct-ast/pkg/PkgText.h.ct:233 */
-void ct_pkg_pkgo_owned_free(struct pkg_Pkg * self) {
+
+/* selfhost/ct-ast/pkg/PkgText.h.ct:189 */
+void ct_pkg_ct_PkgTextNs_pkgo_owned_free(struct pkg_Pkg * self_) {
     int i;
     int n;
-    n = ct_Vec_char_p_len(&self->owned);
+    n = ct_Vec_char_p_len(&self_->owned);
     for (i = 0; i < n; i++)     {
-        free(ct_Vec_char_p_get(&self->owned, i));
+        free(ct_Vec_char_p_get(&self_->owned, i));
     }
     if (n > 0)     {
-        ct_Vec_char_p_release(&self->owned);
+        ct_Vec_char_p_release(&self_->owned);
     }
 }
-/* selfhost/ct-ast/pkg/PkgText.h.ct:247 */
-int ct_pkg_pkgo_text_grow(struct pkg_Pkg * self, char * * buf, int * cap, int need) {
+
+/* selfhost/ct-ast/pkg/PkgText.h.ct:206 */
+int ct_pkg_ct_PkgTextNs_pkgo_text_grow(struct pkg_Pkg * self_, char * * buf, int * cap, int need) {
     int ncap;
     char * np;
     if (((need < 0) || (need > TEXT_LIMIT)))     {
@@ -710,7 +650,7 @@ int ct_pkg_pkgo_text_grow(struct pkg_Pkg * self, char * * buf, int * cap, int ne
     if (ncap < need)     {
         return (-1);
     }
-    np = (char *)(ct_pkg_pkgo_owned_grow(self, (*buf), (size_t)(ncap)));
+    np = (char *)(ct_pkg_ct_PkgTextNs_pkgo_owned_grow(self_, (*buf), (size_t)(ncap)));
     if ((!np))     {
         return (-1);
     }
@@ -718,16 +658,73 @@ int ct_pkg_pkgo_text_grow(struct pkg_Pkg * self, char * * buf, int * cap, int ne
     (*cap) = ncap;
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgText.h.ct:272 */
-int ct_pkg_pkgo_text_begin(struct pkg_Pkg * self, char * * buf, int * cap) {
-    if ((((*buf) == 0) && (ct_pkg_pkgo_text_grow(self, buf, cap, 1) != 0)))     {
+
+/* selfhost/ct-ast/pkg/PkgText.h.ct:232 */
+int ct_pkg_ct_PkgTextNs_pkg_text_printf(struct pkg_Pkg * self_, char * * buf, int * cap, const char * fmt, ...) {
+    va_list ap;
+    size_t l;
+    int n;
+    for (; ; )     {
+        if ((*buf) == 0)         {
+            if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, 1) != 0)             {
+                return (-1);
+            }
+            (*buf)[0] = 0;
+        }
+        l = strlen((*buf));
+        va_start(ap, fmt);
+        n = vsnprintf(((*buf) + l), (size_t)(((*cap) - (int)(l))), fmt, ap);
+        va_end(ap);
+        if (n < 0)         {
+            return (-1);
+        }
+        if ((size_t)(n) < (size_t)(((*cap) - (int)(l))))         {
+            return 0;
+        }
+        (*buf)[l] = 0;
+        if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, (int)(((l + (size_t)(n)) + 1))) != 0)         {
+            return (-1);
+        }
+    }
+}
+
+/* selfhost/ct-ast/pkg/PkgText.h.ct:261 */
+int ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(struct pkg_Pkg * self_, char * * buf, int * cap) {
+    if ((((*buf) == 0) && (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, 1) != 0)))     {
         return (-1);
     }
     (*buf)[0] = 0;
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgText.h.ct:278 */
-int ct_pkg_pkgo_text_cat(struct pkg_Pkg * self, char * * buf, int * cap, const char * s) {
+
+/* selfhost/ct-ast/pkg/PkgText.h.ct:270 */
+int ct_pkg_ct_PkgTextNs_pkg_text_setf(struct pkg_Pkg * self_, char * * buf, int * cap, const char * fmt, ...) {
+    va_list ap;
+    size_t l;
+    int n;
+    if (ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(self_, buf, cap) != 0)     {
+        return (-1);
+    }
+    for (; ; )     {
+        l = strlen((*buf));
+        va_start(ap, fmt);
+        n = vsnprintf(((*buf) + l), (size_t)(((*cap) - (int)(l))), fmt, ap);
+        va_end(ap);
+        if (n < 0)         {
+            return (-1);
+        }
+        if ((size_t)(n) < (size_t)(((*cap) - (int)(l))))         {
+            return 0;
+        }
+        (*buf)[l] = 0;
+        if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, (int)(((l + (size_t)(n)) + 1))) != 0)         {
+            return (-1);
+        }
+    }
+}
+
+/* selfhost/ct-ast/pkg/PkgText.h.ct:291 */
+int ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(struct pkg_Pkg * self_, char * * buf, int * cap, const char * s) {
     size_t l;
     size_t sl;
     if ((!s))     {
@@ -738,14 +735,28 @@ int ct_pkg_pkgo_text_cat(struct pkg_Pkg * self, char * * buf, int * cap, const c
     if (((l + sl) + 1) > (size_t)(TEXT_LIMIT))     {
         return (-1);
     }
-    if (ct_pkg_pkgo_text_grow(self, buf, cap, (int)(((l + sl) + 1))) != 0)     {
+    if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, (int)(((l + sl) + 1))) != 0)     {
         return (-1);
     }
     memcpy(((*buf) + l), s, (sl + 1));
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgText.h.ct:292 */
-int ct_pkg_pkgo_text_quote(struct pkg_Pkg * self, char * * buf, int * cap, const char * s) {
+
+/* selfhost/ct-ast/pkg/PkgText.h.ct:306 */
+int ct_pkg_ct_PkgTextNs_pkgo_append_words(struct pkg_Pkg * self_, char * * dst, int * cap, const char * src) {
+    if (((!src) || (!src[0])))     {
+        return 0;
+    }
+    if ((((*dst) != 0) && ((*dst)[0] != 0)))     {
+        if (ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(self_, dst, cap, " ") != 0)         {
+            return (-1);
+        }
+    }
+    return ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(self_, dst, cap, src);
+}
+
+/* selfhost/ct-ast/pkg/PkgText.h.ct:319 */
+int ct_pkg_ct_PkgTextBufNs_pkgo_text_quote(struct pkg_Pkg * self_, char * * buf, int * cap, const char * s) {
     size_t l;
     size_t sl;
     size_t i;
@@ -758,7 +769,7 @@ int ct_pkg_pkgo_text_quote(struct pkg_Pkg * self, char * * buf, int * cap, const
         return (-1);
     }
     l = ((*buf) ? strlen((*buf)) : 0);
-    if (ct_pkg_pkgo_text_grow(self, buf, cap, (int)(((l + (4 * sl)) + 3))) != 0)     {
+    if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, (int)(((l + (4 * sl)) + 3))) != 0)     {
         return (-1);
     }
     o = l;
@@ -782,8 +793,9 @@ int ct_pkg_pkgo_text_quote(struct pkg_Pkg * self, char * * buf, int * cap, const
     (*buf)[o] = 0;
     return 0;
 }
-/* selfhost/ct-ast/pkg/PkgText.h.ct:323 */
-char * ct_pkg_pkgo_text_dupn(struct pkg_Pkg * self, const char * s, size_t n) {
+
+/* selfhost/ct-ast/pkg/PkgText.h.ct:353 */
+char * ct_pkg_ct_PkgTextBufNs_pkgo_text_dupn(struct pkg_Pkg * self_, const char * s, size_t n) {
     char * out;
     int cap;
     if (n >= (size_t)(TEXT_LIMIT))     {
@@ -791,37 +803,40 @@ char * ct_pkg_pkgo_text_dupn(struct pkg_Pkg * self, const char * s, size_t n) {
     }
     out = 0;
     cap = 0;
-    if (ct_pkg_pkg_text_printf(self, (&out), (&cap), "%.*s", (int)(n), s) != 0)     {
+    if (ct_pkg_ct_PkgTextNs_pkg_text_printf(self_, (&out), (&cap), "%.*s", (int)(n), s) != 0)     {
         return (char *)(0);
     }
     return out;
 }
-/* selfhost/ct-ast/pkg/PkgText.h.ct:336 */
-char * ct_pkg_pkgo_text_dup(struct pkg_Pkg * self, const char * s) {
+
+/* selfhost/ct-ast/pkg/PkgText.h.ct:369 */
+char * ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(struct pkg_Pkg * self_, const char * s) {
     char * out;
     int cap;
     out = 0;
     cap = 0;
-    if (ct_pkg_pkg_text_printf(self, (&out), (&cap), "%s", (s ? s : "")) != 0)     {
+    if (ct_pkg_ct_PkgTextNs_pkg_text_printf(self_, (&out), (&cap), "%s", (s ? s : "")) != 0)     {
         return 0;
     }
     return out;
 }
-/* selfhost/ct-ast/pkg/PkgText.h.ct:349 */
-char * ct_pkg_pkgo_row(struct pkg_Pkg * self) {
-    char * p = (char *)(ct_pkg_pkgo_owned_alloc(self, TEXT_LIMIT));
+
+/* selfhost/ct-ast/pkg/PkgText.h.ct:385 */
+char * ct_pkg_ct_PkgTextBufNs_pkgo_row(struct pkg_Pkg * self_) {
+    char * p = (char *)(ct_pkg_ct_PkgTextNs_pkgo_owned_alloc(self_, TEXT_LIMIT));
     if ((!p))     {
         return (char *)(0);
     }
     p[0] = 0;
     return p;
 }
-/* selfhost/ct-ast/pkg/PkgText.h.ct:358 */
-int ct_pkg_pkgo_text_fgets(struct pkg_Pkg * self, char * * buf, int * cap, FILE * f) {
+
+/* selfhost/ct-ast/pkg/PkgText.h.ct:397 */
+int ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets(struct pkg_Pkg * self_, char * * buf, int * cap, FILE * f) {
     int n;
     n = 0;
     for (; ; )     {
-        if (ct_pkg_pkgo_text_grow(self, buf, cap, (n + 1)) != 0)         {
+        if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, (n + 1)) != 0)         {
             return (-1);
         }
         if (fgets(((*buf) + n), ((*cap) - n), f) == 0)         {
@@ -838,8 +853,9 @@ int ct_pkg_pkgo_text_fgets(struct pkg_Pkg * self, char * * buf, int * cap, FILE 
         if ((*cap) >= TEXT_LIMIT)         {
             return (-1);
         }
-        if (ct_pkg_pkgo_text_grow(self, buf, cap, ((((*cap) * 2) > TEXT_LIMIT) ? TEXT_LIMIT : ((*cap) * 2))) != 0)         {
+        if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, ((((*cap) * 2) > TEXT_LIMIT) ? TEXT_LIMIT : ((*cap) * 2))) != 0)         {
             return (-1);
         }
     }
 }
+

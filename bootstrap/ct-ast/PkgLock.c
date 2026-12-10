@@ -517,6 +517,8 @@ struct build_ct_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_ct_PeEntry;
 struct cli_SourceScan;
+struct pkg_ct_PkgTextBufNs;
+struct pkg_ct_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_ct_LockBuffer;
@@ -721,7 +723,7 @@ int ct_pkg_ct_PkgLockNs_pkg_verify_lock(const char * prog, struct pkg_LockRow * 
         fprintf(stderr, "ctc: ct.lock is v1 (no '# ct-lock 2' header); run 'ct migrate'\n");
         return 1;
     }
-    while ((fr = ct_pkg_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
+    while ((fr = ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
         char * tok[12];
         char * p;
         int ntok;
@@ -765,14 +767,14 @@ int ct_pkg_ct_PkgLockNs_pkg_verify_lock(const char * prog, struct pkg_LockRow * 
             fclose(f);
             return 1;
         }
-        (*rows)[(*nlock)].name = ct_pkg_pkgo_text_dup((&pkg_g_pkg), tok[0]);
+        (*rows)[(*nlock)].name = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[0]);
         if ((!(*rows)[(*nlock)].name))         {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
             return 1;
         }
         snprintf((*rows)[(*nlock)].ver, 32, "%s", tok[1]);
-        (*rows)[(*nlock)].ns = ct_pkg_pkgo_text_dup((&pkg_g_pkg), tok[5]);
+        (*rows)[(*nlock)].ns = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[5]);
         if ((!(*rows)[(*nlock)].ns))         {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
@@ -848,7 +850,7 @@ int ct_pkg_ct_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p 
     if ((!f))     {
         return 0;
     }
-    while ((fr = ct_pkg_pkgo_text_fgets(self_, (&line), (&linecap), f)) == 1)     {
+    while ((fr = ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets(self_, (&line), (&linecap), f)) == 1)     {
         char * p;
         p = line;
         while ((((*p) == ' ') || ((*p) == '\t')))         {
@@ -941,7 +943,7 @@ int ct_pkg_ct_PkgLockNs_pkg_update_v2(const char * prog) {
     for (i = 0; i < pdeps.n; i++)     {
         char * path;
         char * range;
-        char * dname = ct_pkg_pkgo_row((&pkg_g_pkg));
+        char * dname = ct_pkg_ct_PkgTextBufNs_pkgo_row((&pkg_g_pkg));
         char * spec;
         if ((!dname))         {
             return 1;
@@ -1071,7 +1073,7 @@ int ct_pkg_ct_PkgLockNs_pkg_verify_strict() {
         fclose(f);
         return 1;
     }
-    while ((fr = ct_pkg_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
+    while ((fr = ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
         char * tok[12];
         char * p;
         int ntok;
@@ -1147,7 +1149,7 @@ int ct_pkg_ct_PkgLockNs_manifest_strict_default() {
     if (f == NULL)     {
         return 0;
     }
-    while ((fr = ct_pkg_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
+    while ((fr = ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
         char * p = line;
         char * eq;
         size_t kl;

@@ -532,6 +532,8 @@ pkg	ShaPaths	row
 pkg	ct_IndexModelNs	host
 pkg	ct_PkgGitNs	host
 pkg	ct_PkgLockNs	host
+pkg	ct_PkgTextBufNs	host
+pkg	ct_PkgTextNs	host
 cli	Command	row
 cli	Driver	session
 cli	SourceScan	row

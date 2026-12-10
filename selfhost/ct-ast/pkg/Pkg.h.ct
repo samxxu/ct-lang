@@ -272,7 +272,7 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
                 fprintf(stderr, "%s: no index file and no CT_INDEX/CT_HOME/HOME\n", prog);
                 return 2;
             }
-            path = pkg_pathf(&g_pkg, "%s/index/index", home);
+            path = ct_PkgTextNs::pkg_pathf(&g_pkg, "%s/index/index", home);
             if (!path) return 2;
         }
     }
@@ -283,11 +283,11 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
         msg = 0;
         msgcap = 0;
         if (stat(path, &st) != 0) {
-            pkg_text_setf(&g_pkg, &msg, &msgcap, "cannot read the package index '%s'", path);
+            ct_PkgTextNs::pkg_text_setf(&g_pkg, &msg, &msgcap, "cannot read the package index '%s'", path);
             return ct_IndexModelNs::index_io_fail(prog, path, json, "io", msg);
         }
         if (!S_ISREG(st.st_mode)) {
-            pkg_text_setf(&g_pkg, &msg, &msgcap, "not a regular file: '%s'", path);
+            ct_PkgTextNs::pkg_text_setf(&g_pkg, &msg, &msgcap, "not a regular file: '%s'", path);
             return ct_IndexModelNs::index_io_fail(prog, path, json, "io", msg);
         }
     }
@@ -297,7 +297,7 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
         int msgcap;
         msg = 0;
         msgcap = 0;
-        pkg_text_setf(&g_pkg, &msg, &msgcap, "cannot read the package index '%s'", path);
+        ct_PkgTextNs::pkg_text_setf(&g_pkg, &msg, &msgcap, "cannot read the package index '%s'", path);
         return ct_IndexModelNs::index_io_fail(prog, path, json, "io", msg);
     }
     errs = NULL;
@@ -309,7 +309,7 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
     rows = 0;
     valid = 0;
     lineno = 0;
-    while ((fr = pkgo_text_fgets(&g_pkg, &line, &linecap, f)) == 1) {
+    while ((fr = ct_PkgTextBufNs::pkgo_text_fgets(&g_pkg, &line, &linecap, f)) == 1) {
         char *tok[8];
         const char *kind;
         char *msg;
@@ -328,7 +328,7 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
             if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, kind, msg) != 0) goto oom;
             continue;
         }
-        if (pkg_text_setf(&g_pkg, &key, &keycap, "%s/%s %s",
+        if (ct_PkgTextNs::pkg_text_setf(&g_pkg, &key, &keycap, "%s/%s %s",
                           tok[2], tok[0], tok[1]) != 0) goto oom;
         dup = 0;
         for (i = 0; i < nseen; i++) {
@@ -338,7 +338,7 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
             }
         }
         if (dup) {
-            pkg_text_setf(&g_pkg, &msg, &msgcap,
+            ct_PkgTextNs::pkg_text_setf(&g_pkg, &msg, &msgcap,
                           "index row '%s' appears more than once", key);
             if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "duplicate", msg) != 0) goto oom;
             continue;
@@ -350,7 +350,7 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
             seen = np;
             cseen = nc;
         }
-        seen[nseen] = pkgo_text_dup(&g_pkg, key);
+        seen[nseen] = ct_PkgTextBufNs::pkgo_text_dup(&g_pkg, key);
         if (seen[nseen] == 0) goto oom;
         nseen++;
         valid++;
@@ -465,7 +465,7 @@ static int pir_parse_args(int argc, char **argv, const char *prog,
                 fprintf(stderr, "%s: --packages needs a file\n", prog);
                 return 2;
             }
-            *list_path = pkgo_text_dup(&g_pkg, argv[ai]);
+            *list_path = ct_PkgTextBufNs::pkgo_text_dup(&g_pkg, argv[ai]);
             if (!*list_path) return 2;
             have_list = 1;
             continue;
@@ -476,7 +476,7 @@ static int pir_parse_args(int argc, char **argv, const char *prog,
                 fprintf(stderr, "%s: --out needs a file\n", prog);
                 return 2;
             }
-            *out_path = pkgo_text_dup(&g_pkg, argv[ai]);
+            *out_path = ct_PkgTextBufNs::pkgo_text_dup(&g_pkg, argv[ai]);
             if (!*out_path) return 2;
             have_out = 1;
             continue;
@@ -542,13 +542,13 @@ static int pir_load_rows(const char *list_path, const char *prog,
     if (slash != NULL) {
         int dl = (int)(slash - list_path);
         if (dl == 0) {
-            if (pkg_text_setf(&g_pkg, &list_dir, &list_dircap, "%s", "/") != 0) return 2;
-        } else if (pkg_text_setf(&g_pkg, &list_dir, &list_dircap,
+            if (ct_PkgTextNs::pkg_text_setf(&g_pkg, &list_dir, &list_dircap, "%s", "/") != 0) return 2;
+        } else if (ct_PkgTextNs::pkg_text_setf(&g_pkg, &list_dir, &list_dircap,
                                  "%.*s", dl, list_path) != 0) {
             return 2;
         }
     } else {
-        if (pkg_text_setf(&g_pkg, &list_dir, &list_dircap, "%s", ".") != 0) return 2;
+        if (ct_PkgTextNs::pkg_text_setf(&g_pkg, &list_dir, &list_dircap, "%s", ".") != 0) return 2;
     }
 
     lf = fopen(list_path, "r");
@@ -572,7 +572,7 @@ static int pir_load_rows(const char *list_path, const char *prog,
     nrows = 0;
     seen = 0;
     lineno = 0;
-    while ((fr = pkgo_text_fgets(&g_pkg, &line, &linecap, lf)) == 1) {
+    while ((fr = ct_PkgTextBufNs::pkgo_text_fgets(&g_pkg, &line, &linecap, lf)) == 1) {
         char *tok[8];
         struct IndexRow *r;
 
@@ -612,9 +612,9 @@ static int pir_load_rows(const char *list_path, const char *prog,
         /* S1a-0 C2i: the row's directory is an exact-size owned string; a long
            package path is walked whole instead of being refused at 512. */
         if (tok[0][0] == '/') {
-            r->dir = pkgo_text_dup(&g_pkg, tok[0]);
+            r->dir = ct_PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[0]);
         } else {
-            r->dir = pkg_pathf(&g_pkg, "%s/%s", list_dir, tok[0]);
+            r->dir = ct_PkgTextNs::pkg_pathf(&g_pkg, "%s/%s", list_dir, tok[0]);
         }
         if (!r->dir) {
             if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "list",
@@ -624,7 +624,7 @@ static int pir_load_rows(const char *list_path, const char *prog,
         }
         /* S1a-0 C2k: the git-url is an exact-size owned string; only the tag
            keeps a fixed field (it is a version label, not a path). */
-        r->url = pkgo_text_dup(&g_pkg, tok[1]);
+        r->url = ct_PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[1]);
         if (!r->url) {
             if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "list",
                               "out of memory or git-url over 65536 bytes") != 0)
@@ -639,7 +639,7 @@ static int pir_load_rows(const char *list_path, const char *prog,
         }
         if (pkgo_read_manifest(&g_pkg, r->dir, &r->name, &r->ver, &deps) != 0) {
             pkg_deps_free(&deps);
-            pkg_text_setf(&g_pkg, &msg, &msgcap,
+            ct_PkgTextNs::pkg_text_setf(&g_pkg, &msg, &msgcap,
                           "cannot read '%s/ct.pkg' or it lacks 'name'/'version'", r->dir);
             if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "package", msg) != 0)
                 goto refresh_oom;
@@ -647,7 +647,7 @@ static int pir_load_rows(const char *list_path, const char *prog,
         }
         pkg_deps_free(&deps);
         if (pkg_read_identity(r->dir, &r->pub, &nsroot) != 0) {
-            pkg_text_setf(&g_pkg, &msg, &msgcap, "cannot read '%s/ct.pkg'", r->dir);
+            ct_PkgTextNs::pkg_text_setf(&g_pkg, &msg, &msgcap, "cannot read '%s/ct.pkg'", r->dir);
             if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "package", msg) != 0)
                 goto refresh_oom;
             continue;
@@ -659,13 +659,13 @@ static int pir_load_rows(const char *list_path, const char *prog,
             continue;
         }
         if (pkgo_dir_digest(&g_pkg, r->dir, r->dig, sizeof r->dig) != 0) {
-            pkg_text_setf(&g_pkg, &msg, &msgcap,
+            ct_PkgTextNs::pkg_text_setf(&g_pkg, &msg, &msgcap,
                           "cannot compute the tree digest of '%s'", r->dir);
             if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "package", msg) != 0)
                 goto refresh_oom;
             continue;
         }
-        if (pkg_text_setf(&g_pkg, &rowbuf, &rowbufcap, "%s %s %s %s %s %s",
+        if (ct_PkgTextNs::pkg_text_setf(&g_pkg, &rowbuf, &rowbufcap, "%s %s %s %s %s %s",
                           r->name, r->ver, r->pub, r->url, r->tag, r->dig) != 0)
             goto refresh_oom;
         ntok = index_row_parse(rowbuf, tok);
@@ -675,17 +675,17 @@ static int pir_load_rows(const char *list_path, const char *prog,
                 goto refresh_oom;
             continue;
         }
-        if (pkg_text_setf(&g_pkg, &key, &keycap, "%s/%s %s",
+        if (ct_PkgTextNs::pkg_text_setf(&g_pkg, &key, &keycap, "%s/%s %s",
                           r->pub, r->name, r->ver) != 0)
             goto refresh_oom;
         nrow = 0;
         for (i = 0; i < nrows; i++) {
-            pkg_text_setf(&g_pkg, &prev, &prevcap, "%s/%s %s",
+            ct_PkgTextNs::pkg_text_setf(&g_pkg, &prev, &prevcap, "%s/%s %s",
                           rows[i].pub, rows[i].name, rows[i].ver);
             if (strcmp(prev, key) == 0) { nrow = 1; break; }
         }
         if (nrow) {
-            pkg_text_setf(&g_pkg, &msg, &msgcap,
+            ct_PkgTextNs::pkg_text_setf(&g_pkg, &msg, &msgcap,
                           "index row '%s' appears more than once", key);
             if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "duplicate", msg) != 0)
                 goto refresh_oom;
@@ -870,7 +870,7 @@ static int pir_write_index(const char *out_path, const char *buf, size_t off,
         fprintf(stderr, "%s: not a regular file: '%s'\n", prog, out_path);
         return 2;
     }
-    tmpname = pkg_pathf(&g_pkg, "%s.tmp.%ld", out_path, (long)getpid());
+    tmpname = ct_PkgTextNs::pkg_pathf(&g_pkg, "%s.tmp.%ld", out_path, (long)getpid());
     if (!tmpname) {
         fprintf(stderr, "%s: cannot name the temporary index for '%s'\n", prog, out_path);
         return 2;
@@ -1005,7 +1005,7 @@ int ct_pkg_lock_roots(const char *prog, int locked, char ***roots, int *nroots,
     nrow = 0;
     rowcap = 0;
     lrows = NULL;
-    while ((fr = pkgo_text_fgets(&g_pkg, &line, &linecap, f)) == 1) {
+    while ((fr = ct_PkgTextBufNs::pkgo_text_fgets(&g_pkg, &line, &linecap, f)) == 1) {
         char *tok[12];
         char *p;
         struct LockParsedRow *row;
@@ -1038,10 +1038,10 @@ int ct_pkg_lock_roots(const char *prog, int locked, char ***roots, int *nroots,
             return 1;
         }
         row = &lrows[nrow];
-        row->full = pkgo_text_dup(&g_pkg, tok[0]);
+        row->full = ct_PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[0]);
         {
             const char *ls = strrchr(tok[0], '/');
-            row->bare = pkgo_text_dup(&g_pkg, ls ? ls + 1 : tok[0]);
+            row->bare = ct_PkgTextBufNs::pkgo_text_dup(&g_pkg, ls ? ls + 1 : tok[0]);
             if (!row->bare) {
                 fprintf(stderr, "ctc: out of memory\n");
                 fclose(f);
@@ -1050,13 +1050,13 @@ int ct_pkg_lock_roots(const char *prog, int locked, char ***roots, int *nroots,
         }
         snprintf(row->ver, 32, "%s", tok[1]);
         row->typ[0] = 0;
-        row->loc = pkgo_text_dup(&g_pkg, "");
-        row->nsr = pkgo_text_dup(&g_pkg, "");
+        row->loc = ct_PkgTextBufNs::pkgo_text_dup(&g_pkg, "");
+        row->nsr = ct_PkgTextBufNs::pkgo_text_dup(&g_pkg, "");
         row->dig[0] = 0;
         if (ntok >= 7) {
             snprintf(row->typ, 16, "%s", tok[2]);
-            row->loc = pkgo_text_dup(&g_pkg, tok[3]);
-            row->nsr = pkgo_text_dup(&g_pkg, tok[5]);
+            row->loc = ct_PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[3]);
+            row->nsr = ct_PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[5]);
             snprintf(row->dig, 80, "%s", tok[6]);
         }
         if (!row->full || !row->loc || !row->nsr) {
@@ -1099,11 +1099,11 @@ int ct_pkg_lock_roots(const char *prog, int locked, char ***roots, int *nroots,
                 return 1;
             }
             if (strcmp(lrows[i].nsr, ".") == 0)
-                (*roots)[*nroots] = pkgo_text_dup(&g_pkg, lrows[i].loc);
+                (*roots)[*nroots] = ct_PkgTextBufNs::pkgo_text_dup(&g_pkg, lrows[i].loc);
             else
-                (*roots)[*nroots] = pkg_pathf(&g_pkg, "%s/%s",
+                (*roots)[*nroots] = ct_PkgTextNs::pkg_pathf(&g_pkg, "%s/%s",
                                               lrows[i].loc, lrows[i].nsr);
-            (*notes)[*nnotes] = pkg_pathf(&g_pkg,
+            (*notes)[*nnotes] = ct_PkgTextNs::pkg_pathf(&g_pkg,
                      "'%s' resolves to the local directory (dev override): %s",
                      lrows[i].full, lrows[i].loc);
             if (!(*roots)[*nroots] || !(*notes)[*nnotes]) {
@@ -1133,9 +1133,9 @@ int ct_pkg_lock_roots(const char *prog, int locked, char ***roots, int *nroots,
                 return 1;
             }
             if (strcmp(lrows[i].nsr, ".") == 0)
-                (*roots)[*nroots] = pkgo_text_dup(&g_pkg, sdir);
+                (*roots)[*nroots] = ct_PkgTextBufNs::pkgo_text_dup(&g_pkg, sdir);
             else
-                (*roots)[*nroots] = pkg_pathf(&g_pkg, "%s/%s", sdir, lrows[i].nsr);
+                (*roots)[*nroots] = ct_PkgTextNs::pkg_pathf(&g_pkg, "%s/%s", sdir, lrows[i].nsr);
             if (!(*roots)[*nroots]) {
                 fprintf(stderr, "ctc: out of memory\n");
                 return 1;
@@ -1163,7 +1163,7 @@ int ct_pkg_get(int argc, char **argv, const char *prog, const char *version)
     /* I5: the Installer releases its lock/report/seen rows; the arena then
        releases every dynamic string the command grew. */
     inst.dispose();
-    pkgo_owned_free(&g_pkg);
+    ct_PkgTextNs::pkgo_owned_free(&g_pkg);
     return rc;
 }
 
@@ -1176,7 +1176,7 @@ int ct_pkg_install(int argc, char **argv, const char *prog, const char *version)
     inst.init(&g_pkg, prog, version);
     rc = inst.install_main(argc, argv);
     inst.dispose();
-    pkgo_owned_free(&g_pkg);
+    ct_PkgTextNs::pkgo_owned_free(&g_pkg);
     return rc;
 }
 
@@ -1206,7 +1206,7 @@ int ct_pkg_update(int argc, char **argv, const char *prog, const char *version)
         return 1;
     }
     ai = ct_PkgLockNs::pkg_update(prog);
-    pkgo_owned_free(&g_pkg);
+    ct_PkgTextNs::pkgo_owned_free(&g_pkg);
     return ai;
 }
 
@@ -1241,7 +1241,7 @@ int ct_pkg_verify(int argc, char **argv, const char *prog, const char *version)
     }
     if (!strict && ct_PkgLockNs::manifest_strict_default()) strict = 1;
     ai = ct_PkgLockNs::pkg_verify(prog, strict);
-    pkgo_owned_free(&g_pkg);
+    ct_PkgTextNs::pkgo_owned_free(&g_pkg);
     return ai;
 }
 
@@ -1271,7 +1271,7 @@ int ct_pkg_migrate(int argc, char **argv, const char *prog, const char *version)
     }
     ai = inst.migrate(prog);
     inst.dispose();
-    pkgo_owned_free(&g_pkg);
+    ct_PkgTextNs::pkgo_owned_free(&g_pkg);
     return ai;
 }
 
@@ -1281,7 +1281,7 @@ int ct_index_verify(int argc, char **argv, const char *prog, const char *version
     int rc;
 
     rc = pkg_index_verify(argc, argv, prog, version);
-    pkgo_owned_free(&g_pkg);
+    ct_PkgTextNs::pkgo_owned_free(&g_pkg);
     return rc;
 }
 
@@ -1293,6 +1293,6 @@ int ct_index_refresh(int argc, char **argv, const char *prog, const char *versio
     int rc;
 
     rc = pkg_index_refresh(argc, argv, prog, version);
-    pkgo_owned_free(&g_pkg);
+    ct_PkgTextNs::pkgo_owned_free(&g_pkg);
     return rc;
 }

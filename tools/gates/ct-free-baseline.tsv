@@ -18,4 +18,3 @@ selfhost/ct-ast/main.ct	3
 selfhost/ct-ast/pkg/Pkg.h.ct	17
 selfhost/ct-ast/pkg/PkgMeta.h.ct	23
 selfhost/ct-ast/pkg/PkgStore.h.ct	22
-selfhost/ct-ast/pkg/PkgText.h.ct	15

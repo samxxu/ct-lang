@@ -511,6 +511,8 @@ struct build_ct_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_ct_PeEntry;
 struct cli_SourceScan;
+struct pkg_ct_PkgTextBufNs;
+struct pkg_ct_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_ct_LockBuffer;
@@ -537,6 +539,10 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct pkg_ct_PkgTextBufNs {
+};
+struct pkg_ct_PkgTextNs {
+};
 struct pkg_PkgText {
     int unused;
 };
@@ -569,20 +575,20 @@ struct pkg_Pkg {
     const char * version;
 };
 extern struct pkg_Pkg pkg_g_pkg;
-int ct_pkg_pkg_text_printf(struct pkg_Pkg *, char * *, int *, const char *, ...);
-int ct_pkg_pkg_text_setf(struct pkg_Pkg *, char * *, int *, const char *, ...);
-char * ct_pkg_pkg_pathf(struct pkg_Pkg *, const char *, ...);
-int ct_pkg_pkgo_append_words(struct pkg_Pkg *, char * *, int *, const char *);
-void * ct_pkg_pkgo_owned_alloc(struct pkg_Pkg *, size_t);
-void * ct_pkg_pkgo_owned_grow(struct pkg_Pkg *, void *, size_t);
-void ct_pkg_pkgo_owned_free(struct pkg_Pkg *);
-int ct_pkg_pkgo_text_grow(struct pkg_Pkg *, char * *, int *, int);
-int ct_pkg_pkgo_text_begin(struct pkg_Pkg *, char * *, int *);
-int ct_pkg_pkgo_text_cat(struct pkg_Pkg *, char * *, int *, const char *);
-int ct_pkg_pkgo_text_quote(struct pkg_Pkg *, char * *, int *, const char *);
-char * ct_pkg_pkgo_text_dupn(struct pkg_Pkg *, const char *, size_t);
-char * ct_pkg_pkgo_text_dup(struct pkg_Pkg *, const char *);
-char * ct_pkg_pkgo_row(struct pkg_Pkg *);
-int ct_pkg_pkgo_text_fgets(struct pkg_Pkg *, char * *, int *, FILE *);
+void * ct_pkg_ct_PkgTextNs_pkgo_owned_alloc(struct pkg_Pkg * self_, size_t size);
+char * ct_pkg_ct_PkgTextNs_pkg_pathf(struct pkg_Pkg * self_, const char * fmt, ...);
+void * ct_pkg_ct_PkgTextNs_pkgo_owned_grow(struct pkg_Pkg * self_, void * p, size_t size);
+void ct_pkg_ct_PkgTextNs_pkgo_owned_free(struct pkg_Pkg * self_);
+int ct_pkg_ct_PkgTextNs_pkgo_text_grow(struct pkg_Pkg * self_, char * * buf, int * cap, int need);
+int ct_pkg_ct_PkgTextNs_pkg_text_printf(struct pkg_Pkg * self_, char * * buf, int * cap, const char * fmt, ...);
+int ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(struct pkg_Pkg * self_, char * * buf, int * cap);
+int ct_pkg_ct_PkgTextNs_pkg_text_setf(struct pkg_Pkg * self_, char * * buf, int * cap, const char * fmt, ...);
+int ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(struct pkg_Pkg * self_, char * * buf, int * cap, const char * s);
+int ct_pkg_ct_PkgTextNs_pkgo_append_words(struct pkg_Pkg * self_, char * * dst, int * cap, const char * src);
+int ct_pkg_ct_PkgTextBufNs_pkgo_text_quote(struct pkg_Pkg * self_, char * * buf, int * cap, const char * s);
+char * ct_pkg_ct_PkgTextBufNs_pkgo_text_dupn(struct pkg_Pkg * self_, const char * s, size_t n);
+char * ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(struct pkg_Pkg * self_, const char * s);
+char * ct_pkg_ct_PkgTextBufNs_pkgo_row(struct pkg_Pkg * self_);
+int ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets(struct pkg_Pkg * self_, char * * buf, int * cap, FILE * f);
 
 #endif

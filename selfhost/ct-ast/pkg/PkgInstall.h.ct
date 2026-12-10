@@ -153,8 +153,8 @@ impl GitFetcherOps for ct_GitFetcher {
             fprintf(stderr, "ctc: cannot locate the package cache (HOME is unset)\n");
             return -1;
         }
-        if (pkg_text_printf(self_arena, &hdir, &hdircap, "%s/.cache", home) != 0) return -1;
-        if (pkg_text_printf(self_arena, &c->root, &c->root_cap,
+        if (ct_PkgTextNs::pkg_text_printf(self_arena, &hdir, &hdircap, "%s/.cache", home) != 0) return -1;
+        if (ct_PkgTextNs::pkg_text_printf(self_arena, &c->root, &c->root_cap,
                             "%s/.cache/ct-pkg", home) != 0) return -1;
         /* G2: the cache key carries the publisher: two publishers may ship a
            package with the same name, and a bare-name cache silently reuses
@@ -169,22 +169,22 @@ impl GitFetcherOps for ct_GitFetcher {
                 fprintf(stderr, "ctc: cannot create the package cache '%s'\n", c->root);
                 return -1;
             }
-            if (pkg_text_printf(self_arena, &pdir, &pdircap, "%s/%s", c->root, cache_pub) != 0)
+            if (ct_PkgTextNs::pkg_text_printf(self_arena, &pdir, &pdircap, "%s/%s", c->root, cache_pub) != 0)
                 return -1;
             if (pkgo_ensure_dir(self_arena, pdir) != 0) {
                 fprintf(stderr, "ctc: cannot create the package cache '%s'\n", pdir);
                 return -1;
             }
-            if (pkg_text_printf(self_arena, &c->cache, &c->cache_cap,
+            if (ct_PkgTextNs::pkg_text_printf(self_arena, &c->cache, &c->cache_cap,
                                 "%s/%s", pdir, name) != 0)
                 return -1;
-        } else if (pkg_text_printf(self_arena, &c->cache, &c->cache_cap,
+        } else if (ct_PkgTextNs::pkg_text_printf(self_arena, &c->cache, &c->cache_cap,
                                    "%s/%s", c->root, name) != 0) {
             return -1;
         }
-        if (pkg_text_printf(self_arena, &c->gitdir, &c->gitdir_cap,
+        if (ct_PkgTextNs::pkg_text_printf(self_arena, &c->gitdir, &c->gitdir_cap,
                             "%s/.git", c->cache) != 0) return -1;
-        if (pkg_text_printf(self_arena, &c->out, &c->out_cap,
+        if (ct_PkgTextNs::pkg_text_printf(self_arena, &c->out, &c->out_cap,
                             "%s/.ct-pkg.out", c->root) != 0) return -1;
         if (pkgo_ensure_dir(self_arena, hdir) != 0
             || pkgo_ensure_dir(self_arena, c->root) != 0) {
@@ -194,7 +194,7 @@ impl GitFetcherOps for ct_GitFetcher {
         /* G4: capture stderr under the shared cache root. The capture is
            discarded on success and read+removed on failure, so a credential
            that git echoed never survives in the cache directory. */
-        if (pkg_text_printf(self_arena, &self->err_path, &self->err_cap,
+        if (ct_PkgTextNs::pkg_text_printf(self_arena, &self->err_path, &self->err_cap,
                             "%s/.ct-pkg.err", c->root) != 0)
             return -1;
         /* The explicit spelling the failure advice points at: a
@@ -205,14 +205,14 @@ impl GitFetcherOps for ct_GitFetcher {
             vt = (pin_tag && pin_tag[0]) ? pin_tag : "";
             if (vt[0] == 'v') vt = vt + 1;
             if (vt[0] != 0) {
-                if (pkg_text_printf(self_arena, &diag_spec, &diag_speccap,
+                if (ct_PkgTextNs::pkg_text_printf(self_arena, &diag_spec, &diag_speccap,
                                     "%s/%s@%s", cache_pub, name, vt) != 0)
                     return -1;
-            } else if (pkg_text_printf(self_arena, &diag_spec, &diag_speccap,
+            } else if (ct_PkgTextNs::pkg_text_printf(self_arena, &diag_spec, &diag_speccap,
                                        "%s/%s", cache_pub, name) != 0) {
                 return -1;
             }
-        } else if (pkg_text_printf(self_arena, &diag_spec, &diag_speccap,
+        } else if (ct_PkgTextNs::pkg_text_printf(self_arena, &diag_spec, &diag_speccap,
                                    "%s", url) != 0) {
             return -1;
         }
@@ -249,8 +249,8 @@ impl GitFetcherOps for ct_GitFetcher {
                refuses. `fresh` never goes back to the reuse branch. */
             if (stat(c->cache, &st) == 0) {
                 if (ct_PkgGitNs::pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
-                if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
-                    || pkg_text_printf(self_arena, &cmd, &cmdcap,
+                if (ct_PkgTextBufNs::pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
+                    || ct_PkgTextNs::pkg_text_printf(self_arena, &cmd, &cmdcap,
                                        "rm -rf %s", q2) != 0)
                     return -1;
                 if (system(cmd) != 0) {
@@ -264,8 +264,8 @@ impl GitFetcherOps for ct_GitFetcher {
             /* G3: an existing `.git` must point at the same origin; silently
                reusing another source would install the wrong tree. */
             if (ct_PkgGitNs::pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
-            if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
-                || pkg_text_printf(self_arena, &cmd, &cmdcap,
+            if (ct_PkgTextBufNs::pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
+                || ct_PkgTextNs::pkg_text_printf(self_arena, &cmd, &cmdcap,
                                    "git -C %s config --get remote.origin.url", q2) != 0)
                 return -1;
             orc = ct_PkgGitNs::pkgo_git_run(self_arena, self->err_path, cmd, c->out);
@@ -303,8 +303,8 @@ impl GitFetcherOps for ct_GitFetcher {
         if (ct_PkgGitNs::pkgo_sh_quote(self_arena, url, &q1, &q1cap) != 0) return -1;
         if (ct_PkgGitNs::pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
         if (c->fresh) {
-            if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
-                || pkg_text_printf(self_arena, &cmd, &cmdcap,
+            if (ct_PkgTextBufNs::pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
+                || ct_PkgTextNs::pkg_text_printf(self_arena, &cmd, &cmdcap,
                                    "git clone --quiet -- %s %s", q1, q2) != 0)
                 return -1;
             if (ct_PkgGitNs::pkgo_git_run(self_arena, self->err_path, cmd, NULL) != 0) {
@@ -313,8 +313,8 @@ impl GitFetcherOps for ct_GitFetcher {
                 return -1;
             }
         } else {
-            if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
-                || pkg_text_printf(self_arena, &cmd, &cmdcap,
+            if (ct_PkgTextBufNs::pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
+                || ct_PkgTextNs::pkg_text_printf(self_arena, &cmd, &cmdcap,
                                    "git -C %s fetch --quiet --tags --force", q2) != 0)
                 return -1;
             if (ct_PkgGitNs::pkgo_git_run(self_arena, self->err_path, cmd, NULL) != 0) {
@@ -351,8 +351,8 @@ impl GitFetcherOps for ct_GitFetcher {
         if (ct_PkgGitNs::pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
         if (mode == 0) {
             if (ct_PkgGitNs::pkgo_sh_quote(self_arena, tag, &q1, &q1cap) != 0) return -1;
-            if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
-                || pkg_text_printf(self_arena, &cmd, &cmdcap,
+            if (ct_PkgTextBufNs::pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
+                || ct_PkgTextNs::pkg_text_printf(self_arena, &cmd, &cmdcap,
                                    "git -C %s checkout --quiet --detach %s", q2, q1) != 0)
                 return -1;
             if (ct_PkgGitNs::pkgo_git_run(self_arena, self->err_path, cmd, NULL) != 0) {
@@ -361,8 +361,8 @@ impl GitFetcherOps for ct_GitFetcher {
                 return -1;
             }
         } else if (!c->fresh) {
-            if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
-                || pkg_text_printf(self_arena, &cmd, &cmdcap,
+            if (ct_PkgTextBufNs::pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
+                || ct_PkgTextNs::pkg_text_printf(self_arena, &cmd, &cmdcap,
                                    "git -C %s reset --hard --quiet origin/HEAD", q2) != 0)
                 return -1;
             ct_PkgGitNs::pkgo_git_run(self_arena, self->err_path, cmd, NULL);
@@ -384,8 +384,8 @@ impl GitFetcherOps for ct_GitFetcher {
         cmd = 0;
         cmdcap = 0;
         if (ct_PkgGitNs::pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
-        if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
-            || pkg_text_printf(self_arena, &cmd, &cmdcap,
+        if (ct_PkgTextBufNs::pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
+            || ct_PkgTextNs::pkg_text_printf(self_arena, &cmd, &cmdcap,
                                "git -C %s rev-parse --verify HEAD", q2) != 0)
             return -1;
         if (ct_PkgGitNs::pkgo_git_run(self_arena, self->err_path, cmd, c->out) != 0) {
@@ -432,7 +432,7 @@ impl GitFetcherOps for ct_GitFetcher {
             tag = pin_tag;
             rc = 0;
         } else {
-            picked = pkgo_row(self_arena);
+            picked = ct_PkgTextBufNs::pkgo_row(self_arena);
             if (!picked) return -1;
             rc = self->pick_tag(&c, range, name, picked, TEXT_LIMIT);
             tag = picked;
@@ -560,11 +560,11 @@ impl PlannerOps for ct_InstallPlanner {
     int resolve(const char *path, const char *base, char **full)
     {
         if (strncmp(path, "file://", 7) == 0) {
-            *full = pkgo_text_dup(self->arena, path + 7);
+            *full = ct_PkgTextBufNs::pkgo_text_dup(self->arena, path + 7);
         } else if (path[0] == '/') {
-            *full = pkgo_text_dup(self->arena, path);
+            *full = ct_PkgTextBufNs::pkgo_text_dup(self->arena, path);
         } else {
-            *full = pkg_pathf(self->arena, "%s/%s", base, path);
+            *full = ct_PkgTextNs::pkg_pathf(self->arena, "%s/%s", base, path);
         }
         return *full ? 0 : -1;
     }
@@ -576,7 +576,7 @@ impl PlannerOps for ct_InstallPlanner {
         char *ident;
         int i;
 
-        ident = pkg_pathf(self->arena, "%s/%s", publisher, name);
+        ident = ct_PkgTextNs::pkg_pathf(self->arena, "%s/%s", publisher, name);
         if (!ident) return -1;
         for (i = 0; i < self->seen.len(); i++)
             if (strcmp(self->seen.get(i), ident) == 0) return 1;
@@ -802,24 +802,24 @@ impl PkgInstallOps for PkgInstall {
             return -1;
         }
         rec = &self->report.buf[self->report.n++];
-        rec->name = pkg_pathf(self->arena, "%s/%s",
+        rec->name = ct_PkgTextNs::pkg_pathf(self->arena, "%s/%s",
                               publisher[0] ? publisher : "?", name);
         if (!rec->name) return -1;
         rec->version = version;
         rec->publisher = publisher;
         rec->kind = kind;
-        rec->url = pkgo_text_dup(self->arena, url);
+        rec->url = ct_PkgTextBufNs::pkgo_text_dup(self->arena, url);
         if (rec->url == 0) return -1;
-        rec->store = pkgo_text_dup(self->arena, store);
+        rec->store = ct_PkgTextBufNs::pkgo_text_dup(self->arena, store);
         if (rec->store == 0) return -1;
         rec->tag = tag;
         if (strcmp(kind, "git") == 0) {
-            rec->commit = pkgo_text_dup(self->arena, commit_col);
+            rec->commit = ct_PkgTextBufNs::pkgo_text_dup(self->arena, commit_col);
             if (rec->commit == 0) return -1;
         } else {
             rec->commit = "-";
         }
-        rec->digest = pkgo_text_dup(self->arena, dig);
+        rec->digest = ct_PkgTextBufNs::pkgo_text_dup(self->arena, dig);
         if (rec->digest == 0) return -1;
         rec->action = existed ? "reused" : "installed";
         return 0;
@@ -876,8 +876,8 @@ impl PkgInstallOps for PkgInstall {
 
         char *url;
         int urlcap;
-        char *name = pkgo_row(arena);
-        char *publisher = pkgo_row(arena);
+        char *name = ct_PkgTextBufNs::pkgo_row(arena);
+        char *publisher = ct_PkgTextBufNs::pkgo_row(arena);
         const char *slash;
 
         if (!name || !publisher) return -1;
@@ -915,9 +915,9 @@ impl PkgInstallOps for PkgInstall {
         char *path, *range, *full;
         char *url;
         int urlcap;
-        char *tag = pkgo_row(arena);
+        char *tag = ct_PkgTextBufNs::pkgo_row(arena);
         char sha[80];
-        char *pub = pkgo_row(arena);
+        char *pub = ct_PkgTextBufNs::pkgo_row(arena);
         const char *ix;
         int kind, rc;
 
@@ -1043,8 +1043,8 @@ impl PkgInstallFetchOps for PkgInstall {
            scratch truncated / rejected one over 4096); the formal bound is
            still enforced so a runaway file is a named error. */
         char *buf;
-        char *newname = pkgo_row(arena);
-        char *cn = pkgo_row(arena);
+        char *newname = ct_PkgTextBufNs::pkgo_row(arena);
+        char *cn = ct_PkgTextBufNs::pkgo_row(arena);
         char *cur;
         char *p, *end;
         long sz;
@@ -1111,7 +1111,7 @@ impl PkgInstallFetchOps for PkgInstall {
             if (have_name) {
                 /* S1a-0 C2j: compare the same package spelled differently at
                    the spec's length, not a 512-byte truncation. */
-                cur = pkgo_text_dupn(arena, v, vl);
+                cur = ct_PkgTextBufNs::pkgo_text_dupn(arena, v, vl);
                 if (!cur) {
                     free(buf);
                     fprintf(stderr, "ctc: out of memory\n");
@@ -1201,7 +1201,7 @@ impl PkgInstallFetchOps for PkgInstall {
                 int linecap, fr;
                 line = 0;
                 linecap = 0;
-                while ((fr = pkgo_text_fgets(arena, &line, &linecap, f)) == 1)
+                while ((fr = ct_PkgTextBufNs::pkgo_text_fgets(arena, &line, &linecap, f)) == 1)
                     if (strncmp(line, "std/std ", 8) == 0) legacy = 1;
                 fclose(f);
             }
@@ -1313,10 +1313,10 @@ impl PkgInstallFetchOps for PkgInstall {
         char *allcf, *alldf, *qcf, *qlf;
         int allcfcap, alldfcap, qcfcap, qlfcap;
         char *dpath, *drange;
-        char *dname = pkgo_row(arena);
+        char *dname = ct_PkgTextBufNs::pkgo_row(arena);
         char *iline;
         int ilinecap;
-        char *imp = pkgo_row(arena);
+        char *imp = ct_PkgTextBufNs::pkgo_row(arena);
         char *rel, *cand;
         int nlock, lockcap, i, j, rc, units, seen;
         size_t nl;
@@ -1386,9 +1386,9 @@ impl PkgInstallFetchOps for PkgInstall {
             vdir = pkg_store_pkgdir(lrows[i].name, lrows[i].ver);
             if (!vdir) return 1;
             if (strcmp(lrows[i].ns, ".") == 0)
-                lrows[i].ipath = pkgo_text_dup(arena, vdir);
+                lrows[i].ipath = ct_PkgTextBufNs::pkgo_text_dup(arena, vdir);
             else
-                lrows[i].ipath = pkg_pathf(arena, "%s/%s", vdir, lrows[i].ns);
+                lrows[i].ipath = ct_PkgTextNs::pkg_pathf(arena, "%s/%s", vdir, lrows[i].ns);
             if (!lrows[i].ipath) return 1;
             if (pkg_read_meta(vdir, &cf, &lf, &rq) != 0) {
                 fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n",
@@ -1402,8 +1402,8 @@ impl PkgInstallFetchOps for PkgInstall {
                 }
                 fprintf(stderr, "ctc: continuing despite the requires mismatch (--force)\n");
             }
-            if (pkgo_append_words(arena, &allcf, &allcfcap, cf) != 0
-                || pkgo_append_words(arena, &alldf, &alldfcap, lf) != 0) {
+            if (ct_PkgTextNs::pkgo_append_words(arena, &allcf, &allcfcap, cf) != 0
+                || ct_PkgTextNs::pkgo_append_words(arena, &alldf, &alldfcap, lf) != 0) {
                 fprintf(stderr, "ctc: package flags are too long\n");
                 return 1;
             }
@@ -1422,7 +1422,7 @@ impl PkgInstallFetchOps for PkgInstall {
                 if (nl <= 3 || strcmp(e->d_name + nl - 3, ".ct") != 0) continue;
                 f = fopen(e->d_name, "r");
                 if (f == NULL) continue;
-                while (pkgo_text_fgets(arena, &iline, &ilinecap, f) == 1) {
+                while (ct_PkgTextBufNs::pkgo_text_fgets(arena, &iline, &ilinecap, f) == 1) {
                     char *p = iline, *q = imp;
                     while (*p == ' ' || *p == '\t') p++;
                     if (strncmp(p, "import", 6) != 0) continue;
@@ -1439,7 +1439,7 @@ impl PkgInstallFetchOps for PkgInstall {
                     /* S1a-0 C2k: `rel` is an exact-size copy of the import,
                        and every candidate is a `pkg_pathf` string, so the
                        store prefix may be longer than 512 bytes. */
-                    rel = pkgo_text_dup(arena, imp);
+                    rel = ct_PkgTextBufNs::pkgo_text_dup(arena, imp);
                     if (!rel) { rc = 1; continue; }
                     {
                         char *r = rel;
@@ -1454,17 +1454,17 @@ impl PkgInstallFetchOps for PkgInstall {
                         *r = 0;
                     }
                     seen = 0;
-                    cand = pkg_pathf(arena, "%s.h.ct", rel);
+                    cand = ct_PkgTextNs::pkg_pathf(arena, "%s.h.ct", rel);
                     if (cand && stat(cand, &st) == 0 && S_ISREG(st.st_mode)) seen = 1;
                     if (!seen) {
-                        cand = pkg_pathf(arena, "%s.ct", rel);
+                        cand = ct_PkgTextNs::pkg_pathf(arena, "%s.ct", rel);
                         if (cand && stat(cand, &st) == 0 && S_ISREG(st.st_mode)) seen = 1;
                     }
                     for (j = 0; !seen && j < nlock; j++) {
-                        cand = pkg_pathf(arena, "%s/%s.h.ct", lrows[j].ipath, rel);
+                        cand = ct_PkgTextNs::pkg_pathf(arena, "%s/%s.h.ct", lrows[j].ipath, rel);
                         if (cand && stat(cand, &st) == 0 && S_ISREG(st.st_mode)) seen = 1;
                         if (!seen) {
-                            cand = pkg_pathf(arena, "%s/%s.ct", lrows[j].ipath, rel);
+                            cand = ct_PkgTextNs::pkg_pathf(arena, "%s/%s.ct", lrows[j].ipath, rel);
                             if (cand && stat(cand, &st) == 0 && S_ISREG(st.st_mode)) seen = 1;
                         }
                     }
@@ -1559,7 +1559,7 @@ impl PkgInstallMainOps for PkgInstall {
                     return 1;
                 }
                 i++;
-                self->plan.index = pkgo_text_dup(arena, argv[i]);
+                self->plan.index = ct_PkgTextBufNs::pkgo_text_dup(arena, argv[i]);
                 if (!self->plan.index) return 1;
                 self->plan.have_index = 1;
                 continue;
@@ -1602,12 +1602,12 @@ impl PkgInstallMainOps for PkgInstall {
         char *cdir, *cpath;
         char *cline;
         int clinecap;
-        char *cname = pkgo_row(arena);
-        char *cpub = pkgo_row(arena);
-        char *cver = pkgo_row(arena);
-        char *cns = pkgo_row(arena);
-        char *ckey = pkgo_row(arena);
-        char *cval = pkgo_row(arena);
+        char *cname = ct_PkgTextBufNs::pkgo_row(arena);
+        char *cpub = ct_PkgTextBufNs::pkgo_row(arena);
+        char *cver = ct_PkgTextBufNs::pkgo_row(arena);
+        char *cns = ct_PkgTextBufNs::pkgo_row(arena);
+        char *ckey = ct_PkgTextBufNs::pkgo_row(arena);
+        char *cval = ct_PkgTextBufNs::pkgo_row(arena);
         char *cp, *ck, *cv, *cq;
         /* S1a-0 C2k: the walk queue holds one exact-size owned path per entry;
            it still grows from 32 slots, there is no 512-byte field any more. */
@@ -1650,7 +1650,7 @@ impl PkgInstallMainOps for PkgInstall {
                 fprintf(stderr, "usage: %s pkg check <dir>\n", arena->prog);
                 return 1;
             }
-            cpath = pkg_pathf(arena, "%s/ct.pkg", argv[1]);
+            cpath = ct_PkgTextNs::pkg_pathf(arena, "%s/ct.pkg", argv[1]);
             if (!cpath) return 1;
             cf = fopen(cpath, "r");
             if (cf == NULL) {
@@ -1658,7 +1658,7 @@ impl PkgInstallMainOps for PkgInstall {
                 return 1;
             }
             cname[0] = 0; cpub[0] = 0; cver[0] = 0; cns[0] = 0;
-            while (pkgo_text_fgets(arena, &cline, &clinecap, cf) == 1) {
+            while (ct_PkgTextBufNs::pkgo_text_fgets(arena, &cline, &clinecap, cf) == 1) {
                 cp = cline;
                 while (*cp == ' ' || *cp == '\t') cp++;
                 if (*cp == '#' || *cp == '\n' || *cp == '\r' || *cp == 0) continue;
@@ -1700,7 +1700,7 @@ impl PkgInstallMainOps for PkgInstall {
                 fprintf(stderr, "ctc: ns-root '%s' must be a relative path without '..'\n", cns);
                 return 1;
             }
-            cdir = pkg_pathf(arena, "%s/%s", argv[1], cns);
+            cdir = ct_PkgTextNs::pkg_pathf(arena, "%s/%s", argv[1], cns);
             if (!cdir) return 1;
             if (stat(cdir, &cst) != 0 || !S_ISDIR(cst.st_mode)) {
                 fprintf(stderr, "ctc: ns-root '%s' of '%s/%s' is not a directory\n", cdir, cpub, cname);
@@ -1712,7 +1712,7 @@ impl PkgInstallMainOps for PkgInstall {
                 fprintf(stderr, "ctc: out of memory\n");
                 return 1;
             }
-            cqueue[cqt] = pkgo_text_dup(arena, argv[1]);
+            cqueue[cqt] = ct_PkgTextBufNs::pkgo_text_dup(arena, argv[1]);
             if (!cqueue[cqt]) return 1;
             cqt++;
             while (cqh < cqt && !cfound) {
@@ -1725,7 +1725,7 @@ impl PkgInstallMainOps for PkgInstall {
                             || strcmp(ce->d_name, "issues") == 0
                             || strcmp(ce->d_name, "battle") == 0
                             || strcmp(ce->d_name, "test") == 0) continue;
-                        cpath = pkg_pathf(arena, "%s/%s", cqueue[cqh], ce->d_name);
+                        cpath = ct_PkgTextNs::pkg_pathf(arena, "%s/%s", cqueue[cqh], ce->d_name);
                         if (!cpath) continue;
                         if (stat(cpath, &cst) != 0) continue;
                         if (S_ISDIR(cst.st_mode)) {
@@ -1733,7 +1733,7 @@ impl PkgInstallMainOps for PkgInstall {
                                 fprintf(stderr, "ctc: out of memory\n");
                                 return 1;
                             }
-                            cqueue[cqt] = pkgo_text_dup(arena, cpath);
+                            cqueue[cqt] = ct_PkgTextBufNs::pkgo_text_dup(arena, cpath);
                             if (!cqueue[cqt]) return 1;
                             cqt++;
                             continue;
@@ -1744,7 +1744,7 @@ impl PkgInstallMainOps for PkgInstall {
                             continue;
                         cf = fopen(cpath, "r");
                         if (cf == NULL) continue;
-                        while (pkgo_text_fgets(arena, &cline, &clinecap, cf) == 1) {
+                        while (ct_PkgTextBufNs::pkgo_text_fgets(arena, &cline, &clinecap, cf) == 1) {
                             for (cp = cline; (cp = strstr(cp, "-I")) != NULL; cp += 2) {
                                 if (cp != cline && cp[-1] != ' ' && cp[-1] != '\t'
                                     && cp[-1] != '"' && cp[-1] != '\'') continue;
@@ -1812,7 +1812,7 @@ int migrate(const char *prog)
     const char *publisher;
     char *nsroot, *src, *store;
     char dig[80], cdig[80];
-    char *name = pkgo_row(arena);
+    char *name = ct_PkgTextBufNs::pkgo_row(arena);
     char ver[32], typ[16], commit[64];
     struct stat st;
 
@@ -1852,7 +1852,7 @@ int migrate(const char *prog)
     }
     nrow = 0;
     rc = 0;
-    while ((fr = pkgo_text_fgets(arena, &line, &linecap, f)) == 1) {
+    while ((fr = ct_PkgTextBufNs::pkgo_text_fgets(arena, &line, &linecap, f)) == 1) {
         char *tok[12];
         char *p;
         int ntok, w;
@@ -1878,7 +1878,7 @@ int migrate(const char *prog)
         commit[0] = 0;
         if (strcmp(typ, "git") == 0) snprintf(commit, sizeof commit, "%s", tok[3]);
         snprintf(dig, sizeof dig, "%s", tok[ntok - 1]);
-        src = pkg_pathf(arena, "./vendor/%s", name);
+        src = ct_PkgTextNs::pkg_pathf(arena, "./vendor/%s", name);
         if (!src) {
             rc = 1;
             continue;

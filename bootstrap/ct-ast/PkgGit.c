@@ -513,6 +513,8 @@ struct build_ct_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_ct_PeEntry;
 struct cli_SourceScan;
+struct pkg_ct_PkgTextBufNs;
+struct pkg_ct_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_ct_LockBuffer;
@@ -554,7 +556,7 @@ int ct_pkg_ct_PkgGitNs_pkgo_scrub(struct pkg_Pkg * self_, const char * in, char 
     const char * q;
     const char * at;
     size_t o;
-    if (ct_pkg_pkgo_text_grow(self_, out, cap, ((int)(strlen(in)) + 1)) != 0)     {
+    if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, out, cap, ((int)(strlen(in)) + 1)) != 0)     {
         return (-1);
     }
     o = 0;
@@ -620,14 +622,14 @@ int ct_pkg_ct_PkgGitNs_pkgo_git_diag(struct pkg_Pkg * self_, const char * errfil
         ring[i] = 0;
         ringcap[i] = 0;
     }
-    if (ct_pkg_pkgo_text_begin(self_, (&all), (&allcap)) != 0)     {
+    if (ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(self_, (&all), (&allcap)) != 0)     {
         fprintf(stderr, "  git said: (out of memory while collecting git output)\n");
         remove(errfile);
         return (-1);
     }
     f = fopen(errfile, "r");
     if (f != 0)     {
-        while ((fr = ct_pkg_pkgo_text_fgets(self_, (&line), (&linecap), f)) == 1)         {
+        while ((fr = ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets(self_, (&line), (&linecap), f)) == 1)         {
             ll = strlen(line);
             while (((ll > 0) && ((line[(ll - 1)] == '\n') || (line[(ll - 1)] == '\r'))))             {
                 ll--;
@@ -637,13 +639,13 @@ int ct_pkg_ct_PkgGitNs_pkgo_git_diag(struct pkg_Pkg * self_, const char * errfil
                 continue;
             }
             slot = (n % MAX_PKG_GITERR);
-            if (((ct_pkg_pkgo_text_begin(self_, (&ring[slot]), (&ringcap[slot])) != 0) || (ct_pkg_pkgo_text_cat(self_, (&ring[slot]), (&ringcap[slot]), line) != 0)))             {
+            if (((ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(self_, (&ring[slot]), (&ringcap[slot])) != 0) || (ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(self_, (&ring[slot]), (&ringcap[slot]), line) != 0)))             {
                 if ((!over))                 {
                     fprintf(stderr, "  git said: (failure output over 65536 bytes; ""only the first lines are summarized)\n");
                     over = 1;
                 }
             }
-            if ((((ct_pkg_ct_PkgGitNs_pkgo_scrub(self_, line, (&scrubbed), (&scrubbedcap)) != 0) || (ct_pkg_pkgo_text_cat(self_, (&all), (&allcap), scrubbed) != 0)) || (ct_pkg_pkgo_text_cat(self_, (&all), (&allcap), "\n") != 0)))             {
+            if ((((ct_pkg_ct_PkgGitNs_pkgo_scrub(self_, line, (&scrubbed), (&scrubbedcap)) != 0) || (ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(self_, (&all), (&allcap), scrubbed) != 0)) || (ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(self_, (&all), (&allcap), "\n") != 0)))             {
                 if ((!over))                 {
                     fprintf(stderr, "  git said: (failure output over 65536 bytes; ""only the first lines are summarized)\n");
                     over = 1;
@@ -710,11 +712,11 @@ int ct_pkg_ct_PkgGitNs_pkgo_git_avail(struct pkg_Pkg * self_) {
 
 /* selfhost/ct-ast/pkg/PkgGit.h.ct:239 */
 int ct_pkg_ct_PkgGitNs_pkgo_sh_quote(struct pkg_Pkg * self_, const char * s, char * * out, int * cap) {
-    if ((((*out) == 0) && (ct_pkg_pkgo_text_grow(self_, out, cap, 1) != 0)))     {
+    if ((((*out) == 0) && (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, out, cap, 1) != 0)))     {
         return (-1);
     }
     (*out)[0] = 0;
-    return ct_pkg_pkgo_text_quote(self_, out, cap, s);
+    return ct_pkg_ct_PkgTextBufNs_pkgo_text_quote(self_, out, cap, s);
 }
 
 /* selfhost/ct-ast/pkg/PkgGit.h.ct:248 */
@@ -723,7 +725,7 @@ int ct_pkg_ct_PkgGitNs_pkgo_sh_quote_flags(struct pkg_Pkg * self_, const char * 
     const char * start;
     char tok[1024];
     int n;
-    if ((((*out) == 0) && (ct_pkg_pkgo_text_grow(self_, out, cap, 1) != 0)))     {
+    if ((((*out) == 0) && (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, out, cap, 1) != 0)))     {
         return (-1);
     }
     (*out)[0] = 0;
@@ -751,10 +753,10 @@ int ct_pkg_ct_PkgGitNs_pkgo_sh_quote_flags(struct pkg_Pkg * self_, const char * 
         if (strpbrk(tok, ";|&$`<>\\\"'") != 0)         {
             return (-2);
         }
-        if (((*out)[0] && (ct_pkg_pkgo_text_cat(self_, out, cap, " ") != 0)))         {
+        if (((*out)[0] && (ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(self_, out, cap, " ") != 0)))         {
             return (-1);
         }
-        if (ct_pkg_pkgo_text_quote(self_, out, cap, tok) != 0)         {
+        if (ct_pkg_ct_PkgTextBufNs_pkgo_text_quote(self_, out, cap, tok) != 0)         {
             return (-1);
         }
     }
@@ -824,18 +826,18 @@ int ct_pkg_ct_PkgGitNs_pkgo_git_run(struct pkg_Pkg * self_, const char * errfile
         }
     }
     if (((outfile != 0) && (qe != 0)))     {
-        rc = ct_pkg_pkg_text_printf(self_, (&full), (&fullcap), "umask 077; GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true %s""git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 ""%s > %s 2> %s", pre, rest, qo, qe);
+        rc = ct_pkg_ct_PkgTextNs_pkg_text_printf(self_, (&full), (&fullcap), "umask 077; GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true %s""git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 ""%s > %s 2> %s", pre, rest, qo, qe);
     }
     else     {
         if (outfile != 0)         {
-            rc = ct_pkg_pkg_text_printf(self_, (&full), (&fullcap), "GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true %s""git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 ""%s > %s 2>/dev/null", pre, rest, qo);
+            rc = ct_pkg_ct_PkgTextNs_pkg_text_printf(self_, (&full), (&fullcap), "GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true %s""git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 ""%s > %s 2>/dev/null", pre, rest, qo);
         }
         else         {
             if (qe != 0)             {
-                rc = ct_pkg_pkg_text_printf(self_, (&full), (&fullcap), "umask 077; GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true %s""git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 ""%s 2> %s", pre, rest, qe);
+                rc = ct_pkg_ct_PkgTextNs_pkg_text_printf(self_, (&full), (&fullcap), "umask 077; GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true %s""git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 ""%s 2> %s", pre, rest, qe);
             }
             else             {
-                rc = ct_pkg_pkg_text_printf(self_, (&full), (&fullcap), "GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true %s""git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 ""%s 2>/dev/null", pre, rest);
+                rc = ct_pkg_ct_PkgTextNs_pkg_text_printf(self_, (&full), (&fullcap), "GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true %s""git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 ""%s 2>/dev/null", pre, rest);
             }
         }
     }
@@ -856,14 +858,14 @@ int ct_pkg_ct_PkgGitNs_pkgo_read_line_of(struct pkg_Pkg * self_, const char * pa
     if ((!f))     {
         return (-1);
     }
-    if (ct_pkg_pkgo_text_grow(self_, buf, cap, 1) != 0)     {
+    if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, 1) != 0)     {
         fclose(f);
         return (-1);
     }
     c = fgetc(f);
     while ((((c != EOF) && (c != '\n')) && (c != '\r')))     {
         if ((n + 2) > (size_t)((*cap)))         {
-            if (ct_pkg_pkgo_text_grow(self_, buf, cap, (int)((n + 2))) != 0)             {
+            if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, (int)((n + 2))) != 0)             {
                 fclose(f);
                 return (-1);
             }
@@ -910,10 +912,10 @@ int ct_pkg_ct_PkgGitNs_pkgo_git_pick_tag(struct pkg_Pkg * self_, const char * er
     if (((!home) || (!home[0])))     {
         return (-1);
     }
-    if (ct_pkg_pkg_text_printf(self_, (&root), (&rootcap), "%s/.cache/ct-pkg", home) != 0)     {
+    if (ct_pkg_ct_PkgTextNs_pkg_text_printf(self_, (&root), (&rootcap), "%s/.cache/ct-pkg", home) != 0)     {
         return (-1);
     }
-    if (ct_pkg_pkg_text_printf(self_, (&out), (&outcap), "%s/.ct-pkg.tags", root) != 0)     {
+    if (ct_pkg_ct_PkgTextNs_pkg_text_printf(self_, (&out), (&outcap), "%s/.ct-pkg.tags", root) != 0)     {
         return (-1);
     }
     tag[0] = 0;
@@ -921,7 +923,7 @@ int ct_pkg_ct_PkgGitNs_pkgo_git_pick_tag(struct pkg_Pkg * self_, const char * er
     if (ct_pkg_ct_PkgGitNs_pkgo_sh_quote(self_, cache, (&q1), (&q1cap)) != 0)     {
         return (-1);
     }
-    if (ct_pkg_pkg_text_printf(self_, (&cmd), (&cmdcap), "git -C %s tag -l", q1) != 0)     {
+    if (ct_pkg_ct_PkgTextNs_pkg_text_printf(self_, (&cmd), (&cmdcap), "git -C %s tag -l", q1) != 0)     {
         return (-1);
     }
     if (ct_pkg_ct_PkgGitNs_pkgo_git_run(self_, errfile, cmd, out) != 0)     {
@@ -940,7 +942,7 @@ int ct_pkg_ct_PkgGitNs_pkgo_git_pick_tag(struct pkg_Pkg * self_, const char * er
         size_t vl;
         size_t tl;
         size_t ll;
-        fr = ct_pkg_pkgo_text_fgets(self_, (&line), (&linecap), f);
+        fr = ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets(self_, (&line), (&linecap), f);
         if (fr < 0)         {
             fclose(f);
             return (-1);
@@ -970,7 +972,7 @@ int ct_pkg_ct_PkgGitNs_pkgo_git_pick_tag(struct pkg_Pkg * self_, const char * er
         if (vl == 0)         {
             continue;
         }
-        tmp = ct_pkg_pkgo_text_dupn(self_, vp, vl);
+        tmp = ct_pkg_ct_PkgTextBufNs_pkgo_text_dupn(self_, vp, vl);
         if ((!tmp))         {
             continue;
         }
