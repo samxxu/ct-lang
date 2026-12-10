@@ -79,34 +79,43 @@ ENTRY_POINTS = [
     "set_user_trim",
     "set_lir_body_hook",
 ]
-BOUNDARY_POINTS = [
-    "emit_boundary_bind",
-    "emit_boundary_plan_reset",
-    "emit_boundary_plan_program",
-    "emit_boundary_plan_abi",
-    "emit_boundary_plan_map",
-    "emit_boundary_plan_model",
-    "emit_boundary_unit_needs_layer",
-    "emit_boundary_unit_dead_builtin",
-    "emit_boundary_inst_layout_owner",
-    "emit_boundary_program",
-    "emit_boundary_header",
-    "emit_boundary_map",
-    "emit_boundary_model",
-    "emit_boundary_unit",
-    "emit_boundary_unit_header",
-    "emit_boundary_last_error",
-    "emit_boundary_error_line",
-    "emit_boundary_error_col",
-    "emit_boundary_set_path",
-    "emit_boundary_bind_units",
-    "emit_boundary_bind_io_mask",
-    "emit_boundary_clear_builtins",
-    "emit_boundary_add_builtin",
-    "emit_boundary_no_write",
-    "emit_boundary_ntmp",
-    "emit_boundary_set_user_trim",
-    "emit_boundary_set_lir_body_hook",
+# REF-3c O7.5 B4: the 28 boundary forwarders (27 old fixture names plus
+# `emit_boundary_abi_source`) split into three static-only companions.  The
+# fixture pins the companion method names and the Module call surface; the old
+# `emit_boundary_*` free names must be gone.
+BOUNDARY_CFG_POINTS = [
+    "bind",
+    "bind_units",
+    "bind_io_mask",
+    "set_path",
+    "clear_builtins",
+    "add_builtin",
+    "no_write",
+    "ntmp",
+    "set_user_trim",
+    "set_lir_body_hook",
+]
+BOUNDARY_PLAN_POINTS = [
+    "plan_reset",
+    "plan_program",
+    "plan_abi",
+    "plan_map",
+    "plan_model",
+    "unit_needs_layer",
+    "unit_dead_builtin",
+    "inst_layout_owner",
+    "abi_source",
+]
+BOUNDARY_RUN_POINTS = [
+    "program",
+    "header",
+    "map",
+    "model",
+    "unit",
+    "unit_header",
+    "last_error",
+    "error_line",
+    "error_col",
 ]
 LOWER_ENTRY_POINTS = [
     "ct_lower_entry_on",
@@ -244,9 +253,18 @@ def main(argv):
         boundary = read(BOUNDARY)
         if not re.search(r"\bpub\s+struct\s+EmitBoundary\b", boundary):
             fails.append("EmitBoundary has no public struct EmitBoundary")
-        for fn in BOUNDARY_POINTS:
-            if not re.search(r"\b%s\s*\(" % fn, boundary):
-                fails.append("EmitBoundary has no %s()" % fn)
+        if re.search(r"\bemit_boundary_\w+\s*\(", boundary):
+            fails.append("EmitBoundary still defines an emit_boundary_* free "
+                         "function")
+        for host, points in (("ct_EmitBoundaryCfg", BOUNDARY_CFG_POINTS),
+                             ("ct_EmitBoundaryPlan", BOUNDARY_PLAN_POINTS),
+                             ("ct_EmitBoundaryRun", BOUNDARY_RUN_POINTS)):
+            if not re.search(r"\bimpl\s+%s\b" % host, boundary):
+                fails.append("EmitBoundary has no %s companion" % host)
+            for fn in points:
+                if not re.search(r"\b%s::%s\s*\(" % (host, fn), boundary) \
+                        and not re.search(r"\b%s\s*\(" % fn, boundary):
+                    fails.append("%s has no %s()" % (host, fn))
         if "import emit::EntryWriter" not in boundary:
             fails.append("EmitBoundary does not import emit::EntryWriter")
         if re.search(r"\bimport\s+build::Module\b|\bstruct\s+Module\b", boundary):
@@ -307,11 +325,11 @@ def main(argv):
         for name in MOVED_BODIES:
             if re.search(r"\b%s\s*\([^;]*\)\s*\n\s*\{" % name, module):
                 fails.append("Module still implements %s()" % name)
-        if "emit_boundary_" not in module:
+        if "ct_EmitBoundary" not in module:
             fails.append("Module does not call the emit boundary (dead entry?)")
-        if not re.search(r"emit_boundary_bind\s*\(", module):
+        if not re.search(r"ct_EmitBoundaryCfg::bind\s*\(", module):
             fails.append("Module does not bind the emit entry")
-        if not re.search(r"emit_boundary_plan_program\s*\(", module):
+        if not re.search(r"ct_EmitBoundaryPlan::plan_program\s*\(", module):
             fails.append("Module does not call the plan entry")
 
     if fails:
