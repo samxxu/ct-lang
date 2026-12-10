@@ -26,8 +26,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "tools", "gates"))
 import p85_inventory as inv  # noqa: E402
+from free_fn_check import labels_for  # noqa: E402
 
-LANDED = ['TModule', 'LModule', 'TGraph', 'Verifier']
+LANDED = ['TModule', 'LModule', 'TGraph', 'Verifier', 'TBuilder']
 
 # unit -> {function: (owner, static?)}
 UNITS = {
@@ -255,8 +256,17 @@ def main():
                 errors.append("%s: companion %s is not declared in types.tsv"
                               % (UNITS_PATH[unit], owner))
     if sorted(LANDED) == sorted(ALL):
-        legacy = sum(1 for u in scanned.values() for f in u["functions"]
-                     if f["kind"] == "free")
+        free = 0
+        tagged = 0
+        for rel, u in scanned.items():
+            lines = open(os.path.join(ROOT, rel), encoding="utf-8").read().splitlines()
+            for f in u["functions"]:
+                if f["kind"] != "free":
+                    continue
+                free += 1
+                if labels_for(lines, max(0, f["hdr_line"] - 1)):
+                    tagged += 1
+        legacy = free - tagged
         # The batch exit is 874 -> 758; later batches (O7.5+) may only shrink
         # the tree further, so assert "at most 758" here (free_fn_check's
         # ratchet owns exact growth).
