@@ -36,7 +36,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "gates"))
 import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
-LANDED = ["Pos", "Span", "LineIndex", "SourceFile"]
+LANDED = ["Pos", "Span", "LineIndex", "SourceFile", "Intern"]
 
 UNIT_PATH = {
     "Pos": "source/Pos.h.ct",
@@ -269,7 +269,7 @@ def main():
         if "ct-free:" in src and unit not in ALLOWED_FREE:
             errors.append("%s: a ct-free tag is still present" % rel)
         want = UNITS[unit]
-        owners = {o for (_m, o, _s) in want.values() if o is not None}
+        owners = {v[1] for v in want.values() if v is not None and v[1] is not None}
         pre = PREEXISTING.get(unit, set())
         if (rel + "\t") in baseline:
             errors.append("%s: ct-free-baseline still pins the unit" % rel)
@@ -308,8 +308,9 @@ def main():
         for f in fns:
             if f["kind"] == "method" and (f.get("owner") or "").startswith("ct_"):
                 counts[f["owner"]] = counts.get(f["owner"], 0) + 1
-        for owner in sorted({o for (_m, o, _s) in want.values()
-                             if o is not None and o.startswith("ct_")}):
+        for owner in sorted({v[1] for v in want.values()
+                             if v is not None and v[1] is not None
+                             and v[1].startswith("ct_")}):
             n = counts.get(owner, 0)
             if n > 12:
                 errors.append("%s: companion %s has %d methods (>12)"
