@@ -34,7 +34,7 @@ import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
 # Units already converted, one per red/green pair.
-LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType"]
+LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse"]
 
 UNIT_PATH = {
     "StmtControl": "grammar/StmtControl.h.ct",
@@ -69,6 +69,11 @@ UNIT_PATH = {
 # unit -> {old free function: (new method, owner, static) | None}
 # None means the helper is inlined away and must not survive as a function.
 UNITS = {
+    "ExprTypeParse": {
+        "inst_spell": ("inst_spell", "ct_ExprTypeParseNs", True),
+        "type_only_qualifiers": ("type_only_qualifiers", "ct_ExprTypeParseNs", True),
+        "expr_type_parse_host": ("host", "ct_ExprTypeParseNs", True),
+    },
     "ExprStaticType": {
         "fnptr_sig_parts": ("fnptr_sig_parts", "ct_ExprStaticTypeNs", True),
         "fnptr_param_count": ("fnptr_param_count", "ct_ExprStaticTypeNs", True),
