@@ -221,6 +221,7 @@ struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ct_ChkPos;
 struct grammar_ct_ChkHost;
+struct grammar_ct_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -716,7 +717,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
         }
         return ct_diag_ct_DiagBanner_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
     }
-    actual = ((idx_node >= 0) ? ct_grammar_chk_type_text(idx_node, (&zero)) : 0);
+    actual = ((idx_node >= 0) ? ct_grammar_ct_TypeChkNs_chk_type_text(idx_node, (&zero)) : 0);
     if (((!actual) || (!actual[0])))     {
         msg = ct_source_ct_scratch_fmt("type '%s' has no subscript: cannot infer the subscript type; bind it to a local first", label);
         return ct_diag_ct_DiagBanner_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
@@ -975,7 +976,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
             if ((!label))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
             }
-            actual = ct_grammar_chk_type_text(idx, (&zero));
+            actual = ct_grammar_ct_TypeChkNs_chk_type_text(idx, (&zero));
             if (((!actual) || (!actual[0])))             {
                 actual = "char *";
             }
@@ -1273,7 +1274,7 @@ int ct_grammar_Expr_ci_probe(struct grammar_Expr *self, const char * bty, const 
         (*out_node) = onode[cand[0]];
         return CI_OK;
     }
-    actual = ct_grammar_chk_type_text(idx_node, (&zero));
+    actual = ct_grammar_ct_TypeChkNs_chk_type_text(idx_node, (&zero));
     if (((!actual) || (!actual[0])))     {
         return CI_INFER;
     }
@@ -1368,7 +1369,7 @@ const char * ct_grammar_Expr_ci_candidates_text(struct grammar_Expr *self, const
     int cap = 0;
     const char * out;
     if ((only_matching && (idx_node >= 0)))     {
-        actual = ct_grammar_chk_type_text(idx_node, (&zero));
+        actual = ct_grammar_ct_TypeChkNs_chk_type_text(idx_node, (&zero));
         if ((actual && actual[0]))         {
             ak = ct_symbols_ct_TypeInstNs_type_key_low(actual);
         }
@@ -1474,7 +1475,7 @@ int ct_grammar_Expr_ci_emit_failure(struct grammar_Expr *self, int code, const c
                             msg = ct_source_ct_scratch_fmt("type '%s' has an ambiguous subscript: candidates are %s", label, cands);
                         }
                         else                         {
-                            actual = ((idx_node >= 0) ? ct_grammar_chk_type_text(idx_node, (&zero)) : 0);
+                            actual = ((idx_node >= 0) ? ct_grammar_ct_TypeChkNs_chk_type_text(idx_node, (&zero)) : 0);
                             if (((!actual) || (!actual[0])))                             {
                                 actual = "?";
                             }

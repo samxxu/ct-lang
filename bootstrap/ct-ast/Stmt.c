@@ -225,6 +225,7 @@ struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ct_ChkPos;
 struct grammar_ct_ChkHost;
+struct grammar_ct_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -780,10 +781,10 @@ static int ct_grammar_ct_StmtAgg_grammar_StmtAggOps_parse_struct_agg_init(void *
                 return (-1);
             }
         }
-        actual = ct_grammar_chk_type_text(e, (&is_zero));
+        actual = ct_grammar_ct_TypeChkNs_chk_type_text(e, (&is_zero));
         if (actual)         {
-            ct_grammar_chk_pos_set((&h_e->wire.ex->slices.static_type->pos), ct_source_ct_PosNs_new(eline, ecol), 0);
-            if (ct_grammar_chk_assignable(ft, actual, is_zero, 1) != 0)             {
+            ct_grammar_ct_TypeChkNs_chk_pos_set((&h_e->wire.ex->slices.static_type->pos), ct_source_ct_PosNs_new(eline, ecol), 0);
+            if (ct_grammar_ct_TypeChkNs_chk_assignable(ft, actual, is_zero, 1) != 0)             {
                 return (-1);
             }
         }
@@ -1987,7 +1988,7 @@ static int ct_grammar_ct_StmtAssign_grammar_StmtAssignOps_pdn_brace_init(void *s
                     if (ct_grammar_ParseSupport_ps_raw_method_call(h_e->wire.sup, raw))                     {
                         return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(bl, bc), "an aggregate initializer with a method call is not supported yet; assign each field after the declaration", ct_grammar_ct_PsUtilNs_path());
                     }
-                    if (ct_grammar_chk_brace_init(typebuf, raw, ct_source_ct_PosNs_new(bl, bc)) != 0)                     {
+                    if (ct_grammar_ct_TypeChkNs_chk_brace_init(typebuf, raw, ct_source_ct_PosNs_new(bl, bc)) != 0)                     {
                         return (-1);
                     }
                     (*ct_ast_Arena_node(h_e->wire.arena, e)).attr = bc;
@@ -2401,10 +2402,10 @@ static int ct_grammar_ct_StmtAssign_grammar_StmtAssignBodyOps_pes_plain_assign(v
     }
     if ((((h_e->wire.ex->modes.types_mode && (*h_e->wire.ex->modes.types_mode)) || ct_diag_ct_DiagCfg_class_assign()) && tt[0]))     {
         int is_zero = 0;
-        const char * out = ct_grammar_chk_type_text(rhs, (&is_zero));
+        const char * out = ct_grammar_ct_TypeChkNs_chk_type_text(rhs, (&is_zero));
         if (out)         {
-            ct_grammar_chk_pos_set((&h_e->wire.ex->slices.static_type->pos), ct_source_ct_PosNs_new(rline, rcol), 0);
-            if (ct_grammar_chk_assignable(tt, out, is_zero, 2) != 0)             {
+            ct_grammar_ct_TypeChkNs_chk_pos_set((&h_e->wire.ex->slices.static_type->pos), ct_source_ct_PosNs_new(rline, rcol), 0);
+            if (ct_grammar_ct_TypeChkNs_chk_assignable(tt, out, is_zero, 2) != 0)             {
                 return (-1);
             }
         }
@@ -2772,16 +2773,16 @@ static int ct_grammar_ct_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_return(void 
         }
         else         {
             int is_zero = 0;
-            const char * out = ct_grammar_chk_type_text(e, (&is_zero));
+            const char * out = ct_grammar_ct_TypeChkNs_chk_type_text(e, (&is_zero));
             if (out)             {
-                ct_grammar_chk_pos_set((&h_e->wire.ex->slices.static_type->pos), ct_source_ct_PosNs_new(eline, ecol), 0);
+                ct_grammar_ct_TypeChkNs_chk_pos_set((&h_e->wire.ex->slices.static_type->pos), ct_source_ct_PosNs_new(eline, ecol), 0);
                 if (is_err)                 {
-                    if (ct_grammar_chk_assignable(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, out, is_zero, 7) != 0)                     {
+                    if (ct_grammar_ct_TypeChkNs_chk_assignable(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, out, is_zero, 7) != 0)                     {
                         return (-1);
                     }
                 }
                 else                 {
-                    if (ct_grammar_chk_assignable(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, out, is_zero, 3) != 0)                     {
+                    if (ct_grammar_ct_TypeChkNs_chk_assignable(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, out, is_zero, 3) != 0)                     {
                         return (-1);
                     }
                 }
@@ -3530,7 +3531,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_parse_block(void *self) {
                     int yz = 0;
                     const char * ytp;
                     if (ct_grammar_ParseSupport_ps_expr_type_text(_self->wire.sup, ye, (&ytp)) != 0)                     {
-                        ytp = ct_grammar_chk_type_text(ye, (&yz));
+                        ytp = ct_grammar_ct_TypeChkNs_chk_type_text(ye, (&yz));
                         if ((!ytp))                         {
                             ct_grammar_ParseSupport_ps_pop_scope(_self->wire.sup);
                             _self->slices.match->in_match_arm = save_in_match_arm;
@@ -4264,7 +4265,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_parse_type_class_decl(void *s
     if (e < 0)     {
         return (-1);
     }
-    ity = ct_grammar_chk_type_text(e, (&is_zero));
+    ity = ct_grammar_ct_TypeChkNs_chk_type_text(e, (&is_zero));
     host = _self->__grammar_stmtdeclnodeops_vptr->stmt_type_class_host(_self, tc, ity, (&nhosts));
     if (((!host) || (!host[0])))     {
         if (nhosts == 0)         {
@@ -4273,7 +4274,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_parse_type_class_decl(void *s
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, ct_source_ct_internf("cannot infer the host type of type class '%s' from this initializer", tc));
     }
     if (((ity && ity[0]) && ((_self->wire.ex->modes.types_mode && (*_self->wire.ex->modes.types_mode)) || ct_diag_ct_DiagCfg_class_assign())))     {
-        if (ct_grammar_chk_assignable(host, ity, is_zero, 1) != 0)         {
+        if (ct_grammar_ct_TypeChkNs_chk_assignable(host, ity, is_zero, 1) != 0)         {
             return (-1);
         }
     }
@@ -4544,12 +4545,12 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_parse_decl_node(void *self) {
                         }
                         if (((_self->wire.ex->modes.types_mode && (*_self->wire.ex->modes.types_mode)) || ct_diag_ct_DiagCfg_class_assign()))                         {
                             int is_zero = 0;
-                            const char * out = ct_grammar_chk_type_text(e, (&is_zero));
+                            const char * out = ct_grammar_ct_TypeChkNs_chk_type_text(e, (&is_zero));
                             if (out)                             {
                                 int array_lit_ok;
-                                ct_grammar_chk_pos_set((&_self->wire.ex->slices.static_type->pos), ct_source_ct_PosNs_new(eline, ecol), 0);
+                                ct_grammar_ct_TypeChkNs_chk_pos_set((&_self->wire.ex->slices.static_type->pos), ct_source_ct_PosNs_new(eline, ecol), 0);
                                 array_lit_ok = ((((*ct_ast_Arena_node(_self->wire.arena, n)).text3[0] != 0) && (strcmp(typebuf, "char") == 0)) && ((strcmp(out, "char *") == 0) || (strcmp(out, "const char *") == 0)));
-                                if (((!array_lit_ok) && (ct_grammar_chk_assignable(typebuf, out, is_zero, 1) != 0)))                                 {
+                                if (((!array_lit_ok) && (ct_grammar_ct_TypeChkNs_chk_assignable(typebuf, out, is_zero, 1) != 0)))                                 {
                                     return (-1);
                                 }
                             }
@@ -4629,7 +4630,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_string_raw_write_check(void *
         if (b < 0)         {
             return 0;
         }
-        ty = ct_grammar_chk_type_text(b, (&z));
+        ty = ct_grammar_ct_TypeChkNs_chk_type_text(b, (&z));
         if ((!ty))         {
             return 0;
         }

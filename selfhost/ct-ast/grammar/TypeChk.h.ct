@@ -53,102 +53,109 @@ pub struct ct_ChkHost {
                       struct Pos srcpos);
 }
 
-pub void chk_bind(struct ct_ChkHost *host);
 /* `srcpos` carries the line/column pair (R2-2: a new entry does not take
    two bare ints). */
-pub void chk_pos_set(struct ct_ChkPos *p, struct Pos srcpos, int arg);
-pub void chk_set_arg(struct ct_ChkPos *p, int arg);
-pub int chk_pos_line(struct ct_ChkPos *p);
-pub int chk_pos_col(struct ct_ChkPos *p);
-pub int chk_pos_arg(struct ct_ChkPos *p);
 /* The judged type of one expression. 0 when `out` names a value type,
    non-zero when the tables cannot pin it (D32-4: the caller then stays
    silent). `is_zero` is optional and marks the bare literal `0`, a null
    pointer constant wherever a pointer is expected. */
-pub int chk_type(int n, char *out, int cap, int *is_zero);
 /* S1a-0 C2p-10: the pool-text form of the expression type (NULL when the
    shape is undecidable). */
-pub const char *chk_type_text(int n, int *is_zero);
 /* One compatibility judgement through the shared `arg_class` kernel (D32-2).
    `diag` picks the wording: 1 initializer, 2 assignment, 3 return, 6 a
    container argument (the index comes from the position value object). */
-pub int chk_assignable(const char *formal, const char *actual, int is_zero, int diag);
 /* Phase 32 S7: the arguments of one inherent method call on an instance. */
-pub int chk_mcall_args(const char *ibase, const char *fname, int args);
 /* SH-115: one call through a function pointer, judged against the prototype
    inside its type spelling. */
-pub int chk_callptr_args(const char *ftype, const char *callee, int args,
-                         struct Pos srcpos);
 /* SH-115: a struct's brace initializer, judged item by item. */
-pub int chk_brace_init(const char *type, const char *raw, struct Pos srcpos);
 
 static struct ct_ChkHost *g_chk;
 
-void chk_bind(struct ct_ChkHost *host)
-{
-    g_chk = host;
+/* REF-3c O7.7: the judgement dispatch table and the position value entries
+   are stateless over the file-scope `g_chk` pointer, so they live on an
+   explicit static-only namespace. no-state: the namespace has no fields. */
+pub struct ct_TypeChkNs {
 }
 
-void chk_pos_set(struct ct_ChkPos *p, struct Pos srcpos, int arg)
-{
-    p->line = srcpos.line;
-    p->col = srcpos.col;
-    p->arg = arg;
+impl ct_TypeChkNs {
+    pub static void chk_bind(struct ct_ChkHost *host)
+    {
+        g_chk = host;
+    }
+
+    pub static void chk_pos_set(struct ct_ChkPos *p, struct Pos srcpos, int arg)
+    {
+        p->line = srcpos.line;
+        p->col = srcpos.col;
+        p->arg = arg;
+    }
+
+    pub static void chk_set_arg(struct ct_ChkPos *p, int arg)
+    {
+        p->arg = arg;
+    }
+
+    pub static int chk_pos_line(struct ct_ChkPos *p)
+    {
+        return p->line;
+    }
+
+    pub static int chk_pos_col(struct ct_ChkPos *p)
+    {
+        return p->col;
+    }
+
+    pub static int chk_pos_arg(struct ct_ChkPos *p)
+    {
+        return p->arg;
+    }
+
+    pub static int chk_type(int n, char *out, int cap, int *is_zero)
+    {
+        if (!g_chk) return 0;
+        return g_chk->type(g_chk->ctx, n, out, cap, is_zero);
+    }
+
+    pub static const char *chk_type_text(int n, int *is_zero)
+    {
+        if (!g_chk) return (const char *)0;
+        return g_chk->type_text(g_chk->ctx, n, is_zero);
+    }
+
+    pub static int chk_assignable(const char *formal, const char *actual, int is_zero, int diag)
+    {
+        if (!g_chk) return 0;
+        return g_chk->assignable(g_chk->ctx, formal, actual, is_zero, diag);
+    }
+
+    pub static int chk_mcall_args(const char *ibase, const char *fname, int args)
+    {
+        if (!g_chk) return 0;
+        return g_chk->mcall_args(g_chk->ctx, ibase, fname, args);
+    }
+
+    pub static int chk_callptr_args(const char *ftype, const char *callee, int args,
+                         struct Pos srcpos)
+    {
+        if (!g_chk) return 0;
+        return g_chk->callptr_args(g_chk->ctx, ftype, callee, args, srcpos);
+    }
+
+    pub static int chk_brace_init(const char *type, const char *raw, struct Pos srcpos)
+    {
+        if (!g_chk) return 0;
+        return g_chk->brace_init(g_chk->ctx, type, raw, srcpos);
+    }
 }
 
-void chk_set_arg(struct ct_ChkPos *p, int arg)
-{
-    p->arg = arg;
-}
 
-int chk_pos_line(struct ct_ChkPos *p)
-{
-    return p->line;
-}
 
-int chk_pos_col(struct ct_ChkPos *p)
-{
-    return p->col;
-}
 
-int chk_pos_arg(struct ct_ChkPos *p)
-{
-    return p->arg;
-}
 
-int chk_type(int n, char *out, int cap, int *is_zero)
-{
-    if (!g_chk) return 0;
-    return g_chk->type(g_chk->ctx, n, out, cap, is_zero);
-}
 
-const char *chk_type_text(int n, int *is_zero)
-{
-    if (!g_chk) return (const char *)0;
-    return g_chk->type_text(g_chk->ctx, n, is_zero);
-}
 
-int chk_assignable(const char *formal, const char *actual, int is_zero, int diag)
-{
-    if (!g_chk) return 0;
-    return g_chk->assignable(g_chk->ctx, formal, actual, is_zero, diag);
-}
 
-int chk_mcall_args(const char *ibase, const char *fname, int args)
-{
-    if (!g_chk) return 0;
-    return g_chk->mcall_args(g_chk->ctx, ibase, fname, args);
-}
 
-int chk_callptr_args(const char *ftype, const char *callee, int args,
-                     struct Pos srcpos)
-{
-    if (!g_chk) return 0;
-    return g_chk->callptr_args(g_chk->ctx, ftype, callee, args, srcpos);
-}
 
-int chk_brace_init(const char *type, const char *raw, struct Pos srcpos)
-{
-    if (!g_chk) return 0;
-    return g_chk->brace_init(g_chk->ctx, type, raw, srcpos);
-}
+
+

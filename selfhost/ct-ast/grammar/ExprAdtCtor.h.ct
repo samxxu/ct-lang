@@ -236,7 +236,7 @@ impl ExprAdt for ct_ExprAdtCtor {
                                           source::ct_PosNs::new(aline, acol)) != 0)
                 return -1;
             az = 0;
-            aty = grammar::chk_type_text(a, &az);
+            aty = grammar::ct_TypeChkNs::chk_type_text(a, &az);
             if (!aty) continue;
             if (az && strchr(adts[adt].variants[v].fields[k].type, '*')) continue;
             rc = arg_class_text(adts[adt].variants[v].fields[k].type, aty, &fb, &ab);
@@ -469,7 +469,7 @@ impl ExprNew for ct_ExprAdtCtor {
                 return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(bl, bc),
                     "an aggregate initializer with a method call is not supported yet in `new`; build the value in an automatic local first",
                     ct_PsUtilNs::path());
-            if (grammar::chk_brace_init(tbuf, raw, source::ct_PosNs::new(bl, bc)) != 0) return -1;
+            if (grammar::ct_TypeChkNs::chk_brace_init(tbuf, raw, source::ct_PosNs::new(bl, bc)) != 0) return -1;
         }
         fixed = (char *)0;
         fixedcap = 0;

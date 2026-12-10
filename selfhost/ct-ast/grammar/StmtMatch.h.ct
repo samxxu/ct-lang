@@ -724,7 +724,7 @@ impl Stmt {
             {
                 int yz = 0;
                 if (self->wire.sup->ps_expr_type_text( yexpr, &ytype) != 0) {
-                    ytype = grammar::chk_type_text(yexpr, &yz);
+                    ytype = grammar::ct_TypeChkNs::chk_type_text(yexpr, &yz);
                     if (!ytype) {
                         if (pushed) self->wire.sup->ps_pop_scope();
                         return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(yline, ycol),

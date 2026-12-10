@@ -297,7 +297,7 @@ pub int ci_probe( const char *bty, const char *name,
         *out_node = onode[cand[0]];
         return CI_OK;
     }
-    actual = grammar::chk_type_text(idx_node, &zero);
+    actual = grammar::ct_TypeChkNs::chk_type_text(idx_node, &zero);
     if (!actual || !actual[0]) return CI_INFER;
     ak = symbols::ct_TypeInstNs::type_key_low(actual);
     if (!ak) return CI_INFER;
@@ -361,7 +361,7 @@ pub const char *ci_candidates_text( const char *bty,
     const char *out;
 
     if (only_matching && idx_node >= 0) {
-        actual = grammar::chk_type_text(idx_node, &zero);
+        actual = grammar::ct_TypeChkNs::chk_type_text(idx_node, &zero);
         if (actual && actual[0]) ak = symbols::ct_TypeInstNs::type_key_low(actual);
     }
     n = self->ci_collect( bty, name, om, orow, onode, CI_MAX_CAND);
@@ -437,7 +437,7 @@ pub int ci_emit_failure( int code, const char *bty,
                 "type '%s' has an ambiguous subscript: candidates are %s",
                 label, cands);
         } else {
-            actual = idx_node >= 0 ? grammar::chk_type_text(idx_node, &zero) : 0;
+            actual = idx_node >= 0 ? grammar::ct_TypeChkNs::chk_type_text(idx_node, &zero) : 0;
             if (!actual || !actual[0]) actual = "?";
             if (writable)
                 msg = source::ct_scratch_fmt(
@@ -720,7 +720,7 @@ impl ExprSubscript for ct_ExprSubscript {
                     label);
             return diag::ct_DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
         }
-        actual = idx_node >= 0 ? grammar::chk_type_text(idx_node, &zero) : 0;
+        actual = idx_node >= 0 ? grammar::ct_TypeChkNs::chk_type_text(idx_node, &zero) : 0;
         if (!actual || !actual[0]) {
             msg = source::ct_scratch_fmt(
                 "type '%s' has no subscript: cannot infer the subscript type; bind it to a local first",
@@ -921,7 +921,7 @@ fail:
             if (code == CI_OK || code == CI_AMBIG) {
                 label = self->e->slices.subscript->custom_index_label_text(bty);
                 if (!label) return self->e->wire.sup->ps_fail( "out of memory");
-                actual = grammar::chk_type_text(idx, &zero);
+                actual = grammar::ct_TypeChkNs::chk_type_text(idx, &zero);
                 if (!actual || !actual[0]) actual = "char *";
                 msg = source::ct_scratch_fmt(
                     "type '%s' has an ambiguous constant-key subscript: both field '%s' and 'get(%s)' match; write the field access or 'get(\"%s\")'",

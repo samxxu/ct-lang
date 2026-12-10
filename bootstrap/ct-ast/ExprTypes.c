@@ -217,6 +217,7 @@ struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ct_ChkPos;
 struct grammar_ct_ChkHost;
+struct grammar_ct_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -1041,7 +1042,7 @@ struct grammar_ct_ExprTypes * ct_grammar_expr_types_host(void) {
     grammar_g_chk_host.mcall_args = ct_chk_h_mcall_args;
     grammar_g_chk_host.callptr_args = ct_chk_h_callptr_args;
     grammar_g_chk_host.brace_init = ct_chk_h_brace_init;
-    ct_grammar_chk_bind((&grammar_g_chk_host));
+    ct_grammar_ct_TypeChkNs_chk_bind((&grammar_g_chk_host));
     return (&grammar_g_expr_types);
 }
 /* selfhost/ct-ast/grammar/ExprTypes.h.ct:290 */
@@ -1127,7 +1128,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_callptr_args(st
                     pline = srcpos.line;
                     pcol = srcpos.col;
                 }
-                ct_grammar_chk_pos_set((&self->e->slices.static_type->pos), ct_source_ct_PosNs_new(pline, pcol), (k + 1));
+                ct_grammar_ct_TypeChkNs_chk_pos_set((&self->e->slices.static_type->pos), ct_source_ct_PosNs_new(pline, pcol), (k + 1));
                 if (ct_ck_assignable(self, pt, out, z, 6) != 0)                 {
                     return (-1);
                 }
@@ -1336,7 +1337,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_brace_init(stru
                 acol++;
             }
         }
-        ct_grammar_chk_pos_set((&self->e->slices.static_type->pos), ct_source_ct_PosNs_new(aline, acol), 0);
+        ct_grammar_ct_TypeChkNs_chk_pos_set((&self->e->slices.static_type->pos), ct_source_ct_PosNs_new(aline, acol), 0);
         {
             struct symbols_AdtTable * w11_adt_162 = ct_symbols_Symbols_adt(self->e->wire.sym);
             const char * fp = w11_adt_162->__symbols_structops_vptr->struct_field_at(w11_adt_162, si, fi)->type;
@@ -1800,7 +1801,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_assignable(stru
         }
     }
     if (diag == 6)     {
-        msg = ct_source_ct_scratch_fmt("argument %d: expected '%s', got '%s'", ct_grammar_chk_pos_arg((&self->e->slices.static_type->pos)), formal, actual);
+        msg = ct_source_ct_scratch_fmt("argument %d: expected '%s', got '%s'", ct_grammar_ct_TypeChkNs_chk_pos_arg((&self->e->slices.static_type->pos)), formal, actual);
     }
     else     {
         if (diag == 8)         {
@@ -1812,9 +1813,9 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_assignable(stru
         }
     }
     if (((diag == 7) || (diag == 8)))     {
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_grammar_chk_pos_line((&self->e->slices.static_type->pos)), ct_grammar_chk_pos_col((&self->e->slices.static_type->pos))), msg, ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_grammar_ct_TypeChkNs_chk_pos_line((&self->e->slices.static_type->pos)), ct_grammar_ct_TypeChkNs_chk_pos_col((&self->e->slices.static_type->pos))), msg, ct_grammar_ct_PsUtilNs_path());
     }
-    return ct_diag_ct_DiagWarn_type_class_warn(ct_source_ct_PosNs_new(ct_grammar_chk_pos_line((&self->e->slices.static_type->pos)), ct_grammar_chk_pos_col((&self->e->slices.static_type->pos))), "", msg, ct_grammar_ct_PsUtilNs_path());
+    return ct_diag_ct_DiagWarn_type_class_warn(ct_source_ct_PosNs_new(ct_grammar_ct_TypeChkNs_chk_pos_line((&self->e->slices.static_type->pos)), ct_grammar_ct_TypeChkNs_chk_pos_col((&self->e->slices.static_type->pos))), "", msg, ct_grammar_ct_PsUtilNs_path());
 }
 /* selfhost/ct-ast/grammar/ExprTypes.h.ct:834 */
 static __attribute__((unused)) __attribute__((unused)) int ct_ck_mcall_args(struct grammar_ct_ExprTypes * self, const char * ibase, const char * fname, int args) {
@@ -1915,7 +1916,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_mcall_args(stru
                     continue;
                 }
                 if ((!ct_symbols_ct_TypeTextNs_is_container(ibase)))                 {
-                    return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_grammar_chk_pos_line((&self->e->slices.static_type->pos)), ct_grammar_chk_pos_col((&self->e->slices.static_type->pos))), "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly", ct_grammar_ct_PsUtilNs_path());
+                    return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_grammar_ct_TypeChkNs_chk_pos_line((&self->e->slices.static_type->pos)), ct_grammar_ct_TypeChkNs_chk_pos_col((&self->e->slices.static_type->pos))), "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly", ct_grammar_ct_PsUtilNs_path());
                 }
             }
         }
@@ -1940,13 +1941,13 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_mcall_args(stru
             const char * fty = ct_grammar_subst_tparam_text((*ct_ast_Arena_node(self->e->wire.arena, pi)).text, bn, bv, bnt);
             const char * out = (fty ? ct_ck_type_text(self, ai, (&is_zero)) : (const char *)(0));
             if (out)             {
-                int pline = ct_grammar_chk_pos_line((&self->e->slices.static_type->pos));
-                int pcol = ct_grammar_chk_pos_col((&self->e->slices.static_type->pos));
+                int pline = ct_grammar_ct_TypeChkNs_chk_pos_line((&self->e->slices.static_type->pos));
+                int pcol = ct_grammar_ct_TypeChkNs_chk_pos_col((&self->e->slices.static_type->pos));
                 if ((ct_grammar_ct_ExprCoreNs_expr_call_site(self->e->slices.call_check)->arg_base + k) < ct_grammar_ct_ExprCoreNs_expr_call_site(self->e->slices.call_check)->argcap)                 {
                     pline = ct_grammar_ct_ExprCoreNs_expr_call_site(self->e->slices.call_check)->arg_line[(ct_grammar_ct_ExprCoreNs_expr_call_site(self->e->slices.call_check)->arg_base + k)];
                     pcol = ct_grammar_ct_ExprCoreNs_expr_call_site(self->e->slices.call_check)->arg_col[(ct_grammar_ct_ExprCoreNs_expr_call_site(self->e->slices.call_check)->arg_base + k)];
                 }
-                ct_grammar_chk_pos_set((&self->e->slices.static_type->pos), ct_source_ct_PosNs_new(pline, pcol), (k + 1));
+                ct_grammar_ct_TypeChkNs_chk_pos_set((&self->e->slices.static_type->pos), ct_source_ct_PosNs_new(pline, pcol), (k + 1));
                 if (ct_ck_assignable(self, fty, out, is_zero, 6) != 0)                 {
                     return (-1);
                 }

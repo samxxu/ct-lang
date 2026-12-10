@@ -695,10 +695,10 @@ impl StmtAggOps for ct_StmtAgg {
                 e = h_e->wire.ex->slices.call_check->binding_convert(e, ft, source::ct_PosNs::new(eline, ecol));
                 if (e < 0) return -1;
             }
-            actual = grammar::chk_type_text(e, &is_zero);
+            actual = grammar::ct_TypeChkNs::chk_type_text(e, &is_zero);
             if (actual) {
-                grammar::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::ct_PosNs::new(eline, ecol), 0);
-                if (grammar::chk_assignable(ft, actual, is_zero, 1) != 0)
+                grammar::ct_TypeChkNs::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::ct_PosNs::new(eline, ecol), 0);
+                if (grammar::ct_TypeChkNs::chk_assignable(ft, actual, is_zero, 1) != 0)
                     return -1;
             }
             v = h_e->wire.sup->ps_new_node( N_VAR);
@@ -1680,7 +1680,7 @@ impl StmtAssignOps for ct_StmtAssign {
                                 return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(bl, bc),
                                     "an aggregate initializer with a method call is not supported yet; assign each field after the declaration",
                                     ct_PsUtilNs::path());
-                            if (grammar::chk_brace_init(typebuf, raw, source::ct_PosNs::new(bl, bc)) != 0)
+                            if (grammar::ct_TypeChkNs::chk_brace_init(typebuf, raw, source::ct_PosNs::new(bl, bc)) != 0)
                                 return -1;
                             /* REV F10: the `{` source column for the template scan. */
                             (*h_e->wire.arena->node(e)).attr = bc;
@@ -2022,10 +2022,10 @@ impl StmtAssignBodyOps for ct_StmtAssign {
         if (((h_e->wire.ex->modes.types_mode && *h_e->wire.ex->modes.types_mode)
              || diag::ct_DiagCfg::class_assign()) && tt[0]) {
             int is_zero = 0;
-            const char *out = grammar::chk_type_text(rhs, &is_zero);
+            const char *out = grammar::ct_TypeChkNs::chk_type_text(rhs, &is_zero);
             if (out) {
-                grammar::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::ct_PosNs::new(rline, rcol), 0);
-                if (grammar::chk_assignable(tt, out, is_zero, 2) != 0) return -1;
+                grammar::ct_TypeChkNs::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::ct_PosNs::new(rline, rcol), 0);
+                if (grammar::ct_TypeChkNs::chk_assignable(tt, out, is_zero, 2) != 0) return -1;
             }
         }
         struct AliasTable *w11_aliases_58 = h_e->wire.sym->aliases()->table;
@@ -2360,14 +2360,14 @@ impl StmtSpecialOps for ct_StmtSpecial {
                     return -1;
             } else {
                 int is_zero = 0;
-                const char *out = grammar::chk_type_text(e, &is_zero);
+                const char *out = grammar::ct_TypeChkNs::chk_type_text(e, &is_zero);
                 if (out) {
-                    grammar::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::ct_PosNs::new(eline, ecol), 0);
+                    grammar::ct_TypeChkNs::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::ct_PosNs::new(eline, ecol), 0);
                     if (is_err) {
-                        if (grammar::chk_assignable(h_e->wire.sym->ctx()->ret_type, out,
+                        if (grammar::ct_TypeChkNs::chk_assignable(h_e->wire.sym->ctx()->ret_type, out,
                                                      is_zero, 7) != 0)
                             return -1;
-                    } else if (grammar::chk_assignable(h_e->wire.sym->ctx()->ret_type, out,
+                    } else if (grammar::ct_TypeChkNs::chk_assignable(h_e->wire.sym->ctx()->ret_type, out,
                                                         is_zero, 3) != 0)
                         return -1;
                 }
@@ -3001,7 +3001,7 @@ impl StmtOps for Stmt {
                     int yz = 0;
                     const char *ytp;
                     if (self->wire.sup->ps_expr_type_text( ye, &ytp) != 0) {
-                        ytp = grammar::chk_type_text(ye, &yz);
+                        ytp = grammar::ct_TypeChkNs::chk_type_text(ye, &yz);
                         if (!ytp) {
                             self->wire.sup->ps_pop_scope();
                             self->slices.match->in_match_arm = save_in_match_arm;
@@ -3755,7 +3755,7 @@ impl StmtDeclNodeOps for Stmt {
         icol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
         e = self->wire.ex->parse_expr();
         if (e < 0) return -1;
-        ity = grammar::chk_type_text(e, &is_zero);
+        ity = grammar::ct_TypeChkNs::chk_type_text(e, &is_zero);
         host = self->stmt_type_class_host(tc, ity, &nhosts);
         if (!host || !host[0]) {
             if (nhosts == 0)
@@ -3767,7 +3767,7 @@ impl StmtDeclNodeOps for Stmt {
         if (ity && ity[0]
             && ((self->wire.ex->modes.types_mode && *self->wire.ex->modes.types_mode)
                 || diag::ct_DiagCfg::class_assign()))
-            if (grammar::chk_assignable(host, ity, is_zero, 1) != 0) return -1;
+            if (grammar::ct_TypeChkNs::chk_assignable(host, ity, is_zero, 1) != 0) return -1;
         n = self->wire.sup->ps_new_node( N_DECL);
         if (n < 0) return -1;
         (*self->wire.arena->node(n)).text = source::ct_InternNs::intern(host);
@@ -4003,10 +4003,10 @@ impl StmtDeclNodeOps for Stmt {
                     if ((self->wire.ex->modes.types_mode && *self->wire.ex->modes.types_mode)
                         || diag::ct_DiagCfg::class_assign()) {
                         int is_zero = 0;
-                        const char *out = grammar::chk_type_text(e, &is_zero);
+                        const char *out = grammar::ct_TypeChkNs::chk_type_text(e, &is_zero);
                         if (out) {
                             int array_lit_ok;
-                            grammar::chk_pos_set(&self->wire.ex->slices.static_type->pos, source::ct_PosNs::new(eline, ecol), 0);
+                            grammar::ct_TypeChkNs::chk_pos_set(&self->wire.ex->slices.static_type->pos, source::ct_PosNs::new(eline, ecol), 0);
                             /* PH-68-R1: an array declarator keeps its dimension
                                in text3, not in typebuf, so `char s[] = "x"` used
                                to compare `char` against `char *`. Accept a
@@ -4016,7 +4016,7 @@ impl StmtDeclNodeOps for Stmt {
                                 && (strcmp(out, "char *") == 0
                                     || strcmp(out, "const char *") == 0);
                             if (!array_lit_ok
-                                && grammar::chk_assignable(typebuf, out, is_zero, 1) != 0)
+                                && grammar::ct_TypeChkNs::chk_assignable(typebuf, out, is_zero, 1) != 0)
                                 return -1;
                         }
                     }
@@ -4078,7 +4078,7 @@ impl StmtDeclNodeOps for Stmt {
         {
             int z = 0;
             if (b < 0) return 0;
-            ty = grammar::chk_type_text(b, &z);
+            ty = grammar::ct_TypeChkNs::chk_type_text(b, &z);
             if (!ty) return 0;
         }
         p = ty;

@@ -276,14 +276,14 @@ struct ct_ExprTypes *expr_types_host(void)
     g_chk_host.mcall_args = chk_h_mcall_args;
     g_chk_host.callptr_args = chk_h_callptr_args;
     g_chk_host.brace_init = chk_h_brace_init;
-    grammar::chk_bind(&g_chk_host);
+    grammar::ct_TypeChkNs::chk_bind(&g_chk_host);
     return &g_expr_types;
 }
 
 /* SH-115: judge a call through a function pointer. The callee's spelling
    carries its prototype (`RET (*)(params)`), so the same kernel the named
    call path uses applies here: `chk_type` for each actual, then
-   `chk_assignable(diag=6)`, and `arity_warn` for a count that cannot
+   `ct_TypeChkNs::chk_assignable(diag=6)`, and `arity_warn` for a count that cannot
    match. `...` accepts extra actuals. A spelling without `(*)`, or a
    prototype the tables cannot pin, answers 0 and the call stays silent
    (D32-4's "undecidable is not an error"). */
@@ -339,7 +339,7 @@ static int ck_callptr_args(struct ct_ExprTypes *self, const char *ftype, const c
                     pline = srcpos.line;
                     pcol = srcpos.col;
                 }
-                grammar::chk_pos_set(&self->e->slices.static_type->pos, source::ct_PosNs::new(pline, pcol), k + 1);
+                grammar::ct_TypeChkNs::chk_pos_set(&self->e->slices.static_type->pos, source::ct_PosNs::new(pline, pcol), k + 1);
                 if (ck_assignable(self, pt, out, z, 6) != 0) return -1;
             }
         }
@@ -489,7 +489,7 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
             if (raw[k] == '\n') { aline++; acol = 1; }
             else acol++;
         }
-        grammar::chk_pos_set(&self->e->slices.static_type->pos, source::ct_PosNs::new(aline, acol), 0);
+        grammar::ct_TypeChkNs::chk_pos_set(&self->e->slices.static_type->pos, source::ct_PosNs::new(aline, acol), 0);
         /* SH-118: two legal brace-item shapes are not `chk_assignable`
            mismatches. (1) `{ 0 }` is C aggregate zero-fill: every field
            is defined, including an owning `String` field (SH-102 / D-015
@@ -805,7 +805,7 @@ static int ck_assignable(struct ct_ExprTypes *self, const char *formal, const ch
     }
     if (diag == 6) {
         msg = source::ct_scratch_fmt("argument %d: expected '%s', got '%s'",
-                                       grammar::chk_pos_arg(&self->e->slices.static_type->pos), formal, actual);
+                                       grammar::ct_TypeChkNs::chk_pos_arg(&self->e->slices.static_type->pos), formal, actual);
     } else if (diag == 8) {
         msg = source::ct_scratch_fmt("'$' target: expected '%s', got '%s'",
                                        formal, actual);
@@ -818,13 +818,13 @@ static int ck_assignable(struct ct_ExprTypes *self, const char *formal, const ch
     /* SH-115: a `$` target / hard-return mismatch is a C-invalid
        assignment, so it does not downgrade under `--check-level=warn`. */
     if (diag == 7 || diag == 8)
-        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(grammar::chk_pos_line(&self->e->slices.static_type->pos), grammar::chk_pos_col(&self->e->slices.static_type->pos)), msg,
+        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(grammar::ct_TypeChkNs::chk_pos_line(&self->e->slices.static_type->pos), grammar::ct_TypeChkNs::chk_pos_col(&self->e->slices.static_type->pos)), msg,
                                         ct_PsUtilNs::path());
     /* S7 REQ-TYPE-1: on the compile default path a §4.53 class finding is
        a hard error (level 2) or the explicit `warn` downgrade; with no
        class level it is the same `record_type_warn` call as before, so
        `ct build` and `ct check --types` are unchanged. */
-    return diag::ct_DiagWarn::type_class_warn(source::ct_PosNs::new(grammar::chk_pos_line(&self->e->slices.static_type->pos), grammar::chk_pos_col(&self->e->slices.static_type->pos)), "", msg,
+    return diag::ct_DiagWarn::type_class_warn(source::ct_PosNs::new(grammar::ct_TypeChkNs::chk_pos_line(&self->e->slices.static_type->pos), grammar::ct_TypeChkNs::chk_pos_col(&self->e->slices.static_type->pos)), "", msg,
                                           ct_PsUtilNs::path());
 }
 
@@ -905,7 +905,7 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
                 continue;
             }
             if (!symbols::ct_TypeTextNs::is_container(ibase))
-                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(grammar::chk_pos_line(&self->e->slices.static_type->pos), grammar::chk_pos_col(&self->e->slices.static_type->pos)),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(grammar::ct_TypeChkNs::chk_pos_line(&self->e->slices.static_type->pos), grammar::ct_TypeChkNs::chk_pos_col(&self->e->slices.static_type->pos)),
                     "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
                     ct_PsUtilNs::path());
         }
@@ -930,13 +930,13 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
             const char *out = fty ? ck_type_text(self, ai, &is_zero)
                                   : (const char *)0;
             if (out) {
-                int pline = grammar::chk_pos_line(&self->e->slices.static_type->pos);
-                int pcol = grammar::chk_pos_col(&self->e->slices.static_type->pos);
+                int pline = grammar::ct_TypeChkNs::chk_pos_line(&self->e->slices.static_type->pos);
+                int pcol = grammar::ct_TypeChkNs::chk_pos_col(&self->e->slices.static_type->pos);
                 if (ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap) {
                     pline = ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line[ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k];
                     pcol = ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_col[ct_ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k];
                 }
-                grammar::chk_pos_set(&self->e->slices.static_type->pos, source::ct_PosNs::new(pline, pcol), k + 1);
+                grammar::ct_TypeChkNs::chk_pos_set(&self->e->slices.static_type->pos, source::ct_PosNs::new(pline, pcol), k + 1);
                 if (ck_assignable(self, fty, out, is_zero, 6) != 0) return -1;
             }
             ai = (*self->e->wire.arena->node(ai)).next;

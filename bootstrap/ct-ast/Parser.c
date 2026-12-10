@@ -205,6 +205,7 @@ struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ct_ChkPos;
 struct grammar_ct_ChkHost;
+struct grammar_ct_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -3844,7 +3845,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_pfun_global_var(void *se
                 if (ct_grammar_ParseSupport_ps_raw_method_call(h_p->wire.sup, raw))                 {
                     return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(bl, bc), "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration", ct_grammar_ct_PsUtilNs_path());
                 }
-                if (ct_grammar_chk_brace_init(ret, raw, ct_source_ct_PosNs_new(bl, bc)) != 0)                 {
+                if (ct_grammar_ct_TypeChkNs_chk_brace_init(ret, raw, ct_source_ct_PosNs_new(bl, bc)) != 0)                 {
                     return (-1);
                 }
                 (*ct_ast_Arena_node(h_p->wire.arena, e)).attr = bc;

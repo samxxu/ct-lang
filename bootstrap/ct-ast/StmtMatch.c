@@ -227,6 +227,7 @@ struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ct_ChkPos;
 struct grammar_ct_ChkHost;
+struct grammar_ct_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -2344,7 +2345,7 @@ int ct_grammar_Stmt_pme_arm_value(struct grammar_Stmt *self, int pushed, int arm
         {
             int yz = 0;
             if (ct_grammar_ParseSupport_ps_expr_type_text(_self->wire.sup, yexpr, (&ytype)) != 0)             {
-                ytype = ct_grammar_chk_type_text(yexpr, (&yz));
+                ytype = ct_grammar_ct_TypeChkNs_chk_type_text(yexpr, (&yz));
                 if ((!ytype))                 {
                     if (pushed)                     {
                         ct_grammar_ParseSupport_ps_pop_scope(_self->wire.sup);

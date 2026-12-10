@@ -97,6 +97,7 @@ grammar	ct_StmtBrace	host
 grammar	ct_StmtAssign	host
 grammar	ct_StmtSpecial	host
 grammar	TypeChk	row
+grammar	ct_TypeChkNs	host
 grammar	TypeSpelling	row
 grammar	ct_ChkHost	row
 grammar	ct_ChkPos	row

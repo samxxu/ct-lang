@@ -3507,7 +3507,7 @@ impl ParseFuncOps for ct_ParseImpl {
                         return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(bl, bc),
                             "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration",
                             ct_PsUtilNs::path());
-                    if (grammar::chk_brace_init(ret, raw, source::ct_PosNs::new(bl, bc)) != 0)
+                    if (grammar::ct_TypeChkNs::chk_brace_init(ret, raw, source::ct_PosNs::new(bl, bc)) != 0)
                         return -1;
                     /* REV F10: the `{` source column for the template scan. */
                     (*h_p->wire.arena->node(e)).attr = bc;

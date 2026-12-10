@@ -239,6 +239,7 @@ struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ct_ChkPos;
 struct grammar_ct_ChkHost;
+struct grammar_ct_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -3850,7 +3851,7 @@ static int ct_grammar_ct_ExprAtom_grammar_ExprAtomPathOps_pp_call(void *self, in
     if (((h_expr->modes.types_mode && (*h_expr->modes.types_mode)) && (w11_fns_55->__symbols_fnops_vptr->find_func(w11_fns_55, (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2) < 0)))     {
         const char * an0 = (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2;
         const char * ft = w11_ctx_236->__symbols_declops_vptr->var_type_text(w11_ctx_236, an0);
-        if ((ft && (ct_grammar_chk_callptr_args(ft, an0, args, ct_source_ct_PosNs_new(ct_grammar_ct_ExprCoreNs_expr_call_site(h_expr->slices.call_check)->call_line, ct_grammar_ct_ExprCoreNs_expr_call_site(h_expr->slices.call_check)->call_col)) != 0)))         {
+        if ((ft && (ct_grammar_ct_TypeChkNs_chk_callptr_args(ft, an0, args, ct_source_ct_PosNs_new(ct_grammar_ct_ExprCoreNs_expr_call_site(h_expr->slices.call_check)->call_line, ct_grammar_ct_ExprCoreNs_expr_call_site(h_expr->slices.call_check)->call_col)) != 0)))         {
             return (-1);
         }
     }
@@ -4474,9 +4475,9 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprPostfixOps_pf_dollar(void *self
             return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(dl, dc), "'$' needs a non-void result; this hop has none (PH-76)", ct_grammar_ct_PsUtilNs_path());
         }
         if (((h_expr->modes.types_mode && (*h_expr->modes.types_mode)) || ct_diag_ct_DiagCfg_class_assign()))         {
-            ct_grammar_chk_pos_set((&h_expr->slices.static_type->pos), ct_source_ct_PosNs_new(dl, dc), 0);
+            ct_grammar_ct_TypeChkNs_chk_pos_set((&h_expr->slices.static_type->pos), ct_source_ct_PosNs_new(dl, dc), 0);
             struct symbols_Scope * w11_scope_248 = ct_symbols_Symbols_scope(h_expr->wire.sym);
-            if (ct_grammar_chk_assignable(w11_scope_248->__symbols_scopecoreops_vptr->var_at(w11_scope_248, mvi)->type, rty, 0, 8) != 0)             {
+            if (ct_grammar_ct_TypeChkNs_chk_assignable(w11_scope_248->__symbols_scopecoreops_vptr->var_at(w11_scope_248, mvi)->type, rty, 0, 8) != 0)             {
                 return (-1);
             }
         }
@@ -5424,7 +5425,7 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprMemberOps_pf_call_inherent(void
         }
     }
     if (((h_expr->modes.types_mode && (*h_expr->modes.types_mode)) || ct_diag_ct_DiagCfg_class_container()))     {
-        if (ct_grammar_chk_mcall_args(ibase, fname, args) != 0)         {
+        if (ct_grammar_ct_TypeChkNs_chk_mcall_args(ibase, fname, args) != 0)         {
             return (-1);
         }
     }
@@ -5556,7 +5557,7 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprMemberOps_pf_call_fnptr(void *s
     (*ct_ast_Arena_node(h_expr->wire.arena, m)).b = mf;
     (*ct_ast_Arena_node(h_expr->wire.arena, m)).aux = 2;
     fpt = ((h_expr->modes.types_mode && (*h_expr->modes.types_mode)) ? h_expr->slices.static_type->__grammar_exprstatictypectypeops_vptr->static_ctype_text(h_expr->slices.static_type, mf, (&fad), 0) : (const char *)(0));
-    if (((fpt && (fad == 0)) && (ct_grammar_chk_callptr_args(fpt, fname, args, ct_source_ct_PosNs_new(mline, mcol)) != 0)))     {
+    if (((fpt && (fad == 0)) && (ct_grammar_ct_TypeChkNs_chk_callptr_args(fpt, fname, args, ct_source_ct_PosNs_new(mline, mcol)) != 0)))     {
         return (-1);
     }
     return 0;
@@ -5901,7 +5902,7 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprPostfixTailOps_pf_callptr(void 
                         lbl = (*ct_ast_Arena_node(h_expr->wire.arena, (*ct_ast_Arena_node(h_expr->wire.arena, n)).a)).text2;
                     }
                 }
-                if (ct_grammar_chk_callptr_args(ppt, lbl, args, ct_source_ct_PosNs_new(pcl, pcc)) != 0)                 {
+                if (ct_grammar_ct_TypeChkNs_chk_callptr_args(ppt, lbl, args, ct_source_ct_PosNs_new(pcl, pcc)) != 0)                 {
                     return (-1);
                 }
             }
@@ -7017,7 +7018,7 @@ static int ct_grammar_Expr_grammar_ExprPostfixParseOps_parse_unary(void *self) {
                 if (ct_grammar_ParseSupport_ps_raw_method_call(_self->wire.sup, raw))                 {
                     return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(bl, bc), "an aggregate initializer with a method call is not supported yet in a compound literal; bind the value to an automatic local first", ct_grammar_ct_PsUtilNs_path());
                 }
-                if (ct_grammar_chk_brace_init(tbuf, raw, ct_source_ct_PosNs_new(bl, bc)) != 0)                 {
+                if (ct_grammar_ct_TypeChkNs_chk_brace_init(tbuf, raw, ct_source_ct_PosNs_new(bl, bc)) != 0)                 {
                     return (-1);
                 }
                 (*ct_ast_Arena_node(_self->wire.arena, rn)).attr = bc;

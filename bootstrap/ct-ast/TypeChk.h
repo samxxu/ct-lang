@@ -131,6 +131,7 @@ struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ct_ChkPos;
 struct grammar_ct_ChkHost;
+struct grammar_ct_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -523,17 +524,19 @@ struct grammar_ct_ChkHost {
     int (*callptr_args)(void *, const char *, const char *, int, struct source_Pos);
     int (*brace_init)(void *, const char *, const char *, struct source_Pos);
 };
-void ct_grammar_chk_bind(struct grammar_ct_ChkHost *);
-void ct_grammar_chk_pos_set(struct grammar_ct_ChkPos *, struct source_Pos, int);
-void ct_grammar_chk_set_arg(struct grammar_ct_ChkPos *, int);
-int ct_grammar_chk_pos_line(struct grammar_ct_ChkPos *);
-int ct_grammar_chk_pos_col(struct grammar_ct_ChkPos *);
-int ct_grammar_chk_pos_arg(struct grammar_ct_ChkPos *);
-int ct_grammar_chk_type(int, char *, int, int *);
-const char * ct_grammar_chk_type_text(int, int *);
-int ct_grammar_chk_assignable(const char *, const char *, int, int);
-int ct_grammar_chk_mcall_args(const char *, const char *, int);
-int ct_grammar_chk_callptr_args(const char *, const char *, int, struct source_Pos);
-int ct_grammar_chk_brace_init(const char *, const char *, struct source_Pos);
+struct grammar_ct_TypeChkNs {
+};
+void ct_grammar_ct_TypeChkNs_chk_bind(struct grammar_ct_ChkHost * host);
+void ct_grammar_ct_TypeChkNs_chk_pos_set(struct grammar_ct_ChkPos * p, struct source_Pos srcpos, int arg);
+void ct_grammar_ct_TypeChkNs_chk_set_arg(struct grammar_ct_ChkPos * p, int arg);
+int ct_grammar_ct_TypeChkNs_chk_pos_line(struct grammar_ct_ChkPos * p);
+int ct_grammar_ct_TypeChkNs_chk_pos_col(struct grammar_ct_ChkPos * p);
+int ct_grammar_ct_TypeChkNs_chk_pos_arg(struct grammar_ct_ChkPos * p);
+int ct_grammar_ct_TypeChkNs_chk_type(int n, char * out, int cap, int * is_zero);
+const char * ct_grammar_ct_TypeChkNs_chk_type_text(int n, int * is_zero);
+int ct_grammar_ct_TypeChkNs_chk_assignable(const char * formal, const char * actual, int is_zero, int diag);
+int ct_grammar_ct_TypeChkNs_chk_mcall_args(const char * ibase, const char * fname, int args);
+int ct_grammar_ct_TypeChkNs_chk_callptr_args(const char * ftype, const char * callee, int args, struct source_Pos srcpos);
+int ct_grammar_ct_TypeChkNs_chk_brace_init(const char * type, const char * raw, struct source_Pos srcpos);
 
 #endif

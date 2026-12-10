@@ -3529,7 +3529,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
             const char *an0 = (*h_expr->wire.arena->node(n)).text2;
             const char *ft = w11_ctx_236->var_type_text(an0);
             if (ft
-                && grammar::chk_callptr_args(ft, an0, args,
+                && grammar::ct_TypeChkNs::chk_callptr_args(ft, an0, args,
                                           source::ct_PosNs::new(ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->call_line, ct_ExprCoreNs::expr_call_site(h_expr->slices.call_check)->call_col)) != 0)
                 return -1;
         }
@@ -4185,9 +4185,9 @@ impl ExprPostfixOps for ct_ExprPostfix {
                class gate; `--types` / `build` are unchanged. */
             if ((h_expr->modes.types_mode && *h_expr->modes.types_mode)
                 || diag::ct_DiagCfg::class_assign()) {
-                grammar::chk_pos_set(&h_expr->slices.static_type->pos, source::ct_PosNs::new(dl, dc), 0);
+                grammar::ct_TypeChkNs::chk_pos_set(&h_expr->slices.static_type->pos, source::ct_PosNs::new(dl, dc), 0);
                 struct Scope *w11_scope_248 = h_expr->wire.sym->scope();
-                if (grammar::chk_assignable(w11_scope_248->var_at(mvi)->type, rty, 0, 8) != 0)
+                if (grammar::ct_TypeChkNs::chk_assignable(w11_scope_248->var_at(mvi)->type, rty, 0, 8) != 0)
                     return -1;
             }
             (void)mz;
@@ -5226,7 +5226,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                            `--types` / `build` keep the whole-B switch. */
                         if ((h_expr->modes.types_mode && *h_expr->modes.types_mode)
                             || diag::ct_DiagCfg::class_container()) {
-                            if (grammar::chk_mcall_args(ibase, fname, args) != 0)
+                            if (grammar::ct_TypeChkNs::chk_mcall_args(ibase, fname, args) != 0)
                                 return -1;
                         }
                         /* L29-10 / L29-11: a container never stores an
@@ -5376,7 +5376,7 @@ impl ExprMemberOps for ct_ExprPostfix {
               ? h_expr->slices.static_type->static_ctype_text(mf, &fad, 0)
               : (const char *)0;
         if (fpt && fad == 0
-            && grammar::chk_callptr_args(fpt, fname, args, source::ct_PosNs::new(mline, mcol)) != 0)
+            && grammar::ct_TypeChkNs::chk_callptr_args(fpt, fname, args, source::ct_PosNs::new(mline, mcol)) != 0)
             return -1;
         return 0;
     }
@@ -5742,7 +5742,7 @@ impl ExprPostfixTailOps for ct_ExprPostfix {
                              && (*h_expr->wire.arena->node((*h_expr->wire.arena->node(n)).a)).kind
                                 == N_VAR)
                         lbl = (*h_expr->wire.arena->node((*h_expr->wire.arena->node(n)).a)).text2;
-                    if (grammar::chk_callptr_args(ppt, lbl, args, source::ct_PosNs::new(pcl, pcc)) != 0)
+                    if (grammar::ct_TypeChkNs::chk_callptr_args(ppt, lbl, args, source::ct_PosNs::new(pcl, pcc)) != 0)
                         return -1;
                 }
             }
@@ -6806,7 +6806,7 @@ impl ExprPostfixParseOps for Expr {
                         return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(bl, bc),
                             "an aggregate initializer with a method call is not supported yet in a compound literal; bind the value to an automatic local first",
                             ct_PsUtilNs::path());
-                    if (grammar::chk_brace_init(tbuf, raw, source::ct_PosNs::new(bl, bc)) != 0) return -1;
+                    if (grammar::ct_TypeChkNs::chk_brace_init(tbuf, raw, source::ct_PosNs::new(bl, bc)) != 0) return -1;
                     /* REV F10: the `{` source column for the template scan. */
                     (*self->wire.arena->node(rn)).attr = bc;
                 }
