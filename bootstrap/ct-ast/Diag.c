@@ -22,6 +22,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -1440,7 +1441,7 @@ void ct_diag_Diag_release(struct diag_Diag *self) {
 
 /* selfhost/ct-ast/diag/Diag.h.ct:106 */
 static __attribute__((unused)) const char * ct_diag_intern(const char * s) {
-    const char * p = ct_source_ct_intern((s ? s : ""));
+    const char * p = ct_source_ct_InternNs_intern((s ? s : ""));
     return (p ? p : "");
 }
 /* selfhost/ct-ast/diag/Diag.h.ct:114 */

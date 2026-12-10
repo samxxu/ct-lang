@@ -445,7 +445,7 @@ impl StmtSwitch for ct_StmtSwitch {
         /* S1a-0 C2p-7: the label name is a pool text, so a 2000-byte `goto`
            target and its definition are spelled whole (the old 160-byte row
            cut both consistently, which compiled but named another label). */
-        name = source::ct_intern_len(self->e->wire.stream.text_ptr(),
+        name = source::ct_InternNs::intern_len(self->e->wire.stream.text_ptr(),
                                             self->e->wire.stream.text_len());
         if (!name) return self->e->wire.sup->ps_fail( "out of memory");
         if (self->e->ensure_label_capacity(self->e->slices.control->nlabels + 1) != 0) return -1;
@@ -463,7 +463,7 @@ impl StmtSwitch for ct_StmtSwitch {
             self->e->slices.control->labels[self->e->slices.control->nlabels].has[i] = 0;
         }
         self->e->slices.control->nlabels = self->e->slices.control->nlabels + 1;
-        (*self->e->wire.arena->node(s)).text2 = source::ct_intern(name);
+        (*self->e->wire.arena->node(s)).text2 = source::ct_InternNs::intern(name);
         if (!(*self->e->wire.arena->node(s)).text2) return self->e->wire.sup->ps_fail( "out of memory");
         self->e->wire.sup->ps_lex_next();
         if (self->e->wire.sup->ps_expect( ":") != 0) return -1;
@@ -505,7 +505,7 @@ impl StmtSwitch for ct_StmtSwitch {
         self->e->wire.sup->ps_lex_next();
         if (self->e->wire.stream.peek() != T_ID) return self->e->wire.sup->ps_fail( "expected a label name");
         if (self->e->ensure_goto_capacity(self->e->slices.control->ngotos + 1) != 0) return -1;
-        name = source::ct_intern_len(self->e->wire.stream.text_ptr(),
+        name = source::ct_InternNs::intern_len(self->e->wire.stream.text_ptr(),
                                             self->e->wire.stream.text_len());
         if (!name) return self->e->wire.sup->ps_fail( "out of memory");
         (*self->e->wire.arena->node(s)).text2 = name;

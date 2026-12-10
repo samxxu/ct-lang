@@ -81,7 +81,7 @@ pub int tc_needs_init(struct TypeCheck *self, const char *type)
         while (*base == ' ') base++;
         tl = strlen(base);
         while (tl > 0 && base[tl - 1] == ' ') tl--;
-        tb = source::ct_intern_len(base, (int)tl);
+        tb = source::ct_InternNs::intern_len(base, (int)tl);
         if (!tb) return 0;
         if (strchr(tb, '*') != 0) return 0;
         struct AdtTable *w11_adt_344 = symbols::sym_adt(self->sym);
@@ -420,7 +420,7 @@ pub int tc_rewrite_init_names(struct TypeCheck *self, const char *in, char *out,
                    || (in[i] >= '0' && in[i] <= '9') || in[i] == '_')
                 i++;
             n = i - i0;
-            id = source::ct_intern_len(in + i0, n);
+            id = source::ct_InternNs::intern_len(in + i0, n);
             if (!id) return tc_fail(self, "out of memory");
             /* a member name and a struct / enum / union tag are not variables */
             if (last[0] == '.' || last[0] == '>' || strcmp(last, "struct") == 0

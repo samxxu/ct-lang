@@ -30,6 +30,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -582,7 +583,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_trailing_alias(void *sel
     struct grammar_ct_StmtDefer *_self = self;
     for (; n >= 0; n = (*ct_ast_Arena_node(_self->e->wire.arena, n)).next)     {
         if (((((*ct_ast_Arena_node(_self->e->wire.arena, n)).kind == N_VAR) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, n)).text2, "$") == 0)) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, n)).text3, "range") != 0)))         {
-            (*ct_ast_Arena_node(_self->e->wire.arena, n)).text2 = ct_source_ct_intern(name);
+            (*ct_ast_Arena_node(_self->e->wire.arena, n)).text2 = ct_source_ct_InternNs_intern(name);
             if ((!(*ct_ast_Arena_node(_self->e->wire.arena, n)).text2))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
             }
@@ -970,7 +971,7 @@ int ct_grammar_Stmt_autodrop_append(struct grammar_Stmt *self, int blk, int base
             }
         }
         else         {
-            (*ct_ast_Arena_node(_self->wire.arena, v)).text2 = ct_source_ct_intern(name);
+            (*ct_ast_Arena_node(_self->wire.arena, v)).text2 = ct_source_ct_InternNs_intern(name);
             if ((!(*ct_ast_Arena_node(_self->wire.arena, v)).text2))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
             }
@@ -984,7 +985,7 @@ int ct_grammar_Stmt_autodrop_append(struct grammar_Stmt *self, int blk, int base
         while (((bl > 0) && ((tp[(bl - 1)] == '*') || (tp[(bl - 1)] == ' '))))         {
             bl = (bl - 1);
         }
-        (*ct_ast_Arena_node(_self->wire.arena, del)).text = ct_source_ct_intern_len(tp, (int)(bl));
+        (*ct_ast_Arena_node(_self->wire.arena, del)).text = ct_source_ct_InternNs_intern_len(tp, (int)(bl));
         if ((!(*ct_ast_Arena_node(_self->wire.arena, del)).text))         {
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
         }

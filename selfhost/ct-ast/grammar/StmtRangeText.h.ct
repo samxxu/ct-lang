@@ -189,7 +189,7 @@ const char *range_element_spelling_text(const char *type)
         else if (strncmp(p, "register ", 9) == 0) p += 9;
         else break;
     }
-    return source::ct_intern(p);
+    return source::ct_InternNs::intern(p);
 }
 
 /* Phase 29 P29-1: `Vec<T>` as a declaration type. `type` is the C spelling the

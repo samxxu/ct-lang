@@ -24,6 +24,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -534,7 +535,7 @@ int ct_semantics_tc_needs_init(struct semantics_TypeCheck * self, const char * t
     while (((tl > 0) && (base[(tl - 1)] == ' ')))     {
         tl--;
     }
-    tb = ct_source_ct_intern_len(base, (int)(tl));
+    tb = ct_source_ct_InternNs_intern_len(base, (int)(tl));
     if ((!tb))     {
         return 0;
     }
@@ -974,7 +975,7 @@ int ct_semantics_tc_rewrite_init_names(struct semantics_TypeCheck * self, const 
             i++;
         }
         n = (i - i0);
-        id = ct_source_ct_intern_len((in + i0), n);
+        id = ct_source_ct_InternNs_intern_len((in + i0), n);
         if ((!id))         {
             return ct_semantics_tc_fail(self, "out of memory");
         }

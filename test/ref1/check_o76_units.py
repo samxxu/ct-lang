@@ -278,7 +278,7 @@ def main():
                 if old not in allowed_free:
                     errors.append("%s: old free function '%s' survives"
                                   % (rel, old))
-            if spec is None or spec[0] != old:
+            if (spec is None or spec[0] != old) and old not in allowed_free:
                 if any(f["name"] == old for f in fns):
                     errors.append("%s: old name '%s' still exists" % (rel, old))
             if spec is None:

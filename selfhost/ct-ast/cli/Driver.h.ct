@@ -1181,7 +1181,7 @@ impl DriverOps for Driver {
                 L = (int)strlen(b);
                 if (L > 5 && strcmp(b + L - 5, ".h.ct") == 0) L -= 5;
                 else if (L > 3 && strcmp(b + L - 3, ".ct") == 0) L -= 3;
-                self->p->state.c_base = source::ct_intern_len(b, L);
+                self->p->state.c_base = source::ct_InternNs::intern_len(b, L);
                 if (!self->p->state.c_base) return self->fail("out of memory");
             }
         }

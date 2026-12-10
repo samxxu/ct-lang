@@ -40,6 +40,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -903,7 +904,7 @@ static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_closure
         return (-1);
     }
     c = (&_self->owner->scope.closures[_self->owner->scope.nclosure]);
-    c->owner = ct_source_ct_intern((owner ? owner : ""));
+    c->owner = ct_source_ct_InternNs_intern((owner ? owner : ""));
     if ((!c->owner))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -940,19 +941,19 @@ static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_declare
     if ((!r))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "variable table out of range");
     }
-    r->name = ct_source_ct_intern(name);
+    r->name = ct_source_ct_InternNs_intern(name);
     if ((!r->name))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
-    r->type = ct_source_ct_intern(type);
+    r->type = ct_source_ct_InternNs_intern(type);
     if ((!r->type))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
-    r->cname = ct_source_ct_intern(name);
+    r->cname = ct_source_ct_InternNs_intern(name);
     if ((!r->cname))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
-    r->ns = ct_source_ct_intern("");
+    r->ns = ct_source_ct_InternNs_intern("");
     if ((!r->ns))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -961,7 +962,7 @@ static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_declare
     r->imported = 0;
     r->ambiguous = 0;
     r->is_array = 0;
-    r->dims = ct_source_ct_intern("");
+    r->dims = ct_source_ct_InternNs_intern("");
     if ((!r->dims))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -981,7 +982,7 @@ static __attribute__((unused)) int ct_symbols_Scope_symbols_ScopeCoreOps_declare
     r->is_closure = 0;
     r->closure_id = (-1);
     r->is_slice = 0;
-    r->slice_elem = ct_source_ct_intern("");
+    r->slice_elem = ct_source_ct_InternNs_intern("");
     if ((!r->slice_elem))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -1025,19 +1026,19 @@ static __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_declare_g
     if ((!r))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "variable table out of range");
     }
-    r->name = ct_source_ct_intern(name);
+    r->name = ct_source_ct_InternNs_intern(name);
     if ((!r->name))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
-    r->type = ct_source_ct_intern(type);
+    r->type = ct_source_ct_InternNs_intern(type);
     if ((!r->type))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
-    r->cname = ct_source_ct_intern(cname);
+    r->cname = ct_source_ct_InternNs_intern(cname);
     if ((!r->cname))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
-    r->ns = ct_source_ct_intern(ns);
+    r->ns = ct_source_ct_InternNs_intern(ns);
     if ((!r->ns))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -1046,7 +1047,7 @@ static __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_declare_g
     r->imported = imported;
     r->ambiguous = 0;
     r->is_array = 0;
-    r->dims = ct_source_ct_intern("");
+    r->dims = ct_source_ct_InternNs_intern("");
     if ((!r->dims))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -1064,7 +1065,7 @@ static __attribute__((unused)) int ct_symbols_ParseCtx_symbols_DeclOps_declare_g
     r->is_fnparam = 0;
     r->is_const = 0;
     r->is_slice = 0;
-    r->slice_elem = ct_source_ct_intern("");
+    r->slice_elem = ct_source_ct_InternNs_intern("");
     if ((!r->slice_elem))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -1304,7 +1305,7 @@ static __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_add_type
     if (_self->__symbols_typeops_vptr->ensure_type_capacity(_self, (_self->owner->types.ntype + 1)) != 0)     {
         return (-1);
     }
-    _self->owner->types.types[_self->owner->types.ntype].name = ct_source_ct_intern(name);
+    _self->owner->types.types[_self->owner->types.ntype].name = ct_source_ct_InternNs_intern(name);
     if ((!_self->owner->types.types[_self->owner->types.ntype].name))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -1331,7 +1332,7 @@ static __attribute__((unused)) int ct_symbols_TypeTable_symbols_TypeOps_set_type
     if (i < 0)     {
         return 0;
     }
-    _self->owner->types.types[i].target = ct_source_ct_intern(target);
+    _self->owner->types.types[i].target = ct_source_ct_InternNs_intern(target);
     if ((!_self->owner->types.types[i].target))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -1419,11 +1420,11 @@ static __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_add_bare
     if (_self->__symbols_nameops_vptr->ensure_bare_capacity(_self, (_self->owner->bares.ntb + 1)) != 0)     {
         return (-1);
     }
-    _self->owner->bares.bares[_self->owner->bares.ntb].name = ct_source_ct_intern(name);
+    _self->owner->bares.bares[_self->owner->bares.ntb].name = ct_source_ct_InternNs_intern(name);
     if ((!_self->owner->bares.bares[_self->owner->bares.ntb].name))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
-    _self->owner->bares.bares[_self->owner->bares.ntb].full = ct_source_ct_intern(full);
+    _self->owner->bares.bares[_self->owner->bares.ntb].full = ct_source_ct_InternNs_intern(full);
     if ((!_self->owner->bares.bares[_self->owner->bares.ntb].full))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -1458,7 +1459,7 @@ static __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_resolve_
         return 0;
     }
     if ((_self->owner->scope.ns && _self->owner->scope.ns[0]))     {
-        const char * qn = ct_source_ct_intern_join(_self->owner->scope.ns, name);
+        const char * qn = ct_source_ct_InternNs_join(_self->owner->scope.ns, name);
         if ((!qn))         {
             return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
         }
@@ -1504,7 +1505,7 @@ static __attribute__((unused)) const char * ct_symbols_BareTable_symbols_NameOps
         }
     }
     if ((_self->owner->scope.ns && _self->owner->scope.ns[0]))     {
-        const char * qn = ct_source_ct_intern_join(_self->owner->scope.ns, name);
+        const char * qn = ct_source_ct_InternNs_join(_self->owner->scope.ns, name);
         if ((!qn))         {
             return (const char *)(0);
         }
@@ -1517,11 +1518,11 @@ static __attribute__((unused)) const char * ct_symbols_BareTable_symbols_NameOps
             continue;
         }
         if (_self->owner->bares.bares[i].ambiguous)         {
-            return ct_source_ct_intern(name);
+            return ct_source_ct_InternNs_intern(name);
         }
         return _self->owner->bares.bares[i].full;
     }
-    return ct_source_ct_intern(name);
+    return ct_source_ct_InternNs_intern(name);
 }
 
 /* selfhost/ct-ast/symbols/Symbols.h.ct:2375 */
@@ -1543,9 +1544,9 @@ static __attribute__((unused)) const char * ct_symbols_BareTable_symbols_NameOps
         name = "";
     }
     if (((!_self->owner->scope.ns) || (!_self->owner->scope.ns[0])))     {
-        return ct_source_ct_intern(name);
+        return ct_source_ct_InternNs_intern(name);
     }
-    return ct_source_ct_intern_join(_self->owner->scope.ns, name);
+    return ct_source_ct_InternNs_join(_self->owner->scope.ns, name);
 }
 
 /* selfhost/ct-ast/symbols/Symbols.h.ct:2392 */
@@ -1567,15 +1568,15 @@ static __attribute__((unused)) int ct_symbols_BareTable_symbols_NameOps_add_alia
     if (_self->__symbols_nameops_vptr->ensure_alias_capacity(_self, (_self->owner->imports.nalias + 1)) != 0)     {
         return (-1);
     }
-    _self->owner->imports.aliases[_self->owner->imports.nalias].name = ct_source_ct_intern(name);
+    _self->owner->imports.aliases[_self->owner->imports.nalias].name = ct_source_ct_InternNs_intern(name);
     if ((!_self->owner->imports.aliases[_self->owner->imports.nalias].name))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
-    _self->owner->imports.aliases[_self->owner->imports.nalias].full = ct_source_ct_intern(full);
+    _self->owner->imports.aliases[_self->owner->imports.nalias].full = ct_source_ct_InternNs_intern(full);
     if ((!_self->owner->imports.aliases[_self->owner->imports.nalias].full))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
-    _self->owner->imports.aliases[_self->owner->imports.nalias].target = ct_source_ct_intern((target ? target : ""));
+    _self->owner->imports.aliases[_self->owner->imports.nalias].target = ct_source_ct_InternNs_intern((target ? target : ""));
     if ((!_self->owner->imports.aliases[_self->owner->imports.nalias].target))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -1700,15 +1701,15 @@ static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_add_tr
     if (_self->__symbols_traitops_vptr->ensure_trait_table_capacity(_self, (_self->owner->adt.ntraits + 1)) != 0)     {
         return (-1);
     }
-    _self->owner->adt.traits[_self->owner->adt.ntraits].name = ct_source_ct_intern(name);
+    _self->owner->adt.traits[_self->owner->adt.ntraits].name = ct_source_ct_InternNs_intern(name);
     if ((!_self->owner->adt.traits[_self->owner->adt.ntraits].name))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
-    _self->owner->adt.traits[_self->owner->adt.ntraits].path = ct_source_ct_intern("");
+    _self->owner->adt.traits[_self->owner->adt.ntraits].path = ct_source_ct_InternNs_intern("");
     if ((!_self->owner->adt.traits[_self->owner->adt.ntraits].path))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
-    _self->owner->adt.traits[_self->owner->adt.ntraits].ns = ct_source_ct_intern("");
+    _self->owner->adt.traits[_self->owner->adt.ntraits].ns = ct_source_ct_InternNs_intern("");
     if ((!_self->owner->adt.traits[_self->owner->adt.ntraits].ns))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -2024,7 +2025,7 @@ static __attribute__((unused)) int ct_symbols_AliasTable_symbols_TraitOps_impl_u
     if (nl == 0)     {
         return (-1);
     }
-    tname = ct_source_ct_intern_len(use, (int)(nl));
+    tname = ct_source_ct_InternNs_intern_len(use, (int)(nl));
     if ((!tname))     {
         return (-1);
     }
@@ -2084,11 +2085,11 @@ static __attribute__((unused)) int ct_symbols_ImportAliasTable_symbols_MethOps_a
         i = _self->owner->adt.nmeth;
         _self->owner->adt.nmeth++;
     }
-    _self->owner->adt.meth[i].host = ct_source_ct_intern(key);
+    _self->owner->adt.meth[i].host = ct_source_ct_InternNs_intern(key);
     if ((!_self->owner->adt.meth[i].host))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
-    _self->owner->adt.meth[i].name = ct_source_ct_intern(name);
+    _self->owner->adt.meth[i].name = ct_source_ct_InternNs_intern(name);
     if ((!_self->owner->adt.meth[i].name))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -2438,7 +2439,7 @@ static __attribute__((unused)) int ct_symbols_AdtTable_symbols_StructOps_add_str
     if ((!r))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
-    r->name = ct_source_ct_intern(name);
+    r->name = ct_source_ct_InternNs_intern(name);
     if ((!r->name))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -2697,7 +2698,7 @@ static __attribute__((unused)) int ct_symbols_FnRegistry_symbols_FnOps_resolve_f
     int hits;
     (void)(_self);
     if ((_self->owner->scope.ns && _self->owner->scope.ns[0]))     {
-        full = ct_source_ct_intern_join(_self->owner->scope.ns, name);
+        full = ct_source_ct_InternNs_join(_self->owner->scope.ns, name);
         if ((!full))         {
             return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
         }
@@ -2918,7 +2919,7 @@ static __attribute__((unused)) const char * ct_symbols_CNameTable_symbols_CNameO
         name = "";
     }
     if (((!_self->owner->scope.ns_src) || (!_self->owner->scope.ns_src[0])))     {
-        return ct_source_ct_intern(name);
+        return ct_source_ct_InternNs_intern(name);
     }
     return ct_source_ct_internf("%s::%s", _self->owner->scope.ns_src, name);
 }
@@ -3052,9 +3053,9 @@ static __attribute__((unused)) int ct_symbols_CNameTable_symbols_CNameOps_cname_
     }
     ci = _self->owner->cnames.ncname;
     r = (&_self->owner->cnames.cnames[ci]);
-    r->cname = ct_source_ct_intern(cname);
-    r->src = ct_source_ct_intern(src);
-    r->file = ct_source_ct_intern((file ? file : ""));
+    r->cname = ct_source_ct_InternNs_intern(cname);
+    r->src = ct_source_ct_InternNs_intern(src);
+    r->file = ct_source_ct_InternNs_intern((file ? file : ""));
     if ((((!r->cname) || (!r->src)) || (!r->file)))     {
         return _self->__symbols_cnameops_vptr->fail(_self, "out of memory");
     }
@@ -3112,7 +3113,7 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_b
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, ct_source_ct_internf("type alias '%s' conflicts with an existing type", name));
     }
     if ((_self->owner->scope.ns && _self->owner->scope.ns[0]))     {
-        const char * qn = ct_source_ct_intern_join(_self->owner->scope.ns, name);
+        const char * qn = ct_source_ct_InternNs_join(_self->owner->scope.ns, name);
         if ((!qn))         {
             return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
         }
@@ -3128,7 +3129,7 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_b
             }
             _self->owner->aliases.taliases[i].line = line;
             _self->owner->aliases.taliases[i].is_pub = is_pub;
-            _self->owner->aliases.taliases[i].path = ct_source_ct_intern(path);
+            _self->owner->aliases.taliases[i].path = ct_source_ct_InternNs_intern(path);
             if ((!_self->owner->aliases.taliases[i].path))             {
                 return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
             }
@@ -3137,7 +3138,7 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_b
             if (_self->owner->aliases.ntachain >= MAX_ALIAS_CHAIN)             {
                 return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "type alias expansion is too deep");
             }
-            _self->owner->aliases.tachain[_self->owner->aliases.ntachain] = ct_source_ct_intern(name);
+            _self->owner->aliases.tachain[_self->owner->aliases.ntachain] = ct_source_ct_InternNs_intern(name);
             if ((!_self->owner->aliases.tachain[_self->owner->aliases.ntachain]))             {
                 return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
             }
@@ -3145,11 +3146,11 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_b
             return 0;
         }
         memset((&_self->owner->aliases.taliases[i]), 0, sizeof(_self->owner->aliases.taliases[i]));
-        _self->owner->aliases.taliases[i].name = ct_source_ct_intern(name);
+        _self->owner->aliases.taliases[i].name = ct_source_ct_InternNs_intern(name);
         if ((!_self->owner->aliases.taliases[i].name))         {
             return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
         }
-        _self->owner->aliases.taliases[i].path = ct_source_ct_intern(path);
+        _self->owner->aliases.taliases[i].path = ct_source_ct_InternNs_intern(path);
         if ((!_self->owner->aliases.taliases[i].path))         {
             return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
         }
@@ -3160,7 +3161,7 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_b
         if (_self->owner->aliases.ntachain >= MAX_ALIAS_CHAIN)         {
             return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "type alias expansion is too deep");
         }
-        _self->owner->aliases.tachain[_self->owner->aliases.ntachain] = ct_source_ct_intern(name);
+        _self->owner->aliases.tachain[_self->owner->aliases.ntachain] = ct_source_ct_InternNs_intern(name);
         if ((!_self->owner->aliases.tachain[_self->owner->aliases.ntachain]))         {
             return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
         }
@@ -3181,11 +3182,11 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_b
     i = _self->owner->aliases.ntalias;
     _self->owner->aliases.ntalias++;
     memset((&_self->owner->aliases.taliases[i]), 0, sizeof(_self->owner->aliases.taliases[i]));
-    _self->owner->aliases.taliases[i].name = ct_source_ct_intern(name);
+    _self->owner->aliases.taliases[i].name = ct_source_ct_InternNs_intern(name);
     if ((!_self->owner->aliases.taliases[i].name))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
-    _self->owner->aliases.taliases[i].path = ct_source_ct_intern(path);
+    _self->owner->aliases.taliases[i].path = ct_source_ct_InternNs_intern(path);
     if ((!_self->owner->aliases.taliases[i].path))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -3196,7 +3197,7 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_b
     if (_self->owner->aliases.ntachain >= MAX_ALIAS_CHAIN)     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "type alias expansion is too deep");
     }
-    _self->owner->aliases.tachain[_self->owner->aliases.ntachain] = ct_source_ct_intern(name);
+    _self->owner->aliases.tachain[_self->owner->aliases.ntachain] = ct_source_ct_InternNs_intern(name);
     if ((!_self->owner->aliases.tachain[_self->owner->aliases.ntachain]))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -3217,7 +3218,7 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_f
     if (i < 0)     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "internal: type alias declaration is not open");
     }
-    tgt = ct_source_ct_intern(target);
+    tgt = ct_source_ct_InternNs_intern(target);
     if ((!tgt))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -3260,11 +3261,11 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_a
     i = _self->owner->aliases.ntalias;
     _self->owner->aliases.ntalias++;
     memset((&_self->owner->aliases.taliases[i]), 0, sizeof(_self->owner->aliases.taliases[i]));
-    _self->owner->aliases.taliases[i].name = ct_source_ct_intern(name);
+    _self->owner->aliases.taliases[i].name = ct_source_ct_InternNs_intern(name);
     if ((!_self->owner->aliases.taliases[i].name))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
-    _self->owner->aliases.taliases[i].path = ct_source_ct_intern(path);
+    _self->owner->aliases.taliases[i].path = ct_source_ct_InternNs_intern(path);
     if ((!_self->owner->aliases.taliases[i].path))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -3301,15 +3302,15 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_a
     i = _self->owner->aliases.ntalias;
     _self->owner->aliases.ntalias++;
     memset((&_self->owner->aliases.taliases[i]), 0, sizeof(_self->owner->aliases.taliases[i]));
-    _self->owner->aliases.taliases[i].name = ct_source_ct_intern(name);
+    _self->owner->aliases.taliases[i].name = ct_source_ct_InternNs_intern(name);
     if ((!_self->owner->aliases.taliases[i].name))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
-    _self->owner->aliases.taliases[i].target = ct_source_ct_intern(target);
+    _self->owner->aliases.taliases[i].target = ct_source_ct_InternNs_intern(target);
     if ((!_self->owner->aliases.taliases[i].target))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
-    _self->owner->aliases.taliases[i].path = ct_source_ct_intern(path);
+    _self->owner->aliases.taliases[i].path = ct_source_ct_InternNs_intern(path);
     if ((!_self->owner->aliases.taliases[i].path))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -3344,7 +3345,7 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_e
     const char * pooled;
     i = _self->__symbols_typealiasops_vptr->find_type_alias(_self, name);
     if (i < 0)     {
-        pooled = ct_source_ct_intern(name);
+        pooled = ct_source_ct_InternNs_intern(name);
         if ((!pooled))         {
             return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
         }
@@ -3355,7 +3356,7 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_e
         if ((!_self->owner->aliases.alias_decl))         {
             return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, ct_source_ct_internf("type alias '%s' must be declared before it is used", name));
         }
-        pooled = ct_source_ct_intern(name);
+        pooled = ct_source_ct_InternNs_intern(name);
         if ((!pooled))         {
             return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
         }
@@ -3386,7 +3387,7 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_e
     if (_self->owner->aliases.ntachain >= MAX_ALIAS_CHAIN)     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "type alias expansion is too deep");
     }
-    _self->owner->aliases.tachain[_self->owner->aliases.ntachain] = ct_source_ct_intern(name);
+    _self->owner->aliases.tachain[_self->owner->aliases.ntachain] = ct_source_ct_InternNs_intern(name);
     if ((!_self->owner->aliases.tachain[_self->owner->aliases.ntachain]))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -3420,7 +3421,7 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_e
             while ((text[i] && (isalnum((unsigned char)(text[i])) || (text[i] == '_'))))             {
                 i++;
             }
-            tok = ct_source_ct_intern_len((text + start), (i - start));
+            tok = ct_source_ct_InternNs_intern_len((text + start), (i - start));
             if ((!tok))             {
                 goto oom;
             }
@@ -3462,7 +3463,7 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_e
             }
         }
     }
-    pooled = ct_source_ct_intern(buf);
+    pooled = ct_source_ct_InternNs_intern(buf);
     ct_source_ct_text_free((&buf), (&cap));
     if ((!pooled))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
@@ -3670,11 +3671,11 @@ static __attribute__((unused)) int ct_symbols_TmplReg_symbols_TmplOps_ct_tmpl_ad
         return (-1);
     }
     n = _self->nrows;
-    t[n].name = ct_source_ct_intern(name);
+    t[n].name = ct_source_ct_InternNs_intern(name);
     if ((!t[n].name))     {
         return (-1);
     }
-    t[n].full = ct_source_ct_intern(full);
+    t[n].full = ct_source_ct_InternNs_intern(full);
     if ((!t[n].full))     {
         return (-1);
     }
@@ -3822,11 +3823,11 @@ static __attribute__((unused)) int ct_symbols_InstReg_symbols_InstOps_ct_inst_ad
         return (-1);
     }
     n = _self->nrows;
-    t[n].name = ct_source_ct_intern(name);
+    t[n].name = ct_source_ct_InternNs_intern(name);
     if ((!t[n].name))     {
         return (-1);
     }
-    t[n].tmpl = ct_source_ct_intern(tmpl);
+    t[n].tmpl = ct_source_ct_InternNs_intern(tmpl);
     if ((!t[n].tmpl))     {
         return (-1);
     }
@@ -4136,7 +4137,7 @@ static __attribute__((unused)) int ct_symbols_ImplReg_symbols_ImplOps_ct_impl_ad
         return (-1);
     }
     n = _self->nrows;
-    t[n].tmpl = ct_source_ct_intern(tmpl);
+    t[n].tmpl = ct_source_ct_InternNs_intern(tmpl);
     if ((!t[n].tmpl))     {
         return (-1);
     }
@@ -4157,7 +4158,7 @@ static __attribute__((unused)) int ct_symbols_ImplReg_symbols_ImplOps_ct_impl_ad
     for (k = 0; k < nargs; k++)     {
         snprintf(t[n].pat[k], MAX_TEXT, "%s", ((pats && pats[k]) ? pats[k] : ""));
     }
-    t[n].use = ct_source_ct_intern(use);
+    t[n].use = ct_source_ct_InternNs_intern(use);
     if ((!t[n].use))     {
         return (-1);
     }
@@ -4435,11 +4436,11 @@ static __attribute__((unused)) int ct_symbols_AdtReg_symbols_AdtOps_ct_adt_add(v
     }
     a = _self->rows;
     i = n;
-    a[i].name = ct_source_ct_intern((name ? name : ""));
+    a[i].name = ct_source_ct_InternNs_intern((name ? name : ""));
     if ((!a[i].name))     {
         return (-1);
     }
-    a[i].full = ct_source_ct_intern((full ? full : ""));
+    a[i].full = ct_source_ct_InternNs_intern((full ? full : ""));
     if ((!a[i].full))     {
         return (-1);
     }
@@ -4493,11 +4494,11 @@ static __attribute__((unused)) int ct_symbols_AdtReg_symbols_AdtOps_ct_adt_add_v
     }
     a = _self->rows;
     v = a[adt].nvariants;
-    a[adt].variants[v].name = ct_source_ct_intern((name ? name : ""));
+    a[adt].variants[v].name = ct_source_ct_InternNs_intern((name ? name : ""));
     if ((!a[adt].variants[v].name))     {
         return (-1);
     }
-    a[adt].variants[v].cname = ct_source_ct_intern((cname ? cname : ""));
+    a[adt].variants[v].cname = ct_source_ct_InternNs_intern((cname ? cname : ""));
     if ((!a[adt].variants[v].cname))     {
         return (-1);
     }
@@ -4527,11 +4528,11 @@ static __attribute__((unused)) int ct_symbols_AdtReg_symbols_AdtOps_ct_adt_add_f
     }
     a = _self->rows;
     f = a[adt].variants[v].nfields;
-    a[adt].variants[v].fields[f].name = ct_source_ct_intern((name ? name : ""));
+    a[adt].variants[v].fields[f].name = ct_source_ct_InternNs_intern((name ? name : ""));
     if ((!a[adt].variants[v].fields[f].name))     {
         return (-1);
     }
-    a[adt].variants[v].fields[f].type = ct_source_ct_intern((type ? type : ""));
+    a[adt].variants[v].fields[f].type = ct_source_ct_InternNs_intern((type ? type : ""));
     if ((!a[adt].variants[v].fields[f].type))     {
         return (-1);
     }
@@ -4589,7 +4590,7 @@ static __attribute__((unused)) int ct_symbols_AdtReg_symbols_AdtOps_ct_adt_add_t
     }
     a = _self->rows;
     k = a[adt].ntparams;
-    a[adt].tparams[k] = ct_source_ct_intern((name ? name : ""));
+    a[adt].tparams[k] = ct_source_ct_InternNs_intern((name ? name : ""));
     if ((!a[adt].tparams[k]))     {
         return (-1);
     }
@@ -4645,7 +4646,7 @@ static __attribute__((unused)) int ct_symbols_AdtReg_symbols_AdtOps_ct_adt_inst_
             if ((sub && strchr(sub, '<')))             {
                 char * rbuf = ct_source_ct_scratch_alloc(CAP_LIMIT);
                 if ((rbuf && (_self->owner->registries.inst.__symbols_instops_vptr->ct_inst_resolve(&_self->owner->registries.inst, sub, rbuf, CAP_LIMIT) == 0)))                 {
-                    const char * pooled = ct_source_ct_intern(rbuf);
+                    const char * pooled = ct_source_ct_InternNs_intern(rbuf);
                     if ((!pooled))                     {
                         return (-1);
                     }
@@ -4747,7 +4748,7 @@ const char * ct_symbols_AdtTable_recv_key(const char * stype) {
     while (((n > 0) && ((base[(n - 1)] == ' ') || (base[(n - 1)] == '*'))))     {
         n--;
     }
-    return ct_source_ct_intern_len(base, (int)(n));
+    return ct_source_ct_InternNs_intern_len(base, (int)(n));
 }
 
 /* selfhost/ct-ast/symbols/Symbols.h.ct:29 */

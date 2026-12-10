@@ -381,9 +381,9 @@ pub static int tir_type_intern(struct TModule *m, const char *spelling,
                     (int)sizeof(struct ct_ttype)) != 0) return -1;
     free_param = ct_TmodTypes::tir_free_param(spelling);
     kind = ct_TmodTypes::tir_type_kind(spelling, free_param);
-    cs = source::ct_intern(spelling);
+    cs = source::ct_InternNs::intern(spelling);
     if (!cs) return -1;
-    key = source::ct_intern(key);
+    key = source::ct_InternNs::intern(key);
     if (!key) return -1;
     slot = m->pools.ntypes;
     id = slot + 1;
@@ -420,7 +420,7 @@ pub static int tmod_type(struct TModule *m, const char *spelling, int in_templat
         if (spelling[i + 1] >= 'a' && spelling[i + 1] <= 'z') continue;
         if (spelling[i + 1] >= '0' && spelling[i + 1] <= '9') continue;
         if (i > 0 && (spelling[i - 1] >= 'a' && spelling[i - 1] <= 'z')) continue;
-        tname = source::ct_intern_len(spelling + i, 1);
+        tname = source::ct_InternNs::intern_len(spelling + i, 1);
     }
     if (!tname || strcmp(tname, spelling) == 0) return id;
     pt = ct_TmodTypes::tir_type_intern(m, tname, 1, (int *)0);
@@ -574,7 +574,7 @@ impl ct_TmodStore {
         if (strcmp(m->files.files[i], path) == 0) return i + 1;
     if (ct_TmodTypes::tir_reserve((void **)&m->files.files, &m->files.fcap, m->files.nfiles + 1,
                     (int)sizeof(*m->files.files)) != 0) return -1;
-    pooled = source::ct_intern(path);
+    pooled = source::ct_InternNs::intern(path);
     if (!pooled) return -1;
     m->files.files[m->files.nfiles] = pooled;
     m->files.nfiles++;
@@ -755,7 +755,7 @@ impl ct_TmodBody {
     s = &m->body.scopes[scope - 1];
     if (ct_TmodTypes::tir_reserve((void **)&s->vars, &s->vcap, s->nvars + 1,
                     (int)sizeof(int)) != 0) return -1;
-    pooled = source::ct_intern(name ? name : "");
+    pooled = source::ct_InternNs::intern(name ? name : "");
     if (!pooled) return -1;
     slot = m->body.nvars;
     id = slot + 1;
@@ -849,7 +849,7 @@ impl ct_TmodInsts {
 
     if (ct_TmodTypes::tir_reserve((void **)&m->body.members, &m->body.mcap, m->body.nmembers + 1,
                     (int)sizeof(struct ct_tmember)) != 0) return -1;
-    pooled = source::ct_intern(name ? name : "");
+    pooled = source::ct_InternNs::intern(name ? name : "");
     if (!pooled) return -1;
     slot = m->body.nmembers;
     m->body.members[slot].owner = owner;
@@ -880,7 +880,7 @@ impl ct_TmodAdt {
 
     if (ct_TmodTypes::tir_reserve((void **)&m->adt.structs, &m->adt.stcap, m->adt.nstructs + 1,
                     (int)sizeof(struct ct_tstruct)) != 0) return -1;
-    pooled = source::ct_intern(name ? name : "");
+    pooled = source::ct_InternNs::intern(name ? name : "");
     if (!pooled) return -1;
     slot = m->adt.nstructs;
     id = slot + 1;
@@ -899,7 +899,7 @@ impl ct_TmodAdt {
     s = &m->adt.structs[srow - 1];
     if (ct_TmodTypes::tir_reserve((void **)&s->uses, &s->ucap, s->nuses + 1,
                     (int)sizeof(const char *)) != 0) return -1;
-    pooled = source::ct_intern(use ? use : "");
+    pooled = source::ct_InternNs::intern(use ? use : "");
     if (!pooled) return -1;
     s->uses[s->nuses] = pooled;
     s->nuses++;
@@ -915,9 +915,9 @@ impl ct_TmodAdt {
     s = &m->adt.structs[srow - 1];
     if (ct_TmodTypes::tir_reserve((void **)&s->fields, &s->fcap, s->nfields + 1,
                     (int)sizeof(struct ct_tfieldinfo)) != 0) return -1;
-    pn = source::ct_intern(name ? name : "");
-    pt = source::ct_intern(type ? type : "");
-    pd = source::ct_intern(dims ? dims : "");
+    pn = source::ct_InternNs::intern(name ? name : "");
+    pt = source::ct_InternNs::intern(type ? type : "");
+    pd = source::ct_InternNs::intern(dims ? dims : "");
     if (!pn || !pt || !pd) return -1;
     s->fields[s->nfields].name = pn;
     s->fields[s->nfields].type = pt;
@@ -941,8 +941,8 @@ impl ct_TmodAdt {
 
     if (ct_TmodTypes::tir_reserve((void **)&m->adt.adts, &m->adt.adcap, m->adt.nadts + 1,
                     (int)sizeof(struct ct_tadt)) != 0) return -1;
-    pn = source::ct_intern(name ? name : "");
-    pf = source::ct_intern(full ? full : "");
+    pn = source::ct_InternNs::intern(name ? name : "");
+    pf = source::ct_InternNs::intern(full ? full : "");
     if (!pn || !pf) return -1;
     slot = m->adt.nadts;
     id = slot + 1;
@@ -962,8 +962,8 @@ impl ct_TmodAdt {
     a = &m->adt.adts[adt - 1];
     if (ct_TmodTypes::tir_reserve((void **)&a->variants, &a->vcap, a->nvariants + 1,
                     (int)sizeof(struct ct_tadvariant)) != 0) return -1;
-    pn = source::ct_intern(name ? name : "");
-    pc = source::ct_intern(cname ? cname : "");
+    pn = source::ct_InternNs::intern(name ? name : "");
+    pc = source::ct_InternNs::intern(cname ? cname : "");
     if (!pn || !pc) return -1;
     a->variants[a->nvariants].name = pn;
     a->variants[a->nvariants].cname = pc;
@@ -983,8 +983,8 @@ impl ct_TmodAdt {
     v = &a->variants[variant];
     if (ct_TmodTypes::tir_reserve((void **)&v->fields, &v->fcap, v->nfields + 1,
                     (int)sizeof(struct ct_tadtfield)) != 0) return -1;
-    pn = source::ct_intern(name ? name : "");
-    pt = source::ct_intern(type ? type : "");
+    pn = source::ct_InternNs::intern(name ? name : "");
+    pt = source::ct_InternNs::intern(type ? type : "");
     if (!pn || !pt) return -1;
     v->fields[v->nfields].name = pn;
     v->fields[v->nfields].type = pt;
@@ -1009,7 +1009,7 @@ impl ct_TmodAdt {
 
     if (ct_TmodTypes::tir_reserve((void **)&m->adt.roots, &m->adt.rcap, m->adt.nroots + 1,
                     (int)sizeof(struct ct_troot)) != 0) return -1;
-    pooled = source::ct_intern(name ? name : "");
+    pooled = source::ct_InternNs::intern(name ? name : "");
     if (!pooled) return -1;
     slot = m->adt.nroots;
     m->adt.roots[slot].kind = kind;

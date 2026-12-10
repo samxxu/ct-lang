@@ -27,6 +27,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -719,10 +720,10 @@ const char * ct_emit_ct_EmitTextNs_ret_ctype(struct symbols_Symbols * sym, int i
             free(res);
             return (const char *)(0);
         }
-        pooled = ct_source_ct_intern(res);
+        pooled = ct_source_ct_InternNs_intern(res);
         free(res);
         return pooled;
     }
-    return ct_source_ct_intern(cur);
+    return ct_source_ct_InternNs_intern(cur);
 }
 

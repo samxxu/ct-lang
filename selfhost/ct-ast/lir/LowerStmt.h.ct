@@ -189,9 +189,9 @@ impl LowerSession {
                 if (cs > 0 && stmts[cs - 1] == '\n') cs--;
             }
             (void)cn;
-            self->cursor.l->stmts[sid - 1].count = source::ct_intern(cnt);
+            self->cursor.l->stmts[sid - 1].count = source::ct_InternNs::intern(cnt);
             self->cursor.l->stmts[sid - 1].vptr =
-                source::ct_intern_len(stmts, cs);
+                source::ct_InternNs::intern_len(stmts, cs);
             self->cursor.l->stmts[sid - 1].vptr_loop = 1;
     return 1;
 }
@@ -223,7 +223,7 @@ impl LowerSession {
                 bl = (int)strlen(tag);
                 while (bl > 0 && (tag[bl - 1] == '*'
                                   || tag[bl - 1] == ' ')) bl--;
-                base = source::ct_intern_len(tag, bl);
+                base = source::ct_InternNs::intern_len(tag, bl);
                 recv = source::ct_internf("(*%s)",
                                                  v->name ? v->name : "");
                 if (self->lw_vptr_stmts( base, recv, stmts,
@@ -234,7 +234,7 @@ impl LowerSession {
                 if (cs > 0 && stmts[cs - 1] == '\n') cs--;
                 if (cs > 0) {
                     self->cursor.l->stmts[sid - 1].vptr =
-                        source::ct_intern_len(stmts, cs);
+                        source::ct_InternNs::intern_len(stmts, cs);
                     self->cursor.l->stmts[sid - 1].vptr_loop = 0;
                 }
             }
@@ -270,12 +270,12 @@ impl LowerSession {
 
     sid = ct_LmodBody::lmod_new_stmt(self->cursor.l, LS_MATCHBIND, 0, source::ct_PosNs::new(0, 0));
     if (sid <= 0) { self->flags.hard = 1; return -1; }
-    self->cursor.l->stmts[sid - 1].spelling = source::ct_intern(type ? type : "");
-    self->cursor.l->stmts[sid - 1].name = source::ct_intern(name ? name : "");
+    self->cursor.l->stmts[sid - 1].spelling = source::ct_InternNs::intern(type ? type : "");
+    self->cursor.l->stmts[sid - 1].name = source::ct_InternNs::intern(name ? name : "");
     /* v1-PH-2 S4: the full accessor after the match temporary (`.` / `->`,
        or `*` for a pointer subject bound whole). */
-    self->cursor.l->stmts[sid - 1].member = source::ct_intern(path ? path : "");
-    self->cursor.l->stmts[sid - 1].text = source::ct_intern(conds ? conds : "");
+    self->cursor.l->stmts[sid - 1].member = source::ct_InternNs::intern(path ? path : "");
+    self->cursor.l->stmts[sid - 1].text = source::ct_InternNs::intern(conds ? conds : "");
     k = self->lw_own_kind( type);
     self->cursor.l->stmts[sid - 1].fname = k ? self->lw_own_prefix( type, k) : "";
     self->cursor.l->stmts[sid - 1].target = match_temp;
@@ -310,7 +310,7 @@ impl LowerSession {
     else if (strncmp(sp, "union ", 6) == 0) sp += 6;
     bl = strlen(sp);
     while (bl > 0 && (sp[bl - 1] == '*' || sp[bl - 1] == ' ')) bl--;
-    b = source::ct_intern_len(sp, (int)bl);
+    b = source::ct_InternNs::intern_len(sp, (int)bl);
     if (!b) { self->flags.hard = 1; return 0; }
     base = b;
     sid = ct_LmodBody::lmod_new_stmt(self->cursor.l, LS_DROP, s->span.file, source::ct_PosNs::new(s->span.line, s->span.col));
@@ -844,7 +844,7 @@ impl LwStmtRec for LowerSession {
                 e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_RAW, s->span.file,
                                   source::ct_PosNs::new(s->span.line, s->span.col));
                 if (e <= 0) { self->flags.hard = 1; return 0; }
-                self->cursor.l->exprs[e - 1].text = source::ct_intern_len(buf, m);
+                self->cursor.l->exprs[e - 1].text = source::ct_InternNs::intern_len(buf, m);
                 self->cursor.l->exprs[e - 1].type = self->lw_type( v->type);
                 self->cursor.l->stmts[sid - 1].expr = e;
                 *out = sid;

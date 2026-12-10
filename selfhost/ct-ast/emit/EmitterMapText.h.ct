@@ -64,9 +64,9 @@ impl ct_EmitMapTextNs {
     const char *k = semantics::type_key_text(in);
 
     if (!k) return (const char *)0;
-    if (strncmp(k, "struct", 6) == 0) return source::ct_intern(k + 6);
-    if (strncmp(k, "union", 5) == 0) return source::ct_intern(k + 5);
-    if (strncmp(k, "enum", 4) == 0) return source::ct_intern(k + 4);
+    if (strncmp(k, "struct", 6) == 0) return source::ct_InternNs::intern(k + 6);
+    if (strncmp(k, "union", 5) == 0) return source::ct_InternNs::intern(k + 5);
+    if (strncmp(k, "enum", 4) == 0) return source::ct_InternNs::intern(k + 4);
     return k;
 }
 }
@@ -80,7 +80,7 @@ impl ct_EmitMapTextNs {
     if (!in) return (const char *)0;
     while (in[n] && in[n] != '[') n++;
     while (n > 0 && (in[n - 1] == ' ' || in[n - 1] == '\t')) n--;
-    return source::ct_intern_len(in, (int)n);
+    return source::ct_InternNs::intern_len(in, (int)n);
 }
 }
 
@@ -98,7 +98,7 @@ impl ct_EmitMapTextNs {
         n++;
         call++;
     }
-    return source::ct_intern_len(b, (int)n);
+    return source::ct_InternNs::intern_len(b, (int)n);
 }
 }
 

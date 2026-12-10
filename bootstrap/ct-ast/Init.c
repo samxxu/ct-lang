@@ -17,6 +17,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -950,7 +951,7 @@ const char * ct_emit_ct_InitNs_type_key(const char * type, int strip_stars) {
     while (((tl > 0) && ((b[(tl - 1)] == ' ') || (strip_stars && (b[(tl - 1)] == '*')))))     {
         tl--;
     }
-    return ct_source_ct_intern_len(b, (int)(tl));
+    return ct_source_ct_InternNs_intern_len(b, (int)(tl));
 }
 
 /* selfhost/ct-ast/emit/Init.h.ct:435 */

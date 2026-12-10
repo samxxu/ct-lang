@@ -145,14 +145,14 @@ pub const char *type_resolve_name( const char *name){
     if (strlen(name) < MAX_TEXT) {
         if (self->wire.sup->ps_resolve_type( name, buf, sizeof buf) != 0)
             return (const char *)0;
-        return source::ct_intern(buf);
+        return source::ct_InternNs::intern(buf);
     }
     struct BareTable *w11_bares_1 = symbols::sym_bares(self->wire.sym);
     return w11_bares_1->resolve_type_text(name);
 }
 
 pub const char *type_resolve_token(){
-    const char *tok = source::ct_intern_len(self->wire.stream.text_ptr(),
+    const char *tok = source::ct_InternNs::intern_len(self->wire.stream.text_ptr(),
                                                   self->wire.stream.text_len());
     if (!tok) return (const char *)0;
     return self->type_resolve_name( tok);
@@ -251,7 +251,7 @@ pub int functor_params( const char **plist_out){
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("...")) {
             if (pn == 0 || strcmp(plist, "void") == 0)
                 return self->wire.sup->ps_fail( "a variadic functor type needs a parameter before '...'");
-            plist = source::ct_intern_join(plist, ", ...");
+            plist = source::ct_InternNs::join(plist, ", ...");
             if (!plist) return self->wire.sup->ps_fail( "out of memory");
             self->wire.sup->ps_lex_next();
             break;
@@ -270,10 +270,10 @@ pub int functor_params( const char **plist_out){
         if (self->wire.stream.peek() == T_ID) self->wire.sup->ps_lex_next();
         joiner = (pn > 0) ? ", " : "";
         if (joiner[0]) {
-            plist = source::ct_intern_join(plist, joiner);
+            plist = source::ct_InternNs::join(plist, joiner);
             if (!plist) return self->wire.sup->ps_fail( "out of memory");
         }
-        plist = source::ct_intern_join(plist, pt);
+        plist = source::ct_InternNs::join(plist, pt);
         if (!plist) return self->wire.sup->ps_fail( "out of memory");
         pn++;
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(",")) {
@@ -438,7 +438,7 @@ pub int tp_fnptr( char *out, int cap, int *n){
                     return self->wire.sup->ps_fail( "expected a name in the function-pointer declarator");
                 /* keep the name here: parsing the parameter list below calls
                    `parse_type` again, which clears `fnptr_name` */
-                dname = source::ct_intern_len(self->wire.stream.text_ptr(),
+                dname = source::ct_InternNs::intern_len(self->wire.stream.text_ptr(),
                                                      self->wire.stream.text_len());
                 if (!dname) return self->wire.sup->ps_fail( "out of memory");
                 self->wire.sup->ps_lex_next();
@@ -463,7 +463,7 @@ pub int tp_fnptr( char *out, int cap, int *n){
                     if (!dim) return self->wire.sup->ps_fail( "out of memory");
                     if (!unsized) self->wire.sup->ps_lex_next();
                     if (self->wire.sup->ps_expect( "]") != 0) return -1;
-                    fdims = source::ct_intern_join(fdims, dim);
+                    fdims = source::ct_InternNs::join(fdims, dim);
                     if (!fdims) return self->wire.sup->ps_fail( "out of memory");
                 }
                 if (self->wire.sup->ps_expect( ")") != 0) return -1;
@@ -480,7 +480,7 @@ pub int tp_fnptr( char *out, int cap, int *n){
                         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("...")) {
                             if (pn == 0 || strcmp(plist, "void") == 0)
                                 return self->wire.sup->ps_fail( "a variadic function pointer needs a named parameter before '...'");
-                            plist = source::ct_intern_join(plist, ", ...");
+                            plist = source::ct_InternNs::join(plist, ", ...");
                             if (!plist) return self->wire.sup->ps_fail( "out of memory");
                             self->wire.sup->ps_lex_next();
                             break;
@@ -490,8 +490,8 @@ pub int tp_fnptr( char *out, int cap, int *n){
                             return self->wire.sup->ps_fail( "nested function pointers are not supported");
                         if (self->wire.stream.peek() == T_ID) self->wire.sup->ps_lex_next();
                         joiner = (pn > 0) ? ", " : "";
-                        plist = source::ct_intern_join(plist, joiner);
-                        if (plist) plist = source::ct_intern_join(plist, pt);
+                        plist = source::ct_InternNs::join(plist, joiner);
+                        if (plist) plist = source::ct_InternNs::join(plist, pt);
                         if (!plist) return self->wire.sup->ps_fail( "out of memory");
                         pn++;
                         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(",")) {
@@ -578,7 +578,7 @@ pub int tp_qualified( char *out, int cap, int *np){
         if (qp[0] == ':' && qp[1] == ':') {
             const char *qn;
             int qti;
-            qn = source::ct_intern_len(self->wire.stream.text_ptr(),
+            qn = source::ct_InternNs::intern_len(self->wire.stream.text_ptr(),
                                              self->wire.stream.text_len());
             if (!qn) return self->wire.sup->ps_fail( "out of memory");
             self->wire.sup->ps_lex_next();
@@ -588,8 +588,8 @@ pub int tp_qualified( char *out, int cap, int *np){
                 self->wire.sup->ps_lex_next();
                 if (self->wire.stream.peek() != T_ID)
                     return self->wire.sup->ps_fail( "expected a type name after '::'");
-                qn = source::ct_intern_join(qn, "_");
-                if (qn) qn = source::ct_intern_join(
+                qn = source::ct_InternNs::join(qn, "_");
+                if (qn) qn = source::ct_InternNs::join(
                                  qn, self->wire.stream.tok_cstr());
                 if (!qn) return self->wire.sup->ps_fail( "out of memory");
                 self->wire.sup->ps_lex_next();
@@ -618,7 +618,7 @@ pub int tp_qualified( char *out, int cap, int *np){
                     if (strcmp(resq, "box") == 0)
                         return self->wire.sup->ps_fail( "'box<T>' is no longer supported; write 'Box<T>'");
                     if (symbols::sym_adt(self->wire.sym)->regs->tmpl.ct_tmpl_find(resq, self->modes.cur_unit) >= 0) {
-                        g_expr_inst_override = source::ct_intern(resq);
+                        g_expr_inst_override = source::ct_InternNs::intern(resq);
                         if (!g_expr_inst_override)
                             return self->wire.sup->ps_fail( "out of memory");
                         if (self->slices.type_parse->parse_inst_type(out, cap) != 0)
@@ -900,7 +900,7 @@ static const char *inst_spell(const char *tname, int nargs, char **args)
                 args && args[i] ? args[i] : "") != 0) goto fail;
     }
     if (source::ct_text_cat(&buf, &cap, ">") != 0) goto fail;
-    pooled = source::ct_intern(buf);
+    pooled = source::ct_InternNs::intern(buf);
     source::ct_text_free(&buf, &cap);
     return pooled;
 fail:
@@ -1177,7 +1177,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
             free(buf);
             return rc;
         }
-        pooled = source::ct_intern(buf);
+        pooled = source::ct_InternNs::intern(buf);
         free(buf);
         if (!pooled) return self->e->wire.sup->ps_fail( "out of memory");
         *out = pooled;
@@ -1202,7 +1202,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
             tname = g_expr_inst_override;
             g_expr_inst_override = 0;
         } else {
-            tname = source::ct_intern_len(self->e->wire.stream.text_ptr(),
+            tname = source::ct_InternNs::intern_len(self->e->wire.stream.text_ptr(),
                                                  self->e->wire.stream.text_len());
             if (!tname) return self->e->wire.sup->ps_fail( "out of memory");
             self->e->wire.sup->ps_lex_next();
@@ -1395,7 +1395,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
             free(buf);
             return rc;
         }
-        pooled = source::ct_intern(buf);
+        pooled = source::ct_InternNs::intern(buf);
         free(buf);
         if (!pooled) return self->e->wire.sup->ps_fail( "out of memory");
         *out = pooled;

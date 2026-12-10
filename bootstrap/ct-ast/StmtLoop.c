@@ -101,6 +101,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -928,13 +929,13 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_foreach(void *self) {
     (*ct_ast_Arena_node(_self->e->wire.arena, s)).aux = aux;
     if (aux == 3)     {
         struct symbols_Scope * w11_scope_89 = ct_symbols_sym_scope(_self->e->wire.sym);
-        (*ct_ast_Arena_node(_self->e->wire.arena, s)).text2 = ct_source_ct_intern(w11_scope_89->__symbols_scopecoreops_vptr->var_at(w11_scope_89, vi)->cname);
+        (*ct_ast_Arena_node(_self->e->wire.arena, s)).text2 = ct_source_ct_InternNs_intern(w11_scope_89->__symbols_scopecoreops_vptr->var_at(w11_scope_89, vi)->cname);
         if ((!(*ct_ast_Arena_node(_self->e->wire.arena, s)).text2))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
     }
     else     {
-        (*ct_ast_Arena_node(_self->e->wire.arena, s)).text2 = ct_source_ct_intern((aux ? iname : ""));
+        (*ct_ast_Arena_node(_self->e->wire.arena, s)).text2 = ct_source_ct_InternNs_intern((aux ? iname : ""));
         if ((!(*ct_ast_Arena_node(_self->e->wire.arena, s)).text2))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
@@ -1108,11 +1109,11 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_range_init(void *self, 
     (*ct_ast_Arena_node(_self->e->wire.arena, e)).aux = (int)(cnt);
     (*ct_ast_Arena_node(_self->e->wire.arena, e)).line = line;
     if (is_vec)     {
-        (*ct_ast_Arena_node(_self->e->wire.arena, e)).text = ct_source_ct_intern(elemtype);
+        (*ct_ast_Arena_node(_self->e->wire.arena, e)).text = ct_source_ct_InternNs_intern(elemtype);
         if ((!(*ct_ast_Arena_node(_self->e->wire.arena, e)).text))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
-        (*ct_ast_Arena_node(_self->e->wire.arena, e)).text2 = ct_source_ct_intern(iname);
+        (*ct_ast_Arena_node(_self->e->wire.arena, e)).text2 = ct_source_ct_InternNs_intern(iname);
         if ((!(*ct_ast_Arena_node(_self->e->wire.arena, e)).text2))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }

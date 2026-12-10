@@ -211,7 +211,7 @@ impl ExprInstantiate for ct_ExprInstantiate {
         inst->is_static = 1;
         inst->is_pub = 0;
         inst->ntparams = 0;
-        inst->tparam = source::ct_intern("");
+        inst->tparam = source::ct_InternNs::intern("");
         if (!inst->tparam) return self->e->wire.sup->ps_fail( "out of memory");
         /* S1a-0 C2p-6: the return type is substituted with the pool-text form.
            The old fixed 160-byte copy failed for a 2000-byte argument and the
@@ -235,7 +235,7 @@ impl ExprInstantiate for ct_ExprInstantiate {
         symbols::sym_fns(self->e->wire.sym)->ginsts[i].func = gfi;
         symbols::sym_fns(self->e->wire.sym)->ginsts[i].row = ni;
         symbols::sym_fns(self->e->wire.sym)->ginsts[i].owner = self->e->modes.cur_unit;
-        symbols::sym_fns(self->e->wire.sym)->ginsts[i].targ = source::ct_intern(targ);
+        symbols::sym_fns(self->e->wire.sym)->ginsts[i].targ = source::ct_InternNs::intern(targ);
         if (!symbols::sym_fns(self->e->wire.sym)->ginsts[i].targ) return self->e->wire.sup->ps_fail( "out of memory");
         symbols::sym_fns(self->e->wire.sym)->ginsts[i].cname = inst->cname;
         symbols::sym_fns(self->e->wire.sym)->ginsts[i].line = srcpos.line;
@@ -299,7 +299,7 @@ impl ExprInstantiate for ct_ExprInstantiate {
         struct StructTmpl *tp;
 
         (void)self->e;
-        cur = source::ct_intern(spell);
+        cur = source::ct_InternNs::intern(spell);
         if (!cur) return (const char *)0;
         if (strncmp(ibase, "struct ", 7) == 0) {
             base = ibase + 7;

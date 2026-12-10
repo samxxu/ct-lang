@@ -587,10 +587,10 @@ impl LowerSession {
     if (f <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->funcs[f - 1].is_static = d->is_static;
     if (d->cname && d->cname[0])
-        self->cursor.l->funcs[f - 1].cname = source::ct_intern(d->cname);
+        self->cursor.l->funcs[f - 1].cname = source::ct_InternNs::intern(d->cname);
     self->cursor.l->funcs[f - 1].seam = (d->is_method && d->cname && d->cname[0])
                                   ? self->cursor.l->funcs[f - 1].cname
-                                  : source::ct_intern(d->name);
+                                  : source::ct_InternNs::intern(d->name);
     self->cursor.func = f;
     self->flags.func_scope = d->scope;
     self->flags.func_has_self = 0;

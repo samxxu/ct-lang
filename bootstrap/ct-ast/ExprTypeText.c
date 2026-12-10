@@ -23,6 +23,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -530,7 +531,7 @@ const char * ct_grammar_tnorm_text(const char * in) {
         prev = ct_grammar_id_char((unsigned char)((*in)));
         in++;
     }
-    pooled = ct_source_ct_intern(buf);
+    pooled = ct_source_ct_InternNs_intern(buf);
     ct_source_ct_text_free((&buf), (&cap));
     return pooled;
     fail:
@@ -557,7 +558,7 @@ const char * ct_grammar_tbase_text(const char * k) {
         }
         k++;
     }
-    pooled = ct_source_ct_intern(buf);
+    pooled = ct_source_ct_InternNs_intern(buf);
     ct_source_ct_text_free((&buf), (&cap));
     return pooled;
     fail:
@@ -780,7 +781,7 @@ int ct_grammar_subst_tparam(const char * spell, char * * names, char * * vals, i
             return (-1);
         }
     }
-    k = ct_source_ct_intern(kbuf);
+    k = ct_source_ct_InternNs_intern(kbuf);
     ct_source_ct_text_free((&kbuf), (&kcap));
     if ((!k))     {
         return (-1);
@@ -941,7 +942,7 @@ const char * ct_grammar_plist_next_text(const char * p, int * pos) {
         i++;
     }
     (*pos) = i;
-    return ct_source_ct_intern_len((p + start), (n - start));
+    return ct_source_ct_InternNs_intern_len((p + start), (n - start));
 }
 /* selfhost/ct-ast/grammar/ExprTypeText.h.ct:436 */
 const char * ct_grammar_subst_tparam_text(const char * spell, char * * names, char * * vals, int n) {
@@ -964,7 +965,7 @@ const char * ct_grammar_subst_tparam_text(const char * spell, char * * names, ch
             return (const char *)(0);
         }
     }
-    k = ct_source_ct_intern(kbuf);
+    k = ct_source_ct_InternNs_intern(kbuf);
     ct_source_ct_text_free((&kbuf), (&kcap));
     if ((!k))     {
         return (const char *)(0);
@@ -993,5 +994,5 @@ const char * ct_grammar_subst_tparam_text(const char * spell, char * * names, ch
             return (const char *)(0);
         }
     }
-    return ct_source_ct_intern(spell);
+    return ct_source_ct_InternNs_intern(spell);
 }

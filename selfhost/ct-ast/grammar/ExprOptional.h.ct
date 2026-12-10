@@ -151,7 +151,7 @@ static const char *trait_inst_spell(const char *tname, int nargs, char **args)
         source::ct_text_free(&buf, &cap);
         return (const char *)0;
     }
-    pooled = source::ct_intern(buf);
+    pooled = source::ct_InternNs::intern(buf);
     source::ct_text_free(&buf, &cap);
     return pooled;
 }
@@ -266,10 +266,10 @@ impl ExprOptional for ct_ExprOptional {
                 ct_PsUtilNs::path());
         n--;
         while (n > 0 && base[n - 1] == ' ') n--;
-        base = source::ct_intern_len(base, (int)n);
+        base = source::ct_InternNs::intern_len(base, (int)n);
         if (!base) return self->e->wire.sup->ps_fail( "out of memory");
         if (strncmp(base, "struct ", 7) == 0) {
-            base = source::ct_intern(base + 7);
+            base = source::ct_InternNs::intern(base + 7);
             if (!base) return self->e->wire.sup->ps_fail( "out of memory");
         }
         struct AdtTable *w11_adt_36 = symbols::sym_adt(self->e->wire.sym);
@@ -294,7 +294,7 @@ impl ExprOptional for ct_ExprOptional {
         (*self->e->wire.arena->node(m)).aux = 1;
         (*self->e->wire.arena->node(m)).line = srcpos.line;
         (*self->e->wire.arena->node(m)).num = srcpos.col;
-        (*self->e->wire.arena->node(m)).text = source::ct_intern(fname);
+        (*self->e->wire.arena->node(m)).text = source::ct_InternNs::intern(fname);
         if (!(*self->e->wire.arena->node(m)).text) return self->e->wire.sup->ps_fail( "out of memory");
         (*self->e->wire.arena->node(m)).text2 = fty;
         (*self->e->wire.arena->node(m)).text4 = rty;
@@ -323,7 +323,7 @@ impl ExprOptional for ct_ExprOptional {
         while (n > 0 && base[n - 1] == ' ') n--;
         n--;                            /* exactly one pointer layer */
         while (n > 0 && base[n - 1] == ' ') n--;
-        base = source::ct_intern_len(base, (int)n);
+        base = source::ct_InternNs::intern_len(base, (int)n);
         if (!base) return self->e->wire.sup->ps_fail( "out of memory");
         m = self->e->wire.sup->ps_new_node( N_OPT);
         if (m < 0) return -1;
@@ -340,7 +340,7 @@ impl ExprOptional for ct_ExprOptional {
             rty2 = source::ct_internf("%s *", ins[inst].ctype[1]);
             if (!rty2) return self->e->wire.sup->ps_fail( "out of memory");
             (*self->e->wire.arena->node(m)).aux = 3;
-            (*self->e->wire.arena->node(m)).text = source::ct_intern(base + 7);
+            (*self->e->wire.arena->node(m)).text = source::ct_InternNs::intern(base + 7);
             if (!(*self->e->wire.arena->node(m)).text) return self->e->wire.sup->ps_fail( "out of memory");
             (*self->e->wire.arena->node(m)).text2 = rty2;
             return m;
@@ -386,7 +386,7 @@ impl ExprTraitInst for ct_ExprOptional {
 
         n = (int)strlen(out);
         {
-            const char *tok = source::ct_intern_len(self->e->wire.stream.text_ptr(),
+            const char *tok = source::ct_InternNs::intern_len(self->e->wire.stream.text_ptr(),
                                                           self->e->wire.stream.text_len());
             if (!tok) return self->e->wire.sup->ps_fail( "out of memory");
             struct BareTable *w11_bares_8 = symbols::sym_bares(self->e->wire.sym);

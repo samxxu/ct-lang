@@ -55,6 +55,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -1766,7 +1767,7 @@ static const char * ct_semantics_ct_OwnPlanner_semantics_OwnRec_sb_expr_type_tex
         while (((ln > 0) && (out[(ln - 1)] == ' ')))         {
             ln--;
         }
-        return ct_source_ct_intern_len(out, (int)(ln));
+        return ct_source_ct_InternNs_intern_len(out, (int)(ln));
     }
     if (k == N_INDEX)     {
         out = _self->__semantics_ownrec_vptr->sb_expr_type_text(_self, h, (*ct_ast_Arena_node(h->arena, n)).a);
@@ -1782,7 +1783,7 @@ static const char * ct_semantics_ct_OwnPlanner_semantics_OwnRec_sb_expr_type_tex
             while (((ln > 0) && (out[(ln - 1)] == ' ')))             {
                 ln--;
             }
-            return ct_source_ct_intern_len(out, (int)(ln));
+            return ct_source_ct_InternNs_intern_len(out, (int)(ln));
         }
         return out;
     }
@@ -2168,8 +2169,8 @@ int ct_semantics_ct_OwnText_sb_scalar_text(const char * t) {
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:548 */
 int ct_semantics_ct_OwnSession_sb_begin(struct semantics_ct_OwnHost * h, const char * method, const char * recv) {
     ct_semantics_ct_OwnRows_own_obj()->host = h;
-    ct_semantics_ct_OwnRows_own_state()->method = ct_source_ct_intern((method ? method : ""));
-    ct_semantics_ct_OwnRows_own_state()->recv = ct_source_ct_intern((recv ? recv : ""));
+    ct_semantics_ct_OwnRows_own_state()->method = ct_source_ct_InternNs_intern((method ? method : ""));
+    ct_semantics_ct_OwnRows_own_state()->recv = ct_source_ct_InternNs_intern((recv ? recv : ""));
     return (ct_semantics_ct_OwnRows_own_state()->method && ct_semantics_ct_OwnRows_own_state()->recv);
 }
 
@@ -2211,7 +2212,7 @@ const char * ct_semantics_ct_OwnType_base_type_text(const char * type) {
     while (((n > 0) && ((b[(n - 1)] == ' ') || (b[(n - 1)] == '\t'))))     {
         n--;
     }
-    return ct_source_ct_intern_len(b, (int)(n));
+    return ct_source_ct_InternNs_intern_len(b, (int)(n));
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:592 */
@@ -2244,7 +2245,7 @@ const char * ct_semantics_ct_OwnText_emit_gsub_type_text(struct semantics_ct_Own
             free(res);
             return (const char *)(0);
         }
-        pooled = ct_source_ct_intern(res);
+        pooled = ct_source_ct_InternNs_intern(res);
         free(res);
         return pooled;
     }
@@ -2265,7 +2266,7 @@ const char * ct_semantics_ct_OwnText_sb_norm_text(struct semantics_ct_OwnHost * 
             return (const char *)(0);
         }
         if (ct_symbols_sym_adt(h->sym)->regs->inst.__symbols_instops_vptr->ct_inst_resolve(&ct_symbols_sym_adt(h->sym)->regs->inst, t, res, TEXT_LIMIT) == 0)         {
-            pooled = ct_source_ct_intern(res);
+            pooled = ct_source_ct_InternNs_intern(res);
             free(res);
             return pooled;
         }
@@ -2664,7 +2665,7 @@ void ct_semantics_ct_OwnBlock_sb_branch_hold(struct semantics_ct_OwnHost * h, in
 int ct_semantics_ct_OwnSession_sb_method_begin(struct semantics_ct_OwnHost * h, const char * text) {
     const char * m;
     (void)(h);
-    m = ct_source_ct_intern((text ? text : ""));
+    m = ct_source_ct_InternNs_intern((text ? text : ""));
     if ((!m))     {
         return 0;
     }
@@ -2817,8 +2818,8 @@ void ct_semantics_ct_OwnRet_sb_field_mark(struct semantics_ct_OwnHost * h, const
         }
         return;
     }
-    want = ct_source_ct_intern_join(base, ".");
-    want = (want ? ct_source_ct_intern_join(want, field) : (const char *)(0));
+    want = ct_source_ct_InternNs_join(base, ".");
+    want = (want ? ct_source_ct_InternNs_join(want, field) : (const char *)(0));
     if ((!want))     {
         return;
     }
@@ -3105,8 +3106,8 @@ void ct_semantics_ct_OwnDecl_sb_lpush(struct semantics_ct_OwnHost * h, const cha
     (void)(h);
     const char * pname;
     const char * ptype;
-    pname = ct_source_ct_intern(name);
-    ptype = ct_source_ct_intern(type);
+    pname = ct_source_ct_InternNs_intern(name);
+    ptype = ct_source_ct_InternNs_intern(type);
     if (((!pname) || (!ptype)))     {
         return;
     }
@@ -3169,8 +3170,8 @@ void ct_semantics_ct_OwnDecl_sb_push(struct semantics_ct_OwnHost * h, const char
     (void)(h);
     const char * pname;
     const char * ptype;
-    pname = ct_source_ct_intern(name);
-    ptype = ct_source_ct_intern(type);
+    pname = ct_source_ct_InternNs_intern(name);
+    ptype = ct_source_ct_InternNs_intern(type);
     if (((!pname) || (!ptype)))     {
         return;
     }

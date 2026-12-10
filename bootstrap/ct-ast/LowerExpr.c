@@ -110,6 +110,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -898,7 +899,7 @@ static int ct_lir_LowerSession_lir_LwExprRec_lw_eb_call_virtual(void *self, stru
         return 0;
     }
     _self->cursor.l->exprs[(e - 1)].text = t->text;
-    _self->cursor.l->exprs[(e - 1)].member = ct_source_ct_intern_len(t->target_key, trait_len);
+    _self->cursor.l->exprs[(e - 1)].member = ct_source_ct_InternNs_intern_len(t->target_key, trait_len);
     _self->cursor.l->exprs[(e - 1)].op = t->aux;
     _self->cursor.l->exprs[(e - 1)].type = ct_lir_LowerSession_lw_type(_self, t->type);
     for (i = 0; i < t->nkids; i++)     {
@@ -1360,7 +1361,7 @@ static int ct_lir_LowerSession_lir_LwExprRec_lw_eb_try(void *self, struct tir_ct
             return 0;
         }
         _self->cursor.l->exprs[(e - 1)].num = temp;
-        _self->cursor.l->exprs[(e - 1)].text = ct_source_ct_intern((t->text ? t->text : ""));
+        _self->cursor.l->exprs[(e - 1)].text = ct_source_ct_InternNs_intern((t->text ? t->text : ""));
         _self->cursor.l->exprs[(e - 1)].member = rtag;
         if (_self->__lir_lwexprrec_vptr->lw_expr_kid(_self, e, t->kids[0]) != 0)         {
             return 0;
@@ -1914,7 +1915,7 @@ void ct_lir_ct_LwExprNs_lw_conds_init(struct lir_ct_cond_text * c) {
 
 /* selfhost/ct-ast/lir/LowerExpr.h.ct:249 */
 const char * ct_lir_ct_LwExprNs_lw_conds_take(struct lir_ct_cond_text * c) {
-    const char * text = ct_source_ct_intern((c->buf ? c->buf : ""));
+    const char * text = ct_source_ct_InternNs_intern((c->buf ? c->buf : ""));
     ct_lir_ct_LwExprNs_lw_conds_free(c);
     return text;
 }
@@ -2274,7 +2275,7 @@ const char * ct_lir_LowerSession_lw_rewrite_raw(struct lir_LowerSession *self, c
     }
     b[o] = 0;
     {
-        const char * r = ct_source_ct_intern(b);
+        const char * r = ct_source_ct_InternNs_intern(b);
         free(b);
         return (r ? r : t);
     }

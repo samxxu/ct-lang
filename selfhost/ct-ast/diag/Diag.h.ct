@@ -105,7 +105,7 @@ struct Diag {
    is reported by the pool itself and an empty field keeps the printers safe. */
 static const char *diag_intern(const char *s)
 {
-    const char *p = source::ct_intern(s ? s : "");
+    const char *p = source::ct_InternNs::intern(s ? s : "");
     return p ? p : "";
 }
 

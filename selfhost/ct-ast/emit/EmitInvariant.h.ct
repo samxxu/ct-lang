@@ -362,11 +362,11 @@ impl EmitInvariant for Emitter {
 
         fault = getenv("CT_EMIT_INVARIANT_FAULT");
         if (fault && strcmp(fault, "temp-missing") == 0 && self->hoist.nhoist > 0) {
-            (*self->env.arena->node(self->hoist.hoist_calls[0])).text3 = source::ct_intern("");
+            (*self->env.arena->node(self->hoist.hoist_calls[0])).text3 = source::ct_InternNs::intern("");
             if (!(*self->env.arena->node(self->hoist.hoist_calls[0])).text3) return self->fail("out of memory");
         }
         if (fault && strcmp(fault, "temp-dup") == 0 && self->hoist.nhoist > 1) {
-            (*self->env.arena->node(self->hoist.hoist_calls[1])).text3 = source::ct_intern((*self->env.arena->node(self->hoist.hoist_calls[0])).text3);
+            (*self->env.arena->node(self->hoist.hoist_calls[1])).text3 = source::ct_InternNs::intern((*self->env.arena->node(self->hoist.hoist_calls[0])).text3);
             if (!(*self->env.arena->node(self->hoist.hoist_calls[1])).text3) return self->fail("out of memory");
         }
         for (i = 0; i < self->hoist.nhoist; i++) {

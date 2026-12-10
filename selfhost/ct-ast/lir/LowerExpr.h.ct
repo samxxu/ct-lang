@@ -248,7 +248,7 @@ impl ct_LwExprNs {
    empty accumulator is the empty string the callers used to pass. */
     pub static const char * lw_conds_take(struct ct_cond_text *c)
 {
-    const char *text = source::ct_intern(c->buf ? c->buf : "");
+    const char *text = source::ct_InternNs::intern(c->buf ? c->buf : "");
 
     ct_LwExprNs::lw_conds_free(c);
     return text;
@@ -568,7 +568,7 @@ impl LowerSession {
     }
     b[o] = 0;
     {
-        const char *r = source::ct_intern(b);
+        const char *r = source::ct_InternNs::intern(b);
         free(b);
         return r ? r : t;
     }
@@ -902,7 +902,7 @@ return e;
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].text = t->text;
     self->cursor.l->exprs[e - 1].member =
-        source::ct_intern_len(t->target_key, trait_len);
+        source::ct_InternNs::intern_len(t->target_key, trait_len);
     self->cursor.l->exprs[e - 1].op = t->aux;
     self->cursor.l->exprs[e - 1].type = self->lw_type( t->type);
     for (i = 0; i < t->nkids; i++) {
@@ -1283,7 +1283,7 @@ return e;
     e = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_TRY, t->span.file, source::ct_PosNs::new(t->span.line, t->span.col));
     if (e <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->exprs[e - 1].num = temp;
-    self->cursor.l->exprs[e - 1].text = source::ct_intern(
+    self->cursor.l->exprs[e - 1].text = source::ct_InternNs::intern(
         t->text ? t->text : "");        /* operand Result spelling */
     self->cursor.l->exprs[e - 1].member = rtag;   /* return Result tag */
     if (self->lw_expr_kid( e, t->kids[0]) != 0) return 0;

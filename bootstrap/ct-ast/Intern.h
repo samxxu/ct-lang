@@ -20,6 +20,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -481,10 +482,12 @@ struct cli_Driver;
 struct source_Intern {
     int unused;
 };
-const char * ct_source_ct_intern(const char *);
-const char * ct_source_ct_intern_len(const char *, int);
-const char * ct_source_ct_intern_join(const char *, const char *);
+struct source_ct_InternNs {
+};
 const char * ct_source_ct_internf(const char *, ...);
-void ct_source_ct_intern_reset(void);
+const char * ct_source_ct_InternNs_intern(const char * s);
+const char * ct_source_ct_InternNs_intern_len(const char * s, int len);
+const char * ct_source_ct_InternNs_join(const char * a, const char * b);
+void ct_source_ct_InternNs_reset();
 
 #endif

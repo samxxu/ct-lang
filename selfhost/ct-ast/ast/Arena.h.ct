@@ -236,7 +236,7 @@ impl Arena {
         if (self->nnode >= NODE_LIMIT) return -1;
         if (self->grow_nodes() != 0) return -1;
         n = self->nnode;
-        empty = source::ct_intern("");
+        empty = source::ct_InternNs::intern("");
         if (!empty) return -1;
         self->nnode++;
         self->nodes[n].kind = kind;

@@ -56,13 +56,13 @@ pub const char *range_spelling_text(struct TokenStream *ts)
 
     if (ts->peek() == T_NUM) {
         int n = ts->pos() - ts->tokstart();
-        if (n > 0) t = source::ct_intern_len(ts->src() + ts->tokstart(), n);
+        if (n > 0) t = source::ct_InternNs::intern_len(ts->src() + ts->tokstart(), n);
         else t = (const char *)0;
     } else {
-        t = source::ct_intern_len(ts->text_ptr(), ts->text_len());
+        t = source::ct_InternNs::intern_len(ts->text_ptr(), ts->text_len());
     }
     if (!t) return (const char *)0;
-    if (!t[0]) t = source::ct_intern("end of file");
+    if (!t[0]) t = source::ct_InternNs::intern("end of file");
     return t;
 }
 

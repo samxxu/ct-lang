@@ -342,7 +342,7 @@ pub const char *ci_signature_text( const char *bty,
         if (source::ct_text_cat(&buf, &cap, pt) != 0) goto fail;
     }
     if (source::ct_text_cat(&buf, &cap, ")") != 0) goto fail;
-    out = source::ct_intern(buf);
+    out = source::ct_InternNs::intern(buf);
     source::ct_text_free(&buf, &cap);
     return out ? out : (const char *)0;
 fail:
@@ -385,7 +385,7 @@ pub const char *ci_candidates_text( const char *bty,
         if (source::ct_text_cat(&buf, &cap, "'") != 0) goto fail;
         no++;
     }
-    out = source::ct_intern(buf);
+    out = source::ct_InternNs::intern(buf);
     source::ct_text_free(&buf, &cap);
     return out ? out : (const char *)0;
 fail:
@@ -509,7 +509,7 @@ pub const char *ckf_candidates_text( int si){
         if (source::ct_text_cat(&buf, &cap, nm) != 0) goto fail;
         if (source::ct_text_cat(&buf, &cap, "'") != 0) goto fail;
     }
-    out = source::ct_intern(buf);
+    out = source::ct_InternNs::intern(buf);
     source::ct_text_free(&buf, &cap);
     return out ? out : (const char *)0;
 fail:
@@ -619,7 +619,7 @@ impl ExprSubscript for ct_ExprSubscript {
                                                  ins[inst].carg[0]);
             }
         }
-        return source::ct_intern(base);
+        return source::ct_InternNs::intern(base);
     }
 
     int custom_index_label(const char *bty, char *out, int cap)
@@ -760,7 +760,7 @@ impl ExprSubscript for ct_ExprSubscript {
                 ncand++;
             }
             {
-                const char *cands = source::ct_intern(buf);
+                const char *cands = source::ct_InternNs::intern(buf);
                 source::ct_text_free(&buf, &cap);
                 buf = 0;
                 if (!cands) return self->e->wire.sup->ps_fail( "out of memory");
@@ -848,7 +848,7 @@ oom:
             if (source::ct_text_cat(&buf, &cap, "$") != 0) goto fail;
             if (source::ct_text_cat(&buf, &cap, ek) != 0) goto fail;
         }
-        out = source::ct_intern(buf);
+        out = source::ct_InternNs::intern(buf);
         source::ct_text_free(&buf, &cap);
         (void)k;
         return out ? out : (const char *)0;
@@ -884,7 +884,7 @@ fail:
            path rather than being half-decoded here. */
         for (i = 1; i < (int)n - 1; i++)
             if (lit[i] == '"' || lit[i] == '\\') return 0;
-        fname = source::ct_intern_len(lit + 1, (int)n - 2);
+        fname = source::ct_InternNs::intern_len(lit + 1, (int)n - 2);
         if (!fname) return self->e->wire.sup->ps_fail( "out of memory");
         if (!fname[0]) return 0;
         if (!self->e->ckf_receiver_ok( recv)) return 0;

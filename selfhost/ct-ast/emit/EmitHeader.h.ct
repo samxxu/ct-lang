@@ -178,7 +178,7 @@ impl ct_EmitHeaderNs {
     q = (int)strlen(nm);
     while (q > 0 && !(isalnum((unsigned char)nm[q - 1]) || nm[q - 1] == '_')) q--;
     if (!q) return 0;
-    nm = source::ct_intern_len(nm, q);
+    nm = source::ct_InternNs::intern_len(nm, q);
     if (!nm) return -1;
     for (j = 0; j < *ns; j++) if (strcmp(fwd[j], nm) == 0) return 0;
     if (*ns < cap) fwd[(*ns)++] = nm;

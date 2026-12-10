@@ -60,7 +60,6 @@ selfhost/ct-ast/semantics/DiagApi.h.ct	14
 selfhost/ct-ast/semantics/TraitSlot.h.ct	8
 selfhost/ct-ast/semantics/TypeCheck.h.ct	5
 selfhost/ct-ast/semantics/TypeInitRewrite.h.ct	6
-selfhost/ct-ast/source/Intern.h.ct	6
 selfhost/ct-ast/source/Sh.h.ct	20
 selfhost/ct-ast/symbols/Symbols.h.ct	30
 selfhost/ct-ast/symbols/SymbolsTypeText.h.ct	23

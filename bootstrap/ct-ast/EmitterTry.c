@@ -21,6 +21,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -618,7 +619,7 @@ const char * ct_emit_Emitter_emit_try_result_tag(struct emit_Emitter *self, cons
     if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= ct_symbols_sym_adt(_self->env.sym)->builtin_tmpl_hi)))     {
         return (const char *)(0);
     }
-    return ct_source_ct_intern(buf);
+    return ct_source_ct_InternNs_intern(buf);
 }
 
 /* selfhost/ct-ast/emit/EmitterTry.h.ct:66 */

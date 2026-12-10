@@ -587,7 +587,7 @@ impl StmtAggOps for ct_StmtAgg {
         while (bl > 0 && (bt[bl - 1] == ' ' || bt[bl - 1] == '\t')) bl--;
         if (bl == 0 || strchr(bt, '*') || strchr(bt, '[') || strchr(bt, '('))
             return -1;
-        base = source::ct_intern_len(bt, (int)bl);
+        base = source::ct_InternNs::intern_len(bt, (int)bl);
         if (!base) return -1;
         if (strcmp(base, "String") == 0 || strncmp(base, "Vec_", 4) == 0
             || strncmp(base, "Map_", 4) == 0)
@@ -710,7 +710,7 @@ impl StmtAggOps for ct_StmtAgg {
             if (m < 0) return -1;
             (*h_e->wire.arena->node(m)).a = v;
             (*h_e->wire.arena->node(m)).text2 =
-                source::ct_intern(w11_adt_47->struct_field_at(si, count)->name);
+                source::ct_InternNs::intern(w11_adt_47->struct_field_at(si, count)->name);
             if (!(*h_e->wire.arena->node(m)).text2)
                 return h_e->wire.sup->ps_fail( "out of memory");
             (*h_e->wire.arena->node(m)).line = eline;
@@ -1002,9 +1002,9 @@ impl StmtOwnOps for ct_StmtOwn {
             bl = strlen(tp);
             while (bl > 0 && (tp[bl - 1] == '*' || tp[bl - 1] == ' ')) bl--;
             if (bl >= 7 && strncmp(tp, "struct ", 7) == 0) {
-                base = source::ct_intern_len(tp + 7, (int)(bl - 7));
+                base = source::ct_InternNs::intern_len(tp + 7, (int)(bl - 7));
             } else {
-                base = source::ct_intern_len(tp, (int)bl);
+                base = source::ct_InternNs::intern_len(tp, (int)bl);
             }
             if (!base) return h_e->wire.sup->ps_fail( "out of memory");
             struct AdtTable *w11_adt_50 = symbols::sym_adt(h_e->wire.sym);
@@ -1021,9 +1021,9 @@ impl StmtOwnOps for ct_StmtOwn {
                 if (el > 0 && et[el - 1] == '*') {
                     while (el > 0 && (et[el - 1] == '*' || et[el - 1] == ' ')) el--;
                     if (el >= 7 && strncmp(et, "struct ", 7) == 0)
-                        eb = source::ct_intern_len(et + 7, (int)(el - 7));
+                        eb = source::ct_InternNs::intern_len(et + 7, (int)(el - 7));
                     else
-                        eb = source::ct_intern_len(et, (int)el);
+                        eb = source::ct_InternNs::intern_len(et, (int)el);
                     if (!eb) return h_e->wire.sup->ps_fail( "out of memory");
                     if (strcmp(eb, base) != 0)
                         return diag::ct_sem_error(srcpos,
@@ -1256,9 +1256,9 @@ impl StmtBraceOps for ct_StmtBrace {
         (*h_e->wire.arena->node(e)).a = head;
         (*h_e->wire.arena->node(e)).aux = count;
         (*h_e->wire.arena->node(e)).line = line;
-        (*h_e->wire.arena->node(e)).text = source::ct_intern(elem);
+        (*h_e->wire.arena->node(e)).text = source::ct_InternNs::intern(elem);
         if (!(*h_e->wire.arena->node(e)).text) return h_e->wire.sup->ps_fail( "out of memory");
-        (*h_e->wire.arena->node(e)).text2 = source::ct_intern(iname);
+        (*h_e->wire.arena->node(e)).text2 = source::ct_InternNs::intern(iname);
         if (!(*h_e->wire.arena->node(e)).text2) return h_e->wire.sup->ps_fail( "out of memory");
         return e;
     }
@@ -1323,7 +1323,7 @@ impl StmtBraceOps for ct_StmtBrace {
                     i++;
                 }
                 if (c == 0) {
-                    *out = source::ct_intern(buf);
+                    *out = source::ct_InternNs::intern(buf);
                     source::ct_text_free(&buf, &cap);
                     return 1;           /* strcmp stops at the first NUL */
                 }
@@ -1332,7 +1332,7 @@ impl StmtBraceOps for ct_StmtBrace {
                 if (source::ct_text_cat(&buf, &cap, one) != 0) goto fail;
             }
         }
-        *out = source::ct_intern(buf);
+        *out = source::ct_InternNs::intern(buf);
         source::ct_text_free(&buf, &cap);
         return 1;
     fail:
@@ -1484,9 +1484,9 @@ impl StmtBraceOps for ct_StmtBrace {
         (*h_e->wire.arena->node(e)).a = head;
         (*h_e->wire.arena->node(e)).aux = count;
         (*h_e->wire.arena->node(e)).line = line;
-        (*h_e->wire.arena->node(e)).text = source::ct_intern(entry);
+        (*h_e->wire.arena->node(e)).text = source::ct_InternNs::intern(entry);
         if (!(*h_e->wire.arena->node(e)).text) return h_e->wire.sup->ps_fail( "out of memory");
-        (*h_e->wire.arena->node(e)).text2 = source::ct_intern(iname);
+        (*h_e->wire.arena->node(e)).text2 = source::ct_InternNs::intern(iname);
         if (!(*h_e->wire.arena->node(e)).text2) return h_e->wire.sup->ps_fail( "out of memory");
         return e;
     }
@@ -1859,7 +1859,7 @@ impl StmtAssignOps for ct_StmtAssign {
                     struct Scope *w11_scope_152 = symbols::sym_scope(h_e->wire.sym);
                         w11_scope_152->var_at(svi0)->is_slice = 1;
                         w11_scope_152->var_at(svi0)->slice_elem =
-                            source::ct_intern(slice_elem);
+                            source::ct_InternNs::intern(slice_elem);
                         if (!w11_scope_152->var_at(svi0)->slice_elem)
                             return h_e->wire.sup->ps_fail( "out of memory");
                         w11_scope_152->var_at(svi0)->slice_const = slice_const;
@@ -2111,7 +2111,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
         if (h_e->wire.sup->ps_accept( ",")) {
             if (h_e->wire.stream.peek() != T_STR)
                 return h_e->wire.sup->ps_fail( "a static assertion message must be a string literal");
-            (*h_e->wire.arena->node(s)).text = source::ct_intern_len(h_e->wire.stream.text_ptr(), h_e->wire.stream.text_len());
+            (*h_e->wire.arena->node(s)).text = source::ct_InternNs::intern_len(h_e->wire.stream.text_ptr(), h_e->wire.stream.text_len());
             if (!(*h_e->wire.arena->node(s)).text) return h_e->wire.sup->ps_fail( "out of memory");
             h_e->wire.sup->ps_lex_next();
         }
@@ -2251,7 +2251,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
             }
             if (h_e->slices.defer->defer_active_depth() > 0
                 && h_e->slices.defer->defer_prepend(s, 0, is_err) != 0) return -1;
-            if (is_err) (*h_e->wire.arena->node(s)).text2 = source::ct_intern("err");
+            if (is_err) (*h_e->wire.arena->node(s)).text2 = source::ct_InternNs::intern("err");
             if (!(*h_e->wire.arena->node(s)).text2) return h_e->wire.sup->ps_fail( "out of memory");
             return s;
         }
@@ -2418,7 +2418,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
             return -1;
         if (ct_PsLeakNs::leak_active() && self->own->return_reads_autodrop(e)) {
             (*h_e->wire.arena->node(s)).aux = 1;
-            (*h_e->wire.arena->node(s)).text = source::ct_intern(symbols::sym_ctx(h_e->wire.sym)->ret_type);
+            (*h_e->wire.arena->node(s)).text = source::ct_InternNs::intern(symbols::sym_ctx(h_e->wire.sym)->ret_type);
             if (!(*h_e->wire.arena->node(s)).text) return h_e->wire.sup->ps_fail( "out of memory");
         }
         if (h_e->wire.sup->ps_expect( ";") != 0) return -1;
@@ -2434,12 +2434,12 @@ impl StmtSpecialOps for ct_StmtSpecial {
             if ((*h_e->wire.arena->node(s)).a >= 0 && symbols::sym_ctx(h_e->wire.sym)->ret_type[0]
                 && strcmp(symbols::sym_ctx(h_e->wire.sym)->ret_type, "void") != 0) {
                 (*h_e->wire.arena->node(s)).aux = 1;
-                (*h_e->wire.arena->node(s)).text = source::ct_intern(symbols::sym_ctx(h_e->wire.sym)->ret_type);
+                (*h_e->wire.arena->node(s)).text = source::ct_InternNs::intern(symbols::sym_ctx(h_e->wire.sym)->ret_type);
                 if (!(*h_e->wire.arena->node(s)).text) return h_e->wire.sup->ps_fail( "out of memory");
             }
             if (h_e->slices.defer->defer_prepend(s, 0, is_err) != 0) return -1;
         }
-        if (is_err) (*h_e->wire.arena->node(s)).text2 = source::ct_intern("err");
+        if (is_err) (*h_e->wire.arena->node(s)).text2 = source::ct_InternNs::intern("err");
         if (!(*h_e->wire.arena->node(s)).text2) return h_e->wire.sup->ps_fail( "out of memory");
         return s;
     }
@@ -2480,12 +2480,12 @@ impl StmtSpecialOps for ct_StmtSpecial {
                 if (strncmp(dp, "struct ", 7) == 0) dp += 7;
                 dl = strlen(dp);
                 while (dl > 0 && (dp[dl - 1] == '*' || dp[dl - 1] == ' ')) dl = dl - 1;
-                (*h_e->wire.arena->node(s)).text = source::ct_intern_len(dp, (int)dl);
+                (*h_e->wire.arena->node(s)).text = source::ct_InternNs::intern_len(dp, (int)dl);
                 if (!(*h_e->wire.arena->node(s)).text) return h_e->wire.sup->ps_fail( "out of memory");
                 struct AdtTable *w11_adt_60 = symbols::sym_adt(h_e->wire.sym);
                 si = w11_adt_60->find_struct((*h_e->wire.arena->node(s)).text);
                 if (si < 0 || !w11_adt_60->struct_at(si)->uses_drop) {
-                    (*h_e->wire.arena->node(s)).text = source::ct_intern("");
+                    (*h_e->wire.arena->node(s)).text = source::ct_InternNs::intern("");
                     if (!(*h_e->wire.arena->node(s)).text) return h_e->wire.sup->ps_fail( "out of memory");
                 }
             }
@@ -2696,7 +2696,7 @@ impl StmtSpecialAttrOps for ct_StmtSpecial {
             }
             h_e->wire.sup->ps_lex_next();
         }
-        expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix = source::ct_intern(dpx);
+        expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix = source::ct_InternNs::intern(dpx);
         free(dpx);
         if (!expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix) return h_e->wire.sup->ps_fail( "out of memory");
         r = h_e->parse_stmt();
@@ -2806,7 +2806,7 @@ impl StmtOps for Stmt {
             const char *qn;
             while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
             if (p[0] == ':' && p[1] == ':') {
-                qn = source::ct_intern_len(self->wire.stream.text_ptr(),
+                qn = source::ct_InternNs::intern_len(self->wire.stream.text_ptr(),
                                                   self->wire.stream.text_len());
                 if (!qn) return 0;
                 while (p[0] == ':' && p[1] == ':') {
@@ -2816,9 +2816,9 @@ impl StmtOps for Stmt {
                     qs = 0;
                     while ((p[qs] >= 'a' && p[qs] <= 'z') || (p[qs] >= 'A' && p[qs] <= 'Z')
                            || (p[qs] >= '0' && p[qs] <= '9') || p[qs] == '_') qs++;
-                    qn = source::ct_intern_join(qn, "_");
-                    if (qn) qn = source::ct_intern_join(qn,
-                                          source::ct_intern_len(p, qs));
+                    qn = source::ct_InternNs::join(qn, "_");
+                    if (qn) qn = source::ct_InternNs::join(qn,
+                                          source::ct_InternNs::intern_len(p, qs));
                     if (!qn) return 0;
                     p += qs;
                     while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
@@ -2854,7 +2854,7 @@ impl StmtOps for Stmt {
         }
         if (self->wire.ex->slices.type_parse->is_type_word(self->wire.stream.tok_cstr())) return 1;
         struct BareTable *w11_bares_15 = symbols::sym_bares(self->wire.sym);
-        rn = w11_bares_15->resolve_type_text(source::ct_intern_len(self->wire.stream.text_ptr(), self->wire.stream.text_len()));
+        rn = w11_bares_15->resolve_type_text(source::ct_InternNs::intern_len(self->wire.stream.text_ptr(), self->wire.stream.text_len()));
         if (!rn) return 0;
         if (self->stmt_static_trait_value_ahead(rn)) return 0;
         struct TypeTable *w11_types_16 = symbols::sym_types(self->wire.sym);
@@ -3011,7 +3011,7 @@ impl StmtOps for Stmt {
                                 ct_PsUtilNs::path());
                         }
                     }
-                    self->slices.match->yield_type[dep] = source::ct_intern(ytp);
+                    self->slices.match->yield_type[dep] = source::ct_InternNs::intern(ytp);
                     if (!self->slices.match->yield_type[dep]) {
                         self->wire.sup->ps_pop_scope();
                         self->slices.match->in_match_arm = save_in_match_arm;
@@ -3602,7 +3602,7 @@ impl StmtDeclNodeOps for Stmt {
         int ti;
 
         if (self->wire.stream.peek() != T_ID) return "";
-        qn = source::ct_intern_len(self->wire.stream.text_ptr(), self->wire.stream.text_len());
+        qn = source::ct_InternNs::intern_len(self->wire.stream.text_ptr(), self->wire.stream.text_len());
         if (!qn) return "";
         at = symbols::sym_aliases(self->wire.sym)->table;
         adt = symbols::sym_adt(self->wire.sym);
@@ -3630,7 +3630,7 @@ impl StmtDeclNodeOps for Stmt {
             while ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
                    || (*p >= '0' && *p <= '9') || *p == '_') p++;
             if (p == s) break;
-            seg = source::ct_intern_len(s, (int)(p - s));
+            seg = source::ct_InternNs::intern_len(s, (int)(p - s));
             if (!seg || source::ct_text_cat(&acc, &cap, "_") != 0
                 || source::ct_text_cat(&acc, &cap, seg) != 0) {
                 free(acc);
@@ -3638,12 +3638,12 @@ impl StmtDeclNodeOps for Stmt {
             }
         }
         {
-            const char *cn = source::ct_intern(acc);
+            const char *cn = source::ct_InternNs::intern(acc);
             free(acc);
             if (!cn) return "";
             ti = at->find_trait(cn);
             if (ti < 0 && strncmp(cn, "core_", 5) == 0) {
-                cn = source::ct_intern(cn + 5);
+                cn = source::ct_InternNs::intern(cn + 5);
                 ti = cn ? at->find_trait(cn) : -1;
             }
             if (ti >= 0 && adt->traits[ti].is_static) return cn;
@@ -3701,7 +3701,7 @@ impl StmtDeclNodeOps for Stmt {
         dline = self->wire.stream.line();
         dcol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
         /* the source spelling, for the fixed diagnostics */
-        tname = source::ct_intern_len(self->wire.stream.text_ptr(),
+        tname = source::ct_InternNs::intern_len(self->wire.stream.text_ptr(),
                                       self->wire.stream.text_len());
         if (!tname) return self->wire.sup->ps_fail( "out of memory");
         if (source::ct_text_cat(&spell, &scap, tname) != 0) {
@@ -3717,7 +3717,7 @@ impl StmtDeclNodeOps for Stmt {
                 free(spell);
                 return self->wire.sup->ps_fail( "expected a name after '::'");
             }
-            seg = source::ct_intern_len(self->wire.stream.text_ptr(),
+            seg = source::ct_InternNs::intern_len(self->wire.stream.text_ptr(),
                                         self->wire.stream.text_len());
             if (!seg || source::ct_text_cat(&spell, &scap, "::") != 0
                 || source::ct_text_cat(&spell, &scap, seg) != 0) {
@@ -3736,7 +3736,7 @@ impl StmtDeclNodeOps for Stmt {
             free(spell);
             return self->wire.sup->ps_fail( m);
         }
-        name = source::ct_intern_len(self->wire.stream.text_ptr(),
+        name = source::ct_InternNs::intern_len(self->wire.stream.text_ptr(),
                                      self->wire.stream.text_len());
         if (!name) { free(spell); return self->wire.sup->ps_fail( "out of memory"); }
         if (self->wire.sup->ps_decl_name_check( name) != 0) { free(spell); return -1; }
@@ -3769,8 +3769,8 @@ impl StmtDeclNodeOps for Stmt {
             if (grammar::chk_assignable(host, ity, is_zero, 1) != 0) return -1;
         n = self->wire.sup->ps_new_node( N_DECL);
         if (n < 0) return -1;
-        (*self->wire.arena->node(n)).text = source::ct_intern(host);
-        (*self->wire.arena->node(n)).text2 = source::ct_intern(name);
+        (*self->wire.arena->node(n)).text = source::ct_InternNs::intern(host);
+        (*self->wire.arena->node(n)).text2 = source::ct_InternNs::intern(name);
         if (!(*self->wire.arena->node(n)).text || !(*self->wire.arena->node(n)).text2)
             return self->wire.sup->ps_fail( "out of memory");
         (*self->wire.arena->node(n)).a = e;
@@ -3841,7 +3841,7 @@ impl StmtDeclNodeOps for Stmt {
                    and a function pointer declares exactly one name */
                 if (!first_decl)
                     return self->wire.sup->ps_fail( "a function pointer declares one name");
-                name = source::ct_intern(expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_name);
+                name = source::ct_InternNs::intern(expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_name);
                 if (!name) return self->wire.sup->ps_fail( "out of memory");
                 first_decl = 0;
             } else {
@@ -3857,7 +3857,7 @@ impl StmtDeclNodeOps for Stmt {
                 if (first_decl && typebuf[tl - 1] == '*') base_stars++;
                 tl--;
             }
-            typebuf = source::ct_intern_len(typebuf, (int)tl);
+            typebuf = source::ct_InternNs::intern_len(typebuf, (int)tl);
             if (!typebuf) return self->wire.sup->ps_fail( "out of memory");
             if (first_decl) {
                 /* P-7.2: `int[] *p` puts the star after the slice brackets,
@@ -3874,7 +3874,7 @@ impl StmtDeclNodeOps for Stmt {
             /* LANG-51 / D-037: a by-value local of an opaque exported type is
                a Ct error, in the definition unit too. */
             if (self->wire.sup->ps_opaque_value_check( typebuf, source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1)) != 0) return -1;
-            name = source::ct_intern_len(self->wire.stream.text_ptr(),
+            name = source::ct_InternNs::intern_len(self->wire.stream.text_ptr(),
                                                 self->wire.stream.text_len());
             if (!name) return self->wire.sup->ps_fail( "out of memory");
             if (self->wire.sup->ps_decl_name_check( name) != 0) return -1;
@@ -3890,7 +3890,7 @@ impl StmtDeclNodeOps for Stmt {
             if (n < 0) return -1;
             if (self->decl.static_decl) (*self->wire.arena->node(n)).aux = 1;
             (*self->wire.arena->node(n)).text = typebuf;
-            (*self->wire.arena->node(n)).text2 = source::ct_intern(name);
+            (*self->wire.arena->node(n)).text2 = source::ct_InternNs::intern(name);
             if (!(*self->wire.arena->node(n)).text2) return self->wire.sup->ps_fail( "out of memory");
             if (self->wire.sup->ps_declare_var( name, typebuf) != 0) return -1;
             if (self->slices.assign->pd_register_var(name, is_slice, slice_elem, slice_const) != 0)
@@ -3898,7 +3898,7 @@ impl StmtDeclNodeOps for Stmt {
             /* `int (*tbl[2])(int)`: the dimensions came with the declarator, and
                `parse_array_dims` only appends what follows the name (D-5) */
             if (expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_state && expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_dims[0]) {
-                    (*self->wire.arena->node(n)).text3 = source::ct_intern(expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_dims);
+                    (*self->wire.arena->node(n)).text3 = source::ct_InternNs::intern(expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_dims);
                     if (!(*self->wire.arena->node(n)).text3) return self->wire.sup->ps_fail( "out of memory");
             }
             {
@@ -3936,7 +3936,7 @@ impl StmtDeclNodeOps for Stmt {
                 struct Scope *w11_scope_172 = symbols::sym_scope(self->wire.sym);
                     w11_scope_172->var_at(vi)->is_array = 1;
                     w11_scope_172->var_at(vi)->dims =
-                        source::ct_intern((*self->wire.arena->node(n)).text3);
+                        source::ct_InternNs::intern((*self->wire.arena->node(n)).text3);
                     if (!w11_scope_172->var_at(vi)->dims)
                         return self->wire.sup->ps_fail( "out of memory");
                 }
@@ -4085,7 +4085,7 @@ impl StmtDeclNodeOps for Stmt {
         if (strncmp(p, "struct ", 7) == 0) p += 7;
         n = strlen(p);
         while (n > 0 && (p[n - 1] == ' ' || p[n - 1] == '\t')) n--;
-        base = source::ct_intern_len(p, (int)n);
+        base = source::ct_InternNs::intern_len(p, (int)n);
         if (!base) return 0;
         if (strchr(base, '*') == 0
             && (strcmp(base, "String") == 0 || strcmp(base, "Str") == 0))
@@ -4233,7 +4233,7 @@ impl StmtDeclNodeOps for Stmt {
                 idx = (*self->wire.arena->node(e)).b;
                 if (idx < 0) return self->wire.sup->ps_fail( "a container subscript has no index");
                 (*self->wire.arena->node(idx)).next = rhs;
-                (*self->wire.arena->node(e)).text2 = source::ct_intern(ck == 1 ? "set" : "put");
+                (*self->wire.arena->node(e)).text2 = source::ct_InternNs::intern(ck == 1 ? "set" : "put");
                 if (!(*self->wire.arena->node(e)).text2) return self->wire.sup->ps_fail( "out of memory");
                 n = self->wire.sup->ps_new_node( N_EXPR);
                 if (n < 0) return -1;

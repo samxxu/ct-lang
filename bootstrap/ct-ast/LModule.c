@@ -223,6 +223,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -741,7 +742,7 @@ static __attribute__((unused)) int ct_lir_LModulePlan_lir_LModulePlanOps_shell_a
     r->node = node;
     r->aux = aux;
     r->hdr = hdr;
-    r->text = (text ? ct_source_ct_intern(text) : "");
+    r->text = (text ? ct_source_ct_InternNs_intern(text) : "");
     _self->nsrows++;
     return 0;
 }
@@ -1093,7 +1094,7 @@ int ct_lir_ct_LmodTypes_lmod_type(struct lir_LModule * l, const char * spelling)
     if (ct_lir_ct_LmodBase_lir_reserve((void * *)((&l->types)), (&l->tcap), (l->ntypes + 1), (int)(sizeof(struct lir_ct_ltype))) != 0)     {
         return (-1);
     }
-    cs = ct_source_ct_intern(spelling);
+    cs = ct_source_ct_InternNs_intern(spelling);
     if ((!cs))     {
         return (-1);
     }
@@ -1314,7 +1315,7 @@ int ct_lir_ct_LmodFunc_lmod_new_func(struct lir_LModule * l, const char * name, 
     slot = l->nfuncs;
     id = (slot + 1);
     l->funcs[slot].id = id;
-    l->funcs[slot].name = ct_source_ct_intern((name ? name : ""));
+    l->funcs[slot].name = ct_source_ct_InternNs_intern((name ? name : ""));
     l->funcs[slot].cname = l->funcs[slot].name;
     l->funcs[slot].ret = ret;
     l->funcs[slot].decl = decl;
@@ -1332,7 +1333,7 @@ int ct_lir_ct_LmodFunc_lmod_func_add_param(struct lir_LModule * l, int func, con
     if (ct_lir_ct_LmodBase_lir_reserve((void * *)((&f->params)), (&f->pcap), (f->nparams + 1), (int)(sizeof(struct lir_ct_lparam))) != 0)     {
         return (-1);
     }
-    f->params[f->nparams].name = ct_source_ct_intern((name ? name : ""));
+    f->params[f->nparams].name = ct_source_ct_InternNs_intern((name ? name : ""));
     f->params[f->nparams].type = type;
     f->params[f->nparams].is_ref = is_ref;
     f->nparams++;
@@ -1412,7 +1413,7 @@ int ct_lir_ct_LmodFunc_lmod_new_rawc(struct lir_LModule * l, int origin, int tru
     if (ct_lir_ct_LmodBase_lir_reserve((void * *)((&l->rawcs)), (&l->rcap), (l->nrawcs + 1), (int)(sizeof(struct lir_ct_lrawc))) != 0)     {
         return (-1);
     }
-    cs = ct_source_ct_intern((text ? text : ""));
+    cs = ct_source_ct_InternNs_intern((text ? text : ""));
     if ((!cs))     {
         return (-1);
     }
@@ -1432,7 +1433,7 @@ int ct_lir_ct_LmodFunc_lmod_add_header(struct lir_LModule * l, const char * text
     if (ct_lir_ct_LmodBase_lir_reserve((void * *)((&l->headers)), (&l->hcap), (l->nheaders + 1), (int)(sizeof(const char *))) != 0)     {
         return (-1);
     }
-    cs = ct_source_ct_intern((text ? text : ""));
+    cs = ct_source_ct_InternNs_intern((text ? text : ""));
     if ((!cs))     {
         return (-1);
     }
@@ -1459,11 +1460,11 @@ int ct_lir_ct_LmodPlanRows_lmod_map_plan_add(int kind, int unit, int parent, int
     r->line = line;
     r->a = a;
     r->b = b;
-    r->t1 = ((t1 && t1[0]) ? ct_source_ct_intern(t1) : "");
-    r->t2 = ((t2 && t2[0]) ? ct_source_ct_intern(t2) : "");
-    r->t3 = ((t3 && t3[0]) ? ct_source_ct_intern(t3) : "");
-    r->t4 = ((t4 && t4[0]) ? ct_source_ct_intern(t4) : "");
-    r->t5 = ((t5 && t5[0]) ? ct_source_ct_intern(t5) : "");
+    r->t1 = ((t1 && t1[0]) ? ct_source_ct_InternNs_intern(t1) : "");
+    r->t2 = ((t2 && t2[0]) ? ct_source_ct_InternNs_intern(t2) : "");
+    r->t3 = ((t3 && t3[0]) ? ct_source_ct_InternNs_intern(t3) : "");
+    r->t4 = ((t4 && t4[0]) ? ct_source_ct_InternNs_intern(t4) : "");
+    r->t5 = ((t5 && t5[0]) ? ct_source_ct_InternNs_intern(t5) : "");
     lir_g_lir.plan.nmrows++;
     return 0;
 }
@@ -1501,9 +1502,9 @@ int ct_lir_ct_LmodPlanRows_lmod_spell_add(int kind, int unit, int node, int pare
     r->parent = parent;
     r->a = a;
     r->b = b;
-    r->t1 = ((t1 && t1[0]) ? ct_source_ct_intern(t1) : "");
-    r->t2 = ((t2 && t2[0]) ? ct_source_ct_intern(t2) : "");
-    r->t3 = ((t3 && t3[0]) ? ct_source_ct_intern(t3) : "");
+    r->t1 = ((t1 && t1[0]) ? ct_source_ct_InternNs_intern(t1) : "");
+    r->t2 = ((t2 && t2[0]) ? ct_source_ct_InternNs_intern(t2) : "");
+    r->t3 = ((t3 && t3[0]) ? ct_source_ct_InternNs_intern(t3) : "");
     lir_g_lir.plan.nsprows++;
     return i;
 }

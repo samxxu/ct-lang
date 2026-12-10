@@ -251,7 +251,7 @@ impl TGraph {
     if (ct_TgNs::tg_reserve((void **)&self->edges, &self->ecap, self->nedges + 1,
                    (int)sizeof(struct ct_tedge)) != 0)
         return -1;
-    pooled = source::ct_intern(key ? key : "");
+    pooled = source::ct_InternNs::intern(key ? key : "");
     if (!pooled) return -1;
     slot = self->nedges;
     self->edges[slot].from = from;

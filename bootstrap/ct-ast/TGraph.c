@@ -41,6 +41,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -668,7 +669,7 @@ int ct_tir_TGraph_edge(struct tir_TGraph *self, int from, int to, int kind, cons
     if (ct_tir_ct_TgNs_tg_reserve((void * *)((&_self->edges)), (&_self->ecap), (_self->nedges + 1), (int)(sizeof(struct tir_ct_tedge))) != 0)     {
         return (-1);
     }
-    pooled = ct_source_ct_intern((key ? key : ""));
+    pooled = ct_source_ct_InternNs_intern((key ? key : ""));
     if ((!pooled))     {
         return (-1);
     }

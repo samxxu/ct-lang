@@ -33,6 +33,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -823,7 +824,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_rewrite_globals(void *self, c
             o[n] = 0;
         }
     }
-    (*out) = ct_source_ct_intern(o);
+    (*out) = ct_source_ct_InternNs_intern(o);
     if ((!(*out)))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
@@ -884,7 +885,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
     if (ct_lex_TokenStream_peek(&_self->stream) != T_ID)     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "expected a binding parameter name");
     }
-    param = ct_source_ct_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
+    param = ct_source_ct_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
     if ((!param))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
@@ -899,23 +900,23 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
         return (-1);
     }
     m = (&(*_self->maps)[(*_self->nmaps)]);
-    m->trait = ct_source_ct_intern("");
+    m->trait = ct_source_ct_InternNs_intern("");
     if ((!m->trait))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
-    m->inst = ct_source_ct_intern("");
+    m->inst = ct_source_ct_InternNs_intern("");
     if ((!m->inst))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
-    m->cname = ct_source_ct_intern("");
+    m->cname = ct_source_ct_InternNs_intern("");
     if ((!m->cname))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
-    m->prefix = ct_source_ct_intern("");
+    m->prefix = ct_source_ct_InternNs_intern("");
     if ((!m->prefix))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
-    m->vtable = ct_source_ct_intern("");
+    m->vtable = ct_source_ct_InternNs_intern("");
     if ((!m->vtable))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
@@ -928,7 +929,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
     m->is_builtin = 0;
     m->shadowed = 0;
     m->used = 0;
-    m->path = ct_source_ct_intern(ct_grammar_ct_PsUtilNs_path());
+    m->path = ct_source_ct_InternNs_intern(ct_grammar_ct_PsUtilNs_path());
     if ((!m->path))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
@@ -942,7 +943,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
     if (_self->__grammar_mapbuildparseops_vptr->ensure_params(_self, b, 1) != 0)     {
         return (-1);
     }
-    b->method = ct_source_ct_intern("from");
+    b->method = ct_source_ct_InternNs_intern("from");
     if ((!b->method))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
@@ -954,7 +955,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
     b->recv = 1;
     b->variadic = 0;
     b->shadowed = 0;
-    b->wrapper = ct_source_ct_intern("");
+    b->wrapper = ct_source_ct_InternNs_intern("");
     if ((!b->wrapper))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
@@ -975,7 +976,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
     if (_self->__grammar_mapbuildparseops_vptr->check_static_call(_self, m, b) != 0)     {
         return (-1);
     }
-    b->call = ct_source_ct_intern(callbuf);
+    b->call = ct_source_ct_InternNs_intern(callbuf);
     if ((!b->call))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
@@ -1044,7 +1045,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
     }
     {
         const char * rtrait_t;
-        tname = ct_source_ct_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
+        tname = ct_source_ct_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
         if ((!tname))         {
             return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
         }
@@ -1114,23 +1115,23 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
         return (-1);
     }
     m = (&(*_self->maps)[(*_self->nmaps)]);
-    m->trait = ct_source_ct_intern(rtrait);
+    m->trait = ct_source_ct_InternNs_intern(rtrait);
     if ((!m->trait))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
-    m->inst = ct_source_ct_intern(inst);
+    m->inst = ct_source_ct_InternNs_intern(inst);
     if ((!m->inst))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
-    m->cname = ct_source_ct_intern(icn);
+    m->cname = ct_source_ct_InternNs_intern(icn);
     if ((!m->cname))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
-    m->prefix = ct_source_ct_intern(prefix);
+    m->prefix = ct_source_ct_InternNs_intern(prefix);
     if ((!m->prefix))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
-    m->vtable = ct_source_ct_intern(vt);
+    m->vtable = ct_source_ct_InternNs_intern(vt);
     if ((!m->vtable))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
@@ -1140,11 +1141,11 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
     m->is_builtin = 0;
     m->shadowed = 0;
     m->used = 0;
-    m->host_type = ct_source_ct_intern(host_type);
+    m->host_type = ct_source_ct_InternNs_intern(host_type);
     if ((!m->host_type))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
-    m->path = ct_source_ct_intern(ct_grammar_ct_PsUtilNs_path());
+    m->path = ct_source_ct_InternNs_intern(ct_grammar_ct_PsUtilNs_path());
     if ((!m->path))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
@@ -1161,7 +1162,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
         if (ct_lex_TokenStream_peek(&_self->stream) != T_ID)         {
             return ct_grammar_ParseSupport_ps_fail(_self->sup, "expected a method name");
         }
-        b->method = ct_source_ct_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
+        b->method = ct_source_ct_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
         if ((!b->method))         {
             return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
         }
@@ -1197,7 +1198,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
                 if (_self->__grammar_mapbuildparseops_vptr->ensure_params(_self, b, (np + 1)) != 0)                 {
                     return (-1);
                 }
-                b->params[np] = ct_source_ct_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
+                b->params[np] = ct_source_ct_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
                 if ((!b->params[np]))                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
                 }
@@ -1271,7 +1272,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
             }
         }
         if ((is_static || b->direct))         {
-            b->call = ct_source_ct_intern(callbuf);
+            b->call = ct_source_ct_InternNs_intern(callbuf);
             if ((!b->call))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
             }
@@ -1280,14 +1281,14 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
             return (-1);
         }
         if (is_static)         {
-            b->wrapper = ct_source_ct_intern("");
+            b->wrapper = ct_source_ct_InternNs_intern("");
             if ((!b->wrapper))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
             }
         }
         else         {
             wname = ct_source_ct_scratch_fmt("ct_%s_%s", m->prefix, b->method);
-            b->wrapper = ct_source_ct_intern(wname);
+            b->wrapper = ct_source_ct_InternNs_intern(wname);
             if ((!b->wrapper))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
             }
@@ -1724,7 +1725,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_host(void *self, int ti,
             return ct_grammar_ParseSupport_ps_fail(_self->sup, "expected an instance name");
         }
         for (; ; )         {
-            inst = ct_source_ct_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
+            inst = ct_source_ct_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
             if ((!inst))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
             }
@@ -1754,25 +1755,25 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_host(void *self, int ti,
             }
             ns_host = 1;
             for (; ; )             {
-                const char * seg = ct_source_ct_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
+                const char * seg = ct_source_ct_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
                 if ((!seg))                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
                 }
                 if (hostpath[0])                 {
-                    hostpath = ct_source_ct_intern_join(hostpath, "::");
+                    hostpath = ct_source_ct_InternNs_join(hostpath, "::");
                     if ((!hostpath))                     {
                         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
                     }
-                    hostcn = ct_source_ct_intern_join(hostcn, "_");
+                    hostcn = ct_source_ct_InternNs_join(hostcn, "_");
                     if ((!hostcn))                     {
                         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
                     }
                 }
-                hostpath = ct_source_ct_intern_join(hostpath, seg);
+                hostpath = ct_source_ct_InternNs_join(hostpath, seg);
                 if ((!hostpath))                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
                 }
-                hostcn = ct_source_ct_intern_join(hostcn, seg);
+                hostcn = ct_source_ct_InternNs_join(hostcn, seg);
                 if ((!hostcn))                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
                 }

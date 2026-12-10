@@ -483,7 +483,7 @@ impl ct_LmodTypes {
     if (l->ntypes >= CAP_LIMIT) return -1;
     if (ct_LmodBase::lir_reserve((void **)&l->types, &l->tcap, l->ntypes + 1,
                     (int)sizeof(struct ct_ltype)) != 0) return -1;
-    cs = source::ct_intern(spelling);
+    cs = source::ct_InternNs::intern(spelling);
     if (!cs) return -1;
     slot = l->ntypes;
     id = slot + 1;
@@ -676,7 +676,7 @@ impl ct_LmodFunc {
     slot = l->nfuncs;
     id = slot + 1;
     l->funcs[slot].id = id;
-    l->funcs[slot].name = source::ct_intern(name ? name : "");
+    l->funcs[slot].name = source::ct_InternNs::intern(name ? name : "");
     l->funcs[slot].cname = l->funcs[slot].name;
     l->funcs[slot].ret = ret;
     l->funcs[slot].decl = decl;
@@ -692,7 +692,7 @@ impl ct_LmodFunc {
     f = &l->funcs[func - 1];
     if (ct_LmodBase::lir_reserve((void **)&f->params, &f->pcap, f->nparams + 1,
                     (int)sizeof(struct ct_lparam)) != 0) return -1;
-    f->params[f->nparams].name = source::ct_intern(name ? name : "");
+    f->params[f->nparams].name = source::ct_InternNs::intern(name ? name : "");
     f->params[f->nparams].type = type;
     f->params[f->nparams].is_ref = is_ref;
     f->nparams++;
@@ -758,7 +758,7 @@ impl ct_LmodFunc {
 
     if (ct_LmodBase::lir_reserve((void **)&l->rawcs, &l->rcap, l->nrawcs + 1,
                     (int)sizeof(struct ct_lrawc)) != 0) return -1;
-    cs = source::ct_intern(text ? text : "");
+    cs = source::ct_InternNs::intern(text ? text : "");
     if (!cs) return -1;
     slot = l->nrawcs;
     id = slot + 1;
@@ -775,7 +775,7 @@ impl ct_LmodFunc {
 
     if (ct_LmodBase::lir_reserve((void **)&l->headers, &l->hcap, l->nheaders + 1,
                     (int)sizeof(const char *)) != 0) return -1;
-    cs = source::ct_intern(text ? text : "");
+    cs = source::ct_InternNs::intern(text ? text : "");
     if (!cs) return -1;
     l->headers[l->nheaders] = cs;
     l->nheaders++;
@@ -807,11 +807,11 @@ impl ct_LmodPlanRows {
     r->line = line;
     r->a = a;
     r->b = b;
-    r->t1 = (t1 && t1[0]) ? source::ct_intern(t1) : "";
-    r->t2 = (t2 && t2[0]) ? source::ct_intern(t2) : "";
-    r->t3 = (t3 && t3[0]) ? source::ct_intern(t3) : "";
-    r->t4 = (t4 && t4[0]) ? source::ct_intern(t4) : "";
-    r->t5 = (t5 && t5[0]) ? source::ct_intern(t5) : "";
+    r->t1 = (t1 && t1[0]) ? source::ct_InternNs::intern(t1) : "";
+    r->t2 = (t2 && t2[0]) ? source::ct_InternNs::intern(t2) : "";
+    r->t3 = (t3 && t3[0]) ? source::ct_InternNs::intern(t3) : "";
+    r->t4 = (t4 && t4[0]) ? source::ct_InternNs::intern(t4) : "";
+    r->t5 = (t5 && t5[0]) ? source::ct_InternNs::intern(t5) : "";
     g_lir.plan.nmrows++;
     return 0;
 }
@@ -848,9 +848,9 @@ impl ct_LmodPlanRows {
     r->b = b;
     /* intern on add: the writer never holds a caller-owned buffer and never
        holds a row pointer across a later add (the table reallocs). */
-    r->t1 = (t1 && t1[0]) ? source::ct_intern(t1) : "";
-    r->t2 = (t2 && t2[0]) ? source::ct_intern(t2) : "";
-    r->t3 = (t3 && t3[0]) ? source::ct_intern(t3) : "";
+    r->t1 = (t1 && t1[0]) ? source::ct_InternNs::intern(t1) : "";
+    r->t2 = (t2 && t2[0]) ? source::ct_InternNs::intern(t2) : "";
+    r->t3 = (t3 && t3[0]) ? source::ct_InternNs::intern(t3) : "";
     g_lir.plan.nsprows++;
     return i;
 }
@@ -888,7 +888,7 @@ int shell_add_stage(int kind, int unit, int node, int aux,
     r->node = node;
     r->aux = aux;
     r->hdr = hdr;
-    r->text = text ? source::ct_intern(text) : "";
+    r->text = text ? source::ct_InternNs::intern(text) : "";
     self->nsrows++;
     return 0;
 }

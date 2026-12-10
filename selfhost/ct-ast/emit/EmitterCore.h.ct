@@ -411,7 +411,7 @@ pub void emit_raw_c_text( const char *t, int len){
                 k--;
             if (k >= 0 && (t[k] == '.' || (t[k] == '>' && k >= 1 && t[k - 1] == '-')))
                 member = 1;
-            name = source::ct_intern_len(t + i, j - i);
+            name = source::ct_InternNs::intern_len(t + i, j - i);
             struct FnRegistry *w11_fns_131 = symbols::sym_fns(self->env.sym);
             fi = name ? w11_fns_131->find_func(name) : -1;
             if (!member && fi >= 0

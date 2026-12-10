@@ -156,6 +156,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -907,7 +908,7 @@ static int ct_emit_Emitter_emit_EmitOps_fail(void *self, const char * msg) {
     struct emit_Emitter *_self = self;
     (void)(_self);
     if ((!_self->fails.errmsg[0]))     {
-        _self->fails.errmsg = ct_source_ct_intern(msg);
+        _self->fails.errmsg = ct_source_ct_InternNs_intern(msg);
         if ((!_self->fails.errmsg))         {
             _self->fails.errmsg = "out of memory";
         }
@@ -962,7 +963,7 @@ static __attribute__((unused)) void ct_emit_Emitter_emit_sync_alloc(struct emit_
         const char * comma = strchr(p, ',');
         size_t n = (comma ? (size_t)((comma - p)) : strlen(p));
         if (n > 0)         {
-            const char * tok = ct_source_ct_intern_len(p, (int)(n));
+            const char * tok = ct_source_ct_InternNs_intern_len(p, (int)(n));
             if ((!tok))             {
                 return;
             }

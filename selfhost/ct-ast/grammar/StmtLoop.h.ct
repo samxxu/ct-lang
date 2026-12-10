@@ -706,11 +706,11 @@ impl StmtLoop for ct_StmtLoop {
         (*self->e->wire.arena->node(s)).aux = aux;
         if (aux == 3) {
         struct Scope *w11_scope_89 = symbols::sym_scope(self->e->wire.sym);
-                (*self->e->wire.arena->node(s)).text2 = source::ct_intern(w11_scope_89->var_at(vi)->cname);
+                (*self->e->wire.arena->node(s)).text2 = source::ct_InternNs::intern(w11_scope_89->var_at(vi)->cname);
                 if (!(*self->e->wire.arena->node(s)).text2) return self->e->wire.sup->ps_fail( "out of memory");
         }
         else {
-            (*self->e->wire.arena->node(s)).text2 = source::ct_intern(aux ? iname : "");
+            (*self->e->wire.arena->node(s)).text2 = source::ct_InternNs::intern(aux ? iname : "");
             if (!(*self->e->wire.arena->node(s)).text2) return self->e->wire.sup->ps_fail( "out of memory");
         }
         (*self->e->wire.arena->node(s)).a = c;
@@ -861,9 +861,9 @@ impl StmtLoop for ct_StmtLoop {
         if (is_vec) {
             /* non-empty `text2` is the emitter's marker for the literal +
                constructor form */
-            (*self->e->wire.arena->node(e)).text = source::ct_intern(elemtype);
+            (*self->e->wire.arena->node(e)).text = source::ct_InternNs::intern(elemtype);
             if (!(*self->e->wire.arena->node(e)).text) return self->e->wire.sup->ps_fail( "out of memory");
-            (*self->e->wire.arena->node(e)).text2 = source::ct_intern(iname);
+            (*self->e->wire.arena->node(e)).text2 = source::ct_InternNs::intern(iname);
             if (!(*self->e->wire.arena->node(e)).text2) return self->e->wire.sup->ps_fail( "out of memory");
         }
         return e;

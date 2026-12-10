@@ -21,6 +21,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -597,7 +598,7 @@ const char * ct_semantics_ct_overload_key_text(const char * type) {
         }
     }
     {
-        const char * pooled = ct_source_ct_intern(buf);
+        const char * pooled = ct_source_ct_InternNs_intern(buf);
         ct_source_ct_text_free((&buf), (&cap));
         return pooled;
     }
@@ -658,7 +659,7 @@ const char * ct_semantics_ct_trait_slot_suffix(int ti, int mi) {
             goto fail;
         }
     }
-    out = ct_source_ct_intern(buf);
+    out = ct_source_ct_InternNs_intern(buf);
     ct_source_ct_text_free((&buf), (&cap));
     return (out ? out : (const char *)(0));
     fail:
@@ -707,7 +708,7 @@ const char * ct_semantics_ct_trait_impl_slot_text(int ti, struct ast_Arena * ar,
         return "";
     }
     for (k = (*ct_ast_Arena_node(ar, mnode)).a; ((k > 0) && (np < 64)); k = (*ct_ast_Arena_node(ar, k)).next)     {
-        txt[np] = ((*ct_ast_Arena_node(ar, k)).text3[0] ? ct_source_ct_intern_join((*ct_ast_Arena_node(ar, k)).text, (*ct_ast_Arena_node(ar, k)).text3) : (*ct_ast_Arena_node(ar, k)).text);
+        txt[np] = ((*ct_ast_Arena_node(ar, k)).text3[0] ? ct_source_ct_InternNs_join((*ct_ast_Arena_node(ar, k)).text, (*ct_ast_Arena_node(ar, k)).text3) : (*ct_ast_Arena_node(ar, k)).text);
         if ((!txt[np]))         {
             return (const char *)(0);
         }

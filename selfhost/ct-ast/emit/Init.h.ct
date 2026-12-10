@@ -78,7 +78,7 @@ impl ct_InitNs {
     while (*b == ' ') b++;
     tl = strlen(b);
     while (tl > 0 && (b[tl - 1] == ' ' || (strip_stars && b[tl - 1] == '*'))) tl--;
-    return source::ct_intern_len(b, (int)tl);
+    return source::ct_InternNs::intern_len(b, (int)tl);
 }
 }
 

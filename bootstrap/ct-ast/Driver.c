@@ -35,6 +35,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -1505,7 +1506,7 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
                     L -= 3;
                 }
             }
-            _self->p->state.c_base = ct_source_ct_intern_len(b, L);
+            _self->p->state.c_base = ct_source_ct_InternNs_intern_len(b, L);
             if ((!_self->p->state.c_base))             {
                 return _self->__cli_driverops_vptr->fail(_self, "out of memory");
             }

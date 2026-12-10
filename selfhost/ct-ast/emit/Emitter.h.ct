@@ -952,7 +952,7 @@ void emit_sync_alloc(){
         const char *comma = strchr(p, ',');
         size_t n = comma ? (size_t)(comma - p) : strlen(p);
         if (n > 0) {
-            const char *tok = source::ct_intern_len(p, (int)n);
+            const char *tok = source::ct_InternNs::intern_len(p, (int)n);
             if (!tok) return;          /* OOM: keep the libc defaults */
             if (which == 0) self->alloc.alloc_m = tok;
             else if (which == 1) self->alloc.alloc_f = tok;
@@ -1434,7 +1434,7 @@ impl EmitOps for Emitter {
                159-byte struct plus the method, so a 160-byte row cut it. The
                pool holds one message per run (the emitter stops at the first
                failure), so this does not grow with output. */
-            self->fails.errmsg = source::ct_intern(msg);
+            self->fails.errmsg = source::ct_InternNs::intern(msg);
             if (!self->fails.errmsg) self->fails.errmsg = "out of memory";
         }
         return -1;

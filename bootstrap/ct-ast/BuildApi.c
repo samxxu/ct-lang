@@ -19,6 +19,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -529,15 +530,15 @@ struct source_Pos ct_program_prog_pos(int ln, int cl) {
 }
 /* selfhost/ct-ast/program/BuildApi.h.ct:82 */
 const char * ct_program_prog_intern(const char * s) {
-    return ct_source_ct_intern(s);
+    return ct_source_ct_InternNs_intern(s);
 }
 /* selfhost/ct-ast/program/BuildApi.h.ct:88 */
 const char * ct_program_prog_intern_len(const char * s, int n) {
-    return ct_source_ct_intern_len(s, n);
+    return ct_source_ct_InternNs_intern_len(s, n);
 }
 /* selfhost/ct-ast/program/BuildApi.h.ct:94 */
 const char * ct_program_prog_intern_join(const char * a, const char * b) {
-    return ct_source_ct_intern_join(a, b);
+    return ct_source_ct_InternNs_join(a, b);
 }
 /* selfhost/ct-ast/program/BuildApi.h.ct:100 */
 const char * ct_program_prog_stable_path(const char * path) {

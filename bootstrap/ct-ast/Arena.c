@@ -18,6 +18,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -539,7 +540,7 @@ int ct_ast_Arena_make_node(struct ast_Arena *self, int kind, int line) {
         return (-1);
     }
     n = _self->nnode;
-    empty = ct_source_ct_intern("");
+    empty = ct_source_ct_InternNs_intern("");
     if ((!empty))     {
         return (-1);
     }

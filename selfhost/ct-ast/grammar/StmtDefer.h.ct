@@ -82,7 +82,7 @@ impl Stmt {
             (*self->wire.arena->node(v)).text2 = source::ct_internf("_ct_own_%d", ct_PsOwnNs::own_decl(d));
             if (!(*self->wire.arena->node(v)).text2) return self->wire.sup->ps_fail( "out of memory");
         } else {
-            (*self->wire.arena->node(v)).text2 = source::ct_intern(name);
+            (*self->wire.arena->node(v)).text2 = source::ct_InternNs::intern(name);
             if (!(*self->wire.arena->node(v)).text2) return self->wire.sup->ps_fail( "out of memory");
         }
         (*self->wire.arena->node(del)).a = v;
@@ -92,7 +92,7 @@ impl Stmt {
            by taking a shorter slice, not by writing a NUL into the row. */
         bl = strlen(tp);
         while (bl > 0 && (tp[bl - 1] == '*' || tp[bl - 1] == ' ')) bl = bl - 1;
-        (*self->wire.arena->node(del)).text = source::ct_intern_len(tp, (int)bl);
+        (*self->wire.arena->node(del)).text = source::ct_InternNs::intern_len(tp, (int)bl);
         if (!(*self->wire.arena->node(del)).text) return self->wire.sup->ps_fail( "out of memory");
         if (*tail < 0) (*self->wire.arena->node(blk)).a = del;
         else (*self->wire.arena->node(*tail)).next = del;
@@ -189,7 +189,7 @@ impl StmtDeferOps for ct_StmtDefer {
             if ((*self->e->wire.arena->node(n)).kind == N_VAR
                 && strcmp((*self->e->wire.arena->node(n)).text2, "$") == 0
                 && strcmp((*self->e->wire.arena->node(n)).text3, "range") != 0) {
-                (*self->e->wire.arena->node(n)).text2 = source::ct_intern(name);
+                (*self->e->wire.arena->node(n)).text2 = source::ct_InternNs::intern(name);
                 if (!(*self->e->wire.arena->node(n)).text2) return self->e->wire.sup->ps_fail( "out of memory");
             }
             if ((*self->e->wire.arena->node(n)).kind == N_DECL

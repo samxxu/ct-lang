@@ -45,6 +45,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -1506,7 +1507,7 @@ const char * ct_lir_LowerSession_lw_result_tag(struct lir_LowerSession *self, co
     if ((!row))     {
         return "";
     }
-    return ct_source_ct_intern(buf);
+    return ct_source_ct_InternNs_intern(buf);
 }
 
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:574 */
@@ -1783,7 +1784,7 @@ const char * ct_lir_LowerSession_lw_rewrite_struct_init(struct lir_LowerSession 
                 ne++;
             }
             nl = (ne - (s0 + 1));
-            fname = ct_source_ct_intern_len(((t + s0) + 1), nl);
+            fname = ct_source_ct_InternNs_intern_len(((t + s0) + 1), nl);
             if ((!fname))             {
                 return 0;
             }
@@ -1945,7 +1946,7 @@ const char * ct_lir_LowerSession_lw_rewrite_struct_init(struct lir_LowerSession 
     buf[used++] = '}';
     buf[used] = 0;
     {
-        const char * pooled = ct_source_ct_intern_len(buf, (int)(used));
+        const char * pooled = ct_source_ct_InternNs_intern_len(buf, (int)(used));
         free(buf);
         if ((!pooled))         {
             return 0;

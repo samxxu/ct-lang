@@ -129,7 +129,7 @@ pub int closure_capture_error( int line, const char *msg){
 pub int closure_copy( const char **dst, const char *src, const char *what){
     char msg[512];
 
-    *dst = source::ct_intern(src);
+    *dst = source::ct_InternNs::intern(src);
     if (!*dst) {
         snprintf(msg, sizeof msg, "out of memory while recording a %s", what);
         return self->wire.sup->ps_fail( msg);
@@ -381,7 +381,7 @@ impl ExprClosure for ct_ExprClosure {
             else if (t[n] == ')') rp = (int)n;
         }
         if (lp < 0 || rp <= lp + 1) return 0;
-        plist = source::ct_intern_len(t + lp + 1, rp - lp - 1);
+        plist = source::ct_InternNs::intern_len(t + lp + 1, rp - lp - 1);
         if (!plist) return 0;
         pos = 0;
         item = plist_next_text(plist, &pos);
@@ -600,11 +600,11 @@ impl ExprClosure for ct_ExprClosure {
                 if (expr_type_spelling(self->e->slices.type_parse)->fnptr_state) {
                     if (!expr_type_spelling(self->e->slices.type_parse)->fnptr_name[0])
                         return self->e->wire.sup->ps_fail( "expected a parameter name");
-                    pname_t = source::ct_intern(expr_type_spelling(self->e->slices.type_parse)->fnptr_name);
+                    pname_t = source::ct_InternNs::intern(expr_type_spelling(self->e->slices.type_parse)->fnptr_name);
                 } else {
                     if (self->e->wire.stream.peek() != T_ID)
                         return self->e->wire.sup->ps_fail( "expected a parameter name");
-                    pname_t = source::ct_intern_len(self->e->wire.stream.text_ptr(),
+                    pname_t = source::ct_InternNs::intern_len(self->e->wire.stream.text_ptr(),
                                                            self->e->wire.stream.text_len());
                     self->e->wire.sup->ps_lex_next();
                 }

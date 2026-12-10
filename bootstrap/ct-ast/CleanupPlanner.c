@@ -43,6 +43,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -702,7 +703,7 @@ int ct_lir_LowerSession_lw_drop_base(struct lir_LowerSession *self, struct lir_c
         while (((n > 0) && ((sp[(n - 1)] == '*') || (sp[(n - 1)] == ' '))))         {
             n--;
         }
-        (*base) = ct_source_ct_intern_len(sp, (int)(n));
+        (*base) = ct_source_ct_InternNs_intern_len(sp, (int)(n));
         if ((!(*base)))         {
             return (-1);
         }

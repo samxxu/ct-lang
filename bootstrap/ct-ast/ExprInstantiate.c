@@ -111,6 +111,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -649,7 +650,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     inst->is_static = 1;
     inst->is_pub = 0;
     inst->ntparams = 0;
-    inst->tparam = ct_source_ct_intern("");
+    inst->tparam = ct_source_ct_InternNs_intern("");
     if ((!inst->tparam))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }
@@ -674,7 +675,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     ct_symbols_sym_fns(_self->e->wire.sym)->ginsts[i].func = gfi;
     ct_symbols_sym_fns(_self->e->wire.sym)->ginsts[i].row = ni;
     ct_symbols_sym_fns(_self->e->wire.sym)->ginsts[i].owner = _self->e->modes.cur_unit;
-    ct_symbols_sym_fns(_self->e->wire.sym)->ginsts[i].targ = ct_source_ct_intern(targ);
+    ct_symbols_sym_fns(_self->e->wire.sym)->ginsts[i].targ = ct_source_ct_InternNs_intern(targ);
     if ((!ct_symbols_sym_fns(_self->e->wire.sym)->ginsts[i].targ))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }
@@ -770,7 +771,7 @@ static __attribute__((unused)) const char * ct_grammar_ct_ExprInstantiate_gramma
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tp;
     (void)(_self->e);
-    cur = ct_source_ct_intern(spell);
+    cur = ct_source_ct_InternNs_intern(spell);
     if ((!cur))     {
         return (const char *)(0);
     }

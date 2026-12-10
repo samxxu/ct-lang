@@ -315,10 +315,10 @@ impl ExprCallCheck for ct_ExprCallCheck {
             *self->e->tables.callcap = cap;
         }
         (*self->e->tables.calls)[*self->e->tables.ncalls].caller =
-            source::ct_intern(*self->e->tables.cur_func);
+            source::ct_InternNs::intern(*self->e->tables.cur_func);
         if (!(*self->e->tables.calls)[*self->e->tables.ncalls].caller)
             return self->e->wire.sup->ps_fail( "out of memory");
-        (*self->e->tables.calls)[*self->e->tables.ncalls].callee = source::ct_intern(callee);
+        (*self->e->tables.calls)[*self->e->tables.ncalls].callee = source::ct_InternNs::intern(callee);
         if (!(*self->e->tables.calls)[*self->e->tables.ncalls].callee)
             return self->e->wire.sup->ps_fail( "out of memory");
         (*self->e->tables.calls)[*self->e->tables.ncalls].line = line;

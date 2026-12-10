@@ -22,6 +22,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -699,7 +700,7 @@ const char * ct_grammar_range_element_spelling_text(const char * type) {
             }
         }
     }
-    return ct_source_ct_intern(p);
+    return ct_source_ct_InternNs_intern(p);
 }
 /* selfhost/ct-ast/grammar/StmtRangeText.h.ct:201 */
 int ct_grammar_range_vec_target_text(struct symbols_Symbols * sym, const char * type, const char * * elem, const char * * iname) {

@@ -1171,7 +1171,7 @@ pub int ps_add_func( const char *name, const char *ret, int is_static, int is_pu
     i = -1;
     cname = (const char *)0;
     if (symbols::sym_scope(self->wire.sym)->ns && symbols::sym_scope(self->wire.sym)->ns[0]) {
-        cname = source::ct_intern_join(symbols::sym_scope(self->wire.sym)->ns, name);
+        cname = source::ct_InternNs::join(symbols::sym_scope(self->wire.sym)->ns, name);
         if (!cname) return self->ps_fail( "out of memory");
         struct FnRegistry *w11_fns_83 = symbols::sym_fns(self->wire.sym);
         i = w11_fns_83->find_func(cname);
@@ -1197,11 +1197,11 @@ pub int ps_add_func( const char *name, const char *ret, int is_static, int is_pu
     fn = w11_fns_84->fn_at(i);
     if (!fn) return self->ps_fail( "function table out of range");
     if (fresh) {
-        fn->name = source::ct_intern(name);
+        fn->name = source::ct_InternNs::intern(name);
         if (!fn->name) return self->ps_fail( "out of memory");
-        fn->tparam = source::ct_intern("");
+        fn->tparam = source::ct_InternNs::intern("");
         if (!fn->tparam) return self->ps_fail( "out of memory");
-        fn->bound = source::ct_intern("");
+        fn->bound = source::ct_InternNs::intern("");
         if (!fn->bound) return self->ps_fail( "out of memory");
         fn->is_pub = 0;
         fn->is_extern = 0;
@@ -1216,7 +1216,7 @@ pub int ps_add_func( const char *name, const char *ret, int is_static, int is_pu
            SH-131 prefixes the *emitted* C spelling (ct_export_name); the
            lookup key stays the source spelling so resolve_func keeps
            working. An extern symbol is never mangled. */
-        cname = source::ct_intern(name);
+        cname = source::ct_InternNs::intern(name);
         if (!cname) return self->ps_fail( "out of memory");
     }
     struct CNameTable *w11_cnames_298 = symbols::sym_cnames(self->wire.sym);
@@ -1233,7 +1233,7 @@ pub int ps_add_func( const char *name, const char *ret, int is_static, int is_pu
        `_Noreturn void f(void);` keeps its prefix when the definition repeats
        the signature as `void f(void) {}`. */
     if (fresh) {
-        fn->ret = source::ct_intern(ret);
+        fn->ret = source::ct_InternNs::intern(ret);
         if (!fn->ret) return self->ps_fail( "out of memory");
     }
     fn->is_static = is_static;
@@ -1242,8 +1242,8 @@ pub int ps_add_func( const char *name, const char *ret, int is_static, int is_pu
     p = first_param;
     k = 0;
     while (p > 0) {
-        const char *pty = source::ct_intern((*self->wire.arena->node(p)).text);
-        const char *pdm = source::ct_intern((*self->wire.arena->node(p)).text3);
+        const char *pty = source::ct_InternNs::intern((*self->wire.arena->node(p)).text);
+        const char *pdm = source::ct_InternNs::intern((*self->wire.arena->node(p)).text3);
         int ann = (int)(*self->wire.arena->node(p)).aux;
         if (!pty || !pdm) return self->ps_fail( "out of memory");
         struct FnRegistry *w11_fns_88 = symbols::sym_fns(self->wire.sym);
@@ -1292,7 +1292,7 @@ pub int ps_attr_pool( int *out){
             if (self->wire.stream.peek() == T_NUM && !self->wire.stream.tokfloat())
                 tbuf = source::ct_internf("%ld", self->wire.stream.toknum());
             else
-                tbuf = source::ct_intern_len(self->wire.stream.text_ptr(),
+                tbuf = source::ct_InternNs::intern_len(self->wire.stream.text_ptr(),
                                                     self->wire.stream.text_len());
             if (!tbuf) return self->ps_fail( "out of memory");
             /* SH-132 CQ-9: the old capture joined every token with one
@@ -1473,7 +1473,7 @@ pub int ps_adopt_use( const char *name, const char *trait){
         if (strcmp(w11_adt_147->struct_at(si)->use[k], trait) == 0) return 0;
     if (w11_adt_147->struct_at(si)->nuse >= 64) return 0;
     w11_adt_147->struct_at(si)->use[w11_adt_147->struct_at(si)->nuse] =
-        source::ct_intern(trait);
+        source::ct_InternNs::intern(trait);
     if (!w11_adt_147->struct_at(si)->use[w11_adt_147->struct_at(si)->nuse])
         return self->ps_fail( "out of memory");
     w11_adt_147->struct_at(si)->nuse++;

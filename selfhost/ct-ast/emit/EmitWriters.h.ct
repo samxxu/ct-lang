@@ -1565,14 +1565,14 @@ impl EmitHoistOps for ct_EmitHoist {
         if ((*ct_host->env.arena->node(hn)).kind == N_CALL) {
             struct FnRegistry *fns = symbols::sym_fns(ct_host->env.sym);
             f = fns->find_func((*ct_host->env.arena->node(hn)).text2);
-            if (f >= 0) return source::ct_intern(fns->fn_at(f)->ret);
+            if (f >= 0) return source::ct_InternNs::intern(fns->fn_at(f)->ret);
             if ((*ct_host->env.arena->node(hn)).text[0])
-                return source::ct_intern((*ct_host->env.arena->node(hn)).text);
+                return source::ct_InternNs::intern((*ct_host->env.arena->node(hn)).text);
         }
         {
             char *hbuf = source::ct_scratch_alloc(TEXT_LIMIT);
             if (!ct_EmitTextNs::hoist(hn, hbuf, TEXT_LIMIT, &hd) || hd != 0) return (const char *)0;
-            return source::ct_intern(hbuf);
+            return source::ct_InternNs::intern(hbuf);
         }
     }
     /* LANG-61 / v1-PH-7 S1: the materialised receiver is a pointer into
@@ -2189,8 +2189,8 @@ impl EmitHoistOps for ct_EmitHoist {
                 return -1;
             if (mval[0]) {
                 (*ct_host->env.arena->node(n)).kind = N_VAR;
-                (*ct_host->env.arena->node(n)).text2 = source::ct_intern(mval);
-                (*ct_host->env.arena->node(n)).text3 = source::ct_intern("");
+                (*ct_host->env.arena->node(n)).text2 = source::ct_InternNs::intern(mval);
+                (*ct_host->env.arena->node(n)).text3 = source::ct_InternNs::intern("");
                 (*ct_host->env.arena->node(n)).aux = 0;
             }
             return 0;
@@ -2387,7 +2387,7 @@ impl EmitCondOps for ct_EmitCond {
             buf = source::ct_scratch_alloc(TEXT_LIMIT);
             d = 0;
             if (!ct_EmitTextNs::hoist(n, buf, TEXT_LIMIT, &d) || d != 0) return 0;
-            return source::ct_intern(buf);
+            return source::ct_InternNs::intern(buf);
         }
     int leaf_assign(int n, const char *dest, int ind, int as_bool)
     {
@@ -2567,7 +2567,7 @@ impl EmitCondOps for ct_EmitCond {
             if (g_slices.cond->lower_bool_into( n, cn, ind) != 0) return -1;
             (*ct_host->env.arena->node(n)).kind = N_VAR;
             (*ct_host->env.arena->node(n)).text2 = cn;
-            (*ct_host->env.arena->node(n)).text3 = source::ct_intern("");
+            (*ct_host->env.arena->node(n)).text3 = source::ct_InternNs::intern("");
             (*ct_host->env.arena->node(n)).aux = 0;
             return 0;
         }
@@ -2649,7 +2649,7 @@ impl EmitInitOps for ct_EmitInit {
                    160-byte `nm` copy failed to match a 2000-byte field name, so
                    the vptr items were silently skipped. */
                 nl = ne - (s0 + 1);
-                fname = source::ct_intern_len(t + s0 + 1, nl);
+                fname = source::ct_InternNs::intern_len(t + s0 + 1, nl);
                 if (!fname) return -1;
                 while (ne < e0 && (t[ne] == ' ' || t[ne] == '\t')) ne++;
                 if (ne >= e0 || t[ne] != '=') return 0;
@@ -2946,7 +2946,7 @@ impl EmitExprOps for ct_EmitExpr {
                    substitution (a field of a monomorphised struct, say). */
                 char *ibuf = (char *)malloc(TEXT_LIMIT);
                 if (ibuf && symbols::sym_adt(ct_host->env.sym)->regs->inst.ct_inst_resolve(type, ibuf, TEXT_LIMIT) == 0) {
-                    const char *pooled = source::ct_intern(ibuf);
+                    const char *pooled = source::ct_InternNs::intern(ibuf);
                     if (pooled) type = pooled;
                 }
                 free(ibuf);
@@ -2974,7 +2974,7 @@ impl EmitExprOps for ct_EmitExpr {
                     || strcmp((*ct_host->env.arena->node(n)).text2, "at") == 0)
                 && (strncmp((*ct_host->env.arena->node(n)).text, "struct Vec_", 11) == 0
                     || strncmp((*ct_host->env.arena->node(n)).text, "Vec_", 4) == 0)) {
-                (*ct_host->env.arena->node(n)).text2 = source::ct_intern("at");
+                (*ct_host->env.arena->node(n)).text2 = source::ct_InternNs::intern("at");
                 if (!(*ct_host->env.arena->node(n)).text2) return ct_host->fail("out of memory");
                 return g_slices.expr->emit_expr( n);
             }
@@ -3577,7 +3577,7 @@ impl EmitArgTempOps for ct_EmitArgTemp {
                a harmless no-op instead of re-emitting the call. */
             if (discard || !(ret[0] && strcmp(ret, "void") != 0))
                 (*ct_host->env.arena->node(n)).text3 =
-                    source::ct_intern("(void)0");
+                    source::ct_InternNs::intern("(void)0");
             return 0;
         }
     int emit_format_stmts(int n, int ind)
@@ -5250,11 +5250,11 @@ impl EmitCallTailOps for ct_EmitCallTail {
     tl = strlen(tg);
     while (tl > 0 && (tg[tl - 1] == ' ' || tg[tl - 1] == '*')) tl--;
     if (tl > 7 && strncmp(tg, "struct ", 7) == 0)
-        base = source::ct_intern_len(tg + 7, (int)tl - 7);
+        base = source::ct_InternNs::intern_len(tg + 7, (int)tl - 7);
     else if (tl > 6 && strncmp(tg, "union ", 6) == 0)
-        base = source::ct_intern_len(tg + 6, (int)tl - 6);
+        base = source::ct_InternNs::intern_len(tg + 6, (int)tl - 6);
     else
-        base = source::ct_intern_len(tg, (int)tl);
+        base = source::ct_InternNs::intern_len(tg, (int)tl);
     if (!base) return ct_host->fail_from(n, "out of memory");
     struct AdtTable *w11_adt_425 = symbols::sym_adt(ct_host->env.sym);
     si = w11_adt_425->find_struct(base);
@@ -5941,7 +5941,7 @@ impl EmitStmtDeclOps for ct_EmitStmtDecl {
             ci = 1;
             while ((*ct_host->env.arena->node(n)).text3[ci] && (*ct_host->env.arena->node(n)).text3[ci] != ']') ci++;
             cl = ci - 1;
-            cnt = source::ct_intern_len((*ct_host->env.arena->node(n)).text3 + 1, (int)cl);
+            cnt = source::ct_InternNs::intern_len((*ct_host->env.arena->node(n)).text3 + 1, (int)cl);
             recv = source::ct_internf("%s[_ct_i]", (*ct_host->env.arena->node(n)).text2);
             if (!cnt || !recv) return ct_host->fail_from(n, "out of memory");
             g_slices.expr->emit_indent( ind);
@@ -5994,8 +5994,8 @@ impl EmitStmtDeclOps for ct_EmitStmtDecl {
                     return -1;
                 if (mval[0]) {
                     (*ct_host->env.arena->node(iv)).kind = N_VAR;
-                    (*ct_host->env.arena->node(iv)).text2 = source::ct_intern(mval);
-                    (*ct_host->env.arena->node(iv)).text3 = source::ct_intern("");
+                    (*ct_host->env.arena->node(iv)).text2 = source::ct_InternNs::intern(mval);
+                    (*ct_host->env.arena->node(iv)).text3 = source::ct_InternNs::intern("");
                     (*ct_host->env.arena->node(iv)).aux = 0;
                 }
             }
@@ -6006,8 +6006,8 @@ impl EmitStmtDeclOps for ct_EmitStmtDecl {
                     return -1;
                 if (tval[0]) {
                     (*ct_host->env.arena->node(iv)).kind = N_VAR;
-                    (*ct_host->env.arena->node(iv)).text2 = source::ct_intern(tval);
-                    (*ct_host->env.arena->node(iv)).text3 = source::ct_intern("");
+                    (*ct_host->env.arena->node(iv)).text2 = source::ct_InternNs::intern(tval);
+                    (*ct_host->env.arena->node(iv)).text3 = source::ct_InternNs::intern("");
                     (*ct_host->env.arena->node(iv)).aux = 0;
                 }
             }
@@ -6046,8 +6046,8 @@ impl EmitStmtDeclOps for ct_EmitStmtDecl {
                         return -1;
                     if (mval[0]) {
                         (*ct_host->env.arena->node(iv)).kind = N_VAR;
-                        (*ct_host->env.arena->node(iv)).text2 = source::ct_intern(mval);
-                        (*ct_host->env.arena->node(iv)).text3 = source::ct_intern("");
+                        (*ct_host->env.arena->node(iv)).text2 = source::ct_InternNs::intern(mval);
+                        (*ct_host->env.arena->node(iv)).text3 = source::ct_InternNs::intern("");
                         (*ct_host->env.arena->node(iv)).aux = 0;
                     }
                 }
@@ -6058,8 +6058,8 @@ impl EmitStmtDeclOps for ct_EmitStmtDecl {
                         return -1;
                     if (tval[0]) {
                         (*ct_host->env.arena->node(iv)).kind = N_VAR;
-                        (*ct_host->env.arena->node(iv)).text2 = source::ct_intern(tval);
-                        (*ct_host->env.arena->node(iv)).text3 = source::ct_intern("");
+                        (*ct_host->env.arena->node(iv)).text2 = source::ct_InternNs::intern(tval);
+                        (*ct_host->env.arena->node(iv)).text3 = source::ct_InternNs::intern("");
                         (*ct_host->env.arena->node(iv)).aux = 0;
                     }
                 }
@@ -6229,7 +6229,7 @@ impl EmitFuncOps for ct_EmitFunc {
         }
         /* Phase 44: remember the (substituted) return type for a postfix
            `?` in the body. */
-        ct_host->fails.cur_ret = source::ct_intern(rname);
+        ct_host->fails.cur_ret = source::ct_InternNs::intern(rname);
         if (!ct_host->fails.cur_ret) return ct_host->fail("out of memory");
         /* SH-102: the by-value string parameters own a reference for the
            duration of the body; the opening block writes the retains. */
@@ -6269,8 +6269,8 @@ impl EmitFuncOps for ct_EmitFunc {
                 return -1;
             if (mval[0]) {
                 (*ct_host->env.arena->node(mv)).kind = N_VAR;
-                (*ct_host->env.arena->node(mv)).text2 = source::ct_intern(mval);
-                (*ct_host->env.arena->node(mv)).text3 = source::ct_intern("");
+                (*ct_host->env.arena->node(mv)).text2 = source::ct_InternNs::intern(mval);
+                (*ct_host->env.arena->node(mv)).text3 = source::ct_InternNs::intern("");
                 (*ct_host->env.arena->node(mv)).aux = 0;
             }
         }
@@ -7694,7 +7694,7 @@ impl EmitMatchOps for ct_EmitMatch {
             free(gis);
             free((void *)paths);
             free(plens);
-            (*ct_host->env.arena->node(raw)).text = source::ct_intern(b.p ? b.p : "");
+            (*ct_host->env.arena->node(raw)).text = source::ct_InternNs::intern(b.p ? b.p : "");
             free(b.p);
             if (!(*ct_host->env.arena->node(raw)).text) return -1;
         }
@@ -8099,7 +8099,7 @@ impl EmitRecipeOps for ct_EmitRecipe {
                 while (*q == ' ' || *q == '\t') q++;
                 n = 0;
                 while (ct_EmitMapTextNs::is_ident((unsigned char)q[n])) n++;
-                tok = n > 0 ? source::ct_intern_len(q, n) : (const char *)0;
+                tok = n > 0 ? source::ct_InternNs::intern_len(q, n) : (const char *)0;
                 if (n > 0 && !tok) return -1;
                 i = (n > 0) ? ct_EmitQueryNs::param_index(b, tok) : -1;
                 if (i >= 0) {
@@ -8135,7 +8135,7 @@ impl EmitRecipeOps for ct_EmitRecipe {
                     n++;
                     s++;
                 }
-                tok = source::ct_intern_len(tokstart, n);
+                tok = source::ct_InternNs::intern_len(tokstart, n);
                 if (!tok) return -1;
                 /* `sizeof p` -> `sizeof(TP)`: no evaluation */
                 if (strcmp(tok, "sizeof") == 0) {
@@ -8145,7 +8145,7 @@ impl EmitRecipeOps for ct_EmitRecipe {
                     while (*q == ' ' || *q == '\t') q++;
                     nn = 0;
                     while (ct_EmitMapTextNs::is_ident((unsigned char)q[nn])) nn++;
-                    nm = nn > 0 ? source::ct_intern_len(q, nn) : (const char *)0;
+                    nm = nn > 0 ? source::ct_InternNs::intern_len(q, nn) : (const char *)0;
                     if (nn > 0 && !nm) return -1;
                     i = (nn > 0) ? ct_EmitQueryNs::param_index(b, nm) : -1;
                     if (i >= 0) {
@@ -8269,7 +8269,7 @@ impl EmitClosureOps for ct_EmitClosure {
            no C variable, so the cap is a hard error. */
         if (ct_host->closure.nclvar >= 64)
             return ct_host->fail_from(n, "too many closure bindings in one frame (limit 64)");
-        ct_host->closure.clvar[ct_host->closure.nclvar] = source::ct_intern((*ct_host->env.arena->node(n)).text2);
+        ct_host->closure.clvar[ct_host->closure.nclvar] = source::ct_InternNs::intern((*ct_host->env.arena->node(n)).text2);
         if (!ct_host->closure.clvar[ct_host->closure.nclvar]) return ct_host->fail("out of memory");
         ct_host->closure.clid[ct_host->closure.nclvar] = ci;
         ct_host->closure.nclvar++;
@@ -8538,7 +8538,7 @@ impl EmitSupportOps for ct_EmitSupport {
             if (source::ct_text_cat(&buf, &cap, "$") != 0) goto fail;
             if (source::ct_text_cat(&buf, &cap, ek) != 0) goto fail;
         }
-        out = source::ct_intern(buf);
+        out = source::ct_InternNs::intern(buf);
         source::ct_text_free(&buf, &cap);
         return out ? out : "";
     fail:
@@ -8609,7 +8609,7 @@ impl EmitSupportOps for ct_EmitSupport {
             /* a symbolic template spelling (`Opt<T>`) names the template row */
             const char *lt = strchr(tag, '<');
             if (lt) {
-                const char *base = source::ct_intern_len(tag, (int)(lt - tag));
+                const char *base = source::ct_InternNs::intern_len(tag, (int)(lt - tag));
                 if (!base) return -1;
                 tag = base;
             }

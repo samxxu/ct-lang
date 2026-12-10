@@ -1664,7 +1664,7 @@ impl AdtTable {
     while (*base == ' ') base++;
     n = strlen(base);
     while (n > 0 && (base[n - 1] == ' ' || base[n - 1] == '*')) n--;
-    return source::ct_intern_len(base, (int)n);
+    return source::ct_InternNs::intern_len(base, (int)n);
 }
 }
 
@@ -1886,7 +1886,7 @@ impl ScopeCoreOps for Scope {
         (void)self;
         if (self->ensure_closure_capacity(self->owner->scope.nclosure + 1) != 0) return -1;
         c = &self->owner->scope.closures[self->owner->scope.nclosure];
-        c->owner = source::ct_intern(owner ? owner : "");
+        c->owner = source::ct_InternNs::intern(owner ? owner : "");
         if (!c->owner) return self->owner->cnames.fail("out of memory");
         c->ret = "";
         /* S1a-0 C2p-4: the parameter rows are pointer rows now; a row the
@@ -1922,20 +1922,20 @@ impl ScopeCoreOps for Scope {
            variable table (only `ct_intern` runs), so the pointer stays valid. */
         r = self->var_at(i);
         if (!r) return self->owner->cnames.fail("variable table out of range");
-        r->name = source::ct_intern(name);
+        r->name = source::ct_InternNs::intern(name);
         if (!r->name) return self->owner->cnames.fail("out of memory");
-        r->type = source::ct_intern(type);
+        r->type = source::ct_InternNs::intern(type);
         if (!r->type) return self->owner->cnames.fail("out of memory");
-        r->cname = source::ct_intern(name);
+        r->cname = source::ct_InternNs::intern(name);
         if (!r->cname) return self->owner->cnames.fail("out of memory");
-        r->ns = source::ct_intern("");
+        r->ns = source::ct_InternNs::intern("");
         if (!r->ns) return self->owner->cnames.fail("out of memory");
         r->is_global = 0;
         r->is_static = 0;
         r->imported = 0;
         r->ambiguous = 0;
         r->is_array = 0;
-        r->dims = source::ct_intern("");
+        r->dims = source::ct_InternNs::intern("");
         if (!r->dims) return self->owner->cnames.fail("out of memory");
         r->st = -1;
         r->owned = 0;
@@ -1953,7 +1953,7 @@ impl ScopeCoreOps for Scope {
         r->is_closure = 0;
         r->closure_id = -1;
         r->is_slice = 0;
-        r->slice_elem = source::ct_intern("");
+        r->slice_elem = source::ct_InternNs::intern("");
         if (!r->slice_elem) return self->owner->cnames.fail("out of memory");
         r->slice_const = 0;
         r->slice_escape = 0;
@@ -1985,20 +1985,20 @@ impl DeclOps for ParseCtx {
            and never grows the table. */
         r = self->owner->scope.var_at(i);
         if (!r) return self->owner->cnames.fail("variable table out of range");
-        r->name = source::ct_intern(name);
+        r->name = source::ct_InternNs::intern(name);
         if (!r->name) return self->owner->cnames.fail("out of memory");
-        r->type = source::ct_intern(type);
+        r->type = source::ct_InternNs::intern(type);
         if (!r->type) return self->owner->cnames.fail("out of memory");
-        r->cname = source::ct_intern(cname);
+        r->cname = source::ct_InternNs::intern(cname);
         if (!r->cname) return self->owner->cnames.fail("out of memory");
-        r->ns = source::ct_intern(ns);
+        r->ns = source::ct_InternNs::intern(ns);
         if (!r->ns) return self->owner->cnames.fail("out of memory");
         r->is_global = 1;
         r->is_static = 0;
         r->imported = imported;
         r->ambiguous = 0;
         r->is_array = 0;
-        r->dims = source::ct_intern("");
+        r->dims = source::ct_InternNs::intern("");
         if (!r->dims) return self->owner->cnames.fail("out of memory");
         r->st = -1;
         r->owned = 0;
@@ -2016,7 +2016,7 @@ impl DeclOps for ParseCtx {
         r->is_fnparam = 0;
         r->is_const = 0;
         r->is_slice = 0;
-        r->slice_elem = source::ct_intern("");
+        r->slice_elem = source::ct_InternNs::intern("");
         if (!r->slice_elem) return self->owner->cnames.fail("out of memory");
         r->slice_const = 0;
         r->slice_escape = 0;
@@ -2196,7 +2196,7 @@ impl TypeOps for TypeTable {
             return self->owner->cnames.fail(source::ct_internf(
                 "type '%s' conflicts with an existing type alias", name));
         if (self->ensure_type_capacity(self->owner->types.ntype + 1) != 0) return -1;
-        self->owner->types.types[self->owner->types.ntype].name = source::ct_intern(name);
+        self->owner->types.types[self->owner->types.ntype].name = source::ct_InternNs::intern(name);
         if (!self->owner->types.types[self->owner->types.ntype].name) return self->owner->cnames.fail("out of memory");
         self->owner->types.types[self->owner->types.ntype].kind = kind;
         self->owner->types.ntype++;
@@ -2217,7 +2217,7 @@ impl TypeOps for TypeTable {
         int i;
         i = self->find_type(name);
         if (i < 0) return 0;
-        self->owner->types.types[i].target = source::ct_intern(target);
+        self->owner->types.types[i].target = source::ct_InternNs::intern(target);
         if (!self->owner->types.types[i].target) return self->owner->cnames.fail("out of memory");
         return 1;
     }
@@ -2286,9 +2286,9 @@ impl NameOps for BareTable {
             return 0;
         }
         if (self->ensure_bare_capacity(self->owner->bares.ntb + 1) != 0) return -1;
-        self->owner->bares.bares[self->owner->bares.ntb].name = source::ct_intern(name);
+        self->owner->bares.bares[self->owner->bares.ntb].name = source::ct_InternNs::intern(name);
         if (!self->owner->bares.bares[self->owner->bares.ntb].name) return self->owner->cnames.fail("out of memory");
-        self->owner->bares.bares[self->owner->bares.ntb].full = source::ct_intern(full);
+        self->owner->bares.bares[self->owner->bares.ntb].full = source::ct_InternNs::intern(full);
         if (!self->owner->bares.bares[self->owner->bares.ntb].full) return self->owner->cnames.fail("out of memory");
         self->owner->bares.bares[self->owner->bares.ntb].ambiguous = 0;
         self->owner->bares.ntb++;
@@ -2323,7 +2323,7 @@ impl NameOps for BareTable {
                declaration existed and the caller would have kept the short
                spelling. Anything past TEXT_LIMIT cannot name a table row
                either, so only the lookup is skipped, not the caller. */
-            const char *qn = source::ct_intern_join(self->owner->scope.ns, name);
+            const char *qn = source::ct_InternNs::join(self->owner->scope.ns, name);
             if (!qn) return self->owner->cnames.fail("out of memory");
             if (self->owner->types.find_type(qn) >= 0 || self->owner->aliases.find_trait(qn) >= 0
                 || self->owner->adt.find_struct(qn) >= 0) {
@@ -2354,7 +2354,7 @@ impl NameOps for BareTable {
             if (strcmp(self->owner->imports.aliases[i].name, name) == 0)
                 return self->owner->imports.aliases[i].full;
         if (self->owner->scope.ns && self->owner->scope.ns[0]) {
-            const char *qn = source::ct_intern_join(self->owner->scope.ns, name);
+            const char *qn = source::ct_InternNs::join(self->owner->scope.ns, name);
             if (!qn) return (const char *)0;
             if (self->owner->types.find_type(qn) >= 0 || self->owner->aliases.find_trait(qn) >= 0
                 || self->owner->adt.find_struct(qn) >= 0)
@@ -2365,10 +2365,10 @@ impl NameOps for BareTable {
             /* an ambiguous export has no single spelling; hand back the bare
                name and let the caller's table lookup decide, as the buffer
                version's failure did */
-            if (self->owner->bares.bares[i].ambiguous) return source::ct_intern(name);
+            if (self->owner->bares.bares[i].ambiguous) return source::ct_InternNs::intern(name);
             return self->owner->bares.bares[i].full;
         }
-        return source::ct_intern(name);
+        return source::ct_InternNs::intern(name);
     }
     /* A declaration inside `namespace A::B` is stored under its C name,
        `A_B_<name>`; the top level adds no prefix. */
@@ -2383,8 +2383,8 @@ impl NameOps for BareTable {
     const char *ns_decl_text(const char *name)
     {
         if (!name) name = "";
-        if (!self->owner->scope.ns || !self->owner->scope.ns[0]) return source::ct_intern(name);
-        return source::ct_intern_join(self->owner->scope.ns, name);
+        if (!self->owner->scope.ns || !self->owner->scope.ns[0]) return source::ct_InternNs::intern(name);
+        return source::ct_InternNs::join(self->owner->scope.ns, name);
     }
     /* Register one `import ... as ...` alias for the current unit. A second
        import that binds the same alias to a different name is ambiguous, so it
@@ -2404,12 +2404,12 @@ impl NameOps for BareTable {
             return self->owner->cnames.fail("one alias names two imports");
         }
         if (self->ensure_alias_capacity(self->owner->imports.nalias + 1) != 0) return -1;
-        self->owner->imports.aliases[self->owner->imports.nalias].name = source::ct_intern(name);
+        self->owner->imports.aliases[self->owner->imports.nalias].name = source::ct_InternNs::intern(name);
         if (!self->owner->imports.aliases[self->owner->imports.nalias].name) return self->owner->cnames.fail("out of memory");
-        self->owner->imports.aliases[self->owner->imports.nalias].full = source::ct_intern(full);
+        self->owner->imports.aliases[self->owner->imports.nalias].full = source::ct_InternNs::intern(full);
         if (!self->owner->imports.aliases[self->owner->imports.nalias].full) return self->owner->cnames.fail("out of memory");
         self->owner->imports.aliases[self->owner->imports.nalias].target =
-            source::ct_intern(target ? target : "");
+            source::ct_InternNs::intern(target ? target : "");
         if (!self->owner->imports.aliases[self->owner->imports.nalias].target) return self->owner->cnames.fail("out of memory");
         self->owner->imports.aliases[self->owner->imports.nalias].kind = kind;
         self->owner->imports.nalias++;
@@ -2490,11 +2490,11 @@ impl TraitOps for AliasTable {
         i = self->find_trait(name);
         if (i >= 0) return i;
         if (self->ensure_trait_table_capacity(self->owner->adt.ntraits + 1) != 0) return -1;
-        self->owner->adt.traits[self->owner->adt.ntraits].name = source::ct_intern(name);
+        self->owner->adt.traits[self->owner->adt.ntraits].name = source::ct_InternNs::intern(name);
         if (!self->owner->adt.traits[self->owner->adt.ntraits].name) return self->owner->cnames.fail("out of memory");
-        self->owner->adt.traits[self->owner->adt.ntraits].path = source::ct_intern("");
+        self->owner->adt.traits[self->owner->adt.ntraits].path = source::ct_InternNs::intern("");
         if (!self->owner->adt.traits[self->owner->adt.ntraits].path) return self->owner->cnames.fail("out of memory");
-        self->owner->adt.traits[self->owner->adt.ntraits].ns = source::ct_intern("");
+        self->owner->adt.traits[self->owner->adt.ntraits].ns = source::ct_InternNs::intern("");
         if (!self->owner->adt.traits[self->owner->adt.ntraits].ns) return self->owner->cnames.fail("out of memory");
         /* A row reused after the per-unit reset keeps its method block and
            row-block capacities (the old rows are dead, the allocation is not).
@@ -2774,7 +2774,7 @@ impl TraitOps for AliasTable {
            texts (`ct_inst_encode_text`), so a 2000-byte argument is not cut
            by the old 160-byte `tname` / `enc` rows. The caller supplies the
            formal-limit output cap. */
-        tname = source::ct_intern_len(use, (int)nl);
+        tname = source::ct_InternNs::intern_len(use, (int)nl);
         if (!tname) return -1;
         if (nargs < 1) return -1;
         enc = ct_inst_encode_text(tname, nargs, args);
@@ -2813,9 +2813,9 @@ impl MethOps for ImportAliasTable {
             i = self->owner->adt.nmeth;
             self->owner->adt.nmeth++;
         }
-        self->owner->adt.meth[i].host = source::ct_intern(key);
+        self->owner->adt.meth[i].host = source::ct_InternNs::intern(key);
         if (!self->owner->adt.meth[i].host) return self->owner->cnames.fail("out of memory");
-        self->owner->adt.meth[i].name = source::ct_intern(name);
+        self->owner->adt.meth[i].name = source::ct_InternNs::intern(name);
         if (!self->owner->adt.meth[i].name) return self->owner->cnames.fail("out of memory");
         if (nparams > 0
             && self->ensure_meth_ann_param_capacity(i, nparams) != 0) return -1;
@@ -3066,7 +3066,7 @@ impl StructOps for AdtTable {
         if (self->ensure_struct_capacity(self->owner->adt.nstructs + 1) != 0) return -1;
         r = self->struct_at(self->owner->adt.nstructs);
         if (!r) return self->owner->cnames.fail("out of memory");
-        r->name = source::ct_intern(name);
+        r->name = source::ct_InternNs::intern(name);
         if (!r->name) return self->owner->cnames.fail("out of memory");
         r->nuse = 0;
         r->nfields = 0;
@@ -3253,7 +3253,7 @@ impl FnOps for FnRegistry {
         (void)self;
 
         if (self->owner->scope.ns && self->owner->scope.ns[0]) {
-            full = source::ct_intern_join(self->owner->scope.ns, name);
+            full = source::ct_InternNs::join(self->owner->scope.ns, name);
             if (!full) return self->owner->cnames.fail("out of memory");
             i = self->find_func(full);
             if (i >= 0) return i;
@@ -3418,7 +3418,7 @@ impl CNameOps for CNameTable {
     const char *cname_src(const char *name)
     {
         if (!name) name = "";
-        if (!self->owner->scope.ns_src || !self->owner->scope.ns_src[0]) return source::ct_intern(name);
+        if (!self->owner->scope.ns_src || !self->owner->scope.ns_src[0]) return source::ct_InternNs::intern(name);
         return source::ct_internf("%s::%s", self->owner->scope.ns_src, name);
     }
     int ensure_cname_capacity(int need)
@@ -3512,9 +3512,9 @@ impl CNameOps for CNameTable {
         if (self->ensure_cname_capacity(self->owner->cnames.ncname + 1) != 0) return -1;
         ci = self->owner->cnames.ncname;
         r = &self->owner->cnames.cnames[ci];
-        r->cname = source::ct_intern(cname);
-        r->src = source::ct_intern(src);
-        r->file = source::ct_intern(file ? file : "");
+        r->cname = source::ct_InternNs::intern(cname);
+        r->src = source::ct_InternNs::intern(src);
+        r->file = source::ct_InternNs::intern(file ? file : "");
         if (!r->cname || !r->src || !r->file) return self->fail("out of memory");
         r->line = line;
         r->space = space;
@@ -3561,7 +3561,7 @@ impl TypeAliasOps for AliasExport {
            (`lib_Thing`), so a trait or typedef declared above is a conflict even
            though the alias keeps its bare name. */
         if (self->owner->scope.ns && self->owner->scope.ns[0]) {
-            const char *qn = source::ct_intern_join(self->owner->scope.ns, name);
+            const char *qn = source::ct_InternNs::join(self->owner->scope.ns, name);
             if (!qn) return self->owner->cnames.fail("out of memory");
             if (self->owner->types.find_type(qn) >= 0)
                 return self->owner->cnames.fail(source::ct_internf(
@@ -3576,13 +3576,13 @@ impl TypeAliasOps for AliasExport {
                         name, self->owner->aliases.taliases[i].path, self->owner->aliases.taliases[i].line));
                 self->owner->aliases.taliases[i].line = line;
                 self->owner->aliases.taliases[i].is_pub = is_pub;
-                self->owner->aliases.taliases[i].path = source::ct_intern(path);
+                self->owner->aliases.taliases[i].path = source::ct_InternNs::intern(path);
         if (!self->owner->aliases.taliases[i].path) return self->owner->cnames.fail("out of memory");
                 self->owner->aliases.taliases[i].forward = 0;
                 self->owner->aliases.taliases[i].resolving = 1;
                 if (self->owner->aliases.ntachain >= MAX_ALIAS_CHAIN)
                     return self->owner->cnames.fail("type alias expansion is too deep");
-                self->owner->aliases.tachain[self->owner->aliases.ntachain] = source::ct_intern(name);
+                self->owner->aliases.tachain[self->owner->aliases.ntachain] = source::ct_InternNs::intern(name);
                 if (!self->owner->aliases.tachain[self->owner->aliases.ntachain]) return self->owner->cnames.fail("out of memory");
                 self->owner->aliases.ntachain++;
                 return 0;
@@ -3591,9 +3591,9 @@ impl TypeAliasOps for AliasExport {
                local declaration of the same name shadows it in place: the
                local target is what the rest of this unit sees from here on. */
             memset(&self->owner->aliases.taliases[i], 0, sizeof(self->owner->aliases.taliases[i]));
-            self->owner->aliases.taliases[i].name = source::ct_intern(name);
+            self->owner->aliases.taliases[i].name = source::ct_InternNs::intern(name);
             if (!self->owner->aliases.taliases[i].name) return self->owner->cnames.fail("out of memory");
-            self->owner->aliases.taliases[i].path = source::ct_intern(path);
+            self->owner->aliases.taliases[i].path = source::ct_InternNs::intern(path);
         if (!self->owner->aliases.taliases[i].path) return self->owner->cnames.fail("out of memory");
             self->owner->aliases.taliases[i].line = line;
             self->owner->aliases.taliases[i].is_pub = is_pub;
@@ -3601,7 +3601,7 @@ impl TypeAliasOps for AliasExport {
             self->owner->aliases.taliases[i].resolving = 1;
             if (self->owner->aliases.ntachain >= MAX_ALIAS_CHAIN)
                 return self->owner->cnames.fail("type alias expansion is too deep");
-            self->owner->aliases.tachain[self->owner->aliases.ntachain] = source::ct_intern(name);
+            self->owner->aliases.tachain[self->owner->aliases.ntachain] = source::ct_InternNs::intern(name);
             if (!self->owner->aliases.tachain[self->owner->aliases.ntachain]) return self->owner->cnames.fail("out of memory");
             self->owner->aliases.ntachain++;
             return 0;
@@ -3617,9 +3617,9 @@ impl TypeAliasOps for AliasExport {
         i = self->owner->aliases.ntalias;
         self->owner->aliases.ntalias++;
         memset(&self->owner->aliases.taliases[i], 0, sizeof(self->owner->aliases.taliases[i]));
-        self->owner->aliases.taliases[i].name = source::ct_intern(name);
+        self->owner->aliases.taliases[i].name = source::ct_InternNs::intern(name);
         if (!self->owner->aliases.taliases[i].name) return self->owner->cnames.fail("out of memory");
-        self->owner->aliases.taliases[i].path = source::ct_intern(path);
+        self->owner->aliases.taliases[i].path = source::ct_InternNs::intern(path);
         if (!self->owner->aliases.taliases[i].path) return self->owner->cnames.fail("out of memory");
         self->owner->aliases.taliases[i].line = line;
         self->owner->aliases.taliases[i].is_pub = is_pub;
@@ -3627,7 +3627,7 @@ impl TypeAliasOps for AliasExport {
         self->owner->aliases.taliases[i].resolving = 1;
         if (self->owner->aliases.ntachain >= MAX_ALIAS_CHAIN)
             return self->owner->cnames.fail("type alias expansion is too deep");
-        self->owner->aliases.tachain[self->owner->aliases.ntachain] = source::ct_intern(name);
+        self->owner->aliases.tachain[self->owner->aliases.ntachain] = source::ct_InternNs::intern(name);
         if (!self->owner->aliases.tachain[self->owner->aliases.ntachain]) return self->owner->cnames.fail("out of memory");
         self->owner->aliases.ntachain++;
         return 0;
@@ -3640,7 +3640,7 @@ impl TypeAliasOps for AliasExport {
         if (self->owner->aliases.ntachain <= 0) return self->owner->cnames.fail("internal: type alias declaration is not open");
         i = self->find_type_alias(self->owner->aliases.tachain[self->owner->aliases.ntachain - 1]);
         if (i < 0) return self->owner->cnames.fail("internal: type alias declaration is not open");
-        tgt = source::ct_intern(target);
+        tgt = source::ct_InternNs::intern(target);
         if (!tgt) return self->owner->cnames.fail("out of memory");
         self->owner->aliases.taliases[i].target = tgt;
         self->owner->aliases.taliases[i].forward = 0;
@@ -3672,9 +3672,9 @@ impl TypeAliasOps for AliasExport {
         i = self->owner->aliases.ntalias;
         self->owner->aliases.ntalias++;
         memset(&self->owner->aliases.taliases[i], 0, sizeof(self->owner->aliases.taliases[i]));
-        self->owner->aliases.taliases[i].name = source::ct_intern(name);
+        self->owner->aliases.taliases[i].name = source::ct_InternNs::intern(name);
         if (!self->owner->aliases.taliases[i].name) return self->owner->cnames.fail("out of memory");
-        self->owner->aliases.taliases[i].path = source::ct_intern(path);
+        self->owner->aliases.taliases[i].path = source::ct_InternNs::intern(path);
         if (!self->owner->aliases.taliases[i].path) return self->owner->cnames.fail("out of memory");
         self->owner->aliases.taliases[i].line = line;
         self->owner->aliases.taliases[i].owner = owner;
@@ -3709,11 +3709,11 @@ impl TypeAliasOps for AliasExport {
         i = self->owner->aliases.ntalias;
         self->owner->aliases.ntalias++;
         memset(&self->owner->aliases.taliases[i], 0, sizeof(self->owner->aliases.taliases[i]));
-        self->owner->aliases.taliases[i].name = source::ct_intern(name);
+        self->owner->aliases.taliases[i].name = source::ct_InternNs::intern(name);
         if (!self->owner->aliases.taliases[i].name) return self->owner->cnames.fail("out of memory");
-        self->owner->aliases.taliases[i].target = source::ct_intern(target);
+        self->owner->aliases.taliases[i].target = source::ct_InternNs::intern(target);
         if (!self->owner->aliases.taliases[i].target) return self->owner->cnames.fail("out of memory");
-        self->owner->aliases.taliases[i].path = source::ct_intern(path);
+        self->owner->aliases.taliases[i].path = source::ct_InternNs::intern(path);
         if (!self->owner->aliases.taliases[i].path) return self->owner->cnames.fail("out of memory");
         self->owner->aliases.taliases[i].line = line;
         self->owner->aliases.taliases[i].owner = owner;
@@ -3746,7 +3746,7 @@ impl TypeAliasOps for AliasExport {
         const char *pooled;
         i = self->find_type_alias(name);
         if (i < 0) {
-            pooled = source::ct_intern(name);
+            pooled = source::ct_InternNs::intern(name);
             if (!pooled) return self->owner->cnames.fail("out of memory");
             *out = pooled;
             return 0;
@@ -3755,7 +3755,7 @@ impl TypeAliasOps for AliasExport {
             if (!self->owner->aliases.alias_decl)
                 return self->owner->cnames.fail(source::ct_internf(
                     "type alias '%s' must be declared before it is used", name));
-            pooled = source::ct_intern(name);
+            pooled = source::ct_InternNs::intern(name);
             if (!pooled) return self->owner->cnames.fail("out of memory");
             *out = pooled;
             return 0;
@@ -3775,7 +3775,7 @@ impl TypeAliasOps for AliasExport {
         }
         if (self->owner->aliases.ntachain >= MAX_ALIAS_CHAIN)
             return self->owner->cnames.fail("type alias expansion is too deep");
-        self->owner->aliases.tachain[self->owner->aliases.ntachain] = source::ct_intern(name);
+        self->owner->aliases.tachain[self->owner->aliases.ntachain] = source::ct_InternNs::intern(name);
         if (!self->owner->aliases.tachain[self->owner->aliases.ntachain]) return self->owner->cnames.fail("out of memory");
         self->owner->aliases.ntachain++;
         if (!self->owner->aliases.taliases[i].target || !self->owner->aliases.taliases[i].target[0]) {
@@ -3807,7 +3807,7 @@ impl TypeAliasOps for AliasExport {
                 int start = i;
                 const char *tok, *rep;
                 while (text[i] && (isalnum((unsigned char)text[i]) || text[i] == '_')) i++;
-                tok = source::ct_intern_len(text + start, i - start);
+                tok = source::ct_InternNs::intern_len(text + start, i - start);
                 if (!tok) goto oom;
                 if (after_tag) {
                     after_tag = 0;
@@ -3834,7 +3834,7 @@ impl TypeAliasOps for AliasExport {
                 if (c != ' ' && c != '\t' && c != '\n' && c != '\r') after_tag = 0;
             }
         }
-        pooled = source::ct_intern(buf);
+        pooled = source::ct_InternNs::intern(buf);
         source::ct_text_free(&buf, &cap);
         if (!pooled) return self->owner->cnames.fail("out of memory");
         *out = pooled;
@@ -4045,9 +4045,9 @@ impl TmplOps for TmplReg {
         t = self->ct_tmpls(&n);
         if (!t) return -1;
         n = self->nrows;
-        t[n].name = source::ct_intern(name);
+        t[n].name = source::ct_InternNs::intern(name);
         if (!t[n].name) { return -1; }
-        t[n].full = source::ct_intern(full);
+        t[n].full = source::ct_InternNs::intern(full);
         if (!t[n].full) return -1;
         t[n].ntparams = ntprm;
         t[n].tparam = ct_rows_reserve(t[n].tparam, t[n].tcap, ntprm, &t[n].tcap);
@@ -4155,9 +4155,9 @@ impl InstOps for InstReg {
         t = self->ct_insts(&n);
         if (!t) return -1;
         n = self->nrows;
-        t[n].name = source::ct_intern(name);
+        t[n].name = source::ct_InternNs::intern(name);
         if (!t[n].name) return -1;
-        t[n].tmpl = source::ct_intern(tmpl);
+        t[n].tmpl = source::ct_InternNs::intern(tmpl);
         if (!t[n].tmpl) return -1;
         t[n].tmpl_row = row;
         t[n].nargs = nargs;
@@ -4392,7 +4392,7 @@ impl ImplOps for ImplReg {
         t = self->ct_impls(&n);
         if (!t) return -1;
         n = self->nrows;
-        t[n].tmpl = source::ct_intern(tmpl);
+        t[n].tmpl = source::ct_InternNs::intern(tmpl);
         if (!t[n].tmpl) return -1;
         t[n].tmpl_row = row;
         t[n].ntparams = ntprm;
@@ -4406,7 +4406,7 @@ impl ImplOps for ImplReg {
                      tparams && tparams[k] ? tparams[k] : "");
         for (k = 0; k < nargs; k++)
             snprintf(t[n].pat[k], MAX_TEXT, "%s", pats && pats[k] ? pats[k] : "");
-        t[n].use = source::ct_intern(use);
+        t[n].use = source::ct_InternNs::intern(use);
         if (!t[n].use) return -1;
         t[n].node = node;
         t[n].owner = owner;
@@ -4617,9 +4617,9 @@ impl AdtOps for AdtReg {
         if (!a || self->ensure(n + 1) != 0) return -1;
         a = self->rows;
         i = n;
-        a[i].name = source::ct_intern(name ? name : "");
+        a[i].name = source::ct_InternNs::intern(name ? name : "");
         if (!a[i].name) return -1;
-        a[i].full = source::ct_intern(full ? full : "");
+        a[i].full = source::ct_InternNs::intern(full ? full : "");
         if (!a[i].full) return -1;
         a[i].nvariants = 0;
         a[i].vcap = 0;
@@ -4664,9 +4664,9 @@ impl AdtOps for AdtReg {
         if (self->ensure_variants(adt, a[adt].nvariants + 1) != 0) return -1;
         a = self->rows;
         v = a[adt].nvariants;
-        a[adt].variants[v].name = source::ct_intern(name ? name : "");
+        a[adt].variants[v].name = source::ct_InternNs::intern(name ? name : "");
         if (!a[adt].variants[v].name) return -1;
-        a[adt].variants[v].cname = source::ct_intern(cname ? cname : "");
+        a[adt].variants[v].cname = source::ct_InternNs::intern(cname ? cname : "");
         if (!a[adt].variants[v].cname) return -1;
         a[adt].variants[v].nfields = 0;
         a[adt].variants[v].fcap = 0;
@@ -4688,9 +4688,9 @@ impl AdtOps for AdtReg {
             return -1;
         a = self->rows;
         f = a[adt].variants[v].nfields;
-        a[adt].variants[v].fields[f].name = source::ct_intern(name ? name : "");
+        a[adt].variants[v].fields[f].name = source::ct_InternNs::intern(name ? name : "");
         if (!a[adt].variants[v].fields[f].name) return -1;
-        a[adt].variants[v].fields[f].type = source::ct_intern(type ? type : "");
+        a[adt].variants[v].fields[f].type = source::ct_InternNs::intern(type ? type : "");
         if (!a[adt].variants[v].fields[f].type) return -1;
         a[adt].variants[v].nfields++;
         return f;
@@ -4733,7 +4733,7 @@ impl AdtOps for AdtReg {
         }
         a = self->rows;
         k = a[adt].ntparams;
-        a[adt].tparams[k] = source::ct_intern(name ? name : "");
+        a[adt].tparams[k] = source::ct_InternNs::intern(name ? name : "");
         if (!a[adt].tparams[k]) return -1;
         a[adt].ntparams = k + 1;
         return k;
@@ -4780,7 +4780,7 @@ impl AdtOps for AdtReg {
                 if (sub && strchr(sub, '<')) {
                     char *rbuf = source::ct_scratch_alloc(CAP_LIMIT);
                     if (rbuf && self->owner->registries.inst.ct_inst_resolve(sub, rbuf, CAP_LIMIT) == 0) {
-                        const char *pooled = source::ct_intern(rbuf);
+                        const char *pooled = source::ct_InternNs::intern(rbuf);
                         if (!pooled) return -1;
                         sub = pooled;
                     }

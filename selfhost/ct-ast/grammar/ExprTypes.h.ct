@@ -141,7 +141,7 @@ pub int closure_match( int ci, const char *host, int skip_env, int set_ret){
     if (n == 0)
         return self->wire.sup->ps_fail_at( c->line,
             "a closure cannot be used where a plain function pointer is expected");
-    ret = source::ct_intern_len(host, (int)n);
+    ret = source::ct_InternNs::intern_len(host, (int)n);
     if (!ret) return self->wire.sup->ps_fail( "out of memory");
     hn = strlen(host);
     lp = -1;
@@ -153,7 +153,7 @@ pub int closure_match( int ci, const char *host, int skip_env, int set_ret){
     if (lp < 0 || rp <= lp + 1)
         return self->wire.sup->ps_fail_at( c->line,
             "a closure cannot be used where a plain function pointer is expected");
-    plist = source::ct_intern_len(host + lp + 1, rp - lp - 1);
+    plist = source::ct_InternNs::intern_len(host + lp + 1, rp - lp - 1);
     if (!plist) return self->wire.sup->ps_fail( "out of memory");
     if (skip_env) {
         const char *comma = strchr(plist, ',');
@@ -208,7 +208,7 @@ pub const char *str_handle_value_text( int e){
     n = strlen(p);
     while (n > 0 && (p[n - 1] == ' ' || p[n - 1] == '\t')) n--;
     if (n == 0 || memchr(p, '*', n) != 0) return (const char *)0;
-    p = source::ct_intern_len(p, (int)n);
+    p = source::ct_InternNs::intern_len(p, (int)n);
     if (!p) return (const char *)0;
     if (strcmp(p, "String") == 0 || strcmp(p, "Str") == 0
         || strcmp(p, "U16String") == 0 || strcmp(p, "U16Str") == 0)
@@ -302,7 +302,7 @@ static int ck_callptr_args(struct ct_ExprTypes *self, const char *ftype, const c
     lp = last;
     while (lp > ftype && *lp != '(') lp--;
     if (*lp != '(' || last <= lp + 1) return 0;
-    ps = source::ct_intern_len(lp + 1, (int)(last - lp - 1));
+    ps = source::ct_InternNs::intern_len(lp + 1, (int)(last - lp - 1));
     if (!ps) return self->e->wire.sup->ps_fail( "out of memory");
     off = 0;
     ai = (args == 0) ? -1 : args;
@@ -317,7 +317,7 @@ static int ck_callptr_args(struct ct_ExprTypes *self, const char *ftype, const c
         while (ps[off] && ps[off] != ',') off++;
         end = off;
         while (end > start && ps[end - 1] == ' ') end--;
-        pt = source::ct_intern_len(ps + start, end - start);
+        pt = source::ct_InternNs::intern_len(ps + start, end - start);
         if (!pt) return self->e->wire.sup->ps_fail( "out of memory");
         if (ps[off] == ',') off++;
         if (strcmp(pt, "void") == 0 && ai < 0) break;
@@ -381,7 +381,7 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
     while (*bt == ' ') bt++;
     bl = strlen(bt);
     while (bl > 0 && bt[bl - 1] == ' ') bl--;
-    base = source::ct_intern_len(bt, (int)bl);
+    base = source::ct_InternNs::intern_len(bt, (int)bl);
     if (!base) return self->e->wire.sup->ps_fail( "out of memory");
     if (!base[0] || strchr(base, '*') || strchr(base, '[') || strchr(base, '('))
         return 0;
@@ -456,7 +456,7 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
                 fn++;
                 k++;
             }
-            fname = source::ct_intern_len(raw + s0 + 1, fn);
+            fname = source::ct_InternNs::intern_len(raw + s0 + 1, fn);
             if (!fname) return self->e->wire.sup->ps_fail( "out of memory");
             while (k < e0 && bplus_space(raw[k])) k++;
             if (fn > 0 && k < e0 && raw[k] == '=') {
@@ -1056,7 +1056,7 @@ impl ExprTypes for ct_ExprTypes {
         if (strncmp(p, "struct ", 7) == 0) p += 7;
         n = strlen(p);
         while (n > 0 && (p[n - 1] == ' ' || p[n - 1] == '\t')) n--;
-        base = source::ct_intern_len(p, (int)n);
+        base = source::ct_InternNs::intern_len(p, (int)n);
         if (!base) return 0;
         if (strchr(base, '*') != 0) return 0;
         if (strcmp(base, "String") == 0) {
@@ -1151,7 +1151,7 @@ impl ExprTry for ct_ExprTypes {
             n -= 7;
         } else if (strncmp(buf, "union ", 6) == 0 || strncmp(buf, "enum ", 5) == 0)
             return (const char *)0;
-        buf = source::ct_intern_len(buf, (int)n);
+        buf = source::ct_InternNs::intern_len(buf, (int)n);
         if (!buf) return (const char *)0;
         inst = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(buf);
         if (inst < 0) return (const char *)0;

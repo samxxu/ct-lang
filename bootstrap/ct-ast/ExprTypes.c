@@ -105,6 +105,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -660,7 +661,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprTypes_grammar_ExprTypes_lit
     while (((n > 0) && ((p[(n - 1)] == ' ') || (p[(n - 1)] == '\t'))))     {
         n--;
     }
-    base = ct_source_ct_intern_len(p, (int)(n));
+    base = ct_source_ct_InternNs_intern_len(p, (int)(n));
     if ((!base))     {
         return 0;
     }
@@ -780,7 +781,7 @@ static __attribute__((unused)) const char * ct_grammar_ct_ExprTypes_grammar_Expr
             return (const char *)(0);
         }
     }
-    buf = ct_source_ct_intern_len(buf, (int)(n));
+    buf = ct_source_ct_InternNs_intern_len(buf, (int)(n));
     if ((!buf))     {
         return (const char *)(0);
     }
@@ -866,7 +867,7 @@ int ct_grammar_Expr_closure_match(struct grammar_Expr *self, int ci, const char 
     if (n == 0)     {
         return ct_grammar_ParseSupport_ps_fail_at(_self->wire.sup, c->line, "a closure cannot be used where a plain function pointer is expected");
     }
-    ret = ct_source_ct_intern_len(host, (int)(n));
+    ret = ct_source_ct_InternNs_intern_len(host, (int)(n));
     if ((!ret))     {
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
     }
@@ -886,7 +887,7 @@ int ct_grammar_Expr_closure_match(struct grammar_Expr *self, int ci, const char 
     if (((lp < 0) || (rp <= (lp + 1))))     {
         return ct_grammar_ParseSupport_ps_fail_at(_self->wire.sup, c->line, "a closure cannot be used where a plain function pointer is expected");
     }
-    plist = ct_source_ct_intern_len(((host + lp) + 1), ((rp - lp) - 1));
+    plist = ct_source_ct_InternNs_intern_len(((host + lp) + 1), ((rp - lp) - 1));
     if ((!plist))     {
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
     }
@@ -961,7 +962,7 @@ const char * ct_grammar_Expr_str_handle_value_text(struct grammar_Expr *self, in
     if (((n == 0) || (memchr(p, '*', n) != 0)))     {
         return (const char *)(0);
     }
-    p = ct_source_ct_intern_len(p, (int)(n));
+    p = ct_source_ct_InternNs_intern_len(p, (int)(n));
     if ((!p))     {
         return (const char *)(0);
     }
@@ -1041,7 +1042,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_callptr_args(st
     if ((((*lp) != '(') || (last <= (lp + 1))))     {
         return 0;
     }
-    ps = ct_source_ct_intern_len((lp + 1), (int)(((last - lp) - 1)));
+    ps = ct_source_ct_InternNs_intern_len((lp + 1), (int)(((last - lp) - 1)));
     if ((!ps))     {
         return ct_grammar_ParseSupport_ps_fail(self->e->wire.sup, "out of memory");
     }
@@ -1068,7 +1069,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_callptr_args(st
         while (((end > start) && (ps[(end - 1)] == ' ')))         {
             end--;
         }
-        pt = ct_source_ct_intern_len((ps + start), (end - start));
+        pt = ct_source_ct_InternNs_intern_len((ps + start), (end - start));
         if ((!pt))         {
             return ct_grammar_ParseSupport_ps_fail(self->e->wire.sup, "out of memory");
         }
@@ -1154,7 +1155,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_brace_init(stru
     while (((bl > 0) && (bt[(bl - 1)] == ' ')))     {
         bl--;
     }
-    base = ct_source_ct_intern_len(bt, (int)(bl));
+    base = ct_source_ct_InternNs_intern_len(bt, (int)(bl));
     if ((!base))     {
         return ct_grammar_ParseSupport_ps_fail(self->e->wire.sup, "out of memory");
     }
@@ -1248,7 +1249,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_brace_init(stru
                 fn++;
                 k++;
             }
-            fname = ct_source_ct_intern_len(((raw + s0) + 1), fn);
+            fname = ct_source_ct_InternNs_intern_len(((raw + s0) + 1), fn);
             if ((!fname))             {
                 return ct_grammar_ParseSupport_ps_fail(self->e->wire.sup, "out of memory");
             }

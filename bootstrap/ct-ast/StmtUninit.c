@@ -102,6 +102,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -592,7 +593,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_del_take(void *self, cons
         }
     }
     if (_self->e->slices.uninit->ndel < 64)     {
-        _self->e->slices.uninit->del_names[_self->e->slices.uninit->ndel] = ct_source_ct_intern(name);
+        _self->e->slices.uninit->del_names[_self->e->slices.uninit->ndel] = ct_source_ct_InternNs_intern(name);
         if ((!_self->e->slices.uninit->del_names[_self->e->slices.uninit->ndel]))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
@@ -646,7 +647,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_add(void *self, int whi
         }
     }
     if ((*count) < 48)     {
-        names[(*count)] = ct_source_ct_intern(s);
+        names[(*count)] = ct_source_ct_InternNs_intern(s);
         if ((!names[(*count)]))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }

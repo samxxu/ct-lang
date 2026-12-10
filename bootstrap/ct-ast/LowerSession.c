@@ -22,6 +22,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -1937,7 +1938,7 @@ int ct_lir_LowerSession_lw_closure_register(struct lir_LowerSession *self, const
         return (-1);
     }
     r.ci = ci;
-    r.name = ct_source_ct_intern((name ? name : ""));
+    r.name = ct_source_ct_InternNs_intern((name ? name : ""));
     if (ct_Vec_lir__ct__closure__binding_push(&_self->tables.closure->rows, r) == 0)     {
         return (-1);
     }
@@ -2124,10 +2125,10 @@ void ct_lir_LowerSession_lw_rows_clear(struct lir_LowerSession *self) {
 int ct_lir_LowerSession_lw_sb_add2(struct lir_LowerSession *self, const char * name, int block, int kind, const char * prefix, int own, int notail) {
     struct lir_LowerSession *_self = self;
     struct lir_ct_own_local r;
-    r.name = ct_source_ct_intern((name ? name : ""));
+    r.name = ct_source_ct_InternNs_intern((name ? name : ""));
     r.block = block;
     r.kind = kind;
-    r.prefix = ct_source_ct_intern((prefix ? prefix : "String"));
+    r.prefix = ct_source_ct_InternNs_intern((prefix ? prefix : "String"));
     r.own = own;
     r.notail = notail;
     r.param = 0;

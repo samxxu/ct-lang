@@ -363,14 +363,14 @@ impl ct_PuUnit {
             if ((*g_pe_arena->node(gn)).kind != N_GLOBAL || (*g_pe_arena->node(gn)).d != 1) continue;
             gname = (*g_pe_arena->node(gn)).text2;
             if ((*g_pe_arena->node(gn)).aux == 2 || !prog->unit_table.units[dn].nsprefix[0]) {
-                gcn = source::ct_intern(gname);
+                gcn = source::ct_InternNs::intern(gname);
                 if (!gcn) return ct_parse_fail_driver("out of memory");
                 gns = "";
             } else {
-                gcn = source::ct_intern_join(prog->unit_table.units[dn].nsprefix, gname);
+                gcn = source::ct_InternNs::join(prog->unit_table.units[dn].nsprefix, gname);
                 if (!gcn) return ct_parse_fail_driver("out of memory");
                 gl = strlen(prog->unit_table.units[dn].nsprefix);
-                gns = source::ct_intern_len(prog->unit_table.units[dn].nsprefix,
+                gns = source::ct_InternNs::intern_len(prog->unit_table.units[dn].nsprefix,
                                                    (int)(gl > 0 ? gl - 1 : 0));
                 if (!gns) return ct_parse_fail_driver("out of memory");
             }
@@ -389,7 +389,7 @@ impl ct_PuUnit {
                 struct Scope *w11_scope_188 = symbols::sym_scope(g_pe_sym);
                     w11_scope_188->var_at(vi)->is_array = 1;
                     w11_scope_188->var_at(vi)->dims =
-                        source::ct_intern((*g_pe_arena->node(gn)).text3);
+                        source::ct_InternNs::intern((*g_pe_arena->node(gn)).text3);
                     if (!w11_scope_188->var_at(vi)->dims)
                         return ct_parse_fail_driver("out of memory");
                 }
@@ -413,12 +413,12 @@ impl ct_PuUnit {
             for (mv = (*g_pe_arena->node(gn)).a; mv >= 0; mv = (*g_pe_arena->node(mv)).next) {
                 cmn = (*g_pe_arena->node(mv)).text2;
                 if (!prog->unit_table.units[dn].nsprefix[0]) {
-                    ccn = source::ct_intern(cmn);
+                    ccn = source::ct_InternNs::intern(cmn);
                     cns = "";
                 } else {
-                    ccn = source::ct_intern_join(prog->unit_table.units[dn].nsprefix, cmn);
+                    ccn = source::ct_InternNs::join(prog->unit_table.units[dn].nsprefix, cmn);
                     cl = strlen(prog->unit_table.units[dn].nsprefix);
-                    cns = source::ct_intern_len(prog->unit_table.units[dn].nsprefix,
+                    cns = source::ct_InternNs::intern_len(prog->unit_table.units[dn].nsprefix,
                                                        (int)(cl > 0 ? cl - 1 : 0));
                     if (!cns) return ct_parse_fail_driver("out of memory");
                 }
@@ -571,7 +571,7 @@ impl ct_PuUnit {
         }
         prev2 = prev;
         prev2_line = prev_line;
-        prev = source::ct_intern_len(g_pe_stream.text_ptr(),
+        prev = source::ct_InternNs::intern_len(g_pe_stream.text_ptr(),
                                             g_pe_stream.text_len());
         if (!prev) return ct_parse_fail_driver("out of memory");
         prev_line = g_pe_stream.line();
@@ -645,11 +645,11 @@ impl ct_PuUnit {
     un->fn_end = symbols::sym_fns(g_pe_sym)->nfunc;
     un->tr_end = symbols::sym_adt(g_pe_sym)->ntraits;
     un->call_end = g_pe_parse->tables.ncalls;
-    un->ns = source::ct_intern(g_pe_parse->tables.ns_decl);
+    un->ns = source::ct_InternNs::intern(g_pe_parse->tables.ns_decl);
     if (!un->ns) return ct_parse_fail_driver("out of memory");
     /* `sym_scope(sym)->ns` is the mangled prefix the unit's parser used for
        its exported names; its globals need the same prefix here. */
-    un->nsprefix = source::ct_intern(symbols::sym_scope(g_pe_sym)->ns);
+    un->nsprefix = source::ct_InternNs::intern(symbols::sym_scope(g_pe_sym)->ns);
     if (!un->nsprefix) return ct_parse_fail_driver("out of memory");
     return 0;
 }

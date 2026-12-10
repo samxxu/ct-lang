@@ -237,11 +237,11 @@ pub const char *ctype_member_or_arrow( int n, int *array_depth, int depth){
        11 the UTF-16 pair (see the member-access synthesis). */
     if ((*self->wire.arena->node(n)).aux == 9) {
         *array_depth = 0;
-        return source::ct_intern("const char *");
+        return source::ct_InternNs::intern("const char *");
     }
     if ((*self->wire.arena->node(n)).aux == 11) {
         *array_depth = 0;
-        return source::ct_intern("const uint16_t *");
+        return source::ct_InternNs::intern("const uint16_t *");
     }
     tmp = self->slices.static_type->static_ctype_text((*self->wire.arena->node(n)).a, &ad, depth + 1);
     if (!tmp || ad != 0) return (const char *)0;
@@ -386,7 +386,7 @@ pub const char *ctype_slice_range( int n, int *array_depth, int depth){
     (void)n;
     (void)array_depth;
     (void)depth;
-    return source::ct_intern("struct _ct_slice");
+    return source::ct_InternNs::intern("struct _ct_slice");
 }
 }
 
@@ -467,8 +467,8 @@ static int fnptr_sig_parts(const char *t, const char **ret, const char **params)
         }
     }
     if (depth != 0) return 0;
-    *ret = source::ct_intern_len(t, len);
-    *params = source::ct_intern_len(lp + 1, (int)(q - lp - 1));
+    *ret = source::ct_InternNs::intern_len(t, len);
+    *params = source::ct_InternNs::intern_len(lp + 1, (int)(q - lp - 1));
     if (!*ret || !*params) return 0;
     return 1;
 }
@@ -595,7 +595,7 @@ impl ExprStaticType for ct_ExprStaticType {
             } else if (self->e->wire.stream.peek() == T_ID) {
                 /* a constant (an enum member) is emitted under its C name; an
                    undeclared macro name stays as written (D-9) */
-                const char *tok = source::ct_intern_len(self->e->wire.stream.text_ptr(),
+                const char *tok = source::ct_InternNs::intern_len(self->e->wire.stream.text_ptr(),
                                                               self->e->wire.stream.text_len());
                                                               struct ParseCtx *w11_ctx_61 = symbols::sym_ctx(self->e->wire.sym);
                 const char *cn = tok ? w11_ctx_61->var_cname_text(tok) : (const char *)0;
@@ -637,7 +637,7 @@ impl ExprStaticType for ct_ExprStaticType {
                     p2++;
                 }
                 if (self->e->wire.stream.src()[p2] != ']') return self->e->wire.sup->ps_fail( "expected an array length");
-                dim = source::ct_intern_len(self->e->wire.stream.src() + open, p2 - open + 1);
+                dim = source::ct_InternNs::intern_len(self->e->wire.stream.src() + open, p2 - open + 1);
                 if (!dim) return self->e->wire.sup->ps_fail( "out of memory");
                 self->e->wire.stream.set_pos(p2 + 1);
                 self->e->wire.sup->ps_lex_next();
@@ -645,7 +645,7 @@ impl ExprStaticType for ct_ExprStaticType {
                 return -1;
             }
             if (!dim) return self->e->wire.sup->ps_fail( "out of memory");
-            cur = source::ct_intern_join((*self->e->wire.arena->node(n)).text3, dim);
+            cur = source::ct_InternNs::join((*self->e->wire.arena->node(n)).text3, dim);
             (*self->e->wire.arena->node(n)).text3 = cur;
             if (!(*self->e->wire.arena->node(n)).text3) return self->e->wire.sup->ps_fail( "out of memory");
             (*self->e->wire.arena->node(n)).num = 0;      /* text3 is the authoritative spelling */
@@ -766,7 +766,7 @@ impl ExprStaticType for ct_ExprStaticType {
                only holds its mangled spelling */
             if (self->e->slices.type_parse->is_type_word(self->e->wire.stream.tok_cstr())) {
                 res = 1;
-            } else if ((rtn = w11_bares_4->resolve_type_text(source::ct_intern_len(self->e->wire.stream.text_ptr(), self->e->wire.stream.text_len()))) != 0
+            } else if ((rtn = w11_bares_4->resolve_type_text(source::ct_InternNs::intern_len(self->e->wire.stream.text_ptr(), self->e->wire.stream.text_len()))) != 0
                        && w11_types_5->find_type(rtn) >= 0) {
                 res = 1;
             } else {
@@ -878,7 +878,7 @@ impl ExprStaticType for ct_ExprStaticType {
         n = strlen(base);
         while (n > 0 && (base[n - 1] == ' ' || base[n - 1] == '*')) n--;
         if (n == 0) return 0;
-        base = source::ct_intern_len(base, (int)n);
+        base = source::ct_InternNs::intern_len(base, (int)n);
         if (!base) return 0;
         struct AdtTable *w11_adt_29 = symbols::sym_adt(self->e->wire.sym);
         s = w11_adt_29->find_struct(base);
@@ -930,7 +930,7 @@ impl ExprStaticType for ct_ExprStaticType {
         i = 0;
         while (i < len && in[i] == ' ') i++;
         if (i >= len) return (const char *)0;
-        name = source::ct_intern_len(in + i, len - i);
+        name = source::ct_InternNs::intern_len(in + i, len - i);
         if (!name) return (const char *)0;
         bare = 1;
         for (i = 0; name[i]; i++) {
@@ -986,7 +986,7 @@ impl ExprStaticTypeCtypeOps for ct_ExprStaticType {
         len = (int)(p - ftype);
         while (len > 0 && ftype[len - 1] == ' ') len--;
         if (len <= 0) return (const char *)0;
-        return source::ct_intern_len(ftype, len);
+        return source::ct_InternNs::intern_len(ftype, len);
     }
 
     int fnptr_ret(const char *ftype, char *out, int cap)
@@ -1009,7 +1009,7 @@ impl ExprStaticTypeCtypeOps for ct_ExprStaticType {
         len--;
         while (len > 0 && ty[len - 1] == ' ') len--;
         if (len <= 0) return (const char *)0;
-        return source::ct_intern_len(ty, len);
+        return source::ct_InternNs::intern_len(ty, len);
     }
 
     int peel_ptr(const char *ty, char *out, int cap)
@@ -1032,7 +1032,7 @@ impl ExprStaticTypeCtypeOps for ct_ExprStaticType {
         if (k == N_BLOCK && (*self->e->wire.arena->node(n)).text4
             && strcmp((*self->e->wire.arena->node(n)).text4,
                       "_ct_template_format") == 0)
-            return source::ct_intern("struct String");
+            return source::ct_InternNs::intern("struct String");
         if (k == N_ADTCTOR) return self->e->ctype_adtctor( n, array_depth, depth);
         if (k == N_VAR) return self->e->ctype_var( n, array_depth, depth);
         if (k == N_TRY) return self->e->ctype_try( n, array_depth, depth);
@@ -1247,7 +1247,7 @@ impl ExprStaticTypeCtypeOps for ct_ExprStaticType {
         }
         if (n == 0 && source::ct_text_cat(&buf, &cap, "void") != 0) goto fail;
         if (source::ct_text_cat(&buf, &cap, ")") != 0) goto fail;
-        pooled = source::ct_intern(buf);
+        pooled = source::ct_InternNs::intern(buf);
         source::ct_text_free(&buf, &cap);
         return pooled;
     fail:

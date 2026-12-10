@@ -60,7 +60,7 @@ pub const char *emit_try_result_tag( const char *ctype){
     if (strcmp(ins[inst].tmpl, "Result") != 0 || ins[inst].nargs != 2) return (const char *)0;
     if (ins[inst].tmpl_row < 0
         || ins[inst].tmpl_row >= symbols::sym_adt(self->env.sym)->builtin_tmpl_hi) return (const char *)0;
-    return source::ct_intern(buf);
+    return source::ct_InternNs::intern(buf);
 }
 
 pub int emit_try_result_cols( int inst, char *val,

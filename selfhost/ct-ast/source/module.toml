@@ -1,6 +1,6 @@
 # REF-1 W6d: one module directory, one declaration (D-040 D2).
 module = "source"
 owns = ["Intern.h.ct", "LineIndex.h.ct", "Pos.h.ct", "Sh.h.ct", "SourceFile.h.ct", "Span.h.ct"]
-types = ["Intern", "LineIndex", "Pos", "SourceFile", "Span", "Sh", "ct_PosNs", "ct_SpanNs", "ct_LineIndexNs", "ct_SourceFileNs"]
+types = ["Intern", "LineIndex", "Pos", "SourceFile", "Span", "Sh", "ct_PosNs", "ct_SpanNs", "ct_LineIndexNs", "ct_SourceFileNs", "ct_InternNs"]
 exports = ["SourceFile", "Pos", "Span"]
 deps = []

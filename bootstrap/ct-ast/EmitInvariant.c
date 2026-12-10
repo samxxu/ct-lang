@@ -128,6 +128,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -844,13 +845,13 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_temp_check(void *self) {
     (void)(_self);
     fault = getenv("CT_EMIT_INVARIANT_FAULT");
     if (((fault && (strcmp(fault, "temp-missing") == 0)) && (_self->hoist.nhoist > 0)))     {
-        (*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[0])).text3 = ct_source_ct_intern("");
+        (*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[0])).text3 = ct_source_ct_InternNs_intern("");
         if ((!(*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[0])).text3))         {
             return _self->__emit_emitops_vptr->fail(_self, "out of memory");
         }
     }
     if (((fault && (strcmp(fault, "temp-dup") == 0)) && (_self->hoist.nhoist > 1)))     {
-        (*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[1])).text3 = ct_source_ct_intern((*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[0])).text3);
+        (*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[1])).text3 = ct_source_ct_InternNs_intern((*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[0])).text3);
         if ((!(*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[1])).text3))         {
             return _self->__emit_emitops_vptr->fail(_self, "out of memory");
         }

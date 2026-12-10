@@ -23,6 +23,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -627,7 +628,7 @@ void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *self, const char * t, 
             if (((k >= 0) && ((t[k] == '.') || (((t[k] == '>') && (k >= 1)) && (t[(k - 1)] == '-')))))             {
                 member = 1;
             }
-            name = ct_source_ct_intern_len((t + i), (j - i));
+            name = ct_source_ct_InternNs_intern_len((t + i), (j - i));
             struct symbols_FnRegistry * w11_fns_131 = ct_symbols_sym_fns(_self->env.sym);
             fi = (name ? w11_fns_131->__symbols_fnops_vptr->find_func(w11_fns_131, name) : (-1));
             if (((((!member) && (fi >= 0)) && (!w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->is_extern)) && (strcmp(w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->cname, "main") != 0)))             {

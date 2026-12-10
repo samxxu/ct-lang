@@ -28,6 +28,7 @@ source	ct_PosNs	host
 source	ct_SpanNs	host
 source	ct_LineIndexNs	host
 source	ct_SourceFileNs	host
+source	ct_InternNs	host
 lex	Lexer	host
 lex	TokView	row
 lex	TokenStream	session

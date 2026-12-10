@@ -121,7 +121,7 @@ impl Memory {
     bl = strlen(ret);
     if (bl == 0 || ret[bl - 1] != '*') return 0;
     while (bl > 0 && (ret[bl - 1] == '*' || ret[bl - 1] == ' ')) bl--;
-    rt = source::ct_intern_len(ret, (int)bl);
+    rt = source::ct_InternNs::intern_len(ret, (int)bl);
     if (!rt) return 0;
     struct AdtTable *w11_adt_338 = symbols::sym_adt(self->sym);
     if (strncmp(rt, "struct ", 7) == 0)
@@ -169,7 +169,7 @@ impl Memory {
            the diagnostic whole. */
         bl = strlen(tp);
         while (bl > 0 && (tp[bl - 1] == '*' || tp[bl - 1] == ' ')) bl--;
-        base = source::ct_intern_len(tp, (int)bl);
+        base = source::ct_InternNs::intern_len(tp, (int)bl);
         if (!base) return self->fail("out of memory");
         struct AdtTable *w11_adt_336 = symbols::sym_adt(self->sym);
         si = w11_adt_336->find_struct(base);
@@ -382,7 +382,7 @@ impl MemoryOps for Memory {
         if (bl == 0 || ret[bl - 1] != '*') return 0;
         bl--;
         while (bl > 0 && ret[bl - 1] == ' ') bl--;
-        rt = source::ct_intern_len(ret, (int)bl);
+        rt = source::ct_InternNs::intern_len(ret, (int)bl);
         if (!rt) return 0;
         if (strchr(rt, '*')) return 0;
         if (strncmp(rt, "struct ", 7) != 0) return 0;
@@ -481,7 +481,7 @@ impl MemoryOps for Memory {
             size_t bl = strlen(tp);
             if (bl > 0 && tp[bl - 1] == '*' && (*self->arena->node(n)).text3[0] == 0) {
                 while (bl > 0 && (tp[bl - 1] == '*' || tp[bl - 1] == ' ')) bl--;
-                base = source::ct_intern_len(tp, (int)bl);
+                base = source::ct_InternNs::intern_len(tp, (int)bl);
                 if (!base) return -1;
                 if (strncmp(base, "struct ", 7) == 0) sname = base + 7;
                 else sname = base;

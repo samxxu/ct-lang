@@ -271,7 +271,7 @@ impl ct_EntryText {
         free(res);
         return type;
     }
-    pooled = source::ct_intern(res);
+    pooled = source::ct_InternNs::intern(res);
     free(res);
     return pooled ? pooled : type;
 }
@@ -289,7 +289,7 @@ impl ct_EntryText {
     while (*b == ' ' || *b == '\t') b++;
     n = strlen(b);
     while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t')) n--;
-    return source::ct_intern_len(b, (int)n);
+    return source::ct_InternNs::intern_len(b, (int)n);
 }
 }
 /* D-033 / Q-7: the release shape of one owning field: 1 when the old writer

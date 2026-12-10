@@ -24,6 +24,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -558,7 +559,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_own_factory_ok(void *self, in
     while (((bl > 0) && (ret[(bl - 1)] == ' ')))     {
         bl--;
     }
-    rt = ct_source_ct_intern_len(ret, (int)(bl));
+    rt = ct_source_ct_InternNs_intern_len(ret, (int)(bl));
     if ((!rt))     {
         return 0;
     }
@@ -691,7 +692,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_decl(void *self, int n) 
             while (((bl > 0) && ((tp[(bl - 1)] == '*') || (tp[(bl - 1)] == ' '))))             {
                 bl--;
             }
-            base = ct_source_ct_intern_len(tp, (int)(bl));
+            base = ct_source_ct_InternNs_intern_len(tp, (int)(bl));
             if ((!base))             {
                 return (-1);
             }
@@ -976,7 +977,7 @@ int ct_semantics_Memory_ret_same_struct(struct semantics_Memory *self, const cha
     while (((bl > 0) && ((ret[(bl - 1)] == '*') || (ret[(bl - 1)] == ' '))))     {
         bl--;
     }
-    rt = ct_source_ct_intern_len(ret, (int)(bl));
+    rt = ct_source_ct_InternNs_intern_len(ret, (int)(bl));
     if ((!rt))     {
         return 0;
     }
@@ -1043,7 +1044,7 @@ int ct_semantics_Memory_mark_owned(struct semantics_Memory *self, int n, int lin
         while (((bl > 0) && ((tp[(bl - 1)] == '*') || (tp[(bl - 1)] == ' '))))         {
             bl--;
         }
-        base = ct_source_ct_intern_len(tp, (int)(bl));
+        base = ct_source_ct_InternNs_intern_len(tp, (int)(bl));
         if ((!base))         {
             return _self->__semantics_memoryops_vptr->fail(_self, "out of memory");
         }

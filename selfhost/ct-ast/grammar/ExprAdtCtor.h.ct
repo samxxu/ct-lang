@@ -76,7 +76,7 @@ impl ExprAdt for ct_ExprAdtCtor {
         struct ParseCtx *w11_ctx_356 = symbols::sym_ctx(self->e->wire.sym);
         if (w11_ctx_356->find_var(self->e->wire.stream.tok_cstr()) >= 0) return 0;
         struct BareTable *w11_bares_52 = symbols::sym_bares(self->e->wire.sym);
-        rn = w11_bares_52->resolve_type_text(source::ct_intern_len(self->e->wire.stream.text_ptr(), self->e->wire.stream.text_len()));
+        rn = w11_bares_52->resolve_type_text(source::ct_InternNs::intern_len(self->e->wire.stream.text_ptr(), self->e->wire.stream.text_len()));
         if (!rn) return 0;
         struct AdtTable *w11_adt_292 = symbols::sym_adt(self->e->wire.sym);
         if (w11_adt_292->adt_from_type(rn) < 0) return 0;
@@ -139,7 +139,7 @@ impl ExprAdt for ct_ExprAdtCtor {
         if (self->e->wire.stream.peek() != T_ID) return self->e->wire.sup->ps_fail( "expected a variant name after '.'");
         vline = self->e->wire.stream.line();
         vcol = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
-        vname = source::ct_intern_len(self->e->wire.stream.text_ptr(),
+        vname = source::ct_InternNs::intern_len(self->e->wire.stream.text_ptr(),
                                              self->e->wire.stream.text_len());
         if (!vname) return self->e->wire.sup->ps_fail( "out of memory");
         self->e->wire.sup->ps_lex_next();
@@ -150,7 +150,7 @@ impl ExprAdt for ct_ExprAdtCtor {
                the emitter substitutes the block's arguments */
             const char *lt = strchr(rn, '<');
             if (lt) {
-                rn = source::ct_intern_len(rn, (int)(lt - rn));
+                rn = source::ct_InternNs::intern_len(rn, (int)(lt - rn));
                 if (!rn) return self->e->wire.sup->ps_fail( "out of memory");
                 adt = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adt_find(rn);
             }
@@ -257,12 +257,12 @@ impl ExprAdt for ct_ExprAdtCtor {
         }
         n = self->e->wire.sup->ps_new_node( N_ADTCTOR);
         if (n < 0) return -1;
-        (*self->e->wire.arena->node(n)).text = source::ct_intern(
+        (*self->e->wire.arena->node(n)).text = source::ct_InternNs::intern(
             adts[adt].is_template ? tb : adts[adt].full);
         if (!(*self->e->wire.arena->node(n)).text) return self->e->wire.sup->ps_fail( "out of memory");
-        (*self->e->wire.arena->node(n)).text2 = source::ct_intern(adts[adt].variants[v].cname);
+        (*self->e->wire.arena->node(n)).text2 = source::ct_InternNs::intern(adts[adt].variants[v].cname);
         if (!(*self->e->wire.arena->node(n)).text2) return self->e->wire.sup->ps_fail( "out of memory");
-        (*self->e->wire.arena->node(n)).text3 = source::ct_intern(adts[adt].variants[v].name);
+        (*self->e->wire.arena->node(n)).text3 = source::ct_InternNs::intern(adts[adt].variants[v].name);
         if (!(*self->e->wire.arena->node(n)).text3) return self->e->wire.sup->ps_fail( "out of memory");
         (*self->e->wire.arena->node(n)).num = v;
         (*self->e->wire.arena->node(n)).line = tline;
@@ -299,7 +299,7 @@ impl ExprNew for ct_ExprAdtCtor {
             bl--;
             while (bl > 0 && (p[bl - 1] == ' ' || p[bl - 1] == '\t')) bl--;
         }
-        trimmed = source::ct_intern_len(p, (int)bl);
+        trimmed = source::ct_InternNs::intern_len(p, (int)bl);
         if (!trimmed) return 0;
         p = trimmed;
         if (strncmp(p, "struct Box_", 11) != 0 || strchr(p, '<') != 0) return 0;
@@ -323,7 +323,7 @@ impl ExprNew for ct_ExprAdtCtor {
         mn = self->e->wire.sup->ps_new_node( N_ARROW);
         if (mn < 0) return -1;
         (*self->e->wire.arena->node(mn)).a = pn;
-        (*self->e->wire.arena->node(mn)).text2 = source::ct_intern(fname);
+        (*self->e->wire.arena->node(mn)).text2 = source::ct_InternNs::intern(fname);
         if (!(*self->e->wire.arena->node(mn)).text2) return self->e->wire.sup->ps_fail( "out of memory");
         (*self->e->wire.arena->node(mn)).line = srcpos.line;
         (*self->e->wire.arena->node(mn)).num = srcpos.col;
@@ -376,7 +376,7 @@ impl ExprNew for ct_ExprAdtCtor {
             res = 1;
         } else {
         struct BareTable *w11_bares_53 = symbols::sym_bares(self->e->wire.sym);
-            const char *rn = w11_bares_53->resolve_type_text(source::ct_intern_len(self->e->wire.stream.text_ptr(), self->e->wire.stream.text_len()));
+            const char *rn = w11_bares_53->resolve_type_text(source::ct_InternNs::intern_len(self->e->wire.stream.text_ptr(), self->e->wire.stream.text_len()));
             struct TypeTable *w11_types_54 = symbols::sym_types(self->e->wire.sym);
             if (rn && w11_types_54->find_type(rn) >= 0)
                 res = 1;

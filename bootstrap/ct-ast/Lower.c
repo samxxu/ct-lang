@@ -233,6 +233,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -932,9 +933,9 @@ int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *self, int decl) {
     }
     _self->cursor.l->funcs[(f - 1)].is_static = d->is_static;
     if ((d->cname && d->cname[0]))     {
-        _self->cursor.l->funcs[(f - 1)].cname = ct_source_ct_intern(d->cname);
+        _self->cursor.l->funcs[(f - 1)].cname = ct_source_ct_InternNs_intern(d->cname);
     }
-    _self->cursor.l->funcs[(f - 1)].seam = (((d->is_method && d->cname) && d->cname[0]) ? _self->cursor.l->funcs[(f - 1)].cname : ct_source_ct_intern(d->name));
+    _self->cursor.l->funcs[(f - 1)].seam = (((d->is_method && d->cname) && d->cname[0]) ? _self->cursor.l->funcs[(f - 1)].cname : ct_source_ct_InternNs_intern(d->name));
     _self->cursor.func = f;
     _self->flags.func_scope = d->scope;
     _self->flags.func_has_self = 0;

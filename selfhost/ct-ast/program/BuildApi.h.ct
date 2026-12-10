@@ -81,19 +81,19 @@ struct Pos prog_pos(int ln, int cl)
 pub const char *prog_intern(const char *s);
 const char *prog_intern(const char *s)
 {
-    return source::ct_intern(s);
+    return source::ct_InternNs::intern(s);
 }
 
 pub const char *prog_intern_len(const char *s, int n);
 const char *prog_intern_len(const char *s, int n)
 {
-    return source::ct_intern_len(s, n);
+    return source::ct_InternNs::intern_len(s, n);
 }
 
 pub const char *prog_intern_join(const char *a, const char *b);
 const char *prog_intern_join(const char *a, const char *b)
 {
-    return source::ct_intern_join(a, b);
+    return source::ct_InternNs::join(a, b);
 }
 
 pub const char *prog_stable_path(const char *path);

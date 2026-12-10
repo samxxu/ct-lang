@@ -118,7 +118,7 @@ impl ct_TypeInferIface {
         base += 7;
         n = strlen(base);
         if (n <= 6 || strcmp(base + n - 6, "_iface") != 0) return 0;
-        *tout = source::ct_intern_len(base, (int)(n - 6));
+        *tout = source::ct_InternNs::intern_len(base, (int)(n - 6));
         return *tout ? 1 : 0;
     }
 }
@@ -152,7 +152,7 @@ impl ct_TypeInferIface {
             n--;
         }
         while (n > 0 && b[n - 1] == ' ') n--;
-        b = source::ct_intern_len(b, (int)n);
+        b = source::ct_InternNs::intern_len(b, (int)n);
         if (!b) return 0;
         return ct_TypeInferIface::tc_is_iface_type_text(h, b, tout);
     }
@@ -188,7 +188,7 @@ impl ct_TypeInferIface {
             n--;
         }
         while (n > 0 && b[n - 1] == ' ') n--;
-        base = source::ct_intern_len(b, (int)n);
+        base = source::ct_InternNs::intern_len(b, (int)n);
         if (!base) return 0;
         struct AdtTable *w11_adt_354 = symbols::sym_adt(h->sym);
         if (w11_adt_354->find_struct(base) < 0) return 0;
@@ -730,7 +730,7 @@ impl TypeInferRec for ct_TypeInfer {
             free(buf);
             return rc;
         }
-        pooled = source::ct_intern(buf);
+        pooled = source::ct_InternNs::intern(buf);
         free(buf);
         if (!pooled) return tc_fail(self->ty, "out of memory");
         *out = pooled;
@@ -917,7 +917,7 @@ impl ct_TypeInferNodeExtra {
             free(buf);
             return rc;
         }
-        pooled = source::ct_intern(buf);
+        pooled = source::ct_InternNs::intern(buf);
         free(buf);
         if (!pooled) return tc_fail(h, "out of memory");
         *out = pooled;
@@ -1249,11 +1249,11 @@ impl ct_TypeInferBox {
                     if (bnode < 0) return -1;
                     (*h->arena->node(bnode)).a = n;
                     (*h->arena->node(bnode)).aux = mptr + (addr ? 2 : 0);
-                    (*h->arena->node(bnode)).text = source::ct_intern(trait);
+                    (*h->arena->node(bnode)).text = source::ct_InternNs::intern(trait);
                     if (!(*h->arena->node(bnode)).text) return tc_fail(h, "out of memory");
                     /* the map's instance-level vtable is named from the
                        instance's C spelling, which carries its namespace */
-                    (*h->arena->node(bnode)).text2 = source::ct_intern((*h->maps)[i].cname);
+                    (*h->arena->node(bnode)).text2 = source::ct_InternNs::intern((*h->maps)[i].cname);
                     if (!(*h->arena->node(bnode)).text2) return tc_fail(h, "out of memory");
                     return bnode;
                 }
@@ -1282,7 +1282,7 @@ impl ct_TypeInferBox {
                 if (base[bn - 1] == '*') is_ptr = 1;
                 bn--;
             }
-            sname = source::ct_intern_len(base, (int)bn);
+            sname = source::ct_InternNs::intern_len(base, (int)bn);
             if (!sname) return tc_fail(h, "out of memory");
         }
         struct AdtTable *w11_adt_356 = symbols::sym_adt(h->sym);
@@ -1304,9 +1304,9 @@ impl ct_TypeInferBox {
         if (bnode < 0) return -1;
         (*h->arena->node(bnode)).a = n;
         (*h->arena->node(bnode)).aux = is_ptr + (addr ? 2 : 0);
-        (*h->arena->node(bnode)).text = source::ct_intern(trait);
+        (*h->arena->node(bnode)).text = source::ct_InternNs::intern(trait);
         if (!(*h->arena->node(bnode)).text) return tc_fail(h, "out of memory");
-        (*h->arena->node(bnode)).text2 = source::ct_intern(sname);
+        (*h->arena->node(bnode)).text2 = source::ct_InternNs::intern(sname);
         if (!(*h->arena->node(bnode)).text2) return tc_fail(h, "out of memory");
         return bnode;
     }

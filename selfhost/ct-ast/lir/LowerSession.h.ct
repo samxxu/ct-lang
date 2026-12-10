@@ -295,7 +295,7 @@ impl LowerSession {
 
     if (self->tables.closure->rows.len() >= 64) return -1;
     r.ci = ci;
-    r.name = source::ct_intern(name ? name : "");
+    r.name = source::ct_InternNs::intern(name ? name : "");
     if (self->tables.closure->rows.push(r) == 0) return -1;
     return 0;
 }
@@ -493,10 +493,10 @@ impl LowerSession {
 {
     struct ct_own_local r;
 
-    r.name = source::ct_intern(name ? name : "");
+    r.name = source::ct_InternNs::intern(name ? name : "");
     r.block = block;
     r.kind = kind;
-    r.prefix = source::ct_intern(prefix ? prefix : "String");
+    r.prefix = source::ct_InternNs::intern(prefix ? prefix : "String");
     r.own = own;
     r.notail = notail;
     r.param = 0;

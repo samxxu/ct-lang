@@ -626,7 +626,7 @@ impl ShellWriterOps for ShellWriter {
             self->ctx->host->gen.gtparam[0] = w11_fns_147->fn_at(symbols::sym_fns(self->ctx->host->env.sym)->ginsts[i].func)->tparam;
             self->ctx->host->gen.gtarg[0] = symbols::sym_fns(self->ctx->host->env.sym)->ginsts[i].targ;
             self->ctx->host->gen.gtntparam = 1;
-            self->ctx->host->gen.gtname = source::ct_intern(symbols::sym_fns(self->ctx->host->env.sym)->ginsts[i].cname);
+            self->ctx->host->gen.gtname = source::ct_InternNs::intern(symbols::sym_fns(self->ctx->host->env.sym)->ginsts[i].cname);
             if (!self->ctx->host->gen.gtname) return self->wfail("out of memory");
             if (self->ctx->host->emit_node( t, 0) != 0) {
                 self->ctx->host->gen.gtntparam = 0;
@@ -784,7 +784,7 @@ impl ShellHeaderOps for ShellWriter {
         if (si >= 0) return si;
         if (owner < 0 || owner >= *self->ctx->host->view.nunits) return -1;
         if (!self->ctx->host->view.units[owner].nsprefix || !self->ctx->host->view.units[owner].nsprefix[0]) return -1;
-        qn = source::ct_intern_join(self->ctx->host->view.units[owner].nsprefix, name);
+        qn = source::ct_InternNs::join(self->ctx->host->view.units[owner].nsprefix, name);
         if (!qn) return -1;
         return w11_adt_498->find_struct(qn);
     }
@@ -1986,7 +1986,7 @@ impl ShellGlueOps for ShellWriter {
            return type of the method. */
         {
             const char *sub = semantics::ct_OwnText::emit_gsub_type_text(own_host(), mret);
-            self->ctx->host->fails.cur_ret = sub ? sub : source::ct_intern(mret);
+            self->ctx->host->fails.cur_ret = sub ? sub : source::ct_InternNs::intern(mret);
             if (!self->ctx->host->fails.cur_ret) return self->wfail("out of memory");
         }
         /* P29-2: `c` marks a static (receiverless) method -- `Vec_int_from` takes
@@ -2175,7 +2175,7 @@ impl ShellGlueOps for ShellWriter {
                        || !self->ctx->host->gen.gtarg || self->ctx->host->gen.gtacap < nt)) return;
         {
             /* keep the previous spelling on OOM: every reader indexes `ginst[0]` */
-            const char *g = source::ct_intern(ins[ii].name);
+            const char *g = source::ct_InternNs::intern(ins[ii].name);
             if (!g) return;
             self->ctx->host->gen.ginst = g;
         }

@@ -100,6 +100,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
+struct source_ct_InternNs;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -1063,7 +1064,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_decl(void *self, struct tir
                         _self->flags.hard = 1;
                         return 0;
                     }
-                    _self->cursor.l->exprs[(e - 1)].text = ct_source_ct_intern_len(buf, m);
+                    _self->cursor.l->exprs[(e - 1)].text = ct_source_ct_InternNs_intern_len(buf, m);
                     _self->cursor.l->exprs[(e - 1)].type = ct_lir_LowerSession_lw_type(_self, v->type);
                     _self->cursor.l->stmts[(sid - 1)].expr = e;
                     (*out) = sid;
@@ -1957,8 +1958,8 @@ int ct_lir_LowerSession_lw_decl_array_vptr(struct lir_LowerSession *self, struct
         }
     }
     (void)(cn);
-    _self->cursor.l->stmts[(sid - 1)].count = ct_source_ct_intern(cnt);
-    _self->cursor.l->stmts[(sid - 1)].vptr = ct_source_ct_intern_len(stmts, cs);
+    _self->cursor.l->stmts[(sid - 1)].count = ct_source_ct_InternNs_intern(cnt);
+    _self->cursor.l->stmts[(sid - 1)].vptr = ct_source_ct_InternNs_intern_len(stmts, cs);
     _self->cursor.l->stmts[(sid - 1)].vptr_loop = 1;
     return 1;
 }
@@ -1978,7 +1979,7 @@ int ct_lir_LowerSession_lw_decl_ptr_vptr(struct lir_LowerSession *self, struct t
             while (((bl > 0) && ((tag[(bl - 1)] == '*') || (tag[(bl - 1)] == ' '))))             {
                 bl--;
             }
-            base = ct_source_ct_intern_len(tag, bl);
+            base = ct_source_ct_InternNs_intern_len(tag, bl);
             recv = ct_source_ct_internf("(*%s)", (v->name ? v->name : ""));
             if (_self->__lir_lwtypesrec_vptr->lw_vptr_stmts(_self, base, recv, stmts, (int)(sizeof(stmts)), (&cs), 0) != 0)             {
                 ct_lir_LowerSession_lw_abort(_self, "L7552");
@@ -1988,7 +1989,7 @@ int ct_lir_LowerSession_lw_decl_ptr_vptr(struct lir_LowerSession *self, struct t
                 cs--;
             }
             if (cs > 0)             {
-                _self->cursor.l->stmts[(sid - 1)].vptr = ct_source_ct_intern_len(stmts, cs);
+                _self->cursor.l->stmts[(sid - 1)].vptr = ct_source_ct_InternNs_intern_len(stmts, cs);
                 _self->cursor.l->stmts[(sid - 1)].vptr_loop = 0;
             }
         }
@@ -2033,10 +2034,10 @@ int ct_lir_LowerSession_lw_match_bind_stmt(struct lir_LowerSession *self, const 
         _self->flags.hard = 1;
         return (-1);
     }
-    _self->cursor.l->stmts[(sid - 1)].spelling = ct_source_ct_intern((type ? type : ""));
-    _self->cursor.l->stmts[(sid - 1)].name = ct_source_ct_intern((name ? name : ""));
-    _self->cursor.l->stmts[(sid - 1)].member = ct_source_ct_intern((path ? path : ""));
-    _self->cursor.l->stmts[(sid - 1)].text = ct_source_ct_intern((conds ? conds : ""));
+    _self->cursor.l->stmts[(sid - 1)].spelling = ct_source_ct_InternNs_intern((type ? type : ""));
+    _self->cursor.l->stmts[(sid - 1)].name = ct_source_ct_InternNs_intern((name ? name : ""));
+    _self->cursor.l->stmts[(sid - 1)].member = ct_source_ct_InternNs_intern((path ? path : ""));
+    _self->cursor.l->stmts[(sid - 1)].text = ct_source_ct_InternNs_intern((conds ? conds : ""));
     k = ct_lir_LowerSession_lw_own_kind(_self, type);
     _self->cursor.l->stmts[(sid - 1)].fname = (k ? ct_lir_LowerSession_lw_own_prefix(_self, type, k) : "");
     _self->cursor.l->stmts[(sid - 1)].target = match_temp;
@@ -2081,7 +2082,7 @@ int ct_lir_LowerSession_lw_stmt_delete(struct lir_LowerSession *self, struct tir
     while (((bl > 0) && ((sp[(bl - 1)] == '*') || (sp[(bl - 1)] == ' '))))     {
         bl--;
     }
-    b = ct_source_ct_intern_len(sp, (int)(bl));
+    b = ct_source_ct_InternNs_intern_len(sp, (int)(bl));
     if ((!b))     {
         _self->flags.hard = 1;
         return 0;
