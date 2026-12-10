@@ -11,6 +11,7 @@
 | B2 策略 | [D-079](../decisions/D-079.md)：P1 硬、P2 baseline、unconfirmed 单列 |
 | 算法质量 | [D-083](../decisions/D-083.md)：8 个热点 + ALG + 基准；试点后扩充到所有 |
 | CQ-1 | [D-084](../decisions/D-084.md)：报告+棘轮，不硬红 |
+| 执行决策 | [D-085](../decisions/D-085.md)：禁用 API/CERT 映射/tools 归属/owner |
 
 ## 1 硬门禁
 
