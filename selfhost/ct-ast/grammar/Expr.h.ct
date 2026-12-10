@@ -7815,7 +7815,7 @@ void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, 
     g_expr.prec.max = 1024;
     g_expr.slices.static_type = ct_ExprStaticTypeNs::host();
     g_expr.slices.static_type->e = &g_expr;
-    g_expr.slices.type_parse = expr_type_parse_host();
+    g_expr.slices.type_parse = ct_ExprTypeParseNs::host();
     g_expr.slices.type_parse->e = &g_expr;
     g_expr.slices.instantiate = ct_ExprInstantiateNs::host();
     g_expr.slices.instantiate->e = &g_expr;

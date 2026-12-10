@@ -12,7 +12,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-
 import symbols::SymbolsTypeText;
 import lex::Lexer;
 import lex::TokenStream;
@@ -136,8 +135,66 @@ static const char *g_expr_inst_override = 0;
    were 160 bytes, so a long template name was cut before it could become an
    instance identity. */
 /* Free functions the methods call: declaration before the impl. */
-pub int type_only_qualifiers(const char *spell);
 
+static struct ct_ExprTypeParse g_expr_type_parse;
+
+/* REF-3c O7.7: the singleton accessor and the two stateless spelling
+   helpers live on an explicit static-only namespace. no-state: the namespace
+   has no fields; the helpers take their inputs as arguments. */
+pub struct ct_ExprTypeParseNs {
+}
+
+impl ct_ExprTypeParseNs {
+    pub static struct ct_ExprTypeParse *host()
+    {
+        return &g_expr_type_parse;
+    }
+
+    pub static const char *inst_spell(const char *tname, int nargs, char **args)
+    {
+        char *buf = 0;
+        int cap = 0, i;
+        const char *pooled;
+    
+        if (source::ct_TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
+        if (source::ct_TextNs::cat(&buf, &cap, tname) != 0
+            || source::ct_TextNs::cat(&buf, &cap, "<") != 0) goto fail;
+        for (i = 0; i < nargs; i++) {
+            if (i > 0 && source::ct_TextNs::cat(&buf, &cap, ",") != 0) goto fail;
+            if (source::ct_TextNs::cat(&buf, &cap,
+                    args && args[i] ? args[i] : "") != 0) goto fail;
+        }
+        if (source::ct_TextNs::cat(&buf, &cap, ">") != 0) goto fail;
+        pooled = source::ct_InternNs::intern(buf);
+        source::ct_TextNs::release(&buf, &cap);
+        return pooled;
+    fail:
+        source::ct_TextNs::release(&buf, &cap);
+        return (const char *)0;
+    }
+
+    pub static int type_only_qualifiers(const char *spell)
+    {
+        const char *p;
+        int n;
+    
+        p = spell;
+        while (*p == ' ' || *p == '\t') p++;
+        while (*p) {
+            n = 0;
+            while (p[n] && p[n] != ' ' && p[n] != '\t') n++;
+            if (!((n == 5 && strncmp(p, "const", 5) == 0)
+                  || (n == 8 && strncmp(p, "volatile", 8) == 0)
+                  || (n == 8 && strncmp(p, "restrict", 8) == 0)
+                  || (n == 10 && strncmp(p, "__restrict", 10) == 0)
+                  || (n == 12 && strncmp(p, "__restrict__", 12) == 0)))
+                return 0;
+            p += n;
+            while (*p == ' ' || *p == '\t') p++;
+        }
+        return 1;
+    }
+}
 
 impl Expr {
 pub const char *type_resolve_name( const char *name){
@@ -803,7 +860,7 @@ pub int tp_ident_bare( char *out, int cap, int *np){
            (`const TotallyBogus *`) is judged the same way, while
            `int Foo` keeps `Foo` as the declaration's name. */
         if (self->wire.sup->ps_map_sig()
-            && (n == 0 || type_only_qualifiers(out))) {
+            && (n == 0 || ct_ExprTypeParseNs::type_only_qualifiers(out))) {
             if (!self->wire.sup->map_std_typedef( self->wire.stream.tok_cstr())) {
                 const char *umsg = source::ct_internf(
                          "unknown type '%s' in a .m.ct trait signature; "
@@ -885,63 +942,14 @@ pub int tp_ident_bare( char *out, int cap, int *np){
 }
 }
 
-static const char *inst_spell(const char *tname, int nargs, char **args)
-{
-    char *buf = 0;
-    int cap = 0, i;
-    const char *pooled;
-
-    if (source::ct_TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
-    if (source::ct_TextNs::cat(&buf, &cap, tname) != 0
-        || source::ct_TextNs::cat(&buf, &cap, "<") != 0) goto fail;
-    for (i = 0; i < nargs; i++) {
-        if (i > 0 && source::ct_TextNs::cat(&buf, &cap, ",") != 0) goto fail;
-        if (source::ct_TextNs::cat(&buf, &cap,
-                args && args[i] ? args[i] : "") != 0) goto fail;
-    }
-    if (source::ct_TextNs::cat(&buf, &cap, ">") != 0) goto fail;
-    pooled = source::ct_InternNs::intern(buf);
-    source::ct_TextNs::release(&buf, &cap);
-    return pooled;
-fail:
-    source::ct_TextNs::release(&buf, &cap);
-    return (const char *)0;
-}
-
 /* S1a-0 C2p-3: the name a type token resolves to. The buffer form keeps its
    exact diagnostics (an ambiguous export is still a hard stop) for every name
    that fits the old row; a name past it uses the pool form, whose result is a
    whole interned spelling instead of "name is too long". */
 
-
 /* S1a-0 C2p-3: intern the current token first, then resolve it. Keeping
    `tok_cstr()` out of a stored value also satisfies the p86 capi rule: the
    lexer scratch is valid only until the next token. */
-
-
-
-pub int type_only_qualifiers(const char *spell)
-{
-    const char *p;
-    int n;
-
-    p = spell;
-    while (*p == ' ' || *p == '\t') p++;
-    while (*p) {
-        n = 0;
-        while (p[n] && p[n] != ' ' && p[n] != '\t') n++;
-        if (!((n == 5 && strncmp(p, "const", 5) == 0)
-              || (n == 8 && strncmp(p, "volatile", 8) == 0)
-              || (n == 8 && strncmp(p, "restrict", 8) == 0)
-              || (n == 10 && strncmp(p, "__restrict", 10) == 0)
-              || (n == 12 && strncmp(p, "__restrict__", 12) == 0)))
-            return 0;
-        p += n;
-        while (*p == ' ' || *p == '\t') p++;
-    }
-    return 1;
-}
-
 
 /* D-029: does the `(` at the cursor open `( ... ) =>`, the functor type
    sugar? The token stream cannot be rewound, so the answer comes from the raw
@@ -949,19 +957,16 @@ pub int type_only_qualifiers(const char *spell)
    look for `=>`. This mirrors Expr.h.ct's `closure_ahead`; the type parser is
    a separate unit, so it cannot share that static. Nothing is consumed. */
 
-
 /* D-029: a broken functor spelling still carries an arrow on the same
    declaration. The type reader would otherwise report the generic "expected a
    type" at the `(`; naming the shape is the actionable diagnostic. A
    terminator (`;`, `{`, `}`) or the end of the line ends the search, so a
    later initializer's closure arrow is never blamed on the type. */
 
-
 /* D-029: read the parenthesized parameter list of `(A, B) => R` and return
    the canonical C list. Names are optional and dropped: the list is a type,
    not a declaration. `()` / `(void)` both answer `void`; `...` keeps the
    existing variadic rule. */
-
 
 /* D-029: `(A, B) => R` parses to the same abstract declarator as
    `R (*)(A, B)`. The caller has already matched `functor_ahead`, and the
@@ -969,44 +974,28 @@ pub int type_only_qualifiers(const char *spell)
    the declaration entries read the name, dimensions and initializer exactly
    as they do for an ordinary type. */
 
-
-
 /* R3-1: the one host instance. File scope so the emitter writes the
    trait vptr initialisers into the static initialiser once the family's
    methods move onto this record. */
-static struct ct_ExprTypeParse g_expr_type_parse;
-
-pub struct ct_ExprTypeParse *expr_type_parse_host(void);
-struct ct_ExprTypeParse *expr_type_parse_host(void)
-{
-    return &g_expr_type_parse;
-}
-
 /* R3-2: the `atomic` contextual modifier at the head of a type spelling.
    Returns 0 after consuming a supported form; `n` carries the written bytes. */
-
 
 /* R3-2: a basic type word and its tag suffix (`struct S`, `enum E`,
    `union U`). Returns 0 after consuming the spelling. */
 
-
 /* R3-2: the function-pointer declarator tail (`ret (*name)(params)`), which
    belongs to the type. A `(` that is not `(*` is restored untouched. */
-
 
 /* R3-2: a C11 `_Alignas(...)` / `_Atomic(...)` specifier written in a type
    position. The argument is copied as written (it may be a type or a
    constant expression). */
 
-
 /* R6-fn: `ns::Type` in a type position. Returns 1 when it consumed a
    qualified name, 0 when the token is a plain identifier. */
-
 
 /* R6-fn: a plain identifier in a type position: type parameter, `box`
    alias, generic instance, alias expansion, bare tag or trait iface.
    Returns 1 to continue, 0 when the name is the declarator instead. */
-
 
 impl ExprTypeParse for ct_ExprTypeParse {
     int functor_type_ahead(void)
@@ -1327,7 +1316,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
             for (gi = 0; gi < nargs; gi++)
                 if (self->e->expr_generic_param( carg[gi])) sym = 1;
             if (sym) {
-                const char *raw = inst_spell(tname, nargs, carg);
+                const char *raw = ct_ExprTypeParseNs::inst_spell(tname, nargs, carg);
                 if (!raw) return self->e->wire.sup->ps_fail( "out of memory");
                 ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->inst_canon = raw;
                 ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = raw;
@@ -1371,7 +1360,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
             return -1;
         ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", enc);
         if (!ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return self->e->wire.sup->ps_fail( "out of memory");
-        canon = inst_spell(tname, nargs, carg);
+        canon = ct_ExprTypeParseNs::inst_spell(tname, nargs, carg);
         if (!canon) return self->e->wire.sup->ps_fail( "out of memory");
         ct_ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->inst_canon = canon;
         if (self->e->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;

@@ -110,6 +110,7 @@ grammar	ct_ExprStaticTypeNs	host
 grammar	ct_ExprSubscript	row
 grammar	ct_ExprTables	row
 grammar	ct_ExprTypeParse	row
+grammar	ct_ExprTypeParseNs	host
 grammar	ct_ExprTypes	row
 grammar	ct_ExprWire	row
 grammar	ct_ParseDecl	row

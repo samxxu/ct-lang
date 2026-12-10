@@ -186,6 +186,7 @@ struct grammar_ct_ExprOptionalNs;
 struct Vec_int;
 struct grammar_ct_ExprClosureNs;
 struct grammar_ct_ExprInstantiateNs;
+struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
@@ -529,8 +530,11 @@ struct cli_Command;
 struct cli_Driver;
 extern const struct grammar_ExprTypeParse_vtbl ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_vtable;
 
-int ct_grammar_type_only_qualifiers(const char *);
-struct grammar_ct_ExprTypeParse * ct_grammar_expr_type_parse_host(void);
+struct grammar_ct_ExprTypeParseNs {
+};
+struct grammar_ct_ExprTypeParse * ct_grammar_ct_ExprTypeParseNs_host();
+const char * ct_grammar_ct_ExprTypeParseNs_inst_spell(const char * tname, int nargs, char * * args);
+int ct_grammar_ct_ExprTypeParseNs_type_only_qualifiers(const char * spell);
 const char * ct_grammar_Expr_type_resolve_name(struct grammar_Expr *, const char * name);
 const char * ct_grammar_Expr_type_resolve_token(struct grammar_Expr *);
 int ct_grammar_Expr_functor_ahead(struct grammar_Expr *);
