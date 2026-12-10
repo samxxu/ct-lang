@@ -127,6 +127,10 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct diag_ct_DiagStats;
+struct diag_ct_DiagBanner;
+struct diag_ct_DiagWarn;
+struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
 struct grammar_ct_PsMemProbe;
@@ -561,7 +565,7 @@ static int ct_semantics_ct_TypeInfer_semantics_TypeInferRec_tc_expr_type(void *s
     if (ct_semantics_ct_TypeInferNode_tc_template_carrier(_self->ty, n))     {
         if (((*ct_ast_Arena_node(_self->ty->arena, n)).sflags & 16) == 0)         {
             (*ct_ast_Arena_node(_self->ty->arena, n)).sflags |= 16;
-            ct_diag_ct_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->ty->arena, n)).line, (*ct_ast_Arena_node(_self->ty->arena, n)).num), "a template print is a statement and does not produce a value", ct_symbols_sym_scope(_self->ty->sym)->path);
+            ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->ty->arena, n)).line, (*ct_ast_Arena_node(_self->ty->arena, n)).num), "a template print is a statement and does not produce a value", ct_symbols_sym_scope(_self->ty->sym)->path);
         }
         return ct_semantics_tc_fail(_self->ty, "a template print is a statement and does not produce a value");
     }

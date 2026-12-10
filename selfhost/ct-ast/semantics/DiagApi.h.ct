@@ -29,13 +29,13 @@ pub struct DiagApi {
 pub int diagapi_sem_error(struct Pos pos, const char *msg, const char *path);
 int diagapi_sem_error(struct Pos pos, const char *msg, const char *path)
 {
-    return diag::ct_sem_error(pos, msg, path);
+    return diag::ct_DiagBanner::sem_error(pos, msg, path);
 }
 
 pub int diagapi_sem_note(struct Pos pos, const char *msg, const char *path);
 int diagapi_sem_note(struct Pos pos, const char *msg, const char *path)
 {
-    return diag::ct_sem_note(pos, msg, path);
+    return diag::ct_DiagBanner::sem_note(pos, msg, path);
 }
 
 pub int diagapi_type_warn(struct Pos pos, const char *callee,
@@ -43,14 +43,14 @@ pub int diagapi_type_warn(struct Pos pos, const char *callee,
 int diagapi_type_warn(struct Pos pos, const char *callee,
                       const char *msg, const char *path)
 {
-    return diag::ct_type_warn(pos, callee, msg, path);
+    return diag::ct_DiagBanner::type_warn(pos, callee, msg, path);
 }
 
 pub int diagapi_cycle_warn(struct Pos pos, const char *msg,
                            const char *path);
 int diagapi_cycle_warn(struct Pos pos, const char *msg, const char *path)
 {
-    return diag::ct_cycle_warn(pos, msg, path);
+    return diag::ct_DiagWarn::cycle_warn(pos, msg, path);
 }
 
 pub int diagapi_cycle_limit_warn(struct Pos pos, const char *msg,
@@ -58,7 +58,7 @@ pub int diagapi_cycle_limit_warn(struct Pos pos, const char *msg,
 int diagapi_cycle_limit_warn(struct Pos pos, const char *msg,
                              const char *path)
 {
-    return diag::ct_cycle_limit_warn(pos, msg, path);
+    return diag::ct_DiagWarn::cycle_limit_warn(pos, msg, path);
 }
 
 pub int diagapi_std_shadow_warn(struct Pos pos, const char *msg,
@@ -66,53 +66,53 @@ pub int diagapi_std_shadow_warn(struct Pos pos, const char *msg,
 int diagapi_std_shadow_warn(struct Pos pos, const char *msg,
                             const char *path)
 {
-    return diag::ct_std_shadow_warn(pos, msg, path);
+    return diag::ct_DiagWarn::std_shadow_warn(pos, msg, path);
 }
 
 pub int diagapi_emit(int json, int to_stderr);
 int diagapi_emit(int json, int to_stderr)
 {
-    return diag::ct_diag_emit(json, to_stderr);
+    return diag::ct_DiagCfg::emit_all(json, to_stderr);
 }
 
 pub int diagapi_nsem(void);
 int diagapi_nsem(void)
 {
-    return diag::ct_diag_nsem();
+    return diag::ct_DiagStats::nsem();
 }
 
 pub int diagapi_nwarn(void);
 int diagapi_nwarn(void)
 {
-    return diag::ct_diag_nwarn();
+    return diag::ct_DiagStats::nwarn();
 }
 
 pub int diagapi_leaks_failed(void);
 int diagapi_leaks_failed(void)
 {
-    return diag::ct_diag_leaks_failed();
+    return diag::ct_DiagCfg::leaks_failed();
 }
 
 pub void diagapi_set_codes(int on);
 void diagapi_set_codes(int on)
 {
-    diag::ct_diag_set_codes(on);
+    diag::ct_DiagCfg::codes(on);
 }
 
 pub void diagapi_set_leaks_error(int on);
 void diagapi_set_leaks_error(int on)
 {
-    diag::ct_diag_set_leaks_error(on);
+    diag::ct_DiagCfg::leaks_error(on);
 }
 
 pub void diagapi_set_strict(int on);
 void diagapi_set_strict(int on)
 {
-    diag::ct_diag_set_strict(on);
+    diag::ct_DiagCfg::strict(on);
 }
 
 pub void diagapi_set_types_level(int on);
 void diagapi_set_types_level(int on)
 {
-    diag::ct_diag_set_types_level(on);
+    diag::ct_DiagCfg::types_level(on);
 }

@@ -181,6 +181,10 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct diag_ct_DiagStats;
+struct diag_ct_DiagBanner;
+struct diag_ct_DiagWarn;
+struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
 struct grammar_ct_PsMemProbe;
@@ -775,7 +779,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_uninit_check(void *self, 
         if (defd)         {
             continue;
         }
-        return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, 0), "read of uninitialized variable", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 0), "read of uninitialized variable", ct_grammar_ct_PsUtilNs_path());
     }
     return 0;
 }

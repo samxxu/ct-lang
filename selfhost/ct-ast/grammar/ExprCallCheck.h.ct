@@ -272,7 +272,7 @@ impl ExprCallCheck for ct_ExprCallCheck {
                path uses (`argtype_check_static`). SH-115: it stays hard at
                every `--check-level`; a `warn` downgrade would let the C
                compiler (which is not run with -Werror) build a bad call. */
-            return diag::ct_sem_error(srcpos,
+            return diag::ct_DiagBanner::sem_error(srcpos,
                 source::ct_scratch_fmt("type mismatch: '%s' %s", callee, msg),
                 ct_PsUtilNs::path());
         }
@@ -291,7 +291,7 @@ impl ExprCallCheck for ct_ExprCallCheck {
             return 0;
         /* SH-115: hard at every level -- the recipe may splice the actual into
            the generated call and cc will not necessarily reject it. */
-        return diag::ct_sem_error(srcpos,
+        return diag::ct_DiagBanner::sem_error(srcpos,
             source::ct_scratch_fmt("type mismatch: '%s' %s", callee, msg),
             ct_PsUtilNs::path());
     }
@@ -352,7 +352,7 @@ impl ExprRecvMut for ct_ExprCallCheck {
         if (!why) return 0;
         snprintf(msg, sizeof msg, "'%s' writes its receiver, but the receiver is %s",
                  method, why == 1 ? "a literal" : "a top-level const value");
-        if (diag::ct_recv_warn(srcpos, method, msg, ct_PsUtilNs::path()) != 0)
+        if (diag::ct_DiagBanner::recv_warn(srcpos, method, msg, ct_PsUtilNs::path()) != 0)
             return self->e->wire.sup->ps_fail( "too many warnings");
         return 0;
     }

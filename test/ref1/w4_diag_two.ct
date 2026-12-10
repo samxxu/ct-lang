@@ -35,7 +35,7 @@ static int one(void)
     if (a->sem_count() != 2) bad++;
     if (b->sem_count() != 1) bad++;
     /* the default (ct_*) session is not a third alias of a or b */
-    if (diag::ct_diag_nsem() != 0) bad++;
+    if (diag::ct_DiagStats::nsem() != 0) bad++;
     /* resetting A clears A only */
     a->reset();
     if (a->sem_count() != 0) bad++;

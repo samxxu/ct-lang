@@ -715,7 +715,7 @@ pub static struct ParseSupport *get(){
 pub int ps_opaque_value_check( const char *type, struct Pos srcpos){
     const char *name = "";
     if (!self->opaque_value_type(type, 0, &name)) return 0;
-    return diag::ct_sem_error(source::ct_PosNs::new(srcpos.line < 1 ? 1 : srcpos.line, srcpos.col < 1 ? 1 : srcpos.col),
+    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(srcpos.line < 1 ? 1 : srcpos.line, srcpos.col < 1 ? 1 : srcpos.col),
         source::ct_scratch_fmt(
             "opaque type '%s' cannot be used by value; use a pointer (D-037)",
             name && name[0] ? name : "?"),
@@ -775,7 +775,7 @@ pub int ps_decl_name_check( const char *name){
         || (name[0] == '_' && name[1] >= 'A' && name[1] <= 'Z')) {
         int line = self->wire.lex ? self->wire.stream.line() : 1;
         int col = self->wire.lex ? (self->wire.stream.tokstart() - self->wire.stream.lstart() + 1) : 0;
-        if (diag::ct_name_warn(source::ct_PosNs::new(line, col),
+        if (diag::ct_DiagWarn::name_warn(source::ct_PosNs::new(line, col),
                 source::ct_internf(
                     "declaration name '%s' is reserved for the C implementation",
                     name),
@@ -868,7 +868,7 @@ pub int ps_str_store_warn( int e, const char *type, struct Pos srcpos){
     snprintf(msg, sizeof msg,
              "storing a non-immortal '%s' view; the owner must outlive the container",
              hk == 4 ? "U16Str" : "Str");
-    return diag::ct_str_warn(srcpos, msg, ct_PsUtilNs::path());
+    return diag::ct_DiagWarn::str_warn(srcpos, msg, ct_PsUtilNs::path());
 }
 
 pub int ps_allow_escape_marker( int line){
@@ -959,14 +959,14 @@ pub int ps_iface_escape_warn( int lhs, int lhs_kind, int rhs, struct Pos srcpos)
     cls = self->ps_iface_dst_class( lhs, lhs_kind, vi);
     if (cls == 0) return 0;
     if (cls == 2)
-        return diag::ct_iface_warn(srcpos, source::ct_scratch_fmt(
+        return diag::ct_DiagWarn::iface_warn(srcpos, source::ct_scratch_fmt(
             "interface value of the local '%s' is stored in a global or static container; the local dies when the function returns, so the interface value borrows a dead object",
             name), ct_PsUtilNs::path());
     if (cls == 3)
-        return diag::ct_iface_warn(srcpos, source::ct_scratch_fmt(
+        return diag::ct_DiagWarn::iface_warn(srcpos, source::ct_scratch_fmt(
             "interface value of the local '%s' escapes its block into a container that outlives it; store a heap or static object instead",
             name), ct_PsUtilNs::path());
-    return diag::ct_iface_warn(srcpos, source::ct_scratch_fmt(
+    return diag::ct_DiagWarn::iface_warn(srcpos, source::ct_scratch_fmt(
         "interface value of the local '%s' is stored where it outlives this frame; an interface value only borrows the object, it does not own it",
         name), ct_PsUtilNs::path());
 }
@@ -1408,17 +1408,17 @@ pub int ps_method_trait_amb( const char *stype, const char *method, const char *
 
 pub int ps_arity_warn( struct Pos srcpos, const char *callee, const char *msg){
     (void)self;
-    return diag::ct_arity_warn(srcpos, callee, msg, ct_PsUtilNs::path());
+    return diag::ct_DiagBanner::arity_warn(srcpos, callee, msg, ct_PsUtilNs::path());
 }
 
 pub int ps_type_warn( struct Pos srcpos, const char *callee, const char *msg){
     (void)self;
-    return diag::ct_type_warn(srcpos, callee, msg, ct_PsUtilNs::path());
+    return diag::ct_DiagBanner::type_warn(srcpos, callee, msg, ct_PsUtilNs::path());
 }
 
 pub int ps_amb_warn( struct Pos srcpos, const char *method, const char *msg){
     (void)self;
-    return diag::ct_amb_warn(srcpos, method, msg, ct_PsUtilNs::path());
+    return diag::ct_DiagBanner::amb_warn(srcpos, method, msg, ct_PsUtilNs::path());
 }
 
 pub const char * ps_ns_decl_text( const char *name){
@@ -1514,7 +1514,7 @@ pub int ps_maybe_box( int n, const char *trait, int addr){
         snprintf(msg, sizeof msg,
                  "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view",
                  trait);
-        return diag::ct_sem_error(source::ct_PosNs::new((*self->wire.arena->node(n)).line, (*self->wire.arena->node(n)).num > 0
+        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*self->wire.arena->node(n)).line, (*self->wire.arena->node(n)).num > 0
                                             ? (*self->wire.arena->node(n)).num : 1),
                                         msg, ct_PsUtilNs::path());
     }

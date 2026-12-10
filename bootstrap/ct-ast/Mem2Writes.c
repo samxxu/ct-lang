@@ -108,6 +108,10 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct diag_ct_DiagStats;
+struct diag_ct_DiagBanner;
+struct diag_ct_DiagWarn;
+struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
 struct grammar_ct_PsMemProbe;
@@ -866,12 +870,12 @@ int ct_grammar_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * 
             }
             snprintf(msg, sizeof(msg), "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'", w11_fns_36->__symbols_fnops_vptr->fn_at(w11_fns_36, callee)->name, (pname ? pname : "?"), wline);
             if (check_mode)             {
-                ct_diag_ct_sem_error(ct_source_ct_PosNs_new(grammar_mem2_calls[c].line, 1), msg, path);
+                ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(grammar_mem2_calls[c].line, 1), msg, path);
                 errors++;
             }
             else             {
                 if (types_level > 0)                 {
-                    if (ct_diag_ct_type_fail(ct_source_ct_PosNs_new(grammar_mem2_calls[c].line, 1), msg, path) != 0)                     {
+                    if (ct_diag_ct_DiagBanner_type_fail(ct_source_ct_PosNs_new(grammar_mem2_calls[c].line, 1), msg, path) != 0)                     {
                         errors++;
                     }
                 }

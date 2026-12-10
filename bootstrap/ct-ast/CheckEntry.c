@@ -98,6 +98,10 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct diag_ct_DiagStats;
+struct diag_ct_DiagBanner;
+struct diag_ct_DiagWarn;
+struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
 struct grammar_ct_PsMemProbe;
@@ -503,14 +507,14 @@ int ct_semantics_ct_CheckOpts_reset(struct semantics_ct_CheckOpts *self, struct 
     ct_semantics_Memory_set_leak_frame(semantics_g_ce_mem, (-1));
     ct_semantics_Memory_set_leak_impl(semantics_g_ce_mem, 0);
     ct_semantics_Memory_set_ret_owned(semantics_g_ce_mem, 0);
-    ct_diag_ct_diag_reset();
+    ct_diag_ct_DiagCfg_reset_all();
     if (out != 0)     {
         out->units = (((_self != 0) && (_self->program != 0)) ? _self->program->unit_table.nunits : 0);
         out->check_mode = ((_self != 0) ? _self->check_mode : 0);
         out->types_level = ((_self != 0) ? _self->types_level : 0);
         out->in_builtin_layer = ct_semantics_Memory_in_builtin_layer(semantics_g_ce_mem);
-        out->errors = ct_diag_ct_diag_nsem();
-        out->warnings = ct_diag_ct_diag_nwarn();
+        out->errors = ct_diag_ct_DiagStats_nsem();
+        out->warnings = ct_diag_ct_DiagStats_nwarn();
         out->path = ct_semantics_Memory_path(semantics_g_ce_mem);
     }
     return 0;

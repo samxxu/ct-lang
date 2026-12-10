@@ -149,12 +149,12 @@ impl Stmt {
     }
     /* `..` followed straight by `(` is a missing bound, not a bad one */
     if (!neg && self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("("))
-        return diag::ct_sem_error(source::ct_PosNs::new(line, col), "a range initializer needs both bounds", ct_PsUtilNs::path());
+        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), "a range initializer needs both bounds", ct_PsUtilNs::path());
     rc = range_bound_value_text(&self->wire.stream, &v, &spell);
     if (rc == 2)
-        return diag::ct_sem_error(source::ct_PosNs::new(line, col), "a range bound is out of range", ct_PsUtilNs::path());
+        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), "a range bound is out of range", ct_PsUtilNs::path());
     if (rc == 1) {
-        return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
             source::ct_scratch_fmt(
                 "a range bound must be an integer literal (got '%s')", spell),
             ct_PsUtilNs::path());
@@ -248,7 +248,7 @@ impl Stmt {
         }
         if (mt >= 0
             && strcmp(symbols::sym_adt(self->wire.sym)->regs->inst.ct_insts(&nd)[mt].tmpl, "MapEntry") == 0) {
-            return diag::ct_sem_error(srcpos,
+            return diag::ct_DiagBanner::sem_error(srcpos,
                 source::ct_scratch_fmt(
                      "foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)",
                      ins[inst].ctype[kk]), ct_PsUtilNs::path());
@@ -329,10 +329,10 @@ impl StmtLoop for ct_StmtLoop {
         self->e->wire.sup->ps_lex_next();
         if (self->e->wire.sup->ps_expect( "(") != 0) return -1;
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(".."))
-            return diag::ct_sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                                             "a loop range needs both bounds", ct_PsUtilNs::path());
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(")"))
-            return diag::ct_sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                                             "loop needs a count expression", ct_PsUtilNs::path());
         self->e->wire.ex->slices.types->assign_ok = 1;
         cnt = self->e->wire.ex->parse_expr();
@@ -342,7 +342,7 @@ impl StmtLoop for ct_StmtLoop {
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("..")) {
             self->e->wire.sup->ps_lex_next();
             if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(")"))
-                return diag::ct_sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                                                 "a loop range needs both bounds", ct_PsUtilNs::path());
             self->e->wire.ex->slices.types->assign_ok = 1;
             hi = self->e->wire.ex->parse_expr();
@@ -357,12 +357,12 @@ impl StmtLoop for ct_StmtLoop {
             }
         }
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(","))
-            return diag::ct_sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                                             "loop takes exactly one count; use a native for to name the counter",
                                             ct_PsUtilNs::path());
         if (self->e->wire.sup->ps_expect( ")") != 0) return -1;
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{")))
-            return diag::ct_sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                                             "loop body must be a block", ct_PsUtilNs::path());
         /* Both bounds go through the same two checks. D23-8: a pointer, an
            array, a struct/union value or a function pointer is a hard error --
@@ -386,7 +386,7 @@ impl StmtLoop for ct_StmtLoop {
                 struct Scope *w11_scope_68 = symbols::sym_scope(self->e->wire.sym);
             if (vi >= 0 && w11_scope_68->var_at(vi)->is_array) {
             struct Scope *w11_scope_69 = symbols::sym_scope(self->e->wire.sym);
-                return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                     source::ct_scratch_fmt(
                          "a loop bound must be an integer (got the array '%s')",
                          w11_scope_69->var_at(vi)->name), ct_PsUtilNs::path());
@@ -399,7 +399,7 @@ impl StmtLoop for ct_StmtLoop {
                single element type and `expr_type` gives up, which used to leave
                `loop(m.cells)` completely silent. */
             if (self->e->wire.sup->ps_expr_ctype_text( e, &ct) == 0 && strchr(ct, '[')) {
-                return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                     source::ct_scratch_fmt(
                          "a loop bound must be an integer (got '%s')", ct),
                     ct_PsUtilNs::path());
@@ -423,14 +423,14 @@ impl StmtLoop for ct_StmtLoop {
                arrays, but an alias could still expand to a dimensioned type. */
             if (strchr(t, '*') || strchr(t, '[') || strchr(t, '(')
                 || strncmp(t, "struct ", 7) == 0 || strncmp(t, "union ", 6) == 0) {
-                return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                     source::ct_scratch_fmt(
                          "a loop bound must be an integer (got '%s')", t),
                     ct_PsUtilNs::path());
             }
             cls = loop_count_class(t);
             if (cls == 0) {
-                if (diag::ct_type_warn(source::ct_PosNs::new(line, col), "loop",
+                if (diag::ct_DiagBanner::type_warn(source::ct_PosNs::new(line, col), "loop",
                         source::ct_scratch_fmt(
                          "count must be an integer (got '%s'); the value is converted to int", t),
                         ct_PsUtilNs::path()) != 0)
@@ -446,7 +446,7 @@ impl StmtLoop for ct_StmtLoop {
            the outer implicit `i`. A hand-written `int i` or a native `for` is
            ordinary C shadowing and stays silent. */
         if (self->e->slices.loop->loop_depth > 0) {
-            if (diag::ct_loop_warn(source::ct_PosNs::new(line, col),
+            if (diag::ct_DiagBanner::loop_warn(source::ct_PosNs::new(line, col),
                     "loop shadows the outer 'i'; use a native for to name the inner counter",
                     ct_PsUtilNs::path()) != 0) {
                 self->e->wire.sup->ps_pop_scope();
@@ -492,7 +492,7 @@ impl StmtLoop for ct_StmtLoop {
         self->e->wire.sup->ps_lex_next();
         if (self->e->wire.sup->ps_expect( "(") != 0) return -1;
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(")"))
-            return diag::ct_sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                                             "foreach needs a collection expression",
                                             ct_PsUtilNs::path());
         self->e->wire.ex->slices.types->assign_ok = 1;
@@ -500,22 +500,22 @@ impl StmtLoop for ct_StmtLoop {
         self->e->wire.ex->slices.types->assign_ok = 0;
         if (c < 0) return -1;
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(","))
-            return diag::ct_sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                                             "foreach takes exactly one collection",
                                             ct_PsUtilNs::path());
         if (self->e->wire.sup->ps_expect( ")") != 0) return -1;
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{")))
-            return diag::ct_sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                                             "foreach body must be a block",
                                             ct_PsUtilNs::path());
         if ((*self->e->wire.arena->node(c)).kind != N_VAR)
-            return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                                             "foreach needs a plain array variable",
                                             ct_PsUtilNs::path());
                                             struct ParseCtx *w11_ctx_70 = symbols::sym_ctx(self->e->wire.sym);
         vi = w11_ctx_70->find_var((*self->e->wire.arena->node(c)).text2);
         if (vi < 0)
-            return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                                             "foreach needs a declared array",
                                             ct_PsUtilNs::path());
         /* Phase 29 (D29-13): the built-in containers iterate through their own
@@ -555,14 +555,14 @@ impl StmtLoop for ct_StmtLoop {
            pointer's size and silently iterate the wrong count. */
         if (w11_scope_74->var_at(vi)->is_param || w11_scope_74->var_at(vi)->is_fnparam) {
         struct Scope *w11_scope_75 = symbols::sym_scope(self->e->wire.sym);
-            return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                 source::ct_scratch_fmt(
                      "foreach cannot iterate the array parameter '%s' (its length is lost)",
                      w11_scope_75->var_at(vi)->name), ct_PsUtilNs::path());
         }
         if (!w11_scope_74->var_at(vi)->dims[0]) {
         struct Scope *w11_scope_77 = symbols::sym_scope(self->e->wire.sym);
-            return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                 source::ct_scratch_fmt(
                      "foreach needs an array or a Vec/Map; '%s' is not iterable",
                      w11_scope_77->var_at(vi)->name), ct_PsUtilNs::path());
@@ -572,7 +572,7 @@ impl StmtLoop for ct_StmtLoop {
            plain `[N]`; `int item = handlers[i];` would be illegal C. */
         if (w11_scope_74->var_at(vi)->dims[0] != '[' || strchr(elem, '(')) {
         struct Scope *w11_scope_80 = symbols::sym_scope(self->e->wire.sym);
-            return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                 source::ct_scratch_fmt(
                      "foreach cannot iterate '%s'; its declarator is not a plain array",
                      w11_scope_80->var_at(vi)->name), ct_PsUtilNs::path());
@@ -582,7 +582,7 @@ impl StmtLoop for ct_StmtLoop {
             if (*p == '[') nd++;
         if (nd > 1) {
         struct Scope *w11_scope_82 = symbols::sym_scope(self->e->wire.sym);
-            return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                 source::ct_scratch_fmt(
                      "foreach does not support multidimensional arrays ('%s')",
                      w11_scope_82->var_at(vi)->name), ct_PsUtilNs::path());
@@ -591,7 +591,7 @@ impl StmtLoop for ct_StmtLoop {
            is completed by its initialiser, which only C sees. */
         if (w11_scope_74->var_at(vi)->is_global && strstr(w11_scope_74->var_at(vi)->dims, "[]")) {
         struct Scope *w11_scope_84 = symbols::sym_scope(self->e->wire.sym);
-            return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                 source::ct_scratch_fmt(
                      "foreach needs an array with a known length ('%s')",
                      w11_scope_84->var_at(vi)->name), ct_PsUtilNs::path());
@@ -606,7 +606,7 @@ impl StmtLoop for ct_StmtLoop {
         if (bare && w11_alias_export_5->expand_type_alias_text(elem, &ex) == 0
             && strchr(ex, '[')) {
             struct Scope *w11_scope_85 = symbols::sym_scope(self->e->wire.sym);
-            return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                 source::ct_scratch_fmt(
                      "foreach does not support multidimensional arrays ('%s')",
                      w11_scope_85->var_at(vi)->name), ct_PsUtilNs::path());
@@ -615,7 +615,7 @@ impl StmtLoop for ct_StmtLoop {
            bypass the vptr discipline, and the element type gives no owner. */
         if (self->e->wire.sup->ps_iface_ref_type_text( elem, &tr, &ip) && !ip) {
         struct Scope *w11_scope_86 = symbols::sym_scope(self->e->wire.sym);
-            return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                 source::ct_scratch_fmt(
                      "foreach cannot copy interface values ('%s')",
                      w11_scope_86->var_at(vi)->name), ct_PsUtilNs::path());
@@ -642,7 +642,7 @@ impl StmtLoop for ct_StmtLoop {
             return -1;
         }
         if (self->e->slices.loop->foreach_depth > 0) {
-            if (diag::ct_loop_warn(source::ct_PosNs::new(line, col),
+            if (diag::ct_DiagBanner::loop_warn(source::ct_PosNs::new(line, col),
                     "foreach shadows the outer 'item'; use a native for to name the binding",
                     ct_PsUtilNs::path()) != 0) {
                 self->e->wire.sup->ps_pop_scope();
@@ -695,7 +695,7 @@ impl StmtLoop for ct_StmtLoop {
                 continue;
             }
             self->e->wire.sup->ps_pop_scope();
-            return diag::ct_sem_error(source::ct_PosNs::new((*self->e->wire.arena->node(nd)).line, 1), msg,
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*self->e->wire.arena->node(nd)).line, 1), msg,
                                             ct_PsUtilNs::path());
         }
         self->e->wire.sup->ps_pop_scope();
@@ -790,7 +790,7 @@ impl StmtLoop for ct_StmtLoop {
         if (!(*self->e->wire.arena->node(n)).text3[0]) {
             is_vec = range_vec_target_text(self->e->wire.sym, type, &elemtype, &iname);
             if (!is_vec)
-                return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                                                 "a range initializer declares an array", ct_PsUtilNs::path());
         }
         if (self->e->range_bound(&start) != 0) return -1;
@@ -802,16 +802,16 @@ impl StmtLoop for ct_StmtLoop {
            fit `long`, so the difference is compared in unsigned arithmetic and
            a huge span can never wrap into a plausible count. */
         if (stop <= start)
-            return diag::ct_sem_error(source::ct_PosNs::new(line, col), "an empty range has no elements", ct_PsUtilNs::path());
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), "an empty range has no elements", ct_PsUtilNs::path());
         cnt = (unsigned long)stop - (unsigned long)start;
         if (cnt > 1024)
-            return diag::ct_sem_error(source::ct_PosNs::new(line, col), "too many range elements (limit 1024)", ct_PsUtilNs::path());
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), "too many range elements (limit 1024)", ct_PsUtilNs::path());
         /* L24-7: a numeric dimension has to agree with the range. `[]` and any
            spelling this layer cannot evaluate are left to C. A `Vec` declares
            no dimension, so the count is the only size. */
         if (!is_vec
             && range_dim_value((*self->e->wire.arena->node(n)).text3, &dim) && dim != (long)cnt) {
-            return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                 source::ct_scratch_fmt(
                      "the array size '%ld' does not match the range (%ld elements)",
                      dim, (long)cnt), ct_PsUtilNs::path());
@@ -821,7 +821,7 @@ impl StmtLoop for ct_StmtLoop {
         if (self->e->range_element_bad_text(is_vec ? elemtype : type,
                               is_vec ? "" : (*self->e->wire.arena->node(n)).text3,
                               &why)) {
-            return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                 source::ct_scratch_fmt(
                     "a range initializer cannot initialize '%s' elements", why),
                 ct_PsUtilNs::path());

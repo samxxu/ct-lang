@@ -481,7 +481,7 @@ impl DriverOps for Driver {
         /* S7 REQ-TYPE-1: the default-path class gate is per run. `build` and
            `check --types` leave it at 0 and keep their own severity; the
            compile branch below raises it. */
-        diag::ct_diag_set_types_class(0, 0);
+        diag::ct_DiagCfg::types_class(0, 0);
         rc = self->precheck(argc, argv);
         if (rc != 0) return rc;
         if (argc > 1 && strcmp(argv[1], "build") == 0)
@@ -503,7 +503,7 @@ impl DriverOps for Driver {
            reaches here with `check_mode == 0`, so its `--types` opt-in is
            untouched. */
         if (self->m->opts.check_mode == 0)
-            diag::ct_diag_set_types_class(7, 2);
+            diag::ct_DiagCfg::types_class(7, 2);
         self->m->program.build_mode = 0;
         self->m->opts.line_mode = 0;
         self->m->opts.line_force = -1;
@@ -647,7 +647,7 @@ impl DriverOps for Driver {
                     if (strcmp(argv[ai], "--diag-codes") == 0) self->m->opts.diag_codes = 1;
                 ai = 2;
                 self->m->opts.check_mode = 1;
-                diag::ct_diag_set_strict(1);
+                diag::ct_DiagCfg::strict(1);
                 while (ai < argc && argv[ai][0] == '-') ai++;
                 if (ai < argc) inp = argv[ai];
                 if (inp && file_has_import(inp)) {
@@ -671,8 +671,8 @@ impl DriverOps for Driver {
                         int rc = self->m->build_main(bi, barg);
                         /* `ct check`: every finding is a failure, even when the
                            build path only counted it as a warning. */
-                        if (rc == 0 && (diag::ct_diag_nsem() > 0
-                                        || diag::ct_diag_nwarn() > 0))
+                        if (rc == 0 && (diag::ct_DiagStats::nsem() > 0
+                                        || diag::ct_DiagStats::nwarn() > 0))
                             return 1;
                         return rc;
                     }
@@ -864,7 +864,7 @@ impl DriverOps for Driver {
                     fprintf(stderr, "ctc: --check-level takes off, warn or error, not '%s'\n", v);
                     return 1;
                 }
-                diag::ct_diag_set_types_class(7, lv);
+                diag::ct_DiagCfg::types_class(7, lv);
                 continue;
             }
         handled = 0;
@@ -1067,7 +1067,7 @@ impl DriverOps for Driver {
         /* LANG-10 7b: a parse failure follows the chosen diagnostics channel
            (compile/check -> stdout). Set before any lexer/parser call. */
         grammar::ct_parse_set_json(self->m->opts.diag_json, 0, self->m->opts.diag_codes);
-        diag::ct_diag_set_codes(self->m->opts.diag_codes);
+        diag::ct_DiagCfg::codes(self->m->opts.diag_codes);
         self->mem->set_path(self->m->path);
         grammar::ct_parse_set_path(self->m->path);
         symbols::sym_scope(self->sym)->path = self->mem->path();
@@ -1078,10 +1078,10 @@ impl DriverOps for Driver {
         self->stream.set_tokline(1);
         self->stream.set_lstart(0);
         self->stream.set_tokstart(0);
-        diag::ct_diag_reset();
+        diag::ct_DiagCfg::reset_all();
         /* PH-82: `ct compile`/`ct check` ignore `-I`, so the policy resolves
            from the input's own package directory here. */
-        diag::ct_diag_set_leaks_error(self->m->leaks_for(in));
+        diag::ct_DiagCfg::leaks_error(self->m->leaks_for(in));
         self->arena->truncate(0);
         ast::calltemps_reset();
         struct CNameTable *w11_cnames_420 = symbols::sym_cnames(self->sym);
@@ -1151,7 +1151,7 @@ impl DriverOps for Driver {
             FILE *vs = fopen("vendor/std", "r");
             if (vs) {
                 fclose(vs);
-                if (diag::ct_std_shadow_warn(source::ct_PosNs::new(1, 1),
+                if (diag::ct_DiagWarn::std_shadow_warn(source::ct_PosNs::new(1, 1),
                         "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)",
                         "vendor/std") != 0)
                     return self->fail("too many warnings");
@@ -1233,8 +1233,8 @@ impl DriverOps for Driver {
             }
         }
         if (prog < 0) {
-            if (diag::ct_diag_nsem()) {
-                fprintf(stderr, "ctc: %d error(s) generated\n", diag::ct_diag_nsem());
+            if (diag::ct_DiagStats::nsem()) {
+                fprintf(stderr, "ctc: %d error(s) generated\n", diag::ct_DiagStats::nsem());
                 return 1;
             }
             return grammar::ct_parse_report();
@@ -1260,8 +1260,8 @@ impl DriverOps for Driver {
            flush. */
         if (self->m->cycle_check() != 0)
             return grammar::ct_parse_report();
-        if (!self->m->opts.check_mode && diag::ct_diag_leaks_failed()) {
-            diag::ct_diag_emit(self->m->opts.diag_json, 0);
+        if (!self->m->opts.check_mode && diag::ct_DiagCfg::leaks_failed()) {
+            diag::ct_DiagCfg::emit_all(self->m->opts.diag_json, 0);
             return 1;
         }
         /* REQ-MEM-2 S7-c: the single-unit paths (`ct check`, and a build that
@@ -1274,9 +1274,9 @@ impl DriverOps for Driver {
                levels belong to the multi-unit build path in `Module`. */
             if (grammar::mem2_finish_unit(self->arena, self->sym,
                     fn_start, symbols::sym_fns(self->sym)->nfunc, 1, self->m->opts.types_level, in) != 0) {
-                if (diag::ct_diag_nsem())
+                if (diag::ct_DiagStats::nsem())
                     fprintf(stderr, "ctc: %d error(s) generated\n",
-                            diag::ct_diag_nsem());
+                            diag::ct_DiagStats::nsem());
                 else grammar::ct_parse_report();
                 return 1;
             }
@@ -1285,8 +1285,8 @@ impl DriverOps for Driver {
            its exit code -- 1 when any was reported, 0 when clean. Nothing is
            emitted, so compile and build artifacts cannot change. */
         if (self->m->opts.check_mode) {
-            if (diag::ct_diag_emit(self->m->opts.diag_json, 0) != 0) return 1;
-            if (diag::ct_diag_nwarn() > 0) return 1;
+            if (diag::ct_DiagCfg::emit_all(self->m->opts.diag_json, 0) != 0) return 1;
+            if (diag::ct_DiagStats::nwarn() > 0) return 1;
             return 2;
         }
         cmd->prog = prog;
@@ -1428,7 +1428,7 @@ impl DriverOps for Driver {
         if (self->m->program.have_model && self->m->write_model(self->m->program.model_path, prog) != 0) {
             return grammar::ct_parse_report();
         }
-        if (diag::ct_diag_emit(self->m->opts.diag_json, 0) != 0) return 1;
+        if (diag::ct_DiagCfg::emit_all(self->m->opts.diag_json, 0) != 0) return 1;
         return 0;
 }
 }

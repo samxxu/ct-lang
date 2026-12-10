@@ -811,7 +811,7 @@ pub int tp_ident_bare( char *out, int cap, int *np){
                          "or include the header that typedefs it",
                          self->wire.stream.tok_cstr(), self->wire.stream.tok_cstr());
                 if (!umsg) return self->wire.sup->ps_fail( "out of memory");
-                return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     umsg, ct_PsUtilNs::path());
             }
             if (self->slices.type_parse->type_append(out, cap, &n, rname) != 0) return -1;
@@ -1255,7 +1255,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
                 int gc = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
                 self->e->wire.sup->ps_lex_next();
                 if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("]"))
-                    return diag::ct_sem_error(source::ct_PosNs::new(gl, gc),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(gl, gc),
                         strcmp(tname, "Box") == 0
                             ? "a slice 'T[]' cannot be stored in Box<T>; it is a non-owning view"
                             : "a slice 'T[]' cannot be a generic type argument; it is a non-owning view",

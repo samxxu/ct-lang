@@ -121,8 +121,8 @@ namespace grammar;
 impl Expr {
 pub int closure_capture_error( int line, const char *msg){
     (void)self;
-    diag::ct_sem_error(source::ct_PosNs::new(line, 1), msg, ct_PsUtilNs::path());
-    diag::ct_sem_note(source::ct_PosNs::new(line, 1), CT_EXPR_CLOSURE_HINT, ct_PsUtilNs::path());
+    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, 1), msg, ct_PsUtilNs::path());
+    diag::ct_DiagBanner::sem_note(source::ct_PosNs::new(line, 1), CT_EXPR_CLOSURE_HINT, ct_PsUtilNs::path());
     return -1;
 }
 
@@ -441,18 +441,18 @@ impl ExprClosure for ct_ExprClosure {
                          && self->e->slices.closure->type_is_void_ptr(w11_fns_20->fn_ptype(fi, pos + 1));
                 if (!ok) {
                     if (self->e->slices.closure->type_is_fnptr(ft) && !self->e->slices.closure->formal_is_env_fn(ft)) {
-                        diag::ct_sem_error(srcpos,
+                        diag::ct_DiagBanner::sem_error(srcpos,
                             "a closure cannot be used where a plain function pointer is expected",
                             ct_PsUtilNs::path());
-                        diag::ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
+                        diag::ct_DiagBanner::sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
                                                 ct_PsUtilNs::path());
                     } else {
-                        diag::ct_sem_error(srcpos,
+                        diag::ct_DiagBanner::sem_error(srcpos,
                             "a closure argument must fill a '(fn, env)' parameter pair",
                             ct_PsUtilNs::path());
-                        diag::ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
+                        diag::ct_DiagBanner::sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
                                                 ct_PsUtilNs::path());
-                        diag::ct_sem_note(srcpos, e8, ct_PsUtilNs::path());
+                        diag::ct_DiagBanner::sem_note(srcpos, e8, ct_PsUtilNs::path());
                     }
                     return -1;
                 }
@@ -500,10 +500,10 @@ impl ExprClosure for ct_ExprClosure {
                    got ''). */
                 if (symbols::sym_adt(self->e->wire.sym)->traits[ti].m[mi].variadic
                     && (pos >= np || pos + 1 >= np)) {
-                    diag::ct_sem_error(srcpos,
+                    diag::ct_DiagBanner::sem_error(srcpos,
                         "a map recipe cannot pass a closure through '...'",
                         ct_PsUtilNs::path());
-                    diag::ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
+                    diag::ct_DiagBanner::sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
                                             ct_PsUtilNs::path());
                     return -1;
                 }
@@ -511,10 +511,10 @@ impl ExprClosure for ct_ExprClosure {
                     ok = self->e->slices.closure->formal_is_env_fn(ft)
                          && self->e->slices.closure->type_is_void_ptr(symbols::sym_adt(self->e->wire.sym)->traits[ti].m[mi].type_at(pos + 1));
                 if (!ok) {
-                    diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
+                    diag::ct_DiagBanner::sem_error(srcpos, source::ct_scratch_fmt(
                         "a closure argument must fill a '(fn, env)' parameter pair (got '%s')",
                         ft), ct_PsUtilNs::path());
-                    diag::ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
+                    diag::ct_DiagBanner::sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
                                             ct_PsUtilNs::path());
                     return -1;
                 }

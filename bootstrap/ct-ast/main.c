@@ -109,6 +109,10 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct diag_ct_DiagStats;
+struct diag_ct_DiagBanner;
+struct diag_ct_DiagWarn;
+struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
 struct grammar_ct_PsMemProbe;
@@ -617,7 +621,7 @@ int main(int argc, char * * argv) {
     {
         int rc = ct_cli_ct_driver_run(argc, argv);
         ct_build_ct_module_free_flags();
-        ct_diag_ct_diag_reset();
+        ct_diag_ct_DiagCfg_reset_all();
         ct_source_ct_ScratchNs_scratch_free_all();
         return rc;
     }

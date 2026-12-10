@@ -188,6 +188,10 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct diag_ct_DiagStats;
+struct diag_ct_DiagBanner;
+struct diag_ct_DiagWarn;
+struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
 struct grammar_ct_PsMemProbe;
@@ -680,7 +684,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
         else         {
             msg = ct_source_ct_scratch_fmt("trait '%s' declares no indexed get; 'o[k]' is not available", label);
         }
-        return ct_diag_ct_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_DiagBanner_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
     }
     if (nfit == 0)     {
         if (writable)         {
@@ -689,12 +693,12 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
         else         {
             msg = ct_source_ct_scratch_fmt("type '%s' has no subscript: 'get' must take 1 parameter", label);
         }
-        return ct_diag_ct_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_DiagBanner_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
     }
     actual = ((idx_node >= 0) ? ct_grammar_chk_type_text(idx_node, (&zero)) : 0);
     if (((!actual) || (!actual[0])))     {
         msg = ct_source_ct_scratch_fmt("type '%s' has no subscript: cannot infer the subscript type; bind it to a local first", label);
-        return ct_diag_ct_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_DiagBanner_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
     }
     ak = ct_symbols_type_key_text_low(actual);
     if ((!ak))     {
@@ -754,11 +758,11 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
             }
             msg = ct_source_ct_scratch_fmt("trait '%s' has no indexed '%s' matching key type '%s': candidates are %s", label, name, actual, cands);
         }
-        return ct_diag_ct_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_DiagBanner_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
     }
     if (nmatch > 1)     {
         msg = ct_source_ct_scratch_fmt("trait '%s' marks more than one indexed '%s' for key type '%s'", label, name, ct_symbols_sym_adt(_self->e->wire.sym)->traits[ti].m[match].__symbols_methodsigops_vptr->type_at(&ct_symbols_sym_adt(_self->e->wire.sym)->traits[ti].m[match], 0));
-        return ct_diag_ct_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_DiagBanner_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
     }
     if (((call_node >= 0) && (call_node < ct_ast_Arena_nnode(_self->e->wire.arena))))     {
         const char * suf = ct_grammar_ct_PsSem_trait_slot_suffix(ti, match);
@@ -955,7 +959,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
                 actual = "char *";
             }
             msg = ct_source_ct_scratch_fmt("type '%s' has an ambiguous constant-key subscript: both field '%s' and 'get(%s)' match; write the field access or 'get(\"%s\")'", label, fname, actual, fname);
-            return ct_diag_ct_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_ct_DiagBanner_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
         }
         m = ct_grammar_ParseSupport_ps_new_node(_self->e->wire.sup, N_MEMBER);
         if (m < 0)         {
@@ -984,7 +988,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
     else     {
         msg = ct_source_ct_scratch_fmt("type '%s' has no field '%s'", label, fname);
     }
-    return ct_diag_ct_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
+    return ct_diag_ct_DiagBanner_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
 }
 
 const struct grammar_ExprSubscript_vtbl ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_vtable = {
@@ -1473,7 +1477,7 @@ int ct_grammar_Expr_ci_emit_failure(struct grammar_Expr *self, int code, const c
             }
         }
     }
-    return ct_diag_ct_sem_error(srcpos, msg, path);
+    return ct_diag_ct_DiagBanner_sem_error(srcpos, msg, path);
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:465 */

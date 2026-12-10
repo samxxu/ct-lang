@@ -589,26 +589,26 @@ impl ParseTopOps for ct_ParseDecl {
             dline = self->p->wire.stream.line();
             dcol = self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1;
             if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("impl"))
-                return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(dline, dcol),
                     "a .m.ct unit cannot contain an impl", ct_PsUtilNs::path());
             if (self->p->wire.stream.peek() == T_ID
                 && (self->p->wire.stream.tok_is("typedef")
                     || self->p->wire.stream.tok_is("struct")
                     || self->p->wire.stream.tok_is("union")
                     || self->p->wire.stream.tok_is("enum")))
-                return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(dline, dcol),
                     "a .m.ct unit cannot declare a type", ct_PsUtilNs::path());
             if (self->p->wire.stream.peek() == T_ID
                 && (self->p->wire.stream.tok_is("static")
                     || self->p->wire.stream.tok_is("inline")))
-                return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(dline, dcol),
                     "a .m.ct unit cannot declare a function", ct_PsUtilNs::path());
             if (self->p->wire.stream.peek() == T_ID
                 && (self->p->wire.stream.tok_is("extern")
                     || self->p->wire.stream.tok_is("own")
                     || self->p->wire.stream.tok_is("__attribute__")
                     || self->p->wire.stream.tok_is("_Alignas")))
-                return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(dline, dcol),
                     "a .m.ct unit cannot declare a global variable", ct_PsUtilNs::path());
             dn = self->p->parse_func(0, 0, 0);
             /* NO_NODE is a prototype: its row lives in the function table. It
@@ -616,12 +616,12 @@ impl ParseTopOps for ct_ParseDecl {
             if (dn < 0 && dn != NO_NODE) return -1;
             dk = (dn == NO_NODE) ? -1 : (*self->p->wire.arena->node(dn)).kind;
             if (dn == NO_NODE)
-                return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(dline, dcol),
                     "a .m.ct unit cannot declare a function", ct_PsUtilNs::path());
             if (dk == N_FUNC)
-                return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(dline, dcol),
                     "a .m.ct unit cannot define a function", ct_PsUtilNs::path());
-            return diag::ct_sem_error(source::ct_PosNs::new(dline, dcol),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(dline, dcol),
                 "a .m.ct unit cannot declare a global variable", ct_PsUtilNs::path());
         }
 }
@@ -681,11 +681,11 @@ impl ParseTopOwnOps for ct_ParseDecl {
             self->p->wire.stream.set_pos(save_pos);
             self->p->wire.stream.set_tokstr_ptr(save_text_ptr); self->p->wire.stream.set_tokstr_len(save_text_len);
             if (look)
-                return diag::ct_sem_error(source::ct_PosNs::new(self->p->wire.stream.line(), 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->p->wire.stream.line(), 1),
                     "'own' in a return type is not supported;"
                     " mark the call site instead: 'own struct <T> *p = factory();'",
                     ct_PsUtilNs::path());
-            return diag::ct_sem_error(source::ct_PosNs::new(self->p->wire.stream.line(), 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->p->wire.stream.line(), 1),
                 "'own' is only allowed inside a function body", ct_PsUtilNs::path());
         }
 }
@@ -798,10 +798,10 @@ impl ParseDeclAheadOps for ct_ParseDecl {
         line = self->p->wire.stream.line();
         col = self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1;
         if (!self->p->state.unit_is_hdr && !self->p->scratch.unit_is_map)
-            return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                 "a type alias is only allowed in a .h.ct or .m.ct unit", ct_PsUtilNs::path());
         if (self->p->scratch.unit_is_map && !is_pub)
-            return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                 "a type alias in a .m.ct unit must be 'pub'", ct_PsUtilNs::path());
         self->p->wire.sup->ps_lex_next();                       /* consume `type` */
         if (self->p->wire.stream.peek() != T_ID) return self->p->wire.sup->ps_fail( "expected a name after 'type'");
@@ -829,7 +829,7 @@ impl ParseDeclAheadOps for ct_ParseDecl {
             symbols::sym_aliases(self->p->wire.sym)->table->alias_decl--;
             struct AliasExport *w11_alias_export_13 = symbols::sym_aliases(self->p->wire.sym);
             w11_alias_export_13->abort_type_alias();
-            return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                 "an atomic value cannot be a typedef target", ct_PsUtilNs::path());
         }
         symbols::sym_aliases(self->p->wire.sym)->table->alias_decl--;
@@ -1229,7 +1229,7 @@ impl ParseDeclOps for ct_ParseDecl {
            passing it through as a type name emits C the C compiler rejects
            (SH-34) */
         if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("borrow"))
-            return diag::ct_sem_error(source::ct_PosNs::new(self->p->wire.stream.line(), 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->p->wire.stream.line(), 1),
                 "'borrow' is only allowed inside a function body", ct_PsUtilNs::path());
         if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("typedef")) {
             n = self->p->parse_typedef(is_pub);
@@ -1265,7 +1265,7 @@ impl ParseDeclOps for ct_ParseDecl {
                 self->p->wire.sup->ps_lex_next();
                 n = self->p->parse_func(1, is_pub, 0);
                 if (n > 0 && (*self->p->wire.arena->node(n)).kind != N_FUNC)
-                    return diag::ct_sem_error(source::ct_PosNs::new(iline, icol),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(iline, icol),
                         "'inline' can only declare a function", ct_PsUtilNs::path());
                 if (n > 0) (*self->p->wire.arena->node(n)).num = 1;
             } else {
@@ -1281,7 +1281,7 @@ impl ParseDeclOps for ct_ParseDecl {
             }
             n = self->p->parse_func(in_static, is_pub, 0);
             if (n > 0 && (*self->p->wire.arena->node(n)).kind != N_FUNC)
-                return diag::ct_sem_error(source::ct_PosNs::new(iline, icol),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(iline, icol),
                     "'inline' can only declare a function", ct_PsUtilNs::path());
             if (n > 0) (*self->p->wire.arena->node(n)).num = 1;
         } else if (self->p->wire.stream.peek() == T_ID
@@ -1292,7 +1292,7 @@ impl ParseDeclOps for ct_ParseDecl {
             n = self->p->wire.st->parse_stmt();
         } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("extern")) {
             if (self->p->state.c_strict && !self->p->scratch.unit_is_map)
-                return diag::ct_sem_error(source::ct_PosNs::new(self->p->wire.stream.line(), self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->p->wire.stream.line(), self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1),
                     "a strict C boundary forbids direct C declarations;"
                     " use <base>.shim.h or a .m.ct mapping",
                     ct_PsUtilNs::path());
@@ -1313,12 +1313,12 @@ impl ParseDeclOps for ct_ParseDecl {
             } else if (n < 0) {
                 return -1;
             } else if ((*self->p->wire.arena->node(n)).kind == N_FUNC) {
-                return diag::ct_sem_error(source::ct_PosNs::new(eline, ecol),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(eline, ecol),
                     "an extern declaration cannot define a function", ct_PsUtilNs::path());
             } else {
                 (*self->p->wire.arena->node(n)).aux = 2;
                 if ((*self->p->wire.arena->node(n)).a >= 0)
-                    return diag::ct_sem_error(source::ct_PosNs::new(eline, ecol),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(eline, ecol),
                         "an extern declaration cannot have an initialiser", ct_PsUtilNs::path());
             }
         } else {
@@ -1435,7 +1435,7 @@ impl ParseDeclDropOps for ct_ParseDecl {
                 field = (*self->p->wire.arena->node(recv)).text2;
                 for (k = 0; k < *nseen; k++)
                     if (strcmp(seen + k * MAX_TEXT, field) == 0)
-                        return diag::ct_sem_error(
+                        return diag::ct_DiagBanner::sem_error(
                             source::ct_PosNs::new((*self->p->wire.arena->node(n)).line, (int)(*self->p->wire.arena->node(n)).num),
                             source::ct_scratch_fmt(
                                 "field '%s' is released more than once in drop()",
@@ -1722,7 +1722,7 @@ impl ParseTraitOps for ct_ParseTrait {
                 const char *msg = source::ct_scratch_fmt(
                     "trait '%s' declares duplicate method '%s' with the same parameter types",
                     symbols::sym_adt(h_p->wire.sym)->traits[ti].name, mname);
-                return diag::ct_sem_error(srcpos, msg, ct_PsUtilNs::path());
+                return diag::ct_DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
             }
         }
         return 0;
@@ -1746,7 +1746,7 @@ impl ParseTraitOps for ct_ParseTrait {
         h_p->wire.sup->ps_lex_next();
         /* `index index`: a second marker in the same position (D034-7). */
         if (h_p->wire.stream.peek() == T_ID && h_p->wire.stream.tok_is("index"))
-            return diag::ct_sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                 "the 'index' marker goes after the parameter list and before ';'",
                 ct_PsUtilNs::path());
         /* D034-6: the write slot must return void (`o[k] = v` is a statement). */
@@ -1756,7 +1756,7 @@ impl ParseTraitOps for ct_ParseTrait {
             if (!sig) return h_p->wire.sup->ps_fail( "out of memory");
             msg = source::ct_scratch_fmt(
                 "an indexed 'set' must return void: '%s'", sig);
-            return diag::ct_sem_error(source::ct_PosNs::new(nline, ncol), msg, ct_PsUtilNs::path());
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(nline, ncol), msg, ct_PsUtilNs::path());
         }
         /* D034-5: one indexed get / set per key type in a trait. A key type is the
            first parameter's `type_key`; the return type is not part of it. */
@@ -1778,7 +1778,7 @@ impl ParseTraitOps for ct_ParseTrait {
                 msg = source::ct_scratch_fmt(
                     "trait '%s' marks more than one indexed '%s' for key type '%s'",
                     tname, mname, decl);
-                return diag::ct_sem_error(source::ct_PosNs::new(mkline, mkcol), msg, ct_PsUtilNs::path());
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mkline, mkcol), msg, ct_PsUtilNs::path());
             }
         }
         return 0;
@@ -1887,7 +1887,7 @@ impl ParseTraitOps for ct_ParseTrait {
            name. */
         if (h_p->scratch.unit_is_map && h_p->wire.stream.peek() == T_ID
             && h_p->wire.stream.tok_is("mut"))
-            return diag::ct_sem_error(source::ct_PosNs::new(mline, h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                 "receiver mutability is written after the parameter list: 'int f() mut;'",
                 ct_PsUtilNs::path());
         /* D-034 D2 / D7: `index` is the postfix marker, never a prefix.
@@ -1898,7 +1898,7 @@ impl ParseTraitOps for ct_ParseTrait {
            `.m.ct` static trait does not recognise the marker. */
         if (!h_p->scratch.unit_is_map && h_p->wire.stream.peek() == T_ID
             && h_p->wire.stream.tok_is("index"))
-            return diag::ct_sem_error(source::ct_PosNs::new(mline, h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                 "the 'index' marker goes after the parameter list and before ';'",
                 ct_PsUtilNs::path());
         /* SH-60 / D-60-2: a `.m.ct` signature is the one place where an
@@ -1957,7 +1957,7 @@ impl ParseTraitOps for ct_ParseTrait {
                 /* D-60-1: the postfix `mut` sits between `)` and `;`. */
                 if (h_p->wire.stream.peek() == T_ID && h_p->wire.stream.tok_is("mut")) {
                     if (!h_p->scratch.unit_is_map)
-                        return diag::ct_sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
+                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                             "receiver mutability is only valid on a .m.ct trait method",
                             ct_PsUtilNs::path());
                     symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].is_mut = 1;
@@ -1970,10 +1970,10 @@ impl ParseTraitOps for ct_ParseTrait {
                     return -1;
                 if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("{")) {
                     if (h_p->scratch.unit_is_map)
-                        return diag::ct_sem_error(source::ct_PosNs::new(mline, 1),
+                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, 1),
                             "a .m.ct trait cannot carry a default body", ct_PsUtilNs::path());
                     if (ntp > 0)
-                        return diag::ct_sem_error(source::ct_PosNs::new(mline, 1),
+                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, 1),
                             "a generic trait cannot carry a default method body", ct_PsUtilNs::path());
                     if (self->parse_trait_body(ti, mi, ret) != 0) return -1;
                 } else if (h_p->wire.sup->ps_expect( ";") != 0) {
@@ -2088,7 +2088,7 @@ impl ParseTraitOps for ct_ParseTrait {
         /* D-60-1: the postfix `mut` sits between `)` and the body / `;`. */
         if (h_p->wire.stream.peek() == T_ID && h_p->wire.stream.tok_is("mut")) {
             if (!h_p->scratch.unit_is_map)
-                return diag::ct_sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                     "receiver mutability is only valid on a .m.ct trait method",
                     ct_PsUtilNs::path());
             symbols::sym_adt(h_p->wire.sym)->traits[ti].m[mi].is_mut = 1;
@@ -2102,13 +2102,13 @@ impl ParseTraitOps for ct_ParseTrait {
             return -1;
         if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("{")) {
             if (h_p->scratch.unit_is_map)
-                return diag::ct_sem_error(source::ct_PosNs::new(mline, 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, 1),
                     "a .m.ct trait cannot carry a default body", ct_PsUtilNs::path());
             /* L35-3: a default body is expanded once per adopting struct,
                so its `T` would need per-impl monomorphisation -- out of
                scope for a parameterised trait. */
             if (ntp > 0)
-                return diag::ct_sem_error(source::ct_PosNs::new(mline, 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, 1),
                     "a generic trait cannot carry a default method body", ct_PsUtilNs::path());
             if (self->parse_trait_body(ti, mi, ret) != 0) return -1;
         } else if (h_p->wire.sup->ps_expect( ";") != 0) {
@@ -2137,7 +2137,7 @@ impl ParseGenericOps for ct_ParseGeneric {
         int i, k, si, base;
         char msg[512];
 
-        base = diag::ct_diag_nsem();
+        base = diag::ct_DiagStats::nsem();
         for (i = 0; i < symbols::sym_fns(h_p->wire.sym)->nginsts; i++) {
             int f = symbols::sym_fns(h_p->wire.sym)->ginsts[i].func;
             const char *targ;
@@ -2163,7 +2163,7 @@ impl ParseGenericOps for ct_ParseGeneric {
                 snprintf(msg, sizeof msg,
                          "type argument '%s' cannot satisfy trait '%s' (not a struct)",
                          symbols::sym_fns(h_p->wire.sym)->ginsts[i].targ, w11_fns_91->fn_at(f)->bound);
-                diag::ct_sem_error(source::ct_PosNs::new(symbols::sym_fns(h_p->wire.sym)->ginsts[i].line, symbols::sym_fns(h_p->wire.sym)->ginsts[i].col),
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(symbols::sym_fns(h_p->wire.sym)->ginsts[i].line, symbols::sym_fns(h_p->wire.sym)->ginsts[i].col),
                                          msg, ct_PsUtilNs::path());
                 continue;
             }
@@ -2178,11 +2178,11 @@ impl ParseGenericOps for ct_ParseGeneric {
                 snprintf(msg, sizeof msg,
                          "type argument '%s' does not implement trait '%s'",
                          w11_adt_183->struct_at(si)->name, w11_fns_94->fn_at(f)->bound);
-                diag::ct_sem_error(source::ct_PosNs::new(symbols::sym_fns(h_p->wire.sym)->ginsts[i].line, symbols::sym_fns(h_p->wire.sym)->ginsts[i].col),
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(symbols::sym_fns(h_p->wire.sym)->ginsts[i].line, symbols::sym_fns(h_p->wire.sym)->ginsts[i].col),
                                          msg, ct_PsUtilNs::path());
             }
         }
-        return diag::ct_diag_nsem() > base ? -1 : 0;
+        return diag::ct_DiagStats::nsem() > base ? -1 : 0;
     }
     int check_struct_bounds()
     {
@@ -2192,7 +2192,7 @@ impl ParseGenericOps for ct_ParseGeneric {
         struct StructTmpl *tp = symbols::sym_adt(h_p->wire.sym)->regs->tmpl.ct_tmpls(&ntm);
         char msg[512];
 
-        base = diag::ct_diag_nsem();
+        base = diag::ct_DiagStats::nsem();
         (void)ntm;
         if (!ins || !tp) return 0;
         for (i = 0; i < n; i++) {
@@ -2210,7 +2210,7 @@ impl ParseGenericOps for ct_ParseGeneric {
                 if (w11_aliases_184->find_trait(tp[ti].bound[k]) < 0) {
                     snprintf(msg, sizeof msg, "unknown trait '%s' in a generic bound",
                              tp[ti].bound[k]);
-                    diag::ct_sem_error(source::ct_PosNs::new(ins[i].line, ins[i].col), msg, ct_PsUtilNs::path());
+                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(ins[i].line, ins[i].col), msg, ct_PsUtilNs::path());
                     continue;
                 }
                 tbase = struct_name_text(arg);
@@ -2239,11 +2239,11 @@ impl ParseGenericOps for ct_ParseGeneric {
                     snprintf(msg, sizeof msg,
                              "instance argument '%s' does not satisfy the bound '%s'",
                              arg, tp[ti].bound[k]);
-                    diag::ct_sem_error(source::ct_PosNs::new(ins[i].line, ins[i].col), msg, ct_PsUtilNs::path());
+                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(ins[i].line, ins[i].col), msg, ct_PsUtilNs::path());
                 }
             }
         }
-        return diag::ct_diag_nsem() > base ? -1 : 0;
+        return diag::ct_DiagStats::nsem() > base ? -1 : 0;
     }
     int check_trait_bounds()
     {
@@ -2252,7 +2252,7 @@ impl ParseGenericOps for ct_ParseGeneric {
         char msg[512];
         const char *tbase;
 
-        base = diag::ct_diag_nsem();
+        base = diag::ct_DiagStats::nsem();
         for (i = 0; i < symbols::sym_adt(h_p->wire.sym)->ntraits; i++) {
             if (symbols::sym_adt(h_p->wire.sym)->traits[i].tmpl < 0) continue;
             if (symbols::sym_adt(h_p->wire.sym)->traits[i].owner != h_p->scratch.cur_unit) continue;
@@ -2266,7 +2266,7 @@ impl ParseGenericOps for ct_ParseGeneric {
                 if (w11_aliases_188->find_trait(symbols::sym_adt(h_p->wire.sym)->traits[ti].bound[k]) < 0) {
                     snprintf(msg, sizeof msg, "unknown trait '%s' in a generic bound",
                              symbols::sym_adt(h_p->wire.sym)->traits[ti].bound[k]);
-                    diag::ct_sem_error(source::ct_PosNs::new(symbols::sym_adt(h_p->wire.sym)->traits[i].line, 1), msg, ct_PsUtilNs::path());
+                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(symbols::sym_adt(h_p->wire.sym)->traits[i].line, 1), msg, ct_PsUtilNs::path());
                     continue;
                 }
                 tbase = struct_name_text(arg);
@@ -2287,11 +2287,11 @@ impl ParseGenericOps for ct_ParseGeneric {
                              "'%s' does not satisfy the bound '%s' of '%s'",
                              tbase, symbols::sym_adt(h_p->wire.sym)->traits[ti].bound[k],
                              symbols::sym_adt(h_p->wire.sym)->traits[ti].name);
-                    diag::ct_sem_error(source::ct_PosNs::new(symbols::sym_adt(h_p->wire.sym)->traits[i].line, 1), msg, ct_PsUtilNs::path());
+                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(symbols::sym_adt(h_p->wire.sym)->traits[i].line, 1), msg, ct_PsUtilNs::path());
                 }
             }
         }
-        return diag::ct_diag_nsem() > base ? -1 : 0;
+        return diag::ct_DiagStats::nsem() > base ? -1 : 0;
     }
     int tmpl_raw_scan(int n)
     {
@@ -2375,7 +2375,7 @@ impl ParseGenericOps for ct_ParseGeneric {
                 }
                 if (raw[k] == '"') { k++; col++; }
                 if (tmpl_raw_receiver(raw, k)) {
-                    diag::ct_sem_error(source::ct_PosNs::new(qline, qcol),
+                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(qline, qcol),
                         "a template print is a statement and does not produce a value",
                         ct_PsUtilNs::path());
                     errs++;
@@ -2455,7 +2455,7 @@ impl ParseGenericOps for ct_ParseGeneric {
                     sp--;
                     ok = (!call && lit && sig == 1);
                     if (ok && tmpl_raw_receiver(raw, k)) {
-                        diag::ct_sem_error(source::ct_PosNs::new(ql, qc),
+                        diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(ql, qc),
                             "a template print is a statement and does not produce a value",
                             ct_PsUtilNs::path());
                         errs++;
@@ -2501,7 +2501,7 @@ impl ParseGenericOps for ct_ParseGeneric {
             if (k == N_BLOCK && (*h_p->wire.arena->node(i)).text4
                 && strcmp((*h_p->wire.arena->node(i)).text4, "_ct_template_print") == 0
                 && ((*h_p->wire.arena->node(i)).sflags & 16) == 0) {
-                diag::ct_sem_error(source::ct_PosNs::new((*h_p->wire.arena->node(i)).line, (int)(*h_p->wire.arena->node(i)).num),
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*h_p->wire.arena->node(i)).line, (int)(*h_p->wire.arena->node(i)).num),
                     "a template print is a statement and does not produce a value",
                     ct_PsUtilNs::path());
                 errs++;
@@ -2662,7 +2662,7 @@ impl ParseEnumOps for ct_ParseEnum {
                 || (tps_e[tbx_e].owner == h_p->scratch.cur_unit
                     && tbx_e >= symbols::sym_adt(h_p->wire.sym)->builtin_tmpl_hi)
                 || !shadowable_e))
-            return diag::ct_sem_error(source::ct_PosNs::new(ltline, ltcol),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(ltline, ltcol),
                 source::ct_scratch_fmt(
                     "generic ADT '%s' conflicts with an existing generic type of the same name",
                     name),
@@ -2721,7 +2721,7 @@ impl ParseEnumOps for ct_ParseEnum {
                 bi = w11_aliases_192->find_trait(raw);
                 if ((bi >= 0 && symbols::sym_adt(h_p->wire.sym)->traits[bi].is_static)
                     || strcmp(raw, "Drop") == 0 || strcmp(raw, "Handback") == 0)
-                    return diag::ct_sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                         source::ct_scratch_fmt(
                             "trait '%s' cannot bound a type parameter", raw),
                         ct_PsUtilNs::path());
@@ -2769,10 +2769,10 @@ impl ParseEnumOps for ct_ParseEnum {
             if (h_p->wire.sup->ps_decl_name_check( fname) != 0) return -1;
             h_p->wire.sup->ps_lex_next();
             if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("["))
-                return diag::ct_sem_error(source::ct_PosNs::new(fline, fcol),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(fline, fcol),
                     "an ADT payload field cannot be an array", ct_PsUtilNs::path());
             if (strcmp(ftype, "void") == 0)
-                return diag::ct_sem_error(source::ct_PosNs::new(fline, fcol),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(fline, fcol),
                     "an ADT payload field cannot have type 'void'", ct_PsUtilNs::path());
             fld = h_p->wire.sup->ps_new_node( N_ADTFIELD);
             if (fld < 0) return -1;
@@ -2789,7 +2789,7 @@ impl ParseEnumOps for ct_ParseEnum {
         /* D84-1: an ADT variant names its tag by position; an explicit value
            would be a C-enum form, so it is refused where written */
         if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("="))
-            return diag::ct_sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                 "an ADT variant cannot carry an explicit value", ct_PsUtilNs::path());
         return 0;
     }
@@ -2805,7 +2805,7 @@ impl ParseEnumOps for ct_ParseEnum {
             v = symbols::sym_adt(h_p->wire.sym)->regs->adt.ct_adt_add_variant(adt, (*h_p->wire.arena->node(tn)).text,
                     (*h_p->wire.arena->node(tn)).text, source::ct_PosNs::new((*h_p->wire.arena->node(tn)).line, (*h_p->wire.arena->node(tn)).num));
             if (v < 0)
-                return diag::ct_sem_error(source::ct_PosNs::new((*h_p->wire.arena->node(tn)).line, (*h_p->wire.arena->node(tn)).num),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*h_p->wire.arena->node(tn)).line, (*h_p->wire.arena->node(tn)).num),
                     source::ct_scratch_fmt(
                         "too many variants for ADT '%s' (limit 65536)", name),
                     ct_PsUtilNs::path());
@@ -2815,14 +2815,14 @@ impl ParseEnumOps for ct_ParseEnum {
                 for (seen = 0; seen < adts[adt].variants[v].nfields; seen++)
                     if (strcmp(adts[adt].variants[v].fields[seen].name,
                                (*h_p->wire.arena->node(fld)).text2) == 0)
-                        return diag::ct_sem_error(source::ct_PosNs::new((*h_p->wire.arena->node(fld)).line, (*h_p->wire.arena->node(fld)).num),
+                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*h_p->wire.arena->node(fld)).line, (*h_p->wire.arena->node(fld)).num),
                             source::ct_scratch_fmt(
                                 "duplicate payload field '%s'",
                                 (*h_p->wire.arena->node(fld)).text2),
                             ct_PsUtilNs::path());
                 if (symbols::sym_adt(h_p->wire.sym)->regs->adt.ct_adt_add_field(adt, v, (*h_p->wire.arena->node(fld)).text2,
                         (*h_p->wire.arena->node(fld)).text) < 0)
-                    return diag::ct_sem_error(source::ct_PosNs::new((*h_p->wire.arena->node(fld)).line, (*h_p->wire.arena->node(fld)).num),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*h_p->wire.arena->node(fld)).line, (*h_p->wire.arena->node(fld)).num),
                         source::ct_scratch_fmt(
                             "too many payload fields for '%s.%s' (limit 65536)",
                             name, (*h_p->wire.arena->node(tn)).text),
@@ -2838,7 +2838,7 @@ impl ParseEnumOps for ct_ParseEnum {
                              "an ADT payload cannot be a bare '%s' view; store a 'String' and take a view with as_str()",
                              h_p->wire.sup->ps_str_handle_kind( (*h_p->wire.arena->node(fld)).text) == 4
                                  ? "U16Str" : "Str");
-                    return diag::ct_sem_error(source::ct_PosNs::new((*h_p->wire.arena->node(fld)).line, (*h_p->wire.arena->node(fld)).num), msg, ct_PsUtilNs::path());
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*h_p->wire.arena->node(fld)).line, (*h_p->wire.arena->node(fld)).num), msg, ct_PsUtilNs::path());
                 }
             }
         }
@@ -2871,7 +2871,7 @@ impl ParseEnumOps for ct_ParseEnum {
                     || (tps_l[tbx_l].owner == h_p->scratch.cur_unit
                         && tbx_l >= symbols::sym_adt(h_p->wire.sym)->builtin_tmpl_hi)
                     || !shadowable_l))
-                return diag::ct_sem_error(source::ct_PosNs::new(tline, tcol),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(tline, tcol),
                     source::ct_scratch_fmt(
                         "generic ADT '%s' conflicts with an existing generic type of the same name",
                         name),
@@ -2965,7 +2965,7 @@ impl ParseImplOps for ct_ParseImpl {
            other shape. */
         if (ti >= 0 && tm_i < symbols::sym_adt(h_p->wire.sym)->traits[ti].nm
             && (meth_variadic ? 1 : 0) != symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].variadic) {
-            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, mcol),
                 source::ct_scratch_fmt(
                     "'%s' is variadic in the trait but not in the impl (or the reverse)",
                     mname),
@@ -2978,14 +2978,14 @@ impl ParseImplOps for ct_ParseImpl {
                          "return type '%s' does not match the trait's '%s'",
                          ret, symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].ret);
                 if (!wmsg) return h_p->wire.sup->ps_fail( "out of memory");
-                if (diag::ct_sig_warn(source::ct_PosNs::new(mline, mcol), mname, rtrait, rstruct, wmsg, ct_PsUtilNs::path()) != 0)
+                if (diag::ct_DiagBanner::sig_warn(source::ct_PosNs::new(mline, mcol), mname, rtrait, rstruct, wmsg, ct_PsUtilNs::path()) != 0)
                     return -1;
             } else if (nimpl != symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].nparams) {
                 wmsg = source::ct_internf(
                          "takes %d parameter(s), the trait declares %d",
                          nimpl, symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].nparams);
                 if (!wmsg) return h_p->wire.sup->ps_fail( "out of memory");
-                if (diag::ct_sig_warn(source::ct_PosNs::new(mline, mcol), mname, rtrait, rstruct, wmsg, ct_PsUtilNs::path()) != 0)
+                if (diag::ct_DiagBanner::sig_warn(source::ct_PosNs::new(mline, mcol), mname, rtrait, rstruct, wmsg, ct_PsUtilNs::path()) != 0)
                     return -1;
             } else {
                 /* 19.3: the parameter types, one position at a time, the
@@ -3003,7 +3003,7 @@ impl ParseImplOps for ct_ParseImpl {
                                  "parameter %d type '%s' does not match the trait's '%s'",
                                  pk + 1, (*h_p->wire.arena->node(k2)).text, ft);
                         if (!wmsg) return h_p->wire.sup->ps_fail( "out of memory");
-                        if (diag::ct_sig_warn(source::ct_PosNs::new(mline, mcol), mname, rtrait, rstruct,
+                        if (diag::ct_DiagBanner::sig_warn(source::ct_PosNs::new(mline, mcol), mname, rtrait, rstruct,
                                                     wmsg, ct_PsUtilNs::path()) != 0)
                             return -1;
                         break;
@@ -3029,7 +3029,7 @@ impl ParseImplOps for ct_ParseImpl {
                         snprintf(amsg, sizeof amsg,
                                  "parameter %d ref/out annotation does not match the trait's",
                                  pk2 + 1);
-                        return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol), amsg,
+                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, mcol), amsg,
                                                         ct_PsUtilNs::path());
                     }
                 }
@@ -3129,7 +3129,7 @@ impl ParseImplOps for ct_ParseImpl {
             if (!found) {
                 /* S1a-0 C2p: a run-scoped message, so a long struct or
                    method name is not cut at the old emsg[160]. */
-                diag::ct_sem_error(source::ct_PosNs::new(brace_line, brace_col),
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(brace_line, brace_col),
                     source::ct_scratch_fmt(
                         "trait method '%s' is not implemented for struct '%s'",
                         symbols::sym_adt(h_p->wire.sym)->traits[ti].m[tm_i].name, sname),
@@ -3197,7 +3197,7 @@ impl ParseImplOps for ct_ParseImpl {
                          "duplicate impl of trait '%s' for struct '%s' (first at %s:%d)",
                          tname, sname, (*h_p->wire.arena->node(dup_i)).text3, (*h_p->wire.arena->node(dup_i)).line);
                 if (!dmsg) return h_p->wire.sup->ps_fail( "out of memory");
-                if (diag::ct_sem_error(source::ct_PosNs::new(impl_line, 1), dmsg, ct_PsUtilNs::path()) != 0) return -1;
+                if (diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(impl_line, 1), dmsg, ct_PsUtilNs::path()) != 0) return -1;
                 if (h_p->wire.sup->ps_skip_body() != 0) return -1;
                 return 1;
             }
@@ -3218,7 +3218,7 @@ impl ParseImplOps for ct_ParseImpl {
                 return h_p->wire.sup->ps_fail( "expected a type parameter name");
             for (pi = 0; pi < *ntp; pi++) {
                 if (h_p->wire.stream.tok_is((*tparam)[pi]))
-                    return diag::ct_sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                         source::ct_scratch_fmt(
                             "duplicate type parameter '%.*s'",
                             h_p->wire.stream.text_len(), h_p->wire.stream.text_ptr()),
@@ -3237,7 +3237,7 @@ impl ParseImplOps for ct_ParseImpl {
                 h_p->wire.stream.tok_copy((*tbound)[*ntp], MAX_TEXT);
                 h_p->wire.sup->ps_lex_next();
                 if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("+"))
-                    return diag::ct_sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                         "a type parameter supports one trait bound", ct_PsUtilNs::path());
                 if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("<")) {
                     if (self->gen->parse_trait_inst_args((*tbound)[*ntp], MAX_TEXT) < 0)
@@ -3301,7 +3301,7 @@ impl ParseImplOps for ct_ParseImpl {
             
                 bi = w11_aliases_194->find_trait(bound);
                 if (bi < 0 && strcmp(bound, "Drop") != 0 && strcmp(bound, "Handback") != 0)
-                    return diag::ct_sem_error(source::ct_PosNs::new(bline, bcol),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(bline, bcol),
                         source::ct_scratch_fmt(
                             "unknown trait '%s' in a generic bound", raw),
                         ct_PsUtilNs::path());
@@ -3310,12 +3310,12 @@ impl ParseImplOps for ct_ParseImpl {
                    symbol nobody defines. */
                 if ((bi >= 0 && symbols::sym_adt(h_p->wire.sym)->traits[bi].is_static)
                     || strcmp(bound, "Drop") == 0 || strcmp(bound, "Handback") == 0)
-                    return diag::ct_sem_error(source::ct_PosNs::new(bline, bcol),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(bline, bcol),
                         source::ct_scratch_fmt(
                             "trait '%s' cannot bound a type parameter", raw),
                         ct_PsUtilNs::path());
                 if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("+"))
-                    return diag::ct_sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                         "only one trait bound is supported", ct_PsUtilNs::path());
                 /* Phase 35 S4 (D35-4): `T: Iter<int>` names an instance. The
                    bound is stored under its encoded name, so the dispatch in a
@@ -3398,7 +3398,7 @@ impl ParseFuncOps for ct_ParseImpl {
         /* P-7.2 (P-4.1): a file-scope variable would outlive the view it stores.
            A function return type is judged by the return lint. */
         if (ret_slice)
-            return diag::ct_sem_error(source::ct_PosNs::new(func_line, func_col),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(func_line, func_col),
                 "a slice 'T[]' cannot be a file-scope variable; keep it a local or a parameter",
                 ct_PsUtilNs::path());
         /* The name was checked once when it was read (SEC-22), before the
@@ -3471,7 +3471,7 @@ impl ParseFuncOps for ct_ParseImpl {
             }
             /* Phase 24 L24-10: same check as the block-scope declarator */
             if (strchr((*h_p->wire.arena->node(g)).text3, '$'))
-                return diag::ct_sem_error(source::ct_PosNs::new(dim_line, dim_col),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(dim_line, dim_col),
                                                 "'$' cannot be used in an array dimension",
                                                 ct_PsUtilNs::path());
         }
@@ -3504,7 +3504,7 @@ impl ParseFuncOps for ct_ParseImpl {
                     int bc = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
                     if (h_p->wire.sup->ps_init_raw( &raw) != 0) return -1;
                     if (h_p->wire.sup->ps_raw_method_call( raw))
-                        return diag::ct_sem_error(source::ct_PosNs::new(bl, bc),
+                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(bl, bc),
                             "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration",
                             ct_PsUtilNs::path());
                     if (grammar::chk_brace_init(ret, raw, source::ct_PosNs::new(bl, bc)) != 0)
@@ -3580,7 +3580,7 @@ impl ParseFuncOps for ct_ParseImpl {
                                                 &l4line, &l4col, &deep, &badp) != 0)
                             return -1;
                         if (deep)
-                            return diag::ct_sem_error(source::ct_PosNs::new(l4line, l4col),
+                            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(l4line, l4col),
                                 "impl pattern nesting exceeds 4 levels", ct_PsUtilNs::path());
                         if (!badp) {
                             /* L33-5: a pointer suffix on a type parameter (`T *`)
@@ -3612,7 +3612,7 @@ impl ParseFuncOps for ct_ParseImpl {
                             }
                         }
                         if (badp)
-                            return diag::ct_sem_error(source::ct_PosNs::new(aline, acol),
+                            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(aline, acol),
                                 source::ct_scratch_fmt("unsupported impl pattern '%s'",
                                                          (*pat)[*nargs]),
                                 ct_PsUtilNs::path());
@@ -3683,7 +3683,7 @@ impl ParseFuncOps for ct_ParseImpl {
                     if (h_p->wire.sup->ps_expect( ">") != 0) return -1;
                     if (na != nt) bad = 1;
                     if (bad)
-                        return diag::ct_sem_error(source::ct_PosNs::new(line, 1),
+                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, 1),
                             "unsupported generic trait implementation shape", ct_PsUtilNs::path());
                     if (source::ct_TextNs::init(&full, &fcap, 64) != 0)
                         return h_p->wire.sup->ps_fail( "out of memory");
@@ -3741,7 +3741,7 @@ impl ParseFuncOps for ct_ParseImpl {
                 braw = source::ct_InternNs::intern_len(h_p->wire.stream.text_ptr(),
                                                     h_p->wire.stream.text_len());
                 if (!braw) return h_p->wire.sup->ps_fail( "out of memory");
-                return diag::ct_sem_error(source::ct_PosNs::new(bl, bc), source::ct_scratch_fmt(
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(bl, bc), source::ct_scratch_fmt(
                     "impl type parameter '%s' cannot repeat the bound '%s'",
                     tn[nt - 1], braw), ct_PsUtilNs::path());
             }
@@ -3917,7 +3917,7 @@ impl ParseBodyOps for ct_ParseBody {
         si = self->borrow_struct_of((*h_p->wire.arena->node(pnode)).text,
                               (*h_p->wire.arena->node(pnode)).text3[0] != 0);
         if (si < 0)
-            return diag::ct_sem_error(srcpos,
+            return diag::ct_DiagBanner::sem_error(srcpos,
                                    "'borrow' requires a struct pointer parameter", ct_PsUtilNs::path());
                                    struct ParseCtx *w11_ctx_315 = symbols::sym_ctx(h_p->wire.sym);
         vi = w11_ctx_315->find_var((*h_p->wire.arena->node(pnode)).text2);
@@ -4001,7 +4001,7 @@ impl ParseBodyOps for ct_ParseBody {
                     struct AliasTable *w11_aliases_206 = symbols::sym_aliases(h_p->wire.sym)->table;
                     struct AdtTable *w11_adt_207 = symbols::sym_adt(h_p->wire.sym);
                         if (w11_aliases_206->find_trait(w11_adt_207->struct_at(si3)->use[ui3]) < 0)
-                            return diag::ct_sem_error(source::ct_PosNs::new(brace_line, brace_col),
+                            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(brace_line, brace_col),
                                 source::ct_scratch_fmt(
                                     "struct '%s' uses undefined trait '%s'",
                                     name, w11_adt_207->struct_at(si3)->use[ui3]),
@@ -4030,7 +4030,7 @@ impl ParseBodyOps for ct_ParseBody {
                 snprintf(msg, sizeof msg,
                          "out parameter '%s' is not assigned on every path",
                          h_p->state.out_names[i]);
-                return diag::ct_sem_error(source::ct_PosNs::new(line, 1), msg, ct_PsUtilNs::path());
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, 1), msg, ct_PsUtilNs::path());
             }
         return 0;
     }
@@ -4364,7 +4364,7 @@ impl ParseFieldOps for ct_ParseBody {
                 int sl, sc;
                 const char *fb = typebuf;
                 if (h_p->wire.sup->ps_slice_brackets_ahead( &sl, &sc))
-                    return diag::ct_sem_error(source::ct_PosNs::new(sl, sc),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(sl, sc),
                         "a slice 'T[]' cannot be a struct field; it is a non-owning view",
                         ct_PsUtilNs::path());
                 /* PH-81 S1a: a borrowed `Str` / `U16Str` is a view, so a field
@@ -4373,7 +4373,7 @@ impl ParseFieldOps for ct_ParseBody {
                 if (strncmp(fb, "struct ", 7) == 0) fb += 7;
                 while (*fb == ' ' || *fb == '\t') fb++;
                 if (strcmp(fb, "Str") == 0 || strcmp(fb, "U16Str") == 0)
-                    return diag::ct_sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                         "a borrowed 'Str' view cannot be a struct field; store an owning 'String' and call as_str() at the use site",
                         ct_PsUtilNs::path());
             }
@@ -4494,7 +4494,7 @@ impl ParseFieldOps for ct_ParseBody {
         
             uti = w11_aliases_285->find_trait(tname);
             if (uti >= 0 && symbols::sym_adt(h_p->wire.sym)->traits[uti].is_static)
-                return diag::ct_sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                     "a static trait cannot be adopted", ct_PsUtilNs::path());
             h_p->wire.sup->ps_lex_next();
             if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("<")) {
@@ -4648,7 +4648,7 @@ impl ParseOps for Parser {
 
         prog = self->wire.sup->ps_new_node( N_PROG);
         if (prog < 0) return -1;
-        base = diag::ct_diag_nsem();
+        base = diag::ct_DiagStats::nsem();
         self->state.seen_decl = 0;
         self->wire.ex->modes.cur_unit = self->scratch.cur_unit;
         self->wire.ex->modes.build_mode = self->state.build_mode;
@@ -4663,7 +4663,7 @@ impl ParseOps for Parser {
         while (self->wire.stream.peek() != T_EOF) {
             if (self->wire.stream.peek() == T_PP) {
                 if (self->wire.stream.trunc())
-                    return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
                         "preprocessor line exceeds 65536 bytes; split it or move it to a header",
                         ct_PsUtilNs::path());
                 /* SH-124: the include set is the evidence a cast can name a
@@ -4674,7 +4674,7 @@ impl ParseOps for Parser {
                     self->wire.sup->ps_map_include( self->wire.stream.tok_cstr());
                 if (self->state.c_strict && !self->scratch.unit_is_map
                     && pp_is(self->wire.stream.tok_cstr(), "#ct-raw"))
-                    return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
                         "a strict C boundary forbids #ct-raw", ct_PsUtilNs::path());
                 if (self->state.c_strict && !self->scratch.unit_is_map
                     && self->wire.stream.tok_prefix("#define")) {
@@ -4687,7 +4687,7 @@ impl ParseOps for Parser {
                     while (d < dend && ((*d >= 'a' && *d <= 'z') || (*d >= 'A' && *d <= 'Z')
                            || (*d >= '0' && *d <= '9') || *d == '_')) d++;
                     if (d < dend && *d == '(')
-                        return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
+                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
                             "a strict C boundary forbids function-like '#define';"
                             " use an object-like macro or <base>.shim.h",
                             ct_PsUtilNs::path());
@@ -4701,7 +4701,7 @@ impl ParseOps for Parser {
                     want = source::ct_internf("\"%s.shim.h\"", self->state.c_base);
                     if (!want) return self->wire.sup->ps_fail( "out of memory");
                     if (tlen != (int)strlen(want) || memcmp(t, want, (size_t)tlen) != 0)
-                        return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
+                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
                             "a strict C boundary forbids '#include';"
                             " use .m.ct or <base>.shim.h",
                             ct_PsUtilNs::path());
@@ -4717,14 +4717,14 @@ impl ParseOps for Parser {
                     while (d < dend && ((*d >= 'a' && *d <= 'z') || (*d >= 'A' && *d <= 'Z')
                            || (*d >= '0' && *d <= '9') || *d == '_')) d++;
                     if (d < dend && *d == '(')
-                        return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
+                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
                             "a strict .m.ct allows #include and object-like macros only",
                             ct_PsUtilNs::path());
                 }
                 if (self->scratch.unit_is_map
                     && !(self->wire.stream.tok_prefix("#include")
                          || self->wire.stream.tok_prefix("#define")))
-                    return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
                         "a .m.ct unit allows only #include and #define in its prologue;"
                         " put the C implementation in <base>.shim.h",
                         ct_PsUtilNs::path());
@@ -4775,7 +4775,7 @@ impl ParseOps for Parser {
                 const char *p = self->wire.stream.src() + self->wire.stream.tokstart() + 5;
                 while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
                 if (*p == '{')
-                    return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                         "defer is only allowed inside a function", ct_PsUtilNs::path());
             }
             n = self->decl->top_decl(0);
@@ -4784,7 +4784,7 @@ impl ParseOps for Parser {
                 /* A reported error is recoverable: resynchronise and keep going
                    so one bad construct does not hide the rest of the file. A
                    parse failure without a diagnostic is still fatal. */
-                if (diag::ct_diag_nsem() == base) return -1;
+                if (diag::ct_DiagStats::nsem() == base) return -1;
                 if (self->wire.sup->ps_skip_after_error() != 0) return -1;
                 continue;
             }
@@ -4796,7 +4796,7 @@ impl ParseOps for Parser {
         if (self->slices.gen->check_struct_bounds() != 0) return -1;
         if (self->slices.gen->check_trait_bounds() != 0) return -1;
         if (self->slices.gen->check_tmpl_value_positions() != 0) return -1;
-        if (diag::ct_diag_nsem() > base) return -1;
+        if (diag::ct_DiagStats::nsem() > base) return -1;
         return prog;
     }
 
@@ -4818,7 +4818,7 @@ impl ParseOps for Parser {
         self->scratch.pending_attr = 0;
         if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("errdefer")
             && self->wire.st->slices.defer->errdefer_ahead())
-            return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
                 "errdefer is not allowed here", ct_PsUtilNs::path());
         func_line = self->wire.stream.line();
         func_col = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
@@ -4862,14 +4862,14 @@ impl ParseOps for Parser {
                                    is_pub, func_line, func_col, lead);
         }
         if (expr_type_spelling(self->wire.ex->slices.type_parse)->saw_atomic)
-            return diag::ct_sem_error(source::ct_PosNs::new(func_line, func_col),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(func_line, func_col),
                 "an atomic value cannot be a return type", ct_PsUtilNs::path());
         /* D-029: the functor sugar is a function-pointer type, and a C
            function cannot return one. The spelling `(A,B) => R ret` used as a
            return type would otherwise emit `R (*)(A, B) f(...)`, which is not
            C. A file-scope function-pointer *variable* took the branch above. */
         if (strstr(ret, "(*)"))
-            return diag::ct_sem_error(source::ct_PosNs::new(func_line, func_col),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(func_line, func_col),
                 "a function cannot return a function pointer; use a struct field or an 'out' parameter",
                 ct_PsUtilNs::path());
         if (self->wire.sup->ps_push_scope() != 0) return -1;
@@ -5375,7 +5375,7 @@ impl ParseRecordDeclOps for Parser {
                 char msg[MAX_TEXT * 2];
                 snprintf(msg, sizeof msg,
                          "'%s' is a built-in type and cannot be redeclared", name);
-                return diag::ct_sem_error(source::ct_PosNs::new(struct_line, 1), msg, ct_PsUtilNs::path());
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(struct_line, 1), msg, ct_PsUtilNs::path());
             }
             if (self->wire.sup->ps_add_type( qname, is_union ? 6 : 1) != 0) return -1;
             if (self->wire.sup->ps_add_struct( qname) < 0) return -1;
@@ -5420,12 +5420,12 @@ impl ParseRecordDeclOps for Parser {
                     bi = w11_aliases_200->find_trait(raw);
                     if ((bi >= 0 && symbols::sym_adt(self->wire.sym)->traits[bi].is_static)
                         || strcmp(raw, "Drop") == 0 || strcmp(raw, "Handback") == 0)
-                        return diag::ct_sem_error(source::ct_PosNs::new(bline, bcol),
+                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(bline, bcol),
                             source::ct_scratch_fmt(
                                 "trait '%s' cannot bound a type parameter", raw),
                             ct_PsUtilNs::path());
                     if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("+"))
-                        return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                             "a struct type parameter cannot carry more than one bound",
                             ct_PsUtilNs::path());
                     snprintf(bound[nt - 1], MAX_TEXT, "%s", raw);
@@ -5454,7 +5454,7 @@ impl ParseRecordDeclOps for Parser {
         struct AdtTable *w11_adt_201 = symbols::sym_adt(self->wire.sym);
             int ex = w11_adt_201->find_struct(qname);
             if (ex >= 0 && w11_adt_201->struct_at(ex)->defined)
-                return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     source::ct_scratch_fmt("duplicate %s '%s'",
                                              is_union ? "union" : "struct", name),
                     ct_PsUtilNs::path());
@@ -5615,11 +5615,11 @@ impl ParseRecordDeclOps for Parser {
             struct TypeTable *w11_types_42 = symbols::sym_types(self->wire.sym);
             ti = w11_types_42->find_type(qname);
             if (ti >= 0 && symbols::sym_types(self->wire.sym)->types[ti].kind == 5)
-                return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     source::ct_scratch_fmt("duplicate enum '%s'", name),
                     ct_PsUtilNs::path());
             if (ti >= 0 && symbols::sym_types(self->wire.sym)->types[ti].kind == 7)
-                return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     source::ct_scratch_fmt("duplicate ADT '%s'", name),
                     ct_PsUtilNs::path());
             self->wire.sup->ps_lex_next();
@@ -5677,7 +5677,7 @@ impl ParseRecordDeclOps for Parser {
                 e = self->wire.ex->parse_expr();
                 if (e < 0) return -1;
                 if (!self->wire.ex->slices.static_type->const_ok(e))
-                    return diag::ct_sem_error(source::ct_PosNs::new(vline, vcol),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(vline, vcol),
                         "an enum value must be an integer constant", ct_PsUtilNs::path());
                 (*self->wire.arena->node(tn)).a = e;
                 (*self->wire.arena->node(tn)).d = vline;
@@ -5708,12 +5708,12 @@ impl ParseRecordDeclOps for Parser {
         }
         is_adt = has_payload;
         if (is_adt && !name[0])
-            return diag::ct_sem_error(source::ct_PosNs::new(tline, tcol),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(tline, tcol),
                 "an ADT needs a tag name (write `enum Shape { ... }`)", ct_PsUtilNs::path());
         /* Phase 34 (L34-3): a generic C enum still has no monomorphisation
            axis; only a payload-bearing declaration is an ADT template. */
         if (templ && !is_adt)
-            return diag::ct_sem_error(source::ct_PosNs::new(ltline, ltcol),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(ltline, ltcol),
                 "generic enums are not supported", ct_PsUtilNs::path());
         s = self->wire.sup->ps_new_node( N_ENUM);
         if (s < 0) return -1;
@@ -5734,19 +5734,19 @@ impl ParseRecordDeclOps for Parser {
         }
         if (is_adt) {
             if (has_value)
-                return diag::ct_sem_error(source::ct_PosNs::new(first_val_line, first_val_col),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(first_val_line, first_val_col),
                     "an ADT variant cannot carry an explicit value", ct_PsUtilNs::path());
             if (!all_payload)
-                return diag::ct_sem_error(source::ct_PosNs::new(first_nopay_line, first_nopay_col),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(first_nopay_line, first_nopay_col),
                     "every variant of an ADT must carry a payload list", ct_PsUtilNs::path());
             adt = symbols::sym_adt(self->wire.sym)->regs->adt.ct_adt_add(name, qname, is_pub, self->scratch.cur_unit,
                                             ct_PsUtilNs::path(), tline);
             if (adt == -2)
-                return diag::ct_sem_error(source::ct_PosNs::new(tline, tcol),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(tline, tcol),
                     source::ct_scratch_fmt("duplicate ADT '%s'", name),
                     ct_PsUtilNs::path());
             if (adt < 0)
-                return diag::ct_sem_error(source::ct_PosNs::new(tline, tcol),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(tline, tcol),
                     "too many ADT types in this build (limit 65536)", ct_PsUtilNs::path());
             (*self->wire.arena->node(s)).aux = 2;          /* ADT */
             (*self->wire.arena->node(s)).num = adt + 1;    /* registry row + 1 */
@@ -5952,7 +5952,7 @@ impl ParseTypedefOps for Parser {
         expr_type_spelling(self->wire.ex->slices.type_parse)->saw_atomic = 0;
         if (self->wire.ex->slices.type_parse->parse_type_text(&typebuf) != 0) return -1;
         if (expr_type_spelling(self->wire.ex->slices.type_parse)->saw_atomic)
-            return diag::ct_sem_error(source::ct_PosNs::new(td_line, 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(td_line, 1),
                 "an atomic value cannot be a typedef target", ct_PsUtilNs::path());
         if (expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_state) {
             /* `typedef int (*BinOp)(int, int);`: the alias came with the type */
@@ -6013,7 +6013,7 @@ impl ParseTypedefOps for Parser {
 
         trait_line = self->wire.stream.line();
         if (self->scratch.unit_is_map && !is_pub)
-            return diag::ct_sem_error(source::ct_PosNs::new(trait_line, 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(trait_line, 1),
                 "a trait in a .m.ct unit must be 'pub'", ct_PsUtilNs::path());
         self->wire.sup->ps_lex_next();
         if (self->wire.stream.peek() != T_ID) return self->wire.sup->ps_fail( "expected a trait name");
@@ -6033,7 +6033,7 @@ impl ParseTypedefOps for Parser {
             if (ct_PsProbeNs::in_layer_file("Vec.h.ct")) {
                 discard = 1;
             } else {
-                return diag::ct_sem_error(source::ct_PosNs::new(trait_line, 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(trait_line, 1),
                     source::ct_scratch_fmt(
                         "'%s' is a reserved built-in trait and cannot be defined", name),
                     ct_PsUtilNs::path());
@@ -6062,7 +6062,7 @@ impl ParseTypedefOps for Parser {
         /* A second body for the same trait is a hard error. L2 reports it at the
            opening '{', which is where the cursor sits now. */
         if (w11_aliases_258->find_trait(qname) >= 0)
-            return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                 source::ct_scratch_fmt("duplicate trait '%s'", name),
                 ct_PsUtilNs::path());
         ti = self->wire.sup->ps_add_trait( qname);
@@ -6137,7 +6137,7 @@ impl ParseTypedefOps for Parser {
             free(edge);
         }
         if (dcycle)
-            return diag::ct_sem_error(source::ct_PosNs::new(trait_line, 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(trait_line, 1),
                 source::ct_scratch_fmt(
                     "trait '%s' has no non-default method to break the cycle", name),
                 ct_PsUtilNs::path());
@@ -6200,7 +6200,7 @@ impl ParseImplDeclOps for Parser {
 
         impl_line = self->wire.stream.line();
         if (is_pub)
-            return diag::ct_sem_error(source::ct_PosNs::new(impl_line, 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(impl_line, 1),
                 "a pub impl block is not supported; mark methods",
                 ct_PsUtilNs::path());
         self->wire.sup->ps_lex_next();
@@ -6251,7 +6251,7 @@ impl ParseImplDeclOps for Parser {
         /* A static trait has no iface and no vtable: it is bound by a `map`,
            never implemented. */
         if (ti >= 0 && symbols::sym_adt(self->wire.sym)->traits[ti].is_static) {
-            if (diag::ct_sem_error(source::ct_PosNs::new(impl_line, 1),
+            if (diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(impl_line, 1),
                     "a static trait cannot be implemented", ct_PsUtilNs::path()) != 0) return -1;
             if (self->wire.sup->ps_skip_body() != 0) return -1;
             return NO_NODE;
@@ -6280,7 +6280,7 @@ impl ParseImplDeclOps for Parser {
             const char *msg = source::ct_internf(
                 "impl for undefined struct '%s'", sname);
             if (!msg) return self->wire.sup->ps_fail( "out of memory");
-            if (diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1), msg, ct_PsUtilNs::path()) != 0)
+            if (diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1), msg, ct_PsUtilNs::path()) != 0)
                 return -1;
             if (self->wire.sup->ps_skip_body() != 0) return -1;
             return NO_NODE;
@@ -6330,10 +6330,10 @@ impl ParseImplDeclOps for Parser {
                 has_abi = 1;
                 self->wire.sup->ps_lex_next();
                 if (self->slices.imp->pim_abi_marker_ahead())
-                    return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                         "duplicate 'ABI' on one method", ct_PsUtilNs::path());
                 if (strcmp(rtrait, "Drop") == 0 || strcmp(rtrait, "Handback") == 0)
-                    return diag::ct_sem_error(source::ct_PosNs::new(mline, 1),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, 1),
                         "an ABI marker is not allowed on this method", ct_PsUtilNs::path());
             }
             /* V29-3: a vtable slot is a function pointer without a receiver, so
@@ -6341,17 +6341,17 @@ impl ParseImplDeclOps for Parser {
                to only warn about the signature and still ship the method in the
                vtable (docs/language-spec.md L29-3 promises a hard error). */
             if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("pub"))
-                return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     "a trait impl method cannot be pub", ct_PsUtilNs::path());
             if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("static"))
-                return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     "a static method cannot implement a trait", ct_PsUtilNs::path());
             /* D-034 D2 / D3: the `index` marker belongs to the trait
                declaration. An impl writes the same signature without it; both
                the prefix attempt and the postfix one are this one hard error,
                so the two declarations can never disagree. */
             if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("index"))
-                return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     "the 'index' marker belongs to the trait declaration, not the impl",
                     ct_PsUtilNs::path());
             if (self->wire.ex->slices.type_parse->parse_type_text(&ret) != 0) return -1;
@@ -6381,7 +6381,7 @@ impl ParseImplDeclOps for Parser {
             }
             if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("index")) {
                 self->wire.sup->ps_pop_scope();
-                return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     has_abi ? "an ABI marker is not allowed on this method"
                             : "the 'index' marker belongs to the trait declaration, not the impl",
                     ct_PsUtilNs::path());
@@ -6401,7 +6401,7 @@ impl ParseImplDeclOps for Parser {
                 && tm_i < symbols::sym_adt(self->wire.sym)->traits[ti].nm
                 && symbols::sym_adt(self->wire.sym)->traits[ti].m[tm_i].is_index) {
                 self->wire.sup->ps_pop_scope();
-                return diag::ct_sem_error(source::ct_PosNs::new(mline, 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, 1),
                     "an ABI marker is not allowed on this method", ct_PsUtilNs::path());
             }
             symbols::sym_ctx(self->wire.sym)->ret_type = ret;
@@ -6522,10 +6522,10 @@ impl ParseImplDeclOps for Parser {
                 has_abi = 1;
                 self->wire.sup->ps_lex_next();
                 if (self->slices.imp->pim_abi_marker_ahead())
-                    return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                         "duplicate 'ABI' on one method", ct_PsUtilNs::path());
                 if (adt >= 0)
-                    return diag::ct_sem_error(source::ct_PosNs::new(mline, 1),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, 1),
                         source::ct_internf("ABI receiver '%s' must be a non-generic struct",
                                            adt_tag), ct_PsUtilNs::path());
             }
@@ -6555,7 +6555,7 @@ impl ParseImplDeclOps for Parser {
                non-header unit keep the old requirement. */
             if (is_pub && (!self->state.unit_is_hdr
                            || (!type_is_pub && adt >= 0)))
-                return diag::ct_sem_error(source::ct_PosNs::new(mline, 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, 1),
                     adt >= 0
                         ? "a pub method needs a pub ADT in a .h.ct unit"
                         : "a pub method needs a pub struct in a .h.ct unit",
@@ -6598,7 +6598,7 @@ impl ParseImplDeclOps for Parser {
                     pv = private_type_by_value((*self->wire.arena->node(pcur)).text, stype);
                 if (pv) {
                     self->wire.sup->ps_pop_scope();
-                    return diag::ct_sem_error(source::ct_PosNs::new(mline, 1),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, 1),
                         source::ct_scratch_fmt(
                             "a pub method on a non-pub struct may only use a pointer ('%s *')",
                             stype), ct_PsUtilNs::path());
@@ -6736,7 +6736,7 @@ impl ParseImplInstOps for Parser {
             ret = "";
             /* v1-PH-4 S2 / D-055 D8: a generic impl never enters the C ABI. */
             if (self->slices.imp->pim_abi_marker_ahead())
-                return diag::ct_sem_error(source::ct_PosNs::new(mline, 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, 1),
                     "an ABI marker cannot belong to a generic impl", ct_PsUtilNs::path());
             /* P29-2: `static Vec<T> from(T *items, int n)` -- an inherent
                method with no receiver. It is emitted as `<Inst>_<method>` with
@@ -6750,7 +6750,7 @@ impl ParseImplInstOps for Parser {
                 is_pub = 1;
                 self->wire.sup->ps_lex_next();
                 if (use[0])
-                    return diag::ct_sem_error(source::ct_PosNs::new(mline, 1),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, 1),
                         "a trait impl method cannot be pub", ct_PsUtilNs::path());
             }
             if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("static")) {
@@ -6770,7 +6770,7 @@ impl ParseImplInstOps for Parser {
                impl (including a template one) writing it is the same hard
                error as the non-generic impl path. */
             if (use[0] && self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("index"))
-                return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     "the 'index' marker belongs to the trait declaration, not the impl",
                     ct_PsUtilNs::path());
             if (is_pub) {
@@ -6798,7 +6798,7 @@ impl ParseImplInstOps for Parser {
                     }
                 }
                 if (!self->state.unit_is_hdr || !tpub)
-                    return diag::ct_sem_error(source::ct_PosNs::new(mline, 1),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, 1),
                         is_adt_t
                             ? "a pub method needs a pub ADT in a .h.ct unit"
                             : "a pub method needs a pub struct in a .h.ct unit",
@@ -6830,7 +6830,7 @@ impl ParseImplInstOps for Parser {
             }
             if (use[0] && self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("index")) {
                 self->wire.sup->ps_pop_scope();
-                return diag::ct_sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                     "the 'index' marker belongs to the trait declaration, not the impl",
                     ct_PsUtilNs::path());
             }

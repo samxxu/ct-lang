@@ -275,7 +275,7 @@ impl StmtUninit for ct_StmtUninit {
             for (j = 0; j < self->e->slices.uninit->nx; j++)
                 if (strcmp(self->e->slices.uninit->u_addr[j], self->e->slices.uninit->u_decl[i]) == 0) { defd = 1; break; }
             if (defd) continue;
-            return diag::ct_sem_error(source::ct_PosNs::new(line, 0),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, 0),
                 "read of uninitialized variable", ct_PsUtilNs::path());
         }
         return 0;

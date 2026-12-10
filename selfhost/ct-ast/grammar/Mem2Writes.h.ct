@@ -365,10 +365,10 @@ pub int mem2_finish_unit(struct Arena *ar, struct Symbols *sym,
                      "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'",
                      w11_fns_36->fn_at(callee)->name, pname ? pname : "?", wline);
             if (check_mode) {
-                diag::ct_sem_error(source::ct_PosNs::new(mem2_calls[c].line, 1), msg, path);
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mem2_calls[c].line, 1), msg, path);
                 errors++;
             } else if (types_level > 0) {
-                if (diag::ct_type_fail(source::ct_PosNs::new(mem2_calls[c].line, 1), msg, path) != 0)
+                if (diag::ct_DiagBanner::type_fail(source::ct_PosNs::new(mem2_calls[c].line, 1), msg, path) != 0)
                     errors++;
             }
         }

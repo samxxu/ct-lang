@@ -112,6 +112,10 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct diag_ct_DiagStats;
+struct diag_ct_DiagBanner;
+struct diag_ct_DiagWarn;
+struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
 struct grammar_ct_PsMemProbe;
@@ -996,7 +1000,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
         if (strcmp((*_self->maps)[k].bind_dst, dst) != 0)         {
             continue;
         }
-        return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("duplicate map binding for '%s' -> '%s' (first at %s:%d)", src, dst, (*_self->maps)[k].path, (*_self->maps)[k].line), ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_ct_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("duplicate map binding for '%s' -> '%s' (first at %s:%d)", src, dst, (*_self->maps)[k].path, (*_self->maps)[k].line), ct_grammar_ct_PsUtilNs_path());
     }
     (*_self->nmaps)++;
     return NO_NODE;
@@ -1104,7 +1108,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
     }
     for (k2 = 0; ((!is_static) && (k2 < (*_self->nmaps))); k2++)     {
         if (strcmp((*_self->maps)[k2].prefix, prefix) == 0)         {
-            ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, col), ct_source_ct_scratch_fmt("duplicate map of trait '%s' for instance '%s' (first at %s:%d)", tname, inst, (*_self->maps)[k2].path, (*_self->maps)[k2].line), ct_grammar_ct_PsUtilNs_path());
+            ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, col), ct_source_ct_scratch_fmt("duplicate map of trait '%s' for instance '%s' (first at %s:%d)", tname, inst, (*_self->maps)[k2].path, (*_self->maps)[k2].line), ct_grammar_ct_PsUtilNs_path());
             if (ct_grammar_ParseSupport_ps_skip_body(_self->sup) != 0)             {
                 return (-1);
             }
@@ -1793,7 +1797,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_host(void *self, int ti,
             inst = hostpath;
             icn = hostcn;
             if ((is_static && (strcmp(ct_symbols_sym_adt(_self->sym)->traits[ti].ns, icn) != 0)))             {
-                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, col), "a static trait for a namespace host must be declared in that namespace", ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, col), "a static trait for a namespace host must be declared in that namespace", ct_grammar_ct_PsUtilNs_path());
             }
         }
         else         {

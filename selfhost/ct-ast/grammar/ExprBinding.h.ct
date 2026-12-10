@@ -367,17 +367,17 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
         if (!rk) return expr;
         if (strcmp(rk, tk) == 0)
             return self->bind_conv_call( expr, st, "as", target, srcpos);
-        return diag::ct_sem_error(srcpos,
+        return diag::ct_DiagBanner::sem_error(srcpos,
             source::ct_scratch_fmt(
                  "no conversion from '%s' to '%s': inherent 'as' answers '%s'",
                  st, target, ret),
             ct_PsUtilNs::path());
     }
     if (mm == -2)
-        return diag::ct_sem_error(srcpos,
+        return diag::ct_DiagBanner::sem_error(srcpos,
             "method is private to its unit", ct_PsUtilNs::path());
     if (mm == -3)
-        return diag::ct_sem_error(srcpos,
+        return diag::ct_DiagBanner::sem_error(srcpos,
             "an 'as' conversion takes no arguments", ct_PsUtilNs::path());
     /* D-021 §4 lookup order: inherent `as`, then a `map binding`, then an
        imported `map trait`. The binding is keyed by the pair, so it is asked
@@ -404,7 +404,7 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
         || strstr(st, "Box_") != 0 || strstr(target, "Box_") != 0)
         return expr;
     if (self->bind_conv_struct_like( st) && self->bind_conv_struct_like( target)) {
-        return diag::ct_sem_error(srcpos,
+        return diag::ct_DiagBanner::sem_error(srcpos,
             source::ct_scratch_fmt(
                  "no conversion from '%s' to '%s'; add an inherent 'as' method on '%s', "
                  "import a mapping trait that declares 'as', or import a mapping unit "

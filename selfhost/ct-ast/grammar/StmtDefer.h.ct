@@ -169,7 +169,7 @@ impl StmtDeferOps for ct_StmtDefer {
                 int vi = w11_ctx_11->find_var((*self->e->wire.arena->node(n)).text2);
                 for (d = 0; vi >= 0 && d < ct_PsOwnNs::nowner(); d++)
                     if (ct_PsOwnNs::own_var(d) == vi)
-                        return diag::ct_sem_error(source::ct_PosNs::new((*self->e->wire.arena->node(n)).line, 1),
+                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*self->e->wire.arena->node(n)).line, 1),
                             "an own object cannot be rolled back by errdefer",
                             ct_PsUtilNs::path());
             }
@@ -194,13 +194,13 @@ impl StmtDeferOps for ct_StmtDefer {
             }
             if ((*self->e->wire.arena->node(n)).kind == N_DECL
                 && strcmp((*self->e->wire.arena->node(n)).text2, name) == 0)
-                return diag::ct_sem_error(source::ct_PosNs::new((*self->e->wire.arena->node(n)).line, 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*self->e->wire.arena->node(n)).line, 1),
                     "a trailing block cannot shadow the '$' name", ct_PsUtilNs::path());
             if ((*self->e->wire.arena->node(n)).kind == N_ASSIGN
                 && (*self->e->wire.arena->node(n)).a >= 0
                 && (*self->e->wire.arena->node((*self->e->wire.arena->node(n)).a)).kind == N_VAR
                 && strcmp((*self->e->wire.arena->node((*self->e->wire.arena->node(n)).a)).text2, "$") == 0)
-                return diag::ct_sem_error(source::ct_PosNs::new((*self->e->wire.arena->node(n)).line, 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*self->e->wire.arena->node(n)).line, 1),
                     "'$' is read-only and only valid in the trailing block",
                     ct_PsUtilNs::path());
             if (self->e->slices.defer->trailing_alias((*self->e->wire.arena->node(n)).a, name) != 0) return -1;
@@ -219,22 +219,22 @@ impl StmtDeferOps for ct_StmtDefer {
         is_err = self->e->slices.defer->errdefer_ahead();
         if (!is_err && !self->e->slices.defer->defer_ahead()) return 0;
         if (self->e->slices.defer->in_defer || self->e->slices.defer->in_errdefer)
-            return diag::ct_sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                 is_err ? "an errdefer block cannot transfer control"
                        : "a defer block cannot transfer control", ct_PsUtilNs::path());
         if (self->e->slices.switch_->switch_depth > 0)
-            return diag::ct_sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                 is_err ? "errdefer is not allowed here"
                        : "defer is not allowed inside a switch", ct_PsUtilNs::path());
         {
             size_t pl = strlen(ct_PsUtilNs::path());
             if (pl >= 5 && strcmp(ct_PsUtilNs::path() + pl - 5, ".h.ct") == 0)
-                return diag::ct_sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                     is_err ? "errdefer is not allowed here"
                            : "defer is not allowed in a .h.ct unit", ct_PsUtilNs::path());
         }
         if ((*self->e->wire.arena->node(decl)).kind == N_DECLS)
-            return diag::ct_sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                 "a trailing defer needs a single declaration", ct_PsUtilNs::path());
         d = self->e->wire.sup->ps_new_node( N_DEFER);
         if (d < 0) return -1;

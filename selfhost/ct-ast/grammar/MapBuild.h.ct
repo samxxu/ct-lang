@@ -514,7 +514,7 @@ impl MapBuildParseOps for MapBuild {
             if ((*self->maps)[k].unit != unit) continue;
             if (strcmp((*self->maps)[k].host_type, src) != 0) continue;
             if (strcmp((*self->maps)[k].bind_dst, dst) != 0) continue;
-            return diag::ct_sem_error(srcpos,
+            return diag::ct_DiagBanner::sem_error(srcpos,
                 source::ct_scratch_fmt(
                      "duplicate map binding for '%s' -> '%s' (first at %s:%d)",
                      src, dst, (*self->maps)[k].path, (*self->maps)[k].line),
@@ -604,7 +604,7 @@ impl MapBuildParseOps for MapBuild {
            type-host ambiguity check at the call site covers its duplicates.) */
         for (k2 = 0; !is_static && k2 < *self->nmaps; k2++)
             if (strcmp((*self->maps)[k2].prefix, prefix) == 0) {
-                diag::ct_sem_error(source::ct_PosNs::new(line, col),
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                     source::ct_scratch_fmt(
                          "duplicate map of trait '%s' for instance '%s' (first at %s:%d)",
                          tname, inst, (*self->maps)[k2].path, (*self->maps)[k2].line),
@@ -1120,7 +1120,7 @@ if (self->stream.peek() == T_ID && self->stream.tok_is("instance")) {
     inst = hostpath;
     icn = hostcn;
     if (is_static && strcmp(symbols::sym_adt(self->sym)->traits[ti].ns, icn) != 0)
-        return diag::ct_sem_error(source::ct_PosNs::new(line, col),
+        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
             "a static trait for a namespace host must be declared in that namespace",
             ct_PsUtilNs::path());
 } else if (self->stream.peek() == T_ID && self->stream.tok_is("type")) {

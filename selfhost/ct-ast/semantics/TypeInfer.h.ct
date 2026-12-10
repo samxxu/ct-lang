@@ -551,7 +551,7 @@ impl TypeInferRec for ct_TypeInfer {
                produced per carrier. */
             if (((*self->ty->arena->node(n)).sflags & 16) == 0) {
                 (*self->ty->arena->node(n)).sflags |= 16;
-                diag::ct_sem_error(source::ct_PosNs::new((*self->ty->arena->node(n)).line, (*self->ty->arena->node(n)).num),
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*self->ty->arena->node(n)).line, (*self->ty->arena->node(n)).num),
                                          "a template print is a statement and does not produce a value",
                                          symbols::sym_scope(self->ty->sym)->path);
             }

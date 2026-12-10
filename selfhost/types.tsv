@@ -461,6 +461,10 @@ diag	Diag	host
 diag	DiagCodeRow	row
 diag	DiagRegistry	row
 diag	ct_DiagCodeNs	host
+diag	ct_DiagBanner	host
+diag	ct_DiagWarn	host
+diag	ct_DiagCfg	host
+diag	ct_DiagStats	host
 diag	DiagWarnCodeRow	row
 diag	Warn	row
 pkg	DepList	row

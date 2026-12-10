@@ -114,6 +114,10 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct diag_ct_DiagStats;
+struct diag_ct_DiagBanner;
+struct diag_ct_DiagWarn;
+struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
 struct grammar_ct_PsMemProbe;
@@ -819,7 +823,7 @@ static int ct_cli_Driver_cli_DriverOps_run(void *self, int argc, char * * argv) 
     _self->m->opts.check_mode = 0;
     _self->p->state.types_mode = 0;
     _self->m->opts.types_level = 0;
-    ct_diag_ct_diag_set_types_class(0, 0);
+    ct_diag_ct_DiagCfg_types_class(0, 0);
     rc = _self->__cli_driverops_vptr->precheck(_self, argc, argv);
     if (rc != 0)     {
         return rc;
@@ -842,7 +846,7 @@ static int ct_cli_Driver_cli_DriverOps_run(void *self, int argc, char * * argv) 
         }
     }
     if (_self->m->opts.check_mode == 0)     {
-        ct_diag_ct_diag_set_types_class(7, 2);
+        ct_diag_ct_DiagCfg_types_class(7, 2);
     }
     _self->m->program.build_mode = 0;
     _self->m->opts.line_mode = 0;
@@ -1008,7 +1012,7 @@ static int ct_cli_Driver_cli_DriverOps_check(void *self, int argc, char * * argv
     }
     ai = 2;
     _self->m->opts.check_mode = 1;
-    ct_diag_ct_diag_set_strict(1);
+    ct_diag_ct_DiagCfg_strict(1);
     while (((ai < argc) && (argv[ai][0] == '-')))     {
         ai++;
     }
@@ -1038,7 +1042,7 @@ static int ct_cli_Driver_cli_DriverOps_check(void *self, int argc, char * * argv
         ct_emit_ct_EmitCfg_set_no_write(1);
         {
             int rc = _self->m->__build_moduleops_vptr->build_main(_self->m, bi, barg);
-            if (((rc == 0) && ((ct_diag_ct_diag_nsem() > 0) || (ct_diag_ct_diag_nwarn() > 0))))             {
+            if (((rc == 0) && ((ct_diag_ct_DiagStats_nsem() > 0) || (ct_diag_ct_DiagStats_nwarn() > 0))))             {
                 return 1;
             }
             return rc;
@@ -1213,7 +1217,7 @@ static int ct_cli_Driver_cli_DriverOps_parse_head(void *self, int argc, char * *
                     }
                 }
             }
-            ct_diag_ct_diag_set_types_class(7, lv);
+            ct_diag_ct_DiagCfg_types_class(7, lv);
             continue;
         }
         handled = 0;
@@ -1414,7 +1418,7 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
     in = cmd->in;
     _self->m->path = in;
     ct_grammar_ct_parse_set_json(_self->m->opts.diag_json, 0, _self->m->opts.diag_codes);
-    ct_diag_ct_diag_set_codes(_self->m->opts.diag_codes);
+    ct_diag_ct_DiagCfg_codes(_self->m->opts.diag_codes);
     ct_semantics_Memory_set_path(_self->mem, _self->m->path);
     ct_grammar_ct_parse_set_path(_self->m->path);
     ct_symbols_sym_scope(_self->sym)->path = ct_semantics_Memory_path(_self->mem);
@@ -1425,8 +1429,8 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
     ct_lex_TokenStream_set_tokline(&_self->stream, 1);
     ct_lex_TokenStream_set_lstart(&_self->stream, 0);
     ct_lex_TokenStream_set_tokstart(&_self->stream, 0);
-    ct_diag_ct_diag_reset();
-    ct_diag_ct_diag_set_leaks_error(_self->m->__build_moduleops_vptr->leaks_for(_self->m, in));
+    ct_diag_ct_DiagCfg_reset_all();
+    ct_diag_ct_DiagCfg_leaks_error(_self->m->__build_moduleops_vptr->leaks_for(_self->m, in));
     ct_ast_Arena_truncate(_self->arena, 0);
     ct_ast_calltemps_reset();
     struct symbols_CNameTable * w11_cnames_420 = ct_symbols_sym_cnames(_self->sym);
@@ -1477,7 +1481,7 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
         FILE * vs = fopen("vendor/std", "r");
         if (vs)         {
             fclose(vs);
-            if (ct_diag_ct_std_shadow_warn(ct_source_ct_PosNs_new(1, 1), "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)", "vendor/std") != 0)             {
+            if (ct_diag_ct_DiagWarn_std_shadow_warn(ct_source_ct_PosNs_new(1, 1), "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)", "vendor/std") != 0)             {
                 return _self->__cli_driverops_vptr->fail(_self, "too many warnings");
             }
         }
@@ -1555,8 +1559,8 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
         }
     }
     if (prog < 0)     {
-        if (ct_diag_ct_diag_nsem())         {
-            fprintf(stderr, "ctc: %d error(s) generated\n", ct_diag_ct_diag_nsem());
+        if (ct_diag_ct_DiagStats_nsem())         {
+            fprintf(stderr, "ctc: %d error(s) generated\n", ct_diag_ct_DiagStats_nsem());
             return 1;
         }
         return ct_grammar_ct_parse_report();
@@ -1578,14 +1582,14 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
     if (_self->m->__build_moduleops_vptr->cycle_check(_self->m) != 0)     {
         return ct_grammar_ct_parse_report();
     }
-    if (((!_self->m->opts.check_mode) && ct_diag_ct_diag_leaks_failed()))     {
-        ct_diag_ct_diag_emit(_self->m->opts.diag_json, 0);
+    if (((!_self->m->opts.check_mode) && ct_diag_ct_DiagCfg_leaks_failed()))     {
+        ct_diag_ct_DiagCfg_emit_all(_self->m->opts.diag_json, 0);
         return 1;
     }
     {
         if (ct_grammar_mem2_finish_unit(_self->arena, _self->sym, fn_start, ct_symbols_sym_fns(_self->sym)->nfunc, 1, _self->m->opts.types_level, in) != 0)         {
-            if (ct_diag_ct_diag_nsem())             {
-                fprintf(stderr, "ctc: %d error(s) generated\n", ct_diag_ct_diag_nsem());
+            if (ct_diag_ct_DiagStats_nsem())             {
+                fprintf(stderr, "ctc: %d error(s) generated\n", ct_diag_ct_DiagStats_nsem());
             }
             else             {
                 ct_grammar_ct_parse_report();
@@ -1594,10 +1598,10 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
         }
     }
     if (_self->m->opts.check_mode)     {
-        if (ct_diag_ct_diag_emit(_self->m->opts.diag_json, 0) != 0)         {
+        if (ct_diag_ct_DiagCfg_emit_all(_self->m->opts.diag_json, 0) != 0)         {
             return 1;
         }
-        if (ct_diag_ct_diag_nwarn() > 0)         {
+        if (ct_diag_ct_DiagStats_nwarn() > 0)         {
             return 1;
         }
         return 2;
@@ -1703,7 +1707,7 @@ static int ct_cli_Driver_cli_DriverOps_emit(void *self, struct cli_Command * cmd
     if ((_self->m->program.have_model && (_self->m->__build_moduleops_vptr->write_model(_self->m, _self->m->program.model_path, prog) != 0)))     {
         return ct_grammar_ct_parse_report();
     }
-    if (ct_diag_ct_diag_emit(_self->m->opts.diag_json, 0) != 0)     {
+    if (ct_diag_ct_DiagCfg_emit_all(_self->m->opts.diag_json, 0) != 0)     {
         return 1;
     }
     return 0;

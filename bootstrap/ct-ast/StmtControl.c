@@ -180,6 +180,10 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct diag_ct_DiagStats;
+struct diag_ct_DiagBanner;
+struct diag_ct_DiagWarn;
+struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
 struct grammar_ct_PsMemProbe;
@@ -638,7 +642,7 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_missing_return_check(vo
     if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, body))     {
         return 0;
     }
-    return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, 0), "non-void function may not return a value", ct_grammar_ct_PsUtilNs_path());
+    return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 0), "non-void function may not return a value", ct_grammar_ct_PsUtilNs_path());
 }
 
 /* selfhost/ct-ast/grammar/StmtControl.h.ct:175 */

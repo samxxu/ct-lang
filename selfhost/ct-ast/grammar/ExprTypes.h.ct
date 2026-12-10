@@ -374,7 +374,7 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
        initializer class, so the compile default path reaches it through
        the class gate; `check --types` / `build` keep the whole-B switch. */
     if (!(self->e->modes.types_mode && *self->e->modes.types_mode)
-        && !diag::ct_type_class_assign()) return 0;
+        && !diag::ct_DiagCfg::class_assign()) return 0;
     if (!type || !raw) return 0;
     bt = type;
     if (strncmp(bt, "struct ", 7) == 0) bt += 7;
@@ -411,7 +411,7 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
             }
         }
         if (!only_zero)
-            return diag::ct_sem_error(srcpos,
+            return diag::ct_DiagBanner::sem_error(srcpos,
                 "a handle cannot be initialized by a brace list; use its constructor or `{0}`",
                 ct_PsUtilNs::path());
     }
@@ -689,32 +689,32 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
 
             opty = self->e->slices.static_type->static_ctype_text((*self->e->wire.arena->node(n)).a, &ad, 0);
             if (!opty || ad != 0) {
-                diag::ct_sem_error(source::ct_PosNs::new(line, col), "'?' needs a Result operand",
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), "'?' needs a Result operand",
                                          ct_PsUtilNs::path());
                 return (const char *)0;
             }
             otag = self->e->slices.types->result_tag_text(opty);
             if (!otag) {
-                diag::ct_sem_error(source::ct_PosNs::new(line, col), "'?' needs a Result operand",
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), "'?' needs a Result operand",
                                          ct_PsUtilNs::path());
                 return (const char *)0;
             }
             oi = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(otag);
             oval = self->e->slices.types->result_cols_text(oi, &oerr);
             if (!oval) {
-                diag::ct_sem_error(source::ct_PosNs::new(line, col), "'?' needs a Result operand",
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), "'?' needs a Result operand",
                                          ct_PsUtilNs::path());
                 return (const char *)0;
             }
             if (!symbols::sym_ctx(self->e->wire.sym)->ret_type[0]) {
-                diag::ct_sem_error(source::ct_PosNs::new(line, col), "'?' is not allowed here",
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), "'?' is not allowed here",
                                          ct_PsUtilNs::path());
                 return (const char *)0;
             }
             if (strcmp(symbols::sym_ctx(self->e->wire.sym)->ret_type, "void") != 0) {
                 rtag = self->e->slices.types->result_tag_text(symbols::sym_ctx(self->e->wire.sym)->ret_type);
                 if (!rtag) {
-                    diag::ct_sem_error(source::ct_PosNs::new(line, col),
+                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                         "postfix '?' needs a function returning Result",
                         ct_PsUtilNs::path());
                     return (const char *)0;
@@ -722,13 +722,13 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
                 oi = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_inst_find(rtag);
                 rval = self->e->slices.types->result_cols_text(oi, &rerr);
                 if (!rval) {
-                    diag::ct_sem_error(source::ct_PosNs::new(line, col),
+                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                         "postfix '?' needs a function returning Result",
                         ct_PsUtilNs::path());
                     return (const char *)0;
                 }
                 if (strcmp(oerr, rerr) != 0) {
-                    diag::ct_sem_error(source::ct_PosNs::new(line, col), source::ct_scratch_fmt(
+                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), source::ct_scratch_fmt(
                         "'?': expected error type '%s', got '%s'", rerr, oerr),
                         ct_PsUtilNs::path());
                     return (const char *)0;
@@ -818,13 +818,13 @@ static int ck_assignable(struct ct_ExprTypes *self, const char *formal, const ch
     /* SH-115: a `$` target / hard-return mismatch is a C-invalid
        assignment, so it does not downgrade under `--check-level=warn`. */
     if (diag == 7 || diag == 8)
-        return diag::ct_sem_error(source::ct_PosNs::new(grammar::chk_pos_line(&self->e->slices.static_type->pos), grammar::chk_pos_col(&self->e->slices.static_type->pos)), msg,
+        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(grammar::chk_pos_line(&self->e->slices.static_type->pos), grammar::chk_pos_col(&self->e->slices.static_type->pos)), msg,
                                         ct_PsUtilNs::path());
     /* S7 REQ-TYPE-1: on the compile default path a §4.53 class finding is
        a hard error (level 2) or the explicit `warn` downgrade; with no
        class level it is the same `record_type_warn` call as before, so
        `ct build` and `ct check --types` are unchanged. */
-    return diag::ct_type_class_warn(source::ct_PosNs::new(grammar::chk_pos_line(&self->e->slices.static_type->pos), grammar::chk_pos_col(&self->e->slices.static_type->pos)), "", msg,
+    return diag::ct_DiagWarn::type_class_warn(source::ct_PosNs::new(grammar::chk_pos_line(&self->e->slices.static_type->pos), grammar::chk_pos_col(&self->e->slices.static_type->pos)), "", msg,
                                           ct_PsUtilNs::path());
 }
 
@@ -905,7 +905,7 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
                 continue;
             }
             if (!symbols::ct_is_container_type(ibase))
-                return diag::ct_sem_error(source::ct_PosNs::new(grammar::chk_pos_line(&self->e->slices.static_type->pos), grammar::chk_pos_col(&self->e->slices.static_type->pos)),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(grammar::chk_pos_line(&self->e->slices.static_type->pos), grammar::chk_pos_col(&self->e->slices.static_type->pos)),
                     "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
                     ct_PsUtilNs::path());
         }
@@ -1044,7 +1044,7 @@ impl ExprTypes for ct_ExprTypes {
                 msg = source::ct_scratch_fmt(
                     "cannot convert '%s' to '%s': use cstr() at the C boundary",
                     hb, type);
-                return diag::ct_sem_error(source::ct_PosNs::new((*self->e->wire.arena->node(e)).line, (*self->e->wire.arena->node(e)).num), msg,
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*self->e->wire.arena->node(e)).line, (*self->e->wire.arena->node(e)).num), msg,
                                                 ct_PsUtilNs::path());
             }
         }
@@ -1068,7 +1068,7 @@ impl ExprTypes for ct_ExprTypes {
             return 0;
         }
         if (strcmp(base, "U16String") == 0 || strcmp(base, "U16Str") == 0) {
-            diag::ct_sem_error(source::ct_PosNs::new((*self->e->wire.arena->node(e)).line, 1),
+            diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*self->e->wire.arena->node(e)).line, 1),
                 "a UTF-16 string literal is not implicit; use U16String.from_utf8()",
                 ct_PsUtilNs::path());
             return -1;

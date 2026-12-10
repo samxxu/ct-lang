@@ -103,6 +103,10 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct diag_ct_DiagStats;
+struct diag_ct_DiagBanner;
+struct diag_ct_DiagWarn;
+struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
 struct grammar_ct_PsMemProbe;
@@ -898,7 +902,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_warn_leak(void *self, int vi,
     else     {
         tname = "";
     }
-    if (ct_diag_ct_leak_warn(kind, w11_scope_402->__symbols_scopecoreops_vptr->var_at(w11_scope_402, vi)->own_line, path_line, _self->path, w11_scope_402->__symbols_scopecoreops_vptr->var_at(w11_scope_402, vi)->name, tname) != 0)     {
+    if (ct_diag_ct_DiagWarn_leak_warn(kind, w11_scope_402->__symbols_scopecoreops_vptr->var_at(w11_scope_402, vi)->own_line, path_line, _self->path, w11_scope_402->__symbols_scopecoreops_vptr->var_at(w11_scope_402, vi)->name, tname) != 0)     {
         return _self->__semantics_memoryops_vptr->fail(_self, "too many warnings");
     }
     return 0;
@@ -1035,10 +1039,10 @@ int ct_semantics_Memory_mark_owned(struct semantics_Memory *self, int n, int lin
         int i;
         int zero;
         if (strncmp(tp, "_Atomic(", 8) == 0)         {
-            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, 1), "an owned value cannot be atomic: 'own' needs a struct that uses Drop", _self->path);
+            return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), "an owned value cannot be atomic: 'own' needs a struct that uses Drop", _self->path);
         }
         if ((*ct_ast_Arena_node(_self->arena, d)).text3[0] != 0)         {
-            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, 1), "'own' does not support arrays", _self->path);
+            return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), "'own' does not support arrays", _self->path);
         }
         if (strncmp(tp, "struct ", 7) == 0)         {
             tp += 7;
@@ -1064,14 +1068,14 @@ int ct_semantics_Memory_mark_owned(struct semantics_Memory *self, int n, int lin
             if ((!msg))             {
                 return _self->__semantics_memoryops_vptr->fail(_self, "out of memory");
             }
-            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, 1), msg, _self->path);
+            return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), msg, _self->path);
         }
         if (((si < 0) || (!w11_adt_336->__symbols_structops_vptr->struct_at(w11_adt_336, si)->uses_drop)))         {
             msg = ct_source_ct_internf("struct '%s' does not use trait 'Drop'", base);
             if ((!msg))             {
                 return _self->__semantics_memoryops_vptr->fail(_self, "out of memory");
             }
-            return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, 1), msg, _self->path);
+            return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), msg, _self->path);
         }
         if (zero)         {
             d = (*ct_ast_Arena_node(_self->arena, d)).next;
@@ -1091,7 +1095,7 @@ int ct_semantics_Memory_mark_owned(struct semantics_Memory *self, int n, int lin
                 if ((!msg))                 {
                     return _self->__semantics_memoryops_vptr->fail(_self, "out of memory");
                 }
-                return ct_diag_ct_sem_error(ct_source_ct_PosNs_new(line, 1), msg, _self->path);
+                return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), msg, _self->path);
             }
         }
         struct symbols_Scope * w11_scope_407 = ct_symbols_sym_scope(_self->sym);

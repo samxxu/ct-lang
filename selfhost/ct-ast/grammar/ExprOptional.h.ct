@@ -217,10 +217,10 @@ impl ExprOptional for ct_ExprOptional {
         label = self->e->slices.subscript->custom_index_label_text(ty);
         if (!label) return self->e->wire.sup->ps_fail( "out of memory");
         if (subscript)
-            return diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
+            return diag::ct_DiagBanner::sem_error(srcpos, source::ct_scratch_fmt(
                 "optional subscript result must be a pointer or scalar; '%s' has no NULL representation",
                 label), ct_PsUtilNs::path());
-        return diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
+        return diag::ct_DiagBanner::sem_error(srcpos, source::ct_scratch_fmt(
             "optional chain result must be a pointer or scalar; '%s' has no NULL representation",
             label), ct_PsUtilNs::path());
     }
@@ -246,7 +246,7 @@ impl ExprOptional for ct_ExprOptional {
             ins = symbols::sym_adt(self->e->wire.sym)->regs->inst.ct_insts(&nins);
             if (inst >= 0 && ins && inst < nins && ins[inst].nargs == 2
                 && strchr(ins[inst].ctype[1], '*') != 0)
-                return diag::ct_sem_error(srcpos,
+                return diag::ct_DiagBanner::sem_error(srcpos,
                     "optional chain on a map lookup requires a value-typed V; got pointer value type; use a map of values or guard the inner pointer",
                     ct_PsUtilNs::path());
         }
@@ -254,14 +254,14 @@ impl ExprOptional for ct_ExprOptional {
         if (!rty || ad != 0)
             return self->e->wire.sup->ps_fail( "cannot resolve the receiver type of '?.'");
         if (strchr(rty, '*') == 0)
-            return diag::ct_sem_error(srcpos,
+            return diag::ct_DiagBanner::sem_error(srcpos,
                 "optional chain '?.' requires a pointer receiver; a struct value has no empty state",
                 ct_PsUtilNs::path());
         base = rty;
         n = strlen(base);
         while (n > 0 && base[n - 1] == ' ') n--;
         if (n == 0 || base[n - 1] != '*')
-            return diag::ct_sem_error(srcpos,
+            return diag::ct_DiagBanner::sem_error(srcpos,
                 "optional chain '?.' requires a pointer receiver; a struct value has no empty state",
                 ct_PsUtilNs::path());
         n--;
@@ -315,7 +315,7 @@ impl ExprOptional for ct_ExprOptional {
         if (!rty || ad != 0)
             return self->e->wire.sup->ps_fail( "cannot resolve the receiver type of '?['");
         if (strchr(rty, '*') == 0)
-            return diag::ct_sem_error(srcpos,
+            return diag::ct_DiagBanner::sem_error(srcpos,
                 "optional subscript '?[' requires a pointer receiver; a struct value has no empty state",
                 ct_PsUtilNs::path());
         base = rty;
@@ -361,7 +361,7 @@ impl ExprOptional for ct_ExprOptional {
                            || (*self->e->wire.arena->node(at)).kind == N_ARROW))
             at = (*self->e->wire.arena->node(at)).a;
         if (at < 0 || (*self->e->wire.arena->node(at)).kind != N_OPT) return 0;
-        return diag::ct_sem_error(srcpos,
+        return diag::ct_DiagBanner::sem_error(srcpos,
             "optional chain/subscript is not an lvalue; it cannot be assigned or address-taken",
             ct_PsUtilNs::path());
     }
@@ -426,7 +426,7 @@ impl ExprTraitInst for ct_ExprOptional {
                 int gc = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
                 self->e->wire.sup->ps_lex_next();
                 if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("]"))
-                    return diag::ct_sem_error(source::ct_PosNs::new(gl, gc),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(gl, gc),
                         "a slice 'T[]' cannot be a generic type argument; it is a non-owning view",
                         ct_PsUtilNs::path());
                 return self->e->wire.sup->ps_fail( "expected '>' after the type arguments");

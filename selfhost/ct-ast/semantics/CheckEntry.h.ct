@@ -80,15 +80,15 @@ impl ct_CheckOpts {
     g_ce_mem->set_leak_frame(-1);
     g_ce_mem->set_leak_impl(0);
     g_ce_mem->set_ret_owned(0);
-    diag::ct_diag_reset();
+    diag::ct_DiagCfg::reset_all();
     if (out != 0) {
         out->units = (self != 0 && self->program != 0)
             ? self->program->unit_table.nunits : 0;
         out->check_mode = self != 0 ? self->check_mode : 0;
         out->types_level = self != 0 ? self->types_level : 0;
         out->in_builtin_layer = g_ce_mem->in_builtin_layer();
-        out->errors = diag::ct_diag_nsem();
-        out->warnings = diag::ct_diag_nwarn();
+        out->errors = diag::ct_DiagStats::nsem();
+        out->warnings = diag::ct_DiagStats::nwarn();
         out->path = g_ce_mem->path();
     }
     return 0;

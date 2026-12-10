@@ -1121,7 +1121,7 @@ impl ExprTemplateOps for ct_ExprTemplate {
     {
         struct Expr *h_expr = self->e;
         (void)h_expr;
-        diag::ct_sem_error(srcpos,
+        diag::ct_DiagBanner::sem_error(srcpos,
             source::ct_scratch_fmt(
                 "malformed template placeholder: %s (escape literal braces as '{{' and '}}')",
                 detail),
@@ -1383,7 +1383,7 @@ impl ExprTemplateOps for ct_ExprTemplate {
         int r;
 
         if (h_expr->wire.sup->ps_expr_type_text( e, &tp) != 0) {
-            diag::ct_sem_error(srcpos,
+            diag::ct_DiagBanner::sem_error(srcpos,
                 source::ct_scratch_fmt(
                     "undefined name '%s' in a template placeholder", path),
                 ct_PsUtilNs::path());
@@ -1397,7 +1397,7 @@ impl ExprTemplateOps for ct_ExprTemplate {
         } else if (strcmp(key, "String") == 0) {
         struct AdtTable *w11_adt_70 = symbols::sym_adt(h_expr->wire.sym);
             if (w11_adt_70->find_struct("String") < 0) {
-                diag::ct_sem_error(srcpos,
+                diag::ct_DiagBanner::sem_error(srcpos,
                     "a template literal needs the built-in 'Str' view; it is not available in a freestanding build",
                     ct_PsUtilNs::path());
                 return -1;
@@ -1417,7 +1417,7 @@ impl ExprTemplateOps for ct_ExprTemplate {
             if (fmt) return self->tmpl_fmt_item(blk, tail, e, -1, TMPL_FMT_BOOL, srcpos);
             r = self->tmpl_printf(e, "%d", "int", srcpos);
         } else {
-            diag::ct_sem_error(srcpos,
+            diag::ct_DiagBanner::sem_error(srcpos,
                 source::ct_scratch_fmt(
                     "cannot format '%s' in a template placeholder; supported types are 'Str', 'String', 'char *', 'int', 'long', 'bool' -- convert the value first (for example '.to_str()')",
                     tp),
@@ -1459,7 +1459,7 @@ impl ExprConvertOps for ct_ExprConvert {
         int ptr = 0, nm, mm;
 
         if (h_expr->wire.sup->ps_expr_type_text( recv, &st) != 0 || !st[0])
-            return diag::ct_sem_error(srcpos,
+            return diag::ct_DiagBanner::sem_error(srcpos,
                 "cannot resolve the source type of this conversion", ct_PsUtilNs::path());
         sk = bind_conv_key_text(st);
         tk = bind_conv_key_text(target);
@@ -1468,16 +1468,16 @@ impl ExprConvertOps for ct_ExprConvert {
         ret = "";
         mm = h_expr->bind_conv_inherent_text( st, "as", &ret, &ptr);
         if (mm == -2)
-            return diag::ct_sem_error(srcpos,
+            return diag::ct_DiagBanner::sem_error(srcpos,
                 "method is private to its unit", ct_PsUtilNs::path());
         if (mm == -3)
-            return diag::ct_sem_error(srcpos,
+            return diag::ct_DiagBanner::sem_error(srcpos,
                 "an 'as' conversion takes no arguments", ct_PsUtilNs::path());
         if (mm >= 0) {
             const char *rk = bind_conv_key_text(ret);
             if (!rk) return h_expr->wire.sup->ps_fail( "out of memory");
             if (strcmp(rk, tk) != 0)
-                return diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
+                return diag::ct_DiagBanner::sem_error(srcpos, source::ct_scratch_fmt(
                     "no conversion from '%s' to '%s': inherent 'as' answers '%s'",
                     st, target, ret), ct_PsUtilNs::path());
             return h_expr->bind_conv_call( recv, st, "as", target, srcpos);
@@ -1487,7 +1487,7 @@ impl ExprConvertOps for ct_ExprConvert {
         ret = "";
         nm = h_expr->bind_conv_maps_text( st, "as", &ret);
         if (nm > 0) return h_expr->bind_conv_call( recv, st, "as", target, srcpos);
-        return diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
+        return diag::ct_DiagBanner::sem_error(srcpos, source::ct_scratch_fmt(
             "no conversion from '%s' to '%s'; add an inherent 'as' method on '%s', "
             "import a mapping trait that declares 'as', or import a mapping unit "
             "with a 'map binding' for this pair",
@@ -1505,7 +1505,7 @@ impl ExprConvertOps for ct_ExprConvert {
         int ptr = 0, nm, mm;
 
         if (h_expr->wire.sup->ps_expr_type_text( recv, &st) != 0 || !st[0])
-            return diag::ct_sem_error(srcpos,
+            return diag::ct_DiagBanner::sem_error(srcpos,
                 "cannot resolve the source type of this conversion", ct_PsUtilNs::path());
         {
             char *aa[1];
@@ -1519,28 +1519,28 @@ impl ExprConvertOps for ct_ExprConvert {
                 obase = otp[oti].cbase;
             enc = symbols::ct_inst_encode_text(obase, 1, aa);
             if (!enc)
-                return diag::ct_sem_error(srcpos,
+                return diag::ct_DiagBanner::sem_error(srcpos,
                     "the strict conversion target is too long", ct_PsUtilNs::path());
         }
         expect = source::ct_internf("struct %s", enc);
         if (!expect)
-            return diag::ct_sem_error(srcpos,
+            return diag::ct_DiagBanner::sem_error(srcpos,
                 "the strict conversion target is too long", ct_PsUtilNs::path());
         ek = bind_conv_key_text(expect);
         if (!ek) return h_expr->wire.sup->ps_fail( "out of memory");
         ret = "";
         mm = h_expr->bind_conv_inherent_text( st, "to", &ret, &ptr);
         if (mm == -2)
-            return diag::ct_sem_error(srcpos,
+            return diag::ct_DiagBanner::sem_error(srcpos,
                 "method is private to its unit", ct_PsUtilNs::path());
         if (mm == -3)
-            return diag::ct_sem_error(srcpos,
+            return diag::ct_DiagBanner::sem_error(srcpos,
                 "a 'to' conversion takes no arguments", ct_PsUtilNs::path());
         if (mm >= 0) {
             rk = bind_conv_key_text(ret);
             if (!rk) return h_expr->wire.sup->ps_fail( "out of memory");
             if (strcmp(rk, ek) != 0)
-                return diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
+                return diag::ct_DiagBanner::sem_error(srcpos, source::ct_scratch_fmt(
                     "no strict conversion from '%s' to '%s': 'to' answers '%s', expected '%s'",
                     st, target, ret, expect), ct_PsUtilNs::path());
             return h_expr->bind_conv_call( recv, st, "to", expect, srcpos);
@@ -1548,7 +1548,7 @@ impl ExprConvertOps for ct_ExprConvert {
         ret = "";
         nm = h_expr->bind_conv_maps_text( st, "to", &ret);
         if (nm > 0) return h_expr->bind_conv_call( recv, st, "to", expect, srcpos);
-        return diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
+        return diag::ct_DiagBanner::sem_error(srcpos, source::ct_scratch_fmt(
             "no strict conversion from '%s' to '%s'; add an inherent 'to' method returning '%s' or import a mapping trait that declares 'to'",
             st, target, expect), ct_PsUtilNs::path());
     }
@@ -2031,7 +2031,7 @@ impl ExprConvertOps for ct_ExprConvert {
             && h_expr->bind_conv_struct_like( rt))
             rc = h_expr->bind_conv_any( rt, "as");
         if (!lc && !rc) return 0;
-        return diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
+        return diag::ct_DiagBanner::sem_error(srcpos, source::ct_scratch_fmt(
             "conversion is only allowed at a binding site (declaration/assignment/out/return); '%s' cannot be converted inside an expression",
             lc ? lt : rt), ct_PsUtilNs::path());
     }
@@ -2241,7 +2241,7 @@ impl ExprScanOps for ct_ExprScan {
 
         if (ann != 2 && ann != 3) return 0;
         if (!self->ref_arg_place(a))
-            return diag::ct_sem_error(source::ct_PosNs::new((*h_expr->wire.arena->node(a)).line, 1),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*h_expr->wire.arena->node(a)).line, 1),
                 "ref/out argument must be an assignable place", ct_PsUtilNs::path());
         if (ann == 3 && self->type_is_owning(ptype)
             && (*h_expr->wire.arena->node(a)).kind == N_VAR) {
@@ -2249,7 +2249,7 @@ impl ExprScanOps for ct_ExprScan {
             vi = w11_ctx_204->find_var((*h_expr->wire.arena->node(a)).text2);
             struct Scope *w11_scope_205 = symbols::sym_scope(h_expr->wire.sym);
             if (vi < 0 || !w11_scope_205->var_at(vi)->initialized)
-                return diag::ct_sem_error(source::ct_PosNs::new((*h_expr->wire.arena->node(a)).line, 1),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*h_expr->wire.arena->node(a)).line, 1),
                     "out owning argument must be initialized", ct_PsUtilNs::path());
         }
         return 0;
@@ -2309,7 +2309,7 @@ impl ExprScanOps for ct_ExprScan {
         if (vi < 0) return 0;
         for (j = 0; j < h_expr->slices.subscript->nview; j++)
             if (h_expr->slices.subscript->view_vi[j] == vi && h_expr->slices.subscript->view_bad[j])
-                return diag::ct_sem_error(srcpos,
+                return diag::ct_DiagBanner::sem_error(srcpos,
                     "a borrowed view is invalidated by a later mutation of its container; copy it with retain() first",
                     ct_PsUtilNs::path());
         return 0;
@@ -2397,7 +2397,7 @@ impl ExprScanOps for ct_ExprScan {
 
         while (a >= 0) {
             if (i >= nparams && h_expr->slices.closure->arg_is_closure(a))
-                return diag::ct_sem_error(srcpos,
+                return diag::ct_DiagBanner::sem_error(srcpos,
                     "a closure cannot be passed in a '...' tail",
                     ct_PsUtilNs::path());
             a = (*h_expr->wire.arena->node(a)).next;
@@ -2426,7 +2426,7 @@ impl ExprScanOps for ct_ExprScan {
             && strcmp(fname, "self") != 0
             && h_expr->wire.sup->ps_iface_ref_type_text( frty, &ifn, &ifp)
             && w11_aliases_69->find_trait(ifn) >= 0)
-            return diag::ct_sem_error(srcpos,
+            return diag::ct_DiagBanner::sem_error(srcpos,
                 source::ct_scratch_fmt(
                     "'.' cannot access field '%s': '%s' is an interface value; "
                     "it has methods, not fields", fname, ifn),
@@ -2436,7 +2436,7 @@ impl ExprScanOps for ct_ExprScan {
             while (fl > 0 && (frty[fl - 1] == ' ' || frty[fl - 1] == '\t'))
                 fl--;
             if (fl > 0 && frty[fl - 1] == '*')
-                return diag::ct_sem_error(srcpos,
+                return diag::ct_DiagBanner::sem_error(srcpos,
                     source::ct_scratch_fmt(
                         "'.' cannot access field '%s' through a pointer receiver; "
                         "use '->%s'", fname, fname),
@@ -2897,7 +2897,7 @@ impl ExprAtomOps for ct_ExprAtom {
                 h_expr->wire.stream.set_tokstr_ptr(ttext2_ptr); h_expr->wire.stream.set_tokstr_len(ttext2_len);
                 h_expr->wire.stream.set_toksuffix_ptr(tsuf2_ptr); h_expr->wire.stream.set_toksuffix_len(tsuf2_len);
                 if (tm2[0])
-                    return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(id_line, id_col),
                         source::ct_scratch_fmt(
                             "static method '%s' cannot be resolved: '%s' is a type name, "
                             "not a variable", tm2, sres2), ct_PsUtilNs::path());
@@ -3323,17 +3323,17 @@ impl ExprAtomNameOps for ct_ExprAtom {
             a3 = a2 >= 0 ? (*h_expr->wire.arena->node(a2)).next : -1;
             if (strcmp(an, "ct_atomic_load") == 0) {
                 if (got != 1)
-                    return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(id_line, id_col),
                         "ct_atomic_load takes one argument", ct_PsUtilNs::path());
                 aop = "load";
             } else if (strcmp(an, "ct_atomic_store") == 0) {
                 if (got != 2)
-                    return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(id_line, id_col),
                         "ct_atomic_store takes two arguments", ct_PsUtilNs::path());
                 aop = "store";
             } else {
                 if (got != 3)
-                    return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(id_line, id_col),
                         "ct_atomic_cas takes three arguments", ct_PsUtilNs::path());
                 aop = "cas";
             }
@@ -3359,13 +3359,13 @@ impl ExprAtomNameOps for ct_ExprAtom {
             }
             ap = strstr(t, "_Atomic(");
             if (!ap)
-                return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(id_line, id_col),
                     "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
                     ct_PsUtilNs::path());
             ap += 8;
             aq = strchr(ap, ')');
             if (!aq || (alen = (size_t)(aq - ap)) == 0)
-                return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(id_line, id_col),
                     "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
                     ct_PsUtilNs::path());
             base = source::ct_InternNs::intern_len(ap, (int)alen);
@@ -3373,7 +3373,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
             for (aq++; *aq == ' '; aq++)
                 ;
             if (*aq != '*')
-                return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(id_line, id_col),
                     "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
                     ct_PsUtilNs::path());
             if (strcmp(base, "int") == 0) asuf = "int";
@@ -3381,7 +3381,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
             else if (strcmp(base, "_Bool") == 0) asuf = "bool";
             else if (strcmp(base, "void *") == 0) asuf = "ptr";
             else
-                return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(id_line, id_col),
                     "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
                     ct_PsUtilNs::path());
             if (strcmp(aop, "store") == 0 || strcmp(aop, "cas") == 0) {
@@ -3415,7 +3415,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
                             if (strcmp(vt, at_ints[vi]) == 0) { ok = 1; break; }
                 } else ok = 1;
                 if (!ok)
-                    return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(id_line, id_col),
                         "atomic value type mismatch", ct_PsUtilNs::path());
             }
             if (strcmp(aop, "cas") == 0) {
@@ -3441,7 +3441,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
                               && strchr(et, '*') != 0;
                 }
                 if (!has_ptr)
-                    return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(id_line, id_col),
                         "pass &expected: a CAS needs the address of 'expected' to write the observed value back",
                         ct_PsUtilNs::path());
             }
@@ -3553,7 +3553,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
                 hb = self_anchor ? (const char *)0
                                  : h_expr->str_handle_value_text( hcur);
                 if (hb)
-                    return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(id_line, id_col),
                         source::ct_scratch_fmt(
                             "cannot pass a '%s' handle to C function '%s': use cstr() at the C boundary",
                             hb, (*h_expr->wire.arena->node(n)).text2),
@@ -3620,7 +3620,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
                         fk = bind_conv_key_text(w11_fns_55->fn_ptype(fi, pk3));
                         if (!ak || !fk) return h_expr->wire.sup->ps_fail( "out of memory");
                         if (strcmp(ak, fk) != 0) {
-                            return diag::ct_sem_error(source::ct_PosNs::new(aline2, acol2),
+                            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(aline2, acol2),
                                 source::ct_internf(
                                     "conversion is only allowed at a binding site (declaration/assignment/out/return); argument %d of '%s' is not one",
                                     pk3 + 1, (*h_expr->wire.arena->node(n)).text2),
@@ -3898,7 +3898,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
                     gpos++;
                 }
                 if (ghint) {
-                    return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(id_line, id_col),
                         source::ct_internf(
                             "generic template '%s' must be defined before its first instantiation",
                             nm),
@@ -4111,17 +4111,17 @@ impl ExprPostfixOps for ct_ExprPostfix {
         const char *mname;
         int mvi, mv, mas;
         if (!(h_expr->slices.closure->mat_state & (1L << 62)))
-            return diag::ct_sem_error(source::ct_PosNs::new(dl, dc),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(dl, dc),
                 "'$name' is only allowed in a statement expression (PH-76)",
                 ct_PsUtilNs::path());
         if (n < 0 || ((*h_expr->wire.arena->node(n)).kind != N_CALL
                       && (*h_expr->wire.arena->node(n)).kind != N_MCALL))
-            return diag::ct_sem_error(source::ct_PosNs::new(dl, dc),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(dl, dc),
                 "'$name' must follow a method call (PH-76)",
                 ct_PsUtilNs::path());
         if ((*h_expr->wire.arena->node(n)).kind == N_MCALL
             && ((*h_expr->wire.arena->node(n)).aux == 5 || (*h_expr->wire.arena->node(n)).aux == 6))
-            return diag::ct_sem_error(source::ct_PosNs::new(dl, dc),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(dl, dc),
                 "'$name' does not support type-host / .m.ct recipes in v1 (PH-76)",
                 ct_PsUtilNs::path());
         h_expr->wire.sup->ps_lex_next();
@@ -4136,11 +4136,11 @@ impl ExprPostfixOps for ct_ExprPostfix {
             return h_expr->wire.sup->ps_fail( "'$' target must be a declared variable");
             struct Scope *w11_scope_246 = symbols::sym_scope(h_expr->wire.sym);
         if (w11_scope_246->var_at(mvi)->autodrop || w11_scope_246->var_at(mvi)->borrowed)
-            return diag::ct_sem_error(source::ct_PosNs::new(dl, dc),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(dl, dc),
                 "own/borrow cannot be a '$' target (PH-76)",
                 ct_PsUtilNs::path());
         if (strncmp(w11_scope_246->var_at(mvi)->type, "const ", 6) == 0)
-            return diag::ct_sem_error(source::ct_PosNs::new(dl, dc),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(dl, dc),
                 "a const value cannot be a '$' target (PH-76)",
                 ct_PsUtilNs::path());
         {
@@ -4151,14 +4151,14 @@ impl ExprPostfixOps for ct_ExprPostfix {
                has no type to check either, so v1 refuses both at `$`
                instead of emitting `x = ...void...` for the host cc. */
             if (!rty || !rty[0])
-                return diag::ct_sem_error(source::ct_PosNs::new(dl, dc),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(dl, dc),
                     "'$' needs a non-void result; this hop has none (PH-76)",
                     ct_PsUtilNs::path());
             /* S7 REQ-TYPE-1: a `$` target is an assignment, so the
                compile default path judges it through the assignment
                class gate; `--types` / `build` are unchanged. */
             if ((h_expr->modes.types_mode && *h_expr->modes.types_mode)
-                || diag::ct_type_class_assign()) {
+                || diag::ct_DiagCfg::class_assign()) {
                 grammar::chk_pos_set(&h_expr->slices.static_type->pos, source::ct_PosNs::new(dl, dc), 0);
                 struct Scope *w11_scope_248 = symbols::sym_scope(h_expr->wire.sym);
                 if (grammar::chk_assignable(w11_scope_248->var_at(mvi)->type, rty, 0, 8) != 0)
@@ -4256,7 +4256,7 @@ impl ExprPostfixOps for ct_ExprPostfix {
                             snprintf(semsg, sizeof semsg,
                                      "slice construction out of bounds: [%d,%d) for length %d",
                                      lo, hv, an);
-                            return diag::ct_sem_error(source::ct_PosNs::new(bl, bc), semsg,
+                            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(bl, bc), semsg,
                                                             ct_PsUtilNs::path());
                         }
                     }
@@ -4704,7 +4704,7 @@ impl ExprCallOps for ct_ExprPostfix {
         /* PH-53 L53-7: a method call whose receiver is an optional
            chain is not supported (evaluation count undefined). */
         if ((*h_expr->wire.arena->node(n)).kind == N_OPT)
-            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, mcol),
                 "optional method calls are not supported; assign the receiver to a variable first",
                 ct_PsUtilNs::path());
         args = h_expr->parse_args();
@@ -4721,7 +4721,7 @@ impl ExprCallOps for ct_ExprPostfix {
             int tcol = (*h_expr->wire.arena->node(n)).attr > 0
                        ? (*h_expr->wire.arena->node(n)).attr : mcol;
             if (args != 0) {
-                diag::ct_sem_error(source::ct_PosNs::new(tline, tcol),
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(tline, tcol),
                     "format() takes no arguments; move the value into a '{...}' placeholder",
                     ct_PsUtilNs::path());
                 return -1;
@@ -4732,7 +4732,7 @@ impl ExprCallOps for ct_ExprPostfix {
                layer must be loaded. */
             if (w11_adt_100->find_struct("Str") < 0
                 || w11_adt_100->find_struct("String") < 0) {
-                diag::ct_sem_error(source::ct_PosNs::new(tline, tcol),
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(tline, tcol),
                     "format() needs the built-in 'Str' / 'String' layer; it is not available in a freestanding build",
                     ct_PsUtilNs::path());
                 return -1;
@@ -4771,7 +4771,7 @@ impl ExprCallOps for ct_ExprPostfix {
                miss. `Str` is a struct, so its methods are
                inherent. */
             if (h_expr->slices.instantiate->inst_inherent_method("struct Str", fname) < 0) {
-                diag::ct_sem_error(source::ct_PosNs::new((*h_expr->wire.arena->node(n)).line, (*h_expr->wire.arena->node(n)).attr > 0
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*h_expr->wire.arena->node(n)).line, (*h_expr->wire.arena->node(n)).attr > 0
                         ? (*h_expr->wire.arena->node(n)).attr : mcol),
                     source::ct_scratch_fmt(
                         "no method '%s' on a string literal: not a 'Str' method and no visible 'char *' binding; bind the literal to 'char *' or 'Str' first",
@@ -4828,7 +4828,7 @@ impl ExprCallOps for ct_ExprPostfix {
                                 arrow) != 0)
                 return -1;
         } else if ((inm = h_expr->slices.instantiate->inst_inherent_method(ibase, fname)) == -2) {
-            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, mcol),
                 "method is private to its unit", ct_PsUtilNs::path());
         } else if (inm >= 0) {
             if (self->pf_call_inherent(n, m, fname, &args, ibase, inm,
@@ -4925,7 +4925,7 @@ impl ExprCallOps for ct_ExprPostfix {
                             continue;
                         }
                         if (!symbols::ct_is_container_type(rtype))
-                            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
+                            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, mcol),
                                 "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
                                 ct_PsUtilNs::path());
                     }
@@ -4990,7 +4990,7 @@ impl ExprCallOps for ct_ExprPostfix {
                 break;
             }
         if (bmi < 0)
-            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, mcol),
                 source::ct_scratch_fmt(
                     "trait '%s' has no method '%s'",
                     expr_type_spelling(h_expr->slices.type_parse)->in_generic_bound, fname),
@@ -5065,7 +5065,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                            it behind `void *self`). Require the arrow
                            spelling; the `->` path itself is unchanged. */
                         if (!arrow && piface) {
-                            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
+                            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, mcol),
                                 source::ct_scratch_fmt(
                                     "'.' cannot call method '%s' through a pointer receiver; use '->%s()'",
                                     fname, fname),
@@ -5080,7 +5080,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                              || strcmp(fname, "push") == 0)
                             && (*h_expr->wire.arena->node(n)).kind == N_VAR
                             && self->scan->iter_hit((*h_expr->wire.arena->node(n)).text2))
-                            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
+                            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, mcol),
                                 "cannot mutate the container being iterated; take a copy or collect the indices first",
                                 ct_PsUtilNs::path());
         /* Phase 31 S23b (L31-23): the mutation moves the stored values, so
@@ -5099,7 +5099,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                            (`x = g.get(0); x.release();`). */
                         if (strcmp(fname, "release") == 0
                             && h_expr->expr_borrow_root( n))
-                            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
+                            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, mcol),
                                 "cannot release a borrowed container view; call retain() first",
                                 ct_PsUtilNs::path());
                         /* P-5.3 (SH-117): a `ref` parameter is an alias,
@@ -5112,7 +5112,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                              || strcmp(fname, "drop") == 0)
                             && (*h_expr->wire.arena->node(n)).kind == N_VAR
                             && (*h_expr->wire.arena->node(n)).aux == 2)
-                            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
+                            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, mcol),
                                 "cannot release through a 'ref' parameter; the callee does not own the handle (assign a new value instead)",
                                 ct_PsUtilNs::path());
                         /* Phase 29: an inherent method of an instantiated
@@ -5199,7 +5199,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                            default path through the container class gate;
                            `--types` / `build` keep the whole-B switch. */
                         if ((h_expr->modes.types_mode && *h_expr->modes.types_mode)
-                            || diag::ct_type_class_container()) {
+                            || diag::ct_DiagCfg::class_container()) {
                             if (grammar::chk_mcall_args(ibase, fname, args) != 0)
                                 return -1;
                         }
@@ -5218,7 +5218,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                                 struct Scope *w11_scope_264 = symbols::sym_scope(h_expr->wire.sym);
                                 if (w11_scope_264->var_at(vi)->autodrop
                                     || w11_scope_264->var_at(vi)->borrowed)
-                                    return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
+                                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, mcol),
                                         "a container cannot hold an 'own' or 'borrow' value",
                                         ct_PsUtilNs::path());
                             }
@@ -5303,7 +5303,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                ('.vt' dispatch) was handled above and keeps its
                dot spelling. */
             if (!arrow && piface) {
-                return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, mcol),
                     source::ct_scratch_fmt(
                         "'.' cannot call method '%s' through a pointer receiver; use '->%s()'",
                         fname, fname),
@@ -5526,7 +5526,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                        disagreed with an actual, so this is
                        a hard error -- see
                        `argtype_check_static`. */
-                    diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
+                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, mcol),
                         source::ct_scratch_fmt(
                             "type mismatch: '%s' %s", fname, tmsg),
                         ct_PsUtilNs::path());
@@ -5595,7 +5595,7 @@ impl ExprPostfixTailOps for ct_ExprPostfix {
                     if (strcmp(rb, "String") == 0 || strcmp(rb, "Str") == 0
                         || strcmp(rb, "U16String") == 0
                         || strcmp(rb, "U16Str") == 0)
-                        return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
+                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, mcol),
                             "'.ptr' is a raw implementation field; use s[i] / .data[i] or cstr()",
                             ct_PsUtilNs::path());
                 }
@@ -5636,7 +5636,7 @@ impl ExprPostfixTailOps for ct_ExprPostfix {
                     if (aux != 0) {
                         if (!(h_expr->wire.stream.peek() == T_PUNCT
                               && h_expr->wire.stream.tok_is("[")))
-                            return diag::ct_sem_error(source::ct_PosNs::new(mline, mcol),
+                            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, mcol),
                                 "'.data' is a read-only raw view without a NUL guarantee; index it byte by byte or use cstr() at the C boundary",
                                 ct_PsUtilNs::path());
                         m = h_expr->wire.sup->ps_new_node( arrow ? N_ARROW : N_MEMBER);
@@ -6099,7 +6099,7 @@ impl ExprTemplateExpandOps for Expr {
                    a later miss names the whole path. */
                 ri = w11_ctx_220->find_var((*self->wire.arena->node(rootn)).text2);
                 if (ri < 0) {
-                    diag::ct_sem_error(source::ct_PosNs::new(line, col),
+                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                         source::ct_scratch_fmt(
                             "undefined name '%s' in a template placeholder", path),
                         ct_PsUtilNs::path());
@@ -6354,7 +6354,7 @@ impl ExprParseOps for Expr {
             /* L44-4: the condition is evaluated before either arm and an
                early return there would skip the arm selection. */
             if ((*self->wire.arena->node(left)).kind == N_TRY)
-                return diag::ct_sem_error(source::ct_PosNs::new((*self->wire.arena->node(left)).line, (int)(*self->wire.arena->node(left)).num),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*self->wire.arena->node(left)).line, (int)(*self->wire.arena->node(left)).num),
                     "'?' is not allowed here", ct_PsUtilNs::path());
             self->wire.sup->ps_lex_next();
             /* L44-4: both arms are conditionally evaluated. */
@@ -6394,7 +6394,7 @@ impl ExprParseOps for Expr {
             /* P-7.2: a `const T[]` view is read-only; the check is here, not
                left to cc, so the diagnostic names the slice rule. */
             if (k2 == N_SLICE_INDEX && (*self->wire.arena->node(left)).aux == 1)
-                return diag::ct_sem_error(source::ct_PosNs::new((*self->wire.arena->node(left)).line, (*self->wire.arena->node(left)).num),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new((*self->wire.arena->node(left)).line, (*self->wire.arena->node(left)).num),
                     "cannot write to an element of a const slice", ct_PsUtilNs::path());
             /* PH-53 L53-6. */
             if (self->slices.optional->opt_lvalue_check(left, source::ct_PosNs::new((*self->wire.arena->node(left)).line, (*self->wire.arena->node(left)).num)) != 0)
@@ -6409,10 +6409,10 @@ impl ExprParseOps for Expr {
                 int cl = (*self->wire.arena->node(left)).line;
                 int cc = (*self->wire.arena->node(left)).num;
                 if (!self->wire.stream.tok_is("="))
-                    return diag::ct_sem_error(source::ct_PosNs::new(cl, cc),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(cl, cc),
                         "a custom subscript supports only '='; use set(k, v)",
                         ct_PsUtilNs::path());
-                return diag::ct_sem_error(source::ct_PosNs::new(cl, cc),
+                return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(cl, cc),
                     "a custom subscript write needs a statement and an lvalue receiver",
                     ct_PsUtilNs::path());
             }
@@ -6472,7 +6472,7 @@ impl ExprParseOps for Expr {
                     && symbols::ct_is_container_type(w11_scope_226->var_at(vi)->type)
                     && strcmp(w11_scope_226->var_at(vi)->type,
                               w11_scope_226->var_at(vj)->type) == 0)
-                    return diag::ct_sem_error(source::ct_PosNs::new(aline, acol),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(aline, acol),
                         "a container is moved, not copied; use retain() or a function result",
                         ct_PsUtilNs::path());
             }
@@ -6504,12 +6504,12 @@ impl ExprIntoOps for Expr {
             line = self->wire.stream.line();
             col = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
             if (!allow) {
-                diag::ct_sem_error(source::ct_PosNs::new(line, col),
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                     "'into' block is not allowed here", ct_PsUtilNs::path());
                 return -1;
             }
             if (self->slices.closure->into_node >= 0) {
-                diag::ct_sem_error(source::ct_PosNs::new(line, col),
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                     "nested 'into' blocks are not supported", ct_PsUtilNs::path());
                 return -1;
             }
@@ -6518,7 +6518,7 @@ impl ExprIntoOps for Expr {
             if (!(kind == N_VAR || kind == N_MEMBER || kind == N_ARROW
                   || kind == N_INDEX || kind == N_CALL || kind == N_MCALL
                   || kind == N_DEREF || kind == N_INTO)) {
-                diag::ct_sem_error(source::ct_PosNs::new(line, col),
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                     "'into' needs a variable, field or call on its left",
                     ct_PsUtilNs::path());
                 return -1;
@@ -6535,7 +6535,7 @@ impl ExprIntoOps for Expr {
                 type = "";
             }
             if (type[0] == 0) {
-                diag::ct_sem_error(source::ct_PosNs::new(line, col),
+                diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                     "cannot determine the receiver type of this 'into' block",
                     ct_PsUtilNs::path());
                 return -1;
@@ -6551,7 +6551,7 @@ impl ExprIntoOps for Expr {
                     || (kind == N_VAR
                         && (vi = w11_ctx_227->find_var((*self->wire.arena->node(recv)).text2)) >= 0
                         && w11_scope_228->var_at(vi)->autodrop)) {
-                    diag::ct_sem_error(source::ct_PosNs::new(line, col),
+                    diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                         "'into' cannot take an interface or 'own' receiver",
                         ct_PsUtilNs::path());
                     return -1;
@@ -6653,7 +6653,7 @@ impl ExprIntoOps for Expr {
         for (fi = 0; fi < w11_adt_76->struct_at(si)->nfields; fi++)
             if (strcmp(w11_adt_76->struct_field_at(si, fi)->name, fname) == 0)
                 return 0;
-        diag::ct_sem_error(srcpos, source::ct_scratch_fmt(
+        diag::ct_DiagBanner::sem_error(srcpos, source::ct_scratch_fmt(
             "no member '%s' on the 'into' receiver", fname), ct_PsUtilNs::path());
         return -1;
     }
@@ -6777,7 +6777,7 @@ impl ExprPostfixParseOps for Expr {
                     int bc = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
                     if (self->wire.sup->ps_init_raw( &raw) != 0) return -1;
                     if (self->wire.sup->ps_raw_method_call( raw))
-                        return diag::ct_sem_error(source::ct_PosNs::new(bl, bc),
+                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(bl, bc),
                             "an aggregate initializer with a method call is not supported yet in a compound literal; bind the value to an automatic local first",
                             ct_PsUtilNs::path());
                     if (grammar::chk_brace_init(tbuf, raw, source::ct_PosNs::new(bl, bc)) != 0) return -1;
@@ -6805,12 +6805,12 @@ impl ExprPostfixParseOps for Expr {
                 verdict = self->slices.scan->cast_target_verdict(tbuf);
                 if (verdict != 0) {
                     if (verdict == 2)
-                        return diag::ct_sem_error(source::ct_PosNs::new(cline, ccol),
+                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(cline, ccol),
                             source::ct_scratch_fmt(
                                 "unknown type '%s' in cast; include the header that typedefs it, or declare 'pub type %s = <C spelling>;'",
                                 tbuf, tbuf),
                             ct_PsUtilNs::path());
-                    return diag::ct_sem_error(source::ct_PosNs::new(cline, ccol),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(cline, ccol),
                         source::ct_scratch_fmt(
                             "a cast target must be a scalar or pointer type, got '%s'",
                             tbuf),
@@ -7013,7 +7013,7 @@ impl ExprPostfixParseOps for Expr {
                 self->wire.sup->ps_lex_next();
                 if (self->wire.stream.peek() == T_PUNCT
                     && self->wire.stream.tok_is("("))
-                    return diag::ct_sem_error(source::ct_PosNs::new(oline, ocol),
+                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(oline, ocol),
                         "optional method calls are not supported; assign the receiver to a variable first",
                         ct_PsUtilNs::path());
                 m = self->slices.optional->opt_field(n, fname, source::ct_PosNs::new(oline, ocol));
@@ -7040,7 +7040,7 @@ impl ExprPostfixParseOps for Expr {
            test: a trait default body is a function too (PH-44 §3.3). */
         if (self->slices.types->try_ban > 0 || !symbols::sym_ctx(self->wire.sym)->ret_type[0]
             || self->slices.closure->into_node >= 0)
-            return diag::ct_sem_error(source::ct_PosNs::new(qline, qcol),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(qline, qcol),
                 "'?' is not allowed here", ct_PsUtilNs::path());
         self->wire.sup->ps_lex_next();
         m = self->wire.sup->ps_new_node( N_TRY);
@@ -7625,7 +7625,7 @@ impl ExprQualArgsOps for Expr {
         if (args < 0) return -1;
         smi = self->slices.instantiate->inst_static_method(ibase, sm);
         if (smi == -2)
-            return diag::ct_sem_error(source::ct_PosNs::new(id_line, id_col),
+            return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(id_line, id_col),
                 "static method is private to its unit", ct_PsUtilNs::path());
         if (smi < 0)
             return self->wire.sup->ps_fail( source::ct_scratch_fmt(
