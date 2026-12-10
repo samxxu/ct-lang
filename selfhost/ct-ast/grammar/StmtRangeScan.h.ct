@@ -27,83 +27,92 @@ pub struct StmtRangeScan {
     int unused;
 }
 
-pub void range_spelling(struct TokenStream *ts, char *out, int cap)
-{
-    int i = 0;
+/* REF-3c O7.7: the four range spelling/value helpers are stateless over the
+   `TokenStream` they are given, so they move to an explicit static-only
+   namespace. no-state: the namespace has no fields; each call reads the
+   stream passed in. */
+pub struct ct_StmtRangeScanNs {
+}
 
-    if (ts->peek() == T_NUM) {
-        int s = ts->tokstart();
-        while (s + i < ts->pos() && i < cap - 1) {
-            out[i] = ts->src()[s + i];
-            i++;
+impl ct_StmtRangeScanNs {
+    pub static void range_spelling(struct TokenStream *ts, char *out, int cap)
+    {
+        int i = 0;
+
+        if (ts->peek() == T_NUM) {
+            int s = ts->tokstart();
+            while (s + i < ts->pos() && i < cap - 1) {
+                out[i] = ts->src()[s + i];
+                i++;
+            }
+        } else {
+            while (i < ts->text_len() && i < cap - 1) {
+                out[i] = ts->text_ptr()[i];
+                i++;
+            }
         }
-    } else {
-        while (i < ts->text_len() && i < cap - 1) {
-            out[i] = ts->text_ptr()[i];
-            i++;
+        out[i] = 0;
+        if (!out[0]) snprintf(out, (size_t)cap, "%s", "end of file");
+    }
+
+    /* S1a-0 C2p-9: the whole token spelling as a pool text. A range bound is
+       usually a short number, but the diagnostic must quote whatever was written
+       (`0x...`, a 2000-byte identifier), so there is no 160-byte row. */
+    pub static const char *range_spelling_text(struct TokenStream *ts)
+    {
+        const char *t;
+
+        if (ts->peek() == T_NUM) {
+            int n = ts->pos() - ts->tokstart();
+            if (n > 0) t = source::ct_InternNs::intern_len(ts->src() + ts->tokstart(), n);
+            else t = (const char *)0;
+        } else {
+            t = source::ct_InternNs::intern_len(ts->text_ptr(), ts->text_len());
         }
+        if (!t) return (const char *)0;
+        if (!t[0]) t = source::ct_InternNs::intern("end of file");
+        return t;
     }
-    out[i] = 0;
-    if (!out[0]) snprintf(out, (size_t)cap, "%s", "end of file");
-}
 
-/* S1a-0 C2p-9: the whole token spelling as a pool text. A range bound is
-   usually a short number, but the diagnostic must quote whatever was written
-   (`0x...`, a 2000-byte identifier), so there is no 160-byte row. */
-pub const char *range_spelling_text(struct TokenStream *ts)
-{
-    const char *t;
+    pub static int range_bound_value_text(struct TokenStream *ts, long *out, const char **spell)
+    {
+        const char *text;
+        const char *p;
+        long v = 0;
+        int base = 10, d, nd = 0;
 
-    if (ts->peek() == T_NUM) {
-        int n = ts->pos() - ts->tokstart();
-        if (n > 0) t = source::ct_InternNs::intern_len(ts->src() + ts->tokstart(), n);
-        else t = (const char *)0;
-    } else {
-        t = source::ct_InternNs::intern_len(ts->text_ptr(), ts->text_len());
+        text = ct_StmtRangeScanNs::range_spelling_text(ts);
+        if (!text) return 1;
+        if (spell) *spell = text;
+        if (ts->peek() != T_NUM || ts->tokfloat()) return 1;
+        p = text;
+        if (p[0] == '0' && (p[1] == 'x' || p[1] == 'X')) {
+            base = 16;
+            p += 2;
+        } else if (p[0] == '0' && p[1] >= '0' && p[1] <= '7') {
+            base = 8;
+            p += 1;
+        }
+        while ((d = range_digit(*p, base)) >= 0) {
+            if (v > (LONG_MAX - d) / base) return 2;
+            v = v * base + d;
+            p++;
+            nd++;
+        }
+        if (!nd) return 1;
+        while (*p) {
+            if (*p != 'u' && *p != 'U' && *p != 'l' && *p != 'L') return 1;
+            p++;
+        }
+        *out = v;
+        return 0;
     }
-    if (!t) return (const char *)0;
-    if (!t[0]) t = source::ct_InternNs::intern("end of file");
-    return t;
-}
 
-pub int range_bound_value_text(struct TokenStream *ts, long *out, const char **spell)
-{
-    const char *text;
-    const char *p;
-    long v = 0;
-    int base = 10, d, nd = 0;
-
-    text = range_spelling_text(ts);
-    if (!text) return 1;
-    if (spell) *spell = text;
-    if (ts->peek() != T_NUM || ts->tokfloat()) return 1;
-    p = text;
-    if (p[0] == '0' && (p[1] == 'x' || p[1] == 'X')) {
-        base = 16;
-        p += 2;
-    } else if (p[0] == '0' && p[1] >= '0' && p[1] <= '7') {
-        base = 8;
-        p += 1;
+    pub static int range_bound_value(struct TokenStream *ts, long *out, char *spell, int cap)
+    {
+        const char *t = "";
+        int rc = ct_StmtRangeScanNs::range_bound_value_text(ts, out, &t);
+        snprintf(spell, (size_t)cap, "%s", t);
+        return rc;
     }
-    while ((d = range_digit(*p, base)) >= 0) {
-        if (v > (LONG_MAX - d) / base) return 2;
-        v = v * base + d;
-        p++;
-        nd++;
-    }
-    if (!nd) return 1;
-    while (*p) {
-        if (*p != 'u' && *p != 'U' && *p != 'l' && *p != 'L') return 1;
-        p++;
-    }
-    *out = v;
-    return 0;
-}
-
-pub int range_bound_value(struct TokenStream *ts, long *out, char *spell, int cap)
-{
-    const char *t = "";
-    int rc = range_bound_value_text(ts, out, &t);
-    snprintf(spell, (size_t)cap, "%s", t);
-    return rc;
 }

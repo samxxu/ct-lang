@@ -82,6 +82,7 @@ grammar	StdRow	row
 grammar	StdTable	row
 grammar	Stmt	host
 grammar	StmtRangeScan	row
+grammar	ct_StmtRangeScanNs	host
 grammar	StmtRangeText	row
 grammar	StmtScope	row
 grammar	ct_StmtScopeNs	host

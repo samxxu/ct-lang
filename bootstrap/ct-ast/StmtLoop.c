@@ -380,6 +380,7 @@ struct grammar_Mem2Writes;
 struct grammar_MapBuild;
 struct grammar_StmtRangeText;
 struct grammar_StmtRangeScan;
+struct grammar_ct_StmtRangeScanNs;
 struct grammar_StmtScope;
 struct grammar_ct_StmtScopeNs;
 struct grammar_LabelRow;
@@ -1200,7 +1201,7 @@ int ct_grammar_Stmt_range_bound(struct grammar_Stmt *self, long * out) {
     if ((((!neg) && (ct_lex_TokenStream_peek(&_self->wire.stream) == T_PUNCT)) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "(")))     {
         return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, col), "a range initializer needs both bounds", ct_grammar_ct_PsUtilNs_path());
     }
-    rc = ct_grammar_range_bound_value_text((&_self->wire.stream), (&v), (&spell));
+    rc = ct_grammar_ct_StmtRangeScanNs_range_bound_value_text((&_self->wire.stream), (&v), (&spell));
     if (rc == 2)     {
         return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, col), "a range bound is out of range", ct_grammar_ct_PsUtilNs_path());
     }

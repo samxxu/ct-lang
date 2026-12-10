@@ -303,6 +303,7 @@ struct grammar_Mem2Writes;
 struct grammar_MapBuild;
 struct grammar_StmtRangeText;
 struct grammar_StmtRangeScan;
+struct grammar_ct_StmtRangeScanNs;
 struct grammar_StmtScope;
 struct grammar_ct_StmtScopeNs;
 struct grammar_LabelRow;
@@ -506,9 +507,11 @@ struct cli_Driver;
 struct grammar_StmtRangeScan {
     int unused;
 };
-void ct_grammar_range_spelling(struct lex_TokenStream *, char *, int);
-const char * ct_grammar_range_spelling_text(struct lex_TokenStream *);
-int ct_grammar_range_bound_value_text(struct lex_TokenStream *, long *, const char * *);
-int ct_grammar_range_bound_value(struct lex_TokenStream *, long *, char *, int);
+struct grammar_ct_StmtRangeScanNs {
+};
+void ct_grammar_ct_StmtRangeScanNs_range_spelling(struct lex_TokenStream * ts, char * out, int cap);
+const char * ct_grammar_ct_StmtRangeScanNs_range_spelling_text(struct lex_TokenStream * ts);
+int ct_grammar_ct_StmtRangeScanNs_range_bound_value_text(struct lex_TokenStream * ts, long * out, const char * * spell);
+int ct_grammar_ct_StmtRangeScanNs_range_bound_value(struct lex_TokenStream * ts, long * out, char * spell, int cap);
 
 #endif

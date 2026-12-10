@@ -334,6 +334,7 @@ struct grammar_Mem2Writes;
 struct grammar_MapBuild;
 struct grammar_StmtRangeText;
 struct grammar_StmtRangeScan;
+struct grammar_ct_StmtRangeScanNs;
 struct grammar_StmtScope;
 struct grammar_ct_StmtScopeNs;
 struct grammar_LabelRow;

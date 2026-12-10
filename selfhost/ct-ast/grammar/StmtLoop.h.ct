@@ -150,7 +150,7 @@ impl Stmt {
     /* `..` followed straight by `(` is a missing bound, not a bad one */
     if (!neg && self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("("))
         return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), "a range initializer needs both bounds", ct_PsUtilNs::path());
-    rc = range_bound_value_text(&self->wire.stream, &v, &spell);
+    rc = ct_StmtRangeScanNs::range_bound_value_text(&self->wire.stream, &v, &spell);
     if (rc == 2)
         return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col), "a range bound is out of range", ct_PsUtilNs::path());
     if (rc == 1) {
