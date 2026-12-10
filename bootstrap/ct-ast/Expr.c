@@ -267,6 +267,7 @@ struct grammar_ct_ExprOptionalNs;
 struct Vec_int;
 struct grammar_ct_ExprClosureNs;
 struct grammar_ct_ExprInstantiateNs;
+struct grammar_ct_ExprStaticTypeNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
@@ -8345,7 +8346,7 @@ void ct_grammar_ct_expr_bind(void * arena, void * lex, void * sym, void * sup, v
     grammar_g_expr.tables.maps = (struct program_MapTable * *)(maps);
     grammar_g_expr.tables.nmaps = (int *)(nmaps);
     grammar_g_expr.prec.max = 1024;
-    grammar_g_expr.slices.static_type = ct_grammar_expr_static_type_host();
+    grammar_g_expr.slices.static_type = ct_grammar_ct_ExprStaticTypeNs_host();
     grammar_g_expr.slices.static_type->e = (&grammar_g_expr);
     grammar_g_expr.slices.type_parse = ct_grammar_expr_type_parse_host();
     grammar_g_expr.slices.type_parse->e = (&grammar_g_expr);

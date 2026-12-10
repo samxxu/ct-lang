@@ -7813,7 +7813,7 @@ void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, 
        link graph stays the one `Expr` already had. */
     /* R4-4: the precedence chain owns both its depth and the measured cap. */
     g_expr.prec.max = 1024;
-    g_expr.slices.static_type = expr_static_type_host();
+    g_expr.slices.static_type = ct_ExprStaticTypeNs::host();
     g_expr.slices.static_type->e = &g_expr;
     g_expr.slices.type_parse = expr_type_parse_host();
     g_expr.slices.type_parse->e = &g_expr;

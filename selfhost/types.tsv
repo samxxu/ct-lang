@@ -106,6 +106,7 @@ grammar	ct_ExprOptional	row
 grammar	ct_ExprOptionalNs	host
 grammar	ct_ExprSlices	row
 grammar	ct_ExprStaticType	row
+grammar	ct_ExprStaticTypeNs	host
 grammar	ct_ExprSubscript	row
 grammar	ct_ExprTables	row
 grammar	ct_ExprTypeParse	row

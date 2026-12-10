@@ -437,73 +437,77 @@ pub const char *ctype_slice_range( int n, int *array_depth, int depth){
 
 
 
-/* D-029: split the abstract function-pointer spelling `R (*)(A, B)` into its
-   return type and parenthesised parameter list. Only one non-nested abstract
-   declarator is accepted; anything else answers 0 and the checker stays
-   silent. */
-static int fnptr_sig_parts(const char *t, const char **ret, const char **params)
-{
-    const char *p;
-    const char *q;
-    const char *lp;
-    int len, depth;
-
-    if (!t) return 0;
-    p = strstr(t, "(*)");
-    if (!p || p == t) return 0;
-    len = (int)(p - t);
-    while (len > 0 && (t[len - 1] == ' ' || t[len - 1] == '\t')) len--;
-    if (len <= 0) return 0;
-    q = p + 3;
-    while (*q == ' ' || *q == '\t') q++;
-    if (*q != '(') return 0;
-    lp = q;
-    depth = 0;
-    for (; *q; q++) {
-        if (*q == '(') depth++;
-        else if (*q == ')') {
-            depth--;
-            if (depth == 0) break;
-        }
-    }
-    if (depth != 0) return 0;
-    *ret = source::ct_InternNs::intern_len(t, len);
-    *params = source::ct_InternNs::intern_len(lp + 1, (int)(q - lp - 1));
-    if (!*ret || !*params) return 0;
-    return 1;
-}
-
-/* D-029: `(void)` / `()` count as zero parameters; otherwise a list splits on
-   top-level commas so a nested aggregate spelling stays one row. */
-static int fnptr_param_count(const char *ps)
-{
-    const char *p;
-    int n, depth, seen;
-
-    if (!ps || !ps[0]) return 0;
-    p = ps;
-    while (*p == ' ' || *p == '\t') p++;
-    if (strcmp(p, "void") == 0) return 0;
-    n = 1; depth = 0; seen = 0;
-    for (; *p; p++) {
-        if (*p == '(' || *p == '[' || *p == '<') depth++;
-        else if (*p == ')' || *p == ']' || *p == '>') depth--;
-        else if (*p == ',' && depth == 0) n++;
-        if (*p != ' ' && *p != '\t') seen = 1;
-    }
-    return seen ? n : 0;
-}
-
-
-/* R3-1: the one host instance. File scope so the emitter writes the
-   trait vptr initialisers into the static initialiser once the family's
-   methods move onto this record. */
+/* REF-3c O7.7: the abstract-declarator helpers take only their arguments,
+   and the singleton accessor only returns the file-scope instance, so both
+   live on an explicit static-only namespace. no-state: the namespace has no
+   fields. */
 static struct ct_ExprStaticType g_expr_static_type;
 
-pub struct ct_ExprStaticType *expr_static_type_host(void);
-struct ct_ExprStaticType *expr_static_type_host(void)
-{
-    return &g_expr_static_type;
+pub struct ct_ExprStaticTypeNs {
+}
+
+impl ct_ExprStaticTypeNs {
+    pub static struct ct_ExprStaticType *host()
+    {
+        return &g_expr_static_type;
+    }
+
+    /* D-029: split the abstract function-pointer spelling `R (*)(A, B)` into its
+       return type and parenthesised parameter list. Only one non-nested abstract
+       declarator is accepted; anything else answers 0 and the checker stays
+       silent. */
+    pub static int fnptr_sig_parts(const char *t, const char **ret, const char **params)
+    {
+        const char *p;
+        const char *q;
+        const char *lp;
+        int len, depth;
+
+        if (!t) return 0;
+        p = strstr(t, "(*)");
+        if (!p || p == t) return 0;
+        len = (int)(p - t);
+        while (len > 0 && (t[len - 1] == ' ' || t[len - 1] == '\t')) len--;
+        if (len <= 0) return 0;
+        q = p + 3;
+        while (*q == ' ' || *q == '\t') q++;
+        if (*q != '(') return 0;
+        lp = q;
+        depth = 0;
+        for (; *q; q++) {
+            if (*q == '(') depth++;
+            else if (*q == ')') {
+                depth--;
+                if (depth == 0) break;
+            }
+        }
+        if (depth != 0) return 0;
+        *ret = source::ct_InternNs::intern_len(t, len);
+        *params = source::ct_InternNs::intern_len(lp + 1, (int)(q - lp - 1));
+        if (!*ret || !*params) return 0;
+        return 1;
+    }
+
+    /* D-029: `(void)` / `()` count as zero parameters; otherwise a list splits on
+       top-level commas so a nested aggregate spelling stays one row. */
+    pub static int fnptr_param_count(const char *ps)
+    {
+        const char *p;
+        int n, depth, seen;
+
+        if (!ps || !ps[0]) return 0;
+        p = ps;
+        while (*p == ' ' || *p == '\t') p++;
+        if (strcmp(p, "void") == 0) return 0;
+        n = 1; depth = 0; seen = 0;
+        for (; *p; p++) {
+            if (*p == '(' || *p == '[' || *p == '<') depth++;
+            else if (*p == ')' || *p == ']' || *p == '>') depth--;
+            else if (*p == ',' && depth == 0) n++;
+            if (*p != ' ' && *p != '\t') seen = 1;
+        }
+        return seen ? n : 0;
+    }
 }
 
 impl ExprStaticType for ct_ExprStaticType {
@@ -1276,10 +1280,10 @@ impl ExprStaticTypeFnptrOps for ct_ExprStaticType {
         if (!formal || !strstr(formal, "(*)")) return 0;
         actual = self->e->slices.static_type->expr_fnptr_sig(e);
         if (!actual) return 0;
-        if (!fnptr_sig_parts(formal, &fret, &fps)) return 0;
-        if (!fnptr_sig_parts(actual, &aret, &aps)) return 0;
-        fn = fnptr_param_count(fps);
-        an = fnptr_param_count(aps);
+        if (!ct_ExprStaticTypeNs::fnptr_sig_parts(formal, &fret, &fps)) return 0;
+        if (!ct_ExprStaticTypeNs::fnptr_sig_parts(actual, &aret, &aps)) return 0;
+        fn = ct_ExprStaticTypeNs::fnptr_param_count(fps);
+        an = ct_ExprStaticTypeNs::fnptr_param_count(aps);
         if (fn != an)
             return diag::ct_DiagBanner::sem_error(srcpos,
                 source::ct_internf(
