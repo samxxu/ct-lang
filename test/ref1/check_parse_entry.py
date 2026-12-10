@@ -23,6 +23,11 @@ import re
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+sys.path.insert(0, os.path.join(ROOT, "tools", "gates"))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import free_fn_check  # noqa: E402
+import module_check  # noqa: E402
+
 ENTRY = os.path.join(ROOT, "selfhost", "ct-ast", "grammar", "ParseUnit.h.ct")
 BOUNDARY = os.path.join(ROOT, "selfhost", "ct-ast", "semantics", "ParseBoundary.h.ct")
 MODULE = os.path.join(ROOT, "selfhost", "ct-ast", "build", "Module.h.ct")
@@ -93,6 +98,29 @@ def main():
                         (MODULE, "build/Module.h.ct")):
         if not os.path.isfile(path):
             fails.append("%s is missing" % label)
+
+    # REF-3c O7.1 (D-067 B2): the parser support primitives are static
+    # companion methods now, not free functions.  `ParseSupport` itself keeps
+    # its 84 methods; each companion stays under the 12-method cap.
+    support_rel = "selfhost/ct-ast/grammar/ParseSupport.h.ct"
+    free, _ = free_fn_check.scan_tree(ROOT)
+    legacy = [f for f in free
+              if f["path"] == support_rel and not f["labels"]]
+    if legacy:
+        fails.append("grammar/ParseSupport.h.ct still has %d untagged free "
+                     "function(s): %s" %
+                     (len(legacy), " ".join(f["name"] for f in legacy[:6])))
+    units = module_check.scan_units(ROOT)
+    # `ParseSupport` itself is unchanged: the 49 free functions moved to the
+    # companions, none was added to the host (D-067 B2).
+    companions = {"ct_PsSem": 10, "ct_PsOwnNs": 12, "ct_PsLeakNs": 9,
+                  "ct_PsProbeNs": 6, "ct_PsTyNs": 8, "ct_PsUtilNs": 4}
+    for host, want in companions.items():
+        n = sum(module_check.inherent_methods(u, host) for u in units)
+        if n != want:
+            fails.append("%s has %d methods (expected %d)" % (host, n, want))
+        if n > 12:
+            fails.append("%s has %d methods (cap 12)" % (host, n))
 
     if os.path.isfile(ENTRY):
         entry = read(ENTRY)
