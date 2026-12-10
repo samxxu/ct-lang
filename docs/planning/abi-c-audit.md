@@ -1,0 +1,37 @@
+# ABI-AUDIT · `*.abi.c` / `*.abi.h` 单独审计
+
+| 项 | 值 |
+| --- | --- |
+| 状态 | 已定方向（2026-12-10）；待实现 |
+| 对象 | `--lib` 生成的 `<base>.abi.c` / `.abi.h` / archive |
+| 门禁 | `selfhost/check-all.sh` 第 17 道 `check-abi-quality.sh` |
+| 原则 | ABI 契约优先；不混普通 C 质量门禁 |
+
+## 1 检查项
+
+1. `.abi.h` 只声明，无私有布局/vtable/iface；
+2. `.abi.c` wrapper 所有权：retain/release 一次，错误路径无泄漏；
+3. `nm` 导出/未定义符号在允许集；
+4. C99，GCC + Clang，`-Wall -Wextra -Werror`；
+5. C consumer 编译/链接/运行；
+6. `ABI pub` 不生成 `.abi.c`；
+7. 两实现 B 分派 `ct_StepObj`；
+8. 跨单元 bridge；
+9. `.abi.h` 顺序/hash 确定性；
+10. 负例：scan 拒绝时不写 `.abi.h/.abi.c/archive`。
+
+## 2 行程序
+
+| 阶段 | 日期 | 交付 |
+| --- | --- | --- |
+| A0 | 12-15 ～ 12-17 | 现有 `abi_adapter.sh` / `lib_contract` 覆盖盘点 |
+| A1 | 12-22 ～ 12-31 | `check-abi-quality.sh` + 符号/布局断言 |
+| A2 | 2027-01-05 ～ 01-09 | C consumer/GCC+Clang/负例 |
+| A3 | 01-12 ～ 01-16 | 接第 17 道门禁 |
+
+## 3 不做什么
+
+- 不把 ABI 产物当普通 C 审；
+- 不手改 `.abi.c`；
+- 不放宽 D-055 的导出面；
+- 不用 `.abi.c` 掩盖普通 C 的失败。

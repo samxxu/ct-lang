@@ -1,0 +1,43 @@
+# BOOT-C-QUALITY · bootstrap 生成 C 质量门禁
+
+| 项 | 值 |
+| --- | --- |
+| 状态 | 已定方向（2026-12-10）；待基线 |
+| 对象 | `bootstrap/ct-ast/**/*.c` / `*.h`（不含 `.abi.*`、`.shim.*`、第三方） |
+| 门禁 | `selfhost/check-all.sh` 第 16 道 `check-c-quality.sh` |
+| 原则 | 不手改 bootstrap；finding → emitter/Ct 源；硬/软分离 |
+
+## 1 硬门禁
+
+- C99，GCC + Clang；
+- `-Wall -Wextra -Werror`；
+- ASan + UBSan + LSan；
+- 无新增 analyzer P1；
+- 禁止 `strcpy`/`sprintf`/`gets` 等不安全 API；
+- seed 两轮逐字节。
+
+## 2 只降不升基线
+
+- `-Wconversion` / `-Wcast-qual` / `-Wformat=2` / `-Wshadow` / `-Wstrict-prototypes` / `-Wmissing-prototypes`；
+- clang analyzer / scan-build；
+- cppcheck；
+- 函数规模/分支/前奏（CQ-1 软门禁）。
+
+基线：`tools/gates/c-quality-baseline.tsv`（待建），记录 `file/rule/count`。
+
+## 3 行程序
+
+| 阶段 | 日期 | 交付 |
+| --- | --- | --- |
+| B0 | 12-15 ～ 12-17 | 基线盘点：告警/分析器/UB/泄漏/函数规模 |
+| B1 | 12-22 ～ 12-31 | `check-c-quality.sh` + `-Werror` + ASan/UBSan/LSan |
+| B2 | 2027-01-05 ～ 01-09 | analyzer/CERT 子集 baseline |
+| B3 | 01-12 ～ 01-16 | 确定性/ABI 分开后接 CQ-1 软指标 |
+| B4 | 01-19 起 | 热点算法 `ALG` + benchmark |
+
+## 4 不做什么
+
+- 不手改 bootstrap；
+- 不把 `.abi.c` 混进来；
+- 不整包 MISRA/NASA；
+- 不把 94 条告警变 94 个 issue。
