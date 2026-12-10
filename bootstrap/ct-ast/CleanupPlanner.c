@@ -412,6 +412,7 @@ struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
 struct lir_LirExpect;
+struct lir_ct_LwSessionFactory;
 struct lir_LowerConfig;
 struct emit_LirPrint;
 struct emit_EntryWriter;
@@ -793,7 +794,7 @@ int ct_lir_lw_sb_release_stmt(struct lir_LowerSession * w, int i, int kind, int 
         w->flags.hard = 1;
         return (-1);
     }
-    w->cursor.l->exprs[(e - 1)].text = ct_lir_lw_own_at(w, i)->name;
+    w->cursor.l->exprs[(e - 1)].text = ct_lir_LowerSession_lw_own_at(w, i)->name;
     w->cursor.l->exprs[(e - 1)].type = ct_lir_lmod_type(w->cursor.l, "void");
     sid = ct_lir_lmod_new_stmt(w->cursor.l, LS_RELEASE, 0, ct_source_pos_new(0, 0));
     if (sid <= 0)     {
@@ -801,7 +802,7 @@ int ct_lir_lw_sb_release_stmt(struct lir_LowerSession * w, int i, int kind, int 
         return (-1);
     }
     w->cursor.l->stmts[(sid - 1)].expr = e;
-    w->cursor.l->stmts[(sid - 1)].name = ct_lir_lw_own_at(w, i)->prefix;
+    w->cursor.l->stmts[(sid - 1)].name = ct_lir_LowerSession_lw_own_at(w, i)->prefix;
     return sid;
 }
 /* selfhost/ct-ast/lir/CleanupPlanner.h.ct:319 */
@@ -945,12 +946,12 @@ int ct_lir_lw_sb_tail(struct lir_LowerSession * w, int blk) {
     if ((((w->cursor.l->blocks[(blk - 1)].term == LT_RETURN) || (w->cursor.l->blocks[(blk - 1)].term == LT_JUMP)) || (w->cursor.l->blocks[(blk - 1)].term == LT_GOTO)))     {
         return 0;
     }
-    for (q = (ct_lir_lw_own_count(w) - 1); q >= 0; q--)     {
+    for (q = (ct_lir_LowerSession_lw_own_count(w) - 1); q >= 0; q--)     {
         int rsid;
-        if ((((ct_lir_lw_own_at(w, q)->block != blk) || (!ct_lir_lw_own_at(w, q)->own)) || ct_lir_lw_own_at(w, q)->notail))         {
+        if ((((ct_lir_LowerSession_lw_own_at(w, q)->block != blk) || (!ct_lir_LowerSession_lw_own_at(w, q)->own)) || ct_lir_LowerSession_lw_own_at(w, q)->notail))         {
             continue;
         }
-        rsid = ct_lir_lw_sb_release_stmt(w, q, ct_lir_lw_own_at(w, q)->kind, 0);
+        rsid = ct_lir_lw_sb_release_stmt(w, q, ct_lir_LowerSession_lw_own_at(w, q)->kind, 0);
         if (rsid <= 0)         {
             return (-1);
         }

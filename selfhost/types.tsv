@@ -305,6 +305,7 @@ lir	ct_own_local	row
 lir	ct_own_table	row
 lir	ct_param_own	row
 lir	ct_param_table	row
+lir	ct_LwSessionFactory	host
 emit	EmitAbi	row
 emit	ct_EmitArgTemp	session
 emit	ct_EmitCall	session

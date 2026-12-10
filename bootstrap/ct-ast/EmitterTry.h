@@ -394,6 +394,7 @@ struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
 struct lir_LirExpect;
+struct lir_ct_LwSessionFactory;
 struct lir_LowerConfig;
 struct emit_LirPrint;
 struct emit_EntryWriter;

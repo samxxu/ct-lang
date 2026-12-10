@@ -51,6 +51,7 @@ grammar	ct_StmtUninit	row	1	7
 lex	Lexer	host	5	17
 lex	TokenStream	session	5	53
 lir	LModulePlan	row	21	21
+lir	LowerSession	row	7	159
 pkg	PkgInstall	row	10	15
 semantics	Memory	host	7	43
 symbols	AdtReg	session	4	13

@@ -255,7 +255,7 @@ pub int lw_match_arm_block(struct LowerSession *w, int arm_tsid, int match_temp,
                 if (getenv("CT_LIR_DEBUG")) fprintf(stderr, "lir: arm bind fail\n");
                 return 0;
             }
-            if (ok2 && lir::lw_sb_add(w, nm, blk, ok2,
+            if (ok2 && w->lw_sb_add( nm, blk, ok2,
                                  lir::lw_own_prefix(w, ty, ok2), 1) != 0) {
                 w->flags.hard = 1;
                 return 0;
@@ -331,8 +331,8 @@ static int lw_emit_hoists(struct LowerSession *w, int block)
     int i, k;
 
     for (k = 1; k <= 3; k++) {
-        for (i = 0; i < lir::lw_hoist_count(w); i++) {
-            struct ct_hoist_slot hs = *lir::lw_hoist_at(w, i);
+        for (i = 0; i < w->lw_hoist_count(); i++) {
+            struct ct_hoist_slot hs = *w->lw_hoist_at( i);
             int sid, init_le = 0;
             if (hs.kind != k) continue;
             if (k != 1 && hs.init > 0) {
@@ -379,11 +379,11 @@ static int lw_hoist_for(struct LowerSession *w, int block, int teid, int top,
                         int temps)
 {
     if (teid <= 0) return 0;
-    lir::lw_hoist_clear(w);
+    w->lw_hoist_clear();
     w->walk.hoist_block = block;
     w->walk.hoist_temps = temps;
     if (lir::lw_hoist_scan(w, teid, top) != 0) return -1;
-    if (lir::lw_hoist_count(w) == 0) return 0;
+    if (w->lw_hoist_count() == 0) return 0;
     return lw_emit_hoists(w, block);
 }
 static int lw_one_stmt(struct LowerSession *w, int tsid, int block, int *out)
@@ -603,7 +603,7 @@ static int lw_stmt_decl(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
         if (ct->kind == TK_CLOSURE) {
             /* a closure binding: the declared name never becomes a C
                variable, its stack instance is the environment. */
-            if (lir::lw_closure_register(w, v->name, (int)ct->num) != 0) {
+            if (w->lw_closure_register( v->name, (int)ct->num) != 0) {
                 /* the emitter's per-frame binding table is still a
                    fixed 64 and reports the capacity error itself; the
                    lowerer refuses the function instead of hard-failing
@@ -765,7 +765,7 @@ static int lw_stmt_decl(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
            written by the container/source code); a borrowed initialiser
            (`String v = *map.get(k)`) keeps no reference of its own. */
         if (sk && !v->is_static && !(v->dims && v->dims[0])) {
-            if (lir::lw_sb_add(w, v->name, block, sk,
+            if (w->lw_sb_add( v->name, block, sk,
                           lir::lw_own_prefix(w, sp, sk),
                           v->is_borrow ? 0 : 1) != 0) {
                 w->flags.hard = 1;
@@ -902,8 +902,8 @@ static int lw_stmt_expr(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
            old -- the same shape the emitter's `sb_assign` writes. */
         if (t->op == 0 && t->nkids >= 2
             && tir::tmod_pools(w->cursor.m)->exprs[t->kids[0] - 1].kind == TK_NAME_LOCAL)
-            tracked = lir::lw_sb_find(w, tir::tmod_pools(w->cursor.m)->exprs[t->kids[0] - 1].text);
-        if (tracked >= 0 && !s->is_borrow && lir::lw_own_at(w, tracked)->own) {
+            tracked = w->lw_sb_find( tir::tmod_pools(w->cursor.m)->exprs[t->kids[0] - 1].text);
+        if (tracked >= 0 && !s->is_borrow && w->lw_own_at( tracked)->own) {
             /* `struct String _ct_soldN = <lhs>; <lhs> = ...; release */
             int stmp, ta = tir::tmod_pools(w->cursor.m)->exprs[t->kids[0] - 1].target_a;
             if (ta <= 0 || ta > tir::tmod_body(w->cursor.m)->nvars) {
@@ -916,12 +916,12 @@ static int lw_stmt_expr(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
             w->cursor.l->stmts[sid - 1].sold_temp = stmp;
             w->cursor.l->stmts[sid - 1].value_type =
                 lmod_cspell(w->cursor.l, lir::lw_type(w, tir::tmod_body(w->cursor.m)->vars[ta - 1].type));
-            w->cursor.l->stmts[sid - 1].retain_pfx = lir::lw_own_at(w, tracked)->prefix;
+            w->cursor.l->stmts[sid - 1].retain_pfx = w->lw_own_at( tracked)->prefix;
             if (lir::lw_tir_is_place(&tir::tmod_pools(w->cursor.m)->exprs[t->kids[1] - 1]))
                 w->cursor.l->stmts[sid - 1].retain_rhs = 1;
         } else if (tracked >= 0 && s->is_borrow) {
             /* a borrowed right-hand side: the target owns nothing */
-            lir::lw_own_set_borrow(w, tracked);
+            w->lw_own_set_borrow( tracked);
         }
         /* SH-144 / P-4 R2: an owning write through a pointer target (`*p`) or
            a pointer-field target (`h->v`) releases the value it replaces, in
@@ -1069,16 +1069,16 @@ static int lw_stmt_ret(struct LowerSession *w, struct ct_tstmt *s, int tsid, int
             lir::lw_abort(w, "Lviewret");
             return 0;
         }
-        for (q = 0; q < lir::lw_own_count(w); q++)
-            if (lir::lw_block_within(w, block, lir::lw_own_at(w, q)->block)) active++;
+        for (q = 0; q < w->lw_own_count(); q++)
+            if (lir::lw_block_within(w, block, w->lw_own_at( q)->block)) active++;
         if (s->nkids == 1 && tir::tmod_pools(w->cursor.m)->exprs[s->kids[0] - 1].kind
             == TK_NAME_LOCAL) {
             const char *nm = tir::tmod_pools(w->cursor.m)->exprs[s->kids[0] - 1].text;
-            for (q = lir::lw_own_count(w) - 1; q >= 0; q--)
-                if (lir::lw_own_at(w, q)->name
-                    && strcmp(lir::lw_own_at(w, q)->name, nm) == 0
-                    && lir::lw_own_at(w, q)->own
-                    && lir::lw_block_within(w, block, lir::lw_own_at(w, q)->block)) {
+            for (q = w->lw_own_count() - 1; q >= 0; q--)
+                if (w->lw_own_at( q)->name
+                    && strcmp(w->lw_own_at( q)->name, nm) == 0
+                    && w->lw_own_at( q)->own
+                    && lir::lw_block_within(w, block, w->lw_own_at( q)->block)) {
                     moved = q;
                     break;
                 }
@@ -1104,13 +1104,13 @@ static int lw_stmt_ret(struct LowerSession *w, struct ct_tstmt *s, int tsid, int
                and a by-value parameter's caller reference keeps the
                view alive. The old view skip left the release to the
                block tail, i.e. after the return (unreachable). */
-            for (q = lir::lw_own_count(w) - 1; q >= 0; q--) {
+            for (q = w->lw_own_count() - 1; q >= 0; q--) {
                 int rsid;
                 int view_ret = lir::lw_spelling_view(rsp)
                     && b->ret_expr > 0
                     && lir::lw_lir_mentions(w, b->ret_expr,
-                                       lir::lw_own_at(w, q)->name);
-                if (q == moved || !lir::lw_own_at(w, q)->own) continue;
+                                       w->lw_own_at( q)->name);
+                if (q == moved || !w->lw_own_at( q)->own) continue;
                 /* LANG-42: a local owner the returned view still names
                    is the buffer the view borrows; releasing it here
                    would hand the caller a dangling view. Keep the leak
@@ -1118,8 +1118,8 @@ static int lw_stmt_ret(struct LowerSession *w, struct ct_tstmt *s, int tsid, int
                    this frame's retained reference -- the caller's
                    reference keeps the buffer alive -- so it is
                    released on the return edge like every other owner. */
-                if (view_ret && !lir::lw_own_at(w, q)->param) continue;
-                if (!lir::lw_block_within(w, block, lir::lw_own_at(w, q)->block)) continue;
+                if (view_ret && !w->lw_own_at( q)->param) continue;
+                if (!lir::lw_block_within(w, block, w->lw_own_at( q)->block)) continue;
                 rsid = lir::lw_sb_release_stmt(w, q, 1, 0);
                 if (rsid <= 0) return 0;
                 if (lmod_block_add_cleanup(w->cursor.l, block, rsid) != 0) {
@@ -1376,14 +1376,14 @@ static int lw_stmt_jump(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
     {
         int q;
         int target = w->cursor.l->stmts[sid - 1].target;
-        for (q = lir::lw_own_count(w) - 1; q >= 0; q--) {
+        for (q = w->lw_own_count() - 1; q >= 0; q--) {
             int rsid;
-            if (!lir::lw_own_at(w, q)->own || lir::lw_own_at(w, q)->notail) continue;
+            if (!w->lw_own_at( q)->own || w->lw_own_at( q)->notail) continue;
             /* live at the jump (its block encloses this one) and
                declared inside the construct being left */
-            if (!lir::lw_block_within(w, block, lir::lw_own_at(w, q)->block)) continue;
-            if (!lir::lw_block_within(w, lir::lw_own_at(w, q)->block, target)) continue;
-            rsid = lir::lw_sb_release_stmt(w, q, lir::lw_own_at(w, q)->kind, 0);
+            if (!lir::lw_block_within(w, block, w->lw_own_at( q)->block)) continue;
+            if (!lir::lw_block_within(w, w->lw_own_at( q)->block, target)) continue;
+            rsid = lir::lw_sb_release_stmt(w, q, w->lw_own_at( q)->kind, 0);
             if (rsid <= 0) return 0;
             if (lmod_stmt_add_cleanup(w->cursor.l, sid, rsid) != 0) {
                 w->flags.hard = 1;

@@ -292,6 +292,39 @@ import lir::LirExpect;
 
 namespace lir;
 
+/* REF-3c O7.3: the session factory lives in the lowering host, not in
+   LowerSession.h.ct. `LowerSession` is the trait-carrying object (its
+   recursive methods dispatch through a compiler-emitted vtable pointer), and a
+   heap object's vptr fields can only be initialised by a static initialiser in
+   a unit that sees every implementing unit's vtable symbol -- that is this
+   host. The factory copies the zeroed `g_lw_proto` after `calloc`, so every
+   session starts with the same vtable pointers a static object would have. */
+pub struct ct_LwSessionFactory {
+}
+
+impl ct_LwSessionFactory {
+    pub static struct LowerSession * lw_session_new(void)
+{
+    struct LowerSession *w;
+
+    w = (struct LowerSession *)calloc(1, sizeof(struct LowerSession));
+    if (!w) return 0;
+    w->tables.hrefs = LowerSession::href_table_new();
+    w->tables.hoist = LowerSession::slot_table_new();
+    w->tables.into = LowerSession::into_table_new();
+    w->tables.own = LowerSession::own_table_new();
+    w->tables.params = LowerSession::param_table_new();
+    w->tables.closure = LowerSession::closure_table_new();
+    if (!w->tables.hrefs || !w->tables.hoist || !w->tables.into || !w->tables.own || !w->tables.params
+        || !w->tables.closure) {
+        w->lw_session_free();
+        return 0;
+    }
+    return w;
+}
+}
+
+
 /* The mode switch is process-wide (`--ir=` / `CT_LIR`), not session state:
    two lowering runs share the CLI switch but own independent
    `struct LowerSession` row tables (backend/lir/LowerSession.h.ct). */
@@ -806,7 +839,7 @@ static int lw_lower_func(struct LowerSession *w, int decl)
     w->cursor.func = f;
     w->flags.func_scope = d->scope;
     w->flags.func_has_self = 0;
-    lir::lw_rows_clear(w);
+    w->lw_rows_clear();
     w->cursor.ret_type = w->cursor.l->funcs[f - 1].ret;
     if ((strstr(rs, "_iface") != 0)
         || (lir::lw_spelling_by_value(rs) && lir::lw_own_kind(w, rs) != 0)) {
@@ -864,7 +897,7 @@ static int lw_lower_func(struct LowerSession *w, int decl)
                        entry (the caller keeps its own reference) and the
                        callee releases it on every exit. Registered before the
                        body so exits see it; the root block is created first. */
-                    if (lir::lw_param_add(w, v->name, lir::lw_own_prefix(w, psp, pk),
+                    if (w->lw_param_add( v->name, lir::lw_own_prefix(w, psp, pk),
                                      pk) == 0) {
                         w->flags.hard = 1;
                         return 0;
@@ -886,22 +919,22 @@ static int lw_lower_func(struct LowerSession *w, int decl)
         w->cursor.root = root;
         w->cursor.l->funcs[f - 1].root = root;
         /* the parameter retains come before every body statement */
-        for (i = 0; i < lir::lw_param_count(w); i++) {
+        for (i = 0; i < w->lw_param_count(); i++) {
             int rsid = lmod_new_stmt(w->cursor.l, LS_RETAINPARAM,
                                      w->cursor.l->blocks[root - 1].span.file,
                                      source::pos_new(w->cursor.l->blocks[root - 1].span.line, w->cursor.l->blocks[root - 1].span.col));
             if (rsid <= 0) { w->flags.hard = 1; return 0; }
-            if (lir::lw_sb_add2(w, lir::lw_param_at(w, i)->name, root,
-                           lir::lw_param_at(w, i)->kind,
-                           lir::lw_param_at(w, i)->prefix, 1,
+            if (w->lw_sb_add2( w->lw_param_at( i)->name, root,
+                           w->lw_param_at( i)->kind,
+                           w->lw_param_at( i)->prefix, 1,
                            d->is_method ? 1 : 0) != 0) {
                 w->flags.hard = 1;
                 return 0;
             }
-            lir::lw_own_set_param(w, lir::lw_own_count(w) - 1);
+            w->lw_own_set_param( w->lw_own_count() - 1);
             w->cursor.l->stmts[rsid - 1].name =
-                lir::lw_own_at(w, lir::lw_own_count(w) - 1)->name;
-            w->cursor.l->stmts[rsid - 1].retain_pfx = lir::lw_param_at(w, i)->prefix;
+                w->lw_own_at( w->lw_own_count() - 1)->name;
+            w->cursor.l->stmts[rsid - 1].retain_pfx = w->lw_param_at( i)->prefix;
             /* An impl method's prologue is printed by the emitter, which
                writes its own `sb_retain_params`; only a plain function body
                owes the entry retains. The scope tracking is the same. */
@@ -1037,7 +1070,7 @@ static struct LowerSession *lw_session_take(struct LModule *l, void *symp)
         w->sym = sym;
         return w;
     }
-    w = lir::lw_session_new();
+    w = ct_LwSessionFactory::lw_session_new();
     if (!w) return 0;
     w->sym = sym;
     w->hooks.cb_expr = lw_cb_expr;
@@ -1059,7 +1092,8 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
     int unit, start;
 
     if (!ct_lir_on()) return 0;
-    lir::lw_session_free((struct LowerSession *)l->lower);
+    w = (struct LowerSession *)l->lower;
+    if (w) w->lw_session_free();
     lmod_reset(l);
     w = lw_session_take(l, (void *)sym);
     if (!w) return 1;
@@ -1158,7 +1192,8 @@ pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
     int unit, start;
 
     if (!ct_lir_on()) return 0;
-    lir::lw_session_free((struct LowerSession *)l->lower);
+    w = (struct LowerSession *)l->lower;
+    if (w) w->lw_session_free();
     lmod_reset(l);
     w = lw_session_take(l, (void *)sym);
     if (!w) return 1;
@@ -1220,7 +1255,8 @@ pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
 pub void ct_lir_free(void)
 {
     struct LModule *l = lmod_get();
+    struct LowerSession *w = (struct LowerSession *)l->lower;
 
-    lir::lw_session_free((struct LowerSession *)l->lower);
+    if (w) w->lw_session_free();
     l->lower = 0;
 }

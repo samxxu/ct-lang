@@ -245,8 +245,8 @@ static int lw_hoist_scan_body(struct LowerSession *w, int teid, int top)
                                      lw_hoist_type(w, t->kids[0]),
                                      w->walk.hoist_block);
             if (temp <= 0) { w->flags.hard = 1; return -1; }
-            if (lir::lw_hoist_add(w, t->kids[0], temp) != 0
-                || lir::lw_hoist_entry(w, 1, temp, 0,
+            if (w->lw_hoist_add( t->kids[0], temp) != 0
+                || w->lw_hoist_entry( 1, temp, 0,
                                   lw_hoist_type(w, t->kids[0]), 0, 0) != 0) {
                 w->flags.hard = 1;
                 return -1;
@@ -261,8 +261,8 @@ static int lw_hoist_scan_body(struct LowerSession *w, int teid, int top)
                         : t->type);
         temp = lmod_new_temp(w->cursor.l, LTK_RECV, ty, w->walk.hoist_block);
         if (temp <= 0) { w->flags.hard = 1; return -1; }
-        if (lir::lw_hoist_into_add(w, (int)t->num, temp, t->aux == 2 ? 2 : 0) != 0
-            || lir::lw_hoist_entry(w, 3, temp, t->nkids >= 1 ? t->kids[0] : 0,
+        if (w->lw_hoist_into_add( (int)t->num, temp, t->aux == 2 ? 2 : 0) != 0
+            || w->lw_hoist_entry( 3, temp, t->nkids >= 1 ? t->kids[0] : 0,
                               ty, t->aux == 2 ? 2 : 0, teid) != 0) {
             w->flags.hard = 1;
             return -1;
@@ -312,7 +312,7 @@ static int lw_hoist_scan_body(struct LowerSession *w, int teid, int top)
                     return -1;
                 }
             }
-            if (lir::lw_hoist_lookup(w, root) > 0) break;
+            if (w->lw_hoist_lookup( root) > 0) break;
             if (tir::tmod_pools(w->cursor.m)->exprs[root - 1].kind == TK_CALL
                 || tir::tmod_pools(w->cursor.m)->exprs[root - 1].kind == TK_INTRINSIC) {
                 ok = tir::tmod_pools(w->cursor.m)->exprs[root - 1].target_kind == RT_DIRECT;
@@ -371,8 +371,8 @@ static int lw_hoist_scan_body(struct LowerSession *w, int teid, int top)
                         int temp = lmod_new_temp(w->cursor.l, LTK_TMP, hty,
                                                  w->walk.hoist_block);
                         if (temp <= 0) { w->flags.hard = 1; return -1; }
-                        if (lir::lw_hoist_add(w, chain[i], temp) != 0
-                            || lir::lw_hoist_entry(w, 2, temp, chain[i], hty, 0, 0) != 0) {
+                        if (w->lw_hoist_add( chain[i], temp) != 0
+                            || w->lw_hoist_entry( 2, temp, chain[i], hty, 0, 0) != 0) {
                             w->flags.hard = 1;
                             return -1;
                         }
@@ -393,7 +393,7 @@ static int lw_closure_arg(struct LowerSession *w, struct ct_texpr *t, int for_pa
 
     if (for_pair) {
         e = lmod_new_expr(w->cursor.l, LE_CLOSURE_PAIR, t->span.file, source::pos_new(t->span.line, t->span.col));
-        if (e > 0) w->cursor.l->exprs[e - 1].num = lir::lw_closure_var(w, t->text);
+        if (e > 0) w->cursor.l->exprs[e - 1].num = w->lw_closure_var( t->text);
     } else {
         e = lmod_new_expr(w->cursor.l, LE_CLOSURE_ARG, t->span.file, source::pos_new(t->span.line, t->span.col));
         if (e > 0) {
@@ -413,7 +413,7 @@ static int lw_expr_actual(struct LowerSession *w, int teid)
     if (teid <= 0 || teid > tir::tmod_pools(w->cursor.m)->nexprs) return 0;
     t = &tir::tmod_pools(w->cursor.m)->exprs[teid - 1];
     if (t->kind == TK_CLOSURE) return lw_closure_arg(w, t, 0);
-    if (t->kind == TK_NAME_LOCAL && lir::lw_closure_var(w, t->text) >= 0)
+    if (t->kind == TK_NAME_LOCAL && w->lw_closure_var( t->text) >= 0)
         return lw_closure_arg(w, t, 1);
     return lw_expr(w, teid);
 }
@@ -581,9 +581,9 @@ static int lw_explicit_release(struct LowerSession *w, struct ct_texpr *t)
     ri = t->kids[0];
     if (ri <= 0 || ri > tir::tmod_pools(w->cursor.m)->nexprs) return 0;
     if (tir::tmod_pools(w->cursor.m)->exprs[ri - 1].kind != TK_NAME_LOCAL) return 0;
-    oi = lir::lw_sb_find(w, tir::tmod_pools(w->cursor.m)->exprs[ri - 1].text);
-    if (oi >= 0 && lir::lw_own_at(w, oi)->own)
-        lir::lw_own_set_borrow(w, oi);
+    oi = w->lw_sb_find( tir::tmod_pools(w->cursor.m)->exprs[ri - 1].text);
+    if (oi >= 0 && w->lw_own_at( oi)->own)
+        w->lw_own_set_borrow( oi);
     return 0;
 }
 
@@ -615,7 +615,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
         return 0;
     }
     if (teid != w->walk.bypass_te && t->kind != TK_INTO_TARGET) {
-        int ht = lir::lw_hoist_lookup(w, teid);
+        int ht = w->lw_hoist_lookup( teid);
         if (ht > 0) {
             e = lmod_new_expr(w->cursor.l, LE_TEMP, t->span.file, source::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->flags.hard = 1; return 0; }
@@ -1033,7 +1033,7 @@ static int lw_eb_opt(struct LowerSession *w, struct ct_texpr *t)
        the receiver is not a stable place. The receiver prints its
        real expression inside the conditional's assignment, so the
        hoist map must not replace it here. */
-    int temp = t->nkids >= 1 ? lir::lw_hoist_lookup(w, t->kids[0]) : 0;
+    int temp = t->nkids >= 1 ? w->lw_hoist_lookup( t->kids[0]) : 0;
     int saved = w->walk.bypass_te;
     e = lmod_new_expr(w->cursor.l, LE_OPT, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { w->flags.hard = 1; return 0; }
@@ -1055,7 +1055,7 @@ static int lw_eb_into_target(struct LowerSession *w, struct ct_texpr *t)
     {
     /* the promoted receiver; the declaration and the spliced block
        were emitted at the statement head. */
-    int temp = lir::lw_hoist_into_lookup(w, (int)t->num);
+    int temp = w->lw_hoist_into_lookup( (int)t->num);
     if (temp <= 0) { lir::lw_abort(w, "L7630"); return 0; }
     e = lmod_new_expr(w->cursor.l, LE_TEMP, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { w->flags.hard = 1; return 0; }
@@ -1071,13 +1071,13 @@ static int lw_eb_into_self(struct LowerSession *w, struct ct_texpr *t)
     int e;
     {
     int owner = (int)t->num;
-    int temp = lir::lw_hoist_into_lookup(w, owner);
+    int temp = w->lw_hoist_into_lookup( owner);
     if (temp <= 0) { lir::lw_abort(w, "L7640"); return 0; }
     e = lmod_new_expr(w->cursor.l, LE_TEMP, t->span.file, source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { w->flags.hard = 1; return 0; }
     w->cursor.l->exprs[e - 1].num = temp;
     if (t->aux == 1) w->cursor.l->exprs[e - 1].op = 0;
-    else if (lir::lw_hoist_into_cat(w, owner) == 2)
+    else if (w->lw_hoist_into_cat( owner) == 2)
         w->cursor.l->exprs[e - 1].op = 1;
     else w->cursor.l->exprs[e - 1].op = 0;
     w->cursor.l->exprs[e - 1].type = lir::lw_type(w, t->type);
@@ -1384,7 +1384,7 @@ static int lw_eb_call_closure(struct LowerSession *w, struct ct_texpr *t)
     e = lmod_new_expr(w->cursor.l, LE_CLOSURE_CALL, t->span.file,
                       source::pos_new(t->span.line, t->span.col));
     if (e <= 0) { w->flags.hard = 1; return 0; }
-    w->cursor.l->exprs[e - 1].num = lir::lw_closure_var(w, t->text);
+    w->cursor.l->exprs[e - 1].num = w->lw_closure_var( t->text);
     w->cursor.l->exprs[e - 1].type = lir::lw_type(w, t->type);
     for (i = 0; i < t->nkids; i++) {
         int kid = lw_expr_actual(w, t->kids[i]);
@@ -1406,7 +1406,7 @@ static int lw_eb_call_virtual(struct LowerSession *w, struct ct_texpr *t)
        this stage does not model. */
     int rk = tir::tmod_pools(w->cursor.m)->exprs[t->kids[0] - 1].kind;
     int trait_len = 0;
-    if (lir::lw_hoist_lookup(w, t->kids[0]) <= 0
+    if (w->lw_hoist_lookup( t->kids[0]) <= 0
         && rk != TK_NAME_LOCAL && rk != TK_NAME_GLOBAL
         && rk != TK_FIELD && rk != TK_INDEX
         && rk != TK_CALL && rk != TK_INTRINSIC
@@ -1624,7 +1624,7 @@ static int lw_eb_call(struct LowerSession *w, struct ct_texpr *t)
                 }
             }
 
-    if (lir::lw_closure_var(w, t->text) >= 0)
+    if (w->lw_closure_var( t->text) >= 0)
         return lw_eb_call_closure(w, t);
     if (t->target_kind == RT_VIRTUAL && t->nkids >= 1)
         return lw_eb_call_virtual(w, t);

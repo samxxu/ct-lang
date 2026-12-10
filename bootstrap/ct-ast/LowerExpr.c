@@ -479,6 +479,7 @@ struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
 struct lir_LirExpect;
+struct lir_ct_LwSessionFactory;
 struct lir_LowerConfig;
 struct emit_LirPrint;
 struct emit_EntryWriter;
@@ -631,7 +632,7 @@ static __attribute__((unused)) int ct_lw_hoist_scan_body(struct lir_LowerSession
                 w->flags.hard = 1;
                 return (-1);
             }
-            if (((ct_lir_lw_hoist_add(w, t->kids[0], temp) != 0) || (ct_lir_lw_hoist_entry(w, 1, temp, 0, ct_lw_hoist_type(w, t->kids[0]), 0, 0) != 0)))             {
+            if (((ct_lir_LowerSession_lw_hoist_add(w, t->kids[0], temp) != 0) || (ct_lir_LowerSession_lw_hoist_entry(w, 1, temp, 0, ct_lw_hoist_type(w, t->kids[0]), 0, 0) != 0)))             {
                 w->flags.hard = 1;
                 return (-1);
             }
@@ -649,7 +650,7 @@ static __attribute__((unused)) int ct_lw_hoist_scan_body(struct lir_LowerSession
             w->flags.hard = 1;
             return (-1);
         }
-        if (((ct_lir_lw_hoist_into_add(w, (int)(t->num), temp, ((t->aux == 2) ? 2 : 0)) != 0) || (ct_lir_lw_hoist_entry(w, 3, temp, ((t->nkids >= 1) ? t->kids[0] : 0), ty, ((t->aux == 2) ? 2 : 0), teid) != 0)))         {
+        if (((ct_lir_LowerSession_lw_hoist_into_add(w, (int)(t->num), temp, ((t->aux == 2) ? 2 : 0)) != 0) || (ct_lir_LowerSession_lw_hoist_entry(w, 3, temp, ((t->nkids >= 1) ? t->kids[0] : 0), ty, ((t->aux == 2) ? 2 : 0), teid) != 0)))         {
             w->flags.hard = 1;
             return (-1);
         }
@@ -697,7 +698,7 @@ static __attribute__((unused)) int ct_lw_hoist_scan_body(struct lir_LowerSession
                     return (-1);
                 }
             }
-            if (ct_lir_lw_hoist_lookup(w, root) > 0)             {
+            if (ct_lir_LowerSession_lw_hoist_lookup(w, root) > 0)             {
                 break;
             }
             if (((ct_tir_tmod_pools(w->cursor.m)->exprs[(root - 1)].kind == TK_CALL) || (ct_tir_tmod_pools(w->cursor.m)->exprs[(root - 1)].kind == TK_INTRINSIC)))             {
@@ -755,7 +756,7 @@ static __attribute__((unused)) int ct_lw_hoist_scan_body(struct lir_LowerSession
                             w->flags.hard = 1;
                             return (-1);
                         }
-                        if (((ct_lir_lw_hoist_add(w, chain[i], temp) != 0) || (ct_lir_lw_hoist_entry(w, 2, temp, chain[i], hty, 0, 0) != 0)))                         {
+                        if (((ct_lir_LowerSession_lw_hoist_add(w, chain[i], temp) != 0) || (ct_lir_LowerSession_lw_hoist_entry(w, 2, temp, chain[i], hty, 0, 0) != 0)))                         {
                             w->flags.hard = 1;
                             return (-1);
                         }
@@ -777,7 +778,7 @@ static __attribute__((unused)) int ct_lw_closure_arg(struct lir_LowerSession * w
     if (for_pair)     {
         e = ct_lir_lmod_new_expr(w->cursor.l, LE_CLOSURE_PAIR, t->span.file, ct_source_pos_new(t->span.line, t->span.col));
         if (e > 0)         {
-            w->cursor.l->exprs[(e - 1)].num = ct_lir_lw_closure_var(w, t->text);
+            w->cursor.l->exprs[(e - 1)].num = ct_lir_LowerSession_lw_closure_var(w, t->text);
         }
     }
     else     {
@@ -803,7 +804,7 @@ static __attribute__((unused)) int ct_lw_expr_actual(struct lir_LowerSession * w
     if (t->kind == TK_CLOSURE)     {
         return ct_lw_closure_arg(w, t, 0);
     }
-    if (((t->kind == TK_NAME_LOCAL) && (ct_lir_lw_closure_var(w, t->text) >= 0)))     {
+    if (((t->kind == TK_NAME_LOCAL) && (ct_lir_LowerSession_lw_closure_var(w, t->text) >= 0)))     {
         return ct_lw_closure_arg(w, t, 1);
     }
     return ct_lir_lw_expr(w, teid);
@@ -998,9 +999,9 @@ static __attribute__((unused)) int ct_lw_explicit_release(struct lir_LowerSessio
     if (ct_tir_tmod_pools(w->cursor.m)->exprs[(ri - 1)].kind != TK_NAME_LOCAL)     {
         return 0;
     }
-    oi = ct_lir_lw_sb_find(w, ct_tir_tmod_pools(w->cursor.m)->exprs[(ri - 1)].text);
-    if (((oi >= 0) && ct_lir_lw_own_at(w, oi)->own))     {
-        ct_lir_lw_own_set_borrow(w, oi);
+    oi = ct_lir_LowerSession_lw_sb_find(w, ct_tir_tmod_pools(w->cursor.m)->exprs[(ri - 1)].text);
+    if (((oi >= 0) && ct_lir_LowerSession_lw_own_at(w, oi)->own))     {
+        ct_lir_LowerSession_lw_own_set_borrow(w, oi);
     }
     return 0;
 }
@@ -1034,7 +1035,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct lir_LowerSession * w, 
         return 0;
     }
     if (((teid != w->walk.bypass_te) && (t->kind != TK_INTO_TARGET)))     {
-        int ht = ct_lir_lw_hoist_lookup(w, teid);
+        int ht = ct_lir_LowerSession_lw_hoist_lookup(w, teid);
         if (ht > 0)         {
             e = ct_lir_lmod_new_expr(w->cursor.l, LE_TEMP, t->span.file, ct_source_pos_new(t->span.line, t->span.col));
             if (e <= 0)             {
@@ -1488,7 +1489,7 @@ static __attribute__((unused)) int ct_lw_eb_opt(struct lir_LowerSession * w, str
     int e;
     int i;
     {
-        int temp = ((t->nkids >= 1) ? ct_lir_lw_hoist_lookup(w, t->kids[0]) : 0);
+        int temp = ((t->nkids >= 1) ? ct_lir_LowerSession_lw_hoist_lookup(w, t->kids[0]) : 0);
         int saved = w->walk.bypass_te;
         e = ct_lir_lmod_new_expr(w->cursor.l, LE_OPT, t->span.file, ct_source_pos_new(t->span.line, t->span.col));
         if (e <= 0)         {
@@ -1516,7 +1517,7 @@ static __attribute__((unused)) int ct_lw_eb_opt(struct lir_LowerSession * w, str
 static __attribute__((unused)) int ct_lw_eb_into_target(struct lir_LowerSession * w, struct tir_ct_texpr * t) {
     int e;
     {
-        int temp = ct_lir_lw_hoist_into_lookup(w, (int)(t->num));
+        int temp = ct_lir_LowerSession_lw_hoist_into_lookup(w, (int)(t->num));
         if (temp <= 0)         {
             ct_lir_lw_abort(w, "L7630");
             return 0;
@@ -1537,7 +1538,7 @@ static __attribute__((unused)) int ct_lw_eb_into_self(struct lir_LowerSession * 
     int e;
     {
         int owner = (int)(t->num);
-        int temp = ct_lir_lw_hoist_into_lookup(w, owner);
+        int temp = ct_lir_LowerSession_lw_hoist_into_lookup(w, owner);
         if (temp <= 0)         {
             ct_lir_lw_abort(w, "L7640");
             return 0;
@@ -1552,7 +1553,7 @@ static __attribute__((unused)) int ct_lw_eb_into_self(struct lir_LowerSession * 
             w->cursor.l->exprs[(e - 1)].op = 0;
         }
         else         {
-            if (ct_lir_lw_hoist_into_cat(w, owner) == 2)             {
+            if (ct_lir_LowerSession_lw_hoist_into_cat(w, owner) == 2)             {
                 w->cursor.l->exprs[(e - 1)].op = 1;
             }
             else             {
@@ -1881,7 +1882,7 @@ static __attribute__((unused)) int ct_lw_eb_call_closure(struct lir_LowerSession
         w->flags.hard = 1;
         return 0;
     }
-    w->cursor.l->exprs[(e - 1)].num = ct_lir_lw_closure_var(w, t->text);
+    w->cursor.l->exprs[(e - 1)].num = ct_lir_LowerSession_lw_closure_var(w, t->text);
     w->cursor.l->exprs[(e - 1)].type = ct_lir_lw_type(w, t->type);
     for (i = 0; i < t->nkids; i++)     {
         int kid = ct_lw_expr_actual(w, t->kids[i]);
@@ -1901,7 +1902,7 @@ static __attribute__((unused)) int ct_lw_eb_call_virtual(struct lir_LowerSession
     int i;
     int rk = ct_tir_tmod_pools(w->cursor.m)->exprs[(t->kids[0] - 1)].kind;
     int trait_len = 0;
-    if ((((((((((ct_lir_lw_hoist_lookup(w, t->kids[0]) <= 0) && (rk != TK_NAME_LOCAL)) && (rk != TK_NAME_GLOBAL)) && (rk != TK_FIELD)) && (rk != TK_INDEX)) && (rk != TK_CALL)) && (rk != TK_INTRINSIC)) && (rk != TK_INTO_SELF)) && (rk != TK_INTO_TARGET)))     {
+    if ((((((((((ct_lir_LowerSession_lw_hoist_lookup(w, t->kids[0]) <= 0) && (rk != TK_NAME_LOCAL)) && (rk != TK_NAME_GLOBAL)) && (rk != TK_FIELD)) && (rk != TK_INDEX)) && (rk != TK_CALL)) && (rk != TK_INTRINSIC)) && (rk != TK_INTO_SELF)) && (rk != TK_INTO_TARGET)))     {
         ct_lir_lw_abort(w, "L4530");
         return 0;
     }
@@ -2107,7 +2108,7 @@ static __attribute__((unused)) int ct_lw_eb_call(struct lir_LowerSession * w, st
             return 0;
         }
     }
-    if (ct_lir_lw_closure_var(w, t->text) >= 0)     {
+    if (ct_lir_LowerSession_lw_closure_var(w, t->text) >= 0)     {
         return ct_lw_eb_call_closure(w, t);
     }
     if (((t->target_kind == RT_VIRTUAL) && (t->nkids >= 1)))     {

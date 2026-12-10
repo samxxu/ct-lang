@@ -308,12 +308,12 @@ pub int lw_sb_release_stmt(struct LowerSession *w, int i, int kind, int ind_span
     (void)kind;
     e = lmod_new_expr(w->cursor.l, LE_NAME, 0, source::pos_new(0, 0));
     if (e <= 0) { w->flags.hard = 1; return -1; }
-    w->cursor.l->exprs[e - 1].text = lir::lw_own_at(w, i)->name;
+    w->cursor.l->exprs[e - 1].text = w->lw_own_at( i)->name;
     w->cursor.l->exprs[e - 1].type = lmod_type(w->cursor.l, "void");
     sid = lmod_new_stmt(w->cursor.l, LS_RELEASE, 0, source::pos_new(0, 0));
     if (sid <= 0) { w->flags.hard = 1; return -1; }
     w->cursor.l->stmts[sid - 1].expr = e;
-    w->cursor.l->stmts[sid - 1].name = lir::lw_own_at(w, i)->prefix;
+    w->cursor.l->stmts[sid - 1].name = w->lw_own_at( i)->prefix;
     return sid;
 }
 pub int lw_jump_cleanups(struct LowerSession *w, int block, int edge, int is_cont,
@@ -423,11 +423,11 @@ pub int lw_sb_tail(struct LowerSession *w, int blk)
     if (w->cursor.l->blocks[blk - 1].term == LT_RETURN
         || w->cursor.l->blocks[blk - 1].term == LT_JUMP
         || w->cursor.l->blocks[blk - 1].term == LT_GOTO) return 0;
-    for (q = lir::lw_own_count(w) - 1; q >= 0; q--) {
+    for (q = w->lw_own_count() - 1; q >= 0; q--) {
         int rsid;
-        if (lir::lw_own_at(w, q)->block != blk || !lir::lw_own_at(w, q)->own
-            || lir::lw_own_at(w, q)->notail) continue;
-        rsid = lw_sb_release_stmt(w, q, lir::lw_own_at(w, q)->kind, 0);
+        if (w->lw_own_at( q)->block != blk || !w->lw_own_at( q)->own
+            || w->lw_own_at( q)->notail) continue;
+        rsid = lw_sb_release_stmt(w, q, w->lw_own_at( q)->kind, 0);
         if (rsid <= 0) return -1;
         if (lmod_block_add_tail(w->cursor.l, blk, rsid) != 0) {
             w->flags.hard = 1;

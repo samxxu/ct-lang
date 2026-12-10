@@ -405,6 +405,7 @@ struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
 struct lir_LirExpect;
+struct lir_ct_LwSessionFactory;
 struct lir_LowerConfig;
 struct emit_LirPrint;
 struct emit_EntryWriter;
@@ -449,6 +450,8 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct lir_ct_LwSessionFactory {
+};
 void ct_lir_ct_lir_report_printed(void);
 void ct_lir_ct_lir_set_switch(int);
 void ct_lir_ct_lir_default_build(void);
@@ -463,5 +466,6 @@ int ct_lir_ct_lir_ready(void);
 int ct_lir_ct_lir_build_program(int, const char *, const char *, const char *, int, int, void *);
 int ct_lir_ct_lir_build_unit(void *, int, int, void *);
 void ct_lir_ct_lir_free(void);
+struct lir_LowerSession * ct_lir_ct_LwSessionFactory_lw_session_new();
 
 #endif
