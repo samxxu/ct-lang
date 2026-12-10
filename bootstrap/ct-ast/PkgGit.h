@@ -533,6 +533,7 @@ struct pkg_ShaPaths;
 struct pkg_PkgLock;
 struct pkg_LockRow;
 struct pkg_LockParsedRow;
+struct pkg_ct_PkgGitNs;
 struct pkg_PkgGit;
 struct pkg_ct_Cache;
 struct pkg_ct_Fetched;
@@ -541,16 +542,18 @@ struct pkg_ct_InstallPlanner;
 struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
+struct pkg_ct_PkgGitNs {
+};
 struct pkg_PkgGit {
     int unused;
 };
-int ct_pkg_pkgo_git_diag(struct pkg_Pkg *, const char *, const char *, const char *);
-int ct_pkg_pkgo_scrub(struct pkg_Pkg *, const char *, char * *, int *);
-int ct_pkg_pkgo_git_avail(struct pkg_Pkg *);
-int ct_pkg_pkgo_sh_quote(struct pkg_Pkg *, const char *, char * *, int *);
-int ct_pkg_pkgo_sh_quote_flags(struct pkg_Pkg *, const char *, char * *, int *);
-int ct_pkg_pkgo_git_run(struct pkg_Pkg *, const char *, const char *, const char *);
-int ct_pkg_pkgo_read_line_of(struct pkg_Pkg *, const char *, char * *, int *);
-int ct_pkg_pkgo_git_pick_tag(struct pkg_Pkg *, const char *, const char *, const char *, char *, size_t);
+int ct_pkg_ct_PkgGitNs_pkgo_scrub(struct pkg_Pkg * self_, const char * in, char * * out, int * cap);
+int ct_pkg_ct_PkgGitNs_pkgo_git_diag(struct pkg_Pkg * self_, const char * errfile, const char * cache, const char * spec);
+int ct_pkg_ct_PkgGitNs_pkgo_git_avail(struct pkg_Pkg * self_);
+int ct_pkg_ct_PkgGitNs_pkgo_sh_quote(struct pkg_Pkg * self_, const char * s, char * * out, int * cap);
+int ct_pkg_ct_PkgGitNs_pkgo_sh_quote_flags(struct pkg_Pkg * self_, const char * s, char * * out, int * cap);
+int ct_pkg_ct_PkgGitNs_pkgo_git_run(struct pkg_Pkg * self_, const char * errfile, const char * cmd, const char * outfile);
+int ct_pkg_ct_PkgGitNs_pkgo_read_line_of(struct pkg_Pkg * self_, const char * path, char * * buf, int * cap);
+int ct_pkg_ct_PkgGitNs_pkgo_git_pick_tag(struct pkg_Pkg * self_, const char * errfile, const char * cache, const char * range, char * tag, size_t tcap);
 
 #endif

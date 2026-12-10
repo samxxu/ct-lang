@@ -19,21 +19,54 @@ import pkg::PkgMeta;
 #define MAX_PKG_GITERR 8
 
 namespace pkg;
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_PkgGitNs {
+}
+
 /* A unit file is named after its main type; nothing instantiates it. */
 pub struct PkgGit {
     int unused;
 }
 
-pub int pkgo_git_diag(struct Pkg *self, const char *errfile, const char *cache, const char *spec);
-pub int pkgo_scrub(struct Pkg *self, const char *in, char **out, int *cap);
-pub int pkgo_git_avail(struct Pkg *self);
-pub int pkgo_sh_quote(struct Pkg *self, const char *s, char **out, int *cap);
-pub int pkgo_sh_quote_flags(struct Pkg *self, const char *s, char **out, int *cap);
-pub int pkgo_git_run(struct Pkg *self, const char *errfile, const char *cmd, const char *outfile);
-pub int pkgo_read_line_of(struct Pkg *self, const char *path, char **buf, int *cap);
-pub int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cache, const char *range, char *tag, size_t tcap);
 
-    int pkgo_git_diag(struct Pkg *self, const char *errfile, const char *cache,
+struct ct_PkgGitNs;
+impl ct_PkgGitNs {
+    pub static int pkgo_scrub(struct Pkg *self_, const char *in, char **out, int *cap)
+    {
+        const char *p, *q, *at;
+        size_t o;
+
+        if (pkgo_text_grow(self_, out, cap, (int)strlen(in) + 1) != 0) return -1;
+        o = 0;
+        p = in;
+        while (*p) {
+            if (p[0] == ':' && p[1] == '/' && p[2] == '/') {
+                q = p + 3;
+                at = 0;
+                while (*q && *q != '/' && *q != '?' && *q != '#'
+                       && *q != ' ' && *q != '\'' && *q != '"') {
+                    if (*q == '@') { at = q; break; }
+                    q++;
+                }
+                if (at != 0) {
+                    memcpy(*out + o, "://***@", 7);
+                    o += 7;
+                    p = at + 1;
+                    continue;
+                }
+            }
+            (*out)[o] = *p;
+            o++;
+            p++;
+        }
+        (*out)[o] = 0;
+        return 0;
+    }
+}
+struct ct_PkgGitNs;
+impl ct_PkgGitNs {
+    pub static int pkgo_git_diag(struct Pkg *self_, const char *errfile, const char *cache,
                             const char *spec)
     {
         FILE *f;
@@ -61,14 +94,14 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cac
             ring[i] = 0;
             ringcap[i] = 0;
         }
-        if (pkgo_text_begin(self, &all, &allcap) != 0) {
+        if (pkgo_text_begin(self_, &all, &allcap) != 0) {
             fprintf(stderr, "  git said: (out of memory while collecting git output)\n");
             remove(errfile);
             return -1;
         }
         f = fopen(errfile, "r");
         if (f != 0) {
-            while ((fr = pkgo_text_fgets(self, &line, &linecap, f)) == 1) {
+            while ((fr = pkgo_text_fgets(self_, &line, &linecap, f)) == 1) {
                 ll = strlen(line);
                 while (ll > 0 && (line[ll - 1] == '\n' || line[ll - 1] == '\r')) {
                     ll--;
@@ -76,8 +109,8 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cac
                 }
                 if (line[0] == 0) continue;
                 slot = n % MAX_PKG_GITERR;
-                if (pkgo_text_begin(self, &ring[slot], &ringcap[slot]) != 0
-                    || pkgo_text_cat(self, &ring[slot], &ringcap[slot], line) != 0) {
+                if (pkgo_text_begin(self_, &ring[slot], &ringcap[slot]) != 0
+                    || pkgo_text_cat(self_, &ring[slot], &ringcap[slot], line) != 0) {
                     /* S1a-0 C2h: the ring is bounded by TEXT_LIMIT, not 1024. */
                     if (!over) {
                         fprintf(stderr, "  git said: (failure output over 65536 bytes; "
@@ -85,9 +118,9 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cac
                         over = 1;
                     }
                 }
-                if (pkgo_scrub(self, line, &scrubbed, &scrubbedcap) != 0
-                    || pkgo_text_cat(self, &all, &allcap, scrubbed) != 0
-                    || pkgo_text_cat(self, &all, &allcap, "\n") != 0) {
+                if (ct_PkgGitNs::pkgo_scrub(self_, line, &scrubbed, &scrubbedcap) != 0
+                    || pkgo_text_cat(self_, &all, &allcap, scrubbed) != 0
+                    || pkgo_text_cat(self_, &all, &allcap, "\n") != 0) {
                     /* S1a-0 C2e: the summary stops at TEXT_LIMIT instead of
                        silently cutting a line; say so once. */
                     if (!over) {
@@ -110,7 +143,7 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cac
         if (shown > 0) {
             fprintf(stderr, "  git said (last %d line(s); credentials redacted):\n", shown);
             for (i = start; i < n; i++) {
-                if (pkgo_scrub(self, ring[i % MAX_PKG_GITERR], &scrubbed, &scrubbedcap) == 0)
+                if (ct_PkgGitNs::pkgo_scrub(self_, ring[i % MAX_PKG_GITERR], &scrubbed, &scrubbedcap) == 0)
                     fprintf(stderr, "    %s\n", scrubbed);
             }
         }
@@ -192,55 +225,33 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cac
         remove(errfile);
         return 0;
     }
-    int pkgo_scrub(struct Pkg *self, const char *in, char **out, int *cap)
+}
+struct ct_PkgGitNs;
+impl ct_PkgGitNs {
+    pub static int pkgo_git_avail(struct Pkg *self_)
     {
-        const char *p, *q, *at;
-        size_t o;
-
-        if (pkgo_text_grow(self, out, cap, (int)strlen(in) + 1) != 0) return -1;
-        o = 0;
-        p = in;
-        while (*p) {
-            if (p[0] == ':' && p[1] == '/' && p[2] == '/') {
-                q = p + 3;
-                at = 0;
-                while (*q && *q != '/' && *q != '?' && *q != '#'
-                       && *q != ' ' && *q != '\'' && *q != '"') {
-                    if (*q == '@') { at = q; break; }
-                    q++;
-                }
-                if (at != 0) {
-                    memcpy(*out + o, "://***@", 7);
-                    o += 7;
-                    p = at + 1;
-                    continue;
-                }
-            }
-            (*out)[o] = *p;
-            o++;
-            p++;
-        }
-        (*out)[o] = 0;
-        return 0;
-    }
-    int pkgo_git_avail(struct Pkg *self)
-    {
-        (void)self;
+        (void)self_;
         return system("git --version >/dev/null 2>&1") == 0;
     }
-    int pkgo_sh_quote(struct Pkg *self, const char *s, char **out, int *cap)
+}
+struct ct_PkgGitNs;
+impl ct_PkgGitNs {
+    pub static int pkgo_sh_quote(struct Pkg *self_, const char *s, char **out, int *cap)
     {
-        if (*out == 0 && pkgo_text_grow(self, out, cap, 1) != 0) return -1;
+        if (*out == 0 && pkgo_text_grow(self_, out, cap, 1) != 0) return -1;
         (*out)[0] = 0;
-        return pkgo_text_quote(self, out, cap, s);
+        return pkgo_text_quote(self_, out, cap, s);
     }
-    int pkgo_sh_quote_flags(struct Pkg *self, const char *s, char **out, int *cap)
+}
+struct ct_PkgGitNs;
+impl ct_PkgGitNs {
+    pub static int pkgo_sh_quote_flags(struct Pkg *self_, const char *s, char **out, int *cap)
     {
         const char *p;
         const char *start;
         char tok[1024];
         int n;
-        if (*out == 0 && pkgo_text_grow(self, out, cap, 1) != 0) return -1;
+        if (*out == 0 && pkgo_text_grow(self_, out, cap, 1) != 0) return -1;
         (*out)[0] = 0;
         if (!s) return 0;
         p = s;
@@ -254,12 +265,15 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cac
             memcpy(tok, start, (size_t)n);
             tok[n] = 0;
             if (strpbrk(tok, ";|&$`<>\\\"'") != 0) return -2;
-            if ((*out)[0] && pkgo_text_cat(self, out, cap, " ") != 0) return -1;
-            if (pkgo_text_quote(self, out, cap, tok) != 0) return -1;
+            if ((*out)[0] && pkgo_text_cat(self_, out, cap, " ") != 0) return -1;
+            if (pkgo_text_quote(self_, out, cap, tok) != 0) return -1;
         }
         return 0;
     }
-    int pkgo_git_run(struct Pkg *self, const char *errfile, const char *cmd, const char *outfile)
+}
+struct ct_PkgGitNs;
+impl ct_PkgGitNs {
+    pub static int pkgo_git_run(struct Pkg *self_, const char *errfile, const char *cmd, const char *outfile)
     {
         char *full, *qo, *qe;
         int fullcap, qocap, qecap;
@@ -268,7 +282,7 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cac
         const char *limit, *rest, *ef;
         size_t i;
         int rc;
-        (void)self;
+        (void)self_;
 
         full = 0;
         fullcap = 0;
@@ -306,28 +320,28 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cac
            cache path that expands past the old 2048 bytes still composes. */
         ef = errfile;
         if (ef != 0 && ef[0] != 0) {
-            if (pkgo_sh_quote(self, ef, &qe, &qecap) != 0) return -1;
+            if (ct_PkgGitNs::pkgo_sh_quote(self_, ef, &qe, &qecap) != 0) return -1;
         }
         if (outfile != 0) {
-            if (pkgo_sh_quote(self, outfile, &qo, &qocap) != 0) return -1;
+            if (ct_PkgGitNs::pkgo_sh_quote(self_, outfile, &qo, &qocap) != 0) return -1;
         }
         if (outfile != 0 && qe != 0) {
-            rc = pkg_text_printf(self, &full, &fullcap,
+            rc = pkg_text_printf(self_, &full, &fullcap,
                                  "umask 077; GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true %s"
                                  "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 "
                                  "%s > %s 2> %s", pre, rest, qo, qe);
         } else if (outfile != 0) {
-            rc = pkg_text_printf(self, &full, &fullcap,
+            rc = pkg_text_printf(self_, &full, &fullcap,
                                  "GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true %s"
                                  "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 "
                                  "%s > %s 2>/dev/null", pre, rest, qo);
         } else if (qe != 0) {
-            rc = pkg_text_printf(self, &full, &fullcap,
+            rc = pkg_text_printf(self_, &full, &fullcap,
                                  "umask 077; GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true %s"
                                  "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 "
                                  "%s 2> %s", pre, rest, qe);
         } else {
-            rc = pkg_text_printf(self, &full, &fullcap,
+            rc = pkg_text_printf(self_, &full, &fullcap,
                                  "GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true %s"
                                  "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 "
                                  "%s 2>/dev/null", pre, rest);
@@ -338,7 +352,10 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cac
         }
         return system(full);
     }
-    int pkgo_read_line_of(struct Pkg *self, const char *path, char **buf, int *cap)
+}
+struct ct_PkgGitNs;
+impl ct_PkgGitNs {
+    pub static int pkgo_read_line_of(struct Pkg *self_, const char *path, char **buf, int *cap)
     {
         FILE *f;
         size_t n;
@@ -347,11 +364,11 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cac
         n = 0;
         f = fopen(path, "r");
         if (!f) return -1;
-        if (pkgo_text_grow(self, buf, cap, 1) != 0) { fclose(f); return -1; }
+        if (pkgo_text_grow(self_, buf, cap, 1) != 0) { fclose(f); return -1; }
         c = fgetc(f);
         while (c != EOF && c != '\n' && c != '\r') {
             if (n + 2 > (size_t)(*cap)) {
-                if (pkgo_text_grow(self, buf, cap, (int)(n + 2)) != 0) {
+                if (pkgo_text_grow(self_, buf, cap, (int)(n + 2)) != 0) {
                     fclose(f);
                     return -1;
                 }
@@ -364,7 +381,10 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cac
         (*buf)[n] = 0;
         return 0;
     }
-    int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cache, const char *range, char *tag, size_t tcap)
+}
+struct ct_PkgGitNs;
+impl ct_PkgGitNs {
+    pub static int pkgo_git_pick_tag(struct Pkg *self_, const char *errfile, const char *cache, const char *range, char *tag, size_t tcap)
     {
         char *q1, *cmd, *out, *root, *line;
         int q1cap, cmdcap, outcap, rootcap, linecap;
@@ -384,13 +404,13 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cac
         linecap = 0;
         home = getenv("HOME");
         if (!home || !home[0]) return -1;
-        if (pkg_text_printf(self, &root, &rootcap, "%s/.cache/ct-pkg", home) != 0) return -1;
-        if (pkg_text_printf(self, &out, &outcap, "%s/.ct-pkg.tags", root) != 0) return -1;
+        if (pkg_text_printf(self_, &root, &rootcap, "%s/.cache/ct-pkg", home) != 0) return -1;
+        if (pkg_text_printf(self_, &out, &outcap, "%s/.ct-pkg.tags", root) != 0) return -1;
         tag[0] = 0;
         want_latest = (!range || !range[0] || strcmp(range, "*") == 0);
-        if (pkgo_sh_quote(self, cache, &q1, &q1cap) != 0) return -1;
-        if (pkg_text_printf(self, &cmd, &cmdcap, "git -C %s tag -l", q1) != 0) return -1;
-        if (pkgo_git_run(self, errfile, cmd, out) != 0) return -1;
+        if (ct_PkgGitNs::pkgo_sh_quote(self_, cache, &q1, &q1cap) != 0) return -1;
+        if (pkg_text_printf(self_, &cmd, &cmdcap, "git -C %s tag -l", q1) != 0) return -1;
+        if (ct_PkgGitNs::pkgo_git_run(self_, errfile, cmd, out) != 0) return -1;
 
         f = fopen(out, "r");
         if (!f) return -1;
@@ -399,7 +419,7 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cac
             char *ls, *le, *vp;
             const char *tmp;
             size_t vl, tl, ll;
-            fr = pkgo_text_fgets(self, &line, &linecap, f);
+            fr = pkgo_text_fgets(self_, &line, &linecap, f);
             if (fr < 0) { fclose(f); return -1; }
             if (fr == 0) break;
             ll = strlen(line);
@@ -419,15 +439,15 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cac
                 vl = vl - 1;
             }
             if (vl == 0) continue;
-            tmp = pkgo_text_dupn(self, vp, vl);
+            tmp = pkgo_text_dupn(self_, vp, vl);
             if (!tmp) continue;
-            if (pkgo_version_parse(self, tmp, v) != 0) continue;
-            if (!pkgo_range_match(self, range, tmp)) continue;
+            if (pkgo_version_parse(self_, tmp, v) != 0) continue;
+            if (!pkgo_range_match(self_, range, tmp)) continue;
             tl = (size_t)(le - ls);
             if (tl == 0 || tl >= tcap) continue;
             if (!have
-                || (want_latest ? pkgo_version_cmp(self, v, best) > 0
-                                : pkgo_version_cmp(self, v, best) < 0)) {
+                || (want_latest ? pkgo_version_cmp(self_, v, best) > 0
+                                : pkgo_version_cmp(self_, v, best) < 0)) {
                 memcpy(tag, ls, tl);
                 tag[tl] = 0;
                 best[0] = v[0];
@@ -441,3 +461,4 @@ pub int pkgo_git_pick_tag(struct Pkg *self, const char *errfile, const char *cac
         if (!range || !range[0] || strcmp(range, "*") == 0) return -2;
         return -1;
     }
+}

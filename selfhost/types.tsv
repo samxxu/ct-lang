@@ -530,6 +530,7 @@ pkg	PkgText	row
 pkg	Sha256	row
 pkg	ShaPaths	row
 pkg	ct_IndexModelNs	host
+pkg	ct_PkgGitNs	host
 cli	Command	row
 cli	Driver	session
 cli	SourceScan	row

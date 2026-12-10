@@ -102,7 +102,7 @@ impl GitFetcherOps for ct_GitFetcher {
         self->refresh = refresh;
         /* G8: the availability probe is per fetch record, before any network
            step; a missing git is a named error at the caller. */
-        self->available = pkgo_git_avail(arena);
+        self->available = ct_PkgGitNs::pkgo_git_avail(arena);
         return 0;
     }
 
@@ -138,7 +138,7 @@ impl GitFetcherOps for ct_GitFetcher {
         /* F07 / SEC-11: validate before the URL is quoted into a git argv; an
            option-shaped or scp-like URL never reaches the command line. */
         if (pkg_url_validate(url) != 0) return -1;
-        if (pkgo_scrub(self_arena, url, &c->surl, &c->surl_cap) != 0) return -1;
+        if (ct_PkgGitNs::pkgo_scrub(self_arena, url, &c->surl, &c->surl_cap) != 0) return -1;
         if (depth > MAX_PKG_DEPTH) {
             fprintf(stderr, "ctc: dependency chain is too deep at '%s'\n", name);
             return -1;
@@ -216,7 +216,7 @@ impl GitFetcherOps for ct_GitFetcher {
                                    "%s", url) != 0) {
             return -1;
         }
-        if (pkgo_scrub(self_arena, diag_spec, &c->sdiag, &c->sdiag_cap) != 0) return -1;
+        if (ct_PkgGitNs::pkgo_scrub(self_arena, diag_spec, &c->sdiag, &c->sdiag_cap) != 0) return -1;
         if (stat(c->gitdir, &st) != 0) c->fresh = 1;
         else if (!S_ISDIR(st.st_mode)) c->fresh = 1;
         /* G8's depth bound and the git probe ran before this point; the next
@@ -248,7 +248,7 @@ impl GitFetcherOps for ct_GitFetcher {
                partial clone leaves a non-empty directory a fresh clone
                refuses. `fresh` never goes back to the reuse branch. */
             if (stat(c->cache, &st) == 0) {
-                if (pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
+                if (ct_PkgGitNs::pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
                 if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
                     || pkg_text_printf(self_arena, &cmd, &cmdcap,
                                        "rm -rf %s", q2) != 0)
@@ -263,20 +263,20 @@ impl GitFetcherOps for ct_GitFetcher {
         if (!c->fresh) {
             /* G3: an existing `.git` must point at the same origin; silently
                reusing another source would install the wrong tree. */
-            if (pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
+            if (ct_PkgGitNs::pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
             if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
                 || pkg_text_printf(self_arena, &cmd, &cmdcap,
                                    "git -C %s config --get remote.origin.url", q2) != 0)
                 return -1;
-            orc = pkgo_git_run(self_arena, self->err_path, cmd, c->out);
+            orc = ct_PkgGitNs::pkgo_git_run(self_arena, self->err_path, cmd, c->out);
             if (orc != 0) {
                 fprintf(stderr, "ctc: cannot inspect the package cache '%s' "
                                 "(its .git is unreadable)\n", c->cache);
-                pkgo_git_diag(self_arena, self->err_path, c->cache, c->sdiag);
+                ct_PkgGitNs::pkgo_git_diag(self_arena, self->err_path, c->cache, c->sdiag);
                 return -1;
             }
             remove(self->err_path);
-            if (pkgo_read_line_of(self_arena, c->out, &origin, &origincap) != 0) {
+            if (ct_PkgGitNs::pkgo_read_line_of(self_arena, c->out, &origin, &origincap) != 0) {
                 fprintf(stderr, "ctc: the package cache '%s' has no origin\n", c->cache);
                 fprintf(stderr, "  cause: the package cache is incomplete\n");
                 fprintf(stderr, "  cache: %s\n", c->cache);
@@ -289,7 +289,7 @@ impl GitFetcherOps for ct_GitFetcher {
                 int oscap;
                 os = 0;
                 oscap = 0;
-                if (pkgo_scrub(self_arena, origin, &os, &oscap) != 0) return -1;
+                if (ct_PkgGitNs::pkgo_scrub(self_arena, origin, &os, &oscap) != 0) return -1;
                 fprintf(stderr, "ctc: cache for '%s/%s' has a different origin\n",
                         cache_pub && cache_pub[0] ? cache_pub : "?", name);
                 fprintf(stderr, "  expected: %s\n", c->surl);
@@ -300,16 +300,16 @@ impl GitFetcherOps for ct_GitFetcher {
                 return -1;
             }
         }
-        if (pkgo_sh_quote(self_arena, url, &q1, &q1cap) != 0) return -1;
-        if (pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
+        if (ct_PkgGitNs::pkgo_sh_quote(self_arena, url, &q1, &q1cap) != 0) return -1;
+        if (ct_PkgGitNs::pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
         if (c->fresh) {
             if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
                 || pkg_text_printf(self_arena, &cmd, &cmdcap,
                                    "git clone --quiet -- %s %s", q1, q2) != 0)
                 return -1;
-            if (pkgo_git_run(self_arena, self->err_path, cmd, NULL) != 0) {
+            if (ct_PkgGitNs::pkgo_git_run(self_arena, self->err_path, cmd, NULL) != 0) {
                 fprintf(stderr, "ctc: git clone of '%s' failed\n", c->surl);
-                pkgo_git_diag(self_arena, self->err_path, c->cache, c->sdiag);
+                ct_PkgGitNs::pkgo_git_diag(self_arena, self->err_path, c->cache, c->sdiag);
                 return -1;
             }
         } else {
@@ -317,9 +317,9 @@ impl GitFetcherOps for ct_GitFetcher {
                 || pkg_text_printf(self_arena, &cmd, &cmdcap,
                                    "git -C %s fetch --quiet --tags --force", q2) != 0)
                 return -1;
-            if (pkgo_git_run(self_arena, self->err_path, cmd, NULL) != 0) {
+            if (ct_PkgGitNs::pkgo_git_run(self_arena, self->err_path, cmd, NULL) != 0) {
                 fprintf(stderr, "ctc: git fetch of '%s' failed\n", c->surl);
-                pkgo_git_diag(self_arena, self->err_path, c->cache, c->sdiag);
+                ct_PkgGitNs::pkgo_git_diag(self_arena, self->err_path, c->cache, c->sdiag);
                 return -1;
             }
         }
@@ -331,7 +331,7 @@ impl GitFetcherOps for ct_GitFetcher {
                  char *tag, int cap)
     {
         (void)name;
-        return pkgo_git_pick_tag(self->arena, self->err_path, c->cache,
+        return ct_PkgGitNs::pkgo_git_pick_tag(self->arena, self->err_path, c->cache,
                                  range, tag, (size_t)cap);
     }
 
@@ -348,16 +348,16 @@ impl GitFetcherOps for ct_GitFetcher {
         q2cap = 0;
         cmd = 0;
         cmdcap = 0;
-        if (pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
+        if (ct_PkgGitNs::pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
         if (mode == 0) {
-            if (pkgo_sh_quote(self_arena, tag, &q1, &q1cap) != 0) return -1;
+            if (ct_PkgGitNs::pkgo_sh_quote(self_arena, tag, &q1, &q1cap) != 0) return -1;
             if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
                 || pkg_text_printf(self_arena, &cmd, &cmdcap,
                                    "git -C %s checkout --quiet --detach %s", q2, q1) != 0)
                 return -1;
-            if (pkgo_git_run(self_arena, self->err_path, cmd, NULL) != 0) {
+            if (ct_PkgGitNs::pkgo_git_run(self_arena, self->err_path, cmd, NULL) != 0) {
                 fprintf(stderr, "ctc: git checkout of '%s' failed\n", tag);
-                pkgo_git_diag(self_arena, self->err_path, c->cache, c->sdiag);
+                ct_PkgGitNs::pkgo_git_diag(self_arena, self->err_path, c->cache, c->sdiag);
                 return -1;
             }
         } else if (!c->fresh) {
@@ -365,7 +365,7 @@ impl GitFetcherOps for ct_GitFetcher {
                 || pkg_text_printf(self_arena, &cmd, &cmdcap,
                                    "git -C %s reset --hard --quiet origin/HEAD", q2) != 0)
                 return -1;
-            pkgo_git_run(self_arena, self->err_path, cmd, NULL);
+            ct_PkgGitNs::pkgo_git_run(self_arena, self->err_path, cmd, NULL);
         }
         remove(self->err_path);
         return 0;
@@ -383,19 +383,19 @@ impl GitFetcherOps for ct_GitFetcher {
         q2cap = 0;
         cmd = 0;
         cmdcap = 0;
-        if (pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
+        if (ct_PkgGitNs::pkgo_sh_quote(self_arena, c->cache, &q2, &q2cap) != 0) return -1;
         if (pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
             || pkg_text_printf(self_arena, &cmd, &cmdcap,
                                "git -C %s rev-parse --verify HEAD", q2) != 0)
             return -1;
-        if (pkgo_git_run(self_arena, self->err_path, cmd, c->out) != 0) {
+        if (ct_PkgGitNs::pkgo_git_run(self_arena, self->err_path, cmd, c->out) != 0) {
             fprintf(stderr, "ctc: git cannot resolve a commit for '%s'\n", name);
-            pkgo_git_diag(self_arena, self->err_path, c->cache, c->sdiag);
+            ct_PkgGitNs::pkgo_git_diag(self_arena, self->err_path, c->cache, c->sdiag);
             return -1;
         }
         remove(self->err_path);
         /* G5: an empty rev-parse answer may not become a lock row. */
-        if (pkgo_read_line_of(self_arena, c->out, commit, commitcap) != 0
+        if (ct_PkgGitNs::pkgo_read_line_of(self_arena, c->out, commit, commitcap) != 0
             || *commit == 0 || (*commit)[0] == 0) {
             fprintf(stderr, "ctc: git returned no commit for '%s'\n", name);
             return -1;
@@ -745,7 +745,7 @@ impl PkgInstallOps for PkgInstall {
         /* SEC-19b: a `https://user:token@host/…` locator must not reach
            ct.lock in the clear; the report keeps the spelling the user saw. */
         if (strcmp(kind, "git") == 0) {
-            if (pkgo_scrub(self->arena, url, &lock_url, &lock_urlcap) != 0) {
+            if (ct_PkgGitNs::pkgo_scrub(self->arena, url, &lock_url, &lock_urlcap) != 0) {
                 fprintf(stderr, "ctc: cannot redact the git url for ct.lock\n");
                 return -1;
             }
@@ -1483,7 +1483,7 @@ impl PkgInstallFetchOps for PkgInstall {
         /* F03 / SEC-02: quote the package flags before anything is printed, so
            a refusal never leaves half a command on stdout. */
         if (allcf != 0 && allcf[0]) {
-            rc = pkgo_sh_quote_flags(arena, allcf, &qcf, &qcfcap);
+            rc = ct_PkgGitNs::pkgo_sh_quote_flags(arena, allcf, &qcf, &qcfcap);
             if (rc == -2) {
                 fprintf(stderr, "ctc: package cflags contain a shell metacharacter; refusing to print a build command\n");
                 return 1;
@@ -1491,7 +1491,7 @@ impl PkgInstallFetchOps for PkgInstall {
             if (rc != 0) return 1;
         }
         if (alldf != 0 && alldf[0]) {
-            rc = pkgo_sh_quote_flags(arena, alldf, &qlf, &qlfcap);
+            rc = ct_PkgGitNs::pkgo_sh_quote_flags(arena, alldf, &qlf, &qlfcap);
             if (rc == -2) {
                 fprintf(stderr, "ctc: package ldflags contain a shell metacharacter; refusing to print a build command\n");
                 return 1;
