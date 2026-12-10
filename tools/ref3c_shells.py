@@ -146,9 +146,23 @@ def signatures(root, unit_rel):
     return out
 
 
+def methods_by_owner(root):
+    """(owner, method) -> unit path for every method in the tree."""
+    out = {}
+    for unit in inv.scan(root):
+        rel = unit["path"]
+        if rel.startswith("selfhost/ct-ast/"):
+            rel = rel[len("selfhost/ct-ast/"):]
+        for fn in unit["functions"]:
+            if fn["kind"] == "method" and fn.get("owner"):
+                out[(fn["owner"], fn["name"])] = rel
+    return out
+
+
 def check(root, table_path):
     rows = read_table(table_path)
     free = free_functions(root)
+    methods = methods_by_owner(root)
     problems = []
     by_host = defaultdict(list)
     for row in rows:
@@ -194,6 +208,15 @@ def check(root, table_path):
                 sigs[unit] = {}
         free_name = row["free"]
         if free_name not in free:
+            # The unit commit moved the body to the companion method; the
+            # registry is the plan, the tree is the fact.
+            landed = methods.get((row["host"], row["method"]))
+            if landed is not None:
+                if landed != unit:
+                    problems.append(
+                        "%s/%s: landed in %s, registry says %s"
+                        % (row["host"], row["method"], landed, unit))
+                continue
             problems.append("%s/%s: free function %r is not in the tree"
                             % (row["host"], row["method"], free_name))
             continue
@@ -212,9 +235,10 @@ def check(root, table_path):
         return 1
     b2 = sum(1 for r in rows if r["batch"] == "O7.1")
     b4 = sum(1 for r in rows if r["batch"] == "O7.5")
+    landed = sum(1 for r in rows
+                 if (r["host"], r["method"]) in methods)
     print("ref3c_shells: OK (%d host(s), %d method(s): O7.1 %d + O7.5 %d; "
-          "source landing blocked by module_check --types until the unit "
-          "commit)" % (len(by_host), len(rows), b2, b4))
+          "%d landed in source)" % (len(by_host), len(rows), b2, b4, landed))
     return 0
 
 

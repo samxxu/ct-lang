@@ -662,7 +662,7 @@ impl ExprStaticType for ct_ExprStaticType {
                 warned = 1;
                 if (diag::ct_slice_warn(source::pos_new(dline, dcol),
                         "'T a[]' is deprecated; write 'T[]' for a slice or 'T a[N]' for an array",
-                        ps_path()) != 0)
+                        ct_PsUtilNs::path()) != 0)
                     return -1;
             }
         }
@@ -1126,21 +1126,21 @@ impl ExprStaticTypeCtypeOps for ct_ExprStaticType {
         if (k == 1)
             return diag::ct_sem_error(source::pos_new((*self->e->wire.arena->node(at)).line, (*self->e->wire.arena->node(at)).num),
                                             "a Vec subscript is read-only; use set(i, v)",
-                                            ps_path());
+                                            ct_PsUtilNs::path());
         if (k == 3)
             return diag::ct_sem_error(source::pos_new((*self->e->wire.arena->node(at)).line, (*self->e->wire.arena->node(at)).num),
                                             "a custom subscript supports only '='; use set(k, v)",
-                                            ps_path());
+                                            ct_PsUtilNs::path());
         /* D-034 D7 (stage two): only the plain `=` statement writes through
            the indexed `set`; `+=` / `++` / `--` keep the L52-6 wording that the
            inherent protocol already uses. */
         if (k == 4)
             return diag::ct_sem_error(source::pos_new((*self->e->wire.arena->node(at)).line, (*self->e->wire.arena->node(at)).num),
                                             "a custom subscript supports only '='; use set(k, v)",
-                                            ps_path());
+                                            ct_PsUtilNs::path());
         return diag::ct_sem_error(source::pos_new((*self->e->wire.arena->node(at)).line, (*self->e->wire.arena->node(at)).num),
                                         "a Map subscript is read-only; use put(k, v)",
-                                        ps_path());
+                                        ct_PsUtilNs::path());
     }
 
     /* Phase 31 O3 (L31-5): a subscript names a value, so it has no address. */
@@ -1157,10 +1157,10 @@ impl ExprStaticTypeCtypeOps for ct_ExprStaticType {
         if (k == 3 || k == 4)
             return diag::ct_sem_error(source::pos_new((*self->e->wire.arena->node(at)).line, (*self->e->wire.arena->node(at)).num),
                                             "cannot take the address of a custom subscript; bind it to a local first",
-                                            ps_path());
+                                            ct_PsUtilNs::path());
         return diag::ct_sem_error(source::pos_new((*self->e->wire.arena->node(at)).line, (*self->e->wire.arena->node(at)).num),
                                         "cannot take the address of a container subscript; bind it to a local first",
-                                        ps_path());
+                                        ct_PsUtilNs::path());
     }
 
     int brace_arg_ok(const char *formal, const char *actual)
@@ -1284,7 +1284,7 @@ impl ExprStaticTypeFnptrOps for ct_ExprStaticType {
             return diag::ct_sem_error(srcpos,
                 source::ct_internf(
                     "function pointer arity mismatch: expected '%s', got '%s'",
-                    formal, actual), ps_path());
+                    formal, actual), ct_PsUtilNs::path());
         fk = symbols::type_key_text_low(fret);
         ak = symbols::type_key_text_low(aret);
         if (!fk || !ak) return 0;
@@ -1292,7 +1292,7 @@ impl ExprStaticTypeFnptrOps for ct_ExprStaticType {
             return diag::ct_sem_error(srcpos,
                 source::ct_internf(
                     "function pointer type mismatch: expected '%s', got '%s': return type differs",
-                    formal, actual), ps_path());
+                    formal, actual), ct_PsUtilNs::path());
         return 0;
     }
 }

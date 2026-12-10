@@ -120,6 +120,11 @@ struct grammar_ct_PsWire;
 struct grammar_ct_PsDiag;
 struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
+struct grammar_ct_PsOwnNs;
+struct grammar_ct_PsLeakNs;
+struct grammar_ct_PsProbeNs;
+struct grammar_ct_PsTyNs;
+struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
 struct ast_ct_OutConv;
@@ -489,7 +494,7 @@ void ct_grammar_parse_entry_init(void) {
 /* selfhost/ct-ast/grammar/ParseUnit.h.ct:111 */
 void ct_grammar_parse_entry_set_path(const char * path) {
     ct_grammar_parse_entry_init();
-    ct_grammar_ps_set_path(path);
+    ct_grammar_ct_PsUtilNs_set_path(path);
     ct_symbols_sym_scope(grammar_g_pe_sym)->path = path;
 }
 /* selfhost/ct-ast/grammar/ParseUnit.h.ct:119 */
@@ -564,7 +569,7 @@ void ct_grammar_parse_entry_set_unit_mode(int is_map, int is_hdr, int c_strict, 
 int ct_grammar_parse_entry_scan_imports(const char * from) {
     ct_grammar_parse_entry_init();
     grammar_g_pe_parse->state.scan_only = 1;
-    ct_grammar_ps_set_path(from);
+    ct_grammar_ct_PsUtilNs_set_path(from);
     ct_symbols_sym_scope(grammar_g_pe_sym)->path = from;
     ct_lex_TokenStream_set_pos(&grammar_g_pe_stream, 0);
     ct_lex_TokenStream_set_bol(&grammar_g_pe_stream, 1);
@@ -633,11 +638,11 @@ int ct_grammar_parse_entry_begin_unit(struct program_Program * prog, int u, cons
     ct_symbols_sym_scope(grammar_g_pe_sym)->nvar = 0;
     ct_symbols_sym_scope(grammar_g_pe_sym)->nscope = 0;
     ct_symbols_sym_bares(grammar_g_pe_sym)->ntb = 0;
-    ct_grammar_ps_mem_set_nowner(0);
-    ct_grammar_ps_mem_set_leak_active(0);
-    ct_grammar_ps_mem_set_leak_frame((-1));
-    ct_grammar_ps_mem_set_leak_impl(0);
-    ct_grammar_ps_mem_set_ret_owned(0);
+    ct_grammar_ct_PsOwnNs_set_nowner(0);
+    ct_grammar_ct_PsLeakNs_set_leak_active(0);
+    ct_grammar_ct_PsLeakNs_set_leak_frame((-1));
+    ct_grammar_ct_PsLeakNs_set_leak_impl(0);
+    ct_grammar_ct_PsLeakNs_set_ret_owned(0);
     ct_symbols_sym_scope(grammar_g_pe_sym)->ns = "";
     ct_symbols_sym_scope(grammar_g_pe_sym)->ns_src = "";
     ct_symbols_sym_imports(grammar_g_pe_sym)->nalias = 0;
@@ -650,7 +655,7 @@ int ct_grammar_parse_entry_begin_unit(struct program_Program * prog, int u, cons
     grammar_g_pe_parse->scratch.cur_func = "";
     grammar_g_pe_parse->scratch.nparams = 0;
     grammar_g_pe_parse->state.scan_only = 0;
-    ct_grammar_ps_set_path(path);
+    ct_grammar_ct_PsUtilNs_set_path(path);
     ct_symbols_sym_scope(grammar_g_pe_sym)->path = path;
     un = (&prog->unit_table.units[u]);
     un->fn_start = ct_symbols_sym_fns(grammar_g_pe_sym)->nfunc;

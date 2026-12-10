@@ -812,7 +812,7 @@ pub int tp_ident_bare( char *out, int cap, int *np){
                          self->wire.stream.tok_cstr(), self->wire.stream.tok_cstr());
                 if (!umsg) return self->wire.sup->ps_fail( "out of memory");
                 return diag::ct_sem_error(source::pos_new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
-                    umsg, ps_path());
+                    umsg, ct_PsUtilNs::path());
             }
             if (self->slices.type_parse->type_append(out, cap, &n, rname) != 0) return -1;
             self->wire.sup->ps_lex_next();
@@ -1259,7 +1259,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
                         strcmp(tname, "Box") == 0
                             ? "a slice 'T[]' cannot be stored in Box<T>; it is a non-owning view"
                             : "a slice 'T[]' cannot be a generic type argument; it is a non-owning view",
-                        ps_path());
+                        ct_PsUtilNs::path());
                 return self->e->wire.sup->ps_fail( "expected '>' after the type arguments");
             }
             if (!abuf[0] || strcmp(abuf, "void") == 0 || strchr(abuf, '[')

@@ -111,7 +111,7 @@ pub void parse_entry_set_path(const char *path);
 void parse_entry_set_path(const char *path)
 {
     parse_entry_init();
-    ps_set_path(path);
+    ct_PsUtilNs::set_path(path);
     symbols::sym_scope(g_pe_sym)->path = path;
 }
 
@@ -210,7 +210,7 @@ int parse_entry_scan_imports(const char *from)
 {
     parse_entry_init();
     g_pe_parse->state.scan_only = 1;
-    ps_set_path(from);
+    ct_PsUtilNs::set_path(from);
     symbols::sym_scope(g_pe_sym)->path = from;
     g_pe_stream.set_pos(0);
     g_pe_stream.set_bol(1);
@@ -301,11 +301,11 @@ int parse_entry_begin_unit(struct Program *prog, int u, const char *path, int c_
     /* the bare-name table for exported types is rebuilt from this unit's
        direct dependencies below */
     symbols::sym_bares(g_pe_sym)->ntb = 0;
-    ps_mem_set_nowner(0);
-    ps_mem_set_leak_active(0);
-    ps_mem_set_leak_frame(-1);
-    ps_mem_set_leak_impl(0);
-    ps_mem_set_ret_owned(0);
+    ct_PsOwnNs::set_nowner(0);
+    ct_PsLeakNs::set_leak_active(0);
+    ct_PsLeakNs::set_leak_frame(-1);
+    ct_PsLeakNs::set_leak_impl(0);
+    ct_PsLeakNs::set_ret_owned(0);
     symbols::sym_scope(g_pe_sym)->ns = "";
     symbols::sym_scope(g_pe_sym)->ns_src = "";
     symbols::sym_imports(g_pe_sym)->nalias = 0;
@@ -318,7 +318,7 @@ int parse_entry_begin_unit(struct Program *prog, int u, const char *path, int c_
     g_pe_parse->scratch.cur_func = "";
     g_pe_parse->scratch.nparams = 0;
     g_pe_parse->state.scan_only = 0;
-    ps_set_path(path);
+    ct_PsUtilNs::set_path(path);
     symbols::sym_scope(g_pe_sym)->path = path;
     un = &prog->unit_table.units[u];
     un->fn_start = symbols::sym_fns(g_pe_sym)->nfunc;

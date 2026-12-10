@@ -191,7 +191,7 @@ pub int ci_is_private( int m, int inode){
     if ((*self->wire.arena->node(m)).d == 1) return 0;
     owner = (*self->wire.arena->node(inode)).text3;
     if (!owner || !owner[0]) return 1;
-    return strcmp(owner, ps_path()) != 0;
+    return strcmp(owner, ct_PsUtilNs::path()) != 0;
 }
 
 pub int ci_collect( const char *bty, const char *name,
@@ -397,7 +397,7 @@ pub int ci_emit_failure( int code, const char *bty,
                            const char *name, int want, int writable,
                            int idx_node, struct Pos srcpos){
     const char *label, *msg, *cands, *actual;
-    const char *path = ps_path();
+    const char *path = ct_PsUtilNs::path();
     int zero = 0;
 
     label = self->slices.subscript->custom_index_label_text(bty);
@@ -706,7 +706,7 @@ impl ExprSubscript for ct_ExprSubscript {
                 msg = source::ct_scratch_fmt(
                     "trait '%s' declares no indexed get; 'o[k]' is not available",
                     label);
-            return diag::ct_sem_error(srcpos, msg, ps_path());
+            return diag::ct_sem_error(srcpos, msg, ct_PsUtilNs::path());
         }
         /* The existing L52-4 arity wording, with the interface as its type. */
         if (nfit == 0) {
@@ -718,14 +718,14 @@ impl ExprSubscript for ct_ExprSubscript {
                 msg = source::ct_scratch_fmt(
                     "type '%s' has no subscript: 'get' must take 1 parameter",
                     label);
-            return diag::ct_sem_error(srcpos, msg, ps_path());
+            return diag::ct_sem_error(srcpos, msg, ct_PsUtilNs::path());
         }
         actual = idx_node >= 0 ? grammar::chk_type_text(idx_node, &zero) : 0;
         if (!actual || !actual[0]) {
             msg = source::ct_scratch_fmt(
                 "type '%s' has no subscript: cannot infer the subscript type; bind it to a local first",
                 label);
-            return diag::ct_sem_error(srcpos, msg, ps_path());
+            return diag::ct_sem_error(srcpos, msg, ct_PsUtilNs::path());
         }
         ak = symbols::type_key_text_low(actual);
         if (!ak) return self->e->wire.sup->ps_fail( "out of memory");
@@ -768,7 +768,7 @@ impl ExprSubscript for ct_ExprSubscript {
                     "trait '%s' has no indexed '%s' matching key type '%s': candidates are %s",
                     label, name, actual, cands);
             }
-            return diag::ct_sem_error(srcpos, msg, ps_path());
+            return diag::ct_sem_error(srcpos, msg, ct_PsUtilNs::path());
         }
         if (nmatch > 1) {
             /* The declaration-side D034-5 check makes this unreachable for a
@@ -776,10 +776,10 @@ impl ExprSubscript for ct_ExprSubscript {
             msg = source::ct_scratch_fmt(
                 "trait '%s' marks more than one indexed '%s' for key type '%s'",
                 label, name, symbols::sym_adt(self->e->wire.sym)->traits[ti].m[match].type_at(0));
-            return diag::ct_sem_error(srcpos, msg, ps_path());
+            return diag::ct_sem_error(srcpos, msg, ct_PsUtilNs::path());
         }
         if (call_node >= 0 && call_node < self->e->wire.arena->nnode()) {
-            const char *suf = ps_ct_trait_slot_suffix(ti, match);
+            const char *suf = ct_PsSem::trait_slot_suffix(ti, match);
             if (!suf) return self->e->wire.sup->ps_fail( "out of memory");
             (*self->e->wire.arena->node(call_node)).suffix = suf;
         }
@@ -836,14 +836,14 @@ oom:
         const char *out;
 
         if (node < 0 || m < 0 || m >= self->e->wire.arena->nnode()) return "";
-        n = ps_ct_overload_count(node, (*self->e->wire.arena->node(m)).text2);
+        n = ct_PsSem::overload_count(node, (*self->e->wire.arena->node(m)).text2);
         if (n <= 1) return "";
-        pos = ps_ct_overload_pos(node, m);
+        pos = ct_PsSem::overload_pos(node, m);
         if (pos <= 0) return "";
         if (source::ct_text_init(&buf, &cap, 32) != 0) return (const char *)0;
         for (pi = 0; pi < self->e->ci_param_count( m); pi++) {
             const char *pt = self->e->ci_param_type( bty, m, row, pi);
-            const char *ek = ps_ct_overload_key_text(pt);
+            const char *ek = ct_PsSem::overload_key_text(pt);
             if (!ek) goto fail;
             if (source::ct_text_cat(&buf, &cap, "$") != 0) goto fail;
             if (source::ct_text_cat(&buf, &cap, ek) != 0) goto fail;
@@ -927,7 +927,7 @@ fail:
                     "type '%s' has an ambiguous constant-key subscript: both field '%s' and 'get(%s)' match; write the field access or 'get(\"%s\")'",
                     label, fname, actual, fname);
                 return diag::ct_sem_error(srcpos, msg,
-                                                ps_path());
+                                                ct_PsUtilNs::path());
             }
             m = self->e->wire.sup->ps_new_node( N_MEMBER);
             if (m < 0) return -1;
@@ -953,7 +953,7 @@ fail:
             msg = source::ct_scratch_fmt(
                 "type '%s' has no field '%s'", label, fname);
         }
-        return diag::ct_sem_error(srcpos, msg, ps_path());
+        return diag::ct_sem_error(srcpos, msg, ct_PsUtilNs::path());
     }
 
 }

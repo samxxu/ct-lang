@@ -193,6 +193,11 @@ struct grammar_ct_PsWire;
 struct grammar_ct_PsDiag;
 struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
+struct grammar_ct_PsOwnNs;
+struct grammar_ct_PsLeakNs;
+struct grammar_ct_PsProbeNs;
+struct grammar_ct_PsTyNs;
+struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
 struct ast_ct_OutConv;
@@ -1178,7 +1183,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
             score = ct_grammar_inst_impl_score(_self->e->wire.sym, ii);
             for (m = (*ct_ast_Arena_node(_self->e->wire.arena, im[ii].node)).a; m >= 0; m = (*ct_ast_Arena_node(_self->e->wire.arena, m)).next)             {
                 if (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, m)).text2, fname) == 0)                 {
-                    if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, im[ii].node)).text3, ct_grammar_ps_path()) != 0)))                     {
+                    if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, im[ii].node)).text3, ct_grammar_ct_PsUtilNs_path()) != 0)))                     {
                         return (-2);
                     }
                     if (score > bestscore)                     {
@@ -1208,7 +1213,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
         }
         for (m = (*ct_ast_Arena_node(_self->e->wire.arena, ni)).a; m >= 0; m = (*ct_ast_Arena_node(_self->e->wire.arena, m)).next)         {
             if (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, m)).text2, fname) == 0)             {
-                if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, ni)).text3, ct_grammar_ps_path()) != 0)))                 {
+                if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, ni)).text3, ct_grammar_ct_PsUtilNs_path()) != 0)))                 {
                     return (-2);
                 }
                 return m;
@@ -1250,7 +1255,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
             score = ct_grammar_inst_impl_score(_self->e->wire.sym, ii);
             for (m = (*ct_ast_Arena_node(_self->e->wire.arena, im[ii].node)).a; m >= 0; m = (*ct_ast_Arena_node(_self->e->wire.arena, m)).next)             {
                 if (((*ct_ast_Arena_node(_self->e->wire.arena, m)).c && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, m)).text2, fname) == 0)))                 {
-                    if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, im[ii].node)).text3, ct_grammar_ps_path()) != 0)))                     {
+                    if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, im[ii].node)).text3, ct_grammar_ct_PsUtilNs_path()) != 0)))                     {
                         return (-2);
                     }
                     if (score > bestscore)                     {
@@ -1280,7 +1285,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
         }
         for (m = (*ct_ast_Arena_node(_self->e->wire.arena, ni)).a; m >= 0; m = (*ct_ast_Arena_node(_self->e->wire.arena, m)).next)         {
             if (((*ct_ast_Arena_node(_self->e->wire.arena, m)).c && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, m)).text2, fname) == 0)))             {
-                if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, ni)).text3, ct_grammar_ps_path()) != 0)))                 {
+                if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, ni)).text3, ct_grammar_ct_PsUtilNs_path()) != 0)))                 {
                     return (-2);
                 }
                 return m;

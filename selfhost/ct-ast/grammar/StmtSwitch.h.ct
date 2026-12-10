@@ -235,7 +235,7 @@ impl StmtSwitch for ct_StmtSwitch {
         /* `own` is refused inside a switch, so the only `own` a `break` can meet
            are none: the baseline is the body's own scope, and this entry is what
            stops a `case … break` from releasing an enclosing loop's object. */
-        if (self->e->jump_push(ps_mem_own_base(symbols::sym_scope(self->e->wire.sym)->nscope - 1), -1) != 0) {
+        if (self->e->jump_push(ct_PsOwnNs::own_base(symbols::sym_scope(self->e->wire.sym)->nscope - 1), -1) != 0) {
             self->e->wire.sup->ps_pop_scope();
             return -1;
         }
@@ -282,7 +282,7 @@ impl StmtSwitch for ct_StmtSwitch {
                                 if (lo <= case_hi[ci] && hi >= case_lo[ci])
                                     return diag::ct_sem_error(
                                         source::pos_new(lab_line, lab_col),
-                                        "duplicate case value", ps_path());
+                                        "duplicate case value", ct_PsUtilNs::path());
                             if (ncase < 64) {
                                 case_lo[ncase] = lo;
                                 case_hi[ncase] = hi;
@@ -496,10 +496,10 @@ impl StmtSwitch for ct_StmtSwitch {
 
         if (self->e->slices.defer->in_errdefer)
             return diag::ct_sem_error(source::pos_new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
-                "an errdefer block cannot transfer control", ps_path());
+                "an errdefer block cannot transfer control", ct_PsUtilNs::path());
         if (self->e->slices.defer->in_defer)
             return diag::ct_sem_error(source::pos_new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
-                "a defer block cannot transfer control", ps_path());
+                "a defer block cannot transfer control", ct_PsUtilNs::path());
         s = self->e->wire.sup->ps_new_node( N_GOTO);
         if (s < 0) return -1;
         self->e->wire.sup->ps_lex_next();

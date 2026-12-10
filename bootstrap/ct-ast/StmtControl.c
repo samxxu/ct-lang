@@ -183,6 +183,11 @@ struct grammar_ct_PsWire;
 struct grammar_ct_PsDiag;
 struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
+struct grammar_ct_PsOwnNs;
+struct grammar_ct_PsLeakNs;
+struct grammar_ct_PsProbeNs;
+struct grammar_ct_PsTyNs;
+struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
 struct ast_ct_OutConv;
@@ -556,7 +561,7 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_missing_return_check(vo
     if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, body))     {
         return 0;
     }
-    return ct_diag_ct_sem_error(ct_source_pos_new(line, 0), "non-void function may not return a value", ct_grammar_ps_path());
+    return ct_diag_ct_sem_error(ct_source_pos_new(line, 0), "non-void function may not return a value", ct_grammar_ct_PsUtilNs_path());
 }
 
 /* selfhost/ct-ast/grammar/StmtControl.h.ct:175 */

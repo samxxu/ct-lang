@@ -476,7 +476,7 @@ impl MapBuildParseOps for MapBuild {
         m->is_builtin = 0;
         m->shadowed = 0;
         m->used = 0;
-        m->path = source::ct_intern(ps_path());
+        m->path = source::ct_intern(ct_PsUtilNs::path());
         if (!m->path) return self->sup->ps_fail( "out of memory");
         m->line = srcpos.line;
         m->unit = unit;
@@ -518,7 +518,7 @@ impl MapBuildParseOps for MapBuild {
                 source::ct_scratch_fmt(
                      "duplicate map binding for '%s' -> '%s' (first at %s:%d)",
                      src, dst, (*self->maps)[k].path, (*self->maps)[k].line),
-                ps_path());
+                ct_PsUtilNs::path());
         }
         (*self->nmaps)++;
         return NO_NODE;
@@ -608,7 +608,7 @@ impl MapBuildParseOps for MapBuild {
                     source::ct_scratch_fmt(
                          "duplicate map of trait '%s' for instance '%s' (first at %s:%d)",
                          tname, inst, (*self->maps)[k2].path, (*self->maps)[k2].line),
-                    ps_path());
+                    ct_PsUtilNs::path());
                 if (self->sup->ps_skip_body() != 0) return -1;
                 return NO_NODE;
             }
@@ -633,7 +633,7 @@ impl MapBuildParseOps for MapBuild {
         m->used = 0;
         m->host_type = source::ct_intern(host_type);
         if (!m->host_type) return self->sup->ps_fail( "out of memory");
-        m->path = source::ct_intern(ps_path());
+        m->path = source::ct_intern(ct_PsUtilNs::path());
         if (!m->path) return self->sup->ps_fail( "out of memory");
         m->nb = 0;
         m->line = line;
@@ -1122,7 +1122,7 @@ if (self->stream.peek() == T_ID && self->stream.tok_is("instance")) {
     if (is_static && strcmp(symbols::sym_adt(self->sym)->traits[ti].ns, icn) != 0)
         return diag::ct_sem_error(source::pos_new(line, col),
             "a static trait for a namespace host must be declared in that namespace",
-            ps_path());
+            ct_PsUtilNs::path());
 } else if (self->stream.peek() == T_ID && self->stream.tok_is("type")) {
     /* `map trait T for type <ctype>`: the first binding parameter is the
        receiver, matched against the call site's static type. Only a

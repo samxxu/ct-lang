@@ -110,6 +110,11 @@ grammar	ct_PsLeakHooks	row
 grammar	ct_PsMemProbe	row
 grammar	ct_PsOwnHooks	row
 grammar	ct_PsSem	host
+grammar	ct_PsOwnNs	host
+grammar	ct_PsLeakNs	host
+grammar	ct_PsProbeNs	host
+grammar	ct_PsTyNs	host
+grammar	ct_PsUtilNs	value
 grammar	ct_PsTyExtra	row
 grammar	ct_PsTyHooks	row
 grammar	ct_PsWire	row

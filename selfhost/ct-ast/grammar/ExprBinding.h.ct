@@ -180,7 +180,7 @@ pub int bind_conv_inherent_text( const char *stype, const char *method, const ch
         for (pi = (*self->wire.arena->node(m)).a; pi > 0; pi = (*self->wire.arena->node(pi)).next) np++;
     }
     if (np != 0) return -3;
-    pooled = ps_tc_inst_method_ret_text(ibase, method);
+    pooled = ct_PsSem::inst_method_ret_text(ibase, method);
     if (!pooled) pooled = (*self->wire.arena->node(m)).text;
     if (!pooled) return -1;
     if (ret) *ret = pooled;
@@ -371,14 +371,14 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
             source::ct_scratch_fmt(
                  "no conversion from '%s' to '%s': inherent 'as' answers '%s'",
                  st, target, ret),
-            ps_path());
+            ct_PsUtilNs::path());
     }
     if (mm == -2)
         return diag::ct_sem_error(srcpos,
-            "method is private to its unit", ps_path());
+            "method is private to its unit", ct_PsUtilNs::path());
     if (mm == -3)
         return diag::ct_sem_error(srcpos,
-            "an 'as' conversion takes no arguments", ps_path());
+            "an 'as' conversion takes no arguments", ct_PsUtilNs::path());
     /* D-021 §4 lookup order: inherent `as`, then a `map binding`, then an
        imported `map trait`. The binding is keyed by the pair, so it is asked
        before the method table. */
@@ -410,7 +410,7 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
                  "import a mapping trait that declares 'as', or import a mapping unit "
                  "with a 'map binding' for this pair",
                  st, target, st),
-            ps_path());
+            ct_PsUtilNs::path());
     }
     return expr;
 }

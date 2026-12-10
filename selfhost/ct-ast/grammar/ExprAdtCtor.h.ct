@@ -158,21 +158,21 @@ impl ExprAdt for ct_ExprAdtCtor {
         if (adt < 0) {
             return diag::ct_sem_error(source::pos_new(tline, tcol),
                 source::ct_scratch_fmt("'%s' is not an ADT", rn),
-                ps_path());
+                ct_PsUtilNs::path());
         }
         v = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adt_variant(adt, vname);
         if (v < 0) {
             adts = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
             return diag::ct_sem_error(source::pos_new(vline, vcol), source::ct_scratch_fmt(
                 "unknown variant '%s' of ADT '%s'", vname, adts[adt].name),
-                ps_path());
+                ct_PsUtilNs::path());
         }
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("("))) {
             adts = symbols::sym_adt(self->e->wire.sym)->regs->adt.ct_adts(&nadts);
             return diag::ct_sem_error(source::pos_new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                 source::ct_scratch_fmt("expected '(' after '%s.%s'",
                                          adts[adt].name, vname),
-                ps_path());
+                ct_PsUtilNs::path());
         }
         args = self->e->parse_args();
         if (args < 0) return -1;
@@ -185,7 +185,7 @@ impl ExprAdt for ct_ExprAdtCtor {
             return diag::ct_sem_error(source::pos_new(tline, tcol), source::ct_scratch_fmt(
                 "'%s.%s' takes %d argument%s, but %d given",
                 adts[adt].name, vname, nfields, nfields == 1 ? "" : "s", nargs),
-                ps_path());
+                ct_PsUtilNs::path());
         }
         /* LANG-48 (D-020 §6.1 extension): an ADT payload is an owning binding
            site, exactly like a declaration initialiser. A string literal
@@ -253,7 +253,7 @@ impl ExprAdt for ct_ExprAdtCtor {
             return diag::ct_sem_error(source::pos_new(aline, acol), source::ct_scratch_fmt(
                 "argument %d of '%s.%s': expected '%s', got '%s'",
                 k + 1, adts[adt].name, vname,
-                adts[adt].variants[v].fields[k].type, aty), ps_path());
+                adts[adt].variants[v].fields[k].type, aty), ct_PsUtilNs::path());
         }
         n = self->e->wire.sup->ps_new_node( N_ADTCTOR);
         if (n < 0) return -1;
@@ -306,12 +306,12 @@ impl ExprNew for ct_ExprAdtCtor {
         if (!expr_is_builtin_Box_type(self->e->wire.sym, p)) return 0;
         /* SH-125 F2: the layer's own bodies belong to the Vec unit, recognized
            by provenance and leaf name rather than a `lib/core/` prefix. */
-        in_layer = ps_mem_in_layer_file("Vec.h.ct");
+        in_layer = ct_PsProbeNs::in_layer_file("Vec.h.ct");
         if (strcmp(fname, "h") == 0 || strcmp(fname, "ptr") == 0) {
             if (in_layer) return 0;         /* the built-in layer's own bodies */
             return diag::ct_sem_error(srcpos,
                 "'.h' / '.ptr' are raw implementation fields; use the Box's methods or at()",
-                ps_path());
+                ct_PsUtilNs::path());
         }
         pn = self->e->wire.sup->ps_new_node( stars > 0 ? N_ARROW : N_MEMBER);
         if (pn < 0) return -1;
@@ -413,43 +413,43 @@ impl ExprNew for ct_ExprAdtCtor {
         if (self->e->slices.types->static_init)
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' cannot initialize a static object; it allocates at run time, so assign it in the function body",
-                ps_path());
+                ct_PsUtilNs::path());
         self->e->wire.sup->ps_lex_next();              /* new */
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{"))
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' needs a named struct type before its initializer, as in 'new Point { 1, 2 }'",
-                ps_path());
+                ct_PsUtilNs::path());
         if (self->e->slices.type_parse->parse_type_text(&tbuf) != 0) return -1;
         if (strncmp(tbuf, "struct ", 7) != 0)
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' only accepts a named struct type; scalars, pointers, arrays, unions, enums and built-in handles are not boxed",
-                ps_path());
+                ct_PsUtilNs::path());
         base = tbuf + 7;
         if (strchr(base, '*') || strchr(base, '[') || strchr(base, '<'))
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' only accepts a plain named struct type; pointers, arrays and generic instances are not boxed",
-                ps_path());
+                ct_PsUtilNs::path());
                 struct AdtTable *w11_adt_296 = symbols::sym_adt(self->e->wire.sym);
         si = w11_adt_296->find_struct(base);
         if (si < 0)
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' only accepts a named struct type declared in this program",
-                ps_path());
+                ct_PsUtilNs::path());
         if (w11_adt_296->struct_at(si)->is_template || w11_adt_296->struct_at(si)->is_inst)
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' only accepts a named non-generic struct type; instantiate the generic first and box the value",
-                ps_path());
+                ct_PsUtilNs::path());
         if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
             || strncmp(base, "MapEntry_", 9) == 0
             || strncmp(base, "Option_", 7) == 0 || strncmp(base, "Result_", 7) == 0
             || strncmp(base, "U16String", 9) == 0 || strncmp(base, "U16Str", 6) == 0)
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' does not box built-in handles, containers or borrowed views",
-                ps_path());
+                ct_PsUtilNs::path());
         if (strcmp(base, "String") == 0 || strcmp(base, "Str") == 0)
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new String' / 'new Str' is not supported; use the literal, 'to_string()' or 'as_str()'",
-                ps_path());
+                ct_PsUtilNs::path());
         if (symbols::sym_adt(self->e->wire.sym)->regs->tmpl.ct_tmpl_find("Box", self->e->modes.cur_unit) < 0)
             return self->e->wire.sup->ps_fail(
                 "the built-in `Box` layer is missing (set CT_CORE_DIR, or the legacy CT_STD_DIR)");
@@ -457,7 +457,7 @@ impl ExprNew for ct_ExprAdtCtor {
             const char *nmsg = source::ct_internf(
                      "'new %s' needs a brace initializer; only 'new T { ... }' is supported", base);
             if (!nmsg) return self->e->wire.sup->ps_fail( "out of memory");
-            return diag::ct_sem_error(source::pos_new(nline, ncol), nmsg, ps_path());
+            return diag::ct_sem_error(source::pos_new(nline, ncol), nmsg, ct_PsUtilNs::path());
         }
         {
             /* SH-115: the payload is the template's brace initializer, so the
@@ -468,7 +468,7 @@ impl ExprNew for ct_ExprAdtCtor {
             if (self->e->wire.sup->ps_raw_method_call( raw))
                 return diag::ct_sem_error(source::pos_new(bl, bc),
                     "an aggregate initializer with a method call is not supported yet in `new`; build the value in an automatic local first",
-                    ps_path());
+                    ct_PsUtilNs::path());
             if (grammar::chk_brace_init(tbuf, raw, source::pos_new(bl, bc)) != 0) return -1;
         }
         fixed = (char *)0;

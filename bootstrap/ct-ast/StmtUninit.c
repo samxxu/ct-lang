@@ -184,6 +184,11 @@ struct grammar_ct_PsWire;
 struct grammar_ct_PsDiag;
 struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
+struct grammar_ct_PsOwnNs;
+struct grammar_ct_PsLeakNs;
+struct grammar_ct_PsProbeNs;
+struct grammar_ct_PsTyNs;
+struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
 struct ast_ct_OutConv;
@@ -693,7 +698,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_uninit_check(void *self, 
         if (defd)         {
             continue;
         }
-        return ct_diag_ct_sem_error(ct_source_pos_new(line, 0), "read of uninitialized variable", ct_grammar_ps_path());
+        return ct_diag_ct_sem_error(ct_source_pos_new(line, 0), "read of uninitialized variable", ct_grammar_ct_PsUtilNs_path());
     }
     return 0;
 }

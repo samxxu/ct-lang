@@ -185,6 +185,11 @@ struct grammar_ct_PsWire;
 struct grammar_ct_PsDiag;
 struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
+struct grammar_ct_PsOwnNs;
+struct grammar_ct_PsLeakNs;
+struct grammar_ct_PsProbeNs;
+struct grammar_ct_PsTyNs;
+struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
 struct ast_ct_OutConv;
@@ -591,7 +596,7 @@ int ct_grammar_Expr_bind_conv_inherent_text(struct grammar_Expr *self, const cha
     if (np != 0)     {
         return (-3);
     }
-    pooled = ct_grammar_ps_tc_inst_method_ret_text(ibase, method);
+    pooled = ct_grammar_ct_PsSem_inst_method_ret_text(ibase, method);
     if ((!pooled))     {
         pooled = (*ct_ast_Arena_node(_self->wire.arena, m)).text;
     }
@@ -885,13 +890,13 @@ int ct_grammar_Expr_bind_conv_site(struct grammar_Expr *self, int expr, const ch
         if (strcmp(rk, tk) == 0)         {
             return ct_grammar_Expr_bind_conv_call(_self, expr, st, "as", target, srcpos);
         }
-        return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("no conversion from '%s' to '%s': inherent 'as' answers '%s'", st, target, ret), ct_grammar_ps_path());
+        return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("no conversion from '%s' to '%s': inherent 'as' answers '%s'", st, target, ret), ct_grammar_ct_PsUtilNs_path());
     }
     if (mm == (-2))     {
-        return ct_diag_ct_sem_error(srcpos, "method is private to its unit", ct_grammar_ps_path());
+        return ct_diag_ct_sem_error(srcpos, "method is private to its unit", ct_grammar_ct_PsUtilNs_path());
     }
     if (mm == (-3))     {
-        return ct_diag_ct_sem_error(srcpos, "an 'as' conversion takes no arguments", ct_grammar_ps_path());
+        return ct_diag_ct_sem_error(srcpos, "an 'as' conversion takes no arguments", ct_grammar_ct_PsUtilNs_path());
     }
     if (ct_grammar_Expr_bind_conv_binding(_self, st, target) > 0)     {
         return ct_grammar_Expr_bind_conv_call_binding(_self, expr, st, target, srcpos);
@@ -907,7 +912,7 @@ int ct_grammar_Expr_bind_conv_site(struct grammar_Expr *self, int expr, const ch
         return expr;
     }
     if ((ct_grammar_Expr_bind_conv_struct_like(_self, st) && ct_grammar_Expr_bind_conv_struct_like(_self, target)))     {
-        return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("no conversion from '%s' to '%s'; add an inherent 'as' method on '%s', ""import a mapping trait that declares 'as', or import a mapping unit ""with a 'map binding' for this pair", st, target, st), ct_grammar_ps_path());
+        return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("no conversion from '%s' to '%s'; add an inherent 'as' method on '%s', ""import a mapping trait that declares 'as', or import a mapping unit ""with a 'map binding' for this pair", st, target, st), ct_grammar_ct_PsUtilNs_path());
     }
     return expr;
 }

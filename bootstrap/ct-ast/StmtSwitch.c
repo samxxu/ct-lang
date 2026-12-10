@@ -185,6 +185,11 @@ struct grammar_ct_PsWire;
 struct grammar_ct_PsDiag;
 struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
+struct grammar_ct_PsOwnNs;
+struct grammar_ct_PsLeakNs;
+struct grammar_ct_PsProbeNs;
+struct grammar_ct_PsTyNs;
+struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
 struct ast_ct_OutConv;
@@ -620,7 +625,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body(void *s
         ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
         return (-1);
     }
-    if (ct_grammar_Stmt_jump_push(_self->e, ct_grammar_ps_mem_own_base((ct_symbols_sym_scope(_self->e->wire.sym)->nscope - 1)), (-1)) != 0)     {
+    if (ct_grammar_Stmt_jump_push(_self->e, ct_grammar_ct_PsOwnNs_own_base((ct_symbols_sym_scope(_self->e->wire.sym)->nscope - 1)), (-1)) != 0)     {
         ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
         return (-1);
     }
@@ -658,7 +663,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body(void *s
                                 int ci;
                                 for (ci = 0; ci < ncase; ci++)                                 {
                                     if (((lo <= case_hi[ci]) && (hi >= case_lo[ci])))                                     {
-                                        return ct_diag_ct_sem_error(ct_source_pos_new(lab_line, lab_col), "duplicate case value", ct_grammar_ps_path());
+                                        return ct_diag_ct_sem_error(ct_source_pos_new(lab_line, lab_col), "duplicate case value", ct_grammar_ct_PsUtilNs_path());
                                     }
                                 }
                                 if (ncase < 64)                                 {
@@ -929,10 +934,10 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_goto(void *self) {
     const char * name;
     (void)(_self->e);
     if (_self->e->slices.defer->in_errdefer)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "an errdefer block cannot transfer control", ct_grammar_ps_path());
+        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "an errdefer block cannot transfer control", ct_grammar_ct_PsUtilNs_path());
     }
     if (_self->e->slices.defer->in_defer)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "a defer block cannot transfer control", ct_grammar_ps_path());
+        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "a defer block cannot transfer control", ct_grammar_ct_PsUtilNs_path());
     }
     s = ct_grammar_ParseSupport_ps_new_node(_self->e->wire.sup, N_GOTO);
     if (s < 0)     {
