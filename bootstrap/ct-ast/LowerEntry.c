@@ -370,6 +370,7 @@ struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
 struct tir_ct_BlockBuilder;
 struct tir_TBuilder;
+struct tir_ct_TirEntry;
 struct lir_ct_hoist_ref;
 struct lir_ct_hoist_slot;
 struct lir_ct_into_slot;
@@ -540,12 +541,12 @@ int ct_lir_ct_LwEntryNs1_ct_lower_entry_tgraph_builtin_live(void * units, int nu
 
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:143 */
 int ct_lir_ct_LwEntryNs2_ct_lower_entry_tir_shadow_on() {
-    return ct_tir_ct_tir_shadow_on();
+    return ct_tir_ct_TirEntry_ct_tir_shadow_on();
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:150 */
 int ct_lir_ct_LwEntryNs2_ct_lower_entry_tir_shadow_unit(void * up, int mod_unit, void * symp) {
-    return ct_tir_ct_tir_shadow_unit(up, mod_unit, symp);
+    return ct_tir_ct_TirEntry_ct_tir_shadow_unit(up, mod_unit, symp);
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:157 */

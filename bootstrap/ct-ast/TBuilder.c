@@ -615,6 +615,7 @@ struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
 struct tir_ct_BlockBuilder;
 struct tir_TBuilder;
+struct tir_ct_TirEntry;
 struct lir_ct_hoist_ref;
 struct lir_ct_hoist_slot;
 struct lir_ct_into_slot;
@@ -713,11 +714,11 @@ const struct tir_BlockBuilderOps_vtbl ct_tir_ct_BlockBuilder_tir_BlockBuilderOps
 const struct tir_TBuilderOps_vtbl ct_tir_TBuilder_tir_TBuilderOps_vtable;
 const struct tir_TBuilderDeclOps_vtbl ct_tir_TBuilder_tir_TBuilderDeclOps_vtable;
 
-int ct_tir_ct_tir_shadow_on(void);
-int ct_tir_ct_tir_build_program(int, const char *, const char *, const char *, int, int, void *);
-int ct_tir_ct_tir_shadow_program(int, const char *, const char *, const char *, int, int, void *);
-int ct_tir_ct_tir_build_unit(void *, int, void *);
-int ct_tir_ct_tir_shadow_unit(void *, int, void *);
+int ct_tir_ct_TirEntry_ct_tir_shadow_on();
+int ct_tir_ct_TirEntry_ct_tir_build_program(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp);
+int ct_tir_ct_TirEntry_ct_tir_shadow_program(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp);
+int ct_tir_ct_TirEntry_ct_tir_build_unit(void * up, int mod_unit, void * symp);
+int ct_tir_ct_TirEntry_ct_tir_shadow_unit(void * up, int mod_unit, void * symp);
 static __attribute__((unused)) struct tir_TBuilder tir_g_tb = { .__tir_tbuilderops_vptr = &ct_tir_TBuilder_tir_TBuilderOps_vtable,
         .__tir_tbuilderdeclops_vptr = &ct_tir_TBuilder_tir_TBuilderDeclOps_vtable,
         .st.__tir_tbstateops_vptr = &ct_tir_ct_TbState_tir_TbStateOps_vtable,
@@ -3930,8 +3931,8 @@ const struct tir_TBuilderDeclOps_vtbl ct_tir_TBuilder_tir_TBuilderDeclOps_vtable
     .add_inst = ct_tir_TBuilder_tir_TBuilderDeclOps_add_inst
 };
 
-/* selfhost/ct-ast/tir/TBuilder.h.ct:3025 */
-int ct_tir_ct_tir_shadow_on(void) {
+/* selfhost/ct-ast/tir/TBuilder.h.ct:3032 */
+int ct_tir_ct_TirEntry_ct_tir_shadow_on() {
     const char * e;
     e = getenv("CT_TIR");
     if ((((e && e[0]) && (strcmp(e, "0") != 0)) && (strcmp(e, "off") != 0)))     {
@@ -3943,20 +3944,23 @@ int ct_tir_ct_tir_shadow_on(void) {
     }
     return 0;
 }
-/* selfhost/ct-ast/tir/TBuilder.h.ct:3039 */
-int ct_tir_ct_tir_build_program(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp) {
+
+/* selfhost/ct-ast/tir/TBuilder.h.ct:3043 */
+int ct_tir_ct_TirEntry_ct_tir_build_program(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp) {
     struct tir_TBuilder * root = (&tir_g_tb);
     return root->__tir_tbuilderops_vptr->build(root, prog, path, base, ns, is_hdr, is_map, (-1), 0, (const char *)(0), symp);
 }
-/* selfhost/ct-ast/tir/TBuilder.h.ct:3048 */
-int ct_tir_ct_tir_shadow_program(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp) {
-    if ((!ct_tir_ct_tir_shadow_on()))     {
+
+/* selfhost/ct-ast/tir/TBuilder.h.ct:3051 */
+int ct_tir_ct_TirEntry_ct_tir_shadow_program(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp) {
+    if ((!ct_tir_ct_TirEntry_ct_tir_shadow_on()))     {
         return 0;
     }
-    return ct_tir_ct_tir_build_program(prog, path, base, ns, is_hdr, is_map, symp);
+    return ct_tir_ct_TirEntry_ct_tir_build_program(prog, path, base, ns, is_hdr, is_map, symp);
 }
-/* selfhost/ct-ast/tir/TBuilder.h.ct:3059 */
-int ct_tir_ct_tir_build_unit(void * up, int mod_unit, void * symp) {
+
+/* selfhost/ct-ast/tir/TBuilder.h.ct:3058 */
+int ct_tir_ct_TirEntry_ct_tir_build_unit(void * up, int mod_unit, void * symp) {
     struct program_Unit * u;
     u = (struct program_Unit *)(up);
     if ((!u))     {
@@ -3965,10 +3969,11 @@ int ct_tir_ct_tir_build_unit(void * up, int mod_unit, void * symp) {
     struct tir_TBuilder * root = (&tir_g_tb);
     return root->__tir_tbuilderops_vptr->build(root, u->prog, u->path, u->base, u->ns, u->is_hdr, u->is_map, mod_unit, u->ndep, u->dep, symp);
 }
-/* selfhost/ct-ast/tir/TBuilder.h.ct:3070 */
-int ct_tir_ct_tir_shadow_unit(void * up, int mod_unit, void * symp) {
+
+/* selfhost/ct-ast/tir/TBuilder.h.ct:3068 */
+int ct_tir_ct_TirEntry_ct_tir_shadow_unit(void * up, int mod_unit, void * symp) {
     struct program_Unit * u;
-    if ((!ct_tir_ct_tir_shadow_on()))     {
+    if ((!ct_tir_ct_TirEntry_ct_tir_shadow_on()))     {
         return 0;
     }
     u = (struct program_Unit *)(up);
@@ -3978,3 +3983,4 @@ int ct_tir_ct_tir_shadow_unit(void * up, int mod_unit, void * symp) {
     struct tir_TBuilder * root = (&tir_g_tb);
     return root->__tir_tbuilderops_vptr->build(root, u->prog, u->path, u->base, u->ns, u->is_hdr, u->is_map, mod_unit, u->ndep, u->dep, symp);
 }
+

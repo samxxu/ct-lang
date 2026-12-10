@@ -383,6 +383,7 @@ struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
 struct tir_ct_BlockBuilder;
 struct tir_TBuilder;
+struct tir_ct_TirEntry;
 struct lir_ct_hoist_ref;
 struct lir_ct_hoist_slot;
 struct lir_ct_into_slot;
@@ -1607,7 +1608,7 @@ static int ct_cli_Driver_cli_DriverOps_emit(void *self, struct cli_Command * cmd
         }
     }
     else     {
-        if ((ct_tir_ct_tir_shadow_on() && (ct_tir_ct_tir_shadow_program(prog, in, _self->p->state.c_base, "", _self->p->state.unit_is_hdr, _self->p->scratch.unit_is_map, (void *)(_self->sym)) != 0)))         {
+        if ((ct_tir_ct_TirEntry_ct_tir_shadow_on() && (ct_tir_ct_TirEntry_ct_tir_shadow_program(prog, in, _self->p->state.c_base, "", _self->p->state.unit_is_hdr, _self->p->scratch.unit_is_map, (void *)(_self->sym)) != 0)))         {
             return 1;
         }
     }

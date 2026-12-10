@@ -381,6 +381,7 @@ struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
 struct tir_ct_BlockBuilder;
 struct tir_TBuilder;
+struct tir_ct_TirEntry;
 struct lir_ct_hoist_ref;
 struct lir_ct_hoist_slot;
 struct lir_ct_into_slot;
@@ -664,10 +665,12 @@ struct tir_TBuilder {
     const struct tir_TBuilderOps_vtbl *__tir_tbuilderops_vptr;
     const struct tir_TBuilderDeclOps_vtbl *__tir_tbuilderdeclops_vptr;
 };
-int ct_tir_ct_tir_shadow_on(void);
-int ct_tir_ct_tir_build_program(int, const char *, const char *, const char *, int, int, void *);
-int ct_tir_ct_tir_shadow_program(int, const char *, const char *, const char *, int, int, void *);
-int ct_tir_ct_tir_build_unit(void *, int, void *);
-int ct_tir_ct_tir_shadow_unit(void *, int, void *);
+struct tir_ct_TirEntry {
+};
+int ct_tir_ct_TirEntry_ct_tir_shadow_on();
+int ct_tir_ct_TirEntry_ct_tir_build_program(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp);
+int ct_tir_ct_TirEntry_ct_tir_shadow_program(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp);
+int ct_tir_ct_TirEntry_ct_tir_build_unit(void * up, int mod_unit, void * symp);
+int ct_tir_ct_TirEntry_ct_tir_shadow_unit(void * up, int mod_unit, void * symp);
 
 #endif

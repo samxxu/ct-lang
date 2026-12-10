@@ -78,4 +78,3 @@ selfhost/ct-ast/source/SourceFile.h.ct	6
 selfhost/ct-ast/source/Span.h.ct	3
 selfhost/ct-ast/symbols/Symbols.h.ct	30
 selfhost/ct-ast/symbols/SymbolsTypeText.h.ct	23
-selfhost/ct-ast/tir/TBuilder.h.ct	5

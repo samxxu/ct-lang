@@ -3019,10 +3019,17 @@ impl TBuilderDeclOps for TBuilder {
 
 static struct TBuilder g_tb;
 
+
+pub struct ct_TirEntry {
+}
+/* The build entries. `TBuilder` is a host already pinned at 14
+   methods (only-down type-cap baseline), so these five entries are
+   a static companion rather than five more methods on the host. */
+impl ct_TirEntry {
 /* `CT_TIR=1` (or `shadow`) turns the TIR shadow on; unset, `0` and `off` keep
    the historical path. `CT_TIR_FAULT` implies the shadow so the verifier
    negatives need one variable, not two. */
-pub int ct_tir_shadow_on(void)
+    pub static int ct_tir_shadow_on(void)
 {
     const char *e;
 
@@ -3032,11 +3039,8 @@ pub int ct_tir_shadow_on(void)
     if (e && e[0]) return 1;
     return 0;
 }
-
-/* S1b-S2: the lowering builds TIR even when the shadow switch is off. The
-   entry point below always builds; the shadow one keeps its gate. */
 /* Compile mode: one unit, no import rows. */
-pub int ct_tir_build_program(int prog, const char *path, const char *base,
+    pub static int ct_tir_build_program(int prog, const char *path, const char *base,
                              const char *ns, int is_hdr, int is_map,
                              void *symp)
 {
@@ -3044,19 +3048,14 @@ pub int ct_tir_build_program(int prog, const char *path, const char *base,
     return root->build(prog, path, base, ns, is_hdr, is_map, -1, 0,
                        (const char *)0, symp);
 }
-
-pub int ct_tir_shadow_program(int prog, const char *path, const char *base,
+    pub static int ct_tir_shadow_program(int prog, const char *path, const char *base,
                               const char *ns, int is_hdr, int is_map,
                               void *symp)
 {
-    if (!ct_tir_shadow_on()) return 0;
-    return ct_tir_build_program(prog, path, base, ns, is_hdr, is_map, symp);
+    if (!ct_TirEntry::ct_tir_shadow_on()) return 0;
+    return ct_TirEntry::ct_tir_build_program(prog, path, base, ns, is_hdr, is_map, symp);
 }
-
-/* Build mode: `up` is the module layer's `struct Unit *`. Its dependency rows
-   are the explicit import roots; `mod_unit` filters the trait table to the
-   rows the unit declared. */
-pub int ct_tir_build_unit(void *up, int mod_unit, void *symp)
+    pub static int ct_tir_build_unit(void *up, int mod_unit, void *symp)
 {
     struct Unit *u;
 
@@ -3066,15 +3065,15 @@ pub int ct_tir_build_unit(void *up, int mod_unit, void *symp)
     return root->build(u->prog, u->path, u->base, u->ns, u->is_hdr,
                        u->is_map, mod_unit, u->ndep, u->dep, symp);
 }
-
-pub int ct_tir_shadow_unit(void *up, int mod_unit, void *symp)
+    pub static int ct_tir_shadow_unit(void *up, int mod_unit, void *symp)
 {
     struct Unit *u;
 
-    if (!ct_tir_shadow_on()) return 0;
+    if (!ct_TirEntry::ct_tir_shadow_on()) return 0;
     u = (struct Unit *)up;
     if (!u) return 0;
     struct TBuilder *root = &g_tb;
     return root->build(u->prog, u->path, u->base, u->ns, u->is_hdr,
                        u->is_map, mod_unit, u->ndep, u->dep, symp);
+}
 }

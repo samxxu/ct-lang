@@ -905,7 +905,7 @@ impl ct_LwHostNs2 {
         int quiet = ct_LwHostNs1::ct_lir_quiet_fallback();
         int trc;
         tir::Verifier::set_quiet(quiet);
-        trc = tir::ct_tir_build_program(prog, path, base, ns, is_hdr, is_map, (void *)sym);
+        trc = tir::ct_TirEntry::ct_tir_build_program(prog, path, base, ns, is_hdr, is_map, (void *)sym);
         tir::Verifier::set_quiet(0);
         if (trc != 0) return quiet ? 2 : 1;
     }
@@ -999,7 +999,7 @@ impl ct_LwHostNs2 {
     w->loops.loopcap = 0;
     tir::ct_TmodLinks::tmod_mark(m, &mark);
     start = mark.ndecls;
-    if (tir::ct_tir_build_unit(up, mod_unit, (void *)sym) != 0) return 1;
+    if (tir::ct_TirEntry::ct_tir_build_unit(up, mod_unit, (void *)sym) != 0) return 1;
     unit = tir::ct_TmodLinks::tmod_pools(m)->nunits;
     w->cursor.unit = unit;
     {

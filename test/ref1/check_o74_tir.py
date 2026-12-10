@@ -171,7 +171,11 @@ ALL = ["TModule", "LModule", "TGraph", "Verifier", "TBuilder"]
 # Owners that predate this batch and are allowed to keep methods in the unit.
 PREEXISTING = {
     "LModule": {"LModulePlan"},
-    "TBuilder": {"TBuilder"},
+    # TBuilder's own companion split (TbState/TypeBuilder/ExprBuilder/
+    # StmtBuilder/BlockBuilder) predates REF-3c and is pinned by the type-cap
+    # baseline, so only the new ct_TirEntry is judged by this batch.
+    "TBuilder": {"TBuilder", "ct_TbState", "ct_TypeBuilder",
+                 "ct_ExprBuilder", "ct_StmtBuilder", "ct_BlockBuilder"},
 }
 COMPANIONS = {u: sorted({o for (o, _s) in UNITS[u].values()
                          if o.startswith("ct_")}) for u in ALL}
@@ -236,7 +240,8 @@ def main():
         for f in fns:
             if f["kind"] == "method" and (f.get("owner") or "").startswith("ct_"):
                 counts[f["owner"]] = counts.get(f["owner"], 0) + 1
-        for owner, n in counts.items():
+        for owner in COMPANIONS[unit]:
+            n = counts.get(owner, 0)
             if n > 12:
                 errors.append("%s: companion %s has %d methods (>12)"
                               % (rel, owner, n))
