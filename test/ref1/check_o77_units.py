@@ -34,7 +34,7 @@ import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
 # Units already converted, one per red/green pair.
-LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText", "ExprPure"]
+LANDED = ["StmtControl", "StmtDefer", "StmtLoop", "StmtSwitch", "StmtUninit", "ExprClosure", "ExprInstantiate", "ExprOptional", "ExprCore", "StmtScope", "StmtRangeScan", "ExprStaticType", "ExprTypeParse", "MapBuild", "Expr", "StmtRangeText", "ExprPure", "Mem2Writes"]
 
 UNIT_PATH = {
     "StmtControl": "grammar/StmtControl.h.ct",
@@ -69,6 +69,19 @@ UNIT_PATH = {
 # unit -> {old free function: (new method, owner, static) | None}
 # None means the helper is inlined away and must not survive as a function.
 UNITS = {
+    "Mem2Writes": {
+        "mem2_add_arg": ("mem2_add_arg", "ct_Mem2WritesNs", True),
+        "mem2_add_call": ("mem2_add_call", "ct_Mem2WritesNs", True),
+        "mem2_param_node": ("mem2_param_node", "ct_Mem2WritesNs", True),
+        "mem2_fn_params": ("mem2_fn_params", "ct_Mem2WritesNs", True),
+        "mem2_param_index": ("mem2_param_index", "ct_Mem2WritesNs", True),
+        "mem2_lhs_escapes": ("mem2_lhs_escapes", "ct_Mem2WritesNs", True),
+        "mem2_container_method": ("mem2_container_method", "ct_Mem2WritesNs", True),
+        "mem2_receiver_is_container": ("mem2_receiver_is_container", "ct_Mem2WritesNs", True),
+        "mem2_mark_direct": ("mem2_mark_direct", "ct_Mem2WritesNs", True),
+        "mem2_scan_function": ("mem2_scan_function", "ct_Mem2WritesNs", True),
+        "mem2_finish_unit": ("mem2_finish_unit", "ct_Mem2WritesNs", True),
+    },
     "ExprPure": {
         "arg_count": ("arg_count", "ct_ExprPureNs", True),
         "slice_range_ahead": ("slice_range_ahead", "ct_ExprPureNs", True),
