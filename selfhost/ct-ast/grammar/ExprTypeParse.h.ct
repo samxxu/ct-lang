@@ -891,20 +891,20 @@ static const char *inst_spell(const char *tname, int nargs, char **args)
     int cap = 0, i;
     const char *pooled;
 
-    if (source::ct_text_init(&buf, &cap, 64) != 0) return (const char *)0;
-    if (source::ct_text_cat(&buf, &cap, tname) != 0
-        || source::ct_text_cat(&buf, &cap, "<") != 0) goto fail;
+    if (source::ct_TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
+    if (source::ct_TextNs::cat(&buf, &cap, tname) != 0
+        || source::ct_TextNs::cat(&buf, &cap, "<") != 0) goto fail;
     for (i = 0; i < nargs; i++) {
-        if (i > 0 && source::ct_text_cat(&buf, &cap, ",") != 0) goto fail;
-        if (source::ct_text_cat(&buf, &cap,
+        if (i > 0 && source::ct_TextNs::cat(&buf, &cap, ",") != 0) goto fail;
+        if (source::ct_TextNs::cat(&buf, &cap,
                 args && args[i] ? args[i] : "") != 0) goto fail;
     }
-    if (source::ct_text_cat(&buf, &cap, ">") != 0) goto fail;
+    if (source::ct_TextNs::cat(&buf, &cap, ">") != 0) goto fail;
     pooled = source::ct_InternNs::intern(buf);
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return pooled;
 fail:
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return (const char *)0;
 }
 

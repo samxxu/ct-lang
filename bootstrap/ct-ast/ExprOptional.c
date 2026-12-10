@@ -104,6 +104,8 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
+struct source_ct_TextNs;
+struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
 struct source_ct_PosNs;
@@ -1005,26 +1007,26 @@ static __attribute__((unused)) const char * ct_trait_inst_spell(const char * tna
     int cap = 0;
     int i;
     const char * pooled;
-    if (ct_source_ct_text_init((&buf), (&cap), 64) != 0)     {
+    if (ct_source_ct_TextNs_init((&buf), (&cap), 64) != 0)     {
         return (const char *)(0);
     }
-    if (((ct_source_ct_text_cat((&buf), (&cap), tname) != 0) || (ct_source_ct_text_cat((&buf), (&cap), "<") != 0)))     {
-        ct_source_ct_text_free((&buf), (&cap));
+    if (((ct_source_ct_TextNs_cat((&buf), (&cap), tname) != 0) || (ct_source_ct_TextNs_cat((&buf), (&cap), "<") != 0)))     {
+        ct_source_ct_TextNs_release((&buf), (&cap));
         return (const char *)(0);
     }
     for (i = 0; i < nargs; i++)     {
-        if (((i > 0) && (ct_source_ct_text_cat((&buf), (&cap), ",") != 0)))         {
+        if (((i > 0) && (ct_source_ct_TextNs_cat((&buf), (&cap), ",") != 0)))         {
             break;
         }
-        if (ct_source_ct_text_cat((&buf), (&cap), ((args && args[i]) ? args[i] : "")) != 0)         {
+        if (ct_source_ct_TextNs_cat((&buf), (&cap), ((args && args[i]) ? args[i] : "")) != 0)         {
             break;
         }
     }
-    if (((i < nargs) || (ct_source_ct_text_cat((&buf), (&cap), ">") != 0)))     {
-        ct_source_ct_text_free((&buf), (&cap));
+    if (((i < nargs) || (ct_source_ct_TextNs_cat((&buf), (&cap), ">") != 0)))     {
+        ct_source_ct_TextNs_release((&buf), (&cap));
         return (const char *)(0);
     }
     pooled = ct_source_ct_InternNs_intern(buf);
-    ct_source_ct_text_free((&buf), (&cap));
+    ct_source_ct_TextNs_release((&buf), (&cap));
     return pooled;
 }

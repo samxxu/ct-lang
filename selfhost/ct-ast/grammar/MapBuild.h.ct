@@ -177,8 +177,8 @@ impl MapBuildOps for MapBuild {
            `char[160]` refused a legal argument once the call passed 159 bytes. */
         argcap = (int)strlen(bb->call) + 2;
         if (argcap < 2) argcap = 2;
-        arg = source::ct_scratch_alloc(argcap);
-        root = source::ct_scratch_alloc(argcap);
+        arg = source::ct_ScratchNs::scratch_alloc(argcap);
+        root = source::ct_ScratchNs::scratch_alloc(argcap);
         p = bb->call;
         for (;;) {
             if (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') { p++; continue; }
@@ -330,7 +330,7 @@ impl MapBuildOps for MapBuild {
         /* S1a-0 C2p-9: the wrapper body grows with the recipe and with the
            mangled global names it joins, so it is a run-scoped TEXT_LIMIT
            block rather than a 160-byte row. */
-        char *o = source::ct_scratch_alloc(TEXT_LIMIT);
+        char *o = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
         int i = 0, n = 0, prev, member, q;
         (void)self;
 
@@ -1036,7 +1036,7 @@ impl MapBuildParseOps for MapBuild {
     end = i;
     while (end > start && (src[end - 1] == ' ' || src[end - 1] == '\t'
                            || src[end - 1] == '\n' || src[end - 1] == '\r')) end--;
-    buf = source::ct_scratch_alloc(end - start + 1);
+    buf = source::ct_ScratchNs::scratch_alloc(end - start + 1);
     if (end > start) memcpy(buf, src + start, (size_t)(end - start));
     buf[end - start] = 0;
     *endpos = i;

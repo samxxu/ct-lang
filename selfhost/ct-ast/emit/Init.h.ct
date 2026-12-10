@@ -144,7 +144,7 @@ impl InitOps for Init {
         if (si < 0) return 0;
         for (u = 0; u < w11_adt_640->struct_at(si)->nuse; u++) {
         struct AdtTable *w11_adt_642 = symbols::sym_adt(self->sym);
-            char *low = source::ct_scratch_alloc(
+            char *low = source::ct_ScratchNs::scratch_alloc(
                 (int)strlen(w11_adt_642->struct_at(si)->use[u]) + 1);
             for (i = 0; w11_adt_642->struct_at(si)->use[u][i]; i++) {
             struct AdtTable *w11_adt_644 = symbols::sym_adt(self->sym);
@@ -177,7 +177,7 @@ impl InitOps for Init {
         if (si < 0) return 0;
         for (u = 0; u < w11_adt_646->struct_at(si)->nuse; u++) {
         struct AdtTable *w11_adt_648 = symbols::sym_adt(self->sym);
-            char *low = source::ct_scratch_alloc(
+            char *low = source::ct_ScratchNs::scratch_alloc(
                 (int)strlen(w11_adt_648->struct_at(si)->use[u]) + 1);
             for (i = 0; w11_adt_648->struct_at(si)->use[u][i]; i++) {
             struct AdtTable *w11_adt_650 = symbols::sym_adt(self->sym);

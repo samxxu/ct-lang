@@ -27,6 +27,8 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
+struct source_ct_TextNs;
+struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
 struct source_ct_PosNs;
@@ -484,21 +486,25 @@ struct cli_Driver;
 struct source_Sh {
     int unused;
 };
-int ct_source_ct_text_init(char * *, int *, int);
-int ct_source_ct_text_reset(char * *, int *, int);
-int ct_source_ct_text_cat(char * *, int *, const char *);
+struct source_ct_TextNs {
+};
+struct source_ct_ScratchNs {
+};
 int ct_source_ct_text_printf(char * *, int *, const char *, ...);
 int ct_source_ct_text_fmt(char * *, int, const char *, ...);
-int ct_source_ct_text_dup(const char *, char * *);
 char * ct_source_ct_scratch_fmt(const char *, ...);
-char * ct_source_ct_scratch_dup(const char *);
-char * ct_source_ct_scratch_alloc(int);
-void ct_source_ct_scratch_free_all(void);
-int ct_source_ct_text_quote(char * *, int *, const char *);
-void ct_source_ct_text_free(char * *, int *);
-int ct_source_ct_sh_quote(const char *, char * *, int *);
-void ct_source_ct_comment_text(const char *, char *, size_t);
-const char * ct_source_ct_stable_path(const char *);
-FILE * ct_source_ct_product_open(const char *, const char *);
+int ct_source_ct_TextNs_init(char * * buf, int * cap, int init);
+int ct_source_ct_TextNs_reset(char * * buf, int * cap, int init);
+int ct_source_ct_TextNs_cat(char * * buf, int * cap, const char * s);
+int ct_source_ct_TextNs_copy(const char * s, char * * out);
+int ct_source_ct_TextNs_quote(char * * buf, int * cap, const char * s);
+void ct_source_ct_TextNs_release(char * * buf, int * cap);
+int ct_source_ct_TextNs_sh_quote(const char * s, char * * out, int * cap);
+char * ct_source_ct_ScratchNs_scratch_dup(const char * s);
+char * ct_source_ct_ScratchNs_scratch_alloc(int size);
+void ct_source_ct_ScratchNs_scratch_free_all();
+FILE * ct_source_ct_ScratchNs_product_open(const char * path, const char * mode);
+void ct_source_ct_ScratchNs_comment_text(const char * s, char * out, size_t cap);
+const char * ct_source_ct_ScratchNs_stable_path(const char * path);
 
 #endif

@@ -35,6 +35,8 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
+struct source_ct_TextNs;
+struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
 struct source_ct_PosNs;
@@ -615,7 +617,7 @@ int main(int argc, char * * argv) {
         int rc = ct_cli_ct_driver_run(argc, argv);
         ct_build_ct_module_free_flags();
         ct_diag_ct_diag_reset();
-        ct_source_ct_scratch_free_all();
+        ct_source_ct_ScratchNs_scratch_free_all();
         return rc;
     }
 }

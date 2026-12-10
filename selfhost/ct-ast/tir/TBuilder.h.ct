@@ -2980,18 +2980,18 @@ impl TBuilderDeclOps for TBuilder {
         if (n <= 1) return "";
         pos = semantics::ct_overload_pos(impl_node, m);
         if (pos <= 0) return "";
-        if (source::ct_text_init(&buf, &cap, 32) != 0) return (const char *)0;
+        if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
         for (p = (*ar->node(m)).a; p > 0; p = (*ar->node(p)).next) {
             const char *ek = semantics::ct_overload_key_text((*ar->node(p)).text);
             if (!ek) goto fail;
-            if (source::ct_text_cat(&buf, &cap, "$") != 0) goto fail;
-            if (source::ct_text_cat(&buf, &cap, ek) != 0) goto fail;
+            if (source::ct_TextNs::cat(&buf, &cap, "$") != 0) goto fail;
+            if (source::ct_TextNs::cat(&buf, &cap, ek) != 0) goto fail;
         }
         out = source::ct_InternNs::intern(buf);
-        source::ct_text_free(&buf, &cap);
+        source::ct_TextNs::release(&buf, &cap);
         return out ? out : "";
     fail:
-        source::ct_text_free(&buf, &cap);
+        source::ct_TextNs::release(&buf, &cap);
         return (const char *)0;
     }
 

@@ -45,6 +45,8 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
+struct source_ct_TextNs;
+struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
 struct source_ct_PosNs;
@@ -3409,7 +3411,7 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_e
     char * buf = 0;
     int cap = 0;
     const char * pooled;
-    if (ct_source_ct_text_init((&buf), (&cap), 64) != 0)     {
+    if (ct_source_ct_TextNs_init((&buf), (&cap), 64) != 0)     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
     while (text[i])     {
@@ -3427,23 +3429,23 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_e
             }
             if (after_tag)             {
                 after_tag = 0;
-                if (ct_source_ct_text_cat((&buf), (&cap), tok) != 0)                 {
+                if (ct_source_ct_TextNs_cat((&buf), (&cap), tok) != 0)                 {
                     goto toolong;
                 }
             }
             else             {
                 if ((((strcmp(tok, "struct") == 0) || (strcmp(tok, "enum") == 0)) || (strcmp(tok, "union") == 0)))                 {
                     after_tag = 1;
-                    if (ct_source_ct_text_cat((&buf), (&cap), tok) != 0)                     {
+                    if (ct_source_ct_TextNs_cat((&buf), (&cap), tok) != 0)                     {
                         goto toolong;
                     }
                 }
                 else                 {
                     if (_self->__symbols_typealiasops_vptr->expand_type_alias_text(_self, tok, (&rep)) != 0)                     {
-                        ct_source_ct_text_free((&buf), (&cap));
+                        ct_source_ct_TextNs_release((&buf), (&cap));
                         return (-1);
                     }
-                    if (ct_source_ct_text_cat((&buf), (&cap), rep) != 0)                     {
+                    if (ct_source_ct_TextNs_cat((&buf), (&cap), rep) != 0)                     {
                         goto toolong;
                     }
                 }
@@ -3454,7 +3456,7 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_e
             char one[2];
             one[0] = text[i];
             one[1] = 0;
-            if (ct_source_ct_text_cat((&buf), (&cap), one) != 0)             {
+            if (ct_source_ct_TextNs_cat((&buf), (&cap), one) != 0)             {
                 goto toolong;
             }
             i++;
@@ -3464,7 +3466,7 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_e
         }
     }
     pooled = ct_source_ct_InternNs_intern(buf);
-    ct_source_ct_text_free((&buf), (&cap));
+    ct_source_ct_TextNs_release((&buf), (&cap));
     if ((!pooled))     {
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
     }
@@ -3472,11 +3474,11 @@ static __attribute__((unused)) int ct_symbols_AliasExport_symbols_TypeAliasOps_e
     return 0;
     toolong:
         ;
-        ct_source_ct_text_free((&buf), (&cap));
+        ct_source_ct_TextNs_release((&buf), (&cap));
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "type alias is too long");
     oom:
         ;
-        ct_source_ct_text_free((&buf), (&cap));
+        ct_source_ct_TextNs_release((&buf), (&cap));
         return _self->owner->cnames.__symbols_cnameops_vptr->fail(&_self->owner->cnames, "out of memory");
 }
 
@@ -4644,7 +4646,7 @@ static __attribute__((unused)) int ct_symbols_AdtReg_symbols_AdtOps_ct_adt_inst_
                 }
             }
             if ((sub && strchr(sub, '<')))             {
-                char * rbuf = ct_source_ct_scratch_alloc(CAP_LIMIT);
+                char * rbuf = ct_source_ct_ScratchNs_scratch_alloc(CAP_LIMIT);
                 if ((rbuf && (_self->owner->registries.inst.__symbols_instops_vptr->ct_inst_resolve(&_self->owner->registries.inst, sub, rbuf, CAP_LIMIT) == 0)))                 {
                     const char * pooled = ct_source_ct_InternNs_intern(rbuf);
                     if ((!pooled))                     {

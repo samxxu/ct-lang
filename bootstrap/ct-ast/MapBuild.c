@@ -38,6 +38,8 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
+struct source_ct_TextNs;
+struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
 struct source_ct_PosNs;
@@ -528,8 +530,8 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char *
     if (argcap < 2)     {
         argcap = 2;
     }
-    arg = ct_source_ct_scratch_alloc(argcap);
-    root = ct_source_ct_scratch_alloc(argcap);
+    arg = ct_source_ct_ScratchNs_scratch_alloc(argcap);
+    root = ct_source_ct_ScratchNs_scratch_alloc(argcap);
     p = bb->call;
     for (; ; )     {
         if ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r')))         {
@@ -735,7 +737,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char *
 /* selfhost/ct-ast/grammar/MapBuild.h.ct:325 */
 static int ct_grammar_MapBuild_grammar_MapBuildOps_rewrite_globals(void *self, const char * s, const char * * out) {
     struct grammar_MapBuild *_self = self;
-    char * o = ct_source_ct_scratch_alloc(TEXT_LIMIT);
+    char * o = ct_source_ct_ScratchNs_scratch_alloc(TEXT_LIMIT);
     int i = 0;
     int n = 0;
     int prev;
@@ -1691,7 +1693,7 @@ static char * ct_grammar_MapBuild_grammar_MapBuildParseOps_capture(void *self, i
     while (((end > start) && ((((src[(end - 1)] == ' ') || (src[(end - 1)] == '\t')) || (src[(end - 1)] == '\n')) || (src[(end - 1)] == '\r'))))     {
         end--;
     }
-    buf = ct_source_ct_scratch_alloc(((end - start) + 1));
+    buf = ct_source_ct_ScratchNs_scratch_alloc(((end - start) + 1));
     if (end > start)     {
         memcpy(buf, (src + start), (size_t)((end - start)));
     }

@@ -186,7 +186,7 @@ int main(int argc, char **argv)
            paths, emitter paths) are released together after the command. */
         build::ct_module_free_flags();
         diag::ct_diag_reset();
-        source::ct_scratch_free_all();
+        source::ct_ScratchNs::scratch_free_all();
         return rc;
     }
 }

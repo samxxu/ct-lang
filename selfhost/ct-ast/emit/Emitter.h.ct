@@ -1368,7 +1368,7 @@ impl EmitOps for Emitter {
         self->fails.failcol = 0;
         self->gen.gprefix = self->view.units[u].nsprefix;
         path = source::ct_scratch_fmt("%s/%s.c", *self->abi.outdir, self->view.units[u].base);
-        f = source::ct_product_open(path, "w");
+        f = source::ct_ScratchNs::product_open(path, "w");
         if (!f) return self->fail("cannot write the output file (a symbolic link or non-regular file is in the way)");
         self->env.out = f;
         self->env.path = self->view.units[u].path;

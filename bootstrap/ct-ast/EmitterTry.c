@@ -26,6 +26,8 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
+struct source_ct_TextNs;
+struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
 struct source_ct_PosNs;
@@ -513,7 +515,7 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
     if (((!ctype) || (strncmp(ctype, "struct ", 7) != 0)))     {
         return 0;
     }
-    base = ct_source_ct_scratch_dup((ctype + 7));
+    base = ct_source_ct_ScratchNs_scratch_dup((ctype + 7));
     {
         size_t bl = strlen(base);
         while (((bl > 0) && ((base[(bl - 1)] == ' ') || (base[(bl - 1)] == '*'))))         {
@@ -587,7 +589,7 @@ const char * ct_emit_Emitter_emit_try_result_tag(struct emit_Emitter *self, cons
     if (((!ctype) || (!ctype[0])))     {
         return (const char *)(0);
     }
-    buf = ct_source_ct_scratch_dup(ctype);
+    buf = ct_source_ct_ScratchNs_scratch_dup(ctype);
     n = strlen(buf);
     while (((n > 0) && ((buf[(n - 1)] == ' ') || (buf[(n - 1)] == '*'))))     {
         if (buf[(n - 1)] == '*')         {

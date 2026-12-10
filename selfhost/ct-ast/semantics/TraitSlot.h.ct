@@ -105,21 +105,21 @@ const char *ct_overload_key_text(const char *type)
 
     key = symbols::type_key_text_low(type ? type : "");
     if (!key) return (const char *)0;
-    if (source::ct_text_init(&buf, &cap, 32) != 0) return (const char *)0;
+    if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
     for (i = 0; key[i]; i++) {
         unsigned char c = (unsigned char)key[i];
         if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
             || (c >= '0' && c <= '9')) {
             one[0] = (char)c;
             one[1] = 0;
-            if (source::ct_text_cat(&buf, &cap, one) != 0) goto fail;
+            if (source::ct_TextNs::cat(&buf, &cap, one) != 0) goto fail;
             enc_len += 1;
         } else {
             hexb[0] = '_';
             hexb[1] = hex[(c >> 4) & 15];
             hexb[2] = hex[c & 15];
             hexb[3] = 0;
-            if (source::ct_text_cat(&buf, &cap, hexb) != 0) goto fail;
+            if (source::ct_TextNs::cat(&buf, &cap, hexb) != 0) goto fail;
             enc_len += 3;
         }
         if (enc_len > 120) break;
@@ -133,17 +133,17 @@ const char *ct_overload_key_text(const char *type)
         free(buf);
         buf = 0;
         cap = 0;
-        if (source::ct_text_init(&buf, &cap, 16) != 0) return (const char *)0;
-        if (source::ct_text_cat(&buf, &cap, source::ct_scratch_fmt("h%08x", h)) != 0)
+        if (source::ct_TextNs::init(&buf, &cap, 16) != 0) return (const char *)0;
+        if (source::ct_TextNs::cat(&buf, &cap, source::ct_scratch_fmt("h%08x", h)) != 0)
             goto fail;
     }
     {
         const char *pooled = source::ct_InternNs::intern(buf);
-        source::ct_text_free(&buf, &cap);
+        source::ct_TextNs::release(&buf, &cap);
         return pooled;
     }
 fail:
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return (const char *)0;
 }
 
@@ -177,18 +177,18 @@ const char *ct_trait_slot_suffix(int ti, int mi)
 
     if (!trait_slot_dup(ti, mi)) return "";
     m = &symbols::sym_adt(sym)->traits[ti].m[mi];
-    if (source::ct_text_init(&buf, &cap, 32) != 0) return (const char *)0;
+    if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
     for (k = 0; k < m->nparams; k++) {
         const char *ek = ct_overload_key_text(m->type_at(k));
         if (!ek) goto fail;
-        if (source::ct_text_cat(&buf, &cap, "$") != 0) goto fail;
-        if (source::ct_text_cat(&buf, &cap, ek) != 0) goto fail;
+        if (source::ct_TextNs::cat(&buf, &cap, "$") != 0) goto fail;
+        if (source::ct_TextNs::cat(&buf, &cap, ek) != 0) goto fail;
     }
     out = source::ct_InternNs::intern(buf);
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return out ? out : (const char *)0;
 fail:
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return (const char *)0;
 }
 

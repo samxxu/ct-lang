@@ -329,7 +329,7 @@ pub const char *ci_signature_text( const char *bty,
     ret = (*self->wire.arena->node(m)).text[0] ? (*self->wire.arena->node(m)).text : "void";
     ret = self->ci_subst_type( bty, row, ret);
     if (!ret) return (const char *)0;
-    if (source::ct_text_init(&buf, &cap, 64) != 0) return (const char *)0;
+    if (source::ct_TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
     /* C declarator spacing: `char *get(...)`, `int get(...)`. */
     if (source::ct_text_printf(
             &buf, &cap, strchr(ret, '*') ? "%s%s(" : "%s %s(",
@@ -338,15 +338,15 @@ pub const char *ci_signature_text( const char *bty,
     for (pi = 0; pi < n; pi++) {
         pt = self->ci_param_type( bty, m, row, pi);
         if (!pt) goto fail;
-        if (pi > 0 && source::ct_text_cat(&buf, &cap, ", ") != 0) goto fail;
-        if (source::ct_text_cat(&buf, &cap, pt) != 0) goto fail;
+        if (pi > 0 && source::ct_TextNs::cat(&buf, &cap, ", ") != 0) goto fail;
+        if (source::ct_TextNs::cat(&buf, &cap, pt) != 0) goto fail;
     }
-    if (source::ct_text_cat(&buf, &cap, ")") != 0) goto fail;
+    if (source::ct_TextNs::cat(&buf, &cap, ")") != 0) goto fail;
     out = source::ct_InternNs::intern(buf);
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return out ? out : (const char *)0;
 fail:
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return (const char *)0;
 }
 
@@ -365,7 +365,7 @@ pub const char *ci_candidates_text( const char *bty,
         if (actual && actual[0]) ak = symbols::type_key_text_low(actual);
     }
     n = self->ci_collect( bty, name, om, orow, onode, CI_MAX_CAND);
-    if (source::ct_text_init(&buf, &cap, 64) != 0) return (const char *)0;
+    if (source::ct_TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
     for (i = 0; i < n && i < CI_MAX_CAND; i++) {
         const char *pt, *pk;
         if ((*self->wire.arena->node(om[i])).c) continue;
@@ -379,17 +379,17 @@ pub const char *ci_candidates_text( const char *bty,
         }
         sig = self->ci_signature_text( bty, om[i], orow[i]);
         if (!sig) goto fail;
-        if (no > 0 && source::ct_text_cat(&buf, &cap, ", ") != 0) goto fail;
-        if (source::ct_text_cat(&buf, &cap, "'") != 0) goto fail;
-        if (source::ct_text_cat(&buf, &cap, sig) != 0) goto fail;
-        if (source::ct_text_cat(&buf, &cap, "'") != 0) goto fail;
+        if (no > 0 && source::ct_TextNs::cat(&buf, &cap, ", ") != 0) goto fail;
+        if (source::ct_TextNs::cat(&buf, &cap, "'") != 0) goto fail;
+        if (source::ct_TextNs::cat(&buf, &cap, sig) != 0) goto fail;
+        if (source::ct_TextNs::cat(&buf, &cap, "'") != 0) goto fail;
         no++;
     }
     out = source::ct_InternNs::intern(buf);
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return out ? out : (const char *)0;
 fail:
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return (const char *)0;
 }
 
@@ -500,20 +500,20 @@ pub const char *ckf_candidates_text( int si){
     const char *out;
     struct AdtTable *w11_adt_169 = symbols::sym_adt(self->wire.sym);
     nf = w11_adt_169->struct_at(si)->nfields;
-    if (source::ct_text_init(&buf, &cap, 64) != 0) return (const char *)0;
+    if (source::ct_TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
     for (i = 0; i < nf; i++) {
     struct AdtTable *w11_adt_170 = symbols::sym_adt(self->wire.sym);
         const char *nm = w11_adt_170->struct_field_at(si, i)->name;
-        if (i > 0 && source::ct_text_cat(&buf, &cap, ", ") != 0) goto fail;
-        if (source::ct_text_cat(&buf, &cap, "'") != 0) goto fail;
-        if (source::ct_text_cat(&buf, &cap, nm) != 0) goto fail;
-        if (source::ct_text_cat(&buf, &cap, "'") != 0) goto fail;
+        if (i > 0 && source::ct_TextNs::cat(&buf, &cap, ", ") != 0) goto fail;
+        if (source::ct_TextNs::cat(&buf, &cap, "'") != 0) goto fail;
+        if (source::ct_TextNs::cat(&buf, &cap, nm) != 0) goto fail;
+        if (source::ct_TextNs::cat(&buf, &cap, "'") != 0) goto fail;
     }
     out = source::ct_InternNs::intern(buf);
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return out ? out : (const char *)0;
 fail:
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return (const char *)0;
 }
 }
@@ -744,7 +744,7 @@ impl ExprSubscript for ct_ExprSubscript {
         }
         if (nmatch == 0) {
             /* D034-2: list the declared key types of the indexed candidates. */
-            if (source::ct_text_init(&buf, &cap, 64) != 0)
+            if (source::ct_TextNs::init(&buf, &cap, 64) != 0)
                 return self->e->wire.sup->ps_fail( "out of memory");
             for (j = 0; j < symbols::sym_adt(self->e->wire.sym)->traits[ti].nm; j++) {
                 struct MethodSig *m =
@@ -752,16 +752,16 @@ impl ExprSubscript for ct_ExprSubscript {
                 if (!m->is_index || !m->name || strcmp(m->name, name) != 0)
                     continue;
                 if (m->nparams != want || !m->has_params()) continue;
-                if (ncand > 0 && source::ct_text_cat(&buf, &cap, ", ") != 0)
+                if (ncand > 0 && source::ct_TextNs::cat(&buf, &cap, ", ") != 0)
                     goto oom;
-                if (source::ct_text_cat(&buf, &cap, "'") != 0) goto oom;
-                if (source::ct_text_cat(&buf, &cap, m->type_at(0)) != 0) goto oom;
-                if (source::ct_text_cat(&buf, &cap, "'") != 0) goto oom;
+                if (source::ct_TextNs::cat(&buf, &cap, "'") != 0) goto oom;
+                if (source::ct_TextNs::cat(&buf, &cap, m->type_at(0)) != 0) goto oom;
+                if (source::ct_TextNs::cat(&buf, &cap, "'") != 0) goto oom;
                 ncand++;
             }
             {
                 const char *cands = source::ct_InternNs::intern(buf);
-                source::ct_text_free(&buf, &cap);
+                source::ct_TextNs::release(&buf, &cap);
                 buf = 0;
                 if (!cands) return self->e->wire.sup->ps_fail( "out of memory");
                 msg = source::ct_scratch_fmt(
@@ -785,7 +785,7 @@ impl ExprSubscript for ct_ExprSubscript {
         }
         return 0;
 oom:
-        source::ct_text_free(&buf, &cap);
+        source::ct_TextNs::release(&buf, &cap);
         return self->e->wire.sup->ps_fail( "out of memory");
     }
 
@@ -840,20 +840,20 @@ oom:
         if (n <= 1) return "";
         pos = ct_PsSem::overload_pos(node, m);
         if (pos <= 0) return "";
-        if (source::ct_text_init(&buf, &cap, 32) != 0) return (const char *)0;
+        if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
         for (pi = 0; pi < self->e->ci_param_count( m); pi++) {
             const char *pt = self->e->ci_param_type( bty, m, row, pi);
             const char *ek = ct_PsSem::overload_key_text(pt);
             if (!ek) goto fail;
-            if (source::ct_text_cat(&buf, &cap, "$") != 0) goto fail;
-            if (source::ct_text_cat(&buf, &cap, ek) != 0) goto fail;
+            if (source::ct_TextNs::cat(&buf, &cap, "$") != 0) goto fail;
+            if (source::ct_TextNs::cat(&buf, &cap, ek) != 0) goto fail;
         }
         out = source::ct_InternNs::intern(buf);
-        source::ct_text_free(&buf, &cap);
+        source::ct_TextNs::release(&buf, &cap);
         (void)k;
         return out ? out : (const char *)0;
 fail:
-        source::ct_text_free(&buf, &cap);
+        source::ct_TextNs::release(&buf, &cap);
         return (const char *)0;
     }
 

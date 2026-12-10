@@ -1273,7 +1273,7 @@ impl StmtBraceOps for ct_StmtBrace {
         *out = "";
         if (n < 0) return 0;
         if ((*h_e->wire.arena->node(n)).kind != N_STR) return 0;
-        if (source::ct_text_init(&buf, &cap, 32) != 0) return 0;
+        if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return 0;
         s = ast::strpool_at( (*h_e->wire.arena->node(n)).num);
         while (s[i]) {
             int c;
@@ -1324,19 +1324,19 @@ impl StmtBraceOps for ct_StmtBrace {
                 }
                 if (c == 0) {
                     *out = source::ct_InternNs::intern(buf);
-                    source::ct_text_free(&buf, &cap);
+                    source::ct_TextNs::release(&buf, &cap);
                     return 1;           /* strcmp stops at the first NUL */
                 }
                 one[0] = (char)c;
                 one[1] = 0;
-                if (source::ct_text_cat(&buf, &cap, one) != 0) goto fail;
+                if (source::ct_TextNs::cat(&buf, &cap, one) != 0) goto fail;
             }
         }
         *out = source::ct_InternNs::intern(buf);
-        source::ct_text_free(&buf, &cap);
+        source::ct_TextNs::release(&buf, &cap);
         return 1;
     fail:
-        source::ct_text_free(&buf, &cap);
+        source::ct_TextNs::release(&buf, &cap);
         return 0;
     }
     int map_dup_key(int *keys, int count, int n, const char **disp, int *first)
@@ -3618,7 +3618,7 @@ impl StmtDeclNodeOps for Stmt {
             return "";
         }
         p = save;
-        if (source::ct_text_cat(&acc, &cap, qn) != 0) { free(acc); return ""; }
+        if (source::ct_TextNs::cat(&acc, &cap, qn) != 0) { free(acc); return ""; }
         for (;;) {
             const char *s;
             const char *seg;
@@ -3631,8 +3631,8 @@ impl StmtDeclNodeOps for Stmt {
                    || (*p >= '0' && *p <= '9') || *p == '_') p++;
             if (p == s) break;
             seg = source::ct_InternNs::intern_len(s, (int)(p - s));
-            if (!seg || source::ct_text_cat(&acc, &cap, "_") != 0
-                || source::ct_text_cat(&acc, &cap, seg) != 0) {
+            if (!seg || source::ct_TextNs::cat(&acc, &cap, "_") != 0
+                || source::ct_TextNs::cat(&acc, &cap, seg) != 0) {
                 free(acc);
                 return "";
             }
@@ -3704,7 +3704,7 @@ impl StmtDeclNodeOps for Stmt {
         tname = source::ct_InternNs::intern_len(self->wire.stream.text_ptr(),
                                       self->wire.stream.text_len());
         if (!tname) return self->wire.sup->ps_fail( "out of memory");
-        if (source::ct_text_cat(&spell, &scap, tname) != 0) {
+        if (source::ct_TextNs::cat(&spell, &scap, tname) != 0) {
             free(spell);
             return self->wire.sup->ps_fail( "out of memory");
         }
@@ -3719,8 +3719,8 @@ impl StmtDeclNodeOps for Stmt {
             }
             seg = source::ct_InternNs::intern_len(self->wire.stream.text_ptr(),
                                         self->wire.stream.text_len());
-            if (!seg || source::ct_text_cat(&spell, &scap, "::") != 0
-                || source::ct_text_cat(&spell, &scap, seg) != 0) {
+            if (!seg || source::ct_TextNs::cat(&spell, &scap, "::") != 0
+                || source::ct_TextNs::cat(&spell, &scap, seg) != 0) {
                 free(spell);
                 return self->wire.sup->ps_fail( "out of memory");
             }

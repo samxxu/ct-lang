@@ -267,15 +267,15 @@ static const char *inst_enc_one_text(const char *arg)
     const char *pooled;
     const char *p = arg ? arg : "";
 
-    if (source::ct_text_init(&buf, &cap, 32) != 0) return (const char *)0;
+    if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
     if (strncmp(p, "struct ", 7) == 0) {
         p += 7;
     } else if (strncmp(p, "union ", 6) == 0) {
         p += 6;
-        if (source::ct_text_cat(&buf, &cap, "u_") != 0) goto fail;
+        if (source::ct_TextNs::cat(&buf, &cap, "u_") != 0) goto fail;
     } else if (strncmp(p, "enum ", 5) == 0) {
         p += 5;
-        if (source::ct_text_cat(&buf, &cap, "e_") != 0) goto fail;
+        if (source::ct_TextNs::cat(&buf, &cap, "e_") != 0) goto fail;
     }
     while (*p) {
         const char *rep = "";
@@ -286,20 +286,20 @@ static const char *inst_enc_one_text(const char *arg)
         else if (*p == '>') rep = "_r";
         else if (*p == ',') rep = "_c";
         if (rep[0]) {
-            if (source::ct_text_cat(&buf, &cap, rep) != 0) goto fail;
+            if (source::ct_TextNs::cat(&buf, &cap, rep) != 0) goto fail;
         } else {
             char one[2];
             one[0] = *p;
             one[1] = 0;
-            if (source::ct_text_cat(&buf, &cap, one) != 0) goto fail;
+            if (source::ct_TextNs::cat(&buf, &cap, one) != 0) goto fail;
         }
         p++;
     }
     pooled = source::ct_InternNs::intern(buf);
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return pooled;
 fail:
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return (const char *)0;
 }
 
@@ -312,13 +312,13 @@ const char *ct_inst_encode_text(const char *tmpl, int nargs, char **args)
     const char *pooled;
 
     if (nargs < 0 || nargs > CAP_LIMIT) return (const char *)0;
-    if (source::ct_text_init(&buf, &cap, 64) != 0) return (const char *)0;
-    if (source::ct_text_cat(&buf, &cap, tmpl ? tmpl : "") != 0) goto fail;
+    if (source::ct_TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
+    if (source::ct_TextNs::cat(&buf, &cap, tmpl ? tmpl : "") != 0) goto fail;
     for (i = 0; i < nargs; i++) {
         enc = inst_enc_one_text(args && args[i] ? args[i] : "");
         if (!enc) goto fail;
-        if (source::ct_text_cat(&buf, &cap, "_") != 0
-            || source::ct_text_cat(&buf, &cap, enc) != 0) goto fail;
+        if (source::ct_TextNs::cat(&buf, &cap, "_") != 0
+            || source::ct_TextNs::cat(&buf, &cap, enc) != 0) goto fail;
     }
     n = (int)strlen(buf);
     /* Beyond 63 characters the spelling stops being readable in C, so keep a
@@ -330,10 +330,10 @@ const char *ct_inst_encode_text(const char *tmpl, int nargs, char **args)
     } else {
         pooled = source::ct_InternNs::intern(buf);
     }
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return pooled;
 fail:
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return (const char *)0;
 }
 
@@ -500,7 +500,7 @@ const char *ct_type_canon_text(const char *in)
     const char *pooled;
     char one[2];
 
-    if (source::ct_text_init(&buf, &cap, 32) != 0) return (const char *)0;
+    if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
     while (*p == ' ' || *p == '\t') p++;
     while (*p) {
         if (*p == ' ' || *p == '\t') {
@@ -510,24 +510,24 @@ const char *ct_type_canon_text(const char *in)
         }
         if (*p == '*') {
             sp = 0;
-            if (source::ct_text_cat(&buf, &cap, "*") != 0) goto fail;
+            if (source::ct_TextNs::cat(&buf, &cap, "*") != 0) goto fail;
             p++;
             continue;
         }
         if (sp && strlen(buf) > 0) {
-            if (source::ct_text_cat(&buf, &cap, " ") != 0) goto fail;
+            if (source::ct_TextNs::cat(&buf, &cap, " ") != 0) goto fail;
         }
         sp = 0;
         one[0] = *p;
         one[1] = 0;
-        if (source::ct_text_cat(&buf, &cap, one) != 0) goto fail;
+        if (source::ct_TextNs::cat(&buf, &cap, one) != 0) goto fail;
         p++;
     }
     pooled = source::ct_InternNs::intern(buf);
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return pooled;
 fail:
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return (const char *)0;
 }
 
@@ -544,26 +544,26 @@ const char *ct_generic_subst_text(const char *in, const char *word,
     if (!word || !word[0]) return source::ct_InternNs::intern(p);
     if (!repl) repl = "";
     wl = (int)strlen(word);
-    if (source::ct_text_init(&buf, &cap, 32) != 0) return (const char *)0;
+    if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
     while (*p) {
         if ((p == in || !generic_word_char((unsigned char)p[-1]))
             && strncmp(p, word, (size_t)wl) == 0
             && !generic_word_char((unsigned char)p[wl])
             && !generic_tag_prefix(in, p)) {
-            if (source::ct_text_cat(&buf, &cap, repl) != 0) goto fail;
+            if (source::ct_TextNs::cat(&buf, &cap, repl) != 0) goto fail;
             p += wl;
         } else {
             one[0] = *p;
             one[1] = 0;
-            if (source::ct_text_cat(&buf, &cap, one) != 0) goto fail;
+            if (source::ct_TextNs::cat(&buf, &cap, one) != 0) goto fail;
             p++;
         }
     }
     pooled = source::ct_InternNs::intern(buf);
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return pooled;
 fail:
-    source::ct_text_free(&buf, &cap);
+    source::ct_TextNs::release(&buf, &cap);
     return (const char *)0;
 }
 
@@ -615,7 +615,7 @@ const char *impl_arg_canon_text(const char *arg)
     int n = 0;
 
     if (strncmp(s, "struct ", 7) == 0) s += 7;
-    out = source::ct_scratch_alloc((int)strlen(s) + 1);
+    out = source::ct_ScratchNs::scratch_alloc((int)strlen(s) + 1);
     while (*s) {
         if (*s != ' ' && *s != '\t') out[n++] = *s;
         s++;
@@ -746,26 +746,26 @@ pub const char *type_key_text_low(const char *in)
     const char *pooled;
 
     one[1] = 0;
-    if (source::ct_text_init(&raw, &rawcap, 32) != 0) return (const char *)0;
+    if (source::ct_TextNs::init(&raw, &rawcap, 32) != 0) return (const char *)0;
     while (*p) {
         if (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') {
             p++;
             continue;
         }
         if ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || *p == '_') {
-            if (source::ct_text_reset(&w, &wcap, 32) != 0) goto fail;
+            if (source::ct_TextNs::reset(&w, &wcap, 32) != 0) goto fail;
             while ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
                    || (*p >= '0' && *p <= '9') || *p == '_') {
                 one[0] = *p;
-                if (source::ct_text_cat(&w, &wcap, one) != 0) goto fail;
+                if (source::ct_TextNs::cat(&w, &wcap, one) != 0) goto fail;
                 p++;
             }
             if (strcmp(w, "const") == 0 || strcmp(w, "volatile") == 0) continue;
-            if (source::ct_text_cat(&raw, &rawcap, w) != 0) goto fail;
+            if (source::ct_TextNs::cat(&raw, &rawcap, w) != 0) goto fail;
             continue;
         }
         one[0] = *p;
-        if (source::ct_text_cat(&raw, &rawcap, one) != 0) goto fail;
+        if (source::ct_TextNs::cat(&raw, &rawcap, one) != 0) goto fail;
         p++;
     }
     pooled = 0;
@@ -783,12 +783,12 @@ pub const char *type_key_text_low(const char *in)
         else if (!strcmp(raw, "unsignedshortint")) pooled = source::ct_InternNs::intern("unsignedshort");
     }
     if (!pooled) pooled = source::ct_InternNs::intern(raw);
-    source::ct_text_free(&w, &wcap);
-    source::ct_text_free(&raw, &rawcap);
+    source::ct_TextNs::release(&w, &wcap);
+    source::ct_TextNs::release(&raw, &rawcap);
     return pooled;
 fail:
-    source::ct_text_free(&w, &wcap);
-    source::ct_text_free(&raw, &rawcap);
+    source::ct_TextNs::release(&w, &wcap);
+    source::ct_TextNs::release(&raw, &rawcap);
     return (const char *)0;
 }
 

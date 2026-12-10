@@ -116,6 +116,8 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
+struct source_ct_TextNs;
+struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
 struct source_ct_PosNs;
@@ -1112,7 +1114,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
             if ((im3[ii3].use[0] && ct_symbols_sym_adt(_self->e->wire.sym)->regs->impl.__symbols_implops_vptr->ct_impl_matches(&ct_symbols_sym_adt(_self->e->wire.sym)->regs->impl, ii3, k)))             {
                 struct symbols_AliasTable * w11_aliases_135 = ct_symbols_sym_aliases(_self->e->wire.sym)->table;
                 int is_builtin = (((strcmp(im3[ii3].use, "Drop") == 0) || (strcmp(im3[ii3].use, "Handback") == 0)) && (w11_aliases_135->__symbols_traitops_vptr->find_trait(w11_aliases_135, im3[ii3].use) < 0));
-                char * cuse = ct_source_ct_scratch_alloc(TEXT_LIMIT);
+                char * cuse = ct_source_ct_ScratchNs_scratch_alloc(TEXT_LIMIT);
                 if ((!cuse))                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
                 }

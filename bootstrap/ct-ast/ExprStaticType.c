@@ -116,6 +116,8 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
+struct source_ct_TextNs;
+struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
 struct source_ct_PosNs;
@@ -1463,36 +1465,36 @@ static __attribute__((unused)) const char * ct_grammar_ct_ExprStaticType_grammar
                 return (const char *)(0);
             }
         }
-        if (ct_source_ct_text_init((&buf), (&cap), 64) != 0)         {
+        if (ct_source_ct_TextNs_init((&buf), (&cap), 64) != 0)         {
             return (const char *)(0);
         }
-        if (ct_source_ct_text_cat((&buf), (&cap), w11_fns_28->__symbols_fnops_vptr->fn_at(w11_fns_28, fi)->ret) != 0)         {
+        if (ct_source_ct_TextNs_cat((&buf), (&cap), w11_fns_28->__symbols_fnops_vptr->fn_at(w11_fns_28, fi)->ret) != 0)         {
             goto fail;
         }
-        if (ct_source_ct_text_cat((&buf), (&cap), " (*)(") != 0)         {
+        if (ct_source_ct_TextNs_cat((&buf), (&cap), " (*)(") != 0)         {
             goto fail;
         }
         for (i = 0; i < n; i++)         {
-            if (((i > 0) && (ct_source_ct_text_cat((&buf), (&cap), ", ") != 0)))             {
+            if (((i > 0) && (ct_source_ct_TextNs_cat((&buf), (&cap), ", ") != 0)))             {
                 goto fail;
             }
             struct symbols_FnRegistry * w11_fns_31 = ct_symbols_sym_fns(_self->e->wire.sym);
-            if (ct_source_ct_text_cat((&buf), (&cap), w11_fns_31->__symbols_fnops_vptr->fn_ptype(w11_fns_31, fi, i)) != 0)             {
+            if (ct_source_ct_TextNs_cat((&buf), (&cap), w11_fns_31->__symbols_fnops_vptr->fn_ptype(w11_fns_31, fi, i)) != 0)             {
                 goto fail;
             }
         }
-        if (((n == 0) && (ct_source_ct_text_cat((&buf), (&cap), "void") != 0)))         {
+        if (((n == 0) && (ct_source_ct_TextNs_cat((&buf), (&cap), "void") != 0)))         {
             goto fail;
         }
-        if (ct_source_ct_text_cat((&buf), (&cap), ")") != 0)         {
+        if (ct_source_ct_TextNs_cat((&buf), (&cap), ")") != 0)         {
             goto fail;
         }
         pooled = ct_source_ct_InternNs_intern(buf);
-        ct_source_ct_text_free((&buf), (&cap));
+        ct_source_ct_TextNs_release((&buf), (&cap));
         return pooled;
     fail:
         ;
-        ct_source_ct_text_free((&buf), (&cap));
+        ct_source_ct_TextNs_release((&buf), (&cap));
         return (const char *)(0);
 }
 

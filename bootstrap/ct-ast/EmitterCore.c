@@ -28,6 +28,8 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
+struct source_ct_TextNs;
+struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
 struct source_ct_PosNs;
@@ -556,7 +558,7 @@ int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *self, int n) {
     if (((n < _self->view.units[_self->view.cur_unit].node_start) || (n >= _self->view.units[_self->view.cur_unit].node_end)))     {
         return 0;
     }
-    fprintf(_self->env.out, "/* %s:%d */\n", ct_source_ct_stable_path(_self->env.path), (*ct_ast_Arena_node(_self->env.arena, n)).line);
+    fprintf(_self->env.out, "/* %s:%d */\n", ct_source_ct_ScratchNs_stable_path(_self->env.path), (*ct_ast_Arena_node(_self->env.arena, n)).line);
     return 0;
 }
 

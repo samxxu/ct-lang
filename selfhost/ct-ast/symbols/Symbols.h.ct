@@ -3799,7 +3799,7 @@ impl TypeAliasOps for AliasExport {
         char *buf = 0;
         int cap = 0;
         const char *pooled;
-        if (source::ct_text_init(&buf, &cap, 64) != 0)
+        if (source::ct_TextNs::init(&buf, &cap, 64) != 0)
             return self->owner->cnames.fail("out of memory");
         while (text[i]) {
             unsigned char c = (unsigned char)text[i];
@@ -3811,17 +3811,17 @@ impl TypeAliasOps for AliasExport {
                 if (!tok) goto oom;
                 if (after_tag) {
                     after_tag = 0;
-                    if (source::ct_text_cat(&buf, &cap, tok) != 0) goto toolong;
+                    if (source::ct_TextNs::cat(&buf, &cap, tok) != 0) goto toolong;
                 } else if (strcmp(tok, "struct") == 0 || strcmp(tok, "enum") == 0
                            || strcmp(tok, "union") == 0) {
                     after_tag = 1;
-                    if (source::ct_text_cat(&buf, &cap, tok) != 0) goto toolong;
+                    if (source::ct_TextNs::cat(&buf, &cap, tok) != 0) goto toolong;
                 } else {
                     if (self->expand_type_alias_text(tok, &rep) != 0) {
-                        source::ct_text_free(&buf, &cap);
+                        source::ct_TextNs::release(&buf, &cap);
                         return -1;
                     }
-                    if (source::ct_text_cat(&buf, &cap, rep) != 0) goto toolong;
+                    if (source::ct_TextNs::cat(&buf, &cap, rep) != 0) goto toolong;
                 }
                 continue;
             }
@@ -3829,21 +3829,21 @@ impl TypeAliasOps for AliasExport {
                 char one[2];
                 one[0] = text[i];
                 one[1] = 0;
-                if (source::ct_text_cat(&buf, &cap, one) != 0) goto toolong;
+                if (source::ct_TextNs::cat(&buf, &cap, one) != 0) goto toolong;
                 i++;
                 if (c != ' ' && c != '\t' && c != '\n' && c != '\r') after_tag = 0;
             }
         }
         pooled = source::ct_InternNs::intern(buf);
-        source::ct_text_free(&buf, &cap);
+        source::ct_TextNs::release(&buf, &cap);
         if (!pooled) return self->owner->cnames.fail("out of memory");
         *out = pooled;
         return 0;
         toolong:
-        source::ct_text_free(&buf, &cap);
+        source::ct_TextNs::release(&buf, &cap);
         return self->owner->cnames.fail("type alias is too long");
         oom:
-        source::ct_text_free(&buf, &cap);
+        source::ct_TextNs::release(&buf, &cap);
         return self->owner->cnames.fail("out of memory");
     }
 
@@ -4778,7 +4778,7 @@ impl AdtOps for AdtReg {
                    tag its struct row already has, so the layout walk and the
                    printer see one concrete spelling. */
                 if (sub && strchr(sub, '<')) {
-                    char *rbuf = source::ct_scratch_alloc(CAP_LIMIT);
+                    char *rbuf = source::ct_ScratchNs::scratch_alloc(CAP_LIMIT);
                     if (rbuf && self->owner->registries.inst.ct_inst_resolve(sub, rbuf, CAP_LIMIT) == 0) {
                         const char *pooled = source::ct_InternNs::intern(rbuf);
                         if (!pooled) return -1;

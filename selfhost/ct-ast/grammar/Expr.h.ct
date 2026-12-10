@@ -535,28 +535,28 @@ pub int expr_static_method_target( const char **seg, int nseg,
         tb = w11_bares_s1->resolve_type_text(seg[0]);
         if (!tb || !tb[0]) return -1;
     } else {
-        if (source::ct_text_init(&join, &jcap, 160) != 0) return -3;
+        if (source::ct_TextNs::init(&join, &jcap, 160) != 0) return -3;
         for (i = 0; i < nseg - 1; i++) {
-            if (i > 0 && source::ct_text_cat(&join, &jcap, "_") != 0) {
-                source::ct_text_free(&join, &jcap);
+            if (i > 0 && source::ct_TextNs::cat(&join, &jcap, "_") != 0) {
+                source::ct_TextNs::release(&join, &jcap);
                 return -3;
             }
-            if (source::ct_text_cat(&join, &jcap, seg[i]) != 0) {
-                source::ct_text_free(&join, &jcap);
+            if (source::ct_TextNs::cat(&join, &jcap, seg[i]) != 0) {
+                source::ct_TextNs::release(&join, &jcap);
                 return -3;
             }
         }
         if (symbols::sym_adt(self->wire.sym)->find_struct(join) >= 0) {
             tb = source::ct_InternNs::intern(join);
             if (!tb) {
-                source::ct_text_free(&join, &jcap);
+                source::ct_TextNs::release(&join, &jcap);
                 return -3;
             }
         } else {
         struct BareTable *w11_bares_s2 = symbols::sym_bares(self->wire.sym);
             tb = w11_bares_s2->resolve_type_text(seg[nseg - 2]);
         }
-        source::ct_text_free(&join, &jcap);
+        source::ct_TextNs::release(&join, &jcap);
         if (!tb || !tb[0]) return -1;
     }
     {
@@ -709,7 +709,7 @@ pub int expr_borrow_root( int n){
    diagnostics name, so a miss reads `o.inner.nope`, not `oinnernope`. */
 static int tmpl_path_dot(char **path, int *pathcap)
 {
-    if (source::ct_text_cat(path, pathcap, ".") != 0) return -1;
+    if (source::ct_TextNs::cat(path, pathcap, ".") != 0) return -1;
     return 0;
 }
 
@@ -5942,13 +5942,13 @@ impl ExprTemplateExpandOps for Expr {
         seg = 0;
         name = 0;
         path = 0;
-        if (source::ct_text_init(&seg, &segcap, 32) != 0
-            || source::ct_text_init(&name, &namecap, 32) != 0
-            || source::ct_text_init(&path, &pathcap, 32) != 0) {
+        if (source::ct_TextNs::init(&seg, &segcap, 32) != 0
+            || source::ct_TextNs::init(&name, &namecap, 32) != 0
+            || source::ct_TextNs::init(&path, &pathcap, 32) != 0) {
             free(flat);
-            source::ct_text_free(&seg, &segcap);
-            source::ct_text_free(&name, &namecap);
-            source::ct_text_free(&path, &pathcap);
+            source::ct_TextNs::release(&seg, &segcap);
+            source::ct_TextNs::release(&name, &namecap);
+            source::ct_TextNs::release(&path, &pathcap);
             return self->wire.sup->ps_fail( "out of memory");
         }
         one[1] = 0;
@@ -5967,10 +5967,10 @@ impl ExprTemplateExpandOps for Expr {
                     break;
                 }
                 one[0] = flat[i];
-                if (source::ct_text_cat(&seg, &segcap, one) != 0) { err = 1; break; }
+                if (source::ct_TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
                 if (flat[i + 1]) {
                     one[0] = flat[i + 1];
-                    if (source::ct_text_cat(&seg, &segcap, one) != 0) { err = 1; break; }
+                    if (source::ct_TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
                     i += 2;
                 } else {
                     i++;
@@ -5980,12 +5980,12 @@ impl ExprTemplateExpandOps for Expr {
             if (c == '{') {
                 if (flat[i + 1] == '{') {
                     one[0] = '{';
-                    if (source::ct_text_cat(&seg, &segcap, one) != 0) { err = 1; break; }
+                    if (source::ct_TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
                     i += 2;
                     continue;
                 }
                 if (self->slices.tmpl->tmpl_flush_seg(blk, &tail, seg, source::ct_PosNs::new(line, col), fmt) != 0) { err = 1; break; }
-                if (source::ct_text_reset(&seg, &segcap, 32) != 0) { err = 1; break; }
+                if (source::ct_TextNs::reset(&seg, &segcap, 32) != 0) { err = 1; break; }
                 i++;
                 if (!flat[i]) {
                     self->slices.tmpl->tmpl_bad(source::ct_PosNs::new(line, col), "unclosed placeholder");
@@ -6004,15 +6004,15 @@ impl ExprTemplateExpandOps for Expr {
                     err = 1;
                     break;
                 }
-                if (source::ct_text_reset(&name, &namecap, 32) != 0
-                    || source::ct_text_reset(&path, &pathcap, 32) != 0) { err = 1; break; }
+                if (source::ct_TextNs::reset(&name, &namecap, 32) != 0
+                    || source::ct_TextNs::reset(&path, &pathcap, 32) != 0) { err = 1; break; }
                 k = 0;
                 while ((flat[i] >= 'a' && flat[i] <= 'z')
                        || (flat[i] >= 'A' && flat[i] <= 'Z')
                        || (flat[i] >= '0' && flat[i] <= '9') || flat[i] == '_') {
                     one[0] = flat[i];
-                    if (source::ct_text_cat(&name, &namecap, one) != 0
-                        || source::ct_text_cat(&path, &pathcap, one) != 0) {
+                    if (source::ct_TextNs::cat(&name, &namecap, one) != 0
+                        || source::ct_TextNs::cat(&path, &pathcap, one) != 0) {
                         err = 1;
                         break;
                     }
@@ -6041,7 +6041,7 @@ impl ExprTemplateExpandOps for Expr {
                 /* field components: one `N_MEMBER` each, left to right */
                 while (flat[i] == '.') {
                     i++;
-                    if (source::ct_text_reset(&name, &namecap, 32) != 0) { err = 1; break; }
+                    if (source::ct_TextNs::reset(&name, &namecap, 32) != 0) { err = 1; break; }
                     if (!((flat[i] >= 'a' && flat[i] <= 'z')
                           || (flat[i] >= 'A' && flat[i] <= 'Z') || flat[i] == '_')) {
                         self->slices.tmpl->tmpl_bad(source::ct_PosNs::new(line, col),
@@ -6056,8 +6056,8 @@ impl ExprTemplateExpandOps for Expr {
                            || (flat[i] >= 'A' && flat[i] <= 'Z')
                            || (flat[i] >= '0' && flat[i] <= '9') || flat[i] == '_') {
                         one[0] = flat[i];
-                        if (source::ct_text_cat(&name, &namecap, one) != 0
-                            || source::ct_text_cat(&path, &pathcap, one) != 0) {
+                        if (source::ct_TextNs::cat(&name, &namecap, one) != 0
+                            || source::ct_TextNs::cat(&path, &pathcap, one) != 0) {
                             err = 1;
                             break;
                         }
@@ -6116,7 +6116,7 @@ impl ExprTemplateExpandOps for Expr {
             if (c == '}') {
                 if (flat[i + 1] == '}') {
                     one[0] = '}';
-                    if (source::ct_text_cat(&seg, &segcap, one) != 0) { err = 1; break; }
+                    if (source::ct_TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
                     i += 2;
                     continue;
                 }
@@ -6125,7 +6125,7 @@ impl ExprTemplateExpandOps for Expr {
                 break;
             }
             one[0] = c;
-            if (source::ct_text_cat(&seg, &segcap, one) != 0) { err = 1; break; }
+            if (source::ct_TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
             i++;
         }
 
@@ -6144,9 +6144,9 @@ impl ExprTemplateExpandOps for Expr {
                 err = 1;
         }
         free(flat);
-        source::ct_text_free(&seg, &segcap);
-        source::ct_text_free(&name, &namecap);
-        source::ct_text_free(&path, &pathcap);
+        source::ct_TextNs::release(&seg, &segcap);
+        source::ct_TextNs::release(&name, &namecap);
+        source::ct_TextNs::release(&path, &pathcap);
         if (err) return -1;
         return blk;
     }
@@ -7180,10 +7180,10 @@ impl ExprQualArgsOps for Expr {
         *name_out = "";
         *cname_out = "";
         *qpath_out = "";
-        if (source::ct_text_init(&qpath, &qcap, 160) != 0)
+        if (source::ct_TextNs::init(&qpath, &qcap, 160) != 0)
             return self->wire.sup->ps_fail( "out of memory");
-        if (source::ct_text_init(&cand, &ccap, 160) != 0) {
-            source::ct_text_free(&qpath, &qcap);
+        if (source::ct_TextNs::init(&cand, &ccap, 160) != 0) {
+            source::ct_TextNs::release(&qpath, &qcap);
             return self->wire.sup->ps_fail( "out of memory");
         }
         /* S1a-0 C2o: the segments live in a growing row block. The old
@@ -7233,11 +7233,11 @@ impl ExprQualArgsOps for Expr {
         }
         /* the qualifier: every segment but the last, joined with '_' */
         for (i = 0; i < nseg - 1; i++) {
-            if (i > 0 && source::ct_text_cat(&qpath, &qcap, "_") != 0) {
+            if (i > 0 && source::ct_TextNs::cat(&qpath, &qcap, "_") != 0) {
                 rc = self->wire.sup->ps_fail( "out of memory");
                 goto done;
             }
-            if (source::ct_text_cat(&qpath, &qcap, seg[i]) != 0) {
+            if (source::ct_TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
                 rc = self->wire.sup->ps_fail( "out of memory");
                 goto done;
             }
@@ -7263,16 +7263,16 @@ impl ExprQualArgsOps for Expr {
             struct AliasTable *w11_aliases_79 = symbols::sym_aliases(self->wire.sym)->table;
             
                 st = w11_aliases_79->find_trait(tq);
-                source::ct_text_free(&tq, &tqcap);
+                source::ct_TextNs::release(&tq, &tqcap);
             }
             if (st >= 0 && symbols::sym_adt(self->wire.sym)->traits[st].is_static) {
                 qpath[0] = 0;
                 for (i = 0; i < nseg - 1; i++) {
-                    if (i > 0 && source::ct_text_cat(&qpath, &qcap, "::") != 0) {
+                    if (i > 0 && source::ct_TextNs::cat(&qpath, &qcap, "::") != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
-                    if (source::ct_text_cat(&qpath, &qcap, seg[i]) != 0) {
+                    if (source::ct_TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
@@ -7292,14 +7292,14 @@ impl ExprQualArgsOps for Expr {
             && self->wire.stream.tok_is(".") && self->expr_dot_call_ahead()) {
             char *dtag = 0;
             int dtagcap = 0, di, dtype = 0;
-            if (source::ct_text_init(&dtag, &dtagcap, 160) == 0) {
+            if (source::ct_TextNs::init(&dtag, &dtagcap, 160) == 0) {
                 for (di = 0; di < nseg; di++) {
-                    if (di > 0 && source::ct_text_cat(&dtag, &dtagcap, "_") != 0) break;
-                    if (source::ct_text_cat(&dtag, &dtagcap, seg[di]) != 0) break;
+                    if (di > 0 && source::ct_TextNs::cat(&dtag, &dtagcap, "_") != 0) break;
+                    if (source::ct_TextNs::cat(&dtag, &dtagcap, seg[di]) != 0) break;
                 }
                 if (di == nseg && symbols::sym_adt(self->wire.sym)->find_struct(dtag) >= 0)
                     dtype = 1;
-                source::ct_text_free(&dtag, &dtagcap);
+                source::ct_TextNs::release(&dtag, &dtagcap);
             }
             if (dtype)
                 return self->wire.sup->ps_fail( "write 'ns::Type::name(...)'");
@@ -7342,7 +7342,7 @@ impl ExprQualArgsOps for Expr {
                 const char *tn = w11_bares_23->resolve_type_text(seg[0]);
                 const char *us = tn ? strrchr(tn, '_') : (const char *)0;
                 int plen = us ? (int)(us - tn + 1) : 0;
-                if (source::ct_text_reset(&cand, &ccap, 160) != 0
+                if (source::ct_TextNs::reset(&cand, &ccap, 160) != 0
                     || source::ct_text_printf(&cand, &ccap, "%.*s%s",
                                                 plen, tn ? tn : "", seg[1]) != 0) {
                     rc = self->wire.sup->ps_fail( "out of memory");
@@ -7388,7 +7388,7 @@ impl ExprQualArgsOps for Expr {
                 struct AliasTable *w11_aliases_82 = symbols::sym_aliases(self->wire.sym)->table;
                 
                     st = w11_aliases_82->find_trait(tq);
-                    source::ct_text_free(&tq, &tqcap);
+                    source::ct_TextNs::release(&tq, &tqcap);
                 }
                 if (st >= 0 && symbols::sym_adt(self->wire.sym)->traits[st].is_static) {
                     int mi2, okm = 0;
@@ -7399,11 +7399,11 @@ impl ExprQualArgsOps for Expr {
                         int nsh = 0, mp2, bi2;
                         qpath[0] = 0;
                         for (i = 0; i < nseg - 1; i++) {
-                            if (i > 0 && source::ct_text_cat(&qpath, &qcap, "::") != 0) {
+                            if (i > 0 && source::ct_TextNs::cat(&qpath, &qcap, "::") != 0) {
                                 rc = self->wire.sup->ps_fail( "out of memory");
                                 goto done;
                             }
-                            if (source::ct_text_cat(&qpath, &qcap, seg[i]) != 0) {
+                            if (source::ct_TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
                                 rc = self->wire.sup->ps_fail( "out of memory");
                                 goto done;
                             }
@@ -7417,16 +7417,16 @@ impl ExprQualArgsOps for Expr {
                            segment (`probe::Q::g` -> `probe`), which is what
                            a `map trait Q for namespace probe` row stores in
                            `inst`. */
-                        if (source::ct_text_reset(&cand, &ccap, 160) != 0) {
+                        if (source::ct_TextNs::reset(&cand, &ccap, 160) != 0) {
                             rc = self->wire.sup->ps_fail( "out of memory");
                             goto done;
                         }
                         for (i = 0; i < nseg - 2; i++) {
-                            if (i > 0 && source::ct_text_cat(&cand, &ccap, "::") != 0) {
+                            if (i > 0 && source::ct_TextNs::cat(&cand, &ccap, "::") != 0) {
                                 rc = self->wire.sup->ps_fail( "out of memory");
                                 goto done;
                             }
-                            if (source::ct_text_cat(&cand, &ccap, seg[i]) != 0) {
+                            if (source::ct_TextNs::cat(&cand, &ccap, seg[i]) != 0) {
                                 rc = self->wire.sup->ps_fail( "out of memory");
                                 goto done;
                             }
@@ -7448,11 +7448,11 @@ impl ExprQualArgsOps for Expr {
                         if (nsh) {
                             qpath[0] = 0;
                             for (i = 0; i < nseg - 2; i++) {
-                                if (i > 0 && source::ct_text_cat(&qpath, &qcap, "::") != 0) {
+                                if (i > 0 && source::ct_TextNs::cat(&qpath, &qcap, "::") != 0) {
                                     rc = self->wire.sup->ps_fail( "out of memory");
                                     goto done;
                                 }
-                                if (source::ct_text_cat(&qpath, &qcap, seg[i]) != 0) {
+                                if (source::ct_TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
                                     rc = self->wire.sup->ps_fail( "out of memory");
                                     goto done;
                                 }
@@ -7474,16 +7474,16 @@ impl ExprQualArgsOps for Expr {
                 int mp, bi, hits = 0;
                 only[0] = "";
                 only[1] = "";
-                if (source::ct_text_reset(&cand, &ccap, 160) != 0) {
+                if (source::ct_TextNs::reset(&cand, &ccap, 160) != 0) {
                     rc = self->wire.sup->ps_fail( "out of memory");
                     goto done;
                 }
                 for (i = 0; i < nseg - 1; i++) {
-                    if (i > 0 && source::ct_text_cat(&cand, &ccap, "::") != 0) {
+                    if (i > 0 && source::ct_TextNs::cat(&cand, &ccap, "::") != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
-                    if (source::ct_text_cat(&cand, &ccap, seg[i]) != 0) {
+                    if (source::ct_TextNs::cat(&cand, &ccap, seg[i]) != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
@@ -7507,8 +7507,8 @@ impl ExprQualArgsOps for Expr {
                 if (hits == 1) {
                     name = only[0];
                     cname = seg[nseg - 1];
-                    if (source::ct_text_reset(&qpath, &qcap, 160) != 0
-                        || source::ct_text_cat(&qpath, &qcap, cand) != 0) {
+                    if (source::ct_TextNs::reset(&qpath, &qcap, 160) != 0
+                        || source::ct_TextNs::cat(&qpath, &qcap, cand) != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
@@ -7539,16 +7539,16 @@ impl ExprQualArgsOps for Expr {
                    wrong shape; name the form that works at the site. */
                 int st = w11_aliases_84->find_trait(tn);
                 if (st >= 0 && symbols::sym_adt(self->wire.sym)->traits[st].is_static) {
-                    if (source::ct_text_reset(&cand, &ccap, 160) != 0) {
+                    if (source::ct_TextNs::reset(&cand, &ccap, 160) != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
                     for (i = 1; i < nseg; i++) {
-                        if (i > 1 && source::ct_text_cat(&cand, &ccap, "::") != 0) {
+                        if (i > 1 && source::ct_TextNs::cat(&cand, &ccap, "::") != 0) {
                             rc = self->wire.sup->ps_fail( "out of memory");
                             goto done;
                         }
-                        if (source::ct_text_cat(&cand, &ccap, seg[i]) != 0) {
+                        if (source::ct_TextNs::cat(&cand, &ccap, seg[i]) != 0) {
                             rc = self->wire.sup->ps_fail( "out of memory");
                             goto done;
                         }
@@ -7561,16 +7561,16 @@ impl ExprQualArgsOps for Expr {
                 /* the host in underscore form, then the symbol prefix spelled the
                    way `map` spells it: a trait that already carries the namespace
                    keeps its own name (SH-20 §4) */
-                if (source::ct_text_reset(&cand, &ccap, 160) != 0) {
+                if (source::ct_TextNs::reset(&cand, &ccap, 160) != 0) {
                     rc = self->wire.sup->ps_fail( "out of memory");
                     goto done;
                 }
                 for (i = 1; i < nseg; i++) {
-                    if (i > 1 && source::ct_text_cat(&cand, &ccap, "_") != 0) {
+                    if (i > 1 && source::ct_TextNs::cat(&cand, &ccap, "_") != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
-                    if (source::ct_text_cat(&cand, &ccap, seg[i]) != 0) {
+                    if (source::ct_TextNs::cat(&cand, &ccap, seg[i]) != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
@@ -7584,11 +7584,11 @@ impl ExprQualArgsOps for Expr {
                 /* and the host in source form, for the emitter's diagnostic */
                 qpath[0] = 0;
                 for (i = 1; i < nseg; i++) {
-                    if (i > 1 && source::ct_text_cat(&qpath, &qcap, "::") != 0) {
+                    if (i > 1 && source::ct_TextNs::cat(&qpath, &qcap, "::") != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
-                    if (source::ct_text_cat(&qpath, &qcap, seg[i]) != 0) {
+                    if (source::ct_TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
@@ -7607,8 +7607,8 @@ impl ExprQualArgsOps for Expr {
             *qpath_out = source::ct_InternNs::intern(qpath);
             if (!*qpath_out) rc = self->wire.sup->ps_fail( "out of memory");
         }
-        source::ct_text_free(&qpath, &qcap);
-        source::ct_text_free(&cand, &ccap);
+        source::ct_TextNs::release(&qpath, &qcap);
+        source::ct_TextNs::release(&cand, &ccap);
         return rc;
     }
 

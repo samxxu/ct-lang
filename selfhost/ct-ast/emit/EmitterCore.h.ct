@@ -350,7 +350,7 @@ pub int emit_user_marker( int n){
     if (n < self->view.units[self->view.cur_unit].node_start
         || n >= self->view.units[self->view.cur_unit].node_end) return 0;
     fprintf(self->env.out, "/* %s:%d */\n",
-            source::ct_stable_path(self->env.path),
+            source::ct_ScratchNs::stable_path(self->env.path),
             (*self->env.arena->node(n)).line);
     return 0;
 }

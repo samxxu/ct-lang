@@ -26,6 +26,8 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
+struct source_ct_TextNs;
+struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
 struct source_ct_PosNs;
@@ -554,7 +556,7 @@ const char * ct_semantics_ct_overload_key_text(const char * type) {
     if ((!key))     {
         return (const char *)(0);
     }
-    if (ct_source_ct_text_init((&buf), (&cap), 32) != 0)     {
+    if (ct_source_ct_TextNs_init((&buf), (&cap), 32) != 0)     {
         return (const char *)(0);
     }
     for (i = 0; key[i]; i++)     {
@@ -562,7 +564,7 @@ const char * ct_semantics_ct_overload_key_text(const char * type) {
         if (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))))         {
             one[0] = (char)(c);
             one[1] = 0;
-            if (ct_source_ct_text_cat((&buf), (&cap), one) != 0)             {
+            if (ct_source_ct_TextNs_cat((&buf), (&cap), one) != 0)             {
                 goto fail;
             }
             enc_len += 1;
@@ -572,7 +574,7 @@ const char * ct_semantics_ct_overload_key_text(const char * type) {
             hexb[1] = hex[((c >> 4) & 15)];
             hexb[2] = hex[(c & 15)];
             hexb[3] = 0;
-            if (ct_source_ct_text_cat((&buf), (&cap), hexb) != 0)             {
+            if (ct_source_ct_TextNs_cat((&buf), (&cap), hexb) != 0)             {
                 goto fail;
             }
             enc_len += 3;
@@ -590,21 +592,21 @@ const char * ct_semantics_ct_overload_key_text(const char * type) {
         free(buf);
         buf = 0;
         cap = 0;
-        if (ct_source_ct_text_init((&buf), (&cap), 16) != 0)         {
+        if (ct_source_ct_TextNs_init((&buf), (&cap), 16) != 0)         {
             return (const char *)(0);
         }
-        if (ct_source_ct_text_cat((&buf), (&cap), ct_source_ct_scratch_fmt("h%08x", h)) != 0)         {
+        if (ct_source_ct_TextNs_cat((&buf), (&cap), ct_source_ct_scratch_fmt("h%08x", h)) != 0)         {
             goto fail;
         }
     }
     {
         const char * pooled = ct_source_ct_InternNs_intern(buf);
-        ct_source_ct_text_free((&buf), (&cap));
+        ct_source_ct_TextNs_release((&buf), (&cap));
         return pooled;
     }
     fail:
         ;
-        ct_source_ct_text_free((&buf), (&cap));
+        ct_source_ct_TextNs_release((&buf), (&cap));
         return (const char *)(0);
 }
 /* selfhost/ct-ast/semantics/TraitSlot.h.ct:151 */
@@ -644,7 +646,7 @@ const char * ct_semantics_ct_trait_slot_suffix(int ti, int mi) {
         return "";
     }
     m = (&ct_symbols_sym_adt(sym)->traits[ti].m[mi]);
-    if (ct_source_ct_text_init((&buf), (&cap), 32) != 0)     {
+    if (ct_source_ct_TextNs_init((&buf), (&cap), 32) != 0)     {
         return (const char *)(0);
     }
     for (k = 0; k < m->nparams; k++)     {
@@ -652,19 +654,19 @@ const char * ct_semantics_ct_trait_slot_suffix(int ti, int mi) {
         if ((!ek))         {
             goto fail;
         }
-        if (ct_source_ct_text_cat((&buf), (&cap), "$") != 0)         {
+        if (ct_source_ct_TextNs_cat((&buf), (&cap), "$") != 0)         {
             goto fail;
         }
-        if (ct_source_ct_text_cat((&buf), (&cap), ek) != 0)         {
+        if (ct_source_ct_TextNs_cat((&buf), (&cap), ek) != 0)         {
             goto fail;
         }
     }
     out = ct_source_ct_InternNs_intern(buf);
-    ct_source_ct_text_free((&buf), (&cap));
+    ct_source_ct_TextNs_release((&buf), (&cap));
     return (out ? out : (const char *)(0));
     fail:
         ;
-        ct_source_ct_text_free((&buf), (&cap));
+        ct_source_ct_TextNs_release((&buf), (&cap));
         return (const char *)(0);
 }
 /* selfhost/ct-ast/semantics/TraitSlot.h.ct:195 */

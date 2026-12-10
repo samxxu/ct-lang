@@ -45,7 +45,7 @@ pub const char *emit_try_result_tag( const char *ctype){
 
     (void)self;
     if (!ctype || !ctype[0]) return (const char *)0;
-    buf = source::ct_scratch_dup(ctype);
+    buf = source::ct_ScratchNs::scratch_dup(ctype);
     n = strlen(buf);
     while (n > 0 && (buf[n - 1] == ' ' || buf[n - 1] == '*')) {
         if (buf[n - 1] == '*') return (const char *)0;
@@ -113,7 +113,7 @@ impl EmitterTryOps for Emitter {
         if (!ctype || strncmp(ctype, "struct ", 7) != 0) return 0;
         /* S1a-0 C2n-3: the base type is a generated spelling, not a 160-byte
            row; trim a run-scoped copy. */
-        base = source::ct_scratch_dup(ctype + 7);
+        base = source::ct_ScratchNs::scratch_dup(ctype + 7);
         {
             size_t bl = strlen(base);
             while (bl > 0 && (base[bl - 1] == ' ' || base[bl - 1] == '*')) {

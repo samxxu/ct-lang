@@ -26,6 +26,8 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
+struct source_ct_TextNs;
+struct source_ct_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct source_Pos;
 struct source_ct_PosNs;
@@ -786,7 +788,7 @@ static __attribute__((unused)) const char * ct_inst_enc_one_text(const char * ar
     int cap = 0;
     const char * pooled;
     const char * p = (arg ? arg : "");
-    if (ct_source_ct_text_init((&buf), (&cap), 32) != 0)     {
+    if (ct_source_ct_TextNs_init((&buf), (&cap), 32) != 0)     {
         return (const char *)(0);
     }
     if (strncmp(p, "struct ", 7) == 0)     {
@@ -795,14 +797,14 @@ static __attribute__((unused)) const char * ct_inst_enc_one_text(const char * ar
     else     {
         if (strncmp(p, "union ", 6) == 0)         {
             p += 6;
-            if (ct_source_ct_text_cat((&buf), (&cap), "u_") != 0)             {
+            if (ct_source_ct_TextNs_cat((&buf), (&cap), "u_") != 0)             {
                 goto fail;
             }
         }
         else         {
             if (strncmp(p, "enum ", 5) == 0)             {
                 p += 5;
-                if (ct_source_ct_text_cat((&buf), (&cap), "e_") != 0)                 {
+                if (ct_source_ct_TextNs_cat((&buf), (&cap), "e_") != 0)                 {
                     goto fail;
                 }
             }
@@ -839,7 +841,7 @@ static __attribute__((unused)) const char * ct_inst_enc_one_text(const char * ar
             }
         }
         if (rep[0])         {
-            if (ct_source_ct_text_cat((&buf), (&cap), rep) != 0)             {
+            if (ct_source_ct_TextNs_cat((&buf), (&cap), rep) != 0)             {
                 goto fail;
             }
         }
@@ -847,18 +849,18 @@ static __attribute__((unused)) const char * ct_inst_enc_one_text(const char * ar
             char one[2];
             one[0] = (*p);
             one[1] = 0;
-            if (ct_source_ct_text_cat((&buf), (&cap), one) != 0)             {
+            if (ct_source_ct_TextNs_cat((&buf), (&cap), one) != 0)             {
                 goto fail;
             }
         }
         p++;
     }
     pooled = ct_source_ct_InternNs_intern(buf);
-    ct_source_ct_text_free((&buf), (&cap));
+    ct_source_ct_TextNs_release((&buf), (&cap));
     return pooled;
     fail:
         ;
-        ct_source_ct_text_free((&buf), (&cap));
+        ct_source_ct_TextNs_release((&buf), (&cap));
         return (const char *)(0);
 }
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:306 */
@@ -874,10 +876,10 @@ const char * ct_symbols_ct_inst_encode_text(const char * tmpl, int nargs, char *
     if (((nargs < 0) || (nargs > CAP_LIMIT)))     {
         return (const char *)(0);
     }
-    if (ct_source_ct_text_init((&buf), (&cap), 64) != 0)     {
+    if (ct_source_ct_TextNs_init((&buf), (&cap), 64) != 0)     {
         return (const char *)(0);
     }
-    if (ct_source_ct_text_cat((&buf), (&cap), (tmpl ? tmpl : "")) != 0)     {
+    if (ct_source_ct_TextNs_cat((&buf), (&cap), (tmpl ? tmpl : "")) != 0)     {
         goto fail;
     }
     for (i = 0; i < nargs; i++)     {
@@ -885,7 +887,7 @@ const char * ct_symbols_ct_inst_encode_text(const char * tmpl, int nargs, char *
         if ((!enc))         {
             goto fail;
         }
-        if (((ct_source_ct_text_cat((&buf), (&cap), "_") != 0) || (ct_source_ct_text_cat((&buf), (&cap), enc) != 0)))         {
+        if (((ct_source_ct_TextNs_cat((&buf), (&cap), "_") != 0) || (ct_source_ct_TextNs_cat((&buf), (&cap), enc) != 0)))         {
             goto fail;
         }
     }
@@ -900,11 +902,11 @@ const char * ct_symbols_ct_inst_encode_text(const char * tmpl, int nargs, char *
     else     {
         pooled = ct_source_ct_InternNs_intern(buf);
     }
-    ct_source_ct_text_free((&buf), (&cap));
+    ct_source_ct_TextNs_release((&buf), (&cap));
     return pooled;
     fail:
         ;
-        ct_source_ct_text_free((&buf), (&cap));
+        ct_source_ct_TextNs_release((&buf), (&cap));
         return (const char *)(0);
 }
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:340 */
@@ -1125,7 +1127,7 @@ const char * ct_symbols_ct_type_canon_text(const char * in) {
     const char * p = (in ? in : "");
     const char * pooled;
     char one[2];
-    if (ct_source_ct_text_init((&buf), (&cap), 32) != 0)     {
+    if (ct_source_ct_TextNs_init((&buf), (&cap), 32) != 0)     {
         return (const char *)(0);
     }
     while ((((*p) == ' ') || ((*p) == '\t')))     {
@@ -1139,31 +1141,31 @@ const char * ct_symbols_ct_type_canon_text(const char * in) {
         }
         if ((*p) == '*')         {
             sp = 0;
-            if (ct_source_ct_text_cat((&buf), (&cap), "*") != 0)             {
+            if (ct_source_ct_TextNs_cat((&buf), (&cap), "*") != 0)             {
                 goto fail;
             }
             p++;
             continue;
         }
         if ((sp && (strlen(buf) > 0)))         {
-            if (ct_source_ct_text_cat((&buf), (&cap), " ") != 0)             {
+            if (ct_source_ct_TextNs_cat((&buf), (&cap), " ") != 0)             {
                 goto fail;
             }
         }
         sp = 0;
         one[0] = (*p);
         one[1] = 0;
-        if (ct_source_ct_text_cat((&buf), (&cap), one) != 0)         {
+        if (ct_source_ct_TextNs_cat((&buf), (&cap), one) != 0)         {
             goto fail;
         }
         p++;
     }
     pooled = ct_source_ct_InternNs_intern(buf);
-    ct_source_ct_text_free((&buf), (&cap));
+    ct_source_ct_TextNs_release((&buf), (&cap));
     return pooled;
     fail:
         ;
-        ct_source_ct_text_free((&buf), (&cap));
+        ct_source_ct_TextNs_release((&buf), (&cap));
         return (const char *)(0);
 }
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:535 */
@@ -1181,12 +1183,12 @@ const char * ct_symbols_ct_generic_subst_text(const char * in, const char * word
         repl = "";
     }
     wl = (int)(strlen(word));
-    if (ct_source_ct_text_init((&buf), (&cap), 32) != 0)     {
+    if (ct_source_ct_TextNs_init((&buf), (&cap), 32) != 0)     {
         return (const char *)(0);
     }
     while ((*p))     {
         if ((((((p == in) || (!ct_symbols_generic_word_char((unsigned char)(p[(-1)])))) && (strncmp(p, word, (size_t)(wl)) == 0)) && (!ct_symbols_generic_word_char((unsigned char)(p[wl])))) && (!ct_symbols_generic_tag_prefix(in, p))))         {
-            if (ct_source_ct_text_cat((&buf), (&cap), repl) != 0)             {
+            if (ct_source_ct_TextNs_cat((&buf), (&cap), repl) != 0)             {
                 goto fail;
             }
             p += wl;
@@ -1194,18 +1196,18 @@ const char * ct_symbols_ct_generic_subst_text(const char * in, const char * word
         else         {
             one[0] = (*p);
             one[1] = 0;
-            if (ct_source_ct_text_cat((&buf), (&cap), one) != 0)             {
+            if (ct_source_ct_TextNs_cat((&buf), (&cap), one) != 0)             {
                 goto fail;
             }
             p++;
         }
     }
     pooled = ct_source_ct_InternNs_intern(buf);
-    ct_source_ct_text_free((&buf), (&cap));
+    ct_source_ct_TextNs_release((&buf), (&cap));
     return pooled;
     fail:
         ;
-        ct_source_ct_text_free((&buf), (&cap));
+        ct_source_ct_TextNs_release((&buf), (&cap));
         return (const char *)(0);
 }
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:570 */
@@ -1256,7 +1258,7 @@ const char * ct_symbols_impl_arg_canon_text(const char * arg) {
     if (strncmp(s, "struct ", 7) == 0)     {
         s += 7;
     }
-    out = ct_source_ct_scratch_alloc(((int)(strlen(s)) + 1));
+    out = ct_source_ct_ScratchNs_scratch_alloc(((int)(strlen(s)) + 1));
     while ((*s))     {
         if ((((*s) != ' ') && ((*s) != '\t')))         {
             out[n++] = (*s);
@@ -1440,7 +1442,7 @@ const char * ct_symbols_type_key_text_low(const char * in) {
     const char * p = (in ? in : "");
     const char * pooled;
     one[1] = 0;
-    if (ct_source_ct_text_init((&raw), (&rawcap), 32) != 0)     {
+    if (ct_source_ct_TextNs_init((&raw), (&rawcap), 32) != 0)     {
         return (const char *)(0);
     }
     while ((*p))     {
@@ -1449,12 +1451,12 @@ const char * ct_symbols_type_key_text_low(const char * in) {
             continue;
         }
         if ((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || ((*p) == '_')))         {
-            if (ct_source_ct_text_reset((&w), (&wcap), 32) != 0)             {
+            if (ct_source_ct_TextNs_reset((&w), (&wcap), 32) != 0)             {
                 goto fail;
             }
             while (((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_')))             {
                 one[0] = (*p);
-                if (ct_source_ct_text_cat((&w), (&wcap), one) != 0)                 {
+                if (ct_source_ct_TextNs_cat((&w), (&wcap), one) != 0)                 {
                     goto fail;
                 }
                 p++;
@@ -1462,13 +1464,13 @@ const char * ct_symbols_type_key_text_low(const char * in) {
             if (((strcmp(w, "const") == 0) || (strcmp(w, "volatile") == 0)))             {
                 continue;
             }
-            if (ct_source_ct_text_cat((&raw), (&rawcap), w) != 0)             {
+            if (ct_source_ct_TextNs_cat((&raw), (&rawcap), w) != 0)             {
                 goto fail;
             }
             continue;
         }
         one[0] = (*p);
-        if (ct_source_ct_text_cat((&raw), (&rawcap), one) != 0)         {
+        if (ct_source_ct_TextNs_cat((&raw), (&rawcap), one) != 0)         {
             goto fail;
         }
         p++;
@@ -1517,12 +1519,12 @@ const char * ct_symbols_type_key_text_low(const char * in) {
     if ((!pooled))     {
         pooled = ct_source_ct_InternNs_intern(raw);
     }
-    ct_source_ct_text_free((&w), (&wcap));
-    ct_source_ct_text_free((&raw), (&rawcap));
+    ct_source_ct_TextNs_release((&w), (&wcap));
+    ct_source_ct_TextNs_release((&raw), (&rawcap));
     return pooled;
     fail:
         ;
-        ct_source_ct_text_free((&w), (&wcap));
-        ct_source_ct_text_free((&raw), (&rawcap));
+        ct_source_ct_TextNs_release((&w), (&wcap));
+        ct_source_ct_TextNs_release((&raw), (&rawcap));
         return (const char *)(0);
 }
