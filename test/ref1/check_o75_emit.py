@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "gates"))
 import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
-LANDED = ["EmitterCore", "Init"]
+LANDED = ["EmitterCore", "Init", "EmitterMapText"]
 
 # unit -> {old free function: (method, owner, static?)}
 UNITS = {
@@ -35,6 +35,14 @@ UNITS = {
         "ct_export_name": ("export_name", "ct_EmitName", True),
         "ct_export_join": ("export_join", "ct_EmitName", True),
         "ct_export_join3": ("export_join3", "ct_EmitName", True),
+    },
+    "EmitterMapText": {
+        "map_path_base": ("path_base", "ct_EmitMapTextNs", True),
+        "map_bind_key_text": ("bind_key_text", "ct_EmitMapTextNs", True),
+        "map_clean_type_text": ("clean_type_text", "ct_EmitMapTextNs", True),
+        "map_recipe_callee_text": ("recipe_callee_text", "ct_EmitMapTextNs", True),
+        "map_is_ident": ("is_ident", "ct_EmitMapTextNs", True),
+        "map_repeatable": ("repeatable", "ct_EmitMapTextNs", True),
     },
     "Init": {
         "put_indent": ("indent", "ct_InitNs", True),
@@ -63,6 +71,14 @@ PREEXISTING = {
                     "EmitModes", "EmitAlloc", "EmitAbi", "EmitParseScratch",
                     "EmitHoistScratch", "EmitIntoScratch", "EmitFail",
                     "EmitGeneric", "EmitClosure", "EmitMapScratch"},
+    "EmitterMapText": {
+        "map_path_base": ("path_base", "ct_EmitMapTextNs", True),
+        "map_bind_key_text": ("bind_key_text", "ct_EmitMapTextNs", True),
+        "map_clean_type_text": ("clean_type_text", "ct_EmitMapTextNs", True),
+        "map_recipe_callee_text": ("recipe_callee_text", "ct_EmitMapTextNs", True),
+        "map_is_ident": ("is_ident", "ct_EmitMapTextNs", True),
+        "map_repeatable": ("repeatable", "ct_EmitMapTextNs", True),
+    },
     "Init": {"Init"},
     "EmitterMapText": {"EmitterMapText"},
     "EmitHeader": {"EmitHeader"},
