@@ -369,6 +369,11 @@ build	CcOptions	row
 build	Module	host
 build	ModuleBoundary	row
 semantics	ParseBoundary	row
+semantics	ct_BndCfg	host
+semantics	ct_BndUnit	host
+semantics	ct_BndScan	host
+semantics	ct_BndImports	host
+semantics	ct_BndTables	host
 program	RunOptions	row
 build	AmalgamWriter	value
 build	UnitGraph	row

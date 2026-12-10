@@ -175,7 +175,7 @@ def main():
         for name in MOVED_BODIES:
             if re.search(r"\b%s\s*\([^;]*\)\s*\n\s*\{" % name, module):
                 fails.append("Module still implements %s()" % name)
-        if "parse_boundary_" not in module:
+        if "ct_Bnd" not in module:
             fails.append("Module does not call the parse boundary (dead entry?)")
         nsym = count(module, r"\bsymbols::")
         if nsym > SYMBOLS_CEILING:
@@ -185,10 +185,13 @@ def main():
 
     if os.path.isfile(BOUNDARY):
         boundary = read(BOUNDARY)
-        for fn in ["parse_boundary_report", "parse_boundary_scan_imports",
-                   "parse_boundary_begin_unit", "parse_boundary_parse_unit"]:
-            if fn not in boundary:
-                fails.append("ParseBoundary has no %s()" % fn)
+        for host in ["ct_BndCfg", "ct_BndUnit", "ct_BndScan",
+                     "ct_BndImports", "ct_BndTables"]:
+            if not re.search(r"^impl %s \{" % host, boundary, re.M):
+                fails.append("ParseBoundary has no impl %s" % host)
+        for method in ["report", "scan_imports", "begin_unit", "parse_unit"]:
+            if not re.search(r"\b%s\s*\(" % method, boundary):
+                fails.append("ParseBoundary has no %s() method" % method)
 
     if fails:
         for f in fails:

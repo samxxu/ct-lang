@@ -29,150 +29,188 @@ pub struct ParseBoundary {
     int unused;
 }
 
+/* REF-3c O7.1: static-only companion namespaces (0 fields). */
+pub struct ct_BndCfg {
+}
+
+pub struct ct_BndUnit {
+}
+
+pub struct ct_BndScan {
+}
+
+pub struct ct_BndImports {
+}
+
+pub struct ct_BndTables {
+}
+
 /* The private parse session must be initialised before any adapter runs; the
    composition root calls this once, right after `ct_parse_bind`. */
-pub void parse_boundary_init(void);
-void parse_boundary_init(void)
+impl ct_BndCfg {
+    pub static void init(void)
 {
     grammar::parse_entry_init();
+}
 }
 
 /* -- diagnostics --------------------------------------------------------- */
 
-pub int parse_boundary_report(void);
-int parse_boundary_report(void)
+impl ct_BndCfg {
+    pub static int report(void)
 {
     return grammar::parse_entry_report();
 }
+}
 
-pub int parse_boundary_fail_driver(const char *msg);
-int parse_boundary_fail_driver(const char *msg)
+impl ct_BndCfg {
+    pub static int fail_driver(const char *msg)
 {
     return grammar::parse_entry_fail_driver(msg);
 }
+}
 
-pub int parse_boundary_fail_at_col(struct Pos srcpos, const char *msg);
-int parse_boundary_fail_at_col(struct Pos srcpos, const char *msg)
+impl ct_BndCfg {
+    pub static int fail_at_col(struct Pos srcpos, const char *msg)
 {
     return grammar::parse_entry_fail_at_col(srcpos, msg);
 }
+}
 
-pub void parse_boundary_clear_error(void);
-void parse_boundary_clear_error(void)
+impl ct_BndCfg {
+    pub static void clear_error(void)
 {
     grammar::parse_entry_clear_error();
 }
+}
 
-pub void parse_boundary_set_json(int on, int to_stderr, int codes);
-void parse_boundary_set_json(int on, int to_stderr, int codes)
+impl ct_BndCfg {
+    pub static void set_json(int on, int to_stderr, int codes)
 {
     grammar::parse_entry_set_json(on, to_stderr, codes);
+}
 }
 
 /* -- source -------------------------------------------------------------- */
 
-pub int parse_boundary_set_source(const char *src, int len);
-int parse_boundary_set_source(const char *src, int len)
+impl ct_BndCfg {
+    pub static int set_source(const char *src, int len)
 {
     return grammar::parse_entry_set_source(src, len);
 }
+}
 
-pub const char *parse_boundary_source(void);
-const char *parse_boundary_source(void)
+impl ct_BndCfg {
+    pub static const char * source(void)
 {
     return grammar::parse_entry_source();
 }
+}
 
-pub int parse_boundary_source_len(void);
-int parse_boundary_source_len(void)
+impl ct_BndCfg {
+    pub static int source_len(void)
 {
     return grammar::parse_entry_source_len();
+}
 }
 
 /* -- per-unit path ------------------------------------------------------- */
 
-pub void parse_boundary_set_path(const char *path);
-void parse_boundary_set_path(const char *path)
+impl ct_BndCfg {
+    pub static void set_path(const char *path)
 {
     grammar::parse_entry_set_path(path);
+}
 }
 
 /* -- run / unit state ---------------------------------------------------- */
 
-pub void parse_boundary_reset_run(void);
-void parse_boundary_reset_run(void)
+impl ct_BndCfg {
+    pub static void reset_run(void)
 {
     grammar::parse_entry_reset_run();
 }
+}
 
-pub void parse_boundary_set_types_mode(int v);
-void parse_boundary_set_types_mode(int v)
+impl ct_BndCfg {
+    pub static void set_types_mode(int v)
 {
     grammar::parse_entry_set_types_mode(v);
 }
+}
 
-pub void parse_boundary_set_unit_mode(int is_map, int is_hdr, int c_strict, const char *base);
-void parse_boundary_set_unit_mode(int is_map, int is_hdr, int c_strict, const char *base)
+impl ct_BndUnit {
+    pub static void set_unit_mode(int is_map, int is_hdr, int c_strict, const char *base)
 {
     grammar::parse_entry_set_unit_mode(is_map, is_hdr, c_strict, base);
+}
 }
 
 /* -- imports ------------------------------------------------------------- */
 
-pub int parse_boundary_imports_base(void);
-int parse_boundary_imports_base(void)
+impl ct_BndImports {
+    pub static int imports_base(void)
 {
     return grammar::parse_entry_imports_base();
 }
+}
 
-pub int parse_boundary_scan_imports(const char *from);
-int parse_boundary_scan_imports(const char *from)
+impl ct_BndImports {
+    pub static int scan_imports(const char *from)
 {
     return grammar::parse_entry_scan_imports(from);
 }
+}
 
-pub int parse_boundary_import_count(int base);
-int parse_boundary_import_count(int base)
+impl ct_BndImports {
+    pub static int import_count(int base)
 {
     return grammar::parse_entry_import_count(base);
 }
+}
 
-pub const char *parse_boundary_import_rel(int base, int i);
-const char *parse_boundary_import_rel(int base, int i)
+impl ct_BndImports {
+    pub static const char * import_rel(int base, int i)
 {
     return grammar::parse_entry_import_rel(base, i);
 }
+}
 
-pub int parse_boundary_import_line(int base, int i);
-int parse_boundary_import_line(int base, int i)
+impl ct_BndImports {
+    pub static int import_line(int base, int i)
 {
     return grammar::parse_entry_import_line(base, i);
 }
+}
 
-pub void parse_boundary_imports_restore(int base, int count);
-void parse_boundary_imports_restore(int base, int count)
+impl ct_BndImports {
+    pub static void imports_restore(int base, int count)
 {
     grammar::parse_entry_imports_restore(base, count);
 }
+}
 
-pub void parse_boundary_imports_drop(int base);
-void parse_boundary_imports_drop(int base)
+impl ct_BndImports {
+    pub static void imports_drop(int base)
 {
     grammar::parse_entry_imports_drop(base);
+}
 }
 
 /* -- per-unit stages ----------------------------------------------------- */
 
-pub int parse_boundary_begin_unit(struct Program *prog, int u, const char *path, int c_strict);
-int parse_boundary_begin_unit(struct Program *prog, int u, const char *path, int c_strict)
+impl ct_BndUnit {
+    pub static int begin_unit(struct Program *prog, int u, const char *path, int c_strict)
 {
     return grammar::parse_entry_begin_unit(prog, u, path, c_strict);
 }
+}
 
-pub int parse_boundary_dep_exports(struct Program *prog, int u);
-int parse_boundary_dep_exports(struct Program *prog, int u)
+impl ct_BndUnit {
+    pub static int dep_exports(struct Program *prog, int u)
 {
     return grammar::parse_entry_dep_exports(prog, u);
+}
 }
 
 pub int parse_boundary_visible_aliases(struct Program *prog, int u,
@@ -183,14 +221,15 @@ int parse_boundary_visible_aliases(struct Program *prog, int u,
     return grammar::parse_entry_visible_aliases(prog, u, reaches, env);
 }
 
-pub int parse_boundary_forward_aliases(const char *path, int owner);
-int parse_boundary_forward_aliases(const char *path, int owner)
+impl ct_BndUnit {
+    pub static int forward_aliases(const char *path, int owner)
 {
     return grammar::parse_entry_scan_forward_aliases(path, owner);
 }
+}
 
-pub int parse_boundary_parse_unit(const char *path, int u, int c_strict, struct Program *prog);
-int parse_boundary_parse_unit(const char *path, int u, int c_strict, struct Program *prog)
+impl ct_BndUnit {
+    pub static int parse_unit(const char *path, int u, int c_strict, struct Program *prog)
 {
     struct ct_ParseUnitOpts opts;
 
@@ -199,105 +238,123 @@ int parse_boundary_parse_unit(const char *path, int u, int c_strict, struct Prog
     opts.path = path;
     return grammar::parse_unit(path, &opts, prog);
 }
+}
 
-pub int parse_boundary_finish_unit(struct Program *prog, int u);
-int parse_boundary_finish_unit(struct Program *prog, int u)
+impl ct_BndUnit {
+    pub static int finish_unit(struct Program *prog, int u)
 {
     return grammar::parse_entry_finish_unit(prog, u);
+}
 }
 
 /* -- parse-time queries -------------------------------------------------- */
 
-pub int parse_boundary_mem2_finish(struct Program *prog, int u, int strict, int level);
-int parse_boundary_mem2_finish(struct Program *prog, int u, int strict, int level)
+impl ct_BndUnit {
+    pub static int mem2_finish(struct Program *prog, int u, int strict, int level)
 {
     return grammar::parse_entry_mem2_finish(prog, u, strict, level);
 }
+}
 
-pub int parse_boundary_elem_foreign(const char *type, int tmpl);
-int parse_boundary_elem_foreign(const char *type, int tmpl)
+impl ct_BndUnit {
+    pub static int elem_foreign(const char *type, int tmpl)
 {
     return grammar::parse_entry_elem_foreign(type, tmpl);
 }
+}
 
-pub int parse_boundary_atomic_used(void);
-int parse_boundary_atomic_used(void)
+impl ct_BndScan {
+    pub static int atomic_used(void)
 {
     return grammar::parse_entry_atomic_used();
 }
+}
 
-pub void parse_boundary_set_builtin_tmpl_hi(int hi);
-void parse_boundary_set_builtin_tmpl_hi(int hi)
+impl ct_BndScan {
+    pub static void set_builtin_tmpl_hi(int hi)
 {
     grammar::parse_entry_set_builtin_tmpl_hi(hi);
 }
+}
 
-pub int parse_boundary_builtin_tmpl_hi(void);
-int parse_boundary_builtin_tmpl_hi(void)
+impl ct_BndScan {
+    pub static int builtin_tmpl_hi(void)
 {
     return grammar::parse_entry_builtin_tmpl_hi();
 }
+}
 
-pub void parse_boundary_mark_func_base(void);
-void parse_boundary_mark_func_base(void)
+impl ct_BndScan {
+    pub static void mark_func_base(void)
 {
     grammar::parse_entry_mark_func_base();
+}
 }
 
 /* -- pure `program` tables ----------------------------------------------- */
 
-pub int parse_boundary_map_count(void);
-int parse_boundary_map_count(void)
+impl ct_BndTables {
+    pub static int map_count(void)
 {
     return grammar::parse_entry_map_count();
 }
+}
 
-pub struct MapTable *parse_boundary_map_at(int i);
-struct MapTable *parse_boundary_map_at(int i)
+impl ct_BndTables {
+    pub static struct MapTable * map_at(int i)
 {
     return grammar::parse_entry_map_at(i);
 }
+}
 
-pub int parse_boundary_call_count(void);
-int parse_boundary_call_count(void)
+impl ct_BndTables {
+    pub static int call_count(void)
 {
     return grammar::parse_entry_call_count();
 }
+}
 
-pub struct Call *parse_boundary_call_at(int i);
-struct Call *parse_boundary_call_at(int i)
+impl ct_BndTables {
+    pub static struct Call * call_at(int i)
 {
     return grammar::parse_entry_call_at(i);
+}
 }
 
 /* -- I/O call registry --------------------------------------------------- */
 
-pub int parse_boundary_io_count(void);
-int parse_boundary_io_count(void)
+impl ct_BndTables {
+    pub static int io_count(void)
 {
     return grammar::parse_entry_io_call_count();
 }
+}
 
-pub const char *parse_boundary_io_name(int i);
-const char *parse_boundary_io_name(int i)
+impl ct_BndTables {
+    pub static const char * io_name(int i)
 {
     return grammar::parse_entry_io_call_name(i);
 }
+}
 
-pub int parse_boundary_io_unit(int i);
-int parse_boundary_io_unit(int i)
+impl ct_BndTables {
+    pub static int io_unit(int i)
 {
     return grammar::parse_entry_io_call_unit(i);
 }
+}
 
-pub int parse_boundary_io_known(int i);
-int parse_boundary_io_known(int i)
+impl ct_BndTables {
+    pub static int io_known(int i)
 {
     return grammar::parse_entry_io_call_known(i);
 }
+}
 
-pub int parse_boundary_io_line(int i);
-int parse_boundary_io_line(int i)
+impl ct_BndTables {
+    pub static int io_line(int i)
 {
     return grammar::parse_entry_io_call_line(i);
 }
+}
+
