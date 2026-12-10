@@ -11,6 +11,7 @@
 
 | ID | 发现 | 分类 | 处置 |
 | --- | --- | --- | --- |
+| A-0 | 普通局部 struct 的 owning 字段不释放；`use Drop` 生成空 Drop 且不调用 | **确认缺陷** | [SH-156](../../issues/selfhost/sh156-struct-drop-not-called.md) |
 | A-1 | `ct_str_live` 非原子全局计数；独立 String 跨线程也竞争 | 确认缺陷 | [SH-153](../../issues/selfhost/sh153-str-live-data-race.md) |
 | A-2 | `46_result_try` 只 release `bad` 不 release `ok` | 待复现 | [TEST-35](../../issues/testing/test35-result-release-asymmetry.md) |
 | A-3 | `$` 标识符、`__attribute__` 与严格 C99 口径冲突 | 确认口径问题 | [LANG-65](../../issues/lang/lang-65-dollar-identifiers-portability.md) |
@@ -41,7 +42,8 @@
 
 ## 4 处置顺序
 
-1. SH-153：数据竞争；
+1. SH-156：struct owning 字段泄漏（最高优先）；
+2. SH-153：数据竞争；
 2. TEST-35：Result release 夹具，确认是否泄漏；
 3. SH-154：shell 命令注入审计；
 4. LANG-65：C99/`$` 口径；

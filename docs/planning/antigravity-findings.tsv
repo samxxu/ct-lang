@@ -1,5 +1,6 @@
 # Antigravity source-audit findings (2026-12-11)
 id	area	severity	status	disposition	issue
+A-0	codegen/P1	confirmed	open	fix struct Drop/auto-drop	struct owning fields leak	issues/selfhost/sh156-struct-drop-not-called.md
 A-1	lib/core/P1	confirmed	open	fix	data race ct_str_live	issues/selfhost/sh153-str-live-data-race.md
 A-2	codegen/P1	pending	open	needs heap repro	Result release asymmetry	issues/testing/test35-result-release-asymmetry.md
 A-3	codegen/P2	confirmed	open	decide dialect + document	$ identifiers/__attribute__	issues/lang/lang-65-dollar-identifiers-portability.md
