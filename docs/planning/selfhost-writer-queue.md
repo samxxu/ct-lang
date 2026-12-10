@@ -4,7 +4,7 @@
 > 只读审计/ADR/清单可以并行；源码修改必须按本队列串行。
 > `v1.3.6` / `v1.3.7` / `v1.3.8` / `v1.4.0` 均已发布或已交付；本队列从 CORE-STR 开始；v1.4.1 顺延一天，REF-4 R4-4 顺延。
 > **2026-12-10 重开**：REF-3 O0–O6、REF-4 R4-0–R4-5 均已交付；本次只登记 [REF-3c](ref3c-free-function-closeout.md) 的 O7.0–O7.11 **规划窗口**（冻结，未启用），不改变任何在途工作流。
-> **2026-12-10 排期（provisional）**：REF-3c.0（O7.0）暂定 `2026-12-11 ～ 12-17`，owner DEV；[LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [v1-PH-7](../phases/v1-PH-7/card.md) 暂定 `2026-12-18 ～ 12-24`。O7.1–O7.4 在 O7.0 后按序；O7.5–O7.7 在 LANG-61 之后（同一批 selfhost 单写者）；O7.8–O7.11 顺延。日期是 provisional，不是承诺，上一项未收口不顺延开工。
+> **2026-12-10 排期（provisional，所有者批准）**：REF-3c 全链窗口按工作日、跳过法定假日；O7.0 `2026-12-11 ～ 12-17`（owner DEV）；[LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [v1-PH-7](../phases/v1-PH-7/card.md) `2026-12-18 ～ 12-24`；O7.1 `2026-12-25 ～ 2027-01-05`；O7.2 `01-06 ～ 01-15`；O7.3 `01-18 ～ 01-29`；O7.4 `02-01 ～ 02-09`；O7.5 `02-10 ～ 02-23`；O7.6 `02-24 ～ 03-04`；O7.7 `03-05 ～ 03-18`；O7.8 `03-19 ～ 03-26`；O7.9 `03-29 ～ 04-06`；O7.10 `04-07 ～ 04-14`；O7.11 `04-15 ～ 04-19`。日期是 provisional，不是承诺：**真实开工条件是上一批收口 + 门禁绿**，上一项未收口不顺延开工。REF-3c O7.6 另需 LANG-61 的 E7-6 满足。
 
 | 顺序 | 窗口 | 工作流 | 写不写源码 | 说明 |
 | ---: | --- | --- | --- | --- |
@@ -24,19 +24,20 @@
 | 9 | 已交付 | REF-3 O6 | 写 selfhost | `EmitWriters`/`Module`；内含 2 片；**已交付** |
 | REF-3c.0 | 2026-12-11 ～ 12-17（provisional；owner DEV） | REF-3c O7.0 口径与裁定 | 不写 selfhost（改 `test/ref1/check_type_caps.py` 计数口径与 `tools/**`） | 9 项：B1/B2/B3/B4/B5/B6/B7/B9/B12；见 [REF-3c](ref3c-free-function-closeout.md) §2.4 |
 | LANG-61 | 2026-12-18 ～ 12-24（provisional；owner DEV） | LANG-61 / [v1-PH-7](../phases/v1-PH-7/card.md) 指针型临时接收者 | 写 selfhost + `test/ast` | 只放宽指针型临时接收者，值型仍拒；`E-LOWER-001` 文案/码不变；ABI/值接收者不变；E7-6 满足后解冻 REF-3c.6 |
-| REF-3c.1 | O7.0 后按序（provisional） | REF-3c O7.1 解析支撑与边界 | 写 selfhost | 178 条；5 个 `ct_Ps*` companion + `ct_PsSem` |
-| REF-3c.2 | O7.0 后按序（provisional） | REF-3c O7.2 所有权与类型推断 | 写 selfhost | 137 条；开工前补 B8 递归清单 |
-| REF-3c.3 | O7.0 后按序（provisional） | REF-3c O7.3 LIR 降级 | 写 selfhost | 236 条；递归面最大 |
-| REF-3c.4 | O7.0 后按序（provisional） | REF-3c O7.4 模块与 TIR | 写 selfhost | 116 条；`LModule`/`TModule` 默认不升 kind |
-| REF-3c.5 | LANG-61 后（provisional） | REF-3c O7.5 发射与发射边界 | 写 selfhost | 150 条；`ct_EmitBind`/`ct_EntryText`/`ct_EntryMap` |
-| REF-3c.6 | LANG-61 后（provisional；依赖 LANG-61 E7-6） | REF-3c O7.6 诊断、符号与源位置 | 写 selfhost | 134 条；`Symbols` 方法化（9 方法 + 14 inline + 6 private `ct_SymRows`、删 10 条 facade 例外、1,058 处调用点不改）；前置 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) |
-| REF-3c.7 | LANG-61 后（provisional） | REF-3c O7.7 grammar 其余 | 写 selfhost | 197 条；`Stmt` 既有红入基线 |
-| REF-3c.8 | 顺延（provisional） | REF-3c O7.8 semantics 其余与 program | 写 selfhost | 87 条；`check_check_entry` 同 commit |
-| REF-3c.9 | 顺延（provisional） | REF-3c O7.9 pkg | 写 selfhost | 103 条 |
-| REF-3c.10 | 顺延（provisional） | REF-3c O7.10 build 其余、ast、cli、lex、main | 写 selfhost | 87 条；`lower_boundary_*` fixture |
-| REF-3c.11 | 顺延（provisional） | REF-3c O7.11 tagged-only 单元 `pure` 收口 | 写 selfhost | 23 条 `pure`；三单元不在 1,425 内 |
+| REF-3c.1 | 2026-12-25 ～ 2027-01-05（provisional） | REF-3c O7.1 解析支撑与边界 | 写 selfhost | 178 条；5 个 `ct_Ps*` companion + `ct_PsSem` |
+| REF-3c.2 | 2027-01-06 ～ 01-15（provisional） | REF-3c O7.2 所有权与类型推断 | 写 selfhost | 137 条；开工前补 B8 递归清单 |
+| REF-3c.3 | 2027-01-18 ～ 01-29（provisional） | REF-3c O7.3 LIR 降级 | 写 selfhost | 236 条；递归面最大 |
+| REF-3c.4 | 2027-02-01 ～ 02-09（provisional） | REF-3c O7.4 模块与 TIR | 写 selfhost | 116 条；`LModule`/`TModule` 默认不升 kind |
+| REF-3c.5 | 2027-02-10 ～ 02-23（provisional） | REF-3c O7.5 发射与发射边界 | 写 selfhost | 150 条；`ct_EmitBind`/`ct_EntryText`/`ct_EntryMap` |
+| REF-3c.6 | 2027-02-24 ～ 03-04（provisional；依赖 LANG-61 E7-6） | REF-3c O7.6 诊断、符号与源位置 | 写 selfhost | 134 条；`Symbols` 方法化（9 方法 + 14 inline + 6 private `ct_SymRows`、删 10 条 facade 例外、1,058 处调用点不改）；前置 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) |
+| REF-3c.7 | 2027-03-05 ～ 03-18（provisional） | REF-3c O7.7 grammar 其余 | 写 selfhost | 197 条；`Stmt` 既有红入基线 |
+| REF-3c.8 | 2027-03-19 ～ 03-26（provisional） | REF-3c O7.8 semantics 其余与 program | 写 selfhost | 87 条；`check_check_entry` 同 commit |
+| REF-3c.9 | 2027-03-29 ～ 04-06（provisional） | REF-3c O7.9 pkg | 写 selfhost | 103 条 |
+| REF-3c.10 | 2027-04-07 ～ 04-14（provisional） | REF-3c O7.10 build 其余、ast、cli、lex、main | 写 selfhost | 87 条；`lower_boundary_*` fixture |
+| REF-3c.11 | 2027-04-15 ～ 04-19（provisional） | REF-3c O7.11 tagged-only 单元 `pure` 收口 | 写 selfhost | 23 条 `pure`；三单元不在 1,425 内 |
+| REQ-CAP-CONV-1 | 2027-04-20 起（provisional） | [REQ-CAP-CONV-1](req-cap-conv-1-card.md) 既有超限类型 cap 收敛与 `row` 归位 | 写 selfhost | 独立卡（70–130 工作日）；**不占 REF-3c 出口**，在 REF-3c.11 收口后开窗；同文件单写者按本队列串行 |
 
-> REF-3c.0–REF-3c.11 是**规划登记**，不是排期承诺：D-067 已签 B1–B4/B6–B12；B5 由所有者 2026-12-10 改判为 `Symbols` 方法化（依赖 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md)）；O7.1–O7.4 在 O7.0 后按序；O7.5–O7.7 在 LANG-61（`v1-PH-7`）之后；O7.8–O7.11 顺延；**O7.6 在 LANG-61 的 E7-6 满足前不得开窗**。
+> REF-3c.0–REF-3c.11 是**规划登记**，上面的日历窗口是 provisional，不是排期承诺：D-067 已签 B1–B4/B6–B12；B5 由所有者 2026-12-10 改判为 `Symbols` 方法化（依赖 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md)）；真实开工条件是**上一批收口 + 门禁绿**；**O7.6 在 LANG-61 的 E7-6 满足前不得开窗**。REF-3c.11 之后是独立的 [REQ-CAP-CONV-1](req-cap-conv-1-card.md)（2027-04-20 起，70–130 工作日），它**不占 REF-3c 出口**，也不改变上表 O7.0–O7.11 的验收。
 
 
 ## 规则
