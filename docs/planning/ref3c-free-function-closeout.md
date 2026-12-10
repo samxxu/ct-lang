@@ -3,11 +3,11 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3c`（REF-3 的 unit 级收口；无 phase 号、不 bump、不打 tag） |
-| 状态 | **O7.0 已启动（2026-12-10）**；D-067 裁定已签；LANG-61 已收口（v1.7.0）；O7.6 规则前置满足；见 [O7.0 启动卡](ref3c-o70-start.md) |
+| 状态 | **计划（2026-12-10）；O7.0 裁定已签（[D-067](../decisions/D-067.md)）；工具/口径/壳登记已落地（[O7.0 落地记录](ref3c-o70-landing.md)）；companion **源码壳本批未落地**（`module_check --types` 空壳判据阻塞，归 O7.1/O7.5 unit commit）；B5 已改判方法化，LANG-61 已于 2026-12-10 收口（v1.7.0），O7.6 规则前置满足、可开窗** |
 | 性质 | selfhost 结构重构；不改语言特性、C ABI、诊断、用户可见行为 |
 | 基线 | `v1.6.0` 线；审计时 HEAD `64873bb76`（`v1.6.0-6-g64873bb76`）；`ct-free-baseline.tsv` 头 `# baseline: d31b11ef9` |
 | 依据 | [REF-3](ref3-oo-unitization.md) · [REF-3b](ref3b-type-level-oo.md) · [类型级审计](../reviews/2026-12-09-selfhost-type-oo-audit.md) · [开工前阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [SH-152](../../issues/selfhost/sh152-type-level-oo-gate.md) |
-| 目标 | 95 个基线单元 / 1,425 条未标自由函数 → **0**；tagged 只保留 `ffi`/`entry`/`callback`/`test`，且 33 条 `pure` → **0**（含 O7.11 的 23 条） |
+| 目标 | 95 个基线单元 / 1,425 条未标自由函数 → **0**；tagged 只保留 `ffi`/`entry`/`callback`/`test`，且 `pure` → **0**（`bed998899` 实测 38 条：O7.3 1 + O7.5 11 + O7.11 26，见 [O7.0 落地记录](ref3c-o70-landing.md) §3） |
 | 不在范围 | 用户语法、C ABI、诊断码、发布版本、tag；`row` 数据记录不改成假对象 |
 
 ## 1. 问题与账目
@@ -16,11 +16,13 @@
 
 ```console
 $ python3 tools/gates/free_fn_check.py --root . --ratchet
-free_fn_check: OK (98 unit(s), 1425 legacy free function(s), 65 tagged exception(s))
+free_fn_check: OK (98 unit(s), 1425 legacy free function(s), 72 tagged exception(s))
 
 $ python3 tools/gates/type_level_check.py --root .
 type_level_check: OK (79 behaviour type(s), 0 pinned type(s), 0 new free instance/factory)
 ```
+
+> 审计时点（`64873bb76`）的 tagged 是 65；`bed998899`（`v1.7.0` 后）实测 72：`pure` 38、`callback` 14、`ffi` 13、`entry` 7。多出的 5 条 `pure`（`EmitWriters` +3、`LirPrint` 1、`LowerExpr` 1）与 2 条 `LirPrint` `entry` 是 THREAD-1 T3 / `v1.7.0` 之后新增的；1,425 未变。归属修正在 [O7.0 落地记录](ref3c-o70-landing.md) §3。
 
 两条门禁同时绿，但含义不同：
 
@@ -95,7 +97,7 @@ type_level_check: OK (79 behaviour type(s), 0 pinned type(s), 0 new free instanc
 
 | 批次 | 判定 | 依据 |
 | --- | --- | --- |
-| O7.0 | **裁定已签，工具/壳待落地** | D-067 已裁定 B1–B4、B6–B12；B5 已由所有者 2026-12-10 改判方法化；剩余是工具/companion 壳落地 |
+| O7.0 | **工具/口径/壳登记已落地；源码壳本批不做** | D-067 裁定 B1–B4、B6–B12；B1/B7/B10 工具与 121 方法壳登记已落地（[O7.0 落地记录](ref3c-o70-landing.md)）；companion 源码壳被 `module_check --types` 空壳判据挡住，归 O7.1/O7.5 unit commit |
 | O7.1 | **裁定已签（D-067），待 O7.0 落地** | B2/B7 已裁定：5 个 `ct_Ps*` companion + `ct_PsSem`；fixture 同 commit |
 | O7.2 | **可开工** | 两单元都是 `row`，不受 A9/类型级约束；递归按 B8 清单补入 unit 卡 |
 | O7.3 | **带条件** | `LowerSession` 是 `row`，A9 不挡；但递归面最大，须先定统一规则（B8） |
@@ -106,9 +108,9 @@ type_level_check: OK (79 behaviour type(s), 0 pinned type(s), 0 new free instanc
 | O7.8 | **带条件** | 单元多为 `row`；同 commit 更新 `check_check_entry` |
 | O7.9 | **可开工** | pkg 7 单元全 `row`；`ct_pkg_*` 保留 `ffi` |
 | O7.10 | **带条件** | 11 个 `lower_boundary_*` 被 fixture 钉住、`Lexer` 在 pin 列表 |
-| O7.11 | **B6 已裁定，待 O7.0/O7.5** | O7.11 承接 23 条 `pure`（`AmalgamWriter` 16 / `Module` 3 / `EmitWriters` 4） |
+| O7.11 | **B6 已裁定，待 O7.0/O7.5** | O7.11 按实测承接 **26** 条 `pure`（`AmalgamWriter` 16 / `Module` 3 / `EmitWriters` 7）；计划基线 23 条是 `v1.6.0` 线数字 |
 
-D-067 后，O7.1 / O7.4 / O7.5 / O7.7 的裁定已签，等 O7.0 的工具/companion 壳落地；O7.2 / O7.9 可在 O7.0 后开工；O7.6 冻结，等 LANG-61 落地（B5 方法化已裁）；O7.3 / O7.8 / O7.10 / O7.11 按各自条件执行。
+O7.0 的工具/口径/壳登记已落地（[落地记录](ref3c-o70-landing.md)），O7.1 / O7.4 / O7.5 / O7.7 的裁定已签，**源码壳与 fixture 随各 unit commit 落地**；O7.2 / O7.9 可开工；O7.6 的规则前置（LANG-61 / `v1-PH-7` / `v1.7.0`）已满足，可开窗；O7.3 / O7.8 / O7.10 / O7.11 按各自条件执行。
 
 ### 2.1 范围
 
@@ -141,9 +143,9 @@ D-067 后，O7.1 / O7.4 / O7.5 / O7.7 的裁定已签，等 O7.0 的工具/compa
 
 最终二值判据（`0 legacy + pure = 0`）：
 
-- `ct-free-baseline.tsv` 只剩注释头，没有数据行；tagged 例外不写入 baseline（O7.11 的 23 条本来就不在 1,425 内，不影响该账）；
-- `free_fn_check` 输出 `0 legacy free function(s)`，tagged 只剩 32 条（`ffi` 13、`entry` 5、`callback` 14）；
-- tagged 集合是 `ffi`/`entry`/`callback`/`test` 的子集，`pure`/`factory` 为 0；其中 `pure` 33 → 0 由 O7.5（`EntryWriter` 10 条）与 O7.11（`AmalgamWriter` 16、`Module` 3、`EmitWriters` 4）共同完成；
+- `ct-free-baseline.tsv` 只剩注释头，没有数据行；tagged 例外不写入 baseline（O7.11 的 26 条本来就不在 1,425 内，不影响该账）；
+- `free_fn_check` 输出 `0 legacy free function(s)`，tagged 只剩 32 条（`ffi` 13、`entry` 5、`callback` 14）；`bed998899` 实测 `entry` 7，多出的 2 条 `LirPrint` 内部入口须在 O7.5 复核后转方法/`callback`/`ffi`，否则 `entry` 不会回到 5；
+- tagged 集合是 `ffi`/`entry`/`callback`/`test` 的子集，`pure`/`factory` 为 0；其中 `pure` **38 → 0** 由 O7.3（`LowerExpr` 1）、O7.5（`EntryWriter` 10 + `LirPrint` 1）与 O7.11（`AmalgamWriter` 16、`Module` 3、`EmitWriters` 7）共同完成；
 - `type_level_check` 输出 `0 pinned type(s), 0 new free instance/factory`；行为类型数按实测记录（默认 79；若 O7.4 改 kind 则为 81）；
 - 项目只有一个生成的 `<base>.abi.c`，其他 `.ct` 不因“可能被 C 调用”而豁免。
 
@@ -163,17 +165,19 @@ D-067 后，O7.1 / O7.4 / O7.5 / O7.7 的裁定已签，等 O7.0 的工具/compa
 ### 2.4 O7.0 前置（开工前必须完成）
 
 > O7.0 不缩任何 unit 的基线，只修口径与裁定；允许改 `test/ref1/check_type_caps.py`（计数口径）与 `tools/**` 的只读校验/汇总脚本，**不改 `selfhost/**` 源码**。
-> 2026-12-10 [D-067](../decisions/D-067.md) 已裁定 B1–B4、B6–B12；B5 由所有者 2026-12-10 改判为方法化（§2.4 B5 行），规则细节转 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md)。O7.0 剩余工作是工具/companion 壳落地，不是裁定。
+> 2026-12-10 [D-067](../decisions/D-067.md) 已裁定 B1–B4、B6–B12；B5 由所有者 2026-12-10 改判为方法化（§2.4 B5 行），规则细节转 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md)。
+>
+> **2026-12-10 落地结果**：B1 工具与 66 行 only-down 基线、B7/B10 口径、free/type 汇总、14 宿主/121 方法 companion 壳登记已落地；companion **源码壳本批不做**（`module_check --types` 用不认识固有 impl 的 `method_count` 判空壳），归 O7.1/O7.5 unit commit。9 项结论见 [O7.0 落地记录](ref3c-o70-landing.md) §1。
 
 | 项 | 前置内容 | 交付 | 裁定人 |
 | --- | --- | --- | --- |
-| B1 | 修 `check_type_caps` 的方法计数（或改用 `p85_inventory`/`module_check --limits` 复核），并处理 `module_check --limits --fields 12 --methods 12` 的 21 条既有违规：决定 A9 是“判分门禁”还是“记录不判分” | 计数口径说明 + A9 口径修订；`check_type_caps` 在 HEAD 上的红/绿基线记录 | REQ + ARCH |
-| B2 | `ParseSupport` 落点：`ps_*` 并入 `ct_PsSem`/`ParseEntry`，或拆 `ct_Ps*` 子对象；写明“本批不给 `ParseSupport` 加方法” | O7.1 的 unit 卡前置段 | ARCH |
+| B1 | 修 `check_type_caps` 的方法计数（或改用 `p85_inventory`/`module_check --limits` 复核），并处理 `module_check --limits --fields 12 --methods 12` 的 **22** 条既有违规：决定 A9 是“判分门禁”还是“记录不判分” | 计数口径说明 + A9 口径修订；`check_type_caps` 在 HEAD 上的红/绿基线记录 | REQ + ARCH |
+| B2 | `ParseSupport` 落点：`ps_*` 并入 `ct_PsSem`/`ParseEntry`，或拆 `ct_Ps*` 子对象；写明“本批不给 `ParseSupport` 加方法” | O7.1 的 unit 卡前置段；壳登记与 `--emit` 见 [O7.0 落地记录](ref3c-o70-landing.md) §4（源码壳本批不做） | ARCH |
 | B3 | `row→session` 政策：**默认不升级 kind**，用 companion 对象/静态 namespace（§3.1 各行的“session 对象”同此解释）；若确需升级，则同批改 `types.tsv` + 该类型 0 自由实例/0 工厂 + A2 的行为类型数按实测（79→81） | 政策段落写入 §2.4 与 §4.2 O7.4 | ARCH（D-050） |
-| B4 | `Emitter` bind/config 落 `ct_EmitBind`；`EntryWriter` 的 10 条 `pure` 先定归属类型；`EmitBoundary` 方法化与 27 个 `emit_boundary_*` fixture 同 commit | O7.5 的 unit 卡前置段 | ARCH + EDITOR |
+| B4 | `Emitter` bind/config 落 `ct_EmitBind`；`EntryWriter` 的 10 条 `pure` 先定归属类型；`EmitBoundary` 方法化与 27 个 `emit_boundary_*` fixture 同 commit | O7.5 的 unit 卡前置段；壳登记与 `--emit` 见 [O7.0 落地记录](ref3c-o70-landing.md) §4（源码壳 + fixture 本批不做） | ARCH + EDITOR |
 | B5 | `Symbols` 的 D-045 十槽 facade → **方法化**（所有者 2026-12-10 改判）：9 条 `sym_*` 成 `Symbols` 实例方法（`s->scope()`）；`symbols_new` 删除，调用点改 `Symbols::new()`；14 条表行 helper 内联进调用者（不引入表方法）；6 条 static helper 收进私有 `ct_SymRows`；`Symbols` 公开方法 10（9 + `new`）≤ cap 10；`type-level-exceptions.tsv` 的 10 条 facade 例外删除；`ct-free: facade` 不新增；1,058 处链式调用不改。规则前置是 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) | 裁定记录（[O7.0 裁定](../design/ref3c-o70-rulings.md) §5）+ O7.6 unit 卡前置段 | 所有者（D-045，2026-12-10 已裁） |
-| B6 | 33 条 `pure` 中 23 条的覆盖：`AmalgamWriter`(16)、`Module`(3)、`EmitWriters`(4) 由 **O7.11** 承接；明确它们不在 1,425 baseline 内 | O7.11 的 unit 卡 + §2.2 出口口径 | REQ |
-| B7 | fixture 结构更新口径：允许 `check_parse_entry`/`check_emit_entry`/`check_check_entry`/`check_symbols_methods` 随单元形状同 commit 更新并说明（已写入 §2.1） | §2.1 修订 | EDITOR + ARCH |
+| B6 | `pure` 覆盖：`bed998899` 实测 38 条，`AmalgamWriter`(16)、`Module`(3)、`EmitWriters`(**7**) 由 **O7.11** 承接（共 26）；`EntryWriter`(10) + `LirPrint`(1) 在 O7.5，`LowerExpr`(1) 在 O7.3；三单元不在 1,425 baseline 内 | O7.11 的 unit 卡 + §2.2 出口口径 | REQ |
+| B7 | fixture 结构更新口径：允许 `check_parse_entry`/`check_emit_entry`/`check_check_entry`/`check_symbols_methods` 随单元形状同 commit 更新并说明（已写入 §2.1） | §2.1 修订；本批无 unit 迁移，4 个 fixture 零改动（[O7.0 落地记录](ref3c-o70-landing.md) §1） | EDITOR + ARCH |
 | B9 | 单写者队列：清理“已关闭但仍排 REF-3 O2–O6”的陈旧行，登记 O7.0–O7.11 冻结窗口 | [selfhost 单写者队列](selfhost-writer-queue.md) 修订 | REQ/ARCH |
 | B12 | 需求锚点：`REQ-FREE-FN-ZERO-1` 已恢复到 [需求池](requirements-pool.md)（`status = planned`，`block` 引 B1–B6） | 需求池条目 | REQ |
 
@@ -388,7 +392,7 @@ O7.0 的出口（二值）：上表 9 项全部有结论；未裁定的项必须
 
 | 批次 | 主题 | 单元（未标数） | 未标合计 | 出口 legacy |
 | --- | --- | --- | ---: | ---: |
-| O7.0 | 前置：口径与裁定 | 无 unit；只改 `test/ref1/check_type_caps.py` 计数口径与 `tools/**` 汇总，并落地 B2/B3/B4/B5/B6/B7/B9/B12 的结论 | 0 | 1,425 |
+| O7.0 | 前置：口径与裁定 | 无 unit；只改 `test/**` / `tools/**` / `docs/**`，落地 B1/B7/B10 口径、free/type 汇总与 B2/B4 壳登记；`selfhost/**` 零改动（[落地记录](ref3c-o70-landing.md)） | 0 | 1,425 |
 | O7.1 | 解析支撑与边界 | ParseSupport 49、ParseEntry 48、ParseUnit 41、ParseBoundary 40 | 178 | 1,247 |
 | O7.2 | 所有权与类型推断 | OwnershipPlanner 104、TypeInfer 33 | 137 | 1,110 |
 | O7.3 | LIR 降级 | LowerTypes 50、LowerExpr 45、LowerSession 30、LowerStmt 29、Lower 24、LirExpect 22、CleanupPlanner 21、LowerEntry 15 | 236 | 874 |
@@ -399,9 +403,9 @@ O7.0 的出口（二值）：上表 9 项全部有结论；未裁定的项必须
 | O7.8 | semantics 其余与 program | BuildChecks 24、BuildApi 16、DiagApi 14、TraitSlot 8、CheckEntry 7、AbiPlan 6、TypeInitRewrite 6、TypeCheck 5、BuildCtx 1 | 87 | 190 |
 | O7.9 | pkg | PkgMeta 23、PkgStore 22、Pkg 17、PkgText 15、PkgLock 12、PkgGit 8、PkgIndex 6 | 103 | 87 |
 | O7.10 | build 其余、ast、cli、lex、main | LowerBoundary 15、ModuleBoundary 15、BuiltinLayer 12、SourceScan 12、CheckBoundary 8、CallTemps 7、StrPool 5、NodeRef 3、Driver 3、main 3、UnitGraph 2、CcCommand 1、Lexer 1 | 87 | 0 |
-| O7.11 | tagged-only 单元 `pure` 收口 | `build/AmalgamWriter.h.ct` 16、`build/Module.h.ct` 3、`emit/EmitWriters.h.ct` 4（三个单元均不在 1,425 baseline 内） | 0（另 23 条 `pure`） | 0 |
+| O7.11 | tagged-only 单元 `pure` 收口 | `build/AmalgamWriter.h.ct` 16、`build/Module.h.ct` 3、`emit/EmitWriters.h.ct` 7（三个单元均不在 1,425 baseline 内） | 0（另 26 条 `pure`） | 0 |
 
-> **账目口径**：O7.0 与 O7.11 都不移动 1,425 这个数。O7.11 只把 `pure` 从 23 降到 0（O7.5 已先把 `EntryWriter` 的 10 条 `pure` 收掉，33 → 23 → 0）；O7.11 三个单元的 54 条 tagged 里另有 13 `ffi`（全在 `AmalgamWriter`）、4 `entry`（3 在 `Module`、1 在 `EmitWriters`）、14 `callback`（全在 `EmitWriters`），这些按 §2.3 保留；第 5 条 `entry` 是 `Parser` 的 `ct_parse_io_call_line`，不在 O7.11 内。
+> **账目口径**：O7.0 与 O7.11 都不移动 1,425 这个数。`bed998899` 的 `pure` 是 **38**（不是计划基线的 33）：O7.3 收 `LowerExpr` 1、O7.5 收 `EntryWriter` 10 + `LirPrint` 1、O7.11 收 `AmalgamWriter` 16 + `Module` 3 + `EmitWriters` 7（26）；38 → 0。`EmitWriters` 现有 7 条 `pure`（THREAD-1 T3 增加 3 条），所以 O7.11 的计划数由 23 修到 26；详见 [O7.0 落地记录](ref3c-o70-landing.md) §3。
 
 ### 4.2 每批目标
 
@@ -425,6 +429,9 @@ O7.0 的出口（二值）：上表 9 项全部有结论；未裁定的项必须
 ```console
 python3 tools/gates/free_fn_check.py --root . --ratchet
 python3 tools/gates/type_level_check.py --root .
+python3 tools/type_cap_report.py --check
+python3 tools/gates/ref3c_report.py --check
+python3 tools/ref3c_shells.py --check
 python3 test/ref1/check_type_caps.py
 bash selfhost/gen-seed.sh            # 重钉 bootstrap/ct-ast + bootstrap/MANIFEST.sha256
 bash selfhost/check-seed.sh
@@ -491,12 +498,12 @@ python3 test/docs/check-docs.py
 | A6 | goldens | `bash selfhost/check-goldens-ast.sh <ct-ast>` | 退出 0；无缺失/多余/编译失败 |
 | A7 | 诊断逐字 | `ct check`/`ct build` 固定夹具 diff | 退出码、stdout、stderr 与基线逐字一致 |
 | A8 | 文档门禁 | `python3 test/docs/check-docs.py` | 退出 0，`check-docs: OK` |
-| A9 | 类型上限 | `python3 test/ref1/check_type_caps.py` | 按 O7.0 定稿的口径判分或仅记录（B1）；`Stmt 15>12` 与全树 `module_check --limits 12/12` 的 21 条既有违规必须在 O7.0 给出处理结论（见 §2.4） |
+| A9 | 类型上限 | `python3 test/ref1/check_type_caps.py` + `python3 tools/type_cap_report.py --check` | O7.0 已定稿：真实方法数 + only-down 基线；8 个 pin 与 31 个既有超限、35 个 `row` 带方法进基线；新增/增长 >12/12 或新 `row` 带方法即红。`module_check --limits` 的 22 条只作记录（见 §2.4、[落地记录](ref3c-o70-landing.md) §2） |
 | A10 | 无新增 `g_*`/环 | `tools/p85_inventory.py` + `tools/module_check.py` | 新增文件级 `g_*` 为 0；import 环为 0 |
 
-> A9 不是新门禁，是既有 `test/ref1/run.sh` 的检查；因为当前 HEAD 上它对 `Stmt` 已经红，REF-3c 不能把它当作“天然绿”的背景。
+> A9 不是新门禁，是既有 `test/ref1/run.sh` 的检查。O7.0 前它对 `Stmt 15>12` 红（旧口径）；O7.0 改成真实方法数 + only-down 基线后转绿，`Stmt` 由“既有红”变成基线行 `Stmt 4/34`。
 >
-> **计数口径（B1，2026-12-10 审计）**：`check_type_caps` 的方法计数比真实方法面低 7–42 倍（`ParseSupport` 读 2/真 84、`Expr` 读 11/真 71、`Stmt` 读 15/真 34、`Emitter` 读 11/真 44、`Memory` 读 12/真 43）。A2/A9 的数字不能当作方法面；每批的“是否超 12”以 `p85_inventory` 复核。A9 的判分/记录口径在 O7.0 定稿。
+> **计数口径（B1，2026-12-10 审计）**：旧的 `check_type_caps` 方法计数比真实方法面低 7–42 倍（`ParseSupport` 读 2/真 84、`Expr` 读 11/真 71、`Stmt` 读 15/真 34、`Emitter` 读 11/真 44、`Memory` 读 12/真 43）。O7.0 已把 A9 切到 `tools/type_cap_report.py`（p85 真实数 + only-down 基线）；每批的“是否超 12”以该报告复核，`module_check --limits` 只作记录。
 
 ## 7. 风险
 
@@ -607,7 +614,7 @@ PY
 | B3 | O7.4 | `LModule` 49 字段不可能做 `session`（`types.tsv:7`：session ≤10 字段 ≤12 方法）；`TModule` 42 条实例方法也超 12；`types.tsv:198/237` 现为 `row` | ARCH（D-050） | 二选一：先拆字段/方法再改 kind；或本轮不改 kind，只做 `T.new`/`T.get` 静态入口 + namespace，并删除 §3.1/§4.2 的 `row→session` 措辞 |
 | B4 | O7.5 | `Emitter` 已 12 字段（零余量）/44 方法；`EntryWriter` 14 字段/69 方法；`check_emit_entry.py:82-112` 钉住 27 个 `emit_boundary_*` 自由名 | ARCH + EDITOR | bind/config 落 `ct_EmitBind`；10 条 `pure` 先定归属类型；`EmitBoundary` 方法化与 fixture 更新同 commit |
 | B5 | O7.6 | D-045 十槽 facade：9 条 `sym_*` 的方法化会把 1,058 处链式调用变成“对临时值调用”；14 条表行 helper 首参是 `row` 表指针，按 REF-3b §6 不能对象化 | 所有者（D-045） | **已裁（2026-12-10）**：方法化 + AST receiver 规则扩展；14 条内联、6 条私有 `ct_SymRows`、删 10 条 facade 例外、`Symbols` 10 个公开方法；剩余前置是 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) 落地 |
-| B6 | 出口 | 33 条 `pure` 有 23 条在 `build/AmalgamWriter.h.ct`(16)、`build/Module.h.ct`(3)、`emit/EmitWriters.h.ct`(4)，三单元不在任何批次 | REQ | 补批次覆盖，或把 §2.2 的 `pure=0` 改为“逐条理由的窄例外”；否则出口按现编排不可达 |
+| B6 | 出口 | `bed998899` 实测 38 条 `pure`；其中 `build/AmalgamWriter.h.ct`(16)、`build/Module.h.ct`(3)、`emit/EmitWriters.h.ct`(**7**) 共 26 条在三单元，`EntryWriter`(10)+`LirPrint`(1) 在 O7.5，`LowerExpr`(1) 在 O7.3 | REQ | O7.11 计划数由 23 修到 26；出口 `pure=0` 不变，1,425 不动（[O7.0 落地记录](ref3c-o70-landing.md) §3） |
 | B7 | O7.1/O7.5/O7.8/O7.10 | ref1 结构 fixture 钉住这四批的单元形状（`check_parse_entry` / `check_emit_entry` / `check_check_entry` / `check_symbols_methods`），与 §2.1“`test/**` 不在范围”冲突 | EDITOR + ARCH | §2.1 改为“不改测试的**语义期望**；结构 fixture 允许随单元形状在同一 commit 更新并说明”；**口径已在本轮写入 §2.1**，按批执行 |
 | B9 | 全部 | `selfhost-writer-queue.md` 2026-12-10 标“已关闭”，仍排 REF-3 O2–O6（与 §1.2“O6 已交付”矛盾），且无 REF-3c 行 | REQ/ARCH | 重开队列，登记 O7.0–O7.11 冻结窗口，清理陈旧行；**已在本轮修订完成**（队列重开 + O7.0–O7.11 登记 + O2–O6 标已交付） |
 
@@ -625,7 +632,7 @@ PY
 
 | 批次 | 判定 | 与 §2.0 对齐 |
 | --- | --- | --- |
-| O7.0 | 裁定已签（D-067），工具/壳待落地 | 前置 9 项裁定已签（B5 已由所有者 2026-12-10 改判方法化）；剩余为工具/companion 壳 |
+| O7.0 | 工具/口径/壳登记已落地；源码壳本批不做 | 9 项结论见 [O7.0 落地记录](ref3c-o70-landing.md)；companion 源码壳被 `module_check --types` 空壳判据挡住，归 O7.1/O7.5 unit commit |
 | O7.1 | 待 O7.0 落地（B2/B7 已签） | 同 §2.0 |
 | O7.2 | 可开工（补 B8 递归清单） | 同 §2.0 |
 | O7.3 | 带条件（先定统一递归规则；B8） | 同 §2.0 |
