@@ -10,6 +10,7 @@
 | 特性对照 | [特性审计覆盖矩阵](../reviews/2026-12-10-source-audit-feature-coverage.md)：多数 Ct 特性尚无审计项 |
 | 自动化 | [源码审计自动化](source-audit-automation.md)：AST 规则 + 置信度 + 豁免，人工只审告警 |
 | 事实源 | [D-060](../decisions/D-060.md)：`ct audit --json`；规则在外部分析器 |
+| JSON 粒度 | [D-061](../decisions/D-061.md)：schema v1，选中节点 |
 | 当前基线 | 79 行为类型 / 0 type-level 债；1425 legacy 自由函数；147 `g_*`；793 malloc/free；309 goto；105 switch |
 
 ## 1 为什么现有门禁不够
