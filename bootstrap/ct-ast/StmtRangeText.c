@@ -304,6 +304,7 @@ struct grammar_Mem2Writes;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
 struct grammar_StmtRangeText;
+struct grammar_ct_StmtRangeTextNs;
 struct grammar_StmtRangeScan;
 struct grammar_ct_StmtRangeScanNs;
 struct grammar_StmtScope;
@@ -507,20 +508,19 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-int ct_grammar_loop_count_class(const char *);
-int ct_grammar_map_brace_target(struct symbols_Symbols *, const char *, char *, int, char *, int, char *, int, char *, int);
-int ct_grammar_map_brace_target_text(struct symbols_Symbols *, const char *, const char * *, const char * *, const char * *, const char * *);
-int ct_grammar_range_digit(int, int);
-int ct_grammar_range_dim_value(const char *, long *);
-void ct_grammar_range_element_spelling(const char *, char *, int);
-const char * ct_grammar_range_element_spelling_text(const char *);
-int ct_grammar_range_vec_target(struct symbols_Symbols *, const char *, char *, int, char *, int);
-int ct_grammar_range_vec_target_text(struct symbols_Symbols *, const char *, const char * *, const char * *);
-int ct_grammar_vbrace_type_same(const char *, const char *);
-static __attribute__((unused)) int ct_range_word_is(const char *, int, const char *);
-
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:54 */
-static __attribute__((unused)) int ct_range_word_is(const char * w, int n, const char * kw) {
+int ct_grammar_ct_StmtRangeTextNs_range_word_is(const char * w, int n, const char * kw);
+int ct_grammar_ct_StmtRangeTextNs_loop_count_class(const char * t);
+int ct_grammar_ct_StmtRangeTextNs_map_brace_target_text(struct symbols_Symbols * sym, const char * type, const char * * entry, const char * * iname, const char * * ktype, const char * * vtype);
+int ct_grammar_ct_StmtRangeTextNs_map_brace_target(struct symbols_Symbols * sym, const char * type, char * entry, int ecap, char * iname, int icap, char * ktype, int kcap, char * vtype, int vcap);
+int ct_grammar_ct_StmtRangeTextNs_range_digit(int c, int base);
+int ct_grammar_ct_StmtRangeTextNs_range_dim_value(const char * dims, long * out);
+const char * ct_grammar_ct_StmtRangeTextNs_range_element_spelling_text(const char * type);
+void ct_grammar_ct_StmtRangeTextNs_range_element_spelling(const char * type, char * out, int cap);
+int ct_grammar_ct_StmtRangeTextNs_range_vec_target_text(struct symbols_Symbols * sym, const char * type, const char * * elem, const char * * iname);
+int ct_grammar_ct_StmtRangeTextNs_range_vec_target(struct symbols_Symbols * sym, const char * type, char * elem, int ecap, char * iname, int icap);
+int ct_grammar_ct_StmtRangeTextNs_vbrace_type_same(const char * a, const char * b);
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:50 */
+int ct_grammar_ct_StmtRangeTextNs_range_word_is(const char * w, int n, const char * kw) {
     int i;
     for (i = 0; i < n; i++)     {
         if (((!kw[i]) || (w[i] != kw[i])))         {
@@ -529,8 +529,9 @@ static __attribute__((unused)) int ct_range_word_is(const char * w, int n, const
     }
     return (kw[n] == 0);
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:63 */
-int ct_grammar_loop_count_class(const char * t) {
+
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:59 */
+int ct_grammar_ct_StmtRangeTextNs_loop_count_class(const char * t) {
     int n;
     int words;
     if (((strchr(t, '*') || strchr(t, '[')) || strchr(t, '(')))     {
@@ -557,22 +558,23 @@ int ct_grammar_loop_count_class(const char * t) {
             t++;
             n++;
         }
-        if ((ct_range_word_is(w, n, "const") || ct_range_word_is(w, n, "volatile")))         {
+        if ((ct_grammar_ct_StmtRangeTextNs_range_word_is(w, n, "const") || ct_grammar_ct_StmtRangeTextNs_range_word_is(w, n, "volatile")))         {
             continue;
         }
         words = 1;
-        if (((((((ct_range_word_is(w, n, "char") || ct_range_word_is(w, n, "short")) || ct_range_word_is(w, n, "int")) || ct_range_word_is(w, n, "long")) || ct_range_word_is(w, n, "signed")) || ct_range_word_is(w, n, "unsigned")) || ct_range_word_is(w, n, "_Bool")))         {
+        if (((((((ct_grammar_ct_StmtRangeTextNs_range_word_is(w, n, "char") || ct_grammar_ct_StmtRangeTextNs_range_word_is(w, n, "short")) || ct_grammar_ct_StmtRangeTextNs_range_word_is(w, n, "int")) || ct_grammar_ct_StmtRangeTextNs_range_word_is(w, n, "long")) || ct_grammar_ct_StmtRangeTextNs_range_word_is(w, n, "signed")) || ct_grammar_ct_StmtRangeTextNs_range_word_is(w, n, "unsigned")) || ct_grammar_ct_StmtRangeTextNs_range_word_is(w, n, "_Bool")))         {
             continue;
         }
-        if (((ct_range_word_is(w, n, "float") || ct_range_word_is(w, n, "double")) || ct_range_word_is(w, n, "void")))         {
+        if (((ct_grammar_ct_StmtRangeTextNs_range_word_is(w, n, "float") || ct_grammar_ct_StmtRangeTextNs_range_word_is(w, n, "double")) || ct_grammar_ct_StmtRangeTextNs_range_word_is(w, n, "void")))         {
             return 0;
         }
         return (-1);
     }
     return (words ? 1 : (-1));
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:96 */
-int ct_grammar_map_brace_target_text(struct symbols_Symbols * sym, const char * type, const char * * entry, const char * * iname, const char * * ktype, const char * * vtype) {
+
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:90 */
+int ct_grammar_ct_StmtRangeTextNs_map_brace_target_text(struct symbols_Symbols * sym, const char * type, const char * * entry, const char * * iname, const char * * ktype, const char * * vtype) {
     const char * base;
     int ii;
     struct symbols_StructInst * ins;
@@ -622,8 +624,9 @@ int ct_grammar_map_brace_target_text(struct symbols_Symbols * sym, const char * 
     }
     return 1;
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:123 */
-int ct_grammar_map_brace_target(struct symbols_Symbols * sym, const char * type, char * entry, int ecap, char * iname, int icap, char * ktype, int kcap, char * vtype, int vcap) {
+
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:117 */
+int ct_grammar_ct_StmtRangeTextNs_map_brace_target(struct symbols_Symbols * sym, const char * type, char * entry, int ecap, char * iname, int icap, char * ktype, int kcap, char * vtype, int vcap) {
     const char * base;
     int ii;
     struct symbols_StructInst * ins;
@@ -653,8 +656,9 @@ int ct_grammar_map_brace_target(struct symbols_Symbols * sym, const char * type,
     snprintf(vtype, (size_t)(vcap), "%s", ins[ii].ctype[1]);
     return 1;
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:144 */
-int ct_grammar_range_digit(int c, int base) {
+
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:138 */
+int ct_grammar_ct_StmtRangeTextNs_range_digit(int c, int base) {
     if (((c >= '0') && (c <= '9')))     {
         return (((c - '0') < base) ? (c - '0') : (-1));
     }
@@ -668,8 +672,9 @@ int ct_grammar_range_digit(int c, int base) {
     }
     return (-1);
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:156 */
-int ct_grammar_range_dim_value(const char * dims, long * out) {
+
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:148 */
+int ct_grammar_ct_StmtRangeTextNs_range_dim_value(const char * dims, long * out) {
     long v = 0;
     int i = 1;
     int nd = 0;
@@ -690,12 +695,9 @@ int ct_grammar_range_dim_value(const char * dims, long * out) {
     (*out) = v;
     return 1;
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:174 */
-void ct_grammar_range_element_spelling(const char * type, char * out, int cap) {
-    snprintf(out, (size_t)(cap), "%s", ct_grammar_range_element_spelling_text(type));
-}
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:181 */
-const char * ct_grammar_range_element_spelling_text(const char * type) {
+
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:165 */
+const char * ct_grammar_ct_StmtRangeTextNs_range_element_spelling_text(const char * type) {
     const char * p = type;
     for (; ; )     {
         if (strncmp(p, "static ", 7) == 0)         {
@@ -727,8 +729,14 @@ const char * ct_grammar_range_element_spelling_text(const char * type) {
     }
     return ct_source_ct_InternNs_intern(p);
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:201 */
-int ct_grammar_range_vec_target_text(struct symbols_Symbols * sym, const char * type, const char * * elem, const char * * iname) {
+
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:179 */
+void ct_grammar_ct_StmtRangeTextNs_range_element_spelling(const char * type, char * out, int cap) {
+    snprintf(out, (size_t)(cap), "%s", ct_grammar_ct_StmtRangeTextNs_range_element_spelling_text(type));
+}
+
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:184 */
+int ct_grammar_ct_StmtRangeTextNs_range_vec_target_text(struct symbols_Symbols * sym, const char * type, const char * * elem, const char * * iname) {
     const char * base;
     int ii;
     struct symbols_StructInst * ins;
@@ -763,11 +771,12 @@ int ct_grammar_range_vec_target_text(struct symbols_Symbols * sym, const char * 
     }
     return 1;
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:221 */
-int ct_grammar_range_vec_target(struct symbols_Symbols * sym, const char * type, char * elem, int ecap, char * iname, int icap) {
+
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:204 */
+int ct_grammar_ct_StmtRangeTextNs_range_vec_target(struct symbols_Symbols * sym, const char * type, char * elem, int ecap, char * iname, int icap) {
     const char * e;
     const char * n;
-    if ((!ct_grammar_range_vec_target_text(sym, type, (&e), (&n))))     {
+    if ((!ct_grammar_ct_StmtRangeTextNs_range_vec_target_text(sym, type, (&e), (&n))))     {
         return 0;
     }
     if (snprintf(elem, (size_t)(ecap), "%s", e) >= ecap)     {
@@ -778,8 +787,9 @@ int ct_grammar_range_vec_target(struct symbols_Symbols * sym, const char * type,
     }
     return 1;
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:235 */
-int ct_grammar_vbrace_type_same(const char * a, const char * b) {
+
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:214 */
+int ct_grammar_ct_StmtRangeTextNs_vbrace_type_same(const char * a, const char * b) {
     for (; ; )     {
         while ((((*a) == ' ') || ((*a) == '\t')))         {
             a++;
@@ -797,3 +807,4 @@ int ct_grammar_vbrace_type_same(const char * a, const char * b) {
         b++;
     }
 }
+

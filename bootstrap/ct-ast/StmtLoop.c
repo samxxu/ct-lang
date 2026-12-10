@@ -383,6 +383,7 @@ struct grammar_Mem2Writes;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
 struct grammar_StmtRangeText;
+struct grammar_ct_StmtRangeTextNs;
 struct grammar_StmtRangeScan;
 struct grammar_ct_StmtRangeScanNs;
 struct grammar_StmtScope;
@@ -711,7 +712,7 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_loop(void *self) {
         if (((((strchr(t, '*') || strchr(t, '[')) || strchr(t, '(')) || (strncmp(t, "struct ", 7) == 0)) || (strncmp(t, "union ", 6) == 0)))         {
             return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, col), ct_source_ct_scratch_fmt("a loop bound must be an integer (got '%s')", t), ct_grammar_ct_PsUtilNs_path());
         }
-        cls = ct_grammar_loop_count_class(t);
+        cls = ct_grammar_ct_StmtRangeTextNs_loop_count_class(t);
         if (cls == 0)         {
             if (ct_diag_ct_DiagBanner_type_warn(ct_source_ct_PosNs_new(line, col), "loop", ct_source_ct_scratch_fmt("count must be an integer (got '%s'); the value is converted to int", t), ct_grammar_ct_PsUtilNs_path()) != 0)             {
                 return (-1);
@@ -1070,7 +1071,7 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_range_init(void *self, 
     col = ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1);
     is_vec = 0;
     if ((!(*ct_ast_Arena_node(_self->e->wire.arena, n)).text3[0]))     {
-        is_vec = ct_grammar_range_vec_target_text(_self->e->wire.sym, type, (&elemtype), (&iname));
+        is_vec = ct_grammar_ct_StmtRangeTextNs_range_vec_target_text(_self->e->wire.sym, type, (&elemtype), (&iname));
         if ((!is_vec))         {
             return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, col), "a range initializer declares an array", ct_grammar_ct_PsUtilNs_path());
         }
@@ -1092,7 +1093,7 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_range_init(void *self, 
     if (cnt > 1024)     {
         return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, col), "too many range elements (limit 1024)", ct_grammar_ct_PsUtilNs_path());
     }
-    if ((((!is_vec) && ct_grammar_range_dim_value((*ct_ast_Arena_node(_self->e->wire.arena, n)).text3, (&dim))) && (dim != (long)(cnt))))     {
+    if ((((!is_vec) && ct_grammar_ct_StmtRangeTextNs_range_dim_value((*ct_ast_Arena_node(_self->e->wire.arena, n)).text3, (&dim))) && (dim != (long)(cnt))))     {
         return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, col), ct_source_ct_scratch_fmt("the array size '%ld' does not match the range (%ld elements)", dim, (long)(cnt)), ct_grammar_ct_PsUtilNs_path());
     }
     if (ct_grammar_Stmt_range_element_bad_text(_self->e, (is_vec ? elemtype : type), (is_vec ? "" : (*ct_ast_Arena_node(_self->e->wire.arena, n)).text3), (&why)))     {
@@ -1230,13 +1231,13 @@ int ct_grammar_Stmt_range_element_bad_text(struct grammar_Stmt *self, const char
     first = strchr(dims, '[');
     if ((first && strchr((first + 1), '[')))     {
         if (why)         {
-            (*why) = ct_source_ct_scratch_fmt("%s%s", ct_grammar_range_element_spelling_text(type), (first + 1));
+            (*why) = ct_source_ct_scratch_fmt("%s%s", ct_grammar_ct_StmtRangeTextNs_range_element_spelling_text(type), (first + 1));
         }
         return 1;
     }
     if ((ct_grammar_ParseSupport_ps_iface_ref_type_text(_self->wire.sup, type, (&tr), (&ip)) && (!ip)))     {
         if (why)         {
-            (*why) = ct_grammar_range_element_spelling_text(type);
+            (*why) = ct_grammar_ct_StmtRangeTextNs_range_element_spelling_text(type);
         }
         return 1;
     }
@@ -1249,7 +1250,7 @@ int ct_grammar_Stmt_range_element_bad_text(struct grammar_Stmt *self, const char
     }
     if ((strstr(type, "struct ") || strstr(type, "union ")))     {
         if (why)         {
-            (*why) = ct_grammar_range_element_spelling_text(type);
+            (*why) = ct_grammar_ct_StmtRangeTextNs_range_element_spelling_text(type);
         }
         return 1;
     }

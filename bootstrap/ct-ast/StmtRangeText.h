@@ -309,6 +309,7 @@ struct grammar_Mem2Writes;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
 struct grammar_StmtRangeText;
+struct grammar_ct_StmtRangeTextNs;
 struct grammar_StmtRangeScan;
 struct grammar_ct_StmtRangeScanNs;
 struct grammar_StmtScope;
@@ -514,15 +515,18 @@ struct cli_Driver;
 struct grammar_StmtRangeText {
     int unused;
 };
-int ct_grammar_loop_count_class(const char *);
-int ct_grammar_map_brace_target(struct symbols_Symbols *, const char *, char *, int, char *, int, char *, int, char *, int);
-int ct_grammar_map_brace_target_text(struct symbols_Symbols *, const char *, const char * *, const char * *, const char * *, const char * *);
-int ct_grammar_range_digit(int, int);
-int ct_grammar_range_dim_value(const char *, long *);
-void ct_grammar_range_element_spelling(const char *, char *, int);
-const char * ct_grammar_range_element_spelling_text(const char *);
-int ct_grammar_range_vec_target(struct symbols_Symbols *, const char *, char *, int, char *, int);
-int ct_grammar_range_vec_target_text(struct symbols_Symbols *, const char *, const char * *, const char * *);
-int ct_grammar_vbrace_type_same(const char *, const char *);
+struct grammar_ct_StmtRangeTextNs {
+};
+int ct_grammar_ct_StmtRangeTextNs_range_word_is(const char * w, int n, const char * kw);
+int ct_grammar_ct_StmtRangeTextNs_loop_count_class(const char * t);
+int ct_grammar_ct_StmtRangeTextNs_map_brace_target_text(struct symbols_Symbols * sym, const char * type, const char * * entry, const char * * iname, const char * * ktype, const char * * vtype);
+int ct_grammar_ct_StmtRangeTextNs_map_brace_target(struct symbols_Symbols * sym, const char * type, char * entry, int ecap, char * iname, int icap, char * ktype, int kcap, char * vtype, int vcap);
+int ct_grammar_ct_StmtRangeTextNs_range_digit(int c, int base);
+int ct_grammar_ct_StmtRangeTextNs_range_dim_value(const char * dims, long * out);
+const char * ct_grammar_ct_StmtRangeTextNs_range_element_spelling_text(const char * type);
+void ct_grammar_ct_StmtRangeTextNs_range_element_spelling(const char * type, char * out, int cap);
+int ct_grammar_ct_StmtRangeTextNs_range_vec_target_text(struct symbols_Symbols * sym, const char * type, const char * * elem, const char * * iname);
+int ct_grammar_ct_StmtRangeTextNs_range_vec_target(struct symbols_Symbols * sym, const char * type, char * elem, int ecap, char * iname, int icap);
+int ct_grammar_ct_StmtRangeTextNs_vbrace_type_same(const char * a, const char * b);
 
 #endif

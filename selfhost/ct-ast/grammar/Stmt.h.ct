@@ -1231,7 +1231,7 @@ impl StmtBraceOps for ct_StmtBrace {
                          "cannot determine the type of initializer element %d", count + 1);
                 return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(eline, ecol), msg, ct_PsUtilNs::path());
             }
-            if (!vbrace_type_same(ety, elem)) {
+            if (!ct_StmtRangeTextNs::vbrace_type_same(ety, elem)) {
                 char msg[512];
                 snprintf(msg, sizeof msg,
                          "initializer element %d has type '%s', expected '%s'",
@@ -1628,7 +1628,7 @@ impl StmtAssignOps for ct_StmtAssign {
                         char *raw;
                         char *fixed;
                         int off, k, fixedcap;
-                        if (range_vec_target_text(h_e->wire.sym, typebuf, &elemtype, &iname)) {
+                        if (ct_StmtRangeTextNs::range_vec_target_text(h_e->wire.sym, typebuf, &elemtype, &iname)) {
                             /* Phase 31 S11a: `Vec<T> v = {…}` lowers to `from(…, n)`.
                                Handled before the raw capture so the element list
                                stays a structured expression chain. A `static`
@@ -1641,7 +1641,7 @@ impl StmtAssignOps for ct_StmtAssign {
                                     ct_PsUtilNs::path());
                             e = self->brace->parse_vec_brace_init(elemtype, iname);
                             if (e < 0) return -1;
-                        } else if (map_brace_target_text(h_e->wire.sym, typebuf, &entrytype, &mapname,
+                        } else if (ct_StmtRangeTextNs::map_brace_target_text(h_e->wire.sym, typebuf, &entrytype, &mapname,
                                                          &ktype, &vtype)) {
                             /* Phase 31 S14a: `Map<K, V> m = {k: v, …}` lowers to
                                `Map_<enc>_from((MapEntry_<enc>[]){ … }, n)`. A

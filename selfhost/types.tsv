@@ -86,6 +86,7 @@ grammar	Stmt	host
 grammar	StmtRangeScan	row
 grammar	ct_StmtRangeScanNs	host
 grammar	StmtRangeText	row
+grammar	ct_StmtRangeTextNs	host
 grammar	StmtScope	row
 grammar	ct_StmtScopeNs	host
 grammar	ct_StmtAgg	host

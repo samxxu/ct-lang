@@ -174,18 +174,18 @@ impl Stmt {
     first = strchr(dims, '[');
     if (first && strchr(first + 1, '[')) {
         if (why) *why = source::ct_scratch_fmt("%s%s",
-                           range_element_spelling_text(type), first + 1);
+                           ct_StmtRangeTextNs::range_element_spelling_text(type), first + 1);
         return 1;
     }
     if (self->wire.sup->ps_iface_ref_type_text( type, &tr, &ip) && !ip) {
-        if (why) *why = range_element_spelling_text(type);
+        if (why) *why = ct_StmtRangeTextNs::range_element_spelling_text(type);
         return 1;
     }
     n = strlen(type);
     while (n > 0 && (type[n - 1] == ' ' || type[n - 1] == '\t')) n--;
     if (n > 0 && type[n - 1] == '*') return 0;
     if (strstr(type, "struct ") || strstr(type, "union ")) {
-        if (why) *why = range_element_spelling_text(type);
+        if (why) *why = ct_StmtRangeTextNs::range_element_spelling_text(type);
         return 1;
     }
     return 0;
@@ -435,7 +435,7 @@ impl StmtLoop for ct_StmtLoop {
                          "a loop bound must be an integer (got '%s')", t),
                     ct_PsUtilNs::path());
             }
-            cls = loop_count_class(t);
+            cls = ct_StmtRangeTextNs::loop_count_class(t);
             if (cls == 0) {
                 if (diag::ct_DiagBanner::type_warn(source::ct_PosNs::new(line, col), "loop",
                         source::ct_scratch_fmt(
@@ -795,7 +795,7 @@ impl StmtLoop for ct_StmtLoop {
         is_vec = 0;
         /* L24-5: an array declarator, or (P29-1) a by-value `Vec<T>` */
         if (!(*self->e->wire.arena->node(n)).text3[0]) {
-            is_vec = range_vec_target_text(self->e->wire.sym, type, &elemtype, &iname);
+            is_vec = ct_StmtRangeTextNs::range_vec_target_text(self->e->wire.sym, type, &elemtype, &iname);
             if (!is_vec)
                 return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                                                 "a range initializer declares an array", ct_PsUtilNs::path());
@@ -817,7 +817,7 @@ impl StmtLoop for ct_StmtLoop {
            spelling this layer cannot evaluate are left to C. A `Vec` declares
            no dimension, so the count is the only size. */
         if (!is_vec
-            && range_dim_value((*self->e->wire.arena->node(n)).text3, &dim) && dim != (long)cnt) {
+            && ct_StmtRangeTextNs::range_dim_value((*self->e->wire.arena->node(n)).text3, &dim) && dim != (long)cnt) {
             return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(line, col),
                 source::ct_scratch_fmt(
                      "the array size '%ld' does not match the range (%ld elements)",

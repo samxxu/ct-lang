@@ -302,6 +302,7 @@ struct grammar_Mem2Writes;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
 struct grammar_StmtRangeText;
+struct grammar_ct_StmtRangeTextNs;
 struct grammar_StmtRangeScan;
 struct grammar_ct_StmtRangeScanNs;
 struct grammar_StmtScope;
@@ -584,7 +585,7 @@ int ct_grammar_ct_StmtRangeScanNs_range_bound_value_text(struct lex_TokenStream 
             p += 1;
         }
     }
-    while ((d = ct_grammar_range_digit((*p), base)) >= 0)     {
+    while ((d = ct_grammar_ct_StmtRangeTextNs_range_digit((*p), base)) >= 0)     {
         if (v > ((LONG_MAX - d) / base))         {
             return 2;
         }

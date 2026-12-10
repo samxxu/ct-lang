@@ -390,6 +390,7 @@ struct grammar_Mem2Writes;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
 struct grammar_StmtRangeText;
+struct grammar_ct_StmtRangeTextNs;
 struct grammar_StmtRangeScan;
 struct grammar_ct_StmtRangeScanNs;
 struct grammar_StmtScope;

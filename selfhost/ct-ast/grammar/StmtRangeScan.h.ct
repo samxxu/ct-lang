@@ -93,7 +93,7 @@ impl ct_StmtRangeScanNs {
             base = 8;
             p += 1;
         }
-        while ((d = range_digit(*p, base)) >= 0) {
+        while ((d = ct_StmtRangeTextNs::range_digit(*p, base)) >= 0) {
             if (v > (LONG_MAX - d) / base) return 2;
             v = v * base + d;
             p++;

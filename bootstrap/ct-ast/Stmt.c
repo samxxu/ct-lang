@@ -395,6 +395,7 @@ struct grammar_Mem2Writes;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
 struct grammar_StmtRangeText;
+struct grammar_ct_StmtRangeTextNs;
 struct grammar_StmtRangeScan;
 struct grammar_ct_StmtRangeScanNs;
 struct grammar_StmtScope;
@@ -1471,7 +1472,7 @@ static int ct_grammar_ct_StmtBrace_grammar_StmtBraceOps_parse_vec_brace_init(voi
             snprintf(msg, sizeof(msg), "cannot determine the type of initializer element %d", (count + 1));
             return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(eline, ecol), msg, ct_grammar_ct_PsUtilNs_path());
         }
-        if ((!ct_grammar_vbrace_type_same(ety, elem)))         {
+        if ((!ct_grammar_ct_StmtRangeTextNs_vbrace_type_same(ety, elem)))         {
             char msg[512];
             snprintf(msg, sizeof(msg), "initializer element %d has type '%s', expected '%s'", (count + 1), ety, elem);
             return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(eline, ecol), msg, ct_grammar_ct_PsUtilNs_path());
@@ -1941,7 +1942,7 @@ static int ct_grammar_ct_StmtAssign_grammar_StmtAssignOps_pdn_brace_init(void *s
     int off;
     int k;
     int fixedcap;
-    if (ct_grammar_range_vec_target_text(h_e->wire.sym, typebuf, (&elemtype), (&iname)))     {
+    if (ct_grammar_ct_StmtRangeTextNs_range_vec_target_text(h_e->wire.sym, typebuf, (&elemtype), (&iname)))     {
         if (h_e->decl.static_decl)         {
             return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&h_e->wire.stream), ((ct_lex_TokenStream_tokstart(&h_e->wire.stream) - ct_lex_TokenStream_lstart(&h_e->wire.stream)) + 1)), "a Vec brace initializer is only supported in a local declaration", ct_grammar_ct_PsUtilNs_path());
         }
@@ -1951,7 +1952,7 @@ static int ct_grammar_ct_StmtAssign_grammar_StmtAssignOps_pdn_brace_init(void *s
         }
     }
     else     {
-        if (ct_grammar_map_brace_target_text(h_e->wire.sym, typebuf, (&entrytype), (&mapname), (&ktype), (&vtype)))         {
+        if (ct_grammar_ct_StmtRangeTextNs_map_brace_target_text(h_e->wire.sym, typebuf, (&entrytype), (&mapname), (&ktype), (&vtype)))         {
             if (h_e->decl.static_decl)             {
                 return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&h_e->wire.stream), ((ct_lex_TokenStream_tokstart(&h_e->wire.stream) - ct_lex_TokenStream_lstart(&h_e->wire.stream)) + 1)), "a Map brace initializer is only supported in a local declaration", ct_grammar_ct_PsUtilNs_path());
             }
