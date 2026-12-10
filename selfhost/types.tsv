@@ -141,6 +141,7 @@ grammar	ct_StmtLoopNs	host
 grammar	ct_StmtMatch	row
 grammar	ct_StmtSlices	row
 grammar	ct_StmtSwitch	row
+grammar	ct_StmtSwitchNs	host
 grammar	ct_StmtUninit	row
 grammar	ct_StmtWire	row
 symbols	Adt	row

@@ -4366,7 +4366,7 @@ void ct_stmt_bind(void *arena, void *lex, void *sym, void *sup, void *ex)
     g_stmt.slices.uninit->e = &g_stmt;
     g_stmt.slices.control = ct_StmtControlNs::host();
     g_stmt.slices.control->e = &g_stmt;
-    g_stmt.slices.switch_ = stmt_switch_host();
+    g_stmt.slices.switch_ = ct_StmtSwitchNs::host();
     g_stmt.slices.switch_->e = &g_stmt;
     g_stmt.slices.loop = ct_StmtLoopNs::host();
     g_stmt.slices.loop->e = &g_stmt;

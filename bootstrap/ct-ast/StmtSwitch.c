@@ -401,6 +401,7 @@ struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
 struct grammar_ct_StmtLoopNs;
+struct grammar_ct_StmtSwitchNs;
 struct grammar_ct_StmtControlNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
@@ -577,11 +578,11 @@ struct cli_Command;
 struct cli_Driver;
 const struct grammar_StmtSwitch_vtbl ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_vtable;
 
-struct grammar_ct_StmtSwitch * ct_grammar_stmt_switch_host(void);
 int ct_grammar_Stmt_ensure_label_capacity(struct grammar_Stmt *, int need);
 int ct_grammar_Stmt_ensure_goto_capacity(struct grammar_Stmt *, int need);
+struct grammar_ct_StmtSwitch * ct_grammar_ct_StmtSwitchNs_host();
 static struct grammar_ct_StmtSwitch grammar_g_stmt_switch = { .__grammar_stmtswitch_vptr = &ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_vtable };
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:174 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:181 */
 static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_map_fold_num(void *self, int n, long * out) {
     struct grammar_ct_StmtSwitch *_self = self;
     struct ast_Node * nd;
@@ -694,7 +695,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_map_fold_num(void *self, 
     return 1;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:223 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:230 */
 static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body(void *self) {
     struct grammar_ct_StmtSwitch *_self = self;
     int blk;
@@ -799,7 +800,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body(void *s
     return blk;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:327 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:334 */
 static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_label(void *self) {
     struct grammar_ct_StmtSwitch *_self = self;
     int s;
@@ -855,7 +856,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_label(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:370 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:377 */
 static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_case_value(void *self) {
     struct grammar_ct_StmtSwitch *_self = self;
     int e;
@@ -884,7 +885,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_case_value(void *se
     return e;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:394 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:401 */
 static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_label_ahead(void *self) {
     struct grammar_ct_StmtSwitch *_self = self;
     int sp;
@@ -930,7 +931,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_label_ahead(void *self) {
     return r;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:426 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:433 */
 static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_label_find(void *self, const char * name) {
     struct grammar_ct_StmtSwitch *_self = self;
     int i;
@@ -943,7 +944,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_label_find(void *self, co
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:436 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:443 */
 static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_named_label(void *self) {
     struct grammar_ct_StmtSwitch *_self = self;
     int s;
@@ -1013,7 +1014,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_named_label(void *s
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:491 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:498 */
 static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_goto(void *self) {
     struct grammar_ct_StmtSwitch *_self = self;
     int s;
@@ -1130,7 +1131,8 @@ int ct_grammar_Stmt_ensure_goto_capacity(struct grammar_Stmt *self, int need) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:168 */
-struct grammar_ct_StmtSwitch * ct_grammar_stmt_switch_host(void) {
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:174 */
+struct grammar_ct_StmtSwitch * ct_grammar_ct_StmtSwitchNs_host() {
     return (&grammar_g_stmt_switch);
 }
+

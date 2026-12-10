@@ -34,7 +34,6 @@ selfhost/ct-ast/grammar/StmtMatch.h.ct	23
 selfhost/ct-ast/grammar/StmtRangeScan.h.ct	4
 selfhost/ct-ast/grammar/StmtRangeText.h.ct	11
 selfhost/ct-ast/grammar/StmtScope.h.ct	2
-selfhost/ct-ast/grammar/StmtSwitch.h.ct	1
 selfhost/ct-ast/grammar/StmtUninit.h.ct	1
 selfhost/ct-ast/grammar/TypeChk.h.ct	12
 selfhost/ct-ast/lex/Lexer.h.ct	1

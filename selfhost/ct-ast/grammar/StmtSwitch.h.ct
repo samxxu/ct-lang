@@ -164,10 +164,17 @@ impl Stmt {
    methods move onto this record. */
 static struct ct_StmtSwitch g_stmt_switch;
 
-pub struct ct_StmtSwitch *stmt_switch_host(void);
-struct ct_StmtSwitch *stmt_switch_host(void)
-{
-    return &g_stmt_switch;
+/* REF-3c O7.7: the one host instance is reached through an explicit
+   static-only namespace. no-state: the namespace carries no state of its
+   own; the instance and the role's state stay on `ct_StmtSwitch`. */
+pub struct ct_StmtSwitchNs {
+}
+
+impl ct_StmtSwitchNs {
+    pub static struct ct_StmtSwitch *host()
+    {
+        return &g_stmt_switch;
+    }
 }
 
 impl StmtSwitch for ct_StmtSwitch {

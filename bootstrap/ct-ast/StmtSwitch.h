@@ -335,6 +335,7 @@ struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
 struct grammar_ct_StmtLoopNs;
+struct grammar_ct_StmtSwitchNs;
 struct grammar_ct_StmtControlNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
@@ -511,8 +512,10 @@ struct cli_Command;
 struct cli_Driver;
 extern const struct grammar_StmtSwitch_vtbl ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_vtable;
 
-struct grammar_ct_StmtSwitch * ct_grammar_stmt_switch_host(void);
+struct grammar_ct_StmtSwitchNs {
+};
 int ct_grammar_Stmt_ensure_label_capacity(struct grammar_Stmt *, int need);
 int ct_grammar_Stmt_ensure_goto_capacity(struct grammar_Stmt *, int need);
+struct grammar_ct_StmtSwitch * ct_grammar_ct_StmtSwitchNs_host();
 
 #endif
