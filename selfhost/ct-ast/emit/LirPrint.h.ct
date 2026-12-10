@@ -2414,6 +2414,7 @@ static int lw_pw_stmts_only(struct LowerSession *w, int blk, int ind)
     return 0;
 }
 
+/* ct-free: entry -- LIR body emission entry called by the emitter */
 pub int ct_lir_try_body(const char *name, void *out, int ind, int ntmp,
                         int *new_ntmp, int stmts)
 {
@@ -2462,6 +2463,7 @@ pub int ct_lir_try_body(const char *name, void *out, int ind, int ntmp,
     return 0;
 }
 
+/* ct-free: pure -- parameter spelling helper; reads lfunc only */
 static int lw_pw_params(struct LowerSession *w, struct ct_lfunc *f, int names)
 {
     int i;
@@ -2484,6 +2486,7 @@ static int lw_pw_params(struct LowerSession *w, struct ct_lfunc *f, int names)
     return 0;
 }
 
+/* ct-free: entry -- LIR translation-unit emission entry */
 pub int ct_lir_emit(FILE *out)
 {
     struct LModule *l = lir::lmod_get();

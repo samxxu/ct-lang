@@ -114,7 +114,7 @@
 | `REF-3b` | **类型级 OO 契约**：85 行为类型全部对象 API；22 候选清零；项目单 ABI 例外 | ✅ **完成（2026-12-10）**：T0–T4 全交付；`type-level` 0 pin、79 行为类型全绿 | —（不 bump） | [计划](planning/ref3b-type-level-oo.md) · [SH-152](../issues/selfhost/sh152-type-level-oo-gate.md) |
 | `REF-4` | **`pub` 声明去重**：`pub` 定义即契约；只删同文件同签名声明；static 按调用图保留前向声明；不占 phase、不 bump | ✅ **完成（2026-12-08）**：R4-0→R4-5 全部交付 | —（不 bump） | [计划](planning/ref4-pub-declaration-elision.md) · [提案](proposals/ct-pub-declaration-elision.md) |
 | `THREAD-1` | **多线程语言支撑**：只做 move/原子/函数指针+context 契约与探针；线程实现归包 | ✅ **完成（2026-12-10）**：T0/T2、T1 探针 11/11、T3 cast/own 缺口修复 | —（不 bump） | [计划](planning/thread-language-support.md) |
-| `TEST-FR09` | **FR-09 覆盖矩阵**：能力/诊断码逐行覆盖 + `tools/fr09_matrix.py --check`；不改产品行为 | 🟨 已排期（2026-12-15 ～ 12-19） | — | [TEST-33](../issues/testing/test33-fr09-coverage-matrix.md) · [计划](planning/fr09-coverage-matrix.md) |
+| `TEST-FR09` | **FR-09 覆盖矩阵**：能力/诊断码逐行覆盖 + `tools/fr09_matrix.py --check`；不改产品行为 | ✅ 完成（2026-12-10）：83 行矩阵、20/20、63/63 | — | [TEST-33](../issues/testing/test33-fr09-coverage-matrix.md) · [计划](planning/fr09-coverage-matrix.md) |
 | `CQ-1` | **生成 C 品位项软门禁**：可读性/前奏/行宽报告 + 只降不升基线；不阻断构建 | ⏸ **backlog（2026-12-10 降级）**；下次质量评审再启 | —（不 bump） | [计划](planning/generated-c-soft-gates.md) |
 | `JSON-P4` | **JSON 存储 P-4 判据**：外部交接给 JSON 包/Jason 组；Ct 不排期 | ⬜ 外部（2026-12-10 复核；待 Jason 结果） | — | [交接](planning/json-p4-handoff.md) |
 | `HW-1` | **真板 pilot**（REQ-HW-020：真实板卡 + 厂商 HAL + RTOS；含 [TEST-22](../issues/testing/test22-dma-real-transfer-hardware-gated.md) DMA 真实搬运） | ⬜ 外部依赖（无硬件，不阻塞开发） | — | [需求](planning/hardware-readiness-requirements.md) · [TEST-22](../issues/testing/test22-dma-real-transfer-hardware-gated.md) |

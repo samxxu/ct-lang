@@ -3440,7 +3440,7 @@ static __attribute__((unused)) int ct_lw_pw_stmts_only(struct lir_LowerSession *
     }
     return 0;
 }
-/* selfhost/ct-ast/emit/LirPrint.h.ct:2416 */
+/* selfhost/ct-ast/emit/LirPrint.h.ct:2417 */
 int ct_emit_ct_lir_try_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
     struct lir_LModule * l = ct_lir_lmod_get();
     struct lir_LowerSession * w = (struct lir_LowerSession *)(l->lower);
@@ -3490,7 +3490,7 @@ int ct_emit_ct_lir_try_body(const char * name, void * out, int ind, int ntmp, in
     }
     return 0;
 }
-/* selfhost/ct-ast/emit/LirPrint.h.ct:2464 */
+/* selfhost/ct-ast/emit/LirPrint.h.ct:2466 */
 static __attribute__((unused)) int ct_lw_pw_params(struct lir_LowerSession * w, struct lir_ct_lfunc * f, int names) {
     int i;
     (void)(i);
@@ -3512,7 +3512,7 @@ static __attribute__((unused)) int ct_lw_pw_params(struct lir_LowerSession * w, 
     fputs((names ? ") " : ")"), w->cursor.out);
     return 0;
 }
-/* selfhost/ct-ast/emit/LirPrint.h.ct:2486 */
+/* selfhost/ct-ast/emit/LirPrint.h.ct:2489 */
 int ct_emit_ct_lir_emit(FILE * out) {
     struct lir_LModule * l = ct_lir_lmod_get();
     struct lir_LowerSession * w = (struct lir_LowerSession *)(l->lower);

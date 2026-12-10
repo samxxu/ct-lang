@@ -6,7 +6,7 @@
 | 定性 | 测试覆盖缺口：FR-09 的矩阵与检查工具缺失 |
 | 严重度 | P2 |
 | 锚点 | `v1.6.0`，2026-12-10 |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **2026-12-15 ～ 12-19**（THREAD-1 T1 之后） |
 | 来源 | [TEST-28](test28-full-review-gates-conformance-goldens.md) FR-09 |
 | 计划 | [FR-09 覆盖矩阵](../../docs/planning/fr09-coverage-matrix.md) |

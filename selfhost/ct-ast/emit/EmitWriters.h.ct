@@ -4012,6 +4012,7 @@ impl EmitInlineOps for ct_EmitInline {
    `(struct Ctx *)(context)->n`, where `->` bound to `(context)` inside the
    cast. A cast operand is a cast-expression, so a primary operand needs no
    second pair and the emitted text keeps the source shape. */
+/* ct-free: pure -- cast operand classifier; reads arena node kinds */
 static int em_cast_operand_primary(int n)
 {
     struct ct_OwnHost *h = own_host();
@@ -4025,6 +4026,7 @@ static int em_cast_operand_primary(int n)
 
 /* tight: omit the operand parentheses; the caller guarantees a primary
    operand (em_cast_operand_primary). */
+/* ct-free: pure -- cast spelling helper; reads node text only */
 static int em_cast_write(struct Emitter *ct_host, int n, int tight)
 {
     const char *ct = (*ct_host->env.arena->node(n)).text;
@@ -4057,6 +4059,7 @@ static int em_cast_write(struct Emitter *ct_host, int n, int tight)
 
 /* Emit the base of `->`, `.`, `[]` or a call: a cast gets its own outer pair
    so the postfix operator applies to the cast result (T3-C1). */
+/* ct-free: pure -- postfix base spelling helper; reads node kind only */
 static int em_postfix_base(struct Emitter *ct_host, int a)
 {
     if (a < 0) return g_slices.expr->emit_expr(a);
