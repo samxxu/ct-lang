@@ -31,7 +31,7 @@ import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
 # Units already converted, one per red/green pair (oldest first).
-LANDED = ["BuildCtx", "TypeCheck", "BuildApi", "DiagApi", "AbiPlan", "CheckEntry", "TraitSlot"]
+LANDED = ["BuildCtx", "TypeCheck", "BuildApi", "DiagApi", "AbiPlan", "CheckEntry", "TraitSlot", "TypeInitRewrite"]
 
 UNIT_PATH = {
     "BuildCtx": "program/BuildCtx.h.ct",
