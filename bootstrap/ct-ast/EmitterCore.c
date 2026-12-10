@@ -165,6 +165,7 @@ struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
+struct emit_ct_EmitName;
 struct emit_EmitEnv;
 struct emit_EmitUnitView;
 struct emit_EmitModes;
@@ -460,12 +461,57 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-const char * ct_emit_ct_export_name(const char *);
-const char * ct_emit_ct_export_join(const char *, const char *, const char *);
-const char * ct_emit_ct_export_join3(const char *, const char *, const char *);
+const char * ct_emit_ct_EmitName_export_name(const char * name);
+const char * ct_emit_ct_EmitName_export_join(const char * a, const char * b, const char * c);
+const char * ct_emit_ct_EmitName_export_join3(const char * a, const char * b, const char * c);
 int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *, int n);
 void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *, const char * t, int len);
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:329 */
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:44 */
+const char * ct_emit_ct_EmitName_export_name(const char * name) {
+    if (((!name) || (!name[0])))     {
+        return name;
+    }
+    if (strcmp(name, "main") == 0)     {
+        return name;
+    }
+    if ((((!strncmp(name, "ct_", 3)) || (!strncmp(name, "_ct_", 4))) || (!strncmp(name, "__ct_", 5))))     {
+        return name;
+    }
+    {
+        const char * m = strstr(name, "__ct");
+        while (m)         {
+            const char * p = (m + 4);
+            if ((((*p) >= '0') && ((*p) <= '9')))             {
+                while ((((*p) >= '0') && ((*p) <= '9')))                 {
+                    p++;
+                }
+                if ((*p) == '_')                 {
+                    p++;
+                    while ((((*p) >= '0') && ((*p) <= '9')))                     {
+                        p++;
+                    }
+                }
+                if ((!(*p)))                 {
+                    return name;
+                }
+            }
+            m = strstr((m + 4), "__ct");
+        }
+    }
+    return ct_source_ct_internf("ct_%s", name);
+}
+
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:77 */
+const char * ct_emit_ct_EmitName_export_join(const char * a, const char * b, const char * c) {
+    return ct_emit_ct_EmitName_export_name(ct_source_ct_scratch_fmt("%s_%s%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
+}
+
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:87 */
+const char * ct_emit_ct_EmitName_export_join3(const char * a, const char * b, const char * c) {
+    return ct_emit_ct_EmitName_export_name(ct_source_ct_scratch_fmt("%s_%s_%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
+}
+
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:341 */
 int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *self, int n) {
     struct emit_Emitter *_self = self;
     int bi;
@@ -492,7 +538,7 @@ int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *self, int n) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:346 */
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:358 */
 void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *self, const char * t, int len) {
     struct emit_Emitter *_self = self;
     int i = 0;
@@ -564,7 +610,7 @@ void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *self, const char * t, 
             struct symbols_FnRegistry * w11_fns_131 = ct_symbols_sym_fns(_self->env.sym);
             fi = (name ? w11_fns_131->__symbols_fnops_vptr->find_func(w11_fns_131, name) : (-1));
             if (((((!member) && (fi >= 0)) && (!w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->is_extern)) && (strcmp(w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->cname, "main") != 0)))             {
-                fputs(ct_emit_ct_export_name(name), _self->env.out);
+                fputs(ct_emit_ct_EmitName_export_name(name), _self->env.out);
             }
             else             {
                 fwrite((t + i), 1, (size_t)((j - i)), _self->env.out);
@@ -577,45 +623,3 @@ void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *self, const char * t, 
     }
 }
 
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:40 */
-const char * ct_emit_ct_export_name(const char * name) {
-    if (((!name) || (!name[0])))     {
-        return name;
-    }
-    if (strcmp(name, "main") == 0)     {
-        return name;
-    }
-    if ((((!strncmp(name, "ct_", 3)) || (!strncmp(name, "_ct_", 4))) || (!strncmp(name, "__ct_", 5))))     {
-        return name;
-    }
-    {
-        const char * m = strstr(name, "__ct");
-        while (m)         {
-            const char * p = (m + 4);
-            if ((((*p) >= '0') && ((*p) <= '9')))             {
-                while ((((*p) >= '0') && ((*p) <= '9')))                 {
-                    p++;
-                }
-                if ((*p) == '_')                 {
-                    p++;
-                    while ((((*p) >= '0') && ((*p) <= '9')))                     {
-                        p++;
-                    }
-                }
-                if ((!(*p)))                 {
-                    return name;
-                }
-            }
-            m = strstr((m + 4), "__ct");
-        }
-    }
-    return ct_source_ct_internf("ct_%s", name);
-}
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:70 */
-const char * ct_emit_ct_export_join(const char * a, const char * b, const char * c) {
-    return ct_emit_ct_export_name(ct_source_ct_scratch_fmt("%s_%s%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
-}
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:77 */
-const char * ct_emit_ct_export_join3(const char * a, const char * b, const char * c) {
-    return ct_emit_ct_export_name(ct_source_ct_scratch_fmt("%s_%s_%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
-}

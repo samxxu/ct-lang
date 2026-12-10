@@ -29,12 +29,12 @@ from free_fn_check import labels_for  # noqa: E402
 
 LANDED = ["EmitterCore"]
 
-# unit -> {old free function: (owner, static?)}
+# unit -> {old free function: (method, owner, static?)}
 UNITS = {
     "EmitterCore": {
-        "ct_export_name": ("ct_EmitName", True),
-        "ct_export_join": ("ct_EmitName", True),
-        "ct_export_join3": ("ct_EmitName", True),
+        "ct_export_name": ("export_name", "ct_EmitName", True),
+        "ct_export_join": ("export_join", "ct_EmitName", True),
+        "ct_export_join3": ("export_join3", "ct_EmitName", True),
     },
 }
 UNIT_PATH = {
@@ -78,23 +78,24 @@ def main():
             errors.append("%s: a ct-free tag is still present" % rel)
         by_name = {f["name"]: f for f in fns}
         want = UNITS[unit]
-        allowed = set(want) | PREEXISTING.get(unit, set())
-        for name, (owner, is_static) in sorted(want.items()):
-            f = by_name.get(name)
+        allowed = {m for (m, _o, _s) in want.values()} | PREEXISTING.get(unit, set())
+        for free, (method, owner, is_static) in sorted(want.items()):
+            f = by_name.get(method)
             if f is None:
-                errors.append("%s: '%s' is missing" % (rel, name))
+                errors.append("%s: '%s' (from '%s') is missing"
+                              % (rel, method, free))
                 continue
             if f["kind"] != "method":
                 errors.append("%s: '%s' is not a method/static"
-                              % (rel, name))
+                              % (rel, method))
                 continue
             if (f.get("owner") or "") != owner:
                 errors.append("%s: '%s' owner is %r, expected %r"
-                              % (rel, name, f.get("owner"), owner))
+                              % (rel, method, f.get("owner"), owner))
                 continue
             if bool(re.search(r"\bstatic\b", header_of(src, f))) != is_static:
                 errors.append("%s: '%s' static is %r, expected %r"
-                              % (rel, name, not is_static, is_static))
+                              % (rel, method, not is_static, is_static))
         for f in fns:
             if f["kind"] != "method":
                 continue
@@ -107,7 +108,7 @@ def main():
         for f in fns:
             if f["kind"] == "method" and (f.get("owner") or "").startswith("ct_"):
                 counts[f["owner"]] = counts.get(f["owner"], 0) + 1
-        for owner in sorted({o for (o, _s) in want.values()
+        for owner in sorted({o for (_m, o, _s) in want.values()
                              if o.startswith("ct_")}):
             n = counts.get(owner, 0)
             if n > 12:

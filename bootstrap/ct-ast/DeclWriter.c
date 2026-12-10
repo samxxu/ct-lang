@@ -204,6 +204,7 @@ struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
+struct emit_ct_EmitName;
 struct emit_EmitEnv;
 struct emit_EmitUnitView;
 struct emit_EmitModes;
@@ -1000,7 +1001,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclTypeOps_emit_inhe
         if ((((_self->ctx->host->view.cur_unit < 0) && _self->ctx->host->view.self_trim) && (n < _self->ctx->host->view.user_node_start)))         {
             fputs("/*@ct-lib*/\n", _self->ctx->host->env.out);
         }
-        fprintf(_self->ctx->host->env.out, "%s %s(", ((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text[0] ? (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text : "void"), ct_emit_ct_export_join(tagp, (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, suf));
+        fprintf(_self->ctx->host->env.out, "%s %s(", ((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text[0] ? (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text : "void"), ct_emit_ct_EmitName_export_join(tagp, (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, suf));
         if ((!is_static))         {
             fprintf(_self->ctx->host->env.out, "struct %s *", tagp);
         }
@@ -1376,9 +1377,9 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclTypeOps_emit_adt_
     if (ct_semantics_ct_OwnRec_adt_owns(ct_emit_own_host(), adi, 0))     {
         int link = ((adts[adi].is_pub && (_self->ctx->plan->__lir_lmoduleplanops_vptr->shell_u(_self->ctx->plan) >= 0)) ? 0 : 1);
         fputs((link ? "static " : ""), _self->ctx->host->env.out);
-        fprintf(_self->ctx->host->env.out, "struct %s %s_retain(struct %s *);\n", tag, ct_emit_ct_export_name(tag), tag);
+        fprintf(_self->ctx->host->env.out, "struct %s %s_retain(struct %s *);\n", tag, ct_emit_ct_EmitName_export_name(tag), tag);
         fputs((link ? "static " : ""), _self->ctx->host->env.out);
-        fprintf(_self->ctx->host->env.out, "void %s_release(struct %s *);\n", ct_emit_ct_export_name(tag), tag);
+        fprintf(_self->ctx->host->env.out, "void %s_release(struct %s *);\n", ct_emit_ct_EmitName_export_name(tag), tag);
     }
     return 0;
 }
@@ -1609,7 +1610,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_l
                 continue;
             }
             struct symbols_AdtTable * w11_adt_520 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
-            fprintf(_self->ctx->host->env.out, "extern const struct %s_vtbl %s;\n", tname, ct_emit_ct_export_join(w11_adt_520->__symbols_structops_vptr->struct_at(w11_adt_520, node)->name, tname, "_vtable"));
+            fprintf(_self->ctx->host->env.out, "extern const struct %s_vtbl %s;\n", tname, ct_emit_ct_EmitName_export_join(w11_adt_520->__symbols_structops_vptr->struct_at(w11_adt_520, node)->name, tname, "_vtable"));
         }
         any = 1;
     }
@@ -1803,7 +1804,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                     fputs("__attribute__((unused)) ", _self->ctx->host->env.out);
                 }
             }
-            fprintf(_self->ctx->host->env.out, "%s(void *self", ct_emit_ct_export_join3(w11_adt_524->__symbols_structops_vptr->struct_at(w11_adt_524, si)->name, tname, mslot));
+            fprintf(_self->ctx->host->env.out, "%s(void *self", ct_emit_ct_EmitName_export_join3(w11_adt_524->__symbols_structops_vptr->struct_at(w11_adt_524, si)->name, tname, mslot));
             k = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a;
             while (k > 0)             {
                 fputs(", ", _self->ctx->host->env.out);
@@ -1895,10 +1896,10 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
         if (((strcmp(tname, "Drop") != 0) && (strcmp(tname, "Handback") != 0)))         {
             struct symbols_AdtTable * w11_adt_527 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
             if (_self->__emit_declsurfaceops_vptr->vtable_exported(_self, si, tname))             {
-                fprintf(_self->ctx->host->env.out, "const struct %s_vtbl %s = {\n", tname, ct_emit_ct_export_join(w11_adt_527->__symbols_structops_vptr->struct_at(w11_adt_527, si)->name, tname, "_vtable"));
+                fprintf(_self->ctx->host->env.out, "const struct %s_vtbl %s = {\n", tname, ct_emit_ct_EmitName_export_join(w11_adt_527->__symbols_structops_vptr->struct_at(w11_adt_527, si)->name, tname, "_vtable"));
             }
             else             {
-                fprintf(_self->ctx->host->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n", tname, ct_emit_ct_export_join(w11_adt_527->__symbols_structops_vptr->struct_at(w11_adt_527, si)->name, tname, "_vtable"));
+                fprintf(_self->ctx->host->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n", tname, ct_emit_ct_EmitName_export_join(w11_adt_527->__symbols_structops_vptr->struct_at(w11_adt_527, si)->name, tname, "_vtable"));
             }
             u = 0;
             for (m = (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).a; m >= 0; m = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).next)             {
@@ -1910,7 +1911,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                     fputs(",\n", _self->ctx->host->env.out);
                 }
                 struct symbols_AdtTable * w11_adt_528 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
-                fprintf(_self->ctx->host->env.out, "    .%s = %s", vsl, ct_emit_ct_export_join3(w11_adt_528->__symbols_structops_vptr->struct_at(w11_adt_528, si)->name, tname, vsl));
+                fprintf(_self->ctx->host->env.out, "    .%s = %s", vsl, ct_emit_ct_EmitName_export_join3(w11_adt_528->__symbols_structops_vptr->struct_at(w11_adt_528, si)->name, tname, vsl));
                 u++;
             }
             if (ti >= 0)             {
@@ -1929,7 +1930,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                         fputs(",\n", _self->ctx->host->env.out);
                     }
                     struct symbols_AdtTable * w11_adt_529 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
-                    fprintf(_self->ctx->host->env.out, "    .%s = %s", dsl, ct_emit_ct_export_join3(w11_adt_529->__symbols_structops_vptr->struct_at(w11_adt_529, si)->name, tname, dsl));
+                    fprintf(_self->ctx->host->env.out, "    .%s = %s", dsl, ct_emit_ct_EmitName_export_join3(w11_adt_529->__symbols_structops_vptr->struct_at(w11_adt_529, si)->name, tname, dsl));
                     u++;
                 }
             }
@@ -2009,7 +2010,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
             if ((((_self->ctx->host->abi.abi_mode && (*_self->ctx->host->abi.abi_mode)) && (((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).sflags & 2) != 0)) && ((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).d == 1)))             {
                 fputs("__attribute__((visibility(\"default\"))) ", _self->ctx->host->env.out);
             }
-            fprintf(_self->ctx->host->env.out, "%s %s(", mret, ct_emit_ct_export_join(tag, (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, suf));
+            fprintf(_self->ctx->host->env.out, "%s %s(", mret, ct_emit_ct_EmitName_export_join(tag, (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, suf));
             if ((!is_static))             {
                 fprintf(_self->ctx->host->env.out, "struct %s *self", tag);
             }
@@ -2167,10 +2168,10 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                 }
             }
             if (_self->__emit_declsurfaceops_vptr->vtable_exported(_self, si, tname))             {
-                fprintf(_self->ctx->host->env.out, "const struct %s_vtbl %s = {\n", tname, ct_emit_ct_export_join(w11_adt_533->__symbols_structops_vptr->struct_at(w11_adt_533, si)->name, tname, "_vtable"));
+                fprintf(_self->ctx->host->env.out, "const struct %s_vtbl %s = {\n", tname, ct_emit_ct_EmitName_export_join(w11_adt_533->__symbols_structops_vptr->struct_at(w11_adt_533, si)->name, tname, "_vtable"));
             }
             else             {
-                fprintf(_self->ctx->host->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n", tname, ct_emit_ct_export_join(w11_adt_533->__symbols_structops_vptr->struct_at(w11_adt_533, si)->name, tname, "_vtable"));
+                fprintf(_self->ctx->host->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n", tname, ct_emit_ct_EmitName_export_join(w11_adt_533->__symbols_structops_vptr->struct_at(w11_adt_533, si)->name, tname, "_vtable"));
             }
             for (dm = 0; dm < ct_symbols_sym_adt(_self->ctx->host->env.sym)->traits[ti].nm; dm++)             {
                 const char * asl = ct_semantics_ct_trait_slot_text(ti, dm);
@@ -2181,7 +2182,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                     fputs(",\n", _self->ctx->host->env.out);
                 }
                 struct symbols_AdtTable * w11_adt_539 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
-                fprintf(_self->ctx->host->env.out, "    .%s = %s", asl, ct_emit_ct_export_join3(w11_adt_539->__symbols_structops_vptr->struct_at(w11_adt_539, si)->name, tname, asl));
+                fprintf(_self->ctx->host->env.out, "    .%s = %s", asl, ct_emit_ct_EmitName_export_join3(w11_adt_539->__symbols_structops_vptr->struct_at(w11_adt_539, si)->name, tname, asl));
             }
             fputs("\n};\n\n", _self->ctx->host->env.out);
         }
@@ -2285,7 +2286,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                         continue;
                     }
                     struct symbols_AdtTable * w11_adt_553 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
-                    fprintf(_self->ctx->host->env.out, "    if (_self->%s.h != 0) (void)%s_release(&_self->%s);\n", w11_adt_553->__symbols_structops_vptr->struct_field_at(w11_adt_553, si, fi)->name, ct_emit_ct_export_name(base), w11_adt_553->__symbols_structops_vptr->struct_field_at(w11_adt_553, si, fi)->name);
+                    fprintf(_self->ctx->host->env.out, "    if (_self->%s.h != 0) (void)%s_release(&_self->%s);\n", w11_adt_553->__symbols_structops_vptr->struct_field_at(w11_adt_553, si, fi)->name, ct_emit_ct_EmitName_export_name(base), w11_adt_553->__symbols_structops_vptr->struct_field_at(w11_adt_553, si, fi)->name);
                     used = 1;
                     continue;
                 }
@@ -2323,7 +2324,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                     struct symbols_AdtTable * _ct_tmp155 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
                     adts2 = _ct_tmp155->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp155->regs->adt, (&nadt2));
                     if ((((((ai2 >= 0) && adts2) && (ai2 < nadt2)) && (!adts2[ai2].is_template)) && ct_semantics_ct_OwnRec_adt_owns(ct_emit_own_host(), ai2, 0)))                     {
-                        fprintf(_self->ctx->host->env.out, "    %s(&_self->%s);\n", ct_emit_ct_export_join(adts2[ai2].full, "release", ""), w11_adt_550->__symbols_structops_vptr->struct_field_at(w11_adt_550, si, fi)->name);
+                        fprintf(_self->ctx->host->env.out, "    %s(&_self->%s);\n", ct_emit_ct_EmitName_export_join(adts2[ai2].full, "release", ""), w11_adt_550->__symbols_structops_vptr->struct_field_at(w11_adt_550, si, fi)->name);
                         used = 1;
                     }
                 }
@@ -3094,7 +3095,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclEmitOps_emit_defa
         }
         fprintf(_self->ctx->host->env.out, "static %s ", sig->ret);
         struct symbols_AdtTable * w11_adt_567 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
-        fprintf(_self->ctx->host->env.out, "%s(void *self", ct_emit_ct_export_join3(w11_adt_567->__symbols_structops_vptr->struct_at(w11_adt_567, si)->name, ct_symbols_sym_adt(_self->ctx->host->env.sym)->traits[ti].name, dslot));
+        fprintf(_self->ctx->host->env.out, "%s(void *self", ct_emit_ct_EmitName_export_join3(w11_adt_567->__symbols_structops_vptr->struct_at(w11_adt_567, si)->name, ct_symbols_sym_adt(_self->ctx->host->env.sym)->traits[ti].name, dslot));
     }
     ai = 0;
     for (p = sig->pnode; p >= 0; p = (*ct_ast_Arena_node(_self->ctx->host->env.arena, p)).next)     {

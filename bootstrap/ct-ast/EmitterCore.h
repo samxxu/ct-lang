@@ -170,6 +170,7 @@ struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
+struct emit_ct_EmitName;
 struct emit_EmitEnv;
 struct emit_EmitUnitView;
 struct emit_EmitModes;
@@ -496,6 +497,8 @@ struct emit_EmitterTryOps_iface {
     const struct emit_EmitterTryOps_vtbl *vt;
 };
 
+struct emit_ct_EmitName {
+};
 struct emit_EmitEnv {
     struct ast_Arena * arena;
     struct symbols_Symbols * sym;
@@ -626,9 +629,9 @@ struct emit_WriterContext {
     int header;
     int * slice_used;
 };
-const char * ct_emit_ct_export_name(const char *);
-const char * ct_emit_ct_export_join(const char *, const char *, const char *);
-const char * ct_emit_ct_export_join3(const char *, const char *, const char *);
+const char * ct_emit_ct_EmitName_export_name(const char * name);
+const char * ct_emit_ct_EmitName_export_join(const char * a, const char * b, const char * c);
+const char * ct_emit_ct_EmitName_export_join3(const char * a, const char * b, const char * c);
 int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *, int n);
 void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *, const char * t, int len);
 

@@ -225,6 +225,7 @@ struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
+struct emit_ct_EmitName;
 struct emit_EmitEnv;
 struct emit_EmitUnitView;
 struct emit_EmitModes;
@@ -1857,7 +1858,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         return 0;
     }
     if ((((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)) || ct_emit_inst_is_builtin_Box(_self->ctx->host->env.sym, base)))     {
-        fprintf(_self->ctx->host->env.out, "    *(%s) = %s_retain(%s);\n", dst, ct_emit_ct_export_name(base), src);
+        fprintf(_self->ctx->host->env.out, "    *(%s) = %s_retain(%s);\n", dst, ct_emit_ct_EmitName_export_name(base), src);
         return 0;
     }
     struct symbols_AdtTable * w11_adt_455 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
@@ -1928,7 +1929,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         return 0;
     }
     if ((((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)) || ct_emit_inst_is_builtin_Box(_self->ctx->host->env.sym, base)))     {
-        fprintf(_self->ctx->host->env.out, "    %s_release(%s);\n", ct_emit_ct_export_name(base), expr);
+        fprintf(_self->ctx->host->env.out, "    %s_release(%s);\n", ct_emit_ct_EmitName_export_name(base), expr);
         return 0;
     }
     struct symbols_AdtTable * w11_adt_460 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
@@ -2243,10 +2244,10 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     pfx = ct_semantics_ct_OwnText_sb_life_prefix_text(ct_emit_own_host(), ctype);
     if (pfx)     {
         if (((!retain) && ((strncmp(pfx, "Vec_", 4) == 0) || (strncmp(pfx, "Map_", 4) == 0))))         {
-            fprintf(_self->ctx->host->env.out, "    if ((%s)->h != 0) (void)%s_release(%s);\n", expr, ct_emit_ct_export_name(pfx), expr);
+            fprintf(_self->ctx->host->env.out, "    if ((%s)->h != 0) (void)%s_release(%s);\n", expr, ct_emit_ct_EmitName_export_name(pfx), expr);
         }
         else         {
-            fprintf(_self->ctx->host->env.out, "    (void)%s_%s(%s);\n", ct_emit_ct_export_name(pfx), (retain ? "retain" : "release"), expr);
+            fprintf(_self->ctx->host->env.out, "    (void)%s_%s(%s);\n", ct_emit_ct_EmitName_export_name(pfx), (retain ? "retain" : "release"), expr);
         }
         return 0;
     }
@@ -2255,7 +2256,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         base += 7;
     }
     if (_self->__emit_shellcellops_vptr->elem_has_protocol(_self, ctype))     {
-        fprintf(_self->ctx->host->env.out, "    (void)%s_%s(%s);\n", ct_emit_ct_export_name(base), (retain ? "retain" : "release"), expr);
+        fprintf(_self->ctx->host->env.out, "    (void)%s_%s(%s);\n", ct_emit_ct_EmitName_export_name(base), (retain ? "retain" : "release"), expr);
         return 0;
     }
     struct symbols_AdtTable * w11_adt_480 = ct_symbols_sym_adt(_self->ctx->host->env.sym);
@@ -2418,10 +2419,10 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         d = ct_lir_ct_LmodPlanRows_lmod_spell_row(def);
         r = def;
         if (d->a)         {
-            fprintf(_self->ctx->host->env.out, "static __attribute__((unused)) struct %s %s_retain(struct %s *self) {\n", d->t1, ct_emit_ct_export_name(d->t1), d->t1);
+            fprintf(_self->ctx->host->env.out, "static __attribute__((unused)) struct %s %s_retain(struct %s *self) {\n", d->t1, ct_emit_ct_EmitName_export_name(d->t1), d->t1);
         }
         else         {
-            fprintf(_self->ctx->host->env.out, "struct %s %s_retain(struct %s *self) {\n", d->t1, ct_emit_ct_export_name(d->t1), d->t1);
+            fprintf(_self->ctx->host->env.out, "struct %s %s_retain(struct %s *self) {\n", d->t1, ct_emit_ct_EmitName_export_name(d->t1), d->t1);
         }
         for (j = 0; j < nr; j++)         {
             struct lir_LSpellRow * vr = ct_lir_ct_LmodPlanRows_lmod_spell_row(j);
@@ -2434,16 +2435,16 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
                 if ((((!fr) || (fr->kind != LSP_ADTFIELD)) || (fr->parent != j)))                 {
                     continue;
                 }
-                fprintf(_self->ctx->host->env.out, "        self->u.%s.%s = %s_retain(&self->u.%s.%s);\n", vr->t1, fr->t1, ct_emit_ct_export_name(fr->t2), vr->t1, fr->t1);
+                fprintf(_self->ctx->host->env.out, "        self->u.%s.%s = %s_retain(&self->u.%s.%s);\n", vr->t1, fr->t1, ct_emit_ct_EmitName_export_name(fr->t2), vr->t1, fr->t1);
             }
             fputs("    }\n", _self->ctx->host->env.out);
         }
         fputs("    return *self;\n}\n\n", _self->ctx->host->env.out);
         if (d->a)         {
-            fprintf(_self->ctx->host->env.out, "static __attribute__((unused)) void %s_release(struct %s *self) {\n", ct_emit_ct_export_name(d->t1), d->t1);
+            fprintf(_self->ctx->host->env.out, "static __attribute__((unused)) void %s_release(struct %s *self) {\n", ct_emit_ct_EmitName_export_name(d->t1), d->t1);
         }
         else         {
-            fprintf(_self->ctx->host->env.out, "void %s_release(struct %s *self) {\n", ct_emit_ct_export_name(d->t1), d->t1);
+            fprintf(_self->ctx->host->env.out, "void %s_release(struct %s *self) {\n", ct_emit_ct_EmitName_export_name(d->t1), d->t1);
         }
         fputs("    if (self == 0) return;\n", _self->ctx->host->env.out);
         for (j = 0; j < nr; j++)         {
@@ -2458,10 +2459,10 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
                     continue;
                 }
                 if (fr->b)                 {
-                    fprintf(_self->ctx->host->env.out, "        if ((self->u.%s.%s).h != 0) (void)%s_release(&self->u.%s.%s);\n", vr->t1, fr->t1, ct_emit_ct_export_name(fr->t2), vr->t1, fr->t1);
+                    fprintf(_self->ctx->host->env.out, "        if ((self->u.%s.%s).h != 0) (void)%s_release(&self->u.%s.%s);\n", vr->t1, fr->t1, ct_emit_ct_EmitName_export_name(fr->t2), vr->t1, fr->t1);
                 }
                 else                 {
-                    fprintf(_self->ctx->host->env.out, "        %s_release(&self->u.%s.%s);\n", ct_emit_ct_export_name(fr->t2), vr->t1, fr->t1);
+                    fprintf(_self->ctx->host->env.out, "        %s_release(&self->u.%s.%s);\n", ct_emit_ct_EmitName_export_name(fr->t2), vr->t1, fr->t1);
                 }
             }
             fputs("    }\n", _self->ctx->host->env.out);
@@ -2670,14 +2671,14 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
             }
             tslot = sl;
         }
-        cname = ct_emit_ct_export_name(ct_source_ct_internf("%s_%s_%s", iname, tname, tslot));
+        cname = ct_emit_ct_EmitName_export_name(ct_source_ct_internf("%s_%s_%s", iname, tname, tslot));
     }
     else     {
         const char * suf = ct_emit_Emitter_emit_overload_suffix(_self->ctx->host, im[ki].node, m);
         if ((!suf))         {
             return _self->__emit_shellwriterops_vptr->wfail(_self, "out of memory");
         }
-        cname = ct_emit_ct_export_join(iname, (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, suf);
+        cname = ct_emit_ct_EmitName_export_join(iname, (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, suf);
     }
     if ((!cname))     {
         return _self->__emit_shellwriterops_vptr->wfail(_self, "out of memory");
@@ -2833,7 +2834,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
             if (w11_aliases_490->__symbols_traitops_vptr->impl_use_concrete(w11_aliases_490, im[ki].use, ins[ii].nargs, ins[ii].carg, ins[ii].ctype, (-1), (char *)(cuse), TEXT_LIMIT) != 0)             {
                 return (-1);
             }
-            fprintf(_self->ctx->host->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n", cuse, ct_emit_ct_export_join(ins[ii].name, cuse, "_vtable"));
+            fprintf(_self->ctx->host->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n", cuse, ct_emit_ct_EmitName_export_join(ins[ii].name, cuse, "_vtable"));
             for (m = (*ct_ast_Arena_node(_self->ctx->host->env.arena, im[ki].node)).a; m >= 0; m = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).next)             {
                 struct symbols_AliasTable * w11_aliases_491 = ct_symbols_sym_aliases(_self->ctx->host->env.sym)->table;
                 int ti_e = w11_aliases_491->__symbols_traitops_vptr->find_trait(w11_aliases_491, cuse);
@@ -2848,7 +2849,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
                 if ((!first))                 {
                     fputs(",\n", _self->ctx->host->env.out);
                 }
-                fprintf(_self->ctx->host->env.out, "    .%s = %s", vsl, ct_emit_ct_export_name(ct_source_ct_scratch_fmt("%s_%s_%s", ins[ii].name, cuse, vsl)));
+                fprintf(_self->ctx->host->env.out, "    .%s = %s", vsl, ct_emit_ct_EmitName_export_name(ct_source_ct_scratch_fmt("%s_%s_%s", ins[ii].name, cuse, vsl)));
                 first = 0;
             }
             fputs("\n};\n\n", _self->ctx->host->env.out);
@@ -2967,7 +2968,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     }
     fprintf(_self->ctx->host->env.out, "static void __attribute__((unused)) %s%s_retain(%s *e) {\n", iname, suffix, elem);
     if (protocol)     {
-        fprintf(_self->ctx->host->env.out, "    *e = %s_retain(e);\n}\n\n", ct_emit_ct_export_name(ename));
+        fprintf(_self->ctx->host->env.out, "    *e = %s_retain(e);\n}\n\n", ct_emit_ct_EmitName_export_name(ename));
     }
     else     {
         if (fieldwise)         {
@@ -2982,11 +2983,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     }
     fprintf(_self->ctx->host->env.out, "static void __attribute__((unused)) %s%s_release(%s *e) {\n", iname, suffix, elem);
     if ((protocol && handle))     {
-        fprintf(_self->ctx->host->env.out, "    if (e->h == 0) return;\n    (void)%s_release(e);\n}\n\n", ct_emit_ct_export_name(ename));
+        fprintf(_self->ctx->host->env.out, "    if (e->h == 0) return;\n    (void)%s_release(e);\n}\n\n", ct_emit_ct_EmitName_export_name(ename));
     }
     else     {
         if (protocol)         {
-            fprintf(_self->ctx->host->env.out, "    (void)%s_release(e);\n}\n\n", ct_emit_ct_export_name(ename));
+            fprintf(_self->ctx->host->env.out, "    (void)%s_release(e);\n}\n\n", ct_emit_ct_EmitName_export_name(ename));
         }
         else         {
             if (fieldwise)             {
@@ -3095,7 +3096,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
             if (((!_self->decl->__emit_declsurfaceops_vptr->decl_is_pub(_self->decl, N_STRUCT, base)) || ((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).d != 1)))             {
                 fputs("static ", _self->ctx->host->env.out);
             }
-            fprintf(_self->ctx->host->env.out, "%s %s(%s *);\n", rtype, ct_emit_ct_export_join(base, mname, ""), want);
+            fprintf(_self->ctx->host->env.out, "%s %s(%s *);\n", rtype, ct_emit_ct_EmitName_export_join(base, mname, ""), want);
         }
     }
     return 0;

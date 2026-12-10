@@ -32,13 +32,17 @@ import source::Intern;
 import lir::LModuleTypes::LModulePlan as LModulePlan;
 
 namespace emit;
+
+pub struct ct_EmitName {
+}
 /* SH-131 symbol hygiene: the C spelling of every generated function, method
    and generated data symbol carries one `ct_` prefix. `main` is the executable
    entry point, a foreign `extern` name is printed verbatim by its own writer,
    and a spelling that already carries the prefix is not prefixed twice. The
    result is interned, so callers may pass a scratch-built join. */
-pub const char *ct_export_name(const char *name)
-{
+impl ct_EmitName {
+    pub static const char * export_name(const char *name)
+    {
     if (!name || !name[0]) return name;
     if (strcmp(name, "main") == 0) return name;
     if (!strncmp(name, "ct_", 3) || !strncmp(name, "_ct_", 4)
@@ -65,20 +69,28 @@ pub const char *ct_export_name(const char *name)
     }
     return source::ct_internf("ct_%s", name);
 }
+}
+
 
 /* The same rule for `<Type>_<member>` symbols: join first, then prefix once. */
-pub const char *ct_export_join(const char *a, const char *b, const char *c)
-{
-    return ct_export_name(source::ct_scratch_fmt("%s_%s%s",
+impl ct_EmitName {
+    pub static const char * export_join(const char *a, const char *b, const char *c)
+    {
+    return ct_EmitName::export_name(source::ct_scratch_fmt("%s_%s%s",
                           a ? a : "", b ? b : "", c ? c : ""));
+}
 }
 
+
 /* `<Type>_<Trait>_<method>`: all three parts are separate identifiers. */
-pub const char *ct_export_join3(const char *a, const char *b, const char *c)
-{
-    return ct_export_name(source::ct_scratch_fmt("%s_%s_%s",
+impl ct_EmitName {
+    pub static const char * export_join3(const char *a, const char *b, const char *c)
+    {
+    return ct_EmitName::export_name(source::ct_scratch_fmt("%s_%s_%s",
                           a ? a : "", b ? b : "", c ? c : ""));
 }
+}
+
 /* The emitter entry surface: the program / unit writers, the error helpers
    and the `fail` pair. The body writer, the declaration writer and the shell
    writers moved to `EmitExpr` / `DeclWriter` / `ShellWriter` in the v1-PH-2 S8
@@ -322,7 +334,7 @@ pub struct WriterContext {
     int *slice_used;
 }
 /* Free functions the methods call: declaration before the impl. */
-pub const char *ct_export_name(const char *name);
+
 
 
 impl Emitter {
@@ -405,7 +417,7 @@ pub void emit_raw_c_text( const char *t, int len){
             if (!member && fi >= 0
                 && !w11_fns_131->fn_at(fi)->is_extern
                 && strcmp(w11_fns_131->fn_at(fi)->cname, "main") != 0)
-                fputs(ct_export_name(name), self->env.out);
+                fputs(ct_EmitName::export_name(name), self->env.out);
             else
                 fwrite(t + i, 1, (size_t)(j - i), self->env.out);
             i = j;

@@ -288,6 +288,7 @@ struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
+struct emit_ct_EmitName;
 struct emit_EmitEnv;
 struct emit_EmitUnitView;
 struct emit_EmitModes;
@@ -2176,7 +2177,7 @@ static int ct_emit_ct_EmitInit_emit_EmitInitOps_sb_rewrite_init(void *self, cons
                 et = ct_source_ct_scratch_fmt("%.*s", (e0 - fs), (t + fs));
             }
             if (ct_emit_sb_text_place_p(et))             {
-                fprintf(ct_host->env.out, "%s_retain(&", ct_emit_ct_export_name(ct_emit_sb_prefix(kind)));
+                fprintf(ct_host->env.out, "%s_retain(&", ct_emit_ct_EmitName_export_name(ct_emit_sb_prefix(kind)));
             }
             else             {
                 kind = 0;
@@ -2298,7 +2299,7 @@ static int ct_emit_ct_EmitInit_emit_EmitInitOps_emit_range_init(void *self, int 
     elem = (*ct_ast_Arena_node(ct_host->env.arena, n)).text;
     iname = (*ct_ast_Arena_node(ct_host->env.arena, n)).text2;
     if (iname[0])     {
-        fprintf(ct_host->env.out, " = %s_from((%s[%d]){ ", ct_emit_ct_export_name(iname), elem, count);
+        fprintf(ct_host->env.out, " = %s_from((%s[%d]){ ", ct_emit_ct_EmitName_export_name(iname), elem, count);
     }
     else     {
         fputs(" = { ", ct_host->env.out);
@@ -2340,10 +2341,10 @@ static int ct_emit_ct_EmitInit_emit_EmitInitOps_emit_brace_init(void *self, int 
     iname = (*ct_ast_Arena_node(ct_host->env.arena, n)).text2;
     count = (*ct_ast_Arena_node(ct_host->env.arena, n)).aux;
     if (count <= 0)     {
-        fprintf(ct_host->env.out, " = %s_from(0, 0)", ct_emit_ct_export_name(iname));
+        fprintf(ct_host->env.out, " = %s_from(0, 0)", ct_emit_ct_EmitName_export_name(iname));
         return 0;
     }
-    fprintf(ct_host->env.out, " = %s_from((%s[%d]){ ", ct_emit_ct_export_name(iname), elem, count);
+    fprintf(ct_host->env.out, " = %s_from((%s[%d]){ ", ct_emit_ct_EmitName_export_name(iname), elem, count);
     for (e = (*ct_ast_Arena_node(ct_host->env.arena, n)).a; e >= 0; e = (*ct_ast_Arena_node(ct_host->env.arena, e)).next)     {
         if (e != (*ct_ast_Arena_node(ct_host->env.arena, n)).a)         {
             fputs(", ", ct_host->env.out);
@@ -2370,10 +2371,10 @@ static int ct_emit_ct_EmitInit_emit_EmitInitOps_emit_map_brace_init(void *self, 
     iname = (*ct_ast_Arena_node(ct_host->env.arena, n)).text2;
     count = (*ct_ast_Arena_node(ct_host->env.arena, n)).aux;
     if (count <= 0)     {
-        fprintf(ct_host->env.out, " = %s_from(0, 0)", ct_emit_ct_export_name(iname));
+        fprintf(ct_host->env.out, " = %s_from(0, 0)", ct_emit_ct_EmitName_export_name(iname));
         return 0;
     }
-    fprintf(ct_host->env.out, " = %s_from((%s[%d]){ ", ct_emit_ct_export_name(iname), entry, count);
+    fprintf(ct_host->env.out, " = %s_from((%s[%d]){ ", ct_emit_ct_EmitName_export_name(iname), entry, count);
     for (it = (*ct_ast_Arena_node(ct_host->env.arena, n)).a; it >= 0; it = (*ct_ast_Arena_node(ct_host->env.arena, it)).next)     {
         if (it != (*ct_ast_Arena_node(ct_host->env.arena, n)).a)         {
             fputs(", ", ct_host->env.out);
@@ -3114,10 +3115,10 @@ static int ct_emit_ct_EmitArgTemp_emit_EmitArgTempOps_emit_argtemp_releases(void
         }
         name = (*ct_ast_Arena_node(ct_host->env.arena, ct_ast_calltemps_argtemp_at(i)->temp)).text2;
         if (ct_emit_sb_life_needs_handle_guard(pfx))         {
-            fprintf(ct_host->env.out, "if (%s.h != 0) (void)%s_release(&%s); ", name, ct_emit_ct_export_name(pfx), name);
+            fprintf(ct_host->env.out, "if (%s.h != 0) (void)%s_release(&%s); ", name, ct_emit_ct_EmitName_export_name(pfx), name);
         }
         else         {
-            fprintf(ct_host->env.out, "%s_release(&%s); ", ct_emit_ct_export_name(pfx), name);
+            fprintf(ct_host->env.out, "%s_release(&%s); ", ct_emit_ct_EmitName_export_name(pfx), name);
         }
     }
     return 0;
@@ -3254,10 +3255,10 @@ static int ct_emit_ct_EmitArgTemp_emit_EmitArgTempOps_emit_argtemp_stmts(void *s
         name = (*ct_ast_Arena_node(ct_host->env.arena, ct_ast_calltemps_argtemp_at(i)->temp)).text2;
         emit_g_slices.expr->__emit_emitexprops_vptr->emit_indent(emit_g_slices.expr, ind);
         if (ct_emit_sb_life_needs_handle_guard(pfx))         {
-            fprintf(ct_host->env.out, "if (%s.h != 0) (void)%s_release(&%s);\n", name, ct_emit_ct_export_name(pfx), name);
+            fprintf(ct_host->env.out, "if (%s.h != 0) (void)%s_release(&%s);\n", name, ct_emit_ct_EmitName_export_name(pfx), name);
         }
         else         {
-            fprintf(ct_host->env.out, "%s_release(&%s);\n", ct_emit_ct_export_name(pfx), name);
+            fprintf(ct_host->env.out, "%s_release(&%s);\n", ct_emit_ct_EmitName_export_name(pfx), name);
         }
     }
     if ((discard || (!(ret[0] && (strcmp(ret, "void") != 0)))))     {
@@ -4391,7 +4392,7 @@ static int ct_emit_ct_EmitExprKind_emit_EmitExprKindOps_em_expr_adtctor(void *se
             }
             fprintf(ct_host->env.out, ".%s = (", adts2[adi2].variants[v2].fields[f2].name);
             if (retain)             {
-                fprintf(ct_host->env.out, "%s_retain(&", ct_emit_ct_export_name(pfx));
+                fprintf(ct_host->env.out, "%s_retain(&", ct_emit_ct_EmitName_export_name(pfx));
             }
             if (emit_g_slices.expr->__emit_emitexprops_vptr->emit_expr(emit_g_slices.expr, a2) != 0)             {
                 return (-1);
@@ -4666,7 +4667,7 @@ static int ct_emit_ct_EmitExprKind_emit_EmitExprKindOps_em_expr_box(void *self, 
             }
             return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, dmsg);
         }
-        fprintf(ct_host->env.out, "(struct %s_iface){ (void *)0, &%s }", (*ct_ast_Arena_node(ct_host->env.arena, n)).text, ct_emit_ct_export_name(ct_source_ct_scratch_fmt("%s_vtable", (*ct_ast_Arena_node(ct_host->env.arena, n)).text2)));
+        fprintf(ct_host->env.out, "(struct %s_iface){ (void *)0, &%s }", (*ct_ast_Arena_node(ct_host->env.arena, n)).text, ct_emit_ct_EmitName_export_name(ct_source_ct_scratch_fmt("%s_vtable", (*ct_ast_Arena_node(ct_host->env.arena, n)).text2)));
         return 0;
     }
     if ((a & 2))     {
@@ -4684,7 +4685,7 @@ static int ct_emit_ct_EmitExprKind_emit_EmitExprKindOps_em_expr_box(void *self, 
             return (-1);
         }
     }
-    fprintf(ct_host->env.out, ", &%s }", ct_emit_ct_export_join((*ct_ast_Arena_node(ct_host->env.arena, n)).text2, (*ct_ast_Arena_node(ct_host->env.arena, n)).text, "_vtable"));
+    fprintf(ct_host->env.out, ", &%s }", ct_emit_ct_EmitName_export_join((*ct_ast_Arena_node(ct_host->env.arena, n)).text2, (*ct_ast_Arena_node(ct_host->env.arena, n)).text, "_vtable"));
     return 0;
 }
 
@@ -4901,7 +4902,7 @@ static int ct_emit_ct_EmitExprKind_emit_EmitExprKindOps_em_expr_opt(void *self, 
             fputs("]", ct_host->env.out);
         }
         else         {
-            fprintf(ct_host->env.out, "%s_get(", ct_emit_ct_export_name((*ct_ast_Arena_node(ct_host->env.arena, n)).text));
+            fprintf(ct_host->env.out, "%s_get(", ct_emit_ct_EmitName_export_name((*ct_ast_Arena_node(ct_host->env.arena, n)).text));
             if (use_temp)             {
                 fputs((*ct_ast_Arena_node(ct_host->env.arena, n)).text3, ct_host->env.out);
             }
@@ -5168,7 +5169,7 @@ static int ct_emit_ct_EmitCall_emit_EmitCallOps_em_expr_call(void *self, int n, 
                                             struct symbols_FnRegistry * w11_fns_136 = ct_symbols_sym_fns(ct_host->env.sym);
                                             int cfi = w11_fns_136->__symbols_fnops_vptr->find_func(w11_fns_136, callee);
                                             if ((((cfi >= 0) && (!w11_fns_136->__symbols_fnops_vptr->fn_at(w11_fns_136, cfi)->is_extern)) && (strcmp(w11_fns_136->__symbols_fnops_vptr->fn_at(w11_fns_136, cfi)->cname, "main") != 0)))                                             {
-                                                callee = ct_emit_ct_export_name(callee);
+                                                callee = ct_emit_ct_EmitName_export_name(callee);
                                             }
                                             fprintf(ct_host->env.out, "%s(", callee);
                                         }
@@ -5568,7 +5569,7 @@ static int ct_emit_ct_EmitCallTail_emit_EmitCallTailOps_em_mc_aux7(void *self, i
     if (si < 0)     {
         return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, ct_source_ct_scratch_fmt("type argument '%s' cannot satisfy trait '%s' (not a struct)", ct_host->gen.gtarg[0], (*ct_ast_Arena_node(ct_host->env.arena, n)).text));
     }
-    fprintf(ct_host->env.out, "%s.%s(", ct_emit_ct_export_join(w11_adt_425->__symbols_structops_vptr->struct_at(w11_adt_425, si)->name, (*ct_ast_Arena_node(ct_host->env.arena, n)).text, "_vtable"), (*ct_ast_Arena_node(ct_host->env.arena, n)).text2);
+    fprintf(ct_host->env.out, "%s.%s(", ct_emit_ct_EmitName_export_join(w11_adt_425->__symbols_structops_vptr->struct_at(w11_adt_425, si)->name, (*ct_ast_Arena_node(ct_host->env.arena, n)).text, "_vtable"), (*ct_ast_Arena_node(ct_host->env.arena, n)).text2);
     if ((((*ct_ast_Arena_node(ct_host->env.arena, n)).aux == 7) && (!((ct_symbols_sym_ctx(ct_host->env.sym)->self_mode && ((*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).kind == N_VAR)) && (strcmp((*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).text2, "self") == 0)))))     {
         fputs("&", ct_host->env.out);
     }
@@ -5648,11 +5649,11 @@ static int ct_emit_ct_EmitCallTail_emit_EmitCallTailOps_em_mc_aux9(void *self, i
         if (((!adts) || (adi >= nadts)))         {
             return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "the ADT row is missing");
         }
-        fprintf(ct_host->env.out, "%s(", ct_emit_ct_export_join(adts[adi].full, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2, ((*ct_ast_Arena_node(ct_host->env.arena, n)).suffix ? (*ct_ast_Arena_node(ct_host->env.arena, n)).suffix : "")));
+        fprintf(ct_host->env.out, "%s(", ct_emit_ct_EmitName_export_join(adts[adi].full, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2, ((*ct_ast_Arena_node(ct_host->env.arena, n)).suffix ? (*ct_ast_Arena_node(ct_host->env.arena, n)).suffix : "")));
     }
     else     {
         struct symbols_AdtTable * w11_adt_430 = ct_symbols_sym_adt(ct_host->env.sym);
-        fprintf(ct_host->env.out, "%s(", ct_emit_ct_export_join(w11_adt_430->__symbols_structops_vptr->struct_at(w11_adt_430, si)->name, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2, ((*ct_ast_Arena_node(ct_host->env.arena, n)).suffix ? (*ct_ast_Arena_node(ct_host->env.arena, n)).suffix : "")));
+        fprintf(ct_host->env.out, "%s(", ct_emit_ct_EmitName_export_join(w11_adt_430->__symbols_structops_vptr->struct_at(w11_adt_430, si)->name, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2, ((*ct_ast_Arena_node(ct_host->env.arena, n)).suffix ? (*ct_ast_Arena_node(ct_host->env.arena, n)).suffix : "")));
     }
     if ((((*ct_ast_Arena_node(ct_host->env.arena, n)).aux == 9) && (!((ct_symbols_sym_ctx(ct_host->env.sym)->self_mode && ((*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).kind == N_VAR)) && (strcmp((*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).text2, "self") == 0)))))     {
         fputs("&", ct_host->env.out);
@@ -5725,11 +5726,11 @@ static int ct_emit_ct_EmitCallTail_emit_EmitCallTailOps_em_mc_aux11(void *self, 
         if (((!adts) || (adi >= nadts)))         {
             return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "the ADT row is missing");
         }
-        fprintf(ct_host->env.out, "%s(", ct_emit_ct_export_join(adts[adi].full, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2, ""));
+        fprintf(ct_host->env.out, "%s(", ct_emit_ct_EmitName_export_join(adts[adi].full, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2, ""));
     }
     else     {
         struct symbols_AdtTable * w11_adt_434 = ct_symbols_sym_adt(ct_host->env.sym);
-        fprintf(ct_host->env.out, "%s(", ct_emit_ct_export_join(w11_adt_434->__symbols_structops_vptr->struct_at(w11_adt_434, si)->name, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2, ""));
+        fprintf(ct_host->env.out, "%s(", ct_emit_ct_EmitName_export_join(w11_adt_434->__symbols_structops_vptr->struct_at(w11_adt_434, si)->name, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2, ""));
     }
     {
         int * pann = 0;
@@ -6582,7 +6583,7 @@ static int ct_emit_ct_EmitFunc_emit_EmitFuncOps_em_node_func(void *self, int n, 
     if (rnamesub)     {
         rname = rnamesub;
     }
-    fprintf(ct_host->env.out, "%s %s(", rname, (ct_host->gen.gtname[0] ? ct_host->gen.gtname : ct_emit_ct_export_name((*ct_ast_Arena_node(ct_host->env.arena, n)).text2)));
+    fprintf(ct_host->env.out, "%s %s(", rname, (ct_host->gen.gtname[0] ? ct_host->gen.gtname : ct_emit_ct_EmitName_export_name((*ct_ast_Arena_node(ct_host->env.arena, n)).text2)));
     c = (*ct_ast_Arena_node(ct_host->env.arena, n)).a;
     if (c == 0)     {
         fputs("void) ", ct_host->env.out);
@@ -6765,13 +6766,13 @@ static int ct_emit_ct_EmitFunc_emit_EmitFuncOps_em_node_ret(void *self, int n, i
         fputs(";\n", ct_host->env.out);
         if (sretain)         {
             emit_g_slices.expr->__emit_emitexprops_vptr->emit_indent(emit_g_slices.expr, ind);
-            fprintf(ct_host->env.out, "_ct_retval%d = %s_retain(&_ct_retval%d);\n", sret, ct_emit_ct_export_name(rpfx), sret);
+            fprintf(ct_host->env.out, "_ct_retval%d = %s_retain(&_ct_retval%d);\n", sret, ct_emit_ct_EmitName_export_name(rpfx), sret);
         }
     }
     else     {
         if ((sretain && (rtv >= 0)))         {
             emit_g_slices.expr->__emit_emitexprops_vptr->emit_indent(emit_g_slices.expr, ind);
-            fprintf(ct_host->env.out, "_ct_retval%d = %s_retain(&_ct_retval%d);\n", rtv, ct_emit_ct_export_name(rpfx), rtv);
+            fprintf(ct_host->env.out, "_ct_retval%d = %s_retain(&_ct_retval%d);\n", rtv, ct_emit_ct_EmitName_export_name(rpfx), rtv);
         }
     }
     for (r = (*ct_ast_Arena_node(ct_host->env.arena, n)).b; r >= 0; r = (*ct_ast_Arena_node(ct_host->env.arena, r)).next)     {
@@ -6797,7 +6798,7 @@ static int ct_emit_ct_EmitFunc_emit_EmitFuncOps_em_node_ret(void *self, int n, i
             }
             fputs(";\n", ct_host->env.out);
             emit_g_slices.expr->__emit_emitexprops_vptr->emit_indent(emit_g_slices.expr, ind);
-            fprintf(ct_host->env.out, "return (struct %s_iface){ (void *)_ct_box, &%s };\n", (*ct_ast_Arena_node(ct_host->env.arena, b)).text, ct_emit_ct_export_join((*ct_ast_Arena_node(ct_host->env.arena, b)).text2, (*ct_ast_Arena_node(ct_host->env.arena, b)).text, "_vtable"));
+            fprintf(ct_host->env.out, "return (struct %s_iface){ (void *)_ct_box, &%s };\n", (*ct_ast_Arena_node(ct_host->env.arena, b)).text, ct_emit_ct_EmitName_export_join((*ct_ast_Arena_node(ct_host->env.arena, b)).text2, (*ct_ast_Arena_node(ct_host->env.arena, b)).text, "_vtable"));
             return 0;
         }
     }
@@ -7041,7 +7042,7 @@ static int ct_emit_ct_EmitControl_emit_EmitControlOps_em_node_foreach(void *self
             }
             fputs(");\n", ct_host->env.out);
             emit_g_slices.expr->__emit_emitexprops_vptr->emit_indent(emit_g_slices.expr, (ind + 1));
-            fprintf(ct_host->env.out, "int _ct_foreach_n_%d = %s_len(_ct_foreach_c_%d);\n", k, ct_emit_ct_export_name(fname), k);
+            fprintf(ct_host->env.out, "int _ct_foreach_n_%d = %s_len(_ct_foreach_c_%d);\n", k, ct_emit_ct_EmitName_export_name(fname), k);
         }
         else         {
             emit_g_slices.expr->__emit_emitexprops_vptr->emit_indent(emit_g_slices.expr, (ind + 1));
@@ -7064,11 +7065,11 @@ static int ct_emit_ct_EmitControl_emit_EmitControlOps_em_node_foreach(void *self
     }
     emit_g_slices.expr->__emit_emitexprops_vptr->emit_indent(emit_g_slices.expr, (ind + 2));
     if (faux == 1)     {
-        fprintf(ct_host->env.out, "%s item = %s_get(_ct_foreach_c_%d, _ct_foreach_i_%d);\n", (*ct_ast_Arena_node(ct_host->env.arena, n)).text, ct_emit_ct_export_name(fname), k, k);
+        fprintf(ct_host->env.out, "%s item = %s_get(_ct_foreach_c_%d, _ct_foreach_i_%d);\n", (*ct_ast_Arena_node(ct_host->env.arena, n)).text, ct_emit_ct_EmitName_export_name(fname), k, k);
     }
     else     {
         if (faux == 2)         {
-            fprintf(ct_host->env.out, "%s item = %s_entry(_ct_foreach_c_%d, _ct_foreach_i_%d);\n", (*ct_ast_Arena_node(ct_host->env.arena, n)).text, ct_emit_ct_export_name(fname), k, k);
+            fprintf(ct_host->env.out, "%s item = %s_entry(_ct_foreach_c_%d, _ct_foreach_i_%d);\n", (*ct_ast_Arena_node(ct_host->env.arena, n)).text, ct_emit_ct_EmitName_export_name(fname), k, k);
         }
         else         {
             if (faux == 3)             {
@@ -9667,7 +9668,7 @@ static int ct_emit_ct_EmitSupport_emit_EmitSupportOps_em_expr_var(void *self, in
                 int vfi = w11_fns_141->__symbols_fnops_vptr->find_func(w11_fns_141, vn);
                 struct symbols_ParseCtx * w11_ctx_423 = ct_symbols_sym_ctx(ct_host->env.sym);
                 if (((((vfi >= 0) && (!w11_fns_141->__symbols_fnops_vptr->fn_at(w11_fns_141, vfi)->is_extern)) && (strcmp(w11_fns_141->__symbols_fnops_vptr->fn_at(w11_fns_141, vfi)->cname, "main") != 0)) && (w11_ctx_423->__symbols_declops_vptr->var_type_text(w11_ctx_423, vn) == 0)))                 {
-                    vn = ct_emit_ct_export_name(vn);
+                    vn = ct_emit_ct_EmitName_export_name(vn);
                 }
                 fputs(vn, ct_host->env.out);
             }
@@ -10048,7 +10049,7 @@ static __attribute__((unused)) int ct_oh_node_mentions(void * ctx, int n, const 
 }
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:782 */
 static __attribute__((unused)) const char * ct_oh_export_name(const char * name) {
-    return ct_emit_ct_export_name(name);
+    return ct_emit_ct_EmitName_export_name(name);
 }
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:788 */
 static __attribute__((unused)) const char * ct_oh_prefix(int kind) {

@@ -215,6 +215,7 @@ struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
+struct emit_ct_EmitName;
 struct emit_EmitEnv;
 struct emit_EmitUnitView;
 struct emit_EmitModes;
@@ -567,7 +568,7 @@ int ct_emit_Emitter_emit_proto(struct emit_Emitter *self, int i) {
     if ((w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->is_static || (((!w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->is_pub) && (!w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->is_extern)) && (strcmp(w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->cname, "main") != 0))))     {
         fputs("static __attribute__((unused)) ", _self->env.out);
     }
-    fprintf(_self->env.out, "%s %s(", w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->ret, (w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->is_extern ? w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->cname : ct_emit_ct_export_name(w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->cname)));
+    fprintf(_self->env.out, "%s %s(", w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->ret, (w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->is_extern ? w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->cname : ct_emit_ct_EmitName_export_name(w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->cname)));
     if (w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->nparams == 0)     {
         fputs("void", _self->env.out);
     }
@@ -620,10 +621,10 @@ int ct_emit_Emitter_emit_vtable_fwd(struct emit_Emitter *self, int prog) {
             }
             tname = _self->env.plan->__lir_lmoduleplanops_vptr->row_text(_self->env.plan, r);
             if (_self->env.plan->__lir_lmoduleplanops_vptr->row_aux(_self->env.plan, r))             {
-                fprintf(_self->env.out, "const struct %s_vtbl %s;\n", tname, ct_emit_ct_export_join(w11_adt_514->__symbols_structops_vptr->struct_at(w11_adt_514, si)->name, tname, "_vtable"));
+                fprintf(_self->env.out, "const struct %s_vtbl %s;\n", tname, ct_emit_ct_EmitName_export_join(w11_adt_514->__symbols_structops_vptr->struct_at(w11_adt_514, si)->name, tname, "_vtable"));
             }
             else             {
-                fprintf(_self->env.out, "static const struct %s_vtbl %s __attribute__((unused));\n", tname, ct_emit_ct_export_join(w11_adt_514->__symbols_structops_vptr->struct_at(w11_adt_514, si)->name, tname, "_vtable"));
+                fprintf(_self->env.out, "static const struct %s_vtbl %s __attribute__((unused));\n", tname, ct_emit_ct_EmitName_export_join(w11_adt_514->__symbols_structops_vptr->struct_at(w11_adt_514, si)->name, tname, "_vtable"));
             }
         }
         else         {
@@ -1195,7 +1196,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
         ekind[ne] = 0;
         eidx[ne] = i;
         esub[ne] = 0;
-        ekey[ne] = ct_emit_ct_export_name(r->t1);
+        ekey[ne] = ct_emit_ct_EmitName_export_name(r->t1);
         if ((!ekey[ne]))         {
             return _self->__emit_emitops_vptr->fail(_self, "out of memory");
         }
@@ -1226,7 +1227,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
             if (ne >= ABI_EMAX)             {
                 return _self->__emit_emitops_vptr->fail(_self, "too many ABI exports");
             }
-            fn = ct_emit_ct_export_name(ct_source_ct_internf("%s_from_%s", bobj[i], tn));
+            fn = ct_emit_ct_EmitName_export_name(ct_source_ct_internf("%s_from_%s", bobj[i], tn));
             if ((!fn))             {
                 return _self->__emit_emitops_vptr->fail(_self, "out of memory");
             }
@@ -1241,7 +1242,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
             if (ne >= ABI_EMAX)             {
                 return _self->__emit_emitops_vptr->fail(_self, "too many ABI exports");
             }
-            mn = ct_emit_ct_export_name(ct_source_ct_internf("%s_%s", bobj[i], bmeth[((i * ABI_BMETH_STRIDE) + j)]));
+            mn = ct_emit_ct_EmitName_export_name(ct_source_ct_internf("%s_%s", bobj[i], bmeth[((i * ABI_BMETH_STRIDE) + j)]));
             if ((!mn))             {
                 return _self->__emit_emitops_vptr->fail(_self, "out of memory");
             }
@@ -1252,7 +1253,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
             ne++;
         }
         {
-            const char * fn = ct_emit_ct_export_name(ct_source_ct_internf("%s_free", bobj[i]));
+            const char * fn = ct_emit_ct_EmitName_export_name(ct_source_ct_internf("%s_free", bobj[i]));
             if (ne >= ABI_EMAX)             {
                 return _self->__emit_emitops_vptr->fail(_self, "too many ABI exports");
             }
@@ -1633,7 +1634,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
         fprintf(f, "struct %s { int tag; void *self; };\n\n", bobj[i]);
         for (j = 0; j < bntype[i]; j++)         {
             const char * tn = btypes[((i * ABI_BTYPE_STRIDE) + j)];
-            const char * fn = ct_emit_ct_export_name(ct_source_ct_internf("%s_from_%s", bobj[i], tn));
+            const char * fn = ct_emit_ct_EmitName_export_name(ct_source_ct_internf("%s_from_%s", bobj[i], tn));
             if ((!fn))             {
                 return _self->__emit_emitops_vptr->fail(_self, "out of memory");
             }
@@ -1644,7 +1645,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
         }
         for (j = 0; j < bnmeth[i]; j++)         {
             struct program_AbiMethod * a = ct_program_abi_plan_at(bmrow[((i * ABI_BMETH_STRIDE) + j)]);
-            const char * fn = ct_emit_ct_export_name(ct_source_ct_internf("%s_%s", bobj[i], bmeth[((i * ABI_BMETH_STRIDE) + j)]));
+            const char * fn = ct_emit_ct_EmitName_export_name(ct_source_ct_internf("%s_%s", bobj[i], bmeth[((i * ABI_BMETH_STRIDE) + j)]));
             int t;
             if ((!fn))             {
                 return _self->__emit_emitops_vptr->fail(_self, "out of memory");
@@ -1700,7 +1701,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
             fputs("}\n\n", f);
         }
         {
-            const char * fn = ct_emit_ct_export_name(ct_source_ct_internf("%s_free", bobj[i]));
+            const char * fn = ct_emit_ct_EmitName_export_name(ct_source_ct_internf("%s_free", bobj[i]));
             if ((!fn))             {
                 return _self->__emit_emitops_vptr->fail(_self, "out of memory");
             }
@@ -1872,7 +1873,7 @@ static __attribute__((unused)) const char * ct_abi_obj_name(const char * trait) 
     if ((!raw))     {
         return 0;
     }
-    return ct_emit_ct_export_name(raw);
+    return ct_emit_ct_EmitName_export_name(raw);
 }
 /* selfhost/ct-ast/emit/EmitHeader.h.ct:1130 */
 static __attribute__((unused)) int ct_abi_sig_same(struct program_AbiMethod * a, struct program_AbiMethod * b) {

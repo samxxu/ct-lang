@@ -454,7 +454,7 @@ impl DeclTypeOps for DeclWriter {
                 fputs("/*@ct-lib*/\n", self->ctx->host->env.out);
             fprintf(self->ctx->host->env.out, "%s %s(",
                     (*self->ctx->host->env.arena->node(m)).text[0] ? (*self->ctx->host->env.arena->node(m)).text : "void",
-                    ct_export_join(tagp, (*self->ctx->host->env.arena->node(m)).text2, suf));
+                    ct_EmitName::export_join(tagp, (*self->ctx->host->env.arena->node(m)).text2, suf));
             if (!is_static) fprintf(self->ctx->host->env.out, "struct %s *", tagp);
             for (k = (*self->ctx->host->env.arena->node(m)).a; k > 0; k = (*self->ctx->host->env.arena->node(k)).next) {
                 if (!is_static || k != (*self->ctx->host->env.arena->node(m)).a) fputs(", ", self->ctx->host->env.out);
@@ -823,9 +823,9 @@ impl DeclTypeOps for DeclWriter {
             int link = (adts[adi].is_pub && self->ctx->plan->shell_u() >= 0) ? 0 : 1;
             fputs(link ? "static " : "", self->ctx->host->env.out);
             fprintf(self->ctx->host->env.out, "struct %s %s_retain(struct %s *);\n", tag,
-                    ct_export_name(tag), tag);
+                    ct_EmitName::export_name(tag), tag);
             fputs(link ? "static " : "", self->ctx->host->env.out);
-            fprintf(self->ctx->host->env.out, "void %s_release(struct %s *);\n", ct_export_name(tag), tag);
+            fprintf(self->ctx->host->env.out, "void %s_release(struct %s *);\n", ct_EmitName::export_name(tag), tag);
         }
         return 0;
     }
@@ -1005,7 +1005,7 @@ impl DeclSurfaceOps for DeclWriter {
                     if (node < 0 || node >= symbols::sym_adt(self->ctx->host->env.sym)->nstructs) continue;
                     struct AdtTable *w11_adt_520 = symbols::sym_adt(self->ctx->host->env.sym);
                     fprintf(self->ctx->host->env.out, "extern const struct %s_vtbl %s;\n",
-                            tname, ct_export_join(
+                            tname, ct_EmitName::export_join(
                                 w11_adt_520->struct_at(node)->name,
                                 tname, "_vtable"));
                 }
@@ -1183,7 +1183,7 @@ impl DeclImplOps for DeclWriter {
                         fputs("__attribute__((unused)) ", self->ctx->host->env.out);
                 }
                 fprintf(self->ctx->host->env.out, "%s(void *self",
-                        ct_export_join3(w11_adt_524->struct_at(si)->name,
+                        ct_EmitName::export_join3(w11_adt_524->struct_at(si)->name,
                                         tname, mslot));
                 k = (*self->ctx->host->env.arena->node(m)).a;
                 while (k > 0) {
@@ -1284,11 +1284,11 @@ impl DeclImplOps for DeclWriter {
                    exported one is reachable from the consumer unit instead */
                 if (self->vtable_exported(si, tname))
                     fprintf(self->ctx->host->env.out, "const struct %s_vtbl %s = {\n",
-                            tname, ct_export_join(w11_adt_527->struct_at(si)->name,
+                            tname, ct_EmitName::export_join(w11_adt_527->struct_at(si)->name,
                                                   tname, "_vtable"));
                 else
                     fprintf(self->ctx->host->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n",
-                            tname, ct_export_join(w11_adt_527->struct_at(si)->name,
+                            tname, ct_EmitName::export_join(w11_adt_527->struct_at(si)->name,
                                                   tname, "_vtable"));
                 u = 0;
                 for (m = (*self->ctx->host->env.arena->node(n)).a; m >= 0; m = (*self->ctx->host->env.arena->node(m)).next) {
@@ -1299,7 +1299,7 @@ impl DeclImplOps for DeclWriter {
                     if (u > 0) fputs(",\n", self->ctx->host->env.out);
                     struct AdtTable *w11_adt_528 = symbols::sym_adt(self->ctx->host->env.sym);
                     fprintf(self->ctx->host->env.out, "    .%s = %s", vsl,
-                            ct_export_join3(w11_adt_528->struct_at(si)->name,
+                            ct_EmitName::export_join3(w11_adt_528->struct_at(si)->name,
                                             tname, vsl));
                     u++;
                 }
@@ -1313,7 +1313,7 @@ impl DeclImplOps for DeclWriter {
                         if (u > 0) fputs(",\n", self->ctx->host->env.out);
                         struct AdtTable *w11_adt_529 = symbols::sym_adt(self->ctx->host->env.sym);
                         fprintf(self->ctx->host->env.out, "    .%s = %s", dsl,
-                                ct_export_join3(w11_adt_529->struct_at(si)->name,
+                                ct_EmitName::export_join3(w11_adt_529->struct_at(si)->name,
                                                 tname, dsl));
                         u++;
                     }
@@ -1402,7 +1402,7 @@ impl DeclImplOps for DeclWriter {
                     && (*self->ctx->host->env.arena->node(m)).d == 1)
                     fputs("__attribute__((visibility(\"default\"))) ", self->ctx->host->env.out);
                 fprintf(self->ctx->host->env.out, "%s %s(", mret,
-                        ct_export_join(tag, (*self->ctx->host->env.arena->node(m)).text2, suf));
+                        ct_EmitName::export_join(tag, (*self->ctx->host->env.arena->node(m)).text2, suf));
                 if (!is_static)
                     fprintf(self->ctx->host->env.out, "struct %s *self", tag);
                 k = (*self->ctx->host->env.arena->node(m)).a;
@@ -1536,11 +1536,11 @@ impl DeclImplOps for DeclWriter {
                         if (self->emit_default_method(si, stype, ti, dm, n) != 0) return -1;
                     if (self->vtable_exported(si, tname))
                         fprintf(self->ctx->host->env.out, "const struct %s_vtbl %s = {\n",
-                                tname, ct_export_join(w11_adt_533->struct_at(si)->name,
+                                tname, ct_EmitName::export_join(w11_adt_533->struct_at(si)->name,
                                                       tname, "_vtable"));
                     else
                         fprintf(self->ctx->host->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n",
-                                tname, ct_export_join(w11_adt_533->struct_at(si)->name,
+                                tname, ct_EmitName::export_join(w11_adt_533->struct_at(si)->name,
                                                       tname, "_vtable"));
                     for (dm = 0; dm < symbols::sym_adt(self->ctx->host->env.sym)->traits[ti].nm; dm++) {
                         const char *asl = semantics::ct_trait_slot_text(ti, dm);
@@ -1548,7 +1548,7 @@ impl DeclImplOps for DeclWriter {
                         if (dm > 0) fputs(",\n", self->ctx->host->env.out);
                         struct AdtTable *w11_adt_539 = symbols::sym_adt(self->ctx->host->env.sym);
                         fprintf(self->ctx->host->env.out, "    .%s = %s", asl,
-                                ct_export_join3(w11_adt_539->struct_at(si)->name,
+                                ct_EmitName::export_join3(w11_adt_539->struct_at(si)->name,
                                                 tname, asl));
                     }
                     fputs("\n};\n\n", self->ctx->host->env.out);
@@ -1659,7 +1659,7 @@ impl DeclImplOps for DeclWriter {
                         fprintf(self->ctx->host->env.out,
                                 "    if (_self->%s.h != 0) (void)%s_release(&_self->%s);\n",
                                 w11_adt_553->struct_field_at(si, fi)->name,
-                                ct_export_name(base),
+                                ct_EmitName::export_name(base),
                                 w11_adt_553->struct_field_at(si, fi)->name);
                         used = 1;
                         continue;
@@ -1703,7 +1703,7 @@ impl DeclImplOps for DeclWriter {
                             && semantics::ct_OwnRec::adt_owns(own_host(), ai2, 0)) {
                             fprintf(self->ctx->host->env.out,
                                     "    %s(&_self->%s);\n",
-                                    ct_export_join(adts2[ai2].full, "release", ""),
+                                    ct_EmitName::export_join(adts2[ai2].full, "release", ""),
                                     w11_adt_550->struct_field_at(si, fi)->name);
                             used = 1;
                         }
@@ -2290,7 +2290,7 @@ impl DeclEmitOps for DeclWriter {
             fprintf(self->ctx->host->env.out, "static %s ", sig->ret);
             struct AdtTable *w11_adt_567 = symbols::sym_adt(self->ctx->host->env.sym);
             fprintf(self->ctx->host->env.out, "%s(void *self",
-                    ct_export_join3(w11_adt_567->struct_at(si)->name,
+                    ct_EmitName::export_join3(w11_adt_567->struct_at(si)->name,
                                     symbols::sym_adt(self->ctx->host->env.sym)->traits[ti].name, dslot));
         }
         ai = 0;

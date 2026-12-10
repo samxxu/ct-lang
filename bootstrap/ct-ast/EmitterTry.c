@@ -163,6 +163,7 @@ struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
+struct emit_ct_EmitName;
 struct emit_EmitEnv;
 struct emit_EmitUnitView;
 struct emit_EmitModes;
@@ -537,7 +538,7 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
             if ((!((((*ct_ast_Arena_node(_self->env.arena, m)).d == 1) || (_self->view.cur_unit == (-1))) || (w11_adt_414->__symbols_structops_vptr->struct_at(w11_adt_414, si)->owner == _self->view.cur_unit))))             {
                 continue;
             }
-            fprintf(_self->env.out, "%s_release(&%s.%s); ", ct_emit_ct_export_name(base), tmp, field);
+            fprintf(_self->env.out, "%s_release(&%s.%s); ", ct_emit_ct_EmitName_export_name(base), tmp, field);
             return 0;
         }
     }

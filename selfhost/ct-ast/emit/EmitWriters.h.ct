@@ -781,7 +781,7 @@ static int oh_node_mentions(void *ctx, int n, const char *name)
 /* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static const char *oh_export_name(const char *name)
 {
-    return ct_export_name(name);
+    return ct_EmitName::export_name(name);
 }
 
 /* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
@@ -2749,7 +2749,7 @@ impl EmitInitOps for ct_EmitInit {
                     et = source::ct_scratch_fmt("%.*s", e0 - fs, t + fs);
                 }
                 if (sb_text_place_p(et))
-                    fprintf(ct_host->env.out, "%s_retain(&", ct_export_name(sb_prefix(kind)));
+                    fprintf(ct_host->env.out, "%s_retain(&", ct_EmitName::export_name(sb_prefix(kind)));
                 else
                     kind = 0;
             } else {
@@ -2854,7 +2854,7 @@ impl EmitInitOps for ct_EmitInit {
             elem = (*ct_host->env.arena->node(n)).text;
             iname = (*ct_host->env.arena->node(n)).text2;
             if (iname[0])
-                fprintf(ct_host->env.out, " = %s_from((%s[%d]){ ", ct_export_name(iname), elem, count);
+                fprintf(ct_host->env.out, " = %s_from((%s[%d]){ ", ct_EmitName::export_name(iname), elem, count);
             else
                 fputs(" = { ", ct_host->env.out);
             save_k = ct_host->closure.range_k;
@@ -2883,10 +2883,10 @@ impl EmitInitOps for ct_EmitInit {
             iname = (*ct_host->env.arena->node(n)).text2;
             count = (*ct_host->env.arena->node(n)).aux;
             if (count <= 0) {
-                fprintf(ct_host->env.out, " = %s_from(0, 0)", ct_export_name(iname));
+                fprintf(ct_host->env.out, " = %s_from(0, 0)", ct_EmitName::export_name(iname));
                 return 0;
             }
-            fprintf(ct_host->env.out, " = %s_from((%s[%d]){ ", ct_export_name(iname), elem, count);
+            fprintf(ct_host->env.out, " = %s_from((%s[%d]){ ", ct_EmitName::export_name(iname), elem, count);
             for (e = (*ct_host->env.arena->node(n)).a; e >= 0; e = (*ct_host->env.arena->node(e)).next) {
                 if (e != (*ct_host->env.arena->node(n)).a) fputs(", ", ct_host->env.out);
                 if (g_slices.expr->emit_expr( e) != 0) return -1;
@@ -2906,10 +2906,10 @@ impl EmitInitOps for ct_EmitInit {
             iname = (*ct_host->env.arena->node(n)).text2;
             count = (*ct_host->env.arena->node(n)).aux;
             if (count <= 0) {
-                fprintf(ct_host->env.out, " = %s_from(0, 0)", ct_export_name(iname));
+                fprintf(ct_host->env.out, " = %s_from(0, 0)", ct_EmitName::export_name(iname));
                 return 0;
             }
-            fprintf(ct_host->env.out, " = %s_from((%s[%d]){ ", ct_export_name(iname), entry, count);
+            fprintf(ct_host->env.out, " = %s_from((%s[%d]){ ", ct_EmitName::export_name(iname), entry, count);
             for (it = (*ct_host->env.arena->node(n)).a; it >= 0; it = (*ct_host->env.arena->node(it)).next) {
                 if (it != (*ct_host->env.arena->node(n)).a) fputs(", ", ct_host->env.out);
                 fputc('{', ct_host->env.out);
@@ -3454,9 +3454,9 @@ impl EmitArgTempOps for ct_EmitArgTemp {
                 name = (*ct_host->env.arena->node(ast::calltemps_argtemp_at( i)->temp)).text2;
                 if (sb_life_needs_handle_guard(pfx))
                     fprintf(ct_host->env.out, "if (%s.h != 0) (void)%s_release(&%s); ",
-                            name, ct_export_name(pfx), name);
+                            name, ct_EmitName::export_name(pfx), name);
                 else
-                    fprintf(ct_host->env.out, "%s_release(&%s); ", ct_export_name(pfx), name);
+                    fprintf(ct_host->env.out, "%s_release(&%s); ", ct_EmitName::export_name(pfx), name);
             }
             return 0;
         }
@@ -3567,10 +3567,10 @@ impl EmitArgTempOps for ct_EmitArgTemp {
                 g_slices.expr->emit_indent( ind);
                 if (sb_life_needs_handle_guard(pfx))
                     fprintf(ct_host->env.out, "if (%s.h != 0) (void)%s_release(&%s);\n",
-                            name, ct_export_name(pfx), name);
+                            name, ct_EmitName::export_name(pfx), name);
                 else
                     fprintf(ct_host->env.out, "%s_release(&%s);\n",
-                            ct_export_name(pfx), name);
+                            ct_EmitName::export_name(pfx), name);
             }
             /* A void call (or a discarded statement result) has no value to read
                back. The marker is non-empty so a later expression context prints
@@ -4302,7 +4302,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
                         retain = 0;
                 }
                 fprintf(ct_host->env.out, ".%s = (", adts2[adi2].variants[v2].fields[f2].name);
-                if (retain) fprintf(ct_host->env.out, "%s_retain(&", ct_export_name(pfx));
+                if (retain) fprintf(ct_host->env.out, "%s_retain(&", ct_EmitName::export_name(pfx));
                 if (g_slices.expr->emit_expr( a2) != 0) return -1;
                 if (retain) fputs(")", ct_host->env.out);
                 fputs(")", ct_host->env.out);
@@ -4463,7 +4463,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
             }
             fprintf(ct_host->env.out, "(struct %s_iface){ (void *)0, &%s }",
                     (*ct_host->env.arena->node(n)).text,
-                    ct_export_name(source::ct_scratch_fmt("%s_vtable",
+                    ct_EmitName::export_name(source::ct_scratch_fmt("%s_vtable",
                         (*ct_host->env.arena->node(n)).text2)));
             return 0;
         }
@@ -4476,7 +4476,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
             if (g_slices.expr->emit_expr( src) != 0) return -1;
         }
         fprintf(ct_host->env.out, ", &%s }",
-                ct_export_join((*ct_host->env.arena->node(n)).text2, (*ct_host->env.arena->node(n)).text, "_vtable"));
+                ct_EmitName::export_join((*ct_host->env.arena->node(n)).text2, (*ct_host->env.arena->node(n)).text, "_vtable"));
         return 0;
     }
     int em_expr_cast(int n, int nk)
@@ -4670,7 +4670,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
             if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).b) != 0) return -1;
             fputs("]", ct_host->env.out);
         } else {
-            fprintf(ct_host->env.out, "%s_get(", ct_export_name((*ct_host->env.arena->node(n)).text));
+            fprintf(ct_host->env.out, "%s_get(", ct_EmitName::export_name((*ct_host->env.arena->node(n)).text));
             if (use_temp) fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out);
             else if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
             fputs(", ", ct_host->env.out);
@@ -4890,7 +4890,7 @@ impl EmitCallOps for ct_EmitCall {
             if (cfi >= 0
                 && !w11_fns_136->fn_at(cfi)->is_extern
                 && strcmp(w11_fns_136->fn_at(cfi)->cname, "main") != 0)
-                callee = ct_export_name(callee);
+                callee = ct_EmitName::export_name(callee);
             fprintf(ct_host->env.out, "%s(", callee);
         }
         c = (*ct_host->env.arena->node(n)).a;
@@ -5263,7 +5263,7 @@ impl EmitCallTailOps for ct_EmitCallTail {
             "type argument '%s' cannot satisfy trait '%s' (not a struct)",
             ct_host->gen.gtarg[0], (*ct_host->env.arena->node(n)).text));
     }
-    fprintf(ct_host->env.out, "%s.%s(", ct_export_join(
+    fprintf(ct_host->env.out, "%s.%s(", ct_EmitName::export_join(
                 w11_adt_425->struct_at(si)->name,
                 (*ct_host->env.arena->node(n)).text, "_vtable"),
             (*ct_host->env.arena->node(n)).text2);
@@ -5342,12 +5342,12 @@ impl EmitCallTailOps for ct_EmitCallTail {
         adts = symbols::sym_adt(ct_host->env.sym)->regs->adt.ct_adts(&nadts);
         if (!adts || adi >= nadts)
             return ct_host->fail_from(n, "the ADT row is missing");
-        fprintf(ct_host->env.out, "%s(", ct_export_join(adts[adi].full,
+        fprintf(ct_host->env.out, "%s(", ct_EmitName::export_join(adts[adi].full,
                 (*ct_host->env.arena->node(n)).text2,
                 (*ct_host->env.arena->node(n)).suffix ? (*ct_host->env.arena->node(n)).suffix : ""));
     } else {
                 struct AdtTable *w11_adt_430 = symbols::sym_adt(ct_host->env.sym);
-        fprintf(ct_host->env.out, "%s(", ct_export_join(
+        fprintf(ct_host->env.out, "%s(", ct_EmitName::export_join(
                 w11_adt_430->struct_at(si)->name,
                 (*ct_host->env.arena->node(n)).text2,
                 (*ct_host->env.arena->node(n)).suffix ? (*ct_host->env.arena->node(n)).suffix : ""));
@@ -5412,11 +5412,11 @@ impl EmitCallTailOps for ct_EmitCallTail {
         adts = symbols::sym_adt(ct_host->env.sym)->regs->adt.ct_adts(&nadts);
         if (!adts || adi >= nadts)
             return ct_host->fail_from(n, "the ADT row is missing");
-        fprintf(ct_host->env.out, "%s(", ct_export_join(adts[adi].full,
+        fprintf(ct_host->env.out, "%s(", ct_EmitName::export_join(adts[adi].full,
                 (*ct_host->env.arena->node(n)).text2, ""));
     } else {
                 struct AdtTable *w11_adt_434 = symbols::sym_adt(ct_host->env.sym);
-        fprintf(ct_host->env.out, "%s(", ct_export_join(
+        fprintf(ct_host->env.out, "%s(", ct_EmitName::export_join(
                 w11_adt_434->struct_at(si)->name,
                 (*ct_host->env.arena->node(n)).text2, ""));
     }
@@ -6176,7 +6176,7 @@ impl EmitFuncOps for ct_EmitFunc {
         if (rnamesub) rname = rnamesub;
         fprintf(ct_host->env.out, "%s %s(", rname,
                 ct_host->gen.gtname[0] ? ct_host->gen.gtname
-                                : ct_export_name((*ct_host->env.arena->node(n)).text2));
+                                : ct_EmitName::export_name((*ct_host->env.arena->node(n)).text2));
         c = (*ct_host->env.arena->node(n)).a;
         if (c == 0) {
             fputs("void) ", ct_host->env.out);
@@ -6383,12 +6383,12 @@ impl EmitFuncOps for ct_EmitFunc {
             if (sretain) {
                 g_slices.expr->emit_indent( ind);
                 fprintf(ct_host->env.out, "_ct_retval%d = %s_retain(&_ct_retval%d);\n",
-                        sret, ct_export_name(rpfx), sret);
+                        sret, ct_EmitName::export_name(rpfx), sret);
             }
         } else if (sretain && rtv >= 0) {
             g_slices.expr->emit_indent( ind);
             fprintf(ct_host->env.out, "_ct_retval%d = %s_retain(&_ct_retval%d);\n",
-                    rtv, ct_export_name(rpfx), rtv);
+                    rtv, ct_EmitName::export_name(rpfx), rtv);
         }
         /* the parser hangs the scope's releases off `b`; they run at the
            return's own indentation, before the value leaves (SH-33) */
@@ -6423,7 +6423,7 @@ impl EmitFuncOps for ct_EmitFunc {
                 g_slices.expr->emit_indent( ind);
                 fprintf(ct_host->env.out, "return (struct %s_iface){ (void *)_ct_box, &%s };\n",
                         (*ct_host->env.arena->node(b)).text,
-                        ct_export_join((*ct_host->env.arena->node(b)).text2,
+                        ct_EmitName::export_join((*ct_host->env.arena->node(b)).text2,
                                        (*ct_host->env.arena->node(b)).text, "_vtable"));
                 return 0;
             }
@@ -6651,7 +6651,7 @@ impl EmitControlOps for ct_EmitControl {
             fputs(");\n", ct_host->env.out);
             g_slices.expr->emit_indent( ind + 1);
             fprintf(ct_host->env.out, "int _ct_foreach_n_%d = %s_len(_ct_foreach_c_%d);\n",
-                    k, ct_export_name(fname), k);
+                    k, ct_EmitName::export_name(fname), k);
         } else {
             g_slices.expr->emit_indent( ind + 1);
             fprintf(ct_host->env.out, "int _ct_foreach_n_%d = (int)(sizeof(", k);
@@ -6674,11 +6674,11 @@ impl EmitControlOps for ct_EmitControl {
         if (faux == 1)
             fprintf(ct_host->env.out,
                     "%s item = %s_get(_ct_foreach_c_%d, _ct_foreach_i_%d);\n",
-                    (*ct_host->env.arena->node(n)).text, ct_export_name(fname), k, k);
+                    (*ct_host->env.arena->node(n)).text, ct_EmitName::export_name(fname), k, k);
         else if (faux == 2)
             fprintf(ct_host->env.out,
                     "%s item = %s_entry(_ct_foreach_c_%d, _ct_foreach_i_%d);\n",
-                    (*ct_host->env.arena->node(n)).text, ct_export_name(fname), k, k);
+                    (*ct_host->env.arena->node(n)).text, ct_EmitName::export_name(fname), k, k);
         else if (faux == 3)
             fprintf(ct_host->env.out,
                     "%s item = (*(%s *)_ct_slice_at(_ct_foreach_c_%d, _ct_foreach_i_%d, sizeof(%s)));\n",
@@ -8714,7 +8714,7 @@ impl EmitSupportOps for ct_EmitSupport {
                 && !w11_fns_141->fn_at(vfi)->is_extern
                 && strcmp(w11_fns_141->fn_at(vfi)->cname, "main") != 0
                 && w11_ctx_423->var_type_text(vn) == 0)
-                vn = ct_export_name(vn);
+                vn = ct_EmitName::export_name(vn);
             fputs(vn, ct_host->env.out);
         }
         return 0;

@@ -150,7 +150,7 @@ pub int emit_proto( int i){
         fprintf(self->env.out, "%s %s(", w11_fns_151->fn_at(i)->ret,
                 w11_fns_151->fn_at(i)->is_extern
                     ? w11_fns_151->fn_at(i)->cname
-                    : ct_export_name(w11_fns_151->fn_at(i)->cname));
+                    : ct_EmitName::export_name(w11_fns_151->fn_at(i)->cname));
         if (w11_fns_151->fn_at(i)->nparams == 0) {
             fputs("void", self->env.out);
         } else {
@@ -194,11 +194,11 @@ pub int emit_vtable_fwd( int prog){
                 tname = self->env.plan->row_text(r);
                 if (self->env.plan->row_aux(r))
                     fprintf(self->env.out, "const struct %s_vtbl %s;\n",
-                            tname, ct_export_join(w11_adt_514->struct_at(si)->name,
+                            tname, ct_EmitName::export_join(w11_adt_514->struct_at(si)->name,
                                                   tname, "_vtable"));
                 else
                     fprintf(self->env.out, "static const struct %s_vtbl %s __attribute__((unused));\n",
-                            tname, ct_export_join(w11_adt_514->struct_at(si)->name,
+                            tname, ct_EmitName::export_join(w11_adt_514->struct_at(si)->name,
                                                   tname, "_vtable"));
             } else if (kind == LPS_DROPPROTO) {
             struct AdtTable *w11_adt_516 = symbols::sym_adt(self->env.sym);
@@ -637,7 +637,7 @@ pub int write_abi_header( const char *path){
             ekind[ne] = 0;
             eidx[ne] = i;
             esub[ne] = 0;
-            ekey[ne] = ct_export_name(r->t1);
+            ekey[ne] = ct_EmitName::export_name(r->t1);
             if (!ekey[ne]) return self->fail("out of memory");
             ne++;
         }
@@ -659,20 +659,20 @@ pub int write_abi_header( const char *path){
                 const char *tn = btypes[i * ABI_BTYPE_STRIDE + j];
                 const char *fn;
                 if (ne >= ABI_EMAX) return self->fail("too many ABI exports");
-                fn = ct_export_name(source::ct_internf("%s_from_%s", bobj[i], tn));
+                fn = ct_EmitName::export_name(source::ct_internf("%s_from_%s", bobj[i], tn));
                 if (!fn) return self->fail("out of memory");
                 ekind[ne] = 2; eidx[ne] = i; esub[ne] = j; ekey[ne] = fn; ne++;
             }
             for (j = 0; j < bnmeth[i]; j++) {
                 const char *mn;
                 if (ne >= ABI_EMAX) return self->fail("too many ABI exports");
-                mn = ct_export_name(source::ct_internf("%s_%s", bobj[i],
+                mn = ct_EmitName::export_name(source::ct_internf("%s_%s", bobj[i],
                         bmeth[i * ABI_BMETH_STRIDE + j]));
                 if (!mn) return self->fail("out of memory");
                 ekind[ne] = 3; eidx[ne] = i; esub[ne] = j; ekey[ne] = mn; ne++;
             }
             {
-                const char *fn = ct_export_name(source::ct_internf("%s_free", bobj[i]));
+                const char *fn = ct_EmitName::export_name(source::ct_internf("%s_free", bobj[i]));
                 if (ne >= ABI_EMAX) return self->fail("too many ABI exports");
                 if (!fn) return self->fail("out of memory");
                 ekind[ne] = 4; eidx[ne] = i; esub[ne] = 0; ekey[ne] = fn; ne++;
@@ -920,7 +920,7 @@ pub int write_abi_source( const char *path){
             fprintf(f, "struct %s { int tag; void *self; };\n\n", bobj[i]);
             for (j = 0; j < bntype[i]; j++) {
                 const char *tn = btypes[i * ABI_BTYPE_STRIDE + j];
-                const char *fn = ct_export_name(source::ct_internf("%s_from_%s", bobj[i], tn));
+                const char *fn = ct_EmitName::export_name(source::ct_internf("%s_from_%s", bobj[i], tn));
                 if (!fn) return self->fail("out of memory");
                 fprintf(f, "__attribute__((visibility(\"default\"))) struct %s *%s(struct %s *self) {\n",
                         bobj[i], fn, tn);
@@ -931,7 +931,7 @@ pub int write_abi_source( const char *path){
             }
             for (j = 0; j < bnmeth[i]; j++) {
                 struct AbiMethod *a = program::abi_plan_at(bmrow[i * ABI_BMETH_STRIDE + j]);
-                const char *fn = ct_export_name(source::ct_internf("%s_%s", bobj[i],
+                const char *fn = ct_EmitName::export_name(source::ct_internf("%s_%s", bobj[i],
                         bmeth[i * ABI_BMETH_STRIDE + j]));
                 int t;
                 if (!fn) return self->fail("out of memory");
@@ -967,7 +967,7 @@ pub int write_abi_source( const char *path){
                 fputs("}\n\n", f);
             }
             {
-                const char *fn = ct_export_name(source::ct_internf("%s_free", bobj[i]));
+                const char *fn = ct_EmitName::export_name(source::ct_internf("%s_free", bobj[i]));
                 if (!fn) return self->fail("out of memory");
                 fprintf(f, "__attribute__((visibility(\"default\"))) void %s(struct %s *self) {\n",
                         fn, bobj[i]);
@@ -1124,7 +1124,7 @@ static const char *abi_obj_name(const char *trait)
 {
     const char *raw = source::ct_internf("%sObj", trait ? trait : "");
     if (!raw) return 0;
-    return ct_export_name(raw);
+    return ct_EmitName::export_name(raw);
 }
 
 static int abi_sig_same(struct AbiMethod *a, struct AbiMethod *b)
