@@ -1,0 +1,10 @@
+# Antigravity boundary-audit findings (2026-12-11)
+id	area	severity	status	disposition	issue
+B-1	emit/P0	critical	open	fix	#line filename injection	issues/selfhost/sh164-line-filename-injection.md
+B-2	lib/core/P1	high	open	fix	runtime format string	issues/selfhost/sh165-runtime-format-string.md
+B-3	lib/core/P1	high	open	fix	CharStr fill/copy capacity	issues/selfhost/sh166-charstr-capacity-oob.md
+B-4	abi/P1	high	open	fix	.m.ct macro ABI + ABI_HASH	issues/selfhost/sh167-mct-macro-abi-hash.md
+B-5	c-boundary/P1	high	merged	extend SH-158	strict attribute/implicit C	issues/selfhost/sh158-c-boundary-whitespace-bypass.md
+B-6	abi/P1	high	merged	extend SH-161	--lib self-containment/archive	issues/selfhost/sh161-lib-abi-surface-leak.md
+B-7	env/P2	medium	merged	extend SH-163	CT_CORE_DIR/wrap	issues/selfhost/sh163-c-boundary-env-override.md
+B-8	contract	medium	design	no issue	B-form NULL/UAF; Str dangling; callback void*	-

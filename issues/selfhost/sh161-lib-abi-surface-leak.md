@@ -36,3 +36,9 @@
 - `nm -g` 与 `.abi.h` 精确一致；
 - C consumer 正例；
 - `.abi.c` 不泄漏私有布局。
+
+## 补充（2026-12-11）
+
+- `.abi.h` 缺 `size_t`/stdint 自包含；
+- archive 可导出未契约的 `pub`/method/bridge；
+- `ABI_HASH` 全签名问题归 SH-167。

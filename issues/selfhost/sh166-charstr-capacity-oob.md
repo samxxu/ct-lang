@@ -1,0 +1,32 @@
+# SH-166 · `CharStr.fill`/`copy_from` 无容量导致越界
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | lib/core / C boundary |
+| 严重度 | **High** |
+| 状态 | **open** |
+| 锚点 | `v1.7.0`，2026-12-11 |
+| 来源 | [边界审计](../../docs/reviews/2026-12-11-antigravity-boundary-audit-evaluation.md) B-3 |
+
+## 现象
+
+```ct
+char buf[4];
+char *p = buf;
+p.fill(65, 64);     /* 写入 64 字节到 4 字节栈缓冲 */
+```
+
+`CharStr.fill` 包装 `memset`，`copy_from`/`move_from` 包装 `memcpy`/`memmove`，但没有目标容量参数，直接越界。
+
+## 修复
+
+- API 增加 `cap` 参数并检查 `n <= cap`；
+- 或返回错误/截断；
+- 或把低层 API 移出默认 `core`；
+- 加负例和 C 边界夹具。
+
+## 验收
+
+- `fill`/`copy_from`/`move_from` 越界负例被拒绝/安全截断；
+- 正常使用不破坏；
+- 不改变 `Str`/`String` 语义。

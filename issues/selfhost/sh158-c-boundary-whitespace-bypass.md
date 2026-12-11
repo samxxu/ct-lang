@@ -38,3 +38,9 @@ int main(void) { system("true"); return 0; }
 - 裸原型/`system()` 负例红；
 - 合法 `.m.ct` 正例不误伤；
 - 不改变允许边界的正常程序。
+
+## 补充（2026-12-11）
+
+- `__attribute__((constructor))` 可在默认 strict 下注入 pre-main 代码；
+- bare C 原型/未声明 libc 调用（`system`）可通过；
+- 与 SH-164 的 `#line` 注入分开修。

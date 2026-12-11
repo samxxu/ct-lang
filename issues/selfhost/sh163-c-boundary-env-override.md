@@ -25,3 +25,8 @@
 - env 不能弱化显式 strict；
 - 父包 allow 不影响子目录独立文件；
 - 正常 `.m.ct`/package 不误伤。
+
+## 补充（2026-12-11）
+
+- `CT_CORE_DIR` 可替换 core shim 并注入 constructor；
+- `test/c-boundary-wrap.sh` 可把单文件 allow 扩大为进程级。
