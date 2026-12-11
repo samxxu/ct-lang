@@ -268,6 +268,218 @@ impl ct_PsUtilNs {
 }
 }
 
+/* SH-158: the C preprocessor allows `# include`, `#\tdefine` and comments
+   between the `#` and the directive name, but the strict-boundary checks used
+   `tok_prefix("#include")` on the raw line. That made every check skippable by
+   one space. The helpers below are the one normaliser the parser, the `.m.ct`
+   prologue rules and the include-evidence scan share: skip `#`, horizontal
+   whitespace and comments, then read the directive name. */
+impl ct_PsUtilNs {
+    pub static int pp_id0(int c)
+    {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
+    }
+
+    pub static int pp_idc(int c)
+    {
+        return ct_PsUtilNs::pp_id0(c) || (c >= '0' && c <= '9');
+    }
+
+    /* The byte after a run of horizontal whitespace and comments. A comment
+       that reaches the token end consumes the rest; the keyword reader then
+       fails instead of reading a directive the line does not spell. */
+    pub static int pp_skip(const char *t, int len, int p)
+    {
+        for (;;) {
+            while (p < len && (t[p] == ' ' || t[p] == '\t' || t[p] == '\r')) p++;
+            if (p + 1 < len && t[p] == '/' && t[p + 1] == '*') {
+                p += 2;
+                while (p + 1 < len && !(t[p] == '*' && t[p + 1] == '/')) p++;
+                if (p + 1 < len) p += 2;
+                else p = len;
+                continue;
+            }
+            if (p + 1 < len && t[p] == '/' && t[p + 1] == '/') {
+                p = len;
+                continue;
+            }
+            break;
+        }
+        return p;
+    }
+
+    /* The directive name after the normalised `#`, as an interned text: 0
+       when the line has no name. Returning a pool text keeps the caller free
+       of a fixed buffer and lets it compare with strcmp. */
+    pub static const char *pp_keyword(const char *t, int len)
+    {
+        int p, b;
+
+        p = 0;
+        if (p < len && t[p] == '#') p++;
+        p = ct_PsUtilNs::pp_skip(t, len, p);
+        b = p;
+        if (p >= len || !ct_PsUtilNs::pp_id0((unsigned char)t[p])) return (const char *)0;
+        /* Ct's own `#ct-raw` / `#ct-endraw` carry a hyphen; C directive
+           names do not, but the one reader has to spell both. */
+        while (p < len && (ct_PsUtilNs::pp_idc((unsigned char)t[p]) || t[p] == '-')) p++;
+        return source::ct_InternNs::intern_len(t + b, p - b);
+    }
+
+    /* The delimited header token of an `#include`, opening delimiter included
+       (`"x.shim.h"` / `<stdio.h>`). Trailing whitespace and comments are
+       accepted; anything else means the line is not a plain include. */
+    pub static int pp_include_span(const char *t, int len, int *hs, int *he)
+    {
+        int p, e, b;
+        char close;
+
+        p = 0;
+        if (p < len && t[p] == '#') p++;
+        p = ct_PsUtilNs::pp_skip(t, len, p);
+        if (len - p < 7 || memcmp(t + p, "include", 7) != 0
+            || (p + 7 < len && ct_PsUtilNs::pp_idc((unsigned char)t[p + 7])))
+            return -1;
+        p += 7;
+        p = ct_PsUtilNs::pp_skip(t, len, p);
+        if (p >= len || (t[p] != '"' && t[p] != '<')) return -1;
+        close = (t[p] == '"') ? '"' : '>';
+        b = p;
+        p++;
+        e = p;
+        while (e < len && t[e] != close) e++;
+        if (e >= len) return -1;
+        e++;
+        if (ct_PsUtilNs::pp_skip(t, len, e) != len) return -1;
+        *hs = b;
+        *he = e;
+        return 0;
+    }
+
+    /* The C spellings an object-like macro body may not contain: a body made
+       of a declaration, a storage class, an attribute or an asm statement can
+       expand into code at every use site. The body reader below is otherwise
+       an allow-list of expression tokens. */
+    pub static int pp_bad_macro_word(const char *t, int n)
+    {
+        static const char *const bad[] = {
+            "extern", "static", "typedef", "inline", "register", "auto",
+            "_Noreturn", "_Thread_local", "struct", "union", "enum",
+            "void", "char", "short", "int", "long", "float", "double",
+            "signed", "unsigned", "_Bool", "bool", "const", "volatile",
+            "restrict", "asm", "__asm", "__asm__", "__attribute__",
+            "__attribute", "__declspec", "_Pragma", "_Alignas", "_Atomic",
+            0
+        };
+        int i;
+
+        for (i = 0; bad[i]; i++)
+        {
+            size_t bl = strlen(bad[i]);
+            if ((int)bl == n && memcmp(bad[i], t, bl) == 0) return 1;
+        }
+        return 0;
+    }
+
+    /* Classify an object-like `#define` body for the strict boundaries:
+         0 object-like, non-empty body, only constant-expression tokens
+         1 function-like (`(` immediately after the name)
+         2 object-like body carrying C declaration/attribute tokens
+         3 malformed form (no macro name)
+         4 object-like with an empty body (a C feature-test flag)
+       The body token set is an allow-list: literals, identifiers that are not
+       C declaration words, arithmetic/bitwise/logical operators, `?:`, `,`,
+       `.` and parentheses. `;`, `{}`, `[]`, `#`, `\` and a lone `=` could
+       splice a statement, declaration or preprocessor line into the output. */
+    pub static int pp_define_class(const char *t, int len)
+    {
+        int p, seen;
+        char c;
+
+        p = 0;
+        if (p < len && t[p] == '#') p++;
+        p = ct_PsUtilNs::pp_skip(t, len, p);
+        if (len - p < 6 || memcmp(t + p, "define", 6) != 0
+            || (p + 6 < len && ct_PsUtilNs::pp_idc((unsigned char)t[p + 6])))
+            return 3;
+        p += 6;
+        p = ct_PsUtilNs::pp_skip(t, len, p);
+        if (p >= len || !ct_PsUtilNs::pp_id0((unsigned char)t[p])) return 3;
+        while (p < len && ct_PsUtilNs::pp_idc((unsigned char)t[p])) p++;
+        /* C makes the macro function-like only when `(` follows the name with
+           no space; `#define K (1)` is an object-like constant. */
+        if (p < len && t[p] == '(') return 1;
+        p = ct_PsUtilNs::pp_skip(t, len, p);
+        seen = 0;
+        while (p < len) {
+            c = t[p];
+            if (c == ' ' || c == '\t' || c == '\r') { p++; continue; }
+            if (c == '/' && p + 1 < len && t[p + 1] == '/') break;
+            if (c == '/' && p + 1 < len && t[p + 1] == '*') {
+                p = ct_PsUtilNs::pp_skip(t, len, p);
+                continue;
+            }
+            if (ct_PsUtilNs::pp_id0((unsigned char)c)) {
+                int b = p;
+                while (p < len && ct_PsUtilNs::pp_idc((unsigned char)t[p])) p++;
+                if (ct_PsUtilNs::pp_bad_macro_word(t + b, p - b)) return 2;
+                seen++;
+                continue;
+            }
+            if (c >= '0' && c <= '9') {
+                while (p < len && (ct_PsUtilNs::pp_idc((unsigned char)t[p]) || t[p] == '.')) p++;
+                seen++;
+                continue;
+            }
+            if (c == '"' || c == '\'') {
+                char q = c;
+                p++;
+                while (p < len && t[p] != q) {
+                    if (t[p] == '\\' && p + 1 < len) p++;
+                    p++;
+                }
+                if (p < len) p++;
+                seen++;
+                continue;
+            }
+            if (c == ';' || c == '{' || c == '}' || c == '#' || c == '\\'
+                || c == '[' || c == ']')
+                return 2;
+            if (c == '=') {
+                if (p + 1 < len && t[p + 1] == '=') { p += 2; seen++; continue; }
+                return 2;
+            }
+            if (strchr("+-*/%&|^~!<>?:,.()", (int)(unsigned char)c) != 0) {
+                p++;
+                seen++;
+                continue;
+            }
+            return 2;
+        }
+        if (seen == 0) return 4;
+        return 0;
+    }
+
+    /* The libc direct-call exception (spec §4.67): these names are the only
+       C functions a strict unit may call without a Ct declaration. The table
+       mirrors `CstdScan.io_header_for` / `EntryMap.io_header_for`; it lives
+       here because the parser cannot import the build or emit layer. */
+    pub static int pp_builtin_io(const char *name)
+    {
+        static const char *const names[19] = {
+            "printf", "fprintf", "sprintf", "snprintf",
+            "scanf", "fscanf", "sscanf",
+            "puts", "putchar", "fputs", "fputc", "fflush", "perror",
+            "wprintf", "fwprintf", "swprintf", "wscanf", "fwscanf", "swscanf"
+        };
+        int i;
+
+        for (i = 0; i < 19; i++)
+            if (strcmp(names[i], name) == 0) return 1;
+        return 0;
+    }
+}
+
 impl ct_PsSem {
     /* Binds this hook table; called once from the composition root. */
     pub static void bind(struct ct_PsSem *sem)
@@ -1737,26 +1949,18 @@ pub void ps_map_sig_begin( int is_map){
 }
 
 pub void ps_map_include( const char *line){
-    const char *p;
-    const char *b;
     const char *h;
-    char close;
     char hdr[64];
-    int n, i;
+    int hs, he, n, i;
     (void)self;
 
-    p = line;
-    while (*p == ' ' || *p == '\t') p++;
-    if (strncmp(p, "#include", 8) != 0) return;
-    p += 8;
-    while (*p == ' ' || *p == '\t') p++;
-    if (*p != '<' && *p != '"') return;
-    close = (*p == '<') ? '>' : '"';
-    b = ++p;
-    while (*p && *p != close) p++;
-    n = (int)(p - b);
+    /* SH-158: `# include` is the same directive to the C preprocessor, so the
+       evidence scan must use the same normalised reader as the parser. */
+    if (ct_PsUtilNs::pp_include_span(line, (int)strlen(line), &hs, &he) != 0)
+        return;
+    n = he - hs - 2;
     if (n <= 0 || n >= (int)sizeof hdr) return;
-    memcpy(hdr, b, (size_t)n);
+    memcpy(hdr, line + hs + 1, (size_t)n);
     hdr[n] = 0;
     for (i = 0; i < self->flags.map_headers.len(); i++)
         if (strcmp(self->flags.map_headers.get(i), hdr) == 0) return;

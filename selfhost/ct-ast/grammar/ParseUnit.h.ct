@@ -337,6 +337,7 @@ impl ct_PuUnit {
     un->tr_start = g_pe_sym->adt()->ntraits;
     un->call_start = g_pe_parse->tables.ncalls;
     g_pe_parse->scratch.cur_unit = u;
+    g_pe_parse->state.fn_base = g_pe_sym->fns()->nfunc;
     g_pe_sym->scope()->cur_unit = u;
     g_pe_sym->scope()->cur_unit_is_hdr = un->is_hdr;
     g_pe_parse->scratch.unit_is_map = un->is_map;

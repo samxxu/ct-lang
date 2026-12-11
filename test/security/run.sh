@@ -228,7 +228,7 @@ sec09() {
     d="$1"
     mkdir -p "$d/inj/a*" "$d/inj/a*/ int evil(void){return 7;} " "$d/out"
     src="$d/inj/a*/ int evil(void){return 7;} /*x.ct"
-    printf 'int evil(void);\nint main(void) { printf("%%d\\n", evil()); return 0; }\n' >"$src"
+    printf 'int evil(void) { return 7; }\nint main(void) { printf("%%d\\n", evil()); return 0; }\n' >"$src"
     if ! "$ct" build --emit-c "$src" -o "$d/out" >"$d/build.log" 2>&1; then
         why="the legal source did not build"
         return 1

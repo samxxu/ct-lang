@@ -249,6 +249,11 @@ pub trait ParseOps {
     int  parse_program(void);
     int  parse_func(int is_static, int is_pub, int is_extern);
     int  parse_pat_arg(char *out, int cap, int base, int *l4line, int *l4col, int *deep, int *bad);
+    /* SH-158: the normalised prologue/boundary checks and the two end-of-unit
+       strict passes. */
+    int  pp_line_check(void);
+    int  strict_call_check(void);
+    int  strict_proto_check(void);
 }
 
 pub trait ParseParamsOps {
@@ -384,6 +389,10 @@ pub struct ct_ParseState {
        before `...`, so a zero-explicit-named method (`void show(...)`) is
        legal there; free functions and `static` methods leave it 0. */
     int  recv_declared;
+    /* SH-158: the function-table row this unit starts at. The table is
+       program-wide (dependencies are parsed first), so the strict prototype
+       check walks only this unit's rows. */
+    int  fn_base;
 };
 
 pub struct ct_ParseDecl;
@@ -4782,9 +4791,156 @@ impl ParseOps for Parser {
         return 0;
     }
 
+    /* SH-158: validate one preprocessing line against the unit's boundary.
+       Strict `.ct` / `.h.ct` units are an allow-list: their own shim include
+       and object-like constant macros. `.m.ct` is the C boundary, so it may
+       include system headers and define object-like constants; a function-like
+       macro is still refused. An allow `.ct` keeps the old pass-through.
+       The caller reads the token text, not `tok_prefix`, so `# include`,
+       `#\tdefine` and a comment between `#` and the name all take the same
+       path. */
+    int pp_line_check(void)
+    {
+        const char *t = self->wire.stream.text_ptr();
+        int len = self->wire.stream.text_len();
+        int ln = self->wire.stream.line();
+        int hs, he, cls;
+        const char *kw = ct_PsUtilNs::pp_keyword(t, len);
+        struct Pos p = source::ct_PosNs::new(ln, 1);
+
+        if (!kw)
+            return diag::ct_DiagBanner::sem_error(p,
+                "malformed preprocessor directive; expected '#include' or '#define'",
+                ct_PsUtilNs::path());
+        if (self->state.c_strict) {
+            if (strcmp(kw, "include") == 0) {
+                const char *want;
+                if (ct_PsUtilNs::pp_include_span(t, len, &hs, &he) != 0)
+                    return diag::ct_DiagBanner::sem_error(p,
+                        "a strict C boundary forbids '#include'; use .m.ct or <base>.shim.h",
+                        ct_PsUtilNs::path());
+                want = source::ct_internf("\"%s.shim.h\"", self->state.c_base);
+                if (!want) return self->wire.sup->ps_fail( "out of memory");
+                if (he - hs != (int)strlen(want) || memcmp(t + hs, want, (size_t)(he - hs)) != 0)
+                    return diag::ct_DiagBanner::sem_error(p,
+                        "a strict C boundary forbids '#include'; use .m.ct or <base>.shim.h",
+                        ct_PsUtilNs::path());
+            } else if (strcmp(kw, "define") == 0) {
+                cls = ct_PsUtilNs::pp_define_class(t, len);
+                if (cls == 1)
+                    return diag::ct_DiagBanner::sem_error(p,
+                        "a strict C boundary forbids function-like '#define';"
+                        " use an object-like macro or <base>.shim.h",
+                        ct_PsUtilNs::path());
+                if (cls == 2)
+                    return diag::ct_DiagBanner::sem_error(p,
+                        "a strict C boundary forbids an object-like '#define' that injects C declarations or attributes;"
+                        " use a constant macro or <base>.shim.h",
+                        ct_PsUtilNs::path());
+                if (cls != 0)
+                    return diag::ct_DiagBanner::sem_error(p,
+                        "a strict C boundary allows only object-like constant '#define'",
+                        ct_PsUtilNs::path());
+            } else if (strcmp(kw, "ct-raw") == 0) {
+                return diag::ct_DiagBanner::sem_error(p,
+                    "a strict C boundary forbids #ct-raw", ct_PsUtilNs::path());
+            } else if (strcmp(kw, "ct-endraw") == 0) {
+                return self->wire.sup->ps_fail_at( ln, "#ct-endraw without #ct-raw");
+            } else {
+                return diag::ct_DiagBanner::sem_error(p,
+                    source::ct_internf("a strict C boundary allows only '#include' of the unit shim and object-like '#define'; found '#%s'", kw),
+                    ct_PsUtilNs::path());
+            }
+        } else if (self->scratch.unit_is_map) {
+            if (strcmp(kw, "include") == 0) {
+                /* the mapping unit is the C boundary: any header is fine */
+            } else if (strcmp(kw, "define") == 0) {
+                cls = ct_PsUtilNs::pp_define_class(t, len);
+                if (cls == 1)
+                    return diag::ct_DiagBanner::sem_error(p,
+                        "a strict .m.ct allows #include and object-like macros only",
+                        ct_PsUtilNs::path());
+                if (cls == 2)
+                    return diag::ct_DiagBanner::sem_error(p,
+                        "a strict .m.ct permits only constant object-like macros;"
+                        " move this C to <base>.shim.h",
+                        ct_PsUtilNs::path());
+                if (cls == 3)
+                    return diag::ct_DiagBanner::sem_error(p,
+                        "malformed preprocessor directive; expected '#include' or '#define'",
+                        ct_PsUtilNs::path());
+            } else {
+                return diag::ct_DiagBanner::sem_error(p,
+                    "a .m.ct unit allows only #include and #define in its prologue;"
+                    " put the C implementation in <base>.shim.h",
+                    ct_PsUtilNs::path());
+            }
+        }
+        /* SH-124: the include set is evidence for a cast naming a standard
+           header typedef, so every mode records it (now through the same
+           normalised reader). */
+        if (strcmp(kw, "include") == 0)
+            self->wire.sup->ps_map_include(self->wire.stream.tok_cstr());
+        return 0;
+    }
+
+    /* SH-158: a call in a strict unit must name a Ct function, a function
+       pointer variable, or one of the libc direct-call exceptions. A Ct
+       function may be defined after its first call (and recursion is the same
+       shape), so the list is judged after the unit is fully parsed. A bare C
+       prototype is refused separately, so a call to `system` cannot be made
+       "declared" by writing one. */
+    int strict_call_check(void)
+    {
+        struct FnRegistry *fns = self->wire.sym->fns();
+        int i;
+
+        if (!self->state.c_strict) return 0;
+        for (i = 0; i < self->wire.ex->modes.nucalls; i++) {
+            const char *nm = self->wire.ex->modes.ucalls[i];
+            if (ct_PsUtilNs::pp_builtin_io(nm)) continue;
+            if (fns->resolve_func(nm) >= 0) continue;
+            if (fns->find_func(nm) >= 0) continue;
+            return diag::ct_DiagBanner::sem_error(
+                source::ct_PosNs::new(self->wire.ex->modes.ucall_lines[i], 1),
+                source::ct_internf(
+                    "a strict C boundary forbids a call to undeclared function '%s';"
+                    " declare it in <base>.shim.h or map it in .m.ct", nm),
+                ct_PsUtilNs::path());
+        }
+        return 0;
+    }
+
+    /* SH-158: a non-static, non-pub, non-extern prototype with no definition
+       in this unit is a bare C declaration (`int abs(int);`). A Ct forward
+       declaration has its definition in the same unit; a cross-unit interface
+       is `pub`, and a foreign symbol is `extern` (already refused under
+       strict). The table is program-wide, so the walk starts at this unit's
+       first row. */
+    int strict_proto_check(void)
+    {
+        struct FnRegistry *fns = self->wire.sym->fns();
+        int i;
+
+        if (!self->state.c_strict) return 0;
+        for (i = self->state.fn_base; i < fns->nfunc; i++) {
+            struct Fn *fn = fns->fn_at(i);
+            if (!fn) continue;
+            if (fn->body >= 0 || fn->is_static || fn->is_pub || fn->is_extern) continue;
+            return diag::ct_DiagBanner::sem_error(
+                source::ct_PosNs::new(fn->line, 1),
+                source::ct_internf(
+                    "a strict C boundary forbids a C prototype without a definition: '%s';"
+                    " use .m.ct or <base>.shim.h", fn->name),
+                ct_PsUtilNs::path());
+        }
+        return 0;
+    }
+
     int parse_program(void)
     {
         int prog, n, base;
+        const char *ppkw;
         (void)self;
 
         prog = self->wire.sup->ps_new_node( N_PROG);
@@ -4795,8 +4951,11 @@ impl ParseOps for Parser {
         self->wire.ex->modes.build_mode = self->state.build_mode;
         self->wire.ex->modes.types_mode = &self->state.types_mode;
         self->wire.ex->modes.check_mode = self->state.check_mode;
+        self->wire.ex->modes.c_strict = self->state.c_strict ? 1 : 0;
         ct_ExprCoreNs::expr_call_site(self->wire.ex->slices.call_check)->narg_pos = 0;
         ct_ExprCoreNs::expr_call_site(self->wire.ex->slices.call_check)->arg_base = 0;
+        /* SH-158: the unresolved-call candidates belong to this unit. */
+        self->wire.ex->modes.nucalls = 0;
         /* SH-60 / D-60-2: the per-unit signature evidence starts empty; the
            prologue loop below records the unit's `#include` headers. */
         self->wire.sup->ps_map_sig_begin( self->scratch.unit_is_map);
@@ -4807,75 +4966,18 @@ impl ParseOps for Parser {
                     return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
                         "preprocessor line exceeds 65536 bytes; split it or move it to a header",
                         ct_PsUtilNs::path());
-                /* SH-124: the include set is the evidence a cast can name a
-                   standard header typedef (`(time_t)`, `(clock_t)`). It used to
-                   be recorded for `.m.ct` signatures only; a cast is judged in
-                   any unit, so every unit records its prologue. */
-                if (self->wire.stream.tok_prefix("#include"))
-                    self->wire.sup->ps_map_include( self->wire.stream.tok_cstr());
-                if (self->state.c_strict && !self->scratch.unit_is_map
-                    && ct_ParserCallNs::pp_is(self->wire.stream.tok_cstr(), "#ct-raw"))
-                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
-                        "a strict C boundary forbids #ct-raw", ct_PsUtilNs::path());
-                if (self->state.c_strict && !self->scratch.unit_is_map
-                    && self->wire.stream.tok_prefix("#define")) {
-                    /* A function-like macro (`#define F(x) ...`) can drag
-                       arbitrary C in through its expansion; only object-like
-                       constants stay. C requires `(` right after the name. */
-                    const char *d = self->wire.stream.text_ptr() + 7;
-                    const char *dend = self->wire.stream.text_ptr() + self->wire.stream.text_len();
-                    while (d < dend && (*d == ' ' || *d == '\t')) d++;
-                    while (d < dend && ((*d >= 'a' && *d <= 'z') || (*d >= 'A' && *d <= 'Z')
-                           || (*d >= '0' && *d <= '9') || *d == '_')) d++;
-                    if (d < dend && *d == '(')
-                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
-                            "a strict C boundary forbids function-like '#define';"
-                            " use an object-like macro or <base>.shim.h",
-                            ct_PsUtilNs::path());
-                }
-                if (self->state.c_strict && !self->scratch.unit_is_map
-                    && self->wire.stream.tok_prefix("#include")) {
-                    const char *t = self->wire.stream.text_ptr() + 8;
-                    int tlen = self->wire.stream.text_len() - 8;
-                    const char *want;
-                    while (tlen > 0 && (*t == ' ' || *t == '\t')) { t++; tlen--; }
-                    want = source::ct_internf("\"%s.shim.h\"", self->state.c_base);
-                    if (!want) return self->wire.sup->ps_fail( "out of memory");
-                    if (tlen != (int)strlen(want) || memcmp(t, want, (size_t)tlen) != 0)
-                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
-                            "a strict C boundary forbids '#include';"
-                            " use .m.ct or <base>.shim.h",
-                            ct_PsUtilNs::path());
-                }
-                if (self->scratch.unit_is_map
-                    && self->wire.stream.tok_prefix("#define")) {
-                    /* A mapping unit is the C boundary, but a function-like
-                       macro would let a consumer pull arbitrary C in through
-                       expansion; object-like constants stay (D65-4). */
-                    const char *d = self->wire.stream.text_ptr() + 7;
-                    const char *dend = self->wire.stream.text_ptr() + self->wire.stream.text_len();
-                    while (d < dend && (*d == ' ' || *d == '\t')) d++;
-                    while (d < dend && ((*d >= 'a' && *d <= 'z') || (*d >= 'A' && *d <= 'Z')
-                           || (*d >= '0' && *d <= '9') || *d == '_')) d++;
-                    if (d < dend && *d == '(')
-                        return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
-                            "a strict .m.ct allows #include and object-like macros only",
-                            ct_PsUtilNs::path());
-                }
-                if (self->scratch.unit_is_map
-                    && !(self->wire.stream.tok_prefix("#include")
-                         || self->wire.stream.tok_prefix("#define")))
-                    return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(self->wire.stream.line(), 1),
-                        "a .m.ct unit allows only #include and #define in its prologue;"
-                        " put the C implementation in <base>.shim.h",
-                        ct_PsUtilNs::path());
-                if (ct_ParserCallNs::pp_is(self->wire.stream.tok_cstr(), "#ct-raw")) {
+                /* SH-158: every boundary check goes through the normalised
+                   directive reader, and the strict policy is an allow-list. */
+                if (self->pp_line_check() != 0) return -1;
+                ppkw = ct_PsUtilNs::pp_keyword(self->wire.stream.text_ptr(),
+                                               self->wire.stream.text_len());
+                if (ppkw && strcmp(ppkw, "ct-raw") == 0) {
                     n = self->slices.body->raw_text_node();
                     if (n < 0) return -1;
                     if (self->decl->append_node(prog, n) != 0) return -1;
                     continue;
                 }
-                if (ct_ParserCallNs::pp_is(self->wire.stream.tok_cstr(), "#ct-endraw"))
+                if (ppkw && strcmp(ppkw, "ct-endraw") == 0)
                     return self->wire.sup->ps_fail_at( self->wire.stream.line(), "#ct-endraw without #ct-raw");
                 n = self->wire.sup->ps_new_node( N_PP);
                 if (n < 0) return -1;
@@ -4931,6 +5033,14 @@ impl ParseOps for Parser {
             }
             if (self->decl->append_node(prog, n) != 0) return -1;
             self->state.seen_decl = 1;
+        }
+        /* SH-158: the unit is fully read, so a forward Ct call now resolves
+           and a prototype without a definition is visibly bare C. Run these
+           only on an otherwise clean parse, so an existing syntax error keeps
+           its own diagnostic. */
+        if (diag::ct_DiagStats::nsem() == base) {
+            if (self->strict_call_check() != 0) return -1;
+            if (self->strict_proto_check() != 0) return -1;
         }
         /* errors leave the unit (and its artifacts) behind */
         if (self->slices.gen->check_generic_bounds() != 0) return -1;

@@ -3554,6 +3554,47 @@ impl ExprAtomPathOps for ct_ExprAtom {
             if (vt && strstr(vt, "(*"))
                 (*h_expr->wire.arena->node(n)).aux = 1;
         }
+        /* SH-158: in a strict unit an unresolved direct call may still be a
+           Ct function defined later (including a recursive call), so the
+           parser keeps the candidate and decides after the unit is read. A
+           qualified map call and a call whose callee is a variable (a
+           function pointer) have their own resolution and are not
+           candidates. The names are interned, so the block stores pointers
+           and grows on demand. */
+        if (h_expr->modes.c_strict && qc[0] == 0
+            && (*h_expr->wire.arena->node(n)).aux != 1 && fi < 0
+            && w11_ctx_236->find_var((*h_expr->wire.arena->node(n)).text2) < 0) {
+            const char *un = (*h_expr->wire.arena->node(n)).text2;
+            int ui, seen = 0;
+            for (ui = 0; ui < h_expr->modes.nucalls; ui++)
+                if (strcmp(h_expr->modes.ucalls[ui], un) == 0) { seen = 1; break; }
+            if (!seen) {
+                if (h_expr->modes.nucalls >= h_expr->modes.ucallcap) {
+                    int ncap = h_expr->modes.ucallcap > 0 ? h_expr->modes.ucallcap * 2 : 64;
+                    int k;
+                    const char **ng;
+                    int *nl;
+                    if (ncap <= h_expr->modes.nucalls) ncap = h_expr->modes.nucalls + 1;
+                    if (ncap > CAP_LIMIT) ncap = CAP_LIMIT;
+                    ng = (const char **)realloc((void *)h_expr->modes.ucalls,
+                                                (size_t)ncap * sizeof(*ng));
+                    if (!ng) return h_expr->wire.sup->ps_fail( "out of memory");
+                    h_expr->modes.ucalls = ng;
+                    nl = (int *)realloc((void *)h_expr->modes.ucall_lines,
+                                        (size_t)ncap * sizeof(*nl));
+                    if (!nl) return h_expr->wire.sup->ps_fail( "out of memory");
+                    h_expr->modes.ucall_lines = nl;
+                    for (k = h_expr->modes.ucallcap; k < ncap; k++) {
+                        ng[k] = 0;
+                        nl[k] = 0;
+                    }
+                    h_expr->modes.ucallcap = ncap;
+                }
+                h_expr->modes.ucalls[h_expr->modes.nucalls] = un;
+                h_expr->modes.ucall_lines[h_expr->modes.nucalls] = id_line;
+                h_expr->modes.nucalls = h_expr->modes.nucalls + 1;
+            }
+        }
         if (self->scan->record_io_call((*h_expr->wire.arena->node(n)).text2, fi >= 0, id_line) != 0) return -1;
         /* P-3.5 (SH-117): an unresolved callee is a C function. A
            by-value `String` / `Str` handle has no implicit conversion

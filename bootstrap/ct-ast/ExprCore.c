@@ -571,18 +571,18 @@ struct MainNs;
 struct grammar_PrecedenceChain * ct_grammar_Expr_expr_prec(struct grammar_Expr *);
 struct grammar_TypeSpelling * ct_grammar_ct_ExprCoreNs_expr_type_spelling(struct grammar_ct_ExprTypeParse * host);
 struct grammar_CallSite * ct_grammar_ct_ExprCoreNs_expr_call_site(struct grammar_ct_ExprCallCheck * host);
-/* selfhost/ct-ast/grammar/ExprCore.h.ct:642 */
+/* selfhost/ct-ast/grammar/ExprCore.h.ct:652 */
 struct grammar_PrecedenceChain * ct_grammar_Expr_expr_prec(struct grammar_Expr *self) {
     struct grammar_Expr *_self = self;
     return (&_self->prec);
 }
 
-/* selfhost/ct-ast/grammar/ExprCore.h.ct:655 */
+/* selfhost/ct-ast/grammar/ExprCore.h.ct:665 */
 struct grammar_TypeSpelling * ct_grammar_ct_ExprCoreNs_expr_type_spelling(struct grammar_ct_ExprTypeParse * host) {
     return (&host->spelling);
 }
 
-/* selfhost/ct-ast/grammar/ExprCore.h.ct:660 */
+/* selfhost/ct-ast/grammar/ExprCore.h.ct:670 */
 struct grammar_CallSite * ct_grammar_ct_ExprCoreNs_expr_call_site(struct grammar_ct_ExprCallCheck * host) {
     return (&host->site);
 }

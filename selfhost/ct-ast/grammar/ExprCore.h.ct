@@ -617,6 +617,16 @@ pub struct ct_ExprModes {
     /* Phase 29: the unit being parsed, copied from the parser when a unit
        starts, so an instance records who created it. */
     int  cur_unit;
+    /* SH-158: the unit's C-boundary policy. A strict unit records every call
+       that does not resolve yet (a forward-defined Ct function resolves only
+       after its definition); the parser judges the list once the unit is
+       fully read. The candidate block grows on demand and holds interned
+       names, so a long identifier needs no fixed row. */
+    int  c_strict;
+    const char **ucalls;
+    int *ucall_lines;
+    int  nucalls;
+    int  ucallcap;
 }
 
 pub struct Expr {

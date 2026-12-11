@@ -701,6 +701,14 @@ struct grammar_ct_PsUtilNs {
 };
 const char * ct_grammar_ct_PsUtilNs_path();
 void ct_grammar_ct_PsUtilNs_set_path(const char * path);
+int ct_grammar_ct_PsUtilNs_pp_id0(int c);
+int ct_grammar_ct_PsUtilNs_pp_idc(int c);
+int ct_grammar_ct_PsUtilNs_pp_skip(const char * t, int len, int p);
+const char * ct_grammar_ct_PsUtilNs_pp_keyword(const char * t, int len);
+int ct_grammar_ct_PsUtilNs_pp_include_span(const char * t, int len, int * hs, int * he);
+int ct_grammar_ct_PsUtilNs_pp_bad_macro_word(const char * t, int n);
+int ct_grammar_ct_PsUtilNs_pp_define_class(const char * t, int len);
+int ct_grammar_ct_PsUtilNs_pp_builtin_io(const char * name);
 void ct_grammar_ct_PsSem_bind(struct grammar_ct_PsSem * sem);
 int ct_grammar_ct_PsOwnNs_nowner();
 void ct_grammar_ct_PsOwnNs_set_nowner(int v);

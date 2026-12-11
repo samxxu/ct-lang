@@ -686,6 +686,9 @@ struct grammar_ParseOps_vtbl {
     int (*parse_program)(void *);
     int (*parse_func)(void *, int, int, int);
     int (*parse_pat_arg)(void *, char *, int, int, int *, int *, int *, int *);
+    int (*pp_line_check)(void *);
+    int (*strict_call_check)(void *);
+    int (*strict_proto_check)(void *);
 };
 struct grammar_ParseOps_iface {
     void *self;
@@ -874,6 +877,7 @@ struct grammar_ct_ParseState {
     int decl_pub;
     int slice_used;
     int recv_declared;
+    int fn_base;
 };
 struct grammar_ct_ParserWire {
     struct ast_Arena * arena;

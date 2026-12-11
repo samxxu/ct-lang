@@ -899,6 +899,11 @@ struct grammar_ct_ExprModes {
     int * types_mode;
     int * check_mode;
     int cur_unit;
+    int c_strict;
+    const char * * ucalls;
+    int * ucall_lines;
+    int nucalls;
+    int ucallcap;
 };
 struct grammar_Expr {
     struct grammar_ct_ExprWire wire;
