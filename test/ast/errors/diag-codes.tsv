@@ -262,6 +262,7 @@ mem2_n4_one_level	E-MEM-001	call to 'sink': parameter 'c' is stored outside the 
 mem2_n5_conditional	E-MEM-001	call to 'put': parameter 'c' is stored outside the call (write at line 5); declare the parameter 'borrow'
 missing_semi	E-PARSE-001	unexpected token
 multi_bound	E-PARSE-999
+impl_pattern_deep157	E-PARSE-999	an impl pattern is too long
 nested_pattern_arr	E-PARSE-999
 nested_pattern_depth	E-PARSE-999
 nested_pattern_fnptr	E-PARSE-999
