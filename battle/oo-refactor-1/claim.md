@@ -1,9 +1,23 @@
 # 主张 A：row-view
 
-- TIR 表是同一 `TModule` session 内的行数组，不是独立生命周期对象；
-- `stats/files/pools/body/adt/graph` 之间靠 id 交叉引用，拆成对象会破坏一致性；
-- 外部消费者是 verifier/emitter，需要读行，不需要表自身行为；
-- 只读 `_view` 已把“可修改”收回到 `TModule` 行为方法；
-- 对象化会把 6 个数据记录变成 6 个贫血对象，只是把 struct 换成 class。
+## E1 复现现状
 
-结论：保留 view，禁止 setter，禁止在 view 上挂行为。
+```sh
+grep -c 'pub static struct TModule \*get' selfhost/ct-ast/tir/TModule.h.ct
+```
+
+## E2 不利锚点
+
+**不利于己方**：当前没有 `_view`，只有 6 个可变 accessor；文档目标与源码不一致。锚点：`docs/design/oo-type-spec.tsv:186`、`selfhost/ct-ast/tir/TModule.h.ct:460`。
+
+## E3 理由
+
+TIR 表是同一 session 内的行数组，靠 id 交叉引用；拆分对象会破坏 id/生命周期一致性。
+
+## E4 迁移后果
+
+删除 6 个 facade、保留记录、增加 `const` view；按 unit 编译，可回滚。
+
+## E5 验收
+
+`check-ast` 0 failed；6 个 const view；写穿 view 为 0。

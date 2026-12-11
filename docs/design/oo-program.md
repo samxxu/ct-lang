@@ -110,7 +110,7 @@
 
 ## 8 已知未完成
 
-- `TModule` 729 引用；
+- `TModule` 724 引用（含清单 731）；
 - 其余 25 个 facade；
 - 140 个 `g_*` 的 owner 表；
 - 98 个 accessor 逐项；

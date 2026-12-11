@@ -88,7 +88,7 @@
 - 43 个方法并入 `TModule`；
 - 4 个纯 helper 保持 static pure；
 - 6 个 accessor 改 `*_view`，只读，不对象化；
-- 729 个引用未迁移。
+- 724 个 .ct 引用 / 731 含清单未迁移。
 
 ### type-spec 的冲突
 

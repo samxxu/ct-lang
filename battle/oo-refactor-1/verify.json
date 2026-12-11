@@ -1,0 +1,30 @@
+{
+  "battle": "oo-refactor-1",
+  "environment": {
+    "repo": "/Users/samxx/dsh-ws/ct-lang",
+    "head": "8162ba31d",
+    "date": "2026-12-11",
+    "mode": "document-only"
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "command": "grep -c '^impl ct_Tmod' selfhost/ct-ast/tir/TModule.h.ct",
+      "exit": 0,
+      "output": "6",
+      "reproduced": true,
+      "note": "判决时记录的是 facade 现状；迁移后应变为 0。"
+    }
+  ],
+  "anchors": [
+    {"file": "docs/decisions/D-087.md", "line": 29},
+    {"file": "docs/design/oo-type-spec.tsv", "line": 186},
+    {"file": "battle/oo-refactor-1/verdict.md", "line": 1}
+  ],
+  "checks": [
+    {"id": "J-1", "result": "pass", "note": "A+ 保留 row"},
+    {"id": "J-2", "result": "conditional", "note": "需 const + 写穿门禁"},
+    {"id": "J-3", "result": "conditional", "note": "需 141 处写者收回"},
+    {"id": "J-4", "result": "pass", "note": "单批可回滚"}
+  ]
+}

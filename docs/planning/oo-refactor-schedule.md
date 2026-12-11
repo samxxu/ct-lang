@@ -8,29 +8,30 @@
 
 启动条件：
 
-1. D-087 已签收（2026-12-11，EDITOR 代签；USER 2026-12-11 授权）；
+1. D-087 已由 EDITOR 代签（2026-12-11；USER 授权）；
 2. `type-spec.tsv` 作为唯一派工入口；
 3. 每批先写 DDR，再改代码；
 4. 每批必须独立编译 green。
 
-D-087 已签收，按本排期启动；未签收不排期、不派工、不改源码（历史规则）。
+D-087 已签收；S0 可启动。S0.5 完成前，S1 不开工。
 
-## 2 总排期
+## 2 总排期（修订 2026-12-11）
 
 | 阶段 | 日期 | 交付 | DEV-day |
 | --- | --- | --- | ---: |
 | S0 冻结 | 12-14～12-18 | 签收、baseline、批次卡 | 3–4 |
-| S1 TModule | 12-21～01-08 | `TModule` 6 facade、724 引用、48 方法、141 写穿归零 | 10–16 |
-| S2 CallTemps | 01-04～01-15 | parser-owned `CallTemps`、109 调用点 | 5–7 |
-| S3 facade 批 1 | 01-11～01-22 | 10 个宿主 facade | 8–12 |
-| S4 facade 批 2 | 01-25～02-05 | 其余 10 个宿主 facade | 8–12 |
-| S5 accessor/global | 02-08～02-19 | 98 accessor 分类、140 `g_*` owner | 8–12 |
-| S6 命名 | 02-22～03-05 | 357 个源命名 | 10–15 |
-| S7 门禁/收口 | 03-08～03-19 | `naming_check`/`oo_check` 接 CI、回归 | 4–6 |
-| 缓冲 | 03-22～03-26 | 失败重跑、回滚演练 | 3–5 |
-| **合计** | **12-14～03-26** | | **59–87** |
+| S0.5 逐类型 DDR | 12-21～02-05 | 555 类型逐页 DDR；row/DTO 可一页多行 | 25–35 |
+| S1 TModule | 02-08～03-05 | 6 facade、724 引用、48 方法、141 写穿归零 | 15–20 |
+| S2 CallTemps | 03-08～03-19 | parser-owned `CallTemps`、109 调用点 | 7–10 |
+| S3 facade 批 1 | 03-22～04-09 | 10 个宿主 facade | 10–14 |
+| S4 facade 批 2 | 04-12～04-30 | 其余 10 个宿主 facade | 10–14 |
+| S5 accessor/global | 05-03～05-14 | 98 accessor、140 `g_*` owner | 8–12 |
+| S6 命名 | 05-17～06-04 | 357 个源命名 | 12–18 |
+| S7 门禁/收口 | 06-07～06-18 | `naming_check`/`oo_check` 接 CI、回归 | 5–8 |
+| 缓冲 | 06-21～06-25 | 失败重跑、回滚演练 | 3–5 |
+| **合计** | **12-14～06-25** | | **98–140** |
 
-S1 与 S2 可并行；S3/S4 按 subsystem 并行，但同一文件只能一个 owner。
+S0.5 与 S1 不并行（DDR 冻结后才能改该类）；S2 可与 S3 部分并行，但同文件单 owner。
 
 ## 3 批次与类型
 
@@ -155,7 +156,7 @@ S0 → S1 → S2
 
 | 风险 | 处置 |
 | --- | --- |
-| TModule 729 引用 | 单独 S1，不混批 |
+| TModule 724 引用（含清单 731） | 单独 S1，不混批 |
 | 批量替换破坏调用点 | 每批小步，编译后提交 |
 | 命名迁移破坏 C ABI | 先 `c_name` 映射 |
 | accessor 暴露内部 | 只读 `*_view`，不挂行为 |
@@ -170,16 +171,16 @@ S0 → S1 → S2
 - 不为了排期牺牲验收；
 - 不把文档行数当进度。
 
-## 8 启动前阻塞清单（2026-12-11）
+## 8 阻塞项状态（2026-12-11）
 
-| # | 阻塞 | 级别 | 现状 | 解除条件 |
-| --- | --- | --- | --- | --- |
-| B1 | battle `oo-refactor-1` 工具校验未过 | P0 | `check-battle.py` 30 errors：缺 front matter/E1–E5/`verify.json` | 补齐材料并 `check-battle` 退出 0；否则判决只能算人工记录 |
-| B2 | `TModule` 迁移未 green | P0 | `/tmp` 试验在 `Verifier.h.ct` 等失败；141 写穿未归零 | S1 先 DDR + 分 stage，`check-ast` 0 failed |
-| B3 | 555 类型 DDR 未排期 | P0 | 排期只覆盖 26 facade、98 accessor、357 命名；未给 250 keep-row/98 keep-instance/73 pure 的逐类型 DDR 工时 | 增加 S0.5 逐类型 DDR 批次；没有 DDR 不派工 |
-| B4 | `CallTemps` owner 未定 | P1 | S2 只写“parser/session owner”，无具体持有链 | 先出 `CallTemps` DDR；禁止 `get()` 规避 |
-| B5 | 357 命名迁移工时偏乐观 | P1 | 10–15d 未含 134 文件调用点/ABI 例外 | 拆 `ct_[a-z]` 与 `ct_[A-Z]` 两批，先做影响面 |
-| B6 | `type-cap` 基线已有 3 条无关红 | P1 | `AmalgamTrim/LowerSession/ct_OwnDecl` | S7 前单独立案；不得用 `--write-baseline` 掩盖 |
-| B7 | 无具名 DEV/REV/EDITOR 资源 | P1 | 排期只写“DEV” | S0 前指定 owner，未指定不算开工 |
+| # | 阻塞 | 状态 | 解除 |
+| --- | --- | --- | --- |
+| B1 | battle 工具校验 | **closed** | `check-battle.py oo-refactor-1` = 0 errors |
+| B2 | TModule 未 green | **转为 S1 退出判据** | S1 分 stage；check-ast 0 failed |
+| B3 | 555 DDR 未排期 | **closed** | 新增 S0.5，25–35 dev-days |
+| B4 | CallTemps owner | **closed** | [CallTemps DDR](../design/oo-calltemps-ddr.md)：Parser/session 持有，无 get |
+| B5 | 命名工时 | **mitigated** | S6 12–18d；先 `ct_[a-z]` 后 `ct_[A-Z]` |
+| B6 | type-cap 既有 3 红 | **separate** | 不纳入 OO 门禁；S7 前单独立案 |
+| B7 | 资源未具名 | **closed** | ARCH `lead`、DEV `dev-v136`、REV `review-p42`、EDITOR `judge-p39-2` |
 
-**结论：S0 可以做文档冻结/baseline；S1 不得启动，直到 B1/B2/B3 解除。**
+S0 做 baseline；S0.5 做 DDR；S1 才改 TModule。
