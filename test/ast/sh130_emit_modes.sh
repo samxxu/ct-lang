@@ -184,6 +184,43 @@ else
     bad "single product runs" "$(cat "$work/single.run" 2>/dev/null)"
 fi
 
+# --- SH-153: the atomic helper block is scoped to the units that need it -----
+# The fixture above reaches the `String` runtime and therefore the atomic
+# block. A program that reaches neither must stay byte-invisible to it: the
+# block would otherwise lift every product's `-std=c99` line to c11 and reject
+# an explicit gnu99. Pin the negative and the explicit gnu99 path here.
+mkdir -p "$work/plain/multi" "$work/plain/single" "$work/plain/gnu99"
+cat >"$work/src/plain.ct" <<'CT'
+#include <stdio.h>
+
+int main(void)
+{
+    printf("plain\n");
+    return 0;
+}
+CT
+plain_ok=1
+TMPDIR="$work" "$CT" build --c-boundary=allow --emit-c "$work/src/plain.ct" -o "$work/plain/multi" \
+    >"$work/plain/multi.out" 2>"$work/plain/multi.err" || plain_ok=0
+TMPDIR="$work" "$CT" build --c-boundary=allow --emit-c=single "$work/src/plain.ct" -o "$work/plain/single" \
+    >"$work/plain/single.out" 2>"$work/plain/single.err" || plain_ok=0
+if [ "$plain_ok" -eq 1 ] \
+   && ! grep -q '_ct_atomic' "$work/plain/multi/plain.c" \
+   && ! grep -q '_ct_atomic' "$work/plain/multi/ct_runtime.c" \
+   && ! grep -q '_ct_atomic' "$work/plain/single/plain.c"; then
+    ok "plain program carries no atomic helper block"
+else
+    bad "plain program carries no atomic helper block" \
+        "$(cat "$work/plain/multi.err" "$work/plain/single.err" 2>/dev/null | head -n 2 | tr '\n' ' ')"
+fi
+if TMPDIR="$work" "$CT" build --c-boundary=allow --std=gnu99 --emit-c "$work/src/plain.ct" -o "$work/plain/gnu99" \
+        >"$work/plain/gnu99.out" 2>"$work/plain/gnu99.err" \
+   && grep -Fq -- "-std=gnu99" "$work/plain/gnu99.out"; then
+    ok "plain program keeps an explicit gnu99"
+else
+    bad "plain program keeps an explicit gnu99" "$(cat "$work/plain/gnu99.err" | head -n 2 | tr '\n' ' ')"
+fi
+
 # --- determinism and absolute paths ----------------------------------------
 normalise() { # <src-dir> <dst>
     sed -e "s|$1|<OUT>|g" \
