@@ -513,6 +513,19 @@ impl DriverOps for Driver {
         if (rc == 1) return 1;
         if (rc == 2) return 0;
         rc = self->compile_unit(&cmd);
+        /* SH-169: `compile_unit` records the failure and returns -1 when it
+           cannot hand a program back (OOM, the warning cap, an over-TEXT_LIMIT
+           path). The 1/2 arms below are answers, not failures. Falling through
+           opened `-o` with `prog == -1` (and `out == NULL` under `ct check`),
+           truncated the existing product and then crashed in the emitter.
+           Report the recorded diagnostic and stop; if the record itself is
+           missing, still leave a non-empty message. */
+        if (rc < 0) {
+            if (!grammar::ct_ParserApiNs::ct_parse_last_error()[0])
+                grammar::ct_ParserApiNs::ct_parse_fail_driver("compilation failed");
+            grammar::ct_ParserApiNs::ct_parse_report();
+            return 1;
+        }
         if (rc == 1) return 1;
         if (rc == 2) return 0;
         return self->emit(&cmd);
