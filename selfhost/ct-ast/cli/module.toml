@@ -2,6 +2,6 @@
 module = "cli"
 owns = ["Driver.h.ct", "SourceScan.h.ct"]
 root = ["main.ct"]
-types = ["Command", "Driver", "SourceScan"]
+types = ["Command", "Driver", "SourceScan", "ct_SourceScanNs"]
 exports = ["Driver", "SourceScan"]
 deps = ["ast", "build", "diag", "emit", "grammar", "lex", "lir", "pkg", "program", "semantics", "source", "symbols", "tir"]

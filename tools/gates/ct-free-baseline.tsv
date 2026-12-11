@@ -5,5 +5,4 @@
 selfhost/ct-ast/build/LowerBoundary.h.ct	15
 selfhost/ct-ast/build/ModuleBoundary.h.ct	15
 selfhost/ct-ast/cli/Driver.h.ct	3
-selfhost/ct-ast/cli/SourceScan.h.ct	12
 selfhost/ct-ast/main.ct	3

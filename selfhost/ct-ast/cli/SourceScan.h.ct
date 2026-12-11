@@ -17,13 +17,20 @@
 #include <string.h>
 
 namespace cli;
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_SourceScanNs {
+}
+
 /* A unit file is named after its main type; the scanner is stateless, so
    nothing instantiates this record. */
 pub struct SourceScan {
     int unused;
 }
 
-pub int file_has_import(const char *path)
+struct ct_SourceScanNs;
+impl ct_SourceScanNs {
+pub static int file_has_import(const char *path)
 {
     FILE *f = fopen(path, "r");
     char line[1024];
@@ -40,8 +47,11 @@ pub int file_has_import(const char *path)
     fclose(f);
     return 0;
 }
+}
 
-pub int src_has_word(const char *s, const char *w)
+struct ct_SourceScanNs;
+impl ct_SourceScanNs {
+pub static int src_has_word(const char *s, const char *w)
 {
     size_t wn = strlen(w);
     const char *p = s;
@@ -61,8 +71,11 @@ pub int src_has_word(const char *s, const char *w)
     }
     return 0;
 }
+}
 
-pub int src_has_prefix(const char *s, const char *pre)
+struct ct_SourceScanNs;
+impl ct_SourceScanNs {
+pub static int src_has_prefix(const char *s, const char *pre)
 {
     size_t pn = strlen(pre);
     const char *p = s;
@@ -82,18 +95,27 @@ pub int src_has_prefix(const char *s, const char *pre)
     }
     return 0;
 }
+}
 
-pub int src_id0(int c)
+struct ct_SourceScanNs;
+impl ct_SourceScanNs {
+pub static int src_id0(int c)
 {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
 }
-
-pub int src_idc(int c)
-{
-    return src_id0(c) || (c >= '0' && c <= '9');
 }
 
-pub const char *src_skip_ws_com(const char *p)
+struct ct_SourceScanNs;
+impl ct_SourceScanNs {
+pub static int src_idc(int c)
+{
+    return ct_SourceScanNs::src_id0(c) || (c >= '0' && c <= '9');
+}
+}
+
+struct ct_SourceScanNs;
+impl ct_SourceScanNs {
+pub static const char *src_skip_ws_com(const char *p)
 {
     for (;;) {
         while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
@@ -107,26 +129,32 @@ pub const char *src_skip_ws_com(const char *p)
         return p;
     }
 }
+}
 
-pub int src_recv_after(const char *p)
+struct ct_SourceScanNs;
+impl ct_SourceScanNs {
+pub static int src_recv_after(const char *p)
 {
     const char *w;
     size_t wn;
 
-    p = src_skip_ws_com(p);
+    p = ct_SourceScanNs::src_skip_ws_com(p);
     if (*p != '.') return 0;
-    p = src_skip_ws_com(p + 1);
-    if (!src_id0(*p)) return 0;
+    p = ct_SourceScanNs::src_skip_ws_com(p + 1);
+    if (!ct_SourceScanNs::src_id0(*p)) return 0;
     w = p;
-    while (src_idc(*p)) p++;
+    while (ct_SourceScanNs::src_idc(*p)) p++;
     wn = (size_t)(p - w);
-    p = src_skip_ws_com(p);
+    p = ct_SourceScanNs::src_skip_ws_com(p);
     if (*p != '(') return 0;
     if (wn == 6 && strncmp(w, "format", 6) == 0) return 3;
     return 1;
 }
+}
 
-pub int src_has_str_recv(const char *s)
+struct ct_SourceScanNs;
+impl ct_SourceScanNs {
+pub static int src_has_str_recv(const char *s)
 {
     const char *p = s;
     int last = 0;
@@ -157,14 +185,14 @@ pub int src_has_str_recv(const char *s)
             while (*p && *p != '"') { if (*p == '\\' && p[1]) p++; p++; }
             if (*p) p++;
             if (sp) slit[sp - 1] = (++ssig[sp - 1] == 1) ? 1 : 0;
-            hit |= src_recv_after(p);
+            hit |= ct_SourceScanNs::src_recv_after(p);
             last = 1;
             continue;
         }
-        if (src_id0(*p)) {
+        if (ct_SourceScanNs::src_id0(*p)) {
             const char *w = p;
             size_t wn;
-            while (src_idc(*p)) p++;
+            while (ct_SourceScanNs::src_idc(*p)) p++;
             wn = (size_t)(p - w);
             /* a keyword or `sizeof` before `(` opens a grouping, not a call */
             if ((wn == 6 && strncmp(w, "return", 6) == 0)
@@ -182,7 +210,7 @@ pub int src_has_str_recv(const char *s)
             continue;
         }
         if (*p >= '0' && *p <= '9') {
-            while (src_idc(*p) || *p == '.') p++;
+            while (ct_SourceScanNs::src_idc(*p) || *p == '.') p++;
             if (sp && ++ssig[sp - 1] > 1) slit[sp - 1] = 0;
             last = 1;
             continue;
@@ -207,7 +235,7 @@ pub int src_has_str_recv(const char *s)
                 sig = ssig[sp - 1];
                 sp--;
                 ok = (!call && lit && sig == 1);
-                if (ok) hit |= src_recv_after(p);
+                if (ok) hit |= ct_SourceScanNs::src_recv_after(p);
                 if (sp > 0) {
                     ssig[sp - 1]++;
                     slit[sp - 1] = ok ? 1 : 0;
@@ -228,8 +256,11 @@ pub int src_has_str_recv(const char *s)
     }
     return hit;
 }
+}
 
-pub int src_has_new_expr(const char *s)
+struct ct_SourceScanNs;
+impl ct_SourceScanNs {
+pub static int src_has_new_expr(const char *s)
 {
     const char *p = s;
 
@@ -275,8 +306,11 @@ pub int src_has_new_expr(const char *s)
     }
     return 0;
 }
+}
 
-pub int src_has_Box_type(const char *s)
+struct ct_SourceScanNs;
+impl ct_SourceScanNs {
+pub static int src_has_Box_type(const char *s)
 {
     const char *p = s;
 
@@ -312,8 +346,11 @@ pub int src_has_Box_type(const char *s)
     }
     return 0;
 }
+}
 
-pub int src_declares_Box(const char *s)
+struct ct_SourceScanNs;
+impl ct_SourceScanNs {
+pub static int src_declares_Box(const char *s)
 {
     const char *p = s;
     int after_tag = 0;
@@ -361,8 +398,11 @@ pub int src_declares_Box(const char *s)
     }
     return 0;
 }
+}
 
-pub int layer_wanted(const char *src, int bi)
+struct ct_SourceScanNs;
+impl ct_SourceScanNs {
+pub static int layer_wanted(const char *src, int bi)
 {
     if (src == 0) return 1;
     /* S10 (SH-126 B2): one subject (`bi`) now dispatches in one `match`; the
@@ -372,49 +412,50 @@ pub int layer_wanted(const char *src, int bi)
         0 => {
             /* PH-80 (D-013): the string layer needs `Vec` for `split`, so the
                container unit is spliced whenever either string half is. */
-            return src_has_word(src, "Vec") || src_has_word(src, "Map")
-                || src_has_word(src, "Str") || src_has_word(src, "String")
-                || src_has_word(src, "U16String") || src_has_word(src, "U16Str")
-                || src_has_prefix(src, "str_") || src_has_prefix(src, "ct_str_")
-                || src_has_prefix(src, "u16_")
+            return ct_SourceScanNs::src_has_word(src, "Vec") || ct_SourceScanNs::src_has_word(src, "Map")
+                || ct_SourceScanNs::src_has_word(src, "Str") || ct_SourceScanNs::src_has_word(src, "String")
+                || ct_SourceScanNs::src_has_word(src, "U16String") || ct_SourceScanNs::src_has_word(src, "U16Str")
+                || ct_SourceScanNs::src_has_prefix(src, "str_") || ct_SourceScanNs::src_has_prefix(src, "ct_str_")
+                || ct_SourceScanNs::src_has_prefix(src, "u16_")
                 /* LANG-37: `.format()` splices `String`, whose `Map` block needs
                    the `Vec` unit even when the source never names either. */
-                || (src_has_str_recv(src) & 2) != 0;
+                || (ct_SourceScanNs::src_has_str_recv(src) & 2) != 0;
         }
-        1 => { return src_has_word(src, "Option"); }
-        2 => { return src_has_word(src, "Result"); }
+        1 => { return ct_SourceScanNs::src_has_word(src, "Option"); }
+        2 => { return ct_SourceScanNs::src_has_word(src, "Result"); }
         3 => {
             /* SH-120: `Str.h.ct` and `String.h.ct` are a pair -- String extends
                Str and owns every allocating helper, so either name (or a `str_`
                call) splices both; the UTF-16 half also needs them.
                LANG-32 R2: a string literal in receiver position needs `Str`
                itself, and the source names no layer unit at all for that shape. */
-            return src_has_word(src, "Str") || src_has_word(src, "String")
-                || src_has_word(src, "U16String") || src_has_word(src, "U16Str")
-                || src_has_prefix(src, "str_") || src_has_prefix(src, "ct_str_")
-                || src_has_prefix(src, "u16_")
-                || src_has_str_recv(src) != 0;
+            return ct_SourceScanNs::src_has_word(src, "Str") || ct_SourceScanNs::src_has_word(src, "String")
+                || ct_SourceScanNs::src_has_word(src, "U16String") || ct_SourceScanNs::src_has_word(src, "U16Str")
+                || ct_SourceScanNs::src_has_prefix(src, "str_") || ct_SourceScanNs::src_has_prefix(src, "ct_str_")
+                || ct_SourceScanNs::src_has_prefix(src, "u16_")
+                || ct_SourceScanNs::src_has_str_recv(src) != 0;
         }
         4 => {
-            return src_has_word(src, "Str") || src_has_word(src, "String")
-                || src_has_word(src, "U16String") || src_has_word(src, "U16Str")
-                || src_has_prefix(src, "str_") || src_has_prefix(src, "ct_str_")
-                || src_has_prefix(src, "u16_")
+            return ct_SourceScanNs::src_has_word(src, "Str") || ct_SourceScanNs::src_has_word(src, "String")
+                || ct_SourceScanNs::src_has_word(src, "U16String") || ct_SourceScanNs::src_has_word(src, "U16Str")
+                || ct_SourceScanNs::src_has_prefix(src, "str_") || ct_SourceScanNs::src_has_prefix(src, "ct_str_")
+                || ct_SourceScanNs::src_has_prefix(src, "u16_")
                 /* LANG-37: `.format()` allocates through the String unit even when
                    the source never spells the type. */
-                || (src_has_str_recv(src) & 2) != 0;
+                || (ct_SourceScanNs::src_has_str_recv(src) & 2) != 0;
         }
         5 | 6 => {
             /* SH-120: only a program that names the UTF-16 pair (or calls a
                `u16_` layer function) splices the UTF-16 units. */
-            return src_has_word(src, "U16String") || src_has_word(src, "U16Str")
-                || src_has_prefix(src, "u16_");
+            return ct_SourceScanNs::src_has_word(src, "U16String") || ct_SourceScanNs::src_has_word(src, "U16Str")
+                || ct_SourceScanNs::src_has_prefix(src, "u16_");
         }
         _ => {
             /* PH-81: the Box template has its own unit, so programs that never
                name a Box are byte-identical to the pre-S1 output. */
-            return !src_declares_Box(src)
-                && (src_has_Box_type(src) || src_has_new_expr(src));
+            return !ct_SourceScanNs::src_declares_Box(src)
+                && (ct_SourceScanNs::src_has_Box_type(src) || ct_SourceScanNs::src_has_new_expr(src));
         }
     }
+}
 }

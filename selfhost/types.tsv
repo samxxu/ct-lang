@@ -553,3 +553,4 @@ pkg	ct_PkgMetaNs	host
 cli	Command	row
 cli	Driver	session
 cli	SourceScan	row
+cli	ct_SourceScanNs	host

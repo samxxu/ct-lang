@@ -600,6 +600,7 @@ struct build_ct_ModuleFinish;
 struct build_ct_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_ct_PeEntry;
+struct cli_ct_SourceScanNs;
 struct cli_SourceScan;
 struct pkg_ct_PkgTextBufNs;
 struct pkg_ct_PkgTextNs;

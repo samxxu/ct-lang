@@ -264,7 +264,7 @@ impl DriverOps for Driver {
         for (bi = 0; bi < 8; bi++) {
             const char *base;
             base = g_layer_files[bi];
-            if (insrc && !layer_wanted(insrc, bi)) continue;
+            if (insrc && !ct_SourceScanNs::layer_wanted(insrc, bi)) continue;
             prog = -1;
             rr = self->m->find_builtin(in, base, &cand);
             /* SH-138: every error exit owns `insrc` too. */
@@ -650,7 +650,7 @@ impl DriverOps for Driver {
                 diag::ct_DiagCfg::strict(1);
                 while (ai < argc && argv[ai][0] == '-') ai++;
                 if (ai < argc) inp = argv[ai];
-                if (inp && file_has_import(inp)) {
+                if (inp && ct_SourceScanNs::file_has_import(inp)) {
                     char *dir = (char *)0;
                     char *barg[10];
                     int bi = 0;
@@ -1215,8 +1215,8 @@ impl DriverOps for Driver {
                 /* Let the heap diagnostic win when the program also uses the
                    allocator: "pass --alloc" is the first thing to fix there. */
                 const char *src = self->stream.src();
-                if (src && (src_has_word(src, "malloc") || src_has_word(src, "calloc")
-                            || src_has_word(src, "realloc")))
+                if (src && (ct_SourceScanNs::src_has_word(src, "malloc") || ct_SourceScanNs::src_has_word(src, "calloc")
+                            || ct_SourceScanNs::src_has_word(src, "realloc")))
                     iofn = "";
                 if (iofn[0]) {
                     fprintf(stderr, "%s:%d: error: '%s' is not declared in a freestanding"

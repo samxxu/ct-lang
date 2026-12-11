@@ -533,6 +533,7 @@ struct build_ct_ModuleFinish;
 struct build_ct_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_ct_PeEntry;
+struct cli_ct_SourceScanNs;
 struct cli_SourceScan;
 struct pkg_ct_PkgTextBufNs;
 struct pkg_ct_PkgTextNs;
@@ -680,7 +681,7 @@ static int ct_cli_Driver_cli_DriverOps_load_builtin(void *self, const char * in)
     for (bi = 0; bi < 8; bi++)     {
         const char * base;
         base = cli_g_layer_files[bi];
-        if ((insrc && (!ct_cli_layer_wanted(insrc, bi))))         {
+        if ((insrc && (!ct_cli_ct_SourceScanNs_layer_wanted(insrc, bi))))         {
             continue;
         }
         prog = (-1);
@@ -1087,7 +1088,7 @@ static int ct_cli_Driver_cli_DriverOps_check(void *self, int argc, char * * argv
     if (ai < argc)     {
         inp = argv[ai];
     }
-    if ((inp && ct_cli_file_has_import(inp)))     {
+    if ((inp && ct_cli_ct_SourceScanNs_file_has_import(inp)))     {
         char * dir = (char *)(0);
         char * barg[10];
         int bi = 0;
@@ -1607,7 +1608,7 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
         if (((prog >= 0) && _self->m->opts.freestanding))         {
             const char * iofn = _self->m->__build_moduleops_vptr->io_first_name(_self->m, io_from);
             const char * src = ct_lex_TokenStream_src(&_self->stream);
-            if ((src && ((ct_cli_src_has_word(src, "malloc") || ct_cli_src_has_word(src, "calloc")) || ct_cli_src_has_word(src, "realloc"))))             {
+            if ((src && ((ct_cli_ct_SourceScanNs_src_has_word(src, "malloc") || ct_cli_ct_SourceScanNs_src_has_word(src, "calloc")) || ct_cli_ct_SourceScanNs_src_has_word(src, "realloc"))))             {
                 iofn = "";
             }
             if (iofn[0])             {

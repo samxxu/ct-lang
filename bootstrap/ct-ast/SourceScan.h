@@ -516,6 +516,7 @@ struct build_ct_ModuleFinish;
 struct build_ct_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_ct_PeEntry;
+struct cli_ct_SourceScanNs;
 struct cli_SourceScan;
 struct pkg_ct_PkgTextBufNs;
 struct pkg_ct_PkgTextNs;
@@ -552,20 +553,22 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct cli_ct_SourceScanNs {
+};
 struct cli_SourceScan {
     int unused;
 };
-int ct_cli_file_has_import(const char *);
-int ct_cli_src_has_word(const char *, const char *);
-int ct_cli_src_has_prefix(const char *, const char *);
-int ct_cli_src_id0(int);
-int ct_cli_src_idc(int);
-const char * ct_cli_src_skip_ws_com(const char *);
-int ct_cli_src_recv_after(const char *);
-int ct_cli_src_has_str_recv(const char *);
-int ct_cli_src_has_new_expr(const char *);
-int ct_cli_src_has_Box_type(const char *);
-int ct_cli_src_declares_Box(const char *);
-int ct_cli_layer_wanted(const char *, int);
+int ct_cli_ct_SourceScanNs_file_has_import(const char * path);
+int ct_cli_ct_SourceScanNs_src_has_word(const char * s, const char * w);
+int ct_cli_ct_SourceScanNs_src_has_prefix(const char * s, const char * pre);
+int ct_cli_ct_SourceScanNs_src_id0(int c);
+int ct_cli_ct_SourceScanNs_src_idc(int c);
+const char * ct_cli_ct_SourceScanNs_src_skip_ws_com(const char * p);
+int ct_cli_ct_SourceScanNs_src_recv_after(const char * p);
+int ct_cli_ct_SourceScanNs_src_has_str_recv(const char * s);
+int ct_cli_ct_SourceScanNs_src_has_new_expr(const char * s);
+int ct_cli_ct_SourceScanNs_src_has_Box_type(const char * s);
+int ct_cli_ct_SourceScanNs_src_declares_Box(const char * s);
+int ct_cli_ct_SourceScanNs_layer_wanted(const char * src, int bi);
 
 #endif
