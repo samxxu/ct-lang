@@ -5,7 +5,7 @@
 ## `lib/core/Box.h.ct`
 
 - `Box` → `Box` / `keep-factory` / naming=`ok` / pattern=`-`
-- `ct_Box_hdr` → `ct_Box_hdr` / `reclassify-row` / naming=`rename` / pattern=`-`
+- `ct_Box_hdr` → `BoxHdr` / `reclassify-row` / naming=`rename` / pattern=`-`
 
 ## `lib/core/Option.h.ct`
 
@@ -24,14 +24,14 @@
 - `Map` → `Map` / `keep-factory` / naming=`ok` / pattern=`-`
 - `Str` → `Str` / `keep-factory` / naming=`ok` / pattern=`-`
 - `String` → `String` / `keep-factory` / naming=`ok` / pattern=`-`
-- `ct_str_hdr` → `ct_str_hdr` / `reclassify-row` / naming=`rename` / pattern=`-`
+- `ct_str_hdr` → `StrHdr` / `reclassify-row` / naming=`rename` / pattern=`-`
 
 ## `lib/core/Vec.h.ct`
 
 - `Map` → `Map` / `keep-factory` / naming=`ok` / pattern=`-`
 - `MapEntry` → `MapEntry` / `reclassify-row` / naming=`ok` / pattern=`-`
 - `Vec` → `Vec` / `keep-factory` / naming=`ok` / pattern=`-`
-- `ct_buf` → `ct_buf` / `reclassify-row` / naming=`rename` / pattern=`-`
+- `ct_buf` → `Buf` / `reclassify-row` / naming=`rename` / pattern=`-`
 
 ## `lib/core/utf16/U16Str.h.ct`
 
@@ -51,14 +51,14 @@
 ## `selfhost/ct-ast/ast/CallTemps.h.ct`
 
 - `CallTemps` → `CallTemps` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_ArgTemp` → `ct_ArgTemp` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_ArgTemp` → `ArgTemp` / `keep-row` / naming=`rename` / pattern=`-`
 - `ct_CallTempsNs` → `CallTemps` / `singleton-instance` / naming=`rename` / pattern=`-`
-- `ct_OutConv` → `ct_OutConv` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_OutConv` → `OutConv` / `keep-row` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/ast/NodeRef.h.ct`
 
 - `NodeRef` → `NodeRef` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_NodeRefNs` → `ct_NodeRefNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_NodeRefNs` → `NodeRefNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/ast/StrPool.h.ct`
 
@@ -68,11 +68,11 @@
 ## `selfhost/ct-ast/build/AmalgamWriter.h.ct`
 
 - `AmalgamWriter` → `AmalgamWriter` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_AmalgamTrim` → `ct_AmalgamTrim` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_AmalgamWriterScanNs` → `ct_AmalgamWriterScanNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_AmalgamWriterTextNs` → `ct_AmalgamWriterTextNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_tr_item` → `ct_tr_item` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_tr_names` → `ct_tr_names` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_AmalgamTrim` → `AmalgamTrim` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_AmalgamWriterScanNs` → `AmalgamWriterScanNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_AmalgamWriterTextNs` → `AmalgamWriterTextNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_tr_item` → `TrItem` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_tr_names` → `TrNames` / `keep-instance` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/build/BuiltinLayer.h.ct`
 
@@ -87,12 +87,12 @@
 
 - `CcCommand` → `CcCommand` / `keep-row` / naming=`ok` / pattern=`-`
 - `CcOptions` → `CcOptions` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_CcCommandNs` → `ct_CcCommandNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_CcCommandNs` → `CcCommandNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/build/CheckBoundary.h.ct`
 
 - `CheckBoundary` → `CheckBoundary` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_CheckBoundaryNs` → `ct_CheckBoundaryNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_CheckBoundaryNs` → `CheckBoundaryNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/build/EmitBoundary.h.ct`
 
@@ -104,35 +104,35 @@
 ## `selfhost/ct-ast/build/LowerBoundary.h.ct`
 
 - `LowerBoundary` → `LowerBoundary` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_LowerBoundaryNs` → `ct_LowerBoundaryNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_LowerBoundaryPlanNs` → `ct_LowerBoundaryPlanNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_LowerBoundaryNs` → `LowerBoundaryNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_LowerBoundaryPlanNs` → `LowerBoundaryPlanNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/build/Module.h.ct`
 
 - `BuildRun` → `BuildRun` / `keep-row` / naming=`ok` / pattern=`-`
 - `Module` → `Module` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_ModuleBuild` → `ct_ModuleBuild` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ModuleCc` → `ct_ModuleCc` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ModuleFinish` → `ct_ModuleFinish` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ModuleLayout` → `ct_ModuleLayout` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ModuleLoad` → `ct_ModuleLoad` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ModuleNs` → `ct_ModuleNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_ModuleOptions` → `ct_ModuleOptions` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ModulePaths` → `ct_ModulePaths` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ModuleScan` → `ct_ModuleScan` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ModuleSlices` → `ct_ModuleSlices` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_ModuleUnits` → `ct_ModuleUnits` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ModuleBuild` → `ModuleBuild` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ModuleCc` → `ModuleCc` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ModuleFinish` → `ModuleFinish` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ModuleLayout` → `ModuleLayout` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ModuleLoad` → `ModuleLoad` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ModuleNs` → `ModuleNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_ModuleOptions` → `ModuleOptions` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ModulePaths` → `ModulePaths` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ModuleScan` → `ModuleScan` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ModuleSlices` → `ModuleSlices` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_ModuleUnits` → `ModuleUnits` / `keep-instance` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/build/ModuleBoundary.h.ct`
 
 - `ModuleBoundary` → `ModuleBoundary` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_CstdScanNs` → `ct_CstdScanNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_ModuleBoundaryNs` → `ct_ModuleBoundaryNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_CstdScanNs` → `CstdScanNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_ModuleBoundaryNs` → `ModuleBoundaryNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/build/UnitGraph.h.ct`
 
 - `UnitGraph` → `UnitGraph` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_UnitGraphNs` → `ct_UnitGraphNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_UnitGraphNs` → `UnitGraphNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 - `ct_UnitGraphNsRec` → `UnitGraphNsRec` / `keep-instance` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/cli/Driver.h.ct`
@@ -143,7 +143,7 @@
 ## `selfhost/ct-ast/cli/SourceScan.h.ct`
 
 - `SourceScan` → `SourceScan` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_SourceScanNs` → `ct_SourceScanNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_SourceScanNs` → `SourceScanNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/diag/Diag.h.ct`
 
@@ -159,7 +159,7 @@
 - `DiagCodeRow` → `DiagCodeRow` / `keep-row` / naming=`ok` / pattern=`-`
 - `DiagRegistry` → `DiagRegistry` / `keep-row` / naming=`ok` / pattern=`-`
 - `DiagWarnCodeRow` → `DiagWarnCodeRow` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_DiagCodeNs` → `ct_DiagCodeNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_DiagCodeNs` → `DiagCodeNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/emit/DeclWriter.h.ct`
 
@@ -168,7 +168,7 @@
 ## `selfhost/ct-ast/emit/EmitHeader.h.ct`
 
 - `EmitHeader` → `EmitHeader` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_EmitHeaderNs` → `ct_EmitHeaderNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_EmitHeaderNs` → `EmitHeaderNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/emit/EmitInvariant.h.ct`
 
@@ -180,27 +180,27 @@
 - `EmitBuf` → `EmitBuf` / `keep-instance` / naming=`ok` / pattern=`-`
 - `EmitWriters` → `EmitWriters` / `keep-row` / naming=`ok` / pattern=`-`
 - `Emitter` → `Emitter` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_EmitArgTemp` → `ct_EmitArgTemp` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitCall` → `ct_EmitCall` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitCallTail` → `ct_EmitCallTail` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitClosure` → `ct_EmitClosure` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitCond` → `ct_EmitCond` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitControl` → `ct_EmitControl` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitExpr` → `ct_EmitExpr` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitExprKind` → `ct_EmitExprKind` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitFunc` → `ct_EmitFunc` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitHoist` → `ct_EmitHoist` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitInit` → `ct_EmitInit` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitInline` → `ct_EmitInline` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitMatch` → `ct_EmitMatch` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitNode` → `ct_EmitNode` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitRecipe` → `ct_EmitRecipe` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitSlices` → `ct_EmitSlices` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_EmitStmtDecl` → `ct_EmitStmtDecl` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitStmtMisc` → `ct_EmitStmtMisc` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitSupport` → `ct_EmitSupport` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitTry` → `ct_EmitTry` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitWritersNs` → `ct_EmitWritersNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_EmitArgTemp` → `EmitArgTemp` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitCall` → `EmitCall` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitCallTail` → `EmitCallTail` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitClosure` → `EmitClosure` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitCond` → `EmitCond` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitControl` → `EmitControl` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitExpr` → `EmitExpr` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitExprKind` → `EmitExprKind` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitFunc` → `EmitFunc` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitHoist` → `EmitHoist` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitInit` → `EmitInit` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitInline` → `EmitInline` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitMatch` → `EmitMatch` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitNode` → `EmitNode` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitRecipe` → `EmitRecipe` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitSlices` → `EmitSlices` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_EmitStmtDecl` → `EmitStmtDecl` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitStmtMisc` → `EmitStmtMisc` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitSupport` → `EmitSupport` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitTry` → `EmitTry` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_EmitWritersNs` → `EmitWritersNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/emit/Emitter.h.ct`
 
@@ -225,22 +225,22 @@
 - `EmitUnitView` → `EmitUnitView` / `keep-row` / naming=`ok` / pattern=`-`
 - `Emitter` → `Emitter` / `keep-instance` / naming=`ok` / pattern=`-`
 - `WriterContext` → `WriterContext` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_EmitName` → `ct_EmitName` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_EmitName` → `EmitName` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/emit/EmitterMapText.h.ct`
 
 - `EmitterMapText` → `EmitterMapText` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_EmitMapTextNs` → `ct_EmitMapTextNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_EmitMapTextNs` → `EmitMapTextNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/emit/EmitterQuery.h.ct`
 
 - `EmitterQuery` → `EmitterQuery` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_EmitQueryNs` → `ct_EmitQueryNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_EmitQueryNs` → `EmitQueryNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/emit/EmitterText.h.ct`
 
 - `EmitterText` → `EmitterText` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_EmitTextNs` → `ct_EmitTextNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_EmitTextNs` → `EmitTextNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/emit/EmitterTry.h.ct`
 
@@ -250,8 +250,8 @@
 ## `selfhost/ct-ast/emit/EntryWriter.h.ct`
 
 - `EntryWriter` → `EntryWriter` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_EntryMap` → `ct_EntryMap` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_EntryText` → `ct_EntryText` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_EntryMap` → `EntryMap` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_EntryText` → `EntryText` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/emit/Init.h.ct`
 
@@ -261,12 +261,12 @@
 ## `selfhost/ct-ast/emit/LirPrint.h.ct`
 
 - `LirPrint` → `LirPrint` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_LirCond` → `ct_LirCond` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_LirExpr` → `ct_LirExpr` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_LirExprLeaf` → `ct_LirExprLeaf` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_LirPrinter` → `ct_LirPrinter` / `keep-factory` / naming=`rename` / pattern=`-`
-- `ct_LirStmt` → `ct_LirStmt` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_LirStmtArm` → `ct_LirStmtArm` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_LirCond` → `LirCond` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_LirExpr` → `LirExpr` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_LirExprLeaf` → `LirExprLeaf` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_LirPrinter` → `LirPrinter` / `keep-factory` / naming=`rename` / pattern=`-`
+- `ct_LirStmt` → `LirStmt` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_LirStmtArm` → `LirStmtArm` / `keep-instance` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/emit/ShellWriter.h.ct`
 
@@ -279,18 +279,18 @@
 ## `selfhost/ct-ast/grammar/Expr.h.ct`
 
 - `Expr` → `Expr` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_ExprAtom` → `ct_ExprAtom` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprChain` → `ct_ExprChain` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprConvert` → `ct_ExprConvert` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprNs` → `ct_ExprNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_ExprPostfix` → `ct_ExprPostfix` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprScan` → `ct_ExprScan` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprTemplate` → `ct_ExprTemplate` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprAtom` → `ExprAtom` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprChain` → `ExprChain` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprConvert` → `ExprConvert` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprNs` → `ExprNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_ExprPostfix` → `ExprPostfix` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprScan` → `ExprScan` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprTemplate` → `ExprTemplate` / `keep-instance` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/grammar/ExprAdtCtor.h.ct`
 
-- `ct_ExprAdtCtor` → `ct_ExprAdtCtor` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprAdtCtorNs` → `ct_ExprAdtCtor` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
+- `ct_ExprAdtCtor` → `ExprAdtCtor` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprAdtCtorNs` → `ExprAdtCtor` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 
 ## `selfhost/ct-ast/grammar/ExprBinding.h.ct`
 
@@ -300,44 +300,44 @@
 ## `selfhost/ct-ast/grammar/ExprCallCheck.h.ct`
 
 - `Expr` → `Expr` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_ExprCallCheck` → `ct_ExprCallCheck` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprCallCheckNs` → `ct_ExprCallCheck` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
+- `ct_ExprCallCheck` → `ExprCallCheck` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprCallCheckNs` → `ExprCallCheck` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 
 ## `selfhost/ct-ast/grammar/ExprClosure.h.ct`
 
 - `Expr` → `Expr` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_ExprClosure` → `ct_ExprClosure` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprClosureNs` → `ct_ExprClosure` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
+- `ct_ExprClosure` → `ExprClosure` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprClosureNs` → `ExprClosure` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 
 ## `selfhost/ct-ast/grammar/ExprCore.h.ct`
 
 - `Expr` → `Expr` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_ExprAdtCtor` → `ct_ExprAdtCtor` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprAtom` → `ct_ExprAtom` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprCallCheck` → `ct_ExprCallCheck` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprChain` → `ct_ExprChain` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprClosure` → `ct_ExprClosure` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprConvert` → `ct_ExprConvert` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprCoreNs` → `ct_ExprCoreNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_ExprInstantiate` → `ct_ExprInstantiate` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprModes` → `ct_ExprModes` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_ExprOptional` → `ct_ExprOptional` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprPostfix` → `ct_ExprPostfix` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprScan` → `ct_ExprScan` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprSlices` → `ct_ExprSlices` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_ExprStaticType` → `ct_ExprStaticType` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprSubscript` → `ct_ExprSubscript` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprTables` → `ct_ExprTables` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_ExprTemplate` → `ct_ExprTemplate` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprTypeParse` → `ct_ExprTypeParse` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprTypes` → `ct_ExprTypes` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprWire` → `ct_ExprWire` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_ExprAdtCtor` → `ExprAdtCtor` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprAtom` → `ExprAtom` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprCallCheck` → `ExprCallCheck` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprChain` → `ExprChain` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprClosure` → `ExprClosure` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprConvert` → `ExprConvert` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprCoreNs` → `ExprCoreNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_ExprInstantiate` → `ExprInstantiate` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprModes` → `ExprModes` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_ExprOptional` → `ExprOptional` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprPostfix` → `ExprPostfix` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprScan` → `ExprScan` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprSlices` → `ExprSlices` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_ExprStaticType` → `ExprStaticType` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprSubscript` → `ExprSubscript` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprTables` → `ExprTables` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_ExprTemplate` → `ExprTemplate` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprTypeParse` → `ExprTypeParse` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprTypes` → `ExprTypes` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprWire` → `ExprWire` / `keep-row` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/grammar/ExprInstantiate.h.ct`
 
 - `Expr` → `Expr` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_ExprInstantiate` → `ct_ExprInstantiate` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprInstantiateNs` → `ct_ExprInstantiate` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
+- `ct_ExprInstantiate` → `ExprInstantiate` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprInstantiateNs` → `ExprInstantiate` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 
 ## `selfhost/ct-ast/grammar/ExprNewObject.h.ct`
 
@@ -345,13 +345,13 @@
 
 ## `selfhost/ct-ast/grammar/ExprOptional.h.ct`
 
-- `ct_ExprOptional` → `ct_ExprOptional` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprOptionalNs` → `ct_ExprOptional` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
+- `ct_ExprOptional` → `ExprOptional` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprOptionalNs` → `ExprOptional` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 
 ## `selfhost/ct-ast/grammar/ExprPure.h.ct`
 
 - `ExprPure` → `ExprPure` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_ExprPureNs` → `ct_ExprPureNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_ExprPureNs` → `ExprPureNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/grammar/ExprRecvMut.h.ct`
 
@@ -360,12 +360,12 @@
 ## `selfhost/ct-ast/grammar/ExprStaticType.h.ct`
 
 - `Expr` → `Expr` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_ExprStaticType` → `ct_ExprStaticType` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprStaticType` → `ExprStaticType` / `host-instance` / naming=`rename` / pattern=`-`
 - `ct_ExprStaticTypeNs` → `ExprStaticType` / `singleton-instance` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/grammar/ExprSubscript.h.ct`
 
-- `ct_ExprSubscript` → `ct_ExprSubscript` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprSubscript` → `ExprSubscript` / `host-instance` / naming=`rename` / pattern=`-`
 - `ct_ExprSubscriptLookupNs` → `Expr` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 - `ct_ExprSubscriptNs` → `Expr` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 
@@ -380,57 +380,57 @@
 ## `selfhost/ct-ast/grammar/ExprTypeParse.h.ct`
 
 - `Expr` → `Expr` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_ExprTypeParse` → `ct_ExprTypeParse` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprTypeParse` → `ExprTypeParse` / `host-instance` / naming=`rename` / pattern=`-`
 - `ct_ExprTypeParseNs` → `ExprTypeParse` / `singleton-instance` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/grammar/ExprTypeText.h.ct`
 
 - `ExprTypeText` → `ExprTypeText` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_ExprTypeTextNs` → `ct_ExprTypeTextNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_ExprTypeTextSubstNs` → `ct_ExprTypeTextSubstNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_ExprTypeTextNs` → `ExprTypeTextNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_ExprTypeTextSubstNs` → `ExprTypeTextSubstNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/grammar/ExprTypes.h.ct`
 
 - `Expr` → `Expr` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_ExprTypes` → `ct_ExprTypes` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprTypes` → `ExprTypes` / `host-instance` / naming=`rename` / pattern=`-`
 - `ct_ExprTypesNs` → `ExprTypes` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 
 ## `selfhost/ct-ast/grammar/MapBuild.h.ct`
 
 - `MapBuild` → `MapBuild` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_MapBuildNs` → `ct_MapBuildNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_MapBuildNs` → `MapBuildNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/grammar/Mem2Writes.h.ct`
 
 - `Mem2Writes` → `Mem2Writes` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_Mem2WritesNs` → `Arena` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
-- `ct_mem2_arg` → `ct_mem2_arg` / `reclassify-row` / naming=`rename` / pattern=`-`
-- `ct_mem2_call` → `ct_mem2_call` / `reclassify-row` / naming=`rename` / pattern=`-`
+- `ct_mem2_arg` → `Mem2Arg` / `reclassify-row` / naming=`rename` / pattern=`-`
+- `ct_mem2_call` → `Mem2Call` / `reclassify-row` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/grammar/ParseSupport.h.ct`
 
 - `ParseSupport` → `ParseSupport` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_PsDiag` → `ct_PsDiag` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_PsFlags` → `ct_PsFlags` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_PsLeakHooks` → `ct_PsLeakHooks` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_PsLeakNs` → `ct_PsLeakNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_PsMemProbe` → `ct_PsMemProbe` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_PsOwnHooks` → `ct_PsOwnHooks` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_PsOwnNs` → `ct_PsOwnNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_PsDiag` → `PsDiag` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_PsFlags` → `PsFlags` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_PsLeakHooks` → `PsLeakHooks` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_PsLeakNs` → `PsLeakNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_PsMemProbe` → `PsMemProbe` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_PsOwnHooks` → `PsOwnHooks` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_PsOwnNs` → `PsOwnNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 - `ct_PsProbeNs` → `PsProbe` / `singleton-instance` / naming=`rename` / pattern=`-`
-- `ct_PsSem` → `ct_PsSem` / `move-state-static` / naming=`rename` / pattern=`-`
-- `ct_PsTyExtra` → `ct_PsTyExtra` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_PsTyHooks` → `ct_PsTyHooks` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_PsSem` → `PsSem` / `move-state-static` / naming=`rename` / pattern=`-`
+- `ct_PsTyExtra` → `PsTyExtra` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_PsTyHooks` → `PsTyHooks` / `keep-row` / naming=`rename` / pattern=`-`
 - `ct_PsTyNs` → `PsTy` / `singleton-instance` / naming=`rename` / pattern=`-`
 - `ct_PsUtilNs` → `PsUtil` / `singleton-instance` / naming=`rename` / pattern=`-`
-- `ct_PsWire` → `ct_PsWire` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_PsWire` → `PsWire` / `keep-row` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/grammar/ParseUnit.h.ct`
 
 - `ParseUnit` → `ParseUnit` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_ParseUnitOpts` → `ct_ParseUnitOpts` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_ParseUnitOpts` → `ParseUnitOpts` / `keep-row` / naming=`rename` / pattern=`-`
 - `ct_PuCfg` → `PuCfg` / `singleton-instance` / naming=`rename` / pattern=`-`
-- `ct_PuFail` → `ct_PuFail` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_PuFail` → `PuFail` / `pure-namespace` / naming=`rename` / pattern=`-`
 - `ct_PuImports` → `PuImports` / `singleton-instance` / naming=`rename` / pattern=`-`
 - `ct_PuTables` → `PuTables` / `singleton-instance` / naming=`rename` / pattern=`-`
 - `ct_PuUnit` → `PuUnit` / `singleton-instance` / naming=`rename` / pattern=`-`
@@ -438,19 +438,19 @@
 ## `selfhost/ct-ast/grammar/Parser.h.ct`
 
 - `Parser` → `Parser` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_ParseBody` → `ct_ParseBody` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ParseDecl` → `ct_ParseDecl` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ParseEnum` → `ct_ParseEnum` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ParseGeneric` → `ct_ParseGeneric` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ParseImpl` → `ct_ParseImpl` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ParseSlices` → `ct_ParseSlices` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_ParseState` → `ct_ParseState` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_ParseTables` → `ct_ParseTables` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_ParseTrait` → `ct_ParseTrait` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ParseBody` → `ParseBody` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ParseDecl` → `ParseDecl` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ParseEnum` → `ParseEnum` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ParseGeneric` → `ParseGeneric` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ParseImpl` → `ParseImpl` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ParseSlices` → `ParseSlices` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_ParseState` → `ParseState` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_ParseTables` → `ParseTables` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_ParseTrait` → `ParseTrait` / `keep-instance` / naming=`rename` / pattern=`-`
 - `ct_ParserApiNs` → `Parser` / `merge-into-owner` / naming=`rename` / pattern=`-`
 - `ct_ParserCallNs` → `Parser` / `merge-into-owner` / naming=`rename` / pattern=`-`
-- `ct_ParserScratch` → `ct_ParserScratch` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_ParserWire` → `ct_ParserWire` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_ParserScratch` → `ParserScratch` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_ParserWire` → `ParserWire` / `keep-row` / naming=`rename` / pattern=`-`
 - `pattern` → `none` / `drop-phantom-row` / naming=`drop` / pattern=`-`
 - `struct` → `none` / `drop-phantom-row` / naming=`drop` / pattern=`-`
 - `union` → `none` / `drop-phantom-row` / naming=`drop` / pattern=`-`
@@ -468,50 +468,50 @@
 ## `selfhost/ct-ast/grammar/Stmt.h.ct`
 
 - `Stmt` → `Stmt` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_StmtAgg` → `ct_StmtAgg` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtAggNs` → `ct_StmtAggNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_StmtAssign` → `ct_StmtAssign` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtBrace` → `ct_StmtBrace` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtOwn` → `ct_StmtOwn` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtSpecial` → `ct_StmtSpecial` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtAgg` → `StmtAgg` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtAggNs` → `StmtAggNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_StmtAssign` → `StmtAssign` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtBrace` → `StmtBrace` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtOwn` → `StmtOwn` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtSpecial` → `StmtSpecial` / `keep-instance` / naming=`rename` / pattern=`-`
 - `too` → `none` / `drop-phantom-row` / naming=`drop` / pattern=`-`
 
 ## `selfhost/ct-ast/grammar/StmtControl.h.ct`
 
-- `ct_StmtControl` → `ct_StmtControl` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtControlNs` → `ct_StmtControl` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
+- `ct_StmtControl` → `StmtControl` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtControlNs` → `StmtControl` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 
 ## `selfhost/ct-ast/grammar/StmtCore.h.ct`
 
 - `LabelRow` → `LabelRow` / `keep-row` / naming=`ok` / pattern=`-`
 - `Stmt` → `Stmt` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_StmtAgg` → `ct_StmtAgg` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtAssign` → `ct_StmtAssign` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtBrace` → `ct_StmtBrace` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtControl` → `ct_StmtControl` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtDecl` → `ct_StmtDecl` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_StmtDefer` → `ct_StmtDefer` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtJump` → `ct_StmtJump` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_StmtLoop` → `ct_StmtLoop` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtMatch` → `ct_StmtMatch` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtOwn` → `ct_StmtOwn` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtSlices` → `ct_StmtSlices` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_StmtSpecial` → `ct_StmtSpecial` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtSwitch` → `ct_StmtSwitch` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtUninit` → `ct_StmtUninit` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtWire` → `ct_StmtWire` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_StmtAgg` → `StmtAgg` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtAssign` → `StmtAssign` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtBrace` → `StmtBrace` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtControl` → `StmtControl` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtDecl` → `StmtDecl` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_StmtDefer` → `StmtDefer` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtJump` → `StmtJump` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_StmtLoop` → `StmtLoop` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtMatch` → `StmtMatch` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtOwn` → `StmtOwn` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtSlices` → `StmtSlices` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_StmtSpecial` → `StmtSpecial` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtSwitch` → `StmtSwitch` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtUninit` → `StmtUninit` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtWire` → `StmtWire` / `keep-row` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/grammar/StmtDefer.h.ct`
 
 - `Stmt` → `Stmt` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_StmtDefer` → `ct_StmtDefer` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtDeferNs` → `ct_StmtDefer` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
+- `ct_StmtDefer` → `StmtDefer` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtDeferNs` → `StmtDefer` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 
 ## `selfhost/ct-ast/grammar/StmtLoop.h.ct`
 
 - `Stmt` → `Stmt` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_StmtLoop` → `ct_StmtLoop` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtLoopNs` → `ct_StmtLoop` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
+- `ct_StmtLoop` → `StmtLoop` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtLoopNs` → `StmtLoop` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 
 ## `selfhost/ct-ast/grammar/StmtMatch.h.ct`
 
@@ -519,10 +519,10 @@
 - `PatCtx` → `PatCtx` / `keep-row` / naming=`ok` / pattern=`-`
 - `PatGroup` → `PatGroup` / `host-instance` / naming=`ok` / pattern=`-`
 - `Stmt` → `Stmt` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_MatchArmNs` → `ct_MatchArmNs` / `keep-static-shared` / naming=`rename` / pattern=`-`
+- `ct_MatchArmNs` → `MatchArmNs` / `keep-static-shared` / naming=`rename` / pattern=`-`
 - `ct_MatchGroupNs` → `PatGroup` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
-- `ct_StmtMatch` → `ct_StmtMatch` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtMatchNs` → `ct_StmtMatch` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
+- `ct_StmtMatch` → `StmtMatch` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtMatchNs` → `StmtMatch` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 
 ## `selfhost/ct-ast/grammar/StmtRangeScan.h.ct`
 
@@ -542,20 +542,20 @@
 ## `selfhost/ct-ast/grammar/StmtSwitch.h.ct`
 
 - `Stmt` → `Stmt` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_StmtSwitch` → `ct_StmtSwitch` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtSwitchNs` → `ct_StmtSwitch` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
+- `ct_StmtSwitch` → `StmtSwitch` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtSwitchNs` → `StmtSwitch` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 
 ## `selfhost/ct-ast/grammar/StmtUninit.h.ct`
 
-- `ct_StmtUninit` → `ct_StmtUninit` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtUninitNs` → `ct_StmtUninit` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
+- `ct_StmtUninit` → `StmtUninit` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtUninitNs` → `StmtUninit` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 
 ## `selfhost/ct-ast/grammar/TypeChk.h.ct`
 
 - `TypeChk` → `TypeChk` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_ChkHost` → `ct_ChkHost` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_ChkPos` → `ct_ChkPos` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_TypeChkNs` → `ct_ChkPos` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
+- `ct_ChkHost` → `ChkHost` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_ChkPos` → `ChkPos` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_TypeChkNs` → `ChkPos` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 
 ## `selfhost/ct-ast/grammar/TypeSpelling.h.ct`
 
@@ -565,15 +565,15 @@
 
 - `Lexer` → `Lexer` / `keep-instance` / naming=`ok` / pattern=`-`
 - `TokView` → `TokView` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_LexCursor` → `ct_LexCursor` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_LexToken` → `ct_LexToken` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_LexView` → `ct_LexView` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_LexerNs` → `ct_LexerNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_LexCursor` → `LexCursor` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_LexToken` → `LexToken` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_LexView` → `LexView` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_LexerNs` → `LexerNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/lex/TokenStream.h.ct`
 
 - `TokenStream` → `TokenStream` / `host-instance` / naming=`ok` / pattern=`-`
-- `ct_TsSnap` → `ct_TsSnap` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_TsSnap` → `TsSnap` / `keep-row` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/lir/CleanupPlanner.h.ct`
 
@@ -584,12 +584,12 @@
 
 - `LModule` → `LModule` / `host-instance` / naming=`ok` / pattern=`-`
 - `LModulePlan` → `LModulePlan` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_LmodBase` → `ct_LmodBase` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_LmodBase` → `LmodBase` / `pure-namespace` / naming=`rename` / pattern=`-`
 - `ct_LmodBody` → `LModule` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 - `ct_LmodFunc` → `LModule` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 - `ct_LmodPlanRows` → `LModule` / `move-state-static` / naming=`rename` / pattern=`-`
 - `ct_LmodTypes` → `LModule` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
-- `ct_lshellrow` → `ct_lshellrow` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_lshellrow` → `LShellRow` / `keep-row` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/lir/LModuleTypes.h.ct`
 
@@ -598,44 +598,44 @@
 - `LModulePlan` → `LModulePlan` / `keep-instance` / naming=`ok` / pattern=`-`
 - `LModuleTypes` → `LModuleTypes` / `keep-row` / naming=`ok` / pattern=`-`
 - `LSpellRow` → `LSpellRow` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_lblock` → `ct_lblock` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_lcleanup` → `ct_lcleanup` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_lexpr` → `ct_lexpr` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_lfunc` → `ct_lfunc` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_lparam` → `ct_lparam` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_lrawc` → `ct_lrawc` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_lscope` → `ct_lscope` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_lspan` → `ct_lspan` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_lstmt` → `ct_lstmt` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_ltemp` → `ct_ltemp` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_ltype` → `ct_ltype` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_lblock` → `LBlock` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_lcleanup` → `LCleanup` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_lexpr` → `LExpr` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_lfunc` → `LFunc` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_lparam` → `LParam` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_lrawc` → `LRawC` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_lscope` → `LScope` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_lspan` → `LSpan` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_lstmt` → `LStmt` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_ltemp` → `LTemp` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_ltype` → `LType` / `keep-row` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/lir/LirExpect.h.ct`
 
 - `LirExpect` → `LirExpect` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_LverNs1` → `ct_LverNs1` / `singleton-instance` / naming=`rename` / pattern=`-`
-- `ct_LverNs2` → `ct_LverNs1` / `singleton-instance` / naming=`rename` / pattern=`-`
+- `ct_LverNs1` → `LverNs1` / `singleton-instance` / naming=`rename` / pattern=`-`
+- `ct_LverNs2` → `LverNs1` / `singleton-instance` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/lir/Lower.h.ct`
 
 - `LowerConfig` → `LowerConfig` / `keep-row` / naming=`ok` / pattern=`-`
 - `LowerSession` → `LowerSession` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_LwHostNs1` → `ct_LwHostNs1` / `singleton-instance` / naming=`rename` / pattern=`-`
-- `ct_LwHostNs2` → `ct_LwHostNs1` / `singleton-instance` / naming=`rename` / pattern=`-`
-- `ct_LwSessionFactory` → `ct_LwSessionFactory` / `singleton-instance` / naming=`rename` / pattern=`-`
+- `ct_LwHostNs1` → `LwHostNs1` / `singleton-instance` / naming=`rename` / pattern=`-`
+- `ct_LwHostNs2` → `LwHostNs1` / `singleton-instance` / naming=`rename` / pattern=`-`
+- `ct_LwSessionFactory` → `LwSessionFactory` / `singleton-instance` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/lir/LowerEntry.h.ct`
 
 - `LowerEntry` → `LowerEntry` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_LwEntryNs1` → `ct_LwEntryNs1` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_LwEntryNs2` → `ct_LwEntryNs2` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_LwEntryNs1` → `LwEntryNs1` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_LwEntryNs2` → `LwEntryNs2` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/lir/LowerExpr.h.ct`
 
 - `LowerExpr` → `LowerExpr` / `keep-row` / naming=`ok` / pattern=`-`
 - `LowerSession` → `LowerSession` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_LwExprNs` → `ct_LwExprNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_cond_text` → `ct_cond_text` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_LwExprNs` → `LwExprNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_cond_text` → `CondText` / `keep-row` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/lir/LowerSession.h.ct`
 
@@ -646,18 +646,18 @@
 - `LowerSession` → `LowerSession` / `keep-instance` / naming=`ok` / pattern=`-`
 - `LowerTables` → `LowerTables` / `keep-row` / naming=`ok` / pattern=`-`
 - `LowerWalk` → `LowerWalk` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_closure_binding` → `ct_closure_binding` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_closure_table` → `ct_closure_table` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_hoist_ref` → `ct_hoist_ref` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_hoist_ref_table` → `ct_hoist_ref_table` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_hoist_slot` → `ct_hoist_slot` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_hoist_slot_table` → `ct_hoist_slot_table` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_into_slot` → `ct_into_slot` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_into_table` → `ct_into_table` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_own_local` → `ct_own_local` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_own_table` → `ct_own_table` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_param_own` → `ct_param_own` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_param_table` → `ct_param_table` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_closure_binding` → `ClosureBinding` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_closure_table` → `ClosureTable` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_hoist_ref` → `HoistRef` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_hoist_ref_table` → `HoistRefTable` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_hoist_slot` → `HoistSlot` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_hoist_slot_table` → `HoistSlotTable` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_into_slot` → `IntoSlot` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_into_table` → `IntoTable` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_own_local` → `OwnLocal` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_own_table` → `OwnTable` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_param_own` → `ParamOwn` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_param_table` → `ParamTable` / `keep-row` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/lir/LowerStmt.h.ct`
 
@@ -668,10 +668,10 @@
 
 - `LowerSession` → `LowerSession` / `keep-instance` / naming=`ok` / pattern=`-`
 - `LowerTypes` → `LowerTypes` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_LwTypesNs1` → `ct_LwTypesNs1` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_LwTypesNs2` → `ct_LwTypesNs2` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_lw_container_prefix` → `ct_lw_container_prefix` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_lw_own_type` → `ct_lw_own_type` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_LwTypesNs1` → `LwTypesNs1` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_LwTypesNs2` → `LwTypesNs2` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_lw_container_prefix` → `LwContainerPrefix` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_lw_own_type` → `LwOwnType` / `keep-row` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/main.ct`
 
@@ -679,60 +679,60 @@
 
 ## `selfhost/ct-ast/pkg/Pkg.h.ct`
 
-- `ct_PkgCommandNs` → `ct_PkgCommandNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_PkgCommandNs` → `PkgCommandNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/pkg/PkgGit.h.ct`
 
 - `PkgGit` → `PkgGit` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_PkgGitNs` → `ct_PkgGitNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_PkgGitNs` → `PkgGitNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/pkg/PkgIndex.h.ct`
 
 - `PkgIndex` → `PkgIndex` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_IndexModelNs` → `ct_IndexModelNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_IndexModelNs` → `IndexModelNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/pkg/PkgInstall.h.ct`
 
 - `PkgInstall` → `PkgInstall` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_Cache` → `ct_Cache` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_Fetched` → `ct_Fetched` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_GitFetcher` → `ct_GitFetcher` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_InstallPlanner` → `ct_InstallPlanner` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_Cache` → `Cache` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_Fetched` → `Fetched` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_GitFetcher` → `GitFetcher` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_InstallPlanner` → `InstallPlanner` / `keep-instance` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/pkg/PkgLock.h.ct`
 
 - `LockParsedRow` → `LockParsedRow` / `keep-row` / naming=`ok` / pattern=`-`
 - `LockRow` → `LockRow` / `keep-row` / naming=`ok` / pattern=`-`
 - `PkgLock` → `PkgLock` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_PkgLockNs` → `ct_PkgLockNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_PkgLockNs` → `PkgLockNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/pkg/PkgMeta.h.ct`
 
 - `DepList` → `DepList` / `keep-row` / naming=`ok` / pattern=`-`
 - `IndexRow` → `IndexRow` / `keep-row` / naming=`ok` / pattern=`-`
 - `PkgMeta` → `PkgMeta` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_PkgMetaIndexNs` → `ct_PkgMetaIndexNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_PkgMetaNs` → `ct_PkgMetaNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_PkgMetaIndexNs` → `PkgMetaIndexNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_PkgMetaNs` → `PkgMetaNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/pkg/PkgStore.h.ct`
 
 - `PkgStore` → `PkgStore` / `keep-row` / naming=`ok` / pattern=`-`
 - `Sha256` → `Sha256` / `keep-row` / naming=`ok` / pattern=`-`
 - `ShaPaths` → `ShaPaths` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_PkgShaNs` → `ct_PkgShaNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_PkgShaNsRec` → `ct_PkgShaNsRec` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_PkgStoreNs` → `ct_PkgStoreNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_PkgStoreNsRec` → `ct_PkgStoreNsRec` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_PkgShaNs` → `PkgShaNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_PkgShaNsRec` → `PkgShaNsRec` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_PkgStoreNs` → `PkgStoreNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_PkgStoreNsRec` → `PkgStoreNsRec` / `keep-instance` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/pkg/PkgText.h.ct`
 
 - `Pkg` → `Pkg` / `keep-row` / naming=`ok` / pattern=`-`
 - `PkgRec` → `PkgRec` / `keep-row` / naming=`ok` / pattern=`-`
 - `PkgText` → `PkgText` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_LockBuffer` → `ct_LockBuffer` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_PkgTextBufNs` → `ct_PkgTextBufNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_PkgTextNs` → `ct_PkgTextNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_RecBuffer` → `ct_RecBuffer` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_LockBuffer` → `LockBuffer` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_PkgTextBufNs` → `PkgTextBufNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_PkgTextNs` → `PkgTextNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_RecBuffer` → `RecBuffer` / `keep-row` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/program/AbiPlan.h.ct`
 
@@ -743,13 +743,13 @@
 ## `selfhost/ct-ast/program/BuildApi.h.ct`
 
 - `BuildApi` → `BuildApi` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_BuildApiNs` → `ct_BuildApiNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_BuildTextNs` → `ct_BuildTextNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_BuildApiNs` → `BuildApiNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_BuildTextNs` → `BuildTextNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/program/BuildCtx.h.ct`
 
 - `BuildCtx` → `BuildCtx` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_BuildCtxNs` → `ct_BuildCtxNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_BuildCtxNs` → `BuildCtxNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/program/ImportTable.h.ct`
 
@@ -780,40 +780,40 @@
 ## `selfhost/ct-ast/semantics/BuildChecks.h.ct`
 
 - `BuildChecks` → `BuildChecks` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_BuildChecksAbiNs` → `ct_BuildChecksAbiNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_BuildChecksNs` → `ct_BuildChecksNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_BuildChecksAbiNs` → `BuildChecksAbiNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_BuildChecksNs` → `BuildChecksNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/semantics/CheckEntry.h.ct`
 
 - `CheckEntry` → `CheckEntry` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_CheckEntryNs` → `ct_CheckOpts` / `merge-into-owner` / naming=`rename` / pattern=`-`
-- `ct_CheckOpts` → `ct_CheckOpts` / `singleton-instance` / naming=`rename` / pattern=`-`
-- `ct_CheckPoint` → `ct_CheckPoint` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_CheckEntryNs` → `CheckOpts` / `merge-into-owner` / naming=`rename` / pattern=`-`
+- `ct_CheckOpts` → `CheckOpts` / `singleton-instance` / naming=`rename` / pattern=`-`
+- `ct_CheckPoint` → `CheckPoint` / `keep-row` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/semantics/DiagApi.h.ct`
 
 - `DiagApi` → `DiagApi` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_DiagApiNs` → `ct_DiagApiNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_DiagWarnNs` → `ct_DiagWarnNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_DiagApiNs` → `DiagApiNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_DiagWarnNs` → `DiagWarnNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/semantics/Memory.h.ct`
 
 - `Memory` → `Memory` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_LeakState` → `ct_LeakState` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_OwnTable` → `ct_OwnTable` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_LeakState` → `LeakState` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_OwnTable` → `OwnTable` / `keep-row` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/semantics/OwnershipPlanner.h.ct`
 
 - `FldSnap` → `FldSnap` / `keep-row` / naming=`ok` / pattern=`-`
 - `StrRetain` → `StrRetain` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_OwnBlock` → `ct_OwnBlock` / `keep-static-helper` / naming=`rename` / pattern=`-`
-- `ct_OwnClass` → `ct_OwnClass` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_OwnDecl` → `ct_OwnHost` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
-- `ct_OwnFind` → `ct_OwnFind` / `keep-static-helper` / naming=`rename` / pattern=`-`
-- `ct_OwnHost` → `ct_OwnHost` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_OwnPlanner` → `ct_OwnPlanner` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_OwnRec` → `ct_OwnHost` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
-- `ct_OwnRet` → `ct_OwnRet` / `keep-static-helper` / naming=`rename` / pattern=`-`
+- `ct_OwnBlock` → `OwnBlock` / `keep-static-helper` / naming=`rename` / pattern=`-`
+- `ct_OwnClass` → `OwnClass` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_OwnDecl` → `OwnHost` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
+- `ct_OwnFind` → `OwnFind` / `keep-static-helper` / naming=`rename` / pattern=`-`
+- `ct_OwnHost` → `OwnHost` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_OwnPlanner` → `OwnPlanner` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_OwnRec` → `OwnHost` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
+- `ct_OwnRet` → `OwnRet` / `keep-static-helper` / naming=`rename` / pattern=`-`
 - `ct_OwnRows` → `OwnRows` / `singleton-instance` / naming=`rename` / pattern=`-`
 - `ct_OwnRowsPush` → `OwnRowsPush` / `singleton-instance` / naming=`rename` / pattern=`-`
 - `ct_OwnSession` → `OwnSession` / `singleton-instance` / naming=`rename` / pattern=`-`
@@ -827,16 +827,16 @@
 ## `selfhost/ct-ast/semantics/ParseBoundary.h.ct`
 
 - `ParseBoundary` → `ParseBoundary` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_BndCfg` → `ct_BndCfg` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_BndImports` → `ct_BndImports` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_BndScan` → `ct_BndScan` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_BndTables` → `ct_BndTables` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_BndUnit` → `ct_BndUnit` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_BndCfg` → `BndCfg` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_BndImports` → `BndImports` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_BndScan` → `BndScan` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_BndTables` → `BndTables` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_BndUnit` → `BndUnit` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/semantics/ParseEntry.h.ct`
 
 - `ParseEntry` → `ParseEntry` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_PeEntry` → `ct_PeEntry` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_PeEntry` → `PeEntry` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/semantics/TraitSlot.h.ct`
 
@@ -851,11 +851,11 @@
 ## `selfhost/ct-ast/semantics/TypeInfer.h.ct`
 
 - `TypeInfer` → `TypeInfer` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_TypeInfer` → `ct_TypeInfer` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_TypeInferBox` → `ct_TypeInferBox` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_TypeInferIface` → `ct_TypeInferIface` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_TypeInferNode` → `ct_TypeInferNode` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_TypeInferNodeExtra` → `ct_TypeInferNodeExtra` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_TypeInfer` → `TypeInfer` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_TypeInferBox` → `TypeInferBox` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_TypeInferIface` → `TypeInferIface` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_TypeInferNode` → `TypeInferNode` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_TypeInferNodeExtra` → `TypeInferNodeExtra` / `pure-namespace` / naming=`rename` / pattern=`-`
 - `ct_TypeInferQuery` → `TypeCheck` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 
 ## `selfhost/ct-ast/semantics/TypeInitRewrite.h.ct`
@@ -876,13 +876,13 @@
 ## `selfhost/ct-ast/source/Pos.h.ct`
 
 - `Pos` → `Pos` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_PosNs` → `ct_PosNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_PosNs` → `PosNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/source/Sh.h.ct`
 
 - `Sh` → `Sh` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_ScratchNs` → `Scratch` / `singleton-instance` / naming=`rename` / pattern=`-`
-- `ct_TextNs` → `ct_TextNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_TextNs` → `TextNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/source/SourceFile.h.ct`
 
@@ -892,7 +892,7 @@
 ## `selfhost/ct-ast/source/Span.h.ct`
 
 - `Span` → `Span` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_SpanNs` → `ct_SpanNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_SpanNs` → `SpanNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/symbols/Limits.h.ct`
 
@@ -945,33 +945,33 @@
 - `TypeTable` → `TypeTable` / `keep-instance` / naming=`ok` / pattern=`-`
 - `Var` → `Var` / `keep-row` / naming=`ok` / pattern=`-`
 - `VarTable` → `VarTable` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_SymRows` → `ct_SymRows` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_SymRows` → `SymRows` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/symbols/SymbolsTypeText.h.ct`
 
 - `SymbolsTypeText` → `SymbolsTypeText` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_TypeInstNs` → `ct_TypeInstNs` / `pure-namespace` / naming=`rename` / pattern=`-`
-- `ct_TypeTextNs` → `ct_TypeTextNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_TypeInstNs` → `TypeInstNs` / `pure-namespace` / naming=`rename` / pattern=`-`
+- `ct_TypeTextNs` → `TypeTextNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/tir/TBuilder.h.ct`
 
 - `BuildContext` → `BuildContext` / `keep-row` / naming=`ok` / pattern=`-`
 - `TBuilder` → `TBuilder` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_BlockBuilder` → `ct_BlockBuilder` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_ExprBuilder` → `ct_ExprBuilder` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_StmtBuilder` → `ct_StmtBuilder` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_TbState` → `ct_TbState` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_BlockBuilder` → `BlockBuilder` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_ExprBuilder` → `ExprBuilder` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_StmtBuilder` → `StmtBuilder` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_TbState` → `TbState` / `keep-instance` / naming=`rename` / pattern=`-`
 - `ct_TirEntry` → `TirEntry` / `singleton-instance` / naming=`rename` / pattern=`-`
-- `ct_TypeBuilder` → `ct_TypeBuilder` / `keep-instance` / naming=`rename` / pattern=`-`
+- `ct_TypeBuilder` → `TypeBuilder` / `keep-instance` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/tir/TGraph.h.ct`
 
 - `TGraph` → `TGraph` / `keep-instance` / naming=`ok` / pattern=`-`
-- `ct_TgNs` → `ct_layers` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
-- `ct_layers` → `ct_layers` / `host-instance` / naming=`rename` / pattern=`-`
-- `ct_lneed` → `ct_lneed` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_tedge` → `ct_tedge` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_tnode` → `ct_tnode` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_TgNs` → `Layers` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
+- `ct_layers` → `Layers` / `host-instance` / naming=`rename` / pattern=`-`
+- `ct_lneed` → `LNeed` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_tedge` → `Tedge` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_tnode` → `Tnode` / `keep-row` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/tir/TModule.h.ct`
 
@@ -992,24 +992,24 @@
 - `TirFiles` → `TirFiles` / `keep-row` / naming=`ok` / pattern=`-`
 - `TirPools` → `TirPools` / `keep-row` / naming=`ok` / pattern=`-`
 - `TirStats` → `TirStats` / `keep-row` / naming=`ok` / pattern=`-`
-- `ct_tadt` → `ct_tadt` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_tadtfield` → `ct_tadtfield` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_tadvariant` → `ct_tadvariant` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_tcleanup` → `ct_tcleanup` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_tdecl` → `ct_tdecl` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_texpr` → `ct_texpr` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_tfieldinfo` → `ct_tfieldinfo` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_tinst` → `ct_tinst` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_tmark` → `ct_tmark` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_tmember` → `ct_tmember` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_troot` → `ct_troot` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_tscope` → `ct_tscope` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_tspan` → `ct_tspan` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_tstmt` → `ct_tstmt` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_tstruct` → `ct_tstruct` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_ttype` → `ct_ttype` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_tunit` → `ct_tunit` / `keep-row` / naming=`rename` / pattern=`-`
-- `ct_tvar` → `ct_tvar` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_tadt` → `Tadt` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_tadtfield` → `Tadtfield` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_tadvariant` → `Tadvariant` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_tcleanup` → `Tcleanup` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_tdecl` → `Tdecl` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_texpr` → `Texpr` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_tfieldinfo` → `Tfieldinfo` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_tinst` → `Tinst` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_tmark` → `Tmark` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_tmember` → `Tmember` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_troot` → `Troot` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_tscope` → `Tscope` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_tspan` → `Tspan` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_tstmt` → `Tstmt` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_tstruct` → `Tstruct` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_ttype` → `Ttype` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_tunit` → `Tunit` / `keep-row` / naming=`rename` / pattern=`-`
+- `ct_tvar` → `Tvar` / `keep-row` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/tir/Verifier.h.ct`
 

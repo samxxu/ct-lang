@@ -11,14 +11,14 @@
 | `kind_before` | 当前 kind |
 | `kind_after` | 目标 kind |
 | `file` | 定义/所在文件 |
-| `target` | 目标类型名 |
+| `target` | 目标**源**类型名；不得以 `ct_` 开头 |
 | `action` | 唯一动作 |
 | `owner` | 状态 owner |
 | `fields` | 精确字段声明 |
 | `globals` | 精确全局声明 |
 | `static_methods` | 保留 static 的方法 |
 | `instance_methods` | 必须成为实例的方法 |
-| `get_storage` | 单例/生命周期/存储 |
+| `get_storage` | 单例/生命周期/存储；C 名只在这里出现 |
 | `delete` | 删除项 |
 | `callsites` | 调用点 |
 | `acceptance` | 可测试验收 |
@@ -62,6 +62,13 @@ callsites: 729 ct_Tmod refs + 4 TModule::get calls
 5 instance: tir_type_intern, tmod_type, tmod_type_void, tmod_cspell, tmod_has_free_param
 delete: ct_TmodTypes
 ```
+
+## 3.1 target 规则
+
+- `target` 是源类型名，不能是 `ct_*`；
+- C 名由 emitter 生成，只出现在 `get_storage`、`acceptance` 的 C 侧说明；
+- 现有表已将 273 个 `ct_*` target 改为 PascalCase；
+- 示例：`ct_CheckOpts` → target `CheckOpts`，C 名仍是 `ct_CheckOpts`。
 
 ## 4 校验
 
