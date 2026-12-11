@@ -2119,6 +2119,11 @@ if sh test/ast/sh145_adt_field_drop.sh "$work/ct-ast" >"$work/sh145.out" 2>"$wor
 else
     bad "SH-145 use-Drop ADT field cascade" "$(cat "$work/sh145.out" "$work/sh145.err" | tail -n 8 | tr '\n' ' ')"
 fi
+if sh test/ast/sh156_struct_value_drop.sh "$work/ct-ast" >"$work/sh156.out" 2>"$work/sh156.err"; then
+    ok "SH-156 local use-Drop struct auto-drop (field glue, move, 0 live, ASan)"
+else
+    bad "SH-156 local use-Drop struct auto-drop" "$(cat "$work/sh156.out" "$work/sh156.err" | tail -n 8 | tr '\n' ' ')"
+fi
 if sh test/ast/sh151_result_byvalue.sh "$work/ct-ast" >"$work/sh151.out" 2>"$work/sh151.err"; then
     ok "SH-151 Result static-generic by-value payload (four payloads, shape, 0 leaks)"
 else

@@ -1,0 +1,137 @@
+/* SH-156: a plain local `use Drop` struct releases its owning fields at
+   scope exit, including early return, the `?` error edge and loop jumps.
+   The live counter is the primary evidence: a stack slot keeps a leaked
+   buffer reachable for leaks(1), so "the leak checker is quiet" is not a
+   substitute for the counter reaching 0.
+   License: MIT; see LICENSE.EXCEPTION */
+
+#include <stdio.h>
+
+struct Person {
+    String name;
+} use Drop;
+
+struct Inner {
+    String tag;
+} use Drop;
+
+struct Holder {
+    String name;
+    Vec<int> nums;
+    Inner inner;
+    Result<String, int> slot;
+} use Drop;
+
+static int holder_live(int early)
+{
+    Holder h = {0};
+    h.name = "holder".to_string();
+    h.nums.push(7);
+    h.inner.tag = "inner".to_string();
+    h.slot.ok = 1;
+    h.slot.value = "slot".to_string();
+    if (early) {
+        return 1;
+    }
+    return 0;
+}
+
+static Person make_person(void)
+{
+    Person p = {0};
+    p.name = "made".to_string();
+    return p;
+}
+
+Result<int, char *> fail(void)
+{
+    return err: (Result<int, char *>){ 0, 0, "boom" };
+}
+
+static Result<int, char *> person_error(int bad)
+{
+    Person p = {0};
+    p.name = "error".to_string();
+    if (bad) {
+        int v = fail()?;
+        return (Result<int, char *>){ 1, v, 0 };
+    }
+    return (Result<int, char *>){ 1, 0, 0 };
+}
+
+static int loop_drop(void)
+{
+    int n = 0;
+    for (int i = 0; i < 3; i++) {
+        Person q = {0};
+        q.name = "loop".to_string();
+        n = n + 1;
+        if (i == 0) {
+            continue;
+        }
+        if (i == 1) {
+            break;
+        }
+    }
+    return n;
+}
+
+int main(void)
+{
+    {
+        String s = "scope".to_string();
+        printf("string inside=%d\n", ct_str_live_count());
+    }
+    printf("string after=%d\n", ct_str_live_count());
+
+    {
+        Vec<String> v;
+        v.push("vec".to_string());
+        printf("vec inside=%d\n", ct_str_live_count());
+    }
+    printf("vec after=%d\n", ct_str_live_count());
+
+    {
+        Person p = {0};
+        p.name = "person".to_string();
+        printf("person inside=%d\n", ct_str_live_count());
+    }
+    printf("person after=%d\n", ct_str_live_count());
+
+    {
+        Result<String, int> r = { 1, "result".to_string(), 0 };
+        printf("result inside=%d\n", ct_str_live_count());
+    }
+    printf("result after=%d\n", ct_str_live_count());
+
+    {
+        Holder h = {0};
+        h.name = "nested".to_string();
+        h.nums.push(9);
+        h.inner.tag = "deep".to_string();
+        h.slot.ok = 1;
+        h.slot.value = "payload".to_string();
+        printf("holder inside=%d\n", ct_str_live_count());
+    }
+    printf("holder after=%d\n", ct_str_live_count());
+
+    int e1 = holder_live(1);
+    printf("holder early rc=%d live=%d\n", e1, ct_str_live_count());
+    int e0 = holder_live(0);
+    printf("holder normal rc=%d live=%d\n", e0, ct_str_live_count());
+
+    {
+        Person m = make_person();
+        printf("made inside=%d len=%d\n", ct_str_live_count(), m.name.len());
+    }
+    printf("made after=%d\n", ct_str_live_count());
+
+    Result<int, char *> e = person_error(1);
+    printf("error ok=%d err=%s live=%d\n", e.ok, e.err, ct_str_live_count());
+    Result<int, char *> ok = person_error(0);
+    printf("ok ok=%d value=%d live=%d\n", ok.ok, ok.value, ct_str_live_count());
+
+    int n = loop_drop();
+    printf("loop n=%d live=%d\n", n, ct_str_live_count());
+    return 0;
+}

@@ -1,0 +1,17 @@
+string inside=1
+string after=0
+vec inside=1
+vec after=0
+person inside=1
+person after=0
+result inside=1
+result after=0
+holder inside=3
+holder after=0
+holder early rc=1 live=0
+holder normal rc=0 live=0
+made inside=1 len=4
+made after=0
+error ok=0 err=boom live=0
+ok ok=1 value=0 live=0
+loop n=2 live=0
