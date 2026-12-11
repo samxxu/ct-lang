@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | `lib/core` / String |
 | 严重度 | P1 |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **F2：12-13～12-14；目标 v1.7.2** |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 来源 | [Antigravity 源码审计](../../docs/reviews/2026-12-11-antigravity-source-audit-evaluation.md) A-1 |
