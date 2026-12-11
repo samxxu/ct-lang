@@ -539,6 +539,8 @@ pkg	ct_PkgShaNs	host
 pkg	ct_PkgStoreNsRec	host
 pkg	ct_PkgShaNsRec	host
 pkg	ct_PkgStoreNs	host
+pkg	ct_PkgMetaIndexNs	host
+pkg	ct_PkgMetaNs	host
 cli	Command	row
 cli	Driver	session
 cli	SourceScan	row

@@ -522,6 +522,8 @@ struct pkg_ct_RecBuffer;
 struct pkg_Pkg;
 struct pkg_ct_IndexModelNs;
 struct pkg_PkgIndex;
+struct pkg_ct_PkgMetaIndexNs;
+struct pkg_ct_PkgMetaNs;
 struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
@@ -981,17 +983,17 @@ int ct_pkg_ct_PkgGitNs_pkgo_git_pick_tag(struct pkg_Pkg * self_, const char * er
         if ((!tmp))         {
             continue;
         }
-        if (ct_pkg_pkgo_version_parse(self_, tmp, v) != 0)         {
+        if (ct_pkg_ct_PkgMetaIndexNs_pkgo_version_parse(self_, tmp, v) != 0)         {
             continue;
         }
-        if ((!ct_pkg_pkgo_range_match(self_, range, tmp)))         {
+        if ((!ct_pkg_ct_PkgMetaIndexNs_pkgo_range_match(self_, range, tmp)))         {
             continue;
         }
         tl = (size_t)((le - ls));
         if (((tl == 0) || (tl >= tcap)))         {
             continue;
         }
-        if (((!have) || (want_latest ? (ct_pkg_pkgo_version_cmp(self_, v, best) > 0) : (ct_pkg_pkgo_version_cmp(self_, v, best) < 0))))         {
+        if (((!have) || (want_latest ? (ct_pkg_ct_PkgMetaIndexNs_pkgo_version_cmp(self_, v, best) > 0) : (ct_pkg_ct_PkgMetaIndexNs_pkgo_version_cmp(self_, v, best) < 0))))         {
             memcpy(tag, ls, tl);
             tag[tl] = 0;
             best[0] = v[0];

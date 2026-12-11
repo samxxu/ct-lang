@@ -137,7 +137,7 @@ impl GitFetcherOps for ct_GitFetcher {
         if (self->err_path != 0) self->err_path[0] = 0;
         /* F07 / SEC-11: validate before the URL is quoted into a git argv; an
            option-shaped or scp-like URL never reaches the command line. */
-        if (pkg_url_validate(url) != 0) return -1;
+        if (ct_PkgMetaNs::pkg_url_validate(url) != 0) return -1;
         if (ct_PkgGitNs::pkgo_scrub(self_arena, url, &c->surl, &c->surl_cap) != 0) return -1;
         if (depth > MAX_PKG_DEPTH) {
             fprintf(stderr, "ctc: dependency chain is too deep at '%s'\n", name);
@@ -447,7 +447,7 @@ impl GitFetcherOps for ct_GitFetcher {
             return -1;
         }
         if (self->resolve_commit(&c, name, &commit, &commitcap) != 0) return -1;
-        if (pkgo_read_manifest(self_arena, c.cache, &mname, &mver, &deps) != 0) {
+        if (ct_PkgMetaIndexNs::pkgo_read_manifest(self_arena, c.cache, &mname, &mver, &deps) != 0) {
             fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", c.cache);
             return -1;
         }
@@ -458,11 +458,11 @@ impl GitFetcherOps for ct_GitFetcher {
                     c.cache, mname, name);
             return -1;
         }
-        if (!pkgo_range_match(self_arena, range, mver)) {
+        if (!ct_PkgMetaIndexNs::pkgo_range_match(self_arena, range, mver)) {
             fprintf(stderr, "ctc: %s %s does not satisfy '%s'\n", mname, mver, range);
             return -1;
         }
-        if (pkg_read_identity(c.cache, &publisher, &nsroot) != 0) {
+        if (ct_PkgMetaNs::pkg_read_identity(c.cache, &publisher, &nsroot) != 0) {
             fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", c.cache);
             return -1;
         }
@@ -531,7 +531,7 @@ impl PlannerOps for ct_InstallPlanner {
 
     int split(const char *spec, char **path, char **range)
     {
-        return pkgo_split_spec(self->arena, spec, path, range);
+        return ct_PkgMetaIndexNs::pkgo_split_spec(self->arena, spec, path, range);
     }
 
     /* P1: one classification per spec, decided from the split prefix only. */
@@ -543,7 +543,7 @@ impl PlannerOps for ct_InstallPlanner {
         p = 0;
         r = 0;
         if (self->split(spec, &p, &r) != 0) return -1;
-        gitref = pkgo_is_git_ref(self->arena, p);
+        gitref = ct_PkgMetaIndexNs::pkgo_is_git_ref(self->arena, p);
         if (!gitref) {
             *path = p;
             *range = r;
@@ -593,7 +593,7 @@ impl PlannerOps for ct_InstallPlanner {
     /* P5: the manifest version is checked against the range before the store. */
     int range_ok(const char *range, const char *version)
     {
-        return pkgo_range_match(self->arena, range, version);
+        return ct_PkgMetaIndexNs::pkgo_range_match(self->arena, range, version);
     }
 
     /* P6: the explicit path wins over the environment, and nothing reads
@@ -847,12 +847,12 @@ impl PkgInstallOps for PkgInstall {
            `requires` is unsatisfied never reaches the shared store. */
         if (self->check_requires) {
             const char *mreq, *mcf, *mlf;
-            if (pkg_read_meta(fetched.cache, &mcf, &mlf, &mreq) != 0) {
+            if (ct_PkgMetaNs::pkg_read_meta(fetched.cache, &mcf, &mlf, &mreq) != 0) {
                 fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n",
                         fetched.name);
                 return -1;
             }
-            if (pkg_check_requires(fetched.name, mreq) != 0) {
+            if (ct_PkgMetaNs::pkg_check_requires(fetched.name, mreq) != 0) {
                 if (!self->force) {
                     fprintf(stderr, "ctc: use --force to get anyway\n");
                     return -1;
@@ -863,7 +863,7 @@ impl PkgInstallOps for PkgInstall {
         for (i = 0; i < fetched.deps.n; i++)
             if (self->get_spec( fetched.deps.spec[i], fetched.cache, depth + 1) != 0)
                 return -1;
-        pkg_deps_free(&fetched.deps);
+        ct_PkgMetaNs::pkg_deps_free(&fetched.deps);
         return self->commit("git", fetched.cache, fetched.publisher, fetched.name,
                             fetched.version, fetched.nsroot, url, fetched.tag,
                             fetched.commit, expect_sha);
@@ -896,11 +896,11 @@ impl PkgInstallOps for PkgInstall {
         }
         url = 0;
         urlcap = 0;
-        if (pkgo_git_url(arena, spec, &url, &urlcap) != 0) {
+        if (ct_PkgMetaIndexNs::pkgo_git_url(arena, spec, &url, &urlcap) != 0) {
             fprintf(stderr, "ctc: cannot resolve a git url for '%s'\n", spec);
             return -1;
         }
-        if (pkgo_git_name(arena, spec, name, TEXT_LIMIT) != 0) {
+        if (ct_PkgMetaIndexNs::pkgo_git_name(arena, spec, name, TEXT_LIMIT) != 0) {
             fprintf(stderr, "ctc: cannot derive a package name from '%s'\n", spec);
             return -1;
         }
@@ -933,7 +933,7 @@ impl PkgInstallOps for PkgInstall {
             const char *leaf = strrchr(path, '/') + 1;
             ix = self->plan.index_path();
             if (ix && ix[0]) {
-                rc = pkg_index_lookup(ix, path, range, &url, &urlcap,
+                rc = ct_PkgMetaIndexNs::pkg_index_lookup(ix, path, range, &url, &urlcap,
                                       tag, TEXT_LIMIT, sha, sizeof sha,
                                       pub, TEXT_LIMIT);
                 if (rc == 0)
@@ -976,11 +976,11 @@ impl PkgInstallOps for PkgInstall {
             fprintf(stderr, "ctc: dependency chain is too deep at '%s'\n", dir);
             return -1;
         }
-        if (pkgo_read_manifest(arena, dir, &name, &ver, &deps) != 0) {
+        if (ct_PkgMetaIndexNs::pkgo_read_manifest(arena, dir, &name, &ver, &deps) != 0) {
             fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", dir);
             return -1;
         }
-        if (pkg_read_identity(dir, &publisher, &nsroot) != 0) {
+        if (ct_PkgMetaNs::pkg_read_identity(dir, &publisher, &nsroot) != 0) {
             fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", dir);
             return -1;
         }
@@ -1009,11 +1009,11 @@ impl PkgInstallOps for PkgInstall {
            `ct.lock` alone. */
         if (self->check_requires) {
             const char *mreq, *mcf, *mlf;
-            if (pkg_read_meta(dir, &mcf, &mlf, &mreq) != 0) {
+            if (ct_PkgMetaNs::pkg_read_meta(dir, &mcf, &mlf, &mreq) != 0) {
                 fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n", name);
                 return -1;
             }
-            if (pkg_check_requires(name, mreq) != 0) {
+            if (ct_PkgMetaNs::pkg_check_requires(name, mreq) != 0) {
                 if (!self->force) {
                     fprintf(stderr, "ctc: use --force to get anyway\n");
                     return -1;
@@ -1025,7 +1025,7 @@ impl PkgInstallOps for PkgInstall {
         for (i = 0; i < deps.n; i++)
             if (self->get_spec( deps.spec[i], dir, depth + 1) != 0)
                 return -1;
-        pkg_deps_free(&deps);
+        ct_PkgMetaNs::pkg_deps_free(&deps);
 
         return self->commit("dir", dir, publisher, name, ver, nsroot, dir, "-",
                             "-", 0);
@@ -1083,7 +1083,7 @@ impl PkgInstallFetchOps for PkgInstall {
         }
         buf[n] = 0;
         sl = strlen(spec);
-        have_name = (pkgo_dep_name(arena, spec, newname, TEXT_LIMIT) == 0);
+        have_name = (ct_PkgMetaIndexNs::pkgo_dep_name(arena, spec, newname, TEXT_LIMIT) == 0);
         found = 0;
         p = buf;
         end = buf + n;
@@ -1117,7 +1117,7 @@ impl PkgInstallFetchOps for PkgInstall {
                     fprintf(stderr, "ctc: out of memory\n");
                     return -1;
                 }
-                if (pkgo_dep_name(arena, cur, cn, TEXT_LIMIT) == 0 && strcmp(cn, newname) == 0) {
+                if (ct_PkgMetaIndexNs::pkgo_dep_name(arena, cur, cn, TEXT_LIMIT) == 0 && strcmp(cn, newname) == 0) {
                     found = 1;
                     break;
                 }
@@ -1349,7 +1349,7 @@ impl PkgInstallFetchOps for PkgInstall {
             return 1;
         }
         fclose(f);
-        if (pkgo_read_manifest(arena, ".", &pname, &pver, &pdeps) != 0) {
+        if (ct_PkgMetaIndexNs::pkgo_read_manifest(arena, ".", &pname, &pver, &pdeps) != 0) {
             fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
             return 1;
         }
@@ -1358,8 +1358,8 @@ impl PkgInstallFetchOps for PkgInstall {
         for (i = 0; i < pdeps.n; i++) {
             char *spec;
             spec = pdeps.spec[i];
-            if (pkgo_split_spec(arena, spec, &dpath, &drange) != 0
-                || pkgo_dep_name(arena, spec, dname, TEXT_LIMIT) != 0) {
+            if (ct_PkgMetaIndexNs::pkgo_split_spec(arena, spec, &dpath, &drange) != 0
+                || ct_PkgMetaIndexNs::pkgo_dep_name(arena, spec, dname, TEXT_LIMIT) != 0) {
                 fprintf(stderr, "ctc: bad dependency '%s'\n", spec);
                 rc = 1;
                 continue;
@@ -1369,7 +1369,7 @@ impl PkgInstallFetchOps for PkgInstall {
                 const char *ls = strrchr(lrows[j].name, '/');
                 if ((strcmp(lrows[j].name, dname) == 0
                      || (ls != NULL && strcmp(ls + 1, dname) == 0))
-                    && pkgo_range_match(arena, drange, lrows[j].ver))
+                    && ct_PkgMetaIndexNs::pkgo_range_match(arena, drange, lrows[j].ver))
                     seen = 1;
             }
             if (!seen) {
@@ -1377,7 +1377,7 @@ impl PkgInstallFetchOps for PkgInstall {
                 rc = 1;
             }
         }
-        pkg_deps_free(&pdeps);
+        ct_PkgMetaNs::pkg_deps_free(&pdeps);
         if (rc != 0) return 1;
 
         for (i = 0; i < nlock; i++) {
@@ -1390,12 +1390,12 @@ impl PkgInstallFetchOps for PkgInstall {
             else
                 lrows[i].ipath = ct_PkgTextNs::pkg_pathf(arena, "%s/%s", vdir, lrows[i].ns);
             if (!lrows[i].ipath) return 1;
-            if (pkg_read_meta(vdir, &cf, &lf, &rq) != 0) {
+            if (ct_PkgMetaNs::pkg_read_meta(vdir, &cf, &lf, &rq) != 0) {
                 fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n",
                         lrows[i].name);
                 return 1;
             }
-            if (pkg_check_requires(lrows[i].name, rq) != 0) {
+            if (ct_PkgMetaNs::pkg_check_requires(lrows[i].name, rq) != 0) {
                 if (!self->force) {
                     fprintf(stderr, "ctc: use --force to install anyway\n");
                     return 1;
@@ -1888,20 +1888,20 @@ int migrate(const char *prog)
             rc = 1;
             continue;
         }
-        if (pkgo_read_manifest(arena, src, &mname, &mver, &deps) != 0) {
-            pkg_deps_free(&deps);
+        if (ct_PkgMetaIndexNs::pkgo_read_manifest(arena, src, &mname, &mver, &deps) != 0) {
+            ct_PkgMetaNs::pkg_deps_free(&deps);
             fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", src);
             rc = 1;
             continue;
         }
-        pkg_deps_free(&deps);
+        ct_PkgMetaNs::pkg_deps_free(&deps);
         if (strcmp(mname, name) != 0 || strcmp(mver, ver) != 0) {
             fprintf(stderr, "ctc: '%s/ct.pkg' names '%s %s', lock says '%s %s'\n",
                     src, mname, mver, name, ver);
             rc = 1;
             continue;
         }
-        if (pkg_read_identity(src, &publisher, &nsroot) != 0) {
+        if (ct_PkgMetaNs::pkg_read_identity(src, &publisher, &nsroot) != 0) {
             fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", src);
             rc = 1;
             continue;

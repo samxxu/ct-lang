@@ -441,13 +441,13 @@ impl ct_PkgGitNs {
             if (vl == 0) continue;
             tmp = ct_PkgTextBufNs::pkgo_text_dupn(self_, vp, vl);
             if (!tmp) continue;
-            if (pkgo_version_parse(self_, tmp, v) != 0) continue;
-            if (!pkgo_range_match(self_, range, tmp)) continue;
+            if (ct_PkgMetaIndexNs::pkgo_version_parse(self_, tmp, v) != 0) continue;
+            if (!ct_PkgMetaIndexNs::pkgo_range_match(self_, range, tmp)) continue;
             tl = (size_t)(le - ls);
             if (tl == 0 || tl >= tcap) continue;
             if (!have
-                || (want_latest ? pkgo_version_cmp(self_, v, best) > 0
-                                : pkgo_version_cmp(self_, v, best) < 0)) {
+                || (want_latest ? ct_PkgMetaIndexNs::pkgo_version_cmp(self_, v, best) > 0
+                                : ct_PkgMetaIndexNs::pkgo_version_cmp(self_, v, best) < 0)) {
                 memcpy(tag, ls, tl);
                 tag[tl] = 0;
                 best[0] = v[0];

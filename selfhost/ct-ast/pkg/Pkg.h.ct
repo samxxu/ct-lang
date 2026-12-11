@@ -325,10 +325,10 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
         msg = 0;
         msgcap = 0;
         lineno++;
-        ntok = index_row_parse(line, tok);
+        ntok = ct_PkgMetaNs::index_row_parse(line, tok);
         if (ntok == 0) continue;
         rows++;
-        st = index_row_check(tok, ntok, tok[0], &kind, &msg, &msgcap);
+        st = ct_PkgMetaNs::index_row_check(tok, ntok, tok[0], &kind, &msg, &msgcap);
         if (st != 0) {
             if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, kind, msg) != 0) goto oom;
             continue;
@@ -588,7 +588,7 @@ static int pir_load_rows(const char *list_path, const char *prog,
         struct IndexRow *r;
 
         lineno++;
-        ntok = index_row_parse(line, tok);
+        ntok = ct_PkgMetaNs::index_row_parse(line, tok);
         if (ntok == 0) continue;
         seen++;
         if (ntok != 3) {
@@ -648,22 +648,22 @@ static int pir_load_rows(const char *list_path, const char *prog,
                 goto refresh_oom;
             continue;
         }
-        if (pkgo_read_manifest(&g_pkg, r->dir, &r->name, &r->ver, &deps) != 0) {
-            pkg_deps_free(&deps);
+        if (ct_PkgMetaIndexNs::pkgo_read_manifest(&g_pkg, r->dir, &r->name, &r->ver, &deps) != 0) {
+            ct_PkgMetaNs::pkg_deps_free(&deps);
             ct_PkgTextNs::pkg_text_setf(&g_pkg, &msg, &msgcap,
                           "cannot read '%s/ct.pkg' or it lacks 'name'/'version'", r->dir);
             if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "package", msg) != 0)
                 goto refresh_oom;
             continue;
         }
-        pkg_deps_free(&deps);
-        if (pkg_read_identity(r->dir, &r->pub, &nsroot) != 0) {
+        ct_PkgMetaNs::pkg_deps_free(&deps);
+        if (ct_PkgMetaNs::pkg_read_identity(r->dir, &r->pub, &nsroot) != 0) {
             ct_PkgTextNs::pkg_text_setf(&g_pkg, &msg, &msgcap, "cannot read '%s/ct.pkg'", r->dir);
             if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "package", msg) != 0)
                 goto refresh_oom;
             continue;
         }
-        if (pkg_identity_msg(r->dir, r->pub, r->name, nsroot,
+        if (ct_PkgMetaNs::pkg_identity_msg(r->dir, r->pub, r->name, nsroot,
                              &imsg, &imsgcap) != 0) {
             if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "identity", imsg) != 0)
                 goto refresh_oom;
@@ -679,8 +679,8 @@ static int pir_load_rows(const char *list_path, const char *prog,
         if (ct_PkgTextNs::pkg_text_setf(&g_pkg, &rowbuf, &rowbufcap, "%s %s %s %s %s %s",
                           r->name, r->ver, r->pub, r->url, r->tag, r->dig) != 0)
             goto refresh_oom;
-        ntok = index_row_parse(rowbuf, tok);
-        if (index_row_check(tok, ntok, tok[0], &kind,
+        ntok = ct_PkgMetaNs::index_row_parse(rowbuf, tok);
+        if (ct_PkgMetaNs::index_row_check(tok, ntok, tok[0], &kind,
                             &msg, &msgcap) != 0) {
             if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, kind, msg) != 0)
                 goto refresh_oom;
@@ -760,13 +760,13 @@ static void pir_sort_rows(struct IndexRow *rows, int nrows)
         while (j >= 0) {
             c = strcmp(tmp.name, rows[j].name);
             if (c == 0) {
-                if (pkgo_version_parse(&g_pkg, tmp.ver, av) != 0) {
+                if (ct_PkgMetaIndexNs::pkgo_version_parse(&g_pkg, tmp.ver, av) != 0) {
                     av[0] = 0; av[1] = 0; av[2] = 0;
                 }
-                if (pkgo_version_parse(&g_pkg, rows[j].ver, bv) != 0) {
+                if (ct_PkgMetaIndexNs::pkgo_version_parse(&g_pkg, rows[j].ver, bv) != 0) {
                     bv[0] = 0; bv[1] = 0; bv[2] = 0;
                 }
-                c = pkgo_version_cmp(&g_pkg, av, bv);
+                c = ct_PkgMetaIndexNs::pkgo_version_cmp(&g_pkg, av, bv);
             }
             if (c == 0) c = strcmp(tmp.pub, rows[j].pub);
             if (c == 0) c = strcmp(tmp.dir, rows[j].dir);

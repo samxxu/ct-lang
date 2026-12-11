@@ -585,7 +585,7 @@ pub static char *pkg_store_dir(const char *publisher, const char *name, const ch
 {
     char *root;
 
-    if (!pkg_version_component_ok(ver)) {
+    if (!ct_PkgMetaNs::pkg_version_component_ok(ver)) {
         fprintf(stderr, "ctc: invalid package version '%s': only [A-Za-z0-9._+-] is allowed\n",
                 ver ? ver : "");
         return (char *)0;
@@ -601,7 +601,7 @@ pub static char *pkg_store_pkgdir(const char *full, const char *ver)
 {
     char *root;
 
-    if (!pkg_version_component_ok(ver)) {
+    if (!ct_PkgMetaNs::pkg_version_component_ok(ver)) {
         fprintf(stderr, "ctc: invalid package version '%s': only [A-Za-z0-9._+-] is allowed\n",
                 ver ? ver : "");
         return (char *)0;
@@ -643,7 +643,7 @@ pub static int pkg_identity_check(const char *src, const char *publisher,
 
     msg = 0;
     msgcap = 0;
-    if (pkg_identity_msg(src, publisher, name, nsroot, &msg, &msgcap) != 0) {
+    if (ct_PkgMetaNs::pkg_identity_msg(src, publisher, name, nsroot, &msg, &msgcap) != 0) {
         fprintf(stderr, "ctc: %s\n", msg);
         return -1;
     }

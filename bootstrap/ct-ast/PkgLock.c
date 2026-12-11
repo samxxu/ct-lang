@@ -526,6 +526,8 @@ struct pkg_ct_RecBuffer;
 struct pkg_Pkg;
 struct pkg_ct_IndexModelNs;
 struct pkg_PkgIndex;
+struct pkg_ct_PkgMetaIndexNs;
+struct pkg_ct_PkgMetaNs;
 struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
@@ -789,7 +791,7 @@ int ct_pkg_ct_PkgLockNs_pkg_verify_lock(const char * prog, struct pkg_LockRow * 
         if (strcmp(tok[0], "std/std") == 0)         {
             fprintf(stderr, "ctc: warning: ct.lock uses the legacy publisher 'std' ""('std/std'); remove the row or re-add the dependency ""with an explicit source\n");
         }
-        if ((!ct_pkg_sha_hex_ok(tok[6])))         {
+        if ((!ct_pkg_ct_PkgMetaIndexNs_sha_hex_ok(tok[6])))         {
             fprintf(stderr, "ctc: '%s' has an unsupported digest '%s' in ct.lock; re-run '%s get' to regenerate\n", tok[0], tok[6], prog);
             rc = 1;
         }
@@ -937,7 +939,7 @@ int ct_pkg_ct_PkgLockNs_pkg_update_v2(const char * prog) {
         return 1;
     }
     fclose(f);
-    if (ct_pkg_pkgo_read_manifest((&pkg_g_pkg), ".", (&pname), (&pver), (&pdeps)) != 0)     {
+    if (ct_pkg_ct_PkgMetaIndexNs_pkgo_read_manifest((&pkg_g_pkg), ".", (&pname), (&pver), (&pdeps)) != 0)     {
         fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
         return 1;
     }
@@ -954,7 +956,7 @@ int ct_pkg_ct_PkgLockNs_pkg_update_v2(const char * prog) {
             return 1;
         }
         spec = pdeps.spec[i];
-        if (((ct_pkg_pkgo_split_spec((&pkg_g_pkg), spec, (&path), (&range)) != 0) || (ct_pkg_pkgo_dep_name((&pkg_g_pkg), spec, dname, TEXT_LIMIT) != 0)))         {
+        if (((ct_pkg_ct_PkgMetaIndexNs_pkgo_split_spec((&pkg_g_pkg), spec, (&path), (&range)) != 0) || (ct_pkg_ct_PkgMetaIndexNs_pkgo_dep_name((&pkg_g_pkg), spec, dname, TEXT_LIMIT) != 0)))         {
             fprintf(stderr, "ctc: bad dependency '%s'\n", spec);
             rc = 1;
             continue;
@@ -962,7 +964,7 @@ int ct_pkg_ct_PkgLockNs_pkg_update_v2(const char * prog) {
         seen = 0;
         for (j = 0; j < nlock; j++)         {
             const char * ls = strrchr(lrows[j].name, '/');
-            if ((((strcmp(lrows[j].name, dname) == 0) || ((ls != NULL) && (strcmp((ls + 1), dname) == 0))) && ct_pkg_pkgo_range_match((&pkg_g_pkg), range, lrows[j].ver)))             {
+            if ((((strcmp(lrows[j].name, dname) == 0) || ((ls != NULL) && (strcmp((ls + 1), dname) == 0))) && ct_pkg_ct_PkgMetaIndexNs_pkgo_range_match((&pkg_g_pkg), range, lrows[j].ver)))             {
                 seen = 1;
             }
         }
@@ -971,7 +973,7 @@ int ct_pkg_ct_PkgLockNs_pkg_update_v2(const char * prog) {
             rc = 1;
         }
     }
-    ct_pkg_pkg_deps_free((&pdeps));
+    ct_pkg_ct_PkgMetaNs_pkg_deps_free((&pdeps));
     if (rc != 0)     {
         return 1;
     }

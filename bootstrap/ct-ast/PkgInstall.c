@@ -532,6 +532,8 @@ struct pkg_ct_RecBuffer;
 struct pkg_Pkg;
 struct pkg_ct_IndexModelNs;
 struct pkg_PkgIndex;
+struct pkg_ct_PkgMetaIndexNs;
+struct pkg_ct_PkgMetaNs;
 struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
@@ -604,7 +606,7 @@ static int ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_ensure_cache(void *self, struc
     if (_self->err_path != 0)     {
         _self->err_path[0] = 0;
     }
-    if (ct_pkg_pkg_url_validate(url) != 0)     {
+    if (ct_pkg_ct_PkgMetaNs_pkg_url_validate(url) != 0)     {
         return (-1);
     }
     if (ct_pkg_ct_PkgGitNs_pkgo_scrub(self_arena, url, (&c->surl), (&c->surl_cap)) != 0)     {
@@ -956,7 +958,7 @@ static int ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_fetch(void *self, struct pkg_c
     if (_self->__pkg_gitfetcherops_vptr->resolve_commit(_self, (&c), name, (&commit), (&commitcap)) != 0)     {
         return (-1);
     }
-    if (ct_pkg_pkgo_read_manifest(self_arena, c.cache, (&mname), (&mver), (&deps)) != 0)     {
+    if (ct_pkg_ct_PkgMetaIndexNs_pkgo_read_manifest(self_arena, c.cache, (&mname), (&mver), (&deps)) != 0)     {
         fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", c.cache);
         return (-1);
     }
@@ -964,11 +966,11 @@ static int ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_fetch(void *self, struct pkg_c
         fprintf(stderr, "ctc: '%s/ct.pkg' names '%s', but the source is '%s'\n", c.cache, mname, name);
         return (-1);
     }
-    if ((!ct_pkg_pkgo_range_match(self_arena, range, mver)))     {
+    if ((!ct_pkg_ct_PkgMetaIndexNs_pkgo_range_match(self_arena, range, mver)))     {
         fprintf(stderr, "ctc: %s %s does not satisfy '%s'\n", mname, mver, range);
         return (-1);
     }
-    if (ct_pkg_pkg_read_identity(c.cache, (&publisher), (&nsroot)) != 0)     {
+    if (ct_pkg_ct_PkgMetaNs_pkg_read_identity(c.cache, (&publisher), (&nsroot)) != 0)     {
         fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", c.cache);
         return (-1);
     }
@@ -1014,7 +1016,7 @@ static int ct_pkg_ct_InstallPlanner_pkg_PlannerOps_init(void *self, struct pkg_P
 /* selfhost/ct-ast/pkg/PkgInstall.h.ct:532 */
 static int ct_pkg_ct_InstallPlanner_pkg_PlannerOps_split(void *self, const char * spec, char * * path, char * * range) {
     struct pkg_ct_InstallPlanner *_self = self;
-    return ct_pkg_pkgo_split_spec(_self->arena, spec, path, range);
+    return ct_pkg_ct_PkgMetaIndexNs_pkgo_split_spec(_self->arena, spec, path, range);
 }
 
 /* selfhost/ct-ast/pkg/PkgInstall.h.ct:538 */
@@ -1028,7 +1030,7 @@ static int ct_pkg_ct_InstallPlanner_pkg_PlannerOps_classify(void *self, const ch
     if (_self->__pkg_plannerops_vptr->split(_self, spec, (&p), (&r)) != 0)     {
         return (-1);
     }
-    gitref = ct_pkg_pkgo_is_git_ref(_self->arena, p);
+    gitref = ct_pkg_ct_PkgMetaIndexNs_pkgo_is_git_ref(_self->arena, p);
     if ((!gitref))     {
         (*path) = p;
         (*range) = r;
@@ -1091,7 +1093,7 @@ static int ct_pkg_ct_InstallPlanner_pkg_PlannerOps_depth_ok(void *self, int dept
 /* selfhost/ct-ast/pkg/PkgInstall.h.ct:594 */
 static int ct_pkg_ct_InstallPlanner_pkg_PlannerOps_range_ok(void *self, const char * range, const char * version) {
     struct pkg_ct_InstallPlanner *_self = self;
-    return ct_pkg_pkgo_range_match(_self->arena, range, version);
+    return ct_pkg_ct_PkgMetaIndexNs_pkgo_range_match(_self->arena, range, version);
 }
 
 /* selfhost/ct-ast/pkg/PkgInstall.h.ct:601 */
@@ -1299,11 +1301,11 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_fetch_git(void *self, const char 
         const char * mreq;
         const char * mcf;
         const char * mlf;
-        if (ct_pkg_pkg_read_meta(fetched.cache, (&mcf), (&mlf), (&mreq)) != 0)         {
+        if (ct_pkg_ct_PkgMetaNs_pkg_read_meta(fetched.cache, (&mcf), (&mlf), (&mreq)) != 0)         {
             fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n", fetched.name);
             return (-1);
         }
-        if (ct_pkg_pkg_check_requires(fetched.name, mreq) != 0)         {
+        if (ct_pkg_ct_PkgMetaNs_pkg_check_requires(fetched.name, mreq) != 0)         {
             if ((!_self->force))             {
                 fprintf(stderr, "ctc: use --force to get anyway\n");
                 return (-1);
@@ -1316,7 +1318,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_fetch_git(void *self, const char 
             return (-1);
         }
     }
-    ct_pkg_pkg_deps_free((&fetched.deps));
+    ct_pkg_ct_PkgMetaNs_pkg_deps_free((&fetched.deps));
     return _self->__pkg_pkginstallops_vptr->commit(_self, "git", fetched.cache, fetched.publisher, fetched.name, fetched.version, fetched.nsroot, url, fetched.tag, fetched.commit, expect_sha);
 }
 
@@ -1349,11 +1351,11 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_get_git(void *self, const char * 
     }
     url = 0;
     urlcap = 0;
-    if (ct_pkg_pkgo_git_url(arena, spec, (&url), (&urlcap)) != 0)     {
+    if (ct_pkg_ct_PkgMetaIndexNs_pkgo_git_url(arena, spec, (&url), (&urlcap)) != 0)     {
         fprintf(stderr, "ctc: cannot resolve a git url for '%s'\n", spec);
         return (-1);
     }
-    if (ct_pkg_pkgo_git_name(arena, spec, name, TEXT_LIMIT) != 0)     {
+    if (ct_pkg_ct_PkgMetaIndexNs_pkgo_git_name(arena, spec, name, TEXT_LIMIT) != 0)     {
         fprintf(stderr, "ctc: cannot derive a package name from '%s'\n", spec);
         return (-1);
     }
@@ -1392,7 +1394,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_get_spec(void *self, const char *
         const char * leaf = (strrchr(path, '/') + 1);
         ix = _self->plan.__pkg_plannerops_vptr->index_path(&_self->plan);
         if ((ix && ix[0]))         {
-            rc = ct_pkg_pkg_index_lookup(ix, path, range, (&url), (&urlcap), tag, TEXT_LIMIT, sha, sizeof(sha), pub, TEXT_LIMIT);
+            rc = ct_pkg_ct_PkgMetaIndexNs_pkg_index_lookup(ix, path, range, (&url), (&urlcap), tag, TEXT_LIMIT, sha, sizeof(sha), pub, TEXT_LIMIT);
             if (rc == 0)             {
                 return _self->__pkg_pkginstallops_vptr->fetch_git(_self, url, leaf, pub, range, tag, sha, depth);
             }
@@ -1432,11 +1434,11 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_get_one(void *self, const char * 
         fprintf(stderr, "ctc: dependency chain is too deep at '%s'\n", dir);
         return (-1);
     }
-    if (ct_pkg_pkgo_read_manifest(arena, dir, (&name), (&ver), (&deps)) != 0)     {
+    if (ct_pkg_ct_PkgMetaIndexNs_pkgo_read_manifest(arena, dir, (&name), (&ver), (&deps)) != 0)     {
         fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", dir);
         return (-1);
     }
-    if (ct_pkg_pkg_read_identity(dir, (&publisher), (&nsroot)) != 0)     {
+    if (ct_pkg_ct_PkgMetaNs_pkg_read_identity(dir, (&publisher), (&nsroot)) != 0)     {
         fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", dir);
         return (-1);
     }
@@ -1459,11 +1461,11 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_get_one(void *self, const char * 
         const char * mreq;
         const char * mcf;
         const char * mlf;
-        if (ct_pkg_pkg_read_meta(dir, (&mcf), (&mlf), (&mreq)) != 0)         {
+        if (ct_pkg_ct_PkgMetaNs_pkg_read_meta(dir, (&mcf), (&mlf), (&mreq)) != 0)         {
             fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n", name);
             return (-1);
         }
-        if (ct_pkg_pkg_check_requires(name, mreq) != 0)         {
+        if (ct_pkg_ct_PkgMetaNs_pkg_check_requires(name, mreq) != 0)         {
             if ((!_self->force))             {
                 fprintf(stderr, "ctc: use --force to get anyway\n");
                 return (-1);
@@ -1476,7 +1478,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_get_one(void *self, const char * 
             return (-1);
         }
     }
-    ct_pkg_pkg_deps_free((&deps));
+    ct_pkg_ct_PkgMetaNs_pkg_deps_free((&deps));
     return _self->__pkg_pkginstallops_vptr->commit(_self, "dir", dir, publisher, name, ver, nsroot, dir, "-", "-", 0);
 }
 
@@ -1545,7 +1547,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_remember_dep(void *self, con
     }
     buf[n] = 0;
     sl = strlen(spec);
-    have_name = (ct_pkg_pkgo_dep_name(arena, spec, newname, TEXT_LIMIT) == 0);
+    have_name = (ct_pkg_ct_PkgMetaIndexNs_pkgo_dep_name(arena, spec, newname, TEXT_LIMIT) == 0);
     found = 0;
     p = buf;
     end = (buf + n);
@@ -1594,7 +1596,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_remember_dep(void *self, con
                 fprintf(stderr, "ctc: out of memory\n");
                 return (-1);
             }
-            if (((ct_pkg_pkgo_dep_name(arena, cur, cn, TEXT_LIMIT) == 0) && (strcmp(cn, newname) == 0)))             {
+            if (((ct_pkg_ct_PkgMetaIndexNs_pkgo_dep_name(arena, cur, cn, TEXT_LIMIT) == 0) && (strcmp(cn, newname) == 0)))             {
                 found = 1;
                 break;
             }
@@ -1849,7 +1851,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
         return 1;
     }
     fclose(f);
-    if (ct_pkg_pkgo_read_manifest(arena, ".", (&pname), (&pver), (&pdeps)) != 0)     {
+    if (ct_pkg_ct_PkgMetaIndexNs_pkgo_read_manifest(arena, ".", (&pname), (&pver), (&pdeps)) != 0)     {
         fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
         return 1;
     }
@@ -1859,7 +1861,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
     for (i = 0; i < pdeps.n; i++)     {
         char * spec;
         spec = pdeps.spec[i];
-        if (((ct_pkg_pkgo_split_spec(arena, spec, (&dpath), (&drange)) != 0) || (ct_pkg_pkgo_dep_name(arena, spec, dname, TEXT_LIMIT) != 0)))         {
+        if (((ct_pkg_ct_PkgMetaIndexNs_pkgo_split_spec(arena, spec, (&dpath), (&drange)) != 0) || (ct_pkg_ct_PkgMetaIndexNs_pkgo_dep_name(arena, spec, dname, TEXT_LIMIT) != 0)))         {
             fprintf(stderr, "ctc: bad dependency '%s'\n", spec);
             rc = 1;
             continue;
@@ -1867,7 +1869,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
         seen = 0;
         for (j = 0; j < nlock; j++)         {
             const char * ls = strrchr(lrows[j].name, '/');
-            if ((((strcmp(lrows[j].name, dname) == 0) || ((ls != NULL) && (strcmp((ls + 1), dname) == 0))) && ct_pkg_pkgo_range_match(arena, drange, lrows[j].ver)))             {
+            if ((((strcmp(lrows[j].name, dname) == 0) || ((ls != NULL) && (strcmp((ls + 1), dname) == 0))) && ct_pkg_ct_PkgMetaIndexNs_pkgo_range_match(arena, drange, lrows[j].ver)))             {
                 seen = 1;
             }
         }
@@ -1876,7 +1878,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
             rc = 1;
         }
     }
-    ct_pkg_pkg_deps_free((&pdeps));
+    ct_pkg_ct_PkgMetaNs_pkg_deps_free((&pdeps));
     if (rc != 0)     {
         return 1;
     }
@@ -1894,11 +1896,11 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
         if ((!lrows[i].ipath))         {
             return 1;
         }
-        if (ct_pkg_pkg_read_meta(vdir, (&cf), (&lf), (&rq)) != 0)         {
+        if (ct_pkg_ct_PkgMetaNs_pkg_read_meta(vdir, (&cf), (&lf), (&rq)) != 0)         {
             fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n", lrows[i].name);
             return 1;
         }
-        if (ct_pkg_pkg_check_requires(lrows[i].name, rq) != 0)         {
+        if (ct_pkg_ct_PkgMetaNs_pkg_check_requires(lrows[i].name, rq) != 0)         {
             if ((!_self->force))             {
                 fprintf(stderr, "ctc: use --force to install anyway\n");
                 return 1;
@@ -2516,19 +2518,19 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_migrate(void *self, const cha
             rc = 1;
             continue;
         }
-        if (ct_pkg_pkgo_read_manifest(arena, src, (&mname), (&mver), (&deps)) != 0)         {
-            ct_pkg_pkg_deps_free((&deps));
+        if (ct_pkg_ct_PkgMetaIndexNs_pkgo_read_manifest(arena, src, (&mname), (&mver), (&deps)) != 0)         {
+            ct_pkg_ct_PkgMetaNs_pkg_deps_free((&deps));
             fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", src);
             rc = 1;
             continue;
         }
-        ct_pkg_pkg_deps_free((&deps));
+        ct_pkg_ct_PkgMetaNs_pkg_deps_free((&deps));
         if (((strcmp(mname, name) != 0) || (strcmp(mver, ver) != 0)))         {
             fprintf(stderr, "ctc: '%s/ct.pkg' names '%s %s', lock says '%s %s'\n", src, mname, mver, name, ver);
             rc = 1;
             continue;
         }
-        if (ct_pkg_pkg_read_identity(src, (&publisher), (&nsroot)) != 0)         {
+        if (ct_pkg_ct_PkgMetaNs_pkg_read_identity(src, (&publisher), (&nsroot)) != 0)         {
             fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", src);
             rc = 1;
             continue;

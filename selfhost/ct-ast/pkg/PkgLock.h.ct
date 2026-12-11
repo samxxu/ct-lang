@@ -244,7 +244,7 @@ pub static int pkg_verify_lock(const char *prog, struct LockRow **rows, int *nlo
             fprintf(stderr, "ctc: warning: ct.lock uses the legacy publisher 'std' "
                             "('std/std'); remove the row or re-add the dependency "
                             "with an explicit source\n");
-        if (!sha_hex_ok(tok[6])) {
+        if (!ct_PkgMetaIndexNs::sha_hex_ok(tok[6])) {
             fprintf(stderr, "ctc: '%s' has an unsupported digest '%s' in ct.lock; re-run '%s get' to regenerate\n", tok[0], tok[6], prog);
             rc = 1;
         } else if ((vdir = ct_PkgStoreNs::pkg_store_pkgdir(tok[0], tok[1])) == 0) {
@@ -368,7 +368,7 @@ pub static int pkg_update_v2(const char *prog)
     f = fopen("./ct.pkg", "r");
     if (!f) { fprintf(stderr, "ctc: cannot open './ct.pkg'\n"); return 1; }
     fclose(f);
-    if (pkgo_read_manifest(&g_pkg, ".", &pname, &pver, &pdeps) != 0) {
+    if (ct_PkgMetaIndexNs::pkgo_read_manifest(&g_pkg, ".", &pname, &pver, &pdeps) != 0) {
         fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
         return 1;
     }
@@ -380,8 +380,8 @@ pub static int pkg_update_v2(const char *prog)
         char *spec;
         if (!dname) return 1;
         spec = pdeps.spec[i];
-        if (pkgo_split_spec(&g_pkg, spec, &path, &range) != 0
-            || pkgo_dep_name(&g_pkg, spec, dname, TEXT_LIMIT) != 0) {
+        if (ct_PkgMetaIndexNs::pkgo_split_spec(&g_pkg, spec, &path, &range) != 0
+            || ct_PkgMetaIndexNs::pkgo_dep_name(&g_pkg, spec, dname, TEXT_LIMIT) != 0) {
             fprintf(stderr, "ctc: bad dependency '%s'\n", spec);
             rc = 1;
             continue;
@@ -391,7 +391,7 @@ pub static int pkg_update_v2(const char *prog)
             const char *ls = strrchr(lrows[j].name, '/');
             if ((strcmp(lrows[j].name, dname) == 0
                  || (ls != NULL && strcmp(ls + 1, dname) == 0))
-                && pkgo_range_match(&g_pkg, range, lrows[j].ver))
+                && ct_PkgMetaIndexNs::pkgo_range_match(&g_pkg, range, lrows[j].ver))
                 seen = 1;
         }
         if (!seen) {
@@ -399,7 +399,7 @@ pub static int pkg_update_v2(const char *prog)
             rc = 1;
         }
     }
-    pkg_deps_free(&pdeps);
+    ct_PkgMetaNs::pkg_deps_free(&pdeps);
     if (rc != 0) return 1;
     f = fopen("./ct.lock", "r");
     if (!f) { fprintf(stderr, "ctc: no './ct.lock'; run `%s get` first\n", prog); return 1; }

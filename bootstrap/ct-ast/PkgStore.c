@@ -525,6 +525,8 @@ struct pkg_ct_RecBuffer;
 struct pkg_Pkg;
 struct pkg_ct_IndexModelNs;
 struct pkg_PkgIndex;
+struct pkg_ct_PkgMetaIndexNs;
+struct pkg_ct_PkgMetaNs;
 struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
@@ -1159,7 +1161,7 @@ char * ct_pkg_ct_PkgStoreNs_pkg_store_root() {
 /* selfhost/ct-ast/pkg/PkgStore.h.ct:567 */
 char * ct_pkg_ct_PkgStoreNs_pkg_store_dir(const char * publisher, const char * name, const char * ver) {
     char * root;
-    if ((!ct_pkg_pkg_version_component_ok(ver)))     {
+    if ((!ct_pkg_ct_PkgMetaNs_pkg_version_component_ok(ver)))     {
         fprintf(stderr, "ctc: invalid package version '%s': only [A-Za-z0-9._+-] is allowed\n", (ver ? ver : ""));
         return (char *)(0);
     }
@@ -1173,7 +1175,7 @@ char * ct_pkg_ct_PkgStoreNs_pkg_store_dir(const char * publisher, const char * n
 /* selfhost/ct-ast/pkg/PkgStore.h.ct:583 */
 char * ct_pkg_ct_PkgStoreNs_pkg_store_pkgdir(const char * full, const char * ver) {
     char * root;
-    if ((!ct_pkg_pkg_version_component_ok(ver)))     {
+    if ((!ct_pkg_ct_PkgMetaNs_pkg_version_component_ok(ver)))     {
         fprintf(stderr, "ctc: invalid package version '%s': only [A-Za-z0-9._+-] is allowed\n", (ver ? ver : ""));
         return (char *)(0);
     }
@@ -1218,7 +1220,7 @@ int ct_pkg_ct_PkgStoreNs_pkg_identity_check(const char * src, const char * publi
     int msgcap;
     msg = 0;
     msgcap = 0;
-    if (ct_pkg_pkg_identity_msg(src, publisher, name, nsroot, (&msg), (&msgcap)) != 0)     {
+    if (ct_pkg_ct_PkgMetaNs_pkg_identity_msg(src, publisher, name, nsroot, (&msg), (&msgcap)) != 0)     {
         fprintf(stderr, "ctc: %s\n", msg);
         return (-1);
     }
