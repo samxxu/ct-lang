@@ -1,0 +1,65 @@
+/* SH-175: negative record shapes for the tree digest.
+ *
+ * `sha_paths_check` runs on the sorted relative-path list before the framed
+ * stream starts. A filesystem cannot hand the walk an empty or duplicate
+ * relative path, so those guards are pinned here with synthetic lists; the
+ * over-TEXT_LIMIT case is a path no single tree entry can spell.
+ */
+
+import pkg::PkgStore;
+
+int main(void)
+{
+    struct ShaPaths sp;
+    char *rows[4];
+    char big[65537];
+    int i;
+    int bad;
+
+    bad = 0;
+
+    rows[0] = "a.txt";
+    rows[1] = "b.txt";
+    sp.row = rows;
+    sp.n = 2;
+    sp.cap = 4;
+    if (ct_PkgShaNs::sha_paths_check(&sp) != 0) {
+        printf("valid list rejected\n");
+        bad = 1;
+    }
+
+    rows[0] = "";
+    sp.n = 1;
+    if (ct_PkgShaNs::sha_paths_check(&sp) == 0) {
+        printf("empty path accepted\n");
+        bad = 1;
+    }
+
+    rows[0] = "b.txt";
+    rows[1] = "b.txt";
+    sp.n = 2;
+    if (ct_PkgShaNs::sha_paths_check(&sp) == 0) {
+        printf("duplicate path accepted\n");
+        bad = 1;
+    }
+
+    rows[0] = "/abs.txt";
+    sp.n = 1;
+    if (ct_PkgShaNs::sha_paths_check(&sp) == 0) {
+        printf("absolute path accepted\n");
+        bad = 1;
+    }
+
+    for (i = 0; i < 65536; i++) big[i] = 'a';
+    big[65536] = 0;
+    rows[0] = big;
+    sp.n = 1;
+    if (ct_PkgShaNs::sha_paths_check(&sp) == 0) {
+        printf("over-limit path accepted\n");
+        bad = 1;
+    }
+
+    if (bad != 0) return 1;
+    printf("ok\n");
+    return 0;
+}

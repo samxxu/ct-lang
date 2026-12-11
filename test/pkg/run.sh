@@ -1845,6 +1845,18 @@ else
 fi
 
 echo
+echo "== SH-175: framed tree digest =="
+# A file that carries a whole neighbouring record must not hash the same after
+# it is split in two. The probe pins `ct get --index`, `ct verify` and
+# `ct build --locked`, the versioned `sha256v2:` prefix, the explicit legacy
+# migration, and the empty/duplicate/oversized record negatives.
+if CT_AST="$work/ct-ast" sh "$root/test/pkg/sh175_framing.sh"; then
+    ok "SH-175 framed tree digest (split/verify/locked/legacy/negatives)"
+else
+    bad "SH-175 framed tree digest" "one or more framing assertions failed (see above)"
+fi
+
+echo
 echo "== summary: $pass passed, $fail failed =="
 rm -rf "$work"
 [ "$fail" -eq 0 ]
