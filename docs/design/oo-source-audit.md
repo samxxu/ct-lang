@@ -175,3 +175,27 @@ TModule
 - 结构/命名门禁接 CI。
 
 本审计只定规则与 `TModule` 裁定；不声称这些迁移已经完成。
+
+## 9 `TModule` 迁移尝试状态
+
+2026-12-11 在 `/tmp/ct-oo-tmodule` 做了完整副本试验：
+
+- 已删除 6 个 `ct_Tmod*` facade；
+- 47 个方法合并到 `TModule`；
+- 6 个 accessor 改为 `_view`；
+- 已批量改调用点。
+
+完整 `check-ast` **未通过**：
+
+```text
+selfhost/ct-ast/tir/Verifier.h.ct:120:35:
+error: no variable of that name in that namespace
+```
+
+原因是调用点仍带 `tir::m->...` 限定，批量替换产生错误。  
+后续修正后仍有下一轮错误，未达到 green。
+
+结论：
+
+> 这批试验代码未进入仓内源码，也不得宣称 `TModule` 已迁移完成。
+> 它是下一批需要逐错误收敛的编译任务，不是“已处理”。
