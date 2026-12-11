@@ -890,6 +890,13 @@ section_ref3c() {
     # `LANDED` grows one unit per red/green pair; the last one checks 87 -> 0.
     run "O7.10 build/ast/cli/lex/main unit shape" \
         python3 test/ref1/check_o710_units.py
+    # O7.11 (tagged-only `pure` closeout): the 26 remaining `pure` exceptions
+    # in AmalgamWriter / Module / EmitWriters move to static-only namespaces
+    # (their types are already over the 12-method cap); the Ct function-pointer
+    # callback in Module stays a free `callback`.  `LANDED` grows one unit per
+    # red/green pair; the last one checks pure == 0 and an empty baseline.
+    run "O7.11 tagged-only pure unit shape" \
+        python3 test/ref1/check_o711_units.py
 }
 
 section_r6revdep() {
