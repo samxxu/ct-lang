@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | emit / driver / security |
 | 严重度 | **Critical** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 来源 | [边界审计](../../docs/reviews/2026-12-11-antigravity-boundary-audit-evaluation.md) B-1 |
 
