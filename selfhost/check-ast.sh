@@ -8998,6 +8998,11 @@ done
 # (E33-20), and the generated C must carry no pseudo instance (E33-10a) while
 # keeping the measured nested encoding (E33-10b).
 p33_diag nested_pattern_depth 3:32 "impl pattern nesting exceeds 4 levels"
+# SH-168: 157 nested `<` bring `n` to 158 before the first `>`, so the old
+# `>` branch passed `cap - n` as a huge size_t and wrote past the 160-byte
+# heap row (ASan: heap-buffer-overflow at parse_pat_arg). The length guard
+# must win over the (also true) L33-4 depth flag.
+p33_diag impl_pattern_deep157 4:329 "an impl pattern is too long"
 p33_diag nested_pattern_wild 5:13 "unsupported impl pattern '_'"
 p33_diag nested_pattern_arr 5:13 "unsupported impl pattern 'T[2]'"
 p33_diag nested_pattern_ptr 5:13 "unsupported impl pattern 'T*'"
