@@ -4826,7 +4826,7 @@ impl ParseOps for Parser {
                         "a strict C boundary forbids '#include'; use .m.ct or <base>.shim.h",
                         ct_PsUtilNs::path());
             } else if (strcmp(kw, "define") == 0) {
-                cls = ct_PsUtilNs::pp_define_class(t, len);
+                cls = ct_PsUtilNs::pp_define_class(t, len, 1);
                 if (cls == 1)
                     return diag::ct_DiagBanner::sem_error(p,
                         "a strict C boundary forbids function-like '#define';"
@@ -4855,7 +4855,7 @@ impl ParseOps for Parser {
             if (strcmp(kw, "include") == 0) {
                 /* the mapping unit is the C boundary: any header is fine */
             } else if (strcmp(kw, "define") == 0) {
-                cls = ct_PsUtilNs::pp_define_class(t, len);
+                cls = ct_PsUtilNs::pp_define_class(t, len, 0);
                 if (cls == 1)
                     return diag::ct_DiagBanner::sem_error(p,
                         "a strict .m.ct allows #include and object-like macros only",

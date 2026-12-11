@@ -390,8 +390,14 @@ impl ct_PsUtilNs {
        The body token set is an allow-list: literals, identifiers that are not
        C declaration words, arithmetic/bitwise/logical operators, `?:`, `,`,
        `.` and parentheses. `;`, `{}`, `[]`, `#`, `\` and a lone `=` could
-       splice a statement, declaration or preprocessor line into the output. */
-    pub static int pp_define_class(const char *t, int len)
+       splice a statement, declaration or preprocessor line into the output.
+       A strict `.ct` body is narrower still: a call-like `name(` is refused
+       (only `sizeof` / `_Alignof` / `alignof` / `offsetof` may precede `(`),
+       and a bare identifier must be an uppercase constant or true/false/NULL.
+       That keeps `#define RUN system("true")` from hiding a call. `.m.ct` is
+       the C boundary, so it keeps lowercase constant aliases such as
+       `#define CT_STDOUT stdout` but still refuses call-like bodies. */
+    pub static int pp_define_class(const char *t, int len, int strict)
     {
         int p, seen;
         char c;
@@ -420,9 +426,35 @@ impl ct_PsUtilNs {
                 continue;
             }
             if (ct_PsUtilNs::pp_id0((unsigned char)c)) {
-                int b = p;
+                static const char *const const_ops[4] = {
+                    "sizeof", "_Alignof", "alignof", "offsetof"
+                };
+                int b = p, j, const_op = 0, caps = 1, nxt;
                 while (p < len && ct_PsUtilNs::pp_idc((unsigned char)t[p])) p++;
                 if (ct_PsUtilNs::pp_bad_macro_word(t + b, p - b)) return 2;
+                for (j = 0; j < 4; j++) {
+                    size_t cl = strlen(const_ops[j]);
+                    if ((int)cl == p - b && memcmp(const_ops[j], t + b, cl) == 0) {
+                        const_op = 1;
+                        break;
+                    }
+                }
+                if (strict && !const_op) {
+                    for (j = b; j < p; j++) {
+                        char cc = t[j];
+                        if (!((cc >= 'A' && cc <= 'Z') || (cc >= '0' && cc <= '9') || cc == '_')) {
+                            caps = 0;
+                            break;
+                        }
+                    }
+                    if (!caps
+                        && !((p - b == 4 && memcmp(t + b, "true", 4) == 0)
+                             || (p - b == 5 && memcmp(t + b, "false", 5) == 0)
+                             || (p - b == 4 && memcmp(t + b, "NULL", 4) == 0)))
+                        return 2;
+                }
+                nxt = ct_PsUtilNs::pp_skip(t, len, p);
+                if (nxt < len && t[nxt] == '(' && !const_op) return 2;
                 seen++;
                 continue;
             }

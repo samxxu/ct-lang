@@ -607,6 +607,14 @@ CT
 CTOR void init(void) { system("true"); }
 int main(void) { return 0; }
 CT
+    cat >"$fx/inject_call.ct" <<'CT'
+# define RUN system("true")
+int main(void) { RUN; return 0; }
+CT
+    cat >"$fx/inject_paren_call.ct" <<'CT'
+# define RUN (system)("true")
+int main(void) { RUN; return 0; }
+CT
     # 3. bare C: a prototype with no definition, and an implicit call.
     cat >"$fx/bare_proto.ct" <<'CT'
 int abs(int x);
@@ -644,6 +652,9 @@ CT
     cat >"$fx/bad_inj.m.ct" <<'CT'
 # define INJ extern int system(const char *cmd);
 CT
+    cat >"$fx/bad_call.m.ct" <<'CT'
+# define RUN system("true")
+CT
 
     s20_bad "strict '# include'" space_include.ct "forbids '#include'" || return 1
     s20_bad "strict '# define F(x)'" space_define.ct "function-like '#define'" || return 1
@@ -651,6 +662,8 @@ CT
     s20_bad "object-like extern injection" inject_extern.ct "injects C declarations" || return 1
     s20_bad "object-like asm injection" inject_asm.ct "injects C declarations" || return 1
     s20_bad "object-like attribute injection" inject_attr.ct "injects C declarations" || return 1
+    s20_bad "object-like call injection" inject_call.ct "injects C declarations" || return 1
+    s20_bad "parenthesised call injection" inject_paren_call.ct "injects C declarations" || return 1
     s20_bad "bare C prototype" bare_proto.ct "prototype without a definition" || return 1
     s20_bad "implicit C call" implicit_call.ct "undeclared function 'system'" || return 1
     s20_bad "unknown strict directive" pragma.ct "allows only '#include'" || return 1
@@ -674,6 +687,15 @@ CT
     fi
     if ! grep -qF "constant object-like macros" "$d/e"; then
         why="the .m.ct object-like refusal is missing: $(head -n 1 "$d/e")"
+        return 1
+    fi
+    if ( cd "$fx" && env -u CT_C_BOUNDARY "$ct" check bad_call.m.ct ) \
+            >"$d/o" 2>"$d/e"; then
+        why="a call-like .m.ct macro was accepted"
+        return 1
+    fi
+    if ! grep -qF "constant object-like macros" "$d/e"; then
+        why="the .m.ct call-like refusal is missing: $(head -n 1 "$d/e")"
         return 1
     fi
     return 0
