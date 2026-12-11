@@ -1,0 +1,9 @@
+# Antigravity robustness findings (2026-12-11)
+id	area	severity	status	disposition	issue
+R-1	parser/P1	high	open	fix	parse_pat_arg heap OOB	issues/selfhost/sh168-parse-pat-arg-heap-oob.md
+R-2	driver/P1	high	open	fix	compile_unit -1 falls into emit	issues/selfhost/sh169-driver-negative-rc.md
+R-3	tir/P1	high-dos	open	fix	TIR recursion stack overflow	issues/selfhost/sh170-tir-recursion-depth.md
+R-4	typeinfer/P1	high-dos	open	fix	chain O(N^3) timeout	issues/selfhost/sh171-typeinfer-chain-dos.md
+R-5	types/P2	dos	open	fix	pointer-star O(N^2) memory	issues/selfhost/sh172-pointer-star-memory.md
+R-6	memory/P2	dos	open	fix	leak_decl O(N^2)	issues/selfhost/sh173-leak-decl-quadratic.md
+R-7	module/P2	low	open	fix	nonregular file ftell	issues/selfhost/sh174-nonregular-file-read.md
