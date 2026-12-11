@@ -4666,6 +4666,15 @@ impl ParseFieldOps for ct_ParseBody {
     }
 }
 
+/* SH-168: `out` is a caller row of `cap` bytes. `snprintf` receives the
+   remaining room as a size_t, so once `n` has reached `cap` the subtraction
+   wraps and the write runs past the row. Every write in `parse_pat_arg`
+   asks this first; `need` includes the terminating NUL. */
+static int pat_arg_room(int n, int cap, int need) /* ct-free: pure -- bounds predicate shared by every parse_pat_arg write site */
+{
+    return n >= 0 && n < cap && need < cap - n;
+}
+
 impl ParseOps for Parser {
     /* Phase 33 S6: read one impl-pattern argument without `parse_type`. A bare
        parameter stays its own spelling (a wildcard); a nested `Name<...>` keeps
@@ -4686,7 +4695,7 @@ impl ParseOps for Parser {
 
             if (self->wire.stream.peek() == T_ID) {
                 if (self->wire.stream.tok_is("_")) *bad = 1;
-                if (n + txl + 1 >= cap)
+                if (!pat_arg_room(n, cap, txl + 1))
                     return self->wire.sup->ps_fail( "an impl pattern is too long");
                 self->wire.stream.tok_copy(out + n, cap - n);
                 n += txl;
@@ -4701,7 +4710,7 @@ impl ParseOps for Parser {
                     *l4line = tl;
                     *l4col = tc;
                 }
-                if (n + 2 >= cap)
+                if (!pat_arg_room(n, cap, 2))
                     return self->wire.sup->ps_fail( "an impl pattern is too long");
                 n += snprintf(out + n, (size_t)(cap - n), "<");
                 self->wire.sup->ps_lex_next();
@@ -4711,14 +4720,14 @@ impl ParseOps for Parser {
                    leaves the rewritten `>` for the caller's own list. */
                 if (depth >= 2) {
                     depth -= 2;
-                    if (n + 3 >= cap)
+                    if (!pat_arg_room(n, cap, 3))
                         return self->wire.sup->ps_fail( "an impl pattern is too long");
                     n += snprintf(out + n, (size_t)(cap - n), ">>");
                     self->wire.sup->ps_lex_next();
                     if (depth == 0) break;
                 } else if (depth == 1) {
                     depth = 0;
-                    if (n + 2 >= cap)
+                    if (!pat_arg_room(n, cap, 2))
                         return self->wire.sup->ps_fail( "an impl pattern is too long");
                     n += snprintf(out + n, (size_t)(cap - n), ">");
                     self->wire.stream.set_tokstr_ptr(self->wire.stream.src() + self->wire.stream.tokstart() + 1);
@@ -4731,6 +4740,8 @@ impl ParseOps for Parser {
             } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(">")) {
                 if (depth == 0) break;
                 depth--;
+                if (!pat_arg_room(n, cap, 2))
+                    return self->wire.sup->ps_fail( "an impl pattern is too long");
                 n += snprintf(out + n, (size_t)(cap - n), ">");
                 self->wire.sup->ps_lex_next();
                 if (depth == 0) break;
@@ -4740,7 +4751,7 @@ impl ParseOps for Parser {
                 /* A concrete pointer argument (`Map<char *, V>`) stays legal;
                    the unsupported *suffix on a type parameter* is detected by
                    the caller once the whole spelling is known (L33-5). */
-                if (n + 2 >= cap)
+                if (!pat_arg_room(n, cap, 2))
                     return self->wire.sup->ps_fail( "an impl pattern is too long");
                 n += snprintf(out + n, (size_t)(cap - n), "*");
                 self->wire.sup->ps_lex_next();
@@ -4749,7 +4760,7 @@ impl ParseOps for Parser {
                            || self->wire.stream.tok_is("(") || self->wire.stream.tok_is(")")
                            || self->wire.stream.tok_is("&"))) {
                 *bad = 1;
-                if (n + txl + 1 >= cap)
+                if (!pat_arg_room(n, cap, txl + 1))
                     return self->wire.sup->ps_fail( "an impl pattern is too long");
                 self->wire.stream.tok_copy(out + n, cap - n);
                 n += txl;
@@ -4758,7 +4769,7 @@ impl ParseOps for Parser {
                 /* An integer literal has no token text; the spelling is rebuilt
                    from the value and the suffix. */
                 *bad = 1;
-                if (n + 32 >= cap)
+                if (!pat_arg_room(n, cap, 32))
                     return self->wire.sup->ps_fail( "an impl pattern is too long");
                 n += snprintf(out + n, (size_t)(cap - n), "%ld%.*s",
                               self->wire.stream.toknum(), self->wire.stream.suffix_len(),
