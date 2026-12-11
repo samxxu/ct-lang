@@ -76,3 +76,35 @@ grep -RIn '^pub struct [a-z]' selfhost/ct-ast lib/core # 0
 - `type-spec.tsv` 每行有 `c_name`；
 - 生成 C 的 ABI 符号对比 baseline；
 - 源名和 C 名不再互相污染。
+
+## 6 raw C 映射（S0-06）
+
+源名重命名时，`#ct-raw` 等直接 C 拼写必须使用 `c_name`，不得继续写旧源名。
+
+- 90 处 `#ct-raw` 先列出：`grep -RIn '#ct-raw' selfhost/ct-ast lib/core`；
+- 每处涉及的 C 类型/函数名记录到 `c_name` 映射表；
+- 迁移后 `#ct-raw` 中不得出现旧 `ct_*` 源名；
+- 只有 `.m.ct`/FFI 例外可保留外部 C 名。
+
+## 7 ABI 对照
+
+S5.5 前建立 baseline：
+
+```sh
+# 生成当前 C 声明/符号快照
+bash selfhost/check-ast.sh
+# 对比迁移前后生成头/目标文件中的 c_name 符号
+```
+
+判据：
+
+- 只改源名时，`c_name` 与 ABI 符号不变；
+- 改 `c_name` 时单独 decision；
+- 不允许用源名变化解释 ABI 变化。
+
+## 8 负例
+
+- 源名 `LCleanup` 但 `#c-name` 缺失：S5.5 红；
+- `#c-name` 不是合法 C 标识符：红；
+- `#c-name` 与 TSV 副本不一致：红；
+- 改名后 `#ct-raw` 仍写旧名：红。
