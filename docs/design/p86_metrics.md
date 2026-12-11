@@ -17,7 +17,7 @@
 
 | 文件 | 基线 | 当前 | Δ |
 | --- | --- | --- | --- |
-| `lex/Lexer.h.ct` | 391 | 642 | +251 |
+| `lex/Lexer.h.ct` | 391 | 650 | +259 |
 | `grammar/Expr.h.ct` | 8703 | 8710 | +7 |
 | `grammar/Parser.h.ct` | 4785 | 4795 | +10 |
 | `grammar/Stmt.h.ct` | 5055 | 5056 | +1 |

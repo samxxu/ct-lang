@@ -326,22 +326,22 @@ impl ct_PkgGitNs {
             if (ct_PkgGitNs::pkgo_sh_quote(self_, outfile, &qo, &qocap) != 0) return -1;
         }
         if (outfile != 0 && qe != 0) {
-            rc = ct_PkgTextNs::pkg_text_printf(self_, &full, &fullcap,
+            rc = pkg_text_printf(self_, &full, &fullcap,
                                  "umask 077; GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true %s"
                                  "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 "
                                  "%s > %s 2> %s", pre, rest, qo, qe);
         } else if (outfile != 0) {
-            rc = ct_PkgTextNs::pkg_text_printf(self_, &full, &fullcap,
+            rc = pkg_text_printf(self_, &full, &fullcap,
                                  "GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true %s"
                                  "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 "
                                  "%s > %s 2>/dev/null", pre, rest, qo);
         } else if (qe != 0) {
-            rc = ct_PkgTextNs::pkg_text_printf(self_, &full, &fullcap,
+            rc = pkg_text_printf(self_, &full, &fullcap,
                                  "umask 077; GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true %s"
                                  "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 "
                                  "%s 2> %s", pre, rest, qe);
         } else {
-            rc = ct_PkgTextNs::pkg_text_printf(self_, &full, &fullcap,
+            rc = pkg_text_printf(self_, &full, &fullcap,
                                  "GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true %s"
                                  "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 "
                                  "%s 2>/dev/null", pre, rest);
@@ -404,12 +404,12 @@ impl ct_PkgGitNs {
         linecap = 0;
         home = getenv("HOME");
         if (!home || !home[0]) return -1;
-        if (ct_PkgTextNs::pkg_text_printf(self_, &root, &rootcap, "%s/.cache/ct-pkg", home) != 0) return -1;
-        if (ct_PkgTextNs::pkg_text_printf(self_, &out, &outcap, "%s/.ct-pkg.tags", root) != 0) return -1;
+        if (pkg_text_printf(self_, &root, &rootcap, "%s/.cache/ct-pkg", home) != 0) return -1;
+        if (pkg_text_printf(self_, &out, &outcap, "%s/.ct-pkg.tags", root) != 0) return -1;
         tag[0] = 0;
         want_latest = (!range || !range[0] || strcmp(range, "*") == 0);
         if (ct_PkgGitNs::pkgo_sh_quote(self_, cache, &q1, &q1cap) != 0) return -1;
-        if (ct_PkgTextNs::pkg_text_printf(self_, &cmd, &cmdcap, "git -C %s tag -l", q1) != 0) return -1;
+        if (pkg_text_printf(self_, &cmd, &cmdcap, "git -C %s tag -l", q1) != 0) return -1;
         if (ct_PkgGitNs::pkgo_git_run(self_, errfile, cmd, out) != 0) return -1;
 
         f = fopen(out, "r");

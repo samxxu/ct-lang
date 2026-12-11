@@ -8,14 +8,14 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=183294 io_cap=4096
+     emitted_before=49115 emitted_after=188771 io_cap=4096
      (v1-PH-7 S1–S3 后复测：发射 C 166704 -> 166913（+209：LANG-61 的
       指针型接收者判定 `hoist_chain_pointer_receiver` / `hoist_order_unstable` /
       `cond_receiver_check`、左到右副作用屏障与 LIR 条件回落；切片清单仍为
       76，seed 两轮逐字节不变）
      （REF-3c O7.6 后复测：发射 C 177718 -> 179110（+1392：Symbols /
       diag / source 的静态 namespace 与伴生方法）
-     （REF-3c O7.7 后复测：发射 C 179110 -> 183294（+4184：27 个 grammar
+     （REF-3c O7.8–O7.11 后复测：发射 C 183294 -> 188771（+5477：30 个 unit 的静态 namespace/方法声明）；O7.7 时为 179110 -> 183294（+4184：27 个 grammar
       unit 的静态 namespace 声明/原型、单例 accessor 与 seed 重排；切片清单
       仍为 76，seed 两轮逐字节不变）
      (REF-3c O7.3 后复测：发射 C 171415 -> 173121（+1706：LIR 降级单元的

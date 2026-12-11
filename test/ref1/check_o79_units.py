@@ -74,9 +74,6 @@ UNITS = {
         "manifest_strict_default": ("manifest_strict_default", "ct_PkgLockNs", True),
     },
     "PkgText": {
-        "pkg_text_printf": ("pkg_text_printf", "ct_PkgTextNs", True),
-        "pkg_text_setf": ("pkg_text_setf", "ct_PkgTextNs", True),
-        "pkg_pathf": ("pkg_pathf", "ct_PkgTextNs", True),
         "pkgo_append_words": ("pkgo_append_words", "ct_PkgTextNs", True),
         "pkgo_owned_alloc": ("pkgo_owned_alloc", "ct_PkgTextNs", True),
         "pkgo_owned_grow": ("pkgo_owned_grow", "ct_PkgTextNs", True),
@@ -154,6 +151,11 @@ UNITS = {
 }
 
 ALLOWED_FREE = {unit: {} for unit in UNIT_PATH}
+ALLOWED_FREE["PkgText"] = {
+    "pkg_pathf": "ffi",
+    "pkg_text_printf": "ffi",
+    "pkg_text_setf": "ffi",
+}
 ALLOWED_FREE["Pkg"] = {
     "ct_pkg_get": "ffi",
     "ct_pkg_install": "ffi",

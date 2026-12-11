@@ -1173,7 +1173,7 @@ char * ct_pkg_ct_PkgStoreNs_pkg_store_root() {
         fprintf(stderr, "ctc: cannot locate the package store (HOME and CT_HOME are unset)\n");
         return (char *)(0);
     }
-    return ct_pkg_ct_PkgTextNs_pkg_pathf((&pkg_g_pkg), "%s/.ct", home);
+    return ct_pkg_pkg_pathf((&pkg_g_pkg), "%s/.ct", home);
 }
 
 /* selfhost/ct-ast/pkg/PkgStore.h.ct:567 */
@@ -1187,7 +1187,7 @@ char * ct_pkg_ct_PkgStoreNs_pkg_store_dir(const char * publisher, const char * n
     if ((!root))     {
         return (char *)(0);
     }
-    return ct_pkg_ct_PkgTextNs_pkg_pathf((&pkg_g_pkg), "%s/pkg/%s/%s/%s", root, publisher, name, ver);
+    return ct_pkg_pkg_pathf((&pkg_g_pkg), "%s/pkg/%s/%s/%s", root, publisher, name, ver);
 }
 
 /* selfhost/ct-ast/pkg/PkgStore.h.ct:583 */
@@ -1201,7 +1201,7 @@ char * ct_pkg_ct_PkgStoreNs_pkg_store_pkgdir(const char * full, const char * ver
     if ((!root))     {
         return (char *)(0);
     }
-    return ct_pkg_ct_PkgTextNs_pkg_pathf((&pkg_g_pkg), "%s/pkg/%s/%s", root, full, ver);
+    return ct_pkg_pkg_pathf((&pkg_g_pkg), "%s/pkg/%s/%s", root, full, ver);
 }
 
 /* selfhost/ct-ast/pkg/PkgStore.h.ct:599 */

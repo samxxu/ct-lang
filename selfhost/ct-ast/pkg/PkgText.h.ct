@@ -105,6 +105,7 @@ pub struct Pkg {
 pub struct Pkg g_pkg;
 
 
+
 /* Append `fmt`/... . The loop is "format, grow, retry", so a long argument is
    never silently cut: the caller sees -1 only on OOM or past TEXT_LIMIT. */
 /* Reset `*buf` and write `fmt`/... into it: the one writer for the Pkg
@@ -137,9 +138,9 @@ impl ct_PkgTextNs {
         return p;
     }
 }
-struct ct_PkgTextNs;
-impl ct_PkgTextNs {
-pub static char *pkg_pathf(struct Pkg *self_, const char *fmt, ...)
+pub char *pkg_pathf(struct Pkg *self_, const char *fmt, ...);
+/* ct-free: ffi -- variadic helper stays at C linkage (vararg warning unchanged) */
+pub char *pkg_pathf(struct Pkg *self_, const char *fmt, ...)
 {
     va_list ap;
     int n;
@@ -158,7 +159,6 @@ pub static char *pkg_pathf(struct Pkg *self_, const char *fmt, ...)
     vsnprintf(out, (size_t)n + 1, fmt, ap);
     va_end(ap);
     return out;
-}
 }
     /* Grow one registered block. realloc may move it, so its registry slot is
        rewritten; the old contents survive, which is all a text builder needs. */
@@ -227,9 +227,9 @@ impl ct_PkgTextNs {
         return 0;
     }
 }
-struct ct_PkgTextNs;
-impl ct_PkgTextNs {
-pub static int pkg_text_printf(struct Pkg *self_, char **buf, int *cap, const char *fmt, ...)
+pub int pkg_text_printf(struct Pkg *self_, char **buf, int *cap, const char *fmt, ...);
+/* ct-free: ffi -- variadic helper stays at C linkage (vararg warning unchanged) */
+pub int pkg_text_printf(struct Pkg *self_, char **buf, int *cap, const char *fmt, ...)
 {
     va_list ap;
     size_t l;
@@ -252,7 +252,7 @@ pub static int pkg_text_printf(struct Pkg *self_, char **buf, int *cap, const ch
         (*buf)[l] = 0;
         if (ct_PkgTextNs::pkgo_text_grow(self_, buf, cap, (int)(l + (size_t)n + 1)) != 0) return -1;
     }
-}
+
 }
     /* Reset a builder to empty, allocating the initial MAX_PKG_CMD block if it is
        still unset. */
@@ -265,9 +265,9 @@ impl ct_PkgTextBufNs {
         return 0;
     }
 }
-struct ct_PkgTextNs;
-impl ct_PkgTextNs {
-pub static int pkg_text_setf(struct Pkg *self_, char **buf, int *cap, const char *fmt, ...)
+pub int pkg_text_setf(struct Pkg *self_, char **buf, int *cap, const char *fmt, ...);
+/* ct-free: ffi -- variadic helper stays at C linkage (vararg warning unchanged) */
+pub int pkg_text_setf(struct Pkg *self_, char **buf, int *cap, const char *fmt, ...)
 {
     va_list ap;
     size_t l;
@@ -284,7 +284,7 @@ pub static int pkg_text_setf(struct Pkg *self_, char **buf, int *cap, const char
         (*buf)[l] = 0;
         if (ct_PkgTextNs::pkgo_text_grow(self_, buf, cap, (int)(l + (size_t)n + 1)) != 0) return -1;
     }
-}
+
 }
 struct ct_PkgTextBufNs;
 impl ct_PkgTextBufNs {
@@ -358,7 +358,7 @@ impl ct_PkgTextBufNs {
         if (n >= (size_t)TEXT_LIMIT) return (char *)0;
         out = 0;
         cap = 0;
-        if (ct_PkgTextNs::pkg_text_printf(self_, &out, &cap, "%.*s", (int)n, s) != 0) return (char *)0;
+        if (pkg_text_printf(self_, &out, &cap, "%.*s", (int)n, s) != 0) return (char *)0;
         return out;
     }
 }
@@ -373,7 +373,7 @@ impl ct_PkgTextBufNs {
 
         out = 0;
         cap = 0;
-        if (ct_PkgTextNs::pkg_text_printf(self_, &out, &cap, "%s", s ? s : "") != 0) return 0;
+        if (pkg_text_printf(self_, &out, &cap, "%s", s ? s : "") != 0) return 0;
         return out;
     }
 }

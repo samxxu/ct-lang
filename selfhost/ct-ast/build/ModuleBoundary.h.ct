@@ -64,7 +64,7 @@ pub static int c_manifest_boundary(const char *dir)
     int r = -1;
 
     if (dir == 0 || dir[0] == 0) return -1;
-    p = program::ct_BuildApiNs::prog_fmt("%s/ct.pkg", dir);
+    p = program::prog_fmt("%s/ct.pkg", dir);
     f = fopen(p, "r");
     if (!f) return -1;
     while (fgets(line, sizeof line, f)) {
@@ -220,7 +220,7 @@ pub static int ct_pkg_key(const char *root, const char *key, const char **out)
     int found;
 
     *out = "";
-    path = program::ct_BuildApiNs::prog_fmt("%s/ct.pkg", root);
+    path = program::prog_fmt("%s/ct.pkg", root);
     f = fopen(path, "rb");
     if (!f) return 0;
     /* S1a-0 C2p-11: read the manifest at its own size. A namespace / name is
@@ -324,8 +324,8 @@ pub static int ct_root_find(const char *root, const char *rel, char **out,
         const char *c;
         if (ci == 0) c = flat;
         else c = doubled;
-        hdr = program::ct_BuildApiNs::prog_fmt("%s/%s.h.ct", root, c);
-        map = program::ct_BuildApiNs::prog_fmt("%s/%s.m.ct", root, c);
+        hdr = program::prog_fmt("%s/%s.h.ct", root, c);
+        map = program::prog_fmt("%s/%s.m.ct", root, c);
         f = fopen(hdr, "rb");
         has_h = (f != NULL);
         if (f) fclose(f);
@@ -333,13 +333,13 @@ pub static int ct_root_find(const char *root, const char *rel, char **out,
         has_m = (f != NULL);
         if (f) fclose(f);
         if (has_h && has_m) {
-            *err = program::ct_BuildApiNs::prog_fmt(
+            *err = program::prog_fmt(
                 "import '%s' is ambiguous: both %s and %s exist", rel, hdr, map);
             return -1;
         }
         if (!has_h && !has_m) continue;
         if (nhit > 0) {
-            *err = program::ct_BuildApiNs::prog_fmt(
+            *err = program::prog_fmt(
                 "import '%s' is ambiguous: both %s and %s exist",
                 rel, first_hit, has_h ? hdr : map);
             return -1;

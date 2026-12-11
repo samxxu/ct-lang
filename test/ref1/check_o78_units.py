@@ -109,7 +109,6 @@ UNITS = {
         "diagapi_set_types_level": ("diagapi_set_types_level", "ct_DiagApiNs", True),
     },
     "BuildApi": {
-        "prog_fmt": ("prog_fmt", "ct_BuildApiNs", True),
         "prog_dup": ("prog_dup", "ct_BuildApiNs", True),
         "prog_alloc": ("prog_alloc", "ct_BuildApiNs", True),
         "prog_pos": ("prog_pos", "ct_BuildApiNs", True),
@@ -119,12 +118,10 @@ UNITS = {
         "prog_stable_path": ("prog_stable_path", "ct_BuildApiNs", True),
         "prog_text_init": ("prog_text_init", "ct_BuildTextNs", True),
         "prog_text_reset": ("prog_text_reset", "ct_BuildTextNs", True),
-        "prog_text_fmt": ("prog_text_fmt", "ct_BuildTextNs", True),
         "prog_text_dup": ("prog_text_dup", "ct_BuildTextNs", True),
         "prog_text_cat": ("prog_text_cat", "ct_BuildTextNs", True),
         "prog_text_quote": ("prog_text_quote", "ct_BuildTextNs", True),
         "prog_text_free": ("prog_text_free", "ct_BuildTextNs", True),
-        "prog_text_printf": ("prog_text_printf", "ct_BuildTextNs", True),
     },
     "BuildChecks": {
         "bca_needs_prefix": ("bca_needs_prefix", "ct_BuildChecksAbiNs", True),
@@ -155,6 +152,11 @@ UNITS = {
 }
 
 ALLOWED_FREE = {unit: {} for unit in UNIT_PATH}
+ALLOWED_FREE["BuildApi"] = {
+    "prog_fmt": "ffi",
+    "prog_text_fmt": "ffi",
+    "prog_text_printf": "ffi",
+}
 
 PREEXISTING = {unit: set() for unit in UNIT_PATH}
 PREEXISTING["CheckEntry"] = {"ct_CheckOpts"}

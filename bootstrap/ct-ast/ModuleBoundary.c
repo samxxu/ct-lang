@@ -595,7 +595,7 @@ int ct_build_ct_ModuleBoundaryNs_c_manifest_boundary(const char * dir) {
     if (((dir == 0) || (dir[0] == 0)))     {
         return (-1);
     }
-    p = ct_program_ct_BuildApiNs_prog_fmt("%s/ct.pkg", dir);
+    p = ct_program_prog_fmt("%s/ct.pkg", dir);
     f = fopen(p, "r");
     if ((!f))     {
         return (-1);
@@ -746,7 +746,7 @@ int ct_build_ct_ModuleBoundaryNs_ct_pkg_key(const char * root, const char * key,
     size_t got;
     int found;
     (*out) = "";
-    path = ct_program_ct_BuildApiNs_prog_fmt("%s/ct.pkg", root);
+    path = ct_program_prog_fmt("%s/ct.pkg", root);
     f = fopen(path, "rb");
     if ((!f))     {
         return 0;
@@ -855,8 +855,8 @@ int ct_build_ct_ModuleBoundaryNs_ct_root_find(const char * root, const char * re
         else         {
             c = doubled;
         }
-        hdr = ct_program_ct_BuildApiNs_prog_fmt("%s/%s.h.ct", root, c);
-        map = ct_program_ct_BuildApiNs_prog_fmt("%s/%s.m.ct", root, c);
+        hdr = ct_program_prog_fmt("%s/%s.h.ct", root, c);
+        map = ct_program_prog_fmt("%s/%s.m.ct", root, c);
         f = fopen(hdr, "rb");
         has_h = (f != NULL);
         if (f)         {
@@ -868,14 +868,14 @@ int ct_build_ct_ModuleBoundaryNs_ct_root_find(const char * root, const char * re
             fclose(f);
         }
         if ((has_h && has_m))         {
-            (*err) = ct_program_ct_BuildApiNs_prog_fmt("import '%s' is ambiguous: both %s and %s exist", rel, hdr, map);
+            (*err) = ct_program_prog_fmt("import '%s' is ambiguous: both %s and %s exist", rel, hdr, map);
             return (-1);
         }
         if (((!has_h) && (!has_m)))         {
             continue;
         }
         if (nhit > 0)         {
-            (*err) = ct_program_ct_BuildApiNs_prog_fmt("import '%s' is ambiguous: both %s and %s exist", rel, first_hit, (has_h ? hdr : map));
+            (*err) = ct_program_prog_fmt("import '%s' is ambiguous: both %s and %s exist", rel, first_hit, (has_h ? hdr : map));
             return (-1);
         }
         first_hit = ct_program_ct_BuildApiNs_prog_dup((has_h ? hdr : map));

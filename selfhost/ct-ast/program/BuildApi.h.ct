@@ -46,8 +46,9 @@ pub struct BuildApi {
 
 /* -- run-scoped text ----------------------------------------------------- */
 
-impl ct_BuildApiNs {
-pub static char *prog_fmt(const char *fmt, ...)
+pub char *prog_fmt(const char *fmt, ...);
+/* ct-free: ffi -- variadic helper stays at C linkage (vararg warning unchanged) */
+char *prog_fmt(const char *fmt, ...)
 {
     va_list ap;
     char *buf;
@@ -64,7 +65,7 @@ pub static char *prog_fmt(const char *fmt, ...)
     va_end(ap);
     return buf;
 }
-}
+
 
 impl ct_BuildApiNs {
 pub static char *prog_dup(const char *s)
@@ -136,8 +137,9 @@ pub static int prog_text_reset(char **buf, int *cap, int init)
 }
 }
 
-impl ct_BuildTextNs {
-pub static int prog_text_fmt(char **out, int init, const char *fmt, ...)
+pub int prog_text_fmt(char **out, int init, const char *fmt, ...);
+/* ct-free: ffi -- variadic helper stays at C linkage (vararg warning unchanged) */
+pub int prog_text_fmt(char **out, int init, const char *fmt, ...)
 {
     va_list ap;
     char *tmp;
@@ -156,7 +158,7 @@ pub static int prog_text_fmt(char **out, int init, const char *fmt, ...)
     free(tmp);
     return rc;
 }
-}
+
 
 impl ct_BuildTextNs {
 pub static int prog_text_dup(const char *s, char **out)
@@ -190,8 +192,9 @@ pub static void prog_text_free(char **buf, int *cap)
    the adapter formats a temporary block and appends it through the same
    builder.  The block is not a scratch-pool block: `prog_text_free` frees it
    through `ct_text_free`, and the pool must not free it a second time. */
-impl ct_BuildTextNs {
-pub static int prog_text_printf(char **buf, int *cap, const char *fmt, ...)
+pub int prog_text_printf(char **buf, int *cap, const char *fmt, ...);
+/* ct-free: ffi -- variadic helper stays at C linkage (vararg warning unchanged) */
+pub int prog_text_printf(char **buf, int *cap, const char *fmt, ...)
 {
     va_list ap;
     char *tmp;
@@ -214,4 +217,4 @@ pub static int prog_text_printf(char **buf, int *cap, const char *fmt, ...)
     free(tmp);
     return rc;
 }
-}
+

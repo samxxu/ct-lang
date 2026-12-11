@@ -147,12 +147,12 @@ impl CacheOps for Cache {
         slash = strrchr(outc, '/');
         base = slash ? slash + 1 : outc;
         if (slash)
-            rc = program::ct_BuildTextNs::prog_text_fmt(dir, CAP_LIMIT, "%.*s/.ctcache",
+            rc = program::prog_text_fmt(dir, CAP_LIMIT, "%.*s/.ctcache",
                                        (int)(slash - outc), outc);
         else
-            rc = program::ct_BuildTextNs::prog_text_fmt(dir, CAP_LIMIT, ".ctcache");
+            rc = program::prog_text_fmt(dir, CAP_LIMIT, ".ctcache");
         if (rc != 0) return rc;
-        rc = program::ct_BuildTextNs::prog_text_fmt(kf, CAP_LIMIT, "%s/%s.key", *dir, base);
+        rc = program::prog_text_fmt(kf, CAP_LIMIT, "%s/%s.key", *dir, base);
         if (rc != 0) {
             free(*dir);
             *dir = (char *)0;

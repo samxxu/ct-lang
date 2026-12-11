@@ -563,14 +563,14 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
+char * ct_pkg_pkg_pathf(struct pkg_Pkg *, const char *, ...);
+int ct_pkg_pkg_text_printf(struct pkg_Pkg *, char * *, int *, const char *, ...);
+int ct_pkg_pkg_text_setf(struct pkg_Pkg *, char * *, int *, const char *, ...);
 void * ct_pkg_ct_PkgTextNs_pkgo_owned_alloc(struct pkg_Pkg * self_, size_t size);
-char * ct_pkg_ct_PkgTextNs_pkg_pathf(struct pkg_Pkg * self_, const char * fmt, ...);
 void * ct_pkg_ct_PkgTextNs_pkgo_owned_grow(struct pkg_Pkg * self_, void * p, size_t size);
 void ct_pkg_ct_PkgTextNs_pkgo_owned_free(struct pkg_Pkg * self_);
 int ct_pkg_ct_PkgTextNs_pkgo_text_grow(struct pkg_Pkg * self_, char * * buf, int * cap, int need);
-int ct_pkg_ct_PkgTextNs_pkg_text_printf(struct pkg_Pkg * self_, char * * buf, int * cap, const char * fmt, ...);
 int ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(struct pkg_Pkg * self_, char * * buf, int * cap);
-int ct_pkg_ct_PkgTextNs_pkg_text_setf(struct pkg_Pkg * self_, char * * buf, int * cap, const char * fmt, ...);
 int ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(struct pkg_Pkg * self_, char * * buf, int * cap, const char * s);
 int ct_pkg_ct_PkgTextNs_pkgo_append_words(struct pkg_Pkg * self_, char * * dst, int * cap, const char * src);
 int ct_pkg_ct_PkgTextBufNs_pkgo_text_quote(struct pkg_Pkg * self_, char * * buf, int * cap, const char * s);
@@ -579,7 +579,7 @@ char * ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(struct pkg_Pkg * self_, const char *
 char * ct_pkg_ct_PkgTextBufNs_pkgo_row(struct pkg_Pkg * self_);
 int ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets(struct pkg_Pkg * self_, char * * buf, int * cap, FILE * f);
 struct pkg_Pkg pkg_g_pkg;
-/* selfhost/ct-ast/pkg/PkgText.h.ct:123 */
+/* selfhost/ct-ast/pkg/PkgText.h.ct:124 */
 void * ct_pkg_ct_PkgTextNs_pkgo_owned_alloc(struct pkg_Pkg * self_, size_t size) {
     char * p;
     p = (char *)(malloc(size));
@@ -593,28 +593,6 @@ void * ct_pkg_ct_PkgTextNs_pkgo_owned_alloc(struct pkg_Pkg * self_, size_t size)
         return (void *)(0);
     }
     return p;
-}
-
-/* selfhost/ct-ast/pkg/PkgText.h.ct:142 */
-char * ct_pkg_ct_PkgTextNs_pkg_pathf(struct pkg_Pkg * self_, const char * fmt, ...) {
-    va_list ap;
-    int n;
-    char * out;
-    va_start(ap, fmt);
-    n = vsnprintf(0, 0, fmt, ap);
-    va_end(ap);
-    if (((n < 0) || (n >= TEXT_LIMIT)))     {
-        fprintf(stderr, "ctc: path over 65536 bytes\n");
-        return (char *)(0);
-    }
-    out = (char *)(ct_pkg_ct_PkgTextNs_pkgo_owned_alloc(self_, ((size_t)(n) + 1)));
-    if ((!out))     {
-        return (char *)(0);
-    }
-    va_start(ap, fmt);
-    vsnprintf(out, ((size_t)(n) + 1), fmt, ap);
-    va_end(ap);
-    return out;
 }
 
 /* selfhost/ct-ast/pkg/PkgText.h.ct:167 */
@@ -684,35 +662,6 @@ int ct_pkg_ct_PkgTextNs_pkgo_text_grow(struct pkg_Pkg * self_, char * * buf, int
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgText.h.ct:232 */
-int ct_pkg_ct_PkgTextNs_pkg_text_printf(struct pkg_Pkg * self_, char * * buf, int * cap, const char * fmt, ...) {
-    va_list ap;
-    size_t l;
-    int n;
-    for (; ; )     {
-        if ((*buf) == 0)         {
-            if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, 1) != 0)             {
-                return (-1);
-            }
-            (*buf)[0] = 0;
-        }
-        l = strlen((*buf));
-        va_start(ap, fmt);
-        n = vsnprintf(((*buf) + l), (size_t)(((*cap) - (int)(l))), fmt, ap);
-        va_end(ap);
-        if (n < 0)         {
-            return (-1);
-        }
-        if ((size_t)(n) < (size_t)(((*cap) - (int)(l))))         {
-            return 0;
-        }
-        (*buf)[l] = 0;
-        if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, (int)(((l + (size_t)(n)) + 1))) != 0)         {
-            return (-1);
-        }
-    }
-}
-
 /* selfhost/ct-ast/pkg/PkgText.h.ct:261 */
 int ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(struct pkg_Pkg * self_, char * * buf, int * cap) {
     if ((((*buf) == 0) && (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, 1) != 0)))     {
@@ -720,32 +669,6 @@ int ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(struct pkg_Pkg * self_, char * * buf,
     }
     (*buf)[0] = 0;
     return 0;
-}
-
-/* selfhost/ct-ast/pkg/PkgText.h.ct:270 */
-int ct_pkg_ct_PkgTextNs_pkg_text_setf(struct pkg_Pkg * self_, char * * buf, int * cap, const char * fmt, ...) {
-    va_list ap;
-    size_t l;
-    int n;
-    if (ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(self_, buf, cap) != 0)     {
-        return (-1);
-    }
-    for (; ; )     {
-        l = strlen((*buf));
-        va_start(ap, fmt);
-        n = vsnprintf(((*buf) + l), (size_t)(((*cap) - (int)(l))), fmt, ap);
-        va_end(ap);
-        if (n < 0)         {
-            return (-1);
-        }
-        if ((size_t)(n) < (size_t)(((*cap) - (int)(l))))         {
-            return 0;
-        }
-        (*buf)[l] = 0;
-        if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, (int)(((l + (size_t)(n)) + 1))) != 0)         {
-            return (-1);
-        }
-    }
 }
 
 /* selfhost/ct-ast/pkg/PkgText.h.ct:291 */
@@ -828,7 +751,7 @@ char * ct_pkg_ct_PkgTextBufNs_pkgo_text_dupn(struct pkg_Pkg * self_, const char 
     }
     out = 0;
     cap = 0;
-    if (ct_pkg_ct_PkgTextNs_pkg_text_printf(self_, (&out), (&cap), "%.*s", (int)(n), s) != 0)     {
+    if (ct_pkg_pkg_text_printf(self_, (&out), (&cap), "%.*s", (int)(n), s) != 0)     {
         return (char *)(0);
     }
     return out;
@@ -840,7 +763,7 @@ char * ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(struct pkg_Pkg * self_, const char *
     int cap;
     out = 0;
     cap = 0;
-    if (ct_pkg_ct_PkgTextNs_pkg_text_printf(self_, (&out), (&cap), "%s", (s ? s : "")) != 0)     {
+    if (ct_pkg_pkg_text_printf(self_, (&out), (&cap), "%s", (s ? s : "")) != 0)     {
         return 0;
     }
     return out;
@@ -884,3 +807,77 @@ int ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets(struct pkg_Pkg * self_, char * * buf,
     }
 }
 
+/* selfhost/ct-ast/pkg/PkgText.h.ct:143 */
+char * ct_pkg_pkg_pathf(struct pkg_Pkg * self_, const char * fmt, ...) {
+    va_list ap;
+    int n;
+    char * out;
+    va_start(ap, fmt);
+    n = vsnprintf(0, 0, fmt, ap);
+    va_end(ap);
+    if (((n < 0) || (n >= TEXT_LIMIT)))     {
+        fprintf(stderr, "ctc: path over 65536 bytes\n");
+        return (char *)(0);
+    }
+    out = (char *)(ct_pkg_ct_PkgTextNs_pkgo_owned_alloc(self_, ((size_t)(n) + 1)));
+    if ((!out))     {
+        return (char *)(0);
+    }
+    va_start(ap, fmt);
+    vsnprintf(out, ((size_t)(n) + 1), fmt, ap);
+    va_end(ap);
+    return out;
+}
+/* selfhost/ct-ast/pkg/PkgText.h.ct:232 */
+int ct_pkg_pkg_text_printf(struct pkg_Pkg * self_, char * * buf, int * cap, const char * fmt, ...) {
+    va_list ap;
+    size_t l;
+    int n;
+    for (; ; )     {
+        if ((*buf) == 0)         {
+            if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, 1) != 0)             {
+                return (-1);
+            }
+            (*buf)[0] = 0;
+        }
+        l = strlen((*buf));
+        va_start(ap, fmt);
+        n = vsnprintf(((*buf) + l), (size_t)(((*cap) - (int)(l))), fmt, ap);
+        va_end(ap);
+        if (n < 0)         {
+            return (-1);
+        }
+        if ((size_t)(n) < (size_t)(((*cap) - (int)(l))))         {
+            return 0;
+        }
+        (*buf)[l] = 0;
+        if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, (int)(((l + (size_t)(n)) + 1))) != 0)         {
+            return (-1);
+        }
+    }
+}
+/* selfhost/ct-ast/pkg/PkgText.h.ct:270 */
+int ct_pkg_pkg_text_setf(struct pkg_Pkg * self_, char * * buf, int * cap, const char * fmt, ...) {
+    va_list ap;
+    size_t l;
+    int n;
+    if (ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(self_, buf, cap) != 0)     {
+        return (-1);
+    }
+    for (; ; )     {
+        l = strlen((*buf));
+        va_start(ap, fmt);
+        n = vsnprintf(((*buf) + l), (size_t)(((*cap) - (int)(l))), fmt, ap);
+        va_end(ap);
+        if (n < 0)         {
+            return (-1);
+        }
+        if ((size_t)(n) < (size_t)(((*cap) - (int)(l))))         {
+            return 0;
+        }
+        (*buf)[l] = 0;
+        if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, (int)(((l + (size_t)(n)) + 1))) != 0)         {
+            return (-1);
+        }
+    }
+}

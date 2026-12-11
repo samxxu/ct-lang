@@ -660,15 +660,15 @@ static int ct_build_Cache_build_CacheOps_paths(void *self, const char * outc, ch
     slash = strrchr(outc, '/');
     base = (slash ? (slash + 1) : outc);
     if (slash)     {
-        rc = ct_program_ct_BuildTextNs_prog_text_fmt(dir, CAP_LIMIT, "%.*s/.ctcache", (int)((slash - outc)), outc);
+        rc = ct_program_prog_text_fmt(dir, CAP_LIMIT, "%.*s/.ctcache", (int)((slash - outc)), outc);
     }
     else     {
-        rc = ct_program_ct_BuildTextNs_prog_text_fmt(dir, CAP_LIMIT, ".ctcache");
+        rc = ct_program_prog_text_fmt(dir, CAP_LIMIT, ".ctcache");
     }
     if (rc != 0)     {
         return rc;
     }
-    rc = ct_program_ct_BuildTextNs_prog_text_fmt(kf, CAP_LIMIT, "%s/%s.key", (*dir), base);
+    rc = ct_program_prog_text_fmt(kf, CAP_LIMIT, "%s/%s.key", (*dir), base);
     if (rc != 0)     {
         free((*dir));
         (*dir) = (char *)(0);
