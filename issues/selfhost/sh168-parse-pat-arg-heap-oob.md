@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | grammar / parser |
 | 严重度 | **P1** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 来源 | [稳健性审计](../../docs/reviews/2026-12-11-antigravity-robustness-audit-evaluation.md) R-1 |
 
