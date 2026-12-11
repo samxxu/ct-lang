@@ -472,6 +472,7 @@ struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
+struct emit_ct_EmitWritersNs;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_ct_EmitHoist;

@@ -440,6 +440,7 @@ emit	ct_LirExprLeaf	host
 emit	ct_LirStmt	host
 emit	ct_LirStmtArm	host
 emit	LirPrint	row
+emit	ct_EmitWritersNs	host
 program	Call	row
 program	ImportTable	row
 program	MapBind	row

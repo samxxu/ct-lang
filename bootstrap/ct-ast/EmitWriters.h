@@ -288,6 +288,7 @@ struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
+struct emit_ct_EmitWritersNs;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_ct_EmitHoist;
@@ -917,6 +918,8 @@ extern const struct emit_EmitNodeOps_vtbl ct_emit_ct_EmitNode_emit_EmitNodeOps_v
 extern const struct emit_EmitSupportOps_vtbl ct_emit_ct_EmitSupport_emit_EmitSupportOps_vtable;
 extern const struct emit_EmitBufOps_vtbl ct_emit_EmitBuf_emit_EmitBufOps_vtable;
 
+struct emit_ct_EmitWritersNs {
+};
 struct emit_EmitWriters {
     int unused;
 };
@@ -1026,8 +1029,6 @@ struct emit_EmitBuf {
     const struct emit_EmitBufOps_vtbl *__emit_emitbufops_vptr;
 };
 struct semantics_ct_OwnHost * ct_emit_own_host(void);
-int ct_emit_emit_find_group(const char *, int, const char * *, const char * *);
-const char * ct_emit_path_base_ptr(const char *);
 void ct_emit_Emitter_writers_init(struct emit_Emitter *);
 void ct_emit_Emitter_own_host_init(struct emit_Emitter *);
 const char * ct_emit_Emitter_map_copy_brackets(struct emit_Emitter *, const char * s);
@@ -1045,5 +1046,12 @@ int ct_emit_Emitter_emit_type_name_dims(struct emit_Emitter *, const char * type
 int ct_emit_Emitter_ensure_reach(struct emit_Emitter *, int need);
 int ct_emit_Emitter_hoist_rvalue(struct emit_Emitter *, int n);
 int ct_emit_Emitter_node_mentions(struct emit_Emitter *, int n, const char * name);
+int ct_emit_ct_EmitWritersNs_cond_ctype_rank(const char * t);
+int ct_emit_ct_EmitWritersNs_em_cast_target_non_scalar(const char * t);
+int ct_emit_ct_EmitWritersNs_emit_find_group(const char * enc, int gi, const char * * start, const char * * end);
+const char * ct_emit_ct_EmitWritersNs_path_base_ptr(const char * p);
+int ct_emit_ct_EmitWritersNs_em_cast_operand_primary(int n);
+int ct_emit_ct_EmitWritersNs_em_cast_write(struct emit_Emitter * ct_host, int n, int tight);
+int ct_emit_ct_EmitWritersNs_em_postfix_base(struct emit_Emitter * ct_host, int a);
 
 #endif

@@ -169,6 +169,11 @@ import lir::LModuleTypes::LModulePlan as LModulePlan;
 
 namespace emit;
 
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_EmitWritersNs {
+}
+
 /* A stateless unit: a unit file is named after its main type. */
 pub struct EmitWriters {
     int unused;
@@ -872,7 +877,9 @@ struct ct_OwnHost *own_host(void)
    temporary's type. Equal ranks must also spell the same type; anything else
    is refused rather than guessed. */
 /* ct-free: pure -- stateless helper; reads only its arguments */
-static int cond_ctype_rank(const char *t)
+struct ct_EmitWritersNs;
+impl ct_EmitWritersNs {
+pub static int cond_ctype_rank(const char *t)
     {
         if (!t) return 0;
         if (strcmp(t, "long double") == 0) return 9;
@@ -887,6 +894,7 @@ static int cond_ctype_rank(const char *t)
         if (strchr(t, '*')) return 20;
         return 30;
     }
+}
 
 /* SH-131 A3: the declared type of a `?:` value temporary. A `&&` / `||`
    result is `int`; a ternary takes the wider of its two arm types (the usual
@@ -969,9 +977,7 @@ pub struct EmitBuf {
 } use EmitBufOps;
 
 /* ct-free: pure -- stateless helper; reads only its arguments */
-pub int emit_find_group(const char *enc, int gi, const char **start, const char **end);
 /* ct-free: pure -- stateless helper; reads only its arguments */
-pub const char *path_base_ptr(const char *p);
 
 /* SH-126 B4 narrow entry: the only way the shell / decl units touch the
    ownership bookkeeping. `sb_begin` interns the method and receiver the
@@ -986,7 +992,9 @@ pub const char *path_base_ptr(const char *p);
    `R (*)(A)`) pass; a struct/union tag or an array is refused. An unknown bare
    name is left to the parser's table judgement. */
 /* ct-free: pure -- stateless helper; reads only its arguments */
-static int em_cast_target_non_scalar(const char *t)
+struct ct_EmitWritersNs;
+impl ct_EmitWritersNs {
+pub static int em_cast_target_non_scalar(const char *t)
 {
     int begin, end, i;
 
@@ -1018,6 +1026,7 @@ static int em_cast_target_non_scalar(const char *t)
     if (end - begin >= 7 && strncmp(t + begin, "struct ", 7) == 0) return 1;
     if (end - begin >= 6 && strncmp(t + begin, "union ", 6) == 0) return 1;
     return 0;
+}
 }
 
 
@@ -1286,7 +1295,9 @@ static int em_cast_target_non_scalar(const char *t)
 
 /* Find group `gi` of `enc` (groups separated by `|`). */
 /* ct-free: pure -- stateless helper; reads only its arguments */
-pub int emit_find_group(const char *enc, int gi, const char **start,
+struct ct_EmitWritersNs;
+impl ct_EmitWritersNs {
+pub static int emit_find_group(const char *enc, int gi, const char **start,
                            const char **end)
 {
     const char *p;
@@ -1304,6 +1315,7 @@ pub int emit_find_group(const char *enc, int gi, const char **start,
         if (!bar) return -1;
         p = bar + 1;
     }
+}
 }
 
 
@@ -1328,7 +1340,9 @@ pub int emit_find_group(const char *enc, int gi, const char **start,
 
 
 /* ct-free: pure -- stateless helper; reads only its arguments */
-pub const char *path_base_ptr(const char *p)
+struct ct_EmitWritersNs;
+impl ct_EmitWritersNs {
+pub static const char *path_base_ptr(const char *p)
 {
     const char *b = p;
     const char *q;
@@ -1336,6 +1350,7 @@ pub const char *path_base_ptr(const char *p)
     for (q = p; *q; q++)
         if (*q == '/' || *q == '\\') b = q + 1;
     return b;
+}
 }
 
 /* LANG-44: 1 when an assignment source only writes a null handle (`0`,
@@ -2332,8 +2347,8 @@ impl EmitCondOps for ct_EmitCond {
                 ta = g_slices.cond->cond_result_ctype( (*ct_host->env.arena->node(n)).a);
                 tb = g_slices.cond->cond_result_ctype( (*ct_host->env.arena->node(n)).b);
                 if (ta && tb) {
-                    int ra = cond_ctype_rank(ta);
-                    int rb = cond_ctype_rank(tb);
+                    int ra = ct_EmitWritersNs::cond_ctype_rank(ta);
+                    int rb = ct_EmitWritersNs::cond_ctype_rank(tb);
                     if (ra == rb && strcmp(ta, tb) != 0) return 0;
                     return rb > ra ? tb : ta;
                 }
@@ -2343,8 +2358,8 @@ impl EmitCondOps for ct_EmitCond {
                 ta = g_slices.cond->cond_result_ctype( (*ct_host->env.arena->node(n)).b);
                 tb = g_slices.cond->cond_result_ctype( (*ct_host->env.arena->node(n)).c);
                 if (ta && tb) {
-                    int ra = cond_ctype_rank(ta);
-                    int rb = cond_ctype_rank(tb);
+                    int ra = ct_EmitWritersNs::cond_ctype_rank(ta);
+                    int rb = ct_EmitWritersNs::cond_ctype_rank(tb);
                     if (ra == rb && strcmp(ta, tb) != 0) return 0;
                     return rb > ra ? tb : ta;
                 }
@@ -4177,7 +4192,9 @@ impl EmitInlineOps for ct_EmitInline {
    cast. A cast operand is a cast-expression, so a primary operand needs no
    second pair and the emitted text keeps the source shape. */
 /* ct-free: pure -- cast operand classifier; reads arena node kinds */
-static int em_cast_operand_primary(int n)
+struct ct_EmitWritersNs;
+impl ct_EmitWritersNs {
+pub static int em_cast_operand_primary(int n)
 {
     struct ct_OwnHost *h = own_host();
     int a = (*h->arena->node(n)).a;
@@ -4187,11 +4204,14 @@ static int em_cast_operand_primary(int n)
     k = (*h->arena->node(a)).kind;
     return k == N_VAR || k == N_NUM || k == N_FNUM || k == N_STR;
 }
+}
 
 /* tight: omit the operand parentheses; the caller guarantees a primary
    operand (em_cast_operand_primary). */
 /* ct-free: pure -- cast spelling helper; reads node text only */
-static int em_cast_write(struct Emitter *ct_host, int n, int tight)
+struct ct_EmitWritersNs;
+impl ct_EmitWritersNs {
+pub static int em_cast_write(struct Emitter *ct_host, int n, int tight)
 {
     const char *ct = (*ct_host->env.arena->node(n)).text;
     const char *ctsub;
@@ -4201,7 +4221,7 @@ static int em_cast_write(struct Emitter *ct_host, int n, int tight)
     if (ctsub) ct = ctsub;
     /* SH-124: a non-scalar target reaching the emitter is a parser bug; fail
        instead of writing `(struct X)(…)` into the product. */
-    if (em_cast_target_non_scalar(ct))
+    if (ct_EmitWritersNs::em_cast_target_non_scalar(ct))
         return ct_host->fail_from(n, "a cast target must be a scalar or pointer type");
     fprintf(ct_host->env.out, "(%s)", ct);
     if (!tight) fputs("(", ct_host->env.out);
@@ -4220,19 +4240,23 @@ static int em_cast_write(struct Emitter *ct_host, int n, int tight)
     if (!tight) fputs(")", ct_host->env.out);
     return 0;
 }
+}
 
 /* Emit the base of `->`, `.`, `[]` or a call: a cast gets its own outer pair
    so the postfix operator applies to the cast result (T3-C1). */
 /* ct-free: pure -- postfix base spelling helper; reads node kind only */
-static int em_postfix_base(struct Emitter *ct_host, int a)
+struct ct_EmitWritersNs;
+impl ct_EmitWritersNs {
+pub static int em_postfix_base(struct Emitter *ct_host, int a)
 {
     if (a < 0) return g_slices.expr->emit_expr(a);
     if ((*ct_host->env.arena->node(a)).kind != N_CAST)
         return g_slices.expr->emit_expr(a);
     fputs("(", ct_host->env.out);
-    if (em_cast_write(ct_host, a, em_cast_operand_primary(a)) != 0) return -1;
+    if (ct_EmitWritersNs::em_cast_write(ct_host, a, ct_EmitWritersNs::em_cast_operand_primary(a)) != 0) return -1;
     fputs(")", ct_host->env.out);
     return 0;
+}
 }
 
 impl EmitExprKindOps for ct_EmitExprKind {
@@ -4320,7 +4344,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
         (void)nk;
 
 
-        if (em_postfix_base(ct_host, (*ct_host->env.arena->node(n)).a) != 0) return -1;
+        if (ct_EmitWritersNs::em_postfix_base(ct_host, (*ct_host->env.arena->node(n)).a) != 0) return -1;
         fprintf(ct_host->env.out, "->%s", (*ct_host->env.arena->node(n)).text2);
         return 0;
     }
@@ -4485,7 +4509,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
         (void)ct_host;
         (void)nk;
 
-        return em_cast_write(ct_host, n, 0);
+        return ct_EmitWritersNs::em_cast_write(ct_host, n, 0);
     }
     int em_expr_compound(int n, int nk)
     {
@@ -4528,7 +4552,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
         (void)nk;
 
 
-        if (em_postfix_base(ct_host, (*ct_host->env.arena->node(n)).a) != 0) return -1;
+        if (ct_EmitWritersNs::em_postfix_base(ct_host, (*ct_host->env.arena->node(n)).a) != 0) return -1;
         fputs("[", ct_host->env.out);
         if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).b) != 0) return -1;
         fputs("]", ct_host->env.out);
@@ -4583,7 +4607,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
         int self_arrow = ct_host->env.sym->ctx()->self_mode && a >= 0
                          && (*ct_host->env.arena->node(a)).kind == N_VAR
                          && strcmp((*ct_host->env.arena->node(a)).text2, "self") == 0;
-        if (em_postfix_base(ct_host, a) != 0) return -1;
+        if (ct_EmitWritersNs::em_postfix_base(ct_host, a) != 0) return -1;
         fprintf(ct_host->env.out, "%s%s", self_arrow ? "->" : ".",
                 (*ct_host->env.arena->node(n)).text2);
         return 0;
@@ -4844,7 +4868,7 @@ impl EmitCallOps for ct_EmitCall {
         if ((*ct_host->env.arena->node(n)).aux == 1) {
             fprintf(ct_host->env.out, "(*%s)(", (*ct_host->env.arena->node(n)).text2);
         } else if ((*ct_host->env.arena->node(n)).aux == 2) {
-            if (em_postfix_base(ct_host, (*ct_host->env.arena->node(n)).b) != 0) return -1;
+            if (ct_EmitWritersNs::em_postfix_base(ct_host, (*ct_host->env.arena->node(n)).b) != 0) return -1;
             fputs("(", ct_host->env.out);
         } else if (strcmp((*ct_host->env.arena->node(n)).text2, "_ct_elem_retain") == 0
             || strcmp((*ct_host->env.arena->node(n)).text2, "__ct_elem_retain") == 0
@@ -5102,8 +5126,8 @@ impl EmitCallOps for ct_EmitCall {
             "declares 'as', or add an inherent 'as' method", rt, tg));
     }
     if (cand2 >= 0) {
-        const char *p1 = path_base_ptr((*ct_host->maps.maps)[cand].path);
-        const char *p2 = path_base_ptr((*ct_host->maps.maps)[cand2].path);
+        const char *p1 = ct_EmitWritersNs::path_base_ptr((*ct_host->maps.maps)[cand].path);
+        const char *p2 = ct_EmitWritersNs::path_base_ptr((*ct_host->maps.maps)[cand2].path);
         return ct_host->fail_from(n, source::ct_scratch_fmt(
             "ambiguous map binding for '%s' -> '%s': %s and %s; exactly one imported binding may serve a pair",
             rt, tg, p1, p2));
@@ -7452,7 +7476,7 @@ impl EmitMatchOps for ct_EmitMatch {
             for (;;) {
                 const char *gs;
                 const char *ge;
-                if (emit_find_group(enc, gi, &gs, &ge) != 0) break;
+                if (ct_EmitWritersNs::emit_find_group(enc, gi, &gs, &ge) != 0) break;
                 if (gi > 0) fputs(" || ", ct_host->env.out);
                 fputs("(", ct_host->env.out);
                 if (g_slices.misc->emit_cond_rows( arm, gs, ge, k, ncond) != 0) return -1;
@@ -7663,7 +7687,7 @@ impl EmitMatchOps for ct_EmitMatch {
                 const char *gs;
                 const char *ge;
                 if (b.eb_str( "(")
-                    || emit_find_group(enc, gis[i], &gs, &ge) != 0
+                    || ct_EmitWritersNs::emit_find_group(enc, gis[i], &gs, &ge) != 0
                     || b.eb_rows( arm, gs, ge, k)
                     || b.eb_str( " ? _ct_match") || b.eb_int( k)
                     || b.eb_put( paths[i], plens[i])
