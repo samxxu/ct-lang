@@ -1,7 +1,7 @@
 ![Ct logo](docs/assets/ct-logo.png)
 # Ct — the C with Traits compiler
 
-> **v1.7.0** · English · [中文](README.md)
+> **v1.7.1** · English · [中文](README.md)
 
 > Informative English mirror of [README.md](README.md). **Chinese is normative**: where the two
 > disagree, the Chinese text wins, and AI agents should read the Chinese original.
@@ -71,7 +71,7 @@ from the Xcode Command Line Tools; on Linux x64 you can also use the release art
 curl -fsSL https://raw.githubusercontent.com/samxxu/ct-lang/main/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"   # if install.sh reports that it is not on PATH
 ct -v
-# ct v1.7.0
+# ct v1.7.1
 ```
 
 By default this installs `ct` to `~/.local/bin` and the built-in layer to
@@ -356,7 +356,7 @@ attach a trait to a global instance you cannot modify, see
 
 ## 8. Compatibility and status
 
-- **Current version**: v1.7.0. Platforms: Linux and macOS build from source (a C99 compiler;
+- **Current version**: v1.7.1. Platforms: Linux and macOS build from source (a C99 compiler;
   `atomic` needs C11; `ct get` needs `git`); the prebuilt artefact is Linux x64.
 - **Compatibility promise**: since v1.0 Ct no longer calls itself a C superset. The C core passes
   through with its original syntax, but functional macros, strict-boundary `#include` / `#ct-raw` /

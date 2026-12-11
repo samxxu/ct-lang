@@ -2,6 +2,32 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.7.1（2026-12-11）
+
+> patch：**缺陷修复**（SH-156）——普通局部 `use Drop` struct 的 owning 字段在
+> 作用域出口、提前 `return`、`?` 错误边与循环 `break`/`continue` 上不再泄漏；
+> C ABI、`ABI_VERSION`、布局与用户语法不变，不新增 `E-*` 诊断码。
+
+### 普通局部 `use Drop` struct 自动 drop
+
+- 普通（非 `own`）的 by-value `use Drop` 局部现在按 owning 局部登记：出口发
+  `ct_<S>_Drop_drop(&local)`；字段胶体继续由 SH-145 的声明顺序级联覆盖
+  `String` / `Vec` / 嵌套 `use Drop` struct / `Result` 等字段；
+- 提前 `return` 与 `?` 错误边同样释放；返回的 `Result` 先物化（错误载荷已
+  `retain`）再 drop，避免读已释放载荷；
+- `?` 操作数是宿主字段（浅拷贝）时保守保留宿主，优先泄漏而不是 UAF /
+  double free；该形态不在本 patch 的零泄漏承诺内；
+- LIR 对 `use Drop` 值局部整函数回落 AST writer（与 LANG-43/44 同一机制）。
+
+### 测试
+
+- 新增 `test/ast/329_struct_value_drop` 与 `test/ast/sh156_struct_value_drop.sh`：
+  `Person{String}` / `Holder{String,Vec,Inner,Result}` 作用域出口、提前 return、
+  `?` 错误边、`break`/`continue`、返回值 move、`?` 字段浅拷贝负例；
+  `ct_str_live_count()` 逐项为 0，ASan clean；
+- 既有 `sh145` / `sh143` / `p44_try_drop` / `p48_drop` / `p_lang27_cascade` /
+  `sh151_result_byvalue` 全绿；goldens 33/33、emit 4/4。
+
 ## v1.7.0（2026-12-10）
 
 > minor：**语言行为放宽**（v1-PH-7 / LANG-61 / D-064）——指针型临时接收者的方法调用
