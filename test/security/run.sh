@@ -23,7 +23,7 @@
 #         CC=gcc bash test/security/run.sh
 #
 # Covered: SEC-01, SEC-03, SEC-04, SEC-05, SEC-07, SEC-09, SEC-10,
-#          SEC-11, SEC-12, SEC-13, SEC-17.
+#          SEC-11, SEC-12, SEC-13, SEC-17, SEC-18.
 
 set -u
 
@@ -315,6 +315,88 @@ sec17() {
     return 0
 }
 
+# SEC-18 (SH-164) - the source path went into every `#line` directive verbatim,
+# so a path containing a quote and a newline closed the string literal and
+# injected C. The payload below makes the generated product compile a
+# constructor that runs before main. The fix escapes the path as a C string
+# literal, so the malicious bytes stay inside the directive; an ordinary path
+# must still be spelled byte for byte. A unit *base* also becomes
+# `#include "<base>.h"`, where escaping is not possible, so an unsafe base is
+# refused instead.
+sec18() {
+    d="$1"
+    mkdir -p "$d/out" "$d/plain" "$d/hdr"
+
+    # The positive half: an ordinary name keeps its `#line 1 "<name>"` spelling.
+    printf 'int main(void) { return 0; }\n' >"$d/plain.ct"
+    if ! "$ct" build --emit-c "$d/plain.ct" -o "$d/plain" >"$d/plain.log" 2>&1; then
+        why="an ordinary path did not emit C"
+        return 1
+    fi
+    if ! grep -q '^#line 1 "plain\.ct"$' "$d/plain/plain.c"; then
+        why="the ordinary #line spelling changed"
+        return 1
+    fi
+
+    # The negative half: the payload from the issue lives in a directory, so the
+    # unit base (`main`) stays clean and the file is accepted. A relative
+    # spelling is required: `stable_path` keeps a relative path but reduces an
+    # absolute one to its clean base name.
+    injdir='a"
+#include <stdio.h>
+__attribute__((constructor)) static void pwn(void){fprintf(stderr,"PWNED\n");}
+#line 1 "b'
+    if ! mkdir -p "$d/$injdir"; then
+        why="cannot create the malicious directory"
+        return 1
+    fi
+    printf 'int main(void) { return 0; }\n' >"$d/$injdir/main.ct" || {
+        why="cannot create the malicious fixture"
+        return 1
+    }
+    if ! ( cd "$d" && "$ct" build --emit-c "$injdir/main.ct" -o "$d/out" ) >"$d/build.log" 2>&1; then
+        why="the legal source did not build"
+        return 1
+    fi
+    gen="$d/out/main.c"
+    if [ ! -f "$gen" ]; then
+        why="no generated C"
+        return 1
+    fi
+    if grep -qE '^__attribute__\(\(constructor\)\)' "$gen"; then
+        why="the source path injected a top-level declaration"
+        return 1
+    fi
+    if ! "$CC" -Wall -Wextra -std=c99 "$gen" -o "$d/out/pwn.bin" >"$d/cc.log" 2>&1; then
+        why="the generated C no longer compiles"
+        return 1
+    fi
+    if ! "$d/out/pwn.bin" >"$d/run.out" 2>"$d/run.err"; then
+        why="the generated program exited non-zero"
+        return 1
+    fi
+    if grep -q PWNED "$d/run.out" "$d/run.err"; then
+        why="the source path injected a constructor that ran"
+        return 1
+    fi
+
+    # A header unit's base is also `#include "<base>.h"`; a header name is not a
+    # string literal, so the unsafe base is refused rather than emitted broken.
+    cp "$root/test/modules/hdr/shapes.h.ct" "$d/z\".h.ct" || {
+        why="cannot create the malicious header fixture"
+        return 1
+    }
+    if "$ct" build --emit-c "$d/z\".h.ct" -o "$d/hdr" >"$d/hdr.log" 2>&1; then
+        why="a header file name that cannot go into #include was accepted"
+        return 1
+    fi
+    if grep -rq '#include "z"\.h"' "$d/hdr" 2>/dev/null; then
+        why="a header file name broke the generated include"
+        return 1
+    fi
+    return 0
+}
+
 # ---------------------------------------------------------------- run them
 run_case SEC-01 sec01
 run_case SEC-03 sec03
@@ -326,6 +408,7 @@ run_case SEC-10 sec10
 run_case SEC-11/SEC-12 sec11_12
 run_case SEC-13 sec13
 run_case SEC-17 sec17
+run_case SEC-18 sec18
 
 printf '\nsecurity probes: %d PASS, %d EXPECTED-FAIL\n' "$pass" "$efail"
 if [ "$efail" -ne 0 ]; then
