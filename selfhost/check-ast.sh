@@ -683,7 +683,7 @@ for d in test/ast/*/; do
     name="$(basename "$d")"
     # Phase 37: this fixture deliberately dispatches a null iface; the
     # dedicated p37 runtime probe runs it with --runtime-checks.
-    case "$name" in 219_runtime_guard|p41_cancel_flag|p41_refcount) continue;; esac
+    case "$name" in 219_runtime_guard|p41_cancel_flag|p41_refcount|sh153_str_live_race) continue;; esac
     src="$d/prog.ct"
     [ -f "$src" ] || continue
     out="$work/$name.c"

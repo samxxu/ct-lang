@@ -1,0 +1,37 @@
+/* SH-153: two threads each own and release *independent* String handles.
+ *
+ * The two buffers never touch each other, so the only shared state on this
+ * path is the live-buffer counter in `lib/core/String.h.ct`. While it was a
+ * plain `int`, `ct_str_alloc`'s `++` and `release`'s `--` raced (UB) even
+ * though every String was thread-local. `selfhost/check-tsan.sh` compiles
+ * this fixture with `-fsanitize=thread`; a clean run and `live=0` after both
+ * joins are the acceptance. It is not in the behavioural fixture loop because
+ * that loop compiles without `-pthread` (see the p41 entries there).
+ */
+#include <pthread.h>
+
+void *worker(void *arg)
+{
+    int i;
+    int n = *(int *)arg;
+    for (i = 0; i < n; i++) {
+        String a = "ab".to_string();
+        String b = "cd".to_string();
+        a.release();
+        b.release();
+    }
+    return 0;
+}
+
+int main(void)
+{
+    pthread_t t0, t1;
+    int n = 4000;
+    int base = ct_str_live_count();
+    pthread_create(&t0, 0, worker, &n);
+    pthread_create(&t1, 0, worker, &n);
+    pthread_join(t0, 0);
+    pthread_join(t1, 0);
+    printf("live=%d\n", ct_str_live_count() - base);
+    return 0;
+}

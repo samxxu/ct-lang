@@ -42,7 +42,10 @@ fi
 
 pass=0
 fail=0
-for d in p41_cancel_flag p41_refcount; do
+# SH-153: the two p41 probes pin the atomic runtime itself; the String fixture
+# proves the live-buffer counter is atomic under two independent owners (both
+# allocate and release thread-local `String`s and only the counter is shared).
+for d in p41_cancel_flag p41_refcount sh153_str_live_race; do
     if ! "$work/ct-ast" "test/ast/$d/prog.ct" -o "$work/$d.c" 2>"$work/$d.ct.err"; then
         echo "FAIL $d: ct-ast: $(cat "$work/$d.ct.err")"; fail=$((fail + 1)); continue
     fi
