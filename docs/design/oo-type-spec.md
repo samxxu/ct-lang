@@ -12,13 +12,14 @@
 | `kind_after` | 目标 kind |
 | `file` | 定义/所在文件 |
 | `target` | 目标**源**类型名；不得以 `ct_` 开头 |
+| `c_name` | 生成 C 的 ABI 名；与源名解耦 |
 | `action` | 唯一动作 |
 | `owner` | 状态 owner |
 | `fields` | 精确字段声明 |
 | `globals` | 精确全局声明 |
 | `static_methods` | 保留 static 的方法 |
 | `instance_methods` | 必须成为实例的方法 |
-| `get_storage` | 单例/生命周期/存储；C 名只在这里出现 |
+| `get_storage` | 单例/生命周期/存储；C 名见 `c_name` |
 | `delete` | 删除项 |
 | `callsites` | 调用点 |
 | `acceptance` | 可测试验收 |
@@ -46,6 +47,8 @@
 `TModule`：
 
 ```text
+source: TModule
+c_name: TModule
 fields: pools/body/adt/files/graph/stats
 get: static struct TModule *get() -> &g_tir
 instance: 43 methods

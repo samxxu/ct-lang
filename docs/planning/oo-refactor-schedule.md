@@ -179,8 +179,8 @@ S0 → S1 → S2
 | B2 | TModule 未 green | **转为 S1 退出判据** | S1 分 stage；check-ast 0 failed |
 | B3 | 555 DDR 未排期 | **closed** | 新增 S0.5，25–35 dev-days |
 | B4 | CallTemps owner | **closed** | [CallTemps DDR](../design/oo-calltemps-ddr.md)：Parser/session 持有，无 get |
-| B5 | 命名工时 | **mitigated** | S6 12–18d；先 `ct_[a-z]` 后 `ct_[A-Z]` |
-| B6 | type-cap 既有 3 红 | **separate** | 不纳入 OO 门禁；S7 前单独立案 |
+| B5 | 命名工时 | **mitigated** | S6 12–18d；先 `ct_[a-z]` 后 `ct_[A-Z]`；规则见 [oo-naming-abi.md](../design/oo-naming-abi.md) + D-087 §9.1 |
+| B6 | type-cap 既有 5 红 | **separate** | 不纳入 OO 语义批；按 [oo-pre-reds.md](oo-pre-reds.md) 5 条先修，`type_cap_report --check` 0 violations 后才接 OO 门禁；S7 前清零 |
 | B7 | 资源未具名 | **closed** | ARCH `lead`、DEV `dev-v136`、REV `review-p42`、EDITOR `judge-p39-2` |
 
 S0 做 baseline；S0.5 做 DDR；S1 才改 TModule。
