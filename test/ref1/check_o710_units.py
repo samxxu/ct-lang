@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "gates"))
 import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
-LANDED = ["Lexer", "CcCommand", "UnitGraph", "NodeRef", "StrPool", "CallTemps", "CheckBoundary", "BuiltinLayer", "SourceScan", "ModuleBoundary", "LowerBoundary", "Driver"]
+LANDED = ["Lexer", "CcCommand", "UnitGraph", "NodeRef", "StrPool", "CallTemps", "CheckBoundary", "BuiltinLayer", "SourceScan", "ModuleBoundary", "LowerBoundary", "Driver", "Main"]
 
 UNIT_PATH = {
     "Lexer": "lex/Lexer.h.ct",
@@ -152,8 +152,8 @@ UNITS = {
     },
     "Driver": {},
     "Main": {
-        "main_eq": ("main_eq", "ct_MainNs", True),
-        "main_last_slash": ("main_last_slash", "ct_MainNs", True),
+        "main_eq": ("main_eq", "MainNs", True),
+        "main_last_slash": ("main_last_slash", "MainNs", True),
     },
 }
 
