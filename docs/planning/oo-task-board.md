@@ -75,3 +75,66 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 - S0.5 等 S0-02/03/05；
 - S1 等 S0.5-06；
 - E1/E3/E4/E5 按 battle 路由。
+
+## 8 S2 CallTemps（03-08～03-19）
+
+| ID | 任务 | Owner | 验收 |
+| --- | --- | --- | --- |
+| S2-01 | CallTemps DDR | ARCH | 责任/不变量/生命周期/无 get |
+| S2-02 | 7 实例方法 | DEV | `ct_CallTempsNs`/`g_calltemps` = 0 |
+| S2-03 | 109 调用点 | DEV | 按 parser/session 迁移 |
+| S2-04 | 编译/复核 | DEV/REV | `check-ast` 0 failed |
+
+## 9 S3 facade 批 1（03-22～04-09）
+
+| ID | 任务 | Owner | 验收 |
+| --- | --- | --- | --- |
+| S3-01 | TIR/TGraph facade | DEV | 2 个 facade 删除 |
+| S3-02 | Expr/grammar A | DEV | 4 个 facade 删除 |
+| S3-03 | Expr/grammar B | DEV | 4 个 facade 删除 |
+| S3-04 | 批 1 编译 | DEV | check-ast 0 failed |
+
+## 10 S4 facade 批 2（04-12～04-30）
+
+| ID | 任务 | Owner | 验收 |
+| --- | --- | --- | --- |
+| S4-01 | LIR facade | DEV | 4 个 facade 删除 |
+| S4-02 | semantics/ownership | DEV | 3 个 facade 删除 |
+| S4-03 | source/build | DEV | 3 个 facade 删除 |
+| S4-04 | 批 2 编译 | DEV | check-ast + IR |
+
+## 11 S5 accessor/global（05-03～05-14）
+
+| ID | 任务 | Owner | 验收 |
+| --- | --- | --- | --- |
+| S5-01 | 98 accessor 分类 | ARCH/DEV | view/behavior 逐项 |
+| S5-02 | 140 `g_*` owner 表 | ARCH | owner 唯一 |
+| S5-03 | const view / 写穿清零 | DEV | check-oo-view 0 |
+| S5-04 | 批复核 | REV | 无新 `g_*` |
+
+## 12 S5.5 c_name（05-17～06-04）
+
+| ID | 任务 | Owner | 验收 |
+| --- | --- | --- | --- |
+| S5.5-01 | `#c-name` parser | DEV | 指令可解析 |
+| S5.5-02 | emitter/90 raw 映射 | DEV | C 名对照 |
+| S5.5-03 | ABI baseline | ARCH/DEV | 符号不变 |
+| S5.5-04 | 负例 | REV | 3 条变红 |
+
+## 13 S6 命名（06-07～06-25）
+
+| ID | 任务 | Owner | 验收 |
+| --- | --- | --- | --- |
+| S6-01 | `ct_[a-z]` 清理 | DEV | 0 |
+| S6-02 | `ct_[A-Z]` 清理 | DEV | 0 |
+| S6-03 | B6a AmalgamTrim/OwnDecl | DEV | 2 条关 |
+| S6-04 | C ABI 回归 | REV | 源名/C 名分离 |
+
+## 14 S7 门禁（06-28～07-10）
+
+| ID | 任务 | Owner | 验收 |
+| --- | --- | --- | --- |
+| S7-01 | naming/oo checker 接 CI | DEV | 负例先红 |
+| S7-02 | B6b 三条容量 | DEV | type-cap 0 |
+| S7-03 | check-all 全绿 | DEV | exit 0 |
+| S7-04 | 回滚/收口 | REV/EDITOR | 单批可 revert |

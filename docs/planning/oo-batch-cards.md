@@ -1,5 +1,7 @@
 # OO 批次卡（S0 骨架）
 
+> 六张独立卡在 [oo-batches/](oo-batches/)。本文件保留汇总。
+
 > 每卡一个可编译闭环；细节以 `type-spec.tsv` 行为准。
 
 ## B1 TModule
