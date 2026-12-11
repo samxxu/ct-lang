@@ -12,7 +12,9 @@
 | 4 | `PkgInstall` | methods 16 > pinned 15 | 方法容量/拆分决定 |
 | 5 | `ct_OwnDecl` | new type 17 > 12 | 它是 host facade，合并到 `OwnHost`；不保留 `OwnDecl` 类型，17>12 随类型删除消失 |
 
-**决定：B6b 三条容量红在 S7 前修复；分别立案，不接受 baseline 放宽。**
+**决定：B6b 三条容量红在 S7 前修复；分别立案，采用结构拆分/companion，不接受 baseline 放宽。**
+
+**决定：`AmalgamTrim` 的 fields 16>15 采取“移一个字段到 companion”；不删字段、不抬 pin。**
 
 ## 命名
 
