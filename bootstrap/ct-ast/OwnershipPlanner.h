@@ -707,6 +707,8 @@ struct semantics_sb_local_row ct_Vec_semantics__sb__local__row_pop(void *self);
 void ct_Vec_semantics__sb__local__row_clear(void *self);
 struct Vec_semantics__sb__local__row ct_Vec_semantics__sb__local__row_retain(void *self);
 int ct_Vec_semantics__sb__local__row_release(void *self);
+int ct_semantics_sb_expr_scalar_leaf(struct semantics_ct_OwnHost *, int);
+int ct_semantics_sb_expr_scalar_value(struct semantics_ct_OwnHost *, int);
 int ct_semantics_sb_container_view(const char *);
 const char * ct_semantics_sb_expr_type_text(struct semantics_ct_OwnHost *, int);
 int ct_semantics_sb_field_key(struct semantics_ct_OwnHost *, int, const char * *, const char * *, int *);
@@ -849,6 +851,8 @@ int ct_semantics_ct_OwnRet_sb_jump_base(struct semantics_ct_OwnHost * h, int is_
 int ct_semantics_ct_OwnDecl_sb_release_from(struct semantics_ct_OwnHost * h, int base, int skip, int ind);
 int ct_semantics_ct_OwnRet_sb_jump_release(struct semantics_ct_OwnHost * h, int ind, int is_cont);
 void ct_semantics_ct_OwnType_sb_own_clear_name(struct semantics_ct_OwnHost * h, const char * name);
+int ct_semantics_ct_OwnType_sb_expr_scalar_leaf(struct semantics_ct_OwnHost * h, int expr);
+int ct_semantics_ct_OwnType_sb_expr_scalar_value(struct semantics_ct_OwnHost * h, int expr);
 void ct_semantics_ct_OwnType_sb_autodrop_arg(struct semantics_ct_OwnHost * h, int expr);
 int ct_semantics_ct_OwnDecl_sb_push_params(struct semantics_ct_OwnHost * h, int first, int anon, int inst);
 int ct_semantics_ct_OwnRet_sb_ret_mentions(struct semantics_ct_OwnHost * h, int expr, const char * name);

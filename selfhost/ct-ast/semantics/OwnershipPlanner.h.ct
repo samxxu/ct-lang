@@ -181,6 +181,7 @@ pub enum OwnPlaceKind {
 #define N_SLICE_INDEX 74
 #define N_STR     9
 #define N_TERN    37
+#define N_UNARY   17
 #define N_TRY     71
 #define N_VAR     10
 #define TEXT_LIMIT 65536
@@ -188,6 +189,8 @@ pub enum OwnPlaceKind {
 
 static int sb_scalar_text(const char *t);
 static int sb_expr_is_zero(struct ct_OwnHost *self, int e);
+pub int sb_expr_scalar_leaf(struct ct_OwnHost *self, int expr);
+pub int sb_expr_scalar_value(struct ct_OwnHost *self, int expr);
 pub int sb_container_view(const char *method);
 static int sb_raw_zero_init(struct ct_OwnHost *self, int init);
 pub const char *sb_expr_type_text(struct ct_OwnHost *self, int n);
@@ -2263,6 +2266,55 @@ impl ct_OwnType {
 }
 
 impl ct_OwnType {
+/* TEST-35: a provably scalar-valued expression cannot hand an owning handle to
+   a call. `sb_expr_type_text` resolves only a place (`x`, `x.f`, `*p`,
+   `a[i]`); a ternary / binary node has no stamped type, and `sb_autodrop_arg`
+   used to read that "unknown" as "maybe a handle" and clear every owning local
+   the expression named. `f(ok.ok ? 1 : 0)` and `f(x.len() + 1)` only read the
+   value, so the local keeps its scope release. An unresolved shape (a call /
+   method / compound / closure leaf) still takes the conservative handoff rule.
+
+   `sb_expr_scalar_leaf` classifies one arm / operand; it does not recurse (a
+   static method cannot call itself before its row exists). `sb_expr_scalar_value`
+   combines the compound shapes with it. */
+    pub static int sb_expr_scalar_leaf(struct ct_OwnHost *h, int expr)
+{
+    int k;
+    const char *t;
+
+    if (expr < 0) return 0;
+    k = (*h->arena->node(expr)).kind;
+    /* a numeric literal, a scalar unary op or a scalar cast is never a handle */
+    if (k == N_NUM || k == N_UNARY || k == N_CAST) return 1;
+    /* every non-comma binary operator is arithmetic / comparison / logical */
+    if (k == N_BIN && (*h->arena->node(expr)).aux != B_COMMA) return 1;
+    t = ct_OwnRec::sb_expr_type_text(h, expr);
+    return t && ct_OwnText::sb_scalar_text(t);
+}
+}
+
+impl ct_OwnType {
+    pub static int sb_expr_scalar_value(struct ct_OwnHost *h, int expr)
+{
+    int k;
+
+    if (expr < 0) return 0;
+    k = (*h->arena->node(expr)).kind;
+    if (k == N_NUM || k == N_UNARY || k == N_CAST) return 1;
+    if (k == N_BIN) {
+        /* the comma operator's value is its right operand */
+        if ((*h->arena->node(expr)).aux != B_COMMA) return 1;
+        return ct_OwnType::sb_expr_scalar_leaf(h, (*h->arena->node(expr)).b);
+    }
+    /* C requires the arms to agree, so one scalar arm makes the result scalar */
+    if (k == N_TERN)
+        return ct_OwnType::sb_expr_scalar_leaf(h, (*h->arena->node(expr)).b)
+            || ct_OwnType::sb_expr_scalar_leaf(h, (*h->arena->node(expr)).c);
+    return ct_OwnType::sb_expr_scalar_leaf(h, expr);
+}
+}
+
+impl ct_OwnType {
     pub static void sb_autodrop_arg(struct ct_OwnHost *h, int expr)
 {
     int k;
@@ -2291,7 +2343,9 @@ impl ct_OwnType {
     }
     /* The expression type is unknown (a call/method node): a method result is
        not a handle handoff (`a.is_some()` as a printf argument stays owned).
-       A value-combining shape can still carry the handle through. */
+       A value-combining shape can still carry the handle through -- unless the
+       value is provably scalar (TEST-35), in which case it only reads. */
+    if (ct_OwnType::sb_expr_scalar_value(h, expr)) return;
     switch (k) {
     case N_TERN:
     case N_CAST:

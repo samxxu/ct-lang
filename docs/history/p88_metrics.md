@@ -8,7 +8,11 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=190050 io_cap=4096
+     emitted_before=49115 emitted_after=190098 io_cap=4096
+     (TEST-35 后复测：发射 C 190050 -> 190098（+48：`OwnershipPlanner` 的
+      `sb_expr_scalar_leaf` / `sb_expr_scalar_value` 判定标量复合实参，
+      不再误清 owning 局部的 AutoDrop 行；`test/cases/38_error_try` 的
+      `ok` 多一行 release；切片清单仍为 76，seed 两轮逐字节不变)
      (SH-176 后复测：发射 C 189934 -> 190050（+116：`Pkg` 的 lock-root 扫描
       对每个 `dir`/`git` 行校验树摘要，`PkgLock` 的 verify 按 build 的 `-I`
       路径分派（`dir` 行哈希实际本地树），`PkgInstall` 的 build 提示在锁含
@@ -749,6 +753,12 @@ trait 方法：trait 方法数计入 `MAX_METHODS`（64），且 `EmitOps` 已�
   54712 → 54792（+80：内建层拆分后的四个字符串单元、单元归属与前置声明）。上面 PH-88
   的历史数字保持不变；本文件头部的 `emitter_after` / `emitted_after` 是 p88_metrics 的
   live pin，随每次 emitter 变更同步。
+- **TEST-35 后的 live 校准**：`semantics/OwnershipPlanner.h.ct`
+  新增 `sb_expr_scalar_leaf` / `sb_expr_scalar_value`：标量复合实参
+  （`cond ? a : b`、`a + b`、标量 cast、unary）不会再被 `sb_autodrop_arg`
+  当作 handle handoff 而清掉 owning 局部的 AutoDrop 行；发射 C
+  190050 → **190098**（+48）；`Emitter.h.ct` 行数与 76 切片不变，
+  `test/cases` 仅 `38_error_try` 多一行 release。
 - **SH-176（v1.7.10）后的 live 校准**：`pkg/Pkg.h.ct` 的 lock-root 扫描对
   每个 `git` 行无条件校验 store 树摘要、对 `dir` 行按 `--locked` 校验实际
   本地树（默认构建需 `--allow-dev-override`）；`pkg/PkgLock.h.ct` 的

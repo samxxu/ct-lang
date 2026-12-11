@@ -1697,5 +1697,6 @@ int main(void) {
     }
     int _ct_retval17 = 0;
     ct_Result_long_Str_release(&bad);
+    ct_Result_long_Str_release(&ok);
     return _ct_retval17;
 }
