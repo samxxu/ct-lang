@@ -259,6 +259,72 @@ impl ct_ScratchNs {
         out[o] = 0;
     }
 
+    /* Encode `s` as the body of a C string literal. The emitter writes the
+       source path into `#line` directives, a generated `_Static_assert` and
+       diagnostics, so an unescaped `"`, `\`, `\r` or `\n` in a file name
+       could close the literal and inject C (SH-164). Ordinary paths contain
+       none of those bytes and are copied byte for byte, so their generated
+       output does not change. `?` is escaped too: `??/` is a trigraph for
+       `\` in strict C, which would re-open the breakout. The result lives in
+       the run-scoped scratch pool, like the other path helpers. */
+    pub static const char *c_string(const char *s)
+    {
+        size_t n, i, o;
+        char *out;
+
+        if (!s) s = "";
+        n = strlen(s);
+        /* 4 bytes per input byte is the worst case (a `\NNN` octal escape);
+           a path never reaches the formal text bound, so this cannot fire. */
+        if (n > (size_t)((TEXT_LIMIT - 1) / 4)) return "";
+        out = ct_ScratchNs::scratch_alloc((int)(4 * n + 1));
+        o = 0;
+        for (i = 0; i < n; i++) {
+            unsigned char c = (unsigned char)s[i];
+            if (c == '\\' || c == '"' || c == '?') {
+                out[o++] = '\\';
+                out[o++] = (char)c;
+            } else if (c == '\r') {
+                out[o++] = '\\';
+                out[o++] = 'r';
+            } else if (c == '\n') {
+                out[o++] = '\\';
+                out[o++] = 'n';
+            } else if (c == '\t') {
+                out[o++] = '\\';
+                out[o++] = 't';
+            } else if (c < 0x20 || c == 0x7f) {
+                out[o++] = '\\';
+                out[o++] = (char)('0' + ((c >> 6) & 7));
+                out[o++] = (char)('0' + ((c >> 3) & 7));
+                out[o++] = (char)('0' + (c & 7));
+            } else {
+                out[o++] = (char)c;
+            }
+        }
+        out[o] = 0;
+        return out;
+    }
+
+    /* Comment-safe copy: a star-slash pair gains a backslash and newlines
+       become spaces. The result lives in the scratch pool, so a caller needs
+       no fixed buffer. SH-164: the source path reaches generated comments, so
+       an unescaped star-slash there could close the comment and inject C. */
+    pub static const char *comment_string(const char *s)
+    {
+        size_t n;
+        char *out;
+
+        if (!s) s = "";
+        n = strlen(s);
+        /* the worst case is every byte starting a star-slash pair: 3 output
+           bytes for 2 input bytes, so 2n+1 always fits */
+        if (n > (size_t)((TEXT_LIMIT - 1) / 2)) return "";
+        out = ct_ScratchNs::scratch_alloc((int)(2 * n + 1));
+        ct_ScratchNs::comment_text(s, out, (size_t)(2 * n + 1));
+        return out;
+    }
+
     static const char *find_sub(const char *hay, const char *needle)
     {
         size_t hn, nn, i;

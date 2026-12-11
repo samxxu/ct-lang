@@ -340,6 +340,7 @@ pub struct WriterContext {
 impl Emitter {
 pub int emit_user_marker( int n){
     int bi, isb;
+    const char *cpath;
 
     if (!self->modes.emit_layout || !*self->modes.emit_layout) return 0;
     if (self->view.cur_unit < 0) return 0;
@@ -349,8 +350,8 @@ pub int emit_user_marker( int n){
     if (isb) return 0;
     if (n < self->view.units[self->view.cur_unit].node_start
         || n >= self->view.units[self->view.cur_unit].node_end) return 0;
-    fprintf(self->env.out, "/* %s:%d */\n",
-            source::ct_ScratchNs::stable_path(self->env.path),
+    cpath = source::ct_ScratchNs::comment_string(source::ct_ScratchNs::stable_path(self->env.path));
+    fprintf(self->env.out, "/* %s:%d */\n", cpath,
             (*self->env.arena->node(n)).line);
     return 0;
 }

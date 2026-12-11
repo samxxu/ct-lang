@@ -2,6 +2,41 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.7.4（2026-12-11）
+
+> patch：**安全缺陷修复**（SH-164）——`#line` / 生成物注释 / 生成
+> `_Static_assert` 把源文件名原样插进 C 字符串字面量；文件名含 `"` 与换行时
+> 可闭合字面量并在默认 `ct build` 生成物顶层注入 `#include` 与
+> `__attribute__((constructor))`，产物执行前运行任意 C。现在所有路径按 C
+> 字符串转义（`"` `\` `\r` `\n` `\t`，其他控制字节用八进制，`?` 防三字符组），
+> 普通路径逐字节不变；C ABI、`ABI_VERSION`、用户语法与既有诊断码不变。
+
+### `#line` / 注释 / 断言里的文件名统一转义
+
+- `selfhost/ct-ast/source/Sh.h.ct` 新增
+  `ct_ScratchNs::c_string(const char *)`：把路径编码为 C 字符串字面量内容；
+  `\` `"` `?` 前加反斜杠，`\r` / `\n` / `\t` 写成对应转义，其他
+  `< 0x20` 与 `0x7f` 写成 `\NNN` 八进制；普通路径无特殊字节，输出不变；
+- 六个 `#line` 发射点（`cli/Driver.h.ct`、`emit/ShellWriter.h.ct` 两处、
+  `emit/DeclWriter.h.ct` 三处）改用 `c_string`；
+- `DeclWriter.h.ct` 的 `/* closure at ... */` 与 `EmitterCore.h.ct` 的
+  `/* file:line */` 改走 `comment_text`，路径含 `*/` 时不再闭合注释；
+- `EmitWriters.h.ct` 的生成 `_Static_assert(..., "file:line")` 同样经
+  `c_string`；
+- `build/Module.h.ct` 的 `base_name` 拒绝含 `"` / `\` / 控制字节的基名
+  （`a source file name cannot be used in a C include`）：头文件名不是
+  字符串字面量、不能转义，`.h.ct` 的 `#include "<base>.h"` 因此不再被破坏。
+
+### 测试
+
+- `test/security/run.sh` 新增 SEC-18：恶意文件名 `a"` + 换行 + `#include`
+  + constructor + `#line 1 "b.ct` 的生成 C 不得含顶层注入声明，cc 产物不得
+  输出 `PWNED`；同一探针钉住合法路径 `#line 1 "plain.ct"` 不变；
+- 红证：修复前 `EXPECTED-FAIL SEC-18`（生成物顶层出现 constructor）；
+  修复后 `PASS`；goldens 33/33、emit 4/4（合法路径输出不变）；
+- seed 重钉 `v1.7.4`，两轮重建逐字节；`check-sanitizers`、pkg、
+  security 与 10 道 check-all 硬门禁全绿。
+
 ## v1.7.3（2026-12-11）
 
 > patch：**缺陷修复**（SH-168）——`parse_pat_arg` 的 `>` 分支在 160 字节

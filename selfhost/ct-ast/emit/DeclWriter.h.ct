@@ -2185,7 +2185,9 @@ impl DeclEmitOps for DeclWriter {
     {
         int ci, k, wrote, pass, base_cl;
         const char *save_ret;
+        const char *cpath;
 
+        cpath = source::ct_ScratchNs::comment_string(self->ctx->host->env.path);
         wrote = 0;
         for (pass = 0; pass < 3; pass++) {
             for (ci = 0; ci < self->ctx->host->env.sym->scope()->nclosure; ci++) {
@@ -2195,8 +2197,8 @@ impl DeclEmitOps for DeclWriter {
                 wrote = 1;
                 if (pass == 0) {
                     if ((*self->ctx->host->modes.line_mode))
-                        fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, self->ctx->host->env.path);
-                    fprintf(self->ctx->host->env.out, "/* closure at %s:%d */\n", self->ctx->host->env.path, c->line);
+                        fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, source::ct_ScratchNs::c_string(self->ctx->host->env.path));
+                    fprintf(self->ctx->host->env.out, "/* closure at %s:%d */\n", cpath, c->line);
                     fprintf(self->ctx->host->env.out, "struct _ct_cl_env_%d {\n", ci);
                     if (c->ncap == 0)
                         fputs("    char _ct_cl_pad;\n", self->ctx->host->env.out);
@@ -2216,7 +2218,7 @@ impl DeclEmitOps for DeclWriter {
                     continue;
                 }
                 if ((*self->ctx->host->modes.line_mode))
-                    fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, self->ctx->host->env.path);
+                    fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, source::ct_ScratchNs::c_string(self->ctx->host->env.path));
                 fprintf(self->ctx->host->env.out, "static %s __attribute__((unused)) _ct_cl_tramp_%d(void *self",
                         c->ret, ci);
                 for (k = 0; k < c->nparams; k++)
@@ -2260,7 +2262,7 @@ impl DeclEmitOps for DeclWriter {
         }
         /* only a unit that actually emitted products needs the line re-anchor */
         if (wrote && (*self->ctx->host->modes.line_mode))
-            fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", restore_line, self->ctx->host->env.path);
+            fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", restore_line, source::ct_ScratchNs::c_string(self->ctx->host->env.path));
         return 0;
     }
 

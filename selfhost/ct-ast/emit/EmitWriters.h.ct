@@ -3417,7 +3417,7 @@ impl EmitExprOps for ct_EmitExpr {
             if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
             fputs(").len", ct_host->env.out);
         }
-        fprintf(ct_host->env.out, ", sizeof(%s), \"%s:%d\")", et, ct_host->env.path,
+        fprintf(ct_host->env.out, ", sizeof(%s), \"%s:%d\")", et, source::ct_ScratchNs::c_string(ct_host->env.path),
                 (*ct_host->env.arena->node(n)).line);
         return 0;
     }

@@ -14,7 +14,7 @@
 #     the refs the compiler leaves behind) and no cycle detection is claimed;
 #   - E81-6: the same generated code passes ASan/UBSan warning-free, and the
 #     source CTC_VERSION site / README / spec 4.71 / tutorial 17 / package-guide
-#     / roadmap / D-016 agree with v1.7.3.
+#     / roadmap / D-016 agree with v1.7.4.
 #
 # `new` is contextual: `int new;`, `r.new`, a parameter named `new` and
 # `new = ...` stay identifiers (ctx.ct); the construction form is refused in a
@@ -171,14 +171,14 @@ neg neg_new_static "cannot initialize a static object" "new in a static local"
 
 # E81-6: the written contract and the version落点 stay in step.
 for f in selfhost/ct-ast/main.ct; do
-    if grep -q '#define CTC_VERSION "1.7.3"' "$f"; then
-        ok "$f CTC_VERSION 1.7.3"
+    if grep -q '#define CTC_VERSION "1.7.4"' "$f"; then
+        ok "$f CTC_VERSION 1.7.4"
     else
-        bad "$f CTC_VERSION is not 1.7.3"
+        bad "$f CTC_VERSION is not 1.7.4"
     fi
 done
-if grep -q 'v1\.7\.3' README.md && grep -q 'v1\.7\.3' docs/README.md; then
-    ok "README / docs/README carry v1.7.3"
+if grep -q 'v1\.7\.4' README.md && grep -q 'v1\.7\.4' docs/README.md; then
+    ok "README / docs/README carry v1.7.4"
 else
     bad "README version"
 fi

@@ -336,7 +336,7 @@ impl ShellWriterOps for ShellWriter {
            layer headers, blank line) is one module-selected row sequence. */
         if (self->shell_inc_rows(u, LINC_C_POST) != 0) return -1;
         if ((*self->ctx->host->modes.line_mode)) fprintf(self->ctx->host->env.out, "#line 1 \"%s\"\n",
-                                            source::ct_ScratchNs::stable_path(self->ctx->host->env.path));
+                                            source::ct_ScratchNs::c_string(source::ct_ScratchNs::stable_path(self->ctx->host->env.path)));
 
         {
             int nr = self->ctx->plan->row_count(), r;
@@ -513,7 +513,7 @@ impl ShellWriterOps for ShellWriter {
         if (i > 0 && text[i - 1] != '\n') fputc('\n', self->ctx->host->env.out);
         if (self->ctx->host->view.user_trim) fputs("/*@ct-endkeep*/\n", self->ctx->host->env.out);
         if ((*self->ctx->host->modes.line_mode))
-            fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", (*self->ctx->host->env.arena->node(n)).line + nl + 2, self->ctx->host->env.path);
+            fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", (*self->ctx->host->env.arena->node(n)).line + nl + 2, source::ct_ScratchNs::c_string(self->ctx->host->env.path));
         return 0;
     }
 
