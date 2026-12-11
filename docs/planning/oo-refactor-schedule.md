@@ -26,7 +26,7 @@ D-087 已签收；S0 可启动。S0.5 完成前，S1 不开工；S5.5 完成前�
 | S3 facade 批 1 | 03-22～04-09 | 10 个宿主 facade | 10–14 |
 | S4 facade 批 2 | 04-12～04-30 | 其余 10 个宿主 facade | 10–14 |
 | S5 accessor/global | 05-03～05-14 | 98 accessor、140 `g_*` owner | 8–12 |
-| S5.5 c_name 机制 | 05-17～06-04 | 类型级 c_name、`#ct-raw` 映射、ABI 对照 | 10–15 |
+| S5.5 c_name 机制 | 05-17～06-04 | `#c-name` 行指令、parser/emitter、`#ct-raw` 映射、ABI 对照 | 10–15 |
 | S6 命名 | 06-07～06-25 | 357 → Pascal；B6a | 12–18 |
 | S7 门禁/收口 | 06-28～07-10 | `naming_check`/`oo_check`；B6b 决定 | 6–9 |
 | 缓冲 | 07-13～07-17 | 失败重跑、回滚演练 | 3–5 |
@@ -181,7 +181,7 @@ S0 → S1 → S2
 | B4 | CallTemps owner | **closed** | [CallTemps DDR](../design/oo-calltemps-ddr.md)：Parser/session 持有，无 get |
 | B5 | 源名/C 名机制 | **open（S5.5）** | `c_name` 目前只是 TSV 列；先实现类型级 c_name + `#ct-raw` 映射，再改名；规则见 [oo-naming-abi.md](../design/oo-naming-abi.md) |
 | B6a | 命名 2 条 | **open（S6）** | `AmalgamTrim` / `OwnDecl` 改名；依赖 B5 |
-| B6b | 容量 3 条 | **open（独立 issue）** | Parser/LowerSession/PkgInstall；不阻断 OO 语义批，但 S7 前必须立案 |
+| B6b | 容量 3 条 | **open（S7 前修复）** | Parser/LowerSession/PkgInstall 分别立案；check 0 violations 后才接 OO 门禁 |
 | B7 | 资源未具名 | **closed** | ARCH `lead`、DEV `dev-v136`、REV `review-p42`、EDITOR `judge-p39-2` |
 
 S0 做 baseline；S0.5 做 DDR；S1 才改 TModule。

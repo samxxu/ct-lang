@@ -21,6 +21,21 @@ Ct 源类型：严格 Ct 命名，PascalCase，无 ct_ 前缀
 - 禁止 snake_case；
 - 禁止 `Ns` 作为行为对象名；facade 应删除或并入 host。
 
+## 2.1 c_name 语法
+
+在类型声明前加一行：
+
+```ct
+#c-name ct_lcleanup
+pub struct LCleanup { ... }
+```
+
+- parser 预扫描取走 `#c-name`；
+- 源 AST/类型名保持 PascalCase；
+- emitter 用该 C 名；
+- 没有指令时按 emitter 默认规则；
+- 同类指令只允许一行，重复即红。
+
 ## 3 C 名
 
 每个源类型有且只有一个 `c_name`：
