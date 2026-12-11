@@ -2,6 +2,42 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.7.11（2026-12-12）
+
+> patch：**`Result` 局部的 owning payload 在标量复合实参后泄漏**（TEST-35，
+> P1）——`examples/46_result_try` 只释放 `bad`、不释放 `ok`；旧例的 `Str`
+> payload 是 immortal literal，不能证明泄漏。heap payload 夹具证明这是真缺陷：
+> ok/bad 局部被 `printf("...", ok.ok ? 1 : 0)` 或
+> `printf("...", x.len() + 1)` 这样的标量复合实参点名后，作用域 release 被
+> 误删，`Result<String, long>` / `Result<long, String>` 的堆 `String`
+> 各泄漏一次（live 1→4，`leaks --atExit` 报 4 leaks / 128 bytes）。
+
+### 标量复合实参不再清 AutoDrop 行
+
+- 根因：`semantics/OwnershipPlanner.h.ct` 的 `sb_autodrop_arg` 对没有
+  stamped type 的复合实参（`N_TERN` / `N_BIN` / `N_CAST` / `N_COMPOUND` /
+  `N_CLOSURE`）一律按“可能把 handle 交给被调者”处理，清掉表达式里出现的
+  每个 owning 局部的 AutoDrop 行。
+- 修复：新增 `sb_expr_scalar_leaf` / `sb_expr_scalar_value`，只在能证明结果
+  为标量时跳过 handoff 标记：数字/标量 unary/标量 cast、非逗号二元、
+  三元的一臂可判标量（C 要求两臂同型）、逗号取右值；call/method/compound/
+  closure 等未解析形状保持原保守规则。
+- 测试：`test/ast/331_result_local_release` + `test/ast/test35_result_local_release.sh`
+  （挂到 check-ast）覆盖 `Result<long, String>` 的错误侧、`Result<String, long>`
+  的成功侧、三元/二元实参与纯实参对照；6 条 shape 断言、live 逐项 0、
+  `leaks --atExit` 0、ASan/UBSan 干净。红证 `1a1589f76`（baseline
+  `5a2ce3e55`），实现 `9d9d7665c`。
+- goldens / pin：`test/goldens/ast/38_error_try.c` 的 `ok` 多一行 release；
+  `test/probes/p85_corpus_sha.tsv` 重钉 38/45/46 三行；
+  `docs/history/p88_metrics.md` 发射 C 190050 → 190098（+48）。
+- 关联发现（本版未修，建议 REQ 立案）：`?` 错误边对 owning payload 仍有一次
+  over-retain（`Result<long,String>` 经 `long v = inner()?;` 传播后
+  `refs=2`、release 后 live=1）；根因在 `emit/EmitWriters.h.ct` 的 try
+  错误边 `_ct_eN` 临时未释放（值上下文还缺 host Drop），与本次 planner
+  缺口不同源，见 TEST-35 处置段的独立证据。
+- `CTC_VERSION 1.7.11`；seed 重钉（v1.7.11 banner）；55 个 expected banner
+  重钉。
+
 ## v1.7.10（2026-12-12）
 
 > patch：**默认 `ct build` 不校验摘要 / `dir` 行绕过 `--locked`**（SH-176，
