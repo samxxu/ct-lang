@@ -34,6 +34,11 @@
 
 namespace lex;
 
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_LexerNs {
+}
+
 /* The text of the current token is a view into the source buffer: `ptr` is
    its first byte and `len` its byte count. It is deliberately not
    NUL-terminated; `src` is, so a consumer that wants a C string still has to
@@ -161,6 +166,8 @@ struct Lexer {
 /* A literal wider than `long` is reported by whoever needs the value
    (`range_bound_value` re-reads the spelling); the scanner itself must not
    invoke signed overflow on the way there (UBSAN gate, SH-86 follow-up). */
+struct ct_LexerNs;
+impl ct_LexerNs {
 static long num_accumulate(long v, int base, int d, int *ovf)
 {
     if (v > (LONG_MAX - d) / base) {
@@ -168,6 +175,7 @@ static long num_accumulate(long v, int base, int d, int *ovf)
         return LONG_MAX;
     }
     return v * base + d;
+}
 }
 
 /* R2-5: the integer/float literal scanner, one helper so `lex_next` stays
@@ -330,7 +338,7 @@ impl Lexer {
                     else if (h >= 'a' && h <= 'f') dv = h - 'a' + 10;
                     else if (h >= 'A' && h <= 'F') dv = h - 'A' + 10;
                     else break;
-                    self->token.toknum = num_accumulate(self->token.toknum, 16, dv, &self->token.tokovf);
+                    self->token.toknum = ct_LexerNs::num_accumulate(self->token.toknum, 16, dv, &self->token.tokovf);
                     self->cursor.pos++;
                 }
             } else if (c == '0' && self->cursor.src[self->cursor.pos + 1] >= '0' && self->cursor.src[self->cursor.pos + 1] <= '7') {
@@ -339,13 +347,13 @@ impl Lexer {
                    a decimal value) */
                 self->cursor.pos++;
                 while (self->cursor.src[self->cursor.pos] >= '0' && self->cursor.src[self->cursor.pos] <= '7') {
-                    self->token.toknum = num_accumulate(self->token.toknum, 8, self->cursor.src[self->cursor.pos] - '0', &self->token.tokovf);
+                    self->token.toknum = ct_LexerNs::num_accumulate(self->token.toknum, 8, self->cursor.src[self->cursor.pos] - '0', &self->token.tokovf);
                     self->cursor.pos++;
                 }
             } else {
                 int isflt = 0;
                 while (self->cursor.src[self->cursor.pos] >= '0' && self->cursor.src[self->cursor.pos] <= '9') {
-                    self->token.toknum = num_accumulate(self->token.toknum, 10, self->cursor.src[self->cursor.pos] - '0', &self->token.tokovf);
+                    self->token.toknum = ct_LexerNs::num_accumulate(self->token.toknum, 10, self->cursor.src[self->cursor.pos] - '0', &self->token.tokovf);
                     self->cursor.pos++;
                 }
                 /* A fraction or an exponent makes the literal floating. `1...5`

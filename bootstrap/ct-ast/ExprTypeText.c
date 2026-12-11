@@ -83,6 +83,7 @@ struct symbols_ImplReg;
 struct symbols_AdtReg;
 struct emit_ct_InitNs;
 struct emit_Init;
+struct lex_ct_LexerNs;
 struct lex_TokView;
 struct lex_ct_LexView;
 struct lex_ct_LexCursor;

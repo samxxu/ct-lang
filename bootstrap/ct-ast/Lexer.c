@@ -84,6 +84,7 @@ struct symbols_ImplReg;
 struct symbols_AdtReg;
 struct emit_ct_InitNs;
 struct emit_Init;
+struct lex_ct_LexerNs;
 struct lex_TokView;
 struct lex_ct_LexView;
 struct lex_ct_LexCursor;
@@ -579,7 +580,6 @@ struct lex_Lexer {
     int cbufcap;
     const struct lex_LexOps_vtbl *__lex_lexops_vptr;
 };
-static __attribute__((unused)) long ct_num_accumulate(long, int, int, int *);
 int ct_lex_Lexer_view_ok(struct lex_Lexer *);
 void ct_lex_Lexer_suffix(struct lex_Lexer *, int start, int len);
 void ct_lex_Lexer_tok_view(struct lex_Lexer *, int start, int len);
@@ -593,25 +593,34 @@ const struct lex_ct_LexView * ct_lex_Lexer_view(struct lex_Lexer *);
 void ct_lex_Lexer_patch(struct lex_Lexer *, const struct lex_ct_LexView * in);
 struct lex_Lexer * ct_lex_Lexer_get();
 static __attribute__((unused)) struct lex_Lexer lex_g_lexer = { .__lex_lexops_vptr = &ct_lex_Lexer_lex_LexOps_vtable };
-/* selfhost/ct-ast/lex/Lexer.h.ct:187 */
-
 /* selfhost/ct-ast/lex/Lexer.h.ct:195 */
 
 /* selfhost/ct-ast/lex/Lexer.h.ct:203 */
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:213 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:211 */
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:236 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:221 */
+
+/* selfhost/ct-ast/lex/Lexer.h.ct:244 */
 
 static const struct lex_LexOps_vtbl ct_lex_Lexer_lex_LexOps_vtable __attribute__((unused)) = { 0 };
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:268 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:171 */
+static __attribute__((unused)) __attribute__((unused)) long ct_lex_ct_LexerNs_num_accumulate(long v, int base, int d, int * ovf) {
+    if (v > ((LONG_MAX - d) / base))     {
+        (*ovf) = 1;
+        return LONG_MAX;
+    }
+    return ((v * base) + d);
+}
+
+/* selfhost/ct-ast/lex/Lexer.h.ct:276 */
 int ct_lex_Lexer_view_ok(struct lex_Lexer *self) {
     struct lex_Lexer *_self = self;
     return (((_self->token.tokstr.len >= 0) && (_self->token.tokstr.ptr >= _self->cursor.src)) && ((_self->token.tokstr.ptr + _self->token.tokstr.len) <= (_self->cursor.src + _self->cursor.srclen)));
 }
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:274 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:282 */
 void ct_lex_Lexer_suffix(struct lex_Lexer *self, int start, int len) {
     struct lex_Lexer *_self = self;
     if (len < 0)     {
@@ -627,7 +636,7 @@ void ct_lex_Lexer_suffix(struct lex_Lexer *self, int start, int len) {
     }
 }
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:284 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:292 */
 void ct_lex_Lexer_tok_view(struct lex_Lexer *self, int start, int len) {
     struct lex_Lexer *_self = self;
     int avail = (_self->cursor.pos - start);
@@ -648,7 +657,7 @@ void ct_lex_Lexer_tok_view(struct lex_Lexer *self, int start, int len) {
     }
 }
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:297 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:305 */
 void ct_lex_Lexer_sync(struct lex_Lexer *self) {
     struct lex_Lexer *_self = self;
     _self->view.src = _self->cursor.src;
@@ -670,7 +679,7 @@ void ct_lex_Lexer_sync(struct lex_Lexer *self) {
     _self->view.suffix_len = _self->token.toksuffix.len;
 }
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:317 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:325 */
 void ct_lex_Lexer_scan_digit(struct lex_Lexer *self, int c) {
     struct lex_Lexer *_self = self;
     _self->token.toknum = 0;
@@ -698,7 +707,7 @@ void ct_lex_Lexer_scan_digit(struct lex_Lexer *self, int c) {
                     }
                 }
             }
-            _self->token.toknum = ct_num_accumulate(_self->token.toknum, 16, dv, (&_self->token.tokovf));
+            _self->token.toknum = ct_lex_ct_LexerNs_num_accumulate(_self->token.toknum, 16, dv, (&_self->token.tokovf));
             _self->cursor.pos++;
         }
     }
@@ -706,14 +715,14 @@ void ct_lex_Lexer_scan_digit(struct lex_Lexer *self, int c) {
         if ((((c == '0') && (_self->cursor.src[(_self->cursor.pos + 1)] >= '0')) && (_self->cursor.src[(_self->cursor.pos + 1)] <= '7')))         {
             _self->cursor.pos++;
             while (((_self->cursor.src[_self->cursor.pos] >= '0') && (_self->cursor.src[_self->cursor.pos] <= '7')))             {
-                _self->token.toknum = ct_num_accumulate(_self->token.toknum, 8, (_self->cursor.src[_self->cursor.pos] - '0'), (&_self->token.tokovf));
+                _self->token.toknum = ct_lex_ct_LexerNs_num_accumulate(_self->token.toknum, 8, (_self->cursor.src[_self->cursor.pos] - '0'), (&_self->token.tokovf));
                 _self->cursor.pos++;
             }
         }
         else         {
             int isflt = 0;
             while (((_self->cursor.src[_self->cursor.pos] >= '0') && (_self->cursor.src[_self->cursor.pos] <= '9')))             {
-                _self->token.toknum = ct_num_accumulate(_self->token.toknum, 10, (_self->cursor.src[_self->cursor.pos] - '0'), (&_self->token.tokovf));
+                _self->token.toknum = ct_lex_ct_LexerNs_num_accumulate(_self->token.toknum, 10, (_self->cursor.src[_self->cursor.pos] - '0'), (&_self->token.tokovf));
                 _self->cursor.pos++;
             }
             if (((_self->cursor.src[_self->cursor.pos] == '.') && (_self->cursor.src[(_self->cursor.pos + 1)] != '.')))             {
@@ -758,7 +767,7 @@ void ct_lex_Lexer_scan_digit(struct lex_Lexer *self, int c) {
     return;
 }
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:395 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:403 */
 void ct_lex_Lexer_next_impl(struct lex_Lexer *self) {
     struct lex_Lexer *_self = self;
     int c;
@@ -952,14 +961,14 @@ void ct_lex_Lexer_next_impl(struct lex_Lexer *self) {
     ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
 }
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:583 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:591 */
 void ct_lex_Lexer_next(struct lex_Lexer *self) {
     struct lex_Lexer *_self = self;
     ct_lex_Lexer_next_impl(_self);
     ct_lex_Lexer_sync(_self);
 }
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:588 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:596 */
 void ct_lex_Lexer_init(struct lex_Lexer *self, const char * src, int len) {
     struct lex_Lexer *_self = self;
     _self->cursor.src = src;
@@ -982,19 +991,19 @@ void ct_lex_Lexer_init(struct lex_Lexer *self, const char * src, int len) {
     ct_lex_Lexer_next(_self);
 }
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:609 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:617 */
 int ct_lex_Lexer_peek(struct lex_Lexer *self) {
     struct lex_Lexer *_self = self;
     return _self->token.tok;
 }
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:613 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:621 */
 const struct lex_ct_LexView * ct_lex_Lexer_view(struct lex_Lexer *self) {
     struct lex_Lexer *_self = self;
     return (&_self->view);
 }
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:617 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:625 */
 void ct_lex_Lexer_patch(struct lex_Lexer *self, const struct lex_ct_LexView * in) {
     struct lex_Lexer *_self = self;
     _self->cursor.src = in->src;
@@ -1017,16 +1026,8 @@ void ct_lex_Lexer_patch(struct lex_Lexer *self, const struct lex_ct_LexView * in
     ct_lex_Lexer_sync(_self);
 }
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:638 */
+/* selfhost/ct-ast/lex/Lexer.h.ct:646 */
 struct lex_Lexer * ct_lex_Lexer_get() {
     return (&lex_g_lexer);
 }
 
-/* selfhost/ct-ast/lex/Lexer.h.ct:164 */
-static __attribute__((unused)) __attribute__((unused)) long ct_num_accumulate(long v, int base, int d, int * ovf) {
-    if (v > ((LONG_MAX - d) / base))     {
-        (*ovf) = 1;
-        return LONG_MAX;
-    }
-    return ((v * base) + d);
-}

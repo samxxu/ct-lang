@@ -38,6 +38,7 @@ lex	ct_LexCursor	row
 lex	ct_LexToken	row
 lex	ct_LexView	row
 lex	ct_TsSnap	row
+lex	ct_LexerNs	host
 ast	Arena	session
 ast	ct_ArgTemp	row
 ast	CallTemps	row
