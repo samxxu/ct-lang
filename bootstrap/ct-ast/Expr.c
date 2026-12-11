@@ -666,6 +666,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct grammar_ExprTemplateOps_vtbl ct_grammar_ct_ExprTemplate_grammar_ExprTemplateOps_vtable;
 const struct grammar_ExprConvertOps_vtbl ct_grammar_ct_ExprConvert_grammar_ExprConvertOps_vtable;
 const struct grammar_ExprConvertArgOps_vtbl ct_grammar_ct_ExprConvert_grammar_ExprConvertArgOps_vtable;

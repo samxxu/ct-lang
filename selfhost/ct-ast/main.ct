@@ -37,6 +37,13 @@ import source::Sh;
    C string helpers it used (`strrchr`, `strcmp`) become plain Ct loops; the
    `printf` family still gets `<stdio.h>` from the direct-call exception
    (spec §4.67). */
+
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+ struct MainNs {
+}
+struct MainNs;
+impl MainNs {
 static int main_eq(const char *a, const char *b)
 {
     if (a == 0 || b == 0) return 0;
@@ -46,7 +53,10 @@ static int main_eq(const char *a, const char *b)
     }
     return *a == *b;
 }
+}
 
+struct MainNs;
+impl MainNs {
 static const char *main_last_slash(const char *s)
 {
     const char *r = 0;
@@ -56,7 +66,9 @@ static const char *main_last_slash(const char *s)
     }
     return r;
 }
+}
 
+/* ct-free: entry -- process/command entry kept free */
 #define CTC_VERSION "1.7.0"
 
 /* Caps, node kinds and token/operator codes are declared by the unit that uses
@@ -128,10 +140,10 @@ int main(int argc, char **argv)
        all in place. It owns the unit table and the options the emitter reads. */
     build::ct_module_bind(arena, lex, sym, ty, mem, p, cache);
 
-    base = main_last_slash(argv[0]);
+    base = MainNs::main_last_slash(argv[0]);
     base = base ? base + 1 : argv[0];
-    if (main_eq(base, "ct")) m->opts.prog = "ct";
-    else if (main_eq(base, "ctc")) m->opts.prog = "ctc";
+    if (MainNs::main_eq(base, "ct")) m->opts.prog = "ct";
+    else if (MainNs::main_eq(base, "ctc")) m->opts.prog = "ctc";
     /* the emitter (emit) reads the same collaborators, the module
        tables, the options and the version; `out`/`path` follow through the
        setters as the driver re-points them. Bind after the entry-name branch
@@ -149,13 +161,13 @@ int main(int argc, char **argv)
     /* PH-83: `ct index verify` is read-only. PKG-18 adds `ct index refresh`,
        which rebuilds rows from local package trees and never fetches. Any
        other spelling is a usage error, never a compile run. */
-    if (argc > 1 && main_eq(argv[1], "index")) {
-        if (argc > 2 && main_eq(argv[2], "verify"))
+    if (argc > 1 && MainNs::main_eq(argv[1], "index")) {
+        if (argc > 2 && MainNs::main_eq(argv[2], "verify"))
             return pkg::ct_index_verify(argc - 3, argv + 3, m->opts.prog, CTC_VERSION);
-        if (argc > 2 && main_eq(argv[2], "refresh"))
+        if (argc > 2 && MainNs::main_eq(argv[2], "refresh"))
             return pkg::ct_index_refresh(argc - 3, argv + 3, m->opts.prog, CTC_VERSION);
-        if (argc == 2 || (argc == 3 && (main_eq(argv[2], "-h")
-                                        || main_eq(argv[2], "--help")))) {
+        if (argc == 2 || (argc == 3 && (MainNs::main_eq(argv[2], "-h")
+                                        || MainNs::main_eq(argv[2], "--help")))) {
             printf("usage: %s index verify [<file>] [--json] [-q]\n", m->opts.prog);
             printf("  read-only: check all rows (file: <file> > CT_INDEX > $CT_HOME/index/index)\n");
             printf("usage: %s index refresh --packages <list> --out <index> [--check]\n", m->opts.prog);
@@ -167,17 +179,17 @@ int main(int argc, char **argv)
         fprintf(stderr, "usage: %s index refresh --packages <list> --out <index> [--check]\n", m->opts.prog);
         return 2;
     }
-    if (argc > 1 && main_eq(argv[1], "get"))
+    if (argc > 1 && MainNs::main_eq(argv[1], "get"))
         return pkg::ct_pkg_get(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
-    if (argc > 1 && main_eq(argv[1], "install"))
+    if (argc > 1 && MainNs::main_eq(argv[1], "install"))
         return pkg::ct_pkg_install(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
-    if (argc > 1 && main_eq(argv[1], "update"))
+    if (argc > 1 && MainNs::main_eq(argv[1], "update"))
         return pkg::ct_pkg_update(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
-    if (argc > 1 && main_eq(argv[1], "verify"))
+    if (argc > 1 && MainNs::main_eq(argv[1], "verify"))
         return pkg::ct_pkg_verify(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
-    if (argc > 1 && main_eq(argv[1], "migrate"))
+    if (argc > 1 && MainNs::main_eq(argv[1], "migrate"))
         return pkg::ct_pkg_migrate(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
-    if (argc > 1 && main_eq(argv[1], "pkg"))
+    if (argc > 1 && MainNs::main_eq(argv[1], "pkg"))
         return pkg::ct_pkg_install(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
     {
         int rc = cli::ct_driver_run(argc, argv);

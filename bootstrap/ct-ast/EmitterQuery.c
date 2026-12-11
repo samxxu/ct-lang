@@ -561,6 +561,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_emit_ct_EmitQueryNs_needs_handle_guard(const char * prefix);
 int ct_emit_ct_EmitQueryNs_writes(struct ast_Arena * arena, int node, const char * name);

@@ -553,6 +553,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_cli_ct_SourceScanNs_file_has_import(const char * path);
 int ct_cli_ct_SourceScanNs_src_has_word(const char * s, const char * w);

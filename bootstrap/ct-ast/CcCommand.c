@@ -555,6 +555,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_build_ct_CcCommandNs_cc_compose(struct build_CcOptions * o, char * * cmd, int * cap);
 /* selfhost/ct-ast/build/CcCommand.h.ct:66 */

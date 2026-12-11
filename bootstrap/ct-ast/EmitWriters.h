@@ -586,6 +586,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 struct emit_EmitHoistOps_vtbl {
     int (*ensure_hoist_capacity)(void *, int);
     int (*ensure_into_capacity)(void *, int);

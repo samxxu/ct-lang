@@ -551,6 +551,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_build_ct_BuiltinLayerNs_builtin_layer_slot_count();
 const char * ct_build_ct_BuiltinLayerNs_builtin_layer_file(int slot);

@@ -571,6 +571,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 extern const struct grammar_ExprNew_vtbl ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_vtable;
 
 struct grammar_ct_ExprAdtCtorNs {

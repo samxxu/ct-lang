@@ -582,6 +582,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct lir_LwCleanupRec_vtbl ct_lir_LowerSession_lir_LwCleanupRec_vtable;
 
 int ct_lir_LowerSession_lw_active(struct lir_LowerSession *, struct lir_ct_lcleanup * c, struct source_Pos srcpos, int all);

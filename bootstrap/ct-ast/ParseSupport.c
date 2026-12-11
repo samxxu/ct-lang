@@ -581,6 +581,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct grammar_SupportOps_vtbl ct_grammar_ParseSupport_grammar_SupportOps_vtable;
 
 static __attribute__((unused)) void ct_put_json_parse(FILE *, const char *);

@@ -572,6 +572,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct grammar_MapBuildOps_vtbl ct_grammar_MapBuild_grammar_MapBuildOps_vtable;
 const struct grammar_MapBuildParseOps_vtbl ct_grammar_MapBuild_grammar_MapBuildParseOps_vtable;
 

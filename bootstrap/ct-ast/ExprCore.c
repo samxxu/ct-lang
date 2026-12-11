@@ -562,6 +562,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 struct grammar_PrecedenceChain * ct_grammar_Expr_expr_prec(struct grammar_Expr *);
 struct grammar_TypeSpelling * ct_grammar_ct_ExprCoreNs_expr_type_spelling(struct grammar_ct_ExprTypeParse * host);

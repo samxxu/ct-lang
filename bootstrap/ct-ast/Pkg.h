@@ -572,6 +572,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 struct pkg_ct_PkgCommandNs {
 };
 int ct_pkg_ct_pkg_get(int, char * *, const char *, const char *);

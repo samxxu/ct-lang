@@ -560,6 +560,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_pkg_ct_IndexModelNs_index_err_add(char * * errs, int * nerr, int * cerr, int line, const char * kind, const char * msg);
 void ct_pkg_ct_IndexModelNs_index_json_str(const char * s);

@@ -561,6 +561,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_lir_ct_LwEntryNs1_ct_lower_entry_build_unit(void * up, int mod_unit, int tmp_base, void * symp);
 void ct_lir_ct_LwEntryNs1_ct_lower_entry_default_build();

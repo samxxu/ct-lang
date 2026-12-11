@@ -556,6 +556,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 const char * ct_source_ct_internf(const char *, ...);
 static __attribute__((unused)) struct Result_int_int ct_intern_grow(void);

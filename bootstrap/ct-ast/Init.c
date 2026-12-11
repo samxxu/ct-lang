@@ -556,6 +556,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct emit_InitOps_vtbl ct_emit_Init_emit_InitOps_vtable;
 
 void ct_emit_ct_InitNs_indent(FILE * f, int n);

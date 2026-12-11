@@ -558,6 +558,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct build_CacheOps_vtbl ct_build_Cache_build_CacheOps_vtable;
 
 struct build_Cache * ct_build_Cache_get();

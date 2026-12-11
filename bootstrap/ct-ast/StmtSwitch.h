@@ -576,6 +576,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 extern const struct grammar_StmtSwitch_vtbl ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_vtable;
 
 struct grammar_ct_StmtSwitchNs {

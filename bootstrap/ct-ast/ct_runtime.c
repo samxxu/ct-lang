@@ -553,6 +553,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 static void Vec_char_p__elem_retain(char * *e);
 static void Vec_char_p__elem_release(char * *e);

@@ -554,6 +554,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 void ct_build_ct_EmitBoundaryCfg_bind(struct program_Program * prog, void * sym, void * arena, int * lay_units, int * lay_lives, int nlay, int emit_layout, int lib_root, int abi_n, const int * abi_exports);
 void ct_build_ct_EmitBoundaryPlan_plan_reset();

@@ -639,6 +639,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct lir_LwStmtRec_vtbl ct_lir_LowerSession_lir_LwStmtRec_vtable;
 
 int ct_lir_LowerSession_lw_block_new(struct lir_LowerSession *, int tsid, int kind, int parent, int * loop);

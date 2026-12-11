@@ -556,6 +556,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 struct source_Span {
     struct source_Pos start;
     struct source_Pos end;

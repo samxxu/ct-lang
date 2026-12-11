@@ -558,6 +558,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 char * ct_program_ct_BuildApiNs_prog_fmt(const char * fmt, ...);
 char * ct_program_ct_BuildApiNs_prog_dup(const char * s);

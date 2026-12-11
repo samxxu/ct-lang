@@ -564,6 +564,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct pkg_ct_PkgShaNsRecOps_vtbl ct_pkg_ct_PkgShaNsRec_pkg_ct_PkgShaNsRecOps_vtable;
 const struct pkg_ct_PkgStoreNsRecOps_vtbl ct_pkg_ct_PkgStoreNsRec_pkg_ct_PkgStoreNsRecOps_vtable;
 

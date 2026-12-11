@@ -569,13 +569,13 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
-static __attribute__((unused)) int ct_main_eq(const char *, const char *);
-static __attribute__((unused)) const char * ct_main_last_slash(const char *);
+struct MainNs {
+};
 int main(int, char * *);
-
-/* selfhost/ct-ast/main.ct:40 */
-static __attribute__((unused)) int ct_main_eq(const char * a, const char * b) {
+/* selfhost/ct-ast/main.ct:47 */
+static __attribute__((unused)) int ct_MainNs_main_eq(const char * a, const char * b) {
     if (((a == 0) || (b == 0)))     {
         return 0;
     }
@@ -585,8 +585,9 @@ static __attribute__((unused)) int ct_main_eq(const char * a, const char * b) {
     }
     return ((*a) == (*b));
 }
-/* selfhost/ct-ast/main.ct:50 */
-static __attribute__((unused)) const char * ct_main_last_slash(const char * s) {
+
+/* selfhost/ct-ast/main.ct:60 */
+static __attribute__((unused)) const char * ct_MainNs_main_last_slash(const char * s) {
     const char * r = 0;
     while ((*s) != 0)     {
         if ((*s) == '/')         {
@@ -596,7 +597,8 @@ static __attribute__((unused)) const char * ct_main_last_slash(const char * s) {
     }
     return r;
 }
-/* selfhost/ct-ast/main.ct:66 */
+
+/* selfhost/ct-ast/main.ct:78 */
 int main(int argc, char * * argv) {
     const char * base;
     struct ast_Arena * arena;
@@ -638,13 +640,13 @@ int main(int argc, char * * argv) {
     ty->maps = (&p->tables.maps);
     ty->nmaps = (&p->tables.nmaps);
     ct_build_ct_module_bind(arena, lex, sym, ty, mem, p, cache);
-    base = ct_main_last_slash(argv[0]);
+    base = ct_MainNs_main_last_slash(argv[0]);
     base = (base ? (base + 1) : argv[0]);
-    if (ct_main_eq(base, "ct"))     {
+    if (ct_MainNs_main_eq(base, "ct"))     {
         m->opts.prog = "ct";
     }
     else     {
-        if (ct_main_eq(base, "ctc"))         {
+        if (ct_MainNs_main_eq(base, "ctc"))         {
             m->opts.prog = "ctc";
         }
     }
@@ -654,14 +656,14 @@ int main(int argc, char * * argv) {
     ct_emit_ct_EmitBind_bind_flags((&m->opts.freestanding), m->opts.alloc_map, (&p->state.slice_used));
     ct_emit_ct_EmitBind_bind_parse((&p->scratch.nparams), p->scratch.pend_fields, (&p->scratch.npend));
     ct_cli_ct_driver_bind(arena, lex, sym, mem, m, p, CTC_VERSION);
-    if (((argc > 1) && ct_main_eq(argv[1], "index")))     {
-        if (((argc > 2) && ct_main_eq(argv[2], "verify")))         {
+    if (((argc > 1) && ct_MainNs_main_eq(argv[1], "index")))     {
+        if (((argc > 2) && ct_MainNs_main_eq(argv[2], "verify")))         {
             return ct_pkg_ct_index_verify((argc - 3), (argv + 3), m->opts.prog, CTC_VERSION);
         }
-        if (((argc > 2) && ct_main_eq(argv[2], "refresh")))         {
+        if (((argc > 2) && ct_MainNs_main_eq(argv[2], "refresh")))         {
             return ct_pkg_ct_index_refresh((argc - 3), (argv + 3), m->opts.prog, CTC_VERSION);
         }
-        if (((argc == 2) || ((argc == 3) && (ct_main_eq(argv[2], "-h") || ct_main_eq(argv[2], "--help")))))         {
+        if (((argc == 2) || ((argc == 3) && (ct_MainNs_main_eq(argv[2], "-h") || ct_MainNs_main_eq(argv[2], "--help")))))         {
             printf("usage: %s index verify [<file>] [--json] [-q]\n", m->opts.prog);
             printf("  read-only: check all rows (file: <file> > CT_INDEX > $CT_HOME/index/index)\n");
             printf("usage: %s index refresh --packages <list> --out <index> [--check]\n", m->opts.prog);
@@ -673,22 +675,22 @@ int main(int argc, char * * argv) {
         fprintf(stderr, "usage: %s index refresh --packages <list> --out <index> [--check]\n", m->opts.prog);
         return 2;
     }
-    if (((argc > 1) && ct_main_eq(argv[1], "get")))     {
+    if (((argc > 1) && ct_MainNs_main_eq(argv[1], "get")))     {
         return ct_pkg_ct_pkg_get((argc - 2), (argv + 2), m->opts.prog, CTC_VERSION);
     }
-    if (((argc > 1) && ct_main_eq(argv[1], "install")))     {
+    if (((argc > 1) && ct_MainNs_main_eq(argv[1], "install")))     {
         return ct_pkg_ct_pkg_install((argc - 2), (argv + 2), m->opts.prog, CTC_VERSION);
     }
-    if (((argc > 1) && ct_main_eq(argv[1], "update")))     {
+    if (((argc > 1) && ct_MainNs_main_eq(argv[1], "update")))     {
         return ct_pkg_ct_pkg_update((argc - 2), (argv + 2), m->opts.prog, CTC_VERSION);
     }
-    if (((argc > 1) && ct_main_eq(argv[1], "verify")))     {
+    if (((argc > 1) && ct_MainNs_main_eq(argv[1], "verify")))     {
         return ct_pkg_ct_pkg_verify((argc - 2), (argv + 2), m->opts.prog, CTC_VERSION);
     }
-    if (((argc > 1) && ct_main_eq(argv[1], "migrate")))     {
+    if (((argc > 1) && ct_MainNs_main_eq(argv[1], "migrate")))     {
         return ct_pkg_ct_pkg_migrate((argc - 2), (argv + 2), m->opts.prog, CTC_VERSION);
     }
-    if (((argc > 1) && ct_main_eq(argv[1], "pkg")))     {
+    if (((argc > 1) && ct_MainNs_main_eq(argv[1], "pkg")))     {
         return ct_pkg_ct_pkg_install((argc - 2), (argv + 2), m->opts.prog, CTC_VERSION);
     }
     {

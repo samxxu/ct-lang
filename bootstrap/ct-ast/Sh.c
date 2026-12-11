@@ -558,6 +558,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_source_ct_text_printf(char * *, int *, const char *, ...);
 int ct_source_ct_text_fmt(char * *, int, const char *, ...);

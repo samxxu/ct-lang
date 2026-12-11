@@ -557,6 +557,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 struct program_ct_AbiPlanNs {
 };
 struct program_AbiPlan {

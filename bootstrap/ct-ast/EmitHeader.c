@@ -612,6 +612,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 struct lir_LSpellRow * ct_emit_ct_EmitHeaderNs_param_row(int funrow, int k);
 void ct_emit_ct_EmitHeaderNs_write_param(FILE * f, const char * tp, const char * name, const char * dim, int ann);

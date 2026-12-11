@@ -576,6 +576,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 struct emit_EntryWriterOps_vtbl {
     int (*bind)(void *, struct program_Program *, void *, void *, int *, int *, int, int, int, int, const int *);
     void (*plan_reset)(void *);

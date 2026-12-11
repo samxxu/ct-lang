@@ -650,6 +650,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct grammar_ExprStaticType_vtbl ct_grammar_ct_ExprStaticType_grammar_ExprStaticType_vtable;
 const struct grammar_ExprStaticTypeCtypeOps_vtbl ct_grammar_ct_ExprStaticType_grammar_ExprStaticTypeCtypeOps_vtable;
 const struct grammar_ExprStaticTypeFnptrOps_vtbl ct_grammar_ct_ExprStaticType_grammar_ExprStaticTypeFnptrOps_vtable;

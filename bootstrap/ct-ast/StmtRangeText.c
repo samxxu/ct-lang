@@ -561,6 +561,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_grammar_ct_StmtRangeTextNs_range_word_is(const char * w, int n, const char * kw);
 int ct_grammar_ct_StmtRangeTextNs_loop_count_class(const char * t);

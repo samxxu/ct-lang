@@ -561,6 +561,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 struct emit_InitOps_vtbl {
     int (*type_has_vptr)(void *, const char *);
     int (*type_needs_init)(void *, const char *);

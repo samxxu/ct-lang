@@ -806,6 +806,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct tir_TbStateOps_vtbl ct_tir_ct_TbState_tir_TbStateOps_vtable;
 const struct tir_TypeBuilderOps_vtbl ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_vtable;
 const struct tir_TypeAuxOps_vtbl ct_tir_ct_TypeBuilder_tir_TypeAuxOps_vtable;

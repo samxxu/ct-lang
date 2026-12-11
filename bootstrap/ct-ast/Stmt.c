@@ -652,6 +652,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct grammar_StmtAggOps_vtbl ct_grammar_ct_StmtAgg_grammar_StmtAggOps_vtable;
 const struct grammar_StmtOwnOps_vtbl ct_grammar_ct_StmtOwn_grammar_StmtOwnOps_vtable;
 const struct grammar_StmtBraceOps_vtbl ct_grammar_ct_StmtBrace_grammar_StmtBraceOps_vtable;

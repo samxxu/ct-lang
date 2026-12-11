@@ -582,6 +582,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 extern const struct grammar_ExprClosure_vtbl ct_grammar_ct_ExprClosure_grammar_ExprClosure_vtable;
 
 struct grammar_ct_ExprClosureNs {

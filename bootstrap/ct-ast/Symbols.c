@@ -579,6 +579,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct symbols_MethodSigOps_vtbl ct_symbols_MethodSig_symbols_MethodSigOps_vtable;
 const struct symbols_FieldRowOps_vtbl ct_symbols_StructDef_symbols_FieldRowOps_vtable;
 const struct symbols_FieldRowOps_vtbl ct_symbols_StructTmpl_symbols_FieldRowOps_vtable;

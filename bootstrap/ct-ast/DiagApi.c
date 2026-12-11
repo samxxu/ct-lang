@@ -555,6 +555,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_semantics_ct_DiagWarnNs_diagapi_sem_error(struct source_Pos pos, const char * msg, const char * path);
 int ct_semantics_ct_DiagWarnNs_diagapi_sem_note(struct source_Pos pos, const char * msg, const char * path);

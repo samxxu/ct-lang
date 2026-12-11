@@ -566,6 +566,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 void ct_emit_ct_EmitMapTextNs_path_base(const char * p, char * out, int cap);
 const char * ct_emit_ct_EmitMapTextNs_bind_key_text(const char * in);

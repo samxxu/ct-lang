@@ -562,6 +562,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 struct grammar_StmtOps_vtbl {
     int (*is_decl_start)(void *);
     int (*parse_block)(void *);

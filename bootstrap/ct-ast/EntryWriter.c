@@ -646,6 +646,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct emit_EntryWriterOps_vtbl ct_emit_EntryWriter_emit_EntryWriterOps_vtable;
 const struct emit_EntryLayerOps_vtbl ct_emit_EntryWriter_emit_EntryLayerOps_vtable;
 const struct emit_EntryShellOps_vtbl ct_emit_EntryWriter_emit_EntryShellOps_vtable;

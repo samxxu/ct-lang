@@ -584,6 +584,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 extern const struct grammar_ExprInstantiate_vtbl ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiate_vtable;
 extern const struct grammar_ExprInstantiateCallOps_vtbl ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiateCallOps_vtable;
 

@@ -568,6 +568,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 struct grammar_MapBuildOps_vtbl {
     int (*check_call)(void *, char *, const char *);
     int (*rewrite_globals)(void *, const char *, const char * *);

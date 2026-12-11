@@ -642,6 +642,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct grammar_StmtSwitch_vtbl ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_vtable;
 
 int ct_grammar_Stmt_ensure_label_capacity(struct grammar_Stmt *, int need);

@@ -555,6 +555,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 void ct_program_ct_AbiPlanNs_abi_plan_reset();
 int ct_program_ct_AbiPlanNs_abi_plan_add(const char * type, const char * trait, const char * method, const char * symbol, const char * cname, const char * bridge, const char * ret, int nparams, int unit, int line, int is_static, int is_pub);

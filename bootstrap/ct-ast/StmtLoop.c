@@ -640,6 +640,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct grammar_StmtLoop_vtbl ct_grammar_ct_StmtLoop_grammar_StmtLoop_vtable;
 
 int ct_grammar_Stmt_jump_push(struct grammar_Stmt *, int brk, int cont);

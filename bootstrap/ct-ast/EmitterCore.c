@@ -562,6 +562,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 const char * ct_emit_ct_EmitName_export_name(const char * name);
 const char * ct_emit_ct_EmitName_export_join(const char * a, const char * b, const char * c);

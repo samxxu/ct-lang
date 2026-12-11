@@ -562,6 +562,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 struct emit_ct_EmitMapTextNs {
 };
 struct emit_EmitterMapText {

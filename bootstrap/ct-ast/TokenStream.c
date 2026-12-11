@@ -554,6 +554,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 struct lex_TokenStream ct_lex_TokenStream_new(struct lex_Lexer * l);
 void ct_lex_TokenStream_next(struct lex_TokenStream *);

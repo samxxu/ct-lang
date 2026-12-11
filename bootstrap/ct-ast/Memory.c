@@ -563,6 +563,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct semantics_MemoryOps_vtbl ct_semantics_Memory_semantics_MemoryOps_vtable;
 
 int ct_semantics_Memory_expr_alloc(struct semantics_Memory *, int e);

@@ -567,6 +567,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 struct semantics_TypeInferRec_vtbl {
     int (*tc_expr_type)(void *, int, char *, int);
     int (*tc_expr_ctype)(void *, int, char *, int);

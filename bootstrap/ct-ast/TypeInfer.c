@@ -587,6 +587,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct semantics_TypeInferRec_vtbl ct_semantics_ct_TypeInfer_semantics_TypeInferRec_vtable;
 
 int ct_semantics_ct_TypeInferIface_tc_is_iface_type_text(struct semantics_TypeCheck * h, const char * type, const char * * tout);

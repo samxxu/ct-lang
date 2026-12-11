@@ -561,6 +561,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_pkg_ct_PkgGitNs_pkgo_scrub(struct pkg_Pkg * self_, const char * in, char * * out, int * cap);
 int ct_pkg_ct_PkgGitNs_pkgo_git_diag(struct pkg_Pkg * self_, const char * errfile, const char * cache, const char * spec);

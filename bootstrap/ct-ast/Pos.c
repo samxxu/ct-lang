@@ -551,6 +551,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 struct source_Pos ct_source_ct_PosNs_new(int ln, int cl);
 int ct_source_ct_PosNs_eq(struct source_Pos a, struct source_Pos b);

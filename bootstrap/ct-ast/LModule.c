@@ -762,6 +762,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct lir_LModulePlanOps_vtbl ct_lir_LModulePlan_lir_LModulePlanOps_vtable;
 
 struct lir_ct_lshellrow {

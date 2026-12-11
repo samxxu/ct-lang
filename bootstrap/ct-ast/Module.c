@@ -660,6 +660,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct build_ModuleOps_vtbl ct_build_Module_build_ModuleOps_vtable;
 const struct build_ModulePathOps_vtbl ct_build_ct_ModulePaths_build_ModulePathOps_vtable;
 const struct build_ModuleScanOps_vtbl ct_build_ct_ModuleScan_build_ModuleScanOps_vtable;

@@ -554,6 +554,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_grammar_ct_StmtScopeNs_var_scope(struct symbols_Symbols * sym, int vi);
 int ct_grammar_ct_StmtScopeNs_outlives(struct symbols_Symbols * sym, int target, int source);

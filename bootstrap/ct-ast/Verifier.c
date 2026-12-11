@@ -611,6 +611,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 void ct_tir_Verifier_set_quiet(int quiet);
 int ct_tir_Verifier_error_count();

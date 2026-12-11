@@ -554,6 +554,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 void ct_build_ct_CheckBoundaryNs_check_boundary_bind(void * ty, void * mem);
 int ct_build_ct_CheckBoundaryNs_check_boundary_reset(struct program_Program * prog, int check_mode, int types_level);

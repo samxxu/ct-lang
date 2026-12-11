@@ -566,6 +566,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_emit_ct_EmitTextNs_dims(const char * dims);
 int ct_emit_ct_EmitTextNs_hoist(int n, char * out, int cap, int * depth);

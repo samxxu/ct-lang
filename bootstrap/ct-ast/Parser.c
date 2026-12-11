@@ -632,6 +632,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct grammar_ParseTopOps_vtbl ct_grammar_ct_ParseDecl_grammar_ParseTopOps_vtable;
 const struct grammar_ParseTopOwnOps_vtbl ct_grammar_ct_ParseDecl_grammar_ParseTopOwnOps_vtable;
 const struct grammar_ParseDeclAheadOps_vtbl ct_grammar_ct_ParseDecl_grammar_ParseDeclAheadOps_vtable;

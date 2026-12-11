@@ -563,6 +563,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct semantics_ct_TypeInitRewriteOps_vtbl ct_semantics_ct_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_vtable;
 
 struct semantics_ct_TypeInitRewriteNs * ct_semantics_ct_TypeInitRewriteNs_get();

@@ -708,6 +708,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 struct tir_TModule * ct_tir_TModule_get();
 int ct_tir_ct_TmodTypes_tir_type_intern(struct tir_TModule * m, const char * spelling, int in_template, int * created);

@@ -573,6 +573,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 struct emit_LirCondOps_vtbl {
     int (*cond_group)(void *, const char *, int, const char * *, const char * *);
     int (*cond_row)(void *, const char *, const char *, const char *, int, FILE *);

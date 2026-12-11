@@ -576,6 +576,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 extern const struct grammar_StmtMatchPatternOps_vtbl ct_grammar_ct_StmtMatch_grammar_StmtMatchPatternOps_vtable;
 extern const struct grammar_StmtMatch_vtbl ct_grammar_ct_StmtMatch_grammar_StmtMatch_vtable;
 extern const struct grammar_StmtMatchExprOps_vtbl ct_grammar_ct_StmtMatch_grammar_StmtMatchExprOps_vtable;

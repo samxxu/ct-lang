@@ -581,6 +581,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 struct build_ModulePathOps_vtbl {
     void (*pkgroot_note_builtin)(void *, const char *, const char *);
     int (*pkgroot_under)(void *, const char *, const char *, size_t *);

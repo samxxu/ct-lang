@@ -554,6 +554,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 struct grammar_CallSite {
     char io_names[4096][64];
     int io_owner[4096];

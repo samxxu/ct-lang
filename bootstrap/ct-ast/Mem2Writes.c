@@ -568,6 +568,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 typedef struct grammar_ct_mem2_arg {
     int caller;

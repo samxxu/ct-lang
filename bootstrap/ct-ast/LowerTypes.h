@@ -568,6 +568,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 extern const struct lir_LwTypesRec_vtbl ct_lir_LowerSession_lir_LwTypesRec_vtable;
 
 struct lir_ct_LwTypesNs1 {

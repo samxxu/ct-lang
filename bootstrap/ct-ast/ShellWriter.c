@@ -622,6 +622,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct emit_ShellWriterOps_vtbl ct_emit_ShellWriter_emit_ShellWriterOps_vtable;
 const struct emit_ShellHeaderOps_vtbl ct_emit_ShellWriter_emit_ShellHeaderOps_vtable;
 const struct emit_ShellHeaderWriteOps_vtbl ct_emit_ShellWriter_emit_ShellHeaderWriteOps_vtable;

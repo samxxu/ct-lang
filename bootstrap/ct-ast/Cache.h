@@ -561,6 +561,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 struct build_CacheOps_vtbl {
     unsigned long (*digest)(void *, const char *);
     int (*key)(void *, const char *, const char *, unsigned long, int, int, int, const char *, unsigned long, char * *, int *);

@@ -569,6 +569,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 struct semantics_OwnRec_vtbl {
     int (*sb_expr_is_zero)(void *, struct semantics_ct_OwnHost *, int);
     const char * (*sb_expr_type_text)(void *, struct semantics_ct_OwnHost *, int);

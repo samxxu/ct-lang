@@ -554,6 +554,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct build_ct_UnitGraphNsRecOps_vtbl ct_build_ct_UnitGraphNsRec_build_ct_UnitGraphNsRecOps_vtable;
 
 int ct_build_ct_UnitGraphNs_unitgraph_reaches(struct build_UnitGraph * g, int from, int to);

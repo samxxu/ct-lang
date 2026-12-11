@@ -638,6 +638,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct grammar_ExprOptional_vtbl ct_grammar_ct_ExprOptional_grammar_ExprOptional_vtable;
 const struct grammar_ExprTraitInst_vtbl ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_vtable;
 

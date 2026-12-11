@@ -572,6 +572,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_semantics_ct_BuildChecksAbiNs_build_checks_tag_forward_ptrs(struct program_Program * prog, void * symp);
 int ct_semantics_ct_BuildChecksAbiNs_build_checks_inst_count(void * symp);

@@ -578,6 +578,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 void ct_cli_ct_driver_bind(void *, void *, void *, void *, void *, void *, const char *);
 int ct_cli_ct_driver_run(int, char * *);
 

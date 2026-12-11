@@ -555,6 +555,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct build_AmalgamBufOps_vtbl ct_build_ct_amal_buf_build_AmalgamBufOps_vtable;
 const struct build_AmalgamListOps_vtbl ct_build_ct_amal_list_build_AmalgamListOps_vtable;
 const struct build_AmalgamWriterOps_vtbl ct_build_AmalgamWriter_build_AmalgamWriterOps_vtable;

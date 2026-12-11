@@ -577,6 +577,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_grammar_parse_entry_visible_aliases(struct program_Program *, int, int (*)(void *, int, int), void *);
 void ct_grammar_ct_PuCfg_set_sym(void * symp);

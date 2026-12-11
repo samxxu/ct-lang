@@ -585,6 +585,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 extern const struct emit_EmitOps_vtbl ct_emit_Emitter_emit_EmitOps_vtable;
 
 struct emit_ct_EmitRun {

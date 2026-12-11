@@ -580,6 +580,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 void ct_tir_TGraph_reset(struct tir_TGraph *);
 void ct_tir_TGraph_dispose(struct tir_TGraph *);

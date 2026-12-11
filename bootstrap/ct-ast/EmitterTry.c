@@ -560,6 +560,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct emit_EmitterTryOps_vtbl ct_emit_Emitter_emit_EmitterTryOps_vtable;
 
 const char * ct_emit_Emitter_emit_try_result_tag(struct emit_Emitter *, const char * ctype);

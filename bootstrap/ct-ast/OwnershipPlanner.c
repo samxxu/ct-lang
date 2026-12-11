@@ -594,6 +594,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct semantics_OwnRec_vtbl ct_semantics_ct_OwnPlanner_semantics_OwnRec_vtable;
 
 struct semantics_sb_live_row {

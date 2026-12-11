@@ -558,6 +558,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 const char * ct_semantics_ct_TypeCheckNs_type_key_text(const char * in);
 int ct_semantics_ct_TypeCheckNs_tc_fail(struct semantics_TypeCheck * self_, const char * msg);

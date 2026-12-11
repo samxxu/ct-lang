@@ -642,6 +642,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_grammar_Expr_bind_conv_struct_like(struct grammar_Expr *, const char * t);
 const char * ct_grammar_Expr_bind_conv_ibase_text(struct grammar_Expr *, const char * stype, int * is_ptr);

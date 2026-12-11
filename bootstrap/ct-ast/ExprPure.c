@@ -561,6 +561,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_grammar_ct_ExprPureNs_arg_count(struct ast_Arena * a, int first);
 int ct_grammar_ct_ExprPureNs_slice_range_ahead(struct lex_TokenStream * ts);

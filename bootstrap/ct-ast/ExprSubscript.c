@@ -648,6 +648,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct grammar_ExprSubscript_vtbl ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_vtable;
 
 struct grammar_ct_ExprSubscript * ct_grammar_ct_ExprSubscriptNs_host();

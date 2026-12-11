@@ -641,6 +641,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct grammar_StmtUninit_vtbl ct_grammar_ct_StmtUninit_grammar_StmtUninit_vtable;
 
 struct grammar_ct_StmtUninit * ct_grammar_ct_StmtUninitNs_host();

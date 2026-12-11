@@ -558,6 +558,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 void ct_semantics_ct_CheckEntryNs_ct_check_entry_bind(void * ty, void * mem);
 int ct_semantics_ct_CheckOpts_reset(struct semantics_ct_CheckOpts *, struct semantics_ct_CheckPoint * out);

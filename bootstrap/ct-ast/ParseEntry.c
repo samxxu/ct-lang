@@ -558,6 +558,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 static __attribute__((unused)) int ct_sem_own_reserve(void *, int);
 static __attribute__((unused)) int ct_sem_mark_owned(void *, int, int);

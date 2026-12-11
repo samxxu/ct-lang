@@ -667,6 +667,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 const struct emit_EmitInvariant_vtbl ct_emit_Emitter_emit_EmitInvariant_vtable;
 
 /* selfhost/ct-ast/emit/EmitInvariant.h.ct:150 */

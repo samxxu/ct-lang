@@ -560,6 +560,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 void ct_semantics_ct_TraitSlotNs_ct_trait_slot_set_sym(struct symbols_Symbols * sym);
 int ct_semantics_ct_TraitSlotNs_ct_overload_count(int impl_node, const char * name);

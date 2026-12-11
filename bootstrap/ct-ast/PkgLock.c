@@ -565,6 +565,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_pkg_ct_PkgLockNs_pkgo_lock_reserve(struct pkg_ct_LockBuffer * lock, int need);
 int ct_pkg_ct_PkgLockNs_pkg_lockrows_ensure(struct pkg_LockRow * * rows, int * cap, int need);

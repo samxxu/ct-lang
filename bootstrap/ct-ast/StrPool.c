@@ -552,6 +552,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 struct ast_StrPool * ct_ast_ct_StrPoolNs_strpool_get();
 int ct_ast_ct_StrPoolNs_strpool_begin();

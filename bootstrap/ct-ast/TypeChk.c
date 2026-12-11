@@ -553,6 +553,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 void ct_grammar_ct_TypeChkNs_chk_bind(struct grammar_ct_ChkHost * host);
 void ct_grammar_ct_TypeChkNs_chk_pos_set(struct grammar_ct_ChkPos * p, struct source_Pos srcpos, int arg);

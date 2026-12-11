@@ -618,6 +618,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 void ct_lir_ct_LverNs1_ct_lir_verify_set_quiet(int quiet);
 void ct_lir_ct_LverNs1_lfail(struct lir_LModule * l, int file, struct source_Pos srcpos, const char * code, const char * msg);

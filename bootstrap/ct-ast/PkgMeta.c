@@ -563,6 +563,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_pkg_ct_PkgMetaNs_pkg_read_meta(const char * dir, const char * * cflags, const char * * ldflags, const char * * req);
 int ct_pkg_ct_PkgMetaNs_pkg_read_identity(const char * dir, const char * * publisher, char * * nsroot);

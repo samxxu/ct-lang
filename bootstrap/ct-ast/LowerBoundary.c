@@ -553,6 +553,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_build_ct_LowerBoundaryNs_lower_boundary_on();
 int ct_build_ct_LowerBoundaryNs_lower_boundary_emit_on();

@@ -560,6 +560,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 const char * ct_symbols_ct_TypeTextNs_adt_strip_text(const char * in);
 const char * ct_symbols_ct_TypeTextNs_generic_subst_text(const char * in, const char * word, const char * repl);

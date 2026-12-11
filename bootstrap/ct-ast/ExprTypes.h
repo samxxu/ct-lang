@@ -581,6 +581,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 struct grammar_ExprTypesOps_vtbl {
     int (*ck_callptr_args)(void *, struct grammar_ct_ExprTypes *, const char *, const char *, int, struct source_Pos);
     int (*ck_brace_init)(void *, struct grammar_ct_ExprTypes *, const char *, const char *, struct source_Pos);

@@ -557,6 +557,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 void * ct_pkg_ct_PkgTextNs_pkgo_owned_alloc(struct pkg_Pkg * self_, size_t size);
 char * ct_pkg_ct_PkgTextNs_pkg_pathf(struct pkg_Pkg * self_, const char * fmt, ...);

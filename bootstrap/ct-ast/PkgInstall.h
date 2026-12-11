@@ -568,6 +568,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 struct pkg_GitFetcherOps_vtbl {
     int (*init)(void *, struct pkg_Pkg *, int);
     int (*fetch)(void *, struct pkg_ct_Fetched *, const char *, const char *, const char *, const char *, const char *, int);

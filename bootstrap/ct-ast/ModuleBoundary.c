@@ -565,6 +565,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_build_ct_ModuleBoundaryNs_c_manifest_boundary(const char * dir);
 int ct_build_ct_ModuleBoundaryNs_ct_append_flags(char * * buf, int * cap, int init, const char * val);

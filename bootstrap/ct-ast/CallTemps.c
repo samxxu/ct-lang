@@ -551,6 +551,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 int ct_ast_ct_CallTempsNs_calltemps_nargtemp();
 void ct_ast_ct_CallTempsNs_calltemps_set_nargtemp(int v);

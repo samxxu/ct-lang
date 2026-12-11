@@ -560,6 +560,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 struct semantics_ct_DiagApiNs {
 };
 struct semantics_ct_DiagWarnNs {

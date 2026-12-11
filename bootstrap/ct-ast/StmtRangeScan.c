@@ -559,6 +559,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 void ct_grammar_ct_StmtRangeScanNs_range_spelling(struct lex_TokenStream * ts, char * out, int cap);
 const char * ct_grammar_ct_StmtRangeScanNs_range_spelling_text(struct lex_TokenStream * ts);

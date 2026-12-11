@@ -552,6 +552,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct MainNs;
 
 void ct_program_ct_BuildCtxNs_build_ctx_bind(struct program_BuildCtx * ctx, void * arena, void * sym);
 /* selfhost/ct-ast/program/BuildCtx.h.ct:34 */
