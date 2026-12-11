@@ -2,6 +2,49 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.7.5（2026-12-11）
+
+> patch：**供应链安全缺陷修复**（SH-157）——`bootstrap/ct-ast` 用
+> `find -type f` 枚举（符号链接不可见），却用 `"$dir"/*.c` 编译（符号链接
+> 被跟随）。在 seed 目录放 `ln -s .hidden_payload zz.c`，manifest、名字集合
+> 与两轮逐字节检查全部保持绿色，链接目标却进入 `ct`。现在三个 seed 入口
+> （`check-seed.sh` / `seed-ct.sh` / `install.sh`）统一：seed 只接受普通
+> `.c`/`.h` 文件，symlink/目录/FIFO/socket/设备、隐藏文件与额外文件一律
+> fail closed；编译使用 manifest 校验后的显式文件列表，不再用 glob。
+> 正常 seed 的字节与两轮重建不变；用户语法、C ABI、`ABI_VERSION` 与既有
+> 诊断码不变。
+
+### seed 内容校验与显式编译清单
+
+- 新增 `selfhost/seed-files.sh`：唯一的 seed 内容规则——seed 目录必须是
+  真目录；每个直接子项必须是普通文件（符号链接、目录、FIFO、socket、
+  设备拒绝，CWE-59）；名字不得隐藏、必须是安全的 `*.c`/`*.h`
+  （`[A-Za-z_][A-Za-z0-9_.]*`）；manifest 必须恰好列出这些文件、无重复、
+  摘要相符。函数只读，违规时输出原因并返回非零。
+- `selfhost/check-seed.sh`：先校验目录与 manifest，失败时**不编译**直接
+  红；编译、两轮重建与手改负例都使用显式 `.c` 清单。新增第 6 组负例：
+  符号链接、FIFO、目录、隐藏 `.c`、额外文件各红，干净 fixture 作正控制。
+- `selfhost/seed-ct.sh`：`build` / `astsrc` / `exists` 先校验（目录 +
+  manifest）再按显式清单编译/复制；`SEED_CT_ROOT` 只替换数据树。
+- `install.sh`：下载/解包后、编译前内联同一套规则（保留对 v1.0+ 旧 ref
+  的兼容），再用显式文件列表编译，替代 `"$seed"/*.c`。
+- 同源加固：`check-ast.sh`、`test/run.sh`、`test/security/run.sh` 的
+  ASan 编译器、`make-dist.sh` 与 `gen-seed.sh` 的 seed 构建/冻结都走
+  同一校验与显式清单。
+
+### 测试
+
+- `test/security/run.sh` 新增 SEC-19：symlink `.c` 必须被 `seed-ct.sh
+  astsrc` 拒绝、`install.sh` 必须在编译前拒绝，共享校验器必须拒绝
+  symlink/FIFO/目录/隐藏 `.c`/额外文件，干净 fixture 与真实 seed 仍被接受；
+- 红证（`baseline: 642ec54fa`）：`EXPECTED-FAIL SEC-19`，`seed-ct.sh
+  astsrc` 把 `zz.c -> .hidden_payload` 拷成普通文件；
+- 绿证：`PASS SEC-19`（12 PASS / 0 EXPECTED-FAIL），`check-seed` 两轮
+  重建逐字节且第 6 组负例全红，`check-all: OK (10 hard gates)`、
+  goldens 33/33、emit 4/4、pkg、security 与 sanitizer 全绿；
+- seed 重钉 `v1.7.5`；`CTC_VERSION`、install 默认 ref、README/docs/AGENTS
+  与 p80/p81/p82 探针同步。
+
 ## v1.7.4（2026-12-11）
 
 > patch：**安全缺陷修复**（SH-164）——`#line` / 生成物注释 / 生成
