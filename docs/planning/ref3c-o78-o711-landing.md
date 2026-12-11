@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3c-O78-O711-LANDING-1`（O7.8–O7.11 合并落地记录；无 phase 号、不 bump、不打 tag、不 push） |
-| 状态 | **已交付（2026-12-11）**：四批 30 个 unit 的 277 条未标自由函数 → **0**；`pure` 26 → **0**；`ct-free-baseline.tsv` 只剩注释头 |
+| 状态 | **已交付（2026-12-11）**：四批 29 个 baseline unit 的 277 条未标自由函数 → **0**（加 O7.11 的 3 个 tagged-only unit，共 32 个 unit）；`pure` 26 → **0**；`ct-free-baseline.tsv` 只剩注释头 |
 | 基线 | `1bf5dd640`（O7.7 收口后 HEAD；v1.7.0；277 条 / 30 unit） |
 | 依据 | [REF-3c 计划](ref3c-free-function-closeout.md) · [D-067](../decisions/D-067.md) · [O7.0 裁定](../design/ref3c-o70-rulings.md) · [O7.7 落地记录](ref3c-o77-landing.md) |
 | 性质 | selfhost 结构重构；不改用户语法、C ABI、诊断文本/码、goldens 期望、版本 |
@@ -26,7 +26,7 @@
 
 | 项 | 收口值 |
 | --- | --- |
-| `free_fn_check` | `0 legacy free function(s)`，112 tagged（`ffi` 28 / `entry` 8 / `callback` 76；`pure` 0） |
+| `free_fn_check` | `0 legacy free function(s)`，118 tagged（`ffi` 34 / `entry` 8 / `callback` 76；`pure` 0） |
 | `ct-free-baseline.tsv` | 只有 4 行注释头 + `# baseline: 1bf5dd640`，0 数据行 |
 | `type_level_check` | 245 behaviour type(s)，0 pinned，0 new free instance/factory |
 | `type_cap_report` | 71 pinned / 31 over-cap / 40 row-with-methods / 0 removed |
@@ -39,7 +39,7 @@
 | unit | 旧 | 新 | 宿主（方法数） |
 | --- | ---: | ---: | --- |
 | `semantics/BuildChecks.h.ct` | 24 | 0 | `ct_BuildChecksNs` 12 + `ct_BuildChecksAbiNs` 12 |
-| `program/BuildApi.h.ct` | 16 | 0 | `ct_BuildApiNs` 8 + `ct_BuildTextNs` 8 |
+| `program/BuildApi.h.ct` | 16 | 0 | `ct_BuildApiNs` 7 + `ct_BuildTextNs` 6 + 3 变参 `ffi` |
 | `semantics/DiagApi.h.ct` | 14 | 0 | `ct_DiagWarnNs` 6 + `ct_DiagApiNs` 8 |
 | `semantics/TraitSlot.h.ct` | 8 | 0 | `ct_TraitSlotNs` 8 |
 | `semantics/CheckEntry.h.ct` | 7 | 0 | `ct_CheckEntryNs` 7（`ct_CheckOpts` 原方法不动） |
@@ -63,7 +63,7 @@
 | `pkg/PkgMeta.h.ct` | 23 | 0 | `ct_PkgMetaNs` 12 + `ct_PkgMetaIndexNs` 11 |
 | `pkg/PkgStore.h.ct` | 22 | 0 | `ct_PkgShaNs` 11 + `ct_PkgStoreNs` 11（+2 个递归对象） |
 | `pkg/Pkg.h.ct` | 17 | 0 | `ct_PkgCommandNs` 10 + 7 free（5 `ffi` + 2 `entry`） |
-| `pkg/PkgText.h.ct` | 15 | 0 | `ct_PkgTextNs` 8 + `ct_PkgTextBufNs` 7 |
+| `pkg/PkgText.h.ct` | 15 | 0 | `ct_PkgTextNs` 5 + `ct_PkgTextBufNs` 7 + 3 变参 `ffi` |
 | `pkg/PkgLock.h.ct` | 12 | 0 | `ct_PkgLockNs` 12 |
 | `pkg/PkgGit.h.ct` | 8 | 0 | `ct_PkgGitNs` 8 |
 | `pkg/PkgIndex.h.ct` | 6 | 0 | `ct_IndexModelNs` 6 |
@@ -127,7 +127,7 @@
 
 ```console
 $ python3 tools/gates/free_fn_check.py --root . --ratchet
-free_fn_check: OK (18 unit(s), 0 legacy free function(s), 112 tagged exception(s))
+free_fn_check: OK (20 unit(s), 0 legacy free function(s), 118 tagged exception(s))
 
 $ python3 tools/gates/type_level_check.py --root .
 type_level_check: OK (245 behaviour type(s), 0 pinned type(s), 0 new free instance/factory)
@@ -166,7 +166,13 @@ $ grep -E '^#define CTC_VERSION' selfhost/ct-ast/main.ct
 2. **`ct_index_*` 标 `entry`**：`ct index` 命令入口不是 `ct_pkg_*` 面，
    按 §2.3 “命令入口”归类；两条都在 `pkg/Pkg.h.ct` 的 C ABI 原型中保留。
 3. **`pure`/`factory` 未新增**：最终 `pure = 0`、`factory = 0`；tagged
-   集合是 `ffi`/`entry`/`callback` 的子集（112 条）。
+   集合是 `ffi`/`entry`/`callback` 的子集（118 条）。
+6. **6 条变参 helper 保留自由函数并标 `ffi`**：`pkg_pathf` /
+   `pkg_text_printf` / `pkg_text_setf` / `prog_fmt` / `prog_text_fmt` /
+   `prog_text_printf`。方法化后 Ct 对“变参方法调用”发出
+   `... arguments ... passed through unchecked` 警告，dogfood/seed 编译
+   会新增诊断；REF-3c 不改诊断，故这 6 条留在 C 链接面（`pub` 单元 API
+   不变），其余 271 条全部方法化。
 4. **`test/ref1/check_emit_entry.py` 的既有红**：`Module.h.ct` 注释里
    出现一次 `import symbols::SymbolsTypeText`，被 fixture 的
    `\bsymbols::` 计数命中（ceiling 0）。该行在基线 `1bf5dd640` 就存在
@@ -179,7 +185,7 @@ $ grep -E '^#define CTC_VERSION' selfhost/ct-ast/main.ct
 
 每个 unit 两个相邻提交：`test(ref1): REF-3c <batch> <unit> 形状红` 在
 前，实现提交在后；红证含 `baseline: <实现前 sha>` 与夹具原始输出。四批
-共 68 个提交（`1bf5dd640..HEAD`），逐 unit 可独立 `git revert`；seed 与
+共 71 个 unit/夹具/修复提交 + 1 个收口文档提交（`1bf5dd640..HEAD` 共 72），逐 unit 可独立 `git revert`；seed 与
 `bootstrap/MANIFEST.sha256` 随每个实现提交重钉（B11）。
 
 | 批次 | 首 unit 提交 | 末 unit 提交 |

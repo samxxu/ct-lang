@@ -15,7 +15,7 @@
       76，seed 两轮逐字节不变）
      （REF-3c O7.6 后复测：发射 C 177718 -> 179110（+1392：Symbols /
       diag / source 的静态 namespace 与伴生方法）
-     （REF-3c O7.8–O7.11 后复测：发射 C 183294 -> 188771（+5477：30 个 unit 的静态 namespace/方法声明）；O7.7 时为 179110 -> 183294（+4184：27 个 grammar
+     （REF-3c O7.8–O7.11 后复测：发射 C 183294 -> 188771（+5477：32 个 unit 的静态 namespace/方法声明）；O7.7 时为 179110 -> 183294（+4184：27 个 grammar
       unit 的静态 namespace 声明/原型、单例 accessor 与 seed 重排；切片清单
       仍为 76，seed 两轮逐字节不变）
      (REF-3c O7.3 后复测：发射 C 171415 -> 173121（+1706：LIR 降级单元的
