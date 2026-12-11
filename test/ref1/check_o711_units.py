@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "gates"))
 import p85_inventory as inv  # noqa: E402
 from free_fn_check import labels_for  # noqa: E402
 
-LANDED = ["AmalgamWriter"]
+LANDED = ["AmalgamWriter", "Module"]
 
 UNIT_PATH = {
     "AmalgamWriter": "build/AmalgamWriter.h.ct",
