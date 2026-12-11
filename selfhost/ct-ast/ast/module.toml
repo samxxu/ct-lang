@@ -1,6 +1,6 @@
 # REF-1 W6d: one module directory, one declaration (D-040 D2).
 module = "ast"
 owns = ["Arena.h.ct", "CallTemps.h.ct", "NodeRef.h.ct", "StrPool.h.ct"]
-types = ["Arena", "ct_ArgTemp", "CallTemps", "Node", "NodeKind", "NodeRef", "ct_OutConv", "StrPool"]
+types = ["Arena", "ct_ArgTemp", "CallTemps", "Node", "NodeKind", "NodeRef", "ct_OutConv", "StrPool", "ct_NodeRefNs"]
 exports = ["Arena", "NodeRef"]
 deps = ["source"]

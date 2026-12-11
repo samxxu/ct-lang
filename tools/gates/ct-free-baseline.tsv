@@ -3,7 +3,6 @@
 # Regenerate: python3 tools/gates/free_fn_check.py --write-baseline
 # baseline: 11542cb05
 selfhost/ct-ast/ast/CallTemps.h.ct	7
-selfhost/ct-ast/ast/NodeRef.h.ct	3
 selfhost/ct-ast/ast/StrPool.h.ct	5
 selfhost/ct-ast/build/BuiltinLayer.h.ct	12
 selfhost/ct-ast/build/CheckBoundary.h.ct	8

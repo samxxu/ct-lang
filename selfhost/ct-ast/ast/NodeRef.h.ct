@@ -11,29 +11,43 @@ import ast::Arena;
 
 namespace ast;
 
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_NodeRefNs {
+}
+
 pub struct NodeRef {
     struct Arena *arena;
     int index;
 }
 
-pub struct NodeRef noderef_new(struct Arena *a, int index)
+struct ct_NodeRefNs;
+impl ct_NodeRefNs {
+pub static struct NodeRef noderef_new(struct Arena *a, int index)
 {
     struct NodeRef r;
     r.arena = a;
     r.index = index;
     return r;
 }
+}
 
-pub int noderef_index(struct NodeRef r)
+struct ct_NodeRefNs;
+impl ct_NodeRefNs {
+pub static int noderef_index(struct NodeRef r)
 {
     return r.index;
 }
+}
 
-pub int noderef_kind(struct NodeRef r)
+struct ct_NodeRefNs;
+impl ct_NodeRefNs {
+pub static int noderef_kind(struct NodeRef r)
 {
     struct Node *n;
 
     n = r.arena->node(r.index);
     if (!n) return -1;
     return n->kind;
+}
 }
