@@ -301,6 +301,8 @@ struct program_Program;
 struct program_ct_BuildTextNs;
 struct program_ct_BuildApiNs;
 struct program_BuildApi;
+struct build_ct_AmalgamWriterScanNs;
+struct build_ct_AmalgamWriterTextNs;
 struct build_ct_amal_buf;
 struct build_ct_amal_item;
 struct build_ct_amal_list;

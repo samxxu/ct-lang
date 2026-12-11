@@ -304,6 +304,8 @@ struct program_Program;
 struct program_ct_BuildTextNs;
 struct program_ct_BuildApiNs;
 struct program_BuildApi;
+struct build_ct_AmalgamWriterScanNs;
+struct build_ct_AmalgamWriterTextNs;
 struct build_ct_amal_buf;
 struct build_ct_amal_item;
 struct build_ct_amal_list;
@@ -696,6 +698,10 @@ extern const struct build_AmalgamTrimOps_vtbl ct_build_ct_AmalgamTrim_build_Amal
 extern const struct build_AmalgamTrimVtableOps_vtbl ct_build_ct_AmalgamTrim_build_AmalgamTrimVtableOps_vtable;
 extern const struct build_AmalgamTrimFileOps_vtbl ct_build_ct_AmalgamTrim_build_AmalgamTrimFileOps_vtable;
 
+struct build_ct_AmalgamWriterScanNs {
+};
+struct build_ct_AmalgamWriterTextNs {
+};
 struct build_ct_amal_buf {
     char * p;
     int len;
@@ -792,5 +798,21 @@ int ct_build_ct_amalgam_trim_single(const char *);
 int ct_build_ct_amalgam_trim_compile(const char *);
 int ct_build_ct_amalgam_trim_user(const char *);
 int ct_build_ct_amalgam_strip_tags(const char *);
+int ct_build_ct_AmalgamWriterTextNs_amal_space(int c);
+int ct_build_ct_AmalgamWriterTextNs_amal_ident_start(int c);
+int ct_build_ct_AmalgamWriterTextNs_amal_ident(int c);
+char * ct_build_ct_AmalgamWriterTextNs_amal_dup(const char * s);
+int ct_build_ct_AmalgamWriterTextNs_norm_eq(const char * a, const char * b);
+void ct_build_ct_AmalgamWriterTextNs_strip_attr(const char * s, char * out, int cap);
+int ct_build_ct_AmalgamWriterTextNs_is_keyword(const char * s);
+int ct_build_ct_AmalgamWriterTextNs_item_name(const char * text, char * out, int cap);
+int ct_build_ct_AmalgamWriterTextNs_text_is_forward(const char * text);
+int ct_build_ct_AmalgamWriterTextNs_text_is_type(const char * text);
+int ct_build_ct_AmalgamWriterTextNs_text_is_def(const char * text);
+int ct_build_ct_AmalgamWriterScanNs_seek_nl(const char * t, int len, int pos);
+int ct_build_ct_AmalgamWriterScanNs_next_item(const char * t, int len, int * pos, int * start, int * nlen);
+int ct_build_ct_AmalgamWriterScanNs_item_copy(const char * t, int start, int nlen, char * * out);
+int ct_build_ct_AmalgamWriterScanNs_tr_is_ident_start(int c);
+int ct_build_ct_AmalgamWriterScanNs_tr_is_ident(int c);
 
 #endif

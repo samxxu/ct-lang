@@ -55,6 +55,16 @@ import program::BuildApi;
 
 namespace build;
 
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_AmalgamWriterScanNs {
+}
+
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_AmalgamWriterTextNs {
+}
+
 /* ------------------------------------------------------------------------- */
 /* Pure byte scanners (ct-free: pure)                                        */
 /*                                                                          */
@@ -64,29 +74,40 @@ namespace build;
 /* ------------------------------------------------------------------------- */
 
 /* ct-free: pure -- stateless byte scanner shared by writer and trim */
-static int amal_space(int c)
+struct ct_AmalgamWriterTextNs;
+impl ct_AmalgamWriterTextNs {
+pub static int amal_space(int c)
 {
     return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 }
-
-/* ct-free: pure -- stateless byte scanner shared by writer and trim */
-static int amal_ident_start(int c)
-{
-    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_';
 }
 
 /* ct-free: pure -- stateless byte scanner shared by writer and trim */
-static int amal_ident(int c)
+struct ct_AmalgamWriterTextNs;
+impl ct_AmalgamWriterTextNs {
+pub static int amal_ident_start(int c)
+{
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_';
+}
+}
+
+/* ct-free: pure -- stateless byte scanner shared by writer and trim */
+struct ct_AmalgamWriterTextNs;
+impl ct_AmalgamWriterTextNs {
+pub static int amal_ident(int c)
 {
     /* LANG-53 S2: D-028 spells an overloaded or keyed method with a `$` in
        its C name (`ct_Grid_Table_get$int`). The identifiers of the generated
        C therefore include `$`; without it the vtable trim would read the slot
        `get$char_2a` as `get` and prune a live table to `{ 0 }`. */
-    return amal_ident_start(c) || (c >= '0' && c <= '9') || c == '$';
+    return ct_AmalgamWriterTextNs::amal_ident_start(c) || (c >= '0' && c <= '9') || c == '$';
+}
 }
 
 /* ct-free: pure -- stateless byte scanner shared by writer and trim */
-static char *amal_dup(const char *s)
+struct ct_AmalgamWriterTextNs;
+impl ct_AmalgamWriterTextNs {
+pub static char *amal_dup(const char *s)
 {
     size_t n;
     char *p;
@@ -98,22 +119,28 @@ static char *amal_dup(const char *s)
     memcpy(p, s, n);
     return p;
 }
+}
 
 /* ct-free: pure -- stateless byte scanner shared by writer and trim */
-static int norm_eq(const char *a, const char *b)
+struct ct_AmalgamWriterTextNs;
+impl ct_AmalgamWriterTextNs {
+pub static int norm_eq(const char *a, const char *b)
 {
     for (;;) {
-        while (*a && amal_space((unsigned char)*a)) a++;
-        while (*b && amal_space((unsigned char)*b)) b++;
+        while (*a && ct_AmalgamWriterTextNs::amal_space((unsigned char)*a)) a++;
+        while (*b && ct_AmalgamWriterTextNs::amal_space((unsigned char)*b)) b++;
         if (*a != *b) return 0;
         if (!*a) return 1;
         a++;
         b++;
     }
 }
+}
 
 /* ct-free: pure -- stateless byte scanner shared by writer and trim */
-static void strip_attr(const char *s, char *out, int cap)
+struct ct_AmalgamWriterTextNs;
+impl ct_AmalgamWriterTextNs {
+pub static void strip_attr(const char *s, char *out, int cap)
 {
     int o, i, depth;
 
@@ -123,7 +150,7 @@ static void strip_attr(const char *s, char *out, int cap)
         if (strncmp(s + i, "__attribute__", 13) == 0) {
             int j;
             j = i + 13;
-            while (s[j] && amal_space((unsigned char)s[j])) j++;
+            while (s[j] && ct_AmalgamWriterTextNs::amal_space((unsigned char)s[j])) j++;
             if (s[j] == '(') {
                 depth = 0;
                 while (s[j]) {
@@ -145,9 +172,12 @@ static void strip_attr(const char *s, char *out, int cap)
     }
     out[o] = 0;
 }
+}
 
 /* ct-free: pure -- stateless byte scanner shared by writer and trim */
-static int is_keyword(const char *s)
+struct ct_AmalgamWriterTextNs;
+impl ct_AmalgamWriterTextNs {
+pub static int is_keyword(const char *s)
 {
     static const char *const kw[] = {
         "static", "void", "int", "char", "long", "short", "unsigned",
@@ -160,9 +190,12 @@ static int is_keyword(const char *s)
         if (strcmp(s, kw[i]) == 0) return 1;
     return 0;
 }
+}
 
 /* ct-free: pure -- stateless byte scanner shared by writer and trim */
-static int item_name(const char *text, char *out, int cap)
+struct ct_AmalgamWriterTextNs;
+impl ct_AmalgamWriterTextNs {
+pub static int item_name(const char *text, char *out, int cap)
 {
     char *line = program::ct_BuildApiNs::prog_alloc(4096);
     char *clean = program::ct_BuildApiNs::prog_alloc(4096);
@@ -180,7 +213,7 @@ static int item_name(const char *text, char *out, int cap)
     out[0] = 0;
     if (!line || !clean || !tok) return 0;
     p = text;
-    while (*p && amal_space((unsigned char)*p)) p++;
+    while (*p && ct_AmalgamWriterTextNs::amal_space((unsigned char)*p)) p++;
     /* An anonymous aggregate definition: the name follows the last '}'. */
     if (strncmp(p, "static struct {", 15) == 0
         || strncmp(p, "static const struct {", 21) == 0
@@ -198,9 +231,9 @@ static int item_name(const char *text, char *out, int cap)
         }
         if (end > 0) {
             lp = p + end;
-            while (*lp && amal_space((unsigned char)*lp)) lp++;
+            while (*lp && ct_AmalgamWriterTextNs::amal_space((unsigned char)*lp)) lp++;
             o = 0;
-            while (amal_ident((unsigned char)*lp) && o < cap - 1) out[o++] = *lp++;
+            while (ct_AmalgamWriterTextNs::amal_ident((unsigned char)*lp) && o < cap - 1) out[o++] = *lp++;
             out[o] = 0;
             if (o > 0) return 0;
         }
@@ -211,9 +244,9 @@ static int item_name(const char *text, char *out, int cap)
         n++;
     }
     line[n] = 0;
-    strip_attr(line, clean, 4096);
+    ct_AmalgamWriterTextNs::strip_attr(line, clean, 4096);
     p = clean;
-    while (*p && amal_space((unsigned char)*p)) p++;
+    while (*p && ct_AmalgamWriterTextNs::amal_space((unsigned char)*p)) p++;
     paren = strchr(p, '(');
     eq = strchr(p, '=');
     semi = strchr(p, ';');
@@ -222,21 +255,21 @@ static int item_name(const char *text, char *out, int cap)
         last = 0;
         b = p;
         while (b < head_end) {
-            while (b < head_end && !amal_ident_start((unsigned char)*b)) b++;
+            while (b < head_end && !ct_AmalgamWriterTextNs::amal_ident_start((unsigned char)*b)) b++;
             if (b >= head_end) break;
             i = 0;
-            while (b < head_end && amal_ident((unsigned char)*b)
+            while (b < head_end && ct_AmalgamWriterTextNs::amal_ident((unsigned char)*b)
                    && i < 256 - 1)
                 tok[i++] = *b++;
             tok[i] = 0;
             tokcap = i;
             (void)tokcap;
-            if (!is_keyword(tok)) last = b - i;
+            if (!ct_AmalgamWriterTextNs::is_keyword(tok)) last = b - i;
         }
         if (last) {
             o = 0;
             b = last;
-            while (amal_ident((unsigned char)*b) && o < cap - 1) out[o++] = *b++;
+            while (ct_AmalgamWriterTextNs::amal_ident((unsigned char)*b) && o < cap - 1) out[o++] = *b++;
             out[o] = 0;
             return 0;
         }
@@ -256,9 +289,9 @@ static int item_name(const char *text, char *out, int cap)
                 i++;
                 continue;
             }
-            if (amal_ident_start((unsigned char)p[i])) {
+            if (ct_AmalgamWriterTextNs::amal_ident_start((unsigned char)p[i])) {
                 int j = i;
-                while (j < end && amal_ident((unsigned char)p[j])) j++;
+                while (j < end && ct_AmalgamWriterTextNs::amal_ident((unsigned char)p[j])) j++;
                 last = p + i;
                 i = j;
                 continue;
@@ -268,24 +301,27 @@ static int item_name(const char *text, char *out, int cap)
         if (last) {
             o = 0;
             b = last;
-            while (amal_ident((unsigned char)*b) && o < cap - 1) out[o++] = *b++;
+            while (ct_AmalgamWriterTextNs::amal_ident((unsigned char)*b) && o < cap - 1) out[o++] = *b++;
             out[o] = 0;
         }
     }
     return 0;
 }
+}
 
 /* ct-free: pure -- stateless byte scanner shared by writer and trim */
-static int text_is_forward(const char *text)
+struct ct_AmalgamWriterTextNs;
+impl ct_AmalgamWriterTextNs {
+pub static int text_is_forward(const char *text)
 {
     char *clean = program::ct_BuildApiNs::prog_alloc(4096);
     const char *p;
     int n;
 
     if (!clean) return 0;
-    strip_attr(text, clean, 4096);
+    ct_AmalgamWriterTextNs::strip_attr(text, clean, 4096);
     p = clean;
-    while (*p && amal_space((unsigned char)*p)) p++;
+    while (*p && ct_AmalgamWriterTextNs::amal_space((unsigned char)*p)) p++;
     if (!(strncmp(p, "struct ", 7) == 0 || strncmp(p, "union ", 6) == 0
           || strncmp(p, "enum ", 5) == 0))
         return 0;
@@ -293,32 +329,38 @@ static int text_is_forward(const char *text)
         || strchr(p, ','))
         return 0;
     n = (int)strlen(p);
-    while (n > 0 && amal_space((unsigned char)p[n - 1])) n--;
+    while (n > 0 && ct_AmalgamWriterTextNs::amal_space((unsigned char)p[n - 1])) n--;
     return n > 0 && p[n - 1] == ';';
+}
 }
 
 /* ct-free: pure -- stateless byte scanner shared by writer and trim */
-static int text_is_type(const char *text)
+struct ct_AmalgamWriterTextNs;
+impl ct_AmalgamWriterTextNs {
+pub static int text_is_type(const char *text)
 {
     char *clean = program::ct_BuildApiNs::prog_alloc(4096);
     const char *p;
     int n;
 
     if (!clean) return 0;
-    strip_attr(text, clean, 4096);
+    ct_AmalgamWriterTextNs::strip_attr(text, clean, 4096);
     p = clean;
-    while (*p && amal_space((unsigned char)*p)) p++;
+    while (*p && ct_AmalgamWriterTextNs::amal_space((unsigned char)*p)) p++;
     if (!(strncmp(p, "struct ", 7) == 0 || strncmp(p, "union ", 6) == 0
           || strncmp(p, "enum ", 5) == 0 || strncmp(p, "typedef ", 8) == 0))
         return 0;
     if (!strchr(p, '{')) return 0;
     n = (int)strlen(p);
-    while (n > 0 && amal_space((unsigned char)p[n - 1])) n--;
+    while (n > 0 && ct_AmalgamWriterTextNs::amal_space((unsigned char)p[n - 1])) n--;
     return n >= 2 && p[n - 1] == ';' && p[n - 2] == '}';
+}
 }
 
 /* ct-free: pure -- stateless byte scanner shared by writer and trim */
-static int text_is_def(const char *text)
+struct ct_AmalgamWriterTextNs;
+impl ct_AmalgamWriterTextNs {
+pub static int text_is_def(const char *text)
 {
     const char *p;
     const char *end;
@@ -333,9 +375,9 @@ static int text_is_def(const char *text)
        rule drop the long function's static prototype. The last byte is read
        from the item itself, so length no longer changes the answer. */
     p = text;
-    while (*p && amal_space((unsigned char)*p)) p++;
+    while (*p && ct_AmalgamWriterTextNs::amal_space((unsigned char)*p)) p++;
     end = p + strlen(p);
-    while (end > p && amal_space((unsigned char)end[-1])) end--;
+    while (end > p && ct_AmalgamWriterTextNs::amal_space((unsigned char)end[-1])) end--;
     if (end <= p) return 0;
     if (end[-1] == '}') return 1;
     if (end[-1] != ';') return 0;
@@ -343,17 +385,23 @@ static int text_is_def(const char *text)
     semi = strchr(p, ';');
     return eq && (!semi || eq < semi);
 }
+}
 
 /* ct-free: pure -- stateless byte scanner shared by writer and trim */
-static int seek_nl(const char *t, int len, int pos)
+struct ct_AmalgamWriterScanNs;
+impl ct_AmalgamWriterScanNs {
+pub static int seek_nl(const char *t, int len, int pos)
 {
     while (pos < len && t[pos] != '\n') pos++;
     if (pos < len) pos++;
     return pos;
 }
+}
 
 /* ct-free: pure -- stateless byte scanner shared by writer and trim */
-static int next_item(const char *t, int len, int *pos, int *start, int *nlen)
+struct ct_AmalgamWriterScanNs;
+impl ct_AmalgamWriterScanNs {
+pub static int next_item(const char *t, int len, int *pos, int *start, int *nlen)
 {
     int p, s, depth, instr, incom, c, lastcode;
 
@@ -367,7 +415,7 @@ static int next_item(const char *t, int len, int *pos, int *start, int *nlen)
             return 0;
         }
         if (t[p] == '/' && p + 1 < len && t[p + 1] == '/') {
-            p = seek_nl(t, len, p);
+            p = ct_AmalgamWriterScanNs::seek_nl(t, len, p);
             continue;
         }
         if (t[p] == '/' && p + 1 < len && t[p + 1] == '*') {
@@ -382,7 +430,7 @@ static int next_item(const char *t, int len, int *pos, int *start, int *nlen)
             {
                 int k, digits = 0, colon = 0;
                 k = p - 3;
-                while (k > cs && amal_space((unsigned char)t[k])) k--;
+                while (k > cs && ct_AmalgamWriterTextNs::amal_space((unsigned char)t[k])) k--;
                 while (k > cs && t[k] >= '0' && t[k] <= '9') {
                     digits = 1;
                     k--;
@@ -427,7 +475,7 @@ static int next_item(const char *t, int len, int *pos, int *start, int *nlen)
     }
     s = p;
     if (t[p] == '#') {
-        p = seek_nl(t, len, p);
+        p = ct_AmalgamWriterScanNs::seek_nl(t, len, p);
         *pos = p;
         *start = s;
         *nlen = p - s;
@@ -449,7 +497,7 @@ static int next_item(const char *t, int len, int *pos, int *start, int *nlen)
             else if (c == instr) instr = 0;
             else lastcode = c;
         } else if (c == '/' && p + 1 < len && t[p + 1] == '/') {
-            p = seek_nl(t, len, p);
+            p = ct_AmalgamWriterScanNs::seek_nl(t, len, p);
             if (depth == 0 && (lastcode == ';' || lastcode == '}')) break;
             continue;
         } else if (c == '/' && p + 1 < len && t[p + 1] == '*') {
@@ -459,7 +507,7 @@ static int next_item(const char *t, int len, int *pos, int *start, int *nlen)
             instr = c;
             lastcode = c;
         } else {
-            if (!amal_space(c)) lastcode = c;
+            if (!ct_AmalgamWriterTextNs::amal_space(c)) lastcode = c;
             if (c == '{') depth++;
             else if (c == '}') depth--;
             else if (c == '\n' && depth == 0
@@ -473,15 +521,18 @@ static int next_item(const char *t, int len, int *pos, int *start, int *nlen)
     *nlen = p - s;
     return 2;
 }
+}
 
 /* ct-free: pure -- stateless byte scanner shared by writer and trim */
-static int item_copy(const char *t, int start, int nlen, char **out)
+struct ct_AmalgamWriterScanNs;
+impl ct_AmalgamWriterScanNs {
+pub static int item_copy(const char *t, int start, int nlen, char **out)
 {
     int n;
     char *p;
 
     n = nlen;
-    while (n > 0 && amal_space((unsigned char)t[start + n - 1])) n--;
+    while (n > 0 && ct_AmalgamWriterTextNs::amal_space((unsigned char)t[start + n - 1])) n--;
     p = (char *)malloc((size_t)n + 1);
     if (!p) return -1;
     memcpy(p, t + start, (size_t)n);
@@ -489,17 +540,24 @@ static int item_copy(const char *t, int start, int nlen, char **out)
     *out = p;
     return 0;
 }
-
-/* ct-free: pure -- stateless byte scanner shared by writer and trim */
-static int tr_is_ident_start(int c)
-{
-    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_';
 }
 
 /* ct-free: pure -- stateless byte scanner shared by writer and trim */
-static int tr_is_ident(int c)
+struct ct_AmalgamWriterScanNs;
+impl ct_AmalgamWriterScanNs {
+pub static int tr_is_ident_start(int c)
 {
-    return tr_is_ident_start(c) || (c >= '0' && c <= '9') || c == '$';
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_';
+}
+}
+
+/* ct-free: pure -- stateless byte scanner shared by writer and trim */
+struct ct_AmalgamWriterScanNs;
+impl ct_AmalgamWriterScanNs {
+pub static int tr_is_ident(int c)
+{
+    return ct_AmalgamWriterScanNs::tr_is_ident_start(c) || (c >= '0' && c <= '9') || c == '$';
+}
 }
 
 
@@ -713,8 +771,8 @@ impl AmalgamListOps for ct_amal_list {
             self->v = nv;
             self->cap = cap;
         }
-        self->v[self->n].text = amal_dup(text);
-        self->v[self->n].name = amal_dup(name ? name : "");
+        self->v[self->n].text = ct_AmalgamWriterTextNs::amal_dup(text);
+        self->v[self->n].name = ct_AmalgamWriterTextNs::amal_dup(name ? name : "");
         self->v[self->n].kind = kind;
         self->v[self->n].is_inst = 0;
         self->v[self->n].is_rt = 0;
@@ -741,9 +799,9 @@ impl AmalgamListOps for ct_amal_list {
 
         if (!name) return 0;
         name[0] = 0;
-        item_name(text, name, 4096);
+        ct_AmalgamWriterTextNs::item_name(text, name, 4096);
         for (i = 0; i < self->n; i++) {
-            if (norm_eq(self->v[i].text, text)) return 1;
+            if (ct_AmalgamWriterTextNs::norm_eq(self->v[i].text, text)) return 1;
             if (name[0] && self->v[i].name[0]
                 && strcmp(self->v[i].name, name) == 0)
                 return 1;
@@ -756,7 +814,7 @@ impl AmalgamListOps for ct_amal_list {
         int i;
 
         for (i = 0; i < self->n; i++)
-            if (norm_eq(self->v[i].text, text)) return 1;
+            if (ct_AmalgamWriterTextNs::norm_eq(self->v[i].text, text)) return 1;
         return 0;
     }
 
@@ -951,10 +1009,10 @@ impl AmalgamWriterOps for AmalgamWriter {
         const char *e;
         int n;
 
-        while (*line && amal_space((unsigned char)*line)) line++;
+        while (*line && ct_AmalgamWriterTextNs::amal_space((unsigned char)*line)) line++;
         if (strncmp(line, "#include", 8) != 0) return 0;
         line += 8;
-        while (*line && amal_space((unsigned char)*line)) line++;
+        while (*line && ct_AmalgamWriterTextNs::amal_space((unsigned char)*line)) line++;
         if (*line != '"') return 0;
         line++;
         q = line;
@@ -976,7 +1034,7 @@ impl AmalgamWriterOps for AmalgamWriter {
         int digits = 0;
 
         p = line;
-        while (*p && amal_space((unsigned char)*p)) p++;
+        while (*p && ct_AmalgamWriterTextNs::amal_space((unsigned char)*p)) p++;
         if (p[0] != '/' || p[1] != '*') return 0;
         /* LANG-53 S3: the raw-block keep tags are product data in the same
            sense as the source trace: they must stay in place, not be hoisted
@@ -989,7 +1047,7 @@ impl AmalgamWriterOps for AmalgamWriter {
         while (*p && *p != '\n' && !(p[0] == '*' && p[1] == '/')) p++;
         if (!(p[0] == '*' && p[1] == '/')) return 0;
         p--;
-        while (p > line && amal_space((unsigned char)*p)) p--;
+        while (p > line && ct_AmalgamWriterTextNs::amal_space((unsigned char)*p)) p--;
         while (p > line && *p >= '0' && *p <= '9') { digits = 1; p--; }
         return digits && *p == ':';
     }
@@ -999,7 +1057,7 @@ impl AmalgamWriterOps for AmalgamWriter {
         const char *p;
 
         p = line;
-        while (*p && amal_space((unsigned char)*p)) p++;
+        while (*p && ct_AmalgamWriterTextNs::amal_space((unsigned char)*p)) p++;
         if (strncmp(p, "#ifndef", 7) == 0 || strncmp(p, "#define", 7) == 0) {
             if (self->contains(p, "_H")) return 1;
         }
@@ -1044,13 +1102,13 @@ impl AmalgamWriterOps for AmalgamWriter {
             if (strncmp(p, "struct ", 7) == 0) p += 7;
             else if (strncmp(p, "union ", 6) == 0) p += 6;
             else p += 5;
-            while (*p && amal_space((unsigned char)*p)) p++;
+            while (*p && ct_AmalgamWriterTextNs::amal_space((unsigned char)*p)) p++;
             o = 0;
-            while (amal_ident((unsigned char)*p) && o < 256 - 1)
+            while (ct_AmalgamWriterTextNs::amal_ident((unsigned char)*p) && o < 256 - 1)
                 tok[o++] = *p++;
             tok[o] = 0;
             if (strcmp(tok, tag) != 0) continue;
-            while (*p && amal_space((unsigned char)*p)) p++;
+            while (*p && ct_AmalgamWriterTextNs::amal_space((unsigned char)*p)) p++;
             if (*p != '*') return 1;
         }
         return 0;
@@ -1099,8 +1157,8 @@ impl AmalgamWriterMergeOps for AmalgamWriter {
             if (!files[fi]) continue;
             if (src.load(files[fi]) != 0) continue;
             pos = 0;
-            while ((kind = next_item(src.p, src.len, &pos, &start, &nlen)) != 0) {
-                if (item_copy(src.p, start, nlen, &text) != 0) goto done;
+            while ((kind = ct_AmalgamWriterScanNs::next_item(src.p, src.len, &pos, &start, &nlen)) != 0) {
+                if (ct_AmalgamWriterScanNs::item_copy(src.p, start, nlen, &text) != 0) goto done;
                 if (kind == 1) {
                     if (self->pp_guard(text)) {
                         free(text);
@@ -1120,18 +1178,18 @@ impl AmalgamWriterMergeOps for AmalgamWriter {
                     free(text);
                     continue;
                 }
-                if (text_is_forward(text)) {
+                if (ct_AmalgamWriterTextNs::text_is_forward(text)) {
                     if (!fwd.decl_seen(text)) {
                         name[0] = 0;
-                        item_name(text, name, 4096);
+                        ct_AmalgamWriterTextNs::item_name(text, name, 4096);
                         if (fwd.add(text, name, 2) != 0) {
                             free(text);
                             goto done;
                         }
                     }
-                } else if (text_is_type(text)) {
+                } else if (ct_AmalgamWriterTextNs::text_is_type(text)) {
                     name[0] = 0;
-                    item_name(text, name, 4096);
+                    ct_AmalgamWriterTextNs::item_name(text, name, 4096);
                     {
                         struct ct_amal_list *dst = strchr(name, '_') ? &inst : &plain;
                         if (!dst->has_name(name) && !plain.has_name(name)
@@ -1145,7 +1203,7 @@ impl AmalgamWriterMergeOps for AmalgamWriter {
                 } else {
                     if (!decls.decl_seen(text)) {
                         name[0] = 0;
-                        item_name(text, name, 4096);
+                        ct_AmalgamWriterTextNs::item_name(text, name, 4096);
                         if (decls.add(text, name, 0) != 0) {
                             free(text);
                             goto done;
@@ -1220,8 +1278,8 @@ done:
             if (!files[fi]) continue;
             if (src.load(files[fi]) != 0) continue;
             pos = 0;
-            while ((kind = next_item(src.p, src.len, &pos, &start, &nlen)) != 0) {
-                if (item_copy(src.p, start, nlen, &text) != 0) goto done;
+            while ((kind = ct_AmalgamWriterScanNs::next_item(src.p, src.len, &pos, &start, &nlen)) != 0) {
+                if (ct_AmalgamWriterScanNs::item_copy(src.p, start, nlen, &text) != 0) goto done;
                 if (kind == 1) {
                     if (self->pp_marker(text)) {
                         if (runtime) {
@@ -1264,7 +1322,7 @@ done:
                     free(text);
                     continue;
                 }
-                if (text_is_type(text)) {
+                if (ct_AmalgamWriterTextNs::text_is_type(text)) {
                     /* A source file can carry an inline type; keep it in the head
                        section of the single product and at the point it appeared in
                        a runtime-only product. */
@@ -1285,9 +1343,9 @@ done:
                     free(text);
                     continue;
                 }
-                if (!text_is_def(text)) {
+                if (!ct_AmalgamWriterTextNs::text_is_def(text)) {
                     name[0] = 0;
-                    item_name(text, name, 4096);
+                    ct_AmalgamWriterTextNs::item_name(text, name, 4096);
                     if (runtime && !self->contains(*self->userrefs, name)) {
                         /* A runtime prototype the user code never calls stays with
                            the runtime bodies, so the user's section is short. */
@@ -1309,7 +1367,7 @@ done:
                     continue;
                 }
                 name[0] = 0;
-                item_name(text, name, 4096);
+                ct_AmalgamWriterTextNs::item_name(text, name, 4096);
                 if (name[0] && self->defs->has_name(name)) {
                     free(text);
                     continue;
@@ -1404,8 +1462,8 @@ impl AmalgamWriterSingleOps for AmalgamWriter {
             if (!path) continue;
             if (src.load(path) != 0) continue;
             pos = 0;
-            while ((kind = next_item(src.p, src.len, &pos, &start, &nlen)) != 0) {
-                if (item_copy(src.p, start, nlen, &text) != 0) goto done;
+            while ((kind = ct_AmalgamWriterScanNs::next_item(src.p, src.len, &pos, &start, &nlen)) != 0) {
+                if (ct_AmalgamWriterScanNs::item_copy(src.p, start, nlen, &text) != 0) goto done;
                 if (kind == 1) {
                     if (self->pp_guard(text)) {
                         free(text);
@@ -1425,18 +1483,18 @@ impl AmalgamWriterSingleOps for AmalgamWriter {
                     free(text);
                     continue;
                 }
-                if (text_is_forward(text)) {
+                if (ct_AmalgamWriterTextNs::text_is_forward(text)) {
                     if (!fwd.decl_seen(text)) {
-                        item_name(text, name, 4096);
+                        ct_AmalgamWriterTextNs::item_name(text, name, 4096);
                         if (fwd.add(text, name, 2) != 0) {
                             free(text);
                             goto done;
                         }
                     }
-                } else if (text_is_type(text)) {
+                } else if (ct_AmalgamWriterTextNs::text_is_type(text)) {
                     struct ct_amal_list *dst;
                     name[0] = 0;
-                    item_name(text, name, 4096);
+                    ct_AmalgamWriterTextNs::item_name(text, name, 4096);
                     if (isrt) dst = strchr(name, '_') ? &rt_inst : &rt_plain;
                     else dst = strchr(name, '_') ? &u_inst : &u_plain;
                     if (!rt_plain.has_tag(name) && !rt_inst.has_tag(name)
@@ -1447,7 +1505,7 @@ impl AmalgamWriterSingleOps for AmalgamWriter {
                         }
                     }
                 } else {
-                    item_name(text, name, 4096);
+                    ct_AmalgamWriterTextNs::item_name(text, name, 4096);
                     if (isrt && name[0]
                         && !self->contains(*self->userrefs, name)) {
                         if (!tail.decl_seen(text)) {
@@ -1925,9 +1983,9 @@ impl TrNamesOps for ct_tr_names {
         while (i < n) {
             int j;
 
-            if (!tr_is_ident_start((unsigned char)t[i])) { i++; continue; }
+            if (!ct_AmalgamWriterScanNs::tr_is_ident_start((unsigned char)t[i])) { i++; continue; }
             j = i + 1;
-            while (j < n && tr_is_ident((unsigned char)t[j])) j++;
+            while (j < n && ct_AmalgamWriterScanNs::tr_is_ident((unsigned char)t[j])) j++;
             if (self->add(t + i, j - i) != 0) return -1;
             i = j;
         }
@@ -1942,9 +2000,9 @@ impl TrNamesOps for ct_tr_names {
         while (i < n) {
             int j;
 
-            if (!tr_is_ident_start((unsigned char)t[i])) { i++; continue; }
+            if (!ct_AmalgamWriterScanNs::tr_is_ident_start((unsigned char)t[i])) { i++; continue; }
             j = i + 1;
-            while (j < n && tr_is_ident((unsigned char)t[j])) j++;
+            while (j < n && ct_AmalgamWriterScanNs::tr_is_ident((unsigned char)t[j])) j++;
             if (j - i > 7 && strncmp(t + j - 7, "_vtable", 7) == 0)
                 if (self->add(t + i, j - i) != 0) return -1;
             i = j;
@@ -1962,11 +2020,11 @@ impl TrNamesOps for ct_tr_names {
             else if (t[i] == '.') i++;
             else { i++; continue; }
             while (i < n && (t[i] == ' ' || t[i] == '\t')) i++;
-            if (i < n && tr_is_ident_start((unsigned char)t[i])) {
+            if (i < n && ct_AmalgamWriterScanNs::tr_is_ident_start((unsigned char)t[i])) {
                 int end = i + 1;
                 int j;
 
-                while (end < n && tr_is_ident((unsigned char)t[end])) end++;
+                while (end < n && ct_AmalgamWriterScanNs::tr_is_ident((unsigned char)t[end])) end++;
                 j = end;
                 while (j < n && (t[j] == ' ' || t[j] == '\t')) j++;
                 if (j < n && t[j] == '(')
@@ -1985,8 +2043,8 @@ impl TrNamesOps for ct_tr_names {
         nl = (int)strlen(name);
         for (i = 0; i + nl <= n; i++) {
             if (strncmp(t + i, name, (size_t)nl) != 0) continue;
-            if (i > 0 && tr_is_ident((unsigned char)t[i - 1])) continue;
-            if (i + nl < n && tr_is_ident((unsigned char)t[i + nl])) continue;
+            if (i > 0 && ct_AmalgamWriterScanNs::tr_is_ident((unsigned char)t[i - 1])) continue;
+            if (i + nl < n && ct_AmalgamWriterScanNs::tr_is_ident((unsigned char)t[i + nl])) continue;
             return 1;
         }
         return 0;
@@ -2135,7 +2193,7 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
         char *text = 0;
 
         if (!name) return -1;
-        while ((kind = next_item(src, n, &pos, &start, &nlen)) != 0) {
+        while ((kind = ct_AmalgamWriterScanNs::next_item(src, n, &pos, &start, &nlen)) != 0) {
             if (cnt >= cap) {
                 int ncap = cap > 0 ? cap * 2 : 64;
                 struct ct_tr_item *grown = (struct ct_tr_item *)realloc(
@@ -2148,17 +2206,17 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
             v[cnt].start = start;
             v[cnt].len = nlen;
             v[cnt].kind = kind;
-            if (item_copy(src, start, nlen, &text) != 0) {
+            if (ct_AmalgamWriterScanNs::item_copy(src, start, nlen, &text) != 0) {
                 self->items = v; self->cnt = cnt; self->items_free();
                 return -1;
             }
             name[0] = 0;
-            item_name(text, name, 4096);
-            v[cnt].name = amal_dup(name);
+            ct_AmalgamWriterTextNs::item_name(text, name, 4096);
+            v[cnt].name = ct_AmalgamWriterTextNs::amal_dup(name);
             if (!v[cnt].name) { free(text); self->items = v; self->cnt = cnt; self->items_free(); return -1; }
-            v[cnt].is_type = text_is_type(text);
-            v[cnt].is_def = text_is_def(text);
-            v[cnt].is_forward = text_is_forward(text);
+            v[cnt].is_type = ct_AmalgamWriterTextNs::text_is_type(text);
+            v[cnt].is_def = ct_AmalgamWriterTextNs::text_is_def(text);
+            v[cnt].is_forward = ct_AmalgamWriterTextNs::text_is_forward(text);
             v[cnt].is_marker = kind == 1
                                && ((nlen == 11
                                     && strncmp(src + start, "/*@ct-lib*/", 11) == 0)
@@ -2233,7 +2291,7 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
                 }
                 if (pending_lib) continue;
                 if (self->items[i].kind != 2 || self->items[i].is_vtable) continue;
-                if (item_copy(src, self->items[i].start, self->items[i].len, &t) != 0) { rc = -1; goto done; }
+                if (ct_AmalgamWriterScanNs::item_copy(src, self->items[i].start, self->items[i].len, &t) != 0) { rc = -1; goto done; }
                 if (self->static_fn_form(t, self->items[i].len, self->items[i].name)
                     && !strstr(t, "constructor") && !strstr(t, "destructor"))
                     self->drop[i] = 1;
@@ -2263,7 +2321,7 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
             for (i = 0; i < self->cnt; i++) {
                 char *t = 0;
                 if (self->items[i].is_vtable || self->items[i].kind != 2) continue;
-                if (item_copy(src, self->items[i].start, self->items[i].len, &t) != 0) { rc = -1; goto done; }
+                if (ct_AmalgamWriterScanNs::item_copy(src, self->items[i].start, self->items[i].len, &t) != 0) { rc = -1; goto done; }
                 if (self->roots->add_idents(t, self->items[i].len) != 0) { free(t); rc = -1; goto done; }
                 free(t);
             }
@@ -2282,7 +2340,7 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
                 char *t = 0;
                 if (self->items[i].kind != 2) continue;
                 if (self->mode == 1 ? self->lib[i] != 0 : self->drop[i] != 0) continue;
-                if (item_copy(src, self->items[i].start, self->items[i].len, &t) != 0) { rc = -1; goto done; }
+                if (ct_AmalgamWriterScanNs::item_copy(src, self->items[i].start, self->items[i].len, &t) != 0) { rc = -1; goto done; }
                 if (self->roots->add_idents(t, self->items[i].len) != 0) { free(t); rc = -1; goto done; }
                 free(t);
                 self->keep[i] = 1;
@@ -2310,7 +2368,7 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
                         continue;
                     if (self->items[i].kind != 2 || self->items[i].is_type || self->items[i].is_forward
                         || !self->items[i].name[0] || self->roots->has(self->items[i].name)) {
-                        if (item_copy(src, self->items[i].start, self->items[i].len, &t) != 0) { rc = -1; goto done; }
+                        if (ct_AmalgamWriterScanNs::item_copy(src, self->items[i].start, self->items[i].len, &t) != 0) { rc = -1; goto done; }
                         if (self->roots->add_idents(t, self->items[i].len) != 0) { free(t); rc = -1; goto done; }
                         free(t);
                         t = 0;
@@ -2337,7 +2395,7 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
             for (i = 0; i < self->cnt; i++) {
                 if (self->items[i].is_vtable || self->items[i].kind != 2) continue;
                 if (!self->vt_only && !self->keep[i]) continue;
-                if (item_copy(src, self->items[i].start, self->items[i].len, &t) != 0) { rc = -1; goto done; }
+                if (ct_AmalgamWriterScanNs::item_copy(src, self->items[i].start, self->items[i].len, &t) != 0) { rc = -1; goto done; }
                 if (self->calls->add_calls(t, self->items[i].len) != 0) { free(t); rc = -1; goto done; }
                 free(t);
                 t = 0;
@@ -2410,7 +2468,7 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
                 if (self->keep[i]) {
                     if (self->mode == 0 && self->items[i].is_vtable && self->items[i].is_def) {
                         char *t = 0;
-                        if (item_copy(src, start, self->items[i].len, &t) != 0) { rc = -1; goto done; }
+                        if (ct_AmalgamWriterScanNs::item_copy(src, start, self->items[i].len, &t) != 0) { rc = -1; goto done; }
                         if (self->vtable_rewrite(t, self->items[i].len, self->calls, out) != 0) { free(t); rc = -1; goto done; }
                         free(t);
                     } else if (self->vt_only && self->vt_changed && self->items[i].kind == 2
@@ -2479,10 +2537,10 @@ impl AmalgamTrimVtableOps for ct_AmalgamTrim {
         int i = 0, end, paren = 0, brace = 0;
 
         if (!text || len <= 0 || !name || !name[0]) return 0;
-        while (i < len && amal_space((unsigned char)text[i])) i++;
+        while (i < len && ct_AmalgamWriterTextNs::amal_space((unsigned char)text[i])) i++;
         if (i + 7 > len || strncmp(text + i, "static ", 7) != 0) return 0;
         end = len;
-        while (end > i && amal_space((unsigned char)text[end - 1])) end--;
+        while (end > i && ct_AmalgamWriterTextNs::amal_space((unsigned char)text[end - 1])) end--;
         i += 7;
         while (i < end) {
             int j, k;
@@ -2490,9 +2548,9 @@ impl AmalgamTrimVtableOps for ct_AmalgamTrim {
             if (text[i] == '{') { brace = 1; break; }
             if (text[i] != '(') { i++; continue; }
             j = i;
-            while (j > 0 && amal_space((unsigned char)text[j - 1])) j--;
+            while (j > 0 && ct_AmalgamWriterTextNs::amal_space((unsigned char)text[j - 1])) j--;
             k = j;
-            while (k > 0 && amal_ident((unsigned char)text[k - 1])) k--;
+            while (k > 0 && ct_AmalgamWriterTextNs::amal_ident((unsigned char)text[k - 1])) k--;
             if (j - k == 13 && strncmp(text + k, "__attribute__", 13) == 0) {
                 /* skip the whole attribute argument list: its `(` is not a
                    function declarator, so `static const struct V v
@@ -2573,13 +2631,13 @@ impl AmalgamTrimVtableOps for ct_AmalgamTrim {
         s = dot + 1;
         while (s < eq && (*s == ' ' || *s == '\t')) s++;
         e = s;
-        while (e < eq && tr_is_ident((unsigned char)*e)) e++;
+        while (e < eq && ct_AmalgamWriterScanNs::tr_is_ident((unsigned char)*e)) e++;
         if (e == s) return 0;
         *slot = s; *slot_len = (int)(e - s);
         s = eq + 1;
         while (s < end && (*s == ' ' || *s == '\t')) s++;
         e = s;
-        while (e < end && tr_is_ident((unsigned char)*e)) e++;
+        while (e < end && ct_AmalgamWriterScanNs::tr_is_ident((unsigned char)*e)) e++;
         if (e == s) return 0;
         *value = s; *value_len = (int)(e - s);
         return 1;
