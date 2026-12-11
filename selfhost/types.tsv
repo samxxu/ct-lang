@@ -519,6 +519,7 @@ build	ct_LowerBoundaryNs	host
 build	ct_LowerBoundaryPlanNs	host
 build	ct_AmalgamWriterScanNs	host
 build	ct_AmalgamWriterTextNs	host
+build	ct_ModuleNs	host
 diag	Diag	host
 diag	DiagCodeRow	row
 diag	DiagRegistry	row

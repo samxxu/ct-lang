@@ -515,6 +515,7 @@ struct lir_LowerEntry;
 struct build_ct_LowerBoundaryPlanNs;
 struct build_ct_LowerBoundaryNs;
 struct build_LowerBoundary;
+struct build_ct_ModuleNs;
 struct build_BuildRun;
 struct build_Module;
 struct build_ct_ModulePaths;

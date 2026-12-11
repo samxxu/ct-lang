@@ -139,6 +139,11 @@ import build::LowerBoundary;
 
 namespace build;
 
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_ModuleNs {
+}
+
 /* Shell-line helpers for the one-step build (Phase 17.6); defined after the
    impl. They are free functions, not methods: the L2 build path caps impl
    methods per compile, and these need no object state. */
@@ -419,7 +424,7 @@ pub struct Module {
 /* R6-2: the Module facade's stage helpers (W6 method cap). */
 
 /* R6-2: the load_unit stages (W6 function cap). */
-/* ct-free: pure -- stateless helper; reads only its arguments */
+/* ct-free: callback -- Ct function-pointer callback passed to the boundary */
 static int mod_visible_alias_reaches(void *env, int from, int to);
 
 /* R6-2c S3: hand the emit entry the run's collaborators once per emission
@@ -507,18 +512,20 @@ static int mod_visible_alias_reaches(void *env, int from, int to);
 
 /* SH-126 B4 S10: one child-status decoder. Three call sites (object compile,
    `ar` deterministic/fallback, link) spelled `128 + (st & 0x7f)` inline. */
-/* ct-free: pure -- stateless helper; reads only its arguments */
-static int br_status_code(int st)
+struct ct_ModuleNs;
+impl ct_ModuleNs {
+pub static int br_status_code(int st)
 {
     if (st & 0x7f) return 128 + (st & 0x7f);
     return (st >> 8) & 0xff;
+}
 }
 
 /* R6-2c S1: the entry owns alias registration, but the reachability rule is
    the build module's unit graph (`UnitGraph`). The entry takes it as a
    callback, so `Module` still delegates the walk instead of re-implementing
    it (the b3 layout gate pins this). */
-/* ct-free: pure -- stateless helper; reads only its arguments */
+/* ct-free: callback -- Ct function-pointer callback passed to the boundary */
 static int mod_visible_alias_reaches(void *env, int from, int to)
 {
     return ct_UnitGraphNs::unitgraph_reaches((struct UnitGraph *)env, from, to);
@@ -1742,8 +1749,9 @@ impl ModulePathOps for ct_ModulePaths {
    under that exact spelling, so `import symbols::SymbolsTypeText` cannot also
    resolve its parent `symbols` to `Symbols.h.ct`. `fopen` alone cannot tell:
    on a case-folding volume it succeeds for the wrong case. */
-/* ct-free: pure -- a read-only existence probe for one import candidate */
-static int import_file_exists_cs(const char *path)
+struct ct_ModuleNs;
+impl ct_ModuleNs {
+pub static int import_file_exists_cs(const char *path)
 {
     struct dirent *e;
     const char *slash;
@@ -1772,6 +1780,7 @@ static int import_file_exists_cs(const char *path)
     }
     closedir(d);
     return found;
+}
 }
 
 impl ModuleScanOps for ct_ModuleScan {
@@ -2010,7 +2019,7 @@ impl ModuleScanOps for ct_ModuleScan {
             if (!parent) return mm->fail("out of memory");
             pst = self->resolve_one(from, parent, &pout, &ph, &pm, &perr, line);
             if (pst < 0) return -1;
-            if (pst == 1 && !import_file_exists_cs(pout)) pst = 0;
+            if (pst == 1 && !ct_ModuleNs::import_file_exists_cs(pout)) pst = 0;
         } else {
             pst = 0;
         }
@@ -3607,7 +3616,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                         fprintf(stderr, "ctc: cannot run '%s'\n", ccp);
                         { r->rc = 1; return 1; }
                     }
-                    code2 = br_status_code(st2);
+                    code2 = ct_ModuleNs::br_status_code(st2);
                     if (code2 != 0) { r->rc = 1; return 1; }
                 }
                 /* v1-PH-4 S2: the project-level `.abi.c` is compiled like a unit
@@ -3665,7 +3674,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                         fprintf(stderr, "ctc: cannot run '%s'\n", ccp);
                         { r->rc = 1; return 1; }
                     }
-                    code3 = br_status_code(st3);
+                    code3 = ct_ModuleNs::br_status_code(st3);
                     if (code3 != 0) { r->rc = 1; return 1; }
                 }
                 /* R5: archive every object of this build. `ar rcsD` is the
@@ -3709,7 +3718,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                         st2 = system(qcmd);
                         program::ct_BuildTextNs::prog_text_free(&qcmd, &qcap);
                     }
-                    if (st2 < 0 || br_status_code(st2) != 0) {
+                    if (st2 < 0 || ct_ModuleNs::br_status_code(st2) != 0) {
                         /* fallback: non-deterministic ar, fixed timestamp via
                            the shell's environment assignment (C99 has no setenv) */
                         program::ct_BuildTextNs::prog_text_reset(&cmd, &cmdcap, MAX_CMD);
@@ -3742,7 +3751,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                             program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
                         }
-                        code2 = br_status_code(st2);
+                        code2 = ct_ModuleNs::br_status_code(st2);
                         if (code2 != 0) {
                             fprintf(stderr, "ctc: ar failed\n");
                             program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
@@ -4648,7 +4657,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
             fprintf(stderr, "ctc: cannot run '%s'\n", r->ccpath);
             return 1;
         }
-        r->code = br_status_code(r->st);
+        r->code = ct_ModuleNs::br_status_code(r->st);
         if (r->code == 127) fprintf(stderr, "ctc: cannot run '%s'\n", r->ccpath);
         return r->code;
     cmd_too_long:
