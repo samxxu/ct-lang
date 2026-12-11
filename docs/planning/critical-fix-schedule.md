@@ -1,79 +1,68 @@
-# P1 修复排期（2026-12-11）
+# CRITICAL-FIX · P0/P1 修复排期（2026-12-11 修订）
 
 | 项 | 值 |
 | --- | --- |
-| 触发 | Antigravity/Claude 源码审计 |
-| 原则 | P1 插队；一次 fix 一个 PATCH；先红后绿 |
-| 版本 | `v1.7.0` 之后按 fix 递增 PATCH；不占 MINOR |
-| 单写者 | 修 `selfhost/**` 时独占；O7.0 只写 `tools/`，可并行 |
-| 复核 | REV 独立复跑 |
+| 原则 | P0 立即插队；P1 按“内存破坏 → 边界/门禁 → 供应链 → DoS”排序 |
+| 版本 | 每个 fix 一个 PATCH；不占 MINOR |
+| 当前 | `v1.7.1`；SH-156 已 verified |
+| 单写者 | 编译器/selfhost 任务串行；tools/CI 可与编译器并行，但不同文件 |
 
-## 1 顺序
+## W1 · P0（12-11～12-14）
 
-| 序 | Issue | 目标 | 窗口 | 目标版本 | Owner |
-| --- | --- | --- | --- | --- | --- |
-| F1 | [SH-156](../../issues/selfhost/sh156-struct-drop-not-called.md) | 局部 struct owning 字段 Drop 不调用/空 Drop | **12-11 ～ 12-13** | `v1.7.1` | DEV |
-| F2 | [SH-153](../../issues/selfhost/sh153-str-live-data-race.md) | `ct_str_live` 非原子竞争 | **12-13 ～ 12-14** | `v1.7.2` | DEV |
-| F3 | [TEST-35](../../issues/testing/test35-result-release-asymmetry.md) | Result release 不对称，heap payload 复现 | **12-14 ～ 12-15** | 复现卡 | VERIFY |
-| F3a | 若 F3 确认泄漏 | Ownership/CleanupPlanner 修复 | **12-15 ～ 12-17** | `v1.7.3` | DEV |
-| F4 | [SH-154](../../issues/selfhost/sh154-shell-command-injection-audit.md) | shell 注入面审计 | **12-15 ～ 12-17** | 审计 | SEC/DEV |
-| F5 | [LANG-65](../../issues/lang/lang-65-dollar-identifiers-portability.md) | `$`/C99 口径 | **12-18 ～ 12-24** | P2 | LANG/DEV |
-| F6 | [SH-155](../../issues/selfhost/sh155-oom-policy.md) | OOM 策略 | **12-18 ～ 12-24** | P2 | DEV |
+| ID | Issue | 目标 | 日期 |
+| --- | --- | --- | --- |
+| SEC-1 | [SH-164](../../issues/selfhost/sh164-line-filename-injection.md) | `#line` 文件名注入 | 12-11～12 |
+| SEC-2 | [SH-157](../../issues/selfhost/sh157-seed-symlink-backdoor.md) | seed symlink/glob | 12-12～13 |
+| SEC-3 | [SH-175](../../issues/selfhost/sh175-tree-digest-framing.md) | 树摘要框架 | 12-13～14 |
 
-## 2 每项验收
+## W2 · P1 内存/边界（12-15～12-19）
 
-### SH-156
+| ID | Issue | 目标 | 日期 |
+| --- | --- | --- | --- |
+| SEC-4 | [SH-168](../../issues/selfhost/sh168-parse-pat-arg-heap-oob.md) | parser 堆越界 | 12-15～16 |
+| SEC-5 | [SH-158](../../issues/selfhost/sh158-c-boundary-whitespace-bypass.md) | strict C 边界绕过 | 12-16～17 |
+| SEC-6 | [SH-169](../../issues/selfhost/sh169-driver-negative-rc.md) | Driver `-1` 进 emit | 12-17～18 |
+| SEC-7 | [CI-20](../../issues/ci/ci-20-run-all-gates-in-ci.md) | CI 跑 g1/g7 | 12-18 |
+| SEC-8 | [SH-176](../../issues/selfhost/sh176-pkg-build-verify.md) | build/`dir` 校验 | 12-18～19 |
 
-- 红证：heap String 字段 `leaks`/ASan 非 0；
-- 修复：Drop body 释放字段，局部自动 drop；
-- 正例：String/Vec/嵌套 struct/Result；
-- 负例：提前 return/错误路径不 double-free；
-- check-all/seed/goldens 绿。
+## W3 · P1 供应链/ABI（12-20～12-26）
 
-### SH-153
+| ID | Issue | 目标 | 日期 |
+| --- | --- | --- | --- |
+| SEC-9 | [CI-22](../../issues/ci/ci-22-release-pipeline.md) | release 流程 | 12-20～21 |
+| SEC-10 | [CI-23](../../issues/ci/ci-23-installer-seed-manifest.md) | installer/seed manifest | 12-21～22 |
+| SEC-11 | [SH-161](../../issues/selfhost/sh161-lib-abi-surface-leak.md) | `--lib` ABI 泄漏 | 12-22～23 |
+| SEC-12 | [SH-167](../../issues/selfhost/sh167-mct-macro-abi-hash.md) | `.m.ct` 宏/ABI_HASH | 12-23～24 |
+| SEC-13 | [SH-165](../../issues/selfhost/sh165-runtime-format-string.md) | 运行时格式串 | 12-24 |
+| SEC-14 | [SH-166](../../issues/selfhost/sh166-charstr-capacity-oob.md) | CharStr 容量 | 12-24～25 |
 
-- TSan 两线程独立 String 无 race；
-- `ct_str_live_count` 单线程语义不变；
-- String 布局/ABI 不变。
+## W4 · P1 并发/DoS/门禁（12-27～12-31）
 
-### TEST-35 / F3a
+| ID | Issue | 目标 | 日期 |
+| --- | --- | --- | --- |
+| SEC-15 | [SH-153](../../issues/selfhost/sh153-str-live-data-race.md) | `ct_str_live` race | 12-27 |
+| SEC-16 | [SH-170](../../issues/selfhost/sh170-tir-recursion-depth.md) | TIR 递归栈 | 12-27～28 |
+| SEC-17 | [SH-171](../../issues/selfhost/sh171-typeinfer-chain-dos.md) | TypeInfer DoS | 12-28～29 |
+| SEC-18 | [SH-159](../../issues/selfhost/sh159-baseline-write-integrity.md) | baseline 写入 | 12-29～30 |
+| SEC-19 | [SH-160](../../issues/selfhost/sh160-scanner-blind-spots.md) | scanner 盲区 | 12-30～31 |
+| SEC-20 | [SH-162](../../issues/selfhost/sh162-gate-fail-open.md) | fail-open | 12-31 |
+| SEC-21 | [TEST-35](../../issues/testing/test35-result-release-asymmetry.md) | Result release 复现 | 12-31 |
 
-- heap payload 夹具；
-- 红证 leaks；
-- 若确认，修 release；否则关闭为“literal no-op，不是缺陷”。
+## 后续
 
-### SH-154
+| 项 | 日期 |
+| --- | --- |
+| B0/A0 基线 | **GATE-SEC 绿后**；暂定 2027-01-05～07 |
+| B1/A1 | 2027-01-12～16（顺延） |
+| B2/A2 | 01-19～23 |
+| B3/A3 | 01-26～30 |
+| MEM-OWN M0/M1 | 12-15～24（文档/小修可并行） |
+| MEM-OWN M2–M6 | 见 [MEM-OWN](memory-model-roadmap.md)，暂不排死 |
 
-- `system/popen` 调用点清单；
-- 恶意路径/参数负例；
-- 不可注入证据或改 fork/exec。
+## 规则
 
-### LANG-65 / SH-155
-
-- 方言声明/`-pedantic-errors` 结果；
-- OOM 行为表 + 注入夹具。
-
-## 3 插队规则
-
-- F1/F2 优先于 B0/A0 的 P2 项；
-- F1/F2 与 O7.0 可并行，但不得同时改 `selfhost/**`；
-- F3a 若确认泄漏，优先于 B1/A1；
-- F5/F6 不阻塞 12-15 的 B0/A0；
-- 任何一项延期，后续 P1 顺延，不用“历史遗留”跳过。
-
-## 4 版本与 tag
-
-- 每个 fix 一个 PATCH；
-- SH-156 → `v1.7.1`；
-- SH-153 → `v1.7.2`；
-- TEST-35 若需修 → `v1.7.3`；
-- 是否打 tag/push 按 fix-tags 偏离执行；
-- 不把多个 P1 合成一个 PATCH。
-
-## 5 不做什么
-
-- 不塞进 O7.0；
-- 不开 PH-8；
-- 不只改 bootstrap；
-- 不靠 leak 检查器“没报”就当修好；
-- 不把设计取舍当 P1。
+- P0 未修完，不冻结新 baseline；
+- 不把多个 P1 合成一个 PATCH；
+- 不手改 bootstrap；
+- 不靠放宽门禁过关；
+- 任何延期，后续整体顺延。
