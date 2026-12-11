@@ -120,6 +120,7 @@ struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
+struct ast_ct_CallTempsNs;
 struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
@@ -546,6 +547,8 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct ast_ct_CallTempsNs {
+};
 struct ast_ct_OutConv {
     int call;
     int actual;
@@ -568,12 +571,12 @@ struct ast_CallTemps {
     struct ast_ct_ArgTemp argtemp[512];
     int nargtemp;
 };
-int ct_ast_calltemps_nargtemp(void);
-void ct_ast_calltemps_set_nargtemp(int);
-int ct_ast_calltemps_noutconv(void);
-void ct_ast_calltemps_set_noutconv(int);
-struct ast_ct_ArgTemp * ct_ast_calltemps_argtemp_at(int);
-struct ast_ct_OutConv * ct_ast_calltemps_outconv_at(int);
-void ct_ast_calltemps_reset(void);
+int ct_ast_ct_CallTempsNs_calltemps_nargtemp();
+void ct_ast_ct_CallTempsNs_calltemps_set_nargtemp(int v);
+int ct_ast_ct_CallTempsNs_calltemps_noutconv();
+void ct_ast_ct_CallTempsNs_calltemps_set_noutconv(int v);
+struct ast_ct_ArgTemp * ct_ast_ct_CallTempsNs_calltemps_argtemp_at(int i);
+struct ast_ct_OutConv * ct_ast_ct_CallTempsNs_calltemps_outconv_at(int i);
+void ct_ast_ct_CallTempsNs_calltemps_reset();
 
 #endif

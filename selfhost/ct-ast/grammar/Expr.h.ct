@@ -1706,10 +1706,10 @@ impl ExprConvertOps for ct_ExprConvert {
         const char *name;
         int t, vi, seq;
 
-        if (ast::calltemps_nargtemp() >= 512) return -1;
+        if (ast::ct_CallTempsNs::calltemps_nargtemp() >= 512) return -1;
         cty = self->argtemp_c_type(ft);
         if (!cty) return h_expr->wire.sup->ps_fail( "out of memory");
-        seq = ast::calltemps_nargtemp();
+        seq = ast::ct_CallTempsNs::calltemps_nargtemp();
         for (;;) {
             name = source::ct_internf("_ct_argtmp%d", seq);
             if (!name) return h_expr->wire.sup->ps_fail( "out of memory");
@@ -1728,15 +1728,15 @@ impl ExprConvertOps for ct_ExprConvert {
         struct ParseCtx *w11_ctx_214 = h_expr->wire.sym->ctx();
         vi = w11_ctx_214->find_var(name);
         if (vi >= 0) w11_scope_213->var_at(vi)->initialized = 1;
-        ast::calltemps_argtemp_at( ast::calltemps_nargtemp())->call = call;
-        ast::calltemps_argtemp_at( ast::calltemps_nargtemp())->actual = cur;
-        ast::calltemps_argtemp_at( ast::calltemps_nargtemp())->temp = t;
-        ast::calltemps_argtemp_at( ast::calltemps_nargtemp())->type = cty;
-        ast::calltemps_argtemp_at( ast::calltemps_nargtemp())->ret =
+        ast::ct_CallTempsNs::calltemps_argtemp_at( ast::ct_CallTempsNs::calltemps_nargtemp())->call = call;
+        ast::ct_CallTempsNs::calltemps_argtemp_at( ast::ct_CallTempsNs::calltemps_nargtemp())->actual = cur;
+        ast::ct_CallTempsNs::calltemps_argtemp_at( ast::ct_CallTempsNs::calltemps_nargtemp())->temp = t;
+        ast::ct_CallTempsNs::calltemps_argtemp_at( ast::ct_CallTempsNs::calltemps_nargtemp())->type = cty;
+        ast::ct_CallTempsNs::calltemps_argtemp_at( ast::ct_CallTempsNs::calltemps_nargtemp())->ret =
             ret ? source::ct_InternNs::intern(ret) : source::ct_InternNs::intern("void");
-        if (!ast::calltemps_argtemp_at( ast::calltemps_nargtemp())->ret)
+        if (!ast::ct_CallTempsNs::calltemps_argtemp_at( ast::ct_CallTempsNs::calltemps_nargtemp())->ret)
             return h_expr->wire.sup->ps_fail( "out of memory");
-        ast::calltemps_set_nargtemp( ast::calltemps_nargtemp() + 1);
+        ast::ct_CallTempsNs::calltemps_set_nargtemp( ast::ct_CallTempsNs::calltemps_nargtemp() + 1);
         return t;
     }
     int bind_outconv_rewrite(int call, int args, int kind, int a, int b, const char *retin, struct Pos srcpos, const char *ibase, int inst_cont)
@@ -1850,11 +1850,11 @@ impl ExprConvertOps for ct_ExprConvert {
                 if (self->scan->check_refout_arg(cur, ann, ft) != 0) return -1;
                 fwd = self->bind_conv_explicit(cur, ft, srcpos);
                 if (fwd < 0) return -1;
-                if (ast::calltemps_noutconv() >= 32)
+                if (ast::ct_CallTempsNs::calltemps_noutconv() >= 32)
                     return h_expr->wire.sup->ps_fail( "too many 'out' conversion temporaries in one unit");
                 /* a user-visible name is avoided; `_ct_` is reserved for user
                    declarations, so the compiler's own temp uses `_ct_outconvN` */
-                seq = ast::calltemps_noutconv();
+                seq = ast::ct_CallTempsNs::calltemps_noutconv();
                 for (;;) {
                     name = source::ct_internf("_ct_outconv%d", seq);
                     if (!name) return h_expr->wire.sup->ps_fail( "out of memory");
@@ -1883,18 +1883,18 @@ impl ExprConvertOps for ct_ExprConvert {
                 (*h_expr->wire.arena->node(wb)).b = rev;
                 (*h_expr->wire.arena->node(wb)).line = srcpos.line;
                 (*h_expr->wire.arena->node(wb)).num = srcpos.col;
-                ast::calltemps_outconv_at( ast::calltemps_noutconv())->call = call;
-                ast::calltemps_outconv_at( ast::calltemps_noutconv())->actual = cur;
-                ast::calltemps_outconv_at( ast::calltemps_noutconv())->temp = t;
-                ast::calltemps_outconv_at( ast::calltemps_noutconv())->fwd = fwd;
-                ast::calltemps_outconv_at( ast::calltemps_noutconv())->writeback = wb;
-                ast::calltemps_outconv_at( ast::calltemps_noutconv())->formal = source::ct_InternNs::intern(ft);
-                if (!ast::calltemps_outconv_at( ast::calltemps_noutconv())->formal)
+                ast::ct_CallTempsNs::calltemps_outconv_at( ast::ct_CallTempsNs::calltemps_noutconv())->call = call;
+                ast::ct_CallTempsNs::calltemps_outconv_at( ast::ct_CallTempsNs::calltemps_noutconv())->actual = cur;
+                ast::ct_CallTempsNs::calltemps_outconv_at( ast::ct_CallTempsNs::calltemps_noutconv())->temp = t;
+                ast::ct_CallTempsNs::calltemps_outconv_at( ast::ct_CallTempsNs::calltemps_noutconv())->fwd = fwd;
+                ast::ct_CallTempsNs::calltemps_outconv_at( ast::ct_CallTempsNs::calltemps_noutconv())->writeback = wb;
+                ast::ct_CallTempsNs::calltemps_outconv_at( ast::ct_CallTempsNs::calltemps_noutconv())->formal = source::ct_InternNs::intern(ft);
+                if (!ast::ct_CallTempsNs::calltemps_outconv_at( ast::ct_CallTempsNs::calltemps_noutconv())->formal)
                     return h_expr->wire.sup->ps_fail( "out of memory");
-                ast::calltemps_outconv_at( ast::calltemps_noutconv())->ret = source::ct_InternNs::intern(ret);
-                if (!ast::calltemps_outconv_at( ast::calltemps_noutconv())->ret)
+                ast::ct_CallTempsNs::calltemps_outconv_at( ast::ct_CallTempsNs::calltemps_noutconv())->ret = source::ct_InternNs::intern(ret);
+                if (!ast::ct_CallTempsNs::calltemps_outconv_at( ast::ct_CallTempsNs::calltemps_noutconv())->ret)
                     return h_expr->wire.sup->ps_fail( "out of memory");
-                ast::calltemps_set_noutconv( ast::calltemps_noutconv() + 1);
+                ast::ct_CallTempsNs::calltemps_set_noutconv( ast::ct_CallTempsNs::calltemps_noutconv() + 1);
                 if (prev < 0) args = t;
                 else (*h_expr->wire.arena->node(prev)).next = t;
                 (*h_expr->wire.arena->node(t)).next = nxt;

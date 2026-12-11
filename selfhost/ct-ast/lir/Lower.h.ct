@@ -918,8 +918,8 @@ impl ct_LwHostNs2 {
         ct_LwHostNs1::ct_lir_set_switch(0);
         return 0;
     }
-    if (ast::calltemps_noutconv() > 0
-        || ast::calltemps_nargtemp() > 0) w->flags.no_bodies = 1;
+    if (ast::ct_CallTempsNs::calltemps_noutconv() > 0
+        || ast::ct_CallTempsNs::calltemps_nargtemp() > 0) w->flags.no_bodies = 1;
     if (w->lw_tables_have_long_text( &mark)) {
         if (getenv("CT_LIR_DEBUG"))
             fprintf(stderr, "lir: a >%d-byte name keeps this unit on AST\n",

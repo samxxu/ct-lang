@@ -164,14 +164,14 @@ impl ct_LverNs1 {
        so the check itself is proven to be able to fail (G5). */
     {
         const char *fault = getenv("CT_ARGTEMP_FAULT");
-        if (fault && fault[0] && ast::calltemps_nargtemp() > 0) {
+        if (fault && fault[0] && ast::ct_CallTempsNs::calltemps_nargtemp() > 0) {
             ct_LverNs1::lfail(0, 0, source::ct_PosNs::new(0, 0), "E-IR-105",
                   "an argument temporary has no type or result spelling");
             return 0;
         }
     }
-    for (i = 0; i < ast::calltemps_nargtemp(); i++) {
-        struct ct_ArgTemp *a = ast::calltemps_argtemp_at( i);
+    for (i = 0; i < ast::ct_CallTempsNs::calltemps_nargtemp(); i++) {
+        struct ct_ArgTemp *a = ast::ct_CallTempsNs::calltemps_argtemp_at( i);
         const char *nm;
         if (a->call <= 0 || a->call >= ar->nnode()
             || ((*ar->node(a->call)).kind != N_CALL
@@ -199,9 +199,9 @@ impl ct_LverNs1 {
             continue;
         }
         for (j = 0; j < i; j++)
-            if (ast::calltemps_argtemp_at( j)->temp > 0 && ast::calltemps_argtemp_at( j)->temp < ar->nnode()
-                && (*ar->node(ast::calltemps_argtemp_at( j)->temp)).text2
-                && strcmp((*ar->node(ast::calltemps_argtemp_at( j)->temp)).text2, nm) == 0) {
+            if (ast::ct_CallTempsNs::calltemps_argtemp_at( j)->temp > 0 && ast::ct_CallTempsNs::calltemps_argtemp_at( j)->temp < ar->nnode()
+                && (*ar->node(ast::ct_CallTempsNs::calltemps_argtemp_at( j)->temp)).text2
+                && strcmp((*ar->node(ast::ct_CallTempsNs::calltemps_argtemp_at( j)->temp)).text2, nm) == 0) {
                 ct_LverNs1::lfail(0, 0, source::ct_PosNs::new(0, 0), "E-IR-105",
                       "two argument temporaries share one name");
                 break;

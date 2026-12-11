@@ -604,8 +604,8 @@ impl ct_PuUnit {
     (void)path;
     un = &out_program->unit_table.units[opts->unit];
     un->node_start = g_pe_arena->nnode();
-    oc0 = ast::calltemps_noutconv();
-    at0 = ast::calltemps_nargtemp();
+    oc0 = ast::ct_CallTempsNs::calltemps_noutconv();
+    at0 = ast::ct_CallTempsNs::calltemps_nargtemp();
     /* D-036 D3.2: the activation flag belongs to this unit's parse. */
     g_pe_sup->ps_set_builtin_map_used( 0);
     g_pe_sup->ps_set_has_stmt_expr( 0);
@@ -615,8 +615,8 @@ impl ct_PuUnit {
     un->builtin_map_used = g_pe_sup->ps_builtin_map_used();
     un->has_stmt_expr = g_pe_sup->ps_has_stmt_expr();
     un->has_agginit = g_pe_sup->ps_has_agginit();
-    un->has_outconv = ast::calltemps_noutconv() > oc0 ? 1 : 0;
-    un->has_argtemp = ast::calltemps_nargtemp() > at0 ? 1 : 0;
+    un->has_outconv = ast::ct_CallTempsNs::calltemps_noutconv() > oc0 ? 1 : 0;
+    un->has_argtemp = ast::ct_CallTempsNs::calltemps_nargtemp() > at0 ? 1 : 0;
     for (nn = un->node_start; nn < g_pe_arena->nnode(); nn++)
         if ((*g_pe_arena->node(nn)).kind == N_STRUCT
             && (*g_pe_arena->node(nn)).aux != 0

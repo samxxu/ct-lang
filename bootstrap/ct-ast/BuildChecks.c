@@ -138,6 +138,7 @@ struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
+struct ast_ct_CallTempsNs;
 struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
@@ -1677,7 +1678,7 @@ int ct_semantics_ct_BuildChecksNs_build_checks_cycle_check(struct program_Progra
 void ct_semantics_ct_BuildChecksNs_build_checks_arena_reset(void * arenap) {
     if (arenap)     {
         ct_ast_Arena_truncate((struct ast_Arena *)(arenap), 0);
-        ct_ast_calltemps_reset();
+        ct_ast_ct_CallTempsNs_calltemps_reset();
     }
 }
 

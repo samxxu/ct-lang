@@ -184,6 +184,7 @@ struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
+struct ast_ct_CallTempsNs;
 struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
@@ -680,13 +681,13 @@ int ct_lir_ct_LverNs1_lver_argtemp() {
     }
     {
         const char * fault = getenv("CT_ARGTEMP_FAULT");
-        if (((fault && fault[0]) && (ct_ast_calltemps_nargtemp() > 0)))         {
+        if (((fault && fault[0]) && (ct_ast_ct_CallTempsNs_calltemps_nargtemp() > 0)))         {
             ct_lir_ct_LverNs1_lfail(0, 0, ct_source_ct_PosNs_new(0, 0), "E-IR-105", "an argument temporary has no type or result spelling");
             return 0;
         }
     }
-    for (i = 0; i < ct_ast_calltemps_nargtemp(); i++)     {
-        struct ast_ct_ArgTemp * a = ct_ast_calltemps_argtemp_at(i);
+    for (i = 0; i < ct_ast_ct_CallTempsNs_calltemps_nargtemp(); i++)     {
+        struct ast_ct_ArgTemp * a = ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i);
         const char * nm;
         if ((((a->call <= 0) || (a->call >= ct_ast_Arena_nnode(ar))) || (((*ct_ast_Arena_node(ar, a->call)).kind != N_CALL) && ((*ct_ast_Arena_node(ar, a->call)).kind != N_MCALL))))         {
             ct_lir_ct_LverNs1_lfail(0, 0, ct_source_ct_PosNs_new(0, 0), "E-IR-105", "an argument temporary does not name a call node");
@@ -706,7 +707,7 @@ int ct_lir_ct_LverNs1_lver_argtemp() {
             continue;
         }
         for (j = 0; j < i; j++)         {
-            if (((((ct_ast_calltemps_argtemp_at(j)->temp > 0) && (ct_ast_calltemps_argtemp_at(j)->temp < ct_ast_Arena_nnode(ar))) && (*ct_ast_Arena_node(ar, ct_ast_calltemps_argtemp_at(j)->temp)).text2) && (strcmp((*ct_ast_Arena_node(ar, ct_ast_calltemps_argtemp_at(j)->temp)).text2, nm) == 0)))             {
+            if (((((ct_ast_ct_CallTempsNs_calltemps_argtemp_at(j)->temp > 0) && (ct_ast_ct_CallTempsNs_calltemps_argtemp_at(j)->temp < ct_ast_Arena_nnode(ar))) && (*ct_ast_Arena_node(ar, ct_ast_ct_CallTempsNs_calltemps_argtemp_at(j)->temp)).text2) && (strcmp((*ct_ast_Arena_node(ar, ct_ast_ct_CallTempsNs_calltemps_argtemp_at(j)->temp)).text2, nm) == 0)))             {
                 ct_lir_ct_LverNs1_lfail(0, 0, ct_source_ct_PosNs_new(0, 0), "E-IR-105", "two argument temporaries share one name");
                 break;
             }

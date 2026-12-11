@@ -10,6 +10,11 @@
  */
 namespace ast;
 
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_CallTempsNs {
+}
+
 /* LANG-26 / D-020 §6.1: one `out` actual whose formal type and actual type
    convert to each other. The parser records the two explicit conversion calls
    and the write-back assignment here; the emitter splices them around the call
@@ -57,40 +62,61 @@ pub struct CallTemps {
 
 static struct CallTemps g_calltemps;
 
-pub int calltemps_nargtemp(void)
+struct ct_CallTempsNs;
+impl ct_CallTempsNs {
+pub static int calltemps_nargtemp(void)
 {
     return g_calltemps.nargtemp;
 }
+}
 
-pub void calltemps_set_nargtemp(int v)
+struct ct_CallTempsNs;
+impl ct_CallTempsNs {
+pub static void calltemps_set_nargtemp(int v)
 {
     g_calltemps.nargtemp = v;
 }
+}
 
-pub int calltemps_noutconv(void)
+struct ct_CallTempsNs;
+impl ct_CallTempsNs {
+pub static int calltemps_noutconv(void)
 {
     return g_calltemps.noutconv;
 }
+}
 
-pub void calltemps_set_noutconv(int v)
+struct ct_CallTempsNs;
+impl ct_CallTempsNs {
+pub static void calltemps_set_noutconv(int v)
 {
     g_calltemps.noutconv = v;
 }
+}
 
-pub struct ct_ArgTemp *calltemps_argtemp_at(int i)
+struct ct_CallTempsNs;
+impl ct_CallTempsNs {
+pub static struct ct_ArgTemp *calltemps_argtemp_at(int i)
 {
     if (i < 0 || i >= 512) return (struct ct_ArgTemp *)0;
     return &g_calltemps.argtemp[i];
 }
+}
 
-pub struct ct_OutConv *calltemps_outconv_at(int i)
+struct ct_CallTempsNs;
+impl ct_CallTempsNs {
+pub static struct ct_OutConv *calltemps_outconv_at(int i)
 {
     if (i < 0 || i >= 32) return (struct ct_OutConv *)0;
     return &g_calltemps.outconv[i];
 }
+}
 
-pub void calltemps_reset(void)
+struct ct_CallTempsNs;
+impl ct_CallTempsNs {
+pub static void calltemps_reset(void)
 {
     g_calltemps.noutconv = 0;
     g_calltemps.nargtemp = 0;
+}
 }

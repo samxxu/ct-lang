@@ -143,6 +143,7 @@ struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
+struct ast_ct_CallTempsNs;
 struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
@@ -1109,8 +1110,8 @@ int ct_grammar_ct_PuUnit_parse_unit(const char * path, const struct grammar_ct_P
     (void)(path);
     un = (&out_program->unit_table.units[opts->unit]);
     un->node_start = ct_ast_Arena_nnode(grammar_g_pe_arena);
-    oc0 = ct_ast_calltemps_noutconv();
-    at0 = ct_ast_calltemps_nargtemp();
+    oc0 = ct_ast_ct_CallTempsNs_calltemps_noutconv();
+    at0 = ct_ast_ct_CallTempsNs_calltemps_nargtemp();
     ct_grammar_ParseSupport_ps_set_builtin_map_used(grammar_g_pe_sup, 0);
     ct_grammar_ParseSupport_ps_set_has_stmt_expr(grammar_g_pe_sup, 0);
     ct_grammar_ParseSupport_ps_set_has_agginit(grammar_g_pe_sup, 0);
@@ -1119,8 +1120,8 @@ int ct_grammar_ct_PuUnit_parse_unit(const char * path, const struct grammar_ct_P
     un->builtin_map_used = ct_grammar_ParseSupport_ps_builtin_map_used(grammar_g_pe_sup);
     un->has_stmt_expr = ct_grammar_ParseSupport_ps_has_stmt_expr(grammar_g_pe_sup);
     un->has_agginit = ct_grammar_ParseSupport_ps_has_agginit(grammar_g_pe_sup);
-    un->has_outconv = ((ct_ast_calltemps_noutconv() > oc0) ? 1 : 0);
-    un->has_argtemp = ((ct_ast_calltemps_nargtemp() > at0) ? 1 : 0);
+    un->has_outconv = ((ct_ast_ct_CallTempsNs_calltemps_noutconv() > oc0) ? 1 : 0);
+    un->has_argtemp = ((ct_ast_ct_CallTempsNs_calltemps_nargtemp() > at0) ? 1 : 0);
     for (nn = un->node_start; nn < ct_ast_Arena_nnode(grammar_g_pe_arena); nn++)     {
         if (((((*ct_ast_Arena_node(grammar_g_pe_arena, nn)).kind == N_STRUCT) && ((*ct_ast_Arena_node(grammar_g_pe_arena, nn)).aux != 0)) && ((!(*ct_ast_Arena_node(grammar_g_pe_arena, nn)).text) || (!(*ct_ast_Arena_node(grammar_g_pe_arena, nn)).text[0]))))         {
             un->has_anon_typedef = 1;

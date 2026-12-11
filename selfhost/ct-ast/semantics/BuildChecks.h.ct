@@ -1080,7 +1080,7 @@ pub static void build_checks_arena_reset(void *arenap)
 {
     if (arenap) {
         ((struct Arena *)arenap)->truncate(0);
-        ast::calltemps_reset();
+        ast::ct_CallTempsNs::calltemps_reset();
     }
 }
 }

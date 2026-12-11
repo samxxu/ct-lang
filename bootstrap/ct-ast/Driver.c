@@ -140,6 +140,7 @@ struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
+struct ast_ct_CallTempsNs;
 struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
@@ -1497,7 +1498,7 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
     ct_diag_ct_DiagCfg_reset_all();
     ct_diag_ct_DiagCfg_leaks_error(_self->m->__build_moduleops_vptr->leaks_for(_self->m, in));
     ct_ast_Arena_truncate(_self->arena, 0);
-    ct_ast_calltemps_reset();
+    ct_ast_ct_CallTempsNs_calltemps_reset();
     struct symbols_CNameTable * w11_cnames_420 = ct_symbols_Symbols_cnames(_self->sym);
     w11_cnames_420->__symbols_cnameops_vptr->cname_reset(w11_cnames_420);
     ct_symbols_Symbols_scope(_self->sym)->cur_unit = 0;

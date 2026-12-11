@@ -251,6 +251,7 @@ struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
+struct ast_ct_CallTempsNs;
 struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
@@ -1183,8 +1184,8 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_stmt_scan(void *self, in
         if (ai < 0)         {
             return 0;
         }
-        for (i = 0; i < ct_ast_calltemps_nargtemp(); i++)         {
-            if (((ct_ast_calltemps_argtemp_at(i)->call == n) && (emit_g_slices.hoist->__emit_emithoistops_vptr->hoist_stmt_scan(emit_g_slices.hoist, ct_ast_calltemps_argtemp_at(i)->actual) != 0)))             {
+        for (i = 0; i < ct_ast_ct_CallTempsNs_calltemps_nargtemp(); i++)         {
+            if (((ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->call == n) && (emit_g_slices.hoist->__emit_emithoistops_vptr->hoist_stmt_scan(emit_g_slices.hoist, ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->actual) != 0)))             {
                 return (-1);
             }
         }
@@ -1620,8 +1621,8 @@ static int ct_emit_ct_EmitCond_emit_EmitCondOps_cond_has_hoist(void *self, int n
         return 0;
     }
     if ((((k == N_CALL) || (k == N_MCALL)) && (((*ct_ast_Arena_node(ct_host->env.arena, n)).sflags & 32) == 0)))     {
-        for (i = 0; i < ct_ast_calltemps_nargtemp(); i++)         {
-            if (((ct_ast_calltemps_argtemp_at(i)->call == n) && emit_g_slices.cond->__emit_emitcondops_vptr->cond_has_hoist(emit_g_slices.cond, ct_ast_calltemps_argtemp_at(i)->actual)))             {
+        for (i = 0; i < ct_ast_ct_CallTempsNs_calltemps_nargtemp(); i++)         {
+            if (((ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->call == n) && emit_g_slices.cond->__emit_emitcondops_vptr->cond_has_hoist(emit_g_slices.cond, ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->actual)))             {
                 return 1;
             }
         }
@@ -1678,8 +1679,8 @@ static int ct_emit_ct_EmitCond_emit_EmitCondOps_lower_conditionals(void *self, i
         return 0;
     }
     if ((((k == N_CALL) || (k == N_MCALL)) && (((*ct_ast_Arena_node(ct_host->env.arena, n)).sflags & 32) == 0)))     {
-        for (i = 0; i < ct_ast_calltemps_nargtemp(); i++)         {
-            if (((ct_ast_calltemps_argtemp_at(i)->call == n) && (emit_g_slices.cond->__emit_emitcondops_vptr->lower_conditionals(emit_g_slices.cond, ct_ast_calltemps_argtemp_at(i)->actual, ind) != 0)))             {
+        for (i = 0; i < ct_ast_ct_CallTempsNs_calltemps_nargtemp(); i++)         {
+            if (((ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->call == n) && (emit_g_slices.cond->__emit_emitcondops_vptr->lower_conditionals(emit_g_slices.cond, ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->actual, ind) != 0)))             {
                 return (-1);
             }
         }
@@ -2658,18 +2659,18 @@ static int ct_emit_ct_EmitExpr_emit_EmitExprOps_emit_expr(void *self, int n) {
     (void)(ct_host);
     int nk;
     (void)(ct_host);
-    if (((n != emit_g_slices.expr->bypass_node) && (ct_ast_calltemps_noutconv() > 0)))     {
+    if (((n != emit_g_slices.expr->bypass_node) && (ct_ast_ct_CallTempsNs_calltemps_noutconv() > 0)))     {
         int oi;
-        for (oi = 0; oi < ct_ast_calltemps_noutconv(); oi++)         {
-            if (ct_ast_calltemps_outconv_at(oi)->call == n)             {
+        for (oi = 0; oi < ct_ast_ct_CallTempsNs_calltemps_noutconv(); oi++)         {
+            if (ct_ast_ct_CallTempsNs_calltemps_outconv_at(oi)->call == n)             {
                 return emit_g_slices.expr->__emit_emitexprops_vptr->emit_outconv(emit_g_slices.expr, n);
             }
         }
     }
-    if ((((n != emit_g_slices.expr->bypass_node) && (((*ct_ast_Arena_node(ct_host->env.arena, n)).sflags & 32) == 0)) && (ct_ast_calltemps_nargtemp() > 0)))     {
+    if ((((n != emit_g_slices.expr->bypass_node) && (((*ct_ast_Arena_node(ct_host->env.arena, n)).sflags & 32) == 0)) && (ct_ast_ct_CallTempsNs_calltemps_nargtemp() > 0)))     {
         int oi;
-        for (oi = 0; oi < ct_ast_calltemps_nargtemp(); oi++)         {
-            if (ct_ast_calltemps_argtemp_at(oi)->call == n)             {
+        for (oi = 0; oi < ct_ast_ct_CallTempsNs_calltemps_nargtemp(); oi++)         {
+            if (ct_ast_ct_CallTempsNs_calltemps_argtemp_at(oi)->call == n)             {
                 return emit_g_slices.argtemp->__emit_emitargtempops_vptr->emit_argtemp(emit_g_slices.argtemp, n);
             }
         }
@@ -2953,21 +2954,21 @@ static int ct_emit_ct_EmitExpr_emit_EmitExprOps_emit_outconv(void *self, int n) 
     const char * ret;
     const char * rt;
     ret = "";
-    for (i = 0; i < ct_ast_calltemps_noutconv(); i++)     {
-        if (((ct_ast_calltemps_outconv_at(i)->call == n) && (!ret[0])))         {
-            ret = ct_ast_calltemps_outconv_at(i)->ret;
+    for (i = 0; i < ct_ast_ct_CallTempsNs_calltemps_noutconv(); i++)     {
+        if (((ct_ast_ct_CallTempsNs_calltemps_outconv_at(i)->call == n) && (!ret[0])))         {
+            ret = ct_ast_ct_CallTempsNs_calltemps_outconv_at(i)->ret;
             if ((!ret))             {
                 ret = "";
             }
         }
     }
     fputs("({ ", ct_host->env.out);
-    for (i = 0; i < ct_ast_calltemps_noutconv(); i++)     {
-        if (ct_ast_calltemps_outconv_at(i)->call != n)         {
+    for (i = 0; i < ct_ast_ct_CallTempsNs_calltemps_noutconv(); i++)     {
+        if (ct_ast_ct_CallTempsNs_calltemps_outconv_at(i)->call != n)         {
             continue;
         }
-        fprintf(ct_host->env.out, "%s %s = ", ct_ast_calltemps_outconv_at(i)->formal, (*ct_ast_Arena_node(ct_host->env.arena, ct_ast_calltemps_outconv_at(i)->temp)).text2);
-        if (emit_g_slices.expr->__emit_emitexprops_vptr->emit_expr(emit_g_slices.expr, ct_ast_calltemps_outconv_at(i)->fwd) != 0)         {
+        fprintf(ct_host->env.out, "%s %s = ", ct_ast_ct_CallTempsNs_calltemps_outconv_at(i)->formal, (*ct_ast_Arena_node(ct_host->env.arena, ct_ast_ct_CallTempsNs_calltemps_outconv_at(i)->temp)).text2);
+        if (emit_g_slices.expr->__emit_emitexprops_vptr->emit_expr(emit_g_slices.expr, ct_ast_ct_CallTempsNs_calltemps_outconv_at(i)->fwd) != 0)         {
             return (-1);
         }
         fputs("; ", ct_host->env.out);
@@ -2998,11 +2999,11 @@ static int ct_emit_ct_EmitExpr_emit_EmitExprOps_emit_outconv(void *self, int n) 
         emit_g_slices.expr->bypass_node = save_bypass;
     }
     fputs("; ", ct_host->env.out);
-    for (i = 0; i < ct_ast_calltemps_noutconv(); i++)     {
-        if (ct_ast_calltemps_outconv_at(i)->call != n)         {
+    for (i = 0; i < ct_ast_ct_CallTempsNs_calltemps_noutconv(); i++)     {
+        if (ct_ast_ct_CallTempsNs_calltemps_outconv_at(i)->call != n)         {
             continue;
         }
-        if (emit_g_slices.expr->__emit_emitexprops_vptr->emit_expr(emit_g_slices.expr, ct_ast_calltemps_outconv_at(i)->writeback) != 0)         {
+        if (emit_g_slices.expr->__emit_emitexprops_vptr->emit_expr(emit_g_slices.expr, ct_ast_ct_CallTempsNs_calltemps_outconv_at(i)->writeback) != 0)         {
             return (-1);
         }
         fputs("; ", ct_host->env.out);
@@ -3164,8 +3165,8 @@ static int ct_emit_ct_EmitArgTemp_emit_EmitArgTempOps_argtemp_index(void *self, 
     (void)(ct_host);
     int i;
     (void)(ct_host);
-    for (i = 0; i < ct_ast_calltemps_nargtemp(); i++)     {
-        if (ct_ast_calltemps_argtemp_at(i)->call == n)         {
+    for (i = 0; i < ct_ast_ct_CallTempsNs_calltemps_nargtemp(); i++)     {
+        if (ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->call == n)         {
             return i;
         }
     }
@@ -3178,12 +3179,12 @@ static int ct_emit_ct_EmitArgTemp_emit_EmitArgTempOps_emit_argtemp_decls(void *s
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int i;
-    for (i = 0; i < ct_ast_calltemps_nargtemp(); i++)     {
-        if (ct_ast_calltemps_argtemp_at(i)->call != n)         {
+    for (i = 0; i < ct_ast_ct_CallTempsNs_calltemps_nargtemp(); i++)     {
+        if (ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->call != n)         {
             continue;
         }
-        fprintf(ct_host->env.out, "%s %s = ", ct_ast_calltemps_argtemp_at(i)->type, (*ct_ast_Arena_node(ct_host->env.arena, ct_ast_calltemps_argtemp_at(i)->temp)).text2);
-        if (emit_g_slices.expr->__emit_emitexprops_vptr->emit_expr(emit_g_slices.expr, ct_ast_calltemps_argtemp_at(i)->actual) != 0)         {
+        fprintf(ct_host->env.out, "%s %s = ", ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->type, (*ct_ast_Arena_node(ct_host->env.arena, ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->temp)).text2);
+        if (emit_g_slices.expr->__emit_emitexprops_vptr->emit_expr(emit_g_slices.expr, ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->actual) != 0)         {
             return (-1);
         }
         fputs("; ", ct_host->env.out);
@@ -3197,17 +3198,17 @@ static int ct_emit_ct_EmitArgTemp_emit_EmitArgTempOps_emit_argtemp_releases(void
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int i;
-    for (i = (ct_ast_calltemps_nargtemp() - 1); i >= 0; i--)     {
+    for (i = (ct_ast_ct_CallTempsNs_calltemps_nargtemp() - 1); i >= 0; i--)     {
         const char * pfx;
         const char * name;
-        if (ct_ast_calltemps_argtemp_at(i)->call != n)         {
+        if (ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->call != n)         {
             continue;
         }
-        pfx = ct_semantics_ct_OwnText_sb_life_prefix_text(ct_emit_own_host(), ct_ast_calltemps_argtemp_at(i)->type);
+        pfx = ct_semantics_ct_OwnText_sb_life_prefix_text(ct_emit_own_host(), ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->type);
         if ((!pfx))         {
             continue;
         }
-        name = (*ct_ast_Arena_node(ct_host->env.arena, ct_ast_calltemps_argtemp_at(i)->temp)).text2;
+        name = (*ct_ast_Arena_node(ct_host->env.arena, ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->temp)).text2;
         if (ct_emit_ct_EmitQueryNs_needs_handle_guard(pfx))         {
             fprintf(ct_host->env.out, "if (%s.h != 0) (void)%s_release(&%s); ", name, ct_emit_ct_EmitName_export_name(pfx), name);
         }
@@ -3227,17 +3228,17 @@ static int ct_emit_ct_EmitArgTemp_emit_EmitArgTempOps_emit_argtemp(void *self, i
     int rid;
     const char * ret;
     ret = "";
-    for (i = 0; i < ct_ast_calltemps_nargtemp(); i++)     {
-        if (((ct_ast_calltemps_argtemp_at(i)->call == n) && (!ret[0])))         {
-            ret = ct_ast_calltemps_argtemp_at(i)->ret;
+    for (i = 0; i < ct_ast_ct_CallTempsNs_calltemps_nargtemp(); i++)     {
+        if (((ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->call == n) && (!ret[0])))         {
+            ret = ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->ret;
             if ((!ret))             {
                 ret = "";
             }
         }
     }
     fputs("({ ", ct_host->env.out);
-    for (i = 0; i < ct_ast_calltemps_nargtemp(); i++)     {
-        if (((ct_ast_calltemps_argtemp_at(i)->call == n) && (emit_g_slices.hoist->__emit_emithoistops_vptr->hoist_receiver_now(emit_g_slices.hoist, ct_ast_calltemps_argtemp_at(i)->actual, 1) != 0)))         {
+    for (i = 0; i < ct_ast_ct_CallTempsNs_calltemps_nargtemp(); i++)     {
+        if (((ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->call == n) && (emit_g_slices.hoist->__emit_emithoistops_vptr->hoist_receiver_now(emit_g_slices.hoist, ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->actual, 1) != 0)))         {
             return (-1);
         }
     }
@@ -3289,9 +3290,9 @@ static int ct_emit_ct_EmitArgTemp_emit_EmitArgTempOps_emit_argtemp_stmts(void *s
     const char * ret;
     const char * rt;
     ret = "";
-    for (i = 0; i < ct_ast_calltemps_nargtemp(); i++)     {
-        if (ct_ast_calltemps_argtemp_at(i)->call == n)         {
-            ret = ct_ast_calltemps_argtemp_at(i)->ret;
+    for (i = 0; i < ct_ast_ct_CallTempsNs_calltemps_nargtemp(); i++)     {
+        if (ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->call == n)         {
+            ret = ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->ret;
             if ((!ret))             {
                 ret = "";
             }
@@ -3299,16 +3300,16 @@ static int ct_emit_ct_EmitArgTemp_emit_EmitArgTempOps_emit_argtemp_stmts(void *s
         }
     }
     discard = (((*ct_ast_Arena_node(ct_host->env.arena, n)).sflags & 64) != 0);
-    for (i = 0; i < ct_ast_calltemps_nargtemp(); i++)     {
-        if (ct_ast_calltemps_argtemp_at(i)->call != n)         {
+    for (i = 0; i < ct_ast_ct_CallTempsNs_calltemps_nargtemp(); i++)     {
+        if (ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->call != n)         {
             continue;
         }
-        if (emit_g_slices.hoist->__emit_emithoistops_vptr->hoist_receiver_now(emit_g_slices.hoist, ct_ast_calltemps_argtemp_at(i)->actual, ind) != 0)         {
+        if (emit_g_slices.hoist->__emit_emithoistops_vptr->hoist_receiver_now(emit_g_slices.hoist, ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->actual, ind) != 0)         {
             return (-1);
         }
         emit_g_slices.expr->__emit_emitexprops_vptr->emit_indent(emit_g_slices.expr, ind);
-        fprintf(ct_host->env.out, "%s %s = ", ct_ast_calltemps_argtemp_at(i)->type, (*ct_ast_Arena_node(ct_host->env.arena, ct_ast_calltemps_argtemp_at(i)->temp)).text2);
-        if (emit_g_slices.expr->__emit_emitexprops_vptr->emit_expr(emit_g_slices.expr, ct_ast_calltemps_argtemp_at(i)->actual) != 0)         {
+        fprintf(ct_host->env.out, "%s %s = ", ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->type, (*ct_ast_Arena_node(ct_host->env.arena, ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->temp)).text2);
+        if (emit_g_slices.expr->__emit_emitexprops_vptr->emit_expr(emit_g_slices.expr, ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->actual) != 0)         {
             return (-1);
         }
         fputs(";\n", ct_host->env.out);
@@ -3336,17 +3337,17 @@ static int ct_emit_ct_EmitArgTemp_emit_EmitArgTempOps_emit_argtemp_stmts(void *s
     emit_g_slices.expr->bypass_node = save_bypass;
     ct_host->fails.raw_call = save_raw;
     fputs(";\n", ct_host->env.out);
-    for (i = (ct_ast_calltemps_nargtemp() - 1); i >= 0; i--)     {
+    for (i = (ct_ast_ct_CallTempsNs_calltemps_nargtemp() - 1); i >= 0; i--)     {
         const char * pfx;
         const char * name;
-        if (ct_ast_calltemps_argtemp_at(i)->call != n)         {
+        if (ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->call != n)         {
             continue;
         }
-        pfx = ct_semantics_ct_OwnText_sb_life_prefix_text(ct_emit_own_host(), ct_ast_calltemps_argtemp_at(i)->type);
+        pfx = ct_semantics_ct_OwnText_sb_life_prefix_text(ct_emit_own_host(), ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->type);
         if ((!pfx))         {
             continue;
         }
-        name = (*ct_ast_Arena_node(ct_host->env.arena, ct_ast_calltemps_argtemp_at(i)->temp)).text2;
+        name = (*ct_ast_Arena_node(ct_host->env.arena, ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i)->temp)).text2;
         emit_g_slices.expr->__emit_emitexprops_vptr->emit_indent(emit_g_slices.expr, ind);
         if (ct_emit_ct_EmitQueryNs_needs_handle_guard(pfx))         {
             fprintf(ct_host->env.out, "if (%s.h != 0) (void)%s_release(&%s);\n", name, ct_emit_ct_EmitName_export_name(pfx), name);

@@ -338,6 +338,7 @@ struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
+struct ast_ct_CallTempsNs;
 struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
@@ -1324,7 +1325,7 @@ int ct_lir_ct_LwHostNs2_ct_lir_build_program(int prog, const char * path, const 
         ct_lir_ct_LwHostNs1_ct_lir_set_switch(0);
         return 0;
     }
-    if (((ct_ast_calltemps_noutconv() > 0) || (ct_ast_calltemps_nargtemp() > 0)))     {
+    if (((ct_ast_ct_CallTempsNs_calltemps_noutconv() > 0) || (ct_ast_ct_CallTempsNs_calltemps_nargtemp() > 0)))     {
         w->flags.no_bodies = 1;
     }
     if (ct_lir_LowerSession_lw_tables_have_long_text(w, (&mark)))     {

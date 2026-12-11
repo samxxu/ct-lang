@@ -49,6 +49,7 @@ ast	ct_OutConv	row
 ast	StrPool	row
 ast	ct_NodeRefNs	host
 ast	ct_StrPoolNs	host
+ast	ct_CallTempsNs	host
 grammar	CallSite	row
 grammar	Expr	host
 grammar	ct_ExprNs	host

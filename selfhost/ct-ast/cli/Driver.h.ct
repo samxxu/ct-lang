@@ -1083,7 +1083,7 @@ impl DriverOps for Driver {
            from the input's own package directory here. */
         diag::ct_DiagCfg::leaks_error(self->m->leaks_for(in));
         self->arena->truncate(0);
-        ast::calltemps_reset();
+        ast::ct_CallTempsNs::calltemps_reset();
         struct CNameTable *w11_cnames_420 = self->sym->cnames();
         /* SEC-22: one registration pass per compile run. */
         w11_cnames_420->cname_reset();

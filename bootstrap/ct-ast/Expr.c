@@ -232,6 +232,7 @@ struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
+struct ast_ct_CallTempsNs;
 struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
@@ -1512,14 +1513,14 @@ static int ct_grammar_ct_ExprConvert_grammar_ExprConvertOps_argtemp_record(void 
     int t;
     int vi;
     int seq;
-    if (ct_ast_calltemps_nargtemp() >= 512)     {
+    if (ct_ast_ct_CallTempsNs_calltemps_nargtemp() >= 512)     {
         return (-1);
     }
     cty = _self->__grammar_exprconvertops_vptr->argtemp_c_type(_self, ft);
     if ((!cty))     {
         return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "out of memory");
     }
-    seq = ct_ast_calltemps_nargtemp();
+    seq = ct_ast_ct_CallTempsNs_calltemps_nargtemp();
     for (; ; )     {
         name = ct_source_ct_internf("_ct_argtmp%d", seq);
         if ((!name))         {
@@ -1548,15 +1549,15 @@ static int ct_grammar_ct_ExprConvert_grammar_ExprConvertOps_argtemp_record(void 
     if (vi >= 0)     {
         w11_scope_213->__symbols_scopecoreops_vptr->var_at(w11_scope_213, vi)->initialized = 1;
     }
-    ct_ast_calltemps_argtemp_at(ct_ast_calltemps_nargtemp())->call = call;
-    ct_ast_calltemps_argtemp_at(ct_ast_calltemps_nargtemp())->actual = cur;
-    ct_ast_calltemps_argtemp_at(ct_ast_calltemps_nargtemp())->temp = t;
-    ct_ast_calltemps_argtemp_at(ct_ast_calltemps_nargtemp())->type = cty;
-    ct_ast_calltemps_argtemp_at(ct_ast_calltemps_nargtemp())->ret = (ret ? ct_source_ct_InternNs_intern(ret) : ct_source_ct_InternNs_intern("void"));
-    if ((!ct_ast_calltemps_argtemp_at(ct_ast_calltemps_nargtemp())->ret))     {
+    ct_ast_ct_CallTempsNs_calltemps_argtemp_at(ct_ast_ct_CallTempsNs_calltemps_nargtemp())->call = call;
+    ct_ast_ct_CallTempsNs_calltemps_argtemp_at(ct_ast_ct_CallTempsNs_calltemps_nargtemp())->actual = cur;
+    ct_ast_ct_CallTempsNs_calltemps_argtemp_at(ct_ast_ct_CallTempsNs_calltemps_nargtemp())->temp = t;
+    ct_ast_ct_CallTempsNs_calltemps_argtemp_at(ct_ast_ct_CallTempsNs_calltemps_nargtemp())->type = cty;
+    ct_ast_ct_CallTempsNs_calltemps_argtemp_at(ct_ast_ct_CallTempsNs_calltemps_nargtemp())->ret = (ret ? ct_source_ct_InternNs_intern(ret) : ct_source_ct_InternNs_intern("void"));
+    if ((!ct_ast_ct_CallTempsNs_calltemps_argtemp_at(ct_ast_ct_CallTempsNs_calltemps_nargtemp())->ret))     {
         return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "out of memory");
     }
-    ct_ast_calltemps_set_nargtemp((ct_ast_calltemps_nargtemp() + 1));
+    ct_ast_ct_CallTempsNs_calltemps_set_nargtemp((ct_ast_ct_CallTempsNs_calltemps_nargtemp() + 1));
     return t;
 }
 
@@ -1683,10 +1684,10 @@ static int ct_grammar_ct_ExprConvert_grammar_ExprConvertOps_bind_outconv_rewrite
             if (fwd < 0)             {
                 return (-1);
             }
-            if (ct_ast_calltemps_noutconv() >= 32)             {
+            if (ct_ast_ct_CallTempsNs_calltemps_noutconv() >= 32)             {
                 return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "too many 'out' conversion temporaries in one unit");
             }
-            seq = ct_ast_calltemps_noutconv();
+            seq = ct_ast_ct_CallTempsNs_calltemps_noutconv();
             for (; ; )             {
                 name = ct_source_ct_internf("_ct_outconv%d", seq);
                 if ((!name))                 {
@@ -1733,20 +1734,20 @@ static int ct_grammar_ct_ExprConvert_grammar_ExprConvertOps_bind_outconv_rewrite
             (*ct_ast_Arena_node(h_expr->wire.arena, wb)).b = rev;
             (*ct_ast_Arena_node(h_expr->wire.arena, wb)).line = srcpos.line;
             (*ct_ast_Arena_node(h_expr->wire.arena, wb)).num = srcpos.col;
-            ct_ast_calltemps_outconv_at(ct_ast_calltemps_noutconv())->call = call;
-            ct_ast_calltemps_outconv_at(ct_ast_calltemps_noutconv())->actual = cur;
-            ct_ast_calltemps_outconv_at(ct_ast_calltemps_noutconv())->temp = t;
-            ct_ast_calltemps_outconv_at(ct_ast_calltemps_noutconv())->fwd = fwd;
-            ct_ast_calltemps_outconv_at(ct_ast_calltemps_noutconv())->writeback = wb;
-            ct_ast_calltemps_outconv_at(ct_ast_calltemps_noutconv())->formal = ct_source_ct_InternNs_intern(ft);
-            if ((!ct_ast_calltemps_outconv_at(ct_ast_calltemps_noutconv())->formal))             {
+            ct_ast_ct_CallTempsNs_calltemps_outconv_at(ct_ast_ct_CallTempsNs_calltemps_noutconv())->call = call;
+            ct_ast_ct_CallTempsNs_calltemps_outconv_at(ct_ast_ct_CallTempsNs_calltemps_noutconv())->actual = cur;
+            ct_ast_ct_CallTempsNs_calltemps_outconv_at(ct_ast_ct_CallTempsNs_calltemps_noutconv())->temp = t;
+            ct_ast_ct_CallTempsNs_calltemps_outconv_at(ct_ast_ct_CallTempsNs_calltemps_noutconv())->fwd = fwd;
+            ct_ast_ct_CallTempsNs_calltemps_outconv_at(ct_ast_ct_CallTempsNs_calltemps_noutconv())->writeback = wb;
+            ct_ast_ct_CallTempsNs_calltemps_outconv_at(ct_ast_ct_CallTempsNs_calltemps_noutconv())->formal = ct_source_ct_InternNs_intern(ft);
+            if ((!ct_ast_ct_CallTempsNs_calltemps_outconv_at(ct_ast_ct_CallTempsNs_calltemps_noutconv())->formal))             {
                 return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "out of memory");
             }
-            ct_ast_calltemps_outconv_at(ct_ast_calltemps_noutconv())->ret = ct_source_ct_InternNs_intern(ret);
-            if ((!ct_ast_calltemps_outconv_at(ct_ast_calltemps_noutconv())->ret))             {
+            ct_ast_ct_CallTempsNs_calltemps_outconv_at(ct_ast_ct_CallTempsNs_calltemps_noutconv())->ret = ct_source_ct_InternNs_intern(ret);
+            if ((!ct_ast_ct_CallTempsNs_calltemps_outconv_at(ct_ast_ct_CallTempsNs_calltemps_noutconv())->ret))             {
                 return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "out of memory");
             }
-            ct_ast_calltemps_set_noutconv((ct_ast_calltemps_noutconv() + 1));
+            ct_ast_ct_CallTempsNs_calltemps_set_noutconv((ct_ast_ct_CallTempsNs_calltemps_noutconv() + 1));
             if (prev < 0)             {
                 args = t;
             }

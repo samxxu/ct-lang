@@ -117,6 +117,7 @@ struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
+struct ast_ct_CallTempsNs;
 struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
@@ -544,47 +545,53 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 
-int ct_ast_calltemps_nargtemp(void);
-void ct_ast_calltemps_set_nargtemp(int);
-int ct_ast_calltemps_noutconv(void);
-void ct_ast_calltemps_set_noutconv(int);
-struct ast_ct_ArgTemp * ct_ast_calltemps_argtemp_at(int);
-struct ast_ct_OutConv * ct_ast_calltemps_outconv_at(int);
-void ct_ast_calltemps_reset(void);
+int ct_ast_ct_CallTempsNs_calltemps_nargtemp();
+void ct_ast_ct_CallTempsNs_calltemps_set_nargtemp(int v);
+int ct_ast_ct_CallTempsNs_calltemps_noutconv();
+void ct_ast_ct_CallTempsNs_calltemps_set_noutconv(int v);
+struct ast_ct_ArgTemp * ct_ast_ct_CallTempsNs_calltemps_argtemp_at(int i);
+struct ast_ct_OutConv * ct_ast_ct_CallTempsNs_calltemps_outconv_at(int i);
+void ct_ast_ct_CallTempsNs_calltemps_reset();
 static struct ast_CallTemps ast_g_calltemps;
-
-/* selfhost/ct-ast/ast/CallTemps.h.ct:60 */
-int ct_ast_calltemps_nargtemp(void) {
+/* selfhost/ct-ast/ast/CallTemps.h.ct:67 */
+int ct_ast_ct_CallTempsNs_calltemps_nargtemp() {
     return ast_g_calltemps.nargtemp;
 }
-/* selfhost/ct-ast/ast/CallTemps.h.ct:65 */
-void ct_ast_calltemps_set_nargtemp(int v) {
+
+/* selfhost/ct-ast/ast/CallTemps.h.ct:75 */
+void ct_ast_ct_CallTempsNs_calltemps_set_nargtemp(int v) {
     ast_g_calltemps.nargtemp = v;
 }
-/* selfhost/ct-ast/ast/CallTemps.h.ct:70 */
-int ct_ast_calltemps_noutconv(void) {
+
+/* selfhost/ct-ast/ast/CallTemps.h.ct:83 */
+int ct_ast_ct_CallTempsNs_calltemps_noutconv() {
     return ast_g_calltemps.noutconv;
 }
-/* selfhost/ct-ast/ast/CallTemps.h.ct:75 */
-void ct_ast_calltemps_set_noutconv(int v) {
+
+/* selfhost/ct-ast/ast/CallTemps.h.ct:91 */
+void ct_ast_ct_CallTempsNs_calltemps_set_noutconv(int v) {
     ast_g_calltemps.noutconv = v;
 }
-/* selfhost/ct-ast/ast/CallTemps.h.ct:80 */
-struct ast_ct_ArgTemp * ct_ast_calltemps_argtemp_at(int i) {
+
+/* selfhost/ct-ast/ast/CallTemps.h.ct:99 */
+struct ast_ct_ArgTemp * ct_ast_ct_CallTempsNs_calltemps_argtemp_at(int i) {
     if (((i < 0) || (i >= 512)))     {
         return (struct ast_ct_ArgTemp *)(0);
     }
     return (&ast_g_calltemps.argtemp[i]);
 }
-/* selfhost/ct-ast/ast/CallTemps.h.ct:86 */
-struct ast_ct_OutConv * ct_ast_calltemps_outconv_at(int i) {
+
+/* selfhost/ct-ast/ast/CallTemps.h.ct:108 */
+struct ast_ct_OutConv * ct_ast_ct_CallTempsNs_calltemps_outconv_at(int i) {
     if (((i < 0) || (i >= 32)))     {
         return (struct ast_ct_OutConv *)(0);
     }
     return (&ast_g_calltemps.outconv[i]);
 }
-/* selfhost/ct-ast/ast/CallTemps.h.ct:92 */
-void ct_ast_calltemps_reset(void) {
+
+/* selfhost/ct-ast/ast/CallTemps.h.ct:117 */
+void ct_ast_ct_CallTempsNs_calltemps_reset() {
     ast_g_calltemps.noutconv = 0;
     ast_g_calltemps.nargtemp = 0;
 }
+
