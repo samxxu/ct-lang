@@ -93,7 +93,7 @@ else
         "nested struct's String field is released by the glue"
     check_body ct_Holder_Drop_drop 'ct_String_Drop_drop(&_self->name);' \
         "Holder's String field is released by the glue"
-    check_body ct_Holder_Drop_drop 'ct_Vec_int_release(&_self->nums);' \
+    check_body ct_Holder_Drop_drop 'ct_Vec_String_release(&_self->nums);' \
         "Holder's Vec field is released by the glue"
     check_body ct_Holder_Drop_drop 'ct_Inner_Drop_drop(&_self->inner);' \
         "Holder's nested use-Drop field is cascaded"

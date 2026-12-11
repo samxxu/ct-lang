@@ -716,6 +716,14 @@ impl LwStmtRec for LowerSession {
        after the declarator, exactly as the AST writer does. No glue
        depends on it, so the body stays on LIR. */
     sp = tir::ct_TmodTypes::tmod_cspell(self->cursor.m, v->type);
+    /* SH-156: a by-value `use Drop` host needs a `<S>_Drop_drop(&x)` scope
+       cleanup; the LIR handle table only has `<S>_release(&x)`, so this body
+       stays on the AST writer (which now tracks the host). */
+    if (self->lw_value_drop_local( sp) && !v->is_static
+        && !(v->dims && v->dims[0])) {
+        self->lw_abort( "Lvaluedrop");
+        return 0;
+    }
     /* LANG-43/44: the value-local autodrop edge is emitter-owned. */
     if (ct_LwTypesNs2::lw_value_autodrop_local(sp) && !v->is_static
         && !(v->dims && v->dims[0])) {

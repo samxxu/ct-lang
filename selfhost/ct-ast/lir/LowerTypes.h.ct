@@ -1231,6 +1231,34 @@ impl LowerSession {
 }
 
 impl LowerSession {
+/* SH-156: is this by-value spelling a plain user struct that adopts `Drop`?
+   The LIR handle table has no value-drop edge yet (its `LS_RELEASE` prints
+   `<S>_release(&x)`, while a host needs `<S>_Drop_drop(&x)`), so a local of
+   this type falls back to the AST body writer, which owns the cleanup edge. */
+    pub int lw_value_drop_local(const char *sp)
+{
+    const char *b;
+    const char *base;
+    int n;
+    struct ct_tstruct *row;
+
+    if (!sp || !sp[0] || strchr(sp, '*')) return 0;
+    if (ct_LwTypesNs1::lw_is_string_value(sp)) return 0;
+    if (ct_LwTypesNs1::lw_spelling_container(sp)) return 0;
+    b = sp;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    else if (strncmp(b, "union ", 6) == 0) return 0;
+    n = (int)strlen(b);
+    while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t' || b[n - 1] == '*')) n--;
+    if (n <= 0) return 0;
+    base = source::ct_InternNs::intern_len(b, n);
+    if (!base) return 0;
+    row = self->lw_struct_row( base);
+    return row && row->uses_drop;
+}
+}
+
+impl LowerSession {
     pub int lw_assign_brace(int lhs_te)
 {
     struct ct_texpr *lt;

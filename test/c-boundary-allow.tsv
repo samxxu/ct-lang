@@ -66,6 +66,7 @@ test/ast/260_hct_defer/prog.ct	C stdio interop (vprintf/FILE are outside the dir
 test/ast/260_hct_defer/prog.ct	C stdio interop; build root of the header-unit defer fixture
 test/ast/295_container_cascade/prog.ct	C heap interop (malloc/free/qsort/... are the behaviour under test)
 test/ast/328_use_drop_adt_field/prog.ct	C heap interop (calloc/delete are the behaviour under test)
+test/ast/329_struct_value_drop/prog.ct	C heap interop (printf / ct_str_live_count expose the scope-exit release under test)
 test/ast/303_adt_literal_pattern/prog.ct	C bool interop (stdbool keeps the C spelling of bool in the generated parameter list)
 test/ast/30_enum/prog.ct	C type-name interop (size_t/offsetof; the stddef builtin decision is still open)
 test/ast/31_union/prog.ct	C type-name interop (size_t/offsetof; the stddef builtin decision is still open)

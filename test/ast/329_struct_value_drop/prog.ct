@@ -17,16 +17,20 @@ struct Inner {
 
 struct Holder {
     String name;
-    Vec<int> nums;
+    Vec<String> nums;
     Inner inner;
     Result<String, int> slot;
+} use Drop;
+
+struct ErrBox {
+    Result<int, char *> slot;
 } use Drop;
 
 static int holder_live(int early)
 {
     Holder h = {0};
     h.name = "holder".to_string();
-    h.nums.push(7);
+    h.nums.push("seven".to_string());
     h.inner.tag = "inner".to_string();
     h.slot.ok = 1;
     h.slot.value = "slot".to_string();
@@ -57,6 +61,22 @@ static Result<int, char *> person_error(int bad)
         return (Result<int, char *>){ 1, v, 0 };
     }
     return (Result<int, char *>){ 1, 0, 0 };
+}
+
+static Result<int, char *> alias_error(void)
+{
+    ErrBox b = {0};
+    b.slot.ok = 0;
+    b.slot.err = "alias";
+    int v = b.slot?;
+    return (Result<int, char *>){ 1, v, 0 };
+}
+
+static Result<int, char *> explicit_error(void)
+{
+    Person p = {0};
+    p.name = "explicit".to_string();
+    return err: (Result<int, char *>){ 0, 0, "explicit" };
 }
 
 static int loop_drop(void)
@@ -107,7 +127,8 @@ int main(void)
     {
         Holder h = {0};
         h.name = "nested".to_string();
-        h.nums.push(9);
+        h.nums.push("one".to_string());
+        h.nums.push("two".to_string());
         h.inner.tag = "deep".to_string();
         h.slot.ok = 1;
         h.slot.value = "payload".to_string();
@@ -130,6 +151,12 @@ int main(void)
     printf("error ok=%d err=%s live=%d\n", e.ok, e.err, ct_str_live_count());
     Result<int, char *> ok = person_error(0);
     printf("ok ok=%d value=%d live=%d\n", ok.ok, ok.value, ct_str_live_count());
+
+    Result<int, char *> a = alias_error();
+    printf("alias ok=%d err=%s live=%d\n", a.ok, a.err, ct_str_live_count());
+
+    Result<int, char *> ex = explicit_error();
+    printf("explicit ok=%d err=%s live=%d\n", ex.ok, ex.err, ct_str_live_count());
 
     int n = loop_drop();
     printf("loop n=%d live=%d\n", n, ct_str_live_count());

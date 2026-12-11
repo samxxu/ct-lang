@@ -5670,6 +5670,10 @@ impl EmitTryOps for ct_EmitTry {
         (void)ct_host;
         (void)nk;
 
+        /* SH-156: a `?` on a place rooted at a live `use Drop` host copies
+           shallowly; keep that host alive (leak, never UAF / double free). */
+        semantics::ct_OwnDecl::sb_value_drop_suppress_place(own_host(),
+            (*ct_host->env.arena->node(n)).a);
 
         /* S1a-0 C2p-8: the operand type and the Result columns are pool texts
            (or one formal-limit scratch when the parser did not stamp the type);
@@ -5686,7 +5690,10 @@ impl EmitTryOps for ct_EmitTry {
         const char *ety;
         const char *qt;
         int od = 0;
-        int q, si, fi, h, save_disc;
+        int q, si, fi, h, save_disc, vd, vd_alias, rq = 0;
+        vd = semantics::ct_OwnDecl::sb_has_value_drop(own_host());
+        vd_alias = vd && semantics::ct_OwnDecl::sb_value_drop_mentions(own_host(),
+                       (*ct_host->env.arena->node(n)).a);
 
         if ((*ct_host->env.arena->node(n)).text[0]) {
             /* the parser stamped the operand type while its locals were in
@@ -5753,14 +5760,24 @@ impl EmitTryOps for ct_EmitTry {
             if (g_slices.node->emit_node( h, 1) != 0) return -1;
             h = (*ct_host->env.arena->node(h)).next;
         }
+        /* SH-156: the `?` error edge is an emitter-owned return; a local
+           `use Drop` host dies here like it does on a source `return err:`.
+           When the operand mentions such a host, its payload factory retains
+           first, so the host Drop is emitted after the value exists. */
         if (strcmp(ct_host->fails.cur_ret, "void") == 0) {
             /* D44-5: a void function carries no payload; the error is
-               discarded (released when the type owns something). */
-            g_slices.expr->emit_indent( 1);
-            if (ct_host->try_release_payload(ety, qt, "err") != 0) return -1;
-            fputs("\n", ct_host->env.out);
+               discarded (released when the type owns something). An aliasing
+               operand is released by the host's Drop instead. */
+            if (!vd_alias) {
+                g_slices.expr->emit_indent( 1);
+                if (ct_host->try_release_payload(ety, qt, "err") != 0) return -1;
+                fputs("\n", ct_host->env.out);
+            }
             g_slices.expr->emit_indent( 1);
             fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
+            if (vd) {
+                if (semantics::ct_OwnDecl::sb_value_drop_from(own_host(), 0, 1) != 0) return -1;
+            }
             g_slices.expr->emit_indent( 1);
             fputs("return;\n", ct_host->env.out);
         } else if (ety[0]) {
@@ -5768,17 +5785,39 @@ impl EmitTryOps for ct_EmitTry {
             fprintf(ct_host->env.out, "%s _ct_e%d = %s.err;\n", ety, q, qt);
             g_slices.expr->emit_indent( 1);
             fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
-            g_slices.expr->emit_indent( 1);
-            fprintf(ct_host->env.out, "return ct_%s_err(_ct_e%d);\n", rtag, q);
+            if (vd) {
+                rq = ct_host->into.ntmp++;
+                g_slices.expr->emit_indent( 1);
+                fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(_ct_e%d);\n",
+                        rtag, rq, rtag, q);
+                if (semantics::ct_OwnDecl::sb_value_drop_from(own_host(), 0, 1) != 0) return -1;
+                g_slices.expr->emit_indent( 1);
+                fprintf(ct_host->env.out, "return _ct_ret%d;\n", rq);
+            } else {
+                g_slices.expr->emit_indent( 1);
+                fprintf(ct_host->env.out, "return ct_%s_err(_ct_e%d);\n", rtag, q);
+            }
         } else {
-            g_slices.expr->emit_indent( 1);
-            fprintf(ct_host->env.out, "return ct_%s_err(%s.err);\n", rtag, qt);
+            if (vd) {
+                rq = ct_host->into.ntmp++;
+                g_slices.expr->emit_indent( 1);
+                fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(%s.err);\n",
+                        rtag, rq, rtag, qt);
+                if (semantics::ct_OwnDecl::sb_value_drop_from(own_host(), 0, 1) != 0) return -1;
+                g_slices.expr->emit_indent( 1);
+                fprintf(ct_host->env.out, "return _ct_ret%d;\n", rq);
+            } else {
+                g_slices.expr->emit_indent( 1);
+                fprintf(ct_host->env.out, "return ct_%s_err(%s.err);\n", rtag, qt);
+            }
         }
         fputs("}\n", ct_host->env.out);
         if (ct_host->fails.try_discard) {
-            g_slices.expr->emit_indent( 1);
-            if (ct_host->try_release_payload(vty, qt, "value") != 0) return -1;
-            fputs("\n", ct_host->env.out);
+            if (!vd_alias) {
+                g_slices.expr->emit_indent( 1);
+                if (ct_host->try_release_payload(vty, qt, "value") != 0) return -1;
+                fputs("\n", ct_host->env.out);
+            }
             g_slices.expr->emit_indent( 1);
             fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
             g_slices.expr->emit_indent( 1);
@@ -5803,6 +5842,10 @@ impl EmitTryOps for ct_EmitTry {
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
         (void)ct_host;
+        /* SH-156: as `em_expr_try` -- a shallow place operand suppresses the
+           host's scope Drop rather than freeing what the copy still names. */
+        semantics::ct_OwnDecl::sb_value_drop_suppress_place(own_host(),
+            (*ct_host->env.arena->node(n)).a);
         const char *opty;
         const char *otag;
         char *oval;
@@ -5814,7 +5857,10 @@ impl EmitTryOps for ct_EmitTry {
         const char *ety;
         const char *qt;
         int od = 0;
-        int q, si, fi, h, save_disc;
+        int q, si, fi, h, save_disc, vd, vd_alias, rq = 0;
+        vd = semantics::ct_OwnDecl::sb_has_value_drop(own_host());
+        vd_alias = vd && semantics::ct_OwnDecl::sb_value_drop_mentions(own_host(),
+                       (*ct_host->env.arena->node(n)).a);
 
         if ((*ct_host->env.arena->node(n)).text[0]) {
             opty = (*ct_host->env.arena->node(n)).text;
@@ -5876,12 +5922,20 @@ impl EmitTryOps for ct_EmitTry {
             if (g_slices.node->emit_node( h, ind + 1) != 0) return -1;
             h = (*ct_host->env.arena->node(h)).next;
         }
+        /* SH-156: the `?` error edge is an emitter-owned return; a local
+           `use Drop` host dies here like it does on a source `return err:`.
+           The payload factory retains before the host Drop runs. */
         if (strcmp(ct_host->fails.cur_ret, "void") == 0) {
-            g_slices.expr->emit_indent( ind + 1);
-            if (ct_host->try_release_payload(ety, qt, "err") != 0) return -1;
-            fputs("\n", ct_host->env.out);
+            if (!vd_alias) {
+                g_slices.expr->emit_indent( ind + 1);
+                if (ct_host->try_release_payload(ety, qt, "err") != 0) return -1;
+                fputs("\n", ct_host->env.out);
+            }
             g_slices.expr->emit_indent( ind + 1);
             fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
+            if (vd) {
+                if (semantics::ct_OwnDecl::sb_value_drop_from(own_host(), 0, ind + 1) != 0) return -1;
+            }
             g_slices.expr->emit_indent( ind + 1);
             fputs("return;\n", ct_host->env.out);
         } else if (ety[0]) {
@@ -5889,16 +5943,36 @@ impl EmitTryOps for ct_EmitTry {
             fprintf(ct_host->env.out, "%s _ct_e%d = %s.err;\n", ety, q, qt);
             g_slices.expr->emit_indent( ind + 1);
             fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
-            g_slices.expr->emit_indent( ind + 1);
-            fprintf(ct_host->env.out, "return ct_%s_err(_ct_e%d);\n", rtag, q);
+            if (vd) {
+                rq = ct_host->into.ntmp++;
+                g_slices.expr->emit_indent( ind + 1);
+                fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(_ct_e%d);\n",
+                        rtag, rq, rtag, q);
+                if (semantics::ct_OwnDecl::sb_value_drop_from(own_host(), 0, ind + 1) != 0) return -1;
+                g_slices.expr->emit_indent( ind + 1);
+                fprintf(ct_host->env.out, "return _ct_ret%d;\n", rq);
+            } else {
+                g_slices.expr->emit_indent( ind + 1);
+                fprintf(ct_host->env.out, "return ct_%s_err(_ct_e%d);\n", rtag, q);
+            }
         } else {
-            g_slices.expr->emit_indent( ind + 1);
-            fprintf(ct_host->env.out, "return ct_%s_err(%s.err);\n", rtag, qt);
+            if (vd) {
+                rq = ct_host->into.ntmp++;
+                g_slices.expr->emit_indent( ind + 1);
+                fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(%s.err);\n",
+                        rtag, rq, rtag, qt);
+                if (semantics::ct_OwnDecl::sb_value_drop_from(own_host(), 0, ind + 1) != 0) return -1;
+                g_slices.expr->emit_indent( ind + 1);
+                fprintf(ct_host->env.out, "return _ct_ret%d;\n", rq);
+            } else {
+                g_slices.expr->emit_indent( ind + 1);
+                fprintf(ct_host->env.out, "return ct_%s_err(%s.err);\n", rtag, qt);
+            }
         }
         g_slices.expr->emit_indent( ind);
         fputs("}\n", ct_host->env.out);
         if (ct_host->fails.try_discard || !vty[0]) {
-            if (vty[0]) {
+            if (vty[0] && !vd_alias) {
                 g_slices.expr->emit_indent( ind);
                 if (ct_host->try_release_payload(vty, qt, "value") != 0) return -1;
                 fputs("\n", ct_host->env.out);
