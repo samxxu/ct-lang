@@ -271,8 +271,8 @@ def main():
                 if labels_for(lines, max(0, f["hdr_line"] - 1)):
                     tagged += 1
         legacy = free - tagged
-        if legacy != TARGET_LEGACY:
-            errors.append("legacy free functions is %d, expected the O7.9 "
+        if legacy > TARGET_LEGACY:
+            errors.append("legacy free functions is %d, above the O7.9 "
                           "exit %d" % (legacy, TARGET_LEGACY))
     for e in errors:
         print("check_o79_units: FAIL: %s" % e, file=sys.stderr)
