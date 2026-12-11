@@ -293,6 +293,7 @@ struct semantics_Memory;
 struct build_ct_UnitGraphNs;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
+struct build_ct_BuiltinLayerNs;
 struct build_BuiltinLayer;
 struct program_RunOptions;
 struct program_UnitTable;

@@ -512,6 +512,7 @@ build	ct_CcCommandNs	host
 build	ct_UnitGraphNs	host
 build	ct_UnitGraphNsRec	host
 build	ct_CheckBoundaryNs	host
+build	ct_BuiltinLayerNs	host
 diag	Diag	host
 diag	DiagCodeRow	row
 diag	DiagRegistry	row

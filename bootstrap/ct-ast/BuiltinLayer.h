@@ -289,6 +289,7 @@ struct semantics_Memory;
 struct build_ct_UnitGraphNs;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
+struct build_ct_BuiltinLayerNs;
 struct build_BuiltinLayer;
 struct program_RunOptions;
 struct program_UnitTable;
@@ -548,22 +549,24 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct build_ct_BuiltinLayerNs {
+};
 struct build_BuiltinLayer {
     int unit[9];
     int live[9];
     int n;
 };
-int ct_build_builtin_layer_slot_count(void);
-const char * ct_build_builtin_layer_file(int);
-int ct_build_builtin_layer_is_box(int);
-void ct_build_builtin_layer_init(struct build_BuiltinLayer *);
-int ct_build_builtin_layer_add(struct build_BuiltinLayer *, int);
-int ct_build_builtin_layer_count(struct build_BuiltinLayer *);
-int ct_build_builtin_layer_unit(struct build_BuiltinLayer *, int);
-int ct_build_builtin_layer_slot(struct build_BuiltinLayer *, int);
-int ct_build_builtin_layer_live(struct build_BuiltinLayer *, int);
-void ct_build_builtin_layer_set_live(struct build_BuiltinLayer *, int, int);
-int * ct_build_builtin_layer_units(struct build_BuiltinLayer *);
-int * ct_build_builtin_layer_lives(struct build_BuiltinLayer *);
+int ct_build_ct_BuiltinLayerNs_builtin_layer_slot_count();
+const char * ct_build_ct_BuiltinLayerNs_builtin_layer_file(int slot);
+int ct_build_ct_BuiltinLayerNs_builtin_layer_is_box(int slot);
+void ct_build_ct_BuiltinLayerNs_builtin_layer_init(struct build_BuiltinLayer * self_);
+int ct_build_ct_BuiltinLayerNs_builtin_layer_add(struct build_BuiltinLayer * self_, int unit);
+int ct_build_ct_BuiltinLayerNs_builtin_layer_count(struct build_BuiltinLayer * self_);
+int ct_build_ct_BuiltinLayerNs_builtin_layer_unit(struct build_BuiltinLayer * self_, int i);
+int ct_build_ct_BuiltinLayerNs_builtin_layer_slot(struct build_BuiltinLayer * self_, int unit);
+int ct_build_ct_BuiltinLayerNs_builtin_layer_live(struct build_BuiltinLayer * self_, int i);
+void ct_build_ct_BuiltinLayerNs_builtin_layer_set_live(struct build_BuiltinLayer * self_, int i, int live);
+int * ct_build_ct_BuiltinLayerNs_builtin_layer_units(struct build_BuiltinLayer * self_);
+int * ct_build_ct_BuiltinLayerNs_builtin_layer_lives(struct build_BuiltinLayer * self_);
 
 #endif

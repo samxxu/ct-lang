@@ -2,7 +2,6 @@
 # One row per unit with untagged free functions: path<TAB>count.
 # Regenerate: python3 tools/gates/free_fn_check.py --write-baseline
 # baseline: 11542cb05
-selfhost/ct-ast/build/BuiltinLayer.h.ct	12
 selfhost/ct-ast/build/LowerBoundary.h.ct	15
 selfhost/ct-ast/build/ModuleBoundary.h.ct	15
 selfhost/ct-ast/cli/Driver.h.ct	3

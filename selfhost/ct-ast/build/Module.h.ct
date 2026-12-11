@@ -898,9 +898,9 @@ impl ModuleOps for Module {
     {
         int u;
         g_mslices.units->emit_bind();
-        for (u = 0; u < builtin_layer_count(&self->builtins); u++)
-            builtin_layer_set_live(&self->builtins, u, g_mslices.units->builtin_live_for(
-                builtin_layer_unit(&self->builtins, u)));
+        for (u = 0; u < ct_BuiltinLayerNs::builtin_layer_count(&self->builtins); u++)
+            ct_BuiltinLayerNs::builtin_layer_set_live(&self->builtins, u, g_mslices.units->builtin_live_for(
+                ct_BuiltinLayerNs::builtin_layer_unit(&self->builtins, u)));
         self->program.computed_live = 1;
         /* LANG-51: the semantic graph is a call graph, so a type-only use
            (`Vec<String>` in an exported field, `Map<String, User>`'s `Str`)
@@ -913,14 +913,14 @@ impl ModuleOps for Module {
                 changed = 0;
                 for (fu = 0; fu < self->program.unit_table.nunits; fu++) {
                     int own = g_mslices.units->builtin_slot( fu);
-                    if (own >= 0 && !builtin_layer_live(&self->builtins, own))
+                    if (own >= 0 && !ct_BuiltinLayerNs::builtin_layer_live(&self->builtins, own))
                         continue;
-                    for (fl = 0; fl < builtin_layer_count(&self->builtins); fl++) {
-                        int lu = builtin_layer_unit(&self->builtins, fl);
+                    for (fl = 0; fl < ct_BuiltinLayerNs::builtin_layer_count(&self->builtins); fl++) {
+                        int lu = ct_BuiltinLayerNs::builtin_layer_unit(&self->builtins, fl);
                         if (lu < 0 || lu == fu) continue;
-                        if (builtin_layer_live(&self->builtins, fl)) continue;
+                        if (ct_BuiltinLayerNs::builtin_layer_live(&self->builtins, fl)) continue;
                         if (!ct_EmitBoundaryPlan::unit_needs_layer(fu, lu)) continue;
-                        builtin_layer_set_live(&self->builtins, fl, 1);
+                        ct_BuiltinLayerNs::builtin_layer_set_live(&self->builtins, fl, 1);
                         changed = 1;
                     }
                 }
@@ -929,25 +929,25 @@ impl ModuleOps for Module {
                    `Str` / `Vec`, and the UTF-16 pair pulls both halves.
                    Slot order is BuiltinLayer's: Vec 0, Option 1, Result 2,
                    Str 3, String 4, U16Str 5, U16String 6, Box 7, map 8. */
-                if (builtin_layer_live(&self->builtins, 4)
-                    || builtin_layer_live(&self->builtins, 3)) {
-                    if (!builtin_layer_live(&self->builtins, 3)) {
-                        builtin_layer_set_live(&self->builtins, 3, 1); changed = 1;
+                if (ct_BuiltinLayerNs::builtin_layer_live(&self->builtins, 4)
+                    || ct_BuiltinLayerNs::builtin_layer_live(&self->builtins, 3)) {
+                    if (!ct_BuiltinLayerNs::builtin_layer_live(&self->builtins, 3)) {
+                        ct_BuiltinLayerNs::builtin_layer_set_live(&self->builtins, 3, 1); changed = 1;
                     }
-                    if (!builtin_layer_live(&self->builtins, 4)) {
-                        builtin_layer_set_live(&self->builtins, 4, 1); changed = 1;
+                    if (!ct_BuiltinLayerNs::builtin_layer_live(&self->builtins, 4)) {
+                        ct_BuiltinLayerNs::builtin_layer_set_live(&self->builtins, 4, 1); changed = 1;
                     }
-                    if (!builtin_layer_live(&self->builtins, 0)) {
-                        builtin_layer_set_live(&self->builtins, 0, 1); changed = 1;
+                    if (!ct_BuiltinLayerNs::builtin_layer_live(&self->builtins, 0)) {
+                        ct_BuiltinLayerNs::builtin_layer_set_live(&self->builtins, 0, 1); changed = 1;
                     }
                 }
-                if (builtin_layer_live(&self->builtins, 5)
-                    || builtin_layer_live(&self->builtins, 6)) {
-                    if (!builtin_layer_live(&self->builtins, 5)) {
-                        builtin_layer_set_live(&self->builtins, 5, 1); changed = 1;
+                if (ct_BuiltinLayerNs::builtin_layer_live(&self->builtins, 5)
+                    || ct_BuiltinLayerNs::builtin_layer_live(&self->builtins, 6)) {
+                    if (!ct_BuiltinLayerNs::builtin_layer_live(&self->builtins, 5)) {
+                        ct_BuiltinLayerNs::builtin_layer_set_live(&self->builtins, 5, 1); changed = 1;
                     }
-                    if (!builtin_layer_live(&self->builtins, 6)) {
-                        builtin_layer_set_live(&self->builtins, 6, 1); changed = 1;
+                    if (!ct_BuiltinLayerNs::builtin_layer_live(&self->builtins, 6)) {
+                        ct_BuiltinLayerNs::builtin_layer_set_live(&self->builtins, 6, 1); changed = 1;
                     }
                 }
             }
@@ -1781,8 +1781,8 @@ impl ModuleScanOps for ct_ModuleScan {
         (void)mm;
         if (semantics::ct_BuildChecksNs::build_checks_lib_scan(&mm->program, &mm->opts,
                                    mm->ctx.sym, mm->ctx.arena,
-                                   builtin_layer_units(&mm->builtins),
-                                   builtin_layer_count(&mm->builtins),
+                                   ct_BuiltinLayerNs::builtin_layer_units(&mm->builtins),
+                                   ct_BuiltinLayerNs::builtin_layer_count(&mm->builtins),
                                    root_u) != 0)
             return 1;
         /* S8 emitter contract: the export set is plan data; the ABI writer
@@ -1918,7 +1918,7 @@ impl ModuleScanOps for ct_ModuleScan {
     {
         struct Module *mm = (struct Module *)self->m;
         (void)mm;
-        return builtin_layer_slot(&mm->builtins, u) >= 0;
+        return ct_BuiltinLayerNs::builtin_layer_slot(&mm->builtins, u) >= 0;
     }
     int base_name(const char *path, char *out, int cap, int *is_hdr, int *is_map)
     {
@@ -2521,9 +2521,9 @@ impl ModuleUnitsOps for ct_ModuleUnits {
         struct Module *mm = (struct Module *)self->m;
         (void)mm;
         ct_EmitBoundaryCfg::bind(&mm->program, mm->ctx.sym, mm->ctx.arena,
-                           builtin_layer_units(&mm->builtins),
-                           builtin_layer_lives(&mm->builtins),
-                           builtin_layer_count(&mm->builtins),
+                           ct_BuiltinLayerNs::builtin_layer_units(&mm->builtins),
+                           ct_BuiltinLayerNs::builtin_layer_lives(&mm->builtins),
+                           ct_BuiltinLayerNs::builtin_layer_count(&mm->builtins),
                            mm->opts.emit_layout, mm->opts.lib_root,
                            mm->opts.abi_n, mm->opts.abi_exports);
     }
@@ -2763,7 +2763,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
     {
         struct Module *m = (struct Module *)self->m;
         (void)m;
-        return builtin_layer_slot(&m->builtins, u);
+        return ct_BuiltinLayerNs::builtin_layer_slot(&m->builtins, u);
     }
     int builtin_live_for(int u)
     {
@@ -2781,8 +2781,8 @@ impl ModuleUnitsOps for ct_ModuleUnits {
         if (m->program.unit_table.units[u].is_map) return m->program.unit_table.units[u].builtin_map_used;
         if (!m->program.tgraph_done) {
             rc = lower_boundary_tgraph_builtin_live(m->program.unit_table.units, m->program.unit_table.nunits,
-                                                   builtin_layer_units(&m->builtins),
-                                                   builtin_layer_count(&m->builtins),
+                                                   ct_BuiltinLayerNs::builtin_layer_units(&m->builtins),
+                                                   ct_BuiltinLayerNs::builtin_layer_count(&m->builtins),
                                                    m->ctx.arena,
                                                    m->ctx.sym, m->program.tgraph_live);
             if (rc != 0) {
@@ -2800,7 +2800,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
         (void)m;
         {
             int bs = g_mslices.units->builtin_slot( u);
-            if (bs >= 0 && m->program.computed_live && !builtin_layer_live(&m->builtins, bs)) return 0;
+            if (bs >= 0 && m->program.computed_live && !ct_BuiltinLayerNs::builtin_layer_live(&m->builtins, bs)) return 0;
         }
         const char *why;
         if (ct_EmitBoundaryRun::unit_header(u) != 0) {
@@ -2816,7 +2816,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
         (void)m;
         {
             int bs = g_mslices.units->builtin_slot( u);
-            if (bs >= 0 && m->program.computed_live && !builtin_layer_live(&m->builtins, bs)) return 0;
+            if (bs >= 0 && m->program.computed_live && !ct_BuiltinLayerNs::builtin_layer_live(&m->builtins, bs)) return 0;
         }
         const char *why;
         /* a diagnostic raised while emitting this unit must name this unit: the
@@ -2945,7 +2945,7 @@ impl ModuleCcOps for ct_ModuleCc {
                 if (mm->program.unit_table.units[u].is_map) continue;
                 bs = g_mslices.units->builtin_slot( u);
                 if (mm->opts.emit_c && bs >= 0) continue;
-                if (bs >= 0 && !builtin_layer_live(&mm->builtins, bs)) continue;
+                if (bs >= 0 && !ct_BuiltinLayerNs::builtin_layer_live(&mm->builtins, bs)) continue;
                 src = program::ct_BuildApiNs::prog_fmt("%s/%s.c", mm->program.outdir,
                                                mm->program.unit_table.units[u].base);
                 if (!src) return 1;
@@ -3021,7 +3021,7 @@ impl ModuleCcOps for ct_ModuleCc {
             if (!mm->program.unit_table.units[u].is_hdr) continue;
             /* A dead built-in layer has no header in the product. */
             bs = g_mslices.units->builtin_slot( u);
-            if (bs >= 0 && !builtin_layer_live(&mm->builtins, bs)) continue;
+            if (bs >= 0 && !ct_BuiltinLayerNs::builtin_layer_live(&mm->builtins, bs)) continue;
             hb = strcmp(mm->program.unit_table.units[u].base, "String") == 0
                  ? "String_" : mm->program.unit_table.units[u].base;
             hp = program::ct_BuildApiNs::prog_fmt("%s/%s.h", mm->program.outdir, hb);
@@ -3114,8 +3114,8 @@ impl ModuleOptionsOps for ct_ModuleOptions {
             int mask = 0;
             for (r->i = 0; r->i < mm->program.unit_table.nunits; r->i++) {
                 int bu = 0, k;
-                for (k = 0; k < builtin_layer_count(&mm->builtins); k++)
-                    if (builtin_layer_unit(&mm->builtins, k) == r->i) bu = 1;
+                for (k = 0; k < ct_BuiltinLayerNs::builtin_layer_count(&mm->builtins); k++)
+                    if (ct_BuiltinLayerNs::builtin_layer_unit(&mm->builtins, k) == r->i) bu = 1;
                 if (bu) continue;
                 mask |= g_mslices.units->io_header_mask( r->i);
             }
@@ -3800,7 +3800,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
             hpath = program::ct_BuildApiNs::prog_fmt("%s/%s.h", mm->program.outdir, hb);
             drop[ndrop++] = program::ct_BuildApiNs::prog_fmt("%s.h", hb);
             if (bs >= 0) {
-                live = builtin_layer_live(&mm->builtins, bs);
+                live = ct_BuiltinLayerNs::builtin_layer_live(&mm->builtins, bs);
                 if (!live) continue;
                 if (g_mslices.options->br_file_ok( cpath)) rtc[nrtc++] = cpath;
                 if (g_mslices.options->br_file_ok( hpath)) rth[nrth++] = hpath;
@@ -4014,7 +4014,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
            own cross-file references (`String.h.ct` names `Map`); the real
            boundary is written once the loop below finishes. */
         ct_BndScan::set_builtin_tmpl_hi(CAP_LIMIT);
-        builtin_layer_init(&mm->builtins);
+        ct_BuiltinLayerNs::builtin_layer_init(&mm->builtins);
         /* SH-125 F2: the layer's provenance, not its directory name. Only the
            loop below (which asks `find_builtin`, so CT_CORE_DIR / CT_STD_DIR /
            the repo default decide) raises this flag. */
@@ -4026,15 +4026,15 @@ impl ModuleLoadOps for ct_ModuleLoad {
         {
             char *bpath;
             int bi;
-            for (bi = 0; bi < builtin_layer_slot_count(); bi++) {
+            for (bi = 0; bi < ct_BuiltinLayerNs::builtin_layer_slot_count(); bi++) {
                 const char *base;
                 /* D-036 D7 / SH-90: a freestanding build loads no layer unit.
                    `ct compile` already returns before its splice loop. */
                 if (mm->opts.freestanding) break;
-                if (builtin_layer_is_box(bi)
+                if (ct_BuiltinLayerNs::builtin_layer_is_box(bi)
                     && !g_mslices.scan->inputs_want_Box( r->inputs, r->ninput))
                     continue;
-                base = builtin_layer_file(bi);
+                base = ct_BuiltinLayerNs::builtin_layer_file(bi);
                 {
                     int br = g_mslices.scan->find_builtin( r->inputs[0], base, &bpath);
                     if (br == -2) { r->rc = ct_BndCfg::report(); return 1; }
@@ -4044,7 +4044,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
                     int bu;
                     bu = mm->load_unit(bpath);
                     if (bu < 0) { r->rc = ct_BndCfg::report(); return 1; }
-                    builtin_layer_add(&mm->builtins, bu);
+                    ct_BuiltinLayerNs::builtin_layer_add(&mm->builtins, bu);
                     ct_EmitBoundaryCfg::add_builtin(bu);
                     /* D-036 D3/D4: the mapping rows of the layer's own
                        `.m.ct` are marked so visibility, priority and the
@@ -4138,8 +4138,8 @@ impl ModuleLoadOps for ct_ModuleLoad {
                 for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++) {
                     int is_builtin = 0;
                     int bj;
-                    for (bj = 0; bj < builtin_layer_count(&mm->builtins); bj++)
-                        if (builtin_layer_unit(&mm->builtins, bj) == r->u) is_builtin = 1;
+                    for (bj = 0; bj < ct_BuiltinLayerNs::builtin_layer_count(&mm->builtins); bj++)
+                        if (ct_BuiltinLayerNs::builtin_layer_unit(&mm->builtins, bj) == r->u) is_builtin = 1;
                     if (is_builtin) continue;
                     if (ct_BndUnit::mem2_finish(&mm->program, r->u,
                             mm->opts.check_mode, mm->opts.types_level) != 0) {
@@ -4180,17 +4180,17 @@ impl ModuleLoadOps for ct_ModuleLoad {
         g_mslices.units->emit_bind();
         /* S8 emitter contract: the liveness decision is TGraph's; the emitter
            receives it as LModule plan metadata, never as a module table. */
-        lower_boundary_plan_set_live(builtin_layer_lives(&mm->builtins),
-                                     builtin_layer_count(&mm->builtins));
+        lower_boundary_plan_set_live(ct_BuiltinLayerNs::builtin_layer_lives(&mm->builtins),
+                                     ct_BuiltinLayerNs::builtin_layer_count(&mm->builtins));
         {
             int bi, nb = 0;
             int bu[9];
             const char *bh[9];
-            for (bi = 0; bi < builtin_layer_count(&mm->builtins) && nb < 9; bi++) {
+            for (bi = 0; bi < ct_BuiltinLayerNs::builtin_layer_count(&mm->builtins) && nb < 9; bi++) {
                 const char *bb;
-                if (!builtin_layer_live(&mm->builtins, bi)) continue;
-                if (mm->program.unit_table.units[builtin_layer_unit(&mm->builtins, bi)].is_map) continue;
-                bu[nb] = builtin_layer_unit(&mm->builtins, bi);
+                if (!ct_BuiltinLayerNs::builtin_layer_live(&mm->builtins, bi)) continue;
+                if (mm->program.unit_table.units[ct_BuiltinLayerNs::builtin_layer_unit(&mm->builtins, bi)].is_map) continue;
+                bu[nb] = ct_BuiltinLayerNs::builtin_layer_unit(&mm->builtins, bi);
                 bb = mm->program.unit_table.units[bu[nb]].base;
                 bh[nb] = strcmp(bb, "String") == 0 ? "String_" : bb;
                 nb++;
@@ -4308,8 +4308,8 @@ impl ModuleLoadOps for ct_ModuleLoad {
                whenever a built-in mapping is active, so the tree stays
                self-contained without a second include root. */
             int bui, bmap_active = 0;
-            for (bui = 0; bui < builtin_layer_count(&mm->builtins); bui++) {
-                int bu = builtin_layer_unit(&mm->builtins, bui);
+            for (bui = 0; bui < ct_BuiltinLayerNs::builtin_layer_count(&mm->builtins); bui++) {
+                int bu = ct_BuiltinLayerNs::builtin_layer_unit(&mm->builtins, bui);
                 if (mm->program.unit_table.units[bu].is_map && mm->program.unit_table.units[bu].builtin_map_used)
                     bmap_active = 1;
             }
@@ -4438,8 +4438,8 @@ impl ModuleLoadOps for ct_ModuleLoad {
            `-I` root and the map JSON all read the same activation. */
         {
             int bo, bu, cu, any_used;
-            for (bo = 0; bo < builtin_layer_count(&mm->builtins); bo++) {
-                bu = builtin_layer_unit(&mm->builtins, bo);
+            for (bo = 0; bo < ct_BuiltinLayerNs::builtin_layer_count(&mm->builtins); bo++) {
+                bu = ct_BuiltinLayerNs::builtin_layer_unit(&mm->builtins, bo);
                 if (!mm->program.unit_table.units[bu].is_map) continue;
                 any_used = 0;
                 for (cu = 0; cu < mm->program.unit_table.nunits; cu++)
@@ -4485,7 +4485,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
             bs = g_mslices.units->builtin_slot( u);
             if (bs >= 0) {
                 /* a dead layer unit has no product to trim */
-                if (!builtin_layer_live(&mm->builtins, bs)) continue;
+                if (!ct_BuiltinLayerNs::builtin_layer_live(&mm->builtins, bs)) continue;
                 if (g_mslices.options->br_file_ok( cpath)) {
                     groups[nfiles] = u;
                     files[nfiles++] = cpath;
@@ -4530,7 +4530,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
            prologue names it. */
         if (g_mslices.scan->is_builtin_unit( u) && !keep_dead_builtin) {
             int bs = g_mslices.units->builtin_slot( u);
-            int live = mm->program.computed_live ? builtin_layer_live(&mm->builtins, bs)
+            int live = mm->program.computed_live ? ct_BuiltinLayerNs::builtin_layer_live(&mm->builtins, bs)
                                            : g_mslices.units->builtin_live_for( u);
             if (!live) return 0;
         }

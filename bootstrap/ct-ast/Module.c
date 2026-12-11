@@ -395,6 +395,7 @@ struct semantics_Memory;
 struct build_ct_UnitGraphNs;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
+struct build_ct_BuiltinLayerNs;
 struct build_BuiltinLayer;
 struct program_RunOptions;
 struct program_UnitTable;
@@ -929,8 +930,8 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_setup_builtin
     struct build_Module *_self = self;
     int u;
     build_g_mslices.units->__build_moduleunitsops_vptr->emit_bind(build_g_mslices.units);
-    for (u = 0; u < ct_build_builtin_layer_count((&_self->builtins)); u++)     {
-        ct_build_builtin_layer_set_live((&_self->builtins), u, build_g_mslices.units->__build_moduleunitsops_vptr->builtin_live_for(build_g_mslices.units, ct_build_builtin_layer_unit((&_self->builtins), u)));
+    for (u = 0; u < ct_build_ct_BuiltinLayerNs_builtin_layer_count((&_self->builtins)); u++)     {
+        ct_build_ct_BuiltinLayerNs_builtin_layer_set_live((&_self->builtins), u, build_g_mslices.units->__build_moduleunitsops_vptr->builtin_live_for(build_g_mslices.units, ct_build_ct_BuiltinLayerNs_builtin_layer_unit((&_self->builtins), u)));
     }
     _self->program.computed_live = 1;
     {
@@ -941,45 +942,45 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_setup_builtin
             changed = 0;
             for (fu = 0; fu < _self->program.unit_table.nunits; fu++)             {
                 int own = build_g_mslices.units->__build_moduleunitsops_vptr->builtin_slot(build_g_mslices.units, fu);
-                if (((own >= 0) && (!ct_build_builtin_layer_live((&_self->builtins), own))))                 {
+                if (((own >= 0) && (!ct_build_ct_BuiltinLayerNs_builtin_layer_live((&_self->builtins), own))))                 {
                     continue;
                 }
-                for (fl = 0; fl < ct_build_builtin_layer_count((&_self->builtins)); fl++)                 {
-                    int lu = ct_build_builtin_layer_unit((&_self->builtins), fl);
+                for (fl = 0; fl < ct_build_ct_BuiltinLayerNs_builtin_layer_count((&_self->builtins)); fl++)                 {
+                    int lu = ct_build_ct_BuiltinLayerNs_builtin_layer_unit((&_self->builtins), fl);
                     if (((lu < 0) || (lu == fu)))                     {
                         continue;
                     }
-                    if (ct_build_builtin_layer_live((&_self->builtins), fl))                     {
+                    if (ct_build_ct_BuiltinLayerNs_builtin_layer_live((&_self->builtins), fl))                     {
                         continue;
                     }
                     if ((!ct_build_ct_EmitBoundaryPlan_unit_needs_layer(fu, lu)))                     {
                         continue;
                     }
-                    ct_build_builtin_layer_set_live((&_self->builtins), fl, 1);
+                    ct_build_ct_BuiltinLayerNs_builtin_layer_set_live((&_self->builtins), fl, 1);
                     changed = 1;
                 }
             }
-            if ((ct_build_builtin_layer_live((&_self->builtins), 4) || ct_build_builtin_layer_live((&_self->builtins), 3)))             {
-                if ((!ct_build_builtin_layer_live((&_self->builtins), 3)))                 {
-                    ct_build_builtin_layer_set_live((&_self->builtins), 3, 1);
+            if ((ct_build_ct_BuiltinLayerNs_builtin_layer_live((&_self->builtins), 4) || ct_build_ct_BuiltinLayerNs_builtin_layer_live((&_self->builtins), 3)))             {
+                if ((!ct_build_ct_BuiltinLayerNs_builtin_layer_live((&_self->builtins), 3)))                 {
+                    ct_build_ct_BuiltinLayerNs_builtin_layer_set_live((&_self->builtins), 3, 1);
                     changed = 1;
                 }
-                if ((!ct_build_builtin_layer_live((&_self->builtins), 4)))                 {
-                    ct_build_builtin_layer_set_live((&_self->builtins), 4, 1);
+                if ((!ct_build_ct_BuiltinLayerNs_builtin_layer_live((&_self->builtins), 4)))                 {
+                    ct_build_ct_BuiltinLayerNs_builtin_layer_set_live((&_self->builtins), 4, 1);
                     changed = 1;
                 }
-                if ((!ct_build_builtin_layer_live((&_self->builtins), 0)))                 {
-                    ct_build_builtin_layer_set_live((&_self->builtins), 0, 1);
+                if ((!ct_build_ct_BuiltinLayerNs_builtin_layer_live((&_self->builtins), 0)))                 {
+                    ct_build_ct_BuiltinLayerNs_builtin_layer_set_live((&_self->builtins), 0, 1);
                     changed = 1;
                 }
             }
-            if ((ct_build_builtin_layer_live((&_self->builtins), 5) || ct_build_builtin_layer_live((&_self->builtins), 6)))             {
-                if ((!ct_build_builtin_layer_live((&_self->builtins), 5)))                 {
-                    ct_build_builtin_layer_set_live((&_self->builtins), 5, 1);
+            if ((ct_build_ct_BuiltinLayerNs_builtin_layer_live((&_self->builtins), 5) || ct_build_ct_BuiltinLayerNs_builtin_layer_live((&_self->builtins), 6)))             {
+                if ((!ct_build_ct_BuiltinLayerNs_builtin_layer_live((&_self->builtins), 5)))                 {
+                    ct_build_ct_BuiltinLayerNs_builtin_layer_set_live((&_self->builtins), 5, 1);
                     changed = 1;
                 }
-                if ((!ct_build_builtin_layer_live((&_self->builtins), 6)))                 {
-                    ct_build_builtin_layer_set_live((&_self->builtins), 6, 1);
+                if ((!ct_build_ct_BuiltinLayerNs_builtin_layer_live((&_self->builtins), 6)))                 {
+                    ct_build_ct_BuiltinLayerNs_builtin_layer_set_live((&_self->builtins), 6, 1);
                     changed = 1;
                 }
             }
@@ -1728,7 +1729,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_li
     struct build_ct_ModuleScan *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
-    if (ct_semantics_ct_BuildChecksNs_build_checks_lib_scan((&mm->program), (&mm->opts), mm->ctx.sym, mm->ctx.arena, ct_build_builtin_layer_units((&mm->builtins)), ct_build_builtin_layer_count((&mm->builtins)), root_u) != 0)     {
+    if (ct_semantics_ct_BuildChecksNs_build_checks_lib_scan((&mm->program), (&mm->opts), mm->ctx.sym, mm->ctx.arena, ct_build_ct_BuiltinLayerNs_builtin_layer_units((&mm->builtins)), ct_build_ct_BuiltinLayerNs_builtin_layer_count((&mm->builtins)), root_u) != 0)     {
         return 1;
     }
     ct_build_lower_boundary_plan_set_abi(mm->opts.lib_root, mm->opts.abi_exports, mm->opts.abi_n);
@@ -1866,7 +1867,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_is
     struct build_ct_ModuleScan *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
-    return (ct_build_builtin_layer_slot((&mm->builtins), u) >= 0);
+    return (ct_build_ct_BuiltinLayerNs_builtin_layer_slot((&mm->builtins), u) >= 0);
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1923 */
@@ -2613,7 +2614,7 @@ static __attribute__((unused)) void ct_build_ct_ModuleUnits_build_ModuleUnitsOps
     struct build_ct_ModuleUnits *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
-    ct_build_ct_EmitBoundaryCfg_bind((&mm->program), mm->ctx.sym, mm->ctx.arena, ct_build_builtin_layer_units((&mm->builtins)), ct_build_builtin_layer_lives((&mm->builtins)), ct_build_builtin_layer_count((&mm->builtins)), mm->opts.emit_layout, mm->opts.lib_root, mm->opts.abi_n, mm->opts.abi_exports);
+    ct_build_ct_EmitBoundaryCfg_bind((&mm->program), mm->ctx.sym, mm->ctx.arena, ct_build_ct_BuiltinLayerNs_builtin_layer_units((&mm->builtins)), ct_build_ct_BuiltinLayerNs_builtin_layer_lives((&mm->builtins)), ct_build_ct_BuiltinLayerNs_builtin_layer_count((&mm->builtins)), mm->opts.emit_layout, mm->opts.lib_root, mm->opts.abi_n, mm->opts.abi_exports);
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:2530 */
@@ -2925,7 +2926,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleUnits_build_ModuleUnitsOps_
     struct build_ct_ModuleUnits *_self = self;
     struct build_Module * m = (struct build_Module *)(_self->m);
     (void)(m);
-    return ct_build_builtin_layer_slot((&m->builtins), u);
+    return ct_build_ct_BuiltinLayerNs_builtin_layer_slot((&m->builtins), u);
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:2768 */
@@ -2948,7 +2949,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleUnits_build_ModuleUnitsOps_
         return m->program.unit_table.units[u].builtin_map_used;
     }
     if ((!m->program.tgraph_done))     {
-        rc = ct_build_lower_boundary_tgraph_builtin_live(m->program.unit_table.units, m->program.unit_table.nunits, ct_build_builtin_layer_units((&m->builtins)), ct_build_builtin_layer_count((&m->builtins)), m->ctx.arena, m->ctx.sym, m->program.tgraph_live);
+        rc = ct_build_lower_boundary_tgraph_builtin_live(m->program.unit_table.units, m->program.unit_table.nunits, ct_build_ct_BuiltinLayerNs_builtin_layer_units((&m->builtins)), ct_build_ct_BuiltinLayerNs_builtin_layer_count((&m->builtins)), m->ctx.arena, m->ctx.sym, m->program.tgraph_live);
         if (rc != 0)         {
             for (i = 0; i < 9; i++)             {
                 m->program.tgraph_live[i] = 1;
@@ -2966,7 +2967,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleUnits_build_ModuleUnitsOps_
     (void)(m);
     {
         int bs = build_g_mslices.units->__build_moduleunitsops_vptr->builtin_slot(build_g_mslices.units, u);
-        if ((((bs >= 0) && m->program.computed_live) && (!ct_build_builtin_layer_live((&m->builtins), bs))))         {
+        if ((((bs >= 0) && m->program.computed_live) && (!ct_build_ct_BuiltinLayerNs_builtin_layer_live((&m->builtins), bs))))         {
             return 0;
         }
     }
@@ -2988,7 +2989,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleUnits_build_ModuleUnitsOps_
     (void)(m);
     {
         int bs = build_g_mslices.units->__build_moduleunitsops_vptr->builtin_slot(build_g_mslices.units, u);
-        if ((((bs >= 0) && m->program.computed_live) && (!ct_build_builtin_layer_live((&m->builtins), bs))))         {
+        if ((((bs >= 0) && m->program.computed_live) && (!ct_build_ct_BuiltinLayerNs_builtin_layer_live((&m->builtins), bs))))         {
             return 0;
         }
     }
@@ -3157,7 +3158,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleCc_build_ModuleCcOps_cc_opt
             if ((mm->opts.emit_c && (bs >= 0)))             {
                 continue;
             }
-            if (((bs >= 0) && (!ct_build_builtin_layer_live((&mm->builtins), bs))))             {
+            if (((bs >= 0) && (!ct_build_ct_BuiltinLayerNs_builtin_layer_live((&mm->builtins), bs))))             {
                 continue;
             }
             src = ct_program_ct_BuildApiNs_prog_fmt("%s/%s.c", mm->program.outdir, mm->program.unit_table.units[u].base);
@@ -3257,7 +3258,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleCc_build_ModuleCcOps_br_cst
             continue;
         }
         bs = build_g_mslices.units->__build_moduleunitsops_vptr->builtin_slot(build_g_mslices.units, u);
-        if (((bs >= 0) && (!ct_build_builtin_layer_live((&mm->builtins), bs))))         {
+        if (((bs >= 0) && (!ct_build_ct_BuiltinLayerNs_builtin_layer_live((&mm->builtins), bs))))         {
             continue;
         }
         hb = ((strcmp(mm->program.unit_table.units[u].base, "String") == 0) ? "String_" : mm->program.unit_table.units[u].base);
@@ -3379,8 +3380,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleOptions_build_ModuleOptions
         for (r->i = 0; r->i < mm->program.unit_table.nunits; r->i++)         {
             int bu = 0;
             int k;
-            for (k = 0; k < ct_build_builtin_layer_count((&mm->builtins)); k++)             {
-                if (ct_build_builtin_layer_unit((&mm->builtins), k) == r->i)                 {
+            for (k = 0; k < ct_build_ct_BuiltinLayerNs_builtin_layer_count((&mm->builtins)); k++)             {
+                if (ct_build_ct_BuiltinLayerNs_builtin_layer_unit((&mm->builtins), k) == r->i)                 {
                     bu = 1;
                 }
             }
@@ -4240,7 +4241,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
         hpath = ct_program_ct_BuildApiNs_prog_fmt("%s/%s.h", mm->program.outdir, hb);
         drop[ndrop++] = ct_program_ct_BuildApiNs_prog_fmt("%s.h", hb);
         if (bs >= 0)         {
-            live = ct_build_builtin_layer_live((&mm->builtins), bs);
+            live = ct_build_ct_BuiltinLayerNs_builtin_layer_live((&mm->builtins), bs);
             if ((!live))             {
                 continue;
             }
@@ -4456,7 +4457,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     ct_semantics_ct_BndScan_set_builtin_tmpl_hi(CAP_LIMIT);
-    ct_build_builtin_layer_init((&mm->builtins));
+    ct_build_ct_BuiltinLayerNs_builtin_layer_init((&mm->builtins));
     ct_build_ct_CheckBoundaryNs_check_boundary_set_in_builtin_layer(0);
     mm->program.computed_live = 0;
     mm->program.tgraph_done = 0;
@@ -4465,15 +4466,15 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
     {
         char * bpath;
         int bi;
-        for (bi = 0; bi < ct_build_builtin_layer_slot_count(); bi++)         {
+        for (bi = 0; bi < ct_build_ct_BuiltinLayerNs_builtin_layer_slot_count(); bi++)         {
             const char * base;
             if (mm->opts.freestanding)             {
                 break;
             }
-            if ((ct_build_builtin_layer_is_box(bi) && (!build_g_mslices.scan->__build_modulescanops_vptr->inputs_want_Box(build_g_mslices.scan, r->inputs, r->ninput))))             {
+            if ((ct_build_ct_BuiltinLayerNs_builtin_layer_is_box(bi) && (!build_g_mslices.scan->__build_modulescanops_vptr->inputs_want_Box(build_g_mslices.scan, r->inputs, r->ninput))))             {
                 continue;
             }
-            base = ct_build_builtin_layer_file(bi);
+            base = ct_build_ct_BuiltinLayerNs_builtin_layer_file(bi);
             {
                 int br = build_g_mslices.scan->__build_modulescanops_vptr->find_builtin(build_g_mslices.scan, r->inputs[0], base, (&bpath));
                 if (br == (-2))                 {
@@ -4491,7 +4492,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
                     r->rc = ct_semantics_ct_BndCfg_report();
                     return 1;
                 }
-                ct_build_builtin_layer_add((&mm->builtins), bu);
+                ct_build_ct_BuiltinLayerNs_builtin_layer_add((&mm->builtins), bu);
                 ct_build_ct_EmitBoundaryCfg_add_builtin(bu);
                 if (mm->program.unit_table.units[bu].is_map)                 {
                     int mi;
@@ -4578,8 +4579,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
         for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++)         {
             int is_builtin = 0;
             int bj;
-            for (bj = 0; bj < ct_build_builtin_layer_count((&mm->builtins)); bj++)             {
-                if (ct_build_builtin_layer_unit((&mm->builtins), bj) == r->u)                 {
+            for (bj = 0; bj < ct_build_ct_BuiltinLayerNs_builtin_layer_count((&mm->builtins)); bj++)             {
+                if (ct_build_ct_BuiltinLayerNs_builtin_layer_unit((&mm->builtins), bj) == r->u)                 {
                     is_builtin = 1;
                 }
             }
@@ -4624,21 +4625,21 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
         return 1;
     }
     build_g_mslices.units->__build_moduleunitsops_vptr->emit_bind(build_g_mslices.units);
-    ct_build_lower_boundary_plan_set_live(ct_build_builtin_layer_lives((&mm->builtins)), ct_build_builtin_layer_count((&mm->builtins)));
+    ct_build_lower_boundary_plan_set_live(ct_build_ct_BuiltinLayerNs_builtin_layer_lives((&mm->builtins)), ct_build_ct_BuiltinLayerNs_builtin_layer_count((&mm->builtins)));
     {
         int bi;
         int nb = 0;
         int bu[9];
         const char * bh[9];
-        for (bi = 0; ((bi < ct_build_builtin_layer_count((&mm->builtins))) && (nb < 9)); bi++)         {
+        for (bi = 0; ((bi < ct_build_ct_BuiltinLayerNs_builtin_layer_count((&mm->builtins))) && (nb < 9)); bi++)         {
             const char * bb;
-            if ((!ct_build_builtin_layer_live((&mm->builtins), bi)))             {
+            if ((!ct_build_ct_BuiltinLayerNs_builtin_layer_live((&mm->builtins), bi)))             {
                 continue;
             }
-            if (mm->program.unit_table.units[ct_build_builtin_layer_unit((&mm->builtins), bi)].is_map)             {
+            if (mm->program.unit_table.units[ct_build_ct_BuiltinLayerNs_builtin_layer_unit((&mm->builtins), bi)].is_map)             {
                 continue;
             }
-            bu[nb] = ct_build_builtin_layer_unit((&mm->builtins), bi);
+            bu[nb] = ct_build_ct_BuiltinLayerNs_builtin_layer_unit((&mm->builtins), bi);
             bb = mm->program.unit_table.units[bu[nb]].base;
             bh[nb] = ((strcmp(bb, "String") == 0) ? "String_" : bb);
             nb++;
@@ -4729,8 +4730,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
     {
         int bui;
         int bmap_active = 0;
-        for (bui = 0; bui < ct_build_builtin_layer_count((&mm->builtins)); bui++)         {
-            int bu = ct_build_builtin_layer_unit((&mm->builtins), bui);
+        for (bui = 0; bui < ct_build_ct_BuiltinLayerNs_builtin_layer_count((&mm->builtins)); bui++)         {
+            int bu = ct_build_ct_BuiltinLayerNs_builtin_layer_unit((&mm->builtins), bui);
             if ((mm->program.unit_table.units[bu].is_map && mm->program.unit_table.units[bu].builtin_map_used))             {
                 bmap_active = 1;
             }
@@ -4883,8 +4884,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
         int bu;
         int cu;
         int any_used;
-        for (bo = 0; bo < ct_build_builtin_layer_count((&mm->builtins)); bo++)         {
-            bu = ct_build_builtin_layer_unit((&mm->builtins), bo);
+        for (bo = 0; bo < ct_build_ct_BuiltinLayerNs_builtin_layer_count((&mm->builtins)); bo++)         {
+            bu = ct_build_ct_BuiltinLayerNs_builtin_layer_unit((&mm->builtins), bo);
             if ((!mm->program.unit_table.units[bu].is_map))             {
                 continue;
             }
@@ -4947,7 +4948,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleFinish_build_ModuleFinishOp
         hpath = ct_program_ct_BuildApiNs_prog_fmt("%s/%s.h", mm->program.outdir, hb);
         bs = build_g_mslices.units->__build_moduleunitsops_vptr->builtin_slot(build_g_mslices.units, u);
         if (bs >= 0)         {
-            if ((!ct_build_builtin_layer_live((&mm->builtins), bs)))             {
+            if ((!ct_build_ct_BuiltinLayerNs_builtin_layer_live((&mm->builtins), bs)))             {
                 continue;
             }
             if (build_g_mslices.options->__build_moduleoptionsops_vptr->br_file_ok(build_g_mslices.options, cpath))             {
@@ -4997,7 +4998,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleFinish_build_ModuleFinishOp
     }
     if ((build_g_mslices.scan->__build_modulescanops_vptr->is_builtin_unit(build_g_mslices.scan, u) && (!keep_dead_builtin)))     {
         int bs = build_g_mslices.units->__build_moduleunitsops_vptr->builtin_slot(build_g_mslices.units, u);
-        int live = (mm->program.computed_live ? ct_build_builtin_layer_live((&mm->builtins), bs) : build_g_mslices.units->__build_moduleunitsops_vptr->builtin_live_for(build_g_mslices.units, u));
+        int live = (mm->program.computed_live ? ct_build_ct_BuiltinLayerNs_builtin_layer_live((&mm->builtins), bs) : build_g_mslices.units->__build_moduleunitsops_vptr->builtin_live_for(build_g_mslices.units, u));
         if ((!live))         {
             return 0;
         }

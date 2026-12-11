@@ -20,6 +20,11 @@
 
 namespace build;
 
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_BuiltinLayerNs {
+}
+
 /* One slot per layer file (Vec / Option / Result / Str / String / U16Str /
    U16String / Box / CharStr). Box is conditional; the mapping unit is slot 8. */
 pub struct BuiltinLayer {
@@ -44,87 +49,123 @@ static const char *const g_layer_files[9] = {
 };
 
 /* S10: the slot questions Module used to spell as a ternary ladder. */
-pub int builtin_layer_slot_count(void)
+struct ct_BuiltinLayerNs;
+impl ct_BuiltinLayerNs {
+pub static int builtin_layer_slot_count(void)
 {
     return 9;
 }
+}
 
-pub const char *builtin_layer_file(int slot)
+struct ct_BuiltinLayerNs;
+impl ct_BuiltinLayerNs {
+pub static const char *builtin_layer_file(int slot)
 {
     if (slot < 0 || slot >= 9) return "";
     return g_layer_files[slot];
 }
+}
 
 /* Only Box is conditional: a build that never names it loads no Box unit. */
-pub int builtin_layer_is_box(int slot)
+struct ct_BuiltinLayerNs;
+impl ct_BuiltinLayerNs {
+pub static int builtin_layer_is_box(int slot)
 {
     return slot == 7;
 }
+}
 
-pub void builtin_layer_init(struct BuiltinLayer *self)
+struct ct_BuiltinLayerNs;
+impl ct_BuiltinLayerNs {
+pub static void builtin_layer_init(struct BuiltinLayer *self_)
 {
     int i;
 
-    self->n = 0;
+    self_->n = 0;
     for (i = 0; i < 9; i++) {
-        self->unit[i] = -1;
-        self->live[i] = 0;
+        self_->unit[i] = -1;
+        self_->live[i] = 0;
     }
+}
 }
 
 /* Append one loaded unit. The load loop stops when slot 8 is taken, so an
    overflow can only be a caller bug; answer 0 and leave the row unchanged. */
-pub int builtin_layer_add(struct BuiltinLayer *self, int unit)
+struct ct_BuiltinLayerNs;
+impl ct_BuiltinLayerNs {
+pub static int builtin_layer_add(struct BuiltinLayer *self_, int unit)
 {
-    if (self->n < 0 || self->n >= 9) return 0;
-    self->unit[self->n] = unit;
-    self->live[self->n] = 0;
-    self->n += 1;
+    if (self_->n < 0 || self_->n >= 9) return 0;
+    self_->unit[self_->n] = unit;
+    self_->live[self_->n] = 0;
+    self_->n += 1;
     return 1;
 }
+}
 
-pub int builtin_layer_count(struct BuiltinLayer *self)
+struct ct_BuiltinLayerNs;
+impl ct_BuiltinLayerNs {
+pub static int builtin_layer_count(struct BuiltinLayer *self_)
 {
-    return self->n;
+    return self_->n;
+}
 }
 
 /* The unit in slot `i`; -1 for a slot the run did not fill. */
-pub int builtin_layer_unit(struct BuiltinLayer *self, int i)
+struct ct_BuiltinLayerNs;
+impl ct_BuiltinLayerNs {
+pub static int builtin_layer_unit(struct BuiltinLayer *self_, int i)
 {
-    if (i < 0 || i >= self->n) return -1;
-    return self->unit[i];
+    if (i < 0 || i >= self_->n) return -1;
+    return self_->unit[i];
+}
 }
 
 /* The slot a unit occupies, or -1 when it is not part of the layer. */
-pub int builtin_layer_slot(struct BuiltinLayer *self, int unit)
+struct ct_BuiltinLayerNs;
+impl ct_BuiltinLayerNs {
+pub static int builtin_layer_slot(struct BuiltinLayer *self_, int unit)
 {
     int i;
 
-    for (i = 0; i < self->n; i++)
-        if (self->unit[i] == unit) return i;
+    for (i = 0; i < self_->n; i++)
+        if (self_->unit[i] == unit) return i;
     return -1;
 }
-
-pub int builtin_layer_live(struct BuiltinLayer *self, int i)
-{
-    if (i < 0 || i >= self->n) return 0;
-    return self->live[i];
 }
 
-pub void builtin_layer_set_live(struct BuiltinLayer *self, int i, int live)
+struct ct_BuiltinLayerNs;
+impl ct_BuiltinLayerNs {
+pub static int builtin_layer_live(struct BuiltinLayer *self_, int i)
 {
-    if (i < 0 || i >= self->n) return;
-    self->live[i] = live ? 1 : 0;
+    if (i < 0 || i >= self_->n) return 0;
+    return self_->live[i];
+}
+}
+
+struct ct_BuiltinLayerNs;
+impl ct_BuiltinLayerNs {
+pub static void builtin_layer_set_live(struct BuiltinLayer *self_, int i, int live)
+{
+    if (i < 0 || i >= self_->n) return;
+    self_->live[i] = live ? 1 : 0;
+}
 }
 
 /* Non-owning row views for the consumers that take a `int *` row (TGraph's
    layer table and the LModule plan's liveness row). */
-pub int *builtin_layer_units(struct BuiltinLayer *self)
+struct ct_BuiltinLayerNs;
+impl ct_BuiltinLayerNs {
+pub static int *builtin_layer_units(struct BuiltinLayer *self_)
 {
-    return self->unit;
+    return self_->unit;
+}
 }
 
-pub int *builtin_layer_lives(struct BuiltinLayer *self)
+struct ct_BuiltinLayerNs;
+impl ct_BuiltinLayerNs {
+pub static int *builtin_layer_lives(struct BuiltinLayer *self_)
 {
-    return self->live;
+    return self_->live;
+}
 }
